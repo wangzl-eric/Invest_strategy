@@ -18,7 +18,10 @@ fragment with
   returns are given.
 
 Every book has a Chinese name that says what it is, never only a rank or a code
-(:class:`BookSpec` refuses "第一名", "候选主角", "B2" and the like). :func:`books_table`
+(:class:`BookSpec` refuses "第一名", "候选主角", "B2" and the like), and from G146 (2026-12-16) it
+starts with the model's id in the lineage registry ``alpha_research/research/lineage/models.yaml``
+("M-010 旧底仓：风险平价＋趋势门控"); made-up data starts "示例" instead. The page check refuses
+a book_chart page whose curves lack a registry id. :func:`books_table`
 writes the matching "每本账是什么" table.
 
 Pages are refused without it: ``python -m knowledge.shared.book_chart check <html...>`` exits 1
@@ -30,9 +33,9 @@ Example::
     from knowledge.shared.book_chart import BookSpec, book_chart, books_table, plotly_script
 
     specs = {
-        "rp": BookSpec("风险平价底仓", "股、债、商品按波动配平", "#1f5fbf", main=True,
+        "rp": BookSpec("M-010 旧底仓：风险平价＋趋势门控", "股、债、商品按波动配平", "#1f5fbf", main=True,
                        holds="SPY、IEF、TIP、DBC 等 12 只 ETF", differs="主账"),
-        "6040": BookSpec("60/40 股债", "SPY 60%、IEF 40%，每月再平衡", "#8c8c8c", dash="dash",
+        "6040": BookSpec("M-001 60/40 股债", "SPY 60%、IEF 40%，每月再平衡", "#8c8c8c", dash="dash",
                          holds="SPY、IEF", differs="不配商品和通胀"),
     }
     frag = book_chart(daily_returns, specs, holdings=weights_pct, holdings_book="rp",

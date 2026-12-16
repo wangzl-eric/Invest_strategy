@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G146 (researcher env-arm64) — model lineage registry (52 models, parents, cards), an inspired-by line on all 94 IDEAS cards (backfilled), Obsidian export; book_chart curves carry a registry id
 # 2026-12-16: RF-TEAM G142 (researcher session spare-4, theme base-book) — IDEA-096 modules: plan of the allocator ladder R0-R5 before any data, and R0 on training years (recorded R² 0.992, candidate 0.983, line 0.95)
 # 2026-12-16: RF-TEAM G141 (researcher session spare-4, theme base-book) — the base book split into ten signals with an economic meaning, training years only: 5 to 6 independent bets (6.5 effective); the pre-registered rebuild test fails for both books (R² 0.21 and -0.82, line 0.90) because the plan put volatility timing in both books; premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90 (post hoc); the candidate's limits after the score are the rest; no trial, nothing after 2021-12-31 read
 # 2026-12-16: RF-TEAM G140 (researcher ml-lit-basis, theme base-book) — literature review of the allocator across 5-10 signals: static equal risk with shrinkage, no return-timing rule beats it after costs in the checked sources; a ladder of allocators and a test design; two small flags in alpha_research/portfolio/ (ic_weighted shrinkage, Ledoit-Wolf target); no data run, no trial
@@ -4614,6 +4615,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   results/holdout.json, results/holdout_daily.csv.gz, sandbox_log.jsonl, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-095),
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
+
+### 2026-12-16 — RF-TEAM G146: model lineage registry, inspired-by lines, Obsidian map (researcher env-arm64)
+- Why: the owner, by voice, could not tell which model a page tests; asked for parent/child of every model and which idea inspired which, as an Obsidian mind map. Plan by the lead, owner "按建议做".
+- Registry alpha_research/research/lineage/models.yaml: 52 models backfilled from manifests, study folders, PR titles and the curves of the four book_chart pages (benchmarks; rp_trend_book_v1 and base_book_v1; G120 switches; G137 candidate and five variants run in G138; G141 signals and rebuilds; G142 R0; G143 modules; G144 rungs R1-R5, status running; two older pool books). Four entries carry `uncertain`.
+- IDEAS.md: an `*inspired by:*` line on all 94 cards, ending （补记）; 16 card/model links, all named on the card's own source line; none inferred from related lines. Integrity check extended.
+- Enforcement: book_chart refuses a curve name without a registry id (made-up data starts 示例); pre-commit check-lineage; `make lineage`. Two pages on main (G141, G142) and the two pages of open PRs 321/322 need ids when next built; the nine G139-refused pages too.
+- Files: alpha_research/lineage/, alpha_research/research/lineage/models.yaml, knowledge/reports/IDEAS.md, scripts/check_ideas_integrity.py, knowledge/shared/book_chart.py, .pre-commit-config.yaml, Makefile, CLAUDE.md, docs/guides/model_lineage.md, .claude/skills/idea-card/SKILL.md, tests.
+- Status: IN PROGRESS (PR open, not merged)
 
 ### 2026-12-16 — RF-TEAM G142: IDEA-096 modules, the allocator ladder plan, and R0 (researcher session spare-4, train only)
 - Plan committed before any data (27980a9e, 09:07 SGT): economic chain per family, five failure tests, TERM and TIPS merged into one DURATION family, overlays TREND / STRESS / DD, VOLT at zero, ladder R0-R5 from G140 with the 2-SE promotion rule, placebos, walk-forward 2010-2021, R0 pass line R² ≥ 0.95.

@@ -82,6 +82,10 @@ A card is what lets an idea move. Read the legend first: IDEAS.md → **"Card fi
 Follow `/read-industrial-report` step 7 (type, mechanism, scores, merge check, next unused ID,
 **never renumber**), then add the card lines as above. A study or a conversation can be the source
 — link it on `*source:*` (see IDEA-047 for a study-sourced entry).
+Right under `*source:*` add the `*inspired by:*` line (G146): the cards it grew from as anchor links,
+the registry models (`M-0NN` from `alpha_research/research/lineage/models.yaml`) it grew from, and the kind of
+outside source (`来源：论文` / `报告摘要` / `主人的方向` / `研究简报` / `平台研究` / `研究计划`), separated by ` · `;
+`来源：卡片没有写明` only when nothing is known. No `（补记）` on a new card: it is written with the card.
 
 ## Moving a card
 

@@ -210,6 +210,12 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 <a id="how-the-pool-interconnects"></a>
 ## How the pool interconnects
 
+*Every entry carries an `*inspired by:*` line under its `*source:*` line (G146, 2026-12-16): the cards (`IDEA-0NN`, as an anchor link)
+and registry models (`M-0NN`, `alpha_research/research/lineage/models.yaml`) it grew from, and the kind of outside source
+(`来源：论文`, `报告摘要`, `主人的方向`, `研究简报`, `平台研究`, `研究计划`); lines written after the fact end `（补记）`, and a
+link read from another card's related line rather than this card's source is marked `（推断）`. `scripts/check_ideas_integrity.py`
+refuses a card without one or a link that does not exist.*
+
 *Every entry carries an edge block under its `*applies to:*` line — `*related:*` to other ideas,
 and where they exist `*literature:*` (paper notes), `*study:*` (book studies) and `*platform:*`
 (the code or strategy the idea bears on). The relations are read off the merge record, the

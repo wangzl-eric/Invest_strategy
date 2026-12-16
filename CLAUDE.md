@@ -76,6 +76,12 @@ python -m alpha_research.signals clock-rerun <signal.yaml | condition.yaml> [--c
 # Book chart (G139): every owner page with a return curve draws it with knowledge.shared.book_chart
 #   (growth, drawdown, holdings by sleeve, start-date control, table that follows the start); example docs/examples/
 python -m knowledge.shared.book_chart check <page.html ...>      # exit 1: a growth chart without it (pre-commit, new or changed pages)
+#   every curve name starts with its model id from the lineage registry: "M-010 旧底仓：…" (G146)
+
+# Model lineage (G146): every model a curve was drawn for, its parent and card; cards' *inspired by:* line
+python -m alpha_research.lineage check                           # registry (ids, parents, no cycles, names) + inspired-by links (pre-commit)
+python -m alpha_research.lineage export [--vault DIR]            # Obsidian map, default ~/PA Investment/研究谱系 (outside the repo); make lineage
+#   add a model to alpha_research/research/lineage/models.yaml before drawing it; guide docs/guides/model_lineage.md
 
 # Process audit (UP-18): six checks of the research process, red or green, no model
 python -m alpha_research.audit [--notion-experiments N] [--json]  # exit 0 green · 1 a check failed · 2 a check could not run
@@ -153,6 +159,8 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
   lead/              Research lead (DX44): weekly plan check, pass probability before each trial
                      (prior.json, pass-probability table of the spec's gate rule set), powered-trials
                      scoreboard (python -m alpha_research.lead)
+  lineage/           Model lineage (G146): check of research/lineage/models.yaml, cards' inspired-by links,
+                     Obsidian export (python -m alpha_research.lineage)
   research/          Strategy research notes, tracker, external ideas (docs only)
     factory/         factory_config.yaml (the one gate table) + hypothesis queue
     pool/            Git-versioned strategy manifests (<strategy_id>/manifest.yaml)
