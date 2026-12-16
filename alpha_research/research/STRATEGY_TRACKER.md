@@ -4644,7 +4644,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Looks (ledger 59-61): P7-1 momentum IC 0.118, t 3.22; P7-2 easing state IC 0.135, t 3.43; P7-3 carry IC -0.015, t -0.55.
 - Failure review (eda.md section 9): slope changes revert in hiking months (autocorrelation -0.25) and continue otherwise (+0.18 to +0.27). Refined card candidates: a steepener in the easing state only, with a 3m10y front leg; short-horizon continuation, switched off when hiking; legs weighted by beta. The lead decides.
 - Files: knowledge/studies/2026-12-16_eda_curve-steepener/ (checks.py, run_rest.py, build_page.py, steepener.html, eda.md, eda_results.json, p7_looks.json, results/, sandbox_log.jsonl, study.yaml), knowledge/reports/IDEAS.md (IDEA-097 eda line). No trial; three counted looks.
-- Status: COMPLETE (EDA; PR open, not merged; lead decision pending)
+- Lead decision (same day, DX54): close IDEA-097 (graveyard); the policy link holds, the momentum link does not. New card IDEA-099 (easing-state steepener, 3m10y front leg), derived after results, family rates_curve; the holdout holds about one easing cycle, and the card fixes how a final run would be judged. eda.md notes the PIT dating (the looks are unaffected).
+- Status: COMPLETE (EDA closed; PR open, not merged)
 
 ### 2026-12-16 — RF-TEAM G147: Treasury strategies that are not outright duration (researcher session spare-4, literature + cards + EDA plan)
 - The owner, by voice: Treasuries should not sit in the base book as outright duration; trade the curve instead ("build 一个 momentum signal on steepening") and read the literature for other duration strategies.

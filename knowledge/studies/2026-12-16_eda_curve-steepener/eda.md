@@ -48,6 +48,16 @@ the steepener earns carry relative to the 3-month bill even on an inverted curve
 against +3.4% otherwise). The literature review's finding 4 ("the steepener pays carry when inverted") relied on
 roll-down and is not supported by the plan's measure.
 
+Dating of the FRED series (added 2026-12-16 at the lead's request, after the results):
+- **How the series is dated.** It is dated by availability. The PIT layer moves each yield one calendar day after its
+  reference date, so the FRED steepener's return on day $t$ is the yield change between the reference days before
+  $t$. It lines up with the futures at a one-day lag, so `fred_vs_futures` moves FRED back one day before it compares.
+- **The P7 looks are not affected.** The score and the returns sit on the same availability-dated index.
+  - The month-end score uses yields up to the reference day before the month-end.
+  - The forward return starts with the next session's change, which is the change from that reference day on.
+  - Nothing overlaps and no day is skipped.
+- **Volatility scaling.** It is set at month-end on the same index and applied from the next session.
+
 ## 3. Standard panels
 
 - **P1 signal and input audit.**
@@ -116,7 +126,7 @@ or 543 month-ends.
 Recommendation: close
 Reason: by the plan's pre-set rule (§5), `slope_trend_persistence` is refuted (VR6 0.93), so the card as written (a slope that trends over months, traded by its 6-month momentum) closes, and two other conditions for a spec fail too (FRED vs futures 0.876 < 0.90; not level-neutral, beta −0.65 on IEF). The looks themselves were strong (P7-1 t 3.2, P7-2 t 3.4): the return is real, but it comes from the policy cycle, short persistence and a level loading, not from the trend the card named; section 9 turns that into a refined card for the lead.
 Concluded: 2026-12-16
-Lead decision: pending
+Lead decision: close (lead, 2026-12-16) — the policy link holds, the 6-month momentum link does not; the refined hypothesis is [IDEA-099](../../reports/IDEAS.md#idea-099) (an easing-state steepener with a 3m10y front leg), derived after results
 
 ## 9. Failure review
 

@@ -18,6 +18,6 @@ inputs:
     check: signed-off
     note: nothing after 2021-12-31 is read for any purpose (training sandbox, DX136)
 report: eda.md
-ideas: [IDEA-097]
+ideas: [IDEA-097, IDEA-099]
 verdict: "recommend close: no 6-month slope trend (VR6 0.93), FRED vs futures 0.876, beta -0.65 on IEF; easing-state steepening real (7 of 7 turns, P7-2 IC 0.135 t 3.4)"
-next_step: "lead decides the close (DX54); candidate refined card: steepener in the easing state only, 3m10y front leg (eda.md section 9)"
+next_step: "closed by the lead 2026-12-16 (DX54); refined hypothesis IDEA-099 (easing-state steepener, 3m10y) needs its own EDA"
