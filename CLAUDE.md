@@ -80,7 +80,7 @@ python -m knowledge.shared.book_chart check <page.html ...>      # exit 1: a gro
 
 # Model lineage (G146): every model a curve was drawn for, its parent and card; cards' *inspired by:* line
 python -m alpha_research.lineage check                           # registry (ids, parents, no cycles, names) + inspired-by links (pre-commit)
-python -m alpha_research.lineage export [--vault DIR]            # Obsidian map, default ~/PA Investment/研究谱系 (outside the repo); make lineage
+python -m alpha_research.lineage export [--vault DIR] [--digests DIR]  # Obsidian map: models, cards, studies, report index (G152); default ~/PA Investment/研究谱系; make lineage
 #   add a model to alpha_research/research/lineage/models.yaml before drawing it; guide docs/guides/model_lineage.md
 
 # Process audit (UP-18): six checks of the research process, red or green, no model

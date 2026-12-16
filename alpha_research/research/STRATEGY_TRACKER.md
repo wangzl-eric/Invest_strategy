@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G152 (researcher env-arm64) — the Obsidian export adds one note per study and a report index (pages, reports, the lead's digests)
 # 2026-12-16: RF-TEAM G149 (researcher session spare-4, theme base-book) — card IDEA-100 (duration-hedged credit spread) and its EDA plan, before any data
 # 2026-12-16: RF-TEAM G148 (researcher session spare-4, theme base-book) — IDEA-097 EDA run: recommend close (no 6-month slope trend), easing-state steepening real; three P7 looks recorded
 # 2026-12-16: RF-TEAM G146 (researcher env-arm64) — model lineage registry (52 models, parents, cards), an inspired-by line on all 94 IDEAS cards (backfilled), Obsidian export; book_chart curves carry a registry id
@@ -4622,6 +4623,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
 
+### 2026-12-16 — RF-TEAM G152: studies and the report index in the Obsidian map (researcher env-arm64)
+- Owner by voice: every new idea or result, and the report index, recorded in Obsidian. `python -m alpha_research.lineage export` now writes 研究/ (one note per study.yaml, linked both ways to cards and models) and 报告索引 (owner pages and report*.md, newest first; the lead's digests with --digests).
+- Files: alpha_research/lineage/studies.py, export.py, __main__.py; Makefile; CLAUDE.md; docs/guides/model_lineage.md; tests/unit/test_lineage.py.
+- Status: IN PROGRESS (PR open, not merged)
 ### 2026-12-16 — RF-TEAM G149: rates relative value, card IDEA-100 and EDA plan (researcher session spare-4, no data)
 - Owner by voice: no outright Treasury risk in the book ("要不我们就拿这个 spread，国债和信用债的 spread，要不我们就是做一些 RV 的 signal"). Lead's design: replace the DURATION module with duration-neutral pieces (hedged credit spread; easing-state steepener IDEA-099 on PR #326; later IDEA-098).
 - Card IDEA-100: LQD and HYG long, IEF short by the trailing 252-session beta, at equal risk and 10% vol. It earns the credit risk premium (Asvanunt and Richardson 2017). It fails in crashes where both legs lose, takes the crash hedge out of the book, and is exposed to ETF basis in runs, the cost of funding the short leg, and HYG's rate beta moving under stress.
