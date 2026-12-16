@@ -3631,7 +3631,34 @@ th{background:#f4f4f4}.tw{overflow-x:auto}.cap{font-weight:bold;margin-top:16px}
 .warn{background:#fff6e5;border:1px solid #f0c36d;padding:8px 12px;border-radius:6px}.what{background:#f7f9fc;border:1px solid #cdd8ea;padding:8px 12px;border-radius:6px}
 .toc a{margin-right:10px}
 </style></head><body>
-<h1>模块画像：现在的优化器是什么，每个模块是什么（只用训练期 2006-08 到 2021-12）</h1>
+<h1>模块画像：现在的优化器是什么，每个模块是什么（只用训练期 2006-08 到 2021-12）</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><div id="lead-note" style="border:2px solid #2a78d6;border-radius:8px;padding:12px 16px;margin:12px 0;background:#f4f8fd;font-size:14.5px;line-height:1.65">
+<b>主管的读法</b>（研究主管，2026-12-16 11:30）
+<p><b>一句话：</b>原底仓的收益靠 5 个收益来源，形状（回撤）靠风控，平均收益几乎不靠风控。但原底仓平均只有一半的钱在场，风险的 45% 押在久期上；候选正好反过来，46% 的风险在股票上。</p>
+<p><b>公式（原底仓，按代码）：</b>每只 ETF 的最终持仓</p>
+$$w_{i,t} = D_t \cdot s_t \cdot b_{k(i),t} \cdot v_{i,t} \cdot g_{i,t}$$
+<p>其中各项的含义：</p>
+<ul style="margin:4px 0 6px 18px;padding:0">
+<li>$v_i \propto 1/\hat\sigma_i$：模块内按波动倒数分钱。</li>
+<li>$b_k$：模块之间等风险贡献，即 $b_k(\Sigma b)_k = \tfrac{1}{K}\,b^\top\Sigma b$。若任意两块的相关都相同，可推出 $b_k \propto 1/\sigma_k$。</li>
+<li>$s_t$：放大到目标波动，但总仓位不超过 1.5 倍。</li>
+<li>$g_i = \operatorname{clip}(\bar z_i,0,2)/2$：趋势分，趋势向下时减仓。</li>
+<li>$D_t \in \{1,\,0.5,\,0\}$：回撤分级。</li>
+</ul>
+<p>代入 $g = 1-(1-g)$，整本账的超额收益等于"各模块超额收益按模块资金 $a_k = D\,s\,b_k$ 加权"，减去"趋势分砍掉的部分"。每一天都是线性的，非线性全在权重里。</p>
+<p><b>哪些规则有证据：</b></p>
+<ul style="margin:4px 0 6px 18px;padding:0">
+<li>模块之间风险平价胜过等额分钱：夏普 0.56 对 0.39，最深跌 −25% 对 −36%。但久期占了 45% 的风险，这份优势有多少来自 2006–2021 年的降息顺风，说不清。</li>
+<li>趋势分平时每年只花 0.16%，四次大跌里补回 +5.7%，是一份便宜的保险。</li>
+<li>VIX 线只在 7% 的日子里开着，是最强的保险。注意：+51% 是在"信用块调到 10% 波动"上量的，放到整本账里约每年 +0.5%。</li>
+</ul>
+<p><b>哪些没有证据，或有问题：</b></p>
+<ul style="margin:4px 0 6px 18px;padding:0">
+<li>回撤分级在四次大跌里净亏 −4.6%：它在亏了之后才砍仓，错过了反弹。分级属于风险限额，改不改由你定，我只报告证据。</li>
+<li>候选的 3.66 倍是用整个训练期定的固定数。</li>
+<li>候选"股票风险最多 40%"是在趋势分和上限之前量的，所以实际落到 46%：这是设计上的漏洞。</li>
+</ul>
+<p><b>主管核对了什么：</b>数据止于 2021-12-31（沙盒日志 4 条都是），只是描述，不算试验。原底仓约一半是现金，和 G137 的"闲置 49%"一致。上面其余的数字是研究员算的，主管没有逐个复算。</p>
+</div><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-16 11:01。下面是研究员的原页面，没有改动。</div></section>
 <!-- 主管的读法 goes here (lead) -->
 <div class="warn">回测，不是持仓，不是投资建议。只读到 2021-12-31。纯描述：没有试验、没有拟合、没有新的配置规则。研究员 G143，2026-12-16。</div>
 <p class="note">假设：扣成本，IBKR Tiered（按10万美元）＋每边 5bp 滑点；月末收盘决定、次日开盘成交；目标权重持有到下个月末；杠杆按现金＋1.5% 付利息。收益都是超过现金的部分。注明“毛收益”的数字不扣成本。</p>
