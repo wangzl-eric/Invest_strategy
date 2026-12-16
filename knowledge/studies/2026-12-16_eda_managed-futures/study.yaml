@@ -1,0 +1,29 @@
+id: 2026-12-16_eda_managed-futures
+date: 2026-12-16
+title: "EDA: IDEA-102 managed futures, volatility-scaled trend plus carry (CTA line)"
+question: "Does the IDEA-102 mechanism hold up in the data, link by link?"
+status: active
+kind: eda
+card: IDEA-102
+data_cutoff: 2025-09-30
+inputs:
+  - name: pysystemtrade adjusted and multiple prices (252 instruments, to 2024-03)
+    dataset: pysystemtrade/futures_chain/pst/native
+    check: signed-off
+  - name: CME settle chains (cme, cme_ext)
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: CME settle chain (cme)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: CFTC commitments of traders
+    dataset: official/positions/cftc_cot/native
+    check: signed-off
+  - name: FRED VIXCLS, DTB3 (regimes, cash)
+    dataset: fred/macro/global/native
+    check: signed-off
+    note: nothing after 2021-12-31 is read for any purpose (training sandbox, DX136)
+report: eda_plan.md
+ideas: [IDEA-102]
+verdict: ""
+next_step: "plan committed and pushed before any data (G151); the run waits for the lead"

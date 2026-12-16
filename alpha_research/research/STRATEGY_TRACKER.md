@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G151 (researcher session spare-4, CTA theme) — futures data inventory, card IDEA-102 (managed futures, trend plus carry) and its EDA plan, before any data
 # 2026-12-16: RF-TEAM G146 (researcher env-arm64) — model lineage registry (52 models, parents, cards), an inspired-by line on all 94 IDEAS cards (backfilled), Obsidian export; book_chart curves carry a registry id
 # 2026-12-16: RF-TEAM G145 (researcher base-book-components) — commodity futures curves: the commodity ETFs lost to contango and near-zero bills, not to falling prices (2010-06 to 2021-12, descriptive)
 # 2026-12-16: RF-TEAM G147 (researcher session spare-4, theme base-book) — literature on Treasury strategies that are not outright duration; cards IDEA-097 (steepener momentum, DV01-neutral) and IDEA-098 (bond carry and trend across countries); IDEA-097's EDA plan committed before any data
@@ -4619,6 +4620,20 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   results/holdout.json, results/holdout_daily.csv.gz, sandbox_log.jsonl, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-095),
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
+
+### 2026-12-16 — RF-TEAM G151: the CTA line, step 1 (researcher session spare-4, no price data)
+- Owner by voice: "CTA 可以怎么开始？", "期货我们数据已经有了"; DX144 (limits gone, at most daily, no leveraged ETFs).
+- Data inventory (knowledge/studies/2026-12-16_cta_start/data_inventory.md):
+  - 45 CME settle roots in six classes, 2010-06 to 2026-10;
+  - 252 pysystemtrade instruments, all ending 2024-03-29, 109 of them from 2005 or earlier;
+  - 12 ICE roots of closes from 2018-12;
+  - gaps: no live futures source after 2026-10, no pysystemtrade reader in research code, ICE closes not settles, costs known for CME only.
+- Card IDEA-102 (ts_momentum, documented): EWMAC 16/64, 32/128, 64/256 with Carver's scalars plus front-second carry, combined 0.6/0.4 × 1.2, equal risk per class, 10% target, fixed before data so 2022 cannot be fitted.
+- EDA plan (knowledge/studies/2026-12-16_eda_managed-futures/eda_plan.md) committed before any data:
+  - thirteen descriptive checks, among them the pysystemtrade vs CME settle check, R1's down months, 2008 and 2020-03, and bond bears;
+  - three looks: trend and carry on pysystemtrade, combined on CME.
+- Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
+- Status: COMPLETE (step 1; the EDA run waits for the lead)
 
 ### 2026-12-16 — RF-TEAM G146: model lineage registry, inspired-by lines, Obsidian map (researcher env-arm64)
 - Why: the owner, by voice, could not tell which model a page tests; asked for parent/child of every model and which idea inspired which, as an Obsidian mind map. Plan by the lead, owner "按建议做".
