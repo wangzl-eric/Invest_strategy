@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G151 add-on 2 (researcher session spare-4, CTA theme) — IDEA-102 keep-or-close rule based on hedging the base book (DX148), before any data
 # 2026-12-16: RF-TEAM G151 add-on 1 (researcher session spare-4, CTA theme) — IDEA-102 EDA plan amended to CME settles only (DX146/DX147), before any data
 # 2026-12-16: RF-TEAM G151 (researcher session spare-4, CTA theme) — futures data inventory, card IDEA-102 (managed futures, trend plus carry) and its EDA plan, before any data
 # 2026-12-16: RF-TEAM G150 (researcher base-book-components) — IDEA-101 duration direction, long or short (trend, policy path, inflation): card and EDA plan before any data
@@ -4547,6 +4548,20 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: COMPLETE (EDA level; lead decision pending)
 
 ## Base book of documented premia (theme base-book, G101, DX107)
+
+### 2026-12-16 — RF-TEAM G151 add-on 2: IDEA-102 judged on hedging (researcher session spare-4, no CTA data)
+- Owner DX148 ("Judge on hedging"). The plan's rule is now:
+  - the CTA book's mean monthly return in R1's down months, 2011-06 to 2021-12, must be positive;
+  - test: one-sided circular block bootstrap of the (R1, CTA) month pairs, block 5, p ≤ 0.10;
+  - pass = spec, fail = close;
+  - the t < 1.0 close line is gone, and the three looks stay counted.
+- R1 lost money in 57 of 127 months, counted from its recorded returns (not CTA data). The DURATION module lost money in 52 months; that row is reported, not decisive.
+- Rule's properties, simulated (hedge_rule_power.py on R1's recorded months and simulated CTA returns):
+  - false-pass rate 11% with no premium and no hedge, 28% with a Sharpe-0.3 premium and no hedge;
+  - power 54% at a hedge of +0.5% a month in R1's down months (29% at +0.25%, 90% at +1.0%).
+- Reported apart: the looks, the rates-up months, the crisis windows, the trend t, and the up-month mean.
+- Files: knowledge/studies/2026-12-16_eda_managed-futures/ (eda_plan.md, hedge_rule_power.py, hedge_rule_power.json), knowledge/reports/IDEAS.md (IDEA-102 triage).
+- Status: COMPLETE (plan amended; the run waits for the lead)
 
 ### 2026-12-16 — RF-TEAM G151 add-on 1: one data vendor for the CTA line (researcher session spare-4, no data)
 - Owner: DX146 (by voice): one vendor per test, no splicing across periods; a second vendor only in a separate, uncounted data-quality check. DX147 ("用 CME"): the CTA line uses CME settles only.
