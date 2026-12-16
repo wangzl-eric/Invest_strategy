@@ -1,5 +1,7 @@
 # Strategy Tracker
 # 2026-12-16: RF-TEAM G155 (researcher base-book-components) — steepener momentum lookback scan 21-252 sessions, train only: no plateau, clean negative read
+# 2026-12-16: RF-TEAM G151 add-on 2 (researcher session spare-4, CTA theme) — IDEA-102 keep-or-close rule based on hedging the base book (DX148), before any data
+# 2026-12-16: RF-TEAM G151 add-on 1 (researcher session spare-4, CTA theme) — IDEA-102 EDA plan amended to CME settles only (DX146/DX147), before any data
 # 2026-12-16: RF-TEAM G151 (researcher session spare-4, CTA theme) — futures data inventory, card IDEA-102 (managed futures, trend plus carry) and its EDA plan, before any data
 # 2026-12-16: RF-TEAM G150 (researcher base-book-components) — IDEA-101 duration direction, long or short (trend, policy path, inflation): card and EDA plan before any data
 # 2026-12-16: RF-TEAM G152 (researcher env-arm64) — the Obsidian export adds one note per study and a report index (pages, reports, the lead's digests)
@@ -4547,6 +4549,33 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: COMPLETE (EDA level; lead decision pending)
 
 ## Base book of documented premia (theme base-book, G101, DX107)
+
+### 2026-12-16 — RF-TEAM G151 add-on 2: IDEA-102 judged on hedging (researcher session spare-4, no CTA data)
+- Owner DX148 ("Judge on hedging"). The plan's rule is now:
+  - the CTA book's mean monthly return in R1's down months, 2011-06 to 2021-12, must be positive;
+  - test: one-sided circular block bootstrap of the (R1, CTA) month pairs, block 5, p ≤ 0.10;
+  - pass = spec, fail = close;
+  - the t < 1.0 close line is gone, and the three looks stay counted.
+- R1 lost money in 57 of 127 months, counted from its recorded returns (not CTA data). The DURATION module lost money in 52 months; that row is reported, not decisive.
+- Rule's properties, simulated (hedge_rule_power.py on R1's recorded months and simulated CTA returns):
+  - false-pass rate 11% with no premium and no hedge, 28% with a Sharpe-0.3 premium and no hedge;
+  - power 54% at a hedge of +0.5% a month in R1's down months (29% at +0.25%, 90% at +1.0%).
+- Reported apart: the looks, the rates-up months, the crisis windows, the trend t, and the up-month mean.
+- Files: knowledge/studies/2026-12-16_eda_managed-futures/ (eda_plan.md, hedge_rule_power.py, hedge_rule_power.json), knowledge/reports/IDEAS.md (IDEA-102 triage).
+- Status: COMPLETE (plan amended; the run waits for the lead)
+
+### 2026-12-16 — RF-TEAM G151 add-on 1: one data vendor for the CTA line (researcher session spare-4, no data)
+- Owner: DX146 (by voice): one vendor per test, no splicing across periods; a second vendor only in a separate, uncounted data-quality check. DX147 ("用 CME"): the CTA line uses CME settles only.
+- IDEA-102's EDA plan was amended before any data:
+  - all three looks, the book checks and the 2022+ design read CME settles only;
+  - the root count is corrected to 43 (45 was wrong);
+  - pysystemtrade moves to a data-quality section (§2b) on the same roots and dates;
+  - 2008 is dropped and its cost stated: four crisis windows remain, and the crisis-alpha property cannot really be shown on 2011-2021;
+  - `futures_returns` is not used for CL/NG/HO/RB because it splices EIA before 2010.
+- Power redone: about 10.5 years after warm-up, 7 of them weak years for trend; P(t ≥ 2.0) about 9-15% at a book Sharpe of 0.2-0.3. Whether the close line (t < 1.0) stays is an open point for the lead before any data.
+- Side check (DX146): `load_etf_panel` reads one vendor only (`yfinance/bars/etf_us/1d`, through `research.load`). No Stooq data is in the lake.
+- Files: knowledge/studies/2026-12-16_eda_managed-futures/eda_plan.md, knowledge/studies/2026-12-16_cta_start/data_inventory.md, knowledge/reports/IDEAS.md (IDEA-102).
+- Status: COMPLETE (plan amended; the run waits for the lead)
 
 ### 2026-12-16 — RF-TEAM G150: IDEA-101 duration direction, long or short; card and EDA plan, not run (researcher base-book-components)
 - The owner, by voice, asked how the book could make money in duration while rates rise as well as fall, "因为加息", and to the lead's question whether to card a duration direction that can be long or short said "对，就久期方向可以建卡". The card is IDEA-101 (IDEA-099 is on G148's branch and IDEA-100 is reserved for spare-4).
