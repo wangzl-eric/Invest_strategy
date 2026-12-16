@@ -4632,7 +4632,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - So it was contango (the opposite of the owner's guess) plus zero rates: bills paid 0.5% a year, against 3.3% in 2000-2007.
 - Share of sessions in contango: WTI 72%, copper 87%, corn 83%, gold 98%. The costliest stretches were 2015-2016 (USO roll −28.6% a year) and 2020.
 - Observed, not tested: a curve rule for the commodity module (hold a root only when it is not in contango) differs from IDEA-067 (cross-sectional carry, G64/G66) and needs a card, an EDA and a live curve source, since the CME data stop in late October 2026. Gold's contango is about the rate (0.3-2.7% a year); GLD does not roll.
-- Files: `knowledge/studies/2026-12-16_commodity-curves/` (plan.md, curves.py, build_page.py, commodity_curves.html, results/, looks.jsonl, study.yaml), `knowledge/studies/INDEX.md`
+- Follow-up (lead, same day): CPER's bad prints 2014-12-04 and 2015-02-02 were checked. Each is zero volume with open = high = low = close, the same in all five raw pulls, while COMEX copper moved +1.5% / -0.2%. The direct effect with stored weights, as the engine earns it: recorded base book (d8cba4eb) -1.1 bp, G137 candidate -4.0 bp, both on 2015-02-02. A scan of 114 ETFs + 6 VIX ETPs to 2025-09-30 finds no other bad print. Recorded as ETF-KI-7 (2015-02-02, which had lost its item when ETF-KI-1 was reused and closed) and a note on ETF-KI-2; the data are not changed (owner signs off). bad_prints.py, results/bad_prints.json.
+- Files: `knowledge/studies/2026-12-16_commodity-curves/` (plan.md, curves.py, bad_prints.py, build_page.py, commodity_curves.html, results/, looks.jsonl, study.yaml), `knowledge/studies/INDEX.md`
 - Status: COMPLETE (study level; PR open, not merged)
 
 ### 2026-12-16 — RF-TEAM G143: module profiles and what today's optimizer is (researcher session spare-4, train only)
