@@ -259,10 +259,10 @@ def test_names_must_say_what_the_book_is():
         with pytest.raises(ValueError):
             bc.BookSpec(bad, "说明", "#000")
     with pytest.raises(ValueError):
-        bc.BookSpec("风险平价底仓", "", "#000")
+        bc.BookSpec("M-010 风险平价底仓", "", "#000")
     assert (
-        bc.BookSpec("风险平价底仓", "说明", "#000", main=True).width
-        > bc.BookSpec("60/40 股债", "说明", "#000").width
+        bc.BookSpec("M-010 风险平价底仓", "说明", "#000", main=True).width
+        > bc.BookSpec("M-001 60/40 股债", "说明", "#000").width
     )
 
 
@@ -313,11 +313,30 @@ def test_twenty_year_daily_page_is_small():
         assert len(frag.encode("utf-8")) < 3_000_000
 
 
+def test_curve_names_need_a_registry_id(tmp_path):
+    for bad in ("旧底仓：风险平价＋趋势门控", "M-999 不存在的账本", "M-10 旧底仓"):
+        with pytest.raises(ValueError, match="lineage"):
+            bc.BookSpec(bad, "说明", "#000")
+    assert bc.BookSpec("M-010 旧底仓（风险平价＋趋势）", "说明", "#000").name.startswith("M-010")
+    assert bc.BookSpec("示例：随机数据的账本", "说明", "#000")  # made-up data says so instead
+    with pytest.raises(ValueError, match="rank"):
+        bc.BookSpec("M-010 第一名", "说明", "#000")
+    # A page drawn before G146 (curve names without ids) is refused by the check; a page with ids passes.
+    frag = bc.book_chart(growth(), specs(), kind="growth")
+    old = tmp_path / "old.html"
+    old.write_text(frag.replace("示例账a", "已记录底仓"), encoding="utf-8")
+    new = tmp_path / "new.html"
+    new.write_text(frag.replace("示例账a", "M-010 已记录底仓"), encoding="utf-8")
+    assert bc.curve_names(new.read_text(encoding="utf-8")) == ["M-010 已记录底仓", "示例账b"]
+    assert bc.check([str(new)]) == 0
+    assert bc.check([str(old)]) == 1
+
+
 def test_one_layer_holdings_open_by_etf_without_the_view_switch():
     """A single-sleeve book (one module) would show one block in the category view: open it by ETF (G143)."""
     idx = pd.bdate_range("2019-01-01", "2019-06-28")
     returns = pd.DataFrame({"main": 0.0003}, index=idx)
-    specs = {"main": bc.BookSpec("股票模块", "五只股票 ETF", "#2f6fd0", main=True)}
+    specs = {"main": bc.BookSpec("M-060 股票模块", "五只股票 ETF", "#2f6fd0", main=True)}
     w = pd.DataFrame({"SPY": 30.0, "IWM": 20.0, "EFA": 25.0}, index=idx[::21])
     data = bc.payload(returns, specs, holdings=w, holdings_book="main")
     assert len(data["holdings"]["layers"]) == 1 and data["holdings"]["view"] == "ticker"
@@ -335,7 +354,7 @@ def test_one_layer_holdings_open_by_etf_without_the_view_switch():
 def test_holdings_view_can_be_chosen():
     idx = pd.bdate_range("2019-01-01", "2019-06-28")
     returns = pd.DataFrame({"main": 0.0003}, index=idx)
-    specs = {"main": bc.BookSpec("久期模块", "国债和通胀保值国债", "#2a9d8f", main=True)}
+    specs = {"main": bc.BookSpec("M-061 久期模块", "国债和通胀保值国债", "#2a9d8f", main=True)}
     w = pd.DataFrame({"SHY": 40.0, "IEF": 20.0, "TIP": 25.0}, index=idx[::21])
     frag = bc.book_chart(
         returns, specs, holdings=w, holdings_book="main", holdings_view="ticker"

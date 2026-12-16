@@ -1,0 +1,698 @@
+# 2026-12-16: created by researcher env-arm64 (lead goal G146, owner "按建议做" to the plan, by way of the lead).
+# The model lineage registry: one entry per thing a return curve has been drawn for. Backfilled from the repo
+# (manifests, study folders, PR titles), not from memory; an entry whose facts could not be pinned carries
+# `uncertain: <reason>`. Schema and rules: docs/guides/model_lineage.md; checked by
+# `python -m alpha_research.lineage check` (pre-commit) and drawn by `python -m alpha_research.lineage export`.
+#
+# Fields: id M-NNN (permanent, never reused) · name (plain Chinese that says what it is, never a rank) ·
+#   kind book | candidate | rung | module | signal | overlay | benchmark · parent (an id or null) ·
+#   change (one line: what differs from the parent) · card (IDEA-NNN or null) · studies (repo paths) · prs ·
+#   status recorded | tested | rejected | benchmark | superseded | running · first_seen (date).
+#   Optional: strategy_id, runner, run, on_branch (studies that live on an unmerged PR branch), uncertain.
+
+# ---- Benchmarks -------------------------------------------------------------------------------------------------
+- id: M-001
+  name: 60/40 股债（SPY 60% + IEF 40%）
+  kind: benchmark
+  parent: null
+  change: 60% SPY 加 40% IEF 的股债组合，所有底仓的比较基准
+  card: null
+  studies: [knowledge/studies/2026-12-12_base_book_components, knowledge/studies/2026-12-15_eda_best-book]
+  prs: [272, 282, 315, 316]
+  status: benchmark
+  first_seen: 2026-11-04
+  uncertain: first_seen is the date of the vol-matched 60/40 in the rp_trend_book_v1 review (PR 93); an earlier use may exist
+
+- id: M-002
+  name: SPY 买入持有（标普 500）
+  kind: benchmark
+  parent: null
+  change: 只拿 SPY，不调仓
+  card: null
+  studies: [knowledge/studies/2026-12-12_base_book_components, knowledge/studies/2026-12-15_eda_best-book]
+  prs: [282, 315, 316]
+  status: benchmark
+  first_seen: 2026-12-12
+
+- id: M-003
+  name: 等额资金五个资产袋（与旧底仓同总仓位）
+  kind: benchmark
+  parent: M-010
+  change: 五个资产袋各拿一样多的钱，而不是一样多的风险；总仓位和旧底仓相同
+  card: null
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: benchmark
+  first_seen: 2026-12-16
+
+# ---- The base-book family ------------------------------------------------------------------------------------------
+- id: M-010
+  name: 旧底仓：风险平价＋趋势门控（rp_trend_book_v1）
+  kind: book
+  parent: null
+  change: 五个资产袋等风险（袋内按波动倒数），12 个月趋势为负的减持，目标波动，回撤档位；WP-5.1 的配置器
+  card: IDEA-037
+  studies: [alpha_research/research/pool/rp_trend_book_v1, knowledge/studies/2026-12-12_base_book_components]
+  prs: [93]
+  status: recorded
+  first_seen: 2026-11-04
+  strategy_id: rp_trend_book_v1
+  runner: alpha_research.backtests.runners.allocator_book:build_weights
+  run: d8cba4eb
+
+- id: M-011
+  name: 新底仓草案：风险平价核心＋趋势袋＋久期利差袋（base_book_v1，未运行）
+  kind: book
+  parent: M-010
+  change: 去掉旧底仓的趋势门控，加入趋势（1/3/12 个月，多空）和久期利差两个溢价袋，七个袋等风险，目标波动 2.1%
+  card: IDEA-049
+  studies: [alpha_research/research/pool/base_book_v1, alpha_research/research/strategies/base_book_v1]
+  prs: [272, 296]
+  status: rejected
+  first_seen: 2026-12-12
+  strategy_id: base_book_v1
+  runner: alpha_research.backtests.runners.base_book:build_weights
+  uncertain: never run; rejected before any run because its written pass probability is under 0.1% against the 10% line (DX126, DX130), not on a result
+
+# ---- G120: the recorded book's four switches, 16 on/off combinations (exploration, no trial) -------------------------
+- id: M-020
+  name: 风险平价核心（旧底仓四个开关全关，G120）
+  kind: book
+  parent: M-010
+  change: 关掉趋势门控、目标波动、回撤档位和压力门控，只留五个资产袋等风险
+  card: null
+  studies: [knowledge/studies/2026-12-12_base_book_components]
+  prs: [282]
+  status: tested
+  first_seen: 2026-12-12
+
+- id: M-021
+  name: 趋势门控开关（12 个月趋势为负时减持，G120）
+  kind: overlay
+  parent: null
+  change: 加在风险平价核心上；夏普变化 +0.11（t 0.7），主要改变 2008、2022 年的亏损形状
+  card: IDEA-037
+  studies: [knowledge/studies/2026-12-12_base_book_components]
+  prs: [282]
+  status: tested
+  first_seen: 2026-12-12
+
+- id: M-022
+  name: 目标波动开关（按目标波动放大缩小整本账，G120）
+  kind: overlay
+  parent: null
+  change: 加在风险平价核心上；是定仓位的工具，不带来收益
+  card: null
+  studies: [knowledge/studies/2026-12-12_base_book_components]
+  prs: [282]
+  status: tested
+  first_seen: 2026-12-12
+
+- id: M-023
+  name: 回撤档位开关（低于高点 10% 减半、20% 清仓，G120）
+  kind: overlay
+  parent: null
+  change: 加在风险平价核心上；在 G120 里中性，G143 训练期里花钱
+  card: null
+  studies: [knowledge/studies/2026-12-12_base_book_components]
+  prs: [282]
+  status: tested
+  first_seen: 2026-12-12
+
+- id: M-024
+  name: VIX 曲线压力门控（VIX/VIX3M 深度倒挂时信用换国债，G120）
+  kind: overlay
+  parent: null
+  change: 加在风险平价核心上；靠 2020 年 3 月一次赚钱，其余 40 次合计亏损；不进 base_book_v1
+  card: IDEA-089
+  studies: [knowledge/studies/2026-12-12_base_book_components, knowledge/studies/2026-12-13_eda_stress_gate]
+  prs: [282, 285]
+  status: rejected
+  first_seen: 2026-12-12
+
+- id: M-025
+  name: 风险平价核心＋趋势门控＋压力门控（G120 最好的组合）
+  kind: book
+  parent: M-020
+  change: 打开趋势和压力两个开关；通过概率约 7%（29 次试验），低于 10% 的线
+  card: null
+  studies: [knowledge/studies/2026-12-12_base_book_components]
+  prs: [282]
+  status: tested
+  first_seen: 2026-12-12
+
+# ---- G137 / G138: more stocks in the book (IDEA-095), and the one holdout run ------------------------------------------
+- id: M-030
+  name: 候选底仓：股票约 10%、上限放在趋势分之后、加 VIX 线（G137）
+  kind: candidate
+  parent: M-010
+  change: 股票按 10% 配方并限 40% 风险，整本乘 3.66 到 10% 波动，上限在趋势分之后，加 VIX 线；G138 样本外 2022-01 到 2025-09 夏普 0.15，FAIL
+  card: IDEA-095
+  studies: [knowledge/studies/2026-12-15_eda_best-book]
+  prs: [315, 316]
+  status: rejected
+  first_seen: 2026-12-15
+
+- id: M-031
+  name: 候选底仓，盖住一年重挑（G137 的稳健性检查）
+  kind: candidate
+  parent: M-030
+  change: 每年都用去掉该年的数据重新挑股票比例和开关，再拼起来
+  card: IDEA-095
+  studies: [knowledge/studies/2026-12-15_eda_best-book]
+  prs: [315]
+  status: tested
+  first_seen: 2026-12-15
+
+- id: M-032
+  name: 候选底仓不设上限（股票 10%，G137）
+  kind: candidate
+  parent: M-030
+  change: 去掉单只 25% 和总仓位 1.5 倍的上限；G138 样本外跑过
+  card: IDEA-095
+  studies: [knowledge/studies/2026-12-15_eda_best-book]
+  prs: [315, 316]
+  status: rejected
+  first_seen: 2026-12-15
+
+- id: M-033
+  name: 候选底仓不设上限、股票 20%（G137）
+  kind: candidate
+  parent: M-032
+  change: 股票配方从 10% 改为 20%；G138 样本外跑过
+  card: IDEA-095
+  studies: [knowledge/studies/2026-12-15_eda_best-book]
+  prs: [315, 316]
+  status: rejected
+  first_seen: 2026-12-15
+
+- id: M-034
+  name: 候选底仓不设上限、股票按自身波动调（G137）
+  kind: candidate
+  parent: M-032
+  change: 股票袋按自己的波动放大缩小；G138 样本外跑过
+  card: IDEA-095
+  studies: [knowledge/studies/2026-12-15_eda_best-book]
+  prs: [315, 316]
+  status: rejected
+  first_seen: 2026-12-15
+
+- id: M-035
+  name: 候选底仓不设上限、股票按自身波动调、股票不打趋势分（G137）
+  kind: candidate
+  parent: M-034
+  change: 趋势分只用在股票以外的袋；G138 样本外跑过
+  card: IDEA-095
+  studies: [knowledge/studies/2026-12-15_eda_best-book]
+  prs: [315, 316]
+  status: rejected
+  first_seen: 2026-12-15
+
+- id: M-036
+  name: 候选底仓不设上限、整本账按自身波动调（G137）
+  kind: candidate
+  parent: M-032
+  change: 整本账按自己的波动放大缩小，而不是固定乘 3.66；G138 样本外跑过
+  card: IDEA-095
+  studies: [knowledge/studies/2026-12-15_eda_best-book]
+  prs: [315, 316]
+  status: rejected
+  first_seen: 2026-12-15
+
+- id: M-037
+  name: 旧底仓用足上限＋VIX 线（G137，看完结果才看的）
+  kind: candidate
+  parent: M-010
+  change: 旧底仓的上限放到趋势分之后，加 VIX 线，股票不加；结果出来以后才画，不算预先登记
+  card: IDEA-095
+  studies: [knowledge/studies/2026-12-15_eda_best-book]
+  prs: [315]
+  status: tested
+  first_seen: 2026-12-15
+
+# ---- G141: the base book as independent signals (training years) --------------------------------------------------------
+- id: M-040
+  name: 股票风险溢价信号（SPY、IWM、EFA、EEM、EWJ，G141）
+  kind: signal
+  parent: M-010
+  change: 旧底仓的股票袋单独成一条日收益流，调到 10% 波动
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-041
+  name: 期限溢价信号（美国国债 SHY、IEF、TLT，G141）
+  kind: signal
+  parent: M-010
+  change: 旧底仓的国债袋单独成一条日收益流，调到 10% 波动
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-042
+  name: 实际利率信号（通胀保值国债 TIP，G141）
+  kind: signal
+  parent: M-010
+  change: 旧底仓的通胀债袋单独成一条日收益流，调到 10% 波动
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-043
+  name: 信用溢价信号（LQD、HYG、EMB，G141）
+  kind: signal
+  parent: M-010
+  change: 旧底仓的信用债袋单独成一条日收益流，调到 10% 波动
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-044
+  name: 商品期货信号（原油、铜、农产品、综合商品，G141）
+  kind: signal
+  parent: M-010
+  change: 旧底仓商品袋里除金银以外的部分单独成一条日收益流，调到 10% 波动
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-045
+  name: 贵金属信号（黄金 GLD、白银 SLV，G141）
+  kind: signal
+  parent: M-010
+  change: 旧底仓商品袋里的金银单独成一条日收益流，调到 10% 波动
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-046
+  name: 趋势减仓（跌势时减持六个溢价，G141）
+  kind: overlay
+  parent: M-021
+  change: 趋势门控写成只管择时的一条收益流（溢价按平均趋势分持有）
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-047
+  name: 压力切换（VIX 曲线深度倒挂时信用换国债，G141）
+  kind: overlay
+  parent: M-024
+  change: 压力门控写成一条收益流，只作用在打过趋势分的信用债上
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-048
+  name: 波动率择时（波动高时少持，G141）
+  kind: overlay
+  parent: M-022
+  change: 按波动择时的收益流；两本账里其实都没有它，预先登记的重建因此失败
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: rejected
+  first_seen: 2026-12-16
+
+- id: M-049
+  name: 回撤规则（-10% 减半、-20% 清仓，G141）
+  kind: overlay
+  parent: M-023
+  change: 回撤档位写成作用在合并净值上的一条收益流
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-052
+  name: 信号的预先登记重建（G141，未通过）
+  kind: book
+  parent: M-010
+  change: 按计划用十个信号（含波动率择时）回归重建两本账；日收益 R² 0.21，低于 0.90 的线
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: rejected
+  first_seen: 2026-12-16
+
+- id: M-053
+  name: 信号的诊断后重建：六个溢价＋趋势减仓（G141）
+  kind: book
+  parent: M-052
+  change: 看完失败后改用六个溢价按账本自己的袋大小，加趋势减仓；重建旧底仓 R² 0.90（事后，不算预先登记）
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-054
+  name: 信号的诊断后重建＋压力切换（G141）
+  kind: book
+  parent: M-053
+  change: 在诊断后重建上再加压力切换（事后）
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+# ---- G142: R0, both books rebuilt exactly from the modules (training years) -----------------------------------------------
+- id: M-050
+  name: 模块重建的旧底仓（R0，G142）
+  kind: rung
+  parent: M-010
+  change: 用五个溢价模块按旧底仓自己的大小、趋势分、上限和档位拼回来，不拟合权重；日收益 R² 0.992
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_modular-book]
+  prs: [320]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-051
+  name: 模块重建的候选底仓（R0，G142）
+  kind: rung
+  parent: M-030
+  change: 用五个溢价模块按候选自己的规则拼回来，不拟合权重；日收益 R² 0.983
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_modular-book]
+  prs: [320]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-055
+  name: 溢价族按平均趋势分持有、不择时（G142）
+  kind: book
+  parent: M-050
+  change: 五个溢价族的趋势分固定在各自的平均值，只留溢价、不留择时
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_modular-book]
+  prs: [320]
+  status: tested
+  first_seen: 2026-12-16
+
+# ---- G143: the five modules (descriptive, training years) -----------------------------------------------------------------
+- id: M-060
+  name: 股票模块（G143）
+  kind: module
+  parent: M-040
+  change: 股票信号按模块的正交写法，带它在两本账里的大小
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-061
+  name: 久期模块：期限溢价＋实际利率（G143）
+  kind: module
+  parent: M-041
+  change: 国债和通胀保值国债合成一个模块（两者相关 0.70）
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-062
+  name: 信用模块（G143）
+  kind: module
+  parent: M-043
+  change: 信用信号按模块的正交写法
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-063
+  name: 商品模块（原油、铜、农产品、综合商品，G143）
+  kind: module
+  parent: M-044
+  change: 商品信号按模块的正交写法
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-064
+  name: 贵金属模块（黄金、白银，G143）
+  kind: module
+  parent: M-045
+  change: 贵金属信号按模块的正交写法
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-065
+  name: 趋势择时模块（G143）
+  kind: overlay
+  parent: M-046
+  change: 趋势减仓按模块的写法，带它在两本账里的作用
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-066
+  name: 压力切换模块（VIX 线，G143）
+  kind: overlay
+  parent: M-047
+  change: 压力切换按模块的写法
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-067
+  name: 回撤规则模块（G143）
+  kind: overlay
+  parent: M-049
+  change: 回撤档位按模块的写法；训练期里花钱
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-068
+  name: 旧底仓的仓位上限（趋势分之前单只 25%，G143）
+  kind: overlay
+  parent: M-010
+  change: 旧底仓在趋势分之前施加的上限，单独画成一条收益流
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-069
+  name: 候选底仓的仓位上限（趋势分之后单只 25%、总仓位 1.5 倍，G143）
+  kind: overlay
+  parent: M-030
+  change: 候选底仓在趋势分之后施加的上限，单独画成一条收益流
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+
+# ---- G144: the allocator ladder R1-R5 (training years, walk-forward, counted trials) --------------------------------------
+- id: M-070
+  name: 配置梯子 R1：五个模块按波动倒数配（G144）
+  kind: rung
+  parent: M-050
+  change: 每年按过去 252 天把模块权重定为波动倒数，代替旧底仓的固定配法
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_ladder-r1-r2-r4]
+  prs: [322]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-071
+  name: 配置梯子 R2：五个模块等风险贡献（收缩协方差，G144）
+  kind: rung
+  parent: M-070
+  change: 模块权重改为等风险贡献，协方差按 Ledoit-Wolf 收缩
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_ladder-r1-r2-r4]
+  prs: [322]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-072
+  name: 配置梯子 R3：等风险贡献按历史夏普微调 10%（G144）
+  kind: rung
+  parent: M-071
+  change: R2 的权重按各模块累计夏普和平均的差倾斜 10%
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_ladder-r1-r2-r4]
+  prs: [322]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-073
+  name: 配置梯子 R4：等风险贡献＋连续回撤地板（G144）
+  kind: rung
+  parent: M-071
+  change: 用连续的回撤地板代替 -10%/-20% 两档
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_ladder-r1-r2-r4]
+  prs: [322]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-074
+  name: 配置梯子 R5：等风险贡献＋按市场状态择时（G144）
+  kind: rung
+  parent: M-071
+  change: R2 的权重乘以按两个市场状态（regimes.py）拟合的择时系数，限在 0 到 2 倍
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_ladder-r1-r2-r4]
+  prs: [322]
+  status: tested
+  first_seen: 2026-12-16
+
+# ---- Other pool books ---------------------------------------------------------------------------------------------------
+- id: M-080
+  name: 行业轮动（宏观关联的行业动量，sector_rotation_v1）
+  kind: book
+  parent: null
+  change: 11 个行业 SPDR ETF 每月只做多轮动，按 6-1 动量为主、加预先写定的宏观倾斜打分
+  card: null
+  studies: [alpha_research/research/pool/sector_rotation_v1]
+  prs: []
+  status: recorded
+  first_seen: 2026-06-12
+  strategy_id: sector_rotation_v1
+  runner: alpha_research.backtests.runners.sector_rotation:build_weights
+  uncertain: no IDEAS card and no PR number in the manifest; created before the PR-per-item rule
+
+- id: M-081
+  name: 波动高时的行业 5 日反转（多空中性，vol_conditioned_reversal_v1）
+  kind: book
+  parent: null
+  change: VIX 高于过去 60 天中位数时，每周买入 11 个行业 ETF 里近 5 天最差的、卖出最好的，否则空仓
+  card: null
+  studies: [alpha_research/research/pool/vol_conditioned_reversal_v1]
+  prs: []
+  status: recorded
+  first_seen: 2026-06-14
+  strategy_id: vol_conditioned_reversal_v1
+  runner: alpha_research.backtests.runners.vol_conditioned_reversal:build_weights
+  uncertain: no IDEAS card and no PR number in the manifest; created before the PR-per-item rule
+
+# ---- G145: the commodity funds' returns split into their parts (training years 2010-06 to 2021-12, descriptive) ----
+- id: M-090
+  name: 原油基金 USO的收益拆分（近月价格、换月、国库券利息、费用，G145）
+  kind: module
+  parent: M-063
+  change: 商品模块里的一只基金（WTI 原油近月期货），总回报拆成近月价格变化、换月收益、保证金之外的国库券利息和费用五条线
+  card: null
+  studies: [knowledge/studies/2026-12-16_commodity-curves]
+  prs: [324]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-091
+  name: 铜基金 CPER的收益拆分（近月价格、换月、国库券利息、费用，G145）
+  kind: module
+  parent: M-063
+  change: 商品模块里的一只基金（COMEX 铜期货），总回报拆成近月价格变化、换月收益、保证金之外的国库券利息和费用五条线
+  card: null
+  studies: [knowledge/studies/2026-12-16_commodity-curves]
+  prs: [324]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-092
+  name: 农产品基金 DBA的收益拆分（近月价格、换月、国库券利息、费用，G145）
+  kind: module
+  parent: M-063
+  change: 商品模块里的一只基金（农产品期货一篮子），总回报拆成近月价格变化、换月收益、保证金之外的国库券利息和费用五条线
+  card: null
+  studies: [knowledge/studies/2026-12-16_commodity-curves]
+  prs: [324]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-093
+  name: 综合商品基金 GSG的收益拆分（近月价格、换月、国库券利息、费用，G145）
+  kind: module
+  parent: M-063
+  change: 商品模块里的一只基金（标普高盛商品指数期货），总回报拆成近月价格变化、换月收益、保证金之外的国库券利息和费用五条线
+  card: null
+  studies: [knowledge/studies/2026-12-16_commodity-curves]
+  prs: [324]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-094
+  name: 国债曲线陡峭化（2 年对 10 年，DV01 中性，一直持有，FRED 构造，G148）
+  kind: signal
+  parent: M-061
+  change: 不拿久期本身，只拿斜率：做多 2 年、做空 10 年，两条腿 DV01 相同，10% 目标波动（事前），恒定期限收益率构造
+  card: IDEA-097
+  studies: [knowledge/studies/2026-12-16_eda_curve-steepener]
+  prs: [326]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G148-idea-097-eda
+
+- id: M-095
+  name: 陡峭化按 6 个月斜率动量方向做（G148，P7-1）
+  kind: signal
+  parent: M-094
+  change: 月末斜率比 6 个月前高就做陡、低就做平，持有下个月；卡片 IDEA-097 已关（斜率 6 个月没有趋势）
+  card: IDEA-097
+  studies: [knowledge/studies/2026-12-16_eda_curve-steepener]
+  prs: [326]
+  status: rejected
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G148-idea-097-eda
+
+- id: M-096
+  name: 陡峭化只在降息状态持有（2 年对 10 年，G148，P7-2）
+  kind: signal
+  parent: M-094
+  change: 月末联邦基金利率 126 个交易日下降超过 0.75 个百分点时做陡，否则空仓；精炼成 IDEA-099（前腿改 3 个月）
+  card: IDEA-097
+  studies: [knowledge/studies/2026-12-16_eda_curve-steepener]
+  prs: [326]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G148-idea-097-eda
+
+- id: M-097
+  name: 期货陡峭化（ZT 多、ZN 空，DV01 中性，一直持有，G148）
+  kind: signal
+  parent: M-094
+  change: 同一笔交易用 CME 实际持有合约（ZN 名义期限 7 年），2010-10 至 2021，与 FRED 构造日度相关 0.876
+  card: IDEA-097
+  studies: [knowledge/studies/2026-12-16_eda_curve-steepener]
+  prs: [326]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G148-idea-097-eda

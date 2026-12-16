@@ -213,6 +213,12 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 <a id="how-the-pool-interconnects"></a>
 ## How the pool interconnects
 
+*Every entry carries an `*inspired by:*` line under its `*source:*` line (G146, 2026-12-16): the cards (`IDEA-0NN`, as an anchor link)
+and registry models (`M-0NN`, `alpha_research/research/lineage/models.yaml`) it grew from, and the kind of outside source
+(`来源：论文`, `报告摘要`, `负责人的方向`, `研究简报`, `平台研究`, `研究计划`); lines written after the fact end `（补记）`, and a
+link read from another card's related line rather than this card's source is marked `（推断）`. `scripts/check_ideas_integrity.py`
+refuses a card without one or a link that does not exist.*
+
 *Every entry carries an edge block under its `*applies to:*` line — `*related:*` to other ideas,
 and where they exist `*literature:*` (paper notes), `*study:*` (book studies) and `*platform:*`
 (the code or strategy the idea bears on). The relations are read off the merge record, the
@@ -345,6 +351,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `regime` · **status: screened-fail** · **15/15**
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any multi-asset portfolio; SPY vs TLT/DGS10 directly, and the same growth-vs-inflation shock test on Bunds/Euro Stoxx, JGBs/TOPIX, Gilts/FTSE. Actionable decision is the CTA/real-asset allocation size.
 <!-- edges -->
 *related:* [IDEA-004](#idea-004) measures it · [IDEA-008](#idea-008) supplies the premium · [IDEA-025](#idea-025) prices the financing leg · [IDEA-009](#idea-009) picks the diversifier when the sign flips · [IDEA-022](#idea-022) who is forced to rebalance · [IDEA-047](#idea-047) the other stress-state variable · [IDEA-049](#idea-049) decides whether duration is paid as a hedge or as a premium · [IDEA-085](#idea-085) the 60/40 crash leg an equity hedge does not cover · [IDEA-086](#idea-086) the bond leg gated on its own trend instead of the correlation · [IDEA-088](#idea-088) an option-chain stress read that would have to lead spot and VIX, where this regime read t −0.02 · [IDEA-097](#idea-097) a curve trade that holds no level, proposed after the correlation turned in 2022
@@ -382,6 +389,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `structure` · **status: unvalidated** · **14/15**
 *source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any packaged derivative sold alongside a directional view: swaption ladders and 1x2s in rates, structured notes and autocallables in equities, range accruals and dual-currency deposits in FX, accumulators in commodities.
 <!-- edges -->
 *related:* [IDEA-020](#idea-020) same convexity geometry, sell side · [IDEA-043](#idea-043) score direction and packaging apart · [IDEA-026](#idea-026) a target with no horizon
@@ -408,6 +416,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `method` · **status: unvalidated** · **14/15**
 *source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md) , [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md) **← independent arrival in 2+ reports**
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Universal to option-like, convexity and carry structures: rates and equity vol selling, FX and credit carry, EM local receivers, commodity roll. Immediately applicable to this repo's vol_conditioned_reversal_v1 and fx_carry proposals.
 <!-- edges -->
 *related:* [IDEA-014](#idea-014) contrast: stops overpaying vs literal transfer · [IDEA-018](#idea-018) compounds: both inflate the same t-stat · [IDEA-027](#idea-027) when to pay for convexity · [IDEA-020](#idea-020) the payoff it mis-scores · [IDEA-019](#idea-019) the moments a selector must span · [IDEA-034](#idea-034) score the hedge on its tail, not Sharpe · [IDEA-058](#idea-058) the third moment used as a signal · [IDEA-080](#idea-080) a short-volatility book in Treasury options whose EDA reports the tail and the crash legs beside Sharpe
@@ -437,6 +446,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `method` · **status: unvalidated** · **14/15**
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any multi-asset portfolio; equally within-sleeve to sector, country or factor weight sets in any market.
 <!-- edges -->
 *related:* [IDEA-001](#idea-001) the correlation it is short · [IDEA-008](#idea-008) the premium for levering it · [IDEA-025](#idea-025) where the Sharpe gain is not · [IDEA-090](#idea-090) moves risk from bonds that are hard to sell to the rest of the book
@@ -465,6 +475,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `signal` · **status: screened-fail** · **13/15**
 *source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any sovereign curve with a tapering central bank and tenor-clustered domestic ALM buyers: JGBs, USTs vs QT redemption caps plus quarterly refunding, Gilts vs LDI at the long end, Bunds vs PEPP/APP reinvestment.
 <!-- edges -->
 *related:* [IDEA-006](#idea-006) contrast: OPPOSITE sign, never aggregate · [IDEA-042](#idea-042) tension: sizes the effect down · [IDEA-030](#idea-030) reads the same tenor demand · [IDEA-007](#idea-007) supplies the global duration channel · [IDEA-074](#idea-074) the same auction data and Treasury ETFs, read inside each auction cycle (days) rather than as a monthly issuance mix
@@ -500,6 +511,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `signal` · **status: screened-fail** · **13/15**
 *source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* JGBs and JPY rates in the source instance; generalises to NBIM, Korean NPS, Dutch/Danish pensions in the EUR long end, and month/quarter-end rebalancing of US 60/40 and target-date mandates.
 <!-- edges -->
 *related:* [IDEA-005](#idea-005) contrast: OPPOSITE sign, never aggregate · [IDEA-022](#idea-022) contrast: forced but trend-following · [IDEA-030](#idea-030) the same holder's tenor drift · [IDEA-035](#idea-035) the demand-side falsification · [IDEA-056](#idea-056) a calendar pattern at a monthly horizon · [IDEA-074](#idea-074) another forced, price-insensitive flow into bond ETFs: Treasury auction supply, on the auction calendar · [IDEA-075](#idea-075) a scheduled-release calendar whose payroll days often fall in the month-end window · [IDEA-076](#idea-076) another forced flow on a fixed calendar: option market makers' hedges around the mid-month expiration, not month-end rebalancing · [IDEA-077](#idea-077) holds equities through the whole turn of the month whichever leg drifted; this card's window (last 3 and first 2 sessions) lies inside its turn window
@@ -533,6 +545,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `regime` · **status: unvalidated** · **13/15**
 *source:* [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* EM local 10y, JGBs, Bunds, Gilts, long-dated credit; by extension long-duration equity and infrastructure.
 <!-- edges -->
 *related:* [IDEA-042](#idea-042) free float sets the local beta · [IDEA-005](#idea-005) who withdraws from which sector · [IDEA-024](#idea-024) horizon of the explaining variables · [IDEA-049](#idea-049) the visible part of the premium · [IDEA-098](#idea-098) foreign long ends traded against each other, duration hedged out
@@ -569,6 +582,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `structure` · **status: screened-fail** · **13/15**
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Cross-asset (levered bonds vs equities) and the within-equity low-beta version; generalizes to any market with a structurally leverage-constrained investor base.
 <!-- edges -->
 *related:* [IDEA-004](#idea-004) the risk-weight identity · [IDEA-025](#idea-025) not merged: return source vs diagnostic · [IDEA-001](#idea-001) the correlation the leverage rides on · [IDEA-058](#idea-058) the same kind of premium read from skewness, across asset classes · [IDEA-087](#idea-087) vol targeting of the equity leg as a crash hedge, not a sleeve construction rule
@@ -605,6 +619,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `regime` · **status: unvalidated** · **13/15**
 *source:* [2013 · factor_aqr_managed-futures_2013](2013/factor_aqr_managed-futures_2013.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any trend or MA overlay used as a portfolio hedge; equally applicable to vol-targeting and risk-parity de-risking rules, which share the latency property.
 <!-- edges -->
 *related:* [IDEA-034](#idea-034) why a bleeding hedge gets cut · [IDEA-037](#idea-037) the rule whose latency this bounds · [IDEA-018](#idea-018) hedge value and independence in tension · [IDEA-001](#idea-001) the correlation regime that makes a diversifier necessary · [IDEA-047](#idea-047) an ex-ante read of crash duration · [IDEA-066](#idea-066) a momentum gate that helps only if the bear state lasts longer than the two-year window takes to turn · [IDEA-085](#idea-085) the latency rule turned into a hedge mix of trend and puts · [IDEA-086](#idea-086) a trend gate on both 60/40 legs, aimed at the slow crashes latency allows · [IDEA-087](#idea-087) tests whether vol scaling shares the trend rule's latency in fast crashes · [IDEA-089](#idea-089) a daily gate from option prices, tried because price-based gates arrive late in fast crashes
@@ -640,6 +655,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `risk` · **status: unvalidated** · **13/15**
 *source:* [2013 · factor_aqr_managed-futures_2013](2013/factor_aqr_managed-futures_2013.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Every externally sourced strategy — sell-side, academic, asset-manager — and by extension every internal backtest with full-sample parameter choice.
 <!-- edges -->
 *related:* [IDEA-013](#idea-013) same note, fee side · [IDEA-043](#idea-043) publisher-level version · [IDEA-037](#idea-037) the strategy it dates · [IDEA-018](#idea-018) the other inflator of the same statistic
@@ -671,6 +687,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `risk` · **status: unvalidated** · **13/15**
 *source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any managed or defended currency with a published or inferable official reaction function — USD/JPY (MoF), CHF (SNB), CNH (PBoC fixing band), EM carry pairs with reserve-financed defence; transposable to commodity price bands and circuit-breaker markets.
 <!-- edges -->
 *related:* [IDEA-031](#idea-031) trigger is direction of travel, not level · [IDEA-023](#idea-023) the funder whose vol it manages
@@ -706,6 +723,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `risk` · **status: unvalidated** · **13/15**
 *source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Universal — any buffer, margin, VaR limit, stop-loss or 'excess capacity' claim; any sell-side or regulatory estimate of how much a system can absorb.
 <!-- edges -->
 *related:* [IDEA-039](#idea-039) the backstop that censored the window · [IDEA-014](#idea-014) the crossing the buffer must survive · [IDEA-057](#idea-057) a scale that leans on a trailing variance window · [IDEA-090](#idea-090) the same error in position sizes: a trailing window that leaves out the run it must survive
@@ -733,6 +751,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `method` · **status: unvalidated** · **12/15**
 *source:* [2013 · factor_aqr_managed-futures_2013](2013/factor_aqr_managed-futures_2013.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any active manager, hedge-fund index, smart-beta product or internal strategy: CTA/managed futures, equity long-short vs market/value/momentum, risk premia products, multi-strategy vehicles.
 <!-- edges -->
 *related:* [IDEA-037](#idea-037) the replicant itself · [IDEA-010](#idea-010) date the R-squared · [IDEA-018](#idea-018) discount its breadth
@@ -760,6 +779,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `signal` · **status: unvalidated** · **12/15**
 *source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Repo-IORB / SOFR-IORB spreads and their tails; front-end bills; by extension 2s10s and any levered position whose funding leg reprices. Same convex-demand-near-satiation structure applies to collateral specials.
 <!-- edges -->
 *related:* [IDEA-016](#idea-016) the drain that brings the crossing · [IDEA-039](#idea-039) confounds the same tail · [IDEA-012](#idea-012) trailing buffers undersize it · [IDEA-003](#idea-003) contrast: this one is literal money
@@ -794,6 +814,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `signal` · **status: unvalidated** · **12/15**
 *source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](private/2026/01/economics_gs_japan-outlook_2026-01-06.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Sovereign bonds/CDS of post-ZIRP issuers (JGBs, Bunds, Gilts, USTs); corporate credit of 2020-21 termed-out issuers; equity of levered names carrying legacy low-coupon debt.
 <!-- edges -->
 *related:* [IDEA-028](#idea-028) recompute the ratio first · [IDEA-032](#idea-032) the override that explains it away · [IDEA-021](#idea-021) the other arithmetic-not-behaviour wedge
@@ -827,6 +848,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `regime` · **status: screened-fail** · **12/15**
 *source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Front-end rates and funding spreads in any reserve system; sharpest where currency growth is fast — an EM central bank with 8-12%/yr currency growth has a far larger neutral expansion rate and a much faster passive drain.
 <!-- edges -->
 *related:* [IDEA-014](#idea-014) where the drain is heading · [IDEA-028](#idea-028) measure in the binding unit · [IDEA-042](#idea-042) free float as the denominator
@@ -861,6 +883,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `signal` · **status: screened-fail** · **11/15**
 *source:* [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* US/EUR IG and HY credit vs equity of the same issuer universe. Generalizes wherever a capped and an uncapped claim on the same cash flows are separately benchmarked (preferreds vs common, mezzanine vs equity tranche, sub debt vs equity).
 <!-- edges -->
 *related:* [IDEA-027](#idea-027) attribution picks the instrument · [IDEA-044](#idea-044) is the extreme growth-carried?
@@ -896,6 +919,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `method` · **status: unvalidated** · **12/15**
 *source:* [2013 · factor_aqr_managed-futures_2013](2013/factor_aqr_managed-futures_2013.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any multi-market strategy whose credibility rests on breadth: cross-asset trend, cross-asset carry, global value, multi-country macro signals.
 <!-- edges -->
 *related:* [IDEA-041](#idea-041) not merged: this one has a code path · [IDEA-037](#idea-037) the breadth claim it discounts · [IDEA-013](#idea-013) same note · [IDEA-010](#idea-010) same inflated statistic · [IDEA-003](#idea-003) compounds: both inflate the same t-stat · [IDEA-009](#idea-009) hedge value and independence in tension
@@ -925,6 +949,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `method` · **status: unvalidated** · **12/15**
 *source:* [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any cross-sectional ranking — FX carry, equity factor scores, credit relative value, commodity roll yield, and in-house signal construction generally.
 <!-- edges -->
 *related:* [IDEA-003](#idea-003) the moments a selector must span · [IDEA-023](#idea-023) the funder leg it misses · [IDEA-026](#idea-026) the horizon it misses
@@ -953,6 +978,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `structure` · **status: unvalidated** · **11/15**
 *source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Rates vol (short gamma vs long vega), equity vol (front-month vs back-month), FX (short JPY/CHF carry vs long its convexity), credit (near-dated tranche risk vs far-dated protection); any premium-harvesting sleeve with a term structure of convexity.
 <!-- edges -->
 *related:* [IDEA-003](#idea-003) why Sharpe cannot score it · [IDEA-034](#idea-034) carry-positive alternative · [IDEA-046](#idea-046) the event-dated version · [IDEA-031](#idea-031) when convexity is cheap · [IDEA-002](#idea-002) the same geometry from the buy side · [IDEA-023](#idea-023) the funding leg's convexity · [IDEA-080](#idea-080) the seller's side of the convexity this card would buy back: a delta-hedged short straddle on the 30-year bond future
@@ -987,6 +1013,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `signal` · **status: unvalidated** · **11/15**
 *source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](private/2026/01/economics_gs_japan-outlook_2026-01-06.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Inflation swaps, linkers and front-end rates in any jurisdiction with active fiscal price intervention: Japan now, Euro-area energy caps 2022-23, UK energy price guarantee, US ACA/health-CPI methodology shifts.
 <!-- edges -->
 *related:* [IDEA-028](#idea-028) decompose the print · [IDEA-015](#idea-015) the other arithmetic-not-behaviour wedge
@@ -1019,6 +1046,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `method` · **status: unvalidated** · **11/15**
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md) **← independent arrival in 2+ reports**
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Levered risk-parity, vol-target and managed-volatility portfolios cross-asset; the flow lands in equity index and government bond futures. Applies wherever CTA/vol-target AUM is material relative to depth.
 <!-- edges -->
 *related:* [IDEA-006](#idea-006) not merged: OPPOSITE sign · [IDEA-040](#idea-040) when the cohort has no room left · [IDEA-036](#idea-036) how synchronised the triggers are · [IDEA-001](#idea-001) the portfolio that forces it · [IDEA-052](#idea-052) being paid to take the other side · [IDEA-057](#idea-057) the book-level scaling rule whose users create this flow · [IDEA-059](#idea-059) a relative gap between two indices this flow would have to open · [IDEA-074](#idea-074) a rule-bound flow with a published schedule: the Treasury's auction calendar · [IDEA-087](#idea-087) a vol scale that would trade with the forced sellers · [IDEA-089](#idea-089) a gate that tries to sell before these forced sellers do · [IDEA-093](#idea-093) a gate that reads several signs of these forced sellers at once
@@ -1046,6 +1074,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `structure` · **status: unvalidated** · **11/15**
 *source:* [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any carry book: EM FX, G10 FX, and by extension cross-currency-funded credit, rates or commodity carry.
 <!-- edges -->
 *related:* [IDEA-019](#idea-019) selector must span the funder · [IDEA-020](#idea-020) the convexity of the funding leg · [IDEA-026](#idea-026) annualise the carry pickup · [IDEA-011](#idea-011) the official reaction on the funding leg · [IDEA-051](#idea-051) the same dollar factor as a timing signal
@@ -1075,6 +1104,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `method` · **status: unvalidated** · **11/15**
 *source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any term structure explained by a factor model: implied vol surfaces, the yield curve, credit spread curves by maturity bucket, commodity forward curves.
 <!-- edges -->
 *related:* [IDEA-033](#idea-033) residual is model error at the long end · [IDEA-045](#idea-045) the state variable it scopes · [IDEA-007](#idea-007) the term-premium component it scopes · [IDEA-048](#idea-048) the volatility case of horizon matching
@@ -1103,6 +1133,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `method` · **status: unvalidated** · **11/15**
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any levered vol-targeted or risk-budgeted portfolio, in any market or currency where the financing leg is priced separately from the asset leg.
 <!-- edges -->
 *related:* [IDEA-008](#idea-008) not merged: diagnostic vs return source · [IDEA-001](#idea-001) the correlation that fails with financing · [IDEA-004](#idea-004) the identity it corrects
@@ -1130,6 +1161,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `risk` · **status: unvalidated** · **11/15**
 *source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md) , [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md) , [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md) **← independent arrival in 2+ reports**
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any negative-carry RV position (curve trades, cash-futures basis, credit curves, commodity calendars); any carry-vs-value ranking (FX, credit spread vs expected default drift, commodity roll vs inventory normalisation); any government bond, FX or equity market on official-flow, SWF-reallocation or QT/issuance-remit headlines.
 <!-- edges -->
 *related:* [IDEA-019](#idea-019) same class of selector error · [IDEA-023](#idea-023) carry net of the funder · [IDEA-038](#idea-038) level vs pace is the same split · [IDEA-042](#idea-042) size the flow per unit time · [IDEA-002](#idea-002) a target published with no horizon · [IDEA-029](#idea-029) annualise before trading it
@@ -1159,6 +1191,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `method` · **status: unvalidated** · **11/15**
 *source:* [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any asset with a listed options market and a decomposable risk model — S&P puts vs cutting equity beta, CDX payers vs spread-duration cuts, FX equivalents.
 <!-- edges -->
 *related:* [IDEA-003](#idea-003) moments the hedge choice depends on · [IDEA-044](#idea-044) same decompose-before-acting move · [IDEA-017](#idea-017) the wedge it instruments · [IDEA-034](#idea-034) whether the hedge survives
@@ -1186,6 +1219,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 `method` · **status: unvalidated** · **11/15**
 *source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](private/2026/01/economics_gs_japan-outlook_2026-01-06.md) , [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md) , [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md) **← independent arrival in 3 reports**
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any macro series where an annual average is the headline (GDP, IP, retail sales, credit growth), and any central-bank reserve system used as a conditioning variable for duration, credit or risk-asset exposure — US, ECB (banknotes + government deposits), BoJ (current-account balances). Extended 2026-08-15 to **any published figure accompanied by a breakdown** — scenario grids, sector attributions, flow decompositions, P&L attributions, index contributions.
 <!-- edges -->
 *related:* [IDEA-041](#idea-041) not merged: arithmetic vs dependency · [IDEA-016](#idea-016) the reserves half · [IDEA-015](#idea-015) the growth-arithmetic half · [IDEA-042](#idea-042) the denominator version · [IDEA-021](#idea-021) recompute the print first
@@ -1221,6 +1255,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 
 `regime` · **status: unvalidated** · **10/15**
 *source:* [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* EM local front-ends and EM FX under a commodity/supply shock; generalises to any inflation-targeting complex facing a common shock, with the DM vs EM split of 2021-22 as the natural out-of-sample analogue.
 <!-- edges -->
 *related:* [IDEA-038](#idea-038) reaction function vs priced path · [IDEA-026](#idea-026) annualise before trading it
@@ -1256,6 +1291,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 
 `signal` · **status: unvalidated** · **12/15**
 *source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Long-end government curves wherever a large mandated holder's maturity profile is disclosed — JGB 20s/30s, USTs via SOMA's maturity ladder, gilts via the APF, EUR long end via insurer regulatory filings.
 <!-- edges -->
 *related:* [IDEA-042](#idea-042) free float the WAM drift implies · [IDEA-005](#idea-005) which sector loses its buyer · [IDEA-006](#idea-006) the same mandated holder
@@ -1291,6 +1327,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 
 `regime` · **status: unvalidated** · **10/15**
 *source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md) , [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md) **← independent arrival in 2+ reports**
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any carry or mean-reversion sleeve: equity and rates vol selling, credit spread carry, FX carry, commodity calendar carry, cross-sectional value overlays. For the vol half, any market with an options skew and a measurable positioning imbalance — the direction of the asymmetry flips with positioning and must be re-measured per market and regime.
 <!-- edges -->
 *related:* [IDEA-033](#idea-033) residual, then direction · [IDEA-011](#idea-011) the official-flow instance · [IDEA-045](#idea-045) the competing read of flat regimes · [IDEA-036](#idea-036) distance as the state variable · [IDEA-020](#idea-020) when the convexity is cheapest · [IDEA-044](#idea-044) confirmed or unconfirmed extreme
@@ -1319,6 +1356,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 
 `method` · **status: unvalidated** · **10/15**
 *source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](private/2026/01/economics_gs_japan-outlook_2026-01-06.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Capex-sensitive equities (industrials, capital goods, semis) across countries; extends to credit and housing cycles wherever a datable cycle-length distribution exists.
 <!-- edges -->
 *related:* [IDEA-041](#idea-041) count the nodes behind the override · [IDEA-043](#idea-043) the publisher who writes it · [IDEA-015](#idea-015) the runway an override explains away
@@ -1345,6 +1383,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 
 `method` · **status: unvalidated** · **10/15**
 *source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any market where an insurance-like premium is embedded in a price with identifiable fundamental drivers: equity vol vs macro dispersion, rates vol, credit spreads vs default fundamentals, FX carry vs rate differentials and terms of trade.
 <!-- edges -->
 *related:* [IDEA-024](#idea-024) where the residual stops meaning anything · [IDEA-031](#idea-031) rich AND falling · [IDEA-045](#idea-045) what the residual scales with
@@ -1373,6 +1412,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 
 `structure` · **status: unvalidated** · **10/15**
 *source:* [2013 · factor_aqr_managed-futures_2013](2013/factor_aqr_managed-futures_2013.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Portfolio hedge construction generally: trend overlays vs long puts vs long vol vs gold vs long duration, in any book with an equity or credit core.
 <!-- edges -->
 *related:* [IDEA-009](#idea-009) the duration its payoff depends on · [IDEA-020](#idea-020) buy the tail inside the factor instead · [IDEA-003](#idea-003) score it on the tail, not Sharpe · [IDEA-027](#idea-027) whether the hedge survives the committee · [IDEA-085](#idea-085) the put leg whose normal-time cost this card scores
@@ -1400,6 +1440,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 
 `method` · **status: unvalidated** · **10/15**
 *source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Government bonds and retail savings instruments under any retail-access policy — Japan NISA, UK ISA and retail gilts, Italy BTP Italia, US TreasuryDirect / I-bonds, India retail G-sec.
 <!-- edges -->
 *related:* [IDEA-006](#idea-006) the flow it falsifies · [IDEA-043](#idea-043) the house that published it
@@ -1426,6 +1467,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 
 `signal` · **status: screened-fail** · **10/15**
 *source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Panels of correlated futures: global bond futures, global equity index futures, the G10 FX complex, the energy strip.
 <!-- edges -->
 *related:* [IDEA-040](#idea-040) saturation is the other half · [IDEA-046](#idea-046) when the trigger resolves · [IDEA-022](#idea-022) the flow the trigger produces · [IDEA-031](#idea-031) distance as the state variable
@@ -1467,6 +1509,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: screened-fail** · **10/15**
 *source:* [2013 · factor_aqr_managed-futures_2013](2013/factor_aqr_managed-futures_2013.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any liquid market with a continuous price history; applied to 67 equity index / bond / FX / commodity markets, and transfers to single names, crypto and rates without modification.
 <!-- edges -->
 *related:* [IDEA-013](#idea-013) the fee audit built on it · [IDEA-009](#idea-009) its hedge value is duration-bounded · [IDEA-010](#idea-010) its sample ends at publication · [IDEA-018](#idea-018) its breadth is self-correlated · [IDEA-048](#idea-048) the vol estimate it scales by · [IDEA-071](#idea-071) daily single-ETF timing with an ML trend model and an ML vol-sizing model on the 104 core ETFs · [IDEA-085](#idea-085) the trend half of a trend-and-puts hedge on the 60/40 · [IDEA-086](#idea-086) the same gate on both legs of the 60/40 headline book · [IDEA-096](#idea-096) this gate as one module of the base book, written as timing only
@@ -1506,6 +1549,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `method` · **status: unvalidated** · **10/15**
 *source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any policy rate with a liquid meeting-dated OIS or futures strip — Fed (fed funds futures / SOFR), ECB (ESTR), BoE (SONIA), BoJ (TONA/JSCC), plus EM CBs with liquid meeting swaps.
 <!-- edges -->
 *related:* [IDEA-026](#idea-026) level vs rate, same discipline · [IDEA-029](#idea-029) the reaction function it prices · [IDEA-050](#idea-050) the trade built on the strip's direction
@@ -1532,6 +1576,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `method` · **status: unvalidated** · **9/15**
 *source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any market with an official or quasi-official backstop: repo/funding after a standing-facility redesign, peripheral euro sovereign spreads after OMT/TPI, bank funding under deposit insurance, cleared-derivative tails after a default-fund top-up, equity vol under a perceived central-bank put.
 <!-- edges -->
 *related:* [IDEA-012](#idea-012) the buffer it silently inflates · [IDEA-014](#idea-014) the crossing it may be masking
@@ -1559,6 +1604,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `regime` · **status: screened-fail** · **9/15**
 *source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Bond futures in the source; generalizes to any market with a measurable positioning proxy — equity index futures, FX, energy. The state variable is 'position relative to own capacity bound', not the position sign.
 <!-- edges -->
 *related:* [IDEA-036](#idea-036) proximity is the other half · [IDEA-022](#idea-022) the flow function it bounds · [IDEA-046](#idea-046) the date it resolves on · [IDEA-053](#idea-053) the carry side of the same commodity markets
@@ -1592,6 +1638,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `risk` · **status: unvalidated** · **9/15**
 *source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](private/2026/01/economics_gs_japan-outlook_2026-01-06.md) , [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md) **← independent arrival in 2+ reports**
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Not market-specific. Applies to every external research digest, every vendor signal, every multi-scenario table, and most acutely to rates + FX + cyclical-equity packages sold as one theme.
 <!-- edges -->
 *related:* [IDEA-018](#idea-018) contrast: this one is prose-level only · [IDEA-028](#idea-028) not merged: dependency vs arithmetic · [IDEA-032](#idea-032) the override it audits · [IDEA-043](#idea-043) same publisher-quality family
@@ -1620,6 +1667,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `method` · **status: unvalidated** · **8/15**
 *source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Government bond swap spreads, asset swaps and cash-futures bases in any QE-affected market — JGB, UST, Bund, Gilt — and any market where an official holder owns a large disclosed non-trading stock.
 <!-- edges -->
 *related:* [IDEA-005](#idea-005) tension: shrinks its 3-6bp to ~1.2bp · [IDEA-030](#idea-030) WAM drift reads the same float · [IDEA-016](#idea-016) reserves as the same denominator · [IDEA-007](#idea-007) beta into the global duration pool · [IDEA-026](#idea-026) flow converted to a rate · [IDEA-028](#idea-028) the denominator version
@@ -1648,6 +1696,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `method` · **status: unvalidated** · **8/15**
 *source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md) , [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md) **← independent arrival in 2+ reports**
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Sell-side, broker and consulting research inputs across all asset classes; any publisher maintaining both a narrative product and a tracked idea list.
 <!-- edges -->
 *related:* [IDEA-010](#idea-010) publication-date discipline, per-house · [IDEA-032](#idea-032) the override as a tell · [IDEA-041](#idea-041) count the models behind the call · [IDEA-002](#idea-002) score the packaging apart from the call · [IDEA-035](#idea-035) the house that published it
@@ -1674,6 +1723,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `regime` · **status: unvalidated** · **8/15**
 *source:* [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any market with a cross-asset risk-appetite composite — equity index timing, credit beta sizing, cross-asset risk budgeting; maps directly onto the entry filter for this repo's vol_conditioned_reversal_v1.
 <!-- edges -->
 *related:* [IDEA-027](#idea-027) attribution decides the response · [IDEA-017](#idea-017) the risk-appetite wedge · [IDEA-031](#idea-031) confirmed or unconfirmed extreme
@@ -1709,6 +1759,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `regime` · **status: unvalidated** · **6/15**
 *source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Vol-carry in rates first, but the general form — scale carry to the dispersion embedded in the relevant term structure — transfers to FX carry, credit, and commodity carry.
 <!-- edges -->
 *related:* [IDEA-033](#idea-033) the fair-value model it needs · [IDEA-031](#idea-031) flat regimes read the other way · [IDEA-024](#idea-024) horizon scoping of the same fit · [IDEA-079](#idea-079) the same short-insurance P&L on the S&P, gated on implied against realised vol; its EDA builds the hedged straddle series this card needs · [IDEA-080](#idea-080) the same short-volatility P&L read in Treasury options (OZB hedged with ZB), with implied over realised vol as the score instead of the curve's dispersion
@@ -1744,6 +1795,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `structure` · **status: unvalidated** · **5/15**
 *source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
+*inspired by:* 来源：报告摘要 （补记）
 *applies to:* Rates futures options and swaptions around NFP/CPI/central-bank dates; equally applicable to equity index options around CPI/FOMC.
 <!-- edges -->
 *related:* [IDEA-036](#idea-036) proximity conditions it · [IDEA-040](#idea-040) saturation conditions it · [IDEA-020](#idea-020) the convexity it would buy · [IDEA-074](#idea-074) supplies liquidity through scheduled Treasury auctions instead of buying convexity into a release · [IDEA-075](#idea-075) holds the asset through the same scheduled releases instead of buying convexity into them · [IDEA-082](#idea-082) the opposite side of the same dates: selling the straddle that expires on the release
@@ -1777,6 +1829,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `regime` · **status: unvalidated** · **11/15**
 *source:* [study · 2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
+*inspired by:* 来源：平台研究 （补记）
 *applies to:* Any equity sleeve that can be cut or hedged on a daily clock — SPY/QQQ/IWM and the sector ETFs here; the same read from VSTOXX term structure on Euro Stoxx, and from front-vs-second-month implied vol on any index option market with a listed curve.
 <!-- edges -->
 *related:* [IDEA-001](#idea-001) the other stress-state variable · [IDEA-009](#idea-009) an ex-ante read of crash duration · [IDEA-052](#idea-052) the opposite use of the same stress read · [IDEA-057](#idea-057) the continuous, book-level form of the realised-vol comparator · [IDEA-071](#idea-071) uses VIX/VIX3M as a feature of a daily sizing model per ETF · [IDEA-079](#idea-079) reads the VIX-term inversion only as a failure state of a short-straddle P&L · [IDEA-081](#idea-081) trades the two ends of the implied curve (a vega-neutral calendar); reads the inversion only as a failure state · [IDEA-085](#idea-085) puts bought after the spike, a failure row of the hedge mix · [IDEA-087](#idea-087) a continuous vol scale on the 60/40's equity leg, after this binary gate failed · [IDEA-088](#idea-088) the ES option chain's skew, put/call and 30/90-day vol ratio as an earlier stress read than this VIX term gate · [IDEA-089](#idea-089) the same curve at a ratio of 1, with a two-close filter and a daily clock, on credit and inflation-linked sleeves · [IDEA-093](#idea-093) the inverted curve as one of five signs, not alone · [IDEA-094](#idea-094) the same 1.10 line read daily, for a swap of credit into Treasuries · [IDEA-095](#idea-095) the 1.10 line as one reference for a stop on a larger equity sleeve
@@ -1810,6 +1863,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `method` · **status: unvalidated** · **13/15**
 *source:* [study · 2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
+*inspired by:* 来源：平台研究 （补记）
 *applies to:* Every volatility estimate the platform sizes with — the vol scaling in trend (TSMOM) and risk-parity sleeves, vol-targeted overlays, stop and buffer calibration — on any asset whose volatility clusters: equity indices, rates, FX, commodities.
 <!-- edges -->
 *related:* [IDEA-024](#idea-024) the volatility case of horizon matching · [IDEA-037](#idea-037) the vol estimate it scales by · [IDEA-057](#idea-057) scaling the whole book instead of each asset · [IDEA-071](#idea-071) uses fast and slow realised vol as features of a daily sizing model per ETF · [IDEA-079](#idea-079) uses trailing realised vol as an input to an option-carry score, not as a sizing method · [IDEA-087](#idea-087) a 21-session vol scale on the 60/40's equity leg · [IDEA-090](#idea-090) sizes four bond funds on their own worst volatility so far instead of a blend · [IDEA-091](#idea-091) leaves a month whose fall is already half won back out of the one-year window
@@ -1844,6 +1898,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: screened-pass** · **13/15**
 *source:* [plan · EXECUTION_PLAN v2 §4, Track C Treasury duration](../../EXECUTION_PLAN.md)
+*inspired by:* 来源：研究计划 （补记）
 *applies to:* Any government curve traded as a ladder of duration buckets — the US Treasury ETFs SHY/IEI/IEF/TLT/ZROZ here; Bund, Gilt and JGB futures by tenor; the same arithmetic on swap curves.
 <!-- edges -->
 *related:* [IDEA-001](#idea-001) decides whether duration is paid as a hedge or as a premium · [IDEA-007](#idea-007) the premium it makes visible · [IDEA-050](#idea-050) the expected-path half of the same yield · [IDEA-053](#idea-053) the same carry logic on commodity curves · [IDEA-060](#idea-060) the same carry read used as a gate on a commodity sleeve · [IDEA-063](#idea-063) the other Treasury-sleeve premium (TIPS liquidity) · [IDEA-067](#idea-067) carry ranked across futures classes, with the ten-year note in it · [IDEA-083](#idea-083) the yield of the same Treasury funds as carry, ranked inside a rates class of nine beside four other classes, with its expected effect in rates set to zero from this card's cross-sectional fail · [IDEA-096](#idea-096) its premia as separate modules for an allocator · [IDEA-097](#idea-097) the DV01-neutral slope trade that would replace this duration, with slope carry as its carry leg · [IDEA-098](#idea-098) carry across countries, duration hedged out
@@ -1881,6 +1936,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: screened-fail** · **10/15**
 *source:* [plan · EXECUTION_PLAN v2 §4, Track C Treasury duration](../../EXECUTION_PLAN.md)
+*inspired by:* 来源：研究计划 （补记）
 *applies to:* Any policy rate with a listed monthly or meeting-dated strip — fed funds (ZQ) and three-month SOFR (SR3) futures here; ESTR, SONIA and TONA strips abroad — and the duration buckets that load on the front end.
 <!-- edges -->
 *related:* [IDEA-049](#idea-049) the term-premium half of the same yield · [IDEA-038](#idea-038) the strip arithmetic it reads · [IDEA-097](#idea-097) the same easing-cycle forecast error, traded in the slope instead of duration · [IDEA-099](#idea-099) the same easing-cycle forecast error traded in the slope, only while the Fed is cutting
@@ -1914,6 +1970,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: screened-fail** · **11/15**
 *source:* research brief, 2026-11-04 to 2026-11-06 (EM currency and dollar-index commentary; mechanism restated in our own words)
+*inspired by:* 来源：研究简报 （补记）
 *applies to:* Non-US equity and EM debt held through US-listed ETFs — EFA, VGK, EWJ, EEM, INDA, EMB here; the same read for any asset whose issuers or local banks fund in dollars.
 <!-- edges -->
 *related:* [IDEA-023](#idea-023) the construction view of the same dollar factor · [IDEA-054](#idea-054) another slow macro state for non-US equities
@@ -1947,6 +2004,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: screened-fail** · **12/15**
 *source:* research brief, 2026-11-02 and 2026-11-06 (risk-off sessions with systematic de-leveraging; mechanism restated in our own words)
+*inspired by:* 来源：研究简报 （补记）
 *applies to:* US and non-US equity index ETFs — SPY, IWM, EFA, EEM here; any index where vol-target, risk-parity and trend AUM is large against market depth.
 <!-- edges -->
 *related:* [IDEA-022](#idea-022) the forced flow it is paid to absorb · [IDEA-047](#idea-047) the opposite use of the same stress read · [IDEA-059](#idea-059) the relative version: a lag between two indices instead of a market-wide sell-off · [IDEA-063](#idea-063) forced selling in stress, in the less liquid Treasury · [IDEA-079](#idea-079) a delta-hedged option P&L, not an equity-direction bet after spikes · [IDEA-081](#idea-081) a delta-hedged, vega-matched option calendar, not an equity-direction bet · [IDEA-089](#idea-089) the opposite use: step out of credit and TIPS when the VIX curve inverts · [IDEA-091](#idea-091) the same recovery, used to keep a book's size instead of buying stocks · [IDEA-095](#idea-095) the seller on the other side: out of stocks days into a fall
@@ -1981,6 +2039,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: screened-fail** · **12/15**
 *source:* research brief, 2026-11-05 (commodity positioning and de-risking commentary; mechanism restated in our own words)
+*inspired by:* 来源：研究简报 （补记）
 *applies to:* Single-commodity ETFs that hold futures — USO, UNG, GLD, SLV, CPER here, each read off its own CME futures curve; the same read for any futures-backed commodity sleeve.
 <!-- edges -->
 *related:* [IDEA-049](#idea-049) the same carry logic on the Treasury curve · [IDEA-040](#idea-040) positioning, the flow side of the same market · [IDEA-054](#idea-054) what the oil price does to equities · [IDEA-055](#idea-055) oil exposure across equity markets · [IDEA-060](#idea-060) the time-series form: each curve's own state as a gate on a book's commodity sleeve · [IDEA-061](#idea-061) the hedger read from positions rather than from the curve · [IDEA-065](#idea-065) the one-year drift between two contract months of the same curves, ranked across commodity futures · [IDEA-067](#idea-067) the same carry on futures, across four asset classes · [IDEA-073](#idea-073) the hedging-pressure rank whose redundancy row reads it against this curve carry · [IDEA-083](#idea-083) carry read from the funds' own distribution yields, ranked inside five non-commodity classes; commodities are left out for the reason this card shows
@@ -2015,6 +2074,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: screened-fail** · **11/15**
 *source:* research brief, 2026-11-05 (oil sell-off and energy de-risking commentary; mechanism restated in our own words)
+*inspired by:* 来源：研究简报 （补记）
 *applies to:* Broad equity index ETFs of oil-consuming economies — SPY, EFA, VGK, EWJ, INDA, EEM here; any equity market whose earnings are taxed by the oil price more than they are paid by it.
 <!-- edges -->
 *related:* [IDEA-051](#idea-051) another slow macro state for non-US assets · [IDEA-053](#idea-053) the oil curve itself · [IDEA-055](#idea-055) the cross-sectional form of the same slow reaction
@@ -2050,6 +2110,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: screened-fail** · **11/15**
 *source:* platform lesson, 2026-11-09 (SCREEN-054 on [IDEA-054](#idea-054): the time-series form lost to the equity drift; its card named a cross-sectional form as the honest next test) · research brief, 2026-11-09 (oil surplus theme)
+*inspired by:* [IDEA-054](#idea-054) · 来源：研究简报、平台研究 （补记）
 *applies to:* The equity ETFs of the core pool — SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO — ranked against each other, so the equity premium they share cancels.
 <!-- edges -->
 *related:* [IDEA-054](#idea-054) the time-series form of the same slow reaction · [IDEA-053](#idea-053) the oil curve itself · [IDEA-056](#idea-056) the next cross-sectional test on the same 12 ETFs · [IDEA-062](#idea-062) a cross-market rank on 22 country markets · [IDEA-068](#idea-068) a wider link: each of 77 baskets to the five baskets it moves with
@@ -2085,6 +2146,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: screened-fail** · **11/15**
 *source:* platform lesson, 2026-11-10 (VERDICT-014 and VERDICT-015: slow macro states fail on long-only ETFs, and their cross-sectional rewrites found no effect; a signal built from each market's own return history, ranked across markets, has not been tested here) · Keloharju, Linnainmaa & Nyberg (2016), Heston & Sadka (2008)
+*inspired by:* 来源：论文、平台研究 （补记）
 *applies to:* The equity ETFs of the core pool — SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO — ranked against each other, so the equity premium they share cancels.
 <!-- edges -->
 *related:* [IDEA-006](#idea-006) a calendar flow at a much shorter horizon · [IDEA-055](#idea-055) the last cross-sectional test on the same 12 ETFs · [IDEA-058](#idea-058) the next own-history cross-sectional signal, on the multi-asset set · [IDEA-062](#idea-062) a long-run own-history rank across 22 country markets · [IDEA-069](#idea-069) the same score on the 77 equity ETFs of the theme pool, carded with a written prior · [IDEA-077](#idea-077) the day of the month, not the month of the year: the turn-of-month window on the core ETFs
@@ -2120,6 +2182,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `risk` · **status: unvalidated** · **11/15**
 *source:* platform lesson, 2026-11-13 (the realised-vol stress gate of [IDEA-047](#idea-047) and the per-asset re-sizing of [IDEA-048](#idea-048) both failed; a continuous scale of a whole book by its own variance, judged on Sharpe, has not been tested here) · Moreira & Muir (2017), Harvey et al. (2018), Cederburg, O'Doherty, Wang & Yan (2020)
+*inspired by:* [IDEA-047](#idea-047) · [IDEA-048](#idea-048) · 来源：论文、平台研究 （补记）
 *applies to:* A whole book held at fixed weights with no volatility target of its own — the 60/40 comparison book (SPY/IEF) and the equity sleeve. The Track A risk-parity core already carries a 63-day volatility target, so on that book the idea would only change a window.
 <!-- edges -->
 *related:* [IDEA-047](#idea-047) the binary stress gate this replaces with a continuous scale · [IDEA-048](#idea-048) the per-asset vol estimate, tested and failed · [IDEA-022](#idea-022) the forced de-leveraging flow that funds scaling this way create · [IDEA-012](#idea-012) a trailing window undersizes the buffer the scale relies on · [IDEA-091](#idea-091) an exception to this rule: a volatile month whose fall is already half won back · [IDEA-095](#idea-095) the cut made once, in the equity sleeve, days into a fall
@@ -2156,6 +2219,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: unvalidated** · **11/15**
 *source:* platform lesson, 2026-11-13 ([VERDICT-016](../brain/VERDICTS.md#verdict-016): a cross-sectional idea is better tested where the names differ in their drivers, across asset classes; no signal built from the shape of each asset's own return distribution has been tested here) · Baltas & Salinas (2019), Fernandez-Perez, Frijns, Fuertes & Miffre (2018), Barberis & Huang (2008)
+*inspired by:* 来源：论文、平台研究 （补记）
 *applies to:* The 18 ETFs of the Track A core across five asset classes — equity (SPY, IWM, EFA, EEM, EWJ), rates (SHY, IEF, TLT), inflation (TIP), credit (LQD, HYG, EMB) and commodities (GLD, SLV, USO, CPER, DBA, GSG) — ranked against each other. In the literature: equity index, bond, currency and commodity futures.
 <!-- edges -->
 *related:* [IDEA-008](#idea-008) the other premium paid for an unpopular payoff shape, which could not be harvested long-only · [IDEA-003](#idea-003) the process rule this turns into a signal: the third moment is where the premium lives · [IDEA-056](#idea-056) the last own-history cross-sectional signal, tested on equity ETFs only · [IDEA-064](#idea-064) another own-history rank on the theme pool (nearness to the 52-week high), whose volume trace faces the same test · [IDEA-072](#idea-072) the same within-class ranking on the same six classes, with 12-1 momentum as the score (G43 scout power 0.205) · [IDEA-079](#idea-079) sells at-the-money variance on the S&P, not the skew across assets · [IDEA-088](#idea-088) reads the same skew as a warning of a fall, the opposite of a paid premium
@@ -2194,6 +2258,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: unvalidated** · **9/15**
 *source:* research brief, 2026-11-13
+*inspired by:* 来源：研究简报 （补记）
 *applies to:* Pairs of US equity indices whose daily returns move together (correlation 0.8–0.9): Nasdaq-100 against S&P 500, Russell 2000 against S&P 500, Nasdaq-100 against Russell 2000. Traded as an index-futures spread (NQ, ES, RTY; both legs, beta-matched) or, long-only, as a tilt between QQQ, SPY and IWM.
 <!-- edges -->
 *related:* [IDEA-052](#idea-052) the market-wide version: paid to buy after forced selling, tested and failed · [IDEA-022](#idea-022) the forced flow that would have to cause the lag · [IDEA-076](#idea-076) one of the forced-flow calendars named here, option expiration (with the quarterly index rebalance), read on the ETFs over time rather than as the index pair
@@ -2235,6 +2300,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `regime` · **status: unvalidated** · **12/15**
 *source:* research brief, 2026-11-13 · Gorton, Hayashi & Rouwenhorst (2013), Erb & Harvey (2006), Fama & French (1987), Koijen, Moskowitz, Pedersen & Vrugt (2018); against: Bessembinder (2018)
+*inspired by:* 来源：论文、研究简报 （补记）
 *applies to:* The futures-backed commodity holdings of a long-only multi-asset book whose underlying curve carries a scarcity read: crude oil (USO, and GSG, which is mostly energy) and, more weakly, copper (CPER). Not gold or silver, whose curves are the interest rate. In the literature: single-commodity futures positions and long-only commodity indices.
 <!-- edges -->
 *related:* [IDEA-053](#idea-053) the cross-sectional form of the same carry, tested on five ETFs and failed · [IDEA-049](#idea-049) the same carry read on the Treasury curve · [IDEA-061](#idea-061) who pays in backwardation, read from positions instead of the curve · [IDEA-063](#idea-063) a state that gates one sleeve of a book, on the bond sleeve · [IDEA-065](#idea-065) the change along the same curve, ranked across commodities · [IDEA-067](#idea-067) the curve's level ranked across roots rather than used as a gate · [IDEA-073](#idea-073) the hedger side of the same markets read from COT positions, ranked across ETFs
@@ -2273,6 +2339,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: unvalidated** · **12/15**
 *source:* research brief, 2026-11-12 · Keynes (1930), Hicks (1939), de Roon, Nijman & Veld (2000), Basu & Miffre (2013); against: Gorton, Hayashi & Rouwenhorst (2013)
+*inspired by:* 来源：论文、研究简报 （补记）
 *applies to:* Commodity futures, sorted against each other by how heavily their hedgers lean to one side: in the lake, the 10 CME commodity roots of the UP-6 contract table (crude, natural gas, heating oil, gasoline, gold, silver, copper, corn, soybeans, wheat) and the commodity ETFs of the theme pool that hold them. In the literature: 25 to 30 commodity futures, 1990s to 2010s.
 <!-- edges -->
 *related:* [IDEA-060](#idea-060) the same payer, read from the curve instead of from positions · [IDEA-053](#idea-053) the curve-carry rank this sort is meant to explain · [IDEA-065](#idea-065) the contract-month demand that speculators must clear, read from returns · [IDEA-073](#idea-073) the same payer ranked across 14 commodity and Treasury ETFs, with the COT data ingested (G61)
@@ -2310,6 +2377,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: screened-fail** · **12/15**
 *source:* research brief, 2026-10-25 · De Bondt & Thaler (1985), Richards (1997), Balvers, Wu & Gilliland (2000), Asness, Moskowitz & Pedersen (2013)
+*inspired by:* 来源：论文、研究简报 （补记）
 *applies to:* Whole national equity markets ranked against each other on their own long-run past return: in the lake, the single-country equity ETFs of the theme pool plus SPY for the US (22 markets; 13 with five years of history by 2001, all 22 by 2020). In the literature: 16 to 18 developed-market indices, 1970s to 1990s.
 <!-- edges -->
 *related:* [IDEA-056](#idea-056) another signal built from each market's own return history, ranked across markets (FAIL on the 12 core equity ETFs) · [IDEA-055](#idea-055) the last cross-market rank, on oil exposure (FAIL) · [IDEA-064](#idea-064) another rank of whole equity markets on their own price history, at the one-year horizon (nearness to the 52-week high) · [IDEA-083](#idea-083) a distribution-yield rank inside each class, whose redundancy panel reads it against this card's five-year reversal · [IDEA-084](#idea-084) insider buying by industry, a contrarian mispricing card in the same `value` family
@@ -2345,6 +2413,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: unvalidated** · **11/15**
 *source:* Fleckenstein, Longstaff & Lustig (2014, Journal of Finance); Pflueger & Viceira (2016, NBER / Handbook of Fixed-Income Securities); D'Amico, Kim & Wei (2018, Journal of Financial and Quantitative Analysis)
+*inspired by:* 来源：论文 （补记）
 *applies to:* US inflation-linked Treasuries against nominal Treasuries of similar duration: in the core pool, TIP against IEF (both held since 2003-12); the signal is the 10-year breakeven (FRED T10YIE, in the lake). In the literature: TIPS against nominal Treasuries and inflation swaps, 1999 to 2014.
 <!-- edges -->
 *related:* [IDEA-049](#idea-049) the other Treasury-sleeve premium (duration carry) · [IDEA-052](#idea-052) forced selling in stress, here in the less liquid bond · [IDEA-060](#idea-060) a state that gates one sleeve of a book · [IDEA-080](#idea-080) another Treasury-sleeve premium (the variance risk premium in OZB options); its EDA reads this card's breakeven input in P8 · [IDEA-089](#idea-089) steps out of TIPS before the squeeze this card would buy into
@@ -2380,6 +2449,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: unvalidated** · **12/15**
 *source:* George & Hwang (2004, Journal of Finance); Grinblatt & Han (2005, Journal of Financial Economics); Huddart, Lang & Yetman (2009, Management Science); Li & Yu (2012, Journal of Financial Economics); Hong, Jordan & Liu (2015, Pacific-Basin Finance Journal); McLean & Pontiff (2016, Journal of Finance) for the post-publication fade
+*inspired by:* 来源：论文 （补记）
 *applies to:* The equity ETFs of the theme pool (DX38) ranked against each other on how close each one's price is to its own 52-week high: 77 equity ETFs (US sectors, industries and themes, single countries and regions, size and style), of which 32 have a full year of history by 2002, 45 by 2007, 59 by 2010, 74 by 2015 and all 77 by 2018 (count of first prices in the lake, no return looked at). The 17 bond and 10 commodity ETFs are left out: the anchoring story is about equity holders, and a low-volatility bond sits near its high by construction. In the literature: individual US stocks 1963–2001 (George & Hwang), 20 US industry indices 1963–2009 (Hong, Jordan & Liu), the Dow and G7 indices (Li & Yu).
 <!-- edges -->
 *related:* [IDEA-062](#idea-062) another rank of whole equity markets on their own price history, at the long horizon and with the opposite sign (FAIL) · [IDEA-058](#idea-058) another own-history rank on the theme pool, whose EDA refuted the volume trace this card also relies on · [IDEA-066](#idea-066) the gate its EDA proposed: 12-1 momentum on the same 77 ETFs, switched off after a two-year market loss · [IDEA-068](#idea-068) a rank on the same 77 ETFs built to be neither momentum nor low volatility · [IDEA-069](#idea-069) a calendar score on the same 77 ETFs, nearly orthogonal to 12-1 momentum · [IDEA-070](#idea-070) a fast gate on the 12-1 rank over the same 77 ETFs · [IDEA-072](#idea-072) 12-1 momentum ranked within each of the six core classes; in the same scout (G43) this card's score ranked within the equity classes reached 0.170
@@ -2418,6 +2488,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: unvalidated** · **11/15**
 *source:* Boons & Porras Prado (2019, Journal of Finance, "Basis-Momentum"; abstract read); Jiang, Liu & Qian (draft of 2024-01-15, "Factor Momentum in Commodity Futures Markets"); Gu, Kang, Lou & Tang (draft of August 2024, "Relative Basis and the Expected Returns of Commodity Futures")
+*inspired by:* 来源：论文 （补记）
 *applies to:* Commodity futures ranked against each other on how far the first and second contract months have drifted apart over the past year: in the lake, the 8 CME commodity roots with a chain (CL, NG, GC, SI, HG, ZC, ZS, ZW; daily from 2010-06-07 to 2026-10-23). In the literature: 24 to 36 commodity futures, from 1979 or 1985 to 2019 or 2022.
 <!-- edges -->
 *related:* [IDEA-053](#idea-053) the level of the same curve, ranked on five commodity ETFs and failed · [IDEA-060](#idea-060) the curve's level as a gate on the commodity sleeve · [IDEA-061](#idea-061) the hedger side of the same markets, read from positions · [IDEA-067](#idea-067) the level of the same curves, ranked across asset classes
@@ -2458,6 +2529,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: unvalidated** · **11/15**
 *source:* Koijen, Moskowitz, Pedersen & Vrugt (2018, Journal of Financial Economics 127(2), 197–225, "Carry"; accepted manuscript, abstract and Tables 2 and 4 read)
+*inspired by:* 来源：论文 （补记）
 *applies to:* CME futures roots ranked on carry **inside their own asset class** (narrowed 2026-12-07, goal G66): the 31 roots of G56's 39 that can be scored and share a class with another scored root, in six classes (energy CL, NG, HO, RB, BZ; metals GC, SI, HG; agriculture ZC, ZS, ZW, ZM, ZL, ZO, ZR; livestock LE, HE, GF; equity index ES, NQ, YM, EMD, NKD; currencies 6E, 6J, 6B, 6A, 6C, 6S, 6N, 6M), daily from 2010-06-07 at the earliest to 2026-10-23, not every root over the whole span. The rate roots drop out: only ZQ can be scored, so its class has no second name. In the literature: nine asset classes across many countries, each sorted within itself.
 <!-- edges -->
 *related:* [IDEA-053](#idea-053) the commodity form of the same carry, ranked on five ETFs and failed · [IDEA-049](#idea-049) carry on the Treasury curve alone, a recorded pass on ETFs · [IDEA-065](#idea-065) the same commodity curves read as a one-year change instead of a level · [IDEA-060](#idea-060) the curve's level as a gate on a commodity holding · [IDEA-073](#idea-073) the hedgers who pay the carry, read from COT positions and traded through ETFs · [IDEA-083](#idea-083) the same within-class carry thesis on the theme ETFs, read from each fund's distribution yield · [IDEA-098](#idea-098) carry ranked across countries' bond futures only, duration hedged out
@@ -2500,6 +2572,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `regime` · **status: unvalidated** · **12/15**
 *source:* Daniel & Moskowitz (2016, Journal of Financial Economics, "Momentum Crashes"); Moskowitz & Grinblatt (1999, Journal of Finance) for momentum across industries; the IDEA-064 EDA (this repo, 2026-12-02) for what a rank on the theme pool's equity ETFs is made of
+*inspired by:* [IDEA-064](#idea-064) · 来源：论文、平台研究 （补记）
 *applies to:* The 12-1 momentum rank across the theme pool's equity ETFs (DX38): the same 77 equity ETFs as IDEA-064 (US sectors, industries and themes, single countries and regions, size and style), of which 22 have a full year of history in 2001, 32 in 2002, 40 in 2005, 59 in 2010, 74 in 2015 and all 77 from 2018 (measured in the IDEA-064 EDA, mean 59.6 over 2001–2021). The gate is one state for the whole market. In the literature: US stocks 1927–2013 sorted into deciles, and the same in Europe, Japan and the UK.
 <!-- edges -->
 *related:* [IDEA-064](#idea-064) the same 77 ETFs; its EDA found the nearness rank is half 12-1 momentum and proposed this gate · [IDEA-009](#idea-009) the same latency argument: a hedge or a gate only helps if the bad state lasts longer than the signal takes to react · [IDEA-070](#idea-070) the same base Y with a fast gate, the momentum spread's own last month · [IDEA-072](#idea-072) the same 12-1 score as an alpha, ranked within each of the six core asset classes
@@ -2539,6 +2612,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: unvalidated** · **11/15**
 *source:* Menzly & Ozbas (2010, Journal of Finance, "Market Segmentation and Cross-predictability of Returns"): an industry's return is predicted by the past returns of its supplier and customer industries; Hong, Torous & Valkanov (2007, Journal of Financial Economics, "Do Industries Lead Stock Markets?"); the theme's own thesis (news that crosses industry and country lines is processed slowly)
+*inspired by:* 来源：论文、研究计划 （补记）
 *applies to:* The same 77 equity ETFs of the theme pool as IDEA-064 (US sectors, industries and themes, single countries and regions, size and style): 22 names with a year of history in 2001, 60.1 on average over 2001–2021, all 77 from 2018. In the literature: US industries linked by input-output tables, 1963–2005.
 <!-- edges -->
 *related:* [IDEA-055](#idea-055) a narrower link (each market's oil beta times the oil move) that failed its screen on 12 ETFs; this card links every basket to the baskets it moves with · [IDEA-064](#idea-064) the same 77 ETFs; its EDA showed a rank there must not be half momentum or low volatility, which this trait is not
@@ -2577,6 +2651,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: unvalidated** · **10/15**
 *source:* Keloharju, Linnainmaa & Nyberg (2016, Journal of Finance, "Return Seasonalities"; NBER w20815): across 15 developed-country MSCI indexes, 1975–2011, a monthly strategy long the three countries with the highest average same-calendar-month return in earlier years and short the three lowest earned 0.48% a month ($t$ 2.20; same minus other months 0.84%, $t$ 2.76); Heston & Sadka (2008) for single stocks; the research lead's suggestion for this theme
+*inspired by:* 来源：论文、研究计划 （补记）
 *applies to:* The same 77 equity ETFs of the theme pool as IDEA-064 and IDEA-068 (US sectors, industries and themes, single countries and regions, size and style). The score needs 5 earlier years, so the sample starts 2005-01 with 32 names: 55.5 names on average over the 204 training month-ends to 2021-12-31, all 77 from 2021.
 <!-- edges -->
 *related:* [IDEA-056](#idea-056) the same score on the 12 core equity ETFs, screened FAIL (rank IC 0.016); this card asks whether the 65 country and industry baskets that test never saw change the answer · [IDEA-064](#idea-064) the same 77 ETFs, where 12-1 momentum sets the bar any rank must clear · [IDEA-074](#idea-074) event dates from the Treasury's announced auctions, not the month of the year · [IDEA-075](#idea-075) event dates from scheduled macro releases, not the month of the year · [IDEA-076](#idea-076) event dates from the monthly option-expiration rule, not the month of the year · [IDEA-077](#idea-077) event dates from the month's turn (its last four and first three sessions), not the month of the year
@@ -2615,6 +2690,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `regime` · **status: unvalidated** · **10/15**
 *source:* Ehsani & Linnainmaa (2022, Journal of Finance, "Factor Momentum and the Momentum Factor"); Gupta & Kelly (2019, Journal of Portfolio Management, "Factor Momentum Everywhere"): a factor's return over the past month predicts its return over the next, most strongly at the one-month lookback; the research lead's suggestion for this theme
+*inspired by:* 来源：论文、研究计划 （补记）
 *applies to:* The 12-1 momentum rank across the theme pool's 77 equity ETFs (the same base Y as IDEA-066's proposed condition spec). The gate is one state for the whole market, read from the momentum spread itself; it is scored from 2001-02.
 <!-- edges -->
 *related:* [IDEA-066](#idea-066) the same base Y with a slow gate (the two-year bear state, two spells) that the lead closed; this gate changes state every 2.4 months on average · [IDEA-064](#idea-064) the same 77 ETFs, whose EDA showed 12-1 momentum is the rank to beat there
@@ -2652,6 +2728,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: graveyard** · **10/15**
 *source:* the owner's direction for theme etf-daily-timing (DX61, 2026-12-03): fast and slow trend as the features of one ML model, and a second ML model on volatility features for the size; Moskowitz, Ooi & Pedersen (2012, Journal of Financial Economics, "Time Series Momentum"); Levine & Pedersen (2016, Financial Analysts Journal, "Which Trend Is Your Friend?"); Garg, Goulding, Harvey & Mazzoleni (2021, Financial Analysts Journal, "Momentum Turning Points"); Moreira & Muir (2017, Journal of Finance, "Volatility-Managed Portfolios"); Cederburg, O'Doherty, Wang & Yan (2020, Journal of Financial Economics, "On the Performance of Volatility-Managed Portfolios")
+*inspired by:* 来源：论文、负责人的方向 （补记）
 *applies to:* each of the 104 core ETFs (`config/universe/core_etfs.yaml`, the universe's core list) timed on its own, daily: long or cash, size between 0 and 1, decided after the close. 44 of the 104 trade freely; 60 carry the 30-day per-lot hold (DX38), which the engine applies (counts only). Model data from 2008-01 (VIX3M starts 2007-12).
 <!-- edges -->
 *related:* [IDEA-037](#idea-037) monthly trend rules on Track A: positive IC, lost to equal weight and inverse vol, the edge was drift · [IDEA-047](#idea-047) a VIX/VIX3M gate on a book, FAIL, kept as a conditioner · [IDEA-048](#idea-048) fast and slow vol memory, FAIL; the sizing model uses both speeds as features, not as a rule · G38 (`knowledge/studies/2026-12-03_ml_signal_demo/`) monthly ML on this panel, one counted look where features overlap
@@ -2691,6 +2768,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: unvalidated** · **11/15**
 *source:* Asness, Moskowitz & Pedersen (2013, Journal of Finance 68(3), "Value and Momentum Everywhere"): 12-1 momentum ranked within each asset class, Table I Panel B (pp. 942–943), read from the paper; the G43 power scout ([study](../studies/2026-12-03_power_scout_within_class/)), where this lens is the one of two that reached the scout's 0.20 line; the research lead reserved the number for G43
+*inspired by:* 来源：论文、平台研究、研究计划 （补记）
 *applies to:* The 104 core ETFs (`config/universe/core_etfs.yaml`) ranked within each of their six asset classes — US sectors and themes (39), international equity (27), US broad and style (11), commodities (10), rates (9), credit (8) — and pooled. 44 of the 104 trade freely; 60 carry the 30-day per-lot hold (DX38), which a monthly book may meet on some lots (counts only). In the literature: country equity indices, government bonds, currencies and commodity futures, 1972–2011.
 <!-- edges -->
 *related:* [IDEA-058](#idea-058) the same within-class ranking on the same six classes, with minus skewness as the score; the G42 scout put that lens at 0.175 · [IDEA-064](#idea-064) the other own-history momentum rank; ranked within the three equity classes it reached 0.170 in the same scout (G43), below the line · [IDEA-066](#idea-066) the same 12-1 score ranked across the 77 equity ETFs only, used as the base of a gate (closed); this card ranks inside each class and is the alpha itself · [IDEA-083](#idea-083) the same six-class map and within-class ranking with the trailing distribution yield as the score · [IDEA-084](#idea-084) insider buying ranked across US sector and industry ETFs, which must beat this card's 12-1 momentum IC
@@ -2729,6 +2807,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: unvalidated** · **10/15**
 *source:* the research lead's theme seed (theme futures-premia, 2026-12-07, owner direction DX92 "期货持仓 → ETF"); Keynes (1930), Bessembinder (1992), de Roon, Nijman & Veld (2000), Basu & Miffre (2013); against: Gorton, Hayashi & Rouwenhorst (2013); the lead reserved the number for G61
+*inspired by:* 来源：论文、负责人的方向、平台研究、研究计划 （补记）
 *applies to:* The CFTC markets that have a single-market long ETF in the lake, one ETF per market: 10 commodity futures (gold GLD, silver SLV, copper CPER, platinum PPLT, palladium PALL, WTI crude USO, natural gas UNG, corn CORN, soybeans SOYB, wheat WEAT) and 4 Treasury futures (2-year SHY, 5-year IEI, 10-year IEF, bond TLT): 14 markets. Left out: basket ETFs (DBA, GSG, DBO), second ETFs on a market already covered, and the six currency futures, which have no currency ETF in the lake. Which of the 14 carry the DX38 30-day hold is worked out at run time (counts only). In the literature: 20 to 30 commodity and financial futures, 1986 to the 2010s.
 <!-- edges -->
 *related:* [IDEA-061](#idea-061) the same payer sorted across 10 commodity futures, closed at triage for breadth (power 0.115) · [IDEA-060](#idea-060) the same payer read from the curve, as a gate on one sleeve · [IDEA-053](#idea-053) curve carry ranked on five commodity ETFs (FAIL), the curve side this score must add to · [IDEA-067](#idea-067) carry ranked across the 39 CME roots, the futures form of the same payment · [IDEA-084](#idea-084) another better-informed group's positions, insiders' open-market purchases by industry
@@ -2765,6 +2844,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: screened-fail** · **11/15**
 *source:* Lou, Yan & Zhang (2013, Review of Financial Studies 26(8), 1891–1912, "Anticipated and Repeated Shocks in Liquid Markets"): Treasury prices fall in the days before an auction and recover after it, 1980–2008, larger when dealers' risk-bearing capacity is low and the auction is large; Fleming, Liu & Nguyen (2026, New York Fed Staff Report 1188, "Intraday Price Pressure and Order Flow Around U.S. Treasury Auctions"): the same inverted V in intraday data 1991–2024, 0.7 to 1.2 bp of yield across maturities, smaller in 2015–2024 than 2007–2014 as investment funds buy more at auction; the research lead's theme seed for event-flows (G62, DX92)
+*inspired by:* 来源：论文、负责人的方向、平台研究、研究计划 （补记）
 *applies to:* The five US Treasury ETFs in the lake, each matched to the auctions of its maturity bucket: SHY (2Y, 3Y notes), IEI (5Y, 7Y), IEF (10Y), TLT (20Y, 30Y bonds) and TIP (all TIPS auctions). ZROZ is left out: it holds the same long bonds as TLT, so its events are not new. The hold rule of each ETF (DX38) is counted in the EDA, never named.
 <!-- edges -->
 *related:* [IDEA-005](#idea-005) the same auction data and the same Treasury ETFs, but a slow monthly rank of each bucket's issuance share, screened FAIL (rank IC −0.073); this card reads the transient concession inside each auction cycle, days long, not the supply stock · [IDEA-006](#idea-006) another forced, price-insensitive flow into bond ETFs (month-end 60/40 rebalancing, screened FAIL); a different payer and a different calendar · [IDEA-022](#idea-022) the method card: model the flow response of a rule-bound trader, here the Treasury's fixed issuance schedule · [IDEA-046](#idea-046) a scheduled-release card on rates that buys convexity into the date; this one supplies liquidity through it · [IDEA-069](#idea-069) a calendar card whose dates come from the month of the year, not from an announced supply event · [IDEA-075](#idea-075) the sibling event-flow card: scheduled FOMC, CPI and payroll days across the core ETFs · [IDEA-076](#idea-076) the third event-flow card: option-expiration weeks on the equity ETFs; its EDA measures the overlap with these windows · [IDEA-077](#idea-077) the fourth event-flow card: the turn of the month on the equity ETFs; its EDA measures the overlap with these windows · [IDEA-080](#idea-080) the same Treasury curve: options on the 30-year bond future; its EDA reports how much of each hold falls in an auction week
@@ -2805,6 +2885,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: graveyard** · **11/15**
 *source:* Savor & Wilson (2013, Journal of Financial and Quantitative Analysis 48(2), 343–375, "How Much Do Investors Care About Macroeconomic Risk? Evidence from Scheduled Economic Announcements"): US stock-market average returns and Sharpe ratios are much higher on days with scheduled inflation, unemployment or FOMC news, 1958–2009 (the 2011 working draft gives 11.4 bp of excess return on announcement days against 1.1 bp on other days; the published tables were not read here); Lucca & Moench (2015, Journal of Finance 70(1), 329–371, "The Pre-FOMC Announcement Drift"): large US equity excess returns in the hours before scheduled FOMC announcements, 1994–2011, not in Treasuries or other assets in the same way; Kurov, Wolfe & Gilbert (2021, Finance Research Letters 40, "The Disappearing Pre-FOMC Announcement Drift"): the drift has weakened since 2015; the research lead's theme candidate (a) for event-flows (G67, DX92)
+*inspired by:* 来源：论文、负责人的方向、平台研究、研究计划 （补记）
 *applies to:* The 104 core ETFs (`config/universe/core_etfs.yaml`: 77 equity, 10 commodity, 9 rates, 8 credit), each read on its own announcement days: scheduled FOMC decisions, CPI and payroll releases. 44 of the 104 trade freely; 60 carry the 30-day per-lot hold (DX38), which a one-session book cannot meet, so a book could hold only the first group (counts only). In the literature: the US stock market, with weaker or no evidence in bonds.
 <!-- edges -->
 *related:* [IDEA-074](#idea-074) the sibling event-flow card on a different calendar (Treasury auctions, five sessions either side); the EDA measures how much of this card's event days fall inside its windows · [IDEA-046](#idea-046) the same release calendar, but buying convexity into the date when trend positioning is saturated (options, blocked); this card holds the asset through the date · [IDEA-006](#idea-006) a calendar flow at month-end (screened FAIL); payroll days often fall in its window, so the EDA measures the overlap · [IDEA-069](#idea-069) a calendar score from the month of the year, not from an announced event · [IDEA-076](#idea-076) the third event-flow card: option-expiration weeks, where CPI often falls; its EDA measures the overlap · [IDEA-077](#idea-077) the fourth event-flow card: the turn of the month, which holds the payroll release in its first days; its EDA measures the overlap · [IDEA-080](#idea-080) the same FOMC, CPI and payroll calendar, read as the share of Treasury realised variance that implied vol must price · [IDEA-082](#idea-082) the same release days, read as the delta-hedged straddle expiring on them (the release's priced move), not as ETF returns
@@ -2844,6 +2925,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: graveyard** · **9/15**
 *source:* Stivers & Sun (2013, Journal of Banking & Finance 37(11), 4226–4240, "Returns and option activity over the option-expiration week for S&P 100 stocks"): weekly returns over the week of a month's third Friday are high for stocks with heavy option activity, against the same stocks' other weeks and against risk-based alphas, the following week's returns modestly low, and implied volatility falls over the expiration week; the authors read part of it as option market makers unwinding short-stock delta hedges as the month's options expire (abstract and secondary summaries read, not the tables); Ni, Pearson & Poteshman (2005, Journal of Financial Economics 78(1), 49–87, "Stock price clustering on option expiration dates"): hedge rebalancing by option market makers moves stock prices on expiration dates; Barbon, Beckmeyer, Buraschi & Moerke (Swiss Finance Institute research paper 22-40, "Liquidity provision to leveraged ETFs and equity options rebalancing flows"): option-hedging and leveraged-ETF rebalancing flows move prices into the close and revert at the next day's open (read for the choice below); the research lead's theme candidate (d), event-flows, goal G72, 2026-12-07
+*inspired by:* 来源：论文、平台研究、研究计划 （补记）
 *applies to:* The 104 core ETFs (`config/universe/core_etfs.yaml`: 77 equity, 10 commodity, 9 rates, 8 credit), primary read on the 77 equity ETFs, where listed option hedging is largest; every ETF sees the same monthly expiration dates. 44 of the 104 trade freely (20 of the 77 equity ETFs); the others carry the 30-day per-lot hold (DX38), which a one-week book cannot meet (counts only).
 <!-- edges -->
 *related:* [IDEA-075](#idea-075) the sibling event-flow card on scheduled macro releases; CPI often falls in the expiration week, so the EDA measures the overlap · [IDEA-074](#idea-074) the first event-flow card, Treasury auction windows on the rates ETFs; the EDA measures the overlap · [IDEA-006](#idea-006) a calendar flow at month-end (screened FAIL); the expiration week sits mid-month, and the EDA measures how little the windows share · [IDEA-059](#idea-059) named index reconstitutions and leveraged-ETF rebalancing as forced-flow dates; this card takes the expiration calendar (the quarterly expirations carry the S&P index rebalance) and leaves the Russell–S&P pair alone · [IDEA-069](#idea-069) a calendar score from the month of the year, not from the expiration cycle · [IDEA-077](#idea-077) the fourth event-flow card: the turn of the month, whose pre-turn window often meets this card's week after; its EDA measures the overlap · [IDEA-079](#idea-079) an option P&L on the same E-mini chain, not ETF returns around expiration · [IDEA-088](#idea-088) uses the same ES chain's open interest and volume as a stress read, not an expiry flow
@@ -2883,6 +2965,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: graveyard** · **9/15**
 *source:* Etula, Rinne, Suominen & Vaittinen (2020, Review of Financial Studies 33(1), 75–111, "Dash for Cash: Monthly Market Impact of Institutional Liquidity Needs"): institutions that must pay cash at month-end sell securities before the settlement deadline, so short-term funding rates and stock and bond yields rise just before month-end and returns turn up around the turn (abstract and the authors' slides read, not the tables); Ariel (1987, Journal of Financial Economics 18(1), "A monthly effect in stock returns"), Lakonishok & Smidt (1988, Review of Financial Studies 1(4), "Are seasonal anomalies real? A ninety-year perspective") and McConnell & Xu (2008, Financial Analysts Journal 64(2), "Equity returns at the turn of the month"): US equity returns concentrate in the last session of a month and the first three of the next; Han, Han & Tian (2025, Finance Research Letters 71, "The disappearing turn-of-month effect"): the classic window's effect disappears after 2001 (abstract read); QuantSeeker (2025-02-09, "Turn-of-the-month strategies: do they still work?", practitioner note): the wider window from three sessions before the last to three after still beats other days in most equity ETFs over their histories, by about 5 to 12 bp a day, and has shrunk over the last decade (text read, tables not); the research lead's theme candidate (b1), event-flows, goal G73, 2026-12-07
+*inspired by:* 来源：论文、平台研究、研究计划 （补记）
 *applies to:* The 104 core ETFs (`config/universe/core_etfs.yaml`: 77 equity, 10 commodity, 9 rates, 8 credit), primary read on the 77 equity ETFs; every ETF sees the same month turns. 44 of the 104 trade freely (20 of the 77 equity ETFs); the others carry the 30-day per-lot hold (DX38), which a seven-session book cannot meet (counts only).
 <!-- edges -->
 *related:* [IDEA-006](#idea-006) the month-end 60/40 rebalancing flow (screened FAIL): a direction bet on which leg drifted, read from the drift's sign; this card holds equities through the turn whatever drifted, and IDEA-006's window (last 3 and first 2 sessions) lies inside this card's turn window, which the EDA measures · [IDEA-056](#idea-056) a calendar score from the same window in earlier years across ETFs (screened FAIL), not the day of the month · [IDEA-069](#idea-069) the same seasonal score on 77 baskets, not the day of the month · [IDEA-074](#idea-074) the first event-flow card; its spec drops month-end sessions as a control, and the EDA measures the overlap with each auction bucket's window · [IDEA-075](#idea-075) scheduled macro releases; the payroll release falls in the first days of the month, inside the turn window, which the EDA measures · [IDEA-076](#idea-076) the option-expiration cycle (closed); its week after often meets this card's pre-turn window, which the EDA measures
@@ -2920,6 +3003,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: graveyard** · **11/15**
 *source:* Coval & Shumway (2001, Journal of Finance 56(3), "Expected option returns"): zero-beta S&P 500 straddles lose about 3% a week; Bakshi & Kapadia (2003, Review of Financial Studies 16(2), "Delta-hedged gains and the negative market volatility risk premium"): delta-hedged S&P 500 options lose money on average, more so at the money and when volatility is high, a negative price of volatility risk; Carr & Wu (2009, Review of Financial Studies 22(3), "Variance risk premiums"): S&P 500 variance swaps pay a large negative premium; Goyal & Saretto (2009, Journal of Financial Economics 94(2), "Cross-section of option returns and volatility"): equity options whose implied vol is high against their historical vol earn lower delta-hedged and straddle returns; Cheng (2019, Review of Financial Studies 32(1), 180–227, "The VIX premium"): the VIX-futures premium falls or stays flat when risk measures rise (abstract read), a warning against selling more when vol is high; the owner's ask, 2026-12-08 ("看看有没有 IV carry trade"); the research lead's goal G76, event-flows researcher, 2026-12-08
+*inspired by:* 来源：论文、负责人的方向、平台研究、研究计划 （补记）
 *applies to:* E-mini S&P 500 options in the lake (`databento/options_chain/cme_*`, owner sign-off WARN 2026-10-02, from 2010-06): the end-of-month European parent EW, one at-the-money straddle a month on the quarterly future it settles into, delta-hedged daily with that future at the settle. Tradable form: S&P 500 index options (ES, SPX or XSP) with the future or SPY as the hedge; whether a given product is on the compliance list is not written here (DX38). Rates form: options on TLT (the owner holds duration through TLT and IEF); OZB/ZB options are a signal only unless compliance says otherwise.
 <!-- edges -->
 *related:* [IDEA-045](#idea-045) the same short-insurance P&L, gated on the rates curve's dispersion (2s10s), not on implied against realised vol · [IDEA-047](#idea-047) VIX term inversion as a gate on the equity sleeve (ETF weights, no option P&L); this card reads the same inversion only as a failure state · [IDEA-048](#idea-048) volatility memory as a sizing method; this card's realised-vol input is the trailing 21-session vol, not a forecast model · [IDEA-052](#idea-052) VIX spikes as a buy signal for equity ETFs (screened FAIL): a bet on the index's direction after a spike, while this card is delta-hedged and earns the gap between implied and realised vol · [IDEA-058](#idea-058) negative skew as a cross-asset ETF sort; this card sells at-the-money variance, not the skew · [IDEA-076](#idea-076) option-expiration weeks in ETF returns (closed), a flow read with no option P&L · [IDEA-081](#idea-081) the calendar form: the same front premium with next month's vol bought back at the same vega, tested on its alpha after the ES return · [IDEA-080](#idea-080) the Treasury side of the same premium: delta-hedged OZB straddles on the 30-year bond future; its P8 correlates the two hedged P&L series · [IDEA-082](#idea-082) the event-conditional form: only the one session that holds a scheduled release, sold through its expiring straddle
@@ -2957,6 +3041,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: graveyard** · **11/15**
 *source:* Dew-Becker, Giglio, Le & Rodriguez (2017, Journal of Financial Economics 123(2), 225-250, "The price of variance risk"): S&P 500 variance claims pay a large premium for realised variance over the next weeks and almost none for news about variance further out; Andries, Eisenbach, Schmalz & Wang (2015, SSRN working paper, "The term structure of the price of variance risk"): the price of variance risk is most negative at the shortest maturities and shrinks with maturity; Johnson (2017, Journal of Financial and Quantitative Analysis 52(6), 2461-2490, "Risk premia and the VIX term structure"): the slope of the VIX curve carries the variance premium; Eraker & Wu (2017, Journal of Financial Economics 125(1), 72-98, "Explaining the negative returns to volatility claims: an equilibrium approach"). Our own: IDEA-079's EDA (2026-12-08): the hedged short front straddle's carry was the equity beta (alpha after the ES return −0.4 bp a month); the owner's ask of 2026-12-08 ("看看有没有 IV carry trade"); lead goal G79.
+*inspired by:* [IDEA-079](#idea-079) · 来源：论文、负责人的方向、平台研究、研究计划 （补记）
 *applies to:* E-mini S&P 500 options in the lake (`databento/options_chain/cme_*`, owner sign-off WARN 2026-10-02, from 2010-06): the end-of-month European parent EW, a calendar of this month's and next month's at-the-money straddles at one strike, each delta-hedged daily with the future it settles into. Tradable form: S&P 500 index options (ES, SPX or XSP) with the future or SPY as the hedge; whether a given product is on the compliance list is not written here (DX38). The same split (front against back) on any index with two listed monthly expiries.
 <!-- edges -->
 *related:* [IDEA-079](#idea-079) the same front premium sold outright, closed (its carry was the equity beta); this card buys the next month's vol back so the bet is the front premium, not the vol level or the market · [IDEA-047](#idea-047) the VIX curve's inversion as a gate on ETF weights (no option P&L); this card trades the two ends of the implied curve and reads the inversion only as a failure state · [IDEA-052](#idea-052) a bet on the index's direction after a VIX spike (screened FAIL); this card is delta-hedged and vega-matched, with no view on direction or on the vol level · [IDEA-082](#idea-082) asks whether the front premium concentrates on scheduled release days (one-session straddles)
@@ -2996,6 +3081,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: graveyard** · **9/15**
 *source:* Choi, Mueller & Vedolin (2017, Review of Finance 21(3), 987–1022, "Bond variance risk premiums"; abstract read): a Treasury variance swap replicated from options on Treasury futures, sold short, earns an annualised Sharpe ratio of almost two that standard risk factors do not explain, and the authors report it survives costs and margin; Trolle & Schwartz (2014, Review of Financial Studies 27(8), 2307–2353, "The swaption cube"; abstract read): swap-rate variance risk premia are negative and time-varying, in USD and EUR, before and during the crisis; Duarte, Longstaff & Yu (2007, Review of Financial Studies 20(3), 769–811, "Risk and return in fixed-income arbitrage: nickels in front of a steamroller?"; abstract read): their volatility-arbitrage strategy earns little after equity and bond factors in the working-paper version, a warning that the premium may be beta; Hanson (2014, Journal of Financial Economics 113(2), "Mortgage convexity"): mortgage investors' duration hedging amplifies Treasury moves, a named source of realised volatility the seller is short (cited for the mechanism, not read here); the owner's ask, 2026-12-08 ("还可以开一开期权的卡，看看有没有 IV carry trade"); the research lead's goal G78, researcher afml-etf-meta for the event-flows theme, 2026-12-08
+*inspired by:* 来源：论文、负责人的方向、平台研究、研究计划 （补记）
 *applies to:* Options on the 30-year Treasury bond future in the lake (`databento/options_chain/cme_ozb/1d`, parent OZB.OPT, quarterly and serial, American, a 1/64 tick, 2010-06-07 to 2026-12-04; verified 2026-12-08 and signed off by the owner the same day (WARN, DATA-4, #245)), hedged with the ZB future it settles into (`databento/futures_chain/cme_ext/1d`, root ZB, ranks 0-1, signed off 2026-12-07, to 2026-10-26). One at-the-money straddle per monthly expiry, delta-hedged daily at the settle. Tradable form: options on TLT (the owner holds duration through TLT and IEF), with TLT as the hedge; no TLT option history is held. OZB/ZB options are a signal only unless compliance says otherwise; whether a given product is on the compliance list is not written here (DX38).
 <!-- edges -->
 *related:* [IDEA-045](#idea-045) the same short-volatility P&L in rates, gated on the curve's dispersion; its rates version was "out of reach" for want of rates-option data, which the OZB chain now supplies once signed off · [IDEA-020](#idea-020) the opposite side: buying convexity back inside the same risk factor · [IDEA-003](#idea-003) why Sharpe alone cannot score a short-volatility book: the EDA reports the tail and the crash legs beside it · [IDEA-063](#idea-063) the other Treasury-sleeve premium (TIPS liquidity), read in P8 · [IDEA-075](#idea-075) macro-announcement days: implied vol prices those days' variance, so their share of each hold's realised variance is a failure row here · [IDEA-074](#idea-074) Treasury auction supply, a dated pressure on the same curve · [IDEA-079](#idea-079) the equity side of the same premium (delta-hedged E-mini straddles, closed 2026-12-08); P8 correlates the two hedged P&L series · [IDEA-082](#idea-082) the equity, event-conditional, one-session form of the short option premium · [IDEA-088](#idea-088) reuses this EDA's daily OZB put skew and reads OZB put/call open interest and volume as a bond stress read
@@ -3035,6 +3121,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: graveyard** · **11/15**
 *source:* the owner, 2026-12-08 ("vix 或者SPY options做event driven IV carry 可以吗", then "开吧" to the lead's recommendation: ES options, power read first, no VIX download); lead goal G80. Andersen, Fusari & Todorov (2017, Journal of Finance 72(3), 1335-1386, "Short-term market risks implied by weekly options"): weekly S&P options price short-dated jump risk with a sizable premium; Kelly, Pástor & Veronesi (2016, Journal of Finance 71(5), 2417-2480, "The price of political uncertainty: theory and evidence from the option market"): options whose life spans a known event cost more; Beber & Brandt (2006, Journal of Monetary Economics 53(8), 1997-2039, "The effect of macroeconomic news on beliefs and preferences: evidence from the options market"): implied vol falls once a macro release resolves; Hu, Pan, Wang & Zhu (2022, Journal of Financial Economics 145(3), 909-936, "Premium for heightened uncertainty: explaining pre-announcement market returns"); Ai & Bansal (2018, Econometrica 86(4), 1383-1430, "Risk preferences and the macroeconomic announcement premium"); Carr & Wu (2009, Review of Financial Studies 22(3), 1311-1341, "Variance risk premiums").
+*inspired by:* 来源：论文、负责人的方向、平台研究、研究计划 （补记）
 *applies to:* E-mini S&P 500 options in the lake (`databento/options_chain/cme_*`, owner sign-off WARN 2026-10-02): the weekly and end-of-month parents (European, PM-settled into the quarterly future) whose expiry falls on a scheduled payrolls (NFP), CPI or FOMC decision day. Training 2010-07 to 2021-12 holds 218 such event days (NFP 134 from 2010, CPI 43, FOMC 41 from 2013; Wednesday weeklies make FOMC and CPI dense only from 2016-2017, Tuesday and Thursday weeklies only from 2022). Tradable form: S&P 500 index options (ES, SPX or XSP) expiring on the release day; whether a given product is on the compliance list is not written here (DX38). SPY options are not in the lake (OPRA) and VIX futures are not downloaded; neither is used and no proxy stands in for them.
 <!-- edges -->
 *related:* [IDEA-075](#idea-075) the same release calendar, read as ETF returns on announcement days (the equity premium for bearing the release); this card is delta-hedged and sells the release's implied move, with no view on direction · [IDEA-079](#idea-079) the unconditional one-month straddle, closed (its carry was the equity beta); this card sells only the one session that holds a scheduled release · [IDEA-081](#idea-081) the unconditional front-against-back calendar, closed (not powered); this card asks whether the premium concentrates on known jump dates · [IDEA-080](#idea-080) the unconditional Treasury option premium; this card is equity, event-conditional and one session long · [IDEA-046](#idea-046) the opposite side of the same dates: buying convexity into a scheduled release when trend triggers sit near
@@ -3074,6 +3161,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: graveyard** · **11/15**
 *source:* the owner's pick of the direction "ETF 收益率 carry", 2026-12-09 ("好", DX99; research lead goal G86, theme etf-yield-carry); Koijen, Moskowitz, Pedersen & Vrugt (2018, Journal of Financial Economics 127(2), 197–225, "Carry"; Table 2 as read for [IDEA-067](#idea-067)): carry, the return an asset earns if its price does not move, predicts returns within each asset class
+*inspired by:* [IDEA-067](#idea-067) · 来源：论文、负责人的方向、平台研究、研究计划 （补记）
 *applies to:* The 104 theme ETFs (`config/universe/core_etfs.yaml`, version 2) less the 10 commodity funds: 94 funds ranked **inside their own asset class** on the six-class map of the IDEA-072 EDA — US sectors and themes (39), international equity (27), US broad and style (11), rates (9), credit (8). Commodities are not ranked: a commodity fund's cash distribution is its collateral's bill interest or nothing, not the futures carry. In the literature: equity indices, government bonds, credit, currencies and commodities across countries, each sorted within itself.
 <!-- edges -->
 *related:* [IDEA-067](#idea-067) the same within-class carry on CME futures, closed on power (0.175) · [IDEA-049](#idea-049) carry across the Treasury ladder; its cross-sectional spec failed with the wrong sign (rank IC −0.064), and five of this card's nine rate funds are that ladder · [IDEA-053](#idea-053) commodity carry on five ETFs, failed; the reason this card leaves commodities out · [IDEA-072](#idea-072) the same within-class ranking and class map with 12-1 momentum as the score · [IDEA-062](#idea-062) long-run reversal, the `value` family a dividend-yield rank leans toward
@@ -3115,6 +3203,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `signal` · **status: graveyard** · **10/15**
 *source:* the owner's go for an alternative-data theme, insider trading first, 2026-12-09 (DX101: "可以，你先坐着，我同事去搞定etf global flow 数据", corrected to 做着; research lead goal G89, theme alt-data). The literature below is cited from the lead's theme seed and has not been read for this card: Seyhun (1988, Journal of Business, "The information content of aggregate insider trading"): aggregate insider trading predicts market returns; Lakonishok & Lee (2001, Review of Financial Studies, "Are insider trades informative?"): insider purchases carry news, mostly in small firms, and sales carry little; Jiang & Zaman (2010, Journal of Empirical Finance, "Aggregate insider trading: contrarian beliefs or superior information?"); Cohen, Malloy & Pomorski (2012, Journal of Finance, "Decoding inside information"): routine insiders' trades carry no news, opportunistic ones do
+*inspired by:* 来源：论文、负责人的方向、平台研究、研究计划 （补记）
 *applies to:* 23 US sector and industry ETFs of `config/universe/core_etfs.yaml` (version 2), fixed here before any insider row is read: the 11 sectors XLK, XLF, XLE, XLV, XLI, XLY, XLP, XLU, XLB, IYR, VOX and the 12 industries with a clean SIC fit among US filers SMH, IGV, KBE, KIE, XBI, IHI, XHB, XRT, ITA, IYT, XOP, OIH (issuer to group by the fixed `sic_map.yaml` of the EDA folder). Left out: KRE, because SIC cannot tell regional banks from the rest, so its score would equal KBE's; and the thematic or mostly non-US industry funds (FDN, CIBR, SKYY, BOTZ, AMLP, GDX, GDXJ, SILJ, COPX, XME, URA, ICLN, LIT, IGF, MOO, KWEB), because foreign private issuers do not file Section 16 forms or no SIC set defines the fund. All 23 carry the 30-day per-lot hold (DX38, counts only), which a monthly book roughly meets; the screen's hold map enforces it. In the literature: US stocks and the US market.
 <!-- edges -->
 *related:* [IDEA-072](#idea-072) 12-1 momentum ranked within each class, the baseline this card must beat (mean IC about 0.024) · [IDEA-073](#idea-073) the other read of a better-informed group's positions (COT hedgers), also traded through ETFs · [IDEA-062](#idea-062) long-run reversal, the `value` family this card's contrarian buying leans toward
@@ -3154,6 +3243,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `structure` · **status: graveyard** · **12/15**
 *source:* the research lead's theme tail-hedge, opened 2026-12-11 under DX104 (Lead row DX105) on the owner's words of 2026-12-04, "尾部风险更严重", after G52 showed the gates made the book worse in every crash leg (PP-118); built on [IDEA-009](#idea-009) (a trend rule hedges only crashes longer than its latency) and [IDEA-034](#idea-034) (a hedge that bleeds gets cut); researcher ml-lit-basis, goal G92
+*inspired by:* [IDEA-009](#idea-009) · [IDEA-034](#idea-034) · 来源：负责人的方向、平台研究、研究计划 （补记）
 *applies to:* The 60/40 headline book (60% SPY, 40% IEF, total returns, rebalanced at each month-end; the crisis benchmark of `alpha_research/signals/condition.py`), hedged on its equity leg. Hedge legs from data in the lake: monthly ES puts priced from CME settles (`cme_ew`, `cme_es`, from 2010-06), the trend state of SPY at 63, 126 and 252 sessions, long Treasuries (TLT), gold (GLD), and the dollar (FRED `DTWEXBGS`, PIT, a reference only: no dollar fund is in the lake).
 <!-- edges -->
 *related:* [IDEA-009](#idea-009) the latency rule this card turns into a hedge mix · [IDEA-034](#idea-034) the carry cost that gets a hedge cut, scored here in normal times · [IDEA-037](#idea-037) the trend leg; its crisis-month gate on an equity book is recorded · [IDEA-047](#idea-047) the stress-state read; when puts are bought after the spike · [IDEA-001](#idea-001) the crash a 60/40 suffers when bonds fall with stocks, which no equity hedge covers · [IDEA-086](#idea-086) the follow-up: a trend gate on both legs of the 60/40, aimed at its slow and bond-led crash months
@@ -3194,6 +3284,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `structure` · **status: screened-fail** · **12/15**
 *source:* the IDEA-085 EDA (goal G93, 2026-12-11): of the 60/40's 28 worst months, 43% fall in slow equity bears and 36% in bond-led months, only 14% in fast crashes; the lead closed IDEA-085 and named this card as the follow-up (eda.md section 8, e1767ee); theme tail-hedge (DX104/DX105), researcher ml-lit-basis, goal G94
+*inspired by:* [IDEA-085](#idea-085) · 来源：负责人的方向、平台研究、研究计划 （补记）
 *applies to:* The 60/40 headline book (60% SPY, 40% IEF, fixed weights, rebalanced monthly, the base of `cond_sbcorr_gate_6040_bond_leg`). Each leg is gated on its own trend by the Track A gate exactly as recorded in `cond_trend_gate_equity_rp` (ewmac_multi speeds 8/16/32/64 and breakout_multi lookbacks 20–320, combined as an equal-weight z, gate = clip(z, 0, 2)/2 per ETF); the weight a gate takes out sits in cash (SGOV/BIL).
 <!-- edges -->
 *related:* [IDEA-085](#idea-085) closed: puts answer the wrong crash for this book, whose tail this card targets · [IDEA-037](#idea-037) the same gate, recorded on an equity risk-parity book (crisis-month PASS) and as the Track A overlay on a multi-asset core · [IDEA-001](#idea-001) the bond-leg gate on the stock-bond correlation, recorded FAIL; here the bond leg is gated on its own trend · [IDEA-009](#idea-009) the latency that decides which crashes a trend gate can cover · [IDEA-087](#idea-087) the follow-up for the fast crashes the trend gate misses: vol scaling of the SPY leg · [IDEA-088](#idea-088) asks whether the option chain moves before the falls this gate is late for · [IDEA-089](#idea-089) a faster gate, from option prices, on the bond sleeves this card leaves alone · [IDEA-095](#idea-095) a larger equity sleeve with a stop for the fast falls this gate is late for
@@ -3236,6 +3327,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `structure` · **status: graveyard** · **10/15**
 *source:* the IDEA-086 EDA (goal G95, 2026-12-11): the recorded trend gate was still above zero at the trough of 3 of 6 fast SPY crashes (`fail_vol_spike`); the lead named this residual as the follow-up (theme tail-hedge, goal G96, researcher ml-lit-basis). Published basis: Moreira and Muir (2017), "Volatility-Managed Portfolios", *Journal of Finance*.
+*inspired by:* [IDEA-086](#idea-086) · 来源：论文、平台研究、研究计划 （补记）
 *applies to:* The SPY leg of the 60/40 headline book (60% SPY, 40% IEF), alone and on top of the narrowed IDEA-086 trend gate on that leg. The SPY weight is multiplied by $s_t = \min\left(1, \sigma^*_t / \hat\sigma_t\right)$, where $\hat\sigma_t$ is SPY's realized volatility over the last 21 sessions and $\sigma^*_t$ is the expanding median of $\hat\sigma$ up to $t$ (at least 252 sessions; no constant chosen). The cap is 1, so the rule never levers up. Rebalance is weekly, and the weight it takes out sits in cash (SGOV/BIL).
 <!-- edges -->
 *related:* [IDEA-086](#idea-086) the trend gate whose residual (fast crashes) this card targets · [IDEA-009](#idea-009) states that vol-targeting shares the trend rule's latency; this card's EDA can refute that · [IDEA-048](#idea-048) the volatility estimator; the recorded vol-blend gate on a risk-parity core failed · [IDEA-047](#idea-047) the binary realized-vol stress gate on an equity risk-parity book, recorded FAIL · [IDEA-022](#idea-022) vol-target books are the forced sellers; this rule would trade with them · [IDEA-008](#idea-008) vol targeting as a construction rule for the low-vol sleeve, not a crash hedge · [IDEA-088](#idea-088) asks whether the option chain is earlier than this vol scale in the same fast crashes · [IDEA-089](#idea-089) a gate on other sleeves for the same fast crashes, triggered by option prices instead of realised volatility · [IDEA-095](#idea-095) takes this scale as the rule its stop has to beat
@@ -3276,6 +3368,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 `regime` · **status: unvalidated** · **10/15**
 *source:* the owner's idea of 2026-12-11 (theme option-structure, goal G102): spot moves first and VIX jumps after it, so both are late; the option chain itself (which options trade, how much, the shape of the whole chain) may move before spot. Published basis: Easley, O'Hara and Srinivas (1998), "Option Volume and Stock Prices", *Journal of Finance*; Garleanu, Pedersen and Poteshman (2009), "Demand-Based Option Pricing", *Review of Financial Studies*. Against: Bollerslev, Todorov and Xu (2015), "Tail Risk Premia and Return Predictability", *Journal of Financial Economics*.
+*inspired by:* 来源：论文、负责人的方向、平台研究 （补记）
 *applies to:* The SPY leg of the 60/40 headline book (60% SPY, 40% IEF) and the equity sleeve of the base book `rp_trend_book_v1`; the bond measures apply to the IEF leg. The stress read comes from the ES option chain (and the OZB chain for bonds). The EDA plan fixes eight measures before any data run. Each measure is z-scored against its own trailing 252 sessions, and it reads stress at $z \ge 1.5$.
 <!-- edges -->
 *related:* [IDEA-047](#idea-047) has the recorded VIX term-structure gate and realized-vol gate on an equity risk-parity book (both FAIL); the ES 30/90-day vol ratio here is close to the first · [IDEA-087](#idea-087) found the vol scale late in fast crashes from calm (EDA: close); this card asks whether the chain is earlier · [IDEA-086](#idea-086) is the trend gate whose fast-crash residual both cards target · [IDEA-001](#idea-001) is the stock-bond HMM regime (recorded FAIL) · [IDEA-058](#idea-058) reads negative skew as a paid premium, the opposite of a warning · [IDEA-076](#idea-076) covers hedge flows around ES option expiries · [IDEA-080](#idea-080) is the OZB option book, whose daily put skew series this card reuses
@@ -3322,6 +3415,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 
 `regime` · **status: graveyard** · **10/15**
 *source:* the owner's hypothesis on the call of 2026-12-12: the VIX term structure inverted about two weeks before the base book's March 2020 loss, so use it as a daily gate against a run for cash. Theme stress-gate, goal G118, researcher etf-pairs-rv. Published basis for the mechanism: BIS Bulletin 6 (2020) on the scramble for cash in March 2020; Campbell, Shiller and Viceira (2009) on inflation-linked Treasuries in autumn 2008.
+*inspired by:* 来源：论文、负责人的方向、平台研究 （补记）
 *applies to:* The credit sleeve (LQD, HYG, EMB) and the inflation-linked sleeve (TIP) of the base book (recorded run `d8cba4eb`, `rp_trend_book_v1`, and the rebuild under DX107). One rule, the same as goal G120's: *on* when the VIX closed above the three-month VIX (VIX3M) on each of the last two sessions, then the two sleeves go to cash at the next open; *off* after five sessions in a row with the VIX below VIX3M. Everything else in the book keeps its monthly schedule.
 <!-- edges -->
 *related:* [IDEA-047](#idea-047) the same curve read for the equity sleeve at a deeper threshold (1.10), recorded FAIL at month-ends · [IDEA-052](#idea-052) the opposite use: buy equities after a VIX spike · [IDEA-063](#idea-063) the TIPS discount this gate would step around, seen only in 2008-09 and 2020-03 · [IDEA-022](#idea-022) the forced sellers whose order flow the gate tries to run ahead of · [IDEA-009](#idea-009) the latency that decides whether a price-based gate can be in time · [IDEA-086](#idea-086) a trend gate on the 60/40 legs, slower by construction · [IDEA-087](#idea-087) volatility scaling of the equity leg; its scale rose too late in crashes from calm · [IDEA-093](#idea-093) a new signal after this one closed: the curve read together with the dollar, credit and the funds' own liquidity, on the whole book · [IDEA-094](#idea-094) the same curve with another action, credit into Treasuries, and a model of which alarms are real
@@ -3361,6 +3455,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 
 `risk` · **status: unvalidated** · **11/15**
 *source:* the episode review of the recorded base book (goal G114, 2026-12-12, [episodes](../../alpha_research/research/strategies/base_book_v1/episodes/episodes.md)): in eight sessions of March 2020 the volatility of its TIPS, credit and EM-debt funds went from 4-5% to 19-68%, and those funds lost 6.3 of the book's 7.3 points. Proposed by the lead (theme base-book), written by researcher ml-lit-basis. Published basis: Basel Committee (2009) on value-at-risk measured on a year of stress; Goldstein, Jiang and Ng (2017, *Journal of Financial Economics*) and Haddad, Moreira and Muir (2021, *Review of Financial Studies*) on bond funds when investors leave.
+*inspired by:* M-011 · 来源：论文、平台研究、研究计划 （补记）
 *applies to:* LQD, HYG, EMB and TIP inside a book that sizes by trailing volatility (the core of the base book). At each monthly rebalance the weight of each fund is multiplied by $g = \sigma_{63} / \max_{s \le t} \sigma_{63,s}$: its volatility over the last 63 sessions over the highest such number in its own record. The weight taken out sits in cash (SGOV/BIL). The other ETFs keep their weights and nothing is levered up.
 <!-- edges -->
 *related:* [IDEA-012](#idea-012) the same error in a funding buffer: a trailing window that leaves out the regime it must survive · [IDEA-048](#idea-048) a slower volatility estimate for every ETF, recorded FAIL on the same kind of core · [IDEA-004](#idea-004) the risk shares this rule moves from slow bonds to the rest of the book · [IDEA-091](#idea-091) the other half of the same problem: what the book does once a run is over · [IDEA-093](#idea-093) an alarm for the same runs: 24 of its 28 exits were false, and protecting only these four funds did not save it
@@ -3399,6 +3494,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 
 `risk` · **status: unvalidated** · **10/15**
 *source:* the episode review of the recorded base book (goal G114, 2026-12-12, [episodes](../../alpha_research/research/strategies/base_book_v1/episodes/episodes.md)): on 1 April 2020, two weeks after the low, it went from 79% to 41% invested. Proposed by the lead (theme base-book) as "no cut at the rebalance after a fall in which everything drops together"; the rule here is the form that idea needs in the new book, where the cut would last a year. Written by researcher ml-lit-basis. Published basis: Nagel (2012, *Review of Financial Studies*) and Coval and Stafford (2007, *Journal of Financial Economics*) on being paid to buy from forced sellers.
+*inspired by:* M-011 · 来源：论文、平台研究、研究计划 （补记）
 *applies to:* A book whose size follows a one-year volatility window: the core of the new base book (five asset-class sleeves, 2.1% volatility target, monthly). If, inside a month, the book fell by at least a normal month's move (0.61% of its value) and has won back at least half of that by the rebalance, the month is left out of the 252-session window, then and later. Caps and drawdown limits act as before.
 <!-- edges -->
 *related:* [IDEA-090](#idea-090) sizes the slow bonds for the run itself; this card is about the months after it · [IDEA-048](#idea-048) volatility has a fast and a slow part, and a run that is over belongs to the fast one · [IDEA-057](#idea-057) the opposite rule: hold less after a volatile month · [IDEA-052](#idea-052) the same recovery after forced selling, bought in stocks; recorded FAIL
@@ -3437,6 +3533,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 
 `regime` · **status: unvalidated** · **10/15**
 *source:* the owner's direction of 2026-12-13 (voice, passed on by the lead): the VIX curve alone gives too many false alarms; in a liquidity squeeze it inverts while the dollar rises, so read several signs together and fit a model if it helps. Theme liquidity-gate, goal G131, researcher etf-pairs-rv. Published basis: Cesa-Bianchi, Czech and Eguren-Martin (2021) on the dash for dollars; Ma, Xiao and Zeng (2022) on funds selling their most liquid bonds first; Holló, Kremer and Lo Duca (2012) on stress read across markets at once.
+*inspired by:* 来源：论文、负责人的方向、平台研究、研究计划 （补记）
 *applies to:* The whole base book (owner decision 2026-12-13: "门控保护整本底仓"). When the gate turns on, every sleeve goes to T-bills at the next open; it comes back when the same signs have returned to an ordinary day. Three gates fixed in the plan: VIX curve inverted with the dollar in its top fifth; the average of five signs at 0.80 or above; a small tree model.
 <!-- edges -->
 *related:* [IDEA-089](#idea-089) the same question with the VIX curve alone, on four funds, closed · [IDEA-090](#idea-090) the same loss met by a smaller size every day, without an alarm · [IDEA-047](#idea-047) the curve as a stress state for an equity book, recorded FAIL · [IDEA-022](#idea-022) the forced sellers whose need for cash the signs try to see · [IDEA-094](#idea-094) derived after this one's results: credit into Treasuries only, and only when the alarm looks real
@@ -3475,6 +3572,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 
 `regime` · **status: unvalidated** · **9/15**
 *source:* derived after results from [IDEA-093](#idea-093), whose alarms lost money outside two known runs, and from the owner's two ideas of 2026-12-14 (passed on by the lead): an alarm is false when VIX over VIX3M only touches 1 lightly, and a real one should be left early once VIX and the other readings cool down. Theme liquidity-gate, goals G131 and G134, researcher etf-pairs-rv.
+*inspired by:* [IDEA-093](#idea-093) · 来源：负责人的方向、平台研究、研究计划 （补记）
 *applies to:* The credit sleeve of the base book (LQD, HYG, EMB). When an alarm of the VIX curve looks real, the three funds are sold at the next open for IEF of the same 63-session volatility and bought back after 20 sessions. The rest of the book does not move.
 <!-- edges -->
 *related:* [IDEA-093](#idea-093) the parent: the same alarms read with the dollar, the whole book to cash · [IDEA-089](#idea-089) the curve alone, four bond funds to cash, closed · [IDEA-047](#idea-047) the same curve at 1.10 as a month-end gate on equities, recorded FAIL · [IDEA-095](#idea-095) the same question, is this fall real, asked for stocks, where there are more cases · [IDEA-096](#idea-096) the switch as the STRESS module, acting on credit after the trend score
@@ -3512,6 +3610,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 
 `structure` · **status: unvalidated** · **11/15**
 *source:* the owner's idea of 2026-12-14, passed on by the lead (theme equity-beta-stop): the base book holds too little in stocks. Hold more, and since nobody sees a crash on its first day, get out on the third or fourth day of a sharp fall, with a simple model that reads the fund's own last few returns. Written by researcher base-book-components with goal G136, whose [exploration](../studies/2026-12-15_flow_features_exploration/flow.html) read the stop's features first.
+*inspired by:* 来源：负责人的方向、平台研究、研究计划 （补记）
 *applies to:* The equity sleeve of the base book (SPY, IWM, EFA, EEM, EWJ). From September 2005 to 2021 the recorded book held on average 5.3% of its value in these five funds, which made up 23% of its risk, and half of its value in cash; its volatility was 1.8% to 3.4% a year, depending on the period. The card makes the sleeve larger and sells it a few days into a sharp fall.
 <!-- edges -->
 *related:* [IDEA-087](#idea-087) the rule this stop has to beat: the equity leg sized by its own volatility; closed, because it was late in crashes out of calm markets · [IDEA-086](#idea-086) the trend gate on the equity leg, out in time in slow bear markets and late in fast crashes; recorded FAIL · [IDEA-047](#idea-047) the 1.10 line of the VIX curve as a month-end gate on equities, recorded FAIL; here a reference, read daily · [IDEA-052](#idea-052) the buyer on the other side of this stop; recorded FAIL · [IDEA-057](#idea-057) the same cut made by degrees, monthly and on the whole book · [IDEA-094](#idea-094) where the lessons come from: too few real alarms, and a label that did not match the action · [IDEA-096](#idea-096) its candidate book rewritten as modules that must rebuild it
@@ -3551,6 +3650,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 
 `structure` · **status: unvalidated** · **13/15**
 *source:* the owner's decision DX141 (Notion 43704b45ecf38149abaff44245bb93e3), by voice on 2026-12-16, passed on by the lead as goal G141: split the strategy we have into independent signals with a clear economic meaning, as orthogonal as possible, and let an optimizer decide when to listen to which; fit on the training years only; the result must closely fit the base book and the candidate, so the framework can be reused ("无外乎就是我们这个 idea 还是这个 idea，但是我们用一种更系统化的方法去表达"). Written by researcher session spare-4 after the [decomposition](../studies/2026-12-16_eda_signal-decomposition/eda.md). The source book is [IDEA-095](#idea-095)'s G137 candidate and the recorded `rp_trend_book_v1`.
+*inspired by:* [IDEA-095](#idea-095) · M-010 · M-030 · 来源：负责人的方向、平台研究、研究计划 （补记）
 *applies to:* the base book's 18 ETFs in six premia (stocks; Treasuries; TIP; credit; commodities; gold and silver) and its three rules (the trend cut, the credit-to-Treasuries switch on a deep VIX-curve inversion, the drawdown tiers), each as a daily return stream at a stated unit of risk, combined later by an allocator with the book's limits as constraints.
 <!-- edges -->
 *related:* [IDEA-095](#idea-095) the source book: the G137 candidate this card must rebuild, closed FAIL · [IDEA-049](#idea-049) the base book of documented premia whose sleeves are the return modules here · [IDEA-037](#idea-037) the trend gate, here one module, written as timing only · [IDEA-094](#idea-094) the credit-to-Treasuries switch, here the STRESS module acting on credit after the trend score · [IDEA-097](#idea-097) a DV01-neutral steepener proposed to replace the TERM module · [IDEA-099](#idea-099) an easing-state steepener that could stand in for part of the TERM module
@@ -3589,6 +3689,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 
 `signal` · **status: graveyard** · **10/15**
 *source:* the owner by voice on 2026-12-16, passed on by the lead as goal G147: Treasuries should not sit in the base book as outright duration; trade the curve instead ("如果一直在降息…国债的 curve 很可能是从 inverted 到 normal…build 一个 momentum signal on steepening"), and "可以" to a card. Written by researcher session spare-4 after the [literature review](../studies/2026-12-16_duration_strategies/review.md) (Durham 2013, Sihvonen 2024, Hoffstein 2019, Koijen et al. 2018, Cieslak 2018, Hillenbrand 2025).
+*inspired by:* M-061 · 来源：负责人的方向、平台研究
 *applies to:* the 2s10s slope of the US Treasury curve, held DV01-neutral: CME ZT against ZN from 2010-06, and before that a constant-maturity steepener built from FRED yields; the ETF form (SHY against IEF) as a check. Role in the base book: the replacement for the duration module (G141's TERM, about 45% of the candidate's risk).
 <!-- edges -->
 *related:* [IDEA-049](#idea-049) the duration it would replace, and the slope carry that is this trade's carry leg · [IDEA-050](#idea-050) the same easing-cycle forecast error read as a duration signal on the ZQ strip; recorded FAIL · [IDEA-096](#idea-096) the base book's TERM module this card would take the place of · [IDEA-098](#idea-098) the same trade's carry and trend read across countries · [IDEA-001](#idea-001) the stock-bond correlation that made outright duration a hedge, and stopped in 2022 · [IDEA-099](#idea-099) the refined hypothesis after this card closed: the steepener held only in the easing state
@@ -3627,6 +3728,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 
 `signal` · **status: unvalidated** · **11/15**
 *source:* the owner by voice on 2026-12-16 (G147): "可以看看 paper 什么的", for other duration strategies. Written by researcher session spare-4 from the [literature review](../studies/2026-12-16_duration_strategies/review.md): Koijen, Moskowitz, Pedersen & Vrugt (2018), Asness, Moskowitz & Pedersen (2013), Brooks & Moskowitz (2017), Moskowitz, Ooi & Pedersen (2012).
+*inspired by:* 来源：平台研究、论文
 *applies to:* government bond futures of nine countries in the lake (pysystemtrade, signed off WARN, DX120): US, Germany, France, Italy, Spain, UK, Japan, Canada, Korea; ranked against each other, each leg sized to the same DV01, so the book holds no net duration.
 <!-- edges -->
 *related:* [IDEA-097](#idea-097) the US slope version of the same carry-and-trend logic · [IDEA-049](#idea-049) duration carry in the US only, over time · [IDEA-067](#idea-067) carry ranked inside futures classes, the ten-year note among commodities and indices · [IDEA-007](#idea-007) foreign long ends loading on the US term premium
@@ -3781,6 +3883,7 @@ The checker was extended in the same pass to close that blind spot.
 
 `signal` · **status: unvalidated** · **11/15**
 *source:* derived after results from [IDEA-097](#idea-097), closed after its EDA on 2026-12-16 (goal G148; lead decision under DX54: "the policy link holds, the momentum link does not"). The refinement is the first of the three in that EDA's failure review ([eda.md](../studies/2026-12-16_eda_curve-steepener/eda.md) §9). Written by researcher session spare-4 after the training results and before anything from 2022 on. `ideas fork` needs a recorded spec, and IDEA-097 closed before any recorded test, so this card is written by hand in the parent's family (failure-review guard).
+*inspired by:* [IDEA-097](#idea-097) · M-096 · 来源：平台研究、负责人的方向
 *applies to:* the US Treasury curve between the 3-month rate and the 10-year, held DV01-neutral and only while the Fed is in an easing cycle, flat otherwise. Forms:
 - FRED constant-maturity, DTB3 against DGS10, 1976-2021;
 - futures: a 3-month rate future (ZQ from 2010, SR3 from 2018, both in the CME chain) against ZN.

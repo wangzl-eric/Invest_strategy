@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-16: RF-TEAM G148 (researcher session spare-4, theme base-book) — IDEA-097 EDA run: recommend close (no 6-month slope trend), easing-state steepening real; three P7 looks recorded
+# 2026-12-16: RF-TEAM G146 (researcher env-arm64) — model lineage registry (52 models, parents, cards), an inspired-by line on all 94 IDEAS cards (backfilled), Obsidian export; book_chart curves carry a registry id
 # 2026-12-16: RF-TEAM G145 (researcher base-book-components) — commodity futures curves: the commodity ETFs lost to contango and near-zero bills, not to falling prices (2010-06 to 2021-12, descriptive)
 # 2026-12-16: RF-TEAM G147 (researcher session spare-4, theme base-book) — literature on Treasury strategies that are not outright duration; cards IDEA-097 (steepener momentum, DV01-neutral) and IDEA-098 (bond carry and trend across countries); IDEA-097's EDA plan committed before any data
 # 2026-12-16: RF-TEAM G144 (researcher session spare-4, theme base-book) — IDEA-096 ladder rungs R1 to R5 run on training years: none promoted
@@ -4620,6 +4621,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
 
+### 2026-12-16 — RF-TEAM G146: model lineage registry, inspired-by lines, Obsidian map (researcher env-arm64)
+- Why: the owner, by voice, could not tell which model a page tests; asked for parent/child of every model and which idea inspired which, as an Obsidian mind map. Plan by the lead, owner "按建议做".
+- Registry alpha_research/research/lineage/models.yaml: 52 models backfilled from manifests, study folders, PR titles and the curves of the four book_chart pages (benchmarks; rp_trend_book_v1 and base_book_v1; G120 switches; G137 candidate and five variants run in G138; G141 signals and rebuilds; G142 R0; G143 modules; G144 rungs R1-R5, status running; two older pool books). Four entries carry `uncertain`.
+- IDEAS.md: an `*inspired by:*` line on all 94 cards, ending （补记）; 16 card/model links, all named on the card's own source line; none inferred from related lines. Integrity check extended.
+- Enforcement: book_chart refuses a curve name without a registry id (made-up data starts 示例); pre-commit check-lineage; `make lineage`. Two pages on main (G141, G142) and the two pages of open PRs 321/322 need ids when next built; the nine G139-refused pages too.
+- Files: alpha_research/lineage/, alpha_research/research/lineage/models.yaml, knowledge/reports/IDEAS.md, scripts/check_ideas_integrity.py, knowledge/shared/book_chart.py, .pre-commit-config.yaml, Makefile, CLAUDE.md, docs/guides/model_lineage.md, .claude/skills/idea-card/SKILL.md, tests.
+- Status: IN PROGRESS (PR open, not merged)
 ### 2026-12-16 — RF-TEAM G145: why the commodity module earned about nothing, the futures curve split (researcher base-book-components)
 - Owner by voice, relayed by the lead: "从零八年到二零二零年几乎就没怎么赚钱…是因为这个商品期货的 curve 是 backwardation". Tested which. Descriptive study, no trial, every run logged (looks.jsonl). Plan pushed before the decomposition (4ffecaed).
 - Each fund's daily log return was split into four parts: front-month price, roll (old over new contract on roll days), bills (DTB3) and fees and other. The CME chains (signed off) run 2010-06-07 to 2021-12-31; the softs come from pysystemtrade. DBA and GSG are approximated by NNLS style weights on weekly excess returns (R² 0.95, 0.96; GSG 58% energy).
