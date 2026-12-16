@@ -1,0 +1,23 @@
+id: 2026-12-16_eda_curve-steepener
+date: 2026-12-16
+title: "EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral"
+question: "Does the IDEA-097 mechanism hold up in the data, link by link?"
+status: active
+kind: eda
+card: IDEA-097
+data_cutoff: 2025-09-30
+inputs:
+  - name: FRED DGS2, DGS5, DGS10, DTB3, DFF (PIT)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: CME ZN settle chain
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: CME ZT settle chain
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+    note: nothing after 2021-12-31 is read for any purpose (training sandbox, DX136)
+report: eda_plan.md
+ideas: [IDEA-097]
+verdict: ""
+next_step: "plan committed and pushed before any data (G147); the run waits for the lead"

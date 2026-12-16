@@ -8,8 +8,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |
+| [Treasury strategies that are not outright duration: literature review](2026-12-16_duration_strategies/) | 2026-12-16 | complete | 2025-09-30 | [duration_review.html](2026-12-16_duration_strategies/duration_review.html) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-098](../reports/IDEAS.md#idea-098) |
+| [EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral](2026-12-16_eda_curve-steepener/) | 2026-12-16 | active | 2025-09-30 | [eda_plan.md](2026-12-16_eda_curve-steepener/eda_plan.md) | [IDEA-097](../reports/IDEAS.md#idea-097) |
 | [The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)](2026-12-16_eda_modular-book/) | 2026-12-16 | complete | 2021-12-31 | [modular.html](2026-12-16_eda_modular-book/modular.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
+| [IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)](2026-12-16_ladder-r1-r2-r4/) | 2026-12-16 | complete | 2021-12-31 | [ladder.html](2026-12-16_ladder-r1-r2-r4/ladder.html) | — |
 | [Module profiles of the base book and what today's optimizer is (training period only)](2026-12-16_module-profiles/) | 2026-12-16 | complete | 2021-12-31 | [modules.html](2026-12-16_module-profiles/modules.html) | — |
 | [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | complete | 2025-09-30 | [best_book.html](2026-12-15_eda_best-book/best_book.html) | [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)](2026-12-15_flow_features_exploration/) | 2026-12-15 | complete | 2021-12-31 | [flow.html](2026-12-15_flow_features_exploration/flow.html) | [IDEA-094](../reports/IDEAS.md#idea-094), [IDEA-095](../reports/IDEAS.md#idea-095) |
@@ -94,6 +97,32 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | USO, CPER, DBA, GSG daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
 | 3-month bill rate (DTB3) | lake `fred/macro/global/native` | signed-off |
 
+## Treasury strategies that are not outright duration: literature review
+
+`2026-12-16_duration_strategies` · complete · data to 2025-09-30
+
+- **Question**: What do academic and practitioner sources say about Treasury strategies that do not hold the level of rates (slope momentum, curve carry, butterflies, term-premium forecasts, cross-country bond styles, FOMC-cycle effects, the forward rate bias), and which could replace the base book's outright duration module?
+- **Verdict**: Treasury momentum is real but sits mostly in the level (Sihvonen 2024, one month); slope momentum has thinner support (Durham 2013 duration-neutral IR 0.79 in sample; Newfound 2019 gross, lookback-searched). "Cuts steepen the inverted curve" is practitioner regularity, with Cieslak (2018) as mechanism, not a tested rule. Term-premium forecasts fail an investor out of sample (Thornton-Valente 2012, Bauer-Hamilton 2018). Carry is the robust piece (Koijen et al. 2018) and is negative for a steepener on an inverted curve. The base book's duration module rode the policy-driven secular decline (Hillenbrand 2025). Cards: IDEA-097 (asked), IDEA-098 (cross-country carry and momentum, duration-neutral).
+- **Next step**: IDEA-097's EDA (plan committed before any data, knowledge/studies/2026-12-16_eda_curve-steepener/); IDEA-098 is tradable (DX143) and waits on a live daily source for the non-US bond futures.
+
+| Input | From | Check |
+|---|---|---|
+| papers and practitioner notes listed in reading_list.md (web, read 2026-12-16) and earlier repo notes | reading_list.md | spot-checked — no market data; paywalled full texts not opened, marked per source |
+
+## EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral
+
+`2026-12-16_eda_curve-steepener` · active · data to 2025-09-30
+
+- **Question**: Does the IDEA-097 mechanism hold up in the data, link by link?
+- **Verdict**: —
+- **Next step**: plan committed and pushed before any data (G147); the run waits for the lead
+
+| Input | From | Check |
+|---|---|---|
+| FRED DGS2, DGS5, DGS10, DTB3, DFF (PIT) | lake `fred/macro/global/native` | signed-off |
+| CME ZN settle chain | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME ZT settle chain | lake `databento/futures_chain/cme_ext/1d` | signed-off — nothing after 2021-12-31 is read for any purpose (training sandbox, DX136) |
+
 ## The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)
 
 `2026-12-16_eda_modular-book` · complete · data to 2021-12-31
@@ -114,6 +143,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 - **Question**: Which independent signals with a clear economic meaning make up the base book and the G137 candidate, how many truly independent bets are there, and do the signals rebuild both books' returns up to 2021-12-31?
 - **Verdict**: Five to six independent bets (6.5 effective of ten signals). The pre-registered rebuild test fails for both books (daily R² 0.21 and -0.82, line 0.90): the plan put volatility timing in both books, which neither has. Post hoc, the six premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90; the candidate is 0.98 before its limits and 0.68 with them.
 - **Next step**: Narrow (recommended; the lead decides): the same rebuild test on training years with the modules in an orthogonal form (premia at their average trend score, TREND as timing only, STRESS on scored credit, TERM and TIPS merged, VOLT at zero) and the limits as constraints; then G140's allocator design.
+
+| Input | From | Check |
+|---|---|---|
+| 20 ETF daily bars of the recorded book (total return, opens) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, VIXCLS, VXVCLS (point-in-time) | lake `fred/macro/global/native` | signed-off |
+
+## IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)
+
+`2026-12-16_ladder-r1-r2-r4` · complete · data to 2021-12-31
+
+- **Question**: Does any rung above inverse volatility (R1) - equal risk contribution (R2), its shrunk Sharpe tilt (R3), a continuous drawdown floor (R4) or regime timing (R5) - beat it across the five families of ex-ante module streams, under the plan of G142 eda_plan.md sections 5 and 7?
+- **Verdict**: No rung promoted; R1 stays the base. R2 vs R1 Sharpe -0.024 (-0.7 SE); R3 vs R2 -0.001; R4 vs R3 -0.062 (-1.4 SE, placebo failed); R5 vs R4 +0.071 (+1.1 SE, worse drawdown). R5's timing beat all 200 placebo copies on the fast path without the VIX switch (+0.123 vs 95th pct +0.056) but adds only +0.008 over R2 in the full book: it mostly learns to cut credit in equity drawdowns and vol spikes, which the VIX switch already does. R1 test years: Sharpe 0.56, +1.7% a year, max drawdown -5.8%, DSR 0.73 at five trials. The 1.5x gross limit binds in 96-98% of months (books near 3% vol).
+- **Next step**: For the owner and the lead: decide whether the 10% target is measured after the trend score and whether the duration module's leverage is capped, before any further rung (R3, R5).
 
 | Input | From | Check |
 |---|---|---|
