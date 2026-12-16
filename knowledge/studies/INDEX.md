@@ -18,7 +18,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)](2026-12-16_ladder-r1-r2-r4/) | 2026-12-16 | complete | 2021-12-31 | [ladder.html](2026-12-16_ladder-r1-r2-r4/ladder.html) | — |
 | [Module profiles of the base book and what today's optimizer is (training period only)](2026-12-16_module-profiles/) | 2026-12-16 | complete | 2021-12-31 | [modules.html](2026-12-16_module-profiles/modules.html) | — |
-| [Steepener momentum: the lookback window scanned (21 to 252 sessions), FRED and ZT/ZN futures, training years only](2026-12-16_steepener-window-scan/) | 2026-12-16 | active | 2021-12-31 | [plan.md](2026-12-16_steepener-window-scan/plan.md) | — |
+| [Steepener momentum: the lookback window scanned (21 to 252 sessions), FRED and ZT/ZN futures, training years only](2026-12-16_steepener-window-scan/) | 2026-12-16 | complete | 2021-12-31 | [window_scan.html](2026-12-16_steepener-window-scan/window_scan.html) | — |
 | [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | complete | 2025-09-30 | [best_book.html](2026-12-15_eda_best-book/best_book.html) | [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)](2026-12-15_flow_features_exploration/) | 2026-12-15 | complete | 2021-12-31 | [flow.html](2026-12-15_flow_features_exploration/flow.html) | [IDEA-094](../reports/IDEAS.md#idea-094), [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [A linear model that tells false VIX-curve alarms from real ones (training period only)](2026-12-14_false_alarm_model/) | 2026-12-14 | complete | 2021-12-31 | [index.html](2026-12-14_false_alarm_model/report/index.html) | [IDEA-094](../reports/IDEAS.md#idea-094) |
@@ -240,11 +240,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Steepener momentum: the lookback window scanned (21 to 252 sessions), FRED and ZT/ZN futures, training years only
 
-`2026-12-16_steepener-window-scan` · active · data to 2021-12-31
+`2026-12-16_steepener-window-scan` · complete · data to 2021-12-31
 
 - **Question**: Does the DV01-neutral steepener held in the direction of the slope's past change work at any lookback from 21 to 252 sessions, as a plateau of neighbouring windows above a best-of-seven luck line, or only at one?
-- **Verdict**: —
-- **Next step**: run the grid under plan.md
+- **Verdict**: Sandbox read, not a verdict (DX136): no window works. 1977-2021 all seven positive (0.25-0.51) but only 63 and 126 clear the best-of-seven luck line 0.40, not adjacent (a spike); after 2010 none clears it (FRED line 0.72, futures 0.71). Clean negative recommended.
+- **Next step**: The lead decides; recommended: no frozen window and no 2022+ run, the slope-direction steepener stays closed.
 
 | Input | From | Check |
 |---|---|---|

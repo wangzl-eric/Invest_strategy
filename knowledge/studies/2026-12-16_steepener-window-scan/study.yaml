@@ -3,7 +3,7 @@ id: 2026-12-16_steepener-window-scan
 date: 2026-12-16
 title: "Steepener momentum: the lookback window scanned (21 to 252 sessions), FRED and ZT/ZN futures, training years only"
 question: Does the DV01-neutral steepener held in the direction of the slope's past change work at any lookback from 21 to 252 sessions, as a plateau of neighbouring windows above a best-of-seven luck line, or only at one?
-status: active
+status: complete
 data_cutoff: 2021-12-31
 inputs:
   - name: FRED DGS2, DGS5, DGS10, DTB3, DFF (point in time)
@@ -15,8 +15,8 @@ inputs:
   - name: IEF daily bars (total return), for the beta only
     dataset: yfinance/bars/etf_us/1d
     check: signed-off
-report: plan.md
+report: window_scan.html
 ideas: []
-verdict: ""
-next_step: "run the grid under plan.md"
+verdict: "Sandbox read, not a verdict (DX136): no window works. 1977-2021 all seven positive (0.25-0.51) but only 63 and 126 clear the best-of-seven luck line 0.40, not adjacent (a spike); after 2010 none clears it (FRED line 0.72, futures 0.71). Clean negative recommended."
+next_step: "The lead decides; recommended: no frozen window and no 2022+ run, the slope-direction steepener stays closed."
 notes: "Exploration in the training sandbox (DX136): nothing counted, no verdict. Builds on G148 (2026-12-16_eda_curve-steepener), the EDA of IDEA-097 (closed); not linked as a card study so the closed card is not edited."
