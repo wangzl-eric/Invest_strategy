@@ -2,7 +2,8 @@
 <style>body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;color:#222;line-height:1.6}
 h1{font-size:24px}h2{font-size:19px;margin-top:32px;border-bottom:1px solid #ddd}table{border-collapse:collapse;font-size:13px;margin:6px 0 4px}
 td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f4}.cap{font-weight:600;margin:14px 0 2px}.note{font-size:12px;color:#666}
-.verdict{background:#fff4f0;border-left:4px solid #d62728;padding:10px 14px}.formula{background:#f8f8f8;padding:8px 12px}</style><script>/**
+.verdict{background:#fff4f0;border-left:4px solid #d62728;padding:10px 14px}.formula{background:#f8f8f8;padding:8px 12px}
+.notation h3{font-size:14px;margin:8px 0 2px}.notation table{font-size:12.5px}</style><script>/**
 * plotly.js v4.1.1
 * Copyright 2012-2026, Plotly, Inc.
 * All rights reserved.
@@ -3627,7 +3628,7 @@ return Plotly;
 <h1>IDEA-101 久期方向（做多还是做空）：EDA 和底仓叠加测试（G156）</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>一句话：</b>你要的是"底仓里的久期能聪明地判断该多还是该空"。在 2008–2021 年里，这个方向分做不到：三次计数检验的 IC 全是负的；放进底仓 R1 以后，不管是"只减不空"（A）还是"可以做空"（B），底仓都变差了——夏普 0.56 → 0.39 / 0.32，最大回撤 −5.8% → −7.5% / −9.0%，卡玛 0.29 → 0.16 / 0.11；趋势回看从 6 到 18 个月都一样差，三本书波动几乎一样，不是杠杆造成的。建议关掉 IDEA-101。</p>
 <p><b>为什么失败（在数据里）：</b>"压力"那一环成立：2 年期比联邦基金利率高出 0.5 个百分点以上之后，67% 的月份利率在一年内上升。断在"痕迹"：2008–2021 是长债牛，中间只有四段 6–14 个月的抛售，每段之后都完全反转。按方向做的规则，只有在利率上升持续得比回看期更长时才赚钱；2008 年以前（只描述，不计数），趋势分的钱几乎都来自 1977–81 年那一段长熊市。</p>
 <p><b>我的读法：</b>这层更像一份保险，而不是一个信号——在来回震荡的债牛里交保费（2014-01 至 2016-07，R1 赚 1.1%，B 亏 1.8%），只在持续很久的加息里赔付。训练期这 14 年里只有交保费、没有赔付。底仓现有的"趋势转弱就减到零"那层闸门，在这段时间里比它好；做空久期还会丢掉危机时的对冲：股票最差的 17 个月里，一直持有 IEF 平均每月赚 2.8%。要不要为持续加息买这份保险，这次检验回答不了，要看有长熊市的更长历史（FRED 从 1962 年起，有 1965–81 年）。</p>
-<p><b>主管核对了什么：</b>计划修订（e921648f，21:34:51）早于第一次读数据（21:36:31）和数据提交（a175c3bb，21:42:25）；R1 重建和 G144 保存的结果在 8 位小数上一致，R1 夏普 0.56 和我 G144 时的重算（0.562）一致。上行期表、"2.8%" 和随机方向的对照我没有重算。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-16 21:46。下面是研究员的原页面，没有改动。</div></section>
+<p><b>主管核对了什么：</b>计划修订（e921648f，21:34:51）早于第一次读数据（21:36:31）和数据提交（a175c3bb，21:42:25）；R1 重建和 G144 保存的结果在 8 位小数上一致，R1 夏普 0.56 和我 G144 时的重算（0.562）一致。上行期表、"2.8%" 和随机方向的对照我没有重算。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-16 22:08。下面是研究员的原页面，没有改动。</div></section>
 <p class='note'>2026-12-16 · 研究员会话 base-book-components · 目标 G156 · 数据只读到 2021-12-31（训练期，DX136）·
 计划 <code>eda_plan.md</code> 13:34 提交，叠加测试的修订（§8）21:34:51 提交并推送（e921648f），第一次读数据是 21:36:31 · 三次计数查看在 21:37:12（signal ledger 第 62–64 行）·
 叠加测试、邻域和运气线是沙盒运行，不计数 · 本页数字都是 2026-12-16 的新运行。</p>
@@ -3644,6 +3645,7 @@ return Plotly;
 
 <h2>1. 方向分怎么算（计划 §0，数据之前定好）</h2>
 <div class='formula'>$$D_m=\tfrac13\left(S^{\text{tr}}_m+S^{\text{pp}}_m+S^{\text{inf}}_m\right),\qquad S^{\text{tr}}_m=\tfrac12\operatorname{sign}(R_{m-11:m})+\tfrac12\operatorname{sign}(R_m)$$</div>
+<section class='notation'><h3>符号说明</h3><table><thead><tr><th>符号</th><th>读法</th><th>意思（白话）</th><th>单位</th><th>例子（真实数据）</th></tr></thead><tbody><tr><td>$D_m$</td><td>D 下标 m</td><td>方向：第 m 个月月末定下、下个月照着做的债券仓位比例。三个分的平均；A 只用大于 0 的部分（否则空仓），B 小于 0 时做空</td><td>比例，−1 到 +1</td><td>2013-06：(−1 + 0 + 0) ÷ 3 = −1/3；2019-08：(+1 + 1 + 0) ÷ 3 = +2/3</td></tr><tr><td>$m$</td><td>下标 m</td><td>第 m 个月的月末（最后一个交易日），分数在这天收盘后算好</td><td>月</td><td>2013-06 指 2013-06-28；2019-08 指 2019-08-30</td></tr><tr><td>$S^{\text{tr}}_m$</td><td>S 上标 tr</td><td>趋势分（tr = trend 趋势）：12 个月和 1 个月的涨跌各投半票</td><td>−1、0、+1</td><td>2013-06：−1（两票都跌）；2019-08：+1（两票都涨）</td></tr><tr><td>$S^{\text{pp}}_m$</td><td>S 上标 pp</td><td>政策路径分（pp = policy path 政策路径）：$g_m$ 高于 0.50 记 −1（市场在等加息），低于 −0.25 记 +1（在等降息），其余记 0</td><td>−1、0、+1</td><td>2013-06：0（$g$ = 0.27）；2019-08：+1（$g$ = −0.59）</td></tr><tr><td>$g_m$</td><td>g 下标 m</td><td>2 年期国债收益率减联邦基金利率，月末值</td><td>百分点</td><td>2013-06：0.27；2019-08：−0.59</td></tr><tr><td>$S^{\text{inf}}_m$</td><td>S 上标 inf</td><td>通胀分（inf = inflation 通胀）：CPI 同比高于 4% 且比 6 个月前高记 −1，否则 0</td><td>−1、0</td><td>2013-06：0（CPI 同比 1.4%）；2019-08：0（1.8%）</td></tr><tr><td>$R_{m-11:m}$</td><td>R 下标 m−11 到 m</td><td>IEF 过去 12 个月（第 m−11 个月到第 m 个月）的超额收益，按月复利；超额 = 减去国库券收益</td><td>%</td><td>2013-06：−3.6%；2019-08：+11.3%</td></tr><tr><td>$R_m$</td><td>R 下标 m</td><td>IEF 第 m 个月当月的超额收益</td><td>%</td><td>2013-06：−2.6%；2019-08：+3.8%</td></tr><tr><td>$\operatorname{sign}(\cdot)$</td><td>取正负号</td><td>正数记 +1，负数记 −1，零记 0</td><td>—</td><td>sign(−3.6%) = −1；sign(+11.3%) = +1</td></tr><tr><td>$\tfrac12$、$\tfrac13$</td><td>二分之一、三分之一</td><td>每一票的权重：趋势分里两票各占一半，方向里三个分各占三分之一</td><td>—</td><td>2013-06 趋势分：½ × (−1) + ½ × (−1) = −1</td></tr></tbody></table></section>
 <p><b>政策路径：</b>2 年期减联邦基金利率高于 0.50 记 −1（市场定价了大约两次加息），低于 −0.25 记 +1，其余记 0。<b>通胀：</b>CPI 同比高于 4% 且比 6 个月前高，记 −1。
 <b>直觉：</b>三个分各投一票，票数加起来定方向。但趋势分一半时间是 0（12 个月和 1 个月的方向不一致），政策分在零利率年代常常是 −1：2009 年 2 年期比联邦基金利率高 0.5–1.0 个百分点，而债券在涨。</p>
 <p><b>叠加在 R1 上（计划 §8）：</b>月末时，R1 久期模块四只 ETF（SHY、IEF、TLT、TIP）的趋势闸门换成方向：A 是 D &gt; 0 就照 R1 的权重持有，否则清零；B 在 D &lt; 0 时把 IEF、TLT 的仓位换成同一数据源合成的 −1 倍基金（费率 0.95%，另跑一次 +0.50%），SHY、TIP 清零。

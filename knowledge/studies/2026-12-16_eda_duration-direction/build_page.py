@@ -23,6 +23,33 @@ PERIOD_CN = {
 }
 
 
+NOTATION_HEAD = ["符号", "读法", "意思（白话）", "单位", "例子（真实数据）"]
+
+
+def notation(rows) -> str:
+    """符号说明 table right under a formula (owner, 2026-12-16): one row per symbol, examples from saved values."""
+    h = "".join(f"<th>{x}</th>" for x in NOTATION_HEAD)
+    b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    return f"<section class='notation'><h3>符号说明</h3><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></section>"
+
+
+# Examples: saved scores (results/scores_monthly.csv) and IEF's monthly excess returns recomputed from the same lake data.
+NOTATION_D = [
+    ["$D_m$", "D 下标 m", "方向：第 m 个月月末定下、下个月照着做的债券仓位比例。三个分的平均；A 只用大于 0 的部分（否则空仓），B 小于 0 时做空", "比例，−1 到 +1",
+     "2013-06：(−1 + 0 + 0) ÷ 3 = −1/3；2019-08：(+1 + 1 + 0) ÷ 3 = +2/3"],
+    ["$m$", "下标 m", "第 m 个月的月末（最后一个交易日），分数在这天收盘后算好", "月", "2013-06 指 2013-06-28；2019-08 指 2019-08-30"],
+    ["$S^{\\text{tr}}_m$", "S 上标 tr", "趋势分（tr = trend 趋势）：12 个月和 1 个月的涨跌各投半票", "−1、0、+1", "2013-06：−1（两票都跌）；2019-08：+1（两票都涨）"],
+    ["$S^{\\text{pp}}_m$", "S 上标 pp", "政策路径分（pp = policy path 政策路径）：$g_m$ 高于 0.50 记 −1（市场在等加息），低于 −0.25 记 +1（在等降息），其余记 0", "−1、0、+1",
+     "2013-06：0（$g$ = 0.27）；2019-08：+1（$g$ = −0.59）"],
+    ["$g_m$", "g 下标 m", "2 年期国债收益率减联邦基金利率，月末值", "百分点", "2013-06：0.27；2019-08：−0.59"],
+    ["$S^{\\text{inf}}_m$", "S 上标 inf", "通胀分（inf = inflation 通胀）：CPI 同比高于 4% 且比 6 个月前高记 −1，否则 0", "−1、0", "2013-06：0（CPI 同比 1.4%）；2019-08：0（1.8%）"],
+    ["$R_{m-11:m}$", "R 下标 m−11 到 m", "IEF 过去 12 个月（第 m−11 个月到第 m 个月）的超额收益，按月复利；超额 = 减去国库券收益", "%", "2013-06：−3.6%；2019-08：+11.3%"],
+    ["$R_m$", "R 下标 m", "IEF 第 m 个月当月的超额收益", "%", "2013-06：−2.6%；2019-08：+3.8%"],
+    ["$\\operatorname{sign}(\\cdot)$", "取正负号", "正数记 +1，负数记 −1，零记 0", "—", "sign(−3.6%) = −1；sign(+11.3%) = +1"],
+    ["$\\tfrac12$、$\\tfrac13$", "二分之一、三分之一", "每一票的权重：趋势分里两票各占一半，方向里三个分各占三分之一", "—", "2013-06 趋势分：½ × (−1) + ½ × (−1) = −1"],
+]  # fmt: skip
+
+
 def pc(x, k=1):
     return "—" if x is None else f"{x * 100:+.{k}f}%"
 
@@ -142,7 +169,8 @@ def main() -> None:
     css = """body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;color:#222;line-height:1.6}
 h1{font-size:24px}h2{font-size:19px;margin-top:32px;border-bottom:1px solid #ddd}table{border-collapse:collapse;font-size:13px;margin:6px 0 4px}
 td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f4}.cap{font-weight:600;margin:14px 0 2px}.note{font-size:12px;color:#666}
-.verdict{background:#fff4f0;border-left:4px solid #d62728;padding:10px 14px}.formula{background:#f8f8f8;padding:8px 12px}"""
+.verdict{background:#fff4f0;border-left:4px solid #d62728;padding:10px 14px}.formula{background:#f8f8f8;padding:8px 12px}
+.notation h3{font-size:14px;margin:8px 0 2px}.notation table{font-size:12.5px}"""
     t_nb = tbl(
         ["趋势回看", "A 夏普", "A 回撤", "A 夏普增益（快速法）", "B 夏普", "B 回撤", "B 夏普增益（快速法）"],
         nb_rows,
@@ -216,6 +244,7 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 
 <h2>1. 方向分怎么算（计划 §0，数据之前定好）</h2>
 <div class='formula'>$$D_m=\\tfrac13\\left(S^{{\\text{{tr}}}}_m+S^{{\\text{{pp}}}}_m+S^{{\\text{{inf}}}}_m\\right),\\qquad S^{{\\text{{tr}}}}_m=\\tfrac12\\operatorname{{sign}}(R_{{m-11:m}})+\\tfrac12\\operatorname{{sign}}(R_m)$$</div>
+{notation(NOTATION_D)}
 <p><b>政策路径：</b>2 年期减联邦基金利率高于 0.50 记 −1（市场定价了大约两次加息），低于 −0.25 记 +1，其余记 0。<b>通胀：</b>CPI 同比高于 4% 且比 6 个月前高，记 −1。
 <b>直觉：</b>三个分各投一票，票数加起来定方向。但趋势分一半时间是 0（12 个月和 1 个月的方向不一致），政策分在零利率年代常常是 −1：2009 年 2 年期比联邦基金利率高 0.5–1.0 个百分点，而债券在涨。</p>
 <p><b>叠加在 R1 上（计划 §8）：</b>月末时，R1 久期模块四只 ETF（SHY、IEF、TLT、TIP）的趋势闸门换成方向：A 是 D &gt; 0 就照 R1 的权重持有，否则清零；B 在 D &lt; 0 时把 IEF、TLT 的仓位换成同一数据源合成的 −1 倍基金（费率 0.95%，另跑一次 +0.50%），SHY、TIP 清零。
