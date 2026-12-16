@@ -1,0 +1,1984 @@
+{
+ "window": [
+  "2010-06-07",
+  "2021-12-31"
+ ],
+ "bill_rate": {
+  "2000-2007": 3.29,
+  "2010-06 到 2021-12": 0.54
+ },
+ "etf_first_day": {
+  "USO": "2006-04-11",
+  "CPER": "2011-11-16",
+  "DBA": "2007-01-08",
+  "GSG": "2006-07-24"
+ },
+ "fits": {
+  "USO": {
+   "weights": {
+    "CL": 1.0
+   },
+   "r2_weekly": null,
+   "sum": 1.0
+  },
+  "CPER": {
+   "weights": {
+    "HG": 1.0
+   },
+   "r2_weekly": null,
+   "sum": 1.0
+  },
+  "DBA": {
+   "weights": {
+    "ZC": 0.1198,
+    "ZS": 0.1135,
+    "ZW": 0.0883,
+    "KE": 0.0272,
+    "LE": 0.1432,
+    "GF": 0.0132,
+    "HE": 0.0721,
+    "SUGAR11": 0.1147,
+    "COFFEE": 0.1253,
+    "COCOA": 0.1151,
+    "COTTON2": 0.0394
+   },
+   "r2_weekly": 0.9474456146932044,
+   "sum": 0.9718
+  },
+  "GSG": {
+   "weights": {
+    "CL": 0.2019,
+    "BZ": 0.1302,
+    "HO": 0.1569,
+    "RB": 0.0528,
+    "NG": 0.0388,
+    "HG": 0.0916,
+    "GC": 0.0229,
+    "SI": 0.023,
+    "ZC": 0.0466,
+    "ZS": 0.0522,
+    "ZW": 0.0454,
+    "KE": 0.011,
+    "LE": 0.0,
+    "GF": 0.0448,
+    "HE": 0.0317
+   },
+   "r2_weekly": 0.961850762657031,
+   "sum": 0.9499
+  }
+ },
+ "table": {
+  "USO": {
+   "全部 2010-06 到 2021-12": {
+    "total": -13.58,
+    "spot": 0.44,
+    "roll": -11.61,
+    "bill": 0.52,
+    "other": -2.93,
+    "from": "2010-06-07"
+   },
+   "2010-2014": {
+    "total": -10.36,
+    "spot": -6.43,
+    "roll": -3.34,
+    "bill": 0.07,
+    "other": -0.66,
+    "from": "2010-06-07"
+   },
+   "2015-2016": {
+    "total": -27.71,
+    "spot": 0.42,
+    "roll": -28.64,
+    "bill": 0.18,
+    "other": 0.33,
+    "from": "2015-01-02"
+   },
+   "2017-2019": {
+    "total": 2.97,
+    "spot": 4.28,
+    "roll": -2.45,
+    "bill": 1.64,
+    "other": -0.5,
+    "from": "2017-01-03"
+   },
+   "2020-2021": {
+    "total": -31.77,
+    "spot": 10.44,
+    "roll": -27.35,
+    "bill": 0.2,
+    "other": -15.06,
+    "from": "2020-01-02"
+   },
+   "自成立起": {
+    "total": -14.65,
+    "from": "2006-04-11"
+   }
+  },
+  "CPER": {
+   "全部 2010-06 到 2021-12": {
+    "total": 0.77,
+    "spot": 4.73,
+    "roll": -2.05,
+    "bill": 0.58,
+    "other": -2.49,
+    "from": "2011-11-16"
+   },
+   "2010-2014": {
+    "total": -8.98,
+    "spot": 0.68,
+    "roll": -1.89,
+    "bill": 0.06,
+    "other": -7.83,
+    "from": "2011-11-16"
+   },
+   "2015-2016": {
+    "total": -7.59,
+    "spot": -6.03,
+    "roll": -1.11,
+    "bill": 0.18,
+    "other": -0.64,
+    "from": "2015-01-02"
+   },
+   "2017-2019": {
+    "total": 2.35,
+    "spot": 3.68,
+    "roll": -3.01,
+    "bill": 1.64,
+    "other": 0.03,
+    "from": "2017-01-03"
+   },
+   "2020-2021": {
+    "total": 22.0,
+    "spot": 23.42,
+    "roll": -1.83,
+    "bill": 0.2,
+    "other": 0.21,
+    "from": "2020-01-02"
+   },
+   "自成立起": {
+    "total": 0.77,
+    "from": "2011-11-16"
+   }
+  },
+  "DBA": {
+   "全部 2010-06 到 2021-12": {
+    "total": -1.11,
+    "spot": 2.76,
+    "roll": -3.95,
+    "bill": 0.52,
+    "other": -0.44,
+    "from": "2010-06-07"
+   },
+   "2010-2014": {
+    "total": 1.67,
+    "spot": 3.89,
+    "roll": -1.66,
+    "bill": 0.07,
+    "other": -0.62,
+    "from": "2010-06-07"
+   },
+   "2015-2016": {
+    "total": -11.05,
+    "spot": -7.68,
+    "roll": -3.53,
+    "bill": 0.18,
+    "other": -0.03,
+    "from": "2015-01-02"
+   },
+   "2017-2019": {
+    "total": -5.38,
+    "spot": 0.45,
+    "roll": -7.93,
+    "bill": 1.64,
+    "other": 0.44,
+    "from": "2017-01-03"
+   },
+   "2020-2021": {
+    "total": 8.83,
+    "spot": 14.07,
+    "roll": -3.68,
+    "bill": 0.2,
+    "other": -1.76,
+    "from": "2020-01-02"
+   },
+   "自成立起": {
+    "total": -1.18,
+    "from": "2007-01-08"
+   }
+  },
+  "GSG": {
+   "全部 2010-06 到 2021-12": {
+    "total": -3.94,
+    "spot": 1.67,
+    "roll": -5.24,
+    "bill": 0.52,
+    "other": -0.89,
+    "from": "2010-06-07"
+   },
+   "2010-2014": {
+    "total": -4.89,
+    "spot": -1.73,
+    "roll": -1.34,
+    "bill": 0.07,
+    "other": -1.89,
+    "from": "2010-06-07"
+   },
+   "2015-2016": {
+    "total": -16.06,
+    "spot": -3.25,
+    "roll": -12.01,
+    "bill": 0.18,
+    "other": -0.98,
+    "from": "2015-01-02"
+   },
+   "2017-2019": {
+    "total": 1.13,
+    "spot": 3.22,
+    "roll": -3.56,
+    "bill": 1.64,
+    "other": -0.17,
+    "from": "2017-01-03"
+   },
+   "2020-2021": {
+    "total": 2.71,
+    "spot": 12.07,
+    "roll": -9.98,
+    "bill": 0.2,
+    "other": 0.42,
+    "from": "2020-01-02"
+   },
+   "自成立起": {
+    "total": -6.85,
+    "from": "2006-07-24"
+   }
+  }
+ },
+ "root_parts": {
+  "CL": {
+   "全部 2010-06 到 2021-12": {
+    "ex": -11.16,
+    "spot": 0.44,
+    "roll": -11.61
+   },
+   "2010-2014": {
+    "ex": -9.77,
+    "spot": -6.43,
+    "roll": -3.34
+   },
+   "2015-2016": {
+    "ex": -28.14,
+    "spot": 0.42,
+    "roll": -28.56
+   },
+   "2017-2019": {
+    "ex": 1.83,
+    "spot": 4.28,
+    "roll": -2.44
+   },
+   "2020-2021": {
+    "ex": -16.89,
+    "spot": 10.43,
+    "roll": -27.32
+   }
+  },
+  "BZ": {
+   "全部 2010-06 到 2021-12": {
+    "ex": -0.41,
+    "spot": 0.65,
+    "roll": -1.07
+   },
+   "2010-2014": {
+    "ex": -1.57,
+    "spot": -4.69,
+    "roll": 3.12
+   },
+   "2015-2016": {
+    "ex": -17.03,
+    "spot": -1.21,
+    "roll": -15.82
+   },
+   "2017-2019": {
+    "ex": 8.17,
+    "spot": 5.0,
+    "roll": 3.17
+   },
+   "2020-2021": {
+    "ex": 5.98,
+    "spot": 8.22,
+    "roll": -2.24
+   }
+  },
+  "HO": {
+   "全部 2010-06 到 2021-12": {
+    "ex": -2.27,
+    "spot": 1.44,
+    "roll": -3.71
+   },
+   "2010-2014": {
+    "ex": -2.77,
+    "spot": -1.55,
+    "roll": -1.22
+   },
+   "2015-2016": {
+    "ex": -12.16,
+    "spot": -2.96,
+    "roll": -9.2
+   },
+   "2017-2019": {
+    "ex": 4.19,
+    "spot": 5.26,
+    "roll": -1.07
+   },
+   "2020-2021": {
+    "ex": -0.91,
+    "spot": 6.97,
+    "roll": -7.88
+   }
+  },
+  "RB": {
+   "全部 2010-06 到 2021-12": {
+    "ex": 2.2,
+    "spot": 0.94,
+    "roll": 1.26
+   },
+   "2010-2014": {
+    "ex": 1.79,
+    "spot": -6.65,
+    "roll": 8.44
+   },
+   "2015-2016": {
+    "ex": -2.76,
+    "spot": 6.34,
+    "roll": -9.1
+   },
+   "2017-2019": {
+    "ex": 0.03,
+    "spot": 0.39,
+    "roll": -0.36
+   },
+   "2020-2021": {
+    "ex": 11.39,
+    "spot": 13.74,
+    "roll": -2.35
+   }
+  },
+  "NG": {
+   "全部 2010-06 到 2021-12": {
+    "ex": -29.57,
+    "spot": -2.8,
+    "roll": -26.78
+   },
+   "2010-2014": {
+    "ex": -36.57,
+    "spot": -11.59,
+    "roll": -24.98
+   },
+   "2015-2016": {
+    "ex": -23.45,
+    "spot": 12.04,
+    "roll": -35.49
+   },
+   "2017-2019": {
+    "ex": -30.52,
+    "spot": -17.38,
+    "roll": -13.14
+   },
+   "2020-2021": {
+    "ex": -18.42,
+    "spot": 24.29,
+    "roll": -42.72
+   }
+  },
+  "HG": {
+   "全部 2010-06 到 2021-12": {
+    "ex": 2.34,
+    "spot": 4.14,
+    "roll": -1.79
+   },
+   "2010-2014": {
+    "ex": -0.83,
+    "spot": 0.47,
+    "roll": -1.29
+   },
+   "2015-2016": {
+    "ex": -7.12,
+    "spot": -6.01,
+    "roll": -1.1
+   },
+   "2017-2019": {
+    "ex": 0.67,
+    "spot": 3.67,
+    "roll": -3.0
+   },
+   "2020-2021": {
+    "ex": 21.56,
+    "spot": 23.39,
+    "roll": -1.83
+   }
+  },
+  "GC": {
+   "全部 2010-06 到 2021-12": {
+    "ex": 2.05,
+    "spot": 3.35,
+    "roll": -1.3
+   },
+   "2010-2014": {
+    "ex": -1.57,
+    "spot": -1.02,
+    "roll": -0.55
+   },
+   "2015-2016": {
+    "ex": -2.17,
+    "spot": -1.39,
+    "roll": -0.78
+   },
+   "2017-2019": {
+    "ex": 7.02,
+    "spot": 9.33,
+    "roll": -2.31
+   },
+   "2020-2021": {
+    "ex": 7.14,
+    "spot": 9.15,
+    "roll": -2.01
+   }
+  },
+  "SI": {
+   "全部 2010-06 到 2021-12": {
+    "ex": 0.34,
+    "spot": 2.17,
+    "roll": -1.83
+   },
+   "2010-2014": {
+    "ex": -4.34,
+    "spot": -3.33,
+    "roll": -1.01
+   },
+   "2015-2016": {
+    "ex": -0.49,
+    "spot": 1.24,
+    "roll": -1.72
+   },
+   "2017-2019": {
+    "ex": 0.96,
+    "spot": 3.81,
+    "roll": -2.85
+   },
+   "2020-2021": {
+    "ex": 10.94,
+    "spot": 13.24,
+    "roll": -2.3
+   }
+  },
+  "ZC": {
+   "全部 2010-06 到 2021-12": {
+    "ex": 2.42,
+    "spot": 4.92,
+    "roll": -2.5
+   },
+   "2010-2014": {
+    "ex": 8.32,
+    "spot": 3.67,
+    "roll": 4.65
+   },
+   "2015-2016": {
+    "ex": -15.04,
+    "spot": -6.02,
+    "roll": -9.03
+   },
+   "2017-2019": {
+    "ex": -8.75,
+    "spot": 3.23,
+    "roll": -11.98
+   },
+   "2020-2021": {
+    "ex": 23.17,
+    "spot": 21.28,
+    "roll": 1.89
+   }
+  },
+  "ZS": {
+   "全部 2010-06 到 2021-12": {
+    "ex": 5.69,
+    "spot": 3.11,
+    "roll": 2.58
+   },
+   "2010-2014": {
+    "ex": 12.01,
+    "spot": 1.98,
+    "roll": 10.02
+   },
+   "2015-2016": {
+    "ex": -0.74,
+    "spot": -0.96,
+    "roll": 0.22
+   },
+   "2017-2019": {
+    "ex": -8.84,
+    "spot": -1.65,
+    "roll": -7.19
+   },
+   "2020-2021": {
+    "ex": 19.47,
+    "spot": 16.89,
+    "roll": 2.58
+   }
+  },
+  "ZW": {
+   "全部 2010-06 到 2021-12": {
+    "ex": -5.65,
+    "spot": 5.0,
+    "roll": -10.65
+   },
+   "2010-2014": {
+    "ex": -6.15,
+    "spot": 6.8,
+    "roll": -12.96
+   },
+   "2015-2016": {
+    "ex": -26.72,
+    "spot": -18.43,
+    "roll": -8.28
+   },
+   "2017-2019": {
+    "ex": -2.01,
+    "spot": 10.5,
+    "roll": -12.51
+   },
+   "2020-2021": {
+    "ex": 11.07,
+    "spot": 16.09,
+    "roll": -5.03
+   }
+  },
+  "KE": {
+   "全部 2010-06 到 2021-12": {
+    "ex": -6.57,
+    "spot": 1.61,
+    "roll": -8.17
+   },
+   "2010-2014": {
+    "ex": -1.83,
+    "spot": -1.32,
+    "roll": -0.51
+   },
+   "2015-2016": {
+    "ex": -34.42,
+    "spot": -20.19,
+    "roll": -14.23
+   },
+   "2017-2019": {
+    "ex": -11.55,
+    "spot": 4.99,
+    "roll": -16.55
+   },
+   "2020-2021": {
+    "ex": 17.91,
+    "spot": 25.03,
+    "roll": -7.12
+   }
+  },
+  "LE": {
+   "全部 2010-06 到 2021-12": {
+    "ex": -0.93,
+    "spot": 4.02,
+    "roll": -4.95
+   },
+   "2010-2014": {
+    "ex": 4.83,
+    "spot": 13.64,
+    "roll": -8.81
+   },
+   "2015-2016": {
+    "ex": -10.86,
+    "spot": -17.17,
+    "roll": 6.31
+   },
+   "2017-2019": {
+    "ex": 2.53,
+    "spot": 2.73,
+    "roll": -0.2
+   },
+   "2020-2021": {
+    "ex": -9.32,
+    "spot": 5.19,
+    "roll": -14.52
+   }
+  },
+  "GF": {
+   "全部 2010-06 到 2021-12": {
+    "ex": 0.08,
+    "spot": 3.89,
+    "roll": -3.81
+   },
+   "2010-2014": {
+    "ex": 7.73,
+    "spot": 15.23,
+    "roll": -7.5
+   },
+   "2015-2016": {
+    "ex": -15.6,
+    "spot": -27.63,
+    "roll": 12.04
+   },
+   "2017-2019": {
+    "ex": 3.49,
+    "spot": 4.75,
+    "roll": -1.26
+   },
+   "2020-2021": {
+    "ex": -6.85,
+    "spot": 8.21,
+    "roll": -15.06
+   }
+  },
+  "HE": {
+   "全部 2010-06 到 2021-12": {
+    "ex": -7.19,
+    "spot": 0.4,
+    "roll": -7.59
+   },
+   "2010-2014": {
+    "ex": 0.56,
+    "spot": 0.94,
+    "roll": -0.38
+   },
+   "2015-2016": {
+    "ex": -19.44,
+    "spot": -10.26,
+    "roll": -9.18
+   },
+   "2017-2019": {
+    "ex": -17.61,
+    "spot": 2.56,
+    "roll": -20.17
+   },
+   "2020-2021": {
+    "ex": 2.95,
+    "spot": 6.59,
+    "roll": -3.64
+   }
+  },
+  "SUGAR11": {
+   "全部 2010-06 到 2021-12": {
+    "ex": -2.11,
+    "spot": 1.02,
+    "roll": -3.13
+   },
+   "2010-2014": {
+    "ex": -0.45,
+    "spot": 0.16,
+    "roll": -0.61
+   },
+   "2015-2016": {
+    "ex": 8.22,
+    "spot": 14.44,
+    "roll": -6.22
+   },
+   "2017-2019": {
+    "ex": -23.16,
+    "spot": -16.45,
+    "roll": -6.71
+   },
+   "2020-2021": {
+    "ex": 15.28,
+    "spot": 15.74,
+    "roll": -0.46
+   }
+  },
+  "COFFEE": {
+   "全部 2010-06 到 2021-12": {
+    "ex": -4.59,
+    "spot": 4.44,
+    "roll": -9.02
+   },
+   "2010-2014": {
+    "ex": -2.26,
+    "spot": 4.91,
+    "roll": -7.17
+   },
+   "2015-2016": {
+    "ex": -19.41,
+    "spot": -9.72,
+    "roll": -9.69
+   },
+   "2017-2019": {
+    "ex": -14.42,
+    "spot": -1.85,
+    "roll": -12.57
+   },
+   "2020-2021": {
+    "ex": 19.64,
+    "spot": 26.94,
+    "roll": -7.3
+   }
+  },
+  "COCOA": {
+   "全部 2010-06 到 2021-12": {
+    "ex": -2.52,
+    "spot": -1.15,
+    "roll": -1.37
+   },
+   "2010-2014": {
+    "ex": -2.51,
+    "spot": -0.31,
+    "roll": -2.2
+   },
+   "2015-2016": {
+    "ex": -13.92,
+    "spot": -15.52,
+    "roll": 1.6
+   },
+   "2017-2019": {
+    "ex": 3.04,
+    "spot": 5.95,
+    "roll": -2.92
+   },
+   "2020-2021": {
+    "ex": 0.48,
+    "spot": 0.63,
+    "roll": -0.14
+   }
+  },
+  "COTTON2": {
+   "全部 2010-06 到 2021-12": {
+    "ex": 7.83,
+    "spot": 3.39,
+    "roll": 4.44
+   },
+   "2010-2014": {
+    "ex": 6.36,
+    "spot": -4.07,
+    "roll": 10.43
+   },
+   "2015-2016": {
+    "ex": 6.55,
+    "spot": 6.63,
+    "roll": -0.09
+   },
+   "2017-2019": {
+    "ex": 1.56,
+    "spot": -0.33,
+    "roll": 1.89
+   },
+   "2020-2021": {
+    "ex": 21.88,
+    "spot": 22.77,
+    "roll": -0.89
+   }
+  }
+ },
+ "yearly_curve": {
+  "CL": {
+   "2010": {
+    "carry": -11.41,
+    "contango_share": 1.0,
+    "carry13": -10.94
+   },
+   "2011": {
+    "carry": -8.18,
+    "contango_share": 0.929,
+    "carry13": -7.43
+   },
+   "2012": {
+    "carry": -5.11,
+    "contango_share": 1.0,
+    "carry13": -5.21
+   },
+   "2013": {
+    "carry": -0.54,
+    "contango_share": 0.668,
+    "carry13": 1.26
+   },
+   "2014": {
+    "carry": 6.41,
+    "contango_share": 0.16,
+    "carry13": 6.42
+   },
+   "2015": {
+    "carry": -22.9,
+    "contango_share": 1.0,
+    "carry13": -21.63
+   },
+   "2016": {
+    "carry": -27.56,
+    "contango_share": 1.0,
+    "carry13": -24.85
+   },
+   "2017": {
+    "carry": -7.82,
+    "contango_share": 0.984,
+    "carry13": -7.03
+   },
+   "2018": {
+    "carry": 4.3,
+    "contango_share": 0.242,
+    "carry13": 4.57
+   },
+   "2019": {
+    "carry": -1.7,
+    "contango_share": 0.675,
+    "carry13": -0.8
+   },
+   "2020": {
+    "carry": -37.45,
+    "contango_share": 0.956,
+    "carry13": -30.33
+   },
+   "2021": {
+    "carry": 5.63,
+    "contango_share": 0.138,
+    "carry13": 7.06
+   }
+  },
+  "BZ": {
+   "2010": {
+    "carry": -4.43,
+    "contango_share": 0.925,
+    "carry13": -5.18
+   },
+   "2011": {
+    "carry": 4.97,
+    "contango_share": 0.119,
+    "carry13": 4.09
+   },
+   "2012": {
+    "carry": 6.73,
+    "contango_share": 0.04,
+    "carry13": 5.95
+   },
+   "2013": {
+    "carry": 6.81,
+    "contango_share": 0.024,
+    "carry13": 6.53
+   },
+   "2014": {
+    "carry": -1.1,
+    "contango_share": 0.488,
+    "carry13": -1.04
+   },
+   "2015": {
+    "carry": -17.49,
+    "contango_share": 1.0,
+    "carry13": -17.71
+   },
+   "2016": {
+    "carry": -15.4,
+    "contango_share": 0.964,
+    "carry13": -14.98
+   },
+   "2017": {
+    "carry": -1.96,
+    "contango_share": 0.614,
+    "carry13": -2.0
+   },
+   "2018": {
+    "carry": 2.83,
+    "contango_share": 0.302,
+    "carry13": 3.11
+   },
+   "2019": {
+    "carry": 9.66,
+    "contango_share": 0.115,
+    "carry13": 8.84
+   },
+   "2020": {
+    "carry": -22.59,
+    "contango_share": 0.805,
+    "carry13": -19.41
+   },
+   "2021": {
+    "carry": 8.83,
+    "contango_share": 0.016,
+    "carry13": 9.2
+   }
+  },
+  "HO": {
+   "2010": {
+    "carry": -10.94,
+    "contango_share": 1.0,
+    "carry13": -10.53
+   },
+   "2011": {
+    "carry": -3.37,
+    "contango_share": 0.849,
+    "carry13": -2.86
+   },
+   "2012": {
+    "carry": 0.28,
+    "contango_share": 0.577,
+    "carry13": 0.66
+   },
+   "2013": {
+    "carry": -1.47,
+    "contango_share": 0.455,
+    "carry13": -1.06
+   },
+   "2014": {
+    "carry": 5.59,
+    "contango_share": 0.376,
+    "carry13": 3.87
+   },
+   "2015": {
+    "carry": -4.49,
+    "contango_share": 0.771,
+    "carry13": -6.91
+   },
+   "2016": {
+    "carry": -13.02,
+    "contango_share": 1.0,
+    "carry13": -13.39
+   },
+   "2017": {
+    "carry": -3.21,
+    "contango_share": 0.809,
+    "carry13": -2.8
+   },
+   "2018": {
+    "carry": 0.97,
+    "contango_share": 0.504,
+    "carry13": 1.31
+   },
+   "2019": {
+    "carry": 0.45,
+    "contango_share": 0.528,
+    "carry13": 0.74
+   },
+   "2020": {
+    "carry": -17.22,
+    "contango_share": 0.896,
+    "carry13": -17.55
+   },
+   "2021": {
+    "carry": 1.35,
+    "contango_share": 0.451,
+    "carry13": 1.96
+   }
+  },
+  "RB": {
+   "2010": {
+    "carry": 9.68,
+    "contango_share": 0.19,
+    "carry13": 7.49
+   },
+   "2011": {
+    "carry": 8.12,
+    "contango_share": 0.349,
+    "carry13": 6.54
+   },
+   "2012": {
+    "carry": 20.68,
+    "contango_share": 0.194,
+    "carry13": 17.66
+   },
+   "2013": {
+    "carry": 2.89,
+    "contango_share": 0.261,
+    "carry13": 4.53
+   },
+   "2014": {
+    "carry": 6.71,
+    "contango_share": 0.248,
+    "carry13": 5.15
+   },
+   "2015": {
+    "carry": 4.95,
+    "contango_share": 0.312,
+    "carry13": 3.89
+   },
+   "2016": {
+    "carry": -17.26,
+    "contango_share": 0.671,
+    "carry13": -14.36
+   },
+   "2017": {
+    "carry": -0.05,
+    "contango_share": 0.414,
+    "carry13": -0.43
+   },
+   "2018": {
+    "carry": -0.41,
+    "contango_share": 0.381,
+    "carry13": -1.63
+   },
+   "2019": {
+    "carry": 9.38,
+    "contango_share": 0.274,
+    "carry13": 7.36
+   },
+   "2020": {
+    "carry": -11.47,
+    "contango_share": 0.506,
+    "carry13": -11.83
+   },
+   "2021": {
+    "carry": 11.09,
+    "contango_share": 0.221,
+    "carry13": 10.39
+   }
+  },
+  "NG": {
+   "2010": {
+    "carry": -37.69,
+    "contango_share": 0.939,
+    "carry13": -34.3
+   },
+   "2011": {
+    "carry": -20.54,
+    "contango_share": 0.909,
+    "carry13": -20.62
+   },
+   "2012": {
+    "carry": -41.13,
+    "contango_share": 0.949,
+    "carry13": -40.09
+   },
+   "2013": {
+    "carry": -14.89,
+    "contango_share": 0.866,
+    "carry13": -14.62
+   },
+   "2014": {
+    "carry": 6.27,
+    "contango_share": 0.632,
+    "carry13": 3.35
+   },
+   "2015": {
+    "carry": -27.96,
+    "contango_share": 0.909,
+    "carry13": -25.97
+   },
+   "2016": {
+    "carry": -40.8,
+    "contango_share": 0.881,
+    "carry13": -39.14
+   },
+   "2017": {
+    "carry": -23.48,
+    "contango_share": 0.853,
+    "carry13": -20.31
+   },
+   "2018": {
+    "carry": 3.73,
+    "contango_share": 0.619,
+    "carry13": 5.02
+   },
+   "2019": {
+    "carry": -10.4,
+    "contango_share": 0.655,
+    "carry13": -9.73
+   },
+   "2020": {
+    "carry": -75.16,
+    "contango_share": 0.865,
+    "carry13": -66.92
+   },
+   "2021": {
+    "carry": -7.55,
+    "contango_share": 0.7,
+    "carry13": -6.32
+   }
+  },
+  "HG": {
+   "2010": {
+    "carry": -2.38,
+    "contango_share": 0.95,
+    "carry13": -2.03
+   },
+   "2011": {
+    "carry": -2.32,
+    "contango_share": 0.961,
+    "carry13": -2.45
+   },
+   "2012": {
+    "carry": -1.55,
+    "contango_share": 0.995,
+    "carry13": -1.39
+   },
+   "2013": {
+    "carry": -2.12,
+    "contango_share": 0.976,
+    "carry13": -1.15
+   },
+   "2014": {
+    "carry": 0.14,
+    "contango_share": 0.371,
+    "carry13": -1.02
+   },
+   "2015": {
+    "carry": -0.87,
+    "contango_share": 0.723,
+    "carry13": -1.4
+   },
+   "2016": {
+    "carry": -1.96,
+    "contango_share": 0.995,
+    "carry13": -1.97
+   },
+   "2017": {
+    "carry": -2.92,
+    "contango_share": 1.0,
+    "carry13": -2.97
+   },
+   "2018": {
+    "carry": -3.64,
+    "contango_share": 1.0,
+    "carry13": -3.04
+   },
+   "2019": {
+    "carry": -1.57,
+    "contango_share": 0.956,
+    "carry13": -1.75
+   },
+   "2020": {
+    "carry": -2.29,
+    "contango_share": 0.956,
+    "carry13": -2.42
+   },
+   "2021": {
+    "carry": 0.71,
+    "contango_share": 0.539,
+    "carry13": 1.2
+   }
+  },
+  "GC": {
+   "2010": {
+    "carry": -0.86,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2011": {
+    "carry": -0.64,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2012": {
+    "carry": -0.84,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2013": {
+    "carry": -0.44,
+    "contango_share": 0.927,
+    "carry13": null
+   },
+   "2014": {
+    "carry": -0.26,
+    "contango_share": 0.971,
+    "carry13": null
+   },
+   "2015": {
+    "carry": -0.38,
+    "contango_share": 0.943,
+    "carry13": null
+   },
+   "2016": {
+    "carry": -1.24,
+    "contango_share": 0.984,
+    "carry13": null
+   },
+   "2017": {
+    "carry": -1.72,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2018": {
+    "carry": -2.64,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2019": {
+    "carry": -2.69,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2020": {
+    "carry": -2.34,
+    "contango_share": 0.967,
+    "carry13": null
+   },
+   "2021": {
+    "carry": -0.76,
+    "contango_share": 1.0,
+    "carry13": null
+   }
+  },
+  "SI": {
+   "2010": {
+    "carry": -1.18,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2011": {
+    "carry": -0.41,
+    "contango_share": 0.966,
+    "carry13": null
+   },
+   "2012": {
+    "carry": -1.1,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2013": {
+    "carry": -1.08,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2014": {
+    "carry": -1.16,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2015": {
+    "carry": -1.36,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2016": {
+    "carry": -1.78,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2017": {
+    "carry": -2.32,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2018": {
+    "carry": -2.96,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2019": {
+    "carry": -3.32,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2020": {
+    "carry": -3.04,
+    "contango_share": 0.995,
+    "carry13": null
+   },
+   "2021": {
+    "carry": -0.84,
+    "contango_share": 0.995,
+    "carry13": null
+   }
+  },
+  "ZC": {
+   "2010": {
+    "carry": -11.28,
+    "contango_share": 1.0,
+    "carry13": -10.0
+   },
+   "2011": {
+    "carry": -1.02,
+    "contango_share": 0.746,
+    "carry13": 3.55
+   },
+   "2012": {
+    "carry": 10.19,
+    "contango_share": 0.557,
+    "carry13": 9.84
+   },
+   "2013": {
+    "carry": 14.94,
+    "contango_share": 0.411,
+    "carry13": 13.82
+   },
+   "2014": {
+    "carry": -7.78,
+    "contango_share": 0.834,
+    "carry13": -7.61
+   },
+   "2015": {
+    "carry": -10.77,
+    "contango_share": 1.0,
+    "carry13": -10.65
+   },
+   "2016": {
+    "carry": -8.59,
+    "contango_share": 0.992,
+    "carry13": -8.7
+   },
+   "2017": {
+    "carry": -13.21,
+    "contango_share": 1.0,
+    "carry13": -12.6
+   },
+   "2018": {
+    "carry": -13.28,
+    "contango_share": 1.0,
+    "carry13": -12.3
+   },
+   "2019": {
+    "carry": -11.4,
+    "contango_share": 1.0,
+    "carry13": -10.71
+   },
+   "2020": {
+    "carry": -8.62,
+    "contango_share": 0.988,
+    "carry13": -8.21
+   },
+   "2021": {
+    "carry": 14.16,
+    "contango_share": 0.482,
+    "carry13": 11.35
+   }
+  },
+  "ZS": {
+   "2010": {
+    "carry": -2.68,
+    "contango_share": 0.888,
+    "carry13": -3.52
+   },
+   "2011": {
+    "carry": -3.41,
+    "contango_share": 0.833,
+    "carry13": -3.03
+   },
+   "2012": {
+    "carry": 3.39,
+    "contango_share": 0.419,
+    "carry13": 5.68
+   },
+   "2013": {
+    "carry": 12.2,
+    "contango_share": 0.187,
+    "carry13": 12.21
+   },
+   "2014": {
+    "carry": 9.35,
+    "contango_share": 0.494,
+    "carry13": 10.34
+   },
+   "2015": {
+    "carry": -0.63,
+    "contango_share": 0.792,
+    "carry13": -1.21
+   },
+   "2016": {
+    "carry": -2.09,
+    "contango_share": 0.804,
+    "carry13": -2.96
+   },
+   "2017": {
+    "carry": -5.28,
+    "contango_share": 0.962,
+    "carry13": -5.01
+   },
+   "2018": {
+    "carry": -7.27,
+    "contango_share": 1.0,
+    "carry13": -6.86
+   },
+   "2019": {
+    "carry": -8.94,
+    "contango_share": 1.0,
+    "carry13": -8.58
+   },
+   "2020": {
+    "carry": -3.24,
+    "contango_share": 0.871,
+    "carry13": -2.25
+   },
+   "2021": {
+    "carry": 4.84,
+    "contango_share": 0.519,
+    "carry13": 6.19
+   }
+  },
+  "ZW": {
+   "2010": {
+    "carry": -19.54,
+    "contango_share": 1.0,
+    "carry13": -16.39
+   },
+   "2011": {
+    "carry": -22.83,
+    "contango_share": 1.0,
+    "carry13": -20.99
+   },
+   "2012": {
+    "carry": -8.95,
+    "contango_share": 0.992,
+    "carry13": -8.46
+   },
+   "2013": {
+    "carry": -5.77,
+    "contango_share": 0.964,
+    "carry13": -5.61
+   },
+   "2014": {
+    "carry": -7.99,
+    "contango_share": 0.964,
+    "carry13": -8.44
+   },
+   "2015": {
+    "carry": -4.8,
+    "contango_share": 0.906,
+    "carry13": -6.06
+   },
+   "2016": {
+    "carry": -15.0,
+    "contango_share": 1.0,
+    "carry13": -15.37
+   },
+   "2017": {
+    "carry": -18.74,
+    "contango_share": 1.0,
+    "carry13": -18.2
+   },
+   "2018": {
+    "carry": -15.29,
+    "contango_share": 1.0,
+    "carry13": -14.94
+   },
+   "2019": {
+    "carry": -5.91,
+    "contango_share": 1.0,
+    "carry13": -6.55
+   },
+   "2020": {
+    "carry": -2.51,
+    "contango_share": 0.785,
+    "carry13": -2.88
+   },
+   "2021": {
+    "carry": -2.84,
+    "contango_share": 0.806,
+    "carry13": -1.39
+   }
+  },
+  "KE": {
+   "2013": {
+    "carry": -2.09,
+    "contango_share": 1.0,
+    "carry13": -1.13
+   },
+   "2014": {
+    "carry": -2.12,
+    "contango_share": 0.755,
+    "carry13": -2.21
+   },
+   "2015": {
+    "carry": -10.2,
+    "contango_share": 1.0,
+    "carry13": -10.55
+   },
+   "2016": {
+    "carry": -17.6,
+    "contango_share": 1.0,
+    "carry13": -16.83
+   },
+   "2017": {
+    "carry": -18.65,
+    "contango_share": 1.0,
+    "carry13": -18.18
+   },
+   "2018": {
+    "carry": -18.84,
+    "contango_share": 1.0,
+    "carry13": -17.77
+   },
+   "2019": {
+    "carry": -12.79,
+    "contango_share": 1.0,
+    "carry13": -13.41
+   },
+   "2020": {
+    "carry": -8.26,
+    "contango_share": 1.0,
+    "carry13": -8.32
+   },
+   "2021": {
+    "carry": -4.73,
+    "contango_share": 0.964,
+    "carry13": -3.7
+   }
+  },
+  "LE": {
+   "2010": {
+    "carry": -14.43,
+    "contango_share": 1.0,
+    "carry13": -11.07
+   },
+   "2011": {
+    "carry": -13.67,
+    "contango_share": 0.937,
+    "carry13": -13.36
+   },
+   "2012": {
+    "carry": -12.87,
+    "contango_share": 0.851,
+    "carry13": -12.73
+   },
+   "2013": {
+    "carry": -5.1,
+    "contango_share": 0.798,
+    "carry13": -4.33
+   },
+   "2014": {
+    "carry": 3.76,
+    "contango_share": 0.49,
+    "carry13": 3.4
+   },
+   "2015": {
+    "carry": 1.8,
+    "contango_share": 0.597,
+    "carry13": 3.54
+   },
+   "2016": {
+    "carry": 9.76,
+    "contango_share": 0.429,
+    "carry13": 10.35
+   },
+   "2017": {
+    "carry": 5.62,
+    "contango_share": 0.466,
+    "carry13": 7.76
+   },
+   "2018": {
+    "carry": -3.27,
+    "contango_share": 0.714,
+    "carry13": -2.98
+   },
+   "2019": {
+    "carry": -2.12,
+    "contango_share": 0.663,
+    "carry13": -1.49
+   },
+   "2020": {
+    "carry": -8.86,
+    "contango_share": 0.806,
+    "carry13": -8.64
+   },
+   "2021": {
+    "carry": -15.74,
+    "contango_share": 0.834,
+    "carry13": -12.06
+   }
+  },
+  "GF": {
+   "2010": {
+    "carry": -3.58,
+    "contango_share": 0.753,
+    "carry13": -3.97
+   },
+   "2011": {
+    "carry": -14.71,
+    "contango_share": 0.984,
+    "carry13": -11.13
+   },
+   "2012": {
+    "carry": -13.88,
+    "contango_share": 0.96,
+    "carry13": -12.55
+   },
+   "2013": {
+    "carry": -17.52,
+    "contango_share": 0.909,
+    "carry13": -14.29
+   },
+   "2014": {
+    "carry": -0.06,
+    "contango_share": 0.546,
+    "carry13": 0.66
+   },
+   "2015": {
+    "carry": 16.22,
+    "contango_share": 0.087,
+    "carry13": 10.25
+   },
+   "2016": {
+    "carry": 17.36,
+    "contango_share": 0.063,
+    "carry13": 13.15
+   },
+   "2017": {
+    "carry": -1.12,
+    "contango_share": 0.486,
+    "carry13": 2.05
+   },
+   "2018": {
+    "carry": -2.14,
+    "contango_share": 0.599,
+    "carry13": -1.48
+   },
+   "2019": {
+    "carry": -7.26,
+    "contango_share": 0.651,
+    "carry13": -4.61
+   },
+   "2020": {
+    "carry": -3.27,
+    "contango_share": 0.652,
+    "carry13": -7.1
+   },
+   "2021": {
+    "carry": -23.1,
+    "contango_share": 0.984,
+    "carry13": -19.83
+   }
+  },
+  "HE": {
+   "2010": {
+    "carry": -10.37,
+    "contango_share": 0.562,
+    "carry13": -10.37
+   },
+   "2011": {
+    "carry": -16.85,
+    "contango_share": 0.54,
+    "carry13": -16.68
+   },
+   "2012": {
+    "carry": -18.88,
+    "contango_share": 0.637,
+    "carry13": -17.83
+   },
+   "2013": {
+    "carry": -11.79,
+    "contango_share": 0.557,
+    "carry13": -10.37
+   },
+   "2014": {
+    "carry": -3.84,
+    "contango_share": 0.53,
+    "carry13": -2.74
+   },
+   "2015": {
+    "carry": -23.19,
+    "contango_share": 0.593,
+    "carry13": -27.09
+   },
+   "2016": {
+    "carry": -29.19,
+    "contango_share": 0.718,
+    "carry13": -29.2
+   },
+   "2017": {
+    "carry": -17.7,
+    "contango_share": 0.669,
+    "carry13": -19.16
+   },
+   "2018": {
+    "carry": -29.5,
+    "contango_share": 0.671,
+    "carry13": -32.06
+   },
+   "2019": {
+    "carry": -53.94,
+    "contango_share": 0.821,
+    "carry13": -52.53
+   },
+   "2020": {
+    "carry": -29.33,
+    "contango_share": 0.66,
+    "carry13": -42.09
+   },
+   "2021": {
+    "carry": 6.52,
+    "contango_share": 0.581,
+    "carry13": -1.82
+   }
+  },
+  "SUGAR11": {
+   "2010": {
+    "carry": 28.66,
+    "contango_share": 0.13,
+    "carry13": null
+   },
+   "2011": {
+    "carry": 21.83,
+    "contango_share": 0.036,
+    "carry13": null
+   },
+   "2012": {
+    "carry": 3.89,
+    "contango_share": 0.466,
+    "carry13": null
+   },
+   "2013": {
+    "carry": -3.65,
+    "contango_share": 0.714,
+    "carry13": null
+   },
+   "2014": {
+    "carry": -16.63,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2015": {
+    "carry": -6.24,
+    "contango_share": 0.658,
+    "carry13": null
+   },
+   "2016": {
+    "carry": 1.79,
+    "contango_share": 0.569,
+    "carry13": null
+   },
+   "2017": {
+    "carry": -3.78,
+    "contango_share": 0.683,
+    "carry13": null
+   },
+   "2018": {
+    "carry": -8.82,
+    "contango_share": 0.912,
+    "carry13": null
+   },
+   "2019": {
+    "carry": -9.82,
+    "contango_share": 0.945,
+    "carry13": null
+   },
+   "2020": {
+    "carry": 5.16,
+    "contango_share": 0.522,
+    "carry13": null
+   },
+   "2021": {
+    "carry": 6.61,
+    "contango_share": 0.412,
+    "carry13": null
+   }
+  },
+  "COFFEE": {
+   "2010": {
+    "carry": -3.0,
+    "contango_share": 0.966,
+    "carry13": null
+   },
+   "2011": {
+    "carry": -5.63,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2012": {
+    "carry": -8.68,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2013": {
+    "carry": -10.44,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2014": {
+    "carry": -8.2,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2015": {
+    "carry": -11.15,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2016": {
+    "carry": -9.12,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2017": {
+    "carry": -10.46,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2018": {
+    "carry": -12.41,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2019": {
+    "carry": -14.68,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2020": {
+    "carry": -8.56,
+    "contango_share": 0.984,
+    "carry13": null
+   },
+   "2021": {
+    "carry": -6.53,
+    "contango_share": 0.909,
+    "carry13": null
+   }
+  },
+  "COCOA": {
+   "2010": {
+    "carry": -4.89,
+    "contango_share": 1.0,
+    "carry13": null
+   },
+   "2011": {
+    "carry": -3.3,
+    "contango_share": 0.729,
+    "carry13": null
+   },
+   "2012": {
+    "carry": 0.87,
+    "contango_share": 0.582,
+    "carry13": null
+   },
+   "2013": {
+    "carry": -1.65,
+    "contango_share": 0.807,
+    "carry13": null
+   },
+   "2014": {
+    "carry": 0.47,
+    "contango_share": 0.478,
+    "carry13": null
+   },
+   "2015": {
+    "carry": 0.73,
+    "contango_share": 0.45,
+    "carry13": null
+   },
+   "2016": {
+    "carry": 1.61,
+    "contango_share": 0.449,
+    "carry13": null
+   },
+   "2017": {
+    "carry": -1.61,
+    "contango_share": 0.689,
+    "carry13": null
+   },
+   "2018": {
+    "carry": -5.43,
+    "contango_share": 0.926,
+    "carry13": null
+   },
+   "2019": {
+    "carry": -3.26,
+    "contango_share": 0.772,
+    "carry13": null
+   },
+   "2020": {
+    "carry": 3.2,
+    "contango_share": 0.35,
+    "carry13": null
+   },
+   "2021": {
+    "carry": -3.62,
+    "contango_share": 0.832,
+    "carry13": null
+   }
+  },
+  "COTTON2": {
+   "2010": {
+    "carry": 19.3,
+    "contango_share": 0.123,
+    "carry13": null
+   },
+   "2011": {
+    "carry": 17.77,
+    "contango_share": 0.175,
+    "carry13": null
+   },
+   "2012": {
+    "carry": -2.87,
+    "contango_share": 0.73,
+    "carry13": null
+   },
+   "2013": {
+    "carry": -4.6,
+    "contango_share": 0.764,
+    "carry13": null
+   },
+   "2014": {
+    "carry": 1.72,
+    "contango_share": 0.484,
+    "carry13": null
+   },
+   "2015": {
+    "carry": -1.8,
+    "contango_share": 0.657,
+    "carry13": null
+   },
+   "2016": {
+    "carry": -0.58,
+    "contango_share": 0.619,
+    "carry13": null
+   },
+   "2017": {
+    "carry": -2.56,
+    "contango_share": 0.636,
+    "carry13": null
+   },
+   "2018": {
+    "carry": -2.82,
+    "contango_share": 0.675,
+    "carry13": null
+   },
+   "2019": {
+    "carry": -7.41,
+    "contango_share": 0.954,
+    "carry13": null
+   },
+   "2020": {
+    "carry": -4.53,
+    "contango_share": 0.874,
+    "carry13": null
+   },
+   "2021": {
+    "carry": 1.1,
+    "contango_share": 0.448,
+    "carry13": null
+   }
+  }
+ },
+ "contango_share_all": {
+  "CL": 0.72,
+  "BZ": 0.433,
+  "HO": 0.673,
+  "RB": 0.34,
+  "NG": 0.81,
+  "HG": 0.866,
+  "GC": 0.982,
+  "SI": 0.996,
+  "ZC": 0.828,
+  "ZS": 0.724,
+  "ZW": 0.95,
+  "KE": 0.965,
+  "LE": 0.705,
+  "GF": 0.635,
+  "HE": 0.631,
+  "SUGAR11": 0.592,
+  "COFFEE": 0.989,
+  "COCOA": 0.667,
+  "COTTON2": 0.58
+ },
+ "notes": {
+  "SUGAR11": "4 roll days without the new contract's price the day before (roll part set to 0)",
+  "COFFEE": "0 roll days without the new contract's price the day before (roll part set to 0)",
+  "COCOA": "0 roll days without the new contract's price the day before (roll part set to 0)",
+  "COTTON2": "0 roll days without the new contract's price the day before (roll part set to 0)"
+ },
+ "names": {
+  "CL": "WTI 原油",
+  "BZ": "布伦特原油",
+  "HO": "取暖油（柴油）",
+  "RB": "汽油",
+  "NG": "天然气",
+  "HG": "铜",
+  "GC": "黄金",
+  "SI": "白银",
+  "ZC": "玉米",
+  "ZS": "大豆",
+  "ZW": "芝加哥小麦",
+  "KE": "堪萨斯小麦",
+  "LE": "活牛",
+  "GF": "育肥牛",
+  "HE": "瘦肉猪",
+  "SUGAR11": "原糖",
+  "COFFEE": "咖啡",
+  "COCOA": "可可",
+  "COTTON2": "棉花"
+ }
+}
