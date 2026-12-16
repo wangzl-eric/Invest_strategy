@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G149 (researcher session spare-4, theme base-book) — card IDEA-100 (duration-hedged credit spread) and its EDA plan, before any data
 # 2026-12-16: RF-TEAM G146 (researcher env-arm64) — model lineage registry (52 models, parents, cards), an inspired-by line on all 94 IDEAS cards (backfilled), Obsidian export; book_chart curves carry a registry id
 # 2026-12-16: RF-TEAM G145 (researcher base-book-components) — commodity futures curves: the commodity ETFs lost to contango and near-zero bills, not to falling prices (2010-06 to 2021-12, descriptive)
 # 2026-12-16: RF-TEAM G147 (researcher session spare-4, theme base-book) — literature on Treasury strategies that are not outright duration; cards IDEA-097 (steepener momentum, DV01-neutral) and IDEA-098 (bond carry and trend across countries); IDEA-097's EDA plan committed before any data
@@ -4619,6 +4620,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   results/holdout.json, results/holdout_daily.csv.gz, sandbox_log.jsonl, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-095),
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
+
+### 2026-12-16 — RF-TEAM G149: rates relative value, card IDEA-100 and EDA plan (researcher session spare-4, no data)
+- Owner by voice: no outright Treasury risk in the book ("要不我们就拿这个 spread，国债和信用债的 spread，要不我们就是做一些 RV 的 signal"). Lead's design: replace the DURATION module with duration-neutral pieces (hedged credit spread; easing-state steepener IDEA-099 on PR #326; later IDEA-098).
+- Card IDEA-100: LQD and HYG long, IEF short by the trailing 252-session beta, at equal risk and 10% vol. It earns the credit risk premium (Asvanunt and Richardson 2017). It fails in crashes where both legs lose, takes the crash hedge out of the book, and is exposed to ETF basis in runs, the cost of funding the short leg, and HYG's rate beta moving under stress.
+- EDA plan (knowledge/studies/2026-12-16_eda_credit-spread-hedged/eda_plan.md) committed before any data: twelve descriptive checks, including the book-level swap in R1 (G144's code, reproduction gate first) over five crash windows and SPY down months; three looks (spread level, recent widening, 12-month momentum); recommendation rules tied to the owner's 10% max drawdown.
+- Files: the EDA folder, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No data read, no look, no trial.
+- Status: COMPLETE (plan only; the EDA run waits for the lead)
 
 ### 2026-12-16 — RF-TEAM G146: model lineage registry, inspired-by lines, Obsidian map (researcher env-arm64)
 - Why: the owner, by voice, could not tell which model a page tests; asked for parent/child of every model and which idea inspired which, as an Obsidian mind map. Plan by the lead, owner "按建议做".
