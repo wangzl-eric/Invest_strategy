@@ -2,7 +2,7 @@ id: 2026-12-16_eda_duration-direction
 date: 2026-12-16
 title: "EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)"
 question: "Do IEF's trend, the 2-year against fed funds and the inflation regime set the sign of duration, long or short (shorts in futures or -1x inverse ETFs), across the four rising-rate periods of 2008-2021, and does a long-or-short duration family improve the R1 book (nothing after 2021-12-31)?"
-status: active
+status: complete
 kind: eda
 card: IDEA-101
 data_cutoff: 2021-12-31
@@ -16,7 +16,7 @@ inputs:
   - name: IEF, TLT, SHY, TIP, SPY daily bars (total return, opens)
     dataset: yfinance/bars/etf_us/1d
     check: signed-off
-report: eda_plan.md
+report: duration_direction.html
 ideas: [IDEA-101]
-verdict: ""
-next_step: "the plan is committed before any data; the lead decides when the EDA runs"
+verdict: "Recommend close (lead decides). Looks negative (IC -0.067, -0.116, -0.042; ledger 62-64). R1 overlay: A long/flat Sharpe 0.39, B long/short 0.32 vs R1 0.56 (2.7, 3.2 SE), max DD -7.5%/-9.0% vs -5.8%; every trend lookback 6-18 worse, below the median of random directions; guard 2 of 4."
+next_step: "The lead decides the close. Cheap follow-up: R1 against R1 without the duration gate, to show what the existing gate earns."

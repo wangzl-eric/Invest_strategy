@@ -696,3 +696,28 @@
   status: tested
   first_seen: 2026-12-16
   on_branch: claude/rf-team-G148-idea-097-eda
+
+# ---- G156: IDEA-101 direction overlay on R1's duration module (sandbox, training years 2010-2021) --------------------------
+- id: M-098
+  name: 久期方向叠加 A：做多或空仓（R1 久期模块，IDEA-101 综合分，G156）
+  kind: signal
+  parent: M-061
+  change: R1 久期模块（SHY、IEF、TLT、TIP）的趋势闸门换成 IDEA-101 综合分 D 的方向：D > 0 照常持有，否则清零；其余模块不变
+  card: IDEA-101
+  studies: [knowledge/studies/2026-12-16_eda_duration-direction]
+  prs: [335]
+  status: rejected
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G156-idea101-eda
+
+- id: M-099
+  name: 久期方向叠加 B：做多或做空（R1 久期模块，合成 -1 倍基金，G156）
+  kind: signal
+  parent: M-061
+  change: 同 A，但 D < 0 时把 IEF、TLT 换成同一数据源合成的 -1 倍基金（费率 0.95%），SHY、TIP 清零
+  card: IDEA-101
+  studies: [knowledge/studies/2026-12-16_eda_duration-direction]
+  prs: [335]
+  status: rejected
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G156-idea101-eda
