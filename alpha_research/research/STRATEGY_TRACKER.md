@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G154 (researcher session spare-4) — Sharpe and t in every book_chart table; steepener page rebuilt with them
 # 2026-12-16: RF-TEAM G151 (researcher session spare-4, CTA theme) — futures data inventory, card IDEA-102 (managed futures, trend plus carry) and its EDA plan, before any data
 # 2026-12-16: RF-TEAM G150 (researcher base-book-components) — IDEA-101 duration direction, long or short (trend, policy path, inflation): card and EDA plan before any data
 # 2026-12-16: RF-TEAM G152 (researcher env-arm64) — the Obsidian export adds one note per study and a report index (pages, reports, the lead's digests)
@@ -4546,6 +4547,27 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: COMPLETE (EDA level; lead decision pending)
 
 ## Base book of documented premia (theme base-book, G101, DX107)
+
+### 2026-12-16 — RF-TEAM G154: Sharpe in every chart table (researcher session spare-4, no new data)
+- Owner, by voice, reading the G148 page: "为什么你不计算 Sharpe ratio 呢？".
+- `knowledge.shared.book_chart` v2:
+  - every table under a chart now has Sharpe and t = Sharpe × √years, recomputed from the chosen start;
+  - `BookSpec(excess=True)` marks a book whose returns are already excess (subtracts nothing);
+  - other books subtract `cash` when given (DTB3 by default), or carry a * when no cash was given;
+  - the method line names which books use which;
+  - `book_chart check` refuses a v1 fragment (a table without Sharpe).
+- Steepener page rebuilt from saved results, with the lead's box v2. Every leg is excess. Sharpe:
+
+  | book | 1977-2021 | from 2010-06 |
+  |---|---|---|
+  | M-094 | 0.14 | −0.32 |
+  | M-095 | 0.45 | 0.27 |
+  | M-096 | 0.58 | 0.15 |
+  | M-097 futures (2010-10 on) | 0.03 | — |
+
+  These match the lead's numbers.
+- Files: knowledge/shared/book_chart.py, tests/unit/test_book_chart.py, knowledge/studies/2026-12-16_eda_curve-steepener/{build_page.py, steepener.html}.
+- Status: COMPLETE (PR open, not merged)
 
 ### 2026-12-16 — RF-TEAM G150: IDEA-101 duration direction, long or short; card and EDA plan, not run (researcher base-book-components)
 - The owner, by voice, asked how the book could make money in duration while rates rise as well as fall, "因为加息", and to the lead's question whether to card a duration direction that can be long or short said "对，就久期方向可以建卡". The card is IDEA-101 (IDEA-099 is on G148's branch and IDEA-100 is reserved for spare-4).
