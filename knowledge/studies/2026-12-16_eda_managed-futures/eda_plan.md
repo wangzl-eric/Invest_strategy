@@ -40,6 +40,21 @@ is the textbook's (Carver 2015; pysystemtrade defaults), fixed here before any p
 > side-by-side of the CTA's commodity sub-book and the base book's commodity sleeve. It changes no look, no rule and no
 > threshold.
 
+> **Amendment 4, 2026-12-17 ~01:45, before any CTA return was read** (lead decision A under G161). Only prices'
+> coverage, volatility and forecasts had been read. Under the §0 sizing, ZQ (30-day fed funds) needed up to 68×
+> notional and SR3 up to 8×, and the book's median gross notional was 6.6×, almost all of it ZQ.
+> **ZQ and SR3 leave the universe:** the book, the three looks and every check. **41 roots**; the bonds class is ZT,
+> ZF, ZN, TN, ZB and UB. The lead's reasons:
+> - front-month short-rate futures at the zero bound carry almost no risk (median volatility about 0.05% a year), so
+>   inverse-volatility sizing turns them into leverage on rare jumps;
+> - practitioner CTAs trade short rates further out the strip or leave them out, and a per-root cap would add a new
+>   parameter for no gain;
+> - SR3 only starts in 2018-05;
+> - ZQ and SR3 were also left out of the DX139 flow-feature sign-off.
+>
+> **Report, not a rule:** the page lists each root's median and maximum notional multiple, 2011-2021, and flags any
+> root above 10× (ZT is the one to watch). The sizing does not change on the strength of that list.
+
 ## 0. Objects and definitions
 
 **Universe (the only one, DX147):** CME settle chains `databento/futures_chain/cme/1d` and `cme_ext/1d`, signed off WARN.
@@ -231,11 +246,11 @@ Family `ts_momentum`, evidence `documented`. All three looks read CME settles on
 roots (`pooling: pooled_within`): the score at each month-end against each root's return over the next 21 sessions
 divided by its annualised volatility. Scores from the book start (about 2011-06) to 2021-12-31.
 
-- **P7-1:** does the trend forecast (mean of the three EWMACs) predict the next month's risk-adjusted return? CME, 43
-  roots. Horizon 21 sessions, time_series, pooled_within.
-- **P7-2:** does the carry forecast (ranks 1 and 2) predict it? CME, 43 roots. Horizon 21 sessions, time_series,
+- **P7-1:** does the trend forecast (mean of the three EWMACs) predict the next month's risk-adjusted return? CME, 41
+  roots (amendment 4). Horizon 21 sessions, time_series, pooled_within.
+- **P7-2:** does the carry forecast (ranks 1 and 2) predict it? CME, 41 roots. Horizon 21 sessions, time_series,
   pooled_within.
-- **P7-3:** does the combined forecast predict it? CME, 43 roots. Horizon 21 sessions, time_series, pooled_within.
+- **P7-3:** does the combined forecast predict it? CME, 41 roots. Horizon 21 sessions, time_series, pooled_within.
 
 The book-level checks of §2 run after the three looks are recorded. They read the same forecasts' returns as a book, and
 are descriptions, not further tests.
