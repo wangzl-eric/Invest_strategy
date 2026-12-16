@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G150 (researcher base-book-components) — IDEA-101 duration direction, long or short (trend, policy path, inflation): card and EDA plan before any data
 # 2026-12-16: RF-TEAM G152 (researcher env-arm64) — the Obsidian export adds one note per study and a report index (pages, reports, the lead's digests)
 # 2026-12-16: RF-TEAM G149 (researcher session spare-4, theme base-book) — card IDEA-100 (duration-hedged credit spread) and its EDA plan, before any data
 # 2026-12-16: RF-TEAM G148 (researcher session spare-4, theme base-book) — IDEA-097 EDA run: recommend close (no 6-month slope trend), easing-state steepening real; three P7 looks recorded
@@ -4544,6 +4545,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: COMPLETE (EDA level; lead decision pending)
 
 ## Base book of documented premia (theme base-book, G101, DX107)
+
+### 2026-12-16 — RF-TEAM G150: IDEA-101 duration direction, long or short; card and EDA plan, not run (researcher base-book-components)
+- The owner, by voice, asked how the book could make money in duration while rates rise as well as fall, "因为加息", and to the lead's question whether to card a duration direction that can be long or short said "对，就久期方向可以建卡". The card is IDEA-101 (IDEA-099 is on G148's branch and IDEA-100 is reserved for spare-4).
+- Three scores on a 10-year constant-maturity bond built from FRED yields, 1962-2021: trend (signs of the 12-month and 1-month excess return), policy path (2-year minus fed funds above 0.50 short, below -0.25 long), inflation (CPI above 4% and rising: flat or short); their equal-weight mean sets the duration family's sign and size. Every lookback, threshold and weight is fixed in the plan before any data.
+- Guard written into the card and the plan (lead): designed and judged on train only; a score counts only if it beats always long in at least 4 of the six rising-rate periods (1977-81, 1994, 1999-2000, 2004-06, 2013, 2015-18) and stays ahead with its best period left out; 2022 onward is the single final run (DX136).
+- Three counted looks (family ts_momentum, rows 7 to 9), the per-period table inside them, and a sandbox book check: R1's DURATION family long-only against long or short (trend alone, and combined), 2010-2021.
+- Prior: IC 0.05 → power 0.575 at seven trials (0.400 at IC 0.03).
+- Amended the same day before any data, on the lead's add-ons (owner by voice: "做多做空都行…可以直接看那个 ETF", "我们就用二零零八年以后测也行", "不想要杠杆的"; DX144: no holding-period constraint). The counted looks and the rule now use 2008-01 to 2021-12 on IEF (TLT and ZN as checks); the guard reads four rising periods (2009, 2013 taper, 2016-H2, 2017-18), at least 3 of 4 and ahead without the best; history before 2008 is a descriptive table only. Shorts are ZN/ZB or the -1x funds TBX/TBF, never 2x/3x; the EDA uses a synthetic -1x fund (minus the long return, plus twice the bill rate, minus the fee) and the card's blocked-by line names TBF/TBX (pull, verification, owner sign-off) for a final run in ETFs. Power stated plainly: one bond over 168 months gives an expected t near 0.65 at IC 0.05, so the equity12 table overstates it.
+- Files: `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-16_eda_duration-direction/` (eda_plan.md, study.yaml, scaffold), `knowledge/studies/2026-12-16_duration_strategies/study.yaml`, `knowledge/studies/INDEX.md`
+- Status: IN PROGRESS (plan committed; EDA not run, the lead decides when)
 
 ### 2026-12-12 — RF-TEAM G101: base_book_v1 proposal, runner and draft manifest; re-read of the recorded book (researcher ml-lit-basis)
 - **Re-read of a recorded run (no new trial):** rp_trend_book_v1 runs d8cba4eb / cc1feaca against 60/40, 2005-09 to 2025-03.
