@@ -16,6 +16,6 @@ inputs:
     check: spot-checked
 report: duration_insurance.html
 ideas: [IDEA-103]
-verdict: "recommend close (fixed rule, condition 1): real insurance on the 10-year sleeve (looks IC 0.10-0.12, t 2.1-3.2; payouts in 9 of 9 bear groups) but on a 60/40 proxy A Calmar 0.101 vs 0.102 and B worse; lead decision pending"
+verdict: "recommend spec (insurance module candidate), a thin pass of the fixed rule: real insurance on the 10-year sleeve (looks IC 0.10-0.12, t 2.1-3.2; payouts in 9 of 9 bear groups); 60/40 proxy A Calmar 0.114 vs 0.112 from the 1968-74 drawdown alone, only at the planned lookback, worse over 1982-2021; corrected after a holiday-join bug flipped condition 1 (first report said close); lead decision pending"
 next_step: "lead decision (DX54); refined hypotheses in eda.md section 9: split-vote insurance, a bond-heavy book, the stock-bond correlation regime"
 notes: "Ken French: signed off WARN by the owner (DX135, 2026-12-13); the sign-off event is in PR #298's ledger, not yet on main, so it is listed here as spot-checked."

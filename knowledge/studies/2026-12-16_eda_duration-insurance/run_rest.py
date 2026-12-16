@@ -206,9 +206,11 @@ def book_6040(ctx, sc: pd.Series, rule: str, fee: float) -> pd.Series:
     # market date so it pairs with the same day's stock return; the score keeps its availability date (below)
     bd = ctx.r10.copy()
     bd.index = bd.index - pd.Timedelta(days=1)
-    j = pd.concat(
-        [ctx.mkt.rename("eq"), bd.rename("bd")], axis=1, join="inner"
-    ).dropna()
+    # union of stock and bond days: on a day one market is closed (Columbus Day, Veterans Day) that asset earns 0 and
+    # the other keeps its return (an inner join dropped e.g. the +11% stock day of 2008-10-13, a bond holiday)
+    j = pd.concat([ctx.mkt.rename("eq"), bd.rename("bd")], axis=1, join="outer").fillna(
+        0.0
+    )
     j = j.loc[WIN[0] : WIN[1]]
     if rule == "L":
         pos = pd.Series(1.0, index=j.index)

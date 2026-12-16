@@ -220,9 +220,13 @@ def sleeve_check(ctx):
     refuted_if="not higher inside",
 )
 def hedge_lost_in_bears(ctx):
+    bd = ctx.r10.copy()
+    bd.index = bd.index - pd.Timedelta(
+        days=1
+    )  # back to the market date (the PIT layer dates a yield a day late)
     j = pd.concat(
-        [ctx.r10, ctx.mkt], axis=1, join="inner"
-    ).dropna()  # days both series have
+        [bd, ctx.mkt], axis=1, join="inner"
+    ).dropna()  # days both markets traded
     c = j.iloc[:, 0].rolling(63).corr(j.iloc[:, 1])
     c = _w(c.groupby(c.index.to_period("M")).last().dropna())
     c.index = c.index.to_timestamp("M")

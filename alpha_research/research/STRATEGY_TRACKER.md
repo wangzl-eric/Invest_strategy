@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-16: RF-TEAM G157 (researcher base-book-components) — IDEA-101 closed on the card; IDEA-103 card, plan before data, EDA 1963-2021 train only: recommend close
+# 2026-12-16: RF-TEAM G157 (researcher base-book-components) — IDEA-101 closed on the card; IDEA-103 card, plan before data, EDA 1963-2021 train only: recommend spec, thin (corrected from close)
 # 2026-12-16: RF-TEAM G156 (researcher base-book-components) — IDEA-101 EDA run + R1 duration-direction overlay (A long/flat, B long/short), train only: recommend close
 # 2026-12-16: RF-TEAM G151 add-on 1 (researcher session spare-4, CTA theme) — IDEA-102 EDA plan amended to CME settles only (DX146/DX147), before any data
 # 2026-12-16: RF-TEAM G151 (researcher session spare-4, CTA theme) — futures data inventory, card IDEA-102 (managed futures, trend plus carry) and its EDA plan, before any data
@@ -4709,6 +4709,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Fixes during the run (logged): two check alignments; the 60/40 first joined on the yields' PIT availability date (dropped 22% of days), rerun on market dates.
 - Lineage M-100 to M-105. Page duration_insurance.html (Chinese, book_chart).
 - Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-16_eda_duration-insurance/, alpha_research/research/lineage/models.yaml, knowledge/studies/INDEX.md
+- Correction (same day, before the lead's decision, while adding the owner's notation tables): the 60/40 join was inner and dropped stock returns on bond-market holidays (e.g. 2008-10-13 +11.4%). With each market at 0 on its own holidays: plain −41.1% / Calmar 0.112, A −39.0% / 0.114, B −40.3% / 0.115, so condition 1 now holds and the fixed rule says spec (insurance module candidate), a thin pass (one drawdown, one lookback, worse 1982-2021). hedge_lost_in_bears also re-dated (corr 0.095 in bears vs 0.005). eda.md now written by write_eda.py; notation (符号说明) tables under every formula on the G156 and G157 pages.
 - Status: COMPLETE (lead decision pending)
 
 ### 2026-12-16 — RF-TEAM G156: IDEA-101 EDA run and the R1 duration-direction overlay (researcher base-book-components, train only)

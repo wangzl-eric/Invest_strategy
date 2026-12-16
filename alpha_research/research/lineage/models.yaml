@@ -742,7 +742,7 @@
   card: IDEA-103
   studies: [knowledge/studies/2026-12-16_eda_duration-insurance]
   prs: [336]
-  status: rejected
+  status: tested
   first_seen: 2026-12-16
   on_branch: claude/rf-team-G157-duration-insurance
 
@@ -754,7 +754,7 @@
   card: IDEA-103
   studies: [knowledge/studies/2026-12-16_eda_duration-insurance]
   prs: [336]
-  status: rejected
+  status: tested
   first_seen: 2026-12-16
   on_branch: claude/rf-team-G157-duration-insurance
 
@@ -778,7 +778,7 @@
   card: IDEA-103
   studies: [knowledge/studies/2026-12-16_eda_duration-insurance]
   prs: [336]
-  status: rejected
+  status: tested
   first_seen: 2026-12-16
   on_branch: claude/rf-team-G157-duration-insurance
 
@@ -790,6 +790,6 @@
   card: IDEA-103
   studies: [knowledge/studies/2026-12-16_eda_duration-insurance]
   prs: [336]
-  status: rejected
+  status: tested
   first_seen: 2026-12-16
   on_branch: claude/rf-team-G157-duration-insurance

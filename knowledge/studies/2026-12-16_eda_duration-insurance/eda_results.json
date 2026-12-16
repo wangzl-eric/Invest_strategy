@@ -25,8 +25,8 @@
     "post_hoc": false,
     "status": "holds",
     "numbers": {
-      "corr_in_bears": 0.068,
-      "corr_outside": 0.045,
+      "corr_in_bears": 0.095,
+      "corr_outside": 0.005,
       "months_in": 332
     },
     "note": "63-session correlation of the sleeve with Mkt-RF at month-ends",
