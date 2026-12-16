@@ -40,6 +40,15 @@ EARLY = ("2008-01-01", "2009-12-31")
 GROSS_CAP = 1.5
 FLOOR_ALPHA = 0.90
 FLOOR_COST = 0.0006
+STATES = {
+    "EQ": ("equity_drawdown", "vol_spike"),
+    "DURATION": ("rates_rising", "stock_bond_corr_positive"),
+    "CREDIT": ("equity_drawdown", "vol_spike"),
+    "COMMOD": ("equity_drawdown", "bear_rebound"),
+    "GOLD": ("rates_rising", "stock_bond_corr_positive"),
+}
+GRID = [(a, b) for a in (-0.5, 0.0, 0.5) for b in (-0.5, 0.0, 0.5)]
+TILT = 0.1
 EPISODES = {
     "2008": ("2008-01-01", "2008-12-31"),
     "2013 缩减恐慌": ("2013-05-22", "2013-06-24"),
@@ -113,7 +122,40 @@ def family_weights(streams: pd.DataFrame, rung: str) -> dict:
             w = 1.0 / win.std().to_numpy()
         else:
             w = erc_weights(lw_constant_corr(win.to_numpy()))
+        if (
+            rung == "R3"
+        ):  # R2 tilted by the expanding-window Sharpe, 90% shrunk (s = 0.1)
+            exp_ = streams.loc[:f"{y - 1}-12-31"]
+            sr = np.array(
+                [
+                    exp_[k].dropna().mean() / exp_[k].dropna().std() * np.sqrt(TD)
+                    for k in FAM
+                ]
+            )
+            w = np.clip(w / w.sum() * (1 + TILT * (sr - sr.mean())), 0.0, None)
         out[y] = pd.Series(w / w.sum(), index=FAM)
+    return out
+
+
+def fit_timing(monthly: pd.DataFrame, states: pd.DataFrame, years) -> dict:
+    """R5 inner loop: per year and family, the grid point with the best Sharpe of the timed monthly return to Dec y-1."""
+    out = {}
+    lagged = states.shift(1)  # the state at month-end m sizes month m+1
+    for y in years:
+        m = monthly.loc[:f"{y - 1}-12-31"]
+        s_ = lagged.reindex(m.index).fillna(0.0)
+        out[y] = {}
+        for k in FAM:
+            a, b = STATES[k]
+            r = m[k]
+            best, best_sr = (0.0, 0.0), -np.inf
+            for th in sorted(GRID, key=lambda z: abs(z[0]) + abs(z[1])):
+                g = (1 + th[0] * s_[a] + th[1] * s_[b]).clip(0, 2)
+                x = (g * r).dropna()
+                sr = x.mean() / x.std() if x.std() > 0 else -np.inf
+                if sr > best_sr + 1e-12:
+                    best, best_sr = th, sr
+            out[y][k] = best
     return out
 
 
@@ -163,8 +205,38 @@ def main() -> None:
     )
     spy = (s.ret["SPY"] - rf).reindex(univ)
     mix = (0.6 * s.ret["SPY"] + 0.4 * s.ret["IEF"] - rf).reindex(univ)
+    from alpha_research.signals.regimes import regime_frame
 
-    def targets(fw: dict, start: str):
+    names = sorted({x for v in STATES.values() for x in v})
+    reg = (
+        regime_frame(names, research_clock="2021-12-31", start="2005-01-01")
+        .reindex(univ)
+        .fillna(0.0)
+    )
+    monthly = (1 + streams).groupby(streams.index.to_period("M")).prod() - 1
+    monthly.index = monthly.index.to_timestamp("M")
+    exr = ret.sub(rf.reindex(ret.index), axis=0)
+
+    def make_timing(rg: pd.DataFrame):
+        me = rg.groupby(rg.index.to_period("M")).last()
+        me.index = me.index.to_timestamp("M")
+        th = fit_timing(monthly, me, range(2008, 2022))
+
+        def timing(d, y):
+            row = rg.loc[:d].iloc[-1]
+            return {k: float(np.clip(1 + th[y][k][0] * row[STATES[k][0]] + th[y][k][1] * row[STATES[k][1]], 0, 2)) for k in FAM}  # fmt: skip
+
+        return timing, th
+
+    def fast(w: pd.DataFrame) -> pd.Series:
+        """Gross fast path for placebos: month-end weights held one month times ETF excess returns."""
+        hw = w.reindex(univ).ffill().shift(1).loc[TEST[0] : TEST[1]]
+        return (hw.fillna(0.0) * exr.reindex(hw.index).fillna(0.0)).sum(axis=1)
+
+    def sharpe(x: pd.Series) -> float:
+        return float(x.mean() / x.std() * np.sqrt(TD))
+
+    def targets(fw: dict, start: str, timing=None):
         """Month-end targets after level, gross limit and trend score; with the family weights and gross binds."""
         rows, binds, fam_cap = {}, {}, {}
         for d in dates:
@@ -178,7 +250,8 @@ def main() -> None:
             if y not in fw:
                 continue
             w = fw[y]
-            x = sum(w[k] * H[k].loc[d] for k in FAM)
+            g5 = timing(d, y) if timing else {k: 1.0 for k in FAM}
+            x = sum(w[k] * g5[k] * H[k].loc[d] for k in FAM)
             past = ret.loc[:d].iloc[-63:].fillna(0.0)
             sig = float((past @ x).std() * np.sqrt(TD))
             k_t = 0.10 / sig if sig > 0 else 0.0
@@ -218,11 +291,14 @@ def main() -> None:
 
     res = {"run_note": "run_note.md", "test": TEST, "gross_cap": GROSS_CAP}
     daily, early, fws, binds_all, famcap, gross_m = {}, {}, {}, {}, {}, {}
-    for rung in ("R1", "R2"):
-        fw = family_weights(streams, rung)
+    timing5, theta5 = make_timing(reg)
+    wtest = {}
+    for rung in ("R1", "R2", "R3", "R5"):
+        fw = family_weights(streams, "R2" if rung == "R5" else rung)
         fws[rung] = fw
+        tm = timing5 if rung == "R5" else None
         for tag, (a, b) in (("test", TEST), ("early", EARLY)):
-            w, bnd, fc = targets(fw, a)
+            w, bnd, fc = targets(fw, a, tm)
             w = w.loc[: pd.Timestamp(b)]
             w = w.loc[w.index >= pd.Timestamp(a) - pd.Timedelta(days=10)]
             tiers = sg.passed(s, w, s.ctx.tiers, deep).loc[a:b]
@@ -234,18 +310,21 @@ def main() -> None:
                 binds_all[rung] = bnd.loc[a:b]
                 famcap[rung] = fc.loc[a:b]
                 gross_m[rung] = w.abs().sum(axis=1)
+                wtest[rung] = w
             else:
                 early[rung] = tiers - rf.reindex(tiers.index)
                 if rung == "R2":
                     early["R2|no tiers"] = sg.passed(s, w, (), deep).loc[a:b]
                     gross_m["R2|early"] = w.abs().sum(axis=1)
-        record(f"{rung} test years", "trial: rung of IDEA-096's ladder, walk-forward 2010-2021 (and 2008-09 descriptive)", stats(daily[rung]), trial=True)  # fmt: skip
+        new = rung in ("R3", "R5")
+        kind = "trial: rung of IDEA-096's ladder, walk-forward 2010-2021 (and 2008-09 descriptive)" if new else "re-run of the 11:21 trial in the same script (identical code path), not a new trial"  # fmt: skip
+        record(f"{rung} test years", kind, stats(daily[rung]), trial=new)
     r4, m4 = floor(daily["R2|no tiers"], gross_m["R2"], *TEST)
     daily["R4"] = r4 - rf.reindex(r4.index)
     e4, _ = floor(early["R2|no tiers"], gross_m["R2|early"], *EARLY)
     early["R4"] = e4 - rf.reindex(e4.index)
     binds_all["R4"], famcap["R4"] = binds_all["R2"], famcap["R2"].mul(m4.reindex(famcap["R2"].index, method="ffill").fillna(1.0), axis=0)  # fmt: skip
-    record("R4 test years", "trial: R2 + continuous drawdown floor (alpha 0.90) instead of the tiers", stats(daily["R4"]), trial=True)  # fmt: skip
+    record("R4 test years", "re-run of the 11:21 trial (R2 + floor), not a new trial", stats(daily["R4"]), trial=False)  # fmt: skip
 
     # ---------------------------------------------------------------- reading
     idx = daily["R1"].index
@@ -255,7 +334,9 @@ def main() -> None:
             "R0 candidate": r0["candidate|R0"].reindex(idx),
             "R1": daily["R1"],
             "R2": daily["R2"],
+            "R3": daily["R3"],
             "R4": daily["R4"],
+            "R5": daily["R5"],
             "SPY": spy.reindex(idx),
             "60/40": mix.reindex(idx),
         }
@@ -282,12 +363,17 @@ def main() -> None:
             "pass": bool(gain >= 2 * se and dd_ok and cal_ok),
         }
 
-    res["promotion"] = [
-        paired("R1", "R0"),
-        paired("R2", "R1"),
-        paired("R4", "R2"),
-        paired("R4", "R1"),
+    pairs = [
+        ("R1", "R0"),
+        ("R2", "R1"),
+        ("R3", "R2"),
+        ("R4", "R3"),
+        ("R5", "R4"),
+        ("R4", "R2"),
+        ("R5", "R2"),
     ]
+    pairs += [(u, "R1") for u in ("R3", "R4", "R5")]
+    res["promotion"] = [paired(a, b) for a, b in pairs]
     # placebo for R4: block-bootstrap copies of the exposure series applied to R2 (no tiers)
     rng = np.random.default_rng(0)
     base = daily["R2|no tiers"].loc[TEST[0] : TEST[1]]
@@ -324,19 +410,58 @@ def main() -> None:
             (m4 < 1e-6).astype(int).groupby((m4 >= 1e-6).cumsum()).sum().max()
         ),
     }
-    chosen = "R1"
+    # R5 placebo: block-bootstrap copies of the regime frame (all five together), theta refitted, fast path vs R2
+    rng5 = np.random.default_rng(1)
+    base5 = sharpe(fast(wtest["R2"]))
+    real5 = sharpe(fast(wtest["R5"])) - base5
+    regv, nr = reg.to_numpy(), len(reg)
+    gains5 = []
+    for _ in range(200):
+        st_ = rng5.integers(0, nr - 63, size=nr // 63 + 1)
+        rb = pd.DataFrame(
+            np.concatenate([regv[a : a + 63] for a in st_])[:nr],
+            index=reg.index,
+            columns=reg.columns,
+        )
+        tm_b, _ = make_timing(rb)
+        wb, _, _ = targets(fws["R2"], TEST[0], tm_b)
+        gains5.append(sharpe(fast(wb.loc[: pd.Timestamp(TEST[1])])) - base5)
+    res["placebo_R5"] = {
+        "real_gain_fast_path": real5,
+        "p95": float(np.percentile(gains5, 95)),
+        "median": float(np.median(gains5)),
+        "share_above_real": float(np.mean(np.array(gains5) >= real5)),
+        "pass": bool(real5 > np.percentile(gains5, 95)),
+        "gains": [round(g, 5) for g in gains5],
+    }
+    res["theta_R5"] = {
+        str(y): {k: list(v) for k, v in th.items()}
+        for y, th in theta5.items()
+        if y >= 2010
+    }
+    res["params_R5"] = 2 * len(FAM)
+    gser = pd.DataFrame(
+        {
+            d: timing5(d, d.year + 1 if d.month == 12 else d.year)
+            for d in wtest["R5"].index
+        }
+    ).T
+    res["timing_R5"] = {k: {"share_not_1": float((gser[k] != 1.0).mean()), "mean": float(gser[k].mean())} for k in FAM}  # fmt: skip
+    record("R5 placebo", "200 block-bootstrap copies of the regime frame, theta refitted, fast gross path vs R2", {"real": real5, "p95": res["placebo_R5"]["p95"]})  # fmt: skip
     p = {(x["upper"], x["lower"]): x for x in res["promotion"]}
-    if p[("R2", "R1")]["pass"]:
-        chosen = "R2"
-    if (
-        p[("R4", "R2")]["pass"]
-        and res["placebo_R4"]["pass"]
-        and (chosen == "R2" or p[("R4", "R1")]["pass"])
-    ):
-        chosen = "R4"
+    placebo_ok = {"R4": res["placebo_R4"]["pass"], "R5": res["placebo_R5"]["pass"]}
+    below = {"R2": "R1", "R3": "R2", "R4": "R3", "R5": "R4"}
+    chosen = "R1"
+    for rung in ("R2", "R3", "R4", "R5"):
+        over_below = p[(rung, below[rung])]["pass"]
+        over_chosen = (
+            over_below if chosen == below[rung] else paired(rung, chosen)["pass"]
+        )
+        if over_below and over_chosen and placebo_ok.get(rung, True):
+            chosen = rung
     res["chosen"] = chosen
     res["dsr_chosen"] = float(
-        deflated_sharpe_ratio(book[chosen].dropna().to_numpy(), n_trials=3)
+        deflated_sharpe_ratio(book[chosen].dropna().to_numpy(), n_trials=5)
     )
     res["family_weights"] = {
         r: {str(y): v.round(4).to_dict() for y, v in fws[r].items()} for r in fws
@@ -347,7 +472,9 @@ def main() -> None:
     eps = {}
     for name, (a, b) in EPISODES.items():
         src = early if name == "2008" else book
-        eps[name] = {k: window(src[k], a, b) for k in ("R1", "R2", "R4") if k in src}
+        eps[name] = {
+            k: window(src[k], a, b) for k in ("R1", "R2", "R3", "R4", "R5") if k in src
+        }
         if name != "2008":
             eps[name].update({k: window(book[k], a, b) for k in ("R0", "60/40")})
         else:
@@ -357,8 +484,8 @@ def main() -> None:
     res["episodes"] = eps
     # credit under each rung: its family weight, its capital, and its gross contribution in 2020-03
     cred = {}
-    for r in ("R1", "R2"):
-        w, _, _ = targets(fws[r], TEST[0])
+    for r in ("R1", "R2", "R3", "R5"):
+        w = wtest[r]
         hw = w.reindex(univ).ffill().shift(1).loc[TEST[0] : TEST[1]]
         cr = (hw[MODULES["CREDIT"]] * ret[MODULES["CREDIT"]].reindex(hw.index)).sum(
             axis=1
@@ -384,11 +511,14 @@ def main() -> None:
     pd.concat({r: f for r, f in famcap.items()}, names=["rung", "date"]).round(5).to_csv(OUT / "capital_by_family.csv.gz", compression={"method": "gzip", "mtime": 0})  # fmt: skip
     pd.DataFrame({"R4 exposure": m4}).round(5).to_csv(OUT / "r4_exposure.csv.gz", compression={"method": "gzip", "mtime": 0})  # fmt: skip
     res["placebo_R4"]["gains"] = [round(g, 5) for g in gains]
+    res["placebo_R5_summary"] = {
+        k: v for k, v in res["placebo_R5"].items() if k != "gains"
+    }
     (OUT / "ladder.json").write_text(
         json.dumps(sg.clean(res), indent=1, ensure_ascii=False)
     )
-    record("ladder reading", "promotion table, R4 placebo (200 copies), credit and episodes", {"chosen": chosen, "promotion": [{k: x[k] for k in ("upper", "lower", "gain", "se", "pass")} for x in res["promotion"]]})  # fmt: skip
-    print(json.dumps({k: res[k] for k in ("stats", "promotion", "placebo_R4", "chosen", "dsr_chosen", "gross_binds", "floor", "credit", "episodes")}, indent=1, ensure_ascii=False, default=str)[:6000])  # fmt: skip
+    record("ladder reading", "promotion table, R4 and R5 placebos (200 copies each), credit and episodes", {"chosen": chosen, "promotion": [{k: x[k] for k in ("upper", "lower", "gain", "se", "pass")} for x in res["promotion"]]})  # fmt: skip
+    print(json.dumps({k: res[k] for k in ("stats", "promotion", "placebo_R5_summary", "chosen", "dsr_chosen", "timing_R5", "theta_R5", "gross_binds", "floor", "credit", "episodes")}, indent=1, ensure_ascii=False, default=str)[:6000])  # fmt: skip
 
 
 if __name__ == "__main__":

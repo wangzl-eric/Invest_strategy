@@ -9,7 +9,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)](2026-12-16_eda_modular-book/) | 2026-12-16 | complete | 2021-12-31 | [modular.html](2026-12-16_eda_modular-book/modular.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
-| [IDEA-096 allocator ladder: rungs R1, R2, R4 on training years (walk-forward, test years 2010-2021)](2026-12-16_ladder-r1-r2-r4/) | 2026-12-16 | complete | 2021-12-31 | [ladder.html](2026-12-16_ladder-r1-r2-r4/ladder.html) | — |
+| [IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)](2026-12-16_ladder-r1-r2-r4/) | 2026-12-16 | complete | 2021-12-31 | [ladder.html](2026-12-16_ladder-r1-r2-r4/ladder.html) | — |
 | [Module profiles of the base book and what today's optimizer is (training period only)](2026-12-16_module-profiles/) | 2026-12-16 | complete | 2021-12-31 | [modules.html](2026-12-16_module-profiles/modules.html) | — |
 | [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | complete | 2025-09-30 | [best_book.html](2026-12-15_eda_best-book/best_book.html) | [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)](2026-12-15_flow_features_exploration/) | 2026-12-15 | complete | 2021-12-31 | [flow.html](2026-12-15_flow_features_exploration/flow.html) | [IDEA-094](../reports/IDEAS.md#idea-094), [IDEA-095](../reports/IDEAS.md#idea-095) |
@@ -104,12 +104,12 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | 20 ETF daily bars of the recorded book (total return, opens) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | FRED DTB3, VIXCLS, VXVCLS (point-in-time) | lake `fred/macro/global/native` | signed-off |
 
-## IDEA-096 allocator ladder: rungs R1, R2, R4 on training years (walk-forward, test years 2010-2021)
+## IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)
 
 `2026-12-16_ladder-r1-r2-r4` · complete · data to 2021-12-31
 
-- **Question**: Does equal risk contribution (R2) or R2 with a continuous drawdown floor (R4) beat inverse volatility (R1) across the five families of ex-ante module streams, under the plan of G142 eda_plan.md sections 5 and 7?
-- **Verdict**: No rung promoted; R1 stays the base. R2 vs R1 Sharpe -0.024 (-0.7 SE, rho 0.993), worse drawdown and Calmar; R4 vs R2 -0.062 (-1.4 SE), shallower drawdown but worse Calmar, and below its placebo's 95th percentile. R1 test years: Sharpe 0.56, +1.7% a year, max drawdown -5.8%, DSR 0.85 at three trials. The 1.5x gross limit binds in 96-98% of months, so every rung runs near 3% volatility; with each module at 10% ex ante, R1 is close to equal weight and the allocator has little room. Three trials counted (R1, R2, R4).
+- **Question**: Does any rung above inverse volatility (R1) - equal risk contribution (R2), its shrunk Sharpe tilt (R3), a continuous drawdown floor (R4) or regime timing (R5) - beat it across the five families of ex-ante module streams, under the plan of G142 eda_plan.md sections 5 and 7?
+- **Verdict**: No rung promoted; R1 stays the base. R2 vs R1 Sharpe -0.024 (-0.7 SE); R3 vs R2 -0.001; R4 vs R3 -0.062 (-1.4 SE, placebo failed); R5 vs R4 +0.071 (+1.1 SE, worse drawdown). R5's timing beat all 200 placebo copies on the fast path without the VIX switch (+0.123 vs 95th pct +0.056) but adds only +0.008 over R2 in the full book: it mostly learns to cut credit in equity drawdowns and vol spikes, which the VIX switch already does. R1 test years: Sharpe 0.56, +1.7% a year, max drawdown -5.8%, DSR 0.73 at five trials. The 1.5x gross limit binds in 96-98% of months (books near 3% vol).
 - **Next step**: For the owner and the lead: decide whether the 10% target is measured after the trend score and whether the duration module's leverage is capped, before any further rung (R3, R5).
 
 | Input | From | Check |
