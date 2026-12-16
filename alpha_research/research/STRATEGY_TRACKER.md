@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G147 (researcher session spare-4, theme base-book) — literature on Treasury strategies that are not outright duration; cards IDEA-097 (steepener momentum, DV01-neutral) and IDEA-098 (bond carry and trend across countries); IDEA-097's EDA plan committed before any data
 # 2026-12-16: RF-TEAM G142 (researcher session spare-4, theme base-book) — IDEA-096 modules: plan of the allocator ladder R0-R5 before any data, and R0 on training years (recorded R² 0.992, candidate 0.983, line 0.95)
 # 2026-12-16: RF-TEAM G141 (researcher session spare-4, theme base-book) — the base book split into ten signals with an economic meaning, training years only: 5 to 6 independent bets (6.5 effective); the pre-registered rebuild test fails for both books (R² 0.21 and -0.82, line 0.90) because the plan put volatility timing in both books; premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90 (post hoc); the candidate's limits after the score are the rest; no trial, nothing after 2021-12-31 read
 # 2026-12-16: RF-TEAM G140 (researcher ml-lit-basis, theme base-book) — literature review of the allocator across 5-10 signals: static equal risk with shrinkage, no return-timing rule beats it after costs in the checked sources; a ladder of allocators and a test design; two small flags in alpha_research/portfolio/ (ic_weighted shrinkage, Ledoit-Wolf target); no data run, no trial
@@ -4614,6 +4615,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   results/holdout.json, results/holdout_daily.csv.gz, sandbox_log.jsonl, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-095),
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
+
+### 2026-12-16 — RF-TEAM G147: Treasury strategies that are not outright duration (researcher session spare-4, literature + cards + EDA plan)
+- The owner, by voice: Treasuries should not sit in the base book as outright duration; trade the curve instead ("build 一个 momentum signal on steepening") and read the literature for other duration strategies.
+- Literature review (knowledge/studies/2026-12-16_duration_strategies/): Treasury momentum is mostly in the level and lasts a month (Sihvonen 2024). Slope momentum has thinner, in-sample support (Durham 2013, IR 0.79; Newfound 2019, gross). "Cuts steepen the inverted curve" is practitioner regularity with Cieslak (2018) as mechanism. Term-premium forecasts fail an investor out of sample (Thornton-Valente; Bauer-Hamilton). Carry is the robust piece (Koijen et al. 2018) and is negative for a steepener on an inverted curve. The duration module rode the policy-driven decline in yields (Hillenbrand 2025).
+- Cards: IDEA-097 (steepener momentum, DV01-neutral, replacement for the duration module), IDEA-098 (carry and trend across nine countries' bond futures, duration-neutral; blocked on the owner's word on non-US bond futures and a live source).
+- IDEA-097's EDA plan (knowledge/studies/2026-12-16_eda_curve-steepener/eda_plan.md) committed and pushed before any data run: eleven descriptive checks, three P7 looks (6-month slope momentum, easing state, slope carry), decision rules fixed. No data read, no trial.
+- Status: COMPLETE (plan only; the EDA run waits for the lead)
 
 ### 2026-12-16 — RF-TEAM G142: IDEA-096 modules, the allocator ladder plan, and R0 (researcher session spare-4, train only)
 - Plan committed before any data (27980a9e, 09:07 SGT): economic chain per family, five failure tests, TERM and TIPS merged into one DURATION family, overlays TREND / STRESS / DD, VOLT at zero, ladder R0-R5 from G140 with the 2-SE promotion rule, placebos, walk-forward 2010-2021, R0 pass line R² ≥ 0.95.
