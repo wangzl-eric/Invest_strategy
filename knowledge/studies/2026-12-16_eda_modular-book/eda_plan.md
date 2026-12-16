@@ -145,3 +145,24 @@ parameters on top. $K$ = 5 families.
 ## 6. What is not done under this plan
 
 R1 to R5; any fitting of family weights; anything after 2021-12-31; new data. No subagents.
+
+## 7. Amendment 2026-12-16, before any rung runs (G143 fix 2, research lead on the owner's question)
+
+**What was wrong.** The ladder's inputs (§2: G141's `daily.csv.gz`, "ten signals at 10% volatility") scale each module by
+one multiplier, $c_k = 0.10/\hat\sigma_k$, where $\hat\sigma_k$ is the module's volatility over the whole training period
+(`../2026-12-16_eda_signal-decomposition/signals.py`, `c = UNIT / (e.std() * sqrt(TD))`). That is look-ahead inside train.
+It cancels from the *relative* weights of the risk-based rungs (R1, R2, R3 and R5 hold $w_j c_j$, and $w_j \propto
+1/(c_j\hat\sigma_j)$ removes $c_j$). It does not cancel from the *level* of the book: the sum of weights carries every
+$c_j$. The promotion rule reads maximum drawdown and Calmar, and R4's volatility target is "R2's training volatility";
+both depend on that level.
+
+**Amended inputs, fixed now.**
+1. Module streams are scaled ex ante. At each month-end the scale is $0.10/\hat\sigma_{k,t}$, where $\hat\sigma_{k,t}$ is
+   the annualised volatility of the module's 1-dollar weights over the trailing 63 sessions, using data to that close only.
+   The streams are those of `../2026-12-16_module-profiles/` (`results/streams.csv.gz`: EQ, DURATION, TERM, TIPS, CREDIT,
+   COMMOD, GOLD; built by `profile.py`). G141's full-period streams are not a rung input.
+2. **R4's target** is 10% a year, fixed in advance (the owner's book volatility), not "R2's training volatility".
+3. **Every rung is compared at a common level set ex ante.** Each rung's book is scaled to 10% a year by its own trailing
+   63-session volatility before the promotion rule reads Sharpe, maximum drawdown and Calmar.
+
+Nothing else in §5 changes. No rung has run.

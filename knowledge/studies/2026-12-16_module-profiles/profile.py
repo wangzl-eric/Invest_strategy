@@ -135,46 +135,75 @@ def main() -> None:
     gate = s.gate
     res: dict = {"window": [str(idx[0].date()), str(idx[-1].date())], "c": c}
 
-    # ---------------------------------------------------------------- streams at 10% volatility (excess over cash)
-    streams = {
-        k: f[k]
-        for k in (
-            "EQ",
-            "CREDIT",
-            "COMMOD",
-            "GOLD",
-            "TERM",
-            "TIPS",
-            "STRESS",
-            "DD",
-            "VOLT",
-        )
-    }
-    dur_w = pd.concat(
-        [0.5 * c["TERM"] * units["TERM"], 0.5 * c["TIPS"] * units["TIPS"]], axis=1
-    ).fillna(0.0)
-    dur = (sg.engine(s, dur_w) - s.ctx.rf).reindex(idx)
-    k_dur = UNIT / float(dur.std() * np.sqrt(TD))
-    streams["DURATION"] = k_dur * dur
-    record(
-        "DURATION family stream",
-        "new run: TERM and TIPS units at equal risk, rescaled to 10% volatility",
-        {"k": k_dur},
+    # ---------------------------------------------------------------- streams at 10% volatility, scaled EX ANTE
+    # Owner and lead, 2026-12-16 ~11:20: a multiplier fixed on the whole training period hid how each module's size
+    # moves and used later volatility. Each module is now scaled at each month-end by 0.10 / its trailing 63-session
+    # volatility (the books' own within-sleeve window), from data up to that close only. No borrowing spread
+    # (G141's common form). The fixed-multiplier streams of G141 are kept for comparison only.
+    univ = s.ctx.universe.index
+
+    def exante(w: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
+        w = w.loc[w.index >= first - pd.Timedelta(days=200)]
+        path = (
+            w.reindex(univ).ffill().shift(1) * s.ret.reindex(columns=w.columns)
+        ).sum(axis=1, min_count=1)
+        sig = path.rolling(63, min_periods=42).std() * np.sqrt(TD)
+        m = (UNIT / sig).reindex(w.index)
+        return w.mul(m, axis=0).dropna(how="all").loc[lambda x: x.index >= first], m
+
+    def excess(w: pd.DataFrame) -> pd.Series:
+        return (sg.engine(s, w, borrow=False) - s.ctx.rf).reindex(idx)
+
+    scaled, mult = {}, {}
+    for k in sg.PREMIA:
+        scaled[k], mult[k] = exante(units[k])
+    dur_w, mult["DURATION"] = exante(
+        pd.concat([0.5 * scaled["TERM"], 0.5 * scaled["TIPS"]], axis=1).fillna(0.0)
     )
-    timing, cut_hold, gbar_all = [], [], {}
+    scaled["DURATION"] = dur_w
+    streams = {
+        k: excess(scaled[k])
+        for k in ("EQ", "CREDIT", "COMMOD", "GOLD", "DURATION", "TERM", "TIPS")
+    }
+    streams["VOLT"] = f["VOLT"]
+    fixed = {
+        k: f[k]
+        for k in ("EQ", "CREDIT", "COMMOD", "GOLD", "TERM", "TIPS", "STRESS", "DD")
+    }
+    old = excess(
+        pd.concat(
+            [0.5 * c["TERM"] * units["TERM"], 0.5 * c["TIPS"] * units["TIPS"]], axis=1
+        ).fillna(0.0)
+    )
+    fixed["DURATION"] = (
+        UNIT / float(old.std() * np.sqrt(TD)) * old
+    )  # the full-period multiplier, comparison only
+    record("premia modules ex ante", "new runs: unit sleeve x 0.10 / trailing 63-session vol at each month-end", {k: float(streams[k].std() * np.sqrt(TD)) for k in streams if k != "VOLT"})  # fmt: skip
+    timing, cut_hold, gbar_all, gated_all = [], [], {}, []
     for k, ts in sg.PREMIA.items():
-        u = units[k]
-        g = gate[ts].reindex(u.index).fillna(0.0)
-        gbar = g.loc[g.index >= first].mean()
+        w = scaled[k]
+        g = gate[ts].reindex(w.index).fillna(0.0)
+        gbar = g.mean()
         gbar_all.update(gbar.to_dict())
-        at_mean = sg.engine(s, u * gbar).reindex(idx)
-        gated = (
-            f[f"T|{k}"] / c[k] + f[k] / c[k] + cash
-        )  # unit sleeve with the score, net, total return
-        timing.append(c[k] * (gated - at_mean))
-        cut_hold.append(c[k] / 6 * u * (g - gbar))
+        timing.append(excess(w * g) - excess(w * gbar))
+        cut_hold.append(w * (g - gbar) / 6)
+        gated_all.append(w * g / 6)
     streams["TREND"] = pd.concat(timing, axis=1).mean(axis=1)
-    record("TREND timing stream", "new runs: each premium at its average score; timing = at the score minus that", {"mean": float(streams["TREND"].mean() * TD)})  # fmt: skip
+    deep = next(r for r in s.b.ROWS if r.key == "deep")
+    cw = scaled["CREDIT"]
+    streams["STRESS"] = (
+        (sg.passed(s, cw, (), deep) - sg.passed(s, cw, (), None))
+        .reindex(idx)
+        .fillna(0.0)
+    )
+    bundle = pd.concat(gated_all, axis=1).T.groupby(level=0).sum().T.fillna(0.0)
+    streams["DD"] = (
+        (sg.passed(s, bundle, s.ctx.tiers, None) - sg.passed(s, bundle, (), None))
+        .reindex(idx)
+        .fillna(0.0)
+    )
+    record("overlays ex ante", "TREND timing, STRESS and DD on the ex-ante premia (gbar = training mean score, descriptive)", {k: float(streams[k].mean() * TD) for k in ("TREND", "STRESS", "DD")})  # fmt: skip
+    res["fixed_features"] = {}
     lim = {b: d0[f"{b}|A3"] - d0[f"{b}|A2"] for b in ("recorded", "candidate")}
 
     # ---------------------------------------------------------------- features
@@ -354,14 +383,11 @@ def main() -> None:
     st.round(8).to_csv(
         OUT / "streams.csv.gz", compression={"method": "gzip", "mtime": 0}
     )
-    hold = {
-        k: (c[k] * units[k]).loc[lambda x: x.index >= first]
-        for k in ("EQ", "CREDIT", "COMMOD", "GOLD")
-    }
-    hold["DURATION"] = (k_dur * dur_w).loc[lambda x: x.index >= first]
-    hold["TREND"] = pd.concat(cut_hold, axis=1).loc[lambda x: x.index >= first]
+    hold = {k: scaled[k] for k in ("EQ", "CREDIT", "COMMOD", "GOLD", "DURATION")}
+    hold["TREND"] = pd.concat(cut_hold, axis=1).T.groupby(level=0).sum().T
     pd.concat(hold, names=["module", "date"]).round(5).to_csv(OUT / "module_holdings.csv.gz", compression={"method": "gzip", "mtime": 0})  # fmt: skip
-    res["k_duration"] = k_dur
+    res["multiplier"] = {k: {"min": float(v.min()), "median": float(v.median()), "max": float(v.max())} for k, v in mult.items() if k in ("EQ", "CREDIT", "COMMOD", "GOLD", "DURATION")}  # fmt: skip
+    res["fixed_features"] = {k: features(v, spy, mix) for k, v in fixed.items()}
     (OUT / "profile.json").write_text(
         json.dumps(sg.clean(res), indent=1, ensure_ascii=False)
     )
