@@ -1,0 +1,21 @@
+# 2026-12-16: created by researcher session base-book-components (lead goal G157). EDA of IDEA-103, training sandbox (DX136).
+id: 2026-12-16_eda_duration-insurance
+date: 2026-12-16
+title: "EDA: IDEA-103 duration trend as insurance against persistent bond bears (FRED 10-year sleeve and a 60/40 proxy, 1963-2021)"
+question: "Does IDEA-101's bond trend score, as a long/flat (A) or long/short (B) overlay on a 10-year constant-maturity Treasury sleeve, pay out in persistent bond bears more than it costs in bulls, from more than the 1965-81 regime, and does it cut a 60/40 proxy's drawdowns over 1963-2021 (nothing after 2021-12-31)?"
+status: active
+kind: eda
+card: IDEA-103
+data_cutoff: 2021-12-31
+inputs:
+  - name: FRED DGS10, DGS5, DTB3 (point in time)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: Ken French daily US market excess return (Mkt-RF)
+    dataset: ken_french/factors/us/native
+    check: spot-checked
+report: eda_plan.md
+ideas: [IDEA-103]
+verdict: ""
+next_step: "the plan is committed before any data; then the EDA runs (G157)"
+notes: "Ken French: signed off WARN by the owner (DX135, 2026-12-13); the sign-off event is in PR #298's ledger, not yet on main, so it is listed here as spot-checked."
