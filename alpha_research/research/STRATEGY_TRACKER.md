@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G145 (researcher base-book-components) — commodity futures curves: the commodity ETFs lost to contango and near-zero bills, not to falling prices (2010-06 to 2021-12, descriptive)
 # 2026-12-16: RF-TEAM G147 (researcher session spare-4, theme base-book) — literature on Treasury strategies that are not outright duration; cards IDEA-097 (steepener momentum, DV01-neutral) and IDEA-098 (bond carry and trend across countries); IDEA-097's EDA plan committed before any data
 # 2026-12-16: RF-TEAM G144 (researcher session spare-4, theme base-book) — IDEA-096 ladder rungs R1 to R5 run on training years: none promoted
 # 2026-12-16: RF-TEAM G143 (researcher session spare-4, theme base-book) — module profiles and today's optimizer written out (descriptive, training years only)
@@ -4618,6 +4619,24 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
 
+### 2026-12-16 — RF-TEAM G145: why the commodity module earned about nothing, the futures curve split (researcher base-book-components)
+- Owner by voice, relayed by the lead: "从零八年到二零二零年几乎就没怎么赚钱…是因为这个商品期货的 curve 是 backwardation". Tested which. Descriptive study, no trial, every run logged (looks.jsonl). Plan pushed before the decomposition (4ffecaed).
+- Each fund's daily log return was split into four parts: front-month price, roll (old over new contract on roll days), bills (DTB3) and fees and other. The CME chains (signed off) run 2010-06-07 to 2021-12-31; the softs come from pysystemtrade. DBA and GSG are approximated by NNLS style weights on weekly excess returns (R² 0.95, 0.96; GSG 58% energy).
+- Result, % a year, 2010-06 to 2021-12:
+
+  | Fund | Total | Front-month price | Roll | Bills |
+  |---|---|---|---|---|
+  | USO | −13.6 | +0.4 | −11.6 | +0.5 |
+  | GSG | −3.9 | +1.7 | −5.2 | +0.5 |
+  | DBA | −1.1 | +2.8 | −4.0 | +0.5 |
+  | CPER (from 2011-11) | +0.8 | +4.7 | −2.1 | +0.6 |
+
+- So it was contango (the opposite of the owner's guess) plus zero rates: bills paid 0.5% a year, against 3.3% in 2000-2007.
+- Share of sessions in contango: WTI 72%, copper 87%, corn 83%, gold 98%. The costliest stretches were 2015-2016 (USO roll −28.6% a year) and 2020.
+- Observed, not tested: a curve rule for the commodity module (hold a root only when it is not in contango) differs from IDEA-067 (cross-sectional carry, G64/G66) and needs a card, an EDA and a live curve source, since the CME data stop in late October 2026. Gold's contango is about the rate (0.3-2.7% a year); GLD does not roll.
+- Follow-up (lead, same day): CPER's bad prints 2014-12-04 and 2015-02-02 were checked. Each is zero volume with open = high = low = close, the same in all five raw pulls, while COMEX copper moved +1.5% / -0.2%. The direct effect with stored weights, as the engine earns it: recorded base book (d8cba4eb) -1.1 bp, G137 candidate -4.0 bp, both on 2015-02-02. A scan of 114 ETFs + 6 VIX ETPs to 2025-09-30 finds no other bad print. Recorded as ETF-KI-7 (2015-02-02, which had lost its item when ETF-KI-1 was reused and closed) and a note on ETF-KI-2; the data are not changed (owner signs off). bad_prints.py, results/bad_prints.json.
+- Files: `knowledge/studies/2026-12-16_commodity-curves/` (plan.md, curves.py, bad_prints.py, build_page.py, commodity_curves.html, results/, looks.jsonl, study.yaml), `knowledge/studies/INDEX.md`
+- Status: COMPLETE (study level; PR open, not merged)
 ### 2026-12-16 — RF-TEAM G147: Treasury strategies that are not outright duration (researcher session spare-4, literature + cards + EDA plan)
 - The owner, by voice: Treasuries should not sit in the base book as outright duration; trade the curve instead ("build 一个 momentum signal on steepening") and read the literature for other duration strategies.
 - Literature review (knowledge/studies/2026-12-16_duration_strategies/): Treasury momentum is mostly in the level and lasts a month (Sihvonen 2024). Slope momentum has thinner, in-sample support (Durham 2013, IR 0.79; Newfound 2019, gross). "Cuts steepen the inverted curve" is practitioner regularity with Cieslak (2018) as mechanism. Term-premium forecasts fail an investor out of sample (Thornton-Valente; Bauer-Hamilton). Carry is the robust piece (Koijen et al. 2018) and is negative for a steepener on an inverted curve. The duration module rode the policy-driven decline in yields (Hillenbrand 2025).
