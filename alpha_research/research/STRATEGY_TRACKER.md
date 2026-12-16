@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G158 (researcher session spare-4) — notation table check for owner pages; steepener and window-scan pages back-filled
 # 2026-12-16: RF-TEAM G157 (researcher base-book-components) — IDEA-101 closed on the card; IDEA-103 card, plan before data, EDA 1963-2021 train only: recommend spec, thin (corrected from close)
 # 2026-12-16: RF-TEAM G156 (researcher base-book-components) — IDEA-101 EDA run + R1 duration-direction overlay (A long/flat, B long/short), train only: recommend close
 # 2026-12-16: RF-TEAM G154 (researcher session spare-4) — Sharpe and t in every book_chart table; steepener page rebuilt with them
@@ -4552,6 +4553,19 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: COMPLETE (EDA level; lead decision pending)
 
 ## Base book of documented premia (theme base-book, G101, DX107)
+
+### 2026-12-16 — RF-TEAM G158: notation tables on owner pages (researcher session spare-4, no new data)
+- Owner, twice on 2026-12-16, could not read a page's symbols ("我不知道是什么意思"). Their rule, by voice: signal construction comes with a notation explanation.
+- New `knowledge.shared.notation`:
+  - `notation_table(rows)` writes `<section class="notation"><h3>符号说明</h3>` with the columns 符号 | 读法 | 意思（白话） | 单位 | 例子（真实数据）;
+  - `book_chart check` (the pre-commit hook on added or changed pages) now refuses a page with math but no such section, and names every scripted symbol or short `\text`/`\mathrm` label missing from it;
+  - pages without math pass, and so do dollar amounts and a lone $R^2$.
+- Back-filled two pages from their build scripts, with the lead's boxes re-inserted:
+  - the steepener page (G148), with real numbers on 2019-07-31 / 08-01: D_2 1.95, D_10 9.00, 4.6× notional, k 22.8, leg −1.83% (matches the saved daily);
+  - the window-scan page (G155).
+- Three other study pages would fail if edited: vix_cross_asset formulas, ladder, module-profiles. Not fixed.
+- Files: knowledge/shared/{notation.py, book_chart.py}, tests/unit/test_notation.py, the two studies' build_page.py and html.
+- Status: COMPLETE (PR open, not merged)
 
 ### 2026-12-16 — RF-TEAM G154: Sharpe in every chart table (researcher session spare-4, no new data)
 - Owner, by voice, reading the G148 page: "为什么你不计算 Sharpe ratio 呢？".
