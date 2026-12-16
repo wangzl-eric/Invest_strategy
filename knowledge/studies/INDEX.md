@@ -9,7 +9,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |
 | [Treasury strategies that are not outright duration: literature review](2026-12-16_duration_strategies/) | 2026-12-16 | complete | 2025-09-30 | [duration_review.html](2026-12-16_duration_strategies/duration_review.html) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-098](../reports/IDEAS.md#idea-098), [IDEA-101](../reports/IDEAS.md#idea-101) |
-| [EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral](2026-12-16_eda_curve-steepener/) | 2026-12-16 | active | 2025-09-30 | [eda_plan.md](2026-12-16_eda_curve-steepener/eda_plan.md) | [IDEA-097](../reports/IDEAS.md#idea-097) |
+| [EDA: IDEA-100 duration-hedged credit spread premium (replaces the DURATION module in R1)](2026-12-16_eda_credit-spread-hedged/) | 2026-12-16 | active | 2025-09-30 | [eda_plan.md](2026-12-16_eda_credit-spread-hedged/eda_plan.md) | [IDEA-100](../reports/IDEAS.md#idea-100) |
+| [EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral](2026-12-16_eda_curve-steepener/) | 2026-12-16 | complete | 2021-12-31 | [eda.md](2026-12-16_eda_curve-steepener/eda.md) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-099](../reports/IDEAS.md#idea-099) |
 | [EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)](2026-12-16_eda_duration-direction/) | 2026-12-16 | active | 2021-12-31 | [eda_plan.md](2026-12-16_eda_duration-direction/eda_plan.md) | [IDEA-101](../reports/IDEAS.md#idea-101) |
 | [The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)](2026-12-16_eda_modular-book/) | 2026-12-16 | complete | 2021-12-31 | [modular.html](2026-12-16_eda_modular-book/modular.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
@@ -110,13 +111,27 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | papers and practitioner notes listed in reading_list.md (web, read 2026-12-16) and earlier repo notes | reading_list.md | spot-checked — no market data; paywalled full texts not opened, marked per source |
 
+## EDA: IDEA-100 duration-hedged credit spread premium (replaces the DURATION module in R1)
+
+`2026-12-16_eda_credit-spread-hedged` · active · data to 2025-09-30
+
+- **Question**: Does the IDEA-100 mechanism hold up in the data, link by link?
+- **Verdict**: —
+- **Next step**: plan committed and pushed before any data (G149); the run waits for the lead
+
+| Input | From | Check |
+|---|---|---|
+| LQD, HYG, IEF, SPY daily bars (total return) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, BAMLC0A0CM, BAMLH0A0HYM2, BAA10Y (point in time) | lake `fred/macro/global/native` | signed-off |
+| CME ZN settle chain (futures hedge check) | lake `databento/futures_chain/cme/1d` | signed-off — nothing after 2021-12-31 is read for any purpose (training sandbox, DX136) |
+
 ## EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral
 
-`2026-12-16_eda_curve-steepener` · active · data to 2025-09-30
+`2026-12-16_eda_curve-steepener` · complete · data to 2021-12-31
 
 - **Question**: Does the IDEA-097 mechanism hold up in the data, link by link?
-- **Verdict**: —
-- **Next step**: plan committed and pushed before any data (G147); the run waits for the lead
+- **Verdict**: recommend close: no 6-month slope trend (VR6 0.93), FRED vs futures 0.876, beta -0.65 on IEF; easing-state steepening real (7 of 7 turns, P7-2 IC 0.135 t 3.4)
+- **Next step**: closed by the lead 2026-12-16 (DX54); refined hypothesis IDEA-099 (easing-state steepener, 3m10y) needs its own EDA
 
 | Input | From | Check |
 |---|---|---|
