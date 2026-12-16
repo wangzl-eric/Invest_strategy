@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G155 (researcher base-book-components) — steepener momentum lookback scan 21-252 sessions, train only: no plateau, clean negative read
 # 2026-12-16: RF-TEAM G151 add-on 2 (researcher session spare-4, CTA theme) — IDEA-102 keep-or-close rule based on hedging the base book (DX148), before any data
 # 2026-12-16: RF-TEAM G151 add-on 1 (researcher session spare-4, CTA theme) — IDEA-102 EDA plan amended to CME settles only (DX146/DX147), before any data
 # 2026-12-16: RF-TEAM G151 (researcher session spare-4, CTA theme) — futures data inventory, card IDEA-102 (managed futures, trend plus carry) and its EDA plan, before any data
@@ -4713,6 +4714,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Follow-up (lead, same day): CPER's bad prints 2014-12-04 and 2015-02-02 were checked. Each is zero volume with open = high = low = close, the same in all five raw pulls, while COMEX copper moved +1.5% / -0.2%. The direct effect with stored weights, as the engine earns it: recorded base book (d8cba4eb) -1.1 bp, G137 candidate -4.0 bp, both on 2015-02-02. A scan of 114 ETFs + 6 VIX ETPs to 2025-09-30 finds no other bad print. Recorded as ETF-KI-7 (2015-02-02, which had lost its item when ETF-KI-1 was reused and closed) and a note on ETF-KI-2; the data are not changed (owner signs off). bad_prints.py, results/bad_prints.json.
 - Files: `knowledge/studies/2026-12-16_commodity-curves/` (plan.md, curves.py, bad_prints.py, build_page.py, commodity_curves.html, results/, looks.jsonl, study.yaml), `knowledge/studies/INDEX.md`
 - Status: COMPLETE (study level; PR open, not merged)
+### 2026-12-16 — RF-TEAM G155: steepener momentum, the lookback window scanned (researcher base-book-components, train only)
+- The owner read the G148 page and asked by voice whether a 21- or 30-day window might work. Scanned L in {21, 42, 63, 84, 126, 189, 252} sessions on G148's DV01-neutral steepener at 10% vol; grid, costs, luck line and reading rule committed before the scan (plan.md, 8311d281, 21:12:02). DX136 sandbox: data to 2021-12-31, nothing counted, three runs logged.
+- FRED 1977-08..2021: Sharpe +0.25 to +0.51, all above always-steepener (+0.16); best-of-seven luck line 0.40; only 63 (0.51) and 126 (0.44) clear it, not adjacent (84: 0.36). FRED 2010-06..2021: line 0.72, best 63 at 0.46. ZT/ZN futures 2010-10..2021: line 0.71, best 63 at 0.40; 126-252 near zero. Costs from FuturesTerms (fee + 1 tick): 0.2-0.9%/yr FRED, 0.3-1.4%/yr futures.
+- Read under the plan's rule: a spike, not a plateau, and nothing above the line after 2010. Recommend a clean negative: no frozen window, no 2022+ run. Correction noted on the page: G148's IEF beta -0.65 belongs to M-094 (unsigned), not P7-1; M-095's is +0.08 (full) / +0.22 (2010+).
+- Files: knowledge/studies/2026-12-16_steepener-window-scan/ (plan.md, scan.py, build_page.py, window_scan.html, results/, sandbox_log.jsonl, study.yaml), knowledge/studies/INDEX.md
+- Status: COMPLETE (sandbox read; the verdict is the lead's)
+
 ### 2026-12-16 — RF-TEAM G148: IDEA-097 EDA run (researcher session spare-4, train only)
 - Owner "先开始吧". Ran IDEA-097's EDA exactly as the plan committed before any data (4fc9307d): eleven checks, panels P1/P2/P3/P4/P8, three counted P7 looks; nothing after 2021-12-31. P6 (futures roll yield) not run, a stated deviation (usage).
 - Result: recommend close by the plan's rule. The slope does not trend over 6 months (VR6 0.93, z -0.29). FRED vs ZT/ZN futures correlation 0.876, below the 0.90 the plan required (0.92 monthly). Beta -0.65 on IEF, so the steepener is not level-neutral. The chain's policy part holds: easing was under-priced at 6 of 7 first cuts, and the curve steepened after all 7.
