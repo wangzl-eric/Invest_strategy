@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G154 (researcher session spare-4) — Sharpe and t in every book_chart table; steepener page rebuilt with them
 # 2026-12-16: RF-TEAM G155 (researcher base-book-components) — steepener momentum lookback scan 21-252 sessions, train only: no plateau, clean negative read
 # 2026-12-16: RF-TEAM G151 add-on 2 (researcher session spare-4, CTA theme) — IDEA-102 keep-or-close rule based on hedging the base book (DX148), before any data
 # 2026-12-16: RF-TEAM G151 add-on 1 (researcher session spare-4, CTA theme) — IDEA-102 EDA plan amended to CME settles only (DX146/DX147), before any data
@@ -4550,6 +4551,26 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 
 ## Base book of documented premia (theme base-book, G101, DX107)
 
+### 2026-12-16 — RF-TEAM G154: Sharpe in every chart table (researcher session spare-4, no new data)
+- Owner, by voice, reading the G148 page: "为什么你不计算 Sharpe ratio 呢？".
+- `knowledge.shared.book_chart` v2:
+  - every table under a chart now has Sharpe and t = Sharpe × √years, recomputed from the chosen start;
+  - `BookSpec(excess=True)` marks a book whose returns are already excess (subtracts nothing);
+  - other books subtract `cash` when given (DTB3 by default), or carry a * when no cash was given;
+  - the method line names which books use which;
+  - `book_chart check` refuses a v1 fragment (a table without Sharpe).
+- Steepener page rebuilt from saved results, with the lead's box v2. Every leg is excess. Sharpe:
+
+  | book | 1977-2021 | from 2010-06 |
+  |---|---|---|
+  | M-094 | 0.14 | −0.32 |
+  | M-095 | 0.45 | 0.27 |
+  | M-096 | 0.58 | 0.15 |
+  | M-097 futures (2010-10 on) | 0.03 | — |
+
+  These match the lead's numbers.
+- Files: knowledge/shared/book_chart.py, tests/unit/test_book_chart.py, knowledge/studies/2026-12-16_eda_curve-steepener/{build_page.py, steepener.html}.
+- Status: COMPLETE (PR open, not merged)
 ### 2026-12-16 — RF-TEAM G151 add-on 2: IDEA-102 judged on hedging (researcher session spare-4, no CTA data)
 - Owner DX148 ("Judge on hedging"). The plan's rule is now:
   - the CTA book's mean monthly return in R1's down months, 2011-06 to 2021-12, must be positive;
