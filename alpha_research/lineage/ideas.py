@@ -41,7 +41,7 @@ SOURCE_KINDS = (
         ),
         "论文",
     ),
-    (re.compile(r"owner|DX\d+|主人", re.I), "主人的方向"),
+    (re.compile(r"owner|DX\d+|负责人", re.I), "负责人的方向"),
     (re.compile(r"research brief|idea feed", re.I), "研究简报"),
     (
         re.compile(

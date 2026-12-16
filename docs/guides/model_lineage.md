@@ -35,10 +35,10 @@ is migrated when it is next changed (pre-commit checks new and changed pages onl
 
 Every card in `knowledge/reports/IDEAS.md` has one line right under `*source:*`:
 
-    *inspired by:* [IDEA-095](#idea-095) · M-010 · M-030 · 来源：主人的方向、平台研究 （补记）
+    *inspired by:* [IDEA-095](#idea-095) · M-010 · M-030 · 来源：负责人的方向、平台研究 （补记）
 
 - Cards it grew from, as anchor links; registry models it grew from, as `M-NNN`.
-- The kind of outside source: 论文, 报告摘要, 主人的方向, 研究简报, 平台研究, 研究计划. Never the text of a report.
+- The kind of outside source: 论文, 报告摘要, 负责人的方向, 研究简报, 平台研究, 研究计划. Never the text of a report.
 - `（补记）` ends a line written after the card; `（推断）` follows a link read from another card's related line
   ("the follow-up", "the parent") rather than from this card's own source line.
 
