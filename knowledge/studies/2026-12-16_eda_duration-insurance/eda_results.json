@@ -1,0 +1,359 @@
+[
+  {
+    "check": "sleeve_check",
+    "link": "trace",
+    "implication": "the 10-year and 5-year sleeves agree",
+    "refuted_if": "daily correlation below 0.80",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "corr_10y_5y": 0.918,
+      "days": 14737,
+      "first_day": "1962-01-04"
+    },
+    "note": "daily FRED sleeves, 1963-2021",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "hedge_lost_in_bears",
+    "link": "who",
+    "implication": "in persistent bears, holders lose the bond's hedge of stocks",
+    "refuted_if": "not higher inside",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "corr_in_bears": 0.095,
+      "corr_outside": 0.005,
+      "months_in": 332
+    },
+    "note": "63-session correlation of the sleeve with Mkt-RF at month-ends",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "bear_episodes",
+    "link": "pressure",
+    "implication": "persistent bears exist in the record and are few",
+    "refuted_if": "fewer than 3 independent groups",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "persistent_bears": [
+        [
+          "1963-02",
+          "1966-08",
+          43,
+          1.62
+        ],
+        [
+          "1967-02",
+          "1969-12",
+          35,
+          3.49
+        ],
+        [
+          "1971-11",
+          "1975-09",
+          47,
+          2.59
+        ],
+        [
+          "1977-01",
+          "1980-02",
+          38,
+          6.12
+        ],
+        [
+          "1980-07",
+          "1981-09",
+          15,
+          5.72
+        ],
+        [
+          "1983-03",
+          "1984-05",
+          15,
+          3.73
+        ],
+        [
+          "1986-09",
+          "1987-09",
+          13,
+          2.69
+        ],
+        [
+          "1993-10",
+          "1994-11",
+          14,
+          2.6
+        ],
+        [
+          "1998-10",
+          "2000-01",
+          16,
+          2.07
+        ],
+        [
+          "2003-06",
+          "2006-06",
+          37,
+          1.85
+        ],
+        [
+          "2009-01",
+          "2010-03",
+          15,
+          1.77
+        ],
+        [
+          "2012-08",
+          "2013-12",
+          17,
+          1.46
+        ],
+        [
+          "2016-08",
+          "2018-10",
+          27,
+          1.66
+        ]
+      ],
+      "independent_groups": [
+        "1965-81 secular",
+        "1983",
+        "1986",
+        "1993",
+        "1998",
+        "2003",
+        "2009",
+        "2012",
+        "2016"
+      ],
+      "n_groups": 9
+    },
+    "note": "zigzag 0.75 pp on month-end DGS10; persistent = up leg >= 9 months and >= 1.25 pp",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "trend_in_bears",
+    "link": "trace",
+    "implication": "the sleeve trends in persistent bears and not in bulls",
+    "refuted_if": "VR12 not higher inside",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "inside": {
+        "vr12": 1.6,
+        "z": 2.36,
+        "months": 332
+      },
+      "outside": {
+        "vr12": 1.108,
+        "z": 0.49,
+        "months": 376
+      },
+      "all": {
+        "vr12": 1.123,
+        "z": 0.67,
+        "months": 708
+      },
+      "note": "inside is the bear months joined end to end (a description; the joins add a little noise)"
+    },
+    "note": "monthly unscaled sleeve",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "score_short_in_bears",
+    "link": "trace",
+    "implication": "the score turns down early in a bear and stays down",
+    "refuted_if": "share short below 0.3",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_short_all_bears": 0.44,
+      "by_bear": {
+        "1963-02": {
+          "share_short": 0.47,
+          "months_to_first_short": 8
+        },
+        "1967-02": {
+          "share_short": 0.6,
+          "months_to_first_short": 4
+        },
+        "1971-11": {
+          "share_short": 0.43,
+          "months_to_first_short": 5
+        },
+        "1977-01": {
+          "share_short": 0.47,
+          "months_to_first_short": 12
+        },
+        "1980-07": {
+          "share_short": 0.73,
+          "months_to_first_short": 1
+        },
+        "1983-03": {
+          "share_short": 0.33,
+          "months_to_first_short": 8
+        },
+        "1986-09": {
+          "share_short": 0.31,
+          "months_to_first_short": 8
+        },
+        "1993-10": {
+          "share_short": 0.5,
+          "months_to_first_short": 6
+        },
+        "1998-10": {
+          "share_short": 0.44,
+          "months_to_first_short": 8
+        },
+        "2003-06": {
+          "share_short": 0.35,
+          "months_to_first_short": 3
+        },
+        "2009-01": {
+          "share_short": 0.07,
+          "months_to_first_short": 12
+        },
+        "2012-08": {
+          "share_short": 0.35,
+          "months_to_first_short": 6
+        },
+        "2016-08": {
+          "share_short": 0.48,
+          "months_to_first_short": 5
+        }
+      }
+    },
+    "note": "score at the month-end before each month",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "whipsaw_in_bulls",
+    "link": "failure: choppy bulls",
+    "implication": "the score flips in bulls and ranges",
+    "refuted_if": "\u2014 (a count)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "flips_a_year_in_bears": 6.51,
+      "flips_a_year_outside": 6.35
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "bear_end_reversal",
+    "link": "failure: policy reversal",
+    "implication": "the score stays short past a bear's peak",
+    "refuted_if": "\u2014 (a count)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "1963-02": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0381
+      },
+      "1967-02": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0149
+      },
+      "1971-11": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0388
+      },
+      "1977-01": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0073
+      },
+      "1980-07": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0584
+      },
+      "1983-03": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0105
+      },
+      "1986-09": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0502
+      },
+      "1993-10": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0093
+      },
+      "1998-10": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0217
+      },
+      "2003-06": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0172
+      },
+      "2009-01": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0129
+      },
+      "2012-08": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0258
+      },
+      "2016-08": {
+        "months_short_after_peak": 1,
+        "sleeve_return_over_them": 0.0083
+      }
+    },
+    "note": "consecutive months with S < 0 right after each bear's peak month",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "crash_cost",
+    "link": "failure: equity crash",
+    "implication": "a short side loses in equity crashes",
+    "refuted_if": "\u2014 (a cost to state)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "worst_months": 71,
+      "sleeve_mean_in_worst": 0.002,
+      "sleeve_mean_other": 0.0014,
+      "share_B_short_in_worst": 0.352,
+      "share_B_short_other": 0.268
+    },
+    "note": "worst 10% of Mkt-RF months 1963-2021; B's position from the month-end before",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "short_bears_missed",
+    "link": "failure: short bears",
+    "implication": "the 12-month trend misses short sell-offs",
+    "refuted_if": "\u2014 (context)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_short_in_persistent": 0.44,
+      "share_short_in_short_selloffs": 0.197,
+      "selloff_months": 71
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  }
+]
