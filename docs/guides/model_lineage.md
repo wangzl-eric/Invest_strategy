@@ -74,5 +74,19 @@ colour per kind; later exports leave it to the owner.
 - The vault lives outside the repo and is never committed. The exporter refuses a folder inside the repo and any
   non-empty folder it did not make (it marks its own with `.lineage-vault`), so the owner's other vaults are never
   touched.
-- Each export rewrites its notes and removes the notes of models or cards that are gone.
+- Each export rewrites its notes and removes the notes of models, cards or studies that are gone.
+
+**Studies and reports (G152, owner by voice 2026-12-16: every new idea or result, and the report index, in Obsidian).**
+The export also writes:
+
+- `研究/`: one note per study folder, read from its `study.yaml`: question, kind, status, verdict, next step, data cutoff,
+  date, its report and pages as GitHub links, the cards it names and the models whose `studies:` name it. Cards and models
+  link back to it. Tags `study`, `study/<kind>`, `studystatus/<status>`.
+- `报告索引.md`: every owner page (html under `knowledge/studies` and `docs`) and `report*.md`, newest first, with date,
+  title, study and cards; and, when `--digests DIR` is given, the research lead's daily digests in that folder (read only,
+  outside the repo, linked as local files). `make lineage` passes `~/.claude/research-lead/team/digests`.
+- New colour groups (`study`, `report`) are added to `.obsidian/graph.json` once; a group the owner removed is not added
+  again (`.lineage-graph` records what was offered).
+
+Run `make lineage` after a new card, study or page lands, so the vault shows it.
 - Once: open Obsidian, choose "Open folder as vault", pick `~/PA Investment/研究谱系`, then open the graph view.

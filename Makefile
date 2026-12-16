@@ -97,6 +97,8 @@ brain-check:  ## Assert index matches markdown + both integrity checkers
 brain-triage:  ## List captures awaiting triage
 	python3 scripts/triage_inbox.py list
 
+DIGESTS ?= $(HOME)/.claude/research-lead/team/digests
+
 lineage:  ## Model lineage (G146): check the registry and cards, then write the Obsidian vault (~/PA Investment/研究谱系)
 	PYTHONPATH=. python -m alpha_research.lineage check
-	PYTHONPATH=. python -m alpha_research.lineage export $(if $(VAULT),--vault "$(VAULT)",)
+	PYTHONPATH=. python -m alpha_research.lineage export $(if $(VAULT),--vault "$(VAULT)",) --digests "$(DIGESTS)"

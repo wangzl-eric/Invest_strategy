@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G152 (researcher env-arm64) — the Obsidian export adds one note per study and a report index (pages, reports, the lead's digests)
 # 2026-12-16: RF-TEAM G146 (researcher env-arm64) — model lineage registry (52 models, parents, cards), an inspired-by line on all 94 IDEAS cards (backfilled), Obsidian export; book_chart curves carry a registry id
 # 2026-12-16: RF-TEAM G145 (researcher base-book-components) — commodity futures curves: the commodity ETFs lost to contango and near-zero bills, not to falling prices (2010-06 to 2021-12, descriptive)
 # 2026-12-16: RF-TEAM G147 (researcher session spare-4, theme base-book) — literature on Treasury strategies that are not outright duration; cards IDEA-097 (steepener momentum, DV01-neutral) and IDEA-098 (bond carry and trend across countries); IDEA-097's EDA plan committed before any data
@@ -4619,6 +4620,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   results/holdout.json, results/holdout_daily.csv.gz, sandbox_log.jsonl, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-095),
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
+
+### 2026-12-16 — RF-TEAM G152: studies and the report index in the Obsidian map (researcher env-arm64)
+- Owner by voice: every new idea or result, and the report index, recorded in Obsidian. `python -m alpha_research.lineage export` now writes 研究/ (one note per study.yaml, linked both ways to cards and models) and 报告索引 (owner pages and report*.md, newest first; the lead's digests with --digests).
+- Files: alpha_research/lineage/studies.py, export.py, __main__.py; Makefile; CLAUDE.md; docs/guides/model_lineage.md; tests/unit/test_lineage.py.
+- Status: IN PROGRESS (PR open, not merged)
 
 ### 2026-12-16 — RF-TEAM G146: model lineage registry, inspired-by lines, Obsidian map (researcher env-arm64)
 - Why: the owner, by voice, could not tell which model a page tests; asked for parent/child of every model and which idea inspired which, as an Obsidian mind map. Plan by the lead, owner "按建议做".
