@@ -128,7 +128,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 `2026-12-16_eda_duration-direction` · active · data to 2021-12-31
 
-- **Question**: Do the 10-year's trend, the 2-year against fed funds and the inflation regime set the sign of duration, long or short, across the six rising-rate periods of the training years, and does a long-or-short duration family improve the R1 book (train only, to 2021-12-31)?
+- **Question**: Do IEF's trend, the 2-year against fed funds and the inflation regime set the sign of duration, long or short (shorts in futures or -1x inverse ETFs), across the four rising-rate periods of 2008-2021, and does a long-or-short duration family improve the R1 book (nothing after 2021-12-31)?
 - **Verdict**: —
 - **Next step**: the plan is committed before any data; the lead decides when the EDA runs
 

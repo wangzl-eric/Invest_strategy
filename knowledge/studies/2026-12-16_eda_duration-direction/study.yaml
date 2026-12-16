@@ -1,7 +1,7 @@
 id: 2026-12-16_eda_duration-direction
 date: 2026-12-16
 title: "EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)"
-question: "Do the 10-year's trend, the 2-year against fed funds and the inflation regime set the sign of duration, long or short, across the six rising-rate periods of the training years, and does a long-or-short duration family improve the R1 book (train only, to 2021-12-31)?"
+question: "Do IEF's trend, the 2-year against fed funds and the inflation regime set the sign of duration, long or short (shorts in futures or -1x inverse ETFs), across the four rising-rate periods of 2008-2021, and does a long-or-short duration family improve the R1 book (nothing after 2021-12-31)?"
 status: active
 kind: eda
 card: IDEA-101
