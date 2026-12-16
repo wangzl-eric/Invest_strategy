@@ -183,7 +183,7 @@ All runs are on G144's code path. The R1 rebuild matches `ladder_daily` at its 8
 Recommendation: close
 Reason: The trace link fails: IEF's excess returns do not trend over 12 months in 2008-2021 (VR12 0.95), and all three counted looks have a negative IC (P7-1 −0.067, P7-2 −0.116, P7-3 −0.042). As an overlay on R1's duration module, long/flat and long/short both lower Sharpe by 2.7 and 3.2 SE and deepen the max drawdown, at every trend lookback from 6 to 18 months, below the median of random directions; the guard fails (2 of 4 periods).
 Concluded: 2026-12-16
-Lead decision: pending
+Lead decision: close (lead, 2026-12-16, DX54)
 
 ## 9. Failure review
 
