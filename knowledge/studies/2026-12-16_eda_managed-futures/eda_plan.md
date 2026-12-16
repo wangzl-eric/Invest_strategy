@@ -34,6 +34,12 @@ is the textbook's (Carver 2015; pysystemtrade defaults), fixed here before any p
 > - §6 gives its false-pass rate and power, computed from R1's recorded returns and simulated CTA returns, not from CTA
 >   data.
 
+> **Amendment 3, 2026-12-17 ~01:10, before any CTA data was read** (lead goal G161). The owner asked which arm of the
+> base book loses most. A re-read of G120's sleeves (2005-09 to 2021) puts commodities first in the book's 74 down months
+> (−27.3 pp), and the COMMOD module alone has Sharpe −0.22 and max drawdown −66%. §2c adds a descriptive, uncounted
+> side-by-side of the CTA's commodity sub-book and the base book's commodity sleeve. It changes no look, no rule and no
+> threshold.
+
 ## 0. Objects and definitions
 
 **Universe (the only one, DX147):** CME settle chains `databento/futures_chain/cme/1d` and `cme_ext/1d`, signed off WARN.
@@ -174,6 +180,29 @@ P1 lists which pairs exist under these codes. For each pair:
 
 This section feeds no look, no book and no recommendation. It says whether pysystemtrade could later serve a separate
 test of its own, as a whole vendor, never spliced.
+
+## 2c. The CTA's commodity sub-book beside the base book's commodity sleeve (amendment 3; descriptive, uncounted)
+
+**Two books, shown side by side, never merged into one book.** They come from two vendors: CME settles for the CTA, ETF
+total returns for the base book (DX146).
+- **CTA commodity sub-book:**
+  - the combined forecast of §0 on the energy, metals and agriculture roots only, with the same construction;
+  - risk budget 0.10 × 1/3 per class × 1/live roots in the class;
+  - the same costs, scaled ex ante to 10% volatility ($0.10/\hat\sigma_{63}$ at each month-end, held the next month).
+- **Base book's commodity sleeve:**
+  - the COMMOD module stream, `../2026-12-16_module-profiles/results/streams.csv.gz` (G143, a recorded result);
+  - shown as recorded, and also scaled ex ante to 10% the same way, so the two are on one scale.
+- **Cross-check of the base-book side:**
+  - the `none|commodity` sleeve contribution in `../2026-12-12_base_book_components/results/sleeve_contributions.csv.gz`
+    (G120), on its own scale;
+  - monthly correlation with COMMOD, and the share of months with the same sign.
+- **Report**, each row for both books, months from the book start to 2021-12:
+  - mean monthly return in R1's down months;
+  - mean monthly return, Sharpe and max drawdown over the whole window;
+  - return and max drawdown over the oil collapse, 2014-06 to 2016-02;
+  - the monthly correlation of the two books.
+- **No recommendation rests on §2c.** It answers the owner's question: does a long/short commodity book lose where the
+  long-only sleeve loses?
 
 ## 3. Standard panels
 
