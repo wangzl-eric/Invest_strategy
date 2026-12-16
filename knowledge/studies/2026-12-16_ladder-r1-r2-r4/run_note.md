@@ -53,3 +53,31 @@ Steps 1-5 run through the bench's daily loop (costs as the books; leverage pays 
 - **Counting.** Three trials (R1, R2, R4), each in `sandbox_log.jsonl` with `"trial": true`. The chosen rung's deflated Sharpe uses n = 3.
 
 Nothing after 2021-12-31 is read.
+
+## Addendum, 2026-12-16 ~11:50: R3 and R5 (scope change, owner "所有都跑了"), committed before they run
+
+The R1, R2 and R4 results (11:21) are already known. The points below cover only what R3 and R5 need, plus the ladder walk now that every rung runs. They are written to follow the plan's text, not the results.
+
+- **STRESS.** The VIX alarm (step 5 above) is on in every rung: R1, R2, R3 and R5 run it inside the daily loop, and R4 takes R2's book with it.
+- **R3 (static, no placebo).**
+  - $w_j = w^{(2)}_j\,[1 + 0.1(\widehat{SR}_j-\overline{SR})]$, floored at 0 and renormalised to sum 1.
+  - $\widehat{SR}_j$ is the annualised Sharpe of family $j$'s ex-ante daily stream over the expanding window, from its first value to the last session of year $y-1$.
+  - $s$ = 0.1 is the plan's "10% of the raw tilt".
+- **R5 (dynamic).**
+  - **Timing.** R2's weights times $g_j(z_t;\theta_j) = \mathrm{clip}(1 + \theta_{j1} d_{a(j),t} + \theta_{j2} d_{b(j),t},\,0,\,2)$. Here $d$ is a 1/0 regime state of `alpha_research/signals/regimes.py` at the month-end close (clock 2021-12-31; NaN counts as 0).
+  - **Two states per family,** fixed by the economic link:
+    - EQ: `equity_drawdown`, `vol_spike`;
+    - DURATION: `rates_rising`, `stock_bond_corr_positive`;
+    - CREDIT: `equity_drawdown`, `vol_spike`;
+    - COMMOD: `equity_drawdown`, `bear_rebound`;
+    - GOLD: `rates_rising`, `stock_bond_corr_positive`.
+
+    That is the plan's five proxies and 10 parameters.
+  - **Inner loop.** For test year $y$, each $\theta_j$ is picked from the grid $\{-0.5, 0, 0.5\}^2$. The pick maximises the Sharpe of family $j$'s monthly timed excess return (state at month-end $m$, return in month $m+1$) over all months to December $y-1$. Ties go to the smaller $|\theta|$.
+  - **Common pipeline.** Then level, gross limit, trend score, STRESS and tiers, exactly as R1 and R2.
+- **R5 placebo.**
+  - Draw 200 block-bootstrap copies (blocks of 63 sessions, seed 1) of the daily regime frame, all five columns together. For each copy, θ is refitted year by year and the book is rebuilt.
+  - Real and copies are read on the same fast path: month-end weights after level, gross limit and score, held one month, times ETF excess returns, with no tiers and no STRESS.
+  - The gain is measured against R2 on that path, because R5 is R2 plus timing. The real gain must exceed the copies' 95th percentile.
+- **Ladder walk.** Rungs are taken in order R2, R3, R4, R5. A rung is chosen only if it passes the promotion rule over the rung below it (R2 over R1, R3 over R2, R4 over R3, R5 over R4) **and** over the rung chosen so far. A dynamic rung must also pass its placebo. R4 against R2 and R5 against R2 are shown for information.
+- **Counting.** Five trials (R1 to R5). The chosen rung's deflated Sharpe uses n = 5. Re-running R1, R2 and R4 in the same script is logged as a re-run, not as a new trial.
