@@ -1,0 +1,29 @@
+# 2026-12-16: created by researcher base-book-components (lead goal G145). Descriptive: no trial, no predictive look.
+id: 2026-12-16_commodity-curves
+date: 2026-12-16
+title: "商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱"
+question: "Over 2010-06 to 2021-12, how much of USO, CPER, DBA and GSG's return came from the front-month price, the roll (contango or backwardation), the bills behind the futures, and fees?"
+status: active
+kind: study
+data_cutoff: 2021-12-31
+inputs:
+  - name: CME daily settlements, energy, metals, grains
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: CME daily settlements, Brent, heating oil, gasoline, KC wheat, livestock
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: Sugar, coffee, cocoa, cotton (held and next contract)
+    dataset: pysystemtrade/futures_chain/pst/native
+    check: signed-off
+    note: "softs are not in the CME chains; the ICE pull starts 2018-12 with closes only"
+  - name: USO, CPER, DBA, GSG daily total returns
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: 3-month bill rate (DTB3)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: plan.md
+ideas: []
+verdict: ""
+next_step: "run the decomposition (plan.md) and write the page"

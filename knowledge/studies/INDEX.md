@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
+| [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | active | 2021-12-31 | [plan.md](2026-12-16_commodity-curves/plan.md) | — |
 | [The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)](2026-12-16_eda_modular-book/) | 2026-12-16 | complete | 2021-12-31 | [modular.html](2026-12-16_eda_modular-book/modular.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | complete | 2025-09-30 | [best_book.html](2026-12-15_eda_best-book/best_book.html) | [IDEA-095](../reports/IDEAS.md#idea-095) |
@@ -75,6 +76,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Input | From | Check |
 |---|---|---|
 | books (owner's PDFs, pages cited) and papers (read on the web, section cited) listed in reading_list.md | reading_list.md | spot-checked — no market data; one check on made-up numbers (lw_target_check.py) |
+
+## 商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱
+
+`2026-12-16_commodity-curves` · active · data to 2021-12-31
+
+- **Question**: Over 2010-06 to 2021-12, how much of USO, CPER, DBA and GSG's return came from the front-month price, the roll (contango or backwardation), the bills behind the futures, and fees?
+- **Verdict**: —
+- **Next step**: run the decomposition (plan.md) and write the page
+
+| Input | From | Check |
+|---|---|---|
+| CME daily settlements, energy, metals, grains | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME daily settlements, Brent, heating oil, gasoline, KC wheat, livestock | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| Sugar, coffee, cocoa, cotton (held and next contract) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — softs are not in the CME chains; the ICE pull starts 2018-12 with closes only |
+| USO, CPER, DBA, GSG daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
+| 3-month bill rate (DTB3) | lake `fred/macro/global/native` | signed-off |
 
 ## The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)
 
