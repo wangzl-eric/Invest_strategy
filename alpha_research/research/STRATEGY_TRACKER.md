@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G145 (researcher base-book-components) — commodity futures curves: the commodity ETFs lost to contango and near-zero bills, not to falling prices (2010-06 to 2021-12, descriptive)
 # 2026-12-16: RF-TEAM G142 (researcher session spare-4, theme base-book) — IDEA-096 modules: plan of the allocator ladder R0-R5 before any data, and R0 on training years (recorded R² 0.992, candidate 0.983, line 0.95)
 # 2026-12-16: RF-TEAM G141 (researcher session spare-4, theme base-book) — the base book split into ten signals with an economic meaning, training years only: 5 to 6 independent bets (6.5 effective); the pre-registered rebuild test fails for both books (R² 0.21 and -0.82, line 0.90) because the plan put volatility timing in both books; premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90 (post hoc); the candidate's limits after the score are the rest; no trial, nothing after 2021-12-31 read
 # 2026-12-16: RF-TEAM G140 (researcher ml-lit-basis, theme base-book) — literature review of the allocator across 5-10 signals: static equal risk with shrinkage, no return-timing rule beats it after costs in the checked sources; a ladder of allocators and a test design; two small flags in alpha_research/portfolio/ (ic_weighted shrinkage, Ledoit-Wolf target); no data run, no trial
@@ -4614,6 +4615,24 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   results/holdout.json, results/holdout_daily.csv.gz, sandbox_log.jsonl, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-095),
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
+
+### 2026-12-16 — RF-TEAM G145: why the commodity module earned about nothing, the futures curve split (researcher base-book-components)
+- Owner by voice, relayed by the lead: "从零八年到二零二零年几乎就没怎么赚钱…是因为这个商品期货的 curve 是 backwardation". Tested which. Descriptive study, no trial, every run logged (looks.jsonl). Plan pushed before the decomposition (4ffecaed).
+- Each fund's daily log return was split into four parts: front-month price, roll (old over new contract on roll days), bills (DTB3) and fees and other. The CME chains (signed off) run 2010-06-07 to 2021-12-31; the softs come from pysystemtrade. DBA and GSG are approximated by NNLS style weights on weekly excess returns (R² 0.95, 0.96; GSG 58% energy).
+- Result, % a year, 2010-06 to 2021-12:
+
+  | Fund | Total | Front-month price | Roll | Bills |
+  |---|---|---|---|---|
+  | USO | −13.6 | +0.4 | −11.6 | +0.5 |
+  | GSG | −3.9 | +1.7 | −5.2 | +0.5 |
+  | DBA | −1.1 | +2.8 | −4.0 | +0.5 |
+  | CPER (from 2011-11) | +0.8 | +4.7 | −2.1 | +0.6 |
+
+- So it was contango (the opposite of the owner's guess) plus zero rates: bills paid 0.5% a year, against 3.3% in 2000-2007.
+- Share of sessions in contango: WTI 72%, copper 87%, corn 83%, gold 98%. The costliest stretches were 2015-2016 (USO roll −28.6% a year) and 2020.
+- Observed, not tested: a curve rule for the commodity module (hold a root only when it is not in contango) differs from IDEA-067 (cross-sectional carry, G64/G66) and needs a card, an EDA and a live curve source, since the CME data stop in late October 2026. Gold's contango is about the rate (0.3-2.7% a year); GLD does not roll.
+- Files: `knowledge/studies/2026-12-16_commodity-curves/` (plan.md, curves.py, build_page.py, commodity_curves.html, results/, looks.jsonl, study.yaml), `knowledge/studies/INDEX.md`
+- Status: COMPLETE (study level; PR open, not merged)
 
 ### 2026-12-16 — RF-TEAM G142: IDEA-096 modules, the allocator ladder plan, and R0 (researcher session spare-4, train only)
 - Plan committed before any data (27980a9e, 09:07 SGT): economic chain per family, five failure tests, TERM and TIPS merged into one DURATION family, overlays TREND / STRESS / DD, VOLT at zero, ladder R0-R5 from G140 with the 2-SE promotion rule, placebos, walk-forward 2010-2021, R0 pass line R² ≥ 0.95.

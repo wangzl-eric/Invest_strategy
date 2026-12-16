@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
-| [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | active | 2021-12-31 | [plan.md](2026-12-16_commodity-curves/plan.md) | — |
+| [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |
 | [The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)](2026-12-16_eda_modular-book/) | 2026-12-16 | complete | 2021-12-31 | [modular.html](2026-12-16_eda_modular-book/modular.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | complete | 2025-09-30 | [best_book.html](2026-12-15_eda_best-book/best_book.html) | [IDEA-095](../reports/IDEAS.md#idea-095) |
@@ -79,11 +79,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## 商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱
 
-`2026-12-16_commodity-curves` · active · data to 2021-12-31
+`2026-12-16_commodity-curves` · complete · data to 2021-12-31
 
 - **Question**: Over 2010-06 to 2021-12, how much of USO, CPER, DBA and GSG's return came from the front-month price, the roll (contango or backwardation), the bills behind the futures, and fees?
-- **Verdict**: —
-- **Next step**: run the decomposition (plan.md) and write the page
+- **Verdict**: Contango, not backwardation, plus near-zero bills. From 2010-06 to 2021-12 the front-month price rose in all four funds (USO +0.4% a year, GSG +1.7%, DBA +2.8%, CPER +4.7% from 2011-11); the roll took more (USO -11.6% a year, GSG -5.2%, DBA -4.0%, CPER -2.1%) and bills paid 0.5% a year against 3.3% in 2000-2007. Totals: USO -13.6% a year, GSG -3.9%, DBA -1.1%, CPER +0.8%. Contango on 72% of WTI sessions, 87% copper, 83% corn, 98% gold; the costliest stretches were 2015-2016 and 2020. Descriptive, no trial; DBA and GSG by fitted weights (R2 0.95, 0.96).
+- **Next step**: the lead decides whether a curve rule for the base book's commodity module (hold a root only when its curve is not in contango) becomes a card and an EDA; it needs a live curve source first (CME data stop in late October 2026). 2005-2010 can be added from pysystemtrade if wanted.
 
 | Input | From | Check |
 |---|---|---|

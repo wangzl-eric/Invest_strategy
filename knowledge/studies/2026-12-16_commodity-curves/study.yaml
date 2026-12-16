@@ -3,7 +3,7 @@ id: 2026-12-16_commodity-curves
 date: 2026-12-16
 title: "商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱"
 question: "Over 2010-06 to 2021-12, how much of USO, CPER, DBA and GSG's return came from the front-month price, the roll (contango or backwardation), the bills behind the futures, and fees?"
-status: active
+status: complete
 kind: study
 data_cutoff: 2021-12-31
 inputs:
@@ -23,7 +23,7 @@ inputs:
   - name: 3-month bill rate (DTB3)
     dataset: fred/macro/global/native
     check: signed-off
-report: plan.md
+report: commodity_curves.html
 ideas: []
-verdict: ""
-next_step: "run the decomposition (plan.md) and write the page"
+verdict: "Contango, not backwardation, plus near-zero bills. From 2010-06 to 2021-12 the front-month price rose in all four funds (USO +0.4% a year, GSG +1.7%, DBA +2.8%, CPER +4.7% from 2011-11); the roll took more (USO -11.6% a year, GSG -5.2%, DBA -4.0%, CPER -2.1%) and bills paid 0.5% a year against 3.3% in 2000-2007. Totals: USO -13.6% a year, GSG -3.9%, DBA -1.1%, CPER +0.8%. Contango on 72% of WTI sessions, 87% copper, 83% corn, 98% gold; the costliest stretches were 2015-2016 and 2020. Descriptive, no trial; DBA and GSG by fitted weights (R2 0.95, 0.96)."
+next_step: "the lead decides whether a curve rule for the base book's commodity module (hold a root only when its curve is not in contango) becomes a card and an EDA; it needs a live curve source first (CME data stop in late October 2026). 2005-2010 can be added from pysystemtrade if wanted."
