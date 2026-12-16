@@ -1,0 +1,16 @@
+{
+ "months": 127,
+ "r1_down_months": 57,
+ "block": 5,
+ "draws": 2000,
+ "sims": 4000,
+ "alpha": 0.1,
+ "null: no premium, no hedge": 0.11,
+ "premium only, Sharpe 0.15": 0.19,
+ "premium only, Sharpe 0.3": 0.28,
+ "hedge +0.25% a month in R1 down months": 0.29,
+ "hedge +0.50% a month in R1 down months": 0.543,
+ "hedge +0.75% a month in R1 down months": 0.753,
+ "hedge +1.00% a month in R1 down months": 0.904,
+ "hedge +0.50% plus premium Sharpe 0.3": 0.745
+}

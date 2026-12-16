@@ -14,8 +14,12 @@ fragment with
   3. what one chosen book holds, as a stacked area by sleeve (% of capital; the gross line
      shows leverage above 100%; hover lists the five largest ETFs that week);
 * a table under the figure, recomputed in the browser for the chosen start: total return,
-  return a year, volatility, max drawdown, Calmar, worst month, and Sharpe over cash when cash
-  returns are given.
+  return a year, volatility, max drawdown, Calmar, worst month, Sharpe and its t (Sharpe x
+  sqrt years). From v2 (G154, 2026-12-16; the owner: "为什么你不计算 Sharpe ratio 呢？") every
+  table has Sharpe: over cash for a total-return book when ``cash`` is given, over nothing for a
+  book whose returns are already excess (``BookSpec(excess=True)``: a long/short leg, a futures
+  book), and over nothing, marked "未扣现金", for a total-return book drawn without cash. The
+  method line under the table names which books use which.
 
 Every book has a Chinese name that says what it is, never only a rank or a code
 (:class:`BookSpec` refuses "第一名", "候选主角", "B2" and the like), and from G146 (2026-12-16) it
@@ -62,9 +66,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
-VERSION = "v1"
+VERSION = "v2"  # v2 (G154): Sharpe and t in every table
 MARKER = f'data-book-chart="{VERSION}"'
-MARKER_RE = re.compile(r"data-book-chart=[\"']v\d+[\"']")
+MARKER_RE = re.compile(r"data-book-chart=[\"']v(\d+)[\"']")
 
 SLEEVES: Dict[str, Tuple[str, str]] = {
     "equity": ("股票", "#2f6fd0"),
@@ -119,6 +123,8 @@ class BookSpec:
     "示例" instead (G146). ``desc`` is
     one line on how it is built. ``main`` draws it thickest; give references ``dash="dash"``
     or a grey colour. ``holds``, ``differs`` and ``extra`` feed :func:`books_table`.
+    ``excess=True``: the returns are already excess returns (a long/short or DV01-neutral leg, a
+    futures book, which is funded by its margin), so the table's Sharpe subtracts nothing.
     """
 
     name: str
@@ -130,6 +136,7 @@ class BookSpec:
     holds: str = ""
     differs: str = ""
     extra: Dict[str, str] = field(default_factory=dict)
+    excess: bool = False
 
     def __post_init__(self) -> None:
         bare = _MODEL_ID.sub("", self.name.strip())
@@ -216,12 +223,13 @@ def drawdown(growth):
 TRADING_DAYS = 252
 
 
-def stats(growth, cash=None) -> "Any":
+def stats(growth, cash=None, excess: Iterable[str] = ()) -> "Any":
     """The table under the figure, from DAILY growth already rebased: total return, return a
     year (compound, calendar years), volatility a year (daily standard deviation x sqrt 252),
     max drawdown (daily), Calmar, worst month (daily returns compounded within each calendar
-    month; the first month from the start day), Sharpe over cash (daily excess returns, mean x
-    252 over standard deviation x sqrt 252). Mirrors the page's JS."""
+    month; the first month from the start day), Sharpe (daily returns less cash, mean x 252
+    over standard deviation x sqrt 252; nothing is subtracted for the columns in ``excess`` or
+    when ``cash`` is None) and t = Sharpe x sqrt(years). Mirrors the page's JS."""
     import numpy as np
     import pandas as pd
 
@@ -245,13 +253,50 @@ def stats(growth, cash=None) -> "Any":
             "calmar": cagr / -mdd if mdd < 0 else float("nan"),
             "worst_month": float(months[col].min()),
         }
-        if cash is not None:
-            ex = r[col] - cash.pct_change(fill_method=None).iloc[1:]
-            row["sharpe"] = float(
-                ex.mean() * TRADING_DAYS / (ex.std(ddof=1) * np.sqrt(TRADING_DAYS))
-            )
+        ex = r[col]
+        if cash is not None and col not in set(excess):
+            ex = ex - cash.pct_change(fill_method=None).iloc[1:]
+        row["sharpe"] = float(
+            ex.mean() * TRADING_DAYS / (ex.std(ddof=1) * np.sqrt(TRADING_DAYS))
+        )
+        row["sharpe_t"] = row["sharpe"] * np.sqrt(years)
         rows[col] = row
     return pd.DataFrame(rows).T
+
+
+def sharpe_basis(spec: BookSpec, has_cash: bool) -> str:
+    """What the table's Sharpe subtracts for a book: "excess" (nothing: already excess), "cash"
+    (the cash series), "raw" (nothing, though it is a total return: no cash was given).
+    """
+    if spec.excess:
+        return "excess"
+    return "cash" if has_cash else "raw"
+
+
+def sharpe_note(
+    specs: Mapping[str, BookSpec], keys: Sequence[str], has_cash: bool, cash_name: str
+) -> str:
+    """The method line's Sharpe part, naming which books use which basis."""
+    groups: Dict[str, List[str]] = {"excess": [], "cash": [], "raw": []}
+    for k in keys:
+        groups[sharpe_basis(specs[k], has_cash)].append(specs[k].name)
+    words = {
+        "excess": "本身就是超额收益（多空或期货，资金成本已在里面），不扣现金",
+        "cash": f"扣{cash_name}",
+        "raw": "没给现金收益，未扣现金，所以偏高（约高 现金利率 ÷ 波动）",
+    }
+    parts = []
+    for basis in ("cash", "excess", "raw"):
+        names = groups[basis]
+        if not names:
+            continue
+        who = "所有账" if len(names) == len(keys) else "、".join(names)
+        parts.append(f"{who}：{words[basis]}")
+    return (
+        "；夏普 = 每日收益（减去下面说的基准）的平均 × 252，除以它的标准差 × √252（"
+        + "；".join(parts)
+        + "）；t = 夏普 × √年数（从起点算），粗读 |t| ≥ 2 才算明显不是 0，没有计自相关"
+    )
 
 
 # --------------------------------------------------------------------------- page parts
@@ -345,6 +390,7 @@ def payload(
                 "key": k,
                 "name": specs[k].name,
                 "desc": specs[k].desc,
+                "sharpe": sharpe_basis(specs[k], cash is not None),
                 "y": _round(pts[k].tolist()),
                 "line": {
                     "color": specs[k].color,
@@ -440,7 +486,7 @@ _CORE_JS = r"""
 var BookChartCore=(function(){
 function startIndex(dates,s){var i=0;for(var j=0;j<dates.length;j++){if(dates[j]<s)i=j;else break;}return i;}
 function days(a,b){return (Date.parse(b)-Date.parse(a))/864e5;}
-function stats(dates,y,cash,i){
+function stats(dates,y,cash,i,basis){
   var x=dates.slice(i),g=y.slice(i).map(function(v){return v/y[i];}),n=g.length,yrs=days(x[0],x[n-1])/365.25,ppy=252;
   var r=[],pk=g[0],dd=0,j;for(j=1;j<n;j++){r.push(g[j]/g[j-1]-1);pk=Math.max(pk,g[j]);dd=Math.min(dd,g[j]/pk-1);}
   function mean(a){return a.reduce(function(s,v){return s+v;},0)/a.length;}
@@ -448,7 +494,8 @@ function stats(dates,y,cash,i){
   var cagr=Math.pow(g[n-1],1/yrs)-1,worst=Infinity,prev=g[0];
   for(j=0;j<n;j++){if(j===n-1||x[j+1].slice(0,7)!==x[j].slice(0,7)){worst=Math.min(worst,g[j]/prev-1);prev=g[j];}}
   var out={total:g[n-1]-1,cagr:cagr,vol:sd(r)*Math.sqrt(ppy),max_dd:dd,calmar:dd<0?cagr/-dd:NaN,worst_month:worst,ppy:ppy};
-  if(cash){var c=cash.slice(i),ex=[];for(j=1;j<n;j++)ex.push(r[j-1]-(c[j]/c[j-1]-1));out.sharpe=mean(ex)*ppy/(sd(ex)*Math.sqrt(ppy));}
+  var ex=r;if(cash&&basis!=='excess'){var c=cash.slice(i);ex=[];for(j=1;j<n;j++)ex.push(r[j-1]-(c[j]/c[j-1]-1));}
+  out.sharpe=mean(ex)*ppy/(sd(ex)*Math.sqrt(ppy));out.sharpe_t=out.sharpe*Math.sqrt(yrs);
   return out;}
 function rebased(y,i){return y.slice(i).map(function(v){return v==null?null:v/y[i];});}
 function drawdown(g){var pk=-Infinity;return g.map(function(v){pk=Math.max(pk,v);return v/pk-1;});}
@@ -498,9 +545,9 @@ function draw(s,kept){
   if(H){L.yaxis3={domain:[0,0.26],title:{text:NARROW?'持仓':'持仓（% 资本）'},ticksuffix:'%',gridcolor:'#eee'};
     L.legend2=NARROW?{orientation:'h',x:0,y:-0.05,yanchor:'top',maxheight:0.16,title:{text:'持仓：'}}:{x:1.01,xanchor:'left',y:0.3,yanchor:'top',maxheight:0.36,title:{text:HV==='sleeve'?'持仓类别':'持仓基金'}};}
   Plotly.react(ID+'_fig',tr,L,CFG);
-  var t='<table class="bc-table"><thead><tr><th>账本</th><th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th>'+(D.cash?'<th>夏普（超额现金）</th>':'')+'</tr></thead><tbody>';
-  D.books.forEach(function(b){var q=C.stats(D.dates,b.y,D.cash,i);
-    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+'</td><td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td>'+(D.cash?'<td>'+q.sharpe.toFixed(2)+'</td>':'')+'</tr>';});
+  var t='<table class="bc-table"><thead><tr><th>账本</th><th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th></tr></thead><tbody>';
+  D.books.forEach(function(b){var q=C.stats(D.dates,b.y,D.cash,i,b.sharpe);
+    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+'</td><td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td></tr>';});
   document.getElementById(ID+'_tab').innerHTML=t+'</tbody></table>';
   document.getElementById(ID+'_from').textContent=x[0];
   document.getElementById(ID+'_start').value=s<D.dates[0]?D.dates[0]:s;}
@@ -543,6 +590,7 @@ def book_chart(
     marks: Sequence[Tuple[str, str]] = (),
     presets: Optional[Sequence[Tuple[str, str]]] = None,
     cash=None,
+    cash_name: str = "3 个月国库券（DTB3，按发布日）",
     freq: Optional[str] = None,
     holdings_view: Optional[str] = None,
     element_id: str = "bc1",
@@ -559,7 +607,9 @@ def book_chart(
     ``etf_labels.yaml`` (the research universe); ``labels`` and ``sleeves`` add or override
     (sleeve one of :data:`SLEEVES`, unknown: other). An ETF without a label is drawn under its
     code with a warning. ``marks``: (date, label) vertical lines. ``presets``: (button label, date); by
-    default 全程 and one button per mark. ``cash``: daily cash returns, adds Sharpe over cash.
+    default 全程 and one button per mark. ``cash``: daily cash returns, which the table's Sharpe
+    subtracts from every book not marked ``BookSpec(excess=True)``; ``cash_name`` names it in the
+    method line. Without cash a total-return book's Sharpe is over nothing and carries a *.
     ``holdings_view``: the holdings view the chart opens in, "sleeve" (按类别) or "ticker" (按基金); by default
     按类别, or 按基金 when the holdings fill one sleeve only (then the switch is hidden: one block says nothing).
     Plotly.js is not included: put :func:`plotly_script` once in the page.
@@ -629,7 +679,7 @@ def book_chart(
 <p class="bc-note">上：每本账 1 元的增长（线性刻度）；中：从最高点跌下来多少{hold}。{when}；起点取所选日期之前的最后一个交易日，从它的收盘记为 1。</p>
 <p class="bc-cap">{_html.escape(table_label)}　{_html.escape(fig_label)}里每本账的数字，从 <span id="{element_id}_from"></span> 到 {last}（跟着起点变）</p>
 <div class="bc-scroll" id="{element_id}_tab"></div>
-<p class="bc-note">按日算：每年 = 年化复合收益（按日历年）；每年波动 = 日收益的标准差 × √252；最大回撤按每日收盘；卡玛 = 每年收益除以最大回撤；最差月份 = 每个自然月内的日收益连乘（第一个月从起点算）{'；夏普 = 每日比现金多赚的平均 × 252，除以它的标准差 × √252' if cash is not None else ''}。</p>
+<p class="bc-note">按日算：每年 = 年化复合收益（按日历年）；每年波动 = 日收益的标准差 × √252；最大回撤按每日收盘；卡玛 = 每年收益除以最大回撤；最差月份 = 每个自然月内的日收益连乘（第一个月从起点算）{_html.escape(sharpe_note(specs, list(returns.columns), cash is not None, cash_name))}{'；带 * 的夏普未扣现金' if any(b["sharpe"] == "raw" for b in data["books"]) else ''}。</p>
 <script>{_CORE_JS}{script}</script></div>"""
 
 
@@ -712,7 +762,10 @@ def curve_names(text: str) -> List[str]:
 def check_page(path: Path) -> Optional[str]:
     """None if the page is fine, else why it is refused."""
     text = path.read_text(encoding="utf-8", errors="replace")
-    if MARKER_RE.search(text):
+    found = MARKER_RE.search(text)
+    if found:
+        if int(found.group(1)) < 2:
+            return "a book_chart table without Sharpe (built before v2, G154)"
         bad = [n for n in curve_names(text) if model_problem(n)]
         if bad:
             return f"curves without a model id from the lineage registry ({', '.join(repr(b[:40]) for b in bad[:3])})"
@@ -737,6 +790,8 @@ def check(paths: Iterable[str]) -> int:
             fix = (
                 "Name each curve by its registry id (python -m alpha_research.lineage list)"
                 if "lineage" in why
+                else "Rebuild the page with the current knowledge.shared.book_chart"
+                if "before v2" in why
                 else "Draw it with book_chart (growth, drawdown, holdings, start date)"
             )
             print(f"{p}: {why}. {fix}.")
