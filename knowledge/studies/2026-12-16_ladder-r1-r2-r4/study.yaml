@@ -1,0 +1,25 @@
+# 2026-12-16: created by researcher session spare-4 (lead goal G144, owner "现在跑"). Rungs R1, R2, R4 of IDEA-096's ladder.
+id: 2026-12-16_ladder-r1-r2-r4
+date: 2026-12-16
+title: "IDEA-096 allocator ladder: rungs R1, R2, R4 on training years (walk-forward, test years 2010-2021)"
+question: Does equal risk contribution (R2) or R2 with a continuous drawdown floor (R4) beat inverse volatility (R1) across the five families of ex-ante module streams, under the plan of G142 eda_plan.md sections 5 and 7?
+status: complete
+data_cutoff: 2021-12-31
+inputs:
+  - name: 20 ETF daily bars of the recorded book (total return, opens)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DTB3, VIXCLS, VXVCLS (point-in-time)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: ladder.html
+ideas: []
+verdict: >-
+  No rung promoted; R1 stays the base. R2 vs R1 Sharpe -0.024 (-0.7 SE, rho 0.993), worse drawdown and Calmar; R4 vs R2
+  -0.062 (-1.4 SE), shallower drawdown but worse Calmar, and below its placebo's 95th percentile. R1 test years: Sharpe
+  0.56, +1.7% a year, max drawdown -5.8%, DSR 0.85 at three trials. The 1.5x gross limit binds in 96-98% of months, so
+  every rung runs near 3% volatility; with each module at 10% ex ante, R1 is close to equal weight and the allocator has
+  little room. Three trials counted (R1, R2, R4).
+next_step: >-
+  For the owner and the lead: decide whether the 10% target is measured after the trend score and whether the duration
+  module's leverage is capped, before any further rung (R3, R5).

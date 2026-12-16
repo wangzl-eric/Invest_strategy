@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G144 (researcher session spare-4, theme base-book) — IDEA-096 ladder rungs R1, R2, R4 run on training years: none promoted
 # 2026-12-16: RF-TEAM G143 (researcher session spare-4, theme base-book) — module profiles and today's optimizer written out (descriptive, training years only)
 # 2026-12-16: RF-TEAM G142 (researcher session spare-4, theme base-book) — IDEA-096 modules: plan of the allocator ladder R0-R5 before any data, and R0 on training years (recorded R² 0.992, candidate 0.983, line 0.95)
 # 2026-12-16: RF-TEAM G141 (researcher session spare-4, theme base-book) — the base book split into ten signals with an economic meaning, training years only: 5 to 6 independent bets (6.5 effective); the pre-registered rebuild test fails for both books (R² 0.21 and -0.82, line 0.90) because the plan put volatility timing in both books; premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90 (post hoc); the candidate's limits after the score are the rest; no trial, nothing after 2021-12-31 read
@@ -4615,6 +4616,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   results/holdout.json, results/holdout_daily.csv.gz, sandbox_log.jsonl, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-095),
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
+
+### 2026-12-16 — RF-TEAM G144: IDEA-096 ladder, rungs R1, R2, R4 (researcher session spare-4, train only, three trials)
+- Owner "现在跑" (to the lead's "R1、R2、R4 现在跑吗？"). Run as G142 eda_plan.md §5 + §7 fix it; open points fixed in run_note.md, committed 11:20:25 before the run. Walk-forward, yearly refit on 252 sessions, test years 2010-2021, ex-ante module streams of G143, the books' overlays and the 1.5x gross limit.
+- Result: no rung promoted; R1 stays the base. R1 Sharpe 0.56, +1.7% a year, max dd −5.8%; R2 0.54 (−0.7 SE vs R1, ρ 0.993); R4 0.47 (−1.4 SE vs R2; placebo 95th pct +0.002 vs real −0.062). DSR of R1 at n = 3: 0.85. The gross limit binds in 96-98% of months: every rung runs near 3% volatility, capital ~35-40% in duration, ~6% in stocks.
+- Files: knowledge/studies/2026-12-16_ladder-r1-r2-r4/ (run_note.md, ladder.py, build_page.py, ladder.html, results/, sandbox_log.jsonl). Three trials logged (trial: true). Nothing after 2021-12-31.
+- Status: COMPLETE
 
 ### 2026-12-16 — RF-TEAM G143: module profiles and what today's optimizer is (researcher session spare-4, train only)
 - Owner by voice: "模块你没有做 feature analysis" and "目前的优化器是什么？". Page knowledge/studies/2026-12-16_module-profiles/modules.html: section 0 writes both books' sizing rules in order with formulas, the books' holdings by module, capital and risk shares, the evidence for each rule and the ladder R1-R5 (not run); then one profile per module (EQ, DURATION, CREDIT, COMMOD, GOLD, TREND timing, STRESS, DD, limits; VOLT as a note).
