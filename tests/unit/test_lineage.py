@@ -202,3 +202,91 @@ def test_cli_check_and_integrity_script():
         text=True,
     )
     assert out.returncode == 0 and "inspired-by links exist" in out.stdout, out.stdout
+
+
+def test_studies_pages_and_digests_in_the_vault(tmp_path):
+    """G152: one note per study, linked both ways to cards and models; a report index with pages and digests."""
+    from alpha_research.lineage import studies
+
+    digests = tmp_path / "digests"
+    digests.mkdir()
+    (digests / "2026-12-03.md").write_text("主题：日报 2026-12-03\n\n一句话", encoding="utf-8")
+    (digests / "20261214_observations.html").write_text(
+        "<title>观察</title>", encoding="utf-8"
+    )
+    (digests / "README.txt").write_text("not a digest")
+    vault = tmp_path / "vault"
+    n = export.export(vault, digests=digests)
+    all_studies = studies.load_studies()
+    assert (
+        n["studies"] == len(all_studies) > 50 and n["digests"] == 2 and n["pages"] > 30
+    )
+    assert all(
+        s.pages for s in all_studies
+    )  # every study shows at least its own report
+    note = (vault / export.STUDY_DIR / "2026-12-16_eda_modular-book.md").read_text(
+        encoding="utf-8"
+    )
+    head = yaml.safe_load(note.split("---")[1])
+    assert (
+        head["kind"] == "eda"
+        and "study" in head["tags"]
+        and "study/eda" in head["tags"]
+    )
+    assert head["cards"][0].startswith("[[IDEA-096 ") and any(
+        m.startswith("[[M-050 ") for m in head["models"]
+    )
+    # both ways: the card and the model link back to the study
+    card = next((vault / export.CARD_DIR).glob("IDEA-096 *.md")).read_text(
+        encoding="utf-8"
+    )
+    assert "[[2026-12-16_eda_modular-book]]" in card
+    model = next((vault / export.MODEL_DIR).glob("M-050 *.md")).read_text(
+        encoding="utf-8"
+    )
+    assert "[[2026-12-16_eda_modular-book]]" in model.split("---")[1]
+    index = (vault / export.REPORT_NOTE).read_text(encoding="utf-8")
+    dates = [
+        ln.split(" | ")[0][2:]
+        for ln in index.split("## ")[0].splitlines()
+        if ln.startswith("| 20")
+    ]
+    assert dates == sorted(dates, reverse=True)  # newest first
+    assert "\\|IDEA-096]]" in index  # the alias bar is escaped inside the table
+    assert "主题：日报 2026-12-03" in index and "20261214_observations.html" in index
+    assert "[[报告索引]]" in (vault / export.INDEX_NOTE).read_text(encoding="utf-8")
+    # idempotent, and a study note that is gone is removed
+    stale = vault / export.STUDY_DIR / "2020-01-01_gone.md"
+    stale.write_text("x")
+    again = export.export(vault, digests=digests)
+    assert again["removed"] == 1 and not stale.exists()
+    groups = [
+        g["query"]
+        for g in json.loads((vault / ".obsidian" / "graph.json").read_text())[
+            "colorGroups"
+        ]
+    ]
+    assert "tag:#study" in groups and len(groups) == len(set(groups))
+
+
+def test_a_vault_from_before_g152_gains_only_the_new_colour_groups(tmp_path):
+    vault = tmp_path / "vault"
+    export.export(vault)
+    (
+        vault / ".lineage-graph"
+    ).unlink()  # as a G146 vault: no record of what was offered
+    graph = vault / ".obsidian" / "graph.json"
+    graph.write_text(
+        '{"colorGroups": [{"query": "tag:#mine", "color": {"a": 1, "rgb": 1}}]}'
+    )
+    export.export(vault)
+    queries = [g["query"] for g in json.loads(graph.read_text())["colorGroups"]]
+    assert queries == [
+        "tag:#mine",
+        "tag:#study",
+        "tag:#report",
+    ]  # the owner's group kept, model colours not re-added
+    export.export(vault)
+    assert [
+        g["query"] for g in json.loads(graph.read_text())["colorGroups"]
+    ] == queries  # offered once only

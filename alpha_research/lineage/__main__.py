@@ -19,6 +19,12 @@ def main(argv=None) -> int:
     )
     e = sub.add_parser("export", help="write the Obsidian vault (outside the repo)")
     e.add_argument("--vault", type=Path, default=export_mod.DEFAULT_VAULT)
+    e.add_argument(
+        "--digests",
+        type=Path,
+        default=None,
+        help="the lead's daily digests folder (read only)",
+    )
     sub.add_parser("list", help="one line per model")
     a = p.parse_args(argv)
     if a.cmd == "check":
@@ -41,12 +47,13 @@ def main(argv=None) -> int:
             )
         return 0
     try:
-        n = export_mod.export(a.vault)
+        n = export_mod.export(a.vault, digests=a.digests)
     except ValueError as err:
         print(f"refused: {err}")
         return 1
     print(
-        f"wrote {n['models']} model notes and {n['cards']} card notes to {Path(a.vault).expanduser()}"
+        f"wrote {n['models']} model notes, {n['cards']} card notes and {n['studies']} study notes, "
+        f"a report index of {n['pages']} pages and {n['digests']} digests, to {Path(a.vault).expanduser()}"
         f" (removed {n['removed']} stale)"
     )
     return 0

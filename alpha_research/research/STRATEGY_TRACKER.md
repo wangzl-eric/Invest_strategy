@@ -1,5 +1,9 @@
 # Strategy Tracker
 # 2026-12-16: RF-TEAM G151 (researcher session spare-4, CTA theme) — futures data inventory, card IDEA-102 (managed futures, trend plus carry) and its EDA plan, before any data
+# 2026-12-16: RF-TEAM G150 (researcher base-book-components) — IDEA-101 duration direction, long or short (trend, policy path, inflation): card and EDA plan before any data
+# 2026-12-16: RF-TEAM G152 (researcher env-arm64) — the Obsidian export adds one note per study and a report index (pages, reports, the lead's digests)
+# 2026-12-16: RF-TEAM G149 (researcher session spare-4, theme base-book) — card IDEA-100 (duration-hedged credit spread) and its EDA plan, before any data
+# 2026-12-16: RF-TEAM G148 (researcher session spare-4, theme base-book) — IDEA-097 EDA run: recommend close (no 6-month slope trend), easing-state steepening real; three P7 looks recorded
 # 2026-12-16: RF-TEAM G146 (researcher env-arm64) — model lineage registry (52 models, parents, cards), an inspired-by line on all 94 IDEAS cards (backfilled), Obsidian export; book_chart curves carry a registry id
 # 2026-12-16: RF-TEAM G145 (researcher base-book-components) — commodity futures curves: the commodity ETFs lost to contango and near-zero bills, not to falling prices (2010-06 to 2021-12, descriptive)
 # 2026-12-16: RF-TEAM G147 (researcher session spare-4, theme base-book) — literature on Treasury strategies that are not outright duration; cards IDEA-097 (steepener momentum, DV01-neutral) and IDEA-098 (bond carry and trend across countries); IDEA-097's EDA plan committed before any data
@@ -4543,6 +4547,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 
 ## Base book of documented premia (theme base-book, G101, DX107)
 
+### 2026-12-16 — RF-TEAM G150: IDEA-101 duration direction, long or short; card and EDA plan, not run (researcher base-book-components)
+- The owner, by voice, asked how the book could make money in duration while rates rise as well as fall, "因为加息", and to the lead's question whether to card a duration direction that can be long or short said "对，就久期方向可以建卡". The card is IDEA-101 (IDEA-099 is on G148's branch and IDEA-100 is reserved for spare-4).
+- Three scores on a 10-year constant-maturity bond built from FRED yields, 1962-2021: trend (signs of the 12-month and 1-month excess return), policy path (2-year minus fed funds above 0.50 short, below -0.25 long), inflation (CPI above 4% and rising: flat or short); their equal-weight mean sets the duration family's sign and size. Every lookback, threshold and weight is fixed in the plan before any data.
+- Guard written into the card and the plan (lead): designed and judged on train only; a score counts only if it beats always long in at least 4 of the six rising-rate periods (1977-81, 1994, 1999-2000, 2004-06, 2013, 2015-18) and stays ahead with its best period left out; 2022 onward is the single final run (DX136).
+- Three counted looks (family ts_momentum, rows 7 to 9), the per-period table inside them, and a sandbox book check: R1's DURATION family long-only against long or short (trend alone, and combined), 2010-2021.
+- Prior: IC 0.05 → power 0.575 at seven trials (0.400 at IC 0.03).
+- Amended the same day before any data, on the lead's add-ons (owner by voice: "做多做空都行…可以直接看那个 ETF", "我们就用二零零八年以后测也行", "不想要杠杆的"; DX144: no holding-period constraint). The counted looks and the rule now use 2008-01 to 2021-12 on IEF (TLT and ZN as checks); the guard reads four rising periods (2009, 2013 taper, 2016-H2, 2017-18), at least 3 of 4 and ahead without the best; history before 2008 is a descriptive table only. Shorts are ZN/ZB or the -1x funds TBX/TBF, never 2x/3x; the EDA uses a synthetic -1x fund (minus the long return, plus twice the bill rate, minus the fee) and the card's blocked-by line names TBF/TBX (pull, verification, owner sign-off) for a final run in ETFs. Power stated plainly: one bond over 168 months gives an expected t near 0.65 at IC 0.05, so the equity12 table overstates it.
+- Files: `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-16_eda_duration-direction/` (eda_plan.md, study.yaml, scaffold), `knowledge/studies/2026-12-16_duration_strategies/study.yaml`, `knowledge/studies/INDEX.md`
+- Status: IN PROGRESS (plan committed; EDA not run, the lead decides when)
+
 ### 2026-12-12 — RF-TEAM G101: base_book_v1 proposal, runner and draft manifest; re-read of the recorded book (researcher ml-lit-basis)
 - **Re-read of a recorded run (no new trial):** rp_trend_book_v1 runs d8cba4eb / cc1feaca against 60/40, 2005-09 to 2025-03.
   The book ran at 2.5% vol (the gate held half in cash): Sharpe 0.52 vs 0.60, max drawdown -7.0% vs -32.6%, monthly skew
@@ -4634,6 +4648,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-16 — RF-TEAM G152: studies and the report index in the Obsidian map (researcher env-arm64)
+- Owner by voice: every new idea or result, and the report index, recorded in Obsidian. `python -m alpha_research.lineage export` now writes 研究/ (one note per study.yaml, linked both ways to cards and models) and 报告索引 (owner pages and report*.md, newest first; the lead's digests with --digests).
+- Files: alpha_research/lineage/studies.py, export.py, __main__.py; Makefile; CLAUDE.md; docs/guides/model_lineage.md; tests/unit/test_lineage.py.
+- Status: IN PROGRESS (PR open, not merged)
+### 2026-12-16 — RF-TEAM G149: rates relative value, card IDEA-100 and EDA plan (researcher session spare-4, no data)
+- Owner by voice: no outright Treasury risk in the book ("要不我们就拿这个 spread，国债和信用债的 spread，要不我们就是做一些 RV 的 signal"). Lead's design: replace the DURATION module with duration-neutral pieces (hedged credit spread; easing-state steepener IDEA-099 on PR #326; later IDEA-098).
+- Card IDEA-100: LQD and HYG long, IEF short by the trailing 252-session beta, at equal risk and 10% vol. It earns the credit risk premium (Asvanunt and Richardson 2017). It fails in crashes where both legs lose, takes the crash hedge out of the book, and is exposed to ETF basis in runs, the cost of funding the short leg, and HYG's rate beta moving under stress.
+- EDA plan (knowledge/studies/2026-12-16_eda_credit-spread-hedged/eda_plan.md) committed before any data: twelve descriptive checks, including the book-level swap in R1 (G144's code, reproduction gate first) over five crash windows and SPY down months; three looks (spread level, recent widening, 12-month momentum); recommendation rules tied to the owner's 10% max drawdown.
+- Files: the EDA folder, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No data read, no look, no trial.
+- Status: COMPLETE (plan only; the EDA run waits for the lead)
 
 ### 2026-12-16 — RF-TEAM G146: model lineage registry, inspired-by lines, Obsidian map (researcher env-arm64)
 - Why: the owner, by voice, could not tell which model a page tests; asked for parent/child of every model and which idea inspired which, as an Obsidian mind map. Plan by the lead, owner "按建议做".
@@ -4660,6 +4684,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Follow-up (lead, same day): CPER's bad prints 2014-12-04 and 2015-02-02 were checked. Each is zero volume with open = high = low = close, the same in all five raw pulls, while COMEX copper moved +1.5% / -0.2%. The direct effect with stored weights, as the engine earns it: recorded base book (d8cba4eb) -1.1 bp, G137 candidate -4.0 bp, both on 2015-02-02. A scan of 114 ETFs + 6 VIX ETPs to 2025-09-30 finds no other bad print. Recorded as ETF-KI-7 (2015-02-02, which had lost its item when ETF-KI-1 was reused and closed) and a note on ETF-KI-2; the data are not changed (owner signs off). bad_prints.py, results/bad_prints.json.
 - Files: `knowledge/studies/2026-12-16_commodity-curves/` (plan.md, curves.py, bad_prints.py, build_page.py, commodity_curves.html, results/, looks.jsonl, study.yaml), `knowledge/studies/INDEX.md`
 - Status: COMPLETE (study level; PR open, not merged)
+### 2026-12-16 — RF-TEAM G148: IDEA-097 EDA run (researcher session spare-4, train only)
+- Owner "先开始吧". Ran IDEA-097's EDA exactly as the plan committed before any data (4fc9307d): eleven checks, panels P1/P2/P3/P4/P8, three counted P7 looks; nothing after 2021-12-31. P6 (futures roll yield) not run, a stated deviation (usage).
+- Result: recommend close by the plan's rule. The slope does not trend over 6 months (VR6 0.93, z -0.29). FRED vs ZT/ZN futures correlation 0.876, below the 0.90 the plan required (0.92 monthly). Beta -0.65 on IEF, so the steepener is not level-neutral. The chain's policy part holds: easing was under-priced at 6 of 7 first cuts, and the curve steepened after all 7.
+- Looks (ledger 59-61): P7-1 momentum IC 0.118, t 3.22; P7-2 easing state IC 0.135, t 3.43; P7-3 carry IC -0.015, t -0.55.
+- Failure review (eda.md section 9): slope changes revert in hiking months (autocorrelation -0.25) and continue otherwise (+0.18 to +0.27). Refined card candidates: a steepener in the easing state only, with a 3m10y front leg; short-horizon continuation, switched off when hiking; legs weighted by beta. The lead decides.
+- Files: knowledge/studies/2026-12-16_eda_curve-steepener/ (checks.py, run_rest.py, build_page.py, steepener.html, eda.md, eda_results.json, p7_looks.json, results/, sandbox_log.jsonl, study.yaml), knowledge/reports/IDEAS.md (IDEA-097 eda line). No trial; three counted looks.
+- Lead decision (same day, DX54): close IDEA-097 (graveyard); the policy link holds, the momentum link does not. New card IDEA-099 (easing-state steepener, 3m10y front leg), derived after results, family rates_curve; the holdout holds about one easing cycle, and the card fixes how a final run would be judged. eda.md notes the PIT dating (the looks are unaffected).
+- Status: COMPLETE (EDA closed; PR open, not merged)
+
 ### 2026-12-16 — RF-TEAM G147: Treasury strategies that are not outright duration (researcher session spare-4, literature + cards + EDA plan)
 - The owner, by voice: Treasuries should not sit in the base book as outright duration; trade the curve instead ("build 一个 momentum signal on steepening") and read the literature for other duration strategies.
 - Literature review (knowledge/studies/2026-12-16_duration_strategies/): Treasury momentum is mostly in the level and lasts a month (Sihvonen 2024). Slope momentum has thinner, in-sample support (Durham 2013, IR 0.79; Newfound 2019, gross). "Cuts steepen the inverted curve" is practitioner regularity with Cieslak (2018) as mechanism. Term-premium forecasts fail an investor out of sample (Thornton-Valente; Bauer-Hamilton). Carry is the robust piece (Koijen et al. 2018) and is negative for a steepener on an inverted curve. The duration module rode the policy-driven decline in yields (Hillenbrand 2025).

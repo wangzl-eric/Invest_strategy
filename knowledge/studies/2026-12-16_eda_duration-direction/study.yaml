@@ -1,0 +1,22 @@
+id: 2026-12-16_eda_duration-direction
+date: 2026-12-16
+title: "EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)"
+question: "Do IEF's trend, the 2-year against fed funds and the inflation regime set the sign of duration, long or short (shorts in futures or -1x inverse ETFs), across the four rising-rate periods of 2008-2021, and does a long-or-short duration family improve the R1 book (nothing after 2021-12-31)?"
+status: active
+kind: eda
+card: IDEA-101
+data_cutoff: 2021-12-31
+inputs:
+  - name: FRED DGS10, DGS2, DTB3, DFF, CPIAUCSL (point in time)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: CME ZN, ZF, ZB settles (held-contract returns, 2010-06 to 2021)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: IEF, TLT, SHY, TIP, SPY daily bars (total return, opens)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-101]
+verdict: ""
+next_step: "the plan is committed before any data; the lead decides when the EDA runs"
