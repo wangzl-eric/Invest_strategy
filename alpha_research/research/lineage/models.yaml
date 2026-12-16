@@ -696,3 +696,100 @@
   status: tested
   first_seen: 2026-12-16
   on_branch: claude/rf-team-G148-idea-097-eda
+
+# ---- G156: IDEA-101 direction overlay on R1's duration module (sandbox, training years 2010-2021) --------------------------
+- id: M-098
+  name: 久期方向叠加 A：做多或空仓（R1 久期模块，IDEA-101 综合分，G156）
+  kind: signal
+  parent: M-061
+  change: R1 久期模块（SHY、IEF、TLT、TIP）的趋势闸门换成 IDEA-101 综合分 D 的方向：D > 0 照常持有，否则清零；其余模块不变
+  card: IDEA-101
+  studies: [knowledge/studies/2026-12-16_eda_duration-direction]
+  prs: [335]
+  status: rejected
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G156-idea101-eda
+
+- id: M-099
+  name: 久期方向叠加 B：做多或做空（R1 久期模块，合成 -1 倍基金，G156）
+  kind: signal
+  parent: M-061
+  change: 同 A，但 D < 0 时把 IEF、TLT 换成同一数据源合成的 -1 倍基金（费率 0.95%），SHY、TIP 清零
+  card: IDEA-101
+  studies: [knowledge/studies/2026-12-16_eda_duration-direction]
+  prs: [335]
+  status: rejected
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G156-idea101-eda
+
+- id: M-100
+  name: 十年期国债常数久期一直做多（FRED 构造，10% 波动，1963–2021，G157）
+  kind: module
+  parent: M-061
+  change: 久期模块的长历史替身：FRED DGS10 按平价债券久期算超额收益（对 DTB3），事前 10% 波动；只是一只债，不含 SHY、TIP
+  card: IDEA-103
+  studies: [knowledge/studies/2026-12-16_eda_duration-insurance]
+  prs: [336]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G157-duration-insurance
+
+- id: M-101
+  name: 久期保险 A：趋势向下就空仓（十年期，IDEA-101 趋势分，G157）
+  kind: overlay
+  parent: M-061
+  change: 在 M-100 上：趋势分 > 0 持有，否则清零（和 M-098 同一规则，换成 1963–2021 的单只十年期）
+  card: IDEA-103
+  studies: [knowledge/studies/2026-12-16_eda_duration-insurance]
+  prs: [336]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G157-duration-insurance
+
+- id: M-102
+  name: 久期保险 B：趋势向下就做空（十年期，IDEA-101 趋势分，G157）
+  kind: overlay
+  parent: M-061
+  change: 同 M-101，趋势分为 −1 时做空（每年 0.50% 费用），为 0 时空仓
+  card: IDEA-103
+  studies: [knowledge/studies/2026-12-16_eda_duration-insurance]
+  prs: [336]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G157-duration-insurance
+
+- id: M-103
+  name: 60/40 代理（Ken French 股票 60% + FRED 十年期 40%，1963–2021，G157）
+  kind: benchmark
+  parent: M-001
+  change: 长历史 60/40：股票用 Ken French 市场超额收益，债券用 M-100 不加杠杆，每月初回到 60/40
+  card: IDEA-103
+  studies: [knowledge/studies/2026-12-16_eda_duration-insurance]
+  prs: [336]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G157-duration-insurance
+
+- id: M-104
+  name: 60/40 代理 + 债券一侧加久期保险 A（G157）
+  kind: overlay
+  parent: M-103
+  change: 40% 债券乘以 M-101 的仓位（0 或 1），不重新加杠杆
+  card: IDEA-103
+  studies: [knowledge/studies/2026-12-16_eda_duration-insurance]
+  prs: [336]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G157-duration-insurance
+
+- id: M-105
+  name: 60/40 代理 + 债券一侧加久期保险 B（G157）
+  kind: overlay
+  parent: M-103
+  change: 40% 债券乘以 M-102 的仓位（−1、0 或 1），不重新加杠杆
+  card: IDEA-103
+  studies: [knowledge/studies/2026-12-16_eda_duration-insurance]
+  prs: [336]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G157-duration-insurance

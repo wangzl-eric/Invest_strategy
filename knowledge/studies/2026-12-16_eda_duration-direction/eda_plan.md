@@ -272,3 +272,80 @@ Each form is one sandbox entry, not counted as a trial (DX136). This check does 
 - No new data: TBX and TBF are a later pull, on the owner's sign-off.
 - No spec, screen or review.
 - No subagents.
+
+## 8. Amendment G156 (2026-12-16 ~21:40, before any data): the overlay on R1's DURATION module
+
+*Written by base-book-components on the lead's goal G156, and committed and pushed before any data is read. The owner said
+by voice that the base book already holds duration, and that the layer should choose smartly between long and short:
+"让它很聪明的去 pick up 到底是应该多还是应该空"; then "同意…现在就开始". This section replaces §6 where the two differ.
+§0 to §5 are unchanged: the three looks run first, exactly as planned.*
+
+**Base book.**
+- R1 from G144 (`../2026-12-16_ladder-r1-r2-r4/`), rebuilt on the same code path (`ladder.py`'s month-end targets, then
+  the bench's daily loop with the drawdown tiers and the VIX `deep` alarm), over the test years 2010-01 to 2021-12.
+- **Identity check before any overlay:** the rebuild must match `results/ladder_daily.csv.gz` column R1, with a daily
+  difference below 1e-10. If it does not, the run stops.
+- **R-1 (2009):** read from the same rules' separate 2008-01..2009-12 run, as in G144. Its 2008 weights are fitted on 2007.
+
+**The overlay** acts on the four DURATION ETFs (SHY, IEF, TLT, TIP) at each month-end target date:
+- **Where it acts.** After R1's level and gross limit, so the rest of the book keeps R1's weights and nothing is
+  re-levered. The overlay replaces R1's trend gate on those four ETFs only. The gate is in [0, 1], so it would block
+  every short. It also already carries a trend; keeping both would count trend twice.
+- **The score.** $D_m$ of §0, unchanged: IEF's 12-month and 1-month signs, the policy path and inflation, equal weights.
+  It is the value at the latest month-end on or before the target date.
+- **Design A (long/flat):** multiplier $s^A = 1$ if $D_m > 0$, else $0$.
+- **Design B (long/short):** multiplier $s^B = \operatorname{sign}(D_m) \in \{-1, 0, 1\}$.
+- **Size is R1's.** The score chooses the direction only. $D$ is in $[-1, \tfrac23]$, so a multiplier of $D$ itself would
+  hold at most two-thirds of R1's duration and mostly one-third. That would mix a size cut with the direction.
+
+**How a short is held (DX146, one vendor).**
+- When $s^B = -1$, IEF's and TLT's weights are held, at the same absolute size, as long positions in synthetic −1x
+  funds. These are built from the same yfinance total-return series by §0's formula, with a fee of 0.95% a year.
+- SHY and TIP are zero while short.
+- There are no futures and no TBF/TBX data.
+- **Stress:** B is run again with a fee of 1.45% a year (+0.50%).
+- Costs, the gross limit, the tiers and the alarm are the bench's, unchanged.
+
+**Leverage.** The overlaid books are shown as run. Each is also shown scaled by one constant to R1's realised volatility
+over 2010-2021. That scaling is ex post and for display only, so a lower-risk book does not read as a worse one.
+
+**Read for R1, A and B** (and B at the stress fee):
+- **Excess over cash:** Sharpe and $t = \text{Sharpe}\sqrt{12}$, max drawdown, Calmar, worst month, monthly skew, and the
+  mean of the worst 1% of days.
+- **Rising-rate periods:** the book's return in R-1 to R-4 of §0.
+- **Losing months:** the book's return in the months where R1's DURATION ETFs lost money, meaning the sum over the four
+  of the held weight times the excess return was below 0.
+- **Bond-bull stretches**, which show what the overlay gives up. The bounds are fixed now from the published record:
+  - 2010-04 to 2010-08;
+  - 2011-04 to 2012-07;
+  - 2014-01 to 2016-07;
+  - 2018-11 to 2020-07.
+
+**Parameter neighbourhood** (RESEARCHER.md, owner 2026-12-16):
+- **Grid:** the trend score's long lookback is 12 months; the neighbours are 6, 9, 15 and 18. The 1-month part, the
+  policy score and the inflation score stay fixed.
+- **Runs:** A and B are run at each lookback on the full book. These runs are sandbox, logged, uncounted, and
+  descriptive only.
+- **Luck line:** on the fast path (month-end weights held a month times excess returns, no tiers), random direction
+  series replace $D$. Each is a two-state Markov chain with the flip rate of its lookback's $\operatorname{sign}(D)$, with
+  500 draws and seed 156.
+  - Statistic: the best Sharpe gain over R1 out of the five lookbacks.
+  - Line: its 95th percentile.
+  - The reading is a plateau, a spike or nothing, as in G155.
+
+**Recommendation rule** (fixed now; the lead decides).
+- **Spec**, when all hold for A or for B at the fixed 12-month lookback:
+  - Calmar and max drawdown both better than R1's;
+  - a Sharpe no lower than R1's by more than one SE;
+  - the guard: ahead of R1 in at least 3 of the 4 rising periods, and still ahead in sum with the best period left out.
+- **SE** is the paired SE of G144, $\sqrt{2(1-\rho)/12}$, with $\rho$ the daily correlation with R1. For $\rho$ = 0.9 it is
+  0.13.
+- **Otherwise:** close, or narrow to the part that holds, after the failure review (G132).
+- **Power, stated now:**
+  - Four rising periods, three of them inside the test years.
+  - Twelve years, so a Sharpe gain of 0.13 is one SE.
+  - The overlay changes one module of five, about a fifth of the book's risk under inverse volatility. Its effect on the
+    book is diluted to about that share.
+
+**Counting.** The three P7 looks of §4 are the only counted rows. The book runs, the stress runs and the neighbourhood are
+sandbox entries (DX136), with `"trial": false`.

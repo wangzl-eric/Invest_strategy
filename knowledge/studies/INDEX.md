@@ -12,7 +12,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Treasury strategies that are not outright duration: literature review](2026-12-16_duration_strategies/) | 2026-12-16 | complete | 2025-09-30 | [duration_review.html](2026-12-16_duration_strategies/duration_review.html) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-098](../reports/IDEAS.md#idea-098), [IDEA-101](../reports/IDEAS.md#idea-101) |
 | [EDA: IDEA-100 duration-hedged credit spread premium (replaces the DURATION module in R1)](2026-12-16_eda_credit-spread-hedged/) | 2026-12-16 | active | 2025-09-30 | [eda_plan.md](2026-12-16_eda_credit-spread-hedged/eda_plan.md) | [IDEA-100](../reports/IDEAS.md#idea-100) |
 | [EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral](2026-12-16_eda_curve-steepener/) | 2026-12-16 | complete | 2021-12-31 | [eda.md](2026-12-16_eda_curve-steepener/eda.md) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-099](../reports/IDEAS.md#idea-099) |
-| [EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)](2026-12-16_eda_duration-direction/) | 2026-12-16 | active | 2021-12-31 | [eda_plan.md](2026-12-16_eda_duration-direction/eda_plan.md) | [IDEA-101](../reports/IDEAS.md#idea-101) |
+| [EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)](2026-12-16_eda_duration-direction/) | 2026-12-16 | complete | 2021-12-31 | [duration_direction.html](2026-12-16_eda_duration-direction/duration_direction.html) | [IDEA-101](../reports/IDEAS.md#idea-101) |
+| [EDA: IDEA-103 duration trend as insurance against persistent bond bears (FRED 10-year sleeve and a 60/40 proxy, 1963-2021)](2026-12-16_eda_duration-insurance/) | 2026-12-16 | complete | 2021-12-31 | [duration_insurance.html](2026-12-16_eda_duration-insurance/duration_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [EDA: IDEA-102 managed futures, volatility-scaled trend plus carry (CTA line)](2026-12-16_eda_managed-futures/) | 2026-12-16 | active | 2025-09-30 | [eda_plan.md](2026-12-16_eda_managed-futures/eda_plan.md) | [IDEA-102](../reports/IDEAS.md#idea-102) |
 | [The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)](2026-12-16_eda_modular-book/) | 2026-12-16 | complete | 2021-12-31 | [modular.html](2026-12-16_eda_modular-book/modular.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
@@ -158,17 +159,30 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)
 
-`2026-12-16_eda_duration-direction` · active · data to 2021-12-31
+`2026-12-16_eda_duration-direction` · complete · data to 2021-12-31
 
 - **Question**: Do IEF's trend, the 2-year against fed funds and the inflation regime set the sign of duration, long or short (shorts in futures or -1x inverse ETFs), across the four rising-rate periods of 2008-2021, and does a long-or-short duration family improve the R1 book (nothing after 2021-12-31)?
-- **Verdict**: —
-- **Next step**: the plan is committed before any data; the lead decides when the EDA runs
+- **Verdict**: Recommend close (lead decides). Looks negative (IC -0.067, -0.116, -0.042; ledger 62-64). R1 overlay: A long/flat Sharpe 0.39, B long/short 0.32 vs R1 0.56 (2.7, 3.2 SE), max DD -7.5%/-9.0% vs -5.8%; every trend lookback 6-18 worse, below the median of random directions; guard 2 of 4.
+- **Next step**: The lead decides the close. Cheap follow-up: R1 against R1 without the duration gate, to show what the existing gate earns.
 
 | Input | From | Check |
 |---|---|---|
 | FRED DGS10, DGS2, DTB3, DFF, CPIAUCSL (point in time) | lake `fred/macro/global/native` | signed-off |
 | CME ZN, ZF, ZB settles (held-contract returns, 2010-06 to 2021) | lake `databento/futures_chain/cme/1d` | signed-off |
 | IEF, TLT, SHY, TIP, SPY daily bars (total return, opens) | lake `yfinance/bars/etf_us/1d` | signed-off |
+
+## EDA: IDEA-103 duration trend as insurance against persistent bond bears (FRED 10-year sleeve and a 60/40 proxy, 1963-2021)
+
+`2026-12-16_eda_duration-insurance` · complete · data to 2021-12-31
+
+- **Question**: Does IDEA-101's bond trend score, as a long/flat (A) or long/short (B) overlay on a 10-year constant-maturity Treasury sleeve, pay out in persistent bond bears more than it costs in bulls, from more than the 1965-81 regime, and does it cut a 60/40 proxy's drawdowns over 1963-2021 (nothing after 2021-12-31)?
+- **Verdict**: recommend spec (insurance module candidate), a thin pass of the fixed rule: real insurance on the 10-year sleeve (looks IC 0.10-0.12, t 2.1-3.2; payouts in 9 of 9 bear groups); 60/40 proxy A Calmar 0.114 vs 0.112 from the 1968-74 drawdown alone, only at the planned lookback, worse over 1982-2021; corrected after a holiday-join bug flipped condition 1 (first report said close); lead decision (DX54): parked as the baseline for G160, not spec — the 2022+ holdout cannot inform an insurance claim, and the owner wants the insurance bought only on a state signal fixed from the literature before data
+- **Next step**: G160: a state signal for when a bond bear is likely, defined from the economic literature and fixed before data, tested on the US and on other countries' FRED long yields; this EDA is its baseline
+
+| Input | From | Check |
+|---|---|---|
+| FRED DGS10, DGS5, DTB3 (point in time) | lake `fred/macro/global/native` | signed-off |
+| Ken French daily US market excess return (Mkt-RF) | lake `ken_french/factors/us/native` | spot-checked |
 
 ## EDA: IDEA-102 managed futures, volatility-scaled trend plus carry (CTA line)
 
