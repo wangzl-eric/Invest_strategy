@@ -648,3 +648,51 @@
   prs: [324]
   status: tested
   first_seen: 2026-12-16
+
+- id: M-094
+  name: 国债曲线陡峭化（2 年对 10 年，DV01 中性，一直持有，FRED 构造，G148）
+  kind: signal
+  parent: M-061
+  change: 不拿久期本身，只拿斜率：做多 2 年、做空 10 年，两条腿 DV01 相同，10% 目标波动（事前），恒定期限收益率构造
+  card: IDEA-097
+  studies: [knowledge/studies/2026-12-16_eda_curve-steepener]
+  prs: [326]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G148-idea-097-eda
+
+- id: M-095
+  name: 陡峭化按 6 个月斜率动量方向做（G148，P7-1）
+  kind: signal
+  parent: M-094
+  change: 月末斜率比 6 个月前高就做陡、低就做平，持有下个月；卡片 IDEA-097 已关（斜率 6 个月没有趋势）
+  card: IDEA-097
+  studies: [knowledge/studies/2026-12-16_eda_curve-steepener]
+  prs: [326]
+  status: rejected
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G148-idea-097-eda
+
+- id: M-096
+  name: 陡峭化只在降息状态持有（2 年对 10 年，G148，P7-2）
+  kind: signal
+  parent: M-094
+  change: 月末联邦基金利率 126 个交易日下降超过 0.75 个百分点时做陡，否则空仓；精炼成 IDEA-099（前腿改 3 个月）
+  card: IDEA-097
+  studies: [knowledge/studies/2026-12-16_eda_curve-steepener]
+  prs: [326]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G148-idea-097-eda
+
+- id: M-097
+  name: 期货陡峭化（ZT 多、ZN 空，DV01 中性，一直持有，G148）
+  kind: signal
+  parent: M-094
+  change: 同一笔交易用 CME 实际持有合约（ZN 名义期限 7 年），2010-10 至 2021，与 FRED 构造日度相关 0.876
+  card: IDEA-097
+  studies: [knowledge/studies/2026-12-16_eda_curve-steepener]
+  prs: [326]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G148-idea-097-eda
