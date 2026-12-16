@@ -1,5 +1,7 @@
 # Futures data inventory for the CTA line (G151, step 1)
 
+*Owner, 2026-12-16 evening: one vendor per test, no splicing (DX146); the CTA line uses CME settles only (DX147). pysystemtrade stays as a data-quality check only.*
+
 *2026-12-16 · researcher session spare-4 (lead goal G151). Coverage and metadata only: first and last session per root,
 columns and config files. No price was analysed and no new data was pulled. Sources: `docs/data/DATA_TRACKER.md`, the lake's
 parquet files (min/max of the session column), `alpha_research/quant_data/futures/` and the pysystemtrade config in
@@ -63,7 +65,7 @@ parquet files (min/max of the session column), `alpha_research/quant_data/future
 | grains and softs | ZC, ZS, ZW, KE (2013-12), ZM, ZL, ZO, ZR |
 | livestock | LE, HE, GF |
 
-For 2010-06 to 2021-12 that is 45 roots in six classes, 11.5 training years.
+For 2010-06 to 2021-12 that is 43 roots in six classes (44 with SDA), 11.5 training years. *(Corrected 2026-12-16 evening: the first version said 45.)*
 
 **ICE (closes, 2018-12 → 2026-12-04):**
 - C (London cocoa), CC (cocoa), CT (cotton), KC (coffee), SB (sugar);
