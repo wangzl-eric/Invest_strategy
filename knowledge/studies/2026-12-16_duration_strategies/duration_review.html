@@ -46,7 +46,7 @@ th{background:#f4f6f8}.cap{font-size:13px;color:#555;margin:2px 0 14px}.box{back
 <tr><td>曲线 carry 与 roll-down</td><td>曲线不动时能赚到的钱预测收益</td><td>Koijen 等多国长样本、发表后仍在；期货成本低</td><td class="sc">5</td><td class="sc">4</td><td class="sc">4</td><td>作为 IDEA-097 的 carry 腿和失效条件（<code>curve_inverted</code>）；跨国版本是 IDEA-098</td></tr>
 <tr><td>蝶式（曲率）</td><td>2s5s10s 曲率均值回复</td><td>只有一篇未发表的工作论文（扣成本前）；Newfound：曲率没有动量</td><td class="sc">2</td><td class="sc">3</td><td class="sc">3</td><td><span class="tag no">不建卡</span> 三条腿的成本、证据弱</td></tr>
 <tr><td>期限溢价预测（CP、LN、ACM）</td><td>远期利率/宏观因子预测一年期超额收益</td><td>样本内强；样本外对投资者无价值（Thornton-Valente），小样本修正后缩水（Bauer-Hamilton）</td><td class="sc">5</td><td class="sc">3</td><td class="sc">2-3</td><td><span class="tag no">不建卡</span> ACM 期限溢价以后可当描述性状态</td></tr>
-<tr><td>多国国债动量与价值</td><td>各国国债也有时间序列/横截面动量和价值（实际收益率）</td><td>Moskowitz-Ooi-Pedersen 2012；Asness 等 2013（10 国，1982-2011）；Brooks-Moskowitz 2017（未发表）</td><td class="sc">3-5</td><td class="sc">3-4</td><td class="sc">3-4</td><td><span class="tag ok">IDEA-098</span> 两个卡点：非美国国债期货是否在可交易名单上（主人定）；pysystemtrade 数据止于 2024-03，需要实时来源</td></tr>
+<tr><td>多国国债动量与价值</td><td>各国国债也有时间序列/横截面动量和价值（实际收益率）</td><td>Moskowitz-Ooi-Pedersen 2012；Asness 等 2013（10 国，1982-2011）；Brooks-Moskowitz 2017（未发表）</td><td class="sc">3-5</td><td class="sc">3-4</td><td class="sc">3-4</td><td><span class="tag ok">IDEA-098</span> 非美国国债期货可以交易（主人，DX143）；剩下一个卡点：pysystemtrade 数据止于 2024-03，需要每日实时来源（Eurex、OSE、蒙特利尔、KRX；已签收的 ICE 数据只有英国长期国债）</td></tr>
 <tr><td>FOMC 周期与政策路径</td><td>政策路径在 FOMC 窗口里推动收益率；市场低估宽松</td><td>Hillenbrand 2025；Cieslak 2018；Lucca-Moench 2015：国债没有 FOMC 前漂移</td><td class="sc">5</td><td class="sc">4-5</td><td class="sc">2-3</td><td>是 IDEA-097 的经济链条：斜率之所以有趋势，是因为前端跟随一个被低估的政策周期</td></tr>
 <tr><td>远期利率偏差</td><td>曲线陡时长端收益率不会如预期假说那样上升，长债超额收益</td><td>Fama-Bliss 1987；Campbell-Shiller 1991</td><td class="sc">5</td><td class="sc">3</td><td class="sc">3</td><td>与 carry 同一机制（IDEA-049）</td></tr>
 </table>
@@ -64,7 +64,7 @@ th{background:#f4f6f8}.cap{font-size:13px;color:#555;margin:2px 0 14px}.box{back
 <h2>5. 建了哪些卡</h2>
 <ul>
 <li><b>IDEA-097 国债曲线陡峭化动量，DV01 中性</b>（按要求）：用途是替换底仓里的直接久期。证据等级 <code>novel</code>。EDA 计划先提交、推送，再碰数据：<a href="../2026-12-16_eda_curve-steepener/eda_plan.md">eda_plan.md</a>。</li>
-<li><b>IDEA-098 多国国债的 carry 与动量，久期中性</b>：综述里唯一三项都 ≥ 3 的其他想法（Koijen 等 C5 R4 A4）。两个卡点见表 2，由主人定。</li>
+<li><b>IDEA-098 多国国债的 carry 与动量，久期中性</b>：综述里唯一三项都 ≥ 3 的其他想法（Koijen 等 C5 R4 A4）。可以交易（DX143），只差每日实时数据来源，见表 2。</li>
 <li>没有建卡：Sihvonen 的一个月动量（它择时的是直接久期，主人不想要；如果久期模块保留，可以回来当它的开关）；蝶式；期限溢价预测。</li>
 </ul>
 

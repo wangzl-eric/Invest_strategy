@@ -85,7 +85,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: What do academic and practitioner sources say about Treasury strategies that do not hold the level of rates (slope momentum, curve carry, butterflies, term-premium forecasts, cross-country bond styles, FOMC-cycle effects, the forward rate bias), and which could replace the base book's outright duration module?
 - **Verdict**: Treasury momentum is real but sits mostly in the level (Sihvonen 2024, one month); slope momentum has thinner support (Durham 2013 duration-neutral IR 0.79 in sample; Newfound 2019 gross, lookback-searched). "Cuts steepen the inverted curve" is practitioner regularity, with Cieslak (2018) as mechanism, not a tested rule. Term-premium forecasts fail an investor out of sample (Thornton-Valente 2012, Bauer-Hamilton 2018). Carry is the robust piece (Koijen et al. 2018) and is negative for a steepener on an inverted curve. The base book's duration module rode the policy-driven secular decline (Hillenbrand 2025). Cards: IDEA-097 (asked), IDEA-098 (cross-country carry and momentum, duration-neutral).
-- **Next step**: IDEA-097's EDA (plan committed before any data, knowledge/studies/2026-12-16_eda_curve-steepener/); IDEA-098 waits on the owner's word on non-US bond futures and a live source.
+- **Next step**: IDEA-097's EDA (plan committed before any data, knowledge/studies/2026-12-16_eda_curve-steepener/); IDEA-098 is tradable (DX143) and waits on a live daily source for the non-US bond futures.
 
 | Input | From | Check |
 |---|---|---|

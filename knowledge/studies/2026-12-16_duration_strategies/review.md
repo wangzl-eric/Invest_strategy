@@ -165,9 +165,8 @@ of rates, and which of them we can test.
 - **Scores.** C3 to C5, R3 to R4, A3 to A4.
 - **For us.** pysystemtrade holds back-adjusted bond futures for several countries (signed off WARN, DX120), so a
   duration-neutral cross-country book (long high-carry and rising-trend bonds, short the others) is testable on history.
-  Two blockers:
-  - whether non-US government bond futures are on the exempt trading list (owner);
-  - pysystemtrade ends 2024-03, so a live source is needed.
+  Non-US government bond futures can be traded (owner, DX143, 2026-12-16). One blocker remains: pysystemtrade ends
+  2024-03, so a live daily source is needed (Eurex, OSE, Montreal, KRX; the signed-off ICE pull has the long gilt only).
 
   → **IDEA-098.**
 - **Base book.** The base book's duration is all US. A cross-country spread diversifies the policy cycle of one central
