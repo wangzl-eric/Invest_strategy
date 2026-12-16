@@ -9,6 +9,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)](2026-12-16_eda_modular-book/) | 2026-12-16 | complete | 2021-12-31 | [modular.html](2026-12-16_eda_modular-book/modular.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
+| [Module profiles of the base book and what today's optimizer is (training period only)](2026-12-16_module-profiles/) | 2026-12-16 | complete | 2021-12-31 | [modules.html](2026-12-16_module-profiles/modules.html) | — |
 | [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | complete | 2025-09-30 | [best_book.html](2026-12-15_eda_best-book/best_book.html) | [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)](2026-12-15_flow_features_exploration/) | 2026-12-15 | complete | 2021-12-31 | [flow.html](2026-12-15_flow_features_exploration/flow.html) | [IDEA-094](../reports/IDEAS.md#idea-094), [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [A linear model that tells false VIX-curve alarms from real ones (training period only)](2026-12-14_false_alarm_model/) | 2026-12-14 | complete | 2021-12-31 | [index.html](2026-12-14_false_alarm_model/report/index.html) | [IDEA-094](../reports/IDEAS.md#idea-094) |
@@ -96,6 +97,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 - **Question**: Which independent signals with a clear economic meaning make up the base book and the G137 candidate, how many truly independent bets are there, and do the signals rebuild both books' returns up to 2021-12-31?
 - **Verdict**: Five to six independent bets (6.5 effective of ten signals). The pre-registered rebuild test fails for both books (daily R² 0.21 and -0.82, line 0.90): the plan put volatility timing in both books, which neither has. Post hoc, the six premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90; the candidate is 0.98 before its limits and 0.68 with them.
 - **Next step**: Narrow (recommended; the lead decides): the same rebuild test on training years with the modules in an orthogonal form (premia at their average trend score, TREND as timing only, STRESS on scored credit, TERM and TIPS merged, VOLT at zero) and the limits as constraints; then G140's allocator design.
+
+| Input | From | Check |
+|---|---|---|
+| 20 ETF daily bars of the recorded book (total return, opens) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, VIXCLS, VXVCLS (point-in-time) | lake `fred/macro/global/native` | signed-off |
+
+## Module profiles of the base book and what today's optimizer is (training period only)
+
+`2026-12-16_module-profiles` · complete · data to 2021-12-31
+
+- **Question**: What is each module of the base book (holdings, features, behaviour in crises, role in the two books), what rules size the modules today, and do those rules make economic sense on training data?
+- **Verdict**: Today's books have no optimizer picking modules: fixed rules (inverse vol inside, equal risk across sleeves, the trend score, limits, tiers; for the candidate a 40% stock risk cap, a constant 3.66 and the VIX line) set the weights. The recorded book is on average half cash, 45% of its risk in duration and 14% in stocks; the candidate puts 46% in stocks. Risk parity beat equal money at the same gross (Sharpe 0.56 vs 0.39); trend timing earns about zero but shapes the path; the drawdown tiers cost money in training.
+- **Next step**: For the owner and the lead: read section 0 against the ladder R1-R5 of G142 before any rung is run.
 
 | Input | From | Check |
 |---|---|---|
