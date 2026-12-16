@@ -1,7 +1,7 @@
 # IBKR Analytics - Makefile
 # Usage: make <target>
 
-.PHONY: help install test test-cov lint format clean serve-backend serve-frontend serve-all typecheck pre-commit brain-index brain-check brain-triage lab research
+.PHONY: help install test test-cov lint format clean serve-backend serve-frontend serve-all typecheck pre-commit brain-index brain-check brain-triage lab research lineage
 
 # Default target
 help:
@@ -96,3 +96,7 @@ brain-check:  ## Assert index matches markdown + both integrity checkers
 
 brain-triage:  ## List captures awaiting triage
 	python3 scripts/triage_inbox.py list
+
+lineage:  ## Model lineage (G146): check the registry and cards, then write the Obsidian vault (~/PA Investment/研究谱系)
+	PYTHONPATH=. python -m alpha_research.lineage check
+	PYTHONPATH=. python -m alpha_research.lineage export $(if $(VAULT),--vault "$(VAULT)",)

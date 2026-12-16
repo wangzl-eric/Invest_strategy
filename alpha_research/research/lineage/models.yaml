@@ -342,6 +342,39 @@
   status: tested
   first_seen: 2026-12-16
 
+- id: M-052
+  name: 信号的预先登记重建（G141，未通过）
+  kind: book
+  parent: M-010
+  change: 按计划用十个信号（含波动率择时）回归重建两本账；日收益 R² 0.21，低于 0.90 的线
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: rejected
+  first_seen: 2026-12-16
+
+- id: M-053
+  name: 信号的诊断后重建：六个溢价＋趋势减仓（G141）
+  kind: book
+  parent: M-052
+  change: 看完失败后改用六个溢价按账本自己的袋大小，加趋势减仓；重建旧底仓 R² 0.90（事后，不算预先登记）
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-054
+  name: 信号的诊断后重建＋压力切换（G141）
+  kind: book
+  parent: M-053
+  change: 在诊断后重建上再加压力切换（事后）
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_signal-decomposition]
+  prs: [318]
+  status: tested
+  first_seen: 2026-12-16
+
 # ---- G142: R0, both books rebuilt exactly from the modules (training years) -----------------------------------------------
 - id: M-050
   name: 模块重建的旧底仓（R0，G142）
@@ -359,6 +392,17 @@
   kind: rung
   parent: M-030
   change: 用五个溢价模块按候选自己的规则拼回来，不拟合权重；日收益 R² 0.983
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_eda_modular-book]
+  prs: [320]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-055
+  name: 溢价族按平均趋势分持有、不择时（G142）
+  kind: book
+  parent: M-050
+  change: 五个溢价族的趋势分固定在各自的平均值，只留溢价、不留择时
   card: IDEA-096
   studies: [knowledge/studies/2026-12-16_eda_modular-book]
   prs: [320]
@@ -419,6 +463,66 @@
   kind: module
   parent: M-045
   change: 贵金属信号按模块的正交写法
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G143-module-profiles
+
+- id: M-065
+  name: 趋势择时模块（G143）
+  kind: overlay
+  parent: M-046
+  change: 趋势减仓按模块的写法，带它在两本账里的作用
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G143-module-profiles
+
+- id: M-066
+  name: 压力切换模块（VIX 线，G143）
+  kind: overlay
+  parent: M-047
+  change: 压力切换按模块的写法
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G143-module-profiles
+
+- id: M-067
+  name: 回撤规则模块（G143）
+  kind: overlay
+  parent: M-049
+  change: 回撤档位按模块的写法；训练期里花钱
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G143-module-profiles
+
+- id: M-068
+  name: 旧底仓的仓位上限（趋势分之前单只 25%，G143）
+  kind: overlay
+  parent: M-010
+  change: 旧底仓在趋势分之前施加的上限，单独画成一条收益流
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_module-profiles]
+  prs: [321]
+  status: tested
+  first_seen: 2026-12-16
+  on_branch: claude/rf-team-G143-module-profiles
+
+- id: M-069
+  name: 候选底仓的仓位上限（趋势分之后单只 25%、总仓位 1.5 倍，G143）
+  kind: overlay
+  parent: M-030
+  change: 候选底仓在趋势分之后施加的上限，单独画成一条收益流
   card: IDEA-096
   studies: [knowledge/studies/2026-12-16_module-profiles]
   prs: [321]

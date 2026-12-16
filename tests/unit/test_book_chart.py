@@ -259,10 +259,10 @@ def test_names_must_say_what_the_book_is():
         with pytest.raises(ValueError):
             bc.BookSpec(bad, "说明", "#000")
     with pytest.raises(ValueError):
-        bc.BookSpec("风险平价底仓", "", "#000")
+        bc.BookSpec("M-010 风险平价底仓", "", "#000")
     assert (
-        bc.BookSpec("风险平价底仓", "说明", "#000", main=True).width
-        > bc.BookSpec("60/40 股债", "说明", "#000").width
+        bc.BookSpec("M-010 风险平价底仓", "说明", "#000", main=True).width
+        > bc.BookSpec("M-001 60/40 股债", "说明", "#000").width
     )
 
 
@@ -311,3 +311,22 @@ def test_twenty_year_daily_page_is_small():
         )
         # The fragment without Plotly.js, which a page carries once (about 4.8 MB).
         assert len(frag.encode("utf-8")) < 3_000_000
+
+
+def test_curve_names_need_a_registry_id(tmp_path):
+    for bad in ("旧底仓：风险平价＋趋势门控", "M-999 不存在的账本", "M-10 旧底仓"):
+        with pytest.raises(ValueError, match="lineage"):
+            bc.BookSpec(bad, "说明", "#000")
+    assert bc.BookSpec("M-010 旧底仓（风险平价＋趋势）", "说明", "#000").name.startswith("M-010")
+    assert bc.BookSpec("示例：随机数据的账本", "说明", "#000")  # made-up data says so instead
+    with pytest.raises(ValueError, match="rank"):
+        bc.BookSpec("M-010 第一名", "说明", "#000")
+    # A page drawn before G146 (curve names without ids) is refused by the check; a page with ids passes.
+    frag = bc.book_chart(growth(), specs(), kind="growth")
+    old = tmp_path / "old.html"
+    old.write_text(frag.replace("示例账a", "已记录底仓"), encoding="utf-8")
+    new = tmp_path / "new.html"
+    new.write_text(frag.replace("示例账a", "M-010 已记录底仓"), encoding="utf-8")
+    assert bc.curve_names(new.read_text(encoding="utf-8")) == ["M-010 已记录底仓", "示例账b"]
+    assert bc.check([str(new)]) == 0
+    assert bc.check([str(old)]) == 1
