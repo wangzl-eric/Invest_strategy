@@ -123,6 +123,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [048](#idea-048) | `method` | **vol-memory-has-two-speeds** | 3 | 5 | 5 | **13** |
 | [049](#idea-049) | `signal` | **duration-carry-is-the-visible-term-premium** | 4 | 4 | 5 | **13** |
 | [096](#idea-096) | `structure` | **the-base-book-as-orthogonal-modules** | 4 | 4 | 5 | **13** |
+| [102](#idea-102) | `signal` | **managed-futures-vol-scaled-trend-plus-carry** | 5 | 4 | 4 | **13** |
 | [013](#idea-013) | `method` | **mechanical-replicant-as-fee-and-skill-audit** | 5 | 4 | 3 | **12** |
 | [014](#idea-014) | `signal` | **reserve-satiation-crossing** | 5 | 4 | 3 | **12** |
 | [015](#idea-015) | `signal` | **effective-vs-marginal-rate-refi-runway** | 4 | 5 | 3 | **12** |
@@ -2534,7 +2535,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *inspired by:* 来源：论文 （补记）
 *applies to:* CME futures roots ranked on carry **inside their own asset class** (narrowed 2026-12-07, goal G66): the 31 roots of G56's 39 that can be scored and share a class with another scored root, in six classes (energy CL, NG, HO, RB, BZ; metals GC, SI, HG; agriculture ZC, ZS, ZW, ZM, ZL, ZO, ZR; livestock LE, HE, GF; equity index ES, NQ, YM, EMD, NKD; currencies 6E, 6J, 6B, 6A, 6C, 6S, 6N, 6M), daily from 2010-06-07 at the earliest to 2026-10-23, not every root over the whole span. The rate roots drop out: only ZQ can be scored, so its class has no second name. In the literature: nine asset classes across many countries, each sorted within itself.
 <!-- edges -->
-*related:* [IDEA-053](#idea-053) the commodity form of the same carry, ranked on five ETFs and failed · [IDEA-049](#idea-049) carry on the Treasury curve alone, a recorded pass on ETFs · [IDEA-065](#idea-065) the same commodity curves read as a one-year change instead of a level · [IDEA-060](#idea-060) the curve's level as a gate on a commodity holding · [IDEA-073](#idea-073) the hedgers who pay the carry, read from COT positions and traded through ETFs · [IDEA-083](#idea-083) the same within-class carry thesis on the theme ETFs, read from each fund's distribution yield · [IDEA-098](#idea-098) carry ranked across countries' bond futures only, duration hedged out
+*related:* [IDEA-053](#idea-053) the commodity form of the same carry, ranked on five ETFs and failed · [IDEA-049](#idea-049) carry on the Treasury curve alone, a recorded pass on ETFs · [IDEA-065](#idea-065) the same commodity curves read as a one-year change instead of a level · [IDEA-060](#idea-060) the curve's level as a gate on a commodity holding · [IDEA-073](#idea-073) the hedgers who pay the carry, read from COT positions and traded through ETFs · [IDEA-083](#idea-083) the same within-class carry thesis on the theme ETFs, read from each fund's distribution yield · [IDEA-098](#idea-098) carry ranked across countries' bond futures only, duration hedged out · [IDEA-102](#idea-102) the time-series form: trend plus carry per instrument, long or short
 *card:* tradable via `futures` · evidence `novel` · family `carry` · data `in_lake` · role `alpha`
 *sketch:* per root, carry = the annualised log gap between the front and the next contract month (point-in-time chain, field `carry` of `curve_features`, positive when the front is above the next), averaged over the past 12 month-ends to take out seasonal curves, divided by the root's trailing 252-session volatility of held-contract returns; ranked **inside its asset class** among the roots of that class that have both at the month-end (a class needs two), as the centred within-class rank $(r - (n_c+1)/2)/(n_c-1)$, so each class is long its high-carry roots and short its low-carry roots and holds no net class bet; 21-session horizon, monthly rebalance. One variant: neither the windows, the classes nor the ranking set is searched. Until 2026-12-07 the sketch ranked across all roots; that pooled score was 78% a ranking of classes (EDA of G64), so the card was narrowed to the within-class score, a new score definition (G66). Needs held-contract returns for roots with no EIA series, which `futures_returns` cannot produce today (it raises `TypeError`; found in the IDEA-065 EDA).
 *eda:* 2026-12-08 (researcher ml-lit-basis, goal G82, the power read again with the ICE roots signed off on 2026-12-08, DX96; plan addendum §2d pushed in 7240be8 before any ICE value was computed) · power only, no P7 look, no trial · researcher's **recommend `close`** (the card stays closed; lead decides) · seven ICE roots score (gasoil, both cocoas, coffee, Euribor and SONIA from 2019-11, cotton from 2024-04), and with ZQ the rates class comes back; sugar, the FTSE, the gilt and the MSCI minis never do · in the 71 months with ICE the within-class bets rise by 1.24 to 16.73, but scaled to the tables' 257 periods they are **9.95**, under `theme104`'s 10.49 (10.44 even with all 12 ICE roots in every month), so the read stays `equity12`'s **0.175** (rule set 2, the G66 table; 0.075 under rule set 3) · reopens after about nine more scored months at this breadth (the exploratory cutoff moved past 2025-09, the owner's call) and a free live source · earlier, G66 (2026-12-07, the within-class score; plan addendum §2c pushed in 44c46f3 before any value of it was computed) · descriptive only, no P7 look, no trial · researcher's **recommend `close`** (lead decides) · on 31 roots in six classes (rates drop out) the trace holds: 26 roots reach an end of the ranking, 12-month rank autocorrelation 0.63, within-class momentum overlap 0.25, 13.44 weekly within-class bets · **power**: no table matches; scaled to the tables' 257 periods (173 months here) the bets are 9.05, under `theme104`'s 10.49, so the read is `equity12`'s **0.175**, under 0.20, and G64's 0.250 does not count · earlier, G64 (2026-12-07, the pooled score on 39 roots): chain held on 32 scoreable roots, read 0.175, only 22% of the pooled score within class; the lead ruled it narrowed to this score · [EDA folder](../studies/2026-12-02_eda_cross_asset_carry/)
@@ -3655,7 +3656,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 *inspired by:* [IDEA-095](#idea-095) · M-010 · M-030 · 来源：负责人的方向、平台研究、研究计划 （补记）
 *applies to:* the base book's 18 ETFs in six premia (stocks; Treasuries; TIP; credit; commodities; gold and silver) and its three rules (the trend cut, the credit-to-Treasuries switch on a deep VIX-curve inversion, the drawdown tiers), each as a daily return stream at a stated unit of risk, combined later by an allocator with the book's limits as constraints.
 <!-- edges -->
-*related:* [IDEA-095](#idea-095) the source book: the G137 candidate this card must rebuild, closed FAIL · [IDEA-049](#idea-049) the base book of documented premia whose sleeves are the return modules here · [IDEA-037](#idea-037) the trend gate, here one module, written as timing only · [IDEA-094](#idea-094) the credit-to-Treasuries switch, here the STRESS module acting on credit after the trend score · [IDEA-097](#idea-097) a DV01-neutral steepener proposed to replace the TERM module · [IDEA-099](#idea-099) an easing-state steepener that could stand in for part of the TERM module · [IDEA-100](#idea-100) a duration-hedged credit spread proposed to replace the DURATION module · [IDEA-101](#idea-101) sets the DURATION family's sign, long or short
+*related:* [IDEA-095](#idea-095) the source book: the G137 candidate this card must rebuild, closed FAIL · [IDEA-049](#idea-049) the base book of documented premia whose sleeves are the return modules here · [IDEA-037](#idea-037) the trend gate, here one module, written as timing only · [IDEA-094](#idea-094) the credit-to-Treasuries switch, here the STRESS module acting on credit after the trend score · [IDEA-097](#idea-097) a DV01-neutral steepener proposed to replace the TERM module · [IDEA-099](#idea-099) an easing-state steepener that could stand in for part of the TERM module · [IDEA-100](#idea-100) a duration-hedged credit spread proposed to replace the DURATION module · [IDEA-101](#idea-101) sets the DURATION family's sign, long or short · [IDEA-102](#idea-102) a managed-futures line beside the base book, able to be short
 *card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* six inverse-vol premia sleeves held at their average trend score + TREND as timing only + STRESS on scored credit + DD on the combined NAV, each a daily stream at 10% volatility over the training years → an allocator (design after G140) weights them under the 25% per-ETF and 1.5x gross limits → monthly ETF targets, next-open fills; first test: the same rebuild of both books at daily R² ≥ 0.90
 *sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only, every run logged in the [log](../studies/2026-12-16_eda_signal-decomposition/sandbox_log.jsonl), neither looks nor trials · goal G141: [plan](../studies/2026-12-16_eda_signal-decomposition/eda_plan.md) committed before any data run (`405a6601`), [page in Chinese](../studies/2026-12-16_eda_signal-decomposition/signals.html)
@@ -3733,7 +3734,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 *inspired by:* 来源：平台研究、论文
 *applies to:* government bond futures of nine countries in the lake (pysystemtrade, signed off WARN, DX120): US, Germany, France, Italy, Spain, UK, Japan, Canada, Korea; ranked against each other, each leg sized to the same DV01, so the book holds no net duration.
 <!-- edges -->
-*related:* [IDEA-097](#idea-097) the US slope version of the same carry-and-trend logic · [IDEA-049](#idea-049) duration carry in the US only, over time · [IDEA-067](#idea-067) carry ranked inside futures classes, the ten-year note among commodities and indices · [IDEA-007](#idea-007) foreign long ends loading on the US term premium · [IDEA-100](#idea-100) the credit-spread piece of the same rates relative-value family
+*related:* [IDEA-097](#idea-097) the US slope version of the same carry-and-trend logic · [IDEA-049](#idea-049) duration carry in the US only, over time · [IDEA-067](#idea-067) carry ranked inside futures classes, the ten-year note among commodities and indices · [IDEA-007](#idea-007) foreign long ends loading on the US term premium · [IDEA-100](#idea-100) the credit-spread piece of the same rates relative-value family · [IDEA-102](#idea-102) the managed-futures book that holds this as one class
 *card:* tradable via `futures` · evidence `novel` · family `carry` · data `in_lake` · role `alpha`
 *sketch:* at each month-end, per country's 10-year bond future: carry = the annualised price gap between the held and the next contract over the contract's duration, plus the 12-month trend of its excess return, each a centred rank across the countries that have both → their average → long the top third, short the bottom third, every leg sized to the same DV01, book at 10% volatility on trailing 63-session returns, one-month hold
 *triage:* 2026-12-16 (researcher session spare-4; before any data) · **not selected** · **Tradable:** non-US government bond futures can be traded (owner, "能交易", DX143, 2026-12-16) · blocked by: dataset: a live daily settle source for the nine countries' bond futures, since the pysystemtrade history ends 2024-03; by exchange: CME (US, in the lake, signed off WARN: ZT ZF ZN ZB UB), Eurex (Germany, France, Italy, Spain: Schatz, Bobl, Bund, Buxl, OAT, BTP, Bono), ICE Futures Europe (UK long gilt), OSE (JGB), Montreal Exchange (Canada CGB), KRX (Korea KTB); the signed-off ICE pull (`databento/futures_bars/ice/1d`, DATA-4) already covers the long gilt only (root R, IFLL, from 2018-12, last-trade closes rather than settles, ICE-KI-2; the second contract trades on few days, ICE-KI-1/ICE-KI-3), and none of the Eurex, OSE, Montreal or KRX contracts · **Written prior (DX23).** (1) *Expected effect:* Koijen et al. (2018) find carry predictive in global bonds across countries and over time; Asness et al. (2013) find value and momentum in ten countries' bonds; halved for publication, a cross-sectional monthly IC near 0.04 over nine countries. (2) *Power:* `lead power --test screen --universe equity12 --scope cross_sectional --ic 0.04 --n-trials 2` (equity12 is the nearest table) → read before a spec, not now · **Not a repeat:** [IDEA-067](#idea-067) ranks carry inside futures classes, where the US ten-year sits with commodities; here the rank is across countries' bonds only, with the duration hedged out.
@@ -4036,3 +4037,77 @@ Published basis: Asvanunt and Richardson (2017), "The Credit Risk Premium", *Jou
    - at most three counted looks.
 2. If it holds: the R1 book with this module (and the easing-state steepener when it has an EDA) in place of DURATION, through the ladder's promotion rule.
 3. One frozen design for 2022 onward, only with a written power above 0.10 and the owner's word.
+
+<a id="idea-102"></a>
+### IDEA-102 · managed-futures-vol-scaled-trend-plus-carry
+
+`signal` · **status: unvalidated** · **13/15**
+*source:* the owner by voice on 2026-12-16, passed on by the lead as goal G151 (the CTA line):
+- "CTA 可以怎么开始？" and "期货我们数据已经有了". Equities wait.
+- DX144: the former employer's limits are gone; still at most daily trading, no leveraged ETFs.
+- The base book is long-only risk parity whose trend filter only cuts to zero, so it cannot earn in a bond bear such as
+  2022. The long/short duration card on PR #328 is the first step. G145 found commodity contango to be a carry signal.
+
+Published basis:
+- Moskowitz, Ooi and Pedersen (2012), "Time Series Momentum";
+- Hurst, Ooi and Pedersen (2017), "A Century of Evidence on Trend-Following Investing";
+- Koijen, Moskowitz, Pedersen and Vrugt (2018), "Carry";
+- Baltas and Kosowski (2013), "Momentum Strategies in Futures Markets and Trend-Following Funds";
+- Carver (2015), *Systematic Trading*, for the rules and scalars.
+
+Written by researcher session spare-4 before any price was read.
+*inspired by:* M-090 · M-091 · M-092 · M-093 · 来源：负责人的方向、论文
+*applies to:* liquid futures in six classes, long or short:
+- equity indices, government bonds and short rates, currencies, energy, metals, and grains, softs and livestock;
+- CME settles from 2010-06 (45 roots);
+- before that, and for non-US markets, pysystemtrade's back-adjusted closes (to 2024-03).
+
+The data are listed in [the inventory](../studies/2026-12-16_cta_start/data_inventory.md). The book would sit beside the
+base book as its own line, not inside it.
+<!-- edges -->
+*related:* [IDEA-098](#idea-098) carry and trend across countries' bond futures, one class of this book · [IDEA-067](#idea-067) carry ranked across futures classes, the cross-sectional cousin of this carry leg · [IDEA-096](#idea-096) the long-only base book this line would diversify
+*card:* tradable via `futures` · evidence `documented` · family `ts_momentum` · data `in_lake` · role `alpha`
+*sketch:* the book is built daily, its rules fixed before any data:
+- **Trend:** per instrument, three EWMAC forecasts (16/64, 32/128 and 64/256 sessions) on back-adjusted prices, each divided by the price volatility (EW span 35), times Carver's fixed scalars 7.5, 5.3 and 3.75, capped at ±20.
+- **Carry:** the annualised front-to-second (price-to-carry-contract) spread over the same volatility, smoothed EW 90, times 30, capped at ±20.
+- **Combined forecast:** (0.6 × mean trend + 0.4 × carry) × 1.2, capped at ±20.
+- **Position:** forecast/10 × the instrument's risk budget / its volatility. Equal risk per asset class and within a class, 10% annual risk target, no other leverage control.
+- **Trading:** a 10% position buffer, daily at most, IBKR fee plus one tick each way.
+- **Read against:** trend only, carry only, the base book (R1) and SPY.
+*sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only · goal G151
+*eda:* 2026-12-16 · [EDA plan](../studies/2026-12-16_eda_managed-futures/eda_plan.md) committed and pushed before any data run (G151) · not run yet
+*triage:* 2026-12-16 (researcher session spare-4; before any price data) · **not selected: an EDA comes first (DX42)** · blocked by: dataset: a daily settle source for the traded roots after 2026-10 (none in the lake; CME chains frozen at 2026-10-23/26, pysystemtrade ends 2024-03-29); code: a pysystemtrade reader (`adjusted`, `multiple`) for history before 2010 and for non-US roots · **Live source:** none yet (see the inventory) · **2022 is a known event:** trend followers' best year in a decade. The parameters above are fixed from the textbook before any data, so 2022 cannot be fitted, and the training years stop at 2021-12-31.
+
+**Statement.** Futures prices trend over weeks to months in every asset class, and the price gap between contracts says what a position earns if prices stay put. A book that is long what has been rising and short what has been falling, tilted to what pays carry, at the same risk in each class, earns a return that has been positive over a century and largest in long equity bear markets. Unlike the base book, it can be short bonds.
+
+**Thesis.**
+- *Economic rationale:* investors under-react to news at first and then chase it, so prices continue for months (Moskowitz, Ooi and Pedersen 2012; Hurst, Ooi and Pedersen 2017 over 1880-2016). Hedgers such as producers, importers and pension funds pay to lay off price risk, and central banks and governments move prices slowly by policy rather than by valuation. A trend follower stands on the other side of slow flows, and a carry holder is paid by hedgers for holding the risk they shed (Koijen et al. 2018).
+- *What it earns:* **both** — the trend part is a **mispricing**: the slow reaction of investors and policy-driven flows, which arbitrage does not close because trends are only visible afterwards and losing in ranges keeps capital away. The carry part is a **risk premium**: hedgers in contango or backwardation pay the holder for bearing price risk, and the holder loses when that risk is realised in a crash.
+- *When it fails:*
+  - trendless, range-bound markets (2011-2013 and 2016-2019 in the literature), where moving-average crossovers whipsaw and pay costs · not measurable: no regime proxy for trendlessness; read in the EDA as the book's average absolute forecast by year
+  - sharp reversals, a trend that turns within days (2009-03 equities, 2016-11 bonds), before the slow signals flip · proxy `vol_spike`
+  - crowding: many trend followers hold the same positions and exit together · not measurable: no CTA assets or positions series in the lake; read as CFTC managed-money net positions (`official/positions/cftc_cot`, signed off WARN) in the EDA
+  - a carry crash in risk-off markets, when high-carry positions unwind at once · proxy `high_vol`
+  - a rebound out of an equity bear, when the trend is still short as stocks recover · proxy `bear_rebound`
+
+**Mechanism — who pays, why it persists.** The payers are slow: investors who update late, and hedgers and policy makers who trade for reasons other than price. Both are structural. Trend following persists because it loses for years in ranges, which shakes out capital; carry persists because it is paid for a risk that does arrive. The return is lumpy: most of it comes in a few long trends.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **5/5** | Published and replicated over a century and across 60+ markets (MOP 2012, HOP 2017, KMPV 2018). |
+| Durability | **4/5** | Hedging demand and slow investors are structural; returns after 2008 were lower, with long flat stretches. |
+| Testability | **4/5** | 45 CME roots from 2010 and pysystemtrade back to the 1970s are in the lake (WARN); no live source yet. |
+
+**Evidence so far.** Ours: none on futures trend or carry as a book.
+- [IDEA-067](#idea-067)'s cross-sectional carry across futures classes was screened.
+- G145 found contango in commodity curves acting as carry (M-090 to M-093).
+
+Published:
+- Hurst, Ooi and Pedersen (2017): a diversified 1-, 3- and 12-month trend book had positive returns in every decade since 1880, and a positive return in 8 of the 10 largest 60/40 drawdowns.
+- Koijen et al. (2018): carry predicts returns in every asset class, with a Sharpe ratio near 0.8 for a diversified carry book.
+
+**To test later.** None is run.
+1. The EDA ([plan](../studies/2026-12-16_eda_managed-futures/eda_plan.md)), committed before any data: the chain per class; the failure conditions; the book against R1 in R1's down months, in 2008 and in 2020-03; at most three counted looks on the training years.
+2. A pysystemtrade reader and a check of its closes against CME settles on 2010-2021.
+3. A live settle source, the owner's decision.
+4. One frozen design for 2022 onward, only with a written power above 0.10 and the owner's word.

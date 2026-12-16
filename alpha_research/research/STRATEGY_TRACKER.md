@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G151 (researcher session spare-4, CTA theme) — futures data inventory, card IDEA-102 (managed futures, trend plus carry) and its EDA plan, before any data
 # 2026-12-16: RF-TEAM G150 (researcher base-book-components) — IDEA-101 duration direction, long or short (trend, policy path, inflation): card and EDA plan before any data
 # 2026-12-16: RF-TEAM G152 (researcher env-arm64) — the Obsidian export adds one note per study and a report index (pages, reports, the lead's digests)
 # 2026-12-16: RF-TEAM G149 (researcher session spare-4, theme base-book) — card IDEA-100 (duration-hedged credit spread) and its EDA plan, before any data
@@ -4634,6 +4635,19 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
 
+### 2026-12-16 — RF-TEAM G151: the CTA line, step 1 (researcher session spare-4, no price data)
+- Owner by voice: "CTA 可以怎么开始？", "期货我们数据已经有了"; DX144 (limits gone, at most daily, no leveraged ETFs).
+- Data inventory (knowledge/studies/2026-12-16_cta_start/data_inventory.md):
+  - 45 CME settle roots in six classes, 2010-06 to 2026-10;
+  - 252 pysystemtrade instruments, all ending 2024-03-29, 109 of them from 2005 or earlier;
+  - 12 ICE roots of closes from 2018-12;
+  - gaps: no live futures source after 2026-10, no pysystemtrade reader in research code, ICE closes not settles, costs known for CME only.
+- Card IDEA-102 (ts_momentum, documented): EWMAC 16/64, 32/128, 64/256 with Carver's scalars plus front-second carry, combined 0.6/0.4 × 1.2, equal risk per class, 10% target, fixed before data so 2022 cannot be fitted.
+- EDA plan (knowledge/studies/2026-12-16_eda_managed-futures/eda_plan.md) committed before any data:
+  - thirteen descriptive checks, among them the pysystemtrade vs CME settle check, R1's down months, 2008 and 2020-03, and bond bears;
+  - three looks: trend and carry on pysystemtrade, combined on CME.
+- Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
+- Status: COMPLETE (step 1; the EDA run waits for the lead)
 ### 2026-12-16 — RF-TEAM G152: studies and the report index in the Obsidian map (researcher env-arm64)
 - Owner by voice: every new idea or result, and the report index, recorded in Obsidian. `python -m alpha_research.lineage export` now writes 研究/ (one note per study.yaml, linked both ways to cards and models) and 报告索引 (owner pages and report*.md, newest first; the lead's digests with --digests).
 - Files: alpha_research/lineage/studies.py, export.py, __main__.py; Makefile; CLAUDE.md; docs/guides/model_lineage.md; tests/unit/test_lineage.py.
