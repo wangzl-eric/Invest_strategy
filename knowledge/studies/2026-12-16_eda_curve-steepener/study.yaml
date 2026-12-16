@@ -2,10 +2,10 @@ id: 2026-12-16_eda_curve-steepener
 date: 2026-12-16
 title: "EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral"
 question: "Does the IDEA-097 mechanism hold up in the data, link by link?"
-status: active
+status: complete
 kind: eda
 card: IDEA-097
-data_cutoff: 2025-09-30
+data_cutoff: 2021-12-31
 inputs:
   - name: FRED DGS2, DGS5, DGS10, DTB3, DFF (PIT)
     dataset: fred/macro/global/native
@@ -17,7 +17,7 @@ inputs:
     dataset: databento/futures_chain/cme_ext/1d
     check: signed-off
     note: nothing after 2021-12-31 is read for any purpose (training sandbox, DX136)
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-097]
-verdict: ""
-next_step: "plan committed and pushed before any data (G147); the run waits for the lead"
+verdict: "recommend close: no 6-month slope trend (VR6 0.93), FRED vs futures 0.876, beta -0.65 on IEF; easing-state steepening real (7 of 7 turns, P7-2 IC 0.135 t 3.4)"
+next_step: "lead decides the close (DX54); candidate refined card: steepener in the easing state only, 3m10y front leg (eda.md section 9)"

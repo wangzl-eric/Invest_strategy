@@ -9,7 +9,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |
 | [Treasury strategies that are not outright duration: literature review](2026-12-16_duration_strategies/) | 2026-12-16 | complete | 2025-09-30 | [duration_review.html](2026-12-16_duration_strategies/duration_review.html) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-098](../reports/IDEAS.md#idea-098) |
-| [EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral](2026-12-16_eda_curve-steepener/) | 2026-12-16 | active | 2025-09-30 | [eda_plan.md](2026-12-16_eda_curve-steepener/eda_plan.md) | [IDEA-097](../reports/IDEAS.md#idea-097) |
+| [EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral](2026-12-16_eda_curve-steepener/) | 2026-12-16 | complete | 2021-12-31 | [eda.md](2026-12-16_eda_curve-steepener/eda.md) | [IDEA-097](../reports/IDEAS.md#idea-097) |
 | [The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)](2026-12-16_eda_modular-book/) | 2026-12-16 | complete | 2021-12-31 | [modular.html](2026-12-16_eda_modular-book/modular.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)](2026-12-16_ladder-r1-r2-r4/) | 2026-12-16 | complete | 2021-12-31 | [ladder.html](2026-12-16_ladder-r1-r2-r4/ladder.html) | — |
@@ -111,11 +111,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral
 
-`2026-12-16_eda_curve-steepener` · active · data to 2025-09-30
+`2026-12-16_eda_curve-steepener` · complete · data to 2021-12-31
 
 - **Question**: Does the IDEA-097 mechanism hold up in the data, link by link?
-- **Verdict**: —
-- **Next step**: plan committed and pushed before any data (G147); the run waits for the lead
+- **Verdict**: recommend close: no 6-month slope trend (VR6 0.93), FRED vs futures 0.876, beta -0.65 on IEF; easing-state steepening real (7 of 7 turns, P7-2 IC 0.135 t 3.4)
+- **Next step**: lead decides the close (DX54); candidate refined card: steepener in the easing state only, 3m10y front leg (eda.md section 9)
 
 | Input | From | Check |
 |---|---|---|
