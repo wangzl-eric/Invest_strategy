@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G144 (researcher session spare-4, theme base-book) — IDEA-096 ladder rungs R1 to R5 run on training years: none promoted
 # 2026-12-16: RF-TEAM G143 (researcher session spare-4, theme base-book) — module profiles and today's optimizer written out (descriptive, training years only)
 # 2026-12-16: RF-TEAM G142 (researcher session spare-4, theme base-book) — IDEA-096 modules: plan of the allocator ladder R0-R5 before any data, and R0 on training years (recorded R² 0.992, candidate 0.983, line 0.95)
 # 2026-12-16: RF-TEAM G141 (researcher session spare-4, theme base-book) — the base book split into ten signals with an economic meaning, training years only: 5 to 6 independent bets (6.5 effective); the pre-registered rebuild test fails for both books (R² 0.21 and -0.82, line 0.90) because the plan put volatility timing in both books; premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90 (post hoc); the candidate's limits after the score are the rest; no trial, nothing after 2021-12-31 read
@@ -4615,6 +4616,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   results/holdout.json, results/holdout_daily.csv.gz, sandbox_log.jsonl, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-095),
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
+
+### 2026-12-16 — RF-TEAM G144: IDEA-096 ladder, rungs R1 to R5 (researcher session spare-4, train only, five trials)
+- Owner "现在跑" (R1, R2, R4), then "所有都跑了" (R3 and R5 too). Run as G142 eda_plan.md §5 + §7 fix it; open points fixed in run_note.md before each run (R1/R2/R4 11:20:25, R3/R5 addendum 11:26:34). Walk-forward, yearly refit, test years 2010-2021, ex-ante module streams of G143, the books' overlays (STRESS on in every rung) and the 1.5x gross limit.
+- Result: no rung promoted; R1 stays the base (Sharpe 0.56, +1.7% a year, max dd −5.8%, DSR 0.73 at n = 5). R2 −0.7 SE vs R1; R3 ≈ R2; R4 −1.4 SE vs R3, placebo failed; R5 +1.1 SE vs R4 with a worse drawdown. R5's placebo passed on the fast path without STRESS (+0.123 vs p95 +0.056) but its full-book gain over R2 is +0.008: its credit timing duplicates the VIX switch. The gross limit binds in 96-98% of months (books near 3% vol).
+- Proposed, not run: an implied-vol sizing rung for stocks and credit (2 parameters), only after the owner decides where the 10% target is measured and whether duration leverage is capped.
+- Files: knowledge/studies/2026-12-16_ladder-r1-r2-r4/. Five trials logged (trial: true); re-runs logged as re-runs. Nothing after 2021-12-31.
+- Status: COMPLETE
 
 ### 2026-12-16 — RF-TEAM G143: module profiles and what today's optimizer is (researcher session spare-4, train only)
 - Owner by voice: "模块你没有做 feature analysis" and "目前的优化器是什么？". Page knowledge/studies/2026-12-16_module-profiles/modules.html: section 0 writes both books' sizing rules in order with formulas, the books' holdings by module, capital and risk shares, the evidence for each rule and the ladder R1-R5 (not run); then one profile per module (EQ, DURATION, CREDIT, COMMOD, GOLD, TREND timing, STRESS, DD, limits; VOLT as a note).
