@@ -221,7 +221,7 @@ All three are positive, and the 1977-81 months are inside them (disclosed in the
 Recommendation: spec
 Reason: The plan's fixed rule needs all four conditions for A or for B, and all four hold for both. 60/40 proxy max DD and Calmar: A -39.0% / 0.114, B -40.3% / 0.115, plain -41.1% / 0.112. Payouts are positive in 9 of 9 groups, the ratio with 1965-81 left out is 0.60, and P7-3 IC is 0.119. The pass is thin: condition 1 rests on the 1968-74 drawdown alone, holds only at the planned lookback, and reverses over 1982-2021. It holds only after a bug fix made after the first report recommended close.
 Concluded: 2026-12-16
-Lead decision: pending
+Lead decision: parked as the baseline for G160, not spec (lead, 2026-12-16, DX54). By the pre-set rule it is a thin pass, but (1) the 2022+ holdout cannot inform an insurance claim, as the plan said before any data, and (2) the owner's direction tonight: insurance is bought only when a state signal says a bond bear is likely ("有 exposure 不算是保险，我们得有个信号能告诉我们什么时候应该买保险"); the state is defined from the economic literature and fixed before data, tested on the US and, as independent evidence, on other countries' FRED long yields
 
 ## 9. Weak points and refinements
 

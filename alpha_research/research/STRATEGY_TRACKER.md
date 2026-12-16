@@ -4710,7 +4710,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Lineage M-100 to M-105. Page duration_insurance.html (Chinese, book_chart).
 - Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-16_eda_duration-insurance/, alpha_research/research/lineage/models.yaml, knowledge/studies/INDEX.md
 - Correction (same day, before the lead's decision, while adding the owner's notation tables): the 60/40 join was inner and dropped stock returns on bond-market holidays (e.g. 2008-10-13 +11.4%). With each market at 0 on its own holidays: plain −41.1% / Calmar 0.112, A −39.0% / 0.114, B −40.3% / 0.115, so condition 1 now holds and the fixed rule says spec (insurance module candidate), a thin pass (one drawdown, one lookback, worse 1982-2021). hedge_lost_in_bears also re-dated (corr 0.095 in bears vs 0.005). eda.md now written by write_eda.py; notation (符号说明) tables under every formula on the G156 and G157 pages.
-- Status: COMPLETE (lead decision pending)
+- Lead decision (lead, 2026-12-16, DX54): thin pass by the pre-set rule, but not spec — parked as the baseline for G160. The 2022+ holdout cannot inform an insurance claim (plan, before data); the owner's direction: insurance bought only when a state signal says a bond bear is likely ("有 exposure 不算是保险，我们得有个信号能告诉我们什么时候应该买保险"), the state defined from the economic literature and fixed before data, tested on the US and on other countries' FRED long yields. Models stay status tested.
+- Status: COMPLETE (parked, baseline for G160)
 
 ### 2026-12-16 — RF-TEAM G156: IDEA-101 EDA run and the R1 duration-direction overlay (researcher base-book-components, train only)
 - The owner, by voice, asked for a layer on the base book that picks long or short duration ("让它很聪明的去 pick up 到底是应该多还是应该空"), then "同意…现在就开始". Plan amendment §8 committed and pushed at 21:34:51 (e921648f), before the first data read at 21:36:31.
