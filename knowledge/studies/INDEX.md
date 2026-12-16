@@ -18,6 +18,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)](2026-12-16_ladder-r1-r2-r4/) | 2026-12-16 | complete | 2021-12-31 | [ladder.html](2026-12-16_ladder-r1-r2-r4/ladder.html) | — |
 | [Module profiles of the base book and what today's optimizer is (training period only)](2026-12-16_module-profiles/) | 2026-12-16 | complete | 2021-12-31 | [modules.html](2026-12-16_module-profiles/modules.html) | — |
+| [Steepener momentum: the lookback window scanned (21 to 252 sessions), FRED and ZT/ZN futures, training years only](2026-12-16_steepener-window-scan/) | 2026-12-16 | active | 2021-12-31 | [plan.md](2026-12-16_steepener-window-scan/plan.md) | — |
 | [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | complete | 2025-09-30 | [best_book.html](2026-12-15_eda_best-book/best_book.html) | [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)](2026-12-15_flow_features_exploration/) | 2026-12-15 | complete | 2021-12-31 | [flow.html](2026-12-15_flow_features_exploration/flow.html) | [IDEA-094](../reports/IDEAS.md#idea-094), [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [A linear model that tells false VIX-curve alarms from real ones (training period only)](2026-12-14_false_alarm_model/) | 2026-12-14 | complete | 2021-12-31 | [index.html](2026-12-14_false_alarm_model/report/index.html) | [IDEA-094](../reports/IDEAS.md#idea-094) |
@@ -236,6 +237,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | 20 ETF daily bars of the recorded book (total return, opens) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | FRED DTB3, VIXCLS, VXVCLS (point-in-time) | lake `fred/macro/global/native` | signed-off |
+
+## Steepener momentum: the lookback window scanned (21 to 252 sessions), FRED and ZT/ZN futures, training years only
+
+`2026-12-16_steepener-window-scan` · active · data to 2021-12-31
+
+- **Question**: Does the DV01-neutral steepener held in the direction of the slope's past change work at any lookback from 21 to 252 sessions, as a plateau of neighbouring windows above a best-of-seven luck line, or only at one?
+- **Verdict**: —
+- **Next step**: run the grid under plan.md
+
+| Input | From | Check |
+|---|---|---|
+| FRED DGS2, DGS5, DGS10, DTB3, DFF (point in time) | lake `fred/macro/global/native` | signed-off |
+| CME ZT and ZN settles (held-contract returns) | lake `databento/futures_chain/cme/1d` | signed-off |
+| IEF daily bars (total return), for the beta only | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)
 
