@@ -1,0 +1,935 @@
+[
+  {
+    "check": "slow_reaction",
+    "link": "who",
+    "implication": "prices continue over months in every class",
+    "refuted_if": "median VR <= 1 in 4 or more classes",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "median_vr_by_class": {
+        "equity": 0.754,
+        "bonds": 1.167,
+        "fx": 0.781,
+        "energy": 1.053,
+        "metals": 0.803,
+        "agriculture": 0.909
+      },
+      "classes_above_1": "2 of 6",
+      "per_root_vr_z": {
+        "ES": {
+          "VR3": [
+            0.757,
+            -0.11
+          ],
+          "VR6": [
+            0.514,
+            -0.15
+          ],
+          "VR12": [
+            0.544,
+            -0.1
+          ]
+        },
+        "NQ": {
+          "VR3": [
+            0.751,
+            -0.14
+          ],
+          "VR6": [
+            0.564,
+            -0.15
+          ],
+          "VR12": [
+            0.629,
+            -0.09
+          ]
+        },
+        "RTY": {
+          "VR3": [
+            1.071,
+            0.02
+          ],
+          "VR6": [
+            1.031,
+            0.01
+          ],
+          "VR12": [
+            1.207,
+            0.03
+          ]
+        },
+        "YM": {
+          "VR3": [
+            0.771,
+            -0.1
+          ],
+          "VR6": [
+            0.559,
+            -0.14
+          ],
+          "VR12": [
+            0.539,
+            -0.11
+          ]
+        },
+        "EMD": {
+          "VR3": [
+            0.882,
+            -0.05
+          ],
+          "VR6": [
+            0.725,
+            -0.08
+          ],
+          "VR12": [
+            0.751,
+            -0.05
+          ]
+        },
+        "NKD": {
+          "VR3": [
+            1.006,
+            0.0
+          ],
+          "VR6": [
+            0.949,
+            -0.02
+          ],
+          "VR12": [
+            0.919,
+            -0.02
+          ]
+        },
+        "ZT": {
+          "VR3": [
+            1.059,
+            0.03
+          ],
+          "VR6": [
+            1.215,
+            0.07
+          ],
+          "VR12": [
+            1.479,
+            0.11
+          ]
+        },
+        "ZF": {
+          "VR3": [
+            1.011,
+            0.01
+          ],
+          "VR6": [
+            1.027,
+            0.01
+          ],
+          "VR12": [
+            1.151,
+            0.04
+          ]
+        },
+        "ZN": {
+          "VR3": [
+            1.077,
+            0.05
+          ],
+          "VR6": [
+            1.039,
+            0.02
+          ],
+          "VR12": [
+            1.133,
+            0.04
+          ]
+        },
+        "TN": {
+          "VR3": [
+            1.345,
+            0.17
+          ],
+          "VR6": [
+            1.471,
+            0.15
+          ],
+          "VR12": [
+            1.566,
+            0.12
+          ]
+        },
+        "ZB": {
+          "VR3": [
+            1.217,
+            0.13
+          ],
+          "VR6": [
+            1.183,
+            0.07
+          ],
+          "VR12": [
+            1.183,
+            0.05
+          ]
+        },
+        "UB": {
+          "VR3": [
+            1.193,
+            0.11
+          ],
+          "VR6": [
+            1.14,
+            0.05
+          ],
+          "VR12": [
+            1.131,
+            0.03
+          ]
+        },
+        "6A": {
+          "VR3": [
+            0.827,
+            -0.1
+          ],
+          "VR6": [
+            0.651,
+            -0.13
+          ],
+          "VR12": [
+            0.719,
+            -0.07
+          ]
+        },
+        "6B": {
+          "VR3": [
+            0.918,
+            -0.07
+          ],
+          "VR6": [
+            0.921,
+            -0.04
+          ],
+          "VR12": [
+            0.93,
+            -0.02
+          ]
+        },
+        "6C": {
+          "VR3": [
+            0.864,
+            -0.09
+          ],
+          "VR6": [
+            0.624,
+            -0.15
+          ],
+          "VR12": [
+            0.662,
+            -0.09
+          ]
+        },
+        "6E": {
+          "VR3": [
+            0.981,
+            -0.01
+          ],
+          "VR6": [
+            1.062,
+            0.02
+          ],
+          "VR12": [
+            1.246,
+            0.06
+          ]
+        },
+        "6J": {
+          "VR3": [
+            1.192,
+            0.12
+          ],
+          "VR6": [
+            1.306,
+            0.11
+          ],
+          "VR12": [
+            1.336,
+            0.08
+          ]
+        },
+        "6M": {
+          "VR3": [
+            0.874,
+            -0.08
+          ],
+          "VR6": [
+            0.689,
+            -0.12
+          ],
+          "VR12": [
+            0.668,
+            -0.09
+          ]
+        },
+        "6N": {
+          "VR3": [
+            0.735,
+            -0.17
+          ],
+          "VR6": [
+            0.522,
+            -0.19
+          ],
+          "VR12": [
+            0.545,
+            -0.12
+          ]
+        },
+        "6S": {
+          "VR3": [
+            0.628,
+            -0.21
+          ],
+          "VR6": [
+            0.479,
+            -0.18
+          ],
+          "VR12": [
+            0.383,
+            -0.15
+          ]
+        },
+        "CL": {
+          "VR3": [
+            1.082,
+            0.03
+          ],
+          "VR6": [
+            0.88,
+            -0.03
+          ],
+          "VR12": [
+            0.962,
+            -0.01
+          ]
+        },
+        "NG": {
+          "VR3": [
+            0.991,
+            -0.01
+          ],
+          "VR6": [
+            1.025,
+            0.01
+          ],
+          "VR12": [
+            0.758,
+            -0.06
+          ]
+        },
+        "HO": {
+          "VR3": [
+            1.189,
+            0.1
+          ],
+          "VR6": [
+            1.131,
+            0.04
+          ],
+          "VR12": [
+            1.231,
+            0.05
+          ]
+        },
+        "RB": {
+          "VR3": [
+            1.063,
+            0.03
+          ],
+          "VR6": [
+            0.869,
+            -0.03
+          ],
+          "VR12": [
+            0.945,
+            -0.01
+          ]
+        },
+        "BZ": {
+          "VR3": [
+            1.207,
+            0.1
+          ],
+          "VR6": [
+            1.053,
+            0.02
+          ],
+          "VR12": [
+            1.238,
+            0.05
+          ]
+        },
+        "GC": {
+          "VR3": [
+            0.845,
+            -0.09
+          ],
+          "VR6": [
+            0.737,
+            -0.09
+          ],
+          "VR12": [
+            0.731,
+            -0.06
+          ]
+        },
+        "SI": {
+          "VR3": [
+            0.876,
+            -0.07
+          ],
+          "VR6": [
+            0.699,
+            -0.09
+          ],
+          "VR12": [
+            0.695,
+            -0.07
+          ]
+        },
+        "HG": {
+          "VR3": [
+            0.87,
+            -0.08
+          ],
+          "VR6": [
+            0.861,
+            -0.05
+          ],
+          "VR12": [
+            1.117,
+            0.03
+          ]
+        },
+        "PL": {
+          "VR3": [
+            0.77,
+            -0.14
+          ],
+          "VR6": [
+            0.628,
+            -0.14
+          ],
+          "VR12": [
+            0.542,
+            -0.12
+          ]
+        },
+        "PA": {
+          "VR3": [
+            0.875,
+            -0.08
+          ],
+          "VR6": [
+            0.803,
+            -0.07
+          ],
+          "VR12": [
+            0.842,
+            -0.04
+          ]
+        },
+        "ZC": {
+          "VR3": [
+            1.027,
+            0.01
+          ],
+          "VR6": [
+            0.998,
+            -0.0
+          ],
+          "VR12": [
+            1.063,
+            0.01
+          ]
+        },
+        "ZS": {
+          "VR3": [
+            0.992,
+            -0.0
+          ],
+          "VR6": [
+            0.995,
+            -0.0
+          ],
+          "VR12": [
+            0.924,
+            -0.02
+          ]
+        },
+        "ZW": {
+          "VR3": [
+            0.694,
+            -0.18
+          ],
+          "VR6": [
+            0.52,
+            -0.18
+          ],
+          "VR12": [
+            0.487,
+            -0.14
+          ]
+        },
+        "KE": {
+          "VR3": [
+            0.715,
+            -0.15
+          ],
+          "VR6": [
+            0.643,
+            -0.12
+          ],
+          "VR12": [
+            0.722,
+            -0.07
+          ]
+        },
+        "ZM": {
+          "VR3": [
+            1.067,
+            0.04
+          ],
+          "VR6": [
+            0.927,
+            -0.03
+          ],
+          "VR12": [
+            0.665,
+            -0.08
+          ]
+        },
+        "ZL": {
+          "VR3": [
+            1.219,
+            0.14
+          ],
+          "VR6": [
+            1.56,
+            0.21
+          ],
+          "VR12": [
+            2.071,
+            0.27
+          ]
+        },
+        "ZO": {
+          "VR3": [
+            0.943,
+            -0.03
+          ],
+          "VR6": [
+            0.899,
+            -0.04
+          ],
+          "VR12": [
+            0.897,
+            -0.03
+          ]
+        },
+        "ZR": {
+          "VR3": [
+            0.904,
+            -0.05
+          ],
+          "VR6": [
+            0.895,
+            -0.04
+          ],
+          "VR12": [
+            1.012,
+            0.0
+          ]
+        },
+        "LE": {
+          "VR3": [
+            0.98,
+            -0.01
+          ],
+          "VR6": [
+            0.807,
+            -0.07
+          ],
+          "VR12": [
+            0.726,
+            -0.07
+          ]
+        },
+        "HE": {
+          "VR3": [
+            0.955,
+            -0.03
+          ],
+          "VR6": [
+            0.903,
+            -0.04
+          ],
+          "VR12": [
+            0.953,
+            -0.01
+          ]
+        },
+        "GF": {
+          "VR3": [
+            0.839,
+            -0.1
+          ],
+          "VR6": [
+            0.836,
+            -0.07
+          ],
+          "VR12": [
+            0.909,
+            -0.02
+          ]
+        }
+      }
+    },
+    "note": "median over roots and q = 3, 6, 12 of monthly variance ratios, book start to 2021-12",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "hedgers_pay_carry",
+    "link": "pressure",
+    "implication": "hedgers' positions line up with the roll yield",
+    "refuted_if": "median correlation >= 0 for commodities",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_corr": -0.19,
+      "n_roots": 21,
+      "per_root": {
+        "CL": -0.377,
+        "NG": -0.094,
+        "HO": 0.034,
+        "RB": 0.103,
+        "BZ": -0.642,
+        "GC": 0.026,
+        "SI": -0.11,
+        "HG": 0.254,
+        "PL": -0.324,
+        "PA": -0.08,
+        "ZC": -0.303,
+        "ZS": -0.399,
+        "ZW": -0.389,
+        "KE": -0.103,
+        "ZM": -0.509,
+        "ZL": -0.252,
+        "ZO": -0.456,
+        "ZR": -0.216,
+        "LE": -0.19,
+        "HE": -0.096,
+        "GF": -0.124
+      }
+    },
+    "note": "monthly: commercial net % of open interest (legacy COT, used 7 days after the report date) vs the carry forecast",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "carry_persists",
+    "link": "trace",
+    "implication": "the roll yield is a slow state",
+    "refuted_if": "most roots below 0.5",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_above_0.5": 1.0,
+      "n_roots": 41,
+      "ar1": {
+        "ES": 0.989,
+        "NQ": 0.99,
+        "RTY": 0.978,
+        "YM": 0.984,
+        "EMD": 0.974,
+        "NKD": 0.911,
+        "ZT": 0.972,
+        "ZF": 0.959,
+        "ZN": 0.972,
+        "TN": 0.919,
+        "ZB": 0.886,
+        "UB": 0.949,
+        "6A": 0.993,
+        "6B": 0.995,
+        "6C": 0.995,
+        "6E": 0.991,
+        "6J": 0.991,
+        "6M": 0.968,
+        "6N": 0.992,
+        "6S": 0.992,
+        "CL": 0.954,
+        "NG": 0.824,
+        "HO": 0.881,
+        "RB": 0.826,
+        "BZ": 0.953,
+        "GC": 0.989,
+        "SI": 0.987,
+        "HG": 0.94,
+        "PL": 0.97,
+        "PA": 0.968,
+        "ZC": 0.962,
+        "ZS": 0.964,
+        "ZW": 0.973,
+        "KE": 0.984,
+        "ZM": 0.971,
+        "ZL": 0.971,
+        "ZO": 0.938,
+        "ZR": 0.923,
+        "LE": 0.842,
+        "HE": 0.756,
+        "GF": 0.941
+      }
+    },
+    "note": "first-order autocorrelation of the month-end carry forecast",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "costs_and_turnover",
+    "link": "trace",
+    "implication": "the book is tradable at our costs",
+    "refuted_if": "cost above 2% a year",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "cost_pct_a_year": 0.967,
+      "turnover_notional_a_year": 79.09,
+      "turnover_by_class": {
+        "agriculture": 5.84,
+        "bonds": 46.02,
+        "energy": 6.03,
+        "equity": 6.8,
+        "fx": 10.27,
+        "metals": 4.13
+      },
+      "cost_pct_by_class": {
+        "agriculture": 0.251,
+        "bonds": 0.329,
+        "energy": 0.107,
+        "equity": 0.084,
+        "fx": 0.101,
+        "metals": 0.095
+      }
+    },
+    "note": "scaled book (10% vol ex ante); tick + IBKR fee per trade, rolls traded twice",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "book_vs_r1_down_months",
+    "link": "returns",
+    "implication": "the book diversifies the base book when it falls",
+    "refuted_if": "correlation above +0.3 in R1's down months",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "months": 125,
+      "r1_down_months": 56,
+      "corr_all": 0.448,
+      "beta_all": 1.903,
+      "corr_down": 0.273,
+      "beta_down": 1.371
+    },
+    "note": "monthly, scaled CTA book vs R1 (M-070, G144 saved daily)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "crisis_windows",
+    "link": "returns",
+    "implication": "the book earns in equity falls",
+    "refuted_if": "negative in 3 or more of 4",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "return_and_maxdd_pct": {
+        "2011-08": [
+          1.82,
+          -3.0
+        ],
+        "2015-16": [
+          7.24,
+          -6.25
+        ],
+        "2018-Q4": [
+          -4.62,
+          -9.26
+        ],
+        "2020-03": [
+          11.99,
+          -1.68
+        ]
+      },
+      "positive": "3 of 4",
+      "first_scaled_day": "2011-08-01"
+    },
+    "note": "scaled book; window 1 starts on the first day with an ex-ante scale",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "short_bonds_in_bond_bears",
+    "link": "returns",
+    "implication": "unlike the base book, it can be short bonds",
+    "refuted_if": "long through all three",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "windows": {
+        "2013": {
+          "short_share_at_start_plus_42": 0.694,
+          "mean_short_share": 0.481,
+          "bond_class_return_pct": -6.05
+        },
+        "2016-H2": {
+          "short_share_at_start_plus_42": 0.0,
+          "mean_short_share": 0.238,
+          "bond_class_return_pct": -4.35
+        },
+        "2017-18": {
+          "short_share_at_start_plus_42": 0.438,
+          "mean_short_share": 0.706,
+          "bond_class_return_pct": -1.66
+        }
+      },
+      "mostly_short": "1 of 3"
+    },
+    "note": "share of the bond class's risk held short; class contribution to the scaled book",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "trendless_years",
+    "link": "failure:trendless",
+    "implication": "ranges weaken the forecasts and the book",
+    "refuted_if": "not lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "abs_trend_forecast_by_year": {
+        "2011": 10.5,
+        "2012": 10.67,
+        "2013": 11.46,
+        "2014": 12.73,
+        "2015": 12.91,
+        "2016": 11.43,
+        "2017": 10.99,
+        "2018": 11.83,
+        "2019": 10.87,
+        "2020": 12.12,
+        "2021": 12.22
+      },
+      "book_return_by_year_pct": {
+        "2011": -0.58,
+        "2012": -8.84,
+        "2013": 4.93,
+        "2014": 12.73,
+        "2015": 6.82,
+        "2016": -7.3,
+        "2017": 6.34,
+        "2018": -2.23,
+        "2019": -4.76,
+        "2020": 17.79,
+        "2021": -2.72
+      },
+      "weak_vs_strong_forecast": [
+        11.11,
+        12.5
+      ],
+      "weak_vs_strong_return_pct": [
+        -1.78,
+        8.65
+      ]
+    },
+    "note": "weak 2011-13, 2016-19; strong 2014-15, 2020-21 (2011 from the first scaled day)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "reversals",
+    "link": "failure:vol_spike",
+    "implication": "sharp reversals hurt before the signals flip",
+    "refuted_if": "not lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "onsets": 60,
+      "mean_10d_after_onset_pct": 1.004,
+      "mean_10d_all_pct": 0.098
+    },
+    "note": "scaled book, sum of the next 10 sessions",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "crowding",
+    "link": "failure:crowding",
+    "implication": "crowded positions exit together",
+    "refuted_if": "not lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_corr_noncomm_vs_book_weight": 0.551,
+      "n_roots": 41,
+      "mean_root_month_contrib_bp_when_crowd_exits": -0.37,
+      "mean_root_month_contrib_bp_other": 0.59,
+      "root_months": 5066
+    },
+    "note": "legacy COT non-commercial net % OI; exits = bottom decile of monthly changes, pooled over roots",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "carry_crash",
+    "link": "failure:high_vol",
+    "implication": "carry unwinds in risk-off",
+    "refuted_if": "not lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "annualised_on_pct": 3.74,
+      "annualised_off_pct": -2.12,
+      "days_on": 317
+    },
+    "note": "carry-only variant, scaled",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "bear_rebound",
+    "link": "failure:bear_rebound",
+    "implication": "the trend is still short when stocks rebound",
+    "refuted_if": "not lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "annualised_on_pct": -2.87,
+      "annualised_off_pct": 2.24,
+      "days_on": 36
+    },
+    "note": "equity class contribution to the scaled book",
+    "error": null,
+    "seconds": 0.0
+  }
+]

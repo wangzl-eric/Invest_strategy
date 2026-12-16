@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-17: RF-TEAM G161 (researcher session spare-4) — IDEA-102 CTA EDA run: DX148 hedge rule fails (−1.22%/month in R1 down months, p 1.00); recommend close
 # 2026-12-16: RF-TEAM G158 (researcher session spare-4) — notation table check for owner pages; steepener and window-scan pages back-filled
 # 2026-12-16: RF-TEAM G157 (researcher base-book-components) — IDEA-101 closed on the card; IDEA-103 card, plan before data, EDA 1963-2021 train only: recommend spec, thin (corrected from close)
 # 2026-12-16: RF-TEAM G156 (researcher base-book-components) — IDEA-101 EDA run + R1 duration-direction overlay (A long/flat, B long/short), train only: recommend close
@@ -4715,6 +4716,36 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-17 — RF-TEAM G161: IDEA-102 CTA EDA run (researcher session spare-4, CME settles only, train only)
+- Plan amendments, made before any CTA return was read:
+  - amendment 3 (44a3a67a, 01:04:07): the commodity sub-book beside the base book's commodity module, descriptive;
+  - amendment 4 (9edb79ec, 01:08:17): ZQ and SR3 out, lead decision A. At the zero bound they needed up to 68× and 8×
+    notional; 41 roots remain.
+- Three looks recorded once at 01:09:16 (ledger rows 68-70), all negative: P7-1 trend t −0.94, P7-2 carry t −0.91,
+  P7-3 combined t −1.11.
+- DX148 hedge rule: **FAIL.**
+  - In R1's 56 down months (2011-08..2021-12) the CTA book averaged −1.218% a month, block-bootstrap p 1.000.
+  - R1's up months: +1.337%. Correlation with R1: +0.45. DURATION-down months: −0.68%.
+  - The plan's false-pass rate is 11%; its power is 54% at +0.5% a month.
+- The book: Sharpe 0.22. It comes from average long bond (2.3× notional) and equity holdings; timing lost 66.5 pp in R1's
+  down months. Crisis windows: +1.8%, +7.2%, −4.6%, +12.0%.
+- No speed passes: each EWMAC speed alone, (8,32) and (128,512) fail. Dropping bonds, equity or both does not pass
+  either. All were run in the sandbox, uncounted.
+- Commodity sub-book against the base book's COMMOD module, 2014-06..2016-02: +34.1% against −34.1%; monthly
+  correlation −0.21 (two vendors, not merged).
+- pysystemtrade against CME (reported apart): same-day correlation 0.70-0.97. pysystemtrade's rows are intraday
+  snapshots, silver is off by one day, and crude and the grains roll once a year.
+- Recommendation: close, with the failure review (eda.md §9). Next ideas:
+  - the same frozen design on pre-2010 futures from one vendor;
+  - commodity trend in place of the long-only commodity sleeve.
+- Lineage: M-106..M-109.
+- Files:
+  - knowledge/studies/2026-12-16_eda_managed-futures/{cta.py, checks.py, run_looks.py, run_rest.py, failure_review.py, build_page.py, cta.html, eda.md, eda_plan.md, eda_results.json, p7_looks.json, sandbox_log.jsonl, results/, study.yaml};
+  - knowledge/reports/IDEAS.md (IDEA-102);
+  - alpha_research/research/lineage/models.yaml;
+  - knowledge/studies/INDEX.md.
+- Status: COMPLETE (waits for the lead's decision, DX54)
+
 ### 2026-12-16 — RF-TEAM G152: studies and the report index in the Obsidian map (researcher env-arm64)
 - Owner by voice: every new idea or result, and the report index, recorded in Obsidian. `python -m alpha_research.lineage export` now writes 研究/ (one note per study.yaml, linked both ways to cards and models) and 报告索引 (owner pages and report*.md, newest first; the lead's digests with --digests).
 - Files: alpha_research/lineage/studies.py, export.py, __main__.py; Makefile; CLAUDE.md; docs/guides/model_lineage.md; tests/unit/test_lineage.py.
