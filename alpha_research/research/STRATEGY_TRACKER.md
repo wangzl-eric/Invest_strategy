@@ -1,6 +1,9 @@
 # Strategy Tracker
 # 2026-12-16: RF-TEAM G157 (researcher base-book-components) — IDEA-101 closed on the card; IDEA-103 card, plan before data, EDA 1963-2021 train only: recommend spec, thin (corrected from close)
 # 2026-12-16: RF-TEAM G156 (researcher base-book-components) — IDEA-101 EDA run + R1 duration-direction overlay (A long/flat, B long/short), train only: recommend close
+# 2026-12-16: RF-TEAM G154 (researcher session spare-4) — Sharpe and t in every book_chart table; steepener page rebuilt with them
+# 2026-12-16: RF-TEAM G155 (researcher base-book-components) — steepener momentum lookback scan 21-252 sessions, train only: no plateau, clean negative read
+# 2026-12-16: RF-TEAM G151 add-on 2 (researcher session spare-4, CTA theme) — IDEA-102 keep-or-close rule based on hedging the base book (DX148), before any data
 # 2026-12-16: RF-TEAM G151 add-on 1 (researcher session spare-4, CTA theme) — IDEA-102 EDA plan amended to CME settles only (DX146/DX147), before any data
 # 2026-12-16: RF-TEAM G151 (researcher session spare-4, CTA theme) — futures data inventory, card IDEA-102 (managed futures, trend plus carry) and its EDA plan, before any data
 # 2026-12-16: RF-TEAM G150 (researcher base-book-components) — IDEA-101 duration direction, long or short (trend, policy path, inflation): card and EDA plan before any data
@@ -4550,6 +4553,40 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 
 ## Base book of documented premia (theme base-book, G101, DX107)
 
+### 2026-12-16 — RF-TEAM G154: Sharpe in every chart table (researcher session spare-4, no new data)
+- Owner, by voice, reading the G148 page: "为什么你不计算 Sharpe ratio 呢？".
+- `knowledge.shared.book_chart` v2:
+  - every table under a chart now has Sharpe and t = Sharpe × √years, recomputed from the chosen start;
+  - `BookSpec(excess=True)` marks a book whose returns are already excess (subtracts nothing);
+  - other books subtract `cash` when given (DTB3 by default), or carry a * when no cash was given;
+  - the method line names which books use which;
+  - `book_chart check` refuses a v1 fragment (a table without Sharpe).
+- Steepener page rebuilt from saved results, with the lead's box v2. Every leg is excess. Sharpe:
+
+  | book | 1977-2021 | from 2010-06 |
+  |---|---|---|
+  | M-094 | 0.14 | −0.32 |
+  | M-095 | 0.45 | 0.27 |
+  | M-096 | 0.58 | 0.15 |
+  | M-097 futures (2010-10 on) | 0.03 | — |
+
+  These match the lead's numbers.
+- Files: knowledge/shared/book_chart.py, tests/unit/test_book_chart.py, knowledge/studies/2026-12-16_eda_curve-steepener/{build_page.py, steepener.html}.
+- Status: COMPLETE (PR open, not merged)
+### 2026-12-16 — RF-TEAM G151 add-on 2: IDEA-102 judged on hedging (researcher session spare-4, no CTA data)
+- Owner DX148 ("Judge on hedging"). The plan's rule is now:
+  - the CTA book's mean monthly return in R1's down months, 2011-06 to 2021-12, must be positive;
+  - test: one-sided circular block bootstrap of the (R1, CTA) month pairs, block 5, p ≤ 0.10;
+  - pass = spec, fail = close;
+  - the t < 1.0 close line is gone, and the three looks stay counted.
+- R1 lost money in 57 of 127 months, counted from its recorded returns (not CTA data). The DURATION module lost money in 52 months; that row is reported, not decisive.
+- Rule's properties, simulated (hedge_rule_power.py on R1's recorded months and simulated CTA returns):
+  - false-pass rate 11% with no premium and no hedge, 28% with a Sharpe-0.3 premium and no hedge;
+  - power 54% at a hedge of +0.5% a month in R1's down months (29% at +0.25%, 90% at +1.0%).
+- Reported apart: the looks, the rates-up months, the crisis windows, the trend t, and the up-month mean.
+- Files: knowledge/studies/2026-12-16_eda_managed-futures/ (eda_plan.md, hedge_rule_power.py, hedge_rule_power.json), knowledge/reports/IDEAS.md (IDEA-102 triage).
+- Status: COMPLETE (plan amended; the run waits for the lead)
+
 ### 2026-12-16 — RF-TEAM G151 add-on 1: one data vendor for the CTA line (researcher session spare-4, no data)
 - Owner: DX146 (by voice): one vendor per test, no splicing across periods; a second vendor only in a separate, uncounted data-quality check. DX147 ("用 CME"): the CTA line uses CME settles only.
 - IDEA-102's EDA plan was amended before any data:
@@ -4720,6 +4757,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Recommendation: close, with the failure review in eda.md section 9 (the trace link; the bull between short sell-offs; trend worked only in 1977-81, descriptive). New models M-098, M-099 (children of M-061, rejected).
 - Files: knowledge/studies/2026-12-16_eda_duration-direction/ (eda_plan.md §8, checks.py, run_rest.py, book.py, build_page.py, duration_direction.html, eda.md, eda_results.json, p7_looks.json, results/, sandbox_log.jsonl, study.yaml), alpha_research/research/lineage/models.yaml, knowledge/studies/INDEX.md
 - Status: COMPLETE (lead decides the close)
+### 2026-12-16 — RF-TEAM G155: steepener momentum, the lookback window scanned (researcher base-book-components, train only)
+- The owner read the G148 page and asked by voice whether a 21- or 30-day window might work. Scanned L in {21, 42, 63, 84, 126, 189, 252} sessions on G148's DV01-neutral steepener at 10% vol; grid, costs, luck line and reading rule committed before the scan (plan.md, 8311d281, 21:12:02). DX136 sandbox: data to 2021-12-31, nothing counted, three runs logged.
+- FRED 1977-08..2021: Sharpe +0.25 to +0.51, all above always-steepener (+0.16); best-of-seven luck line 0.40; only 63 (0.51) and 126 (0.44) clear it, not adjacent (84: 0.36). FRED 2010-06..2021: line 0.72, best 63 at 0.46. ZT/ZN futures 2010-10..2021: line 0.71, best 63 at 0.40; 126-252 near zero. Costs from FuturesTerms (fee + 1 tick): 0.2-0.9%/yr FRED, 0.3-1.4%/yr futures.
+- Read under the plan's rule: a spike, not a plateau, and nothing above the line after 2010. Recommend a clean negative: no frozen window, no 2022+ run. Correction noted on the page: G148's IEF beta -0.65 belongs to M-094 (unsigned), not P7-1; M-095's is +0.08 (full) / +0.22 (2010+).
+- Files: knowledge/studies/2026-12-16_steepener-window-scan/ (plan.md, scan.py, build_page.py, window_scan.html, results/, sandbox_log.jsonl, study.yaml), knowledge/studies/INDEX.md
+- Status: COMPLETE (sandbox read; the verdict is the lead's)
 
 ### 2026-12-16 — RF-TEAM G148: IDEA-097 EDA run (researcher session spare-4, train only)
 - Owner "先开始吧". Ran IDEA-097's EDA exactly as the plan committed before any data (4fc9307d): eleven checks, panels P1/P2/P3/P4/P8, three counted P7 looks; nothing after 2021-12-31. P6 (futures roll yield) not run, a stated deviation (usage).

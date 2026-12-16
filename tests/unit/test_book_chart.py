@@ -227,8 +227,60 @@ def test_browser_numbers_match_python():
     ).loc["a"]
     assert out["i"] == 1
     assert np.allclose(out["g"], [1.0, 1.1, 0.99])
-    for key in ("total", "cagr", "vol", "max_dd", "calmar", "worst_month", "sharpe"):
+    for key in (
+        "total",
+        "cagr",
+        "vol",
+        "max_dd",
+        "calmar",
+        "worst_month",
+        "sharpe",
+        "sharpe_t",
+    ):
         assert out["s"][key] == pytest.approx(py[key], rel=1e-9), key
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_excess_books_subtract_no_cash_in_python_and_browser():
+    g = growth()
+    cash = pd.Series([1.0, 1.001, 1.002, 1.003], index=D)
+    dates = json.dumps([x.strftime("%Y-%m-%d") for x in D])
+    out = json.loads(
+        node(
+            f"const d={dates},y={json.dumps(g['a'].tolist())},c={json.dumps(cash.tolist())};"
+            "console.log(JSON.stringify(BookChartCore.stats(d,y,c,0,'excess')));"
+        )
+    )
+    py = bc.stats(g, cash=cash, excess=["a"]).loc["a"]
+    plain = bc.stats(g).loc["a"]
+    r = np.array([0.1, 0.1, -0.1])
+    known = r.mean() * 252 / (r.std(ddof=1) * np.sqrt(252))
+    assert py["sharpe"] == pytest.approx(known) == pytest.approx(plain["sharpe"])
+    assert out["sharpe"] == pytest.approx(known, rel=1e-9)
+    years = 3 / 365.25
+    assert py["sharpe_t"] == pytest.approx(known * np.sqrt(years))
+    assert out["sharpe_t"] == pytest.approx(py["sharpe_t"], rel=1e-9)
+    over_cash = bc.stats(g, cash=cash).loc["a"]["sharpe"]
+    assert over_cash < known  # cash earned something, so the Sharpe over cash is lower
+
+
+def test_every_table_has_sharpe_and_the_method_line_names_the_basis():
+    s = {
+        "a": bc.BookSpec("示例账甲 总收益", "测试用", "#123456", main=True),
+        "b": bc.BookSpec("示例账乙 多空", "测试用", "#654321", excess=True),
+    }
+    g = growth()
+    cash = pd.Series(0.0001, index=D)
+    with_cash = bc.book_chart(g, s, kind="growth", cash=cash)
+    no_cash = bc.book_chart(g, s, kind="growth")
+    assert "<th>夏普</th><th>t</th>" in with_cash and "<th>夏普</th><th>t</th>" in no_cash
+    assert "示例账甲 总收益：扣3 个月国库券" in with_cash
+    assert "示例账乙 多空：本身就是超额收益" in with_cash
+    assert "带 * 的夏普未扣现金" not in with_cash
+    assert "示例账甲 总收益：没给现金收益，未扣现金" in no_cash
+    assert "带 * 的夏普未扣现金" in no_cash
+    data = bc.payload(g, s, kind="growth", cash=cash)
+    assert [b["sharpe"] for b in data["books"]] == ["cash", "excess"]
 
 
 @pytest.mark.skipif(not HAS_NODE, reason="node not installed")
@@ -292,6 +344,15 @@ def test_check_passes_the_module_and_refuses_a_bare_growth_chart(tmp_path):
     assert bc.check([str(bare)]) == 1
     assert bc.check([str(english)]) == 1
     assert bc.main(["check", str(good), str(bare)]) == 1
+    old = tmp_path / "old.html"
+    old.write_text(
+        good.read_text(encoding="utf-8").replace(bc.MARKER, 'data-book-chart="v1"')
+    )
+    assert (
+        bc.check_page(old)
+        == "a book_chart table without Sharpe (built before v2, G154)"
+    )
+    assert bc.check([str(old)]) == 1
 
 
 def test_twenty_year_daily_page_is_small():

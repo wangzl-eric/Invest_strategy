@@ -105,17 +105,20 @@ def main() -> None:
             "做多 2 年、做空 10 年，按 DV01 中性，10% 目标波动",
             "#7f7f7f",
             dash="dash",
+            excess=True,
         ),
         "mom": BookSpec(
             "M-095 陡峭化 × 6 个月斜率动量方向（P7-1）",
             "月末斜率比 6 个月前高就做陡，低就做平，持有下个月",
             "#d62728",
             main=True,
+            excess=True,
         ),
         "easing": BookSpec(
             "M-096 仅在降息状态做陡（P7-2）",
             "月末联邦基金利率 126 个交易日下降超过 0.75 个百分点时做陡，否则空仓",
             "#1f77b4",
+            excess=True,
         ),
     }
     c1 = book_chart(
@@ -144,9 +147,14 @@ def main() -> None:
             "CME 实际持有合约收益，按 DV01 配比，10% 目标波动",
             "#2ca02c",
             main=True,
+            excess=True,
         ),
         "fred": BookSpec(
-            "M-094 FRED 陡峭化（2 年 / 10 年恒定期限）", "同一时段，同样的波动缩放", "#7f7f7f", dash="dash"
+            "M-094 FRED 陡峭化（2 年 / 10 年恒定期限）",
+            "同一时段，同样的波动缩放",
+            "#7f7f7f",
+            dash="dash",
+            excess=True,
         ),
     }
     c2 = book_chart(

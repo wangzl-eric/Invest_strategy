@@ -26,6 +26,14 @@ is the textbook's (Carver 2015; pysystemtrade defaults), fixed here before any p
 >
 > The first version of this plan (9ad83b9c) is in git history. No data had been read under either version.
 
+> **Amendment 2, 2026-12-16 ~21:10, before any data was read** (lead goal G151 add-on 2). Owner decision DX148: the
+> keep-or-close call rests on hedging ("Judge on hedging"), not on the trend look's t.
+> - The three looks stay and are counted.
+> - The t < 1.0 close line goes.
+> - The rule in §5 is now whether the CTA book earns in the base book's down months.
+> - §6 gives its false-pass rate and power, computed from R1's recorded returns and simulated CTA returns, not from CTA
+>   data.
+
 ## 0. Objects and definitions
 
 **Universe (the only one, DX147):** CME settle chains `databento/futures_chain/cme/1d` and `cme_ext/1d`, signed off WARN.
@@ -203,51 +211,89 @@ divided by its annualised volatility. Scores from the book start (about 2011-06)
 The book-level checks of §2 run after the three looks are recorded. They read the same forecasts' returns as a book, and
 are descriptions, not further tests.
 
-## 5. What the EDA will recommend (fixed now; the lead decides)
+## 5. What the EDA will recommend (fixed now, DX148; the lead decides)
 
-- **`spec`** (a book design for the single run on 2022 onward, on CME settles) if all of these hold:
-  1. P7-1 has a positive slope with t ≥ 2.0;
-  2. P7-3 has a positive slope with t ≥ 1.0;
-  3. `costs_and_turnover` holds;
-  4. `book_vs_r1_down_months` holds;
-  5. `crisis_windows` holds.
+**The rule: does the CTA book hedge the base book?**
+- **Base book:** R1 of the allocator ladder (M-070, G144), from the daily returns in its saved artifact
+  (`../2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz`, column `R1`), compounded to calendar months.
+- **CTA book:** the combined book of §0, scaled ex ante to 10% volatility, compounded to calendar months.
+- **Window:** 2011-06 to 2021-12, 127 months. R1 lost money in 57 of them. This count is read from R1's recorded
+  returns, a recorded result and not CTA data.
+- **Statistic:** $\bar c_{down}$ = the CTA book's mean monthly return in the months R1 lost money.
+- **Test:** one-sided, $H_0: \bar c_{down} \le 0$.
+  - A circular moving-block bootstrap of the (R1, CTA) month pairs, block 5 months (about $n^{1/3}$ for $n = 127$),
+    2,000 draws, seed 20261216.
+  - Each draw recomputes R1's down months and the CTA mean in them.
+  - p = the share of draws with a mean ≤ 0.
+- **`spec`** if p ≤ 0.10. The spec is the card's sketch, unchanged, on CME settles. The carry leg is kept only if P7-2
+  has a positive slope. A live CME settle source stays a blocker before the run.
+- **`close`** if p > 0.10. A close goes through the failure review (G132) first.
 
-  The spec is the card's sketch, unchanged, and keeps the carry leg only if P7-2 has a positive slope. A live CME settle
-  source stays a blocker before the run.
-- **`narrow`** if P7-1 holds but P7-2 does not: trend only. Or, if the book holds in some classes and not in others, the
-  classes where it holds, named from the class table, with the cost of that choice stated.
-- **`close`** if P7-1's slope is ≤ 0 or its t is below 1.0. A close goes through the failure review (G132) first.
-- **Not a reason for any recommendation:** §2b's data-quality results.
-- Whatever the outcome, `eda.md` states how many months and roots stand behind each number, that 2008 is not in the
-  data, and that 2022 was not read.
+**Reported, each with its own numbers; none is part of the rule:**
+- **(a)** the three looks P7-1, P7-2 and P7-3, slope, t and IC each;
+- **(b)** the CTA book's mean monthly return in the months the base book's DURATION module (M-061, G143's
+  `streams.csv.gz`) lost money, which is when rates rose. This is the owner's first question, earning when rates rise.
+  52 such months in the window, counted from that recorded stream;
+- **(c)** the four crisis windows of §0;
+- **(d)** the trend look's t, with its power (§6);
+- **(e)** the CTA book's mean in R1's up months and the down-minus-up difference with its bootstrap interval, so a pass from a plain premium can be told apart from a hedge;
+- every §2 check, and §2b apart.
 
-## 6. Prior and power (redone for CME, 43 roots, about 2011-06 to 2021-12)
+The rule's block length and window were fixed from the sample size and the data's start, not from what is known about
+any year's CTA returns. Whatever the outcome, `eda.md` states that 2008 is not in the data and that 2022 was not read.
+
+## 6. Prior and power
+
+### The hedge rule (DX148)
+
+Simulated with `hedge_rule_power.py` → `hedge_rule_power.json`:
+- R1's 127 recorded months paired with simulated CTA returns: normal, 10% annual volatility, with a chosen mean in R1's
+  up and down months;
+- 4,000 simulations, each through the rule's own bootstrap.
+
+| simulated CTA book | pass rate (spec) |
+|---|---|
+| no premium, no hedge (the null) | **11%** (the false-pass rate) |
+| a premium of Sharpe 0.15, no hedge | 19% |
+| a premium of Sharpe 0.3, no hedge | 28% |
+| a hedge of +0.25% a month in R1's down months, 0 otherwise | 29% |
+| a hedge of +0.50% a month in R1's down months | **54%** (the power at the planning size) |
+| a hedge of +0.75% a month | 75% |
+| a hedge of +1.00% a month | 90% |
+| a hedge of +0.50% plus a premium of Sharpe 0.3 | 75% |
+
+**Planning hedge size, +0.5% a month in R1's down months at 10% volatility.**
+- The literature finds trend books earn most in large equity falls: Moskowitz, Ooi and Pedersen (2012), the
+  "smile" against the stock market; Hurst, Ooi and Pedersen (2017), positive in most of the largest 60/40 drawdowns.
+- R1 is a low-volatility book. Its down months average −0.47%, most are small and few are crises, so the payoff in
+  them should be a fraction of the crisis payoff.
+- +0.5% a month (6% a year at 10% volatility, an effect of 0.17 standard deviations) is my reading of that, set before
+  data. It is not a number read from the papers in this session.
+
+**What the rule can and cannot tell.**
+- Under a no-hedge null the rule passes about 1 time in 9.
+- A CTA book with an ordinary premium and no hedging property passes up to about 3 times in 10 (28% at Sharpe 0.3),
+  because a positive mean in R1's down months can come from the premium alone.
+- (b) and the comparison of the down-month mean with the up-month mean, reported beside the rule, show which of the two
+  it is.
+
+### The trend look (reported, not the rule)
 
 A pooled-within slope across correlated roots behaves roughly like the t-statistic of the equal-risk book, so
 $t \approx SR_{book} \times \sqrt{\text{years}}$, with about 10.5 years from the book start.
 
-**Prior for this window:** a diversified trend book's Sharpe ratio of about 0.2 to 0.3 before our costs.
+**Prior:** a diversified trend book's Sharpe ratio of about 0.2 to 0.3 before our costs in this window.
 - Published trend-follower index returns for 2011-2021 average only a few percent a year at 10-15% volatility.
 - This is a prior from the published record, not from our data.
-- The literature's long-run Sharpe of 0.7 or more is driven by decades this window does not hold.
 
-**CTA's weak years are most of this window.**
-- 2011, 2012, 2013, 2016, 2017, 2018 and 2019 (7 of 10.5 years) were flat or losing years for trend followers in the
-  published record.
-- The strong ones were 2014 and parts of 2010 and 2020, and 2010 is mostly warm-up.
+**CTA's weak years are most of this window:** 2011, 2012, 2013, 2016, 2017, 2018 and 2019 (7 of 10.5 years) were flat or
+losing years for trend followers in the published record.
 
-Probability that P7-1 reaches t ≥ 2.0 (normal approximation):
+| book Sharpe | expected t | P(t ≥ 2.0) |
+|---|---|---|
+| 0.2 | 0.65 | 9% |
+| 0.3 | 0.97 | 15% |
+| 0.5 | 1.62 | 35% |
+| 0.7 | 2.27 | 61% |
 
-| book Sharpe | expected t | P(t ≥ 2.0) | P(t < 1.0), the close line |
-|---|---|---|---|
-| 0.2 | 0.65 | **9%** | 64% |
-| 0.3 | 0.97 | **15%** | 51% |
-| 0.5 | 1.62 | 35% | 27% |
-| 0.7 | 2.27 | 61% | 10% |
-
-**Rough power at the prior: about 10-15%,** near the 10% pre-trial line (DX130).
-
-**Open point for the lead, before any data.** With this power, the close line (t < 1.0) is reached about half the time
-even if the premium is as weak as the prior says. A close on this window would therefore mean "not visible in 2011-2021
-on CME", not "absent". This plan keeps the lines of the first version unchanged. Whether the close line should stay is
-the lead's decision before the run, not after it.
+The t is reported and counted. It no longer decides the card (DX148).
