@@ -40,7 +40,11 @@ is the textbook's (Carver 2015; pysystemtrade defaults), fixed here before any p
 > side-by-side of the CTA's commodity sub-book and the base book's commodity sleeve. It changes no look, no rule and no
 > threshold.
 
-> **Amendment 4, 2026-12-17 ~01:45, before any CTA return was read** (lead decision A under G161). Only prices'
+> **Amendment 4, 2026-12-17 ~01:45, before any CTA return was read** (lead decision A under G161).
+>
+> *Erratum (added 2026-12-17T01:26:37+08:00, after the data was read): the time above was an estimate; amendment 4's commit is 9edb79ec at 2026-12-17T01:08:17+08:00, before the first return read at 01:09:15 (sandbox_log.jsonl). Nothing else in the plan changed.*
+>
+> Only prices'
 > coverage, volatility and forecasts had been read. Under the §0 sizing, ZQ (30-day fed funds) needed up to 68×
 > notional and SR3 up to 8×, and the book's median gross notional was 6.6×, almost all of it ZQ.
 > **ZQ and SR3 leave the universe:** the book, the three looks and every check. **41 roots**; the bonds class is ZT,
