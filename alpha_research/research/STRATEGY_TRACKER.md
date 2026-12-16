@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G143 (researcher session spare-4, theme base-book) — module profiles and today's optimizer written out (descriptive, training years only)
 # 2026-12-16: RF-TEAM G142 (researcher session spare-4, theme base-book) — IDEA-096 modules: plan of the allocator ladder R0-R5 before any data, and R0 on training years (recorded R² 0.992, candidate 0.983, line 0.95)
 # 2026-12-16: RF-TEAM G141 (researcher session spare-4, theme base-book) — the base book split into ten signals with an economic meaning, training years only: 5 to 6 independent bets (6.5 effective); the pre-registered rebuild test fails for both books (R² 0.21 and -0.82, line 0.90) because the plan put volatility timing in both books; premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90 (post hoc); the candidate's limits after the score are the rest; no trial, nothing after 2021-12-31 read
 # 2026-12-16: RF-TEAM G140 (researcher ml-lit-basis, theme base-book) — literature review of the allocator across 5-10 signals: static equal risk with shrinkage, no return-timing rule beats it after costs in the checked sources; a ladder of allocators and a test design; two small flags in alpha_research/portfolio/ (ic_weighted shrinkage, Ledoit-Wolf target); no data run, no trial
@@ -4614,6 +4615,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   results/holdout.json, results/holdout_daily.csv.gz, sandbox_log.jsonl, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-095),
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
+
+### 2026-12-16 — RF-TEAM G143: module profiles and what today's optimizer is (researcher session spare-4, train only)
+- Owner by voice: "模块你没有做 feature analysis" and "目前的优化器是什么？". Page knowledge/studies/2026-12-16_module-profiles/modules.html: section 0 writes both books' sizing rules in order with formulas, the books' holdings by module, capital and risk shares, the evidence for each rule and the ladder R1-R5 (not run); then one profile per module (EQ, DURATION, CREDIT, COMMOD, GOLD, TREND timing, STRESS, DD, limits; VOLT as a note).
+- Findings (descriptive): the recorded book holds 0.50x on average after the trend score (half cash), 45% of its risk in duration, 14% in stocks; the candidate 46% in stocks. Risk parity vs equal money at the same gross: Sharpe 0.56 vs 0.39, max drawdown −25% vs −36% (gross). Trend timing ≈ 0 a year, +5.7% over four falls; STRESS +51% over four falls on 10%-vol credit; DD −4.6% over the falls.
+- Files: knowledge/studies/2026-12-16_module-profiles/ (profile.py, build_page.py, modules.html, results/, sandbox_log.jsonl). No trial, nothing after 2021-12-31.
+- Status: COMPLETE
 
 ### 2026-12-16 — RF-TEAM G142: IDEA-096 modules, the allocator ladder plan, and R0 (researcher session spare-4, train only)
 - Plan committed before any data (27980a9e, 09:07 SGT): economic chain per family, five failure tests, TERM and TIPS merged into one DURATION family, overlays TREND / STRESS / DD, VOLT at zero, ladder R0-R5 from G140 with the 2-SE promotion rule, placebos, walk-forward 2010-2021, R0 pass line R² ≥ 0.95.
