@@ -3,7 +3,7 @@ id: 2026-12-16_eda_duration-insurance
 date: 2026-12-16
 title: "EDA: IDEA-103 duration trend as insurance against persistent bond bears (FRED 10-year sleeve and a 60/40 proxy, 1963-2021)"
 question: "Does IDEA-101's bond trend score, as a long/flat (A) or long/short (B) overlay on a 10-year constant-maturity Treasury sleeve, pay out in persistent bond bears more than it costs in bulls, from more than the 1965-81 regime, and does it cut a 60/40 proxy's drawdowns over 1963-2021 (nothing after 2021-12-31)?"
-status: active
+status: complete
 kind: eda
 card: IDEA-103
 data_cutoff: 2021-12-31
@@ -14,8 +14,8 @@ inputs:
   - name: Ken French daily US market excess return (Mkt-RF)
     dataset: ken_french/factors/us/native
     check: spot-checked
-report: eda_plan.md
+report: duration_insurance.html
 ideas: [IDEA-103]
-verdict: ""
-next_step: "the plan is committed before any data; then the EDA runs (G157)"
+verdict: "recommend close (fixed rule, condition 1): real insurance on the 10-year sleeve (looks IC 0.10-0.12, t 2.1-3.2; payouts in 9 of 9 bear groups) but on a 60/40 proxy A Calmar 0.101 vs 0.102 and B worse; lead decision pending"
+next_step: "lead decision (DX54); refined hypotheses in eda.md section 9: split-vote insurance, a bond-heavy book, the stock-bond correlation regime"
 notes: "Ken French: signed off WARN by the owner (DX135, 2026-12-13); the sign-off event is in PR #298's ledger, not yet on main, so it is listed here as spot-checked."

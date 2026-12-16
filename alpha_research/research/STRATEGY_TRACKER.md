@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G157 (researcher base-book-components) — IDEA-101 closed on the card; IDEA-103 card, plan before data, EDA 1963-2021 train only: recommend close
 # 2026-12-16: RF-TEAM G156 (researcher base-book-components) — IDEA-101 EDA run + R1 duration-direction overlay (A long/flat, B long/short), train only: recommend close
 # 2026-12-16: RF-TEAM G151 add-on 1 (researcher session spare-4, CTA theme) — IDEA-102 EDA plan amended to CME settles only (DX146/DX147), before any data
 # 2026-12-16: RF-TEAM G151 (researcher session spare-4, CTA theme) — futures data inventory, card IDEA-102 (managed futures, trend plus carry) and its EDA plan, before any data
@@ -4699,6 +4700,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Follow-up (lead, same day): CPER's bad prints 2014-12-04 and 2015-02-02 were checked. Each is zero volume with open = high = low = close, the same in all five raw pulls, while COMEX copper moved +1.5% / -0.2%. The direct effect with stored weights, as the engine earns it: recorded base book (d8cba4eb) -1.1 bp, G137 candidate -4.0 bp, both on 2015-02-02. A scan of 114 ETFs + 6 VIX ETPs to 2025-09-30 finds no other bad print. Recorded as ETF-KI-7 (2015-02-02, which had lost its item when ETF-KI-1 was reused and closed) and a note on ETF-KI-2; the data are not changed (owner signs off). bad_prints.py, results/bad_prints.json.
 - Files: `knowledge/studies/2026-12-16_commodity-curves/` (plan.md, curves.py, bad_prints.py, build_page.py, commodity_curves.html, results/, looks.jsonl, study.yaml), `knowledge/studies/INDEX.md`
 - Status: COMPLETE (study level; PR open, not merged)
+### 2026-12-16 — RF-TEAM G157: IDEA-103 duration trend as insurance, 1963-2021 EDA (researcher base-book-components, train only)
+- IDEA-101 marked graveyard on the card (lead decision close, DX54) with its failure review and a pointer to IDEA-103 (PR #335 branch).
+- New card IDEA-103 (role risk) from the lead's reading of G156, which the owner took up ("Run the long history"). EDA plan committed and pushed 21:57:13 (0dfb94f8) before any data, first data read 21:58:30 (bears dated from yields only, before any P&L). Disclosed in advance: 1977-81 was already seen in G156, and 2022 is a known bear, so neither is independent evidence.
+- FRED 10-year constant-maturity sleeve (DGS10, DTB3; DGS5 check, corr 0.918) and Ken French Mkt-RF, data to 2021-12-31. Looks P7-1/2/3 (1, 3, 6 months): IC 0.104 / 0.108 / 0.119, t 3.2 / 2.7 / 2.1 (ledger 65-67).
+- Sleeve 1963-2021 at 10% vol: always long Sharpe 0.04 (max DD −87%), A long/flat 0.26, B long/short 0.37; 1982-2021 L 0.49, A 0.45, B 0.32. 13 persistent bears in 9 independent groups, payout positive in all 9; payout/premium 1.22 (A) / 1.39 (B), 0.60 with 1965-81 left out.
+- 60/40 proxy (60% Mkt-RF + 40% unscaled sleeve): plain max DD −41.4% Calmar 0.102; with A −39.9% / 0.101; with B −42.5% / 0.100. Fails the plan's condition 1, so recommend close. Cause: the 60/40's deep drawdowns are equity-led; A was flat in 7 of 18 months of 2007-10..2009-03. Post hoc split vote (A0/B0) −38.6% / 0.116-0.121, gains before 1982; cannot count.
+- Fixes during the run (logged): two check alignments; the 60/40 first joined on the yields' PIT availability date (dropped 22% of days), rerun on market dates.
+- Lineage M-100 to M-105. Page duration_insurance.html (Chinese, book_chart).
+- Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-16_eda_duration-insurance/, alpha_research/research/lineage/models.yaml, knowledge/studies/INDEX.md
+- Status: COMPLETE (lead decision pending)
+
 ### 2026-12-16 — RF-TEAM G156: IDEA-101 EDA run and the R1 duration-direction overlay (researcher base-book-components, train only)
 - The owner, by voice, asked for a layer on the base book that picks long or short duration ("让它很聪明的去 pick up 到底是应该多还是应该空"), then "同意…现在就开始". Plan amendment §8 committed and pushed at 21:34:51 (e921648f), before the first data read at 21:36:31.
 - Looks (ledger 62-64, ts_momentum): trend IC -0.067 (t -0.76), policy path -0.116 (t -1.19), inflation -0.042 (t -1.18). VR12 of IEF's monthly excess return 0.95: no trend in 2008-2021.

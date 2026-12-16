@@ -1,0 +1,596 @@
+{
+ "rule": {
+  "zigzag_pp": 0.75,
+  "min_months": 9,
+  "min_rise_pp": 1.25
+ },
+ "legs": [
+  {
+   "from": "1963-01",
+   "to": "1966-08",
+   "kind": "up",
+   "months": 43,
+   "change_pp": 1.62,
+   "label": "persistent_bear",
+   "start": "1963-02",
+   "end": "1966-08",
+   "group": "1965-81 secular"
+  },
+  {
+   "from": "1966-08",
+   "to": "1967-01",
+   "kind": "down",
+   "months": 5,
+   "change_pp": -1.0,
+   "label": "bull"
+  },
+  {
+   "from": "1967-01",
+   "to": "1969-12",
+   "kind": "up",
+   "months": 35,
+   "change_pp": 3.49,
+   "label": "persistent_bear",
+   "start": "1967-02",
+   "end": "1969-12",
+   "group": "1965-81 secular"
+  },
+  {
+   "from": "1969-12",
+   "to": "1970-02",
+   "kind": "down",
+   "months": 2,
+   "change_pp": -1.07,
+   "label": "bull"
+  },
+  {
+   "from": "1970-02",
+   "to": "1970-05",
+   "kind": "up",
+   "months": 3,
+   "change_pp": 1.05,
+   "label": "short_selloff"
+  },
+  {
+   "from": "1970-05",
+   "to": "1971-03",
+   "kind": "down",
+   "months": 10,
+   "change_pp": -2.45,
+   "label": "bull"
+  },
+  {
+   "from": "1971-03",
+   "to": "1971-07",
+   "kind": "up",
+   "months": 4,
+   "change_pp": 1.35,
+   "label": "short_selloff"
+  },
+  {
+   "from": "1971-07",
+   "to": "1971-10",
+   "kind": "down",
+   "months": 3,
+   "change_pp": -0.98,
+   "label": "bull"
+  },
+  {
+   "from": "1971-10",
+   "to": "1975-09",
+   "kind": "up",
+   "months": 47,
+   "change_pp": 2.59,
+   "label": "persistent_bear",
+   "start": "1971-11",
+   "end": "1975-09",
+   "group": "1965-81 secular"
+  },
+  {
+   "from": "1975-09",
+   "to": "1976-12",
+   "kind": "down",
+   "months": 15,
+   "change_pp": -1.66,
+   "label": "bull"
+  },
+  {
+   "from": "1976-12",
+   "to": "1980-02",
+   "kind": "up",
+   "months": 38,
+   "change_pp": 6.12,
+   "label": "persistent_bear",
+   "start": "1977-01",
+   "end": "1980-02",
+   "group": "1965-81 secular"
+  },
+  {
+   "from": "1980-02",
+   "to": "1980-06",
+   "kind": "down",
+   "months": 4,
+   "change_pp": -2.88,
+   "label": "bull"
+  },
+  {
+   "from": "1980-06",
+   "to": "1981-09",
+   "kind": "up",
+   "months": 15,
+   "change_pp": 5.72,
+   "label": "persistent_bear",
+   "start": "1980-07",
+   "end": "1981-09",
+   "group": "1965-81 secular"
+  },
+  {
+   "from": "1981-09",
+   "to": "1981-11",
+   "kind": "down",
+   "months": 2,
+   "change_pp": -2.84,
+   "label": "bull"
+  },
+  {
+   "from": "1981-11",
+   "to": "1982-06",
+   "kind": "up",
+   "months": 7,
+   "change_pp": 1.69,
+   "label": "short_selloff"
+  },
+  {
+   "from": "1982-06",
+   "to": "1983-02",
+   "kind": "down",
+   "months": 8,
+   "change_pp": -4.35,
+   "label": "bull"
+  },
+  {
+   "from": "1983-02",
+   "to": "1984-05",
+   "kind": "up",
+   "months": 15,
+   "change_pp": 3.73,
+   "label": "persistent_bear",
+   "start": "1983-03",
+   "end": "1984-05",
+   "group": "1983"
+  },
+  {
+   "from": "1984-05",
+   "to": "1985-01",
+   "kind": "down",
+   "months": 8,
+   "change_pp": -2.91,
+   "label": "bull"
+  },
+  {
+   "from": "1985-01",
+   "to": "1985-02",
+   "kind": "up",
+   "months": 1,
+   "change_pp": 0.81,
+   "label": "short_selloff"
+  },
+  {
+   "from": "1985-02",
+   "to": "1986-08",
+   "kind": "down",
+   "months": 18,
+   "change_pp": -4.94,
+   "label": "bull"
+  },
+  {
+   "from": "1986-08",
+   "to": "1987-09",
+   "kind": "up",
+   "months": 13,
+   "change_pp": 2.69,
+   "label": "persistent_bear",
+   "start": "1986-09",
+   "end": "1987-09",
+   "group": "1986"
+  },
+  {
+   "from": "1987-09",
+   "to": "1988-02",
+   "kind": "down",
+   "months": 5,
+   "change_pp": -1.46,
+   "label": "bull"
+  },
+  {
+   "from": "1988-02",
+   "to": "1989-02",
+   "kind": "up",
+   "months": 12,
+   "change_pp": 1.18,
+   "label": "short_selloff"
+  },
+  {
+   "from": "1989-02",
+   "to": "1989-07",
+   "kind": "down",
+   "months": 5,
+   "change_pp": -1.49,
+   "label": "bull"
+  },
+  {
+   "from": "1989-07",
+   "to": "1990-04",
+   "kind": "up",
+   "months": 9,
+   "change_pp": 1.19,
+   "label": "short_selloff"
+  },
+  {
+   "from": "1990-04",
+   "to": "1991-12",
+   "kind": "down",
+   "months": 20,
+   "change_pp": -2.3,
+   "label": "bull"
+  },
+  {
+   "from": "1991-12",
+   "to": "1992-04",
+   "kind": "up",
+   "months": 4,
+   "change_pp": 0.84,
+   "label": "short_selloff"
+  },
+  {
+   "from": "1992-04",
+   "to": "1993-09",
+   "kind": "down",
+   "months": 17,
+   "change_pp": -2.25,
+   "label": "bull"
+  },
+  {
+   "from": "1993-09",
+   "to": "1994-11",
+   "kind": "up",
+   "months": 14,
+   "change_pp": 2.6,
+   "label": "persistent_bear",
+   "start": "1993-10",
+   "end": "1994-11",
+   "group": "1993"
+  },
+  {
+   "from": "1994-11",
+   "to": "1995-12",
+   "kind": "down",
+   "months": 13,
+   "change_pp": -2.37,
+   "label": "bull"
+  },
+  {
+   "from": "1995-12",
+   "to": "1996-08",
+   "kind": "up",
+   "months": 8,
+   "change_pp": 1.38,
+   "label": "short_selloff"
+  },
+  {
+   "from": "1996-08",
+   "to": "1996-11",
+   "kind": "down",
+   "months": 3,
+   "change_pp": -0.9,
+   "label": "bull"
+  },
+  {
+   "from": "1996-11",
+   "to": "1997-03",
+   "kind": "up",
+   "months": 4,
+   "change_pp": 0.84,
+   "label": "short_selloff"
+  },
+  {
+   "from": "1997-03",
+   "to": "1998-09",
+   "kind": "down",
+   "months": 18,
+   "change_pp": -2.31,
+   "label": "bull"
+  },
+  {
+   "from": "1998-09",
+   "to": "2000-01",
+   "kind": "up",
+   "months": 16,
+   "change_pp": 2.07,
+   "label": "persistent_bear",
+   "start": "1998-10",
+   "end": "2000-01",
+   "group": "1998"
+  },
+  {
+   "from": "2000-01",
+   "to": "2001-10",
+   "kind": "down",
+   "months": 21,
+   "change_pp": -2.22,
+   "label": "bull"
+  },
+  {
+   "from": "2001-10",
+   "to": "2002-03",
+   "kind": "up",
+   "months": 5,
+   "change_pp": 0.98,
+   "label": "short_selloff"
+  },
+  {
+   "from": "2002-03",
+   "to": "2003-05",
+   "kind": "down",
+   "months": 14,
+   "change_pp": -2.05,
+   "label": "bull"
+  },
+  {
+   "from": "2003-05",
+   "to": "2006-06",
+   "kind": "up",
+   "months": 37,
+   "change_pp": 1.85,
+   "label": "persistent_bear",
+   "start": "2003-06",
+   "end": "2006-06",
+   "group": "2003"
+  },
+  {
+   "from": "2006-06",
+   "to": "2008-12",
+   "kind": "down",
+   "months": 30,
+   "change_pp": -3.11,
+   "label": "bull"
+  },
+  {
+   "from": "2008-12",
+   "to": "2010-03",
+   "kind": "up",
+   "months": 15,
+   "change_pp": 1.77,
+   "label": "persistent_bear",
+   "start": "2009-01",
+   "end": "2010-03",
+   "group": "2009"
+  },
+  {
+   "from": "2010-03",
+   "to": "2010-09",
+   "kind": "down",
+   "months": 6,
+   "change_pp": -1.36,
+   "label": "bull"
+  },
+  {
+   "from": "2010-09",
+   "to": "2011-03",
+   "kind": "up",
+   "months": 6,
+   "change_pp": 0.95,
+   "label": "short_selloff"
+  },
+  {
+   "from": "2011-03",
+   "to": "2012-07",
+   "kind": "down",
+   "months": 16,
+   "change_pp": -1.94,
+   "label": "bull"
+  },
+  {
+   "from": "2012-07",
+   "to": "2013-12",
+   "kind": "up",
+   "months": 17,
+   "change_pp": 1.46,
+   "label": "persistent_bear",
+   "start": "2012-08",
+   "end": "2013-12",
+   "group": "2012"
+  },
+  {
+   "from": "2013-12",
+   "to": "2016-07",
+   "kind": "down",
+   "months": 31,
+   "change_pp": -1.53,
+   "label": "bull"
+  },
+  {
+   "from": "2016-07",
+   "to": "2018-10",
+   "kind": "up",
+   "months": 27,
+   "change_pp": 1.66,
+   "label": "persistent_bear",
+   "start": "2016-08",
+   "end": "2018-10",
+   "group": "2016"
+  },
+  {
+   "from": "2018-10",
+   "to": "2020-07",
+   "kind": "down",
+   "months": 21,
+   "change_pp": -2.57,
+   "label": "bull"
+  },
+  {
+   "from": "2020-07",
+   "to": "2021-03",
+   "kind": "up",
+   "months": 8,
+   "change_pp": 1.18,
+   "label": "short_selloff"
+  }
+ ],
+ "bears": [
+  {
+   "from": "1963-01",
+   "to": "1966-08",
+   "kind": "up",
+   "months": 43,
+   "change_pp": 1.62,
+   "label": "persistent_bear",
+   "start": "1963-02",
+   "end": "1966-08",
+   "group": "1965-81 secular"
+  },
+  {
+   "from": "1967-01",
+   "to": "1969-12",
+   "kind": "up",
+   "months": 35,
+   "change_pp": 3.49,
+   "label": "persistent_bear",
+   "start": "1967-02",
+   "end": "1969-12",
+   "group": "1965-81 secular"
+  },
+  {
+   "from": "1971-10",
+   "to": "1975-09",
+   "kind": "up",
+   "months": 47,
+   "change_pp": 2.59,
+   "label": "persistent_bear",
+   "start": "1971-11",
+   "end": "1975-09",
+   "group": "1965-81 secular"
+  },
+  {
+   "from": "1976-12",
+   "to": "1980-02",
+   "kind": "up",
+   "months": 38,
+   "change_pp": 6.12,
+   "label": "persistent_bear",
+   "start": "1977-01",
+   "end": "1980-02",
+   "group": "1965-81 secular"
+  },
+  {
+   "from": "1980-06",
+   "to": "1981-09",
+   "kind": "up",
+   "months": 15,
+   "change_pp": 5.72,
+   "label": "persistent_bear",
+   "start": "1980-07",
+   "end": "1981-09",
+   "group": "1965-81 secular"
+  },
+  {
+   "from": "1983-02",
+   "to": "1984-05",
+   "kind": "up",
+   "months": 15,
+   "change_pp": 3.73,
+   "label": "persistent_bear",
+   "start": "1983-03",
+   "end": "1984-05",
+   "group": "1983"
+  },
+  {
+   "from": "1986-08",
+   "to": "1987-09",
+   "kind": "up",
+   "months": 13,
+   "change_pp": 2.69,
+   "label": "persistent_bear",
+   "start": "1986-09",
+   "end": "1987-09",
+   "group": "1986"
+  },
+  {
+   "from": "1993-09",
+   "to": "1994-11",
+   "kind": "up",
+   "months": 14,
+   "change_pp": 2.6,
+   "label": "persistent_bear",
+   "start": "1993-10",
+   "end": "1994-11",
+   "group": "1993"
+  },
+  {
+   "from": "1998-09",
+   "to": "2000-01",
+   "kind": "up",
+   "months": 16,
+   "change_pp": 2.07,
+   "label": "persistent_bear",
+   "start": "1998-10",
+   "end": "2000-01",
+   "group": "1998"
+  },
+  {
+   "from": "2003-05",
+   "to": "2006-06",
+   "kind": "up",
+   "months": 37,
+   "change_pp": 1.85,
+   "label": "persistent_bear",
+   "start": "2003-06",
+   "end": "2006-06",
+   "group": "2003"
+  },
+  {
+   "from": "2008-12",
+   "to": "2010-03",
+   "kind": "up",
+   "months": 15,
+   "change_pp": 1.77,
+   "label": "persistent_bear",
+   "start": "2009-01",
+   "end": "2010-03",
+   "group": "2009"
+  },
+  {
+   "from": "2012-07",
+   "to": "2013-12",
+   "kind": "up",
+   "months": 17,
+   "change_pp": 1.46,
+   "label": "persistent_bear",
+   "start": "2012-08",
+   "end": "2013-12",
+   "group": "2012"
+  },
+  {
+   "from": "2016-07",
+   "to": "2018-10",
+   "kind": "up",
+   "months": 27,
+   "change_pp": 1.66,
+   "label": "persistent_bear",
+   "start": "2016-08",
+   "end": "2018-10",
+   "group": "2016"
+  }
+ ],
+ "groups": [
+  "1965-81 secular",
+  "1983",
+  "1986",
+  "1993",
+  "1998",
+  "2003",
+  "2009",
+  "2012",
+  "2016"
+ ]
+}

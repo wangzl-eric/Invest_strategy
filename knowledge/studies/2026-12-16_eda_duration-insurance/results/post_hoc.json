@@ -1,0 +1,111 @@
+{
+ "note": "post hoc, after the 60/40 result; sandbox, uncounted",
+ "proxy_6040": {
+  "plain": {
+   "sharpe": 0.474,
+   "t": 3.62,
+   "ann_return": 0.0422,
+   "ann_vol": 0.0974,
+   "max_dd": -0.4142,
+   "calmar": 0.102,
+   "worst_month": -0.1585,
+   "skew_monthly": -0.51,
+   "worst_1pct_day_mean": -0.0234,
+   "years": 58.3
+  },
+  "A0": {
+   "sharpe": 0.512,
+   "t": 3.91,
+   "ann_return": 0.045,
+   "ann_vol": 0.0947,
+   "max_dd": -0.3863,
+   "calmar": 0.116,
+   "worst_month": -0.1585,
+   "skew_monthly": -0.55,
+   "worst_1pct_day_mean": -0.023,
+   "years": 58.3
+  },
+  "B0": {
+   "sharpe": 0.533,
+   "t": 4.07,
+   "ann_return": 0.0469,
+   "ann_vol": 0.0944,
+   "max_dd": -0.3862,
+   "calmar": 0.121,
+   "worst_month": -0.1585,
+   "skew_monthly": -0.61,
+   "worst_1pct_day_mean": -0.0232,
+   "years": 58.3
+  }
+ },
+ "proxy_6040_1982_2021": {
+  "plain": {
+   "sharpe": 0.656,
+   "t": 4.13,
+   "ann_return": 0.0649,
+   "ann_vol": 0.1041,
+   "max_dd": -0.3642,
+   "calmar": 0.178,
+   "worst_month": -0.1585,
+   "skew_monthly": -0.7,
+   "worst_1pct_day_mean": -0.0257,
+   "years": 39.6
+  },
+  "A0": {
+   "sharpe": 0.651,
+   "t": 4.1,
+   "ann_return": 0.0635,
+   "ann_vol": 0.1027,
+   "max_dd": -0.3642,
+   "calmar": 0.174,
+   "worst_month": -0.1585,
+   "skew_monthly": -0.79,
+   "worst_1pct_day_mean": -0.0258,
+   "years": 39.6
+  },
+  "B0": {
+   "sharpe": 0.632,
+   "t": 3.98,
+   "ann_return": 0.0615,
+   "ann_vol": 0.1029,
+   "max_dd": -0.3862,
+   "calmar": 0.159,
+   "worst_month": -0.1585,
+   "skew_monthly": -0.91,
+   "worst_1pct_day_mean": -0.0262,
+   "years": 39.6
+  }
+ },
+ "windows": {
+  "1973-74": {
+   "plain": -0.3651,
+   "A0": -0.345,
+   "B0": -0.3258
+  },
+  "1977-81": {
+   "plain": -0.1941,
+   "A0": -0.0276,
+   "B0": 0.1612
+  },
+  "1987": {
+   "plain": -0.1782,
+   "A0": -0.1804,
+   "B0": -0.1839
+  },
+  "2000-02": {
+   "plain": -0.24,
+   "A0": -0.2486,
+   "B0": -0.2572
+  },
+  "2008": {
+   "plain": -0.2222,
+   "A0": -0.2222,
+   "B0": -0.2222
+  },
+  "2020-03": {
+   "plain": -0.1866,
+   "A0": -0.1866,
+   "B0": -0.1866
+  }
+ }
+}
