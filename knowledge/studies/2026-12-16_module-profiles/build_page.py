@@ -121,6 +121,7 @@ def main() -> None:
         hb=None,
         labels=None,
         sleeves=None,
+        view=None,
     ):
         nid[0] += 1
         return book_chart(
@@ -128,6 +129,7 @@ def main() -> None:
             specs,
             holdings=holdings,
             holdings_book=hb,
+            holdings_view=view,
             labels=labels,
             sleeves=sleeves,
             element_id=f"m{nid[0]}",
@@ -391,6 +393,7 @@ def main() -> None:
             f"图 {i}",
             holdings=hold,
             hb=hb,
+            view="ticker",  # a module's own ETFs, not one category block (G143 fix)
         )
         ov = ""
         if k == "TREND":
