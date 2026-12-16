@@ -66,7 +66,7 @@ def test_the_repo_registry_and_cards_pass():
     assert models["M-010"].extra["strategy_id"] == "rp_trend_book_v1"
     assert models["M-030"].parent == "M-010" and models["M-030"].card == "IDEA-095"
     assert all(
-        m.status == "running"
+        m.status == "tested"
         for k, m in models.items()
         if "R1" <= m.name.split("：")[0][-2:] <= "R5"
     )

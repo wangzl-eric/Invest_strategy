@@ -528,9 +528,8 @@
   card: IDEA-096
   studies: [knowledge/studies/2026-12-16_ladder-r1-r2-r4]
   prs: [322]
-  status: running
+  status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G144-ladder-r1-r2-r4
 
 - id: M-071
   name: 配置梯子 R2：五个模块等风险贡献（收缩协方差，G144）
@@ -540,9 +539,8 @@
   card: IDEA-096
   studies: [knowledge/studies/2026-12-16_ladder-r1-r2-r4]
   prs: [322]
-  status: running
+  status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G144-ladder-r1-r2-r4
 
 - id: M-072
   name: 配置梯子 R3：等风险贡献按历史夏普微调 10%（G144）
@@ -552,9 +550,8 @@
   card: IDEA-096
   studies: [knowledge/studies/2026-12-16_ladder-r1-r2-r4]
   prs: [322]
-  status: running
+  status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G144-ladder-r1-r2-r4
 
 - id: M-073
   name: 配置梯子 R4：等风险贡献＋连续回撤地板（G144）
@@ -564,9 +561,8 @@
   card: IDEA-096
   studies: [knowledge/studies/2026-12-16_ladder-r1-r2-r4]
   prs: [322]
-  status: running
+  status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G144-ladder-r1-r2-r4
 
 - id: M-074
   name: 配置梯子 R5：等风险贡献＋按市场状态择时（G144）
@@ -576,9 +572,8 @@
   card: IDEA-096
   studies: [knowledge/studies/2026-12-16_ladder-r1-r2-r4]
   prs: [322]
-  status: running
+  status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G144-ladder-r1-r2-r4
 
 # ---- Other pool books ---------------------------------------------------------------------------------------------------
 - id: M-080
@@ -608,3 +603,48 @@
   strategy_id: vol_conditioned_reversal_v1
   runner: alpha_research.backtests.runners.vol_conditioned_reversal:build_weights
   uncertain: no IDEAS card and no PR number in the manifest; created before the PR-per-item rule
+
+# ---- G145: the commodity funds' returns split into their parts (training years 2010-06 to 2021-12, descriptive) ----
+- id: M-090
+  name: 原油基金 USO的收益拆分（近月价格、换月、国库券利息、费用，G145）
+  kind: module
+  parent: M-063
+  change: 商品模块里的一只基金（WTI 原油近月期货），总回报拆成近月价格变化、换月收益、保证金之外的国库券利息和费用五条线
+  card: null
+  studies: [knowledge/studies/2026-12-16_commodity-curves]
+  prs: [324]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-091
+  name: 铜基金 CPER的收益拆分（近月价格、换月、国库券利息、费用，G145）
+  kind: module
+  parent: M-063
+  change: 商品模块里的一只基金（COMEX 铜期货），总回报拆成近月价格变化、换月收益、保证金之外的国库券利息和费用五条线
+  card: null
+  studies: [knowledge/studies/2026-12-16_commodity-curves]
+  prs: [324]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-092
+  name: 农产品基金 DBA的收益拆分（近月价格、换月、国库券利息、费用，G145）
+  kind: module
+  parent: M-063
+  change: 商品模块里的一只基金（农产品期货一篮子），总回报拆成近月价格变化、换月收益、保证金之外的国库券利息和费用五条线
+  card: null
+  studies: [knowledge/studies/2026-12-16_commodity-curves]
+  prs: [324]
+  status: tested
+  first_seen: 2026-12-16
+
+- id: M-093
+  name: 综合商品基金 GSG的收益拆分（近月价格、换月、国库券利息、费用，G145）
+  kind: module
+  parent: M-063
+  change: 商品模块里的一只基金（标普高盛商品指数期货），总回报拆成近月价格变化、换月收益、保证金之外的国库券利息和费用五条线
+  card: null
+  studies: [knowledge/studies/2026-12-16_commodity-curves]
+  prs: [324]
+  status: tested
+  first_seen: 2026-12-16
