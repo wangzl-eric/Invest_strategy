@@ -14,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
+from knowledge.shared.notation import notation_table
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("idea097_checks", HERE / "checks.py")
@@ -75,6 +76,131 @@ def dv01_rows(ctx):
             ]
         )
     return rows
+
+
+def notation_rows(ctx):
+    """符号说明 rows with real numbers on 2019-07-31 (G158)."""
+    t = pd.Timestamp("2019-07-31")
+    y, D, fred = ctx.y, ctx.D, ctx.fred
+    y2, y10, y3m = (100 * y.loc[t, c] for c in ("DGS2", "DGS10", "DTB3"))
+    u = pd.Timestamp(
+        "2019-08-01"
+    )  # the next session: yields moved, so the leg returns are not ~0
+    tp = y.index[y.index < u][-1]
+    k = float(ctx.k.loc[u])  # set at the 2019-07 month-end, used from 2019-08-01
+    dy2, dy10 = (
+        y.loc[u, "DGS2"] - y.loc[tp, "DGS2"],
+        y.loc[u, "DGS10"] - y.loc[tp, "DGS10"],
+    )
+    r2 = (y.loc[tp, "DGS2"] - y.loc[tp, "DTB3"]) / C.TD - D.loc[tp, "D2"] * dy2
+    r10 = (y.loc[tp, "DGS10"] - y.loc[tp, "DTB3"]) / C.TD - D.loc[tp, "D10"] * dy10
+    d2, d10 = D.loc[t, "D2"], D.loc[t, "D10"]
+    s = fred["DGS10"] - fred["DGS2"]
+    ago = s.index[s.index <= t][-1 - 126]
+    sig = 1 if s.loc[t] > s.loc[ago] else -1
+    dff = fred["DFF"]
+    dchg = dff.loc[t] - dff.loc[ago]
+    return [
+        (
+            "s_t",
+            "s 下标 t",
+            "第 t 天的曲线斜率：10 年期收益率减 2 年期收益率；月末那天记作 s_m",
+            "百分点",
+            f"2019-07-31：{y10:.2f} − {y2:.2f} = {y10 - y2:.2f}",
+        ),
+        (
+            "y^n_t",
+            "y 上标 n、下标 t",
+            "第 t 天 n 年期国债收益率（FRED 恒定期限 DGS2、DGS10）；上标 n 是期限，不是 n 次方",
+            "年化 %",
+            f"2019-07-31：y² = {y2:.2f}%，y¹⁰ = {y10:.2f}%",
+        ),
+        (
+            "y^{3m}_t",
+            "y 上标 3m",
+            "3 个月国库券收益率（DTB3），持有债券的资金成本",
+            "年化 %",
+            f"2019-07-31：{y3m:.2f}%",
+        ),
+        (
+            r"\Delta y^n_t",
+            "delta y",
+            "n 年期收益率当天变了多少",
+            "小数（0.0001 = 1 个基点）",
+            f"2019-08-01：2 年期 {1e4 * dy2:+.0f} 个基点，10 年期 {1e4 * dy10:+.0f} 个基点",
+        ),
+        (
+            "r^n_t",
+            "r 上标 n、下标 t",
+            "持有 1 美元 n 年期平价债一天的超额收益：前一天的息差（收益率减国库券，分到 252 天）减去 久期 × 收益率变化",
+            "小数（日）",
+            f"2019-08-01：r² = {100 * r2:+.3f}%，r¹⁰ = {100 * r10:+.3f}%",
+        ),
+        (
+            "D(n,y),\\ D_2,\\ D_{10}",
+            "D",
+            "久期：收益率变 1 个百分点，n 年期平价债价格变约 D %；D_2、D_10 是 2 年、10 年那条",
+            "年",
+            f"2019-07-31：D_2 = {d2:.2f}，D_10 = {d10:.2f}，所以 2 年期腿的名义是 10 年期的 {d10 / d2:.1f} 倍",
+        ),
+        (
+            r"r^{\text{陡}}_t",
+            "r 陡",
+            "陡峭化腿一天的收益：每 1 单位 DV01 做多 2 年、做空 10 年（曲线变陡赚钱）",
+            "每单位 DV01 的小数收益",
+            f"2019-08-01：{100 * r2:+.3f}% ÷ {D.loc[tp, 'D2']:.2f} − ({100 * r10:+.3f}% ÷ {D.loc[tp, 'D10']:.2f}) = "
+            f"{100 * (r2 / D.loc[tp, 'D2'] - r10 / D.loc[tp, 'D10']):+.4f}%，乘 k 后 {100 * k * (r2 / D.loc[tp, 'D2'] - r10 / D.loc[tp, 'D10']):+.2f}%",
+        ),
+        (
+            r"\hat\sigma_{63}",
+            "sigma 帽 63",
+            "过去 63 个交易日陡峭化腿日收益的年化波动估计（帽子 = 估计值）",
+            "年化（每单位 DV01）",
+            f"2019-07 月末：{100 * 0.10 / k:.3f}%",
+        ),
+        (
+            "k_m",
+            "k 下标 m",
+            "月末 m 定下、下个月用的缩放倍数 0.10 ÷ σ̂_63，让腿到 10% 年化波动",
+            "倍",
+            f"2019-07 月末：{k:.1f}",
+        ),
+        (
+            "S_m",
+            "S 下标 m",
+            "月末 m 的方向：斜率比 126 个交易日前高记 +1（做陡），低记 −1（做平）",
+            "无单位",
+            f"2019-07-31：s 从 {s.loc[ago]:.2f} 到 {s.loc[t]:.2f}，S = {sig:+d}",
+        ),
+        (
+            r"x^{\text{M-094}}_m = 1",
+            "M-094 的仓位",
+            "M-094 一直做陡：每天收益 = k_m × r^陡_t",
+            "仓位",
+            "每个月都是 1",
+        ),
+        (
+            r"x^{\text{M-095}}_m = S_m",
+            "M-095 的仓位",
+            "M-095（P7-1）：按 6 个月斜率动量方向做陡或做平，月末定、持有下个月",
+            "仓位",
+            f"2019-08 的仓位 = {sig:+d}",
+        ),
+        (
+            r"x^{\text{M-096}}_m = \mathbb{1}[\text{DFF}_m - \text{DFF}_{m-126} < -0.75]",
+            "M-096 的仓位",
+            "M-096（P7-2）：联邦基金利率（DFF）126 个交易日里降了超过 0.75 个百分点（降息状态）才做陡，否则空仓",
+            "仓位（0 或 1）",
+            f"2019-07-31：DFF 变化 {dchg:+.2f}，未到 −0.75，2019-08 仓位 0",
+        ),
+        (
+            r"x^{\text{M-097}}_m = 1",
+            "M-097 的仓位",
+            "M-097：同 M-094 一直做陡，但用 CME 期货（做多 ZT、做空 ZN，按 DV01 配比）的实际持有合约收益",
+            "仓位",
+            "每个月都是 1",
+        ),
+    ]
 
 
 def main() -> None:
@@ -293,11 +419,12 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 <div class='formula'>$$r^n_t = \\frac{{y^n_{{t-1}} - y^{{3m}}_{{t-1}}}}{{252}} - D(n, y^n_{{t-1}})\\,\\Delta y^n_t,\\qquad D(n,y) = \\frac{{1}}{{y}}\\Big(1-(1+y/2)^{{-2n}}\\Big)$$
 $$r^{{\\text{{陡}}}}_t = \\frac{{r^2_t}}{{D_2}} - \\frac{{r^{{10}}_t}}{{D_{{10}}}}\\quad\\text{{（每 1 单位 DV01 做多 2 年、做空 10 年）}}$$</div>
 <p>除以久期就是 DV01 中性：两条腿对利率平行移动 1 bp 的盈亏相同、方向相反，剩下的只是斜率变化。表 1 用真实数字说明：
-2019-07-31（那次首次降息前一天），2 年期久期 1.96、10 年期 9.00，所以每 1 元 10 年期空头要配 4.6 元 2 年期多头。
+2019-07-31（那次首次降息前一天），2 年期久期 1.95、10 年期 9.00，所以每 1 元 10 年期空头要配 4.6 元 2 年期多头。
 期货版本用 ZT（面值 20 万美元，按 2 年久期）和 ZN（面值 10 万美元，按 7 年久期，在 DGS5 与 DGS10 之间线性插值），每一份 ZN 配约 1.6 份 ZT。
 最后整条腿按 $0.10/\\hat\\sigma_{{63}}$ 缩放到 10% 年化波动，在月末定、下个月持有（事前，没有前视）。</p>
 {tbl(["日期", "2 年 / 10 年收益率", "$D_2$", "$D_{10}$", "名义比 $D_{10}/D_2$", "每 1 万美元/bp 的名义（百万美元）2 年 / 10 年", "每份合约 DV01（美元/bp）ZT / ZN", "每份 ZN 配几份 ZT", "波动缩放倍数 k"], dv01_rows(ctx), "表 1 · DV01 权重（真实数字）", "收益率越低，长端久期越大，要配的 2 年期越多：1981 年 3.1 倍，2021 年 4.7 倍。k 是每 1 单位 DV01 收益再乘的倍数，让陡峭化达到 10% 年化波动。")}
 <p>信号：$S_m = \\operatorname{{sign}}(s_m - s_{{m-126}})$，月末看，持有下个月。三次计数查看（P7）都用 FRED 构造、10% 波动、月末打分、下 21 个交易日的收益、1977–2021。</p>
+{notation_table(notation_rows(ctx), delim=("$", "$"), note="每个符号的读法和意思；例子是 2019-07-31（首次降息那天）前后的真实数字，FRED 收益率按发布滞后 1 天对齐。")}
 
 <h2>2. 经济链条与十一项检查</h2>
 {tbl(["环节", "含义", "结果", "关键数字"], chk_rows, "表 2 · 十一项描述性检查（eda_results.json）", "<code>carry_when_inverted</code> 被否定的意思是失效条件没出现：按计划的 carry 定义（不含 roll-down），倒挂时陡峭化相对 3 个月票据仍有 +1.9%/年。这句是看完数据后写的（事后）。")}

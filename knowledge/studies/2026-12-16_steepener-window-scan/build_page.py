@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
+from knowledge.shared.notation import notation_table
 
 HERE = Path(__file__).resolve().parent
 PANELS = {
@@ -166,6 +167,58 @@ def state_rows(r):
     return rows
 
 
+def notation_rows() -> list:
+    """符号说明 rows (G158), real numbers at the 2019-07 month-end from G148's saved results (the same FRED
+    slope this scan reads; no new data)."""
+    g148 = HERE.parent / "2026-12-16_eda_curve-steepener" / "results"
+    slope = pd.read_csv(g148 / "daily.csv.gz", index_col=0, parse_dates=True)[
+        "slope"
+    ].dropna()
+    lv = pd.read_csv(
+        g148 / "dv01_weights_monthly.csv.gz", index_col=0, parse_dates=True
+    )
+    m = slope.index[slope.index <= "2019-07-31"][-1]
+    k = slope.index.get_loc(m)
+    y2, y10 = lv.loc["2019-07-31", "DGS2"], lv.loc["2019-07-31", "DGS10"]
+    ex = []
+    for L in (21, 126, 252):
+        back = slope.iloc[k - L]
+        ex.append(
+            f"L = {L}：{back:.2f} → {slope.loc[m]:.2f}，S = {int(np.sign(slope.loc[m] - back)):+d}"
+        )
+    return [
+        (
+            "s_m",
+            "s 下标 m",
+            "月末 m 那天的曲线斜率：10 年期国债收益率 DGS10 减 2 年期 DGS2（FRED 恒定期限）",
+            "百分点",
+            f"{m.date()}：{y10:.2f} − {y2:.2f} = {slope.loc[m]:.2f}",
+        ),
+        (
+            "s_{m-L}",
+            "s 下标 m 减 L",
+            "月末 m 往前数 L 个交易日那天的斜率",
+            "百分点",
+            f"L = 126 时：s_(m−126) = {slope.iloc[k - 126]:.2f}",
+        ),
+        (
+            "L",
+            "L",
+            "回看长度：拿今天的斜率和多少个交易日前比；扫描 21、42、63、84、126、189、252 七个值（G148 用的是 126）",
+            "交易日",
+            "21 ≈ 1 个月，126 ≈ 半年，252 ≈ 1 年",
+        ),
+        ("m", "m", "月末那个交易日；信号在这天定，从下一个交易日起持有整个下个月", "日期", f"{m.date()}"),
+        (
+            "S^L_m",
+            "S 上标 L、下标 m",
+            "回看 L 天的方向：斜率比 L 天前高记 +1（做陡：多 2 年、空 10 年，DV01 中性），低记 −1（做平）",
+            "无单位",
+            "；".join(ex),
+        ),
+    ]
+
+
 def main() -> None:
     r = json.loads((HERE / "results" / "grid.json").read_text())
     d = pd.read_csv(HERE / "results" / "daily.csv.gz", index_col=0, parse_dates=True)
@@ -271,6 +324,7 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 <h2>1. 怎么做的</h2>
 <p>信号和 G148 一模一样，只换回看长度 $L$：</p>
 <div class='formula'>$$S^L_m=\\operatorname{{sign}}\\left(s_m-s_{{m-L}}\\right),\\qquad s=\\text{{DGS10}}-\\text{{DGS2}},\\qquad L\\in\\{{21,42,63,84,126,189,252\\}}\\ \\text{{个交易日}}$$</div>
+{notation_table(notation_rows(), delim=("$", "$"), note="例子是 2019-07 月末（首次降息那天）的真实数字。")}
 <p>月末 $m$ 看斜率比 $L$ 天前高还是低，高就做陡（多 2 年、空 10 年），低就做平，从下一个交易日起持有整个下个月。
 交易的东西就是 G148 的 DV01 中性陡峭化，按事前 63 天波动缩放到 10%。<b>直觉：</b>两条腿 DV01 一样，利率整体平移 10 bp 时两边赚亏抵消，剩下的只有斜率；1977–2021 年一直做陡年化 {r['periods']['fred_full']['always_steepener']['gross']['annual'] * 100:.1f}%，最大回撤 {r['periods']['fred_full']['always_steepener']['gross']['max_dd'] * 100:.0f}%。</p>
 <p><b>两套面板分开</b>（DX146）：FRED 恒定期限构造和 ZT/ZN 期货构造各自算自己的收益，从不拼接。期货的信号读的是 FRED 斜率，它是输入，不是价格。</p>
