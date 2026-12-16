@@ -18,7 +18,10 @@ fragment with
   returns are given.
 
 Every book has a Chinese name that says what it is, never only a rank or a code
-(:class:`BookSpec` refuses "第一名", "候选主角", "B2" and the like). :func:`books_table`
+(:class:`BookSpec` refuses "第一名", "候选主角", "B2" and the like), and from G146 (2026-12-16) it
+starts with the model's id in the lineage registry ``alpha_research/research/lineage/models.yaml``
+("M-010 旧底仓：风险平价＋趋势门控"); made-up data starts "示例" instead. The page check refuses
+a book_chart page whose curves lack a registry id. :func:`books_table`
 writes the matching "每本账是什么" table.
 
 Pages are refused without it: ``python -m knowledge.shared.book_chart check <html...>`` exits 1
@@ -30,9 +33,9 @@ Example::
     from knowledge.shared.book_chart import BookSpec, book_chart, books_table, plotly_script
 
     specs = {
-        "rp": BookSpec("风险平价底仓", "股、债、商品按波动配平", "#1f5fbf", main=True,
+        "rp": BookSpec("M-010 旧底仓：风险平价＋趋势门控", "股、债、商品按波动配平", "#1f5fbf", main=True,
                        holds="SPY、IEF、TIP、DBC 等 12 只 ETF", differs="主账"),
-        "6040": BookSpec("60/40 股债", "SPY 60%、IEF 40%，每月再平衡", "#8c8c8c", dash="dash",
+        "6040": BookSpec("M-001 60/40 股债", "SPY 60%、IEF 40%，每月再平衡", "#8c8c8c", dash="dash",
                          holds="SPY、IEF", differs="不配商品和通胀"),
     }
     frag = book_chart(daily_returns, specs, holdings=weights_pct, holdings_book="rp",
@@ -75,16 +78,45 @@ SLEEVES: Dict[str, Tuple[str, str]] = {
 
 #: Names that only rank or code a book: the owner could not tell them apart.
 _RANK_ONLY = re.compile(
-    r"^\s*(第[一二三四五六七八九十\d]+名?|候选\S*|主角|冠军|亚军|[A-Za-z]{0,3}[-_ ]?\d+|[A-Za-z0-9_\-. ]+)\s*$"
+    r"^\s*(第[一二三四五六七八九十\d]+名?|候选(?:主角|[一二三四五六七八九十\d]+|[A-Za-z]\d*)?|主角|冠军|亚军|[A-Za-z]{0,3}[-_ ]?\d+|[A-Za-z0-9_\-. ]+)\s*$"
 )
 _CJK = re.compile(r"[一-鿿]")
+#: Every curve names its model in the lineage registry first (G146): "M-010 旧底仓：风险平价＋趋势门控".
+_MODEL_ID = re.compile(r"^(M-\d{3}) ")
+#: Made-up data (example pages, tests) says so instead: "示例：…".
+_EXAMPLE = "示例"
+_IDS: Optional[set] = None
+
+
+def registry_ids() -> set:
+    """The model ids of ``alpha_research/research/lineage/models.yaml`` (read once)."""
+    global _IDS
+    if _IDS is None:
+        from alpha_research.lineage.registry import model_ids
+
+        _IDS = set(model_ids())
+    return _IDS
+
+
+def model_problem(name: str) -> Optional[str]:
+    """Why a curve name is refused for want of a registry id, or None (G146)."""
+    if name.strip().startswith(_EXAMPLE):
+        return None
+    m = _MODEL_ID.match(name.strip())
+    if not m:
+        return "must start with its model id from the lineage registry, e.g. 'M-010 旧底仓：风险平价＋趋势门控'"
+    if m.group(1) not in registry_ids():
+        return f"names {m.group(1)}, which is not in alpha_research/research/lineage/models.yaml"
+    return None
 
 
 @dataclass
 class BookSpec:
     """How one book is drawn and described.
 
-    ``name`` says what the book is, in Chinese ("风险平价底仓", "60/40 股债"); ``desc`` is
+    ``name`` starts with the model's id in the lineage registry and says what the book is, in
+    Chinese ("M-010 旧底仓：风险平价＋趋势门控", "M-001 60/40 股债"); made-up data starts
+    "示例" instead (G146). ``desc`` is
     one line on how it is built. ``main`` draws it thickest; give references ``dash="dash"``
     or a grey colour. ``holds``, ``differs`` and ``extra`` feed :func:`books_table`.
     """
@@ -100,9 +132,19 @@ class BookSpec:
     extra: Dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        if not _CJK.search(self.name) or _RANK_ONLY.match(self.name):
+        bare = _MODEL_ID.sub("", self.name.strip())
+        if (
+            not _CJK.search(bare)
+            or _RANK_ONLY.match(bare)
+            or re.search(r"第[一二三四五六七八九十\d]+名|主角", bare)
+        ):
             raise ValueError(
                 f"book name {self.name!r} must say in Chinese what the book is, not only a rank or code"
+            )
+        why = model_problem(self.name)
+        if why:
+            raise ValueError(
+                f"book name {self.name!r} {why} (add the model there first: python -m alpha_research.lineage list)"
             )
         if not self.desc.strip():
             raise ValueError(f"book {self.name!r} needs a one-line description")
@@ -657,10 +699,25 @@ def growth_labels(text: str) -> List[str]:
     )
 
 
+def curve_names(text: str) -> List[str]:
+    """The book names a book_chart page embeds."""
+    return [
+        json.loads(f'"{n}"')
+        for n in re.findall(
+            r'\{"key":"(?:[^"\\]|\\.)*","name":"((?:[^"\\]|\\.)*)"', text
+        )
+    ]
+
+
 def check_page(path: Path) -> Optional[str]:
     """None if the page is fine, else why it is refused."""
     text = path.read_text(encoding="utf-8", errors="replace")
-    if MARKER_RE.search(text) or not _plotly_page(text):
+    if MARKER_RE.search(text):
+        bad = [n for n in curve_names(text) if model_problem(n)]
+        if bad:
+            return f"curves without a model id from the lineage registry ({', '.join(repr(b[:40]) for b in bad[:3])})"
+        return None
+    if not _plotly_page(text):
         return None
     hits = growth_labels(text)
     if not hits:
@@ -677,9 +734,12 @@ def check(paths: Iterable[str]) -> int:
         why = check_page(path)
         if why:
             bad += 1
-            print(
-                f"{p}: {why}. Draw it with book_chart (growth, drawdown, holdings, start date)."
+            fix = (
+                "Name each curve by its registry id (python -m alpha_research.lineage list)"
+                if "lineage" in why
+                else "Draw it with book_chart (growth, drawdown, holdings, start date)"
             )
+            print(f"{p}: {why}. {fix}.")
     return 1 if bad else 0
 
 

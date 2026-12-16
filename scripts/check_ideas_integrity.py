@@ -427,6 +427,12 @@ def main(argv=()) -> int:
             f"the quick-screen queue holds at most {MAX_IN_FLIGHT}"
         )
 
+    # *inspired by:* (G146): one line per card, every IDEA and M id on it exists
+    sys.path.insert(0, str(REPO))
+    from alpha_research.lineage import ideas as lineage_ideas
+
+    problems += lineage_ideas.check(ideas)
+
     if problems:
         print(f"FAIL  {len(problems)} problem(s) in the idea pool:")
         for p in problems:
@@ -435,7 +441,8 @@ def main(argv=()) -> int:
     pairs = sum(len(v) for v in rel.values()) // 2
     print(
         f"OK    {len(ids)} ideas · IDs unique and anchored · table sorted and complete · "
-        f"cross-refs resolve and match their slugs · {pairs} reciprocal relations · links live"
+        f"cross-refs resolve and match their slugs · {pairs} reciprocal relations · links live · "
+        f"inspired-by links exist"
     )
     return 0
 

@@ -99,3 +99,12 @@ repos:
         entry: env PYTHONPATH=. python3 -m knowledge.shared.book_chart check
         language: system
         files: ^(knowledge/studies|docs)/.*\.html?$
+
+      # G146 (2026-12-16): the model lineage registry. Unique ids, parents that exist, no cycles, no
+      # rank-only names, cards that exist; and every IDEAS card's *inspired by:* links exist.
+      - id: check-lineage
+        name: model lineage registry and inspired-by links (G146)
+        entry: env PYTHONPATH=. python3 -m alpha_research.lineage check
+        language: system
+        pass_filenames: false
+        files: ^(alpha_research/research/lineage/models\.yaml|knowledge/reports/IDEAS\.md|alpha_research/lineage/.*\.py)$
