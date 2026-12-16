@@ -34,6 +34,31 @@ is the textbook's (Carver 2015; pysystemtrade defaults), fixed here before any p
 > - §6 gives its false-pass rate and power, computed from R1's recorded returns and simulated CTA returns, not from CTA
 >   data.
 
+> **Amendment 3, 2026-12-17 ~01:10, before any CTA data was read** (lead goal G161). The owner asked which arm of the
+> base book loses most. A re-read of G120's sleeves (2005-09 to 2021) puts commodities first in the book's 74 down months
+> (−27.3 pp), and the COMMOD module alone has Sharpe −0.22 and max drawdown −66%. §2c adds a descriptive, uncounted
+> side-by-side of the CTA's commodity sub-book and the base book's commodity sleeve. It changes no look, no rule and no
+> threshold.
+
+> **Amendment 4, 2026-12-17 ~01:45, before any CTA return was read** (lead decision A under G161).
+>
+> *Erratum (added 2026-12-17T01:26:37+08:00, after the data was read): the time above was an estimate; amendment 4's commit is 9edb79ec at 2026-12-17T01:08:17+08:00, before the first return read at 01:09:15 (sandbox_log.jsonl). Nothing else in the plan changed.*
+>
+> Only prices'
+> coverage, volatility and forecasts had been read. Under the §0 sizing, ZQ (30-day fed funds) needed up to 68×
+> notional and SR3 up to 8×, and the book's median gross notional was 6.6×, almost all of it ZQ.
+> **ZQ and SR3 leave the universe:** the book, the three looks and every check. **41 roots**; the bonds class is ZT,
+> ZF, ZN, TN, ZB and UB. The lead's reasons:
+> - front-month short-rate futures at the zero bound carry almost no risk (median volatility about 0.05% a year), so
+>   inverse-volatility sizing turns them into leverage on rare jumps;
+> - practitioner CTAs trade short rates further out the strip or leave them out, and a per-root cap would add a new
+>   parameter for no gain;
+> - SR3 only starts in 2018-05;
+> - ZQ and SR3 were also left out of the DX139 flow-feature sign-off.
+>
+> **Report, not a rule:** the page lists each root's median and maximum notional multiple, 2011-2021, and flags any
+> root above 10× (ZT is the one to watch). The sizing does not change on the strength of that list.
+
 ## 0. Objects and definitions
 
 **Universe (the only one, DX147):** CME settle chains `databento/futures_chain/cme/1d` and `cme_ext/1d`, signed off WARN.
@@ -175,6 +200,29 @@ P1 lists which pairs exist under these codes. For each pair:
 This section feeds no look, no book and no recommendation. It says whether pysystemtrade could later serve a separate
 test of its own, as a whole vendor, never spliced.
 
+## 2c. The CTA's commodity sub-book beside the base book's commodity sleeve (amendment 3; descriptive, uncounted)
+
+**Two books, shown side by side, never merged into one book.** They come from two vendors: CME settles for the CTA, ETF
+total returns for the base book (DX146).
+- **CTA commodity sub-book:**
+  - the combined forecast of §0 on the energy, metals and agriculture roots only, with the same construction;
+  - risk budget 0.10 × 1/3 per class × 1/live roots in the class;
+  - the same costs, scaled ex ante to 10% volatility ($0.10/\hat\sigma_{63}$ at each month-end, held the next month).
+- **Base book's commodity sleeve:**
+  - the COMMOD module stream, `../2026-12-16_module-profiles/results/streams.csv.gz` (G143, a recorded result);
+  - shown as recorded, and also scaled ex ante to 10% the same way, so the two are on one scale.
+- **Cross-check of the base-book side:**
+  - the `none|commodity` sleeve contribution in `../2026-12-12_base_book_components/results/sleeve_contributions.csv.gz`
+    (G120), on its own scale;
+  - monthly correlation with COMMOD, and the share of months with the same sign.
+- **Report**, each row for both books, months from the book start to 2021-12:
+  - mean monthly return in R1's down months;
+  - mean monthly return, Sharpe and max drawdown over the whole window;
+  - return and max drawdown over the oil collapse, 2014-06 to 2016-02;
+  - the monthly correlation of the two books.
+- **No recommendation rests on §2c.** It answers the owner's question: does a long/short commodity book lose where the
+  long-only sleeve loses?
+
 ## 3. Standard panels
 
 - **P1 signal and input audit** — required:
@@ -202,11 +250,11 @@ Family `ts_momentum`, evidence `documented`. All three looks read CME settles on
 roots (`pooling: pooled_within`): the score at each month-end against each root's return over the next 21 sessions
 divided by its annualised volatility. Scores from the book start (about 2011-06) to 2021-12-31.
 
-- **P7-1:** does the trend forecast (mean of the three EWMACs) predict the next month's risk-adjusted return? CME, 43
-  roots. Horizon 21 sessions, time_series, pooled_within.
-- **P7-2:** does the carry forecast (ranks 1 and 2) predict it? CME, 43 roots. Horizon 21 sessions, time_series,
+- **P7-1:** does the trend forecast (mean of the three EWMACs) predict the next month's risk-adjusted return? CME, 41
+  roots (amendment 4). Horizon 21 sessions, time_series, pooled_within.
+- **P7-2:** does the carry forecast (ranks 1 and 2) predict it? CME, 41 roots. Horizon 21 sessions, time_series,
   pooled_within.
-- **P7-3:** does the combined forecast predict it? CME, 43 roots. Horizon 21 sessions, time_series, pooled_within.
+- **P7-3:** does the combined forecast predict it? CME, 41 roots. Horizon 21 sessions, time_series, pooled_within.
 
 The book-level checks of §2 run after the three looks are recorded. They read the same forecasts' returns as a book, and
 are descriptions, not further tests.

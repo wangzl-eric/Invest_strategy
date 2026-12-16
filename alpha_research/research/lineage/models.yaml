@@ -793,3 +793,52 @@
   status: tested
   first_seen: 2026-12-16
   on_branch: claude/rf-team-G157-duration-insurance
+
+# ---- G161: IDEA-102 managed-futures EDA (CME settles only, 41 roots, training years 2011-2021) ---------------------------
+- id: M-106
+  name: CTA 趋势加 carry 期货账（41 个 CME 品种，G161）
+  kind: book
+  parent: null
+  change: 每个品种按 EWMAC 三档速度的趋势分和期限结构 carry 分（0.6 / 0.4）做多或做空，按波动倒数配，六类等风险，调到 10% 波动
+  card: IDEA-102
+  studies: [knowledge/studies/2026-12-16_eda_managed-futures]
+  prs: []
+  status: tested
+  first_seen: 2026-12-17
+  on_branch: claude/rf-team-G161-cta-eda
+
+- id: M-107
+  name: CTA 只用趋势（G161）
+  kind: book
+  parent: M-106
+  change: 去掉 carry 分，只留三档 EWMAC 趋势分
+  card: IDEA-102
+  studies: [knowledge/studies/2026-12-16_eda_managed-futures]
+  prs: []
+  status: tested
+  first_seen: 2026-12-17
+  on_branch: claude/rf-team-G161-cta-eda
+
+- id: M-108
+  name: CTA 只用 carry（G161）
+  kind: book
+  parent: M-106
+  change: 去掉趋势分，只留期限结构 carry 分
+  card: IDEA-102
+  studies: [knowledge/studies/2026-12-16_eda_managed-futures]
+  prs: []
+  status: tested
+  first_seen: 2026-12-17
+  on_branch: claude/rf-team-G161-cta-eda
+
+- id: M-109
+  name: CTA 商品子账（能源、金属、农产品，G161）
+  kind: book
+  parent: M-106
+  change: 同样的做法只做 23 个商品品种，三类等风险，调到 10% 波动，和底仓商品模块并排（描述，不合并）
+  card: IDEA-102
+  studies: [knowledge/studies/2026-12-16_eda_managed-futures]
+  prs: []
+  status: tested
+  first_seen: 2026-12-17
+  on_branch: claude/rf-team-G161-cta-eda
