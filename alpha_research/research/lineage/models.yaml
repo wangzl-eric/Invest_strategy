@@ -842,3 +842,28 @@
   status: tested
   first_seen: 2026-12-17
   on_branch: claude/rf-team-G161-cta-eda
+
+# ---- G164: daily-frequency duration insurance (train sandbox, 1963-2021) ---------------------------------------------
+- id: M-110
+  name: 60/40 代理 + 债券一侧每日久期保险 A（G164）
+  kind: overlay
+  parent: M-104
+  change: 同 M-104 的趋势分改成每天算（252 和 21 个交易日两票），下一个交易日照做；60/40 仍每月初再平衡；每次换仓 2 个基点
+  card: IDEA-103
+  studies: [knowledge/studies/2026-12-17_sandbox_daily-insurance]
+  prs: []
+  status: tested
+  first_seen: 2026-12-17
+  on_branch: claude/rf-team-g164-daily-insurance-b8aafc
+
+- id: M-111
+  name: 60/40 代理 + 债券一侧每日久期保险 B（G164）
+  kind: overlay
+  parent: M-105
+  change: 同 M-110，趋势分 −1 时做空债券（每年 0.50% 费用）
+  card: IDEA-103
+  studies: [knowledge/studies/2026-12-17_sandbox_daily-insurance]
+  prs: []
+  status: tested
+  first_seen: 2026-12-17
+  on_branch: claude/rf-team-g164-daily-insurance-b8aafc
