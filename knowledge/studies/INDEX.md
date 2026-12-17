@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-17_sandbox_daily-insurance/) | 2026-12-17 | complete | 2021-12-31 | [daily_insurance.html](2026-12-17_sandbox_daily-insurance/daily_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |
 | [CTA line, step 1: futures data inventory](2026-12-16_cta_start/) | 2026-12-16 | complete | 2025-09-30 | [data_inventory.md](2026-12-16_cta_start/data_inventory.md) | [IDEA-102](../reports/IDEAS.md#idea-102) |
@@ -74,6 +75,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)
+
+`2026-12-17_sandbox_daily-insurance` · complete · data to 2021-12-31
+
+- **Question**: Does deciding G157's bond-trend overlay (A long/flat, B long/short) every day instead of every month, net of trading costs, improve the 60/40 proxy's max drawdown and Calmar over 1963-2021, across a neighbourhood of no-trade filters and signal forms, and does it fix the 2008 flight-to-quality miss (nothing after 2021-12-31)?
+- **Verdict**: sandbox, uncounted, design chosen after G157's monthly results: daily decisions add a small, broad plateau over monthly (60/40 + A net Calmar 0.121 vs 0.114 monthly and 0.112 plain; 10 of 11 daily variants above plain, best of 14 above the luck line), but the return difference vs plain has \|t\| < 1 everywhere, the gain only moves the deepest drawdown from 1968-74 to 2000-09, 1982-2021 stays worse than plain in all 28 versions, and 2008 is not fixed (daily A -22.3% vs plain -18.6%) except by dropping the one-month vote
+- **Next step**: G160: a literature-defined bond-bear state gate on top of M-110 / M-111 (daily) and M-104 / M-105 (monthly); the test to pass is recovering 2000-09 without giving back 1968-74
+
+| Input | From | Check |
+|---|---|---|
+| FRED DGS10, DGS5, DTB3 (point in time) | lake `fred/macro/global/native` | signed-off |
+| Ken French daily US market excess return (Mkt-RF) | lake `ken_french/factors/us/native` | spot-checked |
 
 ## Allocator literature: how to decide how much to listen to each signal
 
