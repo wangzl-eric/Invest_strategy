@@ -915,3 +915,29 @@
   status: tested
   first_seen: 2026-12-19
   on_branch: claude/rf-team-G160-bond-state
+
+# ---- G165: triple-barrier meta-labelling on M-110 (train sandbox, 1963-2021) -------------------------------------------
+# ids from M-120 so they do not collide with G160's, which runs in parallel
+- id: M-120
+  name: 60/40 代理 + 每日保险 A + 逻辑回归元标签过滤（G165）
+  kind: overlay
+  parent: M-110
+  change: M-110 持有期间的事件（入场 + CUSUM 2 倍）用三重障碍打标签（1 倍 σ√21，21 天），逻辑回归按 8 个跨资产特征给样本外概率，低于过去 30% 分位就不持有
+  card: IDEA-103
+  studies: [knowledge/studies/2026-12-19_sandbox_triple-barrier-insurance]
+  prs: [342]
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g165-triple-barrier
+
+- id: M-121
+  name: 60/40 代理 + 每日保险 A + 树模型元标签过滤（G165）
+  kind: overlay
+  parent: M-110
+  change: 同 M-120，模型换成浅层梯度提升树（afml.MetaModel 的固定设置）
+  card: IDEA-103
+  studies: [knowledge/studies/2026-12-19_sandbox_triple-barrier-insurance]
+  prs: [342]
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g165-triple-barrier

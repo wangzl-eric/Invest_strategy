@@ -1,0 +1,20 @@
+# 2026-12-19: created by researcher session rf-team-g164-daily-insurance (lead goal G165). Train sandbox (DX136).
+id: 2026-12-19_sandbox_triple-barrier-insurance
+date: 2026-12-19
+title: "Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)"
+question: "Does a secondary model on cross-asset features, predicting whether G164's daily 'hold the 10-year' signal pays off within triple barriers, keep the 1968-74 drawdown cut while removing the 2000-09 and 2008 losses of a 60/40 proxy (nothing after 2021-12-31)?"
+status: complete
+kind: study
+data_cutoff: 2021-12-31
+inputs:
+  - name: FRED DGS10, DGS5, DTB3, DEXJPUS, IRLTLT01JPM156N (point in time)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: Ken French daily US market excess return (Mkt-RF)
+    dataset: ken_french/factors/us/native
+    check: spot-checked
+report: triple_barrier.html
+ideas: [IDEA-103]
+verdict: "sandbox, uncounted, design after G157/G164 were seen: meta-labelling the hold side does not solve the question. Model layer barely above noise (out-of-sample AUC 0.561 logistic / 0.570 trees vs shuffled 95% 0.557 / 0.562, random-price 0.50, in-sample 0.62 / 0.73; skill from yield level and slope, not crisis features; USDJPY and JGB add nothing 1990+). Strategy: filters keep 1968-74 (-37.0%) but 2000-09 stays -37.0% to -38.6% (M-110 -37.3%, plain -33.6%) and 2008 -21.9% to -22.8% (plain -18.6%); Calmar 0.112-0.122 vs M-110 0.121, at the random-filter luck line. Why: M-110 lost in 2000-09 and 2008 on days it was flat while bonds rallied (+25.6% and +10.9%), which a hold-side filter cannot touch"
+next_step: "stop hold-side meta-labelling; either meta-label the flat decisions (does going flat avoid a loss? flight-to-safety features veto it) in the same sandbox with a plan first, or wait for G160's state gate"
+notes: "Plan committed before any model run. Ken French: signed off WARN by the owner (DX135)."
