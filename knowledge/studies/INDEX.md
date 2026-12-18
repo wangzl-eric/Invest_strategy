@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | active | 2021-12-31 | — | [IDEA-103](../reports/IDEAS.md#idea-103) |
+| [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-17_sandbox_daily-insurance/) | 2026-12-17 | complete | 2021-12-31 | [daily_insurance.html](2026-12-17_sandbox_daily-insurance/daily_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |
@@ -79,11 +79,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)
 
-`2026-12-19_sandbox_bond-state` · active · data to 2021-12-31
+`2026-12-19_sandbox_bond-state` · complete · data to 2021-12-31
 
 - **Question**: If G164's daily duration insurance uses its one-month vote only when the trailing 252-day stock-bond correlation is positive (an inflation state) and only its 12-month vote otherwise, do the 1968-74 and 2000-09 drawdowns of the 60/40 proxy both improve against plain 60/40 while 2008 is no worse (nothing after 2021-12-31)?
-- **Verdict**: —
-- **Next step**: run the frozen rule of plan.md in the train sandbox; independent check on Germany, UK, Japan
+- **Verdict**: sandbox, uncounted; hypothesis derived from G164 data: the frozen rule (one-month vote only while the trailing 252-day stock-bond correlation is positive) passes T1 (1968-74 drawdown -37.0% vs plain -41.1%) and T3 (2008 = plain -18.6%) but fails T2 (2000-09 drawdown -33.9% vs -33.6%), on a plateau of 7 correlation variants; the state adds nothing over always using the 12-month vote alone in US data (correlation positive 1968-97, negative 2001-21, so state = calendar), and its Calmar gain is inside the random-state luck line; T2 is lost to 2000-07 premium, not 2008
+- **Next step**: independent check on Germany, UK, Japan once the lead approves the FRED lake write (plan.md section 5, rule frozen); post-hoc H1 (insure only in the positive-correlation state, M-114/M-115) proposed as a derived card
 
 | Input | From | Check |
 |---|---|---|
