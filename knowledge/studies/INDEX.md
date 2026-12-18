@@ -148,8 +148,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_eda_credit-spread-hedged` · active · data to 2025-09-30
 
 - **Question**: Does the IDEA-100 mechanism hold up in the data, link by link?
-- **Verdict**: EDA recommends spec (plan §5 rule); premium small (HC Sharpe 0.15, t 0.65), swap helps R1 descriptively; lead decision pending
-- **Next step**: lead decides spec / narrow / close (G162 PR)
+- **Verdict**: EDA recommends spec (plan §5 rule); lead 2026-12-19: spec held for power (HC Sharpe 0.15, t 0.65; P(t >= 2) about 7% at the observed Sharpe, under the 10% pre-trial line, DX130; R1 swap gain 0.11 vs the ladder line 0.31)
+- **Next step**: card stays open; after the reset, if any: train-sandbox comparison of volatility scaling (none / slower estimate / leverage cap), plan before data; spec only if a version clears the 10% pre-trial line
 
 | Input | From | Check |
 |---|---|---|
