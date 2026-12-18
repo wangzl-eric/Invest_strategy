@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
+| [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103), [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-17_sandbox_daily-insurance/) | 2026-12-17 | complete | 2021-12-31 | [daily_insurance.html](2026-12-17_sandbox_daily-insurance/daily_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |

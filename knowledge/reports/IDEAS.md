@@ -175,6 +175,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [099](#idea-099) | `signal` | **easing-state-steepener-3m10y** | 4 | 3 | 4 | **11** |
 | [103](#idea-103) | `risk` | **duration-trend-as-insurance-against-persistent-bond-bears** | 3 | 3 | 5 | **11** |
 | [101](#idea-101) | `signal` | **duration-direction-long-or-short-trend-and-policy-path** | 3 | 3 | 4 | **10** |
+| [104](#idea-104) | `risk` | **duration-insurance-only-in-the-inflation-state** | 3 | 3 | 4 | **10** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
 | [031](#idea-031) | `regime` | **direction-of-travel-conditioning** | 4 | 3 | 3 | **10** |
 | [032](#idea-032) | `method` | **base-rate-override-tell** | 3 | 4 | 3 | **10** |
@@ -4121,7 +4122,7 @@ Published:
 *inspired by:* [IDEA-101](#idea-101) · M-098 · M-099 · M-061 · 来源：负责人的方向、平台研究
 *applies to:* the bond side of a book (the base book's duration module M-061; a 60/40 proxy as the test book): a 10-year constant-maturity Treasury sleeve held long, cut to zero (A) or turned short (B) when the bond's own trend is down. Tradable through ZN or ZB futures; FRED yields build the 1962-2021 history.
 <!-- edges -->
-*related:* [IDEA-101](#idea-101) the same trend score as a two-way direction call on 2008-2021, closed
+*related:* [IDEA-101](#idea-101) the same trend score as a two-way direction call on 2008-2021, closed · [IDEA-104](#idea-104) the derived card: the same insurance bought only in the positive stock-bond correlation state (G160 failure review, H1)
 *card:* tradable via `futures` · evidence `novel` · family `ts_momentum` · data `in_lake` · role `risk`
 *sketch:* at each month-end, the 10-year constant-maturity bond's trend score (half the sign of its 12-month excess return plus half the sign of its 1-month excess return, IDEA-101's fixed rule) → A holds the sleeve when the score is positive, else flat; B holds it long when positive, flat at zero, short when negative → judged as insurance: premium paid in bond bulls and chop against payouts in persistent bears, alone and on the bond side of a 60/40 proxy, 1963-2021
 *sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only · goal G157 · disclosed before any run: 1977-81 already showed in G156's descriptive table, and 2022 is a known bond bear, so neither is independent evidence for the claim · 2026-12-17 G164 (owner "先做日频"; design chosen after G157's monthly results, so not evidence): the same overlay decided daily, [study](../studies/2026-12-17_sandbox_daily-insurance/) and [page](../studies/2026-12-17_sandbox_daily-insurance/daily_insurance.html) — 60/40 + daily A net Calmar 0.121 vs monthly 0.114 and plain 0.112, a broad plateau over 14 variants, but return difference vs plain |t| < 1, 1982-2021 worse than plain in all 28 versions, 2008 not fixed (daily A −22.3% vs plain −18.6%); baseline M-110 / M-111 for G160 · 2026-12-19 G160 (hypothesis derived from G164's data, so not evidence): the one-month vote is used only when the trailing 252-day stock-bond correlation is positive (inflation state, from Campbell-Sunderam-Viceira 2017, Ilmanen 2003, Molenaar et al. 2024), else the 12-month vote alone; [plan](../studies/2026-12-19_sandbox_bond-state/plan.md) frozen and pushed before any data run, [study](../studies/2026-12-19_sandbox_bond-state/) and [page](../studies/2026-12-19_sandbox_bond-state/bond_state.html): T1 ✓ (1968-74 drawdown −37.0% vs plain −41.1%), T3 ✓ (2008 = plain), T2 ✗ (2000-09 −33.9% vs −33.6%, lost to 2000-07 premium, not 2008) on a plateau of 7 correlation windows and cuts; in US data the state equals the calendar (correlation positive 1968-97, negative 2001-21) and adds nothing over the 12-month vote alone (inside the luck line); abroad (OECD MEI via FRED, monthly, coarse) Germany and the UK show the predicted regimes but the rule beats neither both votes nor the 12-month vote alone, and in the inflation state the one-month vote lowers returns (DE −8.6 pp, UK −7.0 pp), so the rule is dropped; post-hoc H1 (insure only in the positive state, M-114/M-115) does not lose in DE and UK and is close in JP, proposed as a derived idea
@@ -4152,3 +4153,71 @@ Published:
 **To test later.**
 1. The EDA ([plan](../studies/2026-12-16_eda_duration-insurance/eda_plan.md)), committed before any data: the sleeve always long against A and B over 1963-2021, bear episodes dated from yields first, premium and payout, a 60/40 proxy with and without the overlay, three counted looks.
 2. If it holds: an insurance module candidate for the base book, frozen and run once on data from 2022 on, on the owner's word, knowing 2022 is a famous bear and so not independent evidence.
+
+<a id="idea-104"></a>
+### IDEA-104 · duration-insurance-only-in-the-inflation-state
+
+`risk` · **status: unvalidated** · **10/15**
+*source:* derived after results from [IDEA-103](#idea-103): G160's failure review (2026-12-19). G160's frozen state rule failed its 2000-09 test because the 12-month vote kept paying premium in the hedging state. H1 was written after that result, so every US number below is in-sample. The lead chose it as a derived-card candidate (G167). The fork tool needs a recorded spec, and IDEA-103 has none, so this card was written by hand.
+*inspired by:* [IDEA-103](#idea-103) · M-114 · M-115 · M-110 · 来源：负责人的方向、平台研究
+*applies to:* the bond side of a 60/40-type book (the test book is G157's 60/40 proxy; later the base book's duration module M-061): a 10-year sleeve held long, with the trend insurance switched on only while the trailing stock-bond correlation is positive. Tradable through ZN or ZB futures.
+<!-- edges -->
+*related:* [IDEA-103](#idea-103) the parent: the same insurance, always on; its G160 state rule (one-month vote only in the positive state) was dropped
+*card:* tradable via `futures` · evidence `novel` · family `ts_momentum` · data `in_lake` · role `risk`
+*sketch:* each day, $\rho_t$ is the correlation of daily stock and 10-year-sleeve excess returns over the last 252 sessions (G160's state). While $\rho_t \le 0$ the bond sleeve is held long, with no insurance. While $\rho_t > 0$ the G164 trend score decides the position: A holds the sleeve if the score is positive, else flat; B holds the score. The comparison inside the positive state is the 12-month vote alone against both votes. The result is judged on the 60/40 proxy against the 12-month vote alone (G164 `D_12_A`) and plain 60/40.
+*sandbox:* 2026-12-19 · `confirmation: holdout_only` (DX136) · data to 2021 only · written after G160's result, so not evidence · [study](../studies/2026-12-19_sandbox_bond-state/) and [page](../studies/2026-12-19_sandbox_bond-state/bond_state.html), table 9 and section 7
+
+**Statement.** The parent bought insurance against bond bears in every state, and paid most of its premium in 2000-07, when bonds were hedging stocks. This card buys the insurance only while stocks and bonds move together. In that state, bond sell-offs hurt a 60/40 on both legs and tend to persist. In the hedging state the bond is simply held, because cutting it removes the hedge and pays whipsaw.
+
+**Thesis.**
+- *Economic rationale:* the sign of the stock-bond correlation is set by whether inflation or growth news dominates, and the regime lasts years (Campbell, Sunderam and Viceira 2017; Campbell, Pflueger and Viceira 2020; Brixton et al. 2023; Molenaar et al. 2024); in the inflation state bonds and stocks fall together and the bond's trend persists through the bear (Hurst, Ooi and Pedersen 2017), so cutting duration on a negative trend protects both legs; in the hedging state bonds rally in equity sell-offs (Baele et al. 2020), so insurance there sells the hedge when it is needed and pays whipsaw in range-bound bond bulls.
+- *What it earns:* **both** — the payout in inflation sell-offs is a mispricing: holders anchored on the current rate, and balanced funds still treating bonds as a hedge, reprice a rising rate path slowly; the cost is a risk premium, the term premium forgone while flat, paid only while the state is on, which is what makes the insurance cheap in the hedging state.
+- *When it fails:*
+  - the state switches late: the correlation flips abruptly and a 252-day estimate lags, so most of the bond loss comes before the insurance is on · proxy `stock_bond_corr_positive`
+  - bond whipsaw inside the inflation state (1980s-90s: positive correlation, falling yields with sharp sell-offs) · proxy `rates_falling`
+  - an equity crash inside the inflation state while the sleeve is flat (1987) · proxy `equity_drawdown`
+  - a bear too short for the 12-month vote (1994-style) · proxy `rates_rising`
+
+**Mechanism — who pays, why it persists.**
+- Who pays: holders who keep long duration as a hedge after the hedge has stopped working (balanced and liability-driven funds). They sell late in inflation bears.
+- Why it persists: the regime is slow and visible only afterwards, and shorting or cutting duration costs carry while it waits.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **3/5** | The correlation regimes are well documented; using them to switch trend insurance is our own reading, from G160. |
+| Durability | **3/5** | Few regime switches: the US has one (about 1998-2000); Germany and the UK show the same pattern. |
+| Testability | **4/5** | Ken French and FRED daily from 1962, OECD MEI monthly for DE, UK and JP, all in the lake; but there are few independent episodes. |
+
+**Evidence so far** (all train sandbox, net of costs; the US is in-sample).
+
+| Book | Calmar | Max drawdown | 1982–2021 Calmar |
+|---|---|---|---|
+| H1 A, M-114 | 0.130 | −37.0% | 0.194 |
+| H1 B, M-115 | 0.155 | −34.1% | 0.191 |
+| 12-month vote alone (`D_12_A`), the baseline | 0.131 | −37.0% | 0.192 |
+| Plain 60/40 | 0.112 | −41.1% | 0.203 |
+
+- **Selection caveat:** `D_12_A` was the best of G164's 14 daily variants, so the baseline is itself selected.
+- **Abroad** (OECD MEI monthly averages, prices without dividends, coarse):
+
+| Market | H1 | 12-month vote alone | Plain |
+|---|---|---|---|
+| Germany | A 0.026, B 0.031 (better) | 0.026 | 0.023 |
+| UK | 0.005 (tie) | 0.005 | 0.005 |
+| Japan (2005–21, hedging state only) | 0.062 (worse than plain) | 0.059 | 0.064 |
+
+- **Inside the positive state**, the 12-month vote alone beat both votes in Germany (+11.2 pp against plain, vs +2.7) and the UK (+1.6 vs −5.3), and tied in the US T1 window. So the first comparison is "12-month vote alone" against "both votes".
+
+**The 2022 caveat.** 2022 is a positive-correlation inflation year with a bond crash everyone knows about, and the H1 rule was written knowing it. A 2022+ run, from 2022-01 to 2025-09-30, is therefore weak independent evidence. Fixed now, before any such run:
+- *Still informative:*
+  - (a) The date the 252-day $\rho$ turns positive, against the share of 2022's bond-sleeve loss that came after that date. Insurance switched on after the loss is not insurance.
+  - (b) 2023 to 2025-09, the cost side: H1 against `D_12_A` and plain 60/40 after the crash.
+  - (c) The same two readings on Germany and the UK.
+- *Would refute H1:*
+  - H1 worse than `D_12_A` on **both** Calmar and max drawdown over 2022-01..2025-09; or
+  - the state switching on only after two thirds or more of the 2022 bond-sleeve loss.
+- *A good 2022 alone is not support:* any rule that was flat bonds in 2022 looks good.
+
+**To test later.**
+1. The EDA plan (DX42/DX106) before any spec. It sets out the chain (who → pressure → trace → returns), the state's switch dates in every market, and the 12-month-vote-alone vs both-votes comparison inside the positive state. It also writes down a power estimate on the few episodes.
+2. Only then a frozen spec, and one 2022+ run on the owner's word, read with the caveat above.

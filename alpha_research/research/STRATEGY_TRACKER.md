@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-19: RF-TEAM G167 (researcher session rf-team-g160-bond-state) — IDEA-104 card: duration insurance only in the positive stock-bond correlation state (derived after results; card only)
 # 2026-12-19: RF-TEAM G160 (researcher session rf-team-g160-bond-state) — literature state rule for the duration insurance: T1, T3 pass, T2 fails by 0.25 pp; state = calendar in US data
 # 2026-12-17: RF-TEAM G164 (researcher session rf-team-g164-daily-insurance) — G157's duration insurance at daily decisions, train sandbox: small broad plateau over monthly, 2008 not fixed
 # 2026-12-17: RF-TEAM G161 (researcher session spare-4) — IDEA-102 CTA EDA run: DX148 hedge rule fails (−1.22%/month in R1 down months, p 1.00); recommend close
@@ -4796,6 +4797,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Correction (same day, before the lead's decision, while adding the owner's notation tables): the 60/40 join was inner and dropped stock returns on bond-market holidays (e.g. 2008-10-13 +11.4%). With each market at 0 on its own holidays: plain −41.1% / Calmar 0.112, A −39.0% / 0.114, B −40.3% / 0.115, so condition 1 now holds and the fixed rule says spec (insurance module candidate), a thin pass (one drawdown, one lookback, worse 1982-2021). hedge_lost_in_bears also re-dated (corr 0.095 in bears vs 0.005). eda.md now written by write_eda.py; notation (符号说明) tables under every formula on the G156 and G157 pages.
 - Lead decision (lead, 2026-12-16, DX54): thin pass by the pre-set rule, but not spec — parked as the baseline for G160. The 2022+ holdout cannot inform an insurance claim (plan, before data); the owner's direction: insurance bought only when a state signal says a bond bear is likely ("有 exposure 不算是保险，我们得有个信号能告诉我们什么时候应该买保险"), the state defined from the economic literature and fixed before data, tested on the US and on other countries' FRED long yields. Models stay status tested.
 - Status: COMPLETE (parked, baseline for G160)
+
+### 2026-12-19 — RF-TEAM G167: IDEA-104 card (H1: duration insurance only in the inflation state), card only
+- Derived after results from IDEA-103 (G160 failure review). The lead reserved the number; the card was written by hand, because the fork tool needs a recorded spec and IDEA-103 has none.
+- Thesis (DX16), with the US numbers marked in-sample. The baseline is the 12-month vote alone (D_12_A, Calmar 0.131, best of 14 in G164: selection caveat). Abroad: Germany B better, the UK ties, Japan below plain.
+- The 2022 caveat is fixed before any run. Informative: the switch-on date against the share of the 2022 bond loss after it, and the 2023-25 cost side. Refutes H1: worse than D_12_A on both Calmar and max drawdown, or a switch-on after two thirds or more of the loss.
+- No data run, no trial. Next: the EDA plan (DX42/DX106).
+- Files: knowledge/reports/IDEAS.md, alpha_research/research/lineage/models.yaml (M-114/M-115 card IDEA-104), study.yaml ideas, INDEX.md
+- Status: COMPLETE (PR open, not merged)
 
 ### 2026-12-19 — RF-TEAM G160: a literature state rule for the duration insurance's one-month vote (train sandbox, uncounted)
 - Hypothesis derived from G164's data (disclosed): use the one-month vote only in a positive stock-bond correlation (inflation) state. Literature fixed the state indicator before any data: the trailing 252-day stock-bond correlation, cut at 0 (Campbell-Sunderam-Viceira 2017, Campbell-Pflueger-Viceira 2020, Ilmanen 2003, Molenaar et al. 2024; flights to safety, Baele et al. 2020, enter through it). The owner's USDJPY, JGB yields, gold and oil fail the sign-and-timing bar (same-day, ambiguous sign or no US paper); CPI only as a neighbour. Plan pushed before any data (b7579cb6, 2026-12-19 00:08).

@@ -18,7 +18,7 @@ inputs:
     dataset: ken_french/factors/us/native
     check: spot-checked
 report: bond_state.html
-ideas: [IDEA-103]
+ideas: [IDEA-103, IDEA-104]
 verdict: "sandbox, uncounted; hypothesis derived from G164 data: the frozen rule (one-month vote only while the trailing 252-day stock-bond correlation is positive) passes T1 (1968-74 drawdown -37.0% vs plain -41.1%) and T3 (2008 = plain -18.6%) but fails T2 (2000-09 drawdown -33.9% vs -33.6%), on a plateau of 7 correlation variants; the state adds nothing over always using the 12-month vote alone in US data (correlation positive 1968-97, negative 2001-21, so state = calendar), and its Calmar gain is inside the random-state luck line; T2 is lost to 2000-07 premium, not 2008. Abroad (OECD MEI via FRED, monthly averages, prices without dividends, coarse check): Germany and the UK show the predicted correlation regimes (1970s positive, 2000s mostly negative), but the rule beats neither both-votes nor 12-month-only, and in the inflation state the one-month vote lowers returns (DE -8.6 pp, GB -7.0 pp); post-hoc H1 (insure only in the positive state) does not lose in DE and GB and is close in JP (2005-21 only)"
 next_step: "drop the frozen state rule; propose post-hoc H1 (insure only in the positive-correlation state, M-114/M-115) as a derived card, compared first with the 12-month vote alone inside state 1"
 notes: "plan.md committed and pushed before any data run. The hypothesis comes from G164's data (disclosed in plan.md section 0). Every run is in sandbox_log.jsonl."
