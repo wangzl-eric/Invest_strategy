@@ -583,7 +583,7 @@
   change: 11 个行业 SPDR ETF 每月只做多轮动，按 6-1 动量为主、加预先写定的宏观倾斜打分
   card: null
   studies: [alpha_research/research/pool/sector_rotation_v1]
-  prs: [340]
+  prs: []
   status: recorded
   first_seen: 2026-06-12
   strategy_id: sector_rotation_v1
@@ -597,7 +597,7 @@
   change: VIX 高于过去 60 天中位数时，每周买入 11 个行业 ETF 里近 5 天最差的、卖出最好的，否则空仓
   card: null
   studies: [alpha_research/research/pool/vol_conditioned_reversal_v1]
-  prs: [340]
+  prs: []
   status: recorded
   first_seen: 2026-06-14
   strategy_id: vol_conditioned_reversal_v1
@@ -802,7 +802,7 @@
   change: 每个品种按 EWMAC 三档速度的趋势分和期限结构 carry 分（0.6 / 0.4）做多或做空，按波动倒数配，六类等风险，调到 10% 波动
   card: IDEA-102
   studies: [knowledge/studies/2026-12-16_eda_managed-futures]
-  prs: [340]
+  prs: []
   status: tested
   first_seen: 2026-12-17
   on_branch: claude/rf-team-G161-cta-eda
@@ -814,7 +814,7 @@
   change: 去掉 carry 分，只留三档 EWMAC 趋势分
   card: IDEA-102
   studies: [knowledge/studies/2026-12-16_eda_managed-futures]
-  prs: [340]
+  prs: []
   status: tested
   first_seen: 2026-12-17
   on_branch: claude/rf-team-G161-cta-eda
@@ -826,7 +826,7 @@
   change: 去掉趋势分，只留期限结构 carry 分
   card: IDEA-102
   studies: [knowledge/studies/2026-12-16_eda_managed-futures]
-  prs: [340]
+  prs: []
   status: tested
   first_seen: 2026-12-17
   on_branch: claude/rf-team-G161-cta-eda
@@ -838,7 +838,7 @@
   change: 同样的做法只做 23 个商品品种，三类等风险，调到 10% 波动，和底仓商品模块并排（描述，不合并）
   card: IDEA-102
   studies: [knowledge/studies/2026-12-16_eda_managed-futures]
-  prs: [340]
+  prs: []
   status: tested
   first_seen: 2026-12-17
   on_branch: claude/rf-team-G161-cta-eda
