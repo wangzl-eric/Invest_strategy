@@ -1,8 +1,8 @@
 id: 2026-12-19_eda_commodity-trend-carry
 date: 2026-12-19
 title: "EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)"
-question: "Does the IDEA-105 mechanism hold up in the data, link by link?"
-status: active
+question: "In the months a stock-bond book loses, does a commodity sleeve held by trend plus carry beat the same sleeve held long-only, on data unread for this question?"
+status: complete
 kind: eda
 card: IDEA-105
 data_cutoff: 2025-09-30
@@ -23,7 +23,7 @@ inputs:
     dataset: fred/macro/global/native
     check: signed-off
     note: nothing before 1993-01-01 (reserved for G127) and nothing after 2021-12-31 (DX136) is read
-report: eda_plan.md
+report: commodity.html
 ideas: [IDEA-105]
-verdict: ""
-next_step: "plan committed before any data (G163); run the EDA"
+verdict: "recommend spec (pre-registered rule passes: TC - LO in the 60/40 proxy's down months +1.15%/month p 0.006, without 2008 p 0.019, 1993-2005 p 0.010); lead decision pending"
+next_step: "lead decision (DX54); a spec needs the base book on one vendor (DX146) and the universe question REDWHEAT/OAT"

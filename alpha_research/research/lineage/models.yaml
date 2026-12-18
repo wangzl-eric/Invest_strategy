@@ -965,3 +965,101 @@
   status: tested
   first_seen: 2026-12-19
   on_branch: claude/rf-team-g165-triple-barrier
+
+# ---- G163: commodity sleeve, trend plus carry against long-only (pysystemtrade 1993-01..2011-05) ------------------
+# M-122..M-124 left free: other sessions' unmerged branches may hold them
+- id: M-125
+  name: 商品只做多（期货，pysystemtrade，G163 LO 臂）
+  kind: module
+  parent: M-063
+  change: 底仓商品模块的只做多思路换成 19 个商品期货，三类等风险，预测值固定 +10，调到 10% 波动
+  card: IDEA-105
+  studies: [knowledge/studies/2026-12-19_eda_commodity-trend-carry]
+  prs: []
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g163-commodity-trend-carry
+
+- id: M-126
+  name: 商品趋势+展期（pysystemtrade，G163 TC 臂）
+  kind: candidate
+  parent: M-109
+  change: M-109 的趋势加展期规则搬到 pysystemtrade 的 19 个商品期货，1993-01..2011-05，持仓品种与 M-125 相同
+  card: IDEA-105
+  studies: [knowledge/studies/2026-12-19_eda_commodity-trend-carry]
+  prs: []
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g163-commodity-trend-carry
+
+- id: M-127
+  name: 商品只做趋势（G163 参考臂）
+  kind: signal
+  parent: M-126
+  change: M-126 只保留趋势预测值
+  card: IDEA-105
+  studies: [knowledge/studies/2026-12-19_eda_commodity-trend-carry]
+  prs: []
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g163-commodity-trend-carry
+
+- id: M-128
+  name: 商品只做展期（G163 参考臂）
+  kind: signal
+  parent: M-126
+  change: M-126 只保留展期预测值（没有展期价时持平）
+  card: IDEA-105
+  studies: [knowledge/studies/2026-12-19_eda_commodity-trend-carry]
+  prs: []
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g163-commodity-trend-carry
+
+- id: M-129
+  name: 60/40 期货代理（pysystemtrade 标普 500 60% + 美国 10 年国债 40%，G163 压力月标签）
+  kind: benchmark
+  parent: null
+  change: 同一供应商的股债 60/40，每日组合，按月复利；它亏钱的月份就是规则里的压力月
+  card: IDEA-105
+  studies: [knowledge/studies/2026-12-19_eda_commodity-trend-carry]
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g163-commodity-trend-carry
+
+- id: M-130
+  name: 底仓代理：股、债、商品只做多三等分风险（G163）
+  kind: book
+  parent: M-125
+  change: 标普 500、美国 10 年国债、M-125 各调到 10% 再等权，整体再调到 10%
+  card: IDEA-105
+  studies: [knowledge/studies/2026-12-19_eda_commodity-trend-carry]
+  prs: []
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g163-commodity-trend-carry
+
+- id: M-131
+  name: 底仓代理：股、债、商品趋势+展期三等分风险（G163）
+  kind: book
+  parent: M-126
+  change: 同 M-130，商品一腿换成 M-126
+  card: IDEA-105
+  studies: [knowledge/studies/2026-12-19_eda_commodity-trend-carry]
+  prs: []
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g163-commodity-trend-carry
+
+- id: M-132
+  name: 商品只做多（CME 结算价，已看过的窗口，G163）
+  kind: module
+  parent: M-125
+  change: M-125 的做法用 G161 的 23 个 CME 商品品种，2011-06..2021-12，只作描述，和 M-109 并排
+  card: IDEA-105
+  studies: [knowledge/studies/2026-12-19_eda_commodity-trend-carry]
+  prs: []
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g163-commodity-trend-carry

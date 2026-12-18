@@ -1,0 +1,425 @@
+{
+ "window": {
+  "first_scaled": "1994-03-01",
+  "rule_months": "1994-03-31..2011-05-31"
+ },
+ "rule_full": {
+  "months": 207,
+  "from": "1994-03",
+  "to": "2011-05",
+  "down_months": 82,
+  "mean_down_pct": 1.147,
+  "p": 0.006,
+  "mean_up_pct": -0.5,
+  "down_minus_up_pct": 1.648,
+  "down_minus_up_90ci_pct": [
+   0.704,
+   2.648
+  ]
+ },
+ "rule_without_2008": {
+  "months": 195,
+  "from": "1994-03",
+  "to": "2011-05",
+  "down_months": 75,
+  "mean_down_pct": 0.941,
+  "p": 0.019,
+  "mean_up_pct": -0.561,
+  "down_minus_up_pct": 1.502,
+  "down_minus_up_90ci_pct": [
+   0.6,
+   2.446
+  ]
+ },
+ "rule_1993_2005": {
+  "months": 142,
+  "from": "1994-03",
+  "to": "2005-12",
+  "down_months": 55,
+  "mean_down_pct": 1.353,
+  "p": 0.01,
+  "mean_up_pct": -0.365,
+  "down_minus_up_pct": 1.717,
+  "down_minus_up_90ci_pct": [
+   0.616,
+   2.933
+  ]
+ },
+ "quality": {
+  "share_last_snapshot_not_23utc": 0.002,
+  "carry_fill_by_root": {
+   "CRUDE_W": 1.0,
+   "BRENT_W": 0.999,
+   "GAS_US": 0.692,
+   "HEATOIL": 1.0,
+   "GASOILINE": 1.0,
+   "GOLD": 1.0,
+   "SILVER": 0.713,
+   "COPPER": 1.0,
+   "PLAT": 0.985,
+   "PALLAD": 1.0,
+   "CORN": 0.914,
+   "SOYBEAN": 0.998,
+   "WHEAT": 0.995,
+   "SOYMEAL": 0.909,
+   "SOYOIL": 0.91,
+   "RICE": 0.759,
+   "LIVECOW": 1.0,
+   "LEANHOG": 1.0,
+   "FEEDCOW": 0.931
+  },
+  "share_live_root_days_trend_only": 0.04,
+  "outliers_above_10sd": {
+   "GOLD": 1,
+   "PALLAD": 1
+  },
+  "unit_factor_pst_over_cme": {
+   "CRUDE_W": 1.027,
+   "BRENT_W": 1.0,
+   "GAS_US": 1.0,
+   "HEATOIL": 1.009,
+   "GASOILINE": 0.999,
+   "GOLD": 1.0,
+   "SILVER": 0.999,
+   "COPPER": 1.0,
+   "PLAT": 1.0,
+   "PALLAD": 1.0,
+   "CORN": 1.0,
+   "SOYBEAN": 0.993,
+   "WHEAT": 1.062,
+   "SOYMEAL": 0.991,
+   "SOYOIL": 1.003,
+   "RICE": 1.001,
+   "LIVECOW": 1.015,
+   "LEANHOG": 1.11,
+   "FEEDCOW": 1.001
+  },
+  "first_dates": {
+   "CRUDE_W": "1993-01-05",
+   "BRENT_W": "1993-01-05",
+   "GAS_US": "1993-01-05",
+   "HEATOIL": "1993-01-05",
+   "GASOILINE": "1993-01-05",
+   "GOLD": "1993-01-05",
+   "SILVER": "1993-01-05",
+   "COPPER": "1995-09-05",
+   "PLAT": "1993-01-05",
+   "PALLAD": "1993-01-05",
+   "CORN": "1993-01-05",
+   "SOYBEAN": "1993-01-05",
+   "WHEAT": "1993-01-05",
+   "SOYMEAL": "1993-01-05",
+   "SOYOIL": "1993-01-05",
+   "RICE": "1993-01-05",
+   "LIVECOW": "1993-01-05",
+   "LEANHOG": "1993-01-05",
+   "FEEDCOW": "1993-01-05"
+  },
+  "live_from": {
+   "CRUDE_W": "1994-01-12",
+   "BRENT_W": "1994-01-07",
+   "GAS_US": "1994-01-12",
+   "HEATOIL": "1994-01-11",
+   "GASOILINE": "1994-01-10",
+   "GOLD": "1994-01-11",
+   "SILVER": "1994-01-13",
+   "COPPER": "1996-09-11",
+   "PLAT": "1994-01-11",
+   "PALLAD": "1994-01-11",
+   "CORN": "1994-01-10",
+   "SOYBEAN": "1994-01-07",
+   "WHEAT": "1994-01-07",
+   "SOYMEAL": "1994-01-10",
+   "SOYOIL": "1994-01-07",
+   "RICE": "1994-01-07",
+   "LIVECOW": "1994-01-07",
+   "LEANHOG": "1994-01-07",
+   "FEEDCOW": "1994-01-06"
+  },
+  "look_sample": {
+   "P7-1": 1881,
+   "P7-2": 1881,
+   "P7-3": 1881
+  },
+  "scored_root_months": 3939
+ },
+ "by_class": {
+  "energy": {
+   "mean_D_down_pct": 0.395,
+   "mean_D_up_pct": -0.225,
+   "mean_D_all_pct": 0.02
+  },
+  "metals": {
+   "mean_D_down_pct": 0.186,
+   "mean_D_up_pct": 0.081,
+   "mean_D_all_pct": 0.123
+  },
+  "agriculture": {
+   "mean_D_down_pct": 0.57,
+   "mean_D_up_pct": -0.359,
+   "mean_D_all_pct": 0.009
+  }
+ },
+ "arms_vs_lo": {
+  "trend": {
+   "rule": {
+    "months": 207,
+    "from": "1994-03",
+    "to": "2011-05",
+    "down_months": 82,
+    "mean_down_pct": 1.029,
+    "p": 0.0075,
+    "mean_up_pct": -0.46,
+    "down_minus_up_pct": 1.489,
+    "down_minus_up_90ci_pct": [
+     0.593,
+     2.442
+    ]
+   },
+   "stats": {
+    "mean_pct": 0.841,
+    "sharpe": 0.869,
+    "maxdd_pct": -15.27,
+    "calmar": 0.644,
+    "worst_month_pct": -8.18
+   }
+  },
+  "carry": {
+   "rule": {
+    "months": 207,
+    "from": "1994-03",
+    "to": "2011-05",
+    "down_months": 82,
+    "mean_down_pct": 0.806,
+    "p": 0.137,
+    "mean_up_pct": -0.98,
+    "down_minus_up_pct": 1.786,
+    "down_minus_up_90ci_pct": [
+     0.389,
+     3.184
+    ]
+   },
+   "stats": {
+    "mean_pct": 0.438,
+    "sharpe": 0.471,
+    "maxdd_pct": -29.27,
+    "calmar": 0.162,
+    "worst_month_pct": -9.13
+   }
+  },
+  "TC": {
+   "rule": {
+    "months": 207,
+    "from": "1994-03",
+    "to": "2011-05",
+    "down_months": 82,
+    "mean_down_pct": 1.147,
+    "p": 0.006,
+    "mean_up_pct": -0.5,
+    "down_minus_up_pct": 1.648,
+    "down_minus_up_90ci_pct": [
+     0.704,
+     2.648
+    ]
+   },
+   "stats": {
+    "mean_pct": 0.864,
+    "sharpe": 0.89,
+    "maxdd_pct": -12.52,
+    "calmar": 0.81,
+    "worst_month_pct": -7.48
+   }
+  }
+ },
+ "panels": {
+  "P2_D_on_SP500_US10": {
+   "const": {
+    "beta": 0.003,
+    "t": 0.88
+   },
+   "SP500": {
+    "beta": -0.267,
+    "t": -3.22
+   },
+   "US10": {
+    "beta": -0.001,
+    "t": -0.01
+   }
+  },
+  "P8_corr": {
+   "LO": {
+    "6040": 0.223,
+    "SP500": 0.238,
+    "US10": -0.053
+   },
+   "TC": {
+    "6040": -0.13,
+    "SP500": -0.129,
+    "US10": 0.001
+   },
+   "TC_vs_LO": 0.171
+  },
+  "P3_worst_decile": {
+   "months": 21,
+   "threshold_pct": -3.29,
+   "mean_D_pct": 2.56,
+   "mean_LO_pct": -1.121,
+   "mean_TC_pct": 1.439,
+   "months_list": [
+    "1994-03",
+    "1997-03",
+    "1997-08",
+    "1998-08",
+    "1999-02",
+    "2000-01",
+    "2000-09",
+    "2000-11",
+    "2001-02",
+    "2001-03",
+    "2001-08",
+    "2001-09",
+    "2002-06",
+    "2002-07",
+    "2002-09",
+    "2008-06",
+    "2008-09",
+    "2008-10",
+    "2009-01",
+    "2009-02",
+    "2010-05"
+   ]
+  },
+  "D_by_year_pct": {
+   "1994": 3.14,
+   "1995": -2.25,
+   "1996": 13.24,
+   "1997": 2.75,
+   "1998": 47.71,
+   "1999": -4.49,
+   "2000": -0.23,
+   "2001": 25.95,
+   "2002": -18.67,
+   "2003": -13.71,
+   "2004": 1.16,
+   "2005": -11.95,
+   "2006": 3.5,
+   "2007": -13.31,
+   "2008": 28.32,
+   "2009": -19.59,
+   "2010": -6.63,
+   "2011": -3.37
+  },
+  "episodes": {
+   "1997-07..1998-12 亚洲危机、油价 11 美元": {
+    "LO_pct": -25.08,
+    "TC_pct": 29.4,
+    "label_6040_pct": 23.78
+   },
+   "2000-09..2002-09 股市熊市": {
+    "LO_pct": -6.2,
+    "TC_pct": 4.92,
+    "label_6040_pct": -26.49
+   },
+   "2003-01..2007-12 商品牛市": {
+    "LO_pct": 145.31,
+    "TC_pct": 74.65,
+    "label_6040_pct": 37.12
+   },
+   "2008-07..2008-12 金融危机": {
+    "LO_pct": -20.73,
+    "TC_pct": 8.58,
+    "label_6040_pct": -13.2
+   },
+   "2010-01..2011-05 危机后反弹": {
+    "LO_pct": 31.7,
+    "TC_pct": 19.23,
+    "label_6040_pct": 19.63
+   }
+  },
+  "label_stats": {
+   "SP500": {
+    "mean_pct": 0.445,
+    "sharpe": 0.342,
+    "maxdd_pct": -58.71,
+    "calmar": 0.071,
+    "worst_month_pct": -17.22
+   },
+   "US10": {
+    "mean_pct": 0.333,
+    "sharpe": 0.635,
+    "maxdd_pct": -11.83,
+    "calmar": 0.327,
+    "worst_month_pct": -5.8
+   },
+   "6040": {
+    "mean_pct": 0.417,
+    "sharpe": 0.537,
+    "maxdd_pct": -30.42,
+    "calmar": 0.153,
+    "worst_month_pct": -10.43
+   }
+  }
+ },
+ "base_book_proxy": {
+  "LO": {
+   "mean_pct": 1.027,
+   "sharpe": 1.091,
+   "maxdd_pct": -21.3,
+   "calmar": 0.579,
+   "worst_month_pct": -7.68
+  },
+  "TC": {
+   "mean_pct": 1.104,
+   "sharpe": 1.341,
+   "maxdd_pct": -9.09,
+   "calmar": 1.491,
+   "worst_month_pct": -8.33
+  }
+ },
+ "seen_cme": {
+  "window": "2011-08-31..2021-12-31",
+  "rule_on_R1_down": {
+   "months": 125,
+   "from": "2011-08",
+   "to": "2021-12",
+   "down_months": 56,
+   "mean_down_pct": 1.131,
+   "p": 0.03,
+   "mean_up_pct": -0.582,
+   "down_minus_up_pct": 1.713,
+   "down_minus_up_90ci_pct": [
+    0.483,
+    3.036
+   ]
+  },
+  "rule_on_cme_6040_down": {
+   "months": 125,
+   "from": "2011-08",
+   "to": "2021-12",
+   "down_months": 34,
+   "mean_down_pct": 2.358,
+   "p": 0.007,
+   "mean_up_pct": -0.626,
+   "down_minus_up_pct": 2.985,
+   "down_minus_up_90ci_pct": [
+    1.39,
+    4.641
+   ]
+  },
+  "LO": {
+   "mean_pct": -0.186,
+   "sharpe": -0.198,
+   "maxdd_pct": -47.75,
+   "calmar": -0.059,
+   "worst_month_pct": -8.49
+  },
+  "TC": {
+   "mean_pct": -0.001,
+   "sharpe": -0.001,
+   "maxdd_pct": -28.19,
+   "calmar": -0.021,
+   "worst_month_pct": -8.2
+  },
+  "note": "seen in G161 (TC = M-109's engine); the R1 label contains the base book's commodity module, so it partly favours TC by construction"
+ }
+}

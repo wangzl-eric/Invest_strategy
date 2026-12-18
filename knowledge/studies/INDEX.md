@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | active | 2025-09-30 | [eda_plan.md](2026-12-19_eda_commodity-trend-carry/eda_plan.md) | [IDEA-105](../reports/IDEAS.md#idea-105) |
+| [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
 | [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103), [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-19_sandbox_triple-barrier-insurance/) | 2026-12-19 | complete | 2021-12-31 | [triple_barrier.html](2026-12-19_sandbox_triple-barrier-insurance/triple_barrier.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-17_sandbox_daily-insurance/) | 2026-12-17 | complete | 2021-12-31 | [daily_insurance.html](2026-12-17_sandbox_daily-insurance/daily_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
@@ -81,11 +81,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)
 
-`2026-12-19_eda_commodity-trend-carry` · active · data to 2025-09-30
+`2026-12-19_eda_commodity-trend-carry` · complete · data to 2025-09-30
 
-- **Question**: Does the IDEA-105 mechanism hold up in the data, link by link?
-- **Verdict**: —
-- **Next step**: plan committed before any data (G163); run the EDA
+- **Question**: In the months a stock-bond book loses, does a commodity sleeve held by trend plus carry beat the same sleeve held long-only, on data unread for this question?
+- **Verdict**: recommend spec (pre-registered rule passes: TC - LO in the 60/40 proxy's down months +1.15%/month p 0.006, without 2008 p 0.019, 1993-2005 p 0.010); lead decision pending
+- **Next step**: lead decision (DX54); a spec needs the base book on one vendor (DX146) and the universe question REDWHEAT/OAT
 
 | Input | From | Check |
 |---|---|---|

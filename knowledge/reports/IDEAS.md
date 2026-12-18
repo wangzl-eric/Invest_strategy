@@ -4250,7 +4250,7 @@ ETF module itself is never spliced into the test.
 
 The card is judged on $D = TC - LO$, by the rule in the EDA plan.
 *sandbox:* 2026-12-19 · `confirmation: holdout_only` (DX136) · data to 2021 only · goal G163
-*eda:* 2026-12-19 · [EDA plan](../studies/2026-12-19_eda_commodity-trend-carry/eda_plan.md) committed and pushed before any data run (G163). The rule runs on pysystemtrade alone, 1993-01..2011-05: data unread for this question, with 1970-1992 reserved for G127. A pass carried by 2008 alone is no pass. CME 2011-06..2021-12 is reported apart as the window G161 saw · not run yet
+*eda:* 2026-12-19 · [EDA plan](../studies/2026-12-19_eda_commodity-trend-carry/eda_plan.md) committed and pushed before any data run (G163). The rule runs on pysystemtrade alone, 1993-01..2011-05: data unread for this question, with 1970-1992 reserved for G127. A pass carried by 2008 alone is no pass. CME 2011-06..2021-12 is reported apart as the window G161 saw · run 2026-12-19: rule **passes** on both legs, TC − LO in the proxy's 82 down months +1.15%/month (p 0.006), +0.94% without 2008 (p 0.019), +1.35% on 1993-2005 (p 0.010); looks P7-1/2/3 t 2.48 / 2.14 / 3.15 (ledger 74-76); a hedge shape (LO's equity beta removed), not a premium: whole-window D +0.15%/month, max drawdown −12.5% vs −31.7% · [EDA](../studies/2026-12-19_eda_commodity-trend-carry/eda.md) · recommend spec, lead decision pending
 
 **Statement.** A long-only commodity sleeve earns the average roll yield plus spot drift. In years of contango, such as
 2014-2020, that is negative: the holder pays the roll, and falls with every supply glut. A sleeve that follows each
@@ -4281,7 +4281,7 @@ and earn the premia the long-only sleeve gives away.
 | Durability | **3/5** | The hedging premium has shrunk with index investment since 2004; trend returns in commodities are lumpy. |
 | Testability | **4/5** | CME settles (2010-06 on) and pysystemtrade (most roots from the 1970s-80s, crude 1990, copper 1995) are both in the lake and signed off WARN, with front and next contracts; each test uses one of them alone. |
 
-**Evidence so far.** Ours: G161's observation above, from two vendors read side by side, so not a test. Published: commodity time-series momentum and carry are positive over long samples (Moskowitz, Ooi and Pedersen 2012; Koijen et al. 2018), and long-only commodity index returns from 2008 to 2020 were mostly negative.
+**Evidence so far.** Ours: G161's observation above, from two vendors read side by side, so not a test; then G163's EDA on pysystemtrade alone, 1994-2011, unread for this question: the pre-registered rule passes (see the `*eda:*` line). Published: commodity time-series momentum and carry are positive over long samples (Moskowitz, Ooi and Pedersen 2012; Koijen et al. 2018), and long-only commodity index returns from 2008 to 2020 were mostly negative.
 
 **To test later.**
 1. The EDA plan (DX42) before any data: the chain per class, the failure conditions, the rule on $D = TC - LO$ for one vendor and window, at most three counted looks on the training years.
