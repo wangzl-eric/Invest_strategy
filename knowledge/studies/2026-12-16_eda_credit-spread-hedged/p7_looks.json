@@ -1,32 +1,80 @@
-{
-  "P7-1": {
+[
+  {
+    "card": "IDEA-100",
+    "look_id": "P7-1",
+    "family": "credit",
+    "evidence_tier": "novel",
+    "horizon": 21,
+    "question": "BAA10Y z-score against its expanding mean and sd (>= 252 obs) at month-end vs module HC's next 21-session return (10% vol ex ante); ICE OAS not served before 2023-12, so BAA10Y alone (plan \u00a70)",
+    "scope": "time_series",
+    "pooling": "single",
+    "signal_id": "eda:IDEA-100:P7-1",
+    "spec_hash": "f24ab143e93efd3185aaf97e569414791b13eec7fc870d890c5295f5a9052fe1",
+    "research_clock": "2021-12-31",
+    "sample": "train",
+    "train_end": "2021-12-31",
     "ic_mean": 0.1477953150797631,
     "slope": 0.001693662586741224,
     "t": 0.6767807040892546,
     "n": 220,
     "p_value": 0.24927255134087117,
+    "recorded": true,
+    "ledger_id": 71,
     "bh_adjusted_p": 0.24927255134087117,
     "n_family_specs": 1,
-    "ledger_id": 71
+    "n_ledger_specs": 1,
+    "n_declared_padding": 0
   },
-  "P7-2": {
+  {
+    "card": "IDEA-100",
+    "look_id": "P7-2",
+    "family": "credit",
+    "evidence_tier": "novel",
+    "horizon": 21,
+    "question": "BAA10Y change over the last 63 sessions at month-end vs module HC's next 21-session return",
+    "scope": "time_series",
+    "pooling": "single",
+    "signal_id": "eda:IDEA-100:P7-2",
+    "spec_hash": "b17432c43a7c8578ae54ea6bd06b691b9caf1642dd0c932cd0997d7ffefb367e",
+    "research_clock": "2021-12-31",
+    "sample": "train",
+    "train_end": "2021-12-31",
     "ic_mean": -0.0024280132120433834,
     "slope": -0.0003927516281049395,
     "t": -0.10568109942051901,
     "n": 218,
     "p_value": 0.5420823115803248,
+    "recorded": true,
+    "ledger_id": 72,
     "bh_adjusted_p": 0.5420823115803248,
     "n_family_specs": 2,
-    "ledger_id": 72
+    "n_ledger_specs": 2,
+    "n_declared_padding": 0
   },
-  "P7-3": {
+  {
+    "card": "IDEA-100",
+    "look_id": "P7-3",
+    "family": "credit",
+    "evidence_tier": "novel",
+    "horizon": 21,
+    "question": "sign of module HC's own excess return over the past 252 sessions at month-end vs its next 21-session return",
+    "scope": "time_series",
+    "pooling": "single",
+    "signal_id": "eda:IDEA-100:P7-3",
+    "spec_hash": "83a098fa634e48876a1d651f1ab9d64aee9cdb76a1fcbdb6e2d6993502592faf",
+    "research_clock": "2021-12-31",
+    "sample": "train",
+    "train_end": "2021-12-31",
     "ic_mean": 0.05996920915922673,
     "slope": 0.0011537161227270069,
     "t": 0.428400744436362,
     "n": 208,
     "p_value": 0.33417969139392817,
+    "recorded": true,
+    "ledger_id": 73,
     "bh_adjusted_p": 0.5012695370908923,
     "n_family_specs": 3,
-    "ledger_id": 73
+    "n_ledger_specs": 3,
+    "n_declared_padding": 0
   }
-}
+]

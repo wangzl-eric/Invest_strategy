@@ -92,7 +92,7 @@ The plan's cell is the weakest of the nine; no cell reaches t 2. The equal-notio
 
 Predictive looks: 3
 
-All on the training period only, clock 2021-12-31, family `credit`, time series, horizon 21 sessions, target HC's next 21-session return (10% ex ante). Run once on 2026-12-19 ([p7_looks.json](p7_looks.json)).
+All on the training period only, clock 2021-12-31, family `credit`, time series, horizon 21 sessions, target HC's next 21-session return (10% ex ante). Run once on 2026-12-19 (records as `run_look` writes them: [p7_looks.json](p7_looks.json); result summary: [results/p7_results.json](results/p7_results.json)).
 
 | look | question | IC | t | p | BH p | ledger |
 |---|---|---|---|---|---|---|

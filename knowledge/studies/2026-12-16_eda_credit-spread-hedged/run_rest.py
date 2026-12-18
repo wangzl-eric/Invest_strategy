@@ -104,7 +104,8 @@ def run_looks(ctx):
                 for k, v in out[lid].items()
             },
         )
-    (HERE / "p7_looks.json").write_text(json.dumps(out, indent=2, default=float))
+    # run_look itself appends each record to p7_looks.json (the repo format); this is only the summary
+    (OUT / "p7_results.json").write_text(json.dumps(out, indent=2, default=float))
     return out
 
 

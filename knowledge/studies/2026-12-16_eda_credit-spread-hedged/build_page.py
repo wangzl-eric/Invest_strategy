@@ -1,5 +1,5 @@
 # 2026-12-19: created for G162 (IDEA-100 EDA). The owner page credit_hedge.html, in Chinese, from saved results only.
-"""Build ``credit_hedge.html`` from ``eda_results.json``, ``p7_looks.json`` and ``results/`` (no new run).
+"""Build ``credit_hedge.html`` from ``eda_results.json`` and ``results/`` (P7 numbers from ``results/p7_results.json``) (no new run).
 
     DATA_LAKE_ROOT=... PYTHONPATH=. python <this folder>/build_page.py
 
@@ -44,7 +44,7 @@ def notation(rows) -> str:
 def main() -> None:
     res = {c["check"]: c for c in json.loads((HERE / "eda_results.json").read_text())}
     N = {k: v["numbers"] for k, v in res.items()}
-    lk = json.loads((HERE / "p7_looks.json").read_text())
+    lk = json.loads((R / "p7_results.json").read_text())
     nb = json.loads((R / "neighbourhood.json").read_text())
     hd = pd.read_csv(R / "hc_daily.csv.gz", index_col=0, parse_dates=True)
     hm = pd.read_csv(R / "hc_monthly.csv", index_col=0, parse_dates=True)
