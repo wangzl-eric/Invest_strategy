@@ -1,0 +1,20 @@
+# 2026-12-19: created by researcher session rf-team-g164-daily-insurance (lead goal G165). Train sandbox (DX136).
+id: 2026-12-19_sandbox_triple-barrier-insurance
+date: 2026-12-19
+title: "Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)"
+question: "Does a secondary model on cross-asset features, predicting whether G164's daily 'hold the 10-year' signal pays off within triple barriers, keep the 1968-74 drawdown cut while removing the 2000-09 and 2008 losses of a 60/40 proxy (nothing after 2021-12-31)?"
+status: active
+kind: study
+data_cutoff: 2021-12-31
+inputs:
+  - name: FRED DGS10, DGS5, DTB3, DEXJPUS, IRLTLT01JPM156N (point in time)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: Ken French daily US market excess return (Mkt-RF)
+    dataset: ken_french/factors/us/native
+    check: spot-checked
+report: plan.md
+ideas: [IDEA-103]
+verdict: "pending"
+next_step: "stage A (labels and features), then B (purged CV, controls), then C (strategy layer)"
+notes: "Plan committed before any model run. Ken French: signed off WARN by the owner (DX135)."
