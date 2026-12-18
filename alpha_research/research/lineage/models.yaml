@@ -965,3 +965,40 @@
   status: tested
   first_seen: 2026-12-19
   on_branch: claude/rf-team-g165-triple-barrier
+
+# ---- G169: volatility scaling of the hedged credit pair (train sandbox, 2003-2021) ----------------------------
+- id: M-122
+  name: 久期对冲信用对，不做波动缩放：LQD、HYG 各一半名义，按贝塔做空 IEF（G169 V0）
+  kind: module
+  parent: M-116
+  change: 去掉 M-116 的等风险权重和 10% 波动缩放；两只基金各 50% 名义，IEF 空头仍按各自 252 天贝塔
+  card: IDEA-100
+  studies: [knowledge/studies/2026-12-19_sandbox_credit-vol-scaling]
+  prs: [345]
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g169-credit-vol-scaling
+
+- id: M-123
+  name: 久期对冲信用 HC，波动按 252 天估（G169 V2）
+  kind: module
+  parent: M-116
+  change: 同 M-116，等风险权重和整对缩放都改用过去 252 个交易日的波动
+  card: IDEA-100
+  studies: [knowledge/studies/2026-12-19_sandbox_credit-vol-scaling]
+  prs: [345]
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g169-credit-vol-scaling
+
+- id: M-124
+  name: 久期对冲信用 HC，多头名义上限 1 倍（G169 V3）
+  kind: module
+  parent: M-116
+  change: 同 M-116，但 LQD 加 HYG 的名义合计不超过资本的 1 倍（多头不借钱），IEF 空头跟着缩
+  card: IDEA-100
+  studies: [knowledge/studies/2026-12-19_sandbox_credit-vol-scaling]
+  prs: [345]
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g169-credit-vol-scaling

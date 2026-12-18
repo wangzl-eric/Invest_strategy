@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-19: RF-TEAM G169 (researcher session rf-team-g162-credit-hedge) — IDEA-100 volatility-scaling sandbox: leverage in calm, not the estimator; proposes frozen unscaled pair V0 for one 2022+ run
 # 2026-12-19: RF-TEAM G167 (researcher session rf-team-g160-bond-state) — IDEA-104 card: duration insurance only in the positive stock-bond correlation state (derived after results; card only)
 # 2026-12-19: RF-TEAM G162 (researcher session rf-team-g162-credit-hedge) — IDEA-100 duration-hedged credit EDA run: recommend spec by plan §5; premium small (HC Sharpe 0.15, t 0.65)
 # 2026-12-19: RF-TEAM G165 (researcher session rf-team-g164-daily-insurance) — triple-barrier meta-labelling on M-110, train sandbox: hold-side filter cannot fix 2000-09 / 2008
@@ -281,6 +282,15 @@
 | 8 | Quality + Safe-Haven Overlay | Elena | Equity/Multi-Asset | IN REVIEW | 2 | — | — | `quality_safe_haven_2026-03-17_in_review/` |
 
 All folders under `research/strategies/`.
+
+### 2026-12-19 — RF-TEAM G169: IDEA-100 volatility scaling of the hedged credit pair (train sandbox, uncounted)
+- Lead goal G169 (DX151). Plan committed 02:59:05 (6bd59268) before any data; data to 2021-12-31 only; every run in sandbox_log.jsonl.
+- Step 0: G162's unscaled pair recomputed, Sharpe 0.547, NW t 2.307 (2008-05..2021-12, 164 months). V1 equals G162's HC to 0.0.
+- Decision sample: V0 (50/50, no scale) 0.55 / t 2.31, P 0.18; V1 (HC) 0.23 / 0.88, P 0.06; V2 (252-day estimate) 0.23, P 0.06; V3 (long cap 1x) 0.44, P 0.13.
+- Link: leverage in calm. HC 4.1x gross on average (max 11.6); 2.6-5.4x V0's long credit at each crash start, 0.94x / 0.76x over the six months after 2008 / 2020. Estimator windows 21-504 all 0.23-0.35; cap neighbourhood monotone (0.45 at 0.5x to 0.25 at 3x); sample explains about 0.08 of the 0.40 gap.
+- Verdict by plan §4: propose a frozen V0 spec for one counted 2022+ run (lead decides). Registered M-122 (V0), M-123 (V2), M-124 (V3). Page vol_scaling.html.
+- Files: knowledge/studies/2026-12-19_sandbox_credit-vol-scaling/, knowledge/reports/IDEAS.md, alpha_research/research/lineage/models.yaml, knowledge/studies/INDEX.md
+- Status: COMPLETE (PR open, not merged)
 
 ### Lessons from Rejections
 
