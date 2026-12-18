@@ -6,12 +6,14 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103), [IDEA-104](../reports/IDEAS.md#idea-104) |
+| [Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-19_sandbox_triple-barrier-insurance/) | 2026-12-19 | complete | 2021-12-31 | [triple_barrier.html](2026-12-19_sandbox_triple-barrier-insurance/triple_barrier.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-17_sandbox_daily-insurance/) | 2026-12-17 | complete | 2021-12-31 | [daily_insurance.html](2026-12-17_sandbox_daily-insurance/daily_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |
 | [CTA line, step 1: futures data inventory](2026-12-16_cta_start/) | 2026-12-16 | complete | 2025-09-30 | [data_inventory.md](2026-12-16_cta_start/data_inventory.md) | [IDEA-102](../reports/IDEAS.md#idea-102) |
 | [Treasury strategies that are not outright duration: literature review](2026-12-16_duration_strategies/) | 2026-12-16 | complete | 2025-09-30 | [duration_review.html](2026-12-16_duration_strategies/duration_review.html) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-098](../reports/IDEAS.md#idea-098), [IDEA-101](../reports/IDEAS.md#idea-101) |
-| [EDA: IDEA-100 duration-hedged credit spread premium (replaces the DURATION module in R1)](2026-12-16_eda_credit-spread-hedged/) | 2026-12-16 | active | 2025-09-30 | [eda_plan.md](2026-12-16_eda_credit-spread-hedged/eda_plan.md) | [IDEA-100](../reports/IDEAS.md#idea-100) |
+| [EDA: IDEA-100 duration-hedged credit spread premium (replaces the DURATION module in R1)](2026-12-16_eda_credit-spread-hedged/) | 2026-12-16 | active | 2025-09-30 | [eda.md](2026-12-16_eda_credit-spread-hedged/eda.md) | [IDEA-100](../reports/IDEAS.md#idea-100) |
 | [EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral](2026-12-16_eda_curve-steepener/) | 2026-12-16 | complete | 2021-12-31 | [eda.md](2026-12-16_eda_curve-steepener/eda.md) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-099](../reports/IDEAS.md#idea-099) |
 | [EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)](2026-12-16_eda_duration-direction/) | 2026-12-16 | complete | 2021-12-31 | [duration_direction.html](2026-12-16_eda_duration-direction/duration_direction.html) | [IDEA-101](../reports/IDEAS.md#idea-101) |
 | [EDA: IDEA-103 duration trend as insurance against persistent bond bears (FRED 10-year sleeve and a 60/40 proxy, 1963-2021)](2026-12-16_eda_duration-insurance/) | 2026-12-16 | complete | 2021-12-31 | [duration_insurance.html](2026-12-16_eda_duration-insurance/duration_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
@@ -75,6 +77,33 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)
+
+`2026-12-19_sandbox_bond-state` · complete · data to 2021-12-31
+
+- **Question**: If G164's daily duration insurance uses its one-month vote only when the trailing 252-day stock-bond correlation is positive (an inflation state) and only its 12-month vote otherwise, do the 1968-74 and 2000-09 drawdowns of the 60/40 proxy both improve against plain 60/40 while 2008 is no worse (nothing after 2021-12-31)?
+- **Verdict**: sandbox, uncounted; hypothesis derived from G164 data: the frozen rule (one-month vote only while the trailing 252-day stock-bond correlation is positive) passes T1 (1968-74 drawdown -37.0% vs plain -41.1%) and T3 (2008 = plain -18.6%) but fails T2 (2000-09 drawdown -33.9% vs -33.6%), on a plateau of 7 correlation variants; the state adds nothing over always using the 12-month vote alone in US data (correlation positive 1968-97, negative 2001-21, so state = calendar), and its Calmar gain is inside the random-state luck line; T2 is lost to 2000-07 premium, not 2008. Abroad (OECD MEI via FRED, monthly averages, prices without dividends, coarse check): Germany and the UK show the predicted correlation regimes (1970s positive, 2000s mostly negative), but the rule beats neither both-votes nor 12-month-only, and in the inflation state the one-month vote lowers returns (DE -8.6 pp, GB -7.0 pp); post-hoc H1 (insure only in the positive state) does not lose in DE and GB and is close in JP (2005-21 only)
+- **Next step**: drop the frozen state rule; propose post-hoc H1 (insure only in the positive-correlation state, M-114/M-115) as a derived card, compared first with the 12-month vote alone inside state 1
+
+| Input | From | Check |
+|---|---|---|
+| FRED DGS10, DGS5, DTB3, CPIAUCSL (point in time) | lake `fred/macro/global/native` | signed-off |
+| FRED / OECD MEI monthly IRLTLT01 DE GB JP, IR3TIB01 DE GB JP, SPASTT01 DE GB JP (ingested 2026-12-19 on the lead's go, sandbox only) | lake `fred/macro/global/native` | unverified — WARN-level basic checks on the page (table 10); not signed off; monthly averages, share prices without dividends |
+| Ken French daily US market excess return (Mkt-RF) | lake `ken_french/factors/us/native` | spot-checked |
+
+## Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)
+
+`2026-12-19_sandbox_triple-barrier-insurance` · complete · data to 2021-12-31
+
+- **Question**: Does a secondary model on cross-asset features, predicting whether G164's daily 'hold the 10-year' signal pays off within triple barriers, keep the 1968-74 drawdown cut while removing the 2000-09 and 2008 losses of a 60/40 proxy (nothing after 2021-12-31)?
+- **Verdict**: sandbox, uncounted, design after G157/G164 were seen: meta-labelling the hold side does not solve the question. Model layer barely above noise (out-of-sample AUC 0.561 logistic / 0.570 trees vs shuffled 95% 0.557 / 0.562, random-price 0.50, in-sample 0.62 / 0.73; skill from yield level and slope, not crisis features; USDJPY and JGB add nothing 1990+). Strategy: filters keep 1968-74 (-37.0%) but 2000-09 stays -37.0% to -38.6% (M-110 -37.3%, plain -33.6%) and 2008 -21.9% to -22.8% (plain -18.6%); Calmar 0.112-0.122 vs M-110 0.121, at the random-filter luck line. Why: M-110 lost in 2000-09 and 2008 on days it was flat while bonds rallied (+25.6% and +10.9%), which a hold-side filter cannot touch
+- **Next step**: stop hold-side meta-labelling; either meta-label the flat decisions (does going flat avoid a loss? flight-to-safety features veto it) in the same sandbox with a plan first, or wait for G160's state gate
+
+| Input | From | Check |
+|---|---|---|
+| FRED DGS10, DGS5, DTB3, DEXJPUS, IRLTLT01JPM156N (point in time) | lake `fred/macro/global/native` | signed-off |
+| Ken French daily US market excess return (Mkt-RF) | lake `ken_french/factors/us/native` | spot-checked |
 
 ## Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)
 
@@ -148,8 +177,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_eda_credit-spread-hedged` · active · data to 2025-09-30
 
 - **Question**: Does the IDEA-100 mechanism hold up in the data, link by link?
-- **Verdict**: —
-- **Next step**: plan committed and pushed before any data (G149); the run waits for the lead
+- **Verdict**: EDA recommends spec (plan §5 rule); lead 2026-12-19: spec held for power (HC Sharpe 0.15, t 0.65; P(t >= 2) about 7% at the observed Sharpe, under the 10% pre-trial line, DX130; R1 swap gain 0.11 vs the ladder line 0.31)
+- **Next step**: card stays open; after the reset, if any: train-sandbox comparison of volatility scaling (none / slower estimate / leverage cap), plan before data; spec only if a version clears the 10% pre-trial line
 
 | Input | From | Check |
 |---|---|---|

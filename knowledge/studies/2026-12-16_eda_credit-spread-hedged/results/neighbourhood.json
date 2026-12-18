@@ -1,0 +1,92 @@
+[
+ {
+  "hedge_window": 126,
+  "vol_window": 21,
+  "ann_mean": 0.0601,
+  "ann_vol": 0.1801,
+  "sharpe": 0.333,
+  "nw_t": 1.46,
+  "covid": -0.3456
+ },
+ {
+  "hedge_window": 126,
+  "vol_window": 63,
+  "ann_mean": 0.0355,
+  "ann_vol": 0.1693,
+  "sharpe": 0.21,
+  "nw_t": 0.9,
+  "covid": -0.4573
+ },
+ {
+  "hedge_window": 126,
+  "vol_window": 126,
+  "ann_mean": 0.0369,
+  "ann_vol": 0.1607,
+  "sharpe": 0.229,
+  "nw_t": 1.02,
+  "covid": -0.4903
+ },
+ {
+  "hedge_window": 252,
+  "vol_window": 21,
+  "ann_mean": 0.0421,
+  "ann_vol": 0.1872,
+  "sharpe": 0.225,
+  "nw_t": 1.0,
+  "covid": -0.3475
+ },
+ {
+  "hedge_window": 252,
+  "vol_window": 63,
+  "ann_mean": 0.0217,
+  "ann_vol": 0.1703,
+  "sharpe": 0.128,
+  "nw_t": 0.54,
+  "covid": -0.46
+ },
+ {
+  "hedge_window": 252,
+  "vol_window": 126,
+  "ann_mean": 0.0244,
+  "ann_vol": 0.1609,
+  "sharpe": 0.152,
+  "nw_t": 0.66,
+  "covid": -0.4917
+ },
+ {
+  "hedge_window": 504,
+  "vol_window": 21,
+  "ann_mean": 0.044,
+  "ann_vol": 0.1923,
+  "sharpe": 0.229,
+  "nw_t": 1.0,
+  "covid": -0.3471
+ },
+ {
+  "hedge_window": 504,
+  "vol_window": 63,
+  "ann_mean": 0.0268,
+  "ann_vol": 0.1756,
+  "sharpe": 0.153,
+  "nw_t": 0.64,
+  "covid": -0.4587
+ },
+ {
+  "hedge_window": 504,
+  "vol_window": 126,
+  "ann_mean": 0.0288,
+  "ann_vol": 0.1637,
+  "sharpe": 0.176,
+  "nw_t": 0.78,
+  "covid": -0.4854
+ },
+ {
+  "hedge_window": 252,
+  "vol_window": "none (equal notional, from 2008-05)",
+  "ann_mean": 0.0485,
+  "ann_vol": 0.0887,
+  "sharpe": 0.547,
+  "nw_t": 2.31,
+  "covid": -0.1838
+ }
+]
