@@ -875,7 +875,7 @@
   change: 每只信用基金按过去 252 天对 IEF 的贝塔做空 IEF，只留利差；两条腿等风险，整对事前 10% 波动
   card: IDEA-100
   studies: [knowledge/studies/2026-12-16_eda_credit-spread-hedged]
-  prs: []
+  prs: [341]
   status: tested
   first_seen: 2026-12-19
   on_branch: claude/rf-team-g162-credit-hedge-f0e36b
@@ -887,7 +887,7 @@
   change: 同 M-070，只把久期模块（M-061）的收益流和持仓换成 M-112；STRESS 发作时 HC 整对平仓
   card: IDEA-100
   studies: [knowledge/studies/2026-12-16_eda_credit-spread-hedged]
-  prs: []
+  prs: [341]
   status: tested
   first_seen: 2026-12-19
   on_branch: claude/rf-team-g162-credit-hedge-f0e36b
