@@ -1,5 +1,7 @@
 # Strategy Tracker
 # 2026-12-19: RF-TEAM G167 (researcher session rf-team-g160-bond-state) — IDEA-104 card: duration insurance only in the positive stock-bond correlation state (derived after results; card only)
+# 2026-12-19: RF-TEAM G162 (researcher session rf-team-g162-credit-hedge) — IDEA-100 duration-hedged credit EDA run: recommend spec by plan §5; premium small (HC Sharpe 0.15, t 0.65)
+# 2026-12-19: RF-TEAM G165 (researcher session rf-team-g164-daily-insurance) — triple-barrier meta-labelling on M-110, train sandbox: hold-side filter cannot fix 2000-09 / 2008
 # 2026-12-19: RF-TEAM G160 (researcher session rf-team-g160-bond-state) — literature state rule for the duration insurance: T1, T3 pass, T2 fails by 0.25 pp; state = calendar in US data
 # 2026-12-17: RF-TEAM G164 (researcher session rf-team-g164-daily-insurance) — G157's duration insurance at daily decisions, train sandbox: small broad plateau over monthly, 2008 not fixed
 # 2026-12-17: RF-TEAM G161 (researcher session spare-4) — IDEA-102 CTA EDA run: DX148 hedge rule fails (−1.22%/month in R1 down months, p 1.00); recommend close
@@ -4804,6 +4806,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - The 2022 caveat is fixed before any run. Informative: the switch-on date against the share of the 2022 bond loss after it, and the 2023-25 cost side. Refutes H1: worse than D_12_A on both Calmar and max drawdown, or a switch-on after two thirds or more of the loss.
 - No data run, no trial. Next: the EDA plan (DX42/DX106).
 - Files: knowledge/reports/IDEAS.md, alpha_research/research/lineage/models.yaml (M-114/M-115 card IDEA-104), study.yaml ideas, INDEX.md
+- Status: COMPLETE (PR open, not merged)
+
+### 2026-12-19 — RF-TEAM G162: IDEA-100 duration-hedged credit spread EDA run (train only, to 2021-12-31)
+- Plan 220d90fa (2026-12-16) followed as written. ICE BofA OAS: not in the lake and FRED serves it only from 2023-12-18, so BAA10Y for the looks (plan §0 coverage rule).
+- Module HC (LQD, HYG long; IEF short by each fund's 252-session beta; legs at equal risk, pair at 10% ex ante): +2.5%/yr, Sharpe 0.15, NW t 0.65 (2003-08..2021); beta on IEF -0.07; -5.2%/month in SPY's worst 23 of 221 months; daily corr 0.86 with CREDIT (M-062); ZN hedge gives the same module (corr 0.979).
+- Book swap (descriptive, not a trial): arm A reproduces G144's R1 to 5.0e-9 a day; arm B (HC in place of DURATION) Sharpe 0.67 vs 0.56, max DD -4.4% vs -5.8% (2010-2021), shallower in 4 of 5 crash windows. Paired gain 0.11 against a ladder line of 0.31.
+- Looks (ledger 71-73, credit): BAA10Y value IC 0.15 t 0.68; 63-day widening t -0.11; HC 12-month trend t 0.43.
+- Post hoc neighbourhood (logged): 9 cells of hedge/vol windows, Sharpe 0.13-0.33, none t >= 2; the equal-notional pair without vol scaling Sharpe 0.55 (t 2.31) from 2008-05. Observed, not tested.
+- Registered M-116 (HC) and M-117 (R1 with HC) (first M-112/M-113, renumbered after #340 took those ids). Page credit_hedge.html (Chinese, book_chart, notation tables). Recommendation spec; lead decision pending.
+- Files: knowledge/studies/2026-12-16_eda_credit-spread-hedged/, knowledge/reports/IDEAS.md, alpha_research/research/lineage/models.yaml, knowledge/studies/INDEX.md
+
+### 2026-12-19 — RF-TEAM G165: triple-barrier meta-labelling on G164's daily insurance (train sandbox, uncounted)
+- Owner 2026-12-17 ("之后优化可以用那个 Triple Bar 去做优化"); lead assignment 2026-12-19 00:00. Plan committed and pushed before any model run (aa4160cd, 00:05:06). Study `knowledge/studies/2026-12-19_sandbox_triple-barrier-insurance/`, shared AFML package, G164 code by import.
+- Events: 1,238 (entries + CUSUM 2 sigma on M-110 hold days), effective sample 458; labels 1 x sigma x sqrt(21), 21 days (9 cells around it). Features fixed in the plan: stock-bond correlation, equity drawdown and vol, 12m/1m vote strengths, DGS10 level and 63-day change, slope; USDJPY and JGB 10y only in a 1990+ model; gold and oil left out (not in the lake).
+- Model layer (purged 5-fold, embargo 21): out-of-sample AUC 0.561 logistic / 0.570 HGB vs shuffled-label 95% 0.557 / 0.562, random-price 0.50, in-sample 0.62 / 0.73; F1 and Brier worse than the trivial references; importance from yield level and slope; USDJPY and JGB lower AUC 1990+.
+- Strategy layer: 18 filter versions 60/40 Calmar 0.112-0.122 (M-110 0.121, plain 0.111 from 1963-02), sizing 0.104-0.111; 1968-74 kept at -37.0%, 2000-09 -37.0% to -38.6% (M-110 -37.3%, plain -33.6%), 2008 -21.9% to -22.8% (plain -18.6%); best cell at the random-filter luck line (0.121).
+- Failure review: M-110 was flat 53% of 2000-09 and 38% of 2008, and the bond earned +25.6% and +10.9% on those flat days; a hold-side meta-label can only remove holds. Next: meta-label the flat decisions, or G160's state gate.
+- Registered M-120 / M-121 (ids from 120 to avoid G160's). Page `triple_barrier.html`.
+- Files: knowledge/studies/2026-12-19_sandbox_triple-barrier-insurance/, alpha_research/research/lineage/models.yaml, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md
 - Status: COMPLETE (PR open, not merged)
 
 ### 2026-12-19 — RF-TEAM G160: a literature state rule for the duration insurance's one-month vote (train sandbox, uncounted)

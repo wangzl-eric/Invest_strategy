@@ -17,7 +17,7 @@ inputs:
     dataset: databento/futures_chain/cme/1d
     check: signed-off
     note: nothing after 2021-12-31 is read for any purpose (training sandbox, DX136)
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-100]
-verdict: ""
-next_step: "plan committed and pushed before any data (G149); the run waits for the lead"
+verdict: "EDA recommends spec (plan §5 rule); lead 2026-12-19: spec held for power (HC Sharpe 0.15, t 0.65; P(t >= 2) about 7% at the observed Sharpe, under the 10% pre-trial line, DX130; R1 swap gain 0.11 vs the ladder line 0.31)"
+next_step: "card stays open; after the reset, if any: train-sandbox comparison of volatility scaling (none / slower estimate / leverage cap), plan before data; spec only if a version clears the 10% pre-trial line"
