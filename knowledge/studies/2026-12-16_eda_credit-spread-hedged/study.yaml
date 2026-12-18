@@ -17,7 +17,7 @@ inputs:
     dataset: databento/futures_chain/cme/1d
     check: signed-off
     note: nothing after 2021-12-31 is read for any purpose (training sandbox, DX136)
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-100]
-verdict: ""
-next_step: "plan committed and pushed before any data (G149); the run waits for the lead"
+verdict: "EDA recommends spec (plan §5 rule); premium small (HC Sharpe 0.15, t 0.65), swap helps R1 descriptively; lead decision pending"
+next_step: "lead decides spec / narrow / close (G162 PR)"

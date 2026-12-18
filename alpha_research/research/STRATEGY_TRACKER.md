@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-19: RF-TEAM G162 (researcher session rf-team-g162-credit-hedge) — IDEA-100 duration-hedged credit EDA run: recommend spec by plan §5; premium small (HC Sharpe 0.15, t 0.65)
 # 2026-12-17: RF-TEAM G164 (researcher session rf-team-g164-daily-insurance) — G157's duration insurance at daily decisions, train sandbox: small broad plateau over monthly, 2008 not fixed
 # 2026-12-17: RF-TEAM G161 (researcher session spare-4) — IDEA-102 CTA EDA run: DX148 hedge rule fails (−1.22%/month in R1 down months, p 1.00); recommend close
 # 2026-12-16: RF-TEAM G158 (researcher session spare-4) — notation table check for owner pages; steepener and window-scan pages back-filled
@@ -4795,6 +4796,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Correction (same day, before the lead's decision, while adding the owner's notation tables): the 60/40 join was inner and dropped stock returns on bond-market holidays (e.g. 2008-10-13 +11.4%). With each market at 0 on its own holidays: plain −41.1% / Calmar 0.112, A −39.0% / 0.114, B −40.3% / 0.115, so condition 1 now holds and the fixed rule says spec (insurance module candidate), a thin pass (one drawdown, one lookback, worse 1982-2021). hedge_lost_in_bears also re-dated (corr 0.095 in bears vs 0.005). eda.md now written by write_eda.py; notation (符号说明) tables under every formula on the G156 and G157 pages.
 - Lead decision (lead, 2026-12-16, DX54): thin pass by the pre-set rule, but not spec — parked as the baseline for G160. The 2022+ holdout cannot inform an insurance claim (plan, before data); the owner's direction: insurance bought only when a state signal says a bond bear is likely ("有 exposure 不算是保险，我们得有个信号能告诉我们什么时候应该买保险"), the state defined from the economic literature and fixed before data, tested on the US and on other countries' FRED long yields. Models stay status tested.
 - Status: COMPLETE (parked, baseline for G160)
+
+### 2026-12-19 — RF-TEAM G162: IDEA-100 duration-hedged credit spread EDA run (train only, to 2021-12-31)
+- Plan 220d90fa (2026-12-16) followed as written. ICE BofA OAS: not in the lake and FRED serves it only from 2023-12-18, so BAA10Y for the looks (plan §0 coverage rule).
+- Module HC (LQD, HYG long; IEF short by each fund's 252-session beta; legs at equal risk, pair at 10% ex ante): +2.5%/yr, Sharpe 0.15, NW t 0.65 (2003-08..2021); beta on IEF -0.07; -5.2%/month in SPY's worst 23 of 221 months; daily corr 0.86 with CREDIT (M-062); ZN hedge gives the same module (corr 0.979).
+- Book swap (descriptive, not a trial): arm A reproduces G144's R1 to 5.0e-9 a day; arm B (HC in place of DURATION) Sharpe 0.67 vs 0.56, max DD -4.4% vs -5.8% (2010-2021), shallower in 4 of 5 crash windows. Paired gain 0.11 against a ladder line of 0.31.
+- Looks (ledger 71-73, credit): BAA10Y value IC 0.15 t 0.68; 63-day widening t -0.11; HC 12-month trend t 0.43.
+- Post hoc neighbourhood (logged): 9 cells of hedge/vol windows, Sharpe 0.13-0.33, none t >= 2; the equal-notional pair without vol scaling Sharpe 0.55 (t 2.31) from 2008-05. Observed, not tested.
+- Registered M-112 (HC) and M-113 (R1 with HC). Page credit_hedge.html (Chinese, book_chart, notation tables). Recommendation spec; lead decision pending.
+- Files: knowledge/studies/2026-12-16_eda_credit-spread-hedged/, knowledge/reports/IDEAS.md, alpha_research/research/lineage/models.yaml, knowledge/studies/INDEX.md
+- Status: COMPLETE (PR open, not merged)
 
 ### 2026-12-17 — RF-TEAM G164: G157's duration-trend insurance at daily decisions (train sandbox, uncounted)
 - Owner asked for a daily version first ("先做日频", 2026-12-17); the design was chosen after G157's monthly results, so nothing here is evidence. Study `knowledge/studies/2026-12-17_sandbox_daily-insurance/` reuses G157's code by import (sleeve, 60/40 proxy with the holiday-join fix, bear groups, 2 bp a switch, 0.50%/yr short fee); every run in its `sandbox_log.jsonl`.
