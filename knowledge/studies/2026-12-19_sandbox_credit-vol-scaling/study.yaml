@@ -3,7 +3,7 @@ id: 2026-12-19_sandbox_credit-vol-scaling
 date: 2026-12-19
 title: "Sandbox: why volatility-targeted HC is weaker than the unscaled hedged credit pair (IDEA-100, 2003-2021)"
 question: "On 2008-05..2021-12, which link (sample, leg weighting, a lagging volatility estimate, leverage in calm, the beta hedge, crash windows) makes the 10%-vol-targeted HC weaker than the unscaled pair, and does any variant (none, slower estimator, leverage cap) reach a 10% pass probability for one counted 2022+ run?"
-status: active
+status: complete
 kind: study
 data_cutoff: 2021-12-31
 inputs:
@@ -13,8 +13,8 @@ inputs:
   - name: FRED DTB3 (point in time)
     dataset: fred/macro/global/native
     check: signed-off
-report: plan.md
+report: vol_scaling.html
 ideas: [IDEA-100]
-verdict: ""
-next_step: "plan committed and pushed before any data run; then the runs of plan §3"
+verdict: "sandbox, uncounted; the 2.31 reproduces (V0 Sharpe 0.547, t 2.307, 2008-05..2021-12). HC is weak because 10% vol targeting levers a 2-4%-vol spread to 4.1x gross on average (2.6-5.4x V0 into each crash, below V0 after 2008 and 2020), not because the estimate lags (21-504-day windows all 0.23-0.35); the sample explains about 0.08 of the gap. V0 P(t>=2 in 4 years) 0.18 (0.07 at half its Sharpe), V3 cap 0.13, V1/V2 0.06: plan §4 proposes V0 as a frozen spec for one counted 2022+ run; the lead decides"
+next_step: "lead decides whether the frozen V0 spec runs once on 2022 onward (one counted trial, family credit)"
 notes: "Uncounted train sandbox (DX136). The hypothesis comes from G162's post-hoc neighbourhood (disclosed in plan.md section 0)."
