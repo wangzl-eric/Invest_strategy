@@ -13,11 +13,11 @@ inputs:
   - name: Ken French daily US market excess return (Mkt-RF)
     dataset: ken_french/factors/us/native
     check: spot-checked
-  - name: FRED / OECD MEI monthly for DE, GB, JP (G160) and CA, AU, FR, NL, SE, CH (G168)
+  - name: FRED / OECD MEI monthly for DE, GB, JP (G160) and CA, AU, FR, SE, CH (G168; NL long yield not on FRED)
     dataset: fred/macro/global/native
     check: unverified
-    note: sandbox only until the owner signs off; monthly averages, share prices without dividends
-report: eda_plan.md
+    note: "sandbox only until the owner signs off (data_validation.md: WARN, AU 3-month rate 1969-11 = 0.00); monthly averages, share prices without dividends"
+report: inflation_state_eda.html
 ideas: [IDEA-104]
 verdict: ""
-next_step: "ingest the 18 series, data checks only on the six markets; descriptive panels on US, DE, UK, JP; P7 looks wait for the owner's data sign-off"
+next_step: "owner signs off the 15 new series (WARN, data_validation.md) and the AU 1969-11 bad print as missing; then the two P7 looks once (p7_looks.py), recommendation by plan §5"

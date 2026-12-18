@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | active | 2021-12-31 | [eda_plan.md](2026-12-19_eda_inflation-state-insurance/eda_plan.md) | [IDEA-104](../reports/IDEAS.md#idea-104) |
+| [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | active | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103), [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-19_sandbox_triple-barrier-insurance/) | 2026-12-19 | complete | 2021-12-31 | [triple_barrier.html](2026-12-19_sandbox_triple-barrier-insurance/triple_barrier.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-17_sandbox_daily-insurance/) | 2026-12-17 | complete | 2021-12-31 | [daily_insurance.html](2026-12-17_sandbox_daily-insurance/daily_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
@@ -85,13 +85,13 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-104 mechanism hold up in the data, link by link?
 - **Verdict**: —
-- **Next step**: ingest the 18 series, data checks only on the six markets; descriptive panels on US, DE, UK, JP; P7 looks wait for the owner's data sign-off
+- **Next step**: owner signs off the 15 new series (WARN, data_validation.md) and the AU 1969-11 bad print as missing; then the two P7 looks once (p7_looks.py), recommendation by plan §5
 
 | Input | From | Check |
 |---|---|---|
 | FRED DGS10, DGS5, DTB3 (point in time) | lake `fred/macro/global/native` | signed-off |
 | Ken French daily US market excess return (Mkt-RF) | lake `ken_french/factors/us/native` | spot-checked |
-| FRED / OECD MEI monthly for DE, GB, JP (G160) and CA, AU, FR, NL, SE, CH (G168) | lake `fred/macro/global/native` | unverified — sandbox only until the owner signs off; monthly averages, share prices without dividends |
+| FRED / OECD MEI monthly for DE, GB, JP (G160) and CA, AU, FR, SE, CH (G168; NL long yield not on FRED) | lake `fred/macro/global/native` | unverified — sandbox only until the owner signs off (data_validation.md: WARN, AU 3-month rate 1969-11 = 0.00); monthly averages, share prices without dividends |
 
 ## Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)
 

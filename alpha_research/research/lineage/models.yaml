@@ -940,6 +940,32 @@
   first_seen: 2026-12-19
   on_branch: claude/rf-team-g162-credit-hedge-f0e36b
 
+# ---- G168: IDEA-104 EDA (train sandbox, 1963-2021; description on markets seen in G160) -------------------------------
+# ids M-118, M-119 fill the gap before G165's M-120
+- id: M-118
+  name: 60/40 代理 + 只用 12 个月那票的每日久期保险 A（G164 变体）
+  kind: overlay
+  parent: M-110
+  change: 去掉 M-110 的一个月那票，只看过去 252 个交易日的债券超额收益符号；G164 算过，G168 第一次画曲线
+  card: IDEA-103
+  studies: [knowledge/studies/2026-12-17_sandbox_daily-insurance, knowledge/studies/2026-12-19_eda_inflation-state-insurance]
+  prs: []
+  status: tested
+  first_seen: 2026-12-17
+  on_branch: claude/rf-team-g168-idea104-eda
+
+- id: M-119
+  name: 60/40 代理 + 只在股债正相关时开、只用 12 个月那票的久期保险 A（G168 H1-12）
+  kind: overlay
+  parent: M-114
+  change: 状态 1（过去 252 个交易日股债相关 > 0）里只用 12 个月那票，M-114 用两票；状态 0 一直持有债券，和 M-114 相同
+  card: IDEA-104
+  studies: [knowledge/studies/2026-12-19_eda_inflation-state-insurance]
+  prs: []
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g168-idea104-eda
+
 # ---- G165: triple-barrier meta-labelling on M-110 (train sandbox, 1963-2021) -------------------------------------------
 # ids from M-120 so they do not collide with G160's, which runs in parallel
 - id: M-120
