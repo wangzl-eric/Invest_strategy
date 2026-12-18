@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-19: RF-TEAM G165 (researcher session rf-team-g164-daily-insurance) — triple-barrier meta-labelling on M-110, train sandbox: hold-side filter cannot fix 2000-09 / 2008
 # 2026-12-17: RF-TEAM G164 (researcher session rf-team-g164-daily-insurance) — G157's duration insurance at daily decisions, train sandbox: small broad plateau over monthly, 2008 not fixed
 # 2026-12-17: RF-TEAM G161 (researcher session spare-4) — IDEA-102 CTA EDA run: DX148 hedge rule fails (−1.22%/month in R1 down months, p 1.00); recommend close
 # 2026-12-16: RF-TEAM G158 (researcher session spare-4) — notation table check for owner pages; steepener and window-scan pages back-filled
@@ -4795,6 +4796,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Correction (same day, before the lead's decision, while adding the owner's notation tables): the 60/40 join was inner and dropped stock returns on bond-market holidays (e.g. 2008-10-13 +11.4%). With each market at 0 on its own holidays: plain −41.1% / Calmar 0.112, A −39.0% / 0.114, B −40.3% / 0.115, so condition 1 now holds and the fixed rule says spec (insurance module candidate), a thin pass (one drawdown, one lookback, worse 1982-2021). hedge_lost_in_bears also re-dated (corr 0.095 in bears vs 0.005). eda.md now written by write_eda.py; notation (符号说明) tables under every formula on the G156 and G157 pages.
 - Lead decision (lead, 2026-12-16, DX54): thin pass by the pre-set rule, but not spec — parked as the baseline for G160. The 2022+ holdout cannot inform an insurance claim (plan, before data); the owner's direction: insurance bought only when a state signal says a bond bear is likely ("有 exposure 不算是保险，我们得有个信号能告诉我们什么时候应该买保险"), the state defined from the economic literature and fixed before data, tested on the US and on other countries' FRED long yields. Models stay status tested.
 - Status: COMPLETE (parked, baseline for G160)
+
+### 2026-12-19 — RF-TEAM G165: triple-barrier meta-labelling on G164's daily insurance (train sandbox, uncounted)
+- Owner 2026-12-17 ("之后优化可以用那个 Triple Bar 去做优化"); lead assignment 2026-12-19 00:00. Plan committed and pushed before any model run (aa4160cd, 00:05:06). Study `knowledge/studies/2026-12-19_sandbox_triple-barrier-insurance/`, shared AFML package, G164 code by import.
+- Events: 1,238 (entries + CUSUM 2 sigma on M-110 hold days), effective sample 458; labels 1 x sigma x sqrt(21), 21 days (9 cells around it). Features fixed in the plan: stock-bond correlation, equity drawdown and vol, 12m/1m vote strengths, DGS10 level and 63-day change, slope; USDJPY and JGB 10y only in a 1990+ model; gold and oil left out (not in the lake).
+- Model layer (purged 5-fold, embargo 21): out-of-sample AUC 0.561 logistic / 0.570 HGB vs shuffled-label 95% 0.557 / 0.562, random-price 0.50, in-sample 0.62 / 0.73; F1 and Brier worse than the trivial references; importance from yield level and slope; USDJPY and JGB lower AUC 1990+.
+- Strategy layer: 18 filter versions 60/40 Calmar 0.112-0.122 (M-110 0.121, plain 0.111 from 1963-02), sizing 0.104-0.111; 1968-74 kept at -37.0%, 2000-09 -37.0% to -38.6% (M-110 -37.3%, plain -33.6%), 2008 -21.9% to -22.8% (plain -18.6%); best cell at the random-filter luck line (0.121).
+- Failure review: M-110 was flat 53% of 2000-09 and 38% of 2008, and the bond earned +25.6% and +10.9% on those flat days; a hold-side meta-label can only remove holds. Next: meta-label the flat decisions, or G160's state gate.
+- Registered M-120 / M-121 (ids from 120 to avoid G160's). Page `triple_barrier.html`.
+- Files: knowledge/studies/2026-12-19_sandbox_triple-barrier-insurance/, alpha_research/research/lineage/models.yaml, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md
+- Status: COMPLETE (PR open, not merged)
 
 ### 2026-12-17 — RF-TEAM G164: G157's duration-trend insurance at daily decisions (train sandbox, uncounted)
 - Owner asked for a daily version first ("先做日频", 2026-12-17); the design was chosen after G157's monthly results, so nothing here is evidence. Study `knowledge/studies/2026-12-17_sandbox_daily-insurance/` reuses G157's code by import (sleeve, 60/40 proxy with the holiday-join fix, bear groups, 2 bp a switch, 0.50%/yr short fee); every run in its `sandbox_log.jsonl`.

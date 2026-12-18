@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-19_sandbox_triple-barrier-insurance/) | 2026-12-19 | active | 2021-12-31 | [plan.md](2026-12-19_sandbox_triple-barrier-insurance/plan.md) | [IDEA-103](../reports/IDEAS.md#idea-103) |
+| [Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-19_sandbox_triple-barrier-insurance/) | 2026-12-19 | complete | 2021-12-31 | [triple_barrier.html](2026-12-19_sandbox_triple-barrier-insurance/triple_barrier.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-17_sandbox_daily-insurance/) | 2026-12-17 | complete | 2021-12-31 | [daily_insurance.html](2026-12-17_sandbox_daily-insurance/daily_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |
@@ -79,11 +79,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)
 
-`2026-12-19_sandbox_triple-barrier-insurance` · active · data to 2021-12-31
+`2026-12-19_sandbox_triple-barrier-insurance` · complete · data to 2021-12-31
 
 - **Question**: Does a secondary model on cross-asset features, predicting whether G164's daily 'hold the 10-year' signal pays off within triple barriers, keep the 1968-74 drawdown cut while removing the 2000-09 and 2008 losses of a 60/40 proxy (nothing after 2021-12-31)?
-- **Verdict**: pending
-- **Next step**: stage A (labels and features), then B (purged CV, controls), then C (strategy layer)
+- **Verdict**: sandbox, uncounted, design after G157/G164 were seen: meta-labelling the hold side does not solve the question. Model layer barely above noise (out-of-sample AUC 0.561 logistic / 0.570 trees vs shuffled 95% 0.557 / 0.562, random-price 0.50, in-sample 0.62 / 0.73; skill from yield level and slope, not crisis features; USDJPY and JGB add nothing 1990+). Strategy: filters keep 1968-74 (-37.0%) but 2000-09 stays -37.0% to -38.6% (M-110 -37.3%, plain -33.6%) and 2008 -21.9% to -22.8% (plain -18.6%); Calmar 0.112-0.122 vs M-110 0.121, at the random-filter luck line. Why: M-110 lost in 2000-09 and 2008 on days it was flat while bonds rallied (+25.6% and +10.9%), which a hold-side filter cannot touch
+- **Next step**: stop hold-side meta-labelling; either meta-label the flat decisions (does going flat avoid a loss? flight-to-safety features veto it) in the same sandbox with a plan first, or wait for G160's state gate
 
 | Input | From | Check |
 |---|---|---|
