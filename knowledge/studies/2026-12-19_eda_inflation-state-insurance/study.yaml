@@ -1,0 +1,23 @@
+id: 2026-12-19_eda_inflation-state-insurance
+date: 2026-12-19
+title: "EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)"
+question: "Does the IDEA-104 mechanism hold up in the data, link by link?"
+status: active
+kind: eda
+card: IDEA-104
+data_cutoff: 2021-12-31
+inputs:
+  - name: FRED DGS10, DGS5, DTB3 (point in time)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: Ken French daily US market excess return (Mkt-RF)
+    dataset: ken_french/factors/us/native
+    check: spot-checked
+  - name: FRED / OECD MEI monthly for DE, GB, JP (G160) and CA, AU, FR, NL, SE, CH (G168)
+    dataset: fred/macro/global/native
+    check: unverified
+    note: sandbox only until the owner signs off; monthly averages, share prices without dividends
+report: eda_plan.md
+ideas: [IDEA-104]
+verdict: ""
+next_step: "ingest the 18 series, data checks only on the six markets; descriptive panels on US, DE, UK, JP; P7 looks wait for the owner's data sign-off"
