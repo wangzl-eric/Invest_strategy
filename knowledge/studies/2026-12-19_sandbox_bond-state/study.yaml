@@ -1,0 +1,20 @@
+# 2026-12-19: created by researcher session rf-team-g160-bond-state (lead goal G160). Train sandbox (DX136).
+id: 2026-12-19_sandbox_bond-state
+date: 2026-12-19
+title: "Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)"
+question: "If G164's daily duration insurance uses its one-month vote only when the trailing 252-day stock-bond correlation is positive (an inflation state) and only its 12-month vote otherwise, do the 1968-74 and 2000-09 drawdowns of the 60/40 proxy both improve against plain 60/40 while 2008 is no worse (nothing after 2021-12-31)?"
+status: active
+kind: study
+data_cutoff: 2021-12-31
+inputs:
+  - name: FRED DGS10, DGS5, DTB3, CPIAUCSL (point in time)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: Ken French daily US market excess return (Mkt-RF)
+    dataset: ken_french/factors/us/native
+    check: spot-checked
+report: null
+ideas: [IDEA-103]
+verdict: ""
+next_step: "run the frozen rule of plan.md in the train sandbox; independent check on Germany, UK, Japan"
+notes: "plan.md committed and pushed before any data run. The hypothesis comes from G164's data (disclosed in plan.md section 0). Every run is in sandbox_log.jsonl."
