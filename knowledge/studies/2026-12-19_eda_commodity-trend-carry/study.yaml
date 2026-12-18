@@ -1,0 +1,29 @@
+id: 2026-12-19_eda_commodity-trend-carry
+date: 2026-12-19
+title: "EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)"
+question: "Does the IDEA-105 mechanism hold up in the data, link by link?"
+status: active
+kind: eda
+card: IDEA-105
+data_cutoff: 2025-09-30
+inputs:
+  - name: pysystemtrade adjusted and multiple prices (the rule, 1993-01..2011-05 only)
+    dataset: pysystemtrade/futures_chain/pst/native
+    check: signed-off
+  - name: CME settle chains (the seen window, reported apart)
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: CME settle chain (cme)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: CFTC commitments of traders
+    dataset: official/positions/cftc_cot/native
+    check: signed-off
+  - name: FRED VIXCLS, CPI, dollar, DTB3 (regimes, cash)
+    dataset: fred/macro/global/native
+    check: signed-off
+    note: nothing before 1993-01-01 (reserved for G127) and nothing after 2021-12-31 (DX136) is read
+report: eda_plan.md
+ideas: [IDEA-105]
+verdict: ""
+next_step: "plan committed before any data (G163); run the EDA"

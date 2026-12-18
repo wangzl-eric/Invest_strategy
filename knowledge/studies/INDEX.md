@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | active | 2025-09-30 | [eda_plan.md](2026-12-19_eda_commodity-trend-carry/eda_plan.md) | [IDEA-105](../reports/IDEAS.md#idea-105) |
 | [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103), [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-19_sandbox_triple-barrier-insurance/) | 2026-12-19 | complete | 2021-12-31 | [triple_barrier.html](2026-12-19_sandbox_triple-barrier-insurance/triple_barrier.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-17_sandbox_daily-insurance/) | 2026-12-17 | complete | 2021-12-31 | [daily_insurance.html](2026-12-17_sandbox_daily-insurance/daily_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
@@ -77,6 +78,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)
+
+`2026-12-19_eda_commodity-trend-carry` · active · data to 2025-09-30
+
+- **Question**: Does the IDEA-105 mechanism hold up in the data, link by link?
+- **Verdict**: —
+- **Next step**: plan committed before any data (G163); run the EDA
+
+| Input | From | Check |
+|---|---|---|
+| pysystemtrade adjusted and multiple prices (the rule, 1993-01..2011-05 only) | lake `pysystemtrade/futures_chain/pst/native` | signed-off |
+| CME settle chains (the seen window, reported apart) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| CME settle chain (cme) | lake `databento/futures_chain/cme/1d` | signed-off |
+| CFTC commitments of traders | lake `official/positions/cftc_cot/native` | signed-off |
+| FRED VIXCLS, CPI, dollar, DTB3 (regimes, cash) | lake `fred/macro/global/native` | signed-off — nothing before 1993-01-01 (reserved for G127) and nothing after 2021-12-31 (DX136) is read |
 
 ## Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)
 
