@@ -48,7 +48,11 @@ def month_ends(idx: pd.DatetimeIndex) -> pd.DatetimeIndex:
 
 
 def build_hc(
-    ret: pd.DataFrame, rf: pd.Series, hedge: pd.Series | None = None
+    ret: pd.DataFrame,
+    rf: pd.Series,
+    hedge: pd.Series | None = None,
+    win: int = TD,
+    volwin: int = 63,
 ) -> SimpleNamespace:
     """Module HC exactly as plan §0 fixes it.
 
@@ -65,8 +69,8 @@ def build_hc(
     for m in me:
         row = {}
         for f in FUNDS:
-            w = pd.concat([x[f], hx], axis=1).loc[:m].dropna().iloc[-TD:]
-            if len(w) < TD:
+            w = pd.concat([x[f], hx], axis=1).loc[:m].dropna().iloc[-win:]
+            if len(w) < win:
                 continue
             row[f] = float(
                 np.cov(w.iloc[:, 0], w.iloc[:, 1])[0, 1] / w.iloc[:, 1].var()
@@ -74,7 +78,7 @@ def build_hc(
         if not row:
             continue
         h[m] = row
-        past = pd.concat([x[list(row)], hx.rename("H")], axis=1).loc[:m].iloc[-63:]
+        past = pd.concat([x[list(row)], hx.rename("H")], axis=1).loc[:m].iloc[-volwin:]
         u = pd.DataFrame({f: past[f] - row[f] * past["H"] for f in row})
         inv = 1.0 / u.std()
         a = inv / inv.sum()
