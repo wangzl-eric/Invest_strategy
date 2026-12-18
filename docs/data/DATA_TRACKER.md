@@ -49,7 +49,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | IV-KI-1 |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-11-29 · rows 212,499, sessions 1919-01-01 → 2026-11-30 | WARN 2026-11-29 | WARN 2026-12-01 | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-12-18 · rows 6,024, sessions 1956-05-01 → 2026-11-01 | WARN 2026-11-29 | WARN 2026-12-01 | FRED-KI-1, FRED-KI-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
@@ -148,6 +148,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: Compare the 11 windows with the issuers' distribution files; record each as a real change or a data error.
 
 ## Log
+
+### 2026-12-18
+
+- `ingest success` `fred/macro/global/native` — rows 6,024, sessions 1956-05-01 → 2026-11-01 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
 
 ### 2026-12-16
 

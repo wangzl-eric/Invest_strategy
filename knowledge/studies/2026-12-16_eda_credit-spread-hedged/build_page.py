@@ -82,7 +82,7 @@ def main() -> None:
     )
     s1 = {
         "HC": BookSpec(
-            "M-112 久期对冲信用 HC：做多 LQD、HYG，按贝塔做空 IEF",
+            "M-116 久期对冲信用 HC：做多 LQD、HYG，按贝塔做空 IEF",
             "每月末定对冲比例和规模，事前 10% 波动，超额收益，不扣成本",
             "#d62728",
             main=True,
@@ -142,8 +142,8 @@ def main() -> None:
             excess=True,
         ),
         "B": BookSpec(
-            "M-113 R1，久期模块换成 HC",
-            "同 A，只把久期模块换成 M-112；STRESS 发作时 HC 整对平仓",
+            "M-117 R1，久期模块换成 HC",
+            "同 A，只把久期模块换成 M-116；STRESS 发作时 HC 整对平仓",
             "#d62728",
             main=True,
             excess=True,
