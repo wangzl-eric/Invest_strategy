@@ -13,7 +13,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |
 | [CTA line, step 1: futures data inventory](2026-12-16_cta_start/) | 2026-12-16 | complete | 2025-09-30 | [data_inventory.md](2026-12-16_cta_start/data_inventory.md) | [IDEA-102](../reports/IDEAS.md#idea-102) |
 | [Treasury strategies that are not outright duration: literature review](2026-12-16_duration_strategies/) | 2026-12-16 | complete | 2025-09-30 | [duration_review.html](2026-12-16_duration_strategies/duration_review.html) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-098](../reports/IDEAS.md#idea-098), [IDEA-101](../reports/IDEAS.md#idea-101) |
-| [EDA: IDEA-100 duration-hedged credit spread premium (replaces the DURATION module in R1)](2026-12-16_eda_credit-spread-hedged/) | 2026-12-16 | active | 2025-09-30 | [eda_plan.md](2026-12-16_eda_credit-spread-hedged/eda_plan.md) | [IDEA-100](../reports/IDEAS.md#idea-100) |
+| [EDA: IDEA-100 duration-hedged credit spread premium (replaces the DURATION module in R1)](2026-12-16_eda_credit-spread-hedged/) | 2026-12-16 | active | 2025-09-30 | [eda.md](2026-12-16_eda_credit-spread-hedged/eda.md) | [IDEA-100](../reports/IDEAS.md#idea-100) |
 | [EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral](2026-12-16_eda_curve-steepener/) | 2026-12-16 | complete | 2021-12-31 | [eda.md](2026-12-16_eda_curve-steepener/eda.md) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-099](../reports/IDEAS.md#idea-099) |
 | [EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)](2026-12-16_eda_duration-direction/) | 2026-12-16 | complete | 2021-12-31 | [duration_direction.html](2026-12-16_eda_duration-direction/duration_direction.html) | [IDEA-101](../reports/IDEAS.md#idea-101) |
 | [EDA: IDEA-103 duration trend as insurance against persistent bond bears (FRED 10-year sleeve and a 60/40 proxy, 1963-2021)](2026-12-16_eda_duration-insurance/) | 2026-12-16 | complete | 2021-12-31 | [duration_insurance.html](2026-12-16_eda_duration-insurance/duration_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
@@ -177,8 +177,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_eda_credit-spread-hedged` · active · data to 2025-09-30
 
 - **Question**: Does the IDEA-100 mechanism hold up in the data, link by link?
-- **Verdict**: —
-- **Next step**: plan committed and pushed before any data (G149); the run waits for the lead
+- **Verdict**: EDA recommends spec (plan §5 rule); lead 2026-12-19: spec held for power (HC Sharpe 0.15, t 0.65; P(t >= 2) about 7% at the observed Sharpe, under the 10% pre-trial line, DX130; R1 swap gain 0.11 vs the ladder line 0.31)
+- **Next step**: card stays open; after the reset, if any: train-sandbox comparison of volatility scaling (none / slower estimate / leverage cap), plan before data; spec only if a version clears the 10% pre-trial line
 
 | Input | From | Check |
 |---|---|---|
