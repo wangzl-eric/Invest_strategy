@@ -8,6 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | active | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103), [IDEA-104](../reports/IDEAS.md#idea-104) |
+| [Sandbox: why volatility-targeted HC is weaker than the unscaled hedged credit pair (IDEA-100, 2003-2021)](2026-12-19_sandbox_credit-vol-scaling/) | 2026-12-19 | complete | 2021-12-31 | [vol_scaling.html](2026-12-19_sandbox_credit-vol-scaling/vol_scaling.html) | [IDEA-100](../reports/IDEAS.md#idea-100) |
 | [Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-19_sandbox_triple-barrier-insurance/) | 2026-12-19 | complete | 2021-12-31 | [triple_barrier.html](2026-12-19_sandbox_triple-barrier-insurance/triple_barrier.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-17_sandbox_daily-insurance/) | 2026-12-17 | complete | 2021-12-31 | [daily_insurance.html](2026-12-17_sandbox_daily-insurance/daily_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
@@ -85,13 +86,13 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-104 mechanism hold up in the data, link by link?
 - **Verdict**: —
-- **Next step**: owner signs off the 15 new series (WARN, data_validation.md) and the AU 1969-11 bad print as missing; then the two P7 looks once (p7_looks.py), recommendation by plan §5
+- **Next step**: owner signs off the 15 new series (WARN, data_validation.md) and decides whether AU 1969-11 and FR 1982-03 count as missing; then the two P7 looks once (p7_looks.py), recommendation by plan §5
 
 | Input | From | Check |
 |---|---|---|
 | FRED DGS10, DGS5, DTB3 (point in time) | lake `fred/macro/global/native` | signed-off |
 | Ken French daily US market excess return (Mkt-RF) | lake `ken_french/factors/us/native` | spot-checked |
-| FRED / OECD MEI monthly for DE, GB, JP (G160) and CA, AU, FR, SE, CH (G168; NL long yield not on FRED) | lake `fred/macro/global/native` | unverified — sandbox only until the owner signs off (data_validation.md: WARN, AU 3-month rate 1969-11 = 0.00); monthly averages, share prices without dividends |
+| FRED / OECD MEI monthly for DE, GB, JP (G160) and CA, AU, FR, SE, CH (G168; NL long yield not on FRED) | lake `fred/macro/global/native` | unverified — sandbox only until the owner signs off (data_validation.md: WARN, AU 3-month rate 1969-11 = 0.00, FR share index 1982-03 suspected); monthly averages, share prices without dividends |
 
 ## Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)
 
@@ -106,6 +107,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | FRED DGS10, DGS5, DTB3, CPIAUCSL (point in time) | lake `fred/macro/global/native` | signed-off |
 | FRED / OECD MEI monthly IRLTLT01 DE GB JP, IR3TIB01 DE GB JP, SPASTT01 DE GB JP (ingested 2026-12-19 on the lead's go, sandbox only) | lake `fred/macro/global/native` | unverified — WARN-level basic checks on the page (table 10); not signed off; monthly averages, share prices without dividends |
 | Ken French daily US market excess return (Mkt-RF) | lake `ken_french/factors/us/native` | spot-checked |
+
+## Sandbox: why volatility-targeted HC is weaker than the unscaled hedged credit pair (IDEA-100, 2003-2021)
+
+`2026-12-19_sandbox_credit-vol-scaling` · complete · data to 2021-12-31
+
+- **Question**: On 2008-05..2021-12, which link (sample, leg weighting, a lagging volatility estimate, leverage in calm, the beta hedge, crash windows) makes the 10%-vol-targeted HC weaker than the unscaled pair, and does any variant (none, slower estimator, leverage cap) reach a 10% pass probability for one counted 2022+ run?
+- **Verdict**: sandbox, uncounted; the 2.31 reproduces (V0 Sharpe 0.547, t 2.307, 2008-05..2021-12). HC is weak because 10% vol targeting levers a 2-4%-vol spread to 4.1x gross on average (2.6-5.4x V0 into each crash, below V0 after 2008 and 2020), not because the estimate lags (21-504-day windows all 0.23-0.35); the sample explains about 0.08 of the gap. V0 P(t>=2 in 4 years) 0.18 (0.07 at half its Sharpe), V3 cap 0.13, V1/V2 0.06: plan §4 proposes V0 as a frozen spec for one counted 2022+ run; the lead decides
+- **Next step**: lead decides whether the frozen V0 spec runs once on 2022 onward (one counted trial, family credit)
+
+| Input | From | Check |
+|---|---|---|
+| LQD, HYG, IEF, SPY daily bars (total return) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3 (point in time) | lake `fred/macro/global/native` | signed-off |
 
 ## Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)
 

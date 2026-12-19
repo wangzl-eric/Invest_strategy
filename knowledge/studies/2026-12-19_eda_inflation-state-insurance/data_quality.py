@@ -52,6 +52,15 @@ def log(event: str, **kw):
         f.write(json.dumps(rec, default=str) + "\n")
 
 
+def one_month_spikes(x, price: bool) -> list:
+    """Months whose large jump (G160's thresholds) is undone by at least 80% the month after: bad-print suspects."""
+    ch = x.pct_change() if price else x.diff()
+    nxt = x.shift(-1) - x
+    back = -nxt / (x - x.shift(1))
+    hit = (ch.abs() > (0.20 if price else 1.5)) & (back >= 0.8)
+    return [str(d.date())[:7] for d in x.index[hit]]
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     res = {"read_to": "2021-12 (reference month)", "markets": {}, "dropped": {}}
@@ -64,6 +73,7 @@ def main():
             ids
         ):  # two more level checks: exact-zero prints and months left unchanged (administered rates)
             x = f[sid].dropna()
+            chk[sid]["one_month_spikes"] = one_month_spikes(x, sid.startswith("SPASTT"))
             chk[sid]["zero_prints"] = [str(d.date())[:7] for d in x.index[x == 0]]
             unch = (x.diff() == 0).groupby(x.index.year // 10 * 10).mean()
             chk[sid]["unchanged_share_by_decade_over_15pct"] = {

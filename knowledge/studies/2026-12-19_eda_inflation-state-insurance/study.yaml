@@ -16,8 +16,8 @@ inputs:
   - name: FRED / OECD MEI monthly for DE, GB, JP (G160) and CA, AU, FR, SE, CH (G168; NL long yield not on FRED)
     dataset: fred/macro/global/native
     check: unverified
-    note: "sandbox only until the owner signs off (data_validation.md: WARN, AU 3-month rate 1969-11 = 0.00); monthly averages, share prices without dividends"
+    note: "sandbox only until the owner signs off (data_validation.md: WARN, AU 3-month rate 1969-11 = 0.00, FR share index 1982-03 suspected); monthly averages, share prices without dividends"
 report: inflation_state_eda.html
 ideas: [IDEA-104]
 verdict: ""
-next_step: "owner signs off the 15 new series (WARN, data_validation.md) and the AU 1969-11 bad print as missing; then the two P7 looks once (p7_looks.py), recommendation by plan §5"
+next_step: "owner signs off the 15 new series (WARN, data_validation.md) and decides whether AU 1969-11 and FR 1982-03 count as missing; then the two P7 looks once (p7_looks.py), recommendation by plan §5"

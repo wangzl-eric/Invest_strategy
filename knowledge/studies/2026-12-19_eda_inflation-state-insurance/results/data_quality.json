@@ -19,6 +19,7 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     },
@@ -89,6 +90,7 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {
       "1950s": 0.31
@@ -121,6 +123,7 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     }
@@ -150,6 +153,7 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {
       "1970s": 0.34
@@ -266,6 +270,11 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [
+      "1969-11",
+      "1982-04",
+      "1983-05"
+     ],
      "zero_prints": [
       "1969-11"
      ],
@@ -293,6 +302,7 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     }
@@ -322,6 +332,7 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     },
@@ -364,6 +375,7 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     },
@@ -398,6 +410,9 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [
+      "1982-03"
+     ],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     }
@@ -418,6 +433,7 @@
      "jump_rule": "change > 1.5 percentage points in a month",
      "jumps": [],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     },
@@ -472,6 +488,9 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [
+      "1992-09"
+     ],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     },
@@ -498,6 +517,7 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     }
@@ -518,6 +538,7 @@
      "jump_rule": "change > 1.5 percentage points in a month",
      "jumps": [],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     },
@@ -531,6 +552,7 @@
      "jump_rule": "change > 1.5 percentage points in a month",
      "jumps": [],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     },
@@ -549,6 +571,7 @@
       ]
      ],
      "level": "WARN",
+     "one_month_spikes": [],
      "zero_prints": [],
      "unchanged_share_by_decade_over_15pct": {}
     }

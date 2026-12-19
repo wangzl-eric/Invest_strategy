@@ -14,7 +14,10 @@ written and not run: they wait for the owner's sign-off of the new series.
 - **Returns.** Insurance switched on only in state 1 should keep the inflation-bear protection and skip the premium in state 0.
 
 **Corrected by the data (description, seen markets).**
-- The direction holds on every link in US, DE and UK.
+- *Who* and *returns* point the expected way in US, DE and UK.
+- *Pressure* is mixed: state-1 sell-offs go further (2.49 vs 1.27 pp) but do not last longer (mean 15.9 vs 15.4 months, median 12 vs 15; in the US 14.3 vs 19.3). Part of the size is the higher yield level before 2000. The pre-set rule reads "holds" on the mean.
+- *Trace* is mixed: VR12 is higher in state 1 in US and DE, lower in the UK (1.41 vs 1.53).
+- `trend_by_state` reads the sleeve's next three months after the vote. The plan declared it descriptive because these markets were already seen; it is not a counted look and not evidence.
 - What the state adds over the 12-month vote alone (`D_12_A`, M-118) is only the state-0 premium not paid:
   - 2.0 pp (US), 7.7 pp (DE), 4.9 pp (UK) and 1.8 pp (JP), summed over 20-60 years;
   - H1-12's gain over plain correlates 0.86-0.97 with `D_12_A`'s.
@@ -93,6 +96,6 @@ Predictive looks: 0
 ## 8. Conclusion
 
 Recommendation: pending — the two P7 looks decide, by the rule fixed in plan §5 (spec / narrow / close)
-Reason: on the seen markets the chain's direction holds on every link, but the state adds little beyond the 12-month vote alone, and state-0 bond bears are uncovered; neither is evidence.
+Reason: on the seen markets *who* and *returns* point the expected way while *pressure* and *trace* are mixed, the state adds little beyond the 12-month vote alone, and state-0 bond bears are uncovered; neither is evidence.
 Concluded: not yet
 Lead decision: pending

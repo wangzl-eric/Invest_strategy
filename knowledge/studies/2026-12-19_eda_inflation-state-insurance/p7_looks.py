@@ -42,9 +42,15 @@ MARKETS = {
     "FR": ("IRLTLT01FRM156N", "IR3TIB01FRM156N", "SPASTT01FRM661N"),
     "SE": ("IRLTLT01SEM156N", "IR3TIB01SEM156N", "SPASTT01SEM661N"),
 }
+# treated as missing, as proposed to the owner; set to what the owner decides at the sign-off, before the looks run
 BAD_PRINTS = {
-    "IR3TIB01AUM156N": ["1969-11"]
-}  # tracker FRED-KI-OECD-1; treated as missing (owner decides at sign-off)
+    "IR3TIB01AUM156N": [
+        "1969-11"
+    ],  # 0.00 between 5.60 and 5.65, tracker FRED-KI-OECD-1
+    "SPASTT01FRM661N": [
+        "1982-03"
+    ],  # -24.5% then +27.7%, suspected, tracker FRED-KI-OECD-2
+}
 
 
 def _load(name, path):
