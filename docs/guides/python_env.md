@@ -90,8 +90,8 @@ assume the old env cannot open it, and open existing files read-only from the ne
 `scripts/conda_env.sh` is the one place. In order: `IBKR_CONDA` (path to a conda executable; a wrong
 path is an error), `CONDA_EXE` (set by the shell's `conda init` block), `conda` on `PATH`, then the
 usual install folders with Anaconda first. It is used by `bin/start.sh` (and so the `.app`),
-`scripts/run_events_news.sh`, `scripts/run_with_env.sh`, `scripts/start_with_flex_token.sh` and
-`scripts/setup_pa_scheduler.sh`. The Makefile, `scripts/research.sh` and the pre-commit local hooks
+`scripts/run_events_news.sh`, `scripts/run_earnings_watch.sh`, `scripts/run_with_env.sh`,
+`scripts/start_with_flex_token.sh` and `scripts/setup_pa_scheduler.sh`. The Makefile, `scripts/research.sh` and the pre-commit local hooks
 use whatever `python` the shell has.
 
 ## Switch checklist (owner decides; not done by merging)

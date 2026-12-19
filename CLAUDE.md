@@ -309,6 +309,11 @@ writes `features/futures/flow_daily/cme/1d`, then `python -m alpha_research.quan
 `flow_features.read_table` (refuses ZQ, SR3, SDA). Row *t* is complete at 17:00 New York, after the cash close. Signed off WARN
 2026-12-14 (DX139) for 12 roots; ZQ, SR3, SDA not. Report: `docs/data/history/2026-12-14_cme_daily_flow_verification.md`.
 
+Daily analyst-consensus snapshot (DATA-5, DX153): `python -m alpha_research.quant_data.pipelines.ingest_earnings_estimates`,
+then `python -m alpha_research.quant_data.verify_earnings_estimates`; no model call, companies in
+`config/universe/earnings_watch.yaml`. Append-only, a missed day stays a gap. Match forecasts by `period_end`, never by
+Yahoo's period label. Not signed off. Guide: `docs/guides/earnings_watch.md`.
+
 ## Project Management (Notion) (MANDATORY)
 
 Goals, priorities, owner decisions and progress live in the owner's private Notion **"PA Investment —
