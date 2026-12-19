@@ -2,7 +2,7 @@
 
 Description only. These four markets were read in G160 (US daily 1963-2021; DE, UK, JP monthly), so nothing here is
 independent evidence: the checks cut data already summarised by state and by link of the chain. The independent
-evidence is the two P7 looks on unseen markets (``p7_looks.py``), which wait for the owner's data sign-off.
+evidence is the two P7 looks on unseen markets (``p7_looks.py``), run once after the owner's data sign-off (DX152).
 
 Code is imported, not copied (plan §0):
 - US: G160 ``run_state.py`` (G164 daily sleeve and 60/40 proxy, 252-session correlation on FRED availability dates).

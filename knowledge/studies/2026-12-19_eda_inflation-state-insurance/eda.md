@@ -3,8 +3,8 @@
 *2026-12-19 · G168 · train sandbox to 2021-12-31 (DX136), lake only · plan: [eda_plan.md](eda_plan.md) (pushed 02:59 SGT, before any data run) · page: [inflation_state_eda.html](inflation_state_eda.html) · new-market data: [data_validation.md](data_validation.md)*
 
 **Read first.** US, DE, UK and JP were seen in G160, and IDEA-104 was written after those results. Every number in sections 2-6
-is description on those markets, not evidence. The evidence is the two P7 looks on unseen markets (section 7). They are
-written and not run: they wait for the owner's sign-off of the new series.
+is description on those markets, not evidence. The evidence is the two P7 looks on unseen markets (section 7), run once each
+on 2026-12-19 22:54 SGT after the owner's data sign-off (DX152). Section 9 was written after them and reads the seen markets only.
 
 ## 1. Economic logic
 
@@ -73,29 +73,100 @@ written and not run: they wait for the owner's sign-off of the new series.
 
 ## 5. Spec choices
 
-None yet: they follow the looks (plan §5). If a spec follows, the descriptive evidence points to H1-12, not H1-2v:
-- the 12-month vote alone did better in state 1 in all three markets: +13.6 vs +9.9 pp (US), +11.2 vs +2.6 (DE), +1.6 vs −5.4 (UK);
+No spec follows (section 8). What the seen markets say, for the record:
+- the 12-month vote alone did better in state 1 than two votes in all three markets: +13.6 vs +9.9 pp (US), +11.2 vs +2.6 (DE), +1.6 vs −5.4 (UK);
 - with fewer than half the switches.
 
 ## 6. Prior and power
 
-Not set: there is no spec yet. The looks' power is limited, and no power estimate was made:
-- four markets, monthly averages;
-- in state 1 the score comes mostly from the 1970s-90s.
+No spec, so no spec prior. The power of P7-1, worked out after the run from its recorded standard error (0.219 pp per vote; normal approximation):
+
+| true slope | size, pp per vote over 3 months | chance of t ≥ 1.65 |
+|---|---|---|
+| as large as on US, DE, UK (same code) | 0.38 | 54% |
+| half of that | 0.19 | 22% |
+| the size found | 0.23 | 27% |
+| zero | 0.00 | 5% |
+
+- With no effect at all, t still passes 1.0 (the plan's close line) 16% of the time.
+- For an even chance of t ≥ 1.65 at the size found, the looks would need 2.6 times the data.
 
 ## 7. Predictive looks
 
-Predictive looks: 0
+Predictive looks: 2
 
-- Two declared, plan §4: P7-1 (state 1) and P7-2 (state 0).
-- Code: `p7_looks.py`, through `run_look`, horizon 3 rows, `pooled_within`, family `ts_momentum`, tier `novel`.
-- Look markets: Canada, Australia, France, Sweden. The Netherlands and Switzerland dropped out by the plan's rule (data_validation.md).
-- **Not run: they wait for the owner's data sign-off.**
-- The self-test (`--selftest`, made-up panels, no market data, nothing recorded) passes.
+Both ran once through `run_look` on Canada, Australia, France and Sweden, pooled, train data to 2021-12-31, horizon 3 months,
+family `ts_momentum`, tier `novel`. AU 1969-11 and FR 1982-03 count as missing (owner, DX152). The Netherlands and
+Switzerland dropped out by the plan's rule, so four markets, not six.
+
+| look | question | slope, pp per vote | t | one-sided p | BH p | mean rank IC | market-months | ledger |
+|---|---|---|---|---|---|---|---|---|
+| P7-1 | state 1: does the 12-month trend sign predict the next 3 months? | +0.225 | 1.03 | 0.15 | 0.26 | +0.036 | 1,499 | 77 |
+| P7-2 | state 0: the same | −0.179 | −0.87 | 0.81 | 0.93 | −0.059 | 762 | 78 |
+
+- Both signs are as the card says. Neither is distinguishable from zero.
+- The two slopes differ by 0.40 pp, t about 1.34 if the looks are independent. This is arithmetic on the two recorded rows, not a third look.
 
 ## 8. Conclusion
 
-Recommendation: pending — the two P7 looks decide, by the rule fixed in plan §5 (spec / narrow / close)
-Reason: on the seen markets *who* and *returns* point the expected way while *pressure* and *trace* are mixed, the state adds little beyond the 12-month vote alone, and state-0 bond bears are uncovered; neither is evidence.
-Concluded: not yet
-Lead decision: pending
+Recommendation: narrow
+Reason: the plan's fixed rule (§5) gives narrow for 1.0 ≤ t < 1.65, and P7-1 has t 1.03, only 0.03 above the close line, with P7-2 weaker than P7-1; so no spec. The failure review (section 9) adds that on the seen markets the state-1 effect appears only before 1982, so I would not spend another trial on this card as written.
+Concluded: 2026-12-19
+Lead decision: narrow (lead, 2026-12-19)
+
+- No spec and no further trial on IDEA-104; the card stays, with the result on it.
+- The state-rule line of the duration insurance stops here: in the lead's reading G160 (fixed rule), G165 (ML filter) and G168 (this card) each added nothing over the 12-month vote alone. That vote stays the descriptive baseline, with no spec.
+- The rising-policy-rate or inflation state (section 9) gets no card of its own now. It is an untested lead on IDEA-104, with a pointer on IDEA-099; both need the start of the state fixed before any data.
+- The two failure conditions found here are on the card, marked as added after the looks.
+
+## 9. Failure review
+
+*Written after the looks. US, DE and UK only (JP has no state-1 months in this construction). The four look markets enter only
+through their two recorded rows; cutting them again would be another look. Sandbox, description, `failure_review.py`,
+`results/failure_review.json`; page tables 17-21.*
+
+### Where it failed
+
+The *returns* link. In state 1 the 12-month vote should predict the sleeve. On unseen markets the slope is +0.225 pp per
+vote, 59% of the +0.383 that the same code gives on US, DE and UK, with t 1.03 against the 1.65 a spec needs.
+
+### Why, in the data
+
+- **The state may only stand for the decades of rising yields.** State-1 slope, pp per vote (t), split where yields peaked:
+
+  | | to 1981-12 | from 1982 |
+  |---|---|---|
+  | US, DE, UK pooled | +0.51 (1.81) | −0.09 (−0.35) |
+  | US | +0.73 (1.87) | −0.25 (−0.57) |
+  | DE | +0.89 (2.53) | +0.07 (0.25) |
+  | UK | −0.04 (−0.07) | −0.04 (−0.13) |
+
+  - Caveats: the split date was chosen after the results, and the two eras differ by t about 1.6 if independent. It is a lead, not a proof.
+- **Case by case.** There were 70 stretches out of bonds in state 1. In 30 the sleeve lost money (right), in 40 it did not.
+  - Started by 1981: 18 of 29 right, −102 pp of sleeve return avoided in sum.
+  - Started from 1982: 12 of 41 right, +47 pp given up.
+  - The biggest wins are US 1978-82 (−32.7%), UK 1989-90 (−18.9%), UK 1972-75 (−18.6%) and DE 1979-82 (−17.4%).
+- **What tells right from wrong.** Right stretches last longer (median 8 vs 3.5 months), which is known only afterwards. The 12-month loss at the start does not separate them (median −1.5% vs −1.9%).
+- **A positive slope is not a payout.** After a down vote in state 1 the sleeve's next three months averaged −0.08% (US), −0.34% (DE) and +0.04% (UK). Most of the gap comes from good returns after up votes.
+
+### Scope comparison
+
+The same months and costs; gain over plain 60/40, state 1 / state 0, pp summed:
+
+| choice | US | DE | UK |
+|---|---|---|---|
+| **as carded: 12-month vote in state 1, flat** | +13.6 / −1.0 | +11.2 / −0.0 | +1.6 / −0.0 |
+| the same, short instead of flat | +24.5 / −2.1 | +19.7 / −0.1 | −0.8 / −0.1 |
+| two votes in state 1, flat | +9.9 / −1.7 | +2.6 / −0.0 | −5.4 / −0.1 |
+| no state, 12-month vote, flat | +13.1 / −2.0 | +11.2 / −7.7 | +1.6 / −4.9 |
+| no state, two votes, flat | +9.5 / −17.0 | +2.6 / −10.0 | −5.3 / −11.4 |
+
+- No choice is clearly better in all three markets. Short wins in US and DE and loses in the UK.
+- Parameter neighbourhood (correlation 24/36/60 months, trend 6/9/12/18, horizon 1/3/6/12, sign or strength; 10 settings): the state-1 slope is positive in all 10, t from 0.44 to 2.28, the plan's setting 1.88. The weakness is not a badly chosen parameter.
+
+### What to add
+
+1. **Another state.** Switch on when the policy rate or inflation is rising, not when the stock-bond correlation is positive. The correlation says whether bonds hedge; rising rates say why bonds keep falling. It could also catch the bears that came in state 0 (section 4). Any test counts in the same family, and its inputs need checking first. The difficulty is the number of cases: 9 persistent bears from 1999 on across four markets.
+2. **No state.** The 12-month vote alone (`D_12_A`, IDEA-103) is nearly the same book on the seen markets and needs no state. This is not a new hypothesis.
+
+Both were written after the results, and neither is tested.
