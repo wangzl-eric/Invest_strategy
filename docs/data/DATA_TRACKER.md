@@ -62,6 +62,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `pysystemtrade/futures_chain/pst/native` | success 2026-12-11 · rows 14,621,626, sessions 1969-12-01 → 2024-03-29 | WARN 2026-12-11 | WARN 2026-12-12 | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6, ETF-KI-7 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
+| `yfinance/estimates/earnings_watch/1d` | success 2026-12-19 · rows 3,744, 26 companies, as of 2026-12-19 | WARN 2026-12-19 | — | — |
 
 ## Open known issues (32)
 
@@ -158,6 +159,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 ### 2026-12-19
 
 - `issue` `fred/macro/global/native` **FRED-KI-OECD-2** — SPASTT01FRM661N (France share price index, OECD MEI via FRED) reads 5.646 for reference month 1982-03 between 7.475 (1982-02) and 7.210 (1982-04): -24.5% then +27.7%. A one-month V of that size in a monthly average is a suspected bad print; not confirmed against a second source. Found by G168's level checks (2026-12-19). ([ref](../../knowledge/studies/2026-12-19_eda_inflation-state-insurance/results/data_quality.json))
+- `ingest success` `yfinance/estimates/earnings_watch/1d` — rows 3,744, 26 companies, as of 2026-12-19 ([ref](../../data_lake/clean/yfinance/estimates/earnings_watch/1d/_manifests/2026-12-19T161339.json))
+- `verify WARN` `yfinance/estimates/earnings_watch/1d` — WARN: headline_usable WARN, low_avg_high WARN, avg_is_trend WARN, against_previous SKIP ([ref](../../data/verification/yfinance/estimates/earnings_watch/1d/2026-12-19/report.md))
 
 ### 2026-12-18
 
