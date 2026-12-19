@@ -19,7 +19,7 @@ written and not run: they wait for the owner's sign-off of the new series.
 - *Trace* is mixed: VR12 is higher in state 1 in US and DE, lower in the UK (1.41 vs 1.53).
 - `trend_by_state` reads the sleeve's next three months after the vote. The plan declared it descriptive because these markets were already seen; it is not a counted look and not evidence.
 - What the state adds over the 12-month vote alone (`D_12_A`, M-118) is only the state-0 premium not paid:
-  - 2.0 pp (US), 7.7 pp (DE), 4.9 pp (UK) and 1.8 pp (JP), summed over 20-60 years;
+  - 1.0 pp (US), 7.7 pp (DE), 4.9 pp (UK) and 1.8 pp (JP), summed over the whole sample, net of H1-12's own state-0 cost (1.0 pp in the US: months where the state switched midway);
   - H1-12's gain over plain correlates 0.86-0.97 with `D_12_A`'s.
 - The open risk is a bond bear in state 0. Of the 9 persistent bears from 1999 on, 5 came with the state off the whole
   time (US 2009-10, 2012-13, 2016-18; DE 2005-07; UK 2012-13). H1 took the full loss there; `D_12_A` cut 0.2-3.2 pp of it.

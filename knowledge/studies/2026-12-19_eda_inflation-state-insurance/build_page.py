@@ -167,7 +167,7 @@ def main() -> None:
                [[nm] + [pp(g[c][k]["state0"]) for c in SEEN] + [pp(g[c][k]["state1"]) for c in SEEN]
                 for k, nm in (("d12_A", "只用 12 个月 A"), ("both_A", "两票一直用 A（M-110 的月度对应）"), ("h1_2v_A", "H1 两票 A"), ("h1_12_A", "<b>H1-12 A</b>"), ("h1_12_B", "H1-12 B"))],
                "表 9 · 比不加保险多赚多少，按当月用的状态拆开（月度差相加，百分点）",
-               "读法：H1 在状态 0 等于不加保险，所以状态 0 一栏接近 0（只剩成本）。“只用 12 个月”在状态 0 付了 1.8–7.7 个百分点的保费：这就是 H1 比它多出来的全部东西。")  # fmt: skip
+               "读法：H1 在状态 0 等于不加保险，所以状态 0 一栏接近 0（只剩成本）。美国例外（−1.0）：表里按月初的状态归类，状态在月中切换的月份会留下一点差。两行状态 0 的差就是 H1 省下的保费。")  # fmt: skip
     t_vc = tbl(["市场", "H1-12：状态 1 多赚", "H1-12：每年换仓", "H1 两票：状态 1 多赚", "H1 两票：每年换仓"],
                [[NAME[c], pp(vc[c]["h1_12_A"]["state1_gain_pct"]) + " 个百分点", vc[c]["h1_12_A"]["switches_a_year"], pp(vc[c]["h1_2v_A"]["state1_gain_pct"]) + " 个百分点",
                  vc[c]["h1_2v_A"]["switches_a_year"]] for c in SEEN],
@@ -271,7 +271,7 @@ td,th{border:1px solid #ddd;padding:4px 7px;text-align:left}th{background:#f4f4f
 12 个月那票为负之后 3 个月，债券在状态 1 里平均再少赚 {abs(tr['US']['state1']['next3_after_down_minus_up_pct']):.2f}/{abs(tr['DE']['state1']['next3_after_down_minus_up_pct']):.2f}/{abs(tr['GB']['state1']['next3_after_down_minus_up_pct']):.2f} 个百分点（表 7）；
 H1-12 在状态 1 比不加保险多赚 {g['US']['h1_12_A']['state1']:+.1f}/{g['DE']['h1_12_A']['state1']:+.1f}/{g['GB']['h1_12_A']['state1']:+.1f} 个百分点（表 9）。<br>
 ② <b>状态 1 里只用 12 个月那票，三个市场都好过两票</b>（表 10），换仓也少一半以上（美国每年 {vc['US']['h1_12_A']['switches_a_year']} 次对 {vc['US']['h1_2v_A']['switches_a_year']} 次）。这和 G160 表 13 一致。<br>
-③ <b>但 H1-12 比“只用 12 个月”多出来的只有状态 0 的保费</b>：美国 {-g['US']['d12_A']['state0']:.1f}、德国 {-g['DE']['d12_A']['state0']:.1f}、英国 {-g['GB']['d12_A']['state0']:.1f}、日本 {-g['JP']['d12_A']['state0']:.1f} 个百分点（二三十年加起来）。
+③ <b>但 H1-12 比“只用 12 个月”多出来的，几乎只有状态 0 里省下的保费</b>：美国 {g['US']['h1_12_A']['state0'] - g['US']['d12_A']['state0']:.1f}、德国 {g['DE']['h1_12_A']['state0'] - g['DE']['d12_A']['state0']:.1f}、英国 {g['GB']['h1_12_A']['state0'] - g['GB']['d12_A']['state0']:.1f}、日本 {g['JP']['h1_12_A']['state0'] - g['JP']['d12_A']['state0']:.1f} 个百分点（整个样本加起来）。
 两者的收益差相关 {P['P8']['US']['d12']}/{P['P8']['DE']['d12']}/{P['P8']['GB']['d12']}（表 14）；美国每日 Calmar {usd['h1_12_A']['calmar']:.3f} 对 {usd['d12_A']['calmar']:.3f}，一样（不加保险 {usd['plain']['calmar']:.3f}）。<br>
 ④ <b>最大的风险在失败条件 1：</b>1999 年及以后开始的 {len(late)} 段债券熊市里有 {len(off)} 段，状态整段都没开（表 11：{off_txt}）。
 H1 在这几段里等于不加保险，60/40 的债券一侧分别亏 {off_loss} 个百分点；“只用 12 个月”在同样几段里分别少亏 {off_save} 个百分点。<br>
