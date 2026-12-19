@@ -1,0 +1,32 @@
+# Companies whose consensus is snapshotted every day (DATA-5, DX153): the AI capex chain, section 3 of
+# docs/plans/2026-12-19_earnings_expectations_watch_plan.md. To widen it, add one line under `companies`.
+# A company's history starts the day it is added: free sources give today's consensus only.
+# `foreign_filer`: files 6-K / 20-F with the SEC, so no 8-K and no quarterly structured data.
+version: 1
+companies:
+- {ticker: MSFT, segment: cloud}
+- {ticker: GOOGL, segment: cloud}
+- {ticker: AMZN, segment: cloud}
+- {ticker: META, segment: cloud}
+- {ticker: ORCL, segment: cloud}
+- {ticker: NVDA, segment: chips}
+- {ticker: AVGO, segment: chips}
+- {ticker: AMD, segment: chips}
+- {ticker: MU, segment: chips}
+- {ticker: MRVL, segment: chips}
+- {ticker: TSM, segment: chips, foreign_filer: true}
+- {ticker: ASML, segment: chips, foreign_filer: true}
+- {ticker: AMAT, segment: chip_equipment}
+- {ticker: LRCX, segment: chip_equipment}
+- {ticker: KLAC, segment: chip_equipment}
+- {ticker: CRWV, segment: data_centers}
+- {ticker: EQIX, segment: data_centers}
+- {ticker: DLR, segment: data_centers}
+- {ticker: VRT, segment: power_cooling}
+- {ticker: ETN, segment: power_cooling}
+- {ticker: GEV, segment: power_cooling}
+- {ticker: CEG, segment: power_cooling}
+- {ticker: VST, segment: power_cooling}
+- {ticker: ANET, segment: network_servers}
+- {ticker: DELL, segment: network_servers}
+- {ticker: SMCI, segment: network_servers}

@@ -1,0 +1,175 @@
+{
+  "dataset": "yfinance/estimates/earnings_watch/1d",
+  "run_date": "2026-12-19",
+  "status": "WARN",
+  "counts": {
+    "PASS": 13,
+    "WARN": 3,
+    "FAIL": 0,
+    "SKIP": 1
+  },
+  "checks": [
+    {
+      "level": "L0",
+      "name": "raw_sha256",
+      "status": "PASS",
+      "detail": {
+        "files": 1,
+        "changed_or_missing": []
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_from_raw",
+      "status": "PASS",
+      "detail": {
+        "rows": 3744
+      }
+    },
+    {
+      "level": "L1",
+      "name": "schema",
+      "status": "PASS",
+      "detail": {
+        "columns": 9
+      }
+    },
+    {
+      "level": "L1",
+      "name": "unique_keys",
+      "status": "PASS",
+      "detail": {
+        "duplicates": 0
+      }
+    },
+    {
+      "level": "L1",
+      "name": "as_of",
+      "status": "PASS",
+      "detail": {
+        "rows_other_day": 0,
+        "rows_fetched_other_day": 0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "companies",
+      "status": "PASS",
+      "detail": {
+        "have": 26,
+        "expected": 26,
+        "missing": []
+      }
+    },
+    {
+      "level": "L2",
+      "name": "rows_per_company",
+      "status": "PASS",
+      "detail": {
+        "each": 144,
+        "odd": {}
+      }
+    },
+    {
+      "level": "L2",
+      "name": "empty_values",
+      "status": "PASS",
+      "detail": {
+        "share": 0.0166,
+        "by_company": {
+          "AVGO": 17,
+          "DELL": 30,
+          "DLR": 15
+        }
+      }
+    },
+    {
+      "level": "L2",
+      "name": "headline_usable",
+      "status": "WARN",
+      "detail": {
+        "not_usable": [
+          "AVGO 0y eps_norm",
+          "DELL +1q eps_norm",
+          "DELL +1y eps_norm",
+          "DLR +1q eps_norm"
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "name": "counts",
+      "status": "PASS",
+      "detail": {
+        "bad": 0
+      }
+    },
+    {
+      "level": "L3",
+      "name": "ranges",
+      "status": "PASS",
+      "detail": {
+        "revenue_not_positive": [],
+        "eps_too_large": []
+      }
+    },
+    {
+      "level": "L3",
+      "name": "currency",
+      "status": "PASS",
+      "detail": {
+        "without": [],
+        "not_usd": [
+          "ASML",
+          "TSM"
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "name": "low_avg_high",
+      "status": "WARN",
+      "detail": {
+        "outside": [
+          "AVGO 0y eps_norm"
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "name": "avg_is_trend",
+      "status": "WARN",
+      "detail": {
+        "differ": [
+          "AVGO 0q eps_gaap",
+          "AVGO 0q eps_norm"
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "name": "period_ends",
+      "status": "PASS",
+      "detail": {
+        "odd": []
+      }
+    },
+    {
+      "level": "L4",
+      "name": "current_quarter",
+      "status": "PASS",
+      "detail": {
+        "ended_not_rolled": [
+          "AVGO"
+        ],
+        "over_60_days": {}
+      }
+    },
+    {
+      "level": "L5",
+      "name": "against_previous",
+      "status": "SKIP",
+      "detail": "first stored day"
+    }
+  ]
+}

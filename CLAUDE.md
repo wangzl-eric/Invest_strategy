@@ -309,6 +309,12 @@ writes `features/futures/flow_daily/cme/1d`, then `python -m alpha_research.quan
 `flow_features.read_table` (refuses ZQ, SR3, SDA). Row *t* is complete at 17:00 New York, after the cash close. Signed off WARN
 2026-12-14 (DX139) for 12 roots; ZQ, SR3, SDA not. Report: `docs/data/history/2026-12-14_cme_daily_flow_verification.md`.
 
+Daily analyst-consensus snapshot (DATA-5, DX153): `python -m alpha_research.quant_data.pipelines.ingest_earnings_estimates`,
+then `python -m alpha_research.quant_data.verify_earnings_estimates`; no model call, companies in
+`config/universe/earnings_watch.yaml`. Append-only, a missed day stays a gap. Match forecasts by `period_end`, never by
+Yahoo's period label. The scheduled job runs from its own clone (`~/PA Investment/Invest_strategy_jobs`, never edited;
+`scripts/setup_earnings_watch.sh update` after a merge that touches it). Not signed off. Guide: `docs/guides/earnings_watch.md`.
+
 ## Project Management (Notion) (MANDATORY)
 
 Goals, priorities, owner decisions and progress live in the owner's private Notion **"PA Investment —
@@ -347,6 +353,8 @@ generated from the append-only `docs/data/ledger.jsonl` — never edit either by
 
 - Ingest pipelines and verification scripts record their own events (`tracker.record_ingest` /
   `record_safely`); new pipelines and verifiers must do the same.
+- A scheduled job in the jobs clone records to a spool outside git (`DATA_TRACKER_SPOOL`);
+  `python -m alpha_research.quant_data.tracker fold` copies new spool events into the ledger, in a work branch.
 - Everything else goes through the CLI: `python -m alpha_research.quant_data.tracker
   {note,signoff,issue,vendor,resolve} <dataset> ...` (dataset = lake slug, e.g.
   `databento/futures_chain/cme/1d`). Long narratives go in `docs/data/history/` and are

@@ -130,3 +130,109 @@ def test_ref_into_the_shared_main_checkout_is_made_relative(tmp_path, monkeypatc
         )
     finally:
         paths.shared_root.cache_clear()
+
+
+# ---------------------------------------------------------------- spool and fold (DATA-5)
+
+
+@pytest.fixture
+def spool(tmp_path, monkeypatch):
+    """A job's spool; ``record`` writes there until the variable is removed."""
+    path = tmp_path / "lake" / tracker.SPOOL_DIR / "job.jsonl"
+    monkeypatch.setenv(tracker.SPOOL_ENV, str(path))
+    return path
+
+
+def _at(day, hour=1):
+    return f"2026-12-{day:02d}T{hour:02d}:00:00+00:00"
+
+
+def test_spooled_events_leave_the_ledger_alone(tmp_tracker, spool):
+    tracker.record("ingest", DS, "rows 1", status="success", when=_at(20))
+    assert not (tmp_tracker / "ledger.jsonl").exists()
+    assert not (tmp_tracker / "DATA_TRACKER.md").exists()
+    (event,) = [json.loads(x) for x in spool.read_text().splitlines()]
+    assert (event["kind"], event["summary"]) == ("ingest", "rows 1")
+
+
+def test_without_the_variable_nothing_changes(tmp_tracker):
+    event = tracker.record("ingest", DS, "rows 1", when=_at(20))
+    assert "spool_id" not in event
+    assert (tmp_tracker / "ledger.jsonl").read_text() == (
+        json.dumps(event, sort_keys=True) + "\n"
+    )
+
+
+def test_fold_keeps_every_event_and_runs_twice(tmp_tracker, spool, monkeypatch):
+    # two events alike in everything, the second included, are still two events
+    for _ in range(2):
+        tracker.record("ingest", DS, "rows 1", when=_at(20))
+    before = spool.read_bytes()
+    assert tracker.main(["fold", str(spool)]) == 0
+    assert len(tracker.read_events()) == 2 and tracker.main(["check"]) == 0
+    ledger = (tmp_tracker / "ledger.jsonl").read_bytes()
+    assert tracker.fold([spool]) == []
+    assert (tmp_tracker / "ledger.jsonl").read_bytes() == ledger
+    assert spool.read_bytes() == before
+
+    tracker.record("verify", DS, "ok", status="PASS", when=_at(21))
+    assert [e["kind"] for e in tracker.fold([spool])] == ["verify"]
+    assert len(tracker.read_events()) == 3
+
+
+def test_a_fold_on_a_dropped_branch_loses_nothing(tmp_tracker, spool):
+    tracker.record("ingest", DS, "rows 1", when=_at(20))
+    tracker.fold([spool])
+    (tmp_tracker / "ledger.jsonl").unlink()  # the branch was never merged
+    assert len(tracker.fold([spool])) == 1
+
+
+def test_a_late_fold_does_not_replace_a_newer_status(tmp_tracker, spool, monkeypatch):
+    tracker.record("verify", DS, "old", status="WARN", when=_at(20))
+    monkeypatch.delenv(tracker.SPOOL_ENV)
+    tracker.record("verify", DS, "new", status="PASS", when=_at(22))
+    tracker.fold([spool])
+    md = (tmp_tracker / "DATA_TRACKER.md").read_text()
+    assert f"| `{DS}` | — | PASS 2026-12-22 |" in md and "— old" in md
+
+
+@pytest.mark.parametrize("kind", ["signoff", "issue", "note"])
+def test_only_automatic_events_are_spooled(spool, kind):
+    with pytest.raises(ValueError):
+        tracker.record(kind, DS, "x", item_id="KI-1")
+    assert not spool.exists()
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        '{"kind": "ingest", "ts": "2026-',  # cut off while being written
+        '{"kind": "ingest", "ts": "2026-12-20", "dataset": "d"}',
+        '{"kind": "signoff", "ts": "t", "date": "d", "dataset": "d", "summary": "s", "spool_id": "1"}',
+        "[]",
+    ],
+)
+def test_a_broken_spool_folds_nothing(tmp_tracker, spool, line):
+    tracker.record("ingest", DS, "rows 1", when=_at(20))
+    with spool.open("a") as f:
+        f.write(line + "\n")
+    with pytest.raises(ValueError, match="line 2"):
+        tracker.fold([spool])
+    assert not (tmp_tracker / "ledger.jsonl").exists()
+
+
+def test_fold_finds_the_spools_of_the_shared_lake(tmp_path, spool, monkeypatch):
+    from core import paths
+
+    main = tmp_path / "main_checkout"
+    monkeypatch.setenv(paths.SHARED_ROOT_ENV, str(main))
+    paths.shared_root.cache_clear()
+    try:
+        for job in ("a", "b"):
+            path = main / "data_lake" / tracker.SPOOL_DIR / f"{job}.jsonl"
+            monkeypatch.setenv(tracker.SPOOL_ENV, str(path))
+            tracker.record("ingest", DS, job, when=_at(20))
+        assert tracker.main(["fold"]) == 0
+        assert {e["summary"] for e in tracker.read_events()} == {"a", "b"}
+    finally:
+        paths.shared_root.cache_clear()
