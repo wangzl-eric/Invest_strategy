@@ -1,4 +1,4 @@
-"""IDEA-104's two counted P7 looks (eda_plan.md §4). Written in G168, NOT RUN: they wait for the owner's data sign-off.
+"""IDEA-104's two counted P7 looks (eda_plan.md §4). RUN ONCE 2026-12-19 22:54 SGT after the owner's sign-off (DX152).
 
 The looks read only markets not seen before (look markets from results/data_quality.json: Canada, Australia, France,
 Sweden; the Netherlands and Switzerland dropped out under the plan's rule). They are recorded only through
@@ -15,7 +15,7 @@ Construction (plan §4), reference month m:
 - L(m) = sign(sum_{k=0..11} log(1 + r_bd(m-k)))
 - score panel: the row for month m+1 carries L(m); P7-1 keeps it where I(m) = 1, P7-2 where I(m) = 0
 - returns panel: r_bd by reference month; horizon 3 rows, so the forward return is months m+2..m+4
-- a month with a bad print (owner's decision pending; plan: treated as missing) blanks every value that uses it
+- a month with a bad print (owner's decision DX152: treated as missing) blanks every value that uses it
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ MARKETS = {
     "FR": ("IRLTLT01FRM156N", "IR3TIB01FRM156N", "SPASTT01FRM661N"),
     "SE": ("IRLTLT01SEM156N", "IR3TIB01SEM156N", "SPASTT01SEM661N"),
 }
-# treated as missing, as proposed to the owner; set to what the owner decides at the sign-off, before the looks run
+# treated as missing: the owner's decision with the data sign-off (DX152)
 BAD_PRINTS = {
     "IR3TIB01AUM156N": [
         "1969-11"
