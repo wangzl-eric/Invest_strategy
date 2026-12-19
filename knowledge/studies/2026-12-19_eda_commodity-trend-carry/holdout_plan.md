@@ -1,7 +1,11 @@
 # Holdout plan: trend plus carry against long-only commodities, 2022 onward, one run (IDEA-105, goal G171)
 
 <!-- 2026-12-19: created by researcher session spare-4 (lead goal G171). Design only: nothing here has been run. Sections 1
-to 5 were committed before the power was computed (section 6), and no price or return after 2021-12-31 has been read. -->
+to 5 were committed before the power was computed (e0778d3c; the one later change, a count, is marked in section 4), and no
+price or return after 2021-12-31 has been read for this design. -->
+
+**Result of the design: do not run it.** The chance to pass is **5.8%** on 2022-01 to 2026-09 (4.5% to 2025-09), under the 10%
+line (DX130). Section 6 has the numbers, section 7 the recommendation.
 
 **What is tested.** In the months a stock-bond book loses, does a commodity sleeve held by trend plus carry (TC) beat the
 same sleeve held long-only (LO), on years neither the idea nor its EDA used? The EDA says yes on 1994-2011: +1.15% a month,
@@ -77,7 +81,8 @@ is merged. It is not merged.
 
 ## 4. Count
 
-`n_trials` 21: the 20 specs in `ts_momentum` on 2026-12-19, this card's three looks among them, and this one. Reads of the same
+`n_trials` 19: the 18 specs in `ts_momentum` on 2026-12-19 (corrected after the commit from a hand count of 20; the
+level was always computed from the ledger), this card's three looks among them, and this one. Reads of the same
 rule so far, none of them new evidence: G161's observation on CME 2011-2021, the EDA's rule (read twice, because of the label
 fix), and the CME years seen beside it.
 
@@ -93,3 +98,52 @@ fix), and the CME years seen beside it.
 
 The recorded pass probability is the **smaller** of two numbers: the power if the prior is exactly right, and the power averaged
 over its error. Fixed before either was computed.
+
+## 6. Power: 5.8%, under the line
+
+Computed after sections 1 to 5 were committed ([`holdout_power.py`](holdout_power.py), [results](holdout_power.json)): 3,000
+simulated histories, drawn in blocks from the EDA's months with the mean reset. In the family of 19, the adjusted 0.067 means a
+raw p of at most 0.035.
+
+| true mean of $D$ in down months | 57 months, both legs | full leg only | 45 months, both legs | both legs at the EDA's 0.10 (57 months) |
+|---|---|---|---|---|
+| 0 (a false pass) | 2.2% | 3.4% | 1.8% | 6.1% |
+| **+0.57% (the prior)** | **5.8%** | 9.4% | **4.5%** | 14.9% |
+| averaged over the prior's error | 8.5% | 12.4% | 5.8% | 17.2% |
+| +1.15% (the EDA's number, not shrunk) | 15.5% | 22.1% | 12.5% | 29.7% |
+
+- **Recorded: 5.8%** ([prior.json](prior.json)), the smaller of 5.8% and 8.5%. Both are under 10%, so the choice between them does
+  not matter. A second run with another seed gave 5.2% and 7.3%.
+- **What does matter: the level and the shrinkage.** At the EDA's own level, 0.10 unadjusted, the chance would be 14.9%. With the
+  EDA's number taken whole it would be 15.5%. I do not propose either: the first loosens the standing gate, the second
+  ignores that the idea was chosen after G161 had shown the pattern.
+- **Why so low.** In a down month $D$ swings by 4 to 5.5% either way, and about 19 such months are expected (15 without 2022).
+  The mean of 19 is known to about ±1.1%: an effect of +0.57% is half of one standard error.
+- **A fail would say little.** With the effect real at the prior's size, the test fails 94 times in 100.
+
+**How long a sample would do** (added after the first result, [`holdout_length.py`](holdout_length.py)):
+
+| months | 57 | 83 | 120 | 180 | 240 | 360 |
+|---|---|---|---|---|---|---|
+| years | 4.8 | 6.9 | 10 | 15 | 20 | 30 |
+| chance to pass at the prior | 5.2% | 8.0% | 9.6% | 14.2% | 18.4% | 25.8% |
+
+A little over ten years from 2022 are needed to reach 10%, that is until 2032 or later.
+
+**The screen path does not rescue it.** A `signal.yaml` on 2022-01 to 2025-09 with half of look P7-3's strength would clear the
+adjusted p about 14% of the time (normal approximation: t 3.15, halved, times $\sqrt{45/207}$). The spanning alpha (t 1.645) and the
+non-overlapping t must clear too, so 14% is an upper bound, and it would be a test of another claim.
+
+## 7. Recommendation
+
+1. **Do not run it, and leave 2022 onward closed for this idea.** A run at 5.8% would use up the only unread years and
+   most likely return a fail that proves nothing.
+2. **Keep TC as a candidate form of the commodity sleeve on the EDA's evidence, marked unconfirmed**, for when a base book on one
+   vendor is next designed (DX146).
+3. **One way to more evidence, the lead's call.** Test it as part of a whole book, not alone. G127's 1970-1992 years are on the
+   EDA's vendor. If the commodity sleeve of that design is still open, TC is a candidate; that has to be settled before those
+   years are read. TC alone on 1986-1992 does not help: about 83 months have two roots in every class, 8.0%.
+4. If the test is ever run, the design is ready. `holdout.py --check` gives back G163's saved CME curves to within 5e-8 a day, on
+   data to 2021. `--go` has never been started, its refusal included: that is read from the code, not tried. With the 5 bp cost
+   floor the seen years read +2.33% a month in down months instead of +2.36%, and +2.27% at twice the cost, so costs do not
+   decide this question.

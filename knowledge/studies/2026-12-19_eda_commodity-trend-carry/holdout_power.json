@@ -1,0 +1,168 @@
+{
+ "family": "ts_momentum",
+ "family_specs_before": 18,
+ "bh_max": 0.067,
+ "raw_level": 0.0352,
+ "prior_mean_down": 0.005735,
+ "prior_se": 0.00457,
+ "sims": 3000,
+ "draws": 2000,
+ "samples": {
+  "pst": {
+   "months": 206,
+   "down_share": 0.393,
+   "sd_down": 0.0419
+  },
+  "cme": {
+   "months": 125,
+   "down_share": 0.272,
+   "sd_down": 0.0551
+  }
+ },
+ "57 months": {
+  "mean D in down months +0.000%": {
+   "rule": 0.022,
+   "full_only": 0.034,
+   "eda_0.10": 0.061,
+   "down_months": 19.0,
+   "down_months_without_2022": 15.0
+  },
+  "mean D in down months +0.250%": {
+   "rule": 0.04,
+   "full_only": 0.063,
+   "eda_0.10": 0.102,
+   "down_months": 19.0,
+   "down_months_without_2022": 15.0
+  },
+  "mean D in down months +0.500%": {
+   "rule": 0.048,
+   "full_only": 0.077,
+   "eda_0.10": 0.132,
+   "down_months": 19.0,
+   "down_months_without_2022": 15.0
+  },
+  "mean D in down months +0.574%": {
+   "rule": 0.058,
+   "full_only": 0.094,
+   "eda_0.10": 0.149,
+   "down_months": 19.0,
+   "down_months_without_2022": 15.0
+  },
+  "mean D in down months +0.750%": {
+   "rule": 0.066,
+   "full_only": 0.112,
+   "eda_0.10": 0.173,
+   "down_months": 19.0,
+   "down_months_without_2022": 15.0
+  },
+  "mean D in down months +1.000%": {
+   "rule": 0.109,
+   "full_only": 0.165,
+   "eda_0.10": 0.242,
+   "down_months": 19.0,
+   "down_months_without_2022": 15.0
+  },
+  "mean D in down months +1.147%": {
+   "rule": 0.155,
+   "full_only": 0.221,
+   "eda_0.10": 0.297,
+   "down_months": 19.0,
+   "down_months_without_2022": 15.0
+  },
+  "mean D in down months +1.500%": {
+   "rule": 0.243,
+   "full_only": 0.339,
+   "eda_0.10": 0.432,
+   "down_months": 19.0,
+   "down_months_without_2022": 15.0
+  },
+  "averaged over the prior's error": {
+   "rule": 0.085,
+   "full_only": 0.124,
+   "eda_0.10": 0.172,
+   "down_months": 19.0,
+   "down_months_without_2022": 15.0
+  },
+  "point prior, 2022 with two thirds down months (assumption)": {
+   "rule": 0.053,
+   "full_only": 0.101,
+   "eda_0.10": 0.137,
+   "down_months": 23.0,
+   "down_months_without_2022": 15.0
+  },
+  "RECORDED": 0.058
+ },
+ "45 months": {
+  "mean D in down months +0.000%": {
+   "rule": 0.018,
+   "full_only": 0.036,
+   "eda_0.10": 0.063,
+   "down_months": 15.0,
+   "down_months_without_2022": 11.0
+  },
+  "mean D in down months +0.250%": {
+   "rule": 0.031,
+   "full_only": 0.052,
+   "eda_0.10": 0.085,
+   "down_months": 15.0,
+   "down_months_without_2022": 11.0
+  },
+  "mean D in down months +0.500%": {
+   "rule": 0.047,
+   "full_only": 0.079,
+   "eda_0.10": 0.119,
+   "down_months": 15.0,
+   "down_months_without_2022": 11.0
+  },
+  "mean D in down months +0.574%": {
+   "rule": 0.045,
+   "full_only": 0.082,
+   "eda_0.10": 0.117,
+   "down_months": 15.0,
+   "down_months_without_2022": 11.0
+  },
+  "mean D in down months +0.750%": {
+   "rule": 0.063,
+   "full_only": 0.11,
+   "eda_0.10": 0.164,
+   "down_months": 15.0,
+   "down_months_without_2022": 11.0
+  },
+  "mean D in down months +1.000%": {
+   "rule": 0.101,
+   "full_only": 0.164,
+   "eda_0.10": 0.213,
+   "down_months": 15.0,
+   "down_months_without_2022": 11.0
+  },
+  "mean D in down months +1.147%": {
+   "rule": 0.125,
+   "full_only": 0.204,
+   "eda_0.10": 0.26,
+   "down_months": 15.0,
+   "down_months_without_2022": 11.0
+  },
+  "mean D in down months +1.500%": {
+   "rule": 0.198,
+   "full_only": 0.296,
+   "eda_0.10": 0.36,
+   "down_months": 15.0,
+   "down_months_without_2022": 11.0
+  },
+  "averaged over the prior's error": {
+   "rule": 0.058,
+   "full_only": 0.093,
+   "eda_0.10": 0.136,
+   "down_months": 15.0,
+   "down_months_without_2022": 11.0
+  },
+  "point prior, 2022 with two thirds down months (assumption)": {
+   "rule": 0.053,
+   "full_only": 0.114,
+   "eda_0.10": 0.126,
+   "down_months": 19.0,
+   "down_months_without_2022": 11.0
+  },
+  "RECORDED": 0.045
+ }
+}

@@ -1,4 +1,5 @@
 # 2026-12-19: created by researcher session spare-4 (lead goal G171). DRAFT of one counted test, NOT RUN. Read by holdout.py.
+# DO NOT RUN as drafted: prior.json beside this file puts the chance to pass at 5.8%; the line is 10% (DX130).
 # Why this is not a signal.yaml, condition.yaml or pool manifest: holdout_plan.md, section 2. A change is a new spec.
 spec_id: commodity_trend_carry_vs_long_only_idea105
 idea_ids: [IDEA-105]
@@ -26,7 +27,7 @@ rule:
   legs: [full, without_2022]
   excluded_year: 2022             # a pass carried by 2022 alone is no pass (lead, 2026-12-19)
   min_down_months_without_2022: 8 # fewer: CANNOT TELL, never PASS
-n_trials: 21                      # ts_momentum's 20 ledger specs (this card's 3 looks among them) and this one
+n_trials: 19                      # ts_momentum's 18 ledger specs (this card's 3 looks among them) and this one
 thesis:
   rationale: >-
     Producers hedge by selling futures and pay the buyer through backwardation; supply adjusts slowly, so prices trend

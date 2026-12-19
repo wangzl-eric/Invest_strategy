@@ -6,8 +6,8 @@ Fixed here, before the first run:
 
 * RULE: mean of D = TC - LO in the 60/40 proxy's down months; one-sided circular block bootstrap (block 6, 2,000 draws),
   the EDA's statistic. Pass = both legs, the full window AND the window without 2022, at the same level.
-* LEVEL: the standing screen gate, BH-adjusted p <= 0.067 in family ts_momentum (20 ledger specs on 2026-12-19, this is the
-  21st). ``raw_level`` turns it into a raw p. The EDA's 0.10 is shown beside it and is not the rule.
+* LEVEL: the standing screen gate, BH-adjusted p <= 0.067 in family ts_momentum (18 ledger specs on 2026-12-19, this is the
+  19th; a hand count of 20 stood here before the run, which reads the ledger itself). ``raw_level`` turns it into a raw p. The EDA's 0.10 is shown beside it and is not the rule.
 * PRIOR for the mean of D in down months: half the EDA's +1.147% a month = +0.574%. Standard error 0.457%, read from the EDA's
   own p (0.006, z 2.51).
 * RECORDED pass probability: the SMALLER of (a) power at the point prior and (b) power averaged over the prior's error.
