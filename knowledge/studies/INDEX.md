@@ -88,7 +88,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: In the months a stock-bond book loses, does a commodity sleeve held by trend plus carry beat the same sleeve held long-only, on data unread for this question?
 - **Verdict**: recommend spec (pre-registered rule passes: TC - LO in the 60/40 proxy's down months +1.15%/month p 0.006, without 2008 p 0.019, 1993-2005 p 0.010); lead decision pending
-- **Next step**: lead decision (DX54); a spec needs the base book on one vendor (DX146) and the universe question REDWHEAT/OAT
+- **Next step**: G171: the counted test on CME 2022-01..2026-09 is designed (holdout_plan.md) and not run: 5.8% chance to pass, under the 10% line; lead 2026-12-19: not run, 2022 onward stays closed; TC is an unconfirmed candidate for the next base-book design (v2), not for G127
 
 | Input | From | Check |
 |---|---|---|
