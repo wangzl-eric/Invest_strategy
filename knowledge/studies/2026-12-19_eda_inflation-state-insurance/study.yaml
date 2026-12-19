@@ -2,7 +2,7 @@ id: 2026-12-19_eda_inflation-state-insurance
 date: 2026-12-19
 title: "EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)"
 question: "Does the IDEA-104 mechanism hold up in the data, link by link?"
-status: active
+status: complete
 kind: eda
 card: IDEA-104
 data_cutoff: 2021-12-31
@@ -13,11 +13,15 @@ inputs:
   - name: Ken French daily US market excess return (Mkt-RF)
     dataset: ken_french/factors/us/native
     check: spot-checked
-  - name: FRED / OECD MEI monthly for DE, GB, JP (G160) and CA, AU, FR, SE, CH (G168; NL long yield not on FRED)
+  - name: FRED / OECD MEI monthly for CA, AU, FR, SE, CH (G168; NL long yield not on FRED)
+    dataset: fred/macro/global/native
+    check: signed-off
+    note: "owner sign-off 2026-12-19, WARN (DX152); AU 3-month rate 1969-11 and FR share index 1982-03 treated as missing; monthly averages, share prices without dividends"
+  - name: FRED / OECD MEI monthly for DE, GB, JP (G160)
     dataset: fred/macro/global/native
     check: unverified
-    note: "sandbox only until the owner signs off (data_validation.md: WARN, AU 3-month rate 1969-11 = 0.00, FR share index 1982-03 suspected); monthly averages, share prices without dividends"
+    note: "sandbox only until the owner signs off (DX152 does not cover these 8 series); monthly averages, share prices without dividends"
 report: inflation_state_eda.html
 ideas: [IDEA-104]
-verdict: ""
-next_step: "owner signs off the 15 new series (WARN, data_validation.md) and decides whether AU 1969-11 and FR 1982-03 count as missing; then the two P7 looks once (p7_looks.py), recommendation by plan §5"
+verdict: "narrow: on CA, AU, FR, SE the 12-month vote predicts bonds in the positive-correlation state only weakly (P7-1 t 1.03; P7-2 t -0.87); no spec"
+next_step: "lead decides what narrow means; proposal: keep the card, no spec and no further trial; a rising-policy-rate or inflation state would be a new card"

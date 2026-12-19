@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
-| [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | active | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
+| [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | complete | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103), [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: why volatility-targeted HC is weaker than the unscaled hedged credit pair (IDEA-100, 2003-2021)](2026-12-19_sandbox_credit-vol-scaling/) | 2026-12-19 | complete | 2021-12-31 | [vol_scaling.html](2026-12-19_sandbox_credit-vol-scaling/vol_scaling.html) | [IDEA-100](../reports/IDEAS.md#idea-100) |
 | [Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-19_sandbox_triple-barrier-insurance/) | 2026-12-19 | complete | 2021-12-31 | [triple_barrier.html](2026-12-19_sandbox_triple-barrier-insurance/triple_barrier.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
@@ -99,17 +99,18 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)
 
-`2026-12-19_eda_inflation-state-insurance` · active · data to 2021-12-31
+`2026-12-19_eda_inflation-state-insurance` · complete · data to 2021-12-31
 
 - **Question**: Does the IDEA-104 mechanism hold up in the data, link by link?
-- **Verdict**: —
-- **Next step**: owner signs off the 15 new series (WARN, data_validation.md) and decides whether AU 1969-11 and FR 1982-03 count as missing; then the two P7 looks once (p7_looks.py), recommendation by plan §5
+- **Verdict**: narrow: on CA, AU, FR, SE the 12-month vote predicts bonds in the positive-correlation state only weakly (P7-1 t 1.03; P7-2 t -0.87); no spec
+- **Next step**: lead decides what narrow means; proposal: keep the card, no spec and no further trial; a rising-policy-rate or inflation state would be a new card
 
 | Input | From | Check |
 |---|---|---|
 | FRED DGS10, DGS5, DTB3 (point in time) | lake `fred/macro/global/native` | signed-off |
 | Ken French daily US market excess return (Mkt-RF) | lake `ken_french/factors/us/native` | spot-checked |
-| FRED / OECD MEI monthly for DE, GB, JP (G160) and CA, AU, FR, SE, CH (G168; NL long yield not on FRED) | lake `fred/macro/global/native` | unverified — sandbox only until the owner signs off (data_validation.md: WARN, AU 3-month rate 1969-11 = 0.00, FR share index 1982-03 suspected); monthly averages, share prices without dividends |
+| FRED / OECD MEI monthly for CA, AU, FR, SE, CH (G168; NL long yield not on FRED) | lake `fred/macro/global/native` | signed-off — owner sign-off 2026-12-19, WARN (DX152); AU 3-month rate 1969-11 and FR share index 1982-03 treated as missing; monthly averages, share prices without dividends |
+| FRED / OECD MEI monthly for DE, GB, JP (G160) | lake `fred/macro/global/native` | unverified — sandbox only until the owner signs off (DX152 does not cover these 8 series); monthly averages, share prices without dividends |
 
 ## Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)
 

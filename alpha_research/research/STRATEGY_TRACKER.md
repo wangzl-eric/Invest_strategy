@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 counted P7 looks (t 1.03 state 1, t -0.87 state 0) and failure review: narrow, no spec
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 EDA: description on seen markets (chain mixed, state adds little over the 12-month vote); P7 looks on CA/AU/FR/SE written, wait for the owner's data sign-off
 # 2026-12-19: RF-TEAM G169 (researcher session rf-team-g162-credit-hedge) — IDEA-100 volatility-scaling sandbox: leverage in calm, not the estimator; proposes frozen unscaled pair V0 for one 2022+ run
 # 2026-12-19: RF-TEAM G163 (researcher session spare-4) — IDEA-105 EDA: commodity trend plus carry vs long-only on pysystemtrade 1994-2011; pre-registered rule passes (p 0.006, without 2008 p 0.019); recommend spec
@@ -4835,6 +4836,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Correction (same day, before the lead's decision, while adding the owner's notation tables): the 60/40 join was inner and dropped stock returns on bond-market holidays (e.g. 2008-10-13 +11.4%). With each market at 0 on its own holidays: plain −41.1% / Calmar 0.112, A −39.0% / 0.114, B −40.3% / 0.115, so condition 1 now holds and the fixed rule says spec (insurance module candidate), a thin pass (one drawdown, one lookback, worse 1982-2021). hedge_lost_in_bears also re-dated (corr 0.095 in bears vs 0.005). eda.md now written by write_eda.py; notation (符号说明) tables under every formula on the G156 and G157 pages.
 - Lead decision (lead, 2026-12-16, DX54): thin pass by the pre-set rule, but not spec — parked as the baseline for G160. The 2022+ holdout cannot inform an insurance claim (plan, before data); the owner's direction: insurance bought only when a state signal says a bond bear is likely ("有 exposure 不算是保险，我们得有个信号能告诉我们什么时候应该买保险"), the state defined from the economic literature and fixed before data, tested on the US and on other countries' FRED long yields. Models stay status tested.
 - Status: COMPLETE (parked, baseline for G160)
+
+### 2026-12-19 — RF-TEAM G168: IDEA-104 counted P7 looks and failure review (recommendation: narrow)
+- Owner sign-off of the 15 OECD series recorded first (DX152, WARN; AU 1969-11 and FR 1982-03 missing). Then the two looks, once each, on CA, AU, FR, SE, to 2021-12-31 (ledger 77, 78): P7-1 (state 1) slope +0.225 pp per vote, t 1.03, BH p 0.26; P7-2 (state 0) -0.179, t -0.87. The plan's rule: 1.0 <= t < 1.65 is narrow, no spec.
+- Failure review (G132), seen markets only, sandbox: the state-1 slope is +0.51 (t 1.81) to 1981 and -0.09 (t -0.35) from 1982; 18 of 29 exits right before 1982, 12 of 41 after. The correlation state may only stand for the rising-yield decades (split chosen after the results, era gap t about 1.6). P7-1 had a 54% chance of t >= 1.65 at the seen-market size.
+- Proposed next, untested: a rising-policy-rate or inflation state as a new card; no further trial on IDEA-104 as written.
+- Files: knowledge/studies/2026-12-19_eda_inflation-state-insurance/ (p7_looks.json, failure_review.py, results/failure_review.json, eda.md, page), knowledge/reports/IDEAS.md, docs/data/ledger.jsonl, docs/data/DATA_TRACKER.md, knowledge/studies/INDEX.md
+- Status: COMPLETE (PR open, not merged; lead decision pending)
 
 ### 2026-12-19 — RF-TEAM G168: IDEA-104 EDA (train sandbox to 2021-12-31; P7 looks wait for the owner's data sign-off)
 - Plan 31777b17 (02:59 SGT) pushed before any data run. Lead's go for the design and the ingest; the counted looks wait for the owner's sign-off of the new series.
