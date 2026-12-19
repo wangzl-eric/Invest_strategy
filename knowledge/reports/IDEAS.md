@@ -174,6 +174,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [098](#idea-098) | `signal` | **bond-carry-and-trend-across-countries-duration-neutral** | 4 | 3 | 4 | **11** |
 | [099](#idea-099) | `signal` | **easing-state-steepener-3m10y** | 4 | 3 | 4 | **11** |
 | [103](#idea-103) | `risk` | **duration-trend-as-insurance-against-persistent-bond-bears** | 3 | 3 | 5 | **11** |
+| [105](#idea-105) | `signal` | **commodity-sleeve-trend-plus-carry-instead-of-long-only** | 4 | 3 | 4 | **11** |
 | [101](#idea-101) | `signal` | **duration-direction-long-or-short-trend-and-policy-path** | 3 | 3 | 4 | **10** |
 | [104](#idea-104) | `risk` | **duration-insurance-only-in-the-inflation-state** | 3 | 3 | 4 | **10** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
@@ -2047,7 +2048,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *inspired by:* 来源：研究简报 （补记）
 *applies to:* Single-commodity ETFs that hold futures — USO, UNG, GLD, SLV, CPER here, each read off its own CME futures curve; the same read for any futures-backed commodity sleeve.
 <!-- edges -->
-*related:* [IDEA-049](#idea-049) the same carry logic on the Treasury curve · [IDEA-040](#idea-040) positioning, the flow side of the same market · [IDEA-054](#idea-054) what the oil price does to equities · [IDEA-055](#idea-055) oil exposure across equity markets · [IDEA-060](#idea-060) the time-series form: each curve's own state as a gate on a book's commodity sleeve · [IDEA-061](#idea-061) the hedger read from positions rather than from the curve · [IDEA-065](#idea-065) the one-year drift between two contract months of the same curves, ranked across commodity futures · [IDEA-067](#idea-067) the same carry on futures, across four asset classes · [IDEA-073](#idea-073) the hedging-pressure rank whose redundancy row reads it against this curve carry · [IDEA-083](#idea-083) carry read from the funds' own distribution yields, ranked inside five non-commodity classes; commodities are left out for the reason this card shows
+*related:* [IDEA-049](#idea-049) the same carry logic on the Treasury curve · [IDEA-040](#idea-040) positioning, the flow side of the same market · [IDEA-054](#idea-054) what the oil price does to equities · [IDEA-055](#idea-055) oil exposure across equity markets · [IDEA-060](#idea-060) the time-series form: each curve's own state as a gate on a book's commodity sleeve · [IDEA-061](#idea-061) the hedger read from positions rather than from the curve · [IDEA-065](#idea-065) the one-year drift between two contract months of the same curves, ranked across commodity futures · [IDEA-067](#idea-067) the same carry on futures, across four asset classes · [IDEA-073](#idea-073) the hedging-pressure rank whose redundancy row reads it against this curve carry · [IDEA-083](#idea-083) carry read from the funds' own distribution yields, ranked inside five non-commodity classes; commodities are left out for the reason this card shows · [IDEA-105](#idea-105) commodity carry and trend read from the futures curve, against a long-only sleeve
 *card:* tradable via `etf` · evidence `novel` · family `carry` · data `in_lake` · role `alpha`
 *sketch:* annualised front-to-next log carry of each underlying CME curve (CL→USO, NG→UNG, GC→GLD, SI→SLV, HG→CPER; lake `futures_curve`) → cross-sectional rank across the five ETFs; 21-session horizon, monthly rebalance
 *screen:* 2026-11-08 · **FAIL** · [`commodity_carry_xs_idea053`](../../alpha_research/research/signals/commodity_carry_xs_idea053/signal.yaml) · spec `b2237c6708d3` · RANK_IC 0.003 (NW t 0.10, BH p 1.0); loses to inverse_vol, momentum_12_1
@@ -3658,7 +3659,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 *inspired by:* [IDEA-095](#idea-095) · M-010 · M-030 · 来源：负责人的方向、平台研究、研究计划 （补记）
 *applies to:* the base book's 18 ETFs in six premia (stocks; Treasuries; TIP; credit; commodities; gold and silver) and its three rules (the trend cut, the credit-to-Treasuries switch on a deep VIX-curve inversion, the drawdown tiers), each as a daily return stream at a stated unit of risk, combined later by an allocator with the book's limits as constraints.
 <!-- edges -->
-*related:* [IDEA-095](#idea-095) the source book: the G137 candidate this card must rebuild, closed FAIL · [IDEA-049](#idea-049) the base book of documented premia whose sleeves are the return modules here · [IDEA-037](#idea-037) the trend gate, here one module, written as timing only · [IDEA-094](#idea-094) the credit-to-Treasuries switch, here the STRESS module acting on credit after the trend score · [IDEA-097](#idea-097) a DV01-neutral steepener proposed to replace the TERM module · [IDEA-099](#idea-099) an easing-state steepener that could stand in for part of the TERM module · [IDEA-100](#idea-100) a duration-hedged credit spread proposed to replace the DURATION module · [IDEA-101](#idea-101) sets the DURATION family's sign, long or short · [IDEA-102](#idea-102) a managed-futures line beside the base book, able to be short
+*related:* [IDEA-095](#idea-095) the source book: the G137 candidate this card must rebuild, closed FAIL · [IDEA-049](#idea-049) the base book of documented premia whose sleeves are the return modules here · [IDEA-037](#idea-037) the trend gate, here one module, written as timing only · [IDEA-094](#idea-094) the credit-to-Treasuries switch, here the STRESS module acting on credit after the trend score · [IDEA-097](#idea-097) a DV01-neutral steepener proposed to replace the TERM module · [IDEA-099](#idea-099) an easing-state steepener that could stand in for part of the TERM module · [IDEA-100](#idea-100) a duration-hedged credit spread proposed to replace the DURATION module · [IDEA-101](#idea-101) sets the DURATION family's sign, long or short · [IDEA-102](#idea-102) a managed-futures line beside the base book, able to be short · [IDEA-105](#idea-105) the commodity module held long or short by trend and carry, instead of long only
 *card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* six inverse-vol premia sleeves held at their average trend score + TREND as timing only + STRESS on scored credit + DD on the combined NAV, each a daily stream at 10% volatility over the training years → an allocator (design after G140) weights them under the 25% per-ETF and 1.5x gross limits → monthly ETF targets, next-open fills; first test: the same rebuild of both books at daily R² ≥ 0.90
 *sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only, every run logged in the [log](../studies/2026-12-16_eda_signal-decomposition/sandbox_log.jsonl), neither looks nor trials · goal G141: [plan](../studies/2026-12-16_eda_signal-decomposition/eda_plan.md) committed before any data run (`405a6601`), [page in Chinese](../studies/2026-12-16_eda_signal-decomposition/signals.html)
@@ -4067,7 +4068,7 @@ Written by researcher session spare-4 before any price was read.
 The data are listed in [the inventory](../studies/2026-12-16_cta_start/data_inventory.md). The book would sit beside the
 base book as its own line, not inside it.
 <!-- edges -->
-*related:* [IDEA-098](#idea-098) carry and trend across countries' bond futures, one class of this book · [IDEA-067](#idea-067) carry ranked across futures classes, the cross-sectional cousin of this carry leg · [IDEA-096](#idea-096) the long-only base book this line would diversify
+*related:* [IDEA-098](#idea-098) carry and trend across countries' bond futures, one class of this book · [IDEA-067](#idea-067) carry ranked across futures classes, the cross-sectional cousin of this carry leg · [IDEA-096](#idea-096) the long-only base book this line would diversify · [IDEA-105](#idea-105) its commodity sub-book against a long-only sleeve on the same futures, the observation of G161 §2c
 *card:* tradable via `futures` · evidence `documented` · family `ts_momentum` · data `in_lake` · role `alpha`
 *sketch:* on CME settles only (43 roots, chain ranks 1 and 2), the book is built daily, its rules fixed before any data:
 - **Trend:** per instrument, three EWMAC forecasts (16/64, 32/128 and 64/256 sessions) on back-adjusted prices, each divided by the price volatility (EW span 35), times Carver's fixed scalars 7.5, 5.3 and 3.75, capped at ±20.
@@ -4222,3 +4223,67 @@ Published:
 **To test later.**
 1. The EDA plan (DX42/DX106) before any spec. It sets out the chain (who → pressure → trace → returns), the state's switch dates in every market, and the 12-month-vote-alone vs both-votes comparison inside the positive state. It also writes down a power estimate on the few episodes.
 2. Only then a frozen spec, and one 2022+ run on the owner's word, read with the caveat above.
+
+<a id="idea-105"></a>
+### IDEA-105 · commodity-sleeve-trend-plus-carry-instead-of-long-only
+
+`signal` · **status: unvalidated** · **11/15**
+*source:* observed in G161 (CTA EDA, #338), not tested. Assigned by the lead as goal G163 on 2026-12-19. In G161's training years (2011-08..2021-12), the CTA's commodity sub-book (M-109, CME settles) made 0.00% a month with Sharpe 0.00, −0.52% a month in R1's 56 down months, and +34.1% in the 2014-06..2016-02 oil collapse. The base book's long-only commodity module (M-063, ETFs, scaled to 10%) made −0.44% a month with Sharpe −0.39, −1.77% in those down months, and −34.1% in the collapse. Those numbers come from two vendors read side by side, so this card restates them as the observation and not as evidence. Written by researcher session spare-4 before any price of the test window was read.
+
+Published basis:
+- Erb and Harvey (2006), "The Strategic and Tactical Value of Commodity Futures";
+- Gorton, Hayashi and Rouwenhorst (2013), "The Fundamentals of Commodity Futures Returns";
+- Szymanowska, de Roon, Nijman and van den Goorbergh (2014), "An Anatomy of Commodity Futures Risk Premia";
+- Moskowitz, Ooi and Pedersen (2012), "Time Series Momentum";
+- Koijen, Moskowitz, Pedersen and Vrugt (2018), "Carry";
+- Mou (2011), "Limits to Arbitrage and Commodity Index Investment: Front-Running the Goldman Roll".
+*inspired by:* M-109 · M-063 · M-106 · 来源：平台研究
+*applies to:* the base book's commodity module (M-063: crude, copper, agriculture, broad commodity). The commodity
+futures it stands for (energy, metals, grains and livestock) are held long or short by trend and carry, instead of long
+only. Tested on one vendor's futures from end to end (DX146). The vendor and window are fixed in the EDA plan. The
+ETF module itself is never spliced into the test.
+<!-- edges -->
+*related:* [IDEA-102](#idea-102) the parent observation: the CTA's commodity sub-book against the base book's commodity module (G161 §2c) · [IDEA-096](#idea-096) the modular base book whose commodity module this would replace · [IDEA-053](#idea-053) commodity carry ranked on five ETFs, which failed: the same premium read without the futures curve
+*card:* tradable via `futures` · evidence `documented` · family `ts_momentum` · data `in_lake` · role `alpha`
+*sketch:* the commodity roots of one vendor's futures, in three classes (energy, metals, agriculture), each class at equal risk and each root at equal risk inside its class. Two arms with the same roots, risk budget, costs and 10% ex-ante scaling:
+- **LO, long-only:** every forecast is fixed at +10, so each root is held long at constant risk. This is the futures form of the base book's module.
+- **TC, trend plus carry:** G161's combined forecast $F = 1.2\,(0.6\,F^{trend} + 0.4\,F^{carry})$, capped at ±20, long or short.
+
+The card is judged on $D = TC - LO$, by the rule in the EDA plan.
+*sandbox:* 2026-12-19 · `confirmation: holdout_only` (DX136) · data to 2021 only · goal G163
+*eda:* 2026-12-19 · [EDA plan](../studies/2026-12-19_eda_commodity-trend-carry/eda_plan.md) committed and pushed before any data run (G163). The rule runs on pysystemtrade alone, 1993-01..2011-05: data unread for this question, with 1970-1992 reserved for G127. A pass carried by 2008 alone is no pass. CME 2011-06..2021-12 is reported apart as the window G161 saw · run 2026-12-19: rule **passes** on both legs, TC − LO in the proxy's 82 down months +1.15%/month (p 0.006), +0.94% without 2008 (p 0.019), +1.35% on 1993-2005 (p 0.010); looks P7-1/2/3 t 2.48 / 2.14 / 3.15 (ledger 74-76); a hedge shape (LO's equity beta removed), not a premium: whole-window D +0.15%/month, max drawdown −12.5% vs −31.7% · [EDA](../studies/2026-12-19_eda_commodity-trend-carry/eda.md) · recommend spec, lead decision pending
+
+**Statement.** A long-only commodity sleeve earns the average roll yield plus spot drift. In years of contango, such as
+2014-2020, that is negative: the holder pays the roll, and falls with every supply glut. A sleeve that follows each
+commodity's trend and tilts to its roll yield keeps the same risk budget. It can be short a market in contango and in a
+downtrend, which is when the long-only sleeve loses most. It should therefore lose less in the base book's bad months
+and earn the premia the long-only sleeve gives away.
+
+**Thesis.**
+- *Economic rationale:* producers hedge by selling futures and pay the buyer a premium for it, which shows up as backwardation (Keynes and Hicks; Gorton, Hayashi and Rouwenhorst 2013; Szymanowska et al. 2014). Supply and inventories adjust slowly to shocks, so prices trend for months (Moskowitz, Ooi and Pedersen 2012). Index investors roll on a fixed calendar and pay the contango (Mou 2011). A long-only sleeve collects the hedging premium only where the curve is backwardated, and pays the contango everywhere else.
+- *What it earns:* **both** — the carry tilt is a **risk premium** for bearing the producers' price risk, paid by hedgers through backwardation; the trend leg is a **mispricing** of slow repricing after supply and demand shocks, which persists because inventories and production respond over quarters and because index money rolls blindly.
+- *When it fails:*
+  - sharp reversals after a long trend (OPEC cuts, weather shocks): the sleeve is positioned the wrong way for weeks · proxy `vol_spike`
+  - an inflation boom in which spot rises across the board and long-only earns the most while trend lags at the turn · proxy `high_inflation`
+  - a broad risk-off sell-off that hits every commodity at once, while the trend is still long · proxy `equity_drawdown`
+  - ranges with no trend in the commodity markets themselves · not measurable: no proxy in `regimes.py` describes commodity trends; the EDA measures it directly as the class's mean absolute trend forecast by year
+  - the dollar rallies hard, which lowers every dollar-priced commodity together and breaks the hedging-pressure link · proxy `dollar_rally`
+
+**Mechanism — who pays, why it persists.**
+- **Who pays:**
+  - producers who hedge, through backwardation;
+  - index and long-only holders, through the contango roll and through holding falling markets;
+  - slow traders who adjust late to supply shocks.
+- **Why it persists:** hedging demand is structural, and index flows follow a calendar, not prices. Trend following in commodities loses for years in ranges, which keeps capital out.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **4/5** | Hedging pressure and commodity time-series momentum are documented, and the long-only roll cost is well measured; that the combination should replace a long-only sleeve is our reading, from G161. |
+| Durability | **3/5** | The hedging premium has shrunk with index investment since 2004; trend returns in commodities are lumpy. |
+| Testability | **4/5** | CME settles (2010-06 on) and pysystemtrade (most roots from the 1970s-80s, crude 1990, copper 1995) are both in the lake and signed off WARN, with front and next contracts; each test uses one of them alone. |
+
+**Evidence so far.** Ours: G161's observation above, from two vendors read side by side, so not a test; then G163's EDA on pysystemtrade alone, 1994-2011, unread for this question: the pre-registered rule passes (see the `*eda:*` line). Published: commodity time-series momentum and carry are positive over long samples (Moskowitz, Ooi and Pedersen 2012; Koijen et al. 2018), and long-only commodity index returns from 2008 to 2020 were mostly negative.
+
+**To test later.**
+1. The EDA plan (DX42) before any data: the chain per class, the failure conditions, the rule on $D = TC - LO$ for one vendor and window, at most three counted looks on the training years.
+2. If it holds: a frozen module candidate for the base book. Swapping it into the book needs the whole book on one vendor (DX146); that is a base-book design question for the lead.
