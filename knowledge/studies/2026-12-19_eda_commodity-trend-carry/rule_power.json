@@ -1,0 +1,37 @@
+{
+ "months": 208,
+ "p_down": 0.38,
+ "sd_monthly": 0.034,
+ "block": 6,
+ "draws": 2000,
+ "sims": 2000,
+ "alpha": 0.1,
+ "null: D = 0": {
+  "full_window": 0.097,
+  "full_and_without_2008": 0.081
+ },
+ "premium only, D +0.25% every month": {
+  "full_window": 0.297,
+  "full_and_without_2008": 0.263
+ },
+ "D +0.25% in down months only": {
+  "full_window": 0.289,
+  "full_and_without_2008": 0.248
+ },
+ "D +0.50% in down months only": {
+  "full_window": 0.52,
+  "full_and_without_2008": 0.476
+ },
+ "D +0.75% in down months only": {
+  "full_window": 0.766,
+  "full_and_without_2008": 0.73
+ },
+ "D +1.00% in down months only": {
+  "full_window": 0.906,
+  "full_and_without_2008": 0.878
+ },
+ "D +0.50% in down months, -0.25% in up months": {
+  "full_window": 0.503,
+  "full_and_without_2008": 0.458
+ }
+}

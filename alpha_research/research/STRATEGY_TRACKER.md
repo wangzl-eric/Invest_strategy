@@ -2,6 +2,7 @@
 # 2026-12-19: RF-TEAM G170 (researcher session rf-team-g162-credit-hedge) — IDEA-100: V0 in the book adds +0.10 Sharpe (line 0.30); documented prior gives P 0.056 on 2022+; recommends closing
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 EDA: description on seen markets (chain mixed, state adds little over the 12-month vote); P7 looks on CA/AU/FR/SE written, wait for the owner's data sign-off
 # 2026-12-19: RF-TEAM G169 (researcher session rf-team-g162-credit-hedge) — IDEA-100 volatility-scaling sandbox: leverage in calm, not the estimator; proposes frozen unscaled pair V0 for one 2022+ run
+# 2026-12-19: RF-TEAM G163 (researcher session spare-4) — IDEA-105 EDA: commodity trend plus carry vs long-only on pysystemtrade 1994-2011; pre-registered rule passes (p 0.006, without 2008 p 0.019); recommend spec
 # 2026-12-19: RF-TEAM G167 (researcher session rf-team-g160-bond-state) — IDEA-104 card: duration insurance only in the positive stock-bond correlation state (derived after results; card only)
 # 2026-12-19: RF-TEAM G162 (researcher session rf-team-g162-credit-hedge) — IDEA-100 duration-hedged credit EDA run: recommend spec by plan §5; premium small (HC Sharpe 0.15, t 0.65)
 # 2026-12-19: RF-TEAM G165 (researcher session rf-team-g164-daily-insurance) — triple-barrier meta-labelling on M-110, train sandbox: hold-side filter cannot fix 2000-09 / 2008
@@ -4742,6 +4743,30 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-19 — RF-TEAM G163: IDEA-105 commodity sleeve, trend plus carry vs long-only (researcher session spare-4, pysystemtrade only)
+- Card IDEA-105 and the EDA plan were committed and pushed before any data (9fe20f3e, 2026-12-19T03:06:00+08:00). The
+  window, the root-entry rule and the 2008 rule came from the lead's answer B with amendments: pysystemtrade
+  1993-01..2011-05, 1970-1992 reserved for G127, CME 2011-06..2021-12 reported as the seen window.
+- Three looks recorded once at 03:08:10 (ledger rows 74-76), all positive: P7-1 trend t 2.48, P7-2 carry t 2.14,
+  P7-3 combined t 3.15 (n 1,881 of 3,939 root-months: 21 consecutive prints needed; with missing prints as 0 in the
+  sandbox, t is 3.33, 2.37 and 3.67).
+- Rule: **PASS** on both legs.
+  - In the 82 down months of the 60/40 proxy (of 207), TC − LO is +1.147% a month, p 0.006.
+  - Without 2008: +0.941%, p 0.019. On 1993-2005: +1.353%, p 0.010. Leaving out any one year: p ≤ 0.037.
+- What it is: a hedge shape. Up months −0.50%; whole-window D +0.15%/month; D's beta on SP500 −0.27 (t −3.2).
+  Sharpe 0.89 vs 0.76, max drawdown −12.5% vs −31.7%. Trend-only passes (+1.03%, p 0.0075); carry-only does not
+  (+0.81%, p 0.137).
+- Seen CME window (descriptive): D +1.13% in R1's down months, +2.36% in the CME 60/40 proxy's.
+- Disclosed:
+  - the first rule read used a faulty label (bond-holiday sessions dropped; p 0.0145 then), fixed to the plan;
+  - the plan's KR_WHEAT and OATS codes are REDWHEAT and OAT in the lake, so 19 roots were used;
+  - the cost check was coded at 1% instead of the plan's 2%, fixed.
+- Lineage M-125 to M-132. Recommendation: spec; lead decision pending.
+- Files: knowledge/studies/2026-12-19_eda_commodity-trend-carry/ (pst.py, run_looks.py, checks.py, run_rest.py,
+  posthoc.py, rule_power.py, build_page.py, eda_plan.md, eda.md, commodity.html, results/), IDEAS.md (IDEA-105),
+  lineage/models.yaml
+- Status: COMPLETE (EDA); lead decision pending
+
 ### 2026-12-17 — RF-TEAM G161: IDEA-102 CTA EDA run (researcher session spare-4, CME settles only, train only)
 - Plan amendments, made before any CTA return was read:
   - amendment 3 (44a3a67a, 01:04:07): the commodity sub-book beside the base book's commodity module, descriptive;

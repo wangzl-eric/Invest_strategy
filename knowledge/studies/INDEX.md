@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
 | [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | active | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103), [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: the unscaled hedged credit pair V0 inside the book R1, and an honest prior for a 2022+ run (IDEA-100)](2026-12-19_sandbox_credit-v0-book/) | 2026-12-19 | complete | 2021-12-31 | [v0_book.html](2026-12-19_sandbox_credit-v0-book/v0_book.html) | [IDEA-100](../reports/IDEAS.md#idea-100) |
@@ -80,6 +81,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)
+
+`2026-12-19_eda_commodity-trend-carry` · complete · data to 2025-09-30
+
+- **Question**: In the months a stock-bond book loses, does a commodity sleeve held by trend plus carry beat the same sleeve held long-only, on data unread for this question?
+- **Verdict**: recommend spec (pre-registered rule passes: TC - LO in the 60/40 proxy's down months +1.15%/month p 0.006, without 2008 p 0.019, 1993-2005 p 0.010); lead decision pending
+- **Next step**: lead decision (DX54); a spec needs the base book on one vendor (DX146) and the universe question REDWHEAT/OAT
+
+| Input | From | Check |
+|---|---|---|
+| pysystemtrade adjusted and multiple prices (the rule, 1993-01..2011-05 only) | lake `pysystemtrade/futures_chain/pst/native` | signed-off |
+| CME settle chains (the seen window, reported apart) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| CME settle chain (cme) | lake `databento/futures_chain/cme/1d` | signed-off |
+| CFTC commitments of traders | lake `official/positions/cftc_cot/native` | signed-off |
+| FRED VIXCLS, CPI, dollar, DTB3 (regimes, cash) | lake `fred/macro/global/native` | signed-off — nothing before 1993-01-01 (reserved for G127) and nothing after 2021-12-31 (DX136) is read |
 
 ## EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)
 
