@@ -3626,7 +3626,23 @@ return Plotly;
 }));</script>
 <script>window.MathJax={tex:{inlineMath:[['$','$']]}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
 </head><body>
-<h1>IDEA-104 的 EDA：久期保险只在股债正相关（通胀）状态里打开（G168，1963–2021 训练期）</h1>
+<h1>IDEA-104 的 EDA：久期保险只在股债正相关（通胀）状态里打开（G168，1963–2021 训练期）</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>一句话：</b>在已经看过的四个市场（美、德、英、日），"只在通胀状态买保险"比"只用 12 个月那一票"几乎没有多出什么：美国 Calmar 0.132 对 0.131。状态规则多出来的，只是状态关闭时省下的保险费。最大的风险是，1999 年以来 9 次持续的债熊里有 5 次状态一直是关的。这部分只是描述，不算证据；证据要看 4 个没看过的市场（加、澳、法、瑞典）上的两次计数检验，等你签收数据才跑。</p>
+<p><b>我核对了什么</b>（2026-12-19 21:26，主管用 results/us_daily.csv.gz 重算，属于重读已存结果）：</p>
+<table>
+<tr><th>美国 1963–2021，60/40 上加什么</th><th>Calmar</th><th>最大回撤</th></tr>
+<tr><td>不加</td><td>0.113</td><td>−41.1%</td></tr>
+<tr><td>两票都用（M-110）</td><td>0.121</td><td>−37.3%</td></tr>
+<tr><td>只用 12 个月那一票</td><td>0.131</td><td>−37.0%</td></tr>
+<tr><td>只在通胀状态买，只听 12 个月那一票</td><td>0.132</td><td>−37.0%</td></tr>
+<tr><td>只在通胀状态买，两票都听</td><td>0.130</td><td>−37.0%</td></tr>
+</table>
+<p>没有重算：9 次债熊里 5 次状态关闭，德国、英国、日本的数字，以及省下的保险费。</p>
+<p><b>决定（研究主管）：</b></p>
+<ul>
+<li>trend_by_state 在已看过的市场上读了投票之后的收益。计划里把它写成描述，但 EDA 框架规定描述检查不读这种关系。它只用了已看过的市场，没碰 4 个新市场，所以不影响计数检验。PR 里已写明，我接受。</li>
+<li>数据签收等你：15 个序列，检查级别 WARN；两个坏值建议按缺失处理（澳大利亚 3 个月利率 1969-11，法国股价指数 1982-03）。</li>
+</ul>
+<p><b>经济上的读法（我的读法，没检验）：</b>通胀状态下债券抛售更深，但不更长，所以在这个状态里，趋势保险的价值有限。状态信号用的是 252 日相关，本身滞后，常在债熊已经开始之后才打开，这正是卡上写的第一个失败条件。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-19 21:26。下面是研究员的原页面，没有改动。</div></section>
 <p class='note'>2026-12-19 · 研究员会话 rf-team-g160-bond-state · 目标 G168 · 卡 IDEA-104 · 数据只到 2021-12-31（训练期沙盒，DX136）·
 计划 eda_plan.md 在任何数据之前提交（2026-12-19 02:59）· 沙盒运行 8 条记录在 <code>sandbox_log.jsonl</code>，不计数，不是试验。</p>
 <div class='disc'><b>事先说明：</b>IDEA-104 是看过 G160 的结果之后才写的卡。美国、德国、英国、日本这四个市场 G160 都看过，所以本页这四个市场的数字<b>只是描述</b>，
