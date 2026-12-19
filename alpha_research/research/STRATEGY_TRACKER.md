@@ -4739,7 +4739,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Path: none of signal.yaml, condition.yaml and a pool manifest fits. `crisis_month_mean` is closest, but its gate cannot go short and it stops at 2025-09-30; G133 is not merged. Proposed: one frozen run in the study folder, as G138.
 - Rule fixed before the power: BH-adjusted p at most 0.067 in `ts_momentum` on the full window and without 2022; a pass carried by 2022 alone is no pass. Prior: half the EDA's effect, +0.57% a month.
 - Files: `holdout_plan.md`, `holdout_spec.yaml`, `holdout.py` (`--check` run on data to 2021; `--go` never started), `holdout_power.py`, `holdout_length.py`, `prior.json` in knowledge/studies/2026-12-19_eda_commodity-trend-carry/; card IDEA-105
-- Status: [COMPLETE as a design; lead decides]
+- Lead's decision, 2026-12-19: accepted, not run, 2022 onward stays closed for IDEA-105. The card stays open: status `unvalidated`, role `alpha` to `risk` (a hedge, not a premium; this also takes it out of the screen queue). TC is an unconfirmed candidate commodity sleeve for the next base-book design (v2); G127 stays frozen without it.
+- Status: [COMPLETE]
 
 ### 2026-12-19 — RF-TEAM G163: IDEA-105 commodity sleeve, trend plus carry vs long-only (researcher session spare-4, pysystemtrade only)
 - Card IDEA-105 and the EDA plan were committed and pushed before any data (9fe20f3e, 2026-12-19T03:06:00+08:00). The

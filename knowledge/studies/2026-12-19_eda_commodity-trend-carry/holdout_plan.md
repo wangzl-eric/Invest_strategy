@@ -140,10 +140,19 @@ non-overlapping t must clear too, so 14% is an upper bound, and it would be a te
    most likely return a fail that proves nothing.
 2. **Keep TC as a candidate form of the commodity sleeve on the EDA's evidence, marked unconfirmed**, for when a base book on one
    vendor is next designed (DX146).
-3. **One way to more evidence, the lead's call.** Test it as part of a whole book, not alone. G127's 1970-1992 years are on the
-   EDA's vendor. If the commodity sleeve of that design is still open, TC is a candidate; that has to be settled before those
-   years are read. TC alone on 1986-1992 does not help: about 83 months have two roots in every class, 8.0%.
+3. TC alone on 1986-1992 was checked and is not useful: about 83 months have two roots in every class, 8.0%.
 4. If the test is ever run, the design is ready. `holdout.py --check` gives back G163's saved CME curves to within 5e-8 a day, on
    data to 2021. `--go` has never been started, its refusal included: that is read from the code, not tried. With the 5 bp cost
    floor the seen years read +2.33% a month in down months instead of +2.36%, and +2.27% at twice the cost, so costs do not
    decide this question.
+
+### Lead's decision (2026-12-19)
+
+- **Accepted: the test is not run, and 2022 onward stays closed for IDEA-105.** The prior (half of the EDA's number) and the 0.067
+  level stay as fixed before the power was known.
+- **The card is not closed.** TC is kept as a candidate form of the base book's commodity sleeve, **unconfirmed**.
+- **For the next base-book design (v2):** TC goes on the list of candidate commodity sleeves, on the EDA's evidence, marked
+  unconfirmed.
+- **G127 stays frozen and TC does not go into it.** Its design was frozen on 2026-12-13 (86e0398e), with its prior and rehearsal
+  built on it. It already holds a six-market trend sleeve, so TC would double the trend and void the prior. This answers the
+  option I had raised in the first version of this section, to test TC inside that book.
