@@ -49,7 +49,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | IV-KI-1 |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-12-18 · rows 11,134, sessions 1950-01-01 → 2026-11-01 | WARN 2026-11-29 | WARN 2026-12-01 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
+| `fred/macro/global/native` | success 2026-12-18 · rows 11,134, sessions 1950-01-01 → 2026-11-01 | WARN 2026-11-29 | WARN 2026-12-19 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
@@ -159,6 +159,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 ### 2026-12-19
 
 - `issue` `fred/macro/global/native` **FRED-KI-OECD-2** — SPASTT01FRM661N (France share price index, OECD MEI via FRED) reads 5.646 for reference month 1982-03 between 7.475 (1982-02) and 7.210 (1982-04): -24.5% then +27.7%. A one-month V of that size in a monthly average is a suspected bad print; not confirmed against a second source. Found by G168's level checks (2026-12-19). ([ref](../../knowledge/studies/2026-12-19_eda_inflation-state-insurance/results/data_quality.json))
+- `signoff WARN` `fred/macro/global/native` — owner sign-off 2026-12-19 ("签收", typed in the lead session at 22:53 SGT, relayed to the G168 session by the lead; DX152), answering "你签收 G168 的 15 个 OECD 月度序列吗？两个坏值我建议都按缺失处理：澳大利亚 3 个月利率 1969-11 读数是 0.00；法国股价指数 1982-03 先跌 24.5%，下个月又涨回 27.7%。回"签收"就照这个办". WARN, for the 15 OECD MEI monthly series G168 ingested only: IRLTLT01, IR3TIB01 and SPASTT01 for CA, AU, FR, SE, CH. Both prints (FRED-KI-OECD-1 AU IR3TIB01 1969-11, FRED-KI-OECD-2 FR SPASTT01 1982-03) are treated as missing, no substitute. NOT covered: the 8 series of G160 (DE, GB, JP) and every other series of this dataset. ([ref](../../knowledge/studies/2026-12-19_eda_inflation-state-insurance/data_validation.md))
 - `ingest success` `yfinance/estimates/earnings_watch/1d` — rows 3,744, 26 companies, as of 2026-12-19 ([ref](../../data_lake/clean/yfinance/estimates/earnings_watch/1d/_manifests/2026-12-19T161339.json))
 - `verify WARN` `yfinance/estimates/earnings_watch/1d` — WARN: headline_usable WARN, low_avg_high WARN, avg_is_trend WARN, against_previous SKIP ([ref](../../data/verification/yfinance/estimates/earnings_watch/1d/2026-12-19/report.md))
 

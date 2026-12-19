@@ -3935,7 +3935,7 @@ The checker was extended in the same pass to close that blind spot.
 
 The 3-month leg's DV01 is small, so the position is short 10-year DV01 hedged by a large notional of front-end rate futures. Role: a candidate to stand in for part of the base book's duration module ([IDEA-096](#idea-096) TERM).
 <!-- edges -->
-*related:* [IDEA-097](#idea-097) the parent, closed: same steepener timed by 6-month slope momentum, whose trend link failed · [IDEA-050](#idea-050) the same easing-cycle forecast error read on the ZQ strip as a duration signal; recorded FAIL · [IDEA-096](#idea-096) the TERM module this could partly replace
+*related:* [IDEA-097](#idea-097) the parent, closed: same steepener timed by 6-month slope momentum, whose trend link failed · [IDEA-050](#idea-050) the same easing-cycle forecast error read on the ZQ strip as a duration signal; recorded FAIL · [IDEA-096](#idea-096) the TERM module this could partly replace · [IDEA-104](#idea-104) left an untested lead there: duration insurance switched on by rising policy rates or inflation. Like this card's easing state, it needs "when does the state start" fixed before any data
 *card:* tradable via `futures` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* at each month-end, the easing state = the fed funds rate (FRED DFF, point in time) 126 sessions earlier minus today > 0.75 points → if on, hold a DV01-neutral steepener (long the 3-month leg, short the 10-year, each leg sized to the same DV01) scaled to 10% volatility on trailing 63-session returns, one-month hold; if off, flat → read against always holding the 3m10y steepener, against IDEA-097's 2s10s form in the same state, and against outright short 10-year duration of the same volatility (the level part)
 *sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only · derived after results, counted in family `rates_curve` (7 specs so far, IDEA-097's looks P7-1 to P7-3 included)
@@ -4163,11 +4163,11 @@ Published:
 *inspired by:* [IDEA-103](#idea-103) · M-114 · M-115 · M-110 · 来源：负责人的方向、平台研究
 *applies to:* the bond side of a 60/40-type book (the test book is G157's 60/40 proxy; later the base book's duration module M-061): a 10-year sleeve held long, with the trend insurance switched on only while the trailing stock-bond correlation is positive. Tradable through ZN or ZB futures.
 <!-- edges -->
-*related:* [IDEA-103](#idea-103) the parent: the same insurance, always on; its G160 state rule (one-month vote only in the positive state) was dropped
+*related:* [IDEA-103](#idea-103) the parent: the same insurance, always on; its G160 state rule (one-month vote only in the positive state) was dropped · [IDEA-099](#idea-099) the rate-cycle state: this card's untested lead (a state from rising policy rates or inflation) goes with it
 *card:* tradable via `futures` · evidence `novel` · family `ts_momentum` · data `in_lake` · role `risk`
 *sketch:* each day, $\rho_t$ is the correlation of daily stock and 10-year-sleeve excess returns over the last 252 sessions (G160's state). While $\rho_t \le 0$ the bond sleeve is held long, with no insurance. While $\rho_t > 0$ the G164 trend score decides the position: A holds the sleeve if the score is positive, else flat; B holds the score. The comparison inside the positive state is the 12-month vote alone against both votes. The result is judged on the 60/40 proxy against the 12-month vote alone (G164 `D_12_A`) and plain 60/40.
 *sandbox:* 2026-12-19 · `confirmation: holdout_only` (DX136) · data to 2021 only · written after G160's result, so not evidence · [study](../studies/2026-12-19_sandbox_bond-state/) and [page](../studies/2026-12-19_sandbox_bond-state/bond_state.html), table 9 and section 7
-*eda:* 2026-12-19 · [EDA plan](../studies/2026-12-19_eda_inflation-state-insurance/eda_plan.md) committed and pushed before any data run (G168) · [eda.md](../studies/2026-12-19_eda_inflation-state-insurance/eda.md), page `inflation_state_eda.html` · description on US, DE, UK, JP (seen in G160): who and returns point the expected way in US, DE, UK; pressure and trace are mixed (the UK variance ratio is reversed); H1-12 adds over the 12-month vote alone only the state-0 premium (gain corr 0.86-0.97), and 5 of the 9 bond bears from 1999 on came with the state off · P7 looks (CA, AU, FR, SE; NL and CH dropped by the plan's rule) written, not run: they wait for the owner's sign-off of the 15 new OECD series (WARN) · recommendation pending the looks
+*eda:* 2026-12-19 · [EDA plan](../studies/2026-12-19_eda_inflation-state-insurance/eda_plan.md) committed and pushed before any data run (G168) · [eda.md](../studies/2026-12-19_eda_inflation-state-insurance/eda.md), page `inflation_state_eda.html` · description on US, DE, UK, JP (seen in G160): who and returns point the expected way in US, DE, UK; pressure and trace are mixed (the UK variance ratio is reversed); H1-12 adds over the 12-month vote alone only the state-0 premium (gain corr 0.86-0.97), and 5 of the 9 bond bears from 1999 on came with the state off · two counted P7 looks, run once 2026-12-19 after the owner's sign-off (DX152) on CA, AU, FR, SE (NL and CH dropped by the plan's rule): state 1 slope +0.225 pp per vote, t 1.03; state 0 −0.179, t −0.87 · failure review on the seen markets: the state-1 slope is +0.51 (t 1.81) to 1981 and −0.09 (t −0.35) from 1982, so the correlation state may only stand for the rising-yield decades (split chosen after the results) · recommendation **narrow** by the plan's rule · **lead decision: narrow** (2026-12-19): no spec, no further trial on this card; the state-rule line of the duration insurance stops here (G160, G165, G168), and the 12-month vote alone stays the descriptive baseline
 
 **Statement.** The parent bought insurance against bond bears in every state, and paid most of its premium in 2000-07, when bonds were hedging stocks. This card buys the insurance only while stocks and bonds move together. In that state, bond sell-offs hurt a 60/40 on both legs and tend to persist. In the hedging state the bond is simply held, because cutting it removes the hedge and pays whipsaw.
 
@@ -4179,6 +4179,10 @@ Published:
   - bond whipsaw inside the inflation state (1980s-90s: positive correlation, falling yields with sharp sell-offs) · proxy `rates_falling`
   - an equity crash inside the inflation state while the sleeve is flat (1987) · proxy `equity_drawdown`
   - a bear too short for the 12-month vote (1994-style) · proxy `rates_rising`
+
+**Failure conditions added after the looks** (2026-12-19, G168; lead decision). They come from the results, so the committed EDA plan does not test them, and they are kept apart from the thesis list above.
+- The state stays off through a whole bond bear: 5 of the 9 persistent bears from 1999 on (US 2009-10, 2012-13, 2016-18; Germany 2005-07; UK 2012-13) · proxy `rates_rising` while `stock_bond_corr_positive` is off; no single proxy covers the pair, and the proxy's 63-day window is shorter than the card's 252 days
+- The effect appears only before 1982, in the decades of rising yields: state-1 slope +0.51 (t 1.81) to 1981, −0.09 (t −0.35) from 1982, on US, Germany and UK · not measurable: an era, not a state that can be read in real time, and the split was chosen after the results
 
 **Mechanism — who pays, why it persists.**
 - Who pays: holders who keep long duration as a hedge after the hedge has stopped working (balanced and liability-driven funds). They sell late in inflation bears.
@@ -4220,9 +4224,11 @@ Published:
   - the state switching on only after two thirds or more of the 2022 bond-sleeve loss.
 - *A good 2022 alone is not support:* any rule that was flat bonds in 2022 looks good.
 
-**To test later.**
-1. The EDA plan (DX42/DX106) before any spec. It sets out the chain (who → pressure → trace → returns), the state's switch dates in every market, and the 12-month-vote-alone vs both-votes comparison inside the positive state. It also writes down a power estimate on the few episodes.
-2. Only then a frozen spec, and one 2022+ run on the owner's word, read with the caveat above.
+**To test later.** Nothing on this card: the EDA is done (G168), and the lead closed the line for a spec and for trials.
+- **Untested lead:** switch the insurance on when the policy rate or inflation is rising, not when the stock-bond correlation is positive.
+  - Why: the correlation says whether bonds hedge; rising rates say why bonds keep falling. It might also catch the bears that came with this card's state off.
+  - Before any data: fix when the state starts. The same question is open on [IDEA-099](#idea-099).
+  - Limits: written after the results, few cases (9 persistent bears from 1999 on across four markets), and any test counts in family `ts_momentum`.
 
 <a id="idea-105"></a>
 ### IDEA-105 · commodity-sleeve-trend-plus-carry-instead-of-long-only
