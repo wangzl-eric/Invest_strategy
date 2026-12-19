@@ -1,0 +1,47 @@
+{
+ "raw_level": 0.0352,
+ "prior_mean_down": 0.005735,
+ "sims": 3000,
+ "57": {
+  "years": 4.8,
+  "point": 0.052,
+  "averaged": 0.073,
+  "recorded_by_the_rule": 0.052,
+  "down_months": 19.0
+ },
+ "83": {
+  "years": 6.9,
+  "point": 0.08,
+  "averaged": 0.099,
+  "recorded_by_the_rule": 0.08,
+  "down_months": 28.0
+ },
+ "120": {
+  "years": 10.0,
+  "point": 0.096,
+  "averaged": 0.14,
+  "recorded_by_the_rule": 0.096,
+  "down_months": 39.0
+ },
+ "180": {
+  "years": 15.0,
+  "point": 0.142,
+  "averaged": 0.193,
+  "recorded_by_the_rule": 0.142,
+  "down_months": 60.0
+ },
+ "240": {
+  "years": 20.0,
+  "point": 0.184,
+  "averaged": 0.236,
+  "recorded_by_the_rule": 0.184,
+  "down_months": 79.0
+ },
+ "360": {
+  "years": 30.0,
+  "point": 0.258,
+  "averaged": 0.317,
+  "recorded_by_the_rule": 0.258,
+  "down_months": 124.0
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "largest_daily_gap": 4.999740555247656e-08,
+ "per_contract": {
+  "months": 125,
+  "down_months": 34,
+  "mean_down_pct": 2.358,
+  "p": 0.007
+ },
+ "5bp_floor": {
+  "months": 125,
+  "down_months": 34,
+  "mean_down_pct": 2.33,
+  "p": 0.008
+ },
+ "5bp_floor_2x": {
+  "months": 125,
+  "down_months": 34,
+  "mean_down_pct": 2.27,
+  "p": 0.0095
+ }
+}

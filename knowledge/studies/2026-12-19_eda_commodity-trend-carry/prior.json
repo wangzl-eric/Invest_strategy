@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "spec_path": "knowledge/studies/2026-12-19_eda_commodity-trend-carry/holdout_spec.yaml",
+  "spec_kind": "frozen_holdout",
+  "spec_id": "commodity_trend_carry_vs_long_only_idea105",
+  "spec_sha256": "1abba42c2fa6ef7cdf7483c6513940780ca4d31abb0ca931b1789fb76b204902",
+  "test": "one holdout run, TC minus LO in down months",
+  "gate_rules": 3,
+  "gate_rules_note": "screen rule set 3's adjusted p limit and futures cost; its spanning, half-life and non-overlap checks need an IC and do not apply",
+  "evidence_tier": "documented",
+  "n_trials": 19,
+  "expected_effect": "mean D +0.574% a month in down months (half the EDA's +1.147%)",
+  "expected_effect_error": "0.457%",
+  "pass_probability": 0.058,
+  "line": 0.1,
+  "powered": false,
+  "run": false,
+  "source": "manual",
+  "method": "lead power has no table for a paired down-month test. Block-resampled EDA months (pysystemtrade 1994-2011, CME 2011-2021) re-centred at the prior; both legs (full, without 2022) at BH-adjusted p <= 0.067 in ts_momentum, raw 0.0352; 57 months; the smaller of point power (0.058) and power averaged over the prior's error (0.085). Method fixed in commit e0778d3c before it was computed.",
+  "other_readings": {
+    "averaged_over_prior_error": 0.085,
+    "to_2025_09_45_months": 0.045,
+    "eda_level_0.10_not_the_rule": 0.149,
+    "eda_effect_unshrunk": 0.155,
+    "false_pass_rate": 0.022
+  },
+  "calculation": "knowledge/studies/2026-12-19_eda_commodity-trend-carry/holdout_power.json",
+  "written_at": "2026-12-19T13:39:22+00:00",
+  "written_by": "researcher session spare-4 (G171)"
+}

@@ -3,6 +3,7 @@
 # 2026-12-19: RF-TEAM G170 (researcher session rf-team-g162-credit-hedge) — IDEA-100: V0 in the book adds +0.10 Sharpe (line 0.30); documented prior gives P 0.056 on 2022+; recommends closing
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 EDA: description on seen markets (chain mixed, state adds little over the 12-month vote); P7 looks on CA/AU/FR/SE written, wait for the owner's data sign-off
 # 2026-12-19: RF-TEAM G169 (researcher session rf-team-g162-credit-hedge) — IDEA-100 volatility-scaling sandbox: leverage in calm, not the estimator; proposes frozen unscaled pair V0 for one 2022+ run
+# 2026-12-19: RF-TEAM G171 (researcher session spare-4) — IDEA-105 holdout test designed, not run: 5.8% chance to pass on CME 2022-01..2026-09, under the 10% line
 # 2026-12-19: RF-TEAM G163 (researcher session spare-4) — IDEA-105 EDA: commodity trend plus carry vs long-only on pysystemtrade 1994-2011; pre-registered rule passes (p 0.006, without 2008 p 0.019); recommend spec
 # 2026-12-19: RF-TEAM G167 (researcher session rf-team-g160-bond-state) — IDEA-104 card: duration insurance only in the positive stock-bond correlation state (derived after results; card only)
 # 2026-12-19: RF-TEAM G162 (researcher session rf-team-g162-credit-hedge) — IDEA-100 duration-hedged credit EDA run: recommend spec by plan §5; premium small (HC Sharpe 0.15, t 0.65)
@@ -4744,6 +4745,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-19 — RF-TEAM G171: IDEA-105 counted test designed, not run (researcher session spare-4)
+- Lead: spec in principle; design the one counted test on 2022 onward, plan only. **Chance to pass 5.8%** (57 months; 4.5% to 2025-09), under the 10% line (DX130). Recommended: do not run, leave 2022 onward closed for this idea.
+- Data (dates, contract codes and counts only; no price after 2021-12-31 read): all 23 commodity roots plus ES and ZN, 2022-01 to 2026-09, 1,192 sessions for every commodity root, always at least two contract months. pysystemtrade ends 2024-03-28.
+- Path: none of signal.yaml, condition.yaml and a pool manifest fits. `crisis_month_mean` is closest, but its gate cannot go short and it stops at 2025-09-30; G133 is not merged. Proposed: one frozen run in the study folder, as G138.
+- Rule fixed before the power: BH-adjusted p at most 0.067 in `ts_momentum` on the full window and without 2022; a pass carried by 2022 alone is no pass. Prior: half the EDA's effect, +0.57% a month.
+- Files: `holdout_plan.md`, `holdout_spec.yaml`, `holdout.py` (`--check` run on data to 2021; `--go` never started), `holdout_power.py`, `holdout_length.py`, `prior.json` in knowledge/studies/2026-12-19_eda_commodity-trend-carry/; card IDEA-105
+- Lead's decision, 2026-12-19: accepted, not run, 2022 onward stays closed for IDEA-105. The card stays open: status `unvalidated`, role `alpha` to `risk` (a hedge, not a premium; this also takes it out of the screen queue). TC is an unconfirmed candidate commodity sleeve for the next base-book design (v2); G127 stays frozen without it.
+- Status: [COMPLETE]
+
 ### 2026-12-19 — RF-TEAM G163: IDEA-105 commodity sleeve, trend plus carry vs long-only (researcher session spare-4, pysystemtrade only)
 - Card IDEA-105 and the EDA plan were committed and pushed before any data (9fe20f3e, 2026-12-19T03:06:00+08:00). The
   window, the root-entry rule and the 2008 rule came from the lead's answer B with amendments: pysystemtrade
