@@ -27,8 +27,8 @@ The chain held where it could be measured:
   continue over months (median monthly variance ratios 1.30 energy, 1.26 metals, 1.14 agriculture).
 
 What the data corrects in the thesis:
-- **Trend, not carry, is what pays in stress months.** Trend alone against LO passes the rule (see the page, table 6a).
-  Carry alone does not (p 0.19), though its counted look is positive (P7-2, t 2.14).
+- **Trend is the reliable leg in stress months.** Trend alone against LO gains +1.03% a month (p 0.0075; page, table
+  6a). Carry alone gains +0.81% but is too noisy to pass (p 0.137); its counted look is positive (P7-2, t 2.14).
 - **The hedge is mostly the removal of LO's equity beta** in months when stocks and commodities fall together
   (1997-98, 2000-02, 2008 H2). It is not a separate premium: the up-months give part of it back, most visibly in the
   2003-07 boom (LO +145%, TC +75%).
@@ -85,14 +85,14 @@ plan, so 1.32% a year now reads "holds". No other check changed.
     | 2003-07 boom | +145.3% | +74.7% |
     | 2008 H2 | −20.7% | +8.6% |
     | 2010-01..2011-05 | +31.7% | +19.2% |
-  - By class, mean D in stress months: agriculture +0.55%, energy +0.37%, metals +0.13%.
+  - By class, mean D in stress months: agriculture +0.57%, energy +0.40%, metals +0.19%.
 - **P8 redundancy** (monthly correlations):
-  - LO with 60/40 +0.24, with SP500 +0.24, with US10 −0.05;
-  - TC with 60/40 −0.14, with SP500 −0.13, with US10 0.00;
+  - LO with 60/40 +0.22, with SP500 +0.24, with US10 −0.05;
+  - TC with 60/40 −0.13, with SP500 −0.13, with US10 0.00;
   - TC with LO +0.17.
 - **P2** (D on SP500 and US10, monthly, Newey-West 3 lags): SP500 −0.27 (t −3.2), US10 0.00 (t 0.0), constant
   +0.3% a month (t 0.9).
-- **P3** (the 60/40 proxy's worst 10%, 21 months, at or below −3.09%): mean D +2.65% (LO −1.40%, TC +1.25%).
+- **P3** (the 60/40 proxy's worst 10%, 21 months, at or below −3.29%): mean D +2.56% (LO −1.12%, TC +1.44%).
 - **P6** (futures curve): covered by `carry_persists` and `roll_cost_of_long_only`.
 - **Base-book proxy** (SP500, US10 and the commodity arm at equal risk; reported, not a rule):
 
@@ -177,7 +177,7 @@ Lead decision: pending
   - First read: full p 0.0145 (79 down months), without 2008 p 0.035, 1993-2005 p 0.0165. Both reads pass.
   - Logged in `sandbox_log.jsonl`. No look used the label.
 - **Two code fixes to match the plan.** The roots that did not match their codes, and the cost threshold, both above.
-- **Lineage.** M-125 to M-132 (M-122 to M-124 left free, since other unmerged branches may hold them).
+- **Lineage.** M-125 to M-132 (M-122 to M-124 are G169's, #345).
 
 Files: `pst.py` (engine; G161's `cta.py` loaded by path), `run_looks.py`, `checks.py`, `run_rest.py`, `posthoc.py`,
 `rule_power.py`, `build_page.py`; results in `results/`, `eda_results.json`, `p7_looks.json`, `sandbox_log.jsonl`.

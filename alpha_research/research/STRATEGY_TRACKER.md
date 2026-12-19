@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-19: RF-TEAM G169 (researcher session rf-team-g162-credit-hedge) — IDEA-100 volatility-scaling sandbox: leverage in calm, not the estimator; proposes frozen unscaled pair V0 for one 2022+ run
 # 2026-12-19: RF-TEAM G163 (researcher session spare-4) — IDEA-105 EDA: commodity trend plus carry vs long-only on pysystemtrade 1994-2011; pre-registered rule passes (p 0.006, without 2008 p 0.019); recommend spec
 # 2026-12-19: RF-TEAM G167 (researcher session rf-team-g160-bond-state) — IDEA-104 card: duration insurance only in the positive stock-bond correlation state (derived after results; card only)
 # 2026-12-19: RF-TEAM G162 (researcher session rf-team-g162-credit-hedge) — IDEA-100 duration-hedged credit EDA run: recommend spec by plan §5; premium small (HC Sharpe 0.15, t 0.65)
@@ -282,6 +283,15 @@
 | 8 | Quality + Safe-Haven Overlay | Elena | Equity/Multi-Asset | IN REVIEW | 2 | — | — | `quality_safe_haven_2026-03-17_in_review/` |
 
 All folders under `research/strategies/`.
+
+### 2026-12-19 — RF-TEAM G169: IDEA-100 volatility scaling of the hedged credit pair (train sandbox, uncounted)
+- Lead goal G169 (DX151). Plan committed 02:59:05 (6bd59268) before any data; data to 2021-12-31 only; every run in sandbox_log.jsonl.
+- Step 0: G162's unscaled pair recomputed, Sharpe 0.547, NW t 2.307 (2008-05..2021-12, 164 months). V1 equals G162's HC to 0.0.
+- Decision sample: V0 (50/50, no scale) 0.55 / t 2.31, P 0.18; V1 (HC) 0.23 / 0.88, P 0.06; V2 (252-day estimate) 0.23, P 0.06; V3 (long cap 1x) 0.44, P 0.13.
+- Link: leverage in calm. HC 4.1x gross on average (max 11.6); 2.6-5.4x V0's long credit at each crash start, 0.94x / 0.76x over the six months after 2008 / 2020. Estimator windows 21-504 all 0.23-0.35; cap neighbourhood monotone (0.45 at 0.5x to 0.25 at 3x); sample explains about 0.08 of the 0.40 gap.
+- Verdict by plan §4: propose a frozen V0 spec for one counted 2022+ run (lead decides). Registered M-122 (V0), M-123 (V2), M-124 (V3). Page vol_scaling.html.
+- Files: knowledge/studies/2026-12-19_sandbox_credit-vol-scaling/, knowledge/reports/IDEAS.md, alpha_research/research/lineage/models.yaml, knowledge/studies/INDEX.md
+- Status: COMPLETE (PR open, not merged)
 
 ### Lessons from Rejections
 
@@ -4733,7 +4743,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - In the 82 down months of the 60/40 proxy (of 207), TC − LO is +1.147% a month, p 0.006.
   - Without 2008: +0.941%, p 0.019. On 1993-2005: +1.353%, p 0.010. Leaving out any one year: p ≤ 0.037.
 - What it is: a hedge shape. Up months −0.50%; whole-window D +0.15%/month; D's beta on SP500 −0.27 (t −3.2).
-  Sharpe 0.89 vs 0.76, max drawdown −12.5% vs −31.7%. Trend carries it (trend-only passes, carry-only p 0.19).
+  Sharpe 0.89 vs 0.76, max drawdown −12.5% vs −31.7%. Trend-only passes (+1.03%, p 0.0075); carry-only does not
+  (+0.81%, p 0.137).
 - Seen CME window (descriptive): D +1.13% in R1's down months, +2.36% in the CME 60/40 proxy's.
 - Disclosed:
   - the first rule read used a faulty label (bond-holiday sessions dropped; p 0.0145 then), fixed to the plan;
