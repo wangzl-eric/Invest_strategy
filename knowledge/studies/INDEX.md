@@ -99,8 +99,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-19_sandbox_credit-v0-book` · complete · data to 2021-12-31
 
 - **Question**: Swapped into R1 in place of DURATION on 2010-2021, what do V0 and V3 add (Sharpe, max drawdown, Calmar, crash legs) against HC's +0.11 and the ladder's 0.31; and with a documented credit-premium Sharpe, is the pass probability of one counted run on 2022-01-03..2026-11-27 at least 10%?
-- **Verdict**: sandbox, uncounted; recommend closing: premium real, too small for the holdout. In R1 (2010-2021) V0 adds +0.10 Sharpe, V3 +0.11, HC +0.11, against a line of 0.30. Central documented prior Sharpe 0.19 net of fees gives P(t>=2) 0.056 over 4.88 years (line 0.10); the 1936-2014 investment-grade Sharpe 0.37 would give 0.119, so the lead has to accept the source
-- **Next step**: lead decides: accept the central prior and close IDEA-100, or take the long-history prior and ask for a spec
+- **Verdict**: sandbox, uncounted; closed by the lead 2026-12-19: premium real, too small for the holdout; book gain a third of the ladder line. In R1 (2010-2021) V0 adds +0.10 Sharpe, V3 +0.11, HC +0.11, against a line of 0.30. Central documented prior Sharpe 0.19 net of fees gives P(t>=2) 0.056 over 4.88 years (line 0.10); the 1936-2014 investment-grade Sharpe 0.37 would give 0.119, the lead accepted the 1988-2014 source
+- **Next step**: closed by the lead 2026-12-19 (DX54); no counted run
 
 | Input | From | Check |
 |---|---|---|
@@ -113,7 +113,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: On 2008-05..2021-12, which link (sample, leg weighting, a lagging volatility estimate, leverage in calm, the beta hedge, crash windows) makes the 10%-vol-targeted HC weaker than the unscaled pair, and does any variant (none, slower estimator, leverage cap) reach a 10% pass probability for one counted 2022+ run?
 - **Verdict**: sandbox, uncounted; the 2.31 reproduces (V0 Sharpe 0.547, t 2.307, 2008-05..2021-12). HC is weak because 10% vol targeting levers a 2-4%-vol spread to 4.1x gross on average (2.6-5.4x V0 into each crash, below V0 after 2008 and 2020), not because the estimate lags (21-504-day windows all 0.23-0.35); the sample explains about 0.08 of the gap. V0 P(t>=2 in 4 years) 0.18 (0.07 at half its Sharpe), V3 cap 0.13, V1/V2 0.06: plan §4 proposes V0 as a frozen spec for one counted 2022+ run; the lead decides
-- **Next step**: lead decides whether the frozen V0 spec runs once on 2022 onward (one counted trial, family credit)
+- **Next step**: IDEA-100 closed by the lead 2026-12-19 (DX54, G170): premium real, too small for the holdout; book gain a third of the ladder line
 
 | Input | From | Check |
 |---|---|---|
@@ -206,7 +206,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-100 mechanism hold up in the data, link by link?
 - **Verdict**: EDA recommends spec (plan §5 rule); lead 2026-12-19: spec held for power (HC Sharpe 0.15, t 0.65; P(t >= 2) about 7% at the observed Sharpe, under the 10% pre-trial line, DX130; R1 swap gain 0.11 vs the ladder line 0.31)
-- **Next step**: card stays open; after the reset, if any: train-sandbox comparison of volatility scaling (none / slower estimate / leverage cap), plan before data; spec only if a version clears the 10% pre-trial line
+- **Next step**: IDEA-100 closed by the lead 2026-12-19 (DX54, G170): premium real, too small for the holdout; book gain a third of the ladder line
 
 | Input | From | Check |
 |---|---|---|

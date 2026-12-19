@@ -289,8 +289,9 @@ All folders under `research/strategies/`.
 - Book view (R1 with the duration module replaced, 2010-2021, after costs): V0 +0.10 Sharpe, V3 +0.11, HC +0.11, against a line of 0.30; the three books correlate 0.99, R1's inverse-volatility fit undoes the module's own scaling.
 - Prior from Asvanunt and Richardson (2017): central Sharpe 0.19 net of fees (1988-2014 indices), P(t >= 2) 0.056, under the 10% line. The 1936-2014 investment-grade Sharpe (0.37) would give 0.119: the lead has to accept the source.
 - Spec path: neither signal.yaml nor condition.yaml fits a constant-weight module swapped into R1; a pool manifest would, with new runner code.
-- Files: knowledge/studies/2026-12-19_sandbox_credit-v0-book/ (plan, book.py, prior.py, results.md, v0_book.html), lineage M-125 and M-126, IDEA-100 card.
-- Status: COMPLETE (recommends closing the card; the lead decides)
+- Files: knowledge/studies/2026-12-19_sandbox_credit-v0-book/ (plan, book.py, prior.py, results.md, v0_book.html), lineage M-133 and M-134, IDEA-100 card.
+- Lead decision (2026-12-19, DX54): IDEA-100 closed: premium real, too small for the holdout; book gain a third of the ladder line. Failure review in results.md section 5.
+- Status: COMPLETE (card closed)
 
 ### 2026-12-19 — RF-TEAM G169: IDEA-100 volatility scaling of the hedged credit pair (train sandbox, uncounted)
 - Lead goal G169 (DX151). Plan committed 02:59:05 (6bd59268) before any data; data to 2021-12-31 only; every run in sandbox_log.jsonl.

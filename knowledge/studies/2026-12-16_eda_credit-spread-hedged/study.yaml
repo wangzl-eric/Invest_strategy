@@ -20,4 +20,4 @@ inputs:
 report: eda.md
 ideas: [IDEA-100]
 verdict: "EDA recommends spec (plan §5 rule); lead 2026-12-19: spec held for power (HC Sharpe 0.15, t 0.65; P(t >= 2) about 7% at the observed Sharpe, under the 10% pre-trial line, DX130; R1 swap gain 0.11 vs the ladder line 0.31)"
-next_step: "card stays open; after the reset, if any: train-sandbox comparison of volatility scaling (none / slower estimate / leverage cap), plan before data; spec only if a version clears the 10% pre-trial line"
+next_step: "IDEA-100 closed by the lead 2026-12-19 (DX54, G170): premium real, too small for the holdout; book gain a third of the ladder line"

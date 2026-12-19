@@ -1004,7 +1004,7 @@
   on_branch: claude/rf-team-g169-credit-vol-scaling
 
 # ---- G170: the unscaled hedged credit pair inside R1 (train sandbox, 2010-2021) -----------------------------------------
-- id: M-125
+- id: M-133
   name: 配置梯子 R1，久期模块换成不缩放的对冲信用对 V0（G170）
   kind: rung
   parent: M-117
@@ -1016,7 +1016,7 @@
   first_seen: 2026-12-19
   on_branch: claude/rf-team-g170-credit-v0-book
 
-- id: M-126
+- id: M-134
   name: 配置梯子 R1，久期模块换成多头名义上限 1 倍的对冲信用 V3（G170）
   kind: rung
   parent: M-117
