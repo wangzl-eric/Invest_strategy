@@ -16,5 +16,5 @@ inputs:
 report: vol_scaling.html
 ideas: [IDEA-100]
 verdict: "sandbox, uncounted; the 2.31 reproduces (V0 Sharpe 0.547, t 2.307, 2008-05..2021-12). HC is weak because 10% vol targeting levers a 2-4%-vol spread to 4.1x gross on average (2.6-5.4x V0 into each crash, below V0 after 2008 and 2020), not because the estimate lags (21-504-day windows all 0.23-0.35); the sample explains about 0.08 of the gap. V0 P(t>=2 in 4 years) 0.18 (0.07 at half its Sharpe), V3 cap 0.13, V1/V2 0.06: plan §4 proposes V0 as a frozen spec for one counted 2022+ run; the lead decides"
-next_step: "lead decides whether the frozen V0 spec runs once on 2022 onward (one counted trial, family credit)"
+next_step: "IDEA-100 closed by the lead 2026-12-19 (DX54, G170): premium real, too small for the holdout; book gain a third of the ladder line"
 notes: "Uncounted train sandbox (DX136). The hypothesis comes from G162's post-hoc neighbourhood (disclosed in plan.md section 0)."
