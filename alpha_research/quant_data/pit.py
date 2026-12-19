@@ -103,6 +103,17 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     # OECD MEI, monthly, published with the aggregation lag typical of the
     # monthly bucket above
     "IRLTLT01JPM156N": 45,
+    # 2026-12-19, G166 (ingested for G160's foreign check): OECD MEI monthly averages, same 45 days as
+    # IRLTLT01JPM156N. No documented OECD release lag found; FRED's updates of an MEI share-price series
+    # (Feb 2026 on Mar 16, May 2026 on Jun 15) land 43-45 days after the reference date.
+    "IRLTLT01DEM156N": 45,  # Germany long-term government bond yield
+    "IRLTLT01GBM156N": 45,  # UK long-term government bond yield
+    "IR3TIB01DEM156N": 45,  # Germany 3-month interbank rate
+    "IR3TIB01GBM156N": 45,  # UK 3-month interbank rate
+    "IR3TIB01JPM156N": 45,  # Japan 3-month interbank rate (from 2002-04)
+    "SPASTT01DEM661N": 45,  # Germany share price index (price only)
+    "SPASTT01GBM661N": 45,  # UK share price index (price only)
+    "SPASTT01JPM661N": 45,  # Japan share price index (price only)
 }
 
 # Fallback lags by inferred reference-period spacing (calendar days).
