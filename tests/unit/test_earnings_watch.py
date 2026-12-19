@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import plistlib
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -371,6 +373,31 @@ class TestVerify:
         run(settings, "2026-12-22 00:00:05", yahoo=fetch)
         assert ve.verify(settings=settings).get("against_previous").status == "PASS"
 
+    @pytest.mark.parametrize("days, status", [(6, "PASS"), (8, "WARN")])
+    def test_an_unfolded_spool_shows_in_the_report(
+        self, settings, monkeypatch, days, status
+    ):
+        spool = settings.data_lake_root / tracker.SPOOL_DIR / "earnings_watch.jsonl"
+        with monkeypatch.context() as m:
+            m.setenv(tracker.SPOOL_ENV, str(spool))
+            run(settings)
+        at = pd.Timestamp(json.loads(spool.read_text())["ts"])
+        now = at + pd.Timedelta(days=days)
+        check = ve.verify(settings=settings, now=now).get("ledger_spool")
+        assert (check.status, check.detail["not_folded"]) == (status, 1)
+        tracker.fold([spool])
+        check = ve.verify(settings=settings, now=now).get("ledger_spool")
+        assert (check.status, check.detail["not_folded"]) == ("PASS", 0)
+
+    def test_an_unreadable_spool_fails_without_a_local_path(self, settings):
+        run(settings)
+        spool = settings.data_lake_root / tracker.SPOOL_DIR / "earnings_watch.jsonl"
+        spool.parent.mkdir()
+        spool.write_text("{broken\n")
+        check = ve.verify(settings=settings).get("ledger_spool")
+        assert check.status == "FAIL"
+        assert check.detail == "earnings_watch.jsonl, line 1: not a spooled event"
+
     def test_report_is_written_and_recorded(self, settings, tmp_path):
         run(settings)
         assert verify_kit.finish(ve.verify(settings=settings), out=tmp_path / "r") == 0
@@ -390,26 +417,180 @@ class TestJob:
         with pytest.raises(ValueError):
             ie.load_universe(path)
 
-    def test_plist_runs_the_runner_at_eight(self):
+    def test_plist_runs_the_runner_at_half_past_eight(self):
         label = "com.pa-investment.earnings-watch"
         path = REPO / "scripts" / "launchd" / f"{label}.plist.template"
         plist = plistlib.loads(path.read_bytes())
         assert plist["Label"] == label
-        assert plist["StartCalendarInterval"] == {"Hour": 8, "Minute": 0}
+        assert plist["StartCalendarInterval"] == {"Hour": 8, "Minute": 30}
         runner = plist["ProgramArguments"][1]
         assert (REPO / runner.replace("__REPO__/", "")).exists()
 
-    def test_setup_refuses_a_worktree(self, tmp_path):
-        # a copy of the script in a made-up worktree (`.git` is a file there), with a made-up home
-        (tmp_path / "scripts").mkdir()
-        (tmp_path / ".git").write_text("gitdir: elsewhere\n")
-        script = tmp_path / "scripts" / "setup_earnings_watch.sh"
-        script.write_text((REPO / "scripts" / "setup_earnings_watch.sh").read_text())
-        done = subprocess.run(
-            ["bash", str(script)],
-            env={"HOME": str(tmp_path), "PATH": "/usr/bin:/bin"},
+
+LABEL = "com.pa-investment.earnings-watch"
+JOB_FILES = [
+    "scripts/jobs_checkout.sh",
+    "scripts/conda_env.sh",
+    "scripts/run_earnings_watch.sh",
+    "scripts/setup_earnings_watch.sh",
+    f"scripts/launchd/{LABEL}.plist.template",
+]
+
+
+class Home:
+    """A made-up home: an origin, a main checkout with a lake, and stand-ins for launchctl and conda."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        self.origin = root / "origin"
+        self.main = root / "PA Investment" / "Invest_strategy"
+        self.jobs = root / "PA Investment" / "Invest_strategy_jobs"
+        self.plist = root / "Library" / "LaunchAgents" / f"{LABEL}.plist"
+        self.calls = root / "calls.txt"
+        for name in JOB_FILES:
+            (self.origin / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(REPO / name, self.origin / name)
+        (self.origin / ".gitignore").write_text("data_lake/\nlogs/\n")
+        self.git(self.origin, "init", "--quiet", "--initial-branch=main")
+        self.commit(self.origin, "first")
+        self.git(root, "clone", "--quiet", str(self.origin), str(self.main))
+        (self.main / "data_lake").mkdir()
+        self.stub(
+            root / "bin" / "launchctl", 'echo "launchctl $*" >> "$HOME/calls.txt"'
+        )
+        self.stub(
+            root / "miniforge3" / "bin" / "conda",
+            'echo "$IBKR_SHARED_ROOT|$DATA_TRACKER_SPOOL|${*: -2}" >> "$HOME/calls.txt"',
+        )
+
+    def stub(self, path, body):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"#!/bin/bash\n{body}\n")
+        path.chmod(0o755)
+
+    def env(self):
+        return {
+            "HOME": str(self.root),
+            # not the caller's PATH, which can hold the real conda
+            "PATH": f"{self.root / 'bin'}:/usr/bin:/bin",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_SYSTEM": os.devnull,
+        }
+
+    def git(self, where, *args):
+        return subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+            cwd=where,
+            env=self.env(),
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    def commit(self, where, text):
+        (where / "note.txt").write_text(text)
+        self.git(where, "add", "-A")
+        self.git(where, "commit", "--quiet", "-m", text)
+
+    def bash(self, checkout, script, *args):
+        return subprocess.run(
+            ["bash", str(checkout / "scripts" / script), *args],
+            env=self.env(),
             capture_output=True,
             text=True,
         )
-        assert done.returncode == 1 and "worktree" in done.stderr
-        assert not (tmp_path / "Library").exists()
+
+    def setup(self, checkout, *args):
+        return self.bash(checkout, "setup_earnings_watch.sh", *args)
+
+
+@pytest.fixture
+def home(tmp_path):
+    return Home(tmp_path)
+
+
+@pytest.fixture
+def installed(home):
+    assert home.setup(home.main).returncode == 1
+    done = home.setup(home.jobs)
+    assert done.returncode == 0, done.stderr
+    return home
+
+
+class TestJobsCheckout:
+    def test_main_checkout_and_worktree_only_create_the_clone(self, home):
+        worktree = home.root / "worktree"
+        home.git(home.main, "worktree", "add", "--quiet", str(worktree))
+        for checkout in (home.main, worktree):
+            done = home.setup(checkout)
+            assert done.returncode == 1 and "Not installed from here" in done.stderr
+            assert (home.jobs / ".git").is_dir()  # a full clone, not a worktree
+        assert not home.plist.exists() and not home.calls.exists()
+
+    def test_install_from_the_jobs_checkout(self, installed):
+        plist = plistlib.loads(installed.plist.read_bytes())
+        runner = Path(plist["ProgramArguments"][1])
+        assert runner == installed.jobs / "scripts" / "run_earnings_watch.sh"
+        assert runner.exists() and Path(plist["StandardOutPath"]).parent.is_dir()
+        assert f"launchctl load {installed.plist}" in installed.calls.read_text()
+
+    @pytest.mark.parametrize("state", ["edited", "committed", "branch"])
+    def test_a_checkout_someone_worked_in_is_refused(self, installed, state):
+        installed.plist.unlink()
+        if state == "edited":
+            (installed.jobs / "note.txt").write_text("by hand")
+        elif state == "committed":
+            installed.commit(installed.jobs, "by hand")
+        else:
+            installed.git(installed.jobs, "switch", "--quiet", "-c", "work")
+        head = installed.git(installed.jobs, "rev-parse", "HEAD")
+        installed.commit(installed.origin, "second")
+        for mode in ((), ("update",)):
+            assert installed.setup(installed.jobs, *mode).returncode == 1
+        assert not installed.plist.exists()
+        assert installed.git(installed.jobs, "rev-parse", "HEAD") == head
+
+    def test_update_fast_forwards_from_anywhere(self, installed):
+        installed.commit(installed.origin, "second")
+        done = installed.setup(installed.main, "update")
+        assert done.returncode == 0, done.stderr
+        assert "schedule changed" not in done.stdout
+        assert (installed.jobs / "note.txt").read_text() == "second"
+        assert (installed.main / "note.txt").read_text() == "first"
+
+    def test_update_says_when_the_schedule_changed(self, installed):
+        name = f"scripts/launchd/{LABEL}.plist.template"
+        path = installed.origin / name
+        path.write_text(path.read_text().replace(">30<", ">45<"))
+        installed.commit(installed.origin, "second")
+        assert "schedule changed" in installed.setup(installed.jobs, "update").stdout
+
+    def test_remove_keeps_the_checkout(self, installed):
+        assert installed.setup(installed.main, "remove").returncode == 0
+        assert not installed.plist.exists() and installed.jobs.exists()
+
+    def test_the_run_uses_the_shared_lake_and_the_spool(self, installed):
+        installed.calls.unlink()
+        done = installed.bash(installed.jobs, "run_earnings_watch.sh")
+        assert done.returncode == 0, done.stderr
+        commit = installed.git(installed.jobs, "rev-parse", "--short=12", "HEAD")
+        assert f"commit {commit}" in done.stdout
+        lake = installed.main / "data_lake"
+        first, second = installed.calls.read_text().splitlines()
+        where = f"{installed.main}|{lake}/{tracker.SPOOL_DIR}/earnings_watch.jsonl|"
+        assert first == where + (
+            "-m alpha_research.quant_data.pipelines.ingest_earnings_estimates"
+        )
+        assert second == where + (
+            "alpha_research.quant_data.verify_earnings_estimates --to-lake"
+        )
+
+    def test_a_run_elsewhere_keeps_the_ledger(self, installed):
+        installed.calls.unlink()
+        installed.bash(installed.main, "run_earnings_watch.sh")
+        assert installed.calls.read_text().startswith("||")
+
+    def test_no_second_lake(self, installed):
+        (installed.main / "data_lake").rmdir()
+        done = installed.bash(installed.jobs, "run_earnings_watch.sh")
+        assert done.returncode == 1 and "no data lake" in done.stderr

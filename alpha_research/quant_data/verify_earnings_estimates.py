@@ -14,11 +14,14 @@ Checks
       has not been rolled by Yahoo (WARN)
   L5  against the previous stored day, by period end: no change of currency or default basis, no average moved by
       more than 25% (WARN); SKIP on the first day
+  L7  the scheduled job's ledger events wait in a spool file until someone folds them into the ledger: WARN when one
+      has waited more than 7 days, FAIL when the spool cannot be read
 
 The report names companies and counts, and holds no table of Yahoo's values (the repository is public).
 
-Output: data/verification/yfinance/estimates/earnings_watch/1d/<day>/report.{json,md}
-Usage:  python -m alpha_research.quant_data.verify_earnings_estimates [--day YYYY-MM-DD]   # default: latest stored
+Output: data/verification/yfinance/estimates/earnings_watch/1d/<day>/report.{json,md}, or with ``--to-lake`` (the
+        scheduled job, whose checkout must stay clean) _reports/<day>/ beside the stored rows
+Usage:  python -m alpha_research.quant_data.verify_earnings_estimates [--day YYYY-MM-DD] [--to-lake]
 """
 
 from __future__ import annotations
@@ -33,6 +36,7 @@ from typing import Any, Optional
 
 import pandas as pd
 
+from alpha_research.quant_data import tracker
 from alpha_research.quant_data.connectors import yahoo_estimates as ye
 from alpha_research.quant_data.pipelines import ingest_earnings_estimates as ingest
 from alpha_research.quant_data.qconfig import QuantDataSettings
@@ -50,6 +54,7 @@ MIN_COVERAGE = 0.80
 MAX_COUNT = 200
 MAX_EPS = 1e4
 STALE_DAYS = 60
+SPOOL_DAYS = 7
 JUMP = 0.25
 COUNTS = tuple(f for f in ye.UNITLESS if not f.endswith("_growth"))
 AVERAGES = ("revenue_avg", "eps_gaap_avg", "eps_norm_avg")
@@ -255,8 +260,30 @@ def check_previous(
     checks.add("L5", "against_previous", WARN if flagged else PASS, detail)
 
 
+def check_spool(checks: Checks, lake_root: Path, now: pd.Timestamp) -> None:
+    try:
+        waiting = tracker.unfolded(tracker.spool_files(lake_root))
+    except ValueError as e:
+        # the file name only: the report may be committed, so no local path
+        checks.add("L7", "ledger_spool", FAIL, str(e).rsplit("/", 1)[-1])
+        return
+    oldest = pd.Timestamp(waiting[0]["ts"]) if waiting else None
+    late = oldest is not None and now - oldest > pd.Timedelta(days=SPOOL_DAYS)
+    checks.add(
+        "L7",
+        "ledger_spool",
+        WARN if late else PASS,
+        {
+            "not_folded": len(waiting),
+            "oldest": str(oldest.date()) if waiting else None,
+        },
+    )
+
+
 def verify(
-    day: Optional[str] = None, settings: Optional[QuantDataSettings] = None
+    day: Optional[str] = None,
+    settings: Optional[QuantDataSettings] = None,
+    now: Optional[pd.Timestamp] = None,
 ) -> Checks:
     settings = settings or QuantDataSettings.from_env()
     raw_root, clean_root = ingest.roots(settings)
@@ -266,6 +293,7 @@ def verify(
             raise SystemExit("no snapshot stored yet")
         day = days[-1]
     checks = Checks(ingest.ESTIMATES_ID.slug(), day)
+    check_spool(checks, Path(settings.data_lake_root), now or ingest.utc_now())
     rows = ingest.read_day(clean_root, day)
     if rows.empty:
         checks.add("L2", "companies", FAIL, f"no rows stored for {day}")
@@ -292,7 +320,17 @@ def verify(
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--day", help="stored day, YYYY-MM-DD (default: the latest)")
-    return finish(verify(p.parse_args().day))
+    p.add_argument(
+        "--to-lake", action="store_true", help="write the report beside the stored rows"
+    )
+    args = p.parse_args()
+    checks = verify(args.day)
+    out = None
+    if args.to_lake:
+        out = (
+            ingest.roots(QuantDataSettings.from_env())[1] / "_reports" / checks.run_date
+        )
+    return finish(checks, out=out)
 
 
 if __name__ == "__main__":

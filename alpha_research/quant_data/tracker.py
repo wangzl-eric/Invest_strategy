@@ -16,6 +16,15 @@ the CLI:
     python -m alpha_research.quant_data.tracker vendor   <dataset> VA-007 "what" --status "ticket draft"
     python -m alpha_research.quant_data.tracker render | check
 
+A scheduled job that runs from a checkout kept clean (``scripts/jobs_checkout.sh``) sets
+``DATA_TRACKER_SPOOL`` to a file outside git. Its events are appended there and the ledger is
+not touched; a person folds them in from a work branch:
+
+    python -m alpha_research.quant_data.tracker fold      # spooled events the ledger lacks
+
+Folding never changes the spool, so nothing is lost if the branch is dropped, and folding
+twice adds nothing. Without the variable every caller writes to the ledger, as before.
+
 Standard library only, so the pre-commit hook runs without the project env.
 """
 
@@ -26,14 +35,20 @@ import json
 import logging
 import os
 import sys
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Iterable, Optional
 
 log = logging.getLogger(__name__)
 
 KINDS = ("ingest", "verify", "signoff", "issue", "resolve", "vendor", "note")
 _REPO = Path(__file__).resolve().parents[2]
+SPOOL_ENV = "DATA_TRACKER_SPOOL"
+SPOOL_DIR = "_tracker_spool"  # in the data lake, which git ignores
+#: What a job may spool. The last sign-off in the ledger wins, so one folded in late could
+#: bring an old sign-off back: sign-offs, issues and notes go straight to the ledger.
+SPOOL_KINDS = ("ingest", "verify")
 
 
 def _paths() -> tuple[Path, Path]:
@@ -77,14 +92,71 @@ def record(
             event[k] = v
     if details:
         event["details"] = details
+    spool = os.getenv(SPOOL_ENV)
+    if spool:
+        if kind not in SPOOL_KINDS:
+            raise ValueError(f"{kind!r} events are not spooled: unset {SPOOL_ENV}")
+        event["spool_id"] = uuid.uuid4().hex
+        Path(spool).parent.mkdir(parents=True, exist_ok=True)
+        with Path(spool).open("a") as f:
+            f.write(_line(event))
+        return event
     ledger, md = _paths()
     ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.open("a") as f:
-        f.write(
-            json.dumps(event, ensure_ascii=False, sort_keys=True, default=str) + "\n"
-        )
+        f.write(_line(event))
     md.write_text(render(read_events()))
     return event
+
+
+def _line(event: dict[str, Any]) -> str:
+    return json.dumps(event, ensure_ascii=False, sort_keys=True, default=str) + "\n"
+
+
+def spool_files(lake_root: Optional[Path] = None) -> list[Path]:
+    """Every job's spool in the lake (default: the shared lake of the main checkout)."""
+    if lake_root is None:
+        from core.paths import shared_path  # stdlib-only module
+
+        lake_root = shared_path("data_lake")
+    return sorted((Path(lake_root) / SPOOL_DIR).glob("*.jsonl"))
+
+
+def unfolded(files: Iterable[Path]) -> list[dict[str, Any]]:
+    """Spooled events this checkout's ledger does not have, oldest first.
+
+    A line that is not a whole spooled event raises: skipping it would lose an event."""
+    seen = {e["spool_id"] for e in read_events() if "spool_id" in e}
+    out = []
+    for path in files:
+        for n, line in enumerate(Path(path).read_text().splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                event = json.loads(line)
+                ok = event["kind"] in SPOOL_KINDS and all(
+                    event[k] for k in ("ts", "date", "dataset", "summary", "spool_id")
+                )
+            except (ValueError, KeyError, TypeError):
+                ok = False
+            if not ok:
+                raise ValueError(f"{path}, line {n}: not a spooled event")
+            if event["spool_id"] not in seen:
+                seen.add(event["spool_id"])
+                out.append(event)
+    return sorted(out, key=lambda e: e["ts"])
+
+
+def fold(files: Iterable[Path]) -> list[dict[str, Any]]:
+    """Append the unfolded events to the ledger and re-render. The spool is not changed."""
+    events = unfolded(files)
+    if events:
+        ledger, md = _paths()
+        ledger.parent.mkdir(parents=True, exist_ok=True)
+        with ledger.open("a") as f:
+            f.writelines(_line(e) for e in events)
+        md.write_text(render(read_events()))
+    return events
 
 
 def _portable_ref(ref: Any) -> str:
@@ -157,8 +229,12 @@ def _state(
     issues: dict[tuple[str, str], dict] = {}
     for e in events:
         d = datasets.setdefault(e["dataset"], {})
-        if e["kind"] in ("ingest", "verify", "signoff"):
-            d[e["kind"]] = e
+        if e["kind"] in SPOOL_KINDS:
+            # by time: a folded event can stand after a newer one
+            if e["kind"] not in d or e["ts"] >= d[e["kind"]]["ts"]:
+                d[e["kind"]] = e
+        elif e["kind"] == "signoff":
+            d["signoff"] = e
         elif e["kind"] in ("issue", "vendor"):
             issues[(e["dataset"], e["id"])] = {**e, "open": True}
         elif e["kind"] == "resolve" and (e["dataset"], e["id"]) in issues:
@@ -270,6 +346,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     sub.add_parser(
         "check", help="fail if DATA_TRACKER.md is out of sync with the ledger"
     )
+    o = sub.add_parser("fold", help="append the jobs' spooled events to the ledger")
+    o.add_argument(
+        "spool",
+        nargs="*",
+        type=Path,
+        help=f"spool files (default: the shared lake's {SPOOL_DIR}/*.jsonl)",
+    )
     a = p.parse_args(argv)
 
     _, md = _paths()
@@ -281,6 +364,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                 f"{md} is out of sync with the ledger — run: python -m alpha_research.quant_data.tracker render"
             )
             return 1
+    elif a.cmd == "fold":
+        added = fold(a.spool or spool_files())
+        print(f"{len(added)} events folded into {_paths()[0]}")
     elif a.cmd == "note":
         record("note", a.dataset, a.text, ref=a.ref)
     elif a.cmd == "signoff":

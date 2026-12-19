@@ -11,14 +11,15 @@
         <string>__REPO__/scripts/run_earnings_watch.sh</string>
     </array>
 
-    <!-- 08:00 local. launchd runs a missed job at the next wake. Consensus cannot be
-         backfilled: a day with no run at all stays a gap, and the next run logs it. -->
+    <!-- 08:30 local: 08:00 in Singapore is exactly 00:00 UTC, the edge of the snapshot
+         day. launchd runs a missed job at the next wake. Consensus cannot be backfilled:
+         a day with no run at all stays a gap, and the next run logs it. -->
     <key>StartCalendarInterval</key>
     <dict>
         <key>Hour</key>
         <integer>8</integer>
         <key>Minute</key>
-        <integer>0</integer>
+        <integer>30</integer>
     </dict>
 
     <key>StandardOutPath</key>
