@@ -3,6 +3,8 @@
 # JOBS_CHECKOUT is a full clone used by jobs only. It tracks origin/main, is only ever fast-forwarded, and
 # nothing tracked in it is edited. The main checkout holds the state every checkout shares (the lake, .env).
 
+source "$(dirname "${BASH_SOURCE[0]}")/conda_env.sh"
+
 JOBS_CHECKOUT="$HOME/PA Investment/Invest_strategy_jobs"
 MAIN_CHECKOUT="$HOME/PA Investment/Invest_strategy"
 
@@ -21,5 +23,5 @@ jobs_env() {
     fi
     export IBKR_SHARED_ROOT="$MAIN_CHECKOUT"
     export DATA_TRACKER_SPOOL="$MAIN_CHECKOUT/data_lake/_tracker_spool/$2.jsonl"
-    export IBKR_CONDA="${IBKR_CONDA:-$HOME/miniforge3/bin/conda}"  # DX59
+    export IBKR_CONDA="${IBKR_CONDA:-$JOBS_CONDA}"
 }
