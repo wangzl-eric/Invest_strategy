@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-19: RF-TEAM G170 (researcher session rf-team-g162-credit-hedge) — IDEA-100: V0 in the book adds +0.10 Sharpe (line 0.30); documented prior gives P 0.056 on 2022+; recommends closing
+# 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 EDA: description on seen markets (chain mixed, state adds little over the 12-month vote); P7 looks on CA/AU/FR/SE written, wait for the owner's data sign-off
 # 2026-12-19: RF-TEAM G169 (researcher session rf-team-g162-credit-hedge) — IDEA-100 volatility-scaling sandbox: leverage in calm, not the estimator; proposes frozen unscaled pair V0 for one 2022+ run
 # 2026-12-19: RF-TEAM G167 (researcher session rf-team-g160-bond-state) — IDEA-104 card: duration insurance only in the positive stock-bond correlation state (derived after results; card only)
 # 2026-12-19: RF-TEAM G162 (researcher session rf-team-g162-credit-hedge) — IDEA-100 duration-hedged credit EDA run: recommend spec by plan §5; premium small (HC Sharpe 0.15, t 0.65)
@@ -4819,6 +4820,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Correction (same day, before the lead's decision, while adding the owner's notation tables): the 60/40 join was inner and dropped stock returns on bond-market holidays (e.g. 2008-10-13 +11.4%). With each market at 0 on its own holidays: plain −41.1% / Calmar 0.112, A −39.0% / 0.114, B −40.3% / 0.115, so condition 1 now holds and the fixed rule says spec (insurance module candidate), a thin pass (one drawdown, one lookback, worse 1982-2021). hedge_lost_in_bears also re-dated (corr 0.095 in bears vs 0.005). eda.md now written by write_eda.py; notation (符号说明) tables under every formula on the G156 and G157 pages.
 - Lead decision (lead, 2026-12-16, DX54): thin pass by the pre-set rule, but not spec — parked as the baseline for G160. The 2022+ holdout cannot inform an insurance claim (plan, before data); the owner's direction: insurance bought only when a state signal says a bond bear is likely ("有 exposure 不算是保险，我们得有个信号能告诉我们什么时候应该买保险"), the state defined from the economic literature and fixed before data, tested on the US and on other countries' FRED long yields. Models stay status tested.
 - Status: COMPLETE (parked, baseline for G160)
+
+### 2026-12-19 — RF-TEAM G168: IDEA-104 EDA (train sandbox to 2021-12-31; P7 looks wait for the owner's data sign-off)
+- Plan 31777b17 (02:59 SGT) pushed before any data run. Lead's go for the design and the ingest; the counted looks wait for the owner's sign-off of the new series.
+- Data: 15 OECD MEI series via FRED ingested (CA, AU, FR, SE, CH), 45-day lag in-process, pit.py unchanged; IRLTLT01NLM156N is not on FRED (NL not ingested). Level checks only (no returns): WARN; AU IR3TIB01 1969-11 = 0.00 logged as FRED-KI-OECD-1; FR SPASTT01 1982-03 (-24.5% then +27.7%) suspected, FRED-KI-OECD-2; CH drops out (3-month rate from 1999-07, after the plan's 1995-01). Look markets CA, AU, FR, SE. Owner summary data_validation.md.
+- Description on US, DE, UK, JP (seen in G160; G160's returns reproduced to 8 decimals; H1-12 new): bad 60/40 months with bonds down 78/67/80% in state 1 vs 44/31/50% in state 0; VR12 state 1 > state 0 in US, DE (UK reversed); H1-12 state-1 gain +13.6/+11.2/+1.6 pp; 12-month vote alone beats two votes in state 1 in all three. H1-12's gain over plain correlates 0.86-0.97 with D_12_A's: the state adds only the state-0 premium (1.0/7.7/4.9/1.8 pp net). 5 of 9 bond bears from 1999 on came with the state off.
+- P7-1/P7-2 code (p7_looks.py, run_look only) written and self-tested on made-up panels; not run. Recommendation pending the looks (plan §5).
+- Lineage M-118 (D_12_A daily, first drawn) and M-119 (H1-12). Page inflation_state_eda.html (Chinese, book_chart, notation tables).
+- Files: knowledge/studies/2026-12-19_eda_inflation-state-insurance/, knowledge/reports/IDEAS.md, alpha_research/research/lineage/models.yaml, docs/data/ledger.jsonl, docs/data/DATA_TRACKER.md, knowledge/studies/INDEX.md
+- Status: IN PROGRESS (PR open, not merged; P7 waits for the owner's data sign-off)
 
 ### 2026-12-19 — RF-TEAM G167: IDEA-104 card (H1: duration insurance only in the inflation state), card only
 - Derived after results from IDEA-103 (G160 failure review). The lead reserved the number; the card was written by hand, because the fork tool needs a recorded spec and IDEA-103 has none.

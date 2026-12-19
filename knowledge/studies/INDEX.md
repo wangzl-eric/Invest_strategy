@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | active | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103), [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: the unscaled hedged credit pair V0 inside the book R1, and an honest prior for a 2022+ run (IDEA-100)](2026-12-19_sandbox_credit-v0-book/) | 2026-12-19 | complete | 2021-12-31 | [v0_book.html](2026-12-19_sandbox_credit-v0-book/v0_book.html) | [IDEA-100](../reports/IDEAS.md#idea-100) |
 | [Sandbox: why volatility-targeted HC is weaker than the unscaled hedged credit pair (IDEA-100, 2003-2021)](2026-12-19_sandbox_credit-vol-scaling/) | 2026-12-19 | complete | 2021-12-31 | [vol_scaling.html](2026-12-19_sandbox_credit-vol-scaling/vol_scaling.html) | [IDEA-100](../reports/IDEAS.md#idea-100) |
@@ -79,6 +80,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)
+
+`2026-12-19_eda_inflation-state-insurance` · active · data to 2021-12-31
+
+- **Question**: Does the IDEA-104 mechanism hold up in the data, link by link?
+- **Verdict**: —
+- **Next step**: owner signs off the 15 new series (WARN, data_validation.md) and decides whether AU 1969-11 and FR 1982-03 count as missing; then the two P7 looks once (p7_looks.py), recommendation by plan §5
+
+| Input | From | Check |
+|---|---|---|
+| FRED DGS10, DGS5, DTB3 (point in time) | lake `fred/macro/global/native` | signed-off |
+| Ken French daily US market excess return (Mkt-RF) | lake `ken_french/factors/us/native` | spot-checked |
+| FRED / OECD MEI monthly for DE, GB, JP (G160) and CA, AU, FR, SE, CH (G168; NL long yield not on FRED) | lake `fred/macro/global/native` | unverified — sandbox only until the owner signs off (data_validation.md: WARN, AU 3-month rate 1969-11 = 0.00, FR share index 1982-03 suspected); monthly averages, share prices without dividends |
 
 ## Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)
 
