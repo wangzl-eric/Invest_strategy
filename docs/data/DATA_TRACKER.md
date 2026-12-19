@@ -49,7 +49,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | IV-KI-1 |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-12-18 · rows 6,024, sessions 1956-05-01 → 2026-11-01 | WARN 2026-11-29 | WARN 2026-12-01 | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-12-18 · rows 11,134, sessions 1950-01-01 → 2026-11-01 | WARN 2026-11-29 | WARN 2026-12-01 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
@@ -63,7 +63,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6, ETF-KI-7 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 
-## Open known issues (30)
+## Open known issues (32)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -125,6 +125,12 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **FRED-KI-2** (`fred/macro/global/native`, issue, since 2026-10-18) — October 2025 observation missing for CPIAUCSL, CPILFESL and UNRATE (federal shutdown: BLS did not publish it); the series jump from 2025-09-01 to 2025-11-01.
   - workaround: an as-of join carries September forward for one extra month; month-over-month changes across the gap span two months
   - fix: none (not published); keep the gap explicit, never interpolate
+- **FRED-KI-OECD-1** (`fred/macro/global/native`, issue, since 2026-12-18) — IR3TIB01AUM156N (Australia 3-month rate, OECD MEI via FRED) prints 0.00 for reference month 1969-11 between 5.60 (1969-10) and 5.65 (1969-12): a bad print, not a rate. Found by G168's level checks (2026-12-19).
+  - workaround: Treat 1969-11 as missing: any return or rolling window that would use it is blank, so Australia's looks start after it. No substitute series (DX146). The owner decides this with the data sign-off.
+  - fix: None from the vendor side known; FRED copies OECD MEI as published.
+- **FRED-KI-OECD-2** (`fred/macro/global/native`, issue, since 2026-12-19) — SPASTT01FRM661N (France share price index, OECD MEI via FRED) reads 5.646 for reference month 1982-03 between 7.475 (1982-02) and 7.210 (1982-04): -24.5% then +27.7%. A one-month V of that size in a monthly average is a suspected bad print; not confirmed against a second source. Found by G168's level checks (2026-12-19).
+  - workaround: Proposed: treat 1982-03 as missing, so every return and window that would use it is blank (the 36-month correlation returns in 1985). No substitute series (DX146). The owner decides this with the data sign-off.
+  - fix: None known from the vendor side; a second source may be used only as a separate data check (DX146).
 - **VA-008** (`official/auctions/us_treasury/native`, vendor, since 2026-11-03) — Treasury results press release R_20090126_1 (13-week bill 912795L66, auction 2009-01-26) does not add up: primary dealer + direct + indirect accepted = $26,385,980,500 but total competitive is printed $26,395,980,500 ($10mn). Fiscal Data reproduces the release as published; total-accepted identity and SOMA are intact.
   - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
 - **ETF-KI-2** (`yfinance/bars/etf_us/1d`, issue, since 2026-11-30) — CPER bad print 2014-12-04: close 13.05 (19.52 the day before, 19.56 the day after) on zero volume, so a -33% day then +50%; found by the IDEA-058 EDA (UP-21 pilot). Any 252-session moment of CPER (skew, kurtosis, vol) carries it until 2015-12; the EDA score jumped to 13 that day.
@@ -149,9 +155,17 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-12-19
+
+- `issue` `fred/macro/global/native` **FRED-KI-OECD-2** — SPASTT01FRM661N (France share price index, OECD MEI via FRED) reads 5.646 for reference month 1982-03 between 7.475 (1982-02) and 7.210 (1982-04): -24.5% then +27.7%. A one-month V of that size in a monthly average is a suspected bad print; not confirmed against a second source. Found by G168's level checks (2026-12-19). ([ref](../../knowledge/studies/2026-12-19_eda_inflation-state-insurance/results/data_quality.json))
+
 ### 2026-12-18
 
 - `ingest success` `fred/macro/global/native` — rows 6,024, sessions 1956-05-01 → 2026-11-01 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `ingest failed` `fred/macro/global/native` — FAILED: fetch failed for ['IRLTLT01NLM156N']: {'IRLTLT01NLM156N': 'ValueError: None'} ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `ingest success` `fred/macro/global/native` — rows 11,134, sessions 1950-01-01 → 2026-11-01 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `issue` `fred/macro/global/native` **FRED-KI-OECD-1** — IR3TIB01AUM156N (Australia 3-month rate, OECD MEI via FRED) prints 0.00 for reference month 1969-11 between 5.60 (1969-10) and 5.65 (1969-12): a bad print, not a rate. Found by G168's level checks (2026-12-19). ([ref](../../knowledge/studies/2026-12-19_eda_inflation-state-insurance/results/data_quality.json))
+- `note` `fred/macro/global/native` — G168 (2026-12-19): 15 OECD MEI monthly series ingested on the lead's go for IDEA-104's P7 looks (IRLTLT01, IR3TIB01, SPASTT01 for CA, AU, FR, SE, CH), 45-day lag registered in-process, pit.py unchanged. IRLTLT01NLM156N does not exist on FRED, so the Netherlands was not ingested. Level checks to 2021-12 only (WARN rules of G160); sandbox until the owner signs off. ([ref](../../knowledge/studies/2026-12-19_eda_inflation-state-insurance/data_validation.md))
 
 ### 2026-12-16
 
