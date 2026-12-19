@@ -4840,9 +4840,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 ### 2026-12-19 — RF-TEAM G168: IDEA-104 counted P7 looks and failure review (recommendation: narrow)
 - Owner sign-off of the 15 OECD series recorded first (DX152, WARN; AU 1969-11 and FR 1982-03 missing). Then the two looks, once each, on CA, AU, FR, SE, to 2021-12-31 (ledger 77, 78): P7-1 (state 1) slope +0.225 pp per vote, t 1.03, BH p 0.26; P7-2 (state 0) -0.179, t -0.87. The plan's rule: 1.0 <= t < 1.65 is narrow, no spec.
 - Failure review (G132), seen markets only, sandbox: the state-1 slope is +0.51 (t 1.81) to 1981 and -0.09 (t -0.35) from 1982; 18 of 29 exits right before 1982, 12 of 41 after. The correlation state may only stand for the rising-yield decades (split chosen after the results, era gap t about 1.6). P7-1 had a 54% chance of t >= 1.65 at the seen-market size.
-- Proposed next, untested: a rising-policy-rate or inflation state as a new card; no further trial on IDEA-104 as written.
+- Lead decision 2026-12-19: narrow, no spec, no further trial on IDEA-104. The state-rule line of the duration insurance stops (G160, G165, G168); the 12-month vote alone stays the descriptive baseline. The rising-policy-rate or inflation state is an untested lead on IDEA-104, pointed to from IDEA-099. Two failure conditions added to the card after the looks, outside the thesis list, because the committed plan cannot test them.
 - Files: knowledge/studies/2026-12-19_eda_inflation-state-insurance/ (p7_looks.json, failure_review.py, results/failure_review.json, eda.md, page), knowledge/reports/IDEAS.md, docs/data/ledger.jsonl, docs/data/DATA_TRACKER.md, knowledge/studies/INDEX.md
-- Status: COMPLETE (PR open, not merged; lead decision pending)
+- Status: COMPLETE (PR #350 open, not merged)
 
 ### 2026-12-19 — RF-TEAM G168: IDEA-104 EDA (train sandbox to 2021-12-31; P7 looks wait for the owner's data sign-off)
 - Plan 31777b17 (02:59 SGT) pushed before any data run. Lead's go for the design and the ingest; the counted looks wait for the owner's sign-off of the new series.

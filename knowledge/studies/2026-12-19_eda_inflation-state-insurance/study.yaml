@@ -24,4 +24,4 @@ inputs:
 report: inflation_state_eda.html
 ideas: [IDEA-104]
 verdict: "narrow: on CA, AU, FR, SE the 12-month vote predicts bonds in the positive-correlation state only weakly (P7-1 t 1.03; P7-2 t -0.87); no spec"
-next_step: "lead decides what narrow means; proposal: keep the card, no spec and no further trial; a rising-policy-rate or inflation state would be a new card"
+next_step: "none here: lead decision 2026-12-19 is narrow, no spec and no further trial; the rising-rate or inflation state is an untested lead on IDEA-104, pointed to from IDEA-099"

@@ -112,7 +112,12 @@ Switzerland dropped out by the plan's rule, so four markets, not six.
 Recommendation: narrow
 Reason: the plan's fixed rule (§5) gives narrow for 1.0 ≤ t < 1.65, and P7-1 has t 1.03, only 0.03 above the close line, with P7-2 weaker than P7-1; so no spec. The failure review (section 9) adds that on the seen markets the state-1 effect appears only before 1982, so I would not spend another trial on this card as written.
 Concluded: 2026-12-19
-Lead decision: pending
+Lead decision: narrow (lead, 2026-12-19)
+
+- No spec and no further trial on IDEA-104; the card stays, with the result on it.
+- The state-rule line of the duration insurance stops here: in the lead's reading G160 (fixed rule), G165 (ML filter) and G168 (this card) each added nothing over the 12-month vote alone. That vote stays the descriptive baseline, with no spec.
+- The rising-policy-rate or inflation state (section 9) gets no card of its own now. It is an untested lead on IDEA-104, with a pointer on IDEA-099; both need the start of the state fixed before any data.
+- The two failure conditions found here are on the card, marked as added after the looks.
 
 ## 9. Failure review
 
@@ -161,7 +166,7 @@ The same months and costs; gain over plain 60/40, state 1 / state 0, pp summed:
 
 ### What to add
 
-1. **Another state.** Switch on when the policy rate or inflation is rising, not when the stock-bond correlation is positive. The correlation says whether bonds hedge; rising rates say why bonds keep falling. It could also catch the bears that came in state 0 (section 4). It needs a new card, counted in the same family, and its inputs checked. The difficulty is the number of cases: 9 persistent bears from 1999 on across four markets.
+1. **Another state.** Switch on when the policy rate or inflation is rising, not when the stock-bond correlation is positive. The correlation says whether bonds hedge; rising rates say why bonds keep falling. It could also catch the bears that came in state 0 (section 4). Any test counts in the same family, and its inputs need checking first. The difficulty is the number of cases: 9 persistent bears from 1999 on across four markets.
 2. **No state.** The 12-month vote alone (`D_12_A`, IDEA-103) is nearly the same book on the seen markets and needs no state. This is not a new hypothesis.
 
 Both were written after the results, and neither is tested.

@@ -103,7 +103,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-104 mechanism hold up in the data, link by link?
 - **Verdict**: narrow: on CA, AU, FR, SE the 12-month vote predicts bonds in the positive-correlation state only weakly (P7-1 t 1.03; P7-2 t -0.87); no spec
-- **Next step**: lead decides what narrow means; proposal: keep the card, no spec and no further trial; a rising-policy-rate or inflation state would be a new card
+- **Next step**: none here: lead decision 2026-12-19 is narrow, no spec and no further trial; the rising-rate or inflation state is an untested lead on IDEA-104, pointed to from IDEA-099
 
 | Input | From | Check |
 |---|---|---|
