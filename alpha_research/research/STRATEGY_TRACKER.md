@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-19: RF-TEAM G170 (researcher session rf-team-g162-credit-hedge) — IDEA-100: V0 in the book adds +0.10 Sharpe (line 0.30); documented prior gives P 0.056 on 2022+; recommends closing
 # 2026-12-19: RF-TEAM G169 (researcher session rf-team-g162-credit-hedge) — IDEA-100 volatility-scaling sandbox: leverage in calm, not the estimator; proposes frozen unscaled pair V0 for one 2022+ run
 # 2026-12-19: RF-TEAM G167 (researcher session rf-team-g160-bond-state) — IDEA-104 card: duration insurance only in the positive stock-bond correlation state (derived after results; card only)
 # 2026-12-19: RF-TEAM G162 (researcher session rf-team-g162-credit-hedge) — IDEA-100 duration-hedged credit EDA run: recommend spec by plan §5; premium small (HC Sharpe 0.15, t 0.65)
@@ -282,6 +283,14 @@
 | 8 | Quality + Safe-Haven Overlay | Elena | Equity/Multi-Asset | IN REVIEW | 2 | — | — | `quality_safe_haven_2026-03-17_in_review/` |
 
 All folders under `research/strategies/`.
+
+### 2026-12-19 — RF-TEAM G170: IDEA-100 V0 in the book and an honest prior (train sandbox, uncounted)
+- Lead goal G170. Plan committed (57d46ab1) before any run; returns to 2021-12-31 only, past it only the session count (1,231 to 2026-11-27). No counted trial, no spec written.
+- Book view (R1 with the duration module replaced, 2010-2021, after costs): V0 +0.10 Sharpe, V3 +0.11, HC +0.11, against a line of 0.30; the three books correlate 0.99, R1's inverse-volatility fit undoes the module's own scaling.
+- Prior from Asvanunt and Richardson (2017): central Sharpe 0.19 net of fees (1988-2014 indices), P(t >= 2) 0.056, under the 10% line. The 1936-2014 investment-grade Sharpe (0.37) would give 0.119: the lead has to accept the source.
+- Spec path: neither signal.yaml nor condition.yaml fits a constant-weight module swapped into R1; a pool manifest would, with new runner code.
+- Files: knowledge/studies/2026-12-19_sandbox_credit-v0-book/ (plan, book.py, prior.py, results.md, v0_book.html), lineage M-125 and M-126, IDEA-100 card.
+- Status: COMPLETE (recommends closing the card; the lead decides)
 
 ### 2026-12-19 — RF-TEAM G169: IDEA-100 volatility scaling of the hedged credit pair (train sandbox, uncounted)
 - Lead goal G169 (DX151). Plan committed 02:59:05 (6bd59268) before any data; data to 2021-12-31 only; every run in sandbox_log.jsonl.

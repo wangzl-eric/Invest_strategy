@@ -1002,3 +1002,28 @@
   status: tested
   first_seen: 2026-12-19
   on_branch: claude/rf-team-g169-credit-vol-scaling
+
+# ---- G170: the unscaled hedged credit pair inside R1 (train sandbox, 2010-2021) -----------------------------------------
+- id: M-125
+  name: 配置梯子 R1，久期模块换成不缩放的对冲信用对 V0（G170）
+  kind: rung
+  parent: M-117
+  change: 同 M-117，只把模块 HC（M-116）换成 V0（M-122）：两只基金各一半名义，不做波动缩放；STRESS 发作时整对平仓
+  card: IDEA-100
+  studies: [knowledge/studies/2026-12-19_sandbox_credit-v0-book]
+  prs: []
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g170-credit-v0-book
+
+- id: M-126
+  name: 配置梯子 R1，久期模块换成多头名义上限 1 倍的对冲信用 V3（G170）
+  kind: rung
+  parent: M-117
+  change: 同 M-117，只把模块 HC（M-116）换成 V3（M-124）：多头名义合计不超过 1 倍
+  card: IDEA-100
+  studies: [knowledge/studies/2026-12-19_sandbox_credit-v0-book]
+  prs: []
+  status: tested
+  first_seen: 2026-12-19
+  on_branch: claude/rf-team-g170-credit-v0-book

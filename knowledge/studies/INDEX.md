@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103), [IDEA-104](../reports/IDEAS.md#idea-104) |
-| [Sandbox: the unscaled hedged credit pair V0 inside the book R1, and an honest prior for a 2022+ run (IDEA-100)](2026-12-19_sandbox_credit-v0-book/) | 2026-12-19 | active | 2021-12-31 | [plan.md](2026-12-19_sandbox_credit-v0-book/plan.md) | [IDEA-100](../reports/IDEAS.md#idea-100) |
+| [Sandbox: the unscaled hedged credit pair V0 inside the book R1, and an honest prior for a 2022+ run (IDEA-100)](2026-12-19_sandbox_credit-v0-book/) | 2026-12-19 | complete | 2021-12-31 | [v0_book.html](2026-12-19_sandbox_credit-v0-book/v0_book.html) | [IDEA-100](../reports/IDEAS.md#idea-100) |
 | [Sandbox: why volatility-targeted HC is weaker than the unscaled hedged credit pair (IDEA-100, 2003-2021)](2026-12-19_sandbox_credit-vol-scaling/) | 2026-12-19 | complete | 2021-12-31 | [vol_scaling.html](2026-12-19_sandbox_credit-vol-scaling/vol_scaling.html) | [IDEA-100](../reports/IDEAS.md#idea-100) |
 | [Sandbox: triple-barrier meta-labelling on G164's daily duration insurance (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-19_sandbox_triple-barrier-insurance/) | 2026-12-19 | complete | 2021-12-31 | [triple_barrier.html](2026-12-19_sandbox_triple-barrier-insurance/triple_barrier.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
 | [Sandbox: G157's duration-trend insurance on a 60/40 proxy at daily decisions (FRED 10-year sleeve, Ken French Mkt-RF, 1963-2021)](2026-12-17_sandbox_daily-insurance/) | 2026-12-17 | complete | 2021-12-31 | [daily_insurance.html](2026-12-17_sandbox_daily-insurance/daily_insurance.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
@@ -96,11 +96,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Sandbox: the unscaled hedged credit pair V0 inside the book R1, and an honest prior for a 2022+ run (IDEA-100)
 
-`2026-12-19_sandbox_credit-v0-book` · active · data to 2021-12-31
+`2026-12-19_sandbox_credit-v0-book` · complete · data to 2021-12-31
 
 - **Question**: Swapped into R1 in place of DURATION on 2010-2021, what do V0 and V3 add (Sharpe, max drawdown, Calmar, crash legs) against HC's +0.11 and the ladder's 0.31; and with a documented credit-premium Sharpe, is the pass probability of one counted run on 2022-01-03..2026-11-27 at least 10%?
-- **Verdict**: pending: plan committed, nothing run
-- **Next step**: run plan §2 (book view) and §3 (prior and power)
+- **Verdict**: sandbox, uncounted; recommend closing: premium real, too small for the holdout. In R1 (2010-2021) V0 adds +0.10 Sharpe, V3 +0.11, HC +0.11, against a line of 0.30. Central documented prior Sharpe 0.19 net of fees gives P(t>=2) 0.056 over 4.88 years (line 0.10); the 1936-2014 investment-grade Sharpe 0.37 would give 0.119, so the lead has to accept the source
+- **Next step**: lead decides: accept the central prior and close IDEA-100, or take the long-history prior and ask for a spec
 
 | Input | From | Check |
 |---|---|---|
