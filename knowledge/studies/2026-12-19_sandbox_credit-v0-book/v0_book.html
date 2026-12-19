@@ -3623,7 +3623,32 @@ maplibre-gl/dist/maplibre-gl.mjs:
 window.Plotly = Plotly;
 return Plotly;
 }));</script></head><body>
-<h1>G170　久期对冲信用（IDEA-100）：V0 放进账簿，以及 2022 年以后检验的把握</h1>
+<h1>G170　久期对冲信用（IDEA-100）：V0 放进账簿，以及 2022 年以后检验的把握</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>一句话：</b>研究员建议关卡，我同意。V0 的信用溢价大概是真的，但太小，留出期测不出来。另外放进底仓后，它带来的提升（夏普 +0.10）只有阶梯线（约 0.30）的三分之一。</p>
+<p><b>我核对了什么</b>（2026-12-19 21:26，主管用 results/book_daily.csv.gz 重算，属于重读已存结果；检验力按下面的公式重算）：</p>
+<table>
+<tr><th>底仓（2010–2021，扣成本）</th><th>夏普</th><th>最大回撤</th><th>Calmar</th></tr>
+<tr><td>R1</td><td>0.56</td><td>−5.8%</td><td>0.29</td></tr>
+<tr><td>久期模块换成 HC</td><td>0.67</td><td>−4.4%</td><td>0.52</td></tr>
+<tr><td>久期模块换成 V0</td><td>0.66</td><td>−5.3%</td><td>0.47</td></tr>
+</table>
+<p>检验力： = 1 - \Phi\left(2 - SR\sqrt{T}\right)$，其中 2026-12-19 21:26 = 4.88$ 年（2022-01-03 到 2026-11-27）。</p>
+<table>
+<tr><th>符号</th><th>读作</th><th>含义</th><th>单位</th><th>本页的值</th></tr>
+<tr><td>$</td><td>P</td><td>留出期里 t ≥ 2 的概率</td><td>概率</td><td>5.7%（夏普 0.19 时）</td></tr>
+<tr><td>$\Phi$</td><td>Phi</td><td>标准正态分布的累积分布函数</td><td>—</td><td>$\Phi(1.28) = 0.90$</td></tr>
+<tr><td>$</td><td>S R</td><td>真实的年化夏普（先验）</td><td>每年</td><td>0.19 / 0.33 / 0.37</td></tr>
+<tr><td>2026-12-19 21:26$</td><td>T</td><td>留出期长度</td><td>年</td><td>4.88</td></tr>
+</table>
+<ul>
+<li>重算结果：夏普 0.19 时 P 为 5.7%，0.33 时 10.1%，0.37 时 11.8%，和研究员的 5.6%、10.3%、11.9% 一致。</li>
+<li>没有重算：先验来源的数字，也就是研究员读的 Asvanunt 和 Richardson（2017）。</li>
+</ul>
+<p><b>决定（研究主管，DX54）：</b>关闭 IDEA-100。理由有两条，各自独立。</p>
+<ol>
+<li>留出期检验力不够。研究员也承认，先验的选择不是完全盲的：如果用只有投资级债券的 1936–2014 年数据（夏普 0.37），概率是 11.9%，会过 10% 的线。我用中心先验，因为 V0 一半是高收益债，而 1988 年以前的债券不可投资。</li>
+<li>即使检验通过，它对底仓的提升也够不上阶梯线。按 0.37 的先验，这一条依然成立。</li>
+</ol>
+<p><b>经济上的读法（我的读法）：</b>信用溢价是卖危机保险的钱，长期看是真的，但每年就那么一点，扣掉基金费后夏普大约 0.2。5 年的数据分不出它和零。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-19 21:26。下面是研究员的原页面，没有改动。</div></section>
 <p class='note'>2026-12-19 · 训练期沙盒，不计数（DX136），收益只读到 2021-12-31 · 计划先提交（57d46ab1）再跑 · 研究员会话写；“主管的读法”留给主管</p>
 <div class='toc'><b>目录</b>　0. 数字从哪来（表 0）· 1. 结论 · 2. 放进账簿（表 1、图 1、表 2）· 3. 先验和把握（表 3、表 4）· 4. 为什么换哪个版本都差不多（表 5）· 5. 走哪条标准流程 · 6. 其他现象</div>
 <h2>0. 数字从哪来</h2><p class='cap'>表 0　每个数字从哪来</p><table><thead><tr><th>数字</th><th>种类</th><th>算出时间</th><th>数据读到</th></tr></thead><tbody><tr><td>R1 与三个换模块的版本（表 1、图 1）</td><td>新跑（book.py，沙盒，不计数）；A 与 G144 存档差 5e-9，B-HC 与 G162 存档差 5e-11</td><td>2026-12-19</td><td>2021-12-31</td></tr><tr><td>V0、V3 单独的夏普 0.547、0.437</td><td>G169 的记录（PR #345），重读</td><td>2026-12-19</td><td>2021-12-31</td></tr><tr><td>文献夏普（表 3）</td><td>Asvanunt 和 Richardson（2017）正文：Exhibit 3 的说明（1988–2014）、摘要和 Exhibit 6（1936–2014）</td><td>2026-12-19 读</td><td>文献：1936–2014</td></tr><tr><td>检验期长度 1,231 天</td><td>只数了日期，没读价格</td><td>2026-12-19</td><td>湖里最后一天 2026-11-27</td></tr><tr><td>过线概率（表 3、表 4）</td><td>新算（prior.py），没读任何市场数据</td><td>2026-12-19</td><td>—</td></tr></tbody></table>
