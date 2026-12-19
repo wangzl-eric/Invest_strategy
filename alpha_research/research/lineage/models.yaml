@@ -1011,7 +1011,7 @@
   change: 同 M-117，只把模块 HC（M-116）换成 V0（M-122）：两只基金各一半名义，不做波动缩放；STRESS 发作时整对平仓
   card: IDEA-100
   studies: [knowledge/studies/2026-12-19_sandbox_credit-v0-book]
-  prs: []
+  prs: [347]
   status: tested
   first_seen: 2026-12-19
   on_branch: claude/rf-team-g170-credit-v0-book
@@ -1023,7 +1023,7 @@
   change: 同 M-117，只把模块 HC（M-116）换成 V3（M-124）：多头名义合计不超过 1 倍
   card: IDEA-100
   studies: [knowledge/studies/2026-12-19_sandbox_credit-v0-book]
-  prs: []
+  prs: [347]
   status: tested
   first_seen: 2026-12-19
   on_branch: claude/rf-team-g170-credit-v0-book
