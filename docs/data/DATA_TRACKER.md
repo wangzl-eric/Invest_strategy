@@ -62,9 +62,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `pysystemtrade/futures_chain/pst/native` | success 2026-12-11 · rows 14,621,626, sessions 1969-12-01 → 2024-03-29 | WARN 2026-12-11 | WARN 2026-12-12 | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6, ETF-KI-7 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
-| `yfinance/estimates/earnings_watch/1d` | success 2026-12-19 · rows 3,744, 26 companies, as of 2026-12-19 | WARN 2026-12-19 | — | — |
+| `yfinance/estimates/earnings_watch/1d` | success 2026-12-19 · rows 3,744, 26 companies, as of 2026-12-19 | WARN 2026-12-19 | — | EST-KI-1, EST-KI-2 |
 
-## Open known issues (32)
+## Open known issues (34)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -153,6 +153,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **ETF-KI-5** (`yfinance/corporate_actions/etf_us/1d`, issue, since 2026-12-10) — Per-share payments jump by over 50% across 11 of 36 splits once restated (COPX 2015-11-18, EEM 2005-06-09, EFA 2005-06-09, EWT 2016-11-07, GDXJ 2013-07-01, IHI 2021-07-19, LIT 2015-11-18, OIH 2012-02-14 and 2020-04-15, URA 2013-05-16, XBI 2015-09-11). The post-hoc close-drop test could not tell a data error from a real change in payments (19 of 37 pre-split windows have a slope outside [-1.5, -0.5]). The ETF bars' ret_total is built from these payments (ETF-KI-6). Found by the IDEA-083 EDA (G87, PR #259).
   - workaround: A card that scores these ten funds' payments in the 12 months after a flagged split checks them against the issuer's distribution history first, or leaves those fund-months out.
   - fix: Compare the 11 windows with the issuers' distribution files; record each as a real change or a data error.
+- **EST-KI-1** (`yfinance/estimates/earnings_watch/1d`, issue, since 2026-12-19) — Yahoo moves its period labels days or weeks after a report (AVGO's 0q was still the reported quarter on 2026-12-19, ten days after its release), and the numbers of the reported period can contradict each other meanwhile
+  - workaround: match forecasts by period_end, never by the label; check the analyst count
+- **EST-KI-2** (`yfinance/estimates/earnings_watch/1d`, issue, since 2026-12-19) — Yahoo's headline EPS basis differs across companies (GAAP for 6 of 26) and can switch within one (DELL's next year falls back to GAAP without saying so)
+  - workaround: use eps_norm_* or eps_gaap_* throughout, both are stored
 
 ## Log
 
@@ -162,6 +166,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `signoff WARN` `fred/macro/global/native` — owner sign-off 2026-12-19 ("签收", typed in the lead session at 22:53 SGT, relayed to the G168 session by the lead; DX152), answering "你签收 G168 的 15 个 OECD 月度序列吗？两个坏值我建议都按缺失处理：澳大利亚 3 个月利率 1969-11 读数是 0.00；法国股价指数 1982-03 先跌 24.5%，下个月又涨回 27.7%。回"签收"就照这个办". WARN, for the 15 OECD MEI monthly series G168 ingested only: IRLTLT01, IR3TIB01 and SPASTT01 for CA, AU, FR, SE, CH. Both prints (FRED-KI-OECD-1 AU IR3TIB01 1969-11, FRED-KI-OECD-2 FR SPASTT01 1982-03) are treated as missing, no substitute. NOT covered: the 8 series of G160 (DE, GB, JP) and every other series of this dataset. ([ref](../../knowledge/studies/2026-12-19_eda_inflation-state-insurance/data_validation.md))
 - `ingest success` `yfinance/estimates/earnings_watch/1d` — rows 3,744, 26 companies, as of 2026-12-19 ([ref](../../data_lake/clean/yfinance/estimates/earnings_watch/1d/_manifests/2026-12-19T161339.json))
 - `verify WARN` `yfinance/estimates/earnings_watch/1d` — WARN: headline_usable WARN, low_avg_high WARN, avg_is_trend WARN, against_previous SKIP ([ref](../../data/verification/yfinance/estimates/earnings_watch/1d/2026-12-19/report.md))
+- `issue` `yfinance/estimates/earnings_watch/1d` **EST-KI-1** — Yahoo moves its period labels days or weeks after a report (AVGO's 0q was still the reported quarter on 2026-12-19, ten days after its release), and the numbers of the reported period can contradict each other meanwhile ([ref](history/2026-12-20_earnings_watch_source_test.md))
+- `issue` `yfinance/estimates/earnings_watch/1d` **EST-KI-2** — Yahoo's headline EPS basis differs across companies (GAAP for 6 of 26) and can switch within one (DELL's next year falls back to GAAP without saying so) ([ref](history/2026-12-20_earnings_watch_source_test.md))
 
 ### 2026-12-18
 
