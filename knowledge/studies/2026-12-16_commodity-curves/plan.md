@@ -1,5 +1,10 @@
 # G145 plan: why the commodity ETFs earned about nothing in the training years
 
+> **Note, 2026-12-21 ([G197](../2026-12-19_eda_commodity-trend-carry/signoff_reread.md)), on the results page `commodity_curves.html`.** Outside the pysystemtrade sign-off: the curves of sugar, coffee, cocoa and cotton
+> (daily prices after 2010-06), and DBA's split into price (+2.8% a year) and roll (−4.0%), where these four carry 41% of the fitted weights.
+> Not resting on that data: the USO, CPER and GSG splits, DBA's total of −1.1% a year, and the conclusion (contango and near-zero bills). No number was changed.
+> The note is here because the page cannot be rebuilt yet (its chart is older than G154, and its curves have no model ids); the builder adds it to the page at the next rebuild.
+
 Written 2026-12-16 before any decomposition was computed. One probe was run before this plan: it read the CL curve, the ETFs' first dates and the bill rate, to see what data exists (looks.jsonl, look 0).
 
 **Question** (owner by voice, relayed by the lead): "你能帮我看一下商品期货的这个 curve…从零八年到二零二零年几乎就没怎么赚钱…是因为这个商品期货的 curve 是 backwardation。"

@@ -1,5 +1,9 @@
 # Strategy Tracker
 # 2026-12-20: RF-TEAM G187 (researcher session rf-team-g162-credit-hedge) — independent check of G184 (PR 368): six points cleared; last point (a screen could run without a product it names) fixed on fc234d38, cleared; recorded results do not move; no trial
+# 2026-12-21: RF-TEAM G203 (researcher session spare-1) — record fixes made as the lead's edits: two EDA decision lines, IDEA-061's blocked-by, IDEA-047's two screen lines, a dated note on IDEA-096's ladder; no verdict, number or ledger row changed
+# 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
+# 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
+# 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4839,6 +4843,49 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - 2026-12-21, head fc234d38: cleared. On the recorded path (scratch ledger, real lake) the UVXY screen is refused with no ledger row; none of the 25 committed signal specs is refused by the new check; 36 of 36 hashes equal. Full unit suite 3,424 passed, 0 failed, exit 0
 - Files: `docs/plans/2026-12-20_g187_independent_check.md` and its json. No trial, nothing recorded.
 - Status: COMPLETE (cleared on fc234d38; the merge waits for the owner's word)
+### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
+- The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
+- `python -m alpha_research.signals ledger-late <entries.json> [--write]` (`alpha_research/signals/late.py`) reads each number from the run's committed
+  record, marks the row `recorded_late` with `ran_at` and `source_ref`, and keeps `created_at` as the moment of writing. It refuses a late screen, a
+  late PASS, a typed number and a run already entered. Three columns added to both ledger tables.
+- Rows: `signal_ledger` `eda:IDEA-071:P7-3` (family `ts_momentum`); `experiment_ledger` `late:G138` and `late:G144:R1` to `R5` (family `etf_rotation`,
+  not `rates_curve`: a book's Sharpe is not a screen's p-value).
+- Cards IDEA-071, 095 and 096 have a `*ledger:*` line; IDEA-071's `p7_looks.json` and count line say one look.
+- Not changed: the base book's declared count (29), which waits for the owner; how the review counts related runs (parked).
+- Files: `alpha_research/signals/late.py`, `core/models.py`, `core/db_migrations.py`, `docs/plans/2026-12-21_g199_late_entries.json`,
+  `docs/plans/2026-12-21_g200_check.py`, `tests/unit/test_late_ledger_rows.py`
+- After the check in G202 (the seven rows are right; the command held on five points), the command also refuses: a commit not on `origin/main` (the full
+  hash is stored), a second row for one run, a verdict outside `FAIL` / `BASE` / `NOT_PROMOTED` or against the record, and a book without a Sharpe or
+  without the sentence its trial count comes from. A look's row and its `p7_looks.json` are saved together or not at all. The seven rows were not touched.
+- Status: COMPLETE (waits for the re-check)
+
+### 2026-12-21 — RF-TEAM G199: trials that ran and are not in a ledger (researcher session spare-4)
+- Lead goal: find every run since 2026-11-01 that counts as a trial and has no ledger row, and what a late entry would change. Nothing was run again,
+  no ledger row was written, no gate or config changed; no trial, no look.
+- Found: seven runs. G41's look on IDEA-071 (PR 197), G138's holdout run on IDEA-095 (PR 316), G144's five rungs on IDEA-096 (PR 322). On G144 the plan
+  counts the rungs while DX136 says training-year runs are not trials; the proposal honours the plan.
+- Effect: **no recorded verdict flips**, at any count tried. The replay gives back all 78 recorded adjusted p-values exactly. The base book's declared
+  count should be 39, not 29 (34 without G144).
+- Gaps found: no command can record a late row and mark it as late; the review never adds the signal family's specs to the trial count, although GL-3 and
+  `rigor.n_trials_rule` say it does; runs of one book under other names are never added up.
+- The other direction: rows 55 and 56 have their card only on open PRs 286 and 303; rows 5 and 6 have no screen line on IDEA-047's card.
+- Files: `docs/plans/2026-12-21_g199_unrecorded_trials.{md,py,json}`
+- The lead's decisions, the same day: record the seven rows (goal G200); the base book's count waits for the owner; the review's counting is parked,
+  with its problem statement in section 6. The exact lines IDEA-047's card needs are in section 2.
+- Status: COMPLETE
+
+### 2026-12-21 — RF-TEAM G197: IDEA-105 read again inside the pysystemtrade sign-off (researcher session spare-4)
+- G163 and G178 used daily prices and data to 2011-05. The sign-off (DX120) allows weekly and monthly returns before 2010-06 only. Found by the researcher, decided by the lead: re-read, do not widen.
+- Plan committed first (bd7b84c1), then month-end prices only, 1993-01 to 2010-05, 190 scaled months. No trial, no look, nothing resampled.
+- **G163's rule passes with less margin:** +1.09% a month (p 0.033, was 0.015), without 2008 +0.95% (p 0.061, was 0.032); trend alone p 0.038 and 0.089, and two of six settings fail without 2008.
+- **G178's reading is unchanged:** t 1.9 against the beta match (was 2.6), 3.4 against bills (was 3.8), extra in down months +0.33%, t 0.8 (was +0.28%, t 1.0).
+- **Changed:** the base-book proxy (swap LO for TC: Sharpe 1.16 to 1.17, drawdown −17.4% to −15.3%; recorded on the same months 1.05 to 1.30, −21.3% to −9.1%); TC in the 2000-02 bear market (−6.0%, was +4.9%).
+- Six other uses of these files went past a limit too (IDEA-093's EDA, the commodity curves page, G161's quality check, G177, the VIX sandbox of PR #309, and work built on IDEA-105's saved series); list in `signoff_reread.md` section 6.
+- Files: `signoff_reread{_plan.md,.md,.py,_posthoc.py}`, `signoff_note.py`, `results/signoff_reread*`, dated boxes in `commodity.html` and `less_exposure.html`, notes in `eda.md`, `less_exposure.md` and `study.yaml`, all in knowledge/studies/2026-12-19_eda_commodity-trend-carry/
+- **Lead's decisions, 2026-12-21:** the sign-off is kept as it is, not widened (daily correlations of 0.75 to 0.92 against CME are why the limit was written). **IDEA-105 is off the lead's base-book v2 list on this evidence:** the drawdown gain was part of the case. The card's `*role:*` and `*eda:*` lines and the lead's box on `commodity.html` were corrected by this session as the lead's edits.
+- What the other studies rest on, from reading and without a rerun: `signoff_reread.md` section 7. No closing verdict of theirs depends on the outside part.
+- On the lead's word, a dated note at the top of seven studies says what rests on the outside data (IDEA-093's `eda.md`, G145's `plan.md`, G177's page, G171's, G174's, G176's and G182's files); the card's `*spec:*` line and the lead's box follow the v2 decision. No old number or verdict changed.
+- Status: COMPLETE
 
 ### 2026-12-20 — RF-TEAM G178: IDEA-105 against simply holding less of long-only (researcher session spare-4)
 - Lead's question after G176: is the EDA's +1.15% a month only less exposure? Train sandbox on G163's data, plan committed first (d36b702f). No trial, no look, no simulated return, no reserved window.

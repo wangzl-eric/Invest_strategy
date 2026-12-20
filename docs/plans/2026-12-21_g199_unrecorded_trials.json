@@ -1,0 +1,772 @@
+{
+ "line": 0.067,
+ "rows": 78,
+ "replay": {
+  "largest_gap": 0.0,
+  "rows_off": [],
+  "family_size_off": []
+ },
+ "cases": {
+  "IDEA070_look": [
+   {
+    "family": "xs_momentum",
+    "late_rows_enter_at": "p = 1",
+    "specs_in_family": [
+     4,
+     5
+    ],
+    "later_rows_that_move": {},
+    "recorded_pass_read_again": {},
+    "next_spec_largest_p": [
+     0.026800000000000004,
+     0.022333333333333337
+    ],
+    "next_spec_smallest_t": [
+     1.9300551884637143,
+     2.0077800787547764
+    ]
+   }
+  ],
+  "G41_look": [
+   {
+    "family": "ts_momentum",
+    "late_rows_enter_at": "p = 1",
+    "specs_in_family": [
+     20,
+     21
+    ],
+    "later_rows_that_move": {
+     "47": {
+      "signal_id": "eda:IDEA-086:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.7932404890726309,
+      "would_be": 0.9915506113407886,
+      "crosses_line": false
+     },
+     "55": {
+      "signal_id": "eda:IDEA-092:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.00039941744240673207,
+      "would_be": 0.00047930093088807853,
+      "crosses_line": false
+     },
+     "56": {
+      "signal_id": "eda:IDEA-092:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.9762659194218957,
+      "would_be": 1.0,
+      "crosses_line": false
+     },
+     "62": {
+      "signal_id": "eda:IDEA-101:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.9254472372514027,
+      "would_be": 1.0,
+      "crosses_line": false
+     },
+     "63": {
+      "signal_id": "eda:IDEA-101:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.9762659194218957,
+      "would_be": 1.0,
+      "crosses_line": false
+     },
+     "64": {
+      "signal_id": "eda:IDEA-101:P7-3",
+      "verdict": "EDA_LOOK",
+      "was": 0.9762659194218957,
+      "would_be": 1.0,
+      "crosses_line": false
+     },
+     "65": {
+      "signal_id": "eda:IDEA-103:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.003307015715126283,
+      "would_be": 0.003637717286638911,
+      "crosses_line": false
+     },
+     "66": {
+      "signal_id": "eda:IDEA-103:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.013060105356515776,
+      "would_be": 0.014247387661653574,
+      "crosses_line": false
+     },
+     "67": {
+      "signal_id": "eda:IDEA-103:P7-3",
+      "verdict": "EDA_LOOK",
+      "was": 0.03961467544590061,
+      "would_be": 0.042915898399725656,
+      "crosses_line": false
+     },
+     "68": {
+      "signal_id": "eda:IDEA-102:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.9568541606289563,
+      "would_be": 1.0,
+      "crosses_line": false
+     },
+     "69": {
+      "signal_id": "eda:IDEA-102:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.9511923016903236,
+      "would_be": 1.0,
+      "crosses_line": false
+     },
+     "70": {
+      "signal_id": "eda:IDEA-102:P7-3",
+      "verdict": "EDA_LOOK",
+      "was": 0.946339279742924,
+      "would_be": 1.0,
+      "crosses_line": false
+     },
+     "74": {
+      "signal_id": "eda:IDEA-105:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.02122973783758922,
+      "would_be": 0.022556596452438547,
+      "crosses_line": false
+     },
+     "75": {
+      "signal_id": "eda:IDEA-105:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.039775328646423115,
+      "would_be": 0.042115053860918586,
+      "crosses_line": false
+     },
+     "76": {
+      "signal_id": "eda:IDEA-105:P7-3",
+      "verdict": "EDA_LOOK",
+      "was": 0.004833576387053089,
+      "would_be": 0.005102108408556039,
+      "crosses_line": false
+     },
+     "77": {
+      "signal_id": "eda:IDEA-104:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.2611457888962974,
+      "would_be": 0.2748903041013657,
+      "crosses_line": false
+     },
+     "78": {
+      "signal_id": "eda:IDEA-104:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.9297368362386621,
+      "would_be": 0.9762236780505952,
+      "crosses_line": false
+     }
+    },
+    "recorded_pass_read_again": {},
+    "next_spec_largest_p": [
+     0.03190476190476191,
+     0.030454545454545456
+    ],
+    "next_spec_smallest_t": [
+     1.8535083963547214,
+     1.8741548080656232
+    ]
+   },
+   {
+    "family": "ts_momentum",
+    "late_rows_enter_at": [
+     0.9887629107835648
+    ],
+    "specs_in_family": [
+     20,
+     21
+    ],
+    "later_rows_that_move": {
+     "47": {
+      "signal_id": "eda:IDEA-086:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.7932404890726309,
+      "would_be": 0.9887629107835648,
+      "crosses_line": false
+     },
+     "55": {
+      "signal_id": "eda:IDEA-092:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.00039941744240673207,
+      "would_be": 0.00047930093088807853,
+      "crosses_line": false
+     },
+     "56": {
+      "signal_id": "eda:IDEA-092:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.9762659194218957,
+      "would_be": 0.9887629107835648,
+      "crosses_line": false
+     },
+     "62": {
+      "signal_id": "eda:IDEA-101:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.9254472372514027,
+      "would_be": 0.9887629107835648,
+      "crosses_line": false
+     },
+     "63": {
+      "signal_id": "eda:IDEA-101:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.9762659194218957,
+      "would_be": 0.9887629107835648,
+      "crosses_line": false
+     },
+     "64": {
+      "signal_id": "eda:IDEA-101:P7-3",
+      "verdict": "EDA_LOOK",
+      "was": 0.9762659194218957,
+      "would_be": 0.9887629107835648,
+      "crosses_line": false
+     },
+     "65": {
+      "signal_id": "eda:IDEA-103:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.003307015715126283,
+      "would_be": 0.003637717286638911,
+      "crosses_line": false
+     },
+     "66": {
+      "signal_id": "eda:IDEA-103:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.013060105356515776,
+      "would_be": 0.014247387661653574,
+      "crosses_line": false
+     },
+     "67": {
+      "signal_id": "eda:IDEA-103:P7-3",
+      "verdict": "EDA_LOOK",
+      "was": 0.03961467544590061,
+      "would_be": 0.042915898399725656,
+      "crosses_line": false
+     },
+     "68": {
+      "signal_id": "eda:IDEA-102:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.9568541606289563,
+      "would_be": 0.9887629107835648,
+      "crosses_line": false
+     },
+     "69": {
+      "signal_id": "eda:IDEA-102:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.9511923016903236,
+      "would_be": 0.9887629107835648,
+      "crosses_line": false
+     },
+     "70": {
+      "signal_id": "eda:IDEA-102:P7-3",
+      "verdict": "EDA_LOOK",
+      "was": 0.946339279742924,
+      "would_be": 0.9887629107835648,
+      "crosses_line": false
+     },
+     "74": {
+      "signal_id": "eda:IDEA-105:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.02122973783758922,
+      "would_be": 0.022556596452438547,
+      "crosses_line": false
+     },
+     "75": {
+      "signal_id": "eda:IDEA-105:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.039775328646423115,
+      "would_be": 0.042115053860918586,
+      "crosses_line": false
+     },
+     "76": {
+      "signal_id": "eda:IDEA-105:P7-3",
+      "verdict": "EDA_LOOK",
+      "was": 0.004833576387053089,
+      "would_be": 0.005102108408556039,
+      "crosses_line": false
+     },
+     "77": {
+      "signal_id": "eda:IDEA-104:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.2611457888962974,
+      "would_be": 0.2748903041013657,
+      "crosses_line": false
+     },
+     "78": {
+      "signal_id": "eda:IDEA-104:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.9297368362386621,
+      "would_be": 0.9762236780505952,
+      "crosses_line": false
+     }
+    },
+    "recorded_pass_read_again": {},
+    "next_spec_largest_p": [
+     0.03190476190476191,
+     0.030454545454545456
+    ],
+    "next_spec_smallest_t": [
+     1.8535083963547214,
+     1.8741548080656232
+    ]
+   }
+  ],
+  "G138_holdout": [
+   {
+    "family": "defensive_vol",
+    "late_rows_enter_at": "p = 1",
+    "specs_in_family": [
+     9,
+     10
+    ],
+    "later_rows_that_move": {},
+    "recorded_pass_read_again": {},
+    "next_spec_largest_p": [
+     0.013400000000000002,
+     0.012181818181818183
+    ],
+    "next_spec_smallest_t": [
+     2.214418549995832,
+     2.25134592227854
+    ]
+   },
+   {
+    "family": "defensive_vol",
+    "late_rows_enter_at": [
+     0.5311078486359
+    ],
+    "specs_in_family": [
+     9,
+     10
+    ],
+    "later_rows_that_move": {},
+    "recorded_pass_read_again": {},
+    "next_spec_largest_p": [
+     0.013400000000000002,
+     0.012181818181818183
+    ],
+    "next_spec_smallest_t": [
+     2.214418549995832,
+     2.25134592227854
+    ]
+   },
+   {
+    "family": "multi_asset_risk_parity",
+    "late_rows_enter_at": "p = 1",
+    "specs_in_family": [
+     2,
+     3
+    ],
+    "later_rows_that_move": {},
+    "recorded_pass_read_again": {},
+    "next_spec_largest_p": [
+     0.022333333333333337,
+     0.01675
+    ],
+    "next_spec_smallest_t": [
+     2.0077800787547764,
+     2.1260391482370604
+    ]
+   },
+   {
+    "family": "multi_asset_risk_parity",
+    "late_rows_enter_at": [
+     0.5311078486359
+    ],
+    "specs_in_family": [
+     2,
+     3
+    ],
+    "later_rows_that_move": {},
+    "recorded_pass_read_again": {},
+    "next_spec_largest_p": [
+     0.022333333333333337,
+     0.01675
+    ],
+    "next_spec_smallest_t": [
+     2.0077800787547764,
+     2.1260391482370604
+    ]
+   }
+  ],
+  "G144_rungs": [
+   {
+    "family": "rates_curve",
+    "late_rows_enter_at": "p = 1",
+    "specs_in_family": [
+     7,
+     12
+    ],
+    "later_rows_that_move": {
+     "59": {
+      "signal_id": "eda:IDEA-097:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.0032495025556428373,
+      "would_be": 0.006499005111285675,
+      "crosses_line": false
+     },
+     "60": {
+      "signal_id": "eda:IDEA-097:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.001783893443900471,
+      "would_be": 0.00327047131381753,
+      "crosses_line": false
+     },
+     "61": {
+      "signal_id": "eda:IDEA-097:P7-3",
+      "verdict": "EDA_LOOK",
+      "was": 0.9608125441749406,
+      "would_be": 1.0,
+      "crosses_line": false
+     }
+    },
+    "recorded_pass_read_again": {
+     "duration_carry_ts_idea049": {
+      "recorded": 0.02089559275831841,
+      "read_again_now": 0.00975127662054859,
+      "read_again_with_late_rows": 0.016716474206654727
+     }
+    },
+    "next_spec_largest_p": [
+     0.0335,
+     0.02061538461538462
+    ],
+    "next_spec_smallest_t": [
+     1.8316740304001813,
+     2.0412018367501705
+    ]
+   },
+   {
+    "family": "rates_curve",
+    "late_rows_enter_at": [
+     0.025911616724374253,
+     0.031449383788892414,
+     0.050121675602715084,
+     0.03164096483261694,
+     0.02950737080938939
+    ],
+    "specs_in_family": [
+     7,
+     12
+    ],
+    "later_rows_that_move": {
+     "59": {
+      "signal_id": "eda:IDEA-097:P7-1",
+      "verdict": "EDA_LOOK",
+      "was": 0.0032495025556428373,
+      "would_be": 0.006499005111285675,
+      "crosses_line": false
+     },
+     "60": {
+      "signal_id": "eda:IDEA-097:P7-2",
+      "verdict": "EDA_LOOK",
+      "was": 0.001783893443900471,
+      "would_be": 0.00327047131381753,
+      "crosses_line": false
+     },
+     "61": {
+      "signal_id": "eda:IDEA-097:P7-3",
+      "verdict": "EDA_LOOK",
+      "was": 0.9608125441749406,
+      "would_be": 0.851887547768257,
+      "crosses_line": false
+     }
+    },
+    "recorded_pass_read_again": {
+     "duration_carry_ts_idea049": {
+      "recorded": 0.02089559275831841,
+      "read_again_now": 0.00975127662054859,
+      "read_again_with_late_rows": 0.016716474206654727
+     }
+    },
+    "next_spec_largest_p": [
+     0.0335,
+     0.04123076923076924
+    ],
+    "next_spec_smallest_t": [
+     1.8316740304001813,
+     1.7365788326222211
+    ]
+   },
+   {
+    "family": "multi_asset_risk_parity",
+    "late_rows_enter_at": "p = 1",
+    "specs_in_family": [
+     2,
+     7
+    ],
+    "later_rows_that_move": {},
+    "recorded_pass_read_again": {},
+    "next_spec_largest_p": [
+     0.022333333333333337,
+     0.008375
+    ],
+    "next_spec_smallest_t": [
+     2.0077800787547764,
+     2.3921498954171074
+    ]
+   },
+   {
+    "family": "multi_asset_risk_parity",
+    "late_rows_enter_at": [
+     0.025911616724374253,
+     0.031449383788892414,
+     0.050121675602715084,
+     0.03164096483261694,
+     0.02950737080938939
+    ],
+    "specs_in_family": [
+     2,
+     7
+    ],
+    "later_rows_that_move": {},
+    "recorded_pass_read_again": {},
+    "next_spec_largest_p": [
+     0.022333333333333337,
+     0.05025
+    ],
+    "next_spec_smallest_t": [
+     2.0077800787547764,
+     1.642434451834581
+    ]
+   }
+  ]
+ },
+ "proposed_rows_not_written": {
+  "signal_ledger": [
+   {
+    "signal_id": "eda:IDEA-071:P7-3",
+    "family": "ts_momentum",
+    "spec_hash": "log:6a110ce1287e82f29fb814a558093e01a4efcac28a753299c70be44f5b06438a",
+    "evidence_tier": "novel",
+    "primary_horizon": 10,
+    "research_clock": "2021-12-31",
+    "ic_mean": -0.10392981339923212,
+    "ic_tstat": -2.2822568846287252,
+    "p_value": 0.9887629107835648,
+    "verdict": "EDA_LOOK",
+    "idea_ids": "IDEA-071",
+    "recorded_late": true,
+    "ran_at": "2026-12-03T06:36:17+00:00",
+    "source_ref": "PR 197 \u00b7 c61a401e \u00b7 knowledge/studies/2026-12-03_eda_etf_daily_timing/real_curve/look.json"
+   }
+  ],
+  "experiment_ledger": [
+   {
+    "hypothesis_id": "best_book",
+    "strategy_id": "best_book_g138_candidate",
+    "family": "etf_rotation",
+    "evidence_tier": "novel",
+    "recorded_late": true,
+    "manifest_hash": "log:98baab4f9c1c3a179b0607e1e8fc6312df2b36216dda53817f74ad59019d1391",
+    "run_id": "late:G138",
+    "verdict": "FAIL",
+    "sharpe": 0.15003,
+    "n_trials_declared": 18,
+    "n_trials_effective": 18,
+    "idea_ids": "IDEA-095",
+    "ran_at": "2026-12-15T21:08:39+08:00",
+    "source_ref": "PR 316 \u00b7 67ccbab5 \u00b7 knowledge/studies/2026-12-15_eda_best-book/sandbox_log.jsonl"
+   },
+   {
+    "hypothesis_id": "modular_base_book",
+    "strategy_id": "modular_base_book_r1",
+    "family": "etf_rotation",
+    "evidence_tier": "novel",
+    "recorded_late": true,
+    "manifest_hash": "log:b2b0b8066985971c67ff84133e00d7e313b4273a0837cb2124a381b99e09aebc",
+    "run_id": "late:G144:R1",
+    "verdict": "BASE",
+    "sharpe": 0.5616360995933958,
+    "dsr": 0.734311,
+    "n_trials_declared": 5,
+    "n_trials_effective": 5,
+    "idea_ids": "IDEA-096",
+    "ran_at": "2026-12-16T11:21:52+08:00",
+    "source_ref": "PR 322 \u00b7 89e70238 \u00b7 knowledge/studies/2026-12-16_ladder-r1-r2-r4/sandbox_log.jsonl"
+   },
+   {
+    "hypothesis_id": "modular_base_book",
+    "strategy_id": "modular_base_book_r2",
+    "family": "etf_rotation",
+    "evidence_tier": "novel",
+    "recorded_late": true,
+    "manifest_hash": "log:37160b9b0640ff36075b7851c5a6ca3a270546e9e0b89dc897b199ee628ad2f0",
+    "run_id": "late:G144:R2",
+    "verdict": "NOT_PROMOTED",
+    "sharpe": 0.5371752568143489,
+    "dsr": null,
+    "n_trials_declared": 5,
+    "n_trials_effective": 5,
+    "idea_ids": "IDEA-096",
+    "ran_at": "2026-12-16T11:21:58+08:00",
+    "source_ref": "PR 322 \u00b7 89e70238 \u00b7 knowledge/studies/2026-12-16_ladder-r1-r2-r4/sandbox_log.jsonl"
+   },
+   {
+    "hypothesis_id": "modular_base_book",
+    "strategy_id": "modular_base_book_r4",
+    "family": "etf_rotation",
+    "evidence_tier": "novel",
+    "recorded_late": true,
+    "manifest_hash": "log:394e439d8327e9c9b78d9c4f7ffde3299305ec221316adca6a555b713eea3ca9",
+    "run_id": "late:G144:R4",
+    "verdict": "NOT_PROMOTED",
+    "sharpe": 0.47472364029804903,
+    "dsr": null,
+    "n_trials_declared": 5,
+    "n_trials_effective": 5,
+    "idea_ids": "IDEA-096",
+    "ran_at": "2026-12-16T11:21:58+08:00",
+    "source_ref": "PR 322 \u00b7 89e70238 \u00b7 knowledge/studies/2026-12-16_ladder-r1-r2-r4/sandbox_log.jsonl"
+   },
+   {
+    "hypothesis_id": "modular_base_book",
+    "strategy_id": "modular_base_book_r3",
+    "family": "etf_rotation",
+    "evidence_tier": "novel",
+    "recorded_late": true,
+    "manifest_hash": "log:baed7cf43f8a74e32f3e1393c64d650afe43ff1ddc524a1f14feaf27ae172de6",
+    "run_id": "late:G144:R3",
+    "verdict": "NOT_PROMOTED",
+    "sharpe": 0.5363951688071774,
+    "dsr": null,
+    "n_trials_declared": 5,
+    "n_trials_effective": 5,
+    "idea_ids": "IDEA-096",
+    "ran_at": "2026-12-16T11:27:56+08:00",
+    "source_ref": "PR 322 \u00b7 89e70238 \u00b7 knowledge/studies/2026-12-16_ladder-r1-r2-r4/sandbox_log.jsonl"
+   },
+   {
+    "hypothesis_id": "modular_base_book",
+    "strategy_id": "modular_base_book_r5",
+    "family": "etf_rotation",
+    "evidence_tier": "novel",
+    "recorded_late": true,
+    "manifest_hash": "log:e721cbb5997f713f32ba15aecac1fd8b671a7d672bbc5e62e779fa082500d272",
+    "run_id": "late:G144:R5",
+    "verdict": "NOT_PROMOTED",
+    "sharpe": 0.5453133182608029,
+    "dsr": null,
+    "n_trials_declared": 5,
+    "n_trials_effective": 5,
+    "idea_ids": "IDEA-096",
+    "ran_at": "2026-12-16T11:28:01+08:00",
+    "source_ref": "PR 322 \u00b7 89e70238 \u00b7 knowledge/studies/2026-12-16_ladder-r1-r2-r4/sandbox_log.jsonl"
+   }
+  ]
+ },
+ "books": {
+  "holdout_bar": {
+   "sharpe": 0.15003,
+   "saved_bar_18": 1.912144,
+   "novel": {
+    "1": 0.8521082278144669,
+    "18": 1.9121439893059102,
+    "29": 2.0246211328843526,
+    "34": 2.0599288496988306,
+    "39": 2.089612087277165
+   }
+  },
+  "bar_20_years_novel": {
+   "13": 0.7892535277492209,
+   "29": 0.8738990471912331,
+   "34": 0.8891391232634966,
+   "39": 0.9019514725055012
+  },
+  "ladder_R1_dsr": {
+   "1": 0.9732902766912596,
+   "5": 0.7343108560911042,
+   "34": 0.35023741867864344,
+   "39": 0.32938860322541474
+  },
+  "recorded_books_dsr": {
+   "d8cba4eb": {
+    "recorded": 0.70729196769389,
+    "gate_novel": 0.95
+   },
+   "cc1feaca": {
+    "recorded": 0.6381665100275974,
+    "gate_novel": 0.95
+   }
+  }
+ },
+ "scratch": {
+  "before": {
+   "audit 1, cards": [
+    "pass",
+    []
+   ],
+   "audit 3, pre-checks": [
+    "pass",
+    []
+   ],
+   "audit 4a, index": [
+    "pass",
+    []
+   ],
+   "scoreboard, week of 12-14": 0,
+   "scoreboard, week of 12-21": 0,
+   "eda check IDEA-071": [
+    "ok",
+    []
+   ],
+   "next base_book review counts": 29
+  },
+  "the rows proposed here": {
+   "audit 1, cards": [
+    "pass",
+    []
+   ],
+   "audit 3, pre-checks": [
+    "pass",
+    []
+   ],
+   "audit 4a, index": [
+    "pass",
+    []
+   ],
+   "scoreboard, week of 12-14": 0,
+   "scoreboard, week of 12-21": 0,
+   "eda check IDEA-071": [
+    "hold",
+    [
+     "ledger holds 1 P7 looks, p7_looks.json lists 0",
+     "eda.md says 0 predictive looks, the ledger holds 1"
+    ]
+   ],
+   "next base_book review counts": 29
+  },
+  "late fields today": "refused: 'recorded_late' is an invalid keyword argument for SignalLedger",
+  "the five rungs in signal_ledger instead": {
+   "audit 1, cards": [
+    "fail",
+    [
+     "`modular_base_book_r1` (FAIL, spec log:b2b0b806): no spec file with this hash in the checkout \u2014 the record has not landed here (card IDEA-096 is `unvalidated`)",
+     "`modular_base_book_r2` (FAIL, spec log:37160b9b): no spec file with this hash in the checkout \u2014 the record has not landed here (card IDEA-096 is `unvalidated`)",
+     "`modular_base_book_r4` (FAIL, spec log:394e439d): no spec file with this hash in the checkout \u2014 the record has not landed here (card IDEA-096 is `unvalidated`)",
+     "`modular_base_book_r3` (FAIL, spec log:baed7cf4): no spec file with this hash in the checkout \u2014 the record has not landed here (card IDEA-096 is `unvalidated`)",
+     "`modular_base_book_r5` (FAIL, spec log:e721cbb5): no spec file with this hash in the checkout \u2014 the record has not landed here (card IDEA-096 is `unvalidated`)"
+    ]
+   ],
+   "audit 3, pre-checks": [
+    "fail",
+    [
+     "`modular_base_book_r1` (FAIL, spec log:b2b0b806): no spec file with this hash in the checkout \u2014 the record has not landed here; no pre-check can be shown for it",
+     "`modular_base_book_r2` (FAIL, spec log:37160b9b): no spec file with this hash in the checkout \u2014 the record has not landed here; no pre-check can be shown for it",
+     "`modular_base_book_r4` (FAIL, spec log:394e439d): no spec file with this hash in the checkout \u2014 the record has not landed here; no pre-check can be shown for it",
+     "`modular_base_book_r3` (FAIL, spec log:baed7cf4): no spec file with this hash in the checkout \u2014 the record has not landed here; no pre-check can be shown for it",
+     "`modular_base_book_r5` (FAIL, spec log:e721cbb5): no spec file with this hash in the checkout \u2014 the record has not landed here; no pre-check can be shown for it"
+    ]
+   ],
+   "audit 4a, index": [
+    "fail",
+    [
+     "in the ledger, not in the index: `modular_base_book_r1`, `modular_base_book_r2`, `modular_base_book_r3`, `modular_base_book_r4`, `modular_base_book_r5` \u2014 regenerate with `python -m alpha_research.research_pack index`"
+    ]
+   ],
+   "scoreboard, week of 12-14": 0,
+   "scoreboard, week of 12-21": 5,
+   "eda check IDEA-071": [
+    "ok",
+    []
+   ],
+   "next base_book review counts": 29
+  }
+ }
+}
