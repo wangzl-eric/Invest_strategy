@@ -73,3 +73,13 @@ Then G127, IDEA-105 and IDEA-100 are read once more with the fitted $\lambda$ an
   fairer one and has only about 18 windows.
 - It scores one stream at a time. G127 has four sleeves and seven checks; nothing here tests its correlations or its drawdown gate.
 - Five-year windows resemble IDEA-100 and IDEA-105. G127's window is 23 years, where the sampling noise is smaller and $\tau$ matters more.
+
+## Note of 2026-12-20, after the run: section 5 was not run
+
+The owner decided the same day (DX155) that no made-up market and no resampled return feeds a new decision. The
+translation of G127, IDEA-105 and IDEA-100 with the fitted shrink and spread needed new made-up markets, so it was
+stopped before it started and its script was removed (it is in commit 446d50c7). Nothing was read from it.
+
+What this leaves of part B: the 81 windows, their Sharpe ratios before and after, and the count that passed are real
+returns. The chances set beside them are simulated, and the 90% intervals resample the periods. Both describe the old
+method. Neither is a basis for a decision.
