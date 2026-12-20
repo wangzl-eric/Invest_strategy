@@ -1,7 +1,7 @@
 <!-- 2026-12-20: RF-TEAM G187, researcher session rf-team-g162-credit-hedge. Independent check of PR 368 (G184). No trial, nothing recorded. -->
 # G187: independent check of PR 368, tradable universe version 2
 
-**Verdict: hold on the current head `45366fbf`, for one new point.** The six points of the first check are all fixed, on `e082e666` and still on `45366fbf`. The current head also adds the owner's decision DX163 (every product permitted). That part is sound except for one gap, below. Recorded results do not move.
+**Verdict: hold on the current head `f9bb51e9`, for one point** (found on `45366fbf`, still there). The six points of the first check are all fixed. Head `45366fbf` added the owner's decision DX163 (every product permitted); that part is sound except for one gap, below. Head `f9bb51e9` closes note 1 (leverage) and does not touch the gap. Recorded results do not move.
 
 ## The one point to fix: a screen can run without the product it names
 
@@ -13,9 +13,24 @@ Version 2 now lets a spec name UVXY, SVXY, VIXY, VIXM and VXX. Their prices are 
 - **Not new, but newly reachable:** the loader already behaved this way. Version 2 is what makes these products allowed.
 - **Not affected:** a formal review stops with an error (`alpha_research/review/pipeline.py`, `default_price_loader`). VX, Bund and the micros stop while loading.
 
+**Repeated on `f9bb51e9`, 2026-12-21:** same result. The run writes `no lake rows for ['UVXY']` and finishes with a verdict.
+
 **What would clear it:** a screen refuses, before the ledger write, when a traded instrument has no prices. Add a test with UVXY.
 
 Checked first: head `1d6f9724` against main `4c10fc2c`. I wrote none of it and changed none of its files.
+
+## Head `f9bb51e9`, 2026-12-21
+
+One commit on top of `45366fbf`: five files, one of them code (`core/universe.py`).
+
+| What | Result |
+|---|---|
+| `leverage` on every row | **Works.** A row without it, with 0, empty, not a number, or with an extra key is refused; all 13 rows state it. A wrong value can still be typed in, as spare-4 says |
+| Hashes | **36 of 36 equal** |
+| The six points | **Still cleared**, same script |
+| Futures | **All 44 full-size roots with a contract spec load** for 2021, 246 to 252 daily returns each. The 7 micros, VX and the non-US bond roots do not load |
+| Dry runs | Not repeated by me. spare-4 reports 36 identical |
+| Full unit suite, Python 3.12 | 3,422 passed, 0 failed, exit 0 |
 
 ## Re-check of the six points, head `e082e666`, repeated on `45366fbf`
 
@@ -47,7 +62,7 @@ The table describes both heads. My scripts for points 1 and 2 and the hash compa
 
 Three notes, none of them a hold:
 
-1. **`leverage` is optional in `signed_off_products.yaml`.** A 3x fund added later without it counts as an ordinary ETF and is never asked for `friction`. The tests compare leverage only for the VIX products. Making the field required on every row closes this.
+1. **`leverage` is optional in `signed_off_products.yaml`.** A 3x fund added later without it counts as an ordinary ETF and is never asked for `friction`. The tests compare leverage only for the VIX products. Making the field required on every row closes this. *Closed on `f9bb51e9`.*
 2. **The long futures history (pysystemtrade) was signed off by the lead by default (DX104, DX120), not by the owner.** The page lists it as signed off without saying so.
 3. **The list below of recorded specs that version 2 would refuse is out of date.** DBO, XLC and XLRE may now be named. Only `vol_conditioned_reversal_v1` would still be refused, because it holds ETFs short.
 
