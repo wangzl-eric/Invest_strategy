@@ -64,7 +64,7 @@ One run of the frozen parameters, as today. May neighbours be shown on it after 
 - A rule with no parameters can still be overfit by selection: the stocks picked by ticker letters in Arnott, Harvey and Markowitz (2019).
 - Neighbours hold nearly the same positions, so they are lucky together.
 
-## 5. Worked example: plan, not run
+## 5. Worked example: the first plan (run as `plan_d.md`, result in section 6)
 
 **Strategy:** `rp_trend_book_v1`, the book of recorded run `d8cba4eb`. It is our only recorded book with tuned lookbacks, its years have been read, and its review never moved them.
 IDEA-103's 12-month vote was the lead's other suggestion: its years 1970-1992 are reserved (RES-001), so it is not used.
@@ -79,3 +79,24 @@ IDEA-103's 12-month vote was the lead's other suggestion: its years 1970-1992 ar
 - **Not blind:** the book's train Sharpe and the flat rows of its five other numbers are known.
 
 **Go given** by the lead on 2026-12-20, after the six corrections of PR 359. Its flags are a trial of the rule, not a rule in force.
+
+## 6. What the example showed, and the revised proposal
+
+Run 2026-12-20, real ETF returns 2005-10 to 2021-12, all read before; page `overfitting_example.html`, numbers `results/plateau.json`. The recorded weights came back to 7e-14.
+
+- **No flag.** 17 settings, Sharpe ratios 0.52 to 0.66, the chosen one 0.61. Trend lookbacks halved: 0.52; doubled: 0.66.
+- **In and out of sample.** All 17 settings fall from the first half to the second (chosen 0.76 to 0.44). In 2013-2015 even the best one lost (-0.32). The drop comes from the years, not from the tuning.
+- **Choosing did not pay.** The in-sample winner beat the chosen setting by 0.03 on average over four later periods (+0.00, +0.24, -0.01, -0.11). The ranking held three times and reversed in 2019-2021.
+- **CSCV:** the winner lands below the middle in 29% of 70 halves; about half would be luck alone. The halves overlap, so this is a rough reading.
+
+**Corrections to section 2, made after seeing this result (post hoc), so a proposal to try on other books and not a rule:**
+
+| section 2 said | problem | now |
+|---|---|---|
+| move each number by 20% and 40% | a 20% move of the trend lookbacks leaves a daily correlation of 0.997 to 0.998 with the chosen book; it can hardly fail | add half and double, and print the correlation |
+| a spike is a lead above 2 SE over the neighbours' average | it rings on nothing: in the second half `vol_window` leads by 0.01 Sharpe and that is 2.2 SE, because the average of the two neighbours is almost the chosen book | dropped. **One flag is left:** a moved number keeps less than half the Sharpe ratio, or changes sign |
+| the winner's later place as part of a flag | four periods cannot tell | shown only |
+| the published DSR "rises when results swing with the tuning" | true, but the other way round it is much looser: with 17 near-copies its luck bar is 0.08 against our 0.50, and the DSR 0.98 against 0.67 | shown beside ours, **never instead of it** |
+
+**What the review would need** (a goal of its own, after the owner's choice 4): reach nested parameters; trend scaling numbers between Carver's printed speeds (today `EWMAC_SCALARS` refuses any other speed);
+the same table for an earlier and a later part of the window. One book that passes does not show the flag can ring: it should first be read on our other recorded books.

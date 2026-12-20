@@ -1149,3 +1149,27 @@
   status: tested
   first_seen: 2026-12-19
   on_branch: claude/rf-team-g170-credit-v0-book
+# ---- G177: the old base book with other trend speeds (train sandbox, 2005-2021; M-135 to M-137 are on PR 357) ------------
+- id: M-138
+  name: 旧底仓，趋势看得快一倍（回看天数都减半，G177）
+  kind: book
+  parent: M-010
+  change: 同 M-010，只把趋势门控的九个回看天数都乘 0.5
+  card: IDEA-037
+  studies: [knowledge/studies/2026-12-20_simulation_calibration]
+  prs: []
+  status: tested
+  first_seen: 2026-12-20
+  on_branch: claude/rf-team-g177-overfitting-example
+
+- id: M-139
+  name: 旧底仓，趋势看得慢一倍（回看天数都加倍，G177）
+  kind: book
+  parent: M-010
+  change: 同 M-010，只把趋势门控的九个回看天数都乘 2
+  card: IDEA-037
+  studies: [knowledge/studies/2026-12-20_simulation_calibration]
+  prs: []
+  status: tested
+  first_seen: 2026-12-20
+  on_branch: claude/rf-team-g177-overfitting-example

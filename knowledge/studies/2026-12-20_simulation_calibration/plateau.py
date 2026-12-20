@@ -81,7 +81,7 @@ def weigh(task: tuple) -> tuple:
 
 
 def sharpe(x) -> np.ndarray:
-    return np.asarray(x.mean(0) / x.std(0, ddof=1) * np.sqrt(YEAR))
+    return np.asarray(x.mean(axis=0) / x.std(axis=0, ddof=1) * np.sqrt(YEAR))
 
 
 def flat(r: pd.DataFrame, centre: str, near: list) -> dict:
@@ -174,7 +174,7 @@ def main(run: Path) -> None:
     for k in r.columns:
         if k != BASE:
             se = float(np.sqrt(2 * (1 - r[k].corr(r[BASE])) / years))
-            far[k] = {"difference": s[k] - s[BASE], "se": se, "in_se": (s[k] - s[BASE]) / se}  # fmt: skip
+            far[k] = {"difference": s[k] - s[BASE], "se": se, "in_se": (s[k] - s[BASE]) / se, "rho": float(r[k].corr(r[BASE]))}  # fmt: skip
     surface_flat = all(abs(v["in_se"]) <= 2 for v in far.values())
 
     folds = []
@@ -244,6 +244,14 @@ def main(run: Path) -> None:
     c["cash"] = d["rf_daily"].reindex(r.index)
     c.round(8).to_csv(
         HERE / "results/plateau_daily.csv.gz",
+        compression={"method": "gzip", "mtime": 0},
+    )
+    held = 100 * new.loc[c.index]
+    moved = held.diff().abs().sum(axis=1).ne(0)
+    moved.iloc[0] = True
+    held = held.loc[moved, held.abs().max() > 0]
+    held.round(3).to_csv(
+        HERE / "results/plateau_holdings.csv.gz",
         compression={"method": "gzip", "mtime": 0},
     )
     with open(HERE / "sandbox_log.jsonl", "a") as f:

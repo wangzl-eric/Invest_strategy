@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — overfitting example on rp_trend_book_v1, train sandbox: 17 settings Sharpe 0.52-0.66, no flag; the proposed check revised
 # 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — evidence from real data only: inventory of made-up and resampled data, draft rule for the owner; no trial
 # 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
@@ -4751,6 +4752,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G177: overfitting example on rp_trend_book_v1, in and out of sample (researcher session rf-team-g160-bond-state)
+- Why: the owner judges overfitting by dependence on tuning, in and out of sample, on real data only (DX155, DX156); no tool did that. Plan committed before the run; one amendment before any return was read (trend scaling numbers between Carver's printed speeds).
+- 17 settings, 2005-10 to 2021-12: Sharpe 0.52 to 0.66, chosen 0.61, no flag. All 17 fall in the second half (chosen 0.76 to 0.44): the years, not the tuning. Picking the in-sample winner gained 0.03 on average.
+- The proposed check changes (post hoc): add half and double, drop the 2-SE spike flag, keep the published DSR beside ours and never instead (its luck bar is 0.08 against 0.50 here).
+- Train sandbox, no trial; the recorded verdict of `d8cba4eb` stands; no shared code, gate, spec or config changed. New lineage ids M-138, M-139.
+- Files: `knowledge/studies/2026-12-20_simulation_calibration/` (`plan_d.md`, `plateau.py`, `overfitting_example.html`, `overfitting.md` section 6)
+- Status: [COMPLETE; waits for the lead]
+
 ### 2026-12-20 — RF-TEAM G177: evidence from real data only, inventory and draft rule (researcher session rf-team-g160-bond-state)
 - Why: the owner ruled out made-up and resampled data for new decisions (DX155). Where do we use them today, and what replaces them?
 - Inventory from the code (`knowledge/studies/2026-12-20_simulation_calibration/inventory.md`): no recorded screen, look or review was decided by such a number. The 10% pre-trial line reads simulated tables; the final run's embargo check reads a bootstrap interval (no final run yet); IDEA-071 was closed by a simulation before any real look.
