@@ -4763,6 +4763,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Hold on two points: the owner page lists IDEA-061 and IDEA-067 as stopped only by the number although both still need data, and a bare "Economically supported: yes" clears the pre-check with no reason.
 - For the owner: the DX136 clause (write down the holdout's power first) went from the philosophy and the charter; no check went with it.
 - With PR #368 merged too, one test calls a function that no longer exists; the fix is listed. No backtest, no trial, no new data read.
+- Re-check of 4f9da07d: the bare-answer and old-schema fixes hold. Still on hold, text only: the page says IDEA-061 has only CME and ICE data, but pysystemtrade (signed off) has 27 commodity contracts from 1990 or earlier to 2024-03; and the DX136 question gives two one-sided cells and one wrong attribution.
 - Files: `docs/plans/2026-12-21_g195_independent_check.md`. The author's branch was not edited.
 - Status: [COMPLETE]
 

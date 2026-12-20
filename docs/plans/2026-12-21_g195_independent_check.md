@@ -2,7 +2,50 @@
 
 <!-- 2026-12-21: written by the researcher session of G195. Checked head f18b0cb7, base 67456a84. Nothing in the author's branch was edited; no backtest, no trial, no new market data read. -->
 
-## 1. Verdict
+## 0. Re-check of 4f9da07d (2026-12-21)
+
+**H2 is cleared. H1 is cleared except for one sentence about IDEA-061's data. The new section 4 needs one false sentence and two one-sided cells fixed. Still on hold, for text only.**
+Only these points and CI were re-read; sections 1 to 7 below describe f18b0cb7.
+
+**H2, cleared.** Run on the new head:
+
+| Case | Result |
+|---|---|
+| yes or no with nothing after it, a dot, `ok`, or a row of dashes | refused |
+| `no` with a reason, marked hold / marked ok | hold / refused |
+| yes with a reason after it | clear |
+| schema 1 or 2 dated 2026-12-21 00:00 SGT or later, with no date, or with an unreadable one | refused |
+| the same file dated one second earlier | still clears |
+| the five recorded pre-checks | all five still clear |
+
+Two limits, neither a hold. The rule counts ten letters, so a short Chinese reason is refused ("套保的人必须锁价" has eight) and must be written longer; empty
+words pass ("see above for it"). And the date is the one written in the file. The independent checker still has to judge the reason.
+
+**H1, the cards.** Eight cards, three strong marked as the author's own view, 075's half-life line and the end of 058's CME prices agree with the cards.
+IDEA-067's two missing pieces do too. One sentence does not hold:
+
+- **IDEA-061, table 4:** "only 20 CME commodities and a few shorter ICE ones", and then whether to buy data is the owner's choice. The lake also holds pysystemtrade, signed off
+  WARN on 2026-12-12 (DX120). Counting names and first dates only, no price: **27 different commodity contracts start by the end of 1990**, micro and mini copies left out (17
+  agricultural, 4 metals, 6 energy; cocoa and sugar each count twice, for New York and London), all ending 2024-03-29. IDEA-105's EDA already used 19 of them.
+  The card's blocker was written before that source was read for research. My first check repeated it and was wrong on this point too.
+- What clears it: say that a free, signed-off history to March 2024 is in hand, that its fit for this card (coverage, link to the COT reports) is not checked, and that a live source is missing. Not
+  that data must be bought. Whether 061 then belongs in table 3 is for the lead.
+
+**Section 4, is each choice stated fairly?** Nearly. The question is clear, it says what the PR does today, the recommendation is marked, and the fixed parts (one frozen design,
+one run) stand outside the choice. Three things tilt it:
+
+| Where | What is off | Suggested |
+|---|---|---|
+| "Restore", its advantage: agrees with the words of 13 December | The decision record states the clause as the **effect** the team wrote down; the owner's words quoted there do not contain it | "Agrees with the rule as written down on 13 December" |
+| "Restore", the same cell | Its real advantage is missing: only a size-of-effect comparison says whether the years could show an effect of the expected size. DX161's formula needs no made-up market | Add it, beside the drawback that DX165 rejected such a number |
+| "Middle", its drawback: one more line | The real one is missing: a count of months and cases says nothing about how many are enough, so someone still has to judge | Add it |
+
+None of this changes my reading that the middle choice is reasonable.
+
+**CI on 4f9da07d:** lint passes; both unit-test jobs (Python 3.10 and 3.12) were still running when this was written. The author reports 3,329 passed locally.
+I ran the two test files nearest the change (39 passed) and the charter check (passes), not the full suite again.
+
+## 1. Verdict on f18b0cb7
 
 **Hold on two small points. The gate itself is sound: no other gate is loosened and nothing recorded moved.**
 
