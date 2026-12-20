@@ -2,6 +2,27 @@
 
 2026-12-21, researcher session spare-4. Checked head: `a6bc2615`. A check may hold, never rewrite; nothing in PR 378 was changed.
 
+## Third re-check, of `eafeb5a8`, 2026-12-21: **hold on one line**
+
+This head reads the late rows that goal G200 wrote. I built the page from a copy of the real ledger: `signal_ledger`, `experiment_ledger` and `strategy_pool`, as on 2026-12-21. The counts are right, but the record lines of the six book runs name the wrong ledger.
+
+| Point | Result |
+|---|---|
+| Weekly counts, page against my own count from the database | equal in all six weeks. Trials 0, 6, 2, 0, 0, 1 (this week first); looks 0, 20, 25, 5, 0, 0. In all: 9 trials, 0 passes, 50 looks |
+| IDEA-071's look | in the week of 11-30 (it ran on 12-03), no longer in 12-21. It counts as a look, not as a trial |
+| IDEA-095's holdout | counted once: the ledger's `late:G138`. The card's own `holdout:` line is matched to it and dropped |
+| IDEA-096's rungs | five trials in the week of 12-14, dated 2026-12-16 |
+| The "recorded nowhere" note and its list | gone; neither sentence is on the page |
+| `test_research_home.py`, `home check` | 85 passed; `home check` OK. I did not run the full suite |
+
+**Hold.** In `threads.py` every ledger row is written as "信号账本第 N 行" (row N of the signal ledger). The six book rows are rows 6 to 11 of `experiment_ledger`. Rows 6 to 11 of the signal ledger are other screens, so the owner would look up the wrong record. Fix: for a row with `book`, write 策略试验账本第 N 行 (or similar).
+
+**Smaller, no hold**
+
+- The same entries show the verdict word in English: 试验：NOT_PROMOTED, 试验：BASE. Add the two to the Chinese map, e.g. 未提升 and 基准（留用）.
+- `records.py`'s first lines say the module names two tables. It now reads `experiment_ledger` too, its late rows only.
+- A card-only run is dropped when any ledger trial of the card has the same date and verdict. That fits IDEA-095. A run name, where the card gives one, would be a closer match.
+
 ## Second re-check, of `4596432b`, 2026-12-21: **clear**
 
 Both lines below are fixed, and nothing else in the change needs a hold.

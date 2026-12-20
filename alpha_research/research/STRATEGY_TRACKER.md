@@ -4764,6 +4764,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - H4: pass chances stand as live reasons (DX165). H5: 8 of 225 merged PRs are missing; blind labels agree on 53 of 59, but cards, EDAs, trials and reviews are 77 of 214 (36%) against 63% labelled research.
 - Re-check at 20a900aa, same day: **still hold, on two lines**. "Stopped by the old pass-chance line" is said of IDEA-076, 087 and 088, which failed on the evidence (half right for 065, 066, 084). IDEA-096 names the ladder as its next step, but G144 ran it on 2026-12-16 and its five trials are missing from the trial tables. H1, H2, H5 and N1 to N7 are closed.
 - Second re-check at 4596432b, same day: **clear**. Both lines are fixed. When G200 enters the missing runs in the ledgers, the page's note on them goes out of date and the page must read `experiment_ledger`.
+- Third re-check at eafeb5a8 (after G200), same day, page built from a copy of the real ledger: **hold on one line**. Weekly counts match my own count (9 trials, 50 looks in six weeks; IDEA-095's run counted once). The six book runs are cited as rows of the signal ledger; they are rows of `experiment_ledger`.
 - Files: docs/plans/2026-12-21_g196_independent_check.md, this tracker
 - Status: COMPLETE (verdict sent to the lead; PR 378 not changed)
 
