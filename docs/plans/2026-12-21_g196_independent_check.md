@@ -2,6 +2,10 @@
 
 2026-12-21, researcher session spare-4. Checked head: `a6bc2615`. A check may hold, never rewrite; nothing in PR 378 was changed.
 
+## IDEA-095's Chinese reason, at `f3e70f01`, 2026-12-21: **clear**
+
+A correction to the entry below: IDEA-095 has a Chinese reason entry. At `f4b978af` it was hidden because its fingerprint matched the old EDA reason. Now the reason is the holdout line. At `f3e70f01` (yaml only), on a copy of the real ledger, the page shows the refreshed line. Every number in it matches the card's holdout line: Sharpe 0.15 (in sample 0.63, 0.58 without each year), 60/40 0.23, the recorded book 0.19, bar 1.91, alpha t −0.08, standard error 0.52. No other card moved; `home check` OK.
+
 ## The line fixed, at `f4b978af`, 2026-12-21: **clear**
 
 On a copy of the real ledger, IDEA-095's reason is now the card's holdout line (goal G138, one run, a trial: FAIL), not the run id. Nothing else on the page moved: table 1 still 9 trials and 50 looks in six weeks, 35 all time; `home check` OK. The change is 14 lines in `pipeline.py` and one test assertion. 095 has no Chinese reason, as before.
