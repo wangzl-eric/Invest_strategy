@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G194 (researcher session spare-4) — inventory of every reporting rule and the draft reporting charter REPORTING.md (DX166, not in force); no rule, gate or result changed
 # 2026-12-21: RF-TEAM G203 (researcher session spare-1) — record fixes made as the lead's edits: two EDA decision lines, IDEA-061's blocked-by, IDEA-047's two screen lines, a dated note on IDEA-096's ladder; no verdict, number or ledger row changed
 # 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
@@ -4832,6 +4833,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   day's volatility, as the prior's 0.04 is. The 0.0217 beside it is a rank correlation and is not comparable. 39% and 0.1% stand. The page builders now keep the lead's box.
 - Status: [COMPLETE; waits for the owner's answers]
 
+
+### 2026-12-21 — RF-TEAM G194: the reporting charter, draft (researcher session spare-4)
+- Inventory first, committed alone: 116 reporting rules, 113 in force, 64 without a check, 59 written only outside the repo, 8 contradicted, 3 superseded.
+- Draft `alpha_research/research/REPORTING.md`: 7 principles, 21 lines, 1,929 words. Not in force; the owner reads it first. Five questions (Q1 to Q5) are open.
+- The methodology charter's RE section is one line that points to it and keeps the earlier rule until the draft is in force.
+- `scripts/check_methodology.py` checks both charters, each with its own limits; proposed numbers, not wired into pre-commit.
+- Files: REPORTING.md, METHODOLOGY.md, `docs/plans/2026-12-21_reporting_{inventory.csv,inventory.md,mapping.csv,reading.md}`, the check and its tests.
+- After the independent check G205 (PR #388; hold on text) and the lead's decisions, same day: F1 to F7 applied, every addition merged into an existing line, no line added
+  (OP-1, OP-3, OP-7, OP-8, OP-9, FC-1, LB-2, R5; SE-2 and NO-1 by the lead's decision on Q6 and Q7). The rule on opening finished pages, which went outside the repo, is in
+  LB-2 with the research index refresh. W097 waits for the owner (Q5), not dropped. New owner question Q8 (sandbox curves). R4's case: 59 pages, templates not counted.
+  To stay under 2,010 words the "Not in this file" section was folded into the preamble and OP-2, OP-4, SR-1 were shortened: 2,002 words. The lead's dated line added to his box, at his request.
+- Status: [IN PROGRESS] (waits for the owner's reading)
 
 ### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
 - The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
