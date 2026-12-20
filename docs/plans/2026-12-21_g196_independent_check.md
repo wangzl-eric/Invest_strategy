@@ -2,6 +2,30 @@
 
 2026-12-21, researcher session spare-4. Checked head: `a6bc2615`. A check may hold, never rewrite; nothing in PR 378 was changed.
 
+## Final re-check, of `0510e69c`, 2026-12-21: **clear**
+
+The head contains main, including the late ledger rows of goal G200. I built the page from the live shared database, read only.
+
+**What the trial count holds now.** A trial is the first recorded run of a signal spec, or a run of a whole book entered late in `experiment_ledger`, counted on the day it ran. A look is a counted predictive look in an EDA.
+
+| Monday of the week | 12-21 | 12-14 | 12-07 | 11-30 | 11-23 | 11-16 |
+|---|---|---|---|---|---|---|
+| trials | 0 | 6 | 2 | 0 | 0 | 1 |
+| looks | 0 | 20 | 25 | 5 | 0 | 0 |
+
+- **How to read it:** the page's table 1 and my own count from the two ledgers give the same numbers in every cell.
+- **What it means:** the six weeks hold 9 trials, none passed, and 50 looks. All time, there are 35 trials: 29 screens and 6 book runs. Before G200, the six weeks showed 4 trials and 49 looks, and all time 30 trials. Week 12-14 has gained G144's five rungs. Week 11-30 has gained IDEA-071's look of 12-03. G138's run is now read from the ledger, not the card, and counted once.
+
+| Point | Result |
+|---|---|
+| The line held at `eafeb5a8` | fixed. The six book runs cite 策略试验账本第 6 到 11 行, with 失败, 基准（留用） and 未提升 for the verdict. IDEA-071's look still cites 信号账本第 79 行 |
+| Wording of the old pass-chance line (R1) | six cards say they were stopped by it (061, 067, 069, 070, 075, 083); seven only mention it (065, 066, 068, 076, 084, 087, 088) |
+| IDEA-096 (R2) | says the ladder ran on 2026-12-16 (G144, PR 322) and promoted nothing |
+| IDEA-105 | its reason follows the card as G197 left it: not on the base book's second list, not used for G127. `home check` OK |
+| Full unit suite at `0510e69c` | 3,483 passed, pytest exit code 0 in all three parts |
+
+Left as it is, no hold: a run only a card records is matched to a ledger trial of the same card by date and verdict.
+
 ## Third re-check, of `eafeb5a8`, 2026-12-21: **hold on one line**
 
 This head reads the late rows that goal G200 wrote. I built the page from a copy of the real ledger: `signal_ledger`, `experiment_ledger` and `strategy_pool`, as on 2026-12-21. The counts are right, but the record lines of the six book runs name the wrong ledger.
