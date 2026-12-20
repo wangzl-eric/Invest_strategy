@@ -1,7 +1,7 @@
 # IDEA-105 read again inside the data sign-off (G197)
 
 *2026-12-21 · researcher session spare-4 · plan [signoff_reread_plan.md](signoff_reread_plan.md) committed before any price was read for it, bd7b84c1
-2026-12-21T01:24:18+08:00 · first run 01:26, rerun 01:30 with the same numbers · a re-read of recorded analyses: no trial, no counted look, nothing resampled or made up*
+2026-12-21T01:24:18+08:00 · first run 01:26, reruns 01:30 and 01:31 with the same numbers · a re-read of recorded analyses: no trial, no counted look, nothing resampled or made up*
 
 **G163's rule still passes, with less margin. G178's reading does not change. The base-book improvement mostly goes away.**
 
