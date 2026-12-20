@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-20: RF-TEAM G187 (researcher session rf-team-g162-credit-hedge) — independent check of G184 (PR 368): hold for small fixes; recorded results do not move; no trial
+# 2026-12-20: RF-TEAM G187 (researcher session rf-team-g162-credit-hedge) — independent check of G184 (PR 368): six points cleared; hold on 45366fbf for one new point (a screen can run without a product it names); recorded results do not move; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4832,8 +4832,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 ### 2026-12-20 — RF-TEAM G187: independent check of G184, tradable universe version 2 (researcher session rf-team-g162-credit-hedge)
 - Hold for small fixes. 36 of 36 spec hashes and four dry runs agree on both sides; version 1 is unchanged; 60 of 106 recounted.
 - To clear: refuse unknown intraday frequencies; check the base of a condition on an unrecorded signal; correct the page on four micro roots, VXX and the merge day. The full unit suite on the head passes (3,347, exit 0).
+- Re-check the same night on head e082e666: all six points cleared (the five above and the idea-card meaning, now on the owner's page); 36 of 36 hashes equal; full unit suite 3,379 passed, exit 0.
+- Head 45366fbf adds DX163 (every product permitted): hold for one new point. A version 2 screen that names UVXY passes the check, runs on the other 12 ETFs and would be recorded as a trial; a review refuses it. To clear: refuse a screen when a traded instrument has no prices
 - Files: `docs/plans/2026-12-20_g187_independent_check.md` and its json. No trial, nothing recorded.
-- Status: [COMPLETE; the fixes are G184's]
+- Status: COMPLETE (hold on 45366fbf; the fix is G184's, the merge waits for the owner's word)
 
 ### 2026-12-20 — RF-TEAM G178: IDEA-105 against simply holding less of long-only (researcher session spare-4)
 - Lead's question after G176: is the EDA's +1.15% a month only less exposure? Train sandbox on G163's data, plan committed first (d36b702f). No trial, no look, no simulated return, no reserved window.

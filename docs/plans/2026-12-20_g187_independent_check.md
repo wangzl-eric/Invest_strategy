@@ -1,11 +1,57 @@
 <!-- 2026-12-20: RF-TEAM G187, researcher session rf-team-g162-credit-hedge. Independent check of PR 368 (G184). No trial, nothing recorded. -->
 # G187: independent check of PR 368, tradable universe version 2
 
-**Verdict: hold, for small fixes.** Recorded results do not move, and version 1 behaves as before. Two checks let some specs through, and three statements on the owner's page need correcting. The full unit suite passes.
+**Verdict: hold on the current head `45366fbf`, for one new point.** The six points of the first check are all fixed, on `e082e666` and still on `45366fbf`. The current head also adds the owner's decision DX163 (every product permitted). That part is sound except for one gap, below. Recorded results do not move.
 
-Checked: head `1d6f9724` against main `4c10fc2c`. I wrote none of it and changed none of its files.
+## The one point to fix: a screen can run without the product it names
 
-## What would clear it
+Version 2 now lets a spec name UVXY, SVXY, VIXY, VIXM and VXX. Their prices are signed off but not connected to the screen. The owner's page says these products cannot run yet. A screen runs anyway:
+
+- **Tried:** a copy of `bab_equity_xs_idea008` on version 2 with UVXY added and its `friction` declared. Dry run, nothing recorded, data to 2021-12-31.
+- **Result:** it passes the universe check, writes one log line (`no lake rows for ['UVXY']`), finishes on the other 12 ETFs, and its report says "13 instruments".
+- **Why it matters:** nothing between the data load and the ledger write looks for missing instruments (`alpha_research/signals/screen.py`). A recorded run would spend a trial on a book that is not the one the spec describes.
+- **Not new, but newly reachable:** the loader already behaved this way. Version 2 is what makes these products allowed.
+- **Not affected:** a formal review stops with an error (`alpha_research/review/pipeline.py`, `default_price_loader`). VX, Bund and the micros stop while loading.
+
+**What would clear it:** a screen refuses, before the ledger write, when a traded instrument has no prices. Add a test with UVXY.
+
+Checked first: head `1d6f9724` against main `4c10fc2c`. I wrote none of it and changed none of its files.
+
+## Re-check of the six points, head `e082e666`, repeated on `45366fbf`
+
+The table describes both heads. My scripts for points 1 and 2 and the hash comparison were run on each, with the same result.
+
+| | Point | Result |
+|---|---|---|
+| 1 | Intraday check | **Cleared.** It now lists what is allowed. 41 spellings that are not a day or longer, or not a frequency at all, are refused, among them all seven from the first check. 27 daily-or-slower spellings pass, and so do the two that committed specs use (`monthly`, `weekly`) |
+| 2 | Condition on a signal | **Cleared.** The base signal is looked up in the ledger by its spec hash. Never recorded and trading UVXY: refused, on version 1 and on version 2 (on `45366fbf` because it declares no `friction`). Never recorded, version 2, SPY: passes. Recorded: keeps its own universe, as DX159 says |
+| 3 | The 31 roots | **Cleared.** The page says 27 have signed-off data, and that the micros have none of their own and are priced from the full-size contract (DX40) |
+| 4 | VXX | **Cleared.** The page says it is a note that carries the issuer's credit risk, and on `e082e666` gave a second sentence for the owner without VXX. DX163 makes that sentence unnecessary |
+| 5 | Merge day | **Cleared.** The page says `CLAUDE.md` is not changed in this PR and who adds the line, and that a recorded spec can no longer be recorded again |
+| 6 | idea-card | **Cleared.** The changed meaning of "tradable via" is on the owner's page and in the PR text, with DX144, DX143 and DX40. This was a note in the first check, and the lead asked for it to be listed |
+
+- **Hashes:** 36 of 36 still equal.
+- **Dry runs:** not repeated by me on either head. spare-4 reports all 36 the same again.
+- **Tests on `e082e666`:** full unit suite run here on Python 3.12: 3,379 passed, 0 failed, exit 0. CI there: lint and Python 3.10 passed; the 3.12 job was cancelled by the next push.
+- **Tests on `45366fbf`:** the PR's own test file, 74 passed. I did not finish the full suite on this head. spare-4 reports 3,419 passed. CI: lint passed, both unit jobs still running when this was written.
+
+## What DX163 added, head `45366fbf`
+
+| What | Result |
+|---|---|
+| The decision | **Agrees.** Notion's DX163 says all products, leveraged ones included, if the modelling accounts for their price frictions. It says the PR needs the owner's word. Daily at the fastest, long-only ETFs, the core pool rule and no futures orders stay |
+| Products with data | **Agrees with the lake.** The 8 ETFs outside the pool and the 27 new futures roots load through the screen's own loader. All listed datasets have a sign-off in the data ledger |
+| Products without data | **Refused:** TQQQ, IBIT, AAPL, VXZ, VIX options. ZQ and SDA are refused as traded products |
+| `friction` | **Works as a declaration.** UVXY and SVXY are refused without it. Missing items, a zero or missing spread, negative or non-numeric values are refused. No engine charges it yet, and the page says so |
+| Version 1 | **Unchanged.** 36 of 36 hashes equal |
+
+Three notes, none of them a hold:
+
+1. **`leverage` is optional in `signed_off_products.yaml`.** A 3x fund added later without it counts as an ordinary ETF and is never asked for `friction`. The tests compare leverage only for the VIX products. Making the field required on every row closes this.
+2. **The long futures history (pysystemtrade) was signed off by the lead by default (DX104, DX120), not by the owner.** The page lists it as signed off without saying so.
+3. **The list below of recorded specs that version 2 would refuse is out of date.** DBO, XLC and XLRE may now be named. Only `vol_conditioned_reversal_v1` would still be refused, because it holds ETFs short.
+
+## First check, head `1d6f9724`: what would clear it
 
 1. **Intraday check** (`alpha_research/factory/universe.py:30-47`). It lets through any frequency it does not recognise: `15m`, `5 minutes`, `1 hour`, `H`, `30T`, `bh` and `minute` all pass as "not faster than daily". `1h`, `30min` and `intraday` are refused. Refuse unknown words instead. The harm today is small, because reviews use daily prices.
 2. **Condition on a signal** (`alpha_research/signals/condition.py`, `require_current_condition_universe`). The signal's instruments are skipped because "a recorded signal keeps its universe", but nothing checks that the signal was recorded. A test condition on an unrecorded signal that trades UVXY passed.
@@ -15,7 +61,7 @@ Checked: head `1d6f9724` against main `4c10fc2c`. I wrote none of it and changed
    - The `CLAUDE.md` line is proposed only in the PR text. DX81 wants it in the same change.
    - A recorded screen at gate rule set 3, or a recorded condition, could be recorded again under the same hash. After the merge it is refused, and the message tells the reader to set version 2. Dry runs, clock re-runs and research-pack re-runs do not use this check.
 
-## Item by item
+## First check: item by item
 
 | | Item | Result |
 |---|---|---|
