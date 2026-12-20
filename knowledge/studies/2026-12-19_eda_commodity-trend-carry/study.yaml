@@ -9,6 +9,9 @@ data_cutoff: 2025-09-30
 inputs:
   - name: pysystemtrade adjusted and multiple prices (the rule, 1993-01..2011-05 only)
     dataset: pysystemtrade/futures_chain/pst/native
+    series: [CRUDE_W, BRENT_W, GAS_US, HEATOIL, GASOILINE, GOLD, SILVER, COPPER, PLAT, PALLAD, CORN, SOYBEAN, WHEAT, SOYMEAL, SOYOIL, RICE, LIVECOW, LEANHOG, FEEDCOW, SP500, US10]
+    read_from: 1993-01-01
+    read_to: 2011-05-31
     check: signed-off
   - name: CME settle chains (the seen window, reported apart)
     dataset: databento/futures_chain/cme_ext/1d
@@ -25,5 +28,5 @@ inputs:
     note: nothing before 1993-01-01 (reserved for G127) and nothing after 2021-12-31 (DX136) is read
 report: commodity.html
 ideas: [IDEA-105]
-verdict: "recommend spec (pre-registered rule passes: TC - LO in the 60/40 proxy's down months +1.15%/month p 0.006, without 2008 p 0.019, 1993-2005 p 0.010); lead decision pending"
+verdict: "recommend spec (pre-registered rule passes: TC - LO in the 60/40 proxy's down months +1.15%/month p 0.006, without 2008 p 0.019, 1993-2005 p 0.010); G178: the gain is TC's own return, not a hedge (less_exposure.md)"
 next_step: "G171: the counted test on CME 2022-01..2026-09 is designed (holdout_plan.md) and not run: 5.8% chance to pass, under the 10% line; lead 2026-12-19: not run, 2022 onward stays closed; TC is an unconfirmed candidate for the next base-book design (v2), not for G127"

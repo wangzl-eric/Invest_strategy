@@ -349,11 +349,18 @@ def main() -> None:
         for n in ("TC", "LO")
     )
     assert chk < 1e-6, chk
+    # a book's own scale needs its own history, so it starts after the arms; G163 dropped those months too
+    has = pd.DataFrame(bb).notna().all(axis=1).to_numpy()
     books = {
-        n: {w: C.stats_m(x[kmask]) for w, kmask in win.items()} for n, x in bb.items()
+        n: {w: C.stats_m(x[kmask & has]) for w, kmask in win.items()}
+        for n, x in bb.items()
     }
     for n, x in bb.items():
-        books[n]["mean_down_pct"] = r(100 * float(x.to_numpy()[dn].mean()), 3)
+        books[n]["mean_down_pct"] = r(100 * float(x.to_numpy()[dn & has].mean()), 3)
+    old = json.loads((OUT / "rest.json").read_text())["base_book_proxy"]
+    assert all(books[n]["full"] == old[n] for n in ("TC", "LO")), (books, old)
+    bb = {n: x[has] for n, x in bb.items()}
+    ix = boot_index(int(has.sum()))
     d1, c1 = dd_calmar(bb["TC"].to_numpy()[ix])
     better = {}
     for n in bb:
@@ -419,7 +426,7 @@ def main() -> None:
            "window": f"{idx[0].date()}..{idx[-1].date()}", "verdict": verdict, "conditions": cond, "G163_rule": g163, "betas": betas,
            "exposure": exposure, "down_up_means": down_means, "versions": versions, "split_of_G163_gap": split,
            "stats": {"full": stats, "without_2008": stats_ex08, "1994_2005": stats_early},
-           "quintiles": quint, "TC_own_curvature": tc_curv, "books": books, "book_TC_better_share_of_draws": better,
+           "quintiles": quint, "TC_own_curvature": tc_curv, "books": books, "book_months": int(has.sum()), "book_TC_better_share_of_draws": better,
            "fake_hedges_in_G163_rule": fake, "reference": short_vs_A, "placebo": plac}  # fmt: skip
     (OUT / "less_exposure.json").write_text(
         json.dumps(out, indent=1, default=str) + "\n"

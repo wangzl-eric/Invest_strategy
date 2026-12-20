@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G178 (researcher session spare-4) — IDEA-105 against holding less of long-only: a source of return on 1994-2011, not a hedge; on 2011-2021 only the absence of long-only; no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 counted P7 looks (t 1.03 state 1, t -0.87 state 0) and failure review: narrow, no spec
@@ -4749,6 +4750,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G178: IDEA-105 against simply holding less of long-only (researcher session spare-4)
+- Lead's question after G176: is the EDA's +1.15% a month only less exposure? Train sandbox on G163's data, plan committed first (d36b702f). No trial, no look, no simulated return, no reserved window.
+- **Verdict by the plan: better than holding less, but as a source of return, not as a hedge.** 1994-2011, down months: TC +1.42%, LO +0.27%. TC beats bills (p < 0.001) and a beta-matched short of 0.61 LO by 1.66% (p 0.005). The extra in down months is +0.28% (p 0.14); curvature 0.14 (p 0.38).
+- Placebo, 1,000 books with the signal moved in time: 2% of the shifted trends do as well as TC, and 27% match its protective part. G163's rule passes 9% of them, but also a short of the 60/40 at 10% volatility.
+- Post hoc, CME 2011-2021 (seen): TC −0.03%, LO −2.38% in down months, so there the gap is only the absence of LO.
+- Corrects G163's reading ("LO's equity beta removed") and one sentence of G174's page; dated notes added in both, numbers unchanged.
+- Files: `less_exposure{_plan.md,.py,.md,.html,_posthoc.py}`, `build_less_exposure_page.py` and `results/less_exposure*` in knowledge/studies/2026-12-19_eda_commodity-trend-carry/; M-135 to M-137 in the lineage registry; card IDEA-105
+- Status: COMPLETE (the card's role and its place in base book v2 wait for the lead)
+
 ### 2026-12-20 — RF-TEAM G174: where can a hedge idea be confirmed? Inventory, power and options (researcher session spare-4)
 - Proposal for the owner, no trial, no spec, no gate change: `docs/plans/2026-12-20_hedge_idea_test_windows.md`.
 - Blind windows (names, dates and row counts only): US stocks 1926-1962, FX futures 1972-2009, commodity futures before 1993

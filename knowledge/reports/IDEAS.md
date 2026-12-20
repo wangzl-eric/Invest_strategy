@@ -4292,6 +4292,12 @@ and earn the premia the long-only sleeve gives away.
 
 **Evidence so far.** Ours: G161's observation above, from two vendors read side by side, so not a test; then G163's EDA on pysystemtrade alone, 1994-2011, unread for this question: the pre-registered rule passes (see the `*eda:*` line). Published: commodity time-series momentum and carry are positive over long samples (Moskowitz, Ooi and Pedersen 2012; Koijen et al. 2018), and long-only commodity index returns from 2008 to 2020 were mostly negative.
 
+**G178, 2026-12-20: a hedge, or only less exposure?** Sandbox on data already read; no trial, no look. [Addendum](../studies/2026-12-19_eda_commodity-trend-carry/less_exposure.md), plan committed first (d36b702f).
+- **Verdict by the plan's criteria:** better than holding less of long-only, but as a source of return, not as a hedge.
+- **1994-2011:** in the proxy's down months TC made +1.42% a month and LO +0.27%. TC beat bills (p < 0.001) and a beta-matched short of LO by 1.66% (p 0.005). Of that, 1.38 points are there in every month; the extra in down months is +0.28% (p 0.14), and the payoff does not grow with the fall.
+- **2011-2021 (post hoc, seen):** TC −0.03% and LO −2.38% in down months. The whole gap is the absence of LO; bills did as well.
+- **What it corrects:** the `*eda:*` line's "a hedge shape (LO's equity beta removed), not a premium". As a source of return, TC averaged 0.00% a month over 2011-2021. The role `risk` rests on the old reading; the lead decides it.
+
 **To test later.**
 1. The EDA plan (DX42) before any data: the chain per class, the failure conditions, the rule on $D = TC - LO$ for one vendor and window, at most three counted looks on the training years.
 2. If it holds: a frozen module candidate for the base book. Swapping it into the book needs the whole book on one vendor (DX146); that is a base-book design question for the lead.
