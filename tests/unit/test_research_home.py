@@ -1104,22 +1104,30 @@ def test_the_real_marks_are_the_six_cards_and_068_with_a_reason_each():
 
 def test_runs_known_and_recorded_nowhere_are_listed_and_never_counted(home):
     v = home.view(NOW)
-    assert [u["runs"] for u in v.unrecorded] == [5] and v.unrecorded[0][
-        "card"
-    ] == "IDEA-096"
+    assert [(u["card"], u["runs"]) for u in v.unrecorded] == [
+        ("IDEA-096", 5),
+        ("IDEA-071", 1),
+    ]
     text = page.fragment(v, page.Links())
-    assert "已知还有 5 次试验账本和卡片都没有记，表里没有算它们" in text
-    assert "所以每周的试验数至少低了这 5 次" in text and "PR 322" in text
-    assert v.ledger_weeks[0]["trials"] == 2  # the five are in no count
+    assert "已知还有 5 次试验或计数的查看，账本和卡片都没有记，表里没有算它们" in text and "已知还有 1 次试验或计数的查看" in text
+    assert "所以每周的试验数至少低了这 6 次" in text and "PR 322" in text and "PR 197" in text
+    assert v.ledger_weeks[0]["trials"] == 2  # the six are in no count
 
 
-def test_the_known_unrecorded_list_matches_the_log_it_cites():
+def test_the_known_unrecorded_list_matches_the_record_it_cites():
     root = Path(state.PACKAGE_ROOT)
     listed = yaml.safe_load((root / state.KNOWN_RUNS).read_text(encoding="utf-8"))
     for u in listed:
-        log = [
-            json.loads(x)
-            for x in (root / u["source"]).read_text(encoding="utf-8").splitlines()
-            if x.strip()
-        ]
-        assert sum(1 for r in log if r.get("trial") is True) == u["runs"], u["id"]
+        src = root / u["source"]
+        if src.suffix == ".jsonl":
+            log = [
+                json.loads(x)
+                for x in src.read_text(encoding="utf-8").splitlines()
+                if x.strip()
+            ]
+            assert sum(1 for r in log if r.get("trial") is True) == u["runs"], u["id"]
+        else:  # a saved look: one run, and it says it is counted
+            assert (
+                u["runs"] == 1
+                and "counted" in json.loads(src.read_text(encoding="utf-8"))["kind"]
+            ), u["id"]

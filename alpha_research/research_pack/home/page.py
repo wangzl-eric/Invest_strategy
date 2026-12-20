@@ -193,8 +193,8 @@ def _off_ledger(v: "state.View") -> str:
     for u in v.unrecorded:
         card, day = u.get("card", ""), str(u.get("date", ""))[5:]
         parts.append(
-            f"已知还有 {u['runs']} 次试验账本和卡片都没有记，表里没有算它们：{card} {u.get('what_zh') or u.get('what', '')}"
-            f"（PR {u.get('pr', '?')}，{day}，研究日志里标为试验）。"
+            f"已知还有 {u['runs']} 次试验或计数的查看，账本和卡片都没有记，表里没有算它们：{card} {u.get('what_zh') or u.get('what', '')}"
+            f"（PR {u.get('pr', '?')}，{day}，{u.get('mark_zh') or '研究日志里标为试验'}）。"
         )
     if v.unrecorded:
         n = sum(int(u["runs"]) for u in v.unrecorded)

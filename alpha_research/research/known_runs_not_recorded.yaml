@@ -2,7 +2,9 @@
 # and that neither the signal ledger nor the card records. The research home page prints this list under its trial table and
 # does NOT add these runs to any count, so the weekly trial counts are low by exactly these runs until the lead has the
 # records fixed (then delete the entry). Only the lead decides what a trial is; this list is a note, not a count.
-# Written from: spare-4's independent check (PR 379, 2026-12-21) and the lead's message of the same day.
+# Written from: spare-4's independent check (PR 379, 2026-12-21), the lead's messages of the same day and G199's findings
+# (PR 382). IDEA-095's failed holdout (PR 316) is also missing from the ledger but its card records it as a trial, so the tables count it
+# and it is not listed here. G200 writes the late ledger rows; when it merges, delete these entries.
 - id: G144-ladder-IDEA-096
   card: IDEA-096
   pr: 322
@@ -12,3 +14,14 @@
   what: "R1 to R5 of IDEA-096's ladder on training years (G144), none promoted"
   source: knowledge/studies/2026-12-16_ladder-r1-r2-r4/sandbox_log.jsonl
   source_marks: "five runs marked trial: true (R1, R2, R3, R4, R5)"
+  mark_zh: "研究日志里标为试验"
+- id: G41-look-IDEA-071
+  card: IDEA-071
+  pr: 197
+  date: 2026-12-03
+  runs: 1
+  what_zh: "G41 的一次预测性查看（P7-3），按 DX42 要写进信号账本、算作试验"
+  what: "G41's predictive look P7-3 on IDEA-071"
+  source: knowledge/studies/2026-12-03_eda_etf_daily_timing/real_curve/look.json
+  source_marks: "a counted look (look.json); found missing from the ledger by G199 (PR 382)"
+  mark_zh: "记录里写着算作一次查看"
