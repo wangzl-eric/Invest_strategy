@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner); no trial
+# 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner), cleared at 7fffaf73; no trial
 # 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
@@ -4850,7 +4850,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - H3: the tail line (and the Calmar line) is fixed as shared, though the charter's BK-2 leaves the tail line to the owner, and it alone decides IDEA-100.
 - Not holds: IDEA-104's 33.35% shown as 33.3%; the voided daily rows still sit in two result files; two curves are not listed (both in studies already marked); the PR conflicts with main.
 - Files: `docs/plans/2026-12-21_g204_check_g185.md`, `docs/plans/2026-12-21_g204_check/{rescale,overlay,studies,tiers}.py`
-- Status: COMPLETE (verdict with the lead)
+- Re-check at 7fffaf73 (same day): all three holds and the rounding slip are fixed; the tail and Calmar consequences in section 1 are checked; nothing else moved in the json files. Clear.
+- Status: COMPLETE (clear at 7fffaf73)
 
 ### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
 - The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
