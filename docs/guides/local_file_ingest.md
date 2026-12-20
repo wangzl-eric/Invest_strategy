@@ -25,6 +25,8 @@ VIX ETPs were added on 2026-12-13 (G117).
 4. The first ingest of each dataset needs the owner's sign-off on the report (SOP, section 3). Record it with
    `python -m alpha_research.quant_data.tracker signoff <slug> --status PASS|WARN --by owner --report <report.json>`,
    with the owner's exact words in `--text`.
+   A tradable product or futures root then also gets its row in `config/universe/signed_off_products.yaml`,
+   which is what a new spec can name (G184, DX163).
 5. The lake has one writer at a time: an ingest into the shared lake needs the research lead's go. Run it from a
    fresh worktree on `origin/main` with `DATA_LAKE_ROOT=<main checkout>/data_lake` and
    `QDATA_META_DB_URL=sqlite:///<main checkout>/quant_data_meta.db`. The tracker events and the verification

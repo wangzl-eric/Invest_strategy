@@ -31,6 +31,7 @@ from typing import Any, Dict, List, Literal, Optional
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from alpha_research.factory.friction import FrictionMap, friction_spec
 from alpha_research.signals.thesis import Thesis
 
 SCHEMA_VERSION = 1
@@ -97,6 +98,9 @@ class SignalManifest(BaseModel):
     # (factory_config ``universe_rules``). 1 = the universe in force until DX159. Kept for
     # life and in the spec hash when > 1, exactly as ``gate_rules``.
     universe_rules: int = 1
+    # DX163: how a leveraged or inverse product's costs are modelled, by ticker
+    # (alpha_research/factory/friction.py). In the spec hash when declared.
+    friction: FrictionMap = Field(default_factory=dict)
     n_trials: int = 1  # declared variants tried before this spec (a floor)
     start: Optional[str] = None  # ISO date: earliest data the bundle loads
     author: str = ""
@@ -202,6 +206,7 @@ class SignalManifest(BaseModel):
             spec["gate_rules"] = self.gate_rules
         if self.universe_rules != 1:
             spec["universe_rules"] = self.universe_rules
+        spec.update(friction_spec(self.friction))
         blob = json.dumps(spec, sort_keys=True, default=str)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -215,6 +220,8 @@ class SignalManifest(BaseModel):
         for key in ("gate_rules", "universe_rules"):
             if data.get(key) == 1:
                 data.pop(key)
+        if not data.get("friction"):
+            data.pop("friction", None)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
 

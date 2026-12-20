@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-20: RF-TEAM G184 (researcher session spare-4) — tradable universe version 2 for new specs (DX144, DX159), proposed to the owner; recorded specs keep version 1; no trial
+# 2026-12-20: RF-TEAM G184 (researcher session spare-4) — tradable universe version 2 for new specs (DX144, DX159, DX163), proposed to the owner; recorded specs keep version 1; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4842,9 +4842,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - After the check G187 (PR 369): an unknown rebalance word is refused; a condition on a signal that was never recorded
   has that signal's instruments checked; the page now says that four of the 31 roots are micros without data of their
   own, that VXX is a note, that a recorded spec cannot be recorded again (intended), and what changed in idea-card.
-- Open, closed until the owner answers: 31 other CME roots, volatility ETPs in the core pool, SVXY, crypto ETFs, single
-  stocks. Not wired: the screen and the review cannot read VIX product prices or non-US bond contracts yet.
-- Files: `core/universe.py`, `alpha_research/factory/{config,universe}.py`, `factory_config.yaml` (`universe_rules` block
+- Changed the same day for DX163, before any merge (it replaces "no leveraged ETF" above and the five open choices):
+  every product is permitted, leveraged and inverse ones included. The config set holds the permission; the new
+  `config/universe/signed_off_products.yaml` holds what has signed-off data, and a spec needs both. A leveraged or
+  inverse product needs a `friction` entry (daily_reset, fee, financing, spread_bps) or the spec is refused. 27 CME
+  roots and 8 lake ETFs outside the core pool become usable; single stocks, crypto ETFs and other leveraged funds are
+  permitted with no data. ZQ and SDA stay signal inputs (DX40).
+- Not wired: no engine charges the declared friction yet; the screen and the review cannot read VIX product prices or non-US bond contracts yet.
+- Files: `core/universe.py`, `alpha_research/factory/{config,universe,friction}.py`,
+  `config/universe/signed_off_products.yaml`, `factory_config.yaml` (`universe_rules` block
   only), `signals/{spec,screen,condition}.py`, `review/{ledger,pipeline}.py`, `pool/registry.py`, `lead/prior.py`,
   `strategies/manifest.py`, `tests/unit/test_g184_universe_rules.py`; owner's page `docs/plans/2026-12-20_tradable_universe_v2.md`
 - Status: [BLOCKED] on the owner's word for the PR

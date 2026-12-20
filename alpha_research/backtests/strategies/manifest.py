@@ -38,6 +38,7 @@ from typing import Any, Callable, Dict, List, Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from alpha_research.factory.friction import FrictionMap
 from alpha_research.signals.thesis import Thesis
 
 SCHEMA_VERSION = 1
@@ -230,6 +231,9 @@ class StrategyManifest(BaseModel):
     # (factory_config ``universe_rules``). 1 = the universe in force until DX159. Kept for
     # life and in the spec hash when > 1, exactly as ``gate_rules``.
     universe_rules: int = 1
+    # DX163: how a leveraged or inverse product's costs are modelled, by ticker
+    # (alpha_research/factory/friction.py). In the spec hash when declared.
+    friction: FrictionMap = Field(default_factory=dict)
     # v2 composite blocks (WP-2.3); absent on v1 manifests
     signals: List[SignalRef] = Field(default_factory=list)
     combine: Optional[CombineSpec] = None
@@ -381,6 +385,8 @@ class StrategyManifest(BaseModel):
             data.pop("gate_rules")
         if data.get("universe_rules") == 1:
             data.pop("universe_rules")
+        if not data.get("friction"):
+            data.pop("friction", None)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
     def save(self, path: str | Path) -> Path:

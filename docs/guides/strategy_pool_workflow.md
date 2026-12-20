@@ -149,7 +149,7 @@ own `min_dsr` does not move the length gate. `stats_battery.json` and `gates.jso
 confidence a set-4 review used. Simulation: `docs/calibration/G124_length_tier.md`. Number 3 is
 left to the base-book set proposed in the G108 PR.
 
-### Universe versions (G184, owner decisions DX144 and DX159)
+### Universe versions (G184, owner decisions DX144, DX159 and DX163)
 
 What a spec may trade is versioned the same way as how it is judged. A `signal.yaml`, a
 `condition.yaml` or a pool `manifest.yaml` declares `universe_rules: N` and keeps it for life:
@@ -157,11 +157,25 @@ What a spec may trade is versioned the same way as how it is judged. A `signal.y
 - **Version 1** is the universe in force until DX159: the local list, the core pool and the 30-day
   minimum hold (DX38). It lives in `core/universe.py`. A spec that does not say `universe_rules` is
   under it, with the spec hash it always had.
-- **Version 2** is current for new specs (`factory_config.yaml` → `universe_rules`). The committed
-  core pool is tradable as it is: no local list, no minimum hold. ETFs are long only, no leveraged
-  ETF, nothing faster than daily. VIXY, VIXM and VXX may be named in a spec and are not in the core
-  pool. The set names the futures roots open to research (VIX and non-US government bonds among
-  them); a futures book stays research-only.
+- **Version 2** is current for new specs (`factory_config.yaml` → `universe_rules`). Every product is
+  permitted, leveraged and inverse ones included (DX163). The committed core pool is tradable as it
+  is: no local list, no minimum hold, and its selection rule is unchanged (DX22). ETFs are long only,
+  nothing trades faster than daily, futures books stay research-only, ZQ and SDA feed signals only.
+- **Permission is not data.** Outside the core pool a spec can use only what
+  `config/universe/signed_off_products.yaml` lists: products and futures roots whose data is in the
+  lake and signed off. Everything else is refused with "no signed-off data". That file grows with the
+  lake and needs no new version; a unit test checks every row against the data ledger. A spec names the
+  full-size futures root, never the micro.
+- **A leveraged or inverse product needs its `friction`** (DX163), one entry per ticker, on a signal, a
+  condition on a book, or a pool manifest. A version 2 spec without it is refused:
+  ```yaml
+  friction:
+    UVXY: {daily_reset: in_price, fee: in_price, financing: in_price, spread_bps: 5}
+  ```
+  `in_price` means the returns come from the product's own traded prices, which already carry that
+  loss. Returns built from the underlying index need a number instead, percent a year. The spread is
+  never in a closing price: always a number, basis points one way. The declaration is in the spec hash.
+  No engine charges it yet; that comes with the wiring of these products' prices.
 - A recorded screen, a recorded condition, a new review and `lead prior` refuse a spec that does not
   declare the current version, or that trades something outside it, before a trial is spent. A
   condition on a recorded signal keeps that signal's instruments; a signal that was never recorded
@@ -171,8 +185,8 @@ What a spec may trade is versioned the same way as how it is judged. A `signal.y
   change is a new version, and it is the owner's.
 - New study code asks `alpha_research.factory.universe.tradable_registry()` for the current version;
   `TradableRegistry.load()` stays on version 1 for the recorded studies that call it.
-- Permission is not data: the screen and the review cannot read VIX product prices or non-US bond
-  contracts yet. Table of classes and open choices: `docs/plans/2026-12-20_tradable_universe_v2.md`.
+- Signed off is not wired: the screen and the review cannot read VIX product prices or non-US bond
+  contracts yet. Table of classes: `docs/plans/2026-12-20_tradable_universe_v2.md`.
 
 **Screen rule set 3 (UP-29, owner decision DX95, 2026-12-07)** keeps every gate value of set 2
 and changes how the screen's books are costed:

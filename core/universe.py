@@ -24,8 +24,9 @@ version 1, and it stays the default: a spec that declares no ``universe_rules`` 
 checked under it for life. Later versions are defined in ``factory_config.yaml``
 (``universe_rules.sets``) and reach this module as a :class:`UniverseRules`; a new spec
 declares the current one. Version 2 does not read the local list and sets no minimum
-hold: the committed core pool is tradable as it is, beside the volatility ETPs and the
-futures the set names, and nothing else.
+hold. It permits every product (DX163); a spec can use the committed core pool and, when it
+names them, the products and futures roots whose data is signed off
+(``config/universe/signed_off_products.yaml``, :func:`load_products`).
 
 Local list schema::
 
@@ -47,6 +48,8 @@ from core.paths import repo_root, shared_path
 
 LOCAL_LIST_PATH = shared_path("config", "local", "tradable_instruments.yaml")
 CORE_POOL_PATH = repo_root() / "config" / "universe" / "core_etfs.yaml"
+# products outside the core pool, and futures roots, whose data is signed off (G184)
+PRODUCTS_PATH = repo_root() / "config" / "universe" / "signed_off_products.yaml"
 
 # Derivatives on listed ETFs/indices: tradable only once their status clears.
 # signal_only = never traded under the current compliance answer.
@@ -71,6 +74,37 @@ HOLD_RULE_IN_ENGINE = True
 
 
 @dataclass(frozen=True)
+class Product:
+    """One exchange-traded product outside the core pool whose data is signed off."""
+
+    asset_class: str
+    dataset: str
+    leverage: float = 1.0  # daily multiple; not 1 = leveraged or inverse
+
+
+def load_products(
+    path: Path | str | None = None,
+) -> Tuple[Dict[str, Product], Dict[str, str]]:
+    """``(products by ticker, dataset by futures or options root)`` with signed-off data."""
+    raw = yaml.safe_load(Path(path or PRODUCTS_PATH).read_text()) or {}
+    etps: Dict[str, Product] = {}
+    for ticker, row in (raw.get("etps") or {}).items():
+        extra = set(row) - {"class", "dataset", "leverage"}
+        leverage = float(row.get("leverage", 1.0))
+        if extra or not row.get("class") or not row.get("dataset") or leverage == 0:
+            raise ValueError(f"{path or PRODUCTS_PATH}: bad row for {ticker}: {row}")
+        etps[str(ticker).upper()] = Product(row["class"], row["dataset"], leverage)
+    roots: Dict[str, str] = {}
+    for block in ("futures", "options"):
+        for dataset, names in (raw.get(block) or {}).items():
+            for name in names:
+                if str(name).upper() in roots:
+                    raise ValueError(f"{path or PRODUCTS_PATH}: {name} is listed twice")
+                roots[str(name).upper()] = str(dataset)
+    return etps, roots
+
+
+@dataclass(frozen=True)
 class UniverseRules:
     """One version of "what may a spec trade?" (G184).
 
@@ -86,21 +120,24 @@ class UniverseRules:
     etf_long_only: bool = False
     # "daily": refuse a spec that rebalances within the day (None: not checked)
     fastest_rebalance: Optional[str] = None
-    # exchange-traded volatility products a spec may name; they are not in the core pool
-    volatility_etps: Tuple[str, ...] = ()
-    # ticker -> why it is refused, for a refusal that explains itself
-    refused_etps: Mapping[str, str] = field(default_factory=dict)
-    # group -> futures / options roots usable in research books (None: DERIVATIVE_STATUS)
-    futures: Optional[Mapping[str, Tuple[str, ...]]] = None
-    options: Tuple[str, ...] = ()
+    # products outside the core pool a spec may name, with signed-off data (G184, DX163)
+    etps: Mapping[str, Product] = field(default_factory=dict)
+    # a leveraged or inverse product needs the spec's ``friction`` declaration (DX163)
+    leveraged_needs_friction: bool = False
+    # futures / options roots with signed-off data -> dataset (None: DERIVATIVE_STATUS)
+    roots: Optional[Mapping[str, str]] = None
+    # roots that feed signals and are never traded (DX40)
+    signal_only: Tuple[str, ...] = ()
 
     def derivative_status(self, root: str) -> str:
-        """``research`` or ``unknown`` under a later version; version 1 as it always was."""
+        """``research``, ``signal_only`` or ``unknown`` (no signed-off data) under a later
+        version; version 1 as it always was."""
         r = root.upper()
-        if self.futures is None:
+        if self.roots is None:
             return DERIVATIVE_STATUS.get(r, "unknown")
-        named = {t.upper() for group in self.futures.values() for t in group}
-        return "research" if r in named or r in self.options else "unknown"
+        if r in self.signal_only:
+            return "signal_only"
+        return "research" if r in self.roots else "unknown"
 
 
 #: The rules in force until DX159 (2026-12-20). Lives in code and cannot be redefined.
@@ -182,9 +219,7 @@ class TradableRegistry:
                 return cls(None, None, rules=rules)
             raw = yaml.safe_load(core_path.read_text()) or {}
             names = [str(row["ticker"]) for row in raw.get("etfs", [])]
-            names += list(rules.volatility_etps)
-            refused = {t.upper() for t in rules.refused_etps}
-            names = [t for t in names if t.upper() not in refused]
+            names += list(rules.etps)
             return cls(names, names, rules=rules)
         local_path = Path(local_path) if local_path else LOCAL_LIST_PATH
         core_path = Path(core_path) if core_path else CORE_POOL_PATH
@@ -263,11 +298,14 @@ def derivative_status(root: str) -> str:
 __all__ = [
     "LOCAL_LIST_PATH",
     "CORE_POOL_PATH",
+    "PRODUCTS_PATH",
     "DERIVATIVE_STATUS",
     "HOLD_RULE_IN_ENGINE",
     "UNIVERSE_RULES_V1",
     "ComplianceCheck",
+    "Product",
     "TradableRegistry",
     "UniverseRules",
     "derivative_status",
+    "load_products",
 ]

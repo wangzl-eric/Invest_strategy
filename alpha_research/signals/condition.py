@@ -66,6 +66,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from scipy import stats
 
 from alpha_research.factory.config import load_factory_config
+from alpha_research.factory.friction import FrictionMap, friction_spec
 from alpha_research.factory.universe import require_current_universe
 from alpha_research.portfolio import combine as comb
 from alpha_research.signals import trace
@@ -213,6 +214,8 @@ class ConditionSpec(BaseModel):
     # G184: the tradable universe of a new condition (factory_config ``universe_rules``).
     # A signal base keeps the universe its own recorded spec ran on.
     universe_rules: int = 1
+    # DX163: for a book base (a signal base declares its own); in the hash when declared
+    friction: FrictionMap = Field(default_factory=dict)
     start: Optional[str] = None
     author: str = ""
     created: Optional[date] = None
@@ -275,6 +278,7 @@ class ConditionSpec(BaseModel):
         }
         if self.universe_rules != 1:
             spec["universe_rules"] = self.universe_rules
+        spec.update(friction_spec(self.friction))
         blob = json.dumps(spec, sort_keys=True, default=str)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -815,6 +819,7 @@ def require_current_condition_universe(
         config=cfg,
         etfs=[*book.universe, *book.cash_instruments] if book is not None else (),
         frequency=book.rebalance if book is not None else None,
+        friction=spec.friction,
     )
     signal = spec.base_manifest()
     if signal is None or ledger.latest(signal.spec_hash()) is not None:
@@ -826,6 +831,7 @@ def require_current_condition_universe(
         config=cfg,
         etfs=() if futures else signal.target_universe,
         futures=signal.target_universe if futures else (),
+        friction=signal.friction,
     )
 
 

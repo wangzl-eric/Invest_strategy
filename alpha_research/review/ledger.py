@@ -32,6 +32,7 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 from sqlalchemy.orm import Session
 
+from alpha_research.factory.friction import friction_spec
 from core.models import ExperimentLedger
 
 logger = logging.getLogger(__name__)
@@ -102,6 +103,7 @@ def manifest_spec_hash(manifest: "Any") -> str:
     universe_rules = int(getattr(manifest, "universe_rules", 1) or 1)
     if universe_rules != 1:  # only when set (G184), so existing specs keep their hash
         spec["universe_rules"] = universe_rules
+    spec.update(friction_spec(getattr(manifest, "friction", None) or {}))
     blob = json.dumps(spec, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 

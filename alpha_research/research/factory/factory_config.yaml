@@ -43,35 +43,27 @@ universe:                        # version 1 (specs recorded before G184); versi
   core_pool_excludes: [crypto, volatility_etp]            # usable as signal inputs only
 
 universe_rules:
-  # What a spec may trade, by version (G184; owner decisions DX144 and DX159, 2026-12-20). A signal.yaml,
+  # What a spec may trade, by version (G184; owner decisions DX144, DX159 and DX163, 2026-12-20). A signal.yaml,
   # a condition.yaml or a pool manifest declares `universe_rules: N` and keeps it for life. Version 1 (the
   # `universe` block above, checked by core/universe.py) is not written here. `current` is the version a NEW spec
   # must declare. A version is frozen once it is in this file (tests/unit/test_g184_universe_rules.py pins it):
   # a change is a new version with the next number, and it is the owner's.
-  # ETFs: the committed core pool (universe.core_pool) and nothing beside it but `volatility_etps`.
-  # The owner's page, with the choices still open: docs/plans/2026-12-20_tradable_universe_v2.md.
+  # This block is permission. What has signed-off data today is config/universe/signed_off_products.yaml, which grows
+  # with the lake; a spec needs both. The owner's page: docs/plans/2026-12-20_tradable_universe_v2.md.
   current: 2
   sets:
     2:
       local_list: false            # DX144: the gitignored list no longer applies, nor the minimum hold it set
       etf_long_only: true          # D3: shorts only through futures or options
       fastest_rebalance: daily     # DX144: nothing faster than daily
-      # DX125. Outside the core pool: a spec must name them. No leveraged product (DX144).
-      volatility_etps: [VIXY, VIXM, VXX]
-      refused_etps:
-        UVXY: "leveraged (DX144)"
-        SVXY: "inverse volatility product, not decided by the owner"
-        VXZ: "its data are not signed off (DX135)"
-      # Research books only: no paper or live futures orders before Phase 6 (DX22, DX40).
-      futures:
-        us_equity_index: [ES, NQ, RTY, MES, MNQ, M2K]                # DX40
-        us_rates: [ZN, SR3]                                         # DX40
-        commodities: [CL, NG, GC, SI, HG, ZC, ZS, ZW, HO, RB]         # DX40 (HO and RB: history to 2024-04)
-        volatility: [VX]                                            # DX125
-        # DX143. Names as the pysystemtrade files write them.
-        non_us_government_bonds: [BUND, BOBL, SHATZ, BUXL, OAT, OAT5, BTP, BTP3, BTP5, BONO, BONO-MEFF, GILT, GILT2,
-                                  GILT5, CH10, CAD2, CAD5, CAD10, JGB, JGB-MINI, JGB-SGX-MINI, KR3, KR10, BONO3, BONO10]
-      options: [VIX_OPT, SPX_OPT, XSP_OPT, RUT_OPT, NDX_OPT, ES_FUT_OPT]   # DX125, DX7, DX144; no engine trades options yet
+      # DX163: every product, leveraged and inverse ones included. The core pool is unchanged (DX22): a product
+      # outside it is used only when a spec names it.
+      outside_core_pool: named
+      # DX163: a spec that names a leveraged or inverse product declares its `friction` (daily reset, fee, financing, spread)
+      leveraged_needs_friction: true
+      # DX40: inputs to a signal, never traded. Every other futures root: research books only, no paper or live orders
+      # before Phase 6 (DX22, DX40).
+      signal_only: [ZQ, SDA]
 
 execution:
   convention: t+1_open           # signals after the close, fills at the next open

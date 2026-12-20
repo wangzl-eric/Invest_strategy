@@ -974,6 +974,7 @@ def require_current_review_rules(
             etfs=[t for t in manifest.universe if t not in futures],
             futures=futures,
             frequency=manifest.rebalance.frequency,
+            friction=manifest.friction,
             registry=registry,
         )
 
@@ -1153,7 +1154,9 @@ def _apply_compliance(
     unknown_roots: List[str] = []
     if futures:
         status = {t: rules.derivative_status(t) for t in traded if t in futures}
-        unknown_roots = sorted(t for t, v in status.items() if v == "unknown")
+        # under version 1 a signal_only root stays a research book, as it always was
+        closed = ("unknown", "signal_only") if rules.version > 1 else ("unknown",)
+        unknown_roots = sorted(t for t, v in status.items() if v in closed)
         gate_result["compliance"]["futures"] = status
         if unknown_roots:
             gate_result["compliance"]["not_tradable"] = sorted(

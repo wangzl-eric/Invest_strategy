@@ -159,6 +159,7 @@ def require_current_rules(manifest: SignalManifest, cfg=None) -> None:
         config=cfg,
         etfs=() if futures else manifest.target_universe,
         futures=manifest.target_universe if futures else (),
+        friction=manifest.friction,
     )
 
 

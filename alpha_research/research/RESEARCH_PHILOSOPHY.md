@@ -1,7 +1,7 @@
 # Investment Research Philosophy & Methodology
 # 2026-10-01: pointer to EXECUTION_PLAN v2 (decisions, tracks and gates revised)
 # 2026-10-23: WP-0.6 — gate tables replaced by a pointer to factory_config.yaml; agent team retired
-# 2026-12-20: pointer line on the tradable universe — new specs follow universe version 2 (RF-TEAM G184, DX144/DX159)
+# 2026-12-20: pointer line on the tradable universe — new specs follow universe version 2 (RF-TEAM G184, DX144/DX159/DX163)
 # 2026-12-13: §3a — the research loop for one idea (owner decisions DX136, DX137): failure review, fit on the training years, compare in the book, confirm once out of sample
 
 > **2026-10-01 — read with `EXECUTION_PLAN.md` v2.** v2 (owner-approved) revises the strategy

@@ -1,5 +1,5 @@
 # 2026-12-20: RF-TEAM G184 (DX144, DX159) — the universe check of a new spec, by version.
-"""What may a new spec trade? (G184, owner decisions DX144 and DX159)
+"""What may a new spec trade? (G184, owner decisions DX144, DX159 and DX163)
 
 A ``signal.yaml``, a ``condition.yaml`` and a pool ``manifest.yaml`` declare
 ``universe_rules: N`` and keep it for life, the way they declare ``gate_rules``. Version 1
@@ -7,13 +7,15 @@ is the universe in force until DX159; a spec that says nothing is under it, with
 hash it always had. Later versions live in ``factory_config.yaml`` (``universe_rules``).
 
 :func:`require_current_universe` runs before a trial is spent: the version must be the
-current one and every traded instrument must be in it. Signal inputs are never checked.
+current one, every traded instrument must be in the core pool or have signed-off data, and
+a leveraged or inverse product must come with its ``friction``. Signal inputs are never
+checked.
 """
 
 from __future__ import annotations
 
 import re
-from typing import Iterable, List, Optional
+from typing import Iterable, List, Mapping, Optional
 
 from alpha_research.factory.config import FactoryConfig, load_factory_config
 from core.universe import TradableRegistry, UniverseRules
@@ -57,20 +59,40 @@ def universe_problems(
     etfs: Iterable[str] = (),
     futures: Iterable[str] = (),
     frequency: Optional[str] = None,
+    friction: Optional[Mapping[str, object]] = None,
     registry: Optional[TradableRegistry] = None,
 ) -> List[str]:
     """Why a spec is outside ``rules``; empty when it is inside."""
     out: List[str] = []
     registry = registry or TradableRegistry.load(rules=rules)
+    etfs = {str(t).upper() for t in etfs}
     check = registry.check(etfs)
     if check.passed is None:
         out.append("the committed core pool file is missing, nothing can be checked")
     for t in check.not_tradable:
-        why = rules.refused_etps.get(t, "not in the committed core pool")
-        out.append(f"{t}: {why}")
+        out.append(
+            f"{t}: not in the core pool, and no signed-off data for it "
+            "(config/universe/signed_off_products.yaml)"
+        )
     for r in sorted({str(f).upper() for f in futures}):
-        if rules.derivative_status(r) == "unknown":
-            out.append(f"{r}: no futures of this root are open to research")
+        status = rules.derivative_status(r)
+        if status == "signal_only":
+            out.append(f"{r}: an input to signals, never traded (DX40)")
+        elif status == "unknown":
+            out.append(
+                f"{r}: no signed-off futures data for this root "
+                "(config/universe/signed_off_products.yaml)"
+            )
+    declared = set(friction or {})
+    if rules.leveraged_needs_friction:
+        geared = {t for t in etfs if t in rules.etps and rules.etps[t].leverage != 1}
+        for t in sorted(geared - declared):
+            out.append(
+                f"{t}: a {rules.etps[t].leverage:g}x product must declare its `friction` "
+                "(daily_reset, fee, financing, spread_bps)"
+            )
+    for t in sorted(declared - etfs):
+        out.append(f"{t}: `friction` is declared but the spec does not trade it")
     if rules.fastest_rebalance and frequency is not None:
         if not daily_or_slower(frequency):
             out.append(
@@ -88,6 +110,7 @@ def require_current_universe(
     etfs: Iterable[str] = (),
     futures: Iterable[str] = (),
     frequency: Optional[str] = None,
+    friction: Optional[Mapping[str, object]] = None,
     registry: Optional[TradableRegistry] = None,
 ) -> None:
     """Refuse a new trial outside the current universe, before anything is spent."""
@@ -107,6 +130,7 @@ def require_current_universe(
         etfs=etfs,
         futures=futures,
         frequency=frequency,
+        friction=friction,
         registry=registry,
     )
     if problems:

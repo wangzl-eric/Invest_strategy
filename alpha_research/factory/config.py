@@ -16,7 +16,7 @@ from typing import Any, Dict, Optional
 import yaml
 
 from core.paths import repo_root
-from core.universe import UNIVERSE_RULES_V1, UniverseRules
+from core.universe import UNIVERSE_RULES_V1, UniverseRules, load_products
 
 CONFIG_PATH = (
     repo_root() / "alpha_research" / "research" / "factory" / "factory_config.yaml"
@@ -33,10 +33,9 @@ UNIVERSE_SET_KEYS = (
     "local_list",
     "etf_long_only",
     "fastest_rebalance",
-    "volatility_etps",
-    "refused_etps",
-    "futures",
-    "options",
+    "outside_core_pool",
+    "leveraged_needs_friction",
+    "signal_only",
 )
 
 
@@ -464,29 +463,26 @@ class FactoryConfig:
             raise FactoryConfigError(
                 f"{where}: missing keys {missing}, unknown keys {unknown}"
             )
-        for key in ("local_list", "etf_long_only"):
+        for key in ("local_list", "etf_long_only", "leveraged_needs_friction"):
             if not isinstance(raw[key], bool):
                 raise FactoryConfigError(f"{where}.{key} must be true or false")
         if raw["fastest_rebalance"] != "daily":
             raise FactoryConfigError(f"{where}.fastest_rebalance must be 'daily'")
-        futures, refused = raw["futures"], raw["refused_etps"]
-        if not isinstance(futures, dict) or not isinstance(refused, dict):
-            raise FactoryConfigError(f"{where}: futures and refused_etps are mappings")
-        names = lambda v: tuple(str(t).upper() for t in (v or []))  # noqa: E731
-        rules = UniverseRules(
+        if raw["outside_core_pool"] != "named":
+            raise FactoryConfigError(f"{where}.outside_core_pool must be 'named'")
+        if not isinstance(raw["signal_only"], list):
+            raise FactoryConfigError(f"{where}.signal_only must be a list")
+        etps, roots = load_products()
+        return UniverseRules(
             version=version,
             local_list=raw["local_list"],
             etf_long_only=raw["etf_long_only"],
             fastest_rebalance=raw["fastest_rebalance"],
-            volatility_etps=names(raw["volatility_etps"]),
-            refused_etps={str(k).upper(): str(v) for k, v in refused.items()},
-            futures={str(k): names(v) for k, v in futures.items()},
-            options=names(raw["options"]),
+            etps=etps,
+            leveraged_needs_friction=raw["leveraged_needs_friction"],
+            roots=roots,
+            signal_only=tuple(str(r).upper() for r in raw["signal_only"]),
         )
-        both = sorted(set(rules.volatility_etps) & set(rules.refused_etps))
-        if both:
-            raise FactoryConfigError(f"{where}: both allowed and refused: {both}")
-        return rules
 
     def validate_rule_sets(self) -> None:
         """Every rule set the config defines parses, and the current ones exist.

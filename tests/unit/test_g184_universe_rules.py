@@ -23,6 +23,10 @@ from alpha_research.factory.universe import (
 )
 from alpha_research.lead import prior as pr
 from alpha_research.pool.registry import PoolRegistry, TransitionError
+from alpha_research.quant_data.futures.spec import load_specs
+from alpha_research.quant_data.pipelines.ingest_etf_bars import VIX_ETPS
+from alpha_research.quant_data.research import VIX_ETP_EXCLUDED
+from alpha_research.quant_data.verify_vix_etp import PRODUCTS
 from alpha_research.review.ledger import TrialLedger, manifest_spec_hash
 from alpha_research.review.pipeline import (
     _apply_compliance,
@@ -45,6 +49,7 @@ from core.universe import (
     TradableRegistry,
     UniverseRules,
     derivative_status,
+    load_products,
 )
 from tests.unit.test_review_pipeline import (
     _macro_loader,
@@ -59,27 +64,20 @@ ROOT = repo_root()
 BEFORE = json.loads((ROOT / "tests/unit/data/g184_spec_hashes_before.json").read_text())
 SECTORS = ("XLK", "XLF", "XLE", "XLV")
 
+FRICTION = {
+    "daily_reset": "in_price",
+    "fee": "in_price",
+    "financing": 1.2,
+    "spread_bps": 5,
+}
+
 SET_2 = {
     "local_list": False,
     "etf_long_only": True,
     "fastest_rebalance": "daily",
-    "volatility_etps": ["VIXY", "VIXM", "VXX"],
-    "refused_etps": {
-        "UVXY": "leveraged (DX144)",
-        "SVXY": "inverse volatility product, not decided by the owner",
-        "VXZ": "its data are not signed off (DX135)",
-    },
-    "futures": {
-        "us_equity_index": ["ES", "NQ", "RTY", "MES", "MNQ", "M2K"],
-        "us_rates": ["ZN", "SR3"],
-        "commodities": ["CL", "NG", "GC", "SI", "HG", "ZC", "ZS", "ZW", "HO", "RB"],
-        "volatility": ["VX"],
-        "non_us_government_bonds": (
-            "BUND BOBL SHATZ BUXL OAT OAT5 BTP BTP3 BTP5 BONO BONO-MEFF GILT GILT2 GILT5 "
-            "CH10 CAD2 CAD5 CAD10 JGB JGB-MINI JGB-SGX-MINI KR3 KR10 BONO3 BONO10"
-        ).split(),
-    },
-    "options": ["VIX_OPT", "SPX_OPT", "XSP_OPT", "RUT_OPT", "NDX_OPT", "ES_FUT_OPT"],
+    "outside_core_pool": "named",
+    "leveraged_needs_friction": True,
+    "signal_only": ["ZQ", "SDA"],
 }
 
 
@@ -171,14 +169,42 @@ class TestRecordedSpecsDoNotMove:
 class TestLiveConfig:
     def test_version_two_is_current_and_frozen(self, live_factory_config):
         block = live_factory_config.raw["universe_rules"]
-        sets = json.loads(json.dumps(block["sets"][2]))
         assert (block["current"], list(block["sets"])) == (2, [2])
-        bonds = sets["futures"]["non_us_government_bonds"]
-        assert sorted(bonds) == sorted(SET_2["futures"]["non_us_government_bonds"])
-        sets["futures"]["non_us_government_bonds"] = SET_2["futures"][
-            "non_us_government_bonds"
-        ]
-        assert sets == SET_2
+        assert block["sets"][2] == SET_2
+
+    def test_every_listed_product_has_a_sign_off_in_the_data_ledger(self):
+        """Permission is not data (DX163): a row needs its dataset signed off, by name."""
+        rows = (ROOT / "docs/data/ledger.jsonl").read_text().splitlines()
+        signed = {
+            e["dataset"]
+            for e in map(json.loads, rows)
+            if e["kind"] == "signoff" and e.get("status") != "FAIL"
+        }
+        etps, roots = load_products()
+        assert {p.dataset for p in etps.values()} | set(roots.values()) <= signed
+        lake = yaml.safe_load((ROOT / "config/universe/etf_lake.yaml").read_text())
+        in_lake = {
+            t
+            for block in lake.values()
+            for names in (block.values() if isinstance(block, dict) else [block])
+            for t in names
+        }
+        for ticker, product in etps.items():
+            if product.dataset.endswith("etf_us/1d"):
+                assert ticker in in_lake, ticker
+            else:
+                assert ticker in VIX_ETPS and ticker not in VIX_ETP_EXCLUDED, ticker
+        specs = load_specs()
+        for root, dataset in roots.items():
+            if "databento/futures_chain" in dataset:
+                full = specs[specs[root].micro_of or root]
+                assert full.in_lake and full.chain_dataset == dataset, root
+
+    def test_the_leveraged_rows_agree_with_the_vendor_check(self):
+        etps, _ = load_products()
+        for ticker, product in etps.items():
+            if product.dataset.endswith("vix_etp/1d"):
+                assert product.leverage == PRODUCTS[ticker][1][-1][1], ticker
 
     def test_the_old_block_is_left_as_it_was(self, live_factory_config):
         assert live_factory_config.raw["universe"] == {
@@ -188,12 +214,12 @@ class TestLiveConfig:
             "core_pool_excludes": ["crypto", "volatility_etp"],
         }
 
-    def test_the_committed_pool_holds_no_volatility_or_refused_product(
+    def test_the_committed_pool_is_unchanged_and_needs_no_friction(
         self, live_factory_config
     ):
         rules = live_factory_config.universe_rules(2)
         pool = {e["ticker"] for e in yaml.safe_load(CORE_POOL_PATH.read_text())["etfs"]}
-        assert not pool & (set(rules.volatility_etps) | set(rules.refused_etps))
+        assert len(pool) == 106 and not pool & set(rules.etps)
         reg = tradable_registry(config=live_factory_config)
         assert reg.available and reg.hold_map(pool) == {}
         assert reg.check(pool).passed is True
@@ -203,9 +229,10 @@ class TestLiveConfig:
         [
             ({"local_list": "no"}, "true or false"),
             ({"fastest_rebalance": "1h"}, "must be 'daily'"),
-            ({"futures": ["ES"]}, "mappings"),
+            ({"signal_only": "ZQ"}, "must be a list"),
+            ({"outside_core_pool": "any"}, "must be 'named'"),
             ({"surprise": 1}, "unknown keys"),
-            ({"volatility_etps": ["UVXY"]}, "both allowed and refused"),
+            ({"leveraged_needs_friction": 1}, "true or false"),
         ],
     )
     def test_a_bad_set_fails_when_the_config_loads(self, tmp_path, change, match):
@@ -232,20 +259,78 @@ class TestNewSpecs:
         with pytest.raises(ValueError, match="set `universe_rules: 2` in the spec"):
             require_current_rules(_signal(), cfg2)
 
-    def test_a_screen_trades_the_core_pool_and_the_named_volatility_etps(self, cfg2):
-        ok = _signal(target_universe=["SPY", "XLK", "VIXY"], universe_rules=2)
+    def test_a_screen_trades_the_core_pool_and_what_it_names(self, cfg2):
+        ok = _signal(target_universe=["SPY", "VIXY", "XLC"], universe_rules=2)
         require_current_rules(ok, cfg2)
-        for ticker, why in (("UVXY", "leveraged"), ("XLC", "not in the committed")):
+        # permitted by DX163, nothing signed off: VXZ, a crypto fund, a stock, a 3x fund
+        for ticker in ("VXZ", "IBIT", "NVDA", "TQQQ"):
             bad = _signal(target_universe=["SPY", ticker], universe_rules=2)
-            with pytest.raises(ValueError, match=f"{ticker}: .*{why}"):
+            with pytest.raises(ValueError, match=f"{ticker}: .*no signed-off data"):
                 require_current_rules(bad, cfg2)
+
+    @pytest.mark.parametrize("ticker, times", [("UVXY", "1.5x"), ("SVXY", "-0.5x")])
+    def test_a_leveraged_product_must_declare_its_friction(self, cfg2, ticker, times):
+        names = {"target_universe": ["SPY", ticker], "universe_rules": 2}
+        with pytest.raises(ValueError, match=f"{ticker}: a {times} product must decl"):
+            require_current_rules(_signal(**names), cfg2)
+        ok = _signal(**names, friction={ticker.lower(): FRICTION})
+        require_current_rules(ok, cfg2)
+        with pytest.raises(ValueError, match="VIXY: `friction` is declared but"):
+            both = {ticker: FRICTION, "VIXY": FRICTION}
+            require_current_rules(_signal(**names, friction=both), cfg2)
+        book = {"universe": ["SPY", ticker], "universe_rules": 2}
+        with pytest.raises(ValueError, match="must declare its `friction`"):
+            require_current_review_rules(_make_manifest(**book), cfg2, is_new_spec=True)
+        require_current_review_rules(
+            _make_manifest(**book, friction={ticker: FRICTION}), cfg2, is_new_spec=True
+        )
+
+    def test_friction_is_in_the_hash_only_when_declared(self, tmp_path):
+        for make, digest in (
+            (_signal, lambda m: m.spec_hash()),
+            (_make_manifest, manifest_spec_hash),
+        ):
+            assert digest(make(friction={})) == digest(make())
+            assert "friction" not in make().to_yaml()
+            declared = make(friction={"UVXY": FRICTION})
+            wider = make(friction={"UVXY": {**FRICTION, "spread_bps": 9}})
+            assert len({digest(m) for m in (make(), declared, wider)}) == 3
+        path = declared.save(tmp_path / "manifest.yaml")
+        assert load_manifest(path).friction == declared.friction
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            {"spread_bps": 0},
+            {"spread_bps": "in_price"},
+            {"fee": -1},
+            {"fee": "unknown"},
+            {"financing": None},
+            {"decay": 1},
+        ],
+    )
+    def test_a_half_written_friction_is_refused(self, change):
+        with pytest.raises(ValueError):
+            _signal(friction={"UVXY": {**FRICTION, **change}})
+        for key in FRICTION:
+            short = {k: v for k, v in FRICTION.items() if k != key}
+            with pytest.raises(ValueError, match="Field required"):
+                _signal(friction={"UVXY": short})
 
     def test_futures_roots_open_and_closed(self, cfg2):
         rules = cfg2.universe_rules(2)
-        assert universe_problems(rules, futures=["ES", "VX", "jgb-mini"]) == []
-        closed = universe_problems(rules, futures=["6E", "ZQ", "SDA"])
-        assert len(closed) == 3 and all("open to research" in p for p in closed)
-        assert rules.derivative_status("VIX_OPT") == "research"
+        opened = ["ES", "VX", "jgb-mini", "6E", "ZB", "MCL", "HO"]
+        assert universe_problems(rules, futures=opened) == []
+        closed = universe_problems(rules, futures=["ZQ", "SDA"])
+        assert len(closed) == 2 and all("never traded" in p for p in closed)
+        assert "no signed-off" in universe_problems(rules, futures=["BTC"])[0]
+        assert rules.derivative_status("ES_FUT_OPT") == "research"
+        assert rules.derivative_status("VIX_OPT") == "unknown"  # permitted, no data
+
+    def test_every_contract_we_have_is_open_but_the_two_signal_inputs(self, cfg2):
+        rules = cfg2.universe_rules(2)
+        shut = {r for r in load_specs() if rules.derivative_status(r) != "research"}
+        assert shut == {"ZQ", "SDA"}
 
     @pytest.mark.parametrize(
         "word",
@@ -293,14 +378,18 @@ class TestNewSpecs:
             update={"universe_rules": 2, "target_universe": ["SPY", "UVXY"]}
         )
         monkeypatch.setattr(ConditionSpec, "base_manifest", lambda self: outside)
-        with pytest.raises(ValueError, match="UVXY: leveraged"):
+        with pytest.raises(ValueError, match="UVXY: a 1.5x product must declare"):
             require_current_condition_universe(on_signal, cfg2, ledger)
         monkeypatch.undo()
         base = book.base.model_copy(update={"universe": ["SPY", "UVXY"]})
-        with pytest.raises(ValueError, match="UVXY"):
-            require_current_condition_universe(
-                new.model_copy(update={"base": base}), cfg2, ledger
-            )
+        geared = new.model_copy(update={"base": base})
+        with pytest.raises(ValueError, match="UVXY: a 1.5x product must declare"):
+            require_current_condition_universe(geared, cfg2, ledger)
+        declared = ConditionSpec.model_validate(
+            {**geared.model_dump(mode="json"), "friction": {"UVXY": FRICTION}}
+        )
+        assert declared.spec_hash() != geared.spec_hash()
+        require_current_condition_universe(declared, cfg2, ledger)
 
     def test_the_prior_refuses_the_old_version(self, cfg2, monkeypatch):
         monkeypatch.setattr(fc, "load_factory_config", lambda path=None: cfg2)
@@ -358,7 +447,7 @@ class TestReview:
         small = TradableRegistry.load(
             None, _core(tmp_path, ["XLK"]), rules=cfg2.universe_rules(2)
         )
-        with pytest.raises(ValueError, match="XLE: not in the committed core pool"):
+        with pytest.raises(ValueError, match="XLE: not in the core pool"):
             self._run(tmp_path, test_db, _make_manifest(universe_rules=2), cfg2, small)
         assert TrialLedger(session=test_db).list_rows().empty
 
@@ -438,7 +527,7 @@ class TestPromotion:
         self, tmp_path, test_db, cfg2, monkeypatch
     ):
         monkeypatch.setattr(fc, "load_factory_config", lambda path=None: cfg2)
-        pool = self._pool(tmp_path, test_db, universe=["UVXY"], universe_rules=2)
+        pool = self._pool(tmp_path, test_db, universe=["VXZ"], universe_rules=2)
         with pytest.raises(TransitionError, match="non-tradable"):
             pool.set_state("pipeline_test", "paper", reason="r")
 
