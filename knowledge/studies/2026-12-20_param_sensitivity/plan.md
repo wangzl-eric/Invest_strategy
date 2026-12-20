@@ -65,3 +65,13 @@ still refuses other speeds after the tool ran and that the printed table is the 
 **Cannot tell:** whether either book will earn; whether the choices that are not numbers (markets, sleeves, monthly, the gate itself) were lucky; and, with two books, how often the flag rings on books that go on to fail.
 
 **Output.** Tool `alpha_research/review/param_read.py` with tests and a guide; `results/<book>.json` and daily files here; one Chinese page. The episode review is added only if a new return series is drawn on the page.
+
+## Amendment 1, 2026-12-20, before any weight or return of the second book was computed
+
+The first start of the second book stopped at loading: **the high-yield spread (`BAMLH0A0HYM2`) has no day before 2023-10-17 in our data** (data ledger, known issue FRED-KI-1: FRED serves about three years only). I wrote above that it is read from 2012;
+that was wrong. The recorded run had the same gap: its code skips a macro rule without data, so its credit tilt never worked in these years. Nothing is put in its place. The tool now goes on with an empty declared series **only if**
+the recorded run's weights come back, and names the series in its output. The bill rate can never be missing. So what is read is the book as it ran: momentum, the yield curve and inflation tilts, no credit tilt.
+The first book had run before this was written; its result is not affected (no declared series).
+
+*Order, stated as it happened:* this amendment was written before the second book ran (20:47), but the commit was refused by a hook (study index out of date) and I did not see it until after the run. So for the second book the git history cannot prove
+the order; no reading rule, grid or window was changed by the amendment or after the run.

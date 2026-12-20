@@ -15,7 +15,7 @@ python -m alpha_research.review.param_read alpha_research/research/pool/<id>/man
 |---|---|
 | find the numbers | every number in `params`, nested ones too. Words, switches and zeros are listed under `not_moved`. Nobody picks what to leave out |
 | move them | one at a time, times 0.5, 0.8, 1.2, 2. `--together` moves numbers that are one idea as one: write it in the plan before the run |
-| check the book | with `--recorded`, the unmoved setting must give the recorded run's weights (0.002) or nothing is read |
+| check the book | with `--recorded`, the unmoved setting must give the recorded run's weights (0.002) or nothing is read. A declared macro series with no day in these years is accepted only when they do, and is named |
 | read | whole window and its two halves; the best setting of the years so far scored on the next three; CSCV on 8 blocks of real days; both DSR formulas |
 | flag | **lit:** a moved number keeps less than half the Sharpe ratio or changes sign. **not readable:** the chosen Sharpe ratio is under 0.2. **incomplete:** a setting could not run |
 

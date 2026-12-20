@@ -315,3 +315,31 @@ def test_nothing_in_the_review_reads_it():
         if p != Path(M.__file__) and "param_read" in p.read_text(encoding="utf-8")
     ]
     assert users == []
+
+
+def test_an_empty_series_needs_a_recorded_book_that_comes_back(tmp_path):
+    m = _manifest(tmp_path)
+    text = open(m).read().replace("data_requirements: []", "data_requirements:\n- {id: GONE, kind: macro}")  # fmt: skip
+    assert "GONE" in text
+    open(m, "w").write(text)
+
+    def macro(ids, start, end, index):
+        return {i: s for i, s in _macro(ids, start, end, index).items() if i != "GONE"}
+
+    kw = dict(together=TOGETHER, workers=1, price_loader=_prices, macro_loader=macro)
+    with pytest.raises(RuntimeError, match="GONE"):
+        M.run(m, **kw)
+    rec = tmp_path / "rec1"
+    rec.mkdir()
+    from alpha_research.backtests.strategies.manifest import load_manifest
+    from alpha_research.review.engine import run_weights_backtest
+
+    px = _prices(UNIVERSE, None, None)
+    px.attrs = {}
+    w, uni, _ = P.review_weights(load_manifest(m), px, None)
+    held = run_weights_backtest(w, uni, shift_bars=1).weights
+    held.rename_axis("date").reset_index().to_parquet(rec / "weights.parquet")
+    out, _ = M.run(m, recorded=rec, **kw)
+    assert out["no_data_in_these_years"] == ["GONE"]
+    with pytest.raises(RuntimeError, match="no data"):  # cash is never optional
+        M.run(m, recorded=rec, **{**kw, "macro_loader": lambda *a: {}})

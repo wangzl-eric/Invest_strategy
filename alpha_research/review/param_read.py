@@ -386,8 +386,11 @@ def run(
         price_loader=price_loader or P.default_price_loader,
         macro_loader=macro_loader or P.default_macro_loader,
     )
-    if data["missing_inputs"]:
-        raise RuntimeError(f"no data for {data['missing_inputs']}")
+    missing = data["missing_inputs"]
+    if missing and (not recorded or config.risk_free_series() in missing):
+        raise RuntimeError(f"no data for {missing}")
+    # a declared series may be empty in these years if the recorded run had none either:
+    # the weights check below decides, and the result names the series
     prices = data["prices"]
     if prices.index.max() > pd.Timestamp(end):
         raise RuntimeError("the loader returned days after the training years")
@@ -444,6 +447,7 @@ def run(
         "strategy_id": manifest.strategy_id,
         "kind": "train sandbox, shown only: no gate, no verdict input, no trial",
         "weights_check": check,
+        "no_data_in_these_years": missing,
         "fills": fills,
         "groups": groups,
         "values": {
@@ -488,6 +492,10 @@ def summary(out: Mapping[str, Any]) -> str:
         cells = [m.get(f"{s:g}", {}).get("sharpe") for s in SCALES]
         row = "".join(f"{'refused' if c is None else f'{c:.2f}':>8}" for c in cells)
         lines.append(f"{k:<36}{row}   {100 * t['whole']['worst_kept']:.0f}%")
+    if out["no_data_in_these_years"]:
+        lines.append(
+            f"no data in these years, so unused: {', '.join(out['no_data_in_these_years'])}"
+        )
     if not out["weights_check"]:
         lines.append("the recorded weights were not checked (no --recorded)")
     return "\n".join(lines)

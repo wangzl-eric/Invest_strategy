@@ -96,7 +96,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | prices of the 20 ETFs of rp_trend_book_v1 | lake `yfinance/bars/etf_us/1d` | signed-off |
 | prices of the 11 sector ETFs of sector_rotation_v1, and SPY (loaded with them) | lake `yfinance/bars/etf_us/1d` | signed-off |
-| bill rate (cash leg of both books), yield curve, CPI and high-yield spread (macro tilts of the second) | lake `fred/macro/global/native` | signed-off — T10Y2Y, CPIAUCSL and BAMLH0A0HYM2 from 2012 only |
+| bill rate (cash leg of both books), yield curve, CPI (macro tilts of the second) | lake `fred/macro/global/native` | signed-off — T10Y2Y and CPIAUCSL from 2012 only. The declared high-yield spread BAMLH0A0HYM2 has no day before 2023-10-17 (FRED-KI-1), in the recorded run too |
 | saved weights of two recorded reviews (d8cba4eb, dbc75d7c), for the check that the recorded book comes back | data/backtest_runs/<run_id>/weights.parquet, days to 2021-12-31 only | spot-checked |
 
 ## How far can our simulated pass chances be trusted (G177)
