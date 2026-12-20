@@ -9,11 +9,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from alpha_research.research_pack.home import pipeline
-from alpha_research.research_pack.home.gitsrc import SGT, Commit, GitSource
+from alpha_research.research_pack.home.gitsrc import Commit, GitSource, when
 
 TRACKER = "alpha_research/research/STRATEGY_TRACKER.md"
 MODELS = "alpha_research/research/lineage/models.yaml"
@@ -223,7 +222,7 @@ def build(
     for s in row.specs:
         p = prechecks.get(s.folder)
         if p and p.get("checked_at"):
-            at = datetime.fromisoformat(str(p["checked_at"])).astimezone(SGT)
+            at = when(str(p["checked_at"]))
             out.append(
                 Entry(
                     f"{at:%Y-%m-%d %H:%M}",

@@ -25,7 +25,7 @@ from alpha_research.research_pack.home import (
     state,
     threads,
 )
-from alpha_research.research_pack.home.gitsrc import SGT, Commit, GitSource
+from alpha_research.research_pack.home.gitsrc import SGT, Commit, GitSource, when
 
 pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[2]
@@ -557,6 +557,10 @@ def test_other_commands_do_not_load_the_home_page():
     )
     done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True)
     assert done.returncode == 0, done.stderr
+
+
+def test_times_are_read_in_singapore_time():
+    assert when("2026-12-20T16:30:00Z").isoformat() == "2026-12-21T00:30:00+08:00"
 
 
 def test_git_source_reads_this_repository():

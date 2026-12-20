@@ -18,6 +18,11 @@ _MERGE = re.compile(r"^Merge pull request #(\d+) from \S+?/(\S+)")
 _SQUASH = re.compile(r"^(.*) \(#(\d+)\)$")
 
 
+def when(iso: str) -> datetime:
+    """An ISO time with its zone, in SGT. Python 3.10 does not read the ``Z`` that git writes for UTC."""
+    return datetime.fromisoformat(re.sub(r"Z$", "+00:00", iso.strip())).astimezone(SGT)
+
+
 @dataclass
 class Commit:
     """One first-parent commit of the branch: a merged PR, or a direct commit."""
@@ -59,7 +64,7 @@ class GitSource:
 
     def commit_time(self, sha: str) -> datetime:
         out = self._git("log", "-1", "--format=%cI", sha).decode().strip()
-        return datetime.fromisoformat(out).astimezone(SGT)
+        return when(out)
 
     def paths(self, sha: str) -> List[str]:
         out = self._git("ls-tree", "-r", "-z", "--name-only", sha)
@@ -101,7 +106,7 @@ class GitSource:
         ).decode("utf-8", "replace")
         out = []
         for record in raw.split("\x1e")[1:]:
-            h, when, subject, body, files = record.split("\x1f", 4)
+            h, stamp, subject, body, files = record.split("\x1f", 4)
             title, pr = subject, None
             m, s = _MERGE.match(subject), _SQUASH.match(subject)
             if m:
@@ -115,7 +120,7 @@ class GitSource:
                 for line in files.splitlines()
                 if "\t" in line
             ]
-            at = datetime.fromisoformat(when).astimezone(SGT)
+            at = when(stamp)
             out.append(Commit(h, at, title, pr, changed))
         return out
 
