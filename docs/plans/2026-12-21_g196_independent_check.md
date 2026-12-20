@@ -2,6 +2,49 @@
 
 2026-12-21, researcher session spare-4. Checked head: `a6bc2615`. A check may hold, never rewrite; nothing in PR 378 was changed.
 
+## Re-check of `20a900aa`, 2026-12-21: still hold, on two lines
+
+H1, H2 and H5 are closed, and so are N1 to N7. H3 and H4 are half closed: each leaves one kind of wrong line the owner would read. Both fixes are small.
+
+**R1. "Stopped by the old pass-chance line" is said of cards that failed on the evidence.** The page now puts "曾因事前通过率被停，该规则已取消" (once stopped for its
+pass chance, a rule now abolished) before the reason of 12 cards. It does so whenever a done or held card's reason quotes a chance. The owner would read all 12 as worth reopening.
+
+| Cards | What the record says | The line |
+|---|---|---|
+| 061, 067, 069, 070, 075, 083 | the chance was the reason, or the main one | right |
+| **076, 087, 088** | 076: both trace links fail and costs exceed the gain. 087: the scale cuts only at or after the bottom. 088: none of eight measures leads most falls | **wrong** |
+| 065, 066, 084 | another reason stands beside the chance (two bear spells; 56% of the score is a fixed level) | half right |
+
+Fix: use the page's other wording ("下面提到的事前通过率线已取消") for these six. `old_rule` in `pipeline.py` cannot tell them apart from the text, so the card list has to be written down.
+
+**R2. IDEA-096 still names a next step that is done (H3, second half).** The page now takes the right EDA, but says the next step is to run the ladder as counted trials.
+The ladder R1 to R5 ran on 2026-12-16 (G144, PR 322) and promoted nothing. Its log marks five runs `"trial": true`, and the tracker calls them five trials. They are not in the signal
+ledger or on the card, so the page misses them, as it missed G138's: the week of 12-14 says 1 trial and the total 30. Counting them makes 6 and 35. They read training years only, so either
+count them or say in the note under table 1 that they are left out. No other study log holds a run marked as a trial.
+
+**Smaller, no hold**
+
+- IDEA-068 still waits on "the detection chance" (检出概率) with no history mark; the Chinese pattern needs a digit.
+- **IDEA-105 and PR 380:** that PR takes the card off the base-book v2 list, on the lead's word. The page quotes the card's `*spec:*` line, which still has it on the list, so the page stays wrong until that line changes.
+- The strict share leaves out PR 316 and PR 322, the two PRs that ran the trials above, because they touch no listed file. The total hardly moves.
+
+**What I re-checked**
+
+| Point | Result |
+|---|---|
+| H1 | 069 and 070 closed, 073 conditioner, 105 not run. Four cards wait: 093, 095, 096, 102 |
+| H2 | 095 shows the failed run; tables 1 and 3 count it |
+| H4 | 090, 091 and 093 no longer hold a chance as a condition |
+| H5 | 225 merged PRs, as on GitHub. Broad 138 of 221 (62%), strict 83 (38%). My own count was 77 of 214 (36%); the two lists differ on 16 PRs |
+| N1 to N7 | done. A reversed card statement makes `home check` exit 1, and `home stamp` clears it |
+| Without GitHub's list | the page counts 217 and says what it leaves out |
+| Server | 18 requests at once in 2.7 s, each page the same three times; another host name 403; four private paths 404; ledger checksum unchanged |
+| Unit suite | 3,424 passed, exit code 0 (17:17) |
+
+The CLAUDE.md line on `home check` is now true. The three added lines still need the owner's word.
+
+# The first check, of `a6bc2615`
+
 ## Verdict: hold
 
 The machinery is sound: the trial ledger, dates, read-only server and old browser output all check out. Several lines the owner
