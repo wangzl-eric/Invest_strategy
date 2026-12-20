@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import checks as C  # noqa: E402
 import less_exposure as L  # noqa: E402
+import signoff_note  # noqa: E402
 
 PAGE = HERE / "less_exposure.html"
 GREEN, BROWN, BLUE, GREY = "#2ca02c", "#8c564b", "#1f77b4", "#7f7f7f"
@@ -352,11 +353,12 @@ $$n = N\\Big(\\frac{{(1.28 + z_w)\\,\\mathrm{{se}}}}{{\\delta}}\\Big)^2$$</div>
     box = re.search(r'<section id="lead-note" style.*?</section>', old, flags=re.S)
     if box:  # the lead has written in it: keep it
         body = re.sub(r'<section id="lead-note".*?</section>', lambda _: box.group(0), body, flags=re.S)  # fmt: skip
-    PAGE.write_text(f"""<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><title>IDEA-105 是对冲，还是少拿了商品（G178）</title>
+    page = f"""<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><title>IDEA-105 是对冲，还是少拿了商品（G178）</title>
 <style>{css}</style>{plotly_script()}
 <script>window.MathJax={{tex:{{inlineMath:[['$','$']]}}}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
 </head><body>{body}</body></html>
-""")  # fmt: skip
+"""  # fmt: skip
+    PAGE.write_text(signoff_note.add(page, "G178"))
     print(
         "wrote",
         PAGE,
