@@ -28,16 +28,29 @@ data_cutoff: 2025-09-30       # ≤ 2025-09-30 (fixed exploratory cutoff, DX42) 
 inputs:                       # at least one; exactly one of dataset / source each
   - name: SPY, TLT total returns
     dataset: yfinance/bars/etf_us/1d   # lake slug, must be in docs/data/ledger.jsonl
+    series: [SPY, TLT]                 # codes it reads, or `all` (lake only); required from 2026-12-20 (G175)
+    read_from: 1993-01-29              # first day the code reads, not the first day of the result; required too
+    # read_to: 2021-12-31              # only when this input stops before data_cutoff
     check: signed-off                  # signed-off | verified (lake only) | spot-checked | unverified
   - name: ^VIX closes
-    source: yfinance, pulled live
+    source: yfinance, pulled live      # a source with no market data (papers): read_from: none, no series
+    series: [^VIX]
+    read_from: 1990-01-02
     check: unverified
     note: optional caveat
 report: report/index.html     # path in this folder, a URL, or null
 ideas: [IDEA-001]             # IDEAS cards; each must link to ../studies/<id>/ and vice versa
 verdict: ""                   # required once status is complete
 next_step: ""                 # required unless archived; write "none" if there is none
+# reservation_exception: EXC-001  # only with an exception the research lead listed in RESERVATIONS.yaml
 ```
+
+**Reserved windows (G175).** [`RESERVATIONS.yaml`](RESERVATIONS.yaml) lists the years of each market held unread for one
+future test. The check refuses a study dated 2026-12-20 or later whose dataset, series and years overlap one. Read other
+years, or ask the research lead for an exception and cite its id. Fill in `series` and `read_from` with the plan, before
+any data is read: the check sees what you declare, not what the code opens. Saved curves of another study count as a
+`source` with that study's series and first day. The shared readers (`load_fred`, `load_regimes`) start at 1990-01-01
+unless you pass `start=`, so a Treasury yield read with the default has `read_from: 1990-01-01` and is refused.
 
 ```bash
 python -m knowledge.shared.study_registry list            # all studies
