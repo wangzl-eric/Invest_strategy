@@ -14,6 +14,10 @@ from page_parts import BLUE, CSS, INK, ORANGE, lead_box, notation, pc, plot, tbl
 from knowledge.shared.book_chart import plotly_script
 
 HERE = Path(__file__).resolve().parent
+
+# 2026-12-21 (G197): what on the page rests on data outside the pysystemtrade sign-off; kept here so a rebuild keeps it
+SIGNOFF_NOTE = """<section id="signoff-note" style="border:1px solid #d4a72c;border-left:4px solid #bf8700;background:#fff8c5;padding:10px 14px;margin:14px 0;border-radius:6px;line-height:1.6"><b>2026-12-21 补注（研究员，<a href="../2026-12-19_eda_commodity-trend-carry/signoff_reread.md">G197</a>）</b><br><b>用了签收范围之外数据的：</b>IDEA-105 的 0.014、0.029 和 9.7%（范围内重读，p 是 0.033 和 0.061，仍低于 0.10），81 段五年里的商品收益流，三个市场的趋势演示，和附录里仿真用的波动与相关性。<br><b>不靠这些数据的：</b>哪些决定用过假数据的清点，论文发表之后的 23 段里过 2 段（全是美股因子），过拟合的例子（ETF），和“证据只用真实数据”这条规则。下面的数字都没有改。</section>"""
+
 R = {p.stem: json.loads(p.read_text()) for p in (HERE / "results").glob("*.json")}
 FAKES = {
     "made-up markets": "人造市场",
@@ -359,7 +363,7 @@ def main() -> None:
 
     page = f"""<!doctype html><html lang='zh'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>证据只用真实数据：清单、替代办法和规则（G177）</title><style>{CSS}</style>{plotly_script()}</head><body>
-<h1>证据只用真实数据：假数据现在用在哪、换成什么、规则怎么写（G177）</h1>{lead_box(HERE / "real_data_rule.html")}
+<h1>证据只用真实数据：假数据现在用在哪、换成什么、规则怎么写（G177）</h1>{SIGNOFF_NOTE}{lead_box(HERE / "real_data_rule.html")}
 <p class='note'>2026-12-20 · 研究员会话写 · 新算的真实收益只到 2021-12-31；另外重读了 4 次旧评审存下的每日收益，到 2025-03-25，只用来对照误差公式 · 没有新试验，没有改公共代码、关卡或规格</p>
 
 <h2>1. 结论</h2><div class='box'>
