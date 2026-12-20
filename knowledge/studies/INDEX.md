@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [Parameter sensitivity, in sample beside out of sample: the tool and its first two reads (G183)](2026-12-20_param_sensitivity/) | 2026-12-20 | active | 2021-12-31 | — | — |
 | [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
 | [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | complete | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
@@ -82,6 +83,21 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## Parameter sensitivity, in sample beside out of sample: the tool and its first two reads (G183)
+
+`2026-12-20_param_sensitivity` · active · data to 2021-12-31
+
+- **Question**: If every number of a recorded book is halved, moved by a fifth or doubled, how much of its Sharpe ratio is left, does choosing the best setting pay in the years after, and can the flag say anything about a book the market carries?
+- **Verdict**: —
+- **Next step**: build the tool, then read the two books (plan.md)
+
+| Input | From | Check |
+|---|---|---|
+| prices of the 20 ETFs of rp_trend_book_v1 | lake `yfinance/bars/etf_us/1d` | signed-off |
+| prices of the 11 sector ETFs of sector_rotation_v1, and SPY (loaded with them) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| bill rate (cash leg of both books), yield curve, CPI and high-yield spread (macro tilts of the second) | lake `fred/macro/global/native` | signed-off — T10Y2Y, CPIAUCSL and BAMLH0A0HYM2 from 2012 only |
+| saved weights of two recorded reviews (d8cba4eb, dbc75d7c), for the check that the recorded book comes back | data/backtest_runs/<run_id>/weights.parquet, days to 2021-12-31 only | spot-checked |
 
 ## How far can our simulated pass chances be trusted (G177)
 
