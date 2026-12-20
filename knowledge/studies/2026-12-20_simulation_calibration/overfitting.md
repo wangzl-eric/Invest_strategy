@@ -34,10 +34,15 @@ comes after its choice.
 
 **Flag, do not pass.** *The flag is a proposal. What it does (shown, or a stop before the final run) is a new gate, so it is the owner's choice 4.*
 
-| flag if | threshold from |
-|---|---|
-| a 20% neighbour keeps less than half the Sharpe ratio, or changes sign | the owner's own kill line, `is_oos_sharpe_ratio_min: 0.5`, used a second time |
-| the chosen point is a spike (above 2 SE) **and** the in-sample winner is below the grid's middle in more than half the later periods | 2 SE is the usual 5% level; half is a coin toss |
+| flag | threshold from | status |
+|---|---|---|
+| any tunable number moved by 20%, halved or doubled keeps less than half the Sharpe ratio, or changes sign | the owner's own kill line, `is_oos_sharpe_ratio_min: 0.5`, used a second time | **the one line proposed** (half and double added after the example, PR 363) |
+| the chosen point is a spike (above 2 SE) and the in-sample winner is below the grid's middle in more than half the later periods | 2 SE is the usual 5% level; half is a coin toss | **withdrawn** after the example: it rings on a lead of 0.01. The ranking is shown only |
+
+**What the owner is asked (choice 4):**
+- *Show first (recommended).* Every formal review writes lit or not lit, and the lead answers a lit one in writing. After five formal reviews or on 2027-06-30, whichever comes first, the lead brings every case back and asks whether it should block.
+- *Block now.* Lit means no final run. Two ways out: fewer or coarser parameters, as a new spec and a counted trial; or the owner's written word.
+- *Either starts only when the tool exists.* Today's review cannot move nested lookbacks and the trend code refuses other speeds. Building it is a goal of its own.
 
 Under my recommendation a flagged strategy is shown as flagged in its review and the lead answers it in writing; whether it may also be refused its final run is the owner's. No flag proves nothing: G179 found no large study showing that flat strategies go on to earn.
 Four later periods are few, so the second flag will miss much.
@@ -64,7 +69,7 @@ One run of the frozen parameters, as today. May neighbours be shown on it after 
 - A rule with no parameters can still be overfit by selection: the stocks picked by ticker letters in Arnott, Harvey and Markowitz (2019).
 - Neighbours hold nearly the same positions, so they are lucky together.
 
-## 5. Worked example: plan, not run
+## 5. Worked example: the first plan (run as `plan_d.md`, result in section 6)
 
 **Strategy:** `rp_trend_book_v1`, the book of recorded run `d8cba4eb`. It is our only recorded book with tuned lookbacks, its years have been read, and its review never moved them.
 IDEA-103's 12-month vote was the lead's other suggestion: its years 1970-1992 are reserved (RES-001), so it is not used.
@@ -79,3 +84,31 @@ IDEA-103's 12-month vote was the lead's other suggestion: its years 1970-1992 ar
 - **Not blind:** the book's train Sharpe and the flat rows of its five other numbers are known.
 
 **Go given** by the lead on 2026-12-20, after the six corrections of PR 359. Its flags are a trial of the rule, not a rule in force.
+
+## 6. What the example showed, and the revised proposal
+
+Run 2026-12-20, real ETF returns 2005-10 to 2021-12, all read before; page `overfitting_example.html`, numbers `results/plateau.json`. The recorded weights came back to 7e-14.
+
+- **The choice among these 17 settings did not matter.** Sharpe ratios 0.52 to 0.66, the chosen one 0.61. Trend lookbacks halved: 0.52; doubled: 0.66. No flag on what was tried. By the plan's own rule the surface is not flat ("EWMAC only" is 2.2 standard errors away), so the ranking is read.
+- **The drop is not explained.** All 17 fall from the first half to the second (chosen 0.76 to 0.44), but they are near-copies (daily correlation 0.971 or more), so they fall together whatever the cause. The years, luck or the book's design: this table cannot tell them apart. The drop is 0.6 standard errors, so it may be nothing. In 2013-2015 even the best setting lost (-0.32).
+- **Choosing did not pay.** The in-sample winner beat the chosen setting by 0.03 on average over four later periods (+0.00, +0.24, -0.01, -0.11). The ranking held three times and reversed in 2019-2021.
+- **CSCV:** the winner lands below the middle in 29% of 70 halves; about half would be luck alone. The halves overlap, so this is a rough reading.
+
+**Corrections to section 2, made after seeing this result (post hoc), so a proposal to try on other books and not a rule.** Section 2's flag table already carries them. **The revised check has not been run in full, even here:** half and double were tried on the trend lookbacks only, not on `vol_window` and `cov_window`.
+
+
+| section 2 said | problem | now |
+|---|---|---|
+| move each number by 20% and 40% | a 20% move of the trend lookbacks leaves a daily correlation of 0.997 to 0.998 with the chosen book; it can hardly fail | add half and double, and print the correlation |
+| a spike is a lead above 2 SE over the neighbours' average | it rings on nothing: in the second half `vol_window` leads by 0.01 Sharpe and that is 2.2 SE, because the average of the two neighbours is almost the chosen book | dropped. **One flag is left:** a moved number keeps less than half the Sharpe ratio, or changes sign |
+| the winner's later place as part of a flag | four periods cannot tell | shown only |
+| the published DSR "rises when results swing with the tuning" | true, but the other way round it is much looser: with 17 near-copies its luck bar is 0.08 against our 0.50, and the DSR 0.98 against 0.67 | shown beside ours, **never instead of it** |
+
+**The three deepest drawdowns** (event-study module, re-read of `d8cba4eb`; pages in `episodes/`, numbers in `results/episodes.json`). Observed, not tested:
+- March 2020 (-7.3%): inflation-linked, emerging-market and corporate bonds, not stocks. Real yields rose 1.1 points in 12 days and the monthly book did not trade.
+- May to June 2013 (-2.2%, the steepest leg of a 34-month slide of -3.0%): bonds again, real yields up 1.3 points. The trend gate went to 89% cash on 3 June, after 1.7 of the 2.2 points.
+- May to June 2006 (-2.6%): gold and foreign stocks; real yields barely moved.
+- The fast setting lost least in all three sharp falls and most in the long slide (-3.8% against -2.1% for the slow one). No speed was right each time. A rule from this needs a card and other episodes.
+
+**What the review would need** (a goal of its own, after the owner's choice 4): reach nested parameters; trend scaling numbers between Carver's printed speeds (today `EWMAC_SCALARS` refuses any other speed);
+the same table for an earlier and a later part of the window. One book that passes does not show the flag can ring: it should first be read on our other recorded books.
