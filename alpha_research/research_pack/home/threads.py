@@ -205,14 +205,22 @@ def build(
             looks.setdefault(r["at"].date().isoformat(), []).append(r)
             continue
         kind = "试验" if r["trial"] else "重跑（不计数）"
-        zh = {"PASS": "通过", "FAIL": "失败"}.get(r["verdict"], r["verdict"])
+        zh = {
+            "PASS": "通过",
+            "FAIL": "失败",
+            "NOT_PROMOTED": "未提升",
+            "BASE": "基准（留用）",
+        }.get(r["verdict"], r["verdict"])
+        book = (
+            "策略试验账本" if r.get("book") else "信号账本"
+        )  # experiment_ledger rows number apart from signal_ledger's
         out.append(
             Entry(
                 f"{r['at']:%Y-%m-%d %H:%M}",
                 "record",
                 "ledger",
                 f"{kind}：{zh}（{r['signal_id']}）",
-                [f"信号账本第 {r['id']} 行，家族 {r['family']}"],
+                [f"{book}第 {r['id']} 行，家族 {r['family']}"],
             )
         )
     for day, rows in looks.items():

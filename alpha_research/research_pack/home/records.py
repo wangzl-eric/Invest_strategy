@@ -1,7 +1,7 @@
 """The signal ledger and the strategy pool, read without changing anything (G191).
 
-The database also holds account tables. This module opens it read-only and names two tables, ``signal_ledger`` and
-``strategy_pool``; nothing else in the package opens it.
+The database also holds account tables. This module opens it read-only and names three tables, ``signal_ledger``,
+``experiment_ledger`` (only its late rows, G200) and ``strategy_pool``; nothing else in the package opens it.
 """
 
 from __future__ import annotations

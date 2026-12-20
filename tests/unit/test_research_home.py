@@ -1160,3 +1160,23 @@ def test_an_old_database_without_the_late_columns_still_reads(tmp_path):
     make_db(db, LEDGER)
     ledger, _ = records.read(db)
     assert len(ledger) == 3 and not any(r.get("late") for r in ledger)
+
+
+def test_a_book_trial_is_named_after_its_own_ledger_and_its_verdict_is_in_chinese(
+    home, tmp_path
+):
+    """experiment_ledger rows number apart from signal_ledger's: the thread must not send the owner to the wrong row."""
+    db = tmp_path / "late2.db"
+    _late_db(db)
+    con = sqlite3.connect(db)
+    con.execute("UPDATE experiment_ledger SET idea_ids = 'IDEA-205' WHERE id = 1")
+    con.commit()
+    con.close()
+    home.db = db
+    th = home.thread(home.view(NOW), "IDEA-205")
+    ledger = [
+        e for _, e in th["entries"] if e.what == "ledger" and "late:G144:R1" in e.title
+    ]
+    assert len(ledger) == 1
+    assert ledger[0].lines == ["策略试验账本第 1 行，家族 f"]
+    assert "未提升" in ledger[0].title and "NOT_PROMOTED" not in ledger[0].title
