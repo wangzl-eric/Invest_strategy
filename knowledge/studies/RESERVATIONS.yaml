@@ -91,9 +91,9 @@ reservations:
     status: active
     note: >-
       Spot rates of the same currencies are reserved with the futures, because they show much the same thing. Already
-      read by studies: DEXJPUS (the triple-barrier sandbox, G165) and the dollar index DTWEXBGS, from 2006 (several
-      studies, and the `dollar_rally` regime). Both stay reserved so nothing new is computed on them. A study that uses
-      `dollar_rally` declares DTWEXBGS, read from 2010 on.
+      read by studies: DEXJPUS (the triple-barrier sandbox, G165; the liquidity gate, G131, from 1993), DEXUSEU (G131,
+      from 1999) and the dollar index DTWEXBGS, from 2006 (several studies, and the `dollar_rally` regime). They stay
+      reserved so nothing new is computed on them. A study that uses `dollar_rally` declares DTWEXBGS.
     markets:
       fx_futures:
         pysystemtrade/futures_chain/pst/native: *pst_fx_futures
