@@ -17,8 +17,13 @@ from alpha_research.research_pack.home.gitsrc import SGT
 
 
 def _at(value: str) -> datetime:
-    """The ledger's naive times are UTC."""
-    return datetime.fromisoformat(value).replace(tzinfo=timezone.utc).astimezone(SGT)
+    """The ledger's naive times are UTC; a time that carries its own offset (a late row's ``ran_at``) keeps it."""
+    t = datetime.fromisoformat(value)
+    return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).astimezone(SGT)
+
+
+def _columns(con: sqlite3.Connection, table: str) -> set:
+    return {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
 
 
 def read(db: Path) -> Tuple[List[Dict], List[Dict]]:
@@ -27,9 +32,21 @@ def read(db: Path) -> Tuple[List[Dict], List[Dict]]:
         raise FileNotFoundError(db.name)
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
     try:
+        late = "ran_at" in _columns(con, "signal_ledger")
         rows = con.execute(
-            "SELECT id, signal_id, family, spec_hash, verdict, idea_ids, created_at FROM signal_ledger ORDER BY id"
+            "SELECT id, signal_id, family, spec_hash, verdict, idea_ids, created_at"
+            + (", ran_at" if late else ", NULL")
+            + " FROM signal_ledger ORDER BY id"
         ).fetchall()
+        # Runs entered after the fact (G200): book trials sit in experiment_ledger; only those are read, each is one trial.
+        book_late = (
+            con.execute(
+                "SELECT id, run_id, family, verdict, idea_ids, created_at, ran_at FROM experiment_ledger "
+                "WHERE recorded_late = 1 ORDER BY id"
+            ).fetchall()
+            if {"ran_at", "recorded_late"} <= _columns(con, "experiment_ledger")
+            else []
+        )
         pool = con.execute(
             "SELECT strategy_id, state, latest_run_id, latest_verdict, state_history_json, registered_at, updated_at "
             "FROM strategy_pool ORDER BY id"
@@ -37,7 +54,10 @@ def read(db: Path) -> Tuple[List[Dict], List[Dict]]:
     finally:
         con.close()
     ledger, seen = [], set()
-    for rid, signal_id, family, spec_hash, verdict, ideas, at in rows:
+    for rid, signal_id, family, spec_hash, verdict, ideas, created, ran in rows:
+        at = (
+            ran or created
+        )  # a late row is dated by the run, not by the day it was written
         look = verdict == "EDA_LOOK"
         trial = not look and not is_rerun(spec_hash) and spec_hash not in seen
         if trial:
@@ -52,6 +72,22 @@ def read(db: Path) -> Tuple[List[Dict], List[Dict]]:
                 "at": _at(at),
                 "look": look,
                 "trial": trial,
+                "late": bool(ran),
+            }
+        )
+    for rid, run_id, family, verdict, ideas, created, ran in book_late:
+        ledger.append(
+            {
+                "id": rid,
+                "book": True,  # a row of experiment_ledger, not of signal_ledger
+                "signal_id": run_id,
+                "family": family or "",
+                "verdict": verdict or "",
+                "ideas": [i.strip() for i in (ideas or "").split(",") if i.strip()],
+                "at": _at(ran or created),
+                "look": False,
+                "trial": True,
+                "late": True,
             }
         )
     return ledger, [

@@ -61,10 +61,11 @@ from one that failed on the evidence and only mentions it, so a card marks itsel
 (`rule: mentions` and a written `why`); the page then says "下面提到的事前通过率线已取消" and drops the mark when the English
 record changes. `home check` validates the keys.
 
-**Runs known and recorded nowhere.** `alpha_research/research/known_runs_not_recorded.yaml` is a note the lead's records
-list writes: runs made as counted trials that neither the signal ledger nor the card holds (G144's five ladder runs, PR
-322). The page prints it under table 1 and never adds those runs to a count, so the weekly trial counts are low by exactly
-them until the records are fixed; a test checks the listed number against the log it cites. Delete an entry when fixed.
+**Runs entered late.** A run that counted as a trial or a look and has no ledger row is entered afterwards by
+`python -m alpha_research.signals ledger-late` (G200). The page reads those rows from both ledgers (`signal_ledger` for a
+look, `experiment_ledger` with `recorded_late = 1` for a book trial; other `experiment_ledger` rows are not read) and dates
+each by `ran_at`, the day the run was made, not by `created_at`, the day it was written. A late book trial counts as one
+trial; a run a card also records (IDEA-095's holdout) is counted once. A database without the late columns still reads.
 
 Every held or done card shows its reason. The reason is quoted from a record. A card that still lacks an input (its last
 `blocked by:` line, unless that line says none or names a gate) shows it under the reason. `card_reasons_zh.yaml` holds a Chinese line

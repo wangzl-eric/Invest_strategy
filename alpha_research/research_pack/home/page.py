@@ -181,8 +181,8 @@ def _fold(key: str, title: str, body: str, open_: bool = False) -> str:
 
 # ---------------------------------------------------------------------------- sections
 def _off_ledger(v: "state.View") -> str:
-    """Runs the signal ledger does not hold: the ones a card records (counted in the tables) and the lead's list of runs
-    recorded nowhere (never counted; the weekly counts are low by exactly those)."""
+    """Runs the ledgers do not hold: the ones only a card records (counted in the tables). Runs entered late (G200) are in
+    the ledgers and counted as ledger rows, on the day they ran."""
     parts = []
     if v.card_runs:
         each = "；".join(
@@ -190,15 +190,6 @@ def _off_ledger(v: "state.View") -> str:
             for t in sorted(v.card_runs, key=lambda t: t.date)
         )
         parts.append(f"表里算上了 {len(v.card_runs)} 次只记在卡片上、账本里没有的试验（研究文件夹里的一次性检验）：{each}。")
-    for u in v.unrecorded:
-        card, day = u.get("card", ""), str(u.get("date", ""))[5:]
-        parts.append(
-            f"已知还有 {u['runs']} 次试验或计数的查看，账本和卡片都没有记，表里没有算它们：{card} {u.get('what_zh') or u.get('what', '')}"
-            f"（PR {u.get('pr', '?')}，{day}，{u.get('mark_zh') or '研究日志里标为试验'}）。"
-        )
-    if v.unrecorded:
-        n = sum(int(u["runs"]) for u in v.unrecorded)
-        parts.append(f"所以每周的试验数至少低了这 {n} 次，记录补好（主管在安排）以前就是这样。")
     return "".join(parts)
 
 

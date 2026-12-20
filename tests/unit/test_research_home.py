@@ -1102,32 +1102,61 @@ def test_the_real_marks_are_the_six_cards_and_068_with_a_reason_each():
     assert all(data[k]["rule"] == "mentions" and data[k]["why"].strip() for k in marked)
 
 
-def test_runs_known_and_recorded_nowhere_are_listed_and_never_counted(home):
-    v = home.view(NOW)
-    assert [(u["card"], u["runs"]) for u in v.unrecorded] == [
-        ("IDEA-096", 5),
-        ("IDEA-071", 1),
-    ]
-    text = page.fragment(v, page.Links())
-    assert "已知还有 5 次试验或计数的查看，账本和卡片都没有记，表里没有算它们" in text and "已知还有 1 次试验或计数的查看" in text
-    assert "所以每周的试验数至少低了这 6 次" in text and "PR 322" in text and "PR 197" in text
-    assert v.ledger_weeks[0]["trials"] == 2  # the six are in no count
+def _late_db(path):
+    """A ledger with the G200 columns: a late look (ran 12-03, written 12-21) and a late book trial (ran 12-16)."""
+    con = sqlite3.connect(path)
+    con.execute(
+        "CREATE TABLE signal_ledger (id INTEGER, signal_id, family, spec_hash, verdict, idea_ids, created_at, ran_at)"
+    )
+    con.execute(
+        "CREATE TABLE experiment_ledger (id INTEGER, run_id, family, verdict, idea_ids, created_at, ran_at, recorded_late)"
+    )
+    con.execute(
+        "CREATE TABLE strategy_pool (id INTEGER, strategy_id, state, latest_run_id, latest_verdict, "
+        "state_history_json, registered_at, updated_at)"
+    )
+    con.execute(
+        "INSERT INTO signal_ledger VALUES (1,'eda:IDEA-205:P7-3','f','log:a','EDA_LOOK','IDEA-205',"
+        "'2026-12-21 06:00:00','2026-12-03T14:36:00+08:00')"
+    )
+    con.execute(
+        "INSERT INTO experiment_ledger VALUES (1,'late:G144:R1','f','NOT_PROMOTED','IDEA-209',"
+        "'2026-12-21 06:00:00','2026-12-16T11:21:52+08:00',1)"
+    )
+    con.execute(
+        "INSERT INTO experiment_ledger VALUES (2,'real_run','f','REVISE','IDEA-209','2026-11-07 02:00:00',NULL,0)"
+    )
+    con.commit()
+    con.close()
 
 
-def test_the_known_unrecorded_list_matches_the_record_it_cites():
-    root = Path(state.PACKAGE_ROOT)
-    listed = yaml.safe_load((root / state.KNOWN_RUNS).read_text(encoding="utf-8"))
-    for u in listed:
-        src = root / u["source"]
-        if src.suffix == ".jsonl":
-            log = [
-                json.loads(x)
-                for x in src.read_text(encoding="utf-8").splitlines()
-                if x.strip()
-            ]
-            assert sum(1 for r in log if r.get("trial") is True) == u["runs"], u["id"]
-        else:  # a saved look: one run, and it says it is counted
-            assert (
-                u["runs"] == 1
-                and "counted" in json.loads(src.read_text(encoding="utf-8"))["kind"]
-            ), u["id"]
+def test_late_rows_are_read_from_both_ledgers_and_dated_by_the_run(tmp_path):
+    from alpha_research.research_pack.home import records
+
+    db = tmp_path / "late.db"
+    _late_db(db)
+    ledger, _ = records.read(db)
+    by = {r["signal_id"]: r for r in ledger}
+    assert set(by) == {
+        "eda:IDEA-205:P7-3",
+        "late:G144:R1",
+    }  # the ordinary experiment_ledger row is not read
+    assert (
+        by["eda:IDEA-205:P7-3"]["look"]
+        and by["eda:IDEA-205:P7-3"]["at"].date().isoformat() == "2026-12-03"
+    )
+    book = by["late:G144:R1"]
+    assert (
+        book["trial"]
+        and book["at"].date().isoformat() == "2026-12-16"
+        and book["ideas"] == ["IDEA-209"]
+    )
+
+
+def test_an_old_database_without_the_late_columns_still_reads(tmp_path):
+    from alpha_research.research_pack.home import records
+
+    db = tmp_path / "old.db"
+    make_db(db, LEDGER)
+    ledger, _ = records.read(db)
+    assert len(ledger) == 3 and not any(r.get("late") for r in ledger)
