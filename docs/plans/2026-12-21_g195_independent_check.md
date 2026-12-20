@@ -2,7 +2,23 @@
 
 <!-- 2026-12-21: written by the researcher session of G195. Checked head f18b0cb7, base 67456a84. Nothing in the author's branch was edited; no backtest, no trial, no new market data read. -->
 
+## Current verdict, at 34ba39e3 (2026-12-21)
+
+**Cleared. Both holds and the three text points are fixed; nothing is left for the author.** The commit changes three text files and no code. The owner's word is still needed, and green CI:
+the run on 4f9da07d was cancelled by this push, and the one on 34ba39e3 had not finished when this was written.
+
+| Point | Now |
+|---|---|
+| IDEA-061, table 4 | Names the history in hand, says its fit is not checked and that no live source exists, and no longer points to buying data. The count of 27 is credited to this check |
+| The clause's origin | "The team also wrote", and the owner's quoted words do not contain it. Agrees with the DX136 record |
+| Table 7 | The real advantage of "restore" and the real drawback of "middle" are there. The reason given for distrusting the number agrees with the DX165 record |
+
+**The two limits the author added are right.** The sign-off of 2026-12-12 allows weekly and monthly returns only, and only before 2010-06 (data ledger). RES-001 reserves every commodity in these files
+to 1992-12-31. Together they leave about 17 years for IDEA-061, 1993-01 to 2010-05.
+
 ## 0. Re-check of 4f9da07d (2026-12-21)
+
+*Superseded by the verdict above; kept as the record.*
 
 **H2 is cleared. H1 is cleared except for one sentence about IDEA-061's data. The new section 4 needs one false sentence and two one-sided cells fixed. Still on hold, for text only.**
 Only these points and CI were re-read; sections 1 to 7 below describe f18b0cb7.
