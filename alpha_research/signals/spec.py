@@ -93,6 +93,10 @@ class SignalManifest(BaseModel):
     # its recorded verdict. How a spec is judged is part of the test: in the spec hash
     # when > 1, so every earlier spec keeps its hash.
     gate_rules: int = 1
+    # G184 (DX144, DX159): the tradable universe this spec is checked against
+    # (factory_config ``universe_rules``). 1 = the universe in force until DX159. Kept for
+    # life and in the spec hash when > 1, exactly as ``gate_rules``.
+    universe_rules: int = 1
     n_trials: int = 1  # declared variants tried before this spec (a floor)
     start: Optional[str] = None  # ISO date: earliest data the bundle loads
     author: str = ""
@@ -121,7 +125,7 @@ class SignalManifest(BaseModel):
             raise ValueError(f"primary_horizon must be one of {HORIZONS}, got {v}")
         return v
 
-    @field_validator("rebalance_days", "n_trials", "gate_rules")
+    @field_validator("rebalance_days", "n_trials", "gate_rules", "universe_rules")
     @classmethod
     def _check_positive(cls, v: int) -> int:
         if v < 1:
@@ -196,6 +200,8 @@ class SignalManifest(BaseModel):
             spec["asset_class"] = self.asset_class
         if self.gate_rules != 1:
             spec["gate_rules"] = self.gate_rules
+        if self.universe_rules != 1:
+            spec["universe_rules"] = self.universe_rules
         blob = json.dumps(spec, sort_keys=True, default=str)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -206,8 +212,9 @@ class SignalManifest(BaseModel):
                 data.pop(key, None)
         if data.get("asset_class") == "etf":
             data.pop("asset_class")
-        if data.get("gate_rules") == 1:
-            data.pop("gate_rules")
+        for key in ("gate_rules", "universe_rules"):
+            if data.get(key) == 1:
+                data.pop(key)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
 

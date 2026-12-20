@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G184 (researcher session spare-4) — tradable universe version 2 for new specs (DX144, DX159), proposed to the owner; recorded specs keep version 1; no trial
 # 2026-12-20: RF-TEAM G178 (researcher session spare-4) — IDEA-105 against holding less of long-only: no hedge shape seen, a source of return on 1994-2011 (t 2.6 against the beta match); cleared after the check G182; no trial
 # 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
@@ -4751,6 +4752,23 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+
+### 2026-12-20 — RF-TEAM G184: the tradable universe by version, version 2 for new specs (researcher session spare-4)
+- What: the universe the owner decided (DX144 and after, applied to new specs by DX159) is built as version 2, declared
+  by a spec as `universe_rules: 2` the way it declares `gate_rules`. The core pool is tradable without the local list and
+  without the 30-day hold (60 of its 106 ETFs carried it); ETFs long only, no leveraged ETF, nothing faster than daily;
+  VIXY, VIXM and VXX may be named in a spec; VIX and non-US government bond futures are open to research books.
+- Recorded results do not move: version 1 is the default, kept out of the hash and the file. All 36 committed spec hashes
+  are unchanged (32 recorded), and dry re-runs of all 36 on data to 2021-12-31 give the same output before and after
+  (nothing recorded, no return read).
+- New checks for a new spec, before a trial is spent: screen, condition, review and `lead prior`. Under version 2 a
+  review also refuses a short ETF and an intraday rebalance, which the config stated and no code checked.
+- Open, closed until the owner answers: 31 other CME roots, volatility ETPs in the core pool, SVXY, crypto ETFs, single
+  stocks. Not wired: the screen and the review cannot read VIX product prices or non-US bond contracts yet.
+- Files: `core/universe.py`, `alpha_research/factory/{config,universe}.py`, `factory_config.yaml` (`universe_rules` block
+  only), `signals/{spec,screen,condition}.py`, `review/{ledger,pipeline}.py`, `pool/registry.py`, `lead/prior.py`,
+  `strategies/manifest.py`, `tests/unit/test_g184_universe_rules.py`; owner's page `docs/plans/2026-12-20_tradable_universe_v2.md`
+- Status: [BLOCKED] on the owner's word for the PR
 
 ### 2026-12-20 — RF-TEAM G178: IDEA-105 against simply holding less of long-only (researcher session spare-4)
 - Lead's question after G176: is the EDA's +1.15% a month only less exposure? Train sandbox on G163's data, plan committed first (d36b702f). No trial, no look, no simulated return, no reserved window.

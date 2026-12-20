@@ -19,6 +19,14 @@ enforce the hold per lot, FIFO, in calendar days (``alpha_research.backtests.hol
 ``HOLD_RULE_IN_ENGINE``); with the flag off, a review that trades a
 hold-restricted ETF is PROVISIONAL and promotion refuses it.
 
+**Universe versions (G184, owner decisions DX144 and DX159).** Everything above is
+version 1, and it stays the default: a spec that declares no ``universe_rules`` is
+checked under it for life. Later versions are defined in ``factory_config.yaml``
+(``universe_rules.sets``) and reach this module as a :class:`UniverseRules`; a new spec
+declares the current one. Version 2 does not read the local list and sets no minimum
+hold: the committed core pool is tradable as it is, beside the volatility ETPs and the
+futures the set names, and nothing else.
+
 Local list schema::
 
     version: 1
@@ -31,7 +39,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, FrozenSet, Iterable, List, Optional
+from typing import Dict, FrozenSet, Iterable, List, Mapping, Optional, Tuple
 
 import yaml
 
@@ -60,6 +68,43 @@ TRADABLE_REGIONS = frozenset({"USA", "INDEX"})
 # minimum hold of an ETF off the exempt list (DX38; per lot, FIFO, calendar days;
 # tests/unit/test_min_hold.py). Set to True on 2026-11-16 (UP-5).
 HOLD_RULE_IN_ENGINE = True
+
+
+@dataclass(frozen=True)
+class UniverseRules:
+    """One version of "what may a spec trade?" (G184).
+
+    The defaults are version 1, the rules in force until DX159. A later version is read
+    from ``factory_config.yaml`` by ``FactoryConfig.universe_rules(version)``.
+    """
+
+    version: int = 1
+    # the gitignored local list and the minimum hold it puts on off-list ETFs
+    local_list: bool = True
+    # refuse a review book that is short an ETF (shorts only through futures/options, D3).
+    # Version 1 states the limit in the config and checks it nowhere.
+    etf_long_only: bool = False
+    # "daily": refuse a spec that rebalances within the day (None: not checked)
+    fastest_rebalance: Optional[str] = None
+    # exchange-traded volatility products a spec may name; they are not in the core pool
+    volatility_etps: Tuple[str, ...] = ()
+    # ticker -> why it is refused, for a refusal that explains itself
+    refused_etps: Mapping[str, str] = field(default_factory=dict)
+    # group -> futures / options roots usable in research books (None: DERIVATIVE_STATUS)
+    futures: Optional[Mapping[str, Tuple[str, ...]]] = None
+    options: Tuple[str, ...] = ()
+
+    def derivative_status(self, root: str) -> str:
+        """``research`` or ``unknown`` under a later version; version 1 as it always was."""
+        r = root.upper()
+        if self.futures is None:
+            return DERIVATIVE_STATUS.get(r, "unknown")
+        named = {t.upper() for group in self.futures.values() for t in group}
+        return "research" if r in named or r in self.options else "unknown"
+
+
+#: The rules in force until DX159 (2026-12-20). Lives in code and cannot be redefined.
+UNIVERSE_RULES_V1 = UniverseRules()
 
 
 @dataclass(frozen=True)
@@ -100,7 +145,9 @@ class TradableRegistry:
         *,
         allow_all: bool = False,
         min_hold_days_off_list: Optional[int] = None,
+        rules: UniverseRules = UNIVERSE_RULES_V1,
     ):
+        self.rules = rules
         self._listed: Optional[FrozenSet[str]] = (
             frozenset(t.upper() for t in listed) if listed is not None else None
         )
@@ -121,8 +168,24 @@ class TradableRegistry:
         cls,
         local_path: Path | str | None = None,
         core_path: Path | str | None = None,
+        *,
+        rules: UniverseRules = UNIVERSE_RULES_V1,
     ) -> "TradableRegistry":
-        """Load the local list (absent -> unavailable) and the core pool (optional)."""
+        """Load the local list (absent -> unavailable) and the core pool (optional).
+
+        Under a later universe version (``rules``) the local list is not read: the
+        committed core pool is the list, and without it the registry is unavailable.
+        """
+        if not rules.local_list:
+            core_path = Path(core_path) if core_path else CORE_POOL_PATH
+            if not core_path.exists():
+                return cls(None, None, rules=rules)
+            raw = yaml.safe_load(core_path.read_text()) or {}
+            names = [str(row["ticker"]) for row in raw.get("etfs", [])]
+            names += list(rules.volatility_etps)
+            refused = {t.upper() for t in rules.refused_etps}
+            names = [t for t in names if t.upper() not in refused]
+            return cls(names, names, rules=rules)
         local_path = Path(local_path) if local_path else LOCAL_LIST_PATH
         core_path = Path(core_path) if core_path else CORE_POOL_PATH
         listed = None
@@ -141,9 +204,9 @@ class TradableRegistry:
         return cls(listed, core, min_hold_days_off_list=hold)
 
     @classmethod
-    def allow_all(cls) -> "TradableRegistry":
+    def allow_all(cls, rules: UniverseRules = UNIVERSE_RULES_V1) -> "TradableRegistry":
         """Permissive registry for synthetic-data tests only."""
-        return cls(listed=None, allow_all=True)
+        return cls(listed=None, allow_all=True, rules=rules)
 
     # ------------------------------------------------------------------
     @property
@@ -190,7 +253,10 @@ class TradableRegistry:
 
 
 def derivative_status(root: str) -> str:
-    """Status of a futures/options root: tradable | permitted_not_traded | pending_* | signal_only | unknown."""
+    """Version-1 status of a futures/options root: tradable | permitted_not_traded | pending_* | signal_only | unknown.
+
+    Under a later universe version ask ``UniverseRules.derivative_status``.
+    """
     return DERIVATIVE_STATUS.get(root.upper(), "unknown")
 
 
@@ -199,7 +265,9 @@ __all__ = [
     "CORE_POOL_PATH",
     "DERIVATIVE_STATUS",
     "HOLD_RULE_IN_ENGINE",
+    "UNIVERSE_RULES_V1",
     "ComplianceCheck",
     "TradableRegistry",
+    "UniverseRules",
     "derivative_status",
 ]

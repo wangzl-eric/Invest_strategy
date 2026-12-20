@@ -16,6 +16,7 @@ from typing import Any, Dict, Optional
 import yaml
 
 from core.paths import repo_root
+from core.universe import UNIVERSE_RULES_V1, UniverseRules
 
 CONFIG_PATH = (
     repo_root() / "alpha_research" / "research" / "factory" / "factory_config.yaml"
@@ -27,6 +28,16 @@ COST_MODELS = ("flat", "etf_measured")
 DRAWDOWN_RULES = ("absolute", "relative_long_only")
 DRAWDOWN_REFERENCES = ("equal_weight_baseline", "benchmark")
 MIN_LENGTH_CONFIDENCES = ("fixed_95", "evidence_tier")
+#: every key a set of ``universe_rules.sets`` must carry (G184)
+UNIVERSE_SET_KEYS = (
+    "local_list",
+    "etf_long_only",
+    "fastest_rebalance",
+    "volatility_etps",
+    "refused_etps",
+    "futures",
+    "options",
+)
 
 
 class FactoryConfigError(ValueError):
@@ -396,6 +407,87 @@ class FactoryConfig:
                 f"gate_rules.review.sets.{version}.max_drawdown: {exc}"
             ) from None
 
+    # -- tradable universe, by version (G184, DX144/DX159) --------------------
+    def _universe_block(self) -> Dict[str, Any]:
+        block = self.raw.get("universe_rules") or {}
+        if not isinstance(block, dict) or not isinstance(block.get("sets") or {}, dict):
+            raise FactoryConfigError(
+                "factory_config.yaml universe_rules must be a mapping with `current` "
+                "and `sets`"
+            )
+        return block
+
+    def _universe_sets(self) -> Dict[int, Any]:
+        out: Dict[int, Any] = {}
+        for key, value in (self._universe_block().get("sets") or {}).items():
+            if isinstance(key, bool) or not isinstance(key, int) or key <= 1:
+                raise FactoryConfigError(
+                    f"universe_rules.sets: {key!r} is not a later version number (version "
+                    "1 is the universe in force until DX159 and cannot be redefined)"
+                )
+            if not isinstance(value, dict):
+                raise FactoryConfigError(f"universe_rules.sets.{key} must be a mapping")
+            out[key] = value
+        return out
+
+    def universe_versions(self) -> list:
+        """Every universe version a spec may declare."""
+        return [1] + sorted(self._universe_sets())
+
+    def universe_version(self) -> int:
+        """The universe a new spec must declare (``universe_rules: N``)."""
+        raw = self._universe_block().get("current", 1)
+        if isinstance(raw, bool) or not isinstance(raw, int) or raw < 1:
+            raise FactoryConfigError(
+                f"universe_rules.current must be a version number (>= 1), got {raw!r}"
+            )
+        if raw not in self.universe_versions():
+            raise FactoryConfigError(
+                f"universe_rules.current {raw} is not defined; defined: "
+                f"{self.universe_versions()}"
+            )
+        return raw
+
+    def universe_rules(self, version: int = 1) -> UniverseRules:
+        if version == 1:
+            return UNIVERSE_RULES_V1
+        sets = self._universe_sets()
+        if version not in sets:
+            raise FactoryConfigError(
+                f"universe version {version} is not defined in factory_config.yaml "
+                f"(universe_rules.sets); defined: {[1] + sorted(sets)}"
+            )
+        raw, where = dict(sets[version]), f"universe_rules.sets.{version}"
+        missing = sorted(set(UNIVERSE_SET_KEYS) - set(raw))
+        unknown = sorted(set(raw) - set(UNIVERSE_SET_KEYS))
+        if missing or unknown:  # a half-written set must not fall back to a default
+            raise FactoryConfigError(
+                f"{where}: missing keys {missing}, unknown keys {unknown}"
+            )
+        for key in ("local_list", "etf_long_only"):
+            if not isinstance(raw[key], bool):
+                raise FactoryConfigError(f"{where}.{key} must be true or false")
+        if raw["fastest_rebalance"] != "daily":
+            raise FactoryConfigError(f"{where}.fastest_rebalance must be 'daily'")
+        futures, refused = raw["futures"], raw["refused_etps"]
+        if not isinstance(futures, dict) or not isinstance(refused, dict):
+            raise FactoryConfigError(f"{where}: futures and refused_etps are mappings")
+        names = lambda v: tuple(str(t).upper() for t in (v or []))  # noqa: E731
+        rules = UniverseRules(
+            version=version,
+            local_list=raw["local_list"],
+            etf_long_only=raw["etf_long_only"],
+            fastest_rebalance=raw["fastest_rebalance"],
+            volatility_etps=names(raw["volatility_etps"]),
+            refused_etps={str(k).upper(): str(v) for k, v in refused.items()},
+            futures={str(k): names(v) for k, v in futures.items()},
+            options=names(raw["options"]),
+        )
+        both = sorted(set(rules.volatility_etps) & set(rules.refused_etps))
+        if both:
+            raise FactoryConfigError(f"{where}: both allowed and refused: {both}")
+        return rules
+
     def validate_rule_sets(self) -> None:
         """Every rule set the config defines parses, and the current ones exist.
 
@@ -407,6 +499,9 @@ class FactoryConfig:
             self.screen_rules(version)
         for version in self.rule_set_versions("review"):
             self.review_rules(version)
+        self.universe_version()
+        for version in self.universe_versions():
+            self.universe_rules(version)
 
     # -- idea queue (WP-2.4) ------------------------------------------------
     def queue_weights(self) -> Dict[str, float]:

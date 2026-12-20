@@ -48,6 +48,7 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 
 from alpha_research.factory.config import load_factory_config
+from alpha_research.factory.universe import require_current_universe
 from alpha_research.signals import trace
 from alpha_research.signals.bundle import bundle_for
 from alpha_research.signals.evaluate import evaluate
@@ -138,7 +139,8 @@ def screen_checks(
 
 
 def require_current_rules(manifest: SignalManifest, cfg=None) -> None:
-    """A new trial is judged under the config's current rule set, no other (UP-26)."""
+    """A new trial is judged under the config's current rule set, no other (UP-26), and
+    trades the current universe, no other (G184)."""
     cfg = cfg or load_factory_config()
     current = cfg.screen_rules_version()
     if manifest.gate_rules != current:
@@ -150,6 +152,14 @@ def require_current_rules(manifest: SignalManifest, cfg=None) -> None:
             "recorded run is never changed: the same idea under the current rule set is "
             "a new spec (its own folder and signal_id) and a new counted trial"
         )
+    futures = manifest.asset_class == "futures"
+    require_current_universe(
+        manifest.signal_id,
+        manifest.universe_rules,
+        config=cfg,
+        etfs=() if futures else manifest.target_universe,
+        futures=manifest.target_universe if futures else (),
+    )
 
 
 def screen(
@@ -290,6 +300,11 @@ def screen(
             },
             "family": manifest.family,
             "spec_hash": manifest.spec_hash(),
+            **(
+                {"universe_rules": manifest.universe_rules}
+                if manifest.universe_rules > 1
+                else {}
+            ),
             "evidence_tier": manifest.evidence_tier,
             "idea_ids": manifest.idea_ids,
             "precheck": _precheck_receipt(cleared),

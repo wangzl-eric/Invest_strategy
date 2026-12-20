@@ -1,0 +1,146 @@
+{
+ "alpha_research/research/signals/auction_cycle_ts_idea074/signal.yaml": {
+  "spec_hash": "d812f4ee4ec5a18d3bf75e2eaead17b894a4615e0830ddc08c4489297897c124",
+  "recorded": false
+ },
+ "alpha_research/research/signals/auction_cycle_ts_idea074_rs3/signal.yaml": {
+  "spec_hash": "8d054bd3c7f86443116e1c36f338d03dcee1a64637970688dbc2e77560342eb8",
+  "recorded": true
+ },
+ "alpha_research/research/signals/bab_equity_xs_idea008/signal.yaml": {
+  "spec_hash": "156a510dfa6a6ae9217d9e92d0b7de3acde7f57a7d779dae592c14054df4f123",
+  "recorded": true
+ },
+ "alpha_research/research/signals/breakout_multi_track_a/signal.yaml": {
+  "spec_hash": "8ac04a8d79cb1b1e2ede63ffcfa54b605f2fdeb5101130388f5a6cb38596145d",
+  "recorded": true
+ },
+ "alpha_research/research/signals/commodity_carry_xs_idea053/signal.yaml": {
+  "spec_hash": "b2237c6708d3087125c4f5b6361d98258044bd0217f21b6cf011a583e532c658",
+  "recorded": true
+ },
+ "alpha_research/research/signals/credit_equity_wedge_idea017/signal.yaml": {
+  "spec_hash": "6b4613fc07285a7efd87bd87480f2b3f8e07db98e2d7e82f332ef61209dfcdef",
+  "recorded": true
+ },
+ "alpha_research/research/signals/dollar_trend_idea051/signal.yaml": {
+  "spec_hash": "7c5b5f792e13ec82202127a1b6ae65772372ab9bd9c5ad6ed912fb952af65538",
+  "recorded": true
+ },
+ "alpha_research/research/signals/duration_carry_ts_idea049/signal.yaml": {
+  "spec_hash": "ac9aa96981dab5374c3a67ad9c0dee461e8b5948a4e295c2b206e601d1f120b9",
+  "recorded": true
+ },
+ "alpha_research/research/signals/duration_carry_xs_idea049/signal.yaml": {
+  "spec_hash": "7b57ae7e7e19861ee4b3e5449f1474b07f44716004121e2dd8c6daf020c6a1c8",
+  "recorded": true
+ },
+ "alpha_research/research/signals/ewmac_multi_track_a/signal.yaml": {
+  "spec_hash": "95a8b25d070c3f332da9060b8806984bc5edb2b6e2d824defa267030b750ec03",
+  "recorded": true
+ },
+ "alpha_research/research/signals/issuance_mix_xs_idea005/signal.yaml": {
+  "spec_hash": "992ae1dec90797b007c3b0a141bd00c8c82e86ac55e912e7a3a593c17512f5ce",
+  "recorded": true
+ },
+ "alpha_research/research/signals/lt_reversal_country_idea062/signal.yaml": {
+  "spec_hash": "f656fc18204e94fb829dcc5b3dda9b6ebe01c39f814464ba593fab6a73ed4658",
+  "recorded": true
+ },
+ "alpha_research/research/signals/macro_announcement_ts_idea075/signal.yaml": {
+  "spec_hash": "eba861d16856ac476bbbf654df838ec38f645b4e13c93bc20036238731c96b44",
+  "recorded": false
+ },
+ "alpha_research/research/signals/macro_announcement_ts_idea075_set3/signal.yaml": {
+  "spec_hash": "05a70053f1aa0f8b24d03da85b43cc6ff0ca52b7f638a746ac369a46cba3ace5",
+  "recorded": false
+ },
+ "alpha_research/research/signals/oil_beta_diffusion_idea055/signal.yaml": {
+  "spec_hash": "689f35810c6c2fb3c5dc6828034ffa80d875de0deb385d23f6556af99d6533f4",
+  "recorded": true
+ },
+ "alpha_research/research/signals/oil_shock_idea054/signal.yaml": {
+  "spec_hash": "667a0b7472e2cc27436d34a362a793eb627d42910f5e938d7e8a8a551c8d6055",
+  "recorded": true
+ },
+ "alpha_research/research/signals/policy_path_zq_idea050/signal.yaml": {
+  "spec_hash": "5baf309c29990858af7eb1c999df17230802dc2b5add47696a32d00eaafc7702",
+  "recorded": true
+ },
+ "alpha_research/research/signals/rebalance_flow_6040_idea006/signal.yaml": {
+  "spec_hash": "aabd065043f8be0f9157ac798a98975343f9181f47692ee5d0696ceee9333b00",
+  "recorded": true
+ },
+ "alpha_research/research/signals/reserve_drain_idea016/signal.yaml": {
+  "spec_hash": "260533001efe6dbd63523c532a18535f401bf3eb09230d829c5100c6aaaf6ee9",
+  "recorded": true
+ },
+ "alpha_research/research/signals/seasonality_xs_idea056/signal.yaml": {
+  "spec_hash": "9a7add103cfe63b0f24312fc63b598b709bc8cc09e5c6a15389965a369c6a638",
+  "recorded": true
+ },
+ "alpha_research/research/signals/stock_bond_corr_regime_idea001/signal.yaml": {
+  "spec_hash": "def9b1063282948f02c5a6f4e007222e20c6f0dfc36a9479d42fe0165fdd137f",
+  "recorded": true
+ },
+ "alpha_research/research/signals/stock_bond_hmm_regime_idea001/signal.yaml": {
+  "spec_hash": "db0b9ffbc9de8e77a31a59048c4fce8cdaebd8d218450c71cb688ad79cdc597c",
+  "recorded": true
+ },
+ "alpha_research/research/signals/trend_saturation_track_a_idea040/signal.yaml": {
+  "spec_hash": "7287dfd452795f05a7ddddfc22d4364db0551cad63eb47beab3da169682be577",
+  "recorded": true
+ },
+ "alpha_research/research/signals/tsmom_12_1_track_a/signal.yaml": {
+  "spec_hash": "f2314dd5bfc83419a93918d2b798442b0da78aba8a266af8808cf061cda79808",
+  "recorded": true
+ },
+ "alpha_research/research/signals/vol_spike_idea052/signal.yaml": {
+  "spec_hash": "c99db7a6f16b2eaf9bf06b6e43241791f1fab3f1b77d4f2524d861ea76dd0ecf",
+  "recorded": true
+ },
+ "alpha_research/research/conditions/cond_rv_stress_gate_equity_rp/condition.yaml": {
+  "spec_hash": "c761ce2f5f43e81823367327eea7c1bc34cb9de2acd4147ba3ab79e1c30db04d",
+  "recorded": true
+ },
+ "alpha_research/research/conditions/cond_sbcorr_gate_6040_bond_leg/condition.yaml": {
+  "spec_hash": "a03fd002a0e999e636dac107faf5a1ef3846b143848e0e0bff83889700b54737",
+  "recorded": true
+ },
+ "alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/condition.yaml": {
+  "spec_hash": "2e0d5034075178695af8ba12724f60740cb41c1ba8793b9bd48298aa5155b31b",
+  "recorded": true
+ },
+ "alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/condition.yaml": {
+  "spec_hash": "b536673e126ec06cdb7ec9399ffba979b1a1025b62e8039cfe996d0ada522065",
+  "recorded": true
+ },
+ "alpha_research/research/conditions/cond_trend_gate_equity_rp/condition.yaml": {
+  "spec_hash": "1466c375f901c50297fb15e8958aa84ff4e18843d6cbbc9e06d188da209bf1e6",
+  "recorded": true
+ },
+ "alpha_research/research/conditions/cond_vix_term_gate_equity_rp/condition.yaml": {
+  "spec_hash": "75f68e9a2edb876f217c7d7e7c16e7ba4cf340078f58c9fc56790d2ea3a04c8f",
+  "recorded": true
+ },
+ "alpha_research/research/conditions/cond_vol_blend_track_a_rp/condition.yaml": {
+  "spec_hash": "1615ca1adcc4225c6f292f2c909ac34afd987075391acc6c2a2ffe6002781cc6",
+  "recorded": true
+ },
+ "alpha_research/research/pool/base_book_v1/manifest.yaml": {
+  "spec_hash": "9f999b18e887cc0419670eb680c22e1e21f2c2ed3424b4302cefd197786d7667",
+  "recorded": false
+ },
+ "alpha_research/research/pool/rp_trend_book_v1/manifest.yaml": {
+  "spec_hash": "d56c1900579cf5705f4add39b5ae732dd24149d762997dac9cb0d4c820d34d0f",
+  "recorded": true
+ },
+ "alpha_research/research/pool/sector_rotation_v1/manifest.yaml": {
+  "spec_hash": "9df0260859732f9f4436ecacb6731f8a7754fd9bf754006f8814a926b64a4fee",
+  "recorded": true
+ },
+ "alpha_research/research/pool/vol_conditioned_reversal_v1/manifest.yaml": {
+  "spec_hash": "cbdf91f9cf51ab35e4c7d58926e1f04ec2d3ebb50f140799cc4f98af04f2bcdc",
+  "recorded": true
+ }
+}

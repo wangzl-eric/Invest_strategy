@@ -99,6 +99,9 @@ def manifest_spec_hash(manifest: "Any") -> str:
         gate_rules != 1
     ):  # only when set (UP-26): how a book is judged is part of the test
         spec["gate_rules"] = gate_rules
+    universe_rules = int(getattr(manifest, "universe_rules", 1) or 1)
+    if universe_rules != 1:  # only when set (G184), so existing specs keep their hash
+        spec["universe_rules"] = universe_rules
     blob = json.dumps(spec, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 

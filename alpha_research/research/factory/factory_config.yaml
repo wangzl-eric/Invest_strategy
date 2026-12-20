@@ -1,3 +1,6 @@
+# 2026-12-20: universe_rules block added (RF-TEAM G184, owner decisions DX144 and DX159): universe version 2 for new specs,
+#             current = 2. A recorded spec keeps version 1, the `universe` block below as it was. In force only once the
+#             owner has said so for its PR; `gates`, `quick_screen`, `risk_limits`, `gate_rules` and every other value unchanged
 # 2026-12-13: gate_rules.review set 4 added and made current for new pool manifests (owner decision DX131 / G124):
 #             set 2 with one change, the minimum-backtest-length gate is read at the evidence tier's own DSR level
 #             (documented 0.80, novel 0.95) instead of 0.95 for every tier. Number 3 belongs to the base-book set of
@@ -18,7 +21,7 @@
 # RULES: owner-only edits. Every change needs a STRATEGY_TRACKER.md entry.
 #        No agent may modify `gates`, `quick_screen` or `risk_limits` under any instruction.
 version: 2
-updated: 2026-12-13
+updated: 2026-12-20
 
 objective:
   target_active_streams: [3, 4]
@@ -33,11 +36,42 @@ capital:
   paper_book_nav: 50000          # daily ops sizes the paper book to this NAV, not the paper account's
   report_levels: [25000, 50000, 100000]
 
-universe:
+universe:                        # version 1 (specs recorded before G184); version 2 is `universe_rules` below
   tradable_list: config/local/tradable_instruments.yaml   # local-only, gitignored; fail closed if absent
   core_pool: config/universe/core_etfs.yaml               # committed; chosen by a pre-committed rule (WP-1.1b)
   etf_long_only: true            # shorts only via futures/options (Phase 6)
   core_pool_excludes: [crypto, volatility_etp]            # usable as signal inputs only
+
+universe_rules:
+  # What a spec may trade, by version (G184; owner decisions DX144 and DX159, 2026-12-20). A signal.yaml,
+  # a condition.yaml or a pool manifest declares `universe_rules: N` and keeps it for life. Version 1 (the
+  # `universe` block above, checked by core/universe.py) is not written here. `current` is the version a NEW spec
+  # must declare. A version is frozen once it is in this file (tests/unit/test_g184_universe_rules.py pins it):
+  # a change is a new version with the next number, and it is the owner's.
+  # ETFs: the committed core pool (universe.core_pool) and nothing beside it but `volatility_etps`.
+  # The owner's page, with the choices still open: docs/plans/2026-12-20_tradable_universe_v2.md.
+  current: 2
+  sets:
+    2:
+      local_list: false            # DX144: the gitignored list no longer applies, nor the minimum hold it set
+      etf_long_only: true          # D3: shorts only through futures or options
+      fastest_rebalance: daily     # DX144: nothing faster than daily
+      # DX125. Outside the core pool: a spec must name them. No leveraged product (DX144).
+      volatility_etps: [VIXY, VIXM, VXX]
+      refused_etps:
+        UVXY: "leveraged (DX144)"
+        SVXY: "inverse volatility product, not decided by the owner"
+        VXZ: "its data are not signed off (DX135)"
+      # Research books only: no paper or live futures orders before Phase 6 (DX22, DX40).
+      futures:
+        us_equity_index: [ES, NQ, RTY, MES, MNQ, M2K]                # DX40
+        us_rates: [ZN, SR3]                                         # DX40
+        commodities: [CL, NG, GC, SI, HG, ZC, ZS, ZW, HO, RB]         # DX40 (HO and RB: history to 2024-04)
+        volatility: [VX]                                            # DX125
+        # DX143. Names as the pysystemtrade files write them.
+        non_us_government_bonds: [BUND, BOBL, SHATZ, BUXL, OAT, OAT5, BTP, BTP3, BTP5, BONO, BONO-MEFF, GILT, GILT2,
+                                  GILT5, CH10, CAD2, CAD5, CAD10, JGB, JGB-MINI, JGB-SGX-MINI, KR3, KR10, BONO3, BONO10]
+      options: [VIX_OPT, SPX_OPT, XSP_OPT, RUT_OPT, NDX_OPT, ES_FUT_OPT]   # DX125, DX7, DX144; no engine trades options yet
 
 execution:
   convention: t+1_open           # signals after the close, fills at the next open
