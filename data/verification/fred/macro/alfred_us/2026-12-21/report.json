@@ -1,0 +1,691 @@
+{
+  "dataset": "fred/macro/alfred_us/native",
+  "run_date": "2026-12-21",
+  "fail": {},
+  "warn": {},
+  "golden": [
+    {
+      "series": "PAYEMS",
+      "month": "2020-04-01",
+      "kind": "change",
+      "want": -20500.0,
+      "got": -20500.0,
+      "published": "2020-05-08",
+      "pass": true
+    },
+    {
+      "series": "INDPRO",
+      "month": "2020-04-01",
+      "kind": "change_pct",
+      "want": -11.2,
+      "got": -11.248,
+      "published": "2020-05-15",
+      "pass": true
+    },
+    {
+      "series": "RSAFS",
+      "month": "2020-04-01",
+      "kind": "change_pct",
+      "want": -16.4,
+      "got": -16.45,
+      "published": "2020-05-15",
+      "pass": true
+    },
+    {
+      "series": "HOUST",
+      "month": "2020-04-01",
+      "kind": "level",
+      "want": 891.0,
+      "got": 891.0,
+      "published": "2020-05-19",
+      "pass": true
+    },
+    {
+      "series": "DGORDER",
+      "month": "2020-04-01",
+      "kind": "change_pct",
+      "want": -17.2,
+      "got": -17.229,
+      "published": "2020-05-28",
+      "pass": true
+    },
+    {
+      "series": "GACDFSA066MSFRBPHI",
+      "month": "2020-04-01",
+      "kind": "level",
+      "want": -56.6,
+      "got": -56.6,
+      "published": "2020-04-16",
+      "pass": true
+    },
+    {
+      "series": "GACDISA066MSFRBNY",
+      "month": "2020-04-01",
+      "kind": "level",
+      "want": -78.2,
+      "got": -78.2,
+      "published": "2020-04-15",
+      "pass": true
+    },
+    {
+      "series": "BACTSAMFRBDAL",
+      "month": "2020-04-01",
+      "kind": "level",
+      "want": -73.7,
+      "got": -73.7,
+      "published": "2020-04-27",
+      "pass": true
+    },
+    {
+      "series": "UMCSENT",
+      "month": "2020-04-01",
+      "kind": "level",
+      "want": 71.8,
+      "got": 71.8,
+      "published": "2020-04-24",
+      "pass": true
+    }
+  ],
+  "rows": 87128,
+  "per_series": {
+    "UMCSENT": {
+      "side": "soft",
+      "what": "Michigan consumer sentiment, index",
+      "rows": 1086,
+      "observations": 679,
+      "withdrawn_rows": 302,
+      "first": "1952-11-01",
+      "last": "2026-11-01",
+      "first_vintage": "1998-07-31",
+      "real_time_from": "1998-08-01",
+      "seasonal_adjustment": "Not Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 326,
+        "min": 19,
+        "median": 27.0,
+        "max": 57
+      },
+      "L5_late_first_prints": [],
+      "L7_revisions": {
+        "measure": "level",
+        "unit": "index points",
+        "n": 326,
+        "mean_abs_revision": 0.004,
+        "spread_of_the_measure": 4.284,
+        "revision_share_of_spread": 0.001,
+        "share_revised": 0.031
+      },
+      "fail": {},
+      "warn": {
+        "gaps": {
+          "n": 92,
+          "after": [
+            "1977-02-01",
+            "1977-05-01",
+            "1977-08-01",
+            "1977-11-01",
+            "1978-01-01"
+          ]
+        }
+      }
+    },
+    "GACDFSA066MSFRBPHI": {
+      "side": "soft",
+      "what": "Philadelphia Fed manufacturing, current general activity, diffusion",
+      "rows": 2319,
+      "observations": 704,
+      "withdrawn_rows": 0,
+      "first": "1968-05-01",
+      "last": "2026-12-01",
+      "first_vintage": "2015-04-16",
+      "real_time_from": "2015-05-01",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 125,
+        "min": 14,
+        "median": 17.0,
+        "max": 48
+      },
+      "L5_late_first_prints": [],
+      "L7_revisions": {
+        "measure": "level",
+        "unit": "index points",
+        "n": 125,
+        "mean_abs_revision": 2.898,
+        "spread_of_the_measure": 14.157,
+        "revision_share_of_spread": 0.205,
+        "share_revised": 0.984
+      },
+      "fail": {},
+      "warn": {
+        "real_time_starts_late": "2015-05-01"
+      }
+    },
+    "NOCDFSA066MSFRBPHI": {
+      "side": "soft",
+      "what": "Philadelphia Fed manufacturing, current new orders, diffusion",
+      "rows": 3927,
+      "observations": 704,
+      "withdrawn_rows": 0,
+      "first": "1968-05-01",
+      "last": "2026-12-01",
+      "first_vintage": "2015-04-16",
+      "real_time_from": "2015-05-01",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 125,
+        "min": 14,
+        "median": 17.0,
+        "max": 48
+      },
+      "L5_late_first_prints": [],
+      "L7_revisions": {
+        "measure": "level",
+        "unit": "index points",
+        "n": 125,
+        "mean_abs_revision": 3.384,
+        "spread_of_the_measure": 14.908,
+        "revision_share_of_spread": 0.227,
+        "share_revised": 0.992
+      },
+      "fail": {},
+      "warn": {
+        "real_time_starts_late": "2015-05-01"
+      }
+    },
+    "GACDISA066MSFRBNY": {
+      "side": "soft",
+      "what": "New York Fed Empire State, current general business conditions, diffusion",
+      "rows": 1595,
+      "observations": 306,
+      "withdrawn_rows": 0,
+      "first": "2001-07-01",
+      "last": "2026-12-01",
+      "first_vintage": "2014-03-17",
+      "real_time_from": "2014-04-01",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 138,
+        "min": 14,
+        "median": 14.0,
+        "max": 17
+      },
+      "L5_late_first_prints": [],
+      "L7_revisions": {
+        "measure": "level",
+        "unit": "index points",
+        "n": 138,
+        "mean_abs_revision": 4.069,
+        "spread_of_the_measure": 13.893,
+        "revision_share_of_spread": 0.293,
+        "share_revised": 0.993
+      },
+      "fail": {},
+      "warn": {
+        "real_time_starts_late": "2014-04-01"
+      }
+    },
+    "NOCDISA066MSFRBNY": {
+      "side": "soft",
+      "what": "New York Fed Empire State, current new orders, diffusion",
+      "rows": 1650,
+      "observations": 306,
+      "withdrawn_rows": 0,
+      "first": "2001-07-01",
+      "last": "2026-12-01",
+      "first_vintage": "2014-03-17",
+      "real_time_from": "2014-04-01",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 138,
+        "min": 14,
+        "median": 14.0,
+        "max": 17
+      },
+      "L5_late_first_prints": [],
+      "L7_revisions": {
+        "measure": "level",
+        "unit": "index points",
+        "n": 138,
+        "mean_abs_revision": 4.191,
+        "spread_of_the_measure": 13.254,
+        "revision_share_of_spread": 0.316,
+        "share_revised": 1.0
+      },
+      "fail": {},
+      "warn": {
+        "real_time_starts_late": "2014-04-01"
+      }
+    },
+    "BACTSAMFRBDAL": {
+      "side": "soft",
+      "what": "Dallas Fed Texas manufacturing, current general business activity, diffusion",
+      "rows": 2236,
+      "observations": 270,
+      "withdrawn_rows": 0,
+      "first": "2004-06-01",
+      "last": "2026-11-01",
+      "first_vintage": "2016-01-25",
+      "real_time_from": "2016-02-01",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 116,
+        "min": 21,
+        "median": 27.0,
+        "max": 60
+      },
+      "L5_late_first_prints": [],
+      "L7_revisions": {
+        "measure": "level",
+        "unit": "index points",
+        "n": 116,
+        "mean_abs_revision": 0.968,
+        "spread_of_the_measure": 11.52,
+        "revision_share_of_spread": 0.084,
+        "share_revised": 0.931
+      },
+      "fail": {},
+      "warn": {
+        "real_time_starts_late": "2016-02-01"
+      }
+    },
+    "GACDFNA066MNFRBPHI": {
+      "side": "soft",
+      "what": "Philadelphia Fed, current general activity, diffusion, not seasonally adjusted",
+      "rows": 704,
+      "observations": 704,
+      "withdrawn_rows": 0,
+      "first": "1968-05-01",
+      "last": "2026-12-01",
+      "first_vintage": "2015-04-16",
+      "real_time_from": "2015-05-01",
+      "seasonal_adjustment": "Not Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 125,
+        "min": 14,
+        "median": 17.0,
+        "max": 48
+      },
+      "L5_late_first_prints": [],
+      "L7_revisions": {
+        "measure": "level",
+        "unit": "index points",
+        "n": 125,
+        "mean_abs_revision": 0.0,
+        "spread_of_the_measure": 17.363,
+        "revision_share_of_spread": 0.0,
+        "share_revised": 0.0
+      },
+      "fail": {},
+      "warn": {
+        "real_time_starts_late": "2015-05-01"
+      }
+    },
+    "NOCDFNA066MNFRBPHI": {
+      "side": "soft",
+      "what": "Philadelphia Fed, current new orders, diffusion, not seasonally adjusted",
+      "rows": 704,
+      "observations": 704,
+      "withdrawn_rows": 0,
+      "first": "1968-05-01",
+      "last": "2026-12-01",
+      "first_vintage": "2015-04-16",
+      "real_time_from": "2015-05-01",
+      "seasonal_adjustment": "Not Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 125,
+        "min": 14,
+        "median": 17.0,
+        "max": 48
+      },
+      "L5_late_first_prints": [],
+      "L7_revisions": {
+        "measure": "level",
+        "unit": "index points",
+        "n": 125,
+        "mean_abs_revision": 0.0,
+        "spread_of_the_measure": 19.55,
+        "revision_share_of_spread": 0.0,
+        "share_revised": 0.0
+      },
+      "fail": {},
+      "warn": {
+        "real_time_starts_late": "2015-05-01"
+      }
+    },
+    "GACDINA066MNFRBNY": {
+      "side": "soft",
+      "what": "New York Fed, current general business conditions, diffusion, not seasonally adjusted",
+      "rows": 465,
+      "observations": 306,
+      "withdrawn_rows": 0,
+      "first": "2001-07-01",
+      "last": "2026-12-01",
+      "first_vintage": "2014-03-17",
+      "real_time_from": "2014-04-01",
+      "seasonal_adjustment": "Not Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 138,
+        "min": 14,
+        "median": 14.0,
+        "max": 17
+      },
+      "L5_late_first_prints": [],
+      "L7_revisions": {
+        "measure": "level",
+        "unit": "index points",
+        "n": 138,
+        "mean_abs_revision": 0.005,
+        "spread_of_the_measure": 16.889,
+        "revision_share_of_spread": 0.0,
+        "share_revised": 0.21
+      },
+      "fail": {},
+      "warn": {
+        "real_time_starts_late": "2014-04-01"
+      }
+    },
+    "NOCDINA066MNFRBNY": {
+      "side": "soft",
+      "what": "New York Fed, current new orders, diffusion, not seasonally adjusted",
+      "rows": 462,
+      "observations": 306,
+      "withdrawn_rows": 0,
+      "first": "2001-07-01",
+      "last": "2026-12-01",
+      "first_vintage": "2014-03-17",
+      "real_time_from": "2014-04-01",
+      "seasonal_adjustment": "Not Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 138,
+        "min": 14,
+        "median": 14.0,
+        "max": 17
+      },
+      "L5_late_first_prints": [],
+      "L7_revisions": {
+        "measure": "level",
+        "unit": "index points",
+        "n": 138,
+        "mean_abs_revision": 0.006,
+        "spread_of_the_measure": 17.246,
+        "revision_share_of_spread": 0.0,
+        "share_revised": 0.196
+      },
+      "fail": {},
+      "warn": {
+        "real_time_starts_late": "2014-04-01"
+      }
+    },
+    "BACTUAMFRBDAL": {
+      "side": "soft",
+      "what": "Dallas Fed, current general business activity, diffusion, not seasonally adjusted",
+      "rows": 270,
+      "observations": 270,
+      "withdrawn_rows": 0,
+      "first": "2004-06-01",
+      "last": "2026-11-01",
+      "first_vintage": "2016-01-25",
+      "real_time_from": "2016-02-01",
+      "seasonal_adjustment": "Not Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 116,
+        "min": 21,
+        "median": 27.0,
+        "max": 60
+      },
+      "L5_late_first_prints": [],
+      "L7_revisions": {
+        "measure": "level",
+        "unit": "index points",
+        "n": 116,
+        "mean_abs_revision": 0.0,
+        "spread_of_the_measure": 11.622,
+        "revision_share_of_spread": 0.0,
+        "share_revised": 0.0
+      },
+      "fail": {},
+      "warn": {
+        "real_time_starts_late": "2016-02-01"
+      }
+    },
+    "PAYEMS": {
+      "side": "hard",
+      "what": "nonfarm payrolls, thousands",
+      "rows": 13697,
+      "observations": 1055,
+      "withdrawn_rows": 0,
+      "first": "1939-01-01",
+      "last": "2026-11-01",
+      "first_vintage": "1955-05-06",
+      "real_time_from": "1955-05-01",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 845,
+        "min": 28,
+        "median": 35.0,
+        "max": 80
+      },
+      "L5_late_first_prints": [
+        [
+          "2025-09",
+          "2025-11-20"
+        ],
+        [
+          "2025-10",
+          "2025-12-16"
+        ]
+      ],
+      "L7_revisions": {
+        "measure": "month-on-month change",
+        "unit": "percent, month on month",
+        "n": 845,
+        "mean_abs_revision": 0.098,
+        "spread_of_the_measure": 0.546,
+        "revision_share_of_spread": 0.18,
+        "share_revised": 1.0
+      },
+      "fail": {},
+      "warn": {}
+    },
+    "INDPRO": {
+      "side": "hard",
+      "what": "industrial production, index",
+      "rows": 40674,
+      "observations": 1295,
+      "withdrawn_rows": 600,
+      "first": "1919-01-01",
+      "last": "2026-11-01",
+      "first_vintage": "1927-01-26",
+      "real_time_from": "1927-01-01",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 1185,
+        "min": 40,
+        "median": 45.0,
+        "max": 93
+      },
+      "L5_late_first_prints": [
+        [
+          "2025-09",
+          "2025-12-03"
+        ],
+        [
+          "2025-10",
+          "2025-12-23"
+        ]
+      ],
+      "L7_revisions": {
+        "measure": "month-on-month change",
+        "unit": "percent, month on month",
+        "n": 1185,
+        "mean_abs_revision": 0.676,
+        "spread_of_the_measure": 1.788,
+        "revision_share_of_spread": 0.378,
+        "share_revised": 0.997
+      },
+      "fail": {},
+      "warn": {}
+    },
+    "RSAFS": {
+      "side": "hard",
+      "what": "retail and food services sales, millions of dollars",
+      "rows": 5576,
+      "observations": 419,
+      "withdrawn_rows": 0,
+      "first": "1992-01-01",
+      "last": "2026-11-01",
+      "first_vintage": "2001-06-13",
+      "real_time_from": "2001-06-01",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 292,
+        "min": 38,
+        "median": 44.0,
+        "max": 85
+      },
+      "L5_late_first_prints": [
+        [
+          "2025-09",
+          "2025-11-25"
+        ],
+        [
+          "2025-10",
+          "2025-12-16"
+        ]
+      ],
+      "L7_revisions": {
+        "measure": "month-on-month change",
+        "unit": "percent, month on month",
+        "n": 292,
+        "mean_abs_revision": 0.41,
+        "spread_of_the_measure": 1.997,
+        "revision_share_of_spread": 0.205,
+        "share_revised": 1.0
+      },
+      "fail": {},
+      "warn": {}
+    },
+    "HOUST": {
+      "side": "hard",
+      "what": "housing starts, thousands, annual rate",
+      "rows": 4611,
+      "observations": 815,
+      "withdrawn_rows": 0,
+      "first": "1959-01-01",
+      "last": "2026-11-01",
+      "first_vintage": "1960-07-21",
+      "real_time_from": "1960-07-01",
+      "seasonal_adjustment": "Seasonally Adjusted Annual Rate",
+      "L5_release_days_after_month_start": {
+        "n": 783,
+        "min": 42,
+        "median": 47.0,
+        "max": 130
+      },
+      "L5_late_first_prints": [
+        [
+          "2013-09",
+          "2013-12-18"
+        ],
+        [
+          "2013-10",
+          "2013-12-18"
+        ],
+        [
+          "2018-12",
+          "2019-02-26"
+        ],
+        [
+          "2025-09",
+          "2026-01-09"
+        ],
+        [
+          "2025-10",
+          "2026-01-09"
+        ],
+        [
+          "2025-11",
+          "2026-02-18"
+        ],
+        [
+          "2025-12",
+          "2026-02-18"
+        ],
+        [
+          "2026-02",
+          "2026-04-29"
+        ]
+      ],
+      "L7_revisions": {
+        "measure": "month-on-month change",
+        "unit": "percent, month on month",
+        "n": 783,
+        "mean_abs_revision": 3.317,
+        "spread_of_the_measure": 8.195,
+        "revision_share_of_spread": 0.405,
+        "share_revised": 1.0
+      },
+      "fail": {},
+      "warn": {}
+    },
+    "DGORDER": {
+      "side": "hard",
+      "what": "durable goods new orders, millions of dollars",
+      "rows": 7152,
+      "observations": 417,
+      "withdrawn_rows": 408,
+      "first": "1992-02-01",
+      "last": "2026-10-01",
+      "first_vintage": "1999-08-04",
+      "real_time_from": "1999-07-01",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "L5_release_days_after_month_start": {
+        "n": 315,
+        "min": 50,
+        "median": 55.0,
+        "max": 86
+      },
+      "L5_late_first_prints": [
+        [
+          "2018-12",
+          "2019-02-21"
+        ],
+        [
+          "2025-09",
+          "2025-11-26"
+        ],
+        [
+          "2025-10",
+          "2025-12-23"
+        ],
+        [
+          "2025-11",
+          "2026-01-26"
+        ],
+        [
+          "2025-12",
+          "2026-02-18"
+        ]
+      ],
+      "L7_revisions": {
+        "measure": "month-on-month change",
+        "unit": "percent, month on month",
+        "n": 315,
+        "mean_abs_revision": 1.737,
+        "spread_of_the_measure": 4.693,
+        "revision_share_of_spread": 0.37,
+        "share_revised": 1.0
+      },
+      "fail": {},
+      "warn": {}
+    }
+  },
+  "status": "WARN",
+  "code": {
+    "git_sha": "ea89f537da64a7f33d97e6941a81a70a3aa401f5",
+    "git_dirty": true,
+    "databento_sdk": "0.92.0",
+    "pandas": "3.1.2"
+  }
+}

@@ -10,6 +10,11 @@ What a row means: observation ``date`` (FRED's reference date, the month start) 
 publication only from the series' first vintage on; observations older than that first vintage all carry
 the first vintage's date and are not real-time (the verifier reports where real time starts).
 
+A row with an empty ``value`` (NaN) is kept: ALFRED's '.' means the observation had no value in that
+vintage (withdrawn, as DGORDER's 1958-1991 history in 2001). Dropping those rows made withdrawn values look
+live, and a value that came back unchanged look like a revision (found by the first verification run,
+2026-12-21, and fixed before any sign-off).
+
 Series: the soft (survey) and hard (activity) sides of IDEA-106. Full history per run, dated raw snapshot
 with content sha256, all-or-nothing writes, an ingest event in the data tracker.
 
@@ -59,7 +64,7 @@ ALFRED_ID = DatasetId(
 COLUMNS = ("date", "realtime_start", "value")
 _INFO_FIELDS = ("title", "frequency", "units", "seasonal_adjustment", "last_updated")
 
-#: side, short name and what each series is; IDEA-106's data table (2026-12-20) plus nothing else
+#: side and what each series is: IDEA-106's data table (2026-12-20), plus five unadjusted survey versions
 SERIES: dict[str, tuple[str, str]] = {
     "UMCSENT": ("soft", "Michigan consumer sentiment, index"),
     "GACDFSA066MSFRBPHI": (
@@ -82,6 +87,29 @@ SERIES: dict[str, tuple[str, str]] = {
         "soft",
         "Dallas Fed Texas manufacturing, current general business activity, diffusion",
     ),
+    # not seasonally adjusted versions, added after the second verification run (2026-12-21): the seasonally
+    # adjusted surveys are re-estimated every year, so their history is revised almost as much as the
+    # activity data; a 12-month change needs no seasonal adjustment
+    "GACDFNA066MNFRBPHI": (
+        "soft",
+        "Philadelphia Fed, current general activity, diffusion, not seasonally adjusted",
+    ),
+    "NOCDFNA066MNFRBPHI": (
+        "soft",
+        "Philadelphia Fed, current new orders, diffusion, not seasonally adjusted",
+    ),
+    "GACDINA066MNFRBNY": (
+        "soft",
+        "New York Fed, current general business conditions, diffusion, not seasonally adjusted",
+    ),
+    "NOCDINA066MNFRBNY": (
+        "soft",
+        "New York Fed, current new orders, diffusion, not seasonally adjusted",
+    ),
+    "BACTUAMFRBDAL": (
+        "soft",
+        "Dallas Fed, current general business activity, diffusion, not seasonally adjusted",
+    ),
     "PAYEMS": ("hard", "nonfarm payrolls, thousands"),
     "INDPRO": ("hard", "industrial production, index"),
     "RSAFS": ("hard", "retail and food services sales, millions of dollars"),
@@ -95,7 +123,7 @@ Fetcher = Callable[[str], tuple[pd.DataFrame, dict[str, Any]]]
 def fetch_all_releases(
     series_id: str, api_key: Optional[str] = None
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Every published value of one series with its publication day, as received ('.' rows dropped)."""
+    """Every published value of one series with its publication day, as received ('.' kept as NaN)."""
     from fredapi import Fred
 
     if api_key is None:
@@ -114,12 +142,8 @@ def fetch_all_releases(
     )
     meta = {k: str(info.get(k, "")) for k in _INFO_FIELDS}
     meta["observation_start"] = str(pd.Timestamp(info["observation_start"]).date())
-    meta["missing_dropped"] = int(obs["value"].isna().sum())
-    obs = (
-        obs.dropna(subset=["value"])
-        .sort_values(["date", "realtime_start"])
-        .reset_index(drop=True)
-    )
+    meta["withdrawn_rows"] = int(obs["value"].isna().sum())
+    obs = obs.sort_values(["date", "realtime_start"]).reset_index(drop=True)
     return obs, meta
 
 
@@ -131,21 +155,15 @@ def snapshot_sha256(obs: pd.DataFrame) -> str:
 
 
 def first_release(obs: pd.DataFrame) -> pd.DataFrame:
-    """Each observation's first published value and its publication day."""
-    return (
-        obs.sort_values(["date", "realtime_start"])
-        .groupby("date", as_index=False)
-        .first()
-    )
+    """Each observation's first published value and its publication day (rows without a value skipped)."""
+    live = obs.dropna(subset=["value"]).sort_values(["date", "realtime_start"])
+    return live.groupby("date", as_index=False).head(1).reset_index(drop=True)
 
 
 def latest(obs: pd.DataFrame) -> pd.DataFrame:
-    """Each observation's latest value (what FRED shows today)."""
-    return (
-        obs.sort_values(["date", "realtime_start"])
-        .groupby("date", as_index=False)
-        .last()
-    )
+    """Each observation's latest value (what FRED shows today); withdrawn observations left out."""
+    last = obs.sort_values(["date", "realtime_start"]).groupby("date").tail(1)
+    return last.dropna(subset=["value"]).reset_index(drop=True)
 
 
 def ingest_alfred(
@@ -207,13 +225,16 @@ def ingest_alfred(
                         "sha256": snapshot_sha256(obs),
                         "rows": len(obs),
                         "observations": int(obs["date"].nunique()),
-                        "first": str(obs["date"].min().date()),
+                        "first": str(latest(obs)["date"].min().date()),
+                        "withdrawn_rows": int(obs["value"].isna().sum()),
                         "last": str(obs["date"].max().date()),
                         "first_vintage": str(obs["realtime_start"].min().date()),
                         "last_vintage": str(obs["realtime_start"].max().date()),
                         "vintages": int(obs["realtime_start"].nunique()),
                         "revised_observations": int(
-                            (obs.groupby("date").size() > 1).sum()
+                            (
+                                obs.dropna(subset=["value"]).groupby("date").size() > 1
+                            ).sum()
                         ),
                         "first_release_rows": len(first),
                         **info,

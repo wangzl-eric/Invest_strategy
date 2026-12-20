@@ -18,6 +18,19 @@ Checks, thresholds fixed before the first run (2026-12-21, researcher session rf
       (surveys) or of the month-on-month change (activity), as a share of the change's own spread;
       reported, not graded
 
+Changed after the first run (2026-12-21, before any sign-off; the first run's report is kept beside the second):
+  * rows without a value ('.' in ALFRED: no value in that vintage) are kept by the ingest. The first run's
+    FAILs "vintage_without_change" (UMCSENT 92, INDPRO 26) and DGORDER's start and latest checks came only
+    from dropping them. L1's finite check reads the rows with a value, the no-change check every row; L2
+    and L4 read the latest value, leaving withdrawn observations out
+  * "real time from" was the first month first published after the series' first vintage. PAYEMS showed
+    that is wrong when the first vintage does not hold the whole history (1939 first appears in 1961). It
+    is now the first month from which every later month was first published after the first vintage.
+    A rule "every later month published within 120 days" was tried in between and dropped the same hour:
+    the shutdowns of 2013, 2018-19 and 2025 delayed some releases past it, which is a fact about timing,
+    not a gap in real time. Those delays are now listed per series (L5, more than 75 days, from 2001), not
+    graded. The 2001-07 line of L2 is unchanged
+
 Output: data/verification/fred/macro/alfred_us/<run date>/report.{json,md}
 Usage:  python -m alpha_research.quant_data.verify_alfred
 """
@@ -98,7 +111,10 @@ def first_prints(obs: pd.DataFrame) -> pd.DataFrame:
     """First print of each observation, with the previous month as published on the same day."""
     f = first_release(obs).set_index("date")
     prev = []
-    by_date = {d: g.sort_values("realtime_start") for d, g in obs.groupby("date")}
+    by_date = {
+        d: g.sort_values("realtime_start")
+        for d, g in obs.dropna(subset=["value"]).groupby("date")
+    }
     for d, row in f.iterrows():
         g = by_date.get(d - pd.offsets.MonthBegin(1))
         if g is None:
@@ -111,10 +127,25 @@ def first_prints(obs: pd.DataFrame) -> pd.DataFrame:
 
 
 def real_time_from(obs: pd.DataFrame) -> Optional[pd.Timestamp]:
-    """First reference month that was first published after the series' first vintage."""
+    """First reference month from which every month was first published after the series' first vintage."""
+    f = first_release(obs).sort_values("date").reset_index(drop=True)
+    old = f["realtime_start"] <= obs["realtime_start"].min()
+    if old.iloc[-1]:
+        return None
+    return f["date"].iloc[old[old].index.max() + 1] if old.any() else f["date"].iloc[0]
+
+
+def late_first_prints(
+    obs: pd.DataFrame, after: str = "2001-01-01", days: int = 75
+) -> list:
+    """Real-time months first published more than ``days`` after their month start (delayed releases)."""
     f = first_release(obs)
-    later = f[f["realtime_start"] > obs["realtime_start"].min()]
-    return None if later.empty else later["date"].min()
+    f = f[(f["realtime_start"] > obs["realtime_start"].min()) & (f["date"] >= after)]
+    late = f[(f["realtime_start"] - f["date"]).dt.days > days]
+    return [
+        [str(d.date())[:7], str(r.date())]
+        for d, r in zip(late["date"], late["realtime_start"])
+    ]
 
 
 def check_series(
@@ -129,15 +160,19 @@ def check_series(
         fails["duplicate_vintage"] = int(
             obs.duplicated(["date", "realtime_start"]).sum()
         )
-    if not np.isfinite(obs["value"]).all():
-        fails["non_finite"] = int((~np.isfinite(obs["value"])).sum())
-    same = (
-        obs.sort_values(["date", "realtime_start"]).groupby("date")["value"].diff() == 0
+    live = obs["value"].dropna()
+    if not np.isfinite(live).all():
+        fails["non_finite"] = int((~np.isfinite(live)).sum())
+    o = obs.sort_values(["date", "realtime_start"])
+    before = o.groupby("date")["value"].shift()
+    repeat = o.duplicated("date") & (
+        (o["value"] == before) | (o["value"].isna() & before.isna())
     )
-    if same.any():
-        fails["vintage_without_change"] = int(same.sum())
+    if repeat.any():
+        fails["vintage_without_change"] = int(repeat.sum())
 
-    first_obs = obs["date"].min()
+    last = latest(obs).set_index("date")["value"]
+    first_obs = last.index.min()
     if (
         entry.get("observation_start")
         and str(first_obs.date()) != entry["observation_start"]
@@ -146,7 +181,7 @@ def check_series(
             "first": str(first_obs.date()),
             "fred": entry["observation_start"],
         }
-    d = pd.Series(sorted(obs["date"].unique()))
+    d = pd.Series(sorted(last.index))
     gaps = d.diff().dt.days
     if (gaps > 45).any():
         warns["gaps"] = {
@@ -160,11 +195,11 @@ def check_series(
         warns["real_time_starts_late"] = str(rt.date()) if rt is not None else None
 
     diffusion = "iffusion" in SERIES[sid][1]
-    bad = ~obs["value"].between(-100, 100) if diffusion else obs["value"] <= 0
+    v = obs.dropna(subset=["value"])
+    bad = ~v["value"].between(-100, 100) if diffusion else v["value"] <= 0
     if bad.any():
-        fails["value_domain"] = [str(x.date()) for x in obs.loc[bad, "date"][:20]]
+        fails["value_domain"] = [str(x.date()) for x in v.loc[bad, "date"][:20]]
 
-    last = latest(obs).set_index("date")["value"]
     if served is not None:
         j = pd.concat([last.rename("alfred"), served.rename("fred")], axis=1)
         off = j[~np.isclose(j["alfred"], j["fred"], rtol=0, atol=1e-9)]
@@ -226,13 +261,15 @@ def check_series(
         "side": SERIES[sid][0],
         "what": SERIES[sid][1],
         "rows": len(obs),
-        "observations": int(obs["date"].nunique()),
+        "observations": int(len(last)),
+        "withdrawn_rows": int(obs["value"].isna().sum()),
         "first": str(first_obs.date()),
         "last": str(d.iloc[-1].date()),
         "first_vintage": str(obs["realtime_start"].min().date()),
         "real_time_from": str(rt.date()) if rt is not None else None,
         "seasonal_adjustment": entry.get("seasonal_adjustment"),
         "L5_release_days_after_month_start": timing,
+        "L5_late_first_prints": late_first_prints(obs),
         "L7_revisions": revisions,
         "fail": fails,
         "warn": warns,
