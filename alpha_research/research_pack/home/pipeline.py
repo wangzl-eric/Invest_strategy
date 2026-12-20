@@ -278,6 +278,19 @@ def card_runs(text: str, card: str = "") -> List[Trial]:
     return out
 
 
+def _holdout_note(text: str, card: str, fails: Sequence[Trial]) -> str:
+    """The card's own ``*holdout:*`` words for a failed run that the ledger now holds too (a late row has only a run id)."""
+    return next(
+        (
+            c.note
+            for c in card_runs(text, card)
+            for t in fails
+            if c.date == t.date and c.verdict == t.verdict and c.note
+        ),
+        "",
+    )
+
+
 # DX165 (2026-12-21): the computed pass or detection chance and its line are abolished. A reason that quotes one is history.
 CHANCE_ABOLISHED = "2026-12-21"
 _N = r"(?:\d?\.\d+|\d+(?:\.\d+)?%|\d+ times in 100)"
@@ -622,6 +635,7 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
             f"试验 {tally}",
             screen
             or next((t.note for t in fails if t.note), "")
+            or _holdout_note(text, row.id, fails)
             or "、".join(t.signal_id for t in fails),
             "卡片的筛选记录",
         )

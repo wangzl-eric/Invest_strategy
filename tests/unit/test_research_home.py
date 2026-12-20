@@ -763,6 +763,8 @@ def test_a_run_only_the_card_records_is_counted_beside_the_ledger_not_instead_of
         ],
     )["208"]
     assert len(both.trials) == 1 and both.trials[0].source == "ledger"
+    # the reason is the card's own holdout words, not the bare run id of the ledger row (G200's late rows have only that)
+    assert "the candidate lost to 60/40" in both.reason and both.reason != "s"
 
 
 def test_the_tables_say_which_trials_the_ledger_does_not_hold(home):
