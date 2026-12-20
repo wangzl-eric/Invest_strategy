@@ -160,6 +160,17 @@ def first_release(obs: pd.DataFrame) -> pd.DataFrame:
     return live.groupby("date", as_index=False).head(1).reset_index(drop=True)
 
 
+def as_of(obs: pd.DataFrame, when) -> pd.Series:
+    """The series as published on ``when`` (date -> value): each date's last row with realtime_start <= when.
+
+    A month whose last row by then is empty was withdrawn (or not yet filled) in that vintage and is left out.
+    ``groupby().last()`` would skip the empty row and bring the withdrawn value back (G207, 2026-12-21).
+    """
+    v = obs[obs["realtime_start"] <= pd.Timestamp(when)]
+    last = v.sort_values(["date", "realtime_start"]).groupby("date").tail(1)
+    return last.set_index("date")["value"].dropna()
+
+
 def latest(obs: pd.DataFrame) -> pd.DataFrame:
     """Each observation's latest value (what FRED shows today); withdrawn observations left out."""
     last = obs.sort_values(["date", "realtime_start"]).groupby("date").tail(1)

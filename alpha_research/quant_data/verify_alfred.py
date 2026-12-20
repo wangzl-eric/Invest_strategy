@@ -51,6 +51,7 @@ from alpha_research.quant_data.pipelines.ingest_alfred import (
     ALFRED_ID,
     COLUMNS,
     SERIES,
+    as_of,
     first_release,
     latest,
     snapshot_sha256,
@@ -101,27 +102,13 @@ GOLDEN = [
 ]
 
 
-def as_of(obs: pd.DataFrame, when: pd.Timestamp) -> pd.Series:
-    """The series as published on ``when``: each date's last value with realtime_start <= when."""
-    v = obs[obs["realtime_start"] <= when]
-    return v.sort_values(["date", "realtime_start"]).groupby("date")["value"].last()
-
-
 def first_prints(obs: pd.DataFrame) -> pd.DataFrame:
     """First print of each observation, with the previous month as published on the same day."""
     f = first_release(obs).set_index("date")
-    prev = []
-    by_date = {
-        d: g.sort_values("realtime_start")
-        for d, g in obs.dropna(subset=["value"]).groupby("date")
-    }
-    for d, row in f.iterrows():
-        g = by_date.get(d - pd.offsets.MonthBegin(1))
-        if g is None:
-            prev.append(np.nan)
-            continue
-        g = g[g["realtime_start"] <= row["realtime_start"]]
-        prev.append(g["value"].iloc[-1] if len(g) else np.nan)
+    prev = [
+        as_of(obs, row["realtime_start"]).get(d - pd.offsets.MonthBegin(1), np.nan)
+        for d, row in f.iterrows()
+    ]
     f["previous_same_vintage"] = prev
     return f
 

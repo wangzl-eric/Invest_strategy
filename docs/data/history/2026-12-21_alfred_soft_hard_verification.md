@@ -9,7 +9,7 @@ Nothing here reads a survey or an activity series against a return.
    月度变化离散度的 18%–41%。ALFRED 有每一版的公布日期：就业、工业产出、开工从 1950 年代起，零售从 2001-06 起，
    耐用品订单从 1999-07 起。研究只用"那一天能看到的那一版"。
 2. **调查数据：密歇根消费者信心几乎不修订（3% 的月份改过，幅度 0.1%）。地区联储调查的季调版每年重估季节因子，
-   修订幅度 21%–32%；不季调版不修订（费城、达拉斯 0，纽约 0.03%）。** 建议研究用不季调版的 12 个月变化，
+   修订幅度为其月度变动离散度的 21%–32%（按水平离散度算是 14%–27%，达拉斯 4%）；不季调版不修订（费城、达拉斯 0，纽约 0.03%）。** 建议研究用不季调版的 12 个月变化，
    12 个月变化本身就去掉了季节。
 3. **地区联储调查的 ALFRED 版本只从 2014–2016 年开始。** 之前的历史只有一个版本。不季调版此后从未修订，
    所以把它当作当时就是这个数是合理的假设，但 2014 年之前无法验证。这一点需要你同意。
@@ -61,8 +61,12 @@ Free, from FRED's ALFRED archive (every vintage of each series, with the day it 
 (1) The first month from which every later month was first published after the series' first vintage: before it,
 the only value is the one in the first vintage, published years later. (2) Days from the reference month's first day
 to its first publication, for months published in real time. (3) Mean absolute difference between the first and the
-latest value, divided by the standard deviation of the measure (the level for a diffusion index, the monthly change
-in percent for the activity series); "share of months" is how many observations were ever revised.
+latest value, divided by the standard deviation of the measure's **month-to-month change**: the change of the index
+level for the surveys and Michigan, the change of the monthly percent change for the activity series (corrected
+2026-12-21 after G207: an earlier wording said "the level" for the surveys). Divided instead by the standard deviation
+of the level, the adjusted surveys' revisions are 0.14 (Philadelphia general activity), 0.19 (Philadelphia new orders),
+0.24 and 0.27 (Empire), 0.04 (Dallas), and still 0 for the unadjusted versions; G207 measured the same. "Share of
+months" is how many observations were ever revised.
 
 How to read the revision column: 0.38 for industrial production means the first print of a month's change is off its
 current value by 38% of a typical month's change. A rule fed the current values would see a cleaner economy than
@@ -106,9 +110,16 @@ Michigan's dates are the source's, not FRED's. FRED's notes say "At the request 
 delayed by 1 month", and FRED last updated the series on 2026-12-18 with November as its last month, yet ALFRED dates
 November's value 2026-11-20, the day the University of Michigan published its final November reading (vintage dates
 from FRED's API, 2026-12-21). So ALFRED records when the number became public, which is what a backtest needs; a live
-rule fed from FRED would see it about four weeks later and must take the reading from Michigan's own release. The
+rule fed from FRED would see it about four weeks later. **The live source chosen is FRED** (one vendor, already
+checked), so the EDA plan (§2d) counts Michigan's value as public 35 days after its ALFRED date, at the next month-end,
+not on Michigan's day. The
 April 2020 golden value confirms the date for one month (final 71.8, published by Michigan on 2020-04-24); earlier
 months could not be checked against Michigan's own calendar here.
+
+ALFRED's Dallas dates run one release late in 8 months (2018-08 to 2019-02 and 2021-05; found by G207, PR #390,
+against the Dallas Fed's own release of 2018-12-31): the Dallas Fed releases on the last Monday of the reference month,
+a Tuesday after a holiday. Late dates make the data staler, not earlier, so they cause no look-ahead; they are where
+the earlier proposed Dallas lag of 60 days came from.
 
 Delayed releases (first publication more than 75 days after month start, from 2001): the 2013 shutdown (housing
 starts for September and October 2013), the 2018-19 shutdown (housing starts and durable goods for December 2018) and
@@ -140,9 +151,10 @@ Nothing here was loosened. Each change fixed how the data were stored or read, a
 
 The study itself reads each value on its own ALFRED publication day. The lags in `pit.py` matter only for the
 latest-vintage path (`get_data`), which must never be used for the hard side in this study. Proposed: the largest
-publication day of 2016-03 to 2025-08 (114 months, after all real-time starts). UMCSENT 57 (on Michigan's own
-release days: FRED itself posts the value about four weeks later), the Philadelphia Fed
-26, the Empire State 17, the Dallas Fed 60, DGORDER 82. PAYEMS, INDPRO, RSAFS and HOUST are in `pit.py` already
+publication day of 2016-03 to 2025-08 (114 months, after all real-time starts). UMCSENT 92 (57 on Michigan's own
+release days, plus 35 because FRED, the live source, posts the value about four weeks later; changed after G207), the Philadelphia Fed
+26, the Empire State 17, the Dallas Fed 32 (its own calendar: the last Monday of the reference month, a Tuesday
+after a holiday, so by day 32 at the latest; ALFRED's late dates gave 60 and were corrected after G207), DGORDER 82. PAYEMS, INDPRO, RSAFS and HOUST are in `pit.py` already
 (38, 45, 45, 48); their measured maxima over the same months are 40, 48, 75 and 87, all four above the lags in `pit.py`
 lags. That is recorded here, not changed: a change to an existing lag is a separate decision.
 

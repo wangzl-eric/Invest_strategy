@@ -15,7 +15,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from alpha_research.quant_data.pipelines.ingest_alfred import first_release, latest
+from alpha_research.quant_data.pipelines.ingest_alfred import (
+    as_of,
+    first_release,
+    latest,
+)
 from alpha_research.quant_data.verify_alfred import check_series, real_time_from
 
 FIXTURE = (
@@ -87,3 +91,26 @@ def test_blank_after_blank_is_a_repeat():
 def test_real_time_from_first_vintage_rule():
     # every month in the fixture first appears in the series' first vintage or later ones: DGORDER 1992-02 in 1999
     assert real_time_from(_series("DGORDER")) is None
+
+
+@pytest.mark.unit
+def test_as_of_leaves_out_a_withdrawn_month():
+    # G207: DGORDER 1958-02 was published 1999-08-04 and withdrawn in the vintage of 2001-05-25
+    obs = _series("DGORDER")
+    feb58 = pd.Timestamp("1958-02-01")
+    assert as_of(obs, "2000-01-01").loc[feb58] == 12026.0
+    assert feb58 not in as_of(obs, "2002-01-01").index
+    assert (
+        as_of(obs, "2002-01-01").loc[pd.Timestamp("1992-02-01")] == 119188.0
+    )  # vintage of 2001-05-25
+
+
+@pytest.mark.unit
+def test_as_of_blank_then_filled():
+    obs = _series("INDPRO")
+    jan19 = pd.Timestamp("1919-01-01")
+    assert as_of(obs, "1927-06-01").loc[jan19] == 83.0
+    assert (
+        jan19 not in as_of(obs, "1929-01-01").index
+    )  # blank in the vintage of 1928-01-27
+    assert as_of(obs, "1932-01-01").loc[jan19] == 82.0

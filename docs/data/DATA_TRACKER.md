@@ -195,6 +195,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `ingest success` `fred/macro/alfred_us/native` — rows 87,128, sessions 1919-01-01 → 2026-12-01 ([ref](../../data_lake/clean/fred/macro/alfred_us/native/_ingest_manifest.json))
 - `verify WARN` `fred/macro/alfred_us/native` — published values 87,128, 16 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
 - `note` `fred/macro/alfred_us/native` — G206: verification WARN (16 series, FAIL 0, golden 9/9) for IDEA-106; not signed off, report for the owner; three runs of 2026-12-21 kept (run 1 FAIL from dropped empty values, fixed) ([ref](history/2026-12-21_alfred_soft_hard_verification.md))
+- `verify WARN` `fred/macro/alfred_us/native` — published values 87,128, 16 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
 
 ### 2026-12-19
 

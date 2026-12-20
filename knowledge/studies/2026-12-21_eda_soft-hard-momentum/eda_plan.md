@@ -57,7 +57,10 @@ only in P8 as a cross-check of the soft side. The seasonally adjusted surveys ar
 ### 2b. Construction
 
 At each month end $t$, from the vintage of each series that was public on day $t$ (ALFRED: the latest publication on or
-before $t$; a value not yet published does not exist):
+before $t$; a value not yet published does not exist; a value withdrawn by then does not exist either). The reader is
+`ingest_alfred.as_of(rows, t)` on the lake's ALFRED rows. **The hard side is read as first published from the ALFRED
+vintages only, never through `get_data`** or any reader of `fred/macro/global/native`, which serve today's revised
+values with a fixed lag. The day each value counts as public is fixed in §2d.
 
 1. Momentum $m_{i,t}$ of series $i$: its 12-month change (levels for the surveys, logs for activity), from its latest
    published month.
@@ -79,7 +82,29 @@ before $t$; a value not yet published does not exist):
 **Real-time window.** The hard side is in real time from 2001-06 (retail sales, the last series with vintages), so the
 first state is at month end 2001-06 and the first held month is 2001-07. Before their ALFRED start (2014-04, 2015-05)
 the regional surveys have a single vintage; the not seasonally adjusted versions have not been revised since, and the
-plan takes those values as known at the time. That assumption is the owner's to accept with the sign-off.
+plan takes those values as known at the time, on the day §2d fixes. That assumption is the owner's to accept with the
+sign-off.
+
+### 2d. The day a value counts as public (amended before any data run, G207; see §7)
+
+Decisions are taken at the close of the last trading day of each month, which is never before the 26th.
+
+| Series | From ALFRED's start | Before ALFRED's start | Source of the calendar |
+|---|---|---|---|
+| hard side (5 series) | its ALFRED publication day | (not needed: every hard series has vintages from 2001-06 on) | ALFRED |
+| Philadelphia Fed (2 items) | its ALFRED publication day (from 2015-04-16) | the month-end of the reference month itself. The survey is released on the third Thursday of the reference month, so on the 21st at the latest; that leaves at least five days to the decision | Philadelphia Fed, Manufacturing Business Outlook Survey page (release on the third Thursday; 8:30 a.m. since 2015-11-19, earlier at 10 a.m. or noon, the same day) |
+| Empire State (2 items) | its ALFRED publication day (from 2014-03-17) | the month-end of the reference month. Released around the 15th, the next business day when the 15th is a weekend or holiday, so by the 18th at the latest | New York Fed, Empire State Manufacturing Survey page and its release-schedule notices; in ALFRED's real-time months every first print fell on day 14-18 of the reference month |
+| Dallas Fed (P8 only) | its ALFRED publication day (from 2016-01-25); ALFRED dates run one release late in 8 months (2018-08 to 2019-02, 2021-05), which only makes them staler | the month-end of the month **after** the reference month. The survey is released on the last Monday of the reference month (a Tuesday after a holiday), which can fall on the month's last days; one month of lag is the conservative choice | Dallas Fed, Texas Manufacturing Outlook Survey release calendar |
+| Michigan sentiment | **FRED's posting, not Michigan's release** (see below): the first month-end at least 35 days after its ALFRED date | (not needed: real time from 1998-08) | FRED's series note ("delayed by 1 month at the request of the source"); one observed posting: November 2026, released by Michigan 2026-11-20, posted by FRED 2026-12-18 (28 days) |
+
+**Michigan's live source is FRED** (G207 hold 3). The study and any live rule read one vendor for this series, the one
+already ingested and checked; reading Michigan's own release would be a new source with its own check, and it is not
+chosen. ALFRED dates Michigan's value to Michigan's release day, which FRED posts about four weeks later, so the
+backtest must not use the ALFRED date. FRED's posting days are not stored anywhere we can read, so the plan fixes a
+conservative proxy: a value counts as public 35 days after its ALFRED date (28 days in the one posting observed), at the
+first month-end on or after that day. In 88% of months Michigan releases inside the reference month (G207's count), so
+its value enters one month later than the regional surveys. The grid's "without Michigan" cell (§2c) shows what that
+costs.
 
 ### 2c. Parameters and the sensitivity grid, named before any data
 
@@ -106,7 +131,8 @@ How the grid is read (DX155: overfitting is judged by sensitivity, in and out of
 
 `check` is the function name in `checks.py` (written after the sign-off, before any run); `tier` is `descriptive` or
 `predictive` (a predictive row is a P7 look, §5). Descriptive rows read to 2025-09-30; none reads a return of stocks or
-credit except the failure rows marked "returns, described", which describe 2022-2025-09 only after the looks are run.
+credit except three failure rows, which describe returns to 2021-12-31 only, after the looks are run. No stock or credit
+return after 2021-12-31 is read anywhere in this EDA (amended before any data run, G207; see §7).
 
 | check | link | implication | data and method | expected | refuted if | tier |
 |---|---|---|---|---|---|---|
@@ -119,10 +145,10 @@ credit except the failure rows marked "returns, described", which describe 2022-
 | P7-2 | returns | the credit sleeve earns less over bills in the month after the state is on | §5 | slope > 0 | slope ≤ 0 | predictive |
 | P7-3 | failure: old price news | the state is not a delayed price trend: the result holds in months where the 10-month price trend still says hold | §5 | slope > 0 | slope ≤ 0 | predictive |
 | `onset_after_price_fall` | failure:`equity_drawdown` | surveys fall because stocks fell: state onsets follow a stock drawdown | share of state onsets with SPY 10% or more below its high in the 3 months before | under half of onsets | most onsets follow a drawdown: the state repeats an old price move | descriptive |
-| `state_in_rebounds` | failure:`bear_rebound` | the cut misses the rebound from a bear market, when surveys are still weak | share of `bear_rebound` months with the state on; SPY return in those months, described after the looks | state on in under half of rebound months | state on in most rebound months | descriptive |
+| `state_in_rebounds` | failure:`bear_rebound` | the cut misses the rebound from a bear market, when surveys are still weak | share of `bear_rebound` months with the state on, to 2025-09; SPY return in those months to 2021-12-31 only, described after the looks | state on in under half of rebound months | state on in most rebound months | descriptive |
 | `state_in_inflation` | failure:`high_inflation` | an inflation surge depresses households while activity holds | months with CPI above 4%: state on with and without Michigan in the soft set | the state turns on mainly through Michigan in those months | the business surveys alone turn the state on as often as with Michigan: then inflation is not what drives it | descriptive |
-| `state_in_qe` | failure:`qe_expanding` | central-bank buying lifts stocks whatever the data say | share of `qe_expanding` months with the state on; returns there described after the looks | (describes the failure) | n/a: a description, not a test | descriptive |
-| `false_alarms` | failure: surveys fall for other reasons, not measurable | in 2022-2025 surveys were weak and activity steady; the cut then missed gains | months in the state from 2022-01 to 2025-09, what hard momentum did six months later; stock and credit returns in those months, described after the looks | the state's cost in those months is small next to its gain in 2001-2021 | (the size is read in the spec's holdout; here only described) | descriptive |
+| `state_in_qe` | failure:`qe_expanding` | central-bank buying lifts stocks whatever the data say | share of `qe_expanding` months with the state on, to 2025-09; returns there to 2021-12-31 only, described after the looks | (describes the failure) | n/a: a description, not a test | descriptive |
+| `false_alarms` | failure: surveys fall for other reasons, not measurable | in 2022-2025 surveys were weak and activity steady; the cut then missed gains | months in the state from 2022-01 to 2025-09 and what hard momentum did six months later. **No stock or credit return after 2021-12-31 is read here**: pairing the state with those returns is a look into the holdout (GL-8); its cost is read only in the spec's single run | in most of those state months hard momentum did not fall six months later (the false alarm the card expects) | (a description of the state and of activity, not of returns) | descriptive |
 
 ## 4. Standard panels
 
@@ -166,3 +192,20 @@ the result is reported for all three. No further look is added after a result.
 
 None of these reads a reserved window (`RESERVATIONS.yaml`: US stocks and Treasury yields are reserved 1970-1992; this
 study reads stocks from 2000-08).
+
+## 7. Amendments before any data run
+
+The plan was first committed in `1d2edf06` (2026-12-21 06:55 SGT), after the data were ingested and verified and before
+any check, panel or look ran: `checks.py` is still the template, the notebook is empty, no return has been read. The
+independent check G207 (researcher session spare-4, PR #390) held it on three points, and the amendments below were made
+in the commit that follows `602c291a`, still before any data run:
+
+1. §2b: a value withdrawn by day $t$ does not exist on day $t$; the reader is `ingest_alfred.as_of`, fixed so that it
+   no longer brings withdrawn values back (G207 hold 1); the hard side is read from ALFRED vintages only, never through
+   `get_data`.
+2. §3: the rows `state_in_rebounds`, `state_in_qe` and `false_alarms` read no stock or credit return after 2021-12-31
+   (G207 hold 2a). The state itself, with activity data and no return, is still described to 2025-09.
+3. §2d (new): the day each value counts as public, including survey values from before ALFRED's start, with the source
+   of each calendar (G207 hold 2b); and Michigan's live source, FRED, with a conservative posting rule (G207 hold 3).
+
+No parameter, grid cell, look or comparison was changed.
