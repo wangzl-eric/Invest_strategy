@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G202 (researcher session rf-team-g160-bond-state) — independent check of PR #383 (G200, seven late ledger rows): the rows are right, the database needs no correction; hold the command for five small holes; no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
@@ -4829,6 +4830,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   day's volatility, as the prior's 0.04 is. The 0.0217 beside it is a rank correlation and is not comparable. 39% and 0.1% stand. The page builders now keep the lead's box.
 - Status: [COMPLETE; waits for the owner's answers]
 
+
+### 2026-12-21 — RF-TEAM G202: independent check of PR #383, the seven late ledger rows (researcher session rf-team-g160-bond-state)
+- Lead goal G202. All seven rows match their committed record in time and number and were counted runs by the rule or plan of their day. The 83 older rows are unchanged, the 78 adjusted p-values reproduce, no recorded verdict moves.
+- Family: the six books belong with the books, not in a signal family; five rungs turned into p-values would have lowered the next curve test's bar from t 1.83 to 1.74. A book row counts for a later review only under the same strategy name.
+- Hold `signals ledger-late` for five small fixes: a movable commit, one run entered twice, verdict words, unchecked trial counts, a row left behind when the looks file cannot be written. No correction to the database.
+- Files: `docs/plans/2026-12-21_g202_check_g200.md` (new), this tracker. No code changed, no trial.
+- Status: COMPLETE (re-check after the author's fixes)
 
 ### 2026-12-21 — RF-TEAM G197: IDEA-105 read again inside the pysystemtrade sign-off (researcher session spare-4)
 - G163 and G178 used daily prices and data to 2011-05. The sign-off (DX120) allows weekly and monthly returns before 2010-06 only. Found by the researcher, decided by the lead: re-read, do not widen.
