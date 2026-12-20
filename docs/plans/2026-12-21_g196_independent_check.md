@@ -2,6 +2,10 @@
 
 2026-12-21, researcher session spare-4. Checked head: `a6bc2615`. A check may hold, never rewrite; nothing in PR 378 was changed.
 
+## The line fixed, at `f4b978af`, 2026-12-21: **clear**
+
+On a copy of the real ledger, IDEA-095's reason is now the card's holdout line (goal G138, one run, a trial: FAIL), not the run id. Nothing else on the page moved: table 1 still 9 trials and 50 looks in six weeks, 35 all time; `home check` OK. The change is 14 lines in `pipeline.py` and one test assertion. 095 has no Chinese reason, as before.
+
 ## Last look, at `d240c1bc`, 2026-12-21: **one line to fix**
 
 Built on a copy of the real ledger. Table 1 is unchanged: 9 trials and 50 looks in six weeks, 35 trials all time. `home check` OK. IDEA-047 now reads its two screens (ledger rows 5 and 6) in Chinese. The other cards whose text or reason changed since `0510e69c` (061, 073, 103, 105) show Chinese too.
