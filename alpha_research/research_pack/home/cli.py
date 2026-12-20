@@ -1,12 +1,14 @@
-"""``python -m alpha_research.research_pack home ...`` (G191)."""
+"""``python -m alpha_research.research_pack home ...`` (G191).
+
+The parser is built for every ``research_pack`` command, so the home modules load only when a ``home`` command runs: a
+fault in them cannot stop ``index`` or ``build``.
+"""
 
 from __future__ import annotations
 
 import sys
 from datetime import date, datetime
 from pathlib import Path
-
-from alpha_research.research_pack.home import bridge, charter, effort, pipeline
 
 
 def add_parser(sub) -> None:
@@ -33,7 +35,7 @@ def add_parser(sub) -> None:
     q.add_argument(
         "--kind",
         required=True,
-        choices=[k for k in effort.KINDS if k != "unclassified"],
+        choices=["research", "process", "data", "tooling"],
     )
     q.add_argument("--pr", type=int)
     q.add_argument("--card", action="append", default=[], help="IDEA-NNN, repeatable")
@@ -53,6 +55,8 @@ def add_parser(sub) -> None:
 
 
 def _check() -> int:
+    from alpha_research.research_pack.home import charter, pipeline
+
     root = Path(__file__).resolve().parents[3]
 
     def read(rel: str) -> str:
@@ -68,6 +72,8 @@ def _check() -> int:
 
 
 def _check_bridge() -> int:
+    from alpha_research.research_pack.home import bridge
+
     bad = 0
     for path, model in (
         (bridge.queue_path(), bridge.Queue),
@@ -80,7 +86,10 @@ def _check_bridge() -> int:
 
 
 def run(args) -> int:
-    today = datetime.now(effort.SGT).date()
+    from alpha_research.research_pack.home import bridge, charter
+    from alpha_research.research_pack.home.gitsrc import SGT
+
+    today = datetime.now(SGT).date()
     try:
         if args.home_cmd == "serve":
             from alpha_research.research_pack.home.server import serve

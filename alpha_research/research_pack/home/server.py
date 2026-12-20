@@ -29,7 +29,7 @@ DATA_DIRS = (
     "signal_runs",
 )  # what browser pages load
 REPO_PAGES = re.compile(
-    r"^(knowledge/studies|docs/data/history|docs/plans|alpha_research/research)/[^\\]+\.(html|png|svg|js|css|json)$"
+    r"^(knowledge/studies|docs/data/history|docs/plans|alpha_research/research)/[^\\\r\n]+\.(html|png|svg|js|css|json)"
 )
 _TOPIC = re.compile(r"^/topic/(IDEA-\d{3})(/family)?/?$")
 Reply = Tuple[int, str, bytes]
@@ -107,11 +107,14 @@ class App:
             return self._repo(path[len("/repo/") :])
         elif path.startswith("/reports/"):
             return self._file(self.reports, path[len("/reports/") :])
-        elif path.lstrip("/").split("/", 1)[0] in DATA_DIRS:
-            rel = path.lstrip("/")
-            return self._file(
-                self.data, rel + "index.html" if rel.endswith("/") else rel
-            )
+        else:
+            top, _, rel = path.lstrip("/").partition("/")
+            if (
+                top in DATA_DIRS
+            ):  # the file must be inside that folder, not only inside data/
+                if not rel or rel.endswith("/"):
+                    rel += "index.html"
+                return self._file(self.data / top, rel)
         return self._none()
 
     @staticmethod
@@ -128,7 +131,7 @@ class App:
 
     def _repo(self, rel: str) -> Reply:
         """A committed page or one of its assets, from ``origin/main``."""
-        if not REPO_PAGES.match(rel) or ".." in rel.split("/"):
+        if not REPO_PAGES.fullmatch(rel) or ".." in rel.split("/"):
             return self._none()
         spec = f"{self.home.src.sha()}:{rel}"
         blob = self.home.src.read([spec]).get(spec)

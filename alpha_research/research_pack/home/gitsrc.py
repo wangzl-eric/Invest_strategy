@@ -39,7 +39,7 @@ class GitSource:
 
     def _git(self, *args: str, data: Optional[bytes] = None) -> bytes:
         r = subprocess.run(
-            ["git", "-C", str(self.repo), *args],
+            ["git", "-C", str(self.repo), "-c", "core.quotepath=off", *args],
             input=data,
             capture_output=True,
             timeout=120,

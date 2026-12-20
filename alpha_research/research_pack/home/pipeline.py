@@ -405,7 +405,7 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
         )
     elif row.status == "graveyard" or (eda and eda.decision == "close"):
         said = (
-            re.sub(r"^[*`]*close[*`\s]*(\([^)]*\))?[\s.,—-]*", "", eda.decision_text)
+            re.sub(r"^[*`]*close[*`\s]*(\([^)]*\))?[\s.,:;—-]*", "", eda.decision_text)
             if eda
             else ""
         )
