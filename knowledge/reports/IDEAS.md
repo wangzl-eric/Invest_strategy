@@ -4252,15 +4252,15 @@ ETF module itself is never spliced into the test.
 <!-- edges -->
 *related:* [IDEA-102](#idea-102) the parent observation: the CTA's commodity sub-book against the base book's commodity module (G161 §2c) · [IDEA-096](#idea-096) the modular base book whose commodity module this would replace · [IDEA-053](#idea-053) commodity carry ranked on five ETFs, which failed: the same premium read without the futures curve
 *card:* tradable via `futures` · evidence `documented` · family `ts_momentum` · data `in_lake` · role `risk`
-*role:* 2026-12-19 · candidate form of the base book's commodity sleeve, unconfirmed (lead, G171): EDA strong on two vendors and periods (1994-2011 p 0.006; CME 2011-21 +2.36%/month in down months, the years the idea came from); the 2022+ holdout gives 5.8% power, needing about 10 years · [holdout plan](../studies/2026-12-19_eda_commodity-trend-carry/holdout_plan.md)
+*role:* 2026-12-21 · a source of return, unconfirmed, not a hedge candidate (G178), not queued; off the base-book v2 list (lead, 2026-12-21). Read inside the data sign-off (G197: monthly, to 2010-05), the gap to long-only in down months is +1.09%/month, p 0.033; without 2008 p 0.061; trend alone p 0.038 and 0.089. The earlier figures used data outside the sign-off ([re-read](../studies/2026-12-19_eda_commodity-trend-carry/signoff_reread.md)). The 2022+ holdout gives 5.8% power, needing about 10 years · [holdout plan](../studies/2026-12-19_eda_commodity-trend-carry/holdout_plan.md)
 *sketch:* the commodity roots of one vendor's futures, in three classes (energy, metals, agriculture), each class at equal risk and each root at equal risk inside its class. Two arms with the same roots, risk budget, costs and 10% ex-ante scaling:
 - **LO, long-only:** every forecast is fixed at +10, so each root is held long at constant risk. This is the futures form of the base book's module.
 - **TC, trend plus carry:** G161's combined forecast $F = 1.2\,(0.6\,F^{trend} + 0.4\,F^{carry})$, capped at ±20, long or short.
 
 The card is judged on $D = TC - LO$, by the rule in the EDA plan.
 *sandbox:* 2026-12-19 · `confirmation: holdout_only` (DX136) · data to 2021 only · goal G163
-*eda:* 2026-12-19 · [EDA plan](../studies/2026-12-19_eda_commodity-trend-carry/eda_plan.md) committed and pushed before any data run (G163). The rule runs on pysystemtrade alone, 1993-01..2011-05: data unread for this question, with 1970-1992 reserved for G127. A pass carried by 2008 alone is no pass. CME 2011-06..2021-12 is reported apart as the window G161 saw · run 2026-12-19: rule **passes** on both legs, TC − LO in the proxy's 82 down months +1.15%/month (p 0.006), +0.94% without 2008 (p 0.019), +1.35% on 1993-2005 (p 0.010); looks P7-1/2/3 t 2.48 / 2.14 / 3.15 (ledger 74-76); a hedge shape (LO's equity beta removed), not a premium: whole-window D +0.15%/month, max drawdown −12.5% vs −31.7% · [EDA](../studies/2026-12-19_eda_commodity-trend-carry/eda.md) · recommend spec, lead: spec in principle, test to be designed first (G171)
-*spec:* 2026-12-19 · [holdout plan](../studies/2026-12-19_eda_commodity-trend-carry/holdout_plan.md), one frozen run on CME settles 2022-01..2026-09, **not run** (G171): 5.8% chance to pass at half the EDA's effect, under the 10% line (DX130); over ten years of months would be needed. Lead, 2026-12-19: not run, 2022 onward stays closed for this card; the card stays open. On the list for the next base-book design (v2) as a candidate commodity sleeve, on the EDA's evidence, **unconfirmed**; not for G127, whose design is frozen (86e0398e) and already holds a trend sleeve
+*eda:* 2026-12-19 · [EDA plan](../studies/2026-12-19_eda_commodity-trend-carry/eda_plan.md) committed and pushed before any data run (G163). The rule runs on pysystemtrade alone, 1993-01..2011-05: data unread for this question, with 1970-1992 reserved for G127. A pass carried by 2008 alone is no pass. CME 2011-06..2021-12 is reported apart as the window G161 saw · run 2026-12-19: rule **passes** on both legs, TC − LO in the proxy's 82 down months +1.15%/month (p 0.006), +0.94% without 2008 (p 0.019), +1.35% on 1993-2005 (p 0.010); looks P7-1/2/3 t 2.48 / 2.14 / 3.15 (ledger 74-76); whole-window D +0.15%/month, max drawdown −12.5% vs −31.7% · **these p values, t values and drawdowns used data outside the sign-off** (daily prices, to 2011-05); re-read inside it (G197, 2026-12-21): p 0.033, without 2008 p 0.061, max drawdown −16.3% vs −29.8%; in the base-book proxy, LO to TC, Sharpe 1.16 to 1.17 and drawdown −17.4% to −15.3% · no hedge shape was seen: TC beat long-only mostly by earning more in every month (G178) · [EDA](../studies/2026-12-19_eda_commodity-trend-carry/eda.md) · recommend spec, lead: spec in principle, test to be designed first (G171)
+*spec:* 2026-12-19 · [holdout plan](../studies/2026-12-19_eda_commodity-trend-carry/holdout_plan.md), one frozen run on CME settles 2022-01..2026-09, **not run** (G171): 5.8% chance to pass at half the EDA's effect, under the 10% line (DX130); over ten years of months would be needed. Lead, 2026-12-19: not run, 2022 onward stays closed for this card; the card stays open. Off the base-book v2 list (lead, 2026-12-21, G197), **unconfirmed**; not for G127, whose design is frozen (86e0398e) and already holds a trend sleeve
 
 **Statement.** A long-only commodity sleeve earns the average roll yield plus spot drift. In years of contango, such as
 2014-2020, that is negative: the holder pays the roll, and falls with every supply glut. A sleeve that follows each
@@ -4315,7 +4315,7 @@ and earn the premia the long-only sleeve gives away.
 *related:* [IDEA-044](#idea-044) the opposite prescription for a neighbouring state: a sentiment extreme that growth does not confirm is faded there, and cut on here · [IDEA-031](#idea-031) direction of travel instead of level, the form this state takes · [IDEA-086](#idea-086) the price-trend gate on the stock leg, which this state must add to · [IDEA-096](#idea-096) the base book whose stock and credit sleeves it would size
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `reachable` · role `conditioner`
 *sketch:* each month end, average the standardised 12-month momentum of free US surveys (Michigan sentiment, Philadelphia and New York Fed) and of activity data (payrolls, industrial production, retail sales, housing starts, durable goods), using only what was published by then → surveys below activity: hold half the stock and credit exposure next month, otherwise all of it
-*triage:* 2026-12-20 (researcher session rf-team-g162-credit-hedge; before any data) · **not selected: the idea stays a card; an EDA is not recommended now** (reason under Power) · blocked by: dataset: all survey series (none in the lake), durable goods orders, and the first-published values of every series (the lake keeps the latest revision only); a new dataset needs the owner's sign-off before an EDA · **Live source:** free and still published on 2026-12-20 for the series in the data table; ISM, the Conference Board and Citi's indexes are not free
+*triage:* 2026-12-20 (researcher session rf-team-g162-credit-hedge; before any data) · **not selected; the EDA plan is not started.** Before an EDA only the economic case counts (DX165, 2026-12-21): it is written below and the lead judges it · blocked by: dataset: all survey series (none in the lake), durable goods orders, and the first-published values of every series (the lake keeps the latest revision only); a new dataset needs the owner's sign-off before an EDA · **Live source:** free and still published on 2026-12-20 for the series in the data table; ISM, the Conference Board and Citi's indexes are not free
 
 **Statement.** Firms and households report a change in business before it shows in output, jobs and sales. When surveys are losing momentum relative to activity data, the bad news is already being reported but is not yet in the numbers most investors wait for. If stocks and credit are still priced on the activity data, they should earn less than usual until the two agree again. A book that holds less of them in those months should then earn more per unit of risk.
 
@@ -4371,40 +4371,12 @@ and earn the premia the long-only sleeve gives away.
 - **Not on FRED:** ISM (all 22 series [removed on 2016-06-24](https://fred.stlouisfed.org/news/2016/06/institute-for-supply-management-data-to-be-removed-from-fred)), the Conference Board, the Richmond and Kansas City Fed composites and the small-business survey (none found by search).
 - **What the rebuild cannot match in Citi's indexes:** their list of series, their weights, their standardisation, the ISM and Conference Board inputs, and the values as they stood at the time. No public method document was found. That each release is compared with its own one-year average is from memory and unverified. A failure of the rebuild would therefore not refute the book, and a pass would not confirm it.
 
-**Power, worked out before any data.** By formula only (DX161): no simulation, no resampling, no return series read.
+**The economic case, before any data (DX165: a judgement, no number).**
 
-*How many cases.* Both sides are measured against their own past, so by construction surveys are below activity in about half of all months. A series minus its own 12-month average has a month-to-month correlation near 0.87 if it moves like a random walk, and near 0.70 with one fifth noise. A normal series with correlation $\rho$ crosses zero $\arccos(\rho)/\pi$ times a month (Rice's formula). That gives **about 28 to 44 spells of four to six months** from 1993-03 to 2021-12. Only three of them can contain a recession (2001, 2007-09, 2020), and those three carry most of what the rule could save.
-
-*What the test can see.* The gate compares the book with the cut against the uncut book at the same volatility. With $k = 1/\sqrt{(1-f)+f(1-c)^2}$, $a = k-1$ and $b = k(1-c)-1$:
-
-$$t = \sqrt{n}\ \frac{(1-f)\ a\ \mu_0 + f\ b\ \mu_1}{\sigma\sqrt{(1-f)\ a^2 + f\ b^2}}$$
-
-| Symbol | Read as | Meaning | Unit | Value used |
-|---|---|---|---|---|
-| $n$ | n | length of the sample | years | 28.8 for 1993-03 to 2021-12 |
-| $f$ | f | share of months in the state | fraction | 0.5 |
-| $c$ | c | part of the exposure cut in the state | fraction | 0.5 |
-| $\mu_0$, $\mu_1$ | mu nought, mu one | return over bills outside and inside the state | % a year | 9 and 3 for a gap of 6, average 6 |
-| $\sigma$ | sigma | volatility of the risky asset, the same in both states | % a year | 15 |
-| $k$ | k | scaling that brings both books to the same volatility | number | 1.26 |
-| $a$, $b$ | a, b | extra exposure outside and inside the state after scaling | number | 0.26 and −0.37 |
-| $\rho$ | rho | correlation of the gap from one month to the next | number | 0.87 |
-
-The gap $\mu_0-\mu_1$ is what the idea has to deliver. Cutting half needs a gap of 1.9% a year just to break even, and cutting everything needs 5.0%, because the cut gives up the premium. The chance to pass is the chance that $t$ clears 1.50 (the 0.067 line with no other test in the family) or 2.01 (the first line when it is the third test in its family). It is an upper bound: costs, revisions and fat tails are left out.
-
-| Window | What it is | Gap 3% | Gap 6% | Gap 12% | Gap needed for 10% |
-|---|---|:--:|:--:|:--:|:--:|
-| 1993-03 to 2021-12 | all five activity series, revised | 9% / 3% | 22% / 10% | 61% / 41% | 3.2% / 6.1% |
-| 2001-07 to 2021-12 | first-published activity data | 9% / 3% | 19% / 8% | 50% / 30% | 3.4% / 6.8% |
-| 2006-08 to 2021-12 | the ETFs of the base book | 9% / 3% | 16% / 7% | 42% / 24% | 3.6% / 7.6% |
-| **2022-01 to 2025-09** | **after the training years** | 8% / 3% | **11% / 4%** | 20% / 9% | 5.4% / 13.3% |
-
-Cut half, $f = 0.5$. First number: alone in its family. Second: third test in its family. A gap of 12% means stocks earn **nothing** over bills in half of all months; 6% means they earn a third of what they earn outside.
-
-- **Can it reach the 10% line (DX130)? Only just, and only where a pass would not count.** On the training years a gap of 6% gives 22% at best and 10% in a family of three. The book's authors have already looked at those years, so a pass there is description.
-- **On the years after 2021 it cannot, in any case we find plausible.** A gap of 6% gives 11% alone and 4% in a family of three, against 7% and 2% for a rule that only breaks even. Seeing a 6% gap half the time takes about 125 years at this volatility.
-- **If the state is rarer** (one month in four) the numbers are the same or lower.
-- **Do not use the mean return in crisis months as the main measure.** At equal volatility a rule that cuts to cash at random half the time still holds less stock, so it looks better in crisis months without knowing anything (about $t$ 2 in 35 months, by the same algebra). Use the Sharpe difference above.
+- *For:* the timing is real. Surveys for a month are out before that month's jobs and output, and a manager answering one already knows the order book. Investors have a sound reason to wait, because surveys are often wrong, and waiting is what would leave prices late.
+- *Against:* nobody is forced to trade, the data are free and watched, and the state this card acts on, weak surveys with activity still firm, is the one the San Francisco Fed paper finds to be mostly false alarms. For household surveys the published sign is the opposite.
+- *What it costs to be wrong:* both sides are measured against their own past, so surveys sit below activity in roughly half of all months. Half the exposure is then cut half of the time, and the premium given up has to be earned back in the spells that do turn into a downturn. Only three recessions fall between 1993 and 2021 (2001, 2007-09, 2020).
+- *Reading:* the story makes sense but is thin. Its strongest form is the business surveys, where managers report their own orders; its weakest is household sentiment. An EDA should therefore start with links 1 and 2 below, which need no returns, and go on to returns only if surveys do lead in real time.
 
 **Sketch of the EDA's implication table (not run, not a plan).**
 
@@ -4412,14 +4384,14 @@ Cut half, $f = 0.5$. First number: alone in its family. Second: third test in it
 |---|---|---|
 | 1. Surveys lead | the gap today predicts activity momentum one to six months ahead, beyond activity's own past | it adds nothing, or activity leads surveys |
 | 2. Early in real time | on publication dates the survey side moves first, with first-published values | the lead disappears once revisions are removed |
-| 3. Returns | stocks and credit earn less over bills while the gap is open, by more than the break-even gap of 1.9% | the difference is zero or positive. Counted look, training years only |
+| 3. Returns | stocks and credit earn less over bills while the gap is open, by enough to pay for the premium given up in the other months | the difference is zero or positive. Counted look, training years only |
 | 4. Not old price news | link 3 holds among months with the same 10-month price trend | it vanishes once the trend is known: then it is IDEA-086 with a delay |
 | 5. The gap itself matters | returns are lower when surveys are weak **and** activity is not, than when both are weak | both weak is the worse state: then plain weak growth is the signal and the gap is noise |
 | 6. Right assets | cyclical stocks and high yield suffer more than defensive stocks, and Treasuries do not | every asset moves alike |
 | 7. Not the sentiment effect | the result holds without Michigan sentiment, on the business surveys alone | deep lows in surveys are followed by high returns, as the household studies say |
 | 8. Failures | in 2025, and in any spell where activity never followed, the loss from the cut is small | one or two such spells use up the gain from all the others. Data after 2021 only describe, to 2025-09-30 |
 
-**What would bring it back.** One of: the book's dates and numbers, or Connell (2025), showing a gap well above 6% a year; a published test of the gap on returns; or a panel of several countries with the same rule, which is the only way to add independent cases without waiting decades. Countries share recessions, so ten of them are far fewer than ten samples.
+**What would strengthen the case.** One of: the book's dates and numbers, or Connell (2025), showing what the gap earned; a published test of the gap on returns; or a panel of several countries with the same rule, which is the only way to add independent cases without waiting decades. Countries share recessions, so ten of them are far fewer than ten samples.
 
 **To test later.**
 1. Links 1 and 2 alone, as a data question with no returns, if the survey series are brought into the lake for another reason.
