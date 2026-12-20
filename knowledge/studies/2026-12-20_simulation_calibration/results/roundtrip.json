@@ -1,0 +1,245 @@
+{
+ "made": "2026-12-20T18:12:31+08:00",
+ "from": "1994-01-21",
+ "to": "2021-12-31",
+ "weeks": 1459,
+ "months": 336,
+ "down_months": 123,
+ "deepest_fall_of_the_mix": -0.28878344864173655,
+ "real": {
+  "trend": {
+   "sharpe": 0.700114230045798,
+   "down_month_mean": -0.0013974479277178609,
+   "in_the_deepest_fall": 0.12731962295975532,
+   "max_drawdown": -0.153000378260937
+  },
+  "always long": {
+   "sharpe": 0.9449937437976235,
+   "down_month_mean": -0.00831334251322893,
+   "in_the_deepest_fall": -0.03567356659997297,
+   "max_drawdown": -0.12915379035802274
+  }
+ },
+ "fakes": {
+  "trend": {
+   "made-up markets": {
+    "sharpe": {
+     "mean": 0.4088504722281219,
+     "share_at_or_above_real": 0.081
+    },
+    "down_month_mean": {
+     "mean": -0.0026340864268247924,
+     "share_at_or_above_real": 0.2455
+    },
+    "in_the_deepest_fall": {
+     "mean": 0.02695581510187325,
+     "share_at_or_above_real": 0.1475
+    },
+    "max_drawdown": {
+     "mean": -0.2104798992747526,
+     "share_at_or_above_real": 0.2005
+    }
+   },
+   "real weeks, blocks of 4": {
+    "sharpe": {
+     "mean": 0.465010412595776,
+     "share_at_or_above_real": 0.155
+    },
+    "down_month_mean": {
+     "mean": -0.0036870419248172617,
+     "share_at_or_above_real": 0.133
+    },
+    "in_the_deepest_fall": {
+     "mean": -0.0024062916984878475,
+     "share_at_or_above_real": 0.1275
+    },
+    "max_drawdown": {
+     "mean": -0.2202980395599862,
+     "share_at_or_above_real": 0.1745
+    }
+   },
+   "real weeks, blocks of 13": {
+    "sharpe": {
+     "mean": 0.498292320693101,
+     "share_at_or_above_real": 0.1835
+    },
+    "down_month_mean": {
+     "mean": -0.003655739750135772,
+     "share_at_or_above_real": 0.1685
+    },
+    "in_the_deepest_fall": {
+     "mean": 0.023378208571054528,
+     "share_at_or_above_real": 0.1755
+    },
+    "max_drawdown": {
+     "mean": -0.21258517931943946,
+     "share_at_or_above_real": 0.202
+    }
+   },
+   "real weeks, blocks of 26": {
+    "sharpe": {
+     "mean": 0.547344902950895,
+     "share_at_or_above_real": 0.2515
+    },
+    "down_month_mean": {
+     "mean": -0.0032807747655503195,
+     "share_at_or_above_real": 0.215
+    },
+    "in_the_deepest_fall": {
+     "mean": 0.0330283172203266,
+     "share_at_or_above_real": 0.2015
+    },
+    "max_drawdown": {
+     "mean": -0.20891109260242924,
+     "share_at_or_above_real": 0.2235
+    }
+   },
+   "real weeks, blocks of 52": {
+    "sharpe": {
+     "mean": 0.629416157022119,
+     "share_at_or_above_real": 0.3795
+    },
+    "down_month_mean": {
+     "mean": -0.0024142818942096502,
+     "share_at_or_above_real": 0.335
+    },
+    "in_the_deepest_fall": {
+     "mean": 0.057307820681635174,
+     "share_at_or_above_real": 0.25
+    },
+    "max_drawdown": {
+     "mean": -0.190608360992133,
+     "share_at_or_above_real": 0.308
+    }
+   },
+   "its own months, blocks of 6": {
+    "sharpe": {
+     "mean": 0.7058770943391758,
+     "share_at_or_above_real": 0.512
+    },
+    "down_month_mean": {
+     "mean": -0.001340646271766042,
+     "share_at_or_above_real": 0.511
+    },
+    "in_the_deepest_fall": {
+     "mean": 0.07952367927513511,
+     "share_at_or_above_real": 0.2385
+    },
+    "max_drawdown": {
+     "mean": -0.1542767246105954,
+     "share_at_or_above_real": 0.5645
+    }
+   }
+  },
+  "always long": {
+   "made-up markets": {
+    "sharpe": {
+     "mean": 0.9418925714736216,
+     "share_at_or_above_real": 0.4945
+    },
+    "down_month_mean": {
+     "mean": -0.007461646512620492,
+     "share_at_or_above_real": 0.7775
+    },
+    "in_the_deepest_fall": {
+     "mean": -0.05751991233264986,
+     "share_at_or_above_real": 0.313
+    },
+    "max_drawdown": {
+     "mean": -0.1151560302816317,
+     "share_at_or_above_real": 0.719
+    }
+   },
+   "real weeks, blocks of 4": {
+    "sharpe": {
+     "mean": 0.949496958419687,
+     "share_at_or_above_real": 0.513
+    },
+    "down_month_mean": {
+     "mean": -0.008116883254197458,
+     "share_at_or_above_real": 0.5585
+    },
+    "in_the_deepest_fall": {
+     "mean": -0.09366431102472829,
+     "share_at_or_above_real": 0.185
+    },
+    "max_drawdown": {
+     "mean": -0.14554776357052565,
+     "share_at_or_above_real": 0.4085
+    }
+   },
+   "real weeks, blocks of 13": {
+    "sharpe": {
+     "mean": 0.9481119484176509,
+     "share_at_or_above_real": 0.5035
+    },
+    "down_month_mean": {
+     "mean": -0.008385454485761263,
+     "share_at_or_above_real": 0.49
+    },
+    "in_the_deepest_fall": {
+     "mean": -0.09526885547715773,
+     "share_at_or_above_real": 0.208
+    },
+    "max_drawdown": {
+     "mean": -0.1528412483683439,
+     "share_at_or_above_real": 0.347
+    }
+   },
+   "real weeks, blocks of 26": {
+    "sharpe": {
+     "mean": 0.9484217102611452,
+     "share_at_or_above_real": 0.4895
+    },
+    "down_month_mean": {
+     "mean": -0.008445257510479543,
+     "share_at_or_above_real": 0.472
+    },
+    "in_the_deepest_fall": {
+     "mean": -0.09879804016834517,
+     "share_at_or_above_real": 0.206
+    },
+    "max_drawdown": {
+     "mean": -0.15973218567073194,
+     "share_at_or_above_real": 0.289
+    }
+   },
+   "real weeks, blocks of 52": {
+    "sharpe": {
+     "mean": 0.9484326326276221,
+     "share_at_or_above_real": 0.5025
+    },
+    "down_month_mean": {
+     "mean": -0.00849661912969685,
+     "share_at_or_above_real": 0.473
+    },
+    "in_the_deepest_fall": {
+     "mean": -0.08236241990818784,
+     "share_at_or_above_real": 0.246
+    },
+    "max_drawdown": {
+     "mean": -0.15702450791356773,
+     "share_at_or_above_real": 0.282
+    }
+   },
+   "its own months, blocks of 6": {
+    "sharpe": {
+     "mean": 0.9476558308805793,
+     "share_at_or_above_real": 0.498
+    },
+    "down_month_mean": {
+     "mean": -0.008319274413820486,
+     "share_at_or_above_real": 0.4855
+    },
+    "in_the_deepest_fall": {
+     "mean": -0.06437359968938935,
+     "share_at_or_above_real": 0.2975
+    },
+    "max_drawdown": {
+     "mean": -0.1359515511146078,
+     "share_at_or_above_real": 0.496
+    }
+   }
+  }
+ }
+}
