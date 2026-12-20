@@ -212,7 +212,9 @@ The scoreboard also shows 0 trials for the week of 2026-12-14, when six runs cal
 
 The trial count behind a book's deflated Sharpe is the larger of two numbers: what its manifest declares, and how many
 specs are recorded under the same strategy name. Two kinds of run fall outside both. Runs of the same book under another
-name are never added up: G138's and G144's six runs count for no `base_book` review. And the screened specs of each signal
+name are never added up: G138's and G144's six runs count for no `base_book` review. G202 measured it: with the six rows in,
+`modular_base_book_v2` would start at 6 trials and `best_book_v2` at 2, but `base_book_v2` still at 1, so it must declare
+them in its manifest. And the screened specs of each signal
 family a book uses are not added either, although GL-3 and the config key `rigor.n_trials_rule` say they are; no code reads
 that key. So the count is only as honest as the number a person types, and the review cannot tell when it is too low. A fix
 needs a way to say which runs belong together, such as a `trial_family` field in the manifest, and either code for GL-3's
@@ -227,3 +229,7 @@ The counts of table 2 were quoted, not recomputed.
 ```bash
 PYTHONPATH=. python docs/plans/2026-12-21_g199_unrecorded_trials.py --db ibkr_analytics.db --runs data/backtest_runs
 ```
+
+Since goal G200 the ledger holds these rows and the late fields exist. The script leaves the late rows out, so its numbers stay
+the same. Only its test on a scratch copy (section 5) reads differently: the late fields are accepted, and the check on IDEA-071
+now expects the row.

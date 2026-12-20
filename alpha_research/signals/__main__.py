@@ -4,6 +4,7 @@
     python -m alpha_research.signals condition <condition.yaml> [--clock] [--no-ledger] [--writeback]
     python -m alpha_research.signals list                 # registered features and signals
     python -m alpha_research.signals ledger [--family F]  # screen history
+    python -m alpha_research.signals ledger-late <entries.json> [--write]  # a run that never got its row (G200)
     python -m alpha_research.signals failtest <spec> [--run RUN]  # thesis fail conditions vs data (DX16)
     python -m alpha_research.signals precheck write <spec> --findings F.json [--checker-session ID]
     python -m alpha_research.signals precheck show <spec>  # does precheck.json clear the spec now?
@@ -103,6 +104,19 @@ def main(argv=None) -> int:
     sub.add_parser("list", help="registered features and signals")
     lg = sub.add_parser("ledger", help="screen history")
     lg.add_argument("--family")
+    ll = sub.add_parser(
+        "ledger-late",
+        help="enter runs that never got a ledger row, from their committed record (G200)",
+    )
+    ll.add_argument(
+        "entries", help="JSON entries file (alpha_research/signals/late.py)"
+    )
+    ll.add_argument(
+        "--write",
+        action="store_true",
+        help="record the rows (default: check them and show them; no row is written, though a "
+        "ledger from before G200 gains its three empty columns)",
+    )
     args = parser.parse_args(argv)
 
     if args.cmd in ("screen", "condition") and not args.no_ledger:
@@ -148,6 +162,8 @@ def main(argv=None) -> int:
         return _diagnose_cmd(args)
     if args.cmd == "clock-rerun":
         return _clock_rerun_cmd(args)
+    if args.cmd == "ledger-late":
+        return _ledger_late_cmd(args)
     if args.cmd == "list":
         from alpha_research.signals.registry import features, signals
 
@@ -168,6 +184,10 @@ def main(argv=None) -> int:
         "verdict",
     ]
     print("no screens recorded" if df.empty else df[cols].to_string(index=False))
+    for r in [] if df.empty else df[df["recorded_late"].eq(True)].itertuples():
+        print(
+            f"row {r.id} {r.signal_id}: recorded late, ran {r.ran_at} ({r.source_ref})"
+        )
     return 0
 
 
@@ -175,6 +195,33 @@ def _signal_ledger():
     from alpha_research.signals.ledger import SignalLedger
 
     return SignalLedger()
+
+
+def _ledger_late_cmd(args) -> int:
+    from alpha_research.signals.late import (
+        LateEntryRefused,
+        describe,
+        late_entries,
+        load_entries,
+    )
+    from core.database import SessionLocal, init_db
+
+    init_db()
+    session = SessionLocal()
+    try:
+        done = late_entries(load_entries(args.entries), session, write=args.write)
+    except LateEntryRefused as exc:
+        raise SystemExit(f"refused, nothing written:\n{exc}")
+    finally:
+        session.close()
+    for d in done:
+        print(describe(d))
+    print(
+        f"{len(done)} rows written"
+        if args.write
+        else f"{len(done)} rows checked, nothing written (add --write)"
+    )
+    return 0
 
 
 def _note_dry_run(result) -> None:
