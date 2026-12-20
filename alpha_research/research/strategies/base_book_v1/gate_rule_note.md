@@ -3,10 +3,12 @@
 first draft's 0.30 (t -0.27) could not be reproduced. No reading below changes. -->
 <!-- 2026-12-13: three corrections, made after the owner chose reading A (DX117) and listed at the top; the 60/40 now
 bears the book's costs (its Sharpe 0.602 -> 0.599, its return over cash at the 10% line 1.95% -> 1.94%). -->
+<!-- 2026-12-13, later: reading A is withdrawn (DX135). Nothing else in this note changes. -->
 # A book-level gate rule: what it could say (for the owner; proposal only, the rule is the owner's decision)
 
-**Where this stands (2026-12-13).** The owner chose reading A on 2026-12-12 (DX117). It is drafted as review rule set 3
-in goal G108, a config PR that waits for the owner's word, and it is not in force. `base_book_v1` has not been run.
+**Where this stands (2026-12-13): withdrawn.** The owner chose reading A on 2026-12-12 (DX117) and took it back on 2026-12-13
+in favour of one standard for every new idea (DX135). It was never in force: its config PR (279, goal G108) is closed
+unmerged. `base_book_v1` has not been run. The note stays as the record of the question.
 
 **Three corrections, found after that choice.** None changes how the recorded book reads under A: it fails line 3.
 
@@ -17,7 +19,7 @@ in goal G108, a config PR that waits for the owner's word, and it is not in forc
    as about half the 60/40's beta of 0.54, which the 60/40 has at 10.8% volatility. At the proposal's 2.1% volatility no
    book can have a beta above 0.11. Line 3 reads the total return, and cash paid 0.15% a month in those months. Read at
    the 60/40's volatility and over cash, neither line depends on the book's size: the recorded book then has a beta of
-   0.07 (holds) and -0.41% (fails). The G108 pull request puts that version to the owner.
+   0.07 (holds) and -0.41% (fails). The G108 pull request put that version to the owner; it is closed.
 3. **"Cannot pass in twenty years" was too strong.** Under rule set 2, with the 13 trials of `base_book_v1`, a book whose
    true Sharpe is 0.5 passes DSR about nine times in a hundred. Almost never, not never.
 
@@ -95,8 +97,8 @@ drawdown, tail), ties Calmar and loses Sharpe narrowly: **fail**.
 ## What this needs from the owner
 
 1. Whether a base book is judged by a book rule at all, or stays under rule set 2. A new rule is a new set in
-   `factory_config.yaml`, owner-only and frozen once written. *Chosen 2026-12-12: a book rule (DX117). Open since
-   2026-12-12 20:27: whether the owner's "one standard" (DX126) takes that back.*
+   `factory_config.yaml`, owner-only and frozen once written. *Chosen 2026-12-12: a book rule (DX117). Taken
+   back on 2026-12-13 (DX135): one standard for every new idea.*
 2. Which reading: A, B or C. *Chosen: A.*
 3. The evidence tier, `documented` or `novel`. `documented` moves the DSR gate from 0.95 to 0.80, and it needs paper
    notes for at least two independent studies of each premium. The missing ones are the risk-parity and century

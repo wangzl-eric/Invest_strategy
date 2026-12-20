@@ -16,6 +16,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+import pandas as pd
+
 from alpha_research.quant_data.connectors.local_files import sha256_file
 from alpha_research.quant_data.paths import DataLakeConfig, dataset_root
 from alpha_research.quant_data.qconfig import QuantDataSettings
@@ -145,6 +147,22 @@ def rows_match(checks: Checks, manifest: dict[str, Any], table: str, rows: int) 
         PASS if want == rows else FAIL,
         {"clean": rows, "manifest": want},
     )
+
+
+def fred_series(settings: QuantDataSettings, series_id: str) -> pd.Series:
+    """One FRED series from our lake by observation date, read-only; empty when the lake does not have it."""
+    from alpha_research.quant_data.pipelines.ingest_fred import FRED_ID
+
+    lake = DataLakeConfig(root=Path(settings.data_lake_root))
+    path = (
+        dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=FRED_ID)
+        / f"series_id={series_id}"
+        / "part-000.parquet"
+    )
+    if not path.exists():
+        return pd.Series(dtype="float64")
+    obs = pd.read_parquet(path, columns=["date", "value"])
+    return obs.set_index("date")["value"].sort_index().dropna()
 
 
 def default_out(dataset: str, run_date: str) -> Path:

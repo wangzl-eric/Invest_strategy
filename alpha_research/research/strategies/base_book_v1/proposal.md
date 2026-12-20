@@ -9,6 +9,9 @@ from memory in section 5 replaced by the papers' figures. No component, paramete
 against a line of 10%, so the review is not run. The trial count is 29 (section 6), the review reads to 2025-09-30, and
 section 3 says what dropping the trend gate cost on our years. The runner's cash rate is repaired (one line, found by
 session etf-pairs-rv before any run; section 8, "Two repairs"). No component, parameter or target changes. -->
+<!-- 2026-12-13 (G127): section 8 says that the chances it quotes for 1970 to 1992 leave out the alpha check, the hardest
+one, and points to the plan for those years (base_book_1970_1992/plan.md). No component, parameter or target changes. -->
+<!-- 2026-12-13 (DX135): rule A is withdrawn; on 1970 to 1992 the count starts at 1 with one run only (section 8). -->
 # base_book_v1 — documented premia in one book (proposal)
 
 **Status: proposal, draft manifest and runner; this spec has not been run, and as drafted it should not be.** Its written
@@ -211,8 +214,8 @@ To that I will add the four measures, read from the run's daily returns exactly 
 - tail: every SPY drawdown of 10% or more, skew, SPY beta, and the 60/40's worst-decile months.
 
 Under rule set 2 the likely verdict is a gate failure on DSR or minimum backtest length, for the reason in section 2.
-That is why the owner note proposes a book-level rule. The review is a counted trial and is not run here. It waits for a
-written pass probability of at least 10% under the rule that will judge it (DX126; 20% until DX130, 2026-12-13). Section 8
+That is why the owner note proposed a book-level rule. The owner chose one (rule A, DX117) and withdrew it on 2026-12-13
+(DX135). The review is a counted trial and is not run here. It waits for a written pass probability of at least 10% under the rule that will judge it (DX126; 20% until DX130, 2026-12-13). Section 8
 is that calculation, and the answer is no.
 
 ## 8. The pass probability, written before any run (DX126)
@@ -230,10 +233,10 @@ Interactive page, in Chinese: [`prior/prior.html`](prior/prior.html). Script and
 | rule that would judge it | asks | the parts give | chance to pass |
 |---|---|---|---|
 | **today's review, novel, 29 trials (as drafted)** | Sharpe 0.88 | 0.44 ± 0.10 | **under 0.1%** |
-| the review with DX131's length rule (rule set 4, PR 287, not merged), documented, 29 trials | Sharpe 0.70 | same | at most 0.4% |
+| the review with DX131's length rule (rule set 4, current since 2026-12-13), documented, 29 trials | Sharpe 0.70 | same | at most 0.4% |
 | the same, documented, 13 trials | Sharpe 0.62 | same | at most 0.4% (4% before the 2022 check) |
 | one standard (proposal of G121), documented, 29 trials | alpha t 2.5 over equal weight, SPY and IEF | 0.8 | 0.8% |
-| rule A (DX117, its config PR not merged) | no loss in the 60/40's worst tenth of months | -0.5% a month | about 0 |
+| rule A (DX117, withdrawn on 2026-12-13, DX135) | no loss in the 60/40's worst tenth of months | -0.5% a month | about 0 |
 
 **How it is worked out.** Two questions sound alike.
 
@@ -282,14 +285,19 @@ documented tier:
 The review's own functions, run on 3,000 simulated samples of 23 years, say the same: 57%, 73% and 85% with one trial
 counted, 7%, 16% and 28% with 29 ([`check_untouched_years.py`](prior/check_untouched_years.py)).
 
+**These chances leave out the hardest check (added 2026-12-13, goal G127).** The review also asks the book to beat stocks and
+an equal-weight mix of its own markets (alpha t at least 1.96). With that check in, the frozen simplified book passes 38% of
+the time counted from 1 and 24% from 29 if the papers' numbers hold in full, and 12% and 5% if three quarters of them
+do. Plan, design and simulation: [`base_book_1970_1992/plan.md`](../base_book_1970_1992/plan.md). Not run.
+
 The years 1993 to 2005 are partly used. Three screens and the tail-hedge studies read SPY from 1993, other screens read
 country ETFs from 1996, the remaining stock ETFs from their listings and Treasury ETFs from 2002. No book of this kind was
 tried there, so those years can be shown beside the verdict but not called unseen. With them the sample is 35 years, and
 one counted trial passes 69%, 86% and 95% of the time. Crude futures were read from 1985 (the curve-sign replication), so
-the simpler book leaves crude out. The plan of IDEA-092 wants the 10-year Treasury from 1963 to 2002 and has not run: this
-book's design has to be fixed before that look.
+the simpler book leaves crude out. IDEA-092 reads the 10-year Treasury from 1963 to 2002; its first look was held back until
+this book's design had been frozen.
 
-Whether the count starts again on unseen years is the owner's to decide. Treasury yields from 1962, bills
+On these years the count starts again at 1, with one run only (the owner, 2026-12-13, DX135). Treasury yields from 1962, bills
 from 1954, farm futures and silver from 1970, gold from 1975 and S&P 500 futures from 1982 are in the lake (the futures are
 signed off for weekly and monthly returns only). US stock returns before 1982 are not: the French library has them free
 (DX114). Credit, TIPS and emerging markets have no clean history there, so this would be a simpler book: stocks,

@@ -1,0 +1,91 @@
+# 2026-12-13: created by researcher ml-lit-basis (lead goal G127, theme base-book, after DX132).
+# The frozen design of the simplified base book on 1970-1992. Written before any price, yield or return of those years
+# was read. FROZEN.json holds the hash of this file, book.py and run.py; run.py refuses to read data when one differs.
+# A change before the run is a new version with a new commit. After the run there is no change and no second run.
+name: base_book_1970_1992
+version: 1
+written: 2026-12-13
+
+window:
+  bars: W-FRI                     # one bar a week, its last price; the sign-off of the old futures file allows weekly and
+                                  # monthly returns only (docs/data/DATA_TRACKER.md, 2026-12-12)
+  verdict_end: 1992-12-31         # the last Friday on or before it is the last bar
+  warm_up_from: 1969-01-01        # stocks, Treasury and bills only; needed for the 52-week trend, never part of the result
+  side_end: 2005-12-31            # 1993 to 2005 is run by the same code and shown beside the verdict; it decides nothing
+  # The start is not chosen here. It follows from the rules: the first month-end at which the basket holds nine markets
+  # and all four sleeves have 26 weeks of joint history. From the first dates of the price files: 1971-01-29, first trade
+  # 1971-02-05.
+
+instruments:
+  stocks:                         # US stock market, value-weighted
+    source: Ken French library, ff3_daily, Mkt-RF and RF (DX114; ingest and sign-off under G130)
+  treasury:                       # 10-year Treasury note, constant maturity
+    source: FRED DGS10 (from 1962-01-02)
+    maturity_years: 10            # a par bond bought at last week's yield and priced at this week's; Swinkels (2019)
+  basket:                         # all US-listed commodity futures in the file, gold among them, equal weights
+    source: pysystemtrade files, tables adjusted and multiple (signed off WARN by the lead, 2026-12-12)
+    # Rule for a market: listed in the US and quoted in dollars; first price before 1993; where a market has two series the one that
+    # starts first; crude oil left out, because our curve-sign study read it from 1985. Every market that fits is in.
+    markets: [OJ, SOYOIL, SUGAR11, COTTON2, COCOA, OATIES, SOYMEAL, SILVER, PLAT, WHEAT_mini, CORN_mini, LIVECOW, LEANHOG,
+              GOLD-mini, FEEDCOW, PALLAD, HEATOIL, SOYBEAN_mini, GASOILINE, RICE, GAS_US_mini]
+    parts:                        # one for each commodity fund of base_book_v1 that has a counterpart here; the trend
+                                  # sleeve trades these. No copper before 1993 (CPER); platinum and palladium have no
+                                  # fund in base_book_v1 and sit in the basket only
+      farm: [OJ, SOYOIL, SUGAR11, COTTON2, COCOA, OATIES, SOYMEAL, WHEAT_mini, CORN_mini, LIVECOW, LEANHOG, FEEDCOW,
+             SOYBEAN_mini, RICE]                              # DBA
+      silver: [SILVER]                                        # SLV
+      gold: [GOLD-mini]                                       # GLD
+      energy: [HEATOIL, GASOILINE, GAS_US_mini]               # USO
+    min_weeks: 4                  # a market joins at the first month-end at least 4 weeks after its first price
+    min_markets: 9                # the basket starts with nine, as Gorton & Rouwenhorst's index did in 1959
+cash: Ken French library, ff3_daily, RF (the one-month bill); every return below is in excess of it
+
+sleeves:                          # four, one vote each, as in base_book_v1
+  - stocks
+  - treasury
+  - basket
+  - trend                         # long or short, see below
+trend:                            # base_book_v1's rule (Hurst, Ooi & Pedersen 2017) in weeks
+  trades: [stocks, treasury, farm, silver, gold, energy]    # one vote each, as base_book_v1 gives each fund one vote
+  lookbacks: [4, 13, 52]          # base_book_v1: 21, 63 and 252 sessions
+  vol_com: 12                     # base_book_v1: EWMA centre of mass 60 sessions
+
+combine:                          # base_book_v1's allocator in weeks
+  cov_window: 52                  # base_book_v1: 252 sessions, Ledoit-Wolf
+  min_cov_obs: 26                 # base_book_v1's allocator: 126 sessions
+  max_risk_contribution: 0.40     # factory risk limit; cannot bind with four equal votes
+  vol_target: 0.021               # base_book_v1 (from the owner's 10% drawdown line, DX108)
+  gross_max: 1.5                  # factory risk limit
+  rebalance: last Friday of the month
+  trade_delay_weeks: 1            # decided on that Friday's close, traded at the next Friday's close
+  # Left out, with the reason: base_book_v1's 25% cap per fund (here one instrument stands for a whole class) and its
+  # drawdown tiers (they act at -10%, and a drawdown beyond -10% already fails the test below).
+
+costs:                            # one way, as a share of the amount traded; every futures roll counts as two trades
+  per_side: 0.0010                # on everything: base_book_v1's 5 bp plus room for small-order commission. It is the
+                                  # highest of the 2003-2016 costs in Hurst, Ooi & Pedersen (2017), Exhibit B1
+  of_the_time: {stocks: 0.0034, treasury: 0.0006, basket: 0.0058}   # same table, 1880-1992; shown, decides nothing
+
+judge:                            # factory_config.yaml's review gates, unchanged; run.py stops if the config has moved
+  min_psr: 0.90
+  min_dsr: {documented: 0.80, novel: 0.95}
+  min_length_confidence: {documented: 0.80, novel: 0.95}   # DX131
+  standalone_sharpe_min: 0.30
+  spanning_alpha_min_tstat: 1.96  # against stocks and an equal-weight mix of the three instruments
+  cost_multiplier_survival: 2.0   # Sharpe above 0
+  cost_3x_sharpe_min: 0.0
+  max_drawdown: -0.10             # the owner's line (DX108); tighter than the factory's -0.30
+  # The number of counted trials is the owner's decision and the evidence tier the lead's; both were open on 2026-12-13.
+  # run.py takes them from go.yaml, committed before the run, and shows the verdict at the other counts beside it.
+  counts_shown: [1, 29]
+  evidence_tiers: [documented, novel]
+  # Cannot be applied, with the reason: correlation with the pool (nothing in the pool has returns before 1993); the
+  # Sharpe after 2021 against before (no year here was used to build anything, so all of them are "after"); the
+  # whole-share replay (no fund existed to buy).
+
+data_rules:
+  edits: none                     # no price is corrected, filled or removed by hand
+  missing_week: the last price is carried, so the return is zero and the next price catches up
+  suspect_week: 0.60              # a weekly move beyond 60% either way is a suspected data error: the market is left out
+                                  # of the basket for the whole window, its name and week are listed, before any return of
+                                  # the book is computed
