@@ -1,0 +1,20 @@
+[
+  {
+    "card": "IDEA-071",
+    "look_id": "P7-3",
+    "family": "ts_momentum",
+    "evidence_tier": "novel",
+    "horizon": 10,
+    "signal_id": "eda:IDEA-071:P7-3",
+    "spec_hash": "log:6a110ce1287e82f29fb814a558093e01a4efcac28a753299c70be44f5b06438a",
+    "research_clock": "2021-12-31",
+    "ic_mean": -0.10392981339923212,
+    "t": -2.2822568846287252,
+    "p_value": 0.9887629107835648,
+    "recorded": true,
+    "ledger_id": 79,
+    "recorded_late": true,
+    "ran_at": "2026-12-03T06:36:17+00:00",
+    "source_ref": "PR 197 · c61a401e · knowledge/studies/2026-12-03_eda_etf_daily_timing/real_curve/look.json"
+  }
+]

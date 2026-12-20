@@ -45,6 +45,7 @@ LADDER = STUDIES / "2026-12-16_ladder-r1-r2-r4"
 HOLDOUT = STUDIES / "2026-12-15_eda_best-book" / "results" / "holdout.json"
 LOOK = STUDIES / "2026-12-03_eda_etf_daily_timing" / "real_curve" / "look.json"
 TRADING_DAYS = 252
+LATE_FIELDS = ("recorded_late", "ran_at", "source_ref")
 
 
 def sf(z: float) -> float:
@@ -62,7 +63,11 @@ def z_of(p: float) -> float:
 def read_rows(db: Path) -> pd.DataFrame:
     """The signal ledger, oldest first. The connection is read-only."""
     with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as c:
-        return pd.read_sql("select * from signal_ledger order by id", c)
+        rows = pd.read_sql("select * from signal_ledger order by id", c)
+    if "recorded_late" in rows:  # G200 entered the missing look: leave it out here
+        rows = rows[rows.recorded_late.fillna(0) == 0]
+        rows = rows.drop(columns=list(LATE_FIELDS))
+    return rows
 
 
 def floors() -> Dict[str, int]:
@@ -339,9 +344,6 @@ def books(runs: Optional[Path]) -> dict:
 
 
 # --- a late row on a scratch copy of the table -------------------------------------------------
-
-
-LATE_FIELDS = ("recorded_late", "ran_at", "source_ref")
 
 
 def scratch(rows: pd.DataFrame) -> dict:

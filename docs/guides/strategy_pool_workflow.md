@@ -178,6 +178,22 @@ recorded screen refuses it, and its ledger row and p-value stay as recorded. How
 later research clock is a diagnostic, `python -m alpha_research.signals clock-rerun <spec>`: one
 `signal_diagnostics` row, outside every trial count and every Benjamini-Hochberg family.
 
+**A run that counted and never got its ledger row (G200).** A look or a book trial that ran outside `run_look`, the screen or
+the review is entered afterwards, never typed in by hand:
+
+```bash
+python -m alpha_research.signals ledger-late <entries.json>          # check and show, nothing written
+python -m alpha_research.signals ledger-late <entries.json> --write  # record: all rows or none
+```
+
+The entry names the run's committed record (PR, commit, path, run); the command reads every number from it. The row is marked
+`recorded_late`, carries the run's own time (`ran_at`) and source (`source_ref`), and keeps the moment of writing in
+`created_at`. Its identity is `log:` plus the hash of the record, since the run never had a spec hash. It counts for later
+tests of its family or strategy name; recorded values do not move. A late row has no family-adjusted p. The command refuses a
+late screen and a late PASS. Each entry says why the run belongs to its family: a whole book goes with the books
+(`experiment_ledger`, the manifest track), never into a signal family, where its Sharpe would be read as a screen's p-value.
+Format: `alpha_research/signals/late.py`; first use: `docs/plans/2026-12-21_g199_late_entries.json`.
+
 What a later set can change:
 
 | Kind | Key | Meaning |

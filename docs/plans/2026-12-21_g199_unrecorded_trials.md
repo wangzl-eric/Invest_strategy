@@ -227,3 +227,7 @@ The counts of table 2 were quoted, not recomputed.
 ```bash
 PYTHONPATH=. python docs/plans/2026-12-21_g199_unrecorded_trials.py --db ibkr_analytics.db --runs data/backtest_runs
 ```
+
+Since goal G200 the ledger holds these rows and the late fields exist. The script leaves the late rows out, so its numbers stay
+the same. Only its test on a scratch copy (section 5) reads differently: the late fields are accepted, and the check on IDEA-071
+now expects the row.
