@@ -8,7 +8,8 @@ Post hoc, no trial, nothing simulated or resampled; the page's lines and the ove
 
   books     M-129 (60/40) and M-130 (stocks, bonds, commodities) at 10% volatility and at a 10% maximum drawdown
   overlay   IDEA-105: M-131 against M-130, whole window and halves
-  sources   the same 60/40 from two vendors, daily, same days: how far the data source alone moves a drawdown
+  sources   the same 60/40 from two vendors, daily, same days: how far the data source alone moves a drawdown. Two measures,
+            both relative: rho (the volatility that brings each to a 10% drawdown) and the drawdown at the same 10% volatility
 
 Run: PYTHONPATH=. python docs/plans/2026-12-20_risk_target_inside_signoff.py
 """
@@ -56,7 +57,19 @@ def main() -> None:
     for a, b in (("2005-09-01", "2011-05-31"), ("2005-09-01", "2021-12-31")):
         x = {k: L.read(pair[k].loc[a:b]) for k in pair}
         rho = {k: x[k]["rho"] for k in x}
-        sources[f"{a}..{b}"] = {"rho": rho, "difference_pct": round(100 * (1 - min(rho.values()) / max(rho.values())), 1)}  # fmt: skip
+        dd = {
+            k: L.maxdd(pair[k].loc[a:b] * 0.10 / L.vol(pair[k].loc[a:b])) for k in pair
+        }
+        sources[f"{a}..{b}"] = {
+            "rho": rho,
+            "difference_pct": round(
+                100 * (1 - min(rho.values()) / max(rho.values())), 1
+            ),
+            "maxdd_at_10pct_vol_pct": {k: round(100 * v, 2) for k, v in dd.items()},
+            "maxdd_difference_pct": round(
+                100 * (1 - min(dd.values()) / max(dd.values())), 1
+            ),
+        }
     m = pd.read_csv(L.STUDIES / SAVED, index_col=0, parse_dates=True)
     if str(m.index[-1].date()) != END:
         raise SystemExit("the saved months run past the sign-off")

@@ -1,4 +1,5 @@
 # 2026-12-20: created by researcher session rf-team-g162-credit-hedge (lead goal G185, second part). Committed before its first run.
+# 2026-12-21 (G197, G204): its pysystemtrade rows (daily, to 2011-05) are void, outside the data sign-off; a rerun is not a result.
 """A book sized at 10% volatility against a 10% drawdown line: how often they conflict, and what three uses of the line do.
 
 The owner keeps both numbers (DX160): the volatility target sizes the book, the drawdown is looked at beside it.

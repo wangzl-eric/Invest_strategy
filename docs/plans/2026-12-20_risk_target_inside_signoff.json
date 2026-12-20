@@ -177,14 +177,24 @@
     "M-103": 2.901,
     "M-001": 2.718
    },
-   "difference_pct": 6.3
+   "difference_pct": 6.3,
+   "maxdd_at_10pct_vol_pct": {
+    "M-103": 27.13,
+    "M-001": 25.76
+   },
+   "maxdd_difference_pct": 5.0
   },
   "2005-09-01..2021-12-31": {
    "rho": {
     "M-103": 3.427,
     "M-001": 3.285
    },
-   "difference_pct": 4.1
+   "difference_pct": 4.1,
+   "maxdd_at_10pct_vol_pct": {
+    "M-103": 31.44,
+    "M-001": 30.55
+   },
+   "maxdd_difference_pct": 2.8
   }
  }
 }

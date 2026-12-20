@@ -1,4 +1,5 @@
 {
+ "void_2026-12-21": "2026-12-21 (G197, G204): every row built from pysystemtrade data here is VOID: M-129, M-130, IDEA-105 (M-131), 'SP500 futures', 'US10 futures', and the three-vendor comparison. They used daily prices to 2011-05, outside the sign-off (weekly or monthly returns, to 2010-05). Kept as a record only; the page uses 2026-12-20_risk_target_inside_signoff.json instead. Re-running this script reads that data again: its output is not a result.",
  "kind": "post hoc reading of real saved series, and formulas; nothing simulated or resampled",
  "books": [
   "M-103",

@@ -1,4 +1,5 @@
 # 2026-12-20: created by researcher session rf-team-g162-credit-hedge (lead goal G185). Committed before its first run.
+# 2026-12-21 (G197, G204): its pysystemtrade rows (daily, to 2011-05) are void, outside the data sign-off; a rerun is not a result.
 """Numbers for two charter questions (DX159): the volatility that follows from a 10% maximum drawdown, and an overlay's lines.
 
 Real data from saved series, and formulas. Nothing is simulated or resampled (DX155, DX156). No trial, no new signal. Rows
