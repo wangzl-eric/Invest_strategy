@@ -2,6 +2,22 @@
 
 2026-12-21, researcher session spare-4. Checked head: `a6bc2615`. A check may hold, never rewrite; nothing in PR 378 was changed.
 
+## Second re-check, of `4596432b`, 2026-12-21: **clear**
+
+Both lines below are fixed, and nothing else in the change needs a hold.
+
+| Point | Result |
+|---|---|
+| R1 | A page built at this head puts "曾因事前通过率被停" on six cards (061, 067, 069, 070, 075, 083) and the weaker wording on seven (065, 066, 068, 076, 084, 087, 088). The seven are a written list, each with its reason; a mark falls away when the card's record changes |
+| R2 | IDEA-096's line says the ladder ran on 2026-12-16 and promoted nothing. The note under table 1 names the five runs and says they are not counted |
+| Tests | `test_research_home.py` 85 passed; `home check` exit 0. I did not run the full suite at this head |
+
+**When goal G200 merges, the note on the five runs goes out of date.** G200 enters them in the ledgers as late rows, together with G138's run and one look on IDEA-071, and gives each card a line. Then, in this page:
+
+- `known_runs_not_recorded.yaml` must lose its entry: "账本和卡片都没有记" will be false.
+- The page reads `signal_ledger` only. The six book runs are in `experiment_ledger`, so they must be read from there, or the page shows them nowhere. G138's is now counted from its card; count it once.
+- IDEA-071's look is dated by the day it was written (12-21). Its own day, 12-03, is in the new column `ran_at`.
+
 ## Re-check of `20a900aa`, 2026-12-21: still hold, on two lines
 
 H1, H2 and H5 are closed, and so are N1 to N7. H3 and H4 are half closed: each leaves one kind of wrong line the owner would read. Both fixes are small.
