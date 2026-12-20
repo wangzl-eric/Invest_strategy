@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-20: RF-TEAM G178 (researcher session spare-4) — IDEA-105 against holding less of long-only: no hedge shape seen, a source of return on 1994-2011 (t 2.6 against the beta match); cleared after the check G182; no trial
+# 2026-12-20: RF-TEAM G180 (researcher session spare-4) — inventory of every research rule in force and the draft charter METHODOLOGY.md (DX157, not in force); no rule changed
 # 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
@@ -4761,6 +4762,35 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Corrects G163's reading ("LO's equity beta removed") and one sentence of G174's page; dated notes added in both, numbers unchanged.
 - Files: `less_exposure{_plan.md,.py,.md,.html,_posthoc.py,_formula.py}`, `build_less_exposure_page.py` and `results/less_exposure*` in knowledge/studies/2026-12-19_eda_commodity-trend-carry/; M-135 to M-137 in the lineage registry; card IDEA-105
 - Status: COMPLETE (the card's role and its place in base book v2 wait for the lead)
+### 2026-12-20 — RF-TEAM G180: inventory of the methodology rules (researcher session spare-4)
+- Why: the owner wants the methodology rebuilt as one short document instead of being appended to (DX157). This is the first step: one row per rule, with every place that states it, its decision, its status and what enforces it.
+- Result: 265 rules after merging duplicates; 234 live (188 in force, 46 contradicted by another current text or by code), 21 replaced, 10 unused. 103 live rules have no check. 92 are stated in three or more places. 26 contradictions would change what a result means, or who decides, if merged; they are put as 10 questions for the owner.
+- Proposal in the inventory, options only: ten candidate principles, three sizes of document, a design for the length check.
+- No rule, gate, config or definition was changed; no data was read and no trial was run.
+- Part 2, same day: the draft charter `alpha_research/research/METHODOLOGY.md`, a new file that is **not in force**. 10 principles
+  (each with its reason and one case from our record), 18 definitions, 27 stage lines, 3,688 words; the first pass had 107 stage
+  lines. Every threshold is a pointer to `factory_config.yaml`; nine values have no config key and are named, not written.
+- Where the 234 live rules went (`docs/plans/2026-12-20_methodology_mapping.csv`, one row per inventory rule): 5 stated as a
+  principle, 41 in the glossary, 58 in stage lines, 37 "follows from a principle, not restated", 17 thresholds in the config only,
+  74 moved to how-to files, 1 ends at the switch-over, 1 ruled replaced after the inventory (R028). The 31 dead rows are marked dropped.
+- The ten owner questions stay open and are written as in force today; three carry the lead's proposal and wait for the owner.
+- Length check `scripts/check_methodology.py` with `tests/unit/test_methodology_check.py` (27 tests pass), not wired into
+  pre-commit; its limits are a proposal and the owner's to set.
+- Own adversarial pass: of ten live rules drawn at random, eight were found or follow in one step, one was half there (fixed),
+  one is missing (R028, the two-run cap on an EDA, which contradicts the philosophy; left for the lead). DX155 follows from P5 and
+  P4; DX156 needs the glossary for the line between re-splitting and resampling; DX157's replace-or-merge rule needs a stage line.
+- After the lead's review, same day, no rule changed: P2's case no longer rests on a resampled number (IDEA-104's counted look,
+  t 1.03 against a rule written first, replaces IDEA-105's 5.8%); one vendor per test (R181, DX146) is written into the
+  definition of real data and no longer mapped "follows from P5"; the reading page says that no program checks P4's in-sample
+  beside out-of-sample sensitivity, with G177's `overfitting.md` as the first check to build; R028 is marked replaced by DX137
+  on the lead's ruling. Own fix: the example of a spec now names a real one.
+- Files: `docs/plans/2026-12-20_methodology_inventory.md`, `docs/plans/2026-12-20_methodology_inventory.csv`,
+  `alpha_research/research/METHODOLOGY.md`, `docs/plans/2026-12-20_methodology_mapping.csv`,
+  `docs/plans/2026-12-20_methodology_reading.md` (the owner's reading page), `scripts/check_methodology.py`,
+  `tests/unit/test_methodology_check.py`, this tracker.
+- Status: COMPLETE (inventory and draft); the final text, the limits, the ten questions and the switch-over wait for the owner.
+- 2026-12-20 20:35 SGT (lead): the owner accepted the ten principles P1 to P10 of the draft charter (DX158, the owner's word: 认). Not covered and still open: the ten questions O1 to O10, the length limit's numbers, the final text of the definitions and stage lines, the switch-over. The charter stays a draft, not in force; no rule, gate or config changed. Landed on main as one squashed change (this PR replaces PR 360).
+
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
 - Why: the owner asked for the literature after DX155 (no made-up markets, no resampling for new decisions). Reading only: no data run, no simulation, no trial.
 - Finding alpha or choosing rule parameters on synthetic data: no support. Where real out-of-sample results exist (579 assets, Koshiyama et al.), it ties with blocks of real
