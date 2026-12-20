@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2021-12-31 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
+| [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
 | [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | complete | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
 | [Sandbox: a literature state rule (trailing stock-bond correlation) for when the duration insurance listens to its one-month vote (IDEA-103, 1963-2021)](2026-12-19_sandbox_bond-state/) | 2026-12-19 | complete | 2021-12-31 | [bond_state.html](2026-12-19_sandbox_bond-state/bond_state.html) | [IDEA-103](../reports/IDEAS.md#idea-103), [IDEA-104](../reports/IDEAS.md#idea-104) |
@@ -85,11 +85,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## How far can our simulated pass chances be trusted (G177)
 
-`2026-12-20_simulation_calibration` · complete · data to 2021-12-31
+`2026-12-20_simulation_calibration` · complete · data to 2025-03-25
 
 - **Question**: How wide is the honest range around each simulated pass chance we read against the 10% line, which assumption moves it most, and when our method says 10%, does the test pass about 10% of the time?
-- **Verdict**: No recorded screen, look or review was decided by made-up or resampled data (29 tests, 49 looks, 5 reviews); the 10% pre-trial line and a few EDA stops (IDEA-071 above all) were. Simulated pass chances cannot tell which side of 10% they are on (G127 5-41% over 300 sets of assumptions). On fake copies of its own markets a 12-month trend keeps 58% of its Sharpe, always-long keeps all. Nothing today tests overfitting as dependence on tuning in and out of sample. Draft rule with five choices for the owner.
-- **Next step**: owner signs the rule and five choices; lead's go for two plans not run: the formula prior of G127 (replacements.md section 4) and the worked overfitting example (overfitting.md section 5)
+- **Verdict**: No recorded screen, look or review was decided by made-up or resampled data (29 tests, 49 looks, 5 reviews). The 10% pre-trial line was, and 13 cards were stopped or held with it: 11 before any real return was read, IDEA-075 and IDEA-058 after positive real looks. Simulated pass chances cannot tell which side of 10% they are on (G127 5-41% over 300 sets of assumptions), and neither can the one real count we have (2 of 23 windows, 90% range 2-25%). On fake copies of its own markets a 12-month trend keeps 58% of its Sharpe, always-long keeps all. Nothing today tests overfitting as dependence on tuning in and out of sample. Five choices for the owner, only what DX156 left open.
+- **Next step**: owner answers the five choices (O3 and O4 of the charter draft, PR 360); then the worked overfitting example (overfitting.md section 5, go given); G127's formula prior waits for choice 1
 
 | Input | From | Check |
 |---|---|---|
@@ -97,6 +97,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | 10-year Treasury yield, second moments only (part A range check) | lake `fred/macro/global/native` | signed-off |
 | the 21 US commodity futures of G127, second moments only (part A range check) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — WARN, weekly and monthly returns only |
 | size, value, momentum, profitability and investment factors (part B) | lake `ken_french/factors/us/native` | spot-checked — owner sign-off WARN 2026-12-13 (DX135); the reserved market return and bill rate of 1926-1962 sit in the same file and are filtered out at the read |
+| saved daily returns of four recorded reviews (d8cba4eb, cc1feaca, dbc75d7c, 20d2ae78), re-read for skew and kurtosis only | data/backtest_runs/<run_id>/daily_returns.parquet, recorded runs to 2025-03-25 at the latest; no new backtest, no holdout spent | spot-checked |
 | IDEA-105's saved EDA months (trend and carry minus long-only, and the 60/40's down months) | knowledge/studies/2026-12-19_eda_commodity-trend-carry/results (pysystemtrade from 1994, CME from 2011), saved curves to 2021-12-31 | spot-checked |
 | made-up markets, the plan and prior of G127, the prior of IDEA-100 | simulation and committed files, no market data | spot-checked |
 
