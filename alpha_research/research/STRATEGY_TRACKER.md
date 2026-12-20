@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G205 (researcher session rf-team-g160-bond-state) — independent check of PR #375 (G194, reporting charter draft): hold, text only; counts reproduce except R4's 61 pages; three new owner questions
 # 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
@@ -4831,6 +4832,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   day's volatility, as the prior's 0.04 is. The 0.0217 beside it is a rank correlation and is not comparable. 39% and 0.1% stand. The page builders now keep the lead's box.
 - Status: [COMPLETE; waits for the owner's answers]
 
+
+### 2026-12-21 — RF-TEAM G205: independent check of PR #375, the reporting charter draft (researcher session rf-team-g160-bond-state)
+- Built my own list of the owner's reporting rules (feedback notes, report style, researcher manual, CLAUDE.md, zelin-mode) and held it against REPORTING.md at ef17c100: of the 15 rules the lead named, 9 held, 5 weakened (EDA and curve for every result, provenance in email and chat, one scale with its own table, intuition each time, tail and beta-matched baseline), 1 missing (pages opened on the desktop, moved outside the repo).
+- The five drops' reasons are true (W097 only as a question). Two contradictions not in the inventory: SE-2's recommended default against no recommendation on owner-only risk choices (Q6), NO-1 against recording the owner's exact words at a data sign-off (Q7); EA-1's sandbox-curve reading widens DX113 (Q8).
+- Recount: 116, 113, 64, 59, 55, 41, 80/15/7/5/4/5, 7 principles, 21 lines, 11 without a check and 1,929 words reproduce; R4's 61 pages does not (69 tracked, 59 without templates; 11 or 10 with a how-to-read line; 0 with both).
+- PR #366's risk page marked line by line: the draft would catch its misses (sources last, no 表 N, no assumptions line, the t unexplained) and would wrongly ask it to recommend a risk line.
+- Files: docs/plans/2026-12-21_g205_check_g194.md, docs/plans/2026-12-21_g205_check/recount.py. Nothing in PR #375 edited; no trial, no data, no config.
+- Status: COMPLETE (verdict hold, text only; the author fixes, the owner answers Q6 to Q8)
 
 ### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
 - The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
