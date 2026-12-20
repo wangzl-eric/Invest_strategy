@@ -4755,6 +4755,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   14.7 and 10.8 years; 50% needs 60 years or more. False passes stay near 2% at every length.
 - Recommended: one run on a reserved old blind window pooled with 2022 onward, one vendor, same threshold, only at 10% or more.
   Rejected: forward tracking alone as the confirmation.
+- Added at the lead's request: design of a reservation register (`RESERVATIONS.yaml`, two new fields per study input, three checks).
+  Replayed on the eight December studies on main that read the reserved years, the plan check alone would have stopped seven
+  before any data, including all four of 2026-12-16. Design only, no code.
 - IDEA-105 under that rule: pysystemtrade 1986-1992 plus 2022-01..2024-03, 111 months, 8.7%: still not run.
 - The generic rule's level was tightened after the first run, because too few bad months let it pass 3.5% to 4.9% at zero effect.
 - Files: `docs/plans/2026-12-20_hedge_idea_test_windows{.md,_inventory.py,_inventory.json,_power.py,_power.json,_power.png,_chart.py}`
