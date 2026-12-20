@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4828,6 +4829,19 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   day's volatility, as the prior's 0.04 is. The 0.0217 beside it is a rank correlation and is not comparable. 39% and 0.1% stand. The page builders now keep the lead's box.
 - Status: [COMPLETE; waits for the owner's answers]
 
+
+### 2026-12-21 — RF-TEAM G197: IDEA-105 read again inside the pysystemtrade sign-off (researcher session spare-4)
+- G163 and G178 used daily prices and data to 2011-05. The sign-off (DX120) allows weekly and monthly returns before 2010-06 only. Found by the researcher, decided by the lead: re-read, do not widen.
+- Plan committed first (bd7b84c1), then month-end prices only, 1993-01 to 2010-05, 190 scaled months. No trial, no look, nothing resampled.
+- **G163's rule passes with less margin:** +1.09% a month (p 0.033, was 0.015), without 2008 +0.95% (p 0.061, was 0.032); trend alone p 0.038 and 0.089, and two of six settings fail without 2008.
+- **G178's reading is unchanged:** t 1.9 against the beta match (was 2.6), 3.4 against bills (was 3.8), extra in down months +0.33%, t 0.8 (was +0.28%, t 1.0).
+- **Changed:** the base-book proxy (swap LO for TC: Sharpe 1.16 to 1.17, drawdown −17.4% to −15.3%; recorded on the same months 1.05 to 1.30, −21.3% to −9.1%); TC in the 2000-02 bear market (−6.0%, was +4.9%).
+- Six other uses of these files went past a limit too (IDEA-093's EDA, the commodity curves page, G161's quality check, G177, the VIX sandbox of PR #309, and work built on IDEA-105's saved series); list in `signoff_reread.md` section 6.
+- Files: `signoff_reread{_plan.md,.md,.py,_posthoc.py}`, `signoff_note.py`, `results/signoff_reread*`, dated boxes in `commodity.html` and `less_exposure.html`, notes in `eda.md`, `less_exposure.md` and `study.yaml`, all in knowledge/studies/2026-12-19_eda_commodity-trend-carry/
+- **Lead's decisions, 2026-12-21:** the sign-off is kept as it is, not widened (daily correlations of 0.75 to 0.92 against CME are why the limit was written). **IDEA-105 is off the lead's base-book v2 list on this evidence:** the drawdown gain was part of the case. The card's `*role:*` and `*eda:*` lines and the lead's box on `commodity.html` were corrected by this session as the lead's edits.
+- What the other studies rest on, from reading and without a rerun: `signoff_reread.md` section 7. No closing verdict of theirs depends on the outside part.
+- On the lead's word, a dated note at the top of seven studies says what rests on the outside data (IDEA-093's `eda.md`, G145's `plan.md`, G177's page, G171's, G174's, G176's and G182's files); the card's `*spec:*` line and the lead's box follow the v2 decision. No old number or verdict changed.
+- Status: COMPLETE
 
 ### 2026-12-20 — RF-TEAM G178: IDEA-105 against simply holding less of long-only (researcher session spare-4)
 - Lead's question after G176: is the EDA's +1.15% a month only less exposure? Train sandbox on G163's data, plan committed first (d36b702f). No trial, no look, no simulated return, no reserved window.
