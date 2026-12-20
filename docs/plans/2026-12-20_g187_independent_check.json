@@ -2,8 +2,23 @@
  "item": "G187",
  "checks": "PR 368 (G184), head 1d6f9724, base 4c10fc2c",
  "date": "2026-12-20",
- "verdict": "hold on f9bb51e9 for one point found on 45366fbf; the six points of the first check are cleared",
+ "verdict": "cleared on fc234d38; the merge waits for the owner's word",
  "current_head": {
+  "head": "fc234d38",
+  "date": "2026-12-21",
+  "adds": "a recorded screen or condition refuses a traded instrument without prices",
+  "hold": null,
+  "probe": "UVXY, recorded path, real lake, scratch ledger: refused, no row, no file; the same spec without UVXY is recorded; pre-check step skipped",
+  "false_refusals": "0 of 25 committed signal specs",
+  "hashes": "36 of 36 equal",
+  "dry_runs": "not repeated",
+  "notes": [
+   "a dry run still runs without the missing product",
+   "GL-18 names lead prior, which checks the version only"
+  ],
+  "tests": "3,424 passed, 0 failed, exit 0"
+ },
+ "head_f9bb51e9": {
   "head": "f9bb51e9",
   "date": "2026-12-21",
   "adds": "leverage required on every product row",

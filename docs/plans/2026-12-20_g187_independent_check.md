@@ -1,9 +1,29 @@
 <!-- 2026-12-20: RF-TEAM G187, researcher session rf-team-g162-credit-hedge. Independent check of PR 368 (G184). No trial, nothing recorded. -->
 # G187: independent check of PR 368, tradable universe version 2
 
-**Verdict: hold on the current head `f9bb51e9`, for one point** (found on `45366fbf`, still there). The six points of the first check are all fixed. Head `45366fbf` added the owner's decision DX163 (every product permitted); that part is sound except for one gap, below. Head `f9bb51e9` closes note 1 (leverage) and does not touch the gap. Recorded results do not move.
+**Verdict: cleared on head `fc234d38`, 2026-12-21.** The last open point, a screen that could run without a product it names, is fixed, and so are the six points of the first check. Recorded results do not move. The merge still needs the owner's word (DX163).
 
-## The one point to fix: a screen can run without the product it names
+## Head `fc234d38`: the last point is fixed
+
+A recorded screen and a recorded condition now refuse, before the ledger write, when an instrument the spec trades has no prices (`require_traded_prices` in `alpha_research/signals/evaluate.py`). What I ran:
+
+| What | Result |
+|---|---|
+| UVXY, recorded path, real lake, scratch ledger | **Refused:** `no prices for ['UVXY'], which the spec trades`. No ledger row, no file. The pre-check step was skipped for this probe |
+| The same spec without UVXY | Runs and is recorded, so the check stops only the gap |
+| Conditions | The base signal is checked the same way (read in the code; PR test). A condition on a book was already covered: every ETF it holds is a checked input |
+| False refusals | **None.** All 25 committed signal specs pass the new check on the real lake |
+| Hashes | **36 of 36 equal** |
+| The six points | **Still cleared**, same script |
+| Dry runs | Not repeated by me. spare-4 reports 36 identical |
+| Full unit suite, Python 3.12 | 3,424 passed, 0 failed, exit 0 |
+
+Two notes, neither a hold:
+
+- **A dry run still goes ahead without the missing product.** It spends no trial, but it logs only one line, so a dry-run report can describe a smaller book than the spec.
+- **The charter's GL-18 names `lead prior` as a place that checks the universe.** It checks the declared version only, not the instruments (`alpha_research/lead/prior.py:456`). The screen, condition and review check both.
+
+## The point as found on `45366fbf` (fixed on `fc234d38`): a screen can run without the product it names
 
 Version 2 now lets a spec name UVXY, SVXY, VIXY, VIXM and VXX. Their prices are signed off but not connected to the screen. The owner's page says these products cannot run yet. A screen runs anyway:
 
@@ -63,7 +83,7 @@ The table describes both heads. My scripts for points 1 and 2 and the hash compa
 Three notes, none of them a hold:
 
 1. **`leverage` is optional in `signed_off_products.yaml`.** A 3x fund added later without it counts as an ordinary ETF and is never asked for `friction`. The tests compare leverage only for the VIX products. Making the field required on every row closes this. *Closed on `f9bb51e9`.*
-2. **The long futures history (pysystemtrade) was signed off by the lead by default (DX104, DX120), not by the owner.** The page lists it as signed off without saying so.
+2. **The long futures history (pysystemtrade) was signed off by the lead by default (DX104, DX120), not by the owner.** The page lists it as signed off without saying so. *The page says so on `fc234d38`.*
 3. **The list below of recorded specs that version 2 would refuse is out of date.** DBO, XLC and XLRE may now be named. Only `vol_conditioned_reversal_v1` would still be refused, because it holds ETFs short.
 
 ## First check, head `1d6f9724`: what would clear it
