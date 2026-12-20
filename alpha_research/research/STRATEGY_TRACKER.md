@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
@@ -4750,6 +4751,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
+- Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
+- PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula
+  instead of resampling, IDEA-105 still beats holding less on 1994-2011 (t 2.6 against the beta-matched short, 3.8 against bills) and no protective shape
+  is seen (t 1.0, 90% interval -0.19% to +0.75% a month). The shifted-signal condition has no real-data replacement yet.
+- PR #356 (G176): **hold, text only.** The recommendation stands on argument and real data: a plain short of the 60/40 has t 8.1 in down months and loses
+  0.45% a month overall. Its simulated tables need a label.
+- Found on the way: G163's rule rejects bills in place of long-only on 1994-2011 but passes them on 2011-2021 (t 4.3, post hoc).
+- Files: `docs/plans/2026-12-20_g182_independent_check.{md,json}`, `docs/plans/2026-12-20_g182_closed_form.py`
+- Status: COMPLETE (both PRs wait for their text changes)
+
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
 - Why: the owner asked for the literature after DX155 (no made-up markets, no resampling for new decisions). Reading only: no data run, no simulation, no trial.
 - Finding alpha or choosing rule parameters on synthetic data: no support. Where real out-of-sample results exist (579 assets, Koshiyama et al.), it ties with blocks of real
