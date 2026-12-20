@@ -4757,17 +4757,22 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Proposal in the inventory, options only: ten candidate principles, three sizes of document, a design for the length check.
 - No rule, gate, config or definition was changed; no data was read and no trial was run.
 - Part 2, same day: the draft charter `alpha_research/research/METHODOLOGY.md`, a new file that is **not in force**. 10 principles
-  (each with its reason and one case from our record), 18 definitions, 27 stage lines, 3,675 words; the first pass had 107 stage
+  (each with its reason and one case from our record), 18 definitions, 27 stage lines, 3,688 words; the first pass had 107 stage
   lines. Every threshold is a pointer to `factory_config.yaml`; nine values have no config key and are named, not written.
 - Where the 234 live rules went (`docs/plans/2026-12-20_methodology_mapping.csv`, one row per inventory rule): 5 stated as a
-  principle, 40 in the glossary, 58 in stage lines, 38 "follows from a principle, not restated", 17 thresholds in the config only,
-  75 moved to how-to files, 1 ends at the switch-over. The 31 dead rows are marked dropped.
+  principle, 41 in the glossary, 58 in stage lines, 37 "follows from a principle, not restated", 17 thresholds in the config only,
+  74 moved to how-to files, 1 ends at the switch-over, 1 ruled replaced after the inventory (R028). The 31 dead rows are marked dropped.
 - The ten owner questions stay open and are written as in force today; three carry the lead's proposal and wait for the owner.
 - Length check `scripts/check_methodology.py` with `tests/unit/test_methodology_check.py` (27 tests pass), not wired into
   pre-commit; its limits are a proposal and the owner's to set.
 - Own adversarial pass: of ten live rules drawn at random, eight were found or follow in one step, one was half there (fixed),
   one is missing (R028, the two-run cap on an EDA, which contradicts the philosophy; left for the lead). DX155 follows from P5 and
   P4; DX156 needs the glossary for the line between re-splitting and resampling; DX157's replace-or-merge rule needs a stage line.
+- After the lead's review, same day, no rule changed: P2's case no longer rests on a resampled number (IDEA-104's counted look,
+  t 1.03 against a rule written first, replaces IDEA-105's 5.8%); one vendor per test (R181, DX146) is written into the
+  definition of real data and no longer mapped "follows from P5"; the reading page says that no program checks P4's in-sample
+  beside out-of-sample sensitivity, with G177's `overfitting.md` as the first check to build; R028 is marked replaced by DX137
+  on the lead's ruling. Own fix: the example of a spec now names a real one.
 - Files: `docs/plans/2026-12-20_methodology_inventory.md`, `docs/plans/2026-12-20_methodology_inventory.csv`,
   `alpha_research/research/METHODOLOGY.md`, `docs/plans/2026-12-20_methodology_mapping.csv`,
   `docs/plans/2026-12-20_methodology_reading.md` (the owner's reading page), `scripts/check_methodology.py`,

@@ -26,7 +26,7 @@ R024,"A predictive look reads the training years only, to 2021-12-31.",in force,
 R025,Descriptive panels may read data up to 2025-09-30.,contradicted,"DX42, DX52","charter GL-7 (Training years, validation years, research cutoff)",,O2
 R026,"Anything thought of after the results are seen is marked post hoc, changes no verdict and is not evidence.",in force,DX80,"follows from P2, not restated",,
 R027,"The EDA ends in one recommendation (spec, conditioner, narrow or close) with a reason; the lead decides, and a spec waits for that line.",in force,DX54,charter ED-2,,
-R028,A card's EDA gets at most two runs; after that the answer is 'inconclusive'.,contradicted,DX42,moved to how-to,"team handbook, to be written from the researcher manual; contradicted and not settled here: the philosophy says an idea is worked on until understood; stays in the researcher manual until the lead settles the wording",
+R028,A card's EDA gets at most two runs; after that the answer is 'inconclusive'.,contradicted,DX42,dropped: replaced,"replaced by DX137 (the lead's ruling of 2026-12-20, reported to the owner): an EDA runs until the failing link is identified, every run logged; the cap on predictive looks (GL-8) is untouched; ED-3 carries the rule",
 R029,"A failure is traced in the data before an idea is closed: which link failed and by what number, why case by case, and what refined idea follows.",in force,"DX136, DX137",charter ED-3,,
 R030,"Choices the hypothesis fixed by assumption (what is protected, which assets, which action) are compared on the same events.",in force,DX136,charter ED-3,,
 R031,"On data to 2021-12-31 an idea may be fitted and re-tried without limit and without counting, if every run is logged and shown.",contradicted,DX136,charter GL-9 (Train sandbox),,O1
@@ -179,7 +179,7 @@ R177,The owner signs off data; the lead may sign free data that shows warnings a
 R178,"Conflicting or odd records are flagged and set aside, never settled silently by taking the latest; real exceptions are registered.",in force,,moved to how-to,docs/guides/data_verification_sop.md,
 R179,"A dataset passes checks from transfer to known historical values, and the checker itself is tested on planted faults.",in force,,moved to how-to,docs/guides/data_verification_sop.md,
 R180,A gap is never filled with substitute data: stop and name what is missing.,in force,DX37,"follows from P5, not restated",,
-R181,One test uses one data vendor from start to end; a second vendor only in a separate data check.,in force,DX146,"follows from P5, not restated",,
+R181,One test uses one data vendor from start to end; a second vendor only in a separate data check.,in force,DX146,charter GL-14 (Real data),,
 R182,"Years of a market held back for a named test are listed in one register, and a study that would read them is refused.",in force,,charter GL-12 (Reserved window),,
 R183,The owner buys data; Claude says what is needed and checks it. The cap is $50 a month.,in force,"DX22, DX30",charter DA-3,,
 R184,"Missing data is gathered into one weekly list for the owner, with a ranked menu of data that could be had.",in force,"DX37, DX109",moved to how-to,"team handbook, to be written from the researcher manual",
