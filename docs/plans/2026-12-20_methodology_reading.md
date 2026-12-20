@@ -1,5 +1,7 @@
 # 方法论章程草稿：怎么读（G180 第二部分）
 
+> **2026-12-20 约 23:37 更新（主管）：章程已生效（DX164，业主口头：希望尽快生效）。** 新情况先按十条原则判断；标着“open”的条目在业主回答之前沿用原先的做法；旧规则文件与章程冲突时以章程为准。可交易范围按 DX163 改为“所有产品都可用于研究，杠杆类要把摩擦算进模型”，代码要等范围 PR 合并后才变。
+
 <!-- 2026-12-20: written by the researcher session of G180, on the charter draft alpha_research/research/METHODOLOGY.md. Reading page only: no rule, gate, config or definition is changed. -->
 
 > **2026-12-20 20:35 SGT 补记：业主已认可表 2 的十条原则（DX158，原话“认”）。** 没有包括在内、仍等业主定的：表 4 的十个问题、表 6 的长度上限、定义和条款的定稿、切换。切换之前，现有规则文件和最新的决定照旧有效。
