@@ -1,0 +1,90 @@
+{
+ "made": "2026-12-20T16:52:27+08:00",
+ "seed": 20261220177,
+ "base": {
+  "share": 0.75,
+  "stocks_prem": 1.0,
+  "treasury_prem": 1.0,
+  "basket_prem": 1.0,
+  "drift": 1.0,
+  "half_life": 26.0,
+  "own_drift": 1.0,
+  "tail": 6.0,
+  "clustering": 0.0,
+  "stock_bond": 0.3,
+  "stock_commodity": 0.0,
+  "common": 0.06,
+  "crisis": 0.0,
+  "crash": 0.0,
+  "regime": 0.0
+ },
+ "range": {
+  "share": [
+   0.5,
+   1.0
+  ],
+  "stocks_prem": [
+   0.5,
+   1.5
+  ],
+  "treasury_prem": [
+   0.0,
+   1.5
+  ],
+  "basket_prem": [
+   0.0,
+   1.5
+  ],
+  "drift": [
+   0.75,
+   1.25
+  ],
+  "half_life": [
+   13.0,
+   52.0
+  ],
+  "own_drift": [
+   0.5,
+   1.0
+  ],
+  "tail": [
+   4.0,
+   30.0
+  ],
+  "clustering": [
+   0.0,
+   0.5
+  ],
+  "stock_bond": [
+   -0.45,
+   0.6
+  ],
+  "stock_commodity": [
+   -0.3,
+   0.65
+  ],
+  "common": [
+   0.03,
+   0.14
+  ],
+  "crisis": [
+   0.0,
+   0.1
+  ],
+  "crash": [
+   0.0,
+   0.3
+  ],
+  "regime": [
+   0.0,
+   1.0
+  ]
+ },
+ "recorded_again": {
+  "pass_documented_1": 0.123,
+  "pass_novel_1": 0.1175,
+  "pass_documented_29": 0.0475,
+  "pass_novel_29": 0.021
+ },
+ "minutes": 0.1
+}
