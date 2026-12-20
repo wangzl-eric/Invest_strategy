@@ -73,6 +73,20 @@ def _save(pc, spec_path):
     precheck_path(spec_path).write_text(pc.model_dump_json())
 
 
+SUPPORTED = "checked. Economically supported: yes, hedgers pay for speed"
+
+
+def _all_ok(items=CHECKLIST):
+    return [
+        {
+            "item": i,
+            "result": "ok",
+            "detail": SUPPORTED if i == "economic_case" else "checked",
+        }
+        for i in items
+    ]
+
+
 def _untouched(ledger):
     assert ledger.family_summary().empty  # refused before any ledger row
 
@@ -173,7 +187,7 @@ def _x_rule():
 
 def test_precheck_must_answer_every_item_and_agree_with_its_findings():
     m = _manifest()
-    ok = [{"item": i, "result": "ok", "detail": "checked"} for i in CHECKLIST]
+    ok = _all_ok()
     kw = dict(checker_session="s", commit="c", pushed=True)
     assert make_precheck(m, ok, **kw).status == "clear"
     assert (
@@ -208,7 +222,7 @@ def test_a_broken_precheck_file_is_refused(spec, ledger, tmp_path):
 
 def test_writer_never_clears_an_uncommitted_spec_but_records_a_hold(spec):
     before = spec.read_bytes()
-    ok = [{"item": i, "result": "ok", "detail": "checked"} for i in CHECKLIST]
+    ok = _all_ok()
     with pytest.raises(PrecheckRefused, match="cannot clear"):
         write_precheck(spec, ok)  # tmp_path is outside the repository
     assert not precheck_path(spec).exists()
@@ -237,11 +251,7 @@ def test_cli_refuses_a_recorded_screen_and_shows_status(
     findings = tmp_path / "findings.json"
     findings.write_text(
         json.dumps(
-            [
-                {"item": i, "result": "ok", "detail": "fine"}
-                for i in CHECKLIST
-                if i != "committed"
-            ]
+            [f for f in _all_ok() if f["item"] != "committed"]
             + [{"item": "committed", "result": "hold", "detail": "not pushed"}]
         )
     )
@@ -250,23 +260,95 @@ def test_cli_refuses_a_recorded_screen_and_shows_status(
     assert yaml.safe_load(spec.read_text())["signal_id"] == "planted"
 
 
-def test_schema_2_needs_the_eda_item_and_schema_1_files_still_load():
-    """UP-21 (DX42): item 7 ``eda`` from schema 2; older pre-checks keep their six items."""
+def test_each_schema_keeps_its_own_checklist():
+    """UP-21 added ``eda`` (schema 2); DX165 put ``economic_case`` in item 4 (schema 3)."""
     from alpha_research.signals.precheck import (
         CHECKLIST_V1,
+        CHECKLIST_V2,
         SCHEMA_VERSION,
         checklist_for,
     )
 
-    assert SCHEMA_VERSION == 2 and CHECKLIST == CHECKLIST_V1 + ("eda",)
-    assert checklist_for(1) == CHECKLIST_V1
+    assert SCHEMA_VERSION == 3
+    assert CHECKLIST_V2 == CHECKLIST_V1 + ("eda",)
+    assert CHECKLIST_V1[3] == "prior_power" and CHECKLIST[3] == "economic_case"
+    # one item was replaced; the other six are the ones of schema 2, in the same order
+    assert CHECKLIST[:3] + CHECKLIST[4:] == CHECKLIST_V2[:3] + CHECKLIST_V2[4:]
+    assert [checklist_for(v) for v in (1, 2, 3)] == [
+        CHECKLIST_V1,
+        CHECKLIST_V2,
+        CHECKLIST,
+    ]
     m = _manifest()
     kw = dict(checker_session="s", commit="c", pushed=True)
-    six = [{"item": i, "result": "ok", "detail": "checked"} for i in CHECKLIST_V1]
-    with pytest.raises(ValueError, match="eda"):
-        make_precheck(m, six, **kw)
-    pc = make_precheck(
-        m, six + [{"item": "eda", "result": "ok", "detail": "not required"}], **kw
-    )
-    old = {**pc.model_dump(), "schema_version": 1, "findings": six}
-    assert type(pc).model_validate(old).status == "clear"
+    pc = make_precheck(m, _all_ok(), **kw)
+    for version, items in ((1, CHECKLIST_V1), (2, CHECKLIST_V2)):
+        old = {
+            **pc.model_dump(),
+            "schema_version": version,
+            "findings": _all_ok(items),
+        }
+        assert type(pc).model_validate(old).status == "clear"
+    for item in ("eda", "economic_case"):
+        with pytest.raises(ValueError, match=item):
+            make_precheck(m, [f for f in _all_ok() if f["item"] != item], **kw)
+    with pytest.raises(ValueError, match="economic_case"):  # an old list in a new file
+        make_precheck(m, _all_ok(CHECKLIST_V2), **kw)
+    with pytest.raises(ValueError, match="not on the checklist of schema 3"):
+        make_precheck(m, _all_ok(CHECKLIST + ("prior_power",)), **kw)
+
+
+def test_the_economic_case_is_answered_in_one_line_and_no_is_a_hold(
+    spec, ledger, tmp_path
+):
+    def found(detail, result="ok"):
+        rest = [f for f in _all_ok() if f["item"] != "economic_case"]
+        return rest + [{"item": "economic_case", "result": result, "detail": detail}]
+
+    m = _manifest()
+    kw = dict(checker_session="s", commit="c", pushed=True)
+    for detail in (
+        "the thesis reads well",  # no answer
+        "Economically supported: maybe",
+        "Economically supported: yes. Economically supported: no",
+    ):
+        with pytest.raises(ValueError, match="answers one line"):
+            make_precheck(m, found(detail), **kw)
+    no = "Economically supported: no, nobody is named who would pay"
+    with pytest.raises(ValueError, match="is a hold"):
+        make_precheck(m, found(no), **kw)
+    # a checker may also hold a supported idea, for instance when the chain is not written
+    assert make_precheck(m, found(SUPPORTED, "hold"), **kw).status == "hold"
+
+    held = make_precheck(m, found(no, "hold"), spec_path=spec, **kw)
+    _save(held, spec)
+    with pytest.raises(PrecheckRefused, match="on hold.*economic_case"):
+        _screen(spec, ledger, tmp_path)
+    _untouched(ledger)
+
+
+def test_the_other_gates_before_a_trial_are_where_they_were(
+    live_factory_config, spec, ledger, tmp_path
+):
+    """DX165 removes one number. The thesis, the EDA item, honest n_trials, the family bar,
+    the weekly cap and the independent pre-check hold as before."""
+    from alpha_research.lead import plan as lp
+
+    # the independent pre-check, the EDA item and n_trials
+    for item in ("eda", "n_trials", "thesis_match"):
+        _save(cleared(spec, hold=[item]), spec)
+        with pytest.raises(PrecheckRefused, match=f"on hold.*{item}"):
+            _screen(spec, ledger, tmp_path)
+    # the thesis
+    bare = tmp_path / "bare" / "signal.yaml"
+    bare.parent.mkdir()
+    bare.write_text(_manifest(thesis=None).to_yaml())
+    _save(cleared(bare), bare)
+    with pytest.raises(SystemExit, match="no thesis block"):
+        main(["screen", str(bare)])
+    _untouched(ledger)
+    # the family bar and the weekly trial budget
+    assert live_factory_config.quick_screen_p_max() == pytest.approx(0.067)
+    assert (
+        lp.DEFAULT_TRIAL_CAP == 3
+    )  # and test_next_goal_skips_trials_once_the_cap_is_used

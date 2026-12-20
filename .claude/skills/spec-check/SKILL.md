@@ -4,7 +4,7 @@ description: >
   Pre-trial check of one screen spec by a second agent with a fresh context ("Check A" of UP-15,
   decision DX29). Reads only files — the `signal.yaml` or `condition.yaml`, the signal function it
   names and the IDEAS card — works through a fixed seven-item checklist (look-ahead, honest n_trials,
-  test matches the thesis, written prior with a power estimate, live-source status of each input,
+  test matches the thesis, the economic case, live-source status of each input,
   spec committed and pushed, the card's EDA done first — DX42) and writes `precheck.json` beside the spec with `clear` or `hold`. A
   recorded `signals screen` / `signals condition` refuses to run without a `clear` for the spec's
   current hash. Use whenever a spec is about to be screened, or the user says "pre-check <spec>",
@@ -89,27 +89,21 @@ and what you found, with file:line where it helps.
    - One-sign check: a higher score must mean what the thesis predicts (higher forward return for
      signals; a positive primary delta for gates). Check `params` such as `sign`, the order of a
      difference, and the gate's `direction`. A sign that contradicts the thesis is a hold.
-4. **`prior_power`** — a written prior and a power estimate, before the result.
-   - In the spec's header comment (`# Prior:` / `# Power:`) or in `preregistration.md` beside the
-     spec: the expected effect (IC, Δ IC, Δ Sharpe…) **with its source** (paper, earlier screen,
-     card evidence), and the probability of clearing BH-adjusted p ≤ `quick_screen.bh_adjusted_p_max`
-     at that effect.
-   - Sanity-check the arithmetic: for an IC test, *t* ≈ IC / sd(IC) × √(*n* / *h*) with *n* days
-     and horizon *h* (non-overlapping), and the family's BH pass raises the bar as `n_trials`
-     grows. Missing prior or missing power is a hold; low power (< ~30%) is a `note` the owner sees.
-   - Say in the finding whether the prior clears the pre-trial line: a pass probability of at least
-     10% for a prior written from 2026-12-13 01:30 SGT (owner decision DX130), 20% for an older one.
-     Below the line is a `note` too: the lead gives the slot, not this check. `lead prior` prints the
-     line it judged the prior by.
-   - The power is the probability of a PASS under the rule set the spec declares. A `signal.yaml`
-     with `gate_rules: 2` is read on the rule-set-2 table
-     (`docs/calibration/UP-26_rule_set_2_screen_power.md`;
-     `python -m alpha_research.lead power --test screen …` reads the current set's table by default and prints the
-     table's name). A power taken from the rule-set-1 table (`UP-8 screen table`) for such a spec
-     is a `note`: a time-series signal passes several times as often under rule set 2. A
-     `signal.yaml` with `gate_rules: 3` (UP-29, DX95: band and measured ETF cost) is read on
-     `docs/calibration/UP-29_rule_set_3_screen_power.md`. A
-     `condition.yaml` has no rule sets and stays on the UP-8 conditional table.
+4. **`economic_case`** — does the idea make economic sense? (Owner decision DX165, 2026-12-21. It
+   replaces the written prior with a power estimate: no pass chance is asked for, computed or
+   judged, and `lead prior` / `lead power` refuse.)
+   - **Specific enough to be wrong.** The `thesis:` block (DX16) says who pays or who bears the
+     risk, why that lasts, and when it fails. "The market is inefficient", or a story that any
+     result would fit, is a hold.
+   - **The chain is written.** who → pressure → trace → returns, on the card or in the EDA plan,
+     each link something the data could contradict. A missing link is a hold.
+   - **One line, in these words:** `Economically supported: yes` or `Economically supported: no`,
+     followed by the reason: would an informed sceptic, who knows the literature and has seen no
+     result of ours, say someone has a reason to keep paying for this? `no` is a hold. The CLI
+     refuses a finding without this line, and a `no` that is not a hold.
+   - Judge the reasoning, not the size. A missing paper is not a hold, and neither is a small
+     expected effect. If trading costs plainly exceed what the named payer could pay, that is an
+     economic argument: say it.
 5. **`live_sources`** — the status of each input today.
    - For each dataset the inputs resolve to, read `docs/data/DATA_TRACKER.md`: last ingest, last
      verification, sign-off, open issues. Say `live` (still ingested on its cadence), `frozen`
@@ -133,8 +127,7 @@ and what you found, with file:line where it helps.
      "not required" (cards before IDEA-063, method cards) is one `ok` finding.
    - Then judge what the script cannot: read `eda.md`. A refuted chain link (who / pressure / trace
      / returns) that the spec ignores is a `hold`; a spec choice (horizon, scope, universe) that
-     contradicts the EDA's §5 without a reason is a `hold`; the spec's `# Prior:` should quote the
-     EDA's §6 (`note` if not). Every P7 look the EDA spent counts in `n_trials` (the script checks
+     contradicts the EDA's §5 without a reason is a `hold`. Every P7 look the EDA spent counts in `n_trials` (the script checks
      the arithmetic; item 2 checks the family).
    - Two windows (owner decision DX52): the descriptive panels read to the exploratory cutoff
      2025-09-30; a P7 look reads the training period only, to 2021-12-31. The script holds a

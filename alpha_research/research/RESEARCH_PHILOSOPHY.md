@@ -124,8 +124,7 @@ Sharpe together with maximum drawdown, Calmar, the worst month, skew, beta and t
 with an interval on the difference. Still no trial.
 
 **Step 3 — confirm once, out of sample.** Only if step 2 shows an improvement: one design is
-frozen and committed, its power on the untouched years (from 2022-01-01) is written down, and it
-is run there once. That run is the trial and the only verdict. One design, not several; the
+frozen and committed, and it is run once on the untouched years (from 2022-01-01). That run is the trial and the only verdict. One design, not several; the
 untouched years can be opened once for a family of ideas, and nothing from them is read before.
 
 **What does not change.** Thresholds are not loosened. A recorded verdict is never re-run (DX52).

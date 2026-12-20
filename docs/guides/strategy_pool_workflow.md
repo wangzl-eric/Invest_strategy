@@ -134,8 +134,8 @@ PR; review rule set 2 (DX51) from 2026-12-01 to the G124 PR.
 
 Evidence, on simulated markets only: `docs/calibration/UP-26_gate_settings_calibration.md`.
 How often a quick screen passes under rule set 2, by universe, scope and planted IC:
-`docs/calibration/UP-26_rule_set_2_screen_power.md`. The research lead's prior reads the table
-of the rule set a spec declares (`python -m alpha_research.lead power …`, `lead prior <spec>`).
+`docs/calibration/UP-26_rule_set_2_screen_power.md`. No pass chance is read off these tables
+before a trial (owner decision DX165, 2026-12-21): that gate is the pre-check's `economic_case`.
 
 **Review rule set 4 (G124, owner decision DX131, 2026-12-13)** is review set 2 with one change: the
 minimum-backtest-length gate is read at the evidence tier's own DSR level, the number in
@@ -163,7 +163,8 @@ etf_screen_costs_<YYYYMMDD>.csv` (built from G70's outputs by `python -m
 alpha_research.backtests.costs.screen_costs build ...`); a screen uses the latest one and records
 its name and sha256 in `signal_eval.json` (`cost_model`). It is refreshed once a year from the
 issuers' pages as a new dated file and a data-tracker event (`python -m
-alpha_research.quant_data.tracker note costs/etf_screen_costs ...`). Pass probability under set 3:
+alpha_research.quant_data.tracker note costs/etf_screen_costs ...`). How often set 3 passes a
+planted signal on simulated markets:
 `docs/calibration/UP-29_rule_set_3_screen_power.md` (judged under the candidate block
 `docs/calibration/UP-29_candidate_rule_set_3.yaml`); design note
 `docs/plans/2026-12-07_screen_rule_set_3_design.md`.
@@ -211,8 +212,8 @@ python -m alpha_research.planted run --name <study>_b10 --scopes time_series --s
 # every candidate on the saved runs, without running a screen again (--with: more studies)
 python -m alpha_research.planted.gate_calibration screen --name <study> --with <study>_b10 --rules <yaml>
 python -m alpha_research.planted.gate_calibration drawdown --name <study>
-# a set's quick-screen pass-probability table, from saved studies judged under exactly that set
-# (refused otherwise); the research lead's prior reads the table. Before the config defines the
+# a set's quick-screen pass table, from saved studies judged under exactly that set
+# (refused otherwise); it documents the set, no trial gate reads it (DX165). Before the config defines the
 # set, --rules names the candidate block (UP-29); --ics picks the planted ICs of a study
 python -m alpha_research.planted rule-set-power --rule-set <N> --names <study> [<study> ...] --out docs/calibration/<file>.md [--rules <yaml>]
 ```

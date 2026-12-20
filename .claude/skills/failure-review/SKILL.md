@@ -30,8 +30,8 @@ back out…应该加入什么逻辑，让它变得更好。而不是说这个信
    which action (cash, half, a hedge), which trigger. Show the **same events** under the alternatives not picked, with
    the same yardstick and costs. This is description, not a search for the best row. A choice that was never compared is a
    preconception.
-5. **Back out what is missing.** One to three refined hypotheses, ranked. Each has its mechanism, what it changes, a
-   rough prior and the data it needs.
+5. **Back out what is missing.** One to three refined hypotheses, ranked. Each has its mechanism, what it changes, who
+   would pay for it and the data it needs.
 6. **Guards.** Below. They hold for every refinement.
 
 ## What to write

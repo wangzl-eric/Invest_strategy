@@ -10,7 +10,7 @@ that file says ``clear`` for the spec as it is now:
 * ``n_trials`` equals the spec's declared ``n_trials`` (outside the spec hash, but the
   checker judged it);
 * ``spec_sha256`` equals the sha256 of the spec file's bytes when the run is started from
-  a file, so any later edit (thesis, prior, header) needs a new check.
+  a file, so any later edit (thesis, header) needs a new check.
 
 On ``hold`` the trial is not spent. The checker's authority is "hold, never rewrite": it
 never edits a spec, re-runs a test or changes a verdict; a corrected spec is a new spec
@@ -30,6 +30,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import uuid
 from datetime import datetime, timezone
@@ -39,9 +40,10 @@ from typing import Any, Dict, List, Literal, Optional, Union
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 PRECHECK_FILE = "precheck.json"
-# The fixed checklist (uplift plan §8.6). Every item must be answered in every pre-check.
+# The fixed checklist (uplift plan §8.6). Every item must be answered in every pre-check. A file
+# keeps the list of the schema it was written under.
 CHECKLIST_V1 = (
     "look_ahead",  # PIT inputs, truncation test covers the function, nothing pre-shifted
     "n_trials",  # family's specs in the ledger + variants named + forks
@@ -54,12 +56,22 @@ CHECKLIST_V1 = (
 # committed first, it covers the chain and failure conditions, and its P7 looks are counted
 # (``python -m knowledge.shared.eda check <card> --spec <spec>``; ``ok`` with "not required"
 # for cards before IDEA-063 and for method cards). Schema-1 files keep the six items.
-CHECKLIST = CHECKLIST_V1 + ("eda",)
+CHECKLIST_V2 = CHECKLIST_V1 + ("eda",)
+# Schema 3 (DX165, 2026-12-21): the computed pass chance is abolished. Item 4 is the economic
+# case: the thesis is specific enough to be wrong, the chain who -> pressure -> trace -> returns
+# is written, and the checker says in one line whether an informed sceptic would call it
+# economically supported. "no" is a hold.
+CHECKLIST = tuple(
+    "economic_case" if item == "prior_power" else item for item in CHECKLIST_V2
+)
+_SUPPORTED = re.compile(r"\bEconomically supported: (yes|no)\b", re.I)
 
 
 def checklist_for(schema_version: int) -> tuple:
     """The items a pre-check of this schema version must answer."""
-    return CHECKLIST_V1 if schema_version < 2 else CHECKLIST
+    if schema_version < 2:
+        return CHECKLIST_V1
+    return CHECKLIST_V2 if schema_version < 3 else CHECKLIST
 
 
 class PrecheckError(RuntimeError):
@@ -75,7 +87,7 @@ class PrecheckRefused(PrecheckError):
 
 
 class Finding(BaseModel):
-    item: Literal[CHECKLIST]  # type: ignore[valid-type]
+    item: Literal[CHECKLIST + ("prior_power",)]  # type: ignore[valid-type]
     result: Literal["ok", "note", "hold"]
     detail: str
 
@@ -87,6 +99,20 @@ class Finding(BaseModel):
                 "a finding needs a detail (what was checked, what was found)"
             )
         return v.strip()
+
+    @model_validator(mode="after")
+    def _economic_case_is_answered(self) -> "Finding":
+        if self.item != "economic_case":
+            return self
+        answers = {a.lower() for a in _SUPPORTED.findall(self.detail)}
+        if len(answers) != 1:
+            raise ValueError(
+                "economic_case answers one line: 'Economically supported: yes' or "
+                "'Economically supported: no', with the reason (DX165)"
+            )
+        if answers == {"no"} and self.result != "hold":
+            raise ValueError("'Economically supported: no' is a hold (DX165)")
+        return self
 
 
 class Precheck(BaseModel):
@@ -110,6 +136,11 @@ class Precheck(BaseModel):
         missing = [i for i in checklist_for(self.schema_version) if i not in answered]
         if missing:
             raise ValueError(f"checklist items without a finding: {missing}")
+        extra = sorted(answered - set(checklist_for(self.schema_version)))
+        if extra:
+            raise ValueError(
+                f"not on the checklist of schema {self.schema_version}: {extra}"
+            )
         holds = [f.item for f in self.findings if f.result == "hold"]
         if self.status == "clear" and holds:
             raise ValueError(f"status 'clear' with hold findings: {holds}")
@@ -349,6 +380,7 @@ def describe(spec_path: Union[str, Path]) -> str:
 __all__ = [
     "CHECKLIST",
     "CHECKLIST_V1",
+    "CHECKLIST_V2",
     "checklist_for",
     "PRECHECK_FILE",
     "Finding",

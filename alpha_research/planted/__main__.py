@@ -11,7 +11,7 @@
     python -m alpha_research.planted rule-set-power --rule-set N --names STUDY [STUDY ...] --out PATH
                                          [--rules candidate_gate_rules.yaml]
                                          # pass-probability table of a screen rule set in force,
-                                         # from saved studies judged under it (the research lead reads it)
+                                         # from saved studies judged under it (no trial gate reads it, DX165)
 
 Nothing here records a trial, writes the signal or trial ledger, registers in the pool or
 enters the research index; outputs go to data/planted_runs/<name>/ beside SIMULATED.txt.
