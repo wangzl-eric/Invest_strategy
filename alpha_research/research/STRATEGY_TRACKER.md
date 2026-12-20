@@ -4765,7 +4765,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Plan amendment 1: the second book's credit series has no day before 2023-10 (FRED-KI-1), in the recorded run too, so its credit tilt never worked in these years. Written before the run, committed after it (a hook had refused the commit).
 - Episode review of `dbc75d7c` to 2021 (2020, 2018, August 2015): the market fell, moving between sectors did not help. Observed, not tested. New lineage id M-140 (the equal-weight basket).
 - Files: `alpha_research/review/param_read.py`, `tests/unit/test_param_read.py`, `docs/guides/parameter_sensitivity.md`, `knowledge/studies/2026-12-20_param_sensitivity/`
-- Status: [COMPLETE; waits for the independent check and the lead]
+- 2026-12-21, after the independent check G192 (PR #374; every number reproduced, hold on two points): the page, guide and docstring now say that numbers written in the code are not reached, and name them. The check moved the sector book's three score weights: 0.83 to 0.86 against 0.85, reading unchanged. Open: the registry-version change after PR #368 merges.
+- Status: [COMPLETE; waits for PR #368, then the second point, then the lead]
 
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.

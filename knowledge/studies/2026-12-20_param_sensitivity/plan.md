@@ -76,6 +76,10 @@ The first book had run before this was written; its result is not affected (no d
 *Order, stated as it happened:* this amendment was written before the second book ran (20:47), but the commit was refused by a hook (study index out of date) and I did not see it until after the run. So for the second book the git history cannot prove
 the order; no reading rule, grid or window was changed by the amendment or after the run.
 
+## Correction, 2026-12-21 (independent check G192)
+
+Point 1 of the grid says nobody chooses which numbers to leave out. That holds for the manifest's numbers only: numbers written in the code are left out by the way the tool works. The page and the guide now name them.
+
 ## Added after the two reads (post hoc, shown only)
 
 The tool also prints what the equal-weight basket, no strategy at all, keeps of the book's Sharpe ratio (61% and 96%). Both numbers were already in the first output; the flag, its line and every other number are unchanged.

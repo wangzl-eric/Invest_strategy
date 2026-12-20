@@ -4,7 +4,8 @@
 
 Principle 4 of the methodology charter (DX158): trust a plateau, not a spike. Every number in a manifest's
 ``params``, nested ones included, is moved to 0.5, 0.8, 1.2 and 2 times its value, one at a time, on real prices
-up to the end of the training years (DX136). Real days are split, never redrawn (DX155, DX156).
+up to the end of the training years (DX136). Real days are split, never redrawn (DX155, DX156). A number written
+in the code of the entrypoint or of a signal is not reached and not listed: name those by hand.
 
 Nothing reads the result: it is no gate, no input of a verdict and no trial. This module calls the recorded
 entrypoint with other parameters and edits nothing a review or a screen runs through. Guide:

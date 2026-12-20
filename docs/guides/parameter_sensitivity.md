@@ -13,7 +13,7 @@ python -m alpha_research.review.param_read alpha_research/research/pool/<id>/man
 
 | step | what happens |
 |---|---|
-| find the numbers | every number in `params`, nested ones too. Words, switches and zeros are listed under `not_moved`. Nobody picks what to leave out |
+| find the numbers | every number in the manifest's `params`, nested ones too; a number written in the code is not reached (see below). Words, switches and zeros are listed under `not_moved`. Nobody picks what to leave out |
 | move them | one at a time, times 0.5, 0.8, 1.2, 2. `--together` moves numbers that are one idea as one: write it in the plan before the run |
 | check the book | with `--recorded`, the unmoved setting must give the recorded run's weights (0.002) or nothing is read. A declared macro series with no day in these years is accepted only when they do, and is named |
 | read | whole window and its two halves; the best setting of the years so far scored on the next three; CSCV on 8 blocks of real days; both DSR formulas |
@@ -23,6 +23,7 @@ python -m alpha_research.review.param_read alpha_research/research/pool/<id>/man
 - **Own part.** A book that is always long keeps the market's Sharpe ratio whatever its numbers do, so its flag can hardly light. Read the appraisal ratio beside it: what is left after beta to the equal-weight basket.
 - **What no strategy keeps.** The tool prints the share of the Sharpe ratio that equal weights keep. At half or more, "not lit" says nothing about the signal. On the first two books: 61% and 96%. So the flag as it stands is no use as a gate for books that are always long.
 - **Trend speeds.** `signals/library/trend.py` knows Carver's printed speeds only and refuses others. The tool fills the gaps in its own process while it runs (a straight line in logs). The recorded code is not edited and still refuses them.
+- **Not reached: numbers written in the code.** The tool moves the manifest's numbers only, and `not_moved` does not list the others. Read the entrypoint and its signals, and name on the page what stayed still. In the first two books: the sector book's score weights (0.5, 0.3, 0.2) and its one-year inflation change; in the trend signals Carver's scalars, the cap of 20 and the slow average at four times the fast one. The three score weights were moved by hand in the independent check (G192: 0, half, double; Sharpe ratio 0.83 to 0.86 against 0.85). The others have not been moved.
 - **Not caught:** choices that are not numbers (markets, sleeves, monthly or weekly), and how many ideas were tried before this one. Trial count and DSR stay.
 - **Not supported:** futures books; manifests whose numbers are labels rather than settings (the maturities in `base_book_v1`) would move those too.
 
