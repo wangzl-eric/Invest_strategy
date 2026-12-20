@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [The formula rule for the 10% line (option A, DX161) on every card with a written prior (G186)](2026-12-20_option_a_view/) | 2026-12-20 | complete | 2021-12-31 | [option_a.html](2026-12-20_option_a_view/option_a.html) | — |
 | [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
 | [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | complete | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
@@ -82,6 +83,18 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## The formula rule for the 10% line (option A, DX161) on every card with a written prior (G186)
+
+`2026-12-20_option_a_view` · complete · data to 2021-12-31
+
+- **Question**: If every written prior is read by formula, with significance and significance after costs counted together, which cards change side of the 10% line?
+- **Verdict**: Of 15 cards two go from below to above 10% (IDEA-058, IDEA-067), one from above to below (IDEA-076), one cannot be said (IDEA-068) and 11 keep their side. The two that go up rest on one small real standard error: counted from separate bets they read 9.5-11.8% and 7.1%. For G127 the formula reads 67% where the made-up markets read 12%, so it is not usable for a whole book.
+- **Next step**: The lead decides per card. Before lead prior is rebuilt (lead_prior_plan.md): which standard error, which significance bar, what to do without a recorded cost, and whether books are refused.
+
+| Input | From | Check |
+|---|---|---|
+| committed cards, EDA files and priors, and the trial ledger's p-values | knowledge/reports/IDEAS.md, knowledge/studies/*/eda_results.json and p7_looks.json, signal ledger rows 1-51; no market data is read | spot-checked |
 
 ## How far can our simulated pass chances be trusted (G177)
 

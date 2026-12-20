@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G186 (researcher session rf-team-g160-bond-state) — option A (DX161) on every card with a written prior: two cards up, one down, one cannot be said, 11 unchanged; formula not usable for G127; plan for lead prior; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4757,6 +4758,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G186: the 10% line by formula, on every card with a written prior (researcher session rf-team-g160-bond-state)
+- What: option A, in force since DX161, read on 15 cards and on G127. Written effects and discounts as recorded, standard errors from real data, significance and significance after costs together. Saved numbers only; no simulation, no resampling, no new look, no trial, no ledger row.
+- Result: IDEA-058 (25% to 30%) and IDEA-067 (26%) go above the line, IDEA-076 (4.9%) goes below, IDEA-068 cannot be said because its turnover is not recorded, 11 keep their side. IDEA-077 and 084 were above 10% before; they stopped under the old 20% line.
+- Weak point: both cards that go up use IDEA-058's real standard error, which is smaller than 38 independent futures would give by chance. Counted from separate bets they read 9.5% to 11.8% and 7.1%.
+- G127: the formula reads 67% against 12% from made-up markets on the same assumptions, because it holds weights fixed and leaves out most trading costs. Not usable for a whole book; the recommendation in G177 to use it there is withdrawn. G127 stays where DX154 put it.
+- Open before `lead prior` is rebuilt (its PR waits for the owner's word): which standard error, which significance bar, a cost that is not recorded, whole books. Nothing is reopened here.
+- Files: `knowledge/studies/2026-12-20_option_a_view/` (plan committed before any number; `option_a.html`, `lead_prior_plan.md`, `check.py`)
+- Status: COMPLETE (the lead decides per card)
+
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
 - PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula
