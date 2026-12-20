@@ -4764,7 +4764,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Pre-check schema 3: item 4 `prior_power` is replaced by `economic_case`, answered in one line ("Economically supported: yes" or "no"); a no is a hold.
   Files of schema 1 and 2 keep their own checklist and still load.
 - After the independent check (G195, PR #377, hold on two points): an answer without a reason is refused; a schema 1 or 2 check dated from 2026-12-21 on clears
-  nothing; the owner page says 8 cards stopped only on the number (IDEA-061 and IDEA-067 also wait for data) and asks the owner about the DX136 clause.
+  nothing; the owner page says 8 cards stopped only on the number (IDEA-061 and IDEA-067 also have an open data question) and asks the owner about the DX136 clause.
 - `lead prior` and `lead power` refuse. The scoreboard counts trials and passes. A plan's trial goal and the card and spec deliverables no longer ask for a
   number. The tables stay readable so that three finished EDAs replay.
 - Unchanged, with tests: the thesis, the EDA before a screen, honest `n_trials`, the family bar, the weekly trial budget, the independent pre-check. No gate,

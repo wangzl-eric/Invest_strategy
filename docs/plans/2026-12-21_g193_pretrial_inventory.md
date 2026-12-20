@@ -64,5 +64,5 @@ Two specs hold a schema-2 `clear` and no recorded run (`auction_cycle_ts_idea074
 - The charter came into force on main (G190, DX164) while this was built. GL-13 and SP-1 are now rewritten in a charter in force.
 - `lead prior` and `lead power` both refuse with exit code 2 (the lead had left refuse or remove open).
 - `python -m alpha_research.lead plan-check` calls the live plan invalid, on goal kinds and statuses outside its schema. That was so before this change and has nothing to do with the pass chance.
-- After the independent check (G195, PR 377): an economic case without a reason is refused; a check under schema 1 or 2 dated from 2026-12-21 on clears nothing; the owner page counts 8 cards, not 10 (IDEA-061 and IDEA-067 also wait for data) and asks about the DX136 clause.
+- After the independent check (G195, PR 377): an economic case without a reason is refused; a check under schema 1 or 2 dated from 2026-12-21 on clears nothing; the owner page counts 8 cards, not 10 (IDEA-061 and IDEA-067 also have an open data question) and asks about the DX136 clause.
 - PR 368 (tradable universe) will conflict in `lead/prior.py`, `test_research_lead.py` and the tracker. In `prior.py` this branch wins: `write_prior`, which PR 368 edits, no longer exists.
