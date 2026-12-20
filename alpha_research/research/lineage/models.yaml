@@ -1149,6 +1149,42 @@
   status: tested
   first_seen: 2026-12-19
   on_branch: claude/rf-team-g170-credit-v0-book
+# ---- G178: is the commodity trend-plus-carry sleeve a hedge, or only less long-only? (train sandbox, 1994-2011) ---------
+- id: M-135
+  name: 做空 0.61 份商品只做多（G178 对照，股债 beta 和 M-126 相同）
+  kind: benchmark
+  parent: M-125
+  change: M-125 乘以固定的 −0.61，其余放国库券；这个大小让它对 M-129 的月度 beta 和 M-126 一样，用全段数据估计
+  card: IDEA-105
+  studies: [knowledge/studies/2026-12-19_eda_commodity-trend-carry]
+  prs: []
+  status: tested
+  first_seen: 2026-12-20
+  on_branch: claude/rf-team-g178-less-exposure
+
+- id: M-136
+  name: 底仓代理：股、债，商品一腿换成国库券（G178）
+  kind: book
+  parent: M-130
+  change: 同 M-130，商品一腿换成国库券（不拿商品），整体再调到 10%
+  card: IDEA-105
+  studies: [knowledge/studies/2026-12-19_eda_commodity-trend-carry]
+  prs: []
+  status: tested
+  first_seen: 2026-12-20
+  on_branch: claude/rf-team-g178-less-exposure
+
+- id: M-137
+  name: 底仓代理：股、债，商品一腿换成做空 0.61 份商品（G178）
+  kind: book
+  parent: M-130
+  change: 同 M-130，商品一腿换成 M-135，整体再调到 10%
+  card: IDEA-105
+  studies: [knowledge/studies/2026-12-19_eda_commodity-trend-carry]
+  prs: []
+  status: tested
+  first_seen: 2026-12-20
+  on_branch: claude/rf-team-g178-less-exposure
 # ---- G177: the old base book with other trend speeds (train sandbox, 2005-2021; M-135 to M-137 are on PR 357) ------------
 - id: M-138
   name: 旧底仓，趋势看得快一倍（回看天数都减半，G177）
