@@ -1,0 +1,13 @@
+{"item": "G187", "checks": "PR 368 (G184), head 1d6f9724, base 4c10fc2c", "date": "2026-12-20", "verdict": "hold",
+ "items": {
+  "1_recorded_results": {"verdict": "clear", "hashes": "36 of 36 equal on main, head and the saved file; 32 recorded (29 signal ledger, 3 pool)", "looks": "49 EDA_LOOK rows; Look.spec_hash has no universe field; no file under knowledge/ changed", "dry_runs": ["bab_equity_xs_idea008", "commodity_carry_xs_idea053", "cond_trend_gate_6040_equity_leg", "rp_trend_book_v1"]},
+  "2_default_path": {"verdict": "clear"},
+  "3_table_against_decisions": {"verdict": "hold", "clear_by": "correct the row for the 31 roots (4 micros have no data of their own) and say VXX is a note, not a fund"},
+  "4_new_checks": {"verdict": "hold", "clear_by": "refuse a frequency the check does not know; check the base of a condition when that signal has no recorded run", "recorded_specs_refused_if_redeclared": {"tsmom_12_1_track_a": "DBO not in the core pool", "sector_rotation_v1": "XLC, XLRE not in the core pool", "vol_conditioned_reversal_v1": "XLC, XLRE not in the core pool; holds ETFs short, to -0.20"}},
+  "5_sixty_of_106": {"verdict": "clear", "count": [60, 106]},
+  "6_instructions": {"verdict": "clear with a note"},
+  "7_blast_radius": {"verdict": "clear"},
+  "8_tests": {"verdict": "open", "python_3_10_related": "98 passed, exit 0", "python_3_12_full": "not finished when this was written"},
+  "9_wording": {"verdict": "clear"},
+  "10_page_and_sentence": {"verdict": "hold", "clear_by": "name the CLAUDE.md line and the re-recording change on the page"}},
+ "nothing_recorded": {"experiment_ledger": 5, "signal_ledger": 78, "strategy_pool": 2, "signal_diagnostics": 5}}
