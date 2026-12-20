@@ -69,3 +69,11 @@ Not counted: drawdown, 2x and 3x cost. $-0.23$ for the stock-bond correlation be
 one table; what "not stopped" allows and what each card still needs; IDEA-058 worked through; what A cannot see; what must change in `lead prior` (plan only, with its blast radius); when and how each number was made.
 
 **Changes after this commit** are listed here with their reason.
+
+1. *After the first run (2026-12-20, 23:5x SGT): the column of old numbers.* For three cards I had typed the raw table value where the card's last word is another number. Now the last number the card records under the rules in force is used,
+   and the raw one is named beside it: IDEA-067 0.075 (rule set 3; 0.175 under set 2 when it was stopped), IDEA-068 0.08, IDEA-069 0.04. No formula number depends on this column; which cards "change side" does.
+2. *After the first run: IDEA-086's second reading* used the adjusted bar (0.067) for one trial. Now the plain 5% of section 2.
+3. *After the first run: G127.* The algebra reads 67% where the made-up markets read 12.3%. That gap is far too large to be the gates left out, so `option_a.py` also records how the two differ on the alpha's expected t (2.63 against 0.96, the latter from the
+   committed `chances.json`). No input was changed. The page says the number is not usable as it stands.
+4. *After the first run: a second standard error for IDEA-058, 061 and 067.* Their real standard error comes from IDEA-058's look, and 0.0125 over 127 months is smaller than 38 independent futures ranked in four classes would give by pure chance
+   ($1/\sqrt{34 \times 127}$ = 0.0152), so it may be a lucky low one. I add the same cards with the standard error counted from their separate bets (rank 3 of section 2), and at that limit of full independence (34 free ranks for IDEA-058; 25 for IDEA-067, 31 futures in six classes), as checks beside the main number. The order of section 2 is not changed.

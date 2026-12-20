@@ -2,14 +2,14 @@ id: 2026-12-20_option_a_view
 date: 2026-12-20
 title: "The formula rule for the 10% line (option A, DX161) on every card with a written prior (G186)"
 question: "If every written prior is read by formula, with significance and significance after costs counted together, which cards change side of the 10% line?"
-status: active
+status: complete
 data_cutoff: 2021-12-31  # the real looks behind the standard errors; nothing is read again
 inputs:
   - name: committed cards, EDA files and priors, and the trial ledger's p-values
     source: "knowledge/reports/IDEAS.md, knowledge/studies/*/eda_results.json and p7_looks.json, signal ledger rows 1-51; no market data is read"
     read_from: none
     check: spot-checked
-report: plan.md
+report: option_a.html
 ideas: []
-verdict: ""
-next_step: "compute, then the page"
+verdict: "Of 15 cards two go from below to above 10% (IDEA-058, IDEA-067), one from above to below (IDEA-076), one cannot be said (IDEA-068) and 11 keep their side. The two that go up rest on one small real standard error: counted from separate bets they read 9.5-11.8% and 7.1%. For G127 the formula reads 67% where the made-up markets read 12%, so it is not usable for a whole book."
+next_step: "The lead decides per card. Before lead prior is rebuilt (lead_prior_plan.md): which standard error, which significance bar, what to do without a recorded cost, and whether books are refused."
