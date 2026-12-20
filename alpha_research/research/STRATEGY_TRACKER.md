@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 counted P7 looks (t 1.03 state 1, t -0.87 state 0) and failure review: narrow, no spec
 # 2026-12-19: RF-TEAM G170 (researcher session rf-team-g162-credit-hedge) — IDEA-100: V0 in the book adds +0.10 Sharpe (line 0.30); documented prior gives P 0.056 on 2022+; recommends closing
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 EDA: description on seen markets (chain mixed, state adds little over the 12-month vote); P7 looks on CA/AU/FR/SE written, wait for the owner's data sign-off
@@ -5198,6 +5199,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   strategies/base_book_v1/proposal.md section 8
 - Status: COMPLETE (plan, design and written prior). Not run, no trial. Waits for an independent check of the design, the
   evidence tier, a slot and the lead's go.
+
+### 2026-12-20 — RF-TEAM G172: the 1970 to 1992 plan says what was read after the freeze (researcher session rf-team-g162-credit-hedge)
+- **What:** nine studies read the Treasury before 1993 after the design was frozen (86e0398e), five of them US stocks as well.
+  `plan.md` now lists them, says what is still unread (commodity futures, four of the six trend legs, the four-sleeve book)
+  and what a pass can and cannot say.
+- **Why it matters:** "nobody here has read these years" was one of the reasons for counting the trials from 1 (DX135). It no
+  longer holds for stocks and the Treasury. The count is the owner's decision; the lead is asking.
+- PR #301 also brought up to date with main after PR #298 (French daily returns, signed off WARN).
+- Files: alpha_research/research/strategies/base_book_1970_1992/plan.md
+- Status: COMPLETE (text only). No frozen file changed, nothing run, no trial.
 
 ### 2026-12-16 — RF-TEAM G140: allocator literature review (researcher ml-lit-basis)
 - Owner by voice (2026-12-16 ~00:50, relayed by the lead): a literature review of how academia and industry build the
