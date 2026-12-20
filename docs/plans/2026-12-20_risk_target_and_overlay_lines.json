@@ -1,0 +1,2469 @@
+{
+ "kind": "real saved series and formulas; nothing simulated or resampled",
+ "drawdown_target": 0.1,
+ "part1": {
+  "whole": {
+   "M-103": {
+    "from": "1993-01-04",
+    "to": "2021-12-31",
+    "years": 29.0,
+    "vol_pct": 10.51,
+    "maxdd_pct": 33.62,
+    "rho": 3.198,
+    "sharpe": 0.66
+   },
+   "M-001": {
+    "from": "2005-09-01",
+    "to": "2021-12-31",
+    "years": 16.3,
+    "vol_pct": 10.91,
+    "maxdd_pct": 33.0,
+    "rho": 3.024,
+    "sharpe": 0.73
+   },
+   "M-129": {
+    "from": "1993-01-05",
+    "to": "2011-05-31",
+    "years": 18.6,
+    "vol_pct": 11.62,
+    "maxdd_pct": 33.58,
+    "rho": 2.889,
+    "sharpe": 0.45
+   },
+   "M-010": {
+    "from": "2006-08-01",
+    "to": "2021-12-31",
+    "years": 15.4,
+    "vol_pct": 2.54,
+    "maxdd_pct": 7.31,
+    "rho": 2.882,
+    "sharpe": 0.6
+   },
+   "M-030": {
+    "from": "2006-08-01",
+    "to": "2021-12-31",
+    "years": 15.4,
+    "vol_pct": 6.67,
+    "maxdd_pct": 13.26,
+    "rho": 1.987,
+    "sharpe": 0.66
+   },
+   "M-070": {
+    "from": "2010-01-04",
+    "to": "2021-12-31",
+    "years": 12.0,
+    "vol_pct": 3.06,
+    "maxdd_pct": 5.78,
+    "rho": 1.891,
+    "sharpe": 0.56
+   },
+   "M-130": {
+    "from": "1994-06-01",
+    "to": "2011-05-31",
+    "years": 17.2,
+    "vol_pct": 10.64,
+    "maxdd_pct": 24.02,
+    "rho": 2.257,
+    "sharpe": 1.14
+   },
+   "M-060": {
+    "from": "2006-08-01",
+    "to": "2021-12-31",
+    "years": 15.4,
+    "vol_pct": 11.78,
+    "maxdd_pct": 33.52,
+    "rho": 2.847,
+    "sharpe": 0.35
+   },
+   "M-061": {
+    "from": "2006-09-01",
+    "to": "2021-12-31",
+    "years": 15.3,
+    "vol_pct": 11.46,
+    "maxdd_pct": 28.47,
+    "rho": 2.485,
+    "sharpe": 0.51
+   },
+   "M-062": {
+    "from": "2006-08-01",
+    "to": "2021-12-31",
+    "years": 15.4,
+    "vol_pct": 15.93,
+    "maxdd_pct": 51.15,
+    "rho": 3.21,
+    "sharpe": 0.36
+   },
+   "M-063": {
+    "from": "2006-10-02",
+    "to": "2021-12-31",
+    "years": 15.2,
+    "vol_pct": 11.15,
+    "maxdd_pct": 65.89,
+    "rho": 5.91,
+    "sharpe": -0.22
+   },
+   "M-064": {
+    "from": "2006-08-01",
+    "to": "2021-12-31",
+    "years": 15.4,
+    "vol_pct": 10.9,
+    "maxdd_pct": 36.31,
+    "rho": 3.331,
+    "sharpe": 0.28
+   },
+   "M-125": {
+    "from": "1994-03-01",
+    "to": "2011-05-31",
+    "years": 18.2,
+    "vol_pct": 10.39,
+    "maxdd_pct": 33.68,
+    "rho": 3.242,
+    "sharpe": 0.77
+   },
+   "M-002": {
+    "from": "2005-09-01",
+    "to": "2021-12-31",
+    "years": 16.3,
+    "vol_pct": 19.54,
+    "maxdd_pct": 56.37,
+    "rho": 2.885,
+    "sharpe": 0.56
+   },
+   "SP500 futures": {
+    "from": "1993-01-05",
+    "to": "2011-05-31",
+    "years": 18.6,
+    "vol_pct": 19.52,
+    "maxdd_pct": 62.99,
+    "rho": 3.227,
+    "sharpe": 0.31
+   },
+   "US10 futures": {
+    "from": "1993-01-05",
+    "to": "2011-05-31",
+    "years": 18.3,
+    "vol_pct": 6.42,
+    "maxdd_pct": 13.75,
+    "rho": 2.142,
+    "sharpe": 0.65
+   }
+  },
+  "stretches": {
+   "M-103": {
+    "1993-1997": {
+     "from": "1993-01-04",
+     "to": "1997-12-31",
+     "years": 5.0,
+     "vol_pct": 8.1,
+     "maxdd_pct": 10.74,
+     "rho": 1.326,
+     "sharpe": 1.17
+    },
+    "1998-2002": {
+     "from": "1998-01-02",
+     "to": "2002-12-31",
+     "years": 5.0,
+     "vol_pct": 12.67,
+     "maxdd_pct": 30.62,
+     "rho": 2.416,
+     "sharpe": 0.01
+    },
+    "2003-2007": {
+     "from": "2003-01-02",
+     "to": "2007-12-31",
+     "years": 5.0,
+     "vol_pct": 7.78,
+     "maxdd_pct": 6.73,
+     "rho": 0.865,
+     "sharpe": 0.88
+    },
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2012-12-31",
+     "years": 5.0,
+     "vol_pct": 14.01,
+     "maxdd_pct": 32.33,
+     "rho": 2.308,
+     "sharpe": 0.36
+    },
+    "2013-2017": {
+     "from": "2013-01-02",
+     "to": "2017-12-29",
+     "years": 5.0,
+     "vol_pct": 6.81,
+     "maxdd_pct": 7.51,
+     "rho": 1.101,
+     "sharpe": 1.39
+    },
+    "2018-2021": {
+     "from": "2018-01-02",
+     "to": "2021-12-31",
+     "years": 4.0,
+     "vol_pct": 11.83,
+     "maxdd_pct": 18.93,
+     "rho": 1.6,
+     "sharpe": 0.95
+    }
+   },
+   "M-001": {
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2012-12-31",
+     "years": 5.0,
+     "vol_pct": 14.43,
+     "maxdd_pct": 31.59,
+     "rho": 2.189,
+     "sharpe": 0.39
+    },
+    "2013-2017": {
+     "from": "2013-01-02",
+     "to": "2017-12-29",
+     "years": 5.0,
+     "vol_pct": 6.72,
+     "maxdd_pct": 6.86,
+     "rho": 1.022,
+     "sharpe": 1.42
+    },
+    "2018-2021": {
+     "from": "2018-01-02",
+     "to": "2021-12-31",
+     "years": 4.0,
+     "vol_pct": 11.76,
+     "maxdd_pct": 19.38,
+     "rho": 1.648,
+     "sharpe": 0.97
+    }
+   },
+   "M-129": {
+    "1993-1997": {
+     "from": "1993-01-05",
+     "to": "1997-12-31",
+     "years": 5.0,
+     "vol_pct": 8.95,
+     "maxdd_pct": 9.01,
+     "rho": 1.006,
+     "sharpe": 1.1
+    },
+    "1998-2002": {
+     "from": "1998-01-02",
+     "to": "2002-12-31",
+     "years": 5.0,
+     "vol_pct": 13.21,
+     "maxdd_pct": 29.75,
+     "rho": 2.252,
+     "sharpe": 0.01
+    },
+    "2003-2007": {
+     "from": "2003-01-02",
+     "to": "2007-12-31",
+     "years": 5.1,
+     "vol_pct": 7.62,
+     "maxdd_pct": 7.07,
+     "rho": 0.928,
+     "sharpe": 0.86
+    },
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2011-05-31",
+     "years": 3.5,
+     "vol_pct": 16.42,
+     "maxdd_pct": 32.1,
+     "rho": 1.955,
+     "sharpe": 0.26
+    }
+   },
+   "M-010": {
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2012-12-31",
+     "years": 5.0,
+     "vol_pct": 2.82,
+     "maxdd_pct": 2.97,
+     "rho": 1.051,
+     "sharpe": 0.9
+    },
+    "2013-2017": {
+     "from": "2013-01-02",
+     "to": "2017-12-29",
+     "years": 5.0,
+     "vol_pct": 1.66,
+     "maxdd_pct": 3.17,
+     "rho": 1.909,
+     "sharpe": 0.11
+    },
+    "2018-2021": {
+     "from": "2018-01-02",
+     "to": "2021-12-31",
+     "years": 4.0,
+     "vol_pct": 3.07,
+     "maxdd_pct": 7.31,
+     "rho": 2.382,
+     "sharpe": 0.53
+    }
+   },
+   "M-030": {
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2012-12-31",
+     "years": 5.0,
+     "vol_pct": 7.04,
+     "maxdd_pct": 13.26,
+     "rho": 1.882,
+     "sharpe": 0.75
+    },
+    "2013-2017": {
+     "from": "2013-01-02",
+     "to": "2017-12-29",
+     "years": 5.0,
+     "vol_pct": 5.65,
+     "maxdd_pct": 7.26,
+     "rho": 1.284,
+     "sharpe": 0.5
+    },
+    "2018-2021": {
+     "from": "2018-01-02",
+     "to": "2021-12-31",
+     "years": 4.0,
+     "vol_pct": 7.42,
+     "maxdd_pct": 11.34,
+     "rho": 1.529,
+     "sharpe": 0.7
+    }
+   },
+   "M-070": {
+    "2008-2012": {
+     "from": "2010-01-04",
+     "to": "2012-12-31",
+     "years": 3.0,
+     "vol_pct": 3.85,
+     "maxdd_pct": 3.87,
+     "rho": 1.007,
+     "sharpe": 1.09
+    },
+    "2013-2017": {
+     "from": "2013-01-02",
+     "to": "2017-12-29",
+     "years": 5.0,
+     "vol_pct": 2.13,
+     "maxdd_pct": 3.64,
+     "rho": 1.709,
+     "sharpe": 0.17
+    },
+    "2018-2021": {
+     "from": "2018-01-02",
+     "to": "2021-12-31",
+     "years": 4.0,
+     "vol_pct": 3.36,
+     "maxdd_pct": 5.78,
+     "rho": 1.723,
+     "sharpe": 0.47
+    }
+   },
+   "M-130": {
+    "1993-1997": {
+     "from": "1994-06-01",
+     "to": "1997-12-31",
+     "years": 3.6,
+     "vol_pct": 10.49,
+     "maxdd_pct": 10.61,
+     "rho": 1.011,
+     "sharpe": 1.32
+    },
+    "1998-2002": {
+     "from": "1998-01-02",
+     "to": "2002-12-31",
+     "years": 5.0,
+     "vol_pct": 10.45,
+     "maxdd_pct": 15.12,
+     "rho": 1.448,
+     "sharpe": 0.51
+    },
+    "2003-2007": {
+     "from": "2003-01-02",
+     "to": "2007-12-31",
+     "years": 5.1,
+     "vol_pct": 10.55,
+     "maxdd_pct": 8.95,
+     "rho": 0.849,
+     "sharpe": 1.64
+    },
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2011-05-31",
+     "years": 3.5,
+     "vol_pct": 11.2,
+     "maxdd_pct": 24.02,
+     "rho": 2.145,
+     "sharpe": 1.1
+    }
+   },
+   "M-060": {
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2012-12-31",
+     "years": 5.0,
+     "vol_pct": 11.41,
+     "maxdd_pct": 19.39,
+     "rho": 1.699,
+     "sharpe": 0.1
+    },
+    "2013-2017": {
+     "from": "2013-01-02",
+     "to": "2017-12-29",
+     "years": 5.0,
+     "vol_pct": 10.35,
+     "maxdd_pct": 15.93,
+     "rho": 1.54,
+     "sharpe": 0.89
+    },
+    "2018-2021": {
+     "from": "2018-01-02",
+     "to": "2021-12-31",
+     "years": 4.0,
+     "vol_pct": 13.95,
+     "maxdd_pct": 33.52,
+     "rho": 2.404,
+     "sharpe": 0.07
+    }
+   },
+   "M-061": {
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2012-12-31",
+     "years": 5.0,
+     "vol_pct": 10.61,
+     "maxdd_pct": 9.03,
+     "rho": 0.851,
+     "sharpe": 0.96
+    },
+    "2013-2017": {
+     "from": "2013-01-02",
+     "to": "2017-12-29",
+     "years": 5.0,
+     "vol_pct": 10.4,
+     "maxdd_pct": 17.4,
+     "rho": 1.673,
+     "sharpe": 0.08
+    },
+    "2018-2021": {
+     "from": "2018-01-02",
+     "to": "2021-12-31",
+     "years": 4.0,
+     "vol_pct": 13.62,
+     "maxdd_pct": 19.22,
+     "rho": 1.411,
+     "sharpe": 0.52
+    }
+   },
+   "M-062": {
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2012-12-31",
+     "years": 5.0,
+     "vol_pct": 16.59,
+     "maxdd_pct": 38.78,
+     "rho": 2.338,
+     "sharpe": 0.62
+    },
+    "2013-2017": {
+     "from": "2013-01-02",
+     "to": "2017-12-29",
+     "years": 5.0,
+     "vol_pct": 11.3,
+     "maxdd_pct": 26.79,
+     "rho": 2.371,
+     "sharpe": 0.6
+    },
+    "2018-2021": {
+     "from": "2018-01-02",
+     "to": "2021-12-31",
+     "years": 4.0,
+     "vol_pct": 20.76,
+     "maxdd_pct": 51.15,
+     "rho": 2.464,
+     "sharpe": -0.09
+    }
+   },
+   "M-063": {
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2012-12-31",
+     "years": 5.0,
+     "vol_pct": 10.21,
+     "maxdd_pct": 24.06,
+     "rho": 2.357,
+     "sharpe": -0.08
+    },
+    "2013-2017": {
+     "from": "2013-01-02",
+     "to": "2017-12-29",
+     "years": 5.0,
+     "vol_pct": 11.5,
+     "maxdd_pct": 41.67,
+     "rho": 3.622,
+     "sharpe": -0.57
+    },
+    "2018-2021": {
+     "from": "2018-01-02",
+     "to": "2021-12-31",
+     "years": 4.0,
+     "vol_pct": 12.1,
+     "maxdd_pct": 42.24,
+     "rho": 3.489,
+     "sharpe": -0.3
+    }
+   },
+   "M-064": {
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2012-12-31",
+     "years": 5.0,
+     "vol_pct": 10.69,
+     "maxdd_pct": 17.44,
+     "rho": 1.631,
+     "sharpe": 0.74
+    },
+    "2013-2017": {
+     "from": "2013-01-02",
+     "to": "2017-12-29",
+     "years": 5.0,
+     "vol_pct": 10.97,
+     "maxdd_pct": 32.27,
+     "rho": 2.94,
+     "sharpe": -0.39
+    },
+    "2018-2021": {
+     "from": "2018-01-02",
+     "to": "2021-12-31",
+     "years": 4.0,
+     "vol_pct": 11.27,
+     "maxdd_pct": 15.18,
+     "rho": 1.346,
+     "sharpe": 0.37
+    }
+   },
+   "M-125": {
+    "1993-1997": {
+     "from": "1994-03-01",
+     "to": "1997-12-31",
+     "years": 3.9,
+     "vol_pct": 10.3,
+     "maxdd_pct": 13.66,
+     "rho": 1.326,
+     "sharpe": 0.18
+    },
+    "1998-2002": {
+     "from": "1998-01-02",
+     "to": "2002-12-31",
+     "years": 5.1,
+     "vol_pct": 10.26,
+     "maxdd_pct": 25.91,
+     "rho": 2.525,
+     "sharpe": 0.14
+    },
+    "2003-2007": {
+     "from": "2003-01-02",
+     "to": "2007-12-31",
+     "years": 5.1,
+     "vol_pct": 10.45,
+     "maxdd_pct": 10.9,
+     "rho": 1.044,
+     "sharpe": 1.73
+    },
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2011-05-31",
+     "years": 4.1,
+     "vol_pct": 10.53,
+     "maxdd_pct": 24.06,
+     "rho": 2.284,
+     "sharpe": 0.9
+    }
+   },
+   "M-002": {
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2012-12-31",
+     "years": 5.0,
+     "vol_pct": 26.16,
+     "maxdd_pct": 53.16,
+     "rho": 2.032,
+     "sharpe": 0.17
+    },
+    "2013-2017": {
+     "from": "2013-01-02",
+     "to": "2017-12-29",
+     "years": 5.0,
+     "vol_pct": 11.84,
+     "maxdd_pct": 12.97,
+     "rho": 1.095,
+     "sharpe": 1.27
+    },
+    "2018-2021": {
+     "from": "2018-01-02",
+     "to": "2021-12-31",
+     "years": 4.0,
+     "vol_pct": 20.79,
+     "maxdd_pct": 34.04,
+     "rho": 1.638,
+     "sharpe": 0.82
+    }
+   },
+   "SP500 futures": {
+    "1993-1997": {
+     "from": "1993-01-05",
+     "to": "1997-12-31",
+     "years": 5.0,
+     "vol_pct": 12.92,
+     "maxdd_pct": 11.68,
+     "rho": 0.904,
+     "sharpe": 1.1
+    },
+    "1998-2002": {
+     "from": "1998-01-02",
+     "to": "2002-12-31",
+     "years": 5.0,
+     "vol_pct": 22.54,
+     "maxdd_pct": 53.62,
+     "rho": 2.378,
+     "sharpe": -0.14
+    },
+    "2003-2007": {
+     "from": "2003-01-02",
+     "to": "2007-12-31",
+     "years": 5.1,
+     "vol_pct": 12.88,
+     "maxdd_pct": 13.88,
+     "rho": 1.078,
+     "sharpe": 0.73
+    },
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2011-05-31",
+     "years": 3.5,
+     "vol_pct": 28.64,
+     "maxdd_pct": 54.41,
+     "rho": 1.9,
+     "sharpe": 0.08
+    }
+   },
+   "US10 futures": {
+    "1993-1997": {
+     "from": "1993-01-05",
+     "to": "1997-12-31",
+     "years": 5.0,
+     "vol_pct": 5.86,
+     "maxdd_pct": 11.95,
+     "rho": 2.038,
+     "sharpe": 0.58
+    },
+    "1998-2002": {
+     "from": "1998-01-02",
+     "to": "2002-12-31",
+     "years": 4.9,
+     "vol_pct": 6.21,
+     "maxdd_pct": 13.75,
+     "rho": 2.215,
+     "sharpe": 0.79
+    },
+    "2003-2007": {
+     "from": "2003-01-02",
+     "to": "2007-12-31",
+     "years": 5.0,
+     "vol_pct": 5.68,
+     "maxdd_pct": 8.39,
+     "rho": 1.476,
+     "sharpe": 0.38
+    },
+    "2008-2012": {
+     "from": "2008-01-02",
+     "to": "2011-05-31",
+     "years": 3.4,
+     "vol_pct": 8.25,
+     "maxdd_pct": 8.99,
+     "rho": 1.089,
+     "sharpe": 0.87
+    }
+   }
+  },
+  "spread_of_rho_across_stretches": {
+   "books": {
+    "min": 0.849,
+    "median": 1.56,
+    "max": 2.416,
+    "n": 26
+   },
+   "parts": {
+    "min": 0.851,
+    "median": 1.8,
+    "max": 3.622,
+    "n": 30
+   }
+  },
+  "rho": {
+   "worst_seen": 3.198,
+   "typical": 1.5645,
+   "formula": 5.060783216041069
+  },
+  "worst_seen_is": "M-103",
+  "target": {
+   "worst_seen": 0.031,
+   "typical": 0.063,
+   "formula": 0.019
+  },
+  "next_stretch": [
+   {
+    "series": "M-103",
+    "book": true,
+    "sized_on": "1993-1997",
+    "read_on": "1998-2002",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 12.66,
+     "vol_pct": 4.85
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 24.5,
+     "vol_pct": 9.86
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 7.9,
+     "vol_pct": 2.97
+    },
+    "worst_seen_past_only": {
+     "target_pct": 7.5,
+     "maxdd_pct": 28.63,
+     "vol_pct": 11.74
+    }
+   },
+   {
+    "series": "M-103",
+    "book": true,
+    "sized_on": "1998-2002",
+    "read_on": "2003-2007",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 1.67,
+     "vol_pct": 1.9
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 3.38,
+     "vol_pct": 3.87
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 1.03,
+     "vol_pct": 1.17
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.4,
+     "maxdd_pct": 1.83,
+     "vol_pct": 2.09
+    }
+   },
+   {
+    "series": "M-103",
+    "book": true,
+    "sized_on": "2003-2007",
+    "read_on": "2008-2012",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 13.88,
+     "vol_pct": 5.58
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 26.83,
+     "vol_pct": 11.35
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 8.66,
+     "vol_pct": 3.42
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.1,
+     "maxdd_pct": 13.88,
+     "vol_pct": 5.58
+    }
+   },
+   {
+    "series": "M-103",
+    "book": true,
+    "sized_on": "2008-2012",
+    "read_on": "2013-2017",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 1.66,
+     "vol_pct": 1.51
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 3.37,
+     "vol_pct": 3.07
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 1.02,
+     "vol_pct": 0.92
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.2,
+     "maxdd_pct": 1.71,
+     "vol_pct": 1.56
+    }
+   },
+   {
+    "series": "M-103",
+    "book": true,
+    "sized_on": "2013-2017",
+    "read_on": "2018-2021",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 8.91,
+     "vol_pct": 5.38
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 17.58,
+     "vol_pct": 10.93
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 5.52,
+     "vol_pct": 3.3
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.0,
+     "maxdd_pct": 8.63,
+     "vol_pct": 5.21
+    }
+   },
+   {
+    "series": "M-001",
+    "book": true,
+    "sized_on": "2008-2012",
+    "read_on": "2013-2017",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 1.5,
+     "vol_pct": 1.44
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 3.03,
+     "vol_pct": 2.93
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 0.92,
+     "vol_pct": 0.88
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.2,
+     "maxdd_pct": 1.55,
+     "vol_pct": 1.49
+    }
+   },
+   {
+    "series": "M-001",
+    "book": true,
+    "sized_on": "2013-2017",
+    "read_on": "2018-2021",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 9.26,
+     "vol_pct": 5.42
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 18.25,
+     "vol_pct": 11.02
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 5.74,
+     "vol_pct": 3.32
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.0,
+     "maxdd_pct": 8.97,
+     "vol_pct": 5.25
+    }
+   },
+   {
+    "series": "M-129",
+    "book": true,
+    "sized_on": "1993-1997",
+    "read_on": "1998-2002",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 11.13,
+     "vol_pct": 4.57
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 21.69,
+     "vol_pct": 9.3
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 6.93,
+     "vol_pct": 2.8
+    },
+    "worst_seen_past_only": {
+     "target_pct": 7.5,
+     "maxdd_pct": 25.41,
+     "vol_pct": 11.07
+    }
+   },
+   {
+    "series": "M-129",
+    "book": true,
+    "sized_on": "1998-2002",
+    "read_on": "2003-2007",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 1.69,
+     "vol_pct": 1.79
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 3.41,
+     "vol_pct": 3.63
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 1.04,
+     "vol_pct": 1.1
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.4,
+     "maxdd_pct": 1.85,
+     "vol_pct": 1.96
+    }
+   },
+   {
+    "series": "M-129",
+    "book": true,
+    "sized_on": "2003-2007",
+    "read_on": "2008-2012",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 13.88,
+     "vol_pct": 6.68
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 27.05,
+     "vol_pct": 13.58
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 8.63,
+     "vol_pct": 4.1
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.1,
+     "maxdd_pct": 13.88,
+     "vol_pct": 6.68
+    }
+   },
+   {
+    "series": "M-010",
+    "book": true,
+    "sized_on": "2008-2012",
+    "read_on": "2013-2017",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 3.48,
+     "vol_pct": 1.82
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 7.01,
+     "vol_pct": 3.71
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 2.14,
+     "vol_pct": 1.12
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.2,
+     "maxdd_pct": 3.59,
+     "vol_pct": 1.88
+    }
+   },
+   {
+    "series": "M-010",
+    "book": true,
+    "sized_on": "2013-2017",
+    "read_on": "2018-2021",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 13.29,
+     "vol_pct": 5.73
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 25.47,
+     "vol_pct": 11.64
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 8.32,
+     "vol_pct": 3.51
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.0,
+     "maxdd_pct": 12.88,
+     "vol_pct": 5.54
+    }
+   },
+   {
+    "series": "M-030",
+    "book": true,
+    "sized_on": "2008-2012",
+    "read_on": "2013-2017",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 3.24,
+     "vol_pct": 2.49
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 6.51,
+     "vol_pct": 5.06
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 1.99,
+     "vol_pct": 1.52
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.2,
+     "maxdd_pct": 3.34,
+     "vol_pct": 2.57
+    }
+   },
+   {
+    "series": "M-030",
+    "book": true,
+    "sized_on": "2013-2017",
+    "read_on": "2018-2021",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 6.26,
+     "vol_pct": 4.07
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 12.62,
+     "vol_pct": 8.27
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 3.85,
+     "vol_pct": 2.49
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.0,
+     "maxdd_pct": 6.06,
+     "vol_pct": 3.94
+    }
+   },
+   {
+    "series": "M-070",
+    "book": true,
+    "sized_on": "2008-2012",
+    "read_on": "2013-2017",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 2.94,
+     "vol_pct": 1.72
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 5.94,
+     "vol_pct": 3.49
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 1.8,
+     "vol_pct": 1.05
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.2,
+     "maxdd_pct": 3.03,
+     "vol_pct": 1.77
+    }
+   },
+   {
+    "series": "M-070",
+    "book": true,
+    "sized_on": "2013-2017",
+    "read_on": "2018-2021",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 8.35,
+     "vol_pct": 4.88
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 16.55,
+     "vol_pct": 9.92
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 5.16,
+     "vol_pct": 2.99
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.0,
+     "maxdd_pct": 8.09,
+     "vol_pct": 4.73
+    }
+   },
+   {
+    "series": "M-130",
+    "book": true,
+    "sized_on": "1993-1997",
+    "read_on": "1998-2002",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 4.62,
+     "vol_pct": 3.09
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 9.26,
+     "vol_pct": 6.27
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 2.85,
+     "vol_pct": 1.89
+    },
+    "worst_seen_past_only": {
+     "target_pct": 7.5,
+     "maxdd_pct": 10.96,
+     "vol_pct": 7.47
+    }
+   },
+   {
+    "series": "M-130",
+    "book": true,
+    "sized_on": "1998-2002",
+    "read_on": "2003-2007",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 2.71,
+     "vol_pct": 3.13
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 5.46,
+     "vol_pct": 6.36
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 1.67,
+     "vol_pct": 1.92
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.4,
+     "maxdd_pct": 2.97,
+     "vol_pct": 3.43
+    }
+   },
+   {
+    "series": "M-130",
+    "book": true,
+    "sized_on": "2003-2007",
+    "read_on": "2008-2012",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 7.64,
+     "vol_pct": 3.29
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 15.01,
+     "vol_pct": 6.69
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 4.75,
+     "vol_pct": 2.02
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.1,
+     "maxdd_pct": 7.64,
+     "vol_pct": 3.29
+    }
+   },
+   {
+    "series": "M-060",
+    "book": false,
+    "sized_on": "2008-2012",
+    "read_on": "2013-2017",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 4.5,
+     "vol_pct": 2.81
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 9.01,
+     "vol_pct": 5.71
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 2.77,
+     "vol_pct": 1.72
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.2,
+     "maxdd_pct": 4.64,
+     "vol_pct": 2.9
+    }
+   },
+   {
+    "series": "M-060",
+    "book": false,
+    "sized_on": "2013-2017",
+    "read_on": "2018-2021",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 10.98,
+     "vol_pct": 4.18
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 21.48,
+     "vol_pct": 8.49
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 6.83,
+     "vol_pct": 2.56
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.0,
+     "maxdd_pct": 10.64,
+     "vol_pct": 4.04
+    }
+   },
+   {
+    "series": "M-061",
+    "book": false,
+    "sized_on": "2008-2012",
+    "read_on": "2013-2017",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 5.36,
+     "vol_pct": 3.04
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 10.65,
+     "vol_pct": 6.18
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 3.31,
+     "vol_pct": 1.86
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.2,
+     "maxdd_pct": 5.53,
+     "vol_pct": 3.14
+    }
+   },
+   {
+    "series": "M-061",
+    "book": false,
+    "sized_on": "2013-2017",
+    "read_on": "2018-2021",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 6.06,
+     "vol_pct": 4.06
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 12.02,
+     "vol_pct": 8.25
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 3.75,
+     "vol_pct": 2.49
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.0,
+     "maxdd_pct": 5.87,
+     "vol_pct": 3.93
+    }
+   },
+   {
+    "series": "M-062",
+    "book": false,
+    "sized_on": "2008-2012",
+    "read_on": "2013-2017",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 5.58,
+     "vol_pct": 2.11
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 11.05,
+     "vol_pct": 4.29
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 3.45,
+     "vol_pct": 1.29
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.2,
+     "maxdd_pct": 5.76,
+     "vol_pct": 2.18
+    }
+   },
+   {
+    "series": "M-062",
+    "book": false,
+    "sized_on": "2013-2017",
+    "read_on": "2018-2021",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 16.91,
+     "vol_pct": 5.7
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 31.96,
+     "vol_pct": 11.57
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 10.65,
+     "vol_pct": 3.49
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.0,
+     "maxdd_pct": 16.4,
+     "vol_pct": 5.51
+    }
+   },
+   {
+    "series": "M-063",
+    "book": false,
+    "sized_on": "2008-2012",
+    "read_on": "2013-2017",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 14.68,
+     "vol_pct": 3.49
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 27.9,
+     "vol_pct": 7.1
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 9.24,
+     "vol_pct": 2.14
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.2,
+     "maxdd_pct": 15.12,
+     "vol_pct": 3.61
+    }
+   },
+   {
+    "series": "M-063",
+    "book": false,
+    "sized_on": "2013-2017",
+    "read_on": "2018-2021",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 13.43,
+     "vol_pct": 3.26
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 25.61,
+     "vol_pct": 6.63
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 8.43,
+     "vol_pct": 2.0
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.0,
+     "maxdd_pct": 13.02,
+     "vol_pct": 3.16
+    }
+   },
+   {
+    "series": "M-064",
+    "book": false,
+    "sized_on": "2008-2012",
+    "read_on": "2013-2017",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 10.31,
+     "vol_pct": 3.18
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 20.12,
+     "vol_pct": 6.47
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 6.41,
+     "vol_pct": 1.95
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.2,
+     "maxdd_pct": 10.63,
+     "vol_pct": 3.28
+    }
+   },
+   {
+    "series": "M-064",
+    "book": false,
+    "sized_on": "2013-2017",
+    "read_on": "2018-2021",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 4.48,
+     "vol_pct": 3.18
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 8.95,
+     "vol_pct": 6.47
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 2.77,
+     "vol_pct": 1.95
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.0,
+     "maxdd_pct": 4.34,
+     "vol_pct": 3.08
+    }
+   },
+   {
+    "series": "M-125",
+    "book": false,
+    "sized_on": "1993-1997",
+    "read_on": "1998-2002",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 8.51,
+     "vol_pct": 3.09
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 16.64,
+     "vol_pct": 6.27
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 5.3,
+     "vol_pct": 1.89
+    },
+    "worst_seen_past_only": {
+     "target_pct": 7.5,
+     "maxdd_pct": 19.52,
+     "vol_pct": 7.47
+    }
+   },
+   {
+    "series": "M-125",
+    "book": false,
+    "sized_on": "1998-2002",
+    "read_on": "2003-2007",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 3.38,
+     "vol_pct": 3.16
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 6.78,
+     "vol_pct": 6.41
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 2.08,
+     "vol_pct": 1.93
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.4,
+     "maxdd_pct": 3.7,
+     "vol_pct": 3.46
+    }
+   },
+   {
+    "series": "M-125",
+    "book": false,
+    "sized_on": "2003-2007",
+    "read_on": "2008-2012",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 7.79,
+     "vol_pct": 3.13
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 15.24,
+     "vol_pct": 6.35
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 4.84,
+     "vol_pct": 1.92
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.1,
+     "maxdd_pct": 7.79,
+     "vol_pct": 3.13
+    }
+   },
+   {
+    "series": "M-002",
+    "book": false,
+    "sized_on": "2008-2012",
+    "read_on": "2013-2017",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 1.57,
+     "vol_pct": 1.4
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 3.18,
+     "vol_pct": 2.85
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 0.96,
+     "vol_pct": 0.86
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.2,
+     "maxdd_pct": 1.62,
+     "vol_pct": 1.45
+    }
+   },
+   {
+    "series": "M-002",
+    "book": false,
+    "sized_on": "2013-2017",
+    "read_on": "2018-2021",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 9.8,
+     "vol_pct": 5.44
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 19.25,
+     "vol_pct": 11.06
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 6.08,
+     "vol_pct": 3.33
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.0,
+     "maxdd_pct": 9.49,
+     "vol_pct": 5.26
+    }
+   },
+   {
+    "series": "SP500 futures",
+    "book": false,
+    "sized_on": "1993-1997",
+    "read_on": "1998-2002",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 15.78,
+     "vol_pct": 5.41
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 30.04,
+     "vol_pct": 10.99
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 9.9,
+     "vol_pct": 3.32
+    },
+    "worst_seen_past_only": {
+     "target_pct": 7.5,
+     "maxdd_pct": 34.89,
+     "vol_pct": 13.09
+    }
+   },
+   {
+    "series": "SP500 futures",
+    "book": false,
+    "sized_on": "1998-2002",
+    "read_on": "2003-2007",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 2.0,
+     "vol_pct": 1.77
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 4.03,
+     "vol_pct": 3.6
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 1.23,
+     "vol_pct": 1.09
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.4,
+     "maxdd_pct": 2.19,
+     "vol_pct": 1.94
+    }
+   },
+   {
+    "series": "SP500 futures",
+    "book": false,
+    "sized_on": "2003-2007",
+    "read_on": "2008-2012",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 15.69,
+     "vol_pct": 6.9
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 30.17,
+     "vol_pct": 14.01
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 9.8,
+     "vol_pct": 4.23
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.1,
+     "maxdd_pct": 15.69,
+     "vol_pct": 6.9
+    }
+   },
+   {
+    "series": "US10 futures",
+    "book": false,
+    "sized_on": "1993-1997",
+    "read_on": "1998-2002",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 7.47,
+     "vol_pct": 3.28
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 14.71,
+     "vol_pct": 6.67
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 4.63,
+     "vol_pct": 2.01
+    },
+    "worst_seen_past_only": {
+     "target_pct": 7.5,
+     "maxdd_pct": 17.31,
+     "vol_pct": 7.94
+    }
+   },
+   {
+    "series": "US10 futures",
+    "book": false,
+    "sized_on": "1998-2002",
+    "read_on": "2003-2007",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 4.26,
+     "vol_pct": 2.84
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 8.51,
+     "vol_pct": 5.77
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 2.62,
+     "vol_pct": 1.74
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.4,
+     "maxdd_pct": 4.66,
+     "vol_pct": 3.11
+    }
+   },
+   {
+    "series": "US10 futures",
+    "book": false,
+    "sized_on": "2003-2007",
+    "read_on": "2008-2012",
+    "worst_seen": {
+     "target_pct": 3.1,
+     "maxdd_pct": 4.94,
+     "vol_pct": 4.5
+    },
+    "typical": {
+     "target_pct": 6.3,
+     "maxdd_pct": 9.94,
+     "vol_pct": 9.14
+    },
+    "formula": {
+     "target_pct": 1.9,
+     "maxdd_pct": 3.04,
+     "vol_pct": 2.76
+    },
+    "worst_seen_past_only": {
+     "target_pct": 3.1,
+     "maxdd_pct": 4.94,
+     "vol_pct": 4.5
+    }
+   }
+  ],
+  "next_stretch_score": {
+   "books": {
+    "worst_seen": {
+     "stretches": 19,
+     "deeper_than_10pct": 5,
+     "deepest_pct": 13.88
+    },
+    "typical": {
+     "stretches": 19,
+     "deeper_than_10pct": 10,
+     "deepest_pct": 27.05
+    },
+    "formula": {
+     "stretches": 19,
+     "deeper_than_10pct": 0,
+     "deepest_pct": 8.66
+    },
+    "worst_seen_past_only": {
+     "stretches": 19,
+     "deeper_than_10pct": 6,
+     "deepest_pct": 28.63
+    }
+   },
+   "parts": {
+    "worst_seen": {
+     "stretches": 21,
+     "deeper_than_10pct": 7,
+     "deepest_pct": 16.91
+    },
+    "typical": {
+     "stretches": 21,
+     "deeper_than_10pct": 14,
+     "deepest_pct": 31.96
+    },
+    "formula": {
+     "stretches": 21,
+     "deeper_than_10pct": 1,
+     "deepest_pct": 10.65
+    },
+    "worst_seen_past_only": {
+     "stretches": 21,
+     "deeper_than_10pct": 9,
+     "deepest_pct": 34.89
+    }
+   }
+  },
+  "recommended": "formula",
+  "formula_rho": {
+   "sharpe 0.3": {
+    "5 years": {
+     "50%": 2.07,
+     "80%": 2.91,
+     "95%": 4.01
+    },
+    "10 years": {
+     "50%": 2.72,
+     "80%": 3.77,
+     "95%": 5.18
+    },
+    "20 years": {
+     "50%": 3.48,
+     "80%": 4.74,
+     "95%": 6.48
+    }
+   },
+   "sharpe 0.5": {
+    "5 years": {
+     "50%": 1.84,
+     "80%": 2.53,
+     "95%": 3.47
+    },
+    "10 years": {
+     "50%": 2.33,
+     "80%": 3.14,
+     "95%": 4.27
+    },
+    "20 years": {
+     "50%": 2.89,
+     "80%": 3.8,
+     "95%": 5.06
+    }
+   },
+   "sharpe 0.7": {
+    "5 years": {
+     "50%": 1.66,
+     "80%": 2.23,
+     "95%": 3.03
+    },
+    "10 years": {
+     "50%": 2.05,
+     "80%": 2.7,
+     "95%": 3.6
+    },
+    "20 years": {
+     "50%": 2.48,
+     "80%": 3.19,
+     "95%": 4.15
+    }
+   },
+   "sharpe 1.0": {
+    "5 years": {
+     "50%": 1.44,
+     "80%": 1.9,
+     "95%": 2.53
+    },
+    "10 years": {
+     "50%": 1.75,
+     "80%": 2.24,
+     "95%": 2.92
+    },
+    "20 years": {
+     "50%": 2.06,
+     "80%": 2.59,
+     "95%": 3.29
+    }
+   }
+  },
+  "formula_chance_of_more_than_10pct": {
+   "vol 1.9%": {
+    "5 years": 0.003,
+    "10 years": 0.014,
+    "20 years": 0.04
+   },
+   "vol 2.0%": {
+    "5 years": 0.004,
+    "10 years": 0.019,
+    "20 years": 0.054
+   },
+   "vol 3.0%": {
+    "5 years": 0.062,
+    "10 years": 0.159,
+    "20 years": 0.326
+   },
+   "vol 3.1%": {
+    "5 years": 0.073,
+    "10 years": 0.181,
+    "20 years": 0.363
+   },
+   "vol 4.0%": {
+    "5 years": 0.208,
+    "10 years": 0.419,
+    "20 years": 0.687
+   },
+   "vol 5.0%": {
+    "5 years": 1.0,
+    "10 years": 1.0,
+    "20 years": 1.0
+   },
+   "vol 6.3%": {
+    "5 years": 0.665,
+    "10 years": 0.901,
+    "20 years": 0.991
+   },
+   "vol 10.0%": {
+    "5 years": 0.979,
+    "10 years": 1.0,
+    "20 years": 1.0
+   }
+  },
+  "multiplier_on_recorded_size": {
+   "M-103": {
+    "realised_vol_pct": 10.51,
+    "maxdd_pct": 33.62,
+    "worst_seen": 0.295,
+    "typical": 0.599,
+    "formula": 0.181
+   },
+   "M-001": {
+    "realised_vol_pct": 10.91,
+    "maxdd_pct": 33.0,
+    "worst_seen": 0.284,
+    "typical": 0.577,
+    "formula": 0.174
+   },
+   "M-129": {
+    "realised_vol_pct": 11.62,
+    "maxdd_pct": 33.58,
+    "worst_seen": 0.267,
+    "typical": 0.542,
+    "formula": 0.163
+   },
+   "M-010": {
+    "realised_vol_pct": 2.54,
+    "maxdd_pct": 7.31,
+    "worst_seen": 1.222,
+    "typical": 2.484,
+    "formula": 0.749
+   },
+   "M-030": {
+    "realised_vol_pct": 6.67,
+    "maxdd_pct": 13.26,
+    "worst_seen": 0.465,
+    "typical": 0.944,
+    "formula": 0.285
+   },
+   "M-070": {
+    "realised_vol_pct": 3.06,
+    "maxdd_pct": 5.78,
+    "worst_seen": 1.014,
+    "typical": 2.06,
+    "formula": 0.621
+   },
+   "M-130": {
+    "realised_vol_pct": 10.64,
+    "maxdd_pct": 24.02,
+    "worst_seen": 0.291,
+    "typical": 0.592,
+    "formula": 0.179
+   }
+  }
+ },
+ "part2": {
+  "IDEA-104 M-119 on M-103": {
+   "whole": {
+    "window": "1993-01-04..2021-12-31",
+    "months": 348,
+    "k": 0.991,
+    "vol_pct": 10.41,
+    "correlation": 0.996,
+    "sharpe": [
+     0.641,
+     0.655
+    ],
+    "sharpe_diff_t": -0.72,
+    "sharpe_kept": 0.978,
+    "maxdd_pct": [
+     33.62,
+     33.35
+    ],
+    "drawdown_shallower_by": -0.008,
+    "tail_months": 35,
+    "tail_pct": [
+     -4.378,
+     -4.422
+    ],
+    "tail_diff_t": 0.51,
+    "return_at_10pct_drawdown_pct": [
+     1.99,
+     2.05
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": false,
+      "zero": false
+     },
+     "sharpe": false,
+     "tail": true
+    },
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "first_half": {
+    "window": "1993-01-04..2007-07-02",
+    "months": 175,
+    "k": 0.977,
+    "vol_pct": 9.55,
+    "correlation": 0.99,
+    "sharpe": [
+     0.553,
+     0.576
+    ],
+    "sharpe_diff_t": -0.56,
+    "sharpe_kept": 0.959,
+    "maxdd_pct": [
+     31.16,
+     30.01
+    ],
+    "drawdown_shallower_by": -0.038,
+    "tail_months": 18,
+    "tail_pct": [
+     -4.134,
+     -4.196
+    ],
+    "tail_diff_t": 0.06,
+    "return_at_10pct_drawdown_pct": [
+     1.69,
+     1.83
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": false,
+      "zero": false
+     },
+     "sharpe": false,
+     "tail": true
+    },
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "second_half": {
+    "window": "2007-07-03..2021-12-31",
+    "months": 174,
+    "k": 1.001,
+    "vol_pct": 11.21,
+    "correlation": 1.0,
+    "sharpe": [
+     0.72,
+     0.727
+    ],
+    "sharpe_diff_t": -1.31,
+    "sharpe_kept": 0.991,
+    "maxdd_pct": [
+     33.62,
+     33.64
+    ],
+    "drawdown_shallower_by": 0.0,
+    "tail_months": 17,
+    "tail_pct": [
+     -4.615,
+     -4.607
+    ],
+    "tail_diff_t": -0.06,
+    "return_at_10pct_drawdown_pct": [
+     2.4,
+     2.42
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": false,
+      "zero": true
+     },
+     "sharpe": false,
+     "tail": false
+    },
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   }
+  },
+  "IDEA-100 M-133 on M-070": {
+   "whole": {
+    "window": "2010-01-04..2021-12-31",
+    "months": 144,
+    "k": 1.247,
+    "vol_pct": 3.81,
+    "correlation": 0.869,
+    "sharpe": [
+     0.66,
+     0.562
+    ],
+    "sharpe_diff_t": 0.68,
+    "sharpe_kept": 1.176,
+    "maxdd_pct": [
+     5.29,
+     7.18
+    ],
+    "drawdown_shallower_by": 0.263,
+    "tail_months": 14,
+    "tail_pct": [
+     -1.69,
+     -1.555
+    ],
+    "tail_diff_t": -0.47,
+    "return_at_10pct_drawdown_pct": [
+     4.76,
+     2.98
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": true,
+      "zero": true
+     },
+     "sharpe": true,
+     "tail": false
+    },
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "first_half": {
+    "window": "2010-01-04..2016-01-04",
+    "months": 73,
+    "k": 1.279,
+    "vol_pct": 3.83,
+    "correlation": 0.9,
+    "sharpe": [
+     0.588,
+     0.526
+    ],
+    "sharpe_diff_t": 0.47,
+    "sharpe_kept": 1.117,
+    "maxdd_pct": [
+     5.19,
+     6.74
+    ],
+    "drawdown_shallower_by": 0.23,
+    "tail_months": 7,
+    "tail_pct": [
+     -1.86,
+     -1.87
+    ],
+    "tail_diff_t": 0.04,
+    "return_at_10pct_drawdown_pct": [
+     4.34,
+     2.99
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": true,
+      "zero": true
+     },
+     "sharpe": true,
+     "tail": true
+    },
+    "passes": {
+     "margin": true,
+     "zero": true,
+     "error_bar": false
+    }
+   },
+   "second_half": {
+    "window": "2016-01-05..2021-12-31",
+    "months": 72,
+    "k": 1.216,
+    "vol_pct": 3.79,
+    "correlation": 0.839,
+    "sharpe": [
+     0.734,
+     0.596
+    ],
+    "sharpe_diff_t": 0.42,
+    "sharpe_kept": 1.232,
+    "maxdd_pct": [
+     4.36,
+     7.01
+    ],
+    "drawdown_shallower_by": 0.378,
+    "tail_months": 7,
+    "tail_pct": [
+     -1.487,
+     -1.256
+    ],
+    "tail_diff_t": -0.44,
+    "return_at_10pct_drawdown_pct": [
+     6.38,
+     3.22
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": true,
+      "zero": true
+     },
+     "sharpe": true,
+     "tail": false
+    },
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   }
+  },
+  "IDEA-100 M-117 on M-070": {
+   "whole": {
+    "window": "2010-01-04..2021-12-31",
+    "months": 144,
+    "k": 1.138,
+    "vol_pct": 3.48,
+    "correlation": 0.858,
+    "sharpe": [
+     0.673,
+     0.562
+    ],
+    "sharpe_diff_t": 0.65,
+    "sharpe_kept": 1.198,
+    "maxdd_pct": [
+     4.44,
+     6.56
+    ],
+    "drawdown_shallower_by": 0.324,
+    "tail_months": 14,
+    "tail_pct": [
+     -1.612,
+     -1.419
+    ],
+    "tail_diff_t": -0.73,
+    "return_at_10pct_drawdown_pct": [
+     5.27,
+     2.98
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": true,
+      "zero": true
+     },
+     "sharpe": true,
+     "tail": false
+    },
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "first_half": {
+    "window": "2010-01-04..2016-01-04",
+    "months": 73,
+    "k": 1.168,
+    "vol_pct": 3.5,
+    "correlation": 0.888,
+    "sharpe": [
+     0.572,
+     0.526
+    ],
+    "sharpe_diff_t": 0.29,
+    "sharpe_kept": 1.088,
+    "maxdd_pct": [
+     4.44,
+     6.16
+    ],
+    "drawdown_shallower_by": 0.28,
+    "tail_months": 7,
+    "tail_pct": [
+     -1.807,
+     -1.708
+    ],
+    "tail_diff_t": -0.62,
+    "return_at_10pct_drawdown_pct": [
+     4.51,
+     2.99
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": true,
+      "zero": true
+     },
+     "sharpe": true,
+     "tail": false
+    },
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "second_half": {
+    "window": "2016-01-05..2021-12-31",
+    "months": 72,
+    "k": 1.109,
+    "vol_pct": 3.46,
+    "correlation": 0.829,
+    "sharpe": [
+     0.774,
+     0.596
+    ],
+    "sharpe_diff_t": 0.48,
+    "sharpe_kept": 1.3,
+    "maxdd_pct": [
+     4.05,
+     6.4
+    ],
+    "drawdown_shallower_by": 0.367,
+    "tail_months": 7,
+    "tail_pct": [
+     -1.379,
+     -1.145
+    ],
+    "tail_diff_t": -0.19,
+    "return_at_10pct_drawdown_pct": [
+     6.61,
+     3.22
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": true,
+      "zero": true
+     },
+     "sharpe": true,
+     "tail": false
+    },
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   }
+  },
+  "IDEA-105 M-131 on M-130": {
+   "whole": {
+    "window": "1994-06-01..2011-05-31",
+    "months": 204,
+    "k": 1.001,
+    "vol_pct": 10.66,
+    "correlation": 0.692,
+    "sharpe": [
+     1.234,
+     1.136
+    ],
+    "sharpe_diff_t": 1.02,
+    "sharpe_kept": 1.086,
+    "maxdd_pct": [
+     13.13,
+     24.05
+    ],
+    "drawdown_shallower_by": 0.454,
+    "tail_months": 20,
+    "tail_pct": [
+     -3.707,
+     -4.857
+    ],
+    "tail_diff_t": 1.35,
+    "return_at_10pct_drawdown_pct": [
+     10.02,
+     5.03
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": true,
+      "zero": true
+     },
+     "sharpe": true,
+     "tail": true
+    },
+    "passes": {
+     "margin": true,
+     "zero": true,
+     "error_bar": true
+    }
+   },
+   "first_half": {
+    "window": "1994-06-01..2002-12-20",
+    "months": 103,
+    "k": 0.994,
+    "vol_pct": 10.4,
+    "correlation": 0.639,
+    "sharpe": [
+     1.206,
+     0.84
+    ],
+    "sharpe_diff_t": 1.77,
+    "sharpe_kept": 1.435,
+    "maxdd_pct": [
+     13.13,
+     15.03
+    ],
+    "drawdown_shallower_by": 0.127,
+    "tail_months": 10,
+    "tail_pct": [
+     -3.183,
+     -4.775
+    ],
+    "tail_diff_t": 1.7,
+    "return_at_10pct_drawdown_pct": [
+     9.55,
+     5.81
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": true,
+      "zero": true
+     },
+     "sharpe": true,
+     "tail": true
+    },
+    "passes": {
+     "margin": true,
+     "zero": true,
+     "error_bar": true
+    }
+   },
+   "second_half": {
+    "window": "2002-12-23..2011-05-31",
+    "months": 102,
+    "k": 1.009,
+    "vol_pct": 10.91,
+    "correlation": 0.74,
+    "sharpe": [
+     1.261,
+     1.423
+    ],
+    "sharpe_diff_t": -0.28,
+    "sharpe_kept": 0.886,
+    "maxdd_pct": [
+     12.84,
+     24.21
+    ],
+    "drawdown_shallower_by": 0.47,
+    "tail_months": 10,
+    "tail_pct": [
+     -4.231,
+     -4.866
+    ],
+    "tail_diff_t": 0.55,
+    "return_at_10pct_drawdown_pct": [
+     10.72,
+     6.41
+    ],
+    "lines": {
+     "drawdown": {
+      "margin": true,
+      "zero": true
+     },
+     "sharpe": true,
+     "tail": true
+    },
+    "passes": {
+     "margin": true,
+     "zero": true,
+     "error_bar": false
+    }
+   }
+  }
+ }
+}
