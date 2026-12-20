@@ -108,7 +108,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: In the months a stock-bond book loses, does a commodity sleeve held by trend plus carry beat the same sleeve held long-only, on data unread for this question?
 - **Verdict**: recommend spec (pre-registered rule passes: TC - LO in the 60/40 proxy's down months +1.15%/month p 0.006, without 2008 p 0.019, 1993-2005 p 0.010); G178: the gain is TC's own return, no hedge shape seen on 1994-2011 (less_exposure.md); G197: those numbers used daily data and 12 months outside the data sign-off; inside it the rule passes with p 0.033, without 2008 p 0.061 (signoff_reread.md)
-- **Next step**: G171: the counted test on CME 2022-01..2026-09 is designed (holdout_plan.md) and not run: 5.8% chance to pass, under the 10% line; lead 2026-12-19: not run, 2022 onward stays closed; TC is an unconfirmed candidate for the next base-book design (v2), not for G127
+- **Next step**: G171: the counted test on CME 2022-01..2026-09 is designed (holdout_plan.md) and not run: 5.8% chance to pass, under the 10% line; lead 2026-12-19: not run, 2022 onward stays closed; TC is not for G127; lead 2026-12-21 (G197): off the base-book v2 list, the drawdown gain mostly goes away inside the data sign-off
 
 | Input | From | Check |
 |---|---|---|

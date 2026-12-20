@@ -134,7 +134,28 @@ Found by searching the repo and every `study.yaml` on main at 67456a84, and one 
 | **VIX check** (`verify_cboe`) | VIX contract prices against Cboe | a data check, not a research use |
 | G141/G151 data inventory, G174 window inventory, `RESERVATIONS.yaml` | names and dates only | no return read |
 
-## 7. For the owner
+## 7. What each other study must do
+
+From reading the records only; nothing was rerun. "Must do" is a proposal to the lead: I edited none of these files.
+
+| study | rests on the outside part | does not rest on it | must do |
+|---|---|---|---|
+| **IDEA-093 EDA** (G131) | the one squeeze counted in 1993-2007; the check that the older signs match the full ones (50%, "these years cannot be used"); the chances to pass with 1993-2007 added | the verdict, close; the 4 squeezes of 2008-2021 and 3 of 2022-2025; both looks; the alarm and scope tables. All from ETFs, VIX and FRED | a dated note on those three items. Not using 1993-2007 stands anyway: a daily label there is outside the sign-off |
+| **Commodity curves** (G145) | the curves of sugar, coffee, cocoa and cotton; DBA's split into price (+2.8% a year) and roll (−4.0%), where they carry 41% of the fitted weights | the USO, CPER and GSG splits; DBA's total of −1.1% a year, which is the fund's own return; "contango and near-zero bills" as a whole | a dated note beside DBA's split and the four softs. CME has no softs and our ICE data starts in 2018-12, so the split cannot be redone for 2010-2018 |
+| **G177**, own read of the files (weekly, 1993-2021) | the measured volatilities and correlations behind the simulated ranges; the commodity streams among the 81 five-year windows (23 of 81 reached t 2); the three-market trend demonstration | the count of which decisions used resampling; the 2 of 23 windows after publication (stock factors only); the tuning example (ETFs) | a dated note. The three items were already marked background, or no basis since DX155 |
+| **G177**, through IDEA-105's months | its formula p of 0.014 and 0.029 and the 9.7% upper bound on the chance to pass | "same answer as the resampled p": both sides used the same months | point to G197's 0.033 and 0.061. The answer, under 0.10, is the same |
+| **PR #309** VIX sandbox | one of ten early trades (sold 2010-06-18), inside the side account of 2008 to 2021 (+0.15% a year) | the answer, not better: it comes from the VIX ETF from 2011 and our own VIX futures from 2012 | drop or mark that one trade before the PR merges. The other nine are weekly and before 2010-06 |
+| **G171** test plan | the prior, half of +1.15%; half of the volatility used for the 5.8% | the decision not to run. Half of the re-read gap is +0.55%, not +0.57%, so the prior effect gets no larger | a dated note; the plan is frozen and not run |
+| **G174** test windows | every chance to pass for IDEA-105 (5.6%, 8.7%) and for the "general hedge", which borrow its months; the 27% for a weekly slope test | the list of unread windows, the register of reserved windows, IDEA-100's column, and the advice to join an old window to a new one | a dated note on the chance table |
+| **G176** no "hedge confirmed" label | the short of the 60/40 in 1994-2011 (+2.30%, t 8.1); TC's 1994-2011 rows; the three-part book (−9.1%, Calmar 1.49) | the advice itself. Down months are picked by their loss, so a short must gain in them whatever the data; the 2011-2021 rows use CME | point TC's rows and the book row to G197: −15.3% and 0.88 |
+| **G182** check of G178 and G176 | it confirms numbers that are themselves outside | that they reproduce, that the plan came first, and the text corrections | a dated line: "reproduces" did not mean "inside the sign-off". The check did not test that |
+
+**No closing verdict in this table depends on the outside part.** What does depend on it: one count, one fund's split, and the 1994-2011 numbers that came from IDEA-105.
+
+## 8. For the owner
+
+*Decided by the lead on 2026-12-21: the sign-off is kept, not widened, because daily changes agree with CME at only 0.75 to 0.92. IDEA-105 leaves the base-book v2 list.
+The owner may overturn both.*
 
 > IDEA-105's two pages (since 2026-12-19 and 2026-12-20) used the pysystemtrade futures data beyond what was signed off: daily prices instead of weekly or monthly returns,
 > and 12 extra months, 2010-06 to 2011-05. Read again on month-end prices to 2010-05, the main finding holds but is thinner (p 0.033 instead of 0.015; without 2008 0.061

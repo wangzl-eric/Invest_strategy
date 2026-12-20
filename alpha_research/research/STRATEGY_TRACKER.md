@@ -4838,7 +4838,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - **Changed:** the base-book proxy (swap LO for TC: Sharpe 1.16 to 1.17, drawdown −17.4% to −15.3%; recorded on the same months 1.05 to 1.30, −21.3% to −9.1%); TC in the 2000-02 bear market (−6.0%, was +4.9%).
 - Six other uses of these files went past a limit too (IDEA-093's EDA, the commodity curves page, G161's quality check, G177, the VIX sandbox of PR #309, and work built on IDEA-105's saved series); list in `signoff_reread.md` section 6.
 - Files: `signoff_reread{_plan.md,.md,.py,_posthoc.py}`, `signoff_note.py`, `results/signoff_reread*`, dated boxes in `commodity.html` and `less_exposure.html`, notes in `eda.md`, `less_exposure.md` and `study.yaml`, all in knowledge/studies/2026-12-19_eda_commodity-trend-carry/
-- Status: COMPLETE (whether to widen the sign-off is the owner's)
+- **Lead's decisions, 2026-12-21:** the sign-off is kept as it is, not widened (daily correlations of 0.75 to 0.92 against CME are why the limit was written). **IDEA-105 is off the lead's base-book v2 list on this evidence:** the drawdown gain was part of the case. The card's `*role:*` and `*eda:*` lines and the lead's box on `commodity.html` were corrected by this session as the lead's edits.
+- What the other studies rest on, from reading and without a rerun: `signoff_reread.md` section 7. No closing verdict of theirs depends on the outside part.
+- Status: COMPLETE
+
 ### 2026-12-20 — RF-TEAM G178: IDEA-105 against simply holding less of long-only (researcher session spare-4)
 - Lead's question after G176: is the EDA's +1.15% a month only less exposure? Train sandbox on G163's data, plan committed first (d36b702f). No trial, no look, no simulated return, no reserved window.
 - **No hedge shape seen; on 1994-2011 TC beat holding less of LO, mostly by earning more in every month.** Down months: TC +1.42%, LO +0.27%. TC beats bills (t 3.8) and a beta-matched short of 0.61 LO by 1.66% (t 2.6). The extra in down months is +0.28% (t 1.0, 90% interval −0.19% to +0.76%).
