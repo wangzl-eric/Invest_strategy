@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G196 (researcher session spare-4) — independent check of PR #378 (G191, the research home page): hold on five points (cards shown as waiting that were decided, G138's failed run missing, the wrong one of two same-day EDAs, pass chances as live reasons, 8 merged PRs missing and a wide research label); no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4757,6 +4758,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-21 — RF-TEAM G196: independent check of G191, the research home page (researcher session spare-4)
+- PR #378 at a6bc2615: **hold**. Trial ledger, dates, Chinese charter, read-only server and the old browser output check out; some lines the owner would steer by are wrong.
+- H1: IDEA-069, 070, 073 and 105 are shown as waiting for the lead, who had decided. H2: IDEA-095's failed run (G138) is missing from its card and from two tables. H3: of two same-day EDAs the page takes the alphabetically last (IDEA-096).
+- H4: pass chances stand as live reasons (DX165). H5: 8 of 225 merged PRs are missing; blind labels agree on 53 of 59, but cards, EDAs, trials and reviews are 77 of 214 (36%) against 63% labelled research.
+- Files: docs/plans/2026-12-21_g196_independent_check.md, this tracker
+- Status: COMPLETE (verdict sent to the lead; PR 378 not changed)
+
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
 - PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula
