@@ -1,0 +1,273 @@
+# 2026-12-20: created by Claude (researcher spare-1, goal G191). The research charter in Chinese, for the owner's home page.
+# METHODOLOGY.md (English) is the authority. One entry per charter id; `en_hash` is the hash of the English block that was
+# translated. `python -m alpha_research.research_pack home check` and tests/unit/test_research_home.py fail when an id is
+# missing or extra, or when the English changed after the translation. After re-translating a line:
+#   python -m alpha_research.research_pack home stamp <ID>
+# The ten principles are the research lead's translation of 2026-12-20; the rest is the researcher's.
+# `questions`: table 4 of docs/plans/2026-12-20_methodology_reading.md, as it stood on 2026-12-20.
+entries:
+  P1:
+    text: '看收益之前，先说清谁付钱、什么时候停。'
+    why: '没有人付钱的规律，没有理由持续。而且一旦看过收益，什么故事都能编得上，所以要先把因果链和失效条件写下来，再一环一环查。'
+    case: 'IDEA-097 说收益率曲线的斜率会延续几个月。预测性查看很好（t 值 3.2），但“会延续”这一环在数据里不成立（方差比 0.93）。按这一环关闭，没有花试验。'
+    en_hash: 561a1a4785e4
+  P2:
+    text: '看到答案之前，先把问题、规则和及格线定死，之后不动。'
+    why: '结果一旦知道，每个选择都会往它那边偏。事后挪动的线，什么也量不出来。'
+    case: 'IDEA-104 的计划在查看之前就写明：t 值在 1.0 到 1.65 之间只算“收窄”，不写研究设定。结果是 1.03。没有写设定。'
+    en_hash: 15dd4acf1aa7
+  P3:
+    text: '启发了想法的数据不能证明它；没读过的数据只能证明一次。'
+    why: '数据读过就用掉了，不管是谁读、为什么读。只有没读过的数据还能说“不”，所以要为指定的检验留着，只打开一次。'
+    case: '1970 到 1992 年的检验冻结在没人读过的年份上。之后有 9 项研究读了那些年的国债，这个检验就不能再说自己用的是没读过的数据。现在保留的年份有登记册，计划去读的研究会被程序拒绝。'
+    en_hash: f48d3aaa9fbe
+  P4:
+    text: '每次尝试都要数；信平台，不信尖峰。'
+    why: '试很多次，最好的那个单靠运气也会好看。真的效应，参数稍微动一下还在，样本内、样本外都在；过拟合的不在。'
+    case: '陡峭化动量扫了 7 个回看窗口：63 天那一档在长历史上夏普 0.51，2010 年后的期货上 0.40，而 126 天以上的每一档都接近零。是尖峰，记为负面结果。'
+    en_hash: efa91169c8e7
+  P5:
+    text: '证据是市场里真实发生过的事，并且按当天能知道的样子算。'
+    why: '虚构的市场只显示造进去的东西。重抽样拼出来的历史从没发生过。事后才公布的数值，当天并不知道。'
+    case: '1970 到 1992 年检验的通过概率 12.3%，是从虚构市场里读出来的。它不是证据，这次运行暂停。'
+    en_hash: fbcfff733784
+  P6:
+    text: '看一个结果比同样风险下最简单的做法多了什么，收益、回撤、尾部一起看。'
+    why: '单看一个好数字，可能只是市场敞口、杠杆，或者碰上一段平静的年份。只有和“谁都能持有的东西”的差，才说明这份工作值多少；只看夏普，看不出亏损是怎么来的。'
+    case: 'IDEA-100 对冲后的信用溢价是真的，但放进组合只多了 0.10 的夏普，事先写的线是 0.30。关闭。'
+    en_hash: ab9ff2e8c822
+  P7:
+    text: '只算这个账户真能成交的。'
+    why: '优势要经过真实的成交、成本、资金规模和实时数据源，才到得了账户。回测漏掉其中一样，报出来的就是没人赚得到的钱。'
+    case: '筛选原来对每只 ETF 都收 5 个基点，成交稀少的基金看起来和 SPY 一样便宜。从第 3 套筛选规则起，每只 ETF 按自己实测的成本算。'
+    en_hash: dac25bfcbe98
+  P8:
+    text: '失败了，先找出断在哪一环，再决定下一步。'
+    why: '“失败了”三个字教不了任何东西，还会把好想法和坏想法一起关掉。断掉的那一环，以及它在哪些情形下断，就是下一个想法，或者是停手的理由。'
+    case: '债券保险的开关，三条线里有一条差 0.3 个点的回撤没过。复盘发现亏损来自 2000 到 2007 年付出去的保费，不是 2008 年的崩盘。由此得到更窄的问题 IDEA-104。'
+    en_hash: a9a748545ca9
+  P9:
+    text: '会亏钱、会改变结果含义、不能撤回的事由负责人定；其余团队定，并且汇报。'
+    why: '承担亏损的人，决定什么可以造成亏损。其余的事不能等答复，否则研究就停了。'
+    case: '期货每日资金流特征：12 个品种带警告通过检查，3 个没过。负责人签收了 12 个，代码拒绝另外 3 个。'
+    en_hash: f79dd4d6f8fe
+  P10:
+    text: '每个数字、每条规则只有一个出处；要紧的事要有程序检查。'
+    why: '追不到哪次运行的数字，没法核对。一条规则写两份，两份就会走样；没有程序检查的规则，只在有人记得的时候有效。'
+    case: '一份说明文件让新策略声明第 2 套评审规则，而配置里现行的是第 4 套。照那份文件写的策略会被代码拒绝。'
+    en_hash: c42bedf1f772
+  GL-1:
+    name: '因果链'
+    text: '一个想法的经济故事，一环一环写：谁必须行动、受到什么压力、在数据里留下什么痕迹、随后出现什么收益。'
+    example: 'IDEA-097 的链条要求曲线斜率会延续；这一环的方差比是 0.93，链条断在这里。'
+    en_hash: 1a463bb527ba
+  GL-2:
+    name: '研究设定（spec）'
+    text: '运行之前把一次检验定死的文件：`signal.yaml`、`condition.yaml` 或策略池的 `manifest.yaml`。推送的那次提交就是预先登记，改一个字就是新的设定。'
+    example: '`auction_cycle_ts_idea074_rs3` 和 `auction_cycle_ts_idea074` 是同一个想法，前者用第 3 套筛选规则：新的设定，也是新的一次试验。'
+    en_hash: ca0cdd07dc0c
+  GL-3:
+    name: '试验'
+    text: '一份设定的一次正式登记的运行，永远留在账本里。每个要按尝试次数打折的统计量，取“设定自己申报的次数”和“账本里的次数”中较大的，再加上所用信号家族里筛选过的设定数（配置 `rigor.n_trials_rule`）。已登记的通过不再重跑；`clock-rerun` 只把它放到更晚的日期看一眼，不计数。'
+    example: '账本里有 29 次试验：2 次通过，27 次失败。'
+    en_hash: b95508ab5db4
+  GL-4:
+    name: '家族'
+    text: '会一起涨跌的一组想法。检验在家族内部做多重校正，所以按经济含义划分，不能为了重新计数而另立家族。'
+    example: 'IDEA-105 的规则要放在 `ts_momentum` 里判，和之前所有趋势检验一起。'
+    en_hash: e6516b5caa49
+  GL-5:
+    name: '证据等级'
+    text: '`documented`（有文献）或 `novel`（新想法）（配置 `rigor.evidence_tiers`），第一次运行之前就定好。它决定打折夏普那道门有多严。'
+    example: 'IDEA-063（通胀保值国债的流动性溢价）登记为 `documented`。'
+    en_hash: 20f863828fa3
+  GL-6:
+    name: '规则集'
+    text: '一份编号、冻结的清单，写明用哪些条件、成本和线来判筛选或评审（配置 `quick_screen`、`gates`、`gate_rules`）。一份设定声明当时现行的那套（配置 `gate_rules.screen.current`、`gate_rules.review.current`），终身不变。要改就是新的一套，由负责人决定。'
+    example: '第 3 套筛选规则沿用第 2 套的条件，只改了成本算法；按第 2 套登记的设定仍按第 2 套。'
+    en_hash: f86dc64ce85f
+  GL-7:
+    name: '训练年、验证年、研究截止日'
+    text: '训练年到 `split.train_end`（还没有配置键）为止。验证年从那里到研究截止日（配置 `rigor.exploratory_cutoff`）；研究、探索分析、筛选和非最终评审都停在截止日。两段结果并排给出；方向变了要标出来，但不据此判定。描述性的图表可以读到截止日。'
+    example: 'IDEA-097 的探索分析没有读训练年之后的任何数据。'
+    en_hash: 596fa14956bd
+  GL-8:
+    name: '预测性查看'
+    text: '探索分析里凡是把候选信号和之后的收益放在一起看，就是一次预测性查看。要在计划里先写明，只读训练年，不重复，算一次检验，每张卡有次数上限（`eda.max_predictive_looks`，还没有配置键）。'
+    example: 'IDEA-097 用完了它的三次查看（信号账本第 59 到 61 行）。'
+    en_hash: a202e4a99858
+  GL-9:
+    name: '训练沙盒'
+    text: '在训练年里反复拟合、反复试，不限次数、不计数，但每次都要登记并展示。用过沙盒的卡，只能按保留期判。沙盒之外，一个想法自己的收益曲线只能来自登记过的检验。'
+    example: '陡峭化的窗口扫描登记了三次沙盒运行，没有计数。'
+    en_hash: 13f96ed77986
+  GL-10:
+    name: '保留期'
+    text: '训练年之后的年份，留着确认沙盒里拟合出来的想法：一个冻结的设计，先写通过概率，只跑一次。每个家族只打开一次。'
+    example: 'IDEA-105 的保留期没有打开：它的通过概率估为 5.8%，而这个数本身来自重抽样的月份。'
+    en_hash: 04181f870f02
+  GL-11:
+    name: '最终运行'
+    text: '唯一一次读过研究截止日之后数据的评审。只发生一次，方向必须和之前的结果一致（配置 `gates.candidate_to_paper.embargo_sign_consistent`）。'
+    example: '到现在还没有做过最终运行。'
+    en_hash: 6fbcf4e5d150
+  GL-12:
+    name: '预留窗口'
+    text: '某个市场的某些年份，在指定的检验跑完之前谁也不读。清单在 `knowledge/studies/RESERVATIONS.yaml`，只有主管能改。'
+    example: 'RES-001 把 1970 到 1992 年留给底仓的那一次运行。'
+    en_hash: 3853380002a5
+  GL-13:
+    name: '事前线'
+    text: '通过概率低于它就不做试验（`prior.min_pass_probability`，还没有配置键）；信号、条件因子和底仓用同一条线。概率用公式算：事前效应要有出处并打折，标准误要真实；“显著”和“扣成本后仍显著”两道门一起算；没有公式的门要点名，算出来的数就只是上限。过了线，只表示“没有被拦下”。'
+    example: 'IDEA-075 只看显著性能过线，一算成本就远远低于它。'
+    en_hash: cec9e1c2fa9c
+  GL-14:
+    name: '真实数据'
+    text: '市场里真的发生过、并按当时能知道的日期标注的数据。模拟市场和重抽样的历史都不是；用它们得到的结果不进任何账本。两家数据商拼起来的历史，也是没人见过的序列：一次检验只用一家，第二家只用来单独核对数据。已知答案的假数据只能用来查代码。把真实历史重新切成样本内和样本外，仍然是真实数据。'
+    example: '1970 到 1992 年检验的 12.3% 通过概率来自虚构市场：不算证据。'
+    en_hash: 4260ff03e2c0
+  GL-15:
+    name: '成本与成交'
+    text: '组合在收盘后决定，次日开盘成交（配置 `execution.convention`）；期货组合按一个结算价决定，按下一个结算价成交。收益按超过现金的部分算，融资和佣金按配置（配置 `costs`）。变动小于不交易带就不动（配置 `execution.no_trade_band_weight`）。'
+    example: '筛选原来对每只 ETF 都收 5 个基点；从第 3 套筛选规则起，每只按实测成本算。'
+    en_hash: 9117ceebbea8
+  GL-16:
+    name: '复盘运行（replay）'
+    text: '在自有引擎上按整数股、真实费用跑一遍，用设计资金和首次实盘资金两个规模（配置 `capital.design`、`capital.first_live`）。晋级看它的数字（配置 `rigor.promotion_metric_source`），也在几档资金规模上展示（配置 `capital.report_levels`）；快速回测只用来初筛。两者差得太大，结论就只是暂定（配置 `rigor.replay_vs_vectorized_max_dsharpe`、`rigor.replay_capital_gap_flag_dsharpe`）。'
+    example: '在引擎核对里，复盘运行和快速回测的夏普相差不到 0.03。'
+    en_hash: a8d374070c2a
+  GL-17:
+    name: '底仓'
+    text: '用固定的教科书参数、由有文献依据的溢价组成的组合。它是主线，新信号看的是给它加了多少。'
+    example: 'IDEA-100 给它加了 0.10 的夏普，事先写的线是 0.30。'
+    en_hash: d5f547b26941
+  GL-18:
+    name: '可交易范围'
+    text: '按 DX144 的决定：登记过的 ETF 池（配置 `universe.core_pool`），只做多，最快每天一次，不用杠杆 ETF；VIX 期货、期权和相关产品，以及美国以外的国债期货，可以用于研究。只对新设定有效，登记过的设定保留原来的范围。在负责人同意改配置和范围检查之前，代码仍按旧的限制清单执行，也不让波动率产品进池。'
+    example: 'VIX 相关产品按决定可以用，但仍被 `core_pool_excludes` 排除。'
+    en_hash: d130ecd03cb3
+  ID-1:
+    text: '每张卡和每份设定都带论点：经济理由、赚的是什么（错误定价、风险溢价，或两者都有）、什么时候失效。每个失效条件要对应 `alpha_research/signals/regimes.py` 里的一个状态指标，或者说明为什么没有。'
+    en_hash: 11639777df0d
+  ED-1:
+    text: '从 IDEA-063 起，收益类、条件类和风险类的卡，写设定之前都要先做探索分析。计划要在读任何数据之前提交：链条的每一环和每个失效条件各有一个可检验的推论，再加三组标准图表（输入、事件与状态、和已知因子的重叠）。'
+    en_hash: 659456637f90
+  ED-2:
+    text: '探索分析以一个建议收尾（写设定、做条件因子、收窄、关闭），并说明理由。由主管决定，设定要等这个决定。'
+    en_hash: b008ed8a7d12
+  ED-3:
+    text: '在任何阶段关闭之前，都先做失败复盘（`.claude/skills/failure-review/SKILL.md`）：断在哪一环、差多少；逐个案例说明为什么；当初凭假设定下的选择，在同一批事件上比较如何；由此得到什么更好的想法。'
+    en_hash: 3e90dda9a2c2
+  SP-1:
+    text: '`prior.json` 在预检之前写明预期效应、出处和通过概率。低于事前线就不做试验，除非负责人点名要做。'
+    en_hash: 0148a50bb79c
+  SP-2:
+    text: '正式试验之前，由另一个没有上下文的代理预检已推送的设定（`.claude/skills/spec-check/SKILL.md`）。它可以拦下，不能改写。'
+    en_hash: a586d0dca8fa
+  SP-3:
+    text: '正式试验只能用主管为这份设定写下的名额，并且在每周的次数之内（`trials.per_week`，还没有配置键）。'
+    en_hash: eb71c4c98349
+  TR-1:
+    text: '跑完之后，`python -m alpha_research.research_pack build` 保存可以重放的笔记本和报告，并检查论点的失效条件。数字只能通过有记录的重跑改变；结论翻转要等负责人。'
+    en_hash: 86822383d67c
+  TR-2:
+    text: '每次回测都做片段复盘：用 `python -m alpha_research.backtests.reporting.event_study` 逐日读最差的三段（价格、持仓、每项持仓亏多少）。'
+    en_hash: 56726e6b512f
+  TR-3:
+    text: '通过之后，由一个新的代理检查代码并重算主要数字。然后做对抗性审查（`.claude/skills/adversarial-review/SKILL.md`），专找反面证据，以“继续”或“不继续”收尾。'
+    en_hash: 4b19d416db3a
+  TR-4:
+    text: '机器学习研究按 `docs/guides/ml_research_process.md` 走：先看数据，再验证模型，结果只读一次。'
+    en_hash: 41641e43f90d
+  TR-5:
+    text: '靠假数据或重抽样做的对照，在负责人决定之前照旧运行：噪声世界、植入信号、机器学习研究里打乱标签的对照、它的随机价格参照和重抽样的重要性区间、同方向随机门控、平移信号对照和相关诊断（只展示，不计数）、评审里的自助法区间，以及在模拟市场上试新门槛。'
+    en_hash: 8abeda56f073
+  GA-1:
+    text: '策略只能通过 `python -m alpha_research.review run` 进入策略池。结论按它那套规则定：每道门都过，没有触发任何停止线。'
+    en_hash: 1f308d071693
+  GA-2:
+    text: '同一个假设版本，正式评审的次数有上限（配置 `rigor.iteration_cap_formal_runs`）。'
+    en_hash: 20a3287f588c
+  GA-3:
+    text: '到了项目的截止日期或试验次数（先到先算），收益类试验就停，除非已经有通过的（`programme.stop`，还没有配置键）。之后由负责人检讨门槛；按今天的做法，这次检讨会看植入信号的测试。'
+    en_hash: a505d8af3be1
+  BK-1:
+    text: '风险目标有两个，并排看：组合波动率（配置 `objective.target_portfolio_vol`）决定仓位大小，且不超过总敞口上限（配置 `risk_limits.max_gross_leverage`）；组合最大回撤（`book.max_drawdown`，还没有配置键）在每份组合结果里都要报告。回撤分级（配置 `risk_limits.drawdown_tiers`）触发时减仓。两个目标能否同时守住、回撤线触发后该怎么做，还没有定。'
+    en_hash: c737251b6fb8
+  BK-2:
+    text: '叠加层（对冲、择时开关）要看夏普、回撤和尾部三项，和同样风险下“少持有一些”比。只看夏普增加多少的线（`book.overlay_min_sharpe_gain`，还没有配置键）不再单独决定。回撤和尾部的线还没有定；在负责人定下之前，三项都报告，进组合要负责人同意。已登记的结论不变。'
+    en_hash: 3207534965e9
+  BK-3:
+    text: '策略内部的信号用简单办法合并（等权，或向等权收缩）；策略之间按等风险、用收缩后的协方差，并守住风险限额（配置 `risk_limits`）。均值方差只作挑战者，从不作默认。'
+    en_hash: 4935bebf6e1b
+  LV-1:
+    text: '只有负责人能晋级策略，用 `python -m alpha_research.pool promote` 并写明理由，而且必须先有一次没有被强制放行的通过。顺序是候选、模拟、实盘、退役；可以退回，退役是终点。'
+    en_hash: aacebfc9ff66
+  LV-2:
+    text: '模拟交易检验的是流程，不是业绩。满足操作上的线就结束（配置 `gates.paper_to_live`），之后实盘资金分步投入（配置 `risk_limits.capital_ramp`）。'
+    en_hash: 66871c44daa4
+  DA-1:
+    text: '研究只读在数据账本里签收为“通过”或“带警告”的数据，签收前先做 `docs/guides/data_verification_sop.md` 里的检查。由负责人签收；免费数据如果只有警告、没有失败，主管也可以签。'
+    en_hash: 9cd78faeab38
+  DA-2:
+    text: '每次入库、核对、签收和已知问题，都用 `python -m alpha_research.quant_data.tracker` 记录，不手工改。'
+    en_hash: bd3b3154e848
+  DA-3:
+    text: '数据由负责人买，在每月上限之内（配置 `data.budget_usd_month`）。团队说明需要什么，并核对到手的数据。'
+    en_hash: 9f84641ad0de
+  RE-1:
+    text: '每个数字都要说明种类（正式登记的运行、重读记录、新跑的、只设计没跑）、什么时候算的、数据用到哪一天。'
+    en_hash: 712369c23fca
+  TE-1:
+    text: '只能由负责人决定，沉默不算同意：门槛、停止线、风险限额、试验怎么计数、研究截止日、花钱、买数据、晋级和删除。其他事情，负责人过了时限没答复（`team.owner_silence_hours`，还没有配置键），主管就按自己的建议办并汇报。'
+    en_hash: 94ea155d23c0
+  TE-2:
+    text: '由一个主管排每周计划、分配卡片和试验名额，并在每次探索分析后做决定；负责人可以推翻。一个新的审查者检查每周计划，可以拦下。只有主管或负责人能合并。'
+    en_hash: c3afe3b81ac9
+  TE-3:
+    text: '新规则要换掉或并掉一条旧规则：这份文件不超过 `scripts/check_methodology.py` 里的上限，上限只有负责人能改。'
+    en_hash: a7687fbab2ce
+questions:
+  O1:
+    question: '训练年里的尝试，是要计数，还是只登记？'
+    today: '两条路并存：探索分析的预测性查看计数并有上限；训练沙盒不限次、不计数、只登记。'
+    status: open
+  O2:
+    question: '结论只看 2022 年以后，还是看全样本？描述性图表能不能读 2022 年以后？'
+    today: '筛选和评审读到研究截止日；沙盒里拟合过的想法只看保留期；描述性图表可以读到截止日。'
+    status: open
+  O3:
+    question: '模拟市场的通过率表换成什么？'
+    today: '用公式算，“显著”和“扣成本后仍显著”两道门一起算；10% 本身不变。'
+    status: settled
+    decision: 'DX161（2026-12-20）'
+  O4:
+    question: '重抽样区间、最终检查、机器学习对照、平移信号对照：停用、只展示，还是替换？'
+    today: '都照今天的样子运行，没有条文要求或禁止。'
+    status: open
+  O5:
+    question: '波动率 10% 和最大回撤 10% 冲突时，谁让路？跌破 10% 要不要有动作？'
+    today: '两个目标都看（DX160）。波动率决定仓位大小，最大回撤在每份组合结果旁边报告。'
+    status: open
+  O6:
+    question: '只降低回撤的叠加层，算不算有用？'
+    today: '看夏普、回撤和尾部三项，和同样风险下少持有一些比。'
+    status: settled
+    decision: 'DX159（2026-12-20）'
+  O7:
+    question: '正式评审最多两次，还是三次？'
+    today: '按配置里的上限；另一处文字的说法不同。'
+    status: open
+  O8:
+    question: '可交易范围是什么？'
+    today: '按 DX144 之后定下的范围，只对新设定生效；改配置和检查代码另开 PR。'
+    status: settled
+    decision: 'DX159（2026-12-20）'
+  O9:
+    question: '底仓和新信号用同一个标准：门槛配置要不要跟着改？'
+    today: '原则上用同一个标准（原则 6），配置还没有跟上。'
+    status: open
+  O10:
+    question: '谁来定：主管能签收哪些数据？五小时不答按建议办，不适用于哪些事？点名要做的目标，要不要过事前线？'
+    today: '数据由负责人签收，主管可以签收只有警告的免费数据；负责人点名的目标可以不过线。'
+    status: open
