@@ -5881,6 +5881,12 @@
   }
  },
  "today": {
+  "gross_held_to_2021": {
+   "from": "2005-09-01",
+   "to": "2021-12-31",
+   "mean": 0.499,
+   "max": 0.967
+  },
   "run": "d8cba4eb",
   "rebalances_to_2021": 179,
   "limits": {
