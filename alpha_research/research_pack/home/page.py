@@ -180,6 +180,17 @@ def _fold(key: str, title: str, body: str, open_: bool = False) -> str:
 
 
 # ---------------------------------------------------------------------------- sections
+def _off_ledger(v: "state.View") -> str:
+    """The runs a card records as trials that the signal ledger does not hold, counted in the tables beside it."""
+    if not v.card_runs:
+        return ""
+    each = "；".join(
+        f"{t.card} {t.date[5:]} {'失败' if t.verdict == 'FAIL' else '通过'}"
+        for t in sorted(v.card_runs, key=lambda t: t.date)
+    )
+    return f"表里还算上了 {len(v.card_runs)} 次只记在卡片上、账本里没有的试验（研究文件夹里的一次性检验）：{each}。"
+
+
 def waits(rows: Sequence[pipeline.Row]) -> List[pipeline.Row]:
     return [r for r in rows if "等主管决定" in r.verdict]
 
@@ -282,15 +293,30 @@ def _ask(v: state.View) -> str:
     )
 
 
+def _old_rule(row: pipeline.Row) -> str:
+    """DX165: a reason that quotes the abolished pass-chance line is marked as history, with today's state beside it."""
+    if row.old_rule == "stopped":
+        return f'<span class="tag">历史</span> 曾因事前通过率被停，该规则已于 {pipeline.CHANCE_ABOLISHED} 取消（DX165）。当时的记录：'
+    if row.old_rule == "mentions":
+        return f'<span class="tag">历史</span> 下面提到的事前通过率线已于 {pipeline.CHANCE_ABOLISHED} 取消（DX165），只是当时的记录：'
+    return ""
+
+
+def _missing(row: pipeline.Row) -> str:
+    """What the card still lacks, from its own last ``blocked by:`` line."""
+    if not row.blocked:
+        return ""
+    return f'<br><span class="mute small">还缺：{esc(row.blocked)} <span class="tag">原文</span></span>'
+
+
 def _why(row: pipeline.Row) -> str:
     if row.reason_zh:
-        return esc(row.reason_zh)
+        return _old_rule(row) + esc(row.reason_zh) + _missing(row)
     if not row.reason:
-        return ""
-    short = pipeline.plain(row.reason)
-    return esc(short) + (
-        "" if re.search(r"[\u4e00-\u9fff]", short) else ' <span class="tag">原文</span>'
-    )
+        return _missing(row)
+    short = pipeline.plain(pipeline.strip_chance(row.reason))
+    tag = "" if re.search(r"[\u4e00-\u9fff]", short) else ' <span class="tag">原文</span>'
+    return _old_rule(row) + esc(short) + tag + _missing(row)
 
 
 def _card_means(name: str, all_rows: Sequence[pipeline.Row], shown: int) -> str:
@@ -305,9 +331,13 @@ def _card_means(name: str, all_rows: Sequence[pipeline.Row], shown: int) -> str:
     if name == "done":
         failed = sum(x.startswith("试验") for x in verdicts)
         closed = sum(x in ("已关闭", "初筛时关闭") for x in verdicts)
-        return (
-            f"{n} 张里，{failed} 张是试验没过，{closed} 张是探索后或初筛时关闭；" f"通过过试验的不在这里，它们在“推进中”或“暂缓”。"
+        passed = [r.id for r in all_rows if any(t.verdict == "PASS" for t in r.trials)]
+        later = (
+            f"通过过试验的有 {len(passed)} 张也在这里（{'、'.join(passed)}），通过之后被审查或评审挡下了；其余通过的在“推进中”或“暂缓”。"
+            if passed
+            else "通过过试验的不在这里，它们在“推进中”或“暂缓”。"
         )
+        return f"{n} 张里，{failed} 张是试验没过，{closed} 张是探索后或初筛时关闭；{later}"
     if name == "held":
         return f"{n} 张暂时不能往前走；每行的原因就是它在等什么。"
     return f"{n} 张是方法卡，不单独做试验，它们的结论用在别的研究里。"
@@ -407,21 +437,26 @@ def _effort(v: state.View, links: Links) -> str:
             (
                 f"{w['week']:%m-%d}" + (" 本周" if n == 0 else ""),
                 [(c, effort.KIND_ZH[k], w[k]) for c, k in keys],
-                f"研究 {w['research']} / 共 {w['total']}",
+                f"宽 {w['research']} · 严 {w['strict']} / 共 {w['total']}",
             )
             for n, w in enumerate(weeks)
         ],
         max([w["total"] for w in weeks] + [1]),
     )
     table = _table(
-        ["周一是", *[effort.KIND_ZH[k] for k in effort.KINDS], "合计"],
+        ["周一是", *[effort.KIND_ZH[k] for k in effort.KINDS], "合计", "其中严格口径"],
         [
-            [f"{w['week']:%m-%d}", *[str(w[k]) for k in effort.KINDS], str(w["total"])]
+            [
+                f"{w['week']:%m-%d}",
+                *[str(w[k]) for k in effort.KINDS],
+                str(w["total"]),
+                str(w["strict"]),
+            ]
             for w in weeks
         ],
         1,
     )
-    inside = [p for p in v.repo.prs if p.at.date() >= first]
+    inside = [p for p in v.prs if p.at.date() >= first]
     unknown = [p for p in inside if p.kind == "unclassified"]
     listed = "".join(
         f"<li>{a(links.pr(p.pr), f'PR {p.pr}')} {p.at:%m-%d} {esc(p.title)}</li>"
@@ -463,22 +498,75 @@ def _effort(v: state.View, links: Links) -> str:
     done_ = {k: sum(w[k] for w in weeks) for k in effort.KINDS}
     total_ = sum(done_.values())
     classified = total_ - done_["unclassified"]
+    strict_ = sum(w["strict"] for w in weeks)
     fig1 = (
-        f"这六周合并了 {total_} 个 PR，研究产出 {done_['research']} 个"
-        + (f"，占已分类的 {done_['research'] / classified:.0%}" if classified else "")
-        + f"；流程与规则 {done_['process']} 个，数据 {done_['data']} 个，工具 {done_['tooling']} 个。"
+        f"这六周合并了 {total_} 个 PR（已分类 {classified} 个）。宽口径的研究产出 {done_['research']} 个，占已分类的"
+        f" {done_['research'] / max(classified, 1):.0%}；严格口径只有 {strict_} 个，占 {strict_ / max(classified, 1):.0%}。"
+        f"其余：流程与规则 {done_['process']} 个，数据 {done_['data']} 个，工具 {done_['tooling']} 个。"
         "PR 的个数不等于花的时间。"
     )
+    shares = _table(
+        ["口径", "六周里的 PR", "占已分类的", "算进来的是"],
+        [
+            [
+                "宽口径：研究产出",
+                str(done_["research"]),
+                f"{done_['research'] / max(classified, 1):.0%}",
+                "标题和改动的文件都指向研究",
+            ],
+            [
+                "严格口径",
+                str(strict_),
+                f"{strict_ / max(classified, 1):.0%}",
+                "新写了卡片、探索分析、试验或评审",
+            ],
+        ],
+        1,
+    )
+    not_strict = [p for p in inside if p.kind == "research" and not p.strict]
+    outside = (
+        "".join(
+            f"<h4>{esc(effort.STRICT_OUT_ZH[k])}（{len(g)} 个）</h4><ul class=small>"
+            + "".join(
+                f"<li>{a(links.pr(p.pr), f'PR {p.pr}')} {p.at:%m-%d} {esc(p.title)}</li>"
+                for p in g
+            )
+            + "</ul>"
+            for k in ("title", "files")
+            for g in [[p for p in not_strict if p.strict_out == k]]
+            if g
+        )
+        or "<p>没有。</p>"
+    )
+    git_n = sum(p.source == "git" and p.at.date() >= first for p in inside)
+    hub_n = len(inside) - git_n
+    gh_note = (
+        f"合并记录 {git_n} 个，加上 GitHub 的列表补上 {hub_n} 个（它们没有自己的合并提交，是随别的 PR 进了主分支）。"
+        if not v.github_problem
+        else f"GitHub 的列表没读到（{esc(v.github_problem)}），所以只数了合并记录里的 {git_n} 个，"
+        "随别的 PR 进主分支的 PR 没算进来，数会偏少。"
+    )
     by_stage = {s_: sum(r.stage == s_ for r in v.rows) for s_ in pipeline.STAGES}
+    methods = sum(r.stage == "idea" and r.bucket == "method" for r in v.rows)
     out = [
         "<h3>图 1　每周合并的 PR：研究产出，还是流程、数据、工具</h3>",
-        f'<p class="mute small">{span}，按新加坡时间的周一到周日；来自合并记录。PR 的数量不等于花的时间，大的小的都算一个。</p>',
+        f'<p class="mute small">{span}，按新加坡时间的周一到周日；来自合并记录。PR 的数量不等于花的时间，大的小的都算一个。{gh_note}</p>',
         f'<div class="legend">{legend}</div>{chart}',
         _read(
-            "每一行是一周（周一起算），整条的长度是这周合并的 PR 总数，颜色是类别；蓝色越长，精力越多花在研究本身，"
-            "右边写“研究数 / 总数”。各行用同一个刻度。",
+            "每一行是一周（周一起算），整条的长度是这周合并的 PR 总数，颜色是类别；蓝色越长，精力越多花在研究本身。"
+            "右边写“宽 = 宽口径的研究数 · 严 = 严格口径的研究数 / 总数”。各行用同一个刻度。",
             fig1,
         ),
+        "<h4>两个占比，并排</h4>",
+        shares,
+        _read(
+            "宽口径看标题和文件指向哪一类；严格口径只数做出了卡片、探索分析、试验或评审的 PR。两个口径用的是同一批 PR。",
+            f"同样的 {classified} 个已分类 PR，宽口径说研究占 {done_['research'] / max(classified, 1):.0%}，"
+            f"严格口径说 {strict_ / max(classified, 1):.0%}。严格口径是下限：有些没算进去的 PR 也是真研究，"
+            "比如没有卡片的研究、结题书。",
+        ),
+        _fold("pr-strict-rule", "严格口径怎么算", f"<p>{effort.STRICT_RULE_ZH}</p>"),
+        _fold("pr-strict-out", f"宽口径算研究、严格口径不算的 {len(not_strict)} 个", outside),
         _fold(
             "pr-table",
             "图 1 的数字",
@@ -498,7 +586,8 @@ def _effort(v: state.View, links: Links) -> str:
     )
     out += [
         "<h3>表 1　每周的试验和查看</h3>",
-        f'<p class="mute small">{span}，来自信号账本。试验按设定的第一次运行计数，重跑不算；查看是探索分析里计数的预测性检验。</p>',
+        f'<p class="mute small">{span}，来自信号账本。试验按设定的第一次运行计数，重跑不算；查看是探索分析里计数的预测性检验。'
+        f"{_off_ledger(v)}</p>",
         led,
         _read(
             "每行一周：试验是新设定的第一次运行，其中通过的单列，预测性查看是探索分析里计数的那种检验。",
@@ -510,7 +599,8 @@ def _effort(v: state.View, links: Links) -> str:
         stages,
         _read(
             "每条是一个阶段，长度是走到这一步、没有更远的卡数，所有条用同一个刻度。",
-            f"{by_stage['idea']} 张卡还停在想法，{by_stage['eda']} 张做到了探索分析，"
+            f"{by_stage['idea']} 张卡还停在想法，其中 {methods} 张是方法卡、不会往下走，真正还没开始的是 {by_stage['idea'] - methods} 张；"
+            f"{by_stage['eda']} 张做到了探索分析，"
             f"{by_stage['screen']} 张做到了筛选，进到策略池的只有 {by_stage['pool']} 张。",
         ),
         "<h3>表 2　策略池</h3>",
@@ -660,6 +750,15 @@ def _status_zh(line: str) -> str:
     return f"已生效，自 {m[1]} 起" + (f"（{m[2]}）" if m[2] else "") if m else line
 
 
+def _check_zh(b: "state.charter.Block") -> str:
+    """Whether a program checks the rule. The English file says "no check" fourteen times; P10 is about exactly that."""
+    if not b.check:
+        return ""
+    if "no check" in b.check.lower():
+        return '<br><span class="warn">没有程序检查</span>'
+    return f'<br><span class="mute small">{esc(b.check)}</span>'
+
+
 def _research_charter(v: state.View, links: Links) -> str:
     entries = v.zh.get("entries") or {}
     if not v.blocks:
@@ -691,7 +790,7 @@ def _research_charter(v: state.View, links: Links) -> str:
             if b.open
             else ""
         )
-        return esc(b.source or "—") + op
+        return esc(b.source or "—") + op + _check_zh(b)
 
     terms = [k for k in v.blocks if k.startswith("GL-")]
     out.append(
@@ -740,7 +839,8 @@ def _research_charter(v: state.View, links: Links) -> str:
                 )
                 + _read(
                     "每行一条规则，最后一列是它出自哪些决定。",
-                    f"这一类有 {len(ids)} 条规则，其中 {sum(bool(v.blocks[i].open) for i in ids)} 条有没回答的问题。",
+                    f"这一类有 {len(ids)} 条规则，其中 {sum(bool(v.blocks[i].open) for i in ids)} 条有没回答的问题，"
+                    f"{sum('no check' in v.blocks[i].check.lower() for i in ids)} 条没有程序检查（原则 10 说要紧的事要有）。",
                 ),
             )
         )

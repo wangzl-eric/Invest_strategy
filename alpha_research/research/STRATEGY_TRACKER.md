@@ -4765,6 +4765,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - The old command served all of `data/`, account reports included; the new server serves three folders of it.
 - No card, ledger row, gate or config changed; no trial, no look.
 - Files: `alpha_research/research_pack/home/`, `alpha_research/research/{methodology_zh,cards_zh,card_reasons_zh}.yaml`, `scripts/research.sh`, `Makefile`, `docs/guides/{research_home_page,research_pack}.md`, `CLAUDE.md`, `tests/unit/test_research_home.py`
+- G196 (independent check, spare-4) held the PR on five points; fixed in the generator, no record changed: the lead's decision is read from the card and the close memo, not only the EDA's `pending` field; a run only the card records (IDEA-095's failed holdout) is counted beside the ledger; two EDAs of one day are ordered by when they were added; a reason that quotes the pass-chance line (abolished by DX165) is marked as history; the effort chart counts the 8 PRs that reached `main` through another PR and shows a broad and a strict share of research beside each other. Smaller: a changed card statement fails `home check`, the merge order of #376 and #368 is written in the guide.
 - Status: COMPLETE (waits for the lead: queue file, start at login, merge)
 
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)

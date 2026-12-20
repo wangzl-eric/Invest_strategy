@@ -11,6 +11,7 @@ import urllib.request
 from datetime import date, datetime, timedelta
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -95,7 +96,10 @@ FILES = {
     **eda_files("207", "", "", run=False),
     "alpha_research/research/signals/sig_208/signal.yaml": "signal_id: sig_208\nidea_ids: [IDEA-208]\n",
     "alpha_research/research/signals/sig_208/report.md": "# report\n",
-    charter.CARDS_ZH: "IDEA-201: 第一张\nIDEA-205: 第二张\n",
+    charter.CARDS_ZH: (
+        f"IDEA-201:\n  zh: 第一张\n  of: '{charter.slug_hash('card-201')}'\n"
+        f"IDEA-205:\n  zh: 第二张\n  of: '{charter.slug_hash('card-205')}'\n"
+    ),
     "secret.html": "not for the page",
 }
 
@@ -578,12 +582,8 @@ def read(rel):
 
 def test_the_chinese_charter_matches_the_english_one():
     assert charter.problems(read(charter.CHARTER), read(charter.ZH)) == []
-    assert (
-        charter.card_problems(
-            pipeline.cards(read(pipeline.IDEAS)), read(charter.CARDS_ZH)
-        )
-        == []
-    )
+    slugs = {k: v[0] for k, v in pipeline.cards(read(pipeline.IDEAS)).items()}
+    assert charter.card_problems(slugs, read(charter.CARDS_ZH)) == []
     assert cli(["home", "check"]) == 0
 
 
@@ -619,3 +619,421 @@ def test_git_source_reads_this_repository():
     src = GitSource(ROOT, "HEAD")
     sha = src.sha()
     assert pipeline.IDEAS in src.texts(sha, [pipeline.IDEAS, "no/such/file"])
+
+
+# ------------------------------------------------------------------ G196: the independent check's points
+def rebuilt(files, history=(), ledger=(), told=None):
+    return {
+        r.id[5:]: r
+        for r in pipeline.build(
+            files, list(history), list(ledger), [], {}, NOW.date(), None, told
+        )
+    }
+
+
+def with_card_line(files, n, line):
+    out = dict(files)
+    out[pipeline.IDEAS] = out[pipeline.IDEAS].replace(
+        f"Mechanism {n}.\n", f"Mechanism {n}.\n{line}\n", 1
+    )
+    return out
+
+
+def test_a_decision_on_the_card_beats_a_stale_pending_field():
+    """H1: the EDA's own field says pending; the card says the lead decided."""
+    files = with_card_line(
+        FILES,
+        "205",
+        "*spec:* 2026-12-18 · Lead, 2026-12-18: not run, the card stays open. Next design later.",
+    )
+    row = rebuilt(files)["205"]
+    assert row.verdict == "主管决定：不跑" and row.bucket == "held"
+    assert "等主管决定" not in row.verdict and row.reason_from == "主管的决定（卡片）"
+    files = with_card_line(
+        FILES,
+        "207",
+        "*triage:* 2026-12-02 (lead): closed at triage, no trial: power about 0.04",
+    )
+    row = rebuilt(files)["207"]
+    assert (row.verdict, row.bucket) == (
+        "已关闭",
+        "done",
+    ) and "closed at triage" in row.reason
+
+
+def test_a_sentence_about_the_lead_is_not_a_decision():
+    files = with_card_line(
+        FILES, "205", "*spec:* 2026-12-18 (lead): the lead decides when it starts."
+    )
+    assert rebuilt(files)["205"].verdict == "建议关闭，等主管决定"
+    # a decision older than the EDA's conclusion does not settle the EDA
+    old = with_card_line(FILES, "205", "*spec:* 2026-12-01 (lead): closed at triage")
+    assert rebuilt(old)["205"].verdict == "建议关闭，等主管决定"
+
+
+MEMO = """# Close memo
+
+## Cards
+
+| card | goal | data | recommendation | lead | why |
+|---|---|---|---|---|---|
+| IDEA-205 | G1 | lake | conditioner | accepted "conditioner" | the chain holds but the ranking is a fixed tilt |
+"""
+
+
+def test_a_closed_themes_memo_settles_a_card_whose_decision_field_is_pending():
+    theme = "alpha_research/research/themes/t1"
+    files = {
+        **FILES,
+        f"{theme}/theme.yaml": "theme: t1\nstatus: closed\ncards: [IDEA-205]\n",
+        f"{theme}/close_memo.md": MEMO,
+    }
+    row = rebuilt(files)["205"]
+    assert (row.verdict, row.bucket, row.reason_from) == ("留作条件因子", "done", "主题结题书")
+    open_theme = {
+        **files,
+        f"{theme}/theme.yaml": "theme: t1\nstatus: open\ncards: [IDEA-205]\n",
+    }
+    assert rebuilt(open_theme)["205"].verdict == "建议关闭，等主管决定"
+
+
+def study(folder, n, added, concluded="2026-12-16"):
+    return (
+        {
+            f"{folder}/study.yaml": f"title: {folder}\nkind: eda\ncard: IDEA-{n}\ndate: {concluded}\n",
+            f"{folder}/eda.md": EDA.format(
+                rec="close", reason=folder, lead="pending"
+            ).replace("2026-12-18", concluded),
+        },
+        Commit(
+            f"s{folder}",
+            datetime.fromisoformat(added),
+            "t",
+            1,
+            [("A", f"{folder}/eda.md")],
+        ),
+    )
+
+
+def test_two_edas_of_one_day_are_ordered_by_when_they_were_added():
+    """H3: the folder name sorts 'z' after 'a', but 'a' was added later."""
+    (fa, ca), (fz, cz) = (
+        study(
+            "knowledge/studies/2026-12-16_eda_a-later",
+            "208",
+            "2026-12-16T09:15:00+08:00",
+        ),
+        study(
+            "knowledge/studies/2026-12-16_eda_z-earlier",
+            "208",
+            "2026-12-16T01:00:00+08:00",
+        ),
+    )
+    files = {pipeline.IDEAS: IDEAS, **fa, **fz}
+    row = rebuilt(files, history=[ca, cz])["208"]
+    assert [e.folder.rsplit("_", 1)[-1] for e in row.edas] == ["z-earlier", "a-later"]
+    assert row.reason == "knowledge/studies/2026-12-16_eda_a-later"
+
+
+def test_a_run_only_the_card_records_is_counted_beside_the_ledger_not_instead_of_the_card():
+    """H2: a study-folder holdout that failed is a trial, but the ledger does not hold it."""
+    line = "*holdout:* 2026-12-18 · goal G1 · **one run, a trial: FAIL** · the candidate lost to 60/40"
+    row = rebuilt(with_card_line(FILES, "205", line))["205"]
+    assert [(t.source, t.verdict) for t in row.trials] == [("card", "FAIL")]
+    assert (
+        row.verdict.startswith("建议关闭，等主管决定")
+        and "只记在卡片上" in row.verdict
+        and row.stage == "screen"
+    )
+    weeks = effort.ledger_by_week([], [date(2026, 12, 14)], row.trials)
+    assert (weeks[0]["trials"], weeks[0]["off"], weeks[0]["passes"]) == (1, 1, 0)
+    # the ledger already holding the same run does not double it
+    both = rebuilt(
+        with_card_line(FILES, "208", line.replace("2026-12-18", "2026-12-16")),
+        ledger=[
+            {
+                "signal_id": "s",
+                "verdict": "FAIL",
+                "at": datetime(2026, 12, 16, tzinfo=SGT),
+                "id": 1,
+                "trial": True,
+                "ideas": ["IDEA-208"],
+            }
+        ],
+    )["208"]
+    assert len(both.trials) == 1 and both.trials[0].source == "ledger"
+
+
+def test_the_tables_say_which_trials_the_ledger_does_not_hold(home):
+    line = "*holdout:* 2026-12-18 · goal G1 · **one run, a trial: FAIL** · lost"
+    commit(
+        home.src.repo,
+        {pipeline.IDEAS: with_card_line(FILES, "205", line)[pipeline.IDEAS]},
+        "IDEA-205: a holdout (#3)",
+    )
+    v = home.view(NOW)
+    text = page.fragment(v, page.Links())
+    assert "只记在卡片上、账本里没有的试验" in text, (v.card_runs, text[text.find("表 1") :][:500])
+    assert "IDEA-205 12-18 失败" in text, text[text.find("表里还算上") :][:200]
+    assert v.ledger_weeks[0]["trials"] == 3 and v.ledger_weeks[0]["off"] == 1
+
+
+@pytest.mark.parametrize(
+    "text,flagged",
+    [
+        ("closed: pass probability about 0.04 under the rule", True),
+        ("a spec needs a measured pass probability of at least 0.10", True),
+        ("the pass rule fires in 0/20 worlds, below the 0.20 stop line", True),
+        ("power at the written prior is 0.059", True),
+        ("通过概率 0.08，低于 0.10 的线", True),
+        ("the premium is real, but the sample is short (power)", False),
+        ("24 exits lost 1.49% each after cost", False),
+    ],
+)
+def test_the_abolished_pass_chance_is_recognised(text, flagged):
+    assert pipeline.chance(text) is flagged
+
+
+def test_a_pass_chance_is_history_and_a_parenthesis_with_only_the_number_is_dropped():
+    """H4 (DX165)."""
+    kept = pipeline.strip_chance(
+        "too few squeezes to prove any gate (pass probability 0.08, line 0.10)"
+    )
+    assert kept == "too few squeezes to prove any gate" and not pipeline.chance(kept)
+    files = {**FILES}
+    files[pipeline.IDEAS] = files[pipeline.IDEAS].replace(
+        "**closed at triage, no trial** · blocked by: none (power)",
+        "**closed at triage, no trial: pass probability about 0.04** · blocked by: none",
+    )
+    row = rebuilt(files)["204"]
+    assert row.old_rule == "stopped"
+    v_text = page._why(row)
+    assert "曾因事前通过率被停" in v_text and "2026-12-21" in v_text and "DX165" in v_text
+    assert rebuilt(FILES)["204"].old_rule == ""
+
+
+def test_a_card_that_waits_for_an_input_says_which():
+    files = {**FILES}
+    files[pipeline.IDEAS] = files[pipeline.IDEAS].replace(
+        "Mechanism 207.\n*triage:* 2026-12-02 · **testable now** · blocked by: none",
+        "Mechanism 207.\n*triage:* 2026-12-02 · **testable now** · blocked by: dataset: a free live source",
+    )
+    row = rebuilt(files)["207"]
+    assert row.bucket == "active" and "free live source" in row.blocked
+    assert "还缺" in page._why(row)
+
+
+def test_a_changed_card_statement_fails_the_check_and_drops_the_line():
+    slugs = {"IDEA-201": "card-201", "IDEA-205": "card-205"}
+    text = FILES[charter.CARDS_ZH]
+    assert charter.card_problems(slugs, text) == []
+    changed = dict(slugs, **{"IDEA-205": "card-205-reversed"})
+    found = charter.card_problems(changed, text)
+    assert (
+        len(found) == 1
+        and found[0].startswith("IDEA-205:")
+        and "translate again" in found[0]
+    )
+    assert charter.card_lines(text, changed) == {"IDEA-201": "第一张"}
+    assert (
+        charter.card_problems(slugs, "IDEA-201: 第一张\n") != []
+    )  # a line without its hash is not enough
+    assert charter.card_problems({}, text) == [
+        "IDEA-201: not a card in IDEAS.md",
+        "IDEA-205: not a card in IDEAS.md",
+    ]
+
+
+def test_stamping_a_card_line_records_the_present_statement(tmp_path):
+    (tmp_path / "knowledge/reports").mkdir(parents=True)
+    (tmp_path / "alpha_research/research").mkdir(parents=True)
+    (tmp_path / pipeline.IDEAS).write_text(
+        IDEAS.replace("card-205", "card-205-new"), encoding="utf-8"
+    )
+    (tmp_path / charter.CARDS_ZH).write_text(FILES[charter.CARDS_ZH], encoding="utf-8")
+    slugs = {
+        k: v[0]
+        for k, v in pipeline.cards(
+            (tmp_path / pipeline.IDEAS).read_text(encoding="utf-8")
+        ).items()
+    }
+    zh = lambda: (tmp_path / charter.CARDS_ZH).read_text(encoding="utf-8")  # noqa: E731
+    assert [p.split(":")[0] for p in charter.card_problems(slugs, zh())] == ["IDEA-205"]
+    assert charter.stamp(tmp_path, ["IDEA-205"]) == ["IDEA-205"]
+    assert charter.card_problems(slugs, zh()) == []
+    with pytest.raises(ValueError):
+        charter.stamp(tmp_path, ["IDEA-999"])
+
+
+# ------------------------------------------------------------------ the effort chart: the strict share, the missing PRs
+def pr(title, paths, n=1, kind=None):
+    return Commit(f"c{n}", NOW, title, n, [("M", p) for p in paths])
+
+
+@pytest.mark.parametrize(
+    "title,paths,new_card,counts,why",
+    [
+        (
+            "IDEA-901 EDA",
+            [
+                "knowledge/studies/2026-12-10_eda_901/eda.md",
+                "knowledge/reports/IDEAS.md",
+            ],
+            False,
+            True,
+            "",
+        ),
+        (
+            "IDEA-901 card",
+            ["knowledge/reports/IDEAS.md", "knowledge/studies/x/notes.md"],
+            True,
+            True,
+            "",
+        ),
+        (
+            "IDEA-901 screen",
+            ["alpha_research/research/signals/s/report.md"],
+            False,
+            True,
+            "",
+        ),
+        (
+            "theme close memo, IDEA-901 IDEA-902 theme closed",
+            ["alpha_research/research/themes/t/close_memo.md"],
+            False,
+            False,
+            "files",
+        ),
+        (
+            "IDEA-901: independent check of the EDA",
+            ["knowledge/studies/2026-12-10_eda_901/eda.md"],
+            False,
+            False,
+            "kind",
+        ),
+        (
+            "IDEA-901: re-render of the report",
+            ["knowledge/studies/2026-12-10_eda_901/eda.md"],
+            False,
+            False,
+            "title",
+        ),
+        ("UP-5 tooling", ["scripts/x.py"], False, False, "kind"),
+    ],
+)
+def test_the_strict_share_counts_only_cards_edas_trials_and_reviews(
+    title, paths, new_card, counts, why
+):
+    c = pr(title, paths)
+    kind = effort.classify(c)[0]
+    assert effort.strict_kind(c, kind, new_card) == (counts, why)
+
+
+def test_both_shares_and_their_rules_are_on_the_page(home):
+    v = home.view(NOW)
+    text = page.fragment(v, page.Links())
+    assert "严格口径" in text and effort.STRICT_RULE_ZH in text and "宽口径：研究产出" in text
+    assert all("strict" in w for w in v.pr_weeks)
+    assert sum(w["strict"] for w in v.pr_weeks) <= sum(
+        w["research"] for w in v.pr_weeks
+    )
+
+
+def test_prs_that_only_github_lists_are_counted_and_the_page_says_where_they_came_from(
+    home, monkeypatch
+):
+    listed = [
+        {
+            "number": 1,
+            "title": "IDEA-205: the card",
+            "mergedAt": "2026-12-18T01:00:00Z",
+            "files": [],
+            "mergeCommit": {"oid": "a"},
+        },
+        {
+            "number": 77,
+            "title": "RF-TEAM G9: IDEA-777 EDA, closed",
+            "mergedAt": "2026-12-19T01:00:00Z",
+            "files": [
+                {"path": "knowledge/studies/2026-12-19_eda_777/eda.md"},
+                {"path": "knowledge/reports/IDEAS.md"},
+            ],
+            "mergeCommit": {"oid": "b"},
+        },
+        {"number": "bad", "title": "x"},
+    ]
+    monkeypatch.setattr(state.github, "read", lambda repo: (listed, ""))
+    assert home.fetch_github() == ""
+    v = home.view(NOW)
+    extra = [p for p in v.prs if p.source == "github"]
+    assert (
+        [p.pr for p in extra] == [77]
+        and extra[0].strict
+        and extra[0].kind == "research"
+    )
+    assert v.github_problem == "" and sum(w["total"] for w in v.pr_weeks) == len(
+        [p for p in v.prs if p.at.date() >= v.pr_weeks[-1]["week"]]
+    )
+    assert "GitHub 的列表补上 1 个" in page.fragment(v, page.Links())
+
+
+def test_when_github_cannot_be_read_the_page_says_what_it_leaves_out(home, monkeypatch):
+    def boom(*a, **k):
+        raise FileNotFoundError
+
+    monkeypatch.setattr(
+        state.github,
+        "subprocess",
+        SimpleNamespace(run=boom, TimeoutExpired=subprocess.TimeoutExpired),
+    )
+    assert state.github.read(home.src.repo) == ([], "没有安装 gh")
+    assert home.fetch_github() == "没有安装 gh"
+    text = page.fragment(home.view(NOW), page.Links())
+    assert "GitHub 的列表没读到" in text and "数会偏少" in text
+
+
+# ------------------------------------------------------------------ the smaller points
+def test_the_done_list_says_which_passed_cards_it_holds(home):
+    v = home.view(NOW)
+    rows = [r for r in v.rows if r.bucket == "done"]
+    text = page._card_means("done", rows, len(rows))
+    assert "通过过试验的不在这里" in text
+    passed = pipeline.Row(
+        "IDEA-999",
+        "x",
+        "",
+        "unvalidated",
+        trials=[pipeline.Trial("s", "PASS", "2026-12-01", 1)],
+    )
+    assert "IDEA-999" in page._card_means("done", rows + [passed], len(rows) + 1)
+
+
+def test_a_rule_without_a_program_check_is_marked():
+    block = charter.Block(
+        "TR-4", "x", source="D17", check="**no check**".replace("**", "")
+    )
+    assert "没有程序检查" in page._check_zh(block)
+    assert (
+        page._check_zh(
+            charter.Block("TR-1", "x", source="s", check="check: `a check`")
+        ).count("a check")
+        == 1
+    )
+    assert page._check_zh(charter.Block("X-1", "x")) == ""
+
+
+def test_a_pr_for_another_card_that_edited_this_one_says_so(home):
+    commit(
+        home.src.repo,
+        {pipeline.IDEAS: IDEAS.replace("Mechanism 201.", "Mechanism 201 edited.")},
+        "RF-TEAM G5: IDEA-202 card, EDA plan (#9)",
+    )
+    th = home.thread(home.view(NOW), "IDEA-201")
+    notes = [
+        x
+        for _, e in th["entries"]
+        if e.what == "pr"
+        for x in e.lines
+        if "IDEA-202 的工作" in x
+    ]
+    assert notes

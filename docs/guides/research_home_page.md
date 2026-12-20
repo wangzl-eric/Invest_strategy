@@ -27,6 +27,7 @@ Each request reads the sources again. Nothing is built beforehand.
 |---|---|---|
 | git objects of `origin/main` (cards, EDAs, specs, pre-checks, themes, tracker, charter, merged PRs) | pipeline, PR chart, threads, principles | the last `git fetch`; the server fetches every 10 minutes |
 | `signal_ledger` and `strategy_pool`, opened read-only | trials, looks, the pool | now |
+| `gh pr list --state merged` (read, never written) | the merged PRs that have no merge commit of their own on `main` (they came in through another PR) | the last read; the server reads it every 10 minutes, and says so when `gh` is missing or signed out |
 | the lead's `queue.json`, `topic_notes.json`, `plan/current.json` | team, waiting on the owner, discussions, the weekly trial cap | when the lead last wrote them |
 
 The page reads commits, not the working tree, because the main checkout can be weeks behind and hold someone's
@@ -45,24 +46,45 @@ pre-check, screen, adversarial review, formal review, pool. The list comes from 
 | held | waits for data, an instrument or a decision, or is open and has not moved for 14 days |
 | method cards | used inside other work, never tested alone |
 
-Every held or done card shows its reason. The reason is quoted from a record. `card_reasons_zh.yaml` holds a Chinese line
+**The lead's decision** is read from three places, in this order, and the card's latest EDA takes the first that has one:
+the `Lead decision:` field of its `eda.md` (often left at "pending"), a dated statement on the card that starts with a
+decision word and is not older than the EDA (`2026-12-02 (lead): closed at triage …`, `Lead, 2026-12-19: not run …`), and
+the `lead` column of the card table in the close memo of a closed theme. Two EDAs of one card are ordered by their
+conclusion date, then by the commit that added their `eda.md`, never by folder name. A run that only the card records
+as a trial (a study-folder holdout: `a trial: FAIL` on the card's `*holdout:*` line) is shown with the card and counted in
+the weekly trial tables with a note; it does not close the card by itself.
+
+**The pass-chance line is abolished (DX165, 2026-12-21).** A reason that quotes a pass or detection chance and its line is
+marked as history ("曾因事前通过率被停，该规则已于 2026-12-21 取消"), and the card's current state is the one its other
+records give. A parenthesis that only carries the number is dropped.
+
+Every held or done card shows its reason. The reason is quoted from a record. A card that still lacks an input (its last
+`blocked by:` line, unless that line says none or names a gate) shows it under the reason. `card_reasons_zh.yaml` holds a Chinese line
 for it with the fingerprint of the record it sums up. When the record changes, the page drops the Chinese line and shows
 the record.
 
 The research-or-process split of merged PRs is in `home/effort.py`: first the title, then the files touched. The page
-prints the rule and lists what it could not classify. It counts PRs, not hours.
+prints the rule and lists what it could not classify. It counts PRs, not hours. Two shares of "research" stand side by
+side: the broad one (title and files point to research) and the strict one (the PR writes a new card, or adds or changes
+an EDA, a screen spec or report, a pool manifest or an adversarial-review proposal; checks, charters, re-renders and lead
+boxes never count). The page prints both rules and lists what the strict share leaves out.
 
 ## Files to keep up
 
 | when | do |
 |---|---|
-| a card is added | add its Chinese line to `alpha_research/research/cards_zh.yaml` (without one the page shows the slug) |
+| a card is added | add its Chinese line to `alpha_research/research/cards_zh.yaml` with `of:` set by `home stamp IDEA-NNN` (without one the page shows the slug) |
+| a card's statement (its slug) changes | translate it again in `cards_zh.yaml`, then `home stamp IDEA-NNN`; until then the page shows the slug and `home check` fails |
 | a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (without one the page shows the English) |
 | a line of `METHODOLOGY.md` changes | translate it in `methodology_zh.yaml`, then `python -m alpha_research.research_pack home stamp <ID>` |
 
 `python -m alpha_research.research_pack home check` fails when a charter id has no Chinese entry, when the English
-changed after its translation, or when a line names a card that does not exist. A unit test runs the same check in CI.
-`METHODOLOGY.md` is the authority.
+changed after its translation, when a card statement changed after its Chinese line was written, or when a line names a
+card that does not exist. A unit test runs the same check in CI. `METHODOLOGY.md` is the authority.
+
+**Merge order.** Two open PRs edit `METHODOLOGY.md`: #376 (GL-10, GL-13, SP-1) and #368 (GL-18). Whichever of them merges,
+`home check` fails on the lines it changed until they are translated again and stamped, so the PR that merges second must
+bring the new Chinese with it, or the unit suite on `main` goes red.
 
 ## Charters and reading lines
 

@@ -181,6 +181,12 @@ def build(
             continue
         if not did and any(p.startswith(f + "/") for _, p in c.files for f in mine):
             did = ["更新了这张卡的研究文件"]
+        others = [
+            x for x in dict.fromkeys(re.findall(r"IDEA-\d{3}", c.title)) if x != row.id
+        ]
+        if did and others and not names(row.id, c.title):
+            # the PR is another card's work that edited a line here: say so, so it does not read as work on this card
+            did = [f"这个 PR 是 {'、'.join(others)} 的工作，在这张卡上只改了："] + did
         out.append(
             Entry(
                 f"{c.at:%Y-%m-%d %H:%M}",

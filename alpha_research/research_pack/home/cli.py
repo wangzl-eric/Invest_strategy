@@ -20,7 +20,10 @@ def add_parser(sub) -> None:
     b = s.add_parser("build", help="write a static copy of the home page")
     b.add_argument("--out", type=Path, help="default: 研究主页.html in the reports folder")
     s.add_parser("check", help="the Chinese charter and card lines match their English")
-    t = s.add_parser("stamp", help="record that these charter ids were re-translated")
+    t = s.add_parser(
+        "stamp",
+        help="record that these charter ids (P1, GL-3, ...) or card ids (IDEA-NNN) were re-translated",
+    )
     t.add_argument("ids", nargs="+")
     s.add_parser("check-bridge", help="validate the lead's queue and notes files")
     q = s.add_parser("queue", help="set one goal of the team's queue")
@@ -62,7 +65,7 @@ def _check() -> int:
     def read(rel: str) -> str:
         return (root / rel).read_text(encoding="utf-8")
 
-    ids = list(pipeline.cards(read(pipeline.IDEAS)))
+    ids = {k: v[0] for k, v in pipeline.cards(read(pipeline.IDEAS)).items()}
     bad = charter.problems(read(charter.CHARTER), read(charter.ZH))
     bad += charter.card_problems(ids, read(charter.CARDS_ZH))
     for p in bad:

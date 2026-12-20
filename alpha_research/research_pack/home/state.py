@@ -9,7 +9,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import yaml
 
@@ -17,6 +17,7 @@ from alpha_research.research_pack.home import (
     bridge,
     charter,
     effort,
+    github,
     pipeline,
     records,
     threads,
@@ -73,8 +74,11 @@ class View:
     notes: List[bridge.Note]
     notes_problem: str
     budget: Dict[str, Any]
+    prs: List[effort.MergedPR]  # merge records plus the PRs only GitHub's list shows
+    github_problem: str  # '' when GitHub's list was read
     pr_weeks: List[Dict]
     ledger_weeks: List[Dict]
+    card_runs: List[Any]  # trials only a card records (not in the signal ledger)
     themes: List[Dict]
     sources: List[Source] = field(default_factory=list)
 
@@ -101,6 +105,7 @@ class Home:
         self._repo: Optional[Repo] = None
         self._records: Tuple[Any, Tuple[List[Dict], List[Dict]]] = (None, ([], []))
         self._changes: Tuple[str, Dict] = ("", {})
+        self._github: Tuple[List[Dict], str, Optional[datetime]] = ([], "还没读过", None)
         self._rows: Tuple[Any, List[pipeline.Row]] = (None, [])
 
     # ------------------------------------------------------------------ sources
@@ -123,16 +128,35 @@ class Home:
                 files[p] = (PACKAGE_ROOT / p).read_text(encoding="utf-8")
                 borrowed.append(p)
         history = self.src.history(sha)
+        new_cards = {
+            sha
+            for per in self.card_changes(sha, history).values()
+            for sha, ch in per.items()
+            if ch.created
+        }
         self._repo = Repo(
             sha,
             self.src.commit_time(sha),
             paths,
             files,
             history,
-            effort.merged_prs(history),
+            effort.merged_prs(history, new_cards),
             borrowed,
         )
         return self._repo
+
+    def card_changes(self, sha: str, history: List[Commit]) -> Dict[str, Dict]:
+        """card -> commit -> what changed on it; computed once per commit of main."""
+        if self._changes[0] != sha:
+            self._changes = (sha, threads.card_changes(self.src, history))
+        return self._changes[1]
+
+    def fetch_github(self) -> str:
+        """Read GitHub's list of merged PRs (``gh``); returns why it failed, or ''."""
+        listed, why = github.read(self.src.repo)
+        with self._lock:
+            self._github = (listed, why, datetime.now(SGT))
+        return why
 
     def _ledger(self) -> Tuple[List[Dict], List[Dict]]:
         key = tuple(
@@ -144,11 +168,13 @@ class Home:
             self._records = (key, records.read(self.db))
         return self._records[1]
 
-    def _budget(self, now: datetime, rows: List[Dict]) -> Dict[str, Any]:
+    def _budget(
+        self, now: datetime, rows: List[Dict], runs: Sequence = ()
+    ) -> Dict[str, Any]:
         """This week's trial slots, from the lead's plan when it is for this week."""
         week = effort.monday(now.date())
         out: Dict[str, Any] = {
-            "used": effort.ledger_by_week(rows, [week])[0]["trials"],
+            "used": effort.ledger_by_week(rows, [week], runs)[0]["trials"],
             "cap": None,
             "why": "",
         }
@@ -198,13 +224,24 @@ class Home:
                     repo.history,
                     ledger,
                     pool,
-                    _dict(f.get(charter.CARDS_ZH, "")),
+                    charter.card_lines(
+                        f.get(charter.CARDS_ZH, ""),
+                        {
+                            k: v[0]
+                            for k, v in pipeline.cards(
+                                f.get(pipeline.IDEAS, "")
+                            ).items()
+                        },
+                    ),
                     now.date(),
                     running,
                     _dict(f.get(CARD_REASONS_ZH, "")),
                 ),
             )
         rows = self._rows[1]
+        runs = [t for r in rows for t in r.trials if t.source != "ledger"]
+        listed, gh_why, _ = self._github
+        prs = repo.prs + github.extra(listed, {p.pr for p in repo.prs})
         mondays = effort.weeks(now.date(), WEEKS)[::-1]  # this week first
         out = View(
             now=now,
@@ -221,9 +258,12 @@ class Home:
             queue_problem=q_why,
             notes=notes.notes if notes else [],
             notes_problem=n_why,
-            budget=self._budget(now, ledger),
-            pr_weeks=effort.by_week(repo.prs, mondays),
-            ledger_weeks=effort.ledger_by_week(ledger, mondays),
+            budget=self._budget(now, ledger, runs),
+            prs=prs,
+            github_problem=gh_why,
+            pr_weeks=effort.by_week(prs, mondays),
+            ledger_weeks=effort.ledger_by_week(ledger, mondays, runs),
+            card_runs=runs,
             themes=_themes(f, rows),
         )
         out.sources = self._sources(out, db_problem)
@@ -236,6 +276,15 @@ class Home:
         missing = {"missing": "没有这个文件"}
         out = [
             Source("卡片、探索分析、设定、报告、合并记录、章程", v.now, git, "上次抓取为止", self.fetch_error),
+            Source(
+                "GitHub 的已合并 PR 列表（补上没有自己合并提交的）",
+                self._github[2] or v.now,
+                f"{len(v.prs) - len(v.repo.prs)} 个只在这份列表里"
+                if not v.github_problem
+                else "—",
+                "上次抓取为止",
+                v.github_problem,
+            ),
             Source(
                 "信号账本、策略池",
                 v.now,
@@ -287,10 +336,11 @@ class Home:
         if row is None:
             return None
         repo, f = v.repo, v.repo.files
-        with self._lock:
-            if self._changes[0] != repo.sha:
-                self._changes = (repo.sha, threads.card_changes(self.src, repo.history))
-            changes = self._changes[1]
+        changes = (
+            self._changes[1]
+            if self._changes[0] == repo.sha
+            else self.card_changes(repo.sha, repo.history)
+        )
         pre = {}
         for s in row.specs:
             try:

@@ -193,6 +193,7 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
     def fetching() -> None:
         while not stop.is_set():
             app.home.fetch_error = app.home.src.fetch()
+            app.home.fetch_github()
             stop.wait(FETCH_EVERY)
 
     if fetch:
@@ -210,6 +211,7 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
 def build(out: Path) -> Path:
     """The static copy: one self-contained file. Its links to threads and reports need the server."""
     app = make_app()
+    app.home.fetch_github()
     v = app.home.view(datetime.now(SGT))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(

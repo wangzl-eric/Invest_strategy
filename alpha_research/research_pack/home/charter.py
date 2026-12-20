@@ -145,18 +145,78 @@ def problems(markdown: str, zh_text: str) -> List[str]:
     return out
 
 
-def card_problems(card_ids, cards_zh_text: str) -> List[str]:
-    """Lines for ids that are not cards. A card without a line is reported by the page, not here."""
-    known = set(card_ids)
-    return [
-        f"{i}: not a card in IDEAS.md"
-        for i in (yaml.safe_load(cards_zh_text) or {})
-        if i not in known
-    ]
+def slug_hash(slug: str) -> str:
+    """Ties a Chinese card line to the card statement (its slug) it names."""
+    return hashlib.sha256(slug.encode()).hexdigest()[:10]
+
+
+def card_lines(cards_zh_text: str, slugs: Dict[str, str]) -> Dict[str, str]:
+    """id -> Chinese line, only where the line was written for the card's present statement."""
+    out = {}
+    for i, v in (yaml.safe_load(cards_zh_text) or {}).items():
+        if isinstance(v, dict) and i in slugs and v.get("of") == slug_hash(slugs[i]):
+            out[i] = str(v.get("zh", ""))
+    return out
+
+
+def card_problems(slugs: Dict[str, str], cards_zh_text: str) -> List[str]:
+    """Lines for ids that are not cards, and lines whose card statement changed since they were written.
+
+    A card without a line is reported by the page, not here.
+    """
+    out = []
+    for i, v in (yaml.safe_load(cards_zh_text) or {}).items():
+        if i not in slugs:
+            out.append(f"{i}: not a card in IDEAS.md")
+        elif not isinstance(v, dict) or v.get("of") != slug_hash(slugs[i]):
+            out.append(
+                f"{i}: the card statement changed since its Chinese line was written; translate again, then stamp"
+            )
+    return out
 
 
 def stamp(root: Path, ids: List[str]) -> List[str]:
-    """Record that the named entries were translated from the present English. Returns the ids changed."""
+    """Record that the named entries were translated from the present English. Returns the ids changed.
+
+    A charter id (P1, GL-3, ...) is stamped in ``methodology_zh.yaml``, a card id (IDEA-NNN) in ``cards_zh.yaml``.
+    """
+    rules = [i for i in ids if not i.startswith("IDEA-")]
+    changed = _stamp_charter(root, rules) if rules else []
+    return changed + _stamp_cards(root, [i for i in ids if i.startswith("IDEA-")])
+
+
+def _stamp_cards(root: Path, ids: List[str]) -> List[str]:
+    if not ids:
+        return []
+    from alpha_research.research_pack.home import pipeline
+
+    slugs = {
+        k: v[0]
+        for k, v in pipeline.cards(
+            (root / pipeline.IDEAS).read_text(encoding="utf-8")
+        ).items()
+    }
+    path = root / CARDS_ZH
+    text, changed = path.read_text(encoding="utf-8"), []
+    for i in ids:
+        if i not in slugs:
+            raise ValueError(f"{i} is not a card of IDEAS.md")
+        new, n = re.subn(
+            rf"(^{re.escape(i)}:\n  zh: .*\n  of: )\S+",
+            rf"\g<1>'{slug_hash(slugs[i])}'",
+            text,
+            flags=re.M,
+        )
+        if not n:
+            raise ValueError(f"{i} has no line with an `of:` hash in {CARDS_ZH}")
+        if new != text:
+            changed.append(i)
+        text = new
+    path.write_text(text, encoding="utf-8")
+    return changed
+
+
+def _stamp_charter(root: Path, ids: List[str]) -> List[str]:
     blocks = parse((root / CHARTER).read_text(encoding="utf-8"))
     path = root / ZH
     text = path.read_text(encoding="utf-8")
