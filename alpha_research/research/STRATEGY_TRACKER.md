@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — evidence from real data only: inventory of made-up and resampled data, draft rule for the owner; no trial
+# 2026-12-20: RF-TEAM G178 (researcher session spare-4) — IDEA-105 against holding less of long-only: no hedge shape seen, a source of return on 1994-2011 (t 2.6 against the beta match); cleared after the check G182; no trial
 # 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
@@ -4763,6 +4764,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Re-check (PR 361, N1 and N2), text only: the choice on what feeds the 10% line is asked alone, with both cards (IDEA-075 reads 39% on significance only and 0.1% after costs, IDEA-105 at most 9.7%); the red flag is down to one line, with a date for the second decision and a way out.
 - Status: [COMPLETE; waits for the owner's answers]
 
+
+### 2026-12-20 — RF-TEAM G178: IDEA-105 against simply holding less of long-only (researcher session spare-4)
+- Lead's question after G176: is the EDA's +1.15% a month only less exposure? Train sandbox on G163's data, plan committed first (d36b702f). No trial, no look, no simulated return, no reserved window.
+- **No hedge shape seen; on 1994-2011 TC beat holding less of LO, mostly by earning more in every month.** Down months: TC +1.42%, LO +0.27%. TC beats bills (t 3.8) and a beta-matched short of 0.61 LO by 1.66% (t 2.6). The extra in down months is +0.28% (t 1.0, 90% interval −0.19% to +0.76%).
+- Changed after the independent check G182 (PR #362, hold for text): t by formula, computed there first and again here with other code; resampled and shifted-signal numbers marked "not a basis" (DX155). So condition (b), not luck of the recipe, has no real-data support yet. No recorded number changed.
+- Found while clearing: with the 60/40 scaled to 10% volatility, not the plan's choice, the extra is +0.38% (t 1.5, p 0.064, post hoc). "Not seen" depends on that choice.
+- Post hoc, CME 2011-2021 (seen), outside the verdict: TC −0.03%, LO −2.38% in down months, so there the gap is only the absence of LO, and bills pass G163's rule (t 4.3). In the base book R1's losing months TC lost 0.52% a month (t −1.2).
+- Corrects G163's reading ("LO's equity beta removed") and one sentence of G174's page; dated notes added in both, numbers unchanged.
+- Files: `less_exposure{_plan.md,.py,.md,.html,_posthoc.py,_formula.py}`, `build_less_exposure_page.py` and `results/less_exposure*` in knowledge/studies/2026-12-19_eda_commodity-trend-carry/; M-135 to M-137 in the lineage registry; card IDEA-105
+- Status: COMPLETE (the card's role and its place in base book v2 wait for the lead)
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
 - Why: the owner asked for the literature after DX155 (no made-up markets, no resampling for new decisions). Reading only: no data run, no simulation, no trial.
 - Finding alpha or choosing rule parameters on synthetic data: no support. Where real out-of-sample results exist (579 assets, Koshiyama et al.), it ties with blocks of real
