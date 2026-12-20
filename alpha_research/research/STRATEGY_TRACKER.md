@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — a complete rule to confirm a hedge (shape, cost cap, book check): it stops fake hedges and our own ideas too; recommended not to adopt; proposal, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 counted P7 looks (t 1.03 state 1, t -0.87 state 0) and failure review: narrow, no spec
@@ -4749,6 +4750,21 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G176: can a hedge ("risk role") card be confirmed? A full rule, its fake-hedge and power tables (researcher session rf-team-g162-credit-hedge)
+- What: a proposal for the owner. Three steps, all needed: (1) the slope on the 60/40 in its down weeks is below zero;
+  (2) the cost beyond holding less of the 60/40 is under 2% a year at 10% volatility, at 90% confidence; (3) in the base book it
+  beats "just hold less stock" of the same beta on max drawdown and Calmar, in 70% of resampled paths.
+- Result (simulation, 2,000 histories per cell, 2026-12-20 16:16): at 4.75 / 10 / 20 years IDEA-105 passes 1.2 / 2.2 / 3.2%
+  (today's rule 5.6 / 10.1 / 17.3%, G174), IDEA-103 1.6 / 0.9 / 1.2%, IDEA-100 0%. Every fake passes at most 3.9%. The full rule
+  has less power than today's. Today's rule passes a plain short-stock position 99.9% of the time.
+- Why: what separates a hedge from holding less stock is mean return (decades to see) or convexity (years to see), and
+  none of the three cards has convexity. Showing a cost under 2% takes about 113 years for 80% power.
+- Recommended: no "hedge confirmed" label; every hedge card is first compared with holding less stock at the same beta, on the
+  train period. The owner decides. No trial, spec, gate or config change; nothing read from 2022 on or from 1970-1992.
+- Files: `docs/plans/2026-12-20_risk_role_confirmation_rule.md`, `.png`, `_chart.py`, `_sim.py`, `_sim.json`
+  (script committed f53907d6 before its first run; first output committed as it came out, 5067f7cd; no change since).
+- Status: [COMPLETE — proposal, waits for the owner]
+
 ### 2026-12-20 — RF-TEAM G174: where can a hedge idea be confirmed? Inventory, power and options (researcher session spare-4)
 - Proposal for the owner, no trial, no spec, no gate change: `docs/plans/2026-12-20_hedge_idea_test_windows.md`.
 - Blind windows (names, dates and row counts only): US stocks 1926-1962, FX futures 1972-2009, commodity futures before 1993
