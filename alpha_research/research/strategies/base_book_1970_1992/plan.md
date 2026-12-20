@@ -5,6 +5,8 @@
 and the prior measured on 2,000 histories (sections 4 and 5, prior.json). No frozen file changed. -->
 <!-- 2026-12-13, later still (the lead's message on DX135): the owner's question and answer word for word (section 4), the
 frozen commit is not changed any more (sections 2 and 3), what the run still needs (section 7). -->
+<!-- 2026-12-20: disclosure of what other studies here read of 1963 to 1992 after the freeze (one bullet in "In short", one
+section after section 1), written on the lead's word in G172. No frozen file changed, nothing run. -->
 
 **Not run.** The design was frozen and pushed in commit `86e0398e` on 2026-12-13, before any price, yield or return of
 1970 to 1992 was read. On the same day the owner decided that the count of trials starts at 1 with one run only, and signed
@@ -13,6 +15,9 @@ independent check that says `clear`, and a slot from the lead. With all three in
 
 **In short**
 
+- **The stock and Treasury years are no longer unread (2026-12-20).** After the freeze, nine studies here read the Treasury
+  before 1993, and five of them US stocks as well. The design is older than all of them, so it was not fitted to what they
+  found. The commodity futures and the whole book are still unread. See "What was read after the freeze" below.
 - **The book** holds four things, meant to carry equal risk: US stocks, the 10-year Treasury, a basket of up to 21
   commodity futures, and the trend of six markets. It is sized to 2.1% volatility and changed once a month.
 - **Equal risk is the aim, not what the frozen code delivers.** Found after the freeze, before any data was read: the trend
@@ -51,6 +56,44 @@ catches what the papers found, on years we did not use to build it.
 
 **What a fail can say.** Either the build loses what the papers found, or 22 years were unlucky. Section 6 says how to tell
 the two apart by the check that failed.
+
+## What was read after the freeze (disclosure of 2026-12-20)
+
+The design was frozen in `86e0398e` on 2026-12-13 at 11:03 SGT. Section 1 was true that day. Since then nine studies here
+have read part of these years. The cause: the lead approved them without applying the reservation of 1970 to 1992. Only G163
+was held to it.
+
+| study | read before 1993 |
+|---|---|
+| `2026-12-16_eda_duration-insurance` (G157) | US stocks and the 10-year Treasury, from 1963 |
+| `2026-12-17_sandbox_daily-insurance` (G164) | the same |
+| `2026-12-19_sandbox_bond-state` (G160) | the same |
+| `2026-12-19_eda_inflation-state-insurance` (G168) | the same |
+| `2026-12-19_sandbox_triple-barrier-insurance` (G165) | the same |
+| `2026-12-16_eda_duration-direction` (G156) | the Treasury only, from 1962 |
+| `2026-12-16_eda_curve-steepener` (G148) | the Treasury only, 2-year and 10-year, from 1976 |
+| `2026-12-16_steepener-window-scan` (G155) | the same two, from 1977 |
+| IDEA-092 (G119) | the Treasury only, 1963 to 2002; already disclosed in section 2 |
+
+The first five use the same two series as this book: the French market return and a 10-year note built from DGS10. Their
+pages show a plain 60/40 of the two from 1963, with statistics for stretches inside 1970 to 1992.
+
+**What is still unread.** No study has read a return of a commodity futures market from before 1993, except crude oil from
+1985, which this book leaves out. The check of the futures files read them for data quality only. So four parts are unseen:
+the commodity basket, the trends of farm goods, silver, gold and energy, the trend sleeve as a whole, and the book of four
+sleeves.
+
+**What a pass can still say.** The rule was fixed before every one of these reads, so it was not fitted to these years. The
+run still tests that.
+
+**What a pass can no longer say.** For the stock and Treasury sleeves, and for the trend of those two, this is not a test on
+years nobody here has looked at. We know part of what happened to them, so a pass would surprise us less than it would have
+on 2026-12-13. For the same reason the prior is not raised.
+
+**The count.** "Nobody here has read these years" is one of the reasons for counting from 1 in section 4. It was true when
+the owner answered, and it no longer holds for stocks and the Treasury. The count is the owner's decision.
+
+The record study by study is in [`independent_check.md`](independent_check.md), section 6 (G173).
 
 ## 2. What the book holds
 
