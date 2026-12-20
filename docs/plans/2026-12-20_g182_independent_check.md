@@ -5,10 +5,10 @@ Numbers and the item-by-item results are in the json of the same name; the formu
 
 | PR | verdict | in one line |
 |---|---|---|
-| **#357, G178** (IDEA-105 against holding less) | **hold** | Every number reproduces, and the verdict survives on real data with formula errors. The text must change in five places; no number must. |
-| **#356, G176** (a rule to confirm a hedge) | **hold** | Its recommendation stands without the simulations. The page still argues from them, so it needs labels and cuts. |
+| **#357, G178** (IDEA-105 against holding less) | **hold** at 0e8c2849; its later text (3b28d40e) was not re-checked here | Every number reproduces, and the verdict survives on real data with formula errors. The text must change in five places; no number must. |
+| **#356, G176** (a rule to confirm a hedge) | **hold**, re-checked at f7ab2b7b | Every item of section 7 is cleared and every number reproduces. The rewrite brings four new text points (section 10); no number must change. |
 
-Checked at 0e8c2849 (#357) and 0677e0fa (#356), under DX155 and DX156: nothing made up or resampled may carry a conclusion.
+Checked at 0e8c2849 (#357) and 0677e0fa (#356; again at f7ab2b7b, section 10), under DX155 and DX156: nothing made up or resampled may carry a conclusion.
 
 **What clears #357**
 
@@ -20,7 +20,7 @@ Checked at 0e8c2849 (#357) and 0677e0fa (#356), under DX155 and DX156: nothing m
    of LO pass the old rule easily (+2.38% a month, t 4.3).
 5. Report the post hoc row that was computed and left out: in the base book's own losing months of 2011–2021, TC lost 0.52% a month.
 
-**What clears #356:** the labels and cuts in section 7. The question to the owner can stay almost as it is.
+**What clears #356 now:** the four text points in section 10. The labels and cuts of section 7 are done.
 
 **The numbers here**
 
@@ -29,6 +29,7 @@ Checked at 0e8c2849 (#357) and 0677e0fa (#356), under DX155 and DX156: nothing m
 | rerun of G178's three scripts, and of the version before the fix | rerun, in separate checkouts | 2026-12-20 19:31–19:33 | pysystemtrade 1993-01..2011-05; CME 2010-06..2021-12 |
 | t-statistics by formula | new computation on G178's saved series | 2026-12-20 | 1994-03..2011-05; 2011-08..2021-12 apart, post hoc |
 | G176's tables | read, not rerun | 2026-12-20 16:16 | simulated |
+| section 10: curvature of IDEA-103 and IDEA-100, book table by half | recomputed with my own code (2026-12-20_g182_recheck_356.py), post hoc | 2026-12-20 20:20 | saved training returns, 1993-01..2021-12 |
 
 Nothing from a reserved window, nothing after 2021-12-31, no trial and no look.
 
@@ -180,6 +181,60 @@ confirm it. In G178 the fake replaces LO, so it must also make up for LO, which 
 gains too little (+0.08%, t 0.2); a short of 1.07 gains enough (+2.03%, t 3.0). By the formula the line is crossed at about half the 60/40. Bills and half
 of LO fail there for the same reason: in 1994–2011 LO made money in the down months. **That is luck of the window, not a strength of the rule.** In
 2011–2021 LO lost 2.38% a month in them, and bills pass (t 4.3, post hoc). So the rule stops neither shorts nor, in some years, simply holding less.
+
+## 10. Re-check of #356 at f7ab2b7b (2026-12-20 evening): hold, four text points
+
+**Section 7, item by item: all cleared.**
+
+| item | now | result |
+|---|---|---|
+| simulated sentences, every place listed | gone from the body; what is left sits in the appendix headed "模拟，不作依据", each column labelled too | clear |
+| the picture | redrawn from real returns, says so inside the picture | clear |
+| conclusion argues from the real short (t 8.1, −0.45% a month) | yes, lines 11 and 28 | clear |
+| "比不过" defined on real data | yes, section 2 of the page | clear, but see points 1 and 2 |
+| passing is not confirmation | yes, lines 20, 65 to 86, 106 | clear |
+| step 3's 70% unusable | said in the appendix; the rule is withdrawn | clear |
+| tracker entry and PR text | no simulated number in either | clear |
+| the exact comparison not run | said in line 20, section 4, the json and the tracker; no file of the PR holds a result for it | clear |
+
+**The numbers hold.** The page's script rerun gives the same json, byte for byte. 200 values shared with section 3 and the post hoc window here agree. The
+book table by half agrees in all 18 cells with my own code.
+
+**The new read on IDEA-103 and IDEA-100.** Both t-values reproduce: −1.42 and −0.48.
+
+| | IDEA-103 | IDEA-100 |
+|---|---|---|
+| returns | overlay A minus the plain 60/40, G157's saved series | V0, the unscaled hedged pair, G169's saved series |
+| months | 348, 1993-01..2021-12 | 221, 2003-08..2021-12 |
+| curvature, t | −0.053, **−1.42** | −0.061, **−0.48** |
+| t with 3 and 11 lags | −1.36, −1.63 | −0.41, −0.52 |
+| other cuts | 1993–2006 −1.41; 2007–2021 −0.58 | 2008-05..2021 (its own sample) −0.67 |
+| plan before data | **none: script and result came in one commit** | **the same** |
+
+Nothing after 2021-12-31 is in either file. The IDEA-103 file starts in 1963, so it holds RES-001 and RES-002 years; the script drops those rows as text
+before a number is parsed, and the first month used is 1993-01. No other reservation covers these series.
+
+**What still holds it, text only:**
+
+1. **The definition's after-the-fact origin is stated once, at line 63, and not where it is used.** Missing at the owner's question (36 to 38), at the
+   plan's "一字不改" (100), in the tracker entry and in the PR text. The question should also say that a yes adopts this definition as the line for
+   entering the base book: max drawdown and Calmar, no margin, no error bar, every vendor window. It stays a proposal until the owner says so.
+2. **The page contradicts itself on 2011–2021.** The picture and line 172 say those years join no judgement. The definition (51) and the plan (104, 106) let them decide:
+   one failed window keeps the card out. Pick one. My advice: let them count and say why. The years gave the idea, so a pass
+   there is weak, while a failure there is telling.
+3. **"比得过" is used for a comparison that was not the defined one.** Line 76 says the first window "比得过", but that is against bills and scaled LO, on
+   means. Say "比现金和缩放的 LO 好". In the same way the label should always carry its second half, "不是少拿股票，仍未确认" (line 106 has it,
+   line 86 does not).
+4. **Post hoc labels.** Mark the IDEA-103 and IDEA-100 rows (138, 139) and the R1 sentence (76) "事后"; section 8 of the page should say that these had no plan.
+   In section 9 the 1991 paper's abstract says it uses simulated market timers, so line 181 cannot support section 6 without that remark.
+
+**"Confirmed" elsewhere: not found.** In #356's checkout, neither the tracker nor cards IDEA-100, 103 and 105 call a hedge confirmed; IDEA-105 says "unconfirmed".
+
+Worth knowing, not a condition:
+
+- **The comparison is nearly empty for a hedge with a small beta.** IDEA-105's beta is −0.16 and IDEA-103's −0.03, so "the same book with less stock" is
+  almost the book with bills. Passing then says the sleeve earned something in years already seen, not that it protected. The page expects this (line 104).
+- Line 15's "大约要 41 年" is for an even chance; 80% needs 113 years.
 
 # Follow-ups, not part of either verdict
 

@@ -153,6 +153,231 @@
      "result": "ok",
      "note": "G176 compares the fake with cash, where size does not matter; G178 compares it with LO, where it does, and bills fail only because LO earned in the down months of 1994-2011"
     }
+   },
+   "verdict_at_first_check": "hold",
+   "recheck": {
+    "head_checked": "f7ab2b7b",
+    "date": "2026-12-20",
+    "verdict": "hold",
+    "text_only": true,
+    "numbers_must_change": false,
+    "section_7_items": {
+     "simulated_sentences": "clear",
+     "picture": "clear",
+     "conclusion_on_real_data": "clear",
+     "definition_exists": "clear",
+     "passing_is_not_confirmation": "clear",
+     "step_3_withdrawn": "clear",
+     "tracker_and_pr_text": "clear",
+     "exact_comparison_is_plan_only": "clear"
+    },
+    "clear_when": [
+     "the definition is marked written after the results at the owner question, in the plan, the tracker and the PR text, and the question says a yes adopts it",
+     "2011-2021 either joins the judgement or does not, the same on every line",
+     "'比得过' is kept for the defined comparison; the label always reads 不是少拿股票，仍未确认",
+     "IDEA-103, IDEA-100 and the R1 sentence marked post hoc without a plan; the 1991 paper marked as using simulated timers"
+    ],
+    "rerun": {
+     "json_identical": true,
+     "values_shared_with_this_check": 200,
+     "differing": 0,
+     "book_table_cells_by_own_code": 18,
+     "book_table_cells_differing": 0
+    },
+    "simulated_outside_appendix": "none of its own; line 181 cites a paper whose abstract uses simulated timers, unlabelled",
+    "confirmed_label_elsewhere": "none found in tracker or cards IDEA-100, 103, 105",
+    "reserved_values_read": false,
+    "anything_after_2021": false,
+    "new_read": {
+     "kind": "real data, errors by formula; post hoc re-read of saved training returns",
+     "files": {
+      "IDEA-103": {
+       "first_row_in_file": "1963-01-02",
+       "last_row_in_file": "2021-12-31",
+       "first_read": "1993-01-04",
+       "last_read": "2021-12-31"
+      },
+      "IDEA-100": {
+       "first_row_in_file": "2003-08-01",
+       "last_row_in_file": "2021-12-31",
+       "first_read": "2003-08-01",
+       "last_read": "2021-12-31"
+      },
+      "G178 daily": {
+       "first_row_in_file": "1994-03-01",
+       "last_row_in_file": "2011-05-31",
+       "first_read": "1994-03-01",
+       "last_read": "2011-05-31"
+      }
+     },
+     "IDEA-103": {
+      "1993-2021": {
+       "lag3": {
+        "curvature": -0.0526,
+        "t": -1.36
+       },
+       "lag5": {
+        "curvature": -0.0526,
+        "t": -1.42
+       },
+       "lag11": {
+        "curvature": -0.0526,
+        "t": -1.63
+       },
+       "window": "1993-01..2021-12",
+       "months": 348,
+       "down_months": 120,
+       "down_pct": 0.041,
+       "down_t": 0.54,
+       "all_pct": -0.051,
+       "all_t": -1.57,
+       "vol_pct": 2.21
+      },
+      "1993-2006": {
+       "lag3": {
+        "curvature": -0.1006,
+        "t": -1.37
+       },
+       "lag5": {
+        "curvature": -0.1006,
+        "t": -1.41
+       },
+       "lag11": {
+        "curvature": -0.1006,
+        "t": -1.65
+       },
+       "window": "1993-01..2006-12",
+       "months": 168,
+       "down_months": 65,
+       "down_pct": 0.19,
+       "down_t": 1.85,
+       "all_pct": -0.018,
+       "all_t": -0.4,
+       "vol_pct": 2.14
+      },
+      "2007-2021": {
+       "lag3": {
+        "curvature": -0.025,
+        "t": -0.56
+       },
+       "lag5": {
+        "curvature": -0.025,
+        "t": -0.58
+       },
+       "lag11": {
+        "curvature": -0.025,
+        "t": -0.65
+       },
+       "window": "2007-01..2021-12",
+       "months": 180,
+       "down_months": 55,
+       "down_pct": -0.136,
+       "down_t": -1.4,
+       "all_pct": -0.082,
+       "all_t": -1.8,
+       "vol_pct": 2.27
+      }
+     },
+     "IDEA-100": {
+      "2003-2021": {
+       "lag3": {
+        "curvature": -0.0613,
+        "t": -0.41
+       },
+       "lag5": {
+        "curvature": -0.0613,
+        "t": -0.48
+       },
+       "lag11": {
+        "curvature": -0.0613,
+        "t": -0.52
+       },
+       "window": "2003-08..2021-12",
+       "months": 221,
+       "down_months": 69,
+       "down_pct": -1.148,
+       "down_t": -3.72,
+       "all_pct": 0.295,
+       "all_t": 2.14,
+       "vol_pct": 7.76
+      },
+      "2008-05..2021 (its own decision sample)": {
+       "lag3": {
+        "curvature": -0.0899,
+        "t": -0.58
+       },
+       "lag5": {
+        "curvature": -0.0899,
+        "t": -0.67
+       },
+       "lag11": {
+        "curvature": -0.0899,
+        "t": -0.69
+       },
+       "window": "2008-05..2021-12",
+       "months": 164,
+       "down_months": 47,
+       "down_pct": -1.441,
+       "down_t": -3.47,
+       "all_pct": 0.404,
+       "all_t": 2.26,
+       "vol_pct": 8.83
+      }
+     },
+     "books": {
+      "full": {
+       "TC": {
+        "maxdd_pct": -9.1,
+        "calmar": 1.49,
+        "months": 204
+       },
+       "B": {
+        "maxdd_pct": -14.6,
+        "calmar": 0.62,
+        "months": 204
+       },
+       "A": {
+        "maxdd_pct": -33.9,
+        "calmar": 0.1,
+        "months": 204
+       }
+      },
+      "1994-2002": {
+       "TC": {
+        "maxdd_pct": -8.9,
+        "calmar": 1.44,
+        "months": 103
+       },
+       "B": {
+        "maxdd_pct": -14.6,
+        "calmar": 0.58,
+        "months": 103
+       },
+       "A": {
+        "maxdd_pct": -20.8,
+        "calmar": 0.29,
+        "months": 103
+       }
+      },
+      "2003-2011": {
+       "TC": {
+        "maxdd_pct": -9.1,
+        "calmar": 1.57,
+        "months": 101
+       },
+       "B": {
+        "maxdd_pct": -12.1,
+        "calmar": 0.79,
+        "months": 101
+       },
+       "A": {
+        "maxdd_pct": -25.4,
+        "calmar": 0.03,
+        "months": 101
+       }
+      }
+     }
+    }
    }
   }
  },

@@ -4760,6 +4760,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   0.45% a month overall. Its simulated tables need a label.
 - Found on the way: G163's rule rejects bills in place of long-only on 1994-2011 but passes them on 2011-2021 (t 4.3, post hoc).
 - Files: `docs/plans/2026-12-20_g182_independent_check.{md,json}`, `docs/plans/2026-12-20_g182_closed_form.py`
+- Re-check of PR #356 at f7ab2b7b, the same evening: **hold, text only.** Section 7 is cleared, the script reruns byte for byte, and the new curvature reads
+  reproduce with my own code (IDEA-103 t -1.42, 1993-2021; IDEA-100 t -0.48, 2003-08..2021; post hoc, no plan). Four text points are left, the main ones: the
+  definition of "does not beat holding less" was written after the results and is not marked so where it is used, and the page both excludes and uses 2011-2021.
+- Files (re-check): `docs/plans/2026-12-20_g182_recheck_356.py`
 - Status: COMPLETE (both PRs wait for their text changes)
 
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
