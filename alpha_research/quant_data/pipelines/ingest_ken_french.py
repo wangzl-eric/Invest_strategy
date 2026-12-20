@@ -17,6 +17,9 @@ sentinels -> NaN).
 Not point in time: the library rebuilds its history at each release (CIZ since 2025-01). Use these as realised
 returns of the period, never as a signal dated before the release that published them.
 
+For the daily bill rate call :func:`load_daily_rf`, not the ``RF`` column of a daily table: the files print it to
+0.01% a day. For the market use the 3-factor tables: the monthly 5-factor file prints a slightly different Mkt-RF.
+
 Usage:
   python -m alpha_research.quant_data.pipelines.ingest_ken_french [--src FOLDER]
 """
@@ -73,6 +76,28 @@ def load_french(
     if wide and not frame.empty:
         return frame.pivot(index="date", columns="series", values="value").sort_index()
     return frame
+
+
+def daily_rate_from_monthly(rf: pd.Series, sessions: pd.DatetimeIndex) -> pd.Series:
+    """A month's bill return spread over its sessions: ``(1 + RF of the month) ** (1 / sessions) - 1`` each day.
+
+    ``sessions`` must hold whole months, as the library's daily files do.
+    """
+    month = sessions.to_period("M")
+    count = pd.Series(1, index=sessions).groupby(month).transform("size").to_numpy()
+    of_month = rf.set_axis(rf.index.to_period("M")).reindex(month).to_numpy()
+    return pd.Series((1 + of_month) ** (1 / count) - 1, index=sessions, name="RF")
+
+
+def load_daily_rf(*, settings: Optional[QuantDataSettings] = None) -> pd.Series:
+    """The daily bill return, rebuilt from the monthly 3-factor file on the daily file's sessions.
+
+    The daily file prints it to 0.01% a day; summed over a year that is off by 0.26 percentage points on average and
+    by 1.11 in the worst year (1949, files of 2026-12-08). The monthly file prints 0.01% a month.
+    """
+    daily = load_french("ff3_daily", wide=True, settings=settings)
+    monthly = load_french("ff3_monthly", wide=True, settings=settings)
+    return daily_rate_from_monthly(monthly["RF"], daily.index)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

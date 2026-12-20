@@ -464,6 +464,175 @@ def _option_feature_inputs(ids: Sequence[str]) -> tuple[str, ...]:
     return ("databento/futures_chain/cme/1d", "fred/macro/global/native", *chains)
 
 
+#: First session on which the nearest VX contract in the lake (January 2013) is the front month. Our files
+#: start on 2012-04-23 but hold no 2012 contract, so before this day "VX1" would be a far contract.
+VX_RANKS_FROM = pd.Timestamp("2012-12-19")
+VX_RANKS = tuple(f"VX{n}" for n in range(1, 10))
+#: VVIX closes before this day do not fit their neighbours (VOLIDX-KI-1).
+VVIX_FROM = pd.Timestamp("2006-11-14")
+#: Yahoo's split adjustment rounds UVXY's volume away before this day (ETP-KI-2).
+UVXY_VOLUME_FROM = pd.Timestamp("2015-05-20")
+#: Products the owner left out of the sign-off of ``yfinance/bars/vix_etp/1d`` (2026-12-13, ETP-KI-1).
+VIX_ETP_EXCLUDED = ("VXZ",)
+
+
+def _next_cfe_session(days: pd.Series) -> pd.DatetimeIndex:
+    """The first Cboe Futures Exchange session after each day: when a Cboe daily file may be used."""
+    from alpha_research.quant_data.vix_term import cfe_sessions
+
+    sessions = cfe_sessions(days.min(), days.max() + pd.Timedelta(days=10))
+    return sessions[sessions.searchsorted(pd.DatetimeIndex(days), side="right")]
+
+
+def _read_vix_futures(ids, start, end, settings) -> pd.DataFrame:
+    """Settles of the n-th monthly VIX futures contract (``VX1`` is the front), usable from the next session (G130).
+
+    ``settle`` is the price of whichever contract holds the place that day, so its change over a roll is not a
+    return: compare settles only where ``expiry_day`` (days since 1970-01-01) is the same. On its expiry day a
+    contract has already left the count. Weekly contracts are left out, a day without a settle has no row, and
+    there are no rows before :data:`VX_RANKS_FROM`.
+    """
+    from alpha_research.quant_data.pipelines.ingest_cboe import load_vx
+
+    fields = KINDS["vix_futures"].fields
+    unknown = sorted(set(ids) - set(VX_RANKS))
+    if unknown:
+        raise KeyError(f"vix_futures: unknown ids {unknown}; have {list(VX_RANKS)}")
+    vx = load_vx(settings)
+    if vx.empty or not ids:
+        return _long(pd.DataFrame(), "id", fields)
+    vx = vx[(vx["duration_type"] == "M") & (vx["expiry"] > vx["trade_date"])]
+    expiries = pd.DatetimeIndex(sorted(vx["expiry"].unique()))
+    # the place counts every listed expiry after the session, also one without a settle that day
+    place = expiries.get_indexer(vx["expiry"]) - expiries.searchsorted(
+        vx["trade_date"], side="right"
+    )
+    vx = vx.assign(id=[f"VX{n + 1}" for n in place])
+    first = max(pd.Timestamp(start), VX_RANKS_FROM)
+    vx = vx[vx["trade_date"].between(first, end) & vx["id"].isin(ids)]
+    vx = vx[vx["settle"].notna()]
+    if vx.empty:
+        return _long(pd.DataFrame(), "id", fields)
+    vx = vx.assign(
+        date=_next_cfe_session(vx["trade_date"]),
+        reference_date=vx["trade_date"],
+        expiry_day=(vx["expiry"] - pd.Timestamp("1970-01-01")).dt.days.astype(float),
+        volume=vx["total_volume"],
+    )
+    return _long(vx, "id", fields)
+
+
+def _read_vol_indices(ids, start, end, settings) -> pd.DataFrame:
+    """Closes of Cboe's VIX, VIX9D, VVIX and SKEW, usable from the next session; VVIX from :data:`VVIX_FROM`."""
+    from alpha_research.quant_data.pipelines.ingest_cboe import load_cboe_index
+
+    fields = KINDS["vol_indices"].fields
+    df = load_cboe_index(ids, settings=settings)
+    if not df.empty:
+        day = df["session_date"]
+        early = (df["symbol"] == "VVIX") & (day < VVIX_FROM)
+        df = df[day.between(start, end) & ~early & df["close"].notna()]
+    if df.empty:
+        return _long(pd.DataFrame(), "symbol", fields)
+    df = df.assign(
+        date=_next_cfe_session(df["session_date"]), reference_date=df["session_date"]
+    )
+    return _long(df, "symbol", fields)
+
+
+def _vix_etp_inputs(ids: Sequence[str]) -> tuple[str, ...]:
+    """The gate of ``vix_etp_bars``: refuses an excluded product, also with ``allow_unverified=True``."""
+    refused = sorted({i for i in ids if i.upper() in VIX_ETP_EXCLUDED})
+    if refused:
+        raise UnverifiedDataError(
+            f"vix_etp_bars: {refused} is excluded from the owner's sign-off (ETP-KI-1: it did not trade on 168 "
+            "sessions of 2018, so those closes are old prices). VIXM tracks the same index."
+        )
+    return ("yfinance/bars/vix_etp/1d",)
+
+
+def _read_vix_etp_bars(ids, start, end, settings) -> pd.DataFrame:
+    """Daily bars of VIXY, VIXM, VXX, SVXY and UVXY, as ``etf_bars``; UVXY volume is empty before 2015-05-20."""
+    from alpha_research.quant_data.lake import scan
+
+    fields = KINDS["vix_etp_bars"].fields
+    df = scan(
+        kind="bars",
+        universe="vix_etp",
+        provider="yfinance",
+        start=start,
+        end=end,
+        filters={"symbol": list(ids)},
+        settings=settings,
+    )
+    out = _long(df, "symbol", fields)
+    if not out.empty:
+        lost = (out["id"] == "UVXY") & (out["reference_date"] < UVXY_VOLUME_FROM)
+        out["volume"] = out["volume"].astype(float).mask(lost)
+    return out
+
+
+#: Table of the Ken French files each series is read from. The market comes from the 3-factor files only (owner
+#: sign-off of 2026-12-13; the 5-factor monthly file prints another one, FF-KI-2), and so do SMB and HML.
+FRENCH_SOURCE = {
+    "Mkt-RF": "ff3",
+    "SMB": "ff3",
+    "HML": "ff3",
+    "RF": "ff3",
+    "RMW": "ff5",
+    "CMA": "ff5",
+    "Mom": "mom",
+}
+#: A month's French returns count as known at the end of the second month after it. The library publishes weeks
+#: after the month: the one release in the lake printed October 2026 on 2026-12-08. An assumption, not a record.
+FRENCH_LAG_MONTHS = 2
+
+
+def _read_french(freq: str, ids, start, end, settings) -> pd.DataFrame:
+    """Ken French US factor returns (``daily`` or ``monthly``), decimal, dated when the library had published them.
+
+    ``reference_date`` is the day, or the month's last day, the return belongs to: align returns of a book on it,
+    never on ``date``. The library rebuilds its whole history at each release, so old values are today's version.
+    The daily ``RF`` is rebuilt from the monthly file (FF-KI-1).
+    """
+    from alpha_research.quant_data.pipelines.ingest_ken_french import (
+        load_daily_rf,
+        load_french,
+    )
+
+    unknown = sorted(set(ids) - set(FRENCH_SOURCE))
+    if unknown:
+        raise KeyError(f"french: unknown ids {unknown}; have {list(FRENCH_SOURCE)}")
+    parts = []
+    for source in dict.fromkeys(FRENCH_SOURCE[i] for i in ids):
+        table = load_french(f"{source}_{freq}", settings=settings)
+        if table.empty:
+            continue
+        if source == "ff3" and freq == "daily" and "RF" in ids:
+            rate = load_daily_rf(settings=settings)
+            rate = rate.rename("value").rename_axis("date").reset_index()
+            table = pd.concat(
+                [table[table["series"] != "RF"], rate.assign(series="RF")]
+            )
+        wanted = [i for i in ids if FRENCH_SOURCE[i] == source]
+        parts.append(table[table["series"].isin(wanted)])
+    if not parts:
+        return _long(pd.DataFrame(), "series", KINDS["french_monthly"].fields)
+    df = pd.concat(parts, ignore_index=True)
+    df = df[df["date"].between(start, end) & df["value"].notna()]
+    known = df["date"] + pd.offsets.MonthEnd(0) + pd.offsets.MonthEnd(FRENCH_LAG_MONTHS)
+    df = df.assign(reference_date=df["date"], date=known)
+    return _long(df, "series", KINDS["french_monthly"].fields)
+
+
+def _read_french_daily(ids, start, end, settings) -> pd.DataFrame:
+    return _read_french("daily", ids, start, end, settings)
+
+
+def _read_french_monthly(ids, start, end, settings) -> pd.DataFrame:
+    return _read_french("monthly", ids, start, end, settings)
+
+
 KINDS: Dict[str, Kind] = {
     "etf_bars": Kind(
         reader=_read_etf_bars,
@@ -505,6 +674,31 @@ KINDS: Dict[str, Kind] = {
         reader=_read_treasury_auction_calendar,
         datasets=lambda ids: ("official/auctions/us_treasury/native",),
         fields=("auction_day", "offering_amt"),
+    ),
+    "vix_futures": Kind(
+        reader=_read_vix_futures,
+        datasets=lambda ids: ("cboe/futures_chain/vx/1d",),
+        fields=("settle", "expiry_day", "volume", "open_interest"),
+    ),
+    "vol_indices": Kind(
+        reader=_read_vol_indices,
+        datasets=lambda ids: ("cboe/bars/vol_indices/1d",),
+        fields=("close",),
+    ),
+    "vix_etp_bars": Kind(
+        reader=_read_vix_etp_bars,
+        datasets=_vix_etp_inputs,
+        fields=("open", "high", "low", "close", "volume", "ret_total", "tr_index"),
+    ),
+    "french_daily": Kind(
+        reader=_read_french_daily,
+        datasets=lambda ids: ("ken_french/factors/us/native",),
+        fields=("value",),
+    ),
+    "french_monthly": Kind(
+        reader=_read_french_monthly,
+        datasets=lambda ids: ("ken_french/factors/us/native",),
+        fields=("value",),
     ),
     "news": Kind(
         reader=_read_news,
@@ -642,6 +836,11 @@ def wide(frame: pd.DataFrame, field: str) -> pd.DataFrame:
     backlog after a holiday); the later session wins, as it is the newer
     information.
     """
+    if frame.attrs.get("kind") == "french_daily":
+        raise ValueError(
+            "french_daily: a month's days become known together, so a pivot on `date` would keep one day a month. "
+            "Pivot the long frame on `reference_date` instead."
+        )
     kind = KINDS.get(frame.attrs.get("kind"))
     on = kind.wide_on if kind else "date"
     if frame.empty:

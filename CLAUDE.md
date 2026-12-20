@@ -301,8 +301,9 @@ For Parquet data lake: define tickers in `core/market_data_store.py`, map to fil
 Hand-downloaded files (pysystemtrade, Ken French, AQR, Cboe; G106): a person downloads them on the owner's yes into
 `data_lake/inbox/<source>/`, then `python -m alpha_research.quant_data.pipelines.ingest_<source>` and
 `python -m alpha_research.quant_data.verify_<source>` (PASS / WARN / FAIL per check). The code has no network path.
-AQR's terms forbid redistribution: its files and values stay in the git-ignored lake. Guide:
-`docs/guides/local_file_ingest.md`.
+AQR's and Cboe's terms forbid redistribution: their files and values stay in the git-ignored lake. VIX futures (Cboe
+settles, `cboe/futures_chain/vx/1d`) and the six VIX ETPs (`ingest_etf_bars --universe vix_etp`, then `verify_vix_etp`;
+own dataset and sign-off) came with G117. Guide: `docs/guides/local_file_ingest.md`.
 
 Daily flow features from the CME 1-minute bars (G135): `python -m alpha_research.quant_data.futures.flow_features build`
 writes `features/futures/flow_daily/cme/1d`, then `python -m alpha_research.quant_data.verify_futures_flow`. Read it with
