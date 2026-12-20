@@ -14,7 +14,9 @@ Nothing here reads a survey or an activity series against a return.
 3. **地区联储调查的 ALFRED 版本只从 2014–2016 年开始。** 之前的历史只有一个版本。不季调版此后从未修订，
    所以把它当作当时就是这个数是合理的假设，但 2014 年之前无法验证。这一点需要你同意。
 4. **ISM 和世界大型企业联合会（Conference Board）的调查不在 FRED 上。** 软数据这一侧用的是密歇根加三个地区联储调查。
-5. **FRED 上的密歇根是月末终值（月初后约 26 天），月中的初值不在 FRED 上。**
+5. **密歇根在 ALFRED 里记的是密歇根自己公布终值的日子（月初后约 26 天），FRED 实际上架晚一个月**（应来源要求）：
+   11 月的值 ALFRED 记为 2026-11-20，FRED 在 2026-12-18 才更新。回测按 ALFRED 日期是对的（信息那天已公开），
+   实盘要从密歇根自己的发布取数。月中的初值不在 FRED 上。
 
 | What | Kind | Made on (SGT) | Data to |
 |---|---|---|---|
@@ -100,6 +102,14 @@ Golden first prints, April 2020 (published value against the source's press rele
 | Dallas Fed general activity (seasonally adjusted) | −73.7 | −73.7 | 2020-04-27 |
 | Michigan sentiment, final | 71.8 | 71.8 | 2020-04-24 |
 
+Michigan's dates are the source's, not FRED's. FRED's notes say "At the request of the source, the data is
+delayed by 1 month", and FRED last updated the series on 2026-12-18 with November as its last month, yet ALFRED dates
+November's value 2026-11-20, the day the University of Michigan published its final November reading (vintage dates
+from FRED's API, 2026-12-21). So ALFRED records when the number became public, which is what a backtest needs; a live
+rule fed from FRED would see it about four weeks later and must take the reading from Michigan's own release. The
+April 2020 golden value confirms the date for one month (final 71.8, published by Michigan on 2020-04-24); earlier
+months could not be checked against Michigan's own calendar here.
+
 Delayed releases (first publication more than 75 days after month start, from 2001): the 2013 shutdown (housing
 starts for September and October 2013), the 2018-19 shutdown (housing starts and durable goods for December 2018) and
 the 2025 shutdown (September to December 2025 for payrolls, industrial production, retail sales, housing starts,
@@ -130,7 +140,8 @@ Nothing here was loosened. Each change fixed how the data were stored or read, a
 
 The study itself reads each value on its own ALFRED publication day. The lags in `pit.py` matter only for the
 latest-vintage path (`get_data`), which must never be used for the hard side in this study. Proposed: the largest
-publication day of 2016-03 to 2025-08 (114 months, after all real-time starts). UMCSENT 57, the Philadelphia Fed
+publication day of 2016-03 to 2025-08 (114 months, after all real-time starts). UMCSENT 57 (on Michigan's own
+release days: FRED itself posts the value about four weeks later), the Philadelphia Fed
 26, the Empire State 17, the Dallas Fed 60, DGORDER 82. PAYEMS, INDPRO, RSAFS and HOUST are in `pit.py` already
 (38, 45, 45, 48); their measured maxima over the same months are 40, 48, 75 and 87, all four above the lags in `pit.py`
 lags. That is recorded here, not changed: a change to an existing lag is a separate decision.

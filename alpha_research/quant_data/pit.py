@@ -118,7 +118,7 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     # publication after the reference month's start, measured on ALFRED for 2016-03..2025-08 (114 months;
     # verify_alfred report of 2026-12-21). Used only on the latest-vintage path; the IDEA-106 study reads
     # each value on its own ALFRED publication day instead. Median in brackets.
-    "UMCSENT": 57,  # Michigan sentiment, FRED's final reading [26]
+    "UMCSENT": 57,  # Michigan final reading, on Michigan's release day; FRED posts it ~4 weeks later [26]
     "GACDFSA066MSFRBPHI": 26,  # Philadelphia Fed, seasonally adjusted [17]
     "NOCDFSA066MSFRBPHI": 26,
     "GACDFNA066MNFRBPHI": 26,  # same, not seasonally adjusted [17]
