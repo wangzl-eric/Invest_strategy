@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
 # 2026-12-20: RF-TEAM G185 (researcher session rf-team-g162-credit-hedge) — a book at 10% volatility breaks a 10% drawdown line every three to nine years; what the line should do, and lines for an overlay; saved series only, no config change, no trial
 # 2026-12-21: RF-TEAM G203 (researcher session spare-1) — record fixes made as the lead's edits: two EDA decision lines, IDEA-061's blocked-by, IDEA-047's two screen lines, a dated note on IDEA-096's ladder; no verdict, number or ledger row changed
 # 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
@@ -4834,6 +4835,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: [COMPLETE; waits for the owner's answers]
 
 
+### 2026-12-20 — RF-TEAM G188: independent check of the risk-target page, PR 366 (researcher session spare-4)
+- Both scripts re-run: 5,442 cells, none different. Two books, the drawdown rule, the first-passage formula and the four overlay rows recomputed with separate code, same numbers.
+- Hold on two text points: the 0.47x average gross is the whole run to 2025-03 (0.50x to 2021), and the conflict already shows at 6.7% volatility in M-030, not only at 10%.
+- Files: `docs/plans/2026-12-20_g188_independent_check.{md,json,py}`. Post hoc, data to 2021, no trial.
+- Status: [COMPLETE]
 ### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
 - The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
 - `python -m alpha_research.signals ledger-late <entries.json> [--write]` (`alpha_research/signals/late.py`) reads each number from the run's committed
