@@ -1,5 +1,5 @@
 {
- "made": "2026-12-20T20:47:30+08:00",
+ "made": "2026-12-20T20:49:23+08:00",
  "strategy_id": "sector_rotation_v1",
  "kind": "train sandbox, shown only: no gate, no verdict input, no trial",
  "weights_check": {
@@ -909,6 +909,7 @@
   "published_luck_bar": 0.019850900082760616
  },
  "refused": {},
+ "no_strategy_keeps": 0.9643150771999378,
  "flag": {
   "state": "not lit",
   "by": [],

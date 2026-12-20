@@ -1,3 +1,5 @@
 {"when": "2026-12-20T20:46:00+08:00", "event": "param_read: 45 settings of rp_trend_book_v1", "data_to": "2021-12-31", "trial": false}
 {"when": "2026-12-20T20:47:30+08:00", "event": "param_read: 25 settings of sector_rotation_v1", "data_to": "2021-12-31", "trial": false}
 {"when": "2026-12-20T20:47:50+08:00", "event": "param_read: 45 settings of rp_trend_book_v1", "data_to": "2021-12-31", "trial": false}
+{"when": "2026-12-20T20:49:23+08:00", "event": "param_read: 25 settings of sector_rotation_v1", "data_to": "2021-12-31", "trial": false}
+{"when": "2026-12-20T20:49:50+08:00", "event": "param_read: 45 settings of rp_trend_book_v1", "data_to": "2021-12-31", "trial": false}

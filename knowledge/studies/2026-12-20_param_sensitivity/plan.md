@@ -75,3 +75,8 @@ The first book had run before this was written; its result is not affected (no d
 
 *Order, stated as it happened:* this amendment was written before the second book ran (20:47), but the commit was refused by a hook (study index out of date) and I did not see it until after the run. So for the second book the git history cannot prove
 the order; no reading rule, grid or window was changed by the amendment or after the run.
+
+## Added after the two reads (post hoc, shown only)
+
+The tool also prints what the equal-weight basket, no strategy at all, keeps of the book's Sharpe ratio (61% and 96%). Both numbers were already in the first output; the flag, its line and every other number are unchanged.
+The page shows the second book's return curve beside its basket, so its three deepest drawdowns to 2021 are reviewed too (event-study module, a re-read of run `dbc75d7c`).

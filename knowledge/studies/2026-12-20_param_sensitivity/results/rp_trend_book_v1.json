@@ -1,5 +1,5 @@
 {
- "made": "2026-12-20T20:47:50+08:00",
+ "made": "2026-12-20T20:49:50+08:00",
  "strategy_id": "rp_trend_book_v1",
  "kind": "train sandbox, shown only: no gate, no verdict input, no trial",
  "weights_check": {
@@ -1767,6 +1767,7 @@
   "published_luck_bar": 0.07895988154700725
  },
  "refused": {},
+ "no_strategy_keeps": 0.6112679910588431,
  "flag": {
   "state": "not lit",
   "by": [],

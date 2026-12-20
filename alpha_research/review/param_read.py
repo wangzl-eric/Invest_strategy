@@ -330,6 +330,9 @@ def read(
         "cscv": cscv(distinct) if distinct.shape[1] > 1 else None,
         "dsr": dsr(distinct) if distinct.shape[1] > 1 else None,
         "refused": dict(refused or {}),
+        # added after the first two reads (post hoc): at half or more, throwing the strategy
+        # away would not light the flag, so "not lit" says nothing about the signal
+        "no_strategy_keeps": float(sharpe(basket)) / chosen["whole"],
         "flag": flag_line(chosen["whole"], worst, refused or {}),
     }
 
@@ -492,6 +495,12 @@ def summary(out: Mapping[str, Any]) -> str:
         cells = [m.get(f"{s:g}", {}).get("sharpe") for s in SCALES]
         row = "".join(f"{'refused' if c is None else f'{c:.2f}':>8}" for c in cells)
         lines.append(f"{k:<36}{row}   {100 * t['whole']['worst_kept']:.0f}%")
+    keeps = out["no_strategy_keeps"]
+    if f["state"] == "not lit":
+        says = "says nothing about the signal" if keeps >= KEEPS else "can be read"
+        lines.append(
+            f"equal weights, no strategy: keeps {100 * keeps:.0f}%, so 'not lit' {says}"
+        )
     if out["no_data_in_these_years"]:
         lines.append(
             f"no data in these years, so unused: {', '.join(out['no_data_in_these_years'])}"

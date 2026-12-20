@@ -343,3 +343,15 @@ def test_an_empty_series_needs_a_recorded_book_that_comes_back(tmp_path):
     assert out["no_data_in_these_years"] == ["GONE"]
     with pytest.raises(RuntimeError, match="no data"):  # cash is never optional
         M.run(m, recorded=rec, **{**kw, "macro_loader": lambda *a: {}})
+
+
+def test_what_no_strategy_keeps_is_said_beside_the_flag():
+    r = _table(**{"x1": 0.0005, "w x2": 0.0004})
+    base = {"strategy_id": "t", "weights_check": {}, "no_data_in_these_years": []}
+    knobs = {"w": {2.0: "w x2"}}
+    for level, words in ((0.0004, "says nothing"), (0.0001, "can be read")):
+        basket = pd.Series(_flip(level, DAYS, -0.01), DAYS)
+        out = M.read(r, basket, knobs)
+        assert out["no_strategy_keeps"] == pytest.approx(level / 0.0005)
+        assert out["flag"]["state"] == "not lit"  # the flag itself does not change
+        assert words in M.summary({**base, **out})
