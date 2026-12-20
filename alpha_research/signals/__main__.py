@@ -114,7 +114,8 @@ def main(argv=None) -> int:
     ll.add_argument(
         "--write",
         action="store_true",
-        help="record the rows (default: check them and show what would be written)",
+        help="record the rows (default: check them and show them; no row is written, though a "
+        "ledger from before G200 gains its three empty columns)",
     )
     args = parser.parse_args(argv)
 

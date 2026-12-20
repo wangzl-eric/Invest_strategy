@@ -29,22 +29,35 @@ LINES = [
 LOOK = {"time": "2026-12-03T06:36:17+00:00", "t": -2.0, "ic": -0.1, "h": 10}
 
 
+PLAN = "# Plan\n\nThe rungs are counted as three\n  trials, all of them.\n"
+
+
+def git(root, *a):
+    out = subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", *a],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
+    return out.stdout.decode().strip()
+
+
+def commit(root, pushed=True):
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "x")
+    if pushed:
+        git(root, "update-ref", "refs/remotes/origin/main", "HEAD")
+    return git(root, "rev-parse", "HEAD")
+
+
 @pytest.fixture
 def repo(tmp_path):
-    def git(*a):
-        subprocess.run(
-            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *a],
-            cwd=tmp_path,
-            check=True,
-            capture_output=True,
-        )
-
     (tmp_path / "log.jsonl").write_text("".join(json.dumps(x) + "\n" for x in LINES))
     (tmp_path / "look.json").write_text(json.dumps(LOOK))
     (tmp_path / "other.json").write_text(json.dumps({"dsr": 0.7}))
-    git("init", "-q")
-    git("add", ".")
-    git("commit", "-q", "-m", "x")
+    (tmp_path / "plan.md").write_text(PLAN)
+    git(tmp_path, "init", "-q")
+    commit(tmp_path)
     return tmp_path
 
 
@@ -61,8 +74,11 @@ def book(run="A", at=LINES[0]["time"], **fields):
             "verdict": "FAIL",
             "evidence_tier": "novel",
             "idea_ids": "IDEA-001",
+            "n_trials_declared": 3,
+            "n_trials_effective": 3,
             **fields,
         },
+        "n_trials_from": {"path": "plan.md", "quote": "counted as three trials"},
         "from_source": {"sharpe": "number.sharpe"},
         "family_reason": "because",
     }
@@ -110,7 +126,8 @@ def test_rows_carry_the_source_and_the_real_writing_time(repo, test_db):
     assert (a.sharpe, b.sharpe, a.dsr, b.dsr) == (0.5, 0.4, None, 0.7)
     assert (a.version, b.version) == (1, 2)
     assert a.recorded_late and a.ran_at == LINES[0]["time"]
-    assert a.source_ref == "PR 1 · HEAD · log.jsonl"
+    sha = git(repo, "rev-parse", "HEAD")
+    assert a.source_ref == f"PR 1 · {sha} · log.jsonl"  # the hash, never a moving name
     assert a.created_at >= before  # never back-dated
 
     r = test_db.query(Row).one()
@@ -162,7 +179,22 @@ def test_one_bad_entry_stops_them_all(repo, test_db):
 @pytest.mark.parametrize(
     "change, why",
     [
-        (lambda e: e["fields"].update(verdict="PASS"), "owner's"),
+        *[
+            (lambda e, v=v: e["fields"].update(verdict=v), "owner's")
+            for v in ("PASS", "Pass", "PROMOTED", "REVISE", "fail", "EDA_LOOK")
+        ],
+        (lambda e: e["from_source"].pop("sharpe"), "needs its sharpe"),
+        (lambda e: e["from_source"].update(sharpe="run"), "not a number"),
+        (lambda e: e["fields"].pop("n_trials_declared"), "n_trials_declared"),
+        (lambda e: e["fields"].pop("n_trials_effective"), "n_trials_effective"),
+        (lambda e: e["fields"].update(n_trials_effective=2), "not below"),
+        (lambda e: e["fields"].update(n_trials_declared=True), "whole numbers"),
+        (lambda e: e["fields"].update(n_trials_declared=1), "does not say"),
+        (lambda e: e.pop("n_trials_from"), "no n_trials_from"),
+        (lambda e: e["n_trials_from"].update(quote="three trials or so"), "not say"),
+        (lambda e: e["n_trials_from"].update(path="gone.md"), "is not in commit"),
+        (lambda e: e["source"].update(commit="no-such"), "not in this clone"),
+        (lambda e: e["source"].update(path="./log.jsonl"), "plain path"),
         (lambda e: e["fields"].update(sharpe=9.9), "read it from the record"),
         (lambda e: e["fields"].update(created_at="2026-12-16"), "set by the command"),
         (lambda e: e["fields"].update(manifest_hash="abc"), "set by the command"),
@@ -191,6 +223,9 @@ def test_what_a_book_entry_may_not_do(repo, test_db, change, why):
         (lambda e: e["fields"].update(bh_adjusted_p=0.01), "leave it out"),
         (lambda e: e["fields"].update(signal_id="x"), "eda:<card>:<look>"),
         (lambda e: e.pop("looks_file"), "looks_file"),
+        (lambda e: e.update(looks_file="../p7_looks.json"), "plain path"),
+        (lambda e: e.update(looks_file="other.json"), "must be a p7_looks.json"),
+        (lambda e: e.update(looks_file="gone/p7_looks.json"), "folder gone is missing"),
     ],
 )
 def test_what_a_look_entry_may_not_do(repo, test_db, change, why):
@@ -199,6 +234,123 @@ def test_what_a_look_entry_may_not_do(repo, test_db, change, why):
     with pytest.raises(LateEntryRefused, match=why):
         late_entries([e], test_db, write=True, root=repo)
     assert rows(test_db) == (0, 0)
+
+
+def test_a_commit_that_is_not_on_main_is_refused(repo, test_db):
+    (repo / "log.jsonl").write_text(json.dumps(LINES[0]) + "\n")
+    local = commit(repo, pushed=False)
+    for name in ("HEAD", local, local[:8]):
+        e = book()
+        e["source"]["commit"] = name
+        with pytest.raises(LateEntryRefused, match="not on origin/main"):
+            late_entries([e], test_db, write=True, root=repo)
+    e["source"]["commit"] = git(repo, "rev-parse", "--short", "HEAD~1")
+    (done,) = late_entries([e], test_db, write=True, root=repo)
+    assert git(repo, "rev-parse", "HEAD~1") in done["row"]["source_ref"]
+
+
+def test_a_run_whose_log_was_written_again_is_the_same_run(repo, test_db):
+    first = git(repo, "rev-parse", "HEAD")
+    # the same two runs, other spacing: every key changes
+    (repo / "log.jsonl").write_text(
+        "".join(json.dumps(x, separators=(",", ":")) + "\n" for x in LINES)
+    )
+    commit(repo)
+    old, again = book(), book(strategy_id="other", run_id="late:other")
+    old["source"]["commit"] = first
+    with pytest.raises(LateEntryRefused, match="already in the entries file"):
+        late_entries([old, again], test_db, write=True, root=repo)
+    late_entries([old], test_db, write=True, root=repo)
+    with pytest.raises(LateEntryRefused, match="same path, run and time"):
+        late_entries([again], test_db, write=True, root=repo)
+    # a row from before G202 holds a short hash; it is read back the same way
+    row = test_db.query(ExperimentLedger).one()
+    row.source_ref = row.source_ref.replace(first, first[:8])
+    test_db.commit()
+    with pytest.raises(LateEntryRefused, match="same path, run and time"):
+        late_entries([again], test_db, write=True, root=repo)
+    assert rows(test_db) == (0, 1)
+
+
+def test_two_runs_of_one_second_are_two_runs(repo, test_db):
+    both = [dict(LINES[0]), {**LINES[1], "time": LINES[0]["time"]}]
+    (repo / "log.jsonl").write_text("".join(json.dumps(x) + "\n" for x in both))
+    commit(repo)
+    late_entries([book(), book("B")], test_db, write=True, root=repo)
+    assert rows(test_db) == (0, 2)
+
+
+def test_a_run_id_is_used_once(repo, test_db):
+    second = book("B", LINES[1]["time"], run_id="late:A")
+    with pytest.raises(LateEntryRefused, match="run_id late:A is listed twice"):
+        late_entries([book(), second], test_db, write=True, root=repo)
+    late_entries([book()], test_db, write=True, root=repo)
+    with pytest.raises(LateEntryRefused, match="run_id late:A is already in"):
+        late_entries([second], test_db, write=True, root=repo)
+    assert rows(test_db) == (0, 1)
+
+
+def test_the_verdict_agrees_with_the_record(repo, test_db):
+    rec = {**LINES[0], "number": {"sharpe": 0.5, "verdict": "FAIL"}}
+    (repo / "log.jsonl").write_text(json.dumps(rec) + "\n")
+    commit(repo)
+    with pytest.raises(LateEntryRefused, match="record's verdict is 'FAIL', not BASE"):
+        late_entries([book(verdict="BASE")], test_db, write=True, root=repo)
+    late_entries([book(verdict="FAIL")], test_db, write=True, root=repo)
+    assert rows(test_db) == (0, 1)
+
+
+def test_a_count_is_read_as_a_number_not_as_digits_inside_another():
+    assert late._states("DSR 0.73 at five trials", 5)
+    assert late._states("novel, **18 tests**: 13 and these 5.", 18)
+    assert late._states("these 5.", 5)
+    assert not late._states("R1 to R5, Sharpe 0.5, 15 tests, 5.2", 5)
+    assert not late._states("someone counted", 1)
+
+
+@pytest.mark.parametrize("had_file", [True, False])
+def test_a_look_and_its_file_are_written_together_or_not_at_all(
+    repo, test_db, monkeypatch, had_file
+):
+    path = repo / "p7_looks.json"
+    before = '[{"signal_id": "eda:IDEA-001:P7-0"}]'
+    if had_file:
+        path.write_text(before)
+
+    def broken(*a, **k):
+        raise OSError("disk full")
+
+    with monkeypatch.context() as m:  # the file cannot be written: no row
+        m.setattr(late.os, "replace", broken)
+        with pytest.raises(OSError):
+            late_entries([book(), look()], test_db, write=True, root=repo)
+    assert rows(test_db) == (0, 0)
+    with monkeypatch.context() as m:  # the rows cannot be saved: the file as it was
+        m.setattr(test_db, "commit", broken)
+        with pytest.raises(OSError):
+            late_entries([book(), look()], test_db, write=True, root=repo)
+    assert rows(test_db) == (0, 0)
+    assert path.read_text() == before if had_file else not path.exists()
+    assert not list(repo.glob("*.part"))
+
+    late_entries([book(), look()], test_db, write=True, root=repo)
+    assert rows(test_db) == (1, 1) and len(json.loads(path.read_text())) == 1 + had_file
+
+
+def test_a_looks_file_that_holds_the_look_already(repo, test_db):
+    path = repo / "p7_looks.json"
+    path.write_text('[{"signal_id": "eda:IDEA-001:P7-1", "spec_hash": "abc"}]')
+    with pytest.raises(LateEntryRefused, match="lists another"):
+        late_entries([look()], test_db, root=repo)
+    path.write_text("{")
+    with pytest.raises(LateEntryRefused, match="not a list of looks"):
+        late_entries([look()], test_db, root=repo)
+    path.unlink()
+    (done,) = late_entries([look()], test_db, root=repo)
+    path.write_text(json.dumps([{**done["row"]}]))  # the same look: one entry, not two
+    late_entries([look()], test_db, write=True, root=repo)
+    (saved,) = json.loads(path.read_text())
+    assert saved["ledger_id"] == test_db.query(Row).one().id
 
 
 def test_an_old_database_gains_the_columns_and_old_rows_read_as_not_late(tmp_path):
@@ -241,5 +393,10 @@ def test_the_g199_entries_match_the_files_in_this_checkout():
             assert json.loads(blob)["time"] == e["ran_at"]
         keys.add(hashlib.sha256(blob).hexdigest())
         assert e["fields"]["family"] != "rates_curve"
-        assert e["fields"]["verdict"] != late.PASS_VERDICT
+        if e["table"] == "experiment_ledger":
+            assert e["fields"]["verdict"] in late.LATE_VERDICTS
+            told = e["n_trials_from"]
+            text = " ".join((ROOT / told["path"]).read_text().split())
+            assert told["quote"] in text
+            assert late._states(told["quote"], e["fields"]["n_trials_declared"])
     assert len(keys) == 7

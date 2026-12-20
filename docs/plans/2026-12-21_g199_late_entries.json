@@ -1,5 +1,5 @@
 {
- "note": "G200, 2026-12-21: the seven late rows the lead approved on G199's findings (docs/plans/2026-12-21_g199_unrecorded_trials.md). Numbers are read from the sources, not from here.",
+ "note": "G200, 2026-12-21: the seven late rows the lead approved on G199's findings (docs/plans/2026-12-21_g199_unrecorded_trials.md). Numbers are read from the sources, not from here. The rows were written with the version of this file at fe3040c3. After the check in G202 each book entry also names the sentence its trial count comes from (n_trials_from), and the reason for the rungs' family is worded more exactly; no value changed.",
  "entries": [
   {
    "table": "signal_ledger",
@@ -46,6 +46,10 @@
     "n_trials_declared": 18,
     "n_trials_effective": 18
    },
+   "n_trials_from": {
+    "path": "knowledge/studies/2026-12-15_eda_best-book/holdout_plan.md",
+    "quote": "Tier `novel` (the card's), **18 tests**"
+   },
    "from_source": {
     "sharpe": "number.candidate_sharpe_out"
    },
@@ -71,11 +75,15 @@
     "n_trials_declared": 5,
     "n_trials_effective": 5
    },
+   "n_trials_from": {
+    "path": "knowledge/studies/2026-12-16_ladder-r1-r2-r4/study.yaml",
+    "quote": "DSR 0.73 at five trials"
+   },
    "from_source": {
     "sharpe": "number.sharpe",
     "dsr": "knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder.json::dsr_chosen"
    },
-   "family_reason": "The rungs are allocators over five asset classes, so they belong with the platform's other books, whose ledger family is the manifest track etf_rotation. IDEA-096's card family is rates_curve, but that family tests curve signals: filed there, a book's own Sharpe would be read as a screen's p-value (0.03 to 0.05, the return of holding the assets, not skill) and would make the next curve test easier, not harder."
+   "family_reason": "The rungs are allocators over five asset classes, so they belong with the platform's other books, whose ledger family is the manifest track etf_rotation. IDEA-096's card family is rates_curve, but that family tests curve signals: a book has none. Left empty, the five would count as p = 1 and make the next curve test harder for runs that are not curve signals; with p-values made from their Sharpe ratios (0.03 to 0.05, the return of holding the assets, not skill), they would make it easier."
   },
   {
    "table": "experiment_ledger",
@@ -97,10 +105,14 @@
     "n_trials_declared": 5,
     "n_trials_effective": 5
    },
+   "n_trials_from": {
+    "path": "knowledge/studies/2026-12-16_ladder-r1-r2-r4/study.yaml",
+    "quote": "DSR 0.73 at five trials"
+   },
    "from_source": {
     "sharpe": "number.sharpe"
    },
-   "family_reason": "The rungs are allocators over five asset classes, so they belong with the platform's other books, whose ledger family is the manifest track etf_rotation. IDEA-096's card family is rates_curve, but that family tests curve signals: filed there, a book's own Sharpe would be read as a screen's p-value (0.03 to 0.05, the return of holding the assets, not skill) and would make the next curve test easier, not harder."
+   "family_reason": "The rungs are allocators over five asset classes, so they belong with the platform's other books, whose ledger family is the manifest track etf_rotation. IDEA-096's card family is rates_curve, but that family tests curve signals: a book has none. Left empty, the five would count as p = 1 and make the next curve test harder for runs that are not curve signals; with p-values made from their Sharpe ratios (0.03 to 0.05, the return of holding the assets, not skill), they would make it easier."
   },
   {
    "table": "experiment_ledger",
@@ -122,10 +134,14 @@
     "n_trials_declared": 5,
     "n_trials_effective": 5
    },
+   "n_trials_from": {
+    "path": "knowledge/studies/2026-12-16_ladder-r1-r2-r4/study.yaml",
+    "quote": "DSR 0.73 at five trials"
+   },
    "from_source": {
     "sharpe": "number.sharpe"
    },
-   "family_reason": "The rungs are allocators over five asset classes, so they belong with the platform's other books, whose ledger family is the manifest track etf_rotation. IDEA-096's card family is rates_curve, but that family tests curve signals: filed there, a book's own Sharpe would be read as a screen's p-value (0.03 to 0.05, the return of holding the assets, not skill) and would make the next curve test easier, not harder."
+   "family_reason": "The rungs are allocators over five asset classes, so they belong with the platform's other books, whose ledger family is the manifest track etf_rotation. IDEA-096's card family is rates_curve, but that family tests curve signals: a book has none. Left empty, the five would count as p = 1 and make the next curve test harder for runs that are not curve signals; with p-values made from their Sharpe ratios (0.03 to 0.05, the return of holding the assets, not skill), they would make it easier."
   },
   {
    "table": "experiment_ledger",
@@ -147,10 +163,14 @@
     "n_trials_declared": 5,
     "n_trials_effective": 5
    },
+   "n_trials_from": {
+    "path": "knowledge/studies/2026-12-16_ladder-r1-r2-r4/study.yaml",
+    "quote": "DSR 0.73 at five trials"
+   },
    "from_source": {
     "sharpe": "number.sharpe"
    },
-   "family_reason": "The rungs are allocators over five asset classes, so they belong with the platform's other books, whose ledger family is the manifest track etf_rotation. IDEA-096's card family is rates_curve, but that family tests curve signals: filed there, a book's own Sharpe would be read as a screen's p-value (0.03 to 0.05, the return of holding the assets, not skill) and would make the next curve test easier, not harder."
+   "family_reason": "The rungs are allocators over five asset classes, so they belong with the platform's other books, whose ledger family is the manifest track etf_rotation. IDEA-096's card family is rates_curve, but that family tests curve signals: a book has none. Left empty, the five would count as p = 1 and make the next curve test harder for runs that are not curve signals; with p-values made from their Sharpe ratios (0.03 to 0.05, the return of holding the assets, not skill), they would make it easier."
   },
   {
    "table": "experiment_ledger",
@@ -172,10 +192,14 @@
     "n_trials_declared": 5,
     "n_trials_effective": 5
    },
+   "n_trials_from": {
+    "path": "knowledge/studies/2026-12-16_ladder-r1-r2-r4/study.yaml",
+    "quote": "DSR 0.73 at five trials"
+   },
    "from_source": {
     "sharpe": "number.sharpe"
    },
-   "family_reason": "The rungs are allocators over five asset classes, so they belong with the platform's other books, whose ledger family is the manifest track etf_rotation. IDEA-096's card family is rates_curve, but that family tests curve signals: filed there, a book's own Sharpe would be read as a screen's p-value (0.03 to 0.05, the return of holding the assets, not skill) and would make the next curve test easier, not harder."
+   "family_reason": "The rungs are allocators over five asset classes, so they belong with the platform's other books, whose ledger family is the manifest track etf_rotation. IDEA-096's card family is rates_curve, but that family tests curve signals: a book has none. Left empty, the five would count as p = 1 and make the next curve test harder for runs that are not curve signals; with p-values made from their Sharpe ratios (0.03 to 0.05, the return of holding the assets, not skill), they would make it easier."
   }
  ]
 }
