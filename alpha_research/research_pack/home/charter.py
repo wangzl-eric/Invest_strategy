@@ -237,3 +237,32 @@ def _stamp_charter(root: Path, ids: List[str]) -> List[str]:
         text = new
     path.write_text(text, encoding="utf-8")
     return changed
+
+
+def reason_problems(text: str) -> List[str]:
+    """``card_reasons_zh.yaml``: each entry has ``zh`` and ``of``; ``rule`` (stopped | mentions) needs a written ``why``."""
+    import yaml
+
+    from alpha_research.research_pack.home import pipeline
+
+    try:
+        data = yaml.safe_load(text) or {}
+    except yaml.YAMLError as e:
+        return [f"card_reasons_zh.yaml: not valid YAML ({str(e).splitlines()[0]})"]
+    out = []
+    for cid, e in data.items():
+        if (
+            not isinstance(e, dict)
+            or not {"zh", "of"} <= set(e)
+            or set(e) - {"zh", "of", "rule", "why"}
+        ):
+            out.append(f"{cid}: needs zh and of, and optionally rule and why")
+        elif "rule" in e and (
+            e["rule"] not in pipeline.RULE_MARKS or not str(e.get("why") or "").strip()
+        ):
+            out.append(
+                f"{cid}: rule must be one of {list(pipeline.RULE_MARKS)} and needs a written why"
+            )
+        elif "why" in e and "rule" not in e:
+            out.append(f"{cid}: why without a rule")
+    return out

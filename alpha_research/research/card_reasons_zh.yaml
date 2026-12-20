@@ -1,6 +1,8 @@
 # 2026-12-20: created by Claude (researcher spare-1, goal G191). One Chinese line on why a card stands where it stands, for the
 # research home page. `of` is the fingerprint of the English record it sums up (the EDA's reason, the lead's decision, the
 # screen line or the triage line). When that record changes, the page drops the Chinese line and shows the record itself.
+# `rule: mentions` marks a card whose reason only mentions the abolished pass-chance line (DX165) so the page says so; `why` is
+# the written reason that card is on the list. Cards the text rule marks alone need no entry.
 # The record is the authority. `python -m alpha_research.research_pack home check` lists the lines that no longer match.
 IDEA-001:
   zh: '三次都没过。股债相关性对之后的收益没有预测力（相关系数 -0.001，t -0.02），也输给等权、按波动倒数和动量三条基准。'
@@ -128,15 +130,21 @@ IDEA-064:
 IDEA-065:
   zh: '描述性的几环都成立，但 8 个品种里只有 6 个能打分，检出概率低于 0.20 的线；只适合作研究输入。'
   of: 'cba2548bbc'
+  rule: mentions
+  why: 'the card was stopped by the pass-chance line and by a second reason (only 6 of 8 markets can be scored)'
 IDEA-066:
   zh: '方向和想法一致：熊市月份动量失效。但证据只有两段熊市（2002 到 2003、2008 到 2010），检出概率约 0.2 到 0.45，还是高估的。'
   of: '13d3fefc56'
+  rule: mentions
+  why: 'the card closed on thin evidence (two bear markets) as well as on a detection chance; the line is only mentioned'
 IDEA-067:
   zh: '加上 7 个洲际交易所品种，独立的下注数（9.95）仍然不够，通过概率 0.175，低于 0.20 的线；按当时另一套规则只有 0.075。'
   of: '1e629daf95'
 IDEA-068:
   zh: '计划写好了，没有跑。检出概率取决于怎么理解筛选的基准规则，等主管决定跑不跑。'
   of: 'fa5bfb3ab6'
+  rule: mentions
+  why: 'the reason waits on a detection chance and how to read the screen benchmark rule; the chance rule is abolished'
 IDEA-069:
   zh: '初筛时主管关闭（2026-12-02），没有做试验：当时算出的通过概率约 0.04，低于 0.10 的线；家族和门槛是负责人的问题。'
   of: '5c8547cd39'
@@ -161,6 +169,8 @@ IDEA-075:
 IDEA-076:
   zh: '到期周成交确实多 6%，但波动没有明显下降；效应太小，检出概率只有 0.13，自身成本也超过预期收益。'
   of: '282979e37c'
+  rule: mentions
+  why: 'the card failed on the evidence (volume up 6% but no volatility drop, cost above the expected return); the chance is only mentioned'
 IDEA-077:
   zh: '链条没有一环成立：月末资金利率只高 1.5 个基点（t 1.09），成交没有增加。没有花掉查看次数。'
   of: '2affe31414'
@@ -182,6 +192,8 @@ IDEA-083:
 IDEA-084:
   zh: '排名里 56% 只是各行业固定的买入水平，通过概率 17.5%，低于当时 20% 的线。不做第二次。'
   of: '354cf20a3d'
+  rule: mentions
+  why: 'the card failed on the evidence (56% of the rank was a fixed sector level) as well as on a pass chance; the line is only mentioned'
 IDEA-085:
   zh: '组合最差的月份里，只有 14% 是急跌，43% 是慢熊，认沽对付错了下跌；同样波动下还不如直接减仓（最大回撤 -20.8% 对 -18.2%）。'
   of: 'e3fc743083'
@@ -191,9 +203,13 @@ IDEA-086:
 IDEA-087:
   zh: '趋势规则漏掉的三次急跌，按波动减仓也来不及，到底部或之后才减到一半；检出概率 0.104。急跌这条线已经从三个方向失败。'
   of: '8eb902317e'
+  rule: mentions
+  why: 'the card failed on the evidence (three sharp falls, the vol-targeted cut too late); the chance is only mentioned'
 IDEA-088:
   zh: '八个指标里，没有一个能在多数下跌之前同时早于现货和 VIX 警报，和随机平移的警报差不多；检出概率 0.023。'
   of: 'e0dbad201b'
+  rule: mentions
+  why: 'the card failed on the evidence (no indicator leads the alarms, like shifted alarms); the chance is only mentioned'
 IDEA-089:
   zh: '除了 2020 年 3 月，这条规则是亏钱的，净收益全靠那一次。'
   of: '3c8a406055'
@@ -213,7 +229,7 @@ IDEA-095:
   zh: '三种更大的股票仓位，夏普和卡玛（年化收益除以最大回撤）都没能同时超过原来的底仓；止损规则也没达到能赚钱的准确率（56%，需要 65%）。'
   of: '716fed8535'
 IDEA-096:
-  zh: 'R0（每本账各用自己的仓位和规则，不拟合权重）把记录里的两本底仓还原到每天 R² 0.992 和 0.983，都过了事先定的 0.95；链条在训练年里成立，只有利率上升那一环训练年里看不到。建议写设定：下一步是按计划第 5 节的阶梯逐级做成计数的试验，什么时候开始由主管定。'
+  zh: 'R0（每本账各用自己的仓位和规则，不拟合权重）把记录里的两本底仓还原到每天 R² 0.992 和 0.983，都过了事先定的 0.95；链条在训练年里成立，只有利率上升那一环训练年里看不到。EDA 建议写设定。卡片写的下一步“做阶梯”已经做过：G144 在 2026-12-16 把阶梯 R1 到 R5 在训练年里跑完（PR 322），没有一级被提升。下一步由主管定。'
   of: '3a5efb5062'
 IDEA-097:
   zh: '政策那一环成立，但“6 个月动量”这一环不成立。改进后的想法是 IDEA-099：降息阶段才做陡。'

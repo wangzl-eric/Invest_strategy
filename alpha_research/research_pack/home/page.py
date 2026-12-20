@@ -181,14 +181,25 @@ def _fold(key: str, title: str, body: str, open_: bool = False) -> str:
 
 # ---------------------------------------------------------------------------- sections
 def _off_ledger(v: "state.View") -> str:
-    """The runs a card records as trials that the signal ledger does not hold, counted in the tables beside it."""
-    if not v.card_runs:
-        return ""
-    each = "；".join(
-        f"{t.card} {t.date[5:]} {'失败' if t.verdict == 'FAIL' else '通过'}"
-        for t in sorted(v.card_runs, key=lambda t: t.date)
-    )
-    return f"表里还算上了 {len(v.card_runs)} 次只记在卡片上、账本里没有的试验（研究文件夹里的一次性检验）：{each}。"
+    """Runs the signal ledger does not hold: the ones a card records (counted in the tables) and the lead's list of runs
+    recorded nowhere (never counted; the weekly counts are low by exactly those)."""
+    parts = []
+    if v.card_runs:
+        each = "；".join(
+            f"{t.card} {t.date[5:]} {'失败' if t.verdict == 'FAIL' else '通过'}"
+            for t in sorted(v.card_runs, key=lambda t: t.date)
+        )
+        parts.append(f"表里算上了 {len(v.card_runs)} 次只记在卡片上、账本里没有的试验（研究文件夹里的一次性检验）：{each}。")
+    for u in v.unrecorded:
+        card, day = u.get("card", ""), str(u.get("date", ""))[5:]
+        parts.append(
+            f"已知还有 {u['runs']} 次试验账本和卡片都没有记，表里没有算它们：{card} {u.get('what_zh') or u.get('what', '')}"
+            f"（PR {u.get('pr', '?')}，{day}，研究日志里标为试验）。"
+        )
+    if v.unrecorded:
+        n = sum(int(u["runs"]) for u in v.unrecorded)
+        parts.append(f"所以每周的试验数至少低了这 {n} 次，记录补好（主管在安排）以前就是这样。")
+    return "".join(parts)
 
 
 def waits(rows: Sequence[pipeline.Row]) -> List[pipeline.Row]:
@@ -295,10 +306,15 @@ def _ask(v: state.View) -> str:
 
 def _old_rule(row: pipeline.Row) -> str:
     """DX165: a reason that quotes the abolished pass-chance line is marked as history, with today's state beside it."""
+    tag = (
+        f'<span class="tag" title="{esc(row.rule_why)}">历史</span>'
+        if row.rule_why
+        else '<span class="tag">历史</span>'
+    )
     if row.old_rule == "stopped":
-        return f'<span class="tag">历史</span> 曾因事前通过率被停，该规则已于 {pipeline.CHANCE_ABOLISHED} 取消（DX165）。当时的记录：'
+        return f"{tag} 曾因事前通过率被停，该规则已于 {pipeline.CHANCE_ABOLISHED} 取消（DX165）。当时的记录："
     if row.old_rule == "mentions":
-        return f'<span class="tag">历史</span> 下面提到的事前通过率线已于 {pipeline.CHANCE_ABOLISHED} 取消（DX165），只是当时的记录：'
+        return f"{tag} 下面提到的事前通过率线已于 {pipeline.CHANCE_ABOLISHED} 取消（DX165），只是当时的记录："
     return ""
 
 

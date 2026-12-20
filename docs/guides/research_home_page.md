@@ -56,7 +56,15 @@ the weekly trial tables with a note; it does not close the card by itself.
 
 **The pass-chance line is abolished (DX165, 2026-12-21).** A reason that quotes a pass or detection chance and its line is
 marked as history ("曾因事前通过率被停，该规则已于 2026-12-21 取消"), and the card's current state is the one its other
-records give. A parenthesis that only carries the number is dropped.
+records give. A parenthesis that only carries the number is dropped. The text cannot tell a card stopped by the chance
+from one that failed on the evidence and only mentions it, so a card marks itself in `card_reasons_zh.yaml`
+(`rule: mentions` and a written `why`); the page then says "下面提到的事前通过率线已取消" and drops the mark when the English
+record changes. `home check` validates the keys.
+
+**Runs known and recorded nowhere.** `alpha_research/research/known_runs_not_recorded.yaml` is a note the lead's records
+list writes: runs made as counted trials that neither the signal ledger nor the card holds (G144's five ladder runs, PR
+322). The page prints it under table 1 and never adds those runs to a count, so the weekly trial counts are low by exactly
+them until the records are fixed; a test checks the listed number against the log it cites. Delete an entry when fixed.
 
 Every held or done card shows its reason. The reason is quoted from a record. A card that still lacks an input (its last
 `blocked by:` line, unless that line says none or names a gate) shows it under the reason. `card_reasons_zh.yaml` holds a Chinese line

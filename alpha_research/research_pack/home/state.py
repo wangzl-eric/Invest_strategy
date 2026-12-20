@@ -25,7 +25,8 @@ from alpha_research.research_pack.home import (
 from alpha_research.research_pack.home.gitsrc import SGT, Commit, GitSource
 
 CARD_REASONS_ZH = "alpha_research/research/card_reasons_zh.yaml"
-OURS = (charter.ZH, charter.CARDS_ZH, CARD_REASONS_ZH)
+KNOWN_RUNS = "alpha_research/research/known_runs_not_recorded.yaml"
+OURS = (charter.ZH, charter.CARDS_ZH, CARD_REASONS_ZH, KNOWN_RUNS)
 PACKAGE_ROOT = Path(__file__).resolve().parents[3]
 QUEUE_OLD = timedelta(hours=24)
 WEEKS = 6
@@ -79,6 +80,9 @@ class View:
     pr_weeks: List[Dict]
     ledger_weeks: List[Dict]
     card_runs: List[Any]  # trials only a card records (not in the signal ledger)
+    unrecorded: List[
+        Dict[str, Any]
+    ]  # runs known and recorded nowhere, written by the lead's list; never counted
     themes: List[Dict]
     sources: List[Source] = field(default_factory=list)
 
@@ -88,6 +92,18 @@ class View:
             key=lambda r: (r.date, r.id),
             reverse=True,
         )
+
+
+def _unrecorded(text: str) -> List[Dict[str, Any]]:
+    try:
+        data = yaml.safe_load(text)
+    except yaml.YAMLError:
+        return []
+    return (
+        [d for d in data if isinstance(d, dict) and d.get("runs")]
+        if isinstance(data, list)
+        else []
+    )
 
 
 def _dict(text: str) -> dict:
@@ -264,6 +280,7 @@ class Home:
             pr_weeks=effort.by_week(prs, mondays),
             ledger_weeks=effort.ledger_by_week(ledger, mondays, runs),
             card_runs=runs,
+            unrecorded=_unrecorded(repo.files.get(KNOWN_RUNS, "")),
             themes=_themes(f, rows),
         )
         out.sources = self._sources(out, db_problem)

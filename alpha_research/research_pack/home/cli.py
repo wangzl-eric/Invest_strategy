@@ -68,6 +68,7 @@ def _check() -> int:
     ids = {k: v[0] for k, v in pipeline.cards(read(pipeline.IDEAS)).items()}
     bad = charter.problems(read(charter.CHARTER), read(charter.ZH))
     bad += charter.card_problems(ids, read(charter.CARDS_ZH))
+    bad += charter.reason_problems(read("alpha_research/research/card_reasons_zh.yaml"))
     for p in bad:
         print("FAIL", p)
     print(f"{'FAIL' if bad else 'OK'}: {len(bad)} problem(s)")

@@ -1,0 +1,14 @@
+# 2026-12-21: created by Claude (researcher spare-1, goal G191/G196). Runs that are known to have been made as counted trials
+# and that neither the signal ledger nor the card records. The research home page prints this list under its trial table and
+# does NOT add these runs to any count, so the weekly trial counts are low by exactly these runs until the lead has the
+# records fixed (then delete the entry). Only the lead decides what a trial is; this list is a note, not a count.
+# Written from: spare-4's independent check (PR 379, 2026-12-21) and the lead's message of the same day.
+- id: G144-ladder-IDEA-096
+  card: IDEA-096
+  pr: 322
+  date: 2026-12-16
+  runs: 5
+  what_zh: "阶梯 R1 到 R5，在训练年里跑，G144，没有一级被提升"
+  what: "R1 to R5 of IDEA-096's ladder on training years (G144), none promoted"
+  source: knowledge/studies/2026-12-16_ladder-r1-r2-r4/sandbox_log.jsonl
+  source_marks: "five runs marked trial: true (R1, R2, R3, R4, R5)"

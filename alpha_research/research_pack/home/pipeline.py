@@ -145,6 +145,7 @@ class Row:
     reason_zh: str = ""  # its Chinese summary, '' when none is on file or the record has changed since
     reason_from: str = ""  # the record the reason is quoted from
     blocked: str = ""  # what the card still lacks: its own last `blocked by:` line, unless that says none
+    rule_why: str = ""  # the written reason a card is marked in card_reasons_zh.yaml
     old_rule: str = ""  # DX165: "stopped" or "mentions" when the shown reason quotes the abolished pass-chance line
     date: str = ""
     theme: str = ""
@@ -310,8 +311,17 @@ def strip_chance(text: str) -> str:
     return _CHANCE_PAREN.sub("", text) if chance(text) else text
 
 
-def old_rule(row: "Row") -> str:
-    """'' | 'stopped' (a closed or held card whose reason is the old line) | 'mentions' (it still quotes it)."""
+RULE_MARKS = ("stopped", "mentions")
+
+
+def old_rule(row: "Row", written: str = "") -> str:
+    """'' | 'stopped' (a closed or held card whose reason is the old line) | 'mentions' (it still quotes it).
+
+    ``written`` is the mark the card carries in ``card_reasons_zh.yaml`` (``rule:``), which wins: the text cannot tell a
+    card stopped by the chance from one that failed on the evidence and only mentions it.
+    """
+    if written in RULE_MARKS:
+        return written
     shown = row.reason_zh or strip_chance(row.reason)
     if not chance(shown):
         return ""
@@ -500,7 +510,11 @@ def build(
             row.reason_zh = ""
             row.reason = f"队列里正在做（{'、'.join(row.goals)}）；此前：{row.verdict}"
             row.reason_from, row.bucket = "队列文件", "active"
-        row.old_rule = old_rule(row)
+        written = (
+            told.get("rule", "") if told.get("of") == fingerprint(row.reason) else ""
+        )
+        row.old_rule = old_rule(row, str(written))
+        row.rule_why = str(told.get("why", "")) if written else ""
         row.blocked = (
             _blocked(text, row.reason) if row.bucket in ("active", "done") else ""
         )

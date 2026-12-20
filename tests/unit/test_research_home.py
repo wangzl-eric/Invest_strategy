@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import yaml
 
 from alpha_research.research_pack.__main__ import main as cli
 from alpha_research.research_pack.home import (
@@ -1037,3 +1038,88 @@ def test_a_pr_for_another_card_that_edited_this_one_says_so(home):
         if "IDEA-202 的工作" in x
     ]
     assert notes
+
+
+# ------------------------------------------------------------------ G198 follow-up: written marks, unrecorded runs
+def _told(row, **extra):
+    return {row.id: {"zh": "x", "of": pipeline.fingerprint(row.reason), **extra}}
+
+
+def test_a_written_mark_wins_over_the_text_and_goes_stale_with_the_record():
+    files = {**FILES}
+    files[pipeline.IDEAS] = files[pipeline.IDEAS].replace(
+        "**closed at triage, no trial** · blocked by: none (power)",
+        "**closed at triage, no trial: pass probability about 0.04** · blocked by: none",
+    )
+    row = rebuilt(files)["204"]
+    assert row.old_rule == "stopped"  # the text alone says it was stopped by the chance
+    told = _told(row, rule="mentions", why="it failed on the evidence")
+    marked = rebuilt(files, told=told)["204"]
+    assert (
+        marked.old_rule == "mentions" and marked.rule_why == "it failed on the evidence"
+    )
+    shown = page._why(marked)
+    assert "下面提到的事前通过率线已于 2026-12-21 取消" in shown and "曾因事前通过率被停" not in shown
+    assert 'title="it failed on the evidence"' in shown
+    stale = {"IDEA-204": {**told["IDEA-204"], "of": "0000000000"}}
+    assert (
+        rebuilt(files, told=stale)["204"].old_rule == "stopped"
+    )  # the record changed: the written mark is dropped
+
+
+def test_a_card_whose_text_has_no_number_can_still_be_marked():
+    files = {**FILES}
+    files[pipeline.IDEAS] = files[pipeline.IDEAS].replace(
+        "**closed at triage, no trial** · blocked by: none (power)",
+        "**closed at triage, no trial: the detection depends on the rule** · blocked by: none",
+    )
+    row = rebuilt(files)["204"]
+    assert row.old_rule == ""
+    marked = rebuilt(files, told=_told(row, rule="mentions", why="w"))["204"]
+    assert marked.old_rule == "mentions"
+
+
+def test_the_card_reasons_file_is_checked_for_its_marks():
+    ok = "IDEA-1:\n  zh: a\n  of: b\n  rule: mentions\n  why: because\n"
+    assert charter.reason_problems(ok) == []
+    assert charter.reason_problems(ok.replace("because", "''"))
+    assert charter.reason_problems(ok.replace("mentions", "gone"))
+    assert charter.reason_problems("IDEA-1:\n  zh: a\n  of: b\n  why: orphan\n")
+    assert charter.reason_problems("IDEA-1:\n  zh: a\n")
+    assert charter.reason_problems("IDEA-1: [unclosed")
+
+
+def test_the_real_marks_are_the_six_cards_and_068_with_a_reason_each():
+    text = (Path(state.PACKAGE_ROOT) / state.CARD_REASONS_ZH).read_text(
+        encoding="utf-8"
+    )
+    assert charter.reason_problems(text) == []
+    data = yaml.safe_load(text)
+    marked = {k for k, v in data.items() if v.get("rule")}
+    assert marked == {
+        f"IDEA-{n}" for n in ("065", "066", "068", "076", "084", "087", "088")
+    }
+    assert all(data[k]["rule"] == "mentions" and data[k]["why"].strip() for k in marked)
+
+
+def test_runs_known_and_recorded_nowhere_are_listed_and_never_counted(home):
+    v = home.view(NOW)
+    assert [u["runs"] for u in v.unrecorded] == [5] and v.unrecorded[0][
+        "card"
+    ] == "IDEA-096"
+    text = page.fragment(v, page.Links())
+    assert "已知还有 5 次试验账本和卡片都没有记，表里没有算它们" in text
+    assert "所以每周的试验数至少低了这 5 次" in text and "PR 322" in text
+    assert v.ledger_weeks[0]["trials"] == 2  # the five are in no count
+
+
+def test_the_known_unrecorded_list_matches_the_log_it_cites():
+    root = Path(state.PACKAGE_ROOT)
+    listed = yaml.safe_load((root / state.KNOWN_RUNS).read_text(encoding="utf-8"))
+    for u in listed:
+        log = [
+            json.loads(x)
+            for x in (root / u["source"]).read_text(encoding="utf-8").splitlines()
+            if x.strip()
+        ]
+        assert sum(1 for r in log if r.get("trial") is True) == u["runs"], u["id"]
