@@ -100,7 +100,7 @@ and what you found, with file:line where it helps.
    - **One line, in these words:** `Economically supported: yes` or `Economically supported: no`,
      followed by the reason: would an informed sceptic, who knows the literature and has seen no
      result of ours, say someone has a reason to keep paying for this? `no` is a hold. The CLI
-     refuses a finding without this line, and a `no` that is not a hold.
+     refuses a finding without this line or without a reason after it, and a `no` that is not a hold.
    - Judge the reasoning, not the size. A missing paper is not a hold, and neither is a small
      expected effect. If trading costs plainly exceed what the named payer could pay, that is an
      economic argument: say it.

@@ -65,6 +65,10 @@ CHECKLIST = tuple(
     "economic_case" if item == "prior_power" else item for item in CHECKLIST_V2
 )
 _SUPPORTED = re.compile(r"\bEconomically supported: (yes|no)\b", re.I)
+_REASON_MIN = 10  # letters after the answer; only tells a reason from none at all
+# From the decision on, a check under an older schema (no economic case) clears nothing.
+# The recorded ones were written before it (the last on 2026-12-10).
+ECONOMIC_CASE_SINCE = datetime(2026, 12, 20, 16, 0, tzinfo=timezone.utc)  # 12-21 SGT
 
 
 def checklist_for(schema_version: int) -> tuple:
@@ -109,6 +113,12 @@ class Finding(BaseModel):
             raise ValueError(
                 "economic_case answers one line: 'Economically supported: yes' or "
                 "'Economically supported: no', with the reason (DX165)"
+            )
+        reason = self.detail[_SUPPORTED.search(self.detail).end() :]  # type: ignore[union-attr]
+        if len(re.findall(r"\w", reason)) < _REASON_MIN:
+            raise ValueError(
+                "economic_case gives the reason after its answer: who has a reason to "
+                "keep paying, or why nobody has (DX165)"
             )
         if answers == {"no"} and self.result != "hold":
             raise ValueError("'Economically supported: no' is a hold (DX165)")
@@ -239,6 +249,17 @@ def load_precheck(path: Union[str, Path]) -> Precheck:
 # ---------------------------------------------------------------------------
 
 
+def _before_economic_case(checked_at: str) -> bool:
+    """True for a check made before DX165. A date that cannot be read is not before it."""
+    try:
+        when = datetime.fromisoformat(checked_at.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return when < ECONOMIC_CASE_SINCE
+
+
 def require_clear(
     spec: Any,
     *,
@@ -265,6 +286,12 @@ def require_clear(
         raise PrecheckRefused(
             f"{name}: the pre-check is on hold ({reasons}). The trial is not spent; a "
             "corrected spec is a new spec and needs its own pre-check"
+        )
+    if pc.schema_version < 3 and not _before_economic_case(pc.checked_at):
+        raise PrecheckRefused(
+            f"{name}: the pre-check has schema {pc.schema_version}, without the economic "
+            f"case, and is dated {pc.checked_at or '-'}; since DX165 (2026-12-21) a check "
+            "answers it. Write a new one"
         )
     if pc.spec_hash != ident["spec_hash"]:
         raise PrecheckRefused(

@@ -288,7 +288,15 @@ def test_each_schema_keeps_its_own_checklist():
             "schema_version": version,
             "findings": _all_ok(items),
         }
-        assert type(pc).model_validate(old).status == "clear"
+        before = type(pc).model_validate(
+            {**old, "checked_at": "2026-12-10T21:23:14+00:00"}
+        )
+        assert require_clear(m, precheck=before) is before
+        # a new check cannot be marked with an old schema to skip the economic case
+        for late in ("2026-12-21T00:00:00+08:00", "2027-01-05T09:00:00Z", "", "soon"):
+            new = type(pc).model_validate({**old, "checked_at": late})
+            with pytest.raises(PrecheckRefused, match="without the economic case"):
+                require_clear(m, precheck=new)
     for item in ("eda", "economic_case"):
         with pytest.raises(ValueError, match=item):
             make_precheck(m, [f for f in _all_ok() if f["item"] != item], **kw)
@@ -314,6 +322,16 @@ def test_the_economic_case_is_answered_in_one_line_and_no_is_a_hold(
     ):
         with pytest.raises(ValueError, match="answers one line"):
             make_precheck(m, found(detail), **kw)
+    for bare in (
+        "Economically supported: yes",
+        "Economically supported: yes.",
+        "The chain is written and says who pays. Economically supported: yes, ok",
+        "Economically supported: no",
+    ):
+        with pytest.raises(ValueError, match="gives the reason after its answer"):
+            make_precheck(m, found(bare, "hold" if "no" in bare[-3:] else "ok"), **kw)
+    chinese = "Economically supported: yes，生产商必须锁价，一直付钱"
+    assert make_precheck(m, found(chinese), **kw).status == "clear"
     no = "Economically supported: no, nobody is named who would pay"
     with pytest.raises(ValueError, match="is a hold"):
         make_precheck(m, found(no), **kw)
