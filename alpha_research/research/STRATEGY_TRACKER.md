@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-20: RF-TEAM G180 (researcher session spare-4) — inventory of every research rule in force, first step of the one short charter (DX157); no rule changed
+# 2026-12-20: RF-TEAM G180 (researcher session spare-4) — inventory of every research rule in force and the draft charter METHODOLOGY.md (DX157, not in force); no rule changed
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 counted P7 looks (t 1.03 state 1, t -0.87 state 0) and failure review: narrow, no spec
@@ -4753,10 +4753,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 ### 2026-12-20 — RF-TEAM G180: inventory of the methodology rules (researcher session spare-4)
 - Why: the owner wants the methodology rebuilt as one short document instead of being appended to (DX157). This is the first step: one row per rule, with every place that states it, its decision, its status and what enforces it.
 - Result: 265 rules after merging duplicates; 234 live (188 in force, 46 contradicted by another current text or by code), 21 replaced, 10 unused. 103 live rules have no check. 92 are stated in three or more places. 26 contradictions would change what a result means, or who decides, if merged; they are put as 10 questions for the owner.
-- Proposal, options only: ten candidate principles, three sizes of document, a design for the length check. The new document is not written.
+- Proposal in the inventory, options only: ten candidate principles, three sizes of document, a design for the length check.
 - No rule, gate, config or definition was changed; no data was read and no trial was run.
-- Files: `docs/plans/2026-12-20_methodology_inventory.md`, `docs/plans/2026-12-20_methodology_inventory.csv`, this tracker.
-- Status: COMPLETE (inventory); the draft document waits for the lead and the owner.
+- Part 2, same day: the draft charter `alpha_research/research/METHODOLOGY.md`, a new file that is **not in force**. 10 principles
+  (each with its reason and one case from our record), 18 definitions, 27 stage lines, 3,675 words; the first pass had 107 stage
+  lines. Every threshold is a pointer to `factory_config.yaml`; nine values have no config key and are named, not written.
+- Where the 234 live rules went (`docs/plans/2026-12-20_methodology_mapping.csv`, one row per inventory rule): 5 stated as a
+  principle, 40 in the glossary, 58 in stage lines, 38 "follows from a principle, not restated", 17 thresholds in the config only,
+  75 moved to how-to files, 1 ends at the switch-over. The 31 dead rows are marked dropped.
+- The ten owner questions stay open and are written as in force today; three carry the lead's proposal and wait for the owner.
+- Length check `scripts/check_methodology.py` with `tests/unit/test_methodology_check.py` (27 tests pass), not wired into
+  pre-commit; its limits are a proposal and the owner's to set.
+- Own adversarial pass: of ten live rules drawn at random, eight were found or follow in one step, one was half there (fixed),
+  one is missing (R028, the two-run cap on an EDA, which contradicts the philosophy; left for the lead). DX155 follows from P5 and
+  P4; DX156 needs the glossary for the line between re-splitting and resampling; DX157's replace-or-merge rule needs a stage line.
+- Files: `docs/plans/2026-12-20_methodology_inventory.md`, `docs/plans/2026-12-20_methodology_inventory.csv`,
+  `alpha_research/research/METHODOLOGY.md`, `docs/plans/2026-12-20_methodology_mapping.csv`,
+  `docs/plans/2026-12-20_methodology_reading.md` (the owner's reading page), `scripts/check_methodology.py`,
+  `tests/unit/test_methodology_check.py`, this tracker.
+- Status: COMPLETE (inventory and draft); the final text, the limits, the ten questions and the switch-over wait for the owner.
 
 ### 2026-12-20 — RF-TEAM G174: where can a hedge idea be confirmed? Inventory, power and options (researcher session spare-4)
 - Proposal for the owner, no trial, no spec, no gate change: `docs/plans/2026-12-20_hedge_idea_test_windows.md`.
