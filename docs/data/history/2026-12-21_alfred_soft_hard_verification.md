@@ -14,9 +14,14 @@ Nothing here reads a survey or an activity series against a return.
 3. **地区联储调查的 ALFRED 版本只从 2014–2016 年开始。** 之前的历史只有一个版本。不季调版此后从未修订，
    所以把它当作当时就是这个数是合理的假设，但 2014 年之前无法验证。这一点需要你同意。
 4. **ISM 和世界大型企业联合会（Conference Board）的调查不在 FRED 上。** 软数据这一侧用的是密歇根加三个地区联储调查。
-5. **密歇根在 ALFRED 里记的是密歇根自己公布终值的日子（月初后约 26 天），FRED 实际上架晚一个月**（应来源要求）：
-   11 月的值 ALFRED 记为 2026-11-20，FRED 在 2026-12-18 才更新。回测按 ALFRED 日期是对的（信息那天已公开），
-   实盘要从密歇根自己的发布取数。月中的初值不在 FRED 上。
+5. **密歇根在 ALFRED 里记的是密歇根自己公布终值的日子（月初后约 26 天），FRED 实际上架晚约一个月**（应来源要求）：
+   11 月的值 ALFRED 记为 2026-11-20，FRED 在 2026-12-18（密歇根下一次发布那天）才更新。**实盘数据源定为 FRED**，
+   所以回测和实盘读同一个时点：一个月的值在"ALFRED 日期 + 35 天"与"密歇根下一次发布日"两者中较晚的那天才算公开，
+   从当天或之后的第一个月末起使用（见 EDA 计划 §2d）。不用密歇根自己的发布，那是另一个数据源，需要单独核对。月中的初值不在 FRED 上。
+6. **签收的范围**（签收后可原文抄入签收限制登记表，PR #381）：频率只限月度；每个序列按其公布日读取，
+   实时起点见第 1 节表格"Real time from"列，之前的历史只作为某一版本里的历史读，数据读到 2025-09-30；
+   用途只限 IDEA-106 的 EDA 及其后的检验中按"首次公布"和"某日可见版本"读取，不得把最新修订值当作当时已知。
+   英文原句见第 5 节。
 
 | What | Kind | Made on (SGT) | Data to |
 |---|---|---|---|
@@ -109,10 +114,11 @@ Golden first prints, April 2020 (published value against the source's press rele
 Michigan's dates are the source's, not FRED's. FRED's notes say "At the request of the source, the data is
 delayed by 1 month", and FRED last updated the series on 2026-12-18 with November as its last month, yet ALFRED dates
 November's value 2026-11-20, the day the University of Michigan published its final November reading (vintage dates
-from FRED's API, 2026-12-21). So ALFRED records when the number became public, which is what a backtest needs; a live
-rule fed from FRED would see it about four weeks later. **The live source chosen is FRED** (one vendor, already
-checked), so the EDA plan (§2d) counts Michigan's value as public on the later of 35 days after its ALFRED date and Michigan's
-next release day, at the next month-end, not on Michigan's day. The
+from FRED's API, 2026-12-21). So ALFRED records when Michigan made the number public, not when FRED had it. **The live source chosen is FRED**
+(one vendor, already checked), so backtest and live rule read the same point in time: the EDA plan (§2d) counts
+Michigan's value as public on the later of 35 days after its ALFRED date and Michigan's next release day (the one
+FRED posting observed fell on Michigan's next release), from the first month-end on or after that day, never on Michigan's own
+day. Reading Michigan's own release would be a second source with its own check; it is not chosen. The
 April 2020 golden value confirms the date for one month (final 71.8, published by Michigan on 2020-04-24); earlier
 months could not be checked against Michigan's own calendar here.
 
@@ -162,10 +168,20 @@ lags. That is recorded here, not changed: a change to an existing lag is a separ
 
 Sign off `fred/macro/alfred_us/native` at WARN for IDEA-106's EDA, with these limits:
 
-- monthly data, read on each value's own ALFRED publication day; the hard side never from the latest vintage;
+- monthly data, each value read from the first month-end on or after the day it counts as public (EDA plan §2d: its ALFRED
+  publication day; for Michigan the later of that day + 35 and Michigan's next release, since FRED is the live source;
+  for the regional surveys before ALFRED's start, their own release calendars); the hard side never from the latest
+  vintage;
 - the regional surveys in their not seasonally adjusted versions; before their real-time start (2014-04 to 2016-02)
   their single vintage is taken as known at the time, which is unverifiable before ALFRED and rests on the fact that
   these versions have not been revised since;
 - UMCSENT from 1978 (monthly survey).
+
+The sign-off's limits in the words the sign-off limits register (PR #381) can copy, one sentence:
+
+> Monthly frequency only; read to 2025-09-30, each series from its real-time start in section 1 (earlier months only as
+> history inside a vintage); use limited to first-print and as-of reads of the stored vintages for IDEA-106's EDA and its
+> tests, never the latest revised values as if known at the time; the seasonally adjusted regional surveys only for the
+> revision audit.
 
 Open questions: none on the data. The lags in section 4 for the four existing series are a separate item for the lead.
