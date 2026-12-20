@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G180 (researcher session spare-4) — inventory of every research rule in force, first step of the one short charter (DX157); no rule changed
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 counted P7 looks (t 1.03 state 1, t -0.87 state 0) and failure review: narrow, no spec
@@ -4749,6 +4750,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G180: inventory of the methodology rules (researcher session spare-4)
+- Why: the owner wants the methodology rebuilt as one short document instead of being appended to (DX157). This is the first step: one row per rule, with every place that states it, its decision, its status and what enforces it.
+- Result: 265 rules after merging duplicates; 234 live (188 in force, 46 contradicted by another current text or by code), 21 replaced, 10 unused. 103 live rules have no check. 92 are stated in three or more places. 26 contradictions would change what a result means, or who decides, if merged; they are put as 10 questions for the owner.
+- Proposal, options only: ten candidate principles, three sizes of document, a design for the length check. The new document is not written.
+- No rule, gate, config or definition was changed; no data was read and no trial was run.
+- Files: `docs/plans/2026-12-20_methodology_inventory.md`, `docs/plans/2026-12-20_methodology_inventory.csv`, this tracker.
+- Status: COMPLETE (inventory); the draft document waits for the lead and the owner.
+
 ### 2026-12-20 — RF-TEAM G174: where can a hedge idea be confirmed? Inventory, power and options (researcher session spare-4)
 - Proposal for the owner, no trial, no spec, no gate change: `docs/plans/2026-12-20_hedge_idea_test_windows.md`.
 - Blind windows (names, dates and row counts only): US stocks 1926-1962, FX futures 1972-2009, commodity futures before 1993
