@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G201 (researcher session rf-team-g160-bond-state) — independent check of PR #381 (G198, sign-off limits): the eight entries are right; hold for five small holes in the refusal; no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
@@ -4829,6 +4830,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   day's volatility, as the prior's 0.04 is. The 0.0217 beside it is a rank correlation and is not comparable. 39% and 0.1% stand. The page builders now keep the lead's box.
 - Status: [COMPLETE; waits for the owner's answers]
 
+
+### 2026-12-21 — RF-TEAM G201: independent check of PR #381, the register of sign-off limits (researcher session rf-team-g160-bond-state)
+- Lead goal G201. All eight limits quote their ledger row exactly and say no more than it does; no recorded limit is missing (111 rows read). FRED's eight excluded codes are the right ones.
+- Hold for five small fixes: PR #309's study needs a waiver; a back-dated folder, an empty `frequency` and a dataset named under `source:` get past the check; adding the entry the EIA warning asks for breaks a test.
+- `cta_start` and `best-book` stay inside their limits, read from their code and text. No data read, no trial, no code changed.
+- Files: `docs/plans/2026-12-21_g201_check_g198.md` (new), this tracker
+- Status: COMPLETE (re-check after the author's fixes)
 
 ### 2026-12-21 — RF-TEAM G197: IDEA-105 read again inside the pysystemtrade sign-off (researcher session spare-4)
 - G163 and G178 used daily prices and data to 2011-05. The sign-off (DX120) allows weekly and monthly returns before 2010-06 only. Found by the researcher, decided by the lead: re-read, do not widen.
