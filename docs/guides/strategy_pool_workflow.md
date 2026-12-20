@@ -178,6 +178,34 @@ recorded screen refuses it, and its ledger row and p-value stay as recorded. How
 later research clock is a diagnostic, `python -m alpha_research.signals clock-rerun <spec>`: one
 `signal_diagnostics` row, outside every trial count and every Benjamini-Hochberg family.
 
+**A run that counted and never got its ledger row (G200).** A look or a book trial that ran outside `run_look`, the screen or
+the review is entered afterwards, never typed in by hand:
+
+```bash
+python -m alpha_research.signals ledger-late <entries.json>          # check and show, nothing written
+python -m alpha_research.signals ledger-late <entries.json> --write  # record: all rows or none
+```
+
+The entry names the run's committed record (PR, commit, path, run); the command reads every number from it. The commit must be on
+`origin/main`, and its full hash is stored. The row is marked
+`recorded_late`, carries the run's own time (`ran_at`) and source (`source_ref`), and keeps the moment of writing in
+`created_at`. Its identity is `log:` plus the hash of the record, since the run never had a spec hash. Recorded values do not
+move. A late row has no family-adjusted p. The command refuses:
+
+- a late screen, and any verdict of a book other than `FAIL`, `BASE` or `NOT_PROMOTED`, or one the record contradicts;
+- a run that has a row: the same record, the same `run_id`, or the same path, run and time after the log was written again;
+- a book without its Sharpe, or without a trial count and the file and sentence that state it (`n_trials_from`);
+- a look whose `p7_looks.json` cannot be written: the rows and that file are saved together or not at all.
+
+**What a late row counts for.** A look counts for later tests of its **family**. A book counts only for later reviews under the
+same **strategy name**; no code reads a book row's family. With G144's five rungs and G138's run in the ledger, a review named
+`modular_base_book_v2` starts at 6 trials and `best_book_v2` at 2. The same book under another name, such as `base_book_v2`,
+still starts at 1, so **its manifest must declare those runs** in `n_trials`.
+
+Each entry says why the run belongs to its family. A whole book goes with the books (`experiment_ledger`, the manifest track),
+never into a signal family: it has no p-value of its own, and one made from its Sharpe would measure the return of holding the
+assets. Format: `alpha_research/signals/late.py`; first use: `docs/plans/2026-12-21_g199_late_entries.json`.
+
 What a later set can change:
 
 | Kind | Key | Meaning |
