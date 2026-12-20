@@ -123,7 +123,7 @@ Decide a new case from the principles. Write a new rule only when no principle d
 
 ## Reporting (RE)
 
-- **RE-1** Every number says its kind (recorded run, re-read, new run, or design not run), when it was made and how far its data goes. *(DX122 · **no check**)*
+- **RE-1** Reports follow `alpha_research/research/REPORTING.md`. A draft: until it is in force, every number says its kind (recorded run, re-read, new run, or design not run), when it was made and how far its data goes. *(DX122, DX166 · **no check**)*
 
 ## Team process (TE)
 
@@ -134,5 +134,5 @@ Decide a new case from the principles. Write a new rule only when no principle d
 ## Not in this file
 
 - How-to steps live in the guides and skills, which point back here and state no rule of their own.
-- Report format (language, numbering, chart layout) belongs in a report-style guide. It serves the reader and changes no result.
+- Report format (language, numbering, chart layout) belongs in `alpha_research/research/REPORTING.md`. It serves the reader and changes no result.
 - Team routine (sessions, effort, usage, hand-over) belongs in a team handbook. It changes with the tools, not with the research.

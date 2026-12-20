@@ -149,3 +149,61 @@ def test_command_line(tmp_path, capsys):
     bad.write_text(page("- nothing"), encoding="utf-8")
     assert cm.main([str(bad)]) == 1
     assert "FAIL" in capsys.readouterr().out
+
+
+# --- the reporting charter (G194, DX166): the same check, its own limits, no definitions
+
+
+def reporting(text=None, **limits):
+    text = text or cm.REPORTING.read_text(encoding="utf-8")
+    return cm.check(text, CONFIG, limits={**cm.REPORTING_LIMITS, **limits})
+
+
+def test_the_reporting_draft_passes():
+    assert reporting() == []
+
+
+def test_a_reporting_page_needs_no_glossary_but_still_needs_principles_and_lines():
+    found = reporting("# T\n\n## Principles\n")
+    assert found == ["no principles found", "no stage lines found"]
+
+
+def test_one_more_reporting_line_is_refused():
+    text = cm.REPORTING.read_text(encoding="utf-8").replace(
+        "## EDA report (EA)",
+        "- **OP-11** One more rule. *(DX1 · **no check**)*\n\n## EDA report (EA)",
+    )
+    found = " | ".join(reporting(text))
+    assert "stage lines: 22, limit 21" in found
+    assert "lines without check: 12, limit 11" in found
+
+
+def test_a_reporting_principle_needs_its_case():
+    text = cm.REPORTING.read_text(encoding="utf-8").replace(
+        "*Case:* The parameter", "The parameter"
+    )
+    assert any(p.startswith("R1: needs a *Why:* line") for p in reporting(text))
+
+
+def test_every_inventoried_reporting_rule_has_a_place():
+    import csv
+
+    plans, text = ROOT / "docs/plans", cm.REPORTING.read_text(encoding="utf-8")
+    rows = {}
+    for name in ("inventory", "mapping"):
+        path = plans / f"2026-12-21_reporting_{name}.csv"
+        with path.open(encoding="utf-8", newline="") as f:
+            rows[name] = {r["id"]: r for r in csv.DictReader(f)}
+    assert set(rows["inventory"]) == set(rows["mapping"])
+    for row in rows["mapping"].values():
+        assert row["where"]
+        if row["goes_to"] == "line":
+            assert f"- **{row['where']}** " in text
+        if row["goes_to"] == "dropped":
+            assert row["detail"]
+
+
+def test_the_command_checks_both_charters(capsys):
+    assert cm.main([]) == 0
+    said = capsys.readouterr().out
+    assert "METHODOLOGY.md" in said and "REPORTING.md" in said

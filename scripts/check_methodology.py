@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Check the research methodology charter: short, sourced, and free of numbers (DX157).
+"""Check the two charters, research methodology (DX157) and reporting (DX166): short, sourced, free of numbers.
 
-``python3 scripts/check_methodology.py [FILE]`` exits 1 and prints one line per problem. It refuses:
+``python3 scripts/check_methodology.py [FILE ...]`` exits 1 and prints one line per problem; with no file it
+checks both. It refuses:
 
 - a file or a line over its length limit;
 - more principles, definitions, stage lines or lines without a check than the limits allow. The limits
@@ -18,7 +19,8 @@
 It cannot see a number written as a word, a rule restated elsewhere in other words, or whether a
 decision id exists.
 
-Draft of 2026-12-20 (G180). Not wired into ``.pre-commit-config.yaml``; LIMITS are the owner's to set.
+2026-12-20 (G180), 2026-12-21 the reporting charter (G194). Not wired into ``.pre-commit-config.yaml``; both sets
+of limits are the owner's to set.
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARTER = ROOT / "alpha_research/research/METHODOLOGY.md"
+REPORTING = ROOT / "alpha_research/research/REPORTING.md"
 CONFIG = ROOT / "alpha_research/research/factory/factory_config.yaml"
 
 # Owner-only. Proposed from the draft of 2026-12-20: counts at the draft's own, words with about 4% of slack.
@@ -42,8 +45,17 @@ LIMITS = {
     "stage_lines": 27,
     "lines_without_check": 13,
 }
+# The reporting charter: proposed from the draft of 2026-12-21 in the same way. It defines no terms of its own.
+REPORTING_LIMITS = {
+    "words": 2010,
+    "line_words": 80,
+    "principles": 7,
+    "definitions": 0,
+    "stage_lines": 21,
+    "lines_without_check": 11,
+}
 
-TRAILER = r"\*\((?P<source>[^·]+) · (?P<check>.+?)(?: · open: (?P<open>O\d+(?:, O\d+)*))?\)\*$"
+TRAILER = r"\*\((?P<source>[^·]+) · (?P<check>.+?)(?: · open: (?P<open>[OQ]\d+(?:, [OQ]\d+)*))?\)\*$"
 DEFINITION = re.compile(
     r"^- \*\*(?P<id>GL-\d+) [^*]+\.\*\* (?P<text>.+?) \*Example:\* .+? " + TRAILER
 )
@@ -51,13 +63,13 @@ STAGE_LINE = re.compile(
     r"^- \*\*(?P<id>(?P<stage>[A-Z]{2})-\d+)\*\* (?P<text>.+?) " + TRAILER
 )
 STAGE_HEAD = re.compile(r"^## .+ \((?P<code>[A-Z]{2})\)$")
-PRINCIPLE = re.compile(r"^\*\*(?P<id>P\d+)\. (?P<text>.+)\*\*$")
+PRINCIPLE = re.compile(r"^\*\*(?P<id>[PR]\d+)\. (?P<text>.+)\*\*$")
 SOURCE = re.compile(r"^(no decision row|D[A-Z]?\d+(, D[A-Z]?\d+)*)$")
 CJK = re.compile(r"[\u3400-\u9fff]")
 POINTER = re.compile(r"\[(cfg|no key): ([^\]]+)\]")
 MODULE = re.compile(r"python -m ([\w.]+)")
 # Names that hold digits without being a value: an idea, a decision, a principle, the benchmark.
-NAME = re.compile(r"\bIDEA-\d+\b|\bD[A-Z]?\d+\b|\bP\d+\b|\b60/40\b")
+NAME = re.compile(r"\bIDEA-\d+\b|\bD[A-Z]?\d+\b|\b[PR]\d+\b|\b60/40\b")
 
 
 def count_words(text: str) -> int:
@@ -217,22 +229,25 @@ def check(
                 f"{what}: {counts[name]}, limit {limits[name]}; replace or merge an old one"
             )
     for name in ("principles", "definitions", "stage_lines"):
-        if not counts[name]:
+        if limits[name] and not counts[name]:
             problems.append(f"no {name.replace('_', ' ')} found")
     return problems
 
 
 def main(argv: list[str]) -> int:
-    path = Path(argv[0]) if argv else CHARTER
     config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
-    problems = check(path.read_text(encoding="utf-8"), config)
-    for problem in problems:
-        print(f"FAIL  {problem}")
-    if not problems:
-        print(
-            f"OK    {path.name}: within its limits, every line sourced, every pointer live"
-        )
-    return 1 if problems else 0
+    found = False
+    for path in [Path(a) for a in argv] or [CHARTER, REPORTING]:
+        limits = REPORTING_LIMITS if path.name == REPORTING.name else LIMITS
+        problems = check(path.read_text(encoding="utf-8"), config, limits=limits)
+        for problem in problems:
+            print(f"FAIL  {path.name}: {problem}")
+        if not problems:
+            print(
+                f"OK    {path.name}: within its limits, every line sourced, every pointer live"
+            )
+        found = found or bool(problems)
+    return 1 if found else 0
 
 
 if __name__ == "__main__":

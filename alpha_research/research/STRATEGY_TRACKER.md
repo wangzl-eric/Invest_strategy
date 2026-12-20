@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G194 (researcher session spare-4) — inventory of every reporting rule and the draft reporting charter REPORTING.md (DX166, not in force); no rule, gate or result changed
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4757,6 +4758,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-21 — RF-TEAM G194: the reporting charter, draft (researcher session spare-4)
+- Inventory first, committed alone: 116 reporting rules, 113 in force, 64 without a check, 59 written only outside the repo, 8 contradicted, 3 superseded.
+- Draft `alpha_research/research/REPORTING.md`: 7 principles, 21 lines, 1,929 words. Not in force; the owner reads it first. Five questions (Q1 to Q5) are open.
+- The methodology charter's RE section is one line that points to it and keeps the earlier rule until the draft is in force.
+- `scripts/check_methodology.py` checks both charters, each with its own limits; proposed numbers, not wired into pre-commit.
+- Files: REPORTING.md, METHODOLOGY.md, `docs/plans/2026-12-21_reporting_{inventory.csv,inventory.md,mapping.csv,reading.md}`, the check and its tests.
+- Status: [IN PROGRESS] (waits for the owner's reading)
+
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
 - PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula
