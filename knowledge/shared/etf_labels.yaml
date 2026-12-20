@@ -1,0 +1,130 @@
+# Chinese labels and holdings sleeves of the ETFs the research uses (G139, 2026-12-16).
+# Read by knowledge.shared.book_chart: a chart shows "GLD 黄金", never a bare ticker or a bare "商品".
+# Covers every ticker in config/universe/core_etfs.yaml and config/universe/etf_lake.yaml (a unit test
+# checks), plus a few common ones (marked "extra"). Each label says what the fund holds, from the
+# fund's own description; the sleeve is one of equity, rates, inflation, credit, commodity, cash, other.
+# A ticker missing here is drawn under its code with a build warning.
+GLD: {label: 黄金, sleeve: commodity}                 # physical gold
+IAU: {label: 黄金, sleeve: commodity}                 # physical gold
+SLV: {label: 白银, sleeve: commodity}                 # physical silver
+PPLT: {label: 铂金, sleeve: commodity}                # physical platinum
+PALL: {label: 钯金, sleeve: commodity}                # physical palladium
+CPER: {label: 铜, sleeve: commodity}                  # COMEX copper futures
+USO: {label: 原油, sleeve: commodity}                 # WTI crude futures, near months
+USL: {label: 原油（12 个月合约）, sleeve: commodity}   # WTI crude futures, 12 consecutive months
+BNO: {label: 布伦特原油, sleeve: commodity}           # Brent crude futures
+DBO: {label: 原油（优化展期）, sleeve: commodity}       # WTI futures, roll chosen by curve
+UNG: {label: 天然气, sleeve: commodity}               # Henry Hub natural gas futures
+DBA: {label: 农产品, sleeve: commodity}               # agriculture futures basket
+CORN: {label: 玉米, sleeve: commodity}                # CBOT corn futures
+SOYB: {label: 大豆, sleeve: commodity}                # CBOT soybean futures
+WEAT: {label: 小麦, sleeve: commodity}                # CBOT wheat futures
+GSG: {label: 综合商品, sleeve: commodity}             # S&P GSCI, energy-heavy
+DBC: {label: 综合商品, sleeve: commodity}             # extra: DBIQ commodity basket
+PDBC: {label: 综合商品, sleeve: commodity}            # extra: same basket, no K-1
+SPY: {label: 标普 500, sleeve: equity}
+QQQ: {label: 纳斯达克 100, sleeve: equity}            # extra
+IWM: {label: 罗素 2000 小盘股, sleeve: equity}
+IJH: {label: 美股中盘, sleeve: equity}                # S&P MidCap 400
+RSP: {label: 标普 500 等权, sleeve: equity}
+QUAL: {label: 美股质量因子, sleeve: equity}
+USMV: {label: 美股最小波动, sleeve: equity}
+MTUM: {label: 美股动量因子, sleeve: equity}
+IWD: {label: 美股大盘价值, sleeve: equity}            # Russell 1000 Value
+IWN: {label: 美股小盘价值, sleeve: equity}            # Russell 2000 Value
+IWO: {label: 美股小盘成长, sleeve: equity}            # Russell 2000 Growth
+SCHD: {label: 美股高股息, sleeve: equity}
+EFA: {label: 发达市场股票（除美加）, sleeve: equity}   # MSCI EAFE
+EEM: {label: 新兴市场股票, sleeve: equity}
+VGK: {label: 欧洲股票, sleeve: equity}
+EWJ: {label: 日本股票, sleeve: equity}
+INDA: {label: 印度股票, sleeve: equity}
+FXI: {label: 中国大盘股（港股）, sleeve: equity}       # FTSE China 50, Hong Kong listings
+KWEB: {label: 中概互联网, sleeve: equity}
+EWT: {label: 台湾股票, sleeve: equity}
+EWY: {label: 韩国股票, sleeve: equity}
+EWZ: {label: 巴西股票, sleeve: equity}
+EWW: {label: 墨西哥股票, sleeve: equity}
+EWC: {label: 加拿大股票, sleeve: equity}
+EWU: {label: 英国股票, sleeve: equity}
+EWG: {label: 德国股票, sleeve: equity}
+EWQ: {label: 法国股票, sleeve: equity}
+EWL: {label: 瑞士股票, sleeve: equity}
+EWA: {label: 澳大利亚股票, sleeve: equity}
+EWH: {label: 香港股票, sleeve: equity}
+EZA: {label: 南非股票, sleeve: equity}
+EWS: {label: 新加坡股票, sleeve: equity}
+EWI: {label: 意大利股票, sleeve: equity}
+EWP: {label: 西班牙股票, sleeve: equity}
+ILF: {label: 拉美大盘股, sleeve: equity}
+AAXJ: {label: 亚洲股票（除日本）, sleeve: equity}
+VNM: {label: 越南股票, sleeve: equity}
+KSA: {label: 沙特股票, sleeve: equity}
+EIDO: {label: 印尼股票, sleeve: equity}
+XLK: {label: 科技板块, sleeve: equity}
+XLF: {label: 金融板块, sleeve: equity}
+XLE: {label: 能源板块, sleeve: equity}
+XLV: {label: 医疗板块, sleeve: equity}
+XLI: {label: 工业板块, sleeve: equity}
+XLY: {label: 可选消费板块, sleeve: equity}
+XLP: {label: 必需消费板块, sleeve: equity}
+XLU: {label: 公用事业板块, sleeve: equity}
+XLB: {label: 原材料板块, sleeve: equity}
+XLC: {label: 通信服务板块, sleeve: equity}
+XLRE: {label: 房地产板块, sleeve: equity}
+VOX: {label: 通信服务股, sleeve: equity}
+IYR: {label: 美国房地产股（REIT）, sleeve: equity}
+SMH: {label: 半导体股, sleeve: equity}
+IGV: {label: 软件股, sleeve: equity}
+FDN: {label: 互联网股, sleeve: equity}
+CIBR: {label: 网络安全股, sleeve: equity}
+SKYY: {label: 云计算股, sleeve: equity}
+BOTZ: {label: 机器人与人工智能股, sleeve: equity}
+KBE: {label: 银行股, sleeve: equity}
+KRE: {label: 地区银行股, sleeve: equity}
+KIE: {label: 保险股, sleeve: equity}
+XBI: {label: 生物科技股, sleeve: equity}
+IHI: {label: 医疗器械股, sleeve: equity}
+XHB: {label: 住宅建筑股, sleeve: equity}
+XRT: {label: 零售股, sleeve: equity}
+ITA: {label: 航空航天与国防股, sleeve: equity}
+IYT: {label: 运输股, sleeve: equity}
+XOP: {label: 油气勘探开采股, sleeve: equity}
+OIH: {label: 油服股, sleeve: equity}
+AMLP: {label: 中游能源（MLP）, sleeve: equity}
+GDX: {label: 金矿股, sleeve: equity}                  # miners are equity, not gold
+GDXJ: {label: 中小金矿股, sleeve: equity}
+SILJ: {label: 中小银矿股, sleeve: equity}
+COPX: {label: 铜矿股, sleeve: equity}
+XME: {label: 金属与采矿股, sleeve: equity}
+URA: {label: 铀与核能股, sleeve: equity}
+ICLN: {label: 清洁能源股, sleeve: equity}
+LIT: {label: 锂电池股, sleeve: equity}
+IGF: {label: 全球基础设施股, sleeve: equity}
+MOO: {label: 农业企业股, sleeve: equity}
+SHY: {label: 1–3 年美国国债, sleeve: rates}
+IEI: {label: 3–7 年美国国债, sleeve: rates}
+IEF: {label: 7–10 年美国国债, sleeve: rates}
+TLT: {label: 20 年以上美国国债, sleeve: rates}
+ZROZ: {label: 25 年以上零息国债, sleeve: rates}
+MBB: {label: 机构住房抵押债（MBS）, sleeve: rates}
+AGG: {label: 美国综合债, sleeve: rates}
+BWX: {label: 非美国债, sleeve: rates}                 # extra
+TIP: {label: 通胀保值国债, sleeve: inflation}
+SCHP: {label: 通胀保值国债, sleeve: inflation}        # extra
+VTIP: {label: 短期通胀保值国债, sleeve: inflation}    # extra
+LQD: {label: 投资级公司债, sleeve: credit}
+HYG: {label: 高收益债, sleeve: credit}
+JNK: {label: 高收益债, sleeve: credit}                # extra
+EMB: {label: 新兴市场美元主权债, sleeve: credit}
+EMLC: {label: 新兴市场本币国债, sleeve: credit}       # EM sovereign risk, local currency
+MUB: {label: 美国市政债, sleeve: credit}
+FLOT: {label: 浮动利率投资级债, sleeve: credit}
+BKLN: {label: 银行贷款（杠杆贷款）, sleeve: credit}
+CWB: {label: 可转债, sleeve: credit}
+PFF: {label: 优先股, sleeve: credit}
+BIL: {label: 1–3 个月国库券, sleeve: cash}
+SGOV: {label: 0–3 个月国库券, sleeve: cash}
+SHV: {label: 1 年内国债, sleeve: cash}                # extra
+DBMF: {label: 管理期货（趋势跟踪复制）, sleeve: other}
+KMLM: {label: 管理期货（KFA 趋势指数）, sleeve: other}

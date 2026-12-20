@@ -1,0 +1,29 @@
+id: 2026-12-16_eda_managed-futures
+date: 2026-12-16
+title: "EDA: IDEA-102 managed futures, volatility-scaled trend plus carry (CTA line)"
+question: "Does the IDEA-102 mechanism hold up in the data, link by link?"
+status: complete
+kind: eda
+card: IDEA-102
+data_cutoff: 2025-09-30
+inputs:
+  - name: pysystemtrade adjusted and multiple prices (252 instruments, to 2024-03)
+    dataset: pysystemtrade/futures_chain/pst/native
+    check: signed-off
+  - name: CME settle chains (cme, cme_ext)
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: CME settle chain (cme)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: CFTC commitments of traders
+    dataset: official/positions/cftc_cot/native
+    check: signed-off
+  - name: FRED VIXCLS, DTB3 (regimes, cash)
+    dataset: fred/macro/global/native
+    check: signed-off
+    note: nothing after 2021-12-31 is read for any purpose (training sandbox, DX136)
+report: cta.html
+ideas: [IDEA-102]
+verdict: "recommend close (DX148 hedge rule fails: CTA mean in R1 down months −1.22%/month, p 1.00); lead decision pending"
+next_step: "lead decision (DX54); failure review proposes the frozen design on pre-2010 single-vendor futures and commodity trend in place of the base book commodity sleeve"

@@ -1,0 +1,112 @@
+{
+ "written": "2026-12-19T21:04:25+08:00",
+ "source": "Asvanunt, A. and Richardson, S. (2017), 'The Credit Risk Premium', Journal of Fixed Income 26(3), Winter 2017, text of Exhibit 3 (1988-2014 indices) and abstract / Exhibit 6 (spliced 1936-2014): credit excess return over duration-matched Treasuries (read from the AQR copy of the article, 2026-12-19)",
+ "paper": {
+  "IG 1936-2014 (spliced, abstract and Exhibit 6)": {
+   "mean": 0.0137,
+   "sharpe": 0.37,
+   "vol": 0.03702702702702703
+  },
+  "IG 1988-08..2014-12 (Barclays US Corporate IG, panel B)": {
+   "mean": 0.005,
+   "sharpe": 0.13,
+   "vol": 0.038461538461538464
+  },
+  "HY 1988-08..2014-12 (Barclays US Corporate HY, panel B)": {
+   "mean": 0.0248,
+   "sharpe": 0.26,
+   "vol": 0.09538461538461537
+  }
+ },
+ "fund_fees_a_year": {
+  "LQD": 0.0014,
+  "HYG": 0.0049
+ },
+ "v0_fee_drag_a_year": 0.00315,
+ "combo_by_rho": {
+  "0.6": {
+   "mean": 0.0149,
+   "vol": 0.06119616339445785,
+   "sharpe_gross": 0.24347931591654973,
+   "sharpe_net_of_fees": 0.1920055008066751
+  },
+  "0.7": {
+   "mean": 0.0149,
+   "vol": 0.06267696839241592,
+   "sharpe_gross": 0.23772687770589332,
+   "sharpe_net_of_fees": 0.18746918208350646
+  },
+  "0.8": {
+   "mean": 0.0149,
+   "vol": 0.06412358629651517,
+   "sharpe_gross": 0.2323637971697436,
+   "sharpe_net_of_fees": 0.18323990716405952
+  }
+ },
+ "holdout": {
+  "from": "2022-01-03",
+  "to": "2026-11-27",
+  "sessions": 1231,
+  "years": 4.884920634920635
+ },
+ "formula": "P = Phi(S*sqrt(T) - 2); book: P = Phi(g/SE - 2), SE = sqrt(2(1-rho)/T)",
+ "sharpe_needed_for_line": 0.3250624817134489,
+ "module": {
+  "central (½ IG + ½ HY 1988-2014, rho 0.7, net of fund fees)": {
+   "sharpe": 0.18746918208350646,
+   "P": 0.05640842139512572
+  },
+  "central gross of fees": {
+   "sharpe": 0.23772687770589332,
+   "P": 0.07016281956714555
+  },
+  "low: IG 1988-2014 alone": {
+   "sharpe": 0.13,
+   "P": 0.04338609386158527
+  },
+  "high: IG 1936-2014 (long history, spliced)": {
+   "sharpe": 0.37,
+   "P": 0.11855696675066385
+  },
+  "high net of LQD's fee": {
+   "sharpe": 0.3321897810218978,
+   "P": 0.10279254257356929
+  },
+  "not a prior: V0 train 2008-05..2021-12 (formed on these data)": {
+   "sharpe": 0.547419015803242,
+   "P": 0.2147340007312612
+  },
+  "not a prior: V0 LQD-only 2003-08..2008-04": {
+   "sharpe": -0.06520548896515167,
+   "P": 0.01601178721385671
+  }
+ },
+ "book": {
+  "B-V0": {
+   "rho": 0.868596667846858,
+   "se_holdout": 0.2319473584587808,
+   "line_holdout": 0.4638947169175616,
+   "gain_train_2010_2021": 0.09875942172603269,
+   "gain_prior": 0.033821163458950816,
+   "P_at_train_gain": 0.05771873471258088,
+   "P_at_prior_gain": 0.03185627448246926
+  },
+  "B-V3": {
+   "rho": 0.8641907941789462,
+   "se_holdout": 0.23580382553713092,
+   "line_holdout": 0.47160765107426184,
+   "gain_train_2010_2021": 0.10686048270210424,
+   "gain_prior": 0.036595453776513714,
+   "P_at_train_gain": 0.06095276803927565,
+   "P_at_prior_gain": 0.032532917607294064
+  }
+ },
+ "decision": {
+  "central_sharpe": 0.18746918208350646,
+  "central_P": 0.05640842139512572,
+  "line": 0.1,
+  "rule": "central P >= 10%: stop and tell the lead; else recommend closing the card",
+  "caveat": "the source decides: the literal long-run Sharpe (IG 1936-2014, 0.37) is above the line, the investable indices V0 resembles are below it; the central was fixed in plan.md section 3 after the rough P of each candidate had been worked out, so the choice is not blind",
+  "verdict": "below the line: recommend closing ('premium real, too small for the holdout')"
+ }
+}

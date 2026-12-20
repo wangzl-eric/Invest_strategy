@@ -1,0 +1,135 @@
+{
+  "dataset": "cboe/bars/vol_indices/1d",
+  "run_date": "2026-12-13",
+  "status": "WARN",
+  "counts": {
+    "PASS": 10,
+    "WARN": 3,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "checks": [
+    {
+      "level": "L0",
+      "name": "manifest",
+      "status": "PASS",
+      "detail": {
+        "status": "success",
+        "stamp": "20261212T171756Z"
+      }
+    },
+    {
+      "level": "L0",
+      "name": "raw_sha256",
+      "status": "PASS",
+      "detail": {
+        "files": 4,
+        "changed_or_missing": []
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_daily",
+      "status": "PASS",
+      "detail": {
+        "clean": 27800,
+        "manifest": 27800
+      }
+    },
+    {
+      "level": "L1",
+      "name": "unique_symbol_date",
+      "status": "PASS",
+      "detail": {
+        "duplicates": 0
+      }
+    },
+    {
+      "level": "L1",
+      "name": "close_positive",
+      "status": "PASS",
+      "detail": {
+        "rows": 0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "weekdays_and_gaps",
+      "status": "WARN",
+      "detail": {
+        "weekend_rows": 0,
+        "gaps_over_7_days": {
+          "SKEW": 1,
+          "VIX": 0,
+          "VIX9D": 0,
+          "VVIX": 6
+        }
+      }
+    },
+    {
+      "level": "L2",
+      "name": "vix_starts_1990",
+      "status": "PASS",
+      "detail": {
+        "first": "1990-01-02"
+      }
+    },
+    {
+      "level": "L3",
+      "name": "plausible_ranges",
+      "status": "WARN",
+      "detail": {
+        "VIX": 0,
+        "VIX9D": 0,
+        "VVIX": 6,
+        "SKEW": 0
+      }
+    },
+    {
+      "level": "L3",
+      "name": "ohlc_order",
+      "status": "WARN",
+      "detail": {
+        "rows": 47,
+        "rows_with_ohlc": 13345
+      }
+    },
+    {
+      "level": "L5",
+      "name": "vix_vs_fred_vixcls",
+      "status": "PASS",
+      "detail": {
+        "days": 9325,
+        "first": "1990-01-02",
+        "share": 1.0,
+        "worst_dates": []
+      }
+    },
+    {
+      "level": "L6",
+      "name": "vix_record_close_2020_03_16",
+      "status": "PASS",
+      "detail": {
+        "matches_the_public_record": true
+      }
+    },
+    {
+      "level": "L3",
+      "name": "vix9d_moves_with_vix",
+      "status": "PASS",
+      "detail": {
+        "corr_daily_changes": 0.9556998597580864,
+        "days": 3974
+      }
+    },
+    {
+      "level": "L3",
+      "name": "vvix_moves_with_vix",
+      "status": "PASS",
+      "detail": {
+        "corr_daily_changes": 0.7253605956575584,
+        "days": 5121
+      }
+    }
+  ]
+}

@@ -1,0 +1,496 @@
+{
+ "window": [
+  "2005-09-01",
+  "2025-09-30"
+ ],
+ "factors": {
+  "10|fixed|all|on": 3.417014,
+  "20|fixed|all|on": 2.3772,
+  "10|stocks|all|on": 3.412111,
+  "10|stocks|rest|on": 3.367065,
+  "10|book|all|on": 3.421429,
+  "recorded": 3.858075,
+  "60/40": 0.916287,
+  "SPY": 0.511722,
+  "candidate": 1.439094
+ },
+ "frozen_scale": {
+  "rest": 0.446855,
+  "stocks": 0.411965
+ },
+ "numbers": {
+  "in": {
+   "candidate": {
+    "raw": {
+     "sharpe": 0.633919,
+     "excess": 0.04405,
+     "vol": 0.069488,
+     "max_dd": -0.123807,
+     "calmar": 0.355794,
+     "worst_month": -0.045874
+    },
+    "vol10": {
+     "sharpe": 0.633919,
+     "excess": 0.063392,
+     "vol": 0.1,
+     "max_dd": -0.178362,
+     "calmar": 0.355411,
+     "worst_month": -0.06709
+    },
+    "dd10_excess": 0.035883
+   },
+   "10|fixed|all|on": {
+    "raw": {
+     "sharpe": 0.689558,
+     "excess": 0.02018,
+     "vol": 0.029265,
+     "max_dd": -0.044976,
+     "calmar": 0.448686,
+     "worst_month": -0.018229
+    },
+    "vol10": {
+     "sharpe": 0.689558,
+     "excess": 0.068956,
+     "vol": 0.1,
+     "max_dd": -0.152906,
+     "calmar": 0.450968,
+     "worst_month": -0.061367
+    },
+    "dd10_excess": 0.045682
+   },
+   "20|fixed|all|on": {
+    "raw": {
+     "sharpe": 0.642225,
+     "excess": 0.027016,
+     "vol": 0.042066,
+     "max_dd": -0.062029,
+     "calmar": 0.435539,
+     "worst_month": -0.02168
+    },
+    "vol10": {
+     "sharpe": 0.642225,
+     "excess": 0.064223,
+     "vol": 0.1,
+     "max_dd": -0.156913,
+     "calmar": 0.409288,
+     "worst_month": -0.053814
+    },
+    "dd10_excess": 0.043699
+   },
+   "10|stocks|all|on": {
+    "raw": {
+     "sharpe": 0.655363,
+     "excess": 0.019207,
+     "vol": 0.029307,
+     "max_dd": -0.048832,
+     "calmar": 0.393326,
+     "worst_month": -0.018222
+    },
+    "vol10": {
+     "sharpe": 0.655363,
+     "excess": 0.065536,
+     "vol": 0.1,
+     "max_dd": -0.178163,
+     "calmar": 0.367845,
+     "worst_month": -0.06193
+    },
+    "dd10_excess": 0.039243
+   },
+   "10|stocks|rest|on": {
+    "raw": {
+     "sharpe": 0.707464,
+     "excess": 0.021011,
+     "vol": 0.029699,
+     "max_dd": -0.075478,
+     "calmar": 0.278378,
+     "worst_month": -0.021387
+    },
+    "vol10": {
+     "sharpe": 0.707464,
+     "excess": 0.070746,
+     "vol": 0.1,
+     "max_dd": -0.239703,
+     "calmar": 0.295142,
+     "worst_month": -0.075476
+    },
+    "dd10_excess": 0.027959
+   },
+   "10|book|all|on": {
+    "raw": {
+     "sharpe": 0.79672,
+     "excess": 0.023286,
+     "vol": 0.029228,
+     "max_dd": -0.051476,
+     "calmar": 0.452373,
+     "worst_month": -0.025564
+    },
+    "vol10": {
+     "sharpe": 0.79672,
+     "excess": 0.079672,
+     "vol": 0.1,
+     "max_dd": -0.185614,
+     "calmar": 0.429235,
+     "worst_month": -0.090376
+    },
+    "dd10_excess": 0.04409
+   },
+   "recorded": {
+    "raw": {
+     "sharpe": 0.599931,
+     "excess": 0.01555,
+     "vol": 0.02592,
+     "max_dd": -0.073007,
+     "calmar": 0.212993,
+     "worst_month": -0.01699
+    },
+    "vol10": {
+     "sharpe": 0.599931,
+     "excess": 0.059993,
+     "vol": 0.1,
+     "max_dd": -0.258528,
+     "calmar": 0.232057,
+     "worst_month": -0.064358
+    },
+    "dd10_excess": 0.021542
+   },
+   "60/40": {
+    "raw": {
+     "sharpe": 0.730248,
+     "excess": 0.079697,
+     "vol": 0.109136,
+     "max_dd": -0.315497,
+     "calmar": 0.252606,
+     "worst_month": -0.099314
+    },
+    "vol10": {
+     "sharpe": 0.730248,
+     "excess": 0.073025,
+     "vol": 0.1,
+     "max_dd": -0.290823,
+     "calmar": 0.251098,
+     "worst_month": -0.090538
+    },
+    "dd10_excess": 0.024899
+   },
+   "SPY": {
+    "raw": {
+     "sharpe": 0.56299,
+     "excess": 0.110019,
+     "vol": 0.195418,
+     "max_dd": -0.554086,
+     "calmar": 0.198559,
+     "worst_month": -0.167434
+    },
+    "vol10": {
+     "sharpe": 0.56299,
+     "excess": 0.056299,
+     "vol": 0.1,
+     "max_dd": -0.314139,
+     "calmar": 0.179217,
+     "worst_month": -0.081585
+    },
+    "dd10_excess": 0.018654
+   }
+  },
+  "out": {
+   "candidate": {
+    "raw": {
+     "sharpe": 0.15003,
+     "excess": 0.011384,
+     "vol": 0.07588,
+     "max_dd": -0.096322,
+     "calmar": 0.11819,
+     "worst_month": -0.04562
+    },
+    "vol10": {
+     "sharpe": 0.15003,
+     "excess": 0.016383,
+     "vol": 0.109199,
+     "max_dd": -0.155724,
+     "calmar": 0.105207,
+     "worst_month": -0.066722
+    },
+    "dd10_excess": 0.011686
+   },
+   "10|fixed|all|on": {
+    "raw": {
+     "sharpe": 0.155165,
+     "excess": 0.004473,
+     "vol": 0.028829,
+     "max_dd": -0.02668,
+     "calmar": 0.167662,
+     "worst_month": -0.019671
+    },
+    "vol10": {
+     "sharpe": 0.155165,
+     "excess": 0.015285,
+     "vol": 0.098508,
+     "max_dd": -0.138429,
+     "calmar": 0.110417,
+     "worst_month": -0.075608
+    },
+    "dd10_excess": 0.011452
+   },
+   "20|fixed|all|on": {
+    "raw": {
+     "sharpe": 0.248331,
+     "excess": 0.010086,
+     "vol": 0.040616,
+     "max_dd": -0.041105,
+     "calmar": 0.245372,
+     "worst_month": -0.026018
+    },
+    "vol10": {
+     "sharpe": 0.248331,
+     "excess": 0.023977,
+     "vol": 0.096552,
+     "max_dd": -0.124252,
+     "calmar": 0.192969,
+     "worst_month": -0.066548
+    },
+    "dd10_excess": 0.019827
+   },
+   "10|stocks|all|on": {
+    "raw": {
+     "sharpe": 0.147142,
+     "excess": 0.004122,
+     "vol": 0.028011,
+     "max_dd": -0.024245,
+     "calmar": 0.169998,
+     "worst_month": -0.017693
+    },
+    "vol10": {
+     "sharpe": 0.147142,
+     "excess": 0.014063,
+     "vol": 0.095576,
+     "max_dd": -0.130631,
+     "calmar": 0.107656,
+     "worst_month": -0.06901
+    },
+    "dd10_excess": 0.01111
+   },
+   "10|stocks|rest|on": {
+    "raw": {
+     "sharpe": 0.170894,
+     "excess": 0.005496,
+     "vol": 0.032159,
+     "max_dd": -0.032008,
+     "calmar": 0.171704,
+     "worst_month": -0.01692
+    },
+    "vol10": {
+     "sharpe": 0.170894,
+     "excess": 0.018505,
+     "vol": 0.108282,
+     "max_dd": -0.152734,
+     "calmar": 0.121157,
+     "worst_month": -0.065563
+    },
+    "dd10_excess": 0.012663
+   },
+   "10|book|all|on": {
+    "raw": {
+     "sharpe": 0.075467,
+     "excess": 0.002081,
+     "vol": 0.02758,
+     "max_dd": -0.028387,
+     "calmar": 0.073322,
+     "worst_month": -0.011983
+    },
+    "vol10": {
+     "sharpe": 0.075467,
+     "excess": 0.007121,
+     "vol": 0.094362,
+     "max_dd": -0.139695,
+     "calmar": 0.050977,
+     "worst_month": -0.040995
+    },
+    "dd10_excess": 0.005364
+   },
+   "recorded": {
+    "raw": {
+     "sharpe": 0.194869,
+     "excess": 0.005133,
+     "vol": 0.026342,
+     "max_dd": -0.020976,
+     "calmar": 0.244719,
+     "worst_month": -0.017664
+    },
+    "vol10": {
+     "sharpe": 0.194869,
+     "excess": 0.019804,
+     "vol": 0.101629,
+     "max_dd": -0.134879,
+     "calmar": 0.14683,
+     "worst_month": -0.078186
+    },
+    "dd10_excess": 0.015201
+   },
+   "60/40": {
+    "raw": {
+     "sharpe": 0.231192,
+     "excess": 0.027259,
+     "vol": 0.117907,
+     "max_dd": -0.206872,
+     "calmar": 0.131769,
+     "worst_month": -0.074333
+    },
+    "vol10": {
+     "sharpe": 0.231192,
+     "excess": 0.024977,
+     "vol": 0.108037,
+     "max_dd": -0.18995,
+     "calmar": 0.131494,
+     "worst_month": -0.068031
+    },
+    "dd10_excess": 0.013365
+   },
+   "SPY": {
+    "raw": {
+     "sharpe": 0.447603,
+     "excess": 0.082085,
+     "vol": 0.183389,
+     "max_dd": -0.245737,
+     "calmar": 0.334038,
+     "worst_month": -0.092562
+    },
+    "vol10": {
+     "sharpe": 0.447603,
+     "excess": 0.042005,
+     "vol": 0.093844,
+     "max_dd": -0.124644,
+     "calmar": 0.336998,
+     "worst_month": -0.046673
+    },
+    "dd10_excess": 0.03418
+   }
+  }
+ },
+ "symptoms": {
+  "standard_error_out": 0.518045,
+  "standard_error_in": 0.247556,
+  "years_out": 3.72619,
+  "a": {
+   "60/40": {
+    "difference": 0.015168,
+    "standard_error": 0.587642,
+    "rho_out": 0.50687,
+    "rho_in": 0.342083,
+    "symptom": false
+   },
+   "recorded": {
+    "difference": -0.078826,
+    "standard_error": 0.222948,
+    "rho_out": 0.937809,
+    "rho_in": 0.866807,
+    "symptom": false
+   }
+  },
+  "b": {
+   "out_mean_rank": {
+    "10|fixed|all|on": 3.5,
+    "20|fixed|all|on": 1.5,
+    "10|stocks|all|on": 3.5,
+    "10|stocks|rest|on": 2.75,
+    "10|book|all|on": 3.75
+   },
+   "spearman": 0.263158
+  },
+  "c": {
+   "line": 0.063955,
+   "out": 0.15003,
+   "symptom": false
+  },
+  "reading": "cannot tell"
+ },
+ "verdict": {
+  "alpha_a_year": -0.002107,
+  "alpha_t": -0.078055,
+  "sharpe": 0.15003,
+  "bars": {
+   "documented|1": {
+    "bar": 0.663901,
+    "pass": false
+   },
+   "documented|14": {
+    "bar": 1.432021,
+    "pass": false
+   },
+   "documented|18": {
+    "bar": 1.496033,
+    "pass": false
+   },
+   "documented|29": {
+    "bar": 1.60851,
+    "pass": false
+   },
+   "novel|1": {
+    "bar": 0.852108,
+    "pass": false
+   },
+   "novel|14": {
+    "bar": 1.848131,
+    "pass": false
+   },
+   "novel|18": {
+    "bar": 1.912144,
+    "pass": false
+   },
+   "novel|29": {
+    "bar": 2.024621,
+    "pass": false
+   }
+  },
+  "of_record": {
+   "tier": "novel",
+   "tests": 18,
+   "bar": 1.912144,
+   "pass": false
+  },
+  "cost_3x_sharpe": 0.005475
+ },
+ "against_6040_out": {
+  "sharpe": -0.081162,
+  "excess": -0.008594,
+  "max_dd": 0.034226,
+  "calmar": -0.026288,
+  "worst_month": 0.001309
+ },
+ "worst_out": {
+  "peak": "2022-03-08",
+  "trough": "2023-08-17",
+  "regained": "2024-03-19",
+  "depth": -9.632233,
+  "sessions": 363,
+  "by_sleeve": {
+   "equity": -3.018719,
+   "rates": -0.588512,
+   "inflation": -0.326253,
+   "credit": -1.736593,
+   "commodity": -5.099962,
+   "cash and costs": 1.137806
+  },
+  "largest_losses": {
+   "EEM": -1.075654,
+   "GLD": -1.037568,
+   "GSG": -1.011433,
+   "SLV": -1.00471
+  },
+  "largest_gains": {
+   "TLT": -0.097162,
+   "EWJ": -0.161834
+  },
+  "stocks": [
+   0.0,
+   0.714162
+  ],
+  "gross": [
+   0.29362,
+   1.5
+  ],
+  "spy": 0.073294,
+  "ief": -0.137606,
+  "page": "g138_candidate_2022-03-03_2023-08-24.html"
+ },
+ "run_at": "2026-12-15 21:08"
+}

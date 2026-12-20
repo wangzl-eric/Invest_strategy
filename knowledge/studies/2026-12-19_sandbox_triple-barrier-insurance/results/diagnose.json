@@ -1,0 +1,32 @@
+{
+ "1968-74": {
+  "sessions": 1478,
+  "share_flat": 0.821,
+  "bond_sum_on_flat_days": -0.1956,
+  "bond_sum_on_held_days": 0.0726,
+  "logistic_filter_cut_days": 20,
+  "logistic_filter_bond_sum_on_cut_days": -0.0056,
+  "hgb_filter_cut_days": 8,
+  "hgb_filter_bond_sum_on_cut_days": 0.0153
+ },
+ "2000-09": {
+  "sessions": 2255,
+  "share_flat": 0.526,
+  "bond_sum_on_flat_days": 0.2561,
+  "bond_sum_on_held_days": 0.128,
+  "logistic_filter_cut_days": 204,
+  "logistic_filter_bond_sum_on_cut_days": -0.0417,
+  "hgb_filter_cut_days": 403,
+  "hgb_filter_bond_sum_on_cut_days": -0.0064
+ },
+ "2008": {
+  "sessions": 253,
+  "share_flat": 0.383,
+  "bond_sum_on_flat_days": 0.1085,
+  "bond_sum_on_held_days": 0.0629,
+  "logistic_filter_cut_days": 9,
+  "logistic_filter_bond_sum_on_cut_days": 0.0142,
+  "hgb_filter_cut_days": 10,
+  "hgb_filter_bond_sum_on_cut_days": -0.0112
+ }
+}

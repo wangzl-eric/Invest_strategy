@@ -33,6 +33,8 @@ from **not iterating** — every re-run of a tweaked spec is another trial in th
   (`python -m alpha_research.signals list`). Output: an **unshifted** `date × instrument` score
   that uses only data available at each date — the bundle is truncated at the research clock and
   `tests/unit/test_signals_truncation.py` truncation-tests every registered signal automatically.
+  It also checks that a value dated on a closed day (a Friday FRED close is dated Saturday)
+  reaches the next session: fill over the union of dates, then take the sessions (G123).
 - `alpha_research/research/signals/<signal_id>/signal.yaml` with a dated header comment:
   `signal_id`, `family` (= the card's family), `idea_ids: [IDEA-0NN]`, `evidence_tier`
   (= the card's), `kind`, `scope` (time_series | cross_sectional), **`primary_horizon`** ∈
@@ -117,6 +119,8 @@ Open `verdict.md`. Before writing anything, answer in the PR / tracker:
 
 A FAIL is a result: record it, leave the card's status as the CLI set it, and do **not** re-run a
 tweaked spec to rescue it. A genuinely different mechanism is a new card.
+A FAIL is also where the work starts: do `/failure-review` (where it failed, why in the data, what to
+add) before recommending that the card be closed.
 
 ## 4. Finish
 
@@ -134,7 +138,7 @@ tweaked spec to rescue it. A genuinely different mechanism is a new card.
    research-pack guard).
 3. `alpha_research/research/STRATEGY_TRACKER.md`: dated entry with spec hash, verdict, the numbers
    above, and the trial count.
-4. PASS → `/adversarial-review` (it reads the native replay). FAIL → the owner picks the next card
+4. PASS → `/adversarial-review` (it reads the native replay). FAIL → `/failure-review` first, then the owner picks the next card
    from `python -m alpha_research.ideas queue`.
 
 Later changes never rewrite the record: exploration goes into the notebook's Exploration section

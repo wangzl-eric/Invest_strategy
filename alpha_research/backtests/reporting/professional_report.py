@@ -37,6 +37,7 @@ import numpy as np
 import pandas as pd
 
 from alpha_research.backtests.reporting.raw_sharpe import markdown_from_run
+from alpha_research.backtests.reporting.report import min_length_at
 from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
 
 try:  # charts are optional — degrade to tables-only if matplotlib is unavailable
@@ -888,7 +889,8 @@ def _pm_review_section(
         obs.append(
             f"**Statistical significance.** PSR {_pct(psr, 1)}, DSR {_num(dsr)} "
             f"(n_trials={battery.get('n_trials_effective', '?')}), MinBTL "
-            f"{'satisfied' if battery.get('minbtl_satisfied') else 'NOT satisfied'}; "
+            f"{'satisfied' if battery.get('minbtl_satisfied') else 'NOT satisfied'}"
+            f"{min_length_at(battery)}; "
             f"walk-forward positive in {wf} OOS windows — consistency across the sample, "
             "not a single lucky regime."
         )

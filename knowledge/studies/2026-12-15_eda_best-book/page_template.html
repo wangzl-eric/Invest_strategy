@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用现有的结果，能拼出多好的一本账</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--mute:#5f5f5f;--line:#dedede;--bg:#fff;--soft:#f5f5f3}
+body{margin:0 auto;max-width:1280px;padding:20px 18px 60px;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+h1{font-size:25px;margin:6px 0 4px}h2{font-size:20px;margin:40px 0 8px;border-top:1px solid var(--line);padding-top:22px}h3{font-size:16px;margin:22px 0 4px}
+p{margin:8px 0;max-width:900px}.note{color:var(--mute);font-size:13px;max-width:1000px}
+.concl{background:var(--soft);padding:12px 18px;border-radius:8px;max-width:1000px}.concl li{margin:6px 0}
+ol.steps{max-width:900px}ol.steps li{margin:6px 0}ul.txtlist{max-width:900px}ul.txtlist li{margin:6px 0}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;font-size:13px;width:100%}th,td{padding:6px 9px;border-bottom:1px solid #ececec;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top}
+th{background:var(--soft);font-weight:600;vertical-align:bottom;white-space:normal;min-width:74px}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:130px;white-space:normal}th:first-child{background:var(--soft);z-index:2}
+tr.main td{background:#f3f7fd;font-weight:600}tr.main td:first-child{background:#f3f7fd}
+.txt td{white-space:normal;text-align:left;min-width:110px}.txt th{text-align:left}
+code{background:#f0f0ee;padding:1px 5px;border-radius:4px;font-size:13px}
+.f{background:var(--soft);padding:8px 14px;border-radius:6px;max-width:870px;font-size:14px;overflow-x:auto}
+.ci{color:#5f5f5f;font-size:12px}ol.toc{columns:2;max-width:1000px;font-size:14px}.cap{font-weight:600;margin:20px 0 6px}
+details{max-width:1280px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:700px){ol.toc{columns:1}}@media(max-width:520px){body{padding:14px 10px 40px}h1{font-size:21px}}
+</style>
+<script>/*PLOTLY*/</script>
+</head>
+<body>
+<h1>用现有的结果，能拼出多好的一本账？期货表又能帮上什么？</h1>
+<!-- 这里留给主管的读法 -->
+<p class="note">训练期沙盒，只读到 2021-12-31，没有读 2022 年以后 · 不是试验，不进策略池 · 不是持仓，不是投资建议 · [[MADE]] 跑的，[[DRAWN]] 画的 · “样本内” = 规则和数字都看过这些年；“盖住一年重挑” = 打分的那一年没有参加挑选</p>
+<div class="concl"><p><b>一句话：能拼出一本把钱用起来、跌得比 60/40 浅的账，但每冒一份险赚的钱没有比 60/40 多。期货表确实能把未来一两周的波动报得更准，可是对每月才调一次仓的账本没有用。</b></p><ul>[[CONCL]]</ul></div>
+<p class="cap">表 1　候选这本账，和它要比的（2005-09 到 2021 年，净成本，真实仓位）</p>[[T_HEAD]]
+<p class="note">[[RAW]] 夏普 = 每年比现金多赚的，除以一年的波动。卡玛 = 每年比现金多赚的，除以最深的一次下跌。贝塔 0.09 = SPY 跌 1%，这本账平均跌 0.09%。</p>
+<p class="cap">目录</p>
+<ol class="toc">
+<li><a href="#s1">数字从哪里来</a>（表 2）</li>
+<li><a href="#s2">怎么做的</a>（表 3）</li>
+<li><a href="#s3">候选</a>（图 1 到图 3，表 4 到表 10）</li>
+<li><a href="#s4">股票多拿多少</a>（图 4，表 11、表 12）</li>
+<li><a href="#s5">期货表能不能把波动报得更准</a>（图 5、图 6，表 13 到表 18）</li>
+<li><a href="#s6">按预报的波动调仓位</a>（图 7，表 19、表 20）</li>
+<li><a href="#s7">已有的开关，和没放进来的</a>（表 21、表 22）</li>
+<li><a href="#s8">经济链条，一环一环查</a>（表 23、表 24）</li>
+<li><a href="#s9">2022 年以后那一次，值不值得用</a>（图 8，表 25）</li>
+<li><a href="#s10">复盘：哪里没过，为什么，加什么</a>（表 26、表 27）</li>
+<li><a href="#s11">期货表的其他用处，没有检验</a>（表 28、表 29）</li>
+<li><a href="#s12">全部跑过的</a>（表 30）</li>
+</ol>
+
+<h2 id="s1">1. 数字从哪里来</h2>
+<p class="cap">表 2　每个数字的性质和日期</p><div class="txt">[[ORIGIN]]</div>
+<p class="note">假设：全部净成本。ETF 按 IBKR 阶梯佣金（10 万美元账户）加单边 5 个基点；收盘决定，第二天开盘成交；每月末调一次；借来的钱每年付国库券利率加 1.5%。60/40（SPY 60 / IEF 40，每月调）和 SPY 用同一套成本。</p>
+
+<h2 id="s2">2. 怎么做的</h2>
+<ol class="steps">
+<li><b>原来的账本。</b>18 只 ETF 分五类：股票、国债、通胀债、信用债、商品。每一类里，波动小的多拿；五类之间，让每一类带来的风险差不多。再乘上每只基金自己的“趋势分”，0 到 1，往下走就接近 0。直觉：谁都不做主，跌了很久的慢慢放掉。它平均只有 [[S_OLD]] 在股票上，平均 [[G_OLD]] 的钱在场，波动一年 2.6%。</li>
+<li><b>放到同一把尺子上比。</b>把每条曲线比现金多赚的部分乘一个数，让波动都是每年 10%。直觉：先把音量调到一样大，再比谁好听。另一把尺子是最深跌 10%（DX107）。倍数是事后算的，只用来比较；真实仓位另外跑。</li>
+<li><b>股票多拿多少。</b>五只股票基金合起来占 10%、20%、40%，不择时；其余 13 只照原样。</li>
+<li><b>波动预报。</b>要猜的是：一只 ETF 未来 5、10、21 个交易日的波动有多大。方程很简单，把对数波动加权相加：
+<div class="f">log(未来波动) = a + b₁·log(最近 1 天) + b₂·log(最近 5 天) + b₃·log(最近 22 天) + b₄·(隔夜占比)　← 期货表<br>log(未来波动) = a + c₁·log(最近 5 天) + c₂·log(最近 21 天) + c₃·log(最近 63 天)　← 只用收盘价</div>
+直觉：波动有惯性，近的、远的各记一点。期货表多知道的是：一天之内每五分钟怎么动，和夜里跳了多少。SPY 的 5 天预报里，期货最近一天的权重是 [[B1]]，最近 5 天是 [[B5]]；同一个方程里，收盘价的三个数都接近 0。</li>
+<li><b>盖住一年打分。</b>2011 到 2021 十一年，轮流盖住一年，用另外十年拟合，再去猜盖住的那年。盖住那年前后的日子也剪掉，免得偷看。</li>
+<li><b>两把打分尺。</b>R²：预报解释了波动变化的百分之几，0 就是没用。“误差”用 QLIKE：猜小了比猜大了罚得重，因为风险猜小了才会出事。表 3 是一个真实例子。</li>
+<li><b>54 本账，按事先写好的规则挑一本。</b>股票 3 档 × 仓位 3 种 × 趋势分 3 种 × VIX 线开关，全部跑。每本按夏普、最深跌、卡玛、最差一月排名再平均。一个开关不看“最好的那本”，看“所有用了它的账的平均名次”；要在全部年份、去掉 2008 年秋天和 2020 年以后都更好，才从默认值上动。</li>
+<li><b>盖住一年重挑。</b>把第 7 步重做 16 次，每次盖住一年（2005 跟 2006 一起），用其余年份挑书、定仓位，再拿盖住的那年记账。16 段接起来，就是“这套挑法值多少”。</li>
+<li><b>区间怎么来的。</b>把 196 个月按三个月一块重新抽 2,000 次，两本账用同一批月份。95% 区间碰到 0，就是分不出高低。</li>
+</ol>
+<p class="cap">表 3　一个真实例子：2018-01-26 收盘（SPY 高点），猜之后 21 天的波动</p><div class="txt">[[EXAMPLE]]</div>
+<p class="note">误差 = V/F − ln(V/F) − 1，V 是真来的方差，F 是预报的方差（方差 = 波动的平方）。波动来了预报的两倍，罚 1.61；只来了一半，罚 0.64。所以猜小了比猜大了贵两倍半。</p>
+
+<h2 id="s3">3. 候选</h2>
+<p><b>赚什么钱。</b>股票、长国债、信用债、商品，都会在坏时候亏钱：信用债最差的那十分之一的月份里，五只股票基金平均一个月亏 [[BAD]]，平常的月份赚 [[ANY]]。受不了这种月份的人付钱，拿着的人收钱，这是<b>风险溢价</b>。五类一起拿，坏时候不会一次砸中全部。趋势分自己不赚钱，它是保险：长跌里少亏，急转弯时少赚。</p>
+<h3>规则，写到可以冻结</h3>
+<ol class="steps">
+<li>其余 13 只：原来账本的目标仓位，含各自的趋势分，不动。</li>
+<li>股票 5 只：按 1/波动 分配，合计 24.3% × 各自的趋势分，平均剩下 10%。趋势分之前，股票最多占全书风险的 40%。</li>
+<li>全部乘 <b>3.66</b>，让训练期的波动是 10%。</li>
+<li>上限<b>在趋势分之后量</b>：一只 ETF 最多 25%，合计最多 1.5 倍本金，多出来的按比例砍成现金。</li>
+<li>VIX ÷ VIX3M 到 1.10：卖掉 LQD、HYG、EMB 20 个交易日，换成同样波动的 IEF。</li>
+<li>比高点低 10%，全书减半；低 20%，清仓。</li>
+</ol>
+<p class="cap">表 4　每个数字从哪里来</p><div class="txt">[[T_PARAMS]]</div>
+<p class="cap">图 1　1 元的增长，全部调到同样 10% 波动（净成本，线性刻度；点图例开关）</p><div id="f1" style="height:460px"></div>
+<p class="cap">表 5　图 1 的数字，两把尺子</p>[[T_TWO]]
+<p>[[SPOKEN]]</p>
+<p class="cap">图 2　离高点多远，同样 10% 波动（%，逐日，线性刻度）</p><div id="f2" style="height:360px"></div>
+<p class="cap">表 6　图 2 的数字：最深跌，和五段坏时候的总收益（%，同样 10% 波动）</p>[[T_PERIODS]]
+<p class="note">一段时间的总收益，含现金利息，不是回撤。</p>
+<p>[[GAPTEXT]]</p>
+<h3>钱放在哪里</h3>
+<p class="cap">图 3　候选每类占本金多少（%，真实仓位，每周一个点；线性刻度）</p><div id="f3" style="height:360px"></div>
+<p class="cap">表 7　图 3 的平均数</p>[[T_WEIGHTS]]
+<p class="cap">表 8　一条一条加上限，各要付多少（样本内，真实仓位）</p>[[T_LADDER]]
+<p>[[LADDERTEXT]]</p>
+<p class="cap">表 9　从原来的账本走到候选，一步只改一件事（样本内，真实仓位，全部上限）</p>[[T_STEPS]]
+<p>[[STEPTEXT]]</p>
+<h3>最疼的三段</h3>
+<p class="cap">表 10　候选最深的三次下跌，亏在哪里（占本金 %）</p><div class="txt">[[T_WORST]]</div>
+<p>[[WORSTTEXT]]</p>
+
+<h2 id="s4">4. 股票多拿多少</h2>
+<p class="cap">图 4　三档股票，1 元的增长，同样 10% 波动（样本内，净成本，线性刻度）</p><div id="f4" style="height:440px"></div>
+<p class="cap">表 11　图 4 的数字</p>[[T_SIZES]]
+<p class="cap">表 12　同样三档，坏时候（%，同样 10% 波动）</p>[[T_SIZES2]]
+<p>[[SIZETEXT]]</p>
+
+<h2 id="s5">5. 期货表能不能把波动报得更准</h2>
+<p>先看它自己，不碰账本的收益。期货表每天一行，记的是一天之内每五分钟的波动，换算成每年 %。</p>
+<p class="cap">表 13　期货表里的波动长什么样（2010-06 到 2021 年）</p>[[T_P1]]
+<p>[[P1TEXT]]</p>
+<p class="cap">图 5　SPY：21 天里真来的波动，和当时的预报（每年 %，盖住一年，每周一个点；线性刻度）</p><div id="f5" style="height:400px"></div>
+<p class="note">线断开的地方，是期货表缺行的日子，不填补。看什么：黑线先跳，别的线后到；红线比蓝线跳得高一点，灰线（原来账本用的）要好几个月才退下来。</p>
+<p class="cap">表 14　股票五只平均：样本内和盖住的那一年（误差越小越好）</p>[[T_RACE]]
+<p class="note">盖住那一年的 R² 拿另外十年的平均当起点，那一年的水平变了，起点就更差，所以它可以比样本内还高。两边要比，看误差那一列：盖住一年都比样本内大，这才是正常的。</p>
+<p class="cap">图 6　加上期货表，误差比只用收盘价少百分之几（盖住一年；正数 = 期货表有用）</p><div id="f6" style="height:360px"></div>
+<p class="cap">表 15　图 6 的数字，和事先写好的判定</p>[[T_GAINS]]
+<p>[[RACETEXT]]</p>
+<h3>VIX 已经知道多少？早一天拿到会怎样？</h3>
+<p class="cap">表 16　SPY：先知道收盘价和 VIX，再加期货表；以及股票五只早一天用表</p>[[T_VIX]]
+<p>[[VIXTEXT]]</p>
+<p class="cap">表 17　五次急跌里，预报跟得上吗（SPY，之后 5 天的波动，每年 %）</p>[[T_FALLS]]
+<p>[[FALLTEXT]]</p>
+<p class="cap">表 18　和论文比</p><div class="txt">[[T_PAPERS]]</div>
+
+<h2 id="s6">6. 按预报的波动调仓位</h2>
+<p>做法：仓位 = 一个常数 ÷ 预报的波动。波动猜得高就少拿，猜得低就多拿；常数让它和固定仓位的总波动一样。例子：按 63 天波动，股票部分在 [[HI_D]] 放到平常的 [[HI]] 倍，在 [[LO_D]] 压到 [[LO]] 倍。</p>
+<p class="cap">表 19　20 种做法和固定仓位（2011 到 2021 年，股票 20%，同样 10% 波动；预报都是盖住一年的）</p>[[T_SIZED]]
+<p>[[SIZEDTEXT]]</p>
+<p class="cap">图 7　为什么没有用：平静、中等、动荡的月份之后，股票那部分的夏普（样本内）</p><div id="f7" style="height:340px"></div>
+<p class="cap">表 20　图 7 的数字</p>[[T_STATE]]
+<p>[[STATETEXT]]</p>
+
+<h2 id="s7">7. 已有的开关，和没放进来的</h2>
+<p class="cap">表 21　每个开关值多少：两本账只差这一个开关，所有这样的对子平均（样本内，同样 10% 波动；括号 = 95% 区间）</p>[[T_WORTH]]
+<p>[[WORTHTEXT]]</p>
+<p class="cap">表 22　没有放进候选的，各一句理由</p><div class="txt">[[T_OUT]]</div>
+
+<h2 id="s8">8. 经济链条，一环一环查</h2>
+<p>每一行的说法和“怎样算错”都在看数据之前写好、提交（<code>5942d9b0</code>，01:56）。</p>
+<p class="cap">表 23　链条和要先弄清的几点</p><div class="txt">[[T_CHAIN]]</div>
+<p class="cap">表 24　什么时候会失灵：在这种状态里和其余的日子，每年比现金多多少（%，同样 10% 波动，样本内）</p>[[T_STATES]]
+<p>[[STATESTEXT]]</p>
+<p class="note">状态按前一天收盘已知的算，一天可以同时在几种状态里。</p>
+
+<h2 id="s9">9. 2022 年以后那一次，值不值得用</h2>
+<p>2022 年 1 月到 2025 年 9 月只有 45 个月。下面的机会是拿训练期的月份抽出来算的，<b>没有读 2022 年以后的任何数字</b>。</p>
+<p class="cap">图 8　如果候选真实的夏普是横轴这个数，45 个月里会有多大机会（%）</p><div id="f8" style="height:380px"></div>
+<p class="cap">表 25　图 8 的几个点，和按我们现在的把握平均下来的机会</p>[[T_ODDS]]
+<p>[[ODDSTEXT]]</p>
+
+<h2 id="s10">10. 复盘：哪里没过，为什么，加什么</h2>
+<h3>哪里没过（Where it failed）</h3>
+<p>[[WHERE]]</p>
+<h3>数据里为什么（Why, in the data）</h3>
+<ul class="txtlist">[[WHY]]</ul>
+<p class="cap">表 26　换一个选择，结论还在不在（同样 10% 波动，样本内）</p>[[T_SCOPE]]
+<h3>加什么可能更好（What to add）</h3>
+<p class="cap">表 27　按我的把握排序，都没有检验；概率是粗估，不是算出来的</p><div class="txt">[[T_NEXT]]</div>
+<p><b>我的建议：</b>[[ADVICE]]</p>
+
+<h2 id="s11">11. 期货表的其他用处，没有检验</h2>
+<p class="cap">表 28　标普期货：夜里赚的还是白天赚的（看到的，没有检验；每年 %，不扣成本）</p>[[T_NIGHTS]]
+<p>[[NIGHTTEXT]]</p>
+<p class="cap">表 29　原油 USO：三天急跌或急涨之后（看到的，没有检验；从第二天开盘算，比现金多 %）</p>[[T_USO]]
+<p>[[USOTEXT]]</p>
+
+<h2 id="s12">12. 全部跑过的</h2>
+<p class="cap">表 30　沙盒日志，共 [[LOGN]] 行：[[LOGKINDS]]</p>
+<details><summary>展开全部</summary><div class="txt">[[LOGS]]</div></details>
+<p class="note">方案 eda_plan.md 在提交 <code>5942d9b0</code>（2026-12-15 01:56）里，早于任何一次计算。看完结果才加的：表 9 的中间几步、图 7、只用 SPY 一只的对照、USO 和同一年比。偏离方案的一处：CPER 在 2012 年有连续五天没有动，算不出对数波动，每个期限有 15 天用它自己的 63 天波动代替。</p>
+
+<script>
+const D=/*DATA*/null;
+const FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'},NARROW=innerWidth<700;
+const CFG={responsive:true,displayModeBar:NARROW?false:undefined,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
+const L=o=>({font:FONT,margin:{l:58,r:14,t:10,b:40},legend:{orientation:'h',y:-.12},hovermode:'x unified',...o});
+const X=o=>({hoverformat:'%Y-%m-%d',gridcolor:'#eee',...o}),Y=(t,o)=>({title:{text:t},gridcolor:'#eee',zerolinecolor:'#888',...o});
+const cash=D.cash.map(x=>x/1e8);
+const grow=(r,k)=>{let v=1;return r.map((x,i)=>v*=1+cash[i]+k*(x/1e7-cash[i]))};
+const under=g=>{let p=1;return g.map(v=>{if(v>p)p=v;return +(100*(v/p-1)).toFixed(2)})};
+const line=(c,y,h)=>({x:D.dates,y,name:c.name,mode:'lines',line:c.line,visible:c.show?true:'legendonly',hovertemplate:h});
+const G=D.curves.map(c=>grow(c.r,c.k));
+Plotly.newPlot('f1',D.curves.map((c,i)=>line(c,G[i].map(v=>+v.toFixed(4)),'%{y:.2f}')),L({xaxis:X(),yaxis:Y('1 元的增长（线性）')}),CFG);
+Plotly.newPlot('f2',D.curves.map((c,i)=>line(c,under(G[i]),'%{y:.1f}%')),L({xaxis:X(),yaxis:Y('离高点（%，线性）')}),CFG);
+Plotly.newPlot('f3',D.weights.map(w=>({x:D.weeks,y:w.y,name:w.name,mode:'lines',stackgroup:'a',line:{width:.5,color:w.color},hovertemplate:'%{y:.0f}%'})),L({shapes:[{type:'line',xref:'paper',x0:0,x1:1,y0:100,y1:100,line:{color:'#111',dash:'dot',width:1.2}}],xaxis:X(),yaxis:Y('占本金（%，线性；虚线 = 全部本金）')}),CFG);
+Plotly.newPlot('f4',D.sizes.map(c=>line(c,grow(c.r,c.k).map(v=>+v.toFixed(4)),'%{y:.2f}')),L({xaxis:X(),yaxis:Y('1 元的增长（线性）')}),CFG);
+Plotly.newPlot('f5',D.vol.lines.map(c=>({x:D.vol.x,y:c.y,name:c.name,mode:'lines',line:c.line,visible:c.show?true:'legendonly',hovertemplate:'%{y:.1f}%'})),L({xaxis:X(),yaxis:Y('波动（每年 %，线性）')}),CFG);
+Plotly.newPlot('f6',D.gain.bars.map(b=>({type:'bar',name:b.name,x:D.gain.x,y:b.y,text:b.text,textposition:'outside',cliponaxis:false,marker:{color:b.color},hovertemplate:'%{y:+.1f}%'})),L({barmode:'group',legend:{orientation:'h',y:-.14},margin:{l:58,r:14,t:24,b:40},xaxis:{},yaxis:Y('误差少百分之几',{range:[-10,13]})}),CFG);
+Plotly.newPlot('f7',D.state.map(b=>({type:'bar',name:b.name,x:['平静','中等','动荡'],y:b.y,text:b.y.map(v=>v.toFixed(2).replace('-','−')),textposition:'outside',cliponaxis:false,marker:{color:b.color},hovertemplate:'%{y:.2f}'})),L({barmode:'group',legend:{orientation:'h',y:-.14},margin:{l:58,r:14,t:24,b:40},xaxis:{},yaxis:Y('夏普')}),CFG);
+Plotly.newPlot('f8',D.odds.lines.map(c=>({x:D.odds.x,y:c.y,name:c.name,mode:'lines+markers',line:c.line,marker:{size:6},hovertemplate:'%{y:.0f}%'})),L({margin:{l:58,r:14,t:24,b:50},legend:{orientation:'h',y:NARROW?-.36:-.22},shapes:[{type:'line',xref:'paper',x0:0,x1:1,y0:10,y1:10,line:{color:'#d6455d',dash:'dash',width:1.4}},{type:'line',x0:D.odds.ours,x1:D.odds.ours,yref:'paper',y0:0,y1:1,line:{color:'#888',dash:'dot',width:1.2}}],annotations:[{x:0,y:10,xanchor:'left',yanchor:'bottom',text:'10% 的线（DX130）',showarrow:false,font:{size:11.5,color:'#d6455d'}},{x:D.odds.ours,y:1,yref:'paper',xanchor:'left',yanchor:'bottom',text:' 我们的 '+D.odds.ours.toFixed(2),showarrow:false,font:{size:11.5}}],xaxis:{title:{text:'候选真实的夏普'},gridcolor:'#eee'},yaxis:Y('机会（%，线性）',{rangemode:'tozero'})}),CFG);
+</script>
+</body>
+</html>

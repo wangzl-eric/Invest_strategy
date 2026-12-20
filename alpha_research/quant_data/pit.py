@@ -103,6 +103,17 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     # OECD MEI, monthly, published with the aggregation lag typical of the
     # monthly bucket above
     "IRLTLT01JPM156N": 45,
+    # 2026-12-19, G166 (ingested for G160's foreign check): OECD MEI monthly averages, same 45 days as
+    # IRLTLT01JPM156N. No documented OECD release lag found; FRED's updates of an MEI share-price series
+    # (Feb 2026 on Mar 16, May 2026 on Jun 15) land 43-45 days after the reference date.
+    "IRLTLT01DEM156N": 45,  # Germany long-term government bond yield
+    "IRLTLT01GBM156N": 45,  # UK long-term government bond yield
+    "IR3TIB01DEM156N": 45,  # Germany 3-month interbank rate
+    "IR3TIB01GBM156N": 45,  # UK 3-month interbank rate
+    "IR3TIB01JPM156N": 45,  # Japan 3-month interbank rate (from 2002-04)
+    "SPASTT01DEM661N": 45,  # Germany share price index (price only)
+    "SPASTT01GBM661N": 45,  # UK share price index (price only)
+    "SPASTT01JPM661N": 45,  # Japan share price index (price only)
 }
 
 # Fallback lags by inferred reference-period spacing (calendar days).
@@ -216,9 +227,31 @@ def as_of_series(
     return s.reindex(index.union(s.index)).ffill().reindex(index).rename(series_id)
 
 
+def as_of(
+    values: pd.Series | pd.DataFrame, days: pd.DatetimeIndex
+) -> pd.Series | pd.DataFrame:
+    """The last value of each column published on or before each of ``days``.
+
+    :func:`as_of_series` for a Series or a date x series frame that is already dated by
+    availability (``bundle.macro()``, the EDA's ``load_fred``). NaN before a column's first
+    value. Both short forms lose values on such a frame:
+
+    * ``x.reindex(days).ffill()``: a Friday close is dated Saturday, so it is dropped and
+      Monday shows Thursday's (G123);
+    * ``x.reindex(days, method="ffill")``: it looks rows up by date, and a frame of several
+      series is blank on a date only another series has. ``.fillna(0)`` then made the bill
+      rate zero: no interest on 126 sessions of one EDA (G129).
+    """
+    out = values.sort_index()
+    out = out[~out.index.duplicated(keep="last")]
+    sessions = pd.DatetimeIndex(days)
+    return out.reindex(sessions.union(out.index)).ffill().reindex(sessions)
+
+
 __all__ = [
     "PUBLICATION_LAG_DAYS",
     "get_publication_lag",
     "apply_publication_lag",
+    "as_of",
     "as_of_series",
 ]

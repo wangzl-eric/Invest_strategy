@@ -53,6 +53,7 @@ class MarketDataKind(str, Enum):
         "futures_bars"  # daily bars of continuous futures ranks (ICE, DATA-4)
     )
     FACTORS = "factors"  # factor return series from research libraries (AQR, Ken French; G106)
+    ESTIMATES = "estimates"  # analyst consensus, one snapshot a day (DATA-5)
 
 
 @dataclass(frozen=True)

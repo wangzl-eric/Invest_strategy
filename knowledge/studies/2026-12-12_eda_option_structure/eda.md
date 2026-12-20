@@ -123,3 +123,72 @@ Concluded: 2026-12-12
 Lead decision: close (lead, 2026-12-12)
 
 The lead's words, 2026-12-12 01:10 SGT: "IDEA-088 关闭（close）。理由：8 个测度最好 4/10 次领先，随机平移的报警也有 3.5–5.2/10；功效 0.023，远低于 0.20；不写 spec、不占试验。"
+
+## 9. The curves it would have been judged against
+
+Added 2026-12-13, after the decision above, which it does not change. The report style asks every result for a return
+curve (DX113). **IDEA-088 has none.** It never reached a recorded test, and drawing its curve outside one would be an
+uncounted trial. It was meant as a switch for the 60/40 and for the base book, so these are the curves it would have had
+to improve.
+
+| What | Kind | Made on | Data to |
+|---|---|---|---|
+| base book `rp_trend_book_v1`, run `d8cba4eb` | re-read of saved daily returns, no new backtest | run 2026-11-04, read 2026-12-13 | 2025-03-25 |
+| 60/40 and SPY | built for this page from the lake's prices with dividends | 2026-12-13 | the same days |
+
+**What the base book holds.** 18 ETFs in five groups: stocks, Treasuries, inflation-linked bonds, credit and commodities.
+The weight of ETF $i$ in group $c$ is
+
+$$w_i = L \cdot s_c \cdot \frac{1/\sigma_i}{\sum_{j \in c} 1/\sigma_j} \cdot g_i, \qquad g_i = \tfrac{1}{2}\min(\max(z_i, 0), 2)$$
+
+- $\sigma_i$ is the ETF's volatility over 63 days, and $s_c$ gives each group the same share of the book's risk. Each group
+  has its own bad days, so none of them is bet on.
+- $L$ sizes the book to 10% volatility with total weights of at most 1.5, so it can borrow up to half of its capital.
+- $g_i$ is the trend switch: 0 when the ETF's own price trend is down, 1 when it is strongly up. What it cuts goes to
+  cash. It helps in a long fall and is too slow for a crash that takes days.
+
+The book trades monthly at the next open, on data up to the day before. The 60/40 holds 60% SPY and 40% IEF and goes
+back to those weights each month. On both scales a book is held at a constant multiple k and the rest sits in T-bills. A k
+above 1 borrows. The scales are for comparing after the fact; they are not a sizing rule. The dashed line marks the end
+of the training period.
+
+<!-- baselines:start -->
+
+**Each book sized to 10% volatility**
+
+![Growth of 1 and fall from the peak, sized to 10% volatility](eda_assets/baseline_vol10.png)
+
+| Book | Sharpe | Excess a year | to 2021 | after 2021 | Worst fall | Calmar | k |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| base book | 0.50 | +4.6% | +6.4% | −1.7% | −27.3% | 0.22 | 4.27 |
+| 60/40 | 0.86 | +8.5% | +11.1% | −0.7% | −21.9% | 0.45 | 1.03 |
+| SPY | 0.79 | +7.8% | +9.2% | +2.5% | −20.9% | 0.43 | 0.59 |
+
+The three deepest falls at this scale:
+
+| Book | Deepest | Second | Third |
+| --- | --- | --- | --- |
+| base book | −27.3%, 2020-03-06 to 2020-03-18 | −11.5%, 2013-05-02 to 2016-03-15 | −11.1%, 2018-01-26 to 2018-10-29 |
+| 60/40 | −21.9%, 2021-12-27 to 2022-10-14 | −19.4%, 2020-02-19 to 2020-03-23 | −10.9%, 2018-08-29 to 2018-12-24 |
+| SPY | −20.9%, 2020-02-19 to 2020-03-23 | −14.4%, 2022-01-03 to 2022-10-12 | −11.6%, 2018-09-20 to 2018-12-24 |
+
+**Each book sized to a 10% maximum drawdown**
+
+![Growth of 1 and fall from the peak, sized to a 10% maximum drawdown](eda_assets/baseline_dd10.png)
+
+| Book | Excess a year | to 2021 | after 2021 | Its 10% fall | k |
+| --- | --- | --- | --- | --- | --- |
+| base book | +1.6% | +2.2% | −0.5% | 2020-03-06 to 2020-03-18 | 1.44 |
+| 60/40 | +4.0% | +5.1% | −0.2% | 2021-12-27 to 2022-10-14 | 0.48 |
+| SPY | +3.6% | +4.3% | +1.3% | 2020-02-19 to 2020-03-23 | 0.27 |
+
+<!-- baselines:end -->
+
+How to read it:
+
+- **The two books fell for different reasons.** The base book's deep fall is one crash: eight sessions from its high on
+  2020-03-06 to 2020-03-18. The 60/40's is the slow fall of 2022, when stocks and bonds fell together for nine months. A
+  stress switch built on index options speaks to the first kind at best.
+- **Since 2010 the base book was the weaker of the two,** with a Sharpe of 0.50 against 0.86. From 2005, with 2008 in the
+  window, the gap is 0.52 against 0.60 (two-scales page, G109). The window decides much of this comparison.
+- **The power stays as in section 6:** 0.023 at the written prior. The curves add no evidence about the idea.

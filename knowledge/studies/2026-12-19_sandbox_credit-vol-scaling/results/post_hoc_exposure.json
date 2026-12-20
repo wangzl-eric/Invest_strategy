@@ -1,0 +1,23 @@
+{
+ "2008 金融危机": {
+  "V1_over_V0_at_start": 2.56,
+  "V1_over_V0_6_month_ends_after_mean": 0.94
+ },
+ "2011 降级与欧债": {
+  "V1_over_V0_at_start": 3.15,
+  "V1_over_V0_6_month_ends_after_mean": 1.68
+ },
+ "2015-16 人民币与油价": {
+  "V1_over_V0_at_start": 4.05,
+  "V1_over_V0_6_month_ends_after_mean": 2.54
+ },
+ "2018 Q4": {
+  "V1_over_V0_at_start": 5.37,
+  "V1_over_V0_6_month_ends_after_mean": 2.97
+ },
+ "2020 新冠": {
+  "V1_over_V0_at_start": 4.1,
+  "V1_over_V0_6_month_ends_after_mean": 0.76
+ },
+ "V1_over_V0_median_2008_05_2021": 2.77
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>底仓加警报动作：同一水平线对比（训练期）</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--mute:#5f5f5f;--line:#dedede;--bg:#fff;--soft:#f5f5f3}
+body{margin:0 auto;max-width:1280px;padding:20px 18px 60px;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+h1{font-size:25px;margin:6px 0 4px}h2{font-size:20px;margin:40px 0 8px;border-top:1px solid var(--line);padding-top:22px}h3{font-size:16px;margin:18px 0 4px}
+p{margin:8px 0;max-width:900px}.note{color:var(--mute);font-size:13px;max-width:1000px}
+.concl{background:var(--soft);padding:12px 18px;border-radius:8px;max-width:1000px}.concl li{margin:6px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0;align-items:flex-end}
+.ctl div.g{display:flex;flex-direction:column;gap:3px}.ctl span.l{font-size:12.5px;color:var(--mute)}
+.seg{display:inline-flex;align-self:flex-start;justify-self:start;border:1px solid #bdbdbd;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 11px;font:13.5px inherit;font-family:inherit;cursor:pointer;border-right:1px solid #d8d8d8;color:var(--ink)}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:#191919;color:#fff}
+.seg button:focus-visible,select:focus-visible{outline:2px solid #2a78d6;outline-offset:1px}
+select{font:14px inherit;padding:5px 8px;border:1px solid #bdbdbd;border-radius:6px;background:#fff}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;font-size:13px;width:100%}th,td{padding:6px 9px;border-bottom:1px solid #ececec;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{background:var(--soft);font-weight:600;position:sticky;top:0;vertical-align:bottom;white-space:normal;min-width:74px}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:150px;white-space:normal}th:first-child{background:var(--soft);z-index:2}
+tr.b td{background:#f5f5f3}tr.hi td{font-weight:650}table.plain td,table.plain th{position:static;text-align:left;white-space:normal;cursor:default}
+.grid>div{min-width:0;overflow:hidden}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}body{padding:14px 10px 40px}h1{font-size:21px}}
+code{background:#f0f0ee;padding:1px 5px;border-radius:4px;font-size:13px}
+.ci{color:#5f5f5f;font-size:12px}ol.toc{columns:2;max-width:1000px;font-size:14px}@media(max-width:700px){ol.toc{columns:1}}
+table td{vertical-align:top}table.t td{white-space:normal}.txt table th{text-align:left}.txt table td{white-space:normal;text-align:left;min-width:130px}.cap{font-weight:600;margin:20px 0 6px}details{margin:8px 0}summary{cursor:pointer}
+</style>
+<script>/*PLOTLY*/</script>
+</head>
+<body>
+<h1>警报响了，底仓该不该动？放到同一条水平线上比</h1>
+<p class="note">G134 · 训练期沙盒，只读到 2021-12-31，没有读 2022 年以后 · 回测，不是持仓，不是投资建议 · [[MADE]] 跑的，[[DRAWN]] 画的</p>
+<div class="concl"><ul>[[CONCL]]</ul></div>
+
+<p class="cap">目录</p>
+<ol class="toc">
+<li><a href="#s1">数字从哪里来</a>（表 1）</li>
+<li><a href="#s2">每一行是什么</a>（表 2）</li>
+<li><a href="#s3">同样 10% 波动</a>（图 1、图 2，表 3、表 4）</li>
+<li><a href="#s4">同样 10% 最大回撤</a>（图 3、图 4，表 5、表 6）</li>
+<li><a href="#s5">候选减基准，去掉大事件</a>（图 5、图 6，表 7 到表 10）</li>
+<li><a href="#s6">每一次警报，两次大跌逐日看</a>（图 7 到图 10，表 11、表 12）</li>
+<li><a href="#s7">哪里没过，为什么，下一步</a>（表 13、表 14）</li>
+<li><a href="#s8">全部跑过的</a>（表 15）</li>
+</ol>
+
+<h2 id="s1">1. 数字从哪里来</h2>
+<p class="cap">表 1　每个数字的性质和日期</p>
+<div class="txt">[[ORIGIN]]</div>
+<p class="note">假设：全部净成本。ETF 按 IBKR 阶梯佣金（10 万美元账户，每单最低 0.35 美元）加单边 5 个基点；60/40 和 SPY 用同一套成本。警报用收盘时已公开的数，第二天开盘成交。FRED 的 VIX 晚一天可用。区间：[[WINDOW]]。</p>
+
+<h2 id="s2">2. 每一行是什么</h2>
+<p>两个基准各配四种动作，一共八条候选曲线。道理是同一个：近月恐慌指数 VIX 高过三个月的 VIX3M，说明有人在抢着买眼前的保险，后面几周可能有被迫抛售。</p>
+<p class="cap">表 2　规则和必须知道的毛病</p>
+<div class="txt">[[WHAT]]</div>
+
+<h2 id="s3">3. 同样 10% 波动</h2>
+<p>把每条曲线比现金多赚的部分乘一个固定倍数，让波动率都是每年 10%。这样比的是“担同样的日常起伏，谁赚得多、谁跌得深”。</p>
+<p class="cap">图 1　趋势底仓加动作，同样 10% 波动（上：1 元的增长，线性刻度；下：距离高点）</p><div id="f1" style="height:620px"></div>
+<p class="cap">表 3　图 1 的数字，[[MADE]] 跑的沙盒回测</p>[[T_VT]]
+<p class="cap">图 2　朴素核心加动作，同样 10% 波动</p><div id="f2" style="height:620px"></div>
+<p class="cap">表 4　图 2 的数字，[[MADE]] 跑的沙盒回测</p>[[T_VC]]
+<p class="note">放大倍数是事后算的，只用来比较，不是仓位建议。“超限”表示放大后的最高总仓位超过规定的 1.5 倍，实际做不到。没有计放大部分的额外融资利差。危机月 = 60/40 最差的十分之一月份，共 20 个：[[CRISIS]]。卡玛 = 每年比现金多赚 ÷ 最大回撤。偏度为负，表示大亏的月份比大赚的多。</p>
+
+<h2 id="s4">4. 同样 10% 最大回撤</h2>
+<p>同样的做法，但让每条曲线历史上最深的一次回撤正好 10%。这样比的是“跌到主人的底线为止，谁赚得多”。</p>
+<p class="cap">图 3　趋势底仓加动作，同样 10% 最大回撤</p><div id="f3" style="height:620px"></div>
+<p class="cap">表 5　图 3 的数字，[[MADE]] 跑的沙盒回测</p>[[T_DT]]
+<p class="cap">图 4　朴素核心加动作，同样 10% 最大回撤</p><div id="f4" style="height:620px"></div>
+<p class="cap">表 6　图 4 的数字，[[MADE]] 跑的沙盒回测</p>[[T_DC]]
+<p class="note">这把尺子只由一次最深的回撤决定。躲过 2020 年 3 月的那一行，倍数立刻变大，所以看起来差距大得多。</p>
+
+<h2 id="s5">5. 候选减基准，去掉大事件</h2>
+<p>区间是这样来的：把历史按连续三个月一块随机重排 2,000 次，候选和基准抽同样的月份，每次重新调到同一水平线再相减。横线碰到 0，就分不清本事和运气。</p>
+<p class="cap">图 5　每年比趋势底仓多赚多少，同样 10% 波动（点 = 差值，横线 = 95% 区间）</p><div id="f5" style="height:430px"></div>
+<p class="cap">表 7　减去趋势底仓，全部训练期，同样 10% 波动（小字 = 95% 区间）</p>[[DIFF_T]]
+<p class="cap">图 6　每年比朴素核心多赚多少，同样 10% 波动</p><div id="f6" style="height:430px"></div>
+<p class="cap">表 8　减去朴素核心，全部训练期，同样 10% 波动</p>[[DIFF_C]]
+<p class="cap">表 9　去掉 2020 年、去掉 2008 年秋（9 到 11 月）之后的差值</p>[[CUTS]]
+<p class="cap">表 10　每一行自己的夏普和最大回撤，去掉大事件之后</p>[[OWN]]
+<p class="note">去掉的日子从所有曲线里一起剪掉，再把前后接上，水平线在剩下的日子上重新调。最大回撤的区间只能看个大概：重排月份会改变回撤本身。“交易日成本 3 倍”把动手那天整个账本的成本乘 3，偏保守。表 7 到表 10 都是 [[MADE]] 跑的沙盒回测。</p>
+
+<h2 id="s6">6. 每一次警报，两次大跌逐日看</h2>
+<p class="cap">图 7　A 每次警报给底仓加了多少（占净值的百分点，原始仓位，净成本）</p><div id="f7" style="height:380px"></div>
+<details><summary>表 11　A 的 17 次警报</summary>[[AL_A]]</details>
+<p class="cap">图 8　B 每次警报给底仓加了多少（2011 年以后才有 VIXY）</p><div id="f8" style="height:380px"></div>
+<details><summary>表 12　B 的 34 次警报</summary>[[AL_B]]</details>
+<p class="cap">图 9　2008 年秋逐日：首日 = 100，原始仓位，净成本，线性刻度</p><div id="f9" style="height:440px"></div>
+<p class="note">A 在 9 月 10 日警报，正好在雷曼之前。到 10 月 9 日开盘，IEF 跌 2%，HYG 跌 18%、EMB 跌 13%、LQD 跌 11%，所以在朴素核心上省得最多。B 那时没有 VIXY，和底仓完全一样，所以不画。SPY 跌得太深会压扁其他线，默认隐藏，点图例可以打开。</p>
+<p class="cap">图 10　2020 年春逐日：首日 = 100，原始仓位，净成本，线性刻度</p><div id="f10" style="height:440px"></div>
+<p class="note">横轴是日历日，每个点是一个交易日，休市日断开，不填补。基金和企业抢美元现金，信用债被先卖。B 在 2 月 27 日开盘买入，A 在 2 月 28 日开盘换仓，都在 3 月最急的一段之前。</p>
+
+<h2 id="s7">7. 哪里没过，为什么，下一步</h2>
+<h3>哪里没过</h3><p>[[WHERE]]</p>
+<h3>数据里为什么</h3><p>[[WHY]]</p>
+<p><b>大多数警报之后没有被迫抛售。</b>VIX 高过 VIX3M 只说明有人害怕。真正连信用债也一起被抛的，训练期里主要是 2008 年秋和 2020 年 3 月。两次太少，分不清规则是真的认得出危机，还是碰巧赶上。</p>
+<p class="cap">表 13　同一批动作，放在不同底仓上（每年比基准多赚，百分点）</p>[[SCOPE]]
+<h3>加什么可能更好（看到的，没有检验）</h3><ul>[[OBS]]</ul>
+<h3>为什么现在不打开 2022 到 2025 年</h3>
+<p>下表假设训练期看到的好处全是真的，问 2022 年 1 月到 2025 年 9 月这 3 年 9 个月能看出来的机会（单边 5%）。这是粗算，不是正式的检验力估计。真实机会更低，因为训练期的数字是挑过的。</p>
+<p class="cap">表 14　打开样本外能看出来的机会（粗算，[[MADE]]）</p>[[POWER]]
+<p><b>建议：</b>A 和 B 都不冻结，2022 年以后的数据留着。缺的是更多次危机，不是更多规则。VIX3M 从 2007 年 12 月才有，同一条规则也没法原样往前放。比起继续调警报，底仓自己的夏普低于 60/40（表 3、表 4）更值得先解决。</p>
+
+<h2 id="s8">8. 全部跑过的</h2>
+<p class="cap">表 15　沙盒日志，共 [[NRUNS]] 次，好坏都在</p><div class="txt">[[LOGS]]</div>
+<p class="note">两位研究员自己的沙盒在选出 A 和 B 之前还试过很多别的版本，记在 PR 307 和 PR 309 的日志里，不在这 [[NRUNS]] 次之内。</p>
+
+<script>
+const D=/*DATA*/null;
+const COL={A:'#2a78d6',B:'#eb6834',two_steps:'#1baf7a',deep:'#8a63d2'},DASH={two_steps:'dot',deep:'dot'};
+const FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'};
+const CFG={responsive:true,displayModeBar:innerWidth<700?false:undefined,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
+const style=c=>c==='60/40'?{color:'#777',width:1.3}:c==='SPY'?{color:'#bbb',width:1.3}:c.includes('|')?{color:COL[c.split('|')[0]],dash:DASH[c.split('|')[0]]||'solid',width:1.8}:{color:'#111',width:2.4};
+const cash=D.cash.map(x=>x/1e8);
+function curve(c,s){const k=D.k[c][s],g=[],dd=[];let v=1,p=1;D.ret[c].forEach((r,i)=>{v*=1+cash[i]+k*(r/1e7-cash[i]);if(v>p)p=v;g.push(+v.toFixed(4));dd.push(+(100*(v/p-1)).toFixed(2))});return[g,dd]}
+function both(id,book,s){const tr=[];for(const c of [book,'A|'+book,'B|'+book,'two_steps|'+book,'deep|'+book,'60/40','SPY']){const [g,dd]=curve(c,s),o={x:D.dates,name:D.name[c],legendgroup:c,mode:'lines',line:style(c)};
+ tr.push({...o,y:g,hovertemplate:'%{y:.2f}'},{...o,y:dd,yaxis:'y2',showlegend:false,hovertemplate:'距高点 %{y:.1f}%'})}
+ Plotly.newPlot(id,tr,{font:FONT,margin:{l:58,r:12,t:10,b:30},hovermode:'x unified',legend:{orientation:'h',y:-0.06},xaxis:{anchor:'y2',hoverformat:'%Y-%m-%d',gridcolor:'#eee'},
+ yaxis:{domain:[.4,1],title:{text:'1 元的增长（线性）'},gridcolor:'#eee'},yaxis2:{domain:[0,.34],title:{text:'距离高点（%）'},gridcolor:'#eee'}},CFG)}
+both('f1','trend','vol10');both('f2','core','vol10');both('f3','trend','dd10');both('f4','core','dd10');
+function inter(id,book){const rows=['A','B','two_steps','deep'],S=Object.keys(D.cut),sc=['#111','#2a78d6','#eb6834','#999'];
+ const tr=S.map((s,j)=>{const v=rows.map(r=>D.inter[s][r+'|'+book]);return{type:'scatter',mode:'markers',name:D.cut[s],x:v.map(a=>100*a[0]),y:rows.map((r,i)=>3-i+.27-.18*j),customdata:v.map((a,i)=>[D.name[rows[i]+'|'+book],100*a[1],100*a[2]]),
+  error_x:{type:'data',symmetric:false,array:v.map(a=>100*(a[2]-a[0])),arrayminus:v.map(a=>100*(a[0]-a[1])),color:sc[j],thickness:1.5,width:4},marker:{size:9,color:sc[j]},hovertemplate:'%{customdata[0]}：%{x:+.2f}，区间 %{customdata[1]:+.2f} 到 %{customdata[2]:+.2f}'}});
+ Plotly.newPlot(id,tr,{font:FONT,margin:{l:150,r:12,t:10,b:70},legend:{orientation:'h',y:-.2},xaxis:{title:{text:'每年多赚（百分点）'},zeroline:true,zerolinecolor:'#111',gridcolor:'#eee'},yaxis:{tickvals:[3,2,1,0],ticktext:rows.map(r=>D.name[r+'|'+book]),range:[-.6,3.6],showgrid:false,zeroline:false}},CFG)}
+inter('f5','trend');inter('f6','core');
+function bars(id,r){const a=D.alarm[r];Plotly.newPlot(id,[['trend','趋势底仓上','#2a78d6'],['core','朴素核心上','#f2a600']].map(([b,n,c])=>({type:'bar',name:n,x:a.map(x=>x.on),y:a.map(x=>x[b]),marker:{color:c},hovertemplate:'%{x} 警报：%{y:+.2f} 个百分点'})),
+ {font:FONT,margin:{l:52,r:10,t:10,b:100},legend:{orientation:'h',y:1.08},xaxis:{type:'category',tickangle:-60},yaxis:{title:{text:'占净值的百分点'},zerolinecolor:'#111',gridcolor:'#eee'}},CFG)}
+bars('f7','A');bars('f8','B');
+function zoom(id,ep,lines){const Z=D.zoom[ep],nm=c=>c.includes('|')?D.name[c]+(c.endsWith('trend')?'，趋势':'，朴素'):D.name[c];
+ Plotly.newPlot(id,lines.map(c=>{const l=style(c);if(c==='core'||c.endsWith('|core'))l.dash='dash';return{x:Z.cal,y:Z.lines[c],name:nm(c),mode:'lines+markers',connectgaps:false,line:l,marker:{size:4},visible:c==='SPY'?'legendonly':true,hovertemplate:'%{y:.2f}'}}),
+ {font:FONT,margin:{l:52,r:10,t:10,b:60},hovermode:'x unified',legend:{orientation:'h',y:-.16},xaxis:{hoverformat:'%Y-%m-%d',dtick:7*864e5,tickformat:'%m-%d',tickangle:-45,gridcolor:'#eee'},yaxis:{title:{text:'水平，首日 = 100'},gridcolor:'#eee'}},CFG)}
+zoom('f9','2008',['trend','A|trend','core','A|core','60/40','SPY']);zoom('f10','2020',['trend','A|trend','B|trend','core','A|core','B|core','60/40','SPY']);
+</script>
+</body>
+</html>

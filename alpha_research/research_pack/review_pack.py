@@ -30,6 +30,7 @@ import numpy as np
 import pandas as pd
 
 from alpha_research.backtests.reporting.raw_sharpe import markdown_from_run
+from alpha_research.backtests.reporting.report import min_length_at
 from alpha_research.research_pack import plots
 from alpha_research.research_pack.stages import (
     StageStore,
@@ -137,6 +138,7 @@ def replay_review(run_id: str, manifest=None) -> ReviewReplay:
         manifest,
         primary.metrics["sharpe_ratio"],
         n_trials_effective=trial.get("n_trials_effective") or manifest.n_trials,
+        config=config,
     )
     cost_rows = P.cost_sensitivity(weights, up, manifest, engine_kw=engine_kw)
     gates = P.evaluate_gates(
@@ -729,7 +731,8 @@ def review_report(manifest, run_id: str, store: StageStore, *, out_dir: Path) ->
         "| PSR | DSR | Sharpe 95% CI | MinBTL (days) | days | walk-forward OOS Sharpe (mean) | positive segments |",
         "|---|---|---|---|---|---|---|",
         f"| {_f(b['psr'])} | {_f(b['dsr'])} | {_f(b['sharpe_ci_95'][0])} – {_f(b['sharpe_ci_95'][1])} | "
-        f"{b['min_backtest_length_days']} | {b['n_days']} | {_f(b.get('walkforward_oos_sharpe_mean'))} | "
+        f"{b['min_backtest_length_days']}{min_length_at(b)} | {b['n_days']} | "
+        f"{_f(b.get('walkforward_oos_sharpe_mean'))} | "
         f"{b.get('walkforward_positive_segments')}/{len(b.get('walkforward_segments') or [])} |",
         "",
         "| cost × | bps | Sharpe | annual return |",

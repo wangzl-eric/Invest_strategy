@@ -68,9 +68,20 @@ python -m knowledge.shared.eda new IDEA-0NN --slug <topic>          # knowledge/
 python -m knowledge.shared.eda run <folder>                         # the card's @eda_check analyses → eda_results.json + eda.md table
 python -m knowledge.shared.eda fill <folder>                        # eda.md section 2 table from the saved eda_results.json (no check re-run, G7)
 python -m knowledge.shared.eda check IDEA-0NN [--spec <spec>]       # spec-check item 7 (plan first, chain covered, P7 looks counted, each inside the training period)
+#   from IDEA-094 a close also needs its failure review: .claude/skills/failure-review/SKILL.md (G132)
 
 # A recorded PASS at a later research clock (DX52): a diagnostic, never a trial; the recorded p-value stays
 python -m alpha_research.signals clock-rerun <signal.yaml | condition.yaml> [--clock D]   # one signal_diagnostics row, files under data/signal_runs/_clock_rerun/
+
+# Book chart (G139): every owner page with a return curve draws it with knowledge.shared.book_chart
+#   (growth, drawdown, holdings by sleeve, start-date control, table that follows the start); example docs/examples/
+python -m knowledge.shared.book_chart check <page.html ...>      # exit 1: a growth chart without it (pre-commit, new or changed pages)
+#   every curve name starts with its model id from the lineage registry: "M-010 旧底仓：…" (G146)
+
+# Model lineage (G146): every model a curve was drawn for, its parent and card; cards' *inspired by:* line
+python -m alpha_research.lineage check                           # registry (ids, parents, no cycles, names) + inspired-by links (pre-commit)
+python -m alpha_research.lineage export [--vault DIR] [--digests DIR]  # Obsidian map: models, cards, studies, report index (G152); default ~/PA Investment/研究谱系; make lineage
+#   add a model to alpha_research/research/lineage/models.yaml before drawing it; guide docs/guides/model_lineage.md
 
 # Process audit (UP-18): six checks of the research process, red or green, no model
 python -m alpha_research.audit [--notion-experiments N] [--json]  # exit 0 green · 1 a check failed · 2 a check could not run
@@ -148,6 +159,8 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
   lead/              Research lead (DX44): weekly plan check, pass probability before each trial
                      (prior.json, pass-probability table of the spec's gate rule set), powered-trials
                      scoreboard (python -m alpha_research.lead)
+  lineage/           Model lineage (G146): check of research/lineage/models.yaml, cards' inspired-by links,
+                     Obsidian export (python -m alpha_research.lineage)
   research/          Strategy research notes, tracker, external ideas (docs only)
     factory/         factory_config.yaml (the one gate table) + hypothesis queue
     pool/            Git-versioned strategy manifests (<strategy_id>/manifest.yaml)
@@ -162,6 +175,7 @@ knowledge/           Component 3 — learning & study material
   fields/            Field primers only — taxonomy RETIRED (see knowledge/FIELDS.md)
   sources/           Source PDFs of books and papers
   shared/            viz_helpers + notebook templates + study_dashboard/ report template (importable: knowledge.shared.*)
+                     + book_chart (the one growth / drawdown / holdings chart for owner pages, G139)
 bin/                 Entry scripts & launchers (start.sh/.bat, stop.sh, start_scheduler.py, .app/.command)
 scripts/             Automation (PA downloads, data ingestion, backfill, verification, scheduling, hooks)
 config/              App config YAML, ticker universe
@@ -287,8 +301,20 @@ For Parquet data lake: define tickers in `core/market_data_store.py`, map to fil
 Hand-downloaded files (pysystemtrade, Ken French, AQR, Cboe; G106): a person downloads them on the owner's yes into
 `data_lake/inbox/<source>/`, then `python -m alpha_research.quant_data.pipelines.ingest_<source>` and
 `python -m alpha_research.quant_data.verify_<source>` (PASS / WARN / FAIL per check). The code has no network path.
-AQR's terms forbid redistribution: its files and values stay in the git-ignored lake. Guide:
-`docs/guides/local_file_ingest.md`.
+AQR's and Cboe's terms forbid redistribution: their files and values stay in the git-ignored lake. VIX futures (Cboe
+settles, `cboe/futures_chain/vx/1d`) and the six VIX ETPs (`ingest_etf_bars --universe vix_etp`, then `verify_vix_etp`;
+own dataset and sign-off) came with G117. Guide: `docs/guides/local_file_ingest.md`.
+
+Daily flow features from the CME 1-minute bars (G135): `python -m alpha_research.quant_data.futures.flow_features build`
+writes `features/futures/flow_daily/cme/1d`, then `python -m alpha_research.quant_data.verify_futures_flow`. Read it with
+`flow_features.read_table` (refuses ZQ, SR3, SDA). Row *t* is complete at 17:00 New York, after the cash close. Signed off WARN
+2026-12-14 (DX139) for 12 roots; ZQ, SR3, SDA not. Report: `docs/data/history/2026-12-14_cme_daily_flow_verification.md`.
+
+Daily analyst-consensus snapshot (DATA-5, DX153): `python -m alpha_research.quant_data.pipelines.ingest_earnings_estimates`,
+then `python -m alpha_research.quant_data.verify_earnings_estimates`; no model call, companies in
+`config/universe/earnings_watch.yaml`. Append-only, a missed day stays a gap. Match forecasts by `period_end`, never by
+Yahoo's period label. The scheduled job runs from its own clone (`~/PA Investment/Invest_strategy_jobs`, never edited;
+`scripts/setup_earnings_watch.sh update` after a merge that touches it). Not signed off. Guide: `docs/guides/earnings_watch.md`.
 
 ## Project Management (Notion) (MANDATORY)
 
@@ -328,6 +354,8 @@ generated from the append-only `docs/data/ledger.jsonl` — never edit either by
 
 - Ingest pipelines and verification scripts record their own events (`tracker.record_ingest` /
   `record_safely`); new pipelines and verifiers must do the same.
+- A scheduled job in the jobs clone records to a spool outside git (`DATA_TRACKER_SPOOL`);
+  `python -m alpha_research.quant_data.tracker fold` copies new spool events into the ledger, in a work branch.
 - Everything else goes through the CLI: `python -m alpha_research.quant_data.tracker
   {note,signoff,issue,vendor,resolve} <dataset> ...` (dataset = lake slug, e.g.
   `databento/futures_chain/cme/1d`). Long narratives go in `docs/data/history/` and are
@@ -417,7 +445,7 @@ inputs and their check status, report, linked IDEAS cards, verdict, next step; s
 `knowledge/studies/TEMPLATE.md`). `python -m knowledge.shared.study_registry {list,show,check,index}`;
 `INDEX.md` is generated, and pre-commit (`check-study-registry`) enforces the schema, the 2025-09-30
 exploratory cutoff (DX42; unless `cutoff_override`), reciprocal IDEAS links and INDEX sync, and that a
-`kind: eda` folder has its card, `eda_plan.md` and `eda.md`.
+`kind: eda` folder has its card, `eda_plan.md` and `eda.md`, and a `kind: literature` folder (G140) its scored `reading_list.md`.
 
 **Integrity:** `brain/` and `reports/IDEAS.md` are machine-indexed into
 `data_lake/brain.sqlite` by `alpha_research/kb_index/` and guarded in

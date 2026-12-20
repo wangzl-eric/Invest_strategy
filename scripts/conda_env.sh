@@ -5,6 +5,9 @@
 # shell's `conda init` block), `conda` on PATH, then the usual install folders. The env name
 # is `ibkr-analytics` in every install.
 
+# The install that jobs in the jobs checkout use (DX59; scripts/jobs_checkout.sh).
+JOBS_CONDA="$HOME/miniforge3/bin/conda"
+
 ibkr_conda() {
     local candidate
     if [ -n "${IBKR_CONDA:-}" ]; then

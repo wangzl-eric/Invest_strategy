@@ -90,5 +90,7 @@ manifest's pre-committed promotion rules and honest `n_trials` · **recommendati
   in the loop.
 - **No-go** → leave the card in `screened-pass` with the reason added to its *Evidence so far*, or
   `graveyard` if the review found it is a known artefact; tell the owner which.
+- Before a no-go that sends the card to `graveyard`, and after a formal review that does not pass, do
+  `/failure-review`: where it failed, why in the data, what to add.
 - Log a dated `STRATEGY_TRACKER.md` entry. Never run the final (embargo-unlocking) review or promote
   — both are the owner's.

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>“VIX 加美元”的 {{n}} 次退出，一次一张图（IDEA-093）</title>
+<style>{{CSS}}
+.exit{margin:34px 0 10px;border-top:1px solid var(--line);padding-top:14px;scroll-margin-top:52px}
+.exit h3{margin:0 0 2px;font-size:17px}
+.exit .span{color:var(--ink2);font-size:13px;margin:0 0 6px}
+.exit .plot{min-height:620px}
+.exit .say{font-size:15px;margin:6px 0}
+.exit[hidden],tr[hidden]{display:none}
+.filter{position:sticky;top:0;z-index:5;background:#fff;padding:6px 0;margin:10px 0 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px}
+.filter label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:28px}
+.filter .note{margin:0;align-self:center}
+.toc .numbers{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 12px;padding-top:6px}
+@media (max-width:560px){.exit{scroll-margin-top:84px}.exit .plot{min-height:600px}}
+</style>
+</head>
+<body>
+<main id="top">
+<h1>“VIX 加美元”的 {{n}} 次退出，一次一张图</h1>
+<p class="meta">IDEA-093 的补充页。2026 年 12 月 13 日夜里画，数据到 2021 年底。回测，不是持仓，也不是投资建议。</p>
+<p class="answer"><b>买回的周期对不对？先看这 {{n}} 次：两种错都有。</b>买回比最低点晚的有 {{late_n}} 次，中位数晚 {{late_by}} 个交易日。早的有 {{early_n}} 次，正好的 {{same_n}} 次（[[all]]）。所以看起来不是把周期整体调长或者调短就能解决的。</p>
+<p class="answer">早得最贵的是 2008 年 9 月：报警是准的，可是美元在下旬回落，9 月 26 日就买回了，之后 {{around}} 个交易日替身组合又跌了 {{lehman_21}}（<a href="#e02">图 {{NUMBER}}-02</a>）。误报多半反过来：报警那天附近就是最低点，等到买回，反弹已经走完（例如 <a href="#e27">图 {{NUMBER}}-27</a>、<a href="#e14">图 {{NUMBER}}-14</a>）。</p>
+<p>还在算的：离场 1 到 40 天各赚亏多少，报警时的美元是避险走强还是利差走强。算完补在这一页前面，图 1 到图 4 留给它们。{{n}} 张事件图的编号不变，和失败复盘那一页是同一套。</p>
+{{TOC}}
+
+<h2>{{n}} 次退出放在一张表里</h2>
+[[表 all|每次退出：离最低点多远，买回晚了几天，之后又涨了多少]]
+{{ALL_TABLE}}
+<p class="note">都看替身组合的收盘。离前高：报警那天比近 63 个交易日的最高点低多少。几天见底：从报警日到最低收盘的交易日数，0 是报警那天就是最低点，最低点找到买回后第 {{around}} 个交易日为止，落在最后一天的写“以上”，因为之后可能更低。失败复盘那一页的“又跌”和“几天见底”只算到买回为止，所以有几次和这里不同。在外几天：从报警到买回的交易日数。这次赚亏：退出比不退出多赚或少赚多少，三倍成本以后。最后两列：买回那天收盘起，替身组合再走 10 个和 21 个交易日的涨跌。新闻是我的归类。点第一列的编号跳到那张图。</p>
+
+<h2>逐次看：每张图是一次退出</h2>
+<p>每张图从报警前 {{around}} 个交易日画到买回后 {{around}} 个交易日，四格各有自己的刻度。</p>
+<ul>
+<li><b>A 格</b>看退出值不值：黑线在蓝色的底里往下走，退出就省了钱；往上走，就是让掉了反弹。红三角是最低点。</li>
+<li><b>B 格</b>看 VIX 曲线：线到 1 以上，一个月的保护比三个月的还贵。</li>
+<li><b>C 格和 D 格的绿线</b>看美元。绿线到 0.80，说明美元十天的涨幅超过以往八成的日子。B 格到 1 而且绿线到 0.80，当天收盘就报警。</li>
+<li><b>D 格的黑线</b>决定买回：美元和 VIX 曲线两个读数的平均，哪天收盘低于 0.50，第二天开盘就买回。</li>
+</ul>
+[[图 day_by_day|{{n}} 次退出，编号从 {{NUMBER}}-01 到 {{NUMBER}}-{{n}}，按日期排]]
+<p class="note">一个交易日一个点。周末和假日留在横轴上，是白色的竖条，线在那里断开，不补数。竖的实线是报警的收盘，虚线是买回的收盘，都在第二天开盘成交；蓝色的底是在外面的日子。A 格是收盘价算的累计，含分红，超过现金的部分，成本以前。为了放在一把尺子上，四条线都调到一年波动 10%：替身组合本来就按 10% 定仓，核心底仓（不择时的那本，2012 年 2 月才有）乘 {{times_core}}，60/40 乘 {{times_6040}}，SPY 乘 {{times_spy}}。B 到 D 格是闸门当天收盘看得到的数，来自前一天的 FRED。图下面的“这次退出”从第二天开盘算到买回的开盘，扣了三倍实测成本，所以和 A 格里量出来的会差一点。来源：Yahoo Finance 和 FRED，两份数据都已签收。退出是信号账本第 57 行记下的那些，2026-12-13 16:47 跑的，这里没有改规则，也没有新回测。</p>
+<div class="filter" role="group" aria-label="看哪些">
+<label><input type="radio" name="kind" value="all" checked>全部 {{n}} 次</label>
+<label><input type="radio" name="kind" value="in time">准时 {{timely}} 次</label>
+<label><input type="radio" name="kind" value="late">迟到 {{late}} 次</label>
+<label><input type="radio" name="kind" value="false">误报 {{false}} 次</label>
+<span class="note" id="shown"></span>
+</div>
+{{CARDS}}
+<footer>研究员 etf-pairs-rv，G131。数字在 data/exits.json，代码是 liq_exits.py。没有跑试验，2021-12-31 以后的数据没有读。回测，不是持仓，也不是投资建议。</footer>
+</main>
+<script>
+const EXITS={{EXITS}};
+const PLOTLY="{{PLOTLY}}";
+{{JS}}
+</script>
+</body>
+</html>

@@ -162,6 +162,22 @@ the sessions are absent from the chain (reported as WARN by
 - Status: **open** — not in the ticket draft yet; a ticket goes from the owner's account only on the
   owner's word.
 
+## VA-013 — No 1-minute bars on three sessions the vendor does not flag (2012-09-12, 2014-10-03, 2014-12-31)
+
+- Found: 2026-12-14 (G135, verification of `features/futures/flow_daily/cme/1d`). Dataset
+  GLBX.MDP3, schema `ohlcv-1m`, job GLBX-20261026-GXEU5UGFN4, continuous c.0–c.2.
+- Raw (bars per trade date in the month files): 2012-09-12 GC 0 (461 the day before, 663 after);
+  2014-10-03 ZN, ZQ, ZC, ZS, ZW 0 (ZN 1,311 before, 1,145 after); 2014-12-31 ES, NQ, GC, SI, HG 0
+  (ES 1,509 the day before). Other roots have full days on the same dates, and the settle chain
+  has settlements for the missing ones. The job's condition list marks all three dates available.
+- On flagged dates the same job is also cut short or empty: none at all for ES and NQ on
+  2014-06-12/13, for the grains on 2014-06-11, for ES, NQ, CL, NG, GC, SI, HG on 2014-09-23..25;
+  a part only on 2020-02-27, 2020-02-28 and 2020-06-30 for ZN, the grains, energy and metals.
+- Our handling: the dates have no row in the daily flow table, the part days are blanked
+  (`partial_day`), nothing is filled.
+- Status: **open** — not in the ticket draft yet; a ticket goes from the owner's account only on the
+  owner's word.
+
 ## Ticket draft (Databento support)
 
 > **Subject:** GLBX.MDP3 statistics — (1) settlement record with wrong ts_ref for CLK0 on 2020-04-20; (2) question on parent-symbology batch semantics with recycled instrument ids
