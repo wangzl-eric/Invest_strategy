@@ -55,7 +55,7 @@ def ratio(p):
     ax.set_ylim(-0.6, 6.6)
     ax.set_xlabel("最大回撤是波动的几倍（都先缩放到最大回撤正好 10%）")
     ax.set_title(
-        "平静的五年约 1 倍，坏的五年 2 到 2.6 倍，整段历史最多 3.5 倍", loc="left", fontsize=12.5, pad=30
+        "平静的五年约 1 倍，坏的五年最多 2.6 倍，整段历史最多 3.5 倍", loc="left", fontsize=12.5, pad=30
     )
     ax.legend(
         loc="lower left", bbox_to_anchor=(0, 1.0), ncols=2, frameon=False, fontsize=9.5
@@ -68,7 +68,7 @@ def ratio(p):
 def overlay(p):
     names = {"IDEA-104 M-119 on M-103": "IDEA-104 开关\n1993–2021", "IDEA-100 M-133 on M-070": "IDEA-100 V0\n2010–2021",
              "IDEA-100 M-117 on M-070": "IDEA-100 HC\n2010–2021", "IDEA-105 M-131 on M-130": "IDEA-105\n1994–2011"}  # fmt: skip
-    items = (("夏普", lambda o: o["sharpe"][0] / o["sharpe"][1], "高"), ("最大回撤", lambda o: o["maxdd_pct"][0] / o["maxdd_pct"][1], "低"),
+    items = (("夏普", lambda o: o["sharpe_kept"], "高"), ("最大回撤", lambda o: o["maxdd_pct"][0] / o["maxdd_pct"][1], "低"),
              ("最差 10% 的月份", lambda o: o["tail_pct"][0] / o["tail_pct"][1], "低"))  # fmt: skip
     fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.7), sharey=True, sharex=True)
     for ax, (title, f, good) in zip(axes, items):

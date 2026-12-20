@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G185 (researcher session rf-team-g162-credit-hedge) — proposal: volatility target 2.0% from the 10% drawdown line, and lines for an overlay; saved series only, no config change, no trial
 # 2026-12-20: RF-TEAM G178 (researcher session spare-4) — IDEA-105 against holding less of long-only: no hedge shape seen, a source of return on 1994-2011 (t 2.6 against the beta match); cleared after the check G182; no trial
 # 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
@@ -4761,6 +4762,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Corrects G163's reading ("LO's equity beta removed") and one sentence of G174's page; dated notes added in both, numbers unchanged.
 - Files: `less_exposure{_plan.md,.py,.md,.html,_posthoc.py,_formula.py}`, `build_less_exposure_page.py` and `results/less_exposure*` in knowledge/studies/2026-12-19_eda_commodity-trend-carry/; M-135 to M-137 in the lineage registry; card IDEA-105
 - Status: COMPLETE (the card's role and its place in base book v2 wait for the lead)
+### 2026-12-20 — RF-TEAM G185: the volatility that follows from a 10% drawdown, and an overlay's lines (researcher session rf-team-g162-credit-hedge)
+- Why: the owner settled that the book has one risk target, a 10% maximum drawdown, and that an overlay is judged on Sharpe, drawdown and tail against holding less at the same risk (DX159). The numbers were open.
+- Result 1: drawdown over volatility was 0.8 to 2.6 in five-year stretches and up to 3.5 over whole histories (seven books, 1993 to 2021, real saved series). Proposed target 2.0% (formula: Sharpe 0.5, 20 years, 5% chance of a deeper loss); alternatives 2.8% (worst seen) and 6.2% (middle of the stretches). The config says 10% today.
+- Result 2: proposed lines at matched volatility: drawdown at least 15% shallower, Calmar no lower, worst tenth of months no worse. Read post hoc on saved series: IDEA-104 and IDEA-100 fail, IDEA-105 passes on 1994 to 2011, the years it was kept for. Recorded verdicts stay; no trial.
+- Corrected after the first run (both runs in git): the ratio is read at a 10% drawdown, the formula compounds, one missing root, and the drawdown margin went from 10% to 15%.
+- Files: `docs/plans/2026-12-20_risk_target_and_overlay_lines.md` with its `.py`, `_chart.py`, `.json` and two pictures.
+- Status: [BLOCKED] on the owner's choice; a config PR comes only after it
+
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
 - Why: the owner asked for the literature after DX155 (no made-up markets, no resampling for new decisions). Reading only: no data run, no simulation, no trial.
 - Finding alpha or choosing rule parameters on synthetic data: no support. Where real out-of-sample results exist (579 assets, Koshiyama et al.), it ties with blocks of real
