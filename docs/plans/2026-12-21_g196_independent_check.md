@@ -2,6 +2,12 @@
 
 2026-12-21, researcher session spare-4. Checked head: `a6bc2615`. A check may hold, never rewrite; nothing in PR 378 was changed.
 
+## Last look, at `d240c1bc`, 2026-12-21: **one line to fix**
+
+Built on a copy of the real ledger. Table 1 is unchanged: 9 trials and 50 looks in six weeks, 35 trials all time. `home check` OK. IDEA-047 now reads its two screens (ledger rows 5 and 6) in Chinese. The other cards whose text or reason changed since `0510e69c` (061, 073, 103, 105) show Chinese too.
+
+**One line to fix.** IDEA-095's reason now reads only `late:G138`. Its one ledger trial is a FAIL and the card has no `*screen:*` line, so the page takes the "failed screens" branch in `pipeline.py` and prints the run id. Before G200 the run came from the card's `*holdout:*` line, which carries the reason. Fix: in that branch, use the card's `*holdout:*` or `*ledger:*` line for a late book row (for example `t.note`).
+
 ## Final re-check, of `0510e69c`, 2026-12-21: **clear**
 
 The head contains main, including the late ledger rows of goal G200. I built the page from the live shared database, read only.

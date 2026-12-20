@@ -4766,6 +4766,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Second re-check at 4596432b, same day: **clear**. Both lines are fixed. When G200 enters the missing runs in the ledgers, the page's note on them goes out of date and the page must read `experiment_ledger`.
 - Third re-check at eafeb5a8 (after G200), same day, page built from a copy of the real ledger: **hold on one line**. Weekly counts match my own count (9 trials, 50 looks in six weeks; IDEA-095's run counted once). The six book runs are cited as rows of the signal ledger; they are rows of `experiment_ledger`.
 - Final re-check at 0510e69c, same day, on the live database: **clear**. Weekly counts match my own count (six weeks: 9 trials, 50 looks; all time 35 trials = 29 screens + 6 late book runs). Book runs cite the experiment ledger. Full suite 3,483 passed, exit 0.
+- Last look at d240c1bc, same day: table 1 unchanged (35 trials, 50 looks), Chinese reasons right for 047, 061, 073, 103, 105; one line to fix: IDEA-095's reason prints only the run id `late:G138`.
 - Files: docs/plans/2026-12-21_g196_independent_check.md, this tracker
 - Status: COMPLETE (verdict sent to the lead; PR 378 not changed)
 
