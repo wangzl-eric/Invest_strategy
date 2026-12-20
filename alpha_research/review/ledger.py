@@ -19,6 +19,11 @@ Two facts make the counting honest:
 * **Re-running an identical spec is not a new trial.** Distinct
   ``manifest_hash`` values under a ``hypothesis_id`` are the trial count;
   re-runs of the same hash reuse their version and do not inflate it.
+
+A trial that ran outside the review is entered afterwards with ``python -m
+alpha_research.signals ledger-late`` (G200): ``recorded_late`` is set, ``manifest_hash``
+is the hash of its committed log line, and ``run_id`` names no run folder. It counts for
+later specs of the same ``hypothesis_id`` like any other row.
 """
 
 from __future__ import annotations
@@ -292,6 +297,9 @@ def _to_dict(row: ExperimentLedger) -> Dict[str, Any]:
         "final_run": bool(row.final_run),
         "idea_ids": [i for i in (row.idea_ids or "").split(",") if i],
         "created_at": row.created_at.isoformat() if row.created_at else None,
+        "recorded_late": bool(row.recorded_late),
+        "ran_at": row.ran_at,
+        "source_ref": row.source_ref,
     }
 
 
