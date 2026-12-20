@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-21: RF-TEAM G203 (researcher session spare-1) — record fixes made as the lead's edits: two EDA decision lines, IDEA-061's blocked-by, IDEA-047's two screen lines, a dated note on IDEA-096's ladder; no verdict, number or ledger row changed
+# 2026-12-20: RF-TEAM G189 (researcher session rf-team-g162-credit-hedge) — card IDEA-106: hold less risk when surveys weaken before activity data; economic case only (DX165), EDA plan not started; no data, no trial
 # 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
@@ -5707,3 +5708,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/reports/IDEAS.md` (IDEA-094; edges on IDEA-047, 089, 093), `knowledge/studies/2026-12-14_false_alarm_model/`, `knowledge/studies/2026-12-13_eda_liquidity_gate/{sandbox_plan.md, liq_sandbox.py, liq_alarm_days.py, candidate.py, data/}`, `alpha_research/research/themes/liquidity-gate/theme.yaml`, `tests/unit/test_false_alarm_model.py`, `knowledge/studies/INDEX.md`
 - No look, no trial, no ledger row; every run is in the two `sandbox_log.jsonl`.
 - Status: COMPLETE (the candidate waits for the comparison harness of G134)
+
+### 2026-12-20 — RF-TEAM G189: card IDEA-106, cut risk when surveys weaken before activity (researcher session rf-team-g162-credit-hedge)
+- The owner asked for the card ("建卡") on a passage of Willer and Saunders, *Trading Global Macro Markets*. Conditioner on stock and credit exposure, 8/15, evidence `novel`. Card only: no return or macro value read, no EDA, no spec, no look, no trial.
+- Evidence: no independent test of surveys minus activity on returns was found. The San Francisco Fed paper (WP 2026-14) finds surveys catch more recessions but give 64 false alarms against 17, and the household-sentiment studies have the opposite sign.
+- Data: a free rebuild is possible; no survey series is in the lake, nor durable goods orders, nor first-published values. FRED holds Michigan sentiment back a month. Citi's indexes cannot be matched.
+- Economic case (DX165, 2026-12-21: no pass chance or power number before a trial; the earlier ones were taken out): the timing of surveys is real, but nobody is forced to trade and weak surveys with firm activity are mostly false alarms for recessions. It makes sense but is thin; business surveys are its strongest form.
+- EDA plan not started; the lead decides. Any survey dataset needs the owner's sign-off first.
+- Files: `knowledge/reports/IDEAS.md` (IDEA-106; edges on IDEA-031, 044, 086, 096)
+- Status: COMPLETE (waits for the lead's decision)
