@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — evidence from real data only: inventory of made-up and resampled data, draft rule for the owner; no trial
 # 2026-12-20: RF-TEAM G178 (researcher session spare-4) — IDEA-105 against holding less of long-only: no hedge shape seen, a source of return on 1994-2011 (t 2.6 against the beta match); cleared after the check G182; no trial
 # 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
@@ -4751,6 +4752,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G177: evidence from real data only, inventory and draft rule (researcher session rf-team-g160-bond-state)
+- Why: the owner ruled out made-up and resampled data for new decisions (DX155). Where do we use them today, and what replaces them?
+- Inventory from the code (`knowledge/studies/2026-12-20_simulation_calibration/inventory.md`): no recorded screen, look or review was decided by such a number. The 10% pre-trial line reads simulated tables; the final run's embargo check reads a bootstrap interval (no final run yet); IDEA-071 was closed by a simulation before any real look.
+- Found: the review's parameter sensitivity never moves nested parameters (the trend lookbacks of `d8cba4eb`), and our DSR does not use the spread of the tried settings, so neither sees dependence on tuning.
+- Simulated pass chances are too wide to read against 10%: G127's 12.3% becomes 5-41% over 300 sets of assumptions (simulation made before DX155, decides nothing).
+- Round trip: a 12-month trend with a real Sharpe ratio of 0.70 averages 0.41 in made-up markets. Decides nothing.
+- Plans only, not run: a formula prior for G127, a worked overfitting example on `rp_trend_book_v1`. No trial, no shared code, gate, spec or config changed.
+- Files: the study folder, its page `real_data_rule.html`
+- Same day, after the independent check (PR 361, hold, text only): the list of stopped cards grew from 6 to 13 (IDEA-067, 068, 069, 070, 075, 083, 084 added; IDEA-075 and 058 had positive real looks); "2 of 23 windows" is shown with its 90% range (2% to 25%) and no longer feeds the 10% line; the five owner choices now hold only what DX156 left open. The recount (`recount.py`) re-reads windows read before.
+- Re-check (PR 361, N1 and N2), text only: the choice on what feeds the 10% line is asked alone, with both cards (IDEA-075 reads 39% on significance only and 0.1% after costs, IDEA-105 at most 9.7%); the red flag is down to one line, with a date for the second decision and a way out.
+- Status: [COMPLETE; waits for the owner's answers]
+
 
 ### 2026-12-20 — RF-TEAM G178: IDEA-105 against simply holding less of long-only (researcher session spare-4)
 - Lead's question after G176: is the EDA's +1.15% a month only less exposure? Train sandbox on G163's data, plan committed first (d36b702f). No trial, no look, no simulated return, no reserved window.

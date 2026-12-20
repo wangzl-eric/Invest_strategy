@@ -1,0 +1,135 @@
+{
+ "made": "2026-12-20T18:13:20+08:00",
+ "sharpe_interval": {
+  "d8cba4eb": {
+   "days": 4921,
+   "recorded_bootstrap": [
+    0.11149388685334259,
+    0.9395792953317738
+   ],
+   "formula": [
+    0.07179427638334038,
+    0.5194985591390312,
+    0.967202841894722
+   ]
+  },
+  "cc1feaca": {
+   "days": 4921,
+   "recorded_bootstrap": [
+    0.0778682611236826,
+    0.8839793450517948
+   ],
+   "formula": [
+    0.029115513090911833,
+    0.4754007898697528,
+    0.9216860666485938
+   ]
+  },
+  "dbc75d7c": {
+   "days": 3180,
+   "recorded_bootstrap": [
+    0.22294442123566488,
+    1.3387178019924517
+   ],
+   "formula": [
+    0.18385255991804864,
+    0.7467053556895424,
+    1.3095581514610362
+   ]
+  },
+  "20d2ae78": {
+   "days": 6515,
+   "recorded_bootstrap": [
+    -0.6666464752031518,
+    0.058139981452541616
+   ],
+   "formula": [
+    -0.686089658700623,
+    -0.2986019369018709,
+    0.08888578489688109
+   ]
+  }
+ },
+ "idea105_rule": {
+  "rule_full": {
+   "recorded": {
+    "months": 207,
+    "from": "1994-03",
+    "to": "2011-05",
+    "down_months": 82,
+    "mean_down_pct": 1.147,
+    "p": 0.006,
+    "mean_up_pct": -0.5,
+    "down_minus_up_pct": 1.648,
+    "down_minus_up_90ci_pct": [
+     0.704,
+     2.648
+    ]
+   },
+   "formula": {
+    "months": 206,
+    "down_months": 81,
+    "mean_pct": 1.1758139956260314,
+    "t": 2.190043759123847,
+    "p": 0.0142605316990875
+   },
+   "recorded_method_same_months": 0.006
+  },
+  "rule_without_2008": {
+   "recorded": {
+    "months": 195,
+    "from": "1994-03",
+    "to": "2011-05",
+    "down_months": 75,
+    "mean_down_pct": 0.941,
+    "p": 0.019,
+    "mean_up_pct": -0.561,
+    "down_minus_up_pct": 1.502,
+    "down_minus_up_90ci_pct": [
+     0.6,
+     2.446
+    ]
+   },
+   "formula": {
+    "months": 194,
+    "down_months": 74,
+    "mean_pct": 0.9690695445785537,
+    "t": 1.8934537774453142,
+    "p": 0.02914877480004893
+   },
+   "recorded_method_same_months": 0.019
+  },
+  "rule_1993_2005": {
+   "recorded": {
+    "months": 142,
+    "from": "1994-03",
+    "to": "2005-12",
+    "down_months": 55,
+    "mean_down_pct": 1.353,
+    "p": 0.01,
+    "mean_up_pct": -0.365,
+    "down_minus_up_pct": 1.717,
+    "down_minus_up_90ci_pct": [
+     0.616,
+     2.933
+    ]
+   },
+   "formula": {
+    "months": 141,
+    "down_months": 54,
+    "mean_pct": 1.3988238534665807,
+    "t": 2.1126081922981683,
+    "p": 0.0173171584774653
+   },
+   "recorded_method_same_months": 0.007
+  }
+ },
+ "idea105_chance": {
+  "recorded": 0.058,
+  "mu": 0.005735,
+  "sd": 0.04902356642751651,
+  "down_months_in_57": 18.958310679611653,
+  "z": 1.8093283960319986,
+  "formula_one_leg": 0.09680660426303611
+ }
+}
