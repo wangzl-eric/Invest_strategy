@@ -28,6 +28,9 @@ ADDED AFTER THE FIRST RUN (no number of the first run changed)
 --------------------------------------------------------------
   The brake judged as an overlay, with the first script's own comparison: against the same book held smaller, at the braked
   book's volatility. The Sharpe at which a 10% volatility would keep 10% drawdown over 20 years. Cash interest (DTB3) view.
+2026-12-21 (DX162: compare at the same volatility or the same drawdown, no rule): at_10pct_drawdown, each series times the one
+  constant that makes its own whole-history maximum drawdown exactly 10% (compounded, daily closes). same_days: each book
+  that is not a 60/40 beside the 60/40 of the same data vendor on the same days, both scaled on those days.
 
 Run: PYTHONPATH=. python docs/plans/2026-12-20_risk_target_conflict.py
 """
@@ -70,6 +73,24 @@ L = first_script()
 
 def constant(r: pd.Series) -> pd.Series:
     return r * TARGET / L.vol(r)
+
+
+def at_drawdown(r: pd.Series) -> dict:
+    x = r * L.s10(r) / L.vol(r)
+    w = water(x)
+    return {"times_recorded": round(L.s10(r) / L.vol(r), 3), **{k: w[k] for k in ("years", "vol_pct", "excess_pct", "sharpe", "maxdd_pct")}}  # fmt: skip
+
+
+def same_days(books: dict) -> dict:
+    out = {}
+    for k, ref in (("M-010", "M-001"), ("M-030", "M-001"), ("M-070", "M-001"), ("M-130", "M-129")):  # fmt: skip
+        x = pd.concat({k: books[k], ref: books[ref]}, axis=1, sort=True).dropna()
+        out[k] = {"against": ref, "from": str(x.index[0].date()), "to": str(x.index[-1].date())}  # fmt: skip
+        for n in (k, ref):
+            v, d = water(constant(x[n])), at_drawdown(x[n])
+            out[k][n] = {"sharpe": v["sharpe"], "at_10pct_vol": {"excess_pct": v["excess_pct"], "maxdd_pct": v["maxdd_pct"]},
+                         "at_10pct_drawdown": {"excess_pct": d["excess_pct"], "vol_pct": d["vol_pct"]}}  # fmt: skip
+    return out
 
 
 def live_size(r: pd.Series) -> pd.Series:
@@ -193,6 +214,8 @@ def main() -> None:
            "rule": {"tiers": limits.drawdown_tiers, "re_entry": DrawdownRules().__dict__},
            "at_10pct_vol": {k: water(constant(r)) for k, r in every.items()},
            "at_10pct_vol_with_cash_interest": {k: water(with_cash(constant(r))) for k, r in books.items()},
+           "at_10pct_drawdown": {k: at_drawdown(r) for k, r in books.items()},
+           "same_days": same_days(books),
            "sized_live": {k: water(live_size(r)) for k, r in every.items()},
            "uses": {k: uses(constant(r), limits.drawdown_tiers) for k, r in every.items()},
            "uses_sized_live": {k: uses(live_size(r), limits.drawdown_tiers) for k, r in every.items()},

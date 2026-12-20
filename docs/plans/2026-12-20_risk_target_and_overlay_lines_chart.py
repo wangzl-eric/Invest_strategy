@@ -1,5 +1,5 @@
 # 2026-12-20: created by researcher session rf-team-g162-credit-hedge (lead goal G185).
-"""The two pictures of the risk-target page, from its json. Real data only.
+"""The overlay picture of the risk-target page, from its json. Real data only.
 
 Run: PYTHONPATH=. python docs/plans/2026-12-20_risk_target_and_overlay_lines_chart.py
 """
@@ -16,7 +16,6 @@ BASE = Path(__file__).resolve().parent / "2026-12-20_risk_target_and_overlay_lin
 BLUE, ORANGE, INK, MUTED, GRID, PAPER = "#2a78d6", "#eb6834", "#1f1f1d", "#6b6a64", "#e4e3dd", "#fcfcfb"  # fmt: skip
 plt.rcParams.update({"font.sans-serif": ["Arial Unicode MS"], "axes.unicode_minus": False, "figure.facecolor": PAPER,
                      "axes.facecolor": PAPER, "text.color": INK, "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": INK})  # fmt: skip
-BOOKS = ("M-103", "M-001", "M-129", "M-010", "M-030", "M-070", "M-130")
 
 
 def frame(ax):
@@ -31,38 +30,6 @@ def frame(ax):
 def save(fig, name, note):
     fig.text(0.01, 0.01, note, color=MUTED, fontsize=8.5)
     fig.savefig(f"{BASE}_{name}.png", dpi=170, bbox_inches="tight")
-
-
-def ratio(p):
-    rows = [
-        "1993-1997",
-        "1998-2002",
-        "2003-2007",
-        "2008-2012",
-        "2013-2017",
-        "2018-2021",
-    ]
-    fig, ax = plt.subplots(figsize=(8.6, 4.3))
-    for i, b in enumerate(rows):
-        x = [p["stretches"][k][b]["rho"] for k in BOOKS if b in p["stretches"][k]]
-        ax.scatter(x, [len(rows) - i] * len(x), s=64, color=BLUE, edgecolor=PAPER, lw=1.2, zorder=3, label="五年一段" if i == 0 else None)  # fmt: skip
-    x = [p["whole"][k]["rho"] for k in BOOKS]
-    ax.scatter(x, [0] * len(x), s=64, color=ORANGE, edgecolor=PAPER, lw=1.2, zorder=3, label="整段历史（12 到 29 年）")  # fmt: skip
-    ax.set_yticks(
-        range(len(rows), -1, -1), [r.replace("-", "–") for r in rows] + ["整段历史"]
-    )
-    ax.set_xlim(0, 4)
-    ax.set_ylim(-0.6, 6.6)
-    ax.set_xlabel("最大回撤是波动的几倍（都先缩放到最大回撤正好 10%）")
-    ax.set_title(
-        "平静的五年约 1 倍，坏的五年最多 2.6 倍，整段历史最多 3.5 倍", loc="left", fontsize=12.5, pad=30
-    )
-    ax.legend(
-        loc="lower left", bbox_to_anchor=(0, 1.0), ncols=2, frameon=False, fontsize=9.5
-    )
-    frame(ax)
-    fig.subplots_adjust(bottom=0.19)
-    save(fig, "ratio", "真实数据，1993–2021 年，七本底仓；一个点是一本。其中三本是同一个 60/40 的三个数据来源，不算三份证据。")
 
 
 def overlay(p):
@@ -94,5 +61,4 @@ def overlay(p):
 
 if __name__ == "__main__":
     d = json.loads(Path(f"{BASE}.json").read_text())
-    ratio(d["part1"])
     overlay(d["part2"])
