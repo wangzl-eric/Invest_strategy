@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner); no trial
 # 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
@@ -4831,6 +4832,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   day's volatility, as the prior's 0.04 is. The 0.0217 beside it is a rank correlation and is not comparable. 39% and 0.1% stand. The page builders now keep the lead's box.
 - Status: [COMPLETE; waits for the owner's answers]
 
+
+### 2026-12-21 — RF-TEAM G204: independent check of PR #366, the base book without tiers and the overlay lines (researcher session rf-team-g160-bond-state)
+- Lead goal G204, head 42b1f038. Recomputed with my own code from saved study results, saved run folders and the committed config. No backtest, look or trial, nothing simulated, no daily pysystemtrade data, no reserved window.
+- Reproduced to the page's rounding:
+  - section 3's three tables, and the same-days comparison with M-001;
+  - the real size (2.54% vol, 3.94 times; M-030 12.9%, two crossings);
+  - the tiers identical on and off for d8cba4eb, cc1feaca and all 20 variants (control: a −0.1% tier changes the weights);
+  - deleting the config item falls back to the same tiers;
+  - section 4's list of where the rule fired (143 days, 347 and 370, 42 curves under 10%);
+  - the month-end futures path to 2010-05, and IDEA-105 at 9.6%, 0.02, t 0.07;
+  - the overlay table and halves, "about half" and "about 42 years" (V0; HC about 46).
+- 119 unit tests pass with both defaults flipped. The spec hash reads the manifest's own params, so it is unchanged.
+- Holds, one sentence each:
+  - H1: the second vendor checks only the stock and bond legs, not M-130's commodity third;
+  - H2: the 4–6% vendor gap is the relative gap in the volatility needed for a 10% drawdown; at the same 10% volatility the drawdowns differ by 2.8–5.0%;
+  - H3: the tail line (and the Calmar line) is fixed as shared, though the charter's BK-2 leaves the tail line to the owner, and it alone decides IDEA-100.
+- Not holds: IDEA-104's 33.35% shown as 33.3%; the voided daily rows still sit in two result files; two curves are not listed (both in studies already marked); the PR conflicts with main.
+- Files: `docs/plans/2026-12-21_g204_check_g185.md`, `docs/plans/2026-12-21_g204_check/{rescale,overlay,studies,tiers}.py`
+- Status: COMPLETE (verdict with the lead)
 
 ### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
 - The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
