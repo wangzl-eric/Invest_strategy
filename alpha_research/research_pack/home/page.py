@@ -60,6 +60,8 @@ main.home { max-width: 1040px; margin: 0 auto; padding: 20px 24px 80px; }
 .home table { font-size: 14px; } .home th, .home td { padding: 7px 8px; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; } td.nw { white-space: nowrap; }
 .scroll { overflow-x: auto; } .home th { white-space: nowrap; }
+.read { font-size: 13px; color: var(--mute); border-left: 2px solid var(--line); padding-left: 10px; margin: 2px 0 16px; }
+.read b { color: var(--fg); font-weight: 600; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; margin: 8px 0; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 .bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 8px 10px; align-items: center;
@@ -165,6 +167,11 @@ def _table(head: Sequence[str], rows: Sequence[Sequence[str]], nums: int = 99) -
     return f'<div class="scroll"><table><tr>{line(head, "th")}</tr>{body}</table></div>'
 
 
+def _read(how: str, means: str) -> str:
+    """The two lines under every chart and table (charter OP-8): how to read it, and what it says. Both are HTML."""
+    return f'<p class="read"><b>怎么看：</b>{how}<br><b>说明什么：</b>{means}</p>'
+
+
 def _fold(key: str, title: str, body: str, open_: bool = False) -> str:
     return (
         f'<details data-k="{esc(key)}"{" open" if open_ else ""}><summary>{title}</summary>'
@@ -236,6 +243,12 @@ def _ask(v: state.View) -> str:
                     for x in asks
                 ],
             )
+            + (
+                _read(
+                    "每行是一件等你回复的事；“不回复会怎样”一列写了到时候默认怎么做，“看材料”是它的出处。",
+                    f"现在有 {len(asks)} 件，最久的从 {asks[0].since:%m-%d} 起等了 {(v.now.date() - asks[0].since).days} 天。",
+                )
+            )
             if asks
             else "<p>现在没有等你决定的事。</p>"
         )
@@ -262,6 +275,10 @@ def _ask(v: state.View) -> str:
         + f"<h3>方法章程里还没定的 {len(open_q)} 个问题</h3>"
         + '<p class="mute small">定下来之前，按“现在怎么做”那一列执行。</p>'
         + body
+        + _read(
+            "“现在怎么做”一列，是你还没回答时团队照着执行的做法；答了才会改。",
+            f"方法章程里有 {len(open_q)} 个问题还没定，另有 {len(settled)} 个已经定了。",
+        )
     )
 
 
@@ -276,7 +293,34 @@ def _why(row: pipeline.Row) -> str:
     )
 
 
-def _card_rows(rows: Sequence[pipeline.Row], links: Links, why: bool = True) -> str:
+def _card_means(name: str, all_rows: Sequence[pipeline.Row], shown: int) -> str:
+    n = len(all_rows)
+    verdicts = [r.verdict for r in all_rows]
+    if name == "active":
+        waits_ = sum("等主管决定" in x for x in verdicts)
+        unrun = sum("没跑" in x for x in verdicts)
+        return f"{n} 张里，{waits_} 张报告写完在等主管决定，{unrun} 张计划写好还没跑，其余在按决定改或正在做。"
+    if name == "queued":
+        return f"{n} 张已经能检验，还没有人开始；它们是下一批研究的来源。"
+    if name == "done":
+        failed = sum(x.startswith("试验") for x in verdicts)
+        closed = sum(x in ("已关闭", "初筛时关闭") for x in verdicts)
+        return (
+            f"{n} 张里，{failed} 张是试验没过，{closed} 张是探索后或初筛时关闭；" f"通过过试验的不在这里，它们在“推进中”或“暂缓”。"
+        )
+    if name == "held":
+        return f"{n} 张暂时不能往前走；每行的原因就是它在等什么。"
+    return f"{n} 张是方法卡，不单独做试验，它们的结论用在别的研究里。"
+
+
+def _card_rows(
+    rows: Sequence[pipeline.Row],
+    links: Links,
+    why: bool = True,
+    name: str = "",
+    all_rows: Sequence[pipeline.Row] = (),
+    rest: bool = False,
+) -> str:
     out = [
         '<table class="cards"><tr class="h"><th>卡</th><th>走到哪一步</th>'
         + ("<th>为什么在这里</th>" if why else "")
@@ -291,7 +335,19 @@ def _card_rows(rows: Sequence[pipeline.Row], links: Links, why: bool = True) -> 
             + f'<td class="nw date">{esc(r.date[5:] if r.date[:4] == "2026" else r.date)}</td>'
             f'<td class="nw">{a(url, "看报告") if url else ""}</td></tr>'
         )
-    return "".join(out) + "</table>"
+    means = (
+        f"这 {len(rows)} 张是更早的，读法同上。"
+        if rest
+        else _card_means(name, all_rows or rows, len(rows))
+    )
+    return (
+        "".join(out)
+        + "</table>"
+        + _read(
+            "每行一张卡：第二列是它走到的最远一步和现在的结论，第三列是原因（引自记录，“原文”表示还没有中文），" "点卡号看它的全部往来。",
+            means,
+        )
+    )
 
 
 def _pipe(v: state.View, links: Links) -> str:
@@ -305,12 +361,21 @@ def _pipe(v: state.View, links: Links) -> str:
         if not rows:
             out.append(head + "<p>没有。</p>")
         elif name in ("held", "method"):
-            out.append(head + _fold(name, f"展开 {len(rows)} 张", _card_rows(rows, links)))
+            out.append(
+                head
+                + _fold(name, f"展开 {len(rows)} 张", _card_rows(rows, links, name=name))
+            )
         else:
-            out.append(head + _card_rows(rows[:SHOWN], links))
+            out.append(head + _card_rows(rows[:SHOWN], links, name=name, all_rows=rows))
             if len(rows) > SHOWN:
                 rest = rows[SHOWN:]
-                out.append(_fold(name, f"更早的 {len(rest)} 张", _card_rows(rest, links)))
+                out.append(
+                    _fold(
+                        name,
+                        f"更早的 {len(rest)} 张",
+                        _card_rows(rest, links, name=name, rest=True),
+                    )
+                )
     return "".join(out)
 
 
@@ -395,11 +460,34 @@ def _effort(v: state.View, links: Links) -> str:
         ],
         max(sum(r.stage == s for r in v.rows) for s in pipeline.STAGES) or 1,
     )
+    done_ = {k: sum(w[k] for w in weeks) for k in effort.KINDS}
+    total_ = sum(done_.values())
+    classified = total_ - done_["unclassified"]
+    fig1 = (
+        f"这六周合并了 {total_} 个 PR，研究产出 {done_['research']} 个"
+        + (f"，占已分类的 {done_['research'] / classified:.0%}" if classified else "")
+        + f"；流程与规则 {done_['process']} 个，数据 {done_['data']} 个，工具 {done_['tooling']} 个。"
+        "PR 的个数不等于花的时间。"
+    )
+    by_stage = {s_: sum(r.stage == s_ for r in v.rows) for s_ in pipeline.STAGES}
     out = [
         "<h3>图 1　每周合并的 PR：研究产出，还是流程、数据、工具</h3>",
         f'<p class="mute small">{span}，按新加坡时间的周一到周日；来自合并记录。PR 的数量不等于花的时间，大的小的都算一个。</p>',
         f'<div class="legend">{legend}</div>{chart}',
-        _fold("pr-table", "图 1 的数字", table),
+        _read(
+            "每一行是一周（周一起算），整条的长度是这周合并的 PR 总数，颜色是类别；蓝色越长，精力越多花在研究本身，"
+            "右边写“研究数 / 总数”。各行用同一个刻度。",
+            fig1,
+        ),
+        _fold(
+            "pr-table",
+            "图 1 的数字",
+            table
+            + _read(
+                "同图 1 的数字版，最后一列是各类相加。",
+                "用来核对图上的读数；两者一定一致，因为出自同一份合并记录。",
+            ),
+        ),
         _fold("pr-rule", "怎么分的类", f"<p>{effort.RULE_ZH}</p>"),
         _fold("pr-list", f"本周 {weeks[0]['total']} 个 PR 逐个看", every or "<p>没有。</p>"),
     ]
@@ -411,10 +499,20 @@ def _effort(v: state.View, links: Links) -> str:
     out += [
         "<h3>表 1　每周的试验和查看</h3>",
         f'<p class="mute small">{span}，来自信号账本。试验按设定的第一次运行计数，重跑不算；查看是探索分析里计数的预测性检验。</p>',
-        f"{led}<p>{budget}</p>",
+        led,
+        _read(
+            "每行一周：试验是新设定的第一次运行，其中通过的单列，预测性查看是探索分析里计数的那种检验。",
+            f"六周里试验 {sum(w['trials'] for w in v.ledger_weeks)} 次，通过 {sum(w['passes'] for w in v.ledger_weeks)} 次，"
+            f"预测性查看 {sum(w['looks'] for w in v.ledger_weeks)} 次。{budget}",
+        ),
         "<h3>图 2　卡片走到了哪一步</h3>",
         '<p class="mute small">全部卡片，按走到的最远一步。“正式评审”为 0 是因为评审过的都已登记进策略池。</p>',
         stages,
+        _read(
+            "每条是一个阶段，长度是走到这一步、没有更远的卡数，所有条用同一个刻度。",
+            f"{by_stage['idea']} 张卡还停在想法，{by_stage['eda']} 张做到了探索分析，"
+            f"{by_stage['screen']} 张做到了筛选，进到策略池的只有 {by_stage['pool']} 张。",
+        ),
         "<h3>表 2　策略池</h3>",
         _table(
             ["策略", "状态", "评审结论"],
@@ -426,6 +524,15 @@ def _effort(v: state.View, links: Links) -> str:
                 ]
                 for r in v.pool
             ],
+        )
+        + _read(
+            "每行一个登记过的策略；状态是它在生命周期里的位置，评审结论来自它最后一次评审。",
+            f"策略池里 {len(v.pool)} 个："
+            + "、".join(
+                f"{sum(r['state'] == k for r in v.pool)} 个{zh}"
+                for k, zh in pipeline.POOL_ZH.items()
+            )
+            + "。",
         )
         if v.pool
         else "<p>策略池是空的。</p>",
@@ -454,10 +561,19 @@ def _themes(v: state.View, links: Links) -> str:
     live = [t for t in v.themes if t["open"]]
     shut = [t for t in v.themes if not t["open"]]
     loose = sum(not r.theme for r in v.rows if r.bucket != "method")
+    how = "每行一个研究主题；后四列是它的卡片里推进中、已完成的张数、一共用了几次试验，和最近一次有动静的日期。"
+    no_trial = sum(t["trials"] == 0 for t in live)
     return (
         _table(head, [row(t) for t in live], 3)
+        + _read(
+            how,
+            f"{len(live)} 个主题开着，{no_trial} 个到现在一次试验也没有用；卡片多半停在探索分析。",
+        )
         + _fold(
-            "themes", f"已关的 {len(shut)} 个主题", _table(head, [row(t) for t in shut], 3)
+            "themes",
+            f"已关的 {len(shut)} 个主题",
+            _table(head, [row(t) for t in shut], 3)
+            + _read(how, f"这 {len(shut)} 个主题已经关闭，不再有新的动作。"),
         )
         + f'<p class="mute small">另有 {loose} 张卡没有归入主题（方法卡不算）。</p>'
     )
@@ -470,6 +586,12 @@ def _team(v: state.View, links: Links) -> str:
     goals = sorted(v.queue.goals, key=lambda g: (order[g.status], g.id))
 
     def table(rows: Sequence[bridge.Goal]) -> str:
+        blocked = sum(g.status == "blocked" for g in rows)
+        kinds = "、".join(
+            f"{effort.KIND_ZH[k]} {sum(g.kind == k for g in rows)} 个"
+            for k in effort.KINDS[:4]
+            if any(g.kind == k for g in rows)
+        )
         return _table(
             ["目标", "谁", "状态", "做什么", "类别", "PR"],
             [
@@ -483,6 +605,9 @@ def _team(v: state.View, links: Links) -> str:
                 ]
                 for g in rows
             ],
+        ) + _read(
+            "每行一个目标：谁在做、现在的状态（在做、等审、卡住、排队、完成）、一句话说明，卡号可以点进它的往来，PR 可以点开。",
+            f"这 {len(rows)} 个目标里 {blocked} 个卡住；按类别：{kinds or '—'}。",
         )
 
     now = [g for g in goals if g.status in ("running", "review", "blocked")]
@@ -521,6 +646,21 @@ def _topics(v: state.View, links: Links) -> str:
 
 
 def _rules(v: state.View, links: Links) -> str:
+    return (
+        "<h3>研究章程：怎么得到一个结果</h3>"
+        + _research_charter(v, links)
+        + "<h3>汇报章程：怎么讲一个结果</h3>"
+        + _reporting_charter(v, links)
+    )
+
+
+def _status_zh(line: str) -> str:
+    """The charter's status line in Chinese; anything else it says stays as written."""
+    m = re.match(r"In force since (\d{4}-\d\d-\d\d)(?: \(([^)]*)\))?", line)
+    return f"已生效，自 {m[1]} 起" + (f"（{m[2]}）" if m[2] else "") if m else line
+
+
+def _research_charter(v: state.View, links: Links) -> str:
     entries = v.zh.get("entries") or {}
     if not v.blocks:
         return '<p class="warn">读不到章程文件。</p>'
@@ -534,7 +674,7 @@ def _rules(v: state.View, links: Links) -> str:
         return ""
 
     out = [
-        f'<p class="mute small">{esc(v.in_force)}　英文原文是准的：{a(links.repo(state.charter.CHARTER), "METHODOLOGY.md")}</p>'
+        f'<p class="mute small">{esc(_status_zh(v.in_force))}　英文原文是准的：{a(links.repo(state.charter.CHARTER), "METHODOLOGY.md")}</p>'
     ]
     for i in [k for k in v.blocks if re.fullmatch(r"P\d+", k)]:
         e = entries.get(i) or {}
@@ -570,6 +710,10 @@ def _rules(v: state.View, links: Links) -> str:
                     for i in terms
                     for e in [entries.get(i) or {}]
                 ],
+            )
+            + _read(
+                "每行一个词：它的意思、一个例子，最后一列是这个词出自哪些决定；“还没定”的词，旧做法继续有效。",
+                f"章程一共定义了 {len(terms)} 个词，其中 {sum(bool(v.blocks[i].open) for i in terms)} 个还有没回答的问题。",
             ),
         )
     )
@@ -593,6 +737,73 @@ def _rules(v: state.View, links: Links) -> str:
                         ]
                         for i in ids
                     ],
+                )
+                + _read(
+                    "每行一条规则，最后一列是它出自哪些决定。",
+                    f"这一类有 {len(ids)} 条规则，其中 {sum(bool(v.blocks[i].open) for i in ids)} 条有没回答的问题。",
+                ),
+            )
+        )
+    return "".join(out)
+
+
+def _reporting_line(line: str) -> str:
+    """One *Why:* or *Case:* line of a principle, as written."""
+    label = (
+        "为什么"
+        if line.startswith("*Why:*")
+        else "案例"
+        if line.startswith("*Case:*")
+        else ""
+    )
+    text = re.sub(r"^\*[A-Za-z]+:\* ?", "", line)
+    return f'<p><span class="mute">{label}</span>　{esc(text)}</p>'
+
+
+def _reporting_charter(v: state.View, links: Links) -> str:
+    """The reporting charter, as written: English, marked as a draft while it is one."""
+    if not v.reporting:
+        return '<p class="warn">汇报章程还没有合并进主分支。合并之后，这里会显示它，并标明草稿。</p>'
+    draft = v.reporting_status.lower().startswith("draft")
+    status = "草稿，还没有生效" if draft else esc(_status_zh(v.reporting_status))
+    out = [
+        f'<p><span class="tag rec">{status}</span> '
+        f'<span class="mute small">目前只有英文原文，没有翻译。{a(links.repo(state.charter.REPORTING), "REPORTING.md")}</span></p>'
+    ]
+    for i in [k for k in v.reporting if re.fullmatch(r"R\d+", k)]:
+        lines = v.reporting[i].text.splitlines()
+        title = re.sub(r"^\*\*|\*\*$", "", lines[0])
+        rest = "".join(_reporting_line(x) for x in lines[1:])
+        out.append(f'<div class="rule"><b>{esc(title)}</b>{rest}</div>')
+    groups: Dict[str, List[str]] = {}
+    for i in v.reporting:
+        if not re.fullmatch(r"R\d+", i):
+            groups.setdefault(i.rsplit("-", 1)[0], []).append(i)
+    for g, ids in groups.items():
+        title = state.charter.REPORTING_STAGE_ZH.get(g, g)
+        out.append(
+            _fold(
+                f"rp-{g}",
+                f"{esc(title)}（{len(ids)} 条）",
+                _table(
+                    ["编号", "规则（原文）", "出自"],
+                    [
+                        [
+                            i,
+                            esc(v.reporting[i].body),
+                            esc(v.reporting[i].source or "—")
+                            + (
+                                f'<br><span class="warn">还没定：{esc("、".join(v.reporting[i].open))}</span>'
+                                if v.reporting[i].open
+                                else ""
+                            ),
+                        ]
+                        for i in ids
+                    ],
+                )
+                + _read(
+                    "每行一条汇报规则，最后一列是它出自哪些决定。",
+                    f"这一类有 {len(ids)} 条规则，" + ("整份章程还是草稿，随时会改。" if draft else "已经生效。"),
                 ),
             )
         )
@@ -610,7 +821,11 @@ def _sources(v: state.View, links: Links) -> str:
         for s in v.sources
     ]
     out = "<p>每次打开或刷新页面都重新读一遍，开着的页面每分钟自己更新。仓库里的内容以最近一次从 GitHub 抓取为准，服务每 10 分钟抓一次。</p>"
-    out += _table(["来源", "新旧", "读到的版本"], rows)
+    problems = sum(bool(x.problem) for x in v.sources)
+    out += _table(["来源", "新旧", "读到的版本"], rows) + _read(
+        "“实时”是每次打开都重新读；“上次抓取为止”是以本机最近一次从 GitHub 抓取的为准；红色小字是读取时遇到的问题。",
+        f"共 {len(v.sources)} 个来源，{problems} 个读取时有问题" + ("，见红字。" if problems else "。"),
+    )
     if v.repo.borrowed:
         out += f'<p class="warn small">这些中文文件还没合并进主分支，用的是程序旁边的那份：{esc("、".join(p.rsplit("/", 1)[-1] for p in v.repo.borrowed))}</p>'
     out += (

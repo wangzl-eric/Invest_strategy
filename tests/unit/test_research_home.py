@@ -357,6 +357,58 @@ def test_weeks_add_up_and_this_week_comes_first(home):
     ) == (2, 1, 1)
 
 
+# ------------------------------------------------------------------ the two charters, and the two reading lines
+REPORTING = """# Reporting charter
+
+**Draft, not in force.** The owner reads it first.
+
+## Principles
+
+**R1. Give the reader the answer first.**
+*Why:* What is not on the first page is not read.
+*Case:* One page opened with its answer.
+
+## Every page for the owner (OP)
+
+- **OP-1** Order: the conclusion first. *(no decision row · check: `a check` · open: Q1)*
+"""
+
+
+def test_the_status_line_is_in_chinese():
+    assert (
+        page._status_zh("In force since 2026-12-20 (DX164).")
+        == "已生效，自 2026-12-20 起（DX164）"
+    )
+    assert page._status_zh("") == ""
+
+
+def test_the_reporting_charter_is_marked_draft_and_shown_as_written(home):
+    assert "汇报章程还没有合并进主分支" in page.fragment(home.view(NOW), page.Links())
+    commit(home.src.repo, {charter.REPORTING: REPORTING}, "G194: the draft (#6)")
+    text = page.fragment(home.view(NOW), page.Links())
+    assert "草稿，还没有生效" in text and "Give the reader the answer first." in text
+    assert "What is not on the first page is not read." in text
+    assert "给你看的每一页（1 条）" in text and "还没定：Q1" in text
+
+
+def test_every_chart_and_table_has_its_two_reading_lines(home):
+    bridge.set_goal(
+        bridge.queue_path(),
+        bridge.Goal(id="G7", who="r1", status="running", line="一行", kind="research"),
+        NOW,
+    )
+    bridge.set_ask(
+        bridge.queue_path(),
+        bridge.Ask(id="Q1", question="问", since=date(2026, 12, 19)),
+        now=NOW,
+    )
+    commit(home.src.repo, {charter.REPORTING: REPORTING}, "G194: the draft (#6)")
+    text = page.fragment(home.view(NOW), page.Links())
+    drawn = text.count("<table") + text.count('class="bars"')
+    assert drawn >= 12
+    assert text.count("怎么看：") == text.count("说明什么：") == drawn
+
+
 # ------------------------------------------------------------------ threads
 def test_a_thread_is_dated_newest_first_and_marks_its_source(home):
     bridge.add_note(

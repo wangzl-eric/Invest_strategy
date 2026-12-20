@@ -17,12 +17,24 @@ import yaml
 CHARTER = "alpha_research/research/METHODOLOGY.md"
 ZH = "alpha_research/research/methodology_zh.yaml"
 CARDS_ZH = "alpha_research/research/cards_zh.yaml"
+REPORTING = "alpha_research/research/REPORTING.md"  # the reporting charter; a draft until the owner switches it on
+REPORTING_STAGE_ZH = {
+    "OP": "给你看的每一页",
+    "EA": "探索分析报告",
+    "SR": "筛选和评审报告",
+    "FC": "失败和关闭",
+    "ML": "机器学习页",
+    "LB": "主管的框",
+    "EM": "每日邮件",
+    "SE": "会话的最后一条消息和回复",
+    "NO": "永远不出现的东西",
+}
 
 # The same line shapes as scripts/check_methodology.py, which refuses a charter that breaks them.
 _TRAILER = re.compile(
-    r" \*\((?P<source>[^·]+) · (?P<check>.+?)(?: · open: (?P<open>O\d+(?:, O\d+)*))?\)\*$"
+    r" \*\((?P<source>[^·]+) · (?P<check>.+?)(?: · open: (?P<open>[OQ]\d+(?:, [OQ]\d+)*))?\)\*$"
 )
-_PRINCIPLE = re.compile(r"^\*\*(?P<id>P\d+)\. (?P<text>.+)\*\*$")
+_PRINCIPLE = re.compile(r"^\*\*(?P<id>[PR]\d+)\. (?P<text>.+)\*\*$")
 _LINE = re.compile(r"^- \*\*(?P<id>[A-Z]{2}-\d+)(?P<name> [^*]+\.)?\*\* (?P<text>.+)$")
 
 STAGE_ZH = {
@@ -51,6 +63,13 @@ class Block:
     open: List[str] = field(default_factory=list)
 
     @property
+    def body(self) -> str:
+        """The text of a glossary or stage line without its id and its trailer; a principle keeps its lines."""
+        if not self.text.startswith("- **"):
+            return self.text
+        return _TRAILER.sub("", re.sub(r"^- \*\*[A-Z]{2}-\d+[^*]*\*\* ", "", self.text))
+
+    @property
     def hash(self) -> str:
         return hashlib.sha256(" ".join(self.text.split()).encode()).hexdigest()[:12]
 
@@ -77,7 +96,7 @@ def parse(markdown: str) -> Dict[str, Block]:
                 line,
                 source=t["source"].strip() if t else "",
                 check=t["check"].replace("**", "").strip() if t else "",
-                open=re.findall(r"O\d+", t["open"] or "") if t else [],
+                open=re.findall(r"[OQ]\d+", t["open"] or "") if t else [],
             )
     return out
 

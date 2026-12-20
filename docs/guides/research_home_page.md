@@ -64,6 +64,17 @@ prints the rule and lists what it could not classify. It counts PRs, not hours.
 changed after its translation, or when a line names a card that does not exist. A unit test runs the same check in CI.
 `METHODOLOGY.md` is the authority.
 
+## Charters and reading lines
+
+The 原则 section shows both charters. The research charter (`METHODOLOGY.md`) is in Chinese from `methodology_zh.yaml`. The
+reporting charter (`alpha_research/research/REPORTING.md`) is shown as written, in English, with its status line in
+Chinese (草稿 while it is a draft); until the file is on `main` the page says so. A Chinese version of it needs its own
+file and check, and is not built yet.
+
+Under every chart and table stand two lines (reporting charter OP-8): 怎么看 (how to read it) and 说明什么 (what it says,
+with the numbers of that moment). `tests/unit/test_research_home.py` counts them against the tables and charts drawn, so a
+new table without its two lines fails CI.
+
 ## The lead's two files
 
 They live in `~/.claude/research-lead/team/` (`RESEARCH_LEAD_DIR` moves the parent), outside the repo. The schema is

@@ -66,6 +66,8 @@ class View:
     blocks: Dict[str, charter.Block]
     zh: dict
     in_force: str
+    reporting: Dict[str, charter.Block]
+    reporting_status: str
     queue: Optional[bridge.Queue]
     queue_problem: str
     notes: List[bridge.Note]
@@ -109,6 +111,7 @@ class Home:
         paths = self.src.paths(sha)
         want = pipeline.needed(paths) + [
             charter.CHARTER,
+            charter.REPORTING,
             threads.TRACKER,
             threads.MODELS,
             *OURS,
@@ -211,6 +214,8 @@ class Home:
             pool=pool,
             blocks=charter.parse(f.get(charter.CHARTER, "")),
             in_force=charter.in_force(f.get(charter.CHARTER, "")),
+            reporting=charter.parse(f.get(charter.REPORTING, "")),
+            reporting_status=charter.in_force(f.get(charter.REPORTING, "")),
             zh=charter.load_zh(f.get(charter.ZH, "")),
             queue=queue,
             queue_problem=q_why,
