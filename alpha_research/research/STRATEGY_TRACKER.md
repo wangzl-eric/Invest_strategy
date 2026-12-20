@@ -4835,8 +4835,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Lead goal G201. All eight limits quote their ledger row exactly and say no more than it does; no recorded limit is missing (111 rows read). FRED's eight excluded codes are the right ones.
 - Hold for five small fixes: PR #309's study needs a waiver; a back-dated folder, an empty `frequency` and a dataset named under `source:` get past the check; adding the entry the EIA warning asks for breaks a test.
 - `cta_start` and `best-book` stay inside their limits, read from their code and text. No data read, no trial, no code changed.
+- Re-checked the same day at d4d943a3: all five holds cleared; with the studies of the seven open PRs on the tree, no limit is refused wrongly. The merge waits for the owner's word.
 - Files: `docs/plans/2026-12-21_g201_check_g198.md` (new), this tracker
-- Status: COMPLETE (re-check after the author's fixes)
+- Status: COMPLETE
 
 ### 2026-12-21 — RF-TEAM G197: IDEA-105 read again inside the pysystemtrade sign-off (researcher session spare-4)
 - G163 and G178 used daily prices and data to 2011-05. The sign-off (DX120) allows weekly and monthly returns before 2010-06 only. Found by the researcher, decided by the lead: re-read, do not widen.
