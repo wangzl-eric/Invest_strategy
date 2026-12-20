@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
@@ -4830,6 +4831,22 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   day's volatility, as the prior's 0.04 is. The 0.0217 beside it is a rank correlation and is not comparable. 39% and 0.1% stand. The page builders now keep the lead's box.
 - Status: [COMPLETE; waits for the owner's answers]
 
+
+### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
+- The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
+- `python -m alpha_research.signals ledger-late <entries.json> [--write]` (`alpha_research/signals/late.py`) reads each number from the run's committed
+  record, marks the row `recorded_late` with `ran_at` and `source_ref`, and keeps `created_at` as the moment of writing. It refuses a late screen, a
+  late PASS, a typed number and a run already entered. Three columns added to both ledger tables.
+- Rows: `signal_ledger` `eda:IDEA-071:P7-3` (family `ts_momentum`); `experiment_ledger` `late:G138` and `late:G144:R1` to `R5` (family `etf_rotation`,
+  not `rates_curve`: a book's Sharpe is not a screen's p-value).
+- Cards IDEA-071, 095 and 096 have a `*ledger:*` line; IDEA-071's `p7_looks.json` and count line say one look.
+- Not changed: the base book's declared count (29), which waits for the owner; how the review counts related runs (parked).
+- Files: `alpha_research/signals/late.py`, `core/models.py`, `core/db_migrations.py`, `docs/plans/2026-12-21_g199_late_entries.json`,
+  `docs/plans/2026-12-21_g200_check.py`, `tests/unit/test_late_ledger_rows.py`
+- After the check in G202 (the seven rows are right; the command held on five points), the command also refuses: a commit not on `origin/main` (the full
+  hash is stored), a second row for one run, a verdict outside `FAIL` / `BASE` / `NOT_PROMOTED` or against the record, and a book without a Sharpe or
+  without the sentence its trial count comes from. A look's row and its `p7_looks.json` are saved together or not at all. The seven rows were not touched.
+- Status: COMPLETE (waits for the re-check)
 
 ### 2026-12-21 — RF-TEAM G199: trials that ran and are not in a ledger (researcher session spare-4)
 - Lead goal: find every run since 2026-11-01 that counts as a trial and has no ledger row, and what a late entry would change. Nothing was run again,

@@ -885,6 +885,7 @@ class ExperimentLedger(Base):
     manifest_hash = Column(String, nullable=False, index=True)
     run_id = Column(String, nullable=False, index=True)
     # PASS / REVISE / KILL / NON_TRADABLE / FORCED / PROVISIONAL
+    # (a late row keeps its study's own word, e.g. FAIL, BASE, NOT_PROMOTED; never PASS)
     verdict = Column(String, default="")
     sharpe = Column(Float)  # net Sharpe at 1x costs
     psr = Column(Float)  # probabilistic Sharpe (feeds the FDR pass)
@@ -896,6 +897,13 @@ class ExperimentLedger(Base):
     final_run = Column(Boolean, default=False)  # embargo window unlocked
     idea_ids = Column(String, default="")  # comma-separated IDEA-NNN ids
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    # Late entry (G200; set only by ``python -m alpha_research.signals ledger-late``). ``created_at``
+    # stays the moment of writing; ``ran_at`` is the run's own time, as its log wrote it.
+    recorded_late = Column(Boolean, default=False)
+    ran_at = Column(String)  # ISO time with zone, copied from the source record
+    source_ref = Column(
+        String
+    )  # PR · commit · path of the record the row was read from
 
 
 class SignalLedger(Base):
@@ -923,9 +931,16 @@ class SignalLedger(Base):
     p_value = Column(Float)  # one-sided, raw
     bh_adjusted_p = Column(Float)  # across the family at screen time
     n_family_specs = Column(Integer)  # BH family size used
-    verdict = Column(String, default="")  # PASS | FAIL
+    verdict = Column(String, default="")  # PASS | FAIL | EDA_LOOK
     idea_ids = Column(String, default="")
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    # Late entry (G200; set only by ``python -m alpha_research.signals ledger-late``). ``created_at``
+    # stays the moment of writing; ``ran_at`` is the run's own time, as its log wrote it.
+    recorded_late = Column(Boolean, default=False)
+    ran_at = Column(String)  # ISO time with zone, copied from the source record
+    source_ref = Column(
+        String
+    )  # PR · commit · path of the record the row was read from
 
 
 class SignalDiagnostic(Base):
