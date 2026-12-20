@@ -49,6 +49,8 @@ BASE: Dict[str, float] = {
     "crash": 0.0,
     "regime": 0.0,
 }
+# Three ranges were widened by the rule of plan_a.md section 2 after measure.py (1993-2021): stock_bond from -0.30 to -0.45
+# (measured -0.42), stock_commodity from 0.50 to 0.65 (0.61), common from 0.10 to 0.14 (0.132).
 RANGE: Dict[str, tuple] = {
     "share": (0.5, 1.0),
     "stocks_prem": (0.5, 1.5),
@@ -59,9 +61,9 @@ RANGE: Dict[str, tuple] = {
     "own_drift": (0.5, 1.0),
     "tail": (4.0, 30.0),
     "clustering": (0.0, 0.5),
-    "stock_bond": (-0.3, 0.6),
-    "stock_commodity": (-0.3, 0.5),
-    "common": (0.03, 0.10),
+    "stock_bond": (-0.45, 0.6),
+    "stock_commodity": (-0.3, 0.65),
+    "common": (0.03, 0.14),
     "crisis": (0.0, 0.10),
     "crash": (0.0, 0.3),
     "regime": (0.0, 1.0),

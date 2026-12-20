@@ -49,6 +49,10 @@ extra row, `trend_matched`, where the drift is set so that the trend's own Sharp
 the same series from 1993-01-01 to 2021-12-31, weekly, in three parts (1993-2001, 2002-2011, 2012-2021). If a part falls outside a
 range above, the range is widened to hold it and the page says so. Nothing from 1970 to 1992 is read.
 
+**Done 2026-12-20, before any pass chance:** [`measure.json`](results/measure.json). Three ranges were too narrow and are widened by this rule:
+`stock_bond` down to -0.45 (measured -0.42 in 2002-2011), `stock_commodity` up to 0.65 (0.61 in 2012-2021), `common` up to 0.14
+(0.132 in 2002-2011). Shared clustering measures 0.12 to 0.19, inside 0 to 0.5.
+
 ## 3. Runs for G127
 
 - *One at a time:* each assumption at its low and high end, the rest at base, 4,000 histories, the same random numbers as the base, so
