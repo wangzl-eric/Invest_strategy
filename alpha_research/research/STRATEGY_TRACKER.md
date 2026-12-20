@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 counted P7 looks (t 1.03 state 1, t -0.87 state 0) and failure review: narrow, no spec
 # 2026-12-19: RF-TEAM G170 (researcher session rf-team-g162-credit-hedge) — IDEA-100: V0 in the book adds +0.10 Sharpe (line 0.30); documented prior gives P 0.056 on 2022+; recommends closing
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 EDA: description on seen markets (chain mixed, state adds little over the 12-month vote); P7 looks on CA/AU/FR/SE written, wait for the owner's data sign-off
@@ -4745,6 +4746,20 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G174: where can a hedge idea be confirmed? Inventory, power and options (researcher session spare-4)
+- Proposal for the owner, no trial, no spec, no gate change: `docs/plans/2026-12-20_hedge_idea_test_windows.md`.
+- Blind windows (names, dates and row counts only): US stocks 1926-1962, FX futures 1972-2009, commodity futures before 1993
+  (reserved for G127). US stocks and the 10-year Treasury of 1970-1992 were read after G127's freeze, by five studies on both and
+  four on the Treasury alone; reported to the lead the same day.
+- Power at the written priors: about 6% on 2022-01..2026-09 for IDEA-105, IDEA-100 and a generic worst-decile hedge. 10% needs 9.9,
+  14.7 and 10.8 years; 50% needs 60 years or more. False passes stay near 2% at every length.
+- Recommended: one run on a reserved old blind window pooled with 2022 onward, one vendor, same threshold, only at 10% or more.
+  Rejected: forward tracking alone as the confirmation.
+- IDEA-105 under that rule: pysystemtrade 1986-1992 plus 2022-01..2024-03, 111 months, 8.7%: still not run.
+- The generic rule's level was tightened after the first run, because too few bad months let it pass 3.5% to 4.9% at zero effect.
+- Files: `docs/plans/2026-12-20_hedge_idea_test_windows{.md,_inventory.py,_inventory.json,_power.py,_power.json,_power.png,_chart.py}`
+- Status: COMPLETE (waits for the owner's decision)
+
 ### 2026-12-19 — RF-TEAM G171: IDEA-105 counted test designed, not run (researcher session spare-4)
 - Lead: spec in principle; design the one counted test on 2022 onward, plan only. **Chance to pass 5.8%** (57 months; 4.5% to 2025-09), under the 10% line (DX130). Recommended: do not run, leave 2022 onward closed for this idea.
 - Data (dates, contract codes and counts only; no price after 2021-12-31 read): all 23 commodity roots plus ES and ZN, 2022-01 to 2026-09, 1,192 sessions for every commodity root, always at least two contract months. pysystemtrade ends 2024-03-28.
