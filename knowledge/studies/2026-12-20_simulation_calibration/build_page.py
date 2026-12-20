@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from page_parts import BLUE, CSS, INK, ORANGE, notation, pc, plot, tbl
+from page_parts import BLUE, CSS, INK, ORANGE, lead_box, notation, pc, plot, tbl
 
 from knowledge.shared.book_chart import plotly_script
 
@@ -129,7 +129,7 @@ def main() -> None:
                 "0.00",
                 f"<b>{pc(c75['significance_only'], 0)}</b>",
                 f"<b>{pc(c75['significance_after_costs'])}</b>",
-                f"事前写的效果 {c75['effect']:.2f}（单位：一天的波动）。真实读数 {c75['seen_in_the_look']:.3f}，t = {c75['t_of_the_look']:.2f}，所以误差是 {c75['standard_error']:.3f}。{c75['effect']:.2f} ÷ {c75['standard_error']:.3f} = {c75['effect'] / c75['standard_error']:.2f}，离 1.645 差 {1.645 - c75['effect'] / c75['standard_error']:.2f}，机会 {pc(c75['significance_only'], 0)}。<br>成本：单边 {c75['break_even_bp']:.2f} 个基点就把效果吃光，实际要 {c75['cost_bp']:.2f} 个。扣完是 {c75['effect_after_costs']:.2f}，亏的".replace(
+                f"事前写的效果 {c75['effect']:.2f}（单位：一天的波动）。真实读数 {c75['seen_in_the_look']:.3f}（来历见表下），t = {c75['t_of_the_look']:.2f}，所以误差是 {c75['standard_error']:.3f}。{c75['effect']:.2f} ÷ {c75['standard_error']:.3f} = {c75['effect'] / c75['standard_error']:.2f}，离 1.645 差 {1.645 - c75['effect'] / c75['standard_error']:.2f}，机会 {pc(c75['significance_only'], 0)}。<br>成本：单边 {c75['break_even_bp']:.2f} 个基点就把效果吃光，实际要 {c75['cost_bp']:.2f} 个。扣完是 {c75['effect_after_costs']:.2f}，亏的".replace(
                     "-0.04", "−0.04"
                 ),
             ],
@@ -142,7 +142,7 @@ def main() -> None:
             ],
         ],
         "表 2　同一个办法，用在两张卡片上",
-        f"看 IDEA-075：效果大到看得见，可是成本更大。<b>漏算成本那一关，0 就变成 {pc(c75['significance_only'], 0)}，会放行一个一开始就亏钱的想法。</b>独立核对用四舍五入的数，得 38%。成本用的是中位数：股票类基金的打平成本，对 87 只基金的实际成本。两张卡片的旧数我事先都知道。",
+        f"看 IDEA-075：效果大到看得见，可是成本更大。<b>漏算成本那一关，0 就变成 {pc(c75['significance_only'], 0)}，会放行一个一开始就亏钱的想法。</b>独立核对用四舍五入的数，得 38%。成本用的是中位数：股票类基金的打平成本，对 87 只基金的实际成本。两张卡片的旧数我事先都知道。<br><b>{c75['seen_in_the_look']:.3f} 从哪来：</b>IDEA-075 的第一次真实读数（P7-1，p7_looks.json），存的是斜率 {c75['slope_as_saved']:.6f}。意思是：同一只基金，公布日比平常日每天多赚这么多，收益先调到一年 8% 的波动。一年 8%，一天就是 {c75['one_day_at_8pct_a_year']:.5f}；{c75['slope_as_saved']:.6f} ÷ {c75['one_day_at_8pct_a_year']:.5f} = {c75['seen_in_the_look']:.3f}，单位是“一天的波动”。事前写的 {c75['effect']:.2f} 是同一个量、同一个单位，所以能比。同一个文件里还有 IC {c75['ic_mean_as_saved_not_comparable']:.3f}，那是排名的相关性，单位不同，不能拿来和 {c75['effect']:.2f} 比。",
     )
     ask = tbl(
         ["", "要定的事", "我的建议", "其他选项和代价"],
@@ -359,9 +359,8 @@ def main() -> None:
 
     page = f"""<!doctype html><html lang='zh'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>证据只用真实数据：清单、替代办法和规则（G177）</title><style>{CSS}</style>{plotly_script()}</head><body>
-<h1>证据只用真实数据：假数据现在用在哪、换成什么、规则怎么写（G177）</h1>
+<h1>证据只用真实数据：假数据现在用在哪、换成什么、规则怎么写（G177）</h1>{lead_box(HERE / "real_data_rule.html")}
 <p class='note'>2026-12-20 · 研究员会话写 · 新算的真实收益只到 2021-12-31；另外重读了 4 次旧评审存下的每日收益，到 2025-03-25，只用来对照误差公式 · 没有新试验，没有改公共代码、关卡或规格</p>
-<!-- lead-note --><div class='lead'><b>主管的读法</b>（留给研究主管）</div>
 
 <h2>1. 结论</h2><div class='box'>
 <p><b>您说得对：假数据不能告诉我们有没有 alpha。</b>它会抹掉真的，也会种进假的。同一个趋势策略，真实历史上夏普 {t_real:.2f}，放进人造市场平均只剩 {t_fake:.2f}。</p>
@@ -411,7 +410,7 @@ def main() -> None:
 <li><b>排名能不能留住。</b>样本内的第一名，到了后面的年份排第几。如果面很平，排名只是噪音，就不看。</li></ul>
 {f2}{flags}
 <p><b>它管不到的：</b>选了哪些市场、留下二十个想法里的哪一个，都不是参数。没有参数的规则照样可以靠挑选过拟合。所以试验次数和 DSR 还要留着。</p>
-<p><b>拿来示范的例子（主管已同意，这一页里还没有结果）：</b>趋势组合 rp_trend_book_v1。它是唯一一本有回看天数、年份又都看过的正式组合。17 组设定，只读到 2021 年，不算试验，不改它原来的结论。主管提过的 IDEA-103 不能用：它的 1970 到 1992 年已经留给 G127。</p>
+<p><b>已经拿一本账试过（overfitting_example.html）：</b>旧底仓 rp_trend_book_v1，17 组设定，真实数据到 2021 年。在这 17 组里怎么挑，几乎没关系：夏普都在 0.52 到 0.66 之间，没有红灯。后半段 17 组一起变差，可它们几乎是同一本账，所以这张表说不出为什么。试完以后改了表 11：去掉一条会乱响的，另一条加上减半和加倍。<b>改过的检查还没完整跑过一次。</b>DSR 也不要换成论文公式：参数越像，它反而越松。原来的结论不改，不算试验。主管提过的 IDEA-103 不能用：它的 1970 到 1992 年已经留给 G127。</p>
 
 <h2>附录：原来那半个问题，仿真的机会准不准</h2>
 <p><b>不准。连在 10% 的上面还是下面都分不清。</b>原因不是抽签次数少，而是没人知道该放进什么假设。</p>
@@ -427,7 +426,8 @@ def main() -> None:
         ["表 12", "仿真，DX155 之前", "2026-12-20 16:52 到 17:25"],
         ["38%、200 次里 1 次、12.3%、5.8%、5.6%", "旧记录", "2026-12-13 到 12-19"],
         ["表 2", "旧结果重读，代公式，没有仿真。看过两张卡片的旧数以后算的", "2026-12-20"],
-        ["第 4、6 节的计划", "没有跑", ""],
+        ["第 6 节的例子", "新跑，真实数据，训练沙盒", "2026-12-20 19:59"],
+        ["第 4 节 G127 的计划", "没有跑", ""],
     ], "表 13　时间和种类")}
 <p class='note'>公式对照里改过一次：第一次跑把区间放在总收益上，应当是扣掉现金的收益，同一天改正并重跑。IDEA-105 存下的月份比原来少 1 个（206 对 207），旧方法在这 206 个月上给出同样的 0.006。<br>
 <b>这是第三版。</b>另一位研究员独立核对后改的（PR 361）：补了 7 张卡片，收回“23 段里过 2 段”当门槛，去掉您已经定过的问题，更正数据截止日，把红灯单列成一件。<b>又按第二次核对改了两处：</b>第 1 件原来说“松一点”，只看了 IDEA-105，说轻了，现在单独问；红灯写清了认哪条线、什么时候再定、怎么出来。论文发表年份是凭记忆写的。<br>

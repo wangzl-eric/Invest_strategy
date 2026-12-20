@@ -16,7 +16,7 @@ import alpha_research.factory.config as fc
 from alpha_research.backtests.strategies.manifest import load_manifest
 from alpha_research.factory.config import FactoryConfigError, load_factory_config
 from alpha_research.factory.universe import (
-    faster_than_daily,
+    daily_or_slower,
     require_current_universe,
     tradable_registry,
     universe_problems,
@@ -30,10 +30,12 @@ from alpha_research.review.pipeline import (
     run_review,
 )
 from alpha_research.signals.condition import (
+    ConditionSpec,
     SignalBase,
     load_condition_spec,
     require_current_condition_universe,
 )
+from alpha_research.signals.ledger import SignalLedger
 from alpha_research.signals.screen import require_current_rules
 from alpha_research.signals.spec import load_signal_manifest
 from core.paths import repo_root
@@ -245,17 +247,26 @@ class TestNewSpecs:
         assert len(closed) == 3 and all("open to research" in p for p in closed)
         assert rules.derivative_status("VIX_OPT") == "research"
 
-    def test_nothing_faster_than_daily(self, cfg2):
-        for f in ("daily", "monthly", "B", "W-FRI", "ME", "2D"):
-            assert not faster_than_daily(f), f
-        for f in ("1h", "30min", "intraday"):
-            assert faster_than_daily(f), f
-        with pytest.raises(ValueError, match="faster than daily"):
-            require_current_universe(
-                "x", 2, config=cfg2, etfs=["SPY"], frequency="30min"
-            )
+    @pytest.mark.parametrize(
+        "word",
+        "daily weekly monthly quarterly Daily D 1d B 2D W W-FRI 1w M ME BME MS QE YE".split(),
+    )
+    def test_a_day_or_longer_is_allowed(self, cfg2, word):
+        assert daily_or_slower(word)
+        require_current_universe("x", 2, config=cfg2, etfs=["SPY"], frequency=word)
 
-    def test_a_condition_on_a_book_and_on_a_recorded_signal(self, cfg2):
+    @pytest.mark.parametrize(
+        "word",
+        ["1h", "30min", "intraday", "hourly", "15m", "m", "5 minutes", "1 hour", "H"]
+        + ["30T", "bh", "minute", "0D", "", "every bar"],
+    )
+    def test_a_shorter_or_unknown_word_is_refused(self, cfg2, word):
+        assert not daily_or_slower(word)
+        with pytest.raises(ValueError, match="not a known frequency of a day"):
+            require_current_universe("x", 2, config=cfg2, etfs=["SPY"], frequency=word)
+
+    def test_a_condition_on_a_book_and_on_a_signal(self, cfg2, test_db, monkeypatch):
+        ledger = SignalLedger(session=test_db)
         conditions = ROOT / "alpha_research/research/conditions"
         specs = [load_condition_spec(p) for p in conditions.glob("*/condition.yaml")]
         book = next(s for s in specs if s.base.kind == "book")
@@ -264,17 +275,31 @@ class TestNewSpecs:
             update={"base": SignalBase(kind="signal", manifest=recorded)}
         )
         with pytest.raises(ValueError, match="universe_rules: 2"):
-            require_current_condition_universe(book, cfg2)
+            require_current_condition_universe(book, cfg2, ledger)
         new = book.model_copy(update={"universe_rules": 2})
         assert new.spec_hash() != book.spec_hash()
-        require_current_condition_universe(new, cfg2)
-        require_current_condition_universe(
-            signal.model_copy(update={"universe_rules": 2}), cfg2
+        require_current_condition_universe(new, cfg2, ledger)
+        # a signal nobody recorded is a new spec: its own version and names are checked
+        on_signal = signal.model_copy(update={"universe_rules": 2})
+        with pytest.raises(ValueError, match="never recorded, declares universe"):
+            require_current_condition_universe(on_signal, cfg2, ledger)
+        # once recorded, it keeps the universe it ran on
+        base = on_signal.base_manifest()
+        monkeypatch.setattr(
+            ledger, "latest", lambda h: {"id": 1} if h == base.spec_hash() else None
         )
+        require_current_condition_universe(on_signal, cfg2, ledger)
+        outside = base.model_copy(
+            update={"universe_rules": 2, "target_universe": ["SPY", "UVXY"]}
+        )
+        monkeypatch.setattr(ConditionSpec, "base_manifest", lambda self: outside)
+        with pytest.raises(ValueError, match="UVXY: leveraged"):
+            require_current_condition_universe(on_signal, cfg2, ledger)
+        monkeypatch.undo()
         base = book.base.model_copy(update={"universe": ["SPY", "UVXY"]})
         with pytest.raises(ValueError, match="UVXY"):
             require_current_condition_universe(
-                new.model_copy(update={"base": base}), cfg2
+                new.model_copy(update={"base": base}), cfg2, ledger
             )
 
     def test_the_prior_refuses_the_old_version(self, cfg2, monkeypatch):

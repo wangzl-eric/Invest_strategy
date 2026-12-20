@@ -12,6 +12,7 @@ current one and every traded instrument must be in it. Signal inputs are never c
 
 from __future__ import annotations
 
+import re
 from typing import Iterable, List, Optional
 
 from alpha_research.factory.config import FactoryConfig, load_factory_config
@@ -27,23 +28,27 @@ def tradable_registry(
     return TradableRegistry.load(rules=config.universe_rules(version))
 
 
-def faster_than_daily(frequency: str) -> bool:
-    """True for a rebalance frequency inside the day (``"1h"``, ``"30min"``)."""
-    import pandas as pd
+DAILY_OR_SLOWER = ("daily", "weekly", "monthly", "quarterly", "yearly", "annual")
+# pandas aliases of a day or more. Days and weeks in either case; months and longer in
+# capitals only, because a small m is minutes to a reader and to pandas.
+_DAY_OR_WEEK = re.compile(r"(?:[1-9]\d*)?(?:[DBC]|W(?:-[A-Z]{3})?)", re.IGNORECASE)
+_MONTH_OR_LONGER = re.compile(
+    r"(?:[1-9]\d*)?(?:C?B?M[ES]?|SM[ES]?|B?Q[ES]?(?:-[A-Z]{3})?|B?[AY][ES]?(?:-[A-Z]{3})?)"
+)
 
-    word = str(frequency).lower()
-    if word in ("daily", "weekly", "monthly", "quarterly"):
-        return False
-    if word in ("hourly", "intraday"):
-        return True
-    try:
-        offset = pd.tseries.frequencies.to_offset(str(frequency))
-    except ValueError:
-        return False  # not a pandas alias: the runner's own word, judged by the runner
-    try:
-        return pd.Timedelta(offset) < pd.Timedelta(days=1)
-    except ValueError:  # a calendar offset (month end, week) is never inside the day
-        return False
+
+def daily_or_slower(frequency: str) -> bool:
+    """True for a rebalance frequency known to be a day or longer.
+
+    A list of what is allowed, not of what is refused: a spelling nobody listed (``15m``,
+    ``"5 minutes"``, ``H``) is not let through as "not faster than daily" (G187).
+    """
+    word = str(frequency).strip()
+    return (
+        word.lower() in DAILY_OR_SLOWER
+        or _DAY_OR_WEEK.fullmatch(word) is not None
+        or _MONTH_OR_LONGER.fullmatch(word) is not None
+    )
 
 
 def universe_problems(
@@ -66,8 +71,12 @@ def universe_problems(
     for r in sorted({str(f).upper() for f in futures}):
         if rules.derivative_status(r) == "unknown":
             out.append(f"{r}: no futures of this root are open to research")
-    if rules.fastest_rebalance and frequency and faster_than_daily(frequency):
-        out.append(f"rebalance {frequency!r} is faster than daily")
+    if rules.fastest_rebalance and frequency is not None:
+        if not daily_or_slower(frequency):
+            out.append(
+                f"rebalance {frequency!r} is not a known frequency of a day or longer "
+                f"(use {', '.join(DAILY_OR_SLOWER)}, or a pandas alias such as B, W-FRI, ME)"
+            )
     return out
 
 
@@ -88,7 +97,8 @@ def require_current_universe(
             f"{spec_id} declares universe version {declared}, but a new spec trades "
             f"version {current} (factory_config universe_rules.current): set "
             f"`universe_rules: {current}` in the spec. An earlier version is for a spec "
-            "already recorded under it, which is never changed"
+            "already recorded under it, which is never changed and never recorded again: "
+            "replay it without recording"
         )
     if current == 1:  # the old universe is checked where it always was, in the review
         return
@@ -107,7 +117,7 @@ def require_current_universe(
 
 
 __all__ = [
-    "faster_than_daily",
+    "daily_or_slower",
     "require_current_universe",
     "tradable_registry",
     "universe_problems",

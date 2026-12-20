@@ -800,11 +800,13 @@ def condition_checks(primary: Dict[str, Any], fdr: Dict[str, Any]) -> Dict[str, 
 # ---------------------------------------------------------------------------
 
 
-def require_current_condition_universe(spec: ConditionSpec, cfg) -> None:
-    """A new condition declares the current universe; a book base must lie inside it.
+def require_current_condition_universe(
+    spec: ConditionSpec, cfg, ledger: SignalLedger
+) -> None:
+    """A new condition declares the current universe and its base lies inside it.
 
-    The instruments of a signal base are its own spec's: a recorded signal keeps the
-    universe it ran on (DX159), so they are not checked again here.
+    One exception: a signal base with a row in ``ledger`` keeps the universe it ran on
+    (DX159). A signal that was never recorded is a new spec, so it is checked as one.
     """
     book = spec.base if spec.base.kind == "book" else None
     require_current_universe(
@@ -813,6 +815,17 @@ def require_current_condition_universe(spec: ConditionSpec, cfg) -> None:
         config=cfg,
         etfs=[*book.universe, *book.cash_instruments] if book is not None else (),
         frequency=book.rebalance if book is not None else None,
+    )
+    signal = spec.base_manifest()
+    if signal is None or ledger.latest(signal.spec_hash()) is not None:
+        return
+    futures = signal.asset_class == "futures"
+    require_current_universe(
+        f"{spec.condition_id}: its base signal {signal.signal_id}, never recorded,",
+        signal.universe_rules,
+        config=cfg,
+        etfs=() if futures else signal.target_universe,
+        futures=signal.target_universe if futures else (),
     )
 
 
@@ -853,7 +866,7 @@ def condition(
     if record:  # DX52: a recorded PASS is never tested again as a trial
         guard_error = recorded_pass_guard(ledger, spec.spec_hash(), spec.condition_id)
     if record:  # G184: a new trial trades the current universe
-        require_current_condition_universe(spec, load_factory_config())
+        require_current_condition_universe(spec, load_factory_config(), ledger)
     cleared = (
         require_clear(spec, spec_path=spec_path, precheck=precheck) if record else None
     )

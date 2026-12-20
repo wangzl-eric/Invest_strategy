@@ -164,7 +164,9 @@ What a spec may trade is versioned the same way as how it is judged. A `signal.y
   them); a futures book stays research-only.
 - A recorded screen, a recorded condition, a new review and `lead prior` refuse a spec that does not
   declare the current version, or that trades something outside it, before a trial is spent. A
-  condition on a recorded signal keeps that signal's instruments. Signal inputs are never checked.
+  condition on a recorded signal keeps that signal's instruments; a signal that was never recorded
+  is checked as a new spec. A rebalance word must be a known frequency of a day or longer. Signal
+  inputs are never checked. A recorded spec is replayed, never recorded a second time.
 - A version above 1 is in the spec hash. A version in the config is frozen (a unit test pins it): a
   change is a new version, and it is the owner's.
 - New study code asks `alpha_research.factory.universe.tradable_registry()` for the current version;

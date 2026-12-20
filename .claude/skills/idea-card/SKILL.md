@@ -37,8 +37,8 @@ A card is what lets an idea move. Read the legend first: IDEAS.md → **"Card fi
    - **tradable via** — how it would trade *today*: `etf` (the committed core pool,
      `config/universe/core_etfs.yaml`, or a volatility ETP that `factory_config.yaml` →
      `universe_rules` names; G184), `futures` / `options` (the roots open to research there; research
-     books only, no orders before Phase 6), `signal_only` (an input to other strategies), `process` (a method that changes research or sizing; never queued; its family
-     is `process`).
+     books only, no orders before Phase 6), `signal_only` (an input to other strategies),
+     `process` (a method that changes research or sizing; never queued; its family is `process`).
    - **evidence** — `documented` only when the owner agrees the effect is published and
      replicated (it relaxes the DSR gate); otherwise `novel`. The signal ledger fixes the tier on the
      first screen, so change it **before** screening, never after.
