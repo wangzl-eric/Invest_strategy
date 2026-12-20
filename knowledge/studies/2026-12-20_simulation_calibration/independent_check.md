@@ -1,5 +1,103 @@
-<!-- 2026-12-20: RF-TEAM G181, researcher session spare-4 (lead goal). An independent check of G177 (PR 359, head 44868262). It changes nothing in G177's files. -->
-# Independent check of G177: hold
+<!-- 2026-12-20: RF-TEAM G181, researcher session spare-4 (lead goal). An independent check of G177 (PR 359, first head 44868262, re-check 1c18397f; PR 363 at 06c69b05). It changes nothing in G177's files. -->
+# Independent check of G177: hold, on two new text points
+
+**Verdict on PR 359 at `1c18397f`: hold.** All six items of the first check are cleared. Reading the new choices closely gave two more points, both text only:
+
+- **N1. Choice 1 understates what it loosens.** The page says "a bit looser than today", from one card (5.8% to 9.7%). On IDEA-075 the same rule can read up to 38% where the old number was 0.00.
+- **N2. The red-flag choice does not say which lines it approves,** nor when the second decision comes.
+
+**Verdict on PR 363 (the overfitting example): hold, on one conclusion.** Every number reproduces and the method is clean. "The drop is the years, not the tuning" says more than the table can.
+
+*Re-check 2026-12-20, same session as the first check, so not a fresh pair of eyes. Nothing in G177's files changed. No trial, no look, no return after 2021 read.*
+
+## A. The six items
+
+| # | now | evidence |
+|---|---|---|
+| C1 | **clear** | Table 6 and `inventory.md` C list 13 cards: my seven, plus 071, 076, 077, 081 (named in G180) and 058, 061 (named in G177's first version). Themes etf-macro-vol-ts, trend-meta-ts and etf-pairs-rv are named. Every number in the table was found on its card |
+| C2 | **clear** | 2 of 23 is shown with 2% to 25%, as background and not a line; nine streams; five US stock factors. `recount.py` rerun: 2 weekly, 3 daily, 2 monthly, the same as my own recount |
+| C3 | **clear** | What DX156 decided is no longer asked, on the page, in both notes and in the PR body |
+| C4 | **clear** | Page header, table 11, PR body and `study.yaml` give 2025-03-25 |
+| C5 | **clear as asked** | The flag is choice 4 of its own. Whether the choice is clear: N2 |
+| C6 | **clear** | Page table 1 row 2 and table 4, `inventory.md` A2 and A3: low end 0.02 to 0.05 lower, so slightly easier |
+
+**The two cards with positive real looks, read from the cards, the EDA report and the ledger:**
+- **IDEA-075:** looks on 2026-12-07, t 2.36, 2.86 and 1.87 (rows 35 to 37). Lead decision "spec" the same day, then "close" on 2026-12-08 on a simulated 0.00. The page is right.
+- **IDEA-058:** looks on 2026-12-11, t 2.97, 1.32 and 1.71 (rows 49 to 51), all positive. Held for breadth on 2026-12-12, at 0.059. The page shows only the 2.97; the 1.32 is the look *beyond carry and momentum*.
+- The other eleven have no row in the ledger.
+
+*Small, not a condition:* table 6 gives IDEA-069 as 0.151, which is above the 10% line. The card closed it at about 0.04, under the screen's actual rule.
+
+## B. N1: choice 1, what feeds the 10% line
+
+**Is it put as a choice?** Yes. It has options, a cost, and nothing in the files treats A as in force. But the page also says one "按建议" answers all five, so that one word would loosen the pre-trial line.
+
+**Is the cost right?** No. "Slightly looser" comes from one card. How much looser depends on which checks the writer says have no formula:
+
+| card | old number, all checks | formula, significance check only |
+|---|---|---|
+| IDEA-105 | 5.8% | 9.7% at most |
+| IDEA-075 | 0.00 | **38% at most** |
+
+*Where 38% comes from (my arithmetic, real looks only):* the prior effect is 0.04 daily standard deviations. The real look read 0.07 with t 2.36, so one standard error is 0.030. The prior is 1.35 standard errors, and $\Phi(1.35-1.645) = 0.38$.
+At a threshold of t = 2 it is 26%.
+*In plain words:* the effect is easy enough to see, but trading costs eat it. A rule that looks only at "can we see it" says go.
+
+Costs do have a formula here. The EDA's break-even cost is 2.4 bp a side for the median equity ETF; the measured median cost of the spec's ETFs is 4.83 bp. So the rule can be kept tight if it names what must be counted.
+
+**To clear N1:**
+1. Replace "a bit looser" with both cards, and say the size depends on which checks are left out.
+2. Say which checks must always be in the number. I suggest significance and the return after costs. A check may be left out only by name.
+3. Say what happens at "not stopped": may the trial then run, and on whose word?
+4. Say what holds until the owner answers. The old tables may not feed a new decision (DX155), so no new prior can be given.
+5. Take choice 1 out of the one-word answer, or say beside "按建议" that it loosens the line.
+
+## C. N2: choice 4, the red flag
+
+| answer | what is clear | what is not |
+|---|---|---|
+| show first (recommended) | the review writes lit or not lit, the lead answers in writing, nothing is blocked | "after enough cases" has no number, and nobody is named to bring it back |
+| block now | lit means no final run | how a strategy gets out: `overfitting.md` first said "until it is simpler", the page says nothing |
+| both | it is a new gate | **which lines.** Table 9 has two. PR 363 changes the page to advise dropping the second and adding half and double to the first, but leaves table 9 as it was |
+
+Nor does it say that no tool can do this today: the review does not move the nested lookbacks, and the trend code refuses other speeds. Until that is built, either answer changes nothing in a review.
+
+**To clear N2:** one sentence each for the lines approved, the number of cases (or a date), the way out under "block", and "starts when the tool exists".
+
+## D. PR 363: the overfitting example on `rp_trend_book_v1`
+
+Head `06c69b05`. Plan, script, page and numbers read; the script rerun with its outputs restored afterwards.
+
+| question | answer |
+|---|---|
+| Plan before the first number? | **Yes, by commit times.** Plan 19:56:28, amendment and script 19:57:45, first run 19:58:03. The amendment says an earlier start failed before any return; git cannot show that. The script as committed before the run gives the same numbers as the final one, which only adds a correlation and the holdings file |
+| Train period only? | **Yes.** Returns 2005-10-03 to 2021-12-31, asserted in the script. The recorded weights file runs to 2025-03 and is cut at 2021 after loading; it holds weights, not returns |
+| Real splits only? | **Yes.** No random draw in the script. CSCV takes all 70 halves in order |
+| Reserved data? | **None.** ETFs of 2004 to 2021 are in none of the four reservations |
+| The 17 settings? | **Reproduced exactly:** 0.521 (lookbacks halved) to 0.659 (doubled), chosen 0.608. Three of them recomputed from the saved daily returns with my own code: same. Recorded weights: largest difference 7e-14 |
+| Trial? | No. Train sandbox (DX136), logged. The recorded verdict stands |
+
+**Does "all 17 fall in the second half, so the drop is the years, not the tuning" follow? Only half of it.**
+- *Follows:* these numbers were not tuned to the first half in a way that explains the drop. All 17 fall, by 0.19 to 0.46.
+- *Does not follow: "it is the years".* The 17 are almost one book: daily correlation with the chosen one is 0.971 or more. One book falls once, 17 near-copies fall together whatever the cause. If the 18 ETFs,
+  the five sleeves or the gate had been fitted to the early years, the table would look the same. The page says this itself in section 5, but the conclusion drops it.
+- *The drop may be nothing.* 0.76 to 0.44 is 0.32. With eight years in each half one standard error is 0.50, so the drop is 0.6 standard errors.
+- *Some of it does move with the setting.* Doubled lookbacks led halved ones by 0.27 in the first half and by 0.00 in the second. The lead of the best early setting did not last.
+
+**Say instead:** "All 17 fall together, so these numbers do not explain the drop. Years, luck or the book's design: this table cannot tell them apart." It stands on the page (section 1), in `overfitting.md` section 6, `study.yaml` and the tracker entry.
+
+**Post hoc.** All four changes to the proposed check came after the result, and the files say so: add half and double, drop the 2 SE flag, show the later ranking only, keep our DSR. They are proposals. Three things to add:
+- The revised check has not been run in full even on this book: half and double were tried on the trend lookbacks only, not on `vol_window` and `cov_window`.
+- By the plan's own rule the surface is **not** flat ("EWMAC only" is 2.2 SE away). The page says so; the PR body still calls it flat.
+- No event study of the three worst stretches, which the repo asks of every re-read of a book. Whether a sandbox example needs one is the lead's call.
+
+## Not checked in this round
+
+The unit suite (no shared code changed), the 300 simulated worlds, inventory row B13, the publication years, whether the plan commits were pushed before the run.
+
+---
+
+# First check, on `44868262` (kept as written; its six items are now cleared)
 
 **Verdict: hold.** The main claim is true: no recorded test, look or review was decided by made-up or resampled data. The page should not go to the owner yet, for five reasons:
 

@@ -3,7 +3,7 @@ date: 2026-12-20
 title: "How far can our simulated pass chances be trusted (G177)"
 question: "How wide is the honest range around each simulated pass chance we read against the 10% line, which assumption moves it most, and when our method says 10%, does the test pass about 10% of the time?"
 status: complete
-data_cutoff: 2021-12-31
+data_cutoff: 2025-03-25  # only the four recorded reviews below; every other read stops at 2021-12-31
 inputs:
   - name: US stock market return, second moments only (part A range check)
     dataset: ken_french/factors/us/native
@@ -32,6 +32,12 @@ inputs:
     read_to: 2021-12-31
     check: spot-checked
     note: "owner sign-off WARN 2026-12-13 (DX135); the reserved market return and bill rate of 1926-1962 sit in the same file and are filtered out at the read"
+  - name: saved daily returns of four recorded reviews (d8cba4eb, cc1feaca, dbc75d7c, 20d2ae78), re-read for skew and kurtosis only
+    source: "data/backtest_runs/<run_id>/daily_returns.parquet, recorded runs to 2025-03-25 at the latest; no new backtest, no holdout spent"
+    series: [d8cba4eb, cc1feaca, dbc75d7c, 20d2ae78]
+    read_from: 1999-05-03
+    read_to: 2025-03-25
+    check: spot-checked
   - name: IDEA-105's saved EDA months (trend and carry minus long-only, and the 60/40's down months)
     source: "knowledge/studies/2026-12-19_eda_commodity-trend-carry/results (pysystemtrade from 1994, CME from 2011), saved curves to 2021-12-31"
     series: [pst_commodities, SP500, US10, cme_commodities, ES, ZN]
@@ -43,6 +49,6 @@ inputs:
     check: spot-checked
 report: real_data_rule.html
 ideas: []
-verdict: "No recorded screen, look or review was decided by made-up or resampled data (29 tests, 49 looks, 5 reviews); the 10% pre-trial line and a few EDA stops (IDEA-071 above all) were. Simulated pass chances cannot tell which side of 10% they are on (G127 5-41% over 300 sets of assumptions). On fake copies of its own markets a 12-month trend keeps 58% of its Sharpe, always-long keeps all. Nothing today tests overfitting as dependence on tuning in and out of sample. Draft rule with five choices for the owner."
-next_step: "owner signs the rule and five choices; lead's go for two plans not run: the formula prior of G127 (replacements.md section 4) and the worked overfitting example (overfitting.md section 5)"
+verdict: "No recorded screen, look or review was decided by made-up or resampled data (29 tests, 49 looks, 5 reviews). The 10% pre-trial line was, and 13 cards were stopped or held with it: 11 before any real return was read, IDEA-075 and IDEA-058 after positive real looks. Simulated pass chances cannot tell which side of 10% they are on (G127 5-41% over 300 sets of assumptions), and neither can the one real count we have (2 of 23 windows, 90% range 2-25%). On fake copies of its own markets a 12-month trend keeps 58% of its Sharpe, always-long keeps all. Nothing today tests overfitting as dependence on tuning in and out of sample. Five choices for the owner, only what DX156 left open."
+next_step: "owner answers the five choices (O3 and O4 of the charter draft, PR 360); then the worked overfitting example (overfitting.md section 5, go given); G127's formula prior waits for choice 1"
 notes: "Lead goal G177. No trial, no spec, no gate change. Part B (plan_b.md) also uses the Mkt-RF, DGS10 and commodity rows above, from 1993: returns there, second moments only in part A."

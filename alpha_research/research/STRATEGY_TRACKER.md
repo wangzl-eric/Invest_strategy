@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only): hold; main claim true, seven stopped cards missing, five text changes; no trial
+# 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — evidence from real data only: inventory of made-up and resampled data, draft rule for the owner; no trial
 # 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
@@ -4757,6 +4757,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - True: none of 29 tests, 49 looks and 5 reviews was decided by made-up or resampled data (code read, five verdicts recomputed). G127's 12.3% / 11.75% reproduced once (simulated, decides nothing).
 - To clear: seven stopped cards are missing (IDEA-067, 068, 069, 070, 075, 083, 084; IDEA-075 was closed by a simulation after three positive looks); 2 of 23 windows cannot be a 10% line (3 of 23 on daily returns); DX156 already decided parts of two choices; four saved reviews were re-read to 2025-03-25; the red-flag rule is a sixth owner decision.
 - G127's formula prior is not ready for a go (it would use the modern stock-bond correlation); the overfitting example is consistent with DX155 and DX156.
+- **Re-check the same day at 1c18397f: all six items cleared, verdict still hold on two new text points.** (1) Choice 1 calls the formula "slightly looser" from one card; on IDEA-075 the same rule reads up to 38% where the old number was 0.00, if the after-cost check is left out. It loosens the pre-trial line, so the owner needs the real cost and which checks must count. (2) The red-flag choice does not say which lines it approves (PR 363 changes both) or when the second decision comes.
+- **PR 363 (overfitting example) read:** plan first, data to 2021-12-31, no random draw, nothing reserved; all 17 Sharpe ratios (0.52 to 0.66) came back on a rerun. "The drop is the years, not the tuning" goes too far: the 17 are near-copies (daily correlation 0.971 or more), so they cannot tell the years from the book's design, and the drop is 0.6 standard errors.
 - No trial, no look, no shared code, gate, spec or config changed.
 - Status: [COMPLETE; waits for the lead]
 
@@ -4768,7 +4770,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Round trip: a 12-month trend with a real Sharpe ratio of 0.70 averages 0.41 in made-up markets. Decides nothing.
 - Plans only, not run: a formula prior for G127, a worked overfitting example on `rp_trend_book_v1`. No trial, no shared code, gate, spec or config changed.
 - Files: the study folder, its page `real_data_rule.html`
-- Status: [COMPLETE; waits for the owner's word on the rule]
+- Same day, after the independent check (PR 361, hold, text only): the list of stopped cards grew from 6 to 13 (IDEA-067, 068, 069, 070, 075, 083, 084 added; IDEA-075 and 058 had positive real looks); "2 of 23 windows" is shown with its 90% range (2% to 25%) and no longer feeds the 10% line; the five owner choices now hold only what DX156 left open. The recount (`recount.py`) re-reads windows read before.
+- Status: [COMPLETE; waits for the owner's answers]
+
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
 - Why: the owner asked for the literature after DX155 (no made-up markets, no resampling for new decisions). Reading only: no data run, no simulation, no trial.
 - Finding alpha or choosing rule parameters on synthetic data: no support. Where real out-of-sample results exist (579 assets, Koshiyama et al.), it ties with blocks of real

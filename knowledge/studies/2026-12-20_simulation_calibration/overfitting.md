@@ -2,7 +2,7 @@
 # Overfitting as dependence on tuning, in and out of sample: a proposal
 
 The owner's rule (2026-12-20): a strategy that depends too much on its tuning is overfit; judge it by how results change with the parameters, in sample and
-out of sample. Real data only.
+out of sample. Real data only. DX156 (same day): splitting real history again, walk-forward or CSCV, is the standard form of this and counts as real data.
 
 ## 1. What we have, and what is missing
 
@@ -32,19 +32,19 @@ comes after its choice.
 2. *Does the ranking last?* Rank correlation between in-sample and next-years Sharpe across the grid, and where the in-sample winner lands in the next years.
    When the surface is flat the ranking is noise and is not read.
 
-**Flag, do not pass.**
+**Flag, do not pass.** *The flag is a proposal. What it does (shown, or a stop before the final run) is a new gate, so it is the owner's choice 4.*
 
 | flag if | threshold from |
 |---|---|
 | a 20% neighbour keeps less than half the Sharpe ratio, or changes sign | the owner's own kill line, `is_oos_sharpe_ratio_min: 0.5`, used a second time |
 | the chosen point is a spike (above 2 SE) **and** the in-sample winner is below the grid's middle in more than half the later periods | 2 SE is the usual 5% level; half is a coin toss |
 
-A flagged strategy does not go to its final run until it is simpler. No flag proves nothing: G179 found no large study showing that flat strategies go on to earn.
+Under my recommendation a flagged strategy is shown as flagged in its review and the lead answers it in writing; whether it may also be refused its final run is the owner's. No flag proves nothing: G179 found no large study showing that flat strategies go on to earn.
 Four later periods are few, so the second flag will miss much.
 
-**CPCV and the published overfitting probability (PBO).** They cut real history into blocks and use every combination as train and test. Every day is real and nothing is drawn at random.
-But some combinations train on later years and test on earlier ones, which nobody could have done. *My reading:* it is a real split, not resampling, and weaker evidence than going forward
-in time. Use it as a second number, shown, never a gate. The combinations overlap, so thousands of them are not thousands of tests. **The owner rules.**
+**CPCV and the published overfitting probability (PBO, by CSCV).** They cut real history into blocks and use every combination as train and test. Every day is real and nothing is drawn at random.
+But some combinations train on later years and test on earlier ones, which nobody could have done. It is weaker evidence than going forward
+in time. DX156 settled the first half: it counts as real data. Use it as a second number beside walk-forward, shown, never a gate. The combinations overlap, so thousands of them are not thousands of tests.
 
 **DSR.** Show the published version (spread of the tried settings) beside ours. Changing the gate is the owner's decision and a new rule set.
 
@@ -78,4 +78,4 @@ IDEA-103's 12-month vote was the lead's other suggestion: its years 1970-1992 ar
 - **Counting:** train sandbox (DX136): logged, not a trial. It changes nothing about the recorded verdict (FORCED; gates KILL).
 - **Not blind:** the book's train Sharpe and the flat rows of its five other numbers are known.
 
-**Waiting for:** the lead's go.
+**Go given** by the lead on 2026-12-20, after the six corrections of PR 359. Its flags are a trial of the rule, not a rule in force.
