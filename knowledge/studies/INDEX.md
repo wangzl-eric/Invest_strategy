@@ -96,6 +96,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | US stock market return, second moments only (part A range check) | lake `ken_french/factors/us/native` | spot-checked — owner sign-off WARN 2026-12-13 (DX135), recorded on PR 298, not on main yet; three-factor file only |
 | 10-year Treasury yield, second moments only (part A range check) | lake `fred/macro/global/native` | signed-off |
 | the 21 US commodity futures of G127, second moments only (part A range check) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — WARN, weekly and monthly returns only |
+| size, value, momentum, profitability and investment factors (part B) | lake `ken_french/factors/us/native` | spot-checked — owner sign-off WARN 2026-12-13 (DX135); the reserved market return and bill rate of 1926-1962 sit in the same file and are filtered out at the read |
 | IDEA-105's saved EDA months (trend and carry minus long-only, and the 60/40's down months) | knowledge/studies/2026-12-19_eda_commodity-trend-carry/results (pysystemtrade from 1994, CME from 2011), saved curves to 2021-12-31 | spot-checked |
 | made-up markets, the plan and prior of G127, the prior of IDEA-100 | simulation and committed files, no market data | spot-checked |
 

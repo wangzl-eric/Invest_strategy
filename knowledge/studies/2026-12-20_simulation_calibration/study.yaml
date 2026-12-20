@@ -25,6 +25,13 @@ inputs:
     read_to: 2021-12-31
     check: signed-off
     note: "WARN, weekly and monthly returns only"
+  - name: size, value, momentum, profitability and investment factors (part B)
+    dataset: ken_french/factors/us/native
+    series: [SMB, HML, Mom, RMW, CMA]
+    read_from: 1926-07-01
+    read_to: 2021-12-31
+    check: spot-checked
+    note: "owner sign-off WARN 2026-12-13 (DX135); the reserved market return and bill rate of 1926-1962 sit in the same file and are filtered out at the read"
   - name: IDEA-105's saved EDA months (trend and carry minus long-only, and the 60/40's down months)
     source: "knowledge/studies/2026-12-19_eda_commodity-trend-carry/results (pysystemtrade from 1994, CME from 2011), saved curves to 2021-12-31"
     series: [pst_commodities, SP500, US10, cme_commodities, ES, ZN]
@@ -38,4 +45,4 @@ report: null
 ideas: []
 verdict: ""
 next_step: "part A first (G127's range), then parts B to D in the same PR"
-notes: "Lead goal G177. No trial, no spec, no gate change. Part B gets its own plan and its inputs are added here before any of its data is read."
+notes: "Lead goal G177. No trial, no spec, no gate change. Part B (plan_b.md) also uses the Mkt-RF, DGS10 and commodity rows above, from 1993: returns there, second moments only in part A."
