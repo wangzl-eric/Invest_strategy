@@ -1,0 +1,143 @@
+{
+ "schema_version": 1,
+ "goal": "G173",
+ "checks": "base_book_1970_1992",
+ "verdict": "hold",
+ "date": "2026-12-20",
+ "checked_by": "researcher session rf-team-g160-bond-state (local session, lead goal G173); did not write the design; had read US stock and Treasury returns from 1963 in G160 and G168",
+ "frozen_in_commit": "86e0398e",
+ "branch_head_checked": "3a814f26",
+ "main_checked": "b24592fc",
+ "frozen_files_changed": false,
+ "read_1970_1992_values_for_this_check": false,
+ "clear_when": [
+  "PR #298 is merged and go.yaml names the owner's WARN sign-off recorded there",
+  "the owner has been told that nine studies read pre-1993 US Treasury (five also US stock) returns after the freeze, and the answer on the count is in go.yaml (recommendation: keep 1)",
+  "plan.md carries a dated note that its statements on untouched years (lines 45, 50, 180, 260) hold up to the freeze only"
+ ],
+ "items": {
+  "1_look_ahead": {
+   "result": "ok",
+   "note": "the 60% week rule (run.py:163-169) drops a market for the whole window on a later week; fixed before data, named in the result"
+  },
+  "2_count_and_tier": {
+   "result": "ok",
+   "n_trials": 1,
+   "evidence_tier_recommended": "novel",
+   "note": "count as decided by the owner (DX135); one of its stated reasons has changed, see item 6"
+  },
+  "3_thesis_and_gates": {
+   "result": "ok",
+   "config_agrees": true,
+   "review_rule_set_on_main": 4,
+   "judge_reads": "its own frozen values, equal to rule set 4 today",
+   "note": "run.py:86-101 does not compare the length level, drawdown line or current rule set; plan.md:267 reads an alpha-only fail too strongly"
+  },
+  "4_prior": {
+   "result": "ok",
+   "seed": 20261220173,
+   "histories": 2000,
+   "three_quarters": {
+    "documented": 0.14,
+    "novel": 0.1305
+   },
+   "prior_json": {
+    "documented": 0.123,
+    "novel": 0.1175
+   },
+   "standard_errors_apart": {
+    "documented": 1.59,
+    "novel": 1.25
+   },
+   "nothing_pays_passes": {
+    "documented": 2,
+    "novel": 2
+   },
+   "nothing_pays_p_against_1_in_400": {
+    "documented": 0.421,
+    "novel": 0.421
+   },
+   "line": 0.1
+  },
+  "5_data_status": {
+   "result": "finding",
+   "unsigned_on_main": [
+    "ken_french ff3_daily (stocks)",
+    "ken_french ff3_monthly (bill rate)"
+   ],
+   "signed": {
+    "DGS10": "WARN, lead, 2026-12-01 (DX44)",
+    "pysystemtrade adjusted and multiple": "WARN, lead by default, 2026-12-12 (DX104), weekly and monthly returns only"
+   },
+   "vendor_splices_on_our_side": false,
+   "note": "pysystemtrade's own source before 1993 is not stated; its prices are checked against CME from 2010-06 only"
+  },
+  "6_untouched_years": {
+   "result": "finding",
+   "before_freeze": "plan's claim holds",
+   "after_freeze": [
+    {
+     "study": "IDEA-092 (PR #303)",
+     "read": "treasury",
+     "years": "1963-2002"
+    },
+    {
+     "study": "G148 IDEA-097",
+     "read": "treasury",
+     "years": "1976-2021"
+    },
+    {
+     "study": "G155 window scan",
+     "read": "treasury",
+     "years": "1977-2021"
+    },
+    {
+     "study": "G156 IDEA-101",
+     "read": "treasury",
+     "years": "1962-2007"
+    },
+    {
+     "study": "G157 IDEA-103",
+     "read": "treasury+stocks",
+     "years": "1963-2021"
+    },
+    {
+     "study": "G164",
+     "read": "treasury+stocks",
+     "years": "1963-2021"
+    },
+    {
+     "study": "G160",
+     "read": "treasury+stocks",
+     "years": "1963-2021"
+    },
+    {
+     "study": "G165",
+     "read": "treasury+stocks",
+     "years": "1963-2021"
+    },
+    {
+     "study": "G168 IDEA-104",
+     "read": "treasury+stocks",
+     "years": "1963-2021"
+    }
+   ],
+   "commodity_returns_before_1993_read_since_freeze": false,
+   "own_work_read_them": [
+    "G160",
+    "G168"
+   ],
+   "script_note": "check_untouched_years.py simulates pass chances and does not check which years were read"
+  },
+  "7_mechanics": {
+   "result": "ok",
+   "rehearsal": "passed on this branch and on a scratch merge of main, #301 and #298",
+   "do_with_the_run": [
+    "clean checkout; input file hashes in go.yaml",
+    "commit and push result.json first",
+    "enter the trial in the ledger by hand: run.py writes no ledger row",
+    "the saved curve is the side run's; no market moved over 33% in a week in 1993-2005, so the basket is the same unless a pre-1993 week drops one, which both runs see"
+   ]
+  }
+ }
+}
