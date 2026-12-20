@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "goal": "G181",
+ "checks": "2026-12-20_simulation_calibration (G177, PR 359)",
+ "verdict": "hold",
+ "date": "2026-12-20",
+ "checked_by": "researcher session spare-4 (lead goal G181); wrote none of G177; wrote G174, G175 and G180, and G180 repeats G177's short card list",
+ "head_checked": "44868262",
+ "files_of_g177_changed": false,
+ "read_1970_1992_market_return_or_yield": false,
+ "read_after_2021": "four saved review runs, already recorded, to recompute PSR and DSR",
+ "clear_when": [
+  "C1: IDEA-067, 068, 069, 070, 075, 083, 084 and themes etf-macro-vol-ts and trend-meta-ts are in the list of stops that read made-up numbers; IDEA-075 and IDEA-058 are said to have had positive real looks",
+  "C2: 2 of 23 is shown with its range and is not used as a 10% line; nine streams, not ten; the 23 windows are five US stock factors",
+  "C3: the sentences DX156 decided are brought up to date (page, replacements.md, overfitting.md, PR body)",
+  "C4: the page and study.yaml say that four saved reviews were re-read to 2025-03-25",
+  "C5: the red-flag rule is a sixth owner choice, or the page says that the one-word answer does not cover it",
+  "C6: the page says that the formula interval makes the final-run check slightly easier on its low side"
+ ],
+ "items": [
+  {"item": 1, "what": "no recorded verdict decided by made-up or resampled data", "result": "clear", "evidence": "78 ledger rows = 29 tests (2 PASS, 27 FAIL) + 49 looks; 5 reviews, none final; five verdicts recomputed from saved files; fifth review's run folder not on disk", "missing_from_inventory": ["lead/deliverables.py:346-364", "lead/plan.py:58", "lead/scoreboard.py:41-42"]},
+  {"item": 2, "what": "cards resting on such numbers", "result": "hold", "missing": ["IDEA-067", "IDEA-068", "IDEA-069", "IDEA-070", "IDEA-075", "IDEA-083", "IDEA-084"], "also_missing": ["theme etf-macro-vol-ts", "theme trend-meta-ts", "2026-12-04_drawdown_leaders (shifted alarms, p 0.148)"], "not_made_up": ["IDEA-085", "IDEA-086", "IDEA-087"]},
+  {"item": 3, "what": "inventory rows against G180", "result": "note", "missing_in_g177": ["R108", "R141", "R063"], "missing_in_g180": ["A13", "A14 sequential bootstrap", "A16", "B1-B13"]},
+  {"item": 4, "what": "G127 reproduction and ranges", "result": "clear", "simulated": true, "seed": 20261213, "histories": 2000, "pass_documented_1": 0.123, "pass_novel_1": 0.1175, "ranges_fixed_before_run": true},
+  {"item": 5, "what": "2 of 23 windows after publication", "result": "hold", "count_weekly": 2, "count_daily": 3, "count_monthly": 2, "windows": 23, "exact_90pct_range": [0.016, 0.249], "chance_of_2_or_fewer_if_true_rate_10pct": 0.592, "reserved_read": false, "after_2021_read": false, "plan_before_data": true},
+  {"item": 6, "what": "five choices and two plans against DX155 and DX156", "result": "hold", "already_decided": ["choice 1: code checks", "choice 4: block splits count as real"], "plan_formula_prior_g127": "not ready: stock-bond correlation -0.23 (1993-2021) against +0.3 in the frozen prior; no reference class defined", "plan_overfitting_example": "consistent; can go after the DX156 wording"},
+  {"item": 7, "what": "the page", "result": "hold", "reason": "header says real returns stop at 2021-12-31; four reviews were re-read to 2025-03-25", "note": "tables out of order; everything else asked for is there"}
+ ],
+ "not_checked": ["the 300 worlds were not rerun", "inventory row B13", "papers behind literature.md"]
+}

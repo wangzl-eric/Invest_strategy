@@ -1,5 +1,7 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only): hold; main claim true, seven stopped cards missing, five text changes; no trial
 # 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — evidence from real data only: inventory of made-up and resampled data, draft rule for the owner; no trial
+# 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 counted P7 looks (t 1.03 state 1, t -0.87 state 0) and failure review: narrow, no spec
@@ -4750,6 +4752,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G181: independent check of G177, real data only (researcher session spare-4)
+- Verdict **hold** (`knowledge/studies/2026-12-20_simulation_calibration/independent_check.md` and `.json`); nothing in G177's files changed.
+- True: none of 29 tests, 49 looks and 5 reviews was decided by made-up or resampled data (code read, five verdicts recomputed). G127's 12.3% / 11.75% reproduced once (simulated, decides nothing).
+- To clear: seven stopped cards are missing (IDEA-067, 068, 069, 070, 075, 083, 084; IDEA-075 was closed by a simulation after three positive looks); 2 of 23 windows cannot be a 10% line (3 of 23 on daily returns); DX156 already decided parts of two choices; four saved reviews were re-read to 2025-03-25; the red-flag rule is a sixth owner decision.
+- G127's formula prior is not ready for a go (it would use the modern stock-bond correlation); the overfitting example is consistent with DX155 and DX156.
+- No trial, no look, no shared code, gate, spec or config changed.
+- Status: [COMPLETE; waits for the lead]
+
 ### 2026-12-20 — RF-TEAM G177: evidence from real data only, inventory and draft rule (researcher session rf-team-g160-bond-state)
 - Why: the owner ruled out made-up and resampled data for new decisions (DX155). Where do we use them today, and what replaces them?
 - Inventory from the code (`knowledge/studies/2026-12-20_simulation_calibration/inventory.md`): no recorded screen, look or review was decided by such a number. The 10% pre-trial line reads simulated tables; the final run's embargo check reads a bootstrap interval (no final run yet); IDEA-071 was closed by a simulation before any real look.
@@ -4759,6 +4769,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Plans only, not run: a formula prior for G127, a worked overfitting example on `rp_trend_book_v1`. No trial, no shared code, gate, spec or config changed.
 - Files: the study folder, its page `real_data_rule.html`
 - Status: [COMPLETE; waits for the owner's word on the rule]
+### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
+- Why: the owner asked for the literature after DX155 (no made-up markets, no resampling for new decisions). Reading only: no data run, no simulation, no trial.
+- Finding alpha or choosing rule parameters on synthetic data: no support. Where real out-of-sample results exist (579 assets, Koshiyama et al.), it ties with blocks of real
+  data; a generator fitted to 433 US stocks loses a 5-day reversal (Sharpe 0.75 in sample and 0.77 out of sample in real data, 0.08 in its markets; Cetingoz and Lehalle).
+- Luck tests: "resampling breaks causality" holds when prices are resampled and the signal recomputed, not when realised strategy returns are. The literature accepts the second;
+  formulas cost about 3 points of extra false alarms at 120 observations (5% becomes at most 7.9%; Ledoit and Wolf).
+- Checking code and methods where the truth is known: standard practice; a literal reading of DX155 would forbid it.
+- Owner's parameter-sensitivity rule: CSCV and the deflated Sharpe's variance term already formalise it on real data. No large-sample evidence found that flat parameters predict
+  out-of-sample returns, so it suits rejecting, not passing on its own.
+- Recommended to the owner: option B, keep DX155 and add (1) made-up data only to check code with a known answer, (2) re-splitting real sub-periods (CSCV) counts as real data.
+- Files: `docs/plans/2026-12-20_synthetic_data_literature_review.md`. No code changed; the code inventory is G177's.
+- Status: COMPLETE (waits for the owner's decision)
 
 ### 2026-12-20 — RF-TEAM G174: where can a hedge idea be confirmed? Inventory, power and options (researcher session spare-4)
 - Proposal for the owner, no trial, no spec, no gate change: `docs/plans/2026-12-20_hedge_idea_test_windows.md`.
