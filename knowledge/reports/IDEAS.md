@@ -209,6 +209,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [042](#idea-042) | `method` | **free-float-denominator-and-market-specific-beta** | 3 | 3 | 2 | **8** |
 | [043](#idea-043) | `method` | **publisher-credibility-ledger** | 2 | 3 | 3 | **8** |
 | [044](#idea-044) | `regime` | **sentiment-extreme-needs-driver-check** | 2 | 3 | 3 | **8** |
+| [106](#idea-106) | `regime` | **cut-risk-when-surveys-weaken-before-activity** | 3 | 2 | 3 | **8** |
 | [045](#idea-045) | `regime` | **premium-scales-with-priced-dispersion** | 2 | 1 | 3 | **6** |
 | [046](#idea-046) | `structure` | **calendar-clustered-trigger-resolution** | 1 | 2 | 2 | **5** |
 
@@ -1336,7 +1337,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any carry or mean-reversion sleeve: equity and rates vol selling, credit spread carry, FX carry, commodity calendar carry, cross-sectional value overlays. For the vol half, any market with an options skew and a measurable positioning imbalance — the direction of the asymmetry flips with positioning and must be re-measured per market and regime.
 <!-- edges -->
-*related:* [IDEA-033](#idea-033) residual, then direction · [IDEA-011](#idea-011) the official-flow instance · [IDEA-045](#idea-045) the competing read of flat regimes · [IDEA-036](#idea-036) distance as the state variable · [IDEA-020](#idea-020) when the convexity is cheapest · [IDEA-044](#idea-044) confirmed or unconfirmed extreme
+*related:* [IDEA-033](#idea-033) residual, then direction · [IDEA-011](#idea-011) the official-flow instance · [IDEA-045](#idea-045) the competing read of flat regimes · [IDEA-036](#idea-036) distance as the state variable · [IDEA-020](#idea-020) when the convexity is cheapest · [IDEA-044](#idea-044) confirmed or unconfirmed extreme · [IDEA-106](#idea-106) the direction of travel of surveys against activity data, as a size rule for stock and credit risk
 *literature:* [asness_value_momentum_2013](../papers/paper_notes_asness_value_momentum_2013.md) · [moskowitz_tsmom_2012](../papers/paper_notes_moskowitz_tsmom_2012.md)
 *study:* [2026-06-24_volatility_workstation](../studies/2026-06-24_volatility_workstation/README.md)
 *card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
@@ -1732,7 +1733,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *inspired by:* 来源：报告摘要 （补记）
 *applies to:* Any market with a cross-asset risk-appetite composite — equity index timing, credit beta sizing, cross-asset risk budgeting; maps directly onto the entry filter for this repo's vol_conditioned_reversal_v1.
 <!-- edges -->
-*related:* [IDEA-027](#idea-027) attribution decides the response · [IDEA-017](#idea-017) the risk-appetite wedge · [IDEA-031](#idea-031) confirmed or unconfirmed extreme
+*related:* [IDEA-027](#idea-027) attribution decides the response · [IDEA-017](#idea-017) the risk-appetite wedge · [IDEA-031](#idea-031) confirmed or unconfirmed extreme · [IDEA-106](#idea-106) the opposite prescription: cut risk, not fade, when surveys weaken before activity
 *literature:* [hong_stein_disagreement_2007](../papers/paper_notes_hong_stein_disagreement_2007.md)
 *platform:* [vol_conditioned_reversal_v1 manifest](../../alpha_research/research/pool/vol_conditioned_reversal_v1/manifest.yaml)
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `reachable` · role `alpha`
@@ -3293,7 +3294,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *inspired by:* [IDEA-085](#idea-085) · 来源：负责人的方向、平台研究、研究计划 （补记）
 *applies to:* The 60/40 headline book (60% SPY, 40% IEF, fixed weights, rebalanced monthly, the base of `cond_sbcorr_gate_6040_bond_leg`). Each leg is gated on its own trend by the Track A gate exactly as recorded in `cond_trend_gate_equity_rp` (ewmac_multi speeds 8/16/32/64 and breakout_multi lookbacks 20–320, combined as an equal-weight z, gate = clip(z, 0, 2)/2 per ETF); the weight a gate takes out sits in cash (SGOV/BIL).
 <!-- edges -->
-*related:* [IDEA-085](#idea-085) closed: puts answer the wrong crash for this book, whose tail this card targets · [IDEA-037](#idea-037) the same gate, recorded on an equity risk-parity book (crisis-month PASS) and as the Track A overlay on a multi-asset core · [IDEA-001](#idea-001) the bond-leg gate on the stock-bond correlation, recorded FAIL; here the bond leg is gated on its own trend · [IDEA-009](#idea-009) the latency that decides which crashes a trend gate can cover · [IDEA-087](#idea-087) the follow-up for the fast crashes the trend gate misses: vol scaling of the SPY leg · [IDEA-088](#idea-088) asks whether the option chain moves before the falls this gate is late for · [IDEA-089](#idea-089) a faster gate, from option prices, on the bond sleeves this card leaves alone · [IDEA-095](#idea-095) a larger equity sleeve with a stop for the fast falls this gate is late for
+*related:* [IDEA-085](#idea-085) closed: puts answer the wrong crash for this book, whose tail this card targets · [IDEA-037](#idea-037) the same gate, recorded on an equity risk-parity book (crisis-month PASS) and as the Track A overlay on a multi-asset core · [IDEA-001](#idea-001) the bond-leg gate on the stock-bond correlation, recorded FAIL; here the bond leg is gated on its own trend · [IDEA-009](#idea-009) the latency that decides which crashes a trend gate can cover · [IDEA-087](#idea-087) the follow-up for the fast crashes the trend gate misses: vol scaling of the SPY leg · [IDEA-088](#idea-088) asks whether the option chain moves before the falls this gate is late for · [IDEA-089](#idea-089) a faster gate, from option prices, on the bond sleeves this card leaves alone · [IDEA-095](#idea-095) a larger equity sleeve with a stop for the fast falls this gate is late for · [IDEA-106](#idea-106) a macro state on the same stock leg; it must add to this price trend
 *card:* tradable via `etf` · evidence `novel` · family `ts_momentum` · data `in_lake` · role `conditioner`
 *role:* 2026-12-12 · conditional FAIL in its one recorded test (G105, DX112, ledger row 48): gated minus the 60/40 at the same volatility +0.49% a month over the 27 worst 60/40 months, t 1.47, BH p 0.154 against 0.067; over a static book with the gate's mean SPY weight the timing adds +0.68% a month (t 2.04, observed, not tested) and the max drawdown is -11.8% against -14.7% at matched volatility, but at the same SPY beta it trails by -0.68% (t -2.34) and the edge sits before 2022 (+0.80%, t 1.70) with none after (-0.03%). Lead decision, 2026-12-12 01:10 SGT, verbatim: 「IDEA-086 判 FAIL 后关闭，状态 screened-fail，不保留为条件因子（同 beta 下输 0.68%/月，balanced_6040 这一族已两次 FAIL，新证据只能等新的危机月）」 Not a research input: equity trend stays in the base book's trend sleeve. Reads: `alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/reads/reads.md` Theme tail-hedge closed (G107, [close memo](../../alpha_research/research/themes/tail-hedge/close_memo.md)).
 *sketch:* 60/40 SPY/IEF, monthly; each leg's weight × its own Track A trend gate (clip(ew_z(ewmac_multi, breakout_multi), 0, 2)/2), the rest in cash → the gated book against the ungated book de-levered to the same volatility and to the same SPY beta, on the worst 10% of 60/40 months, max drawdown, Calmar and skew. One gate, the recorded one, not searched.
@@ -3659,7 +3660,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 *inspired by:* [IDEA-095](#idea-095) · M-010 · M-030 · 来源：负责人的方向、平台研究、研究计划 （补记）
 *applies to:* the base book's 18 ETFs in six premia (stocks; Treasuries; TIP; credit; commodities; gold and silver) and its three rules (the trend cut, the credit-to-Treasuries switch on a deep VIX-curve inversion, the drawdown tiers), each as a daily return stream at a stated unit of risk, combined later by an allocator with the book's limits as constraints.
 <!-- edges -->
-*related:* [IDEA-095](#idea-095) the source book: the G137 candidate this card must rebuild, closed FAIL · [IDEA-049](#idea-049) the base book of documented premia whose sleeves are the return modules here · [IDEA-037](#idea-037) the trend gate, here one module, written as timing only · [IDEA-094](#idea-094) the credit-to-Treasuries switch, here the STRESS module acting on credit after the trend score · [IDEA-097](#idea-097) a DV01-neutral steepener proposed to replace the TERM module · [IDEA-099](#idea-099) an easing-state steepener that could stand in for part of the TERM module · [IDEA-100](#idea-100) a duration-hedged credit spread proposed to replace the DURATION module · [IDEA-101](#idea-101) sets the DURATION family's sign, long or short · [IDEA-102](#idea-102) a managed-futures line beside the base book, able to be short · [IDEA-105](#idea-105) the commodity module held long or short by trend and carry, instead of long only
+*related:* [IDEA-095](#idea-095) the source book: the G137 candidate this card must rebuild, closed FAIL · [IDEA-049](#idea-049) the base book of documented premia whose sleeves are the return modules here · [IDEA-037](#idea-037) the trend gate, here one module, written as timing only · [IDEA-094](#idea-094) the credit-to-Treasuries switch, here the STRESS module acting on credit after the trend score · [IDEA-097](#idea-097) a DV01-neutral steepener proposed to replace the TERM module · [IDEA-099](#idea-099) an easing-state steepener that could stand in for part of the TERM module · [IDEA-100](#idea-100) a duration-hedged credit spread proposed to replace the DURATION module · [IDEA-101](#idea-101) sets the DURATION family's sign, long or short · [IDEA-102](#idea-102) a managed-futures line beside the base book, able to be short · [IDEA-105](#idea-105) the commodity module held long or short by trend and carry, instead of long only · [IDEA-106](#idea-106) a macro state that would size the stock and credit sleeves
 *card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* six inverse-vol premia sleeves held at their average trend score + TREND as timing only + STRESS on scored credit + DD on the combined NAV, each a daily stream at 10% volatility over the training years → an allocator (design after G140) weights them under the 25% per-ETF and 1.5x gross limits → monthly ETF targets, next-open fills; first test: the same rebuild of both books at daily R² ≥ 0.90
 *sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only, every run logged in the [log](../studies/2026-12-16_eda_signal-decomposition/sandbox_log.jsonl), neither looks nor trials · goal G141: [plan](../studies/2026-12-16_eda_signal-decomposition/eda_plan.md) committed before any data run (`405a6601`), [page in Chinese](../studies/2026-12-16_eda_signal-decomposition/signals.html)
@@ -4302,3 +4303,124 @@ and earn the premia the long-only sleeve gives away.
 **To test later.**
 1. The EDA plan (DX42) before any data: the chain per class, the failure conditions, the rule on $D = TC - LO$ for one vendor and window, at most three counted looks on the training years.
 2. If it holds: a frozen module candidate for the base book. Swapping it into the book needs the whole book on one vendor (DX146); that is a base-book design question for the lead.
+
+<a id="idea-106"></a>
+### IDEA-106 · cut-risk-when-surveys-weaken-before-activity
+
+`regime` · **status: unvalidated** · **8/15**
+*source:* Dirk Willer and Alex Saunders, *Trading Global Macro Markets* (a passage the owner chose; the book's own text was not read for this card). In our words: in the authors' small sample it paid to hold less risk whenever the momentum of survey data was below the momentum of activity data, both read from Citi's data change indexes. They cite Connell (2025) for other uses; no public trace of that paper was found. Card asked for by the owner on 2026-12-20 ("建卡"), assigned by the lead as goal G189. Written by researcher session rf-team-g162-credit-hedge. **No result was read:** only FRED's series descriptions and dates.
+*inspired by:* 来源：书、负责人的方向、论文
+*applies to:* how much stock and credit risk a book holds: the stock leg of a 60/40, or the stock and credit sleeves of the base book. It sizes an existing holding and is not a position of its own.
+<!-- edges -->
+*related:* [IDEA-044](#idea-044) the opposite prescription for a neighbouring state: a sentiment extreme that growth does not confirm is faded there, and cut on here · [IDEA-031](#idea-031) direction of travel instead of level, the form this state takes · [IDEA-086](#idea-086) the price-trend gate on the stock leg, which this state must add to · [IDEA-096](#idea-096) the base book whose stock and credit sleeves it would size
+*card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `reachable` · role `conditioner`
+*sketch:* each month end, average the standardised 12-month momentum of free US surveys (Michigan sentiment, Philadelphia and New York Fed) and of activity data (payrolls, industrial production, retail sales, housing starts, durable goods), using only what was published by then → surveys below activity: hold half the stock and credit exposure next month, otherwise all of it
+*triage:* 2026-12-20 (researcher session rf-team-g162-credit-hedge; before any data) · **not selected: the idea stays a card; an EDA is not recommended now** (reason under Power) · blocked by: dataset: all survey series (none in the lake), durable goods orders, and the first-published values of every series (the lake keeps the latest revision only); a new dataset needs the owner's sign-off before an EDA · **Live source:** free and still published on 2026-12-20 for the series in the data table; ISM, the Conference Board and Citi's indexes are not free
+
+**Statement.** Firms and households report a change in business before it shows in output, jobs and sales. When surveys are losing momentum relative to activity data, the bad news is already being reported but is not yet in the numbers most investors wait for. If stocks and credit are still priced on the activity data, they should earn less than usual until the two agree again. A book that holds less of them in those months should then earn more per unit of risk.
+
+**Thesis.**
+- *Economic rationale:* purchasing managers and households see orders, hours and job prospects first, and the survey for a month is published before that month's output and jobs. Investors and forecasters discount surveys because they are noisy, and wait for activity data that arrive weeks later and are revised. The pressure is slow repricing: earnings forecasts and risk budgets are cut only when the activity data turn. The trace is a survey momentum below the activity momentum, and the return is a poor stretch for stocks and credit while the gap is open.
+- *What it earns:* **mispricing** — stocks and credit are overpriced for a few weeks to months by investors who anchor on activity data; the conditioner avoids part of that overpricing. The payer is whoever holds full risk until the activity data confirm. This is our reading; the book gives no payer, and nobody is forced to trade.
+- *When it fails:*
+  - surveys fall for reasons other than business conditions (prices, politics, tariffs) and activity holds up, so the cut misses the recovery. 2022-2025 is the candidate case, and 2025 in particular: surveys weak, activity steady. To be tested, not a result · not measurable: no proxy in `regimes.py` separates a survey that is wrong from one that is early; only later activity data tell
+  - surveys fall because stocks already fell, so the state repeats an old price move and sells near the low · proxy `equity_drawdown`
+  - the rebound from a bear market, when surveys are still weak and stocks rise fastest · proxy `bear_rebound`
+  - an inflation surge that depresses households while jobs and sales keep rising · proxy `high_inflation`
+  - central-bank buying lifts stocks and credit whatever the data say · proxy `qe_expanding`
+
+**Mechanism — who pays, why it persists.** The link with the best support is the first one, that surveys lead. The link from there to returns is weak. Surveys are public, free and watched on the day, so the delay has to come from investors choosing not to believe them, which is sensible given how often they are wrong. That makes the payer a slow believer, not a forced seller, and it gives arbitrage an easy target.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **3/5** | A clear story with no payer who must trade. The one study of the neighbouring question (San Francisco Fed, below) finds that weak surveys without weak activity are mostly false alarms for recessions, which is the state this card acts on. |
+| Durability | **2/5** | Public data with no constraint that keeps the gap open. The surveys themselves have drifted away from spending since 2022, so the past relation may not hold. |
+| Testability | **3/5** | A free rebuild is possible from FRED, with publication dates, but none of the surveys is in the lake and Citi's index cannot be matched. The sample holds few independent cases. |
+
+**Evidence so far.** One practitioner book, whose authors call the sample small. **No published, independent test of surveys minus activity as a predictor of stock or credit returns was found** (searches of 2026-12-20). The nearest work splits, and the part that reads household sentiment has the opposite sign. Scores are credibility / relevance / actionability out of 5.
+
+| Source | What it says | What was read | Scores |
+|---|---|---|:--:|
+| Willer and Saunders, the book | Less risk when survey momentum is below activity momentum; small sample | the passage only | 3 / 5 / 2 |
+| [Petrosky-Nadeau, Sung and Wilson (2026)](https://doi.org/10.24148/wp2026-14), San Francisco Fed | Recessions, not returns. Real-time data 1999-08 to 2025-11, six months ahead: surveys and news caught 23 of 43 pre-recession months against 17 for hard data, with 64 false alarms against 17. The paper names 2011-12 and 2022-25 as survey false alarms. Its hard data include asset prices, and three of its four soft sources are text | paper | 5 / 4 / 4 |
+| [Johnson and Watson (2011)](https://doi.org/10.3905/joi.2011.20.4.089) | A rising purchasing managers' index goes with higher later stock returns: the sign this card needs, without the activity side | search summary of the abstract | 3 / 4 / 3 |
+| [Lemmon and Portniaguina (2006)](https://ideas.repec.org/a/oup/rfinst/v19y2006i4p1499-1529.html) | The closest construction: the part of consumer confidence that fundamentals do not explain. High readings are followed by low returns on small stocks, so weak surveys point to **higher** returns | abstract; the sign from a search summary | 5 / 4 / 3 |
+| [Schmeling (2009)](https://econpapers.repec.org/RePEc:eee:empfin:v:16:y:2009:i:3:p:394-408) | 18 countries: high consumer confidence, lower later stock returns. **Opposite sign** | abstract | 4 / 4 / 3 |
+| [Fisher and Statman (2003)](https://www.cxoadvisory.com/sentiment-indicators/does-consumer-confidence-predict-stock-market-returns/) | Same opposite sign for the next month; not significant for the S&P 500 | a reviewer's summary | 4 / 4 / 3 |
+| [Mustre-del-Río and Nichols (2025)](https://www.kansascityfed.org/documents/10866/EconomicBulletin25MustredelRioNichols0516.pdf), Kansas City Fed | Over 30 years, adding sentiment leaves spending forecasts almost unchanged: the first link is weak for households | paper | 4 / 3 / 2 |
+| [SentimenTrader (2025)](https://sentimentrader.com/blog/divergence-between-sentiment-capital-and-data) | A survey-against-activity surprise index has hit its low line nine times. After the first, at the end of 2000, stocks fell about 20% in a year; after the one in 2023 they rose about 30% | page | 2 / 5 / 2 |
+
+**Data: what a free rebuild can use.** Dates are from FRED's own records on 2026-12-20. "First values kept" is the earliest date from which FRED's archive (ALFRED) stores what was published at the time.
+
+| Series | FRED id | Starts | First values kept from | In the lake |
+|---|---|---|---|:--:|
+| **Surveys** | | | | |
+| Michigan consumer sentiment | `UMCSENT` | 1978-01 monthly | 1998-07 | no |
+| Philadelphia Fed, general activity and new orders | `GACDFSA066MSFRBPHI`, `NOCDFSA066MSFRBPHI` | 1968-05 | 2015-04 | no |
+| New York Fed, general conditions and new orders | `GACDISA066MSFRBNY`, `NOCDISA066MSFRBNY` | 2001-07 | 2014-03 | no |
+| Dallas Fed, general activity | `BACTSAMFRBDAL` | 2004-06 | 2016-01 | no |
+| **Activity** | | | | |
+| Payrolls | `PAYEMS` | 1939-01 | 1955-05 | yes |
+| Industrial production | `INDPRO` | 1919-01 | 1927-01 | yes |
+| Housing starts | `HOUST` | 1959-01 | 1960-07 | yes |
+| Retail sales | `RSAFS` | 1992-01 | 2001-06 | yes |
+| Durable goods orders | `DGORDER` | 1992-02 | 1999-08 | no |
+
+- **The lake keeps one value per month, the latest revision**, with a fixed publication lag. Payrolls and retail sales are revised a lot, so an honest test needs the first-published values. All five activity series have them only from 2001-06. Before 2015 the regional surveys come with today's seasonal factors.
+- **Surveys really are early, with one trap.** December's New York and Philadelphia surveys came out on 2026-12-15 and 12-17, before any December activity data. But FRED holds Michigan sentiment back by a month at the source's request: November's value appeared on 2026-12-18, after November payrolls on 12-04. Live use needs Michigan's own release.
+- **Not on FRED:** ISM (all 22 series [removed on 2016-06-24](https://fred.stlouisfed.org/news/2016/06/institute-for-supply-management-data-to-be-removed-from-fred)), the Conference Board, the Richmond and Kansas City Fed composites and the small-business survey (none found by search).
+- **What the rebuild cannot match in Citi's indexes:** their list of series, their weights, their standardisation, the ISM and Conference Board inputs, and the values as they stood at the time. No public method document was found. That each release is compared with its own one-year average is from memory and unverified. A failure of the rebuild would therefore not refute the book, and a pass would not confirm it.
+
+**Power, worked out before any data.** By formula only (DX161): no simulation, no resampling, no return series read.
+
+*How many cases.* Both sides are measured against their own past, so by construction surveys are below activity in about half of all months. A series minus its own 12-month average has a month-to-month correlation near 0.87 if it moves like a random walk, and near 0.70 with one fifth noise. A normal series with correlation $\rho$ crosses zero $\arccos(\rho)/\pi$ times a month (Rice's formula). That gives **about 28 to 44 spells of four to six months** from 1993-03 to 2021-12. Only three of them can contain a recession (2001, 2007-09, 2020), and those three carry most of what the rule could save.
+
+*What the test can see.* The gate compares the book with the cut against the uncut book at the same volatility. With $k = 1/\sqrt{(1-f)+f(1-c)^2}$, $a = k-1$ and $b = k(1-c)-1$:
+
+$$t = \sqrt{n}\ \frac{(1-f)\ a\ \mu_0 + f\ b\ \mu_1}{\sigma\sqrt{(1-f)\ a^2 + f\ b^2}}$$
+
+| Symbol | Read as | Meaning | Unit | Value used |
+|---|---|---|---|---|
+| $n$ | n | length of the sample | years | 28.8 for 1993-03 to 2021-12 |
+| $f$ | f | share of months in the state | fraction | 0.5 |
+| $c$ | c | part of the exposure cut in the state | fraction | 0.5 |
+| $\mu_0$, $\mu_1$ | mu nought, mu one | return over bills outside and inside the state | % a year | 9 and 3 for a gap of 6, average 6 |
+| $\sigma$ | sigma | volatility of the risky asset, the same in both states | % a year | 15 |
+| $k$ | k | scaling that brings both books to the same volatility | number | 1.26 |
+| $a$, $b$ | a, b | extra exposure outside and inside the state after scaling | number | 0.26 and −0.37 |
+| $\rho$ | rho | correlation of the gap from one month to the next | number | 0.87 |
+
+The gap $\mu_0-\mu_1$ is what the idea has to deliver. Cutting half needs a gap of 1.9% a year just to break even, and cutting everything needs 5.0%, because the cut gives up the premium. The chance to pass is the chance that $t$ clears 1.50 (the 0.067 line with no other test in the family) or 2.01 (the first line when it is the third test in its family). It is an upper bound: costs, revisions and fat tails are left out.
+
+| Window | What it is | Gap 3% | Gap 6% | Gap 12% | Gap needed for 10% |
+|---|---|:--:|:--:|:--:|:--:|
+| 1993-03 to 2021-12 | all five activity series, revised | 9% / 3% | 22% / 10% | 61% / 41% | 3.2% / 6.1% |
+| 2001-07 to 2021-12 | first-published activity data | 9% / 3% | 19% / 8% | 50% / 30% | 3.4% / 6.8% |
+| 2006-08 to 2021-12 | the ETFs of the base book | 9% / 3% | 16% / 7% | 42% / 24% | 3.6% / 7.6% |
+| **2022-01 to 2025-09** | **after the training years** | 8% / 3% | **11% / 4%** | 20% / 9% | 5.4% / 13.3% |
+
+Cut half, $f = 0.5$. First number: alone in its family. Second: third test in its family. A gap of 12% means stocks earn **nothing** over bills in half of all months; 6% means they earn a third of what they earn outside.
+
+- **Can it reach the 10% line (DX130)? Only just, and only where a pass would not count.** On the training years a gap of 6% gives 22% at best and 10% in a family of three. The book's authors have already looked at those years, so a pass there is description.
+- **On the years after 2021 it cannot, in any case we find plausible.** A gap of 6% gives 11% alone and 4% in a family of three, against 7% and 2% for a rule that only breaks even. Seeing a 6% gap half the time takes about 125 years at this volatility.
+- **If the state is rarer** (one month in four) the numbers are the same or lower.
+- **Do not use the mean return in crisis months as the main measure.** At equal volatility a rule that cuts to cash at random half the time still holds less stock, so it looks better in crisis months without knowing anything (about $t$ 2 in 35 months, by the same algebra). Use the Sharpe difference above.
+
+**Sketch of the EDA's implication table (not run, not a plan).**
+
+| Link | Must be true if the mechanism holds | Refuted if |
+|---|---|---|
+| 1. Surveys lead | the gap today predicts activity momentum one to six months ahead, beyond activity's own past | it adds nothing, or activity leads surveys |
+| 2. Early in real time | on publication dates the survey side moves first, with first-published values | the lead disappears once revisions are removed |
+| 3. Returns | stocks and credit earn less over bills while the gap is open, by more than the break-even gap of 1.9% | the difference is zero or positive. Counted look, training years only |
+| 4. Not old price news | link 3 holds among months with the same 10-month price trend | it vanishes once the trend is known: then it is IDEA-086 with a delay |
+| 5. The gap itself matters | returns are lower when surveys are weak **and** activity is not, than when both are weak | both weak is the worse state: then plain weak growth is the signal and the gap is noise |
+| 6. Right assets | cyclical stocks and high yield suffer more than defensive stocks, and Treasuries do not | every asset moves alike |
+| 7. Not the sentiment effect | the result holds without Michigan sentiment, on the business surveys alone | deep lows in surveys are followed by high returns, as the household studies say |
+| 8. Failures | in 2025, and in any spell where activity never followed, the loss from the cut is small | one or two such spells use up the gain from all the others. Data after 2021 only describe, to 2025-09-30 |
+
+**What would bring it back.** One of: the book's dates and numbers, or Connell (2025), showing a gap well above 6% a year; a published test of the gap on returns; or a panel of several countries with the same rule, which is the only way to add independent cases without waiting decades. Countries share recessions, so ten of them are far fewer than ten samples.
+
+**To test later.**
+1. Links 1 and 2 alone, as a data question with no returns, if the survey series are brought into the lake for another reason.
+2. The state as one input among several in a growth reading for the base book, instead of a switch of its own.
