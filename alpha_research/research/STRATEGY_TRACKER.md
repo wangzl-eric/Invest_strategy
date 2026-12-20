@@ -4764,6 +4764,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - The methodology charter's RE section is one line that points to it and keeps the earlier rule until the draft is in force.
 - `scripts/check_methodology.py` checks both charters, each with its own limits; proposed numbers, not wired into pre-commit.
 - Files: REPORTING.md, METHODOLOGY.md, `docs/plans/2026-12-21_reporting_{inventory.csv,inventory.md,mapping.csv,reading.md}`, the check and its tests.
+- After the independent check G205 (PR #388; hold on text) and the lead's decisions, same day: F1 to F7 applied, every addition merged into an existing line, no line added
+  (OP-1, OP-3, OP-7, OP-8, OP-9, FC-1, LB-2, R5; SE-2 and NO-1 by the lead's decision on Q6 and Q7). The rule on opening finished pages, which went outside the repo, is in
+  LB-2 with the research index refresh. W097 waits for the owner (Q5), not dropped. New owner question Q8 (sandbox curves). R4's case: 59 pages, templates not counted.
+  To stay under 2,010 words the "Not in this file" section was folded into the preamble and OP-2, OP-4, SR-1 were shortened: 2,002 words. The lead's dated line added to his box, at his request.
 - Status: [IN PROGRESS] (waits for the owner's reading)
 
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)

@@ -12,7 +12,7 @@ W010,"Every idea's result carries its EDA: the implication table with each link'
 W011,"Every idea's result carries a return curve against its baselines, the drawdown under it, and a table beside it with Sharpe, maximum drawdown, Calmar and the worst falls.",in force,DX113,line,OP-7,,
 W012,Training and validation years are marked on the return curve.,in force,DX113,line,OP-7,,
 W013,"A curve comes from a recorded test, or from a re-read of a recorded run that is labelled so.",in force,DX113,follows from,R3,a curve from a re-read is labelled by its kind (OP-3),
-W014,An idea still at the EDA stage has no return curve: show the baseline it would be judged against and the power.,contradicted,DX113,line,EA-1,,
+W014,An idea still at the EDA stage has no return curve: show the baseline it would be judged against and the power.,contradicted,DX113,line,EA-1,Q8: may a page show a curve from a train-sandbox run (DX136) that is not a recorded test,Q8
 W015,"Before any performance number say what the thing holds and how its weights are formed, as formulas, with the intuition of each part and what it does in a crash.",in force,DX118,line,OP-5,,
 W016,"Never refer to a strategy by its name or id alone; a book is named by what it is, never by a rank or a code.",in force,"owner, no decision row",line,OP-5,,
 W017,Every curve name starts with its model id from the lineage registry.,in force,goal G146,line,OP-5,,
@@ -22,7 +22,7 @@ W020,"Sharpe is reported once, because it has no unit; drawdown is compared on t
 W021,"A scaled comparison is after the fact, not a sizing rule; where it needs leverage, say so and say whether it is reachable.",in force,DX118,line,OP-9,,
 W022,"A strategy report opens with its raw Sharpe against cash, return a year and maximum drawdown, beside a SPY hold of the same beta.",in force,DX93,line,SR-1,,Q1
 W023,"The first number of any book report is the book against a 60/40 at the same volatility, after costs.",contradicted,DX26,line,SR-1,,Q1
-W024,"Judge on Sharpe together with maximum drawdown, Calmar and the tail, against a baseline of the same exposure and beta; never on Sharpe alone.",in force,DX107,research rule,METHODOLOGY.md P6,,
+W024,"Judge on Sharpe together with maximum drawdown, Calmar and the tail, against a baseline of the same exposure and beta; never on Sharpe alone.",in force,DX107,line,OP-9,after the check in G205: the tail statistics and the exposure- and beta-matched baseline stated in OP-9; the research rule stays in METHODOLOGY.md P6,
 W025,The benchmark is the one the manifest declares; equal weight only when none is declared.,contradicted,DX20,line,OP-7,,Q2
 W026,"A statement that closed ETFs are missing from the data, and what that bias means.",in force,no decision row,line,SR-1,,
 W027,"Every number says its kind (recorded run, re-read, new run, design not run), when it was made and how far its data goes.",in force,DX122,principle,R3,,
@@ -68,7 +68,7 @@ W066,The box is dated and says which numbers the lead did and did not re-run.,in
 W067,"The lead adds the box with the team's tool, and the repo copy of the page gets the same text.",in force,"owner, no decision row",moved to how-to,team manual (outside the repo),which tool adds the box,
 W068,"The message that goes with a page is two or three lines: what it is, the verdict, where to look first; it does not retell the page.",in force,"owner, no decision row",line,LB-2,,
 W069,The lead checks a page before the owner sees it and sends it back when a part is missing.,in force,"owner, no decision row",line,LB-2,,
-W070,"A finished page is put in front of the owner without being asked, and a copy is kept in one folder.",in force,"owner, no decision row",moved to how-to,team manual (outside the repo),the lead's routine after a merge,
+W070,"A finished page is put in front of the owner without being asked, and a copy is kept in one folder.",in force,"owner, no decision row",line,LB-2,"after the check in G205: in the repo charter, not the team manual; the research index refresh, which the inventory missed, merged into the same line",
 W071,"A report of a fail or a close has three headed sections after the conclusion: where it failed, why in the data, what to add.",in force,"DX136, DX137",line,FC-1,,
 W072,A close names the parameter values tested and shows their neighbours before it calls the idea dead.,in force,"owner, no decision row",line,FC-1,,
 W073,The neighbour scan carries a luck line from random signals or a block bootstrap.,superseded,DX155,dropped,already replaced,by DX155: no line from random signals or resampling,
@@ -95,13 +95,13 @@ W093,The report shows the thesis's failure conditions checked against the record
 W094,A report on GitHub keeps still pictures; the local browser shows the interactive twin.,in force,DX14,moved to how-to,docs/guides/research_pack.md,,
 W095,The review writes the backtest report and the professional report itself; neither is edited by hand.,in force,no decision row,line,SR-1,,
 W096,"A strategy folder holds exactly four documents: briefing, research log, backtest report, PM review.",contradicted,no decision row,moved to how-to,docs/templates/strategy/README.md,the guide and the template should name the professional report too,
-W097,No new reporting features are built until a strategy passes.,contradicted,DX21,dropped,waits for the owner,the freeze has been lifted case by case; proposed: ended,Q5
+W097,No new reporting features are built until a strategy passes.,contradicted,DX21,waits for the owner,Q5,not dropped: DX21 stays in force until the owner answers Q5,Q5
 W098,"When a theme ends: a closing memo (question, cards, what the data said, what is kept, next) and a plain-language Chinese report of the path, with at least three figures.",in force,DX54,line,FC-2,,
 W099,"A researcher's final message opens with three fixed Chinese lines under 400 characters: what and state, result, need.",in force,DX55,line,SE-1,,
 W100,"After them: what was done, the deliverable check, the economic logic, the numbers with their file, the intuition, proposed cards, pain points, and what the owner said.",in force,"DX54, DX85",line,SE-1,,
 W101,"Every report ends with an observations section, so the lead can collect it.",in force,DX129,line,SE-1,,
 W102,"A reply uses the language of the owner's last message, answers the question asked first, and explains terms in plain words.",in force,no decision row,line,SE-2,,
-W103,A closing message reads alone on a phone and ends on one decision with a recommended default that a few words settle.,in force,no decision row,line,SE-2,,
+W103,A closing message reads alone on a phone and ends on one decision with a recommended default that a few words settle.,in force,no decision row,line,SE-2,"the lead's decision, 2026-12-21: a choice that sets the owner's own risk or money gets options and consequences, no recommendation",
 W104,"A status report goes per workstream from the live state: done, merged, running or stopped and why, waiting on the owner.",in force,no decision row,moved to how-to,skill zelin-mode,status report per workstream,
 W105,"Every output comes with a link or a path, and entry points are kept in one place.",in force,no decision row,line,SE-2,,
 W106,"One research email a day, at the morning digest; no other research email that day.",in force,DX129,line,EM-1,,
@@ -114,4 +114,4 @@ W112,Only the lead sends email; a researcher sends none.,in force,DX53,line,EM-1
 W113,"Each result, or each run, gets its own email.",superseded,"DX13, DX18, DX100",dropped,already replaced,by DX129,
 W114,"No account data, credentials, compliance list, local paths or sell-side text in a repo file or a report.",in force,no decision row,line,NO-1,,
 W115,Which ETFs a holding rule binds is never marked on a page; counts only.,contradicted,DX69,dropped,its reason is gone,the list no longer constrains research (DX144); the list itself stays private (NO-1),
-W116,"A file in the public repo says nothing personal about the owner and refers to a decision by its id, not by the owner's words.",in force,goal G194,line,NO-1,,
+W116,"A file in the public repo says nothing personal about the owner and refers to a decision by its id, not by the owner's words.",in force,goal G194,line,NO-1,"the lead's decision, 2026-12-21: scoped to report pages; a data sign-off still records the owner's exact words",
