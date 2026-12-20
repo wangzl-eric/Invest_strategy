@@ -8,7 +8,7 @@ made by the script of the same name from a read-only connection to the ledger. -
 (G138) and five allocator rungs (G144). Adding them flips no recorded verdict.** The two recorded passes stay passes. The
 count that matters next is the base book's: its manifest says 29 trials, and with these runs it is 34 or 39.
 
-Three things for you to decide are in section 6. No question for the owner comes out of this, because no verdict flips.
+The lead's decisions are in section 6, with one number that waits for the owner: the base book's trial count.
 
 ## 1. The cases
 
@@ -67,6 +67,15 @@ All 78 `signal_ledger` rows and the 5 `experiment_ledger` rows were matched.
 | 16, 19, 48 (IDEA-036, 048, 086) | the line reads PROVISIONAL where the ledger says FAIL. By design: a verdict on a gate must not move the card. A reader can take it for an unfinished run |
 | `experiment_ledger` row 1 (`sector_rotation_v1`, run `a569ee6c`) | no saved run folder. The same spec was run again on 2026-11-07 (row 4) |
 
+**The two lines IDEA-047's card needs (rows 5 and 6).** They go right under its `*sketch:*` line. The repo's own write-back
+made them, on a copy of the card file, from the two recorded runs, so the wording and numbers are the recorded ones. The card
+itself is not changed here.
+
+```text
+*screen:* 2026-10-24 · **PROVISIONAL** · [`cond_vix_term_gate_equity_rp`](../../alpha_research/research/conditions/cond_vix_term_gate_equity_rp/condition.yaml) · spec `75f68e9a2edb` · conditional FAIL as gate on `equity_risk_parity` (cond_vix_term_gate_equity_rp): Δcrisis_month_mean 0.27% (t 0.48, BH p 0.475)
+*screen:* 2026-10-24 · **PROVISIONAL** · [`cond_rv_stress_gate_equity_rp`](../../alpha_research/research/conditions/cond_rv_stress_gate_equity_rp/condition.yaml) · spec `c761ce2f5f43` · conditional FAIL as gate on `equity_risk_parity` (cond_rv_stress_gate_equity_rp): Δcrisis_month_mean 0.11% (t 0.40, BH p 0.348)
+```
+
 Every other row has its card line, and `eda check` finds ledger, look file and `eda.md` in agreement for the 17 cards it
 read. It does not cover IDEA-058 (carded before EDAs were required) or IDEA-092 (not on main).
 
@@ -118,7 +127,7 @@ table, so it accepts a back-dated `created_at`, and it refuses any field that sa
 `'recorded_late' is an invalid keyword argument`). `TrialLedger.record` cannot set a time. Both tables require a hash and a
 time, and these runs never had a spec hash. A row written by hand today would look like an ordinary row.
 
-**Needed first, one small PR (mine if you say so):**
+**Needed first, one small PR (goal G200):**
 
 1. Three nullable columns on both tables, through `core/models.py` and `core/db_migrations.py` (which already adds columns
    this way): `recorded_late` (default 0), `ran_at` (the time as the run's own log wrote it) and `source_ref` (PR, commit,
@@ -175,13 +184,40 @@ Two gaps this shows:
 The scoreboard also shows 0 trials for the week of 2026-12-14, when six runs called trials took place: it reads
 `signal_ledger` only.
 
-## 6. For you to decide
+## 6. Decisions (the lead, 2026-12-21)
 
-| | question | my recommendation |
+| | question | decided |
 |---|---|---|
-| 1 | Record the seven late rows as in section 4? | **Yes**, after the small PR. The five rungs go in `experiment_ledger`, not in `rates_curve` |
-| 2 | Raise the base book's declared count from 29 to 39? | **Yes.** It costs little (a Sharpe of 0.90 instead of 0.87 over 20 years) and settles it before a design exists. If you read DX136 strictly for G144, the number is 34 |
-| 3 | Make the review add up related runs, so this is not done by hand? | **Yes, as its own goal**: a `trial_family` field in the manifest, and GL-3's rule either built or reworded. Changing the count changes what a gate asks, so its config part needs the owner's word |
+| 1 | Record the seven late rows as in section 4? | **Yes**, G144's rungs counted as their plan says, and kept out of `rates_curve`. Built in goal G200 |
+| 2 | Raise the base book's declared count from 29 to 39? | **Waits for the owner** (below). Nothing is changed here |
+| 3 | Make the review add up related runs? | **Parked as its own goal** (below) |
+
+### 给业主：底仓（base book）的试验数该记多少
+
+**要定的只有一个数：底仓一共试过多少次，记 29、34 还是 39。建议记 39。** 试得越多，碰巧挑到一个好看结果的机会越大，
+所以最后那次检验要求的夏普也越高。现在清单上写的是 29。
+
+| 记多少次 | 多算了什么 | 用 20 年数据检验时，夏普至少要到 |
+|---|---|---|
+| 29（现在） | 不算下面两批 | 0.87 |
+| 34 | 加 12 月 15 日用 2022 到 2025 年 9 月的数据看过的 5 个组合 | 0.89 |
+| 39 | 再加 12 月 16 日在训练年上比较的 5 种配权方法 | 0.90 |
+
+- **怎么看：** 最右一列是门槛，是扣掉现金利息之后的夏普。比如记 39 次，底仓在 20 年里的夏普低于 0.90 就不算通过。
+- **说明什么：** 三个数只差 0.03，选最严的几乎不多花代价，却能在设计定稿之前把账算清。记 29 就等于不认这 10 次。
+- **为什么 34 和 39 有分歧：** 12 月 13 日定的规矩（DX136）说，训练年上的尝试只登记、不计数；但那 5 种配权方法的计划在运行前写明“每种算一次”。按计划记是 39，按规矩记是 34。
+- 这个数属于 G127 那次检验，等业主的话；在那之前清单不动。
+
+### Parked: the review does not add up related runs
+
+The trial count behind a book's deflated Sharpe is the larger of two numbers: what its manifest declares, and how many
+specs are recorded under the same strategy name. Two kinds of run fall outside both. Runs of the same book under another
+name are never added up: G138's and G144's six runs count for no `base_book` review. And the screened specs of each signal
+family a book uses are not added either, although GL-3 and the config key `rigor.n_trials_rule` say they are; no code reads
+that key. So the count is only as honest as the number a person types, and the review cannot tell when it is too low. A fix
+needs a way to say which runs belong together, such as a `trial_family` field in the manifest, and either code for GL-3's
+rule or a corrected GL-3. It changes what a gate asks, so its config part needs the owner's word. Nothing is designed or
+built here.
 
 **Not covered.** The Notion Experiments list was not compared. A run nobody logged or committed cannot be found this way.
 The counts of table 2 were quoted, not recomputed.

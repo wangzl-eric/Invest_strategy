@@ -4769,7 +4769,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `rigor.n_trials_rule` say it does; runs of one book under other names are never added up.
 - The other direction: rows 55 and 56 have their card only on open PRs 286 and 303; rows 5 and 6 have no screen line on IDEA-047's card.
 - Files: `docs/plans/2026-12-21_g199_unrecorded_trials.{md,py,json}`
-- Status: COMPLETE (the lead decides on the back-fill, the base book's count and the review's counting)
+- The lead's decisions, the same day: record the seven rows (goal G200); the base book's count waits for the owner; the review's counting is parked,
+  with its problem statement in section 6. The exact lines IDEA-047's card needs are in section 2.
+- Status: COMPLETE
 
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
