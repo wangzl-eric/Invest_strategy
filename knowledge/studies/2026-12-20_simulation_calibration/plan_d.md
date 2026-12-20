@@ -55,3 +55,10 @@ propose the check with reading 1 as the one that can raise a flag, and reading 2
 **Cannot tell:** whether the book will earn anything. Nor the choices that are not numbers (18 ETFs, five sleeves, the gate itself): those were made with these years in view.
 
 **Output:** `plateau.py`, `results/plateau.json`, a Chinese page `overfitting_example.html`, and the proposal for the check in `overfitting.md`. No change to review code.
+
+## Amendment 1, 2026-12-20, before any return was read
+
+The first start stopped on an error while the weights were being built; the weights check had not run and no return was computed. The trend code holds Carver's scaling numbers only for the speeds he
+printed (8, 16, 32, 64; breakout 20 to 320), so it refuses every 20% neighbour. **This is why nobody ever moved the lookbacks, beside the nested parameters.** The example fills the gaps by a straight line in logs between
+the printed numbers, continued at the ends (EWMAC: 30 over the square root of the speed, within 0.1%; breakout 0.67 to 0.74). At the printed speeds nothing changes, so the weights check is untouched.
+The change lives in `plateau.py` only.
