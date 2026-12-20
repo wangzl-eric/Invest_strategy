@@ -7,7 +7,7 @@
   "5_sixty_of_106": {"verdict": "clear", "count": [60, 106]},
   "6_instructions": {"verdict": "clear with a note"},
   "7_blast_radius": {"verdict": "clear"},
-  "8_tests": {"verdict": "open", "python_3_10_related": "98 passed, exit 0", "python_3_12_full": "not finished when this was written"},
+  "8_tests": {"verdict": "clear", "python_3_10_related": "98 passed, exit 0", "python_3_12_full": "3347 passed, 0 failed, exit 0", "ci": "success: lint, unit tests, unit tests (python 3.12)"},
   "9_wording": {"verdict": "clear"},
   "10_page_and_sentence": {"verdict": "hold", "clear_by": "name the CLAUDE.md line and the re-recording change on the page"}},
  "nothing_recorded": {"experiment_ledger": 5, "signal_ledger": 78, "strategy_pool": 2, "signal_diagnostics": 5}}

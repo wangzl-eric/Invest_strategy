@@ -1,7 +1,7 @@
 <!-- 2026-12-20: RF-TEAM G187, researcher session rf-team-g162-credit-hedge. Independent check of PR 368 (G184). No trial, nothing recorded. -->
 # G187: independent check of PR 368, tradable universe version 2
 
-**Verdict: hold, for small fixes.** Recorded results do not move, and version 1 behaves as before. Two checks let some specs through, and three statements on the owner's page need correcting. The full unit suite had not finished when this was written.
+**Verdict: hold, for small fixes.** Recorded results do not move, and version 1 behaves as before. Two checks let some specs through, and three statements on the owner's page need correcting. The full unit suite passes.
 
 Checked: head `1d6f9724` against main `4c10fc2c`. I wrote none of it and changed none of its files.
 
@@ -26,7 +26,7 @@ Checked: head `1d6f9724` against main `4c10fc2c`. I wrote none of it and changed
 | 5 | 60 of 106 | **Clear.** Recounted: 106 in the pool (104 and 2 cash), 60 with the hold under version 1, 0 under version 2. No name was printed |
 | 6 | Skills and documents | **Clear, with a note** |
 | 7 | Blast radius | **Clear.** No importer in `dashboard/` or `alpha_research/execution/`. The study scripts call `TradableRegistry.load()`, which stays on version 1. The planted-signal harness builds version-1 books and passes a version-1 registry |
-| 8 | Tests | **Open.** Python 3.10: four related files, 98 passed, exit 0. Python 3.12 full suite: not finished; about 17% done with no failure shown |
+| 8 | Tests | **Clear.** Full unit suite on this head, Python 3.12, run here: 3,347 passed, 0 failed, exit 0. The PR's own CI is green too (lint, both unit jobs). Python 3.10, run here: four related files, 98 passed, exit 0 |
 | 9 | Wording | **Clear.** No personal matter, list content or account detail in the added lines |
 | 10 | Page and sentence | **Hold** on points 3 to 5. The sentence does say what it approves, and the 31 codes are printed on the page. They are added after the owner's word, so the new head needs the tests again |
 

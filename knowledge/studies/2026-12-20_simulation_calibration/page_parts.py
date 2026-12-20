@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import json
+import re
+from pathlib import Path
 
 BLUE, ORANGE, INK, MUTED, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e6e6e6"
 LINE = 10.0
@@ -323,3 +325,13 @@ def intervals(ident: str, rows: list, title: str, note: str) -> str:
         title,
         note,
     )
+
+
+def lead_box(page: Path) -> str:
+    """The research lead's box as it stands in the saved page, so a rebuild keeps it. Empty until the lead writes one."""
+    if not page.exists():
+        return ""
+    found = re.search(
+        r'<section id="lead-note".*?</section>', page.read_text(), flags=re.S
+    )
+    return found.group(0) if found else ""

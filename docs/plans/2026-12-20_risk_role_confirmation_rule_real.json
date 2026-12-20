@@ -1,0 +1,1185 @@
+{
+ "kind": "real data, errors by formula; nothing simulated or resampled",
+ "newey_west_lags": 5,
+ "g178_commit": "0e8c2849",
+ "not_run": "stock at the same beta inside the book",
+ "first_window": {
+  "short_6040_at_10pct_volatility": {
+   "size": 1.074,
+   "months": 207,
+   "down_months": 82,
+   "beta": {
+    "value": -1.074,
+    "t": null,
+    "p_one_sided": null,
+    "ci90": null
+   },
+   "down_months_pct": {
+    "value": 2.299,
+    "t": 8.08,
+    "p_one_sided": 0.0,
+    "ci90": [
+     1.831,
+     2.767
+    ]
+   },
+   "all_months_pct": {
+    "value": -0.448,
+    "t": -2.12,
+    "p_one_sided": 0.9831,
+    "ci90": [
+     -0.794,
+     -0.101
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": 2.746,
+    "t": 10.4,
+    "p_one_sided": 0.0,
+    "ci90": [
+     2.312,
+     3.181
+    ]
+   },
+   "curvature": {
+    "value": 0.0,
+    "t": null,
+    "p_one_sided": null,
+    "ci90": null
+   }
+  },
+  "short_6040_at_TC_beta": {
+   "size": 0.163,
+   "months": 207,
+   "down_months": 82,
+   "beta": {
+    "value": -0.163,
+    "t": null,
+    "p_one_sided": null,
+    "ci90": null
+   },
+   "down_months_pct": {
+    "value": 0.349,
+    "t": 8.08,
+    "p_one_sided": 0.0,
+    "ci90": [
+     0.278,
+     0.42
+    ]
+   },
+   "all_months_pct": {
+    "value": -0.068,
+    "t": -2.12,
+    "p_one_sided": 0.9831,
+    "ci90": [
+     -0.121,
+     -0.015
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": 0.417,
+    "t": 10.4,
+    "p_one_sided": 0.0,
+    "ci90": [
+     0.351,
+     0.483
+    ]
+   },
+   "curvature": {
+    "value": 0.0,
+    "t": null,
+    "p_one_sided": null,
+    "ci90": null
+   }
+  },
+  "LO": {
+   "months": 207,
+   "down_months": 82,
+   "beta": {
+    "value": 0.267,
+    "t": 2.84,
+    "p_one_sided": 0.0023,
+    "ci90": [
+     0.112,
+     0.423
+    ]
+   },
+   "down_months_pct": {
+    "value": 0.267,
+    "t": 0.56,
+    "p_one_sided": 0.2865,
+    "ci90": [
+     -0.513,
+     1.048
+    ]
+   },
+   "all_months_pct": {
+    "value": 0.711,
+    "t": 2.58,
+    "p_one_sided": 0.0049,
+    "ci90": [
+     0.258,
+     1.165
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": -0.444,
+    "t": -1.35,
+    "p_one_sided": 0.912,
+    "ci90": [
+     -0.983,
+     0.096
+    ]
+   },
+   "curvature": {
+    "value": -0.247,
+    "t": -1.25,
+    "p_one_sided": 0.8949,
+    "ci90": [
+     -0.57,
+     0.077
+    ]
+   }
+  },
+  "TC_minus_bills": {
+   "1994-03..2011-05": {
+    "months": 207,
+    "down_months": 82,
+    "beta": {
+     "value": -0.163,
+     "t": -1.71,
+     "p_one_sided": 0.9561,
+     "ci90": [
+      -0.32,
+      -0.006
+     ]
+    },
+    "down_months_pct": {
+     "value": 1.415,
+     "t": 3.82,
+     "p_one_sided": 0.0001,
+     "ci90": [
+      0.805,
+      2.025
+     ]
+    },
+    "all_months_pct": {
+     "value": 0.864,
+     "t": 3.94,
+     "p_one_sided": 0.0,
+     "ci90": [
+      0.503,
+      1.224
+     ]
+    },
+    "extra_in_down_pct": {
+     "value": 0.551,
+     "t": 1.76,
+     "p_one_sided": 0.0389,
+     "ci90": [
+      0.037,
+      1.066
+     ]
+    },
+    "curvature": {
+     "value": 0.29,
+     "t": 1.02,
+     "p_one_sided": 0.155,
+     "ci90": [
+      -0.18,
+      0.76
+     ]
+    }
+   },
+   "1994-2002": {
+    "months": 106,
+    "down_months": 42,
+    "beta": {
+     "value": -0.227,
+     "t": -2.17,
+     "p_one_sided": 0.9851,
+     "ci90": [
+      -0.4,
+      -0.055
+     ]
+    },
+    "down_months_pct": {
+     "value": 1.702,
+     "t": 3.73,
+     "p_one_sided": 0.0001,
+     "ci90": [
+      0.951,
+      2.454
+     ]
+    },
+    "all_months_pct": {
+     "value": 0.772,
+     "t": 2.55,
+     "p_one_sided": 0.0055,
+     "ci90": [
+      0.273,
+      1.272
+     ]
+    },
+    "extra_in_down_pct": {
+     "value": 0.93,
+     "t": 2.39,
+     "p_one_sided": 0.0085,
+     "ci90": [
+      0.289,
+      1.571
+     ]
+    },
+    "curvature": {
+     "value": 0.057,
+     "t": 0.15,
+     "p_one_sided": 0.4405,
+     "ci90": [
+      -0.569,
+      0.683
+     ]
+    }
+   },
+   "2003-2011": {
+    "months": 101,
+    "down_months": 40,
+    "beta": {
+     "value": -0.08,
+     "t": -0.46,
+     "p_one_sided": 0.6773,
+     "ci90": [
+      -0.367,
+      0.207
+     ]
+    },
+    "down_months_pct": {
+     "value": 1.113,
+     "t": 1.93,
+     "p_one_sided": 0.0269,
+     "ci90": [
+      0.164,
+      2.063
+     ]
+    },
+    "all_months_pct": {
+     "value": 0.959,
+     "t": 3.03,
+     "p_one_sided": 0.0012,
+     "ci90": [
+      0.439,
+      1.479
+     ]
+    },
+    "extra_in_down_pct": {
+     "value": 0.154,
+     "t": 0.32,
+     "p_one_sided": 0.3736,
+     "ci90": [
+      -0.631,
+      0.939
+     ]
+    },
+    "curvature": {
+     "value": 0.551,
+     "t": 1.22,
+     "p_one_sided": 0.1105,
+     "ci90": [
+      -0.19,
+      1.293
+     ]
+    }
+   },
+   "without 2008": {
+    "months": 195,
+    "down_months": 75,
+    "beta": {
+     "value": -0.091,
+     "t": -0.92,
+     "p_one_sided": 0.8214,
+     "ci90": [
+      -0.254,
+      0.072
+     ]
+    },
+    "down_months_pct": {
+     "value": 1.257,
+     "t": 3.32,
+     "p_one_sided": 0.0005,
+     "ci90": [
+      0.634,
+      1.881
+     ]
+    },
+    "all_months_pct": {
+     "value": 0.803,
+     "t": 3.58,
+     "p_one_sided": 0.0002,
+     "ci90": [
+      0.434,
+      1.172
+     ]
+    },
+    "extra_in_down_pct": {
+     "value": 0.454,
+     "t": 1.38,
+     "p_one_sided": 0.0843,
+     "ci90": [
+      -0.089,
+      0.998
+     ]
+    },
+    "curvature": {
+     "value": 0.057,
+     "t": 0.2,
+     "p_one_sided": 0.4191,
+     "ci90": [
+      -0.402,
+      0.516
+     ]
+    }
+   }
+  },
+  "TC_minus_LO_at_TC_beta": {
+   "1994-03..2011-05": {
+    "months": 207,
+    "down_months": 82,
+    "beta": {
+     "value": -0.163,
+     "t": -1.71,
+     "p_one_sided": 0.9561,
+     "ci90": [
+      -0.32,
+      -0.006
+     ]
+    },
+    "down_months_pct": {
+     "value": 1.662,
+     "t": 2.58,
+     "p_one_sided": 0.005,
+     "ci90": [
+      0.601,
+      2.723
+     ]
+    },
+    "all_months_pct": {
+     "value": 1.38,
+     "t": 3.07,
+     "p_one_sided": 0.0011,
+     "ci90": [
+      0.642,
+      2.119
+     ]
+    },
+    "extra_in_down_pct": {
+     "value": 0.282,
+     "t": 0.98,
+     "p_one_sided": 0.1641,
+     "ci90": [
+      -0.192,
+      0.755
+     ]
+    },
+    "curvature": {
+     "value": 0.141,
+     "t": 0.38,
+     "p_one_sided": 0.3518,
+     "ci90": [
+      -0.47,
+      0.753
+     ]
+    },
+    "size_of_LO": -0.609
+   },
+   "1994-2002": {
+    "months": 106,
+    "down_months": 42,
+    "beta": {
+     "value": -0.227,
+     "t": -2.17,
+     "p_one_sided": 0.9851,
+     "ci90": [
+      -0.4,
+      -0.055
+     ]
+    },
+    "down_months_pct": {
+     "value": 1.898,
+     "t": 1.71,
+     "p_one_sided": 0.0437,
+     "ci90": [
+      0.071,
+      3.724
+     ]
+    },
+    "all_months_pct": {
+     "value": 1.255,
+     "t": 1.62,
+     "p_one_sided": 0.053,
+     "ci90": [
+      -0.022,
+      2.532
+     ]
+    },
+    "extra_in_down_pct": {
+     "value": 0.643,
+     "t": 1.36,
+     "p_one_sided": 0.0874,
+     "ci90": [
+      -0.136,
+      1.422
+     ]
+    },
+    "curvature": {
+     "value": -0.351,
+     "t": -0.47,
+     "p_one_sided": 0.6796,
+     "ci90": [
+      -1.588,
+      0.886
+     ]
+    },
+    "size_of_LO": -1.444
+   },
+   "2003-2011": {
+    "months": 101,
+    "down_months": 40,
+    "beta": {
+     "value": -0.08,
+     "t": -0.46,
+     "p_one_sided": 0.6773,
+     "ci90": [
+      -0.367,
+      0.207
+     ]
+    },
+    "down_months_pct": {
+     "value": 1.25,
+     "t": 1.45,
+     "p_one_sided": 0.0735,
+     "ci90": [
+      -0.168,
+      2.667
+     ]
+    },
+    "all_months_pct": {
+     "value": 1.235,
+     "t": 1.8,
+     "p_one_sided": 0.0358,
+     "ci90": [
+      0.108,
+      2.361
+     ]
+    },
+    "extra_in_down_pct": {
+     "value": 0.015,
+     "t": 0.04,
+     "p_one_sided": 0.4838,
+     "ci90": [
+      -0.606,
+      0.636
+     ]
+    },
+    "curvature": {
+     "value": 0.547,
+     "t": 1.17,
+     "p_one_sided": 0.1209,
+     "ci90": [
+      -0.222,
+      1.316
+     ]
+    },
+    "size_of_LO": -0.198
+   },
+   "without 2008": {
+    "months": 195,
+    "down_months": 75,
+    "beta": {
+     "value": -0.091,
+     "t": -0.92,
+     "p_one_sided": 0.8214,
+     "ci90": [
+      -0.254,
+      0.072
+     ]
+    },
+    "down_months_pct": {
+     "value": 1.421,
+     "t": 2.37,
+     "p_one_sided": 0.009,
+     "ci90": [
+      0.433,
+      2.408
+     ]
+    },
+    "all_months_pct": {
+     "value": 1.13,
+     "t": 2.49,
+     "p_one_sided": 0.0065,
+     "ci90": [
+      0.382,
+      1.878
+     ]
+    },
+    "extra_in_down_pct": {
+     "value": 0.291,
+     "t": 1.21,
+     "p_one_sided": 0.1134,
+     "ci90": [
+      -0.105,
+      0.686
+     ]
+    },
+    "curvature": {
+     "value": -0.026,
+     "t": -0.08,
+     "p_one_sided": 0.5302,
+     "ci90": [
+      -0.59,
+      0.538
+     ]
+    },
+    "size_of_LO": -0.352
+   }
+  },
+  "short_small_minus_LO": {
+   "months": 207,
+   "down_months": 82,
+   "beta": {
+    "value": -0.43,
+    "t": -4.57,
+    "p_one_sided": 1.0,
+    "ci90": [
+     -0.586,
+     -0.275
+    ]
+   },
+   "down_months_pct": {
+    "value": 0.082,
+    "t": 0.16,
+    "p_one_sided": 0.435,
+    "ci90": [
+     -0.738,
+     0.901
+    ]
+   },
+   "all_months_pct": {
+    "value": -0.779,
+    "t": -2.72,
+    "p_one_sided": 0.9967,
+    "ci90": [
+     -1.25,
+     -0.308
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": 0.861,
+    "t": 2.52,
+    "p_one_sided": 0.0059,
+    "ci90": [
+     0.298,
+     1.423
+    ]
+   },
+   "curvature": {
+    "value": 0.247,
+    "t": 1.25,
+    "p_one_sided": 0.1051,
+    "ci90": [
+     -0.077,
+     0.57
+    ]
+   }
+  },
+  "short_big_minus_LO": {
+   "months": 207,
+   "down_months": 82,
+   "beta": {
+    "value": -1.341,
+    "t": -14.22,
+    "p_one_sided": 1.0,
+    "ci90": [
+     -1.496,
+     -1.186
+    ]
+   },
+   "down_months_pct": {
+    "value": 2.031,
+    "t": 3.04,
+    "p_one_sided": 0.0012,
+    "ci90": [
+     0.933,
+     3.129
+    ]
+   },
+   "all_months_pct": {
+    "value": -1.159,
+    "t": -2.95,
+    "p_one_sided": 0.9984,
+    "ci90": [
+     -1.804,
+     -0.513
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": 3.19,
+    "t": 6.66,
+    "p_one_sided": 0.0,
+    "ci90": [
+     2.403,
+     3.977
+    ]
+   },
+   "curvature": {
+    "value": 0.247,
+    "t": 1.25,
+    "p_one_sided": 0.1051,
+    "ci90": [
+     -0.077,
+     0.57
+    ]
+   }
+  },
+  "bills_minus_LO": {
+   "months": 207,
+   "down_months": 82,
+   "beta": {
+    "value": -0.267,
+    "t": -2.84,
+    "p_one_sided": 0.9977,
+    "ci90": [
+     -0.423,
+     -0.112
+    ]
+   },
+   "down_months_pct": {
+    "value": -0.267,
+    "t": -0.56,
+    "p_one_sided": 0.7135,
+    "ci90": [
+     -1.048,
+     0.513
+    ]
+   },
+   "all_months_pct": {
+    "value": -0.711,
+    "t": -2.58,
+    "p_one_sided": 0.9951,
+    "ci90": [
+     -1.165,
+     -0.258
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": 0.444,
+    "t": 1.35,
+    "p_one_sided": 0.088,
+    "ci90": [
+     -0.096,
+     0.983
+    ]
+   },
+   "curvature": {
+    "value": 0.247,
+    "t": 1.25,
+    "p_one_sided": 0.1051,
+    "ci90": [
+     -0.077,
+     0.57
+    ]
+   }
+  },
+  "short_6040_size_where_gap_to_LO_reaches_t_1.28": 0.46
+ },
+ "books_first_window": {
+  "full": {
+   "TC": {
+    "months": 204,
+    "mean_pct": 1.104,
+    "maxdd_pct": -9.1,
+    "calmar": 1.49
+   },
+   "LO": {
+    "months": 204,
+    "mean_pct": 1.027,
+    "maxdd_pct": -21.3,
+    "calmar": 0.58
+   },
+   "B": {
+    "months": 204,
+    "mean_pct": 0.763,
+    "maxdd_pct": -14.6,
+    "calmar": 0.62
+   },
+   "A": {
+    "months": 204,
+    "mean_pct": 0.31,
+    "maxdd_pct": -33.9,
+    "calmar": 0.1
+   }
+  },
+  "1994-2002": {
+   "TC": {
+    "months": 103,
+    "mean_pct": 1.047,
+    "maxdd_pct": -8.9,
+    "calmar": 1.44
+   },
+   "LO": {
+    "months": 103,
+    "mean_pct": 0.757,
+    "maxdd_pct": -13.2,
+    "calmar": 0.66
+   },
+   "B": {
+    "months": 103,
+    "mean_pct": 0.722,
+    "maxdd_pct": -14.6,
+    "calmar": 0.58
+   },
+   "A": {
+    "months": 103,
+    "mean_pct": 0.515,
+    "maxdd_pct": -20.8,
+    "calmar": 0.29
+   }
+  },
+  "2003-2011": {
+   "TC": {
+    "months": 101,
+    "mean_pct": 1.162,
+    "maxdd_pct": -9.1,
+    "calmar": 1.57
+   },
+   "LO": {
+    "months": 101,
+    "mean_pct": 1.302,
+    "maxdd_pct": -21.3,
+    "calmar": 0.76
+   },
+   "B": {
+    "months": 101,
+    "mean_pct": 0.805,
+    "maxdd_pct": -12.1,
+    "calmar": 0.79
+   },
+   "A": {
+    "months": 101,
+    "mean_pct": 0.102,
+    "maxdd_pct": -25.4,
+    "calmar": 0.03
+   }
+  }
+ },
+ "later_window_post_hoc": {
+  "window": "2011-08..2021-12",
+  "note": "post hoc; LO's trading cost is left out of the scaled LO",
+  "short_6040_at_10pct_volatility": {
+   "size": 1.298,
+   "months": 125,
+   "down_months": 34,
+   "beta": {
+    "value": -1.298,
+    "t": null,
+    "p_one_sided": null,
+    "ci90": null
+   },
+   "down_months_pct": {
+    "value": 2.482,
+    "t": 6.8,
+    "p_one_sided": 0.0,
+    "ci90": [
+     1.881,
+     3.082
+    ]
+   },
+   "all_months_pct": {
+    "value": -1.05,
+    "t": -5.9,
+    "p_one_sided": 1.0,
+    "ci90": [
+     -1.342,
+     -0.757
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": 3.531,
+    "t": 9.01,
+    "p_one_sided": 0.0,
+    "ci90": [
+     2.887,
+     4.176
+    ]
+   },
+   "curvature": {
+    "value": -0.0,
+    "t": null,
+    "p_one_sided": null,
+    "ci90": null
+   }
+  },
+  "TC_minus_bills": {
+   "months": 125,
+   "down_months": 34,
+   "beta": {
+    "value": -0.132,
+    "t": -0.99,
+    "p_one_sided": 0.839,
+    "ci90": [
+     -0.352,
+     0.087
+    ]
+   },
+   "down_months_pct": {
+    "value": -0.027,
+    "t": -0.04,
+    "p_one_sided": 0.5159,
+    "ci90": [
+     -1.137,
+     1.083
+    ]
+   },
+   "all_months_pct": {
+    "value": -0.001,
+    "t": -0.0,
+    "p_one_sided": 0.5008,
+    "ci90": [
+     -0.477,
+     0.475
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": -0.026,
+    "t": -0.06,
+    "p_one_sided": 0.5224,
+    "ci90": [
+     -0.793,
+     0.74
+    ]
+   },
+   "curvature": {
+    "value": -0.038,
+    "t": -0.07,
+    "p_one_sided": 0.5266,
+    "ci90": [
+     -0.963,
+     0.888
+    ]
+   }
+  },
+  "TC_minus_LO_at_TC_beta": {
+   "months": 125,
+   "down_months": 34,
+   "beta": {
+    "value": -0.132,
+    "t": -0.99,
+    "p_one_sided": 0.839,
+    "ci90": [
+     -0.352,
+     0.087
+    ]
+   },
+   "down_months_pct": {
+    "value": -0.492,
+    "t": -1.07,
+    "p_one_sided": 0.8582,
+    "ci90": [
+     -1.246,
+     0.262
+    ]
+   },
+   "all_months_pct": {
+    "value": -0.037,
+    "t": -0.14,
+    "p_one_sided": 0.556,
+    "ci90": [
+     -0.468,
+     0.394
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": -0.455,
+    "t": -1.47,
+    "p_one_sided": 0.9291,
+    "ci90": [
+     -0.964,
+     0.054
+    ]
+   },
+   "curvature": {
+    "value": -0.071,
+    "t": -0.14,
+    "p_one_sided": 0.5542,
+    "ci90": [
+     -0.933,
+     0.79
+    ]
+   },
+   "size_of_LO": -0.195
+  },
+  "LO": {
+   "months": 125,
+   "down_months": 34,
+   "beta": {
+    "value": 0.678,
+    "t": 6.72,
+    "p_one_sided": 0.0,
+    "ci90": [
+     0.512,
+     0.844
+    ]
+   },
+   "down_months_pct": {
+    "value": -2.385,
+    "t": -4.26,
+    "p_one_sided": 1.0,
+    "ci90": [
+     -3.307,
+     -1.463
+    ]
+   },
+   "all_months_pct": {
+    "value": -0.186,
+    "t": -0.56,
+    "p_one_sided": 0.713,
+    "ci90": [
+     -0.731,
+     0.359
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": -2.199,
+    "t": -4.45,
+    "p_one_sided": 1.0,
+    "ci90": [
+     -3.011,
+     -1.387
+    ]
+   },
+   "curvature": {
+    "value": -0.174,
+    "t": -0.49,
+    "p_one_sided": 0.6874,
+    "ci90": [
+     -0.758,
+     0.411
+    ]
+   }
+  },
+  "bills_minus_LO": {
+   "months": 125,
+   "down_months": 34,
+   "beta": {
+    "value": -0.678,
+    "t": -6.72,
+    "p_one_sided": 1.0,
+    "ci90": [
+     -0.844,
+     -0.512
+    ]
+   },
+   "down_months_pct": {
+    "value": 2.385,
+    "t": 4.26,
+    "p_one_sided": 0.0,
+    "ci90": [
+     1.463,
+     3.307
+    ]
+   },
+   "all_months_pct": {
+    "value": 0.186,
+    "t": 0.56,
+    "p_one_sided": 0.287,
+    "ci90": [
+     -0.359,
+     0.731
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": 2.199,
+    "t": 4.45,
+    "p_one_sided": 0.0,
+    "ci90": [
+     1.387,
+     3.011
+    ]
+   },
+   "curvature": {
+    "value": 0.174,
+    "t": 0.49,
+    "p_one_sided": 0.3126,
+    "ci90": [
+     -0.411,
+     0.758
+    ]
+   }
+  },
+  "TC_in_R1_down_months": {
+   "months": 125,
+   "down_months": 56,
+   "beta": {
+    "value": 0.49,
+    "t": 0.78,
+    "p_one_sided": 0.2173,
+    "ci90": [
+     -0.542,
+     1.523
+    ]
+   },
+   "down_months_pct": {
+    "value": -0.518,
+    "t": -1.21,
+    "p_one_sided": 0.8863,
+    "ci90": [
+     -1.223,
+     0.188
+    ]
+   },
+   "all_months_pct": {
+    "value": -0.001,
+    "t": -0.0,
+    "p_one_sided": 0.5008,
+    "ci90": [
+     -0.477,
+     0.475
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": -0.517,
+    "t": -1.81,
+    "p_one_sided": 0.9651,
+    "ci90": [
+     -0.986,
+     -0.048
+    ]
+   },
+   "curvature": {
+    "value": -0.252,
+    "t": -0.24,
+    "p_one_sided": 0.5937,
+    "ci90": [
+     -1.999,
+     1.496
+    ]
+   }
+  }
+ },
+ "other_cards": {
+  "IDEA-103": {
+   "window": "1993-01..2021-12",
+   "own_volatility_pct": 2.21,
+   "months": 348,
+   "down_months": 120,
+   "beta": {
+    "value": -0.032,
+    "t": -2.01,
+    "p_one_sided": 0.9778,
+    "ci90": [
+     -0.058,
+     -0.006
+    ]
+   },
+   "down_months_pct": {
+    "value": 0.041,
+    "t": 0.54,
+    "p_one_sided": 0.2932,
+    "ci90": [
+     -0.083,
+     0.164
+    ]
+   },
+   "all_months_pct": {
+    "value": -0.051,
+    "t": -1.57,
+    "p_one_sided": 0.9419,
+    "ci90": [
+     -0.105,
+     0.002
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": 0.092,
+    "t": 1.62,
+    "p_one_sided": 0.0524,
+    "ci90": [
+     -0.001,
+     0.185
+    ]
+   },
+   "curvature": {
+    "value": -0.053,
+    "t": -1.42,
+    "p_one_sided": 0.922,
+    "ci90": [
+     -0.114,
+     0.008
+    ]
+   }
+  },
+  "IDEA-100": {
+   "window": "2003-08..2021-12",
+   "own_volatility_pct": 7.76,
+   "months": 221,
+   "down_months": 69,
+   "beta": {
+    "value": 0.63,
+    "t": 8.53,
+    "p_one_sided": 0.0,
+    "ci90": [
+     0.508,
+     0.751
+    ]
+   },
+   "down_months_pct": {
+    "value": -1.148,
+    "t": -3.72,
+    "p_one_sided": 0.9999,
+    "ci90": [
+     -1.655,
+     -0.641
+    ]
+   },
+   "all_months_pct": {
+    "value": 0.295,
+    "t": 2.14,
+    "p_one_sided": 0.0164,
+    "ci90": [
+     0.068,
+     0.522
+    ]
+   },
+   "extra_in_down_pct": {
+    "value": -1.443,
+    "t": -4.95,
+    "p_one_sided": 1.0,
+    "ci90": [
+     -1.923,
+     -0.963
+    ]
+   },
+   "curvature": {
+    "value": -0.061,
+    "t": -0.48,
+    "p_one_sided": 0.6838,
+    "ci90": [
+     -0.272,
+     0.15
+    ]
+   }
+  }
+ },
+ "years_to_show_the_cost_by_formula": {
+  "limit 2% a year": {
+   "50%": 41.1,
+   "80%": 112.7
+  },
+  "limit 5% a year": {
+   "50%": 6.6,
+   "80%": 18.0
+  },
+  "limit 10% a year": {
+   "50%": 1.6,
+   "80%": 4.5
+  }
+ }
+}
