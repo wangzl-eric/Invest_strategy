@@ -200,6 +200,14 @@ class TestLiveConfig:
                 full = specs[specs[root].micro_of or root]
                 assert full.in_lake and full.chain_dataset == dataset, root
 
+    @pytest.mark.parametrize("row", [{}, {"leverage": 0}, {"leverage": 3, "fee": 1}])
+    def test_a_product_row_must_say_its_leverage(self, tmp_path, row):
+        path = tmp_path / "products.yaml"
+        row = {"class": "equity", "dataset": "yfinance/bars/etf_us/1d", **row}
+        path.write_text(yaml.safe_dump({"etps": {"TQQQ": row}}))
+        with pytest.raises(ValueError, match="bad row for TQQQ"):
+            load_products(path)
+
     def test_the_leveraged_rows_agree_with_the_vendor_check(self):
         etps, _ = load_products()
         for ticker, product in etps.items():

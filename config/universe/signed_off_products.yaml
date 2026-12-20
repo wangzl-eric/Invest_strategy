@@ -7,19 +7,20 @@
 version: 1
 
 # Outside the core pool: used only when a spec names them (DX22: the pool itself changes by its own rule).
-# leverage: the daily multiple of a leveraged or inverse product; a spec that names one declares its `friction`.
+# leverage: the daily multiple, required on every row (1 = plain). Anything else is a leveraged or inverse product,
+# and a spec that names it declares its `friction`.
 etps:
-  BNO: {class: commodity, dataset: yfinance/bars/etf_us/1d}
-  CORN: {class: commodity, dataset: yfinance/bars/etf_us/1d}
-  DBO: {class: commodity, dataset: yfinance/bars/etf_us/1d}
-  IAU: {class: commodity, dataset: yfinance/bars/etf_us/1d}
-  SOYB: {class: commodity, dataset: yfinance/bars/etf_us/1d}
-  USL: {class: commodity, dataset: yfinance/bars/etf_us/1d}
-  XLC: {class: equity, dataset: yfinance/bars/etf_us/1d}
-  XLRE: {class: equity, dataset: yfinance/bars/etf_us/1d}
-  VIXY: {class: volatility, dataset: yfinance/bars/vix_etp/1d}
-  VIXM: {class: volatility, dataset: yfinance/bars/vix_etp/1d}
-  VXX: {class: volatility, dataset: yfinance/bars/vix_etp/1d}     # an exchange-traded note
+  BNO: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  CORN: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  DBO: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  IAU: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  SOYB: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  USL: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  XLC: {class: equity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  XLRE: {class: equity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  VIXY: {class: volatility, dataset: yfinance/bars/vix_etp/1d, leverage: 1}
+  VIXM: {class: volatility, dataset: yfinance/bars/vix_etp/1d, leverage: 1}
+  VXX: {class: volatility, dataset: yfinance/bars/vix_etp/1d, leverage: 1}     # an exchange-traded note
   UVXY: {class: volatility, dataset: yfinance/bars/vix_etp/1d, leverage: 1.5}    # 2x to 2018-02-27
   SVXY: {class: volatility, dataset: yfinance/bars/vix_etp/1d, leverage: -0.5}   # -1x to 2018-02-27
 

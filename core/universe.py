@@ -79,7 +79,7 @@ class Product:
 
     asset_class: str
     dataset: str
-    leverage: float = 1.0  # daily multiple; not 1 = leveraged or inverse
+    leverage: float  # daily multiple; not 1 = leveraged or inverse
 
 
 def load_products(
@@ -89,11 +89,13 @@ def load_products(
     raw = yaml.safe_load(Path(path or PRODUCTS_PATH).read_text()) or {}
     etps: Dict[str, Product] = {}
     for ticker, row in (raw.get("etps") or {}).items():
-        extra = set(row) - {"class", "dataset", "leverage"}
-        leverage = float(row.get("leverage", 1.0))
-        if extra or not row.get("class") or not row.get("dataset") or leverage == 0:
+        # every key is required: a leveraged fund written without its multiple must not
+        # pass for a plain one
+        if set(row) != {"class", "dataset", "leverage"} or not all(row.values()):
             raise ValueError(f"{path or PRODUCTS_PATH}: bad row for {ticker}: {row}")
-        etps[str(ticker).upper()] = Product(row["class"], row["dataset"], leverage)
+        etps[str(ticker).upper()] = Product(
+            row["class"], row["dataset"], float(row["leverage"])
+        )
     roots: Dict[str, str] = {}
     for block in ("futures", "options"):
         for dataset, names in (raw.get(block) or {}).items():

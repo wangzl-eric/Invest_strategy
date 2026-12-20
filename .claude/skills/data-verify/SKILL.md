@@ -153,7 +153,7 @@ $T note    <dataset> "text" [--ref docs/data/history/<file>.md]
 ```
 
 After the sign-off of a tradable product outside the core pool, or of a futures root, add its row to
-`config/universe/signed_off_products.yaml` (a leveraged or inverse product with its `leverage`): a spec
+`config/universe/signed_off_products.yaml` (with its daily `leverage`, 1 = plain): a spec
 under universe version 2 can name it only then (G184, DX163).
 
 Legitimate anomalies also go to `config/data_exceptions.yaml` (dataset, key, check_id,
