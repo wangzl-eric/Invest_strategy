@@ -136,7 +136,8 @@ Found by searching the repo and every `study.yaml` on main at 67456a84, and one 
 
 ## 7. What each other study must do
 
-From reading the records only; nothing was rerun. "Must do" is a proposal to the lead: I edited none of these files.
+From reading the records only; nothing was rerun. "Must do" was a proposal to the lead.
+*2026-12-21, on the lead's word:* each study now has a dated note at its top saying this, with no number or verdict changed. G145's is in its `plan.md`, not on its page. PR #309 has a review comment.
 
 | study | rests on the outside part | does not rest on it | must do |
 |---|---|---|---|

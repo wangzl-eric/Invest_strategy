@@ -4840,6 +4840,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `signoff_reread{_plan.md,.md,.py,_posthoc.py}`, `signoff_note.py`, `results/signoff_reread*`, dated boxes in `commodity.html` and `less_exposure.html`, notes in `eda.md`, `less_exposure.md` and `study.yaml`, all in knowledge/studies/2026-12-19_eda_commodity-trend-carry/
 - **Lead's decisions, 2026-12-21:** the sign-off is kept as it is, not widened (daily correlations of 0.75 to 0.92 against CME are why the limit was written). **IDEA-105 is off the lead's base-book v2 list on this evidence:** the drawdown gain was part of the case. The card's `*role:*` and `*eda:*` lines and the lead's box on `commodity.html` were corrected by this session as the lead's edits.
 - What the other studies rest on, from reading and without a rerun: `signoff_reread.md` section 7. No closing verdict of theirs depends on the outside part.
+- On the lead's word, a dated note at the top of seven studies says what rests on the outside data (IDEA-093's `eda.md`, G145's `plan.md`, G177's page, G171's, G174's, G176's and G182's files); the card's `*spec:*` line and the lead's box follow the v2 decision. No old number or verdict changed.
 - Status: COMPLETE
 
 ### 2026-12-20 — RF-TEAM G178: IDEA-105 against simply holding less of long-only (researcher session spare-4)
