@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G192 (researcher session spare-4) — independent check of G183 (PR 367, parameter sensitivity): every number reproduces, recorded results cannot move; hold on a merge clash with PR 368 and one text point; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4757,6 +4758,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-21 — RF-TEAM G192: independent check of the parameter-sensitivity read, PR 367 (researcher session spare-4)
+- Tool re-run on both books: 1,650 values, only the run time differs. With my own code: 1,038 table numbers, the folds, CSCV and the DSR agree; the recorded weights come back to 7e-14 and 6e-17.
+- Recorded results cannot move: no existing code file changed, nothing imports the module, the trend tables are restored after an error, no file written in the data stores during the runs.
+- Hold on two points: (1) on top of PR 368 four of its 22 tests fail, because its stand-in registry carries no universe version (one-line fix tried, 22 pass); (2) "every parameter" covers the manifest only. The sector book's three score weights stand in code; moved to 0, half and double they give Sharpe 0.83 to 0.86, so the reading holds.
+- Found on the way, not changed: `expected_max_z` sets the DSR luck bar about 10% above the textbook formula (2.26 against 2.06 for 29 tries), so the gate is stricter than its name. Owner-only.
+- Files: `docs/plans/2026-12-21_g192_independent_check.{md,json,py}`. Post hoc, training years only, no trial.
+- Status: [COMPLETE]
+
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
 - PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula
