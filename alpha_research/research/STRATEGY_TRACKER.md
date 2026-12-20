@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-21: RF-TEAM G206 (researcher session rf-team-g162-credit-hedge) — IDEA-106 data and EDA plan: ALFRED vintages of 16 series ingested and verified WARN for the owner's sign-off, PIT lags proposed, EDA plan committed before any data; nothing run against returns, no trial
+# 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
 # 2026-12-20: RF-TEAM G185 (researcher session rf-team-g162-credit-hedge) — a book at 10% volatility breaks a 10% drawdown line every three to nine years; what the line should do, and lines for an overlay; saved series only, no config change, no trial
 # 2026-12-21: RF-TEAM G203 (researcher session spare-1) — record fixes made as the lead's edits: two EDA decision lines, IDEA-061's blocked-by, IDEA-047's two screen lines, a dated note on IDEA-096's ladder; no verdict, number or ledger row changed
 # 2026-12-20: RF-TEAM G189 (researcher session rf-team-g162-credit-hedge) — card IDEA-106: hold less risk when surveys weaken before activity data; economic case only (DX165), EDA plan not started; no data, no trial
@@ -4836,6 +4837,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: [COMPLETE; waits for the owner's answers]
 
 
+### 2026-12-20 — RF-TEAM G188: independent check of the risk-target page, PR 366 (researcher session spare-4)
+- Both scripts re-run: 5,442 cells, none different. Two books, the drawdown rule, the first-passage formula and the four overlay rows recomputed with separate code, same numbers.
+- Hold on two text points: the 0.47x average gross is the whole run to 2025-03 (0.50x to 2021), and the conflict already shows at 6.7% volatility in M-030, not only at 10%.
+- Files: `docs/plans/2026-12-20_g188_independent_check.{md,json,py}`. Post hoc, data to 2021, no trial.
+- Status: [COMPLETE]
 ### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
 - The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
 - `python -m alpha_research.signals ledger-late <entries.json> [--write]` (`alpha_research/signals/late.py`) reads each number from the run's committed
@@ -5737,3 +5743,4 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - EDA plan committed before any data: the rule (12-month momentum, z against its own 120 months, soft minus hard, half exposure when below 0), an 8-cell grid (window 6/12, threshold 0/-0.5, with or without Michigan) read on links 1-3 only, three counted looks at the base cell on training years (SPY, the credit sleeve LQD/HYG/EMB, months where the 10-month trend still says hold); what it must beat is holding the average exposure all the time, at equal volatility (the spec's test). No pass-chance or power number (DX165).
 - Files: `alpha_research/quant_data/pipelines/ingest_alfred.py`, `alpha_research/quant_data/verify_alfred.py`, `alpha_research/quant_data/pit.py` (proposed lags, 12 series), `docs/data/history/2026-12-21_alfred_soft_hard_verification.md`, `data/verification/fred/macro/alfred_us/2026-12-21*`, `knowledge/studies/2026-12-21_eda_soft-hard-momentum/`, `knowledge/reports/IDEAS.md` (IDEA-106 *eda:*, *triage:*, blocked by), ledger events through the tracker
 - Status: BLOCKED (on the owner's data sign-off; no EDA run until then)
+- Same day, after G207's check (spare-4, PR #390) held the PR on three points, all fixed before any data run (plan §7): `as_of` brought withdrawn values back (fixed, test on DGORDER 1958-02); three failure rows no longer read returns after 2021-12-31 (GL-8); new plan §2d fixes the day each value counts as public, with the Feds' release calendars for survey values before ALFRED's start, and Michigan read through FRED, its live source, 35 days after Michigan's release. Report text: the revision denominator is the month-to-month change (0.14-0.27 of the level), Dallas ALFRED dates run late in 8 months, proposed lags Dallas 32 and Michigan 92.
