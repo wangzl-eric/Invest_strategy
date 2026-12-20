@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "spec_path": "alpha_research/research/strategies/base_book_1970_1992/design.yaml",
+  "spec_kind": "frozen_design",
+  "spec_id": "base_book_1970_1992",
+  "spec_hash": "7008a4c44b26f690d8e94eb424709fd230f5a1ab284e5954e435735a31168663",
+  "frozen_in_commit": "86e0398e878c",
+  "test": "run.py --go, once",
+  "n_trials": 1,
+  "n_trials_source": "owner decision DX135 (2026-12-13): counted from 1, one run only",
+  "evidence_tier": "open: the lead sets it in go.yaml; both are given",
+  "expected_sharpe": 0.4414,
+  "expected_sharpe_5_95": [
+    -0.018,
+    0.88
+  ],
+  "pass_probability": 0.1175,
+  "pass_probability_by_tier": {
+    "documented": 0.123,
+    "novel": 0.1175
+  },
+  "simulation_error": 0.0073,
+  "line": 0.1,
+  "clears_the_line": true,
+  "source": "manual",
+  "method": "Three quarters of the premia the papers report are put into 2,000 made-up histories of 1970 to 1992, and each is run through the frozen code and every check it applies (alpha over the equal mix and stocks, PSR, DSR, length, Sharpe, 10% drawdown, two and three times the cost). The chance is the share that holds them all. Three quarters is my judgement of what a smaller build keeps; it was written on 2026-12-13 before any price, yield or return of those years was read.",
+  "other_readings": {
+    "papers_in_full": {
+      "documented": 0.38,
+      "novel": 0.3725
+    },
+    "half": {
+      "documented": 0.0225,
+      "novel": 0.015
+    },
+    "nothing_pays": {
+      "documented": 0.0025,
+      "novel": 0.0025
+    },
+    "counted_from_29": {
+      "documented": 0.0475,
+      "novel": 0.021
+    },
+    "share_of_the_papers_numbers_at_the_line": {
+      "documented": 0.69,
+      "novel": 0.71
+    }
+  },
+  "calculation": "alpha_research/research/strategies/base_book_1970_1992/chances.json",
+  "written_at": "2026-12-13T08:25:43+00:00",
+  "written_by": "researcher ml-lit-basis"
+}

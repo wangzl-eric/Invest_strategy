@@ -6,6 +6,8 @@
 # 2026-12-13 (DX126, DX130): DO NOT RUN as drafted. prior.json beside this file puts the chance to pass under 0.1%; the
 #   line is 10%. The calculation is section 8 of the proposal. n_trials 13 -> 29 (see below). No parameter changed, and
 #   the spec hash is the same.
+# 2026-12-13 (DX135): the book-level gate rule named above (rule A, DX117) is withdrawn; it was never in force. The owner
+#   adopted one standard for every new idea, this book included; its config is not merged yet.
 # What it is: the recorded rp_trend_book_v1 core (five asset-class sleeves, unchanged) without its trend gate, plus
 #   two premium sleeves: trend (Hurst, Ooi & Pedersen 2017, 1/3/12-month signs, long and short) and duration carry
 #   (the recorded PASS duration_carry_ts_idea049, parameters unchanged). ERC across the seven sleeves (the
