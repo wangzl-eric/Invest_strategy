@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
 # 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — overfitting example on rp_trend_book_v1, train sandbox: 17 settings Sharpe 0.52-0.66, no flag; the proposed check revised
@@ -4755,6 +4756,21 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
+- Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
+- PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula
+  instead of resampling, IDEA-105 still beats holding less on 1994-2011 (t 2.6 against the beta-matched short, 3.8 against bills) and no protective shape
+  is seen (t 1.0, 90% interval -0.19% to +0.75% a month). The shifted-signal condition has no real-data replacement yet.
+- PR #356 (G176): **hold, text only.** The recommendation stands on argument and real data: a plain short of the 60/40 has t 8.1 in down months and loses
+  0.45% a month overall. Its simulated tables need a label.
+- Found on the way: G163's rule rejects bills in place of long-only on 1994-2011 but passes them on 2011-2021 (t 4.3, post hoc).
+- Files: `docs/plans/2026-12-20_g182_independent_check.{md,json}`, `docs/plans/2026-12-20_g182_closed_form.py`
+- Re-check of PR #356 at f7ab2b7b, the same evening: **hold, text only.** Section 7 is cleared, the script reruns byte for byte, and the new curvature reads
+  reproduce with my own code (IDEA-103 t -1.42, 1993-2021; IDEA-100 t -0.48, 2003-08..2021; post hoc, no plan). Four text points are left, the main ones: the
+  definition of "does not beat holding less" was written after the results and is not marked so where it is used, and the page both excludes and uses 2011-2021.
+- Files (re-check): `docs/plans/2026-12-20_g182_recheck_356.py`
+- Status: COMPLETE (both PRs wait for their text changes)
+
 ### 2026-12-20 — RF-TEAM G181: independent check of G177, real data only (researcher session spare-4)
 - Verdict **hold** (`knowledge/studies/2026-12-20_simulation_calibration/independent_check.md` and `.json`); nothing in G177's files changed.
 - True: none of 29 tests, 49 looks and 5 reviews was decided by made-up or resampled data (code read, five verdicts recomputed). G127's 12.3% / 11.75% reproduced once (simulated, decides nothing).
