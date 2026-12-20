@@ -4836,7 +4836,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Family: the six books belong with the books, not in a signal family; five rungs turned into p-values would have lowered the next curve test's bar from t 1.83 to 1.74. A book row counts for a later review only under the same strategy name.
 - Hold `signals ledger-late` for five small fixes: a movable commit, one run entered twice, verdict words, unchecked trial counts, a row left behind when the looks file cannot be written. No correction to the database.
 - Files: `docs/plans/2026-12-21_g202_check_g200.md` (new), this tracker. No code changed, no trial.
-- Status: COMPLETE (re-check after the author's fixes)
+- Re-checked the same day at d197cd49: all five holds cleared; the replay writes the same seven rows, the database is unchanged.
+- Status: COMPLETE
 
 ### 2026-12-21 — RF-TEAM G197: IDEA-105 read again inside the pysystemtrade sign-off (researcher session spare-4)
 - G163 and G178 used daily prices and data to 2011-05. The sign-off (DX120) allows weekly and monthly returns before 2010-06 only. Found by the researcher, decided by the lead: re-read, do not widen.
