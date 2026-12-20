@@ -24,6 +24,11 @@ Three uses of the line:
      down to its low and given up after it.
 Today's real size: the recorded run d8cba4eb of rp_trend_book_v1, its own allocator.json, rebalances to 2021.
 
+ADDED AFTER THE FIRST RUN (no number of the first run changed)
+--------------------------------------------------------------
+  The brake judged as an overlay, with the first script's own comparison: against the same book held smaller, at the braked
+  book's volatility. The Sharpe at which a 10% volatility would keep 10% drawdown over 20 years. Cash interest (DTB3) view.
+
 Run: PYTHONPATH=. python docs/plans/2026-12-20_risk_target_conflict.py
 """
 
@@ -36,6 +41,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.integrate import simpson
+from scipy.optimize import brentq
 
 from alpha_research.portfolio.allocator import (
     AllocatorLimits,
@@ -136,14 +143,15 @@ def uses(r: pd.Series, tiers) -> dict:
     return {"reviews": w0["episodes"], "halved": n["halve_gross"], "went_flat": n["flatten_and_review"],
             "days_not_full_pct": round(100 * float((held < 1).mean()), 0), "as_is": {k: w0[k] for k in keys}, "braked": {k: w1[k] for k in keys},
             "saved_to_the_low_pct": round(100 * saved, 1), "given_up_after_pct": round(100 * given, 1), "total_pct": round(100 * float(diff.sum()), 1),
-            "events": events}  # fmt: skip
+            "against_holding_less": {k: v for k, v in L.overlay(b, r).items() if k != "lines"}, "events": events}  # fmt: skip
 
 
 def formula(s: float, v: float = TARGET) -> dict:
     a, m = -np.log(1 - LINE), s * v - v * v / 2
     x = 2 * m * a / v**2
-    t = np.linspace(0.0, 60.0, 6001)[1:]
-    check = np.trapezoid([1 - L.chance_deeper(v, s, float(u)) for u in t], t)
+    t = np.linspace(0.0, 60.0, 241)
+    alive = [1.0] + [1 - L.chance_deeper(v, s, float(u)) for u in t[1:]]
+    check = simpson(alive, x=t)
     return {"mean_years_to_first": round(float(v**2 * (np.exp(x) - x - 1) / (2 * m * m)), 2), "same_by_integration": round(float(check), 2),
             "time_below_line_pct": round(100 * float(np.exp(-x)), 0), "chance_in_10_years_pct": round(100 * L.chance_deeper(v, s, 10), 1)}  # fmt: skip
 
@@ -159,6 +167,13 @@ def today() -> dict:
             "whole_run": {n: a[n] for n in ("gross_issued", "mean_gate", "tier_days", "simulated_nav_max_drawdown")}}  # fmt: skip
 
 
+def with_cash(r: pd.Series) -> pd.Series:
+    """What the account shows: the same series plus the three-month bill rate (FRED DTB3, not a reserved series)."""
+    from knowledge.shared.eda.data import load_cash
+
+    return r + load_cash(r.index, clock=L.LAST).reindex(r.index).fillna(0.0)
+
+
 def main() -> None:
     books, parts = L.series()
     old = L.saved("2026-12-16_eda_modular-book/results/r0_daily.csv.gz")
@@ -170,11 +185,14 @@ def main() -> None:
     out = {"kind": "post hoc reading of real saved series, and formulas; nothing simulated or resampled", "books": list(books),
            "rule": {"tiers": limits.drawdown_tiers, "re_entry": DrawdownRules().__dict__},
            "at_10pct_vol": {k: water(constant(r)) for k, r in every.items()},
+           "at_10pct_vol_with_cash_interest": {k: water(with_cash(constant(r))) for k, r in books.items()},
            "sized_live": {k: water(live_size(r)) for k, r in every.items()},
            "uses": {k: uses(constant(r), limits.drawdown_tiers) for k, r in every.items()},
            "uses_sized_live": {k: uses(live_size(r), limits.drawdown_tiers) for k, r in every.items()},
            "formula": {f"sharpe {s}": formula(s) for s in (0.3, 0.5, 0.7, 1.0)},
            "formula_at_own_sharpe": {k: formula(float(r.mean() / r.std() * np.sqrt(L.TD))) for k, r in books.items()},
+           "sharpe_that_keeps_both": {f"{q:.0%} over {y} years": round(brentq(lambda s: L.chance_deeper(TARGET, s, y) - (1 - q), 0.5, 9.0, xtol=1e-4), 2)
+                                      for q in (0.5, 0.95) for y in (10, 20)},
            "recorded_size": {k: water(r) for k, r in books.items()},
            "today": today()}  # fmt: skip
     OUT.write_text(json.dumps(out, indent=1, default=float) + "\n")
