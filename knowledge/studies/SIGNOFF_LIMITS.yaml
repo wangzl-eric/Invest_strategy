@@ -1,0 +1,140 @@
+# Sign-off limits: what a data sign-off says the dataset may and may not be used for (G198, 2026-12-21).
+#
+# Why: the pysystemtrade history was signed off for "weekly and monthly returns" and the "history before 2010-06", and two
+# studies later read it daily and 12 months past 2010-06 (G197). Nothing in code held the words of a sign-off.
+#
+# Who writes here: the research lead only (limits, exceptions, waivers). A limit is filled ONLY from words already recorded
+# in a sign-off row of docs/data/ledger.jsonl: `quote` lists verbatim fragments of that row, and
+# `python -m knowledge.shared.study_registry check` refuses an entry whose row is missing or whose words are not in it.
+# Where a sign-off states no limit, there is no entry. Nothing here is invented, and no entry is a judgement of the data.
+#
+# What is enforced: `python -m knowledge.shared.study_registry check` (pre-commit on any change under knowledge/studies/,
+# and CI) refuses a study.yaml whose input on a listed dataset declares more than the entry allows:
+#   frequency        the return frequencies allowed (intraday, daily, weekly, monthly, quarterly, annual). A study dated
+#                    2026-12-21 or later declares `frequency:` (one value or a list) on each such input.
+#   from, to         first and last usable day, against read_from and read_to (else the study's data_cutoff); inclusive.
+#   series_allowed   the codes that are signed off; `series: all` is refused where this or series_excluded exists.
+#   series_excluded  codes that are not signed off.
+#   uses             allowed and forbidden uses, in words. Quoted in a refusal, never judged.
+# A new study cites an exception the lead listed for it (`signoff_exception: SX-NNN`). An older study (folder dated before
+# 2026-12-21) is not asked to declare after the fact and its study.yaml is not edited: it passes if what it already states is
+# inside the limit, and otherwise needs a waiver below. A waiver records a study found beyond a limit (`beyond`), or one that
+# declares the dataset and was not judged (`not-judged`); it is a record, not an approval of the reading. `source` names who
+# judged it. A waiver for a folder that is not on this checkout is only a warning (its PR may merge later).
+# What is not enforced: signal.yaml and condition.yaml, pool manifests, notebooks, the shared data readers at run time, and
+# code that opens more than the study declares. A study that misstates what it reads passes. See
+# docs/plans/2026-12-21_signoff_limits_register_plan.md section 4.
+#
+# Fields: signoff = the ledger row (ts, by, status). An exception is
+# {id: SX-NNN, study: <folder name>, dataset: <slug>, date: YYYY-MM-DD, reason: ...}.
+
+limits:
+  - id: SL-001
+    dataset: pysystemtrade/futures_chain/pst/native
+    signoff: {ts: "2026-12-12T01:03:32+00:00", by: "lead, by default under DX104", status: WARN}
+    quote:
+      - "Use is limited to weekly and monthly returns and to the history before our own CME data starts (2010-06); not for daily signals, not as a replacement for our CME settles"
+    frequency: [weekly, monthly]
+    to: 2010-05-31
+    uses: "weekly and monthly returns; the history before the CME data starts (2010-06). Not for daily signals; not a replacement for the CME settles."
+    note: "`to` reads 'before 2010-06' as 2010-05-31, as G197 does."
+
+  - id: SL-002
+    dataset: features/futures/flow_daily/cme/1d
+    signoff: {ts: "2026-12-14T15:56:05+00:00", by: owner, status: WARN}
+    quote:
+      - "12 roots signed off at WARN (ES NQ RTY ZN CL NG GC SI HG ZC ZS ZW); ZQ, SR3 and SDA are NOT signed off"
+      - "Studies read it to 2021-12-31 only."
+    to: 2021-12-31
+    series_allowed: [ES, NQ, RTY, ZN, CL, NG, GC, SI, HG, ZC, ZS, ZW]
+    uses: "a row is complete at 17:00 New York, so it serves the next session"
+
+  - id: SL-003
+    dataset: yfinance/bars/vix_etp/1d
+    signoff: {ts: "2026-12-13T08:05:36+00:00", by: owner, status: WARN}
+    quote:
+      - "VXZ IS EXCLUDED AND NOT SIGNED OFF"
+      - "five products: VIXY, VIXM, VXX, SVXY, UVXY"
+    series_allowed: [VIXY, VIXM, VXX, SVXY, UVXY]
+    series_excluded: [VXZ]
+
+  - id: SL-004
+    dataset: databento/futures_bars/ice/1d
+    signoff: {ts: "2026-12-08T03:50:53+00:00", by: owner, status: WARN}
+    quote:
+      - "Fit for carry from two traded-cycle contracts on the same date; not for returns against settle-based series."
+    uses: "fit for carry from two traded-cycle contracts on the same date; not for returns against settle-based series"
+
+  - id: SL-005
+    dataset: ken_french/factors/us/native
+    signoff: {ts: "2026-12-13T08:11:18+00:00", by: owner, status: WARN}
+    quote:
+      - "the market is taken from the 3-factor files only"
+    uses: "the market return comes from the 3-factor files only (FF-KI-2); the daily bill rate is rebuilt from the monthly file (FF-KI-1)"
+
+  - id: SL-006
+    dataset: cboe/futures_chain/vx/1d
+    signoff: {ts: "2026-12-13T08:05:35+00:00", by: owner, status: WARN}
+    quote:
+      - "A settle is usable from the next session."
+    uses: "a settle is usable from the next session"
+
+  - id: SL-007
+    dataset: official/auctions/us_treasury/native
+    signoff: {ts: "2026-11-04T15:07:41+00:00", by: owner, status: WARN}
+    quote:
+      - "SOMA and bidder breakdown only from 2008-04-07"
+    uses: "the SOMA and bidder-breakdown fields exist only from 2008-04-07 (two field groups, not the dataset; a study declares series, not fields, so no date is checked)"
+
+  - id: SL-008
+    dataset: fred/macro/global/native
+    signoff: {ts: "2026-12-19T14:53:58+00:00", by: owner, status: WARN}
+    quote:
+      - "NOT covered: the 8 series of G160 (DE, GB, JP) and every other series of this dataset."
+    uses: "the 15 OECD monthly series of G168 (IRLTLT01, IR3TIB01, SPASTT01 for CA, AU, FR, SE, CH) are signed off; the 8 series of G160 are not. The row does not name those 8 codes, so no series list is written; the lead may add series_excluded."
+
+exceptions: []
+
+waivers:
+  - id: WV-001
+    study: 2026-12-13_eda_liquidity_gate
+    dataset: pysystemtrade/futures_chain/pst/native
+    status: beyond
+    found: "declares no frequency; data_cutoff 2025-09-30 is after 2010-05-31. Section 6: daily returns of SP500, US5, US10, US20, gold, copper, crude and the dollar, 1993 to 2021, outside both limits; used for the older label, a comparison of signs and the count of squeezes before 2008"
+    source: "G197 signoff_reread.md section 6 (PR #380, spare-4, 2026-12-21)"
+  - id: WV-002
+    study: 2026-12-16_commodity-curves
+    dataset: pysystemtrade/futures_chain/pst/native
+    status: beyond
+    found: "declares no frequency; data_cutoff 2021-12-31 is after 2010-05-31. Section 6: sugar, coffee, cocoa and cotton daily returns and carry, 2010-06 to 2021-12, outside both limits"
+    source: "G197 signoff_reread.md section 6 (PR #380, spare-4, 2026-12-21)"
+  - id: WV-003
+    study: 2026-12-16_eda_managed-futures
+    dataset: pysystemtrade/futures_chain/pst/native
+    status: beyond
+    found: "declares no frequency; data_cutoff 2025-09-30 is after 2010-05-31. Section 6: daily returns 2010-06 to 2021-12 against CME, outside the limit by the wording, a data-quality comparison that feeds no result"
+    source: "G197 signoff_reread.md section 6 (PR #380, spare-4, 2026-12-21)"
+  - id: WV-004
+    study: 2026-12-20_simulation_calibration
+    dataset: pysystemtrade/futures_chain/pst/native
+    status: beyond
+    found: "declares no frequency; data_cutoff 2021-12-31 is after 2010-05-31. Section 6: weekly returns 1993 to 2021, weekly is inside, the dates are not"
+    source: "G197 signoff_reread.md section 6 (PR #380, spare-4, 2026-12-21)"
+  - id: WV-005
+    study: 2026-12-19_eda_commodity-trend-carry
+    dataset: pysystemtrade/futures_chain/pst/native
+    status: beyond
+    found: "declares no frequency; data_cutoff 2011-05-31 is after 2010-05-31. Section 1: daily prices to 2011-05-31, outside both limits (IDEA-105: G163 since 2026-12-19, G178 since 2026-12-20)"
+    source: "G197 signoff_reread.md section 6 (PR #380, spare-4, 2026-12-21)"
+  - id: WV-006
+    study: 2026-12-16_cta_start
+    dataset: pysystemtrade/futures_chain/pst/native
+    status: not-judged
+    found: "declares no frequency; data_cutoff 2025-09-30 is after 2010-05-31"
+    source: "this check, run on main by spare-1 on 2026-12-21; not judged against the code or the results"
+  - id: WV-007
+    study: 2026-12-15_eda_best-book
+    dataset: features/futures/flow_daily/cme/1d
+    status: not-judged
+    found: "data_cutoff 2025-09-30 is after 2021-12-31 (the study.yaml states only the cutoff; what it read is not declared)"
+    source: "this check, run on main by spare-1 on 2026-12-21; not judged against the code or the results"

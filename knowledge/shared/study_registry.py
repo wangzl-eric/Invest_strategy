@@ -37,7 +37,7 @@ import yaml
 
 from alpha_research.kb_index import parser
 from alpha_research.quant_data import tracker
-from knowledge.shared import reservations
+from knowledge.shared import reservations, signoff_limits
 
 REPO = Path(__file__).resolve().parents[2]
 STUDIES = REPO / "knowledge" / "studies"
@@ -65,7 +65,14 @@ REQUIRED = (
     "verdict",
     "next_step",
 )
-OPTIONAL = ("cutoff_override", "notes", "kind", "card", "reservation_exception")
+OPTIONAL = (
+    "cutoff_override",
+    "notes",
+    "kind",
+    "card",
+    "reservation_exception",
+    "signoff_exception",
+)
 KINDS = ("study", "eda", "literature")
 # A literature folder (G140, 2026-12-16): a review of books and papers, no data run; needs reading_list.md
 # (each source scored on credibility, relevance, actionability) beside its review.
@@ -79,6 +86,7 @@ INPUT_KEYS = {
     "series",
     "read_from",
     "read_to",
+    "frequency",
 }
 
 
@@ -189,6 +197,7 @@ def validate(
     links: Dict[str, set],
     state: Dict[str, Dict[str, Any]],
     reserved: Optional[List[dict]] = None,
+    limits: Optional[signoff_limits.Loaded] = None,
 ) -> Report:
     r = Report()
     d, sid, where = study.data, study.folder.name, f"{study.folder.name}/study.yaml"
@@ -273,6 +282,12 @@ def validate(
     if reserved is None:
         reserved = reservations.load(STUDIES / reservations.REGISTER)[0]
     r.errors += [f"{where}: {e}" for e in reservations.check_study(sid, d, reserved)]
+    if limits is None:
+        limits = signoff_limits.load(STUDIES / signoff_limits.REGISTER)
+    r.errors += [
+        f"{where}: {e}"
+        for e in signoff_limits.check_study(sid, d, limits[0], limits[1], limits[2])
+    ]
 
     kind = d.get("kind", "study")
     if kind not in KINDS:
@@ -341,6 +356,19 @@ def check_all(
             out.errors.append(
                 f"{reservations.REGISTER}: dataset `{ds}` is not in the data ledger"
             )
+    limit_file = root / signoff_limits.REGISTER
+    if root != STUDIES and not limit_file.exists():
+        limit_file = STUDIES / signoff_limits.REGISTER
+    limits = signoff_limits.load(limit_file)
+    out.errors += limits[3]
+    if limit_file.parent == root:
+        out.warnings += signoff_limits.waiver_warnings(limits[2], known)
+    if root == STUDIES:
+        out.errors += signoff_limits.ledger_errors(limits[0], tracker.read_events())
+        for ds in sorted(signoff_limits.datasets(limits[0]) - set(state)):
+            out.errors.append(
+                f"{signoff_limits.REGISTER}: dataset `{ds}` is not in the data ledger"
+            )
     for folder in study_folders(root):
         study = load(folder)
         if study is None:
@@ -348,7 +376,7 @@ def check_all(
                 f"{folder.name}: no study.yaml (template: knowledge/studies/TEMPLATE.md)"
             )
             continue
-        r = validate(study, links, state, reserved)
+        r = validate(study, links, state, reserved, limits)
         out.errors += r.errors
         out.warnings += r.warnings
     for idea, studies in sorted(links.items()):
