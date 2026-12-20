@@ -1,0 +1,944 @@
+{
+ "window": [
+  "2008-06-06",
+  "2021-12-31"
+ ],
+ "P1_audit": [
+  {
+   "indicator": "vix_curve",
+   "missing": 0,
+   "median_reading": 0.309,
+   "autocorrelation_1": 0.908,
+   "autocorrelation_21": 0.336,
+   "share_at_0.80": 0.119
+  },
+  {
+   "indicator": "dollar",
+   "missing": 0,
+   "median_reading": 0.536,
+   "autocorrelation_1": 0.891,
+   "autocorrelation_21": 0.035,
+   "share_at_0.80": 0.22
+  },
+  {
+   "indicator": "bills",
+   "missing": 0,
+   "median_reading": 0.497,
+   "autocorrelation_1": 0.768,
+   "autocorrelation_21": -0.079,
+   "share_at_0.80": 0.065
+  },
+  {
+   "indicator": "baa",
+   "missing": 0,
+   "median_reading": 0.483,
+   "autocorrelation_1": 0.931,
+   "autocorrelation_21": 0.008,
+   "share_at_0.80": 0.209
+  },
+  {
+   "indicator": "credit_funds",
+   "missing": 0,
+   "median_reading": 0.456,
+   "autocorrelation_1": 0.88,
+   "autocorrelation_21": -0.097,
+   "share_at_0.80": 0.221
+  },
+  {
+   "indicator": "impact",
+   "missing": 0,
+   "median_reading": 0.482,
+   "autocorrelation_1": 0.948,
+   "autocorrelation_21": 0.258,
+   "share_at_0.80": 0.056
+  },
+  {
+   "indicator": "range_spread",
+   "missing": 0,
+   "median_reading": 0.501,
+   "autocorrelation_1": 0.937,
+   "autocorrelation_21": 0.247,
+   "share_at_0.80": 0.055
+  },
+  {
+   "indicator": "volume",
+   "missing": 0,
+   "median_reading": 0.43,
+   "autocorrelation_1": 0.967,
+   "autocorrelation_21": 0.264,
+   "share_at_0.80": 0.046
+  },
+  {
+   "indicator": "breadth",
+   "missing": 0,
+   "median_reading": 0.456,
+   "autocorrelation_1": 0.829,
+   "autocorrelation_21": 0.027,
+   "share_at_0.80": 0.083
+  },
+  {
+   "indicator": "failed_hedges",
+   "missing": 0,
+   "median_reading": 0.45,
+   "autocorrelation_1": 0.97,
+   "autocorrelation_21": 0.184,
+   "share_at_0.80": 0.201
+  },
+  {
+   "indicator": "tips",
+   "missing": 0,
+   "median_reading": 0.497,
+   "autocorrelation_1": 0.882,
+   "autocorrelation_21": 0.01,
+   "share_at_0.80": 0.18
+  },
+  {
+   "indicator": "sign: protection",
+   "missing": 0,
+   "median_reading": 0.309,
+   "autocorrelation_1": 0.908,
+   "autocorrelation_21": 0.336,
+   "share_at_0.80": 0.119
+  },
+  {
+   "indicator": "sign: dollars",
+   "missing": 0,
+   "median_reading": 0.51,
+   "autocorrelation_1": 0.839,
+   "autocorrelation_21": -0.004,
+   "share_at_0.80": 0.031
+  },
+  {
+   "indicator": "sign: credit",
+   "missing": 0,
+   "median_reading": 0.474,
+   "autocorrelation_1": 0.936,
+   "autocorrelation_21": -0.049,
+   "share_at_0.80": 0.153
+  },
+  {
+   "indicator": "sign: fund_liquidity",
+   "missing": 0,
+   "median_reading": 0.467,
+   "autocorrelation_1": 0.972,
+   "autocorrelation_21": 0.314,
+   "share_at_0.80": 0.023
+  },
+  {
+   "indicator": "sign: safe_assets",
+   "missing": 0,
+   "median_reading": 0.486,
+   "autocorrelation_1": 0.932,
+   "autocorrelation_21": 0.042,
+   "share_at_0.80": 0.055
+  },
+  {
+   "indicator": "five-sign average",
+   "missing": 0,
+   "median_reading": 0.447,
+   "autocorrelation_1": 0.948,
+   "autocorrelation_21": 0.177,
+   "share_at_0.80": 0.01
+  }
+ ],
+ "P1_by_year": {
+  "vix": {
+   "share_out": {
+    "2008": 0.628,
+    "2009": 0.198,
+    "2010": 0.147,
+    "2011": 0.246,
+    "2012": 0.0,
+    "2013": 0.04,
+    "2014": 0.107,
+    "2015": 0.107,
+    "2016": 0.091,
+    "2017": 0.02,
+    "2018": 0.315,
+    "2019": 0.107,
+    "2020": 0.221,
+    "2021": 0.0
+   },
+   "alarms": {
+    "2008": 2,
+    "2009": 2,
+    "2010": 3,
+    "2011": 4,
+    "2012": 0,
+    "2013": 1,
+    "2014": 3,
+    "2015": 4,
+    "2016": 3,
+    "2017": 1,
+    "2018": 4,
+    "2019": 2,
+    "2020": 2,
+    "2021": 0
+   }
+  },
+  "pair": {
+   "share_out": {
+    "2008": 0.469,
+    "2009": 0.143,
+    "2010": 0.171,
+    "2011": 0.198,
+    "2012": 0.0,
+    "2013": 0.091,
+    "2014": 0.103,
+    "2015": 0.107,
+    "2016": 0.071,
+    "2017": 0.0,
+    "2018": 0.255,
+    "2019": 0.103,
+    "2020": 0.115,
+    "2021": 0.0
+   },
+   "alarms": {
+    "2008": 4,
+    "2009": 4,
+    "2010": 4,
+    "2011": 2,
+    "2012": 0,
+    "2013": 2,
+    "2014": 3,
+    "2015": 3,
+    "2016": 2,
+    "2017": 0,
+    "2018": 2,
+    "2019": 1,
+    "2020": 1,
+    "2021": 0
+   }
+  },
+  "five": {
+   "share_out": {
+    "2008": 0.269,
+    "2009": 0.0,
+    "2010": 0.0,
+    "2011": 0.0,
+    "2012": 0.0,
+    "2013": 0.044,
+    "2014": 0.0,
+    "2015": 0.016,
+    "2016": 0.0,
+    "2017": 0.0,
+    "2018": 0.0,
+    "2019": 0.0,
+    "2020": 0.071,
+    "2021": 0.0
+   },
+   "alarms": {
+    "2008": 1,
+    "2009": 0,
+    "2010": 0,
+    "2011": 0,
+    "2012": 0,
+    "2013": 1,
+    "2014": 0,
+    "2015": 1,
+    "2016": 0,
+    "2017": 0,
+    "2018": 0,
+    "2019": 0,
+    "2020": 1,
+    "2021": 0
+   }
+  }
+ },
+ "P4_squeezes": [
+  {
+   "first": "2008-09-02",
+   "last": "2008-10-14",
+   "squeeze_days": 18,
+   "low": "2008-10-28",
+   "sessions_to_low": 40,
+   "rows_in_time": 26,
+   "fall_pct": 48.2,
+   "ten_session_loss_pct": -8.8,
+   "by_sleeve_pct": {
+    "stocks": -6.2,
+    "treasuries": 0.8,
+    "inflation": -5.8,
+    "credit": -33.3,
+    "commodities": -3.7
+   },
+   "IEF_pct": -0.9,
+   "GLD_pct": -7.0,
+   "SPY_pct": -26.4,
+   "dollar_pct": 12.0,
+   "spread_points": 2.26,
+   "dollar_in_ordinary_moves": 1.4,
+   "spread_in_ordinary_moves": 3.4,
+   "regimes_on": "none",
+   "gross_of_the_mix": 3.0,
+   "events": "lehman 2008-09-15"
+  },
+  {
+   "first": "2014-11-26",
+   "last": "2014-11-26",
+   "squeeze_days": 1,
+   "low": "2014-12-11",
+   "sessions_to_low": 10,
+   "rows_in_time": 4,
+   "fall_pct": 4.6,
+   "ten_session_loss_pct": -4.6,
+   "by_sleeve_pct": {
+    "stocks": -0.8,
+    "treasuries": 0.2,
+    "inflation": -0.4,
+    "credit": -2.3,
+    "commodities": -1.4
+   },
+   "IEF_pct": 0.5,
+   "GLD_pct": 2.2,
+   "SPY_pct": -1.7,
+   "dollar_pct": 2.2,
+   "spread_points": 0.06,
+   "dollar_in_ordinary_moves": 3.8,
+   "spread_in_ordinary_moves": 1.0,
+   "regimes_on": "low_vol",
+   "gross_of_the_mix": 3.8,
+   "events": "none on the list"
+  },
+  {
+   "first": "2018-01-26",
+   "last": "2018-01-29",
+   "squeeze_days": 2,
+   "low": "2018-02-09",
+   "sessions_to_low": 10,
+   "rows_in_time": 6,
+   "fall_pct": 11.4,
+   "ten_session_loss_pct": -11.4,
+   "by_sleeve_pct": {
+    "stocks": -3.8,
+    "treasuries": -1.0,
+    "inflation": -1.8,
+    "credit": -3.3,
+    "commodities": -1.6
+   },
+   "IEF_pct": -1.4,
+   "GLD_pct": -2.6,
+   "SPY_pct": -8.8,
+   "dollar_pct": 1.5,
+   "spread_points": 0.07,
+   "dollar_in_ordinary_moves": 1.8,
+   "spread_in_ordinary_moves": 1.4,
+   "regimes_on": "low_vol",
+   "gross_of_the_mix": 5.4,
+   "events": "volmageddon 2018-02-05"
+  },
+  {
+   "first": "2020-02-26",
+   "last": "2020-03-09",
+   "squeeze_days": 9,
+   "low": "2020-03-18",
+   "sessions_to_low": 15,
+   "rows_in_time": 12,
+   "fall_pct": 49.1,
+   "ten_session_loss_pct": -19.4,
+   "by_sleeve_pct": {
+    "stocks": -7.1,
+    "treasuries": 1.2,
+    "inflation": -8.5,
+    "credit": -25.7,
+    "commodities": -8.9
+   },
+   "IEF_pct": 0.4,
+   "GLD_pct": -8.7,
+   "SPY_pct": -23.0,
+   "dollar_pct": 5.6,
+   "spread_points": 1.61,
+   "dollar_in_ordinary_moves": 1.2,
+   "spread_in_ordinary_moves": 12.3,
+   "regimes_on": "qe_expanding, vol_spike",
+   "gross_of_the_mix": 4.7,
+   "events": "covid_peak 2020-02-19, covid_bottom 2020-03-23"
+  }
+ ],
+ "P8_redundancy": [
+  {
+   "gate": "pair",
+   "other": "VIX curve alone (IDEA-089)",
+   "other_on": 0.145,
+   "other_on_while_gate_is_out": 0.715,
+   "gate_out_while_other_is_on": 0.593,
+   "correlation": 0.599
+  },
+  {
+   "gate": "pair",
+   "other": "VIX above 30",
+   "other_on": 0.111,
+   "other_on_while_gate_is_out": 0.427,
+   "gate_out_while_other_is_on": 0.461,
+   "correlation": 0.371
+  },
+  {
+   "gate": "pair",
+   "other": "vol_spike",
+   "other_on": 0.08,
+   "other_on_while_gate_is_out": 0.417,
+   "gate_out_while_other_is_on": 0.624,
+   "correlation": 0.458
+  },
+  {
+   "gate": "pair",
+   "other": "real-yield gate (IDEA-092)",
+   "other_on": 0.181,
+   "other_on_while_gate_is_out": 0.241,
+   "gate_out_while_other_is_on": 0.16,
+   "correlation": 0.058
+  },
+  {
+   "gate": "pair",
+   "other": "more than half of the trend gates shut",
+   "other_on": 0.241,
+   "other_on_while_gate_is_out": 0.605,
+   "gate_out_while_other_is_on": 0.301,
+   "correlation": 0.314
+  },
+  {
+   "gate": "five",
+   "other": "VIX curve alone (IDEA-089)",
+   "other_on": 0.145,
+   "other_on_while_gate_is_out": 0.792,
+   "gate_out_while_other_is_on": 0.115,
+   "correlation": 0.27
+  },
+  {
+   "gate": "five",
+   "other": "VIX above 30",
+   "other_on": 0.111,
+   "other_on_while_gate_is_out": 0.792,
+   "gate_out_while_other_is_on": 0.15,
+   "correlation": 0.318
+  },
+  {
+   "gate": "five",
+   "other": "vol_spike",
+   "other_on": 0.08,
+   "other_on_while_gate_is_out": 0.708,
+   "gate_out_while_other_is_on": 0.186,
+   "correlation": 0.339
+  },
+  {
+   "gate": "five",
+   "other": "real-yield gate (IDEA-092)",
+   "other_on": 0.181,
+   "other_on_while_gate_is_out": 0.694,
+   "gate_out_while_other_is_on": 0.081,
+   "correlation": 0.196
+  },
+  {
+   "gate": "five",
+   "other": "more than half of the trend gates shut",
+   "other_on": 0.241,
+   "other_on_while_gate_is_out": 1.0,
+   "gate_out_while_other_is_on": 0.087,
+   "correlation": 0.26
+  },
+  {
+   "gate": "pair",
+   "other": "five signs",
+   "other_on": 0.021,
+   "other_on_while_gate_is_out": 0.146,
+   "gate_out_while_other_is_on": 0.833,
+   "correlation": 0.322
+  }
+ ],
+ "dollar_when_inverted": {
+  "inverted_share": 0.112,
+  "dollar_top_fifth_when_inverted": 0.414,
+  "dollar_top_fifth_otherwise": 0.195,
+  "dollar_median_reading_when_inverted": 0.726
+ },
+ "correlation_of_readings": {
+  "protection": {
+   "protection": 1.0,
+   "dollars": 0.2,
+   "credit": 0.35,
+   "fund_liquidity": 0.28,
+   "safe_assets": 0.05
+  },
+  "dollars": {
+   "protection": 0.2,
+   "dollars": 1.0,
+   "credit": 0.33,
+   "fund_liquidity": 0.17,
+   "safe_assets": 0.31
+  },
+  "credit": {
+   "protection": 0.35,
+   "dollars": 0.33,
+   "credit": 1.0,
+   "fund_liquidity": 0.26,
+   "safe_assets": 0.13
+  },
+  "fund_liquidity": {
+   "protection": 0.28,
+   "dollars": 0.17,
+   "credit": 0.26,
+   "fund_liquidity": 1.0,
+   "safe_assets": 0.08
+  },
+  "safe_assets": {
+   "protection": 0.05,
+   "dollars": 0.31,
+   "credit": 0.13,
+   "fund_liquidity": 0.08,
+   "safe_assets": 1.0
+  }
+ },
+ "correlation_of_indicators": {
+  "vix_curve": {
+   "vix_curve": 1.0,
+   "dollar": 0.21,
+   "bills": 0.03,
+   "baa": 0.31,
+   "credit_funds": 0.31,
+   "impact": 0.16,
+   "range_spread": 0.21,
+   "volume": 0.23,
+   "breadth": 0.25,
+   "failed_hedges": -0.21,
+   "tips": 0.13
+  },
+  "dollar": {
+   "vix_curve": 0.21,
+   "dollar": 1.0,
+   "bills": -0.08,
+   "baa": 0.19,
+   "credit_funds": 0.47,
+   "impact": 0.05,
+   "range_spread": 0.2,
+   "volume": 0.16,
+   "breadth": 0.56,
+   "failed_hedges": 0.03,
+   "tips": 0.38
+  },
+  "bills": {
+   "vix_curve": 0.03,
+   "dollar": -0.08,
+   "bills": 1.0,
+   "baa": 0.04,
+   "credit_funds": 0.02,
+   "impact": 0.01,
+   "range_spread": -0.01,
+   "volume": -0.02,
+   "breadth": -0.05,
+   "failed_hedges": -0.08,
+   "tips": -0.06
+  },
+  "baa": {
+   "vix_curve": 0.31,
+   "dollar": 0.19,
+   "bills": 0.04,
+   "baa": 1.0,
+   "credit_funds": 0.57,
+   "impact": 0.14,
+   "range_spread": 0.24,
+   "volume": 0.21,
+   "breadth": 0.17,
+   "failed_hedges": -0.21,
+   "tips": 0.08
+  },
+  "credit_funds": {
+   "vix_curve": 0.31,
+   "dollar": 0.47,
+   "bills": 0.02,
+   "baa": 0.57,
+   "credit_funds": 1.0,
+   "impact": 0.06,
+   "range_spread": 0.19,
+   "volume": 0.18,
+   "breadth": 0.48,
+   "failed_hedges": -0.1,
+   "tips": 0.2
+  },
+  "impact": {
+   "vix_curve": 0.16,
+   "dollar": 0.05,
+   "bills": 0.01,
+   "baa": 0.14,
+   "credit_funds": 0.06,
+   "impact": 1.0,
+   "range_spread": 0.29,
+   "volume": -0.06,
+   "breadth": 0.02,
+   "failed_hedges": -0.06,
+   "tips": 0.12
+  },
+  "range_spread": {
+   "vix_curve": 0.21,
+   "dollar": 0.2,
+   "bills": -0.01,
+   "baa": 0.24,
+   "credit_funds": 0.19,
+   "impact": 0.29,
+   "range_spread": 1.0,
+   "volume": 0.35,
+   "breadth": 0.19,
+   "failed_hedges": -0.16,
+   "tips": 0.15
+  },
+  "volume": {
+   "vix_curve": 0.23,
+   "dollar": 0.16,
+   "bills": -0.02,
+   "baa": 0.21,
+   "credit_funds": 0.18,
+   "impact": -0.06,
+   "range_spread": 0.35,
+   "volume": 1.0,
+   "breadth": 0.27,
+   "failed_hedges": -0.13,
+   "tips": 0.1
+  },
+  "breadth": {
+   "vix_curve": 0.25,
+   "dollar": 0.56,
+   "bills": -0.05,
+   "baa": 0.17,
+   "credit_funds": 0.48,
+   "impact": 0.02,
+   "range_spread": 0.19,
+   "volume": 0.27,
+   "breadth": 1.0,
+   "failed_hedges": 0.17,
+   "tips": 0.5
+  },
+  "failed_hedges": {
+   "vix_curve": -0.21,
+   "dollar": 0.03,
+   "bills": -0.08,
+   "baa": -0.21,
+   "credit_funds": -0.1,
+   "impact": -0.06,
+   "range_spread": -0.16,
+   "volume": -0.13,
+   "breadth": 0.17,
+   "failed_hedges": 1.0,
+   "tips": 0.12
+  },
+  "tips": {
+   "vix_curve": 0.13,
+   "dollar": 0.38,
+   "bills": -0.06,
+   "baa": 0.08,
+   "credit_funds": 0.2,
+   "impact": 0.12,
+   "range_spread": 0.15,
+   "volume": 0.1,
+   "breadth": 0.5,
+   "failed_hedges": 0.12,
+   "tips": 1.0
+  }
+ },
+ "post_hoc": {
+  "what_the_dollar_removes": {
+   "VIX curve, two closes out, five calm closes back (IDEA-089)": {
+    "alarms": 31.0,
+    "a_year": 2.285,
+    "median_sessions": 10.0,
+    "share_out": 0.145
+   },
+   "VIX curve, one close out, the pair's buy-back": {
+    "alarms": 65.0,
+    "a_year": 4.79,
+    "median_sessions": 7.0,
+    "share_out": 0.197
+   },
+   "the same and a strong dollar = the owner's pair": {
+    "alarms": 28.0,
+    "a_year": 2.064,
+    "median_sessions": 13.0,
+    "share_out": 0.12
+   },
+   "VIX curve, two closes out, the pair's buy-back": {
+    "alarms": 40.0,
+    "a_year": 2.948,
+    "median_sessions": 8.0,
+    "share_out": 0.143
+   },
+   "the same and a strong dollar on both closes": {
+    "alarms": 17.0,
+    "a_year": 1.253,
+    "median_sessions": 16.0,
+    "share_out": 0.085
+   }
+  },
+  "what_the_books_lost": [
+   {
+    "first": "2008-09-02",
+    "low": "2008-10-28",
+    "core_pct": null,
+    "trend_pct": -1.0
+   },
+   {
+    "first": "2014-11-26",
+    "low": "2014-12-11",
+    "core_pct": -0.8,
+    "trend_pct": -0.3
+   },
+   {
+    "first": "2018-01-26",
+    "low": "2018-02-09",
+    "core_pct": -2.1,
+    "trend_pct": -2.4
+   },
+   {
+    "first": "2020-02-26",
+    "low": "2020-03-18",
+    "core_pct": -9.7,
+    "trend_pct": -5.8
+   }
+  ],
+  "ordinary_risk_of_the_sleeves": {
+   "stocks": 3.66,
+   "treasuries": 3.51,
+   "inflation": 3.58,
+   "credit": 4.13,
+   "commodities": 3.67
+  },
+  "trend_book_by_sleeve": [
+   {
+    "first": "2008-09-02",
+    "low": "2008-10-28",
+    "book_pct": -0.95,
+    "lost_pct": {
+     "equity": -0.06,
+     "rates": 0.38,
+     "inflation": -0.44,
+     "credit": -0.68,
+     "commodity": -0.05,
+     "cash and costs": -0.11
+    },
+    "held_pct": {
+     "equity": 0.8,
+     "rates": 33.7,
+     "inflation": 14.5,
+     "credit": 9.3,
+     "commodity": 0.0
+    },
+    "largest_pct": {
+     "EMB": -0.55,
+     "TIP": -0.44,
+     "LQD": -0.12,
+     "BIL": -0.07
+    }
+   },
+   {
+    "first": "2014-11-26",
+    "low": "2014-12-11",
+    "book_pct": -0.31,
+    "lost_pct": {
+     "equity": -0.07,
+     "rates": 0.09,
+     "inflation": -0.0,
+     "credit": -0.32,
+     "commodity": 0.0,
+     "cash and costs": -0.01
+    },
+    "held_pct": {
+     "equity": 2.2,
+     "rates": 25.1,
+     "inflation": 1.4,
+     "credit": 16.5,
+     "commodity": 0.0
+    },
+    "largest_pct": {
+     "EMB": -0.25,
+     "HYG": -0.05,
+     "SPY": -0.05,
+     "LQD": -0.03
+    }
+   },
+   {
+    "first": "2018-01-26",
+    "low": "2018-02-09",
+    "book_pct": -2.45,
+    "lost_pct": {
+     "equity": -1.64,
+     "rates": -0.01,
+     "inflation": -0.05,
+     "credit": -0.36,
+     "commodity": -0.39,
+     "cash and costs": -0.01
+    },
+    "held_pct": {
+     "equity": 19.0,
+     "rates": 1.1,
+     "inflation": 12.6,
+     "credit": 21.5,
+     "commodity": 4.4
+    },
+    "largest_pct": {
+     "SPY": -0.44,
+     "EFA": -0.41,
+     "EWJ": -0.29,
+     "EEM": -0.26
+    }
+   },
+   {
+    "first": "2020-02-26",
+    "low": "2020-03-18",
+    "book_pct": -6.07,
+    "lost_pct": {
+     "equity": -0.4,
+     "rates": 0.17,
+     "inflation": -2.11,
+     "credit": -3.4,
+     "commodity": -0.36,
+     "cash and costs": 0.02
+    },
+    "held_pct": {
+     "equity": 7.9,
+     "rates": 32.6,
+     "inflation": 22.9,
+     "credit": 23.1,
+     "commodity": 4.3
+    },
+    "largest_pct": {
+     "TIP": -2.11,
+     "EMB": -1.63,
+     "LQD": -1.37,
+     "HYG": -0.4
+    }
+   }
+  ],
+  "trend_gates_march_2020": {
+   "SPY": {
+    "gate_at_decision": 0.16,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -23.3
+   },
+   "IWM": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -34.3
+   },
+   "EFA": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -27.2
+   },
+   "EEM": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -26.2
+   },
+   "EWJ": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -18.0
+   },
+   "SHY": {
+    "gate_at_decision": 0.96,
+    "under_half_on": null,
+    "fallen_by_then_pct": null,
+    "fallen_at_the_low_pct": -0.6
+   },
+   "IEF": {
+    "gate_at_decision": 0.91,
+    "under_half_on": null,
+    "fallen_by_then_pct": null,
+    "fallen_at_the_low_pct": -4.7
+   },
+   "TLT": {
+    "gate_at_decision": 0.89,
+    "under_half_on": "2020-03-18",
+    "fallen_by_then_pct": -15.7,
+    "fallen_at_the_low_pct": -15.7
+   },
+   "TIP": {
+    "gate_at_decision": 0.93,
+    "under_half_on": "2020-03-11",
+    "fallen_by_then_pct": -7.0,
+    "fallen_at_the_low_pct": -11.2
+   },
+   "LQD": {
+    "gate_at_decision": 0.92,
+    "under_half_on": "2020-03-11",
+    "fallen_by_then_pct": -7.8,
+    "fallen_at_the_low_pct": -17.7
+   },
+   "HYG": {
+    "gate_at_decision": 0.28,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -16.2
+   },
+   "EMB": {
+    "gate_at_decision": 0.6,
+    "under_half_on": "2020-03-09",
+    "fallen_by_then_pct": -9.3,
+    "fallen_at_the_low_pct": -26.5
+   },
+   "GLD": {
+    "gate_at_decision": 0.79,
+    "under_half_on": "2020-03-13",
+    "fallen_by_then_pct": -9.2,
+    "fallen_at_the_low_pct": -10.8
+   },
+   "SLV": {
+    "gate_at_decision": 0.12,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -31.2
+   },
+   "USO": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -52.5
+   },
+   "CPER": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -17.4
+   },
+   "DBA": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -11.7
+   },
+   "GSG": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -31.4
+   }
+  },
+  "trend_book_deepest_falls": [
+   {
+    "peak": "2020-03-06",
+    "trough": "2020-03-18",
+    "depth_pct": -7.03
+   },
+   {
+    "peak": "2006-05-10",
+    "trough": "2006-06-14",
+    "depth_pct": -2.67
+   },
+   {
+    "peak": "2013-05-02",
+    "trough": "2016-03-15",
+    "depth_pct": -2.6
+   }
+  ],
+  "how_long_accidents_last": {
+   "accidental_squeezes": 3782,
+   "median_days": 2.0,
+   "share_with_1_or_2_days": 0.705,
+   "share_with_9_or_more_days": 0.015,
+   "share_of_14_year_histories_with_one_of_9_or_more": 0.054,
+   "longest": 16
+  }
+ }
+}

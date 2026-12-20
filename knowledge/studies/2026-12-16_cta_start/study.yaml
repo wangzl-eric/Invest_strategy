@@ -1,0 +1,21 @@
+id: 2026-12-16_cta_start
+date: 2026-12-16
+title: "CTA line, step 1: futures data inventory"
+question: "Which signed-off futures data can a managed-futures (trend plus carry) book use, and what is missing?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: CME settle chains (cme, cme_ext, cme_fx)
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: ICE daily bars
+    dataset: databento/futures_bars/ice/1d
+    check: signed-off
+  - name: pysystemtrade adjusted and multiple prices
+    dataset: pysystemtrade/futures_chain/pst/native
+    check: signed-off
+    note: coverage dates and config only; no price analysed
+report: data_inventory.md
+ideas: [IDEA-102]
+verdict: "45 CME roots 2010-2021 and 252 pysystemtrade instruments to 2024-03; no live futures source after 2026-10; no pysystemtrade reader; costs known for CME only"
+next_step: "IDEA-102 EDA plan committed; the run waits for the lead"

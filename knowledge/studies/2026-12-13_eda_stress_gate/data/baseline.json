@@ -1,0 +1,298 @@
+{
+ "window": [
+  "2005-09-01",
+  "2025-03-25"
+ ],
+ "days": 4921,
+ "recorded": {
+  "Base book": {
+   "sharpe": 0.52,
+   "excess_a_year": 0.0129,
+   "cagr": 0.0288,
+   "vol": 0.0248,
+   "max_drawdown": -0.0703,
+   "max_drawdown_on": "2020-03-18",
+   "calmar": 0.41,
+   "spy_beta": 0.02,
+   "worst_day": -0.0166,
+   "skew_monthly": 0.24
+  },
+  "60/40": {
+   "sharpe": 0.6,
+   "excess_a_year": 0.0646,
+   "cagr": 0.0774,
+   "vol": 0.1076,
+   "max_drawdown": -0.3262,
+   "max_drawdown_on": "2009-03-09",
+   "calmar": 0.24,
+   "spy_beta": 0.54,
+   "worst_day": -0.0552,
+   "skew_monthly": -0.61
+  },
+  "SPY": {
+   "sharpe": 0.53,
+   "excess_a_year": 0.101,
+   "cagr": 0.1032,
+   "vol": 0.1923,
+   "max_drawdown": -0.552,
+   "max_drawdown_on": "2009-03-09",
+   "calmar": 0.19,
+   "spy_beta": 1.0,
+   "worst_day": -0.1094,
+   "skew_monthly": -0.59
+  }
+ },
+ "vol10": {
+  "Base book": {
+   "k": 4.03,
+   "sharpe": 0.52,
+   "excess_a_year": 0.0519,
+   "cagr": 0.0647,
+   "vol": 0.1,
+   "max_drawdown": -0.2594,
+   "max_drawdown_on": "2020-03-18",
+   "calmar": 0.25,
+   "spy_beta": 0.07,
+   "worst_day": -0.0668,
+   "skew_monthly": 0.18
+  },
+  "60/40": {
+   "k": 0.93,
+   "sharpe": 0.6,
+   "excess_a_year": 0.0601,
+   "cagr": 0.0734,
+   "vol": 0.1,
+   "max_drawdown": -0.3051,
+   "max_drawdown_on": "2009-03-09",
+   "calmar": 0.24,
+   "spy_beta": 0.5,
+   "worst_day": -0.0513,
+   "skew_monthly": -0.62
+  },
+  "SPY": {
+   "k": 0.52,
+   "sharpe": 0.53,
+   "excess_a_year": 0.0525,
+   "cagr": 0.0653,
+   "vol": 0.1,
+   "max_drawdown": -0.3172,
+   "max_drawdown_on": "2009-03-09",
+   "calmar": 0.21,
+   "spy_beta": 0.52,
+   "worst_day": -0.0569,
+   "skew_monthly": -0.58
+  }
+ },
+ "dd10": {
+  "Base book": {
+   "k": 1.44,
+   "sharpe": 0.52,
+   "excess_a_year": 0.0186,
+   "cagr": 0.0343,
+   "vol": 0.0358,
+   "max_drawdown": -0.1,
+   "max_drawdown_on": "2020-03-18",
+   "calmar": 0.34,
+   "spy_beta": 0.02,
+   "worst_day": -0.0239,
+   "skew_monthly": 0.21
+  },
+  "60/40": {
+   "k": 0.3,
+   "sharpe": 0.6,
+   "excess_a_year": 0.0195,
+   "cagr": 0.0353,
+   "vol": 0.0324,
+   "max_drawdown": -0.1,
+   "max_drawdown_on": "2009-03-09",
+   "calmar": 0.35,
+   "spy_beta": 0.16,
+   "worst_day": -0.0166,
+   "skew_monthly": -0.61
+  },
+  "SPY": {
+   "k": 0.17,
+   "sharpe": 0.53,
+   "excess_a_year": 0.0173,
+   "cagr": 0.0331,
+   "vol": 0.0329,
+   "max_drawdown": -0.1,
+   "max_drawdown_on": "2009-03-09",
+   "calmar": 0.33,
+   "spy_beta": 0.17,
+   "worst_day": -0.0187,
+   "skew_monthly": -0.59
+  }
+ },
+ "by_period": {
+  "to 2021-12-31": {
+   "Base book": 0.64,
+   "60/40": 0.73,
+   "SPY": 0.57
+  },
+  "from 2022-01-01": {
+   "Base book": -0.12,
+   "60/40": -0.0,
+   "SPY": 0.28
+  }
+ },
+ "crash_legs": [
+  {
+   "peak": "2007-10-09",
+   "trough": "2009-03-09",
+   "Base book": 0.0604,
+   "60/40": -0.326,
+   "SPY": -0.552
+  },
+  {
+   "peak": "2015-07-20",
+   "trough": "2016-02-11",
+   "Base book": -0.0029,
+   "60/40": -0.0506,
+   "SPY": -0.1301
+  },
+  {
+   "peak": "2018-01-26",
+   "trough": "2018-02-08",
+   "Base book": -0.0245,
+   "60/40": -0.0657,
+   "SPY": -0.101
+  },
+  {
+   "peak": "2018-09-20",
+   "trough": "2018-12-24",
+   "Base book": -0.0018,
+   "60/40": -0.1055,
+   "SPY": -0.1934
+  },
+  {
+   "peak": "2020-02-19",
+   "trough": "2020-03-23",
+   "Base book": -0.0271,
+   "60/40": -0.1888,
+   "SPY": -0.337
+  },
+  {
+   "peak": "2022-01-03",
+   "trough": "2022-10-12",
+   "Base book": 0.0026,
+   "60/40": -0.2078,
+   "SPY": -0.245
+  },
+  {
+   "peak": "2025-02-19",
+   "trough": "2025-03-13",
+   "Base book": -0.0037,
+   "60/40": -0.0523,
+   "SPY": -0.1004
+  }
+ ],
+ "worst_stretches": [
+  {
+   "peak": "2020-03-06",
+   "trough": "2020-03-18",
+   "fall": -0.0703,
+   "four_funds": -0.0628,
+   "worst_other": "Treasuries",
+   "worst_other_part": -0.0079,
+   "sessions": 8,
+   "gate_out": 8,
+   "alarms": []
+  },
+  {
+   "peak": "2006-05-10",
+   "trough": "2006-06-14",
+   "fall": -0.0267,
+   "four_funds": 0.0,
+   "worst_other": "commodities",
+   "worst_other_part": -0.0176,
+   "sessions": 24,
+   "gate_out": null,
+   "alarms": []
+  },
+  {
+   "peak": "2013-05-02",
+   "trough": "2016-03-15",
+   "fall": -0.026,
+   "four_funds": -0.0156,
+   "worst_other": "commodities",
+   "worst_other_part": -0.0063,
+   "sessions": 722,
+   "gate_out": 74,
+   "alarms": [
+    "2013-10-09",
+    "2014-01-28",
+    "2014-08-04",
+    "2014-10-13",
+    "2015-01-16",
+    "2015-07-10",
+    "2015-08-24",
+    "2015-09-30",
+    "2016-01-11"
+   ]
+  },
+  {
+   "peak": "2018-01-26",
+   "trough": "2018-02-08",
+   "fall": -0.0245,
+   "four_funds": -0.0038,
+   "worst_other": "equities",
+   "worst_other_part": -0.0184,
+   "sessions": 9,
+   "gate_out": 3,
+   "alarms": [
+    "2018-02-06"
+   ]
+  },
+  {
+   "peak": "2008-07-03",
+   "trough": "2009-05-04",
+   "fall": -0.0242,
+   "four_funds": -0.0193,
+   "worst_other": "commodities",
+   "worst_other_part": -0.0114,
+   "sessions": 209,
+   "gate_out": 136,
+   "alarms": [
+    "2008-07-07",
+    "2008-09-15",
+    "2009-02-03"
+   ]
+  },
+  {
+   "peak": "2010-11-04",
+   "trough": "2010-11-16",
+   "fall": -0.0206,
+   "four_funds": -0.0145,
+   "worst_other": "equities",
+   "worst_other_part": -0.0031,
+   "sessions": 8,
+   "gate_out": 0,
+   "alarms": []
+  },
+  {
+   "peak": "2024-09-27",
+   "trough": "2024-11-15",
+   "fall": -0.0204,
+   "four_funds": -0.0085,
+   "worst_other": "Treasuries",
+   "worst_other_part": -0.0062,
+   "sessions": 35,
+   "gate_out": 5,
+   "alarms": [
+    "2024-11-06"
+   ]
+  },
+  {
+   "peak": "2019-09-04",
+   "trough": "2019-09-13",
+   "fall": -0.02,
+   "four_funds": -0.0092,
+   "worst_other": "Treasuries",
+   "worst_other_part": -0.0093,
+   "sessions": 7,
+   "gate_out": 0,
+   "alarms": []
+  }
+ ]
+}

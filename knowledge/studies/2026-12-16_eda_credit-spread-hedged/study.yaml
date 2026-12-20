@@ -1,0 +1,23 @@
+id: 2026-12-16_eda_credit-spread-hedged
+date: 2026-12-16
+title: "EDA: IDEA-100 duration-hedged credit spread premium (replaces the DURATION module in R1)"
+question: "Does the IDEA-100 mechanism hold up in the data, link by link?"
+status: active
+kind: eda
+card: IDEA-100
+data_cutoff: 2025-09-30
+inputs:
+  - name: LQD, HYG, IEF, SPY daily bars (total return)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DTB3, BAMLC0A0CM, BAMLH0A0HYM2, BAA10Y (point in time)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: CME ZN settle chain (futures hedge check)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+    note: nothing after 2021-12-31 is read for any purpose (training sandbox, DX136)
+report: eda.md
+ideas: [IDEA-100]
+verdict: "EDA recommends spec (plan §5 rule); lead 2026-12-19: spec held for power (HC Sharpe 0.15, t 0.65; P(t >= 2) about 7% at the observed Sharpe, under the 10% pre-trial line, DX130; R1 swap gain 0.11 vs the ladder line 0.31)"
+next_step: "IDEA-100 closed by the lead 2026-12-19 (DX54, G170): premium real, too small for the holdout; book gain a third of the ladder line"

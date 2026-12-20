@@ -1,3 +1,4 @@
+# 2026-12-13: G111 (researcher drawdown-leaders): the stored ES realised vol counted 21 rows, not 21 sessions (IV-KI-1). Corrected, 5 of 380 recorded numbers move and no check changes its status. See ../2026-12-13_futures_session_dates/README.md
 id: 2026-12-08_eda_idea080_treasury_vrp
 date: 2026-12-08
 title: "EDA: IDEA-080 Treasury variance risk premium on OZB options"

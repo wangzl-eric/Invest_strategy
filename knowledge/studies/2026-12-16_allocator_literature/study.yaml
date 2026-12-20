@@ -1,0 +1,26 @@
+# 2026-12-16: created by researcher ml-lit-basis (lead goal G140, owner by voice 2026-12-16).
+id: 2026-12-16_allocator_literature
+date: 2026-12-16
+title: "Allocator literature: how to decide how much to listen to each signal"
+question: >-
+  How do academia and industry build the allocator that combines 5-10 economic signals, and does any dynamic
+  "when to listen" rule beat a static equal-risk mix out of sample after costs?
+status: complete
+kind: literature
+data_cutoff: 2025-09-30
+inputs:
+  - name: books (owner's PDFs, pages cited) and papers (read on the web, section cited) listed in reading_list.md
+    source: reading_list.md
+    check: spot-checked
+    note: no market data; one check on made-up numbers (lw_target_check.py)
+report: allocator_review.html
+ideas: []
+verdict: >-
+  Static and risk-based. No checked source shows a return-timing allocator that reliably beats a static equal-risk mix
+  out of sample after costs (Ilmanen et al. 2021: Sharpe 1.48 to 1.51, break-even 1.8 bp; Cederburg et al. 2020: real-time
+  mix worse in 72 of 103). Volatility targeting helps equities and credit only. With 16.3 years, a paired Sharpe gain
+  needs about 0.2 to show in train and about 0.45 in the holdout.
+next_step: >-
+  When G141's signals exist: rung 0 (rebuild the recorded base book and candidate from the blocks on train, Sharpe style
+  regression), then a committed plan for rungs 1-4 with a fixed promotion rule, nested walk-forward on train and a
+  placebo per dynamic rung; a small build goal for combine.ic_weighted shrinkage and Ledoit-Wolf on the correlation matrix.

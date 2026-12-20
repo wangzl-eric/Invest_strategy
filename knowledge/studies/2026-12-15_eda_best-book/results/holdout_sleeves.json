@@ -1,0 +1,36 @@
+{
+ "sleeves": {
+  "equity": [
+   "SPY",
+   "IWM",
+   "EFA",
+   "EEM",
+   "EWJ"
+  ],
+  "rates": [
+   "SHY",
+   "IEF",
+   "TLT"
+  ],
+  "inflation": [
+   "TIP"
+  ],
+  "credit": [
+   "LQD",
+   "HYG",
+   "EMB"
+  ],
+  "commodity": [
+   "GLD",
+   "SLV",
+   "USO",
+   "CPER",
+   "DBA",
+   "GSG"
+  ]
+ },
+ "cash": [
+  "SGOV",
+  "BIL"
+ ]
+}

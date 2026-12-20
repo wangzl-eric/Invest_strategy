@@ -182,6 +182,9 @@ def default_futures_loader(roots: List[str], start: str, end: str) -> pd.DataFra
     Each column is ``(1 + r).cumprod()`` of the daily return of the contract held
     overnight (``futures.returns.continuous_returns``) — never a back-adjusted level —
     starting at 1.0 on the root's first settle and flat on a session it did not settle.
+    The index is the trading session, not the settle's publication day (G111): one row a
+    session, so a fill at settle *t+1* is the next session's settle and an ETF input joins
+    on its own date.
     The review reads the CME continuous series only (no EIA splice): the replay needs the
     contract held each day, which the EIA nearby history does not name.
     ``attrs["futures"]`` holds the ``ContinuousSeries`` per root for the replay.
@@ -200,9 +203,11 @@ def default_futures_loader(roots: List[str], start: str, end: str) -> pd.DataFra
 def futures_returns_index(
     series: Dict[str, Any], verification: Optional[List[str]] = None
 ) -> pd.DataFrame:
-    """``date x root`` returns index of ``{root: ContinuousSeries}`` (see the loader)."""
+    """``session x root`` returns index of ``{root: ContinuousSeries}`` (see the loader)."""
+    from alpha_research.quant_data.futures.continuous import by_session
     from alpha_research.quant_data.futures.returns import continuous_returns
 
+    series = {root: by_session(cs) for root, cs in series.items()}
     cols = {}
     for root, cs in series.items():
         ret = continuous_returns(cs)
@@ -215,7 +220,7 @@ def futures_returns_index(
     }
     wide.attrs = shared_attrs(
         {
-            "futures": dict(series),
+            "futures": series,
             "inception": inception,
             "verification": list(verification or []),
         }
@@ -326,6 +331,7 @@ def _stats_battery(
     sharpe: float,
     *,
     n_trials_effective: Optional[int] = None,
+    config: Optional[FactoryConfig] = None,
 ) -> Dict[str, Any]:
     # DSR/MinBTL deflate by the *effective* trial count from the ledger
     # (across spec versions and researchers); the manifest value is only a
@@ -338,7 +344,15 @@ def _stats_battery(
         ci_low, _, ci_high = sharpe_confidence_interval(arr)
     except Exception:
         ci_low, ci_high = float("nan"), float("nan")
-    min_len = int(minimum_backtest_length(sharpe, n_trials=n_trials))
+    # The length gate's confidence: 95% for every book under rule sets 1 and 2, the evidence
+    # tier's own DSR level under a set that says so (G124, DX131).
+    config = config or load_factory_config()
+    rules = config.review_rules(int(getattr(manifest, "gate_rules", 1) or 1))
+    by_tier = rules.min_length_confidence == "evidence_tier"
+    confidence = config.min_dsr(manifest.evidence_tier) if by_tier else 0.95
+    min_len = int(
+        minimum_backtest_length(sharpe, n_trials=n_trials, confidence=confidence)
+    )
 
     # Walk-forward consistency via expanding-window out-of-sample windows.
     # Reserve an initial in-sample anchor (lookback-starved early bars are not
@@ -412,6 +426,7 @@ def _stats_battery(
         "n_trials_effective": n_trials,
         "sharpe_ci_95": [float(ci_low), float(ci_high)],
         "min_backtest_length_days": min_len,
+        **({"min_backtest_length_confidence": confidence} if by_tier else {}),
         "n_days": int(len(returns)),
         "minbtl_satisfied": bool(len(returns) >= min_len),
         "walkforward_segments": segments,
@@ -668,6 +683,13 @@ def _evaluate_gates(
         "threshold": battery["min_backtest_length_days"],
         "passed": battery["minbtl_satisfied"],
     }
+    if (
+        "min_backtest_length_confidence" in battery
+    ):  # a set that reads it by tier (G124)
+        gates["minbtl"].update(
+            confidence=battery["min_backtest_length_confidence"],
+            evidence_tier=manifest.evidence_tier,
+        )
 
     # Cost survival: Sharpe must stay positive at the survival multiplier.
     survival_rows = [
@@ -1183,8 +1205,9 @@ def _verdict_markdown(
     for name, g in gate_result["gates"].items():
         value = g["value"]
         value_s = f"{value:.3f}" if isinstance(value, float) else str(value)
+        at = f" (at {g['confidence']:.0%} confidence)" if "confidence" in g else ""
         lines.append(
-            f"| {name} | {value_s} | {g['threshold']} | "
+            f"| {name} | {value_s} | {g['threshold']}{at} | "
             f"{'✅' if g['passed'] else '❌'} |"
         )
     kills = gate_result.get("kills") or {}
@@ -1692,6 +1715,7 @@ def run_review(
         manifest,
         primary.metrics["sharpe_ratio"],
         n_trials_effective=trial["n_trials_effective"],
+        config=config,
     )
     timer.lap("battery")
     cost_rows = _cost_sensitivity(

@@ -490,6 +490,8 @@ def test_control_table_decides_pass_from_the_line(built, tmp_path):
 
 
 def test_cross_run_table_puts_labels_side_by_side(tmp_path):
+    pytest.importorskip("quantstats")
+    pytest.importorskip("plotly")
     folder = synthetic.make(tmp_path / "two", days=420, labels=("label_a", "label_b"))
     done = pg.build(folder, normal_paths=20)
     text = _page_text(done.path)

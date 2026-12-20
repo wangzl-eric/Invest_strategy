@@ -1,0 +1,967 @@
+{
+ "read_to": "2021-12-31",
+ "markets": [
+  "US",
+  "DE",
+  "GB",
+  "JP"
+ ],
+ "same_code": {
+  "pooled": {
+   "state1": {
+    "slope_pct": 0.383,
+    "t": 1.88,
+    "n": 1364
+   },
+   "state0": {
+    "slope_pct": -0.097,
+    "t": -0.56,
+    "n": 874
+   }
+  },
+  "US_DE_GB": {
+   "state1": {
+    "slope_pct": 0.383,
+    "t": 1.88,
+    "n": 1364
+   },
+   "state0": {
+    "slope_pct": -0.111,
+    "t": -0.57,
+    "n": 711
+   }
+  },
+  "US": {
+   "state1": {
+    "slope_pct": 0.482,
+    "t": 1.56,
+    "n": 408,
+    "mean_next3_after_down_pct": -0.08,
+    "mean_next3_after_up_pct": 0.89
+   },
+   "state0": {
+    "slope_pct": -0.044,
+    "t": -0.15,
+    "n": 261
+   }
+  },
+  "DE": {
+   "state1": {
+    "slope_pct": 0.665,
+    "t": 2.54,
+    "n": 440,
+    "mean_next3_after_down_pct": -0.34,
+    "mean_next3_after_up_pct": 0.99
+   },
+   "state0": {
+    "slope_pct": -0.121,
+    "t": -0.45,
+    "n": 263
+   }
+  },
+  "GB": {
+   "state1": {
+    "slope_pct": 0.078,
+    "t": 0.27,
+    "n": 516,
+    "mean_next3_after_down_pct": 0.04,
+    "mean_next3_after_up_pct": 0.19
+   },
+   "state0": {
+    "slope_pct": -0.198,
+    "t": -0.62,
+    "n": 187
+   }
+  },
+  "JP": {
+   "state1": {
+    "slope_pct": null,
+    "t": null,
+    "n": 0,
+    "mean_next3_after_down_pct": null,
+    "mean_next3_after_up_pct": null
+   },
+   "state0": {
+    "slope_pct": -0.014,
+    "t": -0.11,
+    "n": 163
+   }
+  }
+ },
+ "power": {
+  "se_p7_1_pct": 0.219,
+  "se_p7_2_pct": 0.206,
+  "slope_needed_for_t_1_65_pct": 0.361,
+  "seen_slope_pct": 0.383,
+  "found_over_seen": 0.59,
+  "chance_t_ge_1_65": {
+   "if_seen_size": 0.54,
+   "if_half": 0.22,
+   "if_found_size": 0.27,
+   "if_zero": 0.05
+  },
+  "chance_t_ge_1_0": {
+   "if_seen_size": 0.77,
+   "if_zero": 0.16
+  },
+  "data_multiple_for_even_chance_if_found_size": 2.6,
+  "gap_between_states": {
+   "slope_pct": 0.404,
+   "t_if_independent": 1.34
+  }
+ },
+ "cases": [
+  {
+   "market": "US",
+   "start": "1966-04",
+   "end": "1966-04",
+   "months": 1,
+   "sleeve_pct": -0.6,
+   "trend_at_start_pct": -6.1
+  },
+  {
+   "market": "US",
+   "start": "1966-10",
+   "end": "1967-01",
+   "months": 4,
+   "sleeve_pct": 3.9,
+   "trend_at_start_pct": -8.4
+  },
+  {
+   "market": "US",
+   "start": "1967-07",
+   "end": "1967-09",
+   "months": 3,
+   "sleeve_pct": -0.5,
+   "trend_at_start_pct": -0.0
+  },
+  {
+   "market": "US",
+   "start": "1967-11",
+   "end": "1968-11",
+   "months": 13,
+   "sleeve_pct": -0.8,
+   "trend_at_start_pct": -1.9
+  },
+  {
+   "market": "US",
+   "start": "1969-01",
+   "end": "1970-10",
+   "months": 22,
+   "sleeve_pct": -7.8,
+   "trend_at_start_pct": -0.1
+  },
+  {
+   "market": "US",
+   "start": "1970-12",
+   "end": "1970-12",
+   "months": 1,
+   "sleeve_pct": 0.0,
+   "trend_at_start_pct": -2.3
+  },
+  {
+   "market": "US",
+   "start": "1972-05",
+   "end": "1972-05",
+   "months": 1,
+   "sleeve_pct": 0.9,
+   "trend_at_start_pct": -2.7
+  },
+  {
+   "market": "US",
+   "start": "1972-11",
+   "end": "1975-05",
+   "months": 31,
+   "sleeve_pct": -10.6,
+   "trend_at_start_pct": -1.9
+  },
+  {
+   "market": "US",
+   "start": "1975-07",
+   "end": "1975-09",
+   "months": 3,
+   "sleeve_pct": -3.0,
+   "trend_at_start_pct": -3.0
+  },
+  {
+   "market": "US",
+   "start": "1975-11",
+   "end": "1975-11",
+   "months": 1,
+   "sleeve_pct": -1.4,
+   "trend_at_start_pct": -2.3
+  },
+  {
+   "market": "US",
+   "start": "1976-01",
+   "end": "1976-02",
+   "months": 2,
+   "sleeve_pct": 0.4,
+   "trend_at_start_pct": -1.7
+  },
+  {
+   "market": "US",
+   "start": "1976-04",
+   "end": "1976-04",
+   "months": 1,
+   "sleeve_pct": 0.1,
+   "trend_at_start_pct": -0.0
+  },
+  {
+   "market": "US",
+   "start": "1978-01",
+   "end": "1982-05",
+   "months": 53,
+   "sleeve_pct": -32.7,
+   "trend_at_start_pct": -1.7
+  },
+  {
+   "market": "US",
+   "start": "1982-07",
+   "end": "1982-08",
+   "months": 2,
+   "sleeve_pct": 9.5,
+   "trend_at_start_pct": -1.5
+  },
+  {
+   "market": "US",
+   "start": "1983-12",
+   "end": "1984-11",
+   "months": 12,
+   "sleeve_pct": 2.7,
+   "trend_at_start_pct": -4.2
+  },
+  {
+   "market": "US",
+   "start": "1987-06",
+   "end": "1988-09",
+   "months": 16,
+   "sleeve_pct": 0.3,
+   "trend_at_start_pct": -4.6
+  },
+  {
+   "market": "US",
+   "start": "1989-02",
+   "end": "1989-05",
+   "months": 4,
+   "sleeve_pct": 2.8,
+   "trend_at_start_pct": -0.2
+  },
+  {
+   "market": "US",
+   "start": "1990-06",
+   "end": "1990-06",
+   "months": 1,
+   "sleeve_pct": 1.2,
+   "trend_at_start_pct": -0.1
+  },
+  {
+   "market": "US",
+   "start": "1990-08",
+   "end": "1991-02",
+   "months": 7,
+   "sleeve_pct": 3.0,
+   "trend_at_start_pct": -2.0
+  },
+  {
+   "market": "US",
+   "start": "1994-05",
+   "end": "1995-05",
+   "months": 13,
+   "sleeve_pct": 7.8,
+   "trend_at_start_pct": -3.0
+  },
+  {
+   "market": "US",
+   "start": "1996-07",
+   "end": "1997-05",
+   "months": 11,
+   "sleeve_pct": 1.6,
+   "trend_at_start_pct": -3.5
+  },
+  {
+   "market": "US",
+   "start": "1999-07",
+   "end": "2000-09",
+   "months": 15,
+   "sleeve_pct": 0.6,
+   "trend_at_start_pct": -0.5
+  },
+  {
+   "market": "DE",
+   "start": "1963-05",
+   "end": "1963-06",
+   "months": 2,
+   "sleeve_pct": -0.3,
+   "trend_at_start_pct": -0.6
+  },
+  {
+   "market": "DE",
+   "start": "1964-11",
+   "end": "1967-01",
+   "months": 27,
+   "sleeve_pct": -4.4,
+   "trend_at_start_pct": -0.1
+  },
+  {
+   "market": "DE",
+   "start": "1969-09",
+   "end": "1971-04",
+   "months": 20,
+   "sleeve_pct": -8.1,
+   "trend_at_start_pct": -1.5
+  },
+  {
+   "market": "DE",
+   "start": "1973-01",
+   "end": "1975-02",
+   "months": 26,
+   "sleeve_pct": -4.8,
+   "trend_at_start_pct": -1.1
+  },
+  {
+   "market": "DE",
+   "start": "1979-01",
+   "end": "1982-04",
+   "months": 40,
+   "sleeve_pct": -17.4,
+   "trend_at_start_pct": -0.7
+  },
+  {
+   "market": "DE",
+   "start": "1984-02",
+   "end": "1984-07",
+   "months": 6,
+   "sleeve_pct": 2.4,
+   "trend_at_start_pct": -1.2
+  },
+  {
+   "market": "DE",
+   "start": "1987-10",
+   "end": "1987-12",
+   "months": 3,
+   "sleeve_pct": 1.9,
+   "trend_at_start_pct": -2.8
+  },
+  {
+   "market": "DE",
+   "start": "1988-06",
+   "end": "1988-08",
+   "months": 3,
+   "sleeve_pct": -0.8,
+   "trend_at_start_pct": -1.5
+  },
+  {
+   "market": "DE",
+   "start": "1991-01",
+   "end": "1991-03",
+   "months": 3,
+   "sleeve_pct": 2.5,
+   "trend_at_start_pct": -10.0
+  },
+  {
+   "market": "DE",
+   "start": "1991-09",
+   "end": "1991-09",
+   "months": 1,
+   "sleeve_pct": 0.4,
+   "trend_at_start_pct": -1.0
+  },
+  {
+   "market": "DE",
+   "start": "1994-06",
+   "end": "1994-06",
+   "months": 1,
+   "sleeve_pct": -2.7,
+   "trend_at_start_pct": -0.1
+  },
+  {
+   "market": "DE",
+   "start": "1994-08",
+   "end": "1995-06",
+   "months": 11,
+   "sleeve_pct": 2.7,
+   "trend_at_start_pct": -2.0
+  },
+  {
+   "market": "DE",
+   "start": "1999-10",
+   "end": "2000-02",
+   "months": 5,
+   "sleeve_pct": -2.9,
+   "trend_at_start_pct": -2.9
+  },
+  {
+   "market": "DE",
+   "start": "2016-03",
+   "end": "2016-03",
+   "months": 1,
+   "sleeve_pct": 0.0,
+   "trend_at_start_pct": -0.1
+  },
+  {
+   "market": "DE",
+   "start": "2017-04",
+   "end": "2018-01",
+   "months": 10,
+   "sleeve_pct": -0.8,
+   "trend_at_start_pct": -0.6
+  },
+  {
+   "market": "DE",
+   "start": "2018-03",
+   "end": "2018-06",
+   "months": 4,
+   "sleeve_pct": 3.6,
+   "trend_at_start_pct": -1.6
+  },
+  {
+   "market": "GB",
+   "start": "1964-06",
+   "end": "1964-07",
+   "months": 2,
+   "sleeve_pct": -1.4,
+   "trend_at_start_pct": -0.4
+  },
+  {
+   "market": "GB",
+   "start": "1965-01",
+   "end": "1966-06",
+   "months": 18,
+   "sleeve_pct": -4.0,
+   "trend_at_start_pct": -5.5
+  },
+  {
+   "market": "GB",
+   "start": "1966-08",
+   "end": "1967-03",
+   "months": 8,
+   "sleeve_pct": 6.6,
+   "trend_at_start_pct": -1.4
+  },
+  {
+   "market": "GB",
+   "start": "1968-01",
+   "end": "1970-04",
+   "months": 28,
+   "sleeve_pct": -8.0,
+   "trend_at_start_pct": -1.2
+  },
+  {
+   "market": "GB",
+   "start": "1972-08",
+   "end": "1975-03",
+   "months": 32,
+   "sleeve_pct": -18.6,
+   "trend_at_start_pct": -3.8
+  },
+  {
+   "market": "GB",
+   "start": "1976-08",
+   "end": "1977-04",
+   "months": 9,
+   "sleeve_pct": 8.1,
+   "trend_at_start_pct": -0.6
+  },
+  {
+   "market": "GB",
+   "start": "1978-11",
+   "end": "1979-05",
+   "months": 7,
+   "sleeve_pct": 5.1,
+   "trend_at_start_pct": -4.3
+  },
+  {
+   "market": "GB",
+   "start": "1979-08",
+   "end": "1979-08",
+   "months": 1,
+   "sleeve_pct": 0.3,
+   "trend_at_start_pct": -0.3
+  },
+  {
+   "market": "GB",
+   "start": "1979-10",
+   "end": "1980-12",
+   "months": 15,
+   "sleeve_pct": -10.0,
+   "trend_at_start_pct": -0.6
+  },
+  {
+   "market": "GB",
+   "start": "1981-03",
+   "end": "1981-03",
+   "months": 1,
+   "sleeve_pct": 1.1,
+   "trend_at_start_pct": -0.2
+  },
+  {
+   "market": "GB",
+   "start": "1981-07",
+   "end": "1982-06",
+   "months": 12,
+   "sleeve_pct": 5.9,
+   "trend_at_start_pct": -2.7
+  },
+  {
+   "market": "GB",
+   "start": "1983-12",
+   "end": "1983-12",
+   "months": 1,
+   "sleeve_pct": -0.4,
+   "trend_at_start_pct": -1.0
+  },
+  {
+   "market": "GB",
+   "start": "1984-08",
+   "end": "1984-09",
+   "months": 2,
+   "sleeve_pct": 5.0,
+   "trend_at_start_pct": -1.8
+  },
+  {
+   "market": "GB",
+   "start": "1985-03",
+   "end": "1985-06",
+   "months": 4,
+   "sleeve_pct": 2.3,
+   "trend_at_start_pct": -2.2
+  },
+  {
+   "market": "GB",
+   "start": "1986-01",
+   "end": "1986-02",
+   "months": 2,
+   "sleeve_pct": 0.0,
+   "trend_at_start_pct": -0.3
+  },
+  {
+   "market": "GB",
+   "start": "1986-12",
+   "end": "1987-02",
+   "months": 3,
+   "sleeve_pct": 6.7,
+   "trend_at_start_pct": -4.2
+  },
+  {
+   "market": "GB",
+   "start": "1987-06",
+   "end": "1987-06",
+   "months": 1,
+   "sleeve_pct": -0.9,
+   "trend_at_start_pct": -2.6
+  },
+  {
+   "market": "GB",
+   "start": "1987-10",
+   "end": "1987-11",
+   "months": 2,
+   "sleeve_pct": 6.1,
+   "trend_at_start_pct": -4.3
+  },
+  {
+   "market": "GB",
+   "start": "1988-05",
+   "end": "1988-09",
+   "months": 5,
+   "sleeve_pct": -5.6,
+   "trend_at_start_pct": -1.3
+  },
+  {
+   "market": "GB",
+   "start": "1989-01",
+   "end": "1990-04",
+   "months": 16,
+   "sleeve_pct": -18.9,
+   "trend_at_start_pct": -4.3
+  },
+  {
+   "market": "GB",
+   "start": "1990-06",
+   "end": "1990-06",
+   "months": 1,
+   "sleeve_pct": 3.2,
+   "trend_at_start_pct": -19.6
+  },
+  {
+   "market": "GB",
+   "start": "1990-08",
+   "end": "1990-09",
+   "months": 2,
+   "sleeve_pct": -2.0,
+   "trend_at_start_pct": -12.0
+  },
+  {
+   "market": "GB",
+   "start": "1990-12",
+   "end": "1991-03",
+   "months": 4,
+   "sleeve_pct": 5.5,
+   "trend_at_start_pct": -11.9
+  },
+  {
+   "market": "GB",
+   "start": "1994-07",
+   "end": "1995-06",
+   "months": 12,
+   "sleeve_pct": 6.6,
+   "trend_at_start_pct": -0.0
+  },
+  {
+   "market": "GB",
+   "start": "1999-10",
+   "end": "2000-08",
+   "months": 11,
+   "sleeve_pct": 1.9,
+   "trend_at_start_pct": -0.5
+  },
+  {
+   "market": "GB",
+   "start": "2000-10",
+   "end": "2000-10",
+   "months": 1,
+   "sleeve_pct": 1.2,
+   "trend_at_start_pct": -0.1
+  },
+  {
+   "market": "GB",
+   "start": "2001-08",
+   "end": "2001-09",
+   "months": 2,
+   "sleeve_pct": 1.7,
+   "trend_at_start_pct": -0.8
+  },
+  {
+   "market": "GB",
+   "start": "2002-02",
+   "end": "2002-07",
+   "months": 6,
+   "sleeve_pct": -0.2,
+   "trend_at_start_pct": -0.3
+  },
+  {
+   "market": "GB",
+   "start": "2006-07",
+   "end": "2007-06",
+   "months": 12,
+   "sleeve_pct": -6.4,
+   "trend_at_start_pct": -2.3
+  },
+  {
+   "market": "GB",
+   "start": "2007-08",
+   "end": "2007-09",
+   "months": 2,
+   "sleeve_pct": 3.1,
+   "trend_at_start_pct": -6.6
+  },
+  {
+   "market": "GB",
+   "start": "2017-10",
+   "end": "2017-12",
+   "months": 3,
+   "sleeve_pct": -0.1,
+   "trend_at_start_pct": -3.0
+  },
+  {
+   "market": "GB",
+   "start": "2018-04",
+   "end": "2019-01",
+   "months": 10,
+   "sleeve_pct": 2.3,
+   "trend_at_start_pct": -2.0
+  }
+ ],
+ "case_split": {
+  "all": {
+   "n": 70,
+   "won": 30,
+   "sum_sleeve_pct": -55.1,
+   "median_months": 4.0,
+   "median_trend_at_start_pct": -1.7
+  },
+  "won": {
+   "n": 30,
+   "won": 30,
+   "sum_sleeve_pct": -176.1,
+   "median_months": 8.0,
+   "median_trend_at_start_pct": -1.5
+  },
+  "lost": {
+   "n": 40,
+   "won": 0,
+   "sum_sleeve_pct": 121.0,
+   "median_months": 3.5,
+   "median_trend_at_start_pct": -1.9
+  },
+  "to_1981": {
+   "n": 29,
+   "won": 18,
+   "sum_sleeve_pct": -102.0,
+   "median_months": 8.0,
+   "median_trend_at_start_pct": -1.5
+  },
+  "from_1982": {
+   "n": 41,
+   "won": 12,
+   "sum_sleeve_pct": 46.9,
+   "median_months": 4.0,
+   "median_trend_at_start_pct": -2.0
+  },
+  "six_months_or_more": {
+   "n": 31,
+   "won": 16,
+   "sum_sleeve_pct": -95.9,
+   "median_months": 13.0,
+   "median_trend_at_start_pct": -1.7
+  },
+  "under_six_months": {
+   "n": 39,
+   "won": 14,
+   "sum_sleeve_pct": 40.8,
+   "median_months": 2.0,
+   "median_trend_at_start_pct": -1.7
+  },
+  "US": {
+   "n": 22,
+   "won": 8,
+   "sum_sleeve_pct": -22.6,
+   "median_months": 4.0,
+   "median_trend_at_start_pct": -1.95
+  },
+  "DE": {
+   "n": 16,
+   "won": 9,
+   "sum_sleeve_pct": -28.7,
+   "median_months": 4.5,
+   "median_trend_at_start_pct": -1.15
+  },
+  "GB": {
+   "n": 32,
+   "won": 13,
+   "sum_sleeve_pct": -3.8,
+   "median_months": 4.0,
+   "median_trend_at_start_pct": -1.9
+  },
+  "JP": {
+   "n": 0,
+   "won": 0,
+   "sum_sleeve_pct": 0.0,
+   "median_months": null,
+   "median_trend_at_start_pct": null
+  }
+ },
+ "eras": {
+  "US_DE_GB": {
+   "to_1981": {
+    "slope_pct": 0.513,
+    "t": 1.81,
+    "n": 633
+   },
+   "from_1982": {
+    "slope_pct": -0.085,
+    "t": -0.35,
+    "n": 731
+   }
+  },
+  "US": {
+   "to_1981": {
+    "slope_pct": 0.729,
+    "t": 1.87,
+    "n": 184
+   },
+   "from_1982": {
+    "slope_pct": -0.25,
+    "t": -0.57,
+    "n": 224
+   }
+  },
+  "DE": {
+   "to_1981": {
+    "slope_pct": 0.894,
+    "t": 2.53,
+    "n": 227
+   },
+   "from_1982": {
+    "slope_pct": 0.067,
+    "t": 0.25,
+    "n": 213
+   }
+  },
+  "GB": {
+   "to_1981": {
+    "slope_pct": -0.035,
+    "t": -0.07,
+    "n": 222
+   },
+   "from_1982": {
+    "slope_pct": -0.044,
+    "t": -0.13,
+    "n": 294
+   }
+  },
+  "gap_t_if_independent": 1.6
+ },
+ "neighbourhood": [
+  {
+   "corr_months": 36,
+   "trend_months": 12,
+   "horizon": 3,
+   "score": "sign",
+   "state1": {
+    "slope_pct": 0.383,
+    "t": 1.88,
+    "n": 1364
+   },
+   "state0": {
+    "slope_pct": -0.111,
+    "t": -0.57,
+    "n": 711
+   }
+  },
+  {
+   "corr_months": 24,
+   "trend_months": 12,
+   "horizon": 3,
+   "score": "sign",
+   "state1": {
+    "slope_pct": 0.352,
+    "t": 1.68,
+    "n": 1323
+   },
+   "state0": {
+    "slope_pct": 0.022,
+    "t": 0.12,
+    "n": 788
+   }
+  },
+  {
+   "corr_months": 60,
+   "trend_months": 12,
+   "horizon": 3,
+   "score": "sign",
+   "state1": {
+    "slope_pct": 0.405,
+    "t": 1.94,
+    "n": 1340
+   },
+   "state0": {
+    "slope_pct": -0.168,
+    "t": -0.77,
+    "n": 663
+   }
+  },
+  {
+   "corr_months": 36,
+   "trend_months": 6,
+   "horizon": 3,
+   "score": "sign",
+   "state1": {
+    "slope_pct": 0.255,
+    "t": 1.38,
+    "n": 1364
+   },
+   "state0": {
+    "slope_pct": -0.295,
+    "t": -1.28,
+    "n": 711
+   }
+  },
+  {
+   "corr_months": 36,
+   "trend_months": 9,
+   "horizon": 3,
+   "score": "sign",
+   "state1": {
+    "slope_pct": 0.369,
+    "t": 1.82,
+    "n": 1364
+   },
+   "state0": {
+    "slope_pct": -0.106,
+    "t": -0.47,
+    "n": 711
+   }
+  },
+  {
+   "corr_months": 36,
+   "trend_months": 18,
+   "horizon": 3,
+   "score": "sign",
+   "state1": {
+    "slope_pct": 0.143,
+    "t": 0.64,
+    "n": 1364
+   },
+   "state0": {
+    "slope_pct": -0.07,
+    "t": -0.31,
+    "n": 711
+   }
+  },
+  {
+   "corr_months": 36,
+   "trend_months": 12,
+   "horizon": 1,
+   "score": "sign",
+   "state1": {
+    "slope_pct": 0.17,
+    "t": 2.28,
+    "n": 1364
+   },
+   "state0": {
+    "slope_pct": -0.021,
+    "t": -0.26,
+    "n": 717
+   }
+  },
+  {
+   "corr_months": 36,
+   "trend_months": 12,
+   "horizon": 6,
+   "score": "sign",
+   "state1": {
+    "slope_pct": 0.484,
+    "t": 1.19,
+    "n": 1364
+   },
+   "state0": {
+    "slope_pct": -0.191,
+    "t": -0.54,
+    "n": 702
+   }
+  },
+  {
+   "corr_months": 36,
+   "trend_months": 12,
+   "horizon": 12,
+   "score": "sign",
+   "state1": {
+    "slope_pct": 0.37,
+    "t": 0.44,
+    "n": 1364
+   },
+   "state0": {
+    "slope_pct": -0.422,
+    "t": -0.66,
+    "n": 684
+   }
+  },
+  {
+   "corr_months": 36,
+   "trend_months": 12,
+   "horizon": 3,
+   "score": "strength",
+   "state1": {
+    "slope_pct": 0.248,
+    "t": 1.34,
+    "n": 1364
+   },
+   "state0": {
+    "slope_pct": -0.267,
+    "t": -1.37,
+    "n": 711
+   }
+  }
+ ]
+}

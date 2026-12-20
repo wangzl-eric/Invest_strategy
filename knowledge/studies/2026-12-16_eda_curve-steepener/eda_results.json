@@ -1,0 +1,386 @@
+[
+  {
+    "check": "front_end_follows_policy",
+    "link": "who",
+    "implication": "the 2-year moves with the policy rate, the 10-year much less",
+    "refuted_if": "the 10y's beta >= the 2y's",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "beta_DGS2": 0.255,
+      "se_DGS2": 0.122,
+      "beta_DGS10": 0.131,
+      "se_DGS10": 0.074,
+      "n_6m_windows": 91
+    },
+    "note": "6-month non-overlapping changes, 1976-2021, NW SE",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "easing_underpriced",
+    "link": "pressure",
+    "implication": "at each first cut the 2-year priced less easing than came",
+    "refuted_if": "larger in 3 or fewer of 7",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "episodes": [
+        {
+          "first_cut": "1984-09",
+          "dff_before": 11.65,
+          "priced_12m": 0.91,
+          "realised_12m": -3.85
+        },
+        {
+          "first_cut": "1989-06",
+          "dff_before": 9.77,
+          "priced_12m": -0.9,
+          "realised_12m": -2.08
+        },
+        {
+          "first_cut": "1995-07",
+          "dff_before": 5.96,
+          "priced_12m": -0.07,
+          "realised_12m": -0.96
+        },
+        {
+          "first_cut": "1998-09",
+          "dff_before": 5.51,
+          "priced_12m": -0.58,
+          "realised_12m": -0.14
+        },
+        {
+          "first_cut": "2001-01",
+          "dff_before": 5.41,
+          "priced_12m": -0.3,
+          "realised_12m": -3.87
+        },
+        {
+          "first_cut": "2007-09",
+          "dff_before": 5.0,
+          "priced_12m": -0.92,
+          "realised_12m": -3.06
+        },
+        {
+          "first_cut": "2019-07",
+          "dff_before": 2.4,
+          "priced_12m": -0.65,
+          "realised_12m": -2.32
+        }
+      ],
+      "more_easing_than_priced": 6,
+      "of": 7
+    },
+    "note": "state read on the last session before the cut month; priced = DGS2 - DFF (straight-line path)",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "slope_trend_persistence",
+    "link": "trace",
+    "implication": "slope changes trend over months (VR6 > 1)",
+    "refuted_if": "VR6 <= 1",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "VR6": 0.932,
+      "z_robust": -0.29,
+      "months": 546
+    },
+    "note": "monthly slope changes 1976-2021",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "steepening_in_easing",
+    "link": "trace",
+    "implication": "the curve steepens in the 12 months after the first cut",
+    "refuted_if": "positive in 3 or fewer of 7",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "episodes": [
+        {
+          "first_cut": "1984-09",
+          "slope_before": 0.28,
+          "slope_12m_later": 1.32,
+          "change": 1.04
+        },
+        {
+          "first_cut": "1989-06",
+          "slope_before": -0.23,
+          "slope_12m_later": 0.14,
+          "change": 0.37
+        },
+        {
+          "first_cut": "1995-07",
+          "slope_before": 0.39,
+          "slope_12m_later": 0.62,
+          "change": 0.23
+        },
+        {
+          "first_cut": "1998-09",
+          "slope_before": 0.16,
+          "slope_12m_later": 0.22,
+          "change": 0.06
+        },
+        {
+          "first_cut": "2001-01",
+          "slope_before": 0.01,
+          "slope_12m_later": 1.99,
+          "change": 1.98
+        },
+        {
+          "first_cut": "2007-09",
+          "slope_before": 0.43,
+          "slope_12m_later": 1.47,
+          "change": 1.04
+        },
+        {
+          "first_cut": "2019-07",
+          "slope_before": 0.25,
+          "slope_12m_later": 0.48,
+          "change": 0.23
+        }
+      ],
+      "steepened": 7,
+      "of": 7
+    },
+    "note": "from the last session before the cut month to 12 months later",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "carry_when_inverted",
+    "link": "failure:curve_inverted",
+    "implication": "the steepener pays carry while inverted",
+    "refuted_if": "carry not negative when inverted",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "carry_inverted": 0.0192,
+      "carry_other": 0.0343,
+      "days_inverted": 497,
+      "unit": "a year, at 10% vol"
+    },
+    "note": "carry not negative when inverted: the failure condition is not active",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "hiking_flattens",
+    "link": "failure:hiking_cycle",
+    "implication": "the slope flattens in hiking cycles",
+    "refuted_if": "slope not falling in hiking months",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "mean_6m_change_hiking": -0.498,
+      "mean_6m_change_other": 0.043,
+      "hiking_months": 39,
+      "after_last_hike": [
+        {
+          "last_hike": "1984-08",
+          "share_flattener_next_6m": 0.33
+        },
+        {
+          "last_hike": "1989-05",
+          "share_flattener_next_6m": 0.17
+        },
+        {
+          "last_hike": "1995-02",
+          "share_flattener_next_6m": 0.5
+        },
+        {
+          "last_hike": "1997-03",
+          "share_flattener_next_6m": 1.0
+        },
+        {
+          "last_hike": "2000-05",
+          "share_flattener_next_6m": 0.5
+        },
+        {
+          "last_hike": "2006-06",
+          "share_flattener_next_6m": 0.67
+        },
+        {
+          "last_hike": "2018-12",
+          "share_flattener_next_6m": 0.83
+        }
+      ],
+      "mean_share_flattener": 0.57
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "policy_turns",
+    "link": "failure:policy_reversal",
+    "implication": "the slope trend breaks at policy turns",
+    "refuted_if": "none (a count)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "turns": 34,
+      "turn_dates": [
+        "1977-05-28",
+        "1979-06-30",
+        "1979-07-31",
+        "1980-05-31",
+        "1980-11-29",
+        "1981-10-31",
+        "1982-03-31",
+        "1982-07-31",
+        "1983-07-30",
+        "1983-09-30",
+        "1983-10-29",
+        "1984-10-31",
+        "1985-11-30",
+        "1986-03-28",
+        "1986-12-31",
+        "1987-10-31",
+        "1988-05-28",
+        "1989-08-31",
+        "1994-02-26",
+        "1995-10-31",
+        "1996-02-29",
+        "1996-03-30",
+        "1996-06-29",
+        "1996-07-31",
+        "1996-12-31",
+        "1997-09-30",
+        "1997-12-31",
+        "1998-08-29",
+        "1999-06-30",
+        "2000-11-30",
+        "2004-07-31",
+        "2007-08-31",
+        "2017-01-31",
+        "2019-08-31"
+      ],
+      "signal_agrees_within_3m_share": 0.82,
+      "lag_months": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        null,
+        1,
+        0,
+        null,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        null,
+        0,
+        1,
+        2,
+        0,
+        null,
+        0,
+        0,
+        null,
+        0,
+        0,
+        0,
+        null,
+        3
+      ]
+    },
+    "note": "a count; nothing to refute",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "bear_steepening",
+    "link": "failure:high_inflation",
+    "implication": "bear steepening when inflation is high",
+    "refuted_if": "corr not higher in high inflation",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "corr_high_inflation": 0.128,
+      "corr_other": -0.184,
+      "months_high": 22
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "zlb_pins_front",
+    "link": "failure:zero_rates",
+    "implication": "at the zero bound the slope moves with the 10-year only",
+    "refuted_if": "2y share not lower at ZLB",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "R2_zero_rates": 0.036,
+      "R2_other": 0.495,
+      "months_zlb": 106
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fred_vs_futures",
+    "link": "trace",
+    "implication": "the FRED-built steepener tracks the futures steepener",
+    "refuted_if": "daily corr below 0.80",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "corr_daily_futures": 0.876,
+      "corr_monthly_futures": 0.92,
+      "days": 2889,
+      "first": "2010-06-09",
+      "corr_daily_etf_shy_ief": 0.796,
+      "corr_monthly_etf_shy_ief": 0.942,
+      "vol_ratio_futures_over_fred": 0.841
+    },
+    "note": "FRED re-dated to the reference day (PIT lag 1 calendar day)",
+    "error": null,
+    "seconds": 0.4
+  },
+  {
+    "check": "level_neutral",
+    "link": "returns",
+    "implication": "the scaled steepener carries little level or equity risk",
+    "refuted_if": "a beta beyond +-0.5",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "beta_IEF": -0.65,
+      "se_IEF": 0.115,
+      "beta_SPY": 0.006,
+      "se_SPY": 0.045,
+      "months": 234
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  }
+]

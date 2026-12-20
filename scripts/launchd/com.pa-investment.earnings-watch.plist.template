@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.pa-investment.earnings-watch</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__REPO__/scripts/run_earnings_watch.sh</string>
+    </array>
+
+    <!-- 08:30 local: 08:00 in Singapore is exactly 00:00 UTC, the edge of the snapshot
+         day. launchd runs a missed job at the next wake. Consensus cannot be backfilled:
+         a day with no run at all stays a gap, and the next run logs it. -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>8</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>__REPO__/logs/earnings_watch.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>__REPO__/logs/earnings_watch.error.log</string>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

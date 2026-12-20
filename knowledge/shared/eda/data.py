@@ -95,25 +95,48 @@ def load_etf_panel(
 def load_fred(
     series: Sequence[str],
     *,
+    on: Optional[pd.DatetimeIndex] = None,
     start: str | pd.Timestamp = "1990-01-01",
     clock: Optional[str | pd.Timestamp] = None,
     override: Optional[str] = None,
 ) -> pd.DataFrame:
     """FRED series (point-in-time, keyed by availability date), date × series.
 
-    A Friday close is dated Saturday, so carry the values before taking the sessions:
-    ``x.reindex(days.union(x.index)).ffill().reindex(days)``. ``x.reindex(days).ffill()``
-    loses Friday's value and Monday shows Thursday's (G123); ``method="ffill"`` leaves a
-    hole where only another series has a row.
+    ``on``: trading days. Pass it to get the value known on each of them (``pit.as_of``).
+    Without it the frame has a row for every date any of the series has, and a series is
+    blank where it has none. Putting that on trading days by hand loses values: see
+    ``pit.as_of`` for the two ways (G123, G129). ``eda run`` refuses the second one
+    (:mod:`knowledge.shared.eda.blank_rows`).
     """
+    from alpha_research.quant_data.pit import as_of
     from alpha_research.signals.bundle import load_bundle
     from alpha_research.signals.spec import SignalInput
 
     when = check_clock(clock, override)
+    if on is not None and len(on) and pd.DatetimeIndex(on).max() > when:
+        raise CutoffError(
+            f"on= runs to {pd.DatetimeIndex(on).max().date()}, after the clock {when.date()}: "
+            "nothing later is read, so those days would repeat the last value"
+        )
     b = load_bundle(
         [SignalInput(kind="fred", ids=list(series))], research_clock=when, start=start
     )
-    return cut(b.data["fred"]["value"], when)
+    values = cut(b.data["fred"]["value"], when)
+    return values if on is None else as_of(values, on)
+
+
+def load_cash(
+    days: pd.DatetimeIndex,
+    *,
+    clock: Optional[str | pd.Timestamp] = None,
+    override: Optional[str] = None,
+) -> pd.Series:
+    """What cash earns on each of ``days``: the last published three-month bill rate
+    (DTB3, percent a year) / 100 / 252, the review's convention; 0 before the first."""
+    from alpha_research.backtests.reporting.raw_sharpe import cash_per_session
+
+    rate = load_fred(["DTB3"], on=days, clock=clock, override=override)["DTB3"]
+    return cash_per_session(rate, days)
 
 
 def load_regimes(
@@ -135,6 +158,7 @@ __all__ = [
     "check_clock",
     "cut",
     "cutoff",
+    "load_cash",
     "load_etf_panel",
     "load_fred",
     "load_regimes",

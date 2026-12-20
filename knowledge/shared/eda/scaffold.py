@@ -37,6 +37,10 @@ UNIVERSE: list = []  # tickers
 def build_context(clock=None):
     """Everything the checks read, loaded once (lake only, cut at the cutoff)."""
     panel = load_etf_panel(UNIVERSE, clock=clock)
+    # Interest and FRED values on the same trading days (both from knowledge.shared.eda.data):
+    #   days = panel["ret"].index
+    #   cash = load_cash(days, clock=clock)
+    #   fred = load_fred(["VIXCLS", "DGS10"], on=days, clock=clock)
     return SimpleNamespace(panel=panel)
 
 

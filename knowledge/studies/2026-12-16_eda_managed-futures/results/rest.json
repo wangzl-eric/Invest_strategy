@@ -1,0 +1,995 @@
+{
+ "hedge_rule": {
+  "months": 125,
+  "from": "2011-08-31",
+  "to": "2021-12-31",
+  "r1_down_months": 56,
+  "mean_down_pct": -1.218,
+  "p_one_sided": 1.0,
+  "pass": false,
+  "mean_up_pct": 1.337,
+  "down_minus_up_pct": -2.554,
+  "down_minus_up_90ci_pct": [
+   -3.369,
+   -1.781
+  ],
+  "block": 5,
+  "draws": 2000,
+  "seed": 20261216
+ },
+ "power_from_plan": {
+  "months": 127,
+  "r1_down_months": 57,
+  "block": 5,
+  "draws": 2000,
+  "sims": 4000,
+  "alpha": 0.1,
+  "null: no premium, no hedge": 0.11,
+  "premium only, Sharpe 0.15": 0.19,
+  "premium only, Sharpe 0.3": 0.28,
+  "hedge +0.25% a month in R1 down months": 0.29,
+  "hedge +0.50% a month in R1 down months": 0.543,
+  "hedge +0.75% a month in R1 down months": 0.753,
+  "hedge +1.00% a month in R1 down months": 0.904,
+  "hedge +0.50% plus premium Sharpe 0.3": 0.745
+ },
+ "b_duration_down": {
+  "months": 52,
+  "mean_pct": -0.682,
+  "mean_other_pct": 0.815
+ },
+ "looks": [
+  {
+   "card": "IDEA-102",
+   "look_id": "P7-1",
+   "family": "ts_momentum",
+   "evidence_tier": "documented",
+   "horizon": 21,
+   "question": "trend forecast (mean of EWMAC 16/64, 32/128, 64/256) at month-end vs each root's next 21-session risk-scaled return; CME, 41 roots, pooled within",
+   "scope": "time_series",
+   "pooling": "pooled_within",
+   "signal_id": "eda:IDEA-102:P7-1",
+   "spec_hash": "ccb6913f52b11f1bde18bf8a6a80da9154bbd6578c276f26a63a5117acb5d070",
+   "research_clock": "2021-12-31",
+   "sample": "train",
+   "train_end": "2021-12-31",
+   "ic_mean": -0.05604993106475396,
+   "slope": -9.103894376549596e-05,
+   "t": -0.9418074161167826,
+   "n": 4776,
+   "n_dates": 126,
+   "n_etfs": 41,
+   "p_value": 0.8268543762039252,
+   "recorded": true,
+   "ledger_id": 68,
+   "bh_adjusted_p": 0.9568541606289563,
+   "n_family_specs": 13,
+   "n_ledger_specs": 13,
+   "n_declared_padding": 0
+  },
+  {
+   "card": "IDEA-102",
+   "look_id": "P7-2",
+   "family": "ts_momentum",
+   "evidence_tier": "documented",
+   "horizon": 21,
+   "question": "carry forecast (front vs next active month, smoothed) at month-end vs each root's next 21-session risk-scaled return; CME, 41 roots, pooled within",
+   "scope": "time_series",
+   "pooling": "pooled_within",
+   "signal_id": "eda:IDEA-102:P7-2",
+   "spec_hash": "77a00f42863cc614a504cd4e79ea96239f3791fa3a07adcde63ed1e91596a2f9",
+   "research_clock": "2021-12-31",
+   "sample": "train",
+   "train_end": "2021-12-31",
+   "ic_mean": 0.0024737634617125882,
+   "slope": -6.122159743250436e-05,
+   "t": -0.9125987560906833,
+   "n": 4776,
+   "n_dates": 126,
+   "n_etfs": 41,
+   "p_value": 0.8192731956062782,
+   "recorded": true,
+   "ledger_id": 69,
+   "bh_adjusted_p": 0.9511923016903236,
+   "n_family_specs": 14,
+   "n_ledger_specs": 14,
+   "n_declared_padding": 0
+  },
+  {
+   "card": "IDEA-102",
+   "look_id": "P7-3",
+   "family": "ts_momentum",
+   "evidence_tier": "documented",
+   "horizon": 21,
+   "question": "combined forecast 1.2 x (0.6 trend + 0.4 carry) at month-end vs each root's next 21-session risk-scaled return; CME, 41 roots, pooled within",
+   "scope": "time_series",
+   "pooling": "pooled_within",
+   "signal_id": "eda:IDEA-102:P7-3",
+   "spec_hash": "86b82a6b65dff3dea1d85f38977e98522be2e8e80b7f3010ee53352909b3adcd",
+   "research_clock": "2021-12-31",
+   "sample": "train",
+   "train_end": "2021-12-31",
+   "ic_mean": -0.0571725017811216,
+   "slope": -0.00011130266707589643,
+   "t": -1.1082247692187837,
+   "n": 4776,
+   "n_dates": 126,
+   "n_etfs": 41,
+   "p_value": 0.8661176219025177,
+   "recorded": true,
+   "ledger_id": 70,
+   "bh_adjusted_p": 0.946339279742924,
+   "n_family_specs": 15,
+   "n_ledger_specs": 15,
+   "n_declared_padding": 0
+  }
+ ],
+ "data_quality_pst": {
+  "US2": {
+   "cme": "ZT",
+   "days": 2899,
+   "corr_lag_-1_0_+1": [
+    0.073,
+    0.775,
+    -0.004
+   ],
+   "mean_abs_diff_bp": 1.54,
+   "rolls_pst": 46,
+   "rolls_cme": 46,
+   "roll_dates_matched": 3,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "US5": {
+   "cme": "ZF",
+   "days": 2878,
+   "corr_lag_-1_0_+1": [
+    -0.007,
+    0.896,
+    -0.01
+   ],
+   "mean_abs_diff_bp": 3.68,
+   "rolls_pst": 46,
+   "rolls_cme": 46,
+   "roll_dates_matched": 9,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "US10": {
+   "cme": "ZN",
+   "days": 2870,
+   "corr_lag_-1_0_+1": [
+    0.002,
+    0.899,
+    -0.013
+   ],
+   "mean_abs_diff_bp": 5.89,
+   "rolls_pst": 46,
+   "rolls_cme": 46,
+   "roll_dates_matched": 10,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "US20": {
+   "cme": "ZB",
+   "days": 2873,
+   "corr_lag_-1_0_+1": [
+    0.023,
+    0.887,
+    -0.026
+   ],
+   "mean_abs_diff_bp": 12.58,
+   "rolls_pst": 46,
+   "rolls_cme": 46,
+   "roll_dates_matched": 9,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "SP500": {
+   "cme": "ES",
+   "days": 2865,
+   "corr_lag_-1_0_+1": [
+    0.176,
+    0.7,
+    0.013
+   ],
+   "mean_abs_diff_bp": 29.2,
+   "rolls_pst": 47,
+   "rolls_cme": 47,
+   "roll_dates_matched": 10,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "NASDAQ": {
+   "cme": "NQ",
+   "days": 2858,
+   "corr_lag_-1_0_+1": [
+    0.094,
+    0.813,
+    0.02
+   ],
+   "mean_abs_diff_bp": 23.51,
+   "rolls_pst": 47,
+   "rolls_cme": 47,
+   "roll_dates_matched": 7,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "GOLD": {
+   "cme": "GC",
+   "days": 2868,
+   "corr_lag_-1_0_+1": [
+    0.02,
+    0.867,
+    0.02
+   ],
+   "mean_abs_diff_bp": 24.26,
+   "rolls_pst": 69,
+   "rolls_cme": 69,
+   "roll_dates_matched": 5,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "SILVER": {
+   "cme": "SI",
+   "days": 2907,
+   "corr_lag_-1_0_+1": [
+    0.597,
+    0.316,
+    -0.013
+   ],
+   "mean_abs_diff_bp": 148.93,
+   "rolls_pst": 58,
+   "rolls_cme": 58,
+   "roll_dates_matched": 0,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "COPPER": {
+   "cme": "HG",
+   "days": 2905,
+   "corr_lag_-1_0_+1": [
+    0.129,
+    0.776,
+    -0.004
+   ],
+   "mean_abs_diff_bp": 53.61,
+   "rolls_pst": 47,
+   "rolls_cme": 58,
+   "roll_dates_matched": 1,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "CRUDE_W": {
+   "cme": "CL",
+   "days": 2851,
+   "corr_lag_-1_0_+1": [
+    0.036,
+    0.715,
+    -0.037
+   ],
+   "mean_abs_diff_bp": 86.68,
+   "rolls_pst": 12,
+   "rolls_cme": 139,
+   "roll_dates_matched": 0,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 1
+  },
+  "GAS_US": {
+   "cme": "NG",
+   "days": 2855,
+   "corr_lag_-1_0_+1": [
+    -0.062,
+    0.923,
+    -0.02
+   ],
+   "mean_abs_diff_bp": 56.22,
+   "rolls_pst": 123,
+   "rolls_cme": 140,
+   "roll_dates_matched": 0,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "EUR": {
+   "cme": "6E",
+   "days": 2780,
+   "corr_lag_-1_0_+1": [
+    0.016,
+    0.973,
+    0.022
+   ],
+   "mean_abs_diff_bp": 6.16,
+   "rolls_pst": 47,
+   "rolls_cme": 47,
+   "roll_dates_matched": 9,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "JPY": {
+   "cme": "6J",
+   "days": 2851,
+   "corr_lag_-1_0_+1": [
+    0.02,
+    0.941,
+    0.013
+   ],
+   "mean_abs_diff_bp": 8.61,
+   "rolls_pst": 47,
+   "rolls_cme": 47,
+   "roll_dates_matched": 9,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "CORN": {
+   "cme": "ZC",
+   "days": 2836,
+   "corr_lag_-1_0_+1": [
+    0.068,
+    0.858,
+    0.027
+   ],
+   "mean_abs_diff_bp": 47.72,
+   "rolls_pst": 12,
+   "rolls_cme": 58,
+   "roll_dates_matched": 0,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "SOYBEAN": {
+   "cme": "ZS",
+   "days": 2888,
+   "corr_lag_-1_0_+1": [
+    0.051,
+    0.864,
+    -0.021
+   ],
+   "mean_abs_diff_bp": 41.38,
+   "rolls_pst": 12,
+   "rolls_cme": 58,
+   "roll_dates_matched": 0,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  },
+  "WHEAT": {
+   "cme": "ZW",
+   "days": 2899,
+   "corr_lag_-1_0_+1": [
+    0.229,
+    0.746,
+    0.009
+   ],
+   "mean_abs_diff_bp": 79.12,
+   "rolls_pst": 12,
+   "rolls_cme": 58,
+   "roll_dates_matched": 0,
+   "bad_prints_pst_only": 0,
+   "bad_prints_cme_only": 0
+  }
+ },
+ "commodity_side_by_side": {
+  "rows": {
+   "cta_commodity_10pct": {
+    "mean_pct": -0.001,
+    "sharpe": -0.001,
+    "maxdd_pct": -28.19,
+    "months": 125,
+    "mean_in_r1_down_pct": -0.518,
+    "r1_down_months": 56,
+    "oil_2014_06_2016_02_return_pct": 34.12,
+    "oil_maxdd_pct": -7.49
+   },
+   "commod_module_10pct": {
+    "mean_pct": -0.437,
+    "sharpe": -0.388,
+    "maxdd_pct": -61.25,
+    "months": 125,
+    "mean_in_r1_down_pct": -1.772,
+    "r1_down_months": 56,
+    "oil_2014_06_2016_02_return_pct": -34.05,
+    "oil_maxdd_pct": -35.28
+   },
+   "commod_module_recorded": {
+    "mean_pct": -0.437,
+    "sharpe": -0.422,
+    "maxdd_pct": -61.28,
+    "months": 125,
+    "mean_in_r1_down_pct": -1.534,
+    "r1_down_months": 56,
+    "oil_2014_06_2016_02_return_pct": -37.44,
+    "oil_maxdd_pct": -38.67
+   }
+  },
+  "corr_cta_vs_commod": -0.214,
+  "months": 125,
+  "crosscheck_g120_sleeve": {
+   "corr": 0.839,
+   "same_sign_share": 0.809,
+   "months": 183
+  }
+ },
+ "leverage": {
+  "per_root": {
+   "ZT": {
+    "median": 1.23,
+    "max": 12.01
+   },
+   "ZF": {
+    "median": 0.33,
+    "max": 1.77
+   },
+   "ZN": {
+    "median": 0.2,
+    "max": 0.8
+   },
+   "6E": {
+    "median": 0.07,
+    "max": 0.46
+   },
+   "6S": {
+    "median": 0.05,
+    "max": 0.41
+   },
+   "ZB": {
+    "median": 0.08,
+    "max": 0.39
+   },
+   "6J": {
+    "median": 0.06,
+    "max": 0.37
+   },
+   "6M": {
+    "median": 0.05,
+    "max": 0.35
+   },
+   "YM": {
+    "median": 0.08,
+    "max": 0.33
+   },
+   "ES": {
+    "median": 0.08,
+    "max": 0.33
+   },
+   "6B": {
+    "median": 0.05,
+    "max": 0.3
+   },
+   "TN": {
+    "median": 0.0,
+    "max": 0.27
+   },
+   "GC": {
+    "median": 0.04,
+    "max": 0.26
+   },
+   "UB": {
+    "median": 0.05,
+    "max": 0.25
+   },
+   "EMD": {
+    "median": 0.05,
+    "max": 0.24
+   },
+   "6A": {
+    "median": 0.05,
+    "max": 0.24
+   },
+   "6C": {
+    "median": 0.05,
+    "max": 0.24
+   },
+   "6N": {
+    "median": 0.04,
+    "max": 0.23
+   },
+   "BZ": {
+    "median": 0.03,
+    "max": 0.22
+   },
+   "NQ": {
+    "median": 0.06,
+    "max": 0.22
+   },
+   "CL": {
+    "median": 0.03,
+    "max": 0.21
+   },
+   "RTY": {
+    "median": 0.0,
+    "max": 0.2
+   },
+   "RB": {
+    "median": 0.03,
+    "max": 0.19
+   },
+   "NKD": {
+    "median": 0.04,
+    "max": 0.18
+   },
+   "LE": {
+    "median": 0.03,
+    "max": 0.15
+   },
+   "PL": {
+    "median": 0.03,
+    "max": 0.14
+   },
+   "SI": {
+    "median": 0.02,
+    "max": 0.13
+   },
+   "HG": {
+    "median": 0.03,
+    "max": 0.13
+   },
+   "HO": {
+    "median": 0.03,
+    "max": 0.13
+   },
+   "ZM": {
+    "median": 0.02,
+    "max": 0.12
+   },
+   "PA": {
+    "median": 0.02,
+    "max": 0.12
+   },
+   "ZS": {
+    "median": 0.02,
+    "max": 0.11
+   },
+   "HE": {
+    "median": 0.02,
+    "max": 0.11
+   },
+   "GF": {
+    "median": 0.02,
+    "max": 0.11
+   },
+   "ZW": {
+    "median": 0.02,
+    "max": 0.1
+   },
+   "NG": {
+    "median": 0.03,
+    "max": 0.1
+   },
+   "ZL": {
+    "median": 0.02,
+    "max": 0.09
+   },
+   "ZR": {
+    "median": 0.02,
+    "max": 0.09
+   },
+   "ZC": {
+    "median": 0.02,
+    "max": 0.09
+   },
+   "KE": {
+    "median": 0.01,
+    "max": 0.06
+   },
+   "ZO": {
+    "median": 0.02,
+    "max": 0.05
+   }
+  },
+  "above_10x": [
+   "ZT"
+  ],
+  "gross_median": 3.57,
+  "gross_max": 16.65
+ },
+ "panels": {
+  "P1": {
+   "roots": {
+    "ES": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "NQ": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "RTY": [
+     "2017-07-11",
+     "2021-12-31"
+    ],
+    "YM": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "EMD": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "NKD": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "ZT": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "ZF": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "ZN": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "TN": [
+     "2016-01-12",
+     "2021-12-31"
+    ],
+    "ZB": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "UB": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "6A": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "6B": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "6C": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "6E": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "6J": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "6M": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "6N": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "6S": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "CL": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "NG": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "HO": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "RB": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "BZ": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "GC": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "SI": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "HG": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "PL": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "PA": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "ZC": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "ZS": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "ZW": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "KE": [
+     "2013-12-17",
+     "2021-12-31"
+    ],
+    "ZM": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "ZL": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "ZO": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "ZR": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "LE": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "HE": [
+     "2010-06-08",
+     "2021-12-31"
+    ],
+    "GF": [
+     "2010-06-08",
+     "2021-12-31"
+    ]
+   },
+   "book_start": "2011-06-30",
+   "first_scaled_day": "2011-08-01",
+   "share_no_rank2": {
+    "ES": 0.0,
+    "NQ": 0.0,
+    "RTY": 0.591,
+    "YM": 0.0,
+    "EMD": 0.0,
+    "NKD": 0.0,
+    "ZT": 0.0,
+    "ZF": 0.0,
+    "ZN": 0.0,
+    "TN": 0.453,
+    "ZB": 0.0,
+    "UB": 0.0,
+    "6A": 0.0,
+    "6B": 0.0,
+    "6C": 0.0,
+    "6E": 0.0,
+    "6J": 0.0,
+    "6M": 0.0,
+    "6N": 0.0,
+    "6S": 0.0,
+    "CL": 0.0,
+    "NG": 0.0,
+    "HO": 0.0,
+    "RB": 0.0,
+    "BZ": 0.0,
+    "GC": 0.0,
+    "SI": 0.0,
+    "HG": 0.0,
+    "PL": 0.0,
+    "PA": 0.0,
+    "ZC": 0.0,
+    "ZS": 0.0,
+    "ZW": 0.0,
+    "KE": 0.249,
+    "ZM": 0.0,
+    "ZL": 0.0,
+    "ZO": 0.0,
+    "ZR": 0.0,
+    "LE": 0.0,
+    "HE": 0.0,
+    "GF": 0.0
+   },
+   "share_at_cap": 0.0711,
+   "unscaled_book_vol_pct": 3.93,
+   "scaled_book_vol_pct": 10.77
+  },
+  "P2": {
+   "beta_spy": 0.137,
+   "t_spy": 1.4,
+   "beta_ief": 0.722,
+   "t_ief": 4.04,
+   "months": 125
+  },
+  "P3": {
+   "mean_in_spy_worst_10pct_months_pct": -0.365,
+   "months": 13,
+   "spy_mean_those_months_pct": -6.46
+  },
+  "P4": {
+   "return_by_year_pct": {
+    "2011": -0.58,
+    "2012": -8.84,
+    "2013": 4.93,
+    "2014": 12.73,
+    "2015": 6.82,
+    "2016": -7.3,
+    "2017": 6.34,
+    "2018": -2.23,
+    "2019": -4.76,
+    "2020": 17.79,
+    "2021": -2.72
+   },
+   "class_sum_by_year_pct": {
+    "2011": {
+     "agriculture": -0.57,
+     "bonds": 5.2,
+     "energy": 0.36,
+     "equity": -2.14,
+     "fx": -2.85,
+     "metals": -0.34
+    },
+    "2012": {
+     "agriculture": -1.8,
+     "bonds": 0.14,
+     "energy": 0.03,
+     "equity": -0.71,
+     "fx": -2.05,
+     "metals": -4.35
+    },
+    "2013": {
+     "agriculture": 2.14,
+     "bonds": -6.89,
+     "energy": -4.55,
+     "equity": 13.43,
+     "fx": -0.56,
+     "metals": 1.8
+    },
+    "2014": {
+     "agriculture": 2.3,
+     "bonds": 6.45,
+     "energy": 2.95,
+     "equity": -1.32,
+     "fx": 2.67,
+     "metals": -0.46
+    },
+    "2015": {
+     "agriculture": -0.15,
+     "bonds": -0.57,
+     "energy": 7.33,
+     "equity": -2.89,
+     "fx": 0.53,
+     "metals": 2.95
+    },
+    "2016": {
+     "agriculture": -0.46,
+     "bonds": -0.01,
+     "energy": -3.66,
+     "equity": -0.18,
+     "fx": 0.01,
+     "metals": -2.8
+    },
+    "2017": {
+     "agriculture": -2.36,
+     "bonds": -2.87,
+     "energy": 3.51,
+     "equity": 15.54,
+     "fx": -5.21,
+     "metals": -1.88
+    },
+    "2018": {
+     "agriculture": -2.11,
+     "bonds": -0.43,
+     "energy": -2.11,
+     "equity": 0.13,
+     "fx": 0.99,
+     "metals": 1.92
+    },
+    "2019": {
+     "agriculture": -3.29,
+     "bonds": 7.0,
+     "energy": -4.53,
+     "equity": -2.36,
+     "fx": -1.3,
+     "metals": 0.02
+    },
+    "2020": {
+     "agriculture": 2.36,
+     "bonds": 5.74,
+     "energy": 3.4,
+     "equity": 0.84,
+     "fx": 2.26,
+     "metals": 2.49
+    },
+    "2021": {
+     "agriculture": 0.1,
+     "bonds": -4.21,
+     "energy": 3.25,
+     "equity": 2.3,
+     "fx": -2.18,
+     "metals": -1.3
+    }
+   },
+   "variants": {
+    "book": {
+     "mean_pct": 0.192,
+     "sharpe": 0.225,
+     "maxdd_pct": -14.09,
+     "months": 125
+    },
+    "trend": {
+     "mean_pct": 0.196,
+     "sharpe": 0.218,
+     "maxdd_pct": -18.55,
+     "months": 125
+    },
+    "carry": {
+     "mean_pct": -0.11,
+     "sharpe": -0.117,
+     "maxdd_pct": -43.69,
+     "months": 125
+    },
+    "commodity": {
+     "mean_pct": -0.001,
+     "sharpe": -0.001,
+     "maxdd_pct": -28.19,
+     "months": 125
+    }
+   }
+  },
+  "P8": {
+   "corr": {
+    "R1": 0.448,
+    "SPY": 0.038,
+    "IEF": 0.316,
+    "TREND": 0.504
+   },
+   "idea067": "no saved series of IDEA-067's carry ranking for 2011-2021 was found; not compared"
+  }
+ },
+ "neighbours": {
+  "(16,64) alone": {
+   "trend_t": -0.7,
+   "trend_ic": -0.05,
+   "book_sharpe": 0.123,
+   "hedge_mean_down_pct": -1.135,
+   "hedge_p": 0.999
+  },
+  "(32,128) alone": {
+   "trend_t": -0.81,
+   "trend_ic": -0.048,
+   "book_sharpe": 0.181,
+   "hedge_mean_down_pct": -1.25,
+   "hedge_p": 1.0
+  },
+  "(64,256) alone": {
+   "trend_t": -1.31,
+   "trend_ic": -0.059,
+   "book_sharpe": 0.261,
+   "hedge_mean_down_pct": -1.046,
+   "hedge_p": 0.9935
+  },
+  "faster (8,32)": {
+   "trend_t": -1.09,
+   "trend_ic": -0.06,
+   "book_sharpe": 0.099,
+   "hedge_mean_down_pct": -0.661,
+   "hedge_p": 0.9375
+  },
+  "slower (128,512)": {
+   "trend_t": -2.89,
+   "trend_ic": -0.074,
+   "book_sharpe": 0.207,
+   "hedge_mean_down_pct": -0.797,
+   "hedge_p": 0.922
+  },
+  "plan (16/64, 32/128, 64/256)": {
+   "hedge_mean_down_pct": -1.218,
+   "hedge_p": 1.0,
+   "book_sharpe": 0.225
+  }
+ }
+}
