@@ -16,6 +16,7 @@ from knowledge.shared.book_chart import BookSpec, book_chart, books_table, plotl
 
 HERE = Path(__file__).resolve().parent
 D = json.loads((HERE / "results/plateau.json").read_text())
+EP = json.loads((HERE / "results/episodes.json").read_text())
 BASE, S = "trend x1", D["sharpe"]
 GROUP = {"trend": "趋势回看天数", "vol_window": "波动窗口", "cov_window": "协方差窗口"}
 SCALES = {"trend": (0.5, 0.6, 0.8, 1, 1.2, 1.4, 2), "vol_window": (0.6, 0.8, 1, 1.2, 1.4), "cov_window": (0.6, 0.8, 1, 1.2, 1.4)}  # fmt: skip
@@ -75,6 +76,76 @@ def curves() -> str:
         400,
         "图 1　参数怎么动，夏普都差不多；换一段年份，全都矮一截",
         f"大圆点是原来的设定。横着看：线平不平。上下看：两条线隔多远。前半段 {D['window'][0]} 起，后半段 {D['halves_split']} 起，到 {D['window'][1]}。纵轴从 0 开始，三格同一把尺。",
+    )
+
+
+#: id -> caption, what the charts say (observed, not tested)
+STORY = {
+    "2020": (
+        "图 3　2020 年 3 月：什么都在卖，连平时保命的债也在卖",
+        "股票只占 0.5%，所以亏的不是股票。亏最多的是通胀挂钩债（TIP，进场时占 23%）、新兴市场债和公司债。12 天里实际利率从 {a:.2f}% 跳到 {b:.2f}%，美元也在涨。我的读法：大家都要现金，好卖的先卖。谁在卖，这些数据看不到。账本 3 月 2 日刚调过仓，下一次要等 4 月 1 日，整段都没动。",
+    ),
+    "2013": (
+        "图 4　2013 年 5 月到 6 月：利率突然往上跳",
+        "这是第二深的那次（2013-05-02 到 2016-03-15，慢慢滑了 34 个月，−3.0%）里最陡的一段。亏的大头是债，股票只亏一点点。实际利率从 {a:.2f}% 升到 {b:.2f}%。6 月 3 日趋势信号把现金从 29% 加到 89%，但到 5 月底已经亏了 {c}，这一段总共亏 {d}。",
+    ),
+    "2006": (
+        "图 5　2006 年 5 月到 6 月：黄金和股票一起掉",
+        "一半以上是黄金亏的，接着是海外股票。实际利率几乎没动（{a:.2f}% 到 {b:.2f}%），所以和另外两次不是一回事。6 月 1 日减了仓，那时已经亏了 {c}，总共 {d}。",
+    ),
+}
+
+
+def pair(name: str) -> str:
+    """Two charts side by side from the event-study module: the book against two benchmarks, and who lost the money."""
+    e = EP["episodes"][name]
+    caption, text = STORY[name]
+    a, b = e["real_yield"]
+    c = e["before_first_trade"].get("loss")
+    say = text.format(
+        a=a, b=b, c=pc(abs(c)) if c else "", d=pc(abs(e["speeds"][BASE]))
+    ).replace("-0.", "−0.")
+    js = json.dumps([e["prices"], e["loss_chart"]], ensure_ascii=False)
+    return (
+        f"<p class='cap'>{caption}</p><div class='two'><div><p class='note'>旧底仓、标普 500 和 60/40，第一天 = 100</p><div id='p{name}' class='chart'></div></div>"
+        f"<div><p class='note'>谁亏的钱：亏最多的三只，和整本账（%）</p><div id='l{name}' class='chart'></div></div></div>"
+        f"<script>(function(){{var f={js};['p{name}','l{name}'].forEach(function(id,i){{Plotly.newPlot(id,f[i].data,f[i].layout,{{displayModeBar:false,responsive:true,showSendToCloud:false}})}})}})()</script>"
+        f"<p class='note'>{e['window'][0]} 到 {e['window'][1]}，每个交易日一个点；周末和假日留空，线断开。红底是从最高到最低那一段。完整的五组图（价格、持仓、亏损、宏观、流动性）：<a href='{e['page']}'>{e['page'].split('/')[1]}</a></p>"
+        f"<p><b>怎么读：</b>{say}</p>"
+    )
+
+
+def episodes() -> str:
+    rows = []
+    for name, span in (
+        ("2020", "2020-03-06 到 03-18"),
+        ("2013", "2013-05-02 到 06-24（最陡的一段）"),
+        ("2006", "2006-05-10 到 06-14"),
+    ):
+        v = EP["episodes"][name]["speeds"]
+        rows.append([span, *(pc(v[k]) for k in ("trend x0.5", BASE, "trend x2"))])
+    v = EP["slide_2013_2016"]
+    rows.insert(
+        2,
+        [
+            "2013-05-02 到 2016-03-15（整段慢滑）",
+            *(pc(v[k]) for k in ("trend x0.5", BASE, "trend x2")),
+        ],
+    )
+    table = tbl(
+        ["哪一段", "快一倍", "原设定", "慢一倍"],
+        [[x.replace("-", "−") if i else x for i, x in enumerate(r)] for r in rows],
+        "表 5　同样的日子，三种速度各亏多少",
+        "最深的三次，按原设定的整段历史排。每段从最高那天的收盘，到最低那天的收盘。",
+    )
+    return (
+        "".join(pair(k) for k in STORY)
+        + table
+        + "<p><b>三次合起来说什么（看到的，没有检验过）：</b></p><ul>"
+        "<li><b>跌得急，快的少亏；磨得久，快的多亏。</b>三次急跌里，快一倍的都亏得最少。2013 到 2016 年的慢滑里正好反过来：像是来回进出、次次挨打，不过我没有逐笔拆开查。所以没有一个速度总是对。</li>"
+        "<li><b>这本账的软肋是债，不是股。</b>三次里有两次，亏最多的是通胀挂钩债，因为实际利率跳了一个百分点以上。</li>"
+        "<li><b>一个月只调一次仓，急跌时来不及。</b>2020 年整段没动；另外两次动的时候，大半已经亏掉了。</li></ul>"
+        "<p class='note'>这三段是挑出来看的，只能拿来想主意。要改成规则，先写成卡片，拿别的急跌去验，算一次试验。宏观的点画在它描述的那天，不是公布那天。</p>"
     )
 
 
@@ -149,8 +220,8 @@ def main() -> None:
             ["看第一名以后排第几，当红灯", "四段太少，四次里一次掉到中间以下，什么都说不准", "只展示"],
             ["DSR 换成论文公式", f"这里会<b>松很多</b>。论文公式看各组差多少，各组越像，门槛越低：只有 {dsr['published_luck_bar']:.2f}；我们的是 {dsr['ours_luck_bar']:.2f}", "两个并排展示，<b>不替换</b>"],
         ],
-        "表 5　试过一次，检查该怎么改",
-        "这些改动是看过这本账以后想到的，所以只是提议。要先在别的账上用过，才谈得上当关卡。",
+        "表 6　试过一次，检查该怎么改",
+        "这些改动是看过这本账以后想到的，所以只是提议。<b>改过的检查还没有完整跑过一次</b>：减半和加倍只在趋势天数上试了，波动窗口和协方差窗口只动到 ±40%。要先在别的账上用过，才谈得上当关卡。",
     )  # fmt: skip
     f1 = "<div class='f'>两组参数的夏普之差，误差 SE = √( 2(1 − ρ) ÷ T )</div>" + notation(
         [
@@ -166,17 +237,22 @@ def main() -> None:
             ["夏普的散布", "散布", "我们的写法：只看数据多长。论文的写法：17 组的夏普实际差多少", "夏普", f"我们 {(252 / (D['window'][2] - 1)) ** 0.5:.2f}，论文 {pd.Series(w).std():.3f}"],
         ]
     )  # fmt: skip
+    years = [S_n / 252 for S_n in (D["window"][2] / 2,) * 2]
+    drop_se = (S["first half"][BASE] - S["second half"][BASE]) / sum(
+        1 / y for y in years
+    ) ** 0.5
     far_max = max(far.items(), key=lambda kv: abs(kv[1]["in_se"]))
     page = f"""<!doctype html><html lang='zh'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
-<title>过拟合检查的示范：旧底仓（G177）</title><style>{CSS}</style>{plotly_script()}</head><body>
+<title>过拟合检查的示范：旧底仓（G177）</title><style>{CSS}.two{{display:grid;grid-template-columns:1fr 1fr;gap:12px}}@media(max-width:720px){{.two{{grid-template-columns:1fr}}}}</style>{plotly_script()}</head><body>
 <h1>过拟合检查的示范：旧底仓，参数动一动，样本内外各看一遍（G177）</h1>
 <p class='note'>2026-12-20 · 研究员会话写 · 真实 ETF 收益，{D['window'][0]} 到 {D['window'][1]}，全是以前看过的年份 · 训练沙盒，不算试验 · 没有重抽，没有人造数据 · 旧底仓原来的结论不变</p>
 <!-- lead-note --><div class='lead'><b>主管的读法</b>（留给研究主管）</div>
 
 <h2>1. 结论</h2><div class='box'>
-<p><b>这本账不靠这三个数调得巧。</b>趋势看的天数减半或加倍，夏普从 {w['trend x0.5']:.2f} 到 {w['trend x2']:.2f}，原来是 {w[BASE]:.2f}。17 组设定全在 {min(w.values()):.2f} 到 {max(w.values()):.2f} 之间。没有红灯。</p>
-<p><b>但是，不靠调参，不等于以后能赚。</b>后半段，17 组<b>全都</b>变差：原设定从 {S['first half'][BASE]:.2f} 掉到 {S['second half'][BASE]:.2f}。2013 到 2015 年，最好的那组也是亏的（夏普 {D['walk_forward'][1]['winner_in_out'][1]:.2f}）。17 组一起掉，所以是年份的事，不是参数的事。</p>
-<p><b>检查本身要改。</b>我原来提的两条红灯，一条几乎不可能响，一条会为小事乱响。改法在表 5。</p></div>
+<p><b>在这 17 组里怎么挑，几乎没关系。</b>趋势看的天数减半或加倍，夏普从 {w['trend x0.5']:.2f} 到 {w['trend x2']:.2f}，原来是 {w[BASE]:.2f}。17 组全在 {min(w.values()):.2f} 到 {max(w.values()):.2f} 之间。试过的这些，没有红灯。</p>
+<p><b>但是，不靠调参，不等于以后能赚。</b>后半段，17 组<b>全都</b>变差：原设定从 {S['first half'][BASE]:.2f} 掉到 {S['second half'][BASE]:.2f}。2013 到 2015 年，最好的那组也是亏的（夏普 {D['walk_forward'][1]['winner_in_out'][1]:.2f}）。</p>
+<p><b>为什么掉，这张表答不了。</b>17 组几乎是同一本账，每天收益的相关性都在 {min(v['rho'] for v in far.values()):.3f} 以上，一本掉，本本掉。年份不好、运气、还是这本账的设计，三种都说得通。而且掉的 {S['first half'][BASE] - S['second half'][BASE]:.2f} 只有 {drop_se:.1f} 倍误差，本来就可能什么都没发生。</p>
+<p><b>检查本身要改。</b>我原来提的两条红灯，一条几乎不可能响，一条会为小事乱响。改法在表 6。</p></div>
 
 <h2>2. 平不平</h2>
 <p><b>为什么该平：</b>这本账赚的是股、债、商品的溢价，趋势只管在下跌时减仓。如果趋势是真的，看 60 天和看 75 天该差不多。只有一个速度特别好，多半是碰巧。</p>
@@ -188,24 +264,29 @@ def main() -> None:
 <h2>3. 挑参数有没有用</h2>
 {forward}
 <p><b>怎么读：</b>前三次，前后的排名对得上（越慢越好）；最后一次正好反过来。费力去挑，平均只多 {sum(gain) / 4:.2f}，等于没多。</p>
-<p><b>第二个数（CSCV）：</b>把历史切成 8 块，一半挑、一半考，{cv['halves']} 种切法全做。第一名掉到中间以下的占 {pc(cv['share_below_middle'], 0)}。全靠运气的话大约是一半。这些切法互相重叠，所以只看个大概：没有过拟合的迹象。</p>
+<p><b>第二个数（CSCV）：</b>把历史切成 8 块，一半挑、一半考，{cv['halves']} 种切法全做。第一名掉到中间以下的占 {pc(cv['share_below_middle'], 0)}。全靠运气的话大约是一半。这些切法互相重叠，17 组又差不多是同一本账，所以只看个大概。</p>
 
 <h2>4. 三种速度的收益、回撤和持仓</h2>
 {chart}{books_table(specs, "表 4")}
 <p><b>怎么读：</b>三条线几乎贴着走。慢的多赚一点，回撤也深一点：{pc(abs(D['max_drawdown']['trend x2']))}，原设定 {pc(abs(D['max_drawdown'][BASE]))}，快的 {pc(abs(D['max_drawdown']['trend x0.5']))}。慢，就是减仓减得晚。所以它更像是多担了一点风险，不像更聪明。</p>
 
-<h2>5. 检查该怎么改</h2>
+<h2>5. 亏得最深的三次，放大看</h2>
+{episodes()}
+
+<h2>6. 检查该怎么改</h2>
 {changes}
 {f2}
 <p><b>一个没想到的发现：</b>趋势代码里只存了 8、16、32、64 这几个速度的换算数，换成 10 就报错。所以就算让评审去动回看天数，今天也动不了。这次在中间按直线补上，只写在这个研究里。要让正式评审也能查，得改公共代码，另立一件事。</p>
-<p><b>它管不到的：</b>18 只 ETF、五类资产、要不要趋势门控，都是看着这些年份定的，不是数字，动不了。这次什么都没说明。</p>
+<p><b>它管不到的：</b>18 只 ETF、五类资产、要不要趋势门控，都是看着这些年份定的，不是数字，动不了。这次什么都没说明。要是它们才是照着前半段定的，表 1 也会长成现在这样。</p>
 
 <h2>数是什么时候、怎么来的</h2>
 {tbl(["数字", "种类", "何时"], [
         ["全部新数字", "新跑，真实数据，训练沙盒。计划先提交（fff6b0e2），修改也先提交（d812e5fc）", D["made"][:16].replace("T", " ")],
         ["对照检查", f"原设定的持仓和正式评审 d8cba4eb 一样：{D['weights_check']['days']} 天，最大差 {D['weights_check']['largest_difference']:.0e}", "同上"],
-        ["表 5 的改法", "看过结果以后写的提议", "2026-12-20"],
-    ], "表 6　时间和种类")}
+        ["表 6 的改法", "看过结果以后写的提议", "2026-12-20"],
+        ["图 3 到图 5", "旧评审 d8cba4eb（2026-11-04）存下的每日数据重读，没有新回测", "2026-12-20"],
+        ["表 5", "上面新跑的每日收益，截出这几段", "2026-12-20"],
+    ], "表 7　时间和种类")}
 <p class='note'>夏普 {w[BASE]:.2f} 比评审记录的 0.49（同一种算法）高，因为这里停在 2021 年底，没有 2022 年以后。同一个脚本跑了三次：后两次只是多存了持仓，数字一样。“慢一倍”在头一年只用到已经够长的那几个速度。</p>
 </body></html>
 """

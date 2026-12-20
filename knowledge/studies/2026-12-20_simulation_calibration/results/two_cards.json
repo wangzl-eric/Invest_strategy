@@ -1,0 +1,19 @@
+{
+ "idea075": {
+  "old": 0.0,
+  "effect": 0.04,
+  "seen_in_the_look": 0.06890900348700467,
+  "t_of_the_look": 2.3594593428650747,
+  "standard_error": 0.029205421019600598,
+  "break_even_bp": 2.41,
+  "cost_bp": 4.83,
+  "effect_after_costs": -0.04016597510373444,
+  "significance_only": 0.3915640532420553,
+  "significance_only_at_t_2": 0.26421931514489977,
+  "significance_after_costs": 0.001263266839708704
+ },
+ "idea105": {
+  "old": 0.058,
+  "after_costs_already": 0.09680660426303611
+ }
+}

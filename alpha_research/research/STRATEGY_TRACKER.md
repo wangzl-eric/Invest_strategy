@@ -4754,8 +4754,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
 ### 2026-12-20 — RF-TEAM G177: overfitting example on rp_trend_book_v1, in and out of sample (researcher session rf-team-g160-bond-state)
 - Why: the owner judges overfitting by dependence on tuning, in and out of sample, on real data only (DX155, DX156); no tool did that. Plan committed before the run; one amendment before any return was read (trend scaling numbers between Carver's printed speeds).
-- 17 settings, 2005-10 to 2021-12: Sharpe 0.52 to 0.66, chosen 0.61, no flag. All 17 fall in the second half (chosen 0.76 to 0.44): the years, not the tuning. Picking the in-sample winner gained 0.03 on average.
-- The proposed check changes (post hoc): add half and double, drop the 2-SE spike flag, keep the published DSR beside ours and never instead (its luck bar is 0.08 against 0.50 here).
+- 17 settings, 2005-10 to 2021-12: Sharpe 0.52 to 0.66, chosen 0.61, no flag: the choice among them did not matter. All 17 fall in the second half (chosen 0.76 to 0.44, 0.6 standard errors), but they are near-copies (daily correlation 0.971 or more), so the table does not explain the drop: years, luck or design. Picking the in-sample winner gained 0.03 on average. (Reworded the same day after the check in PR 361: the first version said "the years, not the tuning".)
+- Episode review of the three deepest drawdowns (March 2020, May-June 2013, May-June 2006), re-read of `d8cba4eb`: bonds cost the money twice, gold once; the fast setting lost least in the sharp falls and most in the 2013-2016 slide. Observed, not tested.
+- The proposed check changes (post hoc): add half and double, drop the 2-SE spike flag, keep the published DSR beside ours and never instead (its luck bar is 0.08 against 0.50 here). The revised check has not been run in full: half and double only on the trend lookbacks.
 - Train sandbox, no trial; the recorded verdict of `d8cba4eb` stands; no shared code, gate, spec or config changed. New lineage ids M-138, M-139.
 - Files: `knowledge/studies/2026-12-20_simulation_calibration/` (`plan_d.md`, `plateau.py`, `overfitting_example.html`, `overfitting.md` section 6)
 - Status: [COMPLETE; waits for the lead]
@@ -4769,6 +4770,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Plans only, not run: a formula prior for G127, a worked overfitting example on `rp_trend_book_v1`. No trial, no shared code, gate, spec or config changed.
 - Files: the study folder, its page `real_data_rule.html`
 - Same day, after the independent check (PR 361, hold, text only): the list of stopped cards grew from 6 to 13 (IDEA-067, 068, 069, 070, 075, 083, 084 added; IDEA-075 and 058 had positive real looks); "2 of 23 windows" is shown with its 90% range (2% to 25%) and no longer feeds the 10% line; the five owner choices now hold only what DX156 left open. The recount (`recount.py`) re-reads windows read before.
+- Re-check (PR 361, N1 and N2), text only: the choice on what feeds the 10% line is asked alone, with both cards (IDEA-075 reads 39% on significance only and 0.1% after costs, IDEA-105 at most 9.7%); the red flag is down to one line, with a date for the second decision and a way out.
 - Status: [COMPLETE; waits for the owner's answers]
 
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)

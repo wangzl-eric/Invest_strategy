@@ -21,11 +21,23 @@ the true rate were 10%, 2 or fewer would come up 59% of the time (`recount.py`, 
 
 ## 2. The 10% line (DX130): what may feed it
 
+*Revised after the re-check (PR 361, N1). It loosens the line for some cards and the line is the owner's (DX130), so it is asked alone and never answered by a general "as recommended".*
+
 | option | how | cost |
 |---|---|---|
-| **A (recommended)** | Formula, effect from an outside source with a discount written first. All checks that have a formula count together (joint normal). A check without one is named, and the number is then an **upper bound**: under 10% stops the trial; over 10% is written as "not stopped", never as "passes 10%". The real count above is printed beside it with its range and decides nothing | somewhat looser than today where a check has no formula: IDEA-105 reads 9.7% at most against 5.8%. The size of the discount stays a judgement, as today |
-| B | As A, and the real count for that kind of idea must reach 10% too (my first recommendation, withdrawn) | stricter in words only: the one count we have is 2 of 23, which fits any true rate from 2% to 25% |
+| **A (recommended)** | Formula with the real standard error, effect from an outside source with a discount written first. **Two checks always count, together: significance, and significance after costs. A number without either is not valid.** Any other check without a formula is named and left out, so the number is an **upper bound** | **looser for some cards**, by how much depends on what is left out: the table below |
+| B, stricter | A, and the real count for that kind of idea must reach 10% too (my first recommendation, withdrawn) | the one count we have is 2 of 23 (9%), so every idea of that kind stops; its 90% range is 2% to 25%, and on daily returns it is 3 of 23 (13%), so every one goes through. Other kinds have no count and stop until there is one |
 | C | No chance at all. State the years needed to see the written effect; run only if we have them | no false precision. At Sharpe 0.3, t = 2 and even odds that is 44 years, so almost nothing would run |
+
+| card | old number, all checks | formula, significance only | formula, after costs too | working (`two_cards.py`) |
+|---|---|---|---|---|
+| IDEA-075 | 0.00 | **39%** | **0.1%** | effect 0.04 of a day's volatility; the real look read 0.069 at t 2.36, so one standard error is 0.029 and 0.04 is 1.37 of them, 0.28 short of 1.645. Break-even cost 2.41 bp a side, real cost 4.83 bp: after costs the effect is -0.04 |
+| IDEA-105 | 5.8% | not read alone | **at most 9.7%** | its saved months are after costs already; its second test (without the first 12 months) is left out |
+
+The checker's 38% uses the rounded 0.07. Costs are medians: the break-even of the equity ETFs against the real cost of the spec's 87 ETFs.
+
+**What "not stopped" allows.** Under 10%: not run. At 10% or more: "not stopped", never "passes 10%". The card may queue; a screen still needs a clear pre-check and the lead's word; a final run on unseen years needs the owner's.
+**Until the owner answers.** The line stays and nothing under it runs. The old tables may not feed a new decision (DX155), so no new number can be given and no trial is let through by one. No card stopped earlier is reopened, whatever the answer.
 
 This is open question O3 of the charter draft (PR 360). The level of the line stays the owner's. `lead/prior.py` reads the planted tables today; it needs a change after the owner signs, as a goal of its own.
 
