@@ -34,10 +34,15 @@ comes after its choice.
 
 **Flag, do not pass.** *The flag is a proposal. What it does (shown, or a stop before the final run) is a new gate, so it is the owner's choice 4.*
 
-| flag if | threshold from |
-|---|---|
-| a 20% neighbour keeps less than half the Sharpe ratio, or changes sign | the owner's own kill line, `is_oos_sharpe_ratio_min: 0.5`, used a second time |
-| the chosen point is a spike (above 2 SE) **and** the in-sample winner is below the grid's middle in more than half the later periods | 2 SE is the usual 5% level; half is a coin toss |
+| flag | threshold from | status |
+|---|---|---|
+| any tunable number moved by 20%, halved or doubled keeps less than half the Sharpe ratio, or changes sign | the owner's own kill line, `is_oos_sharpe_ratio_min: 0.5`, used a second time | **the one line proposed** (half and double added after the example, PR 363) |
+| the chosen point is a spike (above 2 SE) and the in-sample winner is below the grid's middle in more than half the later periods | 2 SE is the usual 5% level; half is a coin toss | **withdrawn** after the example: it rings on a lead of 0.01. The ranking is shown only |
+
+**What the owner is asked (choice 4):**
+- *Show first (recommended).* Every formal review writes lit or not lit, and the lead answers a lit one in writing. After five formal reviews or on 2027-06-30, whichever comes first, the lead brings every case back and asks whether it should block.
+- *Block now.* Lit means no final run. Two ways out: fewer or coarser parameters, as a new spec and a counted trial; or the owner's written word.
+- *Either starts only when the tool exists.* Today's review cannot move nested lookbacks and the trend code refuses other speeds. Building it is a goal of its own.
 
 Under my recommendation a flagged strategy is shown as flagged in its review and the lead answers it in writing; whether it may also be refused its final run is the owner's. No flag proves nothing: G179 found no large study showing that flat strategies go on to earn.
 Four later periods are few, so the second flag will miss much.

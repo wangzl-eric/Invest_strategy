@@ -4760,6 +4760,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Plans only, not run: a formula prior for G127, a worked overfitting example on `rp_trend_book_v1`. No trial, no shared code, gate, spec or config changed.
 - Files: the study folder, its page `real_data_rule.html`
 - Same day, after the independent check (PR 361, hold, text only): the list of stopped cards grew from 6 to 13 (IDEA-067, 068, 069, 070, 075, 083, 084 added; IDEA-075 and 058 had positive real looks); "2 of 23 windows" is shown with its 90% range (2% to 25%) and no longer feeds the 10% line; the five owner choices now hold only what DX156 left open. The recount (`recount.py`) re-reads windows read before.
+- Re-check (PR 361, N1 and N2), text only: the choice on what feeds the 10% line is asked alone, with both cards (IDEA-075 reads 39% on significance only and 0.1% after costs, IDEA-105 at most 9.7%); the red flag is down to one line, with a date for the second decision and a way out.
 - Status: [COMPLETE; waits for the owner's answers]
 
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
