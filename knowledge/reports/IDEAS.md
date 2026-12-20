@@ -4292,11 +4292,12 @@ and earn the premia the long-only sleeve gives away.
 
 **Evidence so far.** Ours: G161's observation above, from two vendors read side by side, so not a test; then G163's EDA on pysystemtrade alone, 1994-2011, unread for this question: the pre-registered rule passes (see the `*eda:*` line). Published: commodity time-series momentum and carry are positive over long samples (Moskowitz, Ooi and Pedersen 2012; Koijen et al. 2018), and long-only commodity index returns from 2008 to 2020 were mostly negative.
 
-**G178, 2026-12-20: a hedge, or only less exposure?** Sandbox on data already read; no trial, no look. [Addendum](../studies/2026-12-19_eda_commodity-trend-carry/less_exposure.md), plan committed first (d36b702f).
-- **Verdict by the plan's criteria:** better than holding less of long-only, but as a source of return, not as a hedge.
-- **1994-2011:** in the proxy's down months TC made +1.42% a month and LO +0.27%. TC beat bills (p < 0.001) and a beta-matched short of LO by 1.66% (p 0.005). Of that, 1.38 points are there in every month; the extra in down months is +0.28% (p 0.14), and the payoff does not grow with the fall.
-- **2011-2021 (post hoc, seen):** TC −0.03% and LO −2.38% in down months. The whole gap is the absence of LO; bills did as well.
-- **What it corrects:** the `*eda:*` line's "a hedge shape (LO's equity beta removed), not a premium". As a source of return, TC averaged 0.00% a month over 2011-2021. The role `risk` rests on the old reading; the lead decides it.
+**G178, 2026-12-20: a hedge, or only less exposure?** Sandbox on data already read; no trial, no look. [Addendum](../studies/2026-12-19_eda_commodity-trend-carry/less_exposure.md), plan committed first (d36b702f); text changed after the independent check G182, t by formula.
+- **No hedge shape was seen.** On 1994-2011 TC beat holding less of long-only, mostly by earning more in every month. This is not proof that no protection exists: the extra in down months is +0.28% a month, t 1.0, 90% interval −0.19% to +0.76%, and an effect of that size needs about 30 years to be found half the time.
+- **1994-2011:** in the proxy's down months TC made +1.42% a month (t 3.8 against bills) and LO +0.27%. TC beat a beta-matched short of LO by 1.66% (t 2.6); 1.38 points of it are there in every month. With the 60/40 scaled to 10% volatility, not the plan's choice, the extra is +0.38%, t 1.5 (post hoc).
+- **2011-2021 (post hoc, outside the verdict):** TC −0.03% and LO −2.38% in down months, so the whole gap is the absence of LO. In the base book R1's losing months TC lost 0.52% a month (t −1.2). TC averaged 0.00% over all months.
+- **Open:** "not luck of the recipe" was met on shifted signals only, which are not a basis (DX155); no real-data check has been run.
+- **What it corrects:** the `*eda:*` line's "a hedge shape (LO's equity beta removed), not a premium". The role `risk` rests on the old reading; the lead decides it.
 
 **To test later.**
 1. The EDA plan (DX42) before any data: the chain per class, the failure conditions, the rule on $D = TC - LO$ for one vendor and window, at most three counted looks on the training years.

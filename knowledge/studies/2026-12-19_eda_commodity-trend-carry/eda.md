@@ -12,7 +12,8 @@ year gives p ≤ 0.037. Recommendation: **spec**.
 
 > **Corrected 2026-12-20 (G178, [less_exposure.md](less_exposure.md)).** The reading "a hedge shape, not a premium: LO's equity beta
 > removed" below does not hold on this window. In the down months LO made +0.27% a month and TC +1.42%, so bills instead of LO would
-> have lost. TC won through its own return, and no extra protection beyond its beta was found. The recorded numbers stand.
+> have lost. TC won through its own return; no extra protection beyond its beta was seen, which is not proof that there is none.
+> The recorded numbers stand.
 
 The gain is a **hedge shape, not a premium**:
 - In the other months TC trails LO by 0.50% a month, and over the whole window D averages only +0.15% a month.
