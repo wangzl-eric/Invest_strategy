@@ -2,7 +2,11 @@
  "idea075": {
   "old": 0.0,
   "effect": 0.04,
+  "look": "P7-1, p7_looks.json",
+  "slope_as_saved": 0.0003472687358474229,
+  "one_day_at_8pct_a_year": 0.005039526306789696,
   "seen_in_the_look": 0.06890900348700467,
+  "ic_mean_as_saved_not_comparable": 0.021704119306511026,
   "t_of_the_look": 2.3594593428650747,
   "standard_error": 0.029205421019600598,
   "break_even_bp": 2.41,

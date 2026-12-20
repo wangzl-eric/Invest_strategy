@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
-from page_parts import BLUE, CSS, INK, MUTED, ORANGE, notation, pc, plot, tbl
+from page_parts import BLUE, CSS, INK, MUTED, ORANGE, lead_box, notation, pc, plot, tbl
 
 from knowledge.shared.book_chart import BookSpec, book_chart, books_table, plotly_script
 
@@ -244,9 +244,8 @@ def main() -> None:
     far_max = max(far.items(), key=lambda kv: abs(kv[1]["in_se"]))
     page = f"""<!doctype html><html lang='zh'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>过拟合检查的示范：旧底仓（G177）</title><style>{CSS}.two{{display:grid;grid-template-columns:1fr 1fr;gap:12px}}@media(max-width:720px){{.two{{grid-template-columns:1fr}}}}</style>{plotly_script()}</head><body>
-<h1>过拟合检查的示范：旧底仓，参数动一动，样本内外各看一遍（G177）</h1>
+<h1>过拟合检查的示范：旧底仓，参数动一动，样本内外各看一遍（G177）</h1>{lead_box(HERE / "overfitting_example.html")}
 <p class='note'>2026-12-20 · 研究员会话写 · 真实 ETF 收益，{D['window'][0]} 到 {D['window'][1]}，全是以前看过的年份 · 训练沙盒，不算试验 · 没有重抽，没有人造数据 · 旧底仓原来的结论不变</p>
-<!-- lead-note --><div class='lead'><b>主管的读法</b>（留给研究主管）</div>
 
 <h2>1. 结论</h2><div class='box'>
 <p><b>在这 17 组里怎么挑，几乎没关系。</b>趋势看的天数减半或加倍，夏普从 {w['trend x0.5']:.2f} 到 {w['trend x2']:.2f}，原来是 {w[BASE]:.2f}。17 组全在 {min(w.values()):.2f} 到 {max(w.values()):.2f} 之间。试过的这些，没有红灯。</p>

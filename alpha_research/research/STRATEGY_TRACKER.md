@@ -4798,6 +4798,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: the study folder, its page `real_data_rule.html`
 - Same day, after the independent check (PR 361, hold, text only): the list of stopped cards grew from 6 to 13 (IDEA-067, 068, 069, 070, 075, 083, 084 added; IDEA-075 and 058 had positive real looks); "2 of 23 windows" is shown with its 90% range (2% to 25%) and no longer feeds the 10% line; the five owner choices now hold only what DX156 left open. The recount (`recount.py`) re-reads windows read before.
 - Re-check (PR 361, N1 and N2), text only: the choice on what feeds the 10% line is asked alone, with both cards (IDEA-075 reads 39% on significance only and 0.1% after costs, IDEA-105 at most 9.7%); the red flag is down to one line, with a date for the second decision and a way out.
+- Source of table 2's 0.069 for IDEA-075, asked for by the lead: the saved look's `slope` (0.000347) over one day at 8% a year (0.00504), so it is in units of a
+  day's volatility, as the prior's 0.04 is. The 0.0217 beside it is a rank correlation and is not comparable. 39% and 0.1% stand. The page builders now keep the lead's box.
 - Status: [COMPLETE; waits for the owner's answers]
 
 

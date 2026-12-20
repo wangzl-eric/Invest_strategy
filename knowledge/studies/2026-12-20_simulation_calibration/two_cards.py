@@ -5,7 +5,11 @@ Committed files only: IDEA-075's saved look and EDA results, its spec's measured
 Nothing is simulated and no return is read. Written after both cards' old numbers were known.
 
 IDEA-075, in daily standard deviations: the effect written before the look is 0.04. The standard error is the real look's own
-(slope over t). After costs the effect is 0.04 * (1 - cost / break-even): the EDA's break-even is the cost a side that eats
+(slope over t). Where 0.069 comes from: p7_looks.json, look P7-1, `slope` 0.000347. The score is 1 or 0, so that slope is how much
+more an ETF returned on an announcement session than on its other sessions, each return first scaled to 8% a year. One day at 8%
+a year is 0.00504, and 0.000347 / 0.00504 = 0.069 of a day's volatility. The 0.04 is the same quantity in the same unit: the EDA's
+power check adds 0.04 * 0.00504 to the same scaled returns on the same sessions (checks.py, `_power_t`) and reads the same slope.
+`ic_mean` 0.0217 in that file is another measure, a rank correlation, so 0.04 must not be set against it. After costs the effect is 0.04 * (1 - cost / break-even): the EDA's break-even is the cost a side that eats
 the whole 0.04. Passing both checks needs the after-cost mean to be significant, which is the harder of the two.
 
 Run: PYTHONPATH=. python <this folder>/two_cards.py
@@ -43,7 +47,11 @@ def main() -> None:
         "idea075": {
             "old": 0.0,
             "effect": effect,
+            "look": "P7-1, p7_looks.json",
+            "slope_as_saved": look["slope"],
+            "one_day_at_8pct_a_year": DAY,
             "seen_in_the_look": seen,
+            "ic_mean_as_saved_not_comparable": look["ic_mean"],
             "t_of_the_look": look["t"],
             "standard_error": se,
             "break_even_bp": break_even,
