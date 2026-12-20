@@ -1,0 +1,2 @@
+{"when": "2026-12-20T17:25:30+08:00", "event": "part B, calibration.py, first run as planned", "data_to": "2021-12-31", "trial": false}
+{"when": "2026-12-20T18:12:31+08:00", "event": "roundtrip.py: 12-month trend on three series and on fake copies of them", "data_to": "2021-12-31", "trial": false}
