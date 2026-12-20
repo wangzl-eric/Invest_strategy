@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
 # 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — overfitting example on rp_trend_book_v1, train sandbox: 17 settings Sharpe 0.52-0.66, no flag; the proposed check revised
 # 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — evidence from real data only: inventory of made-up and resampled data, draft rule for the owner; no trial
@@ -4754,6 +4755,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G181: independent check of G177, real data only (researcher session spare-4)
+- Verdict **hold** (`knowledge/studies/2026-12-20_simulation_calibration/independent_check.md` and `.json`); nothing in G177's files changed.
+- True: none of 29 tests, 49 looks and 5 reviews was decided by made-up or resampled data (code read, five verdicts recomputed). G127's 12.3% / 11.75% reproduced once (simulated, decides nothing).
+- To clear: seven stopped cards are missing (IDEA-067, 068, 069, 070, 075, 083, 084; IDEA-075 was closed by a simulation after three positive looks); 2 of 23 windows cannot be a 10% line (3 of 23 on daily returns); DX156 already decided parts of two choices; four saved reviews were re-read to 2025-03-25; the red-flag rule is a sixth owner decision.
+- G127's formula prior is not ready for a go (it would use the modern stock-bond correlation); the overfitting example is consistent with DX155 and DX156.
+- **Re-check the same day at 1c18397f: all six items cleared, verdict still hold on two new text points.** (1) Choice 1 calls the formula "slightly looser" from one card; on IDEA-075 the same rule reads up to 38% where the old number was 0.00, if the after-cost check is left out. It loosens the pre-trial line, so the owner needs the real cost and which checks must count. (2) The red-flag choice does not say which lines it approves (PR 363 changes both) or when the second decision comes.
+- **PR 363 (overfitting example) read:** plan first, data to 2021-12-31, no random draw, nothing reserved; all 17 Sharpe ratios (0.52 to 0.66) came back on a rerun. "The drop is the years, not the tuning" goes too far: the 17 are near-copies (daily correlation 0.971 or more), so they cannot tell the years from the book's design, and the drop is 0.6 standard errors.
+- No trial, no look, no shared code, gate, spec or config changed.
 ### 2026-12-20 — RF-TEAM G176: no "hedge confirmed" label; compare a hedge card with holding less stock (researcher session rf-team-g162-credit-hedge)
 - What: a proposal for the owner, rewritten the same evening after DX155 / DX156 and the independent check (G182, PR #362, hold on
   the text). The recommendation is unchanged; it now rests on real data with errors by formula.
