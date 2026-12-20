@@ -79,47 +79,65 @@
     {
      "study": "IDEA-092 (PR #303)",
      "read": "treasury",
-     "years": "1963-2002"
+     "years": "1963-2002",
+     "folder": "2026-12-13_eda_real_yield_gate",
+     "first_result": "2026-12-13T11:05+08:00"
     },
     {
      "study": "G148 IDEA-097",
      "read": "treasury",
-     "years": "1976-2021"
+     "years": "1976-2021",
+     "folder": "2026-12-16_eda_curve-steepener",
+     "first_result": "2026-12-16T13:19+08:00"
     },
     {
      "study": "G155 window scan",
      "read": "treasury",
-     "years": "1977-2021"
+     "years": "1977-2021",
+     "folder": "2026-12-16_steepener-window-scan",
+     "first_result": "2026-12-16T21:17+08:00"
     },
     {
      "study": "G156 IDEA-101",
      "read": "treasury",
-     "years": "1962-2007"
+     "years": "1962-2007",
+     "folder": "2026-12-16_eda_duration-direction",
+     "first_result": "2026-12-16T21:42+08:00"
     },
     {
      "study": "G157 IDEA-103",
      "read": "treasury+stocks",
-     "years": "1963-2021"
+     "years": "1963-2021",
+     "folder": "2026-12-16_eda_duration-insurance",
+     "first_result": "2026-12-16T22:06+08:00"
     },
     {
      "study": "G164",
      "read": "treasury+stocks",
-     "years": "1963-2021"
+     "years": "1963-2021",
+     "folder": "2026-12-17_sandbox_daily-insurance",
+     "first_result": "2026-12-17T12:15+08:00"
     },
     {
      "study": "G160",
      "read": "treasury+stocks",
-     "years": "1963-2021"
+     "years": "1963-2021",
+     "folder": "2026-12-19_sandbox_bond-state",
+     "first_result": "2026-12-19T00:10+08:00"
     },
     {
      "study": "G165",
      "read": "treasury+stocks",
-     "years": "1963-2021"
+     "years": "1963-2021",
+     "folder": "2026-12-19_sandbox_triple-barrier-insurance",
+     "first_result": "2026-12-19T00:13+08:00"
     },
     {
      "study": "G168 IDEA-104",
      "read": "treasury+stocks",
-     "years": "1963-2021"
+     "years": "1963-2021",
+     "folder": "2026-12-19_eda_inflation-state-insurance",
+     "first_result": "2026-12-19T03:05+08:00"
     }
    ],
    "commodity_returns_before_1993_read_since_freeze": false,
@@ -127,7 +145,62 @@
     "G160",
     "G168"
    ],
-   "script_note": "check_untouched_years.py simulates pass chances and does not check which years were read"
+   "script_note": "check_untouched_years.py simulates pass chances and does not check which years were read",
+   "risk_in_sleeves_read": {
+    "stocks": 0.34,
+    "treasury": 0.26,
+    "source": "plan.md:90-91, made-up markets"
+   },
+   "published": {
+    "plain_60_40": {
+     "1968-11..1974-10_max_drawdown": -0.411,
+     "1973-74": -0.349,
+     "1977-81": -0.184,
+     "1987": -0.177,
+     "1963-81_sharpe": 0.05,
+     "1982-2021_sharpe": 0.69
+    },
+    "treasury_held_sharpe": {
+     "1963-2002": -0.1,
+     "1962-2007": -0.05,
+     "1982-2021": 0.49
+    },
+    "treasury_trend_sharpe_1962-2007": 0.68,
+    "stock_bond_correlation": {
+     "1970s": 0.25,
+     "1980s": 0.37
+    }
+   },
+   "still_unseen": [
+    "commodity basket",
+    "trend on farm goods, silver, gold, energy",
+    "the four-sleeve book and every check",
+    "trend on stocks (returns read, rule not computed)"
+   ],
+   "known_before_the_freeze_from_papers": "plan.md:228-231",
+   "treasury_premium_zero": {
+    "seed": 20261220173,
+    "histories": 2000,
+    "share": 0.75,
+    "pass_with_premium": {
+     "documented": 0.14,
+     "novel": 0.1305
+    },
+    "pass_without": {
+     "documented": 0.1135,
+     "novel": 0.1035
+    },
+    "standard_error_of_difference": {
+     "documented": 0.0045,
+     "novel": 0.0044
+    },
+    "same_drop_taken_off_prior_json": {
+     "documented": 0.0965,
+     "novel": 0.0905
+    },
+    "one_sided": "the stronger Treasury trend is not simulated"
+   },
+   "reason_for_hold": "the disclosure to the owner, not what the studies showed"
   },
   "7_mechanics": {
    "result": "ok",
@@ -136,8 +209,12 @@
     "clean checkout; input file hashes in go.yaml",
     "commit and push result.json first",
     "enter the trial in the ledger by hand: run.py writes no ledger row",
-    "the saved curve is the side run's; no market moved over 33% in a week in 1993-2005, so the basket is the same unless a pre-1993 week drops one, which both runs see"
+    "the saved curve is the side run's; no market moved over 33% in a week in 1993-2005, so the basket is the same unless a pre-1993 week drops one, which both runs see",
+    "report stocks and Treasury, commodities, and the trend with and without its Treasury leg apart (description only)"
    ]
   }
- }
+ },
+ "version": 2,
+ "version_note": "2026-12-20: item 6 extended to the full record, at the lead's request",
+ "quoted_published_figures_of_1970_1992": true
 }
