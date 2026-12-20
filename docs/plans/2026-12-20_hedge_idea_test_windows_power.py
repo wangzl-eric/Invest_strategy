@@ -15,7 +15,14 @@ Fixed here, before the first run. Each rule keeps its own recorded level; nothin
 * SLOPE (option e): does D move against the 60/40? Slope of monthly D on the 60/40 return below 0 by the same bootstrap,
   level and legs, at half of the slope in the saved EDA months, and at slope 0. It answers another question than the mean.
 
-Run: PYTHONPATH=. python docs/plans/2026-12-20_hedge_idea_test_windows_power.py   (about 10 minutes on 4 processes)
+ADDED AFTER the first run (2026-12-20 13:16 SGT), which showed the generic rule passing 3.5% to 4.9% of the time at zero
+effect (too few bad months for a bootstrap), against 2% for IDEA-105's:
+
+* GENERIC, SIZE-MATCHED: the generic rule with its level tightened, per length, until zero effect passes 2.2% of the time
+  (G171's recorded rate). The first run's generic curve stays in the file; the page leads with the tightened one.
+* SLOPE, WEEKLY: the slope test on weekly returns (blocks of 26 weeks, first 52 weeks left out in the second leg).
+
+Run: PYTHONPATH=. python docs/plans/2026-12-20_hedge_idea_test_windows_power.py   (about 5 minutes on 4 processes)
 """
 
 from __future__ import annotations
@@ -46,6 +53,7 @@ V0 = json.loads(
 GEN_SD, GEN_MU = 0.10 / np.sqrt(12), 0.5 * (1.145 ** (1 / 12) - 1)
 YEARS = (5, 7, 10, 15, 20, 25, 30, 35, 40)
 HOLDOUT = 57  # 2022-01..2026-09, G171
+MATCH = 0.022  # G171's false-pass rate at 57 months, both legs (holdout_power.json)
 # IDEA-105 on one vendor (pysystemtrade): see the page, section 4
 OWN = {
     "1986-01..1992-12": 84,
@@ -55,19 +63,19 @@ OWN = {
 
 
 def block_p(
-    num: np.ndarray, den: np.ndarray, rng: np.random.Generator
+    num: np.ndarray, den: np.ndarray, rng: np.random.Generator, block: int = BLOCK
 ) -> tuple[np.ndarray, np.ndarray]:
     """Bootstrap sums of ``num`` and ``den`` (rows = series, columns = months), as hp.rule_p draws them, by block sums."""
     n = num.shape[1]
-    k = int(np.ceil(n / BLOCK))
-    last = n - BLOCK * (k - 1)
+    k = int(np.ceil(n / block))
+    last = n - block * (k - 1)
     start = rng.integers(0, n, (DRAWS, k))
 
     def sums(x: np.ndarray) -> np.ndarray:
         c = np.concatenate(
-            [np.zeros((len(x), 1)), np.cumsum(np.hstack([x, x[:, :BLOCK]]), axis=1)], 1
+            [np.zeros((len(x), 1)), np.cumsum(np.hstack([x, x[:, :block]]), axis=1)], 1
         )
-        full, part = c[:, BLOCK : BLOCK + n] - c[:, :n], c[:, last : last + n] - c[:, :n]  # fmt: skip
+        full, part = c[:, block : block + n] - c[:, :n], c[:, last : last + n] - c[:, :n]  # fmt: skip
         return full[:, start[:, :-1]].sum(2) + part[:, start[:, -1]]
 
     return sums(num), sums(den)
@@ -78,14 +86,20 @@ def mean_p(d: np.ndarray, bad: np.ndarray, rng: np.random.Generator) -> float:
     return float((s[0] / np.maximum(m[0], 1) <= 1e-15).mean())
 
 
-def slope_p(d: np.ndarray, r: np.ndarray, rng: np.random.Generator) -> float:
-    s, _ = block_p(np.stack([d * r, d, r, r * r]), np.zeros((1, len(d))), rng)
+def slope_p(
+    d: np.ndarray, r: np.ndarray, rng: np.random.Generator, block: int = BLOCK
+) -> float:
+    s, _ = block_p(np.stack([d * r, d, r, r * r]), np.zeros((1, len(d))), rng, block)
     n = len(d)
     return float((s[0] - s[1] * s[2] / n >= 0).mean())
 
 
-def months() -> dict:
-    """(down, D, 60/40 return) of the two saved EDA samples; the first two are hp.samples()."""
+def week(r: pd.Series) -> pd.Series:
+    return (1 + r.dropna()).resample("W-FRI").prod() - 1
+
+
+def months(step=hp.month) -> dict:
+    """(down, D, 60/40 return) of the two saved EDA samples; by month the first two are hp.samples()."""
     a = pd.read_csv(STUDY / "results/daily.csv.gz", index_col=0, parse_dates=True)
     b = pd.read_csv(
         STUDY / "results/seen_cme_daily.csv.gz", index_col=0, parse_dates=True
@@ -95,17 +109,20 @@ def months() -> dict:
     )
     out = {}
     for n, f, lab in (("pst", a, a["P6040"]), ("cme", b, lb["P6040"])):
-        j = pd.concat([hp.month(f["TC"]) - hp.month(f["LO"]), hp.month(lab)], axis=1).dropna().to_numpy()  # fmt: skip
+        j = pd.concat([step(f["TC"]) - step(f["LO"]), step(lab)], axis=1).dropna().to_numpy()  # fmt: skip
         out[n] = (j[:, 1] < 0, j[:, 0], j[:, 1])
     return out
 
 
 def cell(job: dict) -> dict:
     rng = np.random.default_rng([SEED, job["id"]])
-    src, n, mu, kind = months(), job["n"], job["mu"], job["kind"]
+    n, mu, kind = job["n"], job["mu"], job["kind"]
+    weekly = kind == "slope_weekly"
+    src = months(week) if weekly else months()
+    block, skip = (26, 52) if weekly else (BLOCK, 12)
     keys, level = job.get("shape") or list(src), job.get("level", LEVEL)
     hits = full = 0
-    count = []
+    count, worst = [], []
     for _ in range(SIMS):
         if kind == "generic":
             bad = np.zeros(n, bool)
@@ -115,14 +132,18 @@ def cell(job: dict) -> dict:
         else:
             dn, d0, r0 = src[keys[rng.integers(len(keys))]]
             idx = (
-                rng.integers(0, len(d0), int(np.ceil(n / BLOCK)))[:, None]
-                + np.arange(BLOCK)
+                rng.integers(0, len(d0), int(np.ceil(n / block)))[:, None]
+                + np.arange(block)
             ) % len(d0)
             idx = idx.reshape(-1)[:n]
-            if kind == "slope":
+            if kind.startswith("slope"):
                 b = np.cov(d0, r0)[0, 1] / r0.var(ddof=1)
                 d, r = (d0 - (b - mu * b) * (r0 - r0.mean()))[idx], r0[idx]
-                p, bad = (slope_p(d, r, rng), slope_p(d[12:], r[12:], rng)), dn[idx]
+                p = (
+                    slope_p(d, r, rng, block),
+                    slope_p(d[skip:], r[skip:], rng, block),
+                )
+                bad = dn[idx]
             else:
                 x = np.where(
                     dn, d0 - d0[dn].mean() + mu, d0 - d0[~dn].mean() + hp.MU_UP
@@ -132,6 +153,9 @@ def cell(job: dict) -> dict:
         full += p[0] <= level
         hits += p[0] <= level and p[1] <= level
         count.append(bad.sum())
+        worst.append(max(p))
+    if kind == "generic":
+        job = {**job, "worst_p": np.sort(worst)}
     return {
         **{k: v for k, v in job.items() if k != "id"},
         "pass": hits / SIMS,
@@ -164,6 +188,10 @@ def main() -> None:
     for n in (HOLDOUT, 120, 240):
         for e, w in (("null", 0.0), ("half", 0.5)):
             jobs.append({"kind": "slope", "n": n, "effect": e, "mu": w})
+    for n in (HOLDOUT, 120, 240):
+        for e, w in (("null", 0.0), ("half", 0.5)):
+            weeks = int(round(n * 52.18 / 12))
+            jobs.append({"kind": "slope_weekly", "months": n, "n": weeks, "effect": e, "mu": w})  # fmt: skip
     for i, j in enumerate(jobs):
         j["id"] = i
     with ProcessPoolExecutor(4) as ex:
@@ -172,6 +200,18 @@ def main() -> None:
     for kind in ("idea105", "generic"):
         for e in effects:
             curves[f"{kind} {e}"] = {c["n"] / 12: round(c["pass"], 4) for c in cells if c["kind"] == kind and c["effect"] == e and "window" not in c}  # fmt: skip
+    matched = {}
+    worst = {
+        (c["n"] / 12, c["effect"]): c.pop("worst_p")
+        for c in cells
+        if c["kind"] == "generic"
+    }
+    for n in lengths:
+        y = n / 12
+        # largest level at which zero effect passes at most MATCH of the time
+        matched[y] = float(worst[y, "null"][int(MATCH * SIMS)] - 1e-9)
+    for e in effects:
+        curves[f"generic_matched {e}"] = {y: round(float((worst[y, e] <= v).mean()), 4) for y, v in matched.items()}  # fmt: skip
     for e, w in effects.items():
         curves[f"idea100 {e}"] = {t: round(float(norm.cdf(w * V0 * np.sqrt(t) - 2)), 4) for t in [n / 12 for n in lengths]}  # fmt: skip
     reach = {
@@ -204,11 +244,12 @@ def main() -> None:
         "slopes_in_saved_months": {
             k: float(np.cov(d, r)[0, 1] / r.var(ddof=1)) for k, (_, d, r) in src.items()
         },
+        "generic_matched_level": matched,
         "curves_pass_by_years": curves,
         "years_to_reach": reach,
         "years_to_50pct_normal_approximation_full_leg": approx,
         "idea105_own_windows_and_slope": [
-            c for c in cells if "window" in c or c["kind"] == "slope"
+            c for c in cells if "window" in c or c["kind"].startswith("slope")
         ],
         "cells": cells,
     }
