@@ -10,6 +10,11 @@ which the same-vendor 60/40 futures proxy lost money, trend plus carry (TC) beat
 (p 0.006). Without 2008 the gap is +0.94% (p 0.019), on 1993-2005 alone +1.35% (p 0.010), and leaving out any one
 year gives p ≤ 0.037. Recommendation: **spec**.
 
+> **Corrected 2026-12-20 (G178, [less_exposure.md](less_exposure.md)).** The reading "a hedge shape, not a premium: LO's equity beta
+> removed" below does not hold on this window. In the down months LO made +0.27% a month and TC +1.42%, so bills instead of LO would
+> have lost. TC won through its own return; no extra protection beyond its beta was seen, which is not proof that there is none.
+> The recorded numbers stand.
+
 The gain is a **hedge shape, not a premium**:
 - In the other months TC trails LO by 0.50% a month, and over the whole window D averages only +0.15% a month.
 - LO carries equity beta (correlation with SP500 +0.24); TC does not (−0.13). D's monthly beta on SP500 is −0.27
@@ -29,7 +34,7 @@ The chain held where it could be measured:
 What the data corrects in the thesis:
 - **Trend is the reliable leg in stress months.** Trend alone against LO gains +1.03% a month (p 0.0075; page, table
   6a). Carry alone gains +0.81% but is too noisy to pass (p 0.137); its counted look is positive (P7-2, t 2.14).
-- **The hedge is mostly the removal of LO's equity beta** in months when stocks and commodities fall together
+- **The hedge is mostly the removal of LO's equity beta** (corrected by G178, see the note at the top) in months when stocks and commodities fall together
   (1997-98, 2000-02, 2008 H2). It is not a separate premium: the up-months give part of it back, most visibly in the
   2003-07 boom (LO +145%, TC +75%).
 

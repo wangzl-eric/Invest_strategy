@@ -1,5 +1,10 @@
 # Strategy Tracker
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
+# 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
+# 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
+# 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — overfitting example on rp_trend_book_v1, train sandbox: 17 settings Sharpe 0.52-0.66, no flag; the proposed check revised
+# 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — evidence from real data only: inventory of made-up and resampled data, draft rule for the owner; no trial
+# 2026-12-20: RF-TEAM G178 (researcher session spare-4) — IDEA-105 against holding less of long-only: no hedge shape seen, a source of return on 1994-2011 (t 2.6 against the beta match); cleared after the check G182; no trial
 # 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
@@ -4766,6 +4771,72 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files (re-check): `docs/plans/2026-12-20_g182_recheck_356.py`
 - Status: COMPLETE (both PRs wait for their text changes)
 
+### 2026-12-20 — RF-TEAM G181: independent check of G177, real data only (researcher session spare-4)
+- Verdict **hold** (`knowledge/studies/2026-12-20_simulation_calibration/independent_check.md` and `.json`); nothing in G177's files changed.
+- True: none of 29 tests, 49 looks and 5 reviews was decided by made-up or resampled data (code read, five verdicts recomputed). G127's 12.3% / 11.75% reproduced once (simulated, decides nothing).
+- To clear: seven stopped cards are missing (IDEA-067, 068, 069, 070, 075, 083, 084; IDEA-075 was closed by a simulation after three positive looks); 2 of 23 windows cannot be a 10% line (3 of 23 on daily returns); DX156 already decided parts of two choices; four saved reviews were re-read to 2025-03-25; the red-flag rule is a sixth owner decision.
+- G127's formula prior is not ready for a go (it would use the modern stock-bond correlation); the overfitting example is consistent with DX155 and DX156.
+- **Re-check the same day at 1c18397f: all six items cleared, verdict still hold on two new text points.** (1) Choice 1 calls the formula "slightly looser" from one card; on IDEA-075 the same rule reads up to 38% where the old number was 0.00, if the after-cost check is left out. It loosens the pre-trial line, so the owner needs the real cost and which checks must count. (2) The red-flag choice does not say which lines it approves (PR 363 changes both) or when the second decision comes.
+- **PR 363 (overfitting example) read:** plan first, data to 2021-12-31, no random draw, nothing reserved; all 17 Sharpe ratios (0.52 to 0.66) came back on a rerun. "The drop is the years, not the tuning" goes too far: the 17 are near-copies (daily correlation 0.971 or more), so they cannot tell the years from the book's design, and the drop is 0.6 standard errors.
+- No trial, no look, no shared code, gate, spec or config changed.
+### 2026-12-20 — RF-TEAM G176: no "hedge confirmed" label; compare a hedge card with holding less stock (researcher session rf-team-g162-credit-hedge)
+- What: a proposal for the owner, rewritten the same evening after DX155 / DX156 and the independent check (G182, PR #362, hold on
+  the text). The recommendation is unchanged; it now rests on real data with errors by formula.
+- Real data (1994-03..2011-05, recomputed 2026-12-20): a short of the 60/40 at 10% volatility gains 2.30% a month in its 82 down months
+  (t 8.1) and loses 0.45% a month overall (t -2.1). So "pays in down months" cannot tell a hedge from a short.
+- IDEA-105's TC beats bills (+1.42%, t 3.8) and LO at its own beta (+1.66%, t 2.6) in those months (G178); the extra in down months is
+  0.28% (t 1.0), no hedge shape seen. 2011-2021 (post hoc): -0.03% against bills, -0.49% (t -1.1) against LO. Beating the comparison
+  removes one fake and confirms nothing. IDEA-103 and IDEA-100 show no such shape either
+  (t -1.4, t -0.5; post hoc, no plan before the run).
+- "Does not beat holding less" is defined on real training data: in any vendor's window, max drawdown or Calmar not better than the
+  same book with stock at the same beta; means with formula t and sub-periods are shown beside it, with no line. The definition was
+  written after G178's results were seen. It changes what a result means, so it is the owner's to adopt: a yes makes it the line for
+  entering the base book (no margin, no error bar, every window). Until then it is a proposal.
+- The years an idea came from (2011-2021 for IDEA-105, post hoc) count one way only: a pass there counts for nothing, a failure there
+  keeps the card out. A card that passes is labelled "not just less stock, still unconfirmed".
+- Weight: IDEA-105's beta is only -0.16 and IDEA-103's -0.03, so the book with less stock is almost the book with bills. A pass mostly
+  says the sleeve earned money in years already seen; the comparison is for keeping cards out, not for letting them in.
+- NOT RUN: that exact comparison (stock at the same beta, inside the book). The page holds the plan for IDEA-105 as a proposal.
+- Reconciled with G178: against cash the size of a short does not matter (t 8.1 at 0.16 and at 1.07); against LO it does (t 0.2, t 3.0).
+- Simulated, not a basis for any decision: the first version's three-step rule and its pass rates, kept in the page's appendix and in
+  `_sim.json` (script f53907d6 before its run, output 5067f7cd, neither changed since).
+- Files: `docs/plans/2026-12-20_risk_role_confirmation_rule.md`, `.png`, `_chart.py`, `_real.py`, `_real.json`, `_sim.py`, `_sim.json`.
+  No trial, spec, gate or config change; nothing read from 2022 on or from 1970-1992.
+- Status: [COMPLETE — proposal, waits for the owner]
+
+### 2026-12-20 — RF-TEAM G177: overfitting example on rp_trend_book_v1, in and out of sample (researcher session rf-team-g160-bond-state)
+- Why: the owner judges overfitting by dependence on tuning, in and out of sample, on real data only (DX155, DX156); no tool did that. Plan committed before the run; one amendment before any return was read (trend scaling numbers between Carver's printed speeds).
+- 17 settings, 2005-10 to 2021-12: Sharpe 0.52 to 0.66, chosen 0.61, no flag: the choice among them did not matter. All 17 fall in the second half (chosen 0.76 to 0.44, 0.6 standard errors), but they are near-copies (daily correlation 0.971 or more), so the table does not explain the drop: years, luck or design. Picking the in-sample winner gained 0.03 on average. (Reworded the same day after the check in PR 361: the first version said "the years, not the tuning".)
+- Episode review of the three deepest drawdowns (March 2020, May-June 2013, May-June 2006), re-read of `d8cba4eb`: bonds cost the money twice, gold once; the fast setting lost least in the sharp falls and most in the 2013-2016 slide. Observed, not tested.
+- The proposed check changes (post hoc): add half and double, drop the 2-SE spike flag, keep the published DSR beside ours and never instead (its luck bar is 0.08 against 0.50 here). The revised check has not been run in full: half and double only on the trend lookbacks.
+- Train sandbox, no trial; the recorded verdict of `d8cba4eb` stands; no shared code, gate, spec or config changed. New lineage ids M-138, M-139.
+- Files: `knowledge/studies/2026-12-20_simulation_calibration/` (`plan_d.md`, `plateau.py`, `overfitting_example.html`, `overfitting.md` section 6)
+- Status: [COMPLETE; waits for the lead]
+
+### 2026-12-20 — RF-TEAM G177: evidence from real data only, inventory and draft rule (researcher session rf-team-g160-bond-state)
+- Why: the owner ruled out made-up and resampled data for new decisions (DX155). Where do we use them today, and what replaces them?
+- Inventory from the code (`knowledge/studies/2026-12-20_simulation_calibration/inventory.md`): no recorded screen, look or review was decided by such a number. The 10% pre-trial line reads simulated tables; the final run's embargo check reads a bootstrap interval (no final run yet); IDEA-071 was closed by a simulation before any real look.
+- Found: the review's parameter sensitivity never moves nested parameters (the trend lookbacks of `d8cba4eb`), and our DSR does not use the spread of the tried settings, so neither sees dependence on tuning.
+- Simulated pass chances are too wide to read against 10%: G127's 12.3% becomes 5-41% over 300 sets of assumptions (simulation made before DX155, decides nothing).
+- Round trip: a 12-month trend with a real Sharpe ratio of 0.70 averages 0.41 in made-up markets. Decides nothing.
+- Plans only, not run: a formula prior for G127, a worked overfitting example on `rp_trend_book_v1`. No trial, no shared code, gate, spec or config changed.
+- Files: the study folder, its page `real_data_rule.html`
+- Same day, after the independent check (PR 361, hold, text only): the list of stopped cards grew from 6 to 13 (IDEA-067, 068, 069, 070, 075, 083, 084 added; IDEA-075 and 058 had positive real looks); "2 of 23 windows" is shown with its 90% range (2% to 25%) and no longer feeds the 10% line; the five owner choices now hold only what DX156 left open. The recount (`recount.py`) re-reads windows read before.
+- Re-check (PR 361, N1 and N2), text only: the choice on what feeds the 10% line is asked alone, with both cards (IDEA-075 reads 39% on significance only and 0.1% after costs, IDEA-105 at most 9.7%); the red flag is down to one line, with a date for the second decision and a way out.
+- Source of table 2's 0.069 for IDEA-075, asked for by the lead: the saved look's `slope` (0.000347) over one day at 8% a year (0.00504), so it is in units of a
+  day's volatility, as the prior's 0.04 is. The 0.0217 beside it is a rank correlation and is not comparable. 39% and 0.1% stand. The page builders now keep the lead's box.
+- Status: [COMPLETE; waits for the owner's answers]
+
+
+### 2026-12-20 — RF-TEAM G178: IDEA-105 against simply holding less of long-only (researcher session spare-4)
+- Lead's question after G176: is the EDA's +1.15% a month only less exposure? Train sandbox on G163's data, plan committed first (d36b702f). No trial, no look, no simulated return, no reserved window.
+- **No hedge shape seen; on 1994-2011 TC beat holding less of LO, mostly by earning more in every month.** Down months: TC +1.42%, LO +0.27%. TC beats bills (t 3.8) and a beta-matched short of 0.61 LO by 1.66% (t 2.6). The extra in down months is +0.28% (t 1.0, 90% interval −0.19% to +0.76%).
+- Changed after the independent check G182 (PR #362, hold for text): t by formula, computed there first and again here with other code; resampled and shifted-signal numbers marked "not a basis" (DX155). So condition (b), not luck of the recipe, has no real-data support yet. No recorded number changed.
+- Found while clearing: with the 60/40 scaled to 10% volatility, not the plan's choice, the extra is +0.38% (t 1.5, p 0.064, post hoc). "Not seen" depends on that choice.
+- Post hoc, CME 2011-2021 (seen), outside the verdict: TC −0.03%, LO −2.38% in down months, so there the gap is only the absence of LO, and bills pass G163's rule (t 4.3). In the base book R1's losing months TC lost 0.52% a month (t −1.2).
+- Corrects G163's reading ("LO's equity beta removed") and one sentence of G174's page; dated notes added in both, numbers unchanged.
+- Files: `less_exposure{_plan.md,.py,.md,.html,_posthoc.py,_formula.py}`, `build_less_exposure_page.py` and `results/less_exposure*` in knowledge/studies/2026-12-19_eda_commodity-trend-carry/; M-135 to M-137 in the lineage registry; card IDEA-105
+- Status: COMPLETE (the card's role and its place in base book v2 wait for the lead)
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
 - Why: the owner asked for the literature after DX155 (no made-up markets, no resampling for new decisions). Reading only: no data run, no simulation, no trial.
 - Finding alpha or choosing rule parameters on synthetic data: no support. Where real out-of-sample results exist (579 assets, Koshiyama et al.), it ties with blocks of real
