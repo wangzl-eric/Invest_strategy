@@ -162,15 +162,12 @@ def today() -> dict:
     a = json.loads(next((root / RUN).glob("d8cba4eb*/allocator.json")).read_text())
     keep = [d for d in a["scale"] if d <= L.LAST]
     k, v = (pd.Series({d: a[n][d] for d in keep}) for n in ("scale", "ex_ante_vol"))
-    w = pd.read_parquet(next((root / RUN).glob("d8cba4eb*/weights.parquet"))).set_index(
-        "date"
-    )
-    w.index = pd.to_datetime(
-        w.index
-    )  # added after the check G188: the whole-run numbers below are not the 2021 ones
-    g = (
-        w.drop(columns=["BIL", "SGOV"]).abs().sum(axis=1).loc[: L.LAST]
-    )  # every day, without the two cash ETFs
+    # Added after the check G188: gross_issued below covers the whole run, not the years to 2021.
+    # Every day's holdings, without the two cash ETFs.
+    f = next((root / RUN).glob("d8cba4eb*/weights.parquet"))
+    w = pd.read_parquet(f).set_index("date").drop(columns=["BIL", "SGOV"])
+    w.index = pd.to_datetime(w.index)
+    g = w.abs().sum(axis=1).loc[: L.LAST]
     return {"gross_held_to_2021": {"from": str(g.index[0].date()), "to": str(g.index[-1].date()), "mean": round(float(g.mean()), 3), "max": round(float(g.max()), 3)},
             "run": "d8cba4eb", "rebalances_to_2021": len(keep), "limits": a["limits"], "at_the_gross_limit_pct": round(100 * float((k > 1.499).mean()), 0),
             "ex_ante_vol_pct": {"mean": round(100 * float(v.mean()), 2), "max": round(100 * float(v.max()), 2)},
