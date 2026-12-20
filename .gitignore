@@ -128,3 +128,6 @@ data/ml_deliverables/
 
 # event-study pages and pictures (G116): about 2 MB each, redrawn from the saved run
 data/event_studies/
+
+# Weekly series of the base book's one run on 1970-1992 (G127): made from the French, FRED and pysystemtrade files
+data/base_book_1970_1992/

@@ -1,0 +1,1841 @@
+{
+ "ken_french": {
+  "series": 7,
+  "before_2005": {
+   "HML": {
+    "first": "1926-07-01",
+    "last": "2026-10-30",
+    "rows": 42300,
+    "months": 1204
+   },
+   "Mkt-RF": {
+    "first": "1926-07-01",
+    "last": "2026-10-30",
+    "rows": 42300,
+    "months": 1204
+   },
+   "RF": {
+    "first": "1926-07-01",
+    "last": "2026-10-30",
+    "rows": 42300,
+    "months": 1204
+   },
+   "SMB": {
+    "first": "1926-07-01",
+    "last": "2026-10-30",
+    "rows": 42300,
+    "months": 1204
+   },
+   "Mom": {
+    "first": "1926-11-03",
+    "last": "2026-10-30",
+    "rows": 26259,
+    "months": 1200
+   },
+   "CMA": {
+    "first": "1963-07-01",
+    "last": "2026-10-30",
+    "rows": 15940,
+    "months": 760
+   },
+   "RMW": {
+    "first": "1963-07-01",
+    "last": "2026-10-30",
+    "rows": 15940,
+    "months": 760
+   }
+  }
+ },
+ "ken_french_monthly": {
+  "series": 7,
+  "before_2005": {
+   "HML": {
+    "first": "1926-07-31",
+    "last": "2026-10-31",
+    "rows": 1964,
+    "months": 1204
+   },
+   "Mkt-RF": {
+    "first": "1926-07-31",
+    "last": "2026-10-31",
+    "rows": 1964,
+    "months": 1204
+   },
+   "RF": {
+    "first": "1926-07-31",
+    "last": "2026-10-31",
+    "rows": 1964,
+    "months": 1204
+   },
+   "SMB": {
+    "first": "1926-07-31",
+    "last": "2026-10-31",
+    "rows": 1964,
+    "months": 1204
+   },
+   "Mom": {
+    "first": "1927-01-31",
+    "last": "2026-10-31",
+    "rows": 1198,
+    "months": 1198
+   },
+   "CMA": {
+    "first": "1963-07-31",
+    "last": "2026-10-31",
+    "rows": 760,
+    "months": 760
+   },
+   "RMW": {
+    "first": "1963-07-31",
+    "last": "2026-10-31",
+    "rows": 760,
+    "months": 760
+   }
+  }
+ },
+ "fred": {
+  "series": 68,
+  "before_2005": {
+   "INDPRO": {
+    "first": "1919-01-01",
+    "last": "2026-10-01",
+    "rows": 1294,
+    "months": 1294
+   },
+   "PAYEMS": {
+    "first": "1939-01-01",
+    "last": "2026-10-01",
+    "rows": 1054,
+    "months": 1054
+   },
+   "NCBEILQ027S": {
+    "first": "1945-10-01",
+    "last": "2026-04-01",
+    "rows": 305,
+    "months": 305
+   },
+   "CPIAUCSL": {
+    "first": "1947-01-01",
+    "last": "2026-10-01",
+    "rows": 957,
+    "months": 957
+   },
+   "GDP": {
+    "first": "1947-01-01",
+    "last": "2026-07-01",
+    "rows": 319,
+    "months": 319
+   },
+   "GDPC1": {
+    "first": "1947-01-01",
+    "last": "2026-07-01",
+    "rows": 319,
+    "months": 319
+   },
+   "UNRATE": {
+    "first": "1948-01-01",
+    "last": "2026-10-01",
+    "rows": 945,
+    "months": 945
+   },
+   "SPASTT01SEM661N": {
+    "first": "1950-01-01",
+    "last": "2026-11-01",
+    "rows": 923,
+    "months": 923
+   },
+   "DTB3": {
+    "first": "1954-01-04",
+    "last": "2026-11-25",
+    "rows": 18216,
+    "months": 875
+   },
+   "DFF": {
+    "first": "1954-07-01",
+    "last": "2026-11-26",
+    "rows": 26447,
+    "months": 869
+   },
+   "IRLTLT01CAM156N": {
+    "first": "1955-01-01",
+    "last": "2026-11-01",
+    "rows": 863,
+    "months": 863
+   },
+   "IRLTLT01CHM156N": {
+    "first": "1955-01-01",
+    "last": "2026-11-01",
+    "rows": 863,
+    "months": 863
+   },
+   "SPASTT01CHM661N": {
+    "first": "1955-01-01",
+    "last": "2026-11-01",
+    "rows": 863,
+    "months": 863
+   },
+   "SPASTT01FRM661N": {
+    "first": "1955-01-01",
+    "last": "2026-11-01",
+    "rows": 863,
+    "months": 863
+   },
+   "IR3TIB01CAM156N": {
+    "first": "1956-01-01",
+    "last": "2026-11-01",
+    "rows": 851,
+    "months": 851
+   },
+   "SPASTT01CAM661N": {
+    "first": "1956-01-01",
+    "last": "2026-11-01",
+    "rows": 851,
+    "months": 851
+   },
+   "IRLTLT01DEM156N": {
+    "first": "1956-05-01",
+    "last": "2026-11-01",
+    "rows": 847,
+    "months": 847
+   },
+   "CPILFESL": {
+    "first": "1957-01-01",
+    "last": "2026-10-01",
+    "rows": 837,
+    "months": 837
+   },
+   "IR3TIB01GBM156N": {
+    "first": "1957-01-01",
+    "last": "2026-01-01",
+    "rows": 829,
+    "months": 829
+   },
+   "SPASTT01GBM661N": {
+    "first": "1957-12-01",
+    "last": "2026-11-01",
+    "rows": 828,
+    "months": 828
+   },
+   "SPASTT01AUM661N": {
+    "first": "1958-01-01",
+    "last": "2026-11-01",
+    "rows": 827,
+    "months": 827
+   },
+   "HOUST": {
+    "first": "1959-01-01",
+    "last": "2026-10-01",
+    "rows": 814,
+    "months": 814
+   },
+   "PCEPI": {
+    "first": "1959-01-01",
+    "last": "2026-10-01",
+    "rows": 814,
+    "months": 814
+   },
+   "PCEPILFE": {
+    "first": "1959-01-01",
+    "last": "2026-10-01",
+    "rows": 814,
+    "months": 814
+   },
+   "SPASTT01JPM661N": {
+    "first": "1959-01-01",
+    "last": "2026-11-01",
+    "rows": 815,
+    "months": 815
+   },
+   "IR3TIB01DEM156N": {
+    "first": "1960-01-01",
+    "last": "2026-11-01",
+    "rows": 803,
+    "months": 803
+   },
+   "IRLTLT01FRM156N": {
+    "first": "1960-01-01",
+    "last": "2026-11-01",
+    "rows": 803,
+    "months": 803
+   },
+   "IRLTLT01GBM156N": {
+    "first": "1960-01-01",
+    "last": "2026-11-01",
+    "rows": 803,
+    "months": 803
+   },
+   "SPASTT01DEM661N": {
+    "first": "1960-01-01",
+    "last": "2026-11-01",
+    "rows": 803,
+    "months": 803
+   },
+   "DGS10": {
+    "first": "1962-01-02",
+    "last": "2026-11-25",
+    "rows": 16210,
+    "months": 779
+   },
+   "DGS5": {
+    "first": "1962-01-02",
+    "last": "2026-11-25",
+    "rows": 16210,
+    "months": 779
+   },
+   "ICSA": {
+    "first": "1967-01-07",
+    "last": "2026-11-21",
+    "rows": 3125,
+    "months": 719
+   },
+   "IR3TIB01AUM156N": {
+    "first": "1968-01-01",
+    "last": "2026-11-01",
+    "rows": 707,
+    "months": 707
+   },
+   "IRLTLT01AUM156N": {
+    "first": "1969-07-01",
+    "last": "2026-11-01",
+    "rows": 689,
+    "months": 689
+   },
+   "IR3TIB01FRM156N": {
+    "first": "1970-01-01",
+    "last": "2026-11-01",
+    "rows": 683,
+    "months": 683
+   },
+   "DEXJPUS": {
+    "first": "1971-01-04",
+    "last": "2026-11-20",
+    "rows": 14008,
+    "months": 671
+   },
+   "TLAACBW027SBOG": {
+    "first": "1973-01-03",
+    "last": "2026-11-18",
+    "rows": 2812,
+    "months": 647
+   },
+   "DGS2": {
+    "first": "1976-06-01",
+    "last": "2026-11-25",
+    "rows": 12618,
+    "months": 606
+   },
+   "T10Y2Y": {
+    "first": "1976-06-01",
+    "last": "2026-11-27",
+    "rows": 12619,
+    "months": 606
+   },
+   "DGS30": {
+    "first": "1977-02-15",
+    "last": "2026-11-25",
+    "rows": 12440,
+    "months": 598
+   },
+   "EXPINF10YR": {
+    "first": "1982-01-01",
+    "last": "2026-11-01",
+    "rows": 539,
+    "months": 539
+   },
+   "IR3TIB01SEM156N": {
+    "first": "1982-01-01",
+    "last": "2026-11-01",
+    "rows": 539,
+    "months": 539
+   },
+   "BAA10Y": {
+    "first": "1986-01-02",
+    "last": "2026-11-24",
+    "rows": 10224,
+    "months": 491
+   },
+   "IRLTLT01SEM156N": {
+    "first": "1986-12-01",
+    "last": "2026-11-01",
+    "rows": 480,
+    "months": 480
+   },
+   "IRLTLT01JPM156N": {
+    "first": "1989-01-01",
+    "last": "2026-10-01",
+    "rows": 454,
+    "months": 454
+   },
+   "VIXCLS": {
+    "first": "1990-01-02",
+    "last": "2026-11-26",
+    "rows": 9326,
+    "months": 443
+   },
+   "RSAFS": {
+    "first": "1992-01-01",
+    "last": "2026-10-01",
+    "rows": 418,
+    "months": 418
+   },
+   "DEXUSEU": {
+    "first": "1999-01-04",
+    "last": "2026-11-20",
+    "rows": 6993,
+    "months": 335
+   },
+   "IR3TIB01CHM156N": {
+    "first": "1999-07-01",
+    "last": "2026-11-01",
+    "rows": 329,
+    "months": 329
+   },
+   "IR3TIB01JPM156N": {
+    "first": "2002-04-01",
+    "last": "2026-11-01",
+    "rows": 296,
+    "months": 296
+   },
+   "TREAS10Y": {
+    "first": "2002-12-18",
+    "last": "2026-11-25",
+    "rows": 1250,
+    "months": 288
+   },
+   "TREAS15": {
+    "first": "2002-12-18",
+    "last": "2026-11-25",
+    "rows": 1250,
+    "months": 288
+   },
+   "TREAS1590": {
+    "first": "2002-12-18",
+    "last": "2026-11-25",
+    "rows": 1250,
+    "months": 288
+   },
+   "TREAS1T5": {
+    "first": "2002-12-18",
+    "last": "2026-11-25",
+    "rows": 1250,
+    "months": 288
+   },
+   "TREAS5T10": {
+    "first": "2002-12-18",
+    "last": "2026-11-25",
+    "rows": 1250,
+    "months": 288
+   },
+   "TREAS911Y": {
+    "first": "2002-12-18",
+    "last": "2026-11-25",
+    "rows": 1250,
+    "months": 288
+   },
+   "TREAST": {
+    "first": "2002-12-18",
+    "last": "2026-11-25",
+    "rows": 1250,
+    "months": 288
+   },
+   "WALCL": {
+    "first": "2002-12-18",
+    "last": "2026-11-25",
+    "rows": 1250,
+    "months": 288
+   },
+   "WRESBAL": {
+    "first": "2002-12-18",
+    "last": "2026-11-25",
+    "rows": 1250,
+    "months": 288
+   },
+   "WTREGEN": {
+    "first": "2002-12-18",
+    "last": "2026-11-25",
+    "rows": 1250,
+    "months": 288
+   },
+   "DFII10": {
+    "first": "2003-01-02",
+    "last": "2026-11-25",
+    "rows": 5979,
+    "months": 287
+   },
+   "T10YIE": {
+    "first": "2003-01-02",
+    "last": "2026-11-27",
+    "rows": 5980,
+    "months": 287
+   },
+   "RRPONTSYD": {
+    "first": "2003-02-07",
+    "last": "2026-11-27",
+    "rows": 3376,
+    "months": 184
+   }
+  }
+ },
+ "pysystemtrade": {
+  "series": 252,
+  "before_2005": {
+   "OJ": {
+    "first": "1969-12-02",
+    "last": "2024-03-28",
+    "rows": 28519,
+    "months": 652,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "SOYOIL": {
+    "first": "1970-02-03",
+    "last": "2024-03-28",
+    "rows": 64804,
+    "months": 650,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "SUGAR11": {
+    "first": "1970-02-16",
+    "last": "2024-03-28",
+    "rows": 41498,
+    "months": 650,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "COTTON2": {
+    "first": "1970-03-10",
+    "last": "2024-03-28",
+    "rows": 61087,
+    "months": 649,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "COCOA": {
+    "first": "1970-03-25",
+    "last": "2024-03-28",
+    "rows": 39983,
+    "months": 649,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "OATIES": {
+    "first": "1970-04-03",
+    "last": "2024-03-28",
+    "rows": 44263,
+    "months": 648,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "SOYMEAL": {
+    "first": "1970-05-05",
+    "last": "2024-03-28",
+    "rows": 68001,
+    "months": 647,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "SILVER": {
+    "first": "1970-06-15",
+    "last": "2024-03-28",
+    "rows": 82261,
+    "months": 646,
+    "class": "Metals",
+    "currency": "USD",
+    "region": "US"
+   },
+   "PLAT": {
+    "first": "1970-06-30",
+    "last": "2024-03-28",
+    "rows": 62025,
+    "months": 646,
+    "class": "Metals",
+    "currency": "USD",
+    "region": "US"
+   },
+   "WHEAT_mini": {
+    "first": "1970-08-17",
+    "last": "2024-03-28",
+    "rows": 48453,
+    "months": 644,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "CORN_mini": {
+    "first": "1970-08-18",
+    "last": "2024-03-28",
+    "rows": 37322,
+    "months": 644,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "LIVECOW": {
+    "first": "1971-10-21",
+    "last": "2024-03-28",
+    "rows": 39200,
+    "months": 630,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "CAD": {
+    "first": "1972-09-14",
+    "last": "2024-03-28",
+    "rows": 80405,
+    "months": 619,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "CAD_micro": {
+    "first": "1972-09-14",
+    "last": "2024-03-28",
+    "rows": 80413,
+    "months": 619,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "CHF": {
+    "first": "1972-09-14",
+    "last": "2024-03-28",
+    "rows": 78027,
+    "months": 619,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "CHF_micro": {
+    "first": "1972-09-14",
+    "last": "2024-03-28",
+    "rows": 77819,
+    "months": 619,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "CORN": {
+    "first": "1972-10-18",
+    "last": "2024-03-28",
+    "rows": 38904,
+    "months": 618,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "WHEAT": {
+    "first": "1973-12-19",
+    "last": "2024-03-28",
+    "rows": 48265,
+    "months": 604,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "LEANHOG": {
+    "first": "1974-07-22",
+    "last": "2024-03-28",
+    "rows": 31485,
+    "months": 597,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "GOLD-mini": {
+    "first": "1975-01-29",
+    "last": "2024-03-28",
+    "rows": 51531,
+    "months": 591,
+    "class": "Metals",
+    "currency": "USD",
+    "region": "US"
+   },
+   "GOLD": {
+    "first": "1975-04-01",
+    "last": "2024-03-28",
+    "rows": 51853,
+    "months": 588,
+    "class": "Metals",
+    "currency": "USD",
+    "region": "US"
+   },
+   "GOLD_micro": {
+    "first": "1975-04-01",
+    "last": "2024-03-28",
+    "rows": 51854,
+    "months": 588,
+    "class": "Metals",
+    "currency": "USD",
+    "region": "US"
+   },
+   "GBP_micro": {
+    "first": "1975-09-15",
+    "last": "2024-03-28",
+    "rows": 60309,
+    "months": 583,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "GBP": {
+    "first": "1975-12-16",
+    "last": "2024-03-28",
+    "rows": 60311,
+    "months": 580,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "FEEDCOW": {
+    "first": "1977-02-01",
+    "last": "2024-03-28",
+    "rows": 47115,
+    "months": 566,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "JPY_mini": {
+    "first": "1977-03-14",
+    "last": "2024-03-28",
+    "rows": 56811,
+    "months": 565,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "PALLAD": {
+    "first": "1977-06-01",
+    "last": "2024-03-28",
+    "rows": 52255,
+    "months": 562,
+    "class": "Metals",
+    "currency": "USD",
+    "region": "US"
+   },
+   "JPY": {
+    "first": "1977-06-14",
+    "last": "2024-03-28",
+    "rows": 56916,
+    "months": 562,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "CANOLA": {
+    "first": "1978-01-16",
+    "last": "2024-03-28",
+    "rows": 54199,
+    "months": 555,
+    "class": "Ags",
+    "currency": "CAD",
+    "region": "US"
+   },
+   "US20": {
+    "first": "1978-05-31",
+    "last": "2024-03-28",
+    "rows": 50629,
+    "months": 551,
+    "class": "Bond",
+    "currency": "USD",
+    "region": "US"
+   },
+   "HEATOIL": {
+    "first": "1980-02-19",
+    "last": "2024-03-28",
+    "rows": 63469,
+    "months": 530,
+    "class": "OilGas",
+    "currency": "USD",
+    "region": "US"
+   },
+   "SOYBEAN_mini": {
+    "first": "1981-08-03",
+    "last": "2024-03-28",
+    "rows": 35008,
+    "months": 512,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "US10": {
+    "first": "1982-08-30",
+    "last": "2024-03-28",
+    "rows": 49720,
+    "months": 500,
+    "class": "Bond",
+    "currency": "USD",
+    "region": "US"
+   },
+   "SP500": {
+    "first": "1982-09-14",
+    "last": "2024-03-28",
+    "rows": 35898,
+    "months": 499,
+    "class": "Equity",
+    "currency": "USD",
+    "region": "US"
+   },
+   "SP500_micro": {
+    "first": "1982-09-14",
+    "last": "2024-03-28",
+    "rows": 35898,
+    "months": 499,
+    "class": "Equity",
+    "currency": "USD",
+    "region": "US"
+   },
+   "GILT": {
+    "first": "1983-03-25",
+    "last": "2024-03-28",
+    "rows": 36782,
+    "months": 493,
+    "class": "Bond",
+    "currency": "GBP",
+    "region": "EMEA"
+   },
+   "SOFR": {
+    "first": "1984-03-23",
+    "last": "2024-03-28",
+    "rows": 24578,
+    "months": 481,
+    "class": "Bond",
+    "currency": "USD",
+    "region": "US"
+   },
+   "FTSE100": {
+    "first": "1984-05-21",
+    "last": "2024-03-28",
+    "rows": 53679,
+    "months": 479,
+    "class": "Equity",
+    "currency": "GBP",
+    "region": "EMEA"
+   },
+   "GASOILINE": {
+    "first": "1985-01-15",
+    "last": "2024-03-28",
+    "rows": 78580,
+    "months": 471,
+    "class": "OilGas",
+    "currency": "USD",
+    "region": "US"
+   },
+   "GASOILINE_micro": {
+    "first": "1985-01-17",
+    "last": "2024-03-28",
+    "rows": 75606,
+    "months": 471,
+    "class": "OilGas",
+    "currency": "USD",
+    "region": "US"
+   },
+   "SOYBEAN": {
+    "first": "1985-09-20",
+    "last": "2024-03-28",
+    "rows": 35427,
+    "months": 463,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "HANG": {
+    "first": "1986-05-23",
+    "last": "2024-03-28",
+    "rows": 35541,
+    "months": 455,
+    "class": "Equity",
+    "currency": "HKD",
+    "region": "ASIA"
+   },
+   "GASOIL": {
+    "first": "1986-06-16",
+    "last": "2024-03-28",
+    "rows": 67570,
+    "months": 454,
+    "class": "OilGas",
+    "currency": "USD",
+    "region": "EMEA"
+   },
+   "DX": {
+    "first": "1986-08-18",
+    "last": "2024-03-28",
+    "rows": 63499,
+    "months": 452,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "AUD_micro": {
+    "first": "1987-03-16",
+    "last": "2024-03-28",
+    "rows": 52232,
+    "months": 445,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "AUD": {
+    "first": "1987-06-16",
+    "last": "2024-03-28",
+    "rows": 52253,
+    "months": 442,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "RICE": {
+    "first": "1988-08-03",
+    "last": "2024-03-28",
+    "rows": 47124,
+    "months": 428,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "CRUDE_W_micro": {
+    "first": "1988-11-03",
+    "last": "2024-03-28",
+    "rows": 29627,
+    "months": 425,
+    "class": "OilGas",
+    "currency": "USD",
+    "region": "US"
+   },
+   "CRUDE_W_mini": {
+    "first": "1988-11-03",
+    "last": "2024-03-28",
+    "rows": 29623,
+    "months": 425,
+    "class": "OilGas",
+    "currency": "USD",
+    "region": "US"
+   },
+   "SUGAR_WHITE": {
+    "first": "1989-02-14",
+    "last": "2024-03-28",
+    "rows": 35889,
+    "months": 422,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "EMEA"
+   },
+   "COCOA_LDN": {
+    "first": "1989-03-28",
+    "last": "2024-03-28",
+    "rows": 29763,
+    "months": 421,
+    "class": "Ags",
+    "currency": "GBP",
+    "region": "EMEA"
+   },
+   "EURIBOR": {
+    "first": "1989-04-21",
+    "last": "2024-03-28",
+    "rows": 47820,
+    "months": 420,
+    "class": "Bond",
+    "currency": "EUR",
+    "region": "EMEA"
+   },
+   "EURIBOR-ICE": {
+    "first": "1989-04-21",
+    "last": "2024-03-28",
+    "rows": 57433,
+    "months": 420,
+    "class": "Bond",
+    "currency": "EUR",
+    "region": "EMEA"
+   },
+   "US5": {
+    "first": "1989-05-31",
+    "last": "2024-03-28",
+    "rows": 47491,
+    "months": 419,
+    "class": "Bond",
+    "currency": "USD",
+    "region": "US"
+   },
+   "BRENT_W": {
+    "first": "1989-08-11",
+    "last": "2024-03-28",
+    "rows": 67588,
+    "months": 416,
+    "class": "OilGas",
+    "currency": "USD",
+    "region": "EMEA"
+   },
+   "FED": {
+    "first": "1990-03-13",
+    "last": "2024-03-28",
+    "rows": 51408,
+    "months": 409,
+    "class": "Bond",
+    "currency": "USD",
+    "region": "US"
+   },
+   "GAS_US_mini": {
+    "first": "1990-05-23",
+    "last": "2024-03-28",
+    "rows": 30728,
+    "months": 407,
+    "class": "OilGas",
+    "currency": "USD",
+    "region": "US"
+   },
+   "GAS_US": {
+    "first": "1990-07-26",
+    "last": "2024-03-28",
+    "rows": 59105,
+    "months": 405,
+    "class": "OilGas",
+    "currency": "USD",
+    "region": "US"
+   },
+   "CRUDE_W": {
+    "first": "1990-10-16",
+    "last": "2024-03-28",
+    "rows": 46418,
+    "months": 402,
+    "class": "OilGas",
+    "currency": "USD",
+    "region": "US"
+   },
+   "IBEX": {
+    "first": "1992-10-07",
+    "last": "2024-03-28",
+    "rows": 10177,
+    "months": 378,
+    "class": "Equity",
+    "currency": "EUR",
+    "region": "EMEA"
+   },
+   "IBEX_mini": {
+    "first": "1992-10-07",
+    "last": "2024-03-28",
+    "rows": 10189,
+    "months": 378,
+    "class": "Equity",
+    "currency": "EUR",
+    "region": "EMEA"
+   },
+   "CAD10": {
+    "first": "1993-05-21",
+    "last": "2024-03-28",
+    "rows": 38834,
+    "months": 371,
+    "class": "Bond",
+    "currency": "CAD",
+    "region": "US"
+   },
+   "WHEAT_ICE": {
+    "first": "1994-01-28",
+    "last": "2024-03-28",
+    "rows": 26073,
+    "months": 363,
+    "class": "Ags",
+    "currency": "GBP",
+    "region": "EMEA"
+   },
+   "GICS": {
+    "first": "1994-02-04",
+    "last": "2024-03-28",
+    "rows": 22682,
+    "months": 362,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "FTSE250": {
+    "first": "1994-03-14",
+    "last": "2024-03-28",
+    "rows": 25334,
+    "months": 361,
+    "class": "Equity",
+    "currency": "GBP",
+    "region": "EMEA"
+   },
+   "COPPER-micro": {
+    "first": "1995-02-15",
+    "last": "2024-03-28",
+    "rows": 53664,
+    "months": 350,
+    "class": "Metals",
+    "currency": "USD",
+    "region": "US"
+   },
+   "COPPER-mini": {
+    "first": "1995-02-28",
+    "last": "2024-03-28",
+    "rows": 24201,
+    "months": 350,
+    "class": "Metals",
+    "currency": "USD",
+    "region": "US"
+   },
+   "COPPER": {
+    "first": "1995-09-01",
+    "last": "2024-03-28",
+    "rows": 52996,
+    "months": 343,
+    "class": "Metals",
+    "currency": "USD",
+    "region": "US"
+   },
+   "REDWHEAT": {
+    "first": "1995-09-06",
+    "last": "2024-03-28",
+    "rows": 59670,
+    "months": 343,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "MXP": {
+    "first": "1995-09-15",
+    "last": "2024-03-28",
+    "rows": 50988,
+    "months": 343,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "BRE": {
+    "first": "1995-12-01",
+    "last": "2024-03-28",
+    "rows": 25168,
+    "months": 340,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "MILK": {
+    "first": "1996-04-17",
+    "last": "2024-03-28",
+    "rows": 44967,
+    "months": 336,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "ZAR": {
+    "first": "1997-06-10",
+    "last": "2024-03-28",
+    "rows": 43002,
+    "months": 322,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "JGB-SGX-mini": {
+    "first": "1999-02-25",
+    "last": "2024-03-29",
+    "rows": 18459,
+    "months": 302,
+    "class": "Bond",
+    "currency": "JPY",
+    "region": "ASIA"
+   },
+   "GBPEUR": {
+    "first": "1999-03-12",
+    "last": "2024-03-28",
+    "rows": 64441,
+    "months": 301,
+    "class": "FX",
+    "currency": "GBP",
+    "region": "US"
+   },
+   "EUR_mini": {
+    "first": "1999-03-15",
+    "last": "2024-03-28",
+    "rows": 46208,
+    "months": 301,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "EUR": {
+    "first": "1999-06-15",
+    "last": "2024-03-28",
+    "rows": 46267,
+    "months": 298,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "EUR_micro": {
+    "first": "1999-06-15",
+    "last": "2024-03-28",
+    "rows": 46272,
+    "months": 298,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "NASDAQ": {
+    "first": "1999-12-14",
+    "last": "2024-03-28",
+    "rows": 52574,
+    "months": 292,
+    "class": "Equity",
+    "currency": "USD",
+    "region": "US"
+   },
+   "NASDAQ_micro": {
+    "first": "1999-12-14",
+    "last": "2024-03-28",
+    "rows": 52577,
+    "months": 292,
+    "class": "Equity",
+    "currency": "USD",
+    "region": "US"
+   },
+   "US2": {
+    "first": "2000-03-02",
+    "last": "2024-03-28",
+    "rows": 29635,
+    "months": 289,
+    "class": "Bond",
+    "currency": "USD",
+    "region": "US"
+   },
+   "DAX": {
+    "first": "2000-03-13",
+    "last": "2024-03-28",
+    "rows": 59717,
+    "months": 289,
+    "class": "Equity",
+    "currency": "EUR",
+    "region": "EMEA"
+   },
+   "YENEUR": {
+    "first": "2000-03-13",
+    "last": "2024-03-28",
+    "rows": 67533,
+    "months": 289,
+    "class": "FX",
+    "currency": "JPY",
+    "region": "US"
+   },
+   "EURCHF": {
+    "first": "2000-03-14",
+    "last": "2024-03-28",
+    "rows": 59124,
+    "months": 289,
+    "class": "FX",
+    "currency": "CHF",
+    "region": "US"
+   },
+   "SGX": {
+    "first": "2000-07-07",
+    "last": "2024-03-25",
+    "rows": 6384,
+    "months": 285,
+    "class": "Equity",
+    "currency": "SGD",
+    "region": "ASIA"
+   },
+   "MILKWET": {
+    "first": "2000-08-21",
+    "last": "2024-03-28",
+    "rows": 9963,
+    "months": 284,
+    "class": "Ags",
+    "currency": "USD",
+    "region": "US"
+   },
+   "HIGHYIELD": {
+    "first": "2000-08-31",
+    "last": "2024-03-28",
+    "rows": 6487,
+    "months": 284,
+    "class": "Bond",
+    "currency": "USD",
+    "region": "US"
+   },
+   "HANG_mini": {
+    "first": "2001-09-20",
+    "last": "2024-03-28",
+    "rows": 31583,
+    "months": 271,
+    "class": "Equity",
+    "currency": "HKD",
+    "region": "ASIA"
+   },
+   "MSCISING": {
+    "first": "2001-10-24",
+    "last": "2024-03-29",
+    "rows": 20120,
+    "months": 270,
+    "class": "Equity",
+    "currency": "SGD",
+    "region": "ASIA"
+   },
+   "CH10": {
+    "first": "2001-12-04",
+    "last": "2024-03-28",
+    "rows": 27614,
+    "months": 268,
+    "class": "Bond",
+    "currency": "CHF",
+    "region": "EMEA"
+   },
+   "JGB": {
+    "first": "2001-12-04",
+    "last": "2024-03-29",
+    "rows": 18541,
+    "months": 268,
+    "class": "Bond",
+    "currency": "JPY",
+    "region": "ASIA"
+   },
+   "JGB-mini": {
+    "first": "2001-12-04",
+    "last": "2024-03-29",
+    "rows": 11660,
+    "months": 268,
+    "class": "Bond",
+    "currency": "JPY",
+    "region": "ASIA"
+   },
+   "OMX": {
+    "first": "2001-12-07",
+    "last": "2024-03-28",
+    "rows": 8296,
+    "months": 268,
+    "class": "Equity",
+    "currency": "EUR",
+    "region": "EMEA"
+   },
+   "MILLWHEAT": {
+    "first": "2002-03-12",
+    "last": "2024-03-28",
+    "rows": 30791,
+    "months": 265,
+    "class": "Ags",
+    "currency": "EUR",
+    "region": "EMEA"
+   },
+   "SP400": {
+    "first": "2002-03-12",
+    "last": "2024-03-28",
+    "rows": 71743,
+    "months": 265,
+    "class": "Equity",
+    "currency": "USD",
+    "region": "US"
+   },
+   "DOW": {
+    "first": "2002-06-12",
+    "last": "2024-03-28",
+    "rows": 70491,
+    "months": 262,
+    "class": "Equity",
+    "currency": "USD",
+    "region": "US"
+   },
+   "DOW_mini": {
+    "first": "2002-06-12",
+    "last": "2024-03-28",
+    "rows": 70501,
+    "months": 262,
+    "class": "Equity",
+    "currency": "USD",
+    "region": "US"
+   },
+   "NOK": {
+    "first": "2002-06-14",
+    "last": "2024-03-28",
+    "rows": 22622,
+    "months": 262,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "SEK": {
+    "first": "2002-06-14",
+    "last": "2024-03-28",
+    "rows": 30693,
+    "months": 262,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "NZD": {
+    "first": "2003-03-11",
+    "last": "2024-03-28",
+    "rows": 54541,
+    "months": 253,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "RUR": {
+    "first": "2003-03-14",
+    "last": "2024-03-28",
+    "rows": 38845,
+    "months": 253,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "PLN": {
+    "first": "2004-09-08",
+    "last": "2024-03-28",
+    "rows": 8400,
+    "months": 235,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   },
+   "CZK": {
+    "first": "2004-09-13",
+    "last": "2024-03-28",
+    "rows": 5053,
+    "months": 235,
+    "class": "FX",
+    "currency": "USD",
+    "region": "US"
+   }
+  }
+ },
+ "pysystemtrade_fx": {
+  "series": 12,
+  "before_2005": {
+   "GBPUSD": {
+    "first": "1971-01-04",
+    "last": "2024-03-29",
+    "rows": 14759,
+    "months": 639
+   },
+   "CNHUSD": {
+    "first": "1981-01-05",
+    "last": "2024-03-29",
+    "rows": 11132,
+    "months": 519
+   },
+   "SGDUSD": {
+    "first": "1988-02-24",
+    "last": "2024-03-29",
+    "rows": 9400,
+    "months": 434
+   },
+   "CADUSD": {
+    "first": "1991-03-05",
+    "last": "2024-03-29",
+    "rows": 8597,
+    "months": 397
+   },
+   "CHFUSD": {
+    "first": "1991-03-05",
+    "last": "2024-03-29",
+    "rows": 8598,
+    "months": 397
+   },
+   "JPYUSD": {
+    "first": "1991-03-05",
+    "last": "2024-03-29",
+    "rows": 8626,
+    "months": 397
+   },
+   "HKDUSD": {
+    "first": "1991-03-06",
+    "last": "2024-03-29",
+    "rows": 8596,
+    "months": 397
+   },
+   "AUDUSD": {
+    "first": "1994-05-27",
+    "last": "2024-03-29",
+    "rows": 7755,
+    "months": 359
+   },
+   "KRWUSD": {
+    "first": "1994-10-18",
+    "last": "2024-03-29",
+    "rows": 7677,
+    "months": 353
+   },
+   "EURUSD": {
+    "first": "1999-09-06",
+    "last": "2024-03-29",
+    "rows": 6377,
+    "months": 295
+   }
+  }
+ },
+ "eia": {
+  "series": 4,
+  "before_2005": {
+   "HO": {
+    "first": "1980-01-02",
+    "last": "2024-04-05",
+    "rows": 33796,
+    "months": 532
+   },
+   "CL": {
+    "first": "1983-03-30",
+    "last": "2024-04-05",
+    "rows": 39547,
+    "months": 494
+   },
+   "NG": {
+    "first": "1993-12-20",
+    "last": "2024-04-05",
+    "rows": 29901,
+    "months": 365
+   }
+  }
+ },
+ "cboe": {
+  "series": 4,
+  "before_2005": {
+   "SKEW": {
+    "first": "1990-01-02",
+    "last": "2026-12-11",
+    "rows": 18578,
+    "months": 444
+   },
+   "VIX": {
+    "first": "1990-01-02",
+    "last": "2026-12-11",
+    "rows": 18672,
+    "months": 444
+   }
+  }
+ },
+ "cboe_vx": {
+  "series": 1,
+  "before_2005": {
+   "VX": {
+    "first": "2004-03-26",
+    "last": "2026-12-11",
+    "rows": 104626,
+    "months": 274
+   }
+  }
+ },
+ "yfinance_etf": {
+  "series": 114,
+  "before_2005": {
+   "SPY": {
+    "first": "1993-01-29",
+    "last": "2026-11-27",
+    "rows": 8516,
+    "months": 407
+   },
+   "EWA": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "EWC": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "EWG": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "EWH": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "EWI": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "EWJ": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "EWL": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "EWP": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "EWQ": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "EWS": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "EWU": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "EWW": {
+    "first": "1996-03-18",
+    "last": "2026-11-27",
+    "rows": 7725,
+    "months": 369
+   },
+   "XLB": {
+    "first": "1998-12-22",
+    "last": "2026-11-27",
+    "rows": 7026,
+    "months": 336
+   },
+   "XLE": {
+    "first": "1998-12-22",
+    "last": "2026-11-27",
+    "rows": 7026,
+    "months": 336
+   },
+   "XLF": {
+    "first": "1998-12-22",
+    "last": "2026-11-27",
+    "rows": 7026,
+    "months": 336
+   },
+   "XLI": {
+    "first": "1998-12-22",
+    "last": "2026-11-27",
+    "rows": 7026,
+    "months": 336
+   },
+   "XLK": {
+    "first": "1998-12-22",
+    "last": "2026-11-27",
+    "rows": 7026,
+    "months": 336
+   },
+   "XLP": {
+    "first": "1998-12-22",
+    "last": "2026-11-27",
+    "rows": 7026,
+    "months": 336
+   },
+   "XLU": {
+    "first": "1998-12-22",
+    "last": "2026-11-27",
+    "rows": 7026,
+    "months": 336
+   },
+   "XLV": {
+    "first": "1998-12-22",
+    "last": "2026-11-27",
+    "rows": 7026,
+    "months": 336
+   },
+   "XLY": {
+    "first": "1998-12-22",
+    "last": "2026-11-27",
+    "rows": 7026,
+    "months": 336
+   },
+   "EWY": {
+    "first": "2000-05-12",
+    "last": "2026-11-27",
+    "rows": 6676,
+    "months": 319
+   },
+   "IJH": {
+    "first": "2000-05-26",
+    "last": "2026-11-27",
+    "rows": 6666,
+    "months": 319
+   },
+   "IWD": {
+    "first": "2000-05-26",
+    "last": "2026-11-27",
+    "rows": 6666,
+    "months": 319
+   },
+   "IWM": {
+    "first": "2000-05-26",
+    "last": "2026-11-27",
+    "rows": 6666,
+    "months": 319
+   },
+   "SMH": {
+    "first": "2000-06-05",
+    "last": "2026-11-27",
+    "rows": 6661,
+    "months": 318
+   },
+   "IYR": {
+    "first": "2000-06-19",
+    "last": "2026-11-27",
+    "rows": 6651,
+    "months": 318
+   },
+   "EWT": {
+    "first": "2000-06-23",
+    "last": "2026-11-27",
+    "rows": 6647,
+    "months": 318
+   },
+   "EWZ": {
+    "first": "2000-07-14",
+    "last": "2026-11-27",
+    "rows": 6633,
+    "months": 317
+   },
+   "IWN": {
+    "first": "2000-07-28",
+    "last": "2026-11-27",
+    "rows": 6623,
+    "months": 317
+   },
+   "IWO": {
+    "first": "2000-07-28",
+    "last": "2026-11-27",
+    "rows": 6623,
+    "months": 317
+   },
+   "OIH": {
+    "first": "2001-02-26",
+    "last": "2026-11-27",
+    "rows": 6478,
+    "months": 310
+   },
+   "IGV": {
+    "first": "2001-07-17",
+    "last": "2026-11-27",
+    "rows": 6380,
+    "months": 305
+   },
+   "EFA": {
+    "first": "2001-08-27",
+    "last": "2026-11-27",
+    "rows": 6351,
+    "months": 304
+   },
+   "ILF": {
+    "first": "2001-10-26",
+    "last": "2026-11-27",
+    "rows": 6312,
+    "months": 302
+   },
+   "IEF": {
+    "first": "2002-07-30",
+    "last": "2026-11-27",
+    "rows": 6123,
+    "months": 293
+   },
+   "LQD": {
+    "first": "2002-07-30",
+    "last": "2026-11-27",
+    "rows": 6123,
+    "months": 293
+   },
+   "SHY": {
+    "first": "2002-07-30",
+    "last": "2026-11-27",
+    "rows": 6123,
+    "months": 293
+   },
+   "TLT": {
+    "first": "2002-07-30",
+    "last": "2026-11-27",
+    "rows": 6123,
+    "months": 293
+   },
+   "EZA": {
+    "first": "2003-02-07",
+    "last": "2026-11-27",
+    "rows": 5990,
+    "months": 286
+   },
+   "EEM": {
+    "first": "2003-04-14",
+    "last": "2026-11-27",
+    "rows": 5945,
+    "months": 284
+   },
+   "RSP": {
+    "first": "2003-05-01",
+    "last": "2026-11-27",
+    "rows": 5933,
+    "months": 283
+   },
+   "AGG": {
+    "first": "2003-09-29",
+    "last": "2026-11-27",
+    "rows": 5829,
+    "months": 279
+   },
+   "TIP": {
+    "first": "2003-12-05",
+    "last": "2026-11-27",
+    "rows": 5781,
+    "months": 276
+   },
+   "IYT": {
+    "first": "2004-01-02",
+    "last": "2026-11-27",
+    "rows": 5763,
+    "months": 275
+   },
+   "VOX": {
+    "first": "2004-09-29",
+    "last": "2026-11-27",
+    "rows": 5577,
+    "months": 267
+   },
+   "FXI": {
+    "first": "2004-10-08",
+    "last": "2026-11-27",
+    "rows": 5570,
+    "months": 266
+   },
+   "GLD": {
+    "first": "2004-11-18",
+    "last": "2026-11-27",
+    "rows": 5541,
+    "months": 265
+   }
+  }
+ },
+ "databento_cme": {
+  "series": 1,
+  "before_2005": {}
+ },
+ "cot": {
+  "series": 1,
+  "before_2005": {
+   "all": {
+    "first": "1986-01-15",
+    "last": "2026-12-01",
+    "rows": 293429,
+    "months": 492
+   }
+  }
+ }
+}

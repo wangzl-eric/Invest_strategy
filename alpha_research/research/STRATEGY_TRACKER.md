@@ -1,4 +1,6 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
+# 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 counted P7 looks (t 1.03 state 1, t -0.87 state 0) and failure review: narrow, no spec
 # 2026-12-19: RF-TEAM G170 (researcher session rf-team-g162-credit-hedge) — IDEA-100: V0 in the book adds +0.10 Sharpe (line 0.30); documented prior gives P 0.056 on 2022+; recommends closing
 # 2026-12-20: RF-TEAM G175 (researcher session spare-4) — reserved windows are guarded: RESERVATIONS.yaml (RES-001 to RES-004) and a plan check in the study registry; no data, no trial
@@ -46,6 +48,7 @@
 # 2026-12-13: research lead (DX136, DX137) — RESEARCH_PHILOSOPHY §3a: the research loop for one idea (failure review; fit on the training years; compare in the book; confirm once out of sample)
 # 2026-12-13: RF-TEAM G132 (researcher base-book-components) — failure review: new skill, and `eda check` refuses a close without it from IDEA-094 on
 # 2026-12-13: RF-TEAM G120 (researcher base-book-components, theme base-book) — base-book components on and off, 16 variants, exploration only (no trial, nothing in the pool or ledger); no variant reaches the 10% pre-trial line (DX130)
+# 2026-12-13: RF-TEAM G127 (researcher ml-lit-basis, theme base-book, after DX132) — plan and frozen design (86e0398e) of a simplified base book on 1970 to 1992, years nobody here has read; not run; both trial counts worked out for the owner, with the alpha check counted the chances are far lower than quoted before
 # 2026-12-13: RF-TEAM DX126 (researcher ml-lit-basis, theme base-book) — base_book_v1's pass probability written before any run: under 0.1% as drafted, at most 0.4% as a documented book, the line is 10%; not run; trial count 29; the runner's cash rate repaired
 # 2026-12-13: RF-TEAM G125 (researcher ml-lit-basis, theme base-book, DX131) — literature behind each sleeve of base_book_v1: 21 new paper notes, 8 old ones corrected; equity, rates, credit, trend documented, inflation and commodity (as built) not, carry contested; the book stays novel; nothing run
 # 2026-12-13: RF-TEAM G114 (researcher ml-lit-basis, theme base-book) — episode review of the recorded base book's eleven worst stretches from saved stages (no new backtest): interactive page, two kinds of "everything falls"
@@ -4746,6 +4749,23 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G174: where can a hedge idea be confirmed? Inventory, power and options (researcher session spare-4)
+- Proposal for the owner, no trial, no spec, no gate change: `docs/plans/2026-12-20_hedge_idea_test_windows.md`.
+- Blind windows (names, dates and row counts only): US stocks 1926-1962, FX futures 1972-2009, commodity futures before 1993
+  (reserved for G127). US stocks and the 10-year Treasury of 1970-1992 were read after G127's freeze, by five studies on both and
+  four on the Treasury alone; reported to the lead the same day.
+- Power at the written priors: about 6% on 2022-01..2026-09 for IDEA-105, IDEA-100 and a generic worst-decile hedge. 10% needs 9.9,
+  14.7 and 10.8 years; 50% needs 60 years or more. False passes stay near 2% at every length.
+- Recommended: one run on a reserved old blind window pooled with 2022 onward, one vendor, same threshold, only at 10% or more.
+  Rejected: forward tracking alone as the confirmation.
+- Added at the lead's request: design of a reservation register (`RESERVATIONS.yaml`, two new fields per study input, three checks).
+  Replayed on the eight December studies on main that read the reserved years, the plan check alone would have stopped seven
+  before any data, including all four of 2026-12-16. Design only, no code.
+- IDEA-105 under that rule: pysystemtrade 1986-1992 plus 2022-01..2024-03, 111 months, 8.7%: still not run.
+- The generic rule's level was tightened after the first run, because too few bad months let it pass 3.5% to 4.9% at zero effect.
+- Files: `docs/plans/2026-12-20_hedge_idea_test_windows{.md,_inventory.py,_inventory.json,_power.py,_power.json,_power.png,_chart.py}`
+- Status: COMPLETE (waits for the owner's decision)
+
 ### 2026-12-19 — RF-TEAM G171: IDEA-105 counted test designed, not run (researcher session spare-4)
 - Lead: spec in principle; design the one counted test on 2022 onward, plan only. **Chance to pass 5.8%** (57 months; 4.5% to 2025-09), under the 10% line (DX130). Recommended: do not run, leave 2022 onward closed for this idea.
 - Data (dates, contract codes and counts only; no price after 2021-12-31 read): all 23 commodity roots plus ES and ZN, 2022-01 to 2026-09, 1,192 sessions for every commodity root, always at least two contract months. pysystemtrade ends 2024-03-28.
@@ -5165,6 +5185,62 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   {manifest.yaml (comments, n_trials), prior.json}, alpha_research/backtests/runners/base_book.py,
   tests/unit/test_base_book_runner.py
 - Status: COMPLETE (calculation). No trial, no run of the book.
+
+### 2026-12-13 — RF-TEAM G127: the base book on years nobody here has read, plan and frozen design, not run (researcher ml-lit-basis)
+- **Why:** `base_book_v1` is not run on 2005 to 2025 (DX132). A simplified book (US stocks, the 10-year Treasury, a basket of
+  up to 21 commodity futures, the trend of six markets) can be judged once on 1970 to 1992, which no screen, EDA or study
+  of ours has read for stocks or Treasuries. Crude is left out: it was read from 1985.
+- **Frozen before any data** in commit 86e0398e: `design.yaml`, `book.py`, `run.py`, with their hashes and those of the nine
+  shared functions in `FROZEN.json`. The runner refuses without a committed `go.yaml` (the lead's go, the owner's words on the
+  count, the tier, the sign-off of the stock returns), if anything frozen moved, or if a result exists.
+- **How returns are made from the data** is in the plan, as the data session (G130) asked: the Treasury is a par note
+  repriced each week without roll-down (G130 would count it; about half a point a year on the note), a futures return is the
+  change of the spliced price over the held contract's price, a market that moves more than 60% in a week is left out whole.
+- **Decided the same day (DX135): the count starts at 1, with one run only.** The question and the owner's answer stand word
+  for word in the plan and in `go.example.yaml`. The French returns are signed off (WARN; market from the three-factor files
+  only, daily bill rate rebuilt from the monthly file; `run.py` does both), recorded by PR 298 and not read before that is on
+  main. The run is a recorded trial: prior, an independent `clear`, a slot, then the lead's word. Commit 86e0398e is not
+  changed any more (the lead). The written prior is `prior.json`: 12.3% documented, 11.8% novel, on 2,000
+  histories, against the 10% line. The frozen run was rehearsed from start to finish on made-up prices with the real dates
+  (`rehearse.py`). Rule A for a base book (DX117) is withdrawn; `gate_rule_note.md`, `proposal.md`,
+  the manifest's header and the prior page say so (text only, no number and no spec hash moved).
+- **Where the count of trials starts was open when the plan was written;** it shows both answers. Chance to pass every
+  check, 400 made-up histories per row (documented / novel tier): the papers' numbers in full 38% / 37% counted from 1
+  and 24% / 14% from 29; three quarters of them, my estimate, 13% / 12% and 5% / 2%; half 2% / 2% and
+  0 in 400 / 0 in 400; nothing pays 1 in 400 / 1 in 400 and 0 in 400 / 0 in 400. The line for a run is 10% (DX130): at my estimate a
+  count from 1 is above it, a count from 29 below it.
+- **It is above all a test of the trend sleeve:** without trends in the made-up markets the chance (documented, counted from 1)
+  falls from 38% to 1 in 200; without the Treasury, commodity or stock premium 31%, 30% and 29% are left. The book and
+  the equal mix earn the same premia, so only the trend can set them apart.
+- **Correction, same day, after the freeze:** the plan said the four sleeves carry equal risk. The frozen code does not
+  deliver that. Ledoit-Wolf shrinkage pulls every variance toward the average, so the calmest sleeve looks too wild: on
+  made-up markets the trend carries 9% of the risk instead of 25% (stocks 34%, Treasury 26%, basket 31%). Found through
+  IDEA-091's EDA; `base_book_v1` uses the same estimator. The chances above are the frozen code's own and stand. With each
+  sleeve's own variance kept they would be 19% / 6% instead of 13% / 5% at my estimate (documented, from 1 / from 29), at 2.3%
+  volatility instead of 2.0%; the two versions' weekly returns have a correlation of 0.98. Recommendation: keep the frozen
+  design. No frozen file changed, no data read.
+- **Correction to what was said before:** the table in section 8 of `base_book_v1/proposal.md` (a true Sharpe of 0.4 passes 74%
+  from 1 and 12% from 29) reads the luck checks only, as it says. With the alpha check (the book must beat stocks and the
+  three markets in equal parts, t at least 1.96) the chance is far lower, and that check decides more than the count.
+- **The design choice that matters most:** the trend sleeve trades six things, as `base_book_v1` gives each fund a vote. At full
+  size the book passes 38% of the time with six, 12% with the three classes only and 80% with every market on its own
+  (documented, counted from 1). The last is a book we could not hold in funds, and its trend Sharpe of 1.34 before costs is
+  above what the papers report. Chosen on simulated markets, before the freeze; it can be swapped, not added, until data is read.
+- Files: alpha_research/research/strategies/base_book_1970_1992/ (plan.md, design.yaml, book.py, run.py, FROZEN.json,
+  chances.py, chances.json, go.example.yaml), tests/unit/test_g127_base_book_1970_1992.py, a pointer in
+  strategies/base_book_v1/proposal.md section 8
+- Status: COMPLETE (plan, design and written prior). Not run, no trial. Waits for an independent check of the design, the
+  evidence tier, a slot and the lead's go.
+
+### 2026-12-20 — RF-TEAM G172: the 1970 to 1992 plan says what was read after the freeze (researcher session rf-team-g162-credit-hedge)
+- **What:** nine studies read the Treasury before 1993 after the design was frozen (86e0398e), five of them US stocks as well.
+  `plan.md` now lists them, says what is still unread (commodity futures, four of the six trend legs, the four-sleeve book)
+  and what a pass can and cannot say.
+- **Why it matters:** "nobody here has read these years" was one of the reasons for counting the trials from 1 (DX135). It no
+  longer holds for stocks and the Treasury. The count is the owner's decision; the lead is asking.
+- PR #301 also brought up to date with main after PR #298 (French daily returns, signed off WARN).
+- Files: alpha_research/research/strategies/base_book_1970_1992/plan.md
+- Status: COMPLETE (text only). No frozen file changed, nothing run, no trial.
 
 ### 2026-12-16 — RF-TEAM G140: allocator literature review (researcher ml-lit-basis)
 - Owner by voice (2026-12-16 ~00:50, relayed by the lead): a literature review of how academia and industry build the
