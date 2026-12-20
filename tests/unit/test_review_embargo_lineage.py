@@ -157,6 +157,9 @@ class TestMigration:
             "experiment_ledger.evidence_tier",
             "experiment_ledger.final_run",
             "experiment_ledger.idea_ids",
+            "experiment_ledger.recorded_late",
+            "experiment_ledger.ran_at",
+            "experiment_ledger.source_ref",
         }
         assert ensure_columns(eng) == []
         cols = {c["name"] for c in inspect(eng).get_columns("experiment_ledger")}

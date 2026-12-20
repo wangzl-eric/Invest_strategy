@@ -17,6 +17,13 @@ ADDITIVE_COLUMNS: List[Tuple[str, str, str]] = [
     ("experiment_ledger", "evidence_tier", "VARCHAR DEFAULT 'novel'"),
     ("experiment_ledger", "final_run", "BOOLEAN DEFAULT 0"),
     ("experiment_ledger", "idea_ids", "VARCHAR DEFAULT ''"),
+    # G200: a row written after the fact says so (old rows read 0 / NULL / NULL)
+    ("experiment_ledger", "recorded_late", "BOOLEAN DEFAULT 0"),
+    ("experiment_ledger", "ran_at", "VARCHAR"),
+    ("experiment_ledger", "source_ref", "VARCHAR"),
+    ("signal_ledger", "recorded_late", "BOOLEAN DEFAULT 0"),
+    ("signal_ledger", "ran_at", "VARCHAR"),
+    ("signal_ledger", "source_ref", "VARCHAR"),
 ]
 
 
