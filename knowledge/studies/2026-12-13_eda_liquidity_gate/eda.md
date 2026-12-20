@@ -1,5 +1,9 @@
 # EDA — IDEA-093 gate the whole base book when everyone needs dollars at once
 
+> **Note, 2026-12-21 ([G197](../2026-12-19_eda_commodity-trend-carry/signoff_reread.md)).** Three things here use daily pysystemtrade prices, which are outside that data's sign-off: the one squeeze counted
+> in 1993-2007, the check that the older signs match the full ones, and the chances to pass with 1993-2007 added.
+> The `close`, the squeezes from 2008 on, both looks and the alarm and scope tables do not: they use ETFs, VIX and FRED. No number below was changed.
+
 *2026-12-13 · researcher etf-pairs-rv, goal G131, theme liquidity-gate · all four steps done; scope comparison and
 failure review added the same evening, at the owner's request; my recommendation is `close` and the lead decides
 (section 8) · data of the seen years, 2008 to 2021; from 2022 to 2025-09-30 and from 1993 to 2007 only the number of
