@@ -65,6 +65,7 @@ class View:
     pool: List[Dict]
     blocks: Dict[str, charter.Block]
     zh: dict
+    in_force: str
     queue: Optional[bridge.Queue]
     queue_problem: str
     notes: List[bridge.Note]
@@ -98,6 +99,7 @@ class Home:
         self._repo: Optional[Repo] = None
         self._records: Tuple[Any, Tuple[List[Dict], List[Dict]]] = (None, ([], []))
         self._changes: Tuple[str, Dict] = ("", {})
+        self._rows: Tuple[Any, List[pipeline.Row]] = (None, [])
 
     # ------------------------------------------------------------------ sources
     def repo(self) -> Repo:
@@ -179,17 +181,28 @@ class Home:
                 for c in g.cards:
                     running.setdefault(c, []).append(g.id)
         f = repo.files
-        rows = pipeline.build(
-            f,
-            repo.history,
-            ledger,
-            pool,
-            _dict(f.get(charter.CARDS_ZH, "")),
+        key = (
+            repo.sha,
+            self._records[0],
             now.date(),
-            running,
-            _dict(f.get(CARD_REASONS_ZH, "")),
+            json.dumps(running, sort_keys=True),
         )
-        mondays = effort.weeks(now.date(), WEEKS)
+        if self._rows[0] != key:
+            self._rows = (
+                key,
+                pipeline.build(
+                    f,
+                    repo.history,
+                    ledger,
+                    pool,
+                    _dict(f.get(charter.CARDS_ZH, "")),
+                    now.date(),
+                    running,
+                    _dict(f.get(CARD_REASONS_ZH, "")),
+                ),
+            )
+        rows = self._rows[1]
+        mondays = effort.weeks(now.date(), WEEKS)[::-1]  # this week first
         out = View(
             now=now,
             repo=repo,
@@ -197,6 +210,7 @@ class Home:
             ledger=ledger,
             pool=pool,
             blocks=charter.parse(f.get(charter.CHARTER, "")),
+            in_force=charter.in_force(f.get(charter.CHARTER, "")),
             zh=charter.load_zh(f.get(charter.ZH, "")),
             queue=queue,
             queue_problem=q_why,
@@ -243,11 +257,27 @@ class Home:
         ]
         return out
 
-    def queue_is_old(self, v: View) -> bool:
-        return bool(v.queue) and v.now - v.queue.updated_at > QUEUE_OLD
-
     # ------------------------------------------------------------------ one thread
-    def thread(self, v: View, card: str) -> Optional[Dict[str, Any]]:
+    def thread(
+        self, v: View, card: str, family: bool = False
+    ) -> Optional[Dict[str, Any]]:
+        """One card's thread, or the threads of its whole family merged; entries are ``(card, entry)``."""
+        out = self._thread(v, card)
+        if out is None:
+            return None
+        rest = [self._thread(v, r.id) for r in out["family"]] if family else []
+        entries = [(t["row"].id, e) for t in [out, *rest] for e in t["entries"]]
+        if rest:  # a PR that names several cards of the family appears once
+            seen, once = set(), []
+            for c, e in entries:
+                if e.what not in ("pr", "tracker") or (e.at, e.title) not in seen:
+                    once.append((c, e))
+                seen.add((e.at, e.title))
+            entries = sorted(once, key=lambda x: threads.order(x[1]), reverse=True)
+        out["entries"] = entries
+        return out
+
+    def _thread(self, v: View, card: str) -> Optional[Dict[str, Any]]:
         row = next((r for r in v.rows if r.id == card), None)
         if row is None:
             return None

@@ -39,6 +39,19 @@ LIST_ZH = {
 }
 STALE_DAYS = 14
 SWEEP = 6  # a commit that touches more study folders than this moved no single study
+POOL_ZH = {
+    "candidate": "候选",
+    "paper": "模拟盘",
+    "live": "实盘",
+    "retired": "已退役",
+}
+REVIEW_ZH = {
+    "FORCED": "评审越过前置检查强制跑的（FORCED），不算通过",
+    "PROVISIONAL": "评审结论暂定（PROVISIONAL），不算通过",
+    "REVISE": "评审结论是要修改（REVISE）",
+    "KILL": "评审结论是放弃（KILL）",
+    "PASS": "评审通过",
+}
 DECISION_ZH = {
     "close": "关闭",
     "spec": "写设定",
@@ -364,8 +377,8 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
         _set(
             row,
             "held",
-            f"池中状态 {b['state']}",
-            f"{b['strategy_id']}：评审结论 {b['verdict']}，等晋级决定；这张卡的试验 {tally or '没有'}",
+            f"策略池：{POOL_ZH.get(b['state'], b['state'])}",
+            f"{b['strategy_id']}：{REVIEW_ZH.get(b['verdict'], '评审结论 ' + b['verdict'])}；这张卡的试验 {tally or '没有'}",
             "策略池",
         )
     elif proposal:
@@ -386,7 +399,7 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
         _set(
             row,
             "done",
-            f"试验{tally}",
+            f"试验 {tally}",
             screen or "、".join(t.signal_id for t in fails),
             "卡片的筛选记录",
         )

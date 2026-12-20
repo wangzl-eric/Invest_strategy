@@ -292,10 +292,12 @@ def build(
                     n.who,
                 )
             )
-    # A day without a time sorts after that day's timed entries: it was written once they were known.
-    return sorted(
-        out, key=lambda e: e.at if len(e.at) > 10 else e.at + " 99", reverse=True
-    )
+    return sorted(out, key=order, reverse=True)
+
+
+def order(e: Entry) -> str:
+    """A day without a time sorts after that day's timed entries: it was written once they were known."""
+    return e.at if len(e.at) > 10 else e.at + " 99"
 
 
 def decisions(

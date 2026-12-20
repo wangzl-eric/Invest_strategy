@@ -120,12 +120,18 @@ class GitSource:
         return out
 
     def last_fetch(self) -> Optional[datetime]:
-        """When this machine last fetched, from FETCH_HEAD; None when it never did."""
+        """When this machine last fetched ``main``: the newest FETCH_HEAD, of any worktree, that names it."""
         common = Path(self._git("rev-parse", "--git-common-dir").decode().strip())
-        head = (self.repo / common) / "FETCH_HEAD"
-        if not head.exists():
-            return None
-        return datetime.fromtimestamp(head.stat().st_mtime, SGT)
+        root = self.repo / common
+        heads = [root / "FETCH_HEAD", *root.glob("worktrees/*/FETCH_HEAD")]
+        times = []
+        for h in heads:
+            try:
+                if "branch 'main' of" in h.read_text(errors="replace"):
+                    times.append(h.stat().st_mtime)
+            except OSError:  # a worktree that never fetched, or went away
+                continue
+        return datetime.fromtimestamp(max(times), SGT) if times else None
 
     def fetch(self) -> str:
         """Update ``origin/main``. Returns '' or the reason it failed."""
