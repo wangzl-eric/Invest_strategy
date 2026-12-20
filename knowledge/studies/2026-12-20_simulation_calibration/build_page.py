@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from page_parts import BLUE, CSS, INK, ORANGE, notation, pc, plot, tbl
+from page_parts import BLUE, CSS, INK, ORANGE, lead_box, notation, pc, plot, tbl
 
 from knowledge.shared.book_chart import plotly_script
 
@@ -129,7 +129,7 @@ def main() -> None:
                 "0.00",
                 f"<b>{pc(c75['significance_only'], 0)}</b>",
                 f"<b>{pc(c75['significance_after_costs'])}</b>",
-                f"事前写的效果 {c75['effect']:.2f}（单位：一天的波动）。真实读数 {c75['seen_in_the_look']:.3f}，t = {c75['t_of_the_look']:.2f}，所以误差是 {c75['standard_error']:.3f}。{c75['effect']:.2f} ÷ {c75['standard_error']:.3f} = {c75['effect'] / c75['standard_error']:.2f}，离 1.645 差 {1.645 - c75['effect'] / c75['standard_error']:.2f}，机会 {pc(c75['significance_only'], 0)}。<br>成本：单边 {c75['break_even_bp']:.2f} 个基点就把效果吃光，实际要 {c75['cost_bp']:.2f} 个。扣完是 {c75['effect_after_costs']:.2f}，亏的".replace(
+                f"事前写的效果 {c75['effect']:.2f}（单位：一天的波动）。真实读数 {c75['seen_in_the_look']:.3f}（来历见表下），t = {c75['t_of_the_look']:.2f}，所以误差是 {c75['standard_error']:.3f}。{c75['effect']:.2f} ÷ {c75['standard_error']:.3f} = {c75['effect'] / c75['standard_error']:.2f}，离 1.645 差 {1.645 - c75['effect'] / c75['standard_error']:.2f}，机会 {pc(c75['significance_only'], 0)}。<br>成本：单边 {c75['break_even_bp']:.2f} 个基点就把效果吃光，实际要 {c75['cost_bp']:.2f} 个。扣完是 {c75['effect_after_costs']:.2f}，亏的".replace(
                     "-0.04", "−0.04"
                 ),
             ],
@@ -142,7 +142,7 @@ def main() -> None:
             ],
         ],
         "表 2　同一个办法，用在两张卡片上",
-        f"看 IDEA-075：效果大到看得见，可是成本更大。<b>漏算成本那一关，0 就变成 {pc(c75['significance_only'], 0)}，会放行一个一开始就亏钱的想法。</b>独立核对用四舍五入的数，得 38%。成本用的是中位数：股票类基金的打平成本，对 87 只基金的实际成本。两张卡片的旧数我事先都知道。",
+        f"看 IDEA-075：效果大到看得见，可是成本更大。<b>漏算成本那一关，0 就变成 {pc(c75['significance_only'], 0)}，会放行一个一开始就亏钱的想法。</b>独立核对用四舍五入的数，得 38%。成本用的是中位数：股票类基金的打平成本，对 87 只基金的实际成本。两张卡片的旧数我事先都知道。<br><b>{c75['seen_in_the_look']:.3f} 从哪来：</b>IDEA-075 的第一次真实读数（P7-1，p7_looks.json），存的是斜率 {c75['slope_as_saved']:.6f}。意思是：同一只基金，公布日比平常日每天多赚这么多，收益先调到一年 8% 的波动。一年 8%，一天就是 {c75['one_day_at_8pct_a_year']:.5f}；{c75['slope_as_saved']:.6f} ÷ {c75['one_day_at_8pct_a_year']:.5f} = {c75['seen_in_the_look']:.3f}，单位是“一天的波动”。事前写的 {c75['effect']:.2f} 是同一个量、同一个单位，所以能比。同一个文件里还有 IC {c75['ic_mean_as_saved_not_comparable']:.3f}，那是排名的相关性，单位不同，不能拿来和 {c75['effect']:.2f} 比。",
     )
     ask = tbl(
         ["", "要定的事", "我的建议", "其他选项和代价"],
@@ -359,9 +359,8 @@ def main() -> None:
 
     page = f"""<!doctype html><html lang='zh'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>证据只用真实数据：清单、替代办法和规则（G177）</title><style>{CSS}</style>{plotly_script()}</head><body>
-<h1>证据只用真实数据：假数据现在用在哪、换成什么、规则怎么写（G177）</h1>
+<h1>证据只用真实数据：假数据现在用在哪、换成什么、规则怎么写（G177）</h1>{lead_box(HERE / "real_data_rule.html")}
 <p class='note'>2026-12-20 · 研究员会话写 · 新算的真实收益只到 2021-12-31；另外重读了 4 次旧评审存下的每日收益，到 2025-03-25，只用来对照误差公式 · 没有新试验，没有改公共代码、关卡或规格</p>
-<!-- lead-note --><div class='lead'><b>主管的读法</b>（留给研究主管）</div>
 
 <h2>1. 结论</h2><div class='box'>
 <p><b>您说得对：假数据不能告诉我们有没有 alpha。</b>它会抹掉真的，也会种进假的。同一个趋势策略，真实历史上夏普 {t_real:.2f}，放进人造市场平均只剩 {t_fake:.2f}。</p>

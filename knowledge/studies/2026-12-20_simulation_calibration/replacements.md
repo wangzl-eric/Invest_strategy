@@ -34,6 +34,13 @@ the true rate were 10%, 2 or fewer would come up 59% of the time (`recount.py`, 
 | IDEA-075 | 0.00 | **39%** | **0.1%** | effect 0.04 of a day's volatility; the real look read 0.069 at t 2.36, so one standard error is 0.029 and 0.04 is 1.37 of them, 0.28 short of 1.645. Break-even cost 2.41 bp a side, real cost 4.83 bp: after costs the effect is -0.04 |
 | IDEA-105 | 5.8% | not read alone | **at most 9.7%** | its saved months are after costs already; its second test (without the first 12 months) is left out |
 
+**Where 0.069 comes from.** IDEA-075's first real look (P7-1) saved a `slope` of 0.000347 in
+[`p7_looks.json`](../2026-12-07_eda_idea075_macro_announcement_days/p7_looks.json). The score is 1 on an announcement session and 0 otherwise, so the slope is how much
+more an ETF returned on those sessions than on its others, with returns first scaled to 8% a year. One day at 8% a year is 0.08/√252 = 0.00504, and
+0.000347 / 0.00504 = 0.069 of a day's volatility. The EDA's own text gives the same reading, 0.07 (`eda.md`, first section). **The 0.04 is the same quantity in the
+same unit:** the EDA's power check adds 0.04 × 0.00504 to the same scaled returns on the same sessions and reads the same slope (`checks.py`, `_power_t`). The same
+file's `ic_mean`, 0.0217 at the same t, is a rank correlation, a different unit, and is not comparable with 0.04. So 39% and 0.1% stand.
+
 The checker's 38% uses the rounded 0.07. Costs are medians: the break-even of the equity ETFs against the real cost of the spec's 87 ETFs.
 
 **What "not stopped" allows.** Under 10%: not run. At 10% or more: "not stopped", never "passes 10%". The card may queue; a screen still needs a clear pre-check and the lead's word; a final run on unseen years needs the owner's.
