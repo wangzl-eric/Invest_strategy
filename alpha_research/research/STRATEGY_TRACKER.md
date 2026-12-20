@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4757,6 +4758,19 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-21 — RF-TEAM G199: trials that ran and are not in a ledger (researcher session spare-4)
+- Lead goal: find every run since 2026-11-01 that counts as a trial and has no ledger row, and what a late entry would change. Nothing was run again,
+  no ledger row was written, no gate or config changed; no trial, no look.
+- Found: seven runs. G41's look on IDEA-071 (PR 197), G138's holdout run on IDEA-095 (PR 316), G144's five rungs on IDEA-096 (PR 322). On G144 the plan
+  counts the rungs while DX136 says training-year runs are not trials; the proposal honours the plan.
+- Effect: **no recorded verdict flips**, at any count tried. The replay gives back all 78 recorded adjusted p-values exactly. The base book's declared
+  count should be 39, not 29 (34 without G144).
+- Gaps found: no command can record a late row and mark it as late; the review never adds the signal family's specs to the trial count, although GL-3 and
+  `rigor.n_trials_rule` say it does; runs of one book under other names are never added up.
+- The other direction: rows 55 and 56 have their card only on open PRs 286 and 303; rows 5 and 6 have no screen line on IDEA-047's card.
+- Files: `docs/plans/2026-12-21_g199_unrecorded_trials.{md,py,json}`
+- Status: COMPLETE (the lead decides on the back-fill, the base book's count and the review's counting)
+
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
 - PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula
