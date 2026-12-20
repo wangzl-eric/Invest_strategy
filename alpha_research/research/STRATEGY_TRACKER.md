@@ -4758,9 +4758,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   (t 8.1) and loses 0.45% a month overall (t -2.1). So "pays in down months" cannot tell a hedge from a short.
 - IDEA-105's TC beats bills (+1.42%, t 3.8) and LO at its own beta (+1.66%, t 2.6) in those months (G178); the extra in down months is
   0.28% (t 1.0), no hedge shape seen. 2011-2021 (post hoc): -0.03% against bills, -0.49% (t -1.1) against LO. Beating the comparison
-  removes one fake and confirms nothing. IDEA-103 and IDEA-100 show no such shape either (t -1.4, t -0.5).
+  removes one fake and confirms nothing. IDEA-103 and IDEA-100 show no such shape either
+  (t -1.4, t -0.5; post hoc, no plan before the run).
 - "Does not beat holding less" is defined on real training data: in any vendor's window, max drawdown or Calmar not better than the
-  same book with stock at the same beta; means with formula t and sub-periods are shown beside it, with no line.
+  same book with stock at the same beta; means with formula t and sub-periods are shown beside it, with no line. The definition was
+  written after G178's results were seen. It changes what a result means, so it is the owner's to adopt: a yes makes it the line for
+  entering the base book (no margin, no error bar, every window). Until then it is a proposal.
+- The years an idea came from (2011-2021 for IDEA-105, post hoc) count one way only: a pass there counts for nothing, a failure there
+  keeps the card out. A card that passes is labelled "not just less stock, still unconfirmed".
+- Weight: IDEA-105's beta is only -0.16 and IDEA-103's -0.03, so the book with less stock is almost the book with bills. A pass mostly
+  says the sleeve earned money in years already seen; the comparison is for keeping cards out, not for letting them in.
 - NOT RUN: that exact comparison (stock at the same beta, inside the book). The page holds the plan for IDEA-105 as a proposal.
 - Reconciled with G178: against cash the size of a short does not matter (t 8.1 at 0.16 and at 1.07); against LO it does (t 0.2, t 3.0).
 - Simulated, not a basis for any decision: the first version's three-step rule and its pass rates, kept in the page's appendix and in

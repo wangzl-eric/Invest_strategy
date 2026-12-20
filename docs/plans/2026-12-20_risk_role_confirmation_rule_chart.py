@@ -30,7 +30,7 @@ def main() -> None:
     short = "short_6040_at_10pct_volatility"
     groups = (
         ("1994-03 到 2011-05，82 个坏月份", a, a["TC_minus_bills"]["1994-03..2011-05"]),
-        ("2011-08 到 2021-12，34 个坏月份（事后看的，不参加判定）", b, b["TC_minus_bills"]),
+        ("2011-08 到 2021-12，34 个坏月份（事后看的；想法来自这几年，只算坏、不算好）", b, b["TC_minus_bills"]),
     )
     fig, ax = plt.subplots(figsize=(10, 5.6), dpi=150, facecolor=PAPER)
     ax.set_facecolor(PAPER)
