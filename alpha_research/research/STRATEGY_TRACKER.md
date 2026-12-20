@@ -4790,6 +4790,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `tests/unit/test_methodology_check.py`, this tracker.
 - Status: COMPLETE (inventory and draft); the final text, the limits, the ten questions and the switch-over wait for the owner.
 - 2026-12-20 20:35 SGT (lead): the owner accepted the ten principles P1 to P10 of the draft charter (DX158, the owner's word: 认). Not covered and still open: the ten questions O1 to O10, the length limit's numbers, the final text of the definitions and stage lines, the switch-over. The charter stays a draft, not in force; no rule, gate or config changed. Landed on main as one squashed change (this PR replaces PR 360).
+- 2026-12-20 20:39 SGT (lead): the owner settled the open questions O5, O6 and O8 as recommended (DX159, the owner's word: 按建议). Lines BK-1 (one risk target, the maximum drawdown; the volatility follows), BK-2 (an overlay is judged on Sharpe, drawdown and tail against holding less at the same risk) and GL-18 (the universe as DX144 decided it, new specs only) rewritten in the draft. No config value changed: the universe change, the rule deriving the volatility and the overlay's drawdown and tail lines come as separate proposals for the owner. Seven questions stay open.
 
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
 - Why: the owner asked for the literature after DX155 (no made-up markets, no resampling for new decisions). Reading only: no data run, no simulation, no trial.
