@@ -58,3 +58,10 @@ Two specs hold a schema-2 `clear` and no recorded run (`auction_cycle_ts_idea074
 
 `docs/plans/2026-12-21_pretrial_gate_qualitative.md`, in Chinese: what goes, what comes, what stays, and every card that was stopped or held only on a pass chance, with one line on its economic case as the card states it.
 *Only* is read from the card: a card whose close also rests on a real look, a broken chain link or missing data is listed separately, with that reason.
+
+## 5. What differs from this plan (added after the build)
+
+- The charter came into force on main (G190, DX164) while this was built. GL-13 and SP-1 are now rewritten in a charter in force.
+- `lead prior` and `lead power` both refuse with exit code 2 (the lead had left refuse or remove open).
+- `python -m alpha_research.lead plan-check` calls the live plan invalid, on goal kinds and statuses outside its schema. That was so before this change and has nothing to do with the pass chance.
+- PR 368 (tradable universe) will conflict in `lead/prior.py`, `test_research_lead.py` and the tracker. In `prior.py` this branch wins: `write_prior`, which PR 368 edits, no longer exists.
