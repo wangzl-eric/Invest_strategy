@@ -128,6 +128,8 @@ def new_eda(
         "inputs:\n"
         "  - name: fill in (each lake input)\n"
         "    source: fill in\n"
+        "    series: fill in (codes this input reads)\n"
+        "    read_from: fill in (first day the code reads)\n"
         "    check: unverified\n"
         "report: eda_plan.md\n"
         f"ideas: [{card}]\n"

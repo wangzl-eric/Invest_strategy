@@ -14,6 +14,9 @@ asked, what it used, where its report is, what it concluded and what comes next.
   ``signed-off`` / ``verified`` claim must be backed by a ledger event;
 - linked IDEAS cards exist, and the links are reciprocal: every card in ``knowledge/reports/IDEAS.md``
   that links to ``../studies/<id>/`` is listed in that study's ``ideas``, and vice versa;
+- reserved windows (G175): a study dated 2026-12-20 or later declares ``series`` and ``read_from`` per input, and
+  may not overlap an active reservation in ``RESERVATIONS.yaml`` without an exception listed there
+  (:mod:`knowledge.shared.reservations`);
 - a local ``report`` path exists; ``INDEX.md`` matches what ``index`` would write.
 
 ``INDEX.md`` renders from the ``study.yaml`` files alone, so a new ledger event never makes it stale;
@@ -34,6 +37,7 @@ import yaml
 
 from alpha_research.kb_index import parser
 from alpha_research.quant_data import tracker
+from knowledge.shared import reservations
 
 REPO = Path(__file__).resolve().parents[2]
 STUDIES = REPO / "knowledge" / "studies"
@@ -61,12 +65,21 @@ REQUIRED = (
     "verdict",
     "next_step",
 )
-OPTIONAL = ("cutoff_override", "notes", "kind", "card")
+OPTIONAL = ("cutoff_override", "notes", "kind", "card", "reservation_exception")
 KINDS = ("study", "eda", "literature")
 # A literature folder (G140, 2026-12-16): a review of books and papers, no data run; needs reading_list.md
 # (each source scored on credibility, relevance, actionability) beside its review.
 # An EDA folder (UP-21, DX42): eda_plan.md is committed before the data run, eda.md after.
-INPUT_KEYS = {"name", "dataset", "source", "check", "note"}
+INPUT_KEYS = {
+    "name",
+    "dataset",
+    "source",
+    "check",
+    "note",
+    "series",
+    "read_from",
+    "read_to",
+}
 
 
 @dataclass
@@ -175,6 +188,7 @@ def validate(
     study: Study,
     links: Dict[str, set],
     state: Dict[str, Dict[str, Any]],
+    reserved: Optional[List[dict]] = None,
 ) -> Report:
     r = Report()
     d, sid, where = study.data, study.folder.name, f"{study.folder.name}/study.yaml"
@@ -256,6 +270,10 @@ def validate(
                 f"{tag}: only a lake `dataset` can be `{check}`; use spot-checked or unverified"
             )
 
+    if reserved is None:
+        reserved = reservations.load(STUDIES / reservations.REGISTER)[0]
+    r.errors += [f"{where}: {e}" for e in reservations.check_study(sid, d, reserved)]
+
     kind = d.get("kind", "study")
     if kind not in KINDS:
         r.errors.append(f"{where}: kind `{kind}` not in {list(KINDS)}")
@@ -313,6 +331,16 @@ def check_all(
     links = idea_links() if links is None else links
     state = ledger_state() if state is None else state
     known = {f.name for f in study_folders(root)}
+    register = root / reservations.REGISTER
+    if root != STUDIES and not register.exists():
+        register = STUDIES / reservations.REGISTER
+    reserved, problems = reservations.load(register)
+    out.errors += problems
+    for ds in sorted(reservations.datasets(reserved) - set(state)):
+        if root == STUDIES:
+            out.errors.append(
+                f"{reservations.REGISTER}: dataset `{ds}` is not in the data ledger"
+            )
     for folder in study_folders(root):
         study = load(folder)
         if study is None:
@@ -320,7 +348,7 @@ def check_all(
                 f"{folder.name}: no study.yaml (template: knowledge/studies/TEMPLATE.md)"
             )
             continue
-        r = validate(study, links, state)
+        r = validate(study, links, state, reserved)
         out.errors += r.errors
         out.warnings += r.warnings
     for idea, studies in sorted(links.items()):

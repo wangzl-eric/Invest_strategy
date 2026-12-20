@@ -174,7 +174,7 @@ EDA 不能替代快筛，它的作用是让快筛测的那个问题更准确。
 每张卡片在 `knowledge/studies/<date>_eda_<idea>/` 下建一个文件夹：
 
 ```
-study.yaml        # 现有登记表格式，另加 kind: eda 和 card: IDEA-0NN
+study.yaml        # 现有登记表格式，另加 kind: eda 和 card: IDEA-0NN；2026-12-20 起每个输入写 series 和 read_from，碰到预留年份会被拒绝（knowledge/studies/RESERVATIONS.yaml，G175）
 eda_plan.md       # 先提交：经济链条、推论表（§3a）、选了哪些标准面板及不选的理由、P7 计划
 checks.py         # 这张卡片的定制分析（@eda_check）
 eda.ipynb         # `python -m knowledge.shared.eda new` 生成的 notebook（不叫 notebook.ipynb：那个名字归 research pack 的 pre-commit 检查）

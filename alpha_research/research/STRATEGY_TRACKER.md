@@ -3,6 +3,7 @@
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 counted P7 looks (t 1.03 state 1, t -0.87 state 0) and failure review: narrow, no spec
 # 2026-12-19: RF-TEAM G170 (researcher session rf-team-g162-credit-hedge) — IDEA-100: V0 in the book adds +0.10 Sharpe (line 0.30); documented prior gives P 0.056 on 2022+; recommends closing
+# 2026-12-20: RF-TEAM G175 (researcher session spare-4) — reserved windows are guarded: RESERVATIONS.yaml (RES-001 to RES-004) and a plan check in the study registry; no data, no trial
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 EDA: description on seen markets (chain mixed, state adds little over the 12-month vote); P7 looks on CA/AU/FR/SE written, wait for the owner's data sign-off
 # 2026-12-19: RF-TEAM G169 (researcher session rf-team-g162-credit-hedge) — IDEA-100 volatility-scaling sandbox: leverage in calm, not the estimator; proposes frozen unscaled pair V0 for one 2022+ run
 # 2026-12-19: RF-TEAM G171 (researcher session spare-4) — IDEA-105 holdout test designed, not run: 5.8% chance to pass on CME 2022-01..2026-09, under the 10% line
@@ -4773,6 +4774,19 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `holdout_plan.md`, `holdout_spec.yaml`, `holdout.py` (`--check` run on data to 2021; `--go` never started), `holdout_power.py`, `holdout_length.py`, `prior.json` in knowledge/studies/2026-12-19_eda_commodity-trend-carry/; card IDEA-105
 - Lead's decision, 2026-12-19: accepted, not run, 2022 onward stays closed for IDEA-105. The card stays open: status `unvalidated`, role `alpha` to `risk` (a hedge, not a premium; this also takes it out of the screen queue). TC is an unconfirmed candidate commodity sleeve for the next base-book design (v2); G127 stays frozen without it.
 - Status: [COMPLETE]
+
+### 2026-12-20 — RF-TEAM G175: reserved windows guarded by a check, first part (researcher session spare-4)
+- Why: G127's 1970-1992 was reserved in prose only, and eight later studies on main read part of it (found in G174). Windows
+  still blind are the only place a hedge idea can be confirmed outside 2022 onward.
+- `knowledge/studies/RESERVATIONS.yaml`: RES-001 (G127, 1970-1992: US stocks, Treasury yields, commodity futures, EIA heating oil
+  and crude), RES-002 (French market and bill rate 1926-07..1962), RES-003 (FX futures and spot rates 1972-09..2009), RES-004
+  (pysystemtrade commodity futures 2022-01..2024-03). Only the lead edits it.
+- The study registry check refuses a study dated 2026-12-20 or later whose declared dataset, series and years overlap one,
+  unless it cites an exception listed for it. New input fields: `series`, `read_from`, optional `read_to`.
+- Replayed in unit tests: it stops seven of the eight plans. It cannot save the one that committed plan and results together.
+- Not covered yet: signal.yaml and condition.yaml (shared screen code), the shared readers at run time, code that opens lake files directly.
+- Files: `knowledge/shared/{reservations,study_registry}.py`, `knowledge/shared/eda/scaffold.py`, `knowledge/studies/{RESERVATIONS.yaml,TEMPLATE.md}`, `tests/unit/test_reservations.py`
+- Status: COMPLETE (first part)
 
 ### 2026-12-19 — RF-TEAM G163: IDEA-105 commodity sleeve, trend plus carry vs long-only (researcher session spare-4, pysystemtrade only)
 - Card IDEA-105 and the EDA plan were committed and pushed before any data (9fe20f3e, 2026-12-19T03:06:00+08:00). The

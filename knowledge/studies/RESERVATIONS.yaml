@@ -1,0 +1,119 @@
+# Reserved windows: years of a market nobody reads until the test they are held for has run (G175, 2026-12-20).
+#
+# Why: a window only confirms an idea while nobody has looked at it. G127's 1970-1992 was reserved in prose on
+# 2026-12-13 and eight later studies on main read part of it.
+#
+# Who writes here: the research lead only (reservations, releases and exceptions). A study cites an exception id,
+# it never adds one. The check below sees that an exception exists, not who approved it.
+#
+# What is enforced: `python -m knowledge.shared.study_registry check` (pre-commit and CI) refuses a study.yaml whose
+# folder is dated 2026-12-20 or later when an input's dataset, series and years overlap an active reservation, unless
+# the study cites an exception listed here for it (`reservation_exception: EXC-NNN`). EDA folders carry a study.yaml,
+# so they are covered. Older folders are not checked.
+# What is not enforced yet: signal.yaml and condition.yaml, the shared data readers at run time, and code that opens
+# a lake file directly. A study that misstates `series` or `read_from` passes.
+#
+# Exempt by rule: data-quality verification (`quant_data.verify_*`, `quant_data.qc`, the ingest pipelines). It reads whole
+# files to check them, and reports no return, trend or signal of a reserved window.
+#
+# Fields: `to` and `from` are inclusive. `status` is active or released (then add `released_on`). `markets` lists, per
+# market, every lake dataset that shows it and the series there. A market outside the list is not reserved.
+# An exception: {id: EXC-001, study: <folder name>, date: YYYY-MM-DD, reason: ..., from: YYYY-MM-DD, to: YYYY-MM-DD}
+
+series_groups:
+  # Instrument codes of the pysystemtrade files, read as names from the lake on 2026-12-20 (no price read).
+  pst_commodities: &pst_commodities [
+    BBCOMM, BUTTER, CANOLA, CHEESE, COCOA, COCOA_LDN, COFFEE, CORN, CORN_mini, COTTON, COTTON2, FEEDCOW, GICS, LEANHOG,
+    LIVECOW, LUMBER-new, MILK, MILKDRY, MILKWET, MILLWHEAT, OATIES, OJ, REDWHEAT, RICE, ROBUSTA, RUBBER, SOYBEAN,
+    SOYBEAN_mini, SOYMEAL, SOYOIL, SUGAR11, SUGAR16, SUGAR_WHITE, WHEAT, WHEAT_ICE, WHEAT_mini, WHEY,
+    ALUMINIUM, ALUMINIUM_LME, COPPER, COPPER-micro, COPPER-mini, COPPER_LME, GOLD, GOLD-mini, GOLD_micro, IRON,
+    LEAD_LME, NICKEL_LME, PALLAD, PLAT, SILVER, STEEL, TIN_LME, ZINC_LME,
+    BRENT-LAST, BRENT_W, COAL, COAL-GEORDIE, CRUDE_ICE, CRUDE_W, CRUDE_W_micro, CRUDE_W_mini, ETHANOL, EUA, GAS-LAST,
+    GAS-PEN, GASOIL, GASOILINE, GASOILINE_ICE, GASOILINE_micro, GAS_US, GAS_US_mini, HEATOIL, HEATOIL-ICE]
+  pst_fx_futures: &pst_fx_futures [
+    AUD, AUDJPY, AUD_micro, BRE, CAD, CAD_micro, CHF, CHFJPY, CHF_micro, CLP, CNH, CNH-onshore, CZK, DX, EUR, EURAUD,
+    EURCAD, EURCHF, EUR_micro, EUR_mini, GBP, GBPCHF, GBPEUR, GBPJPY, GBP_micro, INR, IRS, JPY, JPY_mini, KRWUSD,
+    KRWUSD_mini, MXP, NOK, NZD, PLN, RUR, SEK, SGD, SGD_mini, TWD, TWD-mini, YENEUR, ZAR]
+  # Its spot-rate table (table=fx), names read the same way.
+  pst_fx_spot: &pst_fx_spot [
+    AUDUSD, CADUSD, CHFUSD, CNHUSD, EURUSD, GBPUSD, HKDUSD, JPYUSD, KRWUSD, MXPUSD, SEKUSD, SGDUSD]
+
+reservations:
+  - id: RES-001
+    goal: G127
+    purpose: the base book's one run on 1970-1992
+    reserved_by: lead
+    reserved_on: 2026-12-13
+    from: 1970-01-01
+    to: 1992-12-31
+    until: G127's one run has written its result
+    status: active
+    note: >-
+      US stocks and the 10-year Treasury of these years were read after G127's design was frozen (found 2026-12-20, G174).
+      They stay reserved so nobody computes a stock trend, or anything else new, on them before the run. EIA crude was
+      read from 1985 by an earlier replication. The cash rates (DTB3, DFF, RF) are not reserved.
+    markets:
+      us_stocks:
+        ken_french/factors/us/native: [Mkt-RF]
+        pysystemtrade/futures_chain/pst/native: [SP500, SP500_micro]
+        fred/macro/global/native: [NCBEILQ027S]
+      us_treasury_yields:
+        fred/macro/global/native: [DGS1, DGS2, DGS3, DGS5, DGS7, DGS10, DGS20, DGS30, T10Y2Y, T10Y3M]
+        pysystemtrade/futures_chain/pst/native: [US2, US3, US5, US10, US10U, US20, US30]
+      commodity_futures:
+        pysystemtrade/futures_chain/pst/native: *pst_commodities
+        eia/futures_chain/nymex_energy_nearby/1d: [HO, CL]
+    exceptions: []
+
+  - id: RES-002
+    goal: null
+    purpose: held for a future confirmation test
+    reserved_by: lead
+    reserved_on: 2026-12-20
+    from: 1926-07-01
+    to: 1962-12-31
+    until: the lead assigns it to a test and that test has run
+    status: active
+    note: Ken French market return and bill rate.
+    markets:
+      us_stocks:
+        ken_french/factors/us/native: [Mkt-RF, RF]
+    exceptions: []
+
+  - id: RES-003
+    goal: null
+    purpose: held for a future confirmation test
+    reserved_by: lead
+    reserved_on: 2026-12-20
+    from: 1972-09-01
+    to: 2009-12-31
+    until: the lead assigns it to a test and that test has run
+    status: active
+    note: >-
+      Spot rates of the same currencies are reserved with the futures, because they show much the same thing. Already
+      read by studies: DEXJPUS (the triple-barrier sandbox, G165; the liquidity gate, G131, from 1993) and DEXUSEU
+      (G131, from 1999). They stay reserved so nothing new is computed on them. FRED's dollar index DTWEXBGS is left
+      out (lead, 2026-12-20): several studies have read it from its first day in 2006, so it is no longer blind, and
+      it feeds the `dollar_rally` proxy that any thesis fail test or EDA may use.
+    markets:
+      fx_futures:
+        pysystemtrade/futures_chain/pst/native: *pst_fx_futures
+      fx_spot:
+        pysystemtrade/futures_chain/pst/native: *pst_fx_spot
+        fred/macro/global/native: [DEXJPUS, DEXUSEU]
+    exceptions: []
+
+  - id: RES-004
+    goal: IDEA-105
+    purpose: held for IDEA-105's possible test
+    reserved_by: lead
+    reserved_on: 2026-12-20
+    from: 2022-01-01
+    to: 2024-03-31
+    until: IDEA-105's test has run, or the lead drops it
+    status: active
+    note: pysystemtrade files only. The CME files of the same years were already described to 2025-09.
+    markets:
+      commodity_futures:
+        pysystemtrade/futures_chain/pst/native: *pst_commodities
+    exceptions: []
