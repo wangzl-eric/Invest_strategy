@@ -79,7 +79,7 @@ Artifact bundle under `data/backtest_runs/<run_id>/`:
 | `metrics.json` | net Sharpe/vol/drawdown/turnover + equal-weight-baseline comparison |
 | `daily_returns.parquet`, `equity_curve.parquet` | return streams (also feed the pool correlation gate for later candidates) |
 | `stats_battery.json` | PSR, DSR, MinBTL, bootstrap CI, walk-forward segment Sharpes, regime-conditional Sharpe |
-| `sensitivity.json` | cost grid (1×/2×/3×) + per-param ±20/40% Sharpe grid |
+| `sensitivity.json` | cost grid (1×/2×/3×) + per-param ±20/40% Sharpe grid; outermost numbers only. Nested ones, halved to doubled, in and out of sample: `review.param_read`, shown only ([guide](parameter_sensitivity.md)) |
 | `correlations.json` | pairwise correlation vs every active pool strategy |
 | `gates.json`, `verdict.md` | gate evaluation against the manifest's promotion rules |
 | `review.json`, `review.md`, `quantstats_report.html` | standardized review bundle (reporting layer) |

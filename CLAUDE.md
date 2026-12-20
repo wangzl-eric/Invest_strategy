@@ -33,6 +33,7 @@ python -m alpha_research.review run alpha_research/research/pool/<id>/manifest.y
 python -m alpha_research.review run <manifest> --sweep --workers 4   # fast: no reports or pool, still a trial
 python -m alpha_research.review report <run_id> --out <strategy_folder>      # chart-embedded 02_BACKTEST_REPORT.md
 python -m alpha_research.review report-pro <run_id> --out <strategy_folder>  # presentation-grade 03_PROFESSIONAL_REPORT.md
+python -m alpha_research.review.param_read <manifest> --recorded data/backtest_runs/<run_id> --out DIR   # each number x0.5-2, in and out of sample; shown only (G183)
 python -m alpha_research.pool list                                  # pool overview
 python -m alpha_research.pool show <strategy_id>                    # full entry JSON
 python -m alpha_research.pool promote <strategy_id> --to paper --reason "..."
