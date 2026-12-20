@@ -2,7 +2,7 @@ id: 2026-12-20_param_sensitivity
 date: 2026-12-20
 title: "Parameter sensitivity, in sample beside out of sample: the tool and its first two reads (G183)"
 question: "If every number of a recorded book is halved, moved by a fifth or doubled, how much of its Sharpe ratio is left, does choosing the best setting pay in the years after, and can the flag say anything about a book the market carries?"
-status: active
+status: complete
 data_cutoff: 2021-12-31
 inputs:
   - name: prices of the 20 ETFs of rp_trend_book_v1
@@ -15,6 +15,11 @@ inputs:
     series: [XLK, XLF, XLE, XLV, XLC, XLY, XLP, XLI, XLB, XLRE, XLU, SPY]
     read_from: 2012-01-01
     check: signed-off
+  - name: IEF, for the 60/40 line on the second book's return chart
+    dataset: yfinance/bars/etf_us/1d
+    series: [IEF]
+    read_from: 2013-01-01
+    check: signed-off
   - name: bill rate (cash leg of both books), yield curve, CPI (macro tilts of the second)
     dataset: fred/macro/global/native
     series: [DTB3, T10Y2Y, CPIAUCSL]
@@ -26,8 +31,8 @@ inputs:
     series: [d8cba4eb, dbc75d7c]
     read_from: 2005-09-01
     check: spot-checked
-report: null
+report: parameter_sensitivity.html
 ideas: []
-verdict: ""
-next_step: "build the tool, then read the two books (plan.md)"
+verdict: "Tool built (shown only; no existing code file changed; both recorded books come back to 7e-14). No flag on either book to 2021: rp_trend_book_v1 0.53-0.68 around 0.62 over 11 numbers halved to doubled, sector_rotation_v1 0.83-0.87 around 0.85 over 6. But the flag cannot judge them: equal weights with no strategy keep 61% and 96% of the Sharpe ratio, so throwing the strategy away would not light it. Net of beta to its basket the sector book has 0.26 with a standard error of 0.33: no skill seen, rather than skill that hangs on a number. Picking the best setting did not pay in later years (+0.03 on average over four periods; 19th of 24 in the one period of the second book)."
+next_step: "lead or owner: whether the flag gets a fourth state, cannot judge, and reads the own part then (table 6 of the page, post hoc, not built); the owner's open choice on blocking stays open, recommendation: shown only"
 notes: "Lead goal G183 (principle 4 of the charter, DX158). Shown only: no gate, no verdict input, no trial."

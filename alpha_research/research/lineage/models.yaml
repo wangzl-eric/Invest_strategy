@@ -1173,3 +1173,15 @@
   status: tested
   first_seen: 2026-12-20
   on_branch: claude/rf-team-g177-overfitting-example
+
+- id: M-140
+  name: 11 个行业平均拿（等权，每月调回，不带策略，G183）
+  kind: benchmark
+  parent: null
+  change: 行业轮动（M-080）的 11 个行业 ETF 各拿一样多，每月调回，成本算法和它一样；用来看策略比什么都不做多了什么
+  card: null
+  studies: [knowledge/studies/2026-12-20_param_sensitivity]
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-20
+  on_branch: claude/rf-team-g183-param-sensitivity

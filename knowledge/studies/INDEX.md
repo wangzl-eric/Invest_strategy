@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [Parameter sensitivity, in sample beside out of sample: the tool and its first two reads (G183)](2026-12-20_param_sensitivity/) | 2026-12-20 | active | 2021-12-31 | — | — |
+| [Parameter sensitivity, in sample beside out of sample: the tool and its first two reads (G183)](2026-12-20_param_sensitivity/) | 2026-12-20 | complete | 2021-12-31 | [parameter_sensitivity.html](2026-12-20_param_sensitivity/parameter_sensitivity.html) | — |
 | [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
 | [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | complete | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
@@ -86,16 +86,17 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Parameter sensitivity, in sample beside out of sample: the tool and its first two reads (G183)
 
-`2026-12-20_param_sensitivity` · active · data to 2021-12-31
+`2026-12-20_param_sensitivity` · complete · data to 2021-12-31
 
 - **Question**: If every number of a recorded book is halved, moved by a fifth or doubled, how much of its Sharpe ratio is left, does choosing the best setting pay in the years after, and can the flag say anything about a book the market carries?
-- **Verdict**: —
-- **Next step**: build the tool, then read the two books (plan.md)
+- **Verdict**: Tool built (shown only; no existing code file changed; both recorded books come back to 7e-14). No flag on either book to 2021: rp_trend_book_v1 0.53-0.68 around 0.62 over 11 numbers halved to doubled, sector_rotation_v1 0.83-0.87 around 0.85 over 6. But the flag cannot judge them: equal weights with no strategy keep 61% and 96% of the Sharpe ratio, so throwing the strategy away would not light it. Net of beta to its basket the sector book has 0.26 with a standard error of 0.33: no skill seen, rather than skill that hangs on a number. Picking the best setting did not pay in later years (+0.03 on average over four periods; 19th of 24 in the one period of the second book).
+- **Next step**: lead or owner: whether the flag gets a fourth state, cannot judge, and reads the own part then (table 6 of the page, post hoc, not built); the owner's open choice on blocking stays open, recommendation: shown only
 
 | Input | From | Check |
 |---|---|---|
 | prices of the 20 ETFs of rp_trend_book_v1 | lake `yfinance/bars/etf_us/1d` | signed-off |
 | prices of the 11 sector ETFs of sector_rotation_v1, and SPY (loaded with them) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| IEF, for the 60/40 line on the second book's return chart | lake `yfinance/bars/etf_us/1d` | signed-off |
 | bill rate (cash leg of both books), yield curve, CPI (macro tilts of the second) | lake `fred/macro/global/native` | signed-off — T10Y2Y and CPIAUCSL from 2012 only. The declared high-yield spread BAMLH0A0HYM2 has no day before 2023-10-17 (FRED-KI-1), in the recorded run too |
 | saved weights of two recorded reviews (d8cba4eb, dbc75d7c), for the check that the recorded book comes back | data/backtest_runs/<run_id>/weights.parquet, days to 2021-12-31 only | spot-checked |
 

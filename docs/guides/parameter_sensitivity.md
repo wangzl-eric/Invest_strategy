@@ -21,6 +21,7 @@ python -m alpha_research.review.param_read alpha_research/research/pool/<id>/man
 
 - **Real days only**, to 2021-12-31 (a later end is refused, DX136). Nothing is drawn at random (DX155, DX156). Each run adds a line to `sandbox_log.jsonl` beside its output.
 - **Own part.** A book that is always long keeps the market's Sharpe ratio whatever its numbers do, so its flag can hardly light. Read the appraisal ratio beside it: what is left after beta to the equal-weight basket.
+- **What no strategy keeps.** The tool prints the share of the Sharpe ratio that equal weights keep. At half or more, "not lit" says nothing about the signal. On the first two books: 61% and 96%. So the flag as it stands is no use as a gate for books that are always long.
 - **Trend speeds.** `signals/library/trend.py` knows Carver's printed speeds only and refuses others. The tool fills the gaps in its own process while it runs (a straight line in logs). The recorded code is not edited and still refuses them.
 - **Not caught:** choices that are not numbers (markets, sleeves, monthly or weekly), and how many ideas were tried before this one. Trial count and DSR stay.
 - **Not supported:** futures books; manifests whose numbers are labels rather than settings (the maturities in `base_book_v1`) would move those too.
