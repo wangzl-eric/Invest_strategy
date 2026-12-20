@@ -79,6 +79,11 @@ def test_recorded_look_hashes_do_not_move():
         "scope",
     ]
     for r in recs:
+        # a look entered late (G200) never had a spec hash: it is known by its log record
+        late = r.get("recorded_late", False)
+        assert r["spec_hash"].startswith("log:") == late, r["signal_id"]
+        if late:
+            continue
         kw = {k: r[k] for k in fields}
         if "pooling" in r:  # a pooled look's record carries it, and it is in the hash
             kw["pooling"] = r["pooling"]

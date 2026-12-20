@@ -1,11 +1,17 @@
 # Strategy Tracker
 # 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
+# 2026-12-20: RF-TEAM G185 (researcher session rf-team-g162-credit-hedge) — a book at 10% volatility breaks a 10% drawdown line every three to nine years; what the line should do, and lines for an overlay; saved series only, no config change, no trial
+# 2026-12-21: RF-TEAM G203 (researcher session spare-1) — record fixes made as the lead's edits: two EDA decision lines, IDEA-061's blocked-by, IDEA-047's two screen lines, a dated note on IDEA-096's ladder; no verdict, number or ledger row changed
+# 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
+# 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
+# 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
 # 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — overfitting example on rp_trend_book_v1, train sandbox: 17 settings Sharpe 0.52-0.66, no flag; the proposed check revised
 # 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — evidence from real data only: inventory of made-up and resampled data, draft rule for the owner; no trial
 # 2026-12-20: RF-TEAM G178 (researcher session spare-4) — IDEA-105 against holding less of long-only: no hedge shape seen, a source of return on 1994-2011 (t 2.6 against the beta match); cleared after the check G182; no trial
+# 2026-12-20: RF-TEAM G180 (researcher session spare-4) — inventory of every research rule in force and the draft charter METHODOLOGY.md (DX157, not in force); no rule changed
 # 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
@@ -4834,6 +4840,49 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Hold on two text points: the 0.47x average gross is the whole run to 2025-03 (0.50x to 2021), and the conflict already shows at 6.7% volatility in M-030, not only at 10%.
 - Files: `docs/plans/2026-12-20_g188_independent_check.{md,json,py}`. Post hoc, data to 2021, no trial.
 - Status: [COMPLETE]
+### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
+- The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
+- `python -m alpha_research.signals ledger-late <entries.json> [--write]` (`alpha_research/signals/late.py`) reads each number from the run's committed
+  record, marks the row `recorded_late` with `ran_at` and `source_ref`, and keeps `created_at` as the moment of writing. It refuses a late screen, a
+  late PASS, a typed number and a run already entered. Three columns added to both ledger tables.
+- Rows: `signal_ledger` `eda:IDEA-071:P7-3` (family `ts_momentum`); `experiment_ledger` `late:G138` and `late:G144:R1` to `R5` (family `etf_rotation`,
+  not `rates_curve`: a book's Sharpe is not a screen's p-value).
+- Cards IDEA-071, 095 and 096 have a `*ledger:*` line; IDEA-071's `p7_looks.json` and count line say one look.
+- Not changed: the base book's declared count (29), which waits for the owner; how the review counts related runs (parked).
+- Files: `alpha_research/signals/late.py`, `core/models.py`, `core/db_migrations.py`, `docs/plans/2026-12-21_g199_late_entries.json`,
+  `docs/plans/2026-12-21_g200_check.py`, `tests/unit/test_late_ledger_rows.py`
+- After the check in G202 (the seven rows are right; the command held on five points), the command also refuses: a commit not on `origin/main` (the full
+  hash is stored), a second row for one run, a verdict outside `FAIL` / `BASE` / `NOT_PROMOTED` or against the record, and a book without a Sharpe or
+  without the sentence its trial count comes from. A look's row and its `p7_looks.json` are saved together or not at all. The seven rows were not touched.
+- Status: COMPLETE (waits for the re-check)
+
+### 2026-12-21 — RF-TEAM G199: trials that ran and are not in a ledger (researcher session spare-4)
+- Lead goal: find every run since 2026-11-01 that counts as a trial and has no ledger row, and what a late entry would change. Nothing was run again,
+  no ledger row was written, no gate or config changed; no trial, no look.
+- Found: seven runs. G41's look on IDEA-071 (PR 197), G138's holdout run on IDEA-095 (PR 316), G144's five rungs on IDEA-096 (PR 322). On G144 the plan
+  counts the rungs while DX136 says training-year runs are not trials; the proposal honours the plan.
+- Effect: **no recorded verdict flips**, at any count tried. The replay gives back all 78 recorded adjusted p-values exactly. The base book's declared
+  count should be 39, not 29 (34 without G144).
+- Gaps found: no command can record a late row and mark it as late; the review never adds the signal family's specs to the trial count, although GL-3 and
+  `rigor.n_trials_rule` say it does; runs of one book under other names are never added up.
+- The other direction: rows 55 and 56 have their card only on open PRs 286 and 303; rows 5 and 6 have no screen line on IDEA-047's card.
+- Files: `docs/plans/2026-12-21_g199_unrecorded_trials.{md,py,json}`
+- The lead's decisions, the same day: record the seven rows (goal G200); the base book's count waits for the owner; the review's counting is parked,
+  with its problem statement in section 6. The exact lines IDEA-047's card needs are in section 2.
+- Status: COMPLETE
+
+### 2026-12-21 — RF-TEAM G197: IDEA-105 read again inside the pysystemtrade sign-off (researcher session spare-4)
+- G163 and G178 used daily prices and data to 2011-05. The sign-off (DX120) allows weekly and monthly returns before 2010-06 only. Found by the researcher, decided by the lead: re-read, do not widen.
+- Plan committed first (bd7b84c1), then month-end prices only, 1993-01 to 2010-05, 190 scaled months. No trial, no look, nothing resampled.
+- **G163's rule passes with less margin:** +1.09% a month (p 0.033, was 0.015), without 2008 +0.95% (p 0.061, was 0.032); trend alone p 0.038 and 0.089, and two of six settings fail without 2008.
+- **G178's reading is unchanged:** t 1.9 against the beta match (was 2.6), 3.4 against bills (was 3.8), extra in down months +0.33%, t 0.8 (was +0.28%, t 1.0).
+- **Changed:** the base-book proxy (swap LO for TC: Sharpe 1.16 to 1.17, drawdown −17.4% to −15.3%; recorded on the same months 1.05 to 1.30, −21.3% to −9.1%); TC in the 2000-02 bear market (−6.0%, was +4.9%).
+- Six other uses of these files went past a limit too (IDEA-093's EDA, the commodity curves page, G161's quality check, G177, the VIX sandbox of PR #309, and work built on IDEA-105's saved series); list in `signoff_reread.md` section 6.
+- Files: `signoff_reread{_plan.md,.md,.py,_posthoc.py}`, `signoff_note.py`, `results/signoff_reread*`, dated boxes in `commodity.html` and `less_exposure.html`, notes in `eda.md`, `less_exposure.md` and `study.yaml`, all in knowledge/studies/2026-12-19_eda_commodity-trend-carry/
+- **Lead's decisions, 2026-12-21:** the sign-off is kept as it is, not widened (daily correlations of 0.75 to 0.92 against CME are why the limit was written). **IDEA-105 is off the lead's base-book v2 list on this evidence:** the drawdown gain was part of the case. The card's `*role:*` and `*eda:*` lines and the lead's box on `commodity.html` were corrected by this session as the lead's edits.
+- What the other studies rest on, from reading and without a rerun: `signoff_reread.md` section 7. No closing verdict of theirs depends on the outside part.
+- On the lead's word, a dated note at the top of seven studies says what rests on the outside data (IDEA-093's `eda.md`, G145's `plan.md`, G177's page, G171's, G174's, G176's and G182's files); the card's `*spec:*` line and the lead's box follow the v2 decision. No old number or verdict changed.
+- Status: COMPLETE
 
 ### 2026-12-20 — RF-TEAM G178: IDEA-105 against simply holding less of long-only (researcher session spare-4)
 - Lead's question after G176: is the EDA's +1.15% a month only less exposure? Train sandbox on G163's data, plan committed first (d36b702f). No trial, no look, no simulated return, no reserved window.
@@ -4844,6 +4893,51 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Corrects G163's reading ("LO's equity beta removed") and one sentence of G174's page; dated notes added in both, numbers unchanged.
 - Files: `less_exposure{_plan.md,.py,.md,.html,_posthoc.py,_formula.py}`, `build_less_exposure_page.py` and `results/less_exposure*` in knowledge/studies/2026-12-19_eda_commodity-trend-carry/; M-135 to M-137 in the lineage registry; card IDEA-105
 - Status: COMPLETE (the card's role and its place in base book v2 wait for the lead)
+### 2026-12-20 — RF-TEAM G185: 10% volatility against a 10% drawdown, and an overlay's lines (researcher session rf-team-g162-credit-hedge)
+- Why: the owner first made the 10% drawdown the only risk target (DX159), then kept both numbers, with the volatility sizing the book (DX160), after reading that a 10% drawdown allows only about 2% volatility. Open: what the drawdown line does when the two conflict.
+- Result 1 (post hoc, real saved series, 1993 to 2021): scaled to 10% volatility, seven books broke the 10% line 2 to 6 times each, 18% to 32% deep, up to 6.6 years to recover. Formula at Sharpe 0.5: first break after 1.6 years on average. The old base book really runs at 2.5%: the 1.5x gross limit, then the trend gate; average gross 0.50x to 2021 (0.47x over the whole run).
+- Result 2 (post hoc): today's brake (half at -10%, flat at -20%) still left all seven books past 10%, and cost 0.6 to 2.1 points of return a year. Three uses of the line are laid out without a recommendation: report, review, cut. The first two would loosen the risk limits in force.
+- Result 3: proposed overlay lines at matched volatility: drawdown at least 15% shallower (chosen after the results; 10% was written before and is shown beside it), Calmar no lower, worst tenth of months no worse. IDEA-104 and IDEA-100 fail, IDEA-105 passes on the years it was kept for. Recorded verdicts stay; no trial.
+- After the independent check G188 (PR 370, every number reproduced, hold on two text points): the gross of 0.47x and 1.06x was the whole run to 2025-03, to 2021 it is 0.50x and 0.97x; the conflict already shows at 6.7% volatility (M-030, 12.9%, two breaches); the cutting rule runs in backtests only, live orders do not have it; IDEA-105 has no 2011-2021 book; 1.6 years is on compounded value, 1.4 on fixed-size profit added up. Text only, plus one line of the script that reads the saved holdings; no other number moved
+- 2026-12-21, part 1 rewritten for DX162 (a benchmark or base book carries no rule-based cutting; compare at 10% volatility or 10% maximum drawdown; rules only for the final strategy). The three uses of the line are no longer asked. Taking the drawdown tiers out changes nothing in the ledger: both recorded runs (d8cba4eb, cc1feaca) and the 20 recorded parameter variants give identical target weights with and without them. They did fire in studies outside the ledger (G120's D and DS, M-030, the rule read alone in two decompositions); those records stay. Deleting the config key would not switch the rule off, the allocator falls back to the same two numbers; the smallest change is two runner defaults and three texts, proposed only, nothing changed.
+- At a 10% maximum drawdown the seven books run at 2.8% to 5.4% volatility. The two rulers can disagree: on 2006-2021, M-030 trails the 60/40 at equal volatility (7.0% against 7.6% a year) and leads at equal drawdown (3.6% against 2.4%), in sample, post hoc.
+- 2026-12-21, after G197: the page's pysystemtrade rows (M-129, M-130, IDEA-105) were read daily and to 2011-05, outside the sign-off. Re-read on G197's month-end returns, 1995-02 to 2010-05: IDEA-105 cuts the drawdown by 9.6% at equal volatility, not 45%, and passes only the zero-margin line; the 14% vendor gap behind the 15% margin falls to 4-6%. The old json rows stay as a record and are no longer used. The page now gives options and consequences, no recommendation, says how to read every table and chart, and states that M-030 lost 12.9% at its own 6.7% volatility.
+- 2026-12-21, after the independent check G204 (PR #387; every number reproduced, hold on three sentences): the second vendor checks only the stock and bond legs, not M-130's commodity third; the 4-6% vendor gap is the relative gap in the volatility needed for a 10% drawdown, at the same 10% volatility the drawdown gap is 5.0% and 2.8%, both relative (now in the json, other numbers unchanged); the tail and Calmar lines are the owner's under charter BK-2 and are listed with options and consequences (the tail line alone decides IDEA-100). IDEA-104's 33.35% shown as 33.4%. The two older json files carry a dated void note on their pysystemtrade rows. The lead's box clause on the vendor gap was rewritten on the lead's request. Text only, no trial.
+- Files: `docs/plans/2026-12-20_risk_target_and_overlay_lines.md`, and the scripts and json of `2026-12-20_risk_target_and_overlay_lines`, `2026-12-20_risk_target_conflict`, `2026-12-20_drawdown_tiers_off` and `2026-12-20_risk_target_inside_signoff`.
+- Status: [BLOCKED] on the owner's word: the two defaults (DX162), and the overlay lines
+### 2026-12-20 — RF-TEAM G180: inventory of the methodology rules (researcher session spare-4)
+- Why: the owner wants the methodology rebuilt as one short document instead of being appended to (DX157). This is the first step: one row per rule, with every place that states it, its decision, its status and what enforces it.
+- Result: 265 rules after merging duplicates; 234 live (188 in force, 46 contradicted by another current text or by code), 21 replaced, 10 unused. 103 live rules have no check. 92 are stated in three or more places. 26 contradictions would change what a result means, or who decides, if merged; they are put as 10 questions for the owner.
+- Proposal in the inventory, options only: ten candidate principles, three sizes of document, a design for the length check.
+- No rule, gate, config or definition was changed; no data was read and no trial was run.
+- Part 2, same day: the draft charter `alpha_research/research/METHODOLOGY.md`, a new file that is **not in force**. 10 principles
+  (each with its reason and one case from our record), 18 definitions, 27 stage lines, 3,688 words; the first pass had 107 stage
+  lines. Every threshold is a pointer to `factory_config.yaml`; nine values have no config key and are named, not written.
+- Where the 234 live rules went (`docs/plans/2026-12-20_methodology_mapping.csv`, one row per inventory rule): 5 stated as a
+  principle, 41 in the glossary, 58 in stage lines, 37 "follows from a principle, not restated", 17 thresholds in the config only,
+  74 moved to how-to files, 1 ends at the switch-over, 1 ruled replaced after the inventory (R028). The 31 dead rows are marked dropped.
+- The ten owner questions stay open and are written as in force today; three carry the lead's proposal and wait for the owner.
+- Length check `scripts/check_methodology.py` with `tests/unit/test_methodology_check.py` (27 tests pass), not wired into
+  pre-commit; its limits are a proposal and the owner's to set.
+- Own adversarial pass: of ten live rules drawn at random, eight were found or follow in one step, one was half there (fixed),
+  one is missing (R028, the two-run cap on an EDA, which contradicts the philosophy; left for the lead). DX155 follows from P5 and
+  P4; DX156 needs the glossary for the line between re-splitting and resampling; DX157's replace-or-merge rule needs a stage line.
+- After the lead's review, same day, no rule changed: P2's case no longer rests on a resampled number (IDEA-104's counted look,
+  t 1.03 against a rule written first, replaces IDEA-105's 5.8%); one vendor per test (R181, DX146) is written into the
+  definition of real data and no longer mapped "follows from P5"; the reading page says that no program checks P4's in-sample
+  beside out-of-sample sensitivity, with G177's `overfitting.md` as the first check to build; R028 is marked replaced by DX137
+  on the lead's ruling. Own fix: the example of a spec now names a real one.
+- Files: `docs/plans/2026-12-20_methodology_inventory.md`, `docs/plans/2026-12-20_methodology_inventory.csv`,
+  `alpha_research/research/METHODOLOGY.md`, `docs/plans/2026-12-20_methodology_mapping.csv`,
+  `docs/plans/2026-12-20_methodology_reading.md` (the owner's reading page), `scripts/check_methodology.py`,
+  `tests/unit/test_methodology_check.py`, this tracker.
+- Status: COMPLETE (inventory and draft); the final text, the limits, the ten questions and the switch-over wait for the owner.
+- 2026-12-20 20:35 SGT (lead): the owner accepted the ten principles P1 to P10 of the draft charter (DX158, the owner's word: 认). Not covered and still open: the ten questions O1 to O10, the length limit's numbers, the final text of the definitions and stage lines, the switch-over. The charter stays a draft, not in force; no rule, gate or config changed. Landed on main as one squashed change (this PR replaces PR 360).
+- 2026-12-20 20:39 SGT (lead): the owner settled the open questions O5, O6 and O8 as recommended (DX159, the owner's word: 按建议). Lines BK-1 (one risk target, the maximum drawdown; the volatility follows), BK-2 (an overlay is judged on Sharpe, drawdown and tail against holding less at the same risk) and GL-18 (the universe as DX144 decided it, new specs only) rewritten in the draft. No config value changed: the universe change, the rule deriving the volatility and the overlay's drawdown and tail lines come as separate proposals for the owner. Seven questions stay open.
+- 2026-12-20 21:02 SGT (lead): the owner revised O5 (DX160, the owner's words: 都看, 波动率10% 和最大回撤10%). BK-1 rewritten: two targets side by side, the volatility sizes the book as configured, the maximum drawdown is reported beside it; which gives way when they conflict is open. No config value changed.
+- 2026-12-20 21:23 SGT (lead): the owner chose option A for the pre-trial line (DX161, the owner's words: 选A, then 是 to the lead's question which A): the pass chance is computed by formula, significance and significance after costs always together, a gate without a formula named and the number an upper bound; the line itself is unchanged. GL-13 and SP-1 rewritten. BK-1 corrected: the config already holds drawdown tiers (risk_limits.drawdown_tiers), which the first wording missed. The tool `python -m alpha_research.lead prior` still reads the old tables: a goal of its own.
+- 2026-12-20 23:40 SGT (lead, G190): the owner asked by voice for the charter to be in force as soon as possible (DX164). METHODOLOGY.md is in force from this commit: the principles decide new cases; lines marked open keep what was in force; older rule files yield where they conflict. GL-18 follows DX163 (all products usable in research when a spec names them, leveraged ones with frictions modelled); the code changes only when the universe PR merges on the owner's word. No gate, config value or verdict changes. Open and the owner's: O1, O2, O4, O7, O9, O10, the limit numbers.
+
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
 - Why: the owner asked for the literature after DX155 (no made-up markets, no resampling for new decisions). Reading only: no data run, no simulation, no trial.
 - Finding alpha or choosing rule parameters on synthetic data: no support. Where real out-of-sample results exist (579 assets, Koshiyama et al.), it ties with blocks of real
