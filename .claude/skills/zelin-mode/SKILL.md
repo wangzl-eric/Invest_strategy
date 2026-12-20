@@ -39,6 +39,7 @@ How the owner of this repo wants agents to work. Mined from 35 chats between 202
 - Use complete data. Never patch a gap with substitute data. Stop and name the missing dataset on the card's `blocked by:` line.
 - Count every trial honestly. Check that a test can tell a real effect from noise before spending a trial on it. Never loosen a threshold to get a pass.
 - When a convention matters, enforce it with a check (pre-commit, audit, CLI refusal), not a note.
+- A failure is not the end of an idea. Trace it in the data with `/failure-review` (where it failed, why, what to add) before recommending a close.
 
 ## Process
 

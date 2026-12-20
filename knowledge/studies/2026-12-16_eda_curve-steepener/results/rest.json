@@ -1,0 +1,121 @@
+{
+ "looks": {
+  "P7-1": {
+   "ic_mean": 0.11762103331371591,
+   "slope": 0.0041957111738256895,
+   "t": 3.216023689256566,
+   "n": 540,
+   "p_value": 0.0006499005111285674,
+   "bh_adjusted_p": 0.0032495025556428373,
+   "n_family_specs": 5,
+   "ledger_id": 59
+  },
+  "P7-2": {
+   "ic_mean": 0.13548705987355744,
+   "slope": 0.011641939399556165,
+   "t": 3.4340515274903076,
+   "n": 540,
+   "p_value": 0.00029731557398341183,
+   "bh_adjusted_p": 0.001783893443900471,
+   "n_family_specs": 6,
+   "ledger_id": 60
+  },
+  "P7-3": {
+   "ic_mean": -0.014634082351574883,
+   "slope": -0.0010365193074321976,
+   "t": -0.5531109772717342,
+   "n": 543,
+   "p_value": 0.7099062898068809,
+   "bh_adjusted_p": 0.9608125441749406,
+   "n_family_specs": 7,
+   "ledger_id": 61
+  }
+ },
+ "panels": {
+  "P1": {
+   "first_dates": {
+    "DFF": "1976-06-02",
+    "DGS10": "1976-06-02",
+    "DGS2": "1976-06-02",
+    "DGS5": "1976-06-02",
+    "DTB3": "1976-06-02"
+   },
+   "missing_share_after_start": {
+    "DFF": 0.0,
+    "DGS10": 0.0,
+    "DGS2": 0.0,
+    "DGS5": 0.0,
+    "DTB3": 0.0
+   },
+   "pit_lag_days_DGS": 1,
+   "signal_months": 541,
+   "signal_share_steepener": 0.475,
+   "signal_changes": 78,
+   "longest_run_months": 31
+  },
+  "P4": {
+   "steepener_return_by_decade": {
+    "1970": -0.205,
+    "1980": 0.402,
+    "1990": 0.604,
+    "2000": 0.512,
+    "2010": -0.437,
+    "2020": 0.085
+   },
+   "steepener_sharpe_unsigned": 0.157
+  },
+  "P8": {
+   "corr_signal_vs_idea049_carry_proxy": 0.234,
+   "corr_signal_vs_ief_12m_trend_sign": -0.066,
+   "corr_steepener_vs_TERM_daily": 0.012,
+   "corr_steepener_vs_SPY_daily": -0.006,
+   "overlap": "2006-08-01 to 2021-12-31"
+  },
+  "P3": {
+   "steepener_mean_month_in_worst10pct_spy": 0.0095,
+   "steepener_mean_month_other": -0.0009,
+   "months_worst": 35
+  },
+  "P6": "not run (see eda.md section 3)"
+ },
+ "scope_comparison": {
+  "2s10s": {
+   "VR3": 1.073,
+   "VR6": 0.932,
+   "z6": -0.29,
+   "steepened_after_first_cut": 7,
+   "mean_change_12m_after_cut": 0.71
+  },
+  "2s5s": {
+   "VR3": 1.024,
+   "VR6": 0.943,
+   "z6": -0.27,
+   "steepened_after_first_cut": 7,
+   "mean_change_12m_after_cut": 0.47
+  },
+  "3m10y": {
+   "VR3": 1.068,
+   "VR6": 0.988,
+   "z6": -0.06,
+   "steepened_after_first_cut": 7,
+   "mean_change_12m_after_cut": 1.35
+  },
+  "slope_change_by_state": {
+   "easing": {
+    "months": 118,
+    "autocorr_1m": 0.182,
+    "mean_change_bp": 3.8
+   },
+   "hiking": {
+    "months": 103,
+    "autocorr_1m": -0.254,
+    "mean_change_bp": -2.2
+   },
+   "other": {
+    "months": 320,
+    "autocorr_1m": 0.272,
+    "mean_change_bp": -0.9
+   }
+  }
+ }
+}

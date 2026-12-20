@@ -1,0 +1,46 @@
+# 2026-12-19: created by researcher session spare-4 (lead goal G171). DRAFT of one counted test, NOT RUN. Read by holdout.py.
+# DO NOT RUN as drafted: prior.json beside this file puts the chance to pass at 5.8%; the line is 10% (DX130).
+# Why this is not a signal.yaml, condition.yaml or pool manifest: holdout_plan.md, section 2. A change is a new spec.
+spec_id: commodity_trend_carry_vs_long_only_idea105
+idea_ids: [IDEA-105]
+family: ts_momentum
+evidence_tier: documented
+vendor: databento                 # one vendor end to end (DX146): futures_chain/cme/1d and futures_chain/cme_ext/1d
+roots:
+  energy: [CL, NG, HO, RB, BZ]
+  metals: [GC, SI, HG, PL, PA]
+  agriculture: [ZC, ZS, ZW, KE, ZM, ZL, ZO, ZR, LE, HE, GF]
+label: {ES: 0.6, ZN: 0.4}         # the 60/40 proxy; no commodity in it
+arms:
+  LO: every forecast fixed at +10
+  TC: 1.2 * (0.6 * trend + 0.4 * carry), capped at 20, long or short   # G161's engine (cta.py), unchanged since G163
+scaling: {target_vol: 0.10, window_sessions: 63, set: month-end, held: next month}
+costs:
+  model: the larger of tick slippage plus IBKR fee per contract and the floor, on every trade, each roll traded twice
+  floor_bps_one_way: 5.0          # screen rule set 3 keeps futures at a flat 5 bp
+  stress_multiple: 2              # shown, not gated (rule set 3)
+window: {first_month: "2022-01", last_month: "2026-09"}   # October 2026 is incomplete (the chain ends 2026-10-23)
+rule:
+  statistic: mean of D = TC - LO over the months the 60/40 proxy lost money
+  test: one-sided circular block bootstrap, block 6, 2000 draws, seed 20261219
+  bh_adjusted_p_max: 0.067        # quick_screen.bh_adjusted_p_max, in the family, on BOTH legs
+  legs: [full, without_2022]
+  excluded_year: 2022             # a pass carried by 2022 alone is no pass (lead, 2026-12-19)
+  min_down_months_without_2022: 8 # fewer: CANNOT TELL, never PASS
+n_trials: 19                      # ts_momentum's 18 ledger specs (this card's 3 looks among them) and this one
+thesis:
+  rationale: >-
+    Producers hedge by selling futures and pay the buyer through backwardation; supply adjusts slowly, so prices trend
+    for months; index money rolls on a calendar and pays the contango. A long-only sleeve holds equity-like demand risk
+    through gluts and recessions; a sleeve that follows trend and roll yield can be flat or short then.
+  earns:
+    source: both
+    detail: >-
+      A risk premium for carrying the producers' price risk (carry) and a mispricing from slow repricing after supply and
+      demand shocks (trend). The gain over long-only is mostly the equity beta it drops in the months stocks and bonds lose.
+  fails_when:
+  - {when: sharp reversals after a long trend (OPEC cuts, weather), proxy: vol_spike}
+  - {when: an inflation boom lifts every spot price and long-only earns most, proxy: high_inflation}
+  - {when: a broad sell-off hits every commodity while the trend is still long, proxy: equity_drawdown}
+  - {when: the dollar rallies hard and lowers every dollar price together, proxy: dollar_rally}
+  - {when: commodity markets range without a trend, unmeasured: no proxy in regimes.py describes commodity trends}

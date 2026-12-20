@@ -1,0 +1,4210 @@
+{
+ "what": "re-read of saved daily returns on 2026-12-12; no new backtest",
+ "groups": [
+  {
+   "title": "Base book: risk parity with a trend gate",
+   "source": "pool runs `d8cba4eb`, `cc1feaca`",
+   "kind": "recorded review run",
+   "made": "2026-11-04",
+   "terms": "IBKR Tiered fees + 5 bp; trades monthly, at the next open",
+   "books": {
+    "gross cap 1.5 (run d8cba4eb)": {
+     "sharpe": 0.519499,
+     "sharpe_to_2021": 0.635745,
+     "sharpe_after_2021": -0.120454,
+     "vol": 0.024824,
+     "spy_beta": 0.016753,
+     "dd10": {
+      "k": 1.44074,
+      "excess": 0.018388,
+      "worst": -0.1,
+      "from": "2020-03-06",
+      "to": "2020-03-18",
+      "calmar": 0.342956,
+      "peak_gross": 1.530858
+     },
+     "vol10": {
+      "k": 4.028388,
+      "excess": 0.048818,
+      "worst": -0.25942,
+      "from": "2020-03-06",
+      "to": "2020-03-18",
+      "calmar": 0.249499,
+      "peak_gross": 4.280364
+     }
+    },
+    "gross cap 1.0 (run cc1feaca)": {
+     "sharpe": 0.475401,
+     "sharpe_to_2021": 0.608234,
+     "sharpe_after_2021": -0.269988,
+     "vol": 0.017747,
+     "spy_beta": 0.006979,
+     "dd10": {
+      "k": 2.033316,
+      "excess": 0.016904,
+      "worst": -0.1,
+      "from": "2020-03-06",
+      "to": "2020-03-18",
+      "calmar": 0.328113,
+      "peak_gross": 1.692905
+     },
+     "vol10": {
+      "k": 5.634827,
+      "excess": 0.044137,
+      "worst": -0.257349,
+      "from": "2020-03-06",
+      "to": "2020-03-18",
+      "calmar": 0.23332,
+      "peak_gross": 4.691464
+     }
+    }
+   },
+   "days": {
+    "from": "2005-09-01",
+    "to": "2025-03-25",
+    "n": 4921
+   },
+   "60/40": {
+    "sharpe": 0.600516,
+    "sharpe_to_2021": 0.727825,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.107579,
+    "spy_beta": 0.541916,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.019423,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.353303,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.92955,
+     "excess": 0.057485,
+     "worst": -0.305133,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.240526,
+     "peak_gross": 0.92955
+    }
+   },
+   "SPY": {
+    "sharpe": 0.525198,
+    "sharpe_to_2021": 0.568011,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.192286,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017145,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.330526,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.520058,
+     "excess": 0.049433,
+     "worst": -0.317171,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.206012,
+     "peak_gross": 0.520058
+    }
+   }
+  },
+  {
+   "title": "Sector rotation by momentum",
+   "source": "pool run `dbc75d7c`",
+   "kind": "recorded review run",
+   "made": "2026-11-07",
+   "terms": "5 bp; trades monthly, at the same close",
+   "books": {
+    "the strategy (run dbc75d7c)": {
+     "sharpe": 0.746705,
+     "sharpe_to_2021": 0.879717,
+     "sharpe_after_2021": 0.334036,
+     "vol": 0.158413,
+     "spy_beta": 0.925277,
+     "dd10": {
+      "k": 0.261876,
+      "excess": 0.031029,
+      "worst": -0.1,
+      "from": "2020-02-19",
+      "to": "2020-03-23",
+      "calmar": 0.460101,
+      "peak_gross": 0.261876
+     },
+     "vol10": {
+      "k": 0.631261,
+      "excess": 0.07321,
+      "worst": -0.230819,
+      "from": "2020-02-19",
+      "to": "2020-03-23",
+      "calmar": 0.382079,
+      "peak_gross": 0.631261
+     }
+    }
+   },
+   "days": {
+    "from": "2012-08-01",
+    "to": "2025-03-25",
+    "n": 3180
+   },
+   "60/40": {
+    "sharpe": 0.774058,
+    "sharpe_to_2021": 1.115064,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.096769,
+    "spy_beta": 0.562883,
+    "dd10": {
+     "k": 0.475308,
+     "excess": 0.03567,
+     "worst": -0.1,
+     "from": "2021-12-27",
+     "to": "2022-10-14",
+     "calmar": 0.506518,
+     "peak_gross": 0.475308
+    },
+    "vol10": {
+     "k": 1.033388,
+     "excess": 0.076192,
+     "worst": -0.219738,
+     "from": "2021-12-27",
+     "to": "2022-10-14",
+     "calmar": 0.414919,
+     "peak_gross": 1.033388
+    }
+   },
+   "SPY": {
+    "sharpe": 0.787985,
+    "sharpe_to_2021": 0.972674,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.165557,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.272004,
+     "excess": 0.035592,
+     "worst": -0.1,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.505735,
+     "peak_gross": 0.272004
+    },
+    "vol10": {
+     "k": 0.604023,
+     "excess": 0.077711,
+     "worst": -0.213961,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.43322,
+     "peak_gross": 0.604023
+    }
+   }
+  },
+  {
+   "title": "Weekly reversal, on only when VIX is high",
+   "source": "review run `20d2ae78`",
+   "kind": "recorded review run",
+   "made": "2026-11-07",
+   "terms": "8 bp; trades weekly, at the next open",
+   "books": {
+    "the strategy (run 20d2ae78)": {
+     "sharpe": -0.29983,
+     "sharpe_to_2021": -0.204318,
+     "sharpe_after_2021": -0.895945,
+     "vol": 0.043557,
+     "spy_beta": 0.05285,
+     "dd10": {
+      "k": 0.518437,
+      "excess": -0.007112,
+      "worst": -0.1,
+      "from": "2009-10-08",
+      "to": "2018-04-02",
+      "calmar": 0.088097,
+      "peak_gross": 0.518437
+     },
+     "vol10": {
+      "k": 2.295823,
+      "excess": -0.034915,
+      "worst": -0.487445,
+      "from": "2009-10-08",
+      "to": "2020-03-23",
+      "calmar": -0.038965,
+      "peak_gross": 2.295823
+     }
+    }
+   },
+   "days": {
+    "from": "2002-08-02",
+    "to": "2025-03-25",
+    "n": 5698
+   },
+   "60/40": {
+    "sharpe": 0.643087,
+    "sharpe_to_2021": 0.760187,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.105635,
+    "spy_beta": 0.542084,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020481,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.364028,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.946657,
+     "excess": 0.062064,
+     "worst": -0.310282,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.251336,
+     "peak_gross": 0.946657
+    }
+   },
+   "SPY": {
+    "sharpe": 0.548573,
+    "sharpe_to_2021": 0.588852,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.188587,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017602,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.335237,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.53026,
+     "excess": 0.051927,
+     "worst": -0.322928,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.210104,
+     "peak_gross": 0.53026
+    }
+   }
+  },
+  {
+   "title": "ML daily timing of 104 ETFs (G41)",
+   "source": "`2026-12-03_eda_etf_daily_timing/real_curve`, commit `c61a401`",
+   "kind": "study run, not a trial",
+   "made": "2026-12-03",
+   "terms": "IBKR Tiered fees, no slippage; trades daily, at the next open",
+   "books": {
+    "same ETFs held, no ML": {
+     "sharpe": 0.620551,
+     "sharpe_to_2021": 0.620551,
+     "sharpe_after_2021": null,
+     "vol": 0.114908,
+     "spy_beta": 0.664402,
+     "dd10": {
+      "k": 0.340669,
+      "excess": 0.023942,
+      "worst": -0.1,
+      "from": "2020-02-19",
+      "to": "2020-03-23",
+      "calmar": 0.29834,
+      "peak_gross": 0.281588
+     },
+     "vol10": {
+      "k": 0.870259,
+      "excess": 0.059025,
+      "worst": -0.241819,
+      "from": "2020-02-19",
+      "to": "2020-03-23",
+      "calmar": 0.268454,
+      "peak_gross": 0.719335
+     }
+    },
+    "ML timing": {
+     "sharpe": 0.433768,
+     "sharpe_to_2021": 0.433768,
+     "sharpe_after_2021": null,
+     "vol": 0.09149,
+     "spy_beta": 0.479489,
+     "dd10": {
+      "k": 0.449795,
+      "excess": 0.017249,
+      "worst": -0.1,
+      "from": "2014-08-29",
+      "to": "2016-01-20",
+      "calmar": 0.231407,
+      "peak_gross": 0.448314
+     },
+     "vol10": {
+      "k": 1.09301,
+      "excess": 0.039337,
+      "worst": -0.230099,
+      "from": "2014-08-29",
+      "to": "2016-01-20",
+      "calmar": 0.196561,
+      "peak_gross": 1.089411
+     }
+    }
+   },
+   "days": {
+    "from": "2012-01-04",
+    "to": "2021-12-31",
+    "n": 2516
+   },
+   "60/40": {
+    "sharpe": 1.148331,
+    "sharpe_to_2021": 1.148331,
+    "sharpe_after_2021": null,
+    "vol": 0.08907,
+    "spy_beta": 0.537339,
+    "dd10": {
+     "k": 0.514871,
+     "excess": 0.05327,
+     "worst": -0.1,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.59162,
+     "peak_gross": 0.514871
+    },
+    "vol10": {
+     "k": 1.122709,
+     "excess": 0.116732,
+     "worst": -0.210313,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.583053,
+     "peak_gross": 1.122709
+    }
+   },
+   "SPY": {
+    "sharpe": 0.981991,
+    "sharpe_to_2021": 0.981991,
+    "sharpe_after_2021": null,
+    "vol": 0.161081,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.272004,
+     "excess": 0.043211,
+     "worst": -0.1,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.491032,
+     "peak_gross": 0.272004
+    },
+    "vol10": {
+     "k": 0.620804,
+     "excess": 0.098222,
+     "worst": -0.219458,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.474411,
+     "peak_gross": 0.620804
+    }
+   }
+  },
+  {
+   "title": "50/200-day trend rule and ML on top (G49)",
+   "source": "`2026-12-04_afml_walkthrough/deliverable/trend`, commit `6ecf7d0`",
+   "kind": "study run, not a trial",
+   "made": "2026-12-04",
+   "terms": "IBKR Tiered fees + 5 bp, 0.5% a year to short; trades on events, at the same close",
+   "books": {
+    "the rule, no ML": {
+     "sharpe": 0.076077,
+     "sharpe_to_2021": 0.117769,
+     "sharpe_after_2021": -0.210082,
+     "vol": 0.12964,
+     "spy_beta": -0.109964,
+     "dd10": {
+      "k": 0.274945,
+      "excess": 0.002112,
+      "worst": -0.1,
+      "from": "2008-11-20",
+      "to": "2009-06-02",
+      "calmar": 0.183355,
+      "peak_gross": 0.274945
+     },
+     "vol10": {
+      "k": 0.771369,
+      "excess": 0.002639,
+      "worst": -0.308421,
+      "from": "2008-11-20",
+      "to": "2020-06-08",
+      "calmar": 0.06116,
+      "peak_gross": 0.771369
+     }
+    },
+    "ML gate, logistic": {
+     "sharpe": 0.076844,
+     "sharpe_to_2021": 0.124117,
+     "sharpe_after_2021": -0.240777,
+     "vol": 0.095214,
+     "spy_beta": 0.132145,
+     "dd10": {
+      "k": 0.374294,
+      "excess": 0.002139,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2009-06-12",
+      "calmar": 0.183624,
+      "peak_gross": 0.374294
+     },
+     "vol10": {
+      "k": 1.050265,
+      "excess": 0.002703,
+      "worst": -0.300445,
+      "from": "2009-03-09",
+      "to": "2020-03-23",
+      "calmar": 0.062996,
+      "peak_gross": 1.050265
+     }
+    },
+    "ML gate, trees": {
+     "sharpe": 0.177905,
+     "sharpe_to_2021": 0.229978,
+     "sharpe_after_2021": -0.137225,
+     "vol": 0.088124,
+     "spy_beta": 0.127878,
+     "dd10": {
+      "k": 0.42745,
+      "excess": 0.006106,
+      "worst": -0.1,
+      "from": "2020-02-19",
+      "to": "2020-06-08",
+      "calmar": 0.223297,
+      "peak_gross": 0.42745
+     },
+     "vol10": {
+      "k": 1.134764,
+      "excess": 0.013055,
+      "worst": -0.261535,
+      "from": "2018-01-26",
+      "to": "2020-06-08",
+      "calmar": 0.111949,
+      "peak_gross": 1.134764
+     }
+    },
+    "ML bet size, logistic": {
+     "sharpe": -0.573069,
+     "sharpe_to_2021": -0.497912,
+     "sharpe_after_2021": -1.557417,
+     "vol": 0.011881,
+     "spy_beta": 0.026948,
+     "dd10": {
+      "k": 1.245152,
+      "excess": -0.008689,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2020-03-23",
+      "calmar": 0.075352,
+      "peak_gross": 0.282201
+     },
+     "vol10": {
+      "k": 8.417065,
+      "excess": -0.061459,
+      "worst": -0.674602,
+      "from": "2007-06-04",
+      "to": "2020-03-23",
+      "calmar": -0.067055,
+      "peak_gross": 1.907643
+     }
+    },
+    "ML bet size, trees": {
+     "sharpe": -0.248709,
+     "sharpe_to_2021": -0.187851,
+     "sharpe_after_2021": -1.160694,
+     "vol": 0.018523,
+     "spy_beta": 0.044256,
+     "dd10": {
+      "k": 1.287354,
+      "excess": -0.006297,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2020-03-23",
+      "calmar": 0.099267,
+      "peak_gross": 0.456642
+     },
+     "vol10": {
+      "k": 5.398739,
+      "excess": -0.030012,
+      "worst": -0.498618,
+      "from": "2009-03-09",
+      "to": "2020-03-23",
+      "calmar": -0.027652,
+      "peak_gross": 1.915007
+     }
+    }
+   },
+   "days": {
+    "from": "2006-01-04",
+    "to": "2025-09-30",
+    "n": 4966
+   },
+   "60/40": {
+    "sharpe": 0.625171,
+    "sharpe_to_2021": 0.732443,
+    "sharpe_after_2021": 0.20699,
+    "vol": 0.109016,
+    "spy_beta": 0.54303,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020523,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.367464,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.917293,
+     "excess": 0.060154,
+     "worst": -0.301427,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.253387,
+     "peak_gross": 0.917293
+    }
+   },
+   "SPY": {
+    "sharpe": 0.54362,
+    "sharpe_to_2021": 0.565562,
+    "sharpe_after_2021": 0.443272,
+    "vol": 0.194585,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017984,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.342082,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.513915,
+     "excess": 0.051415,
+     "worst": -0.313688,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.215624,
+     "peak_gross": 0.513915
+    }
+   }
+  },
+  {
+   "title": "Bollinger reversion rule and ML on top (G49)",
+   "source": "`2026-12-04_afml_walkthrough/deliverable/reversion`, commit `6ecf7d0`",
+   "kind": "study run, not a trial",
+   "made": "2026-12-04",
+   "terms": "IBKR Tiered fees + 5 bp, 0.5% a year to short; trades on events, at the same close",
+   "books": {
+    "the rule, no ML": {
+     "sharpe": 0.008577,
+     "sharpe_to_2021": -0.000837,
+     "sharpe_after_2021": 0.066233,
+     "vol": 0.057685,
+     "spy_beta": 0.134307,
+     "dd10": {
+      "k": 0.642065,
+      "excess": -0.00037,
+      "worst": -0.1,
+      "from": "2008-09-30",
+      "to": "2008-10-10",
+      "calmar": 0.158539,
+      "peak_gross": 0.586502
+     },
+     "vol10": {
+      "k": 1.733558,
+      "excess": -0.004128,
+      "worst": -0.258957,
+      "from": "2008-09-30",
+      "to": "2020-06-08",
+      "calmar": 0.046709,
+      "peak_gross": 1.583538
+     }
+    },
+    "ML gate, logistic": {
+     "sharpe": 0.292898,
+     "sharpe_to_2021": 0.29751,
+     "sharpe_after_2021": 0.28578,
+     "vol": 0.052316,
+     "spy_beta": 0.121879,
+     "dd10": {
+      "k": 0.661804,
+      "excess": 0.009747,
+      "worst": -0.1,
+      "from": "2008-09-30",
+      "to": "2008-10-10",
+      "calmar": 0.259707,
+      "peak_gross": 0.604533
+     },
+     "vol10": {
+      "k": 1.911447,
+      "excess": 0.025081,
+      "worst": -0.266983,
+      "from": "2008-09-30",
+      "to": "2008-10-10",
+      "calmar": 0.154708,
+      "peak_gross": 1.746033
+     }
+    },
+    "ML gate, trees": {
+     "sharpe": 0.252827,
+     "sharpe_to_2021": 0.243255,
+     "sharpe_after_2021": 0.352359,
+     "vol": 0.050932,
+     "spy_beta": 0.118126,
+     "dd10": {
+      "k": 0.685688,
+      "excess": 0.008392,
+      "worst": -0.1,
+      "from": "2008-09-30",
+      "to": "2008-10-10",
+      "calmar": 0.246158,
+      "peak_gross": 0.619756
+     },
+     "vol10": {
+      "k": 1.963411,
+      "excess": 0.020921,
+      "worst": -0.26492,
+      "from": "2008-09-30",
+      "to": "2008-10-10",
+      "calmar": 0.140212,
+      "peak_gross": 1.774622
+     }
+    },
+    "ML bet size, logistic": {
+     "sharpe": 0.173639,
+     "sharpe_to_2021": 0.192245,
+     "sharpe_after_2021": 0.03696,
+     "vol": 0.014104,
+     "spy_beta": 0.029055,
+     "dd10": {
+      "k": 3.150498,
+      "excess": 0.006887,
+      "worst": -0.1,
+      "from": "2008-09-30",
+      "to": "2008-10-10",
+      "calmar": 0.231104,
+      "peak_gross": 1.15818
+     },
+     "vol10": {
+      "k": 7.090375,
+      "excess": 0.012911,
+      "worst": -0.214325,
+      "from": "2008-09-30",
+      "to": "2008-10-10",
+      "calmar": 0.135939,
+      "peak_gross": 2.606551
+     }
+    },
+    "ML bet size, trees": {
+     "sharpe": 0.169191,
+     "sharpe_to_2021": 0.17435,
+     "sharpe_after_2021": 0.239802,
+     "vol": 0.017524,
+     "spy_beta": 0.035875,
+     "dd10": {
+      "k": 1.889894,
+      "excess": 0.005161,
+      "worst": -0.1,
+      "from": "2008-09-30",
+      "to": "2008-10-10",
+      "calmar": 0.213853,
+      "peak_gross": 0.986163
+     },
+     "vol10": {
+      "k": 5.706511,
+      "excess": 0.012467,
+      "worst": -0.278004,
+      "from": "2008-09-30",
+      "to": "2008-10-10",
+      "calmar": 0.103202,
+      "peak_gross": 2.977706
+     }
+    }
+   },
+   "days": {
+    "from": "2006-01-04",
+    "to": "2025-09-30",
+    "n": 4966
+   },
+   "60/40": {
+    "sharpe": 0.625171,
+    "sharpe_to_2021": 0.732443,
+    "sharpe_after_2021": 0.20699,
+    "vol": 0.109016,
+    "spy_beta": 0.54303,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020523,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.367464,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.917293,
+     "excess": 0.060154,
+     "worst": -0.301427,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.253387,
+     "peak_gross": 0.917293
+    }
+   },
+   "SPY": {
+    "sharpe": 0.54362,
+    "sharpe_to_2021": 0.565562,
+    "sharpe_after_2021": 0.443272,
+    "vol": 0.194585,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017984,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.342082,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.513915,
+     "excess": 0.051415,
+     "worst": -0.313688,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.215624,
+     "peak_gross": 0.513915
+    }
+   }
+  },
+  {
+   "title": "50/200-day trend rule, ML with more features (G52)",
+   "source": "`2026-12-04_afml_features/deliverable/trend`, commit `7186e9b`",
+   "kind": "study run, not a trial",
+   "made": "2026-12-04",
+   "terms": "IBKR Tiered fees + 5 bp, 0.5% a year to short; trades on events, at the same close",
+   "books": {
+    "the rule, no ML": {
+     "sharpe": 0.074259,
+     "sharpe_to_2021": 0.117386,
+     "sharpe_after_2021": -0.22258,
+     "vol": 0.129576,
+     "spy_beta": -0.109839,
+     "dd10": {
+      "k": 0.274945,
+      "excess": 0.002045,
+      "worst": -0.1,
+      "from": "2008-11-20",
+      "to": "2009-06-02",
+      "calmar": 0.182689,
+      "peak_gross": 0.274945
+     },
+     "vol10": {
+      "k": 0.771746,
+      "excess": 0.002454,
+      "worst": -0.309042,
+      "from": "2008-11-20",
+      "to": "2020-06-08",
+      "calmar": 0.060438,
+      "peak_gross": 0.771746
+     }
+    },
+    "ML gate, new features, logistic": {
+     "sharpe": 0.183381,
+     "sharpe_to_2021": 0.222409,
+     "sharpe_after_2021": -0.074063,
+     "vol": 0.10371,
+     "spy_beta": 0.249335,
+     "dd10": {
+      "k": 0.293113,
+      "excess": 0.005208,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2009-06-02",
+      "calmar": 0.214315,
+      "peak_gross": 0.293113
+     },
+     "vol10": {
+      "k": 0.964231,
+      "excess": 0.013618,
+      "worst": -0.299367,
+      "from": "2009-03-09",
+      "to": "2009-06-02",
+      "calmar": 0.099683,
+      "peak_gross": 0.964231
+     }
+    },
+    "ML gate, new features, trees": {
+     "sharpe": 0.250166,
+     "sharpe_to_2021": 0.296307,
+     "sharpe_after_2021": -0.043587,
+     "vol": 0.095388,
+     "spy_beta": 0.233509,
+     "dd10": {
+      "k": 0.384232,
+      "excess": 0.00867,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2009-07-08",
+      "calmar": 0.248939,
+      "peak_gross": 0.380537
+     },
+     "vol10": {
+      "k": 1.048354,
+      "excess": 0.020518,
+      "worst": -0.254111,
+      "from": "2009-03-09",
+      "to": "2009-07-08",
+      "calmar": 0.144591,
+      "peak_gross": 1.038274
+     }
+    },
+    "ML gate, old features, logistic": {
+     "sharpe": 0.220865,
+     "sharpe_to_2021": 0.243217,
+     "sharpe_after_2021": 0.093599,
+     "vol": 0.103374,
+     "spy_beta": 0.258081,
+     "dd10": {
+      "k": 0.347484,
+      "excess": 0.007432,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2009-06-01",
+      "calmar": 0.23656,
+      "peak_gross": 0.347484
+     },
+     "vol10": {
+      "k": 0.96736,
+      "excess": 0.017486,
+      "worst": -0.259042,
+      "from": "2009-03-09",
+      "to": "2009-06-01",
+      "calmar": 0.130134,
+      "peak_gross": 0.96736
+     }
+    },
+    "ML gate, old features, trees": {
+     "sharpe": 0.276234,
+     "sharpe_to_2021": 0.334346,
+     "sharpe_after_2021": -0.060445,
+     "vol": 0.09067,
+     "spy_beta": 0.222274,
+     "dd10": {
+      "k": 0.387919,
+      "excess": 0.009285,
+      "worst": -0.1,
+      "from": "2020-02-19",
+      "to": "2020-06-08",
+      "calmar": 0.255093,
+      "peak_gross": 0.380459
+     },
+     "vol10": {
+      "k": 1.102897,
+      "excess": 0.023225,
+      "worst": -0.266676,
+      "from": "2020-02-19",
+      "to": "2020-06-08",
+      "calmar": 0.147928,
+      "peak_gross": 1.081687
+     }
+    }
+   },
+   "days": {
+    "from": "2006-01-04",
+    "to": "2025-09-30",
+    "n": 4966
+   },
+   "60/40": {
+    "sharpe": 0.625171,
+    "sharpe_to_2021": 0.732443,
+    "sharpe_after_2021": 0.20699,
+    "vol": 0.109016,
+    "spy_beta": 0.54303,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020523,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.367464,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.917293,
+     "excess": 0.060154,
+     "worst": -0.301427,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.253387,
+     "peak_gross": 0.917293
+    }
+   },
+   "SPY": {
+    "sharpe": 0.54362,
+    "sharpe_to_2021": 0.565562,
+    "sharpe_after_2021": 0.443272,
+    "vol": 0.194585,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017984,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.342082,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.513915,
+     "excess": 0.051415,
+     "worst": -0.313688,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.215624,
+     "peak_gross": 0.513915
+    }
+   }
+  },
+  {
+   "title": "12-month trend rule, ML with more features (G52)",
+   "source": "`2026-12-04_afml_features/deliverable/tsmom`, commit `7186e9b`",
+   "kind": "study run, not a trial",
+   "made": "2026-12-04",
+   "terms": "IBKR Tiered fees + 5 bp, 0.5% a year to short; trades on events, at the same close",
+   "books": {
+    "the rule, no ML": {
+     "sharpe": 0.007632,
+     "sharpe_to_2021": 0.038302,
+     "sharpe_after_2021": -0.233131,
+     "vol": 0.133965,
+     "spy_beta": -0.242709,
+     "dd10": {
+      "k": 0.178694,
+      "excess": -0.000106,
+      "worst": -0.1,
+      "from": "2008-11-20",
+      "to": "2012-03-19",
+      "calmar": 0.161181,
+      "peak_gross": 0.178694
+     },
+     "vol10": {
+      "k": 0.746465,
+      "excess": -0.004309,
+      "worst": -0.379814,
+      "from": "2008-11-20",
+      "to": "2012-11-15",
+      "calmar": 0.031371,
+      "peak_gross": 0.746465
+     }
+    },
+    "ML gate, new features, logistic": {
+     "sharpe": 0.171005,
+     "sharpe_to_2021": 0.188305,
+     "sharpe_after_2021": 0.06601,
+     "vol": 0.098059,
+     "spy_beta": 0.191415,
+     "dd10": {
+      "k": 0.226335,
+      "excess": 0.003613,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2010-02-08",
+      "calmar": 0.198364,
+      "peak_gross": 0.224063
+     },
+     "vol10": {
+      "k": 1.019792,
+      "excess": 0.012355,
+      "worst": -0.392088,
+      "from": "2009-03-09",
+      "to": "2010-07-02",
+      "calmar": 0.072888,
+      "peak_gross": 1.009554
+     }
+    },
+    "ML gate, new features, trees": {
+     "sharpe": 0.174877,
+     "sharpe_to_2021": 0.217829,
+     "sharpe_after_2021": -0.123047,
+     "vol": 0.092399,
+     "spy_beta": 0.130508,
+     "dd10": {
+      "k": 0.297417,
+      "excess": 0.004509,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2010-02-08",
+      "calmar": 0.207333,
+      "peak_gross": 0.288404
+     },
+     "vol10": {
+      "k": 1.082265,
+      "excess": 0.012757,
+      "worst": -0.326333,
+      "from": "2009-03-09",
+      "to": "2010-02-08",
+      "calmar": 0.088806,
+      "peak_gross": 1.049469
+     }
+    },
+    "ML gate, old features, logistic": {
+     "sharpe": 0.166458,
+     "sharpe_to_2021": 0.174025,
+     "sharpe_after_2021": 0.130559,
+     "vol": 0.098188,
+     "spy_beta": 0.193703,
+     "dd10": {
+      "k": 0.236857,
+      "excess": 0.003665,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2010-02-08",
+      "calmar": 0.198891,
+      "peak_gross": 0.233053
+     },
+     "vol10": {
+      "k": 1.018454,
+      "excess": 0.011886,
+      "worst": -0.378504,
+      "from": "2009-03-09",
+      "to": "2010-07-02",
+      "calmar": 0.074267,
+      "peak_gross": 1.002093
+     }
+    },
+    "ML gate, old features, trees": {
+     "sharpe": 0.185912,
+     "sharpe_to_2021": 0.22652,
+     "sharpe_after_2021": -0.069801,
+     "vol": 0.086001,
+     "spy_beta": 0.151531,
+     "dd10": {
+      "k": 0.38195,
+      "excess": 0.005673,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2010-02-08",
+      "calmar": 0.218964,
+      "peak_gross": 0.362775
+     },
+     "vol10": {
+      "k": 1.162772,
+      "excess": 0.013892,
+      "worst": -0.280013,
+      "from": "2009-03-09",
+      "to": "2010-02-08",
+      "calmar": 0.107552,
+      "peak_gross": 1.1044
+     }
+    }
+   },
+   "days": {
+    "from": "2006-01-04",
+    "to": "2025-09-30",
+    "n": 4966
+   },
+   "60/40": {
+    "sharpe": 0.625171,
+    "sharpe_to_2021": 0.732443,
+    "sharpe_after_2021": 0.20699,
+    "vol": 0.109016,
+    "spy_beta": 0.54303,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020523,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.367464,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.917293,
+     "excess": 0.060154,
+     "worst": -0.301427,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.253387,
+     "peak_gross": 0.917293
+    }
+   },
+   "SPY": {
+    "sharpe": 0.54362,
+    "sharpe_to_2021": 0.565562,
+    "sharpe_after_2021": 0.443272,
+    "vol": 0.194585,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017984,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.342082,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.513915,
+     "excess": 0.051415,
+     "worst": -0.313688,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.215624,
+     "peak_gross": 0.513915
+    }
+   }
+  },
+  {
+   "title": "ML picks the direction, trained on return over cash (G55)",
+   "source": "`2026-12-04_afml_two_model`, files `g55/l_cash`, commit `85073b4`",
+   "kind": "study run, not a trial",
+   "made": "2026-12-06",
+   "terms": "IBKR Tiered fees + 5 bp, 0.5% a year to short; trades weekly, at the same close",
+   "books": {
+    "12-month trend rule, no ML": {
+     "sharpe": 0.038469,
+     "sharpe_to_2021": 0.038469,
+     "sharpe_after_2021": null,
+     "vol": 0.143903,
+     "spy_beta": -0.263958,
+     "dd10": {
+      "k": 0.178726,
+      "excess": 0.000665,
+      "worst": -0.1,
+      "from": "2008-11-20",
+      "to": "2012-03-19",
+      "calmar": 0.11119,
+      "peak_gross": 0.178726
+     },
+     "vol10": {
+      "k": 0.694913,
+      "excess": -0.001176,
+      "worst": -0.35731,
+      "from": "2008-11-20",
+      "to": "2012-11-15",
+      "calmar": 0.025965,
+      "peak_gross": 0.694913
+     }
+    },
+    "ML direction, logistic": {
+     "sharpe": -0.431321,
+     "sharpe_to_2021": -0.431321,
+     "sharpe_after_2021": null,
+     "vol": 0.098725,
+     "spy_beta": 0.215888,
+     "dd10": {
+      "k": 0.153037,
+      "excess": -0.006678,
+      "worst": -0.1,
+      "from": "2007-11-21",
+      "to": "2018-02-08",
+      "calmar": 0.037759,
+      "peak_gross": 0.153037
+     },
+     "vol10": {
+      "k": 1.012912,
+      "excess": -0.047502,
+      "worst": -0.690548,
+      "from": "2007-11-21",
+      "to": "2020-03-23",
+      "calmar": -0.053651,
+      "peak_gross": 1.012912
+     }
+    },
+    "ML direction, trees": {
+     "sharpe": -0.255651,
+     "sharpe_to_2021": -0.255651,
+     "sharpe_after_2021": null,
+     "vol": 0.098665,
+     "spy_beta": 0.173787,
+     "dd10": {
+      "k": 0.233692,
+      "excess": -0.006206,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2020-10-30",
+      "calmar": 0.04248,
+      "peak_gross": 0.233692
+     },
+     "vol10": {
+      "k": 1.013535,
+      "excess": -0.03043,
+      "worst": -0.501584,
+      "from": "2009-03-09",
+      "to": "2020-10-30",
+      "calmar": -0.039827,
+      "peak_gross": 1.013535
+     }
+    },
+    "ML direction + size, logistic": {
+     "sharpe": -0.170587,
+     "sharpe_to_2021": -0.170587,
+     "sharpe_after_2021": null,
+     "vol": 0.018686,
+     "spy_beta": 0.040199,
+     "dd10": {
+      "k": 1.13951,
+      "excess": -0.003893,
+      "worst": -0.1,
+      "from": "2020-02-19",
+      "to": "2020-03-23",
+      "calmar": 0.065603,
+      "peak_gross": 0.589816
+     },
+     "vol10": {
+      "k": 5.351582,
+      "excess": -0.022253,
+      "worst": -0.536229,
+      "from": "2007-12-26",
+      "to": "2020-03-23",
+      "calmar": -0.022005,
+      "peak_gross": 2.770002
+     }
+    },
+    "ML direction + size, trees": {
+     "sharpe": -0.202669,
+     "sharpe_to_2021": -0.202669,
+     "sharpe_after_2021": null,
+     "vol": 0.0328,
+     "spy_beta": 0.079021,
+     "dd10": {
+      "k": 0.764046,
+      "excess": -0.005436,
+      "worst": -0.1,
+      "from": "2020-03-04",
+      "to": "2020-03-23",
+      "calmar": 0.05018,
+      "peak_gross": 0.528784
+     },
+     "vol10": {
+      "k": 3.048801,
+      "excess": -0.025299,
+      "worst": -0.446669,
+      "from": "2011-10-28",
+      "to": "2020-03-23",
+      "calmar": -0.033236,
+      "peak_gross": 2.110025
+     }
+    }
+   },
+   "days": {
+    "from": "2006-01-04",
+    "to": "2021-12-31",
+    "n": 4027
+   },
+   "60/40": {
+    "sharpe": 0.732443,
+    "sharpe_to_2021": 0.732443,
+    "sharpe_after_2021": null,
+    "vol": 0.107024,
+    "spy_beta": 0.528967,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.023611,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.340642,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.934368,
+     "excess": 0.071352,
+     "worst": -0.306586,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.266829,
+     "peak_gross": 0.934368
+    }
+   },
+   "SPY": {
+    "sharpe": 0.565562,
+    "sharpe_to_2021": 0.565562,
+    "sharpe_after_2021": null,
+    "vol": 0.197174,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.018877,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.293306,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.507165,
+     "excess": 0.053455,
+     "worst": -0.309846,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.206259,
+     "peak_gross": 0.507165
+    }
+   }
+  },
+  {
+   "title": "ML picks the direction, trained on return over own drift (G55)",
+   "source": "`2026-12-04_afml_two_model`, files `g55/l_drift`, commit `85073b4`",
+   "kind": "study run, not a trial",
+   "made": "2026-12-06",
+   "terms": "IBKR Tiered fees + 5 bp, 0.5% a year to short; trades weekly, at the same close",
+   "books": {
+    "12-month trend rule, no ML": {
+     "sharpe": 0.038469,
+     "sharpe_to_2021": 0.038469,
+     "sharpe_after_2021": null,
+     "vol": 0.143903,
+     "spy_beta": -0.263958,
+     "dd10": {
+      "k": 0.178726,
+      "excess": 0.000665,
+      "worst": -0.1,
+      "from": "2008-11-20",
+      "to": "2012-03-19",
+      "calmar": 0.11119,
+      "peak_gross": 0.178726
+     },
+     "vol10": {
+      "k": 0.694913,
+      "excess": -0.001176,
+      "worst": -0.35731,
+      "from": "2008-11-20",
+      "to": "2012-11-15",
+      "calmar": 0.025965,
+      "peak_gross": 0.694913
+     }
+    },
+    "ML direction, logistic": {
+     "sharpe": -0.516884,
+     "sharpe_to_2021": -0.516884,
+     "sharpe_after_2021": null,
+     "vol": 0.099947,
+     "spy_beta": 0.121497,
+     "dd10": {
+      "k": 0.135406,
+      "excess": -0.007135,
+      "worst": -0.1,
+      "from": "2007-11-21",
+      "to": "2018-02-08",
+      "calmar": 0.033183,
+      "peak_gross": 0.135406
+     },
+     "vol10": {
+      "k": 1.000528,
+      "excess": -0.055704,
+      "worst": -0.70796,
+      "from": "2007-11-21",
+      "to": "2020-03-23",
+      "calmar": -0.063917,
+      "peak_gross": 1.000528
+     }
+    },
+    "ML direction, trees": {
+     "sharpe": -0.575563,
+     "sharpe_to_2021": -0.575563,
+     "sharpe_after_2021": null,
+     "vol": 0.099293,
+     "spy_beta": 0.066438,
+     "dd10": {
+      "k": 0.167116,
+      "excess": -0.009742,
+      "worst": -0.1,
+      "from": "2009-03-09",
+      "to": "2020-10-12",
+      "calmar": 0.007116,
+      "peak_gross": 0.167116
+     },
+     "vol10": {
+      "k": 1.007124,
+      "excess": -0.061288,
+      "worst": -0.62528,
+      "from": "2009-03-09",
+      "to": "2020-10-12",
+      "calmar": -0.081299,
+      "peak_gross": 1.007124
+     }
+    },
+    "ML direction + size, logistic": {
+     "sharpe": -0.76448,
+     "sharpe_to_2021": -0.76448,
+     "sharpe_after_2021": null,
+     "vol": 0.009154,
+     "spy_beta": 0.007253,
+     "dd10": {
+      "k": 1.31782,
+      "excess": -0.009348,
+      "worst": -0.1,
+      "from": "2009-06-18",
+      "to": "2020-03-18",
+      "calmar": 0.011056,
+      "peak_gross": 0.650069
+     },
+     "vol10": {
+      "k": 10.924592,
+      "excess": -0.079104,
+      "worst": -0.77887,
+      "from": "2006-08-14",
+      "to": "2020-03-18",
+      "calmar": -0.088141,
+      "peak_gross": 5.389001
+     }
+    },
+    "ML direction + size, trees": {
+     "sharpe": -0.41517,
+     "sharpe_to_2021": -0.41517,
+     "sharpe_after_2021": null,
+     "vol": 0.031414,
+     "spy_beta": 0.055118,
+     "dd10": {
+      "k": 0.715559,
+      "excess": -0.009639,
+      "worst": -0.1,
+      "from": "2011-10-28",
+      "to": "2020-03-23",
+      "calmar": 0.008143,
+      "peak_gross": 0.505337
+     },
+     "vol10": {
+      "k": 3.183264,
+      "excess": -0.046003,
+      "worst": -0.531803,
+      "from": "2006-07-17",
+      "to": "2020-03-23",
+      "calmar": -0.066847,
+      "peak_gross": 2.248064
+     }
+    }
+   },
+   "days": {
+    "from": "2006-01-04",
+    "to": "2021-12-31",
+    "n": 4027
+   },
+   "60/40": {
+    "sharpe": 0.732443,
+    "sharpe_to_2021": 0.732443,
+    "sharpe_after_2021": null,
+    "vol": 0.107024,
+    "spy_beta": 0.528967,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.023611,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.340642,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.934368,
+     "excess": 0.071352,
+     "worst": -0.306586,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.266829,
+     "peak_gross": 0.934368
+    }
+   },
+   "SPY": {
+    "sharpe": 0.565562,
+    "sharpe_to_2021": 0.565562,
+    "sharpe_after_2021": null,
+    "vol": 0.197174,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.018877,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.293306,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.507165,
+     "excess": 0.053455,
+     "worst": -0.309846,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.206259,
+     "peak_gross": 0.507165
+    }
+   }
+  }
+ ],
+ "base_book_beside_the_60_40": {
+  "sharpe_gap": -0.081017,
+  "sharpe_gap_95pct_interval": [
+   -0.529903,
+   0.357288
+  ],
+  "correlation_daily": 0.25019,
+  "correlation_monthly": 0.381061,
+  "sized_to_a_10pct_worst_fall": {
+   "book": {
+    "return 2008-05-19 to 2009-03-09": -0.010908,
+    "return 2022": 0.005695,
+    "worst fall up to 2020-03-06": -0.040253,
+    "worst fall from 2020-08": -0.032044
+   },
+   "60/40": {
+    "return 2008-05-19 to 2009-03-09": -0.1,
+    "return 2022": -0.037498,
+    "worst fall up to 2020-03-06": -0.1,
+    "worst fall from 2020-08": -0.060201
+   }
+  }
+ },
+ "recorded_tests": [
+  {
+   "id": "tsmom_12_1_track_a",
+   "hash": "f2314dd5",
+   "days": {
+    "from": "2005-01-05",
+    "to": "2025-04-24",
+    "n": 5108
+   },
+   "60/40": {
+    "sharpe": 0.574264,
+    "sharpe_to_2021": 0.721207,
+    "sharpe_after_2021": -0.071906,
+    "vol": 0.107964,
+    "spy_beta": 0.543322,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.018617,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.35061,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.92623,
+     "excess": 0.054702,
+     "worst": -0.304131,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.233932,
+     "peak_gross": 0.92623
+    }
+   },
+   "SPY": {
+    "sharpe": 0.500085,
+    "sharpe_to_2021": 0.560995,
+    "sharpe_after_2021": 0.182211,
+    "vol": 0.192565,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.016324,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.327675,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.519305,
+     "excess": 0.046788,
+     "worst": -0.316745,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.199631,
+     "peak_gross": 0.519305
+    }
+   },
+   "made": "2026-10-24",
+   "it": {
+    "sharpe": 0.166511,
+    "sharpe_to_2021": 0.096028,
+    "sharpe_after_2021": 0.573481,
+    "vol": 0.091408,
+    "spy_beta": 0.004283,
+    "dd10": {
+     "k": 0.294808,
+     "excess": 0.0042,
+     "worst": -0.1,
+     "from": "2008-07-11",
+     "to": "2010-02-08",
+     "calmar": 0.206437,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.093995,
+     "excess": 0.011898,
+     "worst": -0.345845,
+     "from": "2008-07-11",
+     "to": "2010-02-08",
+     "calmar": 0.08195,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "ewmac_multi_track_a",
+   "hash": "95a8b25d",
+   "days": {
+    "from": "2005-01-05",
+    "to": "2025-04-24",
+    "n": 5108
+   },
+   "60/40": {
+    "sharpe": 0.574264,
+    "sharpe_to_2021": 0.721207,
+    "sharpe_after_2021": -0.071906,
+    "vol": 0.107964,
+    "spy_beta": 0.543322,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.018617,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.35061,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.92623,
+     "excess": 0.054702,
+     "worst": -0.304131,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.233932,
+     "peak_gross": 0.92623
+    }
+   },
+   "SPY": {
+    "sharpe": 0.500085,
+    "sharpe_to_2021": 0.560995,
+    "sharpe_after_2021": 0.182211,
+    "vol": 0.192565,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.016324,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.327675,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.519305,
+     "excess": 0.046788,
+     "worst": -0.316745,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.199631,
+     "peak_gross": 0.519305
+    }
+   },
+   "made": "2026-10-24",
+   "it": {
+    "sharpe": 0.206302,
+    "sharpe_to_2021": 0.279827,
+    "sharpe_after_2021": -0.238409,
+    "vol": 0.099834,
+    "spy_beta": -0.07155,
+    "dd10": {
+     "k": 0.411009,
+     "excess": 0.007778,
+     "worst": -0.1,
+     "from": "2009-03-09",
+     "to": "2010-08-12",
+     "calmar": 0.242222,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.001662,
+     "excess": 0.016014,
+     "worst": -0.232779,
+     "from": "2009-03-09",
+     "to": "2010-08-12",
+     "calmar": 0.139434,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "breakout_multi_track_a",
+   "hash": "8ac04a8d",
+   "days": {
+    "from": "2005-01-05",
+    "to": "2025-04-24",
+    "n": 5108
+   },
+   "60/40": {
+    "sharpe": 0.574264,
+    "sharpe_to_2021": 0.721207,
+    "sharpe_after_2021": -0.071906,
+    "vol": 0.107964,
+    "spy_beta": 0.543322,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.018617,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.35061,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.92623,
+     "excess": 0.054702,
+     "worst": -0.304131,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.233932,
+     "peak_gross": 0.92623
+    }
+   },
+   "SPY": {
+    "sharpe": 0.500085,
+    "sharpe_to_2021": 0.560995,
+    "sharpe_after_2021": 0.182211,
+    "vol": 0.192565,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.016324,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.327675,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.519305,
+     "excess": 0.046788,
+     "worst": -0.316745,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.199631,
+     "peak_gross": 0.519305
+    }
+   },
+   "made": "2026-10-24",
+   "it": {
+    "sharpe": 0.238862,
+    "sharpe_to_2021": 0.342163,
+    "sharpe_after_2021": -0.390794,
+    "vol": 0.100892,
+    "spy_beta": -0.057938,
+    "dd10": {
+     "k": 0.412033,
+     "excess": 0.009256,
+     "worst": -0.1,
+     "from": "2009-02-20",
+     "to": "2012-11-19",
+     "calmar": 0.257002,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.991162,
+     "excess": 0.019378,
+     "worst": -0.237428,
+     "from": "2009-02-20",
+     "to": "2012-11-19",
+     "calmar": 0.150875,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "trend_saturation_track_a_idea040",
+   "hash": "7287dfd4",
+   "days": {
+    "from": "2005-01-05",
+    "to": "2025-05-06",
+    "n": 5116
+   },
+   "60/40": {
+    "sharpe": 0.579532,
+    "sharpe_to_2021": 0.721207,
+    "sharpe_after_2021": -0.039611,
+    "vol": 0.107911,
+    "spy_beta": 0.543308,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.018786,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.352709,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.926692,
+     "excess": 0.055269,
+     "worst": -0.30427,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.235821,
+     "peak_gross": 0.926692
+    }
+   },
+   "SPY": {
+    "sharpe": 0.504871,
+    "sharpe_to_2021": 0.560995,
+    "sharpe_after_2021": 0.213911,
+    "vol": 0.192471,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.016479,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.329641,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.519559,
+     "excess": 0.047299,
+     "worst": -0.316888,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.201282,
+     "peak_gross": 0.519559
+    }
+   },
+   "made": "2026-11-06",
+   "it": {
+    "sharpe": -0.229005,
+    "sharpe_to_2021": -0.300038,
+    "sharpe_after_2021": 0.192451,
+    "vol": 0.103033,
+    "spy_beta": 0.093478,
+    "dd10": {
+     "k": 0.275823,
+     "excess": -0.007002,
+     "worst": -0.1,
+     "from": "2008-08-06",
+     "to": "2016-02-11",
+     "calmar": 0.094831,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.970558,
+     "excess": -0.027976,
+     "worst": -0.484368,
+     "from": "2007-10-09",
+     "to": "2022-10-13",
+     "calmar": -0.023723,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "stock_bond_corr_regime_idea001",
+   "hash": "def9b106",
+   "days": {
+    "from": "2003-01-06",
+    "to": "2025-04-25",
+    "n": 5613
+   },
+   "60/40": {
+    "sharpe": 0.622273,
+    "sharpe_to_2021": 0.763996,
+    "sharpe_after_2021": -0.057749,
+    "vol": 0.105946,
+    "spy_beta": 0.544218,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.019855,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.359059,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.943879,
+     "excess": 0.059832,
+     "worst": -0.309448,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.24522,
+     "peak_gross": 0.943879
+    }
+   },
+   "SPY": {
+    "sharpe": 0.536866,
+    "sharpe_to_2021": 0.597357,
+    "sharpe_after_2021": 0.193296,
+    "vol": 0.188388,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017197,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.332474,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.530818,
+     "excess": 0.050686,
+     "worst": -0.323242,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.206459,
+     "peak_gross": 0.530818
+    }
+   },
+   "made": "2026-10-26",
+   "it": {
+    "sharpe": -0.211344,
+    "sharpe_to_2021": -0.139478,
+    "sharpe_after_2021": -0.63558,
+    "vol": 0.075251,
+    "spy_beta": -0.074304,
+    "dd10": {
+     "k": 0.252997,
+     "excess": -0.004263,
+     "worst": -0.1,
+     "from": "2020-04-27",
+     "to": "2022-06-13",
+     "calmar": 0.117881,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.328887,
+     "excess": -0.026199,
+     "worst": -0.439677,
+     "from": "2020-04-27",
+     "to": "2022-06-13",
+     "calmar": -0.023081,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "stock_bond_hmm_regime_idea001",
+   "hash": "db0b9ffb",
+   "days": {
+    "from": "2003-01-06",
+    "to": "2025-04-25",
+    "n": 5613
+   },
+   "60/40": {
+    "sharpe": 0.622273,
+    "sharpe_to_2021": 0.763996,
+    "sharpe_after_2021": -0.057749,
+    "vol": 0.105946,
+    "spy_beta": 0.544218,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.019855,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.359059,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.943879,
+     "excess": 0.059832,
+     "worst": -0.309448,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.24522,
+     "peak_gross": 0.943879
+    }
+   },
+   "SPY": {
+    "sharpe": 0.536866,
+    "sharpe_to_2021": 0.597357,
+    "sharpe_after_2021": 0.193296,
+    "vol": 0.188388,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017197,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.332474,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.530818,
+     "excess": 0.050686,
+     "worst": -0.323242,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.206459,
+     "peak_gross": 0.530818
+    }
+   },
+   "made": "2026-10-26",
+   "it": {
+    "sharpe": -0.218463,
+    "sharpe_to_2021": -0.078809,
+    "sharpe_after_2021": -1.00972,
+    "vol": 0.072603,
+    "spy_beta": -0.072698,
+    "dd10": {
+     "k": 0.230438,
+     "excess": -0.003848,
+     "worst": -0.1,
+     "from": "2008-12-26",
+     "to": "2011-04-11",
+     "calmar": 0.122027,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.377355,
+     "excess": -0.026902,
+     "worst": -0.484374,
+     "from": "2008-12-26",
+     "to": "2011-04-11",
+     "calmar": -0.022403,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "duration_carry_ts_idea049",
+   "hash": "ac9aa969",
+   "days": {
+    "from": "2003-01-06",
+    "to": "2025-04-28",
+    "n": 5614
+   },
+   "60/40": {
+    "sharpe": 0.622924,
+    "sharpe_to_2021": 0.763996,
+    "sharpe_after_2021": -0.053557,
+    "vol": 0.105937,
+    "spy_beta": 0.544218,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.019875,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.359306,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.943959,
+     "excess": 0.059902,
+     "worst": -0.309472,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.245444,
+     "peak_gross": 0.943959
+    }
+   },
+   "SPY": {
+    "sharpe": 0.536869,
+    "sharpe_to_2021": 0.597357,
+    "sharpe_after_2021": 0.193521,
+    "vol": 0.188372,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017195,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.332508,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.530866,
+     "excess": 0.050686,
+     "worst": -0.323268,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.206459,
+     "peak_gross": 0.530866
+    }
+   },
+   "made": "2026-10-28",
+   "it": {
+    "sharpe": 0.326568,
+    "sharpe_to_2021": 0.455268,
+    "sharpe_after_2021": -0.533304,
+    "vol": 0.056983,
+    "spy_beta": -0.053839,
+    "dd10": {
+     "k": 0.565842,
+     "excess": 0.010221,
+     "worst": -0.1,
+     "from": "2020-08-06",
+     "to": "2022-10-21",
+     "calmar": 0.262765,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.754906,
+     "excess": 0.02849,
+     "worst": -0.303223,
+     "from": "2020-08-06",
+     "to": "2022-10-21",
+     "calmar": 0.146906,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "duration_carry_xs_idea049",
+   "hash": "7b57ae7e",
+   "days": {
+    "from": "2003-01-06",
+    "to": "2025-04-28",
+    "n": 5614
+   },
+   "60/40": {
+    "sharpe": 0.622924,
+    "sharpe_to_2021": 0.763996,
+    "sharpe_after_2021": -0.053557,
+    "vol": 0.105937,
+    "spy_beta": 0.544218,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.019875,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.359306,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.943959,
+     "excess": 0.059902,
+     "worst": -0.309472,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.245444,
+     "peak_gross": 0.943959
+    }
+   },
+   "SPY": {
+    "sharpe": 0.536869,
+    "sharpe_to_2021": 0.597357,
+    "sharpe_after_2021": 0.193521,
+    "vol": 0.188372,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017195,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.332508,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.530866,
+     "excess": 0.050686,
+     "worst": -0.323268,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.206459,
+     "peak_gross": 0.530866
+    }
+   },
+   "made": "2026-10-29",
+   "it": {
+    "sharpe": -0.289697,
+    "sharpe_to_2021": -0.340148,
+    "sharpe_after_2021": -0.067647,
+    "vol": 0.064424,
+    "spy_beta": 0.033813,
+    "dd10": {
+     "k": 0.284457,
+     "excess": -0.005549,
+     "worst": -0.1,
+     "from": "2010-04-06",
+     "to": "2016-07-11",
+     "calmar": 0.105063,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.55222,
+     "excess": -0.033933,
+     "worst": -0.46858,
+     "from": "2010-04-06",
+     "to": "2016-07-11",
+     "calmar": -0.038152,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "policy_path_zq_idea050",
+   "hash": "5baf309c",
+   "days": {
+    "from": "2010-06-03",
+    "to": "2025-04-29",
+    "n": 3750
+   },
+   "60/40": {
+    "sharpe": 0.811624,
+    "sharpe_to_2021": 1.144945,
+    "sharpe_after_2021": -0.041153,
+    "vol": 0.099192,
+    "spy_beta": 0.551088,
+    "dd10": {
+     "k": 0.475308,
+     "excess": 0.038344,
+     "worst": -0.1,
+     "from": "2021-12-27",
+     "to": "2022-10-14",
+     "calmar": 0.514317,
+     "peak_gross": 0.475308
+    },
+    "vol10": {
+     "k": 1.00815,
+     "excess": 0.080153,
+     "worst": -0.214581,
+     "from": "2021-12-27",
+     "to": "2022-10-14",
+     "calmar": 0.434527,
+     "peak_gross": 1.00815
+    }
+   },
+   "SPY": {
+    "sharpe": 0.743964,
+    "sharpe_to_2021": 0.919907,
+    "sharpe_after_2021": 0.203122,
+    "vol": 0.173535,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.272004,
+     "excess": 0.035036,
+     "worst": -0.1,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.481241,
+     "peak_gross": 0.272004
+    },
+    "vol10": {
+     "k": 0.576251,
+     "excess": 0.072782,
+     "worst": -0.204807,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.419273,
+     "peak_gross": 0.576251
+    }
+   },
+   "made": "2026-10-29",
+   "it": {
+    "sharpe": -0.124633,
+    "sharpe_to_2021": -0.203195,
+    "sharpe_after_2021": 0.086854,
+    "vol": 0.093353,
+    "spy_beta": 0.006315,
+    "dd10": {
+     "k": 0.203082,
+     "excess": -0.002572,
+     "worst": -0.1,
+     "from": "2011-02-09",
+     "to": "2016-07-06",
+     "calmar": 0.105159,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.071197,
+     "excess": -0.017535,
+     "worst": -0.447642,
+     "from": "2011-02-09",
+     "to": "2016-07-06",
+     "calmar": -0.009933,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "rebalance_flow_6040_idea006",
+   "hash": "aabd0650",
+   "days": {
+    "from": "2002-08-05",
+    "to": "2025-03-25",
+    "n": 5697
+   },
+   "60/40": {
+    "sharpe": 0.647556,
+    "sharpe_to_2021": 0.765513,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.105621,
+    "spy_beta": 0.542139,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020626,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.365475,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.94678,
+     "excess": 0.062546,
+     "worst": -0.310319,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.252859,
+     "peak_gross": 0.94678
+    }
+   },
+   "SPY": {
+    "sharpe": 0.554074,
+    "sharpe_to_2021": 0.595203,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.188542,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017782,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.337028,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.530386,
+     "excess": 0.052514,
+     "worst": -0.322999,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.211876,
+     "peak_gross": 0.530386
+    }
+   },
+   "made": "2026-11-03",
+   "it": {
+    "sharpe": -0.120982,
+    "sharpe_to_2021": -0.116762,
+    "sharpe_after_2021": -0.148009,
+    "vol": 0.059567,
+    "spy_beta": 0.005125,
+    "dd10": {
+     "k": 0.565555,
+     "excess": -0.004706,
+     "worst": -0.1,
+     "from": "2010-05-28",
+     "to": "2011-10-28",
+     "calmar": 0.112153,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.678773,
+     "excess": -0.017226,
+     "worst": -0.37961,
+     "from": "2010-05-28",
+     "to": "2022-07-29",
+     "calmar": -0.003437,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "bab_equity_xs_idea008",
+   "hash": "156a510d",
+   "days": {
+    "from": "2002-08-02",
+    "to": "2025-03-25",
+    "n": 5698
+   },
+   "60/40": {
+    "sharpe": 0.643087,
+    "sharpe_to_2021": 0.760187,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.105635,
+    "spy_beta": 0.542084,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020481,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.364028,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.946657,
+     "excess": 0.062064,
+     "worst": -0.310282,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.251336,
+     "peak_gross": 0.946657
+    }
+   },
+   "SPY": {
+    "sharpe": 0.548573,
+    "sharpe_to_2021": 0.588852,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.188587,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017602,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.335237,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.53026,
+     "excess": 0.051927,
+     "worst": -0.322928,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.210104,
+     "peak_gross": 0.53026
+    }
+   },
+   "made": "2026-11-03",
+   "it": {
+    "sharpe": -0.254299,
+    "sharpe_to_2021": -0.325384,
+    "sharpe_after_2021": 0.152215,
+    "vol": 0.067613,
+    "spy_beta": -0.055043,
+    "dd10": {
+     "k": 0.302581,
+     "excess": -0.005483,
+     "worst": -0.1,
+     "from": "2008-10-24",
+     "to": "2012-12-31",
+     "calmar": 0.104383,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.478995,
+     "excess": -0.03046,
+     "worst": -0.512073,
+     "from": "2006-06-13",
+     "to": "2021-03-15",
+     "calmar": -0.028391,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "issuance_mix_xs_idea005",
+   "hash": "992ae1de",
+   "days": {
+    "from": "2003-01-06",
+    "to": "2025-03-25",
+    "n": 5591
+   },
+   "60/40": {
+    "sharpe": 0.642693,
+    "sharpe_to_2021": 0.763996,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.104548,
+    "spy_beta": 0.543409,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020262,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.362079,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.956498,
+     "excess": 0.062022,
+     "worst": -0.313232,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.248917,
+     "peak_gross": 0.956498
+    }
+   },
+   "SPY": {
+    "sharpe": 0.554682,
+    "sharpe_to_2021": 0.597357,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.186035,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017571,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.335169,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.537532,
+     "excess": 0.05258,
+     "worst": -0.327011,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.209553,
+     "peak_gross": 0.537532
+    }
+   },
+   "made": "2026-11-04",
+   "it": {
+    "sharpe": -0.162719,
+    "sharpe_to_2021": -0.253843,
+    "sharpe_after_2021": 0.286769,
+    "vol": 0.042568,
+    "spy_beta": 0.008263,
+    "dd10": {
+     "k": 0.512325,
+     "excess": -0.00384,
+     "worst": -0.1,
+     "from": "2009-06-11",
+     "to": "2015-01-30",
+     "calmar": 0.121065,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 2.34921,
+     "excess": -0.021388,
+     "worst": -0.423745,
+     "from": "2009-06-11",
+     "to": "2022-10-24",
+     "calmar": -0.012842,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "reserve_drain_idea016",
+   "hash": "26053300",
+   "days": {
+    "from": "2005-01-05",
+    "to": "2025-03-25",
+    "n": 5087
+   },
+   "60/40": {
+    "sharpe": 0.597796,
+    "sharpe_to_2021": 0.721207,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.106461,
+    "spy_beta": 0.542459,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.019142,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.354781,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.939307,
+     "excess": 0.057217,
+     "worst": -0.308073,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.238751,
+     "peak_gross": 0.939307
+    }
+   },
+   "SPY": {
+    "sharpe": 0.520226,
+    "sharpe_to_2021": 0.560995,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.190039,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.01679,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.331252,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.526208,
+     "excess": 0.048924,
+     "worst": -0.320645,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.203527,
+     "peak_gross": 0.526208
+    }
+   },
+   "made": "2026-11-06",
+   "it": {
+    "sharpe": 0.07845,
+    "sharpe_to_2021": 0.042252,
+    "sharpe_after_2021": 0.272315,
+    "vol": 0.128167,
+    "spy_beta": 0.054697,
+    "dd10": {
+     "k": 0.249244,
+     "excess": 0.002031,
+     "worst": -0.1,
+     "from": "2008-03-17",
+     "to": "2009-03-09",
+     "calmar": 0.18367,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.780229,
+     "excess": 0.002901,
+     "worst": -0.409118,
+     "from": "2006-06-14",
+     "to": "2009-03-09",
+     "calmar": 0.047021,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "dollar_trend_idea051",
+   "hash": "7c5b5f79",
+   "days": {
+    "from": "2006-01-05",
+    "to": "2025-03-25",
+    "n": 4835
+   },
+   "60/40": {
+    "sharpe": 0.6013,
+    "sharpe_to_2021": 0.730561,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.108205,
+    "spy_beta": 0.54173,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.019553,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.350729,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.924175,
+     "excess": 0.057547,
+     "worst": -0.30351,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.240742,
+     "peak_gross": 0.924175
+    }
+   },
+   "SPY": {
+    "sharpe": 0.521397,
+    "sharpe_to_2021": 0.564189,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.193487,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017113,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.326332,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.516831,
+     "excess": 0.04901,
+     "worst": -0.315343,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.204635,
+     "peak_gross": 0.516831
+    }
+   },
+   "made": "2026-11-09",
+   "it": {
+    "sharpe": 0.266867,
+    "sharpe_to_2021": 0.240232,
+    "sharpe_after_2021": 0.423314,
+    "vol": 0.158469,
+    "spy_beta": -0.193715,
+    "dd10": {
+     "k": 0.317668,
+     "excess": 0.012433,
+     "worst": -0.1,
+     "from": "2020-03-19",
+     "to": "2020-07-14",
+     "calmar": 0.279528,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.631037,
+     "excess": 0.022275,
+     "worst": -0.191216,
+     "from": "2020-03-19",
+     "to": "2020-07-14",
+     "calmar": 0.197655,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "vol_spike_idea052",
+   "hash": "c99db7a6",
+   "days": {
+    "from": "2004-01-06",
+    "to": "2025-03-25",
+    "n": 5339
+   },
+   "60/40": {
+    "sharpe": 0.60073,
+    "sharpe_to_2021": 0.7198,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.105049,
+    "spy_beta": 0.543267,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.018987,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.352093,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.951938,
+     "excess": 0.057525,
+     "worst": -0.311866,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.236472,
+     "peak_gross": 0.951938
+    }
+   },
+   "SPY": {
+    "sharpe": 0.52035,
+    "sharpe_to_2021": 0.559475,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.187075,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.016536,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.327585,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.534544,
+     "excess": 0.048932,
+     "worst": -0.325335,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.200268,
+     "peak_gross": 0.534544
+    }
+   },
+   "made": "2026-11-09",
+   "it": {
+    "sharpe": 0.088392,
+    "sharpe_to_2021": 0.13198,
+    "sharpe_after_2021": -0.196931,
+    "vol": 0.199286,
+    "spy_beta": 0.220757,
+    "dd10": {
+     "k": 0.149217,
+     "excess": 0.002224,
+     "worst": -0.1,
+     "from": "2008-09-19",
+     "to": "2011-10-04",
+     "calmar": 0.184466,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.501792,
+     "excess": 0.003906,
+     "worst": -0.325176,
+     "from": "2008-09-19",
+     "to": "2011-10-04",
+     "calmar": 0.061899,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "commodity_carry_xs_idea053",
+   "hash": "b2237c67",
+   "days": {
+    "from": "2010-07-06",
+    "to": "2025-03-25",
+    "n": 3704
+   },
+   "60/40": {
+    "sharpe": 0.873519,
+    "sharpe_to_2021": 1.184082,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.096778,
+    "spy_beta": 0.550538,
+    "dd10": {
+     "k": 0.475308,
+     "excess": 0.040411,
+     "worst": -0.1,
+     "from": "2021-12-27",
+     "to": "2022-10-14",
+     "calmar": 0.53379,
+     "peak_gross": 0.475308
+    },
+    "vol10": {
+     "k": 1.03329,
+     "excess": 0.086924,
+     "worst": -0.219718,
+     "from": "2021-12-27",
+     "to": "2022-10-14",
+     "calmar": 0.45464,
+     "peak_gross": 1.03329
+    }
+   },
+   "SPY": {
+    "sharpe": 0.812741,
+    "sharpe_to_2021": 0.966206,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.169187,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.272004,
+     "excess": 0.037486,
+     "worst": -0.1,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.504545,
+     "peak_gross": 0.272004
+    },
+    "vol10": {
+     "k": 0.591063,
+     "excess": 0.08026,
+     "worst": -0.209698,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.444583,
+     "peak_gross": 0.591063
+    }
+   },
+   "made": "2026-11-09",
+   "it": {
+    "sharpe": 0.209397,
+    "sharpe_to_2021": 0.149649,
+    "sharpe_after_2021": 0.364593,
+    "vol": 0.231439,
+    "spy_beta": 0.00826,
+    "dd10": {
+     "k": 0.144075,
+     "excess": 0.006531,
+     "worst": -0.1,
+     "from": "2012-04-20",
+     "to": "2014-11-20",
+     "calmar": 0.194986,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.432079,
+     "excess": 0.016275,
+     "worst": -0.32019,
+     "from": "2012-04-20",
+     "to": "2020-03-16",
+     "calmar": 0.091331,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "oil_shock_idea054",
+   "hash": "667a0b74",
+   "days": {
+    "from": "2006-06-05",
+    "to": "2025-03-25",
+    "n": 4732
+   },
+   "60/40": {
+    "sharpe": 0.617853,
+    "sharpe_to_2021": 0.753025,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.10893,
+    "spy_beta": 0.541238,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020231,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.350945,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.918025,
+     "excess": 0.059286,
+     "worst": -0.301649,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.245816,
+     "peak_gross": 0.918025
+    }
+   },
+   "SPY": {
+    "sharpe": 0.528389,
+    "sharpe_to_2021": 0.573259,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.194982,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017472,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.323355,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.512867,
+     "excess": 0.049722,
+     "worst": -0.313092,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.206285,
+     "peak_gross": 0.512867
+    }
+   },
+   "made": "2026-11-09",
+   "it": {
+    "sharpe": -0.071803,
+    "sharpe_to_2021": -0.121683,
+    "sharpe_after_2021": 0.217114,
+    "vol": 0.178072,
+    "spy_beta": 0.167581,
+    "dd10": {
+     "k": 0.14864,
+     "excess": -0.002282,
+     "worst": -0.1,
+     "from": "2008-08-06",
+     "to": "2016-02-11",
+     "calmar": 0.125819,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.561569,
+     "excess": -0.012296,
+     "worst": -0.382767,
+     "from": "2008-01-23",
+     "to": "2016-02-11",
+     "calmar": 0.006709,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "credit_equity_wedge_idea017",
+   "hash": "6b4613fc",
+   "days": {
+    "from": "2002-08-02",
+    "to": "2025-03-25",
+    "n": 5698
+   },
+   "60/40": {
+    "sharpe": 0.643087,
+    "sharpe_to_2021": 0.760187,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.105635,
+    "spy_beta": 0.542084,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020481,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.364028,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.946657,
+     "excess": 0.062064,
+     "worst": -0.310282,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.251336,
+     "peak_gross": 0.946657
+    }
+   },
+   "SPY": {
+    "sharpe": 0.548573,
+    "sharpe_to_2021": 0.588852,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.188587,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017602,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.335237,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.53026,
+     "excess": 0.051927,
+     "worst": -0.322928,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.210104,
+     "peak_gross": 0.53026
+    }
+   },
+   "made": "2026-11-09",
+   "it": {
+    "sharpe": -0.02927,
+    "sharpe_to_2021": -0.082302,
+    "sharpe_after_2021": 0.331181,
+    "vol": 0.07625,
+    "spy_beta": -0.063041,
+    "dd10": {
+     "k": 0.327343,
+     "excess": -0.001059,
+     "worst": -0.1,
+     "from": "2011-10-04",
+     "to": "2022-04-21",
+     "calmar": 0.148626,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.311483,
+     "excess": -0.008027,
+     "worst": -0.472354,
+     "from": "2009-03-09",
+     "to": "2022-04-21",
+     "calmar": 0.016713,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "oil_beta_diffusion_idea055",
+   "hash": "689f3581",
+   "days": {
+    "from": "2006-04-12",
+    "to": "2025-03-25",
+    "n": 4768
+   },
+   "60/40": {
+    "sharpe": 0.61302,
+    "sharpe_to_2021": 0.746184,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.108752,
+    "spy_beta": 0.541547,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020039,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.351487,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.919527,
+     "excess": 0.058781,
+     "worst": -0.302104,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.244588,
+     "peak_gross": 0.919527
+    }
+   },
+   "SPY": {
+    "sharpe": 0.524819,
+    "sharpe_to_2021": 0.568732,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.194546,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017315,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.324246,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.514018,
+     "excess": 0.049354,
+     "worst": -0.313746,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.205465,
+     "peak_gross": 0.514018
+    }
+   },
+   "made": "2026-11-10",
+   "it": {
+    "sharpe": -0.253467,
+    "sharpe_to_2021": -0.364311,
+    "sharpe_after_2021": 0.424963,
+    "vol": 0.055858,
+    "spy_beta": -0.005795,
+    "dd10": {
+     "k": 0.315014,
+     "excess": -0.004674,
+     "worst": -0.1,
+     "from": "2008-10-27",
+     "to": "2013-08-28",
+     "calmar": 0.104355,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.790244,
+     "excess": -0.030352,
+     "worst": -0.574013,
+     "from": "2007-12-21",
+     "to": "2021-08-30",
+     "calmar": -0.026553,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "seasonality_xs_idea056",
+   "hash": "9a7add10",
+   "days": {
+    "from": "2002-08-02",
+    "to": "2025-03-25",
+    "n": 5698
+   },
+   "60/40": {
+    "sharpe": 0.643087,
+    "sharpe_to_2021": 0.760187,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.105635,
+    "spy_beta": 0.542084,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020481,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.364028,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.946657,
+     "excess": 0.062064,
+     "worst": -0.310282,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.251336,
+     "peak_gross": 0.946657
+    }
+   },
+   "SPY": {
+    "sharpe": 0.548573,
+    "sharpe_to_2021": 0.588852,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.188587,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017602,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.335237,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.53026,
+     "excess": 0.051927,
+     "worst": -0.322928,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.210104,
+     "peak_gross": 0.53026
+    }
+   },
+   "made": "2026-11-10",
+   "it": {
+    "sharpe": -0.275415,
+    "sharpe_to_2021": -0.23777,
+    "sharpe_after_2021": -0.587361,
+    "vol": 0.062385,
+    "spy_beta": 0.012544,
+    "dd10": {
+     "k": 0.431232,
+     "excess": -0.007864,
+     "worst": -0.1,
+     "from": "2008-06-04",
+     "to": "2015-03-13",
+     "calmar": 0.080575,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.602956,
+     "excess": -0.032531,
+     "worst": -0.391646,
+     "from": "2006-11-21",
+     "to": "2023-03-17",
+     "calmar": -0.042409,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "lt_reversal_country_idea062",
+   "hash": "f656fc18",
+   "days": {
+    "from": "2002-08-02",
+    "to": "2025-03-25",
+    "n": 5698
+   },
+   "60/40": {
+    "sharpe": 0.643087,
+    "sharpe_to_2021": 0.760187,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.105635,
+    "spy_beta": 0.542084,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020481,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.364028,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.946657,
+     "excess": 0.062064,
+     "worst": -0.310282,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.251336,
+     "peak_gross": 0.946657
+    }
+   },
+   "SPY": {
+    "sharpe": 0.548573,
+    "sharpe_to_2021": 0.588852,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.188587,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.017602,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.335237,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.53026,
+     "excess": 0.051927,
+     "worst": -0.322928,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.210104,
+     "peak_gross": 0.53026
+    }
+   },
+   "made": "2026-11-19",
+   "it": {
+    "sharpe": -0.376607,
+    "sharpe_to_2021": -0.496185,
+    "sharpe_after_2021": 0.644545,
+    "vol": 0.070211,
+    "spy_beta": -0.021542,
+    "dd10": {
+     "k": 0.30716,
+     "excess": -0.008452,
+     "worst": -0.1,
+     "from": "2008-10-08",
+     "to": "2010-10-15",
+     "calmar": 0.074698,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.424279,
+     "excess": -0.042438,
+     "worst": -0.618991,
+     "from": "2002-09-24",
+     "to": "2016-01-21",
+     "calmar": -0.042839,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "auction_cycle_ts_idea074_rs3",
+   "hash": "8d054bd3",
+   "days": {
+    "from": "2002-08-02",
+    "to": "2025-09-30",
+    "n": 5828
+   },
+   "60/40": {
+    "sharpe": 0.661277,
+    "sharpe_to_2021": 0.760187,
+    "sharpe_after_2021": 0.20699,
+    "vol": 0.106408,
+    "spy_beta": 0.543232,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.021246,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.377537,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.939775,
+     "excess": 0.064064,
+     "worst": -0.308214,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.261415,
+     "peak_gross": 0.939775
+    }
+   },
+   "SPY": {
+    "sharpe": 0.566179,
+    "sharpe_to_2021": 0.588852,
+    "sharpe_after_2021": 0.443272,
+    "vol": 0.189672,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.018303,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.348103,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.527226,
+     "excess": 0.053841,
+     "worst": -0.321219,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.219004,
+     "peak_gross": 0.527226
+    }
+   },
+   "made": "2026-12-08",
+   "it": {
+    "sharpe": 0.187091,
+    "sharpe_to_2021": 0.348267,
+    "sharpe_after_2021": -0.431535,
+    "vol": 0.052289,
+    "spy_beta": -0.010264,
+    "dd10": {
+     "k": 0.512647,
+     "excess": 0.004744,
+     "worst": -0.1,
+     "from": "2020-04-20",
+     "to": "2023-11-13",
+     "calmar": 0.212518,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.912443,
+     "excess": 0.014048,
+     "worst": -0.444015,
+     "from": "2020-04-20",
+     "to": "2023-11-13",
+     "calmar": 0.068816,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "cond_trend_gate_equity_rp",
+   "hash": "1466c375",
+   "days": {
+    "from": "2004-07-01",
+    "to": "2025-04-24",
+    "n": 5238
+   },
+   "60/40": {
+    "sharpe": 0.581864,
+    "sharpe_to_2021": 0.727713,
+    "sharpe_after_2021": -0.071906,
+    "vol": 0.107068,
+    "spy_beta": 0.543326,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.01872,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.351934,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.933987,
+     "excess": 0.055518,
+     "worst": -0.306471,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.234903,
+     "peak_gross": 0.933987
+    }
+   },
+   "SPY": {
+    "sharpe": 0.502659,
+    "sharpe_to_2021": 0.562864,
+    "sharpe_after_2021": 0.182211,
+    "vol": 0.190904,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.016274,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.327472,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.523823,
+     "excess": 0.047063,
+     "worst": -0.319299,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.198988,
+     "peak_gross": 0.523823
+    }
+   },
+   "made": "2026-10-24",
+   "it": {
+    "sharpe": 0.262242,
+    "sharpe_to_2021": 0.298708,
+    "sharpe_after_2021": 0.036496,
+    "vol": 0.045478,
+    "spy_beta": 0.117608,
+    "dd10": {
+     "k": 0.992982,
+     "excess": 0.011058,
+     "worst": -0.1,
+     "from": "2018-01-26",
+     "to": "2020-03-23",
+     "calmar": 0.275314,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 2.198863,
+     "excess": 0.021779,
+     "worst": -0.254949,
+     "from": "2018-01-26",
+     "to": "2020-03-23",
+     "calmar": 0.150041,
+     "peak_gross": NaN
+    }
+   },
+   "ungated": {
+    "sharpe": 0.270097,
+    "sharpe_to_2021": 0.321904,
+    "sharpe_after_2021": -0.000908,
+    "vol": 0.11205,
+    "spy_beta": 0.519807,
+    "dd10": {
+     "k": 0.347625,
+     "excess": 0.00997,
+     "worst": -0.1,
+     "from": "2020-01-17",
+     "to": "2020-03-23",
+     "calmar": 0.264432,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.892456,
+     "excess": 0.022603,
+     "worst": -0.244935,
+     "from": "2020-01-17",
+     "to": "2020-03-23",
+     "calmar": 0.159538,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "cond_vix_term_gate_equity_rp",
+   "hash": "75f68e9a",
+   "days": {
+    "from": "2008-01-02",
+    "to": "2025-04-25",
+    "n": 4357
+   },
+   "60/40": {
+    "sharpe": 0.59048,
+    "sharpe_to_2021": 0.759243,
+    "sharpe_after_2021": -0.057749,
+    "vol": 0.113079,
+    "spy_beta": 0.542568,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.019969,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.321308,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.884334,
+     "excess": 0.056203,
+     "worst": -0.285468,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.239486,
+     "peak_gross": 0.884334
+    }
+   },
+   "SPY": {
+    "sharpe": 0.514165,
+    "sharpe_to_2021": 0.58476,
+    "sharpe_after_2021": 0.193296,
+    "vol": 0.2021,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171488,
+     "excess": 0.017579,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.297407,
+     "peak_gross": 0.171488
+    },
+    "vol10": {
+     "k": 0.494805,
+     "excess": 0.048084,
+     "worst": -0.284424,
+     "from": "2008-01-02",
+     "to": "2009-03-09",
+     "calmar": 0.211817,
+     "peak_gross": 0.494805
+    }
+   },
+   "made": "2026-10-25",
+   "it": {
+    "sharpe": 0.270847,
+    "sharpe_to_2021": 0.346432,
+    "sharpe_after_2021": 0.003501,
+    "vol": 0.099266,
+    "spy_beta": 0.368015,
+    "dd10": {
+     "k": 0.562888,
+     "excess": 0.01383,
+     "worst": -0.1,
+     "from": "2021-11-08",
+     "to": "2022-10-14",
+     "calmar": 0.259919,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 1.007395,
+     "excess": 0.022593,
+     "worst": -0.182303,
+     "from": "2021-11-08",
+     "to": "2022-10-14",
+     "calmar": 0.190645,
+     "peak_gross": NaN
+    }
+   },
+   "ungated": {
+    "sharpe": 0.183347,
+    "sharpe_to_2021": 0.228377,
+    "sharpe_after_2021": -0.005888,
+    "vol": 0.11268,
+    "spy_beta": 0.496435,
+    "dd10": {
+     "k": 0.346919,
+     "excess": 0.006501,
+     "worst": -0.1,
+     "from": "2020-01-17",
+     "to": "2020-03-23",
+     "calmar": 0.186628,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.88747,
+     "excess": 0.01357,
+     "worst": -0.244102,
+     "from": "2020-01-17",
+     "to": "2020-03-23",
+     "calmar": 0.105415,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "cond_rv_stress_gate_equity_rp",
+   "hash": "c761ce2f",
+   "days": {
+    "from": "2008-03-03",
+    "to": "2025-04-25",
+    "n": 4316
+   },
+   "60/40": {
+    "sharpe": 0.614702,
+    "sharpe_to_2021": 0.791711,
+    "sharpe_after_2021": -0.057749,
+    "vol": 0.113163,
+    "spy_beta": 0.543155,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.020833,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.328729,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.883679,
+     "excess": 0.058786,
+     "worst": -0.285275,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.248272,
+     "peak_gross": 0.883679
+    }
+   },
+   "SPY": {
+    "sharpe": 0.544891,
+    "sharpe_to_2021": 0.623156,
+    "sharpe_after_2021": 0.193296,
+    "vol": 0.202075,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171488,
+     "excess": 0.018671,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.307107,
+     "peak_gross": 0.171488
+    },
+    "vol10": {
+     "k": 0.494867,
+     "excess": 0.051339,
+     "worst": -0.282437,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.224401,
+     "peak_gross": 0.494867
+    }
+   },
+   "made": "2026-10-25",
+   "it": {
+    "sharpe": 0.222182,
+    "sharpe_to_2021": 0.280017,
+    "sharpe_after_2021": -0.007204,
+    "vol": 0.108516,
+    "spy_beta": 0.434616,
+    "dd10": {
+     "k": 0.346649,
+     "excess": 0.007771,
+     "worst": -0.1,
+     "from": "2020-01-17",
+     "to": "2020-03-23",
+     "calmar": 0.198104,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.921521,
+     "excess": 0.017554,
+     "worst": -0.252797,
+     "from": "2020-01-17",
+     "to": "2020-03-23",
+     "calmar": 0.117066,
+     "peak_gross": NaN
+    }
+   },
+   "ungated": {
+    "sharpe": 0.209964,
+    "sharpe_to_2021": 0.25724,
+    "sharpe_after_2021": 0.012512,
+    "vol": 0.112739,
+    "spy_beta": 0.497407,
+    "dd10": {
+     "k": 0.346821,
+     "excess": 0.007562,
+     "worst": -0.1,
+     "from": "2020-01-17",
+     "to": "2020-03-23",
+     "calmar": 0.196014,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.887004,
+     "excess": 0.016301,
+     "worst": -0.244066,
+     "from": "2020-01-17",
+     "to": "2020-03-23",
+     "calmar": 0.11612,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "cond_sbcorr_gate_6040_bond_leg",
+   "hash": "a03fd002",
+   "days": {
+    "from": "2003-08-01",
+    "to": "2025-04-25",
+    "n": 5469
+   },
+   "60/40": {
+    "sharpe": 0.614745,
+    "sharpe_to_2021": 0.759467,
+    "sharpe_after_2021": -0.057749,
+    "vol": 0.105907,
+    "spy_beta": 0.544133,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.019602,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.357933,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.944228,
+     "excess": 0.059031,
+     "worst": -0.309552,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.243004,
+     "peak_gross": 0.944228
+    }
+   },
+   "SPY": {
+    "sharpe": 0.527637,
+    "sharpe_to_2021": 0.588356,
+    "sharpe_after_2021": 0.193296,
+    "vol": 0.188328,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.016886,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.330779,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.530988,
+     "excess": 0.049709,
+     "worst": -0.323337,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.203812,
+     "peak_gross": 0.530988
+    }
+   },
+   "made": "2026-10-27",
+   "it": {
+    "sharpe": 0.600862,
+    "sharpe_to_2021": 0.73059,
+    "sharpe_after_2021": -0.045496,
+    "vol": 0.107277,
+    "spy_beta": 0.556179,
+    "dd10": {
+     "k": 0.313839,
+     "excess": 0.020178,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.363692,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.932166,
+     "excess": 0.057542,
+     "worst": -0.297374,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.24795,
+     "peak_gross": NaN
+    }
+   },
+   "ungated": {
+    "sharpe": 0.617534,
+    "sharpe_to_2021": 0.755882,
+    "sharpe_after_2021": -0.040298,
+    "vol": 0.108179,
+    "spy_beta": 0.557288,
+    "dd10": {
+     "k": 0.313374,
+     "excess": 0.0209,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.370918,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.924396,
+     "excess": 0.059334,
+     "worst": -0.295142,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.255896,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "cond_thresh_disp_gate_track_a_rp",
+   "hash": "2e0d5034",
+   "days": {
+    "from": "2012-03-01",
+    "to": "2025-03-25",
+    "n": 3286
+   },
+   "60/40": {
+    "sharpe": 0.777505,
+    "sharpe_to_2021": 1.107798,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.096172,
+    "spy_beta": 0.561129,
+    "dd10": {
+     "k": 0.475308,
+     "excess": 0.035603,
+     "worst": -0.1,
+     "from": "2021-12-27",
+     "to": "2022-10-14",
+     "calmar": 0.501266,
+     "peak_gross": 0.475308
+    },
+    "vol10": {
+     "k": 1.039804,
+     "excess": 0.076534,
+     "worst": -0.221045,
+     "from": "2021-12-27",
+     "to": "2022-10-14",
+     "calmar": 0.411941,
+     "peak_gross": 1.039804
+    }
+   },
+   "SPY": {
+    "sharpe": 0.77366,
+    "sharpe_to_2021": 0.946068,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.165045,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.272004,
+     "excess": 0.034793,
+     "worst": -0.1,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.493164,
+     "peak_gross": 0.272004
+    },
+    "vol10": {
+     "k": 0.605896,
+     "excess": 0.076113,
+     "worst": -0.214576,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.4224,
+     "peak_gross": 0.605896
+    }
+   },
+   "made": "2026-11-05",
+   "it": {
+    "sharpe": 0.167627,
+    "sharpe_to_2021": 0.538625,
+    "sharpe_after_2021": -0.509388,
+    "vol": 0.032721,
+    "spy_beta": 0.089514,
+    "dd10": {
+     "k": 0.851565,
+     "excess": 0.004354,
+     "worst": -0.1,
+     "from": "2021-11-09",
+     "to": "2022-10-20",
+     "calmar": 0.188773,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 3.05616,
+     "excess": 0.01199,
+     "worst": -0.341678,
+     "from": "2021-11-09",
+     "to": "2022-10-20",
+     "calmar": 0.077598,
+     "peak_gross": NaN
+    }
+   },
+   "ungated": {
+    "sharpe": 0.189482,
+    "sharpe_to_2021": 0.614456,
+    "sharpe_after_2021": -0.476492,
+    "vol": 0.037732,
+    "spy_beta": 0.101805,
+    "dd10": {
+     "k": 0.757688,
+     "excess": 0.005093,
+     "worst": -0.1,
+     "from": "2021-11-09",
+     "to": "2022-10-20",
+     "calmar": 0.196171,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 2.650302,
+     "excess": 0.014239,
+     "worst": -0.33476,
+     "from": "2021-11-09",
+     "to": "2022-10-20",
+     "calmar": 0.085922,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "cond_vol_blend_track_a_rp",
+   "hash": "1615ca1a",
+   "days": {
+    "from": "2013-02-01",
+    "to": "2025-03-25",
+    "n": 3055
+   },
+   "60/40": {
+    "sharpe": 0.753535,
+    "sharpe_to_2021": 1.0978,
+    "sharpe_after_2021": -0.002526,
+    "vol": 0.09798,
+    "spy_beta": 0.563884,
+    "dd10": {
+     "k": 0.475308,
+     "excess": 0.035127,
+     "worst": -0.1,
+     "from": "2021-12-27",
+     "to": "2022-10-14",
+     "calmar": 0.506874,
+     "peak_gross": 0.475308
+    },
+    "vol10": {
+     "k": 1.020615,
+     "excess": 0.073998,
+     "worst": -0.217131,
+     "from": "2021-12-27",
+     "to": "2022-10-14",
+     "calmar": 0.412463,
+     "peak_gross": 1.020615
+    }
+   },
+   "SPY": {
+    "sharpe": 0.762793,
+    "sharpe_to_2021": 0.945242,
+    "sharpe_after_2021": 0.283246,
+    "vol": 0.16735,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.272004,
+     "excess": 0.034788,
+     "worst": -0.1,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.50349,
+     "peak_gross": 0.272004
+    },
+    "vol10": {
+     "k": 0.597551,
+     "excess": 0.075005,
+     "worst": -0.211834,
+     "from": "2020-02-19",
+     "to": "2020-03-23",
+     "calmar": 0.427532,
+     "peak_gross": 0.597551
+    }
+   },
+   "made": "2026-11-08",
+   "it": {
+    "sharpe": 0.041906,
+    "sharpe_to_2021": 0.586932,
+    "sharpe_after_2021": -0.584015,
+    "vol": 0.018353,
+    "spy_beta": 0.038307,
+    "dd10": {
+     "k": 1.41905,
+     "excess": 0.000764,
+     "worst": -0.1,
+     "from": "2021-11-09",
+     "to": "2022-10-20",
+     "calmar": 0.163251,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 5.448641,
+     "excess": -0.000824,
+     "worst": -0.375961,
+     "from": "2021-11-09",
+     "to": "2023-10-25",
+     "calmar": 0.039198,
+     "peak_gross": NaN
+    }
+   },
+   "ungated": {
+    "sharpe": 0.128112,
+    "sharpe_to_2021": 0.537696,
+    "sharpe_after_2021": -0.470733,
+    "vol": 0.038839,
+    "spy_beta": 0.106153,
+    "dd10": {
+     "k": 0.75325,
+     "excess": 0.003377,
+     "worst": -0.1,
+     "from": "2021-11-09",
+     "to": "2022-10-20",
+     "calmar": 0.189377,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 2.574759,
+     "excess": 0.007955,
+     "worst": -0.328317,
+     "from": "2021-11-09",
+     "to": "2022-10-20",
+     "calmar": 0.071625,
+     "peak_gross": NaN
+    }
+   }
+  },
+  {
+   "id": "cond_trend_gate_6040_equity_leg",
+   "hash": "b536673e",
+   "days": {
+    "from": "2003-05-01",
+    "to": "2025-09-30",
+    "n": 5641
+   },
+   "60/40": {
+    "sharpe": 0.665073,
+    "sharpe_to_2021": 0.77055,
+    "sharpe_after_2021": 0.20699,
+    "vol": 0.105226,
+    "spy_beta": 0.544908,
+    "dd10": {
+     "k": 0.3013,
+     "excess": 0.02114,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.377543,
+     "peak_gross": 0.3013
+    },
+    "vol10": {
+     "k": 0.950334,
+     "excess": 0.064481,
+     "worst": -0.311385,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.260432,
+     "peak_gross": 0.950334
+    }
+   },
+   "SPY": {
+    "sharpe": 0.578817,
+    "sharpe_to_2021": 0.60523,
+    "sharpe_after_2021": 0.443272,
+    "vol": 0.186776,
+    "spy_beta": 1.0,
+    "dd10": {
+     "k": 0.171089,
+     "excess": 0.018449,
+     "worst": -0.1,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.350625,
+     "peak_gross": 0.171089
+    },
+    "vol10": {
+     "k": 0.535402,
+     "excess": 0.055199,
+     "worst": -0.325816,
+     "from": "2007-10-09",
+     "to": "2009-03-09",
+     "calmar": 0.220409,
+     "peak_gross": 0.535402
+    }
+   },
+   "made": "2026-12-12",
+   "it": {
+    "sharpe": 0.681199,
+    "sharpe_to_2021": 0.846187,
+    "sharpe_after_2021": -0.03638,
+    "vol": 0.048816,
+    "spy_beta": 0.110128,
+    "dd10": {
+     "k": 0.857901,
+     "excess": 0.028499,
+     "worst": -0.1,
+     "from": "2021-09-02",
+     "to": "2022-10-20",
+     "calmar": 0.451135,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 2.048501,
+     "excess": 0.066216,
+     "worst": -0.246091,
+     "from": "2021-09-02",
+     "to": "2023-10-19",
+     "calmar": 0.336582,
+     "peak_gross": NaN
+    }
+   },
+   "ungated": {
+    "sharpe": 0.666296,
+    "sharpe_to_2021": 0.765565,
+    "sharpe_after_2021": 0.224622,
+    "vol": 0.107406,
+    "spy_beta": 0.557678,
+    "dd10": {
+     "k": 0.31352,
+     "excess": 0.022476,
+     "worst": -0.1,
+     "from": "2008-05-19",
+     "to": "2009-03-09",
+     "calmar": 0.390903,
+     "peak_gross": NaN
+    },
+    "vol10": {
+     "k": 0.931043,
+     "excess": 0.064616,
+     "worst": -0.296723,
+     "from": "2007-12-10",
+     "to": "2009-03-09",
+     "calmar": 0.273757,
+     "peak_gross": NaN
+    }
+   }
+  }
+ ]
+}

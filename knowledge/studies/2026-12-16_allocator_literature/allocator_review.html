@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配置器（优化器）文献综述：什么时候听哪个信号 · G140</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; max-width: 980px;
+         margin: 0 auto; padding: 16px 18px 60px; color: #1f2328; line-height: 1.65; font-size: 15.5px; }
+  h1 { font-size: 1.55em; margin-bottom: 4px; }
+  h2 { font-size: 1.25em; margin-top: 34px; border-bottom: 1px solid #d0d7de; padding-bottom: 4px; }
+  h3 { font-size: 1.07em; margin-top: 22px; }
+  .meta { color: #57606a; font-size: 0.9em; }
+  .box { border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 16px; margin: 14px 0; background: #f6f8fa; }
+  .concl { border-left: 5px solid #0969da; background: #eef5ff; }
+  .warn { border-left: 5px solid #bf8700; background: #fff8e5; }
+  .leadslot { border: 1px dashed #8c959f; color: #8c959f; font-size: 0.88em; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 4px; font-size: 0.92em; }
+  th, td { border: 1px solid #d0d7de; padding: 5px 7px; vertical-align: top; text-align: left; }
+  th { background: #f0f3f6; }
+  caption { caption-side: top; text-align: left; font-weight: 600; padding: 4px 0; }
+  .tag { display: inline-block; font-size: 0.78em; padding: 0 6px; border-radius: 10px; margin-left: 4px; }
+  .ok { background: #dafbe1; color: #116329; } .no { background: #ffebe9; color: #a40e26; } .mid { background: #fff8c5; color: #7d4e00; }
+  code { background: #f0f3f6; padding: 0 4px; border-radius: 4px; font-size: 0.92em; }
+  .formula { font-family: "Times New Roman", serif; font-style: italic; background: #fafbfc; padding: 6px 10px; border-radius: 6px; display: inline-block; }
+  .toc a { text-decoration: none; }
+  .small { font-size: 0.86em; color: #57606a; }
+  svg text { font-family: -apple-system, "PingFang SC", sans-serif; }
+</style>
+</head>
+<body>
+
+<h1>配置器（优化器）文献综述：什么时候听哪个信号</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><div id="lead-note" style="border:2px solid #2a78d6;border-radius:8px;padding:12px 16px;margin:12px 0;background:#f4f8fd;font-size:14.5px;line-height:1.65">
+<b>主管的读法</b>（研究主管，2026-12-16 01:20）
+<p><b>结论：</b>文献里没有可靠证据表明，动态地"什么时候听哪个信号"，在样本外扣掉成本后能稳定跑赢简单的等风险组合。站得住的只有一条：按波动缩放股票和信用的仓位（Harvey 等 2018，夏普 0.40→0.48）。所以我们的优化器从最简单的开始，一级一级往上加，每加一级都要先证明自己更好。</p>
+<p><b>阶梯：</b>R0 用独立信号精确拼回现在的底仓；R1 反波动；R2 按信号族等风险贡献（默认）；R3 重度收缩的夏普倾斜；R4 波动目标和回撤底；R5 收益择时。机器学习先不做。每上一级，必须比下一级多至少 2 个标准误，而且最深回撤和 Calmar 不能变差。只在训练期内逐年滚动检验，每一级算一次试验。</p>
+<p><b>和你目标的关系：</b>拼回现在的收益曲线，是用来检验拆分有没有拆对，不是优化器要追的目标；照着一条已知的曲线去拟合，会把它的运气也一起学进去。主成分没有经济标签，所以保留按经济含义定义的信号；只在两个信号相关超过 0.5 时，按固定顺序去掉重叠部分。</p>
+<p><b>代码里查到两处疑点：</b><code>ic_weighted</code> 向等权收缩 50%，文献推出来约 3%；Ledoit-Wolf 的收缩目标会让波动最低的一块少拿约 5%。这是很多策略都用的共用代码，改之前要先查影响面，我另开一个工作项，这次不改。</p>
+<p><b>主管核对了什么：</b>文献由研究员阅读和打分，主管没有逐条对照原文，引用的数字以页内注明的出处为准。这一步没有读任何数据。</p>
+</div><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-16 01:03。下面是研究员的原页面，没有改动。</div></section>
+<div class="meta">G140 · 研究员 ml-lit-basis · 2026-12-16 · 文献综述，<b>没有跑任何数据</b>。数字全部来自书和论文（页码、章节或表号已注明），或我按写明的输入做的算术。</div>
+
+<div class="box leadslot">（此处留给主管的读法）</div>
+
+<div class="box toc">
+<b>目录</b>
+<ol>
+  <li><a href="#s1">结论</a>（表 1 数字的来历）</li>
+  <li><a href="#s2">怎么做的</a></li>
+  <li><a href="#s3">关键证据：静态和动态，样本外差多少</a>（图 1，表 2）</li>
+  <li><a href="#s4">配置器阶梯：从最简单的开始</a>（表 3）</li>
+  <li><a href="#s5">"什么时候听"：支持和反对的证据</a>（表 4）</li>
+  <li><a href="#s6">把底仓拆成"垂直"的积木，再合回去</a>（表 5）</li>
+  <li><a href="#s7">怎么测才算诚实</a>（表 6，含一个算例）</li>
+  <li><a href="#s8">和我们现有代码对照</a>（表 7）</li>
+  <li><a href="#s9">我对设计的建议</a></li>
+  <li><a href="#s10">书单：先读哪本、为什么</a>（表 8）</li>
+  <li><a href="#s11">学到了什么、顺带看到的、下一步</a></li>
+</ol>
+</div>
+
+<h2 id="s1">1. 结论</h2>
+<div class="box concl">
+<p><b>五到十个信号、十六年训练数据、月度调仓：配置器应该是"静态 + 按风险"的。</b>每个信号（或每个经济大类）分到同样多的风险；相关性要用，但要收缩；"谁过去表现好就多给"的倾斜要大幅往零收缩。</p>
+<p><b>我查到的文献里，没有一种"什么时候听哪个信号"的动态规则，能在样本外、扣成本后稳定打败静态等风险组合。</b>最接近我们问题的研究（Ilmanen 等 2021，一百年、四个因子、十一个择时变量）：静态组合夏普 1.48，加上样本外择时 1.51，交易成本只要超过每交易一美元 1.8 个基点，这点好处就没了。唯一有扎实证据的"动态"是按风险调：波动大时少拿一点。我们的等风险配置器每月按滚动协方差重算，已经在做这件事。</p>
+<p><b>有多确定：</b>我们自己的数据分不出来。16.3 年里一个夏普的标准误约 0.25；两本账相关 0.9 时，它们夏普差的标准误约 0.11。所以动态配置器要在训练期多出约 0.2 的夏普才站得住，而 3.75 年的留出期连 0.45 以下的提升都看不见（第 7 节）。</p>
+</div>
+
+<table>
+<caption>表 1 · 这页数字的来历</caption>
+<tr><th>内容</th><th>类别</th><th>产生日期</th><th>数据截至</th></tr>
+<tr><td>书中段落（Grinold &amp; Kahn 2000；Carver 2015；Ang 2014；Ilmanen 2011；López de Prado 2018；Grinold &amp; Kahn 2019）</td><td>读主人的 PDF，注明页码</td><td>2026-12-16</td><td>不适用</td></tr>
+<tr><td>论文（第 3、5、6 节）</td><td>两个核查代理和我在网上读，注明网址和章节；只读到摘要的标"仅摘要"</td><td>2026-12-16</td><td>不适用</td></tr>
+<tr><td>标准误、收缩系数、广度算术</td><td>我按写明的输入算的</td><td>2026-12-16</td><td>不适用</td></tr>
+<tr><td>Ledoit-Wolf 收缩目标的检查</td><td>编造的数字，没有市场数据（<code>lw_target_check.py</code>）</td><td>2026-12-16</td><td>不适用</td></tr>
+</table>
+
+<h2 id="s2">2. 怎么做的</h2>
+<ol>
+  <li><b>题目和范围</b>来自主管 G140 的任务和补充（主人的原话见第 11 节）：静态组合、信号组合、条件配置（"什么时候听"）、业界做法，再加补充的第五块：把账拆成互不相关、有经济含义的积木再配置。</li>
+  <li><b>书：</b>主人电脑里有 PDF 的六本，我直接读相关章节并记页码（Carver、Grinold &amp; Kahn 两本、Ang、Ilmanen、López de Prado）。</li>
+  <li><b>论文：</b>两个核查代理（Opus）分头在期刊、SSRN、作者主页上读原文，每条写明读到了什么程度（全文、仅摘要、或只看到二手转述）。我没读到原文的数字不当结论用。</li>
+  <li><b>打分：</b>每个来源按可信度、相关度、可操作性各打 1 到 5 分；三项都不低于 3 分的才细读（项目规则）。</li>
+  <li><b>算术：</b>夏普标准误、Grinold &amp; Kahn 的收缩系数、基本定律的广度，都是公式代入，第 7 节有一个完整算例。</li>
+  <li><b>代码对照：</b>把 <code>alpha_research/portfolio/</code> 里每个配置函数和文献对一遍；对一个疑点（Ledoit-Wolf 收缩目标）用编造的数据跑了 300 次模拟，不碰任何市场数据。</li>
+</ol>
+
+<h2 id="s3">3. 关键证据：静态和动态，样本外差多少</h2>
+<p>图 1 把几项研究的"简单做法"和"复杂做法"放在一起。每一行左点是一种做法、右点是另一种，横轴是夏普。看点：<b>复杂做法要么样本外不如简单做法，要么多出来的很少。</b></p>
+<div class="box"><b>图 1 · 简单做法（蓝）对复杂做法（红），样本外夏普</b><br><svg viewBox="0 0 940 514" width="100%" role="img" aria-label="图 1"><line x1="300.0" y1="30" x2="300.0" y2="479" stroke="#eaeef2"/><text x="300.0" y="496" font-size="11" text-anchor="middle" fill="#57606a">0.0</text><line x1="367.8" y1="30" x2="367.8" y2="479" stroke="#eaeef2"/><text x="367.8" y="496" font-size="11" text-anchor="middle" fill="#57606a">0.2</text><line x1="435.6" y1="30" x2="435.6" y2="479" stroke="#eaeef2"/><text x="435.6" y="496" font-size="11" text-anchor="middle" fill="#57606a">0.4</text><line x1="503.3" y1="30" x2="503.3" y2="479" stroke="#eaeef2"/><text x="503.3" y="496" font-size="11" text-anchor="middle" fill="#57606a">0.6</text><line x1="571.1" y1="30" x2="571.1" y2="479" stroke="#eaeef2"/><text x="571.1" y="496" font-size="11" text-anchor="middle" fill="#57606a">0.8</text><line x1="638.9" y1="30" x2="638.9" y2="479" stroke="#eaeef2"/><text x="638.9" y="496" font-size="11" text-anchor="middle" fill="#57606a">1.0</text><line x1="706.7" y1="30" x2="706.7" y2="479" stroke="#eaeef2"/><text x="706.7" y="496" font-size="11" text-anchor="middle" fill="#57606a">1.2</text><line x1="774.4" y1="30" x2="774.4" y2="479" stroke="#eaeef2"/><text x="774.4" y="496" font-size="11" text-anchor="middle" fill="#57606a">1.4</text><line x1="842.2" y1="30" x2="842.2" y2="479" stroke="#eaeef2"/><text x="842.2" y="496" font-size="11" text-anchor="middle" fill="#57606a">1.6</text><line x1="910.0" y1="30" x2="910.0" y2="479" stroke="#eaeef2"/><text x="910.0" y="496" font-size="11" text-anchor="middle" fill="#57606a">1.8</text><text x="605" y="512" font-size="12" text-anchor="middle" fill="#57606a">样本外夏普比率（年化；灰色空心点是样本内或用了未来数据，仅作对照）</text><text x="290" y="66" font-size="12.5" text-anchor="end" fill="#1f2328">Ilmanen 等 2021：四个因子，一百年</text><line x1="801.6" y1="62" x2="886.3" y2="62" stroke="#afb8c1" stroke-width="2"/><circle cx="801.6" cy="62" r="6" fill="#0969da" stroke="#0969da" stroke-width="2"><title>静态：1.48</title></circle><circle cx="811.7" cy="62" r="6" fill="#d1242f" stroke="#d1242f" stroke-width="2"><title>样本外择时：1.51</title></circle><circle cx="886.3" cy="62" r="6" fill="white" stroke="#8c959f" stroke-width="2"><title>用了未来数据的择时：1.73</title></circle><text x="300" y="84" font-size="11.5"><tspan fill="#0969da">静态 1.48</tspan>　<tspan fill="#d1242f">样本外择时 1.51</tspan>　<tspan fill="#8c959f">用了未来数据的择时 1.73</tspan></text><text x="290" y="128" font-size="12.5" text-anchor="end" fill="#1f2328">Carver 2019：37 个期货、7 条规则</text><line x1="577.9" y1="124" x2="645.7" y2="124" stroke="#afb8c1" stroke-width="2"/><circle cx="577.9" cy="124" r="6" fill="#d1242f" stroke="#d1242f" stroke-width="2"><title>朴素马科维茨：0.82</title></circle><circle cx="625.3" cy="124" r="6" fill="#d1242f" stroke="#d1242f" stroke-width="2"><title>收缩：0.96</title></circle><circle cx="642.3" cy="124" r="6" fill="#0969da" stroke="#0969da" stroke-width="2"><title>手工配权：1.01</title></circle><circle cx="645.7" cy="124" r="6" fill="#0969da" stroke="#0969da" stroke-width="2"><title>等权：1.02</title></circle><text x="300" y="146" font-size="11.5"><tspan fill="#d1242f">朴素马科维茨 0.82</tspan>　<tspan fill="#d1242f">收缩 0.96</tspan>　<tspan fill="#0969da">手工配权 1.01</tspan>　<tspan fill="#0969da">等权 1.02</tspan></text><text x="290" y="190" font-size="12.5" text-anchor="end" fill="#1f2328">Carver 书第 84–85 页：同一套交易系统</text><line x1="401.7" y1="186" x2="584.7" y2="186" stroke="#afb8c1" stroke-width="2"/><circle cx="401.7" cy="186" r="6" fill="#d1242f" stroke="#d1242f" stroke-width="2"><title>同一优化滚动到样本外：0.30</title></circle><circle cx="483.0" cy="186" r="6" fill="#0969da" stroke="#0969da" stroke-width="2"><title>手工配权：0.54</title></circle><circle cx="584.7" cy="186" r="6" fill="white" stroke="#8c959f" stroke-width="2"><title>样本内单期优化：0.84</title></circle><text x="300" y="208" font-size="11.5"><tspan fill="#d1242f">同一优化滚动到样本外 0.30</tspan>　<tspan fill="#0969da">手工配权 0.54</tspan>　<tspan fill="#8c959f">样本内单期优化 0.84</tspan></text><text x="290" y="252" font-size="12.5" text-anchor="end" fill="#1f2328">Ang 2014 表 3.14：四类资产 1978–2011</text><line x1="323.7" y1="248" x2="520.3" y2="248" stroke="#afb8c1" stroke-width="2"/><circle cx="323.7" cy="248" r="6" fill="#d1242f" stroke="#d1242f" stroke-width="2"><title>均值方差：0.07</title></circle><circle cx="483.0" cy="248" r="6" fill="#0969da" stroke="#0969da" stroke-width="2"><title>等权：0.54</title></circle><circle cx="520.3" cy="248" r="6" fill="#0969da" stroke="#0969da" stroke-width="2"><title>波动倒数：0.65</title></circle><text x="300" y="270" font-size="11.5"><tspan fill="#d1242f">均值方差 0.07</tspan>　<tspan fill="#0969da">等权 0.54</tspan>　<tspan fill="#0969da">波动倒数 0.65</tspan></text><text x="290" y="314" font-size="12.5" text-anchor="end" fill="#1f2328">Maillard 等 2010：全球多资产 1995–2008</text><line x1="391.5" y1="310" x2="527.1" y2="310" stroke="#afb8c1" stroke-width="2"/><circle cx="391.5" cy="310" r="6" fill="#0969da" stroke="#0969da" stroke-width="2"><title>等权：0.27</title></circle><circle cx="466.1" cy="310" r="6" fill="#d1242f" stroke="#d1242f" stroke-width="2"><title>最小方差：0.49</title></circle><circle cx="527.1" cy="310" r="6" fill="#0969da" stroke="#0969da" stroke-width="2"><title>等风险贡献 ERC：0.67</title></circle><text x="300" y="332" font-size="11.5"><tspan fill="#0969da">等权 0.27</tspan>　<tspan fill="#d1242f">最小方差 0.49</tspan>　<tspan fill="#0969da">等风险贡献 ERC 0.67</tspan></text><text x="290" y="376" font-size="12.5" text-anchor="end" fill="#1f2328">Cederburg 等 2020：美股，实时学习</text><line x1="442.3" y1="372" x2="455.9" y2="372" stroke="#afb8c1" stroke-width="2"/><circle cx="442.3" cy="372" r="6" fill="#d1242f" stroke="#d1242f" stroke-width="2"><title>实时波动管理组合：0.42</title></circle><circle cx="455.9" cy="372" r="6" fill="#0969da" stroke="#0969da" stroke-width="2"><title>不管理：0.46</title></circle><text x="300" y="394" font-size="11.5"><tspan fill="#d1242f">实时波动管理组合 0.42</tspan>　<tspan fill="#0969da">不管理 0.46</tspan></text><text x="290" y="438" font-size="12.5" text-anchor="end" fill="#1f2328">Harvey 等 2018：美股，扣成本</text><line x1="435.6" y1="434" x2="462.7" y2="434" stroke="#afb8c1" stroke-width="2"/><circle cx="435.6" cy="434" r="6" fill="#0969da" stroke="#0969da" stroke-width="2"><title>不调：0.40</title></circle><circle cx="462.7" cy="434" r="6" fill="#d1242f" stroke="#d1242f" stroke-width="2"><title>波动率目标：0.48</title></circle><text x="300" y="456" font-size="11.5"><tspan fill="#0969da">不调 0.40</tspan>　<tspan fill="#d1242f">波动率目标 0.48</tspan></text></svg><div class="small">每行来自一项研究，数字是原文报告的，横向不可比（资产、年代不同），只看每行内部的高低。悬停可看数值。来源见表 2。</div></div>
+<table>
+<caption>表 2 · 图 1 的数字和出处</caption>
+<tr><th>研究</th><th>比较</th><th>夏普</th><th>出处</th></tr>
+<tr><td>Ilmanen、Israel、Lee、Moskowitz、Thapar 2021（JoIM）</td><td>静态四因子组合 / 加样本外择时 / 用未来数据的择时</td><td>1.48 / 1.51 / 1.73；择时的盈亏平衡成本每交易一美元 1.8 个基点</td><td>表 4，第 40–42 页（核查代理读全文）</td></tr><tr><td>Carver 博客 2019-02</td><td>37 个期货、利差加 6 条趋势规则，扩展窗口</td><td>等权 1.02，手工 1.01，收缩 0.96，自助 0.97，朴素马科维茨 0.82；手工对等权 t = 0.19</td><td>qoppac.blogspot.com（核查代理读全文）</td></tr><tr><td>Carver《Systematic Trading》2015</td><td>样本内手工 / 样本内单期优化 / 同一优化滚动样本外</td><td>0.54 / 0.84 / 0.30</td><td>第 84–85 页（我读 PDF）</td></tr><tr><td>Ang《Asset Management》2014</td><td>四类资产 1978–2011，五年窗口，允许做空到 −100%</td><td>均值方差 0.07，等权 0.54，波动倒数 0.65</td><td>表 3.14，第 102–103 页（我读 PDF）</td></tr><tr><td>Maillard、Roncalli、Teiletche 2010（JPM）</td><td>全球多资产 1995–2008，月度，一年日数据协方差，未扣成本</td><td>等权 0.27，最小方差 0.49，ERC 0.67</td><td>表 6（预印本，核查代理读全文）</td></tr><tr><td>Cederburg、O'Doherty、Wang、Yan 2020（JFE）</td><td>美股市场，不管理 / 实时学习的波动管理组合</td><td>0.46 / 0.42；103 个策略里 72 个确定性等价收益更低</td><td>第 96–97 页（核查代理读全文）</td></tr><tr><td>Harvey 等 2018（JPM，Man AHL）</td><td>美股，不调 / 波动率目标（扣成本）</td><td>0.40 / 0.48（毛 0.4831，净 0.4766）</td><td>第 17 页附近（核查代理读全文）</td></tr>
+</table>
+
+<h2 id="s4">4. 配置器阶梯：从最简单的开始</h2>
+<p>K 是信号个数（我们预计 5 到 10 个，下表按 K = 7 算参数）。一级一级往上走，<b>上一级没站住就不走下一级</b>。</p>
+<table>
+<caption>表 3 · 配置器阶梯（K = 信号个数，参数个数按 K = 7）</caption>
+<tr><th>级</th><th>规则</th><th>公式</th><th>要从数据里估的东西</th><th>样本外证据</th><th>以我们 16 年、5–10 个信号，过拟合风险</th><th>谁在用</th></tr>
+<tr><td>0</td><td>嵌套复现（检查，不是配置器）</td><td>积木 = 现有分仓，规则 = 现有规则</td><td>0 个新参数</td><td>必须在舍入误差内复现已记录的日收益</td><td>无</td><td>引擎核对的通行做法</td></tr>
+<tr><td>1</td><td>每个信号等风险（波动倒数）</td><td>w<sub>i</sub> ∝ 1/σ<sub>i</sub></td><td>7 个波动率，窗口固定</td><td>Ang 表 3.14 最好（0.65）；Jain &amp; Jain 2019 最稳</td><td><span class="tag ok">很低</span></td><td>Carver（组内）、多数风险平价</td></tr>
+<tr><td>2</td><td>考虑相关的等风险：ERC、按经济大类的手工分组、或 HRP</td><td>每个信号对总风险的贡献相等</td><td>7 个波动 + 21 个相关；分组按经济含义事先定</td><td>Maillard 等：ERC 0.67 对等权 0.27；Carver：手工 1.01 ≈ 等权 1.02</td><td><span class="tag ok">低</span>（252 天估协方差够准）</td><td><b>我们的 allocator.py</b>；Bridgewater、AQR、Carver</td></tr>
+<tr><td>3</td><td>重度收缩的表现倾斜（或以第 2 级为先验的 Black-Litterman）</td><td>w<sub>i</sub> = 第 2 级权重 × [1 + s·(SR<sub>i</sub> − 平均 SR)]，s 按 T·IC²/(1+T·IC²) 收缩</td><td>7 个夏普或 IC + 1 个事先定的收缩系数</td><td>Timmermann：往等权收缩"常常"有帮助；pysystemtrade 默认把夏普往等值收缩 90%</td><td><span class="tag mid">中</span>（每个夏普标准误 0.25）</td><td>pysystemtrade、Grinold &amp; Kahn</td></tr>
+<tr><td>4</td><td>按风险的动态：风险资产积木做波动率目标；整本账连续回撤底线</td><td>w<sub>i,t</sub> = w<sub>i</sub>·σ<sub>目标</sub>/σ̂<sub>i,t</sub>；仓位 ∝ 离底线的距离</td><td>每条规则 1–2 个（窗口、目标或底线）</td><td>Harvey 等 2018：美股 0.40 → 0.48（净），信用有效，债券、商品基本无效；Grossman-Zhou 只是理论</td><td><span class="tag ok">波动目标低</span> <span class="tag mid">底线中</span>（回撤次数少）</td><td>Man AHL、风险平价管理人；CPPI 类产品</td></tr>
+<tr><td>5</td><td>按收益择时（环境、估值、信号动量）</td><td>w<sub>i,t</sub> = w<sub>i</sub>·g<sub>i</sub>(z<sub>t</sub>; θ<sub>i</sub>)</td><td>每个被择时的信号 2–3 个：全做共 14–21 个</td><td>Ilmanen 等 2021：+0.03 夏普，1.8 个基点就亏回去；Asness 等 2017 弱；HKS 滚动估计后消失</td><td><span class="tag no">高</span></td><td>AQR 式"温和倾斜"；ATP 的逆周期因子倾斜（Ang 第 473 页）</td></tr>
+<tr><td>6</td><td>机器学习或在线学习配置器（元标签、指数梯度、通用组合）</td><td>分类器，或按上期收益乘法更新权重</td><td>几十到几百个</td><td>没有经同行评审、扣成本后的策略配置证据</td><td><span class="tag no">很高</span>（约 195 个月 × 7 个自相关标签）</td><td>只在研究里</td></tr>
+</table>
+<p><b>直觉：</b>越往上，要估的东西越难估：波动（容易，有持续性）→ 相关（还行）→ 平均收益（难：16 年里每个信号的夏普标准误 0.25）→ 平均收益什么时候变（最难：下注次数少、目标在动）。只在"要估的东西还估得出来"的级别里往上走。</p>
+
+<h2 id="s5">5. "什么时候听"：支持和反对的证据</h2>
+<p>文献把"什么时候听"分成两种：<b>按收益择时</b>（预测哪个信号接下来赚得多）和<b>按风险择时</b>（某个信号现在风险大，就少拿一点）。两者的证据差别很大。</p>
+<p><b>为什么按收益择时这么难（直觉）。</b>择时本身也是一个预测，而且下注次数很少：7 个信号月度调仓，一年最多 84 次择时；如果都由一个变量（比如衰退指标）推动，实际只相当于一年 12 次。按 Grinold &amp; Kahn 的基本定律 <span class="formula">IR = IC·√BR</span>，一个 IC 为 0.05 的择时信号，最好情况信息比率 0.05×√84 = 0.46，只有一个推动因素时只有 0.05×√12 = 0.17。书里的例子：一年择时四次，要 IC 0.25 才有信息比率 0.5（第 149 页）。</p>
+<table>
+<caption>表 4 · "什么时候听"的证据（方向：对"动态胜过静态"是支持还是反对）</caption>
+<tr><th>研究</th><th>做法</th><th>结果</th><th>方向</th><th>核查程度</th></tr>
+<tr><td>Ilmanen 等 2021（JoIM）</td><td>四因子、六类资产、约一百年，11 个择时变量，扩展窗口</td><td>样本外择时信息比率 0.31（用未来数据时 0.89）；无约束回归的样本外择时 alpha 为负；夏普 1.48 → 1.51，1.8 个基点盈亏平衡，换手从 4.4 升到 7.0–7.9</td><td><span class="tag no">反对</span></td><td>全文</td></tr>
+<tr><td>Asness、Chandra、Ilmanen、Israel 2017（JPM）</td><td>按价值价差择时风格因子</td><td>单独看不错，但择时信号本身就是价值暴露；放进已有价值的多风格组合是"弱的补充"</td><td><span class="tag no">反对</span></td><td>仅摘要</td></tr>
+<tr><td>Haddad、Kozak、Santosh 2020（RFS）</td><td>50 个异象组合的前 5 个主成分，用各自账面市值比择时</td><td>原文样本外 R² 约 1%（样本对半切）；Nguyen 2024 复现后改成滚动或递推估计，效果消失</td><td><span class="tag no">反对</span>（对我们）</td><td>经两篇复现</td></tr>
+<tr><td>Cederburg 等 2020（JFE）</td><td>103 个策略，实时学习管理版和不管理版的配比</td><td>72 个确定性等价收益更低；只有动量、ROE、BAB 有好处；未扣成本</td><td><span class="tag no">反对</span></td><td>全文</td></tr>
+<tr><td>Moreira &amp; Muir 2017（JF）</td><td>按上月实现方差反向缩放</td><td>市场 alpha 4.86%/年，动量 12.51%；成本只测了市场（14 个基点时 3.63%，56 个基点盈亏平衡）；常数用了全样本</td><td><span class="tag mid">部分支持</span></td><td>全文</td></tr>
+<tr><td>Barroso &amp; Detzel 2021（JFE）</td><td>加交易成本</td><td>非市场因子的波动管理扣成本后没有超额收益</td><td><span class="tag no">反对</span></td><td>仅摘要</td></tr>
+<tr><td>Harvey 等 2018（JPM，Man AHL）</td><td>60 多个资产，1926 年起，波动率目标</td><td>股票、信用、60/40、风险平价夏普提高，左尾变小；债券、外汇、商品基本无效</td><td><span class="tag ok">支持（按风险）</span></td><td>全文</td></tr>
+<tr><td>Ang &amp; Bekaert 2004（FAJ）</td><td>两状态马尔可夫环境模型</td><td>1985–2000 样本外 1.07 对 0.90，但好处来自最后五年；加杠杆的版本 1987 年破产；未扣成本</td><td><span class="tag mid">弱支持</span></td><td>工作论文全文</td></tr>
+<tr><td>Kritzman、Page、Turkington 2012（FAJ）</td><td>动荡、通胀、增长三个环境变量</td><td>动态胜过静态，"尤其"是避免大亏；数字和成本没读到</td><td><span class="tag mid">弱支持</span></td><td>仅摘要</td></tr>
+<tr><td>Ilmanen《Expected Returns》2011；Ang《Asset Management》2014</td><td>书中结论</td><td>风格择时是"很不精确的科学"（第 250 页）；先按风险权重再平衡，最后才考虑估值择时，可预测性"很小"（第 465 页）</td><td><span class="tag no">反对</span></td><td>我读 PDF</td></tr>
+</table>
+<p><b>按风险择时为什么容易得多：</b>波动会扎堆，平静的月份之后多半还平静，所以"最近波动大就少拿一点"能让风险大致稳定。预测风险比预测收益容易得多：Grinold &amp; Kahn 第 276 页算过，一个 IC 0.10 的收益预测只能把 18% 的波动预测改成 17.91%。</p>
+
+<h2 id="s6">6. 把底仓拆成"垂直"的积木，再合回去</h2>
+<p>主人要的是：各个信号尽量"垂直"（互不相关）、每个都有明确的经济含义；配置器过滤一遍之后，合成的收益要能高度贴合现在的底仓和候选的收益曲线；以后沿用这个框架。"这个 idea 还是这个 idea，但是我们用一种更系统化的方法去表达。"</p>
+<h3>6.1 业界谁这样做</h3>
+<ul>
+  <li><b>Bridgewater 全天候（2012，第 5 页）：</b>把世界分成四个环境（增长、通胀各自高于或低于预期），"关键是在每个情景上放同样多的风险"；不做预测。积木是经济环境，配置器是等风险。</li>
+  <li><b>AQR（Asness、Frazzini、Pedersen 2012）：</b>美国 1926–2010 年风险平价夏普 0.53，60/40 是 0.40（表 2）；11 个国家里风险平价都赢，但单独显著的只有美国和日本（表 3）。未扣成本，需要杠杆。</li>
+  <li><b>Two Sigma 因子镜头（2018）：</b>按<b>顺序取残差</b>做正交：股票、利率原样保留；信用 = 公司债对利率和股票回归后的残差，商品同理；外汇、新兴市场、卖波动、本地通胀再对前四个取残差。顺序按流动性：最流动的市场风险先进，后面的都是"剩下的部分"。</li>
+  <li><b>MSCI（Bender 等 2010）：</b>11 个风险溢价等权对比 60/40（仅摘要）。注意题目常被记错，真题是 "Portfolio of Risk Premia"。</li>
+  <li><b>Idzorek &amp; Kowara（2013）：</b>因子和资产类别一一对应时，按因子配置和按资产配置得到同一个最优解。<b>换个名字本身不产生收益</b>，好处只能来自更好的输入或更好的配置器，而这正是要测的。</li>
+</ul>
+<h3>6.2 怎么把积木变"垂直"，每种方法丢掉多少经济含义</h3>
+<table>
+<caption>表 5 · 四种正交化方法（F 为标准化后的积木收益，Σ 为其相关矩阵）</caption>
+<tr><th>方法</th><th>做法</th><th>经济含义还在吗</th><th>结果依赖顺序吗</th></tr>
+<tr><td>主成分（PCA）</td><td>F 乘 Σ 的特征向量</td><td><span class="tag no">不在</span> 第一主成分通常是"所有东西一起涨"，后面的是没有名字的对冲组合</td><td>不依赖</td></tr>
+<tr><td>按顺序取残差（Gram-Schmidt，Two Sigma）</td><td>第 k 个积木对前面所有积木回归，取残差</td><td><span class="tag mid">部分</span> 排第一的完全保留；后面的变成"扣掉前面之后剩下的"</td><td>依赖：顺序本身是一个经济判断</td></tr>
+<tr><td>对称正交化（Löwdin；Klein &amp; Chow 2013）</td><td>F·Σ<sup>−1/2</sup></td><td><span class="tag ok">大体在</span> 每个新积木是离原来那个最近（最小二乘）的不相关版本</td><td>不依赖</td></tr>
+<tr><td>最小扭转（Meucci 等 2015）</td><td>选一个变换，让新积木互不相关、同时尽量跟住原积木</td><td><span class="tag ok">大体在</span> 思路同上（仅读到摘要）</td><td>不依赖</td></tr>
+</table>
+<p><b>直觉。</b>PCA 问的是"数据里有哪些互相独立的方向"，这些方向没有经济名字。按顺序取残差问的是"已经有股票和债券之后，信用还多给了什么"，故事还在，但答案取决于谁排在前面。对称正交化一视同仁，每个积木挪得尽量少：Cao &amp; Chen（新加坡国立大学 RMI 2022，第 3.1 节）报告原因子和正交化后的因子相关大多在 0.9 以上，只有原本就很接近的才被挪远（金融行业因子只剩 0.69，因为它和价值因子 HML 本来相关 0.65）。</p>
+<h3>6.3 拆完怎么验证"还是原来那本账"</h3>
+<ul>
+  <li><b>收益风格分析（Sharpe 1992）：</b>用积木收益去回归底仓收益，权重在 0 到 1 之间、加起来等于 1，最小化跟踪误差；R² 就是"能被积木解释的比例"。原文里富达麦哲伦基金 R² 超过 97%，多数基金类型在 88%–90%；做业绩基准时用之前 60 个月估权重，所以是样本外检验。</li>
+  <li><b>嵌套检验（我建议的第 0 级）：</b>新框架要能把旧底仓当成一种设定装进去：积木 = 现有分仓，配置器 = 现有规则（Ledoit-Wolf 上的等风险、同样的上限和目标波动），重建出来的日收益要和已记录的那次运行在舍入误差内一致，就像我们的 <code>engine_reconciliation.json</code> 核对引擎一样。这一步成立之后，每次只改一处，曲线的每一点差别都能归到一个有名字的改动上。</li>
+</ul>
+<div class="box warn"><b>需要和主人说清楚的一个矛盾。</b>"高度拟合现在的底仓和候选曲线"和"配置器决定什么时候听哪个信号"是两个方向：为了贴合旧曲线而选出的配置器，继承旧权重，什么也没加；为了贴合曲线而反复调的配置器，就是在拟合那条曲线。所以"贴合"应当作为<b>检查</b>（积木能不能张成这本账：R² 高、嵌套一致），而不是配置器的<b>目标</b>。配置器要和"静态重建"比，而不是和"离旧曲线多近"比。</div>
+<h3>6.4 哪种适合我们</h3>
+<p>5 到 10 个按经济含义定义的信号：<b>积木保持原定义，按经济大类分组，组内组间都等风险（Bridgewater、AQR、Carver 的手工配权）；只有两块重叠很大（相关超过约 0.5）时，按写明的经济顺序对后一块取残差（Two Sigma）；用 Sharpe 风格回归加嵌套一致作为复现检查。</b>PCA 不用（没有名字）。Löwdin 适合当诊断（每块离"独立"还有多远），不适合用来定义信号。</p>
+
+<h2 id="s7">7. 怎么测才算诚实</h2>
+<p><b>先看数据能分辨多大的差别。</b>两本账日收益跑 T 年，它们年化夏普之差的标准误约为 <span class="formula">√(2(1−ρ)/T)</span>，ρ 是两本账收益的相关。直觉：两个配置器拿的几乎是同一本账时，运气是共享的，容易比；完全不相关时要几十年。Carver 的模拟也是这个结论（《Systematic Trading》表 6，第 64 页）：夏普 0.3 的规则和一个好 0.25 的规则，不相关时要 45 年才分得出，相关 0.95 时要 10 年。</p>
+<table>
+<caption>表 6 · 两本账夏普之差的标准误（我的算术）</caption>
+<tr><th>两本账收益的相关</th><th>训练期 2005-09 至 2021-12（16.3 年）</th><th>留出期 2022-01 至 2025-09（3.75 年）</th></tr>
+<tr><td>0.0</td><td>0.35</td><td>0.73</td></tr>
+<tr><td>0.5</td><td>0.25</td><td>0.52</td></tr>
+<tr><td>0.8</td><td>0.16</td><td>0.33</td></tr>
+<tr><td>0.9</td><td>0.11</td><td>0.23</td></tr>
+<tr><td>0.95</td><td>0.08</td><td>0.16</td></tr>
+</table>
+<p><b>算例。</b>动态配置器和它的静态母版通常相关 0.9 左右。训练期标准误 = √(2×0.1/16.3) = √0.0123 = 0.11，要两个标准误才站得住，即夏普多 0.22。文献里最好的实时择时提升是 0.03（Ilmanen 等 2021），差了七倍。留出期标准误 = √(2×0.1/3.75) = 0.23，两个标准误是 0.46：<b>留出期证明不了择时有用，只能抓住"崩了"。</b></p>
+<p><b>测试设计（先写进计划、提交，再跑任何一级）：</b></p>
+<ol>
+  <li><b>第 0 级：嵌套一致。</b>新框架在训练期重建已记录的底仓（和候选）的日收益，在舍入误差内一致。这之前不做任何配置器选择。</li>
+  <li><b>阶梯和晋级规则事先定死：</b>每一级的固定参数，以及"只有当外层滚动检验里，相对下一级的配对夏普提升至少 2 个标准误，且最大回撤和 Calmar 不变差，才往上走一级"（主人的规矩：看夏普也看回撤和 Calmar）。</li>
+  <li><b>只在训练期做嵌套滚动：</b>外层每年重估一次、测下一年，2010 到 2021 共 12 个外层年份（2005-09 到 2009 是第一个估计窗口，包含 2008 年，让最初的风险估计见过一次危机）。内层：某一级要估的参数（收缩强度、窗口、门限）只用外层测试年之前的数据、同样的滚动方式来选。所有级别的外层结果都保留，不只留赢家。</li>
+  <li><b>每个动态级别配一个安慰剂：</b>把它的条件变量换成打乱或分块自助抽样的版本（保留持续性），真实级别的提升要和安慰剂的分布比。这能抓住"其实来自多交易、多杠杆或顺着漂移"的假提升（和团队的同侧对照 DX98 同一个道理）。</li>
+  <li><b>老实计数：</b>每一级算一次试验；每个级别在训练期的每个变体记进 <code>sandbox_log.jsonl</code>（DX136）；最后选中的配置器的缩减夏普按总数算。按训练沙盒规则，结论只看 2022-01-01 以后。</li>
+  <li><b>留出期只跑一次（2022-01 至 2025-09）：</b>选中的那一级对第 1 级（静态等风险），事先写明检验力：相关 0.9 时标准误 0.23，所以事先声明留出期是"防崩"检查（回撤超过主人的线、方向翻转），不是"证明更好"。</li>
+</ol>
+
+<h2 id="s8">8. 和我们现有代码对照</h2>
+<table>
+<caption>表 7 · 现有代码和文献对照</caption>
+<tr><th>代码</th><th>它做什么</th><th>文献怎么说</th><th>判断</th></tr>
+<tr><td><code>allocator.py</code>（erc_weights、cap_budgets、allocate）</td><td>分仓之间按 Ledoit-Wolf 协方差做等风险，每个分仓风险占比上限 40%，再做目标波动和回撤分档</td><td>Maillard 等 2010；Carver；Bridgewater；AQR</td><td><span class="tag ok">印证</span> 就是第 2 级，应作为默认配置器</td></tr>
+<tr><td><code>allocator.ledoit_wolf</code></td><td>scikit-learn 的 Ledoit-Wolf，把<b>协方差</b>往"单位阵的倍数"收缩</td><td>波动差别大时，通常先收缩相关矩阵</td><td><span class="tag mid">小问题</span> 编造数据（波动 3% 到 16% 的 7 个分仓，300 次）：平均收缩只有 0.028，但波动最低的分仓权重平均少 5%；先收缩相关矩阵没有这个偏差。7 个分仓、252 天时，直接用样本协方差也一样好</td></tr>
+<tr><td><code>combine.ic_weighted</code></td><td>按过去 252 天的 IC 加权，负 IC 设为 0，再往等权收缩一半</td><td>Grinold &amp; Kahn 表 11.4：只保留 T·IC²/(1+T·IC²)；预测组合之谜</td><td><span class="tag no">默认值不符</span> 12 个月、IC 0.05 时只该保留约 3%，代码保留 50%；负 IC 归零是硬开关，会加换手。目前没有策略用它</td></tr>
+<tr><td><code>combine.ew_z</code></td><td>各信号标准化后等权平均</td><td>预测组合之谜；Carver 组内等权</td><td><span class="tag ok">印证</span></td></tr>
+<tr><td><code>construct.scale_to_portfolio_vol</code></td><td>每期乘一个数让事前波动达到目标，毛杠杆封顶</td><td>Carver 的分散乘数 1/√(w′Hw)，封顶 2.5，负相关按 0 算</td><td><span class="tag ok">大体印证</span> 我们用毛杠杆上限防止乘数过大，比 Carver 的做法粗一些</td></tr>
+<tr><td><code>construct.class_risk_parity</code></td><td>每个资产类别等风险，类别内平分</td><td>Carver 手工配权（先分组，组内组间等权）</td><td><span class="tag ok">印证</span> 就是一层分组的手工配权</td></tr>
+<tr><td><code>optimizer.mean_variance_optimize</code>、<code>advanced_analytics.markowitz_optimize</code></td><td>样本均值方差</td><td>DeMiguel 等 2009；Ang 表 3.14（0.07）；Carver（0.84 → 0.30）</td><td><span class="tag no">不要用于信号配权</span> 目前只有仪表盘的分析接口在用</td></tr>
+<tr><td><code>allocator</code> 回撤分档（−10% 减半，−20% 清仓）</td><td>按账户净值分档</td><td>Grossman &amp; Zhou 1993：连续规则，仓位和离底线的距离成正比</td><td><span class="tag mid">和 G120 一致</span>（分档在我们数据上作用中性）；连续底线更符合主人 10% 的线，但它卖在下跌之后，要按回撤而不是夏普评判</td></tr>
+<tr><td><code>base_book_v1</code> 规格</td><td>七个溢价分仓之间静态等风险；"什么时候听"在趋势分仓内部</td><td>第 5 节全部</td><td><span class="tag ok">印证</span> 文献把择时放在信号内部，配置器保持静态</td></tr>
+</table>
+
+<h2 id="s9">9. 我对设计的建议</h2>
+<ol>
+  <li><b>第 0 级先做：</b>积木 = G141 拆出的信号；先证明在训练期能复现底仓和候选（嵌套一致 + Sharpe 风格回归 R²）。复现不了，说明拆分漏了东西，先回去补积木，而不是让配置器去补。</li>
+  <li><b>默认配置器 = 第 2 级，分组等风险：</b>按经济大类分组（例如：股票溢价、久期、通胀、信用、商品、趋势、利差），组内等风险、组间等风险；组间相关用收缩后的估计；分散乘数按 Carver 的做法封顶。这基本就是现有 <code>allocator.py</code>，改动很小。</li>
+  <li><b>可以试的只有两样：</b>(a) 第 3 级，按 Grinold &amp; Kahn 的公式重度收缩的表现倾斜（16 年、IC 0.05 时只保留约三分之一）；(b) 第 4 级，按风险的动态：对股票、信用这类风险资产积木做波动率目标（Harvey 等 2018 支持，对债券和商品基本无用），以及一个连续的回撤底线规则，用回撤而不是夏普来评判。</li>
+  <li><b>按收益择时（第 5 级）最多试一个，</b>而且必须事先写出经济理由、配安慰剂，并且接受它大概率过不了（文献的最好结果是 +0.03 夏普）。机器学习和在线学习配置器（第 6 级）不做：样本太少、没有扣成本后的证据。</li>
+  <li><b>"什么时候听"放在信号里面，不放在配置器里：</b>趋势本身就是随时间变化的仓位。文献的做法是信号内部去适应环境，配置器保持静态。</li>
+</ol>
+
+<h2 id="s10">10. 书单：先读哪本、为什么</h2>
+<table>
+<caption>表 8 · 先读哪本、为什么（三项评分：可信度 / 相关度 / 可操作性，1–5）</caption>
+<tr><th>顺序</th><th>书或论文</th><th>读哪里</th><th>为什么</th><th>评分</th></tr>
+<tr><td>1</td><td>Carver《Systematic Trading》（2015，主人电脑里有）</td><td>第 3 章（第 60–64 页）、第 4 章（第 70–88 页）、第 8 章（第 125–133 页）、附录 D</td><td>和我们的问题最像：按经济分组的手工配权、分散乘数、一个夏普估计值多不可靠（表 6）、样本内优化 0.84 到样本外 0.30</td><td>4 / 5 / 5</td></tr>
+<tr><td>2</td><td>Ilmanen 等《How do factor premia vary over time?》（JoIM 2021）</td><td>第 4 节、表 4</td><td>"什么时候听"在少数几个溢价上最好的检验：一百年数据，择时只多 0.03 夏普</td><td>5 / 5 / 5</td></tr>
+<tr><td>3</td><td>Grinold &amp; Kahn《Active Portfolio Management》（2000，有）</td><td>第 6 章（第 147–160 页）、第 10–11 章（第 261–308 页）</td><td>合并相关预测的代数（第 268–271 页）、基本定律和择时为何广度小（第 149 页）、不确定 IC 的收缩（表 11.4）</td><td>5 / 5 / 4</td></tr>
+<tr><td>4</td><td>Cederburg 等《On the performance of volatility-managed portfolios》（JFE 2020）</td><td>第 96–97 页、实时组合部分</td><td>"实时学习动态配比"失败的样本，和我们的问题同构</td><td>5 / 5 / 5</td></tr>
+<tr><td>5</td><td>Ang《Asset Management》（2014，有）</td><td>第 3 章第 5 节（第 100–104 页）、第 14 章</td><td>各种配权方法的赛马（表 3.14）；因子投资：先按风险权重再平衡，择时放最后</td><td>5 / 5 / 4</td></tr>
+<tr><td>6</td><td>Harvey 等《The impact of volatility targeting》（JPM 2018）</td><td>全文</td><td>唯一证据扎实的"动态"：对股票、信用有用，对债券、商品没用</td><td>4 / 5 / 5</td></tr>
+<tr><td>7</td><td>Two Sigma《Introducing the Two Sigma Factor Lens》（2018）</td><td>第三部分</td><td>把账拆成正交、有名字的积木的模板（按顺序取残差）</td><td>4 / 5 / 5</td></tr>
+<tr><td>8</td><td>Sharpe《Asset allocation: management style and performance measurement》（JPM 1992）</td><td>全文（作者网站）</td><td>模块化重建后的复现检查（带约束的风格回归和 R²）</td><td>5 / 5 / 5</td></tr>
+<tr><td>之后</td><td>Grinold &amp; Kahn《Advances in Active Portfolio Management》第 9 章（有）；Timmermann 2006；Maillard 等 2010；DeMiguel 等 2009；López de Prado《AFML》第 16 章（有）</td><td>按需</td><td>信号配权加成本、预测组合为何等权难赢、ERC 的性质、1/N 和估计误差、HRP</td><td>见 <code>reading_list.md</code></td></tr>
+</table>
+<p class="small">没读到原书、所以没打分的：Qian、Hua &amp; Sorensen《QEPM》（主人电脑里那本是 Chincarini &amp; Kim 的同名书）、Paleologo 2025、Carver《Advanced Futures Trading Strategies》、Meucci、Kritzman 的书、Ilmanen 2022。</p>
+
+<h2 id="s11">11. 学到了什么、顺带看到的、下一步</h2>
+<p><b>主人说过的话</b>（语音转写，未核对，主管转来）：</p>
+<ul class="small">
+  <li>"你可以帮我找找文献，比如说书籍，比如说 portfolio management 的一些书籍…给我做一个 literature review，看现在目前市面上或者是学术界、工业界都是怎么去做这个优化器的。"</li>
+  <li>"把这个模型模块化，变成…尽量垂直的信号。然后呢，我们需要有一个优化器去决定什么时候听什么样的信号。"</li>
+  <li>"最终我们的目标就是能让各自信号尽量垂直，并且有明确的经济学意义。并且在优化器 filter 一遍之后，最后产出的这个信号，或者是这个 return 能够高度拟合我们目前的底仓和候选收益曲线…以后我们就可以沿用这个框架…这个 idea 还是这个 idea，但是我们用一种更系统化的方法去表达。"</li>
+</ul>
+<p><b>学到了什么。</b>"优化器"在文献里最可靠的形态很朴素：等风险加上收缩。复杂度带来的提升，在实时估计、扣成本之后大多消失。我们的瓶颈不是方法，而是样本：16 年分不清 0.1 的夏普差。所以配置器的价值主要在<b>稳定和可解释</b>（每块风险多少、为什么），而不在多赚多少。</p>
+<p><b>顺带看到的（观察到的，未检验）：</b></p>
+<ul>
+  <li>Ang 的赛马（表 3.14）里，允许做空的等风险贡献（ERC）夏普只有 0.32，按波动倒数加权却有 0.65。我们的 ERC 是只做多的，这条不直接适用，但说明"等风险"的实现细节（能否做空、窗口多长）会让结果差很多。</li>
+  <li>我们代码里 <code>combine.ic_weighted</code> 用 12 个月的 IC 加权、只往等权收缩一半；按 Grinold &amp; Kahn 的公式，同样的数据只该保留约 3% 的倾斜。目前没有策略用它，但它是现成可选项。</li>
+  <li>编造数据的模拟里，Ledoit-Wolf 收缩到"单位阵的倍数"，会让波动最低的分仓权重平均少约 5%；改成先收缩相关矩阵就没有这个偏差。</li>
+  <li>Harvey 等（2018）发现波动率目标对股票、信用有用，对债券、商品基本无用。底仓里久期和商品分仓如果单独做波动率目标，可能只增加交易。</li>
+</ul>
+<p><b>下一步：</b>(1) 等 G141 的信号拆分，先做第 0 级（复现检查），需要主管排期；(2) 把第 1 到第 4 级和晋级规则写成研究计划（训练期，沙盒记录），提交后再跑；(3) 两个代码小改（<code>ic_weighted</code> 的默认收缩、Ledoit-Wolf 改为收缩相关矩阵）可以作为一个构建任务，不重跑已记录的规格。</p>
+
+
+<p class="small">文献综述，不是回测，不是持仓，不是投资建议。完整英文版：<code>review.md</code>；评分书单：<code>reading_list.md</code>。</p>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# 2026-12-16: created by researcher session spare-4 (lead goal G144, owner "现在跑"). Rungs R1, R2, R4 of IDEA-096's ladder.
+id: 2026-12-16_ladder-r1-r2-r4
+date: 2026-12-16
+title: "IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)"
+question: Does any rung above inverse volatility (R1) - equal risk contribution (R2), its shrunk Sharpe tilt (R3), a continuous drawdown floor (R4) or regime timing (R5) - beat it across the five families of ex-ante module streams, under the plan of G142 eda_plan.md sections 5 and 7?
+status: complete
+data_cutoff: 2021-12-31
+inputs:
+  - name: 20 ETF daily bars of the recorded book (total return, opens)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DTB3, VIXCLS, VXVCLS (point-in-time)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: ladder.html
+ideas: []
+verdict: >-
+  No rung promoted; R1 stays the base. R2 vs R1 Sharpe -0.024 (-0.7 SE); R3 vs R2 -0.001; R4 vs R3 -0.062 (-1.4 SE,
+  placebo failed); R5 vs R4 +0.071 (+1.1 SE, worse drawdown). R5's timing beat all 200 placebo copies on the fast path
+  without the VIX switch (+0.123 vs 95th pct +0.056) but adds only +0.008 over R2 in the full book: it mostly learns to
+  cut credit in equity drawdowns and vol spikes, which the VIX switch already does. R1 test years: Sharpe 0.56, +1.7% a
+  year, max drawdown -5.8%, DSR 0.73 at five trials. The 1.5x gross limit binds in 96-98% of months (books near 3% vol).
+next_step: >-
+  For the owner and the lead: decide whether the 10% target is measured after the trend score and whether the duration
+  module's leverage is capped, before any further rung (R3, R5).

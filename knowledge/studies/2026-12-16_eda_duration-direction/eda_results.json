@@ -1,0 +1,292 @@
+[
+  {
+    "check": "instruments_agree",
+    "link": "trace",
+    "implication": "IEF, TLT and the futures move together, and the synthetic short mirrors its fund",
+    "refuted_if": "IEF with ZN below 0.80",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "corr_ief_zn": 0.945,
+      "days_zn": 2910,
+      "corr_ief_tlt": 0.912,
+      "corr_synthetic_tbx_ief": -0.9999
+    },
+    "note": "daily, 2010-06 to 2021; ZN held-contract returns",
+    "error": null,
+    "seconds": 0.26
+  },
+  {
+    "check": "return_autocorrelation",
+    "link": "trace",
+    "implication": "bond excess returns trend over months (VR12 > 1)",
+    "refuted_if": "VR12 <= 1",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "vr3": 1.043,
+      "z3": 0.28,
+      "vr6": 1.085,
+      "z6": 0.37,
+      "vr12": 0.952,
+      "z12": -0.15,
+      "months": 168
+    },
+    "note": "monthly IEF excess return, 2008-01 to 2021-12",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "two_year_leads_hikes",
+    "link": "pressure",
+    "implication": "a wide 2-year over fed funds comes before hikes",
+    "refuted_if": "DFF falls on average after g > 0.50",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "months_wide": 52,
+      "months_with_12m_ahead": 51,
+      "mean_dff_change_12m": 0.09,
+      "share_dff_up": 0.667,
+      "g_before_2015_12_hike": {
+        "2015-06-30": 0.5,
+        "2015-07-31": 0.58,
+        "2015-08-31": 0.58,
+        "2015-09-30": 0.51,
+        "2015-10-30": 0.63,
+        "2015-11-30": 0.8
+      }
+    },
+    "note": "month-ends 2008-2021; 12-month-ahead DFF read to 2021-12",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "ten_year_follows_two",
+    "link": "trace",
+    "implication": "the 10-year keeps repricing after the 2-year has moved",
+    "refuted_if": "correlation <= 0",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "corr": 0.233,
+      "beta": 0.429,
+      "nw_t": 2.0,
+      "quarters": 55
+    },
+    "note": "non-overlapping quarters, Newey-West SE (2 lags)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "inflation_turns_correlation",
+    "link": "who",
+    "implication": "in high and rising inflation, duration stops hedging stocks",
+    "refuted_if": "the stock-bond correlation is not higher in those months",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "months_on": 15,
+      "corr_on": -0.34,
+      "corr_off": -0.409,
+      "months_on_list": [
+        "2008-01",
+        "2008-02",
+        "2008-03",
+        "2008-07",
+        "2008-08",
+        "2008-09",
+        "2008-10",
+        "2021-05",
+        "2021-06",
+        "2021-07",
+        "2021-08",
+        "2021-09",
+        "2021-10",
+        "2021-11",
+        "2021-12"
+      ]
+    },
+    "note": "63-session correlation of IEF and SPY excess returns",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "rising_periods_unsigned",
+    "link": "returns",
+    "implication": "always long loses in the four rising periods",
+    "refuted_if": "\u2014 (context)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "R-1": -0.0746,
+      "R-2": -0.1507,
+      "R-3": -0.1465,
+      "R-4": -0.1865,
+      "outside_annual": 0.1283,
+      "periods_negative": 4
+    },
+    "note": "scaled IEF (10% vol), compounded",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "whipsaw_years",
+    "link": "failure: range-bound years",
+    "implication": "the trend loses in trendless years",
+    "refuted_if": "\u2014 (a count)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "corr_flips_abs_return": -0.175,
+      "by_year": {
+        "2008": [
+          5,
+          0.163
+        ],
+        "2009": [
+          7,
+          0.067
+        ],
+        "2010": [
+          5,
+          0.092
+        ],
+        "2011": [
+          5,
+          0.156
+        ],
+        "2012": [
+          7,
+          0.036
+        ],
+        "2013": [
+          4,
+          0.061
+        ],
+        "2014": [
+          8,
+          0.09
+        ],
+        "2015": [
+          5,
+          0.015
+        ],
+        "2016": [
+          6,
+          0.007
+        ],
+        "2017": [
+          5,
+          0.016
+        ],
+        "2018": [
+          8,
+          0.009
+        ],
+        "2019": [
+          10,
+          0.058
+        ],
+        "2020": [
+          6,
+          0.096
+        ],
+        "2021": [
+          5,
+          0.034
+        ]
+      }
+    },
+    "note": "sign changes of S_tr a year vs |IEF's calendar-year excess return|",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "policy_turns",
+    "link": "failure: policy reversal",
+    "implication": "the trend score lags the turns",
+    "refuted_if": "\u2014 (a count)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "turns": 2,
+      "months_until_trend_turns": {
+        "2016-12": 6,
+        "2019-08": 0
+      }
+    },
+    "note": "turn = sign of the 126-session DFF change, |change| > 0.25",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "zlb_silences_policy",
+    "link": "failure: zero_rates",
+    "implication": "at the zero bound the policy score is mostly 0",
+    "refuted_if": "share below 0.5",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "zero_rate_months": 106,
+      "share_pp_zero": 0.726
+    },
+    "note": "zero_rates months 2008-2021",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "crash_cost_of_short",
+    "link": "failure: equity_drawdown",
+    "implication": "a short side loses in equity crashes",
+    "refuted_if": "\u2014 (a cost to state)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "days": 611,
+      "ief_mean_bp_on": 5.48,
+      "ief_mean_bp_off": 0.72,
+      "share_short_tr": 0.002,
+      "share_short_pp": 0.537,
+      "share_short_inf": 0.236,
+      "share_short_D": 0.34
+    },
+    "note": "IEF excess return on equity_drawdown days, 2008-2021; score held from the last month-end",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "conundrum",
+    "link": "failure: hiking_cycle",
+    "implication": "in a hiking cycle the 10-year may not follow",
+    "refuted_if": "\u2014 (context)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "2008-10-08..2008-10-08": {
+        "d10y": 0.0,
+        "dff": 0.0,
+        "ratio": null
+      },
+      "hikes_2015-12-16..2018-12-19 (post hoc)": {
+        "d10y": 0.54,
+        "dff": 2.25,
+        "ratio": 0.24
+      }
+    },
+    "note": "first to last hike of 2015-2018 (post hoc span)",
+    "error": null,
+    "seconds": 0.0
+  }
+]

@@ -16,4 +16,4 @@ inputs:
 report: eda.md
 ideas: [IDEA-086]
 verdict: "narrow — the equity half holds (23 of 27 crisis months equity-led; the recorded gate off before the trough in every slow and middle SPY bear); the bond half does not (4 bond-led months; P7-1 IC -0.07, t -0.82; the bond gate removed the cushion in 2015 and 2018-Q4); power 0.350 at n_trials 4"
-next_step: "the lead decides on eda.md section 8 (DX54); recommendation narrow: the recorded gate on the SPY leg of the 60/40 only, IEF static, a condition spec in the week of 2026-12-14 if a slot is given"
+next_step: "none: narrowed by the lead (2026-12-11), tested once on 2026-12-12 (G105, cond_trend_gate_6040_equity_leg, FAIL), closed and not kept as a conditioner; theme closed (G107), see alpha_research/research/themes/tail-hedge/close_memo.md"

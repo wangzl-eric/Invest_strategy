@@ -1,0 +1,15 @@
+{
+ "worlds": 100,
+ "ripe_sessions": 73,
+ "told_gate_beats_luck_on_the_control_worlds": 79,
+ "share_that_begin_on_a_ripe_day": {
+  "planned": 0.6,
+  "control": 0.53,
+  "diagnostic": {
+   "4": 0.61,
+   "8": 0.61,
+   "16": 0.61,
+   "24": 0.46
+  }
+ }
+}

@@ -189,6 +189,7 @@
 - **供应商异常日志** `docs/data/vendor_anomalies.md`：记录每个疑似供应商端的问题（比如 E1），包括原始记录、我们的处理方式、是否已向供应商报告。
 - **频率**：每次增量更新跑 L0–L4 和 L5 的一部分；每月跑一次完整的 L5–L7 和修订监控。
 - **手动下载的文件**（G106，2026-12-12）：pysystemtrade、Ken French、AQR、Cboe 的文件由人在你同意后下载，放进 `data_lake/inbox/<source>/`；代码只读本地文件夹，不联网。入库、核验（每项 PASS / WARN / FAIL）和签收的命令见 `docs/guides/local_file_ingest.md`。首次入库同样要你签收。
+- **VIX 期货和 VIX 类 ETF**（G117，2026-12-13）：Cboe 的逐合约结算价（`cboe/futures_chain/vx/1d`）和六只产品的 Yahoo 日线（`yfinance/bars/vix_etp/1d`，单独一份数据集、单独签收）互相核对：用结算价重算标普 VIX 期货指数，再和产品的日收益比较，拆股比例或杠杆日期写错就会露出来。Cboe 的文件和由它算出的序列都不提交、不外发。
 
 ## 4. 报告
 

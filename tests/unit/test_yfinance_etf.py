@@ -238,3 +238,20 @@ def test_load_universe_flattens_and_dedupes(tmp_path):
     f.write_text("a:\n  x: [spy, TLT]\n  y: [GLD]\ncash: [BIL, SPY]\n")
     assert pipe.load_universe(f) == ["SPY", "TLT", "GLD", "BIL"]
     assert "SGOV" in pipe.load_universe()
+
+
+def test_another_universe_is_its_own_dataset(lake):
+    """G117: the VIX ETPs never enter ``etf_us``, whose sign-off does not cover them."""
+    m = pipe.ingest_etf_bars(
+        ["AAA"],
+        universe=pipe.VIX_UNIVERSE,
+        fetch=_fetcher({"AAA": vendor_frame(5)}),
+        pause=0,
+        settings=lake,
+        today="2026-10-17",
+    )
+    assert m.dataset == "yfinance/bars/vix_etp/1d"
+    clean = lake.data_lake_root / "clean/yfinance"
+    assert (clean / "bars/vix_etp/1d/symbol=AAA/part-000.parquet").exists()
+    assert (clean / "corporate_actions/vix_etp/1d/symbol=AAA/part-000.parquet").exists()
+    assert not (clean / "bars/etf_us").exists()

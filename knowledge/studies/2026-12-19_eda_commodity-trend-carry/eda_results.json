@@ -1,0 +1,438 @@
+[
+  {
+    "check": "hedgers_short_backwardation",
+    "link": "who",
+    "implication": "where commercials are more net short, the curve is more backwardated",
+    "refuted_if": "median correlation >= 0",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_corr": -0.119,
+      "n_roots": 18,
+      "per_root": {
+        "CRUDE_W": -0.044,
+        "GAS_US": -0.423,
+        "HEATOIL": -0.129,
+        "GASOILINE": 0.134,
+        "GOLD": -0.624,
+        "SILVER": -0.423,
+        "COPPER": -0.16,
+        "PLAT": -0.021,
+        "PALLAD": 0.122,
+        "CORN": -0.575,
+        "SOYBEAN": -0.304,
+        "WHEAT": 0.195,
+        "SOYMEAL": -0.126,
+        "SOYOIL": -0.171,
+        "RICE": 0.212,
+        "LIVECOW": -0.089,
+        "LEANHOG": -0.113,
+        "FEEDCOW": 0.249
+      }
+    },
+    "note": "monthly: legacy COT commercial net % OI (7 days after the report) vs the carry forecast, 1994-2011",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "roll_cost_of_long_only",
+    "link": "pressure",
+    "implication": "LO pays the roll in contango",
+    "refuted_if": "roll share >= 0 in contango years",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "roll_pct_a_year_in_contango_years": -3.29,
+      "contango_years": [
+        1994,
+        1995,
+        1997,
+        1998,
+        1999,
+        2000,
+        2001,
+        2002,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011
+      ],
+      "roll_pct_a_year_all": -1.83,
+      "total_pct_a_year_all": 8.1,
+      "roll_pct_a_year_by_class": {
+        "agriculture": -1.04,
+        "energy": -0.12,
+        "metals": -0.66
+      }
+    },
+    "note": "scaled LO arm; roll = held weight x carry / 252; contango year = median carry < 0",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "carry_persists",
+    "link": "trace",
+    "implication": "the roll yield is a slow state",
+    "refuted_if": "most roots below 0.5",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_above_0.5": 1.0,
+      "ar1": {
+        "CRUDE_W": 0.971,
+        "BRENT_W": 0.967,
+        "GAS_US": 0.884,
+        "HEATOIL": 0.94,
+        "GASOILINE": 0.868,
+        "GOLD": 0.987,
+        "SILVER": 0.939,
+        "COPPER": 0.98,
+        "PLAT": 0.985,
+        "PALLAD": 0.908,
+        "CORN": 0.971,
+        "SOYBEAN": 0.974,
+        "WHEAT": 0.957,
+        "SOYMEAL": 0.952,
+        "SOYOIL": 0.976,
+        "RICE": 0.865,
+        "LIVECOW": 0.636,
+        "LEANHOG": 0.919,
+        "FEEDCOW": 0.892
+      }
+    },
+    "note": "AR1 of the month-end carry forecast",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "slow_reaction",
+    "link": "trace",
+    "implication": "commodity returns continue over months",
+    "refuted_if": "median VR <= 1 in 2 or more classes",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_vr_by_class": {
+        "energy": 1.299,
+        "metals": 1.258,
+        "agriculture": 1.135
+      },
+      "classes_above_1": "3 of 3",
+      "per_root": {
+        "CRUDE_W": {
+          "VR3": 1.299,
+          "VR6": 1.555,
+          "VR12": 1.618
+        },
+        "BRENT_W": {
+          "VR3": 1.291,
+          "VR6": 1.535,
+          "VR12": 1.63
+        },
+        "GAS_US": {
+          "VR3": 1.057,
+          "VR6": 1.194,
+          "VR12": 1.313
+        },
+        "HEATOIL": {
+          "VR3": 1.187,
+          "VR6": 1.451,
+          "VR12": 1.653
+        },
+        "GASOILINE": {
+          "VR3": 1.053,
+          "VR6": 1.092,
+          "VR12": 1.068
+        },
+        "GOLD": {
+          "VR3": 0.837,
+          "VR6": 0.859,
+          "VR12": 1.043
+        },
+        "SILVER": {
+          "VR3": 0.893,
+          "VR6": 0.921,
+          "VR12": 0.838
+        },
+        "COPPER": {
+          "VR3": 1.356,
+          "VR6": 1.697,
+          "VR12": 1.66
+        },
+        "PLAT": {
+          "VR3": 1.305,
+          "VR6": 1.472,
+          "VR12": 1.258
+        },
+        "PALLAD": {
+          "VR3": 1.128,
+          "VR6": 1.394,
+          "VR12": 1.615
+        },
+        "CORN": {
+          "VR3": 1.262,
+          "VR6": 1.419,
+          "VR12": 1.267
+        },
+        "SOYBEAN": {
+          "VR3": 1.005,
+          "VR6": 1.044,
+          "VR12": 1.061
+        },
+        "WHEAT": {
+          "VR3": 1.106,
+          "VR6": 1.391,
+          "VR12": 1.684
+        },
+        "SOYMEAL": {
+          "VR3": 1.048,
+          "VR6": 0.992,
+          "VR12": 0.897
+        },
+        "SOYOIL": {
+          "VR3": 0.979,
+          "VR6": 1.073,
+          "VR12": 1.043
+        },
+        "RICE": {
+          "VR3": 1.002,
+          "VR6": 1.131,
+          "VR12": 1.247
+        },
+        "LIVECOW": {
+          "VR3": 1.215,
+          "VR6": 1.29,
+          "VR12": 1.476
+        },
+        "LEANHOG": {
+          "VR3": 1.163,
+          "VR6": 1.201,
+          "VR12": 1.269
+        },
+        "FEEDCOW": {
+          "VR3": 1.135,
+          "VR6": 1.126,
+          "VR12": 1.236
+        }
+      }
+    },
+    "note": "monthly variance ratios, median over roots and q = 3, 6, 12",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "costs_and_turnover",
+    "link": "trace",
+    "implication": "both arms tradable at our costs",
+    "refuted_if": "TC cost above 2% a year",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "LO": {
+        "cost_pct_a_year": 0.78,
+        "turnover_a_year": 14.7
+      },
+      "TC": {
+        "cost_pct_a_year": 1.324,
+        "turnover_a_year": 24.5
+      }
+    },
+    "note": "scaled arms; CME tick and IBKR fee on pysystemtrade prices",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "d_in_stress_months",
+    "link": "returns",
+    "implication": "TC beats LO when the stock-bond book loses",
+    "refuted_if": "p > 0.10",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "full": {
+        "months": 207,
+        "from": "1994-03",
+        "to": "2011-05",
+        "down_months": 82,
+        "mean_down_pct": 1.147,
+        "p": 0.006,
+        "mean_up_pct": -0.5,
+        "down_minus_up_pct": 1.648,
+        "down_minus_up_90ci_pct": [
+          0.704,
+          2.648
+        ]
+      },
+      "without_2008": {
+        "months": 195,
+        "from": "1994-03",
+        "to": "2011-05",
+        "down_months": 75,
+        "mean_down_pct": 0.941,
+        "p": 0.019,
+        "mean_up_pct": -0.561,
+        "down_minus_up_pct": 1.502,
+        "down_minus_up_90ci_pct": [
+          0.6,
+          2.446
+        ]
+      },
+      "decision_pass": true
+    },
+    "note": "\u00a75 rule: spec needs p <= 0.10 on the full window and without 2008",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "d_whole_window",
+    "link": "returns",
+    "implication": "TC beats LO over the whole window",
+    "refuted_if": "TC Sharpe below LO's",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "LO": {
+        "mean_pct": 0.711,
+        "sharpe": 0.762,
+        "maxdd_pct": -31.68,
+        "calmar": 0.259,
+        "worst_month_pct": -7.47
+      },
+      "TC": {
+        "mean_pct": 0.864,
+        "sharpe": 0.89,
+        "maxdd_pct": -12.52,
+        "calmar": 0.81,
+        "worst_month_pct": -7.48
+      },
+      "mean_D_pct": 0.152,
+      "corr_TC_LO": 0.171
+    },
+    "note": "monthly, both arms scaled to 10%",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "reversals",
+    "link": "failure:vol_spike",
+    "implication": "sharp reversals hurt TC against LO",
+    "refuted_if": "not lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "onsets": 58,
+      "mean_10d_D_after_onset_pct": 0.538,
+      "mean_10d_D_all_pct": 0.069
+    },
+    "note": "daily D = TC - LO, next 10 sessions",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "inflation_boom",
+    "link": "failure:high_inflation",
+    "implication": "LO beats TC when inflation is high",
+    "refuted_if": "not lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "D_annualised_on_pct": 29.36,
+      "D_annualised_off_pct": -0.18,
+      "days_on": 297
+    },
+    "note": "daily D in high_inflation (CPI > 4%) against outside",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "risk_off_crash",
+    "link": "failure:equity_drawdown",
+    "implication": "a broad sell-off with TC still long",
+    "refuted_if": "not lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "D_annualised_on_pct": 5.41,
+      "D_annualised_off_pct": 0.53,
+      "days_on": 1129
+    },
+    "note": "daily D in equity_drawdown (SPY > 10% below its high) against outside",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "trendless_years",
+    "link": "failure:trendless",
+    "implication": "ranges weaken TC",
+    "refuted_if": "not lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "weak_years": [
+        1995,
+        1994,
+        1997,
+        2009,
+        2006
+      ],
+      "TC_return_weak_vs_rest_pct": [
+        0.74,
+        14.63
+      ],
+      "abs_trend_by_year": {
+        "1994": 10.55,
+        "1995": 10.04,
+        "1996": 13.84,
+        "1997": 10.89,
+        "1998": 14.16,
+        "1999": 13.35,
+        "2000": 13.97,
+        "2001": 12.33,
+        "2002": 11.51,
+        "2003": 11.84,
+        "2004": 13.95,
+        "2005": 12.25,
+        "2006": 11.42,
+        "2007": 12.3,
+        "2008": 14.21,
+        "2009": 11.0,
+        "2010": 11.77,
+        "2011": 14.31
+      }
+    },
+    "note": "the third of full years (1994-2010) with the weakest mean |trend forecast|",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "dollar_rally",
+    "link": "failure:dollar_rally",
+    "implication": "a dollar rally breaks the link",
+    "refuted_if": "not lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "D_annualised_on_pct": 21.73,
+      "D_annualised_off_pct": 1.02,
+      "days_on": 157
+    },
+    "note": "daily D in dollar_rally (broad dollar +5% over 126 days) against outside",
+    "error": null,
+    "seconds": 0.0
+  }
+]

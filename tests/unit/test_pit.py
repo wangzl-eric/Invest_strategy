@@ -60,6 +60,24 @@ class TestPublicationLag:
     def test_known_series_table_used(self):
         assert get_publication_lag("CPIAUCSL") == PUBLICATION_LAG_DAYS["CPIAUCSL"]
 
+    def test_oecd_mei_series_registered_at_45_days(self):
+        """G166: the OECD MEI series ingested for G160 carry the 45 days of IRLTLT01JPM156N."""
+        oecd = [
+            "IRLTLT01JPM156N",
+            "IRLTLT01DEM156N",
+            "IRLTLT01GBM156N",
+            "IR3TIB01DEM156N",
+            "IR3TIB01GBM156N",
+            "IR3TIB01JPM156N",
+            "SPASTT01DEM661N",
+            "SPASTT01GBM661N",
+            "SPASTT01JPM661N",
+        ]
+        for sid in oecd:
+            assert PUBLICATION_LAG_DAYS[sid] == 45, sid
+        raw = _macro_frame("SPASTT01DEM661N", ["2021-01-01"], [100.0])
+        assert apply_publication_lag(raw).loc[0, "date"] == pd.Timestamp("2021-02-15")
+
     def test_bad_columns_raise(self):
         with pytest.raises(ValueError, match="columns"):
             apply_publication_lag(pd.DataFrame({"foo": [1]}))

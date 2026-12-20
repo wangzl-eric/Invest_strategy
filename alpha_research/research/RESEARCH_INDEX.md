@@ -1,15 +1,16 @@
 # Research index
 
-*Generated 2026-11-18 by `python -m alpha_research.research_pack index` — do not edit by hand.*
+*Generated 2026-12-13 by `python -m alpha_research.research_pack index` — do not edit by hand.*
 
 Every recorded test, newest packs included. Each row links to its **report** (spec, verdict, numbers, charts) and its **replay notebook** (the pipeline step by step, each step checked against the saved stage). The intermediate stages themselves live beside each run (local); browse them with the research browser: `python -m alpha_research.research_pack index` then `python -m http.server --directory data 8765` → `http://localhost:8765/research_browser/`.
 
-**36 tests:** 21 quick screens, 6 conditional screens (gates), 9 formal reviews.
+**38 tests:** 22 quick screens, 7 conditional screens (gates), 9 formal reviews.
 
 ## Quick screens
 
 | test | ideas | verdict | primary result | native replay | clock | pack |
 |---|---|---|---|---|---|---|
+| `auction_cycle_ts_idea074_rs3` | IDEA-074 | **FAIL** | IC 0.016 (NW t 2.07), BH p 0.035; loses to equal_weight, inverse_vol, momentum_12_1 | — | 2025-09-30 | [report](signals/auction_cycle_ts_idea074_rs3/report.md) · [notebook](signals/auction_cycle_ts_idea074_rs3/notebook.ipynb) |
 | `bab_equity_xs_idea008` | IDEA-008 | **FAIL** | IC -0.018 (NW t -0.78), BH p 1.000; loses to inverse_vol, momentum_12_1 | — | 2025-03-25 | [report](signals/bab_equity_xs_idea008/report.md) · [notebook](signals/bab_equity_xs_idea008/notebook.ipynb) |
 | `breakout_multi_track_a` | IDEA-037 | **FAIL** | IC 0.060 (NW t 2.52), BH p 0.018; loses to equal_weight, inverse_vol | — | 2025-04-24 | [report](signals/breakout_multi_track_a/report.md) · [notebook](signals/breakout_multi_track_a/notebook.ipynb) |
 | `commodity_carry_xs_idea053` | IDEA-053 | **FAIL** | IC 0.003 (NW t 0.10), BH p 1.000; loses to inverse_vol, momentum_12_1 | — | 2025-03-25 | [report](signals/commodity_carry_xs_idea053/report.md) · [notebook](signals/commodity_carry_xs_idea053/notebook.ipynb) |
@@ -39,6 +40,7 @@ Every recorded test, newest packs included. Each row links to its **report** (sp
 | `cond_rv_stress_gate_equity_rp` | IDEA-047 | **FAIL** | gated − ungated 0.11% per crisis month (t 0.40), BH p 0.348 | Sharpe at $50,000: ungated 0.21, gated 0.22 | 2025-04-25 | [report](conditions/cond_rv_stress_gate_equity_rp/report.md) · [notebook](conditions/cond_rv_stress_gate_equity_rp/notebook.ipynb) |
 | `cond_sbcorr_gate_6040_bond_leg` | IDEA-001 | **FAIL** | gated − ungated 0.15% per crisis month (t 1.55), BH p 0.799 | Sharpe at $50,000: ungated 0.62, gated 0.60 | 2025-04-27 | [report](conditions/cond_sbcorr_gate_6040_bond_leg/report.md) · [notebook](conditions/cond_sbcorr_gate_6040_bond_leg/notebook.ipynb) |
 | `cond_thresh_disp_gate_track_a_rp` | IDEA-036 | **FAIL** | gated − ungated Sharpe -0.003 (t -0.04), BH p 1.000 | Sharpe at $50,000: ungated 0.19, gated 0.17 | 2025-03-25 | [report](conditions/cond_thresh_disp_gate_track_a_rp/report.md) · [notebook](conditions/cond_thresh_disp_gate_track_a_rp/notebook.ipynb) |
+| `cond_trend_gate_6040_equity_leg` | IDEA-086 | **FAIL** | gated − ungated 0.49% per crisis month (t 1.47), BH p 0.154 | Sharpe at $50,000: ungated 0.67, gated 0.68 | 2025-09-30 | [report](conditions/cond_trend_gate_6040_equity_leg/report.md) · [notebook](conditions/cond_trend_gate_6040_equity_leg/notebook.ipynb) |
 | `cond_trend_gate_equity_rp` | IDEA-037 | **PASS** | gated − ungated 0.70% per crisis month (t 2.53), BH p 0.027 | Sharpe at $50,000: ungated 0.28, gated 0.26 | 2025-04-24 | [report](conditions/cond_trend_gate_equity_rp/report.md) · [notebook](conditions/cond_trend_gate_equity_rp/notebook.ipynb) |
 | `cond_vix_term_gate_equity_rp` | IDEA-047 | **FAIL** | gated − ungated 0.27% per crisis month (t 0.48), BH p 0.475 | Sharpe at $50,000: ungated 0.18, gated 0.27 | 2025-04-25 | [report](conditions/cond_vix_term_gate_equity_rp/report.md) · [notebook](conditions/cond_vix_term_gate_equity_rp/notebook.ipynb) |
 | `cond_vol_blend_track_a_rp` | IDEA-048 | **FAIL** | gated − ungated Sharpe -0.082 (t -1.64), BH p 1.000 | Sharpe at $50,000: ungated 0.13, gated 0.04 | 2025-03-25 | [report](conditions/cond_vol_blend_track_a_rp/report.md) · [notebook](conditions/cond_vol_blend_track_a_rp/notebook.ipynb) |

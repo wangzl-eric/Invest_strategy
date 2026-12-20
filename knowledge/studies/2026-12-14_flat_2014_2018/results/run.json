@@ -1,0 +1,6371 @@
+{
+ "made_on": "2026-12-14",
+ "clock": "2021-12-31",
+ "window": [
+  "2005-09-01",
+  "2021-12-31"
+ ],
+ "sessions": 4112,
+ "execution": "t+1_open (MOO fills at open prices)",
+ "checks": {
+  "trend_vs_G134": 4.925384683440726e-10,
+  "core_vs_G134": 4.810660047399606e-10,
+  "60/40_vs_G134": 4.965598817546768e-10,
+  "parts_add_up": 1.3877787807814457e-17,
+  "allocation_vs_G134": 0.0
+ },
+ "sleeves": {
+  "equity": [
+   "SPY",
+   "IWM",
+   "EFA",
+   "EEM",
+   "EWJ"
+  ],
+  "rates": [
+   "SHY",
+   "IEF",
+   "TLT"
+  ],
+  "inflation": [
+   "TIP"
+  ],
+  "credit": [
+   "LQD",
+   "HYG",
+   "EMB"
+  ],
+  "commodity": [
+   "GLD",
+   "SLV",
+   "USO",
+   "CPER",
+   "DBA",
+   "GSG"
+  ]
+ },
+ "first_day": {
+  "CPER": "2011-11-15",
+  "DBA": "2007-01-05",
+  "EEM": "2004-01-02",
+  "EFA": "2004-01-02",
+  "EMB": "2007-12-19",
+  "EWJ": "2004-01-02",
+  "GLD": "2004-11-18",
+  "GSG": "2006-07-21",
+  "HYG": "2007-04-11",
+  "IEF": "2004-01-02",
+  "IWM": "2004-01-02",
+  "LQD": "2004-01-02",
+  "SHY": "2004-01-02",
+  "SLV": "2006-04-28",
+  "SPY": "2004-01-02",
+  "TIP": "2004-01-02",
+  "TLT": "2004-01-02",
+  "USO": "2006-04-10"
+ },
+ "first_month_in_core": {
+  "CPER": "2012-05-31",
+  "DBA": "2007-10-31",
+  "EEM": "2005-08-31",
+  "EFA": "2005-08-31",
+  "EMB": "2008-06-30",
+  "EWJ": "2005-08-31",
+  "GLD": "2005-08-31",
+  "GSG": "2007-01-31",
+  "HYG": "2007-10-31",
+  "IEF": "2005-08-31",
+  "IWM": "2005-08-31",
+  "LQD": "2005-08-31",
+  "SHY": "2005-08-31",
+  "SLV": "2007-01-31",
+  "SPY": "2005-08-31",
+  "TIP": "2005-08-31",
+  "TLT": "2005-08-31",
+  "USO": "2007-01-31"
+ },
+ "shrink": 0.4409549088916304,
+ "tiers": [
+  [
+   -0.1,
+   "halve_gross"
+  ],
+  [
+   -0.2,
+   "flatten_and_review"
+  ]
+ ],
+ "tier_events": [],
+ "skipped": [
+  "2006-07-31",
+  "2006-08-31",
+  "2006-09-29",
+  "2006-10-31",
+  "2006-11-30",
+  "2006-12-29",
+  "2007-04-30",
+  "2007-05-31",
+  "2007-06-29",
+  "2007-07-31",
+  "2007-08-31",
+  "2007-09-28",
+  "2008-03-31",
+  "2008-04-30",
+  "2008-05-30",
+  "2012-02-29",
+  "2012-03-30",
+  "2012-04-30"
+ ],
+ "spells": [
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2012-05-31",
+   "to": "2012-09-28",
+   "months": 4,
+   "open": false,
+   "timing": -0.06572592146453655,
+   "etf_over_cash": 9.119354935197777
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2012-09-28",
+   "to": "2012-10-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.007279349628428371,
+   "etf_over_cash": -4.761354326498157
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2012-10-31",
+   "to": "2013-01-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.021636800433132555,
+   "etf_over_cash": 6.106077228587692
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2013-01-31",
+   "to": "2013-02-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.002419000414510343,
+   "etf_over_cash": -5.091399436251809
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2013-02-28",
+   "to": "2013-12-31",
+   "months": 10,
+   "open": false,
+   "timing": -0.015059492513495377,
+   "etf_over_cash": -7.81655663820241
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2013-12-31",
+   "to": "2014-01-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.026756202446392232,
+   "etf_over_cash": -6.292021636537748
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2014-01-31",
+   "to": "2014-05-30",
+   "months": 4,
+   "open": false,
+   "timing": 0.0014080255176530513,
+   "etf_over_cash": -1.7376656765472842
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2014-05-30",
+   "to": "2014-09-30",
+   "months": 4,
+   "open": false,
+   "timing": 0.02072416862875905,
+   "etf_over_cash": -3.7556178033297916
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2014-09-30",
+   "to": "2014-12-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.1107849440370549,
+   "etf_over_cash": -6.311008334631385
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2014-12-31",
+   "to": "2015-01-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.020547784859975507,
+   "etf_over_cash": -12.305101551883046
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2015-01-30",
+   "to": "2015-02-27",
+   "months": 1,
+   "open": false,
+   "timing": -0.051338909606675705,
+   "etf_over_cash": 7.792411056506587
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2015-02-27",
+   "to": "2015-06-30",
+   "months": 4,
+   "open": false,
+   "timing": 0.014493758336895474,
+   "etf_over_cash": -1.6199218033337015
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2015-06-30",
+   "to": "2016-04-29",
+   "months": 10,
+   "open": false,
+   "timing": 0.09275320894664621,
+   "etf_over_cash": -14.996922822843716
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2016-04-29",
+   "to": "2016-05-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.04703391893227668,
+   "etf_over_cash": -7.592106518067787
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2016-05-31",
+   "to": "2016-07-29",
+   "months": 2,
+   "open": false,
+   "timing": -0.0496381779936554,
+   "etf_over_cash": 4.909461899589007
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2016-07-29",
+   "to": "2016-08-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.02711855436860871,
+   "etf_over_cash": -6.255517866072791
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2016-08-31",
+   "to": "2016-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.05032394432634106,
+   "etf_over_cash": 5.814890862866617
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2016-09-30",
+   "to": "2016-10-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.000148314872060087,
+   "etf_over_cash": -0.371776802788637
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2016-10-31",
+   "to": "2016-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.14202117711105278,
+   "etf_over_cash": 16.84909770671499
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2016-11-30",
+   "to": "2018-03-29",
+   "months": 16,
+   "open": false,
+   "timing": -0.1477648823482924,
+   "etf_over_cash": 12.32216251004672
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2018-03-29",
+   "to": "2018-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.0012040058550111324,
+   "etf_over_cash": 1.4164818415878244
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2018-04-30",
+   "to": "2018-05-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.000949940423479467,
+   "etf_over_cash": 0.09374050971393544
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2018-05-31",
+   "to": "2019-02-28",
+   "months": 9,
+   "open": false,
+   "timing": 0.061143522300003396,
+   "etf_over_cash": -7.464723759026237
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2019-02-28",
+   "to": "2019-05-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.036471526675012876,
+   "etf_over_cash": -11.144120146326985
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2019-05-31",
+   "to": "2019-12-31",
+   "months": 7,
+   "open": false,
+   "timing": -0.08646907625259027,
+   "etf_over_cash": 5.411178978356945
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2019-12-31",
+   "to": "2020-01-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.022827377557722475,
+   "etf_over_cash": -10.16115549401535
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2020-01-31",
+   "to": "2020-06-30",
+   "months": 5,
+   "open": false,
+   "timing": -0.2253009194523712,
+   "etf_over_cash": 7.994548015544423
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2020-06-30",
+   "to": "2021-09-30",
+   "months": 15,
+   "open": false,
+   "timing": 0.1231964588105184,
+   "etf_over_cash": 46.66439866828045
+  },
+  {
+   "etf": "CPER",
+   "in": false,
+   "from": "2021-09-30",
+   "to": "2021-10-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.03679563297708857,
+   "etf_over_cash": 7.1414266536172555
+  },
+  {
+   "etf": "CPER",
+   "in": true,
+   "from": "2021-10-29",
+   "to": "2021-12-31",
+   "months": 3,
+   "open": true,
+   "timing": -0.012961082681720465,
+   "etf_over_cash": 1.369050939866856
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2007-10-31",
+   "to": "2008-07-31",
+   "months": 6,
+   "open": false,
+   "timing": 0.34537167486382553,
+   "etf_over_cash": 24.853134178670743
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2008-07-31",
+   "to": "2009-05-29",
+   "months": 10,
+   "open": false,
+   "timing": 0.19210708828047143,
+   "etf_over_cash": -22.504765201942444
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2009-05-29",
+   "to": "2009-06-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.00596769418753682,
+   "etf_over_cash": -8.763889902256938
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2009-06-30",
+   "to": "2009-10-30",
+   "months": 4,
+   "open": false,
+   "timing": -0.013149135769675033,
+   "etf_over_cash": 0.42387831738575077
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2009-10-30",
+   "to": "2010-01-29",
+   "months": 3,
+   "open": false,
+   "timing": 0.00023976051374268868,
+   "etf_over_cash": -1.0694196721787952
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2010-01-29",
+   "to": "2010-07-30",
+   "months": 6,
+   "open": false,
+   "timing": -0.0238382626555263,
+   "etf_over_cash": 2.6158973368098914
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2010-07-30",
+   "to": "2011-06-30",
+   "months": 11,
+   "open": false,
+   "timing": 0.10978440180065005,
+   "etf_over_cash": 22.066363507462626
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2011-06-30",
+   "to": "2011-07-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.02052786308932089,
+   "etf_over_cash": 1.604107579073899
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2011-07-29",
+   "to": "2011-09-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.09095447706932493,
+   "etf_over_cash": -8.00369030476652
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2011-09-30",
+   "to": "2012-07-31",
+   "months": 7,
+   "open": false,
+   "timing": 0.016236425055542906,
+   "etf_over_cash": 1.4994986325008508
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2012-07-31",
+   "to": "2012-10-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.004161933482280591,
+   "etf_over_cash": -4.008733154084087
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2012-10-31",
+   "to": "2014-02-28",
+   "months": 16,
+   "open": false,
+   "timing": -0.06632360585731077,
+   "etf_over_cash": -5.4706883144417855
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2014-02-28",
+   "to": "2014-07-31",
+   "months": 5,
+   "open": false,
+   "timing": -0.030430564894024133,
+   "etf_over_cash": -2.0610418737492475
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2014-07-31",
+   "to": "2016-03-31",
+   "months": 20,
+   "open": false,
+   "timing": 0.4355022036802874,
+   "etf_over_cash": -23.29447061980492
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2016-03-31",
+   "to": "2016-07-29",
+   "months": 4,
+   "open": false,
+   "timing": -0.047081237420742654,
+   "etf_over_cash": -0.13735357361882583
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2016-07-29",
+   "to": "2017-01-31",
+   "months": 6,
+   "open": false,
+   "timing": -0.0012485757538555642,
+   "etf_over_cash": -1.1205934371400716
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2017-01-31",
+   "to": "2017-02-28",
+   "months": 1,
+   "open": false,
+   "timing": 0.014753713797947286,
+   "etf_over_cash": -1.0196398936445639
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2017-02-28",
+   "to": "2018-02-28",
+   "months": 12,
+   "open": false,
+   "timing": 0.08656803190621332,
+   "etf_over_cash": -6.187489044552519
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2018-02-28",
+   "to": "2018-03-29",
+   "months": 1,
+   "open": false,
+   "timing": 0.021887629404929283,
+   "etf_over_cash": -2.0191434164974154
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2018-03-29",
+   "to": "2018-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.03400386901845348,
+   "etf_over_cash": 2.1931700695049017
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2018-04-30",
+   "to": "2018-06-29",
+   "months": 2,
+   "open": false,
+   "timing": 0.072584756996292,
+   "etf_over_cash": -6.658955507809161
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2018-06-29",
+   "to": "2019-06-28",
+   "months": 12,
+   "open": false,
+   "timing": 0.11400314644717253,
+   "etf_over_cash": -9.386676826791085
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2019-06-28",
+   "to": "2019-07-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.040740042616250034,
+   "etf_over_cash": -3.9855862468102354
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2019-07-31",
+   "to": "2019-10-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.01057853827603753,
+   "etf_over_cash": -0.47407909917331903
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2019-10-31",
+   "to": "2020-01-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.11319977559848668,
+   "etf_over_cash": -0.6452758297473382
+  },
+  {
+   "etf": "DBA",
+   "in": false,
+   "from": "2020-01-31",
+   "to": "2020-08-31",
+   "months": 7,
+   "open": false,
+   "timing": 0.06320486243705492,
+   "etf_over_cash": -6.015050741682315
+  },
+  {
+   "etf": "DBA",
+   "in": true,
+   "from": "2020-08-31",
+   "to": "2021-12-31",
+   "months": 17,
+   "open": true,
+   "timing": 0.07631617086910406,
+   "etf_over_cash": 33.911061349242686
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2005-08-31",
+   "to": "2006-05-31",
+   "months": 9,
+   "open": false,
+   "timing": -0.015172838848379527,
+   "etf_over_cash": 18.15056636038246
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2006-05-31",
+   "to": "2007-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.1518586685113768,
+   "etf_over_cash": 20.38380878336934
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2007-01-31",
+   "to": "2008-01-31",
+   "months": 6,
+   "open": false,
+   "timing": 0.025632316163225626,
+   "etf_over_cash": 17.00605911774109
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2008-01-31",
+   "to": "2008-02-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.017517974056925022,
+   "etf_over_cash": 1.8251182036153057
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2008-02-29",
+   "to": "2008-06-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.007751811912320948,
+   "etf_over_cash": -2.2146192905941997
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2008-06-30",
+   "to": "2009-04-30",
+   "months": 10,
+   "open": false,
+   "timing": 0.4245140421988147,
+   "etf_over_cash": -36.257537090897884
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2009-04-30",
+   "to": "2010-05-28",
+   "months": 13,
+   "open": false,
+   "timing": -0.1453320346124754,
+   "etf_over_cash": 34.93837099183741
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2010-05-28",
+   "to": "2010-07-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.07441508768817343,
+   "etf_over_cash": 9.35510763072056
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2010-07-30",
+   "to": "2011-08-31",
+   "months": 13,
+   "open": false,
+   "timing": -0.08940182712437464,
+   "etf_over_cash": 5.055196617177682
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2011-08-31",
+   "to": "2012-01-31",
+   "months": 5,
+   "open": false,
+   "timing": 0.024037852679308122,
+   "etf_over_cash": -0.5982916065373933
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2012-01-31",
+   "to": "2012-05-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.00878270328409081,
+   "etf_over_cash": -10.501662802657762
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2012-05-31",
+   "to": "2012-09-28",
+   "months": 4,
+   "open": false,
+   "timing": -0.0740991232269996,
+   "etf_over_cash": 10.957738937636163
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2012-09-28",
+   "to": "2013-03-28",
+   "months": 6,
+   "open": false,
+   "timing": -0.03557278045175059,
+   "etf_over_cash": 4.0977702390357695
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2013-03-28",
+   "to": "2013-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.011096202026267472,
+   "etf_over_cash": 1.2104889332734015
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2013-04-30",
+   "to": "2013-05-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.030665086947705908,
+   "etf_over_cash": -4.831794039274683
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2013-05-31",
+   "to": "2013-09-30",
+   "months": 4,
+   "open": false,
+   "timing": -0.0032504714714460614,
+   "etf_over_cash": 0.19389498996273957
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2013-09-30",
+   "to": "2014-01-31",
+   "months": 4,
+   "open": false,
+   "timing": 0.03370865811207544,
+   "etf_over_cash": -5.493848752127207
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2014-01-31",
+   "to": "2014-03-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.06416533411950838,
+   "etf_over_cash": 7.375916823913342
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2014-03-31",
+   "to": "2014-09-30",
+   "months": 6,
+   "open": false,
+   "timing": -0.05038130699522313,
+   "etf_over_cash": 2.126001493415397
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2014-09-30",
+   "to": "2015-02-27",
+   "months": 5,
+   "open": false,
+   "timing": -0.016741119978197973,
+   "etf_over_cash": -0.6039542411651055
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2015-02-27",
+   "to": "2015-03-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.01163780442779782,
+   "etf_over_cash": -1.4996823665972547
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2015-03-31",
+   "to": "2015-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.08133478707022929,
+   "etf_over_cash": 6.850704620595471
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2015-04-30",
+   "to": "2015-06-30",
+   "months": 2,
+   "open": false,
+   "timing": 0.0018713147611401897,
+   "etf_over_cash": -6.915292588388466
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2015-06-30",
+   "to": "2016-03-31",
+   "months": 9,
+   "open": false,
+   "timing": 0.1628509932514361,
+   "etf_over_cash": -12.32781848503921
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2016-03-31",
+   "to": "2016-05-31",
+   "months": 2,
+   "open": false,
+   "timing": 0.01358598038025876,
+   "etf_over_cash": -3.3406307386677936
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2016-05-31",
+   "to": "2016-06-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.0382980398118769,
+   "etf_over_cash": 4.533193472182329
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2016-06-30",
+   "to": "2016-11-30",
+   "months": 5,
+   "open": false,
+   "timing": -0.020161754737787856,
+   "etf_over_cash": 3.1790635611255613
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2016-11-30",
+   "to": "2017-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.042096050254249395,
+   "etf_over_cash": 6.308195137809514
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2017-01-31",
+   "to": "2018-04-30",
+   "months": 15,
+   "open": false,
+   "timing": 0.2049738827002145,
+   "etf_over_cash": 26.74936452574861
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2018-04-30",
+   "to": "2019-01-31",
+   "months": 9,
+   "open": false,
+   "timing": 0.04295290822787621,
+   "etf_over_cash": -7.770915064360661
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2019-01-31",
+   "to": "2019-05-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.012925387057742375,
+   "etf_over_cash": -6.3327742984259245
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2019-05-31",
+   "to": "2019-06-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.03747350841757286,
+   "etf_over_cash": 6.0313069661871666
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2019-06-28",
+   "to": "2019-08-30",
+   "months": 2,
+   "open": false,
+   "timing": 0.023706929928316158,
+   "etf_over_cash": -6.693392945108457
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2019-08-30",
+   "to": "2019-10-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.0594242758534163,
+   "etf_over_cash": 5.643893436745651
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2019-10-31",
+   "to": "2020-02-28",
+   "months": 4,
+   "open": false,
+   "timing": -0.08560386326159766,
+   "etf_over_cash": -3.3159050524537825
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2020-02-28",
+   "to": "2020-05-29",
+   "months": 3,
+   "open": false,
+   "timing": 0.05372112672831092,
+   "etf_over_cash": -6.936535106851038
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2020-05-29",
+   "to": "2021-07-30",
+   "months": 14,
+   "open": false,
+   "timing": 0.04779936038270962,
+   "etf_over_cash": 39.50556038028934
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2021-07-30",
+   "to": "2021-10-29",
+   "months": 3,
+   "open": false,
+   "timing": 0.013303953476759736,
+   "etf_over_cash": -1.3304499187318464
+  },
+  {
+   "etf": "EEM",
+   "in": true,
+   "from": "2021-10-29",
+   "to": "2021-11-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.02961334783198093,
+   "etf_over_cash": -4.089121016060393
+  },
+  {
+   "etf": "EEM",
+   "in": false,
+   "from": "2021-11-30",
+   "to": "2021-12-31",
+   "months": 2,
+   "open": true,
+   "timing": -0.011759566846320698,
+   "etf_over_cash": 1.524348391496666
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2005-08-31",
+   "to": "2008-01-31",
+   "months": 17,
+   "open": false,
+   "timing": 0.1381337908881135,
+   "etf_over_cash": 26.60848847759285
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2008-01-31",
+   "to": "2009-04-30",
+   "months": 12,
+   "open": false,
+   "timing": 0.7915383484878826,
+   "etf_over_cash": -41.42683377122152
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2009-04-30",
+   "to": "2010-02-26",
+   "months": 10,
+   "open": false,
+   "timing": -0.11322430774764955,
+   "etf_over_cash": 29.217848367358677
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2010-02-26",
+   "to": "2010-03-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.04652061816410771,
+   "etf_over_cash": 6.371794081610149
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2010-03-31",
+   "to": "2010-05-28",
+   "months": 2,
+   "open": false,
+   "timing": 0.03299960039260638,
+   "etf_over_cash": -13.709691732107476
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2010-05-28",
+   "to": "2010-07-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.07357160527027969,
+   "etf_over_cash": 9.272589138703324
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2010-07-30",
+   "to": "2010-08-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.0001165661348967008,
+   "etf_over_cash": -3.808604529694981
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2010-08-31",
+   "to": "2010-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.061545087928055006,
+   "etf_over_cash": 9.95938559879097
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2010-09-30",
+   "to": "2011-08-31",
+   "months": 11,
+   "open": false,
+   "timing": 0.011072703803866437,
+   "etf_over_cash": 0.3005103194980041
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2011-08-31",
+   "to": "2011-10-31",
+   "months": 2,
+   "open": false,
+   "timing": 0.013955427407302634,
+   "etf_over_cash": -2.2241281511768185
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2011-10-31",
+   "to": "2011-11-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.017805447126912177,
+   "etf_over_cash": -2.1775527976151565
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2011-11-30",
+   "to": "2012-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.026069703365606187,
+   "etf_over_cash": 2.9348054421283853
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2012-01-31",
+   "to": "2012-05-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.03219955383393486,
+   "etf_over_cash": -8.429553927219246
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2012-05-31",
+   "to": "2012-08-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.07642300316481108,
+   "etf_over_cash": 10.599795549018086
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2012-08-31",
+   "to": "2013-06-28",
+   "months": 10,
+   "open": false,
+   "timing": -0.0025664445605284255,
+   "etf_over_cash": 14.4387115994266
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2013-06-28",
+   "to": "2013-07-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.042425139648015406,
+   "etf_over_cash": 5.319765584820457
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2013-07-31",
+   "to": "2014-09-30",
+   "months": 14,
+   "open": false,
+   "timing": -0.02527713683752022,
+   "etf_over_cash": 9.7384319717718
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2014-09-30",
+   "to": "2014-11-28",
+   "months": 2,
+   "open": false,
+   "timing": -0.004293759478032042,
+   "etf_over_cash": -0.2058814789812402
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2014-11-28",
+   "to": "2014-12-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.04260180043711796,
+   "etf_over_cash": -4.0062193871431955
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2014-12-31",
+   "to": "2015-02-27",
+   "months": 2,
+   "open": false,
+   "timing": -0.11368744505976225,
+   "etf_over_cash": 6.998358435743124
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2015-02-27",
+   "to": "2015-08-31",
+   "months": 6,
+   "open": false,
+   "timing": 0.02469534546309546,
+   "etf_over_cash": -6.339630541775132
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2015-08-31",
+   "to": "2015-10-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.04699273261797769,
+   "etf_over_cash": 1.897774768349958
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2015-10-30",
+   "to": "2015-11-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.008419008916936374,
+   "etf_over_cash": -0.7621049468479191
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2015-11-30",
+   "to": "2016-03-31",
+   "months": 4,
+   "open": false,
+   "timing": 0.07272469172769193,
+   "etf_over_cash": -5.020113791474056
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2016-03-31",
+   "to": "2016-06-30",
+   "months": 3,
+   "open": false,
+   "timing": -0.01197509230915927,
+   "etf_over_cash": -0.40066734590602504
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2016-06-30",
+   "to": "2016-07-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.026909863586781147,
+   "etf_over_cash": 3.953497292282848
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2016-07-29",
+   "to": "2016-11-30",
+   "months": 4,
+   "open": false,
+   "timing": 0.02223473394158894,
+   "etf_over_cash": -2.268831879102784
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2016-11-30",
+   "to": "2016-12-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.03236174035508416,
+   "etf_over_cash": 2.663940928390396
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2016-12-30",
+   "to": "2018-03-29",
+   "months": 15,
+   "open": false,
+   "timing": 0.23751301838251643,
+   "etf_over_cash": 22.66352688678308
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2018-03-29",
+   "to": "2018-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.023238086502148772,
+   "etf_over_cash": 1.375222320991809
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2018-04-30",
+   "to": "2018-06-29",
+   "months": 2,
+   "open": false,
+   "timing": 0.03743750719630768,
+   "etf_over_cash": -3.75220704213316
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2018-06-29",
+   "to": "2018-07-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.0341742253151328,
+   "etf_over_cash": 2.6891927931723236
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2018-07-31",
+   "to": "2018-08-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.01662585903581681,
+   "etf_over_cash": -2.4212555742549546
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2018-08-31",
+   "to": "2018-09-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.014191854988431606,
+   "etf_over_cash": 0.8051319637458754
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2018-09-28",
+   "to": "2018-10-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.04471348253646958,
+   "etf_over_cash": -8.338191977627062
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2018-10-31",
+   "to": "2019-02-28",
+   "months": 4,
+   "open": false,
+   "timing": -0.031237628151261326,
+   "etf_over_cash": 3.2507717022898674
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2019-02-28",
+   "to": "2019-05-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.05070799647250647,
+   "etf_over_cash": -1.9600226383089558
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2019-05-31",
+   "to": "2019-06-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.05631396383305251,
+   "etf_over_cash": 5.736755075472577
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2019-06-28",
+   "to": "2019-08-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.018182319838692475,
+   "etf_over_cash": -4.1884134434756355
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2019-08-30",
+   "to": "2019-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.04185504124456541,
+   "etf_over_cash": 3.013154661231532
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2019-09-30",
+   "to": "2020-02-28",
+   "months": 5,
+   "open": false,
+   "timing": -0.00015620594908853723,
+   "etf_over_cash": -4.1367217033365105
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2020-02-28",
+   "to": "2020-05-29",
+   "months": 3,
+   "open": false,
+   "timing": 0.07055105497544904,
+   "etf_over_cash": -4.228425734395036
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2020-05-29",
+   "to": "2020-10-30",
+   "months": 5,
+   "open": false,
+   "timing": -0.03380504952165523,
+   "etf_over_cash": 4.337777780116858
+  },
+  {
+   "etf": "EFA",
+   "in": false,
+   "from": "2020-10-30",
+   "to": "2020-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.122456582346931,
+   "etf_over_cash": 14.262126769028583
+  },
+  {
+   "etf": "EFA",
+   "in": true,
+   "from": "2020-11-30",
+   "to": "2021-12-31",
+   "months": 14,
+   "open": true,
+   "timing": 0.0038969945576527477,
+   "etf_over_cash": 16.99694368056408
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2008-06-30",
+   "to": "2008-08-29",
+   "months": 2,
+   "open": false,
+   "timing": -0.1507119039020593,
+   "etf_over_cash": 1.2257752629351915
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2008-08-29",
+   "to": "2008-09-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.037021340193055995,
+   "etf_over_cash": -7.2433960720457495
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2008-09-30",
+   "to": "2008-12-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.2286784621978475,
+   "etf_over_cash": 3.861786439209536
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2008-12-31",
+   "to": "2009-02-27",
+   "months": 2,
+   "open": false,
+   "timing": 0.08106546655852255,
+   "etf_over_cash": -12.195114660333694
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2009-02-27",
+   "to": "2009-03-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.0838051300572523,
+   "etf_over_cash": 5.092977364248519
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2009-03-31",
+   "to": "2010-12-31",
+   "months": 21,
+   "open": false,
+   "timing": 0.28630112965537197,
+   "etf_over_cash": 38.2710166935885
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2010-12-31",
+   "to": "2011-03-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.011488240926503007,
+   "etf_over_cash": 0.40427445410877727
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2011-03-31",
+   "to": "2011-09-30",
+   "months": 6,
+   "open": false,
+   "timing": 0.06503757233206933,
+   "etf_over_cash": 1.2945132852596908
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2011-09-30",
+   "to": "2011-10-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.24580285650011058,
+   "etf_over_cash": 5.155830346490875
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2011-10-31",
+   "to": "2013-02-28",
+   "months": 13,
+   "open": false,
+   "timing": 0.03447679386202728,
+   "etf_over_cash": 14.074258008998907
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2013-02-28",
+   "to": "2013-04-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.08716476726532842,
+   "etf_over_cash": 2.5858782627779853
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2013-04-30",
+   "to": "2013-05-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.104686267554202,
+   "etf_over_cash": -4.929639633634153
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2013-05-31",
+   "to": "2013-10-31",
+   "months": 5,
+   "open": false,
+   "timing": 0.05590261013888334,
+   "etf_over_cash": -1.2496574886944667
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2013-10-31",
+   "to": "2013-11-29",
+   "months": 1,
+   "open": false,
+   "timing": 0.008119117024490153,
+   "etf_over_cash": -2.0255170909582176
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2013-11-29",
+   "to": "2013-12-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.014294602861642258,
+   "etf_over_cash": 0.28485974687990634
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2013-12-31",
+   "to": "2014-01-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.016102879999171572,
+   "etf_over_cash": -0.8174235470146951
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2014-01-31",
+   "to": "2014-02-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.0753933482410048,
+   "etf_over_cash": 3.4415220114746736
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2014-02-28",
+   "to": "2015-06-30",
+   "months": 16,
+   "open": false,
+   "timing": -0.11476807709676612,
+   "etf_over_cash": 5.323775040039713
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2015-06-30",
+   "to": "2015-10-30",
+   "months": 4,
+   "open": false,
+   "timing": 0.008571398381548604,
+   "etf_over_cash": 0.32773268187031857
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2015-10-30",
+   "to": "2015-12-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.0009446227498324951,
+   "etf_over_cash": -1.2472540850338665
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2015-12-31",
+   "to": "2016-02-29",
+   "months": 2,
+   "open": false,
+   "timing": -0.08568276370422576,
+   "etf_over_cash": 1.7513517101098053
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2016-02-29",
+   "to": "2016-11-30",
+   "months": 9,
+   "open": false,
+   "timing": 0.19401526437038857,
+   "etf_over_cash": 5.531745087387674
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2016-11-30",
+   "to": "2017-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.07603514762051358,
+   "etf_over_cash": 3.1653438579966275
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2017-01-31",
+   "to": "2018-02-28",
+   "months": 13,
+   "open": false,
+   "timing": 0.07257238356144506,
+   "etf_over_cash": 4.2356118442067325
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2018-02-28",
+   "to": "2018-07-31",
+   "months": 5,
+   "open": false,
+   "timing": 0.08889716363227197,
+   "etf_over_cash": -2.059020578666837
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2018-07-31",
+   "to": "2018-08-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.04607277674078424,
+   "etf_over_cash": -2.5029202589655797
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2018-08-31",
+   "to": "2018-09-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.04582507772289279,
+   "etf_over_cash": 1.8721335319999755
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2018-09-28",
+   "to": "2018-10-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.05083445472116655,
+   "etf_over_cash": -2.7195419794780795
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2018-10-31",
+   "to": "2018-12-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.0274143953759648,
+   "etf_over_cash": 1.0306059866711292
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2018-12-31",
+   "to": "2020-03-31",
+   "months": 15,
+   "open": false,
+   "timing": -0.2717814548369165,
+   "etf_over_cash": -4.205546336923716
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2020-03-31",
+   "to": "2020-05-29",
+   "months": 2,
+   "open": false,
+   "timing": -0.2946089852278803,
+   "etf_over_cash": 10.932117415097453
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2020-05-29",
+   "to": "2021-02-26",
+   "months": 9,
+   "open": false,
+   "timing": -0.0391298430301258,
+   "etf_over_cash": 6.371424105600831
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2021-02-26",
+   "to": "2021-04-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.020012619049423693,
+   "etf_over_cash": 1.6479162565465666
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2021-04-30",
+   "to": "2021-10-29",
+   "months": 6,
+   "open": false,
+   "timing": -0.05529567458540019,
+   "etf_over_cash": 0.7324737907322687
+  },
+  {
+   "etf": "EMB",
+   "in": false,
+   "from": "2021-10-29",
+   "to": "2021-12-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.0054139080722526095,
+   "etf_over_cash": 0.2283472686009258
+  },
+  {
+   "etf": "EMB",
+   "in": true,
+   "from": "2021-12-31",
+   "to": "2021-12-31",
+   "months": 1,
+   "open": true,
+   "timing": 0.0,
+   "etf_over_cash": 0.0
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2005-08-31",
+   "to": "2006-06-30",
+   "months": 10,
+   "open": false,
+   "timing": 0.14268552759136768,
+   "etf_over_cash": 19.516690192703745
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2006-06-30",
+   "to": "2007-01-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.036940251416197625,
+   "etf_over_cash": 2.7662893281605427
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2007-01-31",
+   "to": "2007-11-30",
+   "months": 4,
+   "open": false,
+   "timing": 0.003114380638484049,
+   "etf_over_cash": -5.454965733933925
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2007-11-30",
+   "to": "2009-05-29",
+   "months": 15,
+   "open": false,
+   "timing": 0.6429106137230608,
+   "etf_over_cash": -33.533259428771764
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2009-05-29",
+   "to": "2009-10-30",
+   "months": 5,
+   "open": false,
+   "timing": -0.019018587464384683,
+   "etf_over_cash": 2.407294608659427
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2009-10-30",
+   "to": "2009-12-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.024327710057502023,
+   "etf_over_cash": 2.8936247226529765
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2009-12-31",
+   "to": "2010-05-28",
+   "months": 5,
+   "open": false,
+   "timing": -0.06752352969877967,
+   "etf_over_cash": -2.4138258888460884
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2010-05-28",
+   "to": "2010-07-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.03239155215138003,
+   "etf_over_cash": 1.9710227719575535
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2010-07-30",
+   "to": "2010-08-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.030864899750417975,
+   "etf_over_cash": -2.6096262746636234
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2010-08-31",
+   "to": "2010-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.06223371866360625,
+   "etf_over_cash": 5.424522468558446
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2010-09-30",
+   "to": "2011-03-31",
+   "months": 6,
+   "open": false,
+   "timing": -0.05369133212028313,
+   "etf_over_cash": 4.991589023409282
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2011-03-31",
+   "to": "2011-07-29",
+   "months": 4,
+   "open": false,
+   "timing": -0.0616899829593646,
+   "etf_over_cash": 4.670833962640475
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2011-07-29",
+   "to": "2011-08-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.018530233166361872,
+   "etf_over_cash": -8.032415096092505
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2011-08-31",
+   "to": "2012-01-31",
+   "months": 5,
+   "open": false,
+   "timing": 0.014338328377354803,
+   "etf_over_cash": -1.9162146449232087
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2012-01-31",
+   "to": "2012-05-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.05071422992858701,
+   "etf_over_cash": -6.94008450972734
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2012-05-31",
+   "to": "2012-09-28",
+   "months": 4,
+   "open": false,
+   "timing": -0.04486548333766715,
+   "etf_over_cash": 4.1252748997114175
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2012-09-28",
+   "to": "2012-10-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.005638167893448352,
+   "etf_over_cash": -1.208211190852304
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2012-10-31",
+   "to": "2012-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.018486833130906113,
+   "etf_over_cash": 2.972229716537189
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2012-11-30",
+   "to": "2013-08-30",
+   "months": 9,
+   "open": false,
+   "timing": 0.004213450776486741,
+   "etf_over_cash": 18.19281700612305
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2013-08-30",
+   "to": "2013-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.04786714623518615,
+   "etf_over_cash": 9.658305939955891
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2013-09-30",
+   "to": "2014-03-31",
+   "months": 6,
+   "open": false,
+   "timing": -0.02017399998137832,
+   "etf_over_cash": -4.272182166080906
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2014-03-31",
+   "to": "2014-05-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.023567234571960933,
+   "etf_over_cash": 2.201213749465336
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2014-05-30",
+   "to": "2014-10-31",
+   "months": 5,
+   "open": false,
+   "timing": -0.0666434168628588,
+   "etf_over_cash": 4.84247698467406
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2014-10-31",
+   "to": "2014-11-28",
+   "months": 1,
+   "open": false,
+   "timing": 0.04173917550853426,
+   "etf_over_cash": -3.650016158802394
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2014-11-28",
+   "to": "2014-12-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.023029523850575044,
+   "etf_over_cash": -2.7062108557674436
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2014-12-31",
+   "to": "2015-01-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.026299581576298605,
+   "etf_over_cash": 2.2219374045353346
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2015-01-30",
+   "to": "2015-08-31",
+   "months": 7,
+   "open": false,
+   "timing": 0.009891453633410896,
+   "etf_over_cash": 6.000830234530996
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2015-08-31",
+   "to": "2015-10-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.06741789796356482,
+   "etf_over_cash": 1.6469888079311268
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2015-10-30",
+   "to": "2016-01-29",
+   "months": 3,
+   "open": false,
+   "timing": 0.03816828201627808,
+   "etf_over_cash": -6.022264969130264
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2016-01-29",
+   "to": "2016-03-31",
+   "months": 2,
+   "open": false,
+   "timing": 0.0075261170137247615,
+   "etf_over_cash": -0.833535372241867
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2016-03-31",
+   "to": "2016-06-30",
+   "months": 3,
+   "open": false,
+   "timing": -0.013259734895948623,
+   "etf_over_cash": 1.5249957905772993
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2016-06-30",
+   "to": "2016-07-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.038061091326458796,
+   "etf_over_cash": 4.845994799073683
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2016-07-29",
+   "to": "2018-06-29",
+   "months": 23,
+   "open": false,
+   "timing": 0.3033294188897897,
+   "etf_over_cash": 22.06923965681451
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2018-06-29",
+   "to": "2018-07-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.019355539079558594,
+   "etf_over_cash": 0.9078004682437024
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2018-07-31",
+   "to": "2018-08-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.006235860306079411,
+   "etf_over_cash": -0.7151205562200835
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2018-08-31",
+   "to": "2018-09-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.03652683053108948,
+   "etf_over_cash": 3.2922975728718384
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2018-09-28",
+   "to": "2018-10-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.00763648128182473,
+   "etf_over_cash": -9.153672244032018
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2018-10-31",
+   "to": "2019-02-28",
+   "months": 4,
+   "open": false,
+   "timing": 0.0008405870191470163,
+   "etf_over_cash": -0.8598426565524231
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2019-02-28",
+   "to": "2019-05-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.004524866733588767,
+   "etf_over_cash": -3.6232889882225727
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2019-05-31",
+   "to": "2019-06-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.04068218403897484,
+   "etf_over_cash": 4.294207272255268
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2019-06-28",
+   "to": "2019-08-30",
+   "months": 2,
+   "open": false,
+   "timing": 0.002979759817973394,
+   "etf_over_cash": -1.5637821453184042
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2019-08-30",
+   "to": "2019-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.05980963976599402,
+   "etf_over_cash": 5.079075307970493
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2019-09-30",
+   "to": "2020-02-28",
+   "months": 5,
+   "open": false,
+   "timing": 0.07010565416358348,
+   "etf_over_cash": -6.199561108302232
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2020-02-28",
+   "to": "2020-04-30",
+   "months": 2,
+   "open": false,
+   "timing": 0.0045324862386341555,
+   "etf_over_cash": -2.3069816029348544
+  },
+  {
+   "etf": "EWJ",
+   "in": true,
+   "from": "2020-04-30",
+   "to": "2021-10-29",
+   "months": 18,
+   "open": false,
+   "timing": -0.05597142162924438,
+   "etf_over_cash": 34.599592886024254
+  },
+  {
+   "etf": "EWJ",
+   "in": false,
+   "from": "2021-10-29",
+   "to": "2021-12-31",
+   "months": 3,
+   "open": true,
+   "timing": 0.019449683181588413,
+   "etf_over_cash": -0.8151470605667788
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2005-08-31",
+   "to": "2008-08-29",
+   "months": 21,
+   "open": false,
+   "timing": 0.9158752431831109,
+   "etf_over_cash": 76.09817290793673
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2008-08-29",
+   "to": "2008-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.10223453544183327,
+   "etf_over_cash": 4.014400846016097
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2008-09-30",
+   "to": "2008-10-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.14119857009482228,
+   "etf_over_cash": -16.20133842221273
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2008-10-31",
+   "to": "2008-12-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.23338701701414782,
+   "etf_over_cash": 21.259258011687663
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2008-12-31",
+   "to": "2011-12-30",
+   "months": 36,
+   "open": false,
+   "timing": 0.026720578612025262,
+   "etf_over_cash": 75.32880534019209
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2011-12-30",
+   "to": "2012-01-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.08754740102780319,
+   "etf_over_cash": 11.392901516476162
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2012-01-31",
+   "to": "2012-05-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.0073045033058826685,
+   "etf_over_cash": -10.47738319248932
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2012-05-31",
+   "to": "2012-08-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.048501448936103586,
+   "etf_over_cash": 8.285250524018162
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2012-08-31",
+   "to": "2012-12-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.014448307500075029,
+   "etf_over_cash": -1.3697879583913886
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2012-12-31",
+   "to": "2013-08-30",
+   "months": 8,
+   "open": false,
+   "timing": 0.0945702613392921,
+   "etf_over_cash": -16.95214073402508
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2013-08-30",
+   "to": "2013-09-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.033955888894666886,
+   "etf_over_cash": -4.7851475017229745
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2013-09-30",
+   "to": "2014-02-28",
+   "months": 5,
+   "open": false,
+   "timing": -0.003928950726499449,
+   "etf_over_cash": -0.45969783338870585
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2014-02-28",
+   "to": "2014-03-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.008939170839030404,
+   "etf_over_cash": -3.1465075066063553
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2014-03-31",
+   "to": "2014-06-30",
+   "months": 3,
+   "open": false,
+   "timing": -0.0495899499996863,
+   "etf_over_cash": 3.575552507176938
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2014-06-30",
+   "to": "2014-07-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.030409567392411102,
+   "etf_over_cash": -3.63401432018422
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2014-07-31",
+   "to": "2015-01-30",
+   "months": 6,
+   "open": false,
+   "timing": -0.0025143079454328114,
+   "etf_over_cash": 0.03632199128797975
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2015-01-30",
+   "to": "2015-02-27",
+   "months": 1,
+   "open": false,
+   "timing": 0.029856888510142454,
+   "etf_over_cash": -5.906568709743709
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2015-02-27",
+   "to": "2016-02-29",
+   "months": 12,
+   "open": false,
+   "timing": -0.020201079829098266,
+   "etf_over_cash": 2.043353609486065
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2016-02-29",
+   "to": "2016-10-31",
+   "months": 8,
+   "open": false,
+   "timing": -0.10291377248311834,
+   "etf_over_cash": 2.588047059014542
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2016-10-31",
+   "to": "2017-02-28",
+   "months": 4,
+   "open": false,
+   "timing": 0.02409822169543584,
+   "etf_over_cash": -2.3810198289951234
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2017-02-28",
+   "to": "2017-06-30",
+   "months": 4,
+   "open": false,
+   "timing": 0.018993932483871982,
+   "etf_over_cash": -1.3042718843044088
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2017-06-30",
+   "to": "2017-07-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.05259698046988561,
+   "etf_over_cash": 2.2286124200629587
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2017-07-31",
+   "to": "2017-10-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.06957223073866252,
+   "etf_over_cash": -0.3343056166795422
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2017-10-31",
+   "to": "2017-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.002776685882694163,
+   "etf_over_cash": 0.2543103395498125
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2017-11-30",
+   "to": "2018-05-31",
+   "months": 6,
+   "open": false,
+   "timing": -0.05910244070704611,
+   "etf_over_cash": 0.8594645557204128
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2018-05-31",
+   "to": "2018-12-31",
+   "months": 7,
+   "open": false,
+   "timing": 0.05547868577158374,
+   "etf_over_cash": -2.752999420363589
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2018-12-31",
+   "to": "2019-04-30",
+   "months": 4,
+   "open": false,
+   "timing": -0.010609248917140272,
+   "etf_over_cash": -0.8210130723639852
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2019-04-30",
+   "to": "2019-05-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.019449819689749667,
+   "etf_over_cash": 1.5515134312278578
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2019-05-31",
+   "to": "2019-11-29",
+   "months": 6,
+   "open": false,
+   "timing": -0.06165136868464253,
+   "etf_over_cash": 10.825305576866251
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2019-11-29",
+   "to": "2019-12-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.061552269470896905,
+   "etf_over_cash": 3.5277044903800236
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2019-12-31",
+   "to": "2020-11-30",
+   "months": 11,
+   "open": false,
+   "timing": 0.3502035215704259,
+   "etf_over_cash": 16.281178239091144
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2020-11-30",
+   "to": "2020-12-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.08650355111929119,
+   "etf_over_cash": 7.006281625512267
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2020-12-31",
+   "to": "2021-01-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.01335336337951975,
+   "etf_over_cash": -3.2302457554158504
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2021-01-29",
+   "to": "2021-05-28",
+   "months": 4,
+   "open": false,
+   "timing": -0.02273433334190586,
+   "etf_over_cash": 3.3333534778891005
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2021-05-28",
+   "to": "2021-06-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.0367915015702258,
+   "etf_over_cash": -7.150638330767933
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2021-06-30",
+   "to": "2021-07-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.015996217511451506,
+   "etf_over_cash": 2.5254108649408025
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2021-07-30",
+   "to": "2021-09-30",
+   "months": 2,
+   "open": false,
+   "timing": 0.028831470449966944,
+   "etf_over_cash": -3.3059463573465675
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2021-09-30",
+   "to": "2021-10-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.01667666984459012,
+   "etf_over_cash": 1.4754320510573793
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2021-10-29",
+   "to": "2021-11-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.005343293106218676,
+   "etf_over_cash": -0.694351171397134
+  },
+  {
+   "etf": "GLD",
+   "in": false,
+   "from": "2021-11-30",
+   "to": "2021-12-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.03534485031701421,
+   "etf_over_cash": 3.2938991707795573
+  },
+  {
+   "etf": "GLD",
+   "in": true,
+   "from": "2021-12-31",
+   "to": "2021-12-31",
+   "months": 1,
+   "open": true,
+   "timing": 0.0,
+   "etf_over_cash": 0.0
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2007-01-31",
+   "to": "2007-02-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.03543414699645269,
+   "etf_over_cash": 3.333580758071042
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2007-02-28",
+   "to": "2008-08-29",
+   "months": 9,
+   "open": false,
+   "timing": 0.0810617753640296,
+   "etf_over_cash": 43.4371782607182
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2008-08-29",
+   "to": "2009-05-29",
+   "months": 9,
+   "open": false,
+   "timing": 0.6723149779344615,
+   "etf_over_cash": -50.11556855480668
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2009-05-29",
+   "to": "2009-07-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.010340332886579474,
+   "etf_over_cash": 0.46669237441288036
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2009-07-31",
+   "to": "2009-08-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.0061642861660417166,
+   "etf_over_cash": 0.4150595914416133
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2009-08-31",
+   "to": "2009-09-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.010808804635745546,
+   "etf_over_cash": -2.378736790217939
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2009-09-30",
+   "to": "2009-10-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.04244388450692409,
+   "etf_over_cash": 4.811234659212915
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2009-10-30",
+   "to": "2010-01-29",
+   "months": 3,
+   "open": false,
+   "timing": 0.06492146149936566,
+   "etf_over_cash": -6.024424498784253
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2010-01-29",
+   "to": "2010-03-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.06929859449434178,
+   "etf_over_cash": 6.544718516222114
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2010-03-31",
+   "to": "2010-05-28",
+   "months": 2,
+   "open": false,
+   "timing": 0.021364897031595827,
+   "etf_over_cash": -10.90556408684188
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2010-05-28",
+   "to": "2010-09-30",
+   "months": 4,
+   "open": false,
+   "timing": -0.06702410321822933,
+   "etf_over_cash": 8.016126135134405
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2010-09-30",
+   "to": "2011-06-30",
+   "months": 9,
+   "open": false,
+   "timing": 0.01380761307579803,
+   "etf_over_cash": 13.58374996786278
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2011-06-30",
+   "to": "2011-07-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.023688630756683614,
+   "etf_over_cash": 3.163522594211643
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2011-07-29",
+   "to": "2011-08-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.0010378104319483158,
+   "etf_over_cash": -1.707565280653045
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2011-08-31",
+   "to": "2011-10-31",
+   "months": 2,
+   "open": false,
+   "timing": 0.03883777046511884,
+   "etf_over_cash": -3.7610475601205895
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2011-10-31",
+   "to": "2011-12-30",
+   "months": 2,
+   "open": false,
+   "timing": 0.007557704998946241,
+   "etf_over_cash": -0.9332781861112194
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2011-12-30",
+   "to": "2012-01-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.02268153593939205,
+   "etf_over_cash": 2.392814559020251
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2012-01-31",
+   "to": "2012-05-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.04054128590988767,
+   "etf_over_cash": -10.511770982295642
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2012-05-31",
+   "to": "2012-07-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.05784093722023333,
+   "etf_over_cash": 6.600387789860229
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2012-07-31",
+   "to": "2012-10-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.024984433059015695,
+   "etf_over_cash": 0.625568644131369
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2012-10-31",
+   "to": "2013-01-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.03112321920729019,
+   "etf_over_cash": 5.683158858070869
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2013-01-31",
+   "to": "2013-02-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.006087399456611366,
+   "etf_over_cash": -5.110830428227297
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2013-02-28",
+   "to": "2013-07-31",
+   "months": 5,
+   "open": false,
+   "timing": -0.02500359944354418,
+   "etf_over_cash": -0.023375718318174865
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2013-07-31",
+   "to": "2013-09-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.03668960618254615,
+   "etf_over_cash": -0.49686089639352504
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2013-09-30",
+   "to": "2013-12-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.006412812279148479,
+   "etf_over_cash": -0.601949343702235
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2013-12-31",
+   "to": "2014-01-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.021373332191549424,
+   "etf_over_cash": -2.209460772425642
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2014-01-31",
+   "to": "2014-02-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.06444402510997911,
+   "etf_over_cash": 4.792853894691884
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2014-02-28",
+   "to": "2014-07-31",
+   "months": 5,
+   "open": false,
+   "timing": -0.09404695611181249,
+   "etf_over_cash": -3.0159154149535405
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2014-07-31",
+   "to": "2016-04-29",
+   "months": 21,
+   "open": false,
+   "timing": 0.7651978482307118,
+   "etf_over_cash": -52.587968765729
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2016-04-29",
+   "to": "2016-07-29",
+   "months": 3,
+   "open": false,
+   "timing": 0.05907736038284804,
+   "etf_over_cash": -8.348407734296327
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2016-07-29",
+   "to": "2016-10-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.03802258850277275,
+   "etf_over_cash": 4.219593734487281
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2016-10-31",
+   "to": "2016-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.018372341573317526,
+   "etf_over_cash": 2.4358122822449646
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2016-11-30",
+   "to": "2016-12-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.03622735129368928,
+   "etf_over_cash": 4.984777406355634
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2016-12-30",
+   "to": "2017-03-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.009216152921475224,
+   "etf_over_cash": -5.570675802684666
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2017-03-31",
+   "to": "2017-07-31",
+   "months": 4,
+   "open": false,
+   "timing": 0.01673283122884829,
+   "etf_over_cash": -1.7245737844631015
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2017-07-31",
+   "to": "2017-08-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.010029228237588339,
+   "etf_over_cash": -1.1195501314408052
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2017-08-31",
+   "to": "2017-09-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.030985315544465715,
+   "etf_over_cash": 2.9613344912100104
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2017-09-29",
+   "to": "2018-10-31",
+   "months": 13,
+   "open": false,
+   "timing": 0.002008285675265926,
+   "etf_over_cash": 12.15456131899353
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2018-10-31",
+   "to": "2019-02-28",
+   "months": 4,
+   "open": false,
+   "timing": 0.09232370196518179,
+   "etf_over_cash": -8.227446766668878
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2019-02-28",
+   "to": "2019-05-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.007497678980522598,
+   "etf_over_cash": -5.122905542062783
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2019-05-31",
+   "to": "2019-11-29",
+   "months": 6,
+   "open": false,
+   "timing": -0.013984281106080602,
+   "etf_over_cash": 0.5095921876539844
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2019-11-29",
+   "to": "2020-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.1029195919605954,
+   "etf_over_cash": -5.114107755931241
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2020-01-31",
+   "to": "2020-07-31",
+   "months": 6,
+   "open": false,
+   "timing": 0.28287278559595513,
+   "etf_over_cash": -26.002630014588913
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2020-07-31",
+   "to": "2020-09-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.02219202974399951,
+   "etf_over_cash": -0.017699941365045824
+  },
+  {
+   "etf": "GSG",
+   "in": false,
+   "from": "2020-09-30",
+   "to": "2020-11-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.11125852053084478,
+   "etf_over_cash": 8.355977096911227
+  },
+  {
+   "etf": "GSG",
+   "in": true,
+   "from": "2020-11-30",
+   "to": "2021-12-31",
+   "months": 14,
+   "open": true,
+   "timing": 0.049499444068299876,
+   "etf_over_cash": 46.81409178431058
+  },
+  {
+   "etf": "HYG",
+   "in": true,
+   "from": "2007-10-31",
+   "to": "2008-01-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.18732905333772226,
+   "etf_over_cash": -3.7661671891671245
+  },
+  {
+   "etf": "HYG",
+   "in": false,
+   "from": "2008-01-31",
+   "to": "2009-04-30",
+   "months": 12,
+   "open": false,
+   "timing": 0.754114278657373,
+   "etf_over_cash": -14.133862141760945
+  },
+  {
+   "etf": "HYG",
+   "in": true,
+   "from": "2009-04-30",
+   "to": "2011-08-31",
+   "months": 28,
+   "open": false,
+   "timing": 0.11929513003748826,
+   "etf_over_cash": 40.992253215240446
+  },
+  {
+   "etf": "HYG",
+   "in": false,
+   "from": "2011-08-31",
+   "to": "2011-10-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.09372219103810263,
+   "etf_over_cash": 2.745935265570165
+  },
+  {
+   "etf": "HYG",
+   "in": true,
+   "from": "2011-10-31",
+   "to": "2013-06-28",
+   "months": 17,
+   "open": false,
+   "timing": -0.08619015623618222,
+   "etf_over_cash": 13.074545960585837
+  },
+  {
+   "etf": "HYG",
+   "in": false,
+   "from": "2013-06-28",
+   "to": "2013-07-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.09467610711607564,
+   "etf_over_cash": 2.847965148423093
+  },
+  {
+   "etf": "HYG",
+   "in": true,
+   "from": "2013-07-31",
+   "to": "2014-09-30",
+   "months": 14,
+   "open": false,
+   "timing": -0.1029768805720878,
+   "etf_over_cash": 5.697447282168078
+  },
+  {
+   "etf": "HYG",
+   "in": false,
+   "from": "2014-09-30",
+   "to": "2014-10-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.02818110459128066,
+   "etf_over_cash": 1.0584991969609492
+  },
+  {
+   "etf": "HYG",
+   "in": true,
+   "from": "2014-10-31",
+   "to": "2015-06-30",
+   "months": 8,
+   "open": false,
+   "timing": -0.09598123013794653,
+   "etf_over_cash": -0.6356695560885917
+  },
+  {
+   "etf": "HYG",
+   "in": false,
+   "from": "2015-06-30",
+   "to": "2015-10-30",
+   "months": 4,
+   "open": false,
+   "timing": 0.12860434825022907,
+   "etf_over_cash": -1.8729931373667519
+  },
+  {
+   "etf": "HYG",
+   "in": true,
+   "from": "2015-10-30",
+   "to": "2015-11-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.08811955032685195,
+   "etf_over_cash": -2.5067570432769193
+  },
+  {
+   "etf": "HYG",
+   "in": false,
+   "from": "2015-11-30",
+   "to": "2016-03-31",
+   "months": 4,
+   "open": false,
+   "timing": 0.024955157735220054,
+   "etf_over_cash": 0.27600127941267427
+  },
+  {
+   "etf": "HYG",
+   "in": true,
+   "from": "2016-03-31",
+   "to": "2018-03-29",
+   "months": 24,
+   "open": false,
+   "timing": 0.20372967655207605,
+   "etf_over_cash": 14.670181523712579
+  },
+  {
+   "etf": "HYG",
+   "in": false,
+   "from": "2018-03-29",
+   "to": "2018-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.014611117570180325,
+   "etf_over_cash": 0.3351130798122215
+  },
+  {
+   "etf": "HYG",
+   "in": true,
+   "from": "2018-04-30",
+   "to": "2018-10-31",
+   "months": 6,
+   "open": false,
+   "timing": -0.08927873827463112,
+   "etf_over_cash": 0.009213217198666968
+  },
+  {
+   "etf": "HYG",
+   "in": false,
+   "from": "2018-10-31",
+   "to": "2019-01-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.006197915268931237,
+   "etf_over_cash": 1.766403879924816
+  },
+  {
+   "etf": "HYG",
+   "in": true,
+   "from": "2019-01-31",
+   "to": "2020-03-31",
+   "months": 14,
+   "open": false,
+   "timing": 0.07756551316516584,
+   "etf_over_cash": -6.061173178246704
+  },
+  {
+   "etf": "HYG",
+   "in": false,
+   "from": "2020-03-31",
+   "to": "2020-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.19495823510276117,
+   "etf_over_cash": 4.886815763174557
+  },
+  {
+   "etf": "HYG",
+   "in": true,
+   "from": "2020-04-30",
+   "to": "2021-11-30",
+   "months": 19,
+   "open": false,
+   "timing": -0.0037852044726623666,
+   "etf_over_cash": 14.169712694718628
+  },
+  {
+   "etf": "HYG",
+   "in": false,
+   "from": "2021-11-30",
+   "to": "2021-12-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.08770383979259976,
+   "etf_over_cash": 2.2791564863910763
+  },
+  {
+   "etf": "HYG",
+   "in": true,
+   "from": "2021-12-31",
+   "to": "2021-12-31",
+   "months": 1,
+   "open": true,
+   "timing": 0.0,
+   "etf_over_cash": 0.0
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2005-08-31",
+   "to": "2005-10-31",
+   "months": 2,
+   "open": false,
+   "timing": 0.03127579954786855,
+   "etf_over_cash": -3.561941948064007
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2005-10-31",
+   "to": "2005-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.012419393768819498,
+   "etf_over_cash": 0.30134633239153885
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2005-11-30",
+   "to": "2006-02-28",
+   "months": 3,
+   "open": false,
+   "timing": -0.016952355931394075,
+   "etf_over_cash": -0.4448535079932592
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2006-02-28",
+   "to": "2007-01-31",
+   "months": 5,
+   "open": false,
+   "timing": 0.07819301653431406,
+   "etf_over_cash": -1.5985490853283046
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2007-01-31",
+   "to": "2009-05-29",
+   "months": 19,
+   "open": false,
+   "timing": -0.20266934692679453,
+   "etf_over_cash": 17.094887477868248
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2009-05-29",
+   "to": "2009-08-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.06167025390862281,
+   "etf_over_cash": 0.9979789924650984
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2009-08-31",
+   "to": "2009-12-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.20121875263120406,
+   "etf_over_cash": -1.53982827703123
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2009-12-31",
+   "to": "2010-01-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.11039907847995964,
+   "etf_over_cash": 2.365637888348804
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2010-01-29",
+   "to": "2010-03-31",
+   "months": 2,
+   "open": false,
+   "timing": 0.02266972563010323,
+   "etf_over_cash": -0.7492896241687919
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2010-03-31",
+   "to": "2010-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.07989296935578748,
+   "etf_over_cash": 1.6398240377389905
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2010-04-30",
+   "to": "2010-12-31",
+   "months": 8,
+   "open": false,
+   "timing": 0.24211845894249384,
+   "etf_over_cash": 5.773784641883251
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2010-12-31",
+   "to": "2011-04-29",
+   "months": 4,
+   "open": false,
+   "timing": -0.08541040802502109,
+   "etf_over_cash": 1.414479080780029
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2011-04-29",
+   "to": "2013-01-31",
+   "months": 18,
+   "open": false,
+   "timing": 0.16833106428611816,
+   "etf_over_cash": 16.525322005509267
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2013-01-31",
+   "to": "2013-02-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.02302965964723045,
+   "etf_over_cash": 1.1256608321535966
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2013-02-28",
+   "to": "2013-05-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.07484172515238548,
+   "etf_over_cash": -1.3622775738349913
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2013-05-31",
+   "to": "2013-10-31",
+   "months": 5,
+   "open": false,
+   "timing": 0.010836915897698078,
+   "etf_over_cash": -1.7601226687068317
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2013-10-31",
+   "to": "2013-11-29",
+   "months": 1,
+   "open": false,
+   "timing": 0.01449944007091535,
+   "etf_over_cash": -0.8807215396178791
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2013-11-29",
+   "to": "2014-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.0242932880278586,
+   "etf_over_cash": 0.9001209496533713
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2014-01-31",
+   "to": "2015-06-30",
+   "months": 17,
+   "open": false,
+   "timing": -0.03873679596982822,
+   "etf_over_cash": 5.645020837094772
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2015-06-30",
+   "to": "2015-07-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.04286817866547079,
+   "etf_over_cash": 1.5166719290242048
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2015-07-31",
+   "to": "2015-12-31",
+   "months": 5,
+   "open": false,
+   "timing": -0.012204560179094643,
+   "etf_over_cash": 0.08370769642829234
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2015-12-31",
+   "to": "2016-01-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.12875950633909522,
+   "etf_over_cash": 3.315040433407157
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2016-01-29",
+   "to": "2016-10-31",
+   "months": 9,
+   "open": false,
+   "timing": -0.04655958503085486,
+   "etf_over_cash": 1.9624211470912423
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2016-10-31",
+   "to": "2017-04-28",
+   "months": 6,
+   "open": false,
+   "timing": 0.13411792312351406,
+   "etf_over_cash": -2.572050601651865
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2017-04-28",
+   "to": "2017-09-29",
+   "months": 5,
+   "open": false,
+   "timing": -0.08013313136791145,
+   "etf_over_cash": 0.2627142319721276
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2017-09-29",
+   "to": "2018-06-29",
+   "months": 9,
+   "open": false,
+   "timing": 0.1585678858390599,
+   "etf_over_cash": -3.47333225112626
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2018-06-29",
+   "to": "2018-07-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.02286626384417488,
+   "etf_over_cash": -0.6904576314692323
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2018-07-31",
+   "to": "2018-08-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.03874964098311811,
+   "etf_over_cash": 0.8289692393267822
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2018-08-31",
+   "to": "2018-09-28",
+   "months": 1,
+   "open": false,
+   "timing": 0.013656815381318355,
+   "etf_over_cash": -1.3647004852367917
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2018-09-28",
+   "to": "2018-11-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.03147582923869897,
+   "etf_over_cash": 0.624413453849959
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2018-11-30",
+   "to": "2020-10-30",
+   "months": 23,
+   "open": false,
+   "timing": 0.30486545491951106,
+   "etf_over_cash": 19.431399697067686
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2020-10-30",
+   "to": "2020-11-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.0016051221403089865,
+   "etf_over_cash": 0.3309692772219375
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2020-11-30",
+   "to": "2021-01-29",
+   "months": 2,
+   "open": false,
+   "timing": 0.027019399559025162,
+   "etf_over_cash": -1.3415997622153286
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2021-01-29",
+   "to": "2021-06-30",
+   "months": 5,
+   "open": false,
+   "timing": 0.05309865386682893,
+   "etf_over_cash": -2.3536621181834083
+  },
+  {
+   "etf": "IEF",
+   "in": true,
+   "from": "2021-06-30",
+   "to": "2021-09-30",
+   "months": 3,
+   "open": false,
+   "timing": -0.04943370108839976,
+   "etf_over_cash": -0.0473927326739787
+  },
+  {
+   "etf": "IEF",
+   "in": false,
+   "from": "2021-09-30",
+   "to": "2021-12-31",
+   "months": 4,
+   "open": true,
+   "timing": -0.0049453025883526205,
+   "etf_over_cash": 0.10245480421449127
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2005-08-31",
+   "to": "2005-10-31",
+   "months": 2,
+   "open": false,
+   "timing": 0.009149264231671518,
+   "etf_over_cash": -4.435315127938
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2005-10-31",
+   "to": "2005-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.07354728526386127,
+   "etf_over_cash": 5.4299224480529595
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2005-11-30",
+   "to": "2006-05-31",
+   "months": 6,
+   "open": false,
+   "timing": 0.016493706207868077,
+   "etf_over_cash": 5.018787508661049
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2006-05-31",
+   "to": "2007-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.10708226860109854,
+   "etf_over_cash": 8.080121996984646
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2007-01-31",
+   "to": "2007-11-30",
+   "months": 4,
+   "open": false,
+   "timing": 0.011100685590934977,
+   "etf_over_cash": -6.573700607358957
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2007-11-30",
+   "to": "2008-08-29",
+   "months": 6,
+   "open": false,
+   "timing": 0.00045689060776945775,
+   "etf_over_cash": -4.219644165200476
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2008-08-29",
+   "to": "2008-09-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.038211225022248815,
+   "etf_over_cash": -7.846672522552678
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2008-09-30",
+   "to": "2009-04-30",
+   "months": 7,
+   "open": false,
+   "timing": 0.41451894086628577,
+   "etf_over_cash": -27.996878291637795
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2009-04-30",
+   "to": "2010-06-30",
+   "months": 14,
+   "open": false,
+   "timing": -0.0959719432990369,
+   "etf_over_cash": 27.400546124631386
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2010-06-30",
+   "to": "2010-07-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.051848646792968724,
+   "etf_over_cash": 6.721523231002857
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2010-07-30",
+   "to": "2010-08-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.031178116728409918,
+   "etf_over_cash": -7.457430486268768
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2010-08-31",
+   "to": "2010-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.07590675049806872,
+   "etf_over_cash": 12.436178164029199
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2010-09-30",
+   "to": "2011-08-31",
+   "months": 11,
+   "open": false,
+   "timing": 0.15782470359517917,
+   "etf_over_cash": 8.582548832266813
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2011-08-31",
+   "to": "2011-10-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.027515732862790354,
+   "etf_over_cash": 2.2602249102871896
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2011-10-31",
+   "to": "2011-11-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.011371374747359202,
+   "etf_over_cash": -0.3794763926802891
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2011-11-30",
+   "to": "2011-12-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.006671459852587073,
+   "etf_over_cash": 0.5110581492163924
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2011-12-30",
+   "to": "2012-05-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.049727299555094834,
+   "etf_over_cash": 3.4816238309441028
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2012-05-31",
+   "to": "2012-06-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.06169728553546013,
+   "etf_over_cash": 5.0425461632512825
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2012-06-29",
+   "to": "2014-09-30",
+   "months": 27,
+   "open": false,
+   "timing": -0.08746453295678219,
+   "etf_over_cash": 42.24766265903344
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2014-09-30",
+   "to": "2014-10-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.06867007049930463,
+   "etf_over_cash": 6.591958711662782
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2014-10-31",
+   "to": "2015-08-31",
+   "months": 10,
+   "open": false,
+   "timing": 0.06434926039989197,
+   "etf_over_cash": -0.087248357277947
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2015-08-31",
+   "to": "2015-11-30",
+   "months": 3,
+   "open": false,
+   "timing": -0.05319308436827642,
+   "etf_over_cash": 3.6735137552180497
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2015-11-30",
+   "to": "2015-12-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.024311384646255322,
+   "etf_over_cash": -5.0513046245805215
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2015-12-31",
+   "to": "2016-03-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.003391763635990195,
+   "etf_over_cash": -1.5360120635160013
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2016-03-31",
+   "to": "2018-10-31",
+   "months": 31,
+   "open": false,
+   "timing": -0.17849223995706578,
+   "etf_over_cash": 37.59827799872761
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2018-10-31",
+   "to": "2019-02-28",
+   "months": 4,
+   "open": false,
+   "timing": -0.01850403115086374,
+   "etf_over_cash": 4.104321484831153
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2019-02-28",
+   "to": "2019-05-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.04218373556644613,
+   "etf_over_cash": -7.321438794392831
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2019-05-31",
+   "to": "2019-06-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.047062493908736444,
+   "etf_over_cash": 6.8090431811665075
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2019-06-28",
+   "to": "2019-08-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.00786102947638638,
+   "etf_over_cash": -4.637501878975603
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2019-08-30",
+   "to": "2019-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.023460490592687604,
+   "etf_over_cash": 1.8916339306430885
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2019-09-30",
+   "to": "2020-02-28",
+   "months": 5,
+   "open": false,
+   "timing": -0.044706853946859006,
+   "etf_over_cash": -3.6042579675130915
+  },
+  {
+   "etf": "IWM",
+   "in": false,
+   "from": "2020-02-28",
+   "to": "2020-05-29",
+   "months": 3,
+   "open": false,
+   "timing": 0.1280801567073443,
+   "etf_over_cash": -4.76608408063286
+  },
+  {
+   "etf": "IWM",
+   "in": true,
+   "from": "2020-05-29",
+   "to": "2021-12-31",
+   "months": 20,
+   "open": true,
+   "timing": 0.04122176222758185,
+   "etf_over_cash": 63.241521527781465
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2005-08-31",
+   "to": "2005-10-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.0035365358530434128,
+   "etf_over_cash": -4.003973425732288
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2005-10-31",
+   "to": "2005-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.0338654238064767,
+   "etf_over_cash": 0.3328552985393918
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2005-11-30",
+   "to": "2006-03-31",
+   "months": 4,
+   "open": false,
+   "timing": 0.0635044931927964,
+   "etf_over_cash": -2.007165824159507
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2006-03-31",
+   "to": "2007-01-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.24701570057412275,
+   "etf_over_cash": 1.7408660753247096
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2007-01-31",
+   "to": "2008-06-30",
+   "months": 8,
+   "open": false,
+   "timing": -0.11546815714563873,
+   "etf_over_cash": -2.4545914172548144
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2008-06-30",
+   "to": "2008-08-29",
+   "months": 2,
+   "open": false,
+   "timing": -0.007673119593974278,
+   "etf_over_cash": 0.2508195220814802
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2008-08-29",
+   "to": "2008-09-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.40335028177693094,
+   "etf_over_cash": -10.82973254840236
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2008-09-30",
+   "to": "2008-12-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.46606062415321914,
+   "etf_over_cash": 15.24752275326775
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2008-12-31",
+   "to": "2009-03-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.01751079210303154,
+   "etf_over_cash": -6.520020804468629
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2009-03-31",
+   "to": "2009-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.1078169473301391,
+   "etf_over_cash": 2.7640752561737925
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2009-04-30",
+   "to": "2013-01-31",
+   "months": 42,
+   "open": false,
+   "timing": 0.6151648940740115,
+   "etf_over_cash": 46.91125572107189
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2013-01-31",
+   "to": "2013-02-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.029435541170550243,
+   "etf_over_cash": 1.0695459314765898
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2013-02-28",
+   "to": "2013-05-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.1870074000416161,
+   "etf_over_cash": -1.1780500439741437
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2013-05-31",
+   "to": "2013-10-31",
+   "months": 5,
+   "open": false,
+   "timing": 0.018703905179552102,
+   "etf_over_cash": -0.7045471773979295
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2013-10-31",
+   "to": "2015-05-29",
+   "months": 19,
+   "open": false,
+   "timing": 0.14440575059422459,
+   "etf_over_cash": 8.379734085239111
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2015-05-29",
+   "to": "2015-09-30",
+   "months": 4,
+   "open": false,
+   "timing": 0.021070655109227985,
+   "etf_over_cash": -0.730089975075976
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2015-09-30",
+   "to": "2015-12-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.039976674871120624,
+   "etf_over_cash": -0.6991819501979579
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2015-12-31",
+   "to": "2016-02-29",
+   "months": 2,
+   "open": false,
+   "timing": -0.05696037466697112,
+   "etf_over_cash": 1.1333864650248549
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2016-02-29",
+   "to": "2016-11-30",
+   "months": 9,
+   "open": false,
+   "timing": 0.01948309951853239,
+   "etf_over_cash": 3.8687217954029185
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2016-11-30",
+   "to": "2017-02-28",
+   "months": 3,
+   "open": false,
+   "timing": -0.10431903510704961,
+   "etf_over_cash": 2.199509562564428
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2017-02-28",
+   "to": "2018-02-28",
+   "months": 12,
+   "open": false,
+   "timing": 0.11731679225278273,
+   "etf_over_cash": 0.7940231305583634
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2018-02-28",
+   "to": "2018-07-31",
+   "months": 5,
+   "open": false,
+   "timing": 0.024350668214341186,
+   "etf_over_cash": -0.42775005788164844
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2018-07-31",
+   "to": "2018-09-28",
+   "months": 2,
+   "open": false,
+   "timing": 0.01661866252588492,
+   "etf_over_cash": -0.4651560236651475
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2018-09-28",
+   "to": "2018-12-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.027079609219835477,
+   "etf_over_cash": -1.1662174995054397
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2018-12-31",
+   "to": "2021-02-26",
+   "months": 26,
+   "open": false,
+   "timing": -0.00778740438462126,
+   "etf_over_cash": 22.503634438303344
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2021-02-26",
+   "to": "2021-04-30",
+   "months": 2,
+   "open": false,
+   "timing": 0.003405866363092804,
+   "etf_over_cash": -0.4564015846083458
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2021-04-30",
+   "to": "2021-11-30",
+   "months": 7,
+   "open": false,
+   "timing": -0.045191863484712616,
+   "etf_over_cash": 2.77530669801318
+  },
+  {
+   "etf": "LQD",
+   "in": false,
+   "from": "2021-11-30",
+   "to": "2021-12-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.00013018817589936945,
+   "etf_over_cash": -0.03936078320659897
+  },
+  {
+   "etf": "LQD",
+   "in": true,
+   "from": "2021-12-31",
+   "to": "2021-12-31",
+   "months": 1,
+   "open": true,
+   "timing": 0.0,
+   "etf_over_cash": 0.0
+  },
+  {
+   "etf": "SHY",
+   "in": true,
+   "from": "2005-08-31",
+   "to": "2013-06-28",
+   "months": 76,
+   "open": false,
+   "timing": 0.569853079509176,
+   "etf_over_cash": 11.593116734525811
+  },
+  {
+   "etf": "SHY",
+   "in": false,
+   "from": "2013-06-28",
+   "to": "2013-07-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.01768338430489341,
+   "etf_over_cash": 0.15948529807408018
+  },
+  {
+   "etf": "SHY",
+   "in": true,
+   "from": "2013-07-31",
+   "to": "2013-08-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.004044682460164166,
+   "etf_over_cash": -0.10101650613441038
+  },
+  {
+   "etf": "SHY",
+   "in": false,
+   "from": "2013-08-30",
+   "to": "2013-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.03254710924012909,
+   "etf_over_cash": 0.22175709369463004
+  },
+  {
+   "etf": "SHY",
+   "in": true,
+   "from": "2013-09-30",
+   "to": "2014-12-31",
+   "months": 15,
+   "open": false,
+   "timing": -0.06069594510972603,
+   "etf_over_cash": 0.38363530534368806
+  },
+  {
+   "etf": "SHY",
+   "in": false,
+   "from": "2014-12-31",
+   "to": "2015-01-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.061534769453501795,
+   "etf_over_cash": 0.6253359725198804
+  },
+  {
+   "etf": "SHY",
+   "in": true,
+   "from": "2015-01-30",
+   "to": "2015-11-30",
+   "months": 10,
+   "open": false,
+   "timing": -0.045340350987300666,
+   "etf_over_cash": -0.0768826336431716
+  },
+  {
+   "etf": "SHY",
+   "in": false,
+   "from": "2015-11-30",
+   "to": "2016-01-29",
+   "months": 2,
+   "open": false,
+   "timing": -0.05341052070091172,
+   "etf_over_cash": 0.4631179369382732
+  },
+  {
+   "etf": "SHY",
+   "in": true,
+   "from": "2016-01-29",
+   "to": "2016-11-30",
+   "months": 10,
+   "open": false,
+   "timing": -0.03293554163005511,
+   "etf_over_cash": -0.15775948230714043
+  },
+  {
+   "etf": "SHY",
+   "in": false,
+   "from": "2016-11-30",
+   "to": "2017-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.013082328670459012,
+   "etf_over_cash": 0.0964315662004056
+  },
+  {
+   "etf": "SHY",
+   "in": true,
+   "from": "2017-01-31",
+   "to": "2017-10-31",
+   "months": 9,
+   "open": false,
+   "timing": -0.008987553954977051,
+   "etf_over_cash": -0.289539704415942
+  },
+  {
+   "etf": "SHY",
+   "in": false,
+   "from": "2017-10-31",
+   "to": "2018-06-29",
+   "months": 8,
+   "open": false,
+   "timing": 0.13579172167536604,
+   "etf_over_cash": -1.2716201639711322
+  },
+  {
+   "etf": "SHY",
+   "in": true,
+   "from": "2018-06-29",
+   "to": "2021-06-30",
+   "months": 36,
+   "open": false,
+   "timing": 0.4845853902689582,
+   "etf_over_cash": 4.310781508790917
+  },
+  {
+   "etf": "SHY",
+   "in": false,
+   "from": "2021-06-30",
+   "to": "2021-07-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.019211563030066447,
+   "etf_over_cash": 0.1616696364782566
+  },
+  {
+   "etf": "SHY",
+   "in": true,
+   "from": "2021-07-30",
+   "to": "2021-09-30",
+   "months": 2,
+   "open": false,
+   "timing": 0.0027958434433024764,
+   "etf_over_cash": -0.14164215350133125
+  },
+  {
+   "etf": "SHY",
+   "in": false,
+   "from": "2021-09-30",
+   "to": "2021-12-31",
+   "months": 4,
+   "open": true,
+   "timing": 0.06969268080493478,
+   "etf_over_cash": -0.6176335030936064
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2007-01-31",
+   "to": "2008-08-29",
+   "months": 10,
+   "open": false,
+   "timing": 0.10255996503029051,
+   "etf_over_cash": -6.362158111602456
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2008-08-29",
+   "to": "2009-01-30",
+   "months": 5,
+   "open": false,
+   "timing": 0.0036489456516752253,
+   "etf_over_cash": -6.545940073755807
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2009-01-30",
+   "to": "2009-04-30",
+   "months": 3,
+   "open": false,
+   "timing": 0.011128284405860726,
+   "etf_over_cash": -2.5305800169437065
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2009-04-30",
+   "to": "2009-05-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.22523159371769394,
+   "etf_over_cash": 26.685459310118496
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2009-05-29",
+   "to": "2010-01-29",
+   "months": 8,
+   "open": false,
+   "timing": -0.16512902372106208,
+   "etf_over_cash": 2.7031909837265555
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2010-01-29",
+   "to": "2010-03-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.057962885414256704,
+   "etf_over_cash": 7.777111620641541
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2010-03-31",
+   "to": "2011-06-30",
+   "months": 15,
+   "open": false,
+   "timing": 0.22433994341076996,
+   "etf_over_cash": 97.27811159787487
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2011-06-30",
+   "to": "2011-07-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.055458757918067245,
+   "etf_over_cash": 14.802261065608313
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2011-07-29",
+   "to": "2011-09-30",
+   "months": 2,
+   "open": false,
+   "timing": 0.0031742803854857998,
+   "etf_over_cash": -25.58927359697134
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2011-09-30",
+   "to": "2012-01-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.04860962585352933,
+   "etf_over_cash": 11.650632153710516
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2012-01-31",
+   "to": "2012-05-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.05302886779130746,
+   "etf_over_cash": -16.50988421969214
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2012-05-31",
+   "to": "2012-08-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.0769543186333655,
+   "etf_over_cash": 14.181235651556023
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2012-08-31",
+   "to": "2012-12-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.04476170070214778,
+   "etf_over_cash": -4.6420106123280185
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2012-12-31",
+   "to": "2013-08-30",
+   "months": 8,
+   "open": false,
+   "timing": 0.07571213634613977,
+   "etf_over_cash": -23.091376060372724
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2013-08-30",
+   "to": "2013-09-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.02466253836793901,
+   "etf_over_cash": -7.523436674564032
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2013-09-30",
+   "to": "2014-02-28",
+   "months": 5,
+   "open": false,
+   "timing": -0.0030187857699046595,
+   "etf_over_cash": -2.6543953805789
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2014-02-28",
+   "to": "2014-03-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.03436292241797694,
+   "etf_over_cash": -6.441708862351514
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2014-03-31",
+   "to": "2014-06-30",
+   "months": 3,
+   "open": false,
+   "timing": -0.0918118416059584,
+   "etf_over_cash": 6.346742913800352
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2014-06-30",
+   "to": "2014-07-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.021447045465518105,
+   "etf_over_cash": -3.310983647956023
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2014-07-31",
+   "to": "2015-10-30",
+   "months": 15,
+   "open": false,
+   "timing": 0.23051803956621272,
+   "etf_over_cash": -24.445050887163454
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2015-10-30",
+   "to": "2015-11-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.07437741100051194,
+   "etf_over_cash": -9.19855868836309
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2015-11-30",
+   "to": "2016-02-29",
+   "months": 3,
+   "open": false,
+   "timing": -0.05427766362146327,
+   "etf_over_cash": 5.591251902321059
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2016-02-29",
+   "to": "2016-10-31",
+   "months": 8,
+   "open": false,
+   "timing": -0.2659253564054117,
+   "etf_over_cash": 19.31355955766869
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2016-10-31",
+   "to": "2017-01-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.01248343186016211,
+   "etf_over_cash": -2.1228526306623086
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2017-01-31",
+   "to": "2017-04-28",
+   "months": 3,
+   "open": false,
+   "timing": -0.018061658257611902,
+   "etf_over_cash": -2.150214589911925
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2017-04-28",
+   "to": "2017-08-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.04288838670065191,
+   "etf_over_cash": 1.8067892023382326
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2017-08-31",
+   "to": "2017-09-29",
+   "months": 1,
+   "open": false,
+   "timing": 0.016434906624032186,
+   "etf_over_cash": -5.547004174888492
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2017-09-29",
+   "to": "2018-01-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.028322724732761703,
+   "etf_over_cash": 3.457317449460806
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2018-01-31",
+   "to": "2018-02-28",
+   "months": 1,
+   "open": false,
+   "timing": 0.023836000068740242,
+   "etf_over_cash": -5.56095273731585
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2018-02-28",
+   "to": "2018-12-31",
+   "months": 10,
+   "open": false,
+   "timing": 0.07129800389662369,
+   "etf_over_cash": -7.786554035498005
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2018-12-31",
+   "to": "2019-03-29",
+   "months": 3,
+   "open": false,
+   "timing": -0.014841397771110713,
+   "etf_over_cash": -2.9215801073378067
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2019-03-29",
+   "to": "2019-06-28",
+   "months": 3,
+   "open": false,
+   "timing": -0.008626616827341628,
+   "etf_over_cash": 0.47888068235537595
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2019-06-28",
+   "to": "2019-11-29",
+   "months": 5,
+   "open": false,
+   "timing": -0.06789971393343446,
+   "etf_over_cash": 10.314143460856506
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2019-11-29",
+   "to": "2019-12-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.038107180405439256,
+   "etf_over_cash": 4.645697358551781
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2019-12-31",
+   "to": "2020-03-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.10512553113823386,
+   "etf_over_cash": -22.034658236465887
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2020-03-31",
+   "to": "2020-05-29",
+   "months": 2,
+   "open": false,
+   "timing": -0.26050187148051984,
+   "etf_over_cash": 27.641322025086534
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2020-05-29",
+   "to": "2020-11-30",
+   "months": 6,
+   "open": false,
+   "timing": 0.12053733952018184,
+   "etf_over_cash": 26.29151158691998
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2020-11-30",
+   "to": "2020-12-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.0809197780156634,
+   "etf_over_cash": 16.714513402847288
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2020-12-31",
+   "to": "2021-03-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.0041719533574059164,
+   "etf_over_cash": -7.6235231859025365
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2021-03-31",
+   "to": "2021-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.022665003230849783,
+   "etf_over_cash": 5.769097150892444
+  },
+  {
+   "etf": "SLV",
+   "in": true,
+   "from": "2021-04-30",
+   "to": "2021-07-30",
+   "months": 3,
+   "open": false,
+   "timing": -0.033815295832665127,
+   "etf_over_cash": -1.5914088518538927
+  },
+  {
+   "etf": "SLV",
+   "in": false,
+   "from": "2021-07-30",
+   "to": "2021-12-31",
+   "months": 6,
+   "open": true,
+   "timing": 0.04899270199979905,
+   "etf_over_cash": -8.993747604841618
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2005-08-31",
+   "to": "2005-10-31",
+   "months": 2,
+   "open": false,
+   "timing": 0.0024444497110491523,
+   "etf_over_cash": -2.1775334781917954
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2005-10-31",
+   "to": "2005-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.08429017536061555,
+   "etf_over_cash": 4.071014228240921
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2005-11-30",
+   "to": "2007-11-30",
+   "months": 12,
+   "open": false,
+   "timing": -0.3048411884533535,
+   "etf_over_cash": 13.395598843317735
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2007-11-30",
+   "to": "2007-12-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.01546258712346598,
+   "etf_over_cash": -1.3706587514612067
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2007-12-31",
+   "to": "2008-01-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.09233870565457751,
+   "etf_over_cash": -6.2812492910585105
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2008-01-31",
+   "to": "2009-04-30",
+   "months": 12,
+   "open": false,
+   "timing": 0.6517009283044747,
+   "etf_over_cash": -35.58328656907157
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2009-04-30",
+   "to": "2010-05-28",
+   "months": 13,
+   "open": false,
+   "timing": -0.1589514244383505,
+   "etf_over_cash": 27.4761542757626
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2010-05-28",
+   "to": "2010-07-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.03013715645561504,
+   "etf_over_cash": 1.2780817337833428
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2010-07-30",
+   "to": "2010-08-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.019856916016265134,
+   "etf_over_cash": -4.511621854584524
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2010-08-31",
+   "to": "2010-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.07728852895834962,
+   "etf_over_cash": 8.94267248124969
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2010-09-30",
+   "to": "2011-08-31",
+   "months": 11,
+   "open": false,
+   "timing": 0.1280885640456259,
+   "etf_over_cash": 8.567760475544661
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2011-08-31",
+   "to": "2011-10-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.041253998132495244,
+   "etf_over_cash": 3.209067333482629
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2011-10-31",
+   "to": "2011-11-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.022224919491910224,
+   "etf_over_cash": -0.4075270040699741
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2011-11-30",
+   "to": "2011-12-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.013448020594213983,
+   "etf_over_cash": 1.0429814210308308
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2011-12-30",
+   "to": "2012-05-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.027080672041017745,
+   "etf_over_cash": 5.183753203109687
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2012-05-31",
+   "to": "2012-06-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.0681052534058223,
+   "etf_over_cash": 4.045139478332893
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2012-06-29",
+   "to": "2015-08-31",
+   "months": 38,
+   "open": false,
+   "timing": 0.04382568491423603,
+   "etf_over_cash": 54.2284548131043
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2015-08-31",
+   "to": "2015-10-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.11422815352151727,
+   "etf_over_cash": 5.743248365512099
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2015-10-30",
+   "to": "2016-01-29",
+   "months": 3,
+   "open": false,
+   "timing": -0.0027021155802934163,
+   "etf_over_cash": -6.3176040754528096
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2016-01-29",
+   "to": "2016-03-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.07950537539859999,
+   "etf_over_cash": 6.585384636283864
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2016-03-31",
+   "to": "2018-10-31",
+   "months": 31,
+   "open": false,
+   "timing": 0.2991267215672687,
+   "etf_over_cash": 35.43982149331259
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2018-10-31",
+   "to": "2019-01-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.015397653138339915,
+   "etf_over_cash": -0.23538585850124694
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2019-01-31",
+   "to": "2020-03-31",
+   "months": 14,
+   "open": false,
+   "timing": -0.09365658039544196,
+   "etf_over_cash": -4.2663777395451135
+  },
+  {
+   "etf": "SPY",
+   "in": false,
+   "from": "2020-03-31",
+   "to": "2020-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.14160374190858702,
+   "etf_over_cash": 12.68676744081667
+  },
+  {
+   "etf": "SPY",
+   "in": true,
+   "from": "2020-04-30",
+   "to": "2021-12-31",
+   "months": 21,
+   "open": true,
+   "timing": 0.10120429011385333,
+   "etf_over_cash": 67.70880701888285
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2005-08-31",
+   "to": "2006-03-31",
+   "months": 7,
+   "open": false,
+   "timing": -0.002321018158761616,
+   "etf_over_cash": -4.71626285076
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2006-03-31",
+   "to": "2007-02-28",
+   "months": 5,
+   "open": false,
+   "timing": -0.061423148962997276,
+   "etf_over_cash": 0.2103265233764251
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2007-02-28",
+   "to": "2008-09-30",
+   "months": 10,
+   "open": false,
+   "timing": 0.5967809124171273,
+   "etf_over_cash": 5.950956481209824
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2008-09-30",
+   "to": "2008-12-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.2501668284192798,
+   "etf_over_cash": -1.344747058082485
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2008-12-31",
+   "to": "2009-02-27",
+   "months": 2,
+   "open": false,
+   "timing": 0.17812110029571507,
+   "etf_over_cash": -2.2690312684739977
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2009-02-27",
+   "to": "2009-03-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.6316113461846753,
+   "etf_over_cash": 5.887151527605172
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2009-03-31",
+   "to": "2010-12-31",
+   "months": 21,
+   "open": false,
+   "timing": 0.17652034014342846,
+   "etf_over_cash": 11.438422930081016
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2010-12-31",
+   "to": "2011-01-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.041307617425294214,
+   "etf_over_cash": 0.006660042699246915
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2011-01-31",
+   "to": "2013-01-31",
+   "months": 21,
+   "open": false,
+   "timing": 0.8004828523082476,
+   "etf_over_cash": 19.733497539504818
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2013-01-31",
+   "to": "2013-02-28",
+   "months": 1,
+   "open": false,
+   "timing": 0.00010893398010699477,
+   "etf_over_cash": 0.18312982134351952
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2013-02-28",
+   "to": "2013-05-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.16819830944052125,
+   "etf_over_cash": -3.243068917808567
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2013-05-31",
+   "to": "2013-10-31",
+   "months": 5,
+   "open": false,
+   "timing": 0.22625532660399467,
+   "etf_over_cash": -2.7156349752665454
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2013-10-31",
+   "to": "2013-11-29",
+   "months": 1,
+   "open": false,
+   "timing": 0.09284311939977744,
+   "etf_over_cash": -1.0612914168433796
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2013-11-29",
+   "to": "2014-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.07142122245744827,
+   "etf_over_cash": 0.6097539829876375
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2014-01-31",
+   "to": "2014-03-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.007179126118527792,
+   "etf_over_cash": -0.10624563754122462
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2014-03-31",
+   "to": "2014-04-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.15018975440900165,
+   "etf_over_cash": 1.3175940258754792
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2014-04-30",
+   "to": "2014-09-30",
+   "months": 5,
+   "open": false,
+   "timing": -0.035510818701603775,
+   "etf_over_cash": 0.22497072082785508
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2014-09-30",
+   "to": "2014-10-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.045150889820063725,
+   "etf_over_cash": 0.8996767284327856
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2014-10-31",
+   "to": "2014-12-31",
+   "months": 2,
+   "open": false,
+   "timing": 0.09151807804954294,
+   "etf_over_cash": -0.8976526472652457
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2014-12-31",
+   "to": "2015-01-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.3502387809678974,
+   "etf_over_cash": 3.2295879488087875
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2015-01-30",
+   "to": "2015-05-29",
+   "months": 4,
+   "open": false,
+   "timing": 0.0008210644380448283,
+   "etf_over_cash": -2.0999446740886274
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2015-05-29",
+   "to": "2016-02-29",
+   "months": 9,
+   "open": false,
+   "timing": -0.003654327624566479,
+   "etf_over_cash": -0.15142481879873992
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2016-02-29",
+   "to": "2016-11-30",
+   "months": 9,
+   "open": false,
+   "timing": -0.1849298269318253,
+   "etf_over_cash": 1.6317958886884254
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2016-11-30",
+   "to": "2017-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.12737751944252282,
+   "etf_over_cash": 0.7695242309732064
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2017-01-31",
+   "to": "2018-02-28",
+   "months": 13,
+   "open": false,
+   "timing": -0.028961505187676005,
+   "etf_over_cash": -1.0319194209792437
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2018-02-28",
+   "to": "2018-03-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.09461188173428778,
+   "etf_over_cash": 0.868448161328228
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2018-03-29",
+   "to": "2018-09-28",
+   "months": 6,
+   "open": false,
+   "timing": -0.17706807619782425,
+   "etf_over_cash": -1.0007830458233502
+  },
+  {
+   "etf": "TIP",
+   "in": false,
+   "from": "2018-09-28",
+   "to": "2019-01-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.030813841272328286,
+   "etf_over_cash": 0.11797267793702826
+  },
+  {
+   "etf": "TIP",
+   "in": true,
+   "from": "2019-01-31",
+   "to": "2021-12-31",
+   "months": 36,
+   "open": true,
+   "timing": 1.0042125888431612,
+   "etf_over_cash": 22.821353216101347
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2005-08-31",
+   "to": "2005-10-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.010256771177563725,
+   "etf_over_cash": -6.3610431509629635
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2005-10-31",
+   "to": "2005-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.009241406417733026,
+   "etf_over_cash": 0.3665732056534976
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2005-11-30",
+   "to": "2006-03-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.028008409808584645,
+   "etf_over_cash": -3.373764117592415
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2006-03-31",
+   "to": "2007-02-28",
+   "months": 5,
+   "open": false,
+   "timing": -0.0952067355226292,
+   "etf_over_cash": 3.788135934637027
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2007-02-28",
+   "to": "2009-02-27",
+   "months": 15,
+   "open": false,
+   "timing": -0.35067553933771634,
+   "etf_over_cash": 18.40895559779121
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2009-02-27",
+   "to": "2009-03-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.07380731243561016,
+   "etf_over_cash": 4.023784470986946
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2009-03-31",
+   "to": "2009-04-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.08299634456004783,
+   "etf_over_cash": -6.967888811742373
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2009-04-30",
+   "to": "2009-08-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.021515831926985383,
+   "etf_over_cash": -0.27761122682002926
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2009-08-31",
+   "to": "2009-10-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.039054964610172785,
+   "etf_over_cash": -0.24284055015191264
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2009-10-30",
+   "to": "2009-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.028157041952364535,
+   "etf_over_cash": 1.210197734077667
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2009-11-30",
+   "to": "2009-12-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.11315736458634167,
+   "etf_over_cash": -6.349251350566599
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2009-12-31",
+   "to": "2010-04-30",
+   "months": 4,
+   "open": false,
+   "timing": -0.08147135847193765,
+   "etf_over_cash": 3.52933681226677
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2010-04-30",
+   "to": "2010-11-30",
+   "months": 7,
+   "open": false,
+   "timing": -0.122746119236081,
+   "etf_over_cash": 9.23067423876458
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2010-11-30",
+   "to": "2011-04-29",
+   "months": 5,
+   "open": false,
+   "timing": 0.013726093047710091,
+   "etf_over_cash": -2.9140183764441163
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2011-04-29",
+   "to": "2013-01-31",
+   "months": 18,
+   "open": false,
+   "timing": -0.06461625197119243,
+   "etf_over_cash": 31.58319921952055
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2013-01-31",
+   "to": "2013-04-30",
+   "months": 3,
+   "open": false,
+   "timing": -0.04996495186250595,
+   "etf_over_cash": 5.517562449007984
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2013-04-30",
+   "to": "2013-05-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.017309665207626574,
+   "etf_over_cash": -6.76685594702966
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2013-05-31",
+   "to": "2013-10-31",
+   "months": 5,
+   "open": false,
+   "timing": 0.02083537394604584,
+   "etf_over_cash": -4.780984704901048
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2013-10-31",
+   "to": "2013-11-29",
+   "months": 1,
+   "open": false,
+   "timing": 0.04272496281139451,
+   "etf_over_cash": -2.705688130015216
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2013-11-29",
+   "to": "2014-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.05159438912314474,
+   "etf_over_cash": 4.3096741591788
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2014-01-31",
+   "to": "2015-05-29",
+   "months": 16,
+   "open": false,
+   "timing": 0.15179977655462662,
+   "etf_over_cash": 17.614421754225763
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2015-05-29",
+   "to": "2015-07-31",
+   "months": 2,
+   "open": false,
+   "timing": 0.0032912194541431196,
+   "etf_over_cash": 0.2903942021376782
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2015-07-31",
+   "to": "2015-11-30",
+   "months": 4,
+   "open": false,
+   "timing": -0.003503798541083229,
+   "etf_over_cash": -0.047434661382028676
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2015-11-30",
+   "to": "2015-12-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.004886273457706492,
+   "etf_over_cash": -0.32130084314071494
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2015-12-31",
+   "to": "2016-10-31",
+   "months": 10,
+   "open": false,
+   "timing": -0.0984175120352827,
+   "etf_over_cash": 10.505560067931864
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2016-10-31",
+   "to": "2017-04-28",
+   "months": 6,
+   "open": false,
+   "timing": 0.10054995582619869,
+   "etf_over_cash": -5.866095995299158
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2017-04-28",
+   "to": "2017-10-31",
+   "months": 6,
+   "open": false,
+   "timing": -0.11003549080281867,
+   "etf_over_cash": 2.4926678731751695
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2017-10-31",
+   "to": "2017-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.013038219748999312,
+   "etf_over_cash": 0.6401997540267823
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2017-11-30",
+   "to": "2018-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.0009250181026158088,
+   "etf_over_cash": -1.7280263090472148
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2018-01-31",
+   "to": "2018-06-29",
+   "months": 5,
+   "open": false,
+   "timing": -0.008563591999068592,
+   "etf_over_cash": -0.4753471358013073
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2018-06-29",
+   "to": "2018-07-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.006044728312537329,
+   "etf_over_cash": -1.5995181188720675
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2018-07-31",
+   "to": "2018-08-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.03570868258357678,
+   "etf_over_cash": 1.1284096507522046
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2018-08-31",
+   "to": "2018-09-28",
+   "months": 1,
+   "open": false,
+   "timing": 0.024505925392751832,
+   "etf_over_cash": -3.0231442936732966
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2018-09-28",
+   "to": "2018-12-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.09200208516679051,
+   "etf_over_cash": 4.008291896500915
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2018-12-31",
+   "to": "2019-12-31",
+   "months": 12,
+   "open": false,
+   "timing": 0.018829557206444327,
+   "etf_over_cash": 12.038023898482365
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2019-12-31",
+   "to": "2020-01-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.10725247837867445,
+   "etf_over_cash": 7.564229269685185
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2020-01-31",
+   "to": "2020-10-30",
+   "months": 9,
+   "open": false,
+   "timing": 0.18593742324251253,
+   "etf_over_cash": 9.039541894425284
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2020-10-30",
+   "to": "2020-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.008059227607382525,
+   "etf_over_cash": 1.6557884996257322
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2020-11-30",
+   "to": "2020-12-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.007333637908870009,
+   "etf_over_cash": -1.23344330318792
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2020-12-31",
+   "to": "2021-06-30",
+   "months": 6,
+   "open": false,
+   "timing": 0.046839764201026805,
+   "etf_over_cash": -7.893519658203663
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2021-06-30",
+   "to": "2021-09-30",
+   "months": 3,
+   "open": false,
+   "timing": -0.03368858828636751,
+   "etf_over_cash": 0.3450911601867279
+  },
+  {
+   "etf": "TLT",
+   "in": false,
+   "from": "2021-09-30",
+   "to": "2021-10-29",
+   "months": 1,
+   "open": false,
+   "timing": -0.02479860876506753,
+   "etf_over_cash": 2.459642317819588
+  },
+  {
+   "etf": "TLT",
+   "in": true,
+   "from": "2021-10-29",
+   "to": "2021-12-31",
+   "months": 3,
+   "open": true,
+   "timing": -0.01813911793025271,
+   "etf_over_cash": 0.6925331807838386
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2007-01-31",
+   "to": "2007-03-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.0723619309820526,
+   "etf_over_cash": 9.779093297619234
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2007-03-30",
+   "to": "2008-08-29",
+   "months": 8,
+   "open": false,
+   "timing": 0.045186338564721644,
+   "etf_over_cash": 69.6447394789729
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2008-08-29",
+   "to": "2009-05-29",
+   "months": 9,
+   "open": false,
+   "timing": 0.7695606742405252,
+   "etf_over_cash": -61.06249824514058
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2009-05-29",
+   "to": "2009-07-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.010690635657201278,
+   "etf_over_cash": 1.0950588466198008
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2009-07-31",
+   "to": "2009-08-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.01457891458686559,
+   "etf_over_cash": -2.0790678195771295
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2009-08-31",
+   "to": "2009-09-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.005968356475234069,
+   "etf_over_cash": 0.37802986314334763
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2009-09-30",
+   "to": "2009-10-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.05357408826766745,
+   "etf_over_cash": 8.641975671444957
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2009-10-30",
+   "to": "2010-01-29",
+   "months": 3,
+   "open": false,
+   "timing": 0.10547991693016959,
+   "etf_over_cash": -9.37259858738746
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2010-01-29",
+   "to": "2010-02-26",
+   "months": 1,
+   "open": false,
+   "timing": -0.08171626478566954,
+   "etf_over_cash": 8.914543754457904
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2010-02-26",
+   "to": "2010-05-28",
+   "months": 3,
+   "open": false,
+   "timing": -0.011483835345808395,
+   "etf_over_cash": -12.353086632591681
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2010-05-28",
+   "to": "2010-10-29",
+   "months": 5,
+   "open": false,
+   "timing": -0.031525582369376574,
+   "etf_over_cash": 3.2581685510951752
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2010-10-29",
+   "to": "2010-11-30",
+   "months": 1,
+   "open": false,
+   "timing": -0.014724150177154538,
+   "etf_over_cash": 2.4620397991607534
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2010-11-30",
+   "to": "2010-12-31",
+   "months": 1,
+   "open": false,
+   "timing": -0.0544441096280698,
+   "etf_over_cash": 8.20059306501717
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2010-12-31",
+   "to": "2011-05-31",
+   "months": 5,
+   "open": false,
+   "timing": -0.0715138168626781,
+   "etf_over_cash": 3.806662014585993
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2011-05-31",
+   "to": "2011-10-31",
+   "months": 5,
+   "open": false,
+   "timing": 0.06454339903385797,
+   "etf_over_cash": -11.764432116699709
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2011-10-31",
+   "to": "2012-05-31",
+   "months": 4,
+   "open": false,
+   "timing": 0.014078560484893183,
+   "etf_over_cash": -8.791432831463142
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2012-05-31",
+   "to": "2012-08-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.045607320365062404,
+   "etf_over_cash": 10.033257327874612
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2012-08-31",
+   "to": "2012-09-28",
+   "months": 1,
+   "open": false,
+   "timing": 0.008054784660234108,
+   "etf_over_cash": -4.9396343396276965
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2012-09-28",
+   "to": "2013-01-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.011644345799306791,
+   "etf_over_cash": 3.3714278960481403
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2013-01-31",
+   "to": "2013-02-28",
+   "months": 1,
+   "open": false,
+   "timing": 0.004014100143909698,
+   "etf_over_cash": -6.299811710848424
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2013-02-28",
+   "to": "2013-03-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.029069047493150056,
+   "etf_over_cash": 5.1048496303519375
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2013-03-28",
+   "to": "2013-04-30",
+   "months": 1,
+   "open": false,
+   "timing": 0.018348338548188806,
+   "etf_over_cash": -4.5808576025772485
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2013-04-30",
+   "to": "2013-06-28",
+   "months": 2,
+   "open": false,
+   "timing": -0.023260023948362227,
+   "etf_over_cash": 3.0680994399120864
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2013-06-28",
+   "to": "2013-10-31",
+   "months": 4,
+   "open": false,
+   "timing": -0.0549665283170226,
+   "etf_over_cash": 1.4794758876486291
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2013-10-31",
+   "to": "2013-12-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.01896941209507507,
+   "etf_over_cash": 1.8052942593929533
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2013-12-31",
+   "to": "2014-01-31",
+   "months": 1,
+   "open": false,
+   "timing": 0.014108317052102366,
+   "etf_over_cash": -1.4760645820736218
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2014-01-31",
+   "to": "2014-02-28",
+   "months": 1,
+   "open": false,
+   "timing": -0.050731394209880425,
+   "etf_over_cash": 5.570870505258729
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2014-02-28",
+   "to": "2014-08-29",
+   "months": 6,
+   "open": false,
+   "timing": -0.0716862846833033,
+   "etf_over_cash": -2.685141157885651
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2014-08-29",
+   "to": "2016-04-29",
+   "months": 20,
+   "open": false,
+   "timing": 0.7106334710937352,
+   "etf_over_cash": -68.54817283506418
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2016-04-29",
+   "to": "2016-06-30",
+   "months": 2,
+   "open": false,
+   "timing": -0.009014560148088607,
+   "etf_over_cash": 2.3431355089994055
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2016-06-30",
+   "to": "2016-12-30",
+   "months": 6,
+   "open": false,
+   "timing": -0.015616087823283113,
+   "etf_over_cash": 1.115624782768454
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2016-12-30",
+   "to": "2017-03-31",
+   "months": 3,
+   "open": false,
+   "timing": 0.008446843596960374,
+   "etf_over_cash": -9.361311806659423
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2017-03-31",
+   "to": "2017-09-29",
+   "months": 6,
+   "open": false,
+   "timing": 0.006198167391616995,
+   "etf_over_cash": -2.4562644733511996
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2017-09-29",
+   "to": "2018-10-31",
+   "months": 13,
+   "open": false,
+   "timing": -0.009714626151957536,
+   "etf_over_cash": 30.342475164615657
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2018-10-31",
+   "to": "2019-02-28",
+   "months": 4,
+   "open": false,
+   "timing": 0.10722658818736841,
+   "etf_over_cash": -14.095467618256752
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2019-02-28",
+   "to": "2019-05-31",
+   "months": 3,
+   "open": false,
+   "timing": -0.03285864234851189,
+   "etf_over_cash": -7.719331972419274
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2019-05-31",
+   "to": "2019-11-29",
+   "months": 6,
+   "open": false,
+   "timing": -0.02562610629515482,
+   "etf_over_cash": 3.7285873003086722
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2019-11-29",
+   "to": "2020-01-31",
+   "months": 2,
+   "open": false,
+   "timing": -0.07687975961395933,
+   "etf_over_cash": -6.967840170611394
+  },
+  {
+   "etf": "USO",
+   "in": false,
+   "from": "2020-01-31",
+   "to": "2020-11-30",
+   "months": 10,
+   "open": false,
+   "timing": 0.6336433655377653,
+   "etf_over_cash": -64.51297003669862
+  },
+  {
+   "etf": "USO",
+   "in": true,
+   "from": "2020-11-30",
+   "to": "2021-12-31",
+   "months": 14,
+   "open": true,
+   "timing": -0.15129396944282855,
+   "etf_over_cash": 75.47183613276087
+  }
+ ]
+}
