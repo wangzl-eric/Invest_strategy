@@ -137,6 +137,10 @@ def history(seed: int, path: int, p: Mapping[str, float]) -> tuple:
 
     drift = p["share"] * p["drift"] * C.DRIFT * g * DT
     drift[:, G:] *= p["own_drift"]
+    # Post hoc (2026-12-20, after the first G127 run): with `follow` the drifts and premia move with volatility, so the Sharpe ratio
+    # on offer is the same in calm and wild weeks. Without it they are fixed in return, and a book sized by volatility gains by itself.
+    level = np.sqrt(h2) if p.get("follow") else np.ones(N)
+    drift *= level[:, None]
     noise = shocks * np.sqrt(DT)
     sb, sc = p["stock_bond"], p["stock_commodity"]
     bond = sb * (drift[:, 0] + noise[:, 0]) + np.sqrt(1 - sb**2) * (
@@ -152,6 +156,7 @@ def history(seed: int, path: int, p: Mapping[str, float]) -> tuple:
     if p["regime"]:
         pays = 2.0 * states(u_regime, first_regime, 0.5, REGIME_STAY)
     pays = pays * p["share"] * [p["stocks_prem"], p["treasury_prem"], p["basket_prem"]]
+    pays = pays * (level / level.mean())[:, None]
     stocks = C.VOL["stocks"] * (
         drift[:, 0] + noise[:, 0] + pays[:, 0] * C.PREMIUM["stocks"] * DT
     )
