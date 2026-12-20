@@ -21,6 +21,7 @@ from knowledge.shared.notation import notation_table
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import pst  # noqa: E402
+import signoff_note  # noqa: E402
 
 cta = pst.cta
 CN_ROOT = {"CRUDE_W": "WTI 原油", "BRENT_W": "布伦特原油", "GAS_US": "天然气", "HEATOIL": "取暖油", "GASOILINE": "汽油",
@@ -334,7 +335,7 @@ D 对标普 500 和 10 年国债的月度 beta（Newey-West）：标普 {p['P2_D
 <script>window.MathJax={{tex:{{inlineMath:[['$','$']]}}}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
 </head><body>{body}
 </body></html>"""
-    (HERE / "commodity.html").write_text(page)
+    (HERE / "commodity.html").write_text(signoff_note.add(page, "G163"))
     print("wrote", HERE / "commodity.html", len(page) // 1024, "KB")
 
 

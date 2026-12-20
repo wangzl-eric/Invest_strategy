@@ -3624,7 +3624,18 @@ return Plotly;
 }));</script>
 <script>window.MathJax={tex:{inlineMath:[['$','$']]}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
 </head><body>
-<h1>IDEA-105 是对冲，还是只是少拿了商品？</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><strong>主管的读法</strong>（研究主管，2026-12-20 20:04 SGT 写）</p>
+<h1>IDEA-105 是对冲，还是只是少拿了商品？</h1><section id="signoff-note" style="border:1px solid #e0c080;border-left:4px solid #b26a00;background:#fffaf0;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65">
+<div style="font-weight:600;font-size:16px;margin-bottom:6px">2026-12-21 说明：原来的数字用到了数据签收范围以外的部分，这里在范围内重读（研究员 spare-4，G197）</div>
+<p><b>结论：这一页的读法没有变。</b></p><ul>
+<li><b>TC 赢在自己赚钱，这一点还在。</b>股债下跌月里，它比 beta 对齐的对照多 2.03%（t 1.9，原来 t 2.6），比短期国债多 1.48%（t 3.4，原来 t 3.8）。</li>
+<li><b>额外保护还是看不清。</b>每月 +0.33%，t 0.8（原来 +0.28%，t 1.0）。要看清这么小的数，一半机会需要 484 个月，原来说 355 个月。</li>
+<li><b>beta 对照本身不稳。</b>它要做空的 LO 从 0.61 倍变成 1.12 倍，因为 LO 的 beta 变小，TC 的负 beta 变大。光是去掉最后 12 个月，就已经到 0.90 倍。</li></ul>
+<p><b>哪里超出了。</b>pysystemtrade 的签收（DX120，2026-12-12，WARN，主管按默认规则代签）只允许两种用途：周度和月度回报；2010-06 以前的历史。它写明不能用于每日信号。这一页原来的波动、趋势信号和仓位缩放都用每日价格，而且读到了 2011-05，多了 12 个月。这是我的疏忽。</p>
+<p><b>怎么重读。</b>每个品种每个月只读一个月末价格，1993-01 到 2010-05。算法照旧，只把“天”换成“月”：波动看 12 个月，仓位缩放看 12 个月。替代办法在读数据之前写好并提交（bd7b84c1）。这是重读，不是新试验；误差都用公式算，没有重抽。</p>
+<table><tr><th>数字</th><th>原来（每日数据，到 2011-05）</th><th>重读：TC（月度，到 2010-05）</th><th>重读：只用趋势</th><th>判断</th></tr><tr><td>下跌月，比 beta 对齐的对照多，全窗口</td><td>+1.66%, t 2.6, p 0.005</td><td>+2.03%, t 1.9, p 0.031</td><td>+1.81%, t 1.6, p 0.049</td><td>不变</td></tr><tr><td>下跌月，比短期国债多，全窗口</td><td>+1.42%, t 3.8, p &lt; 0.001</td><td>+1.48%, t 3.4, p &lt; 0.001</td><td>+1.37%, t 2.7, p 0.003</td><td>不变</td></tr><tr><td>下跌月，比 beta 对齐的对照多，去掉 2008 年</td><td>+1.42%, t 2.4, p 0.009</td><td>+1.62%, t 2.0, p 0.023</td><td>+1.35%, t 1.7, p 0.041</td><td>不变</td></tr><tr><td>下跌月，比短期国债多，去掉 2008 年</td><td>+1.26%, t 3.3, p &lt; 0.001</td><td>+1.27%, t 3.0, p 0.001</td><td>+1.09%, t 2.6, p 0.005</td><td>不变</td></tr><tr><td>下跌月的额外保护（对 beta 对照），全窗口</td><td>+0.28%, t 1.0, p 0.164</td><td>+0.33%, t 0.8, p 0.211</td><td>+0.27%, t 0.7, p 0.254</td><td>不变</td></tr><tr><td>下跌月的额外保护（对 beta 对照），去掉 2008 年</td><td>+0.29%, t 1.2, p 0.113</td><td>+0.25%, t 0.9, p 0.194</td><td>+0.14%, t 0.5, p 0.300</td><td>不变</td></tr><tr><td>同上，只到 2005 年</td><td>+0.74%, t 1.4, p 0.077</td><td>+0.60%, t 1.2, p 0.115</td><td>+0.45%, t 1.0, p 0.167</td><td>变了</td></tr><tr><td>弯曲度（对 beta 对照）</td><td>+0.14, t 0.4</td><td>-0.63, t -1.1</td><td>-0.63, t -1.1</td><td>变了</td></tr><tr><td>beta 对照的仓位，LO 的倍数</td><td>-0.61</td><td>-1.12</td><td>-0.89</td><td>方向不变，幅度变大</td></tr><tr><td>看清这点额外保护要多少个月（一半机会 / 八成机会）</td><td>355 / 974</td><td>484 / 1329</td><td>–</td><td>方向不变，幅度变大</td></tr><tr><td>底仓代理换成国债 / beta 对照，最大回撤</td><td>-14.6% / -33.9%</td><td>-22.3% / -55.0%</td><td>–</td><td>方向不变，幅度变大</td></tr></table>
+<p class='note'><b>怎么看：</b>先比第二列和第三列，再看“只用趋势”那一列，它完全落在签收的用词之内。“不变”的意思是正负号一样，而且在 p 0.10 这条线的同一边。<b>说明什么：</b>月度版本信号更慢、波动估得更粗，又少了 17 个月，所以 t 变小是预料之中的，不等于原来的数字算错了。</p>
+<p><b>不能重读的。</b>按天计的数字（波动急升后的 10 天、做空天数占比、每日换手）、三次计数检验、2010-06 到 2011-05 这一段。这些说法仍然只靠签收范围以外的数据。</p>
+<p><b>下面的原文没有改动。</b>完整记录见 <code>signoff_reread.md</code>。</p></section><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><strong>主管的读法</strong>（研究主管，2026-12-20 20:04 SGT 写）</p>
 <p><strong>结论我同意：没有看到对冲的形状，IDEA-105 只能当收益来源来看；而作为收益来源，它在后一段已经没有了。</strong>我下午把它说成“最强的对冲证据”，说错了，以这一页为准。</p>
 <p><strong>谁核对了什么：</strong></p>
 <ul>

@@ -5,6 +5,10 @@
 [eda_plan.md](eda_plan.md), committed before any data at 9fe20f3e 2026-12-19T03:06:00+08:00 · page:
 [commodity.html](commodity.html) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-21 (G197, [signoff_reread.md](signoff_reread.md)).** The numbers below use daily pysystemtrade prices and data to 2011-05. The sign-off (DX120) allows weekly and
+> monthly returns before 2010-06 only. Read again inside it, the rule still passes with less margin (p 0.033; 0.061 without 2008; trend alone 0.038 and 0.089). The base-book proxy's
+> gain mostly goes away. The text below is unchanged.
+
 **Verdict first.** The pre-registered rule passes on both legs. In the 82 months (of 207, 1994-03..2011-05) in
 which the same-vendor 60/40 futures proxy lost money, trend plus carry (TC) beat long-only (LO) by **+1.15% a month**
 (p 0.006). Without 2008 the gap is +0.94% (p 0.019), on 1993-2005 alone +1.35% (p 0.010), and leaving out any one
