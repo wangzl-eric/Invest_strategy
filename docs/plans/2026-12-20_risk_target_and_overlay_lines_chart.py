@@ -1,5 +1,5 @@
 # 2026-12-20: created by researcher session rf-team-g162-credit-hedge (lead goal G185).
-"""The overlay picture of the risk-target page, from its json. Real data only.
+"""The overlay picture of the risk-target page, from its two json files. Real data only.
 
 Run: PYTHONPATH=. python docs/plans/2026-12-20_risk_target_and_overlay_lines_chart.py
 """
@@ -34,7 +34,7 @@ def save(fig, name, note):
 
 def overlay(p):
     names = {"IDEA-104 M-119 on M-103": "IDEA-104 开关\n1993–2021", "IDEA-100 M-133 on M-070": "IDEA-100 V0\n2010–2021",
-             "IDEA-100 M-117 on M-070": "IDEA-100 HC\n2010–2021", "IDEA-105 M-131 on M-130": "IDEA-105\n1994–2011"}  # fmt: skip
+             "IDEA-100 M-117 on M-070": "IDEA-100 HC\n2010–2021", "IDEA-105 M-131 on M-130": "IDEA-105（月末）\n1995–2010"}  # fmt: skip
     items = (("夏普", lambda o: o["sharpe_kept"], "高"), ("最大回撤", lambda o: o["maxdd_pct"][0] / o["maxdd_pct"][1], "低"),
              ("最差 10% 的月份", lambda o: o["tail_pct"][0] / o["tail_pct"][1], "低"))  # fmt: skip
     fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.7), sharey=True, sharex=True)
@@ -53,7 +53,7 @@ def overlay(p):
         ax.set_yticks([3, 2, 1, 0], list(names.values()))
         frame(ax)
     fig.suptitle(
-        "只有 IDEA-105 三样都更好，而那一段正是它被留下来的年份", x=0.01, ha="left", fontsize=12.5, y=1.03
+        "IDEA-100 输在最差的月份；IDEA-105 三样都只好一点点", x=0.01, ha="left", fontsize=12.5, y=1.03
     )
     fig.subplots_adjust(bottom=0.2, wspace=0.08)
     save(fig, "overlay", "横轴：加了叠加层的底仓 ÷ 同样波动的原底仓，1 是一样。蓝色更好，橙色更差。真实数据，事后看的，不作判决。")
@@ -61,4 +61,13 @@ def overlay(p):
 
 if __name__ == "__main__":
     d = json.loads(Path(f"{BASE}.json").read_text())
-    overlay(d["part2"])
+    inside = json.loads(
+        (BASE.parent / "2026-12-20_risk_target_inside_signoff.json").read_text()
+    )
+    # IDEA-105 is read inside the pysystemtrade sign-off (monthly, to 2010-05); the first file's daily row is not used
+    overlay(
+        {
+            **d["part2"],
+            "IDEA-105 M-131 on M-130": inside["overlay_IDEA-105_M-131_on_M-130"],
+        }
+    )

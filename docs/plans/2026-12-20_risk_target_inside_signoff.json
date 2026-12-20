@@ -1,0 +1,190 @@
+{
+ "kind": "G197's saved month-end returns inside the pysystemtrade sign-off, and formulas; post hoc, no trial",
+ "window": "1995-02-28..2010-05-31",
+ "months": 184,
+ "books_monthly": {
+  "M-129": {
+   "from": "1995-02",
+   "to": "2010-05",
+   "n": 184,
+   "sharpe": 0.47,
+   "at_10pct_vol": {
+    "excess_pct": 4.7,
+    "maxdd_pct": 33.1
+   },
+   "at_10pct_drawdown": {
+    "excess_pct": 1.27,
+    "vol_pct": 2.7
+   }
+  },
+  "M-103": {
+   "from": "1995-02",
+   "to": "2010-05",
+   "n": 184,
+   "sharpe": 0.49,
+   "at_10pct_vol": {
+    "excess_pct": 4.88,
+    "maxdd_pct": 31.4
+   },
+   "at_10pct_drawdown": {
+    "excess_pct": 1.41,
+    "vol_pct": 2.9
+   }
+  },
+  "M-130": {
+   "from": "1995-02",
+   "to": "2010-05",
+   "n": 184,
+   "sharpe": 1.16,
+   "at_10pct_vol": {
+    "excess_pct": 11.58,
+    "maxdd_pct": 14.9
+   },
+   "at_10pct_drawdown": {
+    "excess_pct": 7.62,
+    "vol_pct": 6.6
+   }
+  }
+ },
+ "overlay_IDEA-105_M-131_on_M-130": {
+  "whole": {
+   "window": "1995-02-28..2010-05-31",
+   "months": 184,
+   "k": 0.971,
+   "vol_pct": 11.38,
+   "correlation": 0.696,
+   "sharpe": [
+    1.174,
+    1.158
+   ],
+   "sharpe_diff_t": 0.07,
+   "sharpe_kept": 1.014,
+   "maxdd_pct": [
+    15.28,
+    16.9
+   ],
+   "drawdown_shallower_by": 0.096,
+   "tail_months": 18,
+   "tail_pct": [
+    -4.656,
+    -4.832
+   ],
+   "tail_diff_t": 0.38,
+   "return_at_10pct_drawdown_pct": [
+    8.57,
+    7.62
+   ],
+   "lines": {
+    "drawdown": {
+     "margin": false,
+     "zero": true
+    },
+    "sharpe": true,
+    "tail": true
+   },
+   "passes": {
+    "margin": false,
+    "zero": true,
+    "error_bar": false
+   }
+  },
+  "first_half": {
+   "window": "1995-02-28..2002-09-30",
+   "months": 92,
+   "k": 1.043,
+   "vol_pct": 11.79,
+   "correlation": 0.576,
+   "sharpe": [
+    1.124,
+    0.987
+   ],
+   "sharpe_diff_t": 0.35,
+   "sharpe_kept": 1.139,
+   "maxdd_pct": [
+    15.28,
+    11.28
+   ],
+   "drawdown_shallower_by": -0.354,
+   "tail_months": 9,
+   "tail_pct": [
+    -4.716,
+    -4.48
+   ],
+   "tail_diff_t": -0.6,
+   "return_at_10pct_drawdown_pct": [
+    8.49,
+    10.27
+   ],
+   "lines": {
+    "drawdown": {
+     "margin": false,
+     "zero": false
+    },
+    "sharpe": false,
+    "tail": false
+   },
+   "passes": {
+    "margin": false,
+    "zero": false,
+    "error_bar": false
+   }
+  },
+  "second_half": {
+   "window": "2002-10-31..2010-05-31",
+   "months": 92,
+   "k": 0.908,
+   "vol_pct": 11.03,
+   "correlation": 0.821,
+   "sharpe": [
+    1.223,
+    1.316
+   ],
+   "sharpe_diff_t": -0.4,
+   "sharpe_kept": 0.929,
+   "maxdd_pct": [
+    10.1,
+    15.86
+   ],
+   "drawdown_shallower_by": 0.363,
+   "tail_months": 9,
+   "tail_pct": [
+    -4.533,
+    -5.129
+   ],
+   "tail_diff_t": 0.75,
+   "return_at_10pct_drawdown_pct": [
+    13.35,
+    8.97
+   ],
+   "lines": {
+    "drawdown": {
+     "margin": true,
+     "zero": true
+    },
+    "sharpe": true,
+    "tail": true
+   },
+   "passes": {
+    "margin": true,
+    "zero": true,
+    "error_bar": false
+   }
+  }
+ },
+ "same_60_40_two_vendors_daily": {
+  "2005-09-01..2011-05-31": {
+   "rho": {
+    "M-103": 2.901,
+    "M-001": 2.718
+   },
+   "difference_pct": 6.3
+  },
+  "2005-09-01..2021-12-31": {
+   "rho": {
+    "M-103": 3.427,
+    "M-001": 3.285
+   },
+   "difference_pct": 4.1
+  }
+ }
+}
