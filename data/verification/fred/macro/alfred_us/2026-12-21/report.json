@@ -683,8 +683,8 @@
   },
   "status": "WARN",
   "code": {
-    "git_sha": "ea89f537da64a7f33d97e6941a81a70a3aa401f5",
-    "git_dirty": true,
+    "git_sha": "5b5570ff8f6fa2782204d63e84ae988387885cdf",
+    "git_dirty": false,
     "databento_sdk": "0.92.0",
     "pandas": "3.1.2"
   }
