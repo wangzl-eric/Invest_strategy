@@ -11,7 +11,7 @@
 | Does this gate let worthless signals pass? | planted markets | none. On real markets nobody knows which signal is worthless | none | the false-pass rate of a set of gates. We keep each test's own level (5% means 5%) |
 | Is the code right? | planted markets | none needed: it is not a claim about markets | made-up, allowed as a code check if the owner agrees | nothing |
 
-**The reference class** (part B, `results/calibration.json`): of 81 real five-year windows of eight published premia, 23 reached t = 2 (28%). Of the 23
+**The reference class** (part B, `results/calibration.json`): of 81 real five-year windows of ten published premia, 23 reached t = 2 (28%). Of the 23
 windows after publication, 2 did (9%). It is a plain count of real windows. It tells how often a *published premium* passes, not whether *our* idea is one.
 
 ## 2. The 10% line (DX130): what may feed it

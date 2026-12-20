@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G177 (researcher session rf-team-g160-bond-state) — evidence from real data only: inventory of made-up and resampled data, draft rule for the owner; no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
 # 2026-12-19: RF-TEAM G168 (researcher session rf-team-g160-bond-state) — IDEA-104 counted P7 looks (t 1.03 state 1, t -0.87 state 0) and failure review: narrow, no spec
@@ -4749,6 +4750,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-20 — RF-TEAM G177: evidence from real data only, inventory and draft rule (researcher session rf-team-g160-bond-state)
+- Why: the owner ruled out made-up and resampled data for new decisions (DX155). Where do we use them today, and what replaces them?
+- Inventory from the code (`knowledge/studies/2026-12-20_simulation_calibration/inventory.md`): no recorded screen, look or review was decided by such a number. The 10% pre-trial line reads simulated tables; the final run's embargo check reads a bootstrap interval (no final run yet); IDEA-071 was closed by a simulation before any real look.
+- Found: the review's parameter sensitivity never moves nested parameters (the trend lookbacks of `d8cba4eb`), and our DSR does not use the spread of the tried settings, so neither sees dependence on tuning.
+- Simulated pass chances are too wide to read against 10%: G127's 12.3% becomes 5-41% over 300 sets of assumptions (simulation made before DX155, decides nothing).
+- Round trip: a 12-month trend with a real Sharpe ratio of 0.70 averages 0.41 in made-up markets. Decides nothing.
+- Plans only, not run: a formula prior for G127, a worked overfitting example on `rp_trend_book_v1`. No trial, no shared code, gate, spec or config changed.
+- Files: the study folder, its page `real_data_rule.html`
+- Status: [COMPLETE; waits for the owner's word on the rule]
+
 ### 2026-12-20 — RF-TEAM G174: where can a hedge idea be confirmed? Inventory, power and options (researcher session spare-4)
 - Proposal for the owner, no trial, no spec, no gate change: `docs/plans/2026-12-20_hedge_idea_test_windows.md`.
 - Blind windows (names, dates and row counts only): US stocks 1926-1962, FX futures 1972-2009, commodity futures before 1993
