@@ -10,6 +10,10 @@ list, a ``series_excluded`` list and ``uses`` (words, never judged). A study dat
 each input on a limited dataset, ``frequency`` (one value or a list) beside the ``series``, ``read_from`` and ``read_to``
 that :mod:`knowledge.shared.reservations` already asks for. The window ends at ``read_to``, else at ``data_cutoff``.
 
+"Older" is a frozen list, not a date: the register's ``older_studies`` holds the study folders that existed when this check
+started (main on 2026-12-21, plus PR #309's folder, which waits to merge). A folder is checked as new when it is dated
+``CHECKED_FROM`` or later or is not on that list, so a back-dated folder name buys nothing.
+
 An older study is not asked to declare after the fact and its ``study.yaml`` is not edited. It passes if what it already
 states is inside the limit (``data_cutoff`` against ``to``, a declared ``series`` against the series lists); a frequency
 limit cannot be read from an older study, so it needs a recorded waiver. A waiver is the lead's record of a study found
@@ -45,7 +49,7 @@ SIGNOFF_KEYS = ("ts", "by", "status")
 EXCEPTION_KEYS = ("id", "study", "dataset", "date", "reason")
 WAIVER_KEYS = ("id", "study", "dataset", "status", "found", "source")
 
-Loaded = Tuple[List[dict], List[dict], List[dict], List[str]]
+Loaded = Tuple[List[dict], List[dict], List[dict], List[str], List[str]]
 
 
 def _code(series: Any) -> str:
@@ -54,20 +58,27 @@ def _code(series: Any) -> str:
 
 
 def load(path: Path) -> Loaded:
-    """(limits, exceptions, waivers, problems). A broken entry is reported, never skipped silently."""
+    """(limits, exceptions, waivers, problems, older). A broken entry is reported, never skipped silently."""
     if not path.exists():
         return (
             [],
             [],
             [],
             [f"{path.name}: missing; the sign-off limits cannot be checked"],
+            [],
         )
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as e:
-        return [], [], [], [f"{path.name}: not valid YAML ({str(e).splitlines()[0]})"]
+        return (
+            [],
+            [],
+            [],
+            [f"{path.name}: not valid YAML ({str(e).splitlines()[0]})"],
+            [],
+        )
     if not isinstance(data, dict):
-        return [], [], [], [f"{path.name}: not a mapping"]
+        return [], [], [], [f"{path.name}: not a mapping"], []
     problems: List[str] = []
     limits, seen = [], set()
     entries = data.get("limits")
@@ -106,7 +117,18 @@ def load(path: Path) -> Loaded:
             problems.append(
                 f"{path.name}: {x['id']}: an exception needs a date and a reason"
             )
-    return limits, exceptions, waivers, problems
+    older = data.get("older_studies")
+    if not isinstance(older, list) or not all(isinstance(x, str) for x in older):
+        problems.append(
+            f"{path.name}: `older_studies` must list the study folders that are checked by what they state"
+        )
+        older = []
+    for w in waivers:
+        if w["study"] not in older:
+            problems.append(
+                f"{path.name}: {w['id']}: study `{w['study']}` is not on `older_studies`, so a waiver cannot apply to it"
+            )
+    return limits, exceptions, waivers, problems, list(older)
 
 
 def _keyed(
@@ -225,10 +247,13 @@ def _cited(study: dict) -> List[str]:
 
 
 def _declared_frequency(inp: dict) -> Optional[List[str]]:
+    """The declared frequencies; ``None`` when nothing is declared (an empty list or an empty string is nothing)."""
     f = inp.get("frequency")
     if f is None:
         return None
-    return [str(x).strip().lower() for x in (f if isinstance(f, list) else [f])]
+    got = [str(x).strip().lower() for x in (f if isinstance(f, list) else [f])]
+    got = [x for x in got if x]
+    return got or None
 
 
 def _beyond(lim: dict, inp: dict, cutoff: Optional[dt.date], new: bool) -> List[str]:
@@ -293,12 +318,17 @@ def check_study(
     limits: List[dict],
     exceptions: List[dict],
     waivers: List[dict],
+    older: Optional[Iterable[str]] = None,
 ) -> List[str]:
-    """What is wrong with one study's inputs against the sign-off limits."""
+    """What is wrong with one study's inputs against the sign-off limits.
+
+    ``older``: the frozen list of folders checked by what they state; a folder not on it is checked as new whatever its
+    date. ``None`` (a unit test with no register) reads the folder date alone.
+    """
     day = as_date(folder_name[:10])
     if day is None:
         return []
-    new = day >= CHECKED_FROM
+    new = day >= CHECKED_FROM or (older is not None and folder_name not in set(older))
     by_dataset = {lim["dataset"]: lim for lim in limits}
     cited, out = _cited(study), []
     known = {x["id"]: x for x in exceptions}
@@ -313,7 +343,16 @@ def check_study(
             )
     cutoff = as_date(study.get("data_cutoff"))
     for i, inp in enumerate(study.get("inputs") or []):
-        if not isinstance(inp, dict) or inp.get("dataset") not in by_dataset:
+        if not isinstance(inp, dict):
+            continue
+        if new and not inp.get("dataset"):
+            named = sorted(d for d in by_dataset if d in str(inp.get("source") or ""))
+            if named:
+                out.append(
+                    f"inputs[{i}]: `source` names `{named[0]}`, which has a sign-off limit. A limited dataset is "
+                    "declared as `dataset` with its `frequency`, `series`, `read_from` and `read_to`, so that the limit is checked"
+                )
+        if inp.get("dataset") not in by_dataset:
             continue
         ds = inp["dataset"]
         lim = by_dataset[ds]

@@ -308,6 +308,7 @@ All folders under `research/strategies/`.
 - It cannot see code that opens more than the study declares, nor `signal.yaml`, `condition.yaml`, pool manifests or notebooks. A sign-off that adds a limit later needs the lead to add the entry; nothing forces it.
 - Files: `knowledge/studies/SIGNOFF_LIMITS.yaml`, `knowledge/shared/signoff_limits.py`, `knowledge/shared/study_registry.py`, `knowledge/shared/eda/scaffold.py`, `knowledge/studies/TEMPLATE.md`, `tests/unit/test_signoff_limits.py`, `docs/plans/2026-12-21_signoff_limits_register_plan.md`. No card, ledger row, gate or config changed.
 - 2026-12-21 lead answers: FRED's 8 excluded codes are read from `pit.py` and G160's `run_abroad.py` (cited as `series_from`, a test checks each code is in them); sign-off rows with limit words and no entry are a warning, never a refusal; cta_start and best-book stay `not-judged` with what each declares in the plan (4b).
+- 2026-12-21 G201 holds, fixed: H1 waiver WV-008 for PR #309's study; H2 a frozen `older_studies` list instead of the folder date; H3 empty `frequency` is none; H4 a limited slug under `source` is refused for a new study; H5 a test that names no real row. cta_start and best-book are `inside` (code read by G201); SL-008 carries the owner's two missing values.
 - Status: COMPLETE (waits for the lead: review, merge; the owner decides any separate pre-commit hook)
 
 ### 2026-12-19 — RF-TEAM G170: IDEA-100 V0 in the book and an honest prior (train sandbox, uncounted)

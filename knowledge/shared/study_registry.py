@@ -286,7 +286,9 @@ def validate(
         limits = signoff_limits.load(STUDIES / signoff_limits.REGISTER)
     r.errors += [
         f"{where}: {e}"
-        for e in signoff_limits.check_study(sid, d, limits[0], limits[1], limits[2])
+        for e in signoff_limits.check_study(
+            sid, d, limits[0], limits[1], limits[2], limits[4]
+        )
     ]
 
     kind = d.get("kind", "study")

@@ -67,8 +67,10 @@ def _study(*inputs, cutoff="2010-05-31", **extra):
     return {"data_cutoff": cutoff, "inputs": list(inputs), **extra}
 
 
-def _check(folder, study, exceptions=(), waivers=()):
-    return sl.check_study(folder, study, LIMITS, list(exceptions), list(waivers))
+def _check(folder, study, exceptions=(), waivers=(), older=(OLD,)):
+    return sl.check_study(
+        folder, study, LIMITS, list(exceptions), list(waivers), list(older)
+    )
 
 
 def test_reads_inside_the_limit_pass():
@@ -163,21 +165,49 @@ def test_a_dataset_without_a_limit_is_left_alone():
     assert _check(NEW, {"inputs": [{"name": "paper", "source": "a paper"}]}) == []
 
 
-def test_a_source_input_is_not_a_dataset():
-    assert (
-        _check(
+def test_a_new_study_may_not_name_a_limited_dataset_under_source():
+    """H4 (G201): `source: lake <slug>` hides a limited dataset from the check; a new study must declare it as `dataset`."""
+    src = {"name": "saved", "source": f"lake {PST} (DX135)", "check": "unverified"}
+    (e,) = _check(NEW, _study(src))
+    assert f"`source` names `{PST}`" in e and "declared as `dataset`" in e
+    assert _check(NEW, _study({**src, "source": "a paper"})) == []
+    # a folder that existed before the register is on the frozen list and is not asked (train_bench names the VIX slug so)
+    assert _check(OLD, _study({**src, "source": f"lake {VIX}"})) == []
+    # a back-dated folder that is not on the list is a new one
+    (e,) = _check("2026-12-19_toy", _study({**src, "source": f"lake {VIX}"}))
+    assert f"`{VIX}`" in e
+
+
+def test_an_empty_frequency_is_not_a_declaration():
+    """H3 (G201): `frequency: []` on a limited dataset must not pass."""
+    for empty in ([], "", [""], [" "]):
+        (e,) = _check(
             NEW,
-            _study(
-                {
-                    "name": "saved curves",
-                    "source": PST,
-                    "check": "unverified",
-                    "frequency": "daily",
-                }
-            ),
+            _study(_inp(frequency=empty, series=["GOLD"], read_from="2000-01-01")),
         )
-        == []
+        assert "declares no `frequency`" in e, empty
+
+
+def test_a_back_dated_folder_is_checked_as_new():
+    """H2 (G201): newness rests on a frozen list of folders, not on the date in the folder name."""
+    s = _study(_inp(frequency="daily", series=["GOLD"], read_from="2000-01-01"))
+    assert _check(OLD, s)  # on the list: the dates it states are checked, nothing else
+    assert sl.check_study("2026-12-19_toy", s, LIMITS, [], [], [OLD])
+    (e,) = _check("2026-12-19_toy", _study(_inp(series=["GOLD"], cutoff=None)))
+    assert (
+        "declares no `frequency`" in e
+    )  # "declares", the wording for a new study, not "states"
+    assert "an exception" in _check("2026-12-19_toy", s)[0]
+    # with no list at all (a bare unit call) the date decides, as before
+    assert sl.check_study("2026-12-19_toy", s, LIMITS, [], []) != []
+
+
+def test_a_waiver_needs_a_folder_on_the_frozen_list(tmp_path):
+    path = _write(
+        tmp_path,
+        waivers=[{**WAIVER, "study": "2026-12-11_ghost"}],
     )
+    assert any("is not on `older_studies`" in p for p in sl.load(path)[3])
 
 
 def test_an_exception_given_to_this_study_lets_it_through():
@@ -254,6 +284,7 @@ def test_a_waiver_for_a_folder_that_is_missing_is_a_warning_only():
 def _write(tmp_path, **change):
     data = {
         "limits": copy.deepcopy(LIMITS),
+        "older_studies": [OLD],
         "exceptions": [EXC],
         "waivers": [WAIVER],
     }
@@ -264,12 +295,13 @@ def _write(tmp_path, **change):
 
 
 def test_a_good_register_loads(tmp_path):
-    limits, exceptions, waivers, problems = sl.load(_write(tmp_path))
+    limits, exceptions, waivers, problems, older = sl.load(_write(tmp_path))
     assert (
         problems == []
         and len(limits) == 3
         and len(exceptions) == 1
         and len(waivers) == 1
+        and older == [OLD]
     )
 
 
@@ -304,11 +336,14 @@ def test_a_good_register_loads(tmp_path):
         (lambda d: d["waivers"][0].update(status="fine"), "status `fine`"),
         (lambda d: d["waivers"].append(copy.deepcopy(d["waivers"][0])), "used twice"),
         (lambda d: d["waivers"][0].pop("found"), "needs exactly"),
+        (lambda d: d.pop("older_studies"), "`older_studies` must list"),
+        (lambda d: d["older_studies"].clear(), "is not on `older_studies`"),
     ],
 )
 def test_a_broken_entry_is_reported(tmp_path, mutate, needle):
     data = {
         "limits": copy.deepcopy(LIMITS),
+        "older_studies": [OLD],
         "exceptions": [copy.deepcopy(EXC)],
         "waivers": [copy.deepcopy(WAIVER)],
     }
@@ -354,7 +389,7 @@ def test_the_quote_must_be_in_the_ledger_row():
 
 
 def test_the_real_register_is_valid_and_quotes_only_recorded_words():
-    limits, exceptions, waivers, problems = sl.load(reg.STUDIES / sl.REGISTER)
+    limits, exceptions, waivers, problems, older = sl.load(reg.STUDIES / sl.REGISTER)
     assert problems == []
     assert sl.datasets(limits) <= set(reg.ledger_state())
     assert sl.ledger_errors(limits, tracker.read_events()) == []
@@ -430,10 +465,29 @@ def test_a_limit_word_without_an_entry_is_a_warning_never_an_error():
     assert "2026-12-30" in warnings[1] and "`" + PST + "`" in warnings[1]
 
 
-def test_the_real_tree_lists_the_unregistered_rows_as_warnings_only():
+def test_a_covered_sign_off_row_is_not_listed_again():
+    """H5 (G201): adding an entry, as the warning asks, takes the row off the list; the test names no real row."""
+    row = {
+        "kind": "signoff",
+        "dataset": "eia/x/1d",
+        "ts": "2026-11-16T13:15:00+00:00",
+        "summary": "Frozen: history only, no update path.",
+    }
+    assert len(sl.unregistered_words(LIMITS, [row])) == 1
+    entry = {
+        **LIMITS[0],
+        "dataset": "eia/x/1d",
+        "signoff": {**LIMITS[0]["signoff"], "ts": row["ts"]},
+    }
+    assert sl.unregistered_words([*LIMITS, entry], [row]) == []
+
+
+def test_the_real_tree_has_no_error_from_the_warning_check():
     out = reg.check_all()
     assert out.errors == []
-    assert any("nymex_energy_nearby" in w and "history only" in w for w in out.warnings)
+    assert all(
+        "no limit entry covers it" in w for w in out.warnings if "sign-off of" in w
+    )
 
 
 def test_the_pysystemtrade_limit_is_the_one_in_g197():
@@ -451,7 +505,12 @@ def test_the_registry_check_refuses_a_new_study_beyond_the_sign_off(tmp_path):
     """End to end on a toy tree: an older folder beside it stays clean, the new one is refused."""
     (tmp_path / sl.REGISTER).write_text(
         yaml.safe_dump(
-            {"limits": copy.deepcopy(LIMITS[:1]), "exceptions": [], "waivers": []}
+            {
+                "limits": copy.deepcopy(LIMITS[:1]),
+                "older_studies": ["2026-12-19_toy"],
+                "exceptions": [],
+                "waivers": [],
+            }
         )
     )
     for day, extra in (("2026-12-19", {}), ("2026-12-22", {"frequency": "daily"})):

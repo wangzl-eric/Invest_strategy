@@ -65,16 +65,21 @@ grant an exception):
 - a frequency not in `frequency`, or none declared where `frequency` is limited;
 - a window that starts before `from` or ends after `to`;
 - a series outside `series_allowed`, a series in `series_excluded`, or `series: all` where either exists;
+- an empty `frequency` (`[]`, `""`) counts as none declared (G201 H3);
+- a new study whose `source:` text holds the slug of a limited dataset (`source: lake <slug>`): it must be declared as a `dataset` so the limit can be checked (G201 H4). Three existing
+  folders name a limited slug under `source` (`2026-10-18_vix_cross_asset`, `2026-12-01_eda_idea063_tips_liquidity`, `2026-12-13_train_bench`, the VIX products); they are on the frozen list and are not asked;
 - an `uses` entry is only quoted in the refusal, never judged.
 
 An exception is an entry in the register's `exceptions:` list (`SX-NNN`, study, dataset, date, reason), given by the lead and cited by the study as
 `signoff_exception: SX-NNN`. The check sees that it exists, not who approved it (the same limit as `EXC-NNN`).
 
-Studies dated 2026-12-21 or later are checked fully. Older folders cannot be asked to declare after the fact, and their `study.yaml` is not edited. For them the check uses
+Studies dated 2026-12-21 or later are checked fully, **and so is any folder that is not on the frozen list** (G201 H2): "older" is the register's `older_studies:` list, not the
+date in the folder name. It holds main's 76 folders of 2026-12-21 and the five folders of open PRs (#286, #309, #367, #373) that merge later; a folder made today and named 2026-12-19
+is checked as new. Older folders cannot be asked to declare after the fact, and their `study.yaml` is not edited. For them the check uses
 what they already state: an input on a limited dataset passes if its `data_cutoff` is inside `to`, and for a `frequency` limit it fails unless the study is on the
 **recorded waiver list** (`waivers:` in the register). I generate the list by running the check on every study on `main` and entering what it finds; for each, G197's
 `signoff_reread.md` section 6 gives the judgement where it made one (beyond the limit, inside it), and where it did not the entry says `not judged` and nothing is
-claimed. A waiver entry for a folder that is not on `main` is a warning, not an error, so that the order in which #380 and this PR merge does not matter
+claimed (G201 then read the code of the two not judged and both are `inside`, section 4b). PR #309's study is waived as `beyond` on the lead's word (G201 H1). A waiver entry for a folder that is not on `main` is a warning, not an error, so that the order in which #380 and this PR merge does not matter
 (IDEA-105's folder, dated 2026-12-19, is waived here ahead of #380).
 
 ## 4. What the check cannot see
@@ -88,15 +93,15 @@ claimed. A waiver entry for a folder that is not on `main` is a warning, not an 
   the row is newer than the entry's), with the words around the match, for a human to read. It guesses by words, so it also lists rows that state no limit; today that is one
   row (EIA, 2026-11-16, "history only, no update path"), which this plan reads as coverage and leaves unlisted. A warning stays until an entry exists.
 
-## 4b. The two studies the check found by itself, not judged
+## 4b. The two studies the check found by itself
 
-Both are on the waiver list as `not-judged`. What each declares, and what the check saw:
+Both were first listed as `not-judged`. G201 read their code and text (no data) and both are `inside`; the waiver entries now say so. What each declares:
 
 - `2026-12-16_cta_start` (G145 inventory, `pysystemtrade/futures_chain/pst/native`): declares no `series`, `read_from` or `frequency`; `data_cutoff` is 2025-09-30, after the
   last usable day 2010-05-31. Its own input note says "coverage dates and config only; no price analysed", and its verdict is a count of instruments. Nothing in the file shows a
   price read, so the cutoff is the whole reason it is listed.
-- `2026-12-15_eda_best-book` (G137/G138, `features/futures/flow_daily/cme/1d`): declares ES, ZN, GC, CL as the series (all inside the 12 signed off), no `read_from` or
-  `frequency`; `data_cutoff` is 2025-09-30, after the limit 2021-12-31. The cutoff is there because the G138 holdout ran 2022-01 to 2025-09 on other inputs. Its
+- `2026-12-15_eda_best-book` (G137/G138, `features/futures/flow_daily/cme/1d`): names ES, ZN, GC, CL in the input's name only (all inside the 12 signed off); it has no `series`, `read_from` or
+  `frequency` field; `data_cutoff` is 2025-09-30, after the limit 2021-12-31. The cutoff is there because the G138 holdout ran 2022-01 to 2025-09 on other inputs. Its
   `race.py` reads the futures table with `end=CLOCK` (2021-12-31) and `checks.py` says "everything ends on 2021-12-31", but a check on declarations cannot confirm that
   code; this plan did not run or read any data.
 
@@ -111,5 +116,4 @@ test. No new hook file and no new pre-commit entry. The check runs inside the ex
 prefers the new rules as a separate hook, that is a proposal, not built.
 
 Files: `knowledge/studies/SIGNOFF_LIMITS.yaml` (new; a `series_from` key names the records a series list comes from), `knowledge/shared/signoff_limits.py` (new), `knowledge/shared/study_registry.py` (`frequency` input key,
-`signoff_exception` key, call), `knowledge/shared/eda/scaffold.py` (the EDA template asks for `frequency`), `knowledge/studies/TEMPLATE.md`, `docs/guides/` (the study registry
-section), `CLAUDE.md` is **not** edited (a peer's request is not the owner's word); the tracker entry. No card, ledger row, gate or config changes.
+`signoff_exception` key, the `older_studies` list handed to the check), `knowledge/shared/eda/scaffold.py` (the EDA template asks for `frequency`), `knowledge/studies/TEMPLATE.md`; no `docs/guides/` file changed; `CLAUDE.md` is **not** edited (a peer's request is not the owner's word); the tracker entry. No card, ledger row, gate or config changes.
