@@ -361,21 +361,79 @@ def test_the_real_register_is_valid_and_quotes_only_recorded_words():
     assert {x["id"] for x in limits} >= {"SL-001", "SL-002", "SL-003"}
 
 
-def test_every_real_limit_is_stated_in_its_quote():
-    """No limit field without words behind it: the dates and series of an entry appear in its quote or its uses."""
+def test_every_real_series_code_is_in_the_quote_or_in_a_record_the_entry_names():
+    """No series list without words behind it: a code is in the sign-off's quote or in a file the entry cites."""
     limits = sl.load(reg.STUDIES / sl.REGISTER)[0]
-    for lim in limits:
-        words = " ".join(lim["quote"]) + " " + str(lim.get("uses", ""))
-        if "to" in lim:
-            assert (
-                str(lim["to"]) in words
-                or str(lim["to"])[:7] in words
-                or "2010-06" in words
-            ), lim["id"]
-        for s in lim.get("series_allowed", []):
-            assert s in words, (lim["id"], s)
-        for s in lim.get("series_excluded", []):
-            assert s in words, (lim["id"], s)
+    assert sl.source_errors(limits, reg.REPO) == []
+    fred = {x["dataset"]: x for x in limits}["fred/macro/global/native"]
+    assert len(fred["series_excluded"]) == 8 and fred["series_from"]
+
+
+def test_a_series_code_found_nowhere_is_refused(tmp_path):
+    (tmp_path / "rec.py").write_text("ABC = 1  # the series\n")
+    lim = {
+        **LIMITS[1],
+        "quote": ["no codes here"],
+        "series_allowed": ["ABC", "XYZ"],
+        "series_from": ["rec.py"],
+    }
+    errors = sl.source_errors([lim], tmp_path)
+    assert len(errors) == 1 and "XYZ" in errors[0] and "ABC" not in errors[0]
+    assert (
+        "does not exist"
+        in sl.source_errors([{**lim, "series_from": ["nope.py"]}], tmp_path)[0]
+    )
+    ok = {**lim, "series_allowed": ["ABC"]}
+    assert sl.source_errors([ok], tmp_path) == []
+
+
+def test_a_limit_word_without_an_entry_is_a_warning_never_an_error():
+    rows = [
+        {
+            "kind": "signoff",
+            "dataset": "a/b",
+            "ts": "2026-12-01T00:00:00+00:00",
+            "summary": "Use is limited to weekly returns.",
+        },
+        {
+            "kind": "signoff",
+            "dataset": "c/d",
+            "ts": "2026-12-01T00:00:00+00:00",
+            "summary": "Fine, no caveat.",
+        },
+        {
+            "kind": "verify",
+            "dataset": "e/f",
+            "ts": "2026-12-01T00:00:00+00:00",
+            "summary": "only a check",
+        },
+        {
+            "kind": "signoff",
+            "dataset": PST,
+            "ts": "2026-12-12T01:03:32+00:00",
+            "summary": "limited to weekly",
+        },  # covered
+        {
+            "kind": "signoff",
+            "dataset": PST,
+            "ts": "2026-12-30T00:00:00+00:00",
+            "summary": "now not for monthly",
+        },  # newer
+    ]
+    warnings = sl.unregistered_words(LIMITS, rows)
+    assert len(warnings) == 2
+    assert (
+        "`a/b`" in warnings[0]
+        and "limited to weekly returns" in warnings[0]
+        and "no limit entry covers it" in warnings[0]
+    )
+    assert "2026-12-30" in warnings[1] and "`" + PST + "`" in warnings[1]
+
+
+def test_the_real_tree_lists_the_unregistered_rows_as_warnings_only():
+    out = reg.check_all()
+    assert out.errors == []
+    assert any("nymex_energy_nearby" in w and "history only" in w for w in out.warnings)
 
 
 def test_the_pysystemtrade_limit_is_the_one_in_g197():

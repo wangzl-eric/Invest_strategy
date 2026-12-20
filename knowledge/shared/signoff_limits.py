@@ -40,7 +40,7 @@ FREQUENCIES = ("intraday", "daily", "weekly", "monthly", "quarterly", "annual")
 WAIVER_STATUS = ("beyond", "not-judged", "inside")
 REQUIRED = ("id", "dataset", "signoff", "quote")
 CHECKED = ("frequency", "from", "to", "series_allowed", "series_excluded")
-OPTIONAL = (*CHECKED, "uses", "note")
+OPTIONAL = (*CHECKED, "uses", "note", "series_from")
 SIGNOFF_KEYS = ("ts", "by", "status")
 EXCEPTION_KEYS = ("id", "study", "dataset", "date", "reason")
 WAIVER_KEYS = ("id", "study", "dataset", "status", "found", "source")
@@ -183,6 +183,10 @@ def _limit_errors(e: Any, seen: set) -> List[str]:
     for k in ("series_allowed", "series_excluded"):
         if k in e and (not isinstance(e[k], list) or not e[k]):
             out.append(f"`{k}` must be a non-empty list")
+    if "series_from" in e and (
+        not isinstance(e["series_from"], list) or not e["series_from"]
+    ):
+        out.append("`series_from` must list the repo files that name the series codes")
     return out
 
 
@@ -347,3 +351,60 @@ def waiver_warnings(waivers: Iterable[dict], folders: Iterable[str]) -> List[str
         for w in waivers
         if w["study"] not in known
     ]
+
+
+def source_errors(
+    limits: Iterable[dict], repo: Path, register: str = REGISTER
+) -> List[str]:
+    """Every series code of an entry must be in the sign-off's quoted words or in a file the entry names (``series_from``).
+
+    A sign-off row sometimes says "the 8 series of G160" without the codes; the codes may then be taken from the records
+    that name them, never from memory.
+    """
+    out = []
+    for lim in limits:
+        text = " ".join(lim["quote"])
+        for name in lim.get("series_from", []):
+            path = repo / name
+            if not path.exists():
+                out.append(
+                    f"{register}: {lim['id']}: series_from file `{name}` does not exist"
+                )
+                continue
+            text += " " + path.read_text(encoding="utf-8", errors="replace")
+        for key in ("series_allowed", "series_excluded"):
+            missing = [s for s in lim.get(key, []) if str(s) not in text]
+            if missing:
+                out.append(
+                    f"{register}: {lim['id']}: {key} {', '.join(map(str, missing[:4]))} is in neither the quoted words nor series_from"
+                )
+    return out
+
+
+LIMIT_WORDS = re.compile(r"\b(only|not for|limited to|excluded)\b", re.I)
+
+
+def unregistered_words(
+    limits: Iterable[dict], events: Iterable[dict], register: str = REGISTER
+) -> List[str]:
+    """Warnings, never refusals: sign-off rows with limit words ("only", "not for", "limited to", "excluded") that no entry
+    covers (no entry for the dataset, or the row is newer than the entry's). A human reads them and adds an entry or not.
+    """
+    seen = {lim["dataset"]: str(lim["signoff"]["ts"]) for lim in limits}
+    out = []
+    for e in events:
+        if e.get("kind") != "signoff":
+            continue
+        summary = str(e.get("summary") or "")
+        hits = list(LIMIT_WORDS.finditer(summary))
+        if not hits or (e["dataset"] in seen and str(e["ts"]) <= seen[e["dataset"]]):
+            continue
+        shown = "; ".join(
+            "…" + " ".join(summary[max(0, m.start() - 60) : m.end() + 60].split()) + "…"
+            for m in hits[:2]
+        )
+        out.append(
+            f"{register}: the sign-off of {str(e['ts'])[:10]} on `{e['dataset']}` says {shown} and no limit entry covers "
+            "it; read it and add an entry if it states a limit"
+        )
+    return out

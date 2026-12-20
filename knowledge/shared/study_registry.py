@@ -364,7 +364,10 @@ def check_all(
     if limit_file.parent == root:
         out.warnings += signoff_limits.waiver_warnings(limits[2], known)
     if root == STUDIES:
-        out.errors += signoff_limits.ledger_errors(limits[0], tracker.read_events())
+        events = tracker.read_events()
+        out.errors += signoff_limits.ledger_errors(limits[0], events)
+        out.errors += signoff_limits.source_errors(limits[0], REPO)
+        out.warnings += signoff_limits.unregistered_words(limits[0], events)
         for ds in sorted(signoff_limits.datasets(limits[0]) - set(state)):
             out.errors.append(
                 f"{signoff_limits.REGISTER}: dataset `{ds}` is not in the data ledger"

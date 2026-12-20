@@ -42,7 +42,15 @@ Where a sign-off states no limit, no entry exists. I read all 111 rows. The limi
 | `ken_french/factors/us/native` (owner, 2026-12-13, WARN) | "the market is taken from the 3-factor files only" | uses only |
 | `cboe/futures_chain/vx/1d` (owner, 2026-12-13, WARN) | "A settle is usable from the next session." | uses only |
 | `official/auctions/us_treasury/native` (owner, 2026-11-04, WARN) | "SOMA and bidder breakdown only from 2008-04-07" | uses only: it limits two field groups, not the dataset, and a study declares series, not fields |
-| `fred/macro/global/native` (owner, 2026-12-19, WARN) | "NOT covered: the 8 series of G160 (DE, GB, JP) and every other series of this dataset" | uses only, and **a question for the lead**: the row does not name the 8 codes, so no series list is written |
+| `fred/macro/global/native` (owner, 2026-12-19, WARN) | "NOT covered: the 8 series of G160 (DE, GB, JP) and every other series of this dataset" | series_excluded the 8 codes, read from the records (below), not from the row |
+
+**The 8 FRED codes (lead, 2026-12-21: take them from the records).** The sign-off row names no codes. The records do:
+`alpha_research/quant_data/pit.py` registers 45-day lags for exactly eight G160 series (commit 7430899d, G166: "DE/GB yields, DE/GB/JP 3-month rates and share
+prices"): IRLTLT01DEM156N, IRLTLT01GBM156N, IR3TIB01DEM156N, IR3TIB01GBM156N, IR3TIB01JPM156N, SPASTT01DEM661N, SPASTT01GBM661N, SPASTT01JPM661N; G160's
+`knowledge/studies/2026-12-19_sandbox_bond-state/run_abroad.py` lists the same eight plus IRLTLT01JPM156N, which the lake held before G160. G168's validation report
+(`2026-12-19_eda_inflation-state-insurance/data_validation.md`) names its 15 series by country and prefix only. The entry cites `pit.py` and `run_abroad.py` as
+`series_from`, and a test fails if any code is not in the quote or those files. `series: all` on FRED is refused because it would include them. G160's own study
+read them before the sign-off and declares no `series`, so the check does not see that.
 
 Read as not a limit: coverage statements ("2010-06-07 to 2026-10-26", "frozen at 2024-04-05"), named data exceptions (stale closes, vendor-degraded dates, known issues), and
 "history to 2025-09-30 unaffected" (a statement about a defect, not about use). Judgement calls the lead may overturn: "Studies read it to 2021-12-31 only" is treated as a
@@ -75,9 +83,22 @@ claimed. A waiver entry for a folder that is not on `main` is a warning, not an 
 - Studies other than `study.yaml`: `signal.yaml`, `condition.yaml`, pool manifests, notebooks, shared data readers at run time (the same gap as `RESERVATIONS.yaml`).
 - Whether a quoted limit is the right reading of the words: a unit test checks the quote is in the ledger row, not that the register means what it says.
 - Limits written outside the ledger (a guide, a card). Only recorded sign-off rows are used.
-- A new sign-off that adds a limit later: the register must be updated by the lead; nothing forces it. The test below finds a register entry whose quote is gone from the ledger,
-  not a ledger row that has a limit and no entry. (A cheap addition: a warning for any sign-off row whose words contain "only", "not for", "limited to", "excluded"
-  and has no entry. Proposed, not built, because it will guess.)
+- A new sign-off that adds a limit later: the register must be updated by the lead; nothing forces it. What exists is a **warning, never a refusal** (lead, 2026-12-21):
+  `study_registry check` lists every sign-off row whose words contain "only", "not for", "limited to" or "excluded" and that no entry covers (no entry for the dataset, or
+  the row is newer than the entry's), with the words around the match, for a human to read. It guesses by words, so it also lists rows that state no limit; today that is one
+  row (EIA, 2026-11-16, "history only, no update path"), which this plan reads as coverage and leaves unlisted. A warning stays until an entry exists.
+
+## 4b. The two studies the check found by itself, not judged
+
+Both are on the waiver list as `not-judged`. What each declares, and what the check saw:
+
+- `2026-12-16_cta_start` (G145 inventory, `pysystemtrade/futures_chain/pst/native`): declares no `series`, `read_from` or `frequency`; `data_cutoff` is 2025-09-30, after the
+  last usable day 2010-05-31. Its own input note says "coverage dates and config only; no price analysed", and its verdict is a count of instruments. Nothing in the file shows a
+  price read, so the cutoff is the whole reason it is listed.
+- `2026-12-15_eda_best-book` (G137/G138, `features/futures/flow_daily/cme/1d`): declares ES, ZN, GC, CL as the series (all inside the 12 signed off), no `read_from` or
+  `frequency`; `data_cutoff` is 2025-09-30, after the limit 2021-12-31. The cutoff is there because the G138 holdout ran 2022-01 to 2025-09 on other inputs. Its
+  `race.py` reads the futures table with `end=CLOCK` (2021-12-31) and `checks.py` says "everything ends on 2021-12-31", but a check on declarations cannot confirm that
+  code; this plan did not run or read any data.
 
 ## 5. Tests and wiring
 
@@ -89,6 +110,6 @@ Wiring: the hook `check-study-registry` already runs on any change under `knowle
 test. No new hook file and no new pre-commit entry. The check runs inside the existing `study_registry check`, as the lead asked ("the registry check refuses"); if the owner
 prefers the new rules as a separate hook, that is a proposal, not built.
 
-Files: `knowledge/studies/SIGNOFF_LIMITS.yaml` (new), `knowledge/shared/signoff_limits.py` (new), `knowledge/shared/study_registry.py` (`frequency` input key,
+Files: `knowledge/studies/SIGNOFF_LIMITS.yaml` (new; a `series_from` key names the records a series list comes from), `knowledge/shared/signoff_limits.py` (new), `knowledge/shared/study_registry.py` (`frequency` input key,
 `signoff_exception` key, call), `knowledge/shared/eda/scaffold.py` (the EDA template asks for `frequency`), `knowledge/studies/TEMPLATE.md`, `docs/guides/` (the study registry
 section), `CLAUDE.md` is **not** edited (a peer's request is not the owner's word); the tracker entry. No card, ledger row, gate or config changes.
