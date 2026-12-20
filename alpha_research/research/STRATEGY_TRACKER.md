@@ -4759,7 +4759,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Why: G127's 1970-1992 was reserved in prose only, and eight later studies on main read part of it (found in G174). Windows
   still blind are the only place a hedge idea can be confirmed outside 2022 onward.
 - `knowledge/studies/RESERVATIONS.yaml`: RES-001 (G127, 1970-1992: US stocks, Treasury yields, commodity futures, EIA heating oil
-  and crude), RES-002 (French market and bill rate 1926-07..1962), RES-003 (pysystemtrade FX futures 1972-09..2009), RES-004
+  and crude), RES-002 (French market and bill rate 1926-07..1962), RES-003 (FX futures and spot rates 1972-09..2009), RES-004
   (pysystemtrade commodity futures 2022-01..2024-03). Only the lead edits it.
 - The study registry check refuses a study dated 2026-12-20 or later whose declared dataset, series and years overlap one,
   unless it cites an exception listed for it. New input fields: `series`, `read_from`, optional `read_to`.

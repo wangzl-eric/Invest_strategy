@@ -34,6 +34,9 @@ series_groups:
     AUD, AUDJPY, AUD_micro, BRE, CAD, CAD_micro, CHF, CHFJPY, CHF_micro, CLP, CNH, CNH-onshore, CZK, DX, EUR, EURAUD,
     EURCAD, EURCHF, EUR_micro, EUR_mini, GBP, GBPCHF, GBPEUR, GBPJPY, GBP_micro, INR, IRS, JPY, JPY_mini, KRWUSD,
     KRWUSD_mini, MXP, NOK, NZD, PLN, RUR, SEK, SGD, SGD_mini, TWD, TWD-mini, YENEUR, ZAR]
+  # Its spot-rate table (table=fx), names read the same way.
+  pst_fx_spot: &pst_fx_spot [
+    AUDUSD, CADUSD, CHFUSD, CNHUSD, EURUSD, GBPUSD, HKDUSD, JPYUSD, KRWUSD, MXPUSD, SEKUSD, SGDUSD]
 
 reservations:
   - id: RES-001
@@ -86,10 +89,17 @@ reservations:
     to: 2009-12-31
     until: the lead assigns it to a test and that test has run
     status: active
-    note: FX futures only. Spot rates of the same currencies (pysystemtrade's fx table, FRED DEXJPUS) are not reserved.
+    note: >-
+      Spot rates of the same currencies are reserved with the futures, because they show much the same thing. Already
+      read by studies: DEXJPUS (the triple-barrier sandbox, G165) and the dollar index DTWEXBGS, from 2006 (several
+      studies, and the `dollar_rally` regime). Both stay reserved so nothing new is computed on them. A study that uses
+      `dollar_rally` declares DTWEXBGS, read from 2010 on.
     markets:
       fx_futures:
         pysystemtrade/futures_chain/pst/native: *pst_fx_futures
+      fx_spot:
+        pysystemtrade/futures_chain/pst/native: *pst_fx_spot
+        fred/macro/global/native: [DEXJPUS, DEXUSEU, DTWEXBGS]
     exceptions: []
 
   - id: RES-004
