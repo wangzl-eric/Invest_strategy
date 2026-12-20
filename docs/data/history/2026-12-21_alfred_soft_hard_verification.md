@@ -111,8 +111,8 @@ delayed by 1 month", and FRED last updated the series on 2026-12-18 with Novembe
 November's value 2026-11-20, the day the University of Michigan published its final November reading (vintage dates
 from FRED's API, 2026-12-21). So ALFRED records when the number became public, which is what a backtest needs; a live
 rule fed from FRED would see it about four weeks later. **The live source chosen is FRED** (one vendor, already
-checked), so the EDA plan (§2d) counts Michigan's value as public 35 days after its ALFRED date, at the next month-end,
-not on Michigan's day. The
+checked), so the EDA plan (§2d) counts Michigan's value as public on the later of 35 days after its ALFRED date and Michigan's
+next release day, at the next month-end, not on Michigan's day. The
 April 2020 golden value confirms the date for one month (final 71.8, published by Michigan on 2020-04-24); earlier
 months could not be checked against Michigan's own calendar here.
 

@@ -95,14 +95,17 @@ Decisions are taken at the close of the last trading day of each month, which is
 | Philadelphia Fed (2 items) | its ALFRED publication day (from 2015-04-16) | the month-end of the reference month itself. The survey is released on the third Thursday of the reference month, so on the 21st at the latest; that leaves at least five days to the decision | Philadelphia Fed, Manufacturing Business Outlook Survey page (release on the third Thursday; 8:30 a.m. since 2015-11-19, earlier at 10 a.m. or noon, the same day) |
 | Empire State (2 items) | its ALFRED publication day (from 2014-03-17) | the month-end of the reference month. Released around the 15th, the next business day when the 15th is a weekend or holiday, so by the 18th at the latest | New York Fed, Empire State Manufacturing Survey page and its release-schedule notices; in ALFRED's real-time months every first print fell on day 14-18 of the reference month |
 | Dallas Fed (P8 only) | its ALFRED publication day (from 2016-01-25); ALFRED dates run one release late in 8 months (2018-08 to 2019-02, 2021-05), which only makes them staler | the month-end of the month **after** the reference month. The survey is released on the last Monday of the reference month (a Tuesday after a holiday), which can fall on the month's last days; one month of lag is the conservative choice | Dallas Fed, Texas Manufacturing Outlook Survey release calendar |
-| Michigan sentiment | **FRED's posting, not Michigan's release** (see below): the first month-end at least 35 days after its ALFRED date | (not needed: real time from 1998-08) | FRED's series note ("delayed by 1 month at the request of the source"); one observed posting: November 2026, released by Michigan 2026-11-20, posted by FRED 2026-12-18 (28 days) |
+| Michigan sentiment | **FRED's posting, not Michigan's release** (see below): the first month-end on or after the later of its ALFRED date + 35 days and Michigan's next release (the next month's ALFRED date) | (not needed: real time from 1998-08) | FRED's series note ("delayed by 1 month at the request of the source"); one observed posting: November 2026, released by Michigan 2026-11-20, posted by FRED 2026-12-18 (28 days) |
 
 **Michigan's live source is FRED** (G207 hold 3). The study and any live rule read one vendor for this series, the one
 already ingested and checked; reading Michigan's own release would be a new source with its own check, and it is not
 chosen. ALFRED dates Michigan's value to Michigan's release day, which FRED posts about four weeks later, so the
 backtest must not use the ALFRED date. FRED's posting days are not stored anywhere we can read, so the plan fixes a
-conservative proxy: a value counts as public 35 days after its ALFRED date (28 days in the one posting observed), at the
-first month-end on or after that day. In 88% of months Michigan releases inside the reference month (G207's count), so
+conservative proxy: a value counts as public on the later of 35 days after its ALFRED date (28 days in the one posting
+observed) and Michigan's next release day (the next month's ALFRED date), at the first month-end on or after that day.
+The one observed posting fits "FRED posts month m on Michigan's next release day" (November 2026, released 2026-11-20,
+posted 2026-12-18, Michigan's next Friday release); the second term covers the December values that Michigan's next
+release brings only in early February (9 of 339 months since 1998, found by G207's re-check). In 88% of months Michigan releases inside the reference month (G207's count), so
 its value enters one month later than the regional surveys. The grid's "without Michigan" cell (§2c) shows what that
 costs.
 
@@ -145,7 +148,7 @@ return after 2021-12-31 is read anywhere in this EDA (amended before any data ru
 | P7-2 | returns | the credit sleeve earns less over bills in the month after the state is on | §5 | slope > 0 | slope ≤ 0 | predictive |
 | P7-3 | failure: old price news | the state is not a delayed price trend: the result holds in months where the 10-month price trend still says hold | §5 | slope > 0 | slope ≤ 0 | predictive |
 | `onset_after_price_fall` | failure:`equity_drawdown` | surveys fall because stocks fell: state onsets follow a stock drawdown | share of state onsets with SPY 10% or more below its high in the 3 months before | under half of onsets | most onsets follow a drawdown: the state repeats an old price move | descriptive |
-| `state_in_rebounds` | failure:`bear_rebound` | the cut misses the rebound from a bear market, when surveys are still weak | share of `bear_rebound` months with the state on, to 2025-09; SPY return in those months to 2021-12-31 only, described after the looks | state on in under half of rebound months | state on in most rebound months | descriptive |
+| `state_in_rebounds` | failure:`bear_rebound` | the cut misses the rebound from a bear market, when surveys are still weak | share of `bear_rebound` months with the state on, to 2021-12-31 only (the proxy is defined by SPY's own monthly return, so counting it later reads returns in the holdout); SPY return in those months to 2021-12-31 only, described after the looks | state on in under half of rebound months | state on in most rebound months | descriptive |
 | `state_in_inflation` | failure:`high_inflation` | an inflation surge depresses households while activity holds | months with CPI above 4%: state on with and without Michigan in the soft set | the state turns on mainly through Michigan in those months | the business surveys alone turn the state on as often as with Michigan: then inflation is not what drives it | descriptive |
 | `state_in_qe` | failure:`qe_expanding` | central-bank buying lifts stocks whatever the data say | share of `qe_expanding` months with the state on, to 2025-09; returns there to 2021-12-31 only, described after the looks | (describes the failure) | n/a: a description, not a test | descriptive |
 | `false_alarms` | failure: surveys fall for other reasons, not measurable | in 2022-2025 surveys were weak and activity steady; the cut then missed gains | months in the state from 2022-01 to 2025-09 and what hard momentum did six months later. **No stock or credit return after 2021-12-31 is read here**: pairing the state with those returns is a look into the holdout (GL-8); its cost is read only in the spec's single run | in most of those state months hard momentum did not fall six months later (the false alarm the card expects) | (a description of the state and of activity, not of returns) | descriptive |
@@ -207,5 +210,8 @@ in the commit that follows `602c291a`, still before any data run:
    (G207 hold 2a). The state itself, with activity data and no return, is still described to 2025-09.
 3. §2d (new): the day each value counts as public, including survey values from before ALFRED's start, with the source
    of each calendar (G207 hold 2b); and Michigan's live source, FRED, with a conservative posting rule (G207 hold 3).
+4. After G207's re-check (spare-4, PR #390 at `8b58f4ea`), still before any data run: `state_in_rebounds` counts the
+   state in rebound months to 2021-12-31 only, since `bear_rebound` is defined by SPY's own monthly return; and
+   Michigan's public day is also no earlier than Michigan's next release, which changes 9 December values.
 
 No parameter, grid cell, look or comparison was changed.
