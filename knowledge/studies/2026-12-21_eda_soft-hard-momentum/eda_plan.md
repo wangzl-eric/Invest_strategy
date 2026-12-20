@@ -160,7 +160,10 @@ return after 2021-12-31 is read anywhere in this EDA (amended before any data ru
   against the unadjusted surveys; $S_t$, $H_t$, $G_t$ through time with the state shaded.
 - **P4 events, regimes and change over time** — required. The state against the shared event list (`events.yaml`) and the
   regime proxies `equity_drawdown`, `bear_rebound`, `high_inflation`, `qe_expanding`; the state's share by period
-  (2001-2007, 2008-2013, 2014-2019, 2020-2021, 2022-2025-09).
+  (2001-2007, 2008-2013, 2014-2019, 2020-2021, 2022-2025-09). The `bear_rebound` overlay stops at 2021-12-31: the proxy is
+  SPY's own return in the month, so pairing it with the state in force that month reads a return. The other proxies are
+  paired with the state at the same month end only (prices up to that day, no later return); the 2022-2025-09 shares
+  count the state alone.
 - **P8 redundancy** — required. Overlap of the state with conditioners already held or tested: the 10-month price trend
   on SPY (IDEA-086, IDEA-037), the VIX-curve inversion (IDEA-094), `curve_inverted`; and the gap with Dallas added to the
   soft side. Measured as the share of months both are on and the correlation of the two 0/1 series.
@@ -212,6 +215,8 @@ in the commit that follows `602c291a`, still before any data run:
    of each calendar (G207 hold 2b); and Michigan's live source, FRED, with a conservative posting rule (G207 hold 3).
 4. After G207's re-check (spare-4, PR #390 at `8b58f4ea`), still before any data run: `state_in_rebounds` counts the
    state in rebound months to 2021-12-31 only, since `bear_rebound` is defined by SPY's own monthly return; and
-   Michigan's public day is also no earlier than Michigan's next release, which changes 9 December values.
+   Michigan's public day is also no earlier than Michigan's next release, which changes 9 December values. And P4's
+   `bear_rebound` overlay stops at 2021-12-31, the other overlays pair the state and the proxy at the same month end
+   (PR #390 at `f83a1aa4`).
 
 No parameter, grid cell, look or comparison was changed.
