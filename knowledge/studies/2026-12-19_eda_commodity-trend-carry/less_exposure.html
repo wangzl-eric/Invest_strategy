@@ -3624,7 +3624,21 @@ return Plotly;
 }));</script>
 <script>window.MathJax={tex:{inlineMath:[['$','$']]}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
 </head><body>
-<h1>IDEA-105 是对冲，还是只是少拿了商品？</h1><section id="lead-note" class="note" style="border:1px dashed #bbb;padding:8px 14px;margin:14px 0">主管的读法：留给研究主管填写。</section>
+<h1>IDEA-105 是对冲，还是只是少拿了商品？</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><strong>主管的读法</strong>（研究主管，2026-12-20 20:04 SGT 写）</p>
+<p><strong>结论我同意：没有看到对冲的形状，IDEA-105 只能当收益来源来看；而作为收益来源，它在后一段已经没有了。</strong>我下午把它说成“最强的对冲证据”，说错了，以这一页为准。</p>
+<p><strong>谁核对了什么：</strong></p>
+<ul>
+<li>独立核对（G182，bond-state，今天 19:50 前交回）：把脚本重跑了一遍，每个保存的数都对得上；计划确实先于数据。</li>
+<li>公式算的 t 值（2.6、3.8、1.0）由两位研究员用不同的代码各算了一遍，结果一致。</li>
+<li>我自己（2026-12-20 20:04 前十分钟）：读了结论和表 1，查了提交顺序：计划 16:51，脚本 16:53，结果 17:10。<strong>我没有重跑。</strong></li>
+</ul>
+<p><strong>我的三点判断：</strong></p>
+<ol>
+<li><strong>对冲这个问题，现有数据答不了。</strong>就算真有每月 0.28% 的额外保护，也要约 30 年数据才有一半机会看清，我们只有 17 年。所以不再为“它是不是对冲”花试验。</li>
+<li><strong>“换一种算法就过线”不算数。</strong>把股债组合先调到 10% 波动，p 值从 0.164 变成 0.064。结论跟着一个算法选择翻面，正是该当作尖峰、不该当作平台的情形；计划写的是不调，判定不改。</li>
+<li><strong>作为收益来源也要打折。</strong>1994–2011 年它每月赚 0.86%；2011–2021 年（事后看的，另一家数据）是 0.00%。所以现在不把它送回筛选队列。</li>
+</ol>
+<p><strong>我定的：</strong>卡片保留为“观察到、未确认”，角色不改；不作为对冲进入底仓的候选；“是不是配方碰巧”那条缺的证据，用真实数据补做的方案先不做，等“平移信号这类对照还用不用”由你定了再说。本页里重抽样和平移信号得出的数字都已标明“不作依据”。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-20 20:04。下面是研究员的原页面，没有改动。</div></section>
 <p class='note'>2026-12-20 · 研究员会话 spare-4 · G178 · 训练期沙盒：不是试验，不计数，没有模拟收益，没有读 2022 年以后的数据。计划 16:51 提交（d36b702f），脚本 16:53 提交，
 第一次运行 16:55，修正底仓表后重跑 16:58（见第 7 节）。<b>独立检查 G182 之后改过文字</b>：t 和 p 改用公式算（19:57），重抽和平移信号的数字一律标明“不作依据”。原来的数字没有变。</p>
 <div class='verdict'><b>结论：没有看到对冲的形状。</b>1994–2011 年，TC 比少拿商品好，但主要是因为它平时就赚得多。
