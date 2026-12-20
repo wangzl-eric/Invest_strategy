@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G191 (researcher session spare-1) — the owner's research home page: principles, every card by stage, effort, threads, live on :8765; no card, ledger, gate or config changed
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4757,6 +4758,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-21 — RF-TEAM G191: the owner's research home page (researcher session spare-1)
+- The owner asked for one page they open themselves instead of asking: the principles, the pipeline, where the work goes, and one thread per topic, updating live.
+- Built as a live page on the research browser's server (`make home`, http://localhost:8765/). It reads `origin/main`, the signal ledger, the pool and two optional files of the lead on every request. The old browser pages keep their addresses.
+- A card's place follows from its records, and a held or done card always quotes its reason. The Chinese charter carries a hash of each English line, and a unit test fails when they differ.
+- The old command served all of `data/`, account reports included; the new server serves three folders of it.
+- No card, ledger row, gate or config changed; no trial, no look.
+- Files: `alpha_research/research_pack/home/`, `alpha_research/research/{methodology_zh,cards_zh,card_reasons_zh}.yaml`, `scripts/research.sh`, `Makefile`, `docs/guides/{research_home_page,research_pack}.md`, `CLAUDE.md`, `tests/unit/test_research_home.py`
+- Status: COMPLETE (waits for the lead: queue file, start at login, merge)
+
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
 - PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula

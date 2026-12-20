@@ -44,6 +44,9 @@ python -m alpha_research.research_pack sync <notebook.ipynb>      # cells tagged
 python -m alpha_research.research_pack rerun <spec>               # today's code/data; moved numbers → report.vN.md; a verdict flip is held for the owner
 python -m alpha_research.ideas fork <IDEA> --from <spec> --stage <stage>/<name> ...   # derived card + starter notebook
 python -m alpha_research.research_pack index                      # RESEARCH_INDEX.md + local research browser (data/research_browser/)
+python -m alpha_research.research_pack home serve                 # owner's home page, live on :8765 (make home): principles, cards by stage, effort, team, threads
+python -m alpha_research.research_pack home check                 # Chinese charter and card lines match their English; `home stamp <ID>` after re-translating
+#   new card: one Chinese line in research/cards_zh.yaml; lead's queue/notes files: `home queue|ask|note`. Guide: docs/guides/research_home_page.md
 make research                                                     # index + browser on :8765 + JupyterLab :8888, prints every link
 make lab                                                          # JupyterLab :8888 with the research-pack save hook
 

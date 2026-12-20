@@ -1,0 +1,103 @@
+# The research home page
+
+*2026-12-21, goal G191. Design: [`docs/plans/2026-12-20_research_home_page_plan.md`](../plans/2026-12-20_research_home_page_plan.md).*
+
+One local page where the owner sees the principles, every research card by stage, where the work goes, what the team is on
+and what waits for them. It is served live, in Chinese, on this machine only.
+
+```bash
+make home        # the home page and the research browser on http://localhost:8765/
+make research    # the same server, after rebuilding the browser, plus JupyterLab
+```
+
+| address | shows |
+|---|---|
+| `/` | the home page; an open page asks for changes every minute |
+| `/topic/IDEA-105` | one card's thread: its last report, then every record about it, newest first |
+| `/topic/IDEA-105/family` | the threads of all cards it grew from, or that grew from it, merged |
+| `/research_browser/index.html` | the research browser, at its old address |
+| `/repo/<path>` | a committed report page, read from `origin/main` |
+| `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`) |
+
+## What is live and what is not
+
+Each request reads the sources again. Nothing is built beforehand.
+
+| source | used for | as fresh as |
+|---|---|---|
+| git objects of `origin/main` (cards, EDAs, specs, pre-checks, themes, tracker, charter, merged PRs) | pipeline, PR chart, threads, principles | the last `git fetch`; the server fetches every 10 minutes |
+| `signal_ledger` and `strategy_pool`, opened read-only | trials, looks, the pool | now |
+| the lead's `queue.json`, `topic_notes.json`, `plan/current.json` | team, waiting on the owner, discussions, the weekly trial cap | when the lead last wrote them |
+
+The page reads commits, not the working tree, because the main checkout can be weeks behind and hold someone's
+uncommitted files. The last table of the page says which version of each source it read.
+
+## How a card is placed
+
+`alpha_research/research_pack/home/pipeline.py` holds the rules. The stage is the furthest one with a record: idea, EDA,
+pre-check, screen, adversarial review, formal review, pool. The list comes from the newest decision:
+
+| list | holds |
+|---|---|
+| in progress | a running goal names the card, or an EDA, spec or go from the last 14 days still leads somewhere |
+| queued | testable, nobody has started |
+| done | trial failed, closed, refused by the review, or closed at triage |
+| held | waits for data, an instrument or a decision, or is open and has not moved for 14 days |
+| method cards | used inside other work, never tested alone |
+
+Every held or done card shows its reason. The reason is quoted from a record. `card_reasons_zh.yaml` holds a Chinese line
+for it with the fingerprint of the record it sums up. When the record changes, the page drops the Chinese line and shows
+the record.
+
+The research-or-process split of merged PRs is in `home/effort.py`: first the title, then the files touched. The page
+prints the rule and lists what it could not classify. It counts PRs, not hours.
+
+## Files to keep up
+
+| when | do |
+|---|---|
+| a card is added | add its Chinese line to `alpha_research/research/cards_zh.yaml` (without one the page shows the slug) |
+| a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (without one the page shows the English) |
+| a line of `METHODOLOGY.md` changes | translate it in `methodology_zh.yaml`, then `python -m alpha_research.research_pack home stamp <ID>` |
+
+`python -m alpha_research.research_pack home check` fails when a charter id has no Chinese entry, when the English
+changed after its translation, or when a line names a card that does not exist. A unit test runs the same check in CI.
+`METHODOLOGY.md` is the authority.
+
+## The lead's two files
+
+They live in `~/.claude/research-lead/team/` (`RESEARCH_LEAD_DIR` moves the parent), outside the repo. The schema is
+`home/bridge.py`. A file that does not match it is reported on the page with the reason and is not half-read. No account
+data and nothing personal goes in either.
+
+```bash
+H="python -m alpha_research.research_pack home"
+$H queue G191 --who spare-1 --status running --kind tooling --line "研究主页" --pr 373 --card IDEA-105
+$H ask DX-170 --question "..." --default "五小时后按建议做" --link https://...
+$H ask DX-170 --drop                     # answered
+$H note IDEA-105 --who 主管 --text "..."  # append one discussion note to the card's thread
+$H check-bridge
+```
+
+```json
+{"schema_version": 1, "updated_at": "2026-12-21T09:00:00+08:00",
+ "goals": [{"id": "G191", "who": "spare-1", "status": "running", "line": "研究主页", "kind": "tooling", "pr": 373, "cards": []}],
+ "waiting_on_owner": [{"id": "DX-170", "question": "...", "since": "2026-12-21", "default": "...", "link": "https://..."}]}
+```
+
+`status` is `running`, `queued`, `review`, `blocked` or `done`; `kind` is `research`, `process`, `data` or `tooling`.
+
+In a thread, **记录** marks what a system left behind (ledger row, pre-check, merged PR) and **摘要** marks what a person
+or an agent wrote (an EDA's conclusion, a tracker entry, a discussion note). Chat and Notion are not scraped, so a
+discussion shows only once someone writes a note.
+
+## Safety
+
+The server listens on 127.0.0.1, answers only requests addressed to localhost, and has no write route. Of `data/` it serves
+`research_browser/`, `backtest_runs/` and `signal_runs/` only. The earlier `python -m http.server --directory data` served
+the whole folder, the account reports included.
+
+## Static copy
+
+`python -m alpha_research.research_pack home build [--out FILE]` writes one self-contained file, by default
+`研究主页.html` in the reports folder. It does not update, and its links to threads need the server.
