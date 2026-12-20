@@ -51,7 +51,7 @@ from alpha_research.factory.config import load_factory_config
 from alpha_research.factory.universe import require_current_universe
 from alpha_research.signals import trace
 from alpha_research.signals.bundle import bundle_for
-from alpha_research.signals.evaluate import evaluate
+from alpha_research.signals.evaluate import evaluate, require_traded_prices
 from alpha_research.signals.ledger import SignalLedger, recorded_pass_guard
 from alpha_research.signals.precheck import Precheck, require_clear
 from alpha_research.signals.registry import compute_scores
@@ -234,6 +234,8 @@ def screen(
         bundle = bundle_for(manifest, research_clock=research_clock, settings=settings)
     else:  # an injected bundle is still blind past the clock
         bundle = bundle.truncate(research_clock)
+    if record:  # G184: before a trial is spent
+        require_traded_prices(manifest, bundle)
     eval_frames: Dict[str, Any] = {}
     with trace.capture() as traced:
         scores = compute_scores(manifest, bundle)

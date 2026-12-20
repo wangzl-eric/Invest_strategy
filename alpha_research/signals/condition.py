@@ -72,12 +72,14 @@ from alpha_research.portfolio import combine as comb
 from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle, load_bundle
 from alpha_research.signals.evaluate import (
+    MissingData,
     daily_ic,
     forward_excess_returns,
     hac_mean_test,
     ic_summary,
     label_index,
     label_rf,
+    require_traded_prices,
     risk_free_daily,
 )
 from alpha_research.signals.ledger import SignalLedger
@@ -104,10 +106,6 @@ SIGNAL_METRICS = ("delta_ic",)
 BOOK_METRICS = ("crisis_month_mean", "sharpe")
 _ID_RE = re.compile(r"^cond_[a-z0-9_]+$")
 _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_]*$")
-
-
-class MissingData(ValueError):
-    """A declared input has no rows in the lake: the screen will not run on a gap."""
 
 
 class SpecNotCommitted(RuntimeError):
@@ -905,6 +903,8 @@ def condition(
         else:
             bundle = bundle.truncate(research_clock)
         _check_inputs(bundle, list(manifest.inputs) + list(spec.conditioner.inputs))
+        if record:
+            require_traded_prices(manifest, bundle)
         result = evaluate_signal(spec, manifest, bundle)
         horizon = manifest.primary_horizon
     else:

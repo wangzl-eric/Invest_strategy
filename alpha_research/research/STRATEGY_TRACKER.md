@@ -4849,6 +4849,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   inverse product needs a `friction` entry (daily_reset, fee, financing, spread_bps) or the spec is refused. 27 CME
   roots and 8 lake ETFs outside the core pool become usable; single stocks, crypto ETFs and other leveraged funds are
   permitted with no data. ZQ and SDA stay signal inputs (DX40).
+- After the second check G187: a recorded screen or condition refuses, before the ledger write, when a traded instrument
+  has no prices (UVXY ran as a book of the other names before). Every product row states its leverage. The charter's
+  GL-18 says what the code now does.
 - Not wired: no engine charges the declared friction yet; the screen and the review cannot read VIX product prices or non-US bond contracts yet.
 - Files: `core/universe.py`, `alpha_research/factory/{config,universe,friction}.py`,
   `config/universe/signed_off_products.yaml`, `factory_config.yaml` (`universe_rules` block
