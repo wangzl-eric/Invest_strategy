@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — a complete rule to confirm a hedge (shape, cost cap, book check): it stops fake hedges and our own ideas too; recommended not to adopt; proposal, no trial
+# 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
 # 2026-12-20: RF-TEAM G179 (researcher session rf-team-g162-credit-hedge) — literature review: does synthetic data have a substantive use? no for finding alpha, yes for checking methods; keep DX155 with two clarifications (owner decides); no data, no trial
 # 2026-12-20: RF-TEAM G174 (researcher session spare-4) — where a hedge idea can be confirmed: blind-window inventory, power by window length, options for the owner; no trial
 # 2026-12-20: RF-TEAM G172 (researcher session rf-team-g162-credit-hedge) — the 1970-1992 plan discloses what nine studies read of those years after the freeze; not run
@@ -4751,20 +4751,24 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
-### 2026-12-20 — RF-TEAM G176: can a hedge ("risk role") card be confirmed? A full rule, its fake-hedge and power tables (researcher session rf-team-g162-credit-hedge)
-- What: a proposal for the owner. Three steps, all needed: (1) the slope on the 60/40 in its down weeks is below zero;
-  (2) the cost beyond holding less of the 60/40 is under 2% a year at 10% volatility, at 90% confidence; (3) in the base book it
-  beats "just hold less stock" of the same beta on max drawdown and Calmar, in 70% of resampled paths.
-- Result (simulation, 2,000 histories per cell, 2026-12-20 16:16): at 4.75 / 10 / 20 years IDEA-105 passes 1.2 / 2.2 / 3.2%
-  (today's rule 5.6 / 10.1 / 17.3%, G174), IDEA-103 1.6 / 0.9 / 1.2%, IDEA-100 0%. Every fake passes at most 3.9%. The full rule
-  has less power than today's. Today's rule passes a plain short-stock position 99.9% of the time.
-- Why: what separates a hedge from holding less stock is mean return (decades to see) or convexity (years to see), and
-  none of the three cards has convexity. Showing a cost under 2% takes about 113 years for 80% power.
-- Recommended: no "hedge confirmed" label; every hedge card is first compared with holding less stock at the same beta, on the
-  train period. The owner decides. No trial, spec, gate or config change; nothing read from 2022 on or from 1970-1992.
-- Files: `docs/plans/2026-12-20_risk_role_confirmation_rule.md`, `.png`, `_chart.py`, `_sim.py`, `_sim.json`
-  (script committed f53907d6 before its first run; first output committed as it came out, 5067f7cd; no change since).
+### 2026-12-20 — RF-TEAM G176: no "hedge confirmed" label; compare a hedge card with holding less stock (researcher session rf-team-g162-credit-hedge)
+- What: a proposal for the owner, rewritten the same evening after DX155 / DX156 and the independent check (G182, PR #362, hold on
+  the text). The recommendation is unchanged; it now rests on real data with errors by formula.
+- Real data (1994-03..2011-05, recomputed 2026-12-20): a short of the 60/40 at 10% volatility gains 2.30% a month in its 82 down months
+  (t 8.1) and loses 0.45% a month overall (t -2.1). So "pays in down months" cannot tell a hedge from a short.
+- IDEA-105's TC beats bills (+1.42%, t 3.8) and LO at its own beta (+1.66%, t 2.6) in those months (G178); the extra in down months is
+  0.28% (t 1.0), no hedge shape seen. 2011-2021 (post hoc): -0.03% against bills, -0.49% (t -1.1) against LO. Beating the comparison
+  removes one fake and confirms nothing. IDEA-103 and IDEA-100 show no such shape either (t -1.4, t -0.5).
+- "Does not beat holding less" is defined on real training data: in any vendor's window, max drawdown or Calmar not better than the
+  same book with stock at the same beta; means with formula t and sub-periods are shown beside it, with no line.
+- NOT RUN: that exact comparison (stock at the same beta, inside the book). The page holds the plan for IDEA-105 as a proposal.
+- Reconciled with G178: against cash the size of a short does not matter (t 8.1 at 0.16 and at 1.07); against LO it does (t 0.2, t 3.0).
+- Simulated, not a basis for any decision: the first version's three-step rule and its pass rates, kept in the page's appendix and in
+  `_sim.json` (script f53907d6 before its run, output 5067f7cd, neither changed since).
+- Files: `docs/plans/2026-12-20_risk_role_confirmation_rule.md`, `.png`, `_chart.py`, `_real.py`, `_real.json`, `_sim.py`, `_sim.json`.
+  No trial, spec, gate or config change; nothing read from 2022 on or from 1970-1992.
 - Status: [COMPLETE — proposal, waits for the owner]
+
 ### 2026-12-20 — RF-TEAM G179: does synthetic data have a substantive use? Literature review (researcher session rf-team-g162-credit-hedge)
 - Why: the owner asked for the literature after DX155 (no made-up markets, no resampling for new decisions). Reading only: no data run, no simulation, no trial.
 - Finding alpha or choosing rule parameters on synthetic data: no support. Where real out-of-sample results exist (579 assets, Koshiyama et al.), it ties with blocks of real
