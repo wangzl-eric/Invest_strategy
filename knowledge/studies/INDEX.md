@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
-| [EDA: IDEA-108, the VIX-futures term premium against the same-beta ES hold](2026-12-21_eda_vix-term-premium/) | 2026-12-21 | active | 2025-09-30 | [eda_plan.md](2026-12-21_eda_vix-term-premium/eda_plan.md) | [IDEA-108](../reports/IDEAS.md#idea-108) |
+| [EDA: IDEA-108, the VIX-futures term premium against the same-beta ES hold](2026-12-21_eda_vix-term-premium/) | 2026-12-21 | complete | 2025-09-30 | [vix_term_premium_eda.html](2026-12-21_eda_vix-term-premium/vix_term_premium_eda.html) | [IDEA-108](../reports/IDEAS.md#idea-108) |
 | [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
 | [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | complete | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
@@ -101,11 +101,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-108, the VIX-futures term premium against the same-beta ES hold
 
-`2026-12-21_eda_vix-term-premium` · active · data to 2025-09-30
+`2026-12-21_eda_vix-term-premium` · complete · data to 2025-09-30
 
 - **Question**: Does a short constant-30-day VIX futures position earn more than an ES position with the same market exposure, and how large is its failure at a size the 10% drawdown line allows (2018-02-05, 2020-03)?
-- **Verdict**: —
-- **Next step**: plan committed 2026-12-21 before any data run (G227); run the checks, then the looks, then the one Chinese HTML page
+- **Verdict**: close recommended: hedgers long (92% of training weeks) and contango (84% of sessions) hold, but the residual after the same-beta ES hold is -1.72% a month (P7-1 t -1.27, 102 months), negative under every hedge window, tenor and SVXY; 2018-02 and 2020-03 break the 10% line at w* 0.10, and the surviving weight loses 1.27% a year
+- **Next step**: EDA run 2026-12-21 (G227); lead decision pending (DX54); proposed derived card: long VIX futures as the cheaper equity-beta reducer (role risk, family defensive_vol), tested on its own windows
 
 | Input | From | Check |
 |---|---|---|

@@ -1,0 +1,77 @@
+{
+ "book": "IDEA-108 short 30-day VIX futures sleeve (10% of the book)",
+ "weight": 0.1,
+ "stretches": [
+  {
+   "peak": "2018-01-11",
+   "trough": "2020-03-18",
+   "regained": "2023-01-10",
+   "depth_pct_of_book": -18.62,
+   "days_to_trough": 797,
+   "window": [
+    "2020-02-10",
+    "2020-04-01"
+   ],
+   "window_loss_pct_of_book": -13.96,
+   "worst_session": "2020-03-16",
+   "worst_session_pct_of_book": -3.49,
+   "vix_at_peak": 9.9,
+   "vix_max_in_window": 82.7,
+   "basis_at_peak": 0.156,
+   "low_vol_21_before_peak": true,
+   "page": "data/event_studies/idea108/idea108_2020-02-10_2020-04-01.html"
+  },
+  {
+   "peak": "2024-07-12",
+   "trough": "2025-04-08",
+   "regained": "not yet",
+   "depth_pct_of_book": -11.24,
+   "days_to_trough": 270,
+   "window": [
+    "2025-03-02",
+    "2025-04-22"
+   ],
+   "window_loss_pct_of_book": -6.14,
+   "worst_session": "2025-04-03",
+   "worst_session_pct_of_book": -2.63,
+   "vix_at_peak": 12.5,
+   "vix_max_in_window": 52.3,
+   "basis_at_peak": 0.098,
+   "low_vol_21_before_peak": true,
+   "page": "data/event_studies/idea108/idea108_2025-03-02_2025-04-22.html"
+  },
+  {
+   "peak": "2015-08-10",
+   "trough": "2016-02-11",
+   "regained": "2016-08-08",
+   "depth_pct_of_book": -9.14,
+   "days_to_trough": 185,
+   "window": [
+    "2015-08-03",
+    "2015-09-23"
+   ],
+   "window_loss_pct_of_book": -5.15,
+   "worst_session": "2015-08-24",
+   "worst_session_pct_of_book": -2.57,
+   "vix_at_peak": 12.2,
+   "vix_max_in_window": 40.7,
+   "basis_at_peak": 0.19,
+   "low_vol_21_before_peak": true,
+   "page": "data/event_studies/idea108/idea108_2015-08-03_2015-09-23.html"
+  }
+ ],
+ "extra": [
+  {
+   "of": "stretch 1, first leg (E1)",
+   "window": [
+    "2018-01-25",
+    "2018-02-23"
+   ],
+   "window_loss_pct_of_book": -8.21,
+   "worst_session": "2018-02-05",
+   "worst_session_pct_of_book": -9.97,
+   "vix_max_in_window": 37.3,
+   "page": "data/event_studies/idea108/idea108_2018-01-25_2018-02-23.html"
+  }
+ ]
+}
