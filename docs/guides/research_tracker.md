@@ -29,8 +29,9 @@ python -m alpha_research.research_tracker new G220 --session bond-state --title 
   (or "discussion only"), and a `- Status: IN PROGRESS | COMPLETE | BLOCKED` line.
 - Add more entries to the same file, for example a later fix on the same branch. Never edit another PR's file. A later
   PR that adds to an older entry writes its own file.
-- An optional front matter, `---\nsection: <topic>\n---`, names the topic. The old file's `##` sections became
-  accidental over time (most 2026-12 entries sat under "Futures premia"), so the view is by date, not by section.
+- An optional front matter, `---\nsection: <topic>\n---`, names the topic. The old file's `##` sections stopped
+  being reliable (of its 35 entries of 2026-12-20 and 21, 26 sit under "Base book of documented premia", including
+  checks of unrelated PRs), so the view is by date, not by section.
 - The old rule of a dated comment (`# YYYY-MM-DD: ...`) on line 2 of every edited file under `alpha_research/research/`
   is dropped. It put every PR on the first lines of shared files. The entry file and the git log carry the date.
 
