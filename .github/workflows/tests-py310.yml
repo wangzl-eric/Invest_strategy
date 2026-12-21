@@ -6,9 +6,6 @@
 name: tests (python 3.10)
 
 on:
-  # TEMPORARY (G219): proves requirements-py310.txt installs and passes on 3.10; removed before the PR is ready.
-  pull_request:
-    branches: [main]
   push:
     branches: [main]
   schedule:
