@@ -324,6 +324,7 @@ def test_prs_an_old_tooling_pr_is_not_a_research_pr():
         ("alpha_research/research/pool/sector_rotation_v1/manifest.yaml", True),
         ("alpha_research/research/strategies/x/proposal.md", True),
         ("alpha_research/research/STRATEGY_TRACKER.md", False),
+        ("alpha_research/research/tracker/2026-12-21_G220_rf-team-g220-x.md", False),
         ("alpha_research/signals/library/oil.py", False),
         ("knowledge/reports/IDEAS.md.bak", False),
     ],
@@ -913,6 +914,7 @@ def planted(monkeypatch):
         "prs": ([], ""),
         "pack": (0, "OK   carry_ts: f2dd\n", ""),
         "checkouts": ([checkout()], ""),
+        "tracker": [],
     }
     monkeypatch.setattr(sources, "read_ledger", lambda: state["ledger"])
     monkeypatch.setattr(sources, "read_cards", lambda: state["cards"])
@@ -921,13 +923,14 @@ def planted(monkeypatch):
     monkeypatch.setattr(sources, "read_open_prs", lambda: state["prs"])
     monkeypatch.setattr(sources, "run_research_pack_check", lambda: state["pack"])
     monkeypatch.setattr(sources, "read_checkouts", lambda: state["checkouts"])
+    monkeypatch.setattr(sources, "read_tracker_problems", lambda: state["tracker"])
     return state
 
 
 def test_command_green(planted, capsys):
     assert main(["--notion-experiments", "4"]) == 0
     out = capsys.readouterr().out
-    assert "GREEN — 7 passed" in out and "FAIL" not in out and "NOT RUN" not in out
+    assert "GREEN — 8 passed" in out and "FAIL" not in out and "NOT RUN" not in out
     assert [ln[9:11].strip() for ln in out.splitlines() if ln.startswith("PASS")] == [
         "1",
         "2",
@@ -936,6 +939,7 @@ def test_command_green(planted, capsys):
         "4b",
         "5",
         "6",
+        "7",
     ]
 
 
@@ -945,15 +949,15 @@ def test_command_red_names_the_failed_check(planted, capsys):
     out = capsys.readouterr().out
     assert "FAIL     1   cards agree with the ledger" in out
     assert "card IDEA-051 is `unvalidated`" in out
-    assert "RED — 1 failed, 6 passed" in out
+    assert "RED — 1 failed, 7 passed" in out
 
 
 def test_command_without_the_notion_count_is_not_green(planted, capsys):
     assert main([]) == 2
     out = capsys.readouterr().out
-    assert "NOT RUN  4b" in out and "INCOMPLETE — 1 not run, 6 passed" in out
+    assert "NOT RUN  4b" in out and "INCOMPLETE — 1 not run, 7 passed" in out
     assert main(["--allow-not-run"]) == 0
-    assert "GREEN — 1 not run, 6 passed" in capsys.readouterr().out
+    assert "GREEN — 1 not run, 7 passed" in capsys.readouterr().out
 
 
 def test_command_a_failure_beats_allow_not_run(planted):
@@ -992,3 +996,43 @@ def test_command_a_crashed_check_is_red_and_the_others_still_run(
     out = capsys.readouterr().out
     assert "FAIL     1 " in out and "the check crashed: RuntimeError" in out
     assert "PASS     6 " in out
+
+
+# ---------------------------------------------------------------------------
+# 7 — the research tracker (G220)
+# ---------------------------------------------------------------------------
+
+
+def test_tracker_green_when_nothing_edits_the_history():
+    prs = [pr(5, 3, files=["alpha_research/research/tracker/2026-12-21_G1_x.md"])]
+    result = checks.check_tracker([], prs)
+    assert result.status == PASS
+    assert (
+        result.summary
+        == "0 problem(s) in the checkout; 0 open PR(s) edit the frozen history"
+    )
+
+
+def test_tracker_names_each_open_pr_that_edits_the_history():
+    files = ["alpha_research/research/STRATEGY_TRACKER.md"]
+    result = checks.check_tracker([], [pr(9, 3, files=files), pr(4, 3, files=files)])
+    assert result.status == FAIL
+    assert [p.split(" ", 1)[0] for p in result.problems] == ["#4", "#9"]
+    assert "migrate-branch" in result.problems[0]
+
+
+def test_tracker_local_problems_are_red_and_unread_prs_are_a_note():
+    result = checks.check_tracker(["STRATEGY_TRACKER.md changed"], None, "gh missing")
+    assert result.status == FAIL and result.problems == ["STRATEGY_TRACKER.md changed"]
+    assert result.notes == ["open PRs not read: gh missing"]
+
+
+def test_command_red_when_an_open_pr_edits_the_history(planted, capsys):
+    planted["prs"] = (
+        [pr(7, 3, files=["alpha_research/research/STRATEGY_TRACKER.md"])],
+        "",
+    )
+    assert main(["--notion-experiments", "4"]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL     7   the tracker: history frozen, no open PR edits it" in out
+    assert "#7 " in out and "PASS     2 " in out

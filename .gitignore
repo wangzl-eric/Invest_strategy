@@ -118,6 +118,7 @@ node_modules/
 data/signal_runs/
 .ipynb_checkpoints/
 data/research_browser/
+data/research_tracker/
 
 # UP-8 planted-signal harness: simulated runs (never research results)
 data/planted_runs/

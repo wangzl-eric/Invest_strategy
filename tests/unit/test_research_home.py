@@ -340,6 +340,11 @@ def test_the_trial_cap_is_shown_only_for_this_week(home):
             ["alpha_research/research/STRATEGY_TRACKER.md"],
             "unclassified",
         ),
+        (
+            "a tidy title",
+            ["alpha_research/research/tracker/2026-12-21_G220_rf-team-g220-x.md"],
+            "unclassified",
+        ),
     ],
 )
 def test_pr_kinds(title, files, kind):

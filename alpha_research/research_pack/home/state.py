@@ -131,7 +131,7 @@ class Home:
         want = pipeline.needed(paths) + [
             charter.CHARTER,
             charter.REPORTING,
-            threads.TRACKER,
+            *threads.tracker_paths(paths),
             threads.MODELS,
             *OURS,
         ]
@@ -415,10 +415,10 @@ class Home:
                 pre[s.folder] = json.loads(f.get(f"{s.folder}/precheck.json", "{}"))
             except ValueError:
                 pre[s.folder] = {}
-        tracker = threads.tracker_entries(f.get(threads.TRACKER, ""))
+        tracker = threads.tracker_entries(f)
         texts = [("卡片", pipeline.cards(f[pipeline.IDEAS])[card][1])]
         texts += [("探索分析", f.get(f"{e.folder}/eda.md", "")) for e in row.edas]
-        texts += [("研究日志", h + b) for _, h, b in tracker if threads.names(card, h)]
+        texts += [("研究日志", h + b) for _, h, b, _ in tracker if threads.names(card, h)]
         models = yaml.safe_load(f.get(threads.MODELS, "")) or []
         family = threads.families(pipeline.cards(f[pipeline.IDEAS]), models)
         by_id = {r.id: r for r in v.rows}

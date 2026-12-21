@@ -1,7 +1,7 @@
 """Loader for ``alpha_research/research/factory/factory_config.yaml`` (WP-0.3).
 
 The YAML is the single source of truth for every gate, threshold and limit
-(owner-only edits, each with a STRATEGY_TRACKER entry). The review pipeline reads
+(owner-only edits, each with a research tracker entry). The review pipeline reads
 its candidate->paper gates, kill thresholds and iteration cap from here; a
 strategy manifest may TIGHTEN a gate but never loosen it (``effective_gates``).
 """

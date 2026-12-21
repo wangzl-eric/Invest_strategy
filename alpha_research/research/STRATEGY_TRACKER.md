@@ -1,4 +1,11 @@
 # Strategy Tracker
+
+> **Frozen on 2026-12-21 (G220, owner decision DX172). Never edit this file again**: a unit test pins its hash, so
+> the PR check fails on any change. Each PR now writes its own entry file under `alpha_research/research/tracker/`
+> (`python -m alpha_research.research_tracker new <ITEM> --session <who> --title "..."`), so no two PRs edit the same
+> tracker file. One chronological view of this file and the entry files: `make tracker`, or
+> `python -m alpha_research.research_tracker show`. Guide: `docs/guides/research_tracker.md`.
+
 # 2026-12-21: RF-TEAM G213 (researcher session spare-4) — the research home page redrawn as a control panel; numbers unchanged
 # 2026-12-21: RF-TEAM G195 (researcher session spare-4) — independent check of PR #376 (DX165, the gate before a trial is an economic judgement): nothing else loosened, recorded state identical; hold on two small points; no trial
 # 2026-12-21: RF-TEAM G193 (researcher session rf-team-g160-bond-state) — the gate before a trial is qualitative (DX165): pre-check item 4 is the economic case, the computed pass chance is retired; no recorded hash or verdict moved; no trial

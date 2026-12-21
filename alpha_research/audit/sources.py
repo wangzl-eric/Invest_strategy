@@ -28,6 +28,7 @@ from alpha_research.audit.checks import (
     ScreenLine,
     SpecFile,
 )
+from alpha_research.research_tracker import entries as tracker_entries
 from core.paths import repo_root, shared_root
 
 REMOTE, MAIN_BRANCH = "origin", "main"
@@ -253,6 +254,11 @@ def read_open_prs(run: Run = subprocess.run) -> Tuple[Optional[List[OpenPR]], st
             )
         )
     return prs, ""
+
+
+def read_tracker_problems() -> List[str]:
+    """``research_tracker check`` of the audited checkout (G220): the frozen history and the entry files."""
+    return tracker_entries.check(repo_root())
 
 
 def run_research_pack_check(

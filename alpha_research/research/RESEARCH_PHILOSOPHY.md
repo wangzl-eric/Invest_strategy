@@ -16,7 +16,8 @@
 > this platform — synthesized from `next_gen_investment_plan.md` (the brief),
 > `EXECUTION_PLAN.md` (locked decisions D1–D8), the 2026-03 PM review cycle, and the
 > lessons earned from seven reviewed strategy proposals (4 rejected). Operative docs:
-> `docs/guides/strategy_pool_workflow.md` (how), `STRATEGY_TRACKER.md` (history).
+> `docs/guides/strategy_pool_workflow.md` (how), the research tracker (history: `make tracker`; one entry
+> file per PR under `tracker/`, the old `STRATEGY_TRACKER.md` frozen on 2026-12-21, G220).
 > Update this file when a principle changes — and log why in the tracker.
 
 ---
@@ -36,13 +37,13 @@ specs.
 | **The numbers** (tunables) | *Every threshold, limit, weight, gate value* | `alpha_research/research/factory/factory_config.yaml` |
 | **The commands** (hands-on) | *How to actually run manifest → review → pool* | `docs/guides/strategy_pool_workflow.md` |
 | **The build plan** | *Locked decisions D1–D8, work packages, phase gates* | `EXECUTION_PLAN.md` |
-| **The history** | *What was decided/changed and why, dated* | `alpha_research/research/STRATEGY_TRACKER.md` |
+| **The history** | *What was decided/changed and why, dated* | `alpha_research/research/tracker/` (one entry file per PR, since 2026-12-21) + the frozen `STRATEGY_TRACKER.md`; one view: `make tracker` (`docs/guides/research_tracker.md`) |
 | **The origin brief** *(historical)* | *The original goal statement* | `next_gen_investment_plan.md` |
 
 **Precedence when documents disagree:** numbers → `factory_config.yaml` wins (fix the
 prose); locked decisions → `EXECUTION_PLAN.md` (D1–D8) wins; everything else →
 **this file** wins. Any change to a principle, gate, or tunable requires a
-`STRATEGY_TRACKER.md` entry.
+tracker entry (an entry file under `alpha_research/research/tracker/`).
 
 *Superseded docs are archived under `docs/archive/` with tombstones — they are history,
 not live specs: `QUANT_PLATFORM_VISION.md` (Mar-2026 platform essay) and

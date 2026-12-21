@@ -6,7 +6,9 @@
 > lessons from rejected strategies), read with [`EXECUTION_PLAN.md`](../../EXECUTION_PLAN.md) v2
 > (§3.5 research flow, decisions). Workflow mechanics:
 > [`docs/guides/strategy_pool_workflow.md`](../../docs/guides/strategy_pool_workflow.md).
-> History: [`STRATEGY_TRACKER.md`](./STRATEGY_TRACKER.md).
+> History: one entry file per PR under [`tracker/`](./tracker/), and [`STRATEGY_TRACKER.md`](./STRATEGY_TRACKER.md),
+> frozen on 2026-12-21 (G220). One chronological view: `make tracker`
+> ([guide](../../docs/guides/research_tracker.md)).
 
 ## Research flow
 
@@ -30,7 +32,8 @@ manifests may tighten gates, never loosen them. Do not restate the numbers elsew
 alpha_research/research/
   README.md                     # This file
   RESEARCH_PHILOSOPHY.md        # Methodology and lessons
-  STRATEGY_TRACKER.md           # Research history (append one entry per session)
+  STRATEGY_TRACKER.md           # Research history to 2026-12-21, frozen (G220; hash pinned)
+  tracker/                      # Research history since: one entry file per PR (<date>_<item>_<branch>.md)
   external_ideas.md             # Academic papers, Kaggle insights
   pm_review.md                  # Legacy PM verdicts
   factory/

@@ -16,6 +16,7 @@ The checks (rules in ``checks.py``):
     4b  the ledger and Notion Experiments agree on the count (the count is an input)
     5   ``research_pack check --all`` passes
     6   the main checkout is not behind origin/main
+    7   the research tracker: frozen history unchanged, entry files well formed, no open PR edits the history
 
 Exit code: 0 green · 1 at least one check failed · 2 nothing failed but a check could not run.
 
@@ -72,8 +73,10 @@ def run_audit(
         todo["4a"] = lambda: checks.check_index(rows, sources.read_index_ids())
         todo["4b"] = lambda: checks.check_notion_count(rows, notion_experiments)
 
+    read_prs = functools.lru_cache(maxsize=None)(sources.read_open_prs)
+
     def open_prs() -> CheckResult:
-        prs, reason = sources.read_open_prs()
+        prs, reason = read_prs()
         if prs is None:
             return checks.not_run("2", reason)
         return checks.check_open_prs(prs, now)
@@ -85,6 +88,9 @@ def run_audit(
     todo["2"] = open_prs
     todo["5"] = lambda: checks.check_research_pack(*sources.run_research_pack_check())
     todo["6"] = not_behind
+    todo["7"] = lambda: checks.check_tracker(
+        sources.read_tracker_problems(), *read_prs()
+    )
     return [_safely(check_id, todo[check_id]) for check_id in TITLES]
 
 
