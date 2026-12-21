@@ -4844,6 +4844,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   (OP-1, OP-3, OP-7, OP-8, OP-9, FC-1, LB-2, R5; SE-2 and NO-1 by the lead's decision on Q6 and Q7). The rule on opening finished pages, which went outside the repo, is in
   LB-2 with the research index refresh. W097 waits for the owner (Q5), not dropped. New owner question Q8 (sandbox curves). R4's case: 59 pages, templates not counted.
   To stay under 2,010 words the "Not in this file" section was folded into the preamble and OP-2, OP-4, SR-1 were shortened: 2,002 words. The lead's dated line added to his box, at his request.
+  2026-12-21 09:05 (lead): DX167 (owner: every owner page is HTML, also one with no chart) merged into OP-2 as one sentence, no new line; mapping row W117; length check green.
 - Status: [IN PROGRESS] (waits for the owner's reading)
 
 ### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)

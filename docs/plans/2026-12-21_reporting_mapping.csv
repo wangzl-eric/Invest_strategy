@@ -115,3 +115,4 @@ W113,"Each result, or each run, gets its own email.",superseded,"DX13, DX18, DX1
 W114,"No account data, credentials, compliance list, local paths or sell-side text in a repo file or a report.",in force,no decision row,line,NO-1,,
 W115,Which ETFs a holding rule binds is never marked on a page; counts only.,contradicted,DX69,dropped,its reason is gone,the list no longer constrains research (DX144); the list itself stays private (NO-1),
 W116,"A file in the public repo says nothing personal about the owner and refers to a decision by its id, not by the owner's words.",in force,goal G194,line,NO-1,"the lead's decision, 2026-12-21: scoped to report pages; a data sign-off still records the owner's exact words",
+W117,"Every page for the owner is an HTML page, also one with no chart (decision and check pages); Markdown stays in the repo as the record.",in force,"DX167 (owner, 2026-12-21)",line,OP-2,,
