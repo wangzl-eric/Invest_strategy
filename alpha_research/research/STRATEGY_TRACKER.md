@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G210 (researcher session rf-team-g160-bond-state) — independent check of PR #391 (G209, pit.py lags): code clear, re-ingest the 12 series and sign off before the merge; verify_fred already broken on main by G168's unregistered OECD lags
 # 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner), cleared at 7fffaf73; no trial
 # 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
 # 2026-12-20: RF-TEAM G185 (researcher session rf-team-g162-credit-hedge) — a book at 10% volatility breaks a 10% drawdown line every three to nine years; what the line should do, and lines for an overlay; saved series only, no config change, no trial
@@ -4835,6 +4836,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   day's volatility, as the prior's 0.04 is. The 0.0217 beside it is a rank correlation and is not comparable. 39% and 0.1% stand. The page builders now keep the lead's box.
 - Status: [COMPLETE; waits for the owner's answers]
 
+
+### 2026-12-21 — RF-TEAM G210: independent check of PR #391, pit.py lags set to the measured values (researcher session rf-team-g160-bond-state)
+- The 12 changed lags equal G207's measured values (recomputed from its observation file); nothing else in the table moved; UMCSENT and the regional surveys untouched; pit.py merges cleanly with #389.
+- Tests: 26 of 47 in test_pit.py and test_fred_lake.py fail under main's pit.py, all pass under #391's; full unit suite 3,418 passed, exit 0. The shutdown test is true (CPI 2013-09 first published 2013-10-30, shown 2013-10-27).
+- Readers: research.load, the signal bundles (screens, conditions, fail tests), the review, the EDA helpers and the event study read the lake's stored value_available_at; only get_data applies pit.py at read time, and no research code calls it. So #391 alone changes no run until the 12 series are re-ingested.
+- verify_fred is already broken on main: it stops on the 15 OECD series G168 ingested 2026-12-18 with no registered lag, and it checks only the last manifest's series, so its L4 cannot see the 12. Read-only L4 on a copy of the lake: 0 mismatches under main's pit.py, 12 under #391's.
+- Recommended order: re-ingest the 12 series from #391's code, verify, sign off (lead under DX44 at WARN, else the owner), ledger events in #391, then merge. No recorded run, verdict, spec hash, pre-check or pack fingerprint changes.
+- Files: docs/plans/2026-12-21_g210_check_g209.md, docs/plans/2026-12-21_g210_check/l4_readonly.py. Nothing in #391 edited; no lake, ledger or report written.
+- Status: COMPLETE (code clear; merge order held for the re-ingest)
 
 ### 2026-12-21 — RF-TEAM G204: independent check of PR #366, the base book without tiers and the overlay lines (researcher session rf-team-g160-bond-state)
 - Lead goal G204, head 42b1f038. Recomputed with my own code from saved study results, saved run folders and the committed config. No backtest, look or trial, nothing simulated, no daily pysystemtrade data, no reserved window.
