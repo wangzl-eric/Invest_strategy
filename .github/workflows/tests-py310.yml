@@ -1,6 +1,8 @@
 # G217 (2026-12-21): the unit suite on Python 3.10, the fallback env (Anaconda, requirements.txt), off the PR path: on
 # every push to main and nightly at 02:00 Singapore time, so a break on 3.10 is seen within a day. PRs run 3.12
-# (tests.yml). A red run opens the ci-main-red issue (see the alert job); the next green run closes it.
+# (tests.yml). It stays after the switch to 3.12 as default (G219, DX171) because the old Anaconda env is the fallback
+# until the owner deletes it (docs/guides/python_env.md, row 12); delete this file with that env.
+# A red run opens the ci-main-red issue (see the alert job); the next green run closes it.
 name: tests (python 3.10)
 
 on:

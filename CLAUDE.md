@@ -10,7 +10,7 @@ IBKR Portfolio Analytics & Quantitative Research Platform — a full-stack quant
 
 ```bash
 # Environment
-conda activate ibkr-analytics          # Python 3.10
+conda activate ibkr-analytics          # Python 3.12 (Miniforge, arm64); fallback: the Anaconda 3.10 env, docs/guides/python_env.md
 export PYTHONPATH=.                     # Required before running anything
 
 # Tests

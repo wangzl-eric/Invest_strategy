@@ -366,7 +366,7 @@ def granularity_markdown(report: Dict[str, object]) -> str:
         ),
     ]
     levels = report["levels"]
-    head = "| Metric | " + " | ".join(f"${float(k)/1000:.0f}k" for k in levels) + " |"
+    head = "| Metric | " + " | ".join(f"${float(k) / 1000:.0f}k" for k in levels) + " |"
     sep = "|---|" + "---:|" * len(levels)
     lines = [head, sep]
     for label, key, fmt in rows:

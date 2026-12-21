@@ -265,7 +265,7 @@ class ResearchDB:
             SELECT
                 date,
                 close,
-                STDDEV(ret) OVER (ORDER BY date ROWS BETWEEN {window-1} PRECEDING AND CURRENT ROW) * SQRT(252) as volatility
+                STDDEV(ret) OVER (ORDER BY date ROWS BETWEEN {window - 1} PRECEDING AND CURRENT ROW) * SQRT(252) as volatility
             FROM returns
             ORDER BY date
         """

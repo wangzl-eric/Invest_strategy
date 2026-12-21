@@ -119,7 +119,7 @@ async def main() -> int:
         report(
             "quote SPY (cancelled after)",
             has,
-            f"market_data_type {q['market_data_type']}, fields {[k for k in ('bid','ask','last','close') if q[k] is not None]}",
+            f"market_data_type {q['market_data_type']}, fields {[k for k in ('bid', 'ask', 'last', 'close') if q[k] is not None]}",
         )
 
     async def hist():

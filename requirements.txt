@@ -1,3 +1,5 @@
+# Pins of the fallback env (Python 3.10), of its CI job (tests-py310.yml) and of the Dockerfiles (3.11).
+# The default env (Python 3.12, DX59/DX171) is built from infrastructure/python-env/; its CI pins are ci-requirements.txt there.
 # Backend dependencies
 fastapi==0.104.1
 uvicorn[standard]==0.24.0

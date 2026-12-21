@@ -1,3 +1,4 @@
+# 2026-12-21: G219 - spacing inside f-string expressions only (flake8 on Python 3.12 reads them); the syntax tree is unchanged.
 # 2026-06-14: PRELIMINARY local-data diagnostic for vol_conditioned_reversal.
 # NOT the canonical review path. It bypasses python -m alpha_research.review (which
 # needs FRED VIXCLS + the ~1999 backfill, both network) and runs the engine + stats
@@ -121,7 +122,7 @@ def main():
     log("")
     log(
         f"- Sample: {px.index.min().date()} -> {px.index.max().date()} "
-        f"({len(px)} trading days, ~{len(px)/ANN:.1f}y)"
+        f"({len(px)} trading days, ~{len(px) / ANN:.1f}y)"
     )
     log(
         f"- VIX source: LOCAL ^VIX close (stale to {vix.index.max().date()}); "
@@ -192,20 +193,20 @@ def main():
     log(f"| Net Sharpe (1x cost) | **{sh_full:.3f}** |")
     log(
         f"| Net Sharpe (2x cost) — K1 | **{sweep[2]['sharpe_ratio']:.3f}** "
-        f"({'PASS >0' if sweep[2]['sharpe_ratio']>0 else 'FAIL <=0'}) |"
+        f"({'PASS >0' if sweep[2]['sharpe_ratio'] > 0 else 'FAIL <=0'}) |"
     )
     log(
         f"| Net Sharpe (3x cost) — K11 | {sweep[3]['sharpe_ratio']:.3f} "
-        f"({'PASS' if sweep[3]['sharpe_ratio']>0 else 'FAIL'}) |"
+        f"({'PASS' if sweep[3]['sharpe_ratio'] > 0 else 'FAIL'}) |"
     )
-    log(f"| Ann. return (net, 1x) | {res.metrics['annualized_return']*100:.2f}% |")
-    log(f"| Ann. vol | {res.metrics['volatility']*100:.2f}% |")
-    log(f"| Max drawdown | {res.metrics['max_drawdown']*100:.1f}% |")
-    log(f"| Ann. turnover (2-sided) | {res.metrics['annual_turnover']*100:.0f}% |")
-    log(f"| Duty cycle (gate-active days) | {duty*100:.0f}% |")
-    log(f"| PSR (vs 0) | {psr*100:.1f}% ({'PASS>=90' if psr>=0.9 else 'FAIL'}) |")
+    log(f"| Ann. return (net, 1x) | {res.metrics['annualized_return'] * 100:.2f}% |")
+    log(f"| Ann. vol | {res.metrics['volatility'] * 100:.2f}% |")
+    log(f"| Max drawdown | {res.metrics['max_drawdown'] * 100:.1f}% |")
+    log(f"| Ann. turnover (2-sided) | {res.metrics['annual_turnover'] * 100:.0f}% |")
+    log(f"| Duty cycle (gate-active days) | {duty * 100:.0f}% |")
+    log(f"| PSR (vs 0) | {psr * 100:.1f}% ({'PASS>=90' if psr >= 0.9 else 'FAIL'}) |")
     log(
-        f"| DSR (n_trials={N_TRIALS}) | {dsr:.3f} ({'PASS>=0.95' if dsr>=0.95 else 'FAIL'}) |"
+        f"| DSR (n_trials={N_TRIALS}) | {dsr:.3f} ({'PASS>=0.95' if dsr >= 0.95 else 'FAIL'}) |"
     )
     log(f"| Sharpe 95% CI | {ci_s} |")
     log("")
@@ -215,12 +216,12 @@ def main():
     log("|---|---|---|---|---|")
     log(
         f"| full sample | {sh_full:.3f} | {minbtl_full} | {len(r)} | "
-        f"{'PASS' if len(r)>=minbtl_full else 'FAIL'} |"
+        f"{'PASS' if len(r) >= minbtl_full else 'FAIL'} |"
     )
     actv = "PASS" if len(act) >= minbtl_act else "FAIL"
     log(
         f"| **high-VIX active sub-sample** | {sh_act:.3f} | "
-        f"{minbtl_act if minbtl_act<10**8 else 'inf (Sharpe<=0)'} | {len(act)} | **{actv}** |"
+        f"{minbtl_act if minbtl_act < 10**8 else 'inf (Sharpe<=0)'} | {len(act)} | **{actv}** |"
     )
     log("")
     log("## Baselines — does the VIX gate earn its place? (K2 / K4 / K3)")
@@ -229,32 +230,32 @@ def main():
     log("|---|---|---|---|---|")
     log(
         f"| **VIX-gated reversal (ours)** | **{sh_full:.3f}** | {sweep[2]['sharpe_ratio']:.3f} | "
-        f"{res.metrics['max_drawdown']*100:.0f}% | {res.metrics['annual_turnover']*100:.0f}% |"
+        f"{res.metrics['max_drawdown'] * 100:.0f}% | {res.metrics['annual_turnover'] * 100:.0f}% |"
     )
     log(
         f"| unconditional reversal (K2) | {res_unc.metrics['sharpe_ratio']:.3f} | "
-        f"{run_weights_backtest(w_unc, sec_px, cost_bps=COST_BPS*2, shift_bars=SHIFT).metrics['sharpe_ratio']:.3f} | "
-        f"{res_unc.metrics['max_drawdown']*100:.0f}% | {res_unc.metrics['annual_turnover']*100:.0f}% |"
+        f"{run_weights_backtest(w_unc, sec_px, cost_bps=COST_BPS * 2, shift_bars=SHIFT).metrics['sharpe_ratio']:.3f} | "
+        f"{res_unc.metrics['max_drawdown'] * 100:.0f}% | {res_unc.metrics['annual_turnover'] * 100:.0f}% |"
     )
     log(
         f"| 21d trailing-vol-gated (K4) | {res_tv.metrics['sharpe_ratio']:.3f} | "
-        f"{run_weights_backtest(w_tv, sec_px, cost_bps=COST_BPS*2, shift_bars=SHIFT).metrics['sharpe_ratio']:.3f} | "
-        f"{res_tv.metrics['max_drawdown']*100:.0f}% | {res_tv.metrics['annual_turnover']*100:.0f}% |"
+        f"{run_weights_backtest(w_tv, sec_px, cost_bps=COST_BPS * 2, shift_bars=SHIFT).metrics['sharpe_ratio']:.3f} | "
+        f"{res_tv.metrics['max_drawdown'] * 100:.0f}% | {res_tv.metrics['annual_turnover'] * 100:.0f}% |"
     )
     log(
         f"| equal-weight long-only (K3 ctx) | {ew.metrics['sharpe_ratio']:.3f} | n/a | "
-        f"{ew.metrics['max_drawdown']*100:.0f}% | {ew.metrics['annual_turnover']*100:.0f}% |"
+        f"{ew.metrics['max_drawdown'] * 100:.0f}% | {ew.metrics['annual_turnover'] * 100:.0f}% |"
     )
     log("")
     gate_vs_unc = sh_full - res_unc.metrics["sharpe_ratio"]
     gate_vs_tv = sh_full - res_tv.metrics["sharpe_ratio"]
     log(
         f"- **K2** (gate must add >= +0.15 vs unconditional): delta = {gate_vs_unc:+.3f} "
-        f"-> {'PASS' if gate_vs_unc>=0.15 else 'FAIL'}"
+        f"-> {'PASS' if gate_vs_unc >= 0.15 else 'FAIL'}"
     )
     log(
         f"- **K4 (HARD)** (must beat 21d trailing-vol gate): delta = {gate_vs_tv:+.3f} "
-        f"-> {'PASS' if gate_vs_tv>0 else 'FAIL — dressed-up vol timing'}"
+        f"-> {'PASS' if gate_vs_tv > 0 else 'FAIL — dressed-up vol timing'}"
     )
     log("")
     log("## Honest reading")

@@ -231,7 +231,7 @@ This platform follows a **discretionary-systematic hybrid** approach:
 
 | Layer | Technologies |
 |-------|-------------|
-| Language | Python 3.10+ |
+| Language | Python 3.12 (default env; 3.10 fallback) |
 | Backend | FastAPI, Uvicorn, SQLAlchemy, APScheduler |
 | Frontend | Plotly Dash, Dash Bootstrap Components (Cyborg dark theme) |
 | Broker API | ib_insync (TWS/Gateway), aiohttp (Flex Query REST) |
@@ -720,24 +720,25 @@ book/paper learning material lives under `knowledge/`.
 
 ### Prerequisites
 
-- Python 3.10+
+- Python 3.12 (the default env; Python 3.10 is the fallback)
 - Conda (recommended) or virtualenv
 - IBKR account with TWS or IB Gateway
 - Docker (optional, for containerized deployment)
 
 ### 1. Create Environment
 
+The default env is the native Apple-silicon Python 3.12 one (Miniforge), built from `infrastructure/python-env/`
+(`infrastructure/python-env/create_env.sh`); see [docs/guides/python_env.md](docs/guides/python_env.md). The Intel
+Python 3.10 env is the fallback:
+
 ```bash
-conda create -n ibkr-analytics python=3.10
+conda create -n ibkr-analytics python=3.10   # the fallback env only
 conda activate ibkr-analytics
 pip install -r requirements.txt
 
 # For Portfolio Analyst browser automation
 playwright install chromium
 ```
-
-A native Apple-silicon Python 3.12 environment sits beside this one; it is not the default yet:
-[docs/guides/python_env.md](docs/guides/python_env.md).
 
 ### 2. Configure
 

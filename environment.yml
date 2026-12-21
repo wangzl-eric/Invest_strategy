@@ -1,3 +1,4 @@
+# The fallback env (Python 3.10). The default env is built from infrastructure/python-env/ (docs/guides/python_env.md).
 name: ibkr-analytics
 channels:
   - conda-forge

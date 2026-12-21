@@ -244,7 +244,7 @@ class AlertEngine:
 
         triggered = abs(drawdown) > max_drawdown
 
-        message = f"Drawdown limit breached: {drawdown*100:.2f}% (limit: {max_drawdown*100:.2f}%)"
+        message = f"Drawdown limit breached: {drawdown * 100:.2f}% (limit: {max_drawdown * 100:.2f}%)"
         context = {
             "drawdown": drawdown,
             "max_drawdown": max_drawdown,
@@ -284,7 +284,7 @@ class AlertEngine:
 
         triggered = volatility > max_volatility
 
-        message = f"Volatility limit breached: {volatility*100:.2f}% (limit: {max_volatility*100:.2f}%)"
+        message = f"Volatility limit breached: {volatility * 100:.2f}% (limit: {max_volatility * 100:.2f}%)"
         context = {
             "volatility": volatility,
             "max_volatility": max_volatility,

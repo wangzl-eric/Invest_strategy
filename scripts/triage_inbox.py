@@ -187,7 +187,7 @@ def cmd_list(_a):
             ),
             "",
         )
-        print(f"  [{fm.get('status','?'):7}] {age:>5}  {f.name}")
+        print(f"  [{fm.get('status', '?'):7}] {age:>5}  {f.name}")
         print(f"            {first[:96]}")
         if fm.get("refs"):
             print(f"            refs: {fm['refs']}")
@@ -248,7 +248,7 @@ def cmd_promote(a):
                 f"# {cid} · {a.slug.replace('-', ' ')}\n\n"
                 f"**Definition.** TODO — one precise paragraph.\n\n"
                 f"## From the capture\n\n> {body}\n\n"
-                f"*Captured {fm.get('captured','?')}, promoted {dt.date.today().isoformat()}.*\n\n"
+                f"*Captured {fm.get('captured', '?')}, promoted {dt.date.today().isoformat()}.*\n\n"
                 f"## The math\n\nTODO\n\n## Where it fails\n\nTODO\n\n"
                 f"## What it underpins\n\nTODO\n\n## Sources\n\nTODO\n",
                 encoding="utf-8",

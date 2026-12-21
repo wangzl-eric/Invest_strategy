@@ -819,9 +819,9 @@ if __name__ == "__main__":
     # Default to data/flex_reports
     data_dir = sys.argv[1] if len(sys.argv) > 1 else "data/flex_reports"
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print("IBKR Flex Query Parser")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     # Parse all files
     data = load_all_flex_reports(data_dir)
@@ -843,9 +843,9 @@ if __name__ == "__main__":
     # Show consolidated trades
     trades = data["trades"]
     if not trades.empty:
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print(f"CONSOLIDATED TRADES: {len(trades)} executions")
-        print(f"{'='*60}\n")
+        print(f"{'=' * 60}\n")
 
         # Summary by symbol
         summary = get_trade_summary(trades)
@@ -863,9 +863,9 @@ if __name__ == "__main__":
     # Show performance data
     perf = data["performance"]
     if not perf.empty:
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print(f"POSITION PERFORMANCE: {len(perf)} positions")
-        print(f"{'='*60}\n")
+        print(f"{'=' * 60}\n")
 
         display_cols = [
             "symbol",
