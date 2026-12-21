@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G195 (researcher session spare-4) — independent check of PR #376 (DX165, the gate before a trial is an economic judgement): nothing else loosened, recorded state identical; hold on two small points; no trial
 # 2026-12-21: RF-TEAM G193 (researcher session rf-team-g160-bond-state) — the gate before a trial is qualitative (DX165): pre-check item 4 is the economic case, the computed pass chance is retired; no recorded hash or verdict moved; no trial
 # 2026-12-21: RF-TEAM G201 (researcher session rf-team-g160-bond-state) — independent check of PR #381 (G198, sign-off limits): the eight entries are right; hold for five small holes in the refusal; no trial
 # 2026-12-21: RF-TEAM G198 (researcher session spare-1) — a register of sign-off limits, refused by the study registry check; seven older studies recorded as waivers; no card, ledger row, gate or config changed
@@ -4778,6 +4779,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-21 — RF-TEAM G195: independent check of PR #376 (DX165) (researcher session spare-4)
+- Checked head f18b0cb7. No other gate is loosened; 32 spec hashes, 4 manifests, 5 pre-checks, 9 priors and 78 ledger rows are identical before and after.
+- Hold on two points: the owner page lists IDEA-061 and IDEA-067 as stopped only by the number although both still need data, and a bare "Economically supported: yes" clears the pre-check with no reason.
+- For the owner: the DX136 clause (write down the holdout's power first) went from the philosophy and the charter; no check went with it.
+- With PR #368 merged too, one test calls a function that no longer exists; the fix is listed. No backtest, no trial, no new data read.
+- Re-check of 4f9da07d: the bare-answer and old-schema fixes hold. Still on hold, text only: the page says IDEA-061 has only CME and ICE data, but pysystemtrade (signed off) has 27 commodity contracts from 1990 or earlier to 2024-03; and the DX136 question gives two one-sided cells and one wrong attribution.
+- Re-check of 34ba39e3 (text only): cleared. The two limits the author added on pysystemtrade (weekly and monthly returns before 2010-06; commodity prices to 1992 reserved) are right.
+- Files: `docs/plans/2026-12-21_g195_independent_check.md`. The author's branch was not edited.
+- Status: [COMPLETE]
+
 ### 2026-12-21 — RF-TEAM G193: the gate before a trial is an economic judgement, not a number (researcher session rf-team-g160-bond-state)
 - Why: owner decision DX165 (by voice, 2026-12-21): the computed pass chance has no foundation and is abolished. Before a trial there is an economic
   analysis; if it makes sense, straight to the EDA and the backtest. It replaces DX161, DX130, DX126 and the powered-trials metric of DX44.
