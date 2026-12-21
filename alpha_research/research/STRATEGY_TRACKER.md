@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G213 (researcher session spare-4) — the research home page redrawn as a control panel; numbers unchanged
 # 2026-12-21: RF-TEAM G195 (researcher session spare-4) — independent check of PR #376 (DX165, the gate before a trial is an economic judgement): nothing else loosened, recorded state identical; hold on two small points; no trial
 # 2026-12-21: RF-TEAM G193 (researcher session rf-team-g160-bond-state) — the gate before a trial is qualitative (DX165): pre-check item 4 is the economic case, the computed pass chance is retired; no recorded hash or verdict moved; no trial
 # 2026-12-21: RF-TEAM G206 (researcher session rf-team-g162-credit-hedge) — IDEA-106 data and EDA plan: ALFRED vintages of 16 series ingested and verified WARN for the owner's sign-off, PIT lags proposed, EDA plan committed before any data; nothing run against returns, no trial
@@ -20,6 +21,8 @@
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
 # 2026-12-21: RF-TEAM G202 (researcher session rf-team-g160-bond-state) — independent check of PR #383 (G200, seven late ledger rows): the rows are right, the database needs no correction; hold the command for five small holes; no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
+# 2026-12-21: RF-TEAM G191 (researcher session spare-1) — the owner's research home page: principles, every card by stage, effort, threads, live on :8765; no card, ledger, gate or config changed (G200 follow-up: late ledger rows read from both ledgers and dated by ran_at; the known-runs note removed)
+# 2026-12-21: RF-TEAM G196 (researcher session spare-4) — independent check of PR #378 (G191, the research home page): hold on five points (cards shown as waiting that were decided, G138's failed run missing, the wrong one of two same-day EDAs, pass chances as live reasons, 8 merged PRs missing and a wide research label); no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -321,6 +324,26 @@
 
 All folders under `research/strategies/`.
 
+### 2026-12-21 — RF-TEAM G213: the research home page redrawn as a control panel (researcher session spare-4)
+- The rendering only changed; data layer, sources and numbers as in G191.
+  - Layout: a top bar, five number tiles, and the questions waiting on the owner as cards (with the lead's recommended reply and rank).
+  - The pipeline as a board with status pills, and the six weeks as two column charts (trials and looks; merged PRs by kind), each with its numbers table.
+  - Team with pills, topics as a searchable grid, and topic pages as a vertical timeline. Light and dark; one column on a phone.
+- Numbers checked: old and new page from one database copy at one instant hold the same tables, except the open-questions table, now cards word for word, and a new stage-count table that replaces bars. Every number of the old page is on the new one. Table 1 equals an independent count from the two ledgers in every cell (35 trials all time). The charts equal their tables. `home check` OK.
+- Files: alpha_research/research_pack/home/{page,bridge,cli}.py, tests/unit/test_research_home.py, docs/guides/research_home_page.md, docs/plans/2026-12-21_g213_home_redesign/ (two screenshots)
+- Status: [COMPLETE] (PR open, not merged)
+- Rework on the lead's three addenda:
+  - A dark dashboard in the IBKR Analytics app's look, with tabs. The first screen holds the tiles, the questions and the board; the rest sits behind tabs.
+  - Every class carries the `rh-` prefix, and `/embed` serves the page for a frame in that app.
+  - A strategy-card gallery: each cover is the return curve of the card's recorded run, read from the files that run saved, never recomputed. 24 cards have a run, 22 of them with a curve; IDEA-095 and IDEA-096 (late rows) kept numbers only, so their cards show 曲线文件缺失. No sandbox curve exists; the switch to hide such curves is in place.
+  - The 42 cover curves are in the lineage registry as M-150 to M-191. The topic page draws the shared book chart of the same run.
+  - Numbers rechecked against #378's head from one DB copy at one instant: every value of the old page is still on the new one.
+- More files: alpha_research/research_pack/home/{curves,records,state,server}.py, alpha_research/research/lineage/models.yaml, docs/plans/2026-12-21_g213_home_redesign/register_cover_models.py
+### 2026-12-21 — DASH / RF-TEAM G214: research tab in the dashboard (researcher session spare-4)
+- A 研究 tab in the IBKR Analytics app frames the research home page at `RESEARCH_HOME_URL`, by default `http://localhost:8765/embed`. The lead's draft said 8790, but `make home` serves 8765.
+- When the server does not answer, the tab says so in Chinese with `make home`. A test covers the layout function and the port probe.
+- Files: dashboard/frontend/app.py, dashboard/frontend/components/research_tab.py, tests/unit/test_research_tab.py, docs/guides/research_home_page.md, docs/plans/2026-12-21_g214_dash_research_tab/ (two screenshots)
+- Status: [COMPLETE] (PR open, stacked on G213, not merged)
 ### 2026-12-21 — RF-TEAM G198: sign-off limits enforced where a study declares its reads (researcher session spare-1)
 - Lead goal G198, from G197: a sign-off's own limits (the pysystemtrade history: "weekly and monthly returns", "before 2010-06") were written only as words in the data ledger, and two studies read past them.
 - `knowledge/studies/SIGNOFF_LIMITS.yaml` holds 8 limits, each copied from the words of a recorded sign-off row (a test checks the quote is verbatim in the row). A study dated 2026-12-21 or later declares `frequency` beside `series` and `read_from`; `study_registry check` refuses a frequency, window or series beyond the limit, in the style of `RESERVATIONS.yaml`. Older folders are checked on what they already state; seven are recorded as waivers (five judged beyond the limit by G197, two not judged).
@@ -4794,6 +4817,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-21 — RF-TEAM G191: the owner's research home page (researcher session spare-1)
+- The owner asked for one page they open themselves instead of asking: the principles, the pipeline, where the work goes, and one thread per topic, updating live.
+- Built as a live page on the research browser's server (`make home`, http://localhost:8765/). It reads `origin/main`, the signal ledger, the pool and two optional files of the lead on every request. The old browser pages keep their addresses.
+- A card's place follows from its records, and a held or done card always quotes its reason. The Chinese charter carries a hash of each English line, and a unit test fails when they differ.
+- The old command served all of `data/`, account reports included; the new server serves three folders of it.
+- No card, ledger row, gate or config changed; no trial, no look.
+- Files: `alpha_research/research_pack/home/`, `alpha_research/research/{methodology_zh,cards_zh,card_reasons_zh}.yaml`, `scripts/research.sh`, `Makefile`, `docs/guides/{research_home_page,research_pack}.md`, `CLAUDE.md`, `tests/unit/test_research_home.py`
+- G196 (independent check, spare-4) held the PR on five points; fixed in the generator, no record changed: the lead's decision is read from the card and the close memo, not only the EDA's `pending` field; a run only the card records (IDEA-095's failed holdout) is counted beside the ledger; two EDAs of one day are ordered by when they were added; a reason that quotes the pass-chance line (abolished by DX165) is marked as history; the effort chart counts the 8 PRs that reached `main` through another PR and shows a broad and a strict share of research beside each other. Smaller: a changed card statement fails `home check`, the merge order of #376 and #368 is written in the guide.
+- G196 re-check (spare-4, PR #379 at 0b5b7341) held two lines, fixed: the "stopped by the pass chance" history wording is now written per card (six cards that failed on the evidence or had another reason carry `rule: mentions` and a reason; IDEA-068 too), and IDEA-096's next step says the ladder R1-R5 already ran on 2026-12-16 (PR 322, none promoted). Five G144 runs marked trial in its log, in neither the ledger nor the card, are listed under table 1 and not counted (`known_runs_not_recorded.yaml`); no card, ledger row or count was changed.
+- Status: COMPLETE (waits for the lead: queue file, start at login, merge)
+
 ### 2026-12-21 — RF-TEAM G195: independent check of PR #376 (DX165) (researcher session spare-4)
 - Checked head f18b0cb7. No other gate is loosened; 32 spec hashes, 4 manifests, 5 pre-checks, 9 priors and 78 ledger rows are identical before and after.
 - Hold on two points: the owner page lists IDEA-061 and IDEA-067 as stopped only by the number although both still need data, and a bare "Economically supported: yes" clears the pre-check with no reason.
@@ -4820,6 +4854,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Owner page with the stopped cards: `docs/plans/2026-12-21_pretrial_gate_qualitative.md`. Inventory: `docs/plans/2026-12-21_g193_pretrial_inventory.md`.
 - No trial, no look, no data read. No stopped card reopens by itself.
 - Status: [IN PROGRESS] merges only on the owner's word for the PR
+### 2026-12-21 — RF-TEAM G196: independent check of G191, the research home page (researcher session spare-4)
+- PR #378 at a6bc2615: **hold**. Trial ledger, dates, Chinese charter, read-only server and the old browser output check out; some lines the owner would steer by are wrong.
+- H1: IDEA-069, 070, 073 and 105 are shown as waiting for the lead, who had decided. H2: IDEA-095's failed run (G138) is missing from its card and from two tables. H3: of two same-day EDAs the page takes the alphabetically last (IDEA-096).
+- H4: pass chances stand as live reasons (DX165). H5: 8 of 225 merged PRs are missing; blind labels agree on 53 of 59, but cards, EDAs, trials and reviews are 77 of 214 (36%) against 63% labelled research.
+- Re-check at 20a900aa, same day: **still hold, on two lines**. "Stopped by the old pass-chance line" is said of IDEA-076, 087 and 088, which failed on the evidence (half right for 065, 066, 084). IDEA-096 names the ladder as its next step, but G144 ran it on 2026-12-16 and its five trials are missing from the trial tables. H1, H2, H5 and N1 to N7 are closed.
+- Second re-check at 4596432b, same day: **clear**. Both lines are fixed. When G200 enters the missing runs in the ledgers, the page's note on them goes out of date and the page must read `experiment_ledger`.
+- Third re-check at eafeb5a8 (after G200), same day, page built from a copy of the real ledger: **hold on one line**. Weekly counts match my own count (9 trials, 50 looks in six weeks; IDEA-095's run counted once). The six book runs are cited as rows of the signal ledger; they are rows of `experiment_ledger`.
+- Final re-check at 0510e69c, same day, on the live database: **clear**. Weekly counts match my own count (six weeks: 9 trials, 50 looks; all time 35 trials = 29 screens + 6 late book runs). Book runs cite the experiment ledger. Full suite 3,483 passed, exit 0.
+- Last look at d240c1bc, same day: table 1 unchanged (35 trials, 50 looks), Chinese reasons right for 047, 061, 073, 103, 105; one line to fix: IDEA-095's reason prints only the run id `late:G138`.
+- Files: docs/plans/2026-12-21_g196_independent_check.md, this tracker
+- Status: COMPLETE (verdict sent to the lead; PR 378 not changed)
+
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
 - PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula

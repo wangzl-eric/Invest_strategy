@@ -1,0 +1,155 @@
+"""``python -m alpha_research.research_pack home ...`` (G191).
+
+The parser is built for every ``research_pack`` command, so the home modules load only when a ``home`` command runs: a
+fault in them cannot stop ``index`` or ``build``.
+"""
+
+from __future__ import annotations
+
+import sys
+from datetime import date, datetime
+from pathlib import Path
+
+
+def add_parser(sub) -> None:
+    h = sub.add_parser("home", help="the owner's research home page, live on :8765")
+    s = h.add_subparsers(dest="home_cmd", required=True)
+    v = s.add_parser("serve", help="serve the home page and the research browser")
+    v.add_argument("--port", type=int, default=8765)
+    v.add_argument("--no-fetch", action="store_true", help="never run git fetch")
+    b = s.add_parser("build", help="write a static copy of the home page")
+    b.add_argument("--out", type=Path, help="default: 研究主页.html in the reports folder")
+    s.add_parser("check", help="the Chinese charter and card lines match their English")
+    t = s.add_parser(
+        "stamp",
+        help="record that these charter ids (P1, GL-3, ...) or card ids (IDEA-NNN) were re-translated",
+    )
+    t.add_argument("ids", nargs="+")
+    s.add_parser("check-bridge", help="validate the lead's queue and notes files")
+    q = s.add_parser("queue", help="set one goal of the team's queue")
+    q.add_argument("id")
+    q.add_argument("--who", default="")
+    q.add_argument(
+        "--status",
+        required=True,
+        choices=["running", "queued", "review", "blocked", "done"],
+    )
+    q.add_argument("--line", required=True, help="one Chinese line")
+    q.add_argument(
+        "--kind",
+        required=True,
+        choices=["research", "process", "data", "tooling"],
+    )
+    q.add_argument("--pr", type=int)
+    q.add_argument("--card", action="append", default=[], help="IDEA-NNN, repeatable")
+    k = s.add_parser("ask", help="set or drop one question waiting on the owner")
+    k.add_argument("id")
+    k.add_argument("--question")
+    k.add_argument("--since", type=date.fromisoformat, default=None)
+    k.add_argument("--default", help="what happens without an answer")
+    k.add_argument("--link")
+    k.add_argument(
+        "--reply", help="the recommended answer, words the owner can say back"
+    )
+    k.add_argument("--rank", type=int, help="1 = answer this first")
+    k.add_argument("--drop", action="store_true", help="it was answered")
+    n = s.add_parser("note", help="append one discussion note to a topic's thread")
+    n.add_argument("topic", help="IDEA-NNN")
+    n.add_argument("--who", required=True)
+    n.add_argument("--text", required=True)
+    n.add_argument("--link")
+    n.add_argument("--date", type=date.fromisoformat, default=None)
+
+
+def _check() -> int:
+    from alpha_research.research_pack.home import charter, pipeline
+
+    root = Path(__file__).resolve().parents[3]
+
+    def read(rel: str) -> str:
+        return (root / rel).read_text(encoding="utf-8")
+
+    ids = {k: v[0] for k, v in pipeline.cards(read(pipeline.IDEAS)).items()}
+    bad = charter.problems(read(charter.CHARTER), read(charter.ZH))
+    bad += charter.card_problems(ids, read(charter.CARDS_ZH))
+    bad += charter.reason_problems(read("alpha_research/research/card_reasons_zh.yaml"))
+    for p in bad:
+        print("FAIL", p)
+    print(f"{'FAIL' if bad else 'OK'}: {len(bad)} problem(s)")
+    return 1 if bad else 0
+
+
+def _check_bridge() -> int:
+    from alpha_research.research_pack.home import bridge
+
+    bad = 0
+    for path, model in (
+        (bridge.queue_path(), bridge.Queue),
+        (bridge.notes_path(), bridge.Notes),
+    ):
+        _, why = bridge.load(path, model)
+        print(f"{path.name}: {why or 'ok'}")
+        bad += bool(why) and why != "missing"
+    return 1 if bad else 0
+
+
+def run(args) -> int:
+    from alpha_research.research_pack.home import bridge, charter
+    from alpha_research.research_pack.home.gitsrc import SGT
+
+    today = datetime.now(SGT).date()
+    try:
+        if args.home_cmd == "serve":
+            from alpha_research.research_pack.home.server import serve
+
+            serve(args.port, fetch=not args.no_fetch)
+        elif args.home_cmd == "build":
+            from alpha_research.research_pack.home import server
+
+            print(server.build(args.out or server.reports_dir() / "研究主页.html"))
+        elif args.home_cmd == "check":
+            return _check()
+        elif args.home_cmd == "stamp":
+            charter.stamp(Path(__file__).resolve().parents[3], args.ids)
+        elif args.home_cmd == "check-bridge":
+            return _check_bridge()
+        elif args.home_cmd == "queue":
+            goal = bridge.Goal(
+                id=args.id,
+                who=args.who,
+                status=args.status,
+                line=args.line,
+                kind=args.kind,
+                pr=args.pr,
+                cards=args.card,
+            )
+            bridge.set_goal(bridge.queue_path(), goal)
+        elif args.home_cmd == "ask":
+            if args.drop:
+                bridge.set_ask(bridge.queue_path(), None, drop=args.id)
+            elif not args.question:
+                sys.exit("give --question, or --drop")
+            else:
+                ask = bridge.Ask(
+                    id=args.id,
+                    question=args.question,
+                    since=args.since or today,
+                    default=args.default,
+                    link=args.link,
+                    reply=args.reply,
+                    rank=args.rank,
+                )
+                bridge.set_ask(bridge.queue_path(), ask)
+        elif args.home_cmd == "note":
+            note = bridge.Note(
+                topic=args.topic,
+                date=args.date or today,
+                who=args.who,
+                text=args.text,
+                link=args.link,
+            )
+            bridge.add_note(bridge.notes_path(), note)
+    except (ValueError, KeyError) as exc:  # a pydantic ValidationError is a ValueError
+        print(exc, file=sys.stderr)
+        return 1
+    return 0
