@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G213 (researcher session spare-4) — the research home page redrawn as a control panel; numbers unchanged
 # 2026-12-21: RF-TEAM G203 (researcher session spare-1) — record fixes made as the lead's edits: two EDA decision lines, IDEA-061's blocked-by, IDEA-047's two screen lines, a dated note on IDEA-096's ladder; no verdict, number or ledger row changed
 # 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
@@ -304,6 +305,15 @@
 | 8 | Quality + Safe-Haven Overlay | Elena | Equity/Multi-Asset | IN REVIEW | 2 | — | — | `quality_safe_haven_2026-03-17_in_review/` |
 
 All folders under `research/strategies/`.
+
+### 2026-12-21 — RF-TEAM G213: the research home page redrawn as a control panel (researcher session spare-4)
+- The rendering only changed; data layer, sources and numbers as in G191.
+  - Layout: a top bar, five number tiles, and the questions waiting on the owner as cards (with the lead's recommended reply and rank).
+  - The pipeline as a board with status pills, and the six weeks as two column charts (trials and looks; merged PRs by kind), each with its numbers table.
+  - Team with pills, topics as a searchable grid, and topic pages as a vertical timeline. Light and dark; one column on a phone.
+- Numbers checked: old and new page from one database copy at one instant hold the same tables, except the open-questions table, now cards word for word, and a new stage-count table that replaces bars. Every number of the old page is on the new one. Table 1 equals an independent count from the two ledgers in every cell (35 trials all time). The charts equal their tables. `home check` OK.
+- Files: alpha_research/research_pack/home/{page,bridge,cli}.py, tests/unit/test_research_home.py, docs/guides/research_home_page.md, docs/plans/2026-12-21_g213_home_redesign/ (two screenshots)
+- Status: [COMPLETE] (PR open, not merged)
 
 ### 2026-12-19 — RF-TEAM G170: IDEA-100 V0 in the book and an honest prior (train sandbox, uncounted)
 - Lead goal G170. Plan committed (57d46ab1) before any run; returns to 2021-12-31 only, past it only the session count (1,231 to 2026-11-27). No counted trial, no spec written.

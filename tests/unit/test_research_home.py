@@ -307,6 +307,13 @@ def test_the_command_line_writes_files_the_page_can_read(home, capsys):
         cli(["home", "ask", "X", "--question", "q", "--link", "javascript:alert(1)"])
         == 1
     )
+    assert (
+        cli(["home", "ask", "Y", "--question", "q", "--reply", "同意", "--rank", "1"])
+        == 0
+    )
+    assert [(x.reply, x.rank) for x in home.view(NOW).queue.waiting_on_owner] == [
+        ("同意", 1)
+    ]
 
 
 def test_the_trial_cap_is_shown_only_for_this_week(home):
@@ -409,9 +416,83 @@ def test_every_chart_and_table_has_its_two_reading_lines(home):
     )
     commit(home.src.repo, {charter.REPORTING: REPORTING}, "G194: the draft (#6)")
     text = page.fragment(home.view(NOW), page.Links())
-    drawn = text.count("<table") + text.count('class="bars"')
-    assert drawn >= 12
+    drawn = text.count("<table") + text.count(" data-drawn")
+    assert (
+        text.count(" data-drawn") >= 6
+    )  # two charts, the board, the questions, the topics grid
+    assert drawn >= 16
     assert text.count("怎么看：") == text.count("说明什么：") == drawn
+
+
+# ------------------------------------------------------------------ the layout (G213)
+def test_questions_come_most_useful_first_with_the_reply_to_say_back(home):
+    path = bridge.queue_path()
+    for n, (rank, since) in enumerate([(None, 10), (2, 18), (1, 19), (None, 12)]):
+        bridge.set_ask(
+            path,
+            bridge.Ask(
+                id=f"Q{n}",
+                question=f"问题 {n}，关于 IDEA-201",
+                since=date(2026, 12, since),
+                rank=rank,
+                reply="同意" if n == 2 else None,
+            ),
+            now=NOW,
+        )
+    v = home.view(NOW)
+    assert [x.id for x in page.ordered_asks(v)] == ["Q2", "Q1", "Q0", "Q3"]
+    text = page.fragment(v, page.Links())
+    assert (
+        text.index("问题 2")
+        < text.index("问题 1")
+        < text.index("问题 0")
+        < text.index("问题 3")
+    )
+    assert "“同意”" in text and text.count('class="say"') == 1
+    assert page.card_state(by_id(v)["201"], page.owner_cards(v)) == "owner"
+    assert '<div class="tile hot">' in text
+
+
+def test_the_board_holds_every_card_but_the_method_cards_once(home):
+    v = home.view(NOW)
+    text = page.fragment(v, page.Links())
+    start = text.index('<div class="board"')
+    board = text[start : text.index('<p class="read">', start)]
+    for r in v.rows:
+        shown = board.count(f'href="/topic/{r.id}"')
+        assert shown == (0 if r.bucket == "method" else 1), r.id
+    assert page.card_state(by_id(v)["202"]) == "stop"
+    assert page.card_state(by_id(v)["201"]) == "queue"
+    assert page.card_state(by_id(v)["204"]) == "end"
+
+
+def test_the_charts_show_the_weekly_numbers_of_the_tables(home):
+    import re
+
+    v = home.view(NOW)
+    text = page.fragment(v, page.Links())
+    charts = re.findall(
+        r'<div class="chart" data-drawn.*?<div class="chart-gap">', text, re.S
+    )
+    assert len(charts) == 2
+    trials, prs = charts
+    looks = [int(x) for x in re.findall(r'data-tip="[^"]*预测性查看 (\d+) 次"', trials)]
+    assert looks == [w["looks"] for w in reversed(v.ledger_weeks) if w["looks"]]
+    totals = [int(x) for x in re.findall(r'<span class="v(?: z)?">(\d+)</span>', prs)]
+    assert totals == [w["total"] for w in reversed(v.pr_weeks)]
+    assert (
+        page._nice(0) == 1
+        and page._nice(7) == 10
+        and page._nice(26) == 50
+        and page._nice(76) == 100
+    )
+
+
+def test_the_static_copy_has_no_search_and_no_script(app):
+    text = page.home(app.home.view(NOW), app.links(page.BASE), app.css, live=False)
+    assert 'id="q"' not in text and "静态副本不能搜索" in text
+    live = page.home(app.home.view(NOW), app.links(), app.css)
+    assert 'id="q"' in live and "data-live=1" in live
 
 
 # ------------------------------------------------------------------ threads

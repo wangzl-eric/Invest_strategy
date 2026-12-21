@@ -48,6 +48,10 @@ def add_parser(sub) -> None:
     k.add_argument("--since", type=date.fromisoformat, default=None)
     k.add_argument("--default", help="what happens without an answer")
     k.add_argument("--link")
+    k.add_argument(
+        "--reply", help="the recommended answer, words the owner can say back"
+    )
+    k.add_argument("--rank", type=int, help="1 = answer this first")
     k.add_argument("--drop", action="store_true", help="it was answered")
     n = s.add_parser("note", help="append one discussion note to a topic's thread")
     n.add_argument("topic", help="IDEA-NNN")
@@ -132,6 +136,8 @@ def run(args) -> int:
                     since=args.since or today,
                     default=args.default,
                     link=args.link,
+                    reply=args.reply,
+                    rank=args.rank,
                 )
                 bridge.set_ask(bridge.queue_path(), ask)
         elif args.home_cmd == "note":

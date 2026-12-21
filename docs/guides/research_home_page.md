@@ -19,6 +19,39 @@ make research    # the same server, after rebuilding the browser, plus JupyterLa
 | `/repo/<path>` | a committed report page, read from `origin/main` |
 | `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`) |
 
+## Layout (G213)
+
+*2026-12-21, goal G213: the rendering was redrawn; every number and every source stayed as in G191.*
+
+The page is a control panel, up to 1280 px wide, one column on a phone. Light and dark follow the system.
+
+- A fixed top bar holds the title, the read time, a mark (实时 on the server, 静态副本 in the static copy) and the section links.
+- The first row has five tiles, each one number with a label and a line under it: cards in progress, cards that ever
+  passed a trial, this week's trials (with the weekly cap when the lead's plan file gives one), PRs merged this week,
+  and questions waiting on the owner.
+- **等你决定.** One card per question, the most useful first: the lead's `rank` where it gave one, then the longest
+  waiting. The lead's `reply` is highlighted as a phrase the owner can say back. The charter's open questions follow
+  as smaller cards.
+- **研究管线** is a board with one column per stage: idea, EDA, screen (with pre-check), review (with adversarial
+  review), pool. Every card that is not a method card sits in exactly one column. Its pill says where it stands:
+  等你决定 (an open question names it), 等主管决定, 在做, 停住, 排队 or 已结束. Each pill is a dot and a word, so
+  colour never carries the meaning alone. Stopped and finished cards fold under their column. The old lists with each
+  card's reason, the stage counts (table 4) and the pool (table 2) fold under the board.
+- **精力分布** has two column charts for the last six weeks, each with its numbers table folded under it:
+  - figure 1, trials and predictive looks (table 1);
+  - figure 2, merged PRs by kind, stacked.
+
+  Hover or keyboard focus on a bar gives its week, kind and value. The two shares of research and the PR lists are in
+  a fold.
+- **团队** is the queue's table, with the status as a pill.
+- **研究主题** is a grid of cards with a search box that runs in the page. The search is not in the static copy, which
+  carries no script. The themes table (table 3) is under the grid.
+- **原则** and **来源** are as before.
+
+A topic page uses the same top bar. It shows the card's pill, the seven stages with the one reached marked, the verdict,
+and then the thread as a vertical timeline. A filled dot is a record and a hollow dot is a summary. The reports,
+family and decisions sit in a side column, which moves under the timeline on a phone.
+
 ## What is live and what is not
 
 Each request reads the sources again. Nothing is built beforehand.
@@ -102,9 +135,10 @@ reporting charter (`alpha_research/research/REPORTING.md`) is shown as written, 
 Chinese (草稿 while it is a draft); until the file is on `main` the page says so. A Chinese version of it needs its own
 file and check, and is not built yet.
 
-Under every chart and table stand two lines (reporting charter OP-8): 怎么看 (how to read it) and 说明什么 (what it says,
-with the numbers of that moment). `tests/unit/test_research_home.py` counts them against the tables and charts drawn, so a
-new table without its two lines fails CI.
+Under every chart, table, board and card grid stand two lines (reporting charter OP-8): 怎么看 (how to read it) and 说明什么
+(what it says, with the numbers of that moment). A drawn element other than a table carries `data-drawn`;
+`tests/unit/test_research_home.py` counts the lines against the tables and those elements, so a new one without its two
+lines fails CI.
 
 ## The lead's two files
 
@@ -115,7 +149,7 @@ data and nothing personal goes in either.
 ```bash
 H="python -m alpha_research.research_pack home"
 $H queue G191 --who spare-1 --status running --kind tooling --line "研究主页" --pr 373 --card IDEA-105
-$H ask DX-170 --question "..." --default "五小时后按建议做" --link https://...
+$H ask DX-170 --question "..." --default "五小时后按建议做" --reply "同意" --rank 1 --link https://...
 $H ask DX-170 --drop                     # answered
 $H note IDEA-105 --who 主管 --text "..."  # append one discussion note to the card's thread
 $H check-bridge
@@ -124,8 +158,11 @@ $H check-bridge
 ```json
 {"schema_version": 1, "updated_at": "2026-12-21T09:00:00+08:00",
  "goals": [{"id": "G191", "who": "spare-1", "status": "running", "line": "研究主页", "kind": "tooling", "pr": 373, "cards": []}],
- "waiting_on_owner": [{"id": "DX-170", "question": "...", "since": "2026-12-21", "default": "...", "link": "https://..."}]}
+ "waiting_on_owner": [{"id": "DX-170", "question": "...", "since": "2026-12-21", "default": "...", "reply": "同意", "rank": 1, "link": "https://..."}]}
 ```
+
+`reply` (optional) is the answer the lead recommends, in words the owner can say back; the page highlights it. `rank` (optional)
+orders the questions, 1 first; unranked ones follow, the longest waiting first.
 
 `status` is `running`, `queued`, `review`, `blocked` or `done`; `kind` is `research`, `process`, `data` or `tooling`.
 
