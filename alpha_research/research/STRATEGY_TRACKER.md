@@ -330,6 +330,11 @@ All folders under `research/strategies/`.
   - The 42 cover curves are in the lineage registry as M-150 to M-191. The topic page draws the shared book chart of the same run.
   - Numbers rechecked against #378's head from one DB copy at one instant: every value of the old page is still on the new one.
 - More files: alpha_research/research_pack/home/{curves,records,state,server}.py, alpha_research/research/lineage/models.yaml, docs/plans/2026-12-21_g213_home_redesign/register_cover_models.py
+### 2026-12-21 — DASH / RF-TEAM G214: research tab in the dashboard (researcher session spare-4)
+- A 研究 tab in the IBKR Analytics app frames the research home page at `RESEARCH_HOME_URL`, by default `http://localhost:8765/embed`. The lead's draft said 8790, but `make home` serves 8765.
+- When the server does not answer, the tab says so in Chinese with `make home`. A test covers the layout function and the port probe.
+- Files: dashboard/frontend/app.py, dashboard/frontend/components/research_tab.py, tests/unit/test_research_tab.py, docs/guides/research_home_page.md, docs/plans/2026-12-21_g214_dash_research_tab/ (two screenshots)
+- Status: [COMPLETE] (PR open, stacked on G213, not merged)
 ### 2026-12-21 — RF-TEAM G198: sign-off limits enforced where a study declares its reads (researcher session spare-1)
 - Lead goal G198, from G197: a sign-off's own limits (the pysystemtrade history: "weekly and monthly returns", "before 2010-06") were written only as words in the data ledger, and two studies read past them.
 - `knowledge/studies/SIGNOFF_LIMITS.yaml` holds 8 limits, each copied from the words of a recorded sign-off row (a test checks the quote is verbatim in the row). A study dated 2026-12-21 or later declares `frequency` beside `series` and `read_from`; `study_registry check` refuses a frequency, window or series beyond the limit, in the style of `RESERVATIONS.yaml`. Older folders are checked on what they already state; seven are recorded as waivers (five judged beyond the limit by G197, two not judged).

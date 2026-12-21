@@ -23,6 +23,10 @@ from dashboard.frontend.components.money import (
     currency_symbol,
     fmt_money,
 )
+from dashboard.frontend.components.research_tab import (
+    DEFAULT_URL as RESEARCH_DEFAULT_URL,
+)
+from dashboard.frontend.components.research_tab import build_research_layout, reachable
 from dashboard.frontend.components.strategy_monitor import build_strategy_monitor_layout
 from dashboard.frontend.components.trade_blotter import build_trade_blotter
 from dashboard.frontend.theme import (
@@ -97,6 +101,8 @@ app.clientside_callback(
 
 # API base URL
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000/api")
+# 研究 tab (G214): the research home page, framed; `make home` serves it
+RESEARCH_HOME_URL = os.getenv("RESEARCH_HOME_URL", RESEARCH_DEFAULT_URL)
 TRADES_SHOWN = 500  # newest trades in the History tab; the tag CLI reaches all of them
 
 # App layout
@@ -312,6 +318,7 @@ app.layout = html.Div(
                             ("Strategy", "strategy"),
                             ("Data Health", "data-health"),
                             ("Ideas", "ideas"),
+                            ("研究", "research"),
                         )
                     ],
                     className="mb-4",
@@ -1182,6 +1189,7 @@ _TAB_STORES = {
     "strategy": ("strategy-monitor-store",),
     "data-health": ("data-health-store",),
     "ideas": ("ideas-store",),
+    "research": (),  # a frame: a timer must not reload it
 }
 
 
@@ -1244,6 +1252,9 @@ def render_tab_content(
             ],
             className="empty-state",
         )
+
+    if active_tab == "research":
+        return build_research_layout(RESEARCH_HOME_URL, reachable(RESEARCH_HOME_URL))
 
     if active_tab == "data":
         return build_data_manager_layout(catalog_data or {}, source_status or {})

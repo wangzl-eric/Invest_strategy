@@ -96,6 +96,13 @@ The page is one fragment that can sit inside another page. Every class starts wi
 CSS is scoped under `.rh`, and the script touches only `#rh…` ids. `/embed` serves the same page without its title, for
 a frame in a Dash tab.
 
+The IBKR Analytics app has that tab (G214): **研究**, the last tab of `dashboard/frontend/app.py`, frames
+`RESEARCH_HOME_URL` (an environment variable, as `API_BASE_URL` is; default `http://localhost:8765/embed`, the port
+`make home` serves). Before it draws the frame, it opens a connection to that host and port, which loads no page. When
+nothing answers, the tab says 研究主页没有在运行 and gives the one command, `make home`, instead of an empty frame. The
+tab is not rebuilt by the app's refresh timer, so the frame keeps its own tab and scroll. The dashboard imports nothing
+from the research code for it (`dashboard/frontend/components/research_tab.py`).
+
 ## What is live and what is not
 
 Each request reads the sources again. Nothing is built beforehand.
