@@ -1,0 +1,6101 @@
+{
+ "void_2026-12-21": "2026-12-21 (G197, G204): every row built from pysystemtrade data here is VOID: M-129, M-130, IDEA-105 (M-131), 'SP500 futures', 'US10 futures', and the three-vendor comparison. They used daily prices to 2011-05, outside the sign-off (weekly or monthly returns, to 2010-05). Kept as a record only; the page uses 2026-12-20_risk_target_inside_signoff.json instead. Re-running this script reads that data again: its output is not a result.",
+ "kind": "post hoc reading of real saved series, and formulas; nothing simulated or resampled",
+ "books": [
+  "M-103",
+  "M-001",
+  "M-129",
+  "M-010",
+  "M-030",
+  "M-070",
+  "M-130"
+ ],
+ "rule": {
+  "tiers": [
+   [
+    -0.1,
+    "halve_gross"
+   ],
+   [
+    -0.2,
+    "flatten_and_review"
+   ]
+  ],
+  "re_entry": {
+   "recover_above": -0.05,
+   "flat_days": 21,
+   "probation_days": 21
+  }
+ },
+ "at_10pct_vol": {
+  "M-103": {
+   "from": "1993-01-04",
+   "to": "2021-12-31",
+   "years": 29.0,
+   "vol_pct": 10.0,
+   "maxdd_pct": 32.2,
+   "sharpe": 0.66,
+   "excess_pct": 6.55,
+   "months_below_pct": 17.0,
+   "episodes": 6,
+   "longest_years": 6.6,
+   "episode_list": [
+    {
+     "high": "1993-10-15",
+     "crossed": "1994-12-08",
+     "low": "1994-12-08",
+     "regained": "1995-05-05",
+     "depth_pct": -10.2,
+     "years": 1.6
+    },
+    {
+     "high": "1998-07-20",
+     "crossed": "1998-08-31",
+     "low": "1998-08-31",
+     "regained": "1998-11-23",
+     "depth_pct": -11.1,
+     "years": 0.3
+    },
+    {
+     "high": "2000-03-23",
+     "crossed": "2000-05-23",
+     "low": "2002-07-23",
+     "regained": "2006-10-26",
+     "depth_pct": -29.3,
+     "years": 6.6
+    },
+    {
+     "high": "2007-10-31",
+     "crossed": "2008-07-14",
+     "low": "2009-03-09",
+     "regained": "2010-11-02",
+     "depth_pct": -32.2,
+     "years": 3.0
+    },
+    {
+     "high": "2018-08-29",
+     "crossed": "2018-12-21",
+     "low": "2018-12-24",
+     "regained": "2019-04-01",
+     "depth_pct": -11.4,
+     "years": 0.6
+    },
+    {
+     "high": "2020-02-19",
+     "crossed": "2020-03-12",
+     "low": "2020-03-23",
+     "regained": "2020-06-05",
+     "depth_pct": -18.1,
+     "years": 0.3
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    },
+    "1998-2002": {
+     "months_below_pct": 43.0,
+     "new_episodes": 2
+    },
+    "2003-2007": {
+     "months_below_pct": 27.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 27.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 2.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-001": {
+   "from": "2005-09-01",
+   "to": "2021-12-31",
+   "years": 16.3,
+   "vol_pct": 10.0,
+   "maxdd_pct": 30.6,
+   "sharpe": 0.73,
+   "excess_pct": 7.3,
+   "months_below_pct": 7.7,
+   "episodes": 3,
+   "longest_years": 3.0,
+   "episode_list": [
+    {
+     "high": "2007-10-09",
+     "crossed": "2008-07-15",
+     "low": "2009-03-09",
+     "regained": "2010-10-08",
+     "depth_pct": -30.6,
+     "years": 3.0
+    },
+    {
+     "high": "2018-08-29",
+     "crossed": "2018-12-24",
+     "low": "2018-12-24",
+     "regained": "2019-03-21",
+     "depth_pct": -10.5,
+     "years": 0.6
+    },
+    {
+     "high": "2020-02-19",
+     "crossed": "2020-03-12",
+     "low": "2020-03-23",
+     "regained": "2020-06-05",
+     "depth_pct": -17.9,
+     "years": 0.3
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 23.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 2.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-129": {
+   "from": "1993-01-05",
+   "to": "2011-05-31",
+   "years": 18.6,
+   "vol_pct": 10.0,
+   "maxdd_pct": 29.4,
+   "sharpe": 0.45,
+   "excess_pct": 4.52,
+   "months_below_pct": 20.8,
+   "episodes": 2,
+   "longest_years": 6.5,
+   "episode_list": [
+    {
+     "high": "2000-03-24",
+     "crossed": "2001-03-12",
+     "low": "2002-07-23",
+     "regained": "2006-09-25",
+     "depth_pct": -26.0,
+     "years": 6.5
+    },
+    {
+     "high": "2007-10-09",
+     "crossed": "2008-09-17",
+     "low": "2009-03-09",
+     "regained": "2010-10-18",
+     "depth_pct": -29.4,
+     "years": 3.0
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "1998-2002": {
+     "months_below_pct": 35.0,
+     "new_episodes": 1
+    },
+    "2003-2007": {
+     "months_below_pct": 18.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 34.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-010": {
+   "from": "2006-08-01",
+   "to": "2021-12-31",
+   "years": 15.4,
+   "vol_pct": 10.0,
+   "maxdd_pct": 26.4,
+   "sharpe": 0.6,
+   "excess_pct": 5.95,
+   "months_below_pct": 7.0,
+   "episodes": 5,
+   "longest_years": 4.6,
+   "episode_list": [
+    {
+     "high": "2007-02-26",
+     "crossed": "2007-06-12",
+     "low": "2007-06-12",
+     "regained": "2007-09-27",
+     "depth_pct": -10.1,
+     "years": 0.6
+    },
+    {
+     "high": "2008-03-14",
+     "crossed": "2009-04-03",
+     "low": "2009-06-22",
+     "regained": "2009-10-07",
+     "depth_pct": -11.8,
+     "years": 1.6
+    },
+    {
+     "high": "2013-05-02",
+     "crossed": "2015-08-24",
+     "low": "2016-03-15",
+     "regained": "2017-12-18",
+     "depth_pct": -12.3,
+     "years": 4.6
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-10-10",
+     "low": "2018-10-29",
+     "regained": "2019-08-15",
+     "depth_pct": -12.4,
+     "years": 1.5
+    },
+    {
+     "high": "2020-03-06",
+     "crossed": "2020-03-11",
+     "low": "2020-03-18",
+     "regained": "2020-07-31",
+     "depth_pct": -26.4,
+     "years": 0.4
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 3.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 8.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 12.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-030": {
+   "from": "2006-08-01",
+   "to": "2021-12-31",
+   "years": 15.4,
+   "vol_pct": 10.0,
+   "maxdd_pct": 18.8,
+   "sharpe": 0.7,
+   "excess_pct": 7.02,
+   "months_below_pct": 15.1,
+   "episodes": 3,
+   "longest_years": 2.8,
+   "episode_list": [
+    {
+     "high": "2008-03-13",
+     "crossed": "2008-07-18",
+     "low": "2009-06-22",
+     "regained": "2009-11-25",
+     "depth_pct": -18.8,
+     "years": 1.7
+    },
+    {
+     "high": "2014-07-01",
+     "crossed": "2015-12-11",
+     "low": "2016-03-15",
+     "regained": "2017-05-02",
+     "depth_pct": -11.2,
+     "years": 2.8
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-02-05",
+     "low": "2020-03-18",
+     "regained": "2020-07-22",
+     "depth_pct": -17.3,
+     "years": 2.5
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 23.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 3.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 25.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-070": {
+   "from": "2010-01-04",
+   "to": "2021-12-31",
+   "years": 12.0,
+   "vol_pct": 10.0,
+   "maxdd_pct": 18.2,
+   "sharpe": 0.56,
+   "excess_pct": 5.62,
+   "months_below_pct": 35.4,
+   "episodes": 4,
+   "longest_years": 6.4,
+   "episode_list": [
+    {
+     "high": "2010-11-04",
+     "crossed": "2010-11-16",
+     "low": "2010-11-16",
+     "regained": "2011-04-07",
+     "depth_pct": -10.9,
+     "years": 0.4
+    },
+    {
+     "high": "2011-09-02",
+     "crossed": "2011-09-23",
+     "low": "2016-03-15",
+     "regained": "2018-01-26",
+     "depth_pct": -17.6,
+     "years": 6.4
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2019-03-01",
+     "low": "2019-03-01",
+     "regained": "2019-08-07",
+     "depth_pct": -10.3,
+     "years": 1.5
+    },
+    {
+     "high": "2019-09-04",
+     "crossed": "2020-03-11",
+     "low": "2020-03-18",
+     "regained": "2020-07-29",
+     "depth_pct": -18.2,
+     "years": 0.9
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 17.0,
+     "new_episodes": 2
+    },
+    "2013-2017": {
+     "months_below_pct": 75.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 0.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-130": {
+   "from": "1994-06-01",
+   "to": "2011-05-31",
+   "years": 17.2,
+   "vol_pct": 10.0,
+   "maxdd_pct": 22.7,
+   "sharpe": 1.14,
+   "excess_pct": 11.36,
+   "months_below_pct": 10.8,
+   "episodes": 3,
+   "longest_years": 1.9,
+   "episode_list": [
+    {
+     "high": "1998-04-03",
+     "crossed": "1998-08-31",
+     "low": "1999-06-01",
+     "regained": "2000-02-16",
+     "depth_pct": -11.4,
+     "years": 1.9
+    },
+    {
+     "high": "2001-01-08",
+     "crossed": "2001-09-04",
+     "low": "2001-12-13",
+     "regained": "2002-12-19",
+     "depth_pct": -14.3,
+     "years": 1.9
+    },
+    {
+     "high": "2008-05-20",
+     "crossed": "2008-09-10",
+     "low": "2009-03-03",
+     "regained": "2009-11-25",
+     "depth_pct": -22.7,
+     "years": 1.5
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "1998-2002": {
+     "months_below_pct": 17.0,
+     "new_episodes": 2
+    },
+    "2003-2007": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 29.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-060": {
+   "from": "2006-08-01",
+   "to": "2021-12-31",
+   "years": 15.4,
+   "vol_pct": 10.0,
+   "maxdd_pct": 29.0,
+   "sharpe": 0.35,
+   "excess_pct": 3.48,
+   "months_below_pct": 27.6,
+   "episodes": 3,
+   "longest_years": 5.6,
+   "episode_list": [
+    {
+     "high": "2007-07-13",
+     "crossed": "2008-07-15",
+     "low": "2009-03-09",
+     "regained": "2013-02-01",
+     "depth_pct": -20.5,
+     "years": 5.6
+    },
+    {
+     "high": "2015-05-21",
+     "crossed": "2016-01-07",
+     "low": "2016-02-11",
+     "regained": "2017-02-13",
+     "depth_pct": -13.6,
+     "years": 1.7
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-02-08",
+     "low": "2020-03-23",
+     "regained": null,
+     "depth_pct": -29.0,
+     "years": 3.9
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 32.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 3.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 62.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-061": {
+   "from": "2006-09-01",
+   "to": "2021-12-31",
+   "years": 15.3,
+   "vol_pct": 10.0,
+   "maxdd_pct": 25.3,
+   "sharpe": 0.51,
+   "excess_pct": 5.13,
+   "months_below_pct": 20.7,
+   "episodes": 5,
+   "longest_years": 3.6,
+   "episode_list": [
+    {
+     "high": "2006-12-01",
+     "crossed": "2007-06-07",
+     "low": "2007-06-12",
+     "regained": "2007-11-09",
+     "depth_pct": -12.2,
+     "years": 0.9
+    },
+    {
+     "high": "2013-04-26",
+     "crossed": "2013-06-12",
+     "low": "2013-12-26",
+     "regained": "2015-01-30",
+     "depth_pct": -15.3,
+     "years": 1.8
+    },
+    {
+     "high": "2016-07-08",
+     "crossed": "2016-11-14",
+     "low": "2018-11-08",
+     "regained": "2020-02-28",
+     "depth_pct": -25.3,
+     "years": 3.6
+    },
+    {
+     "high": "2020-03-06",
+     "crossed": "2020-03-12",
+     "low": "2020-03-18",
+     "regained": "2020-07-09",
+     "depth_pct": -16.3,
+     "years": 0.3
+    },
+    {
+     "high": "2020-08-06",
+     "crossed": "2021-02-25",
+     "low": "2021-02-25",
+     "regained": null,
+     "depth_pct": -11.0,
+     "years": 1.4
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2013-2017": {
+     "months_below_pct": 32.0,
+     "new_episodes": 2
+    },
+    "2018-2021": {
+     "months_below_pct": 40.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-062": {
+   "from": "2006-08-01",
+   "to": "2021-12-31",
+   "years": 15.4,
+   "vol_pct": 10.0,
+   "maxdd_pct": 35.3,
+   "sharpe": 0.36,
+   "excess_pct": 3.6,
+   "months_below_pct": 27.0,
+   "episodes": 4,
+   "longest_years": 3.6,
+   "episode_list": [
+    {
+     "high": "2007-03-02",
+     "crossed": "2008-09-16",
+     "low": "2008-10-28",
+     "regained": "2010-10-05",
+     "depth_pct": -26.3,
+     "years": 3.6
+    },
+    {
+     "high": "2013-05-02",
+     "crossed": "2013-06-05",
+     "low": "2013-06-24",
+     "regained": "2014-06-24",
+     "depth_pct": -17.7,
+     "years": 1.1
+    },
+    {
+     "high": "2018-01-05",
+     "crossed": "2018-10-24",
+     "low": "2018-11-20",
+     "regained": "2019-06-18",
+     "depth_pct": -12.9,
+     "years": 1.4
+    },
+    {
+     "high": "2020-02-21",
+     "crossed": "2020-03-09",
+     "low": "2020-03-19",
+     "regained": null,
+     "depth_pct": -35.3,
+     "years": 1.9
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 28.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 13.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 52.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-063": {
+   "from": "2006-10-02",
+   "to": "2021-12-31",
+   "years": 15.2,
+   "vol_pct": 10.0,
+   "maxdd_pct": 61.6,
+   "sharpe": -0.22,
+   "excess_pct": -2.24,
+   "months_below_pct": 82.0,
+   "episodes": 1,
+   "longest_years": 13.5,
+   "episode_list": [
+    {
+     "high": "2008-07-02",
+     "crossed": "2008-09-15",
+     "low": "2020-04-28",
+     "regained": null,
+     "depth_pct": -61.6,
+     "years": 13.5
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 70.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 100.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 100.0,
+     "new_episodes": 0
+    }
+   }
+  },
+  "M-064": {
+   "from": "2006-08-01",
+   "to": "2021-12-31",
+   "years": 15.4,
+   "vol_pct": 10.0,
+   "maxdd_pct": 33.8,
+   "sharpe": 0.28,
+   "excess_pct": 2.75,
+   "months_below_pct": 63.2,
+   "episodes": 2,
+   "longest_years": 10.4,
+   "episode_list": [
+    {
+     "high": "2008-03-14",
+     "crossed": "2008-08-11",
+     "low": "2008-09-11",
+     "regained": "2009-11-16",
+     "depth_pct": -16.1,
+     "years": 1.7
+    },
+    {
+     "high": "2011-08-22",
+     "crossed": "2012-05-15",
+     "low": "2015-12-17",
+     "regained": null,
+     "depth_pct": -33.8,
+     "years": 10.4
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 18.0,
+     "new_episodes": 2
+    },
+    "2013-2017": {
+     "months_below_pct": 98.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 98.0,
+     "new_episodes": 0
+    }
+   }
+  },
+  "M-125": {
+   "from": "1994-03-01",
+   "to": "2011-05-31",
+   "years": 18.2,
+   "vol_pct": 10.0,
+   "maxdd_pct": 32.6,
+   "sharpe": 0.77,
+   "excess_pct": 7.71,
+   "months_below_pct": 32.9,
+   "episodes": 5,
+   "longest_years": 3.2,
+   "episode_list": [
+    {
+     "high": "1994-03-25",
+     "crossed": "1994-12-01",
+     "low": "1995-03-02",
+     "regained": "1996-01-02",
+     "depth_pct": -13.2,
+     "years": 1.8
+    },
+    {
+     "high": "1997-10-10",
+     "crossed": "1997-12-15",
+     "low": "1999-02-26",
+     "regained": "2000-12-11",
+     "depth_pct": -32.6,
+     "years": 3.2
+    },
+    {
+     "high": "2000-12-11",
+     "crossed": "2001-03-30",
+     "low": "2001-11-06",
+     "regained": "2003-01-31",
+     "depth_pct": -22.0,
+     "years": 2.1
+    },
+    {
+     "high": "2006-05-11",
+     "crossed": "2007-01-11",
+     "low": "2007-01-11",
+     "regained": "2007-04-13",
+     "depth_pct": -10.5,
+     "years": 0.9
+    },
+    {
+     "high": "2008-07-02",
+     "crossed": "2008-08-08",
+     "low": "2008-12-07",
+     "regained": "2010-10-05",
+     "depth_pct": -23.3,
+     "years": 2.3
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 7.0,
+     "new_episodes": 2
+    },
+    "1998-2002": {
+     "months_below_pct": 78.0,
+     "new_episodes": 1
+    },
+    "2003-2007": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    },
+    "2008-2012": {
+     "months_below_pct": 44.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-002": {
+   "from": "2005-09-01",
+   "to": "2021-12-31",
+   "years": 16.3,
+   "vol_pct": 10.0,
+   "maxdd_pct": 32.9,
+   "sharpe": 0.56,
+   "excess_pct": 5.63,
+   "months_below_pct": 12.2,
+   "episodes": 3,
+   "longest_years": 4.4,
+   "episode_list": [
+    {
+     "high": "2007-10-09",
+     "crossed": "2008-07-02",
+     "low": "2009-03-09",
+     "regained": "2012-02-17",
+     "depth_pct": -32.9,
+     "years": 4.4
+    },
+    {
+     "high": "2018-09-20",
+     "crossed": "2018-12-24",
+     "low": "2018-12-24",
+     "regained": "2019-04-23",
+     "depth_pct": -10.5,
+     "years": 0.6
+    },
+    {
+     "high": "2020-02-19",
+     "crossed": "2020-03-09",
+     "low": "2020-03-23",
+     "regained": "2020-08-04",
+     "depth_pct": -18.6,
+     "years": 0.5
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 38.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 2.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "SP500 futures": {
+   "from": "1993-01-05",
+   "to": "2011-05-31",
+   "years": 18.6,
+   "vol_pct": 10.0,
+   "maxdd_pct": 36.5,
+   "sharpe": 0.31,
+   "excess_pct": 3.09,
+   "months_below_pct": 47.1,
+   "episodes": 2,
+   "longest_years": 11.2,
+   "episode_list": [
+    {
+     "high": "1998-07-17",
+     "crossed": "1998-08-31",
+     "low": "1998-08-31",
+     "regained": "1998-12-21",
+     "depth_pct": -10.7,
+     "years": 0.4
+    },
+    {
+     "high": "2000-03-24",
+     "crossed": "2000-12-20",
+     "low": "2009-03-09",
+     "regained": null,
+     "depth_pct": -36.5,
+     "years": 11.2
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "1998-2002": {
+     "months_below_pct": 40.0,
+     "new_episodes": 2
+    },
+    "2003-2007": {
+     "months_below_pct": 75.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 85.0,
+     "new_episodes": 0
+    }
+   }
+  },
+  "US10 futures": {
+   "from": "1993-01-05",
+   "to": "2011-05-31",
+   "years": 18.3,
+   "vol_pct": 10.0,
+   "maxdd_pct": 20.7,
+   "sharpe": 0.65,
+   "excess_pct": 6.51,
+   "months_below_pct": 19.0,
+   "episodes": 8,
+   "longest_years": 2.9,
+   "episode_list": [
+    {
+     "high": "1993-10-15",
+     "crossed": "1994-03-25",
+     "low": "1994-11-11",
+     "regained": "1995-06-05",
+     "depth_pct": -18.2,
+     "years": 1.6
+    },
+    {
+     "high": "1996-02-13",
+     "crossed": "1996-04-08",
+     "low": "1996-06-12",
+     "regained": "1997-12-12",
+     "depth_pct": -12.3,
+     "years": 1.8
+    },
+    {
+     "high": "1998-10-05",
+     "crossed": "1999-02-24",
+     "low": "2000-01-21",
+     "regained": "2001-08-29",
+     "depth_pct": -20.7,
+     "years": 2.9
+    },
+    {
+     "high": "2003-06-13",
+     "crossed": "2003-07-28",
+     "low": "2003-09-02",
+     "regained": "2004-03-08",
+     "depth_pct": -12.8,
+     "years": 0.7
+    },
+    {
+     "high": "2004-03-17",
+     "crossed": "2004-05-07",
+     "low": "2004-05-13",
+     "regained": "2004-09-22",
+     "depth_pct": -10.7,
+     "years": 0.5
+    },
+    {
+     "high": "2005-06-02",
+     "crossed": "2006-04-25",
+     "low": "2007-06-12",
+     "regained": "2007-11-19",
+     "depth_pct": -11.8,
+     "years": 2.5
+    },
+    {
+     "high": "2008-12-18",
+     "crossed": "2009-05-27",
+     "low": "2009-06-08",
+     "regained": "2010-05-20",
+     "depth_pct": -13.8,
+     "years": 1.4
+    },
+    {
+     "high": "2010-11-04",
+     "crossed": "2011-02-08",
+     "low": "2011-02-08",
+     "regained": null,
+     "depth_pct": -10.7,
+     "years": 0.6
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 27.0,
+     "new_episodes": 2
+    },
+    "1998-2002": {
+     "months_below_pct": 35.0,
+     "new_episodes": 1
+    },
+    "2003-2007": {
+     "months_below_pct": 7.0,
+     "new_episodes": 3
+    },
+    "2008-2012": {
+     "months_below_pct": 2.0,
+     "new_episodes": 2
+    }
+   }
+  }
+ },
+ "at_10pct_vol_with_cash_interest": {
+  "M-103": {
+   "from": "1993-01-04",
+   "to": "2021-12-31",
+   "years": 29.0,
+   "vol_pct": 10.0,
+   "maxdd_pct": 30.9,
+   "sharpe": 0.88,
+   "excess_pct": 8.8,
+   "months_below_pct": 11.2,
+   "episodes": 5,
+   "longest_years": 3.4,
+   "episode_list": [
+    {
+     "high": "1998-07-20",
+     "crossed": "1998-08-31",
+     "low": "1998-08-31",
+     "regained": "1998-11-18",
+     "depth_pct": -10.6,
+     "years": 0.3
+    },
+    {
+     "high": "2000-09-01",
+     "crossed": "2001-03-12",
+     "low": "2002-07-23",
+     "regained": "2004-01-15",
+     "depth_pct": -23.5,
+     "years": 3.4
+    },
+    {
+     "high": "2007-12-06",
+     "crossed": "2008-09-29",
+     "low": "2009-03-09",
+     "regained": "2010-09-28",
+     "depth_pct": -30.9,
+     "years": 2.8
+    },
+    {
+     "high": "2018-08-29",
+     "crossed": "2018-12-24",
+     "low": "2018-12-24",
+     "regained": "2019-03-15",
+     "depth_pct": -10.8,
+     "years": 0.5
+    },
+    {
+     "high": "2020-02-19",
+     "crossed": "2020-03-12",
+     "low": "2020-03-23",
+     "regained": "2020-06-05",
+     "depth_pct": -18.0,
+     "years": 0.3
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "1998-2002": {
+     "months_below_pct": 32.0,
+     "new_episodes": 2
+    },
+    "2003-2007": {
+     "months_below_pct": 8.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 23.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 2.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-001": {
+   "from": "2005-09-01",
+   "to": "2021-12-31",
+   "years": 16.3,
+   "vol_pct": 10.0,
+   "maxdd_pct": 29.1,
+   "sharpe": 0.84,
+   "excess_pct": 8.4,
+   "months_below_pct": 6.1,
+   "episodes": 2,
+   "longest_years": 2.8,
+   "episode_list": [
+    {
+     "high": "2007-12-10",
+     "crossed": "2008-09-29",
+     "low": "2009-03-09",
+     "regained": "2010-09-20",
+     "depth_pct": -29.1,
+     "years": 2.8
+    },
+    {
+     "high": "2020-02-19",
+     "crossed": "2020-03-12",
+     "low": "2020-03-23",
+     "regained": "2020-06-05",
+     "depth_pct": -17.8,
+     "years": 0.3
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 18.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 2.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-129": {
+   "from": "1993-01-05",
+   "to": "2011-05-31",
+   "years": 18.6,
+   "vol_pct": 10.0,
+   "maxdd_pct": 27.9,
+   "sharpe": 0.77,
+   "excess_pct": 7.74,
+   "months_below_pct": 11.8,
+   "episodes": 2,
+   "longest_years": 3.3,
+   "episode_list": [
+    {
+     "high": "2000-09-01",
+     "crossed": "2001-03-20",
+     "low": "2002-07-23",
+     "regained": "2004-01-06",
+     "depth_pct": -21.1,
+     "years": 3.3
+    },
+    {
+     "high": "2007-12-10",
+     "crossed": "2008-09-29",
+     "low": "2009-03-09",
+     "regained": "2010-09-24",
+     "depth_pct": -27.9,
+     "years": 2.8
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "1998-2002": {
+     "months_below_pct": 18.0,
+     "new_episodes": 1
+    },
+    "2003-2007": {
+     "months_below_pct": 7.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 27.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-010": {
+   "from": "2006-08-01",
+   "to": "2021-12-31",
+   "years": 15.4,
+   "vol_pct": 10.0,
+   "maxdd_pct": 26.4,
+   "sharpe": 0.69,
+   "excess_pct": 6.86,
+   "months_below_pct": 4.3,
+   "episodes": 4,
+   "longest_years": 4.4,
+   "episode_list": [
+    {
+     "high": "2008-07-14",
+     "crossed": "2009-04-17",
+     "low": "2009-06-22",
+     "regained": "2009-10-06",
+     "depth_pct": -11.0,
+     "years": 1.2
+    },
+    {
+     "high": "2013-05-02",
+     "crossed": "2015-08-25",
+     "low": "2016-03-15",
+     "regained": "2017-09-07",
+     "depth_pct": -12.1,
+     "years": 4.4
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-10-23",
+     "low": "2018-10-29",
+     "regained": "2019-08-05",
+     "depth_pct": -11.1,
+     "years": 1.5
+    },
+    {
+     "high": "2020-03-06",
+     "crossed": "2020-03-11",
+     "low": "2020-03-18",
+     "regained": "2020-07-31",
+     "depth_pct": -26.4,
+     "years": 0.4
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 8.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 6.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-030": {
+   "from": "2006-08-01",
+   "to": "2021-12-31",
+   "years": 15.4,
+   "vol_pct": 10.0,
+   "maxdd_pct": 17.9,
+   "sharpe": 0.79,
+   "excess_pct": 7.93,
+   "months_below_pct": 11.9,
+   "episodes": 3,
+   "longest_years": 2.8,
+   "episode_list": [
+    {
+     "high": "2008-03-13",
+     "crossed": "2008-07-18",
+     "low": "2009-06-22",
+     "regained": "2009-11-16",
+     "depth_pct": -17.9,
+     "years": 1.7
+    },
+    {
+     "high": "2014-07-01",
+     "crossed": "2015-12-11",
+     "low": "2016-03-15",
+     "regained": "2017-04-25",
+     "depth_pct": -11.1,
+     "years": 2.8
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-02-05",
+     "low": "2020-03-18",
+     "regained": "2020-07-10",
+     "depth_pct": -13.8,
+     "years": 2.5
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 23.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 3.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 12.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-070": {
+   "from": "2010-01-04",
+   "to": "2021-12-31",
+   "years": 12.0,
+   "vol_pct": 10.0,
+   "maxdd_pct": 17.5,
+   "sharpe": 0.61,
+   "excess_pct": 6.12,
+   "months_below_pct": 34.0,
+   "episodes": 3,
+   "longest_years": 6.3,
+   "episode_list": [
+    {
+     "high": "2010-11-04",
+     "crossed": "2010-11-16",
+     "low": "2010-11-16",
+     "regained": "2011-04-07",
+     "depth_pct": -10.9,
+     "years": 0.4
+    },
+    {
+     "high": "2011-09-02",
+     "crossed": "2011-09-23",
+     "low": "2016-03-15",
+     "regained": "2018-01-05",
+     "depth_pct": -17.3,
+     "years": 6.3
+    },
+    {
+     "high": "2019-09-04",
+     "crossed": "2020-03-11",
+     "low": "2020-03-18",
+     "regained": "2020-07-27",
+     "depth_pct": -17.5,
+     "years": 0.9
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 17.0,
+     "new_episodes": 2
+    },
+    "2013-2017": {
+     "months_below_pct": 72.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-130": {
+   "from": "1994-06-01",
+   "to": "2011-05-31",
+   "years": 17.2,
+   "vol_pct": 10.0,
+   "maxdd_pct": 22.2,
+   "sharpe": 1.46,
+   "excess_pct": 14.58,
+   "months_below_pct": 6.9,
+   "episodes": 2,
+   "longest_years": 1.6,
+   "episode_list": [
+    {
+     "high": "2001-02-01",
+     "crossed": "2001-09-20",
+     "low": "2001-09-24",
+     "regained": "2002-09-09",
+     "depth_pct": -11.7,
+     "years": 1.6
+    },
+    {
+     "high": "2008-05-20",
+     "crossed": "2008-09-10",
+     "low": "2009-03-03",
+     "regained": "2009-11-25",
+     "depth_pct": -22.2,
+     "years": 1.5
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "1998-2002": {
+     "months_below_pct": 5.0,
+     "new_episodes": 1
+    },
+    "2003-2007": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 27.0,
+     "new_episodes": 1
+    }
+   }
+  }
+ },
+ "at_10pct_drawdown": {
+  "M-103": {
+   "times_recorded": 0.27,
+   "years": 29.0,
+   "vol_pct": 2.8,
+   "excess_pct": 1.86,
+   "sharpe": 0.66,
+   "maxdd_pct": 10.0
+  },
+  "M-001": {
+   "times_recorded": 0.279,
+   "years": 16.3,
+   "vol_pct": 3.0,
+   "excess_pct": 2.22,
+   "sharpe": 0.73,
+   "maxdd_pct": 10.0
+  },
+  "M-129": {
+   "times_recorded": 0.274,
+   "years": 18.6,
+   "vol_pct": 3.2,
+   "excess_pct": 1.44,
+   "sharpe": 0.45,
+   "maxdd_pct": 10.0
+  },
+  "M-010": {
+   "times_recorded": 1.384,
+   "years": 15.4,
+   "vol_pct": 3.5,
+   "excess_pct": 2.09,
+   "sharpe": 0.6,
+   "maxdd_pct": 10.0
+  },
+  "M-030": {
+   "times_recorded": 0.764,
+   "years": 15.4,
+   "vol_pct": 5.1,
+   "excess_pct": 3.62,
+   "sharpe": 0.7,
+   "maxdd_pct": 10.0
+  },
+  "M-070": {
+   "times_recorded": 1.751,
+   "years": 12.0,
+   "vol_pct": 5.4,
+   "excess_pct": 3.01,
+   "sharpe": 0.56,
+   "maxdd_pct": 10.0
+  },
+  "M-130": {
+   "times_recorded": 0.389,
+   "years": 17.2,
+   "vol_pct": 4.1,
+   "excess_pct": 4.7,
+   "sharpe": 1.14,
+   "maxdd_pct": 10.0
+  }
+ },
+ "same_days": {
+  "M-010": {
+   "against": "M-001",
+   "from": "2006-08-01",
+   "to": "2021-12-31",
+   "M-010": {
+    "sharpe": 0.6,
+    "at_10pct_vol": {
+     "excess_pct": 5.95,
+     "maxdd_pct": 26.4
+    },
+    "at_10pct_drawdown": {
+     "excess_pct": 2.09,
+     "vol_pct": 3.5
+    }
+   },
+   "M-001": {
+    "sharpe": 0.76,
+    "at_10pct_vol": {
+     "excess_pct": 7.64,
+     "maxdd_pct": 30.1
+    },
+    "at_10pct_drawdown": {
+     "excess_pct": 2.37,
+     "vol_pct": 3.1
+    }
+   }
+  },
+  "M-030": {
+   "against": "M-001",
+   "from": "2006-08-01",
+   "to": "2021-12-31",
+   "M-030": {
+    "sharpe": 0.7,
+    "at_10pct_vol": {
+     "excess_pct": 7.02,
+     "maxdd_pct": 18.8
+    },
+    "at_10pct_drawdown": {
+     "excess_pct": 3.62,
+     "vol_pct": 5.1
+    }
+   },
+   "M-001": {
+    "sharpe": 0.76,
+    "at_10pct_vol": {
+     "excess_pct": 7.64,
+     "maxdd_pct": 30.1
+    },
+    "at_10pct_drawdown": {
+     "excess_pct": 2.37,
+     "vol_pct": 3.1
+    }
+   }
+  },
+  "M-070": {
+   "against": "M-001",
+   "from": "2010-01-04",
+   "to": "2021-12-31",
+   "M-070": {
+    "sharpe": 0.56,
+    "at_10pct_vol": {
+     "excess_pct": 5.62,
+     "maxdd_pct": 18.2
+    },
+    "at_10pct_drawdown": {
+     "excess_pct": 3.01,
+     "vol_pct": 5.4
+    }
+   },
+   "M-001": {
+    "sharpe": 1.12,
+    "at_10pct_vol": {
+     "excess_pct": 11.16,
+     "maxdd_pct": 20.6
+    },
+    "at_10pct_drawdown": {
+     "excess_pct": 5.22,
+     "vol_pct": 4.7
+    }
+   }
+  },
+  "M-130": {
+   "against": "M-129",
+   "from": "1994-06-01",
+   "to": "2011-05-31",
+   "M-130": {
+    "sharpe": 1.14,
+    "at_10pct_vol": {
+     "excess_pct": 11.36,
+     "maxdd_pct": 22.7
+    },
+    "at_10pct_drawdown": {
+     "excess_pct": 4.7,
+     "vol_pct": 4.1
+    }
+   },
+   "M-129": {
+    "sharpe": 0.46,
+    "at_10pct_vol": {
+     "excess_pct": 4.65,
+     "maxdd_pct": 28.7
+    },
+    "at_10pct_drawdown": {
+     "excess_pct": 1.52,
+     "vol_pct": 3.3
+    }
+   }
+  }
+ },
+ "sized_live": {
+  "M-103": {
+   "from": "1994-01-03",
+   "to": "2021-12-31",
+   "years": 28.0,
+   "vol_pct": 11.2,
+   "maxdd_pct": 26.6,
+   "sharpe": 0.65,
+   "excess_pct": 7.22,
+   "months_below_pct": 23.5,
+   "episodes": 8,
+   "longest_years": 4.7,
+   "episode_list": [
+    {
+     "high": "1994-01-31",
+     "crossed": "1994-03-30",
+     "low": "1994-12-08",
+     "regained": "1995-05-24",
+     "depth_pct": -15.8,
+     "years": 1.3
+    },
+    {
+     "high": "1998-07-20",
+     "crossed": "1998-08-31",
+     "low": "1998-08-31",
+     "regained": "1998-12-21",
+     "depth_pct": -11.9,
+     "years": 0.4
+    },
+    {
+     "high": "2000-03-23",
+     "crossed": "2000-12-20",
+     "low": "2002-07-23",
+     "regained": "2004-12-15",
+     "depth_pct": -26.2,
+     "years": 4.7
+    },
+    {
+     "high": "2007-10-31",
+     "crossed": "2008-07-02",
+     "low": "2009-03-09",
+     "regained": "2011-04-29",
+     "depth_pct": -26.6,
+     "years": 3.5
+    },
+    {
+     "high": "2011-07-22",
+     "crossed": "2011-08-08",
+     "low": "2011-08-08",
+     "regained": "2012-01-11",
+     "depth_pct": -11.3,
+     "years": 0.5
+    },
+    {
+     "high": "2015-04-24",
+     "crossed": "2015-08-25",
+     "low": "2015-08-25",
+     "regained": "2016-06-06",
+     "depth_pct": -10.6,
+     "years": 1.1
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-02-05",
+     "low": "2018-12-24",
+     "regained": "2019-10-28",
+     "depth_pct": -17.9,
+     "years": 1.8
+    },
+    {
+     "high": "2020-02-19",
+     "crossed": "2020-02-27",
+     "low": "2020-03-23",
+     "regained": "2021-06-22",
+     "depth_pct": -26.4,
+     "years": 1.3
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 21.0,
+     "new_episodes": 1
+    },
+    "1998-2002": {
+     "months_below_pct": 40.0,
+     "new_episodes": 2
+    },
+    "2003-2007": {
+     "months_below_pct": 20.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 42.0,
+     "new_episodes": 2
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 17.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-001": {
+   "from": "2006-09-01",
+   "to": "2021-12-31",
+   "years": 15.3,
+   "vol_pct": 12.0,
+   "maxdd_pct": 26.9,
+   "sharpe": 0.73,
+   "excess_pct": 8.77,
+   "months_below_pct": 17.4,
+   "episodes": 5,
+   "longest_years": 3.5,
+   "episode_list": [
+    {
+     "high": "2007-10-09",
+     "crossed": "2008-07-02",
+     "low": "2008-10-27",
+     "regained": "2011-04-27",
+     "depth_pct": -25.5,
+     "years": 3.5
+    },
+    {
+     "high": "2011-07-22",
+     "crossed": "2011-08-08",
+     "low": "2011-08-08",
+     "regained": "2012-01-10",
+     "depth_pct": -11.7,
+     "years": 0.5
+    },
+    {
+     "high": "2015-04-24",
+     "crossed": "2015-08-25",
+     "low": "2015-08-25",
+     "regained": "2016-04-13",
+     "depth_pct": -10.1,
+     "years": 1.0
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-02-05",
+     "low": "2018-12-24",
+     "regained": "2019-10-24",
+     "depth_pct": -17.9,
+     "years": 1.7
+    },
+    {
+     "high": "2020-02-19",
+     "crossed": "2020-02-27",
+     "low": "2020-03-23",
+     "regained": "2021-06-28",
+     "depth_pct": -26.9,
+     "years": 1.4
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 40.0,
+     "new_episodes": 2
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 17.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-129": {
+   "from": "1994-01-03",
+   "to": "2011-05-31",
+   "years": 17.6,
+   "vol_pct": 10.8,
+   "maxdd_pct": 25.2,
+   "sharpe": 0.47,
+   "excess_pct": 5.07,
+   "months_below_pct": 28.7,
+   "episodes": 3,
+   "longest_years": 4.7,
+   "episode_list": [
+    {
+     "high": "1994-01-31",
+     "crossed": "1994-03-30",
+     "low": "1994-05-09",
+     "regained": "1995-05-04",
+     "depth_pct": -13.5,
+     "years": 1.3
+    },
+    {
+     "high": "2000-03-24",
+     "crossed": "2001-03-12",
+     "low": "2002-07-23",
+     "regained": "2004-12-13",
+     "depth_pct": -25.2,
+     "years": 4.7
+    },
+    {
+     "high": "2007-10-09",
+     "crossed": "2008-01-21",
+     "low": "2008-10-27",
+     "regained": "2011-04-27",
+     "depth_pct": -24.8,
+     "years": 3.5
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 12.0,
+     "new_episodes": 1
+    },
+    "1998-2002": {
+     "months_below_pct": 32.0,
+     "new_episodes": 1
+    },
+    "2003-2007": {
+     "months_below_pct": 18.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 59.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-010": {
+   "from": "2007-09-04",
+   "to": "2021-12-31",
+   "years": 14.3,
+   "vol_pct": 11.5,
+   "maxdd_pct": 26.4,
+   "sharpe": 0.6,
+   "excess_pct": 6.9,
+   "months_below_pct": 27.9,
+   "episodes": 4,
+   "longest_years": 4.7,
+   "episode_list": [
+    {
+     "high": "2009-12-02",
+     "crossed": "2010-05-20",
+     "low": "2010-05-20",
+     "regained": "2010-08-24",
+     "depth_pct": -10.3,
+     "years": 0.7
+    },
+    {
+     "high": "2013-05-02",
+     "crossed": "2013-05-29",
+     "low": "2016-03-15",
+     "regained": "2017-12-27",
+     "depth_pct": -20.7,
+     "years": 4.7
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-02-08",
+     "low": "2019-03-01",
+     "regained": "2019-06-20",
+     "depth_pct": -16.6,
+     "years": 1.4
+    },
+    {
+     "high": "2019-09-04",
+     "crossed": "2019-09-13",
+     "low": "2020-03-18",
+     "regained": "2021-04-23",
+     "depth_pct": -26.4,
+     "years": 1.6
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 65.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 19.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-030": {
+   "from": "2007-09-04",
+   "to": "2021-12-31",
+   "years": 14.3,
+   "vol_pct": 10.8,
+   "maxdd_pct": 16.6,
+   "sharpe": 0.71,
+   "excess_pct": 7.64,
+   "months_below_pct": 22.1,
+   "episodes": 3,
+   "longest_years": 3.2,
+   "episode_list": [
+    {
+     "high": "2008-03-13",
+     "crossed": "2008-08-11",
+     "low": "2009-06-22",
+     "regained": "2009-09-17",
+     "depth_pct": -16.4,
+     "years": 1.5
+    },
+    {
+     "high": "2013-05-08",
+     "crossed": "2013-05-31",
+     "low": "2013-10-08",
+     "regained": "2016-07-08",
+     "depth_pct": -15.7,
+     "years": 3.2
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-02-05",
+     "low": "2020-03-18",
+     "regained": "2020-07-21",
+     "depth_pct": -16.6,
+     "years": 2.5
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 15.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 23.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 31.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-070": {
+   "from": "2011-01-03",
+   "to": "2021-12-31",
+   "years": 11.0,
+   "vol_pct": 11.0,
+   "maxdd_pct": 21.8,
+   "sharpe": 0.35,
+   "excess_pct": 3.83,
+   "months_below_pct": 33.3,
+   "episodes": 3,
+   "longest_years": 6.3,
+   "episode_list": [
+    {
+     "high": "2011-09-02",
+     "crossed": "2013-05-28",
+     "low": "2016-03-15",
+     "regained": "2017-12-26",
+     "depth_pct": -21.8,
+     "years": 6.3
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-10-10",
+     "low": "2019-03-01",
+     "regained": "2019-06-20",
+     "depth_pct": -14.9,
+     "years": 1.4
+    },
+    {
+     "high": "2019-09-04",
+     "crossed": "2019-09-13",
+     "low": "2020-03-18",
+     "regained": "2021-02-24",
+     "depth_pct": -17.4,
+     "years": 1.5
+    }
+   ],
+   "by_stretch": {
+    "2013-2017": {
+     "months_below_pct": 65.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 10.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-130": {
+   "from": "1995-06-01",
+   "to": "2011-05-31",
+   "years": 16.2,
+   "vol_pct": 10.2,
+   "maxdd_pct": 23.6,
+   "sharpe": 1.08,
+   "excess_pct": 10.99,
+   "months_below_pct": 13.0,
+   "episodes": 3,
+   "longest_years": 1.9,
+   "episode_list": [
+    {
+     "high": "1998-04-03",
+     "crossed": "1998-08-31",
+     "low": "1999-06-01",
+     "regained": "2000-02-22",
+     "depth_pct": -11.8,
+     "years": 1.9
+    },
+    {
+     "high": "2001-01-08",
+     "crossed": "2001-09-04",
+     "low": "2001-12-13",
+     "regained": "2002-12-19",
+     "depth_pct": -14.7,
+     "years": 1.9
+    },
+    {
+     "high": "2008-05-20",
+     "crossed": "2008-09-09",
+     "low": "2009-03-03",
+     "regained": "2010-04-07",
+     "depth_pct": -23.6,
+     "years": 1.9
+    }
+   ],
+   "by_stretch": {
+    "1998-2002": {
+     "months_below_pct": 20.0,
+     "new_episodes": 2
+    },
+    "2003-2007": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 32.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-060": {
+   "from": "2007-09-04",
+   "to": "2021-12-31",
+   "years": 14.3,
+   "vol_pct": 10.9,
+   "maxdd_pct": 31.2,
+   "sharpe": 0.32,
+   "excess_pct": 3.49,
+   "months_below_pct": 32.6,
+   "episodes": 5,
+   "longest_years": 3.9,
+   "episode_list": [
+    {
+     "high": "2007-10-12",
+     "crossed": "2008-09-04",
+     "low": "2008-10-27",
+     "regained": "2011-02-08",
+     "depth_pct": -18.8,
+     "years": 3.3
+    },
+    {
+     "high": "2011-04-29",
+     "crossed": "2011-08-08",
+     "low": "2012-06-01",
+     "regained": "2013-01-18",
+     "depth_pct": -11.9,
+     "years": 1.7
+    },
+    {
+     "high": "2014-07-03",
+     "crossed": "2014-10-10",
+     "low": "2014-10-16",
+     "regained": "2015-04-09",
+     "depth_pct": -11.1,
+     "years": 0.8
+    },
+    {
+     "high": "2015-05-21",
+     "crossed": "2015-08-24",
+     "low": "2016-02-11",
+     "regained": "2017-02-13",
+     "depth_pct": -14.6,
+     "years": 1.7
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-02-05",
+     "low": "2020-03-23",
+     "regained": null,
+     "depth_pct": -31.2,
+     "years": 3.9
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 27.0,
+     "new_episodes": 2
+    },
+    "2013-2017": {
+     "months_below_pct": 3.0,
+     "new_episodes": 2
+    },
+    "2018-2021": {
+     "months_below_pct": 79.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-061": {
+   "from": "2007-10-01",
+   "to": "2021-12-31",
+   "years": 14.2,
+   "vol_pct": 10.6,
+   "maxdd_pct": 28.6,
+   "sharpe": 0.54,
+   "excess_pct": 5.72,
+   "months_below_pct": 27.5,
+   "episodes": 3,
+   "longest_years": 3.7,
+   "episode_list": [
+    {
+     "high": "2013-04-26",
+     "crossed": "2013-06-07",
+     "low": "2013-12-26",
+     "regained": "2016-02-11",
+     "depth_pct": -17.0,
+     "years": 2.8
+    },
+    {
+     "high": "2016-07-08",
+     "crossed": "2016-11-14",
+     "low": "2018-11-08",
+     "regained": "2020-03-03",
+     "depth_pct": -28.6,
+     "years": 3.7
+    },
+    {
+     "high": "2020-03-06",
+     "crossed": "2020-03-11",
+     "low": "2020-03-18",
+     "regained": "2020-07-28",
+     "depth_pct": -18.3,
+     "years": 0.4
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2013-2017": {
+     "months_below_pct": 40.0,
+     "new_episodes": 2
+    },
+    "2018-2021": {
+     "months_below_pct": 48.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-062": {
+   "from": "2007-09-04",
+   "to": "2021-12-31",
+   "years": 14.3,
+   "vol_pct": 15.4,
+   "maxdd_pct": 48.8,
+   "sharpe": 0.22,
+   "excess_pct": 3.46,
+   "months_below_pct": 52.3,
+   "episodes": 4,
+   "longest_years": 3.8,
+   "episode_list": [
+    {
+     "high": "2008-05-01",
+     "crossed": "2008-09-15",
+     "low": "2008-09-29",
+     "regained": "2012-02-02",
+     "depth_pct": -39.2,
+     "years": 3.8
+    },
+    {
+     "high": "2013-05-02",
+     "crossed": "2013-05-28",
+     "low": "2013-06-24",
+     "regained": "2016-06-29",
+     "depth_pct": -26.2,
+     "years": 3.2
+    },
+    {
+     "high": "2018-01-05",
+     "crossed": "2018-02-08",
+     "low": "2018-11-20",
+     "regained": "2019-06-19",
+     "depth_pct": -19.5,
+     "years": 1.5
+    },
+    {
+     "high": "2020-02-21",
+     "crossed": "2020-03-09",
+     "low": "2020-03-19",
+     "regained": null,
+     "depth_pct": -48.8,
+     "years": 1.9
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 53.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 40.0,
+     "new_episodes": 1
+    },
+    "2018-2021": {
+     "months_below_pct": 71.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-063": {
+   "from": "2007-11-01",
+   "to": "2021-12-31",
+   "years": 14.2,
+   "vol_pct": 10.5,
+   "maxdd_pct": 61.2,
+   "sharpe": -0.3,
+   "excess_pct": -3.17,
+   "months_below_pct": 87.6,
+   "episodes": 1,
+   "longest_years": 13.5,
+   "episode_list": [
+    {
+     "high": "2008-07-02",
+     "crossed": "2008-09-16",
+     "low": "2020-04-28",
+     "regained": null,
+     "depth_pct": -61.2,
+     "years": 13.5
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 68.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 100.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 100.0,
+     "new_episodes": 0
+    }
+   }
+  },
+  "M-064": {
+   "from": "2007-09-04",
+   "to": "2021-12-31",
+   "years": 14.3,
+   "vol_pct": 10.5,
+   "maxdd_pct": 36.2,
+   "sharpe": 0.28,
+   "excess_pct": 2.91,
+   "months_below_pct": 67.4,
+   "episodes": 2,
+   "longest_years": 10.4,
+   "episode_list": [
+    {
+     "high": "2008-03-14",
+     "crossed": "2008-08-11",
+     "low": "2008-09-11",
+     "regained": "2009-11-11",
+     "depth_pct": -15.6,
+     "years": 1.7
+    },
+    {
+     "high": "2011-08-22",
+     "crossed": "2012-05-16",
+     "low": "2015-12-17",
+     "regained": null,
+     "depth_pct": -36.2,
+     "years": 10.4
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 15.0,
+     "new_episodes": 2
+    },
+    "2013-2017": {
+     "months_below_pct": 98.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 100.0,
+     "new_episodes": 0
+    }
+   }
+  },
+  "M-125": {
+   "from": "1995-03-01",
+   "to": "2011-05-31",
+   "years": 17.2,
+   "vol_pct": 10.1,
+   "maxdd_pct": 32.8,
+   "sharpe": 0.89,
+   "excess_pct": 9.02,
+   "months_below_pct": 31.8,
+   "episodes": 4,
+   "longest_years": 3.0,
+   "episode_list": [
+    {
+     "high": "1997-10-10",
+     "crossed": "1997-12-15",
+     "low": "1999-02-26",
+     "regained": "2000-10-12",
+     "depth_pct": -32.8,
+     "years": 3.0
+    },
+    {
+     "high": "2000-12-11",
+     "crossed": "2001-03-30",
+     "low": "2001-11-06",
+     "regained": "2003-01-30",
+     "depth_pct": -22.1,
+     "years": 2.1
+    },
+    {
+     "high": "2006-05-11",
+     "crossed": "2007-01-11",
+     "low": "2007-01-11",
+     "regained": "2007-04-13",
+     "depth_pct": -10.5,
+     "years": 0.9
+    },
+    {
+     "high": "2008-07-02",
+     "crossed": "2008-08-08",
+     "low": "2009-03-11",
+     "regained": "2010-09-30",
+     "depth_pct": -22.9,
+     "years": 2.2
+    }
+   ],
+   "by_stretch": {
+    "1998-2002": {
+     "months_below_pct": 75.0,
+     "new_episodes": 1
+    },
+    "2003-2007": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    },
+    "2008-2012": {
+     "months_below_pct": 39.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-002": {
+   "from": "2006-09-01",
+   "to": "2021-12-31",
+   "years": 15.3,
+   "vol_pct": 11.9,
+   "maxdd_pct": 27.7,
+   "sharpe": 0.56,
+   "excess_pct": 6.73,
+   "months_below_pct": 29.3,
+   "episodes": 3,
+   "longest_years": 5.6,
+   "episode_list": [
+    {
+     "high": "2007-07-19",
+     "crossed": "2008-01-17",
+     "low": "2009-03-09",
+     "regained": "2013-03-08",
+     "depth_pct": -27.7,
+     "years": 5.6
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2018-02-05",
+     "low": "2018-12-24",
+     "regained": "2019-12-12",
+     "depth_pct": -16.6,
+     "years": 1.9
+    },
+    {
+     "high": "2020-02-19",
+     "crossed": "2020-02-27",
+     "low": "2020-03-23",
+     "regained": "2021-08-06",
+     "depth_pct": -27.0,
+     "years": 1.5
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 70.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 25.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "SP500 futures": {
+   "from": "1994-01-03",
+   "to": "2011-05-31",
+   "years": 17.6,
+   "vol_pct": 10.9,
+   "maxdd_pct": 29.7,
+   "sharpe": 0.41,
+   "excess_pct": 4.41,
+   "months_below_pct": 43.1,
+   "episodes": 4,
+   "longest_years": 6.7,
+   "episode_list": [
+    {
+     "high": "1994-02-02",
+     "crossed": "1994-04-04",
+     "low": "1994-04-04",
+     "regained": "1995-03-24",
+     "depth_pct": -10.5,
+     "years": 1.1
+    },
+    {
+     "high": "1998-07-17",
+     "crossed": "1998-08-31",
+     "low": "1998-08-31",
+     "regained": "1998-12-29",
+     "depth_pct": -10.9,
+     "years": 0.5
+    },
+    {
+     "high": "2000-03-24",
+     "crossed": "2000-12-20",
+     "low": "2002-07-23",
+     "regained": "2006-12-14",
+     "depth_pct": -29.7,
+     "years": 6.7
+    },
+    {
+     "high": "2007-07-13",
+     "crossed": "2008-01-16",
+     "low": "2009-03-09",
+     "regained": null,
+     "depth_pct": -28.2,
+     "years": 3.9
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    },
+    "1998-2002": {
+     "months_below_pct": 40.0,
+     "new_episodes": 2
+    },
+    "2003-2007": {
+     "months_below_pct": 53.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 83.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "US10 futures": {
+   "from": "1994-02-01",
+   "to": "2011-05-31",
+   "years": 17.2,
+   "vol_pct": 10.4,
+   "maxdd_pct": 25.2,
+   "sharpe": 0.56,
+   "excess_pct": 5.85,
+   "months_below_pct": 25.0,
+   "episodes": 6,
+   "longest_years": 2.9,
+   "episode_list": [
+    {
+     "high": "1994-02-01",
+     "crossed": "1994-03-29",
+     "low": "1994-11-11",
+     "regained": "1995-10-13",
+     "depth_pct": -18.3,
+     "years": 1.7
+    },
+    {
+     "high": "1996-02-13",
+     "crossed": "1996-04-05",
+     "low": "1996-06-12",
+     "regained": "1997-10-30",
+     "depth_pct": -13.5,
+     "years": 1.7
+    },
+    {
+     "high": "1998-10-05",
+     "crossed": "1999-01-11",
+     "low": "2000-01-21",
+     "regained": "2001-09-14",
+     "depth_pct": -25.2,
+     "years": 2.9
+    },
+    {
+     "high": "2003-06-13",
+     "crossed": "2003-07-29",
+     "low": "2003-09-02",
+     "regained": "2004-03-16",
+     "depth_pct": -11.9,
+     "years": 0.8
+    },
+    {
+     "high": "2005-06-02",
+     "crossed": "2006-03-03",
+     "low": "2007-06-12",
+     "regained": "2007-11-15",
+     "depth_pct": -16.9,
+     "years": 2.5
+    },
+    {
+     "high": "2010-11-04",
+     "crossed": "2010-12-15",
+     "low": "2011-02-08",
+     "regained": null,
+     "depth_pct": -11.1,
+     "years": 0.6
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 40.0,
+     "new_episodes": 2
+    },
+    "1998-2002": {
+     "months_below_pct": 38.0,
+     "new_episodes": 1
+    },
+    "2003-2007": {
+     "months_below_pct": 17.0,
+     "new_episodes": 2
+    },
+    "2008-2012": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    }
+   }
+  }
+ },
+ "uses": {
+  "M-103": {
+   "reviews": 6,
+   "halved": 6,
+   "went_flat": 2,
+   "days_not_full_pct": 16.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 32.2,
+    "sharpe": 0.66,
+    "excess_pct": 6.55,
+    "months_below_pct": 17.0
+   },
+   "braked": {
+    "vol_pct": 8.4,
+    "maxdd_pct": 25.5,
+    "sharpe": 0.68,
+    "excess_pct": 5.68,
+    "months_below_pct": 14.4
+   },
+   "saved_to_the_low_pct": 27.5,
+   "given_up_after_pct": -49.0,
+   "total_pct": -25.3,
+   "against_holding_less": {
+    "window": "1993-01-04..2021-12-31",
+    "months": 348,
+    "k": 0.838,
+    "vol_pct": 8.38,
+    "correlation": 0.943,
+    "sharpe": [
+     0.678,
+     0.655
+    ],
+    "sharpe_diff_t": -0.07,
+    "sharpe_kept": 1.034,
+    "maxdd_pct": [
+     25.45,
+     27.57
+    ],
+    "drawdown_shallower_by": 0.077,
+    "tail_months": 35,
+    "tail_pct": [
+     -3.614,
+     -3.559
+    ],
+    "tail_diff_t": 0.61,
+    "return_at_10pct_drawdown_pct": [
+     2.07,
+     1.86
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "1994-12-08",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1995-05-09",
+     "event": "restore_full"
+    },
+    {
+     "date": "1998-08-31",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1998-12-21",
+     "event": "restore_full"
+    },
+    {
+     "date": "2000-05-23",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2002-07-23",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2002-08-21",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2002-09-20",
+     "event": "restore_full"
+    },
+    {
+     "date": "2008-07-14",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2009-03-02",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2009-03-31",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2009-04-30",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-12-21",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-04-12",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-03-12",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-08-06",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-001": {
+   "reviews": 3,
+   "halved": 3,
+   "went_flat": 1,
+   "days_not_full_pct": 9.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 30.6,
+    "sharpe": 0.73,
+    "excess_pct": 7.3,
+    "months_below_pct": 7.7
+   },
+   "braked": {
+    "vol_pct": 8.1,
+    "maxdd_pct": 21.0,
+    "sharpe": 0.75,
+    "excess_pct": 6.12,
+    "months_below_pct": 7.7
+   },
+   "saved_to_the_low_pct": 14.0,
+   "given_up_after_pct": -30.5,
+   "total_pct": -19.3,
+   "against_holding_less": {
+    "window": "2005-09-01..2021-12-31",
+    "months": 196,
+    "k": 0.812,
+    "vol_pct": 8.12,
+    "correlation": 0.939,
+    "sharpe": [
+     0.753,
+     0.73
+    ],
+    "sharpe_diff_t": -0.3,
+    "sharpe_kept": 1.032,
+    "maxdd_pct": [
+     21.04,
+     25.32
+    ],
+    "drawdown_shallower_by": 0.169,
+    "tail_months": 20,
+    "tail_pct": [
+     -3.297,
+     -3.058
+    ],
+    "tail_diff_t": 0.1,
+    "return_at_10pct_drawdown_pct": [
+     2.79,
+     2.22
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-07-15",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2009-03-05",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2009-04-03",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2009-05-05",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-12-24",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-04-05",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-03-12",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-08-21",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-129": {
+   "reviews": 2,
+   "halved": 2,
+   "went_flat": 1,
+   "days_not_full_pct": 34.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 29.4,
+    "sharpe": 0.45,
+    "excess_pct": 4.52,
+    "months_below_pct": 20.8
+   },
+   "braked": {
+    "vol_pct": 8.0,
+    "maxdd_pct": 20.1,
+    "sharpe": 0.5,
+    "excess_pct": 3.95,
+    "months_below_pct": 21.3
+   },
+   "saved_to_the_low_pct": 19.1,
+   "given_up_after_pct": -28.9,
+   "total_pct": -10.6,
+   "against_holding_less": {
+    "window": "1993-01-05..2011-05-31",
+    "months": 221,
+    "k": 0.797,
+    "vol_pct": 7.97,
+    "correlation": 0.939,
+    "sharpe": [
+     0.496,
+     0.452
+    ],
+    "sharpe_diff_t": 0.29,
+    "sharpe_kept": 1.096,
+    "maxdd_pct": [
+     20.13,
+     23.9
+    ],
+    "drawdown_shallower_by": 0.158,
+    "tail_months": 22,
+    "tail_pct": [
+     -3.369,
+     -3.276
+    ],
+    "tail_diff_t": 0.88,
+    "return_at_10pct_drawdown_pct": [
+     1.9,
+     1.44
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2001-03-12",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2006-10-25",
+     "event": "restore_full"
+    },
+    {
+     "date": "2008-09-17",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2009-03-09",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2009-04-07",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2009-05-07",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-010": {
+   "reviews": 5,
+   "halved": 5,
+   "went_flat": 0,
+   "days_not_full_pct": 32.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 26.4,
+    "sharpe": 0.6,
+    "excess_pct": 5.95,
+    "months_below_pct": 7.0
+   },
+   "braked": {
+    "vol_pct": 8.5,
+    "maxdd_pct": 19.1,
+    "sharpe": 0.47,
+    "excess_pct": 3.98,
+    "months_below_pct": 8.6
+   },
+   "saved_to_the_low_pct": 13.6,
+   "given_up_after_pct": -42.0,
+   "total_pct": -30.4,
+   "against_holding_less": {
+    "window": "2006-08-01..2021-12-31",
+    "months": 185,
+    "k": 0.848,
+    "vol_pct": 8.48,
+    "correlation": 0.958,
+    "sharpe": [
+     0.469,
+     0.595
+    ],
+    "sharpe_diff_t": -2.41,
+    "sharpe_kept": 0.788,
+    "maxdd_pct": [
+     19.15,
+     22.77
+    ],
+    "drawdown_shallower_by": 0.159,
+    "tail_months": 18,
+    "tail_pct": [
+     -3.878,
+     -3.372
+    ],
+    "tail_diff_t": -1.6,
+    "return_at_10pct_drawdown_pct": [
+     2.01,
+     2.09
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2007-06-12",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2007-10-01",
+     "event": "restore_full"
+    },
+    {
+     "date": "2009-04-03",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2009-10-13",
+     "event": "restore_full"
+    },
+    {
+     "date": "2015-08-24",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2017-12-18",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-10-10",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-08-15",
+     "event": "restore_full"
+    },
+    {
+     "date": "2019-09-13",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-08-04",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-030": {
+   "reviews": 3,
+   "halved": 4,
+   "went_flat": 0,
+   "days_not_full_pct": 39.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 18.8,
+    "sharpe": 0.7,
+    "excess_pct": 7.02,
+    "months_below_pct": 15.1
+   },
+   "braked": {
+    "vol_pct": 8.6,
+    "maxdd_pct": 14.7,
+    "sharpe": 0.63,
+    "excess_pct": 5.39,
+    "months_below_pct": 18.4
+   },
+   "saved_to_the_low_pct": 8.5,
+   "given_up_after_pct": -26.7,
+   "total_pct": -25.1,
+   "against_holding_less": {
+    "window": "2006-08-01..2021-12-31",
+    "months": 185,
+    "k": 0.861,
+    "vol_pct": 8.61,
+    "correlation": 0.961,
+    "sharpe": [
+     0.627,
+     0.702
+    ],
+    "sharpe_diff_t": -1.12,
+    "sharpe_kept": 0.892,
+    "maxdd_pct": [
+     14.7,
+     16.3
+    ],
+    "drawdown_shallower_by": 0.098,
+    "tail_months": 18,
+    "tail_pct": [
+     -3.71,
+     -3.685
+    ],
+    "tail_diff_t": -0.36,
+    "return_at_10pct_drawdown_pct": [
+     3.6,
+     3.62
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-07-18",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2009-12-02",
+     "event": "restore_full"
+    },
+    {
+     "date": "2010-01-28",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2010-10-05",
+     "event": "restore_full"
+    },
+    {
+     "date": "2015-12-11",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2017-05-15",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-02-05",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-07-22",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-070": {
+   "reviews": 4,
+   "halved": 4,
+   "went_flat": 0,
+   "days_not_full_pct": 80.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 18.2,
+    "sharpe": 0.56,
+    "excess_pct": 5.62,
+    "months_below_pct": 35.4
+   },
+   "braked": {
+    "vol_pct": 7.3,
+    "maxdd_pct": 15.6,
+    "sharpe": 0.48,
+    "excess_pct": 3.54,
+    "months_below_pct": 48.6
+   },
+   "saved_to_the_low_pct": 10.3,
+   "given_up_after_pct": -32.0,
+   "total_pct": -24.9,
+   "against_holding_less": {
+    "window": "2010-01-04..2021-12-31",
+    "months": 144,
+    "k": 0.734,
+    "vol_pct": 7.34,
+    "correlation": 0.943,
+    "sharpe": [
+     0.482,
+     0.562
+    ],
+    "sharpe_diff_t": -1.36,
+    "sharpe_kept": 0.858,
+    "maxdd_pct": [
+     15.55,
+     13.57
+    ],
+    "drawdown_shallower_by": -0.146,
+    "tail_months": 14,
+    "tail_pct": [
+     -3.235,
+     -2.994
+    ],
+    "tail_diff_t": -0.19,
+    "return_at_10pct_drawdown_pct": [
+     2.25,
+     3.01
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2010-11-16",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2011-04-15",
+     "event": "restore_full"
+    },
+    {
+     "date": "2011-09-23",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2018-01-24",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-02-07",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-08-28",
+     "event": "restore_full"
+    },
+    {
+     "date": "2019-09-10",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-12-30",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-130": {
+   "reviews": 3,
+   "halved": 3,
+   "went_flat": 0,
+   "days_not_full_pct": 23.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 22.7,
+    "sharpe": 1.14,
+    "excess_pct": 11.36,
+    "months_below_pct": 10.8
+   },
+   "braked": {
+    "vol_pct": 9.0,
+    "maxdd_pct": 16.8,
+    "sharpe": 1.14,
+    "excess_pct": 10.25,
+    "months_below_pct": 11.8
+   },
+   "saved_to_the_low_pct": 9.4,
+   "given_up_after_pct": -27.7,
+   "total_pct": -19.1,
+   "against_holding_less": {
+    "window": "1994-06-01..2011-05-31",
+    "months": 204,
+    "k": 0.901,
+    "vol_pct": 9.01,
+    "correlation": 0.971,
+    "sharpe": [
+     1.137,
+     1.136
+    ],
+    "sharpe_diff_t": 0.11,
+    "sharpe_kept": 1.001,
+    "maxdd_pct": [
+     16.82,
+     20.7
+    ],
+    "drawdown_shallower_by": 0.188,
+    "tail_months": 20,
+    "tail_pct": [
+     -3.96,
+     -4.115
+    ],
+    "tail_diff_t": 0.6,
+    "return_at_10pct_drawdown_pct": [
+     5.9,
+     4.7
+    ],
+    "passes": {
+     "margin": true,
+     "zero": true,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "1998-08-31",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2000-02-16",
+     "event": "restore_full"
+    },
+    {
+     "date": "2001-09-04",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2002-12-23",
+     "event": "restore_full"
+    },
+    {
+     "date": "2008-09-10",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2009-12-01",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-060": {
+   "reviews": 3,
+   "halved": 3,
+   "went_flat": 1,
+   "days_not_full_pct": 51.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 29.0,
+    "sharpe": 0.35,
+    "excess_pct": 3.48,
+    "months_below_pct": 27.6
+   },
+   "braked": {
+    "vol_pct": 7.4,
+    "maxdd_pct": 20.3,
+    "sharpe": 0.38,
+    "excess_pct": 2.84,
+    "months_below_pct": 25.4
+   },
+   "saved_to_the_low_pct": 17.7,
+   "given_up_after_pct": -27.2,
+   "total_pct": -9.8,
+   "against_holding_less": {
+    "window": "2006-08-01..2021-12-31",
+    "months": 185,
+    "k": 0.741,
+    "vol_pct": 7.41,
+    "correlation": 0.931,
+    "sharpe": [
+     0.384,
+     0.348
+    ],
+    "sharpe_diff_t": 0.2,
+    "sharpe_kept": 1.104,
+    "maxdd_pct": [
+     20.33,
+     22.13
+    ],
+    "drawdown_shallower_by": 0.082,
+    "tail_months": 18,
+    "tail_pct": [
+     -3.384,
+     -3.388
+    ],
+    "tail_diff_t": 1.59,
+    "return_at_10pct_drawdown_pct": [
+     1.34,
+     1.11
+    ],
+    "passes": {
+     "margin": false,
+     "zero": true,
+     "error_bar": true
+    }
+   },
+   "events": [
+    {
+     "date": "2008-07-15",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2013-01-25",
+     "event": "restore_full"
+    },
+    {
+     "date": "2016-01-07",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2017-02-15",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-02-08",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-03-23",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2020-04-22",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2020-05-21",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-061": {
+   "reviews": 5,
+   "halved": 5,
+   "went_flat": 0,
+   "days_not_full_pct": 49.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 25.3,
+    "sharpe": 0.51,
+    "excess_pct": 5.13,
+    "months_below_pct": 20.7
+   },
+   "braked": {
+    "vol_pct": 8.0,
+    "maxdd_pct": 18.1,
+    "sharpe": 0.4,
+    "excess_pct": 3.22,
+    "months_below_pct": 22.8
+   },
+   "saved_to_the_low_pct": 15.9,
+   "given_up_after_pct": -44.9,
+   "total_pct": -29.3,
+   "against_holding_less": {
+    "window": "2006-09-01..2021-12-31",
+    "months": 184,
+    "k": 0.801,
+    "vol_pct": 8.01,
+    "correlation": 0.95,
+    "sharpe": [
+     0.402,
+     0.513
+    ],
+    "sharpe_diff_t": -1.53,
+    "sharpe_kept": 0.783,
+    "maxdd_pct": [
+     18.07,
+     20.67
+    ],
+    "drawdown_shallower_by": 0.126,
+    "tail_months": 18,
+    "tail_pct": [
+     -3.889,
+     -3.6
+    ],
+    "tail_diff_t": -0.83,
+    "return_at_10pct_drawdown_pct": [
+     1.72,
+     1.9
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2007-06-07",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2007-11-09",
+     "event": "restore_full"
+    },
+    {
+     "date": "2013-06-12",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2016-02-10",
+     "event": "restore_full"
+    },
+    {
+     "date": "2016-11-14",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-02-28",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-03-12",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-07-09",
+     "event": "restore_full"
+    },
+    {
+     "date": "2021-02-25",
+     "event": "halve_gross"
+    }
+   ]
+  },
+  "M-062": {
+   "reviews": 4,
+   "halved": 5,
+   "went_flat": 2,
+   "days_not_full_pct": 25.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 35.3,
+    "sharpe": 0.36,
+    "excess_pct": 3.6,
+    "months_below_pct": 27.0
+   },
+   "braked": {
+    "vol_pct": 7.4,
+    "maxdd_pct": 23.0,
+    "sharpe": 0.3,
+    "excess_pct": 2.24,
+    "months_below_pct": 27.6
+   },
+   "saved_to_the_low_pct": 29.1,
+   "given_up_after_pct": -42.3,
+   "total_pct": -20.9,
+   "against_holding_less": {
+    "window": "2006-08-01..2021-12-31",
+    "months": 185,
+    "k": 0.741,
+    "vol_pct": 7.41,
+    "correlation": 0.907,
+    "sharpe": [
+     0.303,
+     0.36
+    ],
+    "sharpe_diff_t": -1.46,
+    "sharpe_kept": 0.841,
+    "maxdd_pct": [
+     23.04,
+     27.29
+    ],
+    "drawdown_shallower_by": 0.156,
+    "tail_months": 18,
+    "tail_pct": [
+     -5.166,
+     -4.014
+    ],
+    "tail_diff_t": -1.25,
+    "return_at_10pct_drawdown_pct": [
+     0.92,
+     0.9
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-09-16",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2008-10-28",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2008-11-26",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2008-12-29",
+     "event": "restore_full"
+    },
+    {
+     "date": "2013-06-05",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2014-08-27",
+     "event": "restore_full"
+    },
+    {
+     "date": "2014-12-12",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2016-07-08",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-10-24",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-06-18",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-03-09",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-03-18",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2020-04-17",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2020-05-18",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-063": {
+   "reviews": 1,
+   "halved": 2,
+   "went_flat": 2,
+   "days_not_full_pct": 73.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 61.6,
+    "sharpe": -0.22,
+    "excess_pct": -2.24,
+    "months_below_pct": 82.0
+   },
+   "braked": {
+    "vol_pct": 6.3,
+    "maxdd_pct": 35.0,
+    "sharpe": 0.14,
+    "excess_pct": 0.86,
+    "months_below_pct": 82.0
+   },
+   "saved_to_the_low_pct": 48.1,
+   "given_up_after_pct": -0.8,
+   "total_pct": 47.3,
+   "against_holding_less": {
+    "window": "2006-10-02..2021-12-31",
+    "months": 183,
+    "k": 0.63,
+    "vol_pct": 6.3,
+    "correlation": 0.896,
+    "sharpe": [
+     0.137,
+     -0.224
+    ],
+    "sharpe_diff_t": 2.53,
+    "sharpe_kept": -0.613,
+    "maxdd_pct": [
+     35.02,
+     44.53
+    ],
+    "drawdown_shallower_by": 0.214,
+    "tail_months": 18,
+    "tail_pct": [
+     -3.344,
+     -3.986
+    ],
+    "tail_diff_t": 2.34,
+    "return_at_10pct_drawdown_pct": [
+     0.22,
+     -0.26
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-09-15",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2014-11-04",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2014-12-04",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2015-01-06",
+     "event": "restore_full"
+    },
+    {
+     "date": "2015-08-03",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-03-06",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2020-04-06",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2020-05-06",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-064": {
+   "reviews": 2,
+   "halved": 5,
+   "went_flat": 1,
+   "days_not_full_pct": 48.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 33.8,
+    "sharpe": 0.28,
+    "excess_pct": 2.75,
+    "months_below_pct": 63.2
+   },
+   "braked": {
+    "vol_pct": 7.8,
+    "maxdd_pct": 28.9,
+    "sharpe": 0.19,
+    "excess_pct": 1.52,
+    "months_below_pct": 64.3
+   },
+   "saved_to_the_low_pct": 11.6,
+   "given_up_after_pct": -30.4,
+   "total_pct": -19.0,
+   "against_holding_less": {
+    "window": "2006-08-01..2021-12-31",
+    "months": 185,
+    "k": 0.784,
+    "vol_pct": 7.84,
+    "correlation": 0.938,
+    "sharpe": [
+     0.194,
+     0.275
+    ],
+    "sharpe_diff_t": -0.9,
+    "sharpe_kept": 0.704,
+    "maxdd_pct": [
+     28.87,
+     27.32
+    ],
+    "drawdown_shallower_by": -0.057,
+    "tail_months": 18,
+    "tail_pct": [
+     -4.054,
+     -3.534
+    ],
+    "tail_diff_t": -1.95,
+    "return_at_10pct_drawdown_pct": [
+     0.48,
+     0.73
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-08-11",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2009-11-19",
+     "event": "restore_full"
+    },
+    {
+     "date": "2012-05-15",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2014-11-05",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2014-12-05",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2015-01-07",
+     "event": "restore_full"
+    },
+    {
+     "date": "2015-11-27",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2016-04-29",
+     "event": "restore_full"
+    },
+    {
+     "date": "2016-12-14",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-08-26",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-03-16",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-07-27",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-125": {
+   "reviews": 5,
+   "halved": 6,
+   "went_flat": 1,
+   "days_not_full_pct": 42.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 32.6,
+    "sharpe": 0.77,
+    "excess_pct": 7.71,
+    "months_below_pct": 32.9
+   },
+   "braked": {
+    "vol_pct": 8.3,
+    "maxdd_pct": 22.4,
+    "sharpe": 0.8,
+    "excess_pct": 6.67,
+    "months_below_pct": 30.4
+   },
+   "saved_to_the_low_pct": 28.9,
+   "given_up_after_pct": -39.8,
+   "total_pct": -19.0,
+   "against_holding_less": {
+    "window": "1994-03-01..2011-05-31",
+    "months": 207,
+    "k": 0.834,
+    "vol_pct": 8.34,
+    "correlation": 0.953,
+    "sharpe": [
+     0.799,
+     0.771
+    ],
+    "sharpe_diff_t": 0.29,
+    "sharpe_kept": 1.036,
+    "maxdd_pct": [
+     22.38,
+     28.01
+    ],
+    "drawdown_shallower_by": 0.201,
+    "tail_months": 21,
+    "tail_pct": [
+     -3.983,
+     -4.095
+    ],
+    "tail_diff_t": 0.55,
+    "return_at_10pct_drawdown_pct": [
+     2.79,
+     2.08
+    ],
+    "passes": {
+     "margin": true,
+     "zero": true,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "1994-12-01",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1996-01-03",
+     "event": "restore_full"
+    },
+    {
+     "date": "1997-12-15",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1998-12-01",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "1998-12-31",
+     "event": "reenter_half"
+    },
+    {
+     "date": "1999-02-01",
+     "event": "restore_full"
+    },
+    {
+     "date": "2001-03-30",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2003-02-04",
+     "event": "restore_full"
+    },
+    {
+     "date": "2003-03-26",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2003-08-12",
+     "event": "restore_full"
+    },
+    {
+     "date": "2007-01-11",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2007-06-14",
+     "event": "restore_full"
+    },
+    {
+     "date": "2008-08-08",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2010-10-06",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-002": {
+   "reviews": 3,
+   "halved": 4,
+   "went_flat": 1,
+   "days_not_full_pct": 10.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 32.9,
+    "sharpe": 0.56,
+    "excess_pct": 5.63,
+    "months_below_pct": 12.2
+   },
+   "braked": {
+    "vol_pct": 8.1,
+    "maxdd_pct": 28.2,
+    "sharpe": 0.58,
+    "excess_pct": 4.71,
+    "months_below_pct": 13.3
+   },
+   "saved_to_the_low_pct": 9.7,
+   "given_up_after_pct": -24.1,
+   "total_pct": -15.0,
+   "against_holding_less": {
+    "window": "2005-09-01..2021-12-31",
+    "months": 196,
+    "k": 0.811,
+    "vol_pct": 8.11,
+    "correlation": 0.934,
+    "sharpe": [
+     0.581,
+     0.563
+    ],
+    "sharpe_diff_t": -0.63,
+    "sharpe_kept": 1.031,
+    "maxdd_pct": [
+     28.23,
+     27.34
+    ],
+    "drawdown_shallower_by": -0.032,
+    "tail_months": 20,
+    "tail_pct": [
+     -3.635,
+     -3.208
+    ],
+    "tail_diff_t": -0.3,
+    "return_at_10pct_drawdown_pct": [
+     1.53,
+     1.56
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-07-02",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2008-11-20",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2008-12-22",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2009-01-23",
+     "event": "restore_full"
+    },
+    {
+     "date": "2009-03-02",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2009-05-04",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-12-24",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-07-03",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-03-09",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-08-03",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "SP500 futures": {
+   "reviews": 2,
+   "halved": 4,
+   "went_flat": 2,
+   "days_not_full_pct": 17.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 36.5,
+    "sharpe": 0.31,
+    "excess_pct": 3.09,
+    "months_below_pct": 47.1
+   },
+   "braked": {
+    "vol_pct": 8.0,
+    "maxdd_pct": 29.3,
+    "sharpe": 0.36,
+    "excess_pct": 2.9,
+    "months_below_pct": 32.6
+   },
+   "saved_to_the_low_pct": 10.9,
+   "given_up_after_pct": -13.9,
+   "total_pct": -3.6,
+   "against_holding_less": {
+    "window": "1993-01-05..2011-05-31",
+    "months": 221,
+    "k": 0.798,
+    "vol_pct": 7.98,
+    "correlation": 0.925,
+    "sharpe": [
+     0.363,
+     0.309
+    ],
+    "sharpe_diff_t": 0.41,
+    "sharpe_kept": 1.174,
+    "maxdd_pct": [
+     29.32,
+     29.75
+    ],
+    "drawdown_shallower_by": 0.014,
+    "tail_months": 22,
+    "tail_pct": [
+     -3.637,
+     -3.443
+    ],
+    "tail_diff_t": 1.03,
+    "return_at_10pct_drawdown_pct": [
+     0.89,
+     0.79
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "1998-08-31",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1998-12-23",
+     "event": "restore_full"
+    },
+    {
+     "date": "2000-12-20",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2002-07-19",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2002-08-19",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2002-09-18",
+     "event": "restore_full"
+    },
+    {
+     "date": "2008-01-21",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2008-11-20",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2008-12-19",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2009-01-21",
+     "event": "restore_full"
+    },
+    {
+     "date": "2009-03-02",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2009-05-04",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "US10 futures": {
+   "reviews": 8,
+   "halved": 7,
+   "went_flat": 0,
+   "days_not_full_pct": 59.0,
+   "as_is": {
+    "vol_pct": 10.0,
+    "maxdd_pct": 20.7,
+    "sharpe": 0.65,
+    "excess_pct": 6.51,
+    "months_below_pct": 19.0
+   },
+   "braked": {
+    "vol_pct": 8.0,
+    "maxdd_pct": 15.6,
+    "sharpe": 0.53,
+    "excess_pct": 4.25,
+    "months_below_pct": 23.5
+   },
+   "saved_to_the_low_pct": 17.1,
+   "given_up_after_pct": -61.5,
+   "total_pct": -41.3,
+   "against_holding_less": {
+    "window": "1993-01-05..2011-05-31",
+    "months": 221,
+    "k": 0.8,
+    "vol_pct": 8.0,
+    "correlation": 0.95,
+    "sharpe": [
+     0.531,
+     0.651
+    ],
+    "sharpe_diff_t": -2.11,
+    "sharpe_kept": 0.815,
+    "maxdd_pct": [
+     15.61,
+     16.9
+    ],
+    "drawdown_shallower_by": 0.076,
+    "tail_months": 22,
+    "tail_pct": [
+     -3.909,
+     -3.576
+    ],
+    "tail_diff_t": -0.84,
+    "return_at_10pct_drawdown_pct": [
+     2.65,
+     2.99
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "1994-03-25",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1995-06-05",
+     "event": "restore_full"
+    },
+    {
+     "date": "1996-04-08",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1997-12-19",
+     "event": "restore_full"
+    },
+    {
+     "date": "1999-02-24",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2001-08-29",
+     "event": "restore_full"
+    },
+    {
+     "date": "2003-07-28",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2004-03-08",
+     "event": "restore_full"
+    },
+    {
+     "date": "2004-04-13",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2007-11-26",
+     "event": "restore_full"
+    },
+    {
+     "date": "2009-05-27",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2010-05-21",
+     "event": "restore_full"
+    },
+    {
+     "date": "2011-02-08",
+     "event": "halve_gross"
+    }
+   ]
+  }
+ },
+ "uses_sized_live": {
+  "M-103": {
+   "reviews": 8,
+   "halved": 8,
+   "went_flat": 0,
+   "days_not_full_pct": 47.0,
+   "as_is": {
+    "vol_pct": 11.2,
+    "maxdd_pct": 26.6,
+    "sharpe": 0.65,
+    "excess_pct": 7.22,
+    "months_below_pct": 23.5
+   },
+   "braked": {
+    "vol_pct": 8.7,
+    "maxdd_pct": 18.8,
+    "sharpe": 0.6,
+    "excess_pct": 5.23,
+    "months_below_pct": 25.3
+   },
+   "saved_to_the_low_pct": 35.3,
+   "given_up_after_pct": -84.9,
+   "total_pct": -55.7,
+   "against_holding_less": {
+    "window": "1994-01-03..2021-12-31",
+    "months": 336,
+    "k": 0.776,
+    "vol_pct": 8.65,
+    "correlation": 0.947,
+    "sharpe": [
+     0.604,
+     0.647
+    ],
+    "sharpe_diff_t": -1.27,
+    "sharpe_kept": 0.934,
+    "maxdd_pct": [
+     18.8,
+     21.13
+    ],
+    "drawdown_shallower_by": 0.111,
+    "tail_months": 34,
+    "tail_pct": [
+     -3.911,
+     -3.584
+    ],
+    "tail_diff_t": -0.72,
+    "return_at_10pct_drawdown_pct": [
+     2.7,
+     2.54
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "1994-03-30",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1995-06-01",
+     "event": "restore_full"
+    },
+    {
+     "date": "1998-08-31",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1999-01-06",
+     "event": "restore_full"
+    },
+    {
+     "date": "2000-12-20",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2004-12-15",
+     "event": "restore_full"
+    },
+    {
+     "date": "2008-07-02",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2011-05-10",
+     "event": "restore_full"
+    },
+    {
+     "date": "2011-08-04",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2012-07-03",
+     "event": "restore_full"
+    },
+    {
+     "date": "2015-08-25",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2016-07-01",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-02-05",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-11-18",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-02-27",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2021-06-08",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-001": {
+   "reviews": 5,
+   "halved": 5,
+   "went_flat": 0,
+   "days_not_full_pct": 50.0,
+   "as_is": {
+    "vol_pct": 12.0,
+    "maxdd_pct": 26.9,
+    "sharpe": 0.73,
+    "excess_pct": 8.77,
+    "months_below_pct": 17.4
+   },
+   "braked": {
+    "vol_pct": 8.8,
+    "maxdd_pct": 18.7,
+    "sharpe": 0.71,
+    "excess_pct": 6.29,
+    "months_below_pct": 22.3
+   },
+   "saved_to_the_low_pct": 20.9,
+   "given_up_after_pct": -53.6,
+   "total_pct": -38.1,
+   "against_holding_less": {
+    "window": "2006-09-01..2021-12-31",
+    "months": 184,
+    "k": 0.733,
+    "vol_pct": 8.8,
+    "correlation": 0.943,
+    "sharpe": [
+     0.715,
+     0.731
+    ],
+    "sharpe_diff_t": -1.04,
+    "sharpe_kept": 0.978,
+    "maxdd_pct": [
+     18.72,
+     20.26
+    ],
+    "drawdown_shallower_by": 0.076,
+    "tail_months": 18,
+    "tail_pct": [
+     -3.915,
+     -3.427
+    ],
+    "tail_diff_t": -0.14,
+    "return_at_10pct_drawdown_pct": [
+     3.24,
+     3.06
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-07-02",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2011-04-26",
+     "event": "restore_full"
+    },
+    {
+     "date": "2011-08-08",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2012-09-06",
+     "event": "restore_full"
+    },
+    {
+     "date": "2015-08-25",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2016-04-13",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-02-05",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-11-25",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-02-27",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2021-06-10",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-129": {
+   "reviews": 3,
+   "halved": 3,
+   "went_flat": 0,
+   "days_not_full_pct": 47.0,
+   "as_is": {
+    "vol_pct": 10.8,
+    "maxdd_pct": 25.2,
+    "sharpe": 0.47,
+    "excess_pct": 5.07,
+    "months_below_pct": 28.7
+   },
+   "braked": {
+    "vol_pct": 8.7,
+    "maxdd_pct": 18.2,
+    "sharpe": 0.44,
+    "excess_pct": 3.84,
+    "months_below_pct": 31.6
+   },
+   "saved_to_the_low_pct": 17.2,
+   "given_up_after_pct": -37.8,
+   "total_pct": -21.6,
+   "against_holding_less": {
+    "window": "1994-01-03..2011-05-31",
+    "months": 209,
+    "k": 0.813,
+    "vol_pct": 8.74,
+    "correlation": 0.952,
+    "sharpe": [
+     0.44,
+     0.471
+    ],
+    "sharpe_diff_t": -0.61,
+    "sharpe_kept": 0.932,
+    "maxdd_pct": [
+     18.24,
+     20.86
+    ],
+    "drawdown_shallower_by": 0.125,
+    "tail_months": 21,
+    "tail_pct": [
+     -3.699,
+     -3.46
+    ],
+    "tail_diff_t": -0.58,
+    "return_at_10pct_drawdown_pct": [
+     2.04,
+     1.89
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "1994-03-30",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1995-05-08",
+     "event": "restore_full"
+    },
+    {
+     "date": "2001-03-12",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2004-12-13",
+     "event": "restore_full"
+    },
+    {
+     "date": "2008-01-21",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2011-05-31",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-010": {
+   "reviews": 4,
+   "halved": 4,
+   "went_flat": 0,
+   "days_not_full_pct": 56.0,
+   "as_is": {
+    "vol_pct": 11.5,
+    "maxdd_pct": 26.4,
+    "sharpe": 0.6,
+    "excess_pct": 6.9,
+    "months_below_pct": 27.9
+   },
+   "braked": {
+    "vol_pct": 8.5,
+    "maxdd_pct": 18.6,
+    "sharpe": 0.57,
+    "excess_pct": 4.83,
+    "months_below_pct": 33.1
+   },
+   "saved_to_the_low_pct": 16.3,
+   "given_up_after_pct": -43.1,
+   "total_pct": -29.7,
+   "against_holding_less": {
+    "window": "2007-09-04..2021-12-31",
+    "months": 172,
+    "k": 0.739,
+    "vol_pct": 8.48,
+    "correlation": 0.944,
+    "sharpe": [
+     0.57,
+     0.602
+    ],
+    "sharpe_diff_t": -0.92,
+    "sharpe_kept": 0.947,
+    "maxdd_pct": [
+     18.64,
+     20.07
+    ],
+    "drawdown_shallower_by": 0.071,
+    "tail_months": 17,
+    "tail_pct": [
+     -4.219,
+     -3.781
+    ],
+    "tail_diff_t": -0.17,
+    "return_at_10pct_drawdown_pct": [
+     2.49,
+     2.44
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2010-05-20",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2010-09-21",
+     "event": "restore_full"
+    },
+    {
+     "date": "2013-05-29",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2017-12-18",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-02-08",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-08-07",
+     "event": "restore_full"
+    },
+    {
+     "date": "2019-09-13",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2021-04-23",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-030": {
+   "reviews": 3,
+   "halved": 4,
+   "went_flat": 0,
+   "days_not_full_pct": 53.0,
+   "as_is": {
+    "vol_pct": 10.8,
+    "maxdd_pct": 16.6,
+    "sharpe": 0.71,
+    "excess_pct": 7.64,
+    "months_below_pct": 22.1
+   },
+   "braked": {
+    "vol_pct": 8.4,
+    "maxdd_pct": 14.0,
+    "sharpe": 0.67,
+    "excess_pct": 5.67,
+    "months_below_pct": 27.9
+   },
+   "saved_to_the_low_pct": 7.8,
+   "given_up_after_pct": -28.3,
+   "total_pct": -28.3,
+   "against_holding_less": {
+    "window": "2007-09-04..2021-12-31",
+    "months": 172,
+    "k": 0.775,
+    "vol_pct": 8.4,
+    "correlation": 0.947,
+    "sharpe": [
+     0.675,
+     0.705
+    ],
+    "sharpe_diff_t": -0.6,
+    "sharpe_kept": 0.956,
+    "maxdd_pct": [
+     13.96,
+     12.9
+    ],
+    "drawdown_shallower_by": -0.082,
+    "tail_months": 17,
+    "tail_pct": [
+     -3.66,
+     -3.741
+    ],
+    "tail_diff_t": 0.85,
+    "return_at_10pct_drawdown_pct": [
+     4.02,
+     4.54
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-08-11",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2009-10-06",
+     "event": "restore_full"
+    },
+    {
+     "date": "2013-05-31",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2016-07-08",
+     "event": "restore_full"
+    },
+    {
+     "date": "2016-09-13",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2017-07-26",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-02-05",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-07-27",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-070": {
+   "reviews": 3,
+   "halved": 3,
+   "went_flat": 0,
+   "days_not_full_pct": 63.0,
+   "as_is": {
+    "vol_pct": 11.0,
+    "maxdd_pct": 21.8,
+    "sharpe": 0.35,
+    "excess_pct": 3.83,
+    "months_below_pct": 33.3
+   },
+   "braked": {
+    "vol_pct": 7.6,
+    "maxdd_pct": 16.1,
+    "sharpe": 0.25,
+    "excess_pct": 1.92,
+    "months_below_pct": 32.6
+   },
+   "saved_to_the_low_pct": 11.7,
+   "given_up_after_pct": -31.4,
+   "total_pct": -21.0,
+   "against_holding_less": {
+    "window": "2011-01-03..2021-12-31",
+    "months": 132,
+    "k": 0.687,
+    "vol_pct": 7.55,
+    "correlation": 0.943,
+    "sharpe": [
+     0.255,
+     0.349
+    ],
+    "sharpe_diff_t": -1.68,
+    "sharpe_kept": 0.73,
+    "maxdd_pct": [
+     16.06,
+     15.23
+    ],
+    "drawdown_shallower_by": -0.054,
+    "tail_months": 13,
+    "tail_pct": [
+     -4.24,
+     -3.773
+    ],
+    "tail_diff_t": -0.56,
+    "return_at_10pct_drawdown_pct": [
+     1.18,
+     1.71
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2013-05-28",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2017-12-18",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-10-10",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-07-03",
+     "event": "restore_full"
+    },
+    {
+     "date": "2019-09-13",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2021-04-15",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-130": {
+   "reviews": 3,
+   "halved": 3,
+   "went_flat": 0,
+   "days_not_full_pct": 27.0,
+   "as_is": {
+    "vol_pct": 10.2,
+    "maxdd_pct": 23.6,
+    "sharpe": 1.08,
+    "excess_pct": 10.99,
+    "months_below_pct": 13.0
+   },
+   "braked": {
+    "vol_pct": 9.1,
+    "maxdd_pct": 17.4,
+    "sharpe": 1.07,
+    "excess_pct": 9.73,
+    "months_below_pct": 14.1
+   },
+   "saved_to_the_low_pct": 9.9,
+   "given_up_after_pct": -28.9,
+   "total_pct": -20.4,
+   "against_holding_less": {
+    "window": "1995-06-01..2011-05-31",
+    "months": 192,
+    "k": 0.891,
+    "vol_pct": 9.1,
+    "correlation": 0.968,
+    "sharpe": [
+     1.069,
+     1.076
+    ],
+    "sharpe_diff_t": 0.14,
+    "sharpe_kept": 0.993,
+    "maxdd_pct": [
+     17.4,
+     21.26
+    ],
+    "drawdown_shallower_by": 0.182,
+    "tail_months": 19,
+    "tail_pct": [
+     -3.979,
+     -4.157
+    ],
+    "tail_diff_t": 0.44,
+    "return_at_10pct_drawdown_pct": [
+     5.4,
+     4.36
+    ],
+    "passes": {
+     "margin": true,
+     "zero": true,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "1998-08-31",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2000-03-03",
+     "event": "restore_full"
+    },
+    {
+     "date": "2001-09-04",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2002-12-23",
+     "event": "restore_full"
+    },
+    {
+     "date": "2008-09-09",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2010-04-09",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-060": {
+   "reviews": 5,
+   "halved": 5,
+   "went_flat": 1,
+   "days_not_full_pct": 63.0,
+   "as_is": {
+    "vol_pct": 10.9,
+    "maxdd_pct": 31.2,
+    "sharpe": 0.32,
+    "excess_pct": 3.49,
+    "months_below_pct": 32.6
+   },
+   "braked": {
+    "vol_pct": 7.5,
+    "maxdd_pct": 20.9,
+    "sharpe": 0.27,
+    "excess_pct": 2.04,
+    "months_below_pct": 44.8
+   },
+   "saved_to_the_low_pct": 23.2,
+   "given_up_after_pct": -39.2,
+   "total_pct": -20.7,
+   "against_holding_less": {
+    "window": "2007-09-04..2021-12-31",
+    "months": 172,
+    "k": 0.69,
+    "vol_pct": 7.54,
+    "correlation": 0.926,
+    "sharpe": [
+     0.271,
+     0.32
+    ],
+    "sharpe_diff_t": -0.84,
+    "sharpe_kept": 0.848,
+    "maxdd_pct": [
+     20.91,
+     22.36
+    ],
+    "drawdown_shallower_by": 0.065,
+    "tail_months": 17,
+    "tail_pct": [
+     -3.723,
+     -3.491
+    ],
+    "tail_diff_t": 0.79,
+    "return_at_10pct_drawdown_pct": [
+     0.93,
+     1.03
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-09-04",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2011-02-08",
+     "event": "restore_full"
+    },
+    {
+     "date": "2011-03-16",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2013-04-11",
+     "event": "restore_full"
+    },
+    {
+     "date": "2014-10-10",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2015-04-16",
+     "event": "restore_full"
+    },
+    {
+     "date": "2015-08-20",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2017-05-05",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-02-05",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-03-16",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2020-04-15",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2020-05-14",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-061": {
+   "reviews": 3,
+   "halved": 3,
+   "went_flat": 1,
+   "days_not_full_pct": 37.0,
+   "as_is": {
+    "vol_pct": 10.6,
+    "maxdd_pct": 28.6,
+    "sharpe": 0.54,
+    "excess_pct": 5.72,
+    "months_below_pct": 27.5
+   },
+   "braked": {
+    "vol_pct": 8.8,
+    "maxdd_pct": 20.8,
+    "sharpe": 0.57,
+    "excess_pct": 5.07,
+    "months_below_pct": 25.1
+   },
+   "saved_to_the_low_pct": 17.8,
+   "given_up_after_pct": -26.3,
+   "total_pct": -9.2,
+   "against_holding_less": {
+    "window": "2007-10-01..2021-12-31",
+    "months": 171,
+    "k": 0.835,
+    "vol_pct": 8.84,
+    "correlation": 0.954,
+    "sharpe": [
+     0.574,
+     0.54
+    ],
+    "sharpe_diff_t": 0.26,
+    "sharpe_kept": 1.063,
+    "maxdd_pct": [
+     20.84,
+     24.36
+    ],
+    "drawdown_shallower_by": 0.144,
+    "tail_months": 17,
+    "tail_pct": [
+     -3.726,
+     -3.952
+    ],
+    "tail_diff_t": 1.6,
+    "return_at_10pct_drawdown_pct": [
+     2.31,
+     1.84
+    ],
+    "passes": {
+     "margin": false,
+     "zero": true,
+     "error_bar": true
+    }
+   },
+   "events": [
+    {
+     "date": "2013-06-07",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2016-02-11",
+     "event": "restore_full"
+    },
+    {
+     "date": "2016-11-14",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2018-11-02",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2018-12-04",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2019-01-07",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-03-11",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-07-30",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-062": {
+   "reviews": 4,
+   "halved": 6,
+   "went_flat": 2,
+   "days_not_full_pct": 37.0,
+   "as_is": {
+    "vol_pct": 15.4,
+    "maxdd_pct": 48.8,
+    "sharpe": 0.22,
+    "excess_pct": 3.46,
+    "months_below_pct": 52.3
+   },
+   "braked": {
+    "vol_pct": 9.5,
+    "maxdd_pct": 22.7,
+    "sharpe": 0.33,
+    "excess_pct": 3.1,
+    "months_below_pct": 51.2
+   },
+   "saved_to_the_low_pct": 76.1,
+   "given_up_after_pct": -80.3,
+   "total_pct": -5.1,
+   "against_holding_less": {
+    "window": "2007-09-04..2021-12-31",
+    "months": 172,
+    "k": 0.613,
+    "vol_pct": 9.47,
+    "correlation": 0.724,
+    "sharpe": [
+     0.328,
+     0.224
+    ],
+    "sharpe_diff_t": 0.84,
+    "sharpe_kept": 1.463,
+    "maxdd_pct": [
+     22.74,
+     32.86
+    ],
+    "drawdown_shallower_by": 0.308,
+    "tail_months": 17,
+    "tail_pct": [
+     -6.378,
+     -5.283
+    ],
+    "tail_diff_t": -0.86,
+    "return_at_10pct_drawdown_pct": [
+     1.28,
+     0.58
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-09-15",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2008-09-17",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2008-10-16",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2008-11-14",
+     "event": "restore_full"
+    },
+    {
+     "date": "2010-02-10",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2010-03-08",
+     "event": "restore_full"
+    },
+    {
+     "date": "2010-05-06",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2010-09-27",
+     "event": "restore_full"
+    },
+    {
+     "date": "2013-05-28",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2016-06-29",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-02-08",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-06-20",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-03-09",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-03-11",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2020-04-09",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2020-05-11",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-063": {
+   "reviews": 1,
+   "halved": 2,
+   "went_flat": 2,
+   "days_not_full_pct": 78.0,
+   "as_is": {
+    "vol_pct": 10.5,
+    "maxdd_pct": 61.2,
+    "sharpe": -0.3,
+    "excess_pct": -3.17,
+    "months_below_pct": 87.6
+   },
+   "braked": {
+    "vol_pct": 6.1,
+    "maxdd_pct": 36.7,
+    "sharpe": -0.01,
+    "excess_pct": -0.07,
+    "months_below_pct": 88.2
+   },
+   "saved_to_the_low_pct": 44.0,
+   "given_up_after_pct": -0.2,
+   "total_pct": 43.8,
+   "against_holding_less": {
+    "window": "2007-11-01..2021-12-31",
+    "months": 170,
+    "k": 0.586,
+    "vol_pct": 6.14,
+    "correlation": 0.914,
+    "sharpe": [
+     -0.012,
+     -0.303
+    ],
+    "sharpe_diff_t": 2.07,
+    "sharpe_kept": 0.04,
+    "maxdd_pct": [
+     36.65,
+     41.66
+    ],
+    "drawdown_shallower_by": 0.12,
+    "tail_months": 17,
+    "tail_pct": [
+     -3.447,
+     -3.982
+    ],
+    "tail_diff_t": 1.84,
+    "return_at_10pct_drawdown_pct": [
+     -0.02,
+     -0.38
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-09-16",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2014-10-15",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2014-11-13",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2014-12-15",
+     "event": "restore_full"
+    },
+    {
+     "date": "2015-08-03",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-02-28",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2020-03-30",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2020-04-29",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-064": {
+   "reviews": 2,
+   "halved": 6,
+   "went_flat": 1,
+   "days_not_full_pct": 53.0,
+   "as_is": {
+    "vol_pct": 10.5,
+    "maxdd_pct": 36.2,
+    "sharpe": 0.28,
+    "excess_pct": 2.91,
+    "months_below_pct": 67.4
+   },
+   "braked": {
+    "vol_pct": 7.9,
+    "maxdd_pct": 27.1,
+    "sharpe": 0.23,
+    "excess_pct": 1.84,
+    "months_below_pct": 68.6
+   },
+   "saved_to_the_low_pct": 16.2,
+   "given_up_after_pct": -30.6,
+   "total_pct": -15.2,
+   "against_holding_less": {
+    "window": "2007-09-04..2021-12-31",
+    "months": 172,
+    "k": 0.754,
+    "vol_pct": 7.91,
+    "correlation": 0.94,
+    "sharpe": [
+     0.233,
+     0.277
+    ],
+    "sharpe_diff_t": -0.46,
+    "sharpe_kept": 0.842,
+    "maxdd_pct": [
+     27.13,
+     28.38
+    ],
+    "drawdown_shallower_by": 0.044,
+    "tail_months": 17,
+    "tail_pct": [
+     -4.222,
+     -3.674
+    ],
+    "tail_diff_t": -1.61,
+    "return_at_10pct_drawdown_pct": [
+     0.64,
+     0.71
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-08-11",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2009-11-16",
+     "event": "restore_full"
+    },
+    {
+     "date": "2012-05-16",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2014-10-03",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2014-11-03",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2014-12-03",
+     "event": "restore_full"
+    },
+    {
+     "date": "2015-12-02",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2016-04-19",
+     "event": "restore_full"
+    },
+    {
+     "date": "2016-12-14",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-08-26",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-03-16",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2020-08-04",
+     "event": "restore_full"
+    },
+    {
+     "date": "2021-09-17",
+     "event": "halve_gross"
+    }
+   ]
+  },
+  "M-125": {
+   "reviews": 4,
+   "halved": 4,
+   "went_flat": 1,
+   "days_not_full_pct": 35.0,
+   "as_is": {
+    "vol_pct": 10.1,
+    "maxdd_pct": 32.8,
+    "sharpe": 0.89,
+    "excess_pct": 9.02,
+    "months_below_pct": 31.8
+   },
+   "braked": {
+    "vol_pct": 8.7,
+    "maxdd_pct": 22.4,
+    "sharpe": 0.99,
+    "excess_pct": 8.67,
+    "months_below_pct": 30.8
+   },
+   "saved_to_the_low_pct": 27.6,
+   "given_up_after_pct": -32.3,
+   "total_pct": -5.9,
+   "against_holding_less": {
+    "window": "1995-03-01..2011-05-31",
+    "months": 195,
+    "k": 0.861,
+    "vol_pct": 8.74,
+    "correlation": 0.959,
+    "sharpe": [
+     0.992,
+     0.888
+    ],
+    "sharpe_diff_t": 1.25,
+    "sharpe_kept": 1.116,
+    "maxdd_pct": [
+     22.45,
+     28.95
+    ],
+    "drawdown_shallower_by": 0.225,
+    "tail_months": 20,
+    "tail_pct": [
+     -3.97,
+     -4.264
+    ],
+    "tail_diff_t": 1.17,
+    "return_at_10pct_drawdown_pct": [
+     3.61,
+     2.42
+    ],
+    "passes": {
+     "margin": true,
+     "zero": true,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "1997-12-15",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1998-11-30",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "1998-12-30",
+     "event": "reenter_half"
+    },
+    {
+     "date": "1999-01-29",
+     "event": "restore_full"
+    },
+    {
+     "date": "2001-03-30",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2003-02-03",
+     "event": "restore_full"
+    },
+    {
+     "date": "2007-01-11",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2007-06-04",
+     "event": "restore_full"
+    },
+    {
+     "date": "2008-08-08",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2010-10-01",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "M-002": {
+   "reviews": 3,
+   "halved": 3,
+   "went_flat": 0,
+   "days_not_full_pct": 56.0,
+   "as_is": {
+    "vol_pct": 11.9,
+    "maxdd_pct": 27.7,
+    "sharpe": 0.56,
+    "excess_pct": 6.73,
+    "months_below_pct": 29.3
+   },
+   "braked": {
+    "vol_pct": 8.7,
+    "maxdd_pct": 19.5,
+    "sharpe": 0.61,
+    "excess_pct": 5.27,
+    "months_below_pct": 29.9
+   },
+   "saved_to_the_low_pct": 21.6,
+   "given_up_after_pct": -42.6,
+   "total_pct": -22.3,
+   "against_holding_less": {
+    "window": "2006-09-01..2021-12-31",
+    "months": 184,
+    "k": 0.727,
+    "vol_pct": 8.68,
+    "correlation": 0.943,
+    "sharpe": [
+     0.607,
+     0.564
+    ],
+    "sharpe_diff_t": -0.06,
+    "sharpe_kept": 1.077,
+    "maxdd_pct": [
+     19.48,
+     20.65
+    ],
+    "drawdown_shallower_by": 0.057,
+    "tail_months": 18,
+    "tail_pct": [
+     -3.632,
+     -3.51
+    ],
+    "tail_diff_t": 1.1,
+    "return_at_10pct_drawdown_pct": [
+     2.62,
+     2.29
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "2008-01-17",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2013-03-06",
+     "event": "restore_full"
+    },
+    {
+     "date": "2018-02-05",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2019-12-20",
+     "event": "restore_full"
+    },
+    {
+     "date": "2020-02-27",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2021-08-30",
+     "event": "restore_full"
+    }
+   ]
+  },
+  "SP500 futures": {
+   "reviews": 4,
+   "halved": 4,
+   "went_flat": 1,
+   "days_not_full_pct": 37.0,
+   "as_is": {
+    "vol_pct": 10.9,
+    "maxdd_pct": 29.7,
+    "sharpe": 0.41,
+    "excess_pct": 4.41,
+    "months_below_pct": 43.1
+   },
+   "braked": {
+    "vol_pct": 9.1,
+    "maxdd_pct": 24.4,
+    "sharpe": 0.43,
+    "excess_pct": 3.9,
+    "months_below_pct": 38.3
+   },
+   "saved_to_the_low_pct": 22.6,
+   "given_up_after_pct": -30.9,
+   "total_pct": -8.9,
+   "against_holding_less": {
+    "window": "1994-01-03..2011-05-31",
+    "months": 209,
+    "k": 0.836,
+    "vol_pct": 9.08,
+    "correlation": 0.95,
+    "sharpe": [
+     0.43,
+     0.406
+    ],
+    "sharpe_diff_t": 0.24,
+    "sharpe_kept": 1.059,
+    "maxdd_pct": [
+     24.39,
+     25.4
+    ],
+    "drawdown_shallower_by": 0.04,
+    "tail_months": 21,
+    "tail_pct": [
+     -3.671,
+     -3.674
+    ],
+    "tail_diff_t": 0.42,
+    "return_at_10pct_drawdown_pct": [
+     1.49,
+     1.35
+    ],
+    "passes": {
+     "margin": false,
+     "zero": true,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "1994-04-04",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1995-03-24",
+     "event": "restore_full"
+    },
+    {
+     "date": "1998-08-31",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1999-01-08",
+     "event": "restore_full"
+    },
+    {
+     "date": "2000-12-20",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2002-07-22",
+     "event": "flatten_and_review"
+    },
+    {
+     "date": "2002-08-20",
+     "event": "reenter_half"
+    },
+    {
+     "date": "2002-09-19",
+     "event": "restore_full"
+    },
+    {
+     "date": "2008-01-16",
+     "event": "halve_gross"
+    }
+   ]
+  },
+  "US10 futures": {
+   "reviews": 6,
+   "halved": 6,
+   "went_flat": 0,
+   "days_not_full_pct": 60.0,
+   "as_is": {
+    "vol_pct": 10.4,
+    "maxdd_pct": 25.2,
+    "sharpe": 0.56,
+    "excess_pct": 5.85,
+    "months_below_pct": 25.0
+   },
+   "braked": {
+    "vol_pct": 7.9,
+    "maxdd_pct": 17.9,
+    "sharpe": 0.48,
+    "excess_pct": 3.78,
+    "months_below_pct": 30.3
+   },
+   "saved_to_the_low_pct": 20.4,
+   "given_up_after_pct": -53.7,
+   "total_pct": -35.7,
+   "against_holding_less": {
+    "window": "1994-02-01..2011-05-31",
+    "months": 208,
+    "k": 0.761,
+    "vol_pct": 7.89,
+    "correlation": 0.945,
+    "sharpe": [
+     0.479,
+     0.565
+    ],
+    "sharpe_diff_t": -1.41,
+    "sharpe_kept": 0.849,
+    "maxdd_pct": [
+     17.91,
+     19.72
+    ],
+    "drawdown_shallower_by": 0.092,
+    "tail_months": 21,
+    "tail_pct": [
+     -3.799,
+     -3.634
+    ],
+    "tail_diff_t": 0.03,
+    "return_at_10pct_drawdown_pct": [
+     2.04,
+     2.16
+    ],
+    "passes": {
+     "margin": false,
+     "zero": false,
+     "error_bar": false
+    }
+   },
+   "events": [
+    {
+     "date": "1994-03-29",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1995-11-17",
+     "event": "restore_full"
+    },
+    {
+     "date": "1996-03-08",
+     "event": "halve_gross"
+    },
+    {
+     "date": "1997-12-12",
+     "event": "restore_full"
+    },
+    {
+     "date": "1999-01-11",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2001-09-13",
+     "event": "restore_full"
+    },
+    {
+     "date": "2003-07-29",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2004-10-25",
+     "event": "restore_full"
+    },
+    {
+     "date": "2005-03-22",
+     "event": "halve_gross"
+    },
+    {
+     "date": "2007-11-21",
+     "event": "restore_full"
+    },
+    {
+     "date": "2010-12-15",
+     "event": "halve_gross"
+    }
+   ]
+  }
+ },
+ "formula": {
+  "sharpe 0.3": {
+   "mean_years_to_first": 1.33,
+   "same_by_integration": 1.33,
+   "time_below_line_pct": 59.0,
+   "chance_in_10_years_pct": 100.0
+  },
+  "sharpe 0.5": {
+   "mean_years_to_first": 1.56,
+   "same_by_integration": 1.56,
+   "time_below_line_pct": 39.0,
+   "chance_in_10_years_pct": 99.9
+  },
+  "sharpe 0.7": {
+   "mean_years_to_first": 1.85,
+   "same_by_integration": 1.85,
+   "time_below_line_pct": 25.0,
+   "chance_in_10_years_pct": 99.7
+  },
+  "sharpe 1.0": {
+   "mean_years_to_first": 2.44,
+   "same_by_integration": 2.44,
+   "time_below_line_pct": 14.0,
+   "chance_in_10_years_pct": 98.8
+  }
+ },
+ "formula_at_own_sharpe": {
+  "M-103": {
+   "mean_years_to_first": 1.78,
+   "same_by_integration": 1.78,
+   "time_below_line_pct": 28.0,
+   "chance_in_10_years_pct": 99.8
+  },
+  "M-001": {
+   "mean_years_to_first": 1.9,
+   "same_by_integration": 1.9,
+   "time_below_line_pct": 24.0,
+   "chance_in_10_years_pct": 99.7
+  },
+  "M-129": {
+   "mean_years_to_first": 1.5,
+   "same_by_integration": 1.5,
+   "time_below_line_pct": 43.0,
+   "chance_in_10_years_pct": 99.9
+  },
+  "M-010": {
+   "mean_years_to_first": 1.69,
+   "same_by_integration": 1.69,
+   "time_below_line_pct": 32.0,
+   "chance_in_10_years_pct": 99.9
+  },
+  "M-030": {
+   "mean_years_to_first": 1.86,
+   "same_by_integration": 1.86,
+   "time_below_line_pct": 25.0,
+   "chance_in_10_years_pct": 99.7
+  },
+  "M-070": {
+   "mean_years_to_first": 1.64,
+   "same_by_integration": 1.65,
+   "time_below_line_pct": 34.0,
+   "chance_in_10_years_pct": 99.9
+  },
+  "M-130": {
+   "mean_years_to_first": 2.79,
+   "same_by_integration": 2.79,
+   "time_below_line_pct": 10.0,
+   "chance_in_10_years_pct": 97.8
+  }
+ },
+ "sharpe_that_keeps_both": {
+  "50% over 10 years": 2.52,
+  "50% over 20 years": 3.01,
+  "95% over 10 years": 4.23,
+  "95% over 20 years": 4.66
+ },
+ "recorded_size": {
+  "M-103": {
+   "from": "1993-01-04",
+   "to": "2021-12-31",
+   "years": 29.0,
+   "vol_pct": 10.5,
+   "maxdd_pct": 33.6,
+   "sharpe": 0.66,
+   "excess_pct": 6.89,
+   "months_below_pct": 18.4,
+   "episodes": 6,
+   "longest_years": 6.6,
+   "episode_list": [
+    {
+     "high": "1993-10-15",
+     "crossed": "1994-11-22",
+     "low": "1994-12-08",
+     "regained": "1995-05-05",
+     "depth_pct": -10.7,
+     "years": 1.6
+    },
+    {
+     "high": "1998-07-20",
+     "crossed": "1998-08-31",
+     "low": "1998-08-31",
+     "regained": "1998-11-23",
+     "depth_pct": -11.7,
+     "years": 0.3
+    },
+    {
+     "high": "2000-03-23",
+     "crossed": "2000-05-10",
+     "low": "2002-07-23",
+     "regained": "2006-10-26",
+     "depth_pct": -30.6,
+     "years": 6.6
+    },
+    {
+     "high": "2007-10-31",
+     "crossed": "2008-07-11",
+     "low": "2009-03-09",
+     "regained": "2010-11-03",
+     "depth_pct": -33.6,
+     "years": 3.0
+    },
+    {
+     "high": "2018-08-29",
+     "crossed": "2018-12-21",
+     "low": "2018-12-24",
+     "regained": "2019-04-01",
+     "depth_pct": -12.0,
+     "years": 0.6
+    },
+    {
+     "high": "2020-02-19",
+     "crossed": "2020-03-12",
+     "low": "2020-03-23",
+     "regained": "2020-06-05",
+     "depth_pct": -18.9,
+     "years": 0.3
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    },
+    "1998-2002": {
+     "months_below_pct": 43.0,
+     "new_episodes": 2
+    },
+    "2003-2007": {
+     "months_below_pct": 32.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 30.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 2.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-001": {
+   "from": "2005-09-01",
+   "to": "2021-12-31",
+   "years": 16.3,
+   "vol_pct": 10.9,
+   "maxdd_pct": 33.0,
+   "sharpe": 0.73,
+   "excess_pct": 7.97,
+   "months_below_pct": 8.2,
+   "episodes": 3,
+   "longest_years": 3.0,
+   "episode_list": [
+    {
+     "high": "2007-10-09",
+     "crossed": "2008-07-11",
+     "low": "2009-03-09",
+     "regained": "2010-10-13",
+     "depth_pct": -33.0,
+     "years": 3.0
+    },
+    {
+     "high": "2018-08-29",
+     "crossed": "2018-12-21",
+     "low": "2018-12-24",
+     "regained": "2019-03-21",
+     "depth_pct": -11.4,
+     "years": 0.6
+    },
+    {
+     "high": "2020-02-19",
+     "crossed": "2020-03-11",
+     "low": "2020-03-23",
+     "regained": "2020-06-05",
+     "depth_pct": -19.4,
+     "years": 0.3
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 25.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 2.0,
+     "new_episodes": 2
+    }
+   }
+  },
+  "M-129": {
+   "from": "1993-01-05",
+   "to": "2011-05-31",
+   "years": 18.6,
+   "vol_pct": 11.6,
+   "maxdd_pct": 33.6,
+   "sharpe": 0.45,
+   "excess_pct": 5.26,
+   "months_below_pct": 23.5,
+   "episodes": 3,
+   "longest_years": 6.5,
+   "episode_list": [
+    {
+     "high": "1998-07-20",
+     "crossed": "1998-08-31",
+     "low": "1998-08-31",
+     "regained": "1998-11-20",
+     "depth_pct": -11.4,
+     "years": 0.3
+    },
+    {
+     "high": "2000-03-24",
+     "crossed": "2001-02-21",
+     "low": "2002-07-23",
+     "regained": "2006-10-04",
+     "depth_pct": -29.8,
+     "years": 6.5
+    },
+    {
+     "high": "2007-10-09",
+     "crossed": "2008-07-11",
+     "low": "2009-03-09",
+     "regained": "2010-11-02",
+     "depth_pct": -33.6,
+     "years": 3.1
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "1998-2002": {
+     "months_below_pct": 40.0,
+     "new_episodes": 2
+    },
+    "2003-2007": {
+     "months_below_pct": 20.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 39.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-010": {
+   "from": "2006-08-01",
+   "to": "2021-12-31",
+   "years": 15.4,
+   "vol_pct": 2.5,
+   "maxdd_pct": 7.3,
+   "sharpe": 0.6,
+   "excess_pct": 1.51,
+   "months_below_pct": 0.0,
+   "episodes": 0,
+   "longest_years": 0.0,
+   "episode_list": [],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    }
+   }
+  },
+  "M-030": {
+   "from": "2006-08-01",
+   "to": "2021-12-31",
+   "years": 15.4,
+   "vol_pct": 6.7,
+   "maxdd_pct": 12.9,
+   "sharpe": 0.7,
+   "excess_pct": 4.74,
+   "months_below_pct": 4.3,
+   "episodes": 2,
+   "longest_years": 2.5,
+   "episode_list": [
+    {
+     "high": "2008-03-13",
+     "crossed": "2008-09-23",
+     "low": "2009-06-22",
+     "regained": "2009-11-25",
+     "depth_pct": -12.9,
+     "years": 1.7
+    },
+    {
+     "high": "2018-01-26",
+     "crossed": "2020-03-17",
+     "low": "2020-03-18",
+     "regained": "2020-07-22",
+     "depth_pct": -11.8,
+     "years": 2.5
+    }
+   ],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 13.0,
+     "new_episodes": 1
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    }
+   }
+  },
+  "M-070": {
+   "from": "2010-01-04",
+   "to": "2021-12-31",
+   "years": 12.0,
+   "vol_pct": 3.1,
+   "maxdd_pct": 5.8,
+   "sharpe": 0.56,
+   "excess_pct": 1.72,
+   "months_below_pct": 0.0,
+   "episodes": 0,
+   "longest_years": 0.0,
+   "episode_list": [],
+   "by_stretch": {
+    "2008-2012": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2013-2017": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2018-2021": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    }
+   }
+  },
+  "M-130": {
+   "from": "1994-06-01",
+   "to": "2011-05-31",
+   "years": 17.2,
+   "vol_pct": 10.6,
+   "maxdd_pct": 24.0,
+   "sharpe": 1.14,
+   "excess_pct": 12.09,
+   "months_below_pct": 12.3,
+   "episodes": 4,
+   "longest_years": 1.9,
+   "episode_list": [
+    {
+     "high": "1994-08-01",
+     "crossed": "1994-12-01",
+     "low": "1994-12-01",
+     "regained": "1995-03-24",
+     "depth_pct": -10.6,
+     "years": 0.6
+    },
+    {
+     "high": "1998-04-03",
+     "crossed": "1998-08-31",
+     "low": "1999-06-01",
+     "regained": "2000-02-16",
+     "depth_pct": -12.1,
+     "years": 1.9
+    },
+    {
+     "high": "2001-01-08",
+     "crossed": "2001-08-30",
+     "low": "2001-12-13",
+     "regained": "2002-12-19",
+     "depth_pct": -15.1,
+     "years": 1.9
+    },
+    {
+     "high": "2008-05-20",
+     "crossed": "2008-09-09",
+     "low": "2009-03-03",
+     "regained": "2009-11-25",
+     "depth_pct": -24.0,
+     "years": 1.5
+    }
+   ],
+   "by_stretch": {
+    "1993-1997": {
+     "months_below_pct": 0.0,
+     "new_episodes": 1
+    },
+    "1998-2002": {
+     "months_below_pct": 22.0,
+     "new_episodes": 2
+    },
+    "2003-2007": {
+     "months_below_pct": 0.0,
+     "new_episodes": 0
+    },
+    "2008-2012": {
+     "months_below_pct": 29.0,
+     "new_episodes": 1
+    }
+   }
+  }
+ },
+ "today": {
+  "gross_held_to_2021": {
+   "from": "2005-09-01",
+   "to": "2021-12-31",
+   "mean": 0.499,
+   "max": 0.967
+  },
+  "run": "d8cba4eb",
+  "rebalances_to_2021": 179,
+  "limits": {
+   "vol_target": 0.1,
+   "max_risk_contribution": 0.4,
+   "gross_max": 1.5,
+   "drawdown_tiers": [
+    {
+     "portfolio_drawdown": -0.1,
+     "action": "halve_gross"
+    },
+    {
+     "portfolio_drawdown": -0.2,
+     "action": "flatten_and_review"
+    }
+   ],
+   "sources": {
+    "vol_target": "tightened (factory_config)",
+    "max_risk_contribution": "factory_config",
+    "gross_max": "tightened (factory_config)",
+    "drawdown_tiers": "factory_config"
+   }
+  },
+  "at_the_gross_limit_pct": 87.0,
+  "ex_ante_vol_pct": {
+   "mean": 2.43,
+   "max": 7.05
+  },
+  "whole_run": {
+   "gross_issued": {
+    "mean": 0.47381274157745823,
+    "max": 1.0625501479532398
+   },
+   "mean_gate": 0.34246070742983037,
+   "tier_days": {
+    "full": 4922,
+    "half": 0,
+    "flat": 0
+   },
+   "simulated_nav_max_drawdown": -0.07318340116703814
+  }
+ }
+}

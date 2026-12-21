@@ -59,6 +59,7 @@ validated by `alpha_research/backtests/strategies/manifest.py` (Pydantic). Key f
 | `n_trials` | **declare honestly** — number of variations tried; feeds DSR & MinBTL |
 | `promotion_rules` | pre-committed gates; defaults come from `alpha_research/research/factory/factory_config.yaml` (`gates:`) and may only be tightened |
 | `gate_rules` | the rule set the book is judged under (default `1`); see "Gate rule sets" below |
+| `universe_rules` | the tradable universe the book is checked against (default `1`); see "Universe versions" below |
 | `proposal_path` | pointer to the narrative/PM-review document |
 
 ## 2. Run the review
@@ -134,8 +135,8 @@ PR; review rule set 2 (DX51) from 2026-12-01 to the G124 PR.
 
 Evidence, on simulated markets only: `docs/calibration/UP-26_gate_settings_calibration.md`.
 How often a quick screen passes under rule set 2, by universe, scope and planted IC:
-`docs/calibration/UP-26_rule_set_2_screen_power.md`. The research lead's prior reads the table
-of the rule set a spec declares (`python -m alpha_research.lead power …`, `lead prior <spec>`).
+`docs/calibration/UP-26_rule_set_2_screen_power.md`. No pass chance is read off these tables
+before a trial (owner decision DX165, 2026-12-21): that gate is the pre-check's `economic_case`.
 
 **Review rule set 4 (G124, owner decision DX131, 2026-12-13)** is review set 2 with one change: the
 minimum-backtest-length gate is read at the evidence tier's own DSR level, the number in
@@ -147,6 +148,45 @@ stopped here at 0.95. With 13 trials and 4,921 sessions the bar moves from an ob
 own `min_dsr` does not move the length gate. `stats_battery.json` and `gates.json` name the
 confidence a set-4 review used. Simulation: `docs/calibration/G124_length_tier.md`. Number 3 is
 left to the base-book set proposed in the G108 PR.
+
+### Universe versions (G184, owner decisions DX144, DX159 and DX163)
+
+What a spec may trade is versioned the same way as how it is judged. A `signal.yaml`, a
+`condition.yaml` or a pool `manifest.yaml` declares `universe_rules: N` and keeps it for life:
+
+- **Version 1** is the universe in force until DX159: the local list, the core pool and the 30-day
+  minimum hold (DX38). It lives in `core/universe.py`. A spec that does not say `universe_rules` is
+  under it, with the spec hash it always had.
+- **Version 2** is current for new specs (`factory_config.yaml` → `universe_rules`). Every product is
+  permitted, leveraged and inverse ones included (DX163). The committed core pool is tradable as it
+  is: no local list, no minimum hold, and its selection rule is unchanged (DX22). ETFs are long only,
+  nothing trades faster than daily, futures books stay research-only, ZQ and SDA feed signals only.
+- **Permission is not data.** Outside the core pool a spec can use only what
+  `config/universe/signed_off_products.yaml` lists: products and futures roots whose data is in the
+  lake and signed off. Everything else is refused with "no signed-off data". That file grows with the
+  lake and needs no new version; a unit test checks every row against the data ledger. A spec names the
+  full-size futures root, never the micro.
+- **A leveraged or inverse product needs its `friction`** (DX163), one entry per ticker, on a signal, a
+  condition on a book, or a pool manifest. A version 2 spec without it is refused:
+  ```yaml
+  friction:
+    UVXY: {daily_reset: in_price, fee: in_price, financing: in_price, spread_bps: 5}
+  ```
+  `in_price` means the returns come from the product's own traded prices, which already carry that
+  loss. Returns built from the underlying index need a number instead, percent a year. The spread is
+  never in a closing price: always a number, basis points one way. The declaration is in the spec hash.
+  No engine charges it yet; that comes with the wiring of these products' prices.
+- A recorded screen, a recorded condition and a new review refuse a spec that does not
+  declare the current version, or that trades something outside it, before a trial is spent. A
+  condition on a recorded signal keeps that signal's instruments; a signal that was never recorded
+  is checked as a new spec. A rebalance word must be a known frequency of a day or longer. Signal
+  inputs are never checked. A recorded spec is replayed, never recorded a second time.
+- A version above 1 is in the spec hash. A version in the config is frozen (a unit test pins it): a
+  change is a new version, and it is the owner's.
+- New study code asks `alpha_research.factory.universe.tradable_registry()` for the current version;
+  `TradableRegistry.load()` stays on version 1 for the recorded studies that call it.
+- Signed off is not wired: the screen and the review cannot read VIX product prices or non-US bond
+  contracts yet. Table of classes: `docs/plans/2026-12-20_tradable_universe_v2.md`.
 
 **Screen rule set 3 (UP-29, owner decision DX95, 2026-12-07)** keeps every gate value of set 2
 and changes how the screen's books are costed:
@@ -163,7 +203,8 @@ etf_screen_costs_<YYYYMMDD>.csv` (built from G70's outputs by `python -m
 alpha_research.backtests.costs.screen_costs build ...`); a screen uses the latest one and records
 its name and sha256 in `signal_eval.json` (`cost_model`). It is refreshed once a year from the
 issuers' pages as a new dated file and a data-tracker event (`python -m
-alpha_research.quant_data.tracker note costs/etf_screen_costs ...`). Pass probability under set 3:
+alpha_research.quant_data.tracker note costs/etf_screen_costs ...`). How often set 3 passes a
+planted signal on simulated markets:
 `docs/calibration/UP-29_rule_set_3_screen_power.md` (judged under the candidate block
 `docs/calibration/UP-29_candidate_rule_set_3.yaml`); design note
 `docs/plans/2026-12-07_screen_rule_set_3_design.md`.
@@ -239,8 +280,8 @@ python -m alpha_research.planted run --name <study>_b10 --scopes time_series --s
 # every candidate on the saved runs, without running a screen again (--with: more studies)
 python -m alpha_research.planted.gate_calibration screen --name <study> --with <study>_b10 --rules <yaml>
 python -m alpha_research.planted.gate_calibration drawdown --name <study>
-# a set's quick-screen pass-probability table, from saved studies judged under exactly that set
-# (refused otherwise); the research lead's prior reads the table. Before the config defines the
+# a set's quick-screen pass table, from saved studies judged under exactly that set
+# (refused otherwise); it documents the set, no trial gate reads it (DX165). Before the config defines the
 # set, --rules names the candidate block (UP-29); --ics picks the planted ICs of a study
 python -m alpha_research.planted rule-set-power --rule-set <N> --names <study> [<study> ...] --out docs/calibration/<file>.md [--rules <yaml>]
 ```
@@ -322,8 +363,9 @@ comes out on Sunday, before Monday's trade. `futures_curve` and the FRED series 
 publication days and have no Friday row. Before you combine them with returns, carry them onto the
 sessions: forward-fill over the union of both date sets, then keep the sessions.
 
-A review may trade only the core pool (`config/universe/core_etfs.yaml`, ∩ the local tradable
-list). Since owner decision DX38 (2026-11-16) that is the theme pool: one ETF per theme, 104 picks
+A new review trades universe version 2 ("Universe versions" above). The rest of this paragraph is
+version 1, which every book reviewed before it keeps. A review may trade only the core pool
+(`config/universe/core_etfs.yaml`, ∩ the local tradable list). Since owner decision DX38 (2026-11-16) that is the theme pool: one ETF per theme, 104 picks
 plus cash. An ETF off the exempt list is tradable with a 30-day minimum hold — per lot, FIFO, in
 calendar days. The screen, the native engine and the replay all apply it: a sale waits until the
 lot is old enough, and the weight stays in the name meanwhile (the cash leg finances any

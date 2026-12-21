@@ -6,11 +6,8 @@
         the goal a run works now, as JSON; exit 2 = no plan in force (fall back),
         3 = plan in force but no goal a run may take now
     python -m alpha_research.lead goal G2 --status done --note "run 24: ..." [--plan PATH]
-    python -m alpha_research.lead power --test screen --universe track_a --scope cross_sectional --ic 0.04 [--n-trials 1]
-        [--gate-rules N]   a quick screen is read under the config's current screen rule set unless N is given
-    python -m alpha_research.lead prior SPEC --ic 0.04 --ic-source "where the IC comes from"
-        [--universe track_a --universe-note "why it stands in"]
-    python -m alpha_research.lead prior SPEC --pass-probability 0.3 --method "reasoning"
+    python -m alpha_research.lead prior | power
+        retired (DX165): no pass chance is computed before a trial; exit 2, points to the pre-check
     python -m alpha_research.lead scoreboard [--weeks 6] [--json]
         exit 2 = the signal ledger cannot be read
     python -m alpha_research.lead deliverable IDEA-0NN --level card|eda|proposal [--json]
@@ -42,13 +39,12 @@ from alpha_research.lead.plan import (
     update_goal,
     week_start,
 )
-from alpha_research.lead.prior import (
-    SCOPES,
-    SECTIONS,
-    UNIVERSES,
-    PriorError,
-    pass_probability,
-    write_prior,
+
+RETIRED = (
+    "REFUSED: the computed pass chance is abolished (owner decision DX165, 2026-12-21). "
+    "Before a trial the only question is whether the idea makes economic sense: the thesis, "
+    "the chain who -> pressure -> trace -> returns, and the pre-check's economic_case "
+    "(.claude/skills/spec-check/SKILL.md)."
 )
 
 
@@ -134,53 +130,6 @@ def _goal(args: argparse.Namespace) -> int:
     return 0
 
 
-def _power(args: argparse.Namespace) -> int:
-    try:
-        gate_rules = args.gate_rules
-        if gate_rules is None:  # what a new trial is judged under
-            from alpha_research.factory.config import load_factory_config
-
-            gate_rules = load_factory_config().screen_rules_version()
-        p, method = pass_probability(
-            args.test,
-            args.universe,
-            args.scope,
-            args.ic,
-            args.n_trials,
-            gate_rules=gate_rules,
-        )
-    except PriorError as exc:
-        print(f"ERROR: {exc}")
-        return 1
-    print(f"{p:.3f}  {method}")
-    return 0
-
-
-def _prior(args: argparse.Namespace) -> int:
-    try:
-        out, prior = write_prior(
-            args.spec,
-            expected_ic=args.ic,
-            ic_source=args.ic_source,
-            universe=args.universe,
-            universe_note=args.universe_note,
-            manual_probability=args.pass_probability,
-            manual_method=args.method,
-            written_by=args.written_by,
-        )
-    except Exception as exc:  # noqa: BLE001 — a spec that does not load is reported
-        print(f"ERROR: {type(exc).__name__}: {exc}")
-        return 1
-    verdict = "powered" if prior.powered else "not powered"
-    print(
-        f"WROTE {out}: pass probability {prior.pass_probability:.3f} "
-        f"({verdict}: the pre-trial line is {prior.pretrial_line:.0%})"
-    )
-    print(f"  {prior.method}")
-    print("Commit and push it with the spec, before the pre-check.")
-    return 0
-
-
 def _scoreboard(args: argparse.Namespace) -> int:
     from alpha_research.lead.scoreboard import scoreboard
 
@@ -249,7 +198,7 @@ def _team(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m alpha_research.lead",
-        description="Research lead (UP-24, DX44, DX54): weekly plan, priors, scoreboard, "
+        description="Research lead (UP-24, DX44, DX54): weekly plan, scoreboard, "
         "researcher deliverables.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
@@ -271,39 +220,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--plan")
     p.set_defaults(func=_goal)
 
-    p = sub.add_parser(
-        "power", help="pass probability for an expected IC, off the generated tables"
-    )
-    p.add_argument("--test", required=True, choices=sorted(SECTIONS))
-    p.add_argument("--universe", required=True, choices=sorted(UNIVERSES))
-    p.add_argument("--scope", required=True, choices=list(SCOPES))
-    p.add_argument("--ic", required=True, type=float)
-    p.add_argument("--n-trials", type=int, default=1)
-    p.add_argument(
-        "--gate-rules",
-        type=int,
-        default=None,
-        help="screen rule set to read a quick screen under (default: the config's "
-        "current one, which a new spec must declare); a conditional test has none",
-    )
-    p.set_defaults(func=_power)
+    for name in ("prior", "power"):
+        sub.add_parser(name, help="retired (DX165): refuses and says what to do")
 
-    p = sub.add_parser("prior", help="write prior.json beside a spec")
-    p.add_argument("spec", help="signal.yaml or condition.yaml")
-    p.add_argument("--ic", type=float, help="expected IC in the signal's direction")
-    p.add_argument("--ic-source", default="", help="where the expected IC comes from")
-    p.add_argument("--universe", choices=sorted(UNIVERSES))
-    p.add_argument("--universe-note", default="")
-    p.add_argument(
-        "--pass-probability",
-        type=float,
-        help="manual, for a test the tables do not cover",
-    )
-    p.add_argument("--method", default="", help="reasoning for a manual probability")
-    p.add_argument("--written-by")
-    p.set_defaults(func=_prior)
-
-    p = sub.add_parser("scoreboard", help="trials and powered trials per week")
+    p = sub.add_parser("scoreboard", help="trials and passes per week")
     p.add_argument("--weeks", type=int, default=6)
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=_scoreboard)
@@ -337,6 +257,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in ("prior", "power"):  # whatever options an old note gives
+        print(RETIRED)
+        return 2
     args = build_parser().parse_args(argv)
     return args.func(args)
 

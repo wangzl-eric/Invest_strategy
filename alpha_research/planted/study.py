@@ -683,9 +683,9 @@ def rule_set_power(
     """Write the quick-screen pass-probability table of screen rule set ``version``.
 
     Read from saved studies whose screens were judged under that rule set: no screen runs
-    again, so the table is the verdicts those runs got. The research lead reads it for a
-    spec that declares the rule set (``alpha_research/lead/prior.py``), in the layout of
-    the UP-8 results. Refused: a rule set factory_config.yaml does not define; a study
+    again, so the table is the verdicts those runs got, in the layout of the UP-8 results.
+    Since DX165 (2026-12-21) no pass chance is read off it before a trial: it documents how
+    a rule set judges simulated markets. Refused: a rule set factory_config.yaml does not define; a study
     judged under other values than the config's (the block kept beside its results, the
     rule set and the p limit on every screen row); a long-biased study (the table is for
     the zero-mean score, as the UP-8 one); a study with missing screen runs; two studies

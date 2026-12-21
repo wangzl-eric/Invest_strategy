@@ -14,8 +14,6 @@ agree. What it enforces from DX44:
   promotion or direction is owner-only and has no default; any other question names when
   the lead may act on its own recommendation, at least 48 hours after asking, and a
   defaulted question records ``defaulted_at`` no earlier than that;
-* a screen or conditional-screen goal states its pass probability (``lead power``), so the
-  lead plans trials that have a fair chance to pass;
 * the cap is written for the plan's ``week_start``: ``next`` holds trial goals until that
   week begins.
 
@@ -53,11 +51,6 @@ MAX_QUESTIONS = 3  # DX44
 DEFAULT_YES_HOURS = 48  # DX44
 STALE_AFTER_DAYS = 9  # one missed Saturday run, with slack
 FUTURE_SLACK = timedelta(hours=1)  # clock skew allowed for a time stamped in the plan
-# The pre-trial line: the pass probability a written prior must reach. One line for signals,
-# conditioners and the base book (DX126). A prior keeps the line in force when it was written.
-POWERED_MIN = 0.10  # DX130, the owner's word of 2026-12-13
-POWERED_MIN_BEFORE_DX130 = 0.20  # DX44, 2026-11-30
-DX130_FROM = datetime(2026, 12, 13, 1, 30, tzinfo=SGT)
 
 TRIAL_KINDS = ("screen", "condition")
 GOAL_KINDS = TRIAL_KINDS + (
@@ -120,11 +113,6 @@ def week_bounds(monday: date) -> Tuple[datetime, datetime]:
     return start.astimezone(timezone.utc), end.astimezone(timezone.utc)
 
 
-def powered_min(written_at: datetime) -> float:
-    """The pre-trial line a prior written at ``written_at`` is judged by."""
-    return POWERED_MIN if utc(written_at) >= DX130_FROM else POWERED_MIN_BEFORE_DX130
-
-
 def _aware(value: datetime, name: str) -> datetime:
     if value.tzinfo is None:
         raise ValueError(f"{name} needs a timezone offset (e.g. +08:00)")
@@ -142,6 +130,7 @@ class Goal(BaseModel):
     ref: str = ""  # IDEAS card, work item or spec path
     why: str = ""  # the economic logic, or the pain point it removes
     done_when: str = Field(min_length=1)
+    # Only so that a plan saved before DX165 still loads; nothing reads it.
     pass_probability: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     status: Literal["open", "done", "blocked", "dropped"] = "open"
     note: str = ""  # the latest run's note: which run, when, what happened
@@ -152,15 +141,6 @@ class Goal(BaseModel):
         if v not in GOAL_KINDS:
             raise ValueError(f"kind must be one of: {', '.join(GOAL_KINDS)}")
         return v
-
-    @model_validator(mode="after")
-    def _trial_goal_states_probability(self) -> "Goal":
-        if self.kind in TRIAL_KINDS and self.pass_probability is None:
-            raise ValueError(
-                f"goal {self.id}: a {self.kind} goal states its pass_probability "
-                "(python -m alpha_research.lead power ...)"
-            )
-        return self
 
     @property
     def is_trial(self) -> bool:

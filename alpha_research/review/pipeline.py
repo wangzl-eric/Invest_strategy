@@ -84,6 +84,7 @@ from alpha_research.factory.config import (
     ReviewRules,
     load_factory_config,
 )
+from alpha_research.factory.universe import require_current_universe
 from alpha_research.pool.registry import PoolRegistry
 from alpha_research.quant_data.qc import run_price_qc
 from alpha_research.review.diagnostics import load_extra_prices, review_diagnostics
@@ -107,7 +108,12 @@ from alpha_research.review.main_table import (
 from alpha_research.review.replay import run_futures_replays, run_replays
 from alpha_research.review.timing import StageTimer
 from alpha_research.review.validation import reconcile_reference_loop
-from core.universe import HOLD_RULE_IN_ENGINE, TradableRegistry
+from core.universe import (
+    HOLD_RULE_IN_ENGINE,
+    UNIVERSE_RULES_V1,
+    TradableRegistry,
+    UniverseRules,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -940,7 +946,11 @@ def drawdown_rule_lines(row: Dict[str, Any]) -> List[str]:
 
 
 def require_current_review_rules(
-    manifest: StrategyManifest, config: FactoryConfig, *, is_new_spec: bool
+    manifest: StrategyManifest,
+    config: FactoryConfig,
+    *,
+    is_new_spec: bool,
+    registry: Optional[TradableRegistry] = None,
 ) -> None:
     """A spec never reviewed before is judged under the config's current rule set (UP-26).
 
@@ -954,6 +964,18 @@ def require_current_review_rules(
             f"new spec is judged under rule set {current} (factory_config "
             f"gate_rules.review.current): set `gate_rules: {current}` in the manifest. An "
             "earlier rule set is for the runs of a spec first reviewed under it"
+        )
+    if is_new_spec:  # G184: and it trades the current universe
+        futures = set(manifest.futures_roots)
+        require_current_universe(
+            manifest.strategy_id,
+            manifest.universe_rules,
+            config=config,
+            etfs=[t for t in manifest.universe if t not in futures],
+            futures=futures,
+            frequency=manifest.rebalance.frequency,
+            friction=manifest.friction,
+            registry=registry,
         )
 
 
@@ -1069,9 +1091,36 @@ class IterationCapError(RuntimeError):
     """The hypothesis version has used up its formal review runs (factory_config)."""
 
 
-def _default_tradable_registry() -> TradableRegistry:
-    """Local compliance list ∩ core pool (tests patch this to allow-all)."""
-    return TradableRegistry.load()
+def _default_tradable_registry(
+    rules: UniverseRules = UNIVERSE_RULES_V1,
+) -> TradableRegistry:
+    """The registry of a universe version (tests patch this to allow-all).
+
+    Version 1: local compliance list ∩ core pool. Later versions: the core pool and what
+    ``factory_config.yaml`` ``universe_rules`` adds to it (G184).
+    """
+    return TradableRegistry.load(rules=rules)
+
+
+def review_registry(
+    manifest: StrategyManifest,
+    config: FactoryConfig,
+    registry: Optional[TradableRegistry] = None,
+) -> TradableRegistry:
+    """The registry of the universe version the manifest declares (G184).
+
+    A registry passed in must be of that version: a book is never checked against
+    another universe than its own.
+    """
+    rules = config.universe_rules(int(getattr(manifest, "universe_rules", 1) or 1))
+    if registry is None:
+        return _default_tradable_registry(rules)
+    if registry.rules.version != rules.version:
+        raise ValueError(
+            f"{manifest.strategy_id} declares universe version {rules.version}, the "
+            f"registry passed in is version {registry.rules.version}"
+        )
+    return registry
 
 
 def _apply_compliance(
@@ -1092,7 +1141,11 @@ def _apply_compliance(
     ``core.universe.derivative_status`` instead of the ETF list: a root with no
     status is NON_TRADABLE. A ``research_only`` book that passes its gates is
     labelled RESEARCH_ONLY; the pool keeps it at candidate (``pool.registry``).
+
+    Under a later universe version (``registry.rules``, G184) the roots are checked
+    against that version, and a book that is short an ETF is NON_TRADABLE.
     """
+    rules = registry.rules
     traded = [c for c in weights.columns if weights[c].fillna(0.0).abs().gt(0).any()]
     futures = set(getattr(manifest, "futures_roots", None) or [])
     check = registry.check([t for t in traded if t not in futures])
@@ -1100,10 +1153,10 @@ def _apply_compliance(
     gate_result["gate_verdict"] = gate_result["verdict"]
     unknown_roots: List[str] = []
     if futures:
-        from core.universe import derivative_status
-
-        status = {t: derivative_status(t) for t in traded if t in futures}
-        unknown_roots = sorted(t for t, v in status.items() if v == "unknown")
+        status = {t: rules.derivative_status(t) for t in traded if t in futures}
+        # under version 1 a signal_only root stays a research book, as it always was
+        closed = ("unknown", "signal_only") if rules.version > 1 else ("unknown",)
+        unknown_roots = sorted(t for t, v in status.items() if v in closed)
         gate_result["compliance"]["futures"] = status
         if unknown_roots:
             gate_result["compliance"]["not_tradable"] = sorted(
@@ -1112,7 +1165,19 @@ def _apply_compliance(
             )
             if check.passed is not None:
                 gate_result["compliance"]["passed"] = False
-    if check.passed is False or unknown_roots:
+    short_etfs: List[str] = []
+    if rules.version > 1:
+        gate_result["compliance"]["universe_rules"] = rules.version
+        if rules.etf_long_only:
+            short_etfs = sorted(
+                t
+                for t in traded
+                if t not in futures and weights[t].fillna(0.0).lt(-1e-12).any()
+            )
+            gate_result["compliance"]["short_etfs"] = short_etfs
+            if short_etfs and check.passed is not None:
+                gate_result["compliance"]["passed"] = False
+    if check.passed is False or unknown_roots or short_etfs:
         gate_result["verdict"] = "NON_TRADABLE"
     elif check.passed is None:
         gate_result["verdict"] = "PROVISIONAL"
@@ -1186,7 +1251,12 @@ def _verdict_markdown(
     compliance = gate_result.get("compliance")
     if compliance is not None:
         if compliance["passed"] is None:
-            status = "UNCHECKED — local tradable list missing (verdict PROVISIONAL)"
+            missing = (
+                "core pool file"
+                if compliance.get("universe_rules", 1) > 1
+                else "local tradable list"
+            )
+            status = f"UNCHECKED — {missing} missing (verdict PROVISIONAL)"
         elif compliance["passed"] and compliance.get("hold_restricted"):
             n = len(compliance["hold_restricted"])
             status = f"tradable; {n} traded ETF(s) carry the DX38 minimum hold" + (
@@ -1197,7 +1267,12 @@ def _verdict_markdown(
         elif compliance["passed"]:
             status = "all traded instruments tradable"
         else:
-            status = "NOT TRADABLE: " + ", ".join(compliance["not_tradable"])
+            status = "NOT TRADABLE: " + ", ".join(
+                list(compliance["not_tradable"])
+                + [f"{t} held short" for t in compliance.get("short_etfs") or []]
+            )
+        if compliance.get("universe_rules", 1) > 1:
+            status += f" (universe version {compliance['universe_rules']})"
         lines.insert(
             lines.index("## Gates (candidate → paper, pre-committed in manifest)") - 1,
             f"- compliance: {status}",
@@ -1395,7 +1470,7 @@ def execution_setup(
             shift, execution_mode = 1, "t+1_open (MOO fills at open prices)"
         else:
             execution_mode = "t+1_open approximated by a 2-bar shift (no open prices)"
-    registry = registry or _default_tradable_registry()
+    registry = review_registry(manifest, config, registry)
     hold = registry.hold_map(universe_prices.columns)
     engine_kw = _engine_kwargs(manifest, config, shift, cash_kw, open_px, hold)
     return shift, execution_mode, open_px, engine_kw
@@ -1510,7 +1585,10 @@ def run_review(
     # manifest that may have recorded runs).
     if use_ledger and trial.get("available"):
         require_current_review_rules(
-            manifest, config, is_new_spec=bool(trial["is_new_spec"])
+            manifest,
+            config,
+            is_new_spec=bool(trial["is_new_spec"]),
+            registry=tradable_registry,
         )
     cap = config.iteration_cap()
     if trial.get("available") and trial.get("prior_runs_this_version", 0) >= cap:
@@ -1596,7 +1674,7 @@ def run_review(
     # ------------------------------------------------------------------
     weights_fn = manifest.resolve_entrypoint()
     weights, universe_prices, allocator_attrs = review_weights(manifest, prices, macro)
-    tradable_registry = tradable_registry or _default_tradable_registry()
+    tradable_registry = review_registry(manifest, config, tradable_registry)
     shift, execution_mode, open_px, engine_kw = execution_setup(
         manifest, config, prices, universe_prices, cash_kw, tradable_registry
     )

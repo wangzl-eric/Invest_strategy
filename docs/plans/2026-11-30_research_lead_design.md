@@ -27,7 +27,7 @@ one output metric.
 | The lead decides alone | Weekly goals, the research/build mix, triage closes, new cards, merging its own PRs, build work on accepted RF items (amends DX23's no-build rule), sign-off of free-source data at WARN with no FAIL, task frequencies and usage budget, and the weekly trial cap within 1–5. It keeps a log of pain points across the research process and fixes them when it plans. |
 | Owner only, never defaulted | Gates and kill thresholds, n_trials rules and the embargo, any spending, promotion to paper or live, quarterly direction. |
 | Questions | At most 3 a week. If one is unanswered after 48 hours, the lead acts on its recommendation, logged and reversible. Owner-only topics never default. |
-| Metric | Powered trials a week: a trial counts if its pass probability from the UP-8 power curves is at least 20% (**10% for a prior written from 2026-12-13 01:30 SGT, owner decision DX130**; an older prior keeps 20%). Also tracked: gate passes and the book-vs-60/40 gap (DX26). Predicted and actual pass rates are reconciled every quarter. |
+| Metric (**superseded 2026-12-21, DX165**: the scoreboard counts trials and passes) | Powered trials a week: a trial counts if its pass probability from the UP-8 power curves is at least 20% (**10% for a prior written from 2026-12-13 01:30 SGT, owner decision DX130**; an older prior keeps 20%). Also tracked: gate passes and the book-vs-60/40 gap (DX26). Predicted and actual pass rates are reconciled every quarter. |
 | Week 1 | The lead picks the focus. It must deliver a decision pack on the five UP-8 gate settings; each stays the owner's call. |
 | Self-improvement | The lead may change its own rules (goal rules, executor prompts, mix) after a 4-week baseline. Never gates, n_trials or the embargo. |
 
@@ -81,7 +81,11 @@ non-trial goals. If the ledger cannot be read, it holds trial goals. A catch-up 
 Friday, when no plan is in force, writes the plan for the current week, so that week's trial budget
 is not held until the next Monday.
 
-## 5. Pass probability before every trial (`prior.json`)
+## 5. Pass probability before every trial (`prior.json`) — superseded
+
+> **Superseded on 2026-12-21 (owner decision DX165).** No pass chance is computed before a trial. The gate is the
+> pre-check's `economic_case` (`.claude/skills/spec-check/SKILL.md`); `lead prior` and `lead power` refuse. The text
+> below is kept to read the recorded `prior.json` files.
 
 Before a recorded quick screen or conditional screen, the executor runs:
 
@@ -128,7 +132,7 @@ Each row is a DX23 week, Monday 00:00 SGT (Sunday 16:00 UTC) to the next Monday:
 - **Trials**: spec hashes whose first ledger row falls in the week. A re-run is not a new trial,
   and neither is a research-pack re-run (`<hash>:rerunN`, verdict `HELD:...`), whose held verdict
   waits for the owner.
-- **Powered**: trials with a prior for that spec hash, committed before the trial ran, at a pass
+- **Powered** (superseded 2026-12-21, DX165; no longer counted): trials with a prior for that spec hash, committed before the trial ran, at a pass
   probability at or above the pre-trial line.
   - The line is 10% for a prior written from 2026-12-13 01:30 SGT (owner decision DX130) and 20%
     for an older one (DX44). `powered_min(written_at)` in `alpha_research/lead/plan.py` reads it off
@@ -143,8 +147,8 @@ Each row is a DX23 week, Monday 00:00 SGT (Sunday 16:00 UTC) to the next Monday:
     or renaming its id after the trial changes nothing.
   - A prior committed only after the trial does not count, and neither does a prior never
     committed.
-- **Expected passes** (sum of registered probabilities) and **passes**: the inputs to the quarterly
-  calibration check.
+- **Passes**: trials whose latest verdict is PASS. (Expected passes, the sum of registered probabilities, and the
+  quarterly calibration check went with DX165.)
 
 Not counted here:
 - Formal reviews and gate passes. The lead reads these from the pool.

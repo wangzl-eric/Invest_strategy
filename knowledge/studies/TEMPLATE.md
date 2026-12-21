@@ -31,6 +31,8 @@ inputs:                       # at least one; exactly one of dataset / source ea
     series: [SPY, TLT]                 # codes it reads, or `all` (lake only); required from 2026-12-20 (G175)
     read_from: 1993-01-29              # first day the code reads, not the first day of the result; required too
     # read_to: 2021-12-31              # only when this input stops before data_cutoff
+    # frequency: daily                 # daily | weekly | monthly ...; required from 2026-12-21 (G198) on a dataset whose
+    #                                  # sign-off limits it (SIGNOFF_LIMITS.yaml); the return frequency the code reads
     check: signed-off                  # signed-off | verified (lake only) | spot-checked | unverified
   - name: ^VIX closes
     source: yfinance, pulled live      # a source with no market data (papers): read_from: none, no series
@@ -43,6 +45,7 @@ ideas: [IDEA-001]             # IDEAS cards; each must link to ../studies/<id>/ 
 verdict: ""                   # required once status is complete
 next_step: ""                 # required unless archived; write "none" if there is none
 # reservation_exception: EXC-001  # only with an exception the research lead listed in RESERVATIONS.yaml
+# signoff_exception: SX-001       # only with an exception the research lead listed in SIGNOFF_LIMITS.yaml
 ```
 
 **Reserved windows (G175).** [`RESERVATIONS.yaml`](RESERVATIONS.yaml) lists the years of each market held unread for one
@@ -51,6 +54,15 @@ years, or ask the research lead for an exception and cite its id. Fill in `serie
 any data is read: the check sees what you declare, not what the code opens. Saved curves of another study count as a
 `source` with that study's series and first day. The shared readers (`load_fred`, `load_regimes`) start at 1990-01-01
 unless you pass `start=`, so a Treasury yield read with the default has `read_from: 1990-01-01` and is refused.
+
+**Sign-off limits (G198).** A data sign-off can say what the dataset may be used for ("weekly and monthly returns, before
+2010-06"). [`SIGNOFF_LIMITS.yaml`](SIGNOFF_LIMITS.yaml) holds those limits, copied only from the words of a recorded
+sign-off row. The check refuses a study dated 2026-12-21 or later whose input on a listed dataset declares a `frequency`,
+a window (`read_from` to `read_to`, else `data_cutoff`) or a `series` beyond them, and an input on a limited dataset that
+declares no `frequency`. Read inside the limit, or ask the research lead for an exception and cite it as
+`signoff_exception`. An older study is not asked to declare; it passes if its `data_cutoff` and series are inside the
+limit, or the lead recorded a waiver. The check sees what you declare, not what the code opens. Plan:
+`docs/plans/2026-12-21_signoff_limits_register_plan.md`.
 
 ```bash
 python -m knowledge.shared.study_registry list            # all studies
