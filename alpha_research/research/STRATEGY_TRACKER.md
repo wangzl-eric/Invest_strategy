@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G211 (researcher session spare-1) — the 12 FRED series re-ingested from PR #391's code and verified; validation report for the owner; no sign-off, no merge
 # 2026-12-21: RF-TEAM G209 (researcher session spare-1) — pit.py's publication lags set to G207's measured values for twelve statistical series; recorded runs not re-run, no verdict touched, the lake keeps the old availability until a re-ingest
 # 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner), cleared at 7fffaf73; no trial
 # 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
@@ -5757,3 +5758,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Recorded runs are not re-run and no verdict is touched. G207 section B4 found three recorded results reading a changed series (signal ledger 24, experiment ledger 1 and 4, signal ledger 64); none can change.
 - Files: `alpha_research/quant_data/pit.py`, `tests/unit/test_pit.py`, `tests/unit/test_fred_lake.py`, `docs/data/ledger.jsonl` and `docs/data/DATA_TRACKER.md` (a note), this file.
 - Status: COMPLETE (PR open; the lake re-ingest waits for the lead and the owner)
+
+### 2026-12-21 — RF-TEAM G211: the 12 FRED series re-ingested with the new lags, verified, report for the owner (researcher session spare-1)
+- Lead goal G211, after G208 reported (its EDA read CPIAUCSL at the old stored lag for the `high_inflation` proxy; recorded numbers stay, a rerun would differ). Ingest run from PR #391's code (head 0d1fd431): `ingest_fred --series` the 12 keys; success, 8,898 rows, 131 revised observations (Z.1 118, INDPRO 5, RSAFS 4, HOUST 2, PAYEMS 2), 0 deleted, new rows for 2026-11 and Z.1 2026-Q3.
+- Backup of the replaced clean files and manifest: `data_lake/clean/fred/macro/global/native/_backup_before_g209_2026-12-21/` (with SHA256SUMS). Nothing deleted.
+- Verified: `verify_fred` ran (the manifest now holds the 12, so no KeyError). Its total status is FAIL only because two L6 golden rows are DGS10, not in this manifest; the 12 series' own checks have no FAIL (L4 12/12, 24/24 known release dates). Reported as such in the page, with a data-ledger note.
+- Report: `docs/data/history/2026-12-21_g211_fred_pit_reingest/validation_report.html` (compute.py, build_report.py, results.json beside it). Follow-ups for the lead (a separate goal, not here): verify_fred reads only the last manifest; the 15 OECD series have no registered lag.
+- Not signed off; PR #391 is not merged before the owner signs.
+- Status: COMPLETE (waits for the owner's sign-off)

@@ -49,7 +49,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | IV-KI-1 |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-12-18 · rows 11,134, sessions 1950-01-01 → 2026-11-01 | WARN 2026-11-29 | WARN 2026-12-19 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
+| `fred/macro/global/native` | success 2026-12-21 · rows 8,898, sessions 1919-01-01 → 2026-11-01 | FAIL 2026-12-21 | WARN 2026-12-19 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
@@ -185,6 +185,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 ### 2026-12-21
 
 - `note` `fred/macro/global/native` — 2026-12-21 G209: quant_data.pit publication lags changed to G207's measured values (PR 390): CPIAUCSL and CPILFESL 45 to 56; PCEPI and PCEPILFE 60 to 63; INDPRO 45 to 48; RSAFS 45 to 48; HOUST 48 to 51; PAYEMS and UNRATE 38 to 40; GDP and GDPC1 120 to 121; NCBEILQ027S 170 to 177. The lake's stored value_available_at still carries the old lags for these 12 series until a re-ingest (verify_fred L4 would flag them); no re-ingest done, no sign-off changed. ([ref](../plans/2026-12-21_g207_check_g206.md))
+- `ingest success` `fred/macro/global/native` — rows 8,898, sessions 1919-01-01 → 2026-11-01 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `verify FAIL` `fred/macro/global/native` — observations 8,898, 12 series; T10Y2Y identity None; ZQ vs DFF within 0.5bp None; golden 1/3 ([ref](../../data/verification/fred/macro/global/2026-12-21/report.json))
+- `note` `fred/macro/global/native` — 2026-12-21 G211: the verify run after the 12-series re-ingest reports FAIL only because L6 golden DGS10 (two rows) is not in the manifest it reads (verify_fred checks only the last manifest, now the 12); the 12 series' own checks have no FAIL (L4 12/12, 24/24 known release dates). Not a data failure; the owner's sign-off is still open. Report in docs/data/history/2026-12-21_g211_fred_pit_reingest/validation_report.html. Backup of the old clean files and manifest: clean/fred/macro/global/native/_backup_before_g209_2026-12-21/. ([ref](history/2026-12-21_g211_fred_pit_reingest/validation_report.html))
 
 ### 2026-12-19
 
