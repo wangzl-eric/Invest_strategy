@@ -120,7 +120,7 @@ underweight side lost money. The narrowing it points to is a buy-side-only tilt.
 narrowed card rests on the same few rebounds, its only clean test is the holdout (2022-01 onward), and I would not
 spend a trial on it before the lead weighs that; closing is a defensible call.
 Concluded: 2026-12-21
-Lead decision: pending
+Lead decision: close (lead, 2026-12-22). Recomputed from data/monthly.csv.gz: the tilt's net mean +0.129% a month (t 1.04, 143 months) is the 2020-02 to 2020-06 months (without them −0.002%, t −0.02), which IDEA-084's EDA had already seen; the first half is −0.013%. The buy-side-only narrowing comes from the failure review of the same months, so it would spend the holdout on a post hoc reading. The market-wide purchase breadth stays a research input (role conditioner, not traded).
 
 ## 9. Failure review
 

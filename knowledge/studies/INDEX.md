@@ -93,7 +93,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: When officers and directors across the market buy more broadly than over their last 36 months, does the market return more over the next quarter, and does a sleeve tilted that way beat the constant hold up to 2021-12-31?
 - **Verdict**: narrow recommended by the plan's rule (lead decision pending): insiders do buy broadly after falls (Spearman -0.68) and the score is not only price (-0.53), but P7-1 t 1.35 and P7-2 +0.13% a month net, t 1.04; three months give 95% of the training gain, two in the 2020 crash and rebound
-- **Next step**: lead decides narrow or close (DX54). The narrowing is a buy-side-only tilt (m = 1 + max(s,0)/4), a new card in family value derived after results, testable only on the unseen months (returns from 2022-01). No market return after 2021-12-31 was read
+- **Next step**: closed by the lead 2026-12-22 (DX54): the net gain is the 2020-02 to 2020-06 months, already seen in IDEA-084's EDA; the buy-side-only narrowing would spend the holdout on a post hoc reading. The market-wide purchase breadth stays a research input (role conditioner, not traded). No spec
 
 | Input | From | Check |
 |---|---|---|

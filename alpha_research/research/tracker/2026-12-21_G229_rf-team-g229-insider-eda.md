@@ -15,3 +15,11 @@
   study.yaml), `knowledge/reports/IDEAS.md` (IDEA-112 eda line, IDEA-084 journal), `knowledge/studies/INDEX.md`,
   `alpha_research/research/lineage/models.yaml` (M-195, M-196).
 - Status: COMPLETE (EDA); lead decision pending
+
+### 2026-12-22 — G229: IDEA-112 lead decision close recorded; Chinese card line (researcher session bond-state)
+- The lead's decision (close, 2026-12-22, recomputed from data/monthly.csv.gz) written into eda.md §8 in the lead's
+  words; the card's *eda:* line and study.yaml next_step say close; the breadth stays a research input (role
+  conditioner, not traded). Card status unchanged (unvalidated), as for IDEA-108 and IDEA-109.
+- IDEA-112 added to `alpha_research/research/cards_zh.yaml` and stamped, ahead of #411's check.
+- Files: eda.md, study.yaml, knowledge/reports/IDEAS.md, alpha_research/research/cards_zh.yaml
+- Status: COMPLETE
