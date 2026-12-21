@@ -10,10 +10,10 @@ inputs:
   - name: "Baa-Treasury spread (point in time)"
     dataset: fred/macro/global/native
     series: [BAA10Y]
-    read_from: 1986-01-01
+    read_from: 1993-01-01
     frequency: daily
     check: signed-off
-    note: "not on RES-001's list (that holds DGS10 and the other Treasury yields for 1970-1992); a spread, not the 10-year level; flagged to the lead in eda_plan.md section 6"
+    note: "from 1993 only (lead decision 2026-12-22): not on RES-001's list by name, but a spread over the 10-year yield, which is; eda_plan.md section 6"
   - name: "Cash and regime-proxy inputs (point in time)"
     dataset: fred/macro/global/native
     series: [DTB3, DGS10, VIXCLS, WALCL]

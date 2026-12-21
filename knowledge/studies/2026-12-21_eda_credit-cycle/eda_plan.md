@@ -49,7 +49,8 @@ HYG-discount trigger may never fire, and that is reported, not fixed by moving a
   monthly excess return on IEF's, fit **to 2021-12 only** and then applied unchanged. LQD from 2002-08 (its first full
   month in the lake; checked in P1), HYG from 2007-05.
 - **Spread state.** $p_t$ = the percentile of BAA10Y's month-end value within its own previous 120 month-ends (at least
-  60). BAA10Y is the Moody's Baa yield less the 10-year Treasury, daily on FRED from 1986 (the lake's first date is
+  60), read from 1993-01 only (lead decision 2026-12-22, §6), so fewer than 120 month-ends until 2002-12. BAA10Y is
+  the Moody's Baa yield less the 10-year Treasury, daily on FRED from 1986 (the lake's first date is
   checked in P1), read point in time with the lake's one-day publication lag. "Wide" = $p_t \ge 0.8$, "tight" =
   $p_t \le 0.2$. The fifths are the conventional split and are not searched; no other cut is read.
 - **Run trace (part B, blocked).** Fixed now for when the data arrive: (i) ICI's weekly estimated flow into taxable bond
@@ -70,13 +71,13 @@ HYG-discount trigger may never fire, and that is reported, not fixed by moving a
 
 | check | link | implication | data and method | expected | refuted if | tier |
 |---|---|---|---|---|---|---|
-| `spread_state_audit` | who | The state is defined month by month without look-ahead | BAA10Y month-ends, $p_t$, its first date, gaps, publication lag | defined from 1991 (1986 + 60 months) | a month-end value revised after the fact, or gaps longer than five sessions | descriptive |
+| `spread_state_audit` | who | The state is defined month by month without look-ahead | BAA10Y month-ends, $p_t$, its first date, gaps, publication lag | defined from 1997-12 (1993-01 + 60 month-ends) | a month-end value revised after the fact, or gaps longer than five sessions | descriptive |
 | `wide_after_selloffs` | pressure | Wide spreads follow selling, not calm repricing | share of wide months ($p_t \ge 0.8$) within 12 months after a hedged-LQD or hedged-HYG three-month loss of 5% or more, 2002-08 to 2025-09 | most wide months (two-thirds or more) | fewer than half of wide months follow such a loss | descriptive |
 | `run_trace_flows` | trace | Fund outflows mark the named runs | ICI z-score below −2 in the episodes of §2 and rarely elsewhere | on in 2008, 2015-12, 2020-03; on in 2022 too (the failure row) | **blocked**: not in the lake | descriptive |
 | `run_trace_discount` | trace | LQD's discount marks the same runs; HYG's may not | LQD and HYG close over NAV minus 1 in the episodes | LQD below −2% in 2008 and 2020-03; HYG near zero in 2020 | LQD never below −2% outside 2020 (then part B rests on one episode); **blocked**: no NAV in the lake | descriptive |
 | `wide_spreads_pay` | returns | Hedged credit earns more after wide spreads | P7-1, P7-2 (§5) | positive slope of next-quarter hedged return on $p_t$ | slope ≤ 0 for both LQD and HYG | predictive |
 | `run_exit_then_reentry` | returns | Waiting while the trace is on avoids the loss and the re-entry catches most of the rebound | P7-3 (§5), and the path of hedged LQD in each episode of §2 | negative hedged return while the trace is on | hedged return while the trace is on ≥ 0, or the re-entry comes after most of the rebound in every episode; **blocked** | predictive |
-| `tight_spreads_widen` | returns | Tight spreads are followed by widening | mean 24-month change in BAA10Y after tight months against after all months, 1991 to 2021-12 (a mechanism check on the spread, not a return; it stops at the training end so it cannot touch the holdout) | widening after tight months | narrowing or no change after tight months | descriptive |
+| `tight_spreads_widen` | returns | Tight spreads are followed by widening | mean 24-month change in BAA10Y after tight months against after all months, 1997-12 to 2021-12 (a mechanism check on the spread, not a return; it stops at the training end so it cannot touch the holdout) | widening after tight months | narrowing or no change after tight months | descriptive |
 | `safe_rungs_at_tight` | returns | At tight spreads the short and BB rungs pay more per unit of risk | VCSH, IGSB vs LQD; HYBB vs HYG; excess return over volatility in tight months vs all months, each fund's first full month to 2025-09 | the ratio higher for the safe rungs in tight months | the safe rungs no better in tight months than in others; **waits for the sign-off** | descriptive |
 | `failure_default_wave` | failure:`equity_bear` | Buying when wide loses first in a default wave | hedged LQD and HYG over the next three months, wide months inside and outside `equity_bear` | negative inside (2008-10 to 2009-02), positive outside | no difference (the failure condition is then not a failure) | descriptive |
 | `failure_backstop` | failure:`qe_expanding` | A backstop ends the run before the selling runs out, so the trace-based re-entry is late | in 2020, the hedged-LQD return from 2020-03-23 to the first month-end with the trace off, against the whole rebound to 2020-12 | most of the rebound before the trace turns off | the trace turns off before 2020-03-23; **blocked** | descriptive |
@@ -114,7 +115,7 @@ with" the card, not proof, and that is written before the run.
 
 | Input | Frequency | Read from | Read to | Status | Live / frozen |
 |---|---|---|---|---|---|
-| `fred/macro/global/native`: BAA10Y | daily | 1986-01-01 | 2025-09-30 (descriptive), 2021-12-31 (looks) | signed off | live on FRED |
+| `fred/macro/global/native`: BAA10Y | daily | 1993-01-01 | 2025-09-30 (descriptive), 2021-12-31 (looks) | signed off | live on FRED |
 | `fred/macro/global/native`: DTB3 (cash), DGS10, VIXCLS, WALCL (regime proxies) | daily / weekly | 2001-01-01 | same | signed off | live on FRED |
 | `yfinance/bars/etf_us/1d`: LQD, HYG, IEF, SPY | daily | 2002-07-01 | same | signed off | live on yfinance |
 | `yfinance/bars/etf_us/1d`: VCSH, IGSB, HYBB | daily | each fund's first session | 2025-09-30 | unverified: ingested and verified in G225, waits for the owner's sign-off | live on yfinance |
@@ -124,9 +125,8 @@ with" the card, not proof, and that is written before the run.
 One vendor per series end to end (DX146): every fund from yfinance alone; NAV only from the issuer.
 
 **Reservations.** RES-001 (G127) holds 1970-1992 for US stocks, the Treasury yields (DGS10 among them) and commodity
-futures. DGS10 is read here only from 2001. BAA10Y is read from 1986, because the 10-year percentile at the first LQD
-month (2002-08) needs 120 month-ends back to 1992-08. BAA10Y is not on RES-001's list, and it is the Baa yield *less*
-the 10-year, so it does not give the 10-year level. Still, it is a credit spread over the reserved Treasury yield in the
-reserved years, so the call is the lead's: if the lead says the spread falls under RES-001, BAA10Y is read from 1993
-only; the percentile then uses the month-ends since 1993 (at least 60, so fewer than 120 until 2002-12), the looks keep
-their start dates, and `tight_spreads_widen` starts in 1998. No other change. Parts A and the rival run first; part C after the sign-off; part B only if its data arrive.
+futures. DGS10 is read here only from 2001. **BAA10Y is read from 1993-01-01 only (lead decision, 2026-12-22, before any
+data of this plan was read):** it is not on RES-001's list by name, but it is a spread over the 10-year yield, which is.
+The percentile therefore uses the month-ends since 1993 (at least 60, so fewer than 120 until 2002-12); the looks keep
+their start dates (LQD 2002-08, HYG 2007-05) and `tight_spreads_widen` starts at 1997-12. No other change.
+*(Amended 2026-12-22 from the first version of 2026-12-21, which read BAA10Y from 1986 and left the call to the lead.)*

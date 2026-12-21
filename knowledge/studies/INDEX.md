@@ -96,7 +96,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Input | From | Check |
 |---|---|---|
-| Baa-Treasury spread (point in time) | lake `fred/macro/global/native` | signed-off — not on RES-001's list (that holds DGS10 and the other Treasury yields for 1970-1992); a spread, not the 10-year level; flagged to the lead in eda_plan.md section 6 |
+| Baa-Treasury spread (point in time) | lake `fred/macro/global/native` | signed-off — from 1993 only (lead decision 2026-12-22): not on RES-001's list by name, but a spread over the 10-year yield, which is; eda_plan.md section 6 |
 | Cash and regime-proxy inputs (point in time) | lake `fred/macro/global/native` | signed-off — DTB3, DGS10, VIXCLS daily; WALCL weekly; from 2001, outside RES-001 |
 | The credit sleeve and its controls, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
 | Safe rungs of the credit ladder, daily total return (new in G225) | lake `yfinance/bars/etf_us/1d` | unverified — ingested and verified in G225 (PR #403); nothing read for research before the owner's sign-off |
