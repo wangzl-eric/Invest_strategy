@@ -1,0 +1,547 @@
+{
+ "P1": {
+  "coverage": {
+   "UMCSENT": {
+    "side": "soft",
+    "what": "Michigan consumer sentiment, index",
+    "first": "1952-11-01",
+    "first_vintage": "1998-07-31",
+    "real_time_from": "1998-08-01",
+    "release_day_median": 27.0,
+    "revision_share": 0.001,
+    "first_month_end_with_z": "2001-06-29",
+    "months_with_z": 292
+   },
+   "GACDFNA066MNFRBPHI": {
+    "side": "soft",
+    "what": "Philadelphia Fed, current general activity, diffusion, not seasonally adjusted",
+    "first": "1968-05-01",
+    "first_vintage": "2015-04-16",
+    "real_time_from": "2015-05-01",
+    "release_day_median": 17.0,
+    "revision_share": 0.0,
+    "first_month_end_with_z": "2001-06-29",
+    "months_with_z": 292
+   },
+   "NOCDFNA066MNFRBPHI": {
+    "side": "soft",
+    "what": "Philadelphia Fed, current new orders, diffusion, not seasonally adjusted",
+    "first": "1968-05-01",
+    "first_vintage": "2015-04-16",
+    "real_time_from": "2015-05-01",
+    "release_day_median": 17.0,
+    "revision_share": 0.0,
+    "first_month_end_with_z": "2001-06-29",
+    "months_with_z": 292
+   },
+   "GACDINA066MNFRBNY": {
+    "side": "soft",
+    "what": "New York Fed, current general business conditions, diffusion, not seasonally adjusted",
+    "first": "2001-07-01",
+    "first_vintage": "2014-03-17",
+    "real_time_from": "2014-04-01",
+    "release_day_median": 14.0,
+    "revision_share": 0.0,
+    "first_month_end_with_z": "2005-07-29",
+    "months_with_z": 243
+   },
+   "NOCDINA066MNFRBNY": {
+    "side": "soft",
+    "what": "New York Fed, current new orders, diffusion, not seasonally adjusted",
+    "first": "2001-07-01",
+    "first_vintage": "2014-03-17",
+    "real_time_from": "2014-04-01",
+    "release_day_median": 14.0,
+    "revision_share": 0.0,
+    "first_month_end_with_z": "2005-07-29",
+    "months_with_z": 243
+   },
+   "PAYEMS": {
+    "side": "hard",
+    "what": "nonfarm payrolls, thousands",
+    "first": "1939-01-01",
+    "first_vintage": "1955-05-06",
+    "real_time_from": "1955-05-01",
+    "release_day_median": 35.0,
+    "revision_share": 0.18,
+    "first_month_end_with_z": "2001-06-29",
+    "months_with_z": 292
+   },
+   "INDPRO": {
+    "side": "hard",
+    "what": "industrial production, index",
+    "first": "1919-01-01",
+    "first_vintage": "1927-01-26",
+    "real_time_from": "1927-01-01",
+    "release_day_median": 45.0,
+    "revision_share": 0.378,
+    "first_month_end_with_z": "2001-06-29",
+    "months_with_z": 292
+   },
+   "RSAFS": {
+    "side": "hard",
+    "what": "retail and food services sales, millions of dollars",
+    "first": "1992-01-01",
+    "first_vintage": "2001-06-13",
+    "real_time_from": "2001-06-01",
+    "release_day_median": 44.0,
+    "revision_share": 0.205,
+    "first_month_end_with_z": "2001-06-29",
+    "months_with_z": 292
+   },
+   "HOUST": {
+    "side": "hard",
+    "what": "housing starts, thousands, annual rate",
+    "first": "1959-01-01",
+    "first_vintage": "1960-07-21",
+    "real_time_from": "1960-07-01",
+    "release_day_median": 47.0,
+    "revision_share": 0.405,
+    "first_month_end_with_z": "2001-06-29",
+    "months_with_z": 292
+   },
+   "DGORDER": {
+    "side": "hard",
+    "what": "durable goods new orders, millions of dollars",
+    "first": "1992-02-01",
+    "first_vintage": "1999-08-04",
+    "real_time_from": "1999-07-01",
+    "release_day_median": 55.0,
+    "revision_share": 0.37,
+    "first_month_end_with_z": "2001-06-29",
+    "months_with_z": 292
+   },
+   "BACTUAMFRBDAL": {
+    "side": "soft",
+    "what": "Dallas Fed, current general business activity, diffusion, not seasonally adjusted",
+    "first": "2004-06-01",
+    "first_vintage": "2016-01-25",
+    "real_time_from": "2016-02-01",
+    "release_day_median": 27.0,
+    "revision_share": 0.0,
+    "first_month_end_with_z": "2008-07-31",
+    "months_with_z": 207
+   },
+   "GACDFSA066MSFRBPHI": {
+    "side": "soft",
+    "what": "Philadelphia Fed manufacturing, current general activity, diffusion",
+    "first": "1968-05-01",
+    "first_vintage": "2015-04-16",
+    "real_time_from": "2015-05-01",
+    "release_day_median": 17.0,
+    "revision_share": 0.205,
+    "first_month_end_with_z": null,
+    "months_with_z": 0
+   },
+   "NOCDFSA066MSFRBPHI": {
+    "side": "soft",
+    "what": "Philadelphia Fed manufacturing, current new orders, diffusion",
+    "first": "1968-05-01",
+    "first_vintage": "2015-04-16",
+    "real_time_from": "2015-05-01",
+    "release_day_median": 17.0,
+    "revision_share": 0.227,
+    "first_month_end_with_z": null,
+    "months_with_z": 0
+   },
+   "GACDISA066MSFRBNY": {
+    "side": "soft",
+    "what": "New York Fed Empire State, current general business conditions, diffusion",
+    "first": "2001-07-01",
+    "first_vintage": "2014-03-17",
+    "real_time_from": "2014-04-01",
+    "release_day_median": 14.0,
+    "revision_share": 0.293,
+    "first_month_end_with_z": null,
+    "months_with_z": 0
+   },
+   "NOCDISA066MSFRBNY": {
+    "side": "soft",
+    "what": "New York Fed Empire State, current new orders, diffusion",
+    "first": "2001-07-01",
+    "first_vintage": "2014-03-17",
+    "real_time_from": "2014-04-01",
+    "release_day_median": 14.0,
+    "revision_share": 0.316,
+    "first_month_end_with_z": null,
+    "months_with_z": 0
+   },
+   "BACTSAMFRBDAL": {
+    "side": "soft",
+    "what": "Dallas Fed Texas manufacturing, current general business activity, diffusion",
+    "first": "2004-06-01",
+    "first_vintage": "2016-01-25",
+    "real_time_from": "2016-02-01",
+    "release_day_median": 27.0,
+    "revision_share": 0.084,
+    "first_month_end_with_z": null,
+    "months_with_z": 0
+   }
+  },
+  "first_vs_revised_hard": {
+   "PAYEMS": {
+    "corr_first_vs_revised_z": 0.998,
+    "mean_abs_diff_z": 0.106,
+    "sign_differs": 0.045
+   },
+   "INDPRO": {
+    "corr_first_vs_revised_z": 0.972,
+    "mean_abs_diff_z": 0.25,
+    "sign_differs": 0.13
+   },
+   "RSAFS": {
+    "corr_first_vs_revised_z": 0.989,
+    "mean_abs_diff_z": 0.185,
+    "sign_differs": 0.092
+   },
+   "HOUST": {
+    "corr_first_vs_revised_z": 0.992,
+    "mean_abs_diff_z": 0.138,
+    "sign_differs": 0.055
+   },
+   "DGORDER": {
+    "corr_first_vs_revised_z": 0.957,
+    "mean_abs_diff_z": 0.262,
+    "sign_differs": 0.11
+   },
+   "H_side": {
+    "corr": 0.993,
+    "mean_abs_diff": 0.102
+   }
+  },
+  "sa_vs_nsa": {
+   "GACDFSA066MSFRBPHI": {
+    "nsa": "GACDFNA066MNFRBPHI",
+    "corr_12m_change": 0.999,
+    "revision_share_sa": 0.205,
+    "revision_share_nsa": 0.0
+   },
+   "NOCDFSA066MSFRBPHI": {
+    "nsa": "NOCDFNA066MNFRBPHI",
+    "corr_12m_change": 0.999,
+    "revision_share_sa": 0.227,
+    "revision_share_nsa": 0.0
+   },
+   "GACDISA066MSFRBNY": {
+    "nsa": "GACDINA066MNFRBNY",
+    "corr_12m_change": 0.998,
+    "revision_share_sa": 0.293,
+    "revision_share_nsa": 0.0
+   },
+   "NOCDISA066MSFRBNY": {
+    "nsa": "NOCDINA066MNFRBNY",
+    "corr_12m_change": 0.998,
+    "revision_share_sa": 0.316,
+    "revision_share_nsa": 0.0
+   },
+   "BACTSAMFRBDAL": {
+    "nsa": "BACTUAMFRBDAL",
+    "corr_12m_change": 1.0,
+    "revision_share_sa": 0.084,
+    "revision_share_nsa": 0.0
+   }
+  },
+  "source": "verification report data/verification/fred/macro/alfred_us/2026-12-21/report.json and results/series_monthly.csv.gz"
+ },
+ "P4": {
+  "events": [
+   {
+    "event": "gfc_start",
+    "date": "2007-10-09",
+    "group": "2008 GFC",
+    "state_in_force": 0,
+    "decided_at": "2007-09-28"
+   },
+   {
+    "event": "lehman",
+    "date": "2008-09-15",
+    "group": "2008 GFC",
+    "state_in_force": 1,
+    "decided_at": "2008-08-29"
+   },
+   {
+    "event": "gfc_bottom",
+    "date": "2009-03-09",
+    "group": "2008 GFC",
+    "state_in_force": 0,
+    "decided_at": "2009-02-27"
+   },
+   {
+    "event": "us_downgrade",
+    "date": "2011-08-08",
+    "group": "2011-2016",
+    "state_in_force": 1,
+    "decided_at": "2011-07-29"
+   },
+   {
+    "event": "taper_tantrum",
+    "date": "2013-05-22",
+    "group": "2011-2016",
+    "state_in_force": 1,
+    "decided_at": "2013-04-30"
+   },
+   {
+    "event": "oil_crash_start",
+    "date": "2014-06-20",
+    "group": "2011-2016",
+    "state_in_force": 0,
+    "decided_at": "2014-05-30"
+   },
+   {
+    "event": "cny_devaluation",
+    "date": "2015-08-11",
+    "group": "2011-2016",
+    "state_in_force": 1,
+    "decided_at": "2015-07-31"
+   },
+   {
+    "event": "oil_crash_bottom",
+    "date": "2016-02-11",
+    "group": "2011-2016",
+    "state_in_force": 1,
+    "decided_at": "2016-01-29"
+   },
+   {
+    "event": "volmageddon",
+    "date": "2018-02-05",
+    "group": "2018-2020",
+    "state_in_force": 1,
+    "decided_at": "2018-01-31"
+   },
+   {
+    "event": "q4_2018_start",
+    "date": "2018-10-03",
+    "group": "2018-2020",
+    "state_in_force": 1,
+    "decided_at": "2018-09-28"
+   },
+   {
+    "event": "q4_2018_bottom",
+    "date": "2018-12-24",
+    "group": "2018-2020",
+    "state_in_force": 1,
+    "decided_at": "2018-11-30"
+   },
+   {
+    "event": "covid_peak",
+    "date": "2020-02-19",
+    "group": "2018-2020",
+    "state_in_force": 1,
+    "decided_at": "2020-01-31"
+   },
+   {
+    "event": "covid_bottom",
+    "date": "2020-03-23",
+    "group": "2018-2020",
+    "state_in_force": 0,
+    "decided_at": "2020-02-28"
+   },
+   {
+    "event": "first_hike_2022",
+    "date": "2022-03-16",
+    "group": "2022-2023",
+    "state_in_force": 1,
+    "decided_at": "2022-02-28"
+   },
+   {
+    "event": "uk_ldi",
+    "date": "2022-09-23",
+    "group": "2022-2023",
+    "state_in_force": 1,
+    "decided_at": "2022-08-31"
+   },
+   {
+    "event": "svb",
+    "date": "2023-03-10",
+    "group": "2022-2023",
+    "state_in_force": 1,
+    "decided_at": "2023-02-28"
+   },
+   {
+    "event": "yen_carry_unwind",
+    "date": "2024-08-05",
+    "group": "2024-2025",
+    "state_in_force": 0,
+    "decided_at": "2024-07-31"
+   },
+   {
+    "event": "us_election_2024",
+    "date": "2024-11-05",
+    "group": "2024-2025",
+    "state_in_force": 0,
+    "decided_at": "2024-10-31"
+   },
+   {
+    "event": "liberation_day",
+    "date": "2025-04-02",
+    "group": "2024-2025",
+    "state_in_force": 1,
+    "decided_at": "2025-03-31"
+   },
+   {
+    "event": "israel_iran",
+    "date": "2025-06-13",
+    "group": "2024-2025",
+    "state_in_force": 1,
+    "decided_at": "2025-05-30"
+   }
+  ],
+  "regimes": {
+   "equity_drawdown": {
+    "months": 292,
+    "both_on": 0.089,
+    "corr": -0.104,
+    "state_on_given_other_on": 0.426,
+    "other_on_given_state_on": 0.169,
+    "other_share_on": 0.209,
+    "pairing": "state and proxy at the same month end, to 2025-09"
+   },
+   "high_inflation": {
+    "months": 292,
+    "both_on": 0.13,
+    "corr": 0.337,
+    "state_on_given_other_on": 0.95,
+    "other_on_given_state_on": 0.247,
+    "other_share_on": 0.137,
+    "pairing": "state and proxy at the same month end, to 2025-09"
+   },
+   "qe_expanding": {
+    "months": 271,
+    "both_on": 0.173,
+    "corr": -0.089,
+    "state_on_given_other_on": 0.5,
+    "other_on_given_state_on": 0.309,
+    "other_share_on": 0.347,
+    "pairing": "state and proxy at the same month end, to 2025-09"
+   },
+   "curve_inverted": {
+    "months": 292,
+    "both_on": 0.065,
+    "corr": 0.0,
+    "state_on_given_other_on": 0.528,
+    "other_on_given_state_on": 0.123,
+    "other_share_on": 0.123,
+    "pairing": "state and proxy at the same month end, to 2025-09"
+   },
+   "bear_rebound": {
+    "months": 246,
+    "both_on": 0.008,
+    "corr": -0.145,
+    "state_on_given_other_on": 0.182,
+    "other_on_given_state_on": 0.016,
+    "other_share_on": 0.045,
+    "pairing": "state in force (decided the month end before) against the rebound month, to 2021-12"
+   }
+  },
+  "share_by_period": {
+   "2001-06–2007": {
+    "w12_t0_mich": 0.342,
+    "w12_t0_regional": 0.342,
+    "w12_tm05_mich": 0.177,
+    "w12_tm05_regional": 0.177,
+    "w6_t0_mich": 0.443,
+    "w6_t0_regional": 0.456,
+    "w6_tm05_mich": 0.241,
+    "w6_tm05_regional": 0.316,
+    "months": 79,
+    "dallas": 0.342
+   },
+   "2008–2013": {
+    "w12_t0_mich": 0.597,
+    "w12_t0_regional": 0.583,
+    "w12_tm05_mich": 0.431,
+    "w12_tm05_regional": 0.472,
+    "w6_t0_mich": 0.458,
+    "w6_t0_regional": 0.431,
+    "w6_tm05_mich": 0.292,
+    "w6_tm05_regional": 0.306,
+    "months": 72,
+    "dallas": 0.625
+   },
+   "2014–2019": {
+    "w12_t0_mich": 0.639,
+    "w12_t0_regional": 0.611,
+    "w12_tm05_mich": 0.347,
+    "w12_tm05_regional": 0.375,
+    "w6_t0_mich": 0.583,
+    "w6_t0_regional": 0.569,
+    "w6_tm05_mich": 0.375,
+    "w6_tm05_regional": 0.389,
+    "months": 72,
+    "dallas": 0.653
+   },
+   "2020–2021": {
+    "w12_t0_mich": 0.5,
+    "w12_t0_regional": 0.417,
+    "w12_tm05_mich": 0.375,
+    "w12_tm05_regional": 0.333,
+    "w6_t0_mich": 0.458,
+    "w6_t0_regional": 0.5,
+    "w6_tm05_mich": 0.333,
+    "w6_tm05_regional": 0.375,
+    "months": 24,
+    "dallas": 0.458
+   },
+   "2022–2025-09": {
+    "w12_t0_mich": 0.578,
+    "w12_t0_regional": 0.511,
+    "w12_tm05_mich": 0.378,
+    "w12_tm05_regional": 0.4,
+    "w6_t0_mich": 0.578,
+    "w6_t0_regional": 0.533,
+    "w6_tm05_mich": 0.311,
+    "w6_tm05_regional": 0.356,
+    "months": 45,
+    "dallas": 0.578
+   }
+  }
+ },
+ "P8": {
+  "trend_10m_off_spy": {
+   "months": 292,
+   "both_on": 0.137,
+   "corr": 0.007,
+   "state_on_given_other_on": 0.533,
+   "other_on_given_state_on": 0.26,
+   "other_share_on": 0.257
+  },
+  "vix_over_vix3m_at_or_above_1_in_month": {
+   "months": 214,
+   "both_on": 0.238,
+   "corr": 0.062,
+   "state_on_given_other_on": 0.637,
+   "other_on_given_state_on": 0.398,
+   "other_share_on": 0.374
+  },
+  "curve_inverted": {
+   "months": 292,
+   "both_on": 0.065,
+   "corr": 0.0,
+   "state_on_given_other_on": 0.528,
+   "other_on_given_state_on": 0.123,
+   "other_share_on": 0.123
+  },
+  "gap_with_dallas_added": {
+   "months": 292,
+   "both_on": 0.521,
+   "corr": 0.959,
+   "state_on_given_other_on": 0.974,
+   "other_on_given_state_on": 0.987,
+   "other_share_on": 0.534
+  },
+  "grid_agreement_with_base": {
+   "w12_t0_mich": 1.0,
+   "w12_t0_regional": 0.932,
+   "w12_tm05_mich": 0.801,
+   "w12_tm05_regional": 0.818,
+   "w6_t0_mich": 0.668,
+   "w6_t0_regional": 0.637,
+   "w6_tm05_mich": 0.647,
+   "w6_tm05_regional": 0.651
+  },
+  "notes": {
+   "trend_10m_off_spy": "SPY month-end close below the mean of its last 10 month-end closes (IDEA-086/037's rule)",
+   "vix": "any session in the month with VIX/VIX3M >= 1 (FRED VIXCLS / VXVCLS, from 2007-12): IDEA-094's alarm level, without its 21-session spacing and confirmation steps"
+  }
+ }
+}

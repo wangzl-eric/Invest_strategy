@@ -564,3 +564,78 @@ def lead_beyond_mean_reversion(ctx):
             "with H_t as control the coefficient on G loses its sign or half its size",
         )
     return Outcome("undecided", nums, "mixed across horizons")
+
+
+def _trailing(ctx, months: int) -> pd.Series:
+    """SPY excess return over the ``months`` calendar months up to each month end (past only), to 2021-12."""
+    m = _monthly_excess(ctx)
+    lm = np.log1p(m).rolling(months, min_periods=months).sum()
+    out = np.expm1(lm)
+    return pd.Series(out.reindex(ctx.ends.to_period("M")).to_numpy(), index=ctx.ends)
+
+
+def spell_table(ctx) -> list:
+    """Each spell of the base state: onset, length, SPY drawdown at onset, activity six months on (no forward return)."""
+    _, H, _, state = _cell(ctx)
+    s = state.dropna()
+    close = ctx.close["SPY"].dropna()
+    dd = close / close.rolling(252, min_periods=126).max() - 1.0
+    tr6 = _trailing(ctx, 6)
+    out, start = [], None
+    for i, (t, v) in enumerate(s.items()):
+        if v == 1 and start is None:
+            start = t
+        last = i == len(s) - 1
+        if start is not None and (v == 0 or last):
+            end = s.index[i - 1] if v == 0 else t
+            n = int(((s.index >= start) & (s.index <= end)).sum())
+            h6 = H.shift(-6).get(start, np.nan) - H.get(start, np.nan)
+            out.append({"onset": str(start.date()), "last_month_on": str(end.date()), "months": n,
+                        "spy_drawdown_at_onset": _f(dd.asof(start)), "H_at_onset": _f(H.get(start)),
+                        "dH6_after_onset": _f(h6),
+                        "spy_excess_6m_before_onset": _f(tr6.get(start)) if start <= ST.TRAIN_END else None})  # fmt: skip
+            start = None
+    return out
+
+
+@eda_check(
+    link="pressure",
+    implication="post hoc, after the looks: the survey score moves with stock prices that already moved, so the "
+    "state is priced when it turns on (reads returns before each month end only, to 2021-12)",
+    refuted_if="the gap is unrelated to past stock returns (|corr| < 0.1) and past returns differ by under 1 point "
+    "between state and no-state months",
+    post_hoc=True,
+)
+def state_follows_prices(ctx):
+    S, H, G, state = _cell(ctx)
+    nums = {}
+    for k in (3, 6):
+        tr = _trailing(ctx, k)
+        d = pd.DataFrame({"S": S, "H": H, "G": G, "state": state, "tr": tr}).dropna()
+        nums[f"past_{k}m"] = {
+            "corr_S": _f(d.S.corr(d.tr)), "corr_H": _f(d.H.corr(d.tr)), "corr_G": _f(d.G.corr(d.tr)),
+            "mean_past_spy_excess_state_on": _f(d[d.state == 1].tr.mean(), 4),
+            "mean_past_spy_excess_state_off": _f(d[d.state == 0].tr.mean(), 4), "months": len(d),
+        }  # fmt: skip
+    nums["spells"] = spell_table(ctx)
+    nums[
+        "window"
+    ] = "month ends 2001-06 to 2021-12 for the return part; spells to 2025-09 without returns after 2021"
+    a = nums["past_6m"]
+    nums["rule_note"] = (
+        "post hoc twice: written after the looks, and its first rule (survey score S against activity score H) "
+        "was replaced after the first output by this one, which tests the state itself, as the implication says"
+    )
+    gap_priced = (
+        abs(a["corr_G"] or 0) >= 0.1
+        or abs(
+            (a["mean_past_spy_excess_state_on"] or 0)
+            - (a["mean_past_spy_excess_state_off"] or 0)
+        )
+        >= 0.01
+    )
+    msg = (
+        f"past 6-month SPY excess: corr with G {a['corr_G']}, with S {a['corr_S']}; "
+        f"state on {a['mean_past_spy_excess_state_on']:+.2%}, off {a['mean_past_spy_excess_state_off']:+.2%}"
+    )
+    return Outcome("holds" if gap_priced else "refuted", nums, msg)
