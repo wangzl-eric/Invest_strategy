@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-20: RF-TEAM G187 (researcher session rf-team-g162-credit-hedge) — independent check of G184 (PR 368): six points cleared; last point (a screen could run without a product it names) fixed on fc234d38, cleared; recorded results do not move; no trial
 # 2026-12-20: RF-TEAM G184 (researcher session spare-4) — tradable universe version 2 for new specs (DX144, DX159, DX163), proposed to the owner; recorded specs keep version 1; no trial
 # 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner), cleared at 7fffaf73; no trial
 # 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
@@ -4837,6 +4838,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: [COMPLETE; waits for the owner's answers]
 
 
+### 2026-12-20 — RF-TEAM G187: independent check of G184, tradable universe version 2 (researcher session rf-team-g162-credit-hedge)
+- Hold for small fixes. 36 of 36 spec hashes and four dry runs agree on both sides; version 1 is unchanged; 60 of 106 recounted.
+- To clear: refuse unknown intraday frequencies; check the base of a condition on an unrecorded signal; correct the page on four micro roots, VXX and the merge day. The full unit suite on the head passes (3,347, exit 0).
+- Re-check the same night on head e082e666: all six points cleared (the five above and the idea-card meaning, now on the owner's page); 36 of 36 hashes equal; full unit suite 3,379 passed, exit 0.
+- Head 45366fbf adds DX163 (every product permitted): hold for one new point. A version 2 screen that names UVXY passes the check, runs on the other 12 ETFs and would be recorded as a trial; a review refuses it. To clear: refuse a screen when a traded instrument has no prices
+- 2026-12-21, head f9bb51e9: a product row without its leverage is now refused, 36 of 36 hashes equal, 44 of 44 full-size futures roots load; the UVXY screen still runs without UVXY, so the hold stays. Full unit suite 3,422 passed, 0 failed, exit 0
+- 2026-12-21, head fc234d38: cleared. On the recorded path (scratch ledger, real lake) the UVXY screen is refused with no ledger row; none of the 25 committed signal specs is refused by the new check; 36 of 36 hashes equal. Full unit suite 3,424 passed, 0 failed, exit 0
+- Files: `docs/plans/2026-12-20_g187_independent_check.md` and its json. No trial, nothing recorded.
+- Status: COMPLETE (cleared on fc234d38; the merge waits for the owner's word)
 ### 2026-12-20 — RF-TEAM G184: the tradable universe by version, version 2 for new specs (researcher session spare-4)
 - What: the universe the owner decided (DX144 and after, applied to new specs by DX159) is built as version 2, declared
   by a spec as `universe_rules: 2` the way it declares `gate_rules`. The core pool is tradable without the local list and
