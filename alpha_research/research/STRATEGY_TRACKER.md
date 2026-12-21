@@ -20,6 +20,7 @@
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
 # 2026-12-21: RF-TEAM G202 (researcher session rf-team-g160-bond-state) — independent check of PR #383 (G200, seven late ledger rows): the rows are right, the database needs no correction; hold the command for five small holes; no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
+# 2026-12-21: RF-TEAM G191 (researcher session spare-1) — the owner's research home page: principles, every card by stage, effort, threads, live on :8765; no card, ledger, gate or config changed (G200 follow-up: late ledger rows read from both ledgers and dated by ran_at; the known-runs note removed)
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4794,6 +4795,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-21 — RF-TEAM G191: the owner's research home page (researcher session spare-1)
+- The owner asked for one page they open themselves instead of asking: the principles, the pipeline, where the work goes, and one thread per topic, updating live.
+- Built as a live page on the research browser's server (`make home`, http://localhost:8765/). It reads `origin/main`, the signal ledger, the pool and two optional files of the lead on every request. The old browser pages keep their addresses.
+- A card's place follows from its records, and a held or done card always quotes its reason. The Chinese charter carries a hash of each English line, and a unit test fails when they differ.
+- The old command served all of `data/`, account reports included; the new server serves three folders of it.
+- No card, ledger row, gate or config changed; no trial, no look.
+- Files: `alpha_research/research_pack/home/`, `alpha_research/research/{methodology_zh,cards_zh,card_reasons_zh}.yaml`, `scripts/research.sh`, `Makefile`, `docs/guides/{research_home_page,research_pack}.md`, `CLAUDE.md`, `tests/unit/test_research_home.py`
+- G196 (independent check, spare-4) held the PR on five points; fixed in the generator, no record changed: the lead's decision is read from the card and the close memo, not only the EDA's `pending` field; a run only the card records (IDEA-095's failed holdout) is counted beside the ledger; two EDAs of one day are ordered by when they were added; a reason that quotes the pass-chance line (abolished by DX165) is marked as history; the effort chart counts the 8 PRs that reached `main` through another PR and shows a broad and a strict share of research beside each other. Smaller: a changed card statement fails `home check`, the merge order of #376 and #368 is written in the guide.
+- G196 re-check (spare-4, PR #379 at 0b5b7341) held two lines, fixed: the "stopped by the pass chance" history wording is now written per card (six cards that failed on the evidence or had another reason carry `rule: mentions` and a reason; IDEA-068 too), and IDEA-096's next step says the ladder R1-R5 already ran on 2026-12-16 (PR 322, none promoted). Five G144 runs marked trial in its log, in neither the ledger nor the card, are listed under table 1 and not counted (`known_runs_not_recorded.yaml`); no card, ledger row or count was changed.
+- Status: COMPLETE (waits for the lead: queue file, start at login, merge)
+
 ### 2026-12-21 — RF-TEAM G195: independent check of PR #376 (DX165) (researcher session spare-4)
 - Checked head f18b0cb7. No other gate is loosened; 32 spec hashes, 4 manifests, 5 pre-checks, 9 priors and 78 ledger rows are identical before and after.
 - Hold on two points: the owner page lists IDEA-061 and IDEA-067 as stopped only by the number although both still need data, and a bare "Economically supported: yes" clears the pre-check with no reason.

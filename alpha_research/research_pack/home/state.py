@@ -1,0 +1,395 @@
+"""Everything the home page shows, read live and parsed only when a source changed (G191)."""
+
+from __future__ import annotations
+
+import json
+import re
+import threading
+from collections import Counter
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+import yaml
+
+from alpha_research.research_pack.home import (
+    bridge,
+    charter,
+    effort,
+    github,
+    pipeline,
+    records,
+    threads,
+)
+from alpha_research.research_pack.home.gitsrc import SGT, Commit, GitSource
+
+CARD_REASONS_ZH = "alpha_research/research/card_reasons_zh.yaml"
+OURS = (charter.ZH, charter.CARDS_ZH, CARD_REASONS_ZH)
+PACKAGE_ROOT = Path(__file__).resolve().parents[3]
+QUEUE_OLD = timedelta(hours=24)
+WEEKS = 6
+
+
+@dataclass
+class Source:
+    """One line of the page's last table: what was read, when, and how fresh it is."""
+
+    name: str
+    read_at: datetime
+    as_of: str
+    live: str  # 实时 | 上次抓取为止
+    problem: str = ""
+
+
+@dataclass
+class Repo:
+    """Everything parsed from one commit."""
+
+    sha: str
+    at: datetime
+    paths: List[str]
+    files: Dict[str, str]
+    history: List[Commit]
+    prs: List[effort.MergedPR]
+    borrowed: List[
+        str
+    ]  # our own Chinese files not in this commit yet, read beside the code
+
+
+@dataclass
+class View:
+    now: datetime
+    repo: Repo
+    rows: List[pipeline.Row]
+    ledger: List[Dict]
+    pool: List[Dict]
+    blocks: Dict[str, charter.Block]
+    zh: dict
+    in_force: str
+    reporting: Dict[str, charter.Block]
+    reporting_status: str
+    queue: Optional[bridge.Queue]
+    queue_problem: str
+    notes: List[bridge.Note]
+    notes_problem: str
+    budget: Dict[str, Any]
+    prs: List[effort.MergedPR]  # merge records plus the PRs only GitHub's list shows
+    github_problem: str  # '' when GitHub's list was read
+    pr_weeks: List[Dict]
+    ledger_weeks: List[Dict]
+    card_runs: List[Any]  # trials only a card records (not in the signal ledger)
+    themes: List[Dict]
+    sources: List[Source] = field(default_factory=list)
+
+    def bucket(self, name: str) -> List[pipeline.Row]:
+        return sorted(
+            (r for r in self.rows if r.bucket == name),
+            key=lambda r: (r.date, r.id),
+            reverse=True,
+        )
+
+
+def _dict(text: str) -> dict:
+    data = yaml.safe_load(text) if text else {}
+    return data if isinstance(data, dict) else {}
+
+
+class Home:
+    """Builds a :class:`View` on demand. One instance is shared by the server's threads."""
+
+    def __init__(self, repo: Path, db: Path, ref: str = "origin/main"):
+        self.src, self.db = GitSource(repo, ref), db
+        self.fetch_error = ""
+        self._lock = threading.Lock()
+        self._repo: Optional[Repo] = None
+        self._records: Tuple[Any, Tuple[List[Dict], List[Dict]]] = (None, ([], []))
+        self._changes: Tuple[str, Dict] = ("", {})
+        self._github: Tuple[List[Dict], str, Optional[datetime]] = ([], "还没读过", None)
+        self._rows: Tuple[Any, List[pipeline.Row]] = (None, [])
+
+    # ------------------------------------------------------------------ sources
+    def repo(self) -> Repo:
+        sha = self.src.sha()
+        if self._repo and self._repo.sha == sha:
+            return self._repo
+        paths = self.src.paths(sha)
+        want = pipeline.needed(paths) + [
+            charter.CHARTER,
+            charter.REPORTING,
+            threads.TRACKER,
+            threads.MODELS,
+            *OURS,
+        ]
+        files = self.src.texts(sha, want)
+        borrowed = []
+        for p in OURS:
+            if p not in files and (PACKAGE_ROOT / p).exists():
+                files[p] = (PACKAGE_ROOT / p).read_text(encoding="utf-8")
+                borrowed.append(p)
+        history = self.src.history(sha)
+        new_cards = {
+            sha
+            for per in self.card_changes(sha, history).values()
+            for sha, ch in per.items()
+            if ch.created
+        }
+        self._repo = Repo(
+            sha,
+            self.src.commit_time(sha),
+            paths,
+            files,
+            history,
+            effort.merged_prs(history, new_cards),
+            borrowed,
+        )
+        return self._repo
+
+    def card_changes(self, sha: str, history: List[Commit]) -> Dict[str, Dict]:
+        """card -> commit -> what changed on it; computed once per commit of main."""
+        if self._changes[0] != sha:
+            self._changes = (sha, threads.card_changes(self.src, history))
+        return self._changes[1]
+
+    def fetch_github(self) -> str:
+        """Read GitHub's list of merged PRs (``gh``); returns why it failed, or ''."""
+        listed, why = github.read(self.src.repo)
+        with self._lock:
+            self._github = (listed, why, datetime.now(SGT))
+        return why
+
+    def _ledger(self) -> Tuple[List[Dict], List[Dict]]:
+        key = tuple(
+            (p.stat().st_mtime_ns, p.stat().st_size)
+            for p in (self.db, Path(f"{self.db}-wal"))
+            if p.exists()
+        )
+        if not key or key != self._records[0]:
+            self._records = (key, records.read(self.db))
+        return self._records[1]
+
+    def _budget(
+        self, now: datetime, rows: List[Dict], runs: Sequence = ()
+    ) -> Dict[str, Any]:
+        """This week's trial slots, from the lead's plan when it is for this week."""
+        week = effort.monday(now.date())
+        out: Dict[str, Any] = {
+            "used": effort.ledger_by_week(rows, [week], runs)[0]["trials"],
+            "cap": None,
+            "why": "",
+        }
+        try:
+            plan = json.loads(bridge.plan_path().read_text(encoding="utf-8"))
+            if str(plan["week_start"]) == week.isoformat():
+                out["cap"] = int(plan["trial_cap"])
+            else:
+                out["why"] = f"主管的周计划文件还是 {plan['week_start']} 那一周的"
+        except FileNotFoundError:
+            out["why"] = "没有周计划文件"
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            out["why"] = f"周计划文件读不出来（{type(exc).__name__}）"
+        return out
+
+    # ------------------------------------------------------------------ the view
+    def view(self, now: Optional[datetime] = None) -> View:
+        with self._lock:
+            return self._view(now or datetime.now(SGT))
+
+    def _view(self, now: datetime) -> View:
+        repo = self.repo()
+        db_problem = ""
+        try:
+            ledger, pool = self._ledger()
+        except (OSError, records.sqlite3.Error) as exc:
+            ledger, pool, db_problem = [], [], f"读不到账本：{exc}"
+        queue, q_why = bridge.load(bridge.queue_path(), bridge.Queue)
+        notes, n_why = bridge.load(bridge.notes_path(), bridge.Notes)
+        running: Dict[str, List[str]] = {}
+        for g in queue.goals if queue else []:
+            if g.status in ("running", "review"):
+                for c in g.cards:
+                    running.setdefault(c, []).append(g.id)
+        f = repo.files
+        key = (
+            repo.sha,
+            self._records[0],
+            now.date(),
+            json.dumps(running, sort_keys=True),
+        )
+        if self._rows[0] != key:
+            self._rows = (
+                key,
+                pipeline.build(
+                    f,
+                    repo.history,
+                    ledger,
+                    pool,
+                    charter.card_lines(
+                        f.get(charter.CARDS_ZH, ""),
+                        {
+                            k: v[0]
+                            for k, v in pipeline.cards(
+                                f.get(pipeline.IDEAS, "")
+                            ).items()
+                        },
+                    ),
+                    now.date(),
+                    running,
+                    _dict(f.get(CARD_REASONS_ZH, "")),
+                ),
+            )
+        rows = self._rows[1]
+        runs = [t for r in rows for t in r.trials if t.source != "ledger"]
+        listed, gh_why, _ = self._github
+        prs = repo.prs + github.extra(listed, {p.pr for p in repo.prs})
+        mondays = effort.weeks(now.date(), WEEKS)[::-1]  # this week first
+        out = View(
+            now=now,
+            repo=repo,
+            rows=rows,
+            ledger=ledger,
+            pool=pool,
+            blocks=charter.parse(f.get(charter.CHARTER, "")),
+            in_force=charter.in_force(f.get(charter.CHARTER, "")),
+            reporting=charter.parse(f.get(charter.REPORTING, "")),
+            reporting_status=charter.in_force(f.get(charter.REPORTING, "")),
+            zh=charter.load_zh(f.get(charter.ZH, "")),
+            queue=queue,
+            queue_problem=q_why,
+            notes=notes.notes if notes else [],
+            notes_problem=n_why,
+            budget=self._budget(now, ledger, runs),
+            prs=prs,
+            github_problem=gh_why,
+            pr_weeks=effort.by_week(prs, mondays),
+            ledger_weeks=effort.ledger_by_week(ledger, mondays, runs),
+            card_runs=runs,
+            themes=_themes(f, rows),
+        )
+        out.sources = self._sources(out, db_problem)
+        return out
+
+    def _sources(self, v: View, db_problem: str) -> List[Source]:
+        fetched = self.src.last_fetch()
+        at = f"{fetched:%m-%d %H:%M}" if fetched else "从未"
+        git = f"{self.src.ref} 提交 {v.repo.sha[:8]}（{v.repo.at:%m-%d %H:%M}），上次抓取 {at}"
+        missing = {"missing": "没有这个文件"}
+        out = [
+            Source("卡片、探索分析、设定、报告、合并记录、章程", v.now, git, "上次抓取为止", self.fetch_error),
+            Source(
+                "GitHub 的已合并 PR 列表（补上没有自己合并提交的）",
+                self._github[2] or v.now,
+                f"{len(v.prs) - len(v.repo.prs)} 个只在这份列表里"
+                if not v.github_problem
+                else "—",
+                "上次抓取为止",
+                v.github_problem,
+            ),
+            Source(
+                "信号账本、策略池",
+                v.now,
+                f"最后一行 {v.ledger[-1]['at']:%m-%d %H:%M}" if v.ledger else "空",
+                "实时",
+                db_problem,
+            ),
+            Source(
+                "主管的队列文件",
+                v.now,
+                f"写于 {v.queue.updated_at.astimezone(SGT):%m-%d %H:%M}"
+                if v.queue
+                else "—",
+                "实时",
+                missing.get(v.queue_problem, v.queue_problem),
+            ),
+            Source(
+                "讨论记录文件",
+                v.now,
+                f"{len(v.notes)} 条",
+                "实时",
+                missing.get(v.notes_problem, v.notes_problem),
+            ),
+        ]
+        return out
+
+    # ------------------------------------------------------------------ one thread
+    def thread(
+        self, v: View, card: str, family: bool = False
+    ) -> Optional[Dict[str, Any]]:
+        """One card's thread, or the threads of its whole family merged; entries are ``(card, entry)``."""
+        out = self._thread(v, card)
+        if out is None:
+            return None
+        rest = [self._thread(v, r.id) for r in out["family"]] if family else []
+        entries = [(t["row"].id, e) for t in [out, *rest] for e in t["entries"]]
+        if rest:  # a PR that names several cards of the family appears once
+            seen, once = set(), []
+            for c, e in entries:
+                if e.what not in ("pr", "tracker") or (e.at, e.title) not in seen:
+                    once.append((c, e))
+                seen.add((e.at, e.title))
+            entries = sorted(once, key=lambda x: threads.order(x[1]), reverse=True)
+        out["entries"] = entries
+        return out
+
+    def _thread(self, v: View, card: str) -> Optional[Dict[str, Any]]:
+        row = next((r for r in v.rows if r.id == card), None)
+        if row is None:
+            return None
+        repo, f = v.repo, v.repo.files
+        changes = (
+            self._changes[1]
+            if self._changes[0] == repo.sha
+            else self.card_changes(repo.sha, repo.history)
+        )
+        pre = {}
+        for s in row.specs:
+            try:
+                pre[s.folder] = json.loads(f.get(f"{s.folder}/precheck.json", "{}"))
+            except ValueError:
+                pre[s.folder] = {}
+        tracker = threads.tracker_entries(f.get(threads.TRACKER, ""))
+        texts = [("卡片", pipeline.cards(f[pipeline.IDEAS])[card][1])]
+        texts += [("探索分析", f.get(f"{e.folder}/eda.md", "")) for e in row.edas]
+        texts += [("研究日志", h + b) for _, h, b in tracker if threads.names(card, h)]
+        models = yaml.safe_load(f.get(threads.MODELS, "")) or []
+        family = threads.families(pipeline.cards(f[pipeline.IDEAS]), models)
+        by_id = {r.id: r for r in v.rows}
+        return {
+            "row": row,
+            "entries": threads.build(
+                row,
+                repo.history,
+                changes.get(card, {}),
+                v.ledger,
+                pre,
+                tracker,
+                v.notes,
+            ),
+            "family": [by_id[c] for c in family.get(card, [])],
+            "decisions": threads.decisions(row, texts),
+            "pages": threads.pages(row, repo.paths),
+            "models": [m for m in models if m.get("card") == card],
+        }
+
+
+def _themes(files: Dict[str, str], rows: List[pipeline.Row]) -> List[Dict]:
+    """Each theme with its state and how many of its cards stand in each list; then the cards of no theme."""
+    out = []
+    for p, text in sorted(files.items()):
+        if not re.search(r"/themes/[^/]+/theme\.yaml$", p):
+            continue
+        t = _dict(text)
+        mine = [r for r in rows if r.theme == t.get("theme")]
+        out.append(
+            {
+                "theme": str(t.get("theme")),
+                "opened": str(t.get("opened", "")),
+                "open": t.get("status") == "open",
+                "folder": p.rsplit("/", 1)[0],
+                "cards": [r.id for r in mine],
+                "lists": Counter(r.bucket for r in mine),
+                "trials": sum(len(r.trials) for r in mine),
+                "moved": max([r.date for r in mine], default=""),
+            }
+        )
+    return sorted(out, key=lambda t: (t["open"], t["opened"]), reverse=True)

@@ -1,5 +1,6 @@
 """``python -m alpha_research.research_pack {build,check} <spec> [--run RUN] | --all``,
-``sync <notebook>``, ``rerun <spec>``, ``signoff <spec> --version N --by owner``.
+``sync <notebook>``, ``rerun <spec>``, ``signoff <spec> --version N --by owner``,
+``home {serve,build,check,...}`` (the owner's home page, :mod:`alpha_research.research_pack.home`).
 
 ``<spec>`` is a ``signal.yaml`` (quick screen), a ``condition.yaml`` (conditional screen) or
 a pool ``manifest.yaml`` (formal review: every recorded run with a native replay, or the one
@@ -99,8 +100,13 @@ def main(argv=None) -> int:
     so.add_argument("spec")
     so.add_argument("--version", type=int, required=True)
     so.add_argument("--by", required=True)
+    from alpha_research.research_pack.home import cli as home_cli
+
+    home_cli.add_parser(sub)
     args = ap.parse_args(argv)
 
+    if args.cmd == "home":
+        return home_cli.run(args)
     if args.cmd == "index":
         from alpha_research.research_pack.index import build_index
 

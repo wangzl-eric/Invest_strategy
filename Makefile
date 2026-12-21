@@ -1,7 +1,7 @@
 # IBKR Analytics - Makefile
 # Usage: make <target>
 
-.PHONY: help install test test-cov lint format clean serve-backend serve-frontend serve-all typecheck pre-commit brain-index brain-check brain-triage lab research lineage
+.PHONY: help install test test-cov lint format clean serve-backend serve-frontend serve-all typecheck pre-commit brain-index brain-check brain-triage lab research home lineage
 
 # Default target
 help:
@@ -77,6 +77,9 @@ serve-all:
 # Run pre-commit hooks
 research:  ## Research workspace: rebuild the index + browser, serve it on :8765, JupyterLab on :8888
 	bash scripts/research.sh
+
+home:  ## The owner's research home page (live) and the research browser on :8765
+	PYTHONPATH=$(CURDIR) python -m alpha_research.research_pack home serve
 
 lab:  ## JupyterLab with the research-pack save hook (report addendum on save)
 	JUPYTER_CONFIG_PATH=$(CURDIR)/config/jupyter PYTHONPATH=$(CURDIR) jupyter lab --ServerApp.port=8888
