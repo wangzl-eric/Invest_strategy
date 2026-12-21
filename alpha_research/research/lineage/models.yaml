@@ -1209,3 +1209,593 @@
   status: tested
   first_seen: 2026-12-20
   on_branch: claude/rf-team-g177-overfitting-example
+
+# ---- G213: the curves on the research home page's strategy cards (screens and condition tests) --------------------
+
+- id: M-150
+  name: IDEA-001 股债相关性的正负号，既是你持有的头寸，也是该用什么分散的状态：加门控的账（条件检验 cond_sbcorr_gate_6040_bond_leg）
+  kind: overlay
+  parent: null
+  change: 条件检验记录的加门控的账，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-001
+  studies:
+  - alpha_research/research/conditions/cond_sbcorr_gate_6040_bond_leg
+  prs: []
+  status: rejected
+  first_seen: 2026-10-27
+  run: cond_sbcorr_gate_6040_bond_leg@a03fd002a0e9
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-151
+  name: IDEA-001 的比较对象：不加门控的同一本账，按记录的系数调到同样波动（条件检验 cond_sbcorr_gate_6040_bond_leg）
+  kind: benchmark
+  parent: null
+  change: 条件检验记录的比较对象：不加门控的同一本账，按记录的系数调到同样波动
+  card: IDEA-001
+  studies:
+  - alpha_research/research/conditions/cond_sbcorr_gate_6040_bond_leg
+  prs: []
+  status: benchmark
+  first_seen: 2026-10-27
+  run: cond_sbcorr_gate_6040_bond_leg@a03fd002a0e9#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-152
+  name: IDEA-005 国债发行结构加上央行缩减购买，决定曲线上哪一段最弱：信号组合（筛选 issuance_mix_xs_idea005）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-005
+  studies:
+  - alpha_research/research/signals/issuance_mix_xs_idea005
+  prs: []
+  status: rejected
+  first_seen: 2026-11-04
+  run: issuance_mix_xs_idea005@992ae1dec907
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-153
+  name: IDEA-005 的比较对象：同一组 ETF 等额做多（筛选 issuance_mix_xs_idea005）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-005
+  studies:
+  - alpha_research/research/signals/issuance_mix_xs_idea005
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-04
+  run: issuance_mix_xs_idea005@992ae1dec907#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-154
+  name: IDEA-006 有配置区间的大机构再平衡，买跌卖涨，是反向资金流：信号组合（筛选 rebalance_flow_6040_idea006）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-006
+  studies:
+  - alpha_research/research/signals/rebalance_flow_6040_idea006
+  prs: []
+  status: rejected
+  first_seen: 2026-11-03
+  run: rebalance_flow_6040_idea006@aabd065043f8
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-155
+  name: IDEA-006 的比较对象：同一组 ETF 等额做多（筛选 rebalance_flow_6040_idea006）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-006
+  studies:
+  - alpha_research/research/signals/rebalance_flow_6040_idea006
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-03
+  run: rebalance_flow_6040_idea006@aabd065043f8#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-156
+  name: IDEA-008 给低波动高夏普的资产加杠杆，好过直接拿高波动资产：信号组合（筛选 bab_equity_xs_idea008）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-008
+  studies:
+  - alpha_research/research/signals/bab_equity_xs_idea008
+  prs: []
+  status: rejected
+  first_seen: 2026-11-03
+  run: bab_equity_xs_idea008@156a510dfa6a
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-157
+  name: IDEA-008 的比较对象：同一组 ETF 等额做多（筛选 bab_equity_xs_idea008）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-008
+  studies:
+  - alpha_research/research/signals/bab_equity_xs_idea008
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-03
+  run: bab_equity_xs_idea008@156a510dfa6a#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-158
+  name: IDEA-016 央行资产负债表不动，就是在收紧：信号组合（筛选 reserve_drain_idea016）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-016
+  studies:
+  - alpha_research/research/signals/reserve_drain_idea016
+  prs: []
+  status: rejected
+  first_seen: 2026-11-06
+  run: reserve_drain_idea016@260533001efe
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-159
+  name: IDEA-016 的比较对象：同一组 ETF 等额做多（筛选 reserve_drain_idea016）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-016
+  studies:
+  - alpha_research/research/signals/reserve_drain_idea016
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-06
+  run: reserve_drain_idea016@260533001efe#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-160
+  name: IDEA-017 信用利差很窄而股票估值一般时，企业风险放在股票而不是信用：信号组合（筛选 credit_equity_wedge_idea017）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-017
+  studies:
+  - alpha_research/research/signals/credit_equity_wedge_idea017
+  prs: []
+  status: rejected
+  first_seen: 2026-11-09
+  run: credit_equity_wedge_idea017@6b4613fc0728
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-161
+  name: IDEA-017 的比较对象：同一组 ETF 等额做多（筛选 credit_equity_wedge_idea017）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-017
+  studies:
+  - alpha_research/research/signals/credit_equity_wedge_idea017
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-09
+  run: credit_equity_wedge_idea017@6b4613fc0728#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-162
+  name: IDEA-036 各市场离趋势触发点的距离，彼此相差多大：加门控的账（条件检验 cond_thresh_disp_gate_track_a_rp）
+  kind: overlay
+  parent: null
+  change: 条件检验记录的加门控的账，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-036
+  studies:
+  - alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp
+  prs: []
+  status: rejected
+  first_seen: 2026-11-05
+  run: cond_thresh_disp_gate_track_a_rp@2e0d50340751
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-163
+  name: IDEA-036 的比较对象：不加门控的同一本账，按记录的系数调到同样波动（条件检验 cond_thresh_disp_gate_track_a_rp）
+  kind: benchmark
+  parent: null
+  change: 条件检验记录的比较对象：不加门控的同一本账，按记录的系数调到同样波动
+  card: IDEA-036
+  studies:
+  - alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-05
+  run: cond_thresh_disp_gate_track_a_rp@2e0d50340751#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-164
+  name: IDEA-040 趋势资金仓位到了极端，后面的资金流只剩一个方向：信号组合（筛选 trend_saturation_track_a_idea040）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-040
+  studies:
+  - alpha_research/research/signals/trend_saturation_track_a_idea040
+  prs: []
+  status: rejected
+  first_seen: 2026-11-06
+  run: trend_saturation_track_a_idea040@7287dfd45279
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-165
+  name: IDEA-040 的比较对象：同一组 ETF 等额做多（筛选 trend_saturation_track_a_idea040）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-040
+  studies:
+  - alpha_research/research/signals/trend_saturation_track_a_idea040
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-06
+  run: trend_saturation_track_a_idea040@7287dfd45279#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-166
+  name: IDEA-047 VIX 期限结构倒挂的深度，就是压力状态：加门控的账（条件检验 cond_rv_stress_gate_equity_rp）
+  kind: overlay
+  parent: null
+  change: 条件检验记录的加门控的账，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-047
+  studies:
+  - alpha_research/research/conditions/cond_rv_stress_gate_equity_rp
+  prs: []
+  status: rejected
+  first_seen: 2026-10-25
+  run: cond_rv_stress_gate_equity_rp@c761ce2f5f43
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-167
+  name: IDEA-047 的比较对象：不加门控的同一本账，按记录的系数调到同样波动（条件检验 cond_rv_stress_gate_equity_rp）
+  kind: benchmark
+  parent: null
+  change: 条件检验记录的比较对象：不加门控的同一本账，按记录的系数调到同样波动
+  card: IDEA-047
+  studies:
+  - alpha_research/research/conditions/cond_rv_stress_gate_equity_rp
+  prs: []
+  status: benchmark
+  first_seen: 2026-10-25
+  run: cond_rv_stress_gate_equity_rp@c761ce2f5f43#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-168
+  name: IDEA-048 波动的记忆有快慢两种速度：加门控的账（条件检验 cond_vol_blend_track_a_rp）
+  kind: overlay
+  parent: null
+  change: 条件检验记录的加门控的账，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-048
+  studies:
+  - alpha_research/research/conditions/cond_vol_blend_track_a_rp
+  prs: []
+  status: rejected
+  first_seen: 2026-11-08
+  run: cond_vol_blend_track_a_rp@1615ca1adcc4
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-169
+  name: IDEA-048 的比较对象：不加门控的同一本账，按记录的系数调到同样波动（条件检验 cond_vol_blend_track_a_rp）
+  kind: benchmark
+  parent: null
+  change: 条件检验记录的比较对象：不加门控的同一本账，按记录的系数调到同样波动
+  card: IDEA-048
+  studies:
+  - alpha_research/research/conditions/cond_vol_blend_track_a_rp
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-08
+  run: cond_vol_blend_track_a_rp@1615ca1adcc4#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-170
+  name: IDEA-049 久期的持有收益（票息加滚动），就是看得见的期限溢价：信号组合（筛选 duration_carry_ts_idea049）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-049
+  studies:
+  - alpha_research/research/signals/duration_carry_ts_idea049
+  prs: []
+  status: tested
+  first_seen: 2026-10-28
+  run: duration_carry_ts_idea049@ac9aa96981da
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-171
+  name: IDEA-049 的比较对象：同一组 ETF 等额做多（筛选 duration_carry_ts_idea049）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-049
+  studies:
+  - alpha_research/research/signals/duration_carry_ts_idea049
+  prs: []
+  status: benchmark
+  first_seen: 2026-10-28
+  run: duration_carry_ts_idea049@ac9aa96981da#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-172
+  name: IDEA-050 联邦基金期货定价的利率路径，低估了整轮周期：信号组合（筛选 policy_path_zq_idea050）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-050
+  studies:
+  - alpha_research/research/signals/policy_path_zq_idea050
+  prs: []
+  status: rejected
+  first_seen: 2026-10-29
+  run: policy_path_zq_idea050@5baf309c2999
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-173
+  name: IDEA-050 的比较对象：同一组 ETF 等额做多（筛选 policy_path_zq_idea050）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-050
+  studies:
+  - alpha_research/research/signals/policy_path_zq_idea050
+  prs: []
+  status: benchmark
+  first_seen: 2026-10-29
+  run: policy_path_zq_idea050@5baf309c2999#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-174
+  name: IDEA-051 美元走弱之后，美国以外的资产跑赢：信号组合（筛选 dollar_trend_idea051）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-051
+  studies:
+  - alpha_research/research/signals/dollar_trend_idea051
+  prs: []
+  status: rejected
+  first_seen: 2026-11-09
+  run: dollar_trend_idea051@7c5b5f792e13
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-175
+  name: IDEA-051 的比较对象：同一组 ETF 等额做多（筛选 dollar_trend_idea051）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-051
+  studies:
+  - alpha_research/research/signals/dollar_trend_idea051
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-09
+  run: dollar_trend_idea051@7c5b5f792e13#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-176
+  name: IDEA-052 波动飙升时，按规则减仓的人卖过了头：信号组合（筛选 vol_spike_idea052）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-052
+  studies:
+  - alpha_research/research/signals/vol_spike_idea052
+  prs: []
+  status: rejected
+  first_seen: 2026-11-09
+  run: vol_spike_idea052@c99db7a6f16b
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-177
+  name: IDEA-052 的比较对象：同一组 ETF 等额做多（筛选 vol_spike_idea052）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-052
+  studies:
+  - alpha_research/research/signals/vol_spike_idea052
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-09
+  run: vol_spike_idea052@c99db7a6f16b#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-178
+  name: IDEA-053 商品曲线贴水，是对多头持有人的报酬：信号组合（筛选 commodity_carry_xs_idea053）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-053
+  studies:
+  - alpha_research/research/signals/commodity_carry_xs_idea053
+  prs: []
+  status: rejected
+  first_seen: 2026-11-09
+  run: commodity_carry_xs_idea053@b2237c6708d3
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-179
+  name: IDEA-053 的比较对象：同一组 ETF 等额做多（筛选 commodity_carry_xs_idea053）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-053
+  studies:
+  - alpha_research/research/signals/commodity_carry_xs_idea053
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-09
+  run: commodity_carry_xs_idea053@b2237c6708d3#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-180
+  name: IDEA-054 油价冲击要过一阵才传到股市：信号组合（筛选 oil_shock_idea054）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-054
+  studies:
+  - alpha_research/research/signals/oil_shock_idea054
+  prs: []
+  status: rejected
+  first_seen: 2026-11-09
+  run: oil_shock_idea054@667a0b7472e2
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-181
+  name: IDEA-054 的比较对象：同一组 ETF 等额做多（筛选 oil_shock_idea054）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-054
+  studies:
+  - alpha_research/research/signals/oil_shock_idea054
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-09
+  run: oil_shock_idea054@667a0b7472e2#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-182
+  name: IDEA-055 油价敞口在各国股市之间慢慢扩散：信号组合（筛选 oil_beta_diffusion_idea055）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-055
+  studies:
+  - alpha_research/research/signals/oil_beta_diffusion_idea055
+  prs: []
+  status: rejected
+  first_seen: 2026-11-10
+  run: oil_beta_diffusion_idea055@689f35810c6c
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-183
+  name: IDEA-055 的比较对象：同一组 ETF 等额做多（筛选 oil_beta_diffusion_idea055）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-055
+  studies:
+  - alpha_research/research/signals/oil_beta_diffusion_idea055
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-10
+  run: oil_beta_diffusion_idea055@689f35810c6c#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-184
+  name: IDEA-056 同一段日历里的收益，往后的年份会重复：信号组合（筛选 seasonality_xs_idea056）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-056
+  studies:
+  - alpha_research/research/signals/seasonality_xs_idea056
+  prs: []
+  status: rejected
+  first_seen: 2026-11-10
+  run: seasonality_xs_idea056@9a7add103cfe
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-185
+  name: IDEA-056 的比较对象：同一组 ETF 等额做多（筛选 seasonality_xs_idea056）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-056
+  studies:
+  - alpha_research/research/signals/seasonality_xs_idea056
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-10
+  run: seasonality_xs_idea056@9a7add103cfe#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-186
+  name: IDEA-062 多年来跌得最多的国家股市，之后会恢复：信号组合（筛选 lt_reversal_country_idea062）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-062
+  studies:
+  - alpha_research/research/signals/lt_reversal_country_idea062
+  prs: []
+  status: rejected
+  first_seen: 2026-11-19
+  run: lt_reversal_country_idea062@f656fc18204e
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-187
+  name: IDEA-062 的比较对象：同一组 ETF 等额做多（筛选 lt_reversal_country_idea062）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-062
+  studies:
+  - alpha_research/research/signals/lt_reversal_country_idea062
+  prs: []
+  status: benchmark
+  first_seen: 2026-11-19
+  run: lt_reversal_country_idea062@f656fc18204e#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-188
+  name: IDEA-074 国债拍卖前后，接货的人有报酬：信号组合（筛选 auction_cycle_ts_idea074_rs3）
+  kind: signal
+  parent: null
+  change: 筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-074
+  studies:
+  - alpha_research/research/signals/auction_cycle_ts_idea074_rs3
+  prs: []
+  status: rejected
+  first_seen: 2026-12-08
+  run: auction_cycle_ts_idea074_rs3@8d054bd3c7f8
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-189
+  name: IDEA-074 的比较对象：同一组 ETF 等额做多（筛选 auction_cycle_ts_idea074_rs3）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-074
+  studies:
+  - alpha_research/research/signals/auction_cycle_ts_idea074_rs3
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-08
+  run: auction_cycle_ts_idea074_rs3@8d054bd3c7f8#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-190
+  name: IDEA-086 60/40 的股、债两边都装上趋势门控：加门控的账（条件检验 cond_trend_gate_6040_equity_leg）
+  kind: overlay
+  parent: null
+  change: 条件检验记录的加门控的账，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  card: IDEA-086
+  studies:
+  - alpha_research/research/conditions/cond_trend_gate_6040_equity_leg
+  prs: []
+  status: rejected
+  first_seen: 2026-12-12
+  run: cond_trend_gate_6040_equity_leg@b536673e126e
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-191
+  name: IDEA-086 的比较对象：不加门控的同一本账，按记录的系数调到同样波动（条件检验 cond_trend_gate_6040_equity_leg）
+  kind: benchmark
+  parent: null
+  change: 条件检验记录的比较对象：不加门控的同一本账，按记录的系数调到同样波动
+  card: IDEA-086
+  studies:
+  - alpha_research/research/conditions/cond_trend_gate_6040_equity_leg
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-12
+  run: cond_trend_gate_6040_equity_leg@b536673e126e#对照
+  uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned

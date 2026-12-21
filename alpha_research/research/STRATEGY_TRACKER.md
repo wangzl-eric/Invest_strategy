@@ -1,17 +1,28 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G213 (researcher session spare-4) — the research home page redrawn as a control panel; numbers unchanged
 # 2026-12-21: RF-TEAM G195 (researcher session spare-4) — independent check of PR #376 (DX165, the gate before a trial is an economic judgement): nothing else loosened, recorded state identical; hold on two small points; no trial
 # 2026-12-21: RF-TEAM G193 (researcher session rf-team-g160-bond-state) — the gate before a trial is qualitative (DX165): pre-check item 4 is the economic case, the computed pass chance is retired; no recorded hash or verdict moved; no trial
+# 2026-12-21: RF-TEAM G206 (researcher session rf-team-g162-credit-hedge) — IDEA-106 data and EDA plan: ALFRED vintages of 16 series ingested and verified WARN for the owner's sign-off, PIT lags proposed, EDA plan committed before any data; nothing run against returns, no trial
+# 2026-12-21: RF-TEAM G208 (researcher session rf-team-g162-credit-hedge) — IDEA-106 EDA run after the owner's go-ahead: three looks recorded, surveys lead activity but stocks not paid for the cut, recommendation narrow
+# 2026-12-21: RF-TEAM G211 (researcher session spare-1) — the 12 FRED series re-ingested from PR #391's code and verified; validation report for the owner; the owner signed off the snapshot at WARN the same day (recorded in the data ledger); not merged by the researcher
+# 2026-12-21: RF-TEAM G209 (researcher session spare-1) — pit.py's publication lags set to G207's measured values for twelve statistical series; recorded runs not re-run, no verdict touched, the lake keeps the old availability until a re-ingest
 # 2026-12-21: RF-TEAM G201 (researcher session rf-team-g160-bond-state) — independent check of PR #381 (G198, sign-off limits): the eight entries are right; hold for five small holes in the refusal; no trial
 # 2026-12-21: RF-TEAM G198 (researcher session spare-1) — a register of sign-off limits, refused by the study registry check; seven older studies recorded as waivers; no card, ledger row, gate or config changed
 # 2026-12-20: RF-TEAM G187 (researcher session rf-team-g162-credit-hedge) — independent check of G184 (PR 368): six points cleared; last point (a screen could run without a product it names) fixed on fc234d38, cleared; recorded results do not move; no trial
 # 2026-12-20: RF-TEAM G184 (researcher session spare-4) — tradable universe version 2 for new specs (DX144, DX159, DX163), proposed to the owner; recorded specs keep version 1; no trial
+# 2026-12-21: RF-TEAM G210 (researcher session rf-team-g160-bond-state) — independent check of PR #391 (G209, pit.py lags): code clear, re-ingest the 12 series and sign off before the merge; verify_fred already broken on main by G168's unregistered OECD lags
 # 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner), cleared at 7fffaf73; no trial
 # 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
+# 2026-12-21: RF-TEAM G207 (researcher session spare-4) — independent check of G206 (PR #389) and of pit.py's publication lags against ALFRED; nothing re-run, no lag changed
 # 2026-12-20: RF-TEAM G185 (researcher session rf-team-g162-credit-hedge) — a book at 10% volatility breaks a 10% drawdown line every three to nine years; what the line should do, and lines for an overlay; saved series only, no config change, no trial
 # 2026-12-21: RF-TEAM G203 (researcher session spare-1) — record fixes made as the lead's edits: two EDA decision lines, IDEA-061's blocked-by, IDEA-047's two screen lines, a dated note on IDEA-096's ladder; no verdict, number or ledger row changed
+# 2026-12-20: RF-TEAM G189 (researcher session rf-team-g162-credit-hedge) — card IDEA-106: hold less risk when surveys weaken before activity data; economic case only (DX165), EDA plan not started; no data, no trial
 # 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
+# 2026-12-21: RF-TEAM G202 (researcher session rf-team-g160-bond-state) — independent check of PR #383 (G200, seven late ledger rows): the rows are right, the database needs no correction; hold the command for five small holes; no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
+# 2026-12-21: RF-TEAM G191 (researcher session spare-1) — the owner's research home page: principles, every card by stage, effort, threads, live on :8765; no card, ledger, gate or config changed (G200 follow-up: late ledger rows read from both ledgers and dated by ran_at; the known-runs note removed)
+# 2026-12-21: RF-TEAM G196 (researcher session spare-4) — independent check of PR #378 (G191, the research home page): hold on five points (cards shown as waiting that were decided, G138's failed run missing, the wrong one of two same-day EDAs, pass chances as live reasons, 8 merged PRs missing and a wide research label); no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -313,6 +324,26 @@
 
 All folders under `research/strategies/`.
 
+### 2026-12-21 — RF-TEAM G213: the research home page redrawn as a control panel (researcher session spare-4)
+- The rendering only changed; data layer, sources and numbers as in G191.
+  - Layout: a top bar, five number tiles, and the questions waiting on the owner as cards (with the lead's recommended reply and rank).
+  - The pipeline as a board with status pills, and the six weeks as two column charts (trials and looks; merged PRs by kind), each with its numbers table.
+  - Team with pills, topics as a searchable grid, and topic pages as a vertical timeline. Light and dark; one column on a phone.
+- Numbers checked: old and new page from one database copy at one instant hold the same tables, except the open-questions table, now cards word for word, and a new stage-count table that replaces bars. Every number of the old page is on the new one. Table 1 equals an independent count from the two ledgers in every cell (35 trials all time). The charts equal their tables. `home check` OK.
+- Files: alpha_research/research_pack/home/{page,bridge,cli}.py, tests/unit/test_research_home.py, docs/guides/research_home_page.md, docs/plans/2026-12-21_g213_home_redesign/ (two screenshots)
+- Status: [COMPLETE] (PR open, not merged)
+- Rework on the lead's three addenda:
+  - A dark dashboard in the IBKR Analytics app's look, with tabs. The first screen holds the tiles, the questions and the board; the rest sits behind tabs.
+  - Every class carries the `rh-` prefix, and `/embed` serves the page for a frame in that app.
+  - A strategy-card gallery: each cover is the return curve of the card's recorded run, read from the files that run saved, never recomputed. 24 cards have a run, 22 of them with a curve; IDEA-095 and IDEA-096 (late rows) kept numbers only, so their cards show 曲线文件缺失. No sandbox curve exists; the switch to hide such curves is in place.
+  - The 42 cover curves are in the lineage registry as M-150 to M-191. The topic page draws the shared book chart of the same run.
+  - Numbers rechecked against #378's head from one DB copy at one instant: every value of the old page is still on the new one.
+- More files: alpha_research/research_pack/home/{curves,records,state,server}.py, alpha_research/research/lineage/models.yaml, docs/plans/2026-12-21_g213_home_redesign/register_cover_models.py
+### 2026-12-21 — DASH / RF-TEAM G214: research tab in the dashboard (researcher session spare-4)
+- A 研究 tab in the IBKR Analytics app frames the research home page at `RESEARCH_HOME_URL`, by default `http://localhost:8765/embed`. The lead's draft said 8790, but `make home` serves 8765.
+- When the server does not answer, the tab says so in Chinese with `make home`. A test covers the layout function and the port probe.
+- Files: dashboard/frontend/app.py, dashboard/frontend/components/research_tab.py, tests/unit/test_research_tab.py, docs/guides/research_home_page.md, docs/plans/2026-12-21_g214_dash_research_tab/ (two screenshots)
+- Status: [COMPLETE] (PR open, stacked on G213, not merged)
 ### 2026-12-21 — RF-TEAM G198: sign-off limits enforced where a study declares its reads (researcher session spare-1)
 - Lead goal G198, from G197: a sign-off's own limits (the pysystemtrade history: "weekly and monthly returns", "before 2010-06") were written only as words in the data ledger, and two studies read past them.
 - `knowledge/studies/SIGNOFF_LIMITS.yaml` holds 8 limits, each copied from the words of a recorded sign-off row (a test checks the quote is verbatim in the row). A study dated 2026-12-21 or later declares `frequency` beside `series` and `read_from`; `study_registry check` refuses a frequency, window or series beyond the limit, in the style of `RESERVATIONS.yaml`. Older folders are checked on what they already state; seven are recorded as waivers (five judged beyond the limit by G197, two not judged).
@@ -321,6 +352,13 @@ All folders under `research/strategies/`.
 - 2026-12-21 lead answers: FRED's 8 excluded codes are read from `pit.py` and G160's `run_abroad.py` (cited as `series_from`, a test checks each code is in them); sign-off rows with limit words and no entry are a warning, never a refusal; cta_start and best-book stay `not-judged` with what each declares in the plan (4b).
 - 2026-12-21 G201 holds, fixed: H1 waiver WV-008 for PR #309's study; H2 a frozen `older_studies` list instead of the folder date; H3 empty `frequency` is none; H4 a limited slug under `source` is refused for a new study; H5 a test that names no real row. cta_start and best-book are `inside` (code read by G201); SL-008 carries the owner's two missing values.
 - Status: COMPLETE (waits for the lead: review, merge; the owner decides any separate pre-commit hook)
+### 2026-12-21 — RF-TEAM G207: independent check of G206 and of pit.py's lags (researcher session spare-4)
+- PR #389 (ALFRED soft and hard data, IDEA-106 EDA plan): **hold** on three points. `verify_alfred.as_of` brings withdrawn values back. The plan describes state-conditioned returns for 2022-2025 (a look into the holdout). It does not name the day a pre-ALFRED survey value counts as public, nor Michigan's live source.
+  The data themselves check out: December 2018 golden first prints 9 of 9 three ways (own ALFRED read, lake, press releases), revisions confirmed, Michigan's dates confirmed.
+- pit.py against ALFRED first-publication dates, 53 series plus 16 OECD series on the fallback: CPI, PCE, INDPRO, RSAFS, HOUST, PAYEMS, GDP and Z.1 are published after their lag in 5-37% of months since 2010. Three recorded results read one (screen 24 FAIL, the sector_rotation reviews, look 64); none can have changed. No recorded PASS reads a late statistical release.
+  Proposed lags (owner-only): CPI 56, PCE 63, INDPRO 48, RSAFS 48, HOUST 51, PAYEMS/UNRATE 40, GDP 121, Z.1 177. The structural fix for shutdown months and revisions is reading these series from ALFRED.
+- Files: docs/plans/2026-12-21_g207_check_g206.md, docs/plans/2026-12-21_g207_pit_lags/ (script + two CSV), this tracker
+- Status: [COMPLETE] (check); lag change waits for the lead and the owner
 
 ### 2026-12-19 — RF-TEAM G170: IDEA-100 V0 in the book and an honest prior (train sandbox, uncounted)
 - Lead goal G170. Plan committed (57d46ab1) before any run; returns to 2021-12-31 only, past it only the session count (1,231 to 2026-11-27). No counted trial, no spec written.
@@ -4779,6 +4817,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-21 — RF-TEAM G191: the owner's research home page (researcher session spare-1)
+- The owner asked for one page they open themselves instead of asking: the principles, the pipeline, where the work goes, and one thread per topic, updating live.
+- Built as a live page on the research browser's server (`make home`, http://localhost:8765/). It reads `origin/main`, the signal ledger, the pool and two optional files of the lead on every request. The old browser pages keep their addresses.
+- A card's place follows from its records, and a held or done card always quotes its reason. The Chinese charter carries a hash of each English line, and a unit test fails when they differ.
+- The old command served all of `data/`, account reports included; the new server serves three folders of it.
+- No card, ledger row, gate or config changed; no trial, no look.
+- Files: `alpha_research/research_pack/home/`, `alpha_research/research/{methodology_zh,cards_zh,card_reasons_zh}.yaml`, `scripts/research.sh`, `Makefile`, `docs/guides/{research_home_page,research_pack}.md`, `CLAUDE.md`, `tests/unit/test_research_home.py`
+- G196 (independent check, spare-4) held the PR on five points; fixed in the generator, no record changed: the lead's decision is read from the card and the close memo, not only the EDA's `pending` field; a run only the card records (IDEA-095's failed holdout) is counted beside the ledger; two EDAs of one day are ordered by when they were added; a reason that quotes the pass-chance line (abolished by DX165) is marked as history; the effort chart counts the 8 PRs that reached `main` through another PR and shows a broad and a strict share of research beside each other. Smaller: a changed card statement fails `home check`, the merge order of #376 and #368 is written in the guide.
+- G196 re-check (spare-4, PR #379 at 0b5b7341) held two lines, fixed: the "stopped by the pass chance" history wording is now written per card (six cards that failed on the evidence or had another reason carry `rule: mentions` and a reason; IDEA-068 too), and IDEA-096's next step says the ladder R1-R5 already ran on 2026-12-16 (PR 322, none promoted). Five G144 runs marked trial in its log, in neither the ledger nor the card, are listed under table 1 and not counted (`known_runs_not_recorded.yaml`); no card, ledger row or count was changed.
+- Status: COMPLETE (waits for the lead: queue file, start at login, merge)
+
 ### 2026-12-21 — RF-TEAM G195: independent check of PR #376 (DX165) (researcher session spare-4)
 - Checked head f18b0cb7. No other gate is loosened; 32 spec hashes, 4 manifests, 5 pre-checks, 9 priors and 78 ledger rows are identical before and after.
 - Hold on two points: the owner page lists IDEA-061 and IDEA-067 as stopped only by the number although both still need data, and a bare "Economically supported: yes" clears the pre-check with no reason.
@@ -4805,6 +4854,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Owner page with the stopped cards: `docs/plans/2026-12-21_pretrial_gate_qualitative.md`. Inventory: `docs/plans/2026-12-21_g193_pretrial_inventory.md`.
 - No trial, no look, no data read. No stopped card reopens by itself.
 - Status: [IN PROGRESS] merges only on the owner's word for the PR
+### 2026-12-21 — RF-TEAM G196: independent check of G191, the research home page (researcher session spare-4)
+- PR #378 at a6bc2615: **hold**. Trial ledger, dates, Chinese charter, read-only server and the old browser output check out; some lines the owner would steer by are wrong.
+- H1: IDEA-069, 070, 073 and 105 are shown as waiting for the lead, who had decided. H2: IDEA-095's failed run (G138) is missing from its card and from two tables. H3: of two same-day EDAs the page takes the alphabetically last (IDEA-096).
+- H4: pass chances stand as live reasons (DX165). H5: 8 of 225 merged PRs are missing; blind labels agree on 53 of 59, but cards, EDAs, trials and reviews are 77 of 214 (36%) against 63% labelled research.
+- Re-check at 20a900aa, same day: **still hold, on two lines**. "Stopped by the old pass-chance line" is said of IDEA-076, 087 and 088, which failed on the evidence (half right for 065, 066, 084). IDEA-096 names the ladder as its next step, but G144 ran it on 2026-12-16 and its five trials are missing from the trial tables. H1, H2, H5 and N1 to N7 are closed.
+- Second re-check at 4596432b, same day: **clear**. Both lines are fixed. When G200 enters the missing runs in the ledgers, the page's note on them goes out of date and the page must read `experiment_ledger`.
+- Third re-check at eafeb5a8 (after G200), same day, page built from a copy of the real ledger: **hold on one line**. Weekly counts match my own count (9 trials, 50 looks in six weeks; IDEA-095's run counted once). The six book runs are cited as rows of the signal ledger; they are rows of `experiment_ledger`.
+- Final re-check at 0510e69c, same day, on the live database: **clear**. Weekly counts match my own count (six weeks: 9 trials, 50 looks; all time 35 trials = 29 screens + 6 late book runs). Book runs cite the experiment ledger. Full suite 3,483 passed, exit 0.
+- Last look at d240c1bc, same day: table 1 unchanged (35 trials, 50 looks), Chinese reasons right for 047, 061, 073, 103, 105; one line to fix: IDEA-095's reason prints only the run id `late:G138`.
+- Files: docs/plans/2026-12-21_g196_independent_check.md, this tracker
+- Status: COMPLETE (verdict sent to the lead; PR 378 not changed)
+
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
 - PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula
@@ -4920,6 +4981,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   only), `signals/{spec,screen,condition}.py`, `review/{ledger,pipeline}.py`, `pool/registry.py`, `lead/prior.py`,
   `strategies/manifest.py`, `tests/unit/test_g184_universe_rules.py`; owner's page `docs/plans/2026-12-20_tradable_universe_v2.md`
 - Status: [BLOCKED] on the owner's word for the PR
+### 2026-12-21 — RF-TEAM G210: independent check of PR #391, pit.py lags set to the measured values (researcher session rf-team-g160-bond-state)
+- The 12 changed lags equal G207's measured values (recomputed from its observation file); nothing else in the table moved; UMCSENT and the regional surveys untouched; pit.py merges cleanly with #389.
+- Tests: 26 of 47 in test_pit.py and test_fred_lake.py fail under main's pit.py, all pass under #391's; full unit suite 3,418 passed, exit 0. The shutdown test is true (CPI 2013-09 first published 2013-10-30, shown 2013-10-27).
+- Readers: research.load, the signal bundles (screens, conditions, fail tests), the review, the EDA helpers and the event study read the lake's stored value_available_at; only get_data applies pit.py at read time, and no research code calls it. So #391 alone changes no run until the 12 series are re-ingested.
+- verify_fred is already broken on main: it stops on the 15 OECD series G168 ingested 2026-12-18 with no registered lag, and it checks only the last manifest's series, so its L4 cannot see the 12. Read-only L4 on a copy of the lake: 0 mismatches under main's pit.py, 12 under #391's.
+- Recommended order: re-ingest the 12 series from #391's code, verify, sign off (lead under DX44 at WARN, else the owner), ledger events in #391, then merge. No recorded run, verdict, spec hash, pre-check or pack fingerprint changes.
+- Files: docs/plans/2026-12-21_g210_check_g209.md, docs/plans/2026-12-21_g210_check/l4_readonly.py. Nothing in #391 edited; no lake, ledger or report written.
+- Status: COMPLETE (code clear; merge order held for the re-ingest)
+
 ### 2026-12-21 — RF-TEAM G204: independent check of PR #366, the base book without tiers and the overlay lines (researcher session rf-team-g160-bond-state)
 - Lead goal G204, head 42b1f038. Recomputed with my own code from saved study results, saved run folders and the committed config. No backtest, look or trial, nothing simulated, no daily pysystemtrade data, no reserved window.
 - Reproduced to the page's rounding:
@@ -4974,6 +5044,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `docs/plans/2026-12-21_g199_unrecorded_trials.{md,py,json}`
 - The lead's decisions, the same day: record the seven rows (goal G200); the base book's count waits for the owner; the review's counting is parked,
   with its problem statement in section 6. The exact lines IDEA-047's card needs are in section 2.
+### 2026-12-21 — RF-TEAM G202: independent check of PR #383, the seven late ledger rows (researcher session rf-team-g160-bond-state)
+- Lead goal G202. All seven rows match their committed record in time and number and were counted runs by the rule or plan of their day. The 83 older rows are unchanged, the 78 adjusted p-values reproduce, no recorded verdict moves.
+- Family: the six books belong with the books, not in a signal family; five rungs turned into p-values would have lowered the next curve test's bar from t 1.83 to 1.74. A book row counts for a later review only under the same strategy name.
+- Hold `signals ledger-late` for five small fixes: a movable commit, one run entered twice, verdict words, unchecked trial counts, a row left behind when the looks file cannot be written. No correction to the database.
+- Files: `docs/plans/2026-12-21_g202_check_g200.md` (new), this tracker. No code changed, no trial.
+- Re-checked the same day at d197cd49: all five holds cleared; the replay writes the same seven rows, the database is unchanged.
 - Status: COMPLETE
 
 ### 2026-12-21 — RF-TEAM G197: IDEA-105 read again inside the pysystemtrade sign-off (researcher session spare-4)
@@ -5831,3 +5907,44 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/reports/IDEAS.md` (IDEA-094; edges on IDEA-047, 089, 093), `knowledge/studies/2026-12-14_false_alarm_model/`, `knowledge/studies/2026-12-13_eda_liquidity_gate/{sandbox_plan.md, liq_sandbox.py, liq_alarm_days.py, candidate.py, data/}`, `alpha_research/research/themes/liquidity-gate/theme.yaml`, `tests/unit/test_false_alarm_model.py`, `knowledge/studies/INDEX.md`
 - No look, no trial, no ledger row; every run is in the two `sandbox_log.jsonl`.
 - Status: COMPLETE (the candidate waits for the comparison harness of G134)
+
+### 2026-12-20 — RF-TEAM G189: card IDEA-106, cut risk when surveys weaken before activity (researcher session rf-team-g162-credit-hedge)
+- The owner asked for the card ("建卡") on a passage of Willer and Saunders, *Trading Global Macro Markets*. Conditioner on stock and credit exposure, 8/15, evidence `novel`. Card only: no return or macro value read, no EDA, no spec, no look, no trial.
+- Evidence: no independent test of surveys minus activity on returns was found. The San Francisco Fed paper (WP 2026-14) finds surveys catch more recessions but give 64 false alarms against 17, and the household-sentiment studies have the opposite sign.
+- Data: a free rebuild is possible; no survey series is in the lake, nor durable goods orders, nor first-published values. FRED holds Michigan sentiment back a month. Citi's indexes cannot be matched.
+- Economic case (DX165, 2026-12-21: no pass chance or power number before a trial; the earlier ones were taken out): the timing of surveys is real, but nobody is forced to trade and weak surveys with firm activity are mostly false alarms for recessions. It makes sense but is thin; business surveys are its strongest form.
+- EDA plan not started; the lead decides. Any survey dataset needs the owner's sign-off first.
+- Files: `knowledge/reports/IDEAS.md` (IDEA-106; edges on IDEA-031, 044, 086, 096)
+- Status: COMPLETE (waits for the lead's decision)
+
+### 2026-12-21 — RF-TEAM G206: IDEA-106 data (ALFRED vintages) and EDA plan (researcher session rf-team-g162-credit-hedge)
+- Data: every published value, with its publication day, of 16 FRED series (Michigan sentiment; Philadelphia, New York and Dallas Fed surveys, adjusted and not; payrolls, industrial production, retail sales, housing starts, durable goods) into `fred/macro/alfred_us/native`; verification WARN, FAIL 0, golden 9/9 (first prints of April 2020). Three runs on one day, each kept: run 1 FAIL came from the ingest dropping ALFRED's empty values (withdrawn months), fixed; the adjusted regional surveys turned out to be revised by 21-32% of spread, so the unadjusted versions were added and are the ones the rule reads. Michigan's ALFRED dates are Michigan's own release days; FRED posts it about four weeks later. Not signed off: the report is the owner's to sign.
+- EDA plan committed before any data: the rule (12-month momentum, z against its own 120 months, soft minus hard, half exposure when below 0), an 8-cell grid (window 6/12, threshold 0/-0.5, with or without Michigan) read on links 1-3 only, three counted looks at the base cell on training years (SPY, the credit sleeve LQD/HYG/EMB, months where the 10-month trend still says hold); what it must beat is holding the average exposure all the time, at equal volatility (the spec's test). No pass-chance or power number (DX165).
+- Files: `alpha_research/quant_data/pipelines/ingest_alfred.py`, `alpha_research/quant_data/verify_alfred.py`, `alpha_research/quant_data/pit.py` (proposed lags, 12 series), `docs/data/history/2026-12-21_alfred_soft_hard_verification.md`, `data/verification/fred/macro/alfred_us/2026-12-21*`, `knowledge/studies/2026-12-21_eda_soft-hard-momentum/`, `knowledge/reports/IDEAS.md` (IDEA-106 *eda:*, *triage:*, blocked by), ledger events through the tracker
+- Status: BLOCKED (on the owner's data sign-off; no EDA run until then)
+- Same day, after G207's check (spare-4, PR #390) held the PR on three points, all fixed before any data run (plan §7): `as_of` brought withdrawn values back (fixed, test on DGORDER 1958-02); three failure rows no longer read returns after 2021-12-31 (GL-8); new plan §2d fixes the day each value counts as public, with the Feds' release calendars for survey values before ALFRED's start, and Michigan read through FRED, its live source, 35 days after Michigan's release. Report text: the revision denominator is the month-to-month change (0.14-0.27 of the level), Dallas ALFRED dates run late in 8 months, proposed lags Dallas 32 and Michigan 92.
+
+### 2026-12-21 — RF-TEAM G208: IDEA-106 EDA run (researcher session rf-team-g162-credit-hedge)
+- The owner's spoken go-ahead for the EDA (09:27 SGT, "idea 106的话，嗯，ETA 可以开始跑了。", relayed by the lead) recorded as the data sign-off of `fred/macro/alfred_us/native` (WARN, scope of the report's section 5) through the tracker CLI.
+- EDA run exactly as the committed plan: code committed before any run (`24b51326`); descriptive checks; three counted looks recorded once at 09:36 SGT (signal ledger rows 80-82, train to 2021-12-31); two post-hoc rows marked as such. No return after 2021-12-31 read.
+- Result: surveys lead activity in real time (t 4.85 / 6.18 at 3 / 6 months, all 8 cells; revised data give the same; t 2.92 / 3.30 beyond mean reversion, post hoc), surveys public first in 91% of months; but P7-1 SPY slope -0.0005 (t -0.26), P7-2 credit +0.0008 (t 0.41), P7-3 inside 10-month uptrends +0.0040 (t 1.97, BH 0.11). Case reading: 15 of 21 state spells to 2021 (109 of 145 months) were soft patches with little fall in activity. Recommendation narrow (derived card: the gap as a cut inside uptrends); lead decision pending.
+- Files: `knowledge/studies/2026-12-21_eda_soft-hard-momentum/` (state.py, checks.py, p7_looks.py, run_panels.py, build_page.py, eda.md, eda_results.json, p7_looks.json, results/, soft_hard_eda.html, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-106 eda and triage lines), `docs/data/ledger.jsonl` (sign-off via CLI).
+- Status: COMPLETE (waits for the lead's decision; PR #389 not merged)
+- Same day, lead decision: IDEA-106 stops at the EDA, no spec as carded; narrow accepted as a derived card only. Written IDEA-107 (surveys below their own average and below activity, S < 0 and G < 0; chosen after the looks, a new trial in family macro_regime, judged once on 2022 onward, queued behind the existing cards). Its state is on 92 of 247 month ends 2001-06 to 2021-12 (37%, state only, no return read), against 128 (52%) for IDEA-106. eda.md, study.yaml and the page corrected: the 145 months of section 9 are spells started by 2021, 17 of them in 2022-23. Files: eda.md, build_page.py, soft_hard_eda.html, study.yaml, IDEAS.md (IDEA-107 new; IDEA-106, -044, -086, -096 edges). Status: COMPLETE
+- Same day, after PR #381 (G198) merged: main merged in (tracker header lines of both sides kept), SL-009 added to `knowledge/studies/SIGNOFF_LIMITS.yaml` for fred/macro/alfred_us/native on the lead's authority (verbatim fragments of the 2026-12-21 01:27 sign-off row: monthly only, to 2025-09-30, the 16 series, IDEA-106's EDA and its tests; the words are the owner's spoken go-ahead read by the lead as the sign-off). Scope not widened for IDEA-107 (the owner's). study.yaml now declares `frequency:` on its three inputs; the registry check refuses a daily read of the ALFRED input (tried and reverted). Status: COMPLETE
+### 2026-12-21 — RF-TEAM G209: pit.py's publication lags set to the measured values (researcher session spare-1)
+- Lead goal G209. The owner, by voice about 09:30 SGT: "宏观数据公布之后表偏短，这个…你看着办吧" (the table is short after the release; the lead decides); the lead decided to change it. Execution of the lead's plan; the numbers are G207's (PR #390, `docs/plans/2026-12-21_g207_pit_lags/pit_lag_measured.csv`, column max_delay_since_2010_no_shutdown), checked line by line against the lead's list: they agree.
+- Changed in `alpha_research/quant_data/pit.py` (calendar days): CPIAUCSL and CPILFESL 45 to 56; PCEPI and PCEPILFE 60 to 63; INDPRO 45 to 48; RSAFS 45 to 48; HOUST 48 to 51; PAYEMS and UNRATE 38 to 40; GDP and GDPC1 120 to 121; NCBEILQ027S 170 to 177. Nothing else in the table moved; PR #389's UMCSENT and Dallas lines are left to that PR.
+- Rule: the largest delay since 2010 outside the three federal shutdowns. Every ordinary month is covered (0 ordinary misses since 2010 in the late-observation list); the shutdown months are not (CPI 2 of 6, INDPRO 4 of 9, RSAFS 12 of 13, HOUST 12 of 13, PAYEMS 5 of 6 still early). Not stretched: a lag long enough would hold back every month by up to a month.
+- Not fixed: `get_data` still serves today's revised values; only first prints fix that (G207 section 4, point 2). The lake keeps `value_available_at` as it was ingested: all 12 series differ from the new table until a re-ingest, so `verify_fred` L4 would fail them on the current lake; a re-ingest is a new snapshot and a data sign-off, left to the lead and the owner.
+- Recorded runs are not re-run and no verdict is touched. G207 section B4 found three recorded results reading a changed series (signal ledger 24, experiment ledger 1 and 4, signal ledger 64); none can change.
+- Files: `alpha_research/quant_data/pit.py`, `tests/unit/test_pit.py`, `tests/unit/test_fred_lake.py`, `docs/data/ledger.jsonl` and `docs/data/DATA_TRACKER.md` (a note), this file.
+- Status: COMPLETE (PR open; the lake re-ingest waits for the lead and the owner)
+
+### 2026-12-21 — RF-TEAM G211: the 12 FRED series re-ingested with the new lags, verified, report for the owner (researcher session spare-1)
+- Lead goal G211, after G208 reported (its EDA read CPIAUCSL at the old stored lag for the `high_inflation` proxy; recorded numbers stay, a rerun would differ). Ingest run from PR #391's code (head 0d1fd431): `ingest_fred --series` the 12 keys; success, 8,898 rows, 131 revised observations (Z.1 118, INDPRO 5, RSAFS 4, HOUST 2, PAYEMS 2), 0 deleted, new rows for 2026-11 and Z.1 2026-Q3.
+- Backup of the replaced clean files and manifest: `data_lake/clean/fred/macro/global/native/_backup_before_g209_2026-12-21/` (with SHA256SUMS). Nothing deleted.
+- Verified: `verify_fred` ran (the manifest now holds the 12, so no KeyError). Its total status is FAIL only because two L6 golden rows are DGS10, not in this manifest; the 12 series' own checks have no FAIL (L4 12/12, 24/24 known release dates). Reported as such in the page, with a data-ledger note.
+- Report: `docs/data/history/2026-12-21_g211_fred_pit_reingest/validation_report.html` (compute.py, build_report.py, results.json beside it). Follow-ups for the lead (a separate goal, not here): verify_fred reads only the last manifest; the 15 OECD series have no registered lag.
+- Owner sign-off, 2026-12-21 12:06 SGT, typed in the lead session: "签收" (WARN, the 12 series only; no new use limit). Recorded in the data ledger by the lead's request (researcher session spare-1). PR #391 is merged by the lead, not by the researcher.
+- Status: COMPLETE

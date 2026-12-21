@@ -20,12 +20,12 @@ def _macro_frame(series_id: str, dates, values=None):
 
 @pytest.mark.unit
 class TestPublicationLag:
-    def test_cpi_shifted_45_days(self):
-        """January CPI (reference 01-01) must be unavailable until ~mid-Feb."""
+    def test_cpi_shifted_56_days(self):
+        """January CPI (reference 01-01) must be unavailable until the end of Feb (G209: 56 days)."""
         raw = _macro_frame("CPIAUCSL", ["2024-01-01"])
         shifted = apply_publication_lag(raw)
         assert shifted.loc[0, "date"] == pd.Timestamp("2024-01-01") + pd.Timedelta(
-            days=45
+            days=56
         )
         assert shifted.loc[0, "reference_date"] == pd.Timestamp("2024-01-01")
 
@@ -78,6 +78,62 @@ class TestPublicationLag:
         raw = _macro_frame("SPASTT01DEM661N", ["2021-01-01"], [100.0])
         assert apply_publication_lag(raw).loc[0, "date"] == pd.Timestamp("2021-02-15")
 
+    @pytest.mark.parametrize(
+        "series_id,lag",
+        [
+            ("CPIAUCSL", 56),
+            ("CPILFESL", 56),
+            ("PCEPI", 63),
+            ("PCEPILFE", 63),
+            ("INDPRO", 48),
+            ("RSAFS", 48),
+            ("HOUST", 51),
+            ("PAYEMS", 40),
+            ("UNRATE", 40),
+            ("GDP", 121),
+            ("GDPC1", 121),
+            ("NCBEILQ027S", 177),
+        ],
+    )
+    def test_statistical_release_lag_is_the_measured_one(self, series_id, lag):
+        """G209: the lags of G207's measurement (PR 390): the largest delay since 2010 outside the shutdowns."""
+        assert PUBLICATION_LAG_DAYS[series_id] == lag
+        assert get_publication_lag(series_id) == lag
+
+    @pytest.mark.parametrize(
+        "series_id,reference,first_published",
+        [
+            # (series, reference date, the day ALFRED first published it): G207's measured maxima since 2010
+            ("CPIAUCSL", "2015-01-01", "2015-02-26"),
+            ("PCEPI", "2014-12-01", "2015-02-02"),
+            ("INDPRO", "2011-12-01", "2012-01-18"),
+            ("RSAFS", "2022-12-01", "2023-01-18"),
+            ("HOUST", "2014-12-01", "2015-01-21"),
+            ("PAYEMS", "2013-12-01", "2014-01-10"),
+            ("GDP", "2012-10-01", "2013-01-30"),
+            ("NCBEILQ027S", "2013-04-01", "2013-09-25"),
+        ],
+    )
+    def test_the_worst_ordinary_month_is_not_visible_before_its_first_publication(
+        self, series_id, reference, first_published
+    ):
+        """The month that sets each lag (an ordinary release, not a shutdown) shows on its real first-print day, not
+        before. Under the old lags each was visible days early (CPI of 2015-01 on 2015-02-15, published 02-26).
+        """
+        raw = _macro_frame(series_id, [reference], [1.0])
+        shown = apply_publication_lag(raw).loc[0, "date"]
+        assert shown == pd.Timestamp(first_published)
+
+    def test_a_shutdown_month_is_still_shown_early_and_the_lag_is_not_stretched(self):
+        """G209 / G207: CPI of 2013-09 was published 2013-10-30 (the October 2013 shutdown, 59 days after its reference
+        date). The 56-day lag shows it on 2013-10-27: three days early. A lag long enough for it would hold back every
+        ordinary month's value by up to a month, so only the real first-print date can fix a shutdown month.
+        """
+        raw = _macro_frame("CPIAUCSL", ["2013-09-01"], [1.0])
+        shown = apply_publication_lag(raw).loc[0, "date"]
+        assert shown == pd.Timestamp("2013-10-27")
+        assert shown < pd.Timestamp("2013-10-30")
+
     def test_bad_columns_raise(self):
         with pytest.raises(ValueError, match="columns"):
             apply_publication_lag(pd.DataFrame({"foo": [1]}))
@@ -92,18 +148,18 @@ class TestAsOfSeries:
     def test_value_not_visible_before_publication(self):
         """The look-ahead test: pre-publication dates must see the prior value."""
         raw = _macro_frame("CPIAUCSL", ["2024-01-01", "2024-02-01"], [100.0, 200.0])
-        shifted = apply_publication_lag(raw)  # available 02-15 and 03-17
+        shifted = apply_publication_lag(raw)  # available 02-26 and 03-28 (56 days)
 
-        index = pd.date_range("2024-02-10", "2024-03-20", freq="D")
+        index = pd.date_range("2024-02-10", "2024-04-01", freq="D")
         s = as_of_series(shifted, "CPIAUCSL", index)
 
-        # Before the Jan print publishes (02-15): nothing known
-        assert pd.isna(s.loc["2024-02-14"])
+        # Before the Jan print publishes (02-26): nothing known
+        assert pd.isna(s.loc["2024-02-25"])
         # After Jan publishes, before Feb publishes: see Jan value only
-        assert s.loc["2024-02-16"] == 100.0
-        assert s.loc["2024-03-16"] == 100.0
-        # After Feb publishes (03-17): see Feb value
-        assert s.loc["2024-03-18"] == 200.0
+        assert s.loc["2024-02-27"] == 100.0
+        assert s.loc["2024-03-27"] == 100.0
+        # After Feb publishes (03-28): see Feb value
+        assert s.loc["2024-03-29"] == 200.0
 
     def test_missing_series_returns_empty(self):
         raw = apply_publication_lag(_macro_frame("T10Y2Y", ["2024-01-02"]))
@@ -123,7 +179,9 @@ def test_get_data_applies_pit_by_default(monkeypatch):
 
     out = api.get_data("CPIAUCSL", start="2024-01-01", end="2024-12-31")
     assert "reference_date" in out.columns
-    assert out.loc[0, "date"] == pd.Timestamp("2024-02-15")
+    assert out.loc[0, "date"] == pd.Timestamp(
+        "2024-02-26"
+    )  # reference date + 56 (G209)
 
     out_raw = api.get_data("CPIAUCSL", start="2024-01-01", end="2024-12-31", pit=False)
     assert out_raw.loc[0, "date"] == pd.Timestamp("2024-01-01")

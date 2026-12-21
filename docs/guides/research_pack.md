@@ -23,11 +23,13 @@ Where each test's pack lives:
 ## One place to see everything
 
 ```bash
-make research      # rebuild the index + browser, serve it on :8765, JupyterLab on :8888; prints every link
+make research      # rebuild the index + browser, serve both with the home page on :8765, JupyterLab on :8888
+make home          # only the server: home page and browser
 ```
 
-(By hand: `python -m alpha_research.research_pack index`, `python -m http.server --directory data 8765`,
-`make lab`.) The same links sit at the top of the Notion Project Hub (*快捷入口 · Quick links*).
+`http://localhost:8765/` is the owner's home page, read live ([guide](research_home_page.md)); the research browser keeps
+its address, `/research_browser/index.html`. (By hand: `python -m alpha_research.research_pack index`,
+`python -m alpha_research.research_pack home serve`, `make lab`.) The same links sit at the top of the Notion Project Hub (*快捷入口 · Quick links*).
 
 **Charts are interactive** (plotly) in the notebooks and in the browser: zoom, hover for values,
 click a legend entry to hide a series, double-click to isolate it. `report.md` on GitHub keeps
