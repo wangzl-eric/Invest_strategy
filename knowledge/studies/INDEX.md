@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106) |
+| [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
 | [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
 | [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | complete | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
@@ -90,7 +90,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-106 mechanism hold up in the data, link by link: do surveys lead activity in real time, and do stocks and credit earn less after the state?
 - **Verdict**: narrow: surveys lead activity in real time (t 4.85 / 6.18 at 3 / 6 months) but stocks were not paid for the cut (P7-1 t -0.26), credit weakly (P7-2 t 0.41); only inside 10-month uptrends (P7-3 t 1.97, BH 0.11); no spec as carded
-- **Next step**: lead decides (DX54): recommendation narrow; derived card for the gap as a cut inside uptrends (eda.md section 9)
+- **Next step**: lead decision 2026-12-21: stop at the EDA, no spec as carded; narrow accepted as a derived card only (IDEA-107: surveys below their own average and below activity), queued behind the existing cards, judged once on 2022 onward
 
 | Input | From | Check |
 |---|---|---|

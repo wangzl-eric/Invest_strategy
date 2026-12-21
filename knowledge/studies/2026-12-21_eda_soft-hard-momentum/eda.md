@@ -27,7 +27,7 @@ What the data say, link by link (train and descriptive windows as above):
 - **Corrected thesis.** Surveys do carry news about activity that the activity data reveal later. The market does not
   wait for the activity data to price it: the state is unrelated to past stock returns (post hoc, corr -0.01), and the
   stock leg is not paid for the cut on average. Most months in the state are mid-cycle soft patches in which activity
-  momentum barely fell (15 of 21 spells to 2021, 109 of 145 months), not the run-up to a recession.
+  momentum barely fell (15 of the 21 spells that started by 2021, 109 of their 145 months; the last spell, 2021-05, runs to 2023-05, so 17 of the 145 months fall after 2021; inside the training years the state is on 128 of 247 month ends), not the run-up to a recession.
 
 ## 2. Implications: results
 
@@ -136,7 +136,7 @@ Reason: the survey lead over activity holds in real time (links who and trace), 
 still says hold (P7-3 t 1.97, BH 0.11), so the narrower test is the gap as a cut inside uptrends, as a new card in the
 same family, not the card's spec as written.
 Concluded: 2026-12-21
-Lead decision: pending
+Lead decision: narrow, accepted as a derived card only (lead, 2026-12-21). IDEA-106 stops at the EDA and gets no spec as carded. The derived card, IDEA-107, takes the split section 9 found: surveys below their own average and below activity ($S < 0$ and $G < 0$; 5 of 6 large-fall spells against 7 of 15 soft patches). It was chosen after these looks, counts as a new trial in family macro_regime, can only be judged once on 2022 onward and joins the queue behind the cards already there. No EDA plan or data run for it now.
 
 ## 9. Failure review
 
@@ -149,7 +149,7 @@ reversion.
 
 ### Why, in the data
 
-Case by case, 21 spells of the state to 2021 (145 months), read on activity and on prices before onset, no return after
+Case by case, the 21 spells of the state that started by 2021 (145 months, of which 17 fall in 2022-23 because the last spell runs to 2023-05; within 2001-06 to 2021-12 the state is on 128 of 247 month ends), read on activity and on prices before onset, no return after
 each onset (that would be a fourth look):
 
 - **6 spells (36 months) came before a large fall in activity momentum** (6-month change of $H$ at or below -0.5):
