@@ -79,6 +79,8 @@ git merge origin/main                                                          #
 - The header comments are dropped, since they summarise the entries. A header line with no entry becomes the entry.
 - It refuses a branch that changed or removed lines of the old file: move those by hand.
 - `--head <ref> --dry-run` reads a branch without checking it out.
+- In a detached checkout (no branch name) `migrate-branch` and `new` refuse unless `--tag <the PR's branch name>` is
+  given; before 2026-12-21 evening they named the file `..._head.md`.
 
 ## Data ledger
 
