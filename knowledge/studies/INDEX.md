@@ -7,6 +7,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
+| [EDA: IDEA-109, the Treasury futures 2s5s10s butterfly, neutral to the curve's level and slope](2026-12-21_eda_treasury-butterfly/) | 2026-12-21 | complete | 2025-09-30 | [treasury_butterfly_eda.html](2026-12-21_eda_treasury-butterfly/treasury_butterfly_eda.html) | [IDEA-109](../reports/IDEAS.md#idea-109) |
+| [EDA: IDEA-108, the VIX-futures term premium against the same-beta ES hold](2026-12-21_eda_vix-term-premium/) | 2026-12-21 | complete | 2025-09-30 | [vix_term_premium_eda.html](2026-12-21_eda_vix-term-premium/vix_term_premium_eda.html) | [IDEA-108](../reports/IDEAS.md#idea-108) |
 | [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
 | [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | complete | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
@@ -97,6 +99,42 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | ALFRED vintages: Michigan sentiment, Philadelphia and New York Fed surveys (not seasonally adjusted), Dallas Fed, five activity series; adjusted surveys for P1 only | lake `fred/macro/alfred_us/native` | signed-off — verification WARN 2026-12-21 (docs/data/history/2026-12-21_alfred_soft_hard_verification.md); owner's spoken go-ahead 2026-12-21 09:27 SGT, recorded as the sign-off (G208) |
 | ETF daily bars, total return (stock leg and the base book's credit sleeve) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | FRED cash, regime-proxy inputs and the VIX curve for P8 (point in time) | lake `fred/macro/global/native` | signed-off — DTB3, T10Y2Y, VIXCLS, VXVCLS daily (VXVCLS from 2007-12), CPIAUCSL monthly, WALCL weekly, each read at its own frequency |
+
+## EDA: IDEA-109, the Treasury futures 2s5s10s butterfly, neutral to the curve's level and slope
+
+`2026-12-21_eda_treasury-butterfly` · complete · data to 2025-09-30
+
+- **Question**: Does a level- and slope-neutral ZT/ZF/ZN butterfly revert after a rich or cheap belly, by enough to pay three legs of costs, and does the earlier weekly sample (1993 to 2010-05) agree?
+- **Verdict**: close recommended (lead decision pending): fading the level- and slope-neutral ZT/ZF/ZN fly earned nothing before costs (P7-1 t 0.35, P7-2 t 0.32) and the fixed book lost 0.47% a month after 1x costs (P7-3 t -4.51); costs 6% a year; the futures fly is not the cash curvature (correlation 0.24)
+- **Next step**: lead's decision on the close (DX54). If kept: a derived conditioner card for a stress-only fade (high_vol or vol_spike, weekly), tested on its own windows. The final run's window of plan section 9 (2022-01 to 2024-01, 2026-03 on) is not read
+
+| Input | From | Check |
+|---|---|---|
+| ZT and ZF futures chains (the 2- and 5-year legs) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| ZN futures chain (the 10-year leg) | lake `databento/futures_chain/cme/1d` | signed-off |
+| pysystemtrade US2, US5, US10 (the earlier weekly sample, P7-2) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — SL-001: weekly and monthly returns only, to 2010-05-31; RES-001 reserves Treasury yields to 1992 |
+| US Treasury auctions (dates and sizes by tenor) | lake `official/auctions/us_treasury/native` | signed-off |
+| FRED yields (cash fly check) and regime-proxy inputs | lake `fred/macro/global/native` | signed-off |
+| SPY and IEF (P2, P8 and the equity proxies) | lake `yfinance/bars/etf_us/1d` | signed-off |
+
+## EDA: IDEA-108, the VIX-futures term premium against the same-beta ES hold
+
+`2026-12-21_eda_vix-term-premium` · complete · data to 2025-09-30
+
+- **Question**: Does a short constant-30-day VIX futures position earn more than an ES position with the same market exposure, and how large is its failure at a size the 10% drawdown line allows (2018-02-05, 2020-03)?
+- **Verdict**: close recommended: hedgers long (92% of training weeks) and contango (84% of sessions) hold, but the residual after the same-beta ES hold is -1.72% a month (P7-1 t -1.27, 102 months), negative under every hedge window, tenor and SVXY; 2018-02 and 2020-03 break the 10% line at w* 0.10, and the surviving weight loses 1.27% a year
+- **Next step**: EDA run 2026-12-21 (G227); lead decision pending (DX54); proposed derived card: long VIX futures as the cheaper equity-beta reducer (role risk, family defensive_vol), tested on its own windows
+
+| Input | From | Check |
+|---|---|---|
+| VIX futures daily settles, monthly contracts (the short CM30 position and the basis) | lake `cboe/futures_chain/vx/1d` | signed-off — owner sign-off WARN 2026-12-13 (DX135); VX-KI-1 missing settles January 2014 contract, VX-KI-3 settle at 15:15 Chicago until 2020-10; Cboe's terms: no single settle is published |
+| VIX index close (the basis; P4 states) | lake `cboe/bars/vol_indices/1d` | signed-off |
+| ES futures chain (the same-beta hedge leg) | lake `databento/futures_chain/cme/1d` | signed-off |
+| SVXY daily bars (the ETF form, shown beside) | lake `yfinance/bars/vix_etp/1d` | signed-off — VXZ excluded from the sign-off; SVXY -1x to 2018-02-27, -0.5x after |
+| CFTC Traders in Financial Futures, VIX futures (who holds the long side) | lake `official/positions/cftc_cot/native` | signed-off — CFTC contract code of Cboe VIX futures, financial (TFF) report; P1 confirms it is in the lake's file, else the check does not run |
+| Regime-proxy inputs (vol_spike, high_vol, low_vol, equity_drawdown) | lake `fred/macro/global/native` | signed-off |
+| SPY for the equity_drawdown proxy | lake `yfinance/bars/etf_us/1d` | signed-off |
+| Ken French market factor (P8) | lake `ken_french/factors/us/native` | signed-off |
 
 ## How far can our simulated pass chances be trusted (G177)
 

@@ -1,0 +1,601 @@
+[
+  {
+    "check": "auction_cheapening",
+    "link": "who",
+    "implication": "Supply in one tenor moves its price: the belly cheapens into 5-year auctions and recovers after",
+    "refuted_if": "the path stays within one standard error of zero for the 5-year auctions",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "5Y": {
+        "auctions": 168,
+        "offsets": [
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "mean_bp": [
+          -1.2890864474598382,
+          0.7626921730716598,
+          0.16302403060648807,
+          3.7153377616346077,
+          4.844016919005362,
+          7.126571826830222,
+          8.921906311841948,
+          7.112626389969546,
+          12.51067950844337,
+          15.508517186584434
+        ],
+        "se_bp": [
+          2.2285142049717237,
+          3.3121895609406016,
+          3.8310745869917793,
+          4.2106451891204815,
+          4.588079511102579,
+          5.438980494319617,
+          6.218630894805432,
+          6.424546493870571,
+          6.707480433269235,
+          7.057582136898277
+        ],
+        "into_bp": 4.8440169190053615,
+        "into_se_bp": 4.588079511102578,
+        "after_bp": 10.664500267579074,
+        "after_se_bp": 5.629484148358221,
+        "within_one_se_everywhere": false
+      },
+      "2Y": {
+        "auctions": 169,
+        "offsets": [
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "mean_bp": [
+          1.4640272030503578,
+          -1.3800417739190602,
+          3.054309893611009,
+          3.0666679920257107,
+          6.449234523759486,
+          7.203862755035872,
+          9.278756473467968,
+          7.237852306472734,
+          9.107116454744538,
+          15.34395329108629
+        ],
+        "se_bp": [
+          2.0769604585885486,
+          2.7760366515122565,
+          3.4353998163446193,
+          3.986408408988576,
+          4.310900027470601,
+          4.81234707380839,
+          5.672799448289196,
+          6.587294159658979,
+          6.691582541732979,
+          6.86768561645397
+        ],
+        "into_bp": 6.4492345237594835,
+        "into_se_bp": 4.310900027470601,
+        "after_bp": 8.894718767326799,
+        "after_se_bp": 5.58756231277033,
+        "within_one_se_everywhere": false
+      },
+      "10Y": {
+        "auctions": 170,
+        "offsets": [
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "mean_bp": [
+          -1.774021157571521,
+          -6.766435556771181,
+          -6.6530188760696625,
+          -2.9484374609305566,
+          -7.069654383762181,
+          -9.880647701853423,
+          -11.704206205822816,
+          -11.895066489577692,
+          -8.307737676697673,
+          -7.666295093099301
+        ],
+        "se_bp": [
+          2.581925473030134,
+          4.393032420717551,
+          5.599970407556902,
+          5.484693116600994,
+          6.44589954525877,
+          6.780657516950067,
+          7.083271844437715,
+          8.099210411911884,
+          8.34262597480265,
+          8.722441059797468
+        ],
+        "into_bp": -7.069654383762179,
+        "into_se_bp": 6.445899545258769,
+        "after_bp": -0.5966407093371279,
+        "after_se_bp": 6.604766148882093,
+        "within_one_se_everywhere": false
+      }
+    },
+    "note": "long fly from session -4 to the 5-year auction: +4.8 bp (se 4.6, 168 auctions), after to +5: +10.7 bp; into 2-year auctions +6.4 bp, 10-year -7.1 bp (fly at 5% vol, 2011-09 to 2025-09)",
+    "error": null,
+    "seconds": 0.15
+  },
+  {
+    "check": "supply_tilt",
+    "link": "pressure",
+    "implication": "More 5-year supply leaves the belly cheaper (Greenwood & Vayanos, by tenor)",
+    "refuted_if": "positive, with the interval above zero",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "months": 158,
+      "spearman": -0.2924917944617128,
+      "year_block_95": [
+        -0.5255669247549312,
+        0.03490485469263032
+      ],
+      "share_5y_mean": 0.39258054613254756,
+      "share_5y_range": [
+        0.36363636363636365,
+        0.47085201793721976
+      ],
+      "spearman_train": -0.08610962349057481
+    },
+    "note": "Spearman of the 5-year share of 2/5/10-year offerings (trailing 3 months) with the fly's z at month end: -0.29 (year-block 95% -0.53 to +0.03, 158 months; descriptive interval)",
+    "error": null,
+    "seconds": 2.97
+  },
+  {
+    "check": "reversion_speed",
+    "link": "trace",
+    "implication": "The fly mean-reverts over weeks (training period only; plan \u00a79 keeps 2022-01 to 2024-01 unseen)",
+    "refuted_if": "VR(60) >= 1 over the training period",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "VR5": 0.8877314920234692,
+      "VR20": 0.7905926212942871,
+      "VR60": 0.7540283249910023,
+      "half_life_by_year": {
+        "2012": 21.300188122563355,
+        "2013": 87.71044834808954,
+        "2014": 74.47230122181949,
+        "2015": 12.200787181674304,
+        "2016": 45.21170776965321,
+        "2017": null,
+        "2018": 33.758207296911394,
+        "2019": 5.235933139410478,
+        "2020": 15.334875322263269,
+        "2021": 54.06207221326249
+      },
+      "years_with_half_life_10_60": 6,
+      "years": 10
+    },
+    "note": "VR(5) 0.89, VR(20) 0.79, VR(60) 0.75 (2011-09 to 2021-12); AR(1) half-life 10 to 60 sessions in 6 of 10 years",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "neutrality",
+    "link": "trace",
+    "implication": "The weights remove the level and the slope",
+    "refuted_if": "R^2 over 30% in most years",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "r2_by_year": {
+        "2011": 0.0364590672751276,
+        "2012": 0.21167403026283904,
+        "2013": 0.5164446475321864,
+        "2014": 0.461935297289493,
+        "2015": 0.3473516485894439,
+        "2016": 0.19369157953122185,
+        "2017": 0.06888414457379233,
+        "2018": 0.2697408333680732,
+        "2019": 0.11386892372186086,
+        "2020": 0.07598005433082111,
+        "2021": 0.30342150312583693,
+        "2022": 0.2201447030361946,
+        "2023": 0.11498255941376634,
+        "2024": 0.09972480898811531,
+        "2025": 0.011218301023647959
+      },
+      "training_years": 11,
+      "years_r2_under_10pct": 3,
+      "years_r2_over_30pct": 4
+    },
+    "note": "R^2 of the fly on ZN and ZN-ZT, per year: under 10% in 3 of 11 training years, over 30% in 4; median 19.4% over 2011-2025",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "futures_vs_cash",
+    "link": "trace",
+    "implication": "The futures fly is the cash curve's curvature, not delivery noise",
+    "refuted_if": "correlation below 0.3",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "corr_daily": 0.2399955923936699,
+      "corr_daily_train": 0.1982053169303331,
+      "corr_weekly": 0.2954775505922291,
+      "sessions": 3576,
+      "roll_sessions": 72,
+      "abs_step_a": {
+        "near_roll": 0.008140138706655933,
+        "rest": 0.008635777703667417
+      },
+      "abs_step_b": {
+        "near_roll": 0.0009433390719382051,
+        "rest": 0.001026960817087407
+      },
+      "abs_step_vol63_ZT_bp": {
+        "near_roll": 1.3529518958642772,
+        "rest": 1.3403469271633774
+      },
+      "abs_step_vol63_ZF_bp": {
+        "near_roll": 3.6198728094318415,
+        "rest": 3.616775044582468
+      },
+      "abs_step_vol63_ZN_bp": {
+        "near_roll": 5.431674678201431,
+        "rest": 5.650028808462506
+      }
+    },
+    "note": "correlation of the daily futures fly with minus the change of the cash fly 2y5-y2-y10: 0.24 (training 0.20; weekly sums 0.30; 3576 sessions)",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "dislocation_by_capital",
+    "link": "pressure",
+    "implication": "Dislocations are larger when arbitrage capital is scarce (Hu, Pan & Wang)",
+    "refuted_if": "smaller in high_vol",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "vol21_unscaled_pct": {
+        "in": 0.5693953766522123,
+        "out": 0.4416859876913566
+      },
+      "mean_abs_z": {
+        "in": 1.1575811375282856,
+        "out": 1.2976089184207111
+      },
+      "sessions": {
+        "in": 373,
+        "out": 2921
+      }
+    },
+    "note": "in high_vol sessions the unscaled fly's 21-session vol 0.57% a year vs 0.44%; mean |z| 1.16 vs 1.30",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "episodes",
+    "link": "failure:vol_spike",
+    "implication": "De-leveraging widens dislocations before they close: the episodes sized at the fixed risk unit (5% vol)",
+    "refuted_if": "any one episode's loss at the fixed size is more than 10% of the book (fails the 10% line)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "month_mean_net1_train_pct": -0.47160575539307903,
+      "first_book_session": "2012-08-31",
+      "F1": {
+        "window": [
+          "2011-08-01",
+          "2011-08-31"
+        ],
+        "book": null,
+        "note": "before the first vol-scaled fly return (2011-09-01): nothing to size",
+        "fly_long_full": null,
+        "fly_short_full": null,
+        "max_abs_z": null
+      },
+      "F2": {
+        "window": [
+          "2013-05-01",
+          "2013-07-31"
+        ],
+        "book": {
+          "end_pct": -6.161186932861362,
+          "trough_pct": -6.161186932861362,
+          "sessions": 64,
+          "months_of_mean": null
+        },
+        "mean_abs_q": 0.8639153036071953,
+        "fly_long_full": {
+          "end_pct": -6.134253189497729,
+          "trough_pct": -6.134253189497729,
+          "sessions": 64
+        },
+        "fly_short_full": {
+          "end_pct": 6.4136393924997925,
+          "trough_pct": -0.02232097372649733,
+          "sessions": 64
+        },
+        "max_abs_z": 3.8707857785168236
+      },
+      "F3": {
+        "window": [
+          "2014-10-14",
+          "2014-10-17"
+        ],
+        "book": {
+          "end_pct": -0.2686467216831412,
+          "trough_pct": -1.479313169755736,
+          "sessions": 4,
+          "months_of_mean": null
+        },
+        "mean_abs_q": 1.0,
+        "fly_long_full": {
+          "end_pct": -0.2446233566326228,
+          "trough_pct": -1.4628549328265184,
+          "sessions": 4
+        },
+        "fly_short_full": {
+          "end_pct": 0.22398550531983474,
+          "trough_pct": 0.22398550531983474,
+          "sessions": 4
+        },
+        "max_abs_z": 2.5430850389959065
+      },
+      "F4": {
+        "window": [
+          "2016-11-08",
+          "2016-12-15"
+        ],
+        "book": {
+          "end_pct": -3.900476386059337,
+          "trough_pct": -3.900476386059337,
+          "sessions": 27,
+          "months_of_mean": null
+        },
+        "mean_abs_q": 0.9369832756400724,
+        "fly_long_full": {
+          "end_pct": -4.495117490916067,
+          "trough_pct": -4.495117490916067,
+          "sessions": 27
+        },
+        "fly_short_full": {
+          "end_pct": 4.613045683266659,
+          "trough_pct": -0.31422080724391455,
+          "sessions": 27
+        },
+        "max_abs_z": 4.96925203062508
+      },
+      "F5": {
+        "window": [
+          "2020-03-02",
+          "2020-04-09"
+        ],
+        "book": {
+          "end_pct": 3.9183569388209216,
+          "trough_pct": -0.8628934956112277,
+          "sessions": 29,
+          "months_of_mean": null
+        },
+        "mean_abs_q": 0.6369058688235962,
+        "fly_long_full": {
+          "end_pct": -2.088165252405172,
+          "trough_pct": -5.703237348141677,
+          "sessions": 29
+        },
+        "fly_short_full": {
+          "end_pct": 1.9243893640258358,
+          "trough_pct": -1.2367037453594465,
+          "sessions": 29
+        },
+        "max_abs_z": 4.8047695405116375
+      },
+      "worst_episode_loss_pct": -6.161186932861362,
+      "fails_10pct_line": false,
+      "year_mean_net1_train_pct": -5.64422773596255,
+      "not_worth_a_sleeve": true,
+      "skew_daily_train": 1.3777744375539476,
+      "skew_monthly_train": 0.5464314937098271,
+      "worst5_months": {
+        "2021-10": -4.559850694770307,
+        "2013-06": -2.8970566208134283,
+        "2014-10": -2.5674064046278504,
+        "2017-02": -2.463302892718127,
+        "2016-11": -2.2959970880512874
+      }
+    },
+    "note": "book troughs at 5% vol, net 1x: F1 (before the series starts), F2 -6.16%, F3 -1.48%, F4 -3.90%, F5 -0.86%; training mean -5.64% a year (not worth a sleeve: True)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "policy_turns_up",
+    "link": "failure:hiking_cycle",
+    "implication": "A tightening turn moves the shape for a reason that lasts: the book does worse in hiking_cycle",
+    "refuted_if": "it sizes the failure (training only, 2022 not read)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "in": {
+        "sessions": 0,
+        "sum_pct": 0.0,
+        "mean_year_pct": null,
+        "max_drawdown_pct": null
+      },
+      "out": {
+        "sessions": 2353,
+        "sum_pct": -52.70185659809478,
+        "mean_year_pct": -5.644227735962551,
+        "max_drawdown_pct": -42.46655457549817
+      }
+    },
+    "note": "no hiking_cycle session in the book's training window",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "policy_turns_down",
+    "link": "failure:rates_falling",
+    "implication": "An easing turn does the same from the other side: the book does worse in rates_falling",
+    "refuted_if": "it sizes the failure (training only)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "in": {
+        "sessions": 139,
+        "sum_pct": 3.2752185150329827,
+        "mean_year_pct": 5.93780622869289,
+        "max_drawdown_pct": -2.1880322844011757
+      },
+      "out": {
+        "sessions": 2214,
+        "sum_pct": -55.97707511312776,
+        "mean_year_pct": -6.371374403120233,
+        "max_drawdown_pct": -44.292402790966094
+      }
+    },
+    "note": "book net 1x in rates_falling: +5.94% a year over 139 sessions (max drawdown -2.19%), rest -6.37%",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "qe_buckets",
+    "link": "failure:qe_expanding",
+    "implication": "Fed buying by bucket holds a dislocation in place: longer |z| > 1.5 spells and a lower return",
+    "refuted_if": "it sizes the failure (training only)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "in": {
+        "spells": 27,
+        "mean_spell_sessions": 12.592592592592593
+      },
+      "out": {
+        "spells": 49,
+        "mean_spell_sessions": 8.795918367346939
+      },
+      "book": {
+        "in": {
+          "sessions": 961,
+          "sum_pct": -16.40181927917902,
+          "mean_year_pct": -4.300997355206152,
+          "max_drawdown_pct": -17.37557081614446
+        },
+        "out": {
+          "sessions": 1392,
+          "sum_pct": -36.30003731891575,
+          "mean_year_pct": -6.571558480148541,
+          "max_drawdown_pct": -30.755756202590955
+        }
+      }
+    },
+    "note": "|z| > 1.5 spells: 27 in qe_expanding (mean 12.6 sessions) vs 49 outside (mean 8.8); book -4.30% a year in vs -6.57% out",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "zero_rates",
+    "link": "failure:zero_rates",
+    "implication": "At zero rates the 2-year is pinned: ZT's weight near zero in the state",
+    "refuted_if": "it sizes the failure; a power warning if most training sessions are in it",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_training_sessions": 0.6,
+      "a_mean": {
+        "in": -2.4406907570548215,
+        "out": -1.3522937968202582
+      },
+      "a_sd": {
+        "in": 0.9079573978614314,
+        "out": 0.18125987290956017
+      },
+      "book": {
+        "in": {
+          "sessions": 1285,
+          "sum_pct": -24.399519852442157,
+          "mean_year_pct": -4.784964204525622,
+          "max_drawdown_pct": -23.429647253523456
+        },
+        "out": {
+          "sessions": 1068,
+          "sum_pct": -28.30233674565261,
+          "mean_year_pct": -6.678079456839381,
+          "max_drawdown_pct": -28.19407920480417
+        }
+      },
+      "power_warning": true
+    },
+    "note": "60% of training sessions in zero_rates; ZT weight a -2.44 in vs -1.35 out; book -4.78% a year in vs -6.68% out; power warning: most training sessions are in the state",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "ctd_steps",
+    "link": "failure:not measurable (cheapest-to-deliver switches)",
+    "implication": "A delivery switch changes a contract's sensitivity in a step: larger steps of a, b around rolls",
+    "refuted_if": "descriptive; it only shows what can be seen of the unmeasurable condition",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "roll_sessions": 72,
+      "abs_step_a": {
+        "near_roll": 0.008140138706655933,
+        "rest": 0.008635777703667417
+      },
+      "abs_step_b": {
+        "near_roll": 0.0009433390719382051,
+        "rest": 0.001026960817087407
+      },
+      "abs_step_vol63_ZT_bp": {
+        "near_roll": 1.3529518958642772,
+        "rest": 1.3403469271633774
+      },
+      "abs_step_vol63_ZF_bp": {
+        "near_roll": 3.6198728094318415,
+        "rest": 3.616775044582468
+      },
+      "abs_step_vol63_ZN_bp": {
+        "near_roll": 5.431674678201431,
+        "rest": 5.650028808462506
+      }
+    },
+    "note": "mean |daily step| of a 0.0081 within 5 sessions of a roll vs 0.0086 elsewhere; of b 0.0009 vs 0.0010 (72 roll sessions)",
+    "error": null,
+    "seconds": 0.0
+  }
+]
