@@ -176,6 +176,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [103](#idea-103) | `risk` | **duration-trend-as-insurance-against-persistent-bond-bears** | 3 | 3 | 5 | **11** |
 | [105](#idea-105) | `signal` | **commodity-sleeve-trend-plus-carry-instead-of-long-only** | 4 | 3 | 4 | **11** |
 | [108](#idea-108) | `signal` | **hedgers-and-vix-etps-pay-the-roll-short-the-front-vix-future** | 4 | 3 | 4 | **11** |
+| [109](#idea-109) | `signal` | **maturity-clienteles-bend-the-belly-fade-the-treasury-futures-butterfly** | 4 | 3 | 4 | **11** |
 | [101](#idea-101) | `signal` | **duration-direction-long-or-short-trend-and-policy-path** | 3 | 3 | 4 | **10** |
 | [104](#idea-104) | `risk` | **duration-insurance-only-in-the-inflation-state** | 3 | 3 | 4 | **10** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
@@ -1912,7 +1913,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *inspired by:* 来源：研究计划 （补记）
 *applies to:* Any government curve traded as a ladder of duration buckets — the US Treasury ETFs SHY/IEI/IEF/TLT/ZROZ here; Bund, Gilt and JGB futures by tenor; the same arithmetic on swap curves.
 <!-- edges -->
-*related:* [IDEA-001](#idea-001) decides whether duration is paid as a hedge or as a premium · [IDEA-007](#idea-007) the premium it makes visible · [IDEA-050](#idea-050) the expected-path half of the same yield · [IDEA-053](#idea-053) the same carry logic on commodity curves · [IDEA-060](#idea-060) the same carry read used as a gate on a commodity sleeve · [IDEA-063](#idea-063) the other Treasury-sleeve premium (TIPS liquidity) · [IDEA-067](#idea-067) carry ranked across futures classes, with the ten-year note in it · [IDEA-083](#idea-083) the yield of the same Treasury funds as carry, ranked inside a rates class of nine beside four other classes, with its expected effect in rates set to zero from this card's cross-sectional fail · [IDEA-096](#idea-096) its premia as separate modules for an allocator · [IDEA-097](#idea-097) the DV01-neutral slope trade that would replace this duration, with slope carry as its carry leg · [IDEA-098](#idea-098) carry across countries, duration hedged out · [IDEA-101](#idea-101) the long side of this card earns this carry; IDEA-101 adds a short side
+*related:* [IDEA-001](#idea-001) decides whether duration is paid as a hedge or as a premium · [IDEA-007](#idea-007) the premium it makes visible · [IDEA-050](#idea-050) the expected-path half of the same yield · [IDEA-053](#idea-053) the same carry logic on commodity curves · [IDEA-060](#idea-060) the same carry read used as a gate on a commodity sleeve · [IDEA-063](#idea-063) the other Treasury-sleeve premium (TIPS liquidity) · [IDEA-067](#idea-067) carry ranked across futures classes, with the ten-year note in it · [IDEA-083](#idea-083) the yield of the same Treasury funds as carry, ranked inside a rates class of nine beside four other classes, with its expected effect in rates set to zero from this card's cross-sectional fail · [IDEA-096](#idea-096) its premia as separate modules for an allocator · [IDEA-097](#idea-097) the DV01-neutral slope trade that would replace this duration, with slope carry as its carry leg · [IDEA-098](#idea-098) carry across countries, duration hedged out · [IDEA-101](#idea-101) the long side of this card earns this carry; IDEA-101 adds a short side · [IDEA-109](#idea-109) the Treasury futures butterfly, neutral to the level this card holds
 *literature:* [koijen_carry_2018](../papers/paper_notes_koijen_carry_2018.md) · [campbell_shiller_1988](../papers/paper_notes_campbell_shiller_1988.md) · [cochrane_piazzesi_2005](../papers/paper_notes_cochrane_piazzesi_2005.md)
 *study:* [2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md) · [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
 *platform:* [yield_curve proposal](../../alpha_research/research/strategies/yield_curve_2026-03-13_rejected/proposal.md)
@@ -3706,7 +3707,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 *inspired by:* M-061 · 来源：负责人的方向、平台研究
 *applies to:* the 2s10s slope of the US Treasury curve, held DV01-neutral: CME ZT against ZN from 2010-06, and before that a constant-maturity steepener built from FRED yields; the ETF form (SHY against IEF) as a check. Role in the base book: the replacement for the duration module (G141's TERM, about 45% of the candidate's risk).
 <!-- edges -->
-*related:* [IDEA-049](#idea-049) the duration it would replace, and the slope carry that is this trade's carry leg · [IDEA-050](#idea-050) the same easing-cycle forecast error read as a duration signal on the ZQ strip; recorded FAIL · [IDEA-096](#idea-096) the base book's TERM module this card would take the place of · [IDEA-098](#idea-098) the same trade's carry and trend read across countries · [IDEA-001](#idea-001) the stock-bond correlation that made outright duration a hedge, and stopped in 2022 · [IDEA-099](#idea-099) the refined hypothesis after this card closed: the steepener held only in the easing state · [IDEA-101](#idea-101) duration direction, long or short, the other answer to rising rates
+*related:* [IDEA-049](#idea-049) the duration it would replace, and the slope carry that is this trade's carry leg · [IDEA-050](#idea-050) the same easing-cycle forecast error read as a duration signal on the ZQ strip; recorded FAIL · [IDEA-096](#idea-096) the base book's TERM module this card would take the place of · [IDEA-098](#idea-098) the same trade's carry and trend read across countries · [IDEA-001](#idea-001) the stock-bond correlation that made outright duration a hedge, and stopped in 2022 · [IDEA-099](#idea-099) the refined hypothesis after this card closed: the steepener held only in the easing state · [IDEA-101](#idea-101) duration direction, long or short, the other answer to rising rates · [IDEA-109](#idea-109) the curvature of the same curve, with level and slope hedged out (2026-12-21)
 *card:* tradable via `futures` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* at each month-end, the 2s10s slope's change over the past 6 months (FRED DGS10 − DGS2, point in time) → its sign → hold a DV01-neutral steepener (long ZT, short ZN, each leg sized to the same DV01) after a steepening, the flattener after a flattening, scaled to 10% volatility on trailing 63-session returns, one-month hold; read against always holding the steepener and against the sign of the slope carry
 *sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only · goal G147
@@ -3943,7 +3944,7 @@ The checker was extended in the same pass to close that blind spot.
 
 The 3-month leg's DV01 is small, so the position is short 10-year DV01 hedged by a large notional of front-end rate futures. Role: a candidate to stand in for part of the base book's duration module ([IDEA-096](#idea-096) TERM).
 <!-- edges -->
-*related:* [IDEA-097](#idea-097) the parent, closed: same steepener timed by 6-month slope momentum, whose trend link failed · [IDEA-050](#idea-050) the same easing-cycle forecast error read on the ZQ strip as a duration signal; recorded FAIL · [IDEA-096](#idea-096) the TERM module this could partly replace · [IDEA-104](#idea-104) left an untested lead there: duration insurance switched on by rising policy rates or inflation. Like this card's easing state, it needs "when does the state start" fixed before any data
+*related:* [IDEA-097](#idea-097) the parent, closed: same steepener timed by 6-month slope momentum, whose trend link failed · [IDEA-050](#idea-050) the same easing-cycle forecast error read on the ZQ strip as a duration signal; recorded FAIL · [IDEA-096](#idea-096) the TERM module this could partly replace · [IDEA-104](#idea-104) left an untested lead there: duration insurance switched on by rising policy rates or inflation. Like this card's easing state, it needs "when does the state start" fixed before any data · [IDEA-109](#idea-109) the 2s5s10s fly that hedges this card's slope out
 *card:* tradable via `futures` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* at each month-end, the easing state = the fed funds rate (FRED DFF, point in time) 126 sessions earlier minus today > 0.75 points → if on, hold a DV01-neutral steepener (long the 3-month leg, short the 10-year, each leg sized to the same DV01) scaled to 10% volatility on trailing 63-session returns, one-month hold; if off, flat → read against always holding the 3m10y steepener, against IDEA-097's 2s10s form in the same state, and against outright short 10-year duration of the same volatility (the level part)
 *sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only · derived after results, counted in family `rates_curve` (7 specs so far, IDEA-097's looks P7-1 to P7-3 included)
@@ -4503,3 +4504,61 @@ Not cited: a paper showing that the daily ETP roll moves VX prices (searched for
 - the implication table;
 - the size of the failure on 2018-02-05 and in 2020-02/03, read at a weight fixed before any data, the one at which a one-session doubling of the front future costs 10% of the book;
 - at most three counted looks on the training period to 2021-12-31.
+
+<a id="idea-109"></a>
+### IDEA-109 · maturity-clienteles-bend-the-belly-fade-the-treasury-futures-butterfly
+
+`signal` · **status: unvalidated** · **11/15**
+*source:* the G222 idea harvest, part A (researcher bond-state), candidate A-03, from the hypotheses MR-1 and PCA-2 of the FIRV book study (`knowledge/books/2026-03-26_fixed_income_relative_value_analysis_2e/study_hypotheses.md`) and its findings log of 2026-03-27. The lead judged it well justified on logic on 2026-12-21 (G225 batch, goal G228; DX165). Written by researcher session rf-team-g160-bond-state on 2026-12-21, before any return of the ZT, ZF or ZN futures was read for this card.
+*inspired by:* [IDEA-097](#idea-097) · 来源：书 · 论文 · 研究计划
+*applies to:* a standalone sleeve of Treasury futures (ZT, ZF, ZN), neutral to the level and the slope of the curve: near zero beta to the base book's duration.
+<!-- edges -->
+*related:* [IDEA-097](#idea-097) the slope of the same curve traded by momentum, closed; this card hedges the slope out and trades the curvature against its own recent level · [IDEA-099](#idea-099) the easing-state steepener: the slope as a position, here a factor removed · [IDEA-049](#idea-049) duration carry, the level this card neutralises
+*card:* tradable via `futures` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
+*sketch:* each session, the 2s5s10s fly on futures: long ZF, short ZT and ZN in the amounts that make its trailing 252-session loading on the level and the slope zero: the first two principal components of the three futures' own daily returns (weights known at $t-1$; FRED yields only as a check, since they arrive a day late); its cumulative hedged return $P_t$ is scored $z_t$ against its trailing 252-session mean and standard deviation; position $-\text{clip}(z_{t-1}, -2, 2)/2$ of a fixed risk unit, applied to the next settle-to-settle return (fade a rich or cheap belly). One construction, fixed here, not searched.
+*eda:* 2026-12-21 (researcher bond-state, plan G228) · plan committed and pushed before any data run (DX42) · not run yet · [EDA folder](../studies/2026-12-21_eda_treasury-butterfly/) · [plan](../studies/2026-12-21_eda_treasury-butterfly/eda_plan.md)
+*triage:* 2026-12-21 (researcher bond-state, goal G228) · **carded; EDA plan committed before any data run** · blocked by: none for research; **a live futures feed for any live use** (below) · **Not a repeat:** no VERDICT covers curve curvature; the closed rates cards trade the level (IDEA-049 duration carry, IDEA-050 the policy path, IDEA-005 issuance mix across ETFs) or the slope (IDEA-097 steepener momentum, IDEA-099 easing steepener), and this one hedges both out and trades what is left; the signal ledger has no butterfly row (family `rates_curve` holds 7 rows: IDEA-005, IDEA-049 twice, IDEA-050, and IDEA-097's three looks). Same family `rates_curve`, so its looks are BH-counted with those rows
+
+**Data and live source.**
+- ZT and ZF: `databento/futures_chain/cme_ext/1d`. ZN: `databento/futures_chain/cme/1d`. Both signed off WARN, 2010-06 to 2026-10-23.
+- Daily Treasury yields DGS2, DGS5, DGS10 from FRED, as a check of the futures fly against the cash curve; signed off.
+- Treasury auctions: `official/auctions/us_treasury/native`, signed off WARN.
+- pysystemtrade US2, US5, US10: `pysystemtrade/futures_chain/pst/native`, signed off WARN. Weekly and monthly returns only, to 2010-05-31 (SIGNOFF_LIMITS SL-001); read from 1993-01 (RES-001 reserves Treasury yields to 1992).
+- **Live: frozen.** The CME chains end 2026-10-23 and there is no futures feed (DX150). Research may go ahead. **The card cannot go live without a feed** (an owner decision: bought data or the broker's API). FRED yields are live.
+- Futures are research-only before Phase 6 (DX40). A spec declares `universe_rules: 2` (DX163).
+
+**Statement.** Investors who must hold a particular maturity push one point of the Treasury curve rich or cheap against its neighbours: index extensions, long-liability buyers, the Treasury's issuance by tenor and the Fed's purchases by bucket. Arbitrage capital pulls it back, slowly and with limited balance sheet. A 2s5s10s butterfly on futures, neutral to the curve's level and slope, faded against its own recent level, collects that return to normal. It carries close to no beta to stocks or duration.
+
+**Thesis.**
+- *Economic rationale:* maturity clienteles (index funds extending duration, liability-driven buyers of the long end, the Treasury's changing issuance by tenor, the Fed buying by maturity bucket, futures delivery demand) trade a tenor for reasons unrelated to its value, and the arbitrageurs who absorb that demand are risk-averse and balance-sheet-limited, so the demand moves prices and the dislocation decays only as their capital allows (Vayanos & Vila 2021; Greenwood & Vayanos 2014).
+- *What it earns:* **both** — a mispricing (the belly is over- or under-priced against the wings by clientele demand, and arbitrage is slow because of the leverage and balance sheet it needs) and a premium for lending balance sheet: the fly loses when arbitrage capital is scarce, when the noise in the curve rises (Hu, Pan & Wang 2013).
+- *When it fails:*
+  - de-leveraging, when relative-value funds unwind and dislocations widen before they close (2020-03) · proxy `vol_spike`
+  - a policy turn, when the front end reprices on its own and the curve's shape moves for a reason that persists · proxy `hiking_cycle`
+  - a policy turn toward easing · proxy `rates_falling`
+  - the Fed buying one maturity bucket for months, which keeps a dislocation in place · proxy `qe_expanding`
+  - rates at zero, when the 2-year is pinned and the slope hedge loses its meaning · proxy `zero_rates`
+  - cheapest-to-deliver switches, which change a contract's rate sensitivity in a step · not measurable: the cheapest-to-deliver bond is not in the lake (P1 shows the steps in the measured sensitivity at the quarterly rolls)
+
+**Mechanism — who pays, why it persists.** The payer is a clientele that must hold one maturity and trades it for its own reasons. The constraint is the arbitrageur's: curvature moves little, so the trade needs leverage, balance sheet and patience. Those are scarce exactly when the dislocations are largest. Hu, Pan & Wang show the curve's pricing noise rises in liquidity crises because arbitrage capital withdraws. Duarte, Longstaff & Yu find the swap-curve form earned significant alpha after bond and equity factors, with **positively** skewed returns. That differs from what the harvest note assumed (a steamroller tail), and the EDA checks it on futures. Three things could eat a thin edge on futures at our size: the roll each quarter, cheapest-to-deliver noise, and the costs of three legs.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **4/5** | A named class of payers and a model of the constraint, with published returns on the swap curve. The payers are diffuse: no single forced seller. |
+| Durability | **3/5** | Clienteles and balance-sheet limits persist; post-2008 bank rules made balance sheet dearer, so the edge could be larger, or crowded by funds. |
+| Testability | **4/5** | Signed-off daily futures 2010-06 to 2021-12 for training; a weekly earlier sample 1993 to 2010-05 (pysystemtrade, within SL-001). The half-life of about a month gives many episodes. |
+
+**Evidence so far (each checked against the paper, 2026-12-21; what was read is stated).**
+| Source | What it says | What was read |
+|---|---|---|
+| Duarte, Longstaff & Yu, "Risk and Return in Fixed-Income Arbitrage: Nickels in Front of a Steamroller?", *Review of Financial Studies* 20(3), 2007, 769–811 | Yield curve arbitrage (section 3): a two-factor affine model fitted each month to the 1- and 10-year swap rates; when the 2-, 3-, 5- or 7-year swap is 5 or 10 bp off the curve, a butterfly neutral to both factors, held 12 months or until it converges. At 10% volatility it earns 0.4 to 0.6% a month, Sharpe 0.52 to 0.76, positively skewed, with significant alpha after bond and equity factors. Swap curve, monthly, not Treasury futures | the 2005 working paper: abstract, introduction, section 3 |
+| Vayanos & Vila, "A Preferred-Habitat Model of the Term Structure of Interest Rates", *Econometrica* 89(1), 2021, 77–112 | Maturity clienteles meet risk-averse arbitrageurs, so demand shocks move the term structure within no-arbitrage limits | abstract as shown in search results |
+| Greenwood & Vayanos, "Bond Supply and Excess Bond Returns", *Review of Financial Studies* 27(3), 2014, 663–713 | The maturity-weighted supply of Treasuries predicts yields and returns, more at long maturities and after arbitrageurs have lost money | abstract as shown in search results |
+| Hu, Pan & Wang, "Noise as Information for Illiquidity", *Journal of Finance* 68(6), 2013, 2341–2382 | The pricing errors of Treasuries against a smooth fitted curve rise in liquidity crises, when arbitrage capital withdraws | abstract and the NBER summary, as shown in search results |
+| FIRV book study (our notes, 2026-03-27) | The cash 2s5s10s fly on DGS2/5/10 fits a mean-reverting process with a half-life of about 28 trading days | our notebook on 2024-02 to 2026-02 only: descriptive, and it reads past the 2025-09-30 cutoff (disclosed in the plan) |
+
+**Before any run (the plan, committed with this card).** The EDA plan fixes:
+- the weights, the score, the costs;
+- the implication table;
+- the episodes in which the fly should lose;
+- at most three counted looks: daily CME futures on the training period to 2021-12-31, and the weekly pysystemtrade sample 1993 to 2010-05, which no one has read for this question.
