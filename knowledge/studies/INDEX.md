@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve](2026-12-21_eda_insider-market-tilt/) | 2026-12-21 | active | 2025-09-30 | [eda_plan.md](2026-12-21_eda_insider-market-tilt/eda_plan.md) | [IDEA-112](../reports/IDEAS.md#idea-112) |
+| [EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve](2026-12-21_eda_insider-market-tilt/) | 2026-12-21 | complete | 2025-09-30 | [insider_market_tilt_eda.html](2026-12-21_eda_insider-market-tilt/insider_market_tilt_eda.html) | [IDEA-112](../reports/IDEAS.md#idea-112) |
 | [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
 | [EDA: IDEA-109, the Treasury futures 2s5s10s butterfly, neutral to the curve's level and slope](2026-12-21_eda_treasury-butterfly/) | 2026-12-21 | complete | 2025-09-30 | [treasury_butterfly_eda.html](2026-12-21_eda_treasury-butterfly/treasury_butterfly_eda.html) | [IDEA-109](../reports/IDEAS.md#idea-109) |
 | [EDA: IDEA-108, the VIX-futures term premium against the same-beta ES hold](2026-12-21_eda_vix-term-premium/) | 2026-12-21 | complete | 2025-09-30 | [vix_term_premium_eda.html](2026-12-21_eda_vix-term-premium/vix_term_premium_eda.html) | [IDEA-108](../reports/IDEAS.md#idea-108) |
@@ -89,11 +89,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve
 
-`2026-12-21_eda_insider-market-tilt` · active · data to 2025-09-30
+`2026-12-21_eda_insider-market-tilt` · complete · data to 2025-09-30
 
 - **Question**: When officers and directors across the market buy more broadly than over their last 36 months, does the market return more over the next quarter, and does a sleeve tilted that way beat the constant hold up to 2021-12-31?
-- **Verdict**: —
-- **Next step**: plan committed 2026-12-21 before any data run (G229); then the checks, two counted looks on the training period, and the one Chinese HTML page
+- **Verdict**: narrow recommended by the plan's rule (lead decision pending): insiders do buy broadly after falls (Spearman -0.68) and the score is not only price (-0.53), but P7-1 t 1.35 and P7-2 +0.13% a month net, t 1.04; three months give 95% of the training gain, two in the 2020 crash and rebound
+- **Next step**: lead decides narrow or close (DX54). The narrowing is a buy-side-only tilt (m = 1 + max(s,0)/4), a new card in family value derived after results, testable only on the unseen months (returns from 2022-01). No market return after 2021-12-31 was read
 
 | Input | From | Check |
 |---|---|---|

@@ -1832,3 +1832,25 @@
   prs: []
   status: benchmark
   first_seen: 2026-12-21
+
+- id: M-195
+  name: IDEA-112 内部人买入广度倾斜：SPY 仓位 1+s/4（0.5 到 1.5），每月调整，扣 1 倍成本
+  kind: candidate
+  parent: null
+  change: 全市场高管和董事公开市场买入的公司占比，按过去 36 个月做 z 分数并截在 ±2，月末定仓位，跳过一个交易日持有到下个月末
+  card: IDEA-112
+  studies: [knowledge/studies/2026-12-21_eda_insider-market-tilt]
+  prs: []
+  status: tested
+  first_seen: 2026-12-21
+
+- id: M-196
+  name: IDEA-112 的对照：一直持有 SPY（仓位 1，不倾斜）
+  kind: benchmark
+  parent: M-195
+  change: 仓位固定为 1，不看内部人买入：用来看倾斜有没有加东西
+  card: IDEA-112
+  studies: [knowledge/studies/2026-12-21_eda_insider-market-tilt]
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-21
