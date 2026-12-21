@@ -99,8 +99,8 @@ usual install folders with Anaconda first. It is used by `bin/start.sh` (and so 
 `scripts/start_with_flex_token.sh` and `scripts/setup_pa_scheduler.sh`. The Makefile, `scripts/research.sh` and the pre-commit local hooks
 use whatever `python` the shell has.
 
-In the jobs clone (`docs/guides/earnings_watch.md`), `scripts/jobs_checkout.sh` sets `IBKR_CONDA` to miniforge unless it is
-already set, so a job there starts on the new env.
+In the jobs clone (`docs/guides/earnings_watch.md`; it runs the earnings watch and, since G221, the events + news job),
+`scripts/jobs_checkout.sh` sets `IBKR_CONDA` to miniforge unless it is already set, so a job there starts on the new env.
 
 ## Switch checklist (owner decides; not done by merging)
 
@@ -111,7 +111,7 @@ jobs finish. Back up every file before editing it (`cp <file> <file>.pre-switch`
 |---|---|---|---|---|
 | 1 | `conda init` block in `~/.zshrc` and `~/.bash_profile` | `~/miniforge3/bin/conda init zsh bash` after the backups | new terminal: `conda info --base` shows Miniforge; `conda activate ibkr-analytics` then `python -c "import platform; print(platform.machine())"` prints `arm64` | restore both backups, open a new terminal |
 | 2 | `bin/IBKR Analytics.app` / `.command` | nothing to edit: they run `bin/start.sh` in a Terminal shell, which follows step 1 | start it; the log shows no conda warning and the dashboard on :8050 loads | step 1 |
-| 3 | launchd `com.pa-investment.events-news` (daily 08:15, main checkout) | from the main checkout: `IBKR_CONDA="$HOME/miniforge3/bin/conda" bash scripts/setup_events_news.sh` | `plutil -p ~/Library/LaunchAgents/com.pa-investment.events-news.plist` shows `IBKR_CONDA`; next morning `logs/events_news.log` is clean | from the main checkout, without the variable: `bash scripts/setup_events_news.sh` |
+| 3 | launchd `com.pa-investment.events-news` (daily 08:15; since G221 it runs from the jobs checkout, like the earnings watch) | **Done by G221 as code:** the runner calls `jobs_env`, which sets Miniforge for a run in the jobs checkout, so no `IBKR_CONDA` is put in the plist. After the merge: `bash scripts/setup_earnings_watch.sh update`, then `bash "$HOME/PA Investment/Invest_strategy_jobs/scripts/setup_events_news.sh"` (it replaces the old plist, which pointed at the main checkout) | `launchctl list \| grep events-news`; the plist's runner path is in the jobs checkout; next 08:15 `logs/events_news.log` in the jobs checkout starts with `== ... commit ... in ...` and ends `== exit 0`, and `data_lake/_tracker_spool/events_news.jsonl` grows | `bash scripts/setup_events_news.sh remove`, then put the old plist back from the backup (it runs from the main checkout) |
 | 4 | launchd `com.ibkr.pa_automation` (not loaded today) | only if it is ever installed: `bash scripts/setup_pa_scheduler.sh` writes the shell's conda into the plist | read the installed plist | `launchctl unload` it |
 | 5 | Claude scheduled tasks and prompts that name the old interpreter: `~/.claude/scheduled-tasks/{research-lead,research-autopilot,weekly-research-review}/SKILL.md`, `~/.claude/research-lead/reviewer/PROMPT.md`, `~/.claude/pm-assistant/pm_waiting.py`; `~/.claude/settings.json` names the env | replace the Anaconda interpreter path with the Miniforge one | `grep -n "opt/anaconda3"` on those files returns nothing; run one read-only command each uses | restore the backups |
 | 6 | Pre-commit hook of the main checkout (`.git/hooks/pre-commit`, `INSTALL_PYTHON`) | in the new env, in the main checkout: `pre-commit install` | the file names the Miniforge python; commit a trivial change on a branch | in the old env: `pre-commit install` |

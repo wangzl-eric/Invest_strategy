@@ -428,12 +428,16 @@ class TestJob:
 
 
 LABEL = "com.pa-investment.earnings-watch"
+EVENTS_LABEL = "com.pa-investment.events-news"
 JOB_FILES = [
     "scripts/jobs_checkout.sh",
     "scripts/conda_env.sh",
     "scripts/run_earnings_watch.sh",
     "scripts/setup_earnings_watch.sh",
     f"scripts/launchd/{LABEL}.plist.template",
+    "scripts/run_events_news.sh",
+    "scripts/setup_events_news.sh",
+    f"scripts/launchd/{EVENTS_LABEL}.plist.template",
 ]
 
 
@@ -594,3 +598,55 @@ class TestJobsCheckout:
         (installed.main / "data_lake").rmdir()
         done = installed.bash(installed.jobs, "run_earnings_watch.sh")
         assert done.returncode == 1 and "no data lake" in done.stderr
+
+
+class TestEventsNewsJob:
+    """G221: the events + news job runs from the same jobs checkout, with the same installer pieces."""
+
+    def events(self, home, checkout, *args):
+        return home.bash(checkout, "setup_events_news.sh", *args)
+
+    def test_installs_from_the_jobs_checkout_only(self, home):
+        done = self.events(home, home.main)
+        assert done.returncode == 1 and "Not installed from here" in done.stderr
+        assert "setup_events_news.sh" in done.stderr
+        done = self.events(home, home.jobs)
+        assert done.returncode == 0, done.stderr
+        plist_path = home.root / "Library" / "LaunchAgents" / f"{EVENTS_LABEL}.plist"
+        plist = plistlib.loads(plist_path.read_bytes())
+        assert plist["StartCalendarInterval"] == {"Hour": 8, "Minute": 15}
+        runner = Path(plist["ProgramArguments"][1])
+        assert runner == home.jobs / "scripts" / "run_events_news.sh"
+        assert runner.exists() and Path(plist["StandardOutPath"]).parent.is_dir()
+        assert f"launchctl load {plist_path}" in home.calls.read_text()
+
+    def test_update_and_remove_work_from_anywhere(self, home):
+        assert self.events(home, home.main).returncode == 1
+        assert self.events(home, home.jobs).returncode == 0
+        home.commit(home.origin, "second")
+        done = self.events(home, home.main, "update")
+        assert done.returncode == 0, done.stderr
+        assert (home.jobs / "note.txt").read_text() == "second"
+        assert self.events(home, home.main, "remove").returncode == 0
+        assert not (
+            home.root / "Library" / "LaunchAgents" / f"{EVENTS_LABEL}.plist"
+        ).exists()
+        assert home.jobs.exists()
+
+    def test_the_run_uses_the_shared_lake_and_its_own_spool(self, home):
+        assert self.events(home, home.main).returncode == 1  # creates the clone
+        done = home.bash(home.jobs, "run_events_news.sh")
+        assert done.returncode == 0, done.stderr
+        commit = home.git(home.jobs, "rev-parse", "--short=12", "HEAD")
+        assert f"commit {commit}" in done.stdout and "== exit 0" in done.stdout
+        where = f"{home.main}|{home.main / 'data_lake'}/{tracker.SPOOL_DIR}/events_news.jsonl|"
+        first, second = home.calls.read_text().splitlines()
+        assert first == where + "-m alpha_research.quant_data.pipelines.ingest_events"
+        assert second == where + "--catch-up 7"
+
+    def test_a_run_elsewhere_keeps_the_ledger(self, home):
+        done = home.bash(home.main, "run_events_news.sh")
+        assert done.returncode == 0, done.stderr
+        assert all(
+            line.startswith("||") for line in home.calls.read_text().splitlines()
+        )
