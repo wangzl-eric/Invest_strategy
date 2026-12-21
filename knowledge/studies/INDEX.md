@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve](2026-12-21_eda_insider-market-tilt/) | 2026-12-21 | active | 2025-09-30 | [eda_plan.md](2026-12-21_eda_insider-market-tilt/eda_plan.md) | [IDEA-112](../reports/IDEAS.md#idea-112) |
 | [EDA: IDEA-113, hold the S&P 500 only overnight, from the close to the next open](2026-12-21_eda_overnight-sp/) | 2026-12-21 | complete | 2025-09-30 | [overnight_sp_eda.html](2026-12-21_eda_overnight-sp/overnight_sp_eda.html) | [IDEA-113](../reports/IDEAS.md#idea-113) |
 | [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
 | [EDA: IDEA-109, the Treasury futures 2s5s10s butterfly, neutral to the curve's level and slope](2026-12-21_eda_treasury-butterfly/) | 2026-12-21 | complete | 2025-09-30 | [treasury_butterfly_eda.html](2026-12-21_eda_treasury-butterfly/treasury_butterfly_eda.html) | [IDEA-109](../reports/IDEAS.md#idea-109) |
@@ -86,6 +87,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve
+
+`2026-12-21_eda_insider-market-tilt` · active · data to 2025-09-30
+
+- **Question**: When officers and directors across the market buy more broadly than over their last 36 months, does the market return more over the next quarter, and does a sleeve tilted that way beat the constant hold up to 2021-12-31?
+- **Verdict**: —
+- **Next step**: plan committed 2026-12-21 before any data run (G229); then the checks, two counted looks on the training period, and the one Chinese HTML page
+
+| Input | From | Check |
+|---|---|---|
+| SEC insider transactions data sets (Form 4 originals, Table I) | lake `official/positions/sec_insider/native` | signed-off |
+| SPY and the equity sleeve ETFs (total return) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED cash rate and regime-proxy inputs | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: IDEA-113, hold the S&P 500 only overnight, from the close to the next open
 

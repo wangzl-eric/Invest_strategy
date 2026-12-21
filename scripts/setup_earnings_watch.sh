@@ -13,21 +13,6 @@ source "$REPO/scripts/jobs_checkout.sh"
 LABEL="com.pa-investment.earnings-watch"
 TARGET="$HOME/Library/LaunchAgents/$LABEL.plist"
 
-stop() { echo "$1" >&2; exit 1; }
-
-# On main, nothing tracked edited, and no commit of its own: the state in which a fast-forward always works.
-check_clean() {
-    [ "$(git -C "$JOBS_CHECKOUT" symbolic-ref --short -q HEAD)" = "main" ] ||
-        stop "$JOBS_CHECKOUT is not on main."
-    [ -z "$(git -C "$JOBS_CHECKOUT" status --porcelain --untracked-files=no)" ] ||
-        stop "Tracked files were changed in $JOBS_CHECKOUT; nothing may edit them there."
-    git -C "$JOBS_CHECKOUT" fetch --quiet origin main
-    git -C "$JOBS_CHECKOUT" merge-base --is-ancestor HEAD origin/main ||
-        stop "$JOBS_CHECKOUT has commits that origin/main does not have."
-}
-
-plist() { sed "s|__REPO__|$JOBS_CHECKOUT|g" "$JOBS_CHECKOUT/scripts/launchd/$LABEL.plist.template"; }
-
 case "${1:-install}" in
 remove)
     launchctl unload "$TARGET" 2>/dev/null || true
@@ -35,24 +20,10 @@ remove)
     echo "Removed $LABEL"
     ;;
 update)
-    [ -d "$JOBS_CHECKOUT/.git" ] || stop "No jobs checkout at $JOBS_CHECKOUT."
-    check_clean
-    before="$(git -C "$JOBS_CHECKOUT" rev-parse --short=12 HEAD)"
-    git -C "$JOBS_CHECKOUT" merge --quiet --ff-only origin/main
-    echo "Jobs checkout: $before -> $(git -C "$JOBS_CHECKOUT" rev-parse --short=12 HEAD)"
-    if [ -f "$TARGET" ] && [ "$(plist)" != "$(cat "$TARGET")" ]; then
-        echo "The schedule changed. Install it again: bash \"$JOBS_CHECKOUT/scripts/setup_earnings_watch.sh\""
-    fi
+    jobs_update setup_earnings_watch.sh
     ;;
 install)
-    if ! is_jobs_checkout "$REPO"; then
-        if [ ! -e "$JOBS_CHECKOUT" ]; then
-            git clone --quiet --branch main "$(git -C "$REPO" remote get-url origin)" "$JOBS_CHECKOUT"
-            echo "Created the jobs checkout: $JOBS_CHECKOUT"
-        fi
-        stop "Not installed from here: the job runs from the jobs checkout only. Run
-  bash \"$JOBS_CHECKOUT/scripts/setup_earnings_watch.sh\""
-    fi
+    jobs_require_checkout "$REPO" setup_earnings_watch.sh
     check_clean
     jobs_env "$REPO" earnings_watch
     [ -x "$IBKR_CONDA" ] || stop "No conda at $IBKR_CONDA."
