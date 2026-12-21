@@ -12,6 +12,7 @@ python -m alpha_research.quant_data.pipelines.ingest_earnings_estimates      # s
 python -m alpha_research.quant_data.verify_earnings_estimates [--day D]      # check a stored day, default the latest
 bash scripts/run_earnings_watch.sh                                           # both, as the scheduled job runs them
 bash scripts/setup_earnings_watch.sh [update|remove]                         # the schedule, and the checkout it runs from
+bash scripts/setup_events_news.sh [update|remove]                            # the second job of that checkout (G221, below)
 python -m alpha_research.quant_data.tracker fold                             # job events from the spool into the ledger
 ```
 
@@ -109,3 +110,35 @@ About once a week, in a work branch:
 The daily check warns (`ledger_spool`) when an event has waited more than 7 days.
 
 A run anywhere else (a work branch, by hand) does not set the variable and writes to that checkout's ledger as usual.
+
+## The second job in this checkout: events + news (G221), and a third thing: the home page (G223)
+
+Since G221 (2026-12-21, owner "补进并挪走") the jobs clone runs two daily jobs. The events + news job
+(`com.pa-investment.events-news`, 08:15 local: `ingest_events`, then `archive_news --catch-up 7`) used to run from the
+main checkout, and every run appended its ingest events to that checkout's `docs/data/ledger.jsonl`, which nobody
+committed: 80 events from 2026-11-18 to 2026-12-21 sat there until G221 put them into `main`.
+
+| | Earnings watch | Events + news |
+|---|---|---|
+| Runner | `scripts/run_earnings_watch.sh` | `scripts/run_events_news.sh` |
+| Installer | `scripts/setup_earnings_watch.sh` | `scripts/setup_events_news.sh` |
+| Time | 08:30 local | 08:15 local |
+| Spool | `<lake>/_tracker_spool/earnings_watch.jsonl` | `<lake>/_tracker_spool/events_news.jsonl` |
+| Log | `logs/earnings_watch.log` in the clone | `logs/events_news.log` in the clone |
+
+Both installers use the same pieces (`scripts/jobs_checkout.sh`: the clean check, the fast-forward, the plist, the
+"create the clone and stop" rule). Both follow the rules above: install only from the clone, `update` by hand after a
+merge that touches a job (either `update` command fast-forwards the one clone; each says if its own schedule changed),
+`remove` keeps the clone and the data. The weekly `tracker fold` takes every file in the spool folder, so both jobs'
+events come in with one command. A run of `run_events_news.sh` anywhere else (a work branch, by hand) writes to that
+checkout's ledger as usual.
+
+```bash
+bash scripts/setup_events_news.sh [update|remove]     # or install, from "$HOME/PA Investment/Invest_strategy_jobs"
+```
+
+**G223: the research home page server is the third agent of this clone.** `com.pa-investment.research-home` is not a
+daily job: it is always on (`RunAtLoad`, `KeepAlive`), runs `scripts/run_research_home.sh` and writes no ledger event, so
+it has no spool to fold. Installer: `scripts/setup_research_home.sh [update|remove]`, the same shape as the two above.
+Its `update` fast-forwards the one clone too, and tells you to restart the server (`launchctl kickstart -k
+gui/$(id -u)/com.pa-investment.research-home`). Guide: `docs/guides/research_home_page.md`.
