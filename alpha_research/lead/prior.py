@@ -258,6 +258,7 @@ class SpecInfo:
     covered: bool  # the tables cover this test
     why_not_covered: str = ""
     gate_rules: int = 1  # the screen rule set a signal.yaml declares; 1 for a condition
+    universe_rules: int = 1  # the universe version the spec declares (G184)
 
     @property
     def test(self) -> str:
@@ -316,6 +317,7 @@ def spec_info(spec_path: PathLike) -> SpecInfo:
             if ident["spec_kind"] == "signal"
             else 1
         ),
+        universe_rules=int(getattr(spec, "universe_rules", 1) or 1),
     )
 
 
@@ -448,6 +450,16 @@ def write_prior(
                 "then write the prior. A prior is for a new trial; a spec that already "
                 "has a recorded run is never changed"
             )
+    from alpha_research.factory.config import load_factory_config
+
+    current_universe = load_factory_config().universe_version()
+    if info.universe_rules != current_universe:
+        raise PriorError(
+            f"{info.spec_id} declares universe version {info.universe_rules}, but a "
+            f"new spec trades version {current_universe} (factory_config "
+            f"universe_rules.current): set `universe_rules: {current_universe}` in the spec, "
+            "then write the prior"
+        )
     common = dict(
         spec_path=info.path,
         spec_kind=info.kind,
