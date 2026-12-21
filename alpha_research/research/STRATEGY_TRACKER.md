@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-21: RF-TEAM G193 (researcher session rf-team-g160-bond-state) — the gate before a trial is qualitative (DX165): pre-check item 4 is the economic case, the computed pass chance is retired; no recorded hash or verdict moved; no trial
+# 2026-12-21: RF-TEAM G201 (researcher session rf-team-g160-bond-state) — independent check of PR #381 (G198, sign-off limits): the eight entries are right; hold for five small holes in the refusal; no trial
 # 2026-12-21: RF-TEAM G198 (researcher session spare-1) — a register of sign-off limits, refused by the study registry check; seven older studies recorded as waivers; no card, ledger row, gate or config changed
 # 2026-12-20: RF-TEAM G187 (researcher session rf-team-g162-credit-hedge) — independent check of G184 (PR 368): six points cleared; last point (a screen could run without a product it names) fixed on fc234d38, cleared; recorded results do not move; no trial
 # 2026-12-20: RF-TEAM G184 (researcher session spare-4) — tradable universe version 2 for new specs (DX144, DX159, DX163), proposed to the owner; recorded specs keep version 1; no trial
@@ -4865,6 +4866,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: [COMPLETE; waits for the owner's answers]
 
 
+### 2026-12-21 — RF-TEAM G201: independent check of PR #381, the register of sign-off limits (researcher session rf-team-g160-bond-state)
+- Lead goal G201. All eight limits quote their ledger row exactly and say no more than it does; no recorded limit is missing (111 rows read). FRED's eight excluded codes are the right ones.
+- Hold for five small fixes: PR #309's study needs a waiver; a back-dated folder, an empty `frequency` and a dataset named under `source:` get past the check; adding the entry the EIA warning asks for breaks a test.
+- `cta_start` and `best-book` stay inside their limits, read from their code and text. No data read, no trial, no code changed.
+- Re-checked the same day at d4d943a3: all five holds cleared; with the studies of the seven open PRs on the tree, no limit is refused wrongly. The merge waits for the owner's word.
+- Files: `docs/plans/2026-12-21_g201_check_g198.md` (new), this tracker
 ### 2026-12-20 — RF-TEAM G187: independent check of G184, tradable universe version 2 (researcher session rf-team-g162-credit-hedge)
 - Hold for small fixes. 36 of 36 spec hashes and four dry runs agree on both sides; version 1 is unchanged; 60 of 106 recounted.
 - To clear: refuse unknown intraday frequencies; check the base of a condition on an unrecorded signal; correct the page on four micro roots, VXX and the merge day. The full unit suite on the head passes (3,347, exit 0).
