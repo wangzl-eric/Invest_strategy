@@ -1,0 +1,33 @@
+id: 2026-12-21_eda_overnight-sp
+date: 2026-12-21
+title: "EDA: IDEA-113, hold the S&P 500 only overnight, from the close to the next open"
+question: "Does SPY held only from the close to the next open, at the volatility of SPY held all day, beat the all-day hold after two auction fills a day, in 1993 to 2009 (not read here) and in 2010 to 2021 (seen)?"
+status: active
+kind: eda
+card: IDEA-113
+data_cutoff: 2025-09-30
+inputs:
+  - name: SPY daily open, close and total return
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY]
+    read_from: 1993-02-01
+    frequency: daily
+    check: signed-off
+  - name: ES overnight and day-session returns (a separate data check)
+    dataset: features/futures/flow_daily/cme/1d
+    series: [ES]
+    read_from: 2010-06-07
+    read_to: 2021-12-31
+    frequency: daily
+    note: "the flow table's sign-off limits reads to 2021-12-31"
+    check: signed-off
+  - name: FRED cash rate and regime-proxy inputs
+    dataset: fred/macro/global/native
+    series: [DTB3, VIXCLS]
+    read_from: 1993-01-01
+    frequency: daily
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-113]
+verdict: ""
+next_step: "plan committed 2026-12-21 before any data run (G231); then the checks, two counted looks (1993-2009 not read here, 2010-2021 seen), and the one Chinese HTML page. A spec needs the owner's word on a close fill"
