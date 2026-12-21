@@ -10,6 +10,27 @@ make home        # the home page and the research browser on http://localhost:87
 make research    # the same server, after rebuilding the browser, plus JupyterLab
 ```
 
+## Always on (G223)
+
+Since G223 (owner, 2026-12-21, by voice) the server is a launchd agent, `com.pa-investment.research-home`: started at
+login, started again 30 s after it stops for any reason. It runs from the jobs checkout
+(`~/PA Investment/Invest_strategy_jobs`, the clone of `docs/guides/earnings_watch.md`) through
+`scripts/run_research_home.sh`, with the main checkout's data (`jobs_env` sets `IBKR_SHARED_ROOT`: the trial database,
+`data/`, the reports folder), on Miniforge 3.12. `make home` (port 8765) is for when the agent is off; a second copy next to the agent
+needs another port: `python -m alpha_research.research_pack home serve --port 8766`.
+
+| What | Command |
+|---|---|
+| Install or refresh, from the jobs checkout | `bash "$HOME/PA Investment/Invest_strategy_jobs/scripts/setup_research_home.sh"` (stops if something else holds 8765) |
+| Fast-forward the checkout after a merge, from anywhere | `bash scripts/setup_research_home.sh update` |
+| Restart on the new code (`update` does not restart it) | `launchctl kickstart -k gui/$(id -u)/com.pa-investment.research-home` |
+| Uninstall (the checkout and the data stay) | `bash scripts/setup_research_home.sh remove` |
+| Log | `logs/research_home.log` and `logs/research_home.error.log` in the jobs checkout |
+
+The server's own `git fetch origin main` (every 10 minutes, `home/gitsrc.py`) runs in the jobs checkout. It moves only
+the remote-tracking ref `origin/main` and `FETCH_HEAD`, never HEAD or a tracked file, and the install and `update`
+checks (on `main`, nothing tracked edited, no commit of its own) still hold.
+
 | address | shows |
 |---|---|
 | `/` | the home page; an open page asks for changes every minute |
