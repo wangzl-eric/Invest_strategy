@@ -1,0 +1,286 @@
+{
+  "dataset": "fred/macro/global/native",
+  "run_date": "2026-12-21",
+  "fail": {
+    "L6_golden": [
+      {
+        "series": "DGS10",
+        "date": "2020-03-09",
+        "want": 0.54,
+        "got": null,
+        "pass": false
+      },
+      {
+        "series": "DGS10",
+        "date": "2020-08-04",
+        "want": 0.52,
+        "got": null,
+        "pass": false
+      }
+    ]
+  },
+  "warn": {},
+  "L5_t10y2y": null,
+  "L5_h41_buckets": null,
+  "L5_zq_dff": null,
+  "golden": [
+    {
+      "series": "UNRATE",
+      "date": "2020-04-01",
+      "want": 14.8,
+      "got": 14.8,
+      "pass": true
+    },
+    {
+      "series": "DGS10",
+      "date": "2020-03-09",
+      "want": 0.54,
+      "got": null,
+      "pass": false
+    },
+    {
+      "series": "DGS10",
+      "date": "2020-08-04",
+      "want": 0.52,
+      "got": null,
+      "pass": false
+    }
+  ],
+  "rows": 8898,
+  "per_series": {
+    "CPIAUCSL": {
+      "rows": 958,
+      "first": "1947-01-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {
+        "gaps": {
+          "n": 1,
+          "after": [
+            "2025-11-01"
+          ]
+        }
+      },
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "CPILFESL": {
+      "rows": 838,
+      "first": "1957-01-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {
+        "gaps": {
+          "n": 1,
+          "after": [
+            "2025-11-01"
+          ]
+        }
+      },
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "PCEPI": {
+      "rows": 814,
+      "first": "1959-01-01",
+      "last": "2026-10-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "PCEPILFE": {
+      "rows": 814,
+      "first": "1959-01-01",
+      "last": "2026-10-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "INDPRO": {
+      "rows": 1295,
+      "first": "1919-01-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 5,
+        "deleted": 0,
+        "sample": [
+          "2026-06-01",
+          "2026-07-01",
+          "2026-08-01",
+          "2026-09-01",
+          "2026-10-01"
+        ]
+      }
+    },
+    "RSAFS": {
+      "rows": 419,
+      "first": "1992-01-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 4,
+        "deleted": 0,
+        "sample": [
+          "2025-10-01",
+          "2025-11-01",
+          "2026-09-01",
+          "2026-10-01"
+        ]
+      }
+    },
+    "HOUST": {
+      "rows": 815,
+      "first": "1959-01-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 2,
+        "deleted": 0,
+        "sample": [
+          "2026-09-01",
+          "2026-10-01"
+        ]
+      }
+    },
+    "PAYEMS": {
+      "rows": 1055,
+      "first": "1939-01-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 2,
+        "deleted": 0,
+        "sample": [
+          "2026-09-01",
+          "2026-10-01"
+        ]
+      }
+    },
+    "UNRATE": {
+      "rows": 946,
+      "first": "1948-01-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {
+        "gaps": {
+          "n": 1,
+          "after": [
+            "2025-11-01"
+          ]
+        }
+      },
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "GDP": {
+      "rows": 319,
+      "first": "1947-01-01",
+      "last": "2026-07-01",
+      "frequency": "Quarterly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "GDPC1": {
+      "rows": 319,
+      "first": "1947-01-01",
+      "last": "2026-07-01",
+      "frequency": "Quarterly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "NCBEILQ027S": {
+      "rows": 306,
+      "first": "1945-10-01",
+      "last": "2026-07-01",
+      "frequency": "Quarterly, End of Period",
+      "fail": {},
+      "warn": {
+        "gaps": {
+          "n": 6,
+          "after": [
+            "1946-10-01",
+            "1947-10-01",
+            "1948-10-01",
+            "1949-10-01",
+            "1950-10-01",
+            "1951-10-01"
+          ]
+        }
+      },
+      "revisions": {
+        "revised": 118,
+        "deleted": 0,
+        "sample": [
+          "1997-01-01",
+          "1997-04-01",
+          "1997-07-01",
+          "1997-10-01",
+          "1998-01-01",
+          "1998-04-01",
+          "1998-07-01",
+          "1998-10-01",
+          "1999-01-01",
+          "1999-04-01",
+          "1999-07-01",
+          "1999-10-01",
+          "2000-01-01",
+          "2000-04-01",
+          "2000-07-01",
+          "2000-10-01",
+          "2001-01-01",
+          "2001-04-01",
+          "2001-07-01",
+          "2001-10-01"
+        ]
+      }
+    }
+  },
+  "status": "FAIL",
+  "code": {
+    "git_sha": "0d1fd4312587ae64b78460ed6fee45ac1b4328f2",
+    "git_dirty": false,
+    "databento_sdk": "0.92.0",
+    "pandas": "3.1.2"
+  }
+}

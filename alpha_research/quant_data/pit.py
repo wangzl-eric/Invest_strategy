@@ -1,3 +1,8 @@
+# 2026-12-21, G209: the lags of the statistical releases are the measured ones (G207, PR 390: the largest delay since
+# 2010 outside the three federal shutdowns, from ALFRED's first-publication dates): CPI and core CPI 45 -> 56, PCE and
+# core PCE 60 -> 63, INDPRO 45 -> 48, RSAFS 45 -> 48, HOUST 48 -> 51, PAYEMS and UNRATE 38 -> 40, GDP and GDPC1
+# 120 -> 121, Z.1 equities 170 -> 177. Owner by voice 2026-12-21: the lead decides. Shutdown months stay early (see the
+# note above PUBLICATION_LAG_DAYS); recorded runs are not re-run.
 """Point-in-time (PIT) discipline for macro/FRED series.
 
 FRED timestamps observations by **reference period**, not by publication
@@ -37,25 +42,33 @@ logger = logging.getLogger(__name__)
 # ~45 days after the reference date FRED uses (month *start*). Employment
 # data lands the first Friday after month end (~7 days after month end,
 # ~38 days after month start) — we key lags off the FRED reference date.
+#
+# The statistical-release lags are the measured ones (G209, from G207): each is the largest delay
+# since 2010 between the reference date and ALFRED's first publication day, outside the three federal
+# shutdowns (2013-10, 2018-12 to 2019-01, 2025-10 to 2025-11). Every ordinary month is then covered; a
+# lag long enough for a shutdown would hold back every month's value by up to a month. The shutdown
+# months are NOT covered: under the new lags a value published late by a shutdown is still shown before
+# it was public (CPI of 2013-09, published 2013-10-30, shows on 2013-10-27). Only the real first-print
+# date fixes those, and revisions are a separate look-ahead: ``get_data`` serves today's revised values.
 PUBLICATION_LAG_DAYS: Dict[str, int] = {
     # Monthly, released mid-following-month (reference date = month start)
-    "CPIAUCSL": 45,
-    "CPILFESL": 45,
-    "PCEPI": 60,
-    "PCEPILFE": 60,
-    "INDPRO": 45,
-    "RSAFS": 45,
-    "HOUST": 48,
-    "PAYEMS": 38,
-    "UNRATE": 38,
+    "CPIAUCSL": 56,
+    "CPILFESL": 56,
+    "PCEPI": 63,
+    "PCEPILFE": 63,
+    "INDPRO": 48,
+    "RSAFS": 48,
+    "HOUST": 51,
+    "PAYEMS": 40,
+    "UNRATE": 40,
     # Quarterly, advance estimate ~30 days after quarter end
-    # (reference date = quarter start -> ~120 days)
-    "GDP": 120,
-    "GDPC1": 120,
+    # (reference date = quarter start -> ~120 days; measured 121, G209)
+    "GDP": 121,
+    "GDPC1": 121,
     # Z.1 Financial Accounts, nonfinancial corporate equities at market value (quarterly,
     # reference date = quarter start; Z.1 lands ~10-11 weeks after quarter end, so ~170 days
-    # conservative); 2026-11-09, IDEA-017 equity valuation leg (market value / GDP)
-    "NCBEILQ027S": 170,
+    # was assumed; measured 177 in 2013-Q2, G209); 2026-11-09, IDEA-017 equity valuation leg (market value / GDP)
+    "NCBEILQ027S": 177,
     # Weekly balance-sheet style (published within days of reference)
     "WALCL": 2,
     "WTREGEN": 2,
