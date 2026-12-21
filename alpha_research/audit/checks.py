@@ -26,6 +26,7 @@ TITLES = {
     "5": "research_pack check --all passes",
     "6": "the main checkout is not behind origin/main",
     "7": "the tracker: history frozen, no open PR edits it",
+    "8": "every tested card has its one HTML report and a Chinese line",
 }
 
 VERDICTS = ("PASS", "FAIL")
@@ -614,6 +615,13 @@ def check_tracker(
         else "open PRs not read"
     )
     return _result("7", summary, problems, notes)
+
+
+def check_reports(problems: Sequence[str]) -> CheckResult:
+    """Every card with a concluded EDA or a recorded test has one owner HTML report (two in one folder only with a
+    choice in ``card_reports.yaml``), and every card has a Chinese line (G224, DX173): ``home check --reports``.
+    """
+    return _result("8", f"{len(problems)} problem(s)", list(problems))
 
 
 # ---------------------------------------------------------------------------

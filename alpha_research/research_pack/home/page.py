@@ -12,7 +12,9 @@ from datetime import datetime
 from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Tuple
 from urllib.parse import quote
 
-from alpha_research.research_pack.home import bridge, curves, effort, pipeline, state
+from alpha_research.research_pack.home import bridge, curves, effort, pipeline
+from alpha_research.research_pack.home import reports as reports_mod
+from alpha_research.research_pack.home import state
 from alpha_research.research_pack.home.threads import Entry
 
 GITHUB = "https://github.com/wangzl-eric/Invest_strategy"
@@ -384,6 +386,9 @@ class Links:
     base: str = ""
     tests: FrozenSet[str] = frozenset()  # test pages of the research browser that exist
     reports: Sequence[str] = field(default_factory=tuple)  # newest first
+    picks: Dict[str, "reports_mod.Pick"] = field(
+        default_factory=dict
+    )  # card -> its one report (G224)
 
     def topic(self, card: str, family: bool = False) -> str:
         return f"{self.base}/topic/{card}" + ("/family" if family else "")
@@ -404,9 +409,38 @@ class Links:
                     return f"{self.base}/research_browser/tests/{name}"
         return ""
 
+    def page(self, p: "reports_mod.Page") -> str:
+        """The address of one report page: committed (read from main) or a copy in the owner's reports folder."""
+        if p.where == "reports":
+            return f"{self.base}/reports/{quote(p.path)}"
+        return self.repo(p.path)
+
     def report(self, row: pipeline.Row) -> str:
-        page = self.test(row) if row.stage not in ("idea", "eda", "precheck") else ""
-        return page or (self.repo(row.report) if row.report else "")
+        """The card's one report (DX173): its newest owner HTML page. Markdown is never offered as a report."""
+        got = self.picks.get(row.id)
+        return self.page(got.versions.get("zh") or got.page) if got else ""
+
+
+def _report_block(row: pipeline.Row, links: Links) -> str:
+    """The card's one report (DX173): its newest owner HTML page, a 中文 / English switch only when both versions exist,
+    and the research browser's page of the test as a small detail link. Markdown is not listed.
+    """
+    got = links.picks.get(row.id)
+    head = '<section class="blk"><div class="bhead"><h2>报告</h2></div>'
+    if got is None:
+        return head + "<p>还没有报告。</p></section>"
+    page = got.versions.get("zh") or got.page
+    out = [f"<p><b>{a(links.page(page), '打开这张卡的报告')}</b></p>"]
+    if got.versions:
+        out.append(
+            f"<p>{a(links.page(got.versions['zh']), '中文')} · {a(links.page(got.versions['en']), 'English')}</p>"
+        )
+    where = reports_mod.TIER_ZH.get(9 if got.declared else got.page.tier, "")
+    day = f"，{got.page.day}" if got.page.day else ""
+    out.append(f"<p class='mute small'>{esc(where)}{day}</p>")
+    if links.test(row):
+        out.append(f"<p class='small'>{a(links.test(row), '试验明细（研究浏览器）')}</p>")
+    return head + "".join(out) + "</section>"
 
 
 def _table(head: Sequence[str], rows: Sequence[Sequence[str]], nums: int = 99) -> str:
@@ -1937,20 +1971,7 @@ def topic(
     if row.reason and row.reason_zh:
         head += _fold("why", f"原文（{esc(row.reason_from)}）", f"<p>{esc(row.reason)}</p>")
     head += "</div>"
-    reports = [(links.repo(p), p.rsplit("/", 1)[-1]) for p in th["pages"]]
-    if links.test(row):
-        reports.insert(0, (links.test(row), "试验的完整页面"))
-    if row.report and not row.report.endswith(".html"):
-        reports.append((links.repo(row.report), row.report.rsplit("/", 1)[-1] + "（英文）"))
-    side = [
-        '<section class="blk"><div class="bhead"><h2>最后的报告</h2></div>'
-        + (
-            "<ul>" + "".join(f"<li>{a(u, n)}</li>" for u, n in reports) + "</ul>"
-            if reports
-            else "<p>还没有报告。</p>"
-        )
-        + "</section>"
-    ]
+    side = [_report_block(row, links)]
     fam = th["family"]
     if fam:
         listed = (

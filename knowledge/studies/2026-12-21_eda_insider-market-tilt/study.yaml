@@ -1,0 +1,31 @@
+id: 2026-12-21_eda_insider-market-tilt
+date: 2026-12-21
+title: "EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve"
+question: "When officers and directors across the market buy more broadly than over their last 36 months, does the market return more over the next quarter, and does a sleeve tilted that way beat the constant hold up to 2021-12-31?"
+status: complete
+kind: eda
+card: IDEA-112
+data_cutoff: 2025-09-30
+inputs:
+  - name: SEC insider transactions data sets (Form 4 originals, Table I)
+    dataset: official/positions/sec_insider/native
+    series: [submission, reportingowner, nonderiv_trans]
+    read_from: 2006-01-01
+    frequency: daily
+    check: signed-off
+  - name: SPY and the equity sleeve ETFs (total return)
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY, IWM, EFA, EEM, EWJ]
+    read_from: 2006-01-01
+    frequency: daily
+    check: signed-off
+  - name: FRED cash rate and regime-proxy inputs
+    dataset: fred/macro/global/native
+    series: [DTB3, VIXCLS, WALCL]
+    read_from: 2006-01-01
+    frequency: [daily, weekly]
+    check: signed-off
+report: insider_market_tilt_eda.html
+ideas: [IDEA-112]
+verdict: "narrow recommended by the plan's rule (lead decision pending): insiders do buy broadly after falls (Spearman -0.68) and the score is not only price (-0.53), but P7-1 t 1.35 and P7-2 +0.13% a month net, t 1.04; three months give 95% of the training gain, two in the 2020 crash and rebound"
+next_step: "closed by the lead 2026-12-22 (DX54): the net gain is the 2020-02 to 2020-06 months, already seen in IDEA-084's EDA; the buy-side-only narrowing would spend the holdout on a post hoc reading. The market-wide purchase breadth stays a research input (role conditioner, not traded). No spec"

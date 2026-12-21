@@ -725,13 +725,12 @@ def write_browser(tests: List[Test]) -> Path:
     return root / "index.html"
 
 
-def build_index(*, browser: bool = True) -> Dict[str, Any]:
+def build_index(*, browser: bool = True, markdown: bool = True) -> Dict[str, Any]:
+    """``markdown=False`` writes only the browser under the shared data folder: no tracked file (G224)."""
     tests = collect()
-    md = write_markdown(tests)
-    out: Dict[str, Any] = {
-        "tests": len(tests),
-        "index": md.relative_to(repo_root()).as_posix(),
-    }
+    out: Dict[str, Any] = {"tests": len(tests)}
+    if markdown:
+        out["index"] = write_markdown(tests).relative_to(repo_root()).as_posix()
     if browser:
         out["browser"] = str(write_browser(tests))
     return out

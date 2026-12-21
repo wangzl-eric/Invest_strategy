@@ -6,6 +6,8 @@
 *2026-12-01 补充（owner 决定，Notion DX52，回答上线时留下的两个问题）：(1) 历史 PASS 在更晚的研究时钟上复跑，只记为诊断，不算新试验，不改原来的 p 值，命令是 `python -m alpha_research.signals clock-rerun <spec>`；有 PASS 记录的 spec 不能再作为试验重新快筛。(2) EDA 分两个窗口：描述性面板看到 2025-09-30，预测性查看（P7）只看训练期，到 2021-12-31。下文 §1、§2、§7、§8 里与此不同的说法以这一条为准。*
 *2026-12-21 补充（owner 决定，DX165，随 G193 的 PR 生效）：事前不再算通过概率。`eda.md` 第 6 节改为“经济道理”：看过数据之后，这个故事还站不站得住。下文 §0 的流程图和第 6 点里的 prior、power 以这一条为准。*
 
+*2026-12-21 补充（owner 决定，DX173，随 G224 的 PR 生效）：每张卡只有一份报告，就是它最新的 HTML 页面。一份写完的 `eda.md`（第 8 节有建议）必须在同一个文件夹里留下这份页面：自己做的页面（`report/index.html`、`<名字>.html`），或者用 `python -m alpha_research.research_pack home pages --convert` 从 `eda.md` 原样转成的 `eda.html`（只改格式，不改一个数字，仍是英文）。提交前的检查 `check-card-reports`（`home check --reports`）会拦住没有页面、或 `eda.md` 改了而页面没跟着改的提交。`knowledge.shared.eda` 写出已结题的 `eda.md` 时自己会做这份页面。说明见 `docs/guides/research_home_page.md`。*
+
 ## 0. 为什么要加这一步
 
 研究分成两半：**探索**（搞懂数据、形成假设、找到失效条件）和**检验**（快筛 → 正式评审，只测一次、事先声明、计入试验次数）。

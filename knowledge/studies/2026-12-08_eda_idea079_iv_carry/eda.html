@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="source-sha256" content="cf3199cbc720ae0700a28b7fc8ddcc68f76736c72f2b07b270cd758adc854b65">
+<title>EDA — IDEA-079 implied-vol carry on E-mini S&amp;P options</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#fff;
+color:var(--ink);line-height:1.6;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.note{background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:14px;
+color:var(--ink2);margin-bottom:24px}
+h1{font-size:28px;line-height:1.25;margin:0 0 12px}
+h2{font-size:22px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:18px;margin:24px 0 8px}h4{font-size:16px}
+a{color:var(--blue)}
+table{border-collapse:collapse;display:block;overflow-x:auto;margin:12px 0}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:var(--wash)}
+code{background:var(--wash);padding:1px 4px;border-radius:3px;font-size:.92em}
+pre{background:var(--wash);padding:12px;overflow-x:auto;border-radius:6px}pre code{background:none;padding:0}
+blockquote{border-left:3px solid var(--line);margin:12px 0;padding:2px 14px;color:var(--ink2)}
+img{max-width:100%;height:auto}
+.missing{color:#b42318}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-08_eda_idea079_iv_carry/eda.md">knowledge/studies/2026-12-08_eda_idea079_iv_carry/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<h1 id="eda--idea-079-implied-vol-carry-on-e-mini-sp-options">EDA — IDEA-079 implied-vol carry on E-mini S&amp;P options</h1>
+<p><em>2026-12-08, researcher event-flows, plan goal G76, on the owner's ask &quot;看看有没有 IV carry trade&quot;. Plan:
+<code>eda_plan.md</code> (committed and pushed before any data run, 28c016f). Straddles: <code>straddles.py</code> →
+<code>data/straddles.csv</code> (183 months, 2010-07 to 2025-09); checks: <code>checks.py</code> → <code>eda_results.json</code>;
+panels: <code>run_panels.py</code> → <code>data/panels.json</code>; looks: <code>run_looks.py</code> → <code>p7_looks.json</code>,
+<code>data/p7_detail.json</code>; figures in <code>eda_assets/</code>. Descriptive rows read to 2025-09-30; the P&amp;L is read
+only by the power check (link to the score broken) and by the three looks, on training months to
+2021-12-31.</em></p>
+<p><strong>The answer in one paragraph.</strong> On E-mini S&amp;P options from 2010-07 to 2021-12, selling a one-month
+at-the-money straddle every month and hedging its delta daily earned <strong>+17.8 bp of notional a month
+before costs</strong> (<span class="math">\(t\)</span> 1.87). After costs of 1 tick per option and half a tick per future, that falls to
+<strong>+10.9 bp</strong> (<span class="math">\(t\)</span> 1.15, <span class="math">\(p\)</span> 0.13), and at double costs to +3.9 bp. All of it came in 2010–2016 (+17.7
+bp net, <span class="math">\(t\)</span> 1.84); 2017–2021 earned +0.2 bp a month. March 2020 alone lost 600 bp, <strong>55 months of
+average carry</strong>, and February 2018 lost 273 bp. The book moves with the S&amp;P (correlation 0.59): read
+against the ES future's own return over each month (post hoc), its alpha is −0.4 bp a month gross
+(<span class="math">\(t\)</span> −0.04). The timing score, implied minus trailing realised vol, points the wrong way: the richest
+fifth of months earned −2.9 bp, the cheapest fifth +35.7 bp. So in this sample the &quot;IV carry&quot; is
+mostly equity beta carried through the spot-vol link, with a worse tail than the beta itself, and
+timing it by richness loses.</p>
+<h2 id="1-economic-logic">1. Economic logic</h2>
+<ul>
+<li><strong>Who:</strong> natural buyers of index protection (pension plans, insurers, structured-product desks,
+funds with drawdown limits) hold more puts than calls; dealers who sell protection carry the
+inventory.</li>
+<li><strong>Pressure:</strong> they pay up for the downside: out-of-the-money puts trade at higher implied vols than
+calls, and implied vol sits above the vol the index has just realised.</li>
+<li><strong>Trace:</strong> implied above trailing realised vol on most sessions; the implied-vol curve slopes up in
+calm markets and inverts in stress.</li>
+<li><strong>Returns:</strong> a delta-hedged short straddle earns after costs (P7-1), more when implied is rich
+against realised at entry (P7-2), and the timed book beats the always-on book at the same exposure
+(P7-3).</li>
+</ul>
+<h2 id="2-implications-results">2. Implications: results</h2>
+<table>
+<thead>
+<tr>
+  <th>check</th>
+  <th>link</th>
+  <th>result</th>
+  <th>key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>put_call_open_interest</code></td>
+  <td>who</td>
+  <td><strong>holds</strong></td>
+  <td>puts / calls open interest (ES and EW parents, each scoring session): median 1.9; out-of-the-money puts below 0.95 F over calls above 1.05 F: 4.0; above 1.2 in all 16 years</td>
+</tr>
+<tr>
+  <td><code>put_skew_bid</code></td>
+  <td>pressure</td>
+  <td><strong>holds</strong></td>
+  <td>30-day 25-delta risk reversal below 0 on 100% of 3,851 sessions; mean −5.4 vol points (−10.0 in 2020)</td>
+</tr>
+<tr>
+  <td><code>implied_above_trailing</code></td>
+  <td>trace</td>
+  <td>undecided</td>
+  <td>30-day ATM implied above trailing 21-session realised vol on 67% of sessions, mean +0.9 vol points (median +1.6), below the plan's 2-to-5 line; negative in 2018, 2019, 2020, 2022, 2025</td>
+</tr>
+<tr>
+  <td><code>curve_shape</code></td>
+  <td>trace</td>
+  <td><strong>holds</strong></td>
+  <td>90-day minus 30-day ATM vol below 0 on 16.5% of sessions; 61% of inverted sessions are in <code>vol_spike</code> or <code>high_vol</code></td>
+</tr>
+<tr>
+  <td><code>p7_1_always_on</code> (P7)</td>
+  <td>returns</td>
+  <td>undecided</td>
+  <td>mean +10.9 bp of notional a month net of 1x costs, NW <span class="math">\(t\)</span> 1.15, one-sided <span class="math">\(p\)</span> 0.125, 138 months (ledger 38)</td>
+</tr>
+<tr>
+  <td><code>p7_2_timing_slope</code> (P7)</td>
+  <td>returns</td>
+  <td><strong>refuted</strong></td>
+  <td>slope −2.4 bp a month per vol point of score, <span class="math">\(t\)</span> −1.29, 137 months (ledger 39)</td>
+</tr>
+<tr>
+  <td><code>p7_3_timed_vs_always</code> (P7)</td>
+  <td>returns</td>
+  <td><strong>refuted</strong></td>
+  <td>timed minus 0.44 × always-on: −7.7 bp a month, <span class="math">\(t\)</span> −1.45, 126 months (ledger 40)</td>
+</tr>
+<tr>
+  <td><code>score_shape_and_costs</code></td>
+  <td>returns</td>
+  <td><strong>holds</strong></td>
+  <td>1x costs a median 1.9% of the premium sold (5.4 bp of notional a month; 2x: 3.7%); score mean +1.0, sd 5.9 vol points, monthly ACF within ±0.09; the timed book sells 39% of months</td>
+</tr>
+<tr>
+  <td><code>power_at_prior</code></td>
+  <td>returns</td>
+  <td><strong>holds</strong></td>
+  <td>detection at the prior: P7-1 1.00, P7-2 0.39, P7-3 0.20 (500 draws each)</td>
+</tr>
+<tr>
+  <td><code>vol_spike_and_crash_legs</code></td>
+  <td>failure:vol_spike</td>
+  <td>undecided</td>
+  <td>before 2018-02-05 the score sat at its median (timed book out); before March 2020 it was at its 99th percentile (12.7 vol points, timed book sold into the crash)</td>
+</tr>
+<tr>
+  <td><code>high_vol_premium</code></td>
+  <td>failure:high_vol</td>
+  <td><strong>holds</strong></td>
+  <td>trailing premium −1.6 vol points inside <code>high_vol</code>, +1.2 outside, in every period</td>
+</tr>
+<tr>
+  <td><code>bear_share</code></td>
+  <td>failure:equity_bear</td>
+  <td>undecided</td>
+  <td>1.6% of months start in <code>equity_bear</code> (below the 5% line); premium −7.9 vol points inside</td>
+</tr>
+<tr>
+  <td><code>crowding_era</code></td>
+  <td>failure:post_2021</td>
+  <td><strong>holds</strong></td>
+  <td>trailing premium 1.6 vol points in 2010–2016, 0.5 in 2017–2021, 0.1 in 2022–2025-09, at the same entry IV (15.3, 15.1, 16.3)</td>
+</tr>
+<tr>
+  <td><code>iv_curve_inversion</code></td>
+  <td>failure:curve</td>
+  <td>undecided</td>
+  <td>36 months (19.7%) start with the curve inverted, above the 15% line</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Intuition, one line each (DX85).</strong></p>
+<ul>
+<li>Put/call 1.9: for every index call open there are almost two puts; far out of the money, four. The
+buyers of protection are there.</li>
+<li>Risk reversal −5.4: a 25-delta put costs about 5 vol points more than the matching call every
+single day. That is the protection bid in price.</li>
+<li>Implied above trailing realised by 0.9 points: at the money, the premium over the vol just realised
+is small, under a tenth of a 15-point vol level. Most of the well-known &quot;VIX minus realised&quot; gap
+sits in the wings (the skew), not at the strike this card sells.</li>
+<li>+17.8 bp gross a month: the straddle collects about 340 bp of notional in premium (about 77 index
+points at the training average of 2,290). The seller keeps about 5% of it before costs and 3%
+after.</li>
+<li>55 months of carry: March 2020's loss equals four and a half years of the average month. One
+crash every decade erases the decade.</li>
+<li>Beta 0.145, alpha −0.4 bp: the book behaves like holding 0.145 of the S&amp;P (when the market
+rises, vol falls and the short straddle gains). The ES future returned 125 bp a month over these
+holds, and 0.145 of that, 18 bp, is the whole premium.</li>
+</ul>
+<h2 id="3-standard-panels">3. Standard panels</h2>
+<p><strong>P1 audit.</strong> 183 of 183 months have a straddle; the entry forward is the future's settle in every
+month (no parity forward needed). The strike sits a median 5 bp (at most 20 bp) from the forward.
+Nine months have a session with a missing leg settle (10 days in all, carried forward); 26 sessions
+in all failed the implied-vol inversion (carried forward). Entry is 24 to 30 days before expiry
+(median 29), held 17 to 22 sessions (median 20). The IV features cover 3,851 sessions from
+2010-06-07 to 2025-09-30, 20 with no <code>vrp</code> (the first 21 sessions); the first month (2010-07) has no
+score.</p>
+<p><strong>P4 events and regimes.</strong> Twelve of the owner's 17 anchors from 2010 on verify on the ES future's
+returns (a move of 2 sd or more nearby, or a level extreme for a start or end anchor). Five do not
+move ES that much: the taper tantrum (0.8 sd), the CNY devaluation (1.2), the UK LDI crisis (1.9),
+SVB (1.8) and Israel-Iran (1.1); they are bond, currency or regional events.
+Every event falls inside one month's hold (for example volmageddon in 2018-02, the COVID bottom in
+2020-03). The scoring session sits in <code>vol_spike</code> in 7% of months, <code>high_vol</code> 14%, <code>equity_bear</code>
+2%, <code>post_2021</code> 31%. ATM implied vol at the scoring session, mean by year: 21.8 (2010), 12.0
+(2014), 8.4 (2017, the low), 25.5 (2020), 22.9 (2022), 15.2 (2025).</p>
+<p><strong>P8 redundancy</strong> (monthly, at the scoring session, 182 months):</p>
+<table>
+<thead>
+<tr>
+  <th>series</th>
+  <th>corr (level)</th>
+  <th>corr (change)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>VIX level</td>
+  <td>−0.26</td>
+  <td>−0.11</td>
+</tr>
+<tr>
+  <td>VIX / VIX3M (IDEA-047)</td>
+  <td>−0.13</td>
+  <td>+0.20</td>
+</tr>
+<tr>
+  <td>log VIX / 252-day median (IDEA-052)</td>
+  <td>−0.35</td>
+  <td>−0.03</td>
+</tr>
+<tr>
+  <td>2s10s (IDEA-045's conditioner)</td>
+  <td>+0.19</td>
+  <td>−0.02</td>
+</tr>
+<tr>
+  <td>25-delta risk reversal</td>
+  <td>+0.15</td>
+  <td>−0.06</td>
+</tr>
+<tr>
+  <td>IV term slope</td>
+  <td>+0.13</td>
+  <td>−0.26</td>
+</tr>
+</tbody>
+</table>
+<p>All six explain 23% of the score. It is not a re-labelled VIX: high implied-over-realised comes in
+calm months, after realised vol has fallen. Each one-month hold spends 24% of its sessions in
+IDEA-076's expiration weeks and 29% in IDEA-077's turn window. A monthly hold overlaps both by
+construction; neither card had an option P&amp;L.</p>
+<h2 id="4-failure-conditions">4. Failure conditions</h2>
+<ul>
+<li><strong>Vol shock (<code>vol_spike</code>).</strong> The two crash months are the book's two worst training months: −273
+bp (February 2018) and −600 bp (March 2020) net. A trailing-vol score could not see either. Before
+March 2020 it was at its 99th percentile, so the timed book sold into the crash.</li>
+<li><strong>High vol (<code>high_vol</code>).</strong> The trailing premium is negative inside high vol (−1.6 points) in every
+period, as Cheng (2019) found for VIX futures. Selling more when vol is high is not paid.</li>
+<li><strong>Bear market (<code>equity_bear</code>).</strong> Too few months (3) start in a bear market to read apart.</li>
+<li><strong>Crowding (<code>post_2021</code>).</strong> The trailing premium fell from 1.6 to 0.5 to 0.1 vol points across
+the three periods at the same entry vol. The book's net carry went from +17.7 bp (2010–2016) to
++0.2 bp (2017–2021).</li>
+<li><strong>Inverted IV curve.</strong> 20 of the 138 training months start inverted. Their net P&amp;L is mixed,
+−600 to +179 bp; not read as a look.</li>
+</ul>
+<h2 id="5-spec-choices">5. Spec choices</h2>
+<p>None proposed (recommendation close, §8). If the lead reopens the carry, these would be the
+choices:</p>
+<ul>
+<li>always-on, not timed;</li>
+<li>read against a same-beta ES hold (0.145 of notional), not cash;</li>
+<li>the 2x cost line as the gate.</li>
+</ul>
+<h2 id="6-prior-and-power">6. Prior and power</h2>
+<p>Prior (card): the always-on book keeps 15% of the premium a month; the timing score correlates 0.10
+with the month's P&amp;L. The lead's table had no options universe, so the EDA's planted check, on the
+real P&amp;L of the 138 training months (500 draws), gives:</p>
+<table>
+<thead>
+<tr>
+  <th>planted</th>
+  <th>P7-1 always-on</th>
+  <th>P7-2 timing slope</th>
+  <th>P7-3 timed vs always-on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>nothing</td>
+  <td>0.08</td>
+  <td>0.05</td>
+  <td>0.05</td>
+</tr>
+<tr>
+  <td>prior (15% of premium; correlation 0.10)</td>
+  <td><strong>1.00</strong></td>
+  <td><strong>0.39</strong></td>
+  <td>0.20</td>
+</tr>
+<tr>
+  <td>high (30% of premium; correlation 0.25)</td>
+  <td>1.00</td>
+  <td>0.95</td>
+  <td>0.51</td>
+</tr>
+</tbody>
+</table>
+<p><em>Intuition.</em></p>
+<ul>
+<li>Each look clears the plan's 0.20 line at the prior, so all three were run.</li>
+<li>The P7-1 null rate is 0.08, not 0.05: resampling a series this skewed (−2.1) over-rejects slightly.
+It is noted and not corrected.</li>
+<li>The realised always-on carry, +10.9 bp a month net, is about 3% of the premium, not 15%. The card's
+prior was too high, and P7-1's detection at the realised size is far below 1.00.</li>
+</ul>
+<h2 id="7-predictive-looks">7. Predictive looks</h2>
+<p>Predictive looks: 3</p>
+<p>All three declared looks were run once, on 2010-07 to 2021-12. Each is one ledger row in family
+<code>carry</code> (rows 38, 39, 40); the family now has 4 rows. P7-1 and P7-3 ran through <code>run_look</code> with a
+mean as the statistic, as the plan declared.</p>
+<table>
+<thead>
+<tr>
+  <th>book (training months)</th>
+  <th>mean bp/month</th>
+  <th>NW <span class="math">\(t\)</span></th>
+  <th>Sharpe (annual)</th>
+  <th>max drawdown bp</th>
+  <th>Calmar</th>
+  <th>skew</th>
+  <th>worst month</th>
+  <th>2018-02</th>
+  <th>2020-03</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>always-on, gross</td>
+  <td>+17.8</td>
+  <td>1.87</td>
+  <td>0.59</td>
+  <td>−1,376</td>
+  <td>0.16</td>
+  <td>−2.1</td>
+  <td>−595 (2020-03)</td>
+  <td>−268</td>
+  <td>−595</td>
+</tr>
+<tr>
+  <td>always-on, net 1x</td>
+  <td><strong>+10.9</strong></td>
+  <td><strong>1.15</strong></td>
+  <td>0.36</td>
+  <td>−1,506</td>
+  <td>0.09</td>
+  <td>−2.1</td>
+  <td>−600</td>
+  <td>−273</td>
+  <td>−600</td>
+</tr>
+<tr>
+  <td>always-on, net 2x</td>
+  <td>+3.9</td>
+  <td>0.42</td>
+  <td>0.13</td>
+  <td>−1,650</td>
+  <td>0.03</td>
+  <td>−2.1</td>
+  <td>−604</td>
+  <td>−278</td>
+  <td>−604</td>
+</tr>
+<tr>
+  <td>timed, net 1x (from 2011-07)</td>
+  <td>−5.4</td>
+  <td>−0.67</td>
+  <td>−0.23</td>
+  <td>−1,319</td>
+  <td>−0.05</td>
+  <td>−3.6</td>
+  <td>−600</td>
+  <td>0 (out)</td>
+  <td>−600</td>
+</tr>
+<tr>
+  <td>timed − 0.44 × always-on, net 1x</td>
+  <td><strong>−7.7</strong></td>
+  <td><strong>−1.45</strong></td>
+  <td>−0.49</td>
+  <td>−1,223</td>
+  <td>—</td>
+  <td>−2.0</td>
+  <td>−338</td>
+  <td></td>
+  <td></td>
+</tr>
+</tbody>
+</table>
+<p>In-sample next to out-of-sample (the same fixed rules, read on the two halves of training):</p>
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th>2010-07 to 2016-12</th>
+  <th>2017-01 to 2021-12</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>always-on net 1x: mean / <span class="math">\(t\)</span> / Sharpe / max drawdown</td>
+  <td>+17.7 / 1.84 / 0.72 / −340</td>
+  <td>+0.2 / 0.01 / 0.01 / −1,506</td>
+</tr>
+<tr>
+  <td>always-on net 2x: mean / <span class="math">\(t\)</span></td>
+  <td>+9.1 / 0.95</td>
+  <td>−4.3 / −0.24</td>
+</tr>
+<tr>
+  <td>timed minus scaled always-on: mean / <span class="math">\(t\)</span></td>
+  <td>−8.7 / −1.64</td>
+  <td>−6.7 / −0.69</td>
+</tr>
+<tr>
+  <td>P7-2 correlation of score with P&amp;L (Pearson / Spearman)</td>
+  <td>−0.04 / +0.01</td>
+  <td>−0.20 / +0.01</td>
+</tr>
+</tbody>
+</table>
+<p>P7-2 by fifths of the score (net 1x, bp a month, about 27 months each):</p>
+<table>
+<thead>
+<tr>
+  <th>fifth of score</th>
+  <th>lowest</th>
+  <th>2</th>
+  <th>3</th>
+  <th>4</th>
+  <th>highest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>mean</td>
+  <td><strong>+35.7</strong></td>
+  <td>+14.9</td>
+  <td>+1.9</td>
+  <td>+1.0</td>
+  <td><strong>−2.9</strong></td>
+</tr>
+<tr>
+  <td>worst month</td>
+  <td>−142</td>
+  <td>−143</td>
+  <td>−273</td>
+  <td>−289</td>
+  <td>−600</td>
+</tr>
+</tbody>
+</table>
+<p><em>Intuition.</em></p>
+<ul>
+<li>The carry exists before costs but is small (about 3% of the premium net) and lives in 2010–2016.
+The second half earned nothing.</li>
+<li>Its tail is the trade: skew −2.1, a 15% drawdown of notional, a Calmar of 0.09.</li>
+<li>Timing by richness is backwards. High implied-over-realised comes when realised vol has dropped
+in a calm market, and that is where the crash months were sold. Low or negative scores come right
+after realised vol has jumped above implied, and those months earned most. The Spearman
+correlation is about zero, so the negative Pearson slope comes from the tail months.</li>
+</ul>
+<p><em>Post hoc notes (after the first data run, 2026-12-08; none changes a plan definition).</em></p>
+<ol>
+<li><p>While testing <code>straddles.py</code> before the looks, the P&amp;L of three training months was printed:
+2011-01, 2015-03 and 2020-03. No score was paired with them.</p>
+</li>
+<li><p><strong>Beta to the S&amp;P.</strong> The plan asked for the correlation with the ES return over each hold (0.59).
+A regression on it, added after the looks, gives:</p>
+<p>| | alpha bp/month | alpha <span class="math">\(t\)</span> | beta per bp of ES | <span class="math">\(R^2\)</span> |
+|---|---|---|---|---|
+| gross | −0.4 | −0.04 | 0.145 | 0.35 |
+| net 1x | −7.3 | −0.76 | 0.145 | 0.35 |
+| net 2x | −14.2 | −1.50 | 0.145 | 0.35 |</p>
+<p>Against a same-beta hold of the future (owner: judge against an exposure- and beta-matched
+baseline), the short straddle adds nothing before costs and loses after. In March 2020 the
+same-beta hold lost about 212 bp (0.145 × −1,465); the straddle lost 600.</p>
+</li>
+<li><p>The reversed timing (sell right after realised vol rises above implied) is visible in the
+training fifths above. That is a data-mined observation, not a tested one: any card on it would be
+new, counted in <code>carry</code>, and could only be confirmed after 2021.</p>
+</li>
+</ol>
+<h2 id="8-conclusion">8. Conclusion</h2>
+<p>Recommendation: close
+Reason: The one-month at-the-money E-mini straddle, sold every month and delta-hedged, earns +10.9 bp of notional a month net of 1x costs over 2010–2021 (<span class="math">\(t\)</span> 1.15), all of it in 2010–2016, and it is equity beta (post hoc alpha after the ES return −0.4 bp gross) with a worse tail (March 2020 = 55 months of carry). The timing score is refuted twice (slope <span class="math">\(t\)</span> −1.29; timed minus scaled always-on −7.7 bp, <span class="math">\(t\)</span> −1.45), so no engine build for an options P&amp;L model is justified by this card.
+Concluded: 2026-12-08
+Lead decision: close (lead, 2026-12-08)</p>
+<p>The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
+card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
+two sentences of reason, and the date. The research lead writes the decision at the next shift
+(owner decision DX54), as <code>Lead decision: &lt;one of the four&gt; (lead, YYYY-MM-DD)</code>; a <code>close</code> or
+<code>conditioner</code> decision goes in the daily digest, and the owner can overrule it.</p>
+<p><strong>Close memo.</strong> The owner asked whether there is an IV carry trade in the option chains we hold. In
+the form the literature measures, a delta-hedged at-the-money S&amp;P straddle, the answer from
+2010–2021 is: a small one before costs, none after 2016, and none at all once the S&amp;P's own return
+is taken out.</p>
+<p>What the chain shows:</p>
+<ul>
+<li>The protection bid is real: puts outnumber calls about two to one, and the skew is negative every
+day.</li>
+<li>At the money the premium over trailing realised vol is under one vol point. The rich part of index
+options is the downside wing, which this card does not sell.</li>
+</ul>
+<p>What would reopen it:</p>
+<ul>
+<li><strong>The wing, not the strike.</strong> Selling the 25-delta put (or a put spread), delta-hedged, is where the
+risk-reversal premium sits. That is a new card in <code>carry</code>, with its own tail read.</li>
+<li><strong>Form (c), ES against ZB implied vol,</strong> once the owner signs off DATA-4 (OZB). Rates vol has its
+own payers, the hedgers of mortgage convexity, and IDEA-045's conditioner.</li>
+<li><strong>The reversed timing</strong> (§7 post hoc 3), only as a new counted card confirmed after 2021.</li>
+</ul>
+<p>A screen of any of them still needs an options P&amp;L model in the native engine. This EDA's
+<code>straddles.py</code> is the research version: settle to settle, delta at the settle, ticks for costs.</p>
+
+</main>
+</body>
+</html>
