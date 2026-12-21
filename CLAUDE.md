@@ -86,7 +86,7 @@ python -m alpha_research.lineage check                           # registry (ids
 python -m alpha_research.lineage export [--vault DIR] [--digests DIR]  # Obsidian map: models, cards, studies, report index (G152); default ~/PA Investment/研究谱系; make lineage
 #   add a model to alpha_research/research/lineage/models.yaml before drawing it; guide docs/guides/model_lineage.md
 
-# Process audit (UP-18): six checks of the research process, red or green, no model
+# Process audit (UP-18): seven checks of the research process, red or green, no model
 python -m alpha_research.audit [--notion-experiments N] [--json]  # exit 0 green · 1 a check failed · 2 a check could not run
 
 # Research lead (UP-24, DX44): weekly plan, pass probability before each trial, powered-trials scoreboard
@@ -157,7 +157,9 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
     connectors/local_files.py, verify_kit.py   Local-folder ingest of hand-downloaded files
                      (data_lake/inbox/<source>/) and PASS/WARN/FAIL verifiers (G106, docs/guides/local_file_ingest.md)
   kb_index/          Indexer for knowledge/brain + IDEAS.md (data_lake/brain.sqlite)
-  audit/             Process audit: cards = ledger = index, pre-checks, open PRs, stale checkout
+  audit/             Process audit: cards = ledger = index, pre-checks, open PRs, stale checkout, tracker (G220)
+  research_tracker/  Research tracker (G220, DX172): one entry file per PR under research/tracker/, the frozen
+                     STRATEGY_TRACKER.md, one chronological view (make tracker), check, migrate-branch
                      (python -m alpha_research.audit)
   lead/              Research lead (DX44): weekly plan check, pass probability before each trial
                      (prior.json, pass-probability table of the spec's gate rule set), powered-trials
@@ -373,19 +375,27 @@ Any work — code, fixes, analysis, or discussion — that directly addresses to
 - Conversations or analysis that resolve open questions in a strategy doc
 - New signals, parameter changes, or risk rule adjustments tied to a research strategy
 
-**Format — append to `alpha_research/research/STRATEGY_TRACKER.md` under the relevant strategy or topic section:**
+**Where (G220, owner decision DX172, 2026-12-21):** each PR writes its own entry file,
+`alpha_research/research/tracker/<YYYY-MM-DD>_<ITEM>_<branch>.md`, so no two PRs edit the same tracker file. Start it with
+`python -m alpha_research.research_tracker new <ITEM> --session <who> --title "..."`. The history up to 2026-12-21 is the
+frozen `alpha_research/research/STRATEGY_TRACKER.md`: never edit it (its hash is pinned; pre-commit, the unit suite and
+audit check 7 refuse a change). Guide: `docs/guides/research_tracker.md`.
+
+**Format — one or more entries in that file:**
 ```
-### YYYY-MM-DD — <short description>
+### YYYY-MM-DD — <ITEM>: <short description> (<who>)
 - What changed / what was discussed and why
 - Files modified (if any; write "discussion only" if no code changed)
 - Status: [IN PROGRESS | COMPLETE | BLOCKED]
 ```
 
 **Rules:**
-- Log the date and a one-line summary as a comment (`# YYYY-MM-DD: <what>`) at the top of any edited `alpha_research/research/` file.
+- Edit only your own PR's entry file. A later PR that adds to an older entry writes its own file.
 - If creating a new file under `alpha_research/research/`, add the creation date and author context in the file header.
-- Do not batch multiple days of work into a single entry — one entry per session.
-- The tracker (`alpha_research/research/STRATEGY_TRACKER.md`) is the source of truth for all research-related history.
+- Do not batch multiple days of work into a single entry.
+- The tracker is the source of truth for all research-related history. Read it as one chronological view with
+  `make tracker` (or `python -m alpha_research.research_tracker show --since D --grep X`).
+- An open branch that still appends to `STRATEGY_TRACKER.md`: `python -m alpha_research.research_tracker migrate-branch --commit`.
 
 ## Workflow Changes: Keep Docs and Files in Step (MANDATORY)
 
@@ -403,7 +413,7 @@ team routine, a CLI, a schedule, or a folder or naming convention. The change is
   duplicate or stale copy.
 - **Rules kept outside the repo have a repo copy.** A rule that lives in a team manual or a scheduled-task prompt is
   mirrored in a repo guide in the same change, so the repo is never behind.
-- **Trackers carry it.** `STRATEGY_TRACKER.md` or the data ledger, the Notion Decisions row and the Work Item note.
+- **Trackers carry it.** The PR's research tracker entry file or the data ledger, the Notion Decisions row and the Work Item note.
 - **Old text does not contradict.** Remove superseded text or mark it superseded with the date.
 
 Every PR that changes a process lists the documents it updated in its description ("Docs updated: ..."), or says

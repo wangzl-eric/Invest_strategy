@@ -1,5 +1,11 @@
 # Strategy Tracker
-# 2026-12-21: RF-TEAM G219 (researcher session spare-1) — Python 3.12 becomes the repo's default env (DX171): lint on 3.12, f-string spacing fixed, hooks independent of the shell's Python, docs say 3.12; discussion and tooling only, no research result touched
+
+> **Frozen on 2026-12-21 (G220, owner decision DX172). Never edit this file again**: a unit test pins its hash, so
+> the PR check fails on any change. Each PR now writes its own entry file under `alpha_research/research/tracker/`
+> (`python -m alpha_research.research_tracker new <ITEM> --session <who> --title "..."`), so no two PRs edit the same
+> tracker file. One chronological view of this file and the entry files: `make tracker`, or
+> `python -m alpha_research.research_tracker show`. Guide: `docs/guides/research_tracker.md`.
+
 # 2026-12-21: RF-TEAM G213 (researcher session spare-4) — the research home page redrawn as a control panel; numbers unchanged
 # 2026-12-21: RF-TEAM G195 (researcher session spare-4) — independent check of PR #376 (DX165, the gate before a trial is an economic judgement): nothing else loosened, recorded state identical; hold on two small points; no trial
 # 2026-12-21: RF-TEAM G193 (researcher session rf-team-g160-bond-state) — the gate before a trial is qualitative (DX165): pre-check item 4 is the economic case, the computed pass chance is retired; no recorded hash or verdict moved; no trial
@@ -5949,11 +5955,3 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Report: `docs/data/history/2026-12-21_g211_fred_pit_reingest/validation_report.html` (compute.py, build_report.py, results.json beside it). Follow-ups for the lead (a separate goal, not here): verify_fred reads only the last manifest; the 15 OECD series have no registered lag.
 - Owner sign-off, 2026-12-21 12:06 SGT, typed in the lead session: "签收" (WARN, the 12 series only; no new use limit). Recorded in the data ledger by the lead's request (researcher session spare-1). PR #391 is merged by the lead, not by the researcher.
 - Status: COMPLETE
-
-### 2026-12-21 — RF-TEAM G219 / TOOL-7: Python 3.12 becomes the default env (DX171) (researcher session spare-1)
-- Owner, 2026-12-21, typed: "正式切到3.12" (DX171). Lead goal G219 = the repo half of `docs/guides/python_env.md` rows 7 and 10 (PR #203 was 1,275 commits behind: its diff was read and ported, not merged).
-- Lint job moved to Python 3.12. flake8 6.1.0 on 3.12 reported 67 E225/E226/E231 findings inside f-strings; they are fixed in the code (spacing only; `ast.dump` before and after is identical for each of the 11 files), no ignore added. One of them is a record under `alpha_research/research/strategies/` (vol_conditioned_reversal_2026-06-13_rejected/preliminary_backtest.py): spacing only, dated header line added.
-- Pre-commit: black's `language_version: python3.9` removed; every local hook runs through `scripts/hook_python.sh` (works before and after the terminal switch); new `tests/unit/test_precommit_hooks.py`. `pyrightconfig.json` 3.12; `make install` runs in 3.12 and refuses 3.10, naming `requirements-py310.txt`. Pins (lead, option B): the old pins moved with `git mv` to `requirements-py310.txt` (fallback env, `tests-py310.yml`, root `environment.yml`, Dockerfiles, `bin/start.bat`; Docker not built); `requirements.txt` now holds the 3.12 pins (the old `infrastructure/python-env/ci-requirements.txt` moved there, one source of truth, checked against the lock by `test_python_env_pins`). 3.10 path proven in CI on this branch (install of `requirements-py310.txt`, `pip check` clean, suite green; the temporary trigger and step are removed); `CLAUDE.md`, `AGENTS.md`, `README.md`, env files and the guide say 3.12 is the default.
-- Left: `tests-py310.yml` stays until the owner deletes the old env (row 12); rows 1, 3, 5, 6, 8 are the lead's machine step after the merge.
-- Files modified: .github/workflows/{tests,tests-py310}.yml, .pre-commit-config.yaml, Makefile, pyrightconfig.json, requirements.txt, requirements-py310.txt (renamed), environment.yml, infrastructure/python-env/environment.yml (comment), infrastructure/Dockerfile.{backend,frontend,research}, bin/start.bat, tests/unit/test_python_env_pins.py, scripts/hook_python.sh, tests/unit/test_precommit_hooks.py, CLAUDE.md, AGENTS.md, README.md, docs/guides/python_env.md, 11 Python files (spacing only).
-- Status: COMPLETE (PR not merged by the researcher)

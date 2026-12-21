@@ -26,7 +26,7 @@ KIND_ZH = {
 # Files nearly every PR touches: they say nothing about its kind.
 COMMON = re.compile(
     r"(^|/)(STRATEGY_TRACKER\.md|INDEX\.md|RESEARCH_INDEX\.md|CLAUDE\.md|\.gitignore|DATA_TRACKER\.md|ledger\.jsonl)$"
-    r"|^tests/|^docs/repo_layout\.md$|^docs/guides/"
+    r"|^tests/|^docs/repo_layout\.md$|^docs/guides/|^alpha_research/research/tracker/"
 )
 PATH_KINDS: Sequence[Tuple[str, re.Pattern]] = (
     ("tooling", re.compile(r"^knowledge/shared/")),

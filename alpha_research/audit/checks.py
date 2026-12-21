@@ -25,6 +25,7 @@ TITLES = {
     "4b": "ledger and Notion Experiments agree on the count",
     "5": "research_pack check --all passes",
     "6": "the main checkout is not behind origin/main",
+    "7": "the tracker: history frozen, no open PR edits it",
 }
 
 VERDICTS = ("PASS", "FAIL")
@@ -580,6 +581,39 @@ def check_not_behind(
         for s in states
     )
     return _result("6", summary, problems)
+
+
+# ---------------------------------------------------------------------------
+# 7 — the research tracker (G220, DX172): frozen history, entry files, no open PR edits the history
+# ---------------------------------------------------------------------------
+
+TRACKER_HISTORY = "alpha_research/research/STRATEGY_TRACKER.md"
+
+
+def check_tracker(
+    local_problems: Sequence[str], prs: Optional[Sequence[OpenPR]], pr_error: str = ""
+) -> CheckResult:
+    """The checkout's tracker passes ``research_tracker check``, and no open PR changes the frozen history:
+    such a PR conflicts with every other one that does. ``migrate-branch`` moves its lines to an entry file.
+    """
+    problems = list(local_problems)
+    notes = []
+    if prs is None:
+        notes.append(f"open PRs not read: {pr_error}")
+        editing = []
+    else:
+        editing = [pr for pr in prs if TRACKER_HISTORY in pr.files]
+    for pr in sorted(editing, key=lambda p: p.number):
+        problems.append(
+            f"#{pr.number} {pr.title} edits the frozen STRATEGY_TRACKER.md (branch {pr.branch}): "
+            "run `python -m alpha_research.research_tracker migrate-branch --commit` on it"
+        )
+    summary = f"{len(local_problems)} problem(s) in the checkout; " + (
+        f"{len(editing)} open PR(s) edit the frozen history"
+        if prs is not None
+        else "open PRs not read"
+    )
+    return _result("7", summary, problems, notes)
 
 
 # ---------------------------------------------------------------------------

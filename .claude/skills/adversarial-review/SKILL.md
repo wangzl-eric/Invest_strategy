@@ -92,5 +92,6 @@ manifest's pre-committed promotion rules and honest `n_trials` · **recommendati
   `graveyard` if the review found it is a known artefact; tell the owner which.
 - Before a no-go that sends the card to `graveyard`, and after a formal review that does not pass, do
   `/failure-review`: where it failed, why in the data, what to add.
-- Log a dated `STRATEGY_TRACKER.md` entry. Never run the final (embargo-unlocking) review or promote
+- Log a dated entry in this PR's tracker entry file under `alpha_research/research/tracker/` (G220;
+  `python -m alpha_research.research_tracker new <ITEM> --session <who> --title "..."`; the old `STRATEGY_TRACKER.md` is frozen). Never run the final (embargo-unlocking) review or promote
   — both are the owner's.

@@ -1,4 +1,3 @@
-# 2026-12-21: G219 - spacing inside f-string expressions only (flake8 on Python 3.12 reads them); the syntax tree is unchanged.
 # 2026-06-14: PRELIMINARY local-data diagnostic for vol_conditioned_reversal.
 # NOT the canonical review path. It bypasses python -m alpha_research.review (which
 # needs FRED VIXCLS + the ~1999 backfill, both network) and runs the engine + stats
