@@ -672,7 +672,7 @@ class TestResearchHomeAgent:
         home.plist_home = home.root / "Library" / "LaunchAgents" / f"{HOME_LABEL}.plist"
         return home
 
-    def setup(self, home, checkout, *args):
+    def run_setup(self, home, checkout, *args):
         return home.bash(checkout, "setup_research_home.sh", *args)
 
     def test_plist_is_always_on(self):
@@ -686,10 +686,10 @@ class TestResearchHomeAgent:
         assert (REPO / runner.replace("__REPO__/", "")).exists()
 
     def test_installs_from_the_jobs_checkout_only(self, agent):
-        done = self.setup(agent, agent.main)
+        done = self.run_setup(agent, agent.main)
         assert done.returncode == 1 and "Not installed from here" in done.stderr
         assert "setup_research_home.sh" in done.stderr
-        done = self.setup(agent, agent.jobs)
+        done = self.run_setup(agent, agent.jobs)
         assert done.returncode == 0, done.stderr
         assert f"http://localhost:{agent.port}/" in done.stdout
         plist = plistlib.loads(agent.plist_home.read_bytes())
@@ -702,8 +702,10 @@ class TestResearchHomeAgent:
         with socket.socket() as server:
             server.bind(("127.0.0.1", agent.port))
             server.listen()
-            assert self.setup(agent, agent.main).returncode == 1  # creates the clone
-            done = self.setup(agent, agent.jobs)
+            assert (
+                self.run_setup(agent, agent.main).returncode == 1
+            )  # creates the clone
+            done = self.run_setup(agent, agent.jobs)
         assert done.returncode == 1 and "already in use" in done.stderr
         assert not agent.plist_home.exists()
         assert "launchctl load" not in (
@@ -711,18 +713,18 @@ class TestResearchHomeAgent:
         )
 
     def test_update_says_to_restart_and_remove_keeps_the_checkout(self, agent):
-        assert self.setup(agent, agent.main).returncode == 1
-        assert self.setup(agent, agent.jobs).returncode == 0
+        assert self.run_setup(agent, agent.main).returncode == 1
+        assert self.run_setup(agent, agent.jobs).returncode == 0
         agent.commit(agent.origin, "second")
-        done = self.setup(agent, agent.main, "update")
+        done = self.run_setup(agent, agent.main, "update")
         assert done.returncode == 0, done.stderr
         assert "kickstart -k" in done.stdout and HOME_LABEL in done.stdout
         assert (agent.jobs / "note.txt").read_text() == "second"
-        assert self.setup(agent, agent.main, "remove").returncode == 0
+        assert self.run_setup(agent, agent.main, "remove").returncode == 0
         assert not agent.plist_home.exists() and agent.jobs.exists()
 
     def test_the_run_serves_with_the_shared_data_and_replaces_itself(self, agent):
-        assert self.setup(agent, agent.main).returncode == 1
+        assert self.run_setup(agent, agent.main).returncode == 1
         done = agent.bash(agent.jobs, "run_research_home.sh")
         assert done.returncode == 0, done.stderr
         spool = f"{agent.main / 'data_lake'}/{tracker.SPOOL_DIR}/research_home.jsonl"
