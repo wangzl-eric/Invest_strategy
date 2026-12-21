@@ -108,7 +108,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does SPY held only from the close to the next open, at the volatility of SPY held all day, beat the all-day hold after two auction fills a day, in 1993 to 2009 (not read here) and in 2010 to 2021 (seen)?
 - **Verdict**: narrow by the plan's rule (lead decision pending; my reading close): the overnight book at equal vol beat the all-day hold by +3.7% a year net 0.5 bp in 1993-2009 (t 0.91) and lost 3.7% in 2010-2021 (t -1.05); the edge is a 1990s fact, the named payers leave no trace, and two fills a day at 1.8x leverage cost more than the edge after 1999
-- **Next step**: lead decides narrow or close (DX54). Narrow keeps the card for the owner's word on auction costs below the 2 bp floor and on a close fill; my recommendation is close. Nothing after 2025-09-30 read
+- **Next step**: closed by the lead 2026-12-22 (DX54): the one unseen look is +3.7% a year at t 0.91 and the edge is the 1990s; no fill or cost ruling could rescue it. No spec, no owner questions
 
 | Input | From | Check |
 |---|---|---|

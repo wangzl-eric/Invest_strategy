@@ -140,7 +140,7 @@ met: P7-1's mean is above zero; the signs are opposite but P7-1's |t| is 0.91, u
 trace. The gap nights of 2001 and 2020 fail the 10% line beyond the hold. Even a zero-cost fill would not make a
 sleeve of what is left since 2000, so I would not take the auction-cost question to the owner.
 Concluded: 2026-12-22
-Lead decision: pending
+Lead decision: close (lead, 2026-12-22). The one unseen look (P7-1, 1993–2009) is +3.7% a year over the all-day hold at equal volatility, net of 0.5 bp (t 0.91). The edge is the 1990s (+8.1% to 1999, +0.8% from 2000), the seen 2010–2021 look is −3.7%, and three of the four payer rows are refuted, so no fill or cost ruling could rescue it. The §3b row added after the run is disclosed and decides nothing.
 
 ## 9. Failure review
 

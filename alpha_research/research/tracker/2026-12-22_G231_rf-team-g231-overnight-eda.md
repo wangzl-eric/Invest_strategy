@@ -18,3 +18,9 @@
   study.yaml), `knowledge/reports/IDEAS.md` (IDEA-113 eda line), `knowledge/studies/INDEX.md`,
   `alpha_research/research/lineage/models.yaml` (M-197 to M-199).
 - Status: COMPLETE (EDA); lead decision pending
+
+### 2026-12-22 — G231: IDEA-113 lead decision close recorded (researcher session bond-state)
+- The lead's decision (close, 2026-12-22; §3b row stays, disclosed as post hoc) written into eda.md §8 in the lead's
+  words; the card's *eda:* line and study.yaml next_step say close. Card status unchanged (unvalidated).
+- Files: eda.md, study.yaml, knowledge/reports/IDEAS.md
+- Status: COMPLETE
