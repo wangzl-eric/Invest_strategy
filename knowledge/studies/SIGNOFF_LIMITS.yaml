@@ -102,6 +102,21 @@ limits:
     uses: "the 15 OECD monthly series of G168 (IRLTLT01, IR3TIB01, SPASTT01 for CA, AU, FR, SE, CH) are signed off; the 8 series of G160 are not. The owner signed on the condition that Australia's 3-month rate for 1969-11 and France's share index for 1982-03 are treated as missing"
     note: "The row does not name the 8 codes. They are read from the records: `pit.py` registers 45-day lags for exactly these 8 (commit 7430899d, G166, 'DE/GB yields, DE/GB/JP 3-month rates and share prices') and G160's `run_abroad.py` lists the same codes plus IRLTLT01JPM156N, which the lake held before G160 (MACRO_FRED_SERIES). `series: all` on this dataset is refused: it would include them."
 
+  - id: SL-009
+    dataset: fred/macro/alfred_us/native
+    signoff: {ts: "2026-12-21T01:27:41+00:00", by: "owner (spoken go-ahead for the EDA, read by the lead as the sign-off)", status: WARN}
+    quote:
+      - "Monthly frequency only; read to 2025-09-30"
+      - "The words are a spoken go-ahead for the EDA; the lead read them as the data sign-off and this row records that reading."
+      - "for the 16 series of G206 only: UMCSENT; Philadelphia GACDFSA066MSFRBPHI, NOCDFSA066MSFRBPHI, GACDFNA066MNFRBPHI, NOCDFNA066MNFRBPHI; Empire GACDISA066MSFRBNY, NOCDISA066MSFRBNY, GACDINA066MNFRBNY, NOCDINA066MNFRBNY; Dallas BACTSAMFRBDAL, BACTUAMFRBDAL; PAYEMS, INDPRO, RSAFS, HOUST, DGORDER"
+      - "use limited to first-print and as-of reads of the stored vintages for IDEA-106's EDA and its tests, never the latest revised values as if known at the time"
+      - "the seasonally adjusted regional surveys only for the revision audit"
+    frequency: [monthly]
+    to: 2025-09-30
+    series_allowed: [UMCSENT, GACDFSA066MSFRBPHI, NOCDFSA066MSFRBPHI, GACDFNA066MNFRBPHI, NOCDFNA066MNFRBPHI, GACDISA066MSFRBNY, NOCDISA066MSFRBNY, GACDINA066MNFRBNY, NOCDINA066MNFRBNY, BACTSAMFRBDAL, BACTUAMFRBDAL, PAYEMS, INDPRO, RSAFS, HOUST, DGORDER]
+    uses: "first-print and as-of reads of the stored vintages, for IDEA-106's EDA and its tests only; never the latest revised values as if known at the time; each series from its real-time start (report section 1), earlier months only as history inside a vintage; the seasonally adjusted regional surveys only for the revision audit."
+    note: "Added by the G206/G208 researcher on the research lead's authority (lead message 2026-12-21). The signing words are the owner's spoken go-ahead for the EDA, read by the lead as the sign-off. Scope stays narrow: IDEA-106's EDA and its tests, to 2025-09-30. Widening it, for example to the derived card IDEA-107 or to a run past 2025-09-30, is the owner's and is not done here."
+
 older_studies:  # frozen 2026-12-21 (G198/G201): the folders checked by what they state; any other folder is checked as new, whatever its date.
   # main's 76 folders, and 5 more from open PRs (#286, #309, #367, #373) that merge later
   - 2026-06-24_volatility_workstation

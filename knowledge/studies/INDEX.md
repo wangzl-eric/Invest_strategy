@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
 | [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
 | [EDA: IDEA-104, duration insurance only in the positive stock-bond correlation state (US, DE, UK, JP descriptive; six unseen markets for the P7 looks)](2026-12-19_eda_inflation-state-insurance/) | 2026-12-19 | complete | 2021-12-31 | [inflation_state_eda.html](2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html) | [IDEA-104](../reports/IDEAS.md#idea-104) |
@@ -82,6 +83,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)
+
+`2026-12-21_eda_soft-hard-momentum` · complete · data to 2025-09-30
+
+- **Question**: Does the IDEA-106 mechanism hold up in the data, link by link: do surveys lead activity in real time, and do stocks and credit earn less after the state?
+- **Verdict**: narrow: surveys lead activity in real time (t 4.85 / 6.18 at 3 / 6 months) but stocks were not paid for the cut (P7-1 t -0.26), credit weakly (P7-2 t 0.41); only inside 10-month uptrends (P7-3 t 1.97, BH 0.11); no spec as carded
+- **Next step**: lead decision 2026-12-21: stop at the EDA, no spec as carded; narrow accepted as a derived card only (IDEA-107: surveys below their own average and below activity), queued behind the existing cards, judged once on 2022 onward
+
+| Input | From | Check |
+|---|---|---|
+| ALFRED vintages: Michigan sentiment, Philadelphia and New York Fed surveys (not seasonally adjusted), Dallas Fed, five activity series; adjusted surveys for P1 only | lake `fred/macro/alfred_us/native` | signed-off — verification WARN 2026-12-21 (docs/data/history/2026-12-21_alfred_soft_hard_verification.md); owner's spoken go-ahead 2026-12-21 09:27 SGT, recorded as the sign-off (G208) |
+| ETF daily bars, total return (stock leg and the base book's credit sleeve) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED cash, regime-proxy inputs and the VIX curve for P8 (point in time) | lake `fred/macro/global/native` | signed-off — DTB3, T10Y2Y, VIXCLS, VXVCLS daily (VXVCLS from 2007-12), CPIAUCSL monthly, WALCL weekly, each read at its own frequency |
 
 ## How far can our simulated pass chances be trusted (G177)
 
