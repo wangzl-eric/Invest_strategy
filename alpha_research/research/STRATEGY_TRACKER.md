@@ -22,6 +22,7 @@
 # 2026-12-21: RF-TEAM G202 (researcher session rf-team-g160-bond-state) — independent check of PR #383 (G200, seven late ledger rows): the rows are right, the database needs no correction; hold the command for five small holes; no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
 # 2026-12-21: RF-TEAM G191 (researcher session spare-1) — the owner's research home page: principles, every card by stage, effort, threads, live on :8765; no card, ledger, gate or config changed (G200 follow-up: late ledger rows read from both ledgers and dated by ran_at; the known-runs note removed)
+# 2026-12-21: RF-TEAM G196 (researcher session spare-4) — independent check of PR #378 (G191, the research home page): hold on five points (cards shown as waiting that were decided, G138's failed run missing, the wrong one of two same-day EDAs, pass chances as live reasons, 8 merged PRs missing and a wide research label); no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
 # 2026-12-20: RF-TEAM G176 (researcher session rf-team-g162-credit-hedge) — no "hedge confirmed" label: on real data a short of the 60/40 gains t 8.1 in its down months and loses 0.45% a month overall; compare each hedge card with holding less stock; proposal, no trial
@@ -4853,6 +4854,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Owner page with the stopped cards: `docs/plans/2026-12-21_pretrial_gate_qualitative.md`. Inventory: `docs/plans/2026-12-21_g193_pretrial_inventory.md`.
 - No trial, no look, no data read. No stopped card reopens by itself.
 - Status: [IN PROGRESS] merges only on the owner's word for the PR
+### 2026-12-21 — RF-TEAM G196: independent check of G191, the research home page (researcher session spare-4)
+- PR #378 at a6bc2615: **hold**. Trial ledger, dates, Chinese charter, read-only server and the old browser output check out; some lines the owner would steer by are wrong.
+- H1: IDEA-069, 070, 073 and 105 are shown as waiting for the lead, who had decided. H2: IDEA-095's failed run (G138) is missing from its card and from two tables. H3: of two same-day EDAs the page takes the alphabetically last (IDEA-096).
+- H4: pass chances stand as live reasons (DX165). H5: 8 of 225 merged PRs are missing; blind labels agree on 53 of 59, but cards, EDAs, trials and reviews are 77 of 214 (36%) against 63% labelled research.
+- Re-check at 20a900aa, same day: **still hold, on two lines**. "Stopped by the old pass-chance line" is said of IDEA-076, 087 and 088, which failed on the evidence (half right for 065, 066, 084). IDEA-096 names the ladder as its next step, but G144 ran it on 2026-12-16 and its five trials are missing from the trial tables. H1, H2, H5 and N1 to N7 are closed.
+- Second re-check at 4596432b, same day: **clear**. Both lines are fixed. When G200 enters the missing runs in the ledgers, the page's note on them goes out of date and the page must read `experiment_ledger`.
+- Third re-check at eafeb5a8 (after G200), same day, page built from a copy of the real ledger: **hold on one line**. Weekly counts match my own count (9 trials, 50 looks in six weeks; IDEA-095's run counted once). The six book runs are cited as rows of the signal ledger; they are rows of `experiment_ledger`.
+- Final re-check at 0510e69c, same day, on the live database: **clear**. Weekly counts match my own count (six weeks: 9 trials, 50 looks; all time 35 trials = 29 screens + 6 late book runs). Book runs cite the experiment ledger. Full suite 3,483 passed, exit 0.
+- Last look at d240c1bc, same day: table 1 unchanged (35 trials, 50 looks), Chinese reasons right for 047, 061, 073, 103, 105; one line to fix: IDEA-095's reason prints only the run id `late:G138`.
+- Files: docs/plans/2026-12-21_g196_independent_check.md, this tracker
+- Status: COMPLETE (verdict sent to the lead; PR 378 not changed)
+
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
 - PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula
