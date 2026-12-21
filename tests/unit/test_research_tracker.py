@@ -336,3 +336,35 @@ def test_the_command_dry_run_changes_nothing(repo, monkeypatch, capsys):
     )
     assert not (repo / en.ENTRY_DIR).exists()
     assert main(["migrate-branch", "--base", "main", "--head", "main"]) == 1
+
+
+def test_a_detached_head_needs_a_tag(repo, monkeypatch, capsys):
+    """Detached, git names the branch HEAD: refused, not ``..._head.md`` (G220 follow-up, #388)."""
+    _branch(
+        repo,
+        BASE
+        + "\n### 2026-12-21 — RF-TEAM G7: the work (researcher z)\n- Status: COMPLETE\n",
+    )
+    _git(repo, "checkout", "-q", "--detach")
+    with pytest.raises(mg.MigrateError, match=r"detached HEAD\): pass --tag"):
+        mg.migrate_branch(repo, "main")
+    p = mg.migrate_branch(repo, "main", tag="claude/rf-team-g7-work")
+    assert p.name == "2026-12-21_G7_rf-team-g7-work.md"
+
+    monkeypatch.chdir(repo)
+    assert main(["migrate-branch", "--base", "main", "--dry-run"]) == 1
+    assert "detached HEAD" in capsys.readouterr().err
+    args = ["new", "G8", "--session", "z", "--title", "t", "--date", "2026-12-22"]
+    assert main(args) == 1
+    assert not (repo / en.ENTRY_DIR).exists()
+    assert main(args + ["--tag", "rf-team-g8-x"]) == 0
+    assert (repo / en.ENTRY_DIR / "2026-12-22_G8_rf-team-g8-x.md").exists()
+
+
+def test_the_tag_is_the_branch_name_or_the_given_tag():
+    assert mg.branch_tag("claude/rf-team-g7-work") == "rf-team-g7-work"
+    assert mg.branch_tag("origin/claude/Rf-X") == "rf-x"
+    assert mg.branch_tag("HEAD", "claude/rf-y") == "rf-y"
+    for detached in ("HEAD", ""):
+        with pytest.raises(mg.MigrateError):
+            mg.branch_tag(detached)

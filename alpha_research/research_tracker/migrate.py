@@ -51,10 +51,26 @@ def _git(root: Path, *args: str) -> str:
 
 
 def current_branch(root: Path) -> str:
+    """The checked-out branch; ``HEAD`` when detached, ``""`` outside git."""
     try:
         return _git(root, "rev-parse", "--abbrev-ref", "HEAD").strip()
     except MigrateError:
-        return "session"
+        return ""
+
+
+def branch_tag(branch: str, tag: str = "") -> str:
+    """The last part of an entry file's name: the last segment of ``tag`` when given, else of the branch.
+
+    A detached HEAD has no branch name (``git rev-parse --abbrev-ref`` says ``HEAD``): refused, or every
+    detached checkout would write ``..._head.md`` and two PRs could pick the same name.
+    """
+    if tag:
+        return en.slug(tag.rsplit("/", 1)[-1])
+    if branch in ("", "HEAD"):
+        raise MigrateError(
+            "no branch name (detached HEAD): pass --tag <the PR's branch name>"
+        )
+    return en.slug(branch.rsplit("/", 1)[-1])
 
 
 @dataclasses.dataclass
@@ -199,7 +215,7 @@ def plan(old: str, new: str, branch: str = "", item: str = "", tag: str = "") ->
         item = m.group(1) if m else ""
     if not item:
         raise MigrateError(f"no item id in {head[:80]!r}; pass --item")
-    tag = tag or en.slug(branch.rsplit("/", 1)[-1])
+    tag = branch_tag(branch, tag)
     section = first[1]
     front = f"---\nsection: {section}\n---\n\n" if section else ""
     return Plan(
