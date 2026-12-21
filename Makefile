@@ -21,6 +21,7 @@ help:
 
 # Install dependencies
 install:
+	@python -c "import sys; sys.exit(sys.version_info < (3, 12))" || { echo "requirements.txt holds the pins of the default Python 3.12 env; the Python 3.10 fallback env installs requirements-py310.txt"; exit 1; }
 	pip install -r requirements.txt
 
 # Run tests

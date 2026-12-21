@@ -5,7 +5,8 @@
 # the version the work runs on (the arm64 Miniforge env, DX59: researcher sessions and the scheduled jobs). The same
 # suite on Python 3.10, the fallback env, runs in tests-py310.yml on every push to main and nightly. The suite itself is
 # in unit-suite.yml (3 shards, coverage combined over the whole suite). No test is left out of a PR's run.
-# Lint stays on 3.10: flake8 6.1.0 on 3.12 reads inside f-strings and reports spacing that PR #203 fixes.
+# G219 (2026-12-21, DX171): lint runs on 3.12 too, the default env's version. flake8 6.1.0 on 3.12 reads inside f-strings;
+# the 67 spacing findings it reported there were fixed in the code (syntax trees unchanged), so no ignore is needed.
 name: tests
 
 on:
@@ -31,21 +32,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
-      - name: Install linters (same pins as requirements.txt)
+          python-version: "3.12"
+      - name: Install linters (same pins as the default env)
         run: pip install black==23.11.0 flake8==6.1.0
       - name: flake8
         run: flake8 core/ dashboard/ alpha_research/ --max-line-length=120 --ignore=E501,W503,E203
       - name: black
         run: black --check core/ dashboard/ alpha_research/
 
-  # TOOL-7 (DX58): the pins of the Apple-silicon env (infrastructure/python-env/ci-requirements.txt).
+  # TOOL-7 (DX58, DX171): the pins of the Apple-silicon env, the default (requirements.txt).
   unit:
     name: unit 3.12
     uses: ./.github/workflows/unit-suite.yml
     with:
       python-version: "3.12"
-      requirements: infrastructure/python-env/ci-requirements.txt
+      requirements: requirements.txt
       coverage-version: "7.18.0"
       check-name: unit tests (python 3.12)
 

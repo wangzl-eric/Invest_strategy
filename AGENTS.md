@@ -22,7 +22,7 @@ result instead of guessing.
 ## Environment
 
 ```bash
-conda activate ibkr-analytics   # Python 3.10
+conda activate ibkr-analytics   # Python 3.12 (Miniforge, arm64); fallback: the Anaconda 3.10 env, docs/guides/python_env.md
 export PYTHONPATH=.             # required; run everything from the repo root
 make test && make lint          # all tests under tests/; flake8 + black --check
 ```
