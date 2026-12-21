@@ -2,7 +2,7 @@ id: 2026-12-21_eda_vix-term-premium
 date: 2026-12-21
 title: "EDA: IDEA-108, the VIX-futures term premium against the same-beta ES hold"
 question: "Does a short constant-30-day VIX futures position earn more than an ES position with the same market exposure, and how large is its failure at a size the 10% drawdown line allows (2018-02-05, 2020-03)?"
-status: active
+status: complete
 kind: eda
 card: IDEA-108
 data_cutoff: 2025-09-30
@@ -58,7 +58,7 @@ inputs:
     read_from: 2012-04-23
     frequency: daily
     check: signed-off
-report: eda_plan.md
+report: vix_term_premium_eda.html
 ideas: [IDEA-108]
-verdict: ""
-next_step: "plan committed 2026-12-21 before any data run (G227); run the checks, then the looks, then the one Chinese HTML page"
+verdict: "close recommended: hedgers long (92% of training weeks) and contango (84% of sessions) hold, but the residual after the same-beta ES hold is -1.72% a month (P7-1 t -1.27, 102 months), negative under every hedge window, tenor and SVXY; 2018-02 and 2020-03 break the 10% line at w* 0.10, and the surviving weight loses 1.27% a year"
+next_step: "EDA run 2026-12-21 (G227); lead decision pending (DX54); proposed derived card: long VIX futures as the cheaper equity-beta reducer (role risk, family defensive_vol), tested on its own windows"

@@ -1,0 +1,628 @@
+[
+  {
+    "check": "who_positions",
+    "link": "who",
+    "implication": "Hedgers hold the long side, speculators the short (CFTC TFF, VIX futures)",
+    "refuted_if": "leveraged funds net long in more than half the weeks of 2012-2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "weeks": 718,
+      "weeks_train": 522,
+      "share_weeks_net_long_train": {
+        "dealer": 0.8467432950191571,
+        "asset_mgr": 0.9233716475095786,
+        "lev_money": 0.07088122605363985
+      },
+      "share_weeks_dealer_plus_am_net_long_train": 0.9233716475095786,
+      "mean_net_share_of_oi_train": {
+        "dealer": 0.1142977908402609,
+        "asset_mgr": 0.08879058727623503,
+        "lev_money": -0.19577903115021597
+      },
+      "share_weeks_net_long_by_year": {
+        "dealer": {
+          "2012": 1.0,
+          "2013": 1.0,
+          "2014": 0.788,
+          "2015": 0.538,
+          "2016": 0.788,
+          "2017": 1.0,
+          "2018": 0.528,
+          "2019": 0.923,
+          "2020": 0.904,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 0.962,
+          "2025": 0.821
+        },
+        "asset_mgr": {
+          "2012": 1.0,
+          "2013": 1.0,
+          "2014": 0.904,
+          "2015": 0.846,
+          "2016": 0.981,
+          "2017": 0.827,
+          "2018": 0.925,
+          "2019": 0.885,
+          "2020": 0.923,
+          "2021": 0.942,
+          "2022": 0.981,
+          "2023": 0.827,
+          "2024": 0.226,
+          "2025": 0.923
+        },
+        "lev_money": {
+          "2012": 0.0,
+          "2013": 0.0,
+          "2014": 0.154,
+          "2015": 0.327,
+          "2016": 0.135,
+          "2017": 0.0,
+          "2018": 0.094,
+          "2019": 0.0,
+          "2020": 0.0,
+          "2021": 0.0,
+          "2022": 0.0,
+          "2023": 0.0,
+          "2024": 0.189,
+          "2025": 0.026
+        }
+      },
+      "years_dealer_long_and_lev_short": 14,
+      "years": 14
+    },
+    "note": "leveraged funds net long in 7% of training weeks; dealers+asset managers net long in 92%; dealers long and leveraged funds short in 14 of 14 years",
+    "error": null,
+    "seconds": 0.52
+  },
+  {
+    "check": "contango_share",
+    "link": "pressure",
+    "implication": "Futures sit above the VIX most of the time",
+    "refuted_if": "b_t > 0 in under 55% of training sessions",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_basis_positive_train": 0.8391208791208791,
+      "share_f2_above_f1_train": 0.8527472527472527,
+      "sessions_train": 2275,
+      "share_basis_positive_by_year": {
+        "2012": 0.5,
+        "2013": 0.925,
+        "2014": 0.861,
+        "2015": 0.782,
+        "2016": 0.881,
+        "2017": 0.952,
+        "2018": 0.61,
+        "2019": 0.889,
+        "2020": 0.731,
+        "2021": 0.933,
+        "2022": 0.737,
+        "2023": 0.948,
+        "2024": 0.774,
+        "2025": 0.694
+      },
+      "share_f2_above_f1_by_year": {
+        "2012": 0.875,
+        "2013": 0.96,
+        "2014": 0.893,
+        "2015": 0.79,
+        "2016": 0.857,
+        "2017": 0.944,
+        "2018": 0.637,
+        "2019": 0.897,
+        "2020": 0.704,
+        "2021": 0.992,
+        "2022": 0.753,
+        "2023": 0.988,
+        "2024": 0.81,
+        "2025": 0.774
+      },
+      "mean_basis_train": 0.09087316810517157,
+      "median_basis_train": 0.10454943132108485
+    },
+    "note": "CM30 above the VIX on 84% of training sessions",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "roll_down_by_tenor",
+    "link": "trace",
+    "implication": "The curve is steepest at the short end, where the premium is collected",
+    "refuted_if": "flat or convex at the short end in contango",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "contango": {
+        "mean": {
+          "0-15": 0.0456,
+          "15-30": 0.0956,
+          "30-60": 0.152,
+          "60-90": 0.2029,
+          "90+": 0.295
+        },
+        "mean_days": {
+          "0-15": 7.8,
+          "15-30": 22.6,
+          "30-60": 44.7,
+          "60-90": 74.1,
+          "90+": 180.1
+        },
+        "n": {
+          "0-15": 1255,
+          "15-30": 1320,
+          "30-60": 2536,
+          "60-90": 2572,
+          "90+": 15899
+        }
+      },
+      "backwardation": {
+        "mean": {
+          "0-15": -0.0401,
+          "15-30": -0.0608,
+          "30-60": -0.079,
+          "60-90": -0.0868,
+          "90+": -0.0848
+        },
+        "mean_days": {
+          "0-15": 7.6,
+          "15-30": 21.9,
+          "30-60": 44.5,
+          "60-90": 74.0,
+          "90+": 180.1
+        },
+        "n": {
+          "0-15": 241,
+          "15-30": 288,
+          "30-60": 542,
+          "60-90": 542,
+          "90+": 3343
+        }
+      },
+      "slope_per_day_contango": [
+        0.00338,
+        0.00255,
+        0.00173,
+        0.00087
+      ],
+      "steps_contango": [
+        0.05,
+        0.0564,
+        0.0509,
+        0.0921
+      ]
+    },
+    "note": "rising and concave in days to expiry, steepest at the short end; slope per day of F/VIX-1, contango: 0.34%, 0.26%, 0.17%, 0.09%",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "beta_and_convexity",
+    "link": "returns",
+    "implication": "The hedge removes the linear part; what is left is short convexity",
+    "refuted_if": "descriptive, no refutation: it sizes the residual's crash leg",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "mean_beta_same_day": 4.133040938954176,
+      "mean_beta_two_session": 4.108713413204816,
+      "beta_by_era": {
+        "beta1": {
+          "from_2020_10": 3.37,
+          "to_2020_09": 4.657
+        },
+        "beta2": {
+          "from_2020_10": 3.4,
+          "to_2020_09": 4.595
+        }
+      },
+      "beta_by_year": {
+        "beta1": {
+          "2013": 4.915,
+          "2014": 4.213,
+          "2015": 4.493,
+          "2016": 4.567,
+          "2017": 5.527,
+          "2018": 6.968,
+          "2019": 3.417,
+          "2020": 2.677,
+          "2021": 3.514,
+          "2022": 3.628,
+          "2023": 2.195,
+          "2024": 3.709,
+          "2025": 4.341
+        },
+        "beta2": {
+          "2013": 4.599,
+          "2014": 4.195,
+          "2015": 4.317,
+          "2016": 4.356,
+          "2017": 5.698,
+          "2018": 6.838,
+          "2019": 3.362,
+          "2020": 2.838,
+          "2021": 3.404,
+          "2022": 3.543,
+          "2023": 2.213,
+          "2024": 3.938,
+          "2025": 4.436
+        }
+      },
+      "worst5pct_es_days": 154,
+      "worst5pct_mean_short_pct": -11.14444538074051,
+      "worst5pct_mean_beta_times_es_pct": -10.717844565825763,
+      "worst5pct_mean_alpha_pct": -0.4266008149147483,
+      "tail_beta_worst5pct": 3.8288036688776557
+    },
+    "note": "on the worst 5% of ES days the short loses -11.14% against -10.72% from beta",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "crash_size",
+    "link": "failure:vol_spike",
+    "implication": "The failure case, sized at the weight fixed in the plan (w* = 0.10)",
+    "refuted_if": "E1's or E2's unhedged loss at w* is more than 10% of the book (not survivable)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "w_star": 0.1,
+      "carry_month_net1": 0.02648248257107443,
+      "E1": {
+        "unhedged": {
+          "end_pct": -9.22640982191515,
+          "trough_pct": -11.153636447872906,
+          "worst_session_pct": -9.97274087169613,
+          "worst_session": "2018-02-05",
+          "months_of_carry": 42.11703497939992
+        },
+        "hedged": {
+          "end_pct": -5.058340298740982,
+          "trough_pct": -7.349825345143501,
+          "worst_session_pct": -6.960531971826462,
+          "worst_session": "2018-02-05"
+        },
+        "svxy": {
+          "end_pct": -12.885525816356624,
+          "trough_pct": -14.034130110505927,
+          "worst_session_pct": -8.29573937299804,
+          "worst_session": "2018-02-06"
+        },
+        "sessions": 7
+      },
+      "E2": {
+        "unhedged": {
+          "end_pct": -11.619087182146327,
+          "trough_pct": -15.863547115763332,
+          "worst_session_pct": -3.4907044203650086,
+          "worst_session": "2020-03-16",
+          "months_of_carry": 59.902039294043895
+        },
+        "hedged": {
+          "end_pct": -4.45147996701265,
+          "trough_pct": -4.878918681621435,
+          "worst_session_pct": -2.731793460222161,
+          "worst_session": "2020-03-13"
+        },
+        "svxy": {
+          "end_pct": -11.297355511502992,
+          "trough_pct": -15.542084593806004,
+          "worst_session_pct": -3.90536028008663,
+          "worst_session": "2020-03-16"
+        },
+        "sessions": 48
+      },
+      "E3": {
+        "unhedged": {
+          "end_pct": -5.864776933417682,
+          "trough_pct": -5.864776933417682,
+          "worst_session_pct": -2.571291547020186,
+          "worst_session": "2015-08-24",
+          "months_of_carry": 22.145872909300056
+        },
+        "hedged": {
+          "end_pct": -3.3125096297084933,
+          "trough_pct": -3.3125096297084933,
+          "worst_session_pct": -1.3597778596816676,
+          "worst_session": "2015-08-27"
+        },
+        "svxy": {
+          "end_pct": -5.743420579401892,
+          "trough_pct": -5.743420579401892,
+          "worst_session_pct": -1.882369671102533,
+          "worst_session": "2015-08-24"
+        },
+        "sessions": 10
+      },
+      "E4": {
+        "unhedged": {
+          "end_pct": -3.285209314037696,
+          "trough_pct": -7.51786111670082,
+          "worst_session_pct": -4.3517778705848675,
+          "worst_session": "2024-08-05",
+          "months_of_carry": 28.38805273079732
+        },
+        "hedged": {
+          "end_pct": -2.353458047281054,
+          "trough_pct": -5.404635652369194,
+          "worst_session_pct": -3.27523302105666,
+          "worst_session": "2024-08-05"
+        },
+        "svxy": {
+          "end_pct": -3.1441116144855674,
+          "trough_pct": -7.369991240741413,
+          "worst_session_pct": -4.286857908940605,
+          "worst_session": "2024-08-05"
+        },
+        "sessions": 7
+      },
+      "E1_day": {
+        "unhedged_pct": -9.97274087169613,
+        "hedged_pct": -6.960531971826462,
+        "hedged_two_session_pct": -7.438401893509915,
+        "cm30_rise_pct": 99.63096183491383
+      },
+      "max_one_session_cm30_rise_pct": 99.63096183491383,
+      "max_one_session_cm30_rise_day": "2018-02-05",
+      "not_survivable": true,
+      "surviving_weight_post_hoc": 0.061249777601365414,
+      "alpha_month_net1": -0.017247532292073636,
+      "sleeve_return_pct_year": -1.2676890204742541,
+      "not_worth_a_sleeve": true
+    },
+    "note": "at w*=0.10: E1 trough -11.2%, E2 trough -15.9% of the book; sleeve -1.27% a year",
+    "error": null,
+    "seconds": 0.08
+  },
+  {
+    "check": "premium_in_high_vol",
+    "link": "failure:high_vol",
+    "implication": "The residual premium is smaller or negative in months starting with the VIX above 25",
+    "refuted_if": "it is a failure condition: the check sizes it; it refutes nothing",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "mean_alpha_month_net1_pct": {
+        "0.0": -0.9606831317620343,
+        "1.0": 0.2704748193168952
+      },
+      "months": {
+        "0.0": 127,
+        "1.0": 20
+      }
+    },
+    "note": "mean monthly residual 0.27% in high-vol months vs -0.96% otherwise",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "calm_before_shock",
+    "link": "failure:low_vol",
+    "implication": "The large losses start from a calm, crowded state (VIX below 15 in the 21 sessions before)",
+    "refuted_if": "fewer than half of the episodes start from low_vol",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "events": {
+        "E1": "2018-02-01",
+        "E2": "2020-02-24",
+        "E3": "2015-08-18",
+        "E4": "2024-08-01",
+        "loss_2012-12-28": "2012-12-28",
+        "loss_2013-02-25": "2013-02-25",
+        "loss_2013-04-15": "2013-04-15",
+        "loss_2015-06-29": "2015-06-29",
+        "loss_2015-12-11": "2015-12-11",
+        "loss_2016-06-13": "2016-06-13",
+        "loss_2016-09-09": "2016-09-09",
+        "loss_2017-05-17": "2017-05-17",
+        "loss_2017-08-10": "2017-08-10",
+        "loss_2018-10-10": "2018-10-10",
+        "loss_2019-05-13": "2019-05-13",
+        "loss_2019-08-05": "2019-08-05",
+        "loss_2020-03-27": "2020-03-27",
+        "loss_2020-06-11": "2020-06-11",
+        "loss_2021-01-27": "2021-01-27",
+        "loss_2021-05-12": "2021-05-12",
+        "loss_2021-07-19": "2021-07-19",
+        "loss_2021-11-26": "2021-11-26",
+        "loss_2022-05-05": "2022-05-05",
+        "loss_2024-09-03": "2024-09-03",
+        "loss_2025-04-03": "2025-04-03"
+      },
+      "calm_in_21_before": {
+        "E1": true,
+        "E2": true,
+        "E3": true,
+        "E4": true,
+        "loss_2012-12-28": false,
+        "loss_2013-02-25": true,
+        "loss_2013-04-15": true,
+        "loss_2015-06-29": true,
+        "loss_2015-12-11": true,
+        "loss_2016-06-13": true,
+        "loss_2016-09-09": true,
+        "loss_2017-05-17": true,
+        "loss_2017-08-10": true,
+        "loss_2018-10-10": true,
+        "loss_2019-05-13": true,
+        "loss_2019-08-05": true,
+        "loss_2020-03-27": false,
+        "loss_2020-06-11": false,
+        "loss_2021-01-27": false,
+        "loss_2021-05-12": false,
+        "loss_2021-07-19": false,
+        "loss_2021-11-26": false,
+        "loss_2022-05-05": false,
+        "loss_2024-09-03": true,
+        "loss_2025-04-03": false
+      },
+      "share_from_low_vol": 0.64,
+      "loss_sessions_beyond_15pct": [
+        "2012-12-28",
+        "2013-02-25",
+        "2013-04-15",
+        "2015-06-29",
+        "2015-08-24",
+        "2015-12-11",
+        "2016-06-13",
+        "2016-06-24",
+        "2016-09-09",
+        "2017-05-17",
+        "2017-08-10",
+        "2018-02-05",
+        "2018-10-10",
+        "2019-05-13",
+        "2019-08-05",
+        "2020-02-24",
+        "2020-02-27",
+        "2020-03-09",
+        "2020-03-12",
+        "2020-03-16",
+        "2020-03-27",
+        "2020-06-11",
+        "2021-01-27",
+        "2021-02-25",
+        "2021-05-12",
+        "2021-07-19",
+        "2021-11-26",
+        "2022-05-05",
+        "2024-08-02",
+        "2024-08-05",
+        "2024-09-03",
+        "2025-04-03",
+        "2025-04-04",
+        "2025-04-10"
+      ],
+      "fwd21_alpha_net1_pct_after_low_vol_month_end": -2.526649836269832,
+      "fwd21_alpha_net1_pct_other_month_ends": -0.19658469968229347,
+      "month_ends": {
+        "low_vol": 58,
+        "other": 82
+      }
+    },
+    "note": "16 of 25 shocks had the VIX below 15 in the 21 sessions before",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "hedge_in_drawdowns",
+    "link": "failure:equity_drawdown",
+    "implication": "In equity drawdowns the ES hedge covers the beta part of the loss; the residual still loses",
+    "refuted_if": "sizes the residual; no refutation",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "sessions": 352,
+      "sum_short_net1_pct": -259.80540806694165,
+      "sum_alpha_net1_pct": 42.08952801086643,
+      "hedge_pnl_pct": 301.89493607780804,
+      "share_of_loss_offset": 1.1620040488149561,
+      "outside": {
+        "sessions": 2725,
+        "sum_short_net1_pct": 685.6249956157505,
+        "sum_alpha_net1_pct": -158.70802385746904
+      }
+    },
+    "note": "in drawdown sessions: short -260%, residual 42% (summed)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "open_interest_around_shocks",
+    "link": "failure:not measurable (the ETP roll's size against open interest)",
+    "implication": "Open interest rises into the calm before a shock and falls after it",
+    "refuted_if": "descriptive; it only shows what can be seen of the unmeasurable condition",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "E1": {
+        "rise_into_pct": -1.1152631546220482,
+        "change_after_pct": -33.566352082516374
+      },
+      "E2": {
+        "rise_into_pct": 5.300524101792248,
+        "change_after_pct": -34.954719120028955
+      },
+      "E3": {
+        "rise_into_pct": -1.9446841242885426,
+        "change_after_pct": -8.031634618169504
+      }
+    },
+    "note": "open interest rose into 1 of 3 shocks and fell after 3",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "payers_leave",
+    "link": "failure:post_2021",
+    "implication": "The payers left after 2018 and 2021: open interest and contango lower",
+    "refuted_if": "descriptive",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "by_era": {
+        "contango": {
+          "2013-2017": 0.8801,
+          "2018-2021": 0.7907,
+          "2022-2025": 0.7945
+        },
+        "mean_basis": {
+          "2013-2017": 0.1069,
+          "2018-2021": 0.0715,
+          "2022-2025": 0.0626
+        },
+        "cftc_oi": {
+          "2013-2017": 424087.9192,
+          "2018-2021": 378569.813,
+          "2022-2025": 358515.1951
+        }
+      },
+      "cftc_oi_by_year": {
+        "2013": 394646.42307692306,
+        "2014": 390208.0961538461,
+        "2015": 332993.01923076925,
+        "2016": 412979.42307692306,
+        "2017": 589612.6346153846,
+        "2018": 461615.88679245283,
+        "2019": 410853.3076923077,
+        "2020": 302831.78846153844,
+        "2021": 338978.26923076925,
+        "2022": 309433.98076923075,
+        "2023": 375824.71153846156,
+        "2024": 376144.75471698114,
+        "2025": 372657.3333333333
+      },
+      "contango_by_year": {
+        "2013": 0.925,
+        "2014": 0.861,
+        "2015": 0.782,
+        "2016": 0.881,
+        "2017": 0.952,
+        "2018": 0.61,
+        "2019": 0.889,
+        "2020": 0.731,
+        "2021": 0.933,
+        "2022": 0.737,
+        "2023": 0.948,
+        "2024": 0.774,
+        "2025": 0.694
+      }
+    },
+    "note": "open interest and contango by era (2013-17, 2018-21, 2022-25)",
+    "error": null,
+    "seconds": 0.23
+  }
+]
