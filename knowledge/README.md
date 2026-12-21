@@ -35,7 +35,7 @@ The playground is a **separate space** from the formal research workflow (`resea
 | **Output** | Strategy folders, verdicts | Study folders, observations |
 | **Backtest** | Mandatory (one-call review) | Optional (visualization focus) |
 | **Timeline** | Multi-round review (days/weeks) | Single session (hours) |
-| **Documentation** | STRATEGY_TRACKER.md | Lightweight `studies/<topic>/README.md` |
+| **Documentation** | tracker entry file (`alpha_research/research/tracker/`) | Lightweight `studies/<topic>/README.md` |
 
 ## Quick Start
 

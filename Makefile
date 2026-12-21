@@ -1,7 +1,7 @@
 # IBKR Analytics - Makefile
 # Usage: make <target>
 
-.PHONY: help install test test-cov lint format clean serve-backend serve-frontend serve-all typecheck pre-commit brain-index brain-check brain-triage lab research home lineage
+.PHONY: help install test test-cov lint format clean serve-backend serve-frontend serve-all typecheck pre-commit brain-index brain-check brain-triage lab research home lineage tracker
 
 # Default target
 help:
@@ -101,6 +101,10 @@ brain-triage:  ## List captures awaiting triage
 	python3 scripts/triage_inbox.py list
 
 DIGESTS ?= $(HOME)/.claude/research-lead/team/digests
+
+tracker:  ## Research tracker (G220): one chronological view of the frozen history and the entry files -> data/research_tracker/
+	PYTHONPATH=. python -m alpha_research.research_tracker check
+	PYTHONPATH=. python -m alpha_research.research_tracker render
 
 lineage:  ## Model lineage (G146): check the registry and cards, then write the Obsidian vault (~/PA Investment/研究谱系)
 	PYTHONPATH=. python -m alpha_research.lineage check

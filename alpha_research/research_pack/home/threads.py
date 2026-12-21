@@ -13,10 +13,10 @@ from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from alpha_research.research_pack.home import pipeline
 from alpha_research.research_pack.home.gitsrc import Commit, GitSource, when
+from alpha_research.research_tracker import entries as research_tracker
 
 TRACKER = "alpha_research/research/STRATEGY_TRACKER.md"
 MODELS = "alpha_research/research/lineage/models.yaml"
-_HEAD = re.compile(r"^### (20\d\d-\d\d-\d\d)\b[^\n]*$", re.M)
 _LINKS_ONLY = re.compile(r"^\*(?:inspired by|related):\*")
 
 
@@ -89,15 +89,17 @@ def card_changes(
     return out
 
 
-def tracker_entries(text: str) -> List[Tuple[str, str, str]]:
-    """(date, heading, body) of every dated entry of the strategy tracker."""
-    heads = list(_HEAD.finditer(text))
-    out = []
-    for n, h in enumerate(heads):
-        end = heads[n + 1].start() if n + 1 < len(heads) else len(text)
-        body = re.split(r"^#{1,3} ", text[h.end() : end], maxsplit=1, flags=re.M)[0]
-        out.append((h[1], h[0][4:], body.strip()))
-    return out
+def tracker_paths(paths: Sequence[str]) -> List[str]:
+    """The tracker's files among a commit's paths: the frozen history and the entry files (G220)."""
+    return [TRACKER, *research_tracker.entry_paths(paths)]
+
+
+def tracker_entries(files: Dict[str, str]) -> List[Tuple[str, str, str, str]]:
+    """(date, heading, body, file) of every dated entry: the frozen history and each entry file (G220)."""
+    return [
+        (e.date, e.heading, e.body.strip(), e.path)
+        for e in research_tracker.from_texts(files)
+    ]
 
 
 def names(card: str, text: str) -> bool:
@@ -169,7 +171,7 @@ def build(
     changes: Dict[str, CardChange],
     ledger: Sequence[Dict],
     prechecks: Dict[str, dict],
-    tracker: Sequence[Tuple[str, str, str]],
+    tracker: Sequence[Tuple[str, str, str, str]],
     notes: Sequence,
 ) -> List[Entry]:
     """The thread of one card, newest first."""
@@ -275,7 +277,7 @@ def build(
                     "研究主管",
                 )
             )
-    for day, head, body in tracker:
+    for day, head, body, path in tracker:
         if names(row.id, head):
             out.append(
                 Entry(
@@ -288,7 +290,7 @@ def build(
                         for x in body.splitlines()
                         if x.startswith("- ")
                     ],
-                    TRACKER,
+                    path,
                     "研究员",
                 )
             )

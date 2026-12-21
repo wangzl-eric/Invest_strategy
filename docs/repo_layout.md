@@ -25,6 +25,7 @@ Imports use real, component-qualified paths (`from core.config import settings`,
 | `alpha_research/execution/` | Alpha research | Active | Paper/live order flow, broker abstraction, risk checks |
 | `alpha_research/quant_data/` | Alpha research | Active | Data-ingestion code, schemas, connectors, lake, registry, PIT layer (`pit.py`), QC preflight (`qc.py`), local-folder ingest of hand-downloaded files (`connectors/local_files.py`, `verify_kit.py`; G106) |
 | `alpha_research/research/` | Alpha research | Active | Strategy notes, reviews, tracker, framework audits; `research/factory/factory_config.yaml` holds every gate; `research/pool/` holds git-versioned strategy manifests |
+| `alpha_research/research_tracker/` | Research | Active | Research tracker (G220, DX172): one entry file per PR under `alpha_research/research/tracker/`, the frozen `STRATEGY_TRACKER.md`, the chronological view (`make tracker`), `check` and `migrate-branch` |
 | `alpha_research/lineage/` | Research | Active | Model lineage (G146): checks `alpha_research/research/lineage/models.yaml` and the cards' `*inspired by:*` lines, exports the Obsidian map (outside the repo) |
 | `knowledge/brain/` | Knowledge | Active | Concept/verdict KB — indexed into `data_lake/brain.sqlite` by `alpha_research/kb_index/`, pre-commit guarded |
 | `knowledge/domains/` | Knowledge | Active | Domain KBs (`KNOWLEDGE_{FX,EQUITY,MACRO,VOL}.md`) |

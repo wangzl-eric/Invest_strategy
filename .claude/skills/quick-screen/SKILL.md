@@ -141,8 +141,9 @@ add) before recommending that the card be closed.
    (`build <spec> --no-execute`): `check` fails a pack built from an older thesis.
 2. Pre-commit green (`check_ideas_integrity.py`, `kb_index` in sync, flake8/black/isort, the
    research-pack guard).
-3. `alpha_research/research/STRATEGY_TRACKER.md`: dated entry with spec hash, verdict, the numbers
-   above, and the trial count.
+3. This PR's tracker entry file under `alpha_research/research/tracker/` (G220; start it with
+   `python -m alpha_research.research_tracker new <ITEM> --session <who> --title "..."`): dated entry with spec hash, verdict, the numbers above, and the trial count.
+   Never edit the frozen `STRATEGY_TRACKER.md`.
 4. PASS → `/adversarial-review` (it reads the native replay). FAIL → `/failure-review` first, then the owner picks the next card
    from `python -m alpha_research.ideas queue`.
 

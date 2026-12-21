@@ -119,4 +119,6 @@ sorting aid for the owner's pick, not a decision.
 
 1. `python3 scripts/check_ideas_integrity.py` — must print `OK`.
 2. `python3 -m alpha_research.kb_index.index --build` — the brain index must stay in sync.
-3. If the change came from research work, log it in `alpha_research/research/STRATEGY_TRACKER.md`.
+3. If the change came from research work, log it in this PR's tracker entry file under
+   `alpha_research/research/tracker/` (G220; `python -m alpha_research.research_tracker new <ITEM> --session <who> --title "..."`). The old
+   `STRATEGY_TRACKER.md` is frozen.
