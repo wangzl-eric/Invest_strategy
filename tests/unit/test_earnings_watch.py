@@ -8,6 +8,7 @@ import json
 import os
 import plistlib
 import shutil
+import socket
 import subprocess
 from pathlib import Path
 
@@ -428,12 +429,20 @@ class TestJob:
 
 
 LABEL = "com.pa-investment.earnings-watch"
+EVENTS_LABEL = "com.pa-investment.events-news"
+HOME_LABEL = "com.pa-investment.research-home"
 JOB_FILES = [
     "scripts/jobs_checkout.sh",
     "scripts/conda_env.sh",
     "scripts/run_earnings_watch.sh",
     "scripts/setup_earnings_watch.sh",
     f"scripts/launchd/{LABEL}.plist.template",
+    "scripts/run_events_news.sh",
+    "scripts/setup_events_news.sh",
+    f"scripts/launchd/{EVENTS_LABEL}.plist.template",
+    "scripts/run_research_home.sh",
+    "scripts/setup_research_home.sh",
+    f"scripts/launchd/{HOME_LABEL}.plist.template",
 ]
 
 
@@ -447,6 +456,7 @@ class Home:
         self.jobs = root / "PA Investment" / "Invest_strategy_jobs"
         self.plist = root / "Library" / "LaunchAgents" / f"{LABEL}.plist"
         self.calls = root / "calls.txt"
+        self.extra_env = {}
         for name in JOB_FILES:
             (self.origin / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REPO / name, self.origin / name)
@@ -475,6 +485,7 @@ class Home:
             "PATH": f"{self.root / 'bin'}:/usr/bin:/bin",
             "GIT_CONFIG_GLOBAL": os.devnull,
             "GIT_CONFIG_SYSTEM": os.devnull,
+            **self.extra_env,
         }
 
     def git(self, where, *args):
@@ -594,3 +605,132 @@ class TestJobsCheckout:
         (installed.main / "data_lake").rmdir()
         done = installed.bash(installed.jobs, "run_earnings_watch.sh")
         assert done.returncode == 1 and "no data lake" in done.stderr
+
+
+class TestEventsNewsJob:
+    """G221: the events + news job runs from the same jobs checkout, with the same installer pieces."""
+
+    def events(self, home, checkout, *args):
+        return home.bash(checkout, "setup_events_news.sh", *args)
+
+    def test_installs_from_the_jobs_checkout_only(self, home):
+        done = self.events(home, home.main)
+        assert done.returncode == 1 and "Not installed from here" in done.stderr
+        assert "setup_events_news.sh" in done.stderr
+        done = self.events(home, home.jobs)
+        assert done.returncode == 0, done.stderr
+        plist_path = home.root / "Library" / "LaunchAgents" / f"{EVENTS_LABEL}.plist"
+        plist = plistlib.loads(plist_path.read_bytes())
+        assert plist["StartCalendarInterval"] == {"Hour": 8, "Minute": 15}
+        runner = Path(plist["ProgramArguments"][1])
+        assert runner == home.jobs / "scripts" / "run_events_news.sh"
+        assert runner.exists() and Path(plist["StandardOutPath"]).parent.is_dir()
+        assert f"launchctl load {plist_path}" in home.calls.read_text()
+
+    def test_update_and_remove_work_from_anywhere(self, home):
+        assert self.events(home, home.main).returncode == 1
+        assert self.events(home, home.jobs).returncode == 0
+        home.commit(home.origin, "second")
+        done = self.events(home, home.main, "update")
+        assert done.returncode == 0, done.stderr
+        assert (home.jobs / "note.txt").read_text() == "second"
+        assert self.events(home, home.main, "remove").returncode == 0
+        assert not (
+            home.root / "Library" / "LaunchAgents" / f"{EVENTS_LABEL}.plist"
+        ).exists()
+        assert home.jobs.exists()
+
+    def test_the_run_uses_the_shared_lake_and_its_own_spool(self, home):
+        assert self.events(home, home.main).returncode == 1  # creates the clone
+        done = home.bash(home.jobs, "run_events_news.sh")
+        assert done.returncode == 0, done.stderr
+        commit = home.git(home.jobs, "rev-parse", "--short=12", "HEAD")
+        assert f"commit {commit}" in done.stdout and "== exit 0" in done.stdout
+        where = f"{home.main}|{home.main / 'data_lake'}/{tracker.SPOOL_DIR}/events_news.jsonl|"
+        first, second = home.calls.read_text().splitlines()
+        assert first == where + "-m alpha_research.quant_data.pipelines.ingest_events"
+        assert second == where + "--catch-up 7"
+
+    def test_a_run_elsewhere_keeps_the_ledger(self, home):
+        done = home.bash(home.main, "run_events_news.sh")
+        assert done.returncode == 0, done.stderr
+        assert all(
+            line.startswith("||") for line in home.calls.read_text().splitlines()
+        )
+
+
+class TestResearchHomeAgent:
+    """G223: the home page server is an always-on agent of the same jobs checkout."""
+
+    @pytest.fixture
+    def agent(self, home):
+        # a free port, so that the checks never meet the real server on 8765
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            home.port = probe.getsockname()[1]
+        home.extra_env["RESEARCH_HOME_PORT"] = str(home.port)
+        home.plist_home = home.root / "Library" / "LaunchAgents" / f"{HOME_LABEL}.plist"
+        return home
+
+    def setup(self, home, checkout, *args):
+        return home.bash(checkout, "setup_research_home.sh", *args)
+
+    def test_plist_is_always_on(self):
+        path = REPO / "scripts" / "launchd" / f"{HOME_LABEL}.plist.template"
+        plist = plistlib.loads(path.read_bytes())
+        assert plist["Label"] == HOME_LABEL
+        assert plist["RunAtLoad"] is True and plist["KeepAlive"] is True
+        assert plist["ThrottleInterval"] == 30
+        assert "StartCalendarInterval" not in plist
+        runner = plist["ProgramArguments"][1]
+        assert (REPO / runner.replace("__REPO__/", "")).exists()
+
+    def test_installs_from_the_jobs_checkout_only(self, agent):
+        done = self.setup(agent, agent.main)
+        assert done.returncode == 1 and "Not installed from here" in done.stderr
+        assert "setup_research_home.sh" in done.stderr
+        done = self.setup(agent, agent.jobs)
+        assert done.returncode == 0, done.stderr
+        assert f"http://localhost:{agent.port}/" in done.stdout
+        plist = plistlib.loads(agent.plist_home.read_bytes())
+        runner = Path(plist["ProgramArguments"][1])
+        assert runner == agent.jobs / "scripts" / "run_research_home.sh"
+        assert Path(plist["StandardOutPath"]).parent.is_dir()
+        assert f"launchctl load {agent.plist_home}" in agent.calls.read_text()
+
+    def test_a_taken_port_stops_the_install(self, agent):
+        with socket.socket() as server:
+            server.bind(("127.0.0.1", agent.port))
+            server.listen()
+            assert self.setup(agent, agent.main).returncode == 1  # creates the clone
+            done = self.setup(agent, agent.jobs)
+        assert done.returncode == 1 and "already in use" in done.stderr
+        assert not agent.plist_home.exists()
+        assert "launchctl load" not in (
+            agent.calls.read_text() if agent.calls.exists() else ""
+        )
+
+    def test_update_says_to_restart_and_remove_keeps_the_checkout(self, agent):
+        assert self.setup(agent, agent.main).returncode == 1
+        assert self.setup(agent, agent.jobs).returncode == 0
+        agent.commit(agent.origin, "second")
+        done = self.setup(agent, agent.main, "update")
+        assert done.returncode == 0, done.stderr
+        assert "kickstart -k" in done.stdout and HOME_LABEL in done.stdout
+        assert (agent.jobs / "note.txt").read_text() == "second"
+        assert self.setup(agent, agent.main, "remove").returncode == 0
+        assert not agent.plist_home.exists() and agent.jobs.exists()
+
+    def test_the_run_serves_with_the_shared_data_and_replaces_itself(self, agent):
+        assert self.setup(agent, agent.main).returncode == 1
+        done = agent.bash(agent.jobs, "run_research_home.sh")
+        assert done.returncode == 0, done.stderr
+        spool = f"{agent.main / 'data_lake'}/{tracker.SPOOL_DIR}/research_home.jsonl"
+        assert agent.calls.read_text().splitlines() == [
+            f"{agent.main}|{spool}|--port {agent.port}"
+        ]
+
+    def test_a_run_elsewhere_has_no_shared_data(self, agent):
+        done = agent.bash(agent.main, "run_research_home.sh")
+        assert done.returncode == 0, done.stderr
+        assert agent.calls.read_text().startswith("||")
