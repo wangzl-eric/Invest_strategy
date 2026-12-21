@@ -15,10 +15,10 @@ import threading
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Optional, Tuple
 from urllib.parse import unquote, urlsplit
 
-from alpha_research.research_pack.home import page, state
+from alpha_research.research_pack.home import browser, page, reports, state
 from alpha_research.research_pack.home.gitsrc import SGT
 
 PORT = 8765
@@ -28,9 +28,7 @@ DATA_DIRS = (
     "backtest_runs",
     "signal_runs",
 )  # what browser pages load
-REPO_PAGES = re.compile(
-    r"^(knowledge/studies|docs/data/history|docs/plans|alpha_research/research)/[^\\\r\n]+\.(html|png|svg|js|css|json)"
-)
+REPO_PAGES = reports.REPO_PAGES
 _TOPIC = re.compile(r"^/topic/(IDEA-\d{3})(/family)?/?$")
 Reply = Tuple[int, str, bytes]
 
@@ -41,16 +39,7 @@ def reports_dir() -> Path:
     ).expanduser()
 
 
-def report_names(folder: Path) -> List[str]:
-    """The report pages in the owner's folder, newest first; its own copy of the home page is left out."""
-    if not folder.is_dir():
-        return []
-    files = [
-        p for p in folder.iterdir() if p.suffix == ".html" and p.name != "研究主页.html"
-    ]
-    return [
-        p.name for p in sorted(files, key=lambda p: p.stat().st_mtime, reverse=True)
-    ]
+report_names = reports.names_in
 
 
 def _type(name: str) -> str:
@@ -76,28 +65,31 @@ class App:
 
         self.home, self.data, self.reports, self.css = home, data, reports, CSS
 
-    def links(self, base: str = "") -> page.Links:
+    def links(self, base: str = "", view: Optional[state.View] = None) -> page.Links:
         tests = self.data / "research_browser/tests"
         return page.Links(
             base,
             frozenset(p.name for p in tests.glob("*.html")),
             report_names(self.reports),
+            view.picks if view else {},
         )
 
     def get(self, raw: str) -> Reply:
         path = unquote(urlsplit(raw).path)
         topic = _TOPIC.match(path)
         if path in ("/", "/home"):
-            return self._html(page.home(self.home.view(), self.links()))
+            v = self.home.view()
+            return self._html(page.home(v, self.links("", v)))
         if (
             path == "/embed"
         ):  # the same page for a frame in the IBKR Analytics app: no title bar of its own (G213)
-            return self._html(page.home(self.home.view(), self.links(), embed=True))
+            v = self.home.view()
+            return self._html(page.home(v, self.links("", v), embed=True))
         if path == "/home/state":
             v = self.home.view()
             body = {
                 "at": f"{v.now:%Y-%m-%d %H:%M:%S}",
-                "html": page.fragment(v, self.links()),
+                "html": page.fragment(v, self.links("", v)),
             }
             return 200, "application/json; charset=utf-8", json.dumps(body).encode()
         if topic:
@@ -105,7 +97,7 @@ class App:
             th = self.home.thread(v, topic[1], bool(topic[2]))
             if th:
                 return self._html(
-                    page.topic(v, th, self.links(), family=bool(topic[2]))
+                    page.topic(v, th, self.links("", v), family=bool(topic[2]))
                 )
         elif path.startswith("/repo/"):
             return self._repo(path[len("/repo/") :])
@@ -188,6 +180,7 @@ def make_app(repo: Optional[Path] = None) -> App:
         repo or state.PACKAGE_ROOT,
         shared_path("ibkr_analytics.db"),
         data=shared_path("data"),
+        reports_dir=reports_dir(),
     )
     return App(home, shared_path("data"), reports_dir())
 
@@ -197,11 +190,22 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
     httpd = ThreadingHTTPServer(("127.0.0.1", port), _handler(app, port))
     httpd.daemon_threads = True
     stop = threading.Event()
+    rebuilder = browser.Rebuilder()
+    app.home.browser = lambda: rebuilder.status
 
     def fetching() -> None:
         while not stop.is_set():
             app.home.fetch_error = app.home.src.fetch()
             app.home.fetch_github()
+            try:
+                rebuilder.tick(
+                    app.home.src.sha()
+                )  # the browser's test pages follow main (G224)
+            except (
+                RuntimeError,
+                OSError,
+            ) as exc:  # a git failure is shown by the fetch line, never fatal
+                rebuilder.status.problem = str(exc)[:200]
             stop.wait(FETCH_EVERY)
 
     if fetch:
@@ -222,5 +226,5 @@ def build(out: Path) -> Path:
     app.home.fetch_github()
     v = app.home.view(datetime.now(SGT))
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page.home(v, app.links(page.BASE), live=False), encoding="utf-8")
+    out.write_text(page.home(v, app.links(page.BASE, v), live=False), encoding="utf-8")
     return out

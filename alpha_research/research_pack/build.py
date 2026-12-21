@@ -269,6 +269,13 @@ def build_any(spec_path: Path, *, run: Optional[str] = None, **kw) -> Dict[str, 
         out = (build if kind == "screen" else build_condition)(spec_path, **kw)
     if kept:
         report.write_text(with_addendum(report.read_text(), kept))
+    from alpha_research.research_pack.home import (  # the card's one HTML report (G224, DX173)
+        mdhtml,
+    )
+
+    mdhtml.refresh(
+        report
+    )  # after the addendum: the page must match the Markdown as it ends
     if explored:
         splice_exploration(report.parent / "notebook.ipynb", explored)
     return out

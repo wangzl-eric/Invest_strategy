@@ -795,9 +795,15 @@ def check(paths: Iterable[str]) -> int:
                 else "Draw it with book_chart (growth, drawdown, holdings, start date)"
             )
             print(f"{p}: {why}. {fix}.")
+        from alpha_research.research_pack.home.mdhtml import is_copy_of_sibling
         from knowledge.shared.notation import problems as notation_problems
 
-        note = notation_problems(path.read_text(encoding="utf-8", errors="replace"))
+        # A page made word for word from the Markdown beside it (G224) is that Markdown's format, not a new page.
+        note = (
+            None
+            if is_copy_of_sibling(path)
+            else notation_problems(path.read_text(encoding="utf-8", errors="replace"))
+        )
         if note:
             bad += 1
             print(

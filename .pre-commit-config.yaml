@@ -87,6 +87,15 @@ repos:
         entry: scripts/hook_python.sh -m alpha_research.research_tracker check
         language: system
         files: ^(alpha_research/research/(STRATEGY_TRACKER\.md|tracker/)|data/research_tracker/|alpha_research/research_tracker/)
+      # One report per card (G224, DX173): a card with a concluded EDA or a recorded test has one owner HTML page
+      # (a converted Markdown page counts, and is re-checked against its Markdown), two pages in one folder need a
+      # choice in alpha_research/research/card_reports.yaml, and every card has a Chinese line.
+      - id: check-card-reports
+        name: one HTML report per tested card, a Chinese line per card (G224)
+        entry: scripts/hook_python.sh -m alpha_research.research_pack home check --reports
+        language: system
+        pass_filenames: false
+        files: ^(knowledge/reports/IDEAS\.md|knowledge/studies/|alpha_research/research/(signals|conditions|pool)/|alpha_research/research/(cards_zh|card_reports)\.yaml|docs/data/history/)
       # Research packs (WP-2.8, DX14 item 8): strip outputs from the committed replay
       # notebook; refuse a commit whose notebook / report / stages disagree, or whose
       # replay section was edited (numbers move only through `research_pack rerun`), or

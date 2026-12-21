@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="source-sha256" content="1d59096bce4adfc95831d58b918f2c5c321cc52e869baaad51de1b177a3ed681">
+<title>EDA — IDEA-076 option-expiration weeks across the core ETFs</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#fff;
+color:var(--ink);line-height:1.6;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.note{background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:14px;
+color:var(--ink2);margin-bottom:24px}
+h1{font-size:28px;line-height:1.25;margin:0 0 12px}
+h2{font-size:22px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:18px;margin:24px 0 8px}h4{font-size:16px}
+a{color:var(--blue)}
+table{border-collapse:collapse;display:block;overflow-x:auto;margin:12px 0}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:var(--wash)}
+code{background:var(--wash);padding:1px 4px;border-radius:3px;font-size:.92em}
+pre{background:var(--wash);padding:12px;overflow-x:auto;border-radius:6px}pre code{background:none;padding:0}
+blockquote{border-left:3px solid var(--line);margin:12px 0;padding:2px 14px;color:var(--ink2)}
+img{max-width:100%;height:auto}
+.missing{color:#b42318}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea076_option_expiry_week/eda.md">knowledge/studies/2026-12-07_eda_idea076_option_expiry_week/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<h1 id="eda--idea-076-option-expiration-weeks-across-the-core-etfs">EDA — IDEA-076 option-expiration weeks across the core ETFs</h1>
+<p><em>2026-12-07, researcher event-flows, plan goal G72. Plan: <code>eda_plan.md</code> (committed and pushed before
+any data run, 8679591). Checks: <code>checks.py</code> → <code>eda_results.json</code>; panels: <code>run_panels.py</code> →
+<code>data/panels.json</code>, <code>eda_assets/</code>. Descriptive data to 2025-09-30; no P7 look was run (§7).</em></p>
+<h2 id="1-economic-logic">1. Economic logic</h2>
+<p>End users buy index and equity puts; option market makers sell them and hedge by holding short
+positions in the underlying. As the month's options run out of the money into the third-Friday
+expiration, their deltas fall to zero and the market makers must buy back those hedges whatever the
+price; after expiration the next month's positions are hedged again with sales. A rule-bound flow on
+a contract calendar: buying in the expiration week, selling in the week after. Stivers &amp; Sun (2013)
+find it in S&amp;P 100 stocks with heavy option activity, with implied volatility falling over the week.
+The card asks whether it reaches the 77 core equity ETFs at the screen's next-open fill.</p>
+<p>What we could and could not see: option open interest by holder type is not free, so the &quot;who&quot; link
+is read through ETF share volume on expiration days, a proxy; the hedges themselves trade in stocks,
+futures and the options, not only in the ETF.</p>
+<h2 id="2-implications-results">2. Implications: results</h2>
+<table>
+<thead>
+<tr>
+  <th>check</th>
+  <th>link</th>
+  <th>result</th>
+  <th>key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>expiry_day_volume</code></td>
+  <td>who</td>
+  <td>undecided</td>
+  <td>median equity ETF: expiration-day volume / other Fridays 1.02 (monthly only 0.98, quarterly 1.09); 65% of ETFs above 1; by year 0.79 to 1.16</td>
+</tr>
+<tr>
+  <td><code>expiry_week_volume</code></td>
+  <td>pressure</td>
+  <td><strong>holds</strong></td>
+  <td>expiration week / week after 1.06 (77% of ETFs above 1); 1.07, 1.05, 1.07 in 2000-11, 2012-21, 2022-25.09</td>
+</tr>
+<tr>
+  <td><code>vix_falls_in_expiry_week</code></td>
+  <td>trace</td>
+  <td>undecided</td>
+  <td>VIX log change over W −0.52%, over A +0.23%; difference −0.75%, <span class="math">\(t\)</span> −0.66 (309 months); 2012-21 −2.1% (<span class="math">\(t\)</span> −1.03); 2022-25.09 +3.0% (<span class="math">\(t\)</span> 1.17)</td>
+</tr>
+<tr>
+  <td><code>vol_damped_in_expiry_week</code></td>
+  <td>trace</td>
+  <td>undecided</td>
+  <td>sd in W / sd in A 1.02 (90% band 0.97 to 1.08); 2000-11 1.09, 2012-21 0.96, 2022-25.09 1.07</td>
+</tr>
+<tr>
+  <td><code>p7_1_cycle_open_to_open</code></td>
+  <td>returns</td>
+  <td>not run (§7)</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td><code>p7_2_cycle_close_to_close</code></td>
+  <td>returns</td>
+  <td>not run (§7)</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td><code>p7_3_weekly_options_era</code></td>
+  <td>failure:post_2021</td>
+  <td>not run (§7)</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td><code>score_shape_and_costs</code></td>
+  <td>returns</td>
+  <td><strong>refuted</strong></td>
+  <td>+1 / 0 / −1 shares 23% / 53% / 24%; 24 position changes a year; prior gap 25.7 bp a year at the 8% target; trading cost 37.6 bp a year at the flat 5 bp, 26.1 bp at the measured cost (median equity ETF 3.47 bp, 2000-2025)</td>
+</tr>
+<tr>
+  <td><code>power_at_prior</code></td>
+  <td>returns</td>
+  <td>holds (as a check of the test; it shows the test is weak)</td>
+  <td>P7-1 detection 0.055 at <span class="math">\(\delta = 0\)</span>, <strong>0.13</strong> at the prior 0.017, 0.35 at 0.05; cost-aware book detection 0.04 (5 bp) / 0.05 (measured) at the prior, 0.085 / 0.13 at 0.05</td>
+</tr>
+<tr>
+  <td><code>noise_to_gap</code></td>
+  <td>failure:high_vol</td>
+  <td>holds</td>
+  <td>daily sd 2.2 times higher inside <code>high_vol</code> (270 against 121 bp); the source's 2 bp a day is 0.7% of a daily sd inside, 1.7% outside</td>
+</tr>
+<tr>
+  <td><code>bear_share_of_weeks</code></td>
+  <td>failure:equity_bear</td>
+  <td>holds</td>
+  <td>10% of W sessions in <code>equity_bear</code> (base 9.7%); VIX rises over W relative to A inside (+6.3%), falls outside (−1.4%), 25 bear months</td>
+</tr>
+<tr>
+  <td><code>post_2021_share</code></td>
+  <td>failure:post_2021</td>
+  <td>undecided</td>
+  <td>45 expirations after 2021; expiration-day volume ratio 1.01 (2012-21) against 1.03 (2022-25.09): no dilution seen in ETF volume</td>
+</tr>
+<tr>
+  <td><code>dealer_sign_unobserved</code></td>
+  <td>failure:dealer_sign</td>
+  <td>not measurable</td>
+  <td>expiration-day volume ratio by dollar-volume tercile: low 1.00, mid 1.00, high 1.06</td>
+</tr>
+<tr>
+  <td><code>non_equity_classes</code></td>
+  <td>failure:non_equity</td>
+  <td>undecided</td>
+  <td>expiration-day volume ratio: equity 1.02, rates 0.92, credit 0.97, commodity 1.00; sd ratio W/A 1.02, 1.06, 1.10, 1.04</td>
+</tr>
+<tr>
+  <td><code>power_quarterly_post_hoc</code></td>
+  <td>returns (post hoc)</td>
+  <td>refuted</td>
+  <td>quarterly expirations only: P7-1 detection 0.075 at 0, 0.12 at the prior, <strong>0.17</strong> at 0.05, 0.43 at 0.10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Intuition, one line each (DX85).</strong> <em>Volume ratio:</em> if dealers and index funds crowd into the
+expiration close, the ETF should trade more that day than on an ordinary Friday; 1.02 means 2% more,
+which is nothing next to the 9% more on quarterly expirations, when index funds rebalance. <em>VIX over
+the week:</em> if the expiring risk is released, implied volatility should fall over the week; it fell
+0.75% more than in the following week, inside its noise (<span class="math">\(t\)</span> −0.66). <em>Realised volatility ratio:</em> if
+market makers are long gamma near expiry, they sell rallies and buy dips and the week is calmer; at
+1.02 it is not calmer. <em>Power at the prior:</em> with the effect we expect, a test that would flag it at
+5% flags it only 13 times in 100 runs; flipping a coin weighted 5% flags it 5 times.</p>
+<h2 id="3-standard-panels">3. Standard panels</h2>
+<ul>
+<li><strong>P1.</strong> 309 expirations from 2000-01 to 2025-09, 9 to 12 a year (2000 starts in January, 2025 stops
+in September), 302 on a Friday and 7 moved to Thursday by Good Friday (2000-04-20, 2003-04-17,
+2008-03-20, 2011-04-21, 2014-04-17, 2019-04-18, 2025-04-17). W has 5 sessions in 271 months and 4
+in 38 (a Monday holiday); A always has 5. The expiration day falls on the 16th to the 22nd. No
+duplicate return rows; the audit's zero-return days (for example 21 for SPY, 483 for SHY) are
+ordinary flat sessions, not sentinels. The score's ACF is the calendar's: lag 1 0.70, lag 5
+−0.49, lag 21 0.35. VIXCLS covers every session.</li>
+<li><strong>P4.</strong> The W and A shares are the same inside and outside every regime (<code>high_vol</code> 19% of +1 and
+of −1 sessions against a base of 19%; <code>equity_bear</code> 9% / 8% / 9%; <code>zero_rates</code> 35%; <code>post_2021</code>
+18%), so the score carries no regime tilt. Every owner event but one has an expiration within 14
+days, as any monthly calendar would. The expiration-day volume ratio by year is in
+<code>eda_assets/expiry_day_volume.png</code>: it moves between 0.8 and 1.2 with no trend; the quarterly ratio
+sits above it in most years.</li>
+<li><strong>P8 overlap (the lead's question).</strong> Against the equity score's common value: month-end window
+(last 3 and first 2 sessions) correlation −0.21: no W session is in it, 26% of A sessions are (the
+week after a late expiration reaches the month's last days); IDEA-075's announcement sessions
+correlation +0.13: 16% of W sessions are announcement sessions against 15% of other sessions, all
+from CPI (12.5% of W sessions are CPI days, 0.6% of A sessions), FOMC 4% of W, 3% of A;
+IDEA-074's auction windows: any of the five Treasury buckets has a window open on 90% of every kind
+of session, so the market-wide flag is uninformative (correlation 0.03); the overlap that matters
+is bucket by bucket on the rates ETFs, outside this card's equity read. <span class="math">\(R^2\)</span> of the score on all
+of these 0.07: the expiration cycle is its own calendar, with a CPI cluster in W and a month-end
+tail in A. Figure: <code>eda_assets/p8_overlap.png</code>.</li>
+<li><strong>Hold counts (DX38, counts only).</strong> Equity 20 free, 57 with the 30-day hold; rates 9 / 0; credit
+5 / 3; commodity 10 / 0. A week-long book could hold only the 20 free equity ETFs.</li>
+</ul>
+<h2 id="4-failure-conditions">4. Failure conditions</h2>
+<ul>
+<li><code>high_vol</code>: noise doubles (2.2 times), so a fixed 2 bp gap is half as visible inside; 19% of
+sessions.</li>
+<li><code>equity_bear</code>: VIX rises over the expiration week in bear months (+6.3% relative to the week
+after), the opposite of the thesis, as puts expire in the money and are not unwound; 10% of W
+sessions. Consistent with the thesis's failure condition, on 25 months.</li>
+<li><code>post_2021</code>: no sign in ETF volume that daily options thinned the monthly expiration (ratio 1.01 →
+1.03); the VIX difference turned positive after 2021 (+3.0%, <span class="math">\(t\)</span> 1.17), in line with the
+practitioner tallies the card cites. Not read on returns (no look).</li>
+<li><code>dealer_sign</code>: not measurable from free data; volume concentration on expiration days is only in
+the most traded tercile (1.06), where option activity is largest.</li>
+<li><code>non_equity</code>: rates and credit ETFs trade less on expiration days than on other Fridays (0.92,
+0.97); commodity 1.00.</li>
+</ul>
+<h2 id="5-spec-choices">5. Spec choices</h2>
+<p>None proposed. If the card were reopened with a powered design, the choices would be: the equity
+ETFs only, 20 free of the hold; the open-to-open label (the screen's fill); a CPI control (12.5% of
+W sessions are CPI days, which IDEA-075 reads as its own effect); the month-end window as a control
+for the week after.</p>
+<h2 id="6-prior-and-power">6. Prior and power</h2>
+<p>The card's written prior: a gap of 0.017 daily sd between W and A (about 10 bp a week at index
+level), IC about 0.006; lead power 0.172 at n_trials 14 (the table overstates past 7 trials).</p>
+<p>The EDA's own read, at this score's shape, on the 45 equity ETFs live through 2006-2021 (3,994
+dates), shuffled whole dates with a planted gap (200 draws each):</p>
+<table>
+<thead>
+<tr>
+  <th>planted gap <span class="math">\(\delta\)</span> (daily sd)</th>
+  <th>P7-1 detection</th>
+  <th>cost-aware book, flat 5 bp: detection / median net gap a year</th>
+  <th>measured costs: detection / median net gap a year</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0</td>
+  <td>0.055</td>
+  <td>0.00 / −35.0 bp</td>
+  <td>0.00 / −23.1 bp</td>
+</tr>
+<tr>
+  <td>0.017 (prior)</td>
+  <td><strong>0.13</strong></td>
+  <td>0.04 / −23.1 bp</td>
+  <td>0.05 / −11.2 bp</td>
+</tr>
+<tr>
+  <td>0.05 (high end)</td>
+  <td>0.35</td>
+  <td>0.085 / +39.1 bp</td>
+  <td>0.13 / +50.9 bp</td>
+</tr>
+</tbody>
+</table>
+<p>Post hoc, the narrower design (quarterly expirations only, 88 in training): detection 0.12 at the
+prior, 0.17 at 0.05, 0.43 at 0.10.</p>
+<p><em>Intuition.</em> The book holds equity ETFs one week in four and must beat the same average exposure held
+every day. It changes position 24 times a year; at the 8% vol target that trades about 0.32 of a unit
+of notional each time, so the flat 5 bp costs about 35 bp a year and the measured costs (median 2.8
+bp over 2006-2021 for these ETFs) about 23 bp a year (the <span class="math">\(\delta = 0\)</span> row), while the prior gap earns
+about 26 bp a year by arithmetic (the simulated medians move by about 10 bp with draw noise).
+The measured cost turns the net gap from −23 to −11 bp a year at the prior, but it does not make the
+test see anything: detection stays at 0.05 for the book and 0.13 for P7-1. The cost rule (rule set
+3, the owner's decision) is not what limits this card; the size of the effect is.</p>
+<h2 id="7-predictive-looks">7. Predictive looks</h2>
+<p>Predictive looks: 0</p>
+<p>None of the three declared looks was run. The decision was taken after <code>power_at_prior</code> was read
+(post hoc, 2026-12-07): at the prior effect P7-1 detects 0.13, the quarterly design 0.12, and even
+the high end of the prior range reaches only 0.35 and 0.17, below the theme's 0.20 line for the
+quarterly design and far below it at the prior for both. A look that cannot tell the prior from noise
+spends one of the card's three looks and adds a row to the <code>flow_positioning</code> family, which IDEA-074
+and IDEA-075 specs are corrected against, for no information. The trace rows the looks would rest on
+did not hold either (VIX <span class="math">\(t\)</span> −0.66, no damping of volatility). The three looks stay declared in the
+plan, unspent; if the lead wants them run, <code>run_looks.py P7-1</code> (and P7-2, P7-3) records them.</p>
+<p><em>Post hoc notes (after the first data run, 2026-12-07; none changes a plan definition).</em> (1)
+<code>power_quarterly_post_hoc</code> was added after the first run (marked <code>post_hoc=True</code> in <code>checks.py</code>): the
+stop rule speaks of two attempts, and the quarterly expirations (with the S&amp;P rebalance) are the only
+narrower design on these ETFs. (2) The question whether the trace survives the next-open fill (P7-1
+against P7-2) was not answered with data, since no look ran; by construction the expiration week is
+on a published calendar, so a position can be open at the week's first open, and the open-to-open
+label loses at most the overnight part of one session in five. (3) The measured cost in
+<code>score_shape_and_costs</code> is the median over 2000-2025 (3.47 bp), wider than G70's 2025 equity median
+(2.19 bp) because early years carry wider modelled spreads. (4) IDEA-074's overlap was read as a
+market-wide flag (any bucket's window open), as the plan wrote it; it is open on 90% of sessions and
+says nothing; a bucket-by-bucket read belongs to the rates ETFs, outside this card's equity scope.</p>
+<h2 id="8-conclusion">8. Conclusion</h2>
+<p>Recommendation: close
+Reason: The pressure link holds (the expiration week trades 6% more than the week after) but neither trace link does (VIX falls only 0.75% more over the expiration week, <span class="math">\(t\)</span> −0.66, and the week is not calmer, ratio 1.02), and the read cannot be powered: at the card's prior the P7-1 statistic detects the effect 13 times in 100 and the narrower quarterly design 12 (17 at the high end), below the theme's 0.20 stop line after two attempts, while the score's own trading costs more than its prior gap at both the flat 5 bp and the G70 measured costs; no look was spent.
+Concluded: 2026-12-07
+Lead decision: close (lead, 2026-12-07)</p>
+<p>The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
+card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
+two sentences of reason, and the date. The research lead writes the decision at the next shift
+(owner decision DX54), as <code>Lead decision: &lt;one of the four&gt; (lead, YYYY-MM-DD)</code>; a <code>close</code> or
+<code>conditioner</code> decision goes in the daily digest, and the owner can overrule it.</p>
+<p><strong>Close memo (the theme's stop rule).</strong> IDEA-076 closes because the option-expiration cycle on
+ETFs is too small to measure here: about 10 bp a week at index level in the literature's era, with a
+daily noise of 120 bp, on only 264 independent expiration weeks in training. The stock-level effect
+Stivers &amp; Sun found needs single stocks with option activity, which the screen does not trade. What
+would reopen it: option open interest by holder type (to size the hedge flow each month, turning a
+calendar dummy into a measured flow), or a universe of single stocks. Neither is free.</p>
+
+</main>
+</body>
+</html>

@@ -48,6 +48,12 @@ next_step: ""                 # required unless archived; write "none" if there 
 # signoff_exception: SX-001       # only with an exception the research lead listed in SIGNOFF_LIMITS.yaml
 ```
 
+**One HTML report per card (G224, DX173).** A study of `kind: eda` that concludes (its `eda.md` states a recommendation)
+must leave the card exactly one owner HTML page in the folder: a page of its own (`report/index.html`, `<name>.html`) or
+the page made from `eda.md` by `python -m alpha_research.research_pack home pages --convert` (`eda.html`, same content,
+English). Two pages and no `index.html` need a line in `alpha_research/research/card_reports.yaml`. The pre-commit hook
+`check-card-reports` (`home check --reports`) refuses a commit without it. Guide: `docs/guides/research_home_page.md`.
+
 **Reserved windows (G175).** [`RESERVATIONS.yaml`](RESERVATIONS.yaml) lists the years of each market held unread for one
 future test. The check refuses a study dated 2026-12-20 or later whose dataset, series and years overlap one. Read other
 years, or ask the research lead for an exception and cite its id. Fill in `series` and `read_from` with the plan, before

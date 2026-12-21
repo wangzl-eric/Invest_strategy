@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="source-sha256" content="a138f054b040ab357ead6516ac43fe06c4fcceb553caff7ac3770ac7743f230b">
+<title>EDA — IDEA-071 daily-trend-direction-with-vol-sizing-per-etf</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#fff;
+color:var(--ink);line-height:1.6;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.note{background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:14px;
+color:var(--ink2);margin-bottom:24px}
+h1{font-size:28px;line-height:1.25;margin:0 0 12px}
+h2{font-size:22px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:18px;margin:24px 0 8px}h4{font-size:16px}
+a{color:var(--blue)}
+table{border-collapse:collapse;display:block;overflow-x:auto;margin:12px 0}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:var(--wash)}
+code{background:var(--wash);padding:1px 4px;border-radius:3px;font-size:.92em}
+pre{background:var(--wash);padding:12px;overflow-x:auto;border-radius:6px}pre code{background:none;padding:0}
+blockquote{border-left:3px solid var(--line);margin:12px 0;padding:2px 14px;color:var(--ink2)}
+img{max-width:100%;height:auto}
+.missing{color:#b42318}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-03_eda_etf_daily_timing/eda.md">knowledge/studies/2026-12-03_eda_etf_daily_timing/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<h1 id="eda--idea-071-daily-trend-direction-with-vol-sizing-per-etf">EDA — IDEA-071 daily-trend-direction-with-vol-sizing-per-etf</h1>
+<p><em>2026-12-03 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-03_eda_etf_daily_timing/eda_plan.md">eda_plan.md</a> · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-03_eda_etf_daily_timing/eda.ipynb">eda.ipynb</a></em></p>
+<h2 id="1-economic-logic">1. Economic logic</h2>
+<p>The card's thesis, in short. Slow reaction to news makes prices keep drifting for weeks in the
+direction of the news. Volatility-targeting books, and holders with drawdown limits, must sell after vol
+rises and buy back after it falls. Both kinds of flow continue after the first move, so an ETF's next
+10 sessions should, on average, beat its own drift after an up-trend. Expected returns do not rise with
+vol, so cutting size when the predicted vol is high should raise return per unit of risk. The payer
+is whoever sells late into a move or is forced to cut at the low.</p>
+<p>What the inputs showed (no forward return read):</p>
+<ul>
+<li>The <strong>who</strong> and <strong>pressure</strong> links hold. Fast and slow trend agree on 62.1% of days. Vol clusters:
+the median month-to-month Spearman of realised vol is 0.604.</li>
+<li>The <strong>trace</strong> link holds for vol and VIX and is undecided for trend. The VIX curve inverts in
+short bursts (median 2 sessions), and equity ETFs' realised vol tracks VIX (median correlation
+0.81). But the plain slow rule (sign of the 252-session return) flips 5.7 times a year, more often
+than the fast EWMAC 16/64 (4.4). A slow sign sitting near zero whipsaws. That is a cost concern, not
+a refutation.</li>
+<li>The <strong>returns</strong> bar is high. The median ETF had a positive 10-session excess return in 56.3% of
+windows (2008–2021). A long-or-cash timer gives up that drift every time it steps out.</li>
+<li>The planted-signal simulation turned up a feature of the method: a persistent past-return score has
+a negative within-ETF IC with forward returns even when there is no timing at all (Stambaugh bias,
+about −0.036 on synthetic paths). Section 6 reads every strength above that floor.</li>
+</ul>
+<h2 id="2-implications-results">2. Implications: results</h2>
+<!-- eda-checks:start -->
+
+<table>
+<thead>
+<tr>
+  <th>check</th>
+  <th>link</th>
+  <th>implication</th>
+  <th>refuted if</th>
+  <th>result</th>
+  <th>key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>who_trend_agreement</code></td>
+  <td>who</td>
+  <td>fast and slow trend agree most days and disagree around turns</td>
+  <td>agreement under 50% of days</td>
+  <td>holds — sign of the 21- and 252-session total return, 2008-01 to the cutoff</td>
+  <td>agreement_share 0.621, by_year {2008: 0.629, 2009: 0.47, 2010: 0.647, 2011: 0.606, 2012: 0.626, 2013: 0.678, 2014: 0.632, 2015: 0.636, 2016: 0.555, 2017: 0.688, 2018: 0.585, 2019: 0.633, 2020: 0.639, 2021: 0.606, 2022: 0.602, 2023: 0.586, 2024: 0.652, 2025: 0.688}</td>
+</tr>
+<tr>
+  <td><code>vol_clusters</code></td>
+  <td>pressure</td>
+  <td>high realised vol now means high vol over the next weeks</td>
+  <td>median Spearman across ETFs under 0.3</td>
+  <td>holds — month-end 21-session vol vs the next month's, non-overlapping; future vol, not mean returns</td>
+  <td>median 0.604, p10 0.52, n_etfs 104</td>
+</tr>
+<tr>
+  <td><code>vix_term_bursts</code></td>
+  <td>trace</td>
+  <td>the VIX curve inverts in short bursts and equity ETF vol moves with VIX</td>
+  <td>no bursts, or median equity-ETF correlation with VIX under 0.2</td>
+  <td>holds — VIX/VIX3M above 1; correlation of 21-session realised vol with VIX, equity classes</td>
+  <td>inverted_share 0.105, bursts 105, burst_len_median 2, burst_len_p90 8.6, equity_rv_vix_corr_median 0.812</td>
+</tr>
+<tr>
+  <td><code>trend_flip_rates</code></td>
+  <td>trace</td>
+  <td>slow trend flips 1-3 times a year, fast 4-12; turnover sets the cost bar</td>
+  <td>median fast flips above 20 a year</td>
+  <td>undecided — flips per year of sign(EWMAC 16/64) and sign(252-session return), 2008-01 to the cutoff</td>
+  <td>fast_median 4.4, slow_median 5.7, fast_p90 5.6, fast_cost_drag_bp_per_year_at_5bp 22.2</td>
+</tr>
+<tr>
+  <td><code>drift_bar</code></td>
+  <td>returns</td>
+  <td>the share of up 10-session windows sets the bar a long-only timer must beat</td>
+  <td>cannot refute: sets the bar</td>
+  <td>holds — unconditional, not grouped by any signal; 2008-01 to 2021-12-31</td>
+  <td>up_share_median 0.563, up_share_p10 0.504, up_share_p90 0.624, mean_excess_bp_per_day_median 2.78, by_class_up_share {'commodities': 0.501, 'credit': 0.61, 'equity_international': 0.553, 'equity_us_broad_style': 0.615, 'equity_us_sector_theme': 0.574, 'rates': 0.564}</td>
+</tr>
+<tr>
+  <td><code>failure_bear_rebound</code></td>
+  <td>failure:bear_rebound</td>
+  <td>trend rules flip more in V-shaped turns</td>
+  <td>cannot refute: describes exposure</td>
+  <td>holds — flips only, no returns</td>
+  <td>days_share 0.043, fast_flip_share_in_state 0.054, slow_flip_share_in_state 0.033</td>
+</tr>
+<tr>
+  <td><code>failure_vol_spike</code></td>
+  <td>failure:vol_spike</td>
+  <td>vol sizing about halves the size in spikes</td>
+  <td>cannot refute: the return side is P7-2</td>
+  <td>holds — plain vol target size (B3) with trailing 63-session vol; no returns ahead</td>
+  <td>days_share 0.077, b3_size_in_state 0.801, b3_size_out_of_state 0.864</td>
+</tr>
+<tr>
+  <td><code>failure_choppy</code></td>
+  <td>failure:choppy</td>
+  <td>choppy stretches cluster in a few years</td>
+  <td>cannot refute: describes exposure</td>
+  <td>holds — 63-session flip count of the plain fast rule, averaged over ETFs; top fifth of days</td>
+  <td>top3_years {2025: 0.608, 2023: 0.516, 2022: 0.506}, base 0.208</td>
+</tr>
+<tr>
+  <td><code>failure_post_2021</code></td>
+  <td>failure:post_2021</td>
+  <td>feature behaviour after 2021 is like 2008-2021</td>
+  <td>flip rates or vol persistence move by more than half</td>
+  <td>holds — inputs only; 2022-01 to the cutoff against 2008-2021</td>
+  <td>pre {'fast_flips': 4.288, 'slow_flips': 5.198, 'vol_persistence': 0.591, 'vix_inverted_share': 0.118}, post {'fast_flips': 5.099, 'slow_flips': 6.978, 'vol_persistence': 0.523, 'vix_inverted_share': 0.058}, relative_change {'fast_flips': 0.189, 'slow_flips': 0.342, 'vol_persistence': -0.115}</td>
+</tr>
+</tbody>
+</table>
+<p><em>Post hoc (added after the plan; not primary evidence):</em></p>
+<table>
+<thead>
+<tr>
+  <th>check</th>
+  <th>link</th>
+  <th>implication</th>
+  <th>refuted if</th>
+  <th>result</th>
+  <th>key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>failure_costs</code></td>
+  <td>failure:costs</td>
+  <td>daily turnover costs and the hold eat a plausible timing edge</td>
+  <td>an oracle trading the planted signal at IC 0.01 keeps alpha t &gt;= 1.645 after 1x costs</td>
+  <td>holds — post-hoc; synthetic worlds at planted IC 0.01 (5 bp, the hold) and the plain fast rule's flips</td>
+  <td>fast_rule_flips_per_year 4.29, ml_turnover_per_year 18.1, ml_alpha_pct_per_year_net -0.75, oracle_alpha_pct_per_year_gross -0.03, oracle_alpha_pct_per_year_net -0.25, oracle_pass_share_net 0.05</td>
+</tr>
+</tbody>
+</table>
+<!-- eda-checks:end -->
+
+<h2 id="3-standard-panels">3. Standard panels</h2>
+<p>Numbers in <code>data/panels.json</code> (<code>panels.py</code>, inputs only).</p>
+<ul>
+<li><strong>P1 signal and input audit:</strong><ul>
+<li>104 ETFs. First prices run from 2005-01-04 to 2016-09-14. 75 are live at the model start
+(2008-01-02) and 96 at the first test year (2012). No interior missing returns after any ETF's
+first price.</li>
+<li>VIXCLS from 2005-01-04, VXVCLS (VIX3M) from 2007-12-05, with no missing day after 2008-01.</li>
+<li>Each of the 24 features of the two models (16 trend, 8 vol) covers at least 98.1% of live ETF-days from 2008.
+Pooled robust <span class="math">\(z\)</span> above 8 is at most 0.023% of values for any continuous feature. <code>disagree</code> is
+0/1, so the outlier test does not apply to it.</li>
+<li><strong>Known issue not masked:</strong> the copper ETF's bad print (ETF-KI-2, 2014-12-04) is in the lake
+panel: −33.2% on 2014-12-04, then +49.9% the next session. The loader does not mask it. It
+changes the descriptive medians very little (one ETF of 104). Any real look must set those two
+returns to missing first. No real look was run (section 7).</li>
+</ul>
+</li>
+<li><strong>P4 events, regimes and change over time:</strong><ul>
+<li>The VIX burst list, using the G31 rule (VIXCLS closes above 30), 2003-01 to 2025-09-30: 20 bursts
+at a 21-session merge gap and 12 at 63. The long ones are 2008-09-16 to 2009-07-09
+(205 sessions), 2011-08-05 to 2011-12-12 (90), 2020-02-28 to 2020-07-14 (95), and 2010-05 (41).
+Four fall after 2021: 2022-01, 2022-04, 2022-09 and 2025-04.</li>
+<li>Regime shares of days, 2008-01 to 2025-09: <code>bear_rebound</code> 4.3%, <code>vol_spike</code> 7.7%, <code>high_vol</code>
+18.7%, <code>equity_bear</code> 6.6%.</li>
+<li>Trend flips on <code>bear_rebound</code> days: 5.4% of fast flips against 4.3% of days, so V-turns cost
+the fast rule more flips. In <code>vol_spike</code> the plain vol-target size is 0.80 against 0.86
+outside: it does not halve.</li>
+<li>Choppy stretches (the top fifth of the fast rule's 63-session flip count) cluster in 2025 (61%
+of days), 2023 (52%) and 2022 (51%), against 21% overall. This is after the training period.</li>
+<li>Change after 2021: fast flips +19%, slow flips +34%, vol persistence −12% (0.591 to 0.523),
+and VIX inversion days roughly halve (11.8% to 5.8%). All are inside the plan's &quot;moves by more
+than half&quot; line.</li>
+</ul>
+</li>
+<li><strong>P8 redundancy</strong> (pooled Spearman, 213 month-ends, 2008-01 to 2025-09):<ul>
+<li>The trend features overlap heavily. The median absolute correlation inside the set is 0.53,
+and 8 pairs are above 0.9: <code>ewmac_8_32</code>–<code>ma_50</code> 0.97, <code>ret_252</code>–<code>ret_252_21</code> 0.96,
+<code>ewmac_32_128</code>–<code>ma_200</code> 0.96, and so on. The direction model has about 6–8 distinct trend
+inputs, not 16.</li>
+<li>The vol features: median absolute correlation 0.42, max 0.95.</li>
+<li>Between the two sets the median is 0.26 and the max 0.48 (fast trend against 21-session
+downside semivol, negative). An up-trend is also a calm market, so the direction and sizing
+models share part of their information.</li>
+<li>Against G38's features where they overlap: 12-1 momentum has a correlation of −0.39 with
+63-session realised vol and −0.22 with log VIX. The direction score itself was not computed on
+real data, because no real look was run.</li>
+</ul>
+</li>
+<li><strong>P2, P3, P5, P6:</strong> not used (reasons in the plan).</li>
+</ul>
+<h2 id="4-failure-conditions">4. Failure conditions</h2>
+<ul>
+<li><code>bear_rebound</code> (V-turns whipsaw trend): present but small. 4.3% of days, with fast flips a
+little over-represented (5.4%).</li>
+<li><code>vol_spike</code> (sizing sells the low): the plain vol target cuts size only from 0.86 to 0.80 in
+spikes. The return side would have been P7-2, which was not run.</li>
+<li>Choppy markets (no proxy): measured by the fast rule's 63-session flip count. Choppiness
+clusters in 2022–2025, outside the training window, which is a risk for the holdout.</li>
+<li><code>post_2021</code> (crowding changes the inputs): flips up 19–34%, vol persistence down 12%. The inputs
+still mean roughly the same thing.</li>
+<li>Costs at daily turnover (not measurable from inputs alone; <strong>the plan's table had no row for this
+fifth failure condition, so <code>failure_costs</code> was added after the power check, marked post-hoc in
+the plan and in the table above. It reads flips and synthetic worlds only</strong>): the plain fast rule's flips imply
+about 22 bp a year at 5 bp a side. The ML book turns over 12–17 times a year in the synthetic
+worlds (section 6).</li>
+</ul>
+<h2 id="5-spec-choices">5. Spec choices</h2>
+<p>Fixed in the plan before any data, not searched. No spec is proposed (section 8), so these are
+the plan's settings, recorded:</p>
+<ul>
+<li>Scope: time series, one shared model on all 104 ETFs (owner, 2026-12-03), with a six-class
+asset tag and no ticker feature.</li>
+<li>Horizon: 10 sessions. Purge 10 plus embargo 10. Yearly expanding refits, test years 2012–2021.</li>
+<li>Rebalance: daily. Weights are set after the close and earned over the next session, and the
+30-day hold applies to the 60 ETFs that carry it.</li>
+<li>Universe: the 104 core ETFs (44 trade freely, 60 carry the hold; counts only).</li>
+</ul>
+<h2 id="6-prior-and-power">6. Prior and power</h2>
+<p><strong>Prior (card, written before any data):</strong> timing IC 0.01 at 10 sessions beyond drift (range
+0–0.02). Honest <code>n_trials</code> 8. The table power from <code>lead power</code> was 0.287 at 0.01; the card said this
+overstates it (the table stops at <span class="math">\(n\)</span> 7, the score is long-biased, and 60 of 104 names carry the hold).</p>
+<p><strong>Critical values, fixed before any real look</strong> (<code>null.py</code>, 1,000 null panels, seeds
+500000–500999, <code>data/null_critical_values.json</code>). Score persistence and cross-ETF correlation come
+from the 20 strength-0 worlds: direction score ac1 0.90 and xcorr 0.25, size 0.96 and 0.27, weight
+0.73 and 0.17.</p>
+<table>
+<thead>
+<tr>
+  <th>look</th>
+  <th><span class="math">\(c_k\)</span> (95th pct of null <span class="math">\(t\)</span>)</th>
+  <th>5th pct</th>
+  <th>share of null <span class="math">\(t\)</span> above 1.645</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>P7-1 direction score</td>
+  <td><strong>1.99</strong></td>
+  <td>−1.81</td>
+  <td>8.7%</td>
+</tr>
+<tr>
+  <td>P7-2 size</td>
+  <td>2.03</td>
+  <td><strong>−1.79</strong> (the low side is used)</td>
+  <td>9.4%</td>
+</tr>
+<tr>
+  <td>P7-3 combined weight</td>
+  <td><strong>1.78</strong></td>
+  <td>−1.78</td>
+  <td>6.9%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Synthetic power through the exact pipeline</strong> (<code>power.py</code>, 80 worlds, seeds <code>10000·strength·1000 + 0..19</code>, <code>data/power_runs.csv</code>). Pass in a world = P7-1 <span class="math">\(t &gt; c_1\)</span> <strong>and</strong> spanning alpha vs B1 with
+<span class="math">\(t \ge 1.645\)</span> after 5 bp and the hold.</p>
+<table>
+<thead>
+<tr>
+  <th>planted IC beyond drift</th>
+  <th>0</th>
+  <th>0.005</th>
+  <th><strong>0.01</strong></th>
+  <th>0.02</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>P7-1 <span class="math">\(t\)</span>, mean (sd)</td>
+  <td>0.76 (1.17)</td>
+  <td>0.47 (1.13)</td>
+  <td>0.38 (1.11)</td>
+  <td>0.67 (1.18)</td>
+</tr>
+<tr>
+  <td>P7-1 <span class="math">\(t &gt; c_1\)</span></td>
+  <td>20%</td>
+  <td>15%</td>
+  <td>10%</td>
+  <td>15%</td>
+</tr>
+<tr>
+  <td>P7-3 <span class="math">\(t &gt; c_3\)</span></td>
+  <td>10%</td>
+  <td>5%</td>
+  <td>10%</td>
+  <td>0%</td>
+</tr>
+<tr>
+  <td>spanning alpha <span class="math">\(t\)</span>, mean</td>
+  <td>−0.99</td>
+  <td>−1.03</td>
+  <td>−1.10</td>
+  <td>−1.16</td>
+</tr>
+<tr>
+  <td>alpha, % a year, mean</td>
+  <td>−0.8</td>
+  <td>−0.8</td>
+  <td>−0.7</td>
+  <td>−0.9</td>
+</tr>
+<tr>
+  <td><strong>power (both)</strong></td>
+  <td><strong>0/20</strong></td>
+  <td><strong>0/20</strong></td>
+  <td><strong>0/20</strong></td>
+  <td><strong>0/20</strong></td>
+</tr>
+<tr>
+  <td>turnover, one-way a year</td>
+  <td>18.1</td>
+  <td>18.4</td>
+  <td>18.1</td>
+  <td>17.4</td>
+</tr>
+<tr>
+  <td>average weight</td>
+  <td>0.74</td>
+  <td>0.71</td>
+  <td>0.73</td>
+  <td>0.72</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Power at the plausible strength 0.01 is 0/20</strong> (one-sided 95% upper bound about 0.14). That is
+below 0.20: theme stop condition 2.</li>
+<li>The false-positive rate of the pass rule at strength 0 is 0/20, inside the 0.10 line. P7-1 alone
+clears <span class="math">\(c_1\)</span> in 20% of strength-0 worlds (mean <span class="math">\(t\)</span> 0.76, not 0). The fitted direction score picks up
+a small-sample artefact of the within-ETF test even with no timing. The AR(1) null behind <span class="math">\(c_1\)</span> does
+not reproduce it, so <span class="math">\(c_1\)</span> is too low for this pipeline. A real P7-1 look would have needed a higher
+bar. This is recorded here and was not acted on, because no real look is run.</li>
+<li>The model does not recover the planted signal: the direction score's IC does not rise with the
+planted strength (0.014, 0.010, 0.010, 0.012). The settings did not break (trees split), so the
+plan's one allowed retune does not apply. And the next check shows a retune could not help.</li>
+<li><strong>Oracle diagnostic</strong> (<code>oracle.py</code>, same 80 worlds, synthetic only, not a look). The book trades
+the planted signal itself (long when the planted <span class="math">\(z &gt; 0\)</span>, size 1) with the same hold, costs and
+test. Gross alpha vs B1: −0.89%, +0.06%, −0.03% and +0.29% a year at strengths 0, 0.005, 0.01
+and 0.02 (<span class="math">\(t\)</span> −0.67, 0.00, −0.11, 0.13). After 5 bp: −1.11%, −0.16%, −0.25% and +0.08%. The pass
+rate on alpha is 1/80. At turnover 4.3 a year, an edge of IC 0.01–0.02 at 10 sessions is worth at
+most about 0.3% a year to an equal-sleeve book. With 104 ETFs correlated at 0.51 (the real median),
+10 years cannot show that apart from noise. The ML book trades 18 times a year: about 0.9% a year
+at 5 bp, more than the whole edge.</li>
+</ul>
+<p><strong>Correction, 2026-12-03 (G40, review theme_stop-7 F1).</strong> The numbers recorded above stay as they
+are. Three readings change:</p>
+<ul>
+<li><em>Turnover.</em> Section 4 says the ML book turns over &quot;12–17 times a year&quot;. The per-world means are
+17.4–18.4 (range 11.1–23.4), so section 6's 18 is the right figure.</li>
+<li><em>The oracle is read against zero above, but the test's own null is off-centre.</em> At strength 0, with
+no edge at all, the oracle's gross alpha against B1 is −0.89% a year (mean <span class="math">\(t\)</span> −0.67) and the ML
+book's alpha <span class="math">\(t\)</span> averages −0.99. Read against the strength-0 worlds instead, the planted edge adds
+about +0.86% a year gross at IC 0.01 and +1.18% at 0.02. The oracle's costs are only about 0.22% a
+year (turnover about 4.3). So &quot;costs eat the edge&quot; holds for the ML book only (turnover about 18,
+about 0.9% a year at 5 bp), not for the oracle. The oracle fails on noise, not on costs. The stop
+holds against a null-centred bar too: the ML book's P7-1 share is 0.05 at every strength and its
+alpha share is 0.05 / 0.05 / 0.00.</li>
+<li><em>The <code>failure_costs</code> row (section 2) reads &quot;holds&quot;.</em> That over-states the cost part, for the same
+reason.</li>
+<li><em>The cause of the off-centre null, from a synthetic check in G40</em>
+(<code>alpha_research/research/themes/etf-daily-timing/g40_synthetic.py bias</code>, 20 worlds, no hold). B1
+uses the book's in-sample average weight, and a trend weight correlates with past returns. That
+accounts for about half of the bias: the oracle's gross alpha at strength 0 moves from −0.92% a year
+to −0.49% with a past-only expanding weight in B1, and to −0.43% with the 2008–2011 weight. The
+other half is unverified. The P7-1 side (20% of noise worlds above <span class="math">\(c_1\)</span>) is also unverified.</li>
+<li>The lesson for any later timing EDA: centre the pass rule on the pipeline's own strength-0 runs
+(or give B1 an out-of-sample weight) before reading power.</li>
+</ul>
+<h2 id="7-predictive-looks">7. Predictive looks</h2>
+<p>Predictive looks: 1</p>
+<p><em>(0 when this section was written. Set to 1 on 2026-12-21, goal G200: the look of the 2026-12-03 addendum below now has its ledger row.)</em></p>
+<p>None was run. The synthetic power check (section 6) stopped the EDA before the first look, as plan
+§8 and §10 step 3 say, so P7-1, P7-2 and P7-3 stay unspent. The plan's critical values are in
+section 6. The copper ETF's unmasked bad print (P1) would have had to be masked first.</p>
+<p>A look reads the training period only, to 2021-12-31 (DX52). For each look: the question, its
+clock, the statistic and the ledger row.</p>
+<p><strong>2026-12-03 addendum (G41, owner request DX62, after the close).</strong> One look was spent after this
+section was written: P7-3 on data to 2021-12-31, for the owner's out-of-sample curve. The count is now
+one in fact, P7-1 and P7-2 still unspent. The count line above stays as recorded, because the signal
+ledger cannot hold a non-trial look (PP-077) and <code>eda check</code> compares the two. P7-3 pooled
+within-ETF t = −2.28 (104 ETFs, 2,507 dates), below the one-sided bar 1.78, so it does not pass; the
+negative side was not planned and is not read as a result. Record, curve and costs:
+<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-03_eda_etf_daily_timing/real_curve/report.md">real_curve/report.md</a>, <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-03_eda_etf_daily_timing/real_curve/look.json">real_curve/look.json</a>. The
+numbers and the recommendation above stay; the curve is not evidence (power 0/20 at IC 0.01).</p>
+<p><strong>2026-12-21 addendum (G200).</strong> The look above is now in the signal ledger as a late row, <code>eda:IDEA-071:P7-3</code>
+(<code>EDA_LOOK</code>, family <code>ts_momentum</code>, one-sided p 0.99), and in <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-03_eda_etf_daily_timing/p7_looks.json">p7_looks.json</a>. The reason given above for
+leaving it out did not hold: a look of a card has had its own ledger verdict since 2026-11-30. Nothing was run again. The
+row has no family-adjusted p, because none was computed at the time.</p>
+<h2 id="8-conclusion">8. Conclusion</h2>
+<p>Recommendation: close
+Reason: The input links hold (trend states agree 62% of days, vol clusters at 0.60, VIX bursts are short), but the test cannot see the edge the card expects. At the plausible timing IC of 0.01 the pass rule fires in 0/20 synthetic worlds through the exact pipeline, below the 0.20 stop line (theme stop condition 2). Even an oracle that trades the planted signal shows no book alpha after costs at daily turnover. So no real look was spent, and three P7 looks remain unused.
+Concluded: 2026-12-03
+Lead decision: close (lead, 2026-12-03)</p>
+<p>The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
+card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
+two sentences of reason, and the date. The research lead writes the decision at the next shift
+(owner decision DX54), as <code>Lead decision: &lt;one of the four&gt; (lead, YYYY-MM-DD)</code>; a <code>close</code> or
+<code>conditioner</code> decision goes in the daily digest, and the owner can overrule it.</p>
+
+</main>
+</body>
+</html>
