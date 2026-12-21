@@ -1,0 +1,277 @@
+{
+ "looks": {
+  "P7-1": {
+   "card": "IDEA-109",
+   "look_id": "P7-1",
+   "family": "rates_curve",
+   "evidence_tier": "novel",
+   "horizon": 5,
+   "question": "does minus the trailing 252-session z-score of the level- and slope-neutral ZT/ZF/ZN butterfly predict the butterfly's summed return over the next 5 sessions, on daily CME futures, horizon 5 sessions, time_series",
+   "scope": "time_series",
+   "pooling": "single",
+   "signal_id": "eda:IDEA-109:P7-1",
+   "spec_hash": "1b793280aff827a7685c9675140b5701dbf0a8e264598dc987e9f6834d5986f0",
+   "research_clock": "2021-12-31",
+   "sample": "train",
+   "train_end": "2021-12-31",
+   "ic_mean": -0.029422682990384256,
+   "slope": 7.730612339557887e-05,
+   "t": 0.34980214159971484,
+   "n": 2349,
+   "p_value": 0.3632435958494499,
+   "recorded": true,
+   "ledger_id": 85,
+   "bh_adjusted_p": 0.5811897533591198,
+   "n_family_specs": 8,
+   "n_ledger_specs": 8,
+   "n_declared_padding": 0
+  },
+  "P7-2": {
+   "card": "IDEA-109",
+   "look_id": "P7-2",
+   "family": "rates_curve",
+   "evidence_tier": "novel",
+   "horizon": 1,
+   "question": "does minus the 104-week z-score of the same level- and slope-neutral butterfly built from the weekly pysystemtrade US2/US5/US10 series (1993 to 2010-05) predict its return one week ahead after a skipped week, horizon 1 sessions, time_series",
+   "scope": "time_series",
+   "pooling": "single",
+   "signal_id": "eda:IDEA-109:P7-2",
+   "spec_hash": "6982f500230e32d7d1fbcc885735857241ae2042d505889f47667d8e0ce1922b",
+   "research_clock": "2021-12-31",
+   "sample": "train",
+   "train_end": "2021-12-31",
+   "ic_mean": 0.03521247893685675,
+   "slope": 0.00010872063803599746,
+   "t": 0.315700274005703,
+   "n": 247,
+   "p_value": 0.3761150093512024,
+   "recorded": true,
+   "ledger_id": 86,
+   "bh_adjusted_p": 0.5641725140268036,
+   "n_family_specs": 9,
+   "n_ledger_specs": 9,
+   "n_declared_padding": 0
+  },
+  "P7-3": {
+   "card": "IDEA-109",
+   "look_id": "P7-3",
+   "family": "rates_curve",
+   "evidence_tier": "novel",
+   "horizon": 1,
+   "question": "does the fixed daily butterfly book (position minus z clipped at two, halved) earn a positive mean monthly return net of 1x costs over the training months, horizon 1 sessions, time_series",
+   "scope": "time_series",
+   "pooling": "single",
+   "signal_id": "eda:IDEA-109:P7-3",
+   "spec_hash": "452ce8635be874fe32daa7bd45e7a9cd4cd3f48ac30c1e1708a781cc27027ff8",
+   "research_clock": "2021-12-31",
+   "sample": "train",
+   "train_end": "2021-12-31",
+   "ic_mean": -0.00471605755393079,
+   "mean": -0.00471605755393079,
+   "t": -4.514969922475257,
+   "n": 112,
+   "p_value": 0.9999968337123574,
+   "recorded": true,
+   "ledger_id": 87,
+   "bh_adjusted_p": 0.9999968337123574,
+   "n_family_specs": 10,
+   "n_ledger_specs": 10,
+   "n_declared_padding": 0
+  }
+ },
+ "detail": {
+  "months_train": 112,
+  "first_month": "2012-09",
+  "last_month": "2021-12",
+  "book_gross": {
+   "mean": 0.0002823869932582771,
+   "t": 0.2506981873153898,
+   "n": 112,
+   "sd": 0.011421338608418055,
+   "skew": 1.1076920826576968,
+   "worst_month": -0.04103052543021835,
+   "worst_month_at": "2021-10",
+   "halves": {
+    "2012-09..2016-06": {
+     "mean": -0.0013678323393272725,
+     "t": -0.9930626442193272,
+     "n": 46
+    },
+    "2016-07..2021-12": {
+     "mean": 0.001432539861423963,
+     "t": 0.8837818520116061,
+     "n": 66
+    }
+   },
+   "without_F5": {
+    "mean": -0.00018105807602004714,
+    "t": -0.176395770720488,
+    "n": 110
+   }
+  },
+  "book_net1": {
+   "mean": -0.00471605755393079,
+   "t": -4.514969922475257,
+   "n": 112,
+   "sd": 0.010702901414995915,
+   "skew": 0.5464314937098271,
+   "worst_month": -0.04559850694770307,
+   "worst_month_at": "2021-10",
+   "halves": {
+    "2012-09..2016-06": {
+     "mean": -0.00500849572457597,
+     "t": -3.741432035711711,
+     "n": 46
+    },
+    "2016-07..2021-12": {
+     "mean": -0.004512237010753846,
+     "t": -2.997192708563516,
+     "n": 66
+    }
+   },
+   "without_F5": {
+    "mean": -0.005140513640339722,
+    "t": -5.288950849820279,
+    "n": 110
+   }
+  },
+  "book_net2": {
+   "mean": -0.009714502101119859,
+   "t": -8.947788685494684,
+   "n": 112,
+   "sd": 0.010997248585715415,
+   "skew": -0.1015151658501977,
+   "worst_month": -0.05016648846518778,
+   "worst_month_at": "2021-10",
+   "halves": {
+    "2012-09..2016-06": {
+     "mean": -0.008649159109824667,
+     "t": -6.260791134636684,
+     "n": 46
+    },
+    "2016-07..2021-12": {
+     "mean": -0.010457013882931656,
+     "t": -6.713351164842125,
+     "n": 66
+    }
+   },
+   "without_F5": {
+    "mean": -0.010099969204659396,
+    "t": -9.678004130471859,
+    "n": 110
+   }
+  },
+  "cost1": {
+   "mean": 0.004998444547189066,
+   "t": 13.721946701920588,
+   "n": 112,
+   "sd": 0.003337832729925023,
+   "skew": 1.1711959666279201,
+   "worst_month": 0.00028178531243572616,
+   "worst_month_at": "2013-07",
+   "halves": {
+    "2012-09..2016-06": {
+     "mean": 0.003640663385248698,
+     "t": 10.935405285765633,
+     "n": 46
+    },
+    "2016-07..2021-12": {
+     "mean": 0.005944776872177809,
+     "t": 11.651370376517102,
+     "n": 66
+    }
+   },
+   "without_F5": {
+    "mean": 0.004959455564319674,
+    "t": 13.934434039115647,
+    "n": 110
+   }
+  },
+  "r_tilde": {
+   "mean": 4.3011803678952204e-05,
+   "t": 0.03231638295001858,
+   "n": 112,
+   "sd": 0.014070617739442605,
+   "skew": -0.5613964295710345,
+   "worst_month": -0.056155178716397025,
+   "worst_month_at": "2021-02",
+   "halves": {
+    "2012-09..2016-06": {
+     "mean": -0.003823527869838406,
+     "t": -2.313570574306803,
+     "n": 46
+    },
+    "2016-07..2021-12": {
+     "mean": 0.002737872788251657,
+     "t": 1.509047988677805,
+     "n": 66
+    }
+   },
+   "without_F5": {
+    "mean": 0.00024015714380221253,
+    "t": 0.18026721227087714,
+    "n": 110
+   }
+  },
+  "p7_1": {
+   "halves": {
+    "2012-09..2016-06": {
+     "slope": -0.00012696748444718006,
+     "t": -0.4782176423843675,
+     "n": 966
+    },
+    "2016-07..2021-12": {
+     "slope": 0.0006685534509540066,
+     "t": 1.9442528977301614,
+     "n": 1381
+    }
+   },
+   "horizons": {
+    "h1": {
+     "slope": 2.9674278677342813e-05,
+     "t": 0.5416581508164487,
+     "n": 2353
+    },
+    "h5": {
+     "slope": 7.60371724234827e-05,
+     "t": 0.34446535975633774,
+     "n": 2349
+    },
+    "h20": {
+     "slope": -4.4457076274980735e-05,
+     "t": -0.05767725717183867,
+     "n": 2334
+    },
+    "h60": {
+     "slope": -0.0014977951294762714,
+     "t": -0.7322593232825525,
+     "n": 2294
+    }
+   },
+   "turnover_year": 246.41376376173343,
+   "mean_abs_q": 0.5753573120676133,
+   "cost_year_pct": 5.995584313636388
+  },
+  "p7_2_weekly": {
+   "ZT": {
+    "instrument": "US2",
+    "first": "2000-03-02",
+    "last": "2010-05-28"
+   },
+   "ZF": {
+    "instrument": "US5",
+    "first": "1993-01-04",
+    "last": "2010-05-28"
+   },
+   "ZN": {
+    "instrument": "US10",
+    "first": "1993-01-04",
+    "last": "2010-05-28"
+   },
+   "weeks_all_three": 534,
+   "first_week_all_three": "2000-03-10",
+   "scored_weeks": 248,
+   "first_scored": "2005-09-02"
+  }
+ }
+}

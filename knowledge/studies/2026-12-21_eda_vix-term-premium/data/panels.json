@@ -1,0 +1,453 @@
+{
+ "P1": {
+  "vx_rows_by_duration_type": {
+   "M": 29474,
+   "W": 12925
+  },
+  "weeklies_told_apart_by": "duration_type (M = monthly, W = weekly); only M kept",
+  "first_session_used": "2012-12-19",
+  "why_first_session": "the lake holds no 2012 contract, so before 2012-12-19 the nearest listed expiry is not the front month",
+  "sessions": 3214,
+  "sessions_without_short_return": 1,
+  "sessions_without_es_return": 9,
+  "sessions_without_es_return_dates": [
+   "2014-06-12",
+   "2014-09-23",
+   "2014-09-24",
+   "2014-09-25",
+   "2015-09-25",
+   "2018-08-17",
+   "2021-09-17",
+   "2023-09-15",
+   "2025-09-19"
+  ],
+  "es_sessions_on_cfe_closed_days_folded_into_next": 8,
+  "vix_missing_on_vx_sessions": 0,
+  "svxy_missing_on_vx_sessions": 0,
+  "T1_days": [
+   1.0,
+   36.0
+  ],
+  "T2_days": [
+   28.0,
+   64.0
+  ],
+  "w1_mean": 0.5332280588231354,
+  "monthly_contracts_held_first": "2013-01-16",
+  "es_roll_rule": "the continuous module's rule: roll to the next quarterly contract when its open interest exceeds the held one's, or at the deadline; never on the last trading session",
+  "es_rolls": 58,
+  "es_roll_reasons": {
+   "open_interest": 58,
+   "start": 1
+  },
+  "svxy_leverage": "-1x to 2018-02-27, -0.5x after (config/universe/signed_off_products.yaml)",
+  "cftc_code": "1170E1",
+  "first_beta_session": "2013-06-24",
+  "first_month_with_beta": "2013-07",
+  "training_months": 102,
+  "es_sessions_with_return": 3605
+ },
+ "P3": {
+  "skew_daily_short_train": -4.474510166053204,
+  "skew_daily_alpha_train": -4.273196986067177,
+  "kurt_daily_short_train": 71.38475624704276,
+  "worst10_sessions": [
+   "2018-02-05",
+   "2020-06-11",
+   "2020-03-16",
+   "2016-06-24",
+   "2021-11-26",
+   "2015-08-24",
+   "2021-01-27",
+   "2017-08-10",
+   "2020-03-09",
+   "2013-04-15"
+  ],
+  "worst10_sessions_mean_short_pct": -35.0,
+  "exceedance_corr_es_down10pct": 0.5469590688125648,
+  "exceedance_corr_es_up10pct": 0.1391583704859631,
+  "corr_all_train": 0.7379642829815586,
+  "share_of_short_sum_from_worst10": -1.0087086704043564
+ },
+ "P4": {
+  "sessions_per_state": {
+   "vol_spike": {
+    "in": 258,
+    "out": 2956,
+    "unknown": 0
+   },
+   "high_vol": {
+    "in": 375,
+    "out": 2839,
+    "unknown": 0
+   },
+   "low_vol": {
+    "in": 1399,
+    "out": 1815,
+    "unknown": 0
+   },
+   "equity_drawdown": {
+    "in": 352,
+    "out": 2862,
+    "unknown": 0
+   },
+   "post_2021": {
+    "in": 1191,
+    "out": 2023,
+    "unknown": 0
+   }
+  },
+  "inversions_5_sessions_or_more": [
+   {
+    "start": "2013-12-11",
+    "end": "2013-12-17",
+    "sessions": 5
+   },
+   {
+    "start": "2014-01-24",
+    "end": "2014-02-06",
+    "sessions": 10
+   },
+   {
+    "start": "2014-10-09",
+    "end": "2014-10-20",
+    "sessions": 8
+   },
+   {
+    "start": "2014-12-10",
+    "end": "2014-12-17",
+    "sessions": 6
+   },
+   {
+    "start": "2015-01-12",
+    "end": "2015-01-16",
+    "sessions": 5
+   },
+   {
+    "start": "2015-08-20",
+    "end": "2015-10-02",
+    "sessions": 31
+   },
+   {
+    "start": "2015-12-09",
+    "end": "2015-12-15",
+    "sessions": 5
+   },
+   {
+    "start": "2016-01-06",
+    "end": "2016-01-21",
+    "sessions": 11
+   },
+   {
+    "start": "2016-02-08",
+    "end": "2016-02-16",
+    "sessions": 6
+   },
+   {
+    "start": "2016-11-01",
+    "end": "2016-11-08",
+    "sessions": 6
+   },
+   {
+    "start": "2017-04-11",
+    "end": "2017-04-19",
+    "sessions": 6
+   },
+   {
+    "start": "2018-02-01",
+    "end": "2018-02-22",
+    "sessions": 15
+   },
+   {
+    "start": "2018-02-27",
+    "end": "2018-03-06",
+    "sessions": 6
+   },
+   {
+    "start": "2018-03-19",
+    "end": "2018-04-11",
+    "sessions": 17
+   },
+   {
+    "start": "2018-10-09",
+    "end": "2018-11-06",
+    "sessions": 21
+   },
+   {
+    "start": "2018-12-04",
+    "end": "2019-01-03",
+    "sessions": 20
+   },
+   {
+    "start": "2019-08-01",
+    "end": "2019-08-07",
+    "sessions": 5
+   },
+   {
+    "start": "2020-02-21",
+    "end": "2020-04-23",
+    "sessions": 44
+   },
+   {
+    "start": "2020-10-26",
+    "end": "2020-11-04",
+    "sessions": 8
+   },
+   {
+    "start": "2021-11-26",
+    "end": "2021-12-06",
+    "sessions": 7
+   },
+   {
+    "start": "2022-01-20",
+    "end": "2022-01-28",
+    "sessions": 7
+   },
+   {
+    "start": "2022-02-22",
+    "end": "2022-03-10",
+    "sessions": 13
+   },
+   {
+    "start": "2022-04-26",
+    "end": "2022-05-03",
+    "sessions": 6
+   },
+   {
+    "start": "2022-09-23",
+    "end": "2022-10-04",
+    "sessions": 8
+   },
+   {
+    "start": "2022-10-06",
+    "end": "2022-10-20",
+    "sessions": 11
+   },
+   {
+    "start": "2024-04-12",
+    "end": "2024-04-22",
+    "sessions": 7
+   },
+   {
+    "start": "2024-07-24",
+    "end": "2024-08-13",
+    "sessions": 15
+   },
+   {
+    "start": "2024-10-07",
+    "end": "2024-10-17",
+    "sessions": 9
+   },
+   {
+    "start": "2024-10-23",
+    "end": "2024-11-06",
+    "sessions": 11
+   },
+   {
+    "start": "2025-02-24",
+    "end": "2025-03-20",
+    "sessions": 19
+   },
+   {
+    "start": "2025-03-28",
+    "end": "2025-05-08",
+    "sessions": 29
+   }
+  ]
+ },
+ "P6": {
+  "mean_premium_over_vix_by_contract": {
+   "F1": {
+    "mean_over_vix": 0.0507,
+    "share_above_vix": 0.789
+   },
+   "F2": {
+    "mean_over_vix": 0.1153,
+    "share_above_vix": 0.837
+   },
+   "F3": {
+    "mean_over_vix": 0.1555,
+    "share_above_vix": 0.844
+   },
+   "F4": {
+    "mean_over_vix": 0.1839,
+    "share_above_vix": 0.849
+   }
+  }
+ },
+ "P8": {
+  "months": 102,
+  "corr_alpha_with_es_month": 0.0563275156445036,
+  "corr_alpha_with_svxy_alpha": 0.9137473259345327,
+  "corr_short_with_es_month": 0.7778582536433033,
+  "es_month_mean_train_pct": 1.2519692766276216,
+  "corr_alpha_with_idea079_straddle": 0.48405548117962555,
+  "months_with_idea079": 102,
+  "corr_alpha_with_french_mkt_rf": -0.0621226316142278,
+  "months_with_french": 102
+ },
+ "by_year": {
+  "mean_month_pct": {
+   "short_net1": {
+    "2013": 8.94,
+    "2014": -0.08,
+    "2015": 0.45,
+    "2016": 6.95,
+    "2017": 9.08,
+    "2018": -9.38,
+    "2019": 8.3,
+    "2020": -5.36,
+    "2021": 8.06,
+    "2022": 0.13,
+    "2023": 9.69,
+    "2024": -0.16,
+    "2025": 0.99
+   },
+   "alpha_net1": {
+    "2013": -2.73,
+    "2014": -3.8,
+    "2015": -0.11,
+    "2016": 2.59,
+    "2017": 0.24,
+    "2018": -8.17,
+    "2019": 0.45,
+    "2020": -5.83,
+    "2021": 1.35,
+    "2022": 7.05,
+    "2023": 6.01,
+    "2024": -5.96,
+    "2025": -2.88
+   },
+   "svxy_ret": {
+    "2013": 9.9,
+    "2014": 0.44,
+    "2015": 0.76,
+    "2016": 6.85,
+    "2017": 9.64,
+    "2018": -11.42,
+    "2019": 3.99,
+    "2020": -2.63,
+    "2021": 3.94,
+    "2022": 0.1,
+    "2023": 5.05,
+    "2024": 0.45,
+    "2025": 0.83
+   },
+   "svxy_alpha": {
+    "2013": 4.75,
+    "2014": -2.68,
+    "2015": 0.27,
+    "2016": 2.96,
+    "2017": 1.66,
+    "2018": -10.65,
+    "2019": 0.06,
+    "2020": -3.0,
+    "2021": 0.66,
+    "2022": 3.52,
+    "2023": 3.25,
+    "2024": -2.36,
+    "2025": -1.02
+   },
+   "es_ret": {
+    "2013": 2.51,
+    "2014": 1.08,
+    "2015": 0.18,
+    "2016": 0.97,
+    "2017": 1.53,
+    "2018": -0.47,
+    "2019": 2.15,
+    "2020": 1.81,
+    "2021": 2.14,
+    "2022": -1.6,
+    "2023": 1.58,
+    "2024": 1.4,
+    "2025": 1.28
+   }
+  },
+  "months": {
+   "2013": 6,
+   "2014": 12,
+   "2015": 12,
+   "2016": 12,
+   "2017": 12,
+   "2018": 12,
+   "2019": 12,
+   "2020": 12,
+   "2021": 12,
+   "2022": 12,
+   "2023": 12,
+   "2024": 12,
+   "2025": 9
+  },
+  "note": "mean monthly return in each calendar year, % of notional; 2025 to September"
+ },
+ "scope": {
+  "rows": {
+   "CM30, two-session beta, 252 sessions (the plan)": {
+    "mean_pct": -1.72,
+    "t": -1.27,
+    "n": 102,
+    "without_crash_pct": -0.68,
+    "worst_month_pct": -73.1,
+    "mean_beta": 4.39
+   },
+   "CM30, two-session beta, 126 sessions": {
+    "mean_pct": -2.39,
+    "t": -1.74,
+    "n": 102,
+    "without_crash_pct": -1.37,
+    "worst_month_pct": -74.4,
+    "mean_beta": 4.54
+   },
+   "CM30, two-session beta, 504 sessions": {
+    "mean_pct": -1.76,
+    "t": -1.24,
+    "n": 97,
+    "without_crash_pct": -0.49,
+    "worst_month_pct": -67.4,
+    "mean_beta": 4.27
+   },
+   "CM30, same-day beta, 252 sessions": {
+    "mean_pct": -1.86,
+    "t": -1.32,
+    "n": 102,
+    "without_crash_pct": -0.64,
+    "worst_month_pct": -78.4,
+    "mean_beta": 4.45
+   },
+   "CM30, no hedge (beta 0)": {
+    "mean_pct": 2.65,
+    "t": 1.28,
+    "n": 102,
+    "without_crash_pct": 4.83,
+    "worst_month_pct": -91.5,
+    "mean_beta": 0.0
+   },
+   "CM60, two-session beta, 252 sessions": {
+    "mean_pct": -1.84,
+    "t": -1.71,
+    "n": 102,
+    "without_crash_pct": -0.88,
+    "worst_month_pct": -53.1,
+    "mean_beta": 3.17
+   },
+   "CM90, two-session beta, 252 sessions": {
+    "mean_pct": -1.75,
+    "t": -1.96,
+    "n": 102,
+    "without_crash_pct": -0.98,
+    "worst_month_pct": -51.5,
+    "mean_beta": 2.46
+   },
+   "SVXY (ETF), two-session beta, 252 sessions, gross": {
+    "mean_pct": -1.01,
+    "t": -0.72,
+    "n": 102,
+    "without_crash_pct": 0.15,
+    "worst_month_pct": -100.6,
+    "mean_beta": 3.14
+   }
+  },
+  "kind": "post hoc, descriptive, training months 2013-07 to 2021-12, net of 1x costs; adds no look, decides nothing"
+ }
+}
