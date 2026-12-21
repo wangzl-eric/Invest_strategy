@@ -1,0 +1,11 @@
+# 2026-12-21: created by Claude (researcher session rf-team-g162-credit-hedge, goal G225; the lead's first batch from the
+# idea harvest G222, on the owner's request that evening to card and test the well-argued ideas). How the base book holds
+# credit: which funds (fallen angels, the rating and maturity ladder) and when (the credit-cycle rule, G226). The
+# researcher adds each new card here in the card's PR.
+# Check: python -m alpha_research.lead deliverable IDEA-110 --level card
+theme: credit-sleeve
+researcher: rf-team-g162-credit-hedge
+opened: 2026-12-21
+status: open  # open | closed
+outcome: ""  # proposal | closed, set with the final deliverable
+cards: [IDEA-110]

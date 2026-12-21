@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | active | 2025-09-30 | [eda_plan.md](2026-12-21_eda_fallen-angels/eda_plan.md) | [IDEA-110](../reports/IDEAS.md#idea-110) |
 | [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
 | [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
@@ -83,6 +84,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve
+
+`2026-12-21_eda_fallen-angels` · active · data to 2025-09-30
+
+- **Question**: Does the IDEA-110 mechanism hold up in the data, link by link: is the fallen-angel funds' excess over HYG, after the BB tilt and duration, concentrated in the two years after a downgrade wave?
+- **Verdict**: —
+- **Next step**: plan committed before any data (G225); run the EDA after the owner signs off the six new ETFs
+
+| Input | From | Check |
+|---|---|---|
+| Fallen-angel, BB and short-maturity credit ETFs, daily total return (new in G225; SHYG, VCSH, IGSB ingested for G226 and not read here) | lake `yfinance/bars/etf_us/1d` | unverified — ingested and verified in G225; nothing read for research before the owner's sign-off |
+| Controls and the base book's credit sleeve, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED cash and regime-proxy inputs (point in time) | lake `fred/macro/global/native` | signed-off — DTB3 and DGS10 daily, CPIAUCSL monthly, WALCL weekly, each read at its own frequency |
 
 ## EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)
 

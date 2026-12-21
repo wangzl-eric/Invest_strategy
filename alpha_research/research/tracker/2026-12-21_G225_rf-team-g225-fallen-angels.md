@@ -1,0 +1,7 @@
+### 2026-12-21 — G225: IDEA-110 fallen angels: card, citations checked, EDA plan before any data; six credit ETFs ingested and verified for the owner's sign-off (researcher session rf-team-g162-credit-hedge)
+- From the idea harvest G222 (candidate A-01), judged well argued by the lead; the owner asked on 2026-12-21 for such ideas to go to cards, EDA and the test (DX165).
+- Card IDEA-110 (family `credit`, role `alpha`, 10/15): ANGL (or FALN) instead of HYG in the credit sleeve. Every citation was checked against the paper or issuer document (`knowledge/studies/2026-12-21_eda_fallen-angels/citations.md`). The check changed the case: Ambrose, Cai and Helwege (2012) find no recovery where the downgrade carried no news; most repricing now comes before the cut (ECB 2020, FTSE 2025); the funds keep old fallen angels with no time limit; and the Ba bucket has the highest alpha of the rating buckets (Frazzini-Pedersen 2014), so a BB tilt is the rival explanation. Ben Dor and Xu (2011) could not be read.
+- EDA plan committed before any data: the test splits the forced-sale claim (excess concentrated in the 24 months after the downgrade waves of 2015-12 and 2020-02) from the BB-tilt claim (steady excess); three P7 looks in family `credit`, train only.
+- New theme `credit-sleeve` (IDEA-110; G226 adds its card).
+- Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-21_eda_fallen-angels/ (eda_plan.md, study.yaml, checks.py, citations.md, eda.md, eda.ipynb), alpha_research/research/themes/credit-sleeve/theme.yaml, this file.
+- Status: IN PROGRESS
