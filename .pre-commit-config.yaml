@@ -84,7 +84,7 @@ repos:
       # entry file under alpha_research/research/tracker/; the rendered view is never committed.
       - id: check-research-tracker
         name: research tracker (frozen history unchanged, entry files well formed)
-        entry: env PYTHONPATH=. python3 -m alpha_research.research_tracker check
+        entry: scripts/hook_python.sh -m alpha_research.research_tracker check
         language: system
         files: ^(alpha_research/research/(STRATEGY_TRACKER\.md|tracker/)|data/research_tracker/|alpha_research/research_tracker/)
       # Research packs (WP-2.8, DX14 item 8): strip outputs from the committed replay
