@@ -7,5 +7,12 @@
   0.1500 vs 0.15003, max drawdown −9.63%; R5 Sharpe 0.5453, max drawdown −6.79%); no replay. The page's late-run reader
   never looks there (home-page code, owned by G232). The lead's draft also listed IDEA-046 (no result on main) and
   IDEA-050 (its curve shows now).
+- Counts: (a) 42, (b) 1 (IDEA-037's review benchmark), (c) 17, (d) 1, complete 10. Closed after the EDA with no
+  trial: 27 cards. Reasons that no longer stand under DX165: IDEA-061, 067, 075, 083; to check: IDEA-065, 066, 071
+  (simulated worlds, DX155/156), 076, 084, 087, 088.
+- Kind (a) curves, step 3: none drawn in this PR. IDEA-071 and IDEA-079 to 082 have saved series, but their one report
+  is converted from eda.md by the home page's converter (research_pack/home/mdhtml.py, G232's code), which cannot
+  carry a book_chart; the change is described in the PR. IDEA-108's series is Cboe-derived and may not be drawn in
+  the repo (kind d). IDEA-106 is active and was left alone.
 - Files: scripts/g234_card_audit.py, alpha_research/research/framework_audit/2026-12-22_g234_card_audit.md
-- Status: IN PROGRESS
+- Status: COMPLETE (phase 1; phase 2 waits for the lead)

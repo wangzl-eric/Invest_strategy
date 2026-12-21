@@ -29,7 +29,10 @@ BOOK_FILES = {
     "IDEA-095": "results/holdout_daily.csv.gz (committed)",
     "IDEA-096": "results/ladder_daily.csv.gz (committed)",
     "IDEA-106": "results/series_monthly.csv.gz (committed)",
-    "IDEA-108": "data/signal_runs/_eda/IDEA-108/daily_2025-09-30.parquet (main checkout data)",
+}
+# Saved, but the data's terms forbid drawing a series derived from it in the public repo (Cboe, G106/G117).
+BLOCKED_BY_TERMS = {
+    "IDEA-108": "VX futures settles are Cboe data: no derived series may be drawn in the repo (the page's own note)",
 }
 # Reasons read by hand where the page's own flag misses the rule that changed (2026-12-22).
 STAND_BY_HAND = {
@@ -102,7 +105,9 @@ def main() -> None:
             elif cover.bench_daily is None:
                 need("benchmark line (not saved with the review run)", "b")
         elif "data-book-chart=" not in page:
-            if r.id in BOOK_FILES:
+            if r.id in BLOCKED_BY_TERMS:
+                need("curve: saved, but " + BLOCKED_BY_TERMS[r.id], "d")
+            elif r.id in BOOK_FILES:
                 need("curve from the saved series", "a")
             else:
                 need("curve: no book series saved", "c")
