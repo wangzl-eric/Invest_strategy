@@ -148,12 +148,15 @@ def read_cards() -> List[Card]:
 def _precheck_fields(spec_path: Path) -> Dict[str, Any]:
     from alpha_research.signals import precheck as pc
 
+    path = pc.precheck_path(spec_path)
     try:
-        found = pc.load_precheck(pc.precheck_path(spec_path))
+        found = pc.load_precheck(path)
     except pc.PrecheckMissing:
         return {"precheck_status": "missing"}
     except pc.PrecheckError as exc:
-        return {"precheck_status": "invalid", "precheck_detail": _first_line(str(exc))}
+        # The audit line names the spec already; the absolute path would push the reason past the cut.
+        detail = str(exc).replace(str(path), path.name)
+        return {"precheck_status": "invalid", "precheck_detail": _first_line(detail)}
     return {
         "precheck_status": found.status,
         "precheck_spec_hash": found.spec_hash,

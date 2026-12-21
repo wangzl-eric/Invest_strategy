@@ -722,6 +722,9 @@ def test_read_specs_and_their_prechecks(tmp_path):
     assert by_id["with_none"].precheck_status == "missing"
     assert by_id["with_junk"].precheck_status == "invalid"
     assert "not a valid pre-check" in by_id["with_junk"].precheck_detail
+    assert (
+        str(tmp_path) not in by_id["with_junk"].precheck_detail
+    )  # the reason, not a long path
 
     # and the rule on top: recorded after the gate, only the cleared spec passes
     soon = datetime.now(timezone.utc) + timedelta(minutes=5)
