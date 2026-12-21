@@ -42,6 +42,8 @@ def rule_set_1_config_path(tmp_path_factory):
         block = (raw.get("gate_rules") or {}).get(kind)
         if isinstance(block, dict):
             block["current"] = 1
+    if isinstance(raw.get("universe_rules"), dict):  # G184: and the version-1 universe
+        raw["universe_rules"]["current"] = 1
     path = tmp_path_factory.mktemp("factory_config") / "factory_config.yaml"
     path.write_text(yaml.safe_dump(raw, sort_keys=False))
     return path

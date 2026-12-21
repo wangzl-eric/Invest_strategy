@@ -1,5 +1,8 @@
 # Strategy Tracker
 # 2026-12-20: RF-TEAM G187 (researcher session rf-team-g162-credit-hedge) — independent check of G184 (PR 368): six points cleared; last point (a screen could run without a product it names) fixed on fc234d38, cleared; recorded results do not move; no trial
+# 2026-12-20: RF-TEAM G184 (researcher session spare-4) — tradable universe version 2 for new specs (DX144, DX159, DX163), proposed to the owner; recorded specs keep version 1; no trial
+# 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner), cleared at 7fffaf73; no trial
+# 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
 # 2026-12-20: RF-TEAM G185 (researcher session rf-team-g162-credit-hedge) — a book at 10% volatility breaks a 10% drawdown line every three to nine years; what the line should do, and lines for an overlay; saved series only, no config change, no trial
 # 2026-12-21: RF-TEAM G203 (researcher session spare-1) — record fixes made as the lead's edits: two EDA decision lines, IDEA-061's blocked-by, IDEA-047's two screen lines, a dated note on IDEA-096's ladder; no verdict, number or ledger row changed
 # 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
@@ -4844,6 +4847,59 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - 2026-12-21, head fc234d38: cleared. On the recorded path (scratch ledger, real lake) the UVXY screen is refused with no ledger row; none of the 25 committed signal specs is refused by the new check; 36 of 36 hashes equal. Full unit suite 3,424 passed, 0 failed, exit 0
 - Files: `docs/plans/2026-12-20_g187_independent_check.md` and its json. No trial, nothing recorded.
 - Status: COMPLETE (cleared on fc234d38; the merge waits for the owner's word)
+### 2026-12-20 — RF-TEAM G184: the tradable universe by version, version 2 for new specs (researcher session spare-4)
+- What: the universe the owner decided (DX144 and after, applied to new specs by DX159) is built as version 2, declared
+  by a spec as `universe_rules: 2` the way it declares `gate_rules`. The core pool is tradable without the local list and
+  without the 30-day hold (60 of its 106 ETFs carried it); ETFs long only, no leveraged ETF, nothing faster than daily;
+  VIXY, VIXM and VXX may be named in a spec; VIX and non-US government bond futures are open to research books.
+- Recorded results do not move: version 1 is the default, kept out of the hash and the file. All 36 committed spec hashes
+  are unchanged (32 recorded), and dry re-runs of all 36 on data to 2021-12-31 give the same output before and after
+  (nothing recorded, no return read).
+- New checks for a new spec, before a trial is spent: screen, condition, review and `lead prior`. Under version 2 a
+  review also refuses a short ETF and an intraday rebalance, which the config stated and no code checked.
+- After the check G187 (PR 369): an unknown rebalance word is refused; a condition on a signal that was never recorded
+  has that signal's instruments checked; the page now says that four of the 31 roots are micros without data of their
+  own, that VXX is a note, that a recorded spec cannot be recorded again (intended), and what changed in idea-card.
+- Changed the same day for DX163, before any merge (it replaces "no leveraged ETF" above and the five open choices):
+  every product is permitted, leveraged and inverse ones included. The config set holds the permission; the new
+  `config/universe/signed_off_products.yaml` holds what has signed-off data, and a spec needs both. A leveraged or
+  inverse product needs a `friction` entry (daily_reset, fee, financing, spread_bps) or the spec is refused. 27 CME
+  roots and 8 lake ETFs outside the core pool become usable; single stocks, crypto ETFs and other leveraged funds are
+  permitted with no data. ZQ and SDA stay signal inputs (DX40).
+- After the second check G187: a recorded screen or condition refuses, before the ledger write, when a traded instrument
+  has no prices (UVXY ran as a book of the other names before). Every product row states its leverage. The charter's
+  GL-18 says what the code now does.
+- Not wired: no engine charges the declared friction yet; the screen and the review cannot read VIX product prices or non-US bond contracts yet.
+- Files: `core/universe.py`, `alpha_research/factory/{config,universe,friction}.py`,
+  `config/universe/signed_off_products.yaml`, `factory_config.yaml` (`universe_rules` block
+  only), `signals/{spec,screen,condition}.py`, `review/{ledger,pipeline}.py`, `pool/registry.py`, `lead/prior.py`,
+  `strategies/manifest.py`, `tests/unit/test_g184_universe_rules.py`; owner's page `docs/plans/2026-12-20_tradable_universe_v2.md`
+- Status: [BLOCKED] on the owner's word for the PR
+### 2026-12-21 — RF-TEAM G204: independent check of PR #366, the base book without tiers and the overlay lines (researcher session rf-team-g160-bond-state)
+- Lead goal G204, head 42b1f038. Recomputed with my own code from saved study results, saved run folders and the committed config. No backtest, look or trial, nothing simulated, no daily pysystemtrade data, no reserved window.
+- Reproduced to the page's rounding:
+  - section 3's three tables, and the same-days comparison with M-001;
+  - the real size (2.54% vol, 3.94 times; M-030 12.9%, two crossings);
+  - the tiers identical on and off for d8cba4eb, cc1feaca and all 20 variants (control: a −0.1% tier changes the weights);
+  - deleting the config item falls back to the same tiers;
+  - section 4's list of where the rule fired (143 days, 347 and 370, 42 curves under 10%);
+  - the month-end futures path to 2010-05, and IDEA-105 at 9.6%, 0.02, t 0.07;
+  - the overlay table and halves, "about half" and "about 42 years" (V0; HC about 46).
+- 119 unit tests pass with both defaults flipped. The spec hash reads the manifest's own params, so it is unchanged.
+- Holds, one sentence each:
+  - H1: the second vendor checks only the stock and bond legs, not M-130's commodity third;
+  - H2: the 4–6% vendor gap is the relative gap in the volatility needed for a 10% drawdown; at the same 10% volatility the drawdowns differ by 2.8–5.0%;
+  - H3: the tail line (and the Calmar line) is fixed as shared, though the charter's BK-2 leaves the tail line to the owner, and it alone decides IDEA-100.
+- Not holds: IDEA-104's 33.35% shown as 33.3%; the voided daily rows still sit in two result files; two curves are not listed (both in studies already marked); the PR conflicts with main.
+- Files: `docs/plans/2026-12-21_g204_check_g185.md`, `docs/plans/2026-12-21_g204_check/{rescale,overlay,studies,tiers}.py`
+- Re-check at 7fffaf73 (same day): all three holds and the rounding slip are fixed; the tail and Calmar consequences in section 1 are checked; nothing else moved in the json files. Clear.
+- Status: COMPLETE (clear at 7fffaf73)
+
+### 2026-12-20 — RF-TEAM G188: independent check of the risk-target page, PR 366 (researcher session spare-4)
+- Both scripts re-run: 5,442 cells, none different. Two books, the drawdown rule, the first-passage formula and the four overlay rows recomputed with separate code, same numbers.
+- Hold on two text points: the 0.47x average gross is the whole run to 2025-03 (0.50x to 2021), and the conflict already shows at 6.7% volatility in M-030, not only at 10%.
+- Files: `docs/plans/2026-12-20_g188_independent_check.{md,json,py}`. Post hoc, data to 2021, no trial.
+- Status: [COMPLETE]
 ### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
 - The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
 - `python -m alpha_research.signals ledger-late <entries.json> [--write]` (`alpha_research/signals/late.py`) reads each number from the run's committed

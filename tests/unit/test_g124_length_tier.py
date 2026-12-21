@@ -117,7 +117,8 @@ def test_set_4_is_set_2_and_one_change(live_factory_config):
 
 
 def test_a_new_manifest_declares_set_4(live_factory_config):
-    new, old = _make_manifest(gate_rules=4), _make_manifest(gate_rules=2)
+    new = _make_manifest(gate_rules=4, universe_rules=2)  # G184
+    old = _make_manifest(gate_rules=2)
     require_current_review_rules(new, live_factory_config, is_new_spec=True)
     with pytest.raises(ValueError, match="set `gate_rules: 4` in the manifest"):
         require_current_review_rules(old, live_factory_config, is_new_spec=True)
@@ -138,7 +139,7 @@ def test_a_set_4_review_is_saved_and_replays_the_same(
         "tests.unit.test_up26_gate_rules._crash_loader", _price_loader_factory
     )
     _, run, gates = _review_for_replay(
-        _make_manifest(gate_rules=4, evidence_tier="documented"),
+        _make_manifest(gate_rules=4, evidence_tier="documented", universe_rules=2),
         tmp_path,
         PoolRegistry(session=test_db),
         monkeypatch,
