@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve](2026-12-21_eda_credit-cycle/) | 2026-12-21 | active | 2025-09-30 | [credit_cycle.html](2026-12-21_eda_credit-cycle/credit_cycle.html) | [IDEA-111](../reports/IDEAS.md#idea-111) |
 | [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | active | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
 | [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
 | [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
@@ -84,6 +85,21 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve
+
+`2026-12-21_eda_credit-cycle` · active · data to 2025-09-30
+
+- **Question**: Does the IDEA-111 mechanism hold up in the data, link by link: do wide Baa spreads precede higher duration-hedged credit returns, does a forced-selling trace mark the runs, and do the short and BB rungs pay more per unit of risk at tight spreads?
+- **Verdict**: —
+- **Next step**: plan committed before any data (G226); part A can run now; part C after the owner signs off the six ETFs; part B (ICI flows, iShares NAV) needs hand downloads on the owner's yes
+
+| Input | From | Check |
+|---|---|---|
+| Baa-Treasury spread (point in time) | lake `fred/macro/global/native` | signed-off — not on RES-001's list (that holds DGS10 and the other Treasury yields for 1970-1992); a spread, not the 10-year level; flagged to the lead in eda_plan.md section 6 |
+| Cash and regime-proxy inputs (point in time) | lake `fred/macro/global/native` | signed-off — DTB3, DGS10, VIXCLS daily; WALCL weekly; from 2001, outside RES-001 |
+| The credit sleeve and its controls, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| Safe rungs of the credit ladder, daily total return (new in G225) | lake `yfinance/bars/etf_us/1d` | unverified — ingested and verified in G225 (PR #403); nothing read for research before the owner's sign-off |
 
 ## EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve
 

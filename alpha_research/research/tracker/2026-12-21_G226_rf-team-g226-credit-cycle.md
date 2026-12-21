@@ -1,0 +1,18 @@
+### 2026-12-21 — G226: IDEA-111 one credit-cycle rule: card, citations checked, EDA plan before data (researcher session rf-team-g162-credit-hedge)
+- The lead's first batch from the idea harvest G222: the five credit-sleeve candidates (B-02 spread level, B-04 forced-seller exit, B-06/IDEA-094 VIX-curve switch, B-11 deep-discount entry, IDEA-090 stress-volatility sizing) and A-04 (safe rungs of the credit ladder) folded into one card and one trial family, `credit` (with IDEA-100 and IDEA-110).
+- Every citation checked against the paper (`knowledge/studies/2026-12-21_eda_credit-cycle/citations.md`). What the check changed:
+  - Aramonte and Avalos is BIS Bulletin No 6, not the Quarterly Review.
+  - In 2020 the recovery came from the Fed's announcements (IG about +7% on 23 March), not from the selling running out.
+  - The high-yield ETF showed no large discount in 2020, while LQD's was about 5%.
+  - Funds sold $236bn of Treasuries in 2020Q1, so the exit goes to bills.
+  - Harvey and others (2018) found volatility targeting slightly improved hedged credit, so the harvest's volatility argument is dropped.
+  - Greenwood and Hanson (2013): poor issuer quality lowers returns at any spread; recorded as a failure condition that cannot be measured.
+  - Asvanunt and Richardson, and Giesecke and others: abstract only.
+- EDA plan committed before any data. It has three parts:
+  - A: spread level, can run now.
+  - B: run trace; needs ICI weekly flows and iShares NAV, which both refuse scripts, so they need hand downloads on the owner's yes.
+  - C: safe rungs; waits for the G225 sign-off.
+  - At most three P7 looks, family `credit`; the third runs only if part B's data arrive.
+- Card IDEA-111 added to theme `credit-sleeve`; owner page `credit_cycle.html` (Chinese).
+- Files: knowledge/reports/IDEAS.md (IDEA-111 + reciprocal edges on 090, 094, 096, 100, 110), knowledge/studies/2026-12-21_eda_credit-cycle/, alpha_research/research/themes/credit-sleeve/theme.yaml, knowledge/studies/INDEX.md, this file.
+- Status: COMPLETE for the first deliverable (card + plan); the EDA's part A waits for the lead's go; PR not merged by the researcher.

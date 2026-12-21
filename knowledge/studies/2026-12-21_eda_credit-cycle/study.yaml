@@ -1,0 +1,40 @@
+id: 2026-12-21_eda_credit-cycle
+date: 2026-12-21
+title: "EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve"
+question: "Does the IDEA-111 mechanism hold up in the data, link by link: do wide Baa spreads precede higher duration-hedged credit returns, does a forced-selling trace mark the runs, and do the short and BB rungs pay more per unit of risk at tight spreads?"
+status: active
+kind: eda
+card: IDEA-111
+data_cutoff: 2025-09-30
+inputs:
+  - name: "Baa-Treasury spread (point in time)"
+    dataset: fred/macro/global/native
+    series: [BAA10Y]
+    read_from: 1986-01-01
+    frequency: daily
+    check: signed-off
+    note: "not on RES-001's list (that holds DGS10 and the other Treasury yields for 1970-1992); a spread, not the 10-year level; flagged to the lead in eda_plan.md section 6"
+  - name: "Cash and regime-proxy inputs (point in time)"
+    dataset: fred/macro/global/native
+    series: [DTB3, DGS10, VIXCLS, WALCL]
+    read_from: 2001-01-01
+    frequency: [daily, weekly]
+    check: signed-off
+    note: "DTB3, DGS10, VIXCLS daily; WALCL weekly; from 2001, outside RES-001"
+  - name: "The credit sleeve and its controls, daily total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [LQD, HYG, IEF, SPY]
+    read_from: 2002-07-01
+    frequency: daily
+    check: signed-off
+  - name: "Safe rungs of the credit ladder, daily total return (new in G225)"
+    dataset: yfinance/bars/etf_us/1d
+    series: [VCSH, IGSB, HYBB]
+    read_from: 2007-01-11
+    frequency: daily
+    check: unverified
+    note: "ingested and verified in G225 (PR #403); nothing read for research before the owner's sign-off"
+report: credit_cycle.html
+ideas: [IDEA-111]
+verdict: ""
+next_step: "plan committed before any data (G226); part A can run now; part C after the owner signs off the six ETFs; part B (ICI flows, iShares NAV) needs hand downloads on the owner's yes"

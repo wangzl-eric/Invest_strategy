@@ -8,4 +8,4 @@ researcher: rf-team-g162-credit-hedge
 opened: 2026-12-21
 status: open  # open | closed
 outcome: ""  # proposal | closed, set with the final deliverable
-cards: [IDEA-110]
+cards: [IDEA-110, IDEA-111]
