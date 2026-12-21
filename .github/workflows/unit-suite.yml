@@ -1,0 +1,109 @@
+# G217 (2026-12-21): the unit suite of one Python version, called by tests.yml (3.12, every PR and push to main) and
+# tests-py310.yml (3.10, pushes to main and nightly). Same tests and marker filter as before G217, split by file into 3
+# shards on 3 runners (scripts/ci_test_shards.py; every file in exactly one shard, tests/unit/test_ci_test_shards.py),
+# each shard on all its runner's cores (pytest-xdist `-n auto`). The shards skip the coverage threshold; the last job
+# combines their coverage data and applies pytest.ini's sources and threshold to the whole suite, and is red if a shard
+# failed.
+#
+# The runner has none of the git-ignored local state (data lake, ledger DB, the private tradable list, .env).
+# IBKR_SHARED_ROOT points the code at an empty folder, so a test that needs that state must skip or use fixtures.
+# Tests marked requires_ibkr / requires_network are left out: CI has no broker and no keys.
+name: unit suite
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        required: true
+        type: string
+      requirements:
+        description: the pip requirements file of this Python version
+        required: true
+        type: string
+      coverage-version:
+        description: the coverage release this Python's shards write with (7.18 needs Python 3.11 or later)
+        required: true
+        type: string
+      check-name:
+        description: name of the job that stands for the whole suite
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  shard:
+    name: shard ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # some code paths read git history (research pack stages, pre-check)
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: ${{ inputs.python-version }}
+      # The installed packages, keyed on the exact Python and the requirements file: a hit skips the install (about a
+      # minute a shard). Exact key only, so a changed requirements file or runner image always installs fresh.
+      - name: Runner image
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: env
+        with:
+          path: ${{ env.pythonLocation }}
+          key: pyenv-${{ steps.image.outputs.id }}-${{ steps.py.outputs.python-version }}-${{ hashFiles(inputs.requirements) }}-xdist3.8.0
+      - name: Install dependencies
+        if: steps.env.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ${{ inputs.requirements }} pytest-xdist==3.8.0
+      - name: Unit tests (this shard)
+        env:
+          PYTHONPATH: .
+          IBKR_SHARED_ROOT: ${{ runner.temp }}/shared
+          MPLBACKEND: Agg
+        run: |
+          mkdir -p "$IBKR_SHARED_ROOT"
+          python -m pytest $(python scripts/ci_test_shards.py files ${{ matrix.shard }} 3) \
+            -m "not requires_ibkr and not requires_network" -q -rfE --tb=short \
+            -n auto --durations=0 --durations-min=0.5 --cov-fail-under=0
+          mv .coverage ".coverage.shard${{ matrix.shard }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-py${{ inputs.python-version }}-shard${{ matrix.shard }}
+          path: .coverage.shard${{ matrix.shard }}
+          include-hidden-files: true
+          retention-days: 1
+
+  all:
+    name: ${{ inputs.check-name }}
+    needs: shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Every shard passed
+        run: test "${{ needs.shard.result }}" = success
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+      - name: Install coverage (the version this Python's shards write with)
+        run: pip install coverage==${{ inputs.coverage-version }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-py${{ inputs.python-version }}-shard*
+          path: covdata
+          merge-multiple: true
+      - name: Combined coverage, pytest.ini's sources and threshold
+        run: |
+          python scripts/ci_test_shards.py coveragerc > .coveragerc.ci
+          coverage combine --rcfile=.coveragerc.ci covdata
+          coverage report --rcfile=.coveragerc.ci --format=total

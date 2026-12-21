@@ -1,0 +1,59 @@
+# G217 (2026-12-21): the unit suite on Python 3.10, the fallback env (Anaconda, requirements.txt), off the PR path: on
+# every push to main and nightly at 02:00 Singapore time, so a break on 3.10 is seen within a day. PRs run 3.12
+# (tests.yml). A red run opens the ci-main-red issue (see the alert job); the next green run closes it.
+name: tests (python 3.10)
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 18 * * *" # 18:00 UTC = 02:00 SGT
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-py310-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: unit 3.10
+    uses: ./.github/workflows/unit-suite.yml
+    with:
+      python-version: "3.10"
+      requirements: requirements.txt
+      coverage-version: "7.16.2"
+      check-name: unit tests
+
+  # A red suite on main (a push or the nightly run) opens one GitHub issue labelled ci-main-red; the next green run of the
+  # same suite closes it. The owner gets GitHub's notice of the issue, and the lead's merge check stops while one is open.
+  alert:
+    needs: unit
+    if: ${{ always() && github.event_name != 'pull_request' && (needs.unit.result == 'success' || needs.unit.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open, update or close the ci-main-red issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.unit.result }}
+          TITLE: "CI red on main: Python 3.10 unit suite"
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create ci-main-red --color B60205 --description "a unit suite failed on main" 2>/dev/null || true
+          open=$(gh issue list --label ci-main-red --state open --json number,title \
+            -q ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          if [ "$RESULT" = success ]; then
+            if [ -n "$open" ]; then gh issue close "$open" --comment "Green again at ${{ github.sha }}: $RUN"; fi
+          elif [ -n "$open" ]; then
+            gh issue comment "$open" --body "Still red at ${{ github.sha }} (${{ github.event_name }}): $RUN"
+          else
+            gh issue create --title "$TITLE" --label ci-main-red \
+              --body "The Python 3.10 unit suite failed on main at ${{ github.sha }} (${{ github.event_name }}): $RUN"
+          fi
