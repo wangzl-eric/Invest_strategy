@@ -195,7 +195,9 @@ are. Three readings change:
 
 ## 7. Predictive looks
 
-Predictive looks: 0
+Predictive looks: 1
+
+*(0 when this section was written. Set to 1 on 2026-12-21, goal G200: the look of the 2026-12-03 addendum below now has its ledger row.)*
 
 None was run. The synthetic power check (section 6) stopped the EDA before the first look, as plan
 §8 and §10 step 3 say, so P7-1, P7-2 and P7-3 stay unspent. The plan's critical values are in
@@ -212,6 +214,11 @@ within-ETF t = −2.28 (104 ETFs, 2,507 dates), below the one-sided bar 1.78, so
 negative side was not planned and is not read as a result. Record, curve and costs:
 [real_curve/report.md](real_curve/report.md), [real_curve/look.json](real_curve/look.json). The
 numbers and the recommendation above stay; the curve is not evidence (power 0/20 at IC 0.01).
+
+**2026-12-21 addendum (G200).** The look above is now in the signal ledger as a late row, `eda:IDEA-071:P7-3`
+(`EDA_LOOK`, family `ts_momentum`, one-sided p 0.99), and in [p7_looks.json](p7_looks.json). The reason given above for
+leaving it out did not hold: a look of a card has had its own ledger verdict since 2026-11-30. Nothing was run again. The
+row has no family-adjusted p, because none was computed at the time.
 
 ## 8. Conclusion
 

@@ -468,7 +468,7 @@ def test_the_raw_sharpe_line_is_banded_under_set_3(fixture_table, mkt):
 # ---------------------------------------------------------------------------
 
 
-def test_the_lead_reads_the_set_3_table():
+def test_the_set_3_table_reads():
     from alpha_research.lead import prior as pr
 
     path = pr.power_table_path("screen", 3)
@@ -478,7 +478,6 @@ def test_the_lead_reads_the_set_3_table():
         for scope in pr.SCOPES:
             grid = t[("screen", universe, scope)]
             assert [ic for ic, _ in grid] == [0.0, 0.02, 0.03, 0.05]
-    assert pr.table_source("screen", 3) == "rule_set_3_table"
     assert pr.table_name("screen", 3) == "UP-29 rule set 3"
 
 

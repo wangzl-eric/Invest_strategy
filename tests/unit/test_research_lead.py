@@ -1,12 +1,7 @@
-"""Research lead (UP-24, DX44): weekly plan, priors, scoreboard."""
+"""Research lead (UP-24, DX44): weekly plan, scoreboard, the retired pass-chance tables."""
 
-import dataclasses
-import hashlib
 import json
-import os
-import subprocess
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 
 import pytest
 
@@ -110,11 +105,20 @@ def test_week_start_is_a_monday_near_the_issue_date():
         lp.parse_plan(plan_dict(issued, week_start="2026-12-14"))
 
 
-def test_trial_goal_states_its_pass_probability():
+def test_a_trial_goal_needs_no_pass_chance_and_an_old_plan_still_loads():
+    """DX165: the number is not asked for; a plan saved with one is still a plan."""
     raw = plan_dict()
+    assert lp.parse_plan(raw).goals[0].pass_probability == 0.4
     del raw["goals"][0]["pass_probability"]
-    with pytest.raises(lp.PlanError, match="pass_probability"):
-        lp.parse_plan(raw)
+    assert lp.parse_plan(raw).goals[0].pass_probability is None
+
+
+@pytest.mark.parametrize("command", ["prior", "power"])
+def test_the_pass_chance_commands_refuse(command, capsys):
+    """Whatever options an old note gives, nothing is computed or written (DX165)."""
+    assert main([command, "some/signal.yaml", "--ic", "0.04", "--test", "screen"]) == 2
+    out = capsys.readouterr().out
+    assert "DX165" in out and "economic_case" in out
 
 
 def test_owner_only_topics_never_default():
@@ -241,7 +245,7 @@ def test_update_goal_rechecks_and_saves(tmp_path):
     assert lp.load_plan(path).goals[1].status == "open"  # a bad update writes nothing
 
 
-# --------------------------------------------------------------------------- power table
+# ------------------------------------- pass-chance tables, kept to replay finished studies
 
 TABLE = """# generated
 ## Quick screen
@@ -360,24 +364,6 @@ def test_each_screen_rule_set_reads_its_own_tracked_table():
         pr.pass_probability("screen", "track_a", "time_series", 0.03, gate_rules=4)
 
 
-def test_every_screen_rule_set_in_the_config_has_a_power_table(live_factory_config):
-    # A rule set a new spec can declare needs its table, or no prior can be written.
-    for version in live_factory_config.rule_set_versions("screen"):
-        assert pr.power_table_path("screen", version).exists()
-        assert pr.table_source("screen", version) in pr.TABLE_SOURCES.values()
-        t = pr.load_power_table(
-            pr.power_table_path("screen", version), tests=("screen",)
-        )
-        for universe in pr.UNIVERSES:
-            for scope in pr.SCOPES:
-                grid = t[("screen", universe, scope)]
-                # every table has the no-edge row and IC 0.02-0.05 (set 3 stops at 0.05)
-                assert {0.0, 0.02, 0.03, 0.05} <= {ic for ic, _ in grid}
-                for _, values in grid:
-                    assert set(values) == {"power", "power_n3", "power_n7"}
-                    assert all(0.0 <= v <= 1.0 for v in values.values())
-
-
 def test_the_tracked_rule_set_2_table_was_judged_under_the_configs_set_2(
     live_factory_config,
 ):
@@ -414,415 +400,11 @@ def test_the_tracked_rule_set_2_table_was_judged_under_the_configs_set_2(
     )
 
 
-def test_nearest_universe_by_log_breadth():
-    assert [pr.nearest_universe(n) for n in (4, 14, 15, 43, 44)] == [
-        "equity12",
-        "equity12",
-        "track_a",
-        "track_a",
-        "theme104",
-    ]
-
-
-# --------------------------------------------------------------------------- prior.json
-
-
-def spec(covered=True, kind="signal", n_names=20, asset="futures"):
-    return pr.SpecInfo(
-        path="alpha_research/research/signals/demo/signal.yaml",
-        kind=kind,
-        spec_id="demo",
-        spec_hash="h-demo",
-        n_trials=1,
-        scope="cross_sectional" if covered else None,
-        n_names=n_names,
-        asset_class=asset,
-        covered=covered,
-        why_not_covered="" if covered else "a book judged on sharpe",
-    )
-
-
-@pytest.fixture
-def repo(tmp_path, monkeypatch):
-    (tmp_path / "alpha_research/research/signals/demo").mkdir(parents=True)
-    monkeypatch.setattr(pr, "repo_root", lambda: tmp_path)
-    return tmp_path
-
-
-def test_write_prior_reads_the_table(repo, table):
-    out, prior = pr.write_prior(
-        "unused",
-        expected_ic=0.04,
-        ic_source="paper X table 3, halved",
-        info=spec(),
-        table_path=table,
-        ledger_hashes=[],
-        written_by="test",
-    )
-    assert out == repo / "alpha_research/research/signals/demo/prior.json"
-    saved = pr.parse_prior(json.loads(out.read_text()))
-    assert saved == prior
-    assert (prior.source, prior.universe, prior.pass_probability) == (
-        "up8_table",
-        "track_a",
-        0.5875,
-    )
-    assert prior.powered and prior.spec_hash == "h-demo"
-    assert "futures differ" in prior.universe_note
-
-
-REAL_REPO = Path(pr.__file__).resolve().parents[2]
-
-
-@pytest.fixture
-def repo_with_tables(repo):
-    """The temporary repo with the tracked power tables in place."""
-    for rel in set(pr.SCREEN_POWER_TABLES.values()):
-        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
-        (repo / rel).write_bytes((REAL_REPO / rel).read_bytes())
-    return repo
-
-
-def ts_spec(gate_rules, kind="signal"):
-    return dataclasses.replace(
-        spec(kind=kind, n_names=18, asset="etf"),
-        scope="time_series",
-        gate_rules=gate_rules,
-    )
-
-
-def test_a_prior_is_read_under_the_rule_set_the_spec_declares(
-    repo_with_tables, record_under_live_rule_sets, live_factory_config
-):
-    current = live_factory_config.screen_rules_version()
-    assert current == 3  # DX95 (set 2: DX51); a later set needs its own table and test
-    out, prior = pr.write_prior(
-        "unused",
-        expected_ic=0.03,
-        ic_source="paper X table 3, halved",
-        info=ts_spec(current),
-        ledger_hashes=[],
-        written_by="test",
-    )
-    table = repo_with_tables / pr.SCREEN_POWER_TABLES[3]
-    assert (prior.gate_rules, prior.source) == (3, "rule_set_3_table")
-    assert prior.method.startswith(
-        "UP-29 rule set 3 screen table, track_a, time_series"
-    )
-    assert prior.power_table_sha256 == hashlib.sha256(table.read_bytes()).hexdigest()
-    assert (
-        prior.pass_probability
-        == pr.pass_probability(
-            "screen",
-            "track_a",
-            "time_series",
-            0.03,
-            1,
-            pr.load_power_table(table, tests=("screen",)),
-        )[0]
-    )
-    assert pr.parse_prior(json.loads(out.read_text())) == prior
-    # a spec left on the earlier rule set cannot be a new trial: no prior, and the fix
-    with pytest.raises(pr.PriorError, match="set `gate_rules: 3` in the spec"):
-        pr.write_prior(
-            "unused", expected_ic=0.03, ic_source="s", info=ts_spec(2), ledger_hashes=[]
-        )
-    # a spec with a recorded trial is never told to change: the ledger answers first
-    with pytest.raises(pr.PriorError, match="after its trial") as refused:
-        pr.write_prior(
-            "unused",
-            expected_ic=0.03,
-            ic_source="s",
-            info=ts_spec(1),
-            ledger_hashes=[ts_spec(1).spec_hash],
-        )
-    assert "gate_rules" not in str(refused.value)
-    # the conditional test has no rule sets: the UP-8 table, whatever is current
-    _, cond = pr.write_prior(
-        "unused",
-        expected_ic=0.05,
-        ic_source="s",
-        info=ts_spec(1, kind="condition"),
-        ledger_hashes=[],
-        written_by="test",
-    )
-    assert (cond.gate_rules, cond.source) == (1, "up8_table")
-    assert cond.method.startswith("UP-8 condition table")
-
-
-def test_a_prior_refuses_a_rule_set_that_is_not_current(repo_with_tables):
-    # the tests record under rule set 1 (conftest): a spec declaring 2 is refused there
-    with pytest.raises(pr.PriorError, match="judged under rule set 1"):
-        pr.write_prior(
-            "unused", expected_ic=0.03, ic_source="s", info=ts_spec(2), ledger_hashes=[]
-        )
-
-
-def test_a_prior_names_the_table_of_its_rule_set():
-    raw = prior_json("h", 0.4)  # no gate_rules: a file written before rule sets existed
-    assert pr.parse_prior(raw).gate_rules == 1
-    assert (
-        pr.parse_prior(dict(raw, gate_rules=2, source="rule_set_2_table")).gate_rules
-        == 2
-    )
-    for bad in (dict(raw, gate_rules=2), dict(raw, source="rule_set_2_table")):
-        with pytest.raises(pr.PriorError, match="is not the table of gate rule set"):
-            pr.parse_prior(bad)
-    with pytest.raises(pr.PriorError, match="no gate rule sets"):
-        pr.parse_prior(
-            dict(
-                raw,
-                spec_kind="condition",
-                test="condition",
-                scope="time_series",
-                gate_rules=2,
-            )
-        )
-
-
-def test_spec_info_reads_the_rule_set_a_signal_declares():
-    path = REAL_REPO / "alpha_research/research/signals/tsmom_12_1_track_a/signal.yaml"
-    assert (
-        pr.spec_info(path).gate_rules == 1
-    )  # recorded before rule sets: set 1 for life
-
-
-def test_the_power_command_reads_the_current_rule_set(
-    capsys, record_under_live_rule_sets
-):
-    args = [
-        "power",
-        "--test",
-        "screen",
-        "--universe",
-        "track_a",
-        "--scope",
-        "time_series",
-    ]
-    assert main(args + ["--ic", "0.03"]) == 0
-    assert "UP-29 rule set 3 screen table" in capsys.readouterr().out
-    assert main(args + ["--ic", "0.03", "--gate-rules", "1"]) == 0
-    assert "UP-8 screen table" in capsys.readouterr().out
-    assert main(args + ["--ic", "0.03", "--gate-rules", "4"]) == 1
-    assert "no quick-screen power table" in capsys.readouterr().out
-
-
-def test_write_prior_refuses_after_the_trial_and_without_a_source(repo, table):
-    with pytest.raises(pr.PriorError, match="after its trial"):
-        pr.write_prior(
-            "x",
-            expected_ic=0.04,
-            ic_source="s",
-            info=spec(),
-            table_path=table,
-            ledger_hashes=["h-demo"],
-        )
-    with pytest.raises(pr.PriorError, match="--ic-source"):
-        pr.write_prior(
-            "x", expected_ic=0.04, info=spec(), table_path=table, ledger_hashes=[]
-        )
-    with pytest.raises(pr.PriorError, match="--universe-note"):
-        pr.write_prior(
-            "x",
-            expected_ic=0.04,
-            ic_source="s",
-            universe="track_a",
-            info=spec(),
-            table_path=table,
-            ledger_hashes=[],
-        )
-
-
-def test_uncovered_tests_take_a_manual_probability_with_reasoning(repo):
-    info = spec(covered=False, kind="condition")
-    with pytest.raises(pr.PriorError, match="--pass-probability"):
-        pr.write_prior(
-            "x", expected_ic=0.04, ic_source="s", info=info, ledger_hashes=[]
-        )
-    with pytest.raises(pr.PriorError, match="--method"):
-        pr.write_prior("x", manual_probability=0.3, info=info, ledger_hashes=[])
-    _, prior = pr.write_prior(
-        "x",
-        manual_probability=0.3,
-        manual_method="crisis-month record of the gate",
-        info=info,
-        ledger_hashes=[],
-    )
-    assert (prior.source, prior.test, prior.pass_probability) == (
-        "manual",
-        "condition",
-        0.3,
-    )
-
-
-def test_a_covered_test_never_takes_a_typed_probability(repo):
-    with pytest.raises(pr.PriorError, match="covers this test"):
-        pr.write_prior(
-            "x",
-            manual_probability=0.9,
-            manual_method="I think it works",
-            info=spec(),
-            ledger_hashes=[],
-        )
-    with pytest.raises(pr.PriorError, match="manual pass probability"):
-        pr.parse_prior(prior_json("h", 0.9, source="manual"))
-
-
 # --------------------------------------------------------------------------- scoreboard
 
 T0 = datetime(
     2026, 12, 1, 2, 0, tzinfo=timezone.utc
 )  # Tuesday of the week of 2026-11-30
-
-
-def prior_json(spec_hash, p, source="up8_table", spec_id="x"):
-    raw = {
-        "spec_path": f"alpha_research/research/signals/{spec_id}/signal.yaml",
-        "spec_kind": "signal",
-        "spec_id": spec_id,
-        "spec_hash": spec_hash,
-        "test": "screen",
-        "scope": "cross_sectional",
-        "n_names": 18,
-        "asset_class": "etf",
-        "universe": "track_a",
-        "expected_ic": 0.04,
-        "ic_source": "s",
-        "n_trials": 1,
-        "pass_probability": p,
-        "source": source,
-        "method": "m",
-        "written_at": "2026-11-30T00:00:00+00:00",
-        "written_by": "test",
-    }
-    return raw
-
-
-def index_of(*versions, on_disk=()):
-    index = sb.PriorIndex()
-    for raw, committed_at in versions:
-        index.add(raw, committed_at)
-    index.on_disk.update(on_disk)
-    return index
-
-
-def test_powered_needs_a_prior_for_the_hash_committed_before_the_trial():
-    before, after = T0 - timedelta(hours=1), T0 + timedelta(hours=1)
-    names = ["a", "b", "c", "d", "e", "f"]
-    rows = [
-        LedgerRow(
-            n, f"h-{n}", "PASS" if n == "a" else "FAIL", (), T0.replace(tzinfo=None)
-        )
-        for n in names
-    ]
-    specs = [
-        SpecFile(
-            "signal", n, f"h-{n}", f"alpha_research/research/signals/{n}/signal.yaml"
-        )
-        for n in names
-    ]
-    priors = index_of(
-        (prior_json("h-a", 0.5, spec_id="a"), before),
-        (prior_json("h-b", 0.1, spec_id="b"), before),
-        (prior_json("h-c", 0.5, spec_id="c"), after),
-        (prior_json("h-e-older-spec", 0.5, spec_id="e"), before),
-        on_disk={"h-f"},
-    )
-    trials = sb.build_trials(rows, specs, priors)
-    status = {t.signal_id: t.prior_status for t in trials}
-    assert status == {
-        "a": "registered",
-        "b": "registered",
-        "c": "prior committed after the trial",
-        "d": "no prior",
-        "e": "prior written for another spec hash",
-        "f": "prior not committed",
-    }
-    [week] = sb.summarize(trials, [date(2026, 11, 30)])
-    assert week == {
-        "week_start": "2026-11-30",
-        "trials": 6,
-        "quick": 6,
-        "conditional": 0,
-        "powered": 1,
-        "with_prior": 2,
-        "expected_passes": 0.6,
-        "passes": 1,
-        "passes_with_prior": 1,
-    }
-    text = sb.render(sb.summarize(trials, [date(2026, 11, 30)]), trials, T0)
-    assert "| 2026-11-30 (to date) | 6 | 1 | 2 | 0.60 | 1 |" in text
-    assert "a [signal] PASS — powered: registered, p=0.50 (up8_table)" in text
-
-
-def test_the_pretrial_line_is_the_one_in_force_when_the_prior_was_written():
-    """DX130: 10% for priors written from 2026-12-13 01:30 SGT, 20% for every older one."""
-    last_old = datetime(2026, 12, 13, 1, 29, 59, tzinfo=SGT)
-    first_new = datetime(2026, 12, 13, 1, 30, tzinfo=SGT)
-    assert (lp.powered_min(last_old), lp.powered_min(first_new)) == (0.20, 0.10)
-    assert lp.powered_min(datetime(2026, 12, 12, 17, 30)) == 0.10  # naive is UTC
-
-    def prior(p, at):
-        return pr.parse_prior(dict(prior_json("h", p), written_at=at.isoformat()))
-
-    assert not prior(0.15, last_old).powered and prior(0.15, first_new).powered
-    assert not prior(0.0999, first_new).powered and prior(0.10, first_new).powered
-
-
-def test_the_scoreboard_judges_each_trial_by_its_own_prior_s_line():
-    """The same 15% in the same week: powered only when the prior was written under DX130."""
-    old = datetime(2026, 12, 12, 9, tzinfo=SGT)
-    new = old + timedelta(days=1)
-    ran = new + timedelta(hours=2)
-    rows = [LedgerRow(n, f"h-{n}", "FAIL", (), ran) for n in ("old", "new")]
-    priors = index_of(
-        *(
-            (
-                dict(prior_json(f"h-{n}", 0.15, spec_id=n), written_at=at.isoformat()),
-                at,
-            )
-            for n, at in (("old", old), ("new", new))
-        )
-    )
-    trials = sb.build_trials(rows, [], priors)
-    assert {t.signal_id: (t.pretrial_line, t.powered) for t in trials} == {
-        "old": (0.20, False),
-        "new": (0.10, True),
-    }
-    week = sb.summarize(trials, [date(2026, 12, 7)])
-    assert (week[0]["trials"], week[0]["powered"]) == (2, 1)
-    text = sb.render(week, trials, ran)
-    assert "old [signal] FAIL — not powered: registered, p=0.15 (up8_table)" in text
-    assert "line 20%" in text and "line 10%" in text
-    assert ">= 10% (DX130), or 20% for a prior written before 2026-12-13 01:30" in text
-
-
-def test_an_older_prior_for_the_hash_still_counts_after_a_later_rewrite():
-    rows = [LedgerRow("a", "h-a", "FAIL", (), T0)]
-    specs = [SpecFile("signal", "a", "h-a2", "s/a/signal.yaml")]
-    priors = index_of(
-        (prior_json("h-a2", 0.6, spec_id="a"), T0 + timedelta(days=2)),  # a new spec
-        (prior_json("h-a", 0.3, spec_id="a"), T0 - timedelta(days=1)),
-        (prior_json("h-a", 0.3, spec_id="a"), T0 + timedelta(days=3)),  # moved later
-    )
-    [trial] = sb.build_trials(rows, specs, priors)
-    assert (
-        trial.prior_status,
-        trial.pass_probability,
-        trial.powered,
-        trial.kind,
-    ) == ("registered", 0.3, True, "signal")
-
-
-def test_a_manual_probability_never_counts_for_a_quick_screen():
-    rows = [LedgerRow("a", "h-a", "FAIL", (), T0)]
-    typed = prior_json("h-a", 0.9, source="manual", spec_id="a")
-    [trial] = sb.build_trials(rows, [], index_of((typed, T0 - timedelta(days=1))))
-    assert (trial.prior_status, trial.powered, trial.kind) == (
-        "no valid prior for this spec hash",
-        False,
-        "signal",
-    )
 
 
 def test_a_rerun_is_not_a_new_trial():
@@ -836,108 +418,32 @@ def test_a_rerun_is_not_a_new_trial():
     ]
     assert sb.trials_in_week(rows, date(2026, 11, 23)) == 1
     assert sb.trials_in_week(rows, date(2026, 11, 30)) == 1
-    trials = sb.build_trials(rows, [], sb.PriorIndex())
+    trials = sb.build_trials(rows, [])
     assert sorted(t.spec_hash for t in trials) == ["h-a", "h-b"]
     a = next(t for t in trials if t.signal_id == "a")
     assert a.week == date(2026, 11, 23) and a.verdict == "PASS" and a.kind == "unknown"
 
 
-def test_git_index_keeps_every_version_across_rewrites_and_moves(tmp_path):
-    def git(*args, when=None):
-        env = dict(os.environ)
-        if when:
-            env.update(GIT_COMMITTER_DATE=when, GIT_AUTHOR_DATE=when)
-        subprocess.run(
-            ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
-            cwd=tmp_path,
-            check=True,
-            capture_output=True,
-            env=env,
+def test_the_scoreboard_counts_trials_and_passes():
+    """The powered and expected columns went with the pass chance; the count did not move."""
+    rows = [
+        LedgerRow(
+            n, f"h-{n}", "PASS" if n == "a" else "FAIL", (), T0.replace(tzinfo=None)
         )
-
-    git("init", "-q")
-    signals = tmp_path / "alpha_research" / "research" / "signals"
-    (signals / "a").mkdir(parents=True)
-    path = signals / "a" / "prior.json"
-    path.write_text(json.dumps(prior_json("h-a", 0.3, spec_id="a")))
-    git("add", ".")
-    git("commit", "-qm", "v1", when="2026-11-30T10:00:00+08:00")
-    path.write_text(json.dumps(prior_json("h-a2", 0.6, spec_id="a")))
-    git("commit", "-qam", "v2", when="2026-12-02T10:00:00+08:00")
-    git(
-        "mv",
-        "alpha_research/research/signals/a",
-        "alpha_research/research/signals/a_moved",
-    )
-    git("commit", "-qm", "move", when="2026-12-03T10:00:00+08:00")
-    (signals / "b").mkdir()
-    (signals / "b" / "prior.json").write_text(json.dumps(prior_json("h-b", 0.4)))
-
-    index = sb.git_prior_index(tmp_path)
-    utc = timezone.utc
-    assert [v[1] for v in index.versions("h-a")] == [
-        datetime(2026, 11, 30, 2, tzinfo=utc)
+        for n in "abc"
     ]
-    assert [v[1] for v in index.versions("h-a2")] == [
-        datetime(2026, 12, 3, 2, tzinfo=utc),
-        datetime(2026, 12, 2, 2, tzinfo=utc),
-    ]
-    assert index.on_disk == {"h-a2", "h-b"} and index.spec_ids == {"a"}
-    # the trial ran after v2 and before the move: the move does not make the prior late
-    rows = [LedgerRow("a_moved", "h-a2", "FAIL", (), datetime(2026, 12, 2, 12, 0))]
-    [trial] = sb.build_trials(rows, [], index)
-    assert (trial.prior_status, trial.pass_probability) == ("registered", 0.6)
-
-
-@pytest.fixture
-def config_at_candidate_set_3(tmp_path, monkeypatch):
-    """The repo's config with the UP-29 candidate block: screen rule set 3 is current."""
-    import yaml
-
-    from alpha_research.factory import config as fc
-
-    raw = yaml.safe_load(fc.CONFIG_PATH.read_text()) or {}
-    cand = REAL_REPO / "docs/calibration/UP-29_candidate_rule_set_3.yaml"
-    raw["gate_rules"] = yaml.safe_load(cand.read_text())["gate_rules"]
-    path = tmp_path / "factory_config.yaml"
-    path.write_text(yaml.safe_dump(raw, sort_keys=False))
-    monkeypatch.setattr(fc, "CONFIG_PATH", path)
-    fc._load.cache_clear()
-    yield
-    fc._load.cache_clear()
-
-
-def test_a_set_3_spec_reads_the_set_3_table(
-    repo_with_tables, config_at_candidate_set_3
-):
-    # UP-29 (DX95): once set 3 is current, a new spec declares it and its prior is read
-    # on the set-3 table; a spec still on set 2 is refused, as set 1 was under set 2
-    _, prior = pr.write_prior(
-        "unused",
-        expected_ic=0.03,
-        ic_source="paper X table 3, halved",
-        info=ts_spec(3),
-        ledger_hashes=[],
-        written_by="test",
-    )
-    table = repo_with_tables / pr.SCREEN_POWER_TABLES[3]
-    assert (prior.gate_rules, prior.source) == (3, "rule_set_3_table")
-    assert prior.method.startswith(
-        "UP-29 rule set 3 screen table, track_a, time_series"
-    )
-    assert prior.power_table_sha256 == hashlib.sha256(table.read_bytes()).hexdigest()
-    assert (
-        prior.pass_probability
-        == pr.pass_probability(
-            "screen",
-            "track_a",
-            "time_series",
-            0.03,
-            1,
-            pr.load_power_table(table, tests=("screen",)),
-        )[0]
-    )
-    with pytest.raises(pr.PriorError, match="set `gate_rules: 3` in the spec"):
-        pr.write_prior(
-            "unused", expected_ic=0.03, ic_source="s", info=ts_spec(2), ledger_hashes=[]
-        )
+    specs = [SpecFile("condition", "b", "h-b", "c/b/condition.yaml")]
+    specs += [SpecFile("signal", n, f"h-{n}", f"s/{n}/signal.yaml") for n in "ac"]
+    trials = sb.build_trials(rows, specs)
+    [week] = sb.summarize(trials, [date(2026, 11, 30)])
+    assert week == {
+        "week_start": "2026-11-30",
+        "trials": 3,
+        "quick": 2,
+        "conditional": 1,
+        "passes": 1,
+    }
+    assert sb.trials_in_week(rows, date(2026, 11, 30)) == 3  # what the cap is held to
+    text = sb.render([week], trials, T0)
+    assert "| 2026-11-30 (to date) | 3 | 1 |" in text
+    assert "a [signal] PASS" in text and "powered" not in text.lower()

@@ -19,6 +19,11 @@ Two facts make the counting honest:
 * **Re-running an identical spec is not a new trial.** Distinct
   ``manifest_hash`` values under a ``hypothesis_id`` are the trial count;
   re-runs of the same hash reuse their version and do not inflate it.
+
+A trial that ran outside the review is entered afterwards with ``python -m
+alpha_research.signals ledger-late`` (G200): ``recorded_late`` is set, ``manifest_hash``
+is the hash of its committed log line, and ``run_id`` names no run folder. It counts for
+later specs of the same ``hypothesis_id`` like any other row.
 """
 
 from __future__ import annotations
@@ -32,6 +37,7 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 from sqlalchemy.orm import Session
 
+from alpha_research.factory.friction import friction_spec
 from core.models import ExperimentLedger
 
 logger = logging.getLogger(__name__)
@@ -99,6 +105,10 @@ def manifest_spec_hash(manifest: "Any") -> str:
         gate_rules != 1
     ):  # only when set (UP-26): how a book is judged is part of the test
         spec["gate_rules"] = gate_rules
+    universe_rules = int(getattr(manifest, "universe_rules", 1) or 1)
+    if universe_rules != 1:  # only when set (G184), so existing specs keep their hash
+        spec["universe_rules"] = universe_rules
+    spec.update(friction_spec(getattr(manifest, "friction", None) or {}))
     blob = json.dumps(spec, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -292,6 +302,9 @@ def _to_dict(row: ExperimentLedger) -> Dict[str, Any]:
         "final_run": bool(row.final_run),
         "idea_ids": [i for i in (row.idea_ids or "").split(",") if i],
         "created_at": row.created_at.isoformat() if row.created_at else None,
+        "recorded_late": bool(row.recorded_late),
+        "ran_at": row.ran_at,
+        "source_ref": row.source_ref,
     }
 
 

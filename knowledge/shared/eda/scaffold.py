@@ -130,6 +130,7 @@ def new_eda(
         "    source: fill in\n"
         "    series: fill in (codes this input reads)\n"
         "    read_from: fill in (first day the code reads)\n"
+        "    # frequency: daily | weekly | monthly (required on a dataset whose sign-off limits it, SIGNOFF_LIMITS.yaml)\n"
         "    check: unverified\n"
         "report: eda_plan.md\n"
         f"ideas: [{card}]\n"

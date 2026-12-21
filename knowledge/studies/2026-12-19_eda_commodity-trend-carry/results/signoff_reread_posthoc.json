@@ -1,0 +1,168 @@
+{
+ "books_same_months": {
+  "from": "1995-02",
+  "to": "2010-05",
+  "months": 184,
+  "recorded": {
+   "TC": {
+    "mean_pct": 1.057,
+    "sharpe": 1.301,
+    "maxdd_pct": -9.09,
+    "calmar": 1.422,
+    "worst_month_pct": -8.33
+   },
+   "LO": {
+    "mean_pct": 0.994,
+    "sharpe": 1.05,
+    "maxdd_pct": -21.3,
+    "calmar": 0.559,
+    "worst_month_pct": -7.68
+   }
+  },
+  "monthly": {
+   "TC": {
+    "mean_pct": 1.114,
+    "sharpe": 1.174,
+    "maxdd_pct": -15.28,
+    "calmar": 0.884,
+    "worst_month_pct": -8.04
+   },
+   "LO": {
+    "mean_pct": 1.131,
+    "sharpe": 1.158,
+    "maxdd_pct": -17.38,
+    "calmar": 0.788,
+    "worst_month_pct": -9.38
+   }
+  }
+ },
+ "states_same_months_pct_a_year": {
+  "high_inflation": {
+   "months_on": 15,
+   "recorded": {
+    "on": 22.6,
+    "off": 1.1,
+    "t_of_difference": 1.42
+   },
+   "monthly": {
+    "on": 18.8,
+    "off": 0.1,
+    "t_of_difference": 1.5
+   }
+  },
+  "equity_drawdown": {
+   "months_on": 53,
+   "recorded": {
+    "on": 1.1,
+    "off": 3.4,
+    "t_of_difference": -0.27
+   },
+   "monthly": {
+    "on": -2.3,
+    "off": 3.0,
+    "t_of_difference": -0.6
+   }
+  },
+  "dollar_rally": {
+   "months_on": 6,
+   "recorded": {
+    "on": 28.2,
+    "off": 2.0,
+    "t_of_difference": 0.93
+   },
+   "monthly": {
+    "on": 33.1,
+    "off": 0.5,
+    "t_of_difference": 1.36
+   }
+  }
+ },
+ "episode_2000_09_2002_09_pct": {
+  "TC_recorded": 4.9,
+  "TC_monthly": -6.0,
+  "LO_recorded": -6.2,
+  "LO_monthly": -6.0
+ },
+ "recorded_gap_down_to_2005": {
+  "TC": {
+   "value": 1.442,
+   "se": 0.677,
+   "t": 2.13,
+   "p": 0.01652,
+   "ci90": [
+    0.329,
+    2.555
+   ],
+   "t_lag3_lag11": [
+    2.2,
+    1.95
+   ]
+  },
+  "trend": {
+   "value": 1.203,
+   "se": 0.642,
+   "t": 1.87,
+   "p": 0.03054,
+   "ci90": [
+    0.146,
+    2.259
+   ],
+   "t_lag3_lag11": [
+    1.95,
+    1.69
+   ]
+  }
+ },
+ "live_root_months_without_a_carry_price_pct": 6.1,
+ "carry_dropped_when_missing": {
+  "from": "1994-08",
+  "to": "2010-05",
+  "months": 190,
+  "down_months": 77,
+  "gap_down": {
+   "value": 1.143,
+   "t": 1.94,
+   "p": 0.02625
+  },
+  "gap_down_without_2008": {
+   "value": 0.953,
+   "t": 1.55,
+   "p": 0.06053
+  },
+  "gap_all": {
+   "value": 0.153,
+   "t": 0.45,
+   "p": 0.3265
+  },
+  "arm_minus_bills_down": {
+   "value": 1.529,
+   "t": 3.23,
+   "p": 0.00062
+  },
+  "arm_minus_A_down": {
+   "value": 2.064,
+   "t": 1.84,
+   "p": 0.03269
+  },
+  "size_A": -1.0807,
+  "extra_A": {
+   "value": 0.362,
+   "t": 0.88,
+   "p": 0.19067
+  },
+  "arm": {
+   "mean_pct": 0.836,
+   "sharpe": 0.836,
+   "maxdd_pct": -16.99,
+   "calmar": 0.573,
+   "worst_month_pct": -11.93
+  },
+  "LO": {
+   "mean_pct": 0.683,
+   "sharpe": 0.682,
+   "maxdd_pct": -29.82,
+   "calmar": 0.26,
+   "worst_month_pct": -9.72
+  }
+ }
+}
