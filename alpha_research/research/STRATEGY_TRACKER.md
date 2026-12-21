@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G209 (researcher session spare-1) — pit.py's publication lags set to G207's measured values for twelve statistical series; recorded runs not re-run, no verdict touched, the lake keeps the old availability until a re-ingest
 # 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner), cleared at 7fffaf73; no trial
 # 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
 # 2026-12-20: RF-TEAM G185 (researcher session rf-team-g162-credit-hedge) — a book at 10% volatility breaks a 10% drawdown line every three to nine years; what the line should do, and lines for an overlay; saved series only, no config change, no trial
@@ -5747,3 +5748,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/reports/IDEAS.md` (IDEA-094; edges on IDEA-047, 089, 093), `knowledge/studies/2026-12-14_false_alarm_model/`, `knowledge/studies/2026-12-13_eda_liquidity_gate/{sandbox_plan.md, liq_sandbox.py, liq_alarm_days.py, candidate.py, data/}`, `alpha_research/research/themes/liquidity-gate/theme.yaml`, `tests/unit/test_false_alarm_model.py`, `knowledge/studies/INDEX.md`
 - No look, no trial, no ledger row; every run is in the two `sandbox_log.jsonl`.
 - Status: COMPLETE (the candidate waits for the comparison harness of G134)
+
+### 2026-12-21 — RF-TEAM G209: pit.py's publication lags set to the measured values (researcher session spare-1)
+- Lead goal G209. The owner, by voice about 09:30 SGT: "宏观数据公布之后表偏短，这个…你看着办吧" (the table is short after the release; the lead decides); the lead decided to change it. Execution of the lead's plan; the numbers are G207's (PR #390, `docs/plans/2026-12-21_g207_pit_lags/pit_lag_measured.csv`, column max_delay_since_2010_no_shutdown), checked line by line against the lead's list: they agree.
+- Changed in `alpha_research/quant_data/pit.py` (calendar days): CPIAUCSL and CPILFESL 45 to 56; PCEPI and PCEPILFE 60 to 63; INDPRO 45 to 48; RSAFS 45 to 48; HOUST 48 to 51; PAYEMS and UNRATE 38 to 40; GDP and GDPC1 120 to 121; NCBEILQ027S 170 to 177. Nothing else in the table moved; PR #389's UMCSENT and Dallas lines are left to that PR.
+- Rule: the largest delay since 2010 outside the three federal shutdowns. Every ordinary month is covered (0 ordinary misses since 2010 in the late-observation list); the shutdown months are not (CPI 2 of 6, INDPRO 4 of 9, RSAFS 12 of 13, HOUST 12 of 13, PAYEMS 5 of 6 still early). Not stretched: a lag long enough would hold back every month by up to a month.
+- Not fixed: `get_data` still serves today's revised values; only first prints fix that (G207 section 4, point 2). The lake keeps `value_available_at` as it was ingested: all 12 series differ from the new table until a re-ingest, so `verify_fred` L4 would fail them on the current lake; a re-ingest is a new snapshot and a data sign-off, left to the lead and the owner.
+- Recorded runs are not re-run and no verdict is touched. G207 section B4 found three recorded results reading a changed series (signal ledger 24, experiment ledger 1 and 4, signal ledger 64); none can change.
+- Files: `alpha_research/quant_data/pit.py`, `tests/unit/test_pit.py`, `tests/unit/test_fred_lake.py`, `docs/data/ledger.jsonl` and `docs/data/DATA_TRACKER.md` (a note), this file.
+- Status: COMPLETE (PR open; the lake re-ingest waits for the lead and the owner)

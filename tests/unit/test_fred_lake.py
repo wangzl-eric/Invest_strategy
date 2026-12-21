@@ -38,10 +38,10 @@ def info(obs: pd.DataFrame, freq: str, units: str = "Percent") -> dict:
 
 def test_availability_is_reference_date_plus_registered_lag():
     obs = monthly("2024-01-01", "2024-02-01")
-    out = fs.with_availability(obs, "CPIAUCSL")  # lag 45
+    out = fs.with_availability(obs, "CPIAUCSL")  # lag 56 (G209)
     first = out["value_available_at"].iloc[0]
     assert str(first.tz) == "UTC"
-    assert first.tz_convert(fs.ET) == pd.Timestamp("2024-02-15 09:00", tz=fs.ET)
+    assert first.tz_convert(fs.ET) == pd.Timestamp("2024-02-26 09:00", tz=fs.ET)
 
 
 def test_unregistered_series_is_refused():
@@ -103,8 +103,8 @@ def test_ingest_writes_pit_observations_readable_through_the_lake(settings):
         pd.Timestamp("2024-02-01"),
     ]
     assert got["date"].tolist() == [
-        pd.Timestamp("2024-02-15"),
-        pd.Timestamp("2024-03-17"),
+        pd.Timestamp("2024-02-26"),  # reference date + 56 (G209)
+        pd.Timestamp("2024-03-28"),
     ]
 
 

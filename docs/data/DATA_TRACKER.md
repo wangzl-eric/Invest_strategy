@@ -182,6 +182,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-12-21
+
+- `note` `fred/macro/global/native` — 2026-12-21 G209: quant_data.pit publication lags changed to G207's measured values (PR 390): CPIAUCSL and CPILFESL 45 to 56; PCEPI and PCEPILFE 60 to 63; INDPRO 45 to 48; RSAFS 45 to 48; HOUST 48 to 51; PAYEMS and UNRATE 38 to 40; GDP and GDPC1 120 to 121; NCBEILQ027S 170 to 177. The lake's stored value_available_at still carries the old lags for these 12 series until a re-ingest (verify_fred L4 would flag them); no re-ingest done, no sign-off changed. ([ref](../plans/2026-12-21_g207_check_g206.md))
+
 ### 2026-12-19
 
 - `issue` `fred/macro/global/native` **FRED-KI-OECD-2** — SPASTT01FRM661N (France share price index, OECD MEI via FRED) reads 5.646 for reference month 1982-03 between 7.475 (1982-02) and 7.210 (1982-04): -24.5% then +27.7%. A one-month V of that size in a monthly average is a suspected bad print; not confirmed against a second source. Found by G168's level checks (2026-12-19). ([ref](../../knowledge/studies/2026-12-19_eda_inflation-state-insurance/results/data_quality.json))
