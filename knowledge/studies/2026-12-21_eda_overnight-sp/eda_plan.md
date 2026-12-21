@@ -79,7 +79,7 @@ only, to 2021-12-31 (DX52). The final run's unseen window is 2025-10 onward (SPY
 | `gap_risk_paid` | who | The overnight return is a premium for gap risk | Mean $r^N$ by fifth of the trailing 63-session overnight volatility (to 2025-09) | higher where gap risk is higher | lower in the top fifth than the bottom | descriptive |
 | `attention_at_open` | pressure | Buying at the open after attention-drawing days lifts the night and costs the day | Mean $r^N_{t+1}$ and $r^D_{t+1}$ after the top tenth of days by $\lvert r^A_t\rvert$ and by volume against the trailing 63 sessions, against the rest | night higher and day lower after them | night lower after them | descriptive |
 | `close_selling` | pressure | Dealers who absorb selling into the close are paid overnight, more after selloffs (Boyarchenko, Larsen & Whelan) | Mean $r^N_{t+1}$ after the bottom tenth of days by $r^D_t$ against after the top tenth, and Spearman of $r^D_t$ with $r^N_{t+1}$, by decade | higher after selloffs; negative correlation | lower after selloffs in most decades | descriptive |
-| `open_print_quality` | trace | The open prices are real prints | Per year: sessions with $O_t$ outside $[L_t, H_t]$, sessions with $O_t = C_{t-1}$, missing opens | under 1% a year | over 1% in a year: that year is dropped from every return row (§5) | descriptive |
+| `open_print_quality` | trace | The open prices are real prints | Per year: sessions with $O_t$ outside $[L_t, H_t]$, sessions with $O_t = C_{t-1}$, missing opens | under 1% a year | over 1% in a year: that year is dropped from every return row (§5); **amended 2026-12-22 (§3a): only missing opens and opens outside the range count** | descriptive |
 | `es_check` | trace | The SPY split is not a vendor artefact | ES `overnight_return` and `day_return` from the flow table (one vendor, Databento) against SPY's, 2010-06 to 2021: correlation and the mean gap; a separate data check, never mixed with SPY (DX146) | correlation above 0.9 overnight | under 0.8 | descriptive |
 | P7-1 | returns | The overnight book beats the all-day hold at equal volatility, in the years no study here has read | §5 | mean > 0 | §6 | predictive |
 | P7-2 | returns | The same in 2010 to 2021, already seen | §5 | mean > 0 | §6 | predictive |
@@ -87,6 +87,40 @@ only, to 2021-12-31 (DX52). The final run's unseen window is 2025-10 onward (SPY
 | `bear_nights` | failure: `equity_bear` | In a long fall the nights stop paying | Overnight book against the all-day hold in sessions that start in `equity_bear`, against the rest (training) | (it sizes the failure) | — | descriptive |
 | `crowded_now` | failure: `post_2021` | Published and traded, the overnight premium shrinks (the published futures drift was about zero in 2021 to 2025) | Mean $r^N$, $r^D$ and the book's edge 2022-01 to 2025-09 against 1993 to 2021 (descriptive, no look) | smaller after 2021 | — | descriptive |
 | `retail_attention` | failure: not measurable (who buys at the open) | If the payer is the attention-driven buyer, the night pays only while attention lasts | The `attention_at_open` gap by decade, as the only trace of it; the lake has no retail flow data | a stable gap | — | descriptive |
+| `closing_imbalance` | failure: not measurable (closing imbalance) | If the closing order imbalance is small, dealers need little pay and the night stops paying | No imbalance data in the lake; the only trace is `close_selling` (the night after selloff days against rallies), reported again here (post hoc, §3b) | — | — | descriptive |
+
+## 3a. Amendment of 2026-12-22: the open-print rule (lead decision, before any return was read)
+
+- **What was seen first.** The audit of SPY's opens (prices only, no return read) was run on 2026-12-21 under the
+  rule of §3 `open_print_quality`. Opens outside the day's high and low: none in any year. Missing opens: none. Opens
+  equal to the previous close: 14% of sessions in 1993, 2% to 10% in 1994 to 2001, 0% to 3% after, 4% and 5% in 2016
+  and 2017. Under the rule as written, 14 years would be dropped, 12 of them in P7-1's window, leaving 5 of 17: P7-1
+  could not run.
+- **Why the rule was wrong.** SPY traded in sixty-fourths and thirty-seconds of a dollar until 2001 (the prints sit on
+  that grid). With a tick of 3 to 6 cents against an overnight move of a few ticks, an open exactly at the previous
+  close is a real print on a good share of days.
+- **The new rule** (authorized by the research lead on 2026-12-22, option B): a year is dropped from every return
+  row of §5 only when over 1% of its sessions have a missing open or an open outside the day's high and low. Opens
+  equal to the previous close are counted and reported, never dropped.
+- **Expected against observed** (the lead's line 1). Per year, the check reports beside the observed share of opens
+  equal to the previous close the share expected from the tick and the overnight move, roughly
+  $\text{tick} / (2.5 \times \text{sd of } O_t - C_{t-1} \text{ in dollars})$. The tick of a year is the coarsest of
+  1/8, 1/16, 1/32, 1/64 dollar and 1 cent on which at least 90% of that year's opens and closes sit. A year is flagged
+  (reported, not dropped) when the observed share is more than twice the expected one and above 1%.
+- **Why keeping such days is conservative** (the lead's line 2). If an open is stale, it was printed at the previous
+  close, so that session's overnight return is set to zero and its whole move goes to the day. That biases the test
+  against the overnight premium: keeping those days can only make the overnight book look worse than it was.
+- The looks of §5 and every other row run unchanged otherwise. This section is committed before any return is read.
+
+## 3b. Post-hoc addition of 2026-12-22 (after the data run; adds no data and decides nothing)
+
+- The card's thesis names five failure conditions; the table of §3 as committed tested four. The fifth, "the closing
+  order imbalance is small, so dealers need little pay" (not measurable), had no row. The EDA gate found the gap
+  after the data run.
+- The row `closing_imbalance` is added above so the plan matches the thesis. It reads no new data: it repeats the
+  `close_selling` numbers, computed under that row's committed definition, as the only trace of the imbalance. It
+  enters no rule of §6. This breaks this plan's header rule (post-hoc material goes to `eda.md`), and is disclosed
+  here and in `eda.md`; the research lead may revert it.
 
 ## 4. Episodes: gap risk at the equal-volatility weight
 
