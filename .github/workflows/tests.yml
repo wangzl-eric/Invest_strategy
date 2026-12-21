@@ -5,8 +5,11 @@
 # .env). IBKR_SHARED_ROOT points the code at an empty folder, so a test that needs that state must skip
 # or use fixtures. Tests marked requires_ibkr / requires_network are left out: CI has no broker and no keys.
 #
-# G217 (2026-12-21): the unit suite runs on all the runner's cores (pytest-xdist, `-n auto`): same tests, same
-# count, coverage combined across the workers by pytest-cov and held to the same threshold (pytest.ini).
+# G217 (2026-12-21): each Python version's unit suite runs as 3 shards on 3 runners, each shard on all its
+# runner's cores (pytest-xdist `-n auto`). scripts/ci_test_shards.py splits tests/unit by file, every file in
+# exactly one shard (tests/unit/test_ci_test_shards.py checks that); .github/ci_test_durations.json only balances
+# them. The shards skip the coverage threshold; the job "unit tests" / "unit tests (python 3.12)" combines their
+# coverage data and applies pytest.ini's sources and threshold to the whole suite, and is red if a shard failed.
 # pytest-xdist is installed here only, not in the env files (the 3.12 pins follow the conda lock).
 name: tests
 
@@ -41,10 +44,15 @@ jobs:
       - name: black
         run: black --check core/ dashboard/ alpha_research/
 
+  # The shards of one Python version. Same tests and marker filter as before G217, split by file.
   unit:
-    name: unit tests
+    name: unit shard ${{ matrix.shard }}/3 (python 3.10)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,25 +66,67 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt pytest-xdist==3.8.0
-      - name: Unit tests
+      - name: Unit tests (this shard)
         env:
           PYTHONPATH: .
           IBKR_SHARED_ROOT: ${{ runner.temp }}/shared
           MPLBACKEND: Agg
         run: |
           mkdir -p "$IBKR_SHARED_ROOT"
-          python -m pytest tests/unit -m "not requires_ibkr and not requires_network" -q -rfE --tb=short -n auto --durations=25
+          python -m pytest $(python scripts/ci_test_shards.py files ${{ matrix.shard }} 3) \
+            -m "not requires_ibkr and not requires_network" -q -rfE --tb=short \
+            -n auto --durations=15 --cov-fail-under=0
+          mv .coverage ".coverage.shard${{ matrix.shard }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-py310-shard${{ matrix.shard }}
+          path: .coverage.shard${{ matrix.shard }}
+          include-hidden-files: true
+          retention-days: 3
+
+  # The whole suite of this Python version: red if a shard failed; coverage of the shards combined and held
+  # to pytest.ini's threshold, as the single run was.
+  unit-all:
+    name: unit tests
+    needs: unit
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Every shard passed
+        run: test "${{ needs.unit.result }}" = success
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install coverage
+        run: pip install coverage==7.18.0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-py310-shard*
+          path: covdata
+          merge-multiple: true
+      - name: Combined coverage, pytest.ini's sources and threshold
+        run: |
+          python scripts/ci_test_shards.py coveragerc > .coveragerc.ci
+          coverage combine --rcfile=.coveragerc.ci covdata
+          coverage report --rcfile=.coveragerc.ci --format=total
 
   # TOOL-7 (DX58): the same suite on Python 3.12 and the Apple-silicon env's versions, until the
   # default env is switched. See docs/guides/python_env.md.
+  # The shards of one Python version. Same tests and marker filter as before G217, split by file.
   unit-py312:
-    name: unit tests (python 3.12)
+    name: unit shard ${{ matrix.shard }}/3 (python 3.12)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 0 # some code paths read git history (research pack stages, pre-check)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -86,11 +136,48 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r infrastructure/python-env/ci-requirements.txt pytest-xdist==3.8.0
-      - name: Unit tests
+      - name: Unit tests (this shard)
         env:
           PYTHONPATH: .
           IBKR_SHARED_ROOT: ${{ runner.temp }}/shared
           MPLBACKEND: Agg
         run: |
           mkdir -p "$IBKR_SHARED_ROOT"
-          python -m pytest tests/unit -m "not requires_ibkr and not requires_network" -q -rfE --tb=short -n auto --durations=25
+          python -m pytest $(python scripts/ci_test_shards.py files ${{ matrix.shard }} 3) \
+            -m "not requires_ibkr and not requires_network" -q -rfE --tb=short \
+            -n auto --durations=15 --cov-fail-under=0
+          mv .coverage ".coverage.shard${{ matrix.shard }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-py312-shard${{ matrix.shard }}
+          path: .coverage.shard${{ matrix.shard }}
+          include-hidden-files: true
+          retention-days: 3
+
+  # The whole suite of this Python version: red if a shard failed; coverage of the shards combined and held
+  # to pytest.ini's threshold, as the single run was.
+  unit-py312-all:
+    name: unit tests (python 3.12)
+    needs: unit-py312
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Every shard passed
+        run: test "${{ needs.unit-py312.result }}" = success
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install coverage
+        run: pip install coverage==7.18.0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-py312-shard*
+          path: covdata
+          merge-multiple: true
+      - name: Combined coverage, pytest.ini's sources and threshold
+        run: |
+          python scripts/ci_test_shards.py coveragerc > .coveragerc.ci
+          coverage combine --rcfile=.coveragerc.ci covdata
+          coverage report --rcfile=.coveragerc.ci --format=total
