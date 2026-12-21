@@ -1,0 +1,121 @@
+{
+ "item": "G187",
+ "checks": "PR 368 (G184), head 1d6f9724, base 4c10fc2c",
+ "date": "2026-12-20",
+ "verdict": "cleared on fc234d38; the merge waits for the owner's word",
+ "current_head": {
+  "head": "fc234d38",
+  "date": "2026-12-21",
+  "adds": "a recorded screen or condition refuses a traded instrument without prices",
+  "hold": null,
+  "probe": "UVXY, recorded path, real lake, scratch ledger: refused, no row, no file; the same spec without UVXY is recorded; pre-check step skipped",
+  "false_refusals": "0 of 25 committed signal specs",
+  "hashes": "36 of 36 equal",
+  "dry_runs": "not repeated",
+  "notes": [
+   "a dry run still runs without the missing product",
+   "GL-18 names lead prior, which checks the version only"
+  ],
+  "tests": "3,424 passed, 0 failed, exit 0"
+ },
+ "head_f9bb51e9": {
+  "head": "f9bb51e9",
+  "date": "2026-12-21",
+  "adds": "leverage required on every product row",
+  "hold": "a version 2 screen that names a product with no connected prices runs without it and would be recorded (unchanged since 45366fbf)",
+  "probe": "bab_equity_xs_idea008 plus UVXY, dry run: 12 of 13 instruments have prices, report says 13; repeated on this head, same result",
+  "clear_by": "a screen refuses, before the ledger write, when a traded instrument has no prices",
+  "hashes": "36 of 36 equal",
+  "leverage_rows": "missing, 0, empty, text and an extra key refused",
+  "futures_2021": "44 of 44 full-size roots load, 246 to 252 returns",
+  "dry_runs": "not repeated",
+  "tests": "3,422 passed, 0 failed, exit 0"
+ },
+ "head_45366fbf": {
+  "head": "45366fbf",
+  "adds": "DX163",
+  "hold": "a version 2 screen that names a product with no connected prices runs without it and would be recorded",
+  "probe": "bab_equity_xs_idea008 plus UVXY, dry run: 12 of 13 instruments have prices, report says 13",
+  "clear_by": "a screen refuses, before the ledger write, when a traded instrument has no prices",
+  "hashes": "36 of 36 equal",
+  "loads": {
+   "etfs_outside_pool": "8 of 8",
+   "new_futures_roots": "27 of 27",
+   "vix_products": "0 of 5"
+  },
+  "tests": "74 passed in the PR test file; full suite not finished here"
+ },
+ "recheck": {
+  "head": "e082e666",
+  "1_frequency": "cleared: 41 refused, 27 allowed, committed specs monthly and weekly pass",
+  "2_condition_base": "cleared: an unrecorded base is checked, a recorded one keeps its universe",
+  "3_micro_roots": "cleared",
+  "4_vxx_note": "cleared",
+  "5_merge_day": "cleared",
+  "6_idea_card": "cleared",
+  "hashes": "36 of 36 equal",
+  "dry_runs": "not repeated",
+  "tests": "python 3.12 full: 3379 passed, 0 failed, exit 0"
+ },
+ "items": {
+  "1_recorded_results": {
+   "verdict": "clear",
+   "hashes": "36 of 36 equal on main, head and the saved file; 32 recorded (29 signal ledger, 3 pool)",
+   "looks": "49 EDA_LOOK rows; Look.spec_hash has no universe field; no file under knowledge/ changed",
+   "dry_runs": [
+    "bab_equity_xs_idea008",
+    "commodity_carry_xs_idea053",
+    "cond_trend_gate_6040_equity_leg",
+    "rp_trend_book_v1"
+   ]
+  },
+  "2_default_path": {
+   "verdict": "clear"
+  },
+  "3_table_against_decisions": {
+   "verdict": "hold",
+   "clear_by": "correct the row for the 31 roots (4 micros have no data of their own) and say VXX is a note, not a fund"
+  },
+  "4_new_checks": {
+   "verdict": "hold",
+   "clear_by": "refuse a frequency the check does not know; check the base of a condition when that signal has no recorded run",
+   "recorded_specs_refused_if_redeclared": {
+    "tsmom_12_1_track_a": "DBO not in the core pool",
+    "sector_rotation_v1": "XLC, XLRE not in the core pool",
+    "vol_conditioned_reversal_v1": "XLC, XLRE not in the core pool; holds ETFs short, to -0.20"
+   }
+  },
+  "5_sixty_of_106": {
+   "verdict": "clear",
+   "count": [
+    60,
+    106
+   ]
+  },
+  "6_instructions": {
+   "verdict": "clear with a note"
+  },
+  "7_blast_radius": {
+   "verdict": "clear"
+  },
+  "8_tests": {
+   "verdict": "clear",
+   "python_3_10_related": "98 passed, exit 0",
+   "python_3_12_full": "3347 passed, 0 failed, exit 0",
+   "ci": "success: lint, unit tests, unit tests (python 3.12)"
+  },
+  "9_wording": {
+   "verdict": "clear"
+  },
+  "10_page_and_sentence": {
+   "verdict": "hold",
+   "clear_by": "name the CLAUDE.md line and the re-recording change on the page"
+  }
+ },
+ "nothing_recorded": {
+  "experiment_ledger": 5,
+  "signal_ledger": 78,
+  "strategy_pool": 2,
+  "signal_diagnostics": 5
+ }
+}

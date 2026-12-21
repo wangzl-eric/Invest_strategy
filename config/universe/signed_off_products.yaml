@@ -1,0 +1,43 @@
+# What a universe version 2 spec can use today (RF-TEAM G184, owner decision DX163).
+#
+# DX163 permits every product; factory_config.yaml (`universe_rules`) holds that permission and is frozen.
+# This file is the other half: the products whose data is in the lake AND signed off. A spec that names
+# anything else is refused with "no signed-off data". Add a row only with the sign-off in docs/data/ledger.jsonl
+# (tests/unit/test_g184_universe_rules.py checks each dataset against it). The core pool is not repeated here.
+version: 1
+
+# Outside the core pool: used only when a spec names them (DX22: the pool itself changes by its own rule).
+# leverage: the daily multiple, required on every row (1 = plain). Anything else is a leveraged or inverse product,
+# and a spec that names it declares its `friction`.
+etps:
+  BNO: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  CORN: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  DBO: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  IAU: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  SOYB: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  USL: {class: commodity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  XLC: {class: equity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  XLRE: {class: equity, dataset: yfinance/bars/etf_us/1d, leverage: 1}
+  VIXY: {class: volatility, dataset: yfinance/bars/vix_etp/1d, leverage: 1}
+  VIXM: {class: volatility, dataset: yfinance/bars/vix_etp/1d, leverage: 1}
+  VXX: {class: volatility, dataset: yfinance/bars/vix_etp/1d, leverage: 1}     # an exchange-traded note
+  UVXY: {class: volatility, dataset: yfinance/bars/vix_etp/1d, leverage: 1.5}    # 2x to 2018-02-27
+  SVXY: {class: volatility, dataset: yfinance/bars/vix_etp/1d, leverage: -0.5}   # -1x to 2018-02-27
+
+# Futures roots by dataset, research books only. A micro has no data of its own: it is priced off the full-size
+# chain (DX40), so a spec names the full-size root and the review replays it in the micro.
+futures:
+  databento/futures_chain/cme/1d: [ES, NQ, RTY, ZN, ZQ, SR3, CL, NG, GC, SI, HG, ZC, ZS, ZW, SDA,
+                                   MES, MNQ, M2K, MCL, MGC, SIL, MHG]
+  databento/futures_chain/cme_ext/1d: [6N, 6S, BZ, EMD, GF, HE, HO, KE, LE, NKD, PA, PL, RB, TN, UB, YM, ZB, ZF, ZL, ZM, ZO,
+                                       ZR, ZT]
+  databento/futures_chain/cme_fx/1d: [6A, 6B, 6C, 6E, 6J, 6M]
+  cboe/futures_chain/vx/1d: [VX]
+  # non-US government bonds (DX143), names as the pysystemtrade files write them
+  pysystemtrade/futures_chain/pst/native: [BUND, BOBL, SHATZ, BUXL, OAT, OAT5, BTP, BTP3, BTP5, BONO, BONO-MEFF, GILT,
+                                           GILT2, GILT5, CH10, CAD2, CAD5, CAD10, JGB, JGB-MINI, JGB-SGX-MINI, KR3, KR10,
+                                           BONO3, BONO10]
+
+# Options roots by dataset. No engine trades options yet.
+options:
+  databento/options_chain/cme_es/1d: [ES_FUT_OPT]
