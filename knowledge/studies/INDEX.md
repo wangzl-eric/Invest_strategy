@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
+| [EDA: IDEA-109, the Treasury futures 2s5s10s butterfly, neutral to the curve's level and slope](2026-12-21_eda_treasury-butterfly/) | 2026-12-21 | active | 2025-09-30 | [eda_plan.md](2026-12-21_eda_treasury-butterfly/eda_plan.md) | [IDEA-109](../reports/IDEAS.md#idea-109) |
 | [EDA: IDEA-108, the VIX-futures term premium against the same-beta ES hold](2026-12-21_eda_vix-term-premium/) | 2026-12-21 | active | 2025-09-30 | [eda_plan.md](2026-12-21_eda_vix-term-premium/eda_plan.md) | [IDEA-108](../reports/IDEAS.md#idea-108) |
 | [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
@@ -98,6 +99,23 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | ALFRED vintages: Michigan sentiment, Philadelphia and New York Fed surveys (not seasonally adjusted), Dallas Fed, five activity series; adjusted surveys for P1 only | lake `fred/macro/alfred_us/native` | signed-off — verification WARN 2026-12-21 (docs/data/history/2026-12-21_alfred_soft_hard_verification.md); owner's spoken go-ahead 2026-12-21 09:27 SGT, recorded as the sign-off (G208) |
 | ETF daily bars, total return (stock leg and the base book's credit sleeve) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | FRED cash, regime-proxy inputs and the VIX curve for P8 (point in time) | lake `fred/macro/global/native` | signed-off — DTB3, T10Y2Y, VIXCLS, VXVCLS daily (VXVCLS from 2007-12), CPIAUCSL monthly, WALCL weekly, each read at its own frequency |
+
+## EDA: IDEA-109, the Treasury futures 2s5s10s butterfly, neutral to the curve's level and slope
+
+`2026-12-21_eda_treasury-butterfly` · active · data to 2025-09-30
+
+- **Question**: Does a level- and slope-neutral ZT/ZF/ZN butterfly revert after a rich or cheap belly, by enough to pay three legs of costs, and does the earlier weekly sample (1993 to 2010-05) agree?
+- **Verdict**: —
+- **Next step**: plan committed 2026-12-21 before any data run (G228); run the checks, then the looks, then the one Chinese HTML page. Final run (lead decision 2026-12-21, plan section 9): the verdict counts only the unseen months 2022-01 to 2024-01 and 2026-03 to the end of the futures data; the full window is shown beside it, marked partly seen (the FIRV book notebooks read the cash fly over 2024-02 to 2026-02)
+
+| Input | From | Check |
+|---|---|---|
+| ZT and ZF futures chains (the 2- and 5-year legs) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| ZN futures chain (the 10-year leg) | lake `databento/futures_chain/cme/1d` | signed-off |
+| pysystemtrade US2, US5, US10 (the earlier weekly sample, P7-2) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — SL-001: weekly and monthly returns only, to 2010-05-31; RES-001 reserves Treasury yields to 1992 |
+| US Treasury auctions (dates and sizes by tenor) | lake `official/auctions/us_treasury/native` | signed-off |
+| FRED yields (cash fly check) and regime-proxy inputs | lake `fred/macro/global/native` | signed-off |
+| SPY and IEF (P2, P8 and the equity proxies) | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## EDA: IDEA-108, the VIX-futures term premium against the same-beta ES hold
 
