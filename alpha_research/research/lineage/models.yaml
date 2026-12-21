@@ -1799,3 +1799,36 @@
   first_seen: 2026-12-12
   run: cond_trend_gate_6040_equity_leg@b536673e126e#对照
   uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-192
+  name: IDEA-109 国债期货 2s5s10s 蝶式回归账（ZT/ZF/ZN，水平和斜率中性，5% 波动，扣 1 倍成本）
+  kind: candidate
+  parent: null
+  change: 每天按蝶式过去 252 天的 z 分数反向持有（仓位 = −z 截在 ±2 再除以 2），扣半个最小变动价位加 1.5 美元每张的成本
+  card: IDEA-109
+  studies: [knowledge/studies/2026-12-21_eda_treasury-butterfly]
+  prs: []
+  status: rejected
+  first_seen: 2026-12-21
+
+- id: M-193
+  name: IDEA-109 蝶式回归账不扣成本（M-192 同一本账的毛收益）
+  kind: candidate
+  parent: M-192
+  change: 同 M-192，不扣交易成本，看成本之前有没有收益
+  card: IDEA-109
+  studies: [knowledge/studies/2026-12-21_eda_treasury-butterfly]
+  prs: []
+  status: tested
+  first_seen: 2026-12-21
+
+- id: M-194
+  name: IDEA-109 的对照：一直做多蝶式的腹部（5 年期），5% 波动，不择时、不扣成本
+  kind: benchmark
+  parent: M-192
+  change: 仓位固定为 1，不看 z：蝶式本身的走势，用来看择时有没有加东西
+  card: IDEA-109
+  studies: [knowledge/studies/2026-12-21_eda_treasury-butterfly]
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-21
