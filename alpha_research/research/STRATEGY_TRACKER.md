@@ -18,6 +18,7 @@
 # 2026-12-20: RF-TEAM G189 (researcher session rf-team-g162-credit-hedge) — card IDEA-106: hold less risk when surveys weaken before activity data; economic case only (DX165), EDA plan not started; no data, no trial
 # 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
+# 2026-12-21: RF-TEAM G202 (researcher session rf-team-g160-bond-state) — independent check of PR #383 (G200, seven late ledger rows): the rows are right, the database needs no correction; hold the command for five small holes; no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
@@ -4997,6 +4998,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `docs/plans/2026-12-21_g199_unrecorded_trials.{md,py,json}`
 - The lead's decisions, the same day: record the seven rows (goal G200); the base book's count waits for the owner; the review's counting is parked,
   with its problem statement in section 6. The exact lines IDEA-047's card needs are in section 2.
+### 2026-12-21 — RF-TEAM G202: independent check of PR #383, the seven late ledger rows (researcher session rf-team-g160-bond-state)
+- Lead goal G202. All seven rows match their committed record in time and number and were counted runs by the rule or plan of their day. The 83 older rows are unchanged, the 78 adjusted p-values reproduce, no recorded verdict moves.
+- Family: the six books belong with the books, not in a signal family; five rungs turned into p-values would have lowered the next curve test's bar from t 1.83 to 1.74. A book row counts for a later review only under the same strategy name.
+- Hold `signals ledger-late` for five small fixes: a movable commit, one run entered twice, verdict words, unchecked trial counts, a row left behind when the looks file cannot be written. No correction to the database.
+- Files: `docs/plans/2026-12-21_g202_check_g200.md` (new), this tracker. No code changed, no trial.
+- Re-checked the same day at d197cd49: all five holds cleared; the replay writes the same seven rows, the database is unchanged.
 - Status: COMPLETE
 
 ### 2026-12-21 — RF-TEAM G197: IDEA-105 read again inside the pysystemtrade sign-off (researcher session spare-4)
