@@ -1,0 +1,33 @@
+id: 2026-12-21_eda_overnight-sp
+date: 2026-12-21
+title: "EDA: IDEA-113, hold the S&P 500 only overnight, from the close to the next open"
+question: "Does SPY held only from the close to the next open, at the volatility of SPY held all day, beat the all-day hold after two auction fills a day, in 1993 to 2009 (not read here) and in 2010 to 2021 (seen)?"
+status: complete
+kind: eda
+card: IDEA-113
+data_cutoff: 2025-09-30
+inputs:
+  - name: SPY daily open, close and total return
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY]
+    read_from: 1993-02-01
+    frequency: daily
+    check: signed-off
+  - name: ES overnight and day-session returns (a separate data check)
+    dataset: features/futures/flow_daily/cme/1d
+    series: [ES]
+    read_from: 2010-06-07
+    read_to: 2021-12-31
+    frequency: daily
+    note: "the flow table's sign-off limits reads to 2021-12-31"
+    check: signed-off
+  - name: FRED cash rate and regime-proxy inputs
+    dataset: fred/macro/global/native
+    series: [DTB3, VIXCLS]
+    read_from: 1993-01-01
+    frequency: daily
+    check: signed-off
+report: overnight_sp_eda.html
+ideas: [IDEA-113]
+verdict: "narrow by the plan's rule (lead decision pending; my reading close): the overnight book at equal vol beat the all-day hold by +3.7% a year net 0.5 bp in 1993-2009 (t 0.91) and lost 3.7% in 2010-2021 (t -1.05); the edge is a 1990s fact, the named payers leave no trace, and two fills a day at 1.8x leverage cost more than the edge after 1999"
+next_step: "closed by the lead 2026-12-22 (DX54): the one unseen look is +3.7% a year at t 0.91 and the edge is the 1990s; no fill or cost ruling could rescue it. No spec, no owner questions"
