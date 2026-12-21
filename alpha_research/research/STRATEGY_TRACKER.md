@@ -1,5 +1,11 @@
 # Strategy Tracker
 # 2026-12-21: RF-TEAM G198 (researcher session spare-1) — a register of sign-off limits, refused by the study registry check; seven older studies recorded as waivers; no card, ledger row, gate or config changed
+# 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner), cleared at 7fffaf73; no trial
+# 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
+# 2026-12-20: RF-TEAM G185 (researcher session rf-team-g162-credit-hedge) — a book at 10% volatility breaks a 10% drawdown line every three to nine years; what the line should do, and lines for an overlay; saved series only, no config change, no trial
+# 2026-12-21: RF-TEAM G203 (researcher session spare-1) — record fixes made as the lead's edits: two EDA decision lines, IDEA-061's blocked-by, IDEA-047's two screen lines, a dated note on IDEA-096's ladder; no verdict, number or ledger row changed
+# 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
+# 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
 # 2026-12-21: RF-TEAM G197 (researcher session spare-4) — IDEA-105 read again inside the pysystemtrade sign-off (monthly, to 2010-05): rule passes with less margin, G178's reading unchanged, base-book gain mostly gone; no trial
 # 2026-12-20: RF-TEAM G182 (researcher session rf-team-g160-bond-state) — independent check of PR #357 (G178) and PR #356 (G176): hold on both, text only; every number of G178 reproduces; no trial
 # 2026-12-20: RF-TEAM G181 (researcher session spare-4) — independent check of G177 (real data only) and re-check at 1c18397f: the six items are cleared, hold on two new text points; PR 363 read: numbers reproduce, one conclusion to reword; no trial
@@ -4840,6 +4846,62 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: [COMPLETE; waits for the owner's answers]
 
 
+### 2026-12-21 — RF-TEAM G204: independent check of PR #366, the base book without tiers and the overlay lines (researcher session rf-team-g160-bond-state)
+- Lead goal G204, head 42b1f038. Recomputed with my own code from saved study results, saved run folders and the committed config. No backtest, look or trial, nothing simulated, no daily pysystemtrade data, no reserved window.
+- Reproduced to the page's rounding:
+  - section 3's three tables, and the same-days comparison with M-001;
+  - the real size (2.54% vol, 3.94 times; M-030 12.9%, two crossings);
+  - the tiers identical on and off for d8cba4eb, cc1feaca and all 20 variants (control: a −0.1% tier changes the weights);
+  - deleting the config item falls back to the same tiers;
+  - section 4's list of where the rule fired (143 days, 347 and 370, 42 curves under 10%);
+  - the month-end futures path to 2010-05, and IDEA-105 at 9.6%, 0.02, t 0.07;
+  - the overlay table and halves, "about half" and "about 42 years" (V0; HC about 46).
+- 119 unit tests pass with both defaults flipped. The spec hash reads the manifest's own params, so it is unchanged.
+- Holds, one sentence each:
+  - H1: the second vendor checks only the stock and bond legs, not M-130's commodity third;
+  - H2: the 4–6% vendor gap is the relative gap in the volatility needed for a 10% drawdown; at the same 10% volatility the drawdowns differ by 2.8–5.0%;
+  - H3: the tail line (and the Calmar line) is fixed as shared, though the charter's BK-2 leaves the tail line to the owner, and it alone decides IDEA-100.
+- Not holds: IDEA-104's 33.35% shown as 33.3%; the voided daily rows still sit in two result files; two curves are not listed (both in studies already marked); the PR conflicts with main.
+- Files: `docs/plans/2026-12-21_g204_check_g185.md`, `docs/plans/2026-12-21_g204_check/{rescale,overlay,studies,tiers}.py`
+- Re-check at 7fffaf73 (same day): all three holds and the rounding slip are fixed; the tail and Calmar consequences in section 1 are checked; nothing else moved in the json files. Clear.
+- Status: COMPLETE (clear at 7fffaf73)
+
+### 2026-12-20 — RF-TEAM G188: independent check of the risk-target page, PR 366 (researcher session spare-4)
+- Both scripts re-run: 5,442 cells, none different. Two books, the drawdown rule, the first-passage formula and the four overlay rows recomputed with separate code, same numbers.
+- Hold on two text points: the 0.47x average gross is the whole run to 2025-03 (0.50x to 2021), and the conflict already shows at 6.7% volatility in M-030, not only at 10%.
+- Files: `docs/plans/2026-12-20_g188_independent_check.{md,json,py}`. Post hoc, data to 2021, no trial.
+- Status: [COMPLETE]
+### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
+- The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
+- `python -m alpha_research.signals ledger-late <entries.json> [--write]` (`alpha_research/signals/late.py`) reads each number from the run's committed
+  record, marks the row `recorded_late` with `ran_at` and `source_ref`, and keeps `created_at` as the moment of writing. It refuses a late screen, a
+  late PASS, a typed number and a run already entered. Three columns added to both ledger tables.
+- Rows: `signal_ledger` `eda:IDEA-071:P7-3` (family `ts_momentum`); `experiment_ledger` `late:G138` and `late:G144:R1` to `R5` (family `etf_rotation`,
+  not `rates_curve`: a book's Sharpe is not a screen's p-value).
+- Cards IDEA-071, 095 and 096 have a `*ledger:*` line; IDEA-071's `p7_looks.json` and count line say one look.
+- Not changed: the base book's declared count (29), which waits for the owner; how the review counts related runs (parked).
+- Files: `alpha_research/signals/late.py`, `core/models.py`, `core/db_migrations.py`, `docs/plans/2026-12-21_g199_late_entries.json`,
+  `docs/plans/2026-12-21_g200_check.py`, `tests/unit/test_late_ledger_rows.py`
+- After the check in G202 (the seven rows are right; the command held on five points), the command also refuses: a commit not on `origin/main` (the full
+  hash is stored), a second row for one run, a verdict outside `FAIL` / `BASE` / `NOT_PROMOTED` or against the record, and a book without a Sharpe or
+  without the sentence its trial count comes from. A look's row and its `p7_looks.json` are saved together or not at all. The seven rows were not touched.
+- Status: COMPLETE (waits for the re-check)
+
+### 2026-12-21 — RF-TEAM G199: trials that ran and are not in a ledger (researcher session spare-4)
+- Lead goal: find every run since 2026-11-01 that counts as a trial and has no ledger row, and what a late entry would change. Nothing was run again,
+  no ledger row was written, no gate or config changed; no trial, no look.
+- Found: seven runs. G41's look on IDEA-071 (PR 197), G138's holdout run on IDEA-095 (PR 316), G144's five rungs on IDEA-096 (PR 322). On G144 the plan
+  counts the rungs while DX136 says training-year runs are not trials; the proposal honours the plan.
+- Effect: **no recorded verdict flips**, at any count tried. The replay gives back all 78 recorded adjusted p-values exactly. The base book's declared
+  count should be 39, not 29 (34 without G144).
+- Gaps found: no command can record a late row and mark it as late; the review never adds the signal family's specs to the trial count, although GL-3 and
+  `rigor.n_trials_rule` say it does; runs of one book under other names are never added up.
+- The other direction: rows 55 and 56 have their card only on open PRs 286 and 303; rows 5 and 6 have no screen line on IDEA-047's card.
+- Files: `docs/plans/2026-12-21_g199_unrecorded_trials.{md,py,json}`
+- The lead's decisions, the same day: record the seven rows (goal G200); the base book's count waits for the owner; the review's counting is parked,
+  with its problem statement in section 6. The exact lines IDEA-047's card needs are in section 2.
+- Status: COMPLETE
+
 ### 2026-12-21 — RF-TEAM G197: IDEA-105 read again inside the pysystemtrade sign-off (researcher session spare-4)
 - G163 and G178 used daily prices and data to 2011-05. The sign-off (DX120) allows weekly and monthly returns before 2010-06 only. Found by the researcher, decided by the lead: re-read, do not widen.
 - Plan committed first (bd7b84c1), then month-end prices only, 1993-01 to 2010-05, 190 scaled months. No trial, no look, nothing resampled.
@@ -4862,6 +4924,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Corrects G163's reading ("LO's equity beta removed") and one sentence of G174's page; dated notes added in both, numbers unchanged.
 - Files: `less_exposure{_plan.md,.py,.md,.html,_posthoc.py,_formula.py}`, `build_less_exposure_page.py` and `results/less_exposure*` in knowledge/studies/2026-12-19_eda_commodity-trend-carry/; M-135 to M-137 in the lineage registry; card IDEA-105
 - Status: COMPLETE (the card's role and its place in base book v2 wait for the lead)
+### 2026-12-20 — RF-TEAM G185: 10% volatility against a 10% drawdown, and an overlay's lines (researcher session rf-team-g162-credit-hedge)
+- Why: the owner first made the 10% drawdown the only risk target (DX159), then kept both numbers, with the volatility sizing the book (DX160), after reading that a 10% drawdown allows only about 2% volatility. Open: what the drawdown line does when the two conflict.
+- Result 1 (post hoc, real saved series, 1993 to 2021): scaled to 10% volatility, seven books broke the 10% line 2 to 6 times each, 18% to 32% deep, up to 6.6 years to recover. Formula at Sharpe 0.5: first break after 1.6 years on average. The old base book really runs at 2.5%: the 1.5x gross limit, then the trend gate; average gross 0.50x to 2021 (0.47x over the whole run).
+- Result 2 (post hoc): today's brake (half at -10%, flat at -20%) still left all seven books past 10%, and cost 0.6 to 2.1 points of return a year. Three uses of the line are laid out without a recommendation: report, review, cut. The first two would loosen the risk limits in force.
+- Result 3: proposed overlay lines at matched volatility: drawdown at least 15% shallower (chosen after the results; 10% was written before and is shown beside it), Calmar no lower, worst tenth of months no worse. IDEA-104 and IDEA-100 fail, IDEA-105 passes on the years it was kept for. Recorded verdicts stay; no trial.
+- After the independent check G188 (PR 370, every number reproduced, hold on two text points): the gross of 0.47x and 1.06x was the whole run to 2025-03, to 2021 it is 0.50x and 0.97x; the conflict already shows at 6.7% volatility (M-030, 12.9%, two breaches); the cutting rule runs in backtests only, live orders do not have it; IDEA-105 has no 2011-2021 book; 1.6 years is on compounded value, 1.4 on fixed-size profit added up. Text only, plus one line of the script that reads the saved holdings; no other number moved
+- 2026-12-21, part 1 rewritten for DX162 (a benchmark or base book carries no rule-based cutting; compare at 10% volatility or 10% maximum drawdown; rules only for the final strategy). The three uses of the line are no longer asked. Taking the drawdown tiers out changes nothing in the ledger: both recorded runs (d8cba4eb, cc1feaca) and the 20 recorded parameter variants give identical target weights with and without them. They did fire in studies outside the ledger (G120's D and DS, M-030, the rule read alone in two decompositions); those records stay. Deleting the config key would not switch the rule off, the allocator falls back to the same two numbers; the smallest change is two runner defaults and three texts, proposed only, nothing changed.
+- At a 10% maximum drawdown the seven books run at 2.8% to 5.4% volatility. The two rulers can disagree: on 2006-2021, M-030 trails the 60/40 at equal volatility (7.0% against 7.6% a year) and leads at equal drawdown (3.6% against 2.4%), in sample, post hoc.
+- 2026-12-21, after G197: the page's pysystemtrade rows (M-129, M-130, IDEA-105) were read daily and to 2011-05, outside the sign-off. Re-read on G197's month-end returns, 1995-02 to 2010-05: IDEA-105 cuts the drawdown by 9.6% at equal volatility, not 45%, and passes only the zero-margin line; the 14% vendor gap behind the 15% margin falls to 4-6%. The old json rows stay as a record and are no longer used. The page now gives options and consequences, no recommendation, says how to read every table and chart, and states that M-030 lost 12.9% at its own 6.7% volatility.
+- 2026-12-21, after the independent check G204 (PR #387; every number reproduced, hold on three sentences): the second vendor checks only the stock and bond legs, not M-130's commodity third; the 4-6% vendor gap is the relative gap in the volatility needed for a 10% drawdown, at the same 10% volatility the drawdown gap is 5.0% and 2.8%, both relative (now in the json, other numbers unchanged); the tail and Calmar lines are the owner's under charter BK-2 and are listed with options and consequences (the tail line alone decides IDEA-100). IDEA-104's 33.35% shown as 33.4%. The two older json files carry a dated void note on their pysystemtrade rows. The lead's box clause on the vendor gap was rewritten on the lead's request. Text only, no trial.
+- Files: `docs/plans/2026-12-20_risk_target_and_overlay_lines.md`, and the scripts and json of `2026-12-20_risk_target_and_overlay_lines`, `2026-12-20_risk_target_conflict`, `2026-12-20_drawdown_tiers_off` and `2026-12-20_risk_target_inside_signoff`.
+- Status: [BLOCKED] on the owner's word: the two defaults (DX162), and the overlay lines
 ### 2026-12-20 — RF-TEAM G180: inventory of the methodology rules (researcher session spare-4)
 - Why: the owner wants the methodology rebuilt as one short document instead of being appended to (DX157). This is the first step: one row per rule, with every place that states it, its decision, its status and what enforces it.
 - Result: 265 rules after merging duplicates; 234 live (188 in force, 46 contradicted by another current text or by code), 21 replaced, 10 unused. 103 live rules have no check. 92 are stated in three or more places. 26 contradictions would change what a result means, or who decides, if merged; they are put as 10 questions for the owner.
