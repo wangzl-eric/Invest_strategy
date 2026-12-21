@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve](2026-12-21_eda_insider-market-tilt/) | 2026-12-21 | complete | 2025-09-30 | [insider_market_tilt_eda.html](2026-12-21_eda_insider-market-tilt/insider_market_tilt_eda.html) | [IDEA-112](../reports/IDEAS.md#idea-112) |
+| [EDA: IDEA-113, hold the S&P 500 only overnight, from the close to the next open](2026-12-21_eda_overnight-sp/) | 2026-12-21 | active | 2025-09-30 | [eda_plan.md](2026-12-21_eda_overnight-sp/eda_plan.md) | [IDEA-113](../reports/IDEAS.md#idea-113) |
 | [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
 | [EDA: IDEA-109, the Treasury futures 2s5s10s butterfly, neutral to the curve's level and slope](2026-12-21_eda_treasury-butterfly/) | 2026-12-21 | complete | 2025-09-30 | [treasury_butterfly_eda.html](2026-12-21_eda_treasury-butterfly/treasury_butterfly_eda.html) | [IDEA-109](../reports/IDEAS.md#idea-109) |
 | [EDA: IDEA-108, the VIX-futures term premium against the same-beta ES hold](2026-12-21_eda_vix-term-premium/) | 2026-12-21 | complete | 2025-09-30 | [vix_term_premium_eda.html](2026-12-21_eda_vix-term-premium/vix_term_premium_eda.html) | [IDEA-108](../reports/IDEAS.md#idea-108) |
@@ -99,6 +100,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | SEC insider transactions data sets (Form 4 originals, Table I) | lake `official/positions/sec_insider/native` | signed-off |
 | SPY and the equity sleeve ETFs (total return) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED cash rate and regime-proxy inputs | lake `fred/macro/global/native` | signed-off |
+
+## EDA: IDEA-113, hold the S&P 500 only overnight, from the close to the next open
+
+`2026-12-21_eda_overnight-sp` · active · data to 2025-09-30
+
+- **Question**: Does SPY held only from the close to the next open, at the volatility of SPY held all day, beat the all-day hold after two auction fills a day, in 1993 to 2009 (not read here) and in 2010 to 2021 (seen)?
+- **Verdict**: —
+- **Next step**: plan committed 2026-12-21 before any data run (G231); then the checks, two counted looks (1993-2009 not read here, 2010-2021 seen), and the one Chinese HTML page. A spec needs the owner's word on a close fill
+
+| Input | From | Check |
+|---|---|---|
+| SPY daily open, close and total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| ES overnight and day-session returns (a separate data check) | lake `features/futures/flow_daily/cme/1d` | signed-off — the flow table's sign-off limits reads to 2021-12-31 |
 | FRED cash rate and regime-proxy inputs | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)
