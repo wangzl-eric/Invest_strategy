@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from alpha_research.signals.__main__ import main
+from alpha_research.signals.evaluate import MissingData
 from alpha_research.signals.ledger import (
     EvidenceTierChanged,
     RecordedPass,
@@ -89,6 +90,28 @@ def test_planted_signal_passes_and_writes_artifacts(ledger, tmp_path):
         "05_portfolio",
         "portfolio_signal",
     ) in names
+
+
+def test_a_traded_instrument_without_prices_spends_no_trial(ledger, tmp_path):
+    """G184: UVXY is permitted and its prices are not wired. The screen must not run on
+    the other names and record that as the book the spec describes."""
+    names = TICKERS + ["UVXY"]
+    m = _manifest(
+        target_universe=names,
+        inputs=[{"kind": "etf_bars", "ids": names}],
+        friction={
+            "UVXY": {
+                "daily_reset": "in_price",
+                "fee": "in_price",
+                "financing": "in_price",
+                "spread_bps": 5,
+            }
+        },
+    )
+    with pytest.raises(MissingData, match=r"no prices for \['UVXY'\]"):
+        _run(m, ledger, tmp_path)
+    assert ledger.latest(m.spec_hash()) is None
+    assert not list(tmp_path.iterdir())
 
 
 def test_inverted_signal_fails(ledger, tmp_path):

@@ -25,7 +25,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: IDEA-102 managed futures, volatility-scaled trend plus carry (CTA line)](2026-12-16_eda_managed-futures/) | 2026-12-16 | complete | 2025-09-30 | [cta.html](2026-12-16_eda_managed-futures/cta.html) | [IDEA-102](../reports/IDEAS.md#idea-102) |
 | [The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)](2026-12-16_eda_modular-book/) | 2026-12-16 | complete | 2021-12-31 | [modular.html](2026-12-16_eda_modular-book/modular.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
-| [IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)](2026-12-16_ladder-r1-r2-r4/) | 2026-12-16 | complete | 2021-12-31 | [ladder.html](2026-12-16_ladder-r1-r2-r4/ladder.html) | — |
+| [IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)](2026-12-16_ladder-r1-r2-r4/) | 2026-12-16 | complete | 2021-12-31 | [ladder.html](2026-12-16_ladder-r1-r2-r4/ladder.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [Module profiles of the base book and what today's optimizer is (training period only)](2026-12-16_module-profiles/) | 2026-12-16 | complete | 2021-12-31 | [modules.html](2026-12-16_module-profiles/modules.html) | — |
 | [Steepener momentum: the lookback window scanned (21 to 252 sessions), FRED and ZT/ZN futures, training years only](2026-12-16_steepener-window-scan/) | 2026-12-16 | complete | 2021-12-31 | [window_scan.html](2026-12-16_steepener-window-scan/window_scan.html) | — |
 | [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | complete | 2025-09-30 | [best_book.html](2026-12-15_eda_best-book/best_book.html) | [IDEA-095](../reports/IDEAS.md#idea-095) |
@@ -107,12 +107,12 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-19_eda_commodity-trend-carry` · complete · data to 2025-09-30
 
 - **Question**: In the months a stock-bond book loses, does a commodity sleeve held by trend plus carry beat the same sleeve held long-only, on data unread for this question?
-- **Verdict**: recommend spec (pre-registered rule passes: TC - LO in the 60/40 proxy's down months +1.15%/month p 0.006, without 2008 p 0.019, 1993-2005 p 0.010); G178: the gain is TC's own return, no hedge shape seen on 1994-2011 (less_exposure.md)
-- **Next step**: G171: the counted test on CME 2022-01..2026-09 is designed (holdout_plan.md) and not run: 5.8% chance to pass, under the 10% line; lead 2026-12-19: not run, 2022 onward stays closed; TC is an unconfirmed candidate for the next base-book design (v2), not for G127
+- **Verdict**: recommend spec (pre-registered rule passes: TC - LO in the 60/40 proxy's down months +1.15%/month p 0.006, without 2008 p 0.019, 1993-2005 p 0.010); G178: the gain is TC's own return, no hedge shape seen on 1994-2011 (less_exposure.md); G197: those numbers used daily data and 12 months outside the data sign-off; inside it the rule passes with p 0.033, without 2008 p 0.061 (signoff_reread.md)
+- **Next step**: G171: the counted test on CME 2022-01..2026-09 is designed (holdout_plan.md) and not run: 5.8% chance to pass, under the 10% line; lead 2026-12-19: not run, 2022 onward stays closed; TC is not for G127; lead 2026-12-21 (G197): off the base-book v2 list, the drawdown gain mostly goes away inside the data sign-off
 
 | Input | From | Check |
 |---|---|---|
-| pysystemtrade adjusted and multiple prices (the rule, 1993-01..2011-05 only) | lake `pysystemtrade/futures_chain/pst/native` | signed-off |
+| pysystemtrade adjusted and multiple prices (the rule, 1993-01..2011-05 only) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — outside the sign-off (DX120 allows weekly and monthly returns before 2010-06; this is daily, to 2011-05). Read again inside it 2026-12-21, G197, signoff_reread.md |
 | CME settle chains (the seen window, reported apart) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
 | CME settle chain (cme) | lake `databento/futures_chain/cme/1d` | signed-off |
 | CFTC commitments of traders | lake `official/positions/cftc_cot/native` | signed-off |

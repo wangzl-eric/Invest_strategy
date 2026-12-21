@@ -1,0 +1,396 @@
+{
+ "kind": "rebuild from saved prices and saved curves; no new result, no trial, nothing recorded",
+ "runs": {
+  "d8cba4eb": {
+   "same_weights": true,
+   "rows": 218,
+   "apply_drawdown_tiers_recorded": true,
+   "largest_gap_to_saved_weights": 6.916689443414725e-14,
+   "tier_days": {
+    "full": 4922,
+    "half": 0,
+    "flat": 0
+   },
+   "events": [],
+   "simulated_maxdd_pct": 7.32
+  },
+  "cc1feaca": {
+   "same_weights": true,
+   "rows": 218,
+   "apply_drawdown_tiers_recorded": true,
+   "largest_gap_to_saved_weights": 6.894484982922222e-14,
+   "tier_days": {
+    "full": 4922,
+    "half": 0,
+    "flat": 0
+   },
+   "events": [],
+   "simulated_maxdd_pct": 5.46
+  }
+ },
+ "variants_of_d8cba4eb": {
+  "n": 20,
+  "same_weights": 20,
+  "each": [
+   {
+    "param": "vol_target",
+    "value": 0.06,
+    "same_weights": true
+   },
+   {
+    "param": "vol_target",
+    "value": 0.08,
+    "same_weights": true
+   },
+   {
+    "param": "vol_target",
+    "value": 0.12,
+    "same_weights": true
+   },
+   {
+    "param": "vol_target",
+    "value": 0.14,
+    "same_weights": true
+   },
+   {
+    "param": "gross_max",
+    "value": 0.9,
+    "same_weights": true
+   },
+   {
+    "param": "gross_max",
+    "value": 1.2,
+    "same_weights": true
+   },
+   {
+    "param": "gross_max",
+    "value": 1.8,
+    "same_weights": true
+   },
+   {
+    "param": "gross_max",
+    "value": 2.1,
+    "same_weights": true
+   },
+   {
+    "param": "vol_window",
+    "value": 37,
+    "same_weights": true
+   },
+   {
+    "param": "vol_window",
+    "value": 50,
+    "same_weights": true
+   },
+   {
+    "param": "vol_window",
+    "value": 75,
+    "same_weights": true
+   },
+   {
+    "param": "vol_window",
+    "value": 88,
+    "same_weights": true
+   },
+   {
+    "param": "cov_window",
+    "value": 151,
+    "same_weights": true
+   },
+   {
+    "param": "cov_window",
+    "value": 201,
+    "same_weights": true
+   },
+   {
+    "param": "cov_window",
+    "value": 302,
+    "same_weights": true
+   },
+   {
+    "param": "cov_window",
+    "value": 352,
+    "same_weights": true
+   },
+   {
+    "param": "max_weight",
+    "value": 0.15,
+    "same_weights": true
+   },
+   {
+    "param": "max_weight",
+    "value": 0.2,
+    "same_weights": true
+   },
+   {
+    "param": "max_weight",
+    "value": 0.3,
+    "same_weights": true
+   },
+   {
+    "param": "max_weight",
+    "value": 0.35,
+    "same_weights": true
+   }
+  ]
+ },
+ "studies": {
+  "2026-12-12_base_book_components/daily.csv.gz": {
+   "maxdd_pct": {
+    "D": 18.2,
+    "DS": 14.79,
+    "VD": 8.19,
+    "VDS": 6.5,
+    "TD": 7.3,
+    "TDS": 3.53,
+    "TVD": 3.87,
+    "TVDS": 2.2
+   },
+   "could_not_fire": [
+    "VD",
+    "VDS",
+    "TD",
+    "TDS",
+    "TVD",
+    "TVDS"
+   ],
+   "reached_10pct": [
+    "D",
+    "DS"
+   ]
+  },
+  "2026-12-13_train_bench/daily.csv.gz": {
+   "maxdd_pct": {
+    "trend": 7.3,
+    "A|trend": 4.45,
+    "B|trend": 5.59,
+    "two_steps|trend": 3.27,
+    "deep|trend": 4.45
+   },
+   "could_not_fire": [
+    "trend",
+    "A|trend",
+    "B|trend",
+    "two_steps|trend",
+    "deep|trend"
+   ],
+   "reached_10pct": []
+  },
+  "2026-12-14_flat_2014_2018/daily.csv.gz": {
+   "maxdd_pct": {
+    "trend": 7.3
+   },
+   "could_not_fire": [
+    "trend"
+   ],
+   "reached_10pct": []
+  },
+  "2026-12-15_flow_features_exploration/daily.csv.gz": {
+   "maxdd_pct": {
+    "trend": 7.3,
+    "leave|trend": 6.26,
+    "leave_oy|trend": 6.26,
+    "every_fall|trend": 6.26,
+    "known|trend": 6.92,
+    "return|trend": 8.52,
+    "return_oy|trend": 8.52,
+    "half_always|trend": 9.37,
+    "reread|trend": 7.09,
+    "gate|trend": 7.3,
+    "deep|trend": 4.45
+   },
+   "could_not_fire": [
+    "trend",
+    "leave|trend",
+    "leave_oy|trend",
+    "every_fall|trend",
+    "known|trend",
+    "return|trend",
+    "return_oy|trend",
+    "half_always|trend",
+    "reread|trend",
+    "gate|trend",
+    "deep|trend"
+   ],
+   "reached_10pct": []
+  },
+  "2026-12-15_eda_best-book/candidate.csv.gz": {
+   "maxdd_pct": {
+    "recorded": 7.3,
+    "candidate": 12.38
+   },
+   "could_not_fire": [
+    "recorded"
+   ],
+   "reached_10pct": [
+    "candidate"
+   ]
+  },
+  "2026-12-16_eda_modular-book/r0_daily.csv.gz": {
+   "maxdd_pct": {
+    "recorded|A5": 7.05,
+    "candidate|A5": 12.95
+   },
+   "could_not_fire": [
+    "recorded|A5"
+   ],
+   "reached_10pct": [
+    "candidate|A5"
+   ]
+  },
+  "2026-12-16_ladder-r1-r2-r4/ladder_daily.csv.gz": {
+   "maxdd_pct": {
+    "R1": 5.78,
+    "R2": 6.03,
+    "R3": 5.98,
+    "R5": 6.79
+   },
+   "could_not_fire": [
+    "R1",
+    "R2",
+    "R3",
+    "R5"
+   ],
+   "reached_10pct": []
+  },
+  "2026-12-16_eda_credit-spread-hedged/swap_daily.csv.gz": {
+   "maxdd_pct": {
+    "A": 5.78,
+    "A|early": 7.89,
+    "B": 4.44,
+    "B|early": 6.31
+   },
+   "could_not_fire": [
+    "A",
+    "A|early",
+    "B",
+    "B|early"
+   ],
+   "reached_10pct": []
+  },
+  "2026-12-19_sandbox_credit-v0-book/book_daily.csv.gz": {
+   "maxdd_pct": {
+    "A": 5.78,
+    "A|early": 7.89,
+    "B-HC": 4.44,
+    "B-HC|early": 6.31,
+    "B-V0": 5.29,
+    "B-V0|early": 5.53,
+    "B-V3": 4.54,
+    "B-V3|early": 5.44
+   },
+   "could_not_fire": [
+    "A",
+    "A|early",
+    "B-HC",
+    "B-HC|early",
+    "B-V0",
+    "B-V0|early",
+    "B-V3",
+    "B-V3|early"
+   ],
+   "reached_10pct": []
+  },
+  "2026-12-16_eda_duration-direction/book_daily.csv.gz": {
+   "maxdd_pct": {
+    "R1": 5.78,
+    "A": 7.49,
+    "B": 8.99,
+    "B stress": 9.1
+   },
+   "could_not_fire": [
+    "R1",
+    "A",
+    "B",
+    "B stress"
+   ],
+   "reached_10pct": []
+  },
+  "2026-12-16_eda_duration-direction/book_early_daily.csv.gz": {
+   "maxdd_pct": {
+    "R1": 7.89,
+    "A": 7.22,
+    "B": 8.65,
+    "B stress": 8.69
+   },
+   "could_not_fire": [
+    "R1",
+    "A",
+    "B",
+    "B stress"
+   ],
+   "reached_10pct": []
+  },
+  "G120 pairs, with the rule against without": {
+   "D / none": false,
+   "DS / S": false,
+   "VD / V": true,
+   "VDS / VS": true,
+   "TD / T": true,
+   "TDS / TS": true,
+   "TVD / TV": true,
+   "TVDS / TVS": true
+  },
+  "G120 saved events": {
+   "D": [
+    "2008-09-29 halve_gross",
+    "2010-10-05 restore_full",
+    "2020-03-12 halve_gross",
+    "2020-08-03 restore_full",
+    "2022-05-06 halve_gross",
+    "2024-03-01 restore_full"
+   ],
+   "DS": [
+    "2008-10-08 halve_gross",
+    "2010-04-21 restore_full",
+    "2016-01-11 halve_gross",
+    "2017-06-02 restore_full",
+    "2022-05-09 halve_gross",
+    "2024-02-29 restore_full"
+   ]
+  },
+  "M-030 rebuilt, with the rule against without": {
+   "days_that_differ": 143,
+   "from": "2006-08-01",
+   "to": "2007-02-26",
+   "saved_step_pct_a_year": -0.18,
+   "M-010_days_that_differ": 0
+  },
+  "M-030 saved curve of G138": {
+   "last_day_10pct_below_high": "2009-09-01",
+   "to": "2025-09-30"
+  },
+  "the rule read alone, 2026-12-16_eda_signal-decomposition": {
+   "days_not_zero": 347,
+   "of": 3883
+  },
+  "the rule read alone, 2026-12-16_module-profiles": {
+   "days_not_zero": 370,
+   "of": 3883
+  }
+ },
+ "config": {
+  "as_configured": [
+   [
+    -0.1,
+    "halve_gross"
+   ],
+   [
+    -0.2,
+    "flatten_and_review"
+   ]
+  ],
+  "after_deleting_the_key": [
+   [
+    -0.1,
+    "halve_gross"
+   ],
+   [
+    -0.2,
+    "flatten_and_review"
+   ]
+  ],
+  "source_after_deleting": "provisional_default",
+  "deleting_switches_the_rule_off": false
+ }
+}

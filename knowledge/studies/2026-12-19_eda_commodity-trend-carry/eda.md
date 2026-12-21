@@ -5,6 +5,10 @@
 [eda_plan.md](eda_plan.md), committed before any data at 9fe20f3e 2026-12-19T03:06:00+08:00 · page:
 [commodity.html](commodity.html) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-21 (G197, [signoff_reread.md](signoff_reread.md)).** The numbers below use daily pysystemtrade prices and data to 2011-05. The sign-off (DX120) allows weekly and
+> monthly returns before 2010-06 only. Read again inside it, the rule still passes with less margin (p 0.033; 0.061 without 2008; trend alone 0.038 and 0.089). The base-book proxy's
+> gain mostly goes away. The text below is unchanged.
+
 **Verdict first.** The pre-registered rule passes on both legs. In the 82 months (of 207, 1994-03..2011-05) in
 which the same-vendor 60/40 futures proxy lost money, trend plus carry (TC) beat long-only (LO) by **+1.15% a month**
 (p 0.006). Without 2008 the gap is +0.94% (p 0.019), on 1993-2005 alone +1.35% (p 0.010), and leaving out any one
@@ -169,7 +173,7 @@ missing session counted as a 0 return (a sandbox read in `posthoc.py`, not recor
 Recommendation: spec
 Reason: the pre-registered rule passes on the full window (p 0.006) and without 2008 (p 0.019), and on 1993-2005 alone; trend plus carry beats long-only in the months a stock-bond book loses because it drops long-only's equity beta, at the cost of part of commodity booms (whole-window D only +0.15% a month).
 Concluded: 2026-12-19
-Lead decision: pending
+Lead decision: not run as a screen (lead, 2026-12-19), a source of return, unconfirmed, off the base-book v2 list (lead, 2026-12-21, G178 and G197). Taken from the card's `*spec:*` line: "Lead, 2026-12-19: not run, 2022 onward stays closed for this card; the card stays open. Off the base-book v2 list (lead, 2026-12-21, G197), unconfirmed; not for G127, whose design is frozen (86e0398e) and already holds a trend sleeve", and from its `*role:*` line of 2026-12-21: "a source of return, unconfirmed, not a hedge candidate (G178), not queued". Record fix G203 (2026-12-21): this line was left "pending" when the decision was made; written by researcher session spare-1 as the lead's edit; no result, number or ledger row changed.
 
 ### Process notes (disclosed)
 

@@ -18,6 +18,7 @@ from alpha_research.signals.condition import (
     gate_frame,
     gate_from,
     gated_scores,
+    load_condition_spec,
     vol_match,
 )
 from alpha_research.signals.ledger import RecordedPass, SignalLedger
@@ -293,6 +294,14 @@ def test_embargo_and_missing_inputs(ledger, tmp_path):
     )
     with pytest.raises(MissingData, match="VXVCLS"):
         _run(gap, ledger, tmp_path)
+
+
+def test_a_base_signal_trading_a_name_without_prices_spends_no_trial(ledger, tmp_path):
+    """G184: UVXY is traded and no declared input names it, so only the price check sees it."""
+    path = _write_spec(tmp_path, y=_y(target_universe=TICKERS + ["UVXY"]))
+    with pytest.raises(MissingData, match=r"no prices for \['UVXY'\]"):
+        _run(path, ledger, tmp_path)
+    assert ledger.latest(load_condition_spec(path).spec_hash()) is None
 
 
 def test_recorded_run_requires_a_committed_spec(ledger, tmp_path):

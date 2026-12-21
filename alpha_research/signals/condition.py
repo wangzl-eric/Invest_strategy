@@ -66,16 +66,20 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from scipy import stats
 
 from alpha_research.factory.config import load_factory_config
+from alpha_research.factory.friction import FrictionMap, friction_spec
+from alpha_research.factory.universe import require_current_universe
 from alpha_research.portfolio import combine as comb
 from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle, load_bundle
 from alpha_research.signals.evaluate import (
+    MissingData,
     daily_ic,
     forward_excess_returns,
     hac_mean_test,
     ic_summary,
     label_index,
     label_rf,
+    require_traded_prices,
     risk_free_daily,
 )
 from alpha_research.signals.ledger import SignalLedger
@@ -102,10 +106,6 @@ SIGNAL_METRICS = ("delta_ic",)
 BOOK_METRICS = ("crisis_month_mean", "sharpe")
 _ID_RE = re.compile(r"^cond_[a-z0-9_]+$")
 _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_]*$")
-
-
-class MissingData(ValueError):
-    """A declared input has no rows in the lake: the screen will not run on a gap."""
 
 
 class SpecNotCommitted(RuntimeError):
@@ -209,6 +209,11 @@ class ConditionSpec(BaseModel):
     primary_metric: Literal["delta_ic", "crisis_month_mean", "sharpe"]
     crisis_quantile: float = 0.10
     n_trials: int = 1  # conditional variants of this X on this Y considered (a floor)
+    # G184: the tradable universe of a new condition (factory_config ``universe_rules``).
+    # A signal base keeps the universe its own recorded spec ran on.
+    universe_rules: int = 1
+    # DX163: for a book base (a signal base declares its own); in the hash when declared
+    friction: FrictionMap = Field(default_factory=dict)
     start: Optional[str] = None
     author: str = ""
     created: Optional[date] = None
@@ -222,11 +227,11 @@ class ConditionSpec(BaseModel):
             raise ValueError(f"condition_id must match 'cond_[a-z0-9_]+', got '{v}'")
         return v
 
-    @field_validator("n_trials")
+    @field_validator("n_trials", "universe_rules")
     @classmethod
     def _positive(cls, v: int) -> int:
         if v < 1:
-            raise ValueError("n_trials must be >= 1")
+            raise ValueError("n_trials and universe_rules must be >= 1")
         return v
 
     @model_validator(mode="after")
@@ -269,6 +274,9 @@ class ConditionSpec(BaseModel):
             "crisis_quantile": self.crisis_quantile,
             "start": self.start,
         }
+        if self.universe_rules != 1:
+            spec["universe_rules"] = self.universe_rules
+        spec.update(friction_spec(self.friction))
         blob = json.dumps(spec, sort_keys=True, default=str)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -794,6 +802,37 @@ def condition_checks(primary: Dict[str, Any], fdr: Dict[str, Any]) -> Dict[str, 
 # ---------------------------------------------------------------------------
 
 
+def require_current_condition_universe(
+    spec: ConditionSpec, cfg, ledger: SignalLedger
+) -> None:
+    """A new condition declares the current universe and its base lies inside it.
+
+    One exception: a signal base with a row in ``ledger`` keeps the universe it ran on
+    (DX159). A signal that was never recorded is a new spec, so it is checked as one.
+    """
+    book = spec.base if spec.base.kind == "book" else None
+    require_current_universe(
+        spec.condition_id,
+        spec.universe_rules,
+        config=cfg,
+        etfs=[*book.universe, *book.cash_instruments] if book is not None else (),
+        frequency=book.rebalance if book is not None else None,
+        friction=spec.friction,
+    )
+    signal = spec.base_manifest()
+    if signal is None or ledger.latest(signal.spec_hash()) is not None:
+        return
+    futures = signal.asset_class == "futures"
+    require_current_universe(
+        f"{spec.condition_id}: its base signal {signal.signal_id}, never recorded,",
+        signal.universe_rules,
+        config=cfg,
+        etfs=() if futures else signal.target_universe,
+        futures=signal.target_universe if futures else (),
+        friction=signal.friction,
+    )
+
+
 def condition(
     spec_path: str | Path,
     *,
@@ -830,6 +869,8 @@ def condition(
     guard_error: Optional[str] = None
     if record:  # DX52: a recorded PASS is never tested again as a trial
         guard_error = recorded_pass_guard(ledger, spec.spec_hash(), spec.condition_id)
+    if record:  # G184: a new trial trades the current universe
+        require_current_condition_universe(spec, load_factory_config(), ledger)
     cleared = (
         require_clear(spec, spec_path=spec_path, precheck=precheck) if record else None
     )
@@ -862,6 +903,8 @@ def condition(
         else:
             bundle = bundle.truncate(research_clock)
         _check_inputs(bundle, list(manifest.inputs) + list(spec.conditioner.inputs))
+        if record:
+            require_traded_prices(manifest, bundle)
         result = evaluate_signal(spec, manifest, bundle)
         horizon = manifest.primary_horizon
     else:
@@ -943,6 +986,11 @@ def condition(
             "fdr": fdr,
             "family": family,
             "spec_hash": spec_hash,
+            **(
+                {"universe_rules": spec.universe_rules}
+                if spec.universe_rules > 1
+                else {}
+            ),
             "n_trials_declared": spec.n_trials,
             "idea_ids": spec.idea_ids,
             "provenance": provenance,

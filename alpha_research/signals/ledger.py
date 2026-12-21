@@ -16,6 +16,10 @@ reads the family back:
   conservative choice (it only ever raises the adjusted p).
 * **EDA predictive looks count too.** A P7 look (verdict ``EDA_LOOK``) is one row
   with its p-value in the card's family, so it enters BH and n_trials like a screen.
+* **A row written after the fact says so (G200).** Only ``ledger-late``
+  (:mod:`alpha_research.signals.late`) writes one: ``recorded_late`` is set, ``ran_at``
+  and ``source_ref`` come from the run's committed record, ``created_at`` stays the
+  moment of writing. It counts in its family from then on; no recorded value moves.
 * **The evidence tier is immutable.** The first row of a ``signal_id`` fixes
   it; a later screen declaring another tier is refused.
 

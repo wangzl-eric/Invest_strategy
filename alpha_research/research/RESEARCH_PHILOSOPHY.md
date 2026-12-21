@@ -1,11 +1,13 @@
 # Investment Research Philosophy & Methodology
 # 2026-10-01: pointer to EXECUTION_PLAN v2 (decisions, tracks and gates revised)
 # 2026-10-23: WP-0.6 — gate tables replaced by a pointer to factory_config.yaml; agent team retired
+# 2026-12-20: pointer line on the tradable universe — new specs follow universe version 2 (RF-TEAM G184, DX144/DX159/DX163)
 # 2026-12-13: §3a — the research loop for one idea (owner decisions DX136, DX137): failure review, fit on the training years, compare in the book, confirm once out of sample
 
 > **2026-10-01 — read with `EXECUTION_PLAN.md` v2.** v2 (owner-approved) revises the strategy
 > mix (§1), the gate values (§4) and the division of labour (§8): tradable = personal-trading
-> compliance list, ETFs long-only; tracks A cross-asset trend / C Treasury duration / B
+> compliance list (superseded for new specs by DX144, 2026-12-16: `factory_config.yaml` →
+> `universe_rules`), ETFs long-only; tracks A cross-asset trend / C Treasury duration / B
 > commodity-ETF carry / D equity sleeve; spanning-alpha-led gates with evidence-tiered DSR; persona
 > agents retired. Where this file and v2 or `factory_config.yaml` disagree, those win. This file is
 > folded into `PLAYBOOK.md` in WP-2.6.

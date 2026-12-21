@@ -79,8 +79,11 @@ and what you found, with file:line where it helps.
    - Horizon: `primary_horizon` matches the clock the thesis / card gives the mechanism.
    - Scope: a claim about *which* market wins is `cross_sectional`; a claim about *when* to hold is
      `time_series`. A mismatch is a hold.
-   - Universe: the markets the thesis names, tradable through the core pool (ETFs; see
-     `config/` universe and the card's *tradable via*).
+   - Universe: the markets the thesis names, tradable under the version the spec declares
+     (`universe_rules`, the config's current one for a new spec: the core pool, and the products
+     and futures roots in `config/universe/signed_off_products.yaml` that the spec names; G184). A
+     leveraged or inverse product declares its `friction`; `in_price` is right only when the returns
+     come from the product's own prices, otherwise hold. See also the card's *tradable via*.
    - Baseline: name the `quick_screen.must_beat_baselines` the spec must beat and say whether the
      score could beat them by drift alone (VERDICT-014 in `knowledge/brain/VERDICTS.md`); a
      time-series score on long-only ETFs with no drift control is a `note`. (Under rule set 2 a

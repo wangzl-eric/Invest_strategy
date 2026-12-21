@@ -40,6 +40,12 @@ from **not iterating** — every re-run of a tweaked spec is another trial in th
   (= the card's), `kind`, `scope` (time_series | cross_sectional), **`primary_horizon`** ∈
   {1, 5, 21, 63} chosen from the mechanism's own clock, `rebalance_days`, inputs, target universe
   (tradable ETFs only), params, `start`.
+- **`universe_rules: 2`** in the yaml (and in a `condition.yaml`): the tradable universe the spec is
+  checked against, kept for life (G184; DX144, DX159, DX163). It must be the config's current version
+  (`factory_config.yaml` → `universe_rules.current`); a recorded run refuses another
+  one, or an instrument outside it. Part of the spec hash. Never add it to a spec with a recorded run.
+  A leveraged or inverse product also needs its `friction` entry (grammar:
+  `docs/guides/strategy_pool_workflow.md`, "Universe versions").
 - **`gate_rules: 3`** in the yaml: the rule set the spec is judged under, kept for life (UP-26,
   UP-29; owner decisions DX50, DX51, DX95). It must be the config's current screen set
   (`factory_config.yaml` → `gate_rules.screen.current`, 3 since the DX95 config PR; 2 from
