@@ -1537,19 +1537,18 @@ def _neutral(r: pipeline.Row) -> Tuple[str, str]:
     done = r.bucket == "done"
     if r.stage == "eda":
         concluded = any(e.concluded for e in r.edas) if r.edas else False
-        head = "探索分析已完成" if concluded else "探索分析在做"
-        return (head + ("，之后关闭" if done else ""), "未回测：账本里没有它的运行")
+        if done:
+            head = "探索分析做完后关闭" if concluded else "探索分析没做完就关闭"
+        else:
+            head = "探索分析已完成" if concluded else "探索分析在做"
+        return (head, "未回测：账本里没有它的运行")
     if r.stage == "precheck":
         return ("预检写好了", "还没有筛选，没有回测")
     if r.stage == "idea":
-        word = {"queued": "排队", "held": "停住", "done": "想法阶段就关闭了", "active": "在做"}.get(
-            r.bucket, ""
-        )
-        return (
-            "还只是想法"
-            + (f"（{word}）" if word and not done else f"，{word}" if done else ""),
-            "没有回测",
-        )
+        if done:
+            return ("想法阶段就关闭了", "没有回测")
+        word = {"queued": "排队", "held": "停住", "active": "在做"}.get(r.bucket, "")
+        return ("还只是想法" + (f"（{word}）" if word else ""), "没有回测")
     return (pipeline.STAGE_ZH.get(r.stage, r.stage), "账本里没有它的运行，所以没有曲线")
 
 
