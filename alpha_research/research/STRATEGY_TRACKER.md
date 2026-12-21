@@ -1,6 +1,10 @@
 # Strategy Tracker
-# 2026-12-21: RF-TEAM G211 (researcher session spare-1) — the 12 FRED series re-ingested from PR #391's code and verified; validation report for the owner; no sign-off, no merge
+# 2026-12-21: RF-TEAM G211 (researcher session spare-1) — the 12 FRED series re-ingested from PR #391's code and verified; validation report for the owner; the owner signed off the snapshot at WARN the same day (recorded in the data ledger); not merged by the researcher
 # 2026-12-21: RF-TEAM G209 (researcher session spare-1) — pit.py's publication lags set to G207's measured values for twelve statistical series; recorded runs not re-run, no verdict touched, the lake keeps the old availability until a re-ingest
+# 2026-12-21: RF-TEAM G201 (researcher session rf-team-g160-bond-state) — independent check of PR #381 (G198, sign-off limits): the eight entries are right; hold for five small holes in the refusal; no trial
+# 2026-12-21: RF-TEAM G198 (researcher session spare-1) — a register of sign-off limits, refused by the study registry check; seven older studies recorded as waivers; no card, ledger row, gate or config changed
+# 2026-12-20: RF-TEAM G187 (researcher session rf-team-g162-credit-hedge) — independent check of G184 (PR 368): six points cleared; last point (a screen could run without a product it names) fixed on fc234d38, cleared; recorded results do not move; no trial
+# 2026-12-20: RF-TEAM G184 (researcher session spare-4) — tradable universe version 2 for new specs (DX144, DX159, DX163), proposed to the owner; recorded specs keep version 1; no trial
 # 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner), cleared at 7fffaf73; no trial
 # 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
 # 2026-12-20: RF-TEAM G185 (researcher session rf-team-g162-credit-hedge) — a book at 10% volatility breaks a 10% drawdown line every three to nine years; what the line should do, and lines for an overlay; saved series only, no config change, no trial
@@ -308,6 +312,15 @@
 | 8 | Quality + Safe-Haven Overlay | Elena | Equity/Multi-Asset | IN REVIEW | 2 | — | — | `quality_safe_haven_2026-03-17_in_review/` |
 
 All folders under `research/strategies/`.
+
+### 2026-12-21 — RF-TEAM G198: sign-off limits enforced where a study declares its reads (researcher session spare-1)
+- Lead goal G198, from G197: a sign-off's own limits (the pysystemtrade history: "weekly and monthly returns", "before 2010-06") were written only as words in the data ledger, and two studies read past them.
+- `knowledge/studies/SIGNOFF_LIMITS.yaml` holds 8 limits, each copied from the words of a recorded sign-off row (a test checks the quote is verbatim in the row). A study dated 2026-12-21 or later declares `frequency` beside `series` and `read_from`; `study_registry check` refuses a frequency, window or series beyond the limit, in the style of `RESERVATIONS.yaml`. Older folders are checked on what they already state; seven are recorded as waivers (five judged beyond the limit by G197, two not judged).
+- It cannot see code that opens more than the study declares, nor `signal.yaml`, `condition.yaml`, pool manifests or notebooks. A sign-off that adds a limit later needs the lead to add the entry; nothing forces it.
+- Files: `knowledge/studies/SIGNOFF_LIMITS.yaml`, `knowledge/shared/signoff_limits.py`, `knowledge/shared/study_registry.py`, `knowledge/shared/eda/scaffold.py`, `knowledge/studies/TEMPLATE.md`, `tests/unit/test_signoff_limits.py`, `docs/plans/2026-12-21_signoff_limits_register_plan.md`. No card, ledger row, gate or config changed.
+- 2026-12-21 lead answers: FRED's 8 excluded codes are read from `pit.py` and G160's `run_abroad.py` (cited as `series_from`, a test checks each code is in them); sign-off rows with limit words and no entry are a warning, never a refusal; cta_start and best-book stay `not-judged` with what each declares in the plan (4b).
+- 2026-12-21 G201 holds, fixed: H1 waiver WV-008 for PR #309's study; H2 a frozen `older_studies` list instead of the folder date; H3 empty `frequency` is none; H4 a limited slug under `source` is refused for a new study; H5 a test that names no real row. cta_start and best-book are `inside` (code read by G201); SL-008 carries the owner's two missing values.
+- Status: COMPLETE (waits for the lead: review, merge; the owner decides any separate pre-commit hook)
 
 ### 2026-12-19 — RF-TEAM G170: IDEA-100 V0 in the book and an honest prior (train sandbox, uncounted)
 - Lead goal G170. Plan committed (57d46ab1) before any run; returns to 2021-12-31 only, past it only the session count (1,231 to 2026-11-27). No counted trial, no spec written.
@@ -4838,6 +4851,49 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: [COMPLETE; waits for the owner's answers]
 
 
+### 2026-12-21 — RF-TEAM G201: independent check of PR #381, the register of sign-off limits (researcher session rf-team-g160-bond-state)
+- Lead goal G201. All eight limits quote their ledger row exactly and say no more than it does; no recorded limit is missing (111 rows read). FRED's eight excluded codes are the right ones.
+- Hold for five small fixes: PR #309's study needs a waiver; a back-dated folder, an empty `frequency` and a dataset named under `source:` get past the check; adding the entry the EIA warning asks for breaks a test.
+- `cta_start` and `best-book` stay inside their limits, read from their code and text. No data read, no trial, no code changed.
+- Re-checked the same day at d4d943a3: all five holds cleared; with the studies of the seven open PRs on the tree, no limit is refused wrongly. The merge waits for the owner's word.
+- Files: `docs/plans/2026-12-21_g201_check_g198.md` (new), this tracker
+### 2026-12-20 — RF-TEAM G187: independent check of G184, tradable universe version 2 (researcher session rf-team-g162-credit-hedge)
+- Hold for small fixes. 36 of 36 spec hashes and four dry runs agree on both sides; version 1 is unchanged; 60 of 106 recounted.
+- To clear: refuse unknown intraday frequencies; check the base of a condition on an unrecorded signal; correct the page on four micro roots, VXX and the merge day. The full unit suite on the head passes (3,347, exit 0).
+- Re-check the same night on head e082e666: all six points cleared (the five above and the idea-card meaning, now on the owner's page); 36 of 36 hashes equal; full unit suite 3,379 passed, exit 0.
+- Head 45366fbf adds DX163 (every product permitted): hold for one new point. A version 2 screen that names UVXY passes the check, runs on the other 12 ETFs and would be recorded as a trial; a review refuses it. To clear: refuse a screen when a traded instrument has no prices
+- 2026-12-21, head f9bb51e9: a product row without its leverage is now refused, 36 of 36 hashes equal, 44 of 44 full-size futures roots load; the UVXY screen still runs without UVXY, so the hold stays. Full unit suite 3,422 passed, 0 failed, exit 0
+- 2026-12-21, head fc234d38: cleared. On the recorded path (scratch ledger, real lake) the UVXY screen is refused with no ledger row; none of the 25 committed signal specs is refused by the new check; 36 of 36 hashes equal. Full unit suite 3,424 passed, 0 failed, exit 0
+- Files: `docs/plans/2026-12-20_g187_independent_check.md` and its json. No trial, nothing recorded.
+- Status: COMPLETE (cleared on fc234d38; the merge waits for the owner's word)
+### 2026-12-20 — RF-TEAM G184: the tradable universe by version, version 2 for new specs (researcher session spare-4)
+- What: the universe the owner decided (DX144 and after, applied to new specs by DX159) is built as version 2, declared
+  by a spec as `universe_rules: 2` the way it declares `gate_rules`. The core pool is tradable without the local list and
+  without the 30-day hold (60 of its 106 ETFs carried it); ETFs long only, no leveraged ETF, nothing faster than daily;
+  VIXY, VIXM and VXX may be named in a spec; VIX and non-US government bond futures are open to research books.
+- Recorded results do not move: version 1 is the default, kept out of the hash and the file. All 36 committed spec hashes
+  are unchanged (32 recorded), and dry re-runs of all 36 on data to 2021-12-31 give the same output before and after
+  (nothing recorded, no return read).
+- New checks for a new spec, before a trial is spent: screen, condition, review and `lead prior`. Under version 2 a
+  review also refuses a short ETF and an intraday rebalance, which the config stated and no code checked.
+- After the check G187 (PR 369): an unknown rebalance word is refused; a condition on a signal that was never recorded
+  has that signal's instruments checked; the page now says that four of the 31 roots are micros without data of their
+  own, that VXX is a note, that a recorded spec cannot be recorded again (intended), and what changed in idea-card.
+- Changed the same day for DX163, before any merge (it replaces "no leveraged ETF" above and the five open choices):
+  every product is permitted, leveraged and inverse ones included. The config set holds the permission; the new
+  `config/universe/signed_off_products.yaml` holds what has signed-off data, and a spec needs both. A leveraged or
+  inverse product needs a `friction` entry (daily_reset, fee, financing, spread_bps) or the spec is refused. 27 CME
+  roots and 8 lake ETFs outside the core pool become usable; single stocks, crypto ETFs and other leveraged funds are
+  permitted with no data. ZQ and SDA stay signal inputs (DX40).
+- After the second check G187: a recorded screen or condition refuses, before the ledger write, when a traded instrument
+  has no prices (UVXY ran as a book of the other names before). Every product row states its leverage. The charter's
+  GL-18 says what the code now does.
+- Not wired: no engine charges the declared friction yet; the screen and the review cannot read VIX product prices or non-US bond contracts yet.
+- Files: `core/universe.py`, `alpha_research/factory/{config,universe,friction}.py`,
+  `config/universe/signed_off_products.yaml`, `factory_config.yaml` (`universe_rules` block
+  only), `signals/{spec,screen,condition}.py`, `review/{ledger,pipeline}.py`, `pool/registry.py`, `lead/prior.py`,
+  `strategies/manifest.py`, `tests/unit/test_g184_universe_rules.py`; owner's page `docs/plans/2026-12-20_tradable_universe_v2.md`
+- Status: [BLOCKED] on the owner's word for the PR
 ### 2026-12-21 — RF-TEAM G204: independent check of PR #366, the base book without tiers and the overlay lines (researcher session rf-team-g160-bond-state)
 - Lead goal G204, head 42b1f038. Recomputed with my own code from saved study results, saved run folders and the committed config. No backtest, look or trial, nothing simulated, no daily pysystemtrade data, no reserved window.
 - Reproduced to the page's rounding:
@@ -5764,5 +5820,5 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Backup of the replaced clean files and manifest: `data_lake/clean/fred/macro/global/native/_backup_before_g209_2026-12-21/` (with SHA256SUMS). Nothing deleted.
 - Verified: `verify_fred` ran (the manifest now holds the 12, so no KeyError). Its total status is FAIL only because two L6 golden rows are DGS10, not in this manifest; the 12 series' own checks have no FAIL (L4 12/12, 24/24 known release dates). Reported as such in the page, with a data-ledger note.
 - Report: `docs/data/history/2026-12-21_g211_fred_pit_reingest/validation_report.html` (compute.py, build_report.py, results.json beside it). Follow-ups for the lead (a separate goal, not here): verify_fred reads only the last manifest; the 15 OECD series have no registered lag.
-- Not signed off; PR #391 is not merged before the owner signs.
-- Status: COMPLETE (waits for the owner's sign-off)
+- Owner sign-off, 2026-12-21 12:06 SGT, typed in the lead session: "签收" (WARN, the 12 series only; no new use limit). Recorded in the data ledger by the lead's request (researcher session spare-1). PR #391 is merged by the lead, not by the researcher.
+- Status: COMPLETE
