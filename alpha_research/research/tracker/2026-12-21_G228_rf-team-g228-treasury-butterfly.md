@@ -1,0 +1,16 @@
+### 2026-12-21 — G228: IDEA-109 card and EDA plan: Treasury futures 2s5s10s butterfly, level- and slope-neutral (researcher session rf-team-g160-bond-state)
+- **What changed and why.** On the lead's assignment (G225 batch, after G227's plan), new card IDEA-109 from the G222 harvest candidate A-03 (FIRV book hypotheses MR-1 and PCA-2), and its EDA plan, committed before any data run (DX42).
+  - The trade: long ZF against ZT and ZN, weighted so its loadings on the futures' own first two principal components (level, slope) are zero, scaled to 5% volatility, faded against its trailing 252-session z-score.
+  - Family `rates_curve`, evidence `novel`, role `alpha`.
+  - Live: frozen. The CME chains end 2026-10-23, so the card says it cannot go live without a futures feed (DX150).
+- **Citations checked against the papers.**
+  - Duarte, Longstaff & Yu 2007: 2005 working paper read (abstract, introduction, section 3). The butterfly is on the swap curve, 0.4–0.6% a month at 10% volatility, Sharpe 0.52–0.76, **positively skewed**. This corrects the harvest note's assumed negative-skew tail.
+  - Vayanos & Vila 2021, Greenwood & Vayanos 2014, Hu, Pan & Wang 2013: abstracts as shown in search results.
+- **Disclosed in the plan.** The FIRV notebooks read the cash fly over 2024-02 to 2026-02, five months into the holdout. The lead decides whether the final run starts later.
+- **Counted looks: three declared, none run.**
+  - P7-1: daily CME slope at 5 sessions.
+  - P7-2: the weekly pysystemtrade sample 1993 to 2010-05 (within SL-001; `read_to` declared).
+  - P7-3: the fixed book's mean net of 1x costs.
+- **Episodes F1–F5 sized at the fixed 5% volatility**, against the 10% line and the 0.5%-a-year line.
+- Files: `knowledge/reports/IDEAS.md` (IDEA-109; back-links on IDEA-049/097/099), `knowledge/studies/2026-12-21_eda_treasury-butterfly/`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/harvest-premia/theme.yaml`.
+- Status: IN PROGRESS (plan committed; the EDA run waits for the lead's go)

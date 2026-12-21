@@ -8,4 +8,4 @@ researcher: bond-state
 opened: 2026-12-21
 status: open  # open | closed
 outcome: ""  # proposal | closed, set with the final deliverable
-cards: [IDEA-108]
+cards: [IDEA-108, IDEA-109]
