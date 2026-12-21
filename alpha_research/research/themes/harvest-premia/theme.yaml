@@ -1,0 +1,11 @@
+# 2026-12-21: created by Claude (researcher rf-team-g160-bond-state, goal G227; the lead's G225 batch from the
+# G222 idea harvest, on the owner's request of 2026-12-21 that well-argued ideas go to card, EDA and test, DX165).
+# The researcher adds each new card here in the card's PR (G228 adds the Treasury futures butterfly).
+# The final deliverables, close_memo.md (结题书) and share_report.md (研究过程分享报告), sit beside this file.
+# Check: python -m alpha_research.lead deliverable --theme harvest-premia --level final
+theme: harvest-premia
+researcher: bond-state
+opened: 2026-12-21
+status: open  # open | closed
+outcome: ""  # proposal | closed, set with the final deliverable
+cards: [IDEA-108, IDEA-109]
