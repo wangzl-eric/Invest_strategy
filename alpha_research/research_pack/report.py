@@ -271,6 +271,11 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
     ]
     out = spec_dir / "report.md"
     out.write_text("\n".join(lines))
+    from alpha_research.research_pack.home import (  # the card's one HTML report (G224, DX173)
+        mdhtml,
+    )
+
+    mdhtml.refresh(out)
     return out
 
 

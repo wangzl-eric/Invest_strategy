@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="source-sha256" content="e353b0b319decba038aefddd0be9f2c74469234ab32bbd3c383b8af4cdec7ca4">
+<title>EDA — IDEA-080 Treasury variance risk premium on OZB options</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#fff;
+color:var(--ink);line-height:1.6;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.note{background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:14px;
+color:var(--ink2);margin-bottom:24px}
+h1{font-size:28px;line-height:1.25;margin:0 0 12px}
+h2{font-size:22px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:18px;margin:24px 0 8px}h4{font-size:16px}
+a{color:var(--blue)}
+table{border-collapse:collapse;display:block;overflow-x:auto;margin:12px 0}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:var(--wash)}
+code{background:var(--wash);padding:1px 4px;border-radius:3px;font-size:.92em}
+pre{background:var(--wash);padding:12px;overflow-x:auto;border-radius:6px}pre code{background:none;padding:0}
+blockquote{border-left:3px solid var(--line);margin:12px 0;padding:2px 14px;color:var(--ink2)}
+img{max-width:100%;height:auto}
+.missing{color:#b42318}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/eda.md">knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<h1 id="eda--idea-080-treasury-variance-risk-premium-on-ozb-options">EDA — IDEA-080 Treasury variance risk premium on OZB options</h1>
+<p>*2026-12-08, researcher afml-etf-meta for the event-flows theme, plan goal G78, on the owner's ask
+&quot;还可以开一开期权的卡，看看有没有 IV carry trade&quot; (the equity side is IDEA-079, G76).</p>
+<ul>
+<li>Plan: <code>eda_plan.md</code>, committed and pushed before any data run, merged in #247.</li>
+<li>Data: the OZB chain was signed off by the owner on 2026-12-08 (&quot;签收&quot;, DATA-4, #245). The EDA
+follows the sign-off's exceptions.</li>
+<li>Code and outputs:<ul>
+<li><code>straddles.py</code> → <code>data/cycles.csv</code>: 183 expiry cycles, 2010-07 to 2025-09, with P&amp;L only for the
+138 training cycles;</li>
+<li><code>daily_vol.py</code> → <code>data/daily_vol.csv</code>: 3,840 sessions of ATM implied vol and trailing realised vol;</li>
+<li><code>checks.py</code> → <code>eda_results.json</code>; <code>run_panels.py</code> → <code>data/panels.json</code>;</li>
+<li><code>run_looks.py</code> → <code>p7_looks.json</code> and <code>data/p7_detail.json</code>; figures in <code>eda_assets/</code>.</li>
+</ul>
+</li>
+<li>Windows: descriptive rows read to 2025-09-30. The P&amp;L is read only by the power check (demeaned or
+shuffled), by the three looks and by the P8 row after P7-1, on cycles ending by 2021-12-31.*</li>
+</ul>
+<p><strong>The answer in one paragraph.</strong></p>
+<ul>
+<li><strong>The setup.</strong> On 30-year Treasury bond futures options from 2010-07 to 2021-12, we sold the
+one-month at-the-money straddle at every expiry and hedged its delta daily with the ZB future.</li>
+<li><strong>Before costs.</strong> It earned <strong>+5.4 bp of notional a cycle</strong> (<span class="math">\(t\)</span> 1.24). That is 2.6% of the
+premium sold: of the 222 bp collected each month, the bond's own moves took back all but about 5.</li>
+<li><strong>After costs.</strong> At 1/64 per option and per future, costs run about 7.9 bp a cycle, so the net
+is <strong>−2.3 bp a cycle</strong> (<span class="math">\(t\)</span> −0.51, <span class="math">\(p\)</span> 0.70, P7-1). At double costs it is −9.9 bp (<span class="math">\(t\)</span> −2.27).</li>
+<li><strong>Over time.</strong> In-sample (2010–2016) gross was +9.8 bp (<span class="math">\(t\)</span> 1.72); out-of-sample (2017–2021) it
+was −0.2 bp.</li>
+<li><strong>The tail.</strong> The two cycles through COVID (2020-01-27 to 03-20) lost <strong>317 bp gross</strong>, 58
+cycles of average gross carry.</li>
+<li><strong>Timing.</strong> The score, implied minus trailing realised vol, does not time it (P7-2 slope <span class="math">\(t\)</span>
+−0.49; P7-3 timed minus scaled always-on 0.0 bp, <span class="math">\(t\)</span> 0.00).</li>
+<li><strong>Against the equity book.</strong> The book's monthly P&amp;L correlates <strong>0.47</strong> with IDEA-079's hedged
+E-mini straddle, and both lost in 2011-08 and 2020-03, so it does not diversify the equity one.</li>
+<li><strong>Why.</strong> The trace itself is thin: implied vol stood above trailing realised vol at only 56% of
+scoring sessions, by 0.10 vol points on average (on about 10 points of vol).</li>
+</ul>
+<h2 id="1-economic-logic">1. Economic logic</h2>
+<ul>
+<li><strong>Who:</strong> holders of duration who must limit losses (banks and insurers with rate limits, asset
+managers, mortgage investors short convexity) buy Treasury options; dealers hold the other side.</li>
+<li><strong>Pressure:</strong> they buy protection whatever its price, so implied vol should sit above the vol the
+bond then realises. Which side they pay up for follows what they fear: calls when bonds hedge
+equities, puts when the two fall together.</li>
+<li><strong>Trace:</strong> implied above trailing realised vol; a standing open interest; a large share of variance
+on announcement days.</li>
+<li><strong>Returns:</strong> a short delta-hedged ATM straddle earns after costs (P7-1); more when the score is
+rich (P7-2, P7-3).</li>
+</ul>
+<p><em>Intuition for the P&amp;L.</em> A delta-hedged short straddle earns the gap between the variance it sold and
+the variance the bond delivers over the month. In 2010-07 to 2021-12, the premium sold was 222 bp of
+notional at the median. The hedged book kept 5.4 bp of it before costs: the bond realised almost
+exactly the vol that was sold.</p>
+<h2 id="2-implications-results">2. Implications: results</h2>
+<p>Table from <code>eda_results.json</code> (<code>python -m knowledge.shared.eda run</code>). Each check is described below.</p>
+<table>
+<thead>
+<tr>
+  <th>check</th>
+  <th>link</th>
+  <th>result</th>
+  <th>key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>options_open_interest</code></td>
+  <td>who</td>
+  <td><strong>holds</strong></td>
+  <td>options OI (two nearest expiries) a median 39% of ZB futures OI, above 5% in every year 2010–2025; 45% of it within ±3% of the forward</td>
+</tr>
+<tr>
+  <td><code>skew_by_correlation_regime</code></td>
+  <td>pressure</td>
+  <td>undecided</td>
+  <td>the 25-delta risk reversal (call IV − put IV) is above 0 at 45% of scoring sessions outside <code>stock_bond_corr_positive</code> and 17% inside; mean −0.06 vol pts outside, −0.53 inside</td>
+</tr>
+<tr>
+  <td><code>implied_above_trailing</code></td>
+  <td>trace</td>
+  <td>undecided</td>
+  <td><span class="math">\(s &gt; 0\)</span> at 56% of 182 scoring sessions, mean 0.10 vol pts, median 0.27; daily 62%, mean 0.33</td>
+</tr>
+<tr>
+  <td><code>announcement_variance_share</code></td>
+  <td>failure:announcement</td>
+  <td>undecided</td>
+  <td>FOMC, CPI and payroll days: 12.4% of sessions, 16.5% of variance (ratio 1.39); payroll days alone 1.84x a normal day, FOMC days 0.88x</td>
+</tr>
+<tr>
+  <td><code>p7_1_always_on</code></td>
+  <td>returns</td>
+  <td><strong>refuted</strong></td>
+  <td>−2.3 bp a cycle net 1x, <span class="math">\(t\)</span> −0.51, <span class="math">\(p\)</span> 0.70, n 138 (ledger 41)</td>
+</tr>
+<tr>
+  <td><code>p7_2_timing_slope</code></td>
+  <td>returns</td>
+  <td><strong>refuted</strong></td>
+  <td>slope &lt; 0, <span class="math">\(t\)</span> −0.49, <span class="math">\(p\)</span> 0.69, n 137 (ledger 42)</td>
+</tr>
+<tr>
+  <td><code>p7_3_timed_vs_always</code></td>
+  <td>returns</td>
+  <td><strong>refuted</strong></td>
+  <td>0.0 bp a cycle, <span class="math">\(t\)</span> 0.00, <span class="math">\(p\)</span> 0.50, n 126 (ledger 43)</td>
+</tr>
+<tr>
+  <td><code>score_shape_and_costs</code></td>
+  <td>returns</td>
+  <td>holds</td>
+  <td>1x costs a median 3.6% of the premium (2x 7.3%); <span class="math">\(s\)</span> ACF under 0.14 at every lag 1–12; the timed book sells 47% of cycles</td>
+</tr>
+<tr>
+  <td><code>power_at_prior</code></td>
+  <td>returns</td>
+  <td>holds</td>
+  <td>at the prior: P7-1 0.996, P7-2 0.45, P7-3's own 0.156; with nothing planted 0.056, 0.104, 0.062</td>
+</tr>
+<tr>
+  <td><code>flight_to_quality_vol</code></td>
+  <td>failure:rates_falling</td>
+  <td>undecided</td>
+  <td>the score before 2020-03-09 was at its 69th percentile, before 2023-03-10 at its 95th: the timed book sold into both</td>
+</tr>
+<tr>
+  <td><code>selloff_vol</code></td>
+  <td>failure:rates_rising</td>
+  <td>holds</td>
+  <td><span class="math">\(s\)</span> −0.16 inside <code>rates_rising</code>, +0.14 outside; 2022 daily mean −0.14, below 0 on 48% of sessions</td>
+</tr>
+<tr>
+  <td><code>hiking_cycle_vol</code></td>
+  <td>failure:hiking_cycle</td>
+  <td>undecided</td>
+  <td><span class="math">\(s\)</span> +0.29 inside (12 cycles), +0.09 outside</td>
+</tr>
+<tr>
+  <td><code>equity_stress_co_move</code></td>
+  <td>failure:vol_spike</td>
+  <td>holds</td>
+  <td>daily correlation of <span class="math">\(s\)</span> with the E-mini <code>vrp</code>: 0.64 inside <code>vol_spike</code>, 0.47 outside</td>
+</tr>
+<tr>
+  <td><code>correlation_regime_premium</code></td>
+  <td>failure:stock_bond_corr_positive</td>
+  <td>holds</td>
+  <td>entry implied vol 11.5 inside, 9.8 outside; realised 11.4 against 9.7; <span class="math">\(s\)</span> about the same</td>
+</tr>
+<tr>
+  <td><code>refinancing_wave_vol</code></td>
+  <td>failure:refinancing</td>
+  <td>holds (stand-in)</td>
+  <td>DGS10 &gt; 100 bp below its two-year high: realised vol 10.3 against 9.8 outside; cycle <span class="math">\(s\)</span> −0.11 against +0.20</td>
+</tr>
+</tbody>
+</table>
+<p>The rows in words:</p>
+<ul>
+<li><strong>Who: holds.</strong> About 340,000 OZB contracts are open in the two nearest expiries at the median
+scoring session, against about 870,000 ZB futures. A standing book of Treasury options exists.</li>
+<li><strong>Pressure: undecided.</strong> The skew is the other way round from the chain.<ul>
+<li>Puts are bid most of the time: the risk reversal is negative on 55% of sessions outside the
+regime.</li>
+<li>Puts are bid more when bonds and stocks move together (83% negative inside, mean −0.53 points).</li>
+<li>So holders fear a bond sell-off more than they pay for flight-to-quality upside. That fits the
+&quot;puts when the two fall together&quot; half of the chain, not the &quot;calls when bonds hedge&quot; half.</li>
+</ul>
+</li>
+<li><strong>Trace: undecided, close to refuted.</strong><ul>
+<li>Averaged over the scoring sessions, its options priced 10.1 vol points against 10.0 realised over
+the month before (medians 9.9 and 9.3).</li>
+<li>The spread is under a third of a vol point. On a 222 bp premium that is about 3% of what was
+sold, the same 2–3% the gross P&amp;L kept.</li>
+<li>Several years have it negative: 2015, 2019, 2020 and 2022.</li>
+</ul>
+</li>
+<li><strong>Announcement days: undecided.</strong> They carry more than their share of variance (16.5% of variance
+on 12.4% of sessions), but less than the 20–40% the plan expected.<ul>
+<li>Payroll days are the big ones (1.8x a normal day).</li>
+<li>FOMC days are quieter than an average day (0.88x).</li>
+<li>Per hold, announcement days carry a median 15% of the month's variance.</li>
+</ul>
+</li>
+</ul>
+<h2 id="3-standard-panels">3. Standard panels</h2>
+<p><strong>P1 signal and input audit</strong> (<code>data/panels.json</code>, P1).</p>
+<ul>
+<li><strong>Cycles and expiries.</strong><ul>
+<li>183 cycles, every one with a straddle; no cycle lost its underlying from ranks 0-1 or a leg at
+entry.</li>
+<li>The chain's expiries match CME's rule in 176 of 183 cycles. Six of the misses are holiday
+Fridays where the expiry moved to the Thursday (2010-12-23, 2011-04-21, 2015-12-24, 2016-03-24,
+2020-12-24, 2021-12-23).</li>
+<li>The seventh, 2020-06-26, is a ZB chain gap: the futures chain has no 2020-06-30 session, so the
+rule check reads the wrong last business day. That hold steps over the day.</li>
+</ul>
+</li>
+<li><strong>Missing values.</strong><ul>
+<li>2 leg-days carried their last settle.</li>
+<li>No settle below intrinsic in the selected legs; the zero OZBU5 C0110 on 2015-06-29 is not
+selected.</li>
+<li>No theoretical-only rows near the money in any read.</li>
+</ul>
+</li>
+<li><strong>Implied vol and strike.</strong><ul>
+<li>BAW failed on 38 leg-days in 7 cycles. All are late in a cycle with the leg deep in the money,
+where price ≈ intrinsic; the last vol is carried, and delta there is ±1 either way.</li>
+<li>Strike distance from the forward at entry: median 11 bp, max 40 bp (strikes are 1 point apart).</li>
+<li>In 46 of 183 cycles the strike ended more than 3% from the forward at exit, where the European
+delta of an American leg is least exact.</li>
+</ul>
+</li>
+<li><strong>Rate.</strong><ul>
+<li>The parity discount was used at entry in every cycle and on 99.6% of hold sessions.</li>
+<li>The implied rate sits a median 16 bp below DTB3 (mean −48 bp, 5th to 95th percentile about
+−170 to +60). This is American exercise and the 1/64 tick, as the verification notes said.</li>
+<li>The rate moves a one-month ATM price by about <span class="math">\(rT \approx 0.1\%\)</span> here.</li>
+</ul>
+</li>
+<li><strong>Score.</strong> <span class="math">\(s\)</span> has a median of 0.27 and a minimum of −20.6 (the cycle scored 2020-03-27, when
+trailing realised vol was 33.5 points against 12.9 implied). One cycle has no score.</li>
+</ul>
+<p><strong>P4 events, regimes and change over time.</strong></p>
+<ul>
+<li><strong>Event anchors</strong> (<code>knowledge/shared/eda/events.yaml</code>), verified against ZB's daily moves:<ul>
+<li>13 of 17 pass. Of the 4 that do not, 2015-08-11, 2018-02-05 and 2025-06-13 are equity or oil
+events where the bond moved under 2 sd. 2020-03-23 sits inside a 6.3 sd move but is not its
+local extreme.</li>
+<li>The training crash legs are the cycles entered 2011-07-25, 2013-04-29 / 05-28 / 06-24 and
+2020-01-27 / 02-24.</li>
+</ul>
+</li>
+<li><strong>By year.</strong> The premium sold was smallest in 2018–2019 (about 162 bp a cycle) and largest in 2022
+(306 bp). <span class="math">\(s\)</span> was negative in 2015, 2019, 2020 and 2022.</li>
+<li><strong>Regimes.</strong> Share of scoring sessions in each:<ul>
+<li><code>zero_rates</code> 49%;</li>
+<li><code>stock_bond_corr_positive</code> 19%;</li>
+<li><code>rates_rising</code> 13%;</li>
+<li><code>rates_falling</code> 11%;</li>
+<li><code>hiking_cycle</code> 7%;</li>
+<li><code>vol_spike</code> 5%.</li>
+</ul>
+</li>
+</ul>
+<p><strong>P8 redundancy.</strong></p>
+<ul>
+<li><strong>Score levels.</strong><ul>
+<li><span class="math">\(s\)</span> against the E-mini <code>vrp</code> (IDEA-079's score): correlation 0.53 (changes 0.52).</li>
+<li>Against VIX: −0.31.</li>
+<li>Against T10Y2Y (IDEA-045): 0.10.</li>
+<li>Against the 63-session change in T10YIE (IDEA-063): 0.20.</li>
+<li>Against the 63-session change in DGS10: 0.11.</li>
+<li>All five together explain <span class="math">\(R^2\)</span> 0.31.</li>
+</ul>
+</li>
+<li><strong>P&amp;L, after P7-1, training months only</strong> (<code>p7_detail.json</code>, <code>p8_after_p7_1</code>).<ul>
+<li>Net 1x P&amp;L against IDEA-079's net 1x P&amp;L over 138 paired months: Pearson 0.47, Spearman 0.22.
+Four months sit in both books' worst decile.</li>
+<li>Crash legs side by side (OZB / E-mini, bp of notional):<ul>
+<li>2011-08: −87 / −249;</li>
+<li>2013-06: −7 / −112;</li>
+<li>2020-03: −349 / −600.</li>
+</ul>
+</li>
+<li>The two sell vol together and lose together. An equal-bp blend earns +4.3 bp a month (Sharpe
+0.22, max drawdown −1,153 bp, skew −2.8).</li>
+</ul>
+</li>
+<li><strong>Auction weeks.</strong> A hold spends a mean 33% of its sessions in a week with a 10- or 30-year
+auction (IDEA-074), quartiles 26–43%.</li>
+</ul>
+<h2 id="4-failure-conditions">4. Failure conditions</h2>
+<ul>
+<li><strong>announcement</strong> (proxy: the calendar). Payroll days carry 1.8x normal variance and FOMC days
+0.9x. Implied vol has to price about 15% of a month's variance in two or three days. Not enough
+to make the straddle a loser by itself.</li>
+<li><strong>rates_falling</strong> (flight to quality). A trailing-vol score cannot see the jump:<ul>
+<li>before 2020-03-09 the score was at its 69th percentile and the timed book sold;</li>
+<li>before 2011-08-08, 50th percentile;</li>
+<li>before 2023-03-10 (outside training, vol only), 95th.</li>
+<li>After each, realised vol rose to 19, 34 and 18 points.</li>
+</ul>
+</li>
+<li><strong>rates_rising.</strong> <span class="math">\(s\)</span> is lower inside (−0.16 against +0.14). Through 2022 the daily mean was −0.14,
+below 0 on 48% of sessions. The condition holds: in a sell-off the premium is not there.</li>
+<li><strong>hiking_cycle.</strong> Only 12 cycles inside; <span class="math">\(s\)</span> +0.29 inside against +0.09 outside. Not a failure
+in this sample.</li>
+<li><strong>vol_spike.</strong> The bond score co-moves with the equity score more in a spike (0.64 against
+0.47), and the P&amp;Ls lose together (P8). The diversification fails when it is needed.</li>
+<li><strong>stock_bond_corr_positive.</strong> Implied and realised vol are both higher inside, by about 1.8
+points, and <span class="math">\(s\)</span> is unchanged. Options are dearer there, but not rich.</li>
+<li><strong>refinancing</strong> (stand-in, DGS10 &gt; 100 bp below its two-year high; no MBS index is held).
+Realised vol is 0.5 points higher inside and the cycle score lower. Weak support, labelled a
+stand-in.</li>
+</ul>
+<h2 id="5-spec-choices">5. Spec choices</h2>
+<ul>
+<li><strong>Library change.</strong> OZB is now in <code>alpha_research/quant_data/options/parents.yaml</code>: American, on
+ZB, with a test.<ul>
+<li>The ES IV feature build now reads only ES parents (<code>parents_on(&quot;ES&quot;)</code>). Before this, OZB rows
+in the lake would have stopped that build on an unknown parent, or entered ES smiles.</li>
+<li><code>prepare_options</code> times expiry from each parent's own futures close (ZB 14:00 CT against ES
+15:00 CT); ES rows are unchanged.</li>
+</ul>
+</li>
+<li><strong>Discount factor.</strong> <code>surface.parity_forwards</code> fits European rows only and returns the forward,
+not the discount. So <code>straddles.py</code> fits the same regression (<span class="math">\(C-P\)</span> on <span class="math">\(K\)</span>, slope <span class="math">\(-D\)</span>) on the
+OZB expiry within 5% of the forward, with at least 5 pairs. A rate outside −1% to 10% falls back
+to DTB3. This is the plan's rate, implemented in the study.</li>
+<li><strong>Conflicts.</strong> The sign-off's 9 settle conflicts keep the lake's resolved value: <code>prepare_options</code>
+would have dropped conflict rows, so the flag is cleared for OZB.</li>
+<li><strong>Open interest.</strong> It publishes a day after the settle, so <code>options_open_interest</code> reads OI
+anchored on itself (<code>pit_anchor=&quot;open_interest&quot;</code>). It is a description, not a signal.</li>
+<li><strong>One P&amp;L value seen early.</strong> While checking the plumbing on the first cycles, one training
+cycle's P&amp;L printed: the hold 2010-09-27 to 10-21, gross +98 bp. It was the first cycle checked,
+before any look. It changed no definition, and the looks were run as declared.</li>
+</ul>
+<h2 id="6-prior-and-power">6. Prior and power</h2>
+<ul>
+<li><strong>The prior.</strong> The always-on book earns 10% of the entry premium a cycle net of 1x costs: about
+22 bp on the 222 bp median premium. Timing has a correlation of 0.10.</li>
+<li><strong>Power at the prior</strong> (500 draws, seed 20261208+80; real cycles, demeaned or shuffled):</li>
+</ul>
+<table>
+<thead>
+<tr>
+  <th>part</th>
+  <th>nothing planted</th>
+  <th>prior</th>
+  <th>high end</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>(a) P7-1, mean</td>
+  <td>0.056</td>
+  <td><strong>0.996</strong> (10% of premium)</td>
+  <td>1.000 (20%)</td>
+</tr>
+<tr>
+  <td>(b) P7-2, slope</td>
+  <td>0.104</td>
+  <td><strong>0.45</strong> (ρ 0.10)</td>
+  <td>0.952 (ρ 0.25)</td>
+</tr>
+<tr>
+  <td>(c) P7-3, timed minus scaled</td>
+  <td>0.062</td>
+  <td>0.156 (ρ 0.10)</td>
+  <td>0.476 (ρ 0.25)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The rule.</strong><ul>
+<li>P7-1 runs on part (a): 0.996 ≥ 0.20.</li>
+<li>P7-2 and P7-3 run on part (b), as the plan fixed: 0.45 ≥ 0.20.</li>
+<li>Two readings matter here:<ul>
+<li>P7-3's own detection is only 0.156, so a null P7-3 says little by itself.</li>
+<li>P7-2's test passes 10.4% of the time with nothing planted, against a nominal 5%; a <span class="math">\(p\)</span> near
+0.05 would have needed that discount.</li>
+</ul>
+</li>
+<li>Neither matters for the result: all three statistics came out at or below 0.</li>
+</ul>
+</li>
+<li><em>Intuition:</em> a +22 bp mean on cycles with a 52 bp standard deviation gives a <span class="math">\(t\)</span> of about 5 over
+138 cycles, so P7-1 could not miss the prior. A correlation of 0.10 gives a <span class="math">\(t\)</span> of about 1.2, so
+the timing looks see it less than half the time.</li>
+</ul>
+<h2 id="7-predictive-looks">7. Predictive looks</h2>
+<p>Predictive looks: 3</p>
+<p>All three declared looks were run once, on cycles ending 2010-07 to 2021-12. Each is one ledger row
+in family <code>carry</code>, evidence <code>novel</code>:</p>
+<table>
+<thead>
+<tr>
+  <th>look</th>
+  <th>statistic</th>
+  <th><span class="math">\(t\)</span> (NW, lag 1)</th>
+  <th>one-sided <span class="math">\(p\)</span></th>
+  <th>n</th>
+  <th>ledger</th>
+  <th>BH-adjusted <span class="math">\(p\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>P7-1 always-on, net 1x</td>
+  <td>mean −2.25 bp a cycle</td>
+  <td>−0.51</td>
+  <td>0.70</td>
+  <td>138</td>
+  <td>41</td>
+  <td>0.93</td>
+</tr>
+<tr>
+  <td>P7-2 slope of <span class="math">\(\Pi\)</span> on <span class="math">\(s\)</span></td>
+  <td>slope −0.90 bp per vol point</td>
+  <td>−0.49</td>
+  <td>0.69</td>
+  <td>137</td>
+  <td>42</td>
+  <td>0.93</td>
+</tr>
+<tr>
+  <td>P7-3 timed − 0.47 × always-on</td>
+  <td>−0.002 bp a cycle</td>
+  <td>−0.00</td>
+  <td>0.50</td>
+  <td>126</td>
+  <td>43</td>
+  <td>0.93</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gross, 1x and 2x, the halves and the tail</strong> (<code>data/p7_detail.json</code>, bp of notional a cycle):</p>
+<table>
+<thead>
+<tr>
+  <th>book</th>
+  <th>n</th>
+  <th>mean</th>
+  <th><span class="math">\(t\)</span></th>
+  <th>Sharpe (ann.)</th>
+  <th>max drawdown</th>
+  <th>Calmar</th>
+  <th>skew</th>
+  <th>worst cycle</th>
+  <th>hit rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>always-on, gross</td>
+  <td>138</td>
+  <td>+5.4</td>
+  <td>1.24</td>
+  <td>0.36</td>
+  <td>−664</td>
+  <td>0.10</td>
+  <td>−2.2</td>
+  <td>−342 (2020-02-24 entry)</td>
+  <td>57%</td>
+</tr>
+<tr>
+  <td>always-on, net 1x</td>
+  <td>138</td>
+  <td>−2.3</td>
+  <td>−0.51</td>
+  <td>−0.15</td>
+  <td>−1,142</td>
+  <td>−0.02</td>
+  <td>−2.2</td>
+  <td>−349</td>
+  <td>50%</td>
+</tr>
+<tr>
+  <td>always-on, net 2x</td>
+  <td>138</td>
+  <td>−9.9</td>
+  <td>−2.27</td>
+  <td>−0.66</td>
+  <td>−1,785</td>
+  <td>−0.07</td>
+  <td>−2.2</td>
+  <td>−356</td>
+  <td>41%</td>
+</tr>
+<tr>
+  <td>timed, net 1x</td>
+  <td>126</td>
+  <td>−1.9</td>
+  <td>−0.53</td>
+  <td>−0.16</td>
+  <td>−783</td>
+  <td>−0.03</td>
+  <td>−4.8</td>
+  <td>−349</td>
+  <td>22%</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+  <th>half (always-on)</th>
+  <th>gross mean (<span class="math">\(t\)</span>)</th>
+  <th>net 1x mean (<span class="math">\(t\)</span>)</th>
+  <th>net 1x Sharpe</th>
+  <th>net 1x skew</th>
+  <th>net 1x max drawdown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>in-sample 2010-07 to 2016-12, 78 cycles</td>
+  <td>+9.8 (1.72)</td>
+  <td>+1.9 (0.33)</td>
+  <td>0.13</td>
+  <td>−0.1</td>
+  <td>−444</td>
+</tr>
+<tr>
+  <td>out-of-sample 2017 to 2021, 60 cycles</td>
+  <td>−0.2 (−0.04)</td>
+  <td>−7.6 (−1.14)</td>
+  <td>−0.46</td>
+  <td>−3.7</td>
+  <td>−874</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Crash legs</strong> (net 1x, sum over the cycles whose hold touches each window, and in cycles of
+average gross carry):<ul>
+<li>US downgrade, entry 2011-07-25: −87 bp; gross −80 bp, 15 cycles of gross carry.</li>
+<li>Taper tantrum, three cycles: −14 bp; gross +12. The 2013 sell-off was priced: entry implied
+vol rose 7.8 → 10.4 → 11.8 while trailing realised rose 7.3 → 9.4 → 10.2.</li>
+<li>COVID, entries 2020-01-27 and 02-24: −332 bp; gross −317 bp, 58 cycles of gross carry. The
+worst single day lost 259 bp.</li>
+</ul>
+</li>
+<li><strong>Beta control</strong> (the plan's). The correlation of <span class="math">\(\Pi\)</span> with ZB's own return over the hold is
+−0.16: the hedge works, and the book is not a disguised bond position. Post hoc: regressing <span class="math">\(\Pi\)</span>
+on that return leaves an intercept of +5.9 bp gross (<span class="math">\(t\)</span> 1.38) and −1.8 bp net 1x (<span class="math">\(t\)</span> −0.42).</li>
+<li><strong>Timing in the halves.</strong> <span class="math">\(s\)</span> against <span class="math">\(\Pi\)</span> has correlation +0.08 in-sample and −0.13
+out-of-sample. By quintile of <span class="math">\(s\)</span>, net 1x: +3.3, +3.4, −12.6, −18.0, +10.6 bp. There is no
+monotone pattern; the fourth quintile holds COVID.</li>
+</ul>
+<p><em>Intuition:</em> the book collects about 2.6% of the premium before costs and pays about 3.6% in costs.
+One month in 2020 erased five years of the gross edge.</p>
+<h2 id="8-conclusion">8. Conclusion</h2>
+<p>Recommendation: close
+Reason: The delta-hedged one-month ATM OZB straddle kept +5.4 bp of notional a cycle before costs over 2010–2021 (<span class="math">\(t\)</span> 1.24), all of it before 2017, and −2.3 bp net of 1x costs (<span class="math">\(t\)</span> −0.51); one COVID cycle pair took 58 cycles of gross carry, and the timing score is refuted (P7-2 <span class="math">\(t\)</span> −0.49, P7-3 0.0). Its monthly P&amp;L correlates 0.47 with the E-mini version (IDEA-079) and loses in the same crashes, so it neither earns nor diversifies.
+Concluded: 2026-12-08
+Lead decision: close (lead, 2026-12-08)</p>
+<p>The researcher writes the first three lines: exactly one recommendation, a reason in one or two
+sentences, and the date. The research lead writes the decision at the next shift (DX54), as
+<code>Lead decision: &lt;one of the four&gt; (lead, YYYY-MM-DD)</code>.</p>
+<p><strong>Close memo.</strong> The owner asked whether there is an IV carry trade in the option chains we hold.
+After the E-mini (IDEA-079), the 30-year bond gives the same answer more plainly: at the money,
+Treasury implied vol is a fair forecast of the vol that follows.</p>
+<ul>
+<li>Averaged over 2010–2025 it priced 10.1 points against 10.0 realised over the month before.</li>
+<li>The hedged short straddle kept 2.6% of the premium before costs and lost money after them.</li>
+</ul>
+<p>What the chain does show:</p>
+<ul>
+<li>A large standing book of Treasury options: options OI about 40% of futures OI.</li>
+<li>A put bid that is strongest when bonds and stocks move together. The premium, if there is one,
+sits in the downside wing, not at the strike this card sells.</li>
+<li>Payroll days as the bond's real event risk.</li>
+</ul>
+<p>What would reopen it:</p>
+<ul>
+<li><strong>The put wing.</strong> A delta-hedged short 25-delta OZB put, or a put spread, sells the side the
+holders pay up for. That is a new card in <code>carry</code>, with its own tail read: 2022 and 2023-03 are
+the test, both outside training.</li>
+<li><strong>Relative value.</strong> ZB implied against ES implied vol, where the two scores correlate 0.53
+(P8): a spread card, not a carry card.</li>
+</ul>
+<p>A screen of either still needs an options P&amp;L model in the native engine. The tradable form is
+TLT options, which the lake does not hold. This EDA's <code>straddles.py</code> is the research version:
+settle to settle, delta at the settle, ticks for costs.</p>
+
+</main>
+</body>
+</html>

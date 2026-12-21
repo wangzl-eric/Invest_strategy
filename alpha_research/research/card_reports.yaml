@@ -1,0 +1,5 @@
+# One report per card (G224, owner decision DX173). A card shows its newest owner HTML page. When a card's own folder holds
+# two different pages and no index.html, nobody has chosen: name the one here (`card: path`), or `home check --reports`
+# fails. A version pair (<name>.zh.html and <name>.en.html) is one page, and needs no line here.
+IDEA-095: knowledge/studies/2026-12-15_eda_best-book/best_book.html # the EDA's page; holdout.html is the one-time run of the final test
+IDEA-105: knowledge/studies/2026-12-19_eda_commodity-trend-carry/commodity.html # the EDA's page; less_exposure.html is the G178 follow-up on exposure

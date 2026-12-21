@@ -17,6 +17,7 @@ The checks (rules in ``checks.py``):
     5   ``research_pack check --all`` passes
     6   the main checkout is not behind origin/main
     7   the research tracker: frozen history unchanged, entry files well formed, no open PR edits the history
+    8   every card with a concluded EDA or a recorded test has its one HTML report, every card a Chinese line (G224)
 
 Exit code: 0 green · 1 at least one check failed · 2 nothing failed but a check could not run.
 
@@ -91,6 +92,7 @@ def run_audit(
     todo["7"] = lambda: checks.check_tracker(
         sources.read_tracker_problems(), *read_prs()
     )
+    todo["8"] = lambda: checks.check_reports(sources.read_report_problems())
     return [_safely(check_id, todo[check_id]) for check_id in TITLES]
 
 

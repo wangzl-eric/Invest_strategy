@@ -259,6 +259,11 @@ def sync(notebook: Path) -> Dict[str, Any]:
     block = addendum(nb, pack.spec_dir)
     if report.exists():
         report.write_text(with_addendum(report.read_text(), block))
+        from alpha_research.research_pack.home import (  # the card's one HTML report (G224, DX173)
+            mdhtml,
+        )
+
+        mdhtml.refresh(report)
     state = {
         **read_state(pack.store),
         "notebook": str(notebook.resolve().relative_to(repo_root())),

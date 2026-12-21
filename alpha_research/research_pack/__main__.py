@@ -96,6 +96,11 @@ def main(argv=None) -> int:
         help="RESEARCH_INDEX.md + the local research browser (every test, every stage)",
     )
     ix.add_argument("--no-browser", action="store_true", help="only the markdown index")
+    ix.add_argument(
+        "--browser-only",
+        action="store_true",
+        help="only the research browser, under the shared data folder (git-ignored): writes no tracked file (G224)",
+    )
     so = sub.add_parser("signoff", help="owner accepts a held re-run (verdict flip)")
     so.add_argument("spec")
     so.add_argument("--version", type=int, required=True)
@@ -110,7 +115,13 @@ def main(argv=None) -> int:
     if args.cmd == "index":
         from alpha_research.research_pack.index import build_index
 
-        print(json.dumps(build_index(browser=not args.no_browser)))
+        if args.no_browser and args.browser_only:
+            ap.error("--no-browser and --browser-only exclude each other")
+        print(
+            json.dumps(
+                build_index(browser=not args.no_browser, markdown=not args.browser_only)
+            )
+        )
         return 0
     if args.cmd == "sync":
         from alpha_research.research_pack.sync import sync

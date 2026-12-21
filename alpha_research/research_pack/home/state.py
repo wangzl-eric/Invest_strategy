@@ -9,7 +9,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import yaml
 
@@ -21,12 +21,14 @@ from alpha_research.research_pack.home import (
     github,
     pipeline,
     records,
+    reports,
     threads,
 )
 from alpha_research.research_pack.home.gitsrc import SGT, Commit, GitSource
 
 CARD_REASONS_ZH = "alpha_research/research/card_reasons_zh.yaml"
 OURS = (charter.ZH, charter.CARDS_ZH, CARD_REASONS_ZH)
+READ_ALSO = (reports.OVERRIDES,)  # in the repo, read as it stands
 PACKAGE_ROOT = Path(__file__).resolve().parents[3]
 QUEUE_OLD = timedelta(hours=24)
 WEEKS = 6
@@ -85,6 +87,9 @@ class View:
     covers: Dict[str, Any] = field(
         default_factory=dict
     )  # card -> curves.Cover of its recorded run (G213)
+    picks: Dict[str, reports.Pick] = field(
+        default_factory=dict
+    )  # card -> its one report (G224)
     covers_problem: str = ""  # '' or why the saved runs could not be read
 
     def bucket(self, name: str) -> List[pipeline.Row]:
@@ -109,18 +114,24 @@ class Home:
         db: Path,
         ref: str = "origin/main",
         data: Optional[Path] = None,
+        reports_dir: Optional[Path] = None,
     ):
         self.src, self.db = GitSource(repo, ref), db
+        self.reports_dir = reports_dir  # the owner's reports folder: copies of pages, a card's report when no committed page exists (G224)
         self.data = data  # data/ of the main checkout: the saved runs the strategy cards' covers are read from (G213)
         self._reader = curves.Reader(data) if data else None
         self._covers: Tuple[Any, Dict[str, Any], str] = (None, {}, "")
         self.fetch_error = ""
+        self.browser: Optional[
+            Callable[[], Any]
+        ] = None  # the research browser's build status (browser.Status), set by the server
         self._lock = threading.Lock()
         self._repo: Optional[Repo] = None
         self._records: Tuple[Any, Tuple[List[Dict], List[Dict]]] = (None, ([], []))
         self._changes: Tuple[str, Dict] = ("", {})
         self._github: Tuple[List[Dict], str, Optional[datetime]] = ([], "还没读过", None)
         self._rows: Tuple[Any, List[pipeline.Row]] = (None, [])
+        self._pick_cache: Tuple[Any, Dict[str, reports.Pick]] = (None, {})
 
     # ------------------------------------------------------------------ sources
     def repo(self) -> Repo:
@@ -134,6 +145,7 @@ class Home:
             *threads.tracker_paths(paths),
             threads.MODELS,
             *OURS,
+            *READ_ALSO,
         ]
         files = self.src.texts(sha, want)
         borrowed = []
@@ -280,9 +292,23 @@ class Home:
             card_runs=runs,
             themes=_themes(f, rows),
         )
+        out.picks = self._picks(repo, rows)
         out.covers, out.covers_problem = self._cover_runs(repo, pool, rows)
         out.sources = self._sources(out, db_problem)
         return out
+
+    def _picks(self, repo: Repo, rows: List[pipeline.Row]) -> Dict[str, reports.Pick]:
+        """Each card's one report: its newest owner HTML page. Cached while main and the reports folder stay as they are."""
+        names = reports.names_in(self.reports_dir) if self.reports_dir else []
+        key = (repo.sha, tuple(names))
+        if self._pick_cache[0] != key:
+            moved = pipeline.moved_dates(repo.history)
+            have = [r.id for r in rows if r.edas or r.specs or r.trials]
+            self._pick_cache = (
+                key,
+                reports.picks(repo.paths, repo.files, have, names, moved),
+            )
+        return self._pick_cache[1]
 
     def _cover_runs(
         self, repo: Repo, pool: List[Dict], rows: List[pipeline.Row]
@@ -377,6 +403,22 @@ class Home:
                 v.covers_problem,
             ),
         ]
+        b = self.browser() if self.browser else None
+        if b is not None:
+            built = (
+                f"{b.tests} 个试验页，建了 {b.seconds:.0f} 秒（commit {b.sha[:8]}）"
+                if b.built_at
+                else "还没建过"
+            )
+            out.append(
+                Source(
+                    "研究浏览器的试验页（只读保存的结果，不回测）",
+                    b.built_at or v.now,
+                    built,
+                    "main 变了才重建",
+                    ("上次重建失败，旧页面还在：" + b.problem) if b.problem else "",
+                )
+            )
         return out
 
     # ------------------------------------------------------------------ one thread
@@ -435,7 +477,6 @@ class Home:
             ),
             "family": [by_id[c] for c in family.get(card, [])],
             "decisions": threads.decisions(row, texts),
-            "pages": threads.pages(row, repo.paths),
             "models": [m for m in models if m.get("card") == card],
         }
 

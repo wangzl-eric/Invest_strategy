@@ -28,7 +28,9 @@ make home          # only the server: home page and browser
 ```
 
 `http://localhost:8765/` is the owner's home page, read live ([guide](research_home_page.md)); the research browser keeps
-its address, `/research_browser/index.html`. (By hand: `python -m alpha_research.research_pack index`,
+its address, `/research_browser/index.html`. `python -m alpha_research.research_pack index --browser-only` rebuilds only the browser (git-ignored, no tracked file); the
+server does it itself when `origin/main` moves. A card's one HTML report, and how `build` / `sync` make the page of
+`report.md` (G224), are in the [home page guide](research_home_page.md#one-report-per-card-g224-owner-decision-dx173). (By hand: `python -m alpha_research.research_pack index`,
 `python -m alpha_research.research_pack home serve`, `make lab`.) The same links sit at the top of the Notion Project Hub (*快捷入口 · Quick links*).
 
 **Charts are interactive** (plotly) in the notebooks and in the browser: zoom, hover for values,
