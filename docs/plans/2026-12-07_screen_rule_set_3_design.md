@@ -65,7 +65,7 @@ Trading to the band's edge never closes a position when the target goes to 0.
 | Battery output (set 3 only) | `signal_eval.json`: `cost_bps_one_way` per ETF, `cost_model` (table, sha256, order size, missing ETFs, number on the floor), `no_trade_band`, `cost_stress`, `turnover.annual_turnover_banded` |
 | Reports | `verdict.md` and the research pack's `report.md` (`signals/report.py: rule_set_3_cost_lines`) |
 | Raw-Sharpe line | `signals/paper_table.py: screen_raw_sharpe(..., rules=)` |
-| Power table | `docs/calibration/UP-29_rule_set_3_screen_power.md`, read by `lead prior` for a set-3 spec |
+| Power table | `docs/calibration/UP-29_rule_set_3_screen_power.md`, read by `lead prior` for a set-3 spec until DX165 (2026-12-21); now only a record |
 | Candidate block | `docs/calibration/UP-29_candidate_rule_set_3.yaml` (the config PR enters the same values) |
 
 ## The cost table

@@ -96,7 +96,12 @@ def cleared(spec, spec_path=None, *, hold=None):
         {
             "item": item,
             "result": "hold" if item in (hold or ()) else "ok",
-            "detail": f"test fixture: {item}",
+            "detail": f"test fixture: {item}"
+            + (
+                ". Economically supported: yes, a known payer"
+                if item == "economic_case"
+                else ""
+            ),
         }
         for item in CHECKLIST
     ]

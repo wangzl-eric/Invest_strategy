@@ -1,0 +1,665 @@
+{
+ "ledger": {
+  "1": [
+   "tsmom_12_1_track_a",
+   "f2314dd5bfc83419a93918d2b798442b0da78aba8a266af8808cf061cda79808",
+   "FAIL",
+   0.06037604234594899
+  ],
+  "10": [
+   "duration_carry_ts_idea049",
+   "ac9aa96981dab5374c3a67ad9c0dee461e8b5948a4e295c2b206e601d1f120b9",
+   "PASS",
+   0.004179118551663682
+  ],
+  "11": [
+   "duration_carry_xs_idea049",
+   "7b57ae7e7e19861ee4b3e5449f1474b07f44716004121e2dd8c6daf020c6a1c8",
+   "FAIL",
+   0.9608125441749406
+  ],
+  "12": [
+   "policy_path_zq_idea050",
+   "5baf309c29990858af7eb1c999df17230802dc2b5add47696a32d00eaafc7702",
+   "FAIL",
+   0.2817318243689896
+  ],
+  "13": [
+   "rebalance_flow_6040_idea006",
+   "aabd065043f8be0f9157ac798a98975343f9181f47692ee5d0696ceee9333b00",
+   "FAIL",
+   0.08241954363582382
+  ],
+  "14": [
+   "bab_equity_xs_idea008",
+   "156a510dfa6a6ae9217d9e92d0b7de3acde7f57a7d779dae592c14054df4f123",
+   "FAIL",
+   0.7833748455650011
+  ],
+  "15": [
+   "issuance_mix_xs_idea005",
+   "992ae1dec90797b007c3b0a141bd00c8c82e86ac55e912e7a3a593c17512f5ce",
+   "FAIL",
+   0.9340595597721998
+  ],
+  "16": [
+   "cond_thresh_disp_gate_track_a_rp",
+   "2e0d5034075178695af8ba12724f60740cb41c1ba8793b9bd48298aa5155b31b",
+   "FAIL",
+   0.5170811580904514
+  ],
+  "17": [
+   "trend_saturation_track_a_idea040",
+   "7287dfd452795f05a7ddddfc22d4364db0551cad63eb47beab3da169682be577",
+   "FAIL",
+   0.9487032316805342
+  ],
+  "18": [
+   "reserve_drain_idea016",
+   "260533001efe6dbd63523c532a18535f401bf3eb09230d829c5100c6aaaf6ee9",
+   "FAIL",
+   0.010835613354841081
+  ],
+  "19": [
+   "cond_vol_blend_track_a_rp",
+   "1615ca1adcc4225c6f292f2c909ac34afd987075391acc6c2a2ffe6002781cc6",
+   "FAIL",
+   0.9496597967969108
+  ],
+  "2": [
+   "ewmac_multi_track_a",
+   "95a8b25d070c3f332da9060b8806984bc5edb2b6e2d824defa267030b750ec03",
+   "FAIL",
+   0.01637807650146834
+  ],
+  "20": [
+   "dollar_trend_idea051",
+   "7c5b5f792e13ec82202127a1b6ae65772372ab9bd9c5ad6ed912fb952af65538",
+   "FAIL",
+   0.7388569860047618
+  ],
+  "21": [
+   "vol_spike_idea052",
+   "c99db7a6f16b2eaf9bf06b6e43241791f1fab3f1b77d4f2524d861ea76dd0ecf",
+   "FAIL",
+   0.11164402891158842
+  ],
+  "22": [
+   "commodity_carry_xs_idea053",
+   "b2237c6708d3087125c4f5b6361d98258044bd0217f21b6cf011a583e532c658",
+   "FAIL",
+   0.4612069577016577
+  ],
+  "23": [
+   "oil_shock_idea054",
+   "667a0b7472e2cc27436d34a362a793eb627d42910f5e938d7e8a8a551c8d6055",
+   "FAIL",
+   0.22855274755271687
+  ],
+  "24": [
+   "credit_equity_wedge_idea017",
+   "6b4613fc07285a7efd87bd87480f2b3f8e07db98e2d7e82f332ef61209dfcdef",
+   "FAIL",
+   0.9452701566880866
+  ],
+  "25": [
+   "oil_beta_diffusion_idea055",
+   "689f35810c6c2fb3c5dc6828034ffa80d875de0deb385d23f6556af99d6533f4",
+   "FAIL",
+   0.7370175435124392
+  ],
+  "26": [
+   "seasonality_xs_idea056",
+   "9a7add103cfe63b0f24312fc63b598b709bc8cc09e5c6a15389965a369c6a638",
+   "FAIL",
+   0.19777658426707695
+  ],
+  "27": [
+   "lt_reversal_country_idea062",
+   "f656fc18204e94fb829dcc5b3dda9b6ebe01c39f814464ba593fab6a73ed4658",
+   "FAIL",
+   0.9991320072673961
+  ],
+  "28": [
+   "eda:IDEA-064:P7-1",
+   "dc7a730d38149ebf9c95536709a1823111a3a55de2396f69283cd1e0453e70ec",
+   "EDA_LOOK",
+   0.10932414939928096
+  ],
+  "29": [
+   "eda:IDEA-064:P7-2",
+   "39e49805fb6383639d7898755482ff03f4cca0fe93ee5f920c9383cb6921262f",
+   "EDA_LOOK",
+   0.40549671408829413
+  ],
+  "3": [
+   "breakout_multi_track_a",
+   "8ac04a8d79cb1b1e2ede63ffcfa54b605f2fdeb5101130388f5a6cb38596145d",
+   "FAIL",
+   0.005869533188077398
+  ],
+  "30": [
+   "eda:IDEA-066:P7-1",
+   "3910d989647054ac6d2a078cd1b0fc4daa5f92e6a1f04461368f643abd4c0025",
+   "EDA_LOOK",
+   0.9840372344738806
+  ],
+  "31": [
+   "eda:IDEA-066:P7-2",
+   "c3e65d3628391f8c62a45a28510750a09d5967c107b85027233dfb975333f474",
+   "EDA_LOOK",
+   0.01177457657876016
+  ],
+  "32": [
+   "eda:IDEA-074:P7-1",
+   "8bbbaa343d982b73a882370dbe98745506e4d2a07e5af86dffa8aa65e2ddcee9",
+   "EDA_LOOK",
+   9.45375300634587e-12
+  ],
+  "33": [
+   "eda:IDEA-074:P7-2",
+   "903e2af3151aa3f6bcb47dcbada143331adc3bf4da1cc8c74a799120c7cd289c",
+   "EDA_LOOK",
+   4.1951415040043406e-10
+  ],
+  "34": [
+   "eda:IDEA-074:P7-3",
+   "61c778ab8ae526616e0bf3338c7dd0366306960dfdd34dc19801e66ef6f37498",
+   "EDA_LOOK",
+   0.005038311181235428
+  ],
+  "35": [
+   "eda:IDEA-075:P7-1",
+   "b75d7d2cb40ed903a50ba24ab83be7d409b455cebaac78fa4974e53f49dd1dc2",
+   "EDA_LOOK",
+   0.009150793100994925
+  ],
+  "36": [
+   "eda:IDEA-075:P7-2",
+   "61ce5063df49e8d187cf56216d15b674cc9c7370b0f0f9959d42b150a298dcbd",
+   "EDA_LOOK",
+   0.0020889576940687662
+  ],
+  "37": [
+   "eda:IDEA-075:P7-3",
+   "67a83fe5c3febcf9da56f00397e1d4ad496b34f22060014b465db7319be6a08d",
+   "EDA_LOOK",
+   0.03059545550071174
+  ],
+  "38": [
+   "eda:IDEA-079:P7-1",
+   "f33ab11a4699c74920f907329ce6f15c9bf16e528536d78a06a32d3ebc94ec9f",
+   "EDA_LOOK",
+   0.12549805645485754
+  ],
+  "39": [
+   "eda:IDEA-079:P7-2",
+   "05860c5d1abe2195ff899d48f3ae21ea9e39c48bb4afd0644b79e1e6c2c91072",
+   "EDA_LOOK",
+   0.9021007889222521
+  ],
+  "4": [
+   "cond_trend_gate_equity_rp",
+   "1466c375f901c50297fb15e8958aa84ff4e18843d6cbbc9e06d188da209bf1e6",
+   "PASS",
+   0.00898994982083989
+  ],
+  "40": [
+   "eda:IDEA-079:P7-3",
+   "6e958d197e849e34cdc15312342549a4fb3c4498e18a229e8fd30b4460f66e07",
+   "EDA_LOOK",
+   0.9264028067415176
+  ],
+  "41": [
+   "eda:IDEA-080:P7-1",
+   "606c60cf728d2efa6fc02f6c4a15cba08f4d890aa23ad0fffc0975ea01bab3a2",
+   "EDA_LOOK",
+   0.6965284869140405
+  ],
+  "42": [
+   "eda:IDEA-080:P7-2",
+   "1f9f5ad939c8c5368253e64092ddaae35f6b48c79a1bd5219244ab8f343b78d3",
+   "EDA_LOOK",
+   0.6889392479699608
+  ],
+  "43": [
+   "eda:IDEA-080:P7-3",
+   "0d06df310d4978e5ed74f4194350309cf0f70ab17c67538147b143b9211a358a",
+   "EDA_LOOK",
+   0.5003540747866118
+  ],
+  "44": [
+   "eda:IDEA-082:P7-1",
+   "a8cd7ad38b8decc36df29600287660e0c1c5e4b35087d463d19cc70925096788",
+   "EDA_LOOK",
+   0.1682737725299613
+  ],
+  "45": [
+   "eda:IDEA-082:P7-2",
+   "713a32c82485361bae19c71f13bfaa9973d1990b96ff67d5b35c56a12b59358f",
+   "EDA_LOOK",
+   0.07410794870576586
+  ],
+  "46": [
+   "auction_cycle_ts_idea074_rs3",
+   "8d054bd3c7f86443116e1c36f338d03dcee1a64637970688dbc2e77560342eb8",
+   "FAIL",
+   0.019251762949591068
+  ],
+  "47": [
+   "eda:IDEA-086:P7-1",
+   "5f53cccfd41a5b075a7843817a44ca8d6e1e7bc5937c9ca97eca38ed702b0c88",
+   "EDA_LOOK",
+   0.7932404890726309
+  ],
+  "48": [
+   "cond_trend_gate_6040_equity_leg",
+   "b536673e126ec06cdb7ec9399ffba979b1a1025b62e8039cfe996d0ada522065",
+   "FAIL",
+   0.07721464984096622
+  ],
+  "49": [
+   "eda:IDEA-058:P7-1",
+   "7126dfd5342e9b6c59f7a56ce529df4e064b37f7d4df59ba38268eccb6c04bc8",
+   "EDA_LOOK",
+   0.0015012146862380833
+  ],
+  "5": [
+   "cond_vix_term_gate_equity_rp",
+   "75f68e9a2edb876f217c7d7e7c16e7ba4cf340078f58c9fc56790d2ea3a04c8f",
+   "FAIL",
+   0.3168918226841211
+  ],
+  "50": [
+   "eda:IDEA-058:P7-2",
+   "6085f87f072b03b9e85b5888734492234ae64049b92b8f6bbf0aa12aba110e7b",
+   "EDA_LOOK",
+   0.09322707944761816
+  ],
+  "51": [
+   "eda:IDEA-058:P7-3",
+   "f8f75b6de30d90dc0fc9b8eff0648e808b228576c9ee64f25943054f007cd72f",
+   "EDA_LOOK",
+   0.04394423881196302
+  ],
+  "52": [
+   "eda:IDEA-089:P7-1",
+   "cbfe05df52c47b2f7e0ed750ec4c2a37f2c04ea6ed7485348d60138c0ae49a6f",
+   "EDA_LOOK",
+   0.2144199671663413
+  ],
+  "53": [
+   "eda:IDEA-089:P7-2",
+   "6fdccd21b7466c695d7b5b907bca4ffc9146908ca232573e7598cc671b53d110",
+   "EDA_LOOK",
+   0.5276858412433335
+  ],
+  "54": [
+   "eda:IDEA-089:P7-3",
+   "3f14fdce9614a7e9d503dc74fdcee023a0bc9c7e4cadd5acf73f4c77081402cd",
+   "EDA_LOOK",
+   0.18346467887789178
+  ],
+  "55": [
+   "eda:IDEA-092:P7-1",
+   "7bd33a3d785187e9c250e2e3c179e1c374af1b921e1ac6cc6d07a6e99f5d30ff",
+   "EDA_LOOK",
+   7.988348848134642e-05
+  ],
+  "56": [
+   "eda:IDEA-092:P7-2",
+   "9b35bf5198d3532b7e00cf7f3317ff43e90fc2172666664e1eb718c098a4e9b8",
+   "EDA_LOOK",
+   0.9762659194218957
+  ],
+  "57": [
+   "eda:IDEA-093:P7-1",
+   "2d820a743b37d98f845148ebac23fa8ae66994a2d34d3e97d28ceae8cec14d51",
+   "EDA_LOOK",
+   0.8608584238676569
+  ],
+  "58": [
+   "eda:IDEA-093:P7-2",
+   "53a0d567af71db48c8cc9b8e106ba4772b01fab0052800e90ec36644775d26e1",
+   "EDA_LOOK",
+   0.9308166302040524
+  ],
+  "59": [
+   "eda:IDEA-097:P7-1",
+   "1077144b53c97ca9a35b04e09ee3e4339f472deeb05e2d54e91929756cbd2617",
+   "EDA_LOOK",
+   0.0006499005111285674
+  ],
+  "6": [
+   "cond_rv_stress_gate_equity_rp",
+   "c761ce2f5f43e81823367327eea7c1bc34cb9de2acd4147ba3ab79e1c30db04d",
+   "FAIL",
+   0.3479396316195012
+  ],
+  "60": [
+   "eda:IDEA-097:P7-2",
+   "8680a00bd2ec7647d84af48caf90fe1e1df764351da5f741ff05141434433861",
+   "EDA_LOOK",
+   0.00029731557398341183
+  ],
+  "61": [
+   "eda:IDEA-097:P7-3",
+   "e57897b664127bc2ce12cc18f824cfef3346942abd1c58f0dc9814ca80495ba4",
+   "EDA_LOOK",
+   0.7099062898068809
+  ],
+  "62": [
+   "eda:IDEA-101:P7-1",
+   "43bb49fb700e5a92fd585465abf01d3b961a9924ed653b7cd97d81bff6a088b8",
+   "EDA_LOOK",
+   0.7769338063775697
+  ],
+  "63": [
+   "eda:IDEA-101:P7-2",
+   "0e9e3cb248b0d95d6254462f3b2b12819244c84c23b659750b9918ebc4918128",
+   "EDA_LOOK",
+   0.883249994426729
+  ],
+  "64": [
+   "eda:IDEA-101:P7-3",
+   "7df590ae46e33e6bfc29b1ffba2d826bca2e8885e4c7d6e46348a00b2ec515c2",
+   "EDA_LOOK",
+   0.8806210149305298
+  ],
+  "65": [
+   "eda:IDEA-103:P7-1",
+   "de073e3614c05a730a2d7b4fb57e2122f7c04720dbfcd867ce3cf771741641a3",
+   "EDA_LOOK",
+   0.0006614031430252565
+  ],
+  "66": [
+   "eda:IDEA-103:P7-2",
+   "6034fb281863d31e402eb7a1fd7b9e4d5d46567bf2720a7afe4058fc4f5deece",
+   "EDA_LOOK",
+   0.0035618469154133935
+  ],
+  "67": [
+   "eda:IDEA-103:P7-3",
+   "ed86d7acf33740ad8b234af1c57e51c94634d1e08b4057abbc3e7c87e7f84284",
+   "EDA_LOOK",
+   0.019807337722950305
+  ],
+  "68": [
+   "eda:IDEA-102:P7-1",
+   "ccb6913f52b11f1bde18bf8a6a80da9154bbd6578c276f26a63a5117acb5d070",
+   "EDA_LOOK",
+   0.8268543762039252
+  ],
+  "69": [
+   "eda:IDEA-102:P7-2",
+   "77a00f42863cc614a504cd4e79ea96239f3791fa3a07adcde63ed1e91596a2f9",
+   "EDA_LOOK",
+   0.8192731956062782
+  ],
+  "7": [
+   "stock_bond_corr_regime_idea001",
+   "def9b1063282948f02c5a6f4e007222e20c6f0dfc36a9479d42fe0165fdd137f",
+   "FAIL",
+   0.46784841975150593
+  ],
+  "70": [
+   "eda:IDEA-102:P7-3",
+   "86b82a6b65dff3dea1d85f38977e98522be2e8e80b7f3010ee53352909b3adcd",
+   "EDA_LOOK",
+   0.8661176219025177
+  ],
+  "71": [
+   "eda:IDEA-100:P7-1",
+   "f24ab143e93efd3185aaf97e569414791b13eec7fc870d890c5295f5a9052fe1",
+   "EDA_LOOK",
+   0.24927255134087117
+  ],
+  "72": [
+   "eda:IDEA-100:P7-2",
+   "b17432c43a7c8578ae54ea6bd06b691b9caf1642dd0c932cd0997d7ffefb367e",
+   "EDA_LOOK",
+   0.5420823115803248
+  ],
+  "73": [
+   "eda:IDEA-100:P7-3",
+   "83a098fa634e48876a1d651f1ab9d64aee9cdb76a1fcbdb6e2d6993502592faf",
+   "EDA_LOOK",
+   0.33417969139392817
+  ],
+  "74": [
+   "eda:IDEA-105:P7-1",
+   "aadc47959f053172a5f6b3e6f41b5169421d196d2513ec805776b7c02ce2c80c",
+   "EDA_LOOK",
+   0.006634293074246631
+  ],
+  "75": [
+   "eda:IDEA-105:P7-2",
+   "d3229fcf4b44583a42851c70e7ec8a5f5e1a4327ddbf100caeaff58e7a00f118",
+   "EDA_LOOK",
+   0.01623097924751018
+  ],
+  "76": [
+   "eda:IDEA-105:P7-3",
+   "1464baaeb734d0831807882aff2ad91e68d4f6dce9b8440e090c26639a9e3522",
+   "EDA_LOOK",
+   0.0008055960645088482
+  ],
+  "77": [
+   "eda:IDEA-104:P7-1",
+   "b09175711fce569c607e4d0e199ed55e87e161a97ecfac8b4729e4b452c8ce7d",
+   "EDA_LOOK",
+   0.15118966725575114
+  ],
+  "78": [
+   "eda:IDEA-104:P7-2",
+   "73120915e6a066370c7833cc0717280242bf78fe6c6932c19f0af59db82b230f",
+   "EDA_LOOK",
+   0.8066576821926101
+  ],
+  "8": [
+   "stock_bond_hmm_regime_idea001",
+   "db0b9ffbc9de8e77a31a59048c4fce8cdaebd8d218450c71cb688ad79cdc597c",
+   "FAIL",
+   0.5098560583613846
+  ],
+  "9": [
+   "cond_sbcorr_gate_6040_bond_leg",
+   "a03fd002a0e999e636dac107faf5a1ef3846b143848e0e0bff83889700b54737",
+   "FAIL",
+   0.06662493930920182
+  ]
+ },
+ "manifests": {
+  "alpha_research/research/pool/base_book_v1/manifest.yaml": {
+   "file": "144533432443fd1e9b9baacb357f6895fa86d48a67b7ee2f3fa6105cdbb0d125",
+   "gate_rules": 2,
+   "parsed": "f8f1790ccedff9da3d54ae92d0689d6927e50010dd8d837ff910bf103ae08d1f"
+  },
+  "alpha_research/research/pool/rp_trend_book_v1/manifest.yaml": {
+   "file": "fe38d7721702f13e7931d33c68ad063214d7d8dc6e2b9ee825d9beb90775e772",
+   "gate_rules": null,
+   "parsed": "ce7be70c40a5aec42a64b5eb266b44b2f5139e441d1f352f2a0baad82c5f1b02"
+  },
+  "alpha_research/research/pool/sector_rotation_v1/manifest.yaml": {
+   "file": "ee54b0a49b98fe0fe7fe7dfce4662d0fce31d42e8dacdbe8caf6d169e19044d5",
+   "gate_rules": null,
+   "parsed": "5ffca6e427e2eb0b198bfb561607dc0484b443a981dad7f5cd369211bf25060a"
+  },
+  "alpha_research/research/pool/vol_conditioned_reversal_v1/manifest.yaml": {
+   "file": "38d08489034239933bd865c438f4cd2ab707093b9295a3933803749c722b6ead",
+   "gate_rules": null,
+   "parsed": "3f860b08d5ed420ab1f9f007c60726747f024e7491596cf5933323449521ec0c"
+  }
+ },
+ "prechecks": {
+  "alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/condition.yaml": {
+   "clears_the_spec_now": true,
+   "file": "c4b45c15218a186b2f7396b742f06a3cfe6f9d721c8d6d319b050fc48703445b",
+   "holds": [],
+   "status": "clear"
+  },
+  "alpha_research/research/signals/auction_cycle_ts_idea074/signal.yaml": {
+   "clears_the_spec_now": true,
+   "file": "c975dde5bbc95d56ce672f282048af1be94ba577b71b63764d1bc9c75fd4d995",
+   "holds": [],
+   "status": "clear"
+  },
+  "alpha_research/research/signals/auction_cycle_ts_idea074_rs3/signal.yaml": {
+   "clears_the_spec_now": true,
+   "file": "7fe68f50877f22f0ae073e6fa1f52c6859d177e23d2778c518d3de710df02fbb",
+   "holds": [],
+   "status": "clear"
+  },
+  "alpha_research/research/signals/lt_reversal_country_idea062/signal.yaml": {
+   "clears_the_spec_now": true,
+   "file": "6b4555972e6987dae6cdbcea844f5d0035638a58e132bc11a59a2e581f6e8a0f",
+   "holds": [],
+   "status": "clear"
+  },
+  "alpha_research/research/signals/macro_announcement_ts_idea075/signal.yaml": {
+   "clears_the_spec_now": true,
+   "file": "f84d94403c76f0ed695a20933623b783b3c1cb814a9c3e7a0688575aa0ab97e6",
+   "holds": [],
+   "status": "clear"
+  }
+ },
+ "priors": {
+  "alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/prior.json": "0a7e025aa985aa578971cd7bcb5eb3b29a250dbaea53e79fe16fa28f471e758a",
+  "alpha_research/research/pool/base_book_v1/prior.json": "85d6ba725566532fe0cfb93b849e978432c42d056c8fff2c2be370df83233ea1",
+  "alpha_research/research/signals/auction_cycle_ts_idea074/prior.json": "b8906a763fecf14ce5eeca86c0081dfa4fa44774ae9358167242ddea1830fb70",
+  "alpha_research/research/signals/auction_cycle_ts_idea074_rs3/prior.json": "083d9189ad09e2b991821ee053061c1faa7fc5125d2cb4ed94f597982b06876b",
+  "alpha_research/research/signals/macro_announcement_ts_idea075/prior.json": "4bdadefece508fd6a81914fb7a03aa99a63a029a05406cb7da444950af946e05",
+  "alpha_research/research/signals/macro_announcement_ts_idea075_set3/prior.json": "ca7b7480ebb20906f915356d6431ae860de1cfbe41f47aae5d8605c469c9e328",
+  "alpha_research/research/strategies/base_book_1970_1992/prior.json": "81d39cf70ca423ab210d736f72656aaf7d549210a1cb84f68adbbfa602a6474a"
+ },
+ "specs": {
+  "alpha_research/research/conditions/cond_rv_stress_gate_equity_rp/condition.yaml": {
+   "file": "3c3d17f151ee6ed35f980090491eec725ff2a8c72849ca6bdfc031985fcf0c65",
+   "hash": "c761ce2f5f43e81823367327eea7c1bc34cb9de2acd4147ba3ab79e1c30db04d"
+  },
+  "alpha_research/research/conditions/cond_sbcorr_gate_6040_bond_leg/condition.yaml": {
+   "file": "dabd124855934870fdc5b682e405ffc8acf58c1ebc88e3075cb1699b226ce4d9",
+   "hash": "a03fd002a0e999e636dac107faf5a1ef3846b143848e0e0bff83889700b54737"
+  },
+  "alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/condition.yaml": {
+   "file": "3579b733f2a95e2b788c131dfcdf35e65c2175b7d4e01c8519db53cec99f1ba5",
+   "hash": "2e0d5034075178695af8ba12724f60740cb41c1ba8793b9bd48298aa5155b31b"
+  },
+  "alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/condition.yaml": {
+   "file": "3321ee11226b06eff2fd4daa130b426a32ce5e93199191b45adfd0f6c162c803",
+   "hash": "b536673e126ec06cdb7ec9399ffba979b1a1025b62e8039cfe996d0ada522065"
+  },
+  "alpha_research/research/conditions/cond_trend_gate_equity_rp/condition.yaml": {
+   "file": "4b71d909394396fb08a80aad26b4ddf4c246a20db5ccf37dd3da28fb40e3d177",
+   "hash": "1466c375f901c50297fb15e8958aa84ff4e18843d6cbbc9e06d188da209bf1e6"
+  },
+  "alpha_research/research/conditions/cond_vix_term_gate_equity_rp/condition.yaml": {
+   "file": "85b5ca17e961dd1172146730cfd9b244c361a0a3bbb278cadf669a90306a18d4",
+   "hash": "75f68e9a2edb876f217c7d7e7c16e7ba4cf340078f58c9fc56790d2ea3a04c8f"
+  },
+  "alpha_research/research/conditions/cond_vol_blend_track_a_rp/condition.yaml": {
+   "file": "b47358027637b246781d037ed41bcac8de52ebf123abc88509a7596c473a223e",
+   "hash": "1615ca1adcc4225c6f292f2c909ac34afd987075391acc6c2a2ffe6002781cc6"
+  },
+  "alpha_research/research/signals/auction_cycle_ts_idea074/signal.yaml": {
+   "file": "c8daa2dad7d914545910a0019370db83ceece0ebcc0a3e5edf73b3a0cc2010f0",
+   "hash": "d812f4ee4ec5a18d3bf75e2eaead17b894a4615e0830ddc08c4489297897c124"
+  },
+  "alpha_research/research/signals/auction_cycle_ts_idea074_rs3/signal.yaml": {
+   "file": "83979d9b45761ab16de4afefe351dc78e8a5ca670975a0241db192d32a3a2b6c",
+   "hash": "8d054bd3c7f86443116e1c36f338d03dcee1a64637970688dbc2e77560342eb8"
+  },
+  "alpha_research/research/signals/bab_equity_xs_idea008/signal.yaml": {
+   "file": "4c7f1d52ce818c89f0fa8032dc1d43ff498dd6c2f245adb9a510e5324ae185cb",
+   "hash": "156a510dfa6a6ae9217d9e92d0b7de3acde7f57a7d779dae592c14054df4f123"
+  },
+  "alpha_research/research/signals/breakout_multi_track_a/signal.yaml": {
+   "file": "8908ca61f3ae18c18618cbe68e6fe16bea5e290ac8d9853ae886acf82476a7bd",
+   "hash": "8ac04a8d79cb1b1e2ede63ffcfa54b605f2fdeb5101130388f5a6cb38596145d"
+  },
+  "alpha_research/research/signals/commodity_carry_xs_idea053/signal.yaml": {
+   "file": "d84ccc30612a76874f58770f68bcc60d3b21799711b5776a51808e42f90f6414",
+   "hash": "b2237c6708d3087125c4f5b6361d98258044bd0217f21b6cf011a583e532c658"
+  },
+  "alpha_research/research/signals/credit_equity_wedge_idea017/signal.yaml": {
+   "file": "e922b7ed39752baeb75df9be6857218c6cafe4b1556e80af994195378ca50801",
+   "hash": "6b4613fc07285a7efd87bd87480f2b3f8e07db98e2d7e82f332ef61209dfcdef"
+  },
+  "alpha_research/research/signals/dollar_trend_idea051/signal.yaml": {
+   "file": "da8d201485ceb493eb308a970159e6230cf5d750edc969fa9219b384405f2b02",
+   "hash": "7c5b5f792e13ec82202127a1b6ae65772372ab9bd9c5ad6ed912fb952af65538"
+  },
+  "alpha_research/research/signals/duration_carry_ts_idea049/signal.yaml": {
+   "file": "50daa9e5d1032a33be76305b03ea798d961bbd2f6b7a42705465ed8faf0e15ae",
+   "hash": "ac9aa96981dab5374c3a67ad9c0dee461e8b5948a4e295c2b206e601d1f120b9"
+  },
+  "alpha_research/research/signals/duration_carry_xs_idea049/signal.yaml": {
+   "file": "e2bfda615dcec794edf1d63272f5fdd757263b6346c56b1bc6f0d0dcad08f520",
+   "hash": "7b57ae7e7e19861ee4b3e5449f1474b07f44716004121e2dd8c6daf020c6a1c8"
+  },
+  "alpha_research/research/signals/ewmac_multi_track_a/signal.yaml": {
+   "file": "c0c3b84cc63409005d2c891e1bb562d7a528c7f8263430d83708102c1085f325",
+   "hash": "95a8b25d070c3f332da9060b8806984bc5edb2b6e2d824defa267030b750ec03"
+  },
+  "alpha_research/research/signals/issuance_mix_xs_idea005/signal.yaml": {
+   "file": "20fae6c40dc5aec5e884340c5cddd861577e306fbcef87b33ed4bfd96b5e247a",
+   "hash": "992ae1dec90797b007c3b0a141bd00c8c82e86ac55e912e7a3a593c17512f5ce"
+  },
+  "alpha_research/research/signals/lt_reversal_country_idea062/signal.yaml": {
+   "file": "98a6de490182c92f6f537944a1b271543e149efddc183cbb085894724a6e4ebe",
+   "hash": "f656fc18204e94fb829dcc5b3dda9b6ebe01c39f814464ba593fab6a73ed4658"
+  },
+  "alpha_research/research/signals/macro_announcement_ts_idea075/signal.yaml": {
+   "file": "745071e99df42e7ac140764beb422b9d291f5ce3525146e127780cbd01663f2a",
+   "hash": "eba861d16856ac476bbbf654df838ec38f645b4e13c93bc20036238731c96b44"
+  },
+  "alpha_research/research/signals/macro_announcement_ts_idea075_set3/signal.yaml": {
+   "file": "bed85ff10945b4c138187528ab78ab8be52996d545c123dd3dbe453fe6186354",
+   "hash": "05a70053f1aa0f8b24d03da85b43cc6ff0ca52b7f638a746ac369a46cba3ace5"
+  },
+  "alpha_research/research/signals/oil_beta_diffusion_idea055/signal.yaml": {
+   "file": "bd5832690b86ea1cfe2647657db6ae718f5933638ec30aa989bfbc84378c283b",
+   "hash": "689f35810c6c2fb3c5dc6828034ffa80d875de0deb385d23f6556af99d6533f4"
+  },
+  "alpha_research/research/signals/oil_shock_idea054/signal.yaml": {
+   "file": "917482239b64b92b01cd83a33d25f0ec72f258e12d6996cc31eeed1cd64c459f",
+   "hash": "667a0b7472e2cc27436d34a362a793eb627d42910f5e938d7e8a8a551c8d6055"
+  },
+  "alpha_research/research/signals/policy_path_zq_idea050/signal.yaml": {
+   "file": "c274fae86c690d834d2a3b98be9e8cec05ad6ad6d1fed616e991cc3696d699fe",
+   "hash": "5baf309c29990858af7eb1c999df17230802dc2b5add47696a32d00eaafc7702"
+  },
+  "alpha_research/research/signals/rebalance_flow_6040_idea006/signal.yaml": {
+   "file": "0371d1d493f0db48d7f92c2c30e0b912ac96a18312a7cd359691853aa623eb41",
+   "hash": "aabd065043f8be0f9157ac798a98975343f9181f47692ee5d0696ceee9333b00"
+  },
+  "alpha_research/research/signals/reserve_drain_idea016/signal.yaml": {
+   "file": "710620cb102f55b5d9584bc85a835f09415eddd4852f367e4baf549939cedc07",
+   "hash": "260533001efe6dbd63523c532a18535f401bf3eb09230d829c5100c6aaaf6ee9"
+  },
+  "alpha_research/research/signals/seasonality_xs_idea056/signal.yaml": {
+   "file": "1704fc5026653cf01f5415c6c2e8118852bbcae9d90262aba5598099cc8632a5",
+   "hash": "9a7add103cfe63b0f24312fc63b598b709bc8cc09e5c6a15389965a369c6a638"
+  },
+  "alpha_research/research/signals/stock_bond_corr_regime_idea001/signal.yaml": {
+   "file": "d6fc844620ba4c91099decf1b2c4fd438c997d6ddf277b07891398e36bc71757",
+   "hash": "def9b1063282948f02c5a6f4e007222e20c6f0dfc36a9479d42fe0165fdd137f"
+  },
+  "alpha_research/research/signals/stock_bond_hmm_regime_idea001/signal.yaml": {
+   "file": "44c610c6b1508116ca44c11e236d679bd26f8d2c7e928e8b19d8af1fb9b921af",
+   "hash": "db0b9ffbc9de8e77a31a59048c4fce8cdaebd8d218450c71cb688ad79cdc597c"
+  },
+  "alpha_research/research/signals/trend_saturation_track_a_idea040/signal.yaml": {
+   "file": "2fcd9675525758195f0c683c4d05504ee6c9d0335bc8d5097086ceed1f33d03a",
+   "hash": "7287dfd452795f05a7ddddfc22d4364db0551cad63eb47beab3da169682be577"
+  },
+  "alpha_research/research/signals/tsmom_12_1_track_a/signal.yaml": {
+   "file": "11c57b87636f3e64e0a3feda64a74b729d6ea5533119aebe39773da9eed59f07",
+   "hash": "f2314dd5bfc83419a93918d2b798442b0da78aba8a266af8808cf061cda79808"
+  },
+  "alpha_research/research/signals/vol_spike_idea052/signal.yaml": {
+   "file": "59d88714e6c6e37c1a6f15138bd9696ec152abe62b5fd41f7bdba54e8e53202e",
+   "hash": "c99db7a6f16b2eaf9bf06b6e43241791f1fab3f1b77d4f2524d861ea76dd0ecf"
+  }
+ }
+}

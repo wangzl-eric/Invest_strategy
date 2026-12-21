@@ -27,9 +27,11 @@ cannot be measured.
 
 Scope, main horizon, rebalance, universe, each with the evidence behind it.
 
-## 6. Prior and power
+## 6. Economic case
 
-Expected effect, rough power, one-sign check; the spec's `# Prior:` / `# Power:` quote this.
+Who pays and why it lasts, now that the links above were read: which of who, pressure, trace and
+returns held, which did not, and whether an informed sceptic would still call the idea supported.
+The sign the thesis predicts, in one line. No pass chance or power estimate (DX165).
 
 ## 7. Predictive looks
 
@@ -73,5 +75,5 @@ Scope comparison: not applicable - <why no choice was fixed by assumption>. -->
 
 ### What to add
 
-<!-- One to three refined hypotheses, ranked: mechanism, what changes, rough prior, data needed. Or
+<!-- One to three refined hypotheses, ranked: mechanism, what changes, who pays, data needed. Or
 why none exists, and what data would change that. -->

@@ -150,7 +150,9 @@ fixed:
 1. no look-ahead in the signal code;
 2. an honest `n_trials`;
 3. the test matches the `thesis:` block (horizon, scope, universe, baseline, sign);
-4. a written prior with its source and a power estimate;
+4. the economic case: the thesis is specific enough to be wrong, the chain who → pressure → trace →
+   returns is written, and one line says whether an informed sceptic would call it economically
+   supported. `no` is a hold (DX165, 2026-12-21; it replaced the prior with a power estimate);
 5. the live-source status of each input;
 6. the spec committed and pushed.
 

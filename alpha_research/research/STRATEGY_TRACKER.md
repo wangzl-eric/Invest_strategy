@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-21: RF-TEAM G193 (researcher session rf-team-g160-bond-state) — the gate before a trial is qualitative (DX165): pre-check item 4 is the economic case, the computed pass chance is retired; no recorded hash or verdict moved; no trial
 # 2026-12-21: RF-TEAM G201 (researcher session rf-team-g160-bond-state) — independent check of PR #381 (G198, sign-off limits): the eight entries are right; hold for five small holes in the refusal; no trial
 # 2026-12-21: RF-TEAM G198 (researcher session spare-1) — a register of sign-off limits, refused by the study registry check; seven older studies recorded as waivers; no card, ledger row, gate or config changed
 # 2026-12-20: RF-TEAM G187 (researcher session rf-team-g162-credit-hedge) — independent check of G184 (PR 368): six points cleared; last point (a screen could run without a product it names) fixed on fc234d38, cleared; recorded results do not move; no trial
@@ -4777,6 +4778,22 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - three looks: trend and carry on pysystemtrade, combined on CME.
 - Files: the two study folders, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md. No price analysed, no look, no trial.
 - Status: COMPLETE (step 1; the EDA run waits for the lead)
+### 2026-12-21 — RF-TEAM G193: the gate before a trial is an economic judgement, not a number (researcher session rf-team-g160-bond-state)
+- Why: owner decision DX165 (by voice, 2026-12-21): the computed pass chance has no foundation and is abolished. Before a trial there is an economic
+  analysis; if it makes sense, straight to the EDA and the backtest. It replaces DX161, DX130, DX126 and the powered-trials metric of DX44.
+- Pre-check schema 3: item 4 `prior_power` is replaced by `economic_case`, answered in one line ("Economically supported: yes" or "no"); a no is a hold.
+  Files of schema 1 and 2 keep their own checklist and still load.
+- After the independent check (G195, PR #377, hold on two points): an answer without a reason is refused; a schema 1 or 2 check dated from 2026-12-21 on clears
+  nothing; the owner page says 8 cards stopped only on the number (IDEA-061 and IDEA-067 also have an open data question) and asks the owner about the DX136 clause.
+- `lead prior` and `lead power` refuse. The scoreboard counts trials and passes. A plan's trial goal and the card and spec deliverables no longer ask for a
+  number. The tables stay readable so that three finished EDAs replay.
+- Unchanged, with tests: the thesis, the EDA before a screen, honest `n_trials`, the family bar, the weekly trial budget, the independent pre-check. No gate,
+  threshold or config value changed.
+- Nothing recorded moved: 32 spec hashes, 4 manifests, 5 pre-checks, 7 priors and 78 ledger rows read the same before and after
+  (`docs/plans/2026-12-21_g193_recorded_unchanged.py`).
+- Owner page with the stopped cards: `docs/plans/2026-12-21_pretrial_gate_qualitative.md`. Inventory: `docs/plans/2026-12-21_g193_pretrial_inventory.md`.
+- No trial, no look, no data read. No stopped card reopens by itself.
+- Status: [IN PROGRESS] merges only on the owner's word for the PR
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
 - PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula

@@ -21,7 +21,6 @@ from alpha_research.factory.universe import (
     tradable_registry,
     universe_problems,
 )
-from alpha_research.lead import prior as pr
 from alpha_research.pool.registry import PoolRegistry, TransitionError
 from alpha_research.quant_data.futures.spec import load_specs
 from alpha_research.quant_data.pipelines.ingest_etf_bars import VIX_ETPS
@@ -398,22 +397,6 @@ class TestNewSpecs:
         )
         assert declared.spec_hash() != geared.spec_hash()
         require_current_condition_universe(declared, cfg2, ledger)
-
-    def test_the_prior_refuses_the_old_version(self, cfg2, monkeypatch):
-        monkeypatch.setattr(fc, "load_factory_config", lambda path=None: cfg2)
-        info = pr.SpecInfo(
-            path="x/signal.yaml",
-            kind="signal",
-            spec_id="x",
-            spec_hash="h",
-            n_trials=1,
-            scope="cross_sectional",
-            n_names=5,
-            asset_class="etf",
-            covered=True,
-        )
-        with pytest.raises(pr.PriorError, match="set `universe_rules: 2`"):
-            pr.write_prior("x/signal.yaml", info=info, ledger_hashes=[])
 
 
 class TestReview:
