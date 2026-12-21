@@ -111,7 +111,7 @@ The daily check warns (`ledger_spool`) when an event has waited more than 7 days
 
 A run anywhere else (a work branch, by hand) does not set the variable and writes to that checkout's ledger as usual.
 
-## The second job in this checkout: events + news (G221)
+## The second job in this checkout: events + news (G221), and a third thing: the home page (G223)
 
 Since G221 (2026-12-21, owner "补进并挪走") the jobs clone runs two daily jobs. The events + news job
 (`com.pa-investment.events-news`, 08:15 local: `ingest_events`, then `archive_news --catch-up 7`) used to run from the
@@ -136,3 +136,9 @@ checkout's ledger as usual.
 ```bash
 bash scripts/setup_events_news.sh [update|remove]     # or install, from "$HOME/PA Investment/Invest_strategy_jobs"
 ```
+
+**G223: the research home page server is the third agent of this clone.** `com.pa-investment.research-home` is not a
+daily job: it is always on (`RunAtLoad`, `KeepAlive`), runs `scripts/run_research_home.sh` and writes no ledger event, so
+it has no spool to fold. Installer: `scripts/setup_research_home.sh [update|remove]`, the same shape as the two above.
+Its `update` fast-forwards the one clone too, and tells you to restart the server (`launchctl kickstart -k
+gui/$(id -u)/com.pa-investment.research-home`). Guide: `docs/guides/research_home_page.md`.

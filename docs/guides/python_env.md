@@ -99,7 +99,7 @@ usual install folders with Anaconda first. It is used by `bin/start.sh` (and so 
 `scripts/start_with_flex_token.sh` and `scripts/setup_pa_scheduler.sh`. The Makefile, `scripts/research.sh` and the pre-commit local hooks
 use whatever `python` the shell has.
 
-In the jobs clone (`docs/guides/earnings_watch.md`; it runs the earnings watch and, since G221, the events + news job),
+In the jobs clone (`docs/guides/earnings_watch.md`; it runs the earnings watch, since G221 the events + news job, and since G223 the research home page server),
 `scripts/jobs_checkout.sh` sets `IBKR_CONDA` to miniforge unless it is already set, so a job there starts on the new env.
 
 ## Switch checklist (owner decides; not done by merging)
