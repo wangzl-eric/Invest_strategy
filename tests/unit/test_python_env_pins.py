@@ -1,4 +1,4 @@
-"""CI's Python 3.12 pins are the versions of the Apple-silicon env's lock (TOOL-7, DX58)."""
+"""requirements.txt (CI's Python 3.12 pins) are the versions of the Apple-silicon env's lock (TOOL-7, DX58, DX171)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,8 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-ENV_DIR = Path(__file__).resolve().parents[2] / "infrastructure" / "python-env"
+ROOT = Path(__file__).resolve().parents[2]
+ENV_DIR = ROOT / "infrastructure" / "python-env"
 #: PyPI name -> conda-forge name, where they differ
 CONDA_NAME = {
     "duckdb": "python-duckdb",
@@ -48,7 +49,7 @@ def _locked() -> dict:
 
 def test_ci_pins_match_the_env_lock():
     locked = _locked()
-    ci = _pins(ENV_DIR / "ci-requirements.txt")
+    ci = _pins(ROOT / "requirements.txt")
     wrong = {
         name: (version, locked.get(_norm(CONDA_NAME.get(name, name))))
         for name, version in ci.items()

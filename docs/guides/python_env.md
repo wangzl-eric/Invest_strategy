@@ -11,12 +11,11 @@ repo's default is Python 3.12; the repo half of the switch is PR G219 (rows 7 an
 | Python | 3.12 | 3.10 |
 | pandas / DuckDB | 3.1 / 2.0 | 2.1 / 1.4 |
 | scikit-learn, XGBoost, LightGBM | all three, one OpenMP runtime | scikit-learn only |
-| Packages | `infrastructure/python-env/` | `requirements.txt` |
+| Packages | `infrastructure/python-env/` (conda-forge lock) and `requirements.txt` (the same versions from PyPI, CI) | `requirements-py310.txt` |
 
 **Until the terminal switch (row 1) `conda activate` still gives the fallback**, so call the default by full path
 (`~/miniforge3/envs/ibkr-analytics/bin/python`). The old env stays as the fallback and is deleted only on the owner's
-word (row 12). `requirements.txt` keeps the fallback's pins; it is also what `tests-py310.yml` and the Dockerfiles (Python
-3.11, not changed by the switch) install.
+word (row 12). `requirements.txt` holds the default env's pins (the ones CI installs); the fallback's old pins are in `requirements-py310.txt`, which `tests-py310.yml`, root `environment.yml` and the Dockerfiles (Python 3.11, not built by G219) install. Delete `requirements-py310.txt` with the old env.
 
 ## Build the new env
 
@@ -53,7 +52,6 @@ notebooks open in.
 | `conda-osx-arm64.lock` | exact conda-forge packages with sha256, as tested |
 | `pypi-only.txt` | the packages taken from PyPI, with the reason |
 | `create_env.sh` | builds the env from the two files above |
-| `ci-requirements.txt` | pins of the Python 3.12 CI job, i.e. of the default env (kept equal to the lock by a test) |
 
 ## OpenMP: one runtime only
 
@@ -120,7 +118,7 @@ jobs finish. Back up every file before editing it (`cp <file> <file>.pre-switch`
 | 7 | `.pre-commit-config.yaml`: black had `language_version: python3.9`, found in Anaconda's base | **Done by G219 (DX171):** the pin is removed and every local hook runs through `scripts/hook_python.sh` (the shell's `python3` if it has the libraries, else the `ibkr-analytics` env of the conda `scripts/conda_env.sh` finds), so hooks work before and after the terminal switch; `tests/unit/test_precommit_hooks.py` guards it | `pre-commit run black --files core/config.py` | revert the PR |
 | 8 | Jupyter user kernel `~/Library/Jupyter/kernels/ibkr-analytics/kernel.json` (old interpreter; a notebook naming it runs on the old env even from the new JupyterLab) | point `argv[0]` at the new interpreter | `jupyter kernelspec list`; a cell `import sys; sys.executable` | restore the backup |
 | 9 | Playwright browsers for `scripts/download_portfolio_analyst.py` | `playwright install chromium` in the new env. **A separate download: owner approval first** | the script's browser starts | nothing to undo; the old env keeps its own |
-| 10 | Repo files that said 3.10 | **Done by G219 (DX171):** lint job on 3.12 (flake8 6.1.0's 67 E225/E226/E231 findings inside f-strings fixed in the code, syntax trees unchanged, no ignore); `pyrightconfig.json` `pythonVersion` 3.12; `CLAUDE.md`, `AGENTS.md`, `README.md`, the env files and this guide say 3.12 is the default; `make install` refuses to run in Python 3.12 (`requirements.txt` holds the fallback's pins). Left as they are: `tests-py310.yml` (the fallback's guard, until row 12), `requirements.txt` pins and the Dockerfiles (Python 3.11) | CI green | revert the PR |
+| 10 | Repo files that said 3.10 | **Done by G219 (DX171):** lint job on 3.12 (flake8 6.1.0's 67 E225/E226/E231 findings inside f-strings fixed in the code, syntax trees unchanged, no ignore); `pyrightconfig.json` `pythonVersion` 3.12; `CLAUDE.md`, `AGENTS.md`, `README.md`, the env files and this guide say 3.12 is the default; `requirements.txt` now holds the 3.12 pins (the old `infrastructure/python-env/ci-requirements.txt` moved there, one source of truth, kept equal to the lock by `test_python_env_pins`); the old pins are `requirements-py310.txt`, used by `tests-py310.yml`, root `environment.yml`, `bin/start.bat` and the Dockerfiles (Docker not built); `make install` runs in 3.12 and refuses 3.10, naming `requirements-py310.txt`. Left as it is: `tests-py310.yml` (the fallback's guard, until row 12) | CI green | revert the PR |
 | 11 | IDE interpreter (`pyrightconfig.json` no longer names a venv path) | pick the interpreter in the editor | imports resolve | pick the old one |
 | 12 | Old env and Anaconda | **delete only on the owner's word, later**, after some weeks on the new env and with `grep -rn anaconda3` over the places above returning nothing | | not reversible: keep until sure |
 
@@ -142,4 +140,4 @@ channel is forced):
 
 Then install `pypi-only.txt` with `--no-deps`, run `pip check`, the OpenMP check and the full suite,
 and write the lock with `conda list -p <prefix> --explicit --sha256`. Update
-`ci-requirements.txt` to match; `tests/unit/test_python_env_pins.py` fails until it does.
+the root `requirements.txt` (the pins CI installs; it was `ci-requirements.txt` before G219) to match; `tests/unit/test_python_env_pins.py` fails until it does.

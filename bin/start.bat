@@ -44,7 +44,7 @@ echo [INFO] Checking dependencies...
 if not exist "venv\.deps_installed" (
     echo [INFO] Installing dependencies...
     python -m pip install --upgrade pip >nul 2>&1
-    pip install -r requirements.txt
+    pip install -r requirements-py310.txt
     echo. > venv\.deps_installed
     echo [SUCCESS] Dependencies installed
 ) else (

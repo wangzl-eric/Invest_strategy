@@ -40,13 +40,13 @@ jobs:
       - name: black
         run: black --check core/ dashboard/ alpha_research/
 
-  # TOOL-7 (DX58): the pins of the Apple-silicon env (infrastructure/python-env/ci-requirements.txt).
+  # TOOL-7 (DX58, DX171): the pins of the Apple-silicon env, the default (requirements.txt).
   unit:
     name: unit 3.12
     uses: ./.github/workflows/unit-suite.yml
     with:
       python-version: "3.12"
-      requirements: infrastructure/python-env/ci-requirements.txt
+      requirements: requirements.txt
       coverage-version: "7.18.0"
       check-name: unit tests (python 3.12)
 

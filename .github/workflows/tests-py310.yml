@@ -1,4 +1,4 @@
-# G217 (2026-12-21): the unit suite on Python 3.10, the fallback env (Anaconda, requirements.txt), off the PR path: on
+# G217 (2026-12-21): the unit suite on Python 3.10, the fallback env (Anaconda, requirements-py310.txt), off the PR path: on
 # every push to main and nightly at 02:00 Singapore time, so a break on 3.10 is seen within a day. PRs run 3.12
 # (tests.yml). It stays after the switch to 3.12 as default (G219, DX171) because the old Anaconda env is the fallback
 # until the owner deletes it (docs/guides/python_env.md, row 12); delete this file with that env.
@@ -6,6 +6,9 @@
 name: tests (python 3.10)
 
 on:
+  # TEMPORARY (G219): proves requirements-py310.txt installs and passes on 3.10; removed before the PR is ready.
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   schedule:
@@ -25,7 +28,7 @@ jobs:
     uses: ./.github/workflows/unit-suite.yml
     with:
       python-version: "3.10"
-      requirements: requirements.txt
+      requirements: requirements-py310.txt
       coverage-version: "7.16.2"
       check-name: unit tests
 
