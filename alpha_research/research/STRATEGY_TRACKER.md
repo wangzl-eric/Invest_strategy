@@ -323,6 +323,13 @@ All folders under `research/strategies/`.
 - Numbers checked: old and new page from one database copy at one instant hold the same tables, except the open-questions table, now cards word for word, and a new stage-count table that replaces bars. Every number of the old page is on the new one. Table 1 equals an independent count from the two ledgers in every cell (35 trials all time). The charts equal their tables. `home check` OK.
 - Files: alpha_research/research_pack/home/{page,bridge,cli}.py, tests/unit/test_research_home.py, docs/guides/research_home_page.md, docs/plans/2026-12-21_g213_home_redesign/ (two screenshots)
 - Status: [COMPLETE] (PR open, not merged)
+- Rework on the lead's three addenda:
+  - A dark dashboard in the IBKR Analytics app's look, with tabs. The first screen holds the tiles, the questions and the board; the rest sits behind tabs.
+  - Every class carries the `rh-` prefix, and `/embed` serves the page for a frame in that app.
+  - A strategy-card gallery: each cover is the return curve of the card's recorded run, read from the files that run saved, never recomputed. 24 cards have a run, 22 of them with a curve; IDEA-095 and IDEA-096 (late rows) kept numbers only, so their cards show 曲线文件缺失. No sandbox curve exists; the switch to hide such curves is in place.
+  - The 42 cover curves are in the lineage registry as M-150 to M-191. The topic page draws the shared book chart of the same run.
+  - Numbers rechecked against #378's head from one DB copy at one instant: every value of the old page is still on the new one.
+- More files: alpha_research/research_pack/home/{curves,records,state,server}.py, alpha_research/research/lineage/models.yaml, docs/plans/2026-12-21_g213_home_redesign/register_cover_models.py
 ### 2026-12-21 — RF-TEAM G198: sign-off limits enforced where a study declares its reads (researcher session spare-1)
 - Lead goal G198, from G197: a sign-off's own limits (the pysystemtrade history: "weekly and monthly returns", "before 2010-06") were written only as words in the data ledger, and two studies read past them.
 - `knowledge/studies/SIGNOFF_LIMITS.yaml` holds 8 limits, each copied from the words of a recorded sign-off row (a test checks the quote is verbatim in the row). A study dated 2026-12-21 or later declares `frequency` beside `series` and `read_from`; `study_registry check` refuses a frequency, window or series beyond the limit, in the style of `RESERVATIONS.yaml`. Older folders are checked on what they already state; seven are recorded as waivers (five judged beyond the limit by G197, two not judged).

@@ -1,0 +1,310 @@
+"""The return curve on each strategy card, read from the saved recorded run (G213).
+
+Nothing is computed again. A card's cover comes from one recorded run, in this order: the pool's latest run for the
+card, a formal review that names the card, a screen or condition test that passed, the latest screen or condition test,
+then a run entered late (G200). The curve is the saved daily return series of that run:
+
+========== ============================================== =============================================================
+run        the curve                                      the line it has to beat (thin, grey)
+========== ============================================== =============================================================
+screen     ``stages/05_portfolio/portfolio_signal`` net    ``portfolio_equal_weight`` net: the same ETFs, held equally
+condition  ``stages/05_portfolio/returns_gated``           ``returns_ungated`` times the recorded vol match ``k``
+review     ``equity_curve.parquet`` of the run             not saved with the run; the cover says so
+late run   none saved (the study logs numbers only)       none
+========== ============================================== =============================================================
+
+Sharpe, max drawdown and the verdict come from the same run: the files the run wrote (``signal_eval.json``,
+``condition_eval.json``, ``metrics.json``, the study's log line). A screen's max drawdown is read off its saved daily
+series, since the screen did not write one. A run whose curve file is missing or unreadable says so and is not rebuilt.
+Every curve drawn has a model id in the lineage registry (G146); the registry's ``run`` field ties the two.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
+
+KIND_ZH = {
+    "review": "正式评审",
+    "screen": "筛选",
+    "condition": "条件检验",
+    "late": "补记的运行",
+}
+MISSING = "曲线文件缺失"
+POINTS = 160  # points kept per cover; the curve is cut to month ends first
+
+
+@dataclass
+class Cover:
+    """The cover of one card: one recorded run, its curve and its three numbers."""
+
+    card: str
+    run: str  # signal_id@hash12, a review's run id, or a late row's run id
+    kind: str  # review | screen | condition | late
+    table: str  # the ledger the run is recorded in
+    date: str  # the day the run was recorded (YYYY-MM-DD)
+    verdict: str
+    sharpe: Optional[float] = None
+    max_dd: Optional[float] = None
+    sharpe_basis: str = ""  # what the Sharpe is of
+    path: str = ""  # the curve file, relative to data/
+    problem: str = ""  # '' or why there is no curve
+    note: str = ""  # one line about the comparison line
+    sandbox: bool = False  # a train-sandbox run: shown only with its label (Q8 of the reporting charter is open)
+    model: str = ""  # the curve's id in the lineage registry
+    bench_model: str = ""
+    model_name: str = ""  # the registry's name of the model, read with the registry of the same commit
+    bench_name: str = ""
+    span: Tuple[str, str] = ("", "")
+    curve: List[Tuple[str, float]] = field(
+        default_factory=list
+    )  # month-end growth of 1
+    bench: List[Tuple[str, float]] = field(default_factory=list)
+    daily: Optional[
+        object
+    ] = None  # the daily returns (pandas), kept for the topic page's chart
+    bench_daily: Optional[object] = None
+
+    @property
+    def kind_zh(self) -> str:
+        return KIND_ZH.get(self.kind, self.kind)
+
+
+def _growth(daily) -> List[Tuple[str, float]]:
+    g = (1 + daily.fillna(0)).cumprod()
+    m = g.groupby([g.index.year, g.index.month]).tail(1)
+    if len(m) > POINTS:
+        step = -(-len(m) // POINTS)
+        m = m.iloc[list(range(0, len(m) - 1, step)) + [len(m) - 1]]
+    return [(f"{d:%Y-%m-%d}", round(float(x), 5)) for d, x in m.items()]
+
+
+def _max_dd(daily) -> float:
+    g = (1 + daily.fillna(0)).cumprod()
+    return float((g / g.cummax() - 1).min())
+
+
+class Reader:
+    """Reads saved runs under ``data/``; files are read again only when they change."""
+
+    def __init__(self, data: Path):
+        self.data = data
+        self._cache: Dict[Tuple[str, int], object] = {}
+
+    def _parquet(self, path: Path):
+        import pandas as pd
+
+        key = (str(path), path.stat().st_mtime_ns)
+        if key not in self._cache:
+            self._cache[key] = pd.read_parquet(path)
+        return self._cache[key]
+
+    def _json(self, path: Path) -> dict:
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    # ---------------------------------------------------------------- one run
+    def signal_run(self, run: Dict, card: str) -> Cover:
+        rel = f"signal_runs/{run['signal_id']}/{run['spec_hash']}"
+        folder = self.data / rel
+        condition = (folder / "condition_eval.json").exists() or run[
+            "signal_id"
+        ].startswith("cond_")
+        c = Cover(
+            card=card,
+            run=run["run"],
+            kind="condition" if condition else "screen",
+            table="signal_ledger",
+            date=f"{run['at']:%Y-%m-%d}",
+            verdict=run["verdict"],
+        )
+        try:
+            if condition:
+                ev = self._json(folder / "condition_eval.json")
+                raw = ev.get("raw", {})
+                c.sharpe = raw.get("gated", {}).get("sharpe")
+                c.max_dd = raw.get("gated", {}).get("max_drawdown")
+                c.sharpe_basis = "加门控的账，未调波动"
+                c.path = f"{rel}/stages/05_portfolio/returns_gated.parquet"
+                book = self._parquet(self.data / c.path)["value"]
+                base = self._parquet(
+                    folder / "stages/05_portfolio/returns_ungated.parquet"
+                )["value"]
+                k = (ev.get("vol_match") or {}).get("k")
+                if k:
+                    c.bench_daily = base * float(k)
+                    c.note = f"灰线：不加门控的同一本账，按记录的系数 {float(k):.2f} 调到同样波动"
+                else:
+                    c.bench_daily = base
+                    c.note = "灰线：不加门控的同一本账（记录里没有调波动的系数）"
+            else:
+                ev = self._json(folder / "signal_eval.json")
+                c.sharpe = (
+                    ((ev.get("portfolios") or {}).get("signal") or {}).get("net") or {}
+                ).get("sharpe")
+                c.sharpe_basis = "信号组合扣成本后"
+                c.path = f"{rel}/stages/05_portfolio/portfolio_signal.parquet"
+                book = self._parquet(self.data / c.path)["net"]
+                base = self._parquet(
+                    folder / "stages/05_portfolio/portfolio_equal_weight.parquet"
+                )["net"]
+                c.max_dd = _max_dd(book)
+                c.bench_daily = base
+                c.note = "灰线：同一组 ETF 等额做多（筛选记录的比较对象），扣成本后"
+        except (OSError, KeyError, ValueError) as exc:
+            c.problem = f"{MISSING}（{type(exc).__name__}：{_short(exc)}）"
+            return c
+        self._finish(c, book)
+        return c
+
+    def review_run(self, run: Dict, card: str) -> Cover:
+        rel = f"backtest_runs/{run['run']}"
+        c = Cover(
+            card=card,
+            run=run["run"],
+            kind="review",
+            table="experiment_ledger",
+            date=f"{run['at']:%Y-%m-%d}",
+            verdict=run["verdict"],
+            sharpe=run.get("sharpe"),
+            sharpe_basis="评审记录的夏普",
+            path=f"{rel}/equity_curve.parquet",
+        )
+        try:
+            m = self._json(self.data / rel / "metrics.json")
+            c.sharpe = m.get("sharpe_ratio", c.sharpe)
+            c.max_dd = m.get("max_drawdown")
+            eq = self._parquet(self.data / c.path)
+            import pandas as pd
+
+            v = eq.set_index("date")["portfolio_value"]
+            v.index = pd.to_datetime(v.index)
+            book = v.ffill().pct_change(fill_method=None).fillna(0.0)
+        except (OSError, KeyError, ValueError) as exc:
+            c.problem = f"{MISSING}（{type(exc).__name__}：{_short(exc)}）"
+            return c
+        c.note = "这次评审没有保存比较对象的曲线，所以只画这本账"
+        self._finish(c, book)
+        return c
+
+    def late_run(self, run: Dict, card: str, text: Callable[[str], str]) -> Cover:
+        c = Cover(
+            card=card,
+            run=run["run"],
+            kind="late",
+            table="experiment_ledger",
+            date=f"{run['at']:%Y-%m-%d}",
+            verdict=run["verdict"],
+            sharpe=run.get("sharpe"),
+            sharpe_basis="研究记录里的数",
+        )
+        ref = run.get("source_ref", "")
+        log = ref.split("·")[-1].strip() if ref else ""
+        line = _log_line(text(log) if log else "", run["at"])
+        if line:
+            num = line.get("number") or {}
+            c.max_dd = num.get("max_dd")
+            if c.sharpe is None:
+                c.sharpe = num.get("sharpe")
+            c.sandbox = not (line.get("trial") or "trial" in str(line.get("kind", "")))
+        c.path = log
+        c.problem = f"{MISSING}（研究只记了数字，没有保存每天的收益）"
+        return c
+
+    def _finish(self, c: Cover, book) -> None:
+        book = book.dropna()
+        if book.empty:
+            c.problem = f"{MISSING}（文件是空的）"
+            return
+        c.daily = book
+        c.span = (f"{book.index[0]:%Y-%m-%d}", f"{book.index[-1]:%Y-%m-%d}")
+        c.curve = _growth(book)
+        if c.bench_daily is not None:
+            b = c.bench_daily.reindex(book.index)
+            c.bench_daily = b
+            c.bench = _growth(b)
+
+
+def _short(exc: Exception) -> str:
+    s = str(exc)
+    return s.rsplit("/", 1)[-1][:80] if s else ""
+
+
+def _log_line(text: str, at) -> Optional[dict]:
+    """The study log line written at the run's time, or None."""
+    want = f"{at:%Y-%m-%dT%H:%M:%S}"
+    for raw in text.splitlines():
+        try:
+            line = json.loads(raw)
+        except ValueError:
+            continue
+        if str(line.get("time", "")).startswith(want):
+            return line
+    return None
+
+
+ORDER = {"review": 0, "screen": 2, "condition": 2, "late": 3}
+
+
+def choose(runs: Sequence[Dict], pool: Sequence[Dict], card: str) -> Optional[Dict]:
+    """The run a card's cover is drawn from, or None when the card has no recorded run."""
+    mine = [r for r in runs if card in r["ideas"]]
+    if not mine:
+        return None
+    pooled = {p["run"] for p in pool if p.get("run")}
+
+    def rank(r: Dict) -> Tuple:
+        if r["table"] == "experiment_ledger":
+            kind = "late" if r.get("late") else "review"
+        else:
+            kind = "screen"
+        return (
+            0 if r["run"] in pooled else 1,
+            ORDER[kind],
+            0 if r["verdict"] == "PASS" else 1,
+            -r["at"].timestamp(),
+            -r["id"],
+        )
+
+    return sorted(mine, key=rank)[0]
+
+
+def covers(
+    runs: Sequence[Dict],
+    pool: Sequence[Dict],
+    cards: Sequence[str],
+    reader: Reader,
+    text: Callable[[str], str],
+    models: Dict[str, str],
+) -> Dict[str, Cover]:
+    """card -> its cover, for every card that has a recorded run. ``models`` maps a registry ``run`` to its id."""
+    out: Dict[str, Cover] = {}
+    for card in cards:
+        run = choose(runs, pool, card)
+        if run is None:
+            continue
+        if run["table"] == "signal_ledger":
+            c = reader.signal_run(run, card)
+        elif run.get("late"):
+            c = reader.late_run(run, card, text)
+        else:
+            c = reader.review_run(run, card)
+        c.model = models.get(c.run, "")
+        c.bench_model = models.get(f"{c.run}#对照", "")
+        out[card] = c
+    return out
+
+
+def scale(all_covers: Sequence[Cover]) -> Tuple[float, float]:
+    """One log scale for every cover: the lowest and highest growth any curve reaches, widened to round steps."""
+    import math
+
+    vals = [x for c in all_covers for _, x in c.curve + c.bench if x > 0]
+    if not vals:
+        return (0.5, 2.0)
+    lo, hi = min(vals), max(vals)
+    steps = [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0]
+    lo = max([s for s in steps if s <= lo] or [lo])
+    hi = min([s for s in steps if s >= hi] or [math.ceil(hi)])
+    return (lo, hi)

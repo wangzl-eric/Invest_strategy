@@ -16,6 +16,7 @@ import yaml
 from alpha_research.research_pack.home import (
     bridge,
     charter,
+    curves,
     effort,
     github,
     pipeline,
@@ -81,6 +82,10 @@ class View:
     card_runs: List[Any]  # trials only a card records (not in the signal ledger)
     themes: List[Dict]
     sources: List[Source] = field(default_factory=list)
+    covers: Dict[str, Any] = field(
+        default_factory=dict
+    )  # card -> curves.Cover of its recorded run (G213)
+    covers_problem: str = ""  # '' or why the saved runs could not be read
 
     def bucket(self, name: str) -> List[pipeline.Row]:
         return sorted(
@@ -98,8 +103,17 @@ def _dict(text: str) -> dict:
 class Home:
     """Builds a :class:`View` on demand. One instance is shared by the server's threads."""
 
-    def __init__(self, repo: Path, db: Path, ref: str = "origin/main"):
+    def __init__(
+        self,
+        repo: Path,
+        db: Path,
+        ref: str = "origin/main",
+        data: Optional[Path] = None,
+    ):
         self.src, self.db = GitSource(repo, ref), db
+        self.data = data  # data/ of the main checkout: the saved runs the strategy cards' covers are read from (G213)
+        self._reader = curves.Reader(data) if data else None
+        self._covers: Tuple[Any, Dict[str, Any], str] = (None, {}, "")
         self.fetch_error = ""
         self._lock = threading.Lock()
         self._repo: Optional[Repo] = None
@@ -266,8 +280,55 @@ class Home:
             card_runs=runs,
             themes=_themes(f, rows),
         )
+        out.covers, out.covers_problem = self._cover_runs(repo, pool, rows)
         out.sources = self._sources(out, db_problem)
         return out
+
+    def _cover_runs(
+        self, repo: Repo, pool: List[Dict], rows: List[pipeline.Row]
+    ) -> Tuple[Dict[str, Any], str]:
+        """card -> the cover of its recorded run, read from the saved files; cached until the ledger or main moves."""
+        if self._reader is None:
+            return {}, "没有给出 data 文件夹"
+        key = (repo.sha, self._records[0])
+        if self._covers[0] == key:
+            return self._covers[1], self._covers[2]
+        problem = ""
+        try:
+            runs = records.runs(self.db)
+            reg = yaml.safe_load(repo.files.get(threads.MODELS, "")) or []
+            models = {
+                str(m["run"]): str(m["id"])
+                for m in reg
+                if isinstance(m, dict) and m.get("run")
+            }
+            names = {
+                str(m["id"]): str(m.get("name", ""))
+                for m in reg
+                if isinstance(m, dict) and m.get("id")
+            }
+            found = curves.covers(
+                runs,
+                pool,
+                [r.id for r in rows],
+                self._reader,
+                lambda p: self._text(repo, p),
+                models,
+            )
+            for c in found.values():
+                c.model_name, c.bench_name = names.get(c.model, ""), names.get(
+                    c.bench_model, ""
+                )
+        except (OSError, records.sqlite3.Error, ValueError) as exc:
+            found, problem = {}, f"读不到保存的运行：{exc}"
+        self._covers = (key, found, problem)
+        return found, problem
+
+    def _text(self, repo: Repo, path: str) -> str:
+        """A committed text file of main (a study's log), or ''."""
+        if path in repo.files:
+            return repo.files[path]
+        return self.src.texts(repo.sha, [path]).get(path, "")
 
     def _sources(self, v: View, db_problem: str) -> List[Source]:
         fetched = self.src.last_fetch()
@@ -307,6 +368,13 @@ class Home:
                 f"{len(v.notes)} 条",
                 "实时",
                 missing.get(v.notes_problem, v.notes_problem),
+            ),
+            Source(
+                "保存的运行（策略卡片封面的收益曲线）",
+                v.now,
+                f"{len(v.covers)} 张卡有记录的运行，{sum(1 for c in v.covers.values() if c.curve)} 条曲线",
+                "账本或 main 变了才重读",
+                v.covers_problem,
             ),
         ]
         return out

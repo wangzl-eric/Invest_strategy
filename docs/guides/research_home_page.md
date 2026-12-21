@@ -13,6 +13,7 @@ make research    # the same server, after rebuilding the browser, plus JupyterLa
 | address | shows |
 |---|---|
 | `/` | the home page; an open page asks for changes every minute |
+| `/embed` | the same page without its title bar, for a frame in the IBKR Analytics app (G213) |
 | `/topic/IDEA-105` | one card's thread: its last report, then every record about it, newest first |
 | `/topic/IDEA-105/family` | the threads of all cards it grew from, or that grew from it, merged |
 | `/research_browser/index.html` | the research browser, at its old address |
@@ -23,20 +24,25 @@ make research    # the same server, after rebuilding the browser, plus JupyterLa
 
 *2026-12-21, goal G213: the rendering was redrawn; every number and every source stayed as in G191.*
 
-The page is a control panel, up to 1280 px wide, one column on a phone. Light and dark follow the system.
+The page is a dark dashboard in the look of the IBKR Analytics app (`dashboard/frontend`, its CYBORG colours, Inter,
+11 px upper-case labels, thin borders, one blue accent). It fills the window. A fixed top bar holds the title, the read
+time, a mark (实时 on the server, 静态副本 in the static copy) and the tabs. The tabs are radio buttons and CSS, so they
+work in the static copy too, and the live refresh keeps the chosen tab. A link such as `/#gal` opens a tab.
 
-- A fixed top bar holds the title, the read time, a mark (实时 on the server, 静态副本 in the static copy) and the section links.
-- The first row has five tiles, each one number with a label and a line under it: cards in progress, cards that ever
-  passed a trial, this week's trials (with the weekly cap when the lead's plan file gives one), PRs merged this week,
-  and questions waiting on the owner.
-- **等你决定.** One card per question, the most useful first: the lead's `rank` where it gave one, then the longest
-  waiting. The lead's `reply` is highlighted as a phrase the owner can say back. The charter's open questions follow
-  as smaller cards.
-- **研究管线** is a board with one column per stage: idea, EDA, screen (with pre-check), review (with adversarial
-  review), pool. Every card that is not a method card sits in exactly one column. Its pill says where it stands:
-  等你决定 (an open question names it), 等主管决定, 在做, 停住, 排队 or 已结束. Each pill is a dot and a word, so
-  colour never carries the meaning alone. Stopped and finished cards fold under their column. The old lists with each
-  card's reason, the stage counts (table 4) and the pool (table 2) fold under the board.
+- **总览**, the first screen, fits a laptop window without scrolling:
+  - five tiles, each one number with a label and a line under it: cards in progress, cards that ever passed a trial,
+    this week's trials (with the weekly cap when the lead's plan file gives one), PRs merged this week, and questions
+    waiting on the owner;
+  - **等你决定**, one card per question, the most useful first: the lead's `rank` where it gave one, then the longest
+    waiting. The lead's `reply` is highlighted as a phrase the owner can say back. The charter's open questions
+    follow as smaller cards;
+  - **研究管线**, a board with one column per stage: idea, EDA, screen (with pre-check), review (with adversarial
+    review), pool. Every card that is not a method card sits in exactly one column. Its pill says where it stands:
+    等你决定 (an open question names it), 等主管决定, 在做, 停住, 排队 or 已结束. Each pill is a dot and a word, so
+    colour never carries the meaning alone. Stopped and finished cards fold under their column.
+
+  The question panel and each column scroll inside themselves.
+- **策略卡片**, the gallery: one card per IDEAS card, method cards left out. See "Strategy cards" below.
 - **精力分布** has two column charts for the last six weeks, each with its numbers table folded under it:
   - figure 1, trials and predictive looks (table 1);
   - figure 2, merged PRs by kind, stacked.
@@ -44,13 +50,51 @@ The page is a control panel, up to 1280 px wide, one column on a phone. Light an
   Hover or keyboard focus on a bar gives its week, kind and value. The two shares of research and the PR lists are in
   a fold.
 - **团队** is the queue's table, with the status as a pill.
-- **研究主题** is a grid of cards with a search box that runs in the page. The search is not in the static copy, which
-  carries no script. The themes table (table 3) is under the grid.
-- **原则** and **来源** are as before.
+- **管线清单** has the lists with each card's reason and date, the stage counts (table 4) and the pool (table 2).
+- **研究主题** is the themes table (table 3).
+- **原则** and **来源** are as before. 来源 has one more line: the saved runs the covers come from.
 
-A topic page uses the same top bar. It shows the card's pill, the seven stages with the one reached marked, the verdict,
-and then the thread as a vertical timeline. A filled dot is a record and a hollow dot is a summary. The reports,
-family and decisions sit in a side column, which moves under the timeline on a phone.
+A topic page uses the same top bar, with the tabs as links back to the home page. It shows the card's pill, the
+verdict pill of its cover run, the seven stages with the one reached marked, and the verdict. Where the card's cover
+has a curve, the shared book chart (`knowledge.shared.book_chart`, G139) of the same saved run follows, on a light
+panel, with 怎么看 and 说明什么 under it. Then comes the thread as a vertical timeline. A filled dot is a record and a
+hollow dot is a summary. The reports, family and decisions sit in a side column, which moves under the timeline on a
+phone.
+
+### Strategy cards
+
+The cover of a card is the return curve of one recorded run, read from the files that run saved. Nothing is computed
+again, and a card with no recorded run gets no curve.
+
+- **Which run.** `curves.choose` picks, among the runs that name the card in `signal_ledger` (screens and condition
+  tests, never looks or clock re-runs) and `experiment_ledger`: the run in the strategy pool first, then a formal
+  review, then a screen or condition test, then a row recorded late; within that a PASS first, then the newest.
+- **What is drawn.** The growth of 1, month-end points, on one log scale shared by every card, with a dashed line at 1:
+  - a screen draws the signal book after costs (`stages/05_portfolio/portfolio_signal.parquet`, `net`) against the
+    equal-weight book of the same ETFs (`portfolio_equal_weight.parquet`);
+  - a condition test draws the gated book (`returns_gated.parquet`) against the ungated one
+    (`returns_ungated.parquet`), scaled by the recorded `vol_match.k`;
+  - a review draws `equity_curve.parquet`; reviews saved no comparison series, and the card says so.
+- **The numbers.** Under the cover: Sharpe, maximum drawdown and verdict from the same run, then its date, kind and id.
+- **No curve.** A run whose files are missing or unreadable shows 曲线文件缺失 and why (a row recorded late keeps only
+  numbers in its study's `sandbox_log.jsonl`). A card with no run says its stage in words, for example
+  探索分析已完成 / 未回测.
+- **Training sandbox.** A run that is a sandbox fit and not a trial carries the label 训练沙盒，不是检验结果 on its
+  cover, and the switch 显示训练沙盒的曲线 hides those curves. No such cover exists on 2026-12-21: every late row is
+  a trial. Whether sandbox curves are shown at all is open question Q8 of the reporting charter draft.
+- **Order and filters.** Pool first, then cards that passed, then cards with a curve, then the rest, newest first in
+  each. In the live page, a search box and filters for status, family and order run in the page. The static copy
+  has no script.
+- **Model ids.** Every curve on the page is a model in the lineage registry (G146). The covers' screens and condition
+  tests were entered by G213 as M-150 to M-191, each with its `run`, and its comparison as `run: <run>#对照`
+  (`docs/plans/2026-12-21_g213_home_redesign/register_cover_models.py`). A curve without an id is not drawn on the
+  topic page, and the page says so.
+
+### Mounting it in the IBKR Analytics app
+
+The page is one fragment that can sit inside another page. Every class starts with `rh-` (`page.scope` adds it), the
+CSS is scoped under `.rh`, and the script touches only `#rh…` ids. `/embed` serves the same page without its title, for
+a frame in a Dash tab.
 
 ## What is live and what is not
 
@@ -60,6 +104,7 @@ Each request reads the sources again. Nothing is built beforehand.
 |---|---|---|
 | git objects of `origin/main` (cards, EDAs, specs, pre-checks, themes, tracker, charter, merged PRs) | pipeline, PR chart, threads, principles | the last `git fetch`; the server fetches every 10 minutes |
 | `signal_ledger` and `strategy_pool`, opened read-only | trials, looks, the pool | now |
+| `signal_ledger` and `experiment_ledger` (read-only), with the files each run saved under `data/signal_runs/` and `data/backtest_runs/` | the strategy cards' covers and the topic page's curve | when the ledger or `main` moves |
 | `gh pr list --state merged` (read, never written) | the merged PRs that have no merge commit of their own on `main` (they came in through another PR) | the last read; the server reads it every 10 minutes, and says so when `gh` is missing or signed out |
 | the lead's `queue.json`, `topic_notes.json`, `plan/current.json` | team, waiting on the owner, discussions, the weekly trial cap | when the lead last wrote them |
 
