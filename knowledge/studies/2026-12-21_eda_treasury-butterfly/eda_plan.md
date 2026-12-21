@@ -14,8 +14,8 @@ training period only, to 2021-12-31 (DX52). The CME chains end 2026-10-23, so th
   - It found a half-life of about 28 trading days, and the 5-year point cheap on 2026-03-27 (residual $z$ about
     −2.5).
   - That window covers part of the exploratory period (2024-02 to 2025-09) and **five months of the holdout**
-    (2025-10 to 2026-02), in cash yields, not futures. The holdout's first months are therefore not unseen. The
-    lead decides whether the final run starts later; this plan does not move the holdout.
+    (2025-10 to 2026-02), in cash yields, not futures. The holdout's first months are therefore not unseen.
+  - **Lead decision, 2026-12-21, added before any data run (see §9).**
 - **IDEA-097's EDA** read ZT and ZN returns for the 2s10s slope over the same training years. The fly in this card
   has not been read.
 - **Published, checked against the papers (card IDEA-109, evidence table).**
@@ -200,3 +200,23 @@ mean of a daily book.)
   - no spec, no screen, no trial beyond the counted looks;
   - nothing after 2025-09-30 is read;
   - no pysystemtrade daily return is used (SL-001).
+
+## 9. The final run's verdict window (lead decision, 2026-12-21, added before any data run)
+
+**Decision (lead, 2026-12-21).** The cash fly the FIRV book notebooks read over 2024-02-26 to 2026-02-25 counts as
+seen data for this card.
+
+**What the single final run counts:**
+- **The verdict** counts only the unseen months of the final run's window:
+  - **2022-01 to 2024-01**;
+  - **2026-03 to the end of the futures data** (2026-10-23).
+- **The full window** is shown beside the verdict, marked **"partly seen"**. It is not the verdict.
+
+**Why.** The notebooks read the shape and the dislocations of the same 2s5s10s curvature this card trades, over
+2024-02 to 2026-02. They read it in cash yields, not futures, but the thing traded is the same. The futures fly
+follows the cash fly (`futures_vs_cash` expects a correlation above 0.6), so a final run that counted those months
+would partly re-score what was already seen. Months no one has read for this question keep the verdict honest. The
+cost is a smaller verdict sample: about 25 months plus about 8.
+
+This section changes nothing in the EDA itself: the descriptive panels still read to 2025-09-30 and the looks to
+2021-12-31.

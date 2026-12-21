@@ -6,7 +6,7 @@
 - **Citations checked against the papers.**
   - Duarte, Longstaff & Yu 2007: 2005 working paper read (abstract, introduction, section 3). The butterfly is on the swap curve, 0.4–0.6% a month at 10% volatility, Sharpe 0.52–0.76, **positively skewed**. This corrects the harvest note's assumed negative-skew tail.
   - Vayanos & Vila 2021, Greenwood & Vayanos 2014, Hu, Pan & Wang 2013: abstracts as shown in search results.
-- **Disclosed in the plan.** The FIRV notebooks read the cash fly over 2024-02 to 2026-02, five months into the holdout. The lead decides whether the final run starts later.
+- **Disclosed in the plan.** The FIRV notebooks read the cash fly over 2024-02 to 2026-02, five months into the holdout. Lead decision 2026-12-21 (plan §9, study.yaml): the final run's verdict counts only the unseen months 2022-01 to 2024-01 and 2026-03 to the end of the futures data; the full window is shown beside it, marked partly seen.
 - **Counted looks: three declared, none run.**
   - P7-1: daily CME slope at 5 sessions.
   - P7-2: the weekly pysystemtrade sample 1993 to 2010-05 (within SL-001; `read_to` declared).

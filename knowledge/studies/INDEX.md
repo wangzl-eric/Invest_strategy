@@ -106,7 +106,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does a level- and slope-neutral ZT/ZF/ZN butterfly revert after a rich or cheap belly, by enough to pay three legs of costs, and does the earlier weekly sample (1993 to 2010-05) agree?
 - **Verdict**: —
-- **Next step**: plan committed 2026-12-21 before any data run (G228); run the checks, then the looks, then the one Chinese HTML page
+- **Next step**: plan committed 2026-12-21 before any data run (G228); run the checks, then the looks, then the one Chinese HTML page. Final run (lead decision 2026-12-21, plan section 9): the verdict counts only the unseen months 2022-01 to 2024-01 and 2026-03 to the end of the futures data; the full window is shown beside it, marked partly seen (the FIRV book notebooks read the cash fly over 2024-02 to 2026-02)
 
 | Input | From | Check |
 |---|---|---|
