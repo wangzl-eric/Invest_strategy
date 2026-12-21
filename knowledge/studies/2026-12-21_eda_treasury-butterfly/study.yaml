@@ -2,7 +2,7 @@ id: 2026-12-21_eda_treasury-butterfly
 date: 2026-12-21
 title: "EDA: IDEA-109, the Treasury futures 2s5s10s butterfly, neutral to the curve's level and slope"
 question: "Does a level- and slope-neutral ZT/ZF/ZN butterfly revert after a rich or cheap belly, by enough to pay three legs of costs, and does the earlier weekly sample (1993 to 2010-05) agree?"
-status: active
+status: complete
 kind: eda
 card: IDEA-109
 data_cutoff: 2025-09-30
@@ -45,7 +45,7 @@ inputs:
     read_from: 2010-06-01
     frequency: daily
     check: signed-off
-report: eda_plan.md
+report: treasury_butterfly_eda.html
 ideas: [IDEA-109]
-verdict: ""
-next_step: "plan committed 2026-12-21 before any data run (G228); run the checks, then the looks, then the one Chinese HTML page. Final run (lead decision 2026-12-21, plan section 9): the verdict counts only the unseen months 2022-01 to 2024-01 and 2026-03 to the end of the futures data; the full window is shown beside it, marked partly seen (the FIRV book notebooks read the cash fly over 2024-02 to 2026-02)"
+verdict: "close recommended (lead decision pending): fading the level- and slope-neutral ZT/ZF/ZN fly earned nothing before costs (P7-1 t 0.35, P7-2 t 0.32) and the fixed book lost 0.47% a month after 1x costs (P7-3 t -4.51); costs 6% a year; the futures fly is not the cash curvature (correlation 0.24)"
+next_step: "lead's decision on the close (DX54). If kept: a derived conditioner card for a stress-only fade (high_vol or vol_spike, weekly), tested on its own windows. The final run's window of plan section 9 (2022-01 to 2024-01, 2026-03 on) is not read"

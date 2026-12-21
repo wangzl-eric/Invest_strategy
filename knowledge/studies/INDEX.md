@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
-| [EDA: IDEA-109, the Treasury futures 2s5s10s butterfly, neutral to the curve's level and slope](2026-12-21_eda_treasury-butterfly/) | 2026-12-21 | active | 2025-09-30 | [eda_plan.md](2026-12-21_eda_treasury-butterfly/eda_plan.md) | [IDEA-109](../reports/IDEAS.md#idea-109) |
+| [EDA: IDEA-109, the Treasury futures 2s5s10s butterfly, neutral to the curve's level and slope](2026-12-21_eda_treasury-butterfly/) | 2026-12-21 | complete | 2025-09-30 | [treasury_butterfly_eda.html](2026-12-21_eda_treasury-butterfly/treasury_butterfly_eda.html) | [IDEA-109](../reports/IDEAS.md#idea-109) |
 | [EDA: IDEA-108, the VIX-futures term premium against the same-beta ES hold](2026-12-21_eda_vix-term-premium/) | 2026-12-21 | active | 2025-09-30 | [eda_plan.md](2026-12-21_eda_vix-term-premium/eda_plan.md) | [IDEA-108](../reports/IDEAS.md#idea-108) |
 | [How far can our simulated pass chances be trusted (G177)](2026-12-20_simulation_calibration/) | 2026-12-20 | complete | 2025-03-25 | [real_data_rule.html](2026-12-20_simulation_calibration/real_data_rule.html) | — |
 | [EDA: IDEA-105 commodity sleeve, trend plus carry against long-only (G163)](2026-12-19_eda_commodity-trend-carry/) | 2026-12-19 | complete | 2025-09-30 | [commodity.html](2026-12-19_eda_commodity-trend-carry/commodity.html) | [IDEA-105](../reports/IDEAS.md#idea-105) |
@@ -102,11 +102,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-109, the Treasury futures 2s5s10s butterfly, neutral to the curve's level and slope
 
-`2026-12-21_eda_treasury-butterfly` · active · data to 2025-09-30
+`2026-12-21_eda_treasury-butterfly` · complete · data to 2025-09-30
 
 - **Question**: Does a level- and slope-neutral ZT/ZF/ZN butterfly revert after a rich or cheap belly, by enough to pay three legs of costs, and does the earlier weekly sample (1993 to 2010-05) agree?
-- **Verdict**: —
-- **Next step**: plan committed 2026-12-21 before any data run (G228); run the checks, then the looks, then the one Chinese HTML page. Final run (lead decision 2026-12-21, plan section 9): the verdict counts only the unseen months 2022-01 to 2024-01 and 2026-03 to the end of the futures data; the full window is shown beside it, marked partly seen (the FIRV book notebooks read the cash fly over 2024-02 to 2026-02)
+- **Verdict**: close recommended (lead decision pending): fading the level- and slope-neutral ZT/ZF/ZN fly earned nothing before costs (P7-1 t 0.35, P7-2 t 0.32) and the fixed book lost 0.47% a month after 1x costs (P7-3 t -4.51); costs 6% a year; the futures fly is not the cash curvature (correlation 0.24)
+- **Next step**: lead's decision on the close (DX54). If kept: a derived conditioner card for a stress-only fade (high_vol or vol_spike, weekly), tested on its own windows. The final run's window of plan section 9 (2022-01 to 2024-01, 2026-03 on) is not read
 
 | Input | From | Check |
 |---|---|---|
