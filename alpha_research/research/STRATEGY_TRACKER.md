@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-21: RF-TEAM G193 (researcher session rf-team-g160-bond-state) — the gate before a trial is qualitative (DX165): pre-check item 4 is the economic case, the computed pass chance is retired; no recorded hash or verdict moved; no trial
+# 2026-12-21: RF-TEAM G198 (researcher session spare-1) — a register of sign-off limits, refused by the study registry check; seven older studies recorded as waivers; no card, ledger row, gate or config changed
 # 2026-12-20: RF-TEAM G187 (researcher session rf-team-g162-credit-hedge) — independent check of G184 (PR 368): six points cleared; last point (a screen could run without a product it names) fixed on fc234d38, cleared; recorded results do not move; no trial
 # 2026-12-20: RF-TEAM G184 (researcher session spare-4) — tradable universe version 2 for new specs (DX144, DX159, DX163), proposed to the owner; recorded specs keep version 1; no trial
 # 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner), cleared at 7fffaf73; no trial
@@ -309,6 +310,15 @@
 | 8 | Quality + Safe-Haven Overlay | Elena | Equity/Multi-Asset | IN REVIEW | 2 | — | — | `quality_safe_haven_2026-03-17_in_review/` |
 
 All folders under `research/strategies/`.
+
+### 2026-12-21 — RF-TEAM G198: sign-off limits enforced where a study declares its reads (researcher session spare-1)
+- Lead goal G198, from G197: a sign-off's own limits (the pysystemtrade history: "weekly and monthly returns", "before 2010-06") were written only as words in the data ledger, and two studies read past them.
+- `knowledge/studies/SIGNOFF_LIMITS.yaml` holds 8 limits, each copied from the words of a recorded sign-off row (a test checks the quote is verbatim in the row). A study dated 2026-12-21 or later declares `frequency` beside `series` and `read_from`; `study_registry check` refuses a frequency, window or series beyond the limit, in the style of `RESERVATIONS.yaml`. Older folders are checked on what they already state; seven are recorded as waivers (five judged beyond the limit by G197, two not judged).
+- It cannot see code that opens more than the study declares, nor `signal.yaml`, `condition.yaml`, pool manifests or notebooks. A sign-off that adds a limit later needs the lead to add the entry; nothing forces it.
+- Files: `knowledge/studies/SIGNOFF_LIMITS.yaml`, `knowledge/shared/signoff_limits.py`, `knowledge/shared/study_registry.py`, `knowledge/shared/eda/scaffold.py`, `knowledge/studies/TEMPLATE.md`, `tests/unit/test_signoff_limits.py`, `docs/plans/2026-12-21_signoff_limits_register_plan.md`. No card, ledger row, gate or config changed.
+- 2026-12-21 lead answers: FRED's 8 excluded codes are read from `pit.py` and G160's `run_abroad.py` (cited as `series_from`, a test checks each code is in them); sign-off rows with limit words and no entry are a warning, never a refusal; cta_start and best-book stay `not-judged` with what each declares in the plan (4b).
+- 2026-12-21 G201 holds, fixed: H1 waiver WV-008 for PR #309's study; H2 a frozen `older_studies` list instead of the folder date; H3 empty `frequency` is none; H4 a limited slug under `source` is refused for a new study; H5 a test that names no real row. cta_start and best-book are `inside` (code read by G201); SL-008 carries the owner's two missing values.
+- Status: COMPLETE (waits for the lead: review, merge; the owner decides any separate pre-commit hook)
 
 ### 2026-12-19 — RF-TEAM G170: IDEA-100 V0 in the book and an honest prior (train sandbox, uncounted)
 - Lead goal G170. Plan committed (57d46ab1) before any run; returns to 2021-12-31 only, past it only the session count (1,231 to 2026-11-27). No counted trial, no spec written.
