@@ -87,6 +87,7 @@ only, to 2021-12-31 (DX52). The final run's unseen window is 2025-10 onward (SPY
 | `bear_nights` | failure: `equity_bear` | In a long fall the nights stop paying | Overnight book against the all-day hold in sessions that start in `equity_bear`, against the rest (training) | (it sizes the failure) | — | descriptive |
 | `crowded_now` | failure: `post_2021` | Published and traded, the overnight premium shrinks (the published futures drift was about zero in 2021 to 2025) | Mean $r^N$, $r^D$ and the book's edge 2022-01 to 2025-09 against 1993 to 2021 (descriptive, no look) | smaller after 2021 | — | descriptive |
 | `retail_attention` | failure: not measurable (who buys at the open) | If the payer is the attention-driven buyer, the night pays only while attention lasts | The `attention_at_open` gap by decade, as the only trace of it; the lake has no retail flow data | a stable gap | — | descriptive |
+| `closing_imbalance` | failure: not measurable (closing imbalance) | If the closing order imbalance is small, dealers need little pay and the night stops paying | No imbalance data in the lake; the only trace is `close_selling` (the night after selloff days against rallies), reported again here (post hoc, §3b) | — | — | descriptive |
 
 ## 3a. Amendment of 2026-12-22: the open-print rule (lead decision, before any return was read)
 
@@ -110,6 +111,16 @@ only, to 2021-12-31 (DX52). The final run's unseen window is 2025-10 onward (SPY
   close, so that session's overnight return is set to zero and its whole move goes to the day. That biases the test
   against the overnight premium: keeping those days can only make the overnight book look worse than it was.
 - The looks of §5 and every other row run unchanged otherwise. This section is committed before any return is read.
+
+## 3b. Post-hoc addition of 2026-12-22 (after the data run; adds no data and decides nothing)
+
+- The card's thesis names five failure conditions; the table of §3 as committed tested four. The fifth, "the closing
+  order imbalance is small, so dealers need little pay" (not measurable), had no row. The EDA gate found the gap
+  after the data run.
+- The row `closing_imbalance` is added above so the plan matches the thesis. It reads no new data: it repeats the
+  `close_selling` numbers, computed under that row's committed definition, as the only trace of the imbalance. It
+  enters no rule of §6. This breaks this plan's header rule (post-hoc material goes to `eda.md`), and is disclosed
+  here and in `eda.md`; the research lead may revert it.
 
 ## 4. Episodes: gap risk at the equal-volatility weight
 

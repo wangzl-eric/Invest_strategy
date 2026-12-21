@@ -1832,3 +1832,36 @@
   prs: []
   status: benchmark
   first_seen: 2026-12-21
+
+- id: M-197
+  name: IDEA-113 隔夜持有 SPY：收盘买、开盘卖，按全天持有的波动放大（最多 2 倍），扣每边 0.5 bp
+  kind: candidate
+  parent: null
+  change: 只持有从收盘到第二天开盘这一段，仓位 = 全天收益波动 ÷ 隔夜收益波动（过去 63 天，截在 2），每天两次竞价成交
+  card: IDEA-113
+  studies: [knowledge/studies/2026-12-21_eda_overnight-sp]
+  prs: []
+  status: tested
+  first_seen: 2026-12-22
+
+- id: M-198
+  name: IDEA-113 隔夜账按筛选规则 3 的成本下限（每边 2 bp）
+  kind: candidate
+  parent: M-197
+  change: 同 M-197，每边成本 2 bp：筛选规则 3 的下限
+  card: IDEA-113
+  studies: [knowledge/studies/2026-12-21_eda_overnight-sp]
+  prs: []
+  status: tested
+  first_seen: 2026-12-22
+
+- id: M-199
+  name: IDEA-113 的对照：全天持有 SPY（仓位 1，收盘到收盘）
+  kind: benchmark
+  parent: M-197
+  change: 仓位固定为 1，全天持有，不交易：卡片要打败的对象
+  card: IDEA-113
+  studies: [knowledge/studies/2026-12-21_eda_overnight-sp]
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-22
