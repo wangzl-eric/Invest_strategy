@@ -160,7 +160,7 @@ Clock: each look reads months that ended by 2021-12-31 (DX52).
 Recommendation: close
 Reason: The payer and the curve hold (hedgers long in 92% of weeks, contango on 84% of sessions), but the short's return is equity beta: after the same-beta ES hold the residual is −1.72% a month (t −1.27) and negative under every hedge window, tenor and SVXY. At the plan's stress weight 2018-02-05 and 2020-03 each cost more than 10% of the book, and at the weight that survives the sleeve would lose 1.27% a year.
 Concluded: 2026-12-21
-Lead decision: pending
+Lead decision: close (lead, 2026-12-21). Checked by an independent recomputation from the lake (own CM30 and ES front-by-open-interest series, 252-session two-session beta): unhedged short +3.18% a month (t 1.60), residual −1.29% a month (NW t −0.94), 102 months, 2018-02-05 CM30 +99.6%; the same sign and the same verdict as P7-1. The derived card of section 9 (long VX as an equity-beta reducer) is not carded now: the residual's mirror is not significant (t 1.27) and 2022–23 point the other way; it goes to the base book's tail-hedge design list (DX105) beside the other hedge candidates.
 
 Plan §6 close triggers met: P7-1's mean ≤ 0; §4 "not worth a sleeve" (and "not survivable at $w^*$").
 `contango_share` held, so the close is about returns, not the curve.
