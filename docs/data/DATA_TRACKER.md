@@ -49,6 +49,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | IV-KI-1 |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
+| `fred/macro/alfred_us/native` | success 2026-12-20 · rows 87,128, sessions 1919-01-01 → 2026-12-01 | WARN 2026-12-20 | WARN 2026-12-21 | — |
 | `fred/macro/global/native` | success 2026-12-18 · rows 11,134, sessions 1950-01-01 → 2026-11-01 | WARN 2026-11-29 | WARN 2026-12-19 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
@@ -181,6 +182,25 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - workaround: use eps_norm_* or eps_gaap_* throughout, both are stored
 
 ## Log
+
+### 2026-12-21
+
+- `signoff WARN` `fred/macro/alfred_us/native` — owner go-ahead 2026-12-21 ("idea 106的话，嗯，ETA 可以开始跑了。", spoken by voice into the lead session at about 09:27 SGT, speech transcript in which "ETA" is the recognizer's "EDA"; relayed to the G206 session by the lead as G208), answering the lead's ask "回'签收'，EDA 马上开跑" for the 16 ALFRED series. The words are a spoken go-ahead for the EDA; the lead read them as the data sign-off and this row records that reading. WARN (FAIL 0, golden April 2020 9/9; verification data/verification/fred/macro/alfred_us/2026-12-21/report.md), for the 16 series of G206 only: UMCSENT; Philadelphia GACDFSA066MSFRBPHI, NOCDFSA066MSFRBPHI, GACDFNA066MNFRBPHI, NOCDFNA066MNFRBPHI; Empire GACDISA066MSFRBNY, NOCDISA066MSFRBNY, GACDINA066MNFRBNY, NOCDINA066MNFRBNY; Dallas BACTSAMFRBDAL, BACTUAMFRBDAL; PAYEMS, INDPRO, RSAFS, HOUST, DGORDER. Limit (report section 5): Monthly frequency only; read to 2025-09-30, each series from its real-time start in section 1 (earlier months only as history inside a vintage); use limited to first-print and as-of reads of the stored vintages for IDEA-106's EDA and its tests, never the latest revised values as if known at the time; the seasonally adjusted regional surveys only for the revision audit. Three reservations: (1) each value read from the first month-end on or after its public day (EDA plan 2d; Michigan the later of ALFRED day + 35 and its next release, since FRED is the live source), the hard side never from the latest vintage; (2) regional surveys in their not seasonally adjusted versions, their single vintage before the real-time start taken as known at the time (unverifiable before ALFRED); (3) UMCSENT from 1978. The proposed pit.py lags stay a proposal in PR #389. ([ref](history/2026-12-21_alfred_soft_hard_verification.md))
+
+### 2026-12-20
+
+- `ingest success` `fred/macro/alfred_us/native` — rows 83,213, sessions 1919-01-01 → 2026-12-01 ([ref](../../data_lake/clean/fred/macro/alfred_us/native/_ingest_manifest.json))
+- `verify FAIL` `fred/macro/alfred_us/native` — published values 83,213, 11 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
+- `ingest success` `fred/macro/alfred_us/native` — rows 84,523, sessions 1919-01-01 → 2026-12-01 ([ref](../../data_lake/clean/fred/macro/alfred_us/native/_ingest_manifest.json))
+- `verify WARN` `fred/macro/alfred_us/native` — published values 84,523, 11 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
+- `verify WARN` `fred/macro/alfred_us/native` — published values 84,523, 11 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
+- `ingest success` `fred/macro/alfred_us/native` — rows 87,128, sessions 1919-01-01 → 2026-12-01 ([ref](../../data_lake/clean/fred/macro/alfred_us/native/_ingest_manifest.json))
+- `verify WARN` `fred/macro/alfred_us/native` — published values 87,128, 16 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
+- `ingest success` `fred/macro/alfred_us/native` — rows 87,128, sessions 1919-01-01 → 2026-12-01 ([ref](../../data_lake/clean/fred/macro/alfred_us/native/_ingest_manifest.json))
+- `verify WARN` `fred/macro/alfred_us/native` — published values 87,128, 16 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
+- `note` `fred/macro/alfred_us/native` — G206: verification WARN (16 series, FAIL 0, golden 9/9) for IDEA-106; not signed off, report for the owner; three runs of 2026-12-21 kept (run 1 FAIL from dropped empty values, fixed) ([ref](history/2026-12-21_alfred_soft_hard_verification.md))
+- `verify WARN` `fred/macro/alfred_us/native` — published values 87,128, 16 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
+- `verify WARN` `fred/macro/alfred_us/native` — published values 87,128, 16 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
 
 ### 2026-12-19
 

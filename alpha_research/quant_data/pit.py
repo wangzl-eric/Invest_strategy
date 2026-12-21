@@ -114,6 +114,24 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     "SPASTT01DEM661N": 45,  # Germany share price index (price only)
     "SPASTT01GBM661N": 45,  # UK share price index (price only)
     "SPASTT01JPM661N": 45,  # Japan share price index (price only)
+    # 2026-12-21, G206 (IDEA-106), PROPOSAL waiting for the owner's data sign-off: the largest day of first
+    # publication after the reference month's start, measured on ALFRED for 2016-03..2025-08 (114 months;
+    # verify_alfred report of 2026-12-21). Used only on the latest-vintage path; the IDEA-106 study reads
+    # each value on its own ALFRED publication day instead. Median in brackets.
+    # Michigan: largest release day 57 on Michigan's own dates [26]; FRED, the live source, posts ~4 weeks later,
+    # so 57 + 35 (IDEA-106 plan §2d)
+    "UMCSENT": 92,
+    "GACDFSA066MSFRBPHI": 26,  # Philadelphia Fed, seasonally adjusted [17]
+    "NOCDFSA066MSFRBPHI": 26,
+    "GACDFNA066MNFRBPHI": 26,  # same, not seasonally adjusted [17]
+    "NOCDFNA066MNFRBPHI": 26,
+    "GACDISA066MSFRBNY": 17,  # New York Fed Empire State [14]
+    "NOCDISA066MSFRBNY": 17,
+    "GACDINA066MNFRBNY": 17,
+    "NOCDINA066MNFRBNY": 17,
+    "BACTSAMFRBDAL": 32,  # Dallas Fed: last Monday of the reference month, Tuesday after a holiday (its calendar;
+    "BACTUAMFRBDAL": 32,  # ALFRED dates run one release late in 8 months, G207) [27]
+    "DGORDER": 82,  # durable goods orders, the 2018-19 shutdown included [55]
 }
 
 # Fallback lags by inferred reference-period spacing (calendar days).
