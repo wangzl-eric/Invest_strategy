@@ -101,3 +101,78 @@ def read(db: Path) -> Tuple[List[Dict], List[Dict]]:
         }
         for s, state, run, verdict, hist, registered, updated in pool
     ]
+
+
+def runs(db: Path) -> List[Dict]:
+    """Every recorded run a card's cover can be drawn from (G213): screens and condition tests of ``signal_ledger``
+    (not looks), and the rows of ``experiment_ledger`` that name a card. Oldest first; read-only.
+    """
+    if not db.exists():
+        raise FileNotFoundError(db.name)
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
+    try:
+        sig = con.execute(
+            "SELECT id, signal_id, spec_hash, verdict, idea_ids, created_at FROM signal_ledger "
+            "WHERE verdict != 'EDA_LOOK' ORDER BY id"
+        ).fetchall()
+        cols = _columns(con, "experiment_ledger")
+        late = {"ran_at", "recorded_late", "source_ref"} <= cols
+        book = (
+            con.execute(
+                "SELECT id, strategy_id, run_id, verdict, sharpe, idea_ids, created_at"
+                + (", recorded_late, ran_at, source_ref" if late else ", 0, NULL, NULL")
+                + " FROM experiment_ledger ORDER BY id"
+            ).fetchall()
+            if cols
+            else []
+        )
+    finally:
+        con.close()
+    out: List[Dict] = []
+    seen = set()
+    for rid, signal_id, spec_hash, verdict, ideas, created in sig:
+        if is_rerun(spec_hash) or spec_hash in seen:
+            continue
+        seen.add(spec_hash)
+        out.append(
+            {
+                "table": "signal_ledger",
+                "id": rid,
+                "run": f"{signal_id}@{spec_hash[:12]}",
+                "signal_id": signal_id,
+                "spec_hash": spec_hash,
+                "verdict": verdict or "",
+                "ideas": [i.strip() for i in (ideas or "").split(",") if i.strip()],
+                "at": _at(created),
+            }
+        )
+    for (
+        rid,
+        strategy,
+        run_id,
+        verdict,
+        sharpe,
+        ideas,
+        created,
+        is_late,
+        ran,
+        ref,
+    ) in book:
+        cards = [i.strip() for i in (ideas or "").split(",") if i.strip()]
+        if not cards:
+            continue
+        out.append(
+            {
+                "table": "experiment_ledger",
+                "id": rid,
+                "run": run_id,
+                "strategy_id": strategy,
+                "verdict": verdict or "",
+                "sharpe": sharpe,
+                "ideas": cards,
+                "at": _at(ran or created),
+                "late": bool(is_late),
+                "source_ref": ref or "",
+            }
+        )
+    return out

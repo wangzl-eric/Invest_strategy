@@ -8,10 +8,11 @@ from __future__ import annotations
 import html
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, FrozenSet, List, Sequence
+from datetime import datetime
+from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Tuple
 from urllib.parse import quote
 
-from alpha_research.research_pack.home import bridge, effort, pipeline, state
+from alpha_research.research_pack.home import bridge, curves, effort, pipeline, state
 from alpha_research.research_pack.home.threads import Entry
 
 GITHUB = "https://github.com/wangzl-eric/Invest_strategy"
@@ -43,55 +44,278 @@ BUCKET_NOTE = {
 }
 
 CSS = """
-:root { --k1:#257de0; --k2:#f47230; --k3:#00b894; --k4:#f2a600; --k5:#a0a0a6; --warn:#8a6d00; }
-@media (prefers-color-scheme: dark) { :root { --k1:#338ced; --k2:#e76624; --k3:#00a888; --k4:#d28e05;
-  --k5:#77777d; --warn:#e0c060; } }
-body { font: 15px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; }
-main.home { max-width: 1040px; margin: 0 auto; padding: 20px 24px 80px; }
-.home h1 { font-size: 24px; } .home h2 { font-size: 19px; margin: 40px 0 6px; scroll-margin-top: 52px; }
-.home h3 { font-size: 15px; margin: 22px 0 4px; } .home p { margin: 6px 0; }
-.jump { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line);
-  display: flex; gap: 14px; overflow-x: auto; padding: 8px 0; white-space: nowrap; font-size: 14px; }
-.lead { font-size: 16px; } .lead li { margin: 4px 0; } ul { padding-left: 20px; }
-.mute { color: var(--mute); } .warn { color: var(--warn); } .small { font-size: 13px; }
-.tag { display: inline-block; font-size: 12px; padding: 0 7px; border: 1px solid var(--line); border-radius: 999px;
-  color: var(--mute); white-space: nowrap; }
-.tag.rec { color: var(--fg); border-color: var(--mute); }
-.home table { font-size: 14px; } .home th, .home td { padding: 7px 8px; }
-td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; } td.nw { white-space: nowrap; }
-.scroll { overflow-x: auto; } .home th { white-space: nowrap; }
-.read { font-size: 13px; color: var(--mute); border-left: 2px solid var(--line); padding-left: 10px; margin: 2px 0 16px; }
-.read b { color: var(--fg); font-weight: 600; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; margin: 8px 0; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
-.bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 8px 10px; align-items: center;
-  font-size: 13px; margin: 8px 0 12px; } .bars .v { font-variant-numeric: tabular-nums; }
-.bar { display: flex; gap: 2px; height: 20px; }
-.bar span { display: block; min-width: 3px; border-radius: 3px; } .bar span:hover { opacity: .8; }
-.k1 { background: var(--k1); } .k2 { background: var(--k2); } .k3 { background: var(--k3); }
-.k4 { background: var(--k4); } .k5 { background: var(--k5); }
-.rule { margin: 14px 0; } .rule b { font-size: 16px; } .rule p { margin: 2px 0 2px 34px; }
-.entry { border-left: 2px solid var(--line); padding: 2px 0 14px 14px; margin-left: 4px; }
-.entry.record { border-left-color: var(--mute); } .entry h4 { margin: 2px 0; font-size: 15px; font-weight: 600; }
-.entry p, .entry ul { margin: 2px 0; font-size: 14px; } .entry details { margin: 4px 0; }
-.trail { margin: 8px 0; font-size: 13px; color: var(--mute); }
-.trail b { color: var(--fg); }
-@media (max-width: 640px) {
-  main.home { padding: 12px 14px 60px; }
-  table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; }
-  table.cards tr.h { display: none; } table.cards tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
-  table.cards td { border: 0; padding: 1px 0; } table.cards td.date { color: var(--mute); font-size: 13px; }
-  table.cards td:empty { display: none; }
+/* The research home page (G213). Every rule sits under .rh and every class starts rh- (the renderer adds the prefix), so
+   the page can be mounted inside another app without touching it. Tokens are the IBKR Analytics app's
+   (dashboard/frontend/assets/custom.css): dark surfaces, Inter, one blue accent, the same status colours. */
+.rh { --bg: #0f1115; --bg2: #14171c; --card: #181b1f; --hover: #1e2228; --line: #2a2e35; --line2: #22262b;
+  --tx: #e4e6eb; --tx2: #9094a1; --tx3: #6b7280; --blue: #4da6ff; --green: #34d399; --red: #f87171;
+  --amber: #fbbf24; --purple: #a78bfa; --r: 8px;
+  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--tx); font: 14px/1.55 var(--sans); min-height: 100vh;
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; text-align: left; }
+.rh *, .rh *::before, .rh *::after { box-sizing: border-box; }
+.rh a { color: var(--blue); text-decoration: none; }
+.rh a:hover { color: #80bfff; text-decoration: underline; }
+.rh h1, .rh h2, .rh h3, .rh h4 { color: var(--tx); font-weight: 600; letter-spacing: -0.01em; margin: 0; line-height: 1.35; }
+.rh h3 { font-size: 15px; margin: 18px 0 6px; }
+.rh p { margin: 6px 0; }
+.rh ul, .rh ol { margin: 6px 0; padding-left: 20px; }
+.rh code { color: var(--purple); font-size: 0.9em; }
+.rh small { color: var(--tx2); font-size: 0.6em; font-weight: 500; margin-left: 3px; }
+.rh .rh-warn { color: var(--amber); }
+.rh .rh-mute { color: var(--tx2); }
+.rh .rh-small { font-size: 12px; }
+.rh .rh-n { text-align: right; white-space: nowrap; }
+.rh .rh-nw { white-space: nowrap; }
+.rh .rh-tabin, .rh .rh-sbx { position: absolute; opacity: 0; pointer-events: none; }
+
+/* top bar: title, live mark, read time and the tabs */
+.rh .rh-top { position: sticky; top: 0; z-index: 20; background: var(--bg2); border-bottom: 1px solid var(--line2); }
+.rh .rh-top .rh-in { max-width: 1440px; margin: 0 auto; padding: 8px 20px 0; display: flex; flex-wrap: wrap;
+  align-items: center; gap: 4px 16px; }
+.rh .rh-brand { font-size: 17px; font-weight: 600; white-space: nowrap; color: var(--tx); }
+.rh .rh-brand a { color: var(--tx); }
+.rh .rh-live { font-size: 12px; color: var(--tx2); white-space: nowrap; }
+.rh .rh-live i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+  box-shadow: 0 0 6px var(--green); margin-right: 6px; vertical-align: 1px; }
+.rh .rh-live.rh-off i { background: var(--tx3); box-shadow: none; }
+.rh .rh-stamp { font-size: 12px; color: var(--tx3); flex: 1 1 260px; }
+.rh .rh-tabs { flex: 1 0 100%; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.rh .rh-tabs label, .rh .rh-tabs a { display: inline-block; padding: 8px 12px 9px; font-size: 13px; font-weight: 500;
+  color: var(--tx2); cursor: pointer; white-space: nowrap; border-radius: 6px 6px 0 0; position: relative; }
+.rh .rh-tabs label:hover, .rh .rh-tabs a:hover { color: var(--tx); background: var(--hover); text-decoration: none; }
+.rh .rh-tabs .rh-cnt { color: var(--tx3); font-weight: 400; margin-left: 4px; }
+.rh-tab-css
+.rh .rh-panes { max-width: 1440px; margin: 0 auto; padding: 14px 20px 28px; }
+.rh .rh-pane { display: none; }
+.rh .rh-pane.rh-solo { display: block; }
+
+/* panels */
+.rh .rh-panel { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 14px 16px;
+  margin-bottom: 14px; min-width: 0; }
+.rh .rh-phead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.rh .rh-phead h2 { font-size: 13px; font-weight: 600; color: var(--tx2); text-transform: uppercase; letter-spacing: 0.06em; }
+.rh .rh-phead .rh-sub { font-size: 12px; color: var(--tx3); margin: 0; }
+.rh .rh-read { font-size: 12px; color: var(--tx2); border-left: 2px solid var(--line); padding: 2px 0 2px 10px; margin: 10px 0 4px; }
+.rh .rh-read b { color: var(--tx); font-weight: 600; }
+.rh details { margin: 8px 0; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg2); }
+.rh summary { cursor: pointer; padding: 7px 12px; font-size: 13px; color: var(--tx2); list-style: none; }
+.rh summary::-webkit-details-marker { display: none; }
+.rh summary::before { content: "▸"; display: inline-block; width: 14px; color: var(--tx3); }
+.rh details[open] > summary::before { content: "▾"; }
+.rh summary:hover { color: var(--tx); }
+.rh details > .rh-body { padding: 4px 12px 10px; }
+.rh .rh-scroll { overflow-x: auto; }
+.rh table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rh th { color: var(--tx2); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+  text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.rh td { padding: 6px 10px; border-bottom: 1px solid var(--line2); vertical-align: top; }
+.rh tr:hover td { background: var(--hover); }
+.rh .rh-tag { display: inline-block; font-size: 11px; color: var(--tx2); border: 1px solid var(--line); border-radius: 4px;
+  padding: 0 6px; margin-right: 4px; white-space: nowrap; }
+.rh .rh-tag.rh-rec { color: var(--blue); border-color: rgba(77,166,255,.45); }
+
+/* status pills: a dot and a word, never colour alone */
+.rh .rh-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; line-height: 1;
+  padding: 4px 8px; border-radius: 999px; white-space: nowrap; color: var(--tx2); background: rgba(144,148,161,.12); }
+.rh .rh-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.rh .rh-pill.rh-owner, .rh .rh-pill.rh-blocked { color: var(--amber); background: rgba(251,191,36,.13); }
+.rh .rh-pill.rh-lead, .rh .rh-pill.rh-review { color: var(--blue); background: rgba(77,166,255,.13); }
+.rh .rh-pill.rh-run, .rh .rh-pill.rh-running, .rh .rh-pill.rh-pass { color: var(--green); background: rgba(52,211,153,.13); }
+.rh .rh-pill.rh-queue, .rh .rh-pill.rh-queued { color: var(--purple); background: rgba(167,139,250,.13); }
+.rh .rh-pill.rh-stop { color: var(--tx2); }
+.rh .rh-pill.rh-end, .rh .rh-pill.rh-done { color: var(--tx3); background: transparent; border: 1px solid var(--line); }
+.rh .rh-pill.rh-fail { color: var(--red); background: rgba(248,113,113,.13); }
+.rh .rh-pill.rh-other { color: var(--amber); background: rgba(251,191,36,.10); }
+.rh .rh-keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+
+/* overview: tiles, then the questions and the board side by side, all on the first screen */
+.rh .rh-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.rh .rh-tile { background: var(--card); border: 1px solid var(--line2); border-top: 2px solid var(--line);
+  border-radius: var(--r); padding: 10px 14px; min-width: 0; }
+.rh .rh-tile:hover { border-top-color: var(--blue); }
+.rh .rh-tile.rh-hot { border-top-color: var(--amber); }
+.rh .rh-tlab { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tx2); }
+.rh .rh-val { font-size: 26px; font-weight: 600; line-height: 1.25; margin: 2px 0; }
+.rh .rh-tile .rh-note { font-size: 12px; color: var(--tx3); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden; }
+.rh .rh-ov { display: grid; grid-template-columns: minmax(300px, 4fr) minmax(0, 9fr); gap: 12px;
+  height: max(440px, calc(100vh - 248px)); }
+.rh .rh-ov > .rh-panel { display: flex; flex-direction: column; margin: 0; min-height: 0; }
+.rh .rh-fill { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.rh .rh-asks, .rh .rh-qs { display: grid; gap: 8px; }
+.rh .rh-ask { background: var(--bg2); border: 1px solid var(--line2); border-left: 3px solid var(--amber);
+  border-radius: 6px; padding: 10px 12px; }
+.rh .rh-qs .rh-ask { border-left-color: var(--line); }
+.rh .rh-ask .rh-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--tx3); }
+.rh .rh-ask .rh-meta b { color: var(--tx2); }
+.rh .rh-ask .rh-q { font-weight: 600; margin: 4px 0; font-size: 13px; }
+.rh .rh-say { background: rgba(77,166,255,.10); border: 1px solid rgba(77,166,255,.35); border-radius: 6px;
+  padding: 6px 10px; margin: 6px 0; }
+.rh .rh-say span { display: block; font-size: 11px; color: var(--tx2); }
+.rh .rh-say b { color: var(--blue); font-size: 14px; }
+.rh .rh-dflt { font-size: 12px; color: var(--tx2); }
+.rh .rh-go { font-size: 12px; margin-top: 4px; }
+.rh .rh-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; flex: 1 1 auto; min-height: 0; }
+.rh .rh-lane { background: var(--bg2); border: 1px solid var(--line2); border-radius: 6px; display: flex;
+  flex-direction: column; min-height: 0; }
+.rh .rh-lane > header { display: flex; justify-content: space-between; padding: 8px 10px; font-size: 12px; font-weight: 600;
+  color: var(--tx2); border-bottom: 1px solid var(--line2); }
+.rh .rh-lane > header .rh-n { color: var(--tx3); }
+.rh .rh-lane .rh-lbody { overflow-y: auto; padding: 8px; min-height: 0; flex: 1 1 auto; }
+.rh .rh-chips { display: grid; gap: 6px; }
+.rh a.rh-chip { display: block; background: var(--card); border: 1px solid var(--line2); border-radius: 6px; padding: 7px 9px;
+  color: var(--tx); }
+.rh a.rh-chip:hover { background: var(--hover); border-color: var(--line); text-decoration: none; }
+.rh .rh-top2 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 6px; }
+.rh .rh-top2 > span:last-child { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.rh .rh-id { white-space: nowrap; font-size: 11px; color: var(--tx3); font-family: "JetBrains Mono", SFMono-Regular, Menlo, monospace; }
+.rh .rh-chip .rh-nm { font-size: 12px; margin-top: 4px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden; }
+.rh .rh-empty { font-size: 12px; color: var(--tx3); padding: 4px 2px; }
+.rh .rh-lane details { margin: 6px 0 0; background: transparent; border: 0; }
+.rh .rh-lane summary { padding: 4px 2px; font-size: 12px; }
+.rh .rh-lane details > .rh-body { padding: 4px 0 0; }
+
+/* the strategy gallery: one card per idea card, its cover the curve of its recorded run */
+.rh .rh-gtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.rh .rh-gtools select, .rh .rh-gtools input[type=search] { background: var(--bg2); color: var(--tx); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 10px; font: 13px var(--sans); }
+.rh .rh-gtools input[type=search] { width: 260px; max-width: 100%; }
+.rh .rh-gtools label { font-size: 12px; color: var(--tx2); }
+.rh .rh-swt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: var(--tx2);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.rh .rh-swt::before { content: ""; width: 26px; height: 14px; border-radius: 7px; background: var(--line);
+  box-shadow: inset 0 0 0 2px var(--line); transition: background .15s; }
+.rh .rh-sbx:checked ~ .rh-gtools .rh-swt::before { background: var(--blue); box-shadow: inset -12px 0 0 2px var(--blue), inset 0 0 0 2px var(--blue); }
+.rh .rh-sbx:not(:checked) ~ .rh-gal .rh-sandbox .rh-cv > svg { display: none; }
+.rh .rh-sbx:not(:checked) ~ .rh-gal .rh-sandbox .rh-cv .rh-hid { display: flex; }
+.rh .rh-gcnt { font-size: 12px; color: var(--tx3); }
+.rh .rh-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.rh a.rh-sc { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line2);
+  border-radius: var(--r); overflow: hidden; color: var(--tx); }
+.rh a.rh-sc:hover { border-color: var(--line); background: var(--hover); text-decoration: none; }
+.rh a.rh-sc.rh-hide { display: none; }
+.rh .rh-cv { position: relative; height: 128px; background: var(--bg2); border-bottom: 1px solid var(--line2); }
+.rh .rh-cv svg { display: block; width: 100%; height: 100%; }
+.rh .rh-cv .rh-ax { fill: var(--tx3); font: 9px var(--sans); }
+.rh .rh-cv .rh-gl { stroke: var(--line2); stroke-width: 1; }
+.rh .rh-cv .rh-one { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.rh .rh-cv .rh-bl { fill: none; stroke: var(--tx3); stroke-width: 1; }
+.rh .rh-cv .rh-ln { fill: none; stroke: var(--blue); stroke-width: 1.7; stroke-linejoin: round; }
+.rh .rh-cv .rh-neutral, .rh .rh-cv .rh-hid { position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; text-align: center; padding: 12px 18px; font-size: 12px; color: var(--tx3); }
+.rh .rh-cv .rh-hid { display: none; background: var(--bg2); }
+.rh .rh-cv .rh-neutral b { display: block; color: var(--tx2); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.rh .rh-cv .rh-sbl { position: absolute; left: 8px; top: 6px; font-size: 10px; font-weight: 600; color: var(--amber);
+  background: rgba(15,17,21,.85); border: 1px solid rgba(251,191,36,.4); border-radius: 4px; padding: 1px 6px; }
+.rh .rh-cv .rh-miss { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--amber); padding: 12px; text-align: center; }
+.rh .rh-sc .rh-in2 { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1 1 auto; }
+.rh .rh-sc .rh-nm { font-size: 13px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden; }
+.rh .rh-sc .rh-earn { font-size: 12px; color: var(--tx2); }
+.rh .rh-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 2px; }
+.rh .rh-nums div { font-size: 11px; color: var(--tx3); }
+.rh .rh-nums b { display: block; font-size: 15px; color: var(--tx); font-weight: 600; }
+.rh .rh-nums b.rh-neg { color: var(--red); }
+.rh .rh-prov { font-size: 11px; color: var(--tx3); margin-top: auto; overflow-wrap: anywhere; }
+
+/* effort charts */
+.rh .rh-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rh .rh-cpanel { background: var(--bg2); border: 1px solid var(--line2); border-radius: 6px; padding: 12px 14px; min-width: 0; }
+.rh .rh-cpanel h3 { margin: 0 0 2px; font-size: 14px; }
+.rh .rh-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--tx2); margin: 6px 0; }
+.rh .rh-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.rh .rh-chart { position: relative; height: 210px; margin: 10px 0 30px 30px; }
+.rh .rh-chart .rh-gl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line2); }
+.rh .rh-chart .rh-gl span { position: absolute; left: -30px; top: -8px; width: 24px; text-align: right; font-size: 11px; color: var(--tx3); }
+.rh .rh-chart .rh-cols { position: absolute; inset: 0; display: flex; gap: 8px; align-items: flex-end; border-bottom: 1px solid var(--line); }
+.rh .rh-chart .rh-col { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 3px; position: relative; }
+.rh .rh-chart .rh-bar { width: 100%; max-width: 30px; display: flex; flex-direction: column-reverse; gap: 2px; position: relative; }
+.rh .rh-chart .rh-seg { border-radius: 2px; min-height: 0; }
+.rh .rh-chart .rh-bar > .rh-seg:last-child { border-radius: 4px 4px 2px 2px; }
+.rh .rh-chart .rh-v { position: absolute; left: 50%; transform: translateX(-50%); bottom: 100%; margin-bottom: 3px; font-size: 11px; color: var(--tx2); }
+.rh .rh-chart .rh-x { position: absolute; top: 100%; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--tx3); margin-top: 6px; line-height: 1.25; }
+.rh .rh-chart .rh-x b { color: var(--tx); font-weight: 600; }
+.rh .rh-chart-gap { height: 0; }
+.rh .rh-k1 { background: #4da6ff; } .rh .rh-k2 { background: #fb923c; } .rh .rh-k3 { background: #34d399; }
+.rh .rh-k4 { background: #fbbf24; } .rh .rh-k5 { background: #6b7280; }
+.rh #rh-tip { position: fixed; z-index: 50; display: none; pointer-events: none; background: var(--hover); color: var(--tx);
+  border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+
+/* team, lists, rules */
+.rh .rh-cards ul { padding-left: 18px; }
+.rh .rh-rule { margin: 8px 0; }
+
+/* topic page */
+.rh .rh-thead { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 16px 18px; margin-bottom: 14px; }
+.rh .rh-idl { font-size: 12px; color: var(--tx3); }
+.rh .rh-thead h1 { font-size: 20px; margin: 6px 0 8px; }
+.rh .rh-steps { display: flex; flex-wrap: wrap; gap: 0; margin: 10px 0; }
+.rh .rh-steps span { font-size: 12px; color: var(--tx3); padding: 4px 12px; border: 1px solid var(--line2); margin-right: -1px; background: var(--bg2); }
+.rh .rh-steps span:first-child { border-radius: 6px 0 0 6px; }
+.rh .rh-steps span:last-child { border-radius: 0 6px 6px 0; }
+.rh .rh-steps .rh-past { color: var(--tx2); }
+.rh .rh-steps .rh-here { color: var(--bg); background: var(--blue); border-color: var(--blue); font-weight: 600; }
+.rh .rh-verdict { font-size: 13px; color: var(--tx2); }
+.rh .rh-verdict b { color: var(--tx); }
+.rh .rh-bcw { background: #fff; color: #222; border-radius: var(--r); padding: 12px 14px; margin: 12px 0 2px; }
+.rh .rh-bcw a { color: #1f5fbf; }
+.rh .rh-tcols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+.rh ol.rh-tl { list-style: none; padding: 0; margin: 0; }
+.rh li.rh-ev { display: grid; grid-template-columns: 82px 18px minmax(0, 1fr); gap: 0 10px; }
+.rh li.rh-ev .rh-when { font-size: 11px; color: var(--tx3); text-align: right; padding-top: 2px; }
+.rh li.rh-ev .rh-rail { position: relative; }
+.rh li.rh-ev .rh-rail::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; border-left: 1px solid var(--line); }
+.rh li.rh-ev .rh-rail::after { content: ""; position: absolute; left: 3px; top: 5px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--card); border: 2px solid var(--tx3); }
+.rh li.rh-ev.rh-record .rh-rail::after { background: var(--blue); border-color: var(--blue); }
+.rh li.rh-ev .rh-body { padding-bottom: 14px; min-width: 0; }
+.rh li.rh-ev h4 { font-size: 13px; margin: 3px 0; }
+.rh li.rh-ev .rh-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 11px; color: var(--tx3); }
+.rh li.rh-ev ul { font-size: 12px; color: var(--tx2); }
+
+@media (max-width: 1100px) {
+  .rh .rh-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rh .rh-ov { grid-template-columns: 1fr; height: auto; }
+  .rh .rh-ov > .rh-panel { max-height: none; }
+  .rh .rh-fill { max-height: 520px; }
+  .rh .rh-board { min-height: 420px; }
+  .rh .rh-charts, .rh .rh-tcols { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .rh .rh-top .rh-in, .rh .rh-panes { padding-left: 12px; padding-right: 12px; }
+  .rh .rh-tiles { grid-template-columns: 1fr 1fr; }
+  .rh .rh-board { grid-template-columns: 1fr; min-height: 0; }
+  .rh .rh-lane .rh-lbody { max-height: 300px; }
+  .rh .rh-fill { max-height: none; overflow: visible; }
+  .rh li.rh-ev { grid-template-columns: 58px 18px minmax(0, 1fr); }
 }
 """
 
+
 SCRIPT = """
 (function () {
-  var box = document.getElementById('live'), last = box.innerHTML, at = document.getElementById('at');
+  var root = document.getElementById('rh'), box = document.getElementById('rh-live'), last = box.innerHTML;
+  var at = document.getElementById('rh-at');
+  function tabFromHash() {
+    var k = (location.hash || '').replace('#', ''), r = k && document.getElementById('rh-t-' + k);
+    if (r) r.checked = true;
+  }
+  tabFromHash(); window.addEventListener('hashchange', tabFromHash);
+  function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
   function keep() {
     var open = {}; box.querySelectorAll('details[data-k]').forEach(function (d) { open[d.dataset.k] = d.open; });
+    var f = { q: val('rh-q'), st: val('rh-fst'), fam: val('rh-ffam'), sort: val('rh-fsort') };
+    var sbx = document.getElementById('rh-sbx'), shown = sbx ? sbx.checked : true;
     return function () {
       box.querySelectorAll('details[data-k]').forEach(function (d) { if (d.dataset.k in open) d.open = open[d.dataset.k]; });
+      [['rh-q', f.q], ['rh-fst', f.st], ['rh-ffam', f.fam], ['rh-fsort', f.sort]].forEach(function (p) {
+        var e = document.getElementById(p[0]); if (e && p[1]) e.value = p[1];
+      });
+      var s2 = document.getElementById('rh-sbx'); if (s2) s2.checked = shown;
+      filter();
     };
   }
   function tick() {
@@ -100,12 +324,43 @@ SCRIPT = """
       at.textContent = s.at; at.className = '';
       if (s.html !== last) { var back = keep(); last = s.html; box.innerHTML = s.html; back(); }
     }).catch(function () {
-      at.className = 'warn';
+      at.className = 'rh-warn';
       if (at.textContent.indexOf('连不上') < 0) at.textContent += '（连不上服务，下面是这个时间的内容）';
     });
   }
-  setInterval(tick, 60000);
-  document.addEventListener('visibilitychange', tick);
+  function filter() {
+    var gal = box.querySelector('.rh-gal'); if (!gal) return;
+    var words = val('rh-q').toLowerCase().split(/\\s+/).filter(Boolean), st = val('rh-fst'), fam = val('rh-ffam');
+    var cards = Array.prototype.slice.call(gal.querySelectorAll('a.rh-sc')), shown = 0;
+    cards.forEach(function (c) {
+      var hay = (c.getAttribute('data-q') || '').toLowerCase(), d = c.dataset;
+      var ok = words.every(function (w) { return hay.indexOf(w) >= 0; })
+        && (!fam || d.fam === fam)
+        && (!st || (st === 'top' ? +d.rank <= 1 : st === 'curve' ? d.curve === '1' : d.st === st));
+      c.classList.toggle('rh-hide', !ok); if (ok) shown++;
+    });
+    var by = val('rh-fsort') || 'rank';
+    cards.sort(function (a, b) {
+      var da = a.dataset.date || '', db = b.dataset.date || '';
+      if (by === 'rank' && a.dataset.rank !== b.dataset.rank) return a.dataset.rank - b.dataset.rank;
+      return da < db ? 1 : da > db ? -1 : 0;
+    }).forEach(function (c) { gal.appendChild(c); });
+    var cnt = document.getElementById('rh-gcnt'); if (cnt) cnt.textContent = shown + ' / ' + cards.length + ' 张卡';
+  }
+  root.addEventListener('input', function (e) { if (e.target && /^rh-(q|fst|ffam|fsort)$/.test(e.target.id)) filter(); });
+  root.addEventListener('change', function (e) { if (e.target && /^rh-(fst|ffam|fsort)$/.test(e.target.id)) filter(); });
+  var tip = document.createElement('div'); tip.id = 'rh-tip'; root.appendChild(tip);
+  function show(e) {
+    var t = e.target.closest && e.target.closest('[data-tip]'); if (!t) return;
+    tip.textContent = t.getAttribute('data-tip'); tip.style.display = 'block';
+    var r = t.getBoundingClientRect(), w = tip.offsetWidth;
+    tip.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
+    tip.style.top = Math.max(6, r.top - tip.offsetHeight - 8) + 'px';
+  }
+  function hide(e) { if (e.target.closest && e.target.closest('[data-tip]')) tip.style.display = 'none'; }
+  root.addEventListener('pointerover', show); root.addEventListener('focusin', show);
+  root.addEventListener('pointerout', hide); root.addEventListener('focusout', hide);
+  if (box.dataset.live) { setInterval(tick, 60000); document.addEventListener('visibilitychange', tick); }
 })();
 """
 
@@ -197,7 +452,15 @@ def waits(rows: Sequence[pipeline.Row]) -> List[pipeline.Row]:
     return [r for r in rows if "等主管决定" in r.verdict]
 
 
+def _tile(label: str, value: str, note: str, hot: bool = False) -> str:
+    return (
+        f'<div class="tile{" hot" if hot else ""}"><div class="tlab">{label}</div>'
+        f'<div class="val">{value}</div><div class="note">{note}</div></div>'
+    )
+
+
 def _now(v: state.View, links: Links) -> str:
+    """The first row: five numbers, each with its label and one line under it."""
     active = v.bucket("active")
     lead, unrun = waits(active), [r for r in active if "没跑" in r.verdict]
     passed = [r for r in v.rows if any(t.verdict == "PASS" for t in r.trials)]
@@ -205,27 +468,60 @@ def _now(v: state.View, links: Links) -> str:
     week, led = v.pr_weeks[0], v.ledger_weeks[0]
     done = sum(week[k] for k in effort.KINDS[:4])
     share = f"（已分类的 {week['research'] / done:.0%}）" if done else ""
-    cap = (
-        f"，本周上限 {v.budget['cap']} 次"
-        if v.budget["cap"] is not None
-        else f"；本周上限不知道（{v.budget['why']}）"
+    cap = v.budget["cap"]
+    limit = f"本周上限 {cap} 次" if cap is not None else f"本周上限不知道（{esc(v.budget['why'])}）"
+    asks = v.queue.waiting_on_owner if v.queue else []
+    open_q = sum(
+        q.get("status") == "open" for q in (v.zh.get("questions") or {}).values()
     )
-    out = [
-        f"<b>推进中 {len(active)} 张卡</b>：{len(lead)} 张报告写完，等主管决定；{len(unrun)} 张计划写好，还没跑；"
-        f"其余 {len(active) - len(lead) - len(unrun)} 张在按主管的决定改，或者正在做。",
-        f"<b>通过过试验的只有 {len(passed)} 张</b>（全部卡一共记了 {trials} 次试验）："
-        + "；".join(
-            f"{a(links.topic(r.id), r.id)} {esc(r.zh)}，现在是“{esc(r.verdict)}”"
-            for r in passed
-        )
-        + "。",
-        f"<b>本周（{week['week']:%m-%d} 起）试验 {led['trials']} 次</b>，预测性查看 {led['looks']} 次{esc(cap)}。",
-        f"<b>本周合并 {week['total']} 个 PR</b>：研究产出 {week['research']} 个{share}，流程与规则 {week['process']} 个，"
-        f"数据 {week['data']} 个，工具 {week['tooling']} 个"
-        + (f"，未分类 {week['unclassified']} 个" if week["unclassified"] else "")
-        + "。",
+    if not v.queue:
+        ask_val, ask_note = "—", "主管的队列还没接上，不知道有几件"
+    elif asks:
+        first = min(x.since for x in asks)
+        ask_val = str(len(asks))
+        ask_note = f"最久的从 {first:%m-%d} 起等了 {(v.now.date() - first).days} 天"
+    else:
+        ask_val, ask_note = "0", "现在没有等你决定的事"
+    tiles = [
+        _tile(
+            "推进中的卡",
+            str(len(active)),
+            f"{len(lead)} 张报告写完，等主管决定；{len(unrun)} 张计划写好，还没跑；"
+            f"其余 {len(active) - len(lead) - len(unrun)} 张在按主管的决定改，或者正在做",
+        ),
+        _tile(
+            "通过过试验的卡",
+            str(len(passed)),
+            f"全部卡一共记了 {trials} 次试验；"
+            + (
+                "、".join(
+                    f"{a(links.topic(r.id), r.id)} 现在是“{esc(r.verdict)}”"
+                    for r in passed
+                )
+                or "还没有"
+            )
+            + "",
+        ),
+        _tile(
+            f"本周试验（{week['week']:%m-%d} 起）",
+            str(led["trials"]) + (f"<small>/ {cap}</small>" if cap is not None else ""),
+            f"预测性查看 {led['looks']} 次；{limit}",
+        ),
+        _tile(
+            "本周合并的 PR",
+            str(week["total"]),
+            f"研究产出 {week['research']} 个{share}，流程与规则 {week['process']} 个，"
+            f"数据 {week['data']} 个，工具 {week['tooling']} 个"
+            + (f"，未分类 {week['unclassified']} 个" if week["unclassified"] else ""),
+        ),
+        _tile(
+            "等你决定",
+            ask_val,
+            ask_note + (f"；方法章程另有 {open_q} 个问题没定" if open_q else ""),
+            hot=bool(asks),
+        ),
     ]
-    return '<ul class="lead">' + "".join(f"<li>{x}</li>" for x in out) + "</ul>"
+    return '<div class="tiles">' + "".join(tiles) + "</div>"
 
 
 def _no_queue(v: state.View) -> str:
@@ -240,27 +536,59 @@ def _old(v: state.View) -> str:
     return ""
 
 
+CARD_ID = re.compile(r"IDEA-\d{3}")
+
+
+def ordered_asks(v: state.View) -> List[bridge.Ask]:
+    """Most useful first: the lead's rank where it gave one, then the longest waiting."""
+    if not v.queue:
+        return []
+    return sorted(
+        v.queue.waiting_on_owner,
+        key=lambda x: (x.rank is None, x.rank or 0, x.since, x.id),
+    )
+
+
+def owner_cards(v: state.View) -> FrozenSet[str]:
+    """Cards an open question for the owner names."""
+    return frozenset(
+        c
+        for x in ordered_asks(v)
+        for c in CARD_ID.findall(
+            " ".join(filter(None, (x.question, x.reply, x.default, x.link)))
+        )
+    )
+
+
+def _ask_card(x: bridge.Ask, v: state.View) -> str:
+    days = (v.now.date() - x.since).days
+    say = (
+        f'<div class="say"><span>建议回复（主管的建议，照说即可）</span><b>“{esc(x.reply)}”</b></div>'
+        if x.reply
+        else ""
+    )
+    return (
+        f'<article class="ask"><div class="meta"><b>{esc(x.id)}</b>'
+        f"<span>从 {x.since:%m-%d} 开始等，已 {days} 天</span></div>"
+        f'<p class="q">{esc(x.question)}</p>{say}'
+        f'<div class="dflt">不回复会怎样：{esc(x.default or "一直等你")}</div>'
+        + (f'<div class="go">{a(x.link, "看材料 →")}</div>' if x.link else "")
+        + "</article>"
+    )
+
+
 def _ask(v: state.View) -> str:
     if v.queue:
-        asks = sorted(v.queue.waiting_on_owner, key=lambda x: x.since)
+        asks = ordered_asks(v)
         top = _old(v) + (
-            _table(
-                ["编号", "问题", "从哪天开始等", "不回复会怎样"],
-                [
-                    [
-                        esc(x.id),
-                        esc(x.question) + (" " + a(x.link, "看材料") if x.link else ""),
-                        f"{x.since:%m-%d}",
-                        esc(x.default or "一直等你"),
-                    ]
-                    for x in asks
-                ],
-            )
-            + (
-                _read(
-                    "每行是一件等你回复的事；“不回复会怎样”一列写了到时候默认怎么做，“看材料”是它的出处。",
-                    f"现在有 {len(asks)} 件，最久的从 {asks[0].since:%m-%d} 起等了 {(v.now.date() - asks[0].since).days} 天。",
-                )
+            '<div class="asks" data-drawn>'
+            + "".join(_ask_card(x, v) for x in asks)
+            + "</div>"
+            + _read(
+                "每张卡是一件等你回复的事，排在前面的更要紧（主管排的先后，没排的按等得久的在前）；"
+                "蓝底的是主管建议的回复，照着说一句就行；“不回复会怎样”写了到时候默认怎么做，“看材料”是它的出处。",
+                f"现在有 {len(asks)} 件，最久的从 {min(x.since for x in asks):%m-%d} 起等了 "
+                f"{(v.now.date() - min(x.since for x in asks)).days} 天。",
             )
             if asks
             else "<p>现在没有等你决定的事。</p>"
@@ -270,9 +598,15 @@ def _ask(v: state.View) -> str:
     qs = v.zh.get("questions") or {}
     open_q = [(k, q) for k, q in qs.items() if q.get("status") == "open"]
     settled = [(k, q) for k, q in qs.items() if q.get("status") != "open"]
-    body = _table(
-        ["编号", "问题", "现在怎么做"],
-        [[esc(k), esc(q["question"]), esc(q.get("today", ""))] for k, q in open_q],
+    body = (
+        '<div class="qs" data-drawn>'
+        + "".join(
+            f'<article class="ask"><div class="meta"><b>{esc(k)}</b><span>方法章程</span></div>'
+            f'<p class="q">{esc(q["question"])}</p>'
+            f'<div class="dflt">现在怎么做：{esc(q.get("today", ""))}</div></article>'
+            for k, q in open_q
+        )
+        + "</div>"
     )
     if settled:
         body += (
@@ -286,10 +620,10 @@ def _ask(v: state.View) -> str:
     return (
         top
         + f"<h3>方法章程里还没定的 {len(open_q)} 个问题</h3>"
-        + '<p class="mute small">定下来之前，按“现在怎么做”那一列执行。</p>'
+        + '<p class="mute small">定下来之前，按“现在怎么做”那一行执行。</p>'
         + body
         + _read(
-            "“现在怎么做”一列，是你还没回答时团队照着执行的做法；答了才会改。",
+            "每张卡一个问题；“现在怎么做”一行，是你还没回答时团队照着执行的做法；答了才会改。",
             f"方法章程里有 {len(open_q)} 个问题还没定，另有 {len(settled)} 个已经定了。",
         )
     )
@@ -387,7 +721,7 @@ def _card_rows(
     )
 
 
-def _pipe(v: state.View, links: Links) -> str:
+def _lists(v: state.View, links: Links) -> str:
     out = [f"<p>一共 {len(v.rows)} 张卡。点卡号看它的来龙去脉。</p>"]
     for name in ("active", "queued", "done", "held", "method"):
         rows = v.bucket(name)
@@ -416,39 +750,240 @@ def _pipe(v: state.View, links: Links) -> str:
     return "".join(out)
 
 
-def _bars(rows: Sequence[tuple], top: int) -> str:
-    """(label, [(css class, name, value)], right text) as horizontal bars on one scale."""
-    out = ['<div class="bars">']
-    for label, parts, right in rows:
-        seg = "".join(
-            f'<span class="{k}" style="flex:0 1 {100 * n / top:.2f}%" title="{esc(label)} {esc(name)} {n}"></span>'
-            for k, name, n in parts
-            if n
+LANES = (
+    ("想法", ("idea",)),
+    ("探索分析", ("eda",)),
+    ("筛选", ("precheck", "screen")),
+    ("评审", ("adversarial", "review")),
+    ("策略池", ("pool",)),
+)
+STATE_ZH = {
+    "owner": "等你决定",
+    "lead": "等主管决定",
+    "run": "在做",
+    "stop": "停住",
+    "queue": "排队",
+    "end": "已结束",
+}
+
+
+def card_state(r: pipeline.Row, owners: FrozenSet[str] = frozenset()) -> str:
+    """One of STATE_ZH's keys: where the card stands, for the pill."""
+    if r.bucket == "done":
+        return "end"
+    if r.id in owners:
+        return "owner"
+    if "等主管决定" in r.verdict:
+        return "lead"
+    if r.bucket == "active":
+        return "run"
+    if r.bucket == "queued":
+        return "queue"
+    return "stop"
+
+
+def _pill(key: str, text: str = "") -> str:
+    return f'<span class="pill {key}">{esc(text or STATE_ZH[key])}</span>'
+
+
+def _chip(r: pipeline.Row, links: Links, owners: FrozenSet[str]) -> str:
+    st = card_state(r, owners)
+    return (
+        f'<a class="chip" href="{esc(links.topic(r.id))}" title="{esc(r.zh or r.slug)} · {esc(r.verdict)}">'
+        f'<div class="top2"><span class="id">{r.id}</span>{_pill(st)}</div>'
+        f'<div class="nm">{esc(r.zh or r.slug)}</div></a>'
+    )
+
+
+def _board(v: state.View, links: Links) -> str:
+    owners = owner_cards(v)
+    live = [r for r in v.rows if r.bucket not in ("method", "done")]
+    states = [card_state(r, owners) for r in live]
+    lanes = []
+    for name, stages in LANES:
+        here = [r for r in live if r.stage in stages]
+        ended = [r for r in v.rows if r.bucket == "done" and r.stage in stages]
+        here.sort(key=lambda r: (list(STATE_ZH).index(card_state(r, owners)), r.id))
+        moving = [r for r in here if card_state(r, owners) != "stop"]
+        stopped = [r for r in here if card_state(r, owners) == "stop"]
+        chips = (
+            "".join(_chip(r, links, owners) for r in moving)
+            or '<div class="empty">没有在动的卡</div>'
         )
-        out.append(
-            f'<div>{esc(label)}</div><div class="bar">{seg}</div><div class="v">{right}</div>'
+        fold = "".join(
+            f'<details data-k="lane-{stages[0]}-{key}"><summary>{label} {len(rs)} 张</summary>'
+            f'<div class="chips">{"".join(_chip(r, links, owners) for r in rs)}</div></details>'
+            for key, label, rs in (("stop", "停住的", stopped), ("end", "已结束的", ended))
+            if rs
         )
-    return "".join(out) + "</div>"
+        lanes.append(
+            f'<section class="lane"><header><span>{name}</span><span class="n">{len(here)}</span></header>'
+            f'<div class="lbody"><div class="chips">{chips}</div>{fold}</div></section>'
+        )
+    keys = '<div class="keys">' + "".join(_pill(k) for k in STATE_ZH) + "</div>"
+    count = {k: states.count(k) for k in STATE_ZH}
+    methods = sum(r.bucket == "method" for r in v.rows)
+    ended_n = sum(r.bucket == "done" for r in v.rows)
+    return (
+        keys
+        + '<div class="board" data-drawn>'
+        + "".join(lanes)
+        + "</div>"
+        + _read(
+            "每一列是一个阶段，卡片放在它走到的最远一步（筛选含预检，评审含对抗性审查）；小标签是它现在的状态，"
+            "等你决定的排在最上面；列头的数字是这一列还没结束的卡（含停住的），停住的和已结束的折在列底。点卡片看它的全部往来。",
+            f"{len(live)} 张卡还在管线里：{count['owner']} 张等你决定，{count['lead']} 张等主管决定，"
+            f"{count['run']} 张在做，{count['stop']} 张停住（缺数据、缺工具或在等一个决定），{count['queue']} 张排队；"
+            f"另有 {ended_n} 张已结束，{methods} 张方法卡不走管线。完整清单、表 4 和表 2 在“管线清单”一页。",
+        )
+    )
+
+
+def _stages(v: state.View) -> str:
+    by_stage = {s_: sum(r.stage == s_ for r in v.rows) for s_ in pipeline.STAGES}
+    methods = sum(r.stage == "idea" and r.bucket == "method" for r in v.rows)
+    return _table(
+        ["走到的最远一步", "卡数"],
+        [[pipeline.STAGE_ZH[s], str(by_stage[s])] for s in pipeline.STAGES],
+        1,
+    ) + _read(
+        "每行是一个阶段，数的是走到这一步、没有更远的卡；“正式评审”为 0 是因为评审过的都已登记进策略池。",
+        f"{by_stage['idea']} 张卡还停在想法，其中 {methods} 张是方法卡、不会往下走，真正还没开始的是 {by_stage['idea'] - methods} 张；"
+        f"{by_stage['eda']} 张做到了探索分析，"
+        f"{by_stage['screen']} 张做到了筛选，进到策略池的只有 {by_stage['pool']} 张。",
+    )
+
+
+def _pool(v: state.View) -> str:
+    if not v.pool:
+        return "<p>策略池是空的。</p>"
+    return _table(
+        ["策略", "状态", "评审结论"],
+        [
+            [
+                esc(r["strategy_id"]),
+                esc(pipeline.POOL_ZH.get(r["state"], r["state"])),
+                esc(pipeline.REVIEW_ZH.get(r["verdict"], r["verdict"] or "—")),
+            ]
+            for r in v.pool
+        ],
+    ) + _read(
+        "每行一个登记过的策略；状态是它在生命周期里的位置，评审结论来自它最后一次评审。",
+        f"策略池里 {len(v.pool)} 个："
+        + "、".join(
+            f"{sum(r['state'] == k for r in v.pool)} 个{zh}"
+            for k, zh in pipeline.POOL_ZH.items()
+        )
+        + "。",
+    )
+
+
+def _nice(top: int) -> int:
+    """The axis top: the smallest 1, 2 or 5 times a power of ten at or above the largest value."""
+    top = max(top, 1)
+    step = 1
+    while True:
+        for m in (1, 2, 5):
+            if m * step >= top:
+                return m * step
+        step *= 10
+
+
+def _chart(
+    cols: Sequence[str],
+    series: Sequence[tuple],
+    values: Sequence[Sequence[int]],
+    stacked: bool,
+    unit: str,
+) -> str:
+    """Columns on one scale, oldest week on the left. ``series`` is (css class, name); ``values[week][series]``.
+
+    Stacked: one bar per week, its total above it. Grouped: one bar per series, each with its value. Every segment
+    carries its week, name and value for hover and keyboard focus (and a title for the static copy).
+    """
+    top = _nice(max((sum(w) if stacked else max(w)) for w in values) if values else 1)
+    ticks = sorted({0, top // 2 if top % 2 == 0 else top, top}) if top > 1 else [0, 1]
+    grid = "".join(
+        f'<div class="gl{" base" if t == 0 else ""}" style="bottom:{100 * t / top:.2f}%"><span>{t}</span></div>'
+        for t in ticks
+    )
+
+    def seg(k: str, name: str, n: int, week: str) -> str:
+        tip = f"{week} · {name} {n} {unit}"
+        return (
+            f'<span class="seg {k}" style="flex:{n} 1 0" tabindex="0" data-tip="{esc(tip)}"'
+            f' title="{esc(tip)}"></span>'
+        )
+
+    out = []
+    for label, w in zip(cols, values):
+        week = label.replace("<b>", "").replace("</b>", "").replace("<br>", " ")
+        if stacked:
+            total = sum(w)
+            segs = "".join(
+                seg(k, name, n, week) for (k, name), n in zip(series, w) if n
+            )
+            bars = (
+                f'<div class="bar" style="height:{100 * total / top:.2f}%">{segs}'
+                f'<span class="v{" z" if not total else ""}">{total}</span></div>'
+            )
+        else:
+            bars = "".join(
+                f'<div class="bar" style="height:{100 * n / top:.2f}%">{seg(k, name, n, week) if n else ""}'
+                f'<span class="v{" z" if not n else ""}">{n}</span></div>'
+                for (k, name), n in zip(series, w)
+            )
+        out.append(f'<div class="col">{bars}<div class="x">{label}</div></div>')
+    return (
+        f'<div class="chart" data-drawn role="img" aria-label="{esc("、".join(n for _, n in series))}">'
+        f'{grid}<div class="cols">{"".join(out)}</div></div><div class="chart-gap"></div>'
+    )
+
+
+def _legend(series: Sequence[tuple]) -> str:
+    return (
+        '<div class="legend">'
+        + "".join(f'<span><i class="{k}"></i>{esc(n)}</span>' for k, n in series)
+        + "</div>"
+    )
 
 
 def _effort(v: state.View, links: Links) -> str:
     weeks = v.pr_weeks
     first, last = weeks[-1]["week"], v.now.date()
     span = f"{first:%Y-%m-%d} 到 {last:%Y-%m-%d}"
+    labels = [
+        f"{w['week']:%m-%d}" + ("<br><b>本周</b>" if n == 0 else "")
+        for n, w in reversed(list(enumerate(weeks)))
+    ]
+    led_labels = [
+        f"{w['week']:%m-%d}" + ("<br><b>本周</b>" if n == 0 else "")
+        for n, w in reversed(list(enumerate(v.ledger_weeks)))
+    ]
     keys = list(zip(("k1", "k2", "k3", "k4", "k5"), effort.KINDS))
-    legend = "".join(
-        f'<span><i class="{c}"></i>{effort.KIND_ZH[k]}</span>' for c, k in keys
+    pr_series = [(c, effort.KIND_ZH[k]) for c, k in keys]
+    done_ = {k: sum(w[k] for w in weeks) for k in effort.KINDS}
+    total_ = sum(done_.values())
+    classified = total_ - done_["unclassified"]
+    strict_ = sum(w["strict"] for w in weeks)
+    cap = v.budget["cap"]
+    budget = (
+        f"本周用了 {v.budget['used']} 次，上限 {cap} 次。"
+        if cap is not None
+        else f"本周用了 {v.budget['used']} 次。上限不知道：{esc(v.budget['why'])}。"
     )
-    chart = _bars(
+    led_rows = list(reversed(v.ledger_weeks))
+    t_all = sum(w["trials"] for w in v.ledger_weeks)
+    p_all = sum(w["passes"] for w in v.ledger_weeks)
+    l_all = sum(w["looks"] for w in v.ledger_weeks)
+    busiest = max(v.ledger_weeks, key=lambda w: w["trials"] + w["looks"])
+    led = _table(
+        ["周一是", "试验", "其中通过", "预测性查看"],
         [
-            (
-                f"{w['week']:%m-%d}" + (" 本周" if n == 0 else ""),
-                [(c, effort.KIND_ZH[k], w[k]) for c, k in keys],
-                f"宽 {w['research']} · 严 {w['strict']} / 共 {w['total']}",
-            )
-            for n, w in enumerate(weeks)
+            [f"{w['week']:%m-%d}", str(w["trials"]), str(w["passes"]), str(w["looks"])]
+            for w in v.ledger_weeks
         ],
-        max([w["total"] for w in weeks] + [1]),
+        1,
     )
     table = _table(
         ["周一是", *[effort.KIND_ZH[k] for k in effort.KINDS], "合计", "其中严格口径"],
@@ -463,6 +998,92 @@ def _effort(v: state.View, links: Links) -> str:
         ],
         1,
     )
+    git_n = sum(p.source == "git" and p.at.date() >= first for p in v.prs)
+    hub_n = sum(p.at.date() >= first for p in v.prs) - git_n
+    gh_note = (
+        f"合并记录 {git_n} 个，加上 GitHub 的列表补上 {hub_n} 个（它们没有自己的合并提交，是随别的 PR 进了主分支）。"
+        if not v.github_problem
+        else f"GitHub 的列表没读到（{esc(v.github_problem)}），所以只数了合并记录里的 {git_n} 个，"
+        "随别的 PR 进主分支的 PR 没算进来，数会偏少。"
+    )
+    fig1 = (
+        f"这六周合并了 {total_} 个 PR（已分类 {classified} 个）。宽口径的研究产出 {done_['research']} 个，占已分类的"
+        f" {done_['research'] / max(classified, 1):.0%}；严格口径只有 {strict_} 个，占 {strict_ / max(classified, 1):.0%}。"
+        f"其余：流程与规则 {done_['process']} 个，数据 {done_['data']} 个，工具 {done_['tooling']} 个。"
+        "PR 的个数不等于花的时间。"
+    )
+    trial_series = [("k1", "试验"), ("k3", "预测性查看")]
+    left = (
+        '<div class="cpanel"><h3>图 1　每周的试验和预测性查看</h3>'
+        f'<p class="sub">{span}，来自信号账本和策略试验账本；按新加坡时间的周一到周日。</p>'
+        + _legend(trial_series)
+        + _chart(
+            led_labels,
+            trial_series,
+            [[w["trials"], w["looks"]] for w in led_rows],
+            False,
+            "次",
+        )
+        + _read(
+            "每组两根柱是一周（周一起算，最右是本周）：蓝色是试验，即新设定的第一次运行，重跑不算；绿色是探索分析里计数的预测性查看。"
+            "两种柱用同一个刻度，柱顶是次数，指上去看那一周的数。",
+            f"六周里试验 {t_all} 次，通过 {p_all} 次，预测性查看 {l_all} 次；最忙的是 {busiest['week']:%m-%d} 那一周"
+            f"（试验 {busiest['trials']} 次，查看 {busiest['looks']} 次）。{budget}",
+        )
+        + _fold(
+            "led-table",
+            "表 1　图 1 的数字",
+            f'<p class="mute small">{_off_ledger(v) or "表里的试验都来自账本。"}</p>'
+            + led
+            + _read(
+                "每行一周：试验是新设定的第一次运行，其中通过的单列，预测性查看是探索分析里计数的那种检验。",
+                f"六周里试验 {t_all} 次，通过 {p_all} 次，预测性查看 {l_all} 次。{budget}",
+            ),
+        )
+        + "</div>"
+    )
+    right = (
+        '<div class="cpanel"><h3>图 2　每周合并的 PR，按类别</h3>'
+        f'<p class="sub">{span}；来自合并记录。{gh_note}</p>'
+        + _legend(pr_series)
+        + _chart(
+            labels,
+            pr_series,
+            [[w[k] for k in effort.KINDS] for w in reversed(weeks)],
+            True,
+            "个",
+        )
+        + _read(
+            "每根柱是一周合并的 PR（最右是本周），柱顶是总数，颜色是类别，从下往上依次是研究产出、流程与规则、数据、工具、未分类；"
+            "蓝色越高，精力越多花在研究本身。各周用同一个刻度，指上去看每一段的数。",
+            fig1,
+        )
+        + _fold(
+            "pr-table",
+            "图 2 的数字",
+            table
+            + _read(
+                "同图 2 的数字版，最后两列是各类相加和其中严格口径的研究。",
+                "用来核对图上的读数；两者一定一致，因为出自同一份合并记录。",
+            ),
+        )
+        + "</div>"
+    )
+    return (
+        '<div class="charts">'
+        + left
+        + right
+        + "</div>"
+        + _fold("pr-detail", "研究占比的两个口径，和逐个 PR", _pr_detail(v, links))
+    )
+
+
+def _pr_detail(v: state.View, links: Links) -> str:
+    weeks = v.pr_weeks
+    first = weeks[-1]["week"]
+    done_ = {k: sum(w[k] for w in weeks) for k in effort.KINDS}
+    classified = sum(done_.values()) - done_["unclassified"]
+    strict_ = sum(w["strict"] for w in weeks)
     inside = [p for p in v.prs if p.at.date() >= first]
     unknown = [p for p in inside if p.kind == "unclassified"]
     listed = "".join(
@@ -479,38 +1100,6 @@ def _effort(v: state.View, links: Links) -> str:
         + "</ul>"
         for k in effort.KINDS
         if weeks[0][k]
-    )
-    led = _table(
-        ["周一是", "试验", "其中通过", "预测性查看"],
-        [
-            [f"{w['week']:%m-%d}", str(w["trials"]), str(w["passes"]), str(w["looks"])]
-            for w in v.ledger_weeks
-        ],
-        1,
-    )
-    cap = v.budget["cap"]
-    budget = (
-        f"本周用了 {v.budget['used']} 次，上限 {cap} 次。"
-        if cap is not None
-        else f"本周用了 {v.budget['used']} 次。上限不知道：{esc(v.budget['why'])}。"
-    )
-    stages = _bars(
-        [
-            (pipeline.STAGE_ZH[s], [("k1", "张卡", n)], f"{n} 张")
-            for s in pipeline.STAGES
-            for n in [sum(r.stage == s for r in v.rows)]
-        ],
-        max(sum(r.stage == s for r in v.rows) for s in pipeline.STAGES) or 1,
-    )
-    done_ = {k: sum(w[k] for w in weeks) for k in effort.KINDS}
-    total_ = sum(done_.values())
-    classified = total_ - done_["unclassified"]
-    strict_ = sum(w["strict"] for w in weeks)
-    fig1 = (
-        f"这六周合并了 {total_} 个 PR（已分类 {classified} 个）。宽口径的研究产出 {done_['research']} 个，占已分类的"
-        f" {done_['research'] / max(classified, 1):.0%}；严格口径只有 {strict_} 个，占 {strict_ / max(classified, 1):.0%}。"
-        f"其余：流程与规则 {done_['process']} 个，数据 {done_['data']} 个，工具 {done_['tooling']} 个。"
-        "PR 的个数不等于花的时间。"
     )
     shares = _table(
         ["口径", "六周里的 PR", "占已分类的", "算进来的是"],
@@ -545,25 +1134,7 @@ def _effort(v: state.View, links: Links) -> str:
         )
         or "<p>没有。</p>"
     )
-    git_n = sum(p.source == "git" and p.at.date() >= first for p in inside)
-    hub_n = len(inside) - git_n
-    gh_note = (
-        f"合并记录 {git_n} 个，加上 GitHub 的列表补上 {hub_n} 个（它们没有自己的合并提交，是随别的 PR 进了主分支）。"
-        if not v.github_problem
-        else f"GitHub 的列表没读到（{esc(v.github_problem)}），所以只数了合并记录里的 {git_n} 个，"
-        "随别的 PR 进主分支的 PR 没算进来，数会偏少。"
-    )
-    by_stage = {s_: sum(r.stage == s_ for r in v.rows) for s_ in pipeline.STAGES}
-    methods = sum(r.stage == "idea" and r.bucket == "method" for r in v.rows)
     out = [
-        "<h3>图 1　每周合并的 PR：研究产出，还是流程、数据、工具</h3>",
-        f'<p class="mute small">{span}，按新加坡时间的周一到周日；来自合并记录。PR 的数量不等于花的时间，大的小的都算一个。{gh_note}</p>',
-        f'<div class="legend">{legend}</div>{chart}',
-        _read(
-            "每一行是一周（周一起算），整条的长度是这周合并的 PR 总数，颜色是类别；蓝色越长，精力越多花在研究本身。"
-            "右边写“宽 = 宽口径的研究数 · 严 = 严格口径的研究数 / 总数”。各行用同一个刻度。",
-            fig1,
-        ),
         "<h4>两个占比，并排</h4>",
         shares,
         _read(
@@ -574,15 +1145,6 @@ def _effort(v: state.View, links: Links) -> str:
         ),
         _fold("pr-strict-rule", "严格口径怎么算", f"<p>{effort.STRICT_RULE_ZH}</p>"),
         _fold("pr-strict-out", f"宽口径算研究、严格口径不算的 {len(not_strict)} 个", outside),
-        _fold(
-            "pr-table",
-            "图 1 的数字",
-            table
-            + _read(
-                "同图 1 的数字版，最后一列是各类相加。",
-                "用来核对图上的读数；两者一定一致，因为出自同一份合并记录。",
-            ),
-        ),
         _fold("pr-rule", "怎么分的类", f"<p>{effort.RULE_ZH}</p>"),
         _fold("pr-list", f"本周 {weeks[0]['total']} 个 PR 逐个看", every or "<p>没有。</p>"),
     ]
@@ -591,52 +1153,6 @@ def _effort(v: state.View, links: Links) -> str:
         if unknown
         else "<p>六周里的 PR 都分了类。</p>"
     )
-    out += [
-        "<h3>表 1　每周的试验和查看</h3>",
-        f'<p class="mute small">{span}，来自信号账本。试验按设定的第一次运行计数，重跑不算；查看是探索分析里计数的预测性检验。'
-        f"{_off_ledger(v)}</p>",
-        led,
-        _read(
-            "每行一周：试验是新设定的第一次运行，其中通过的单列，预测性查看是探索分析里计数的那种检验。",
-            f"六周里试验 {sum(w['trials'] for w in v.ledger_weeks)} 次，通过 {sum(w['passes'] for w in v.ledger_weeks)} 次，"
-            f"预测性查看 {sum(w['looks'] for w in v.ledger_weeks)} 次。{budget}",
-        ),
-        "<h3>图 2　卡片走到了哪一步</h3>",
-        '<p class="mute small">全部卡片，按走到的最远一步。“正式评审”为 0 是因为评审过的都已登记进策略池。</p>',
-        stages,
-        _read(
-            "每条是一个阶段，长度是走到这一步、没有更远的卡数，所有条用同一个刻度。",
-            f"{by_stage['idea']} 张卡还停在想法，其中 {methods} 张是方法卡、不会往下走，真正还没开始的是 {by_stage['idea'] - methods} 张；"
-            f"{by_stage['eda']} 张做到了探索分析，"
-            f"{by_stage['screen']} 张做到了筛选，进到策略池的只有 {by_stage['pool']} 张。",
-        ),
-        "<h3>表 2　策略池</h3>",
-        _table(
-            ["策略", "状态", "评审结论"],
-            [
-                [
-                    esc(r["strategy_id"]),
-                    esc(pipeline.POOL_ZH.get(r["state"], r["state"])),
-                    esc(pipeline.REVIEW_ZH.get(r["verdict"], r["verdict"] or "—")),
-                ]
-                for r in v.pool
-            ],
-        )
-        + _read(
-            "每行一个登记过的策略；状态是它在生命周期里的位置，评审结论来自它最后一次评审。",
-            f"策略池里 {len(v.pool)} 个："
-            + "、".join(
-                f"{sum(r['state'] == k for r in v.pool)} 个{zh}"
-                for k, zh in pipeline.POOL_ZH.items()
-            )
-            + "。",
-        )
-        if v.pool
-        else "<p>策略池是空的。</p>",
-        "<h3>表 3　按主题</h3>",
-        '<p class="mute small">来自各主题的 theme.yaml；“最近”是它的卡片最后一次有动静的日期。没有归入主题的卡不在表里。</p>',
-        _themes(v, links),
-    ]
     return "".join(out)
 
 
@@ -693,9 +1209,9 @@ def _team(v: state.View, links: Links) -> str:
             ["目标", "谁", "状态", "做什么", "类别", "PR"],
             [
                 [
-                    esc(g.id),
+                    f"<b>{esc(g.id)}</b>",
                     esc(g.who or "还没派"),
-                    STATUS_ZH[g.status],
+                    _pill(g.status, STATUS_ZH[g.status]),
                     esc(g.line) + "".join(" " + a(links.topic(c), c) for c in g.cards),
                     effort.KIND_ZH[g.kind],
                     a(links.pr(g.pr), str(g.pr)) if g.pr else "",
@@ -714,32 +1230,6 @@ def _team(v: state.View, links: Links) -> str:
     out += _fold("team-q", f"排队的 {len(later)} 个", table(later)) if later else ""
     out += _fold("team-d", f"做完的 {len(past)} 个", table(past)) if past else ""
     return out
-
-
-def _topics(v: state.View, links: Links) -> str:
-    rows = sorted(
-        (r for r in v.rows if r.bucket != "method"),
-        key=lambda r: (r.date, r.id),
-        reverse=True,
-    )
-
-    def items(rs: Sequence[pipeline.Row]) -> str:
-        return (
-            "<ul>"
-            + "".join(
-                f'<li><span class="mute">{esc(r.date[5:])}</span> {a(links.topic(r.id), r.id)} {esc(r.zh or r.slug)}'
-                f' <span class="mute">· {esc(r.verdict)}</span></li>'
-                for r in rs
-            )
-            + "</ul>"
-        )
-
-    return (
-        "<p>每张卡一条线，像一封邮件的往来：最后的报告在最上面，往下是更早的试验、查看、决定和改动。"
-        "从同一个想法长出来的几张卡，可以合在一起看。</p>"
-        + items(rows[:SHOWN])
-        + _fold("topics", f"其余 {len(rows) - SHOWN} 张", items(rows[SHOWN:]))
-    )
 
 
 def _rules(v: state.View, links: Links) -> str:
@@ -969,46 +1459,413 @@ def _sources(v: state.View, links: Links) -> str:
     return out
 
 
-def fragment(v: state.View, links: Links) -> str:
-    """Everything that changes. It holds no clock, so an unchanged page stays unchanged."""
-    body = {
-        "now": _now(v, links),
-        "ask": _ask(v),
-        "pipe": _pipe(v, links),
-        "effort": _effort(v, links),
-        "team": _team(v, links),
-        "topics": _topics(v, links),
-        "rules": _rules(v, links),
-        "src": _sources(v, links),
-    }
-    title = {**dict(SECTIONS), "team": "团队在做什么", "src": "数据从哪来"}
-    return "".join(f'<h2 id="{k}">{title[k]}</h2>{body[k]}' for k, _ in SECTIONS)
+TABS = (
+    ("over", "总览"),
+    ("gal", "策略卡片"),
+    ("effort", "精力分布"),
+    ("team", "团队"),
+    ("pipe", "管线清单"),
+    ("themes", "研究主题"),
+    ("rules", "原则"),
+    ("src", "来源"),
+)
+CSS = CSS.replace(
+    ".rh-tab-css",
+    "\n".join(
+        f".rh #rh-t-{k}:checked ~ .rh-top label[for=rh-t-{k}] {{ color: var(--blue); }}\n"
+        f".rh #rh-t-{k}:checked ~ .rh-top label[for=rh-t-{k}]::after {{ content: ''; position: absolute; left: 8px; "
+        "right: 8px; bottom: 0; height: 2px; background: var(--blue); border-radius: 2px 2px 0 0; }\n"
+        f".rh #rh-t-{k}:checked ~ .rh-panes .rh-p-{k} {{ display: block; }}"
+        for k, _ in TABS
+    ),
+)
+_CLASS = re.compile(r"""\bclass=(?:"([^"]*)"|'([^']*)'|([\w-]+))""")
 
 
-def _shell(title: str, body: str, base_css: str, script: str = "") -> str:
+def scope(text: str) -> str:
+    """Every class of the page gets the rh- prefix, so nothing collides with a page it is mounted in (G213)."""
+
+    def one(m: "re.Match") -> str:
+        names = (m.group(1) or m.group(2) or m.group(3) or "").split()
+        return (
+            'class="'
+            + " ".join(n if n.startswith("rh-") else "rh-" + n for n in names)
+            + '"'
+        )
+
+    return _CLASS.sub(one, text)
+
+
+# ---------------------------------------------------------------------------- the strategy gallery
+FAMILY_ZH = {
+    "ts_momentum": "时序动量",
+    "xs_momentum": "截面动量",
+    "carry": "套息",
+    "value": "价值",
+    "defensive_vol": "防御与波动",
+    "macro_regime": "宏观状态",
+    "flow_positioning": "资金流与持仓",
+    "rates_curve": "利率曲线",
+    "credit": "信用",
+    "process": "方法",
+}
+EARNS_ZH = {
+    "risk premium": "赚的是风险溢价：替别人承担一种风险",
+    "mispricing": "赚的是定价错误：有人系统性地出错价",
+    "both": "风险溢价和定价错误都有",
+}
+VERDICT_PILL = {"PASS": ("pass", "通过"), "FAIL": ("fail", "没过")}
+_FAMILY = re.compile(r"family `(\w+)`")
+_EARNS = re.compile(r"\*What it earns:\*\s*\**\s*(risk premium|mispricing|both)", re.I)
+
+
+def card_facts(v: state.View) -> Dict[str, Tuple[str, str]]:
+    """card -> (family, the one line of what it earns, in Chinese), from the IDEAS cards."""
+    out = {}
+    for cid, (_, text) in pipeline.cards(v.repo.files.get(pipeline.IDEAS, "")).items():
+        fam = _FAMILY.search(text)
+        earn = _EARNS.search(text)
+        out[cid] = (
+            fam.group(1) if fam else "",
+            EARNS_ZH.get(earn.group(1).lower(), "") if earn else "",
+        )
+    return out
+
+
+def _neutral(r: pipeline.Row) -> Tuple[str, str]:
+    """The words on a cover with no recorded run: the stage and why there is no curve."""
+    done = r.bucket == "done"
+    if r.stage == "eda":
+        concluded = any(e.concluded for e in r.edas) if r.edas else False
+        if done:
+            head = "探索分析做完后关闭" if concluded else "探索分析没做完就关闭"
+        else:
+            head = "探索分析已完成" if concluded else "探索分析在做"
+        return (head, "未回测：账本里没有它的运行")
+    if r.stage == "precheck":
+        return ("预检写好了", "还没有筛选，没有回测")
+    if r.stage == "idea":
+        if done:
+            return ("想法阶段就关闭了", "没有回测")
+        word = {"queued": "排队", "held": "停住", "active": "在做"}.get(r.bucket, "")
+        return ("还只是想法" + (f"（{word}）" if word else ""), "没有回测")
+    return (pipeline.STAGE_ZH.get(r.stage, r.stage), "账本里没有它的运行，所以没有曲线")
+
+
+def _pct(x: Optional[float]) -> str:
+    return "—" if x is None else f"{x * 100:.1f}%"
+
+
+def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) -> str:
+    """The cover: growth of 1 on one log scale shared by every card; the thin grey line is what it has to beat."""
+    import math
+
+    pl, pr, pt, pb = 30, 8, 10, 18
+    span = [datetime.fromisoformat(d) for d in c.span]
+    t0, t1 = span[0].toordinal(), max(span[1].toordinal(), span[0].toordinal() + 1)
+
+    def x(d: str) -> float:
+        return pl + (w - pl - pr) * (datetime.fromisoformat(d).toordinal() - t0) / (
+            t1 - t0
+        )
+
+    def y(val: float) -> float:
+        val = min(max(val, lo), hi)
+        return pt + (h - pt - pb) * (
+            1 - (math.log(val) - math.log(lo)) / (math.log(hi) - math.log(lo))
+        )
+
+    ticks = [t for t in (0.25, 0.5, 1, 2, 4, 8) if lo <= t <= hi]
+    grid = "".join(
+        f'<line class="{"one" if t == 1 else "gl"}" x1="{pl}" x2="{w - pr}" y1="{y(t):.1f}" y2="{y(t):.1f}"/>'
+        f'<text class="ax" x="{pl - 4}" y="{y(t) + 3:.1f}" text-anchor="end">{t:g}</text>'
+        for t in ticks
+    )
+
+    def path(pts) -> str:
+        return " ".join(f"{x(d):.1f},{y(val):.1f}" for d, val in pts)
+
+    bench = f'<polyline class="bl" points="{path(c.bench)}"/>' if c.bench else ""
+    end = c.curve[-1][1]
+    title = (
+        f"{c.card} 的{c.kind_zh}运行 {c.run}：{c.span[0]} 到 {c.span[1]}，1 元变成 {end:.2f} 元"
+        + (f"；比较对象变成 {c.bench[-1][1]:.2f} 元" if c.bench else "")
+    )
+    return (
+        f'<svg viewBox="0 0 {w} {h}" preserveAspectRatio="none" role="img" aria-label="{esc(title)}">'
+        f"<title>{esc(title)}</title>{grid}{bench}"
+        f'<polyline class="ln" points="{path(c.curve)}"/>'
+        f'<text class="ax" x="{pl}" y="{h - 4}">{c.span[0][:4]}</text>'
+        f'<text class="ax" x="{w - pr}" y="{h - 4}" text-anchor="end">{c.span[1][:4]}</text></svg>'
+    )
+
+
+def _vpill(verdict: str) -> str:
+    key, word = VERDICT_PILL.get(verdict, ("other", verdict))
+    return _pill(key, word)
+
+
+def _scard(
+    r: pipeline.Row,
+    c: Optional["curves.Cover"],
+    links: Links,
+    owners: FrozenSet[str],
+    facts,
+    lo: float,
+    hi: float,
+) -> str:
+    st = card_state(r, owners)
+    fam, earn = facts.get(r.id, ("", ""))
+    if c and c.curve:
+        cover = _svg(c, lo, hi)
+        if c.sandbox:
+            cover += (
+                '<span class="sbl">训练沙盒，不是检验结果</span><div class="hid">训练沙盒的曲线已隐藏</div>'
+            )
+    elif c:
+        cover = f'<div class="miss">{esc(c.problem)}</div>'
+    else:
+        head, why = _neutral(r)
+        cover = f'<div class="neutral"><div><b>{esc(head)}</b>{esc(why)}</div></div>'
+    if c:
+        dd = c.max_dd
+        nums = (
+            '<div class="nums">'
+            f'<div><b>{"—" if c.sharpe is None else f"{c.sharpe:.2f}"}</b>夏普</div>'
+            f'<div><b class="{"neg" if dd is not None and dd < 0 else ""}">{_pct(dd)}</b>最大回撤</div>'
+            f"<div><b>{esc(VERDICT_PILL.get(c.verdict, ('', c.verdict))[1])}</b>结论</div></div>"
+            f'<div class="prov">{c.date} · {c.kind_zh}'
+            + (" · 训练沙盒" if c.sandbox else "")
+            + f" · {esc(c.run)}</div>"
+        )
+    else:
+        nums = f'<div class="prov">{esc(pipeline.STAGE_ZH.get(r.stage, r.stage))} · 最近 {esc(r.date or "—")}</div>'
+    rank = (
+        0
+        if r.stage == "pool"
+        else 1
+        if any(t.verdict == "PASS" for t in r.trials)
+        else 2
+        if c and c.curve
+        else 3
+        if c
+        else 4
+    )
+    hay = " ".join(
+        (
+            r.id,
+            r.zh,
+            r.slug,
+            r.verdict,
+            r.theme,
+            STATE_ZH[st],
+            FAMILY_ZH.get(fam, fam),
+            c.run if c else "",
+        )
+    )
+    pills = _pill(st) + (_vpill(c.verdict) if c else "")
+    return (
+        f'<a class="sc{" sandbox" if c and c.sandbox else ""}" href="{esc(links.topic(r.id))}" data-q="{esc(hay)}" '
+        f'data-st="{st}" data-fam="{esc(fam)}" data-date="{esc(r.date)}" data-rank="{rank}" data-curve="{int(bool(c and c.curve))}">'
+        f'<div class="cv">{cover}</div><div class="in2">'
+        f'<div class="top2"><span class="id">{r.id}</span><span>{pills}</span></div>'
+        f'<div class="nm">{esc(r.zh or r.slug)}</div>'
+        + (f'<div class="earn">{esc(earn)}</div>' if earn else "")
+        + (
+            f'<div class="earn">{esc(FAMILY_ZH.get(fam, fam))}</div>'
+            if fam and not earn
+            else ""
+        )
+        + nums
+        + "</div></a>"
+    )
+
+
+def gallery_rows(v: state.View) -> List[pipeline.Row]:
+    """Every card but the method cards, in the default order: pool, then passed, then the ones with a curve, newest first."""
+    rows = [r for r in v.rows if r.bucket != "method"]
+
+    def rank(r: pipeline.Row) -> int:
+        c = v.covers.get(r.id)
+        if r.stage == "pool":
+            return 0
+        if any(t.verdict == "PASS" for t in r.trials):
+            return 1
+        return 2 if c and c.curve else 3 if c else 4
+
+    rows.sort(key=lambda r: r.date or "", reverse=True)
+    rows.sort(key=rank)
+    return rows
+
+
+def _gallery(v: state.View, links: Links, live: bool = True) -> str:
+    owners = owner_cards(v)
+    facts = card_facts(v)
+    rows = gallery_rows(v)
+    cov = v.covers
+    cvs = [cov[r.id] for r in rows if r.id in cov and cov[r.id].curve]
+    lo, hi = curves.scale(cvs)
+    fams = sorted({facts.get(r.id, ("", ""))[0] for r in rows} - {""})
+    with_run = [r for r in rows if r.id in cov]
+    missing = [r for r in with_run if not cov[r.id].curve]
+    sandbox = [r for r in with_run if cov[r.id].sandbox]
+    tools = (
+        '<div class="gtools">'
+        + (
+            '<input id="rh-q" type="search" placeholder="搜索：卡号、名字、主题、状态或运行" aria-label="搜索策略卡片">'
+            '<label>状态 <select id="rh-fst"><option value="">全部</option><option value="top">通过或在策略池</option>'
+            '<option value="curve">有回测曲线</option>'
+            + "".join(f'<option value="{k}">{t}</option>' for k, t in STATE_ZH.items())
+            + "</select></label>"
+            '<label>类别 <select id="rh-ffam"><option value="">全部</option>'
+            + "".join(
+                f'<option value="{esc(f)}">{esc(FAMILY_ZH.get(f, f))}</option>'
+                for f in fams
+            )
+            + "</select></label>"
+            '<label>排序 <select id="rh-fsort"><option value="rank">通过和策略池在前</option>'
+            '<option value="date">最近有动静的在前</option></select></label>'
+            if live
+            else ""
+        )
+        + '<label class="swt" for="rh-sbx">显示训练沙盒的曲线</label>'
+        + f'<span class="gcnt" id="rh-gcnt">{len(rows)} 张卡</span></div>'
+    )
+    return (
+        '<input type="checkbox" class="sbx" id="rh-sbx" checked>'
+        + tools
+        + '<div class="gal" data-drawn>'
+        + "".join(_scard(r, cov.get(r.id), links, owners, facts, lo, hi) for r in rows)
+        + "</div>"
+        + _read(
+            "每张卡一个策略想法；封面是它在账本里记录的那次运行保存下来的收益曲线（1 元长成多少，对数刻度，所有卡同一把尺子："
+            f"纵轴从 {lo:g} 到 {hi:g}），蓝线是这本账，灰线是它要打败的比较对象，横轴是那次运行自己的起止年份。"
+            "下面三个数来自同一次运行：夏普、最大回撤、结论；最小的一行是运行的日期、种类和编号。没有运行的卡，封面写它走到哪一步、为什么没有曲线。"
+            "通过的和在策略池的排在最前，然后是有曲线的。"
+            + ("可以按状态、类别筛，按最近动静排；" if live else "静态副本不能筛选和搜索；")
+            + "右上的开关隐藏训练沙盒的曲线（报告章程草稿的问题 Q8 还没定）。",
+            f"{len(rows)} 张卡（方法卡不算）里，{len(with_run)} 张在账本里有运行，其中 {len(cvs)} 张画出了曲线，"
+            f"{len(missing)} 张的运行没有保存每天的收益（封面写“曲线文件缺失”）；训练沙盒的曲线现在有 {len(sandbox)} 条。"
+            f"其余 {len(rows) - len(with_run)} 张还没有回测。",
+        )
+    )
+
+
+def _overview(v: state.View, links: Links) -> str:
+    return (
+        _now(v, links)
+        + '<div class="ov">'
+        + '<section class="panel"><div class="phead"><h2>等你决定</h2><p class="sub">最要紧的在前；照蓝底那句回复就行</p></div>'
+        + f'<div class="fill">{_ask(v)}</div></section>'
+        + f'<section class="panel"><div class="phead"><h2>研究管线</h2><p class="sub">一共 {len(v.rows)} 张卡；点卡片看它的来龙去脉</p></div>'
+        + _board(v, links)
+        + "</section></div>"
+    )
+
+
+def _pane(key: str, body: str, title: str = "", sub: str = "") -> str:
+    head = (
+        f'<div class="phead"><h2>{title}</h2>'
+        + (f'<p class="sub">{sub}</p>' if sub else "")
+        + "</div>"
+        if title
+        else ""
+    )
+    inner = f'<section class="panel">{head}{body}</section>' if title else body
+    return f'<section class="pane p-{key}" id="rh-{key}">{inner}</section>'
+
+
+def fragment(v: state.View, links: Links, live: bool = True) -> str:
+    """Everything that changes, one pane per tab. It holds no clock, so an unchanged page stays unchanged."""
+    return scope(
+        "".join(
+            [
+                _pane("over", _overview(v, links)),
+                _pane(
+                    "gal", _gallery(v, links, live), "策略卡片", "每个想法一张卡，封面是它记录过的那次运行的收益曲线"
+                ),
+                _pane("effort", _effort(v, links), "精力分布", "最近六周，每周一起算"),
+                _pane("team", _team(v, links), "团队在做什么", "来自主管的队列文件"),
+                _pane(
+                    "pipe",
+                    _fold("pipe-lists", "按状态的完整清单（每张卡的原因和日期）", _lists(v, links), True)
+                    + _fold("pipe-stages", "表 4　卡片走到了哪一步", _stages(v), True)
+                    + _fold("pipe-pool", f"表 2　策略池（{len(v.pool)} 个）", _pool(v), True),
+                    "管线清单",
+                    "每张卡在哪一步、为什么",
+                ),
+                _pane(
+                    "themes",
+                    '<p class="mute small">来自各主题的 theme.yaml；“最近”是它的卡片最后一次有动静的日期。没有归入主题的卡不在表里。</p>'
+                    + _themes(v, links),
+                    "表 3　按主题",
+                    "每张卡一条线，像一封邮件的往来；从同一个想法长出来的几张卡，可以合在一起看",
+                ),
+                _pane("rules", _rules(v, links), "原则"),
+                _pane("src", _sources(v, links), "数据从哪来"),
+            ]
+        )
+    )
+
+
+def _top(
+    stamp: str, live: bool, home_url: str = "", tabs: bool = True, embed: bool = False
+) -> str:
+    mark = (
+        '<span class="live"><i></i>实时</span>'
+        if live
+        else '<span class="live off"><i></i>静态副本</span>'
+    )
+    brand = a(home_url, "研究主页") if home_url else "研究主页"
+    if tabs:
+        nav = "".join(f'<label for="rh-t-{k}">{t}</label>' for k, t in TABS)
+    else:
+        nav = "".join(a(f"{home_url}#{k}", t) for k, t in TABS)
+    return scope(
+        '<header class="top"><div class="in">'
+        + ("" if embed else f'<span class="brand">{brand}</span>')
+        + f'{mark}<span class="stamp">{stamp}</span>'
+        f'<nav class="tabs" aria-label="页面">{nav}</nav></div></header>'
+    )
+
+
+def _radios() -> str:
+    return "".join(
+        f'<input type="radio" class="rh-tabin" name="rh-tab" id="rh-t-{k}"{" checked" if n == 0 else ""} aria-label="{t}">'
+        for n, (k, t) in enumerate(TABS)
+    )
+
+
+def _shell(title: str, inner: str, script: str = "", head: str = "") -> str:
     return (
         '<!doctype html><html lang="zh"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>{esc(title)}</title><style>{base_css}{CSS}</style></head><body>"
-        f'<main class="home">{body}</main>'
+        f"<title>{esc(title)}</title><style>html,body{{margin:0;background:#0f1115}}{CSS}</style>{head}</head><body>"
+        f'<div class="rh" id="rh">{inner}</div>'
         + (f"<script>{script}</script>" if script else "")
         + "</body></html>"
     )
 
 
-def home(v: state.View, links: Links, base_css: str, live: bool = True) -> str:
+def home(
+    v: state.View,
+    links: Links,
+    base_css: str = "",
+    live: bool = True,
+    embed: bool = False,
+) -> str:
+    """The page. ``embed``: for a frame inside the IBKR Analytics app, without the title (the app has its own)."""
     at = f"{v.now:%Y-%m-%d %H:%M:%S}"
-    told = (
-        f'读取时间 <span id="at">{at}</span>，每分钟自动更新'
+    stamp = (
+        f'读取时间 <span id="rh-at">{at}</span>，每分钟自动更新'
         if live
         else f"这是 {at} 的静态副本，不会更新。实时的在 {a(BASE, BASE)}"
     )
-    jump = "".join(a(f"#{k}", t) for k, t in SECTIONS)
     return _shell(
         "研究主页",
-        f'<h1>研究主页</h1><div class="mute small">{told}</div><div class="jump">{jump}</div>'
-        f'<div id="live">{fragment(v, links)}</div>',
-        base_css,
+        _radios()
+        + _top(stamp, live, embed=embed)
+        + f'<div class="rh-panes" id="rh-live"{" data-live=1" if live else ""}>{fragment(v, links, live)}</div>',
         SCRIPT if live else "",
     )
 
@@ -1037,47 +1894,63 @@ def _entry(e: Entry, links: Links, n: int, card: str = "") -> str:
     )
     if long:
         body = _fold(f"e{n}", "展开" + ("（英文原文）" if _english(lines[0]) else ""), body)
-    who = f" · {esc(e.who)}写" if e.who else ""
-    where = f" · {a(links.topic(card), card)}" if card else ""
+    who = f"<span>{esc(e.who)}写</span>" if e.who else ""
+    where = a(links.topic(card), card) if card else ""
+    day, _, clock = e.at.partition(" ")
     return (
-        f'<div class="entry {e.kind}"><div class="mute small">{esc(e.at)} {tag}{who}{where} {link}</div>'
-        f"<h4>{esc(e.title)}</h4>{body}</div>"
+        f'<li class="ev {e.kind}"><div class="when">{esc(day)}'
+        + (f"<br>{esc(clock)}" if clock else "")
+        + '</div><div class="rail"></div>'
+        f'<div class="body"><div class="meta">{tag}{who}{where}{link}</div>'
+        f"<h4>{esc(e.title)}</h4>{body}</div></li>"
     )
 
 
 def topic(
-    v: state.View, th: Dict[str, Any], links: Links, base_css: str, family: bool = False
+    v: state.View,
+    th: Dict[str, Any],
+    links: Links,
+    base_css: str = "",
+    family: bool = False,
 ) -> str:
     row: pipeline.Row = th["row"]
     reached = pipeline.STAGES.index(row.stage)
-    trail = " → ".join(
-        f"<b>{pipeline.STAGE_ZH[s]}</b>" if n == reached else pipeline.STAGE_ZH[s]
+    steps = "".join(
+        f'<span class="{"here" if n == reached else "past" if n < reached else ""}">{pipeline.STAGE_ZH[s]}</span>'
         for n, s in enumerate(pipeline.STAGES)
     )
-    out = [
-        f'<p class="small">{a(links.base + "/#topics", "← 研究主页")}</p>',
-        f"<h1>{row.id}　{esc(row.zh or row.slug)}</h1>",
-        f'<div class="mute small">读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍</div>',
-        f'<div class="trail">{trail}</div>',
-        f'<p class="lead"><b>{esc(row.verdict)}</b>'
+    cover = v.covers.get(row.id)
+    head = (
+        f'<div class="thead"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　{row.id}'
+        + (f"　主题 {esc(row.theme)}" if row.theme else "")
+        + f"</div><h1>{esc(row.zh or row.slug)}</h1>"
+        f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}'
+        + (_vpill(cover.verdict) if cover else "")
+        + "</div>"
+        f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>'
+        f'<div class="verdict"><b>{esc(row.verdict)}</b>'
         + (f"。{_why(row)}" if row.reason else "")
-        + "</p>",
-    ]
+        + "</div>"
+    )
+    chart, plotly = _topic_curve(row, cover)
+    head += chart
     if row.reason and row.reason_zh:
-        out.append(
-            _fold("why", f"原文（{esc(row.reason_from)}）", f"<p>{esc(row.reason)}</p>")
-        )
+        head += _fold("why", f"原文（{esc(row.reason_from)}）", f"<p>{esc(row.reason)}</p>")
+    head += "</div>"
     reports = [(links.repo(p), p.rsplit("/", 1)[-1]) for p in th["pages"]]
     if links.test(row):
         reports.insert(0, (links.test(row), "试验的完整页面"))
     if row.report and not row.report.endswith(".html"):
         reports.append((links.repo(row.report), row.report.rsplit("/", 1)[-1] + "（英文）"))
-    out.append("<h2>最后的报告</h2>")
-    out.append(
-        "<ul>" + "".join(f"<li>{a(u, n)}</li>" for u, n in reports) + "</ul>"
-        if reports
-        else "<p>还没有报告。</p>"
-    )
+    side = [
+        '<section class="blk"><div class="bhead"><h2>最后的报告</h2></div>'
+        + (
+            "<ul>" + "".join(f"<li>{a(u, n)}</li>" for u, n in reports) + "</ul>"
+            if reports
+            else "<p>还没有报告。</p>"
+        )
+        + "</section>"
+    ]
     fam = th["family"]
     if fam:
         listed = (
@@ -1088,33 +1961,103 @@ def topic(
             )
             + "</ul>"
         )
-        out.append(_fold("fam", f"同一族的 {len(fam)} 张卡（由“受谁启发”和模型谱系连起来）", listed))
-        out.append(
-            "<p>"
+        side.append(
+            '<section class="blk"><div class="bhead"><h2>同一族</h2></div>'
+            + _fold("fam", f"同一族的 {len(fam)} 张卡（由“受谁启发”和模型谱系连起来）", listed)
+            + "<p>"
             + (
                 a(links.topic(row.id), "只看这一张卡")
                 if family
                 else a(links.topic(row.id, True), "把全族的往来合在一起看")
             )
-            + "</p>"
+            + "</p></section>"
         )
     if th["decisions"]:
-        out.append(
-            "<p>提到的负责人决定："
+        side.append(
+            '<section class="blk"><div class="bhead"><h2>提到的决定</h2></div><p class="small">提到的负责人决定：'
             + "、".join(f"{d}（{'、'.join(w)}）" for d, w in th["decisions"])
-            + "</p>"
+            + "</p></section>"
         )
     entries = th["entries"]
     records = sum(e.kind == "record" for _, e in entries)
-    out += [
-        f"<h2>往来（{len(entries)} 条）</h2>",
-        f'<p class="mute small">最新的在上。“记录”是账本、预检和合并留下的，{records} 条；“摘要”是有人写的，{len(entries) - records} 条。标题保留写的时候的语言。</p>',
+    tl = [
+        f'<section class="blk"><div class="bhead"><h2>往来（{len(entries)} 条）</h2>'
+        f'<p class="sub">最新的在上。实心点是“记录”（账本、预检和合并留下的，{records} 条），空心点是“摘要”（有人写的，'
+        f"{len(entries) - records} 条）。标题保留写的时候的语言。</p></div>"
     ]
     if v.notes_problem == "missing":
-        out.append('<p class="mute small">没有讨论记录文件，所以聊天里的讨论不在这里。</p>')
+        tl.append('<p class="mute small">没有讨论记录文件，所以聊天里的讨论不在这里。</p>')
     elif v.notes_problem:
-        out.append(f'<p class="warn">讨论记录文件读不出来：{esc(v.notes_problem)}</p>')
-    out += [
-        _entry(e, links, n, c if family else "") for n, (c, e) in enumerate(entries)
-    ]
-    return _shell(f"{row.id} {row.zh}", "".join(out), base_css)
+        tl.append(f'<p class="warn">讨论记录文件读不出来：{esc(v.notes_problem)}</p>')
+    tl.append(
+        '<ol class="tl">'
+        + "".join(
+            _entry(e, links, n, c if family else "") for n, (c, e) in enumerate(entries)
+        )
+        + "</ol></section>"
+    )
+    stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
+    body = scope(
+        head
+        + f'<div class="tcols"><div>{"".join(tl)}</div><div class="side">{"".join(side)}</div></div>'
+    )
+    return _shell(
+        f"{row.id} {row.zh}",
+        _top(stamp, True, links.base + "/", tabs=False)
+        + f'<div class="rh-panes"><div class="rh-pane rh-solo">{body}</div></div>',
+        head=plotly,
+    )
+
+
+def _topic_curve(row: pipeline.Row, c: Optional["curves.Cover"]) -> Tuple[str, str]:
+    """The topic page's curve: the shared book chart (G139) of the same recorded run as the card's cover, or why none."""
+    if c is None:
+        head, why = _neutral(row)
+        return f'<p class="mute small">没有回测曲线：{esc(head)}，{esc(why)}。</p>', ""
+    where = f"{c.date} 的{c.kind_zh}（{esc(c.run)}）"
+    sharpe = "—" if c.sharpe is None else f"{c.sharpe:.2f}"
+    if not c.curve or c.daily is None:
+        return (
+            f'<p class="warn small">{where}：{esc(c.problem)}。夏普 {sharpe}，最大回撤 {_pct(c.max_dd)}，'
+            f"结论 {esc(c.verdict)}。</p>",
+            "",
+        )
+    try:
+        import pandas as pd
+
+        from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
+
+        if not c.model:
+            raise KeyError("这条曲线在模型谱系里还没有编号（G146），所以不画")
+        specs = {
+            "book": BookSpec(
+                f"{c.model} {c.model_name}",
+                f"{c.kind_zh}记录的这本账，{c.sharpe_basis}",
+                "#1f5fbf",
+                main=True,
+            )
+        }
+        cols = {"book": c.daily}
+        if c.bench_daily is not None and c.bench_model:
+            specs["bench"] = BookSpec(
+                f"{c.bench_model} {c.bench_name}",
+                c.note.removeprefix("灰线："),
+                "#8c8c8c",
+                dash="dash",
+            )
+            cols["bench"] = c.bench_daily
+        frag = book_chart(
+            pd.DataFrame(cols).fillna(0.0),
+            specs,
+            fig_label="图 1",
+            table_label="表 1",
+            caption=f"{where}保存的每日收益，没有重新计算。{c.note}",
+        )
+    except (KeyError, ValueError, ImportError) as exc:
+        return f'<p class="warn small">{where}的曲线画不出来：{esc(exc)}</p>', ""
+    read = _read(
+        "上图是 1 元的增长和从高点的回撤，蓝线是这本账，灰虚线是它要打败的比较对象；日期框和按钮改起点，下面的表跟着重算。",
+        f"这次运行的结论是 {esc(c.verdict)}：夏普 {sharpe}（{esc(c.sharpe_basis)}），最大回撤 {_pct(c.max_dd)}。"
+        "和卡片封面是同一次运行。",
+    )
+    return f'<div class="bcw">{frag}</div>{read}', plotly_script()

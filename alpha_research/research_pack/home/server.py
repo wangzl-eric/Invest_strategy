@@ -88,7 +88,11 @@ class App:
         path = unquote(urlsplit(raw).path)
         topic = _TOPIC.match(path)
         if path in ("/", "/home"):
-            return self._html(page.home(self.home.view(), self.links(), self.css))
+            return self._html(page.home(self.home.view(), self.links()))
+        if (
+            path == "/embed"
+        ):  # the same page for a frame in the IBKR Analytics app: no title bar of its own (G213)
+            return self._html(page.home(self.home.view(), self.links(), embed=True))
         if path == "/home/state":
             v = self.home.view()
             body = {
@@ -101,7 +105,7 @@ class App:
             th = self.home.thread(v, topic[1], bool(topic[2]))
             if th:
                 return self._html(
-                    page.topic(v, th, self.links(), self.css, bool(topic[2]))
+                    page.topic(v, th, self.links(), family=bool(topic[2]))
                 )
         elif path.startswith("/repo/"):
             return self._repo(path[len("/repo/") :])
@@ -180,7 +184,11 @@ def _handler(app: App, port: int):
 def make_app(repo: Optional[Path] = None) -> App:
     from core.paths import shared_path
 
-    home = state.Home(repo or state.PACKAGE_ROOT, shared_path("ibkr_analytics.db"))
+    home = state.Home(
+        repo or state.PACKAGE_ROOT,
+        shared_path("ibkr_analytics.db"),
+        data=shared_path("data"),
+    )
     return App(home, shared_path("data"), reports_dir())
 
 
@@ -214,7 +222,5 @@ def build(out: Path) -> Path:
     app.home.fetch_github()
     v = app.home.view(datetime.now(SGT))
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        page.home(v, app.links(page.BASE), app.css, live=False), encoding="utf-8"
-    )
+    out.write_text(page.home(v, app.links(page.BASE), live=False), encoding="utf-8")
     return out

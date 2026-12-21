@@ -20,6 +20,7 @@ from alpha_research.research_pack.__main__ import main as cli
 from alpha_research.research_pack.home import (
     bridge,
     charter,
+    curves,
     effort,
     page,
     pipeline,
@@ -307,6 +308,13 @@ def test_the_command_line_writes_files_the_page_can_read(home, capsys):
         cli(["home", "ask", "X", "--question", "q", "--link", "javascript:alert(1)"])
         == 1
     )
+    assert (
+        cli(["home", "ask", "Y", "--question", "q", "--reply", "同意", "--rank", "1"])
+        == 0
+    )
+    assert [(x.reply, x.rank) for x in home.view(NOW).queue.waiting_on_owner] == [
+        ("同意", 1)
+    ]
 
 
 def test_the_trial_cap_is_shown_only_for_this_week(home):
@@ -409,9 +417,85 @@ def test_every_chart_and_table_has_its_two_reading_lines(home):
     )
     commit(home.src.repo, {charter.REPORTING: REPORTING}, "G194: the draft (#6)")
     text = page.fragment(home.view(NOW), page.Links())
-    drawn = text.count("<table") + text.count('class="bars"')
-    assert drawn >= 12
+    drawn = text.count("<table") + text.count(" data-drawn")
+    assert (
+        text.count(" data-drawn") >= 6
+    )  # two charts, the board, the questions, the topics grid
+    assert drawn >= 16
     assert text.count("怎么看：") == text.count("说明什么：") == drawn
+
+
+# ------------------------------------------------------------------ the layout (G213)
+def test_questions_come_most_useful_first_with_the_reply_to_say_back(home):
+    path = bridge.queue_path()
+    for n, (rank, since) in enumerate([(None, 10), (2, 18), (1, 19), (None, 12)]):
+        bridge.set_ask(
+            path,
+            bridge.Ask(
+                id=f"Q{n}",
+                question=f"问题 {n}，关于 IDEA-201",
+                since=date(2026, 12, since),
+                rank=rank,
+                reply="同意" if n == 2 else None,
+            ),
+            now=NOW,
+        )
+    v = home.view(NOW)
+    assert [x.id for x in page.ordered_asks(v)] == ["Q2", "Q1", "Q0", "Q3"]
+    text = page.fragment(v, page.Links())
+    assert (
+        text.index("问题 2")
+        < text.index("问题 1")
+        < text.index("问题 0")
+        < text.index("问题 3")
+    )
+    assert "“同意”" in text and text.count('class="rh-say"') == 1
+    assert page.card_state(by_id(v)["201"], page.owner_cards(v)) == "owner"
+    assert '<div class="rh-tile rh-hot">' in text
+
+
+def test_the_board_holds_every_card_but_the_method_cards_once(home):
+    v = home.view(NOW)
+    text = page.fragment(v, page.Links())
+    start = text.index('<div class="rh-board"')
+    board = text[start : text.index('<p class="rh-read">', start)]
+    for r in v.rows:
+        shown = board.count(f'href="/topic/{r.id}"')
+        assert shown == (0 if r.bucket == "method" else 1), r.id
+    assert page.card_state(by_id(v)["202"]) == "stop"
+    assert page.card_state(by_id(v)["201"]) == "queue"
+    assert page.card_state(by_id(v)["204"]) == "end"
+
+
+def test_the_charts_show_the_weekly_numbers_of_the_tables(home):
+    import re
+
+    v = home.view(NOW)
+    text = page.fragment(v, page.Links())
+    charts = re.findall(
+        r'<div class="rh-chart" data-drawn.*?<div class="rh-chart-gap">', text, re.S
+    )
+    assert len(charts) == 2
+    trials, prs = charts
+    looks = [int(x) for x in re.findall(r'data-tip="[^"]*预测性查看 (\d+) 次"', trials)]
+    assert looks == [w["looks"] for w in reversed(v.ledger_weeks) if w["looks"]]
+    totals = [
+        int(x) for x in re.findall(r'<span class="rh-v(?: rh-z)?">(\d+)</span>', prs)
+    ]
+    assert totals == [w["total"] for w in reversed(v.pr_weeks)]
+    assert (
+        page._nice(0) == 1
+        and page._nice(7) == 10
+        and page._nice(26) == 50
+        and page._nice(76) == 100
+    )
+
+
+def test_the_static_copy_has_no_search_and_no_script(app):
+    text = page.home(app.home.view(NOW), app.links(page.BASE), live=False)
+    assert 'id="rh-q"' not in text and "静态副本不能筛选和搜索" in text and "<script>" not in text
+    live = page.home(app.home.view(NOW), app.links())
+    assert 'id="rh-q"' in live and "data-live=1" in live and "<script>" in live
 
 
 # ------------------------------------------------------------------ threads
@@ -569,7 +653,7 @@ def test_only_requests_to_localhost_are_answered(app):
 
 
 def test_the_static_copy_points_at_the_server(app):
-    text = page.home(app.home.view(NOW), app.links(page.BASE), app.css, live=False)
+    text = page.home(app.home.view(NOW), app.links(page.BASE), live=False)
     assert "<script" not in text and "静态副本" in text
     assert (
         'href="http://localhost:8765/topic/IDEA-205"' in text and 'href="/' not in text
@@ -1182,3 +1266,175 @@ def test_a_book_trial_is_named_after_its_own_ledger_and_its_verdict_is_in_chines
     assert len(ledger) == 1
     assert ledger[0].lines == ["策略试验账本第 1 行，家族 f"]
     assert "未提升" in ledger[0].title and "NOT_PROMOTED" not in ledger[0].title
+
+
+# ------------------------------------------------------------------ the strategy gallery (G213)
+def saved_screen(data, signal_id="sig_209", spec="h3", days=300):
+    """A screen's saved files as the screen writes them: the eval and the two portfolio stages."""
+    import numpy as np
+    import pandas as pd
+
+    folder = data / "signal_runs" / signal_id / spec
+    (folder / "stages/05_portfolio").mkdir(parents=True)
+    idx = pd.bdate_range("2010-01-04", periods=days)
+    up = pd.DataFrame({"gross": 0.001, "net": 0.0008, "turnover": 0.0}, index=idx)
+    flat = pd.DataFrame(
+        {
+            "gross": 0.0,
+            "net": np.where(np.arange(days) % 2, 0.001, -0.001),
+            "turnover": 0.0,
+        },
+        index=idx,
+    )
+    up.to_parquet(folder / "stages/05_portfolio/portfolio_signal.parquet")
+    flat.to_parquet(folder / "stages/05_portfolio/portfolio_equal_weight.parquet")
+    (folder / "signal_eval.json").write_text(
+        json.dumps({"portfolios": {"signal": {"net": {"sharpe": 1.23}}}})
+    )
+    return idx
+
+
+@pytest.fixture
+def gallery_home(home, tmp_path):
+    data = tmp_path / "data"
+    saved_screen(data)
+    return state.Home(home.src.repo, home.db, ref="main", data=data)
+
+
+def test_a_card_cover_is_the_saved_curve_of_its_recorded_run(gallery_home):
+    v = gallery_home.view(NOW)
+    c = v.covers["IDEA-209"]
+    assert (c.run, c.kind, c.verdict, c.sharpe) == (
+        "sig_209@h3",
+        "screen",
+        "PASS",
+        1.23,
+    )
+    assert c.curve[-1][1] == pytest.approx(
+        1.0008**300, abs=1e-5
+    )  # growth read off the saved net series
+    assert c.max_dd == 0.0 and c.bench and not c.problem
+    # IDEA-208 has a run in the ledger but no saved files: the card says so, no curve is made up
+    miss = v.covers["IDEA-208"]
+    assert not miss.curve and miss.problem.startswith("曲线文件缺失")
+    assert "IDEA-205" not in v.covers  # an EDA look is not a run
+
+
+def test_the_gallery_draws_one_scale_and_says_why_a_card_has_no_curve(gallery_home):
+    v = gallery_home.view(NOW)
+    text = page.fragment(v, page.Links())
+    gal = text[text.index('<div class="rh-gal"') :]
+    cards = gal.split('<a class="rh-sc')[1:]
+    assert (
+        sum(1 for x in cards if "<svg" in x) == 1 and "IDEA-209" in cards[0]
+    )  # the pass first
+    assert 'data-curve="1"' in cards[0] and "通过" in cards[0] and "1.23" in cards[0]
+    assert any("曲线文件缺失" in x and "IDEA-208" in x for x in cards)
+    assert any(
+        "rh-neutral" in x and "IDEA-205" in x for x in cards
+    )  # stage in words, no box, no curve
+    assert "训练沙盒，不是检验结果" not in gal
+    v.covers["IDEA-209"].sandbox = True
+    text = page.fragment(v, page.Links())
+    assert "训练沙盒，不是检验结果" in text and 'class="rh-sc rh-sandbox"' in text
+    assert 'id="rh-sbx" checked' in text  # one switch hides them
+
+
+def test_a_run_in_the_pool_wins_then_a_review_then_a_pass():
+    at = datetime(2026, 12, 1, tzinfo=SGT)
+    runs = [
+        {
+            "table": "signal_ledger",
+            "id": 1,
+            "run": "s@1",
+            "verdict": "PASS",
+            "ideas": ["IDEA-1"],
+            "at": at,
+        },
+        {
+            "table": "experiment_ledger",
+            "id": 2,
+            "run": "r1",
+            "verdict": "FAIL",
+            "ideas": ["IDEA-1"],
+            "at": at,
+        },
+        {
+            "table": "experiment_ledger",
+            "id": 3,
+            "run": "r2",
+            "verdict": "FAIL",
+            "ideas": ["IDEA-1"],
+            "at": at,
+        },
+        {
+            "table": "signal_ledger",
+            "id": 4,
+            "run": "s@2",
+            "verdict": "FAIL",
+            "ideas": ["IDEA-2"],
+            "at": at,
+        },
+        {
+            "table": "signal_ledger",
+            "id": 5,
+            "run": "s@3",
+            "verdict": "PASS",
+            "ideas": ["IDEA-2"],
+            "at": at,
+        },
+        {
+            "table": "experiment_ledger",
+            "id": 6,
+            "run": "x",
+            "verdict": "PASS",
+            "ideas": ["IDEA-2"],
+            "at": at,
+            "late": 1,
+        },
+    ]
+    assert curves.choose(runs, [{"run": "r2"}], "IDEA-1")["run"] == "r2"
+    assert (
+        curves.choose(runs, [], "IDEA-1")["run"] == "r2"
+    )  # newest review (same time: higher id)
+    assert (
+        curves.choose(runs, [], "IDEA-2")["run"] == "s@3"
+    )  # a screen before a late row, a pass before a fail
+    assert curves.choose(runs, [], "IDEA-3") is None
+
+
+def test_every_class_is_prefixed_so_the_page_can_be_mounted(app):
+    import re
+
+    text = page.home(app.home.view(NOW), app.links())
+    names = {n for m in re.findall(r'class="([^"]*)"', text) for n in m.split()}
+    assert names and names - {"rh"} == {n for n in names if n.startswith("rh-")}
+    assert re.search(r"class=[^\"]", text) is None
+    css = page.CSS
+    rules = re.findall(r"^([^@{}\n][^{}\n]*)\{", css, re.M)
+    assert all(
+        r.strip().startswith(".rh")
+        or r.strip()[0].isdigit()
+        or r.strip() in ("from", "to")
+        for r in rules
+    )
+    assert (
+        page.scope('<p class=read><b class="rh-x y">')
+        == '<p class="rh-read"><b class="rh-x rh-y">'
+    )
+
+
+def test_the_embed_page_has_no_title_bar_of_its_own(app):
+    status, _, body = app.get("/embed")
+    text = body.decode()
+    assert status == 200 and 'class="rh-brand"' not in text and 'id="rh-live"' in text
+    assert 'class="rh-brand"' in app.get("/")[2].decode()
+
+
+def test_the_topic_page_says_why_a_curve_is_not_drawn(gallery_home):
+    v = gallery_home.view(NOW)
+    th = gallery_home.thread(v, "IDEA-209", False)
+    text = page.topic(v, th, page.Links())
+    assert "模型谱系里还没有编号" in text  # no registry id (G146): no book chart
+    th = gallery_home.thread(v, "IDEA-205", False)
+    assert "没有回测曲线" in page.topic(v, th, page.Links())

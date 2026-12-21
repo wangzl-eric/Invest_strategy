@@ -77,6 +77,12 @@ class Ask(_Strict):
     since: date
     default: Optional[str] = None  # what happens without an answer; None = nothing does
     link: Optional[str] = None
+    reply: Optional[
+        str
+    ] = None  # the lead's recommended answer, in words the owner can say back (G213)
+    rank: Optional[
+        int
+    ] = None  # 1 = most useful to answer first; unranked ones follow, longest waiting first
 
     _check_link = field_validator("link")(_web)
 
