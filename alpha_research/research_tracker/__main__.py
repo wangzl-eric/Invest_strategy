@@ -96,7 +96,11 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if args.cmd == "new":
         day = args.date or datetime.now(SGT).strftime("%Y-%m-%d")
-        tag = args.tag or mg.current_branch(root).rsplit("/", 1)[-1]
+        try:
+            tag = mg.branch_tag(mg.current_branch(root), args.tag)
+        except mg.MigrateError as exc:
+            print(f"refused: {exc}", file=sys.stderr)
+            return 1
         path = root / en.ENTRY_DIR / en.entry_name(day, args.item, tag)
         if path.exists():
             print(
