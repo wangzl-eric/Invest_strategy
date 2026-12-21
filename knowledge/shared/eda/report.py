@@ -116,6 +116,12 @@ def write_results(results: Sequence[Result], folder: Path) -> Path:
     md = folder / "eda.md"
     if md.exists():
         _write_table(md, implication_table(results))
+        if is_concluded(
+            md.read_text()
+        ):  # the card's one HTML report, made with the Markdown (G224, DX173)
+            from alpha_research.research_pack.home import mdhtml
+
+            mdhtml.refresh(md)
     return folder / RESULTS_FILE
 
 

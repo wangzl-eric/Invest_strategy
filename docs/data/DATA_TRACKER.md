@@ -51,17 +51,17 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
 | `fred/macro/alfred_us/native` | success 2026-12-20 · rows 87,128, sessions 1919-01-01 → 2026-12-01 | WARN 2026-12-20 | WARN 2026-12-21 | — |
 | `fred/macro/global/native` | success 2026-12-21 · rows 8,898, sessions 1919-01-01 → 2026-11-01 | FAIL 2026-12-21 | WARN 2026-12-21 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
-| `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
+| `gdelt/news/gkg_finance/native` | success 2026-12-21 · rows 3,796, sessions 2026-12-20 → 2026-12-20 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
 | `ken_french/factors/us/native` | success 2026-12-13 · rows 238,780, sessions 1926-07-01 → 2026-10-31 | FAIL 2026-12-13 | WARN 2026-12-13 | FF-KI-1, FF-KI-2 |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
-| `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
+| `official/events/us_macro/native` | success 2026-12-21 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
 | `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
 | `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | WARN 2026-12-11 | WARN 2026-12-11 | — |
 | `pysystemtrade/futures_chain/pst/native` | success 2026-12-11 · rows 14,621,626, sessions 1969-12-01 → 2024-03-29 | WARN 2026-12-11 | WARN 2026-12-12 | — |
-| `yfinance/bars/etf_us/1d` | success 2026-12-21 · rows 636,840, sessions 1993-01-29 → 2026-12-18 | WARN 2026-12-21 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6, ETF-KI-7 |
+| `yfinance/bars/etf_us/1d` | success 2026-12-21 · rows 636,840, sessions 1993-01-29 → 2026-12-18 | WARN 2026-12-21 | WARN 2026-12-21 | ETF-KI-2, ETF-KI-3, ETF-KI-6, ETF-KI-7 |
 | `yfinance/bars/vix_etp/1d` | success 2026-12-12 · rows 20,124, sessions 2011-01-04 → 2026-12-11 | FAIL 2026-12-12 | WARN 2026-12-13 | ETP-KI-1, ETP-KI-2, ETP-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-12-21 · rows 10,138 (dividends, capital gains, splits; 6 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 | `yfinance/corporate_actions/vix_etp/1d` | success 2026-12-12 · rows 30 (dividends, capital gains, splits; 6 symbols) | — | — | — |
@@ -191,10 +191,15 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `verify FAIL` `fred/macro/global/native` — observations 8,898, 12 series; T10Y2Y identity None; ZQ vs DFF within 0.5bp None; golden 1/3 ([ref](../../data/verification/fred/macro/global/2026-12-21/report.json))
 - `note` `fred/macro/global/native` — 2026-12-21 G211: the verify run after the 12-series re-ingest reports FAIL only because L6 golden DGS10 (two rows) is not in the manifest it reads (verify_fred checks only the last manifest, now the 12); the 12 series' own checks have no FAIL (L4 12/12, 24/24 known release dates). Not a data failure; the owner's sign-off is still open. Report in docs/data/history/2026-12-21_g211_fred_pit_reingest/validation_report.html. Backup of the old clean files and manifest: clean/fred/macro/global/native/_backup_before_g209_2026-12-21/. ([ref](history/2026-12-21_g211_fred_pit_reingest/validation_report.html))
 - `signoff WARN` `fred/macro/global/native` — owner sign-off 2026-12-21 ("签收", typed in the lead session at 12:06 SGT, answering "12 个 FRED 序列按新滞后重新入库的新快照，你签收吗？验证报告已发你，数据层 WARN，没有 FAIL 落在数据上"; G211, PR #391). WARN, for the re-ingested snapshot (ingest=2026-12-21) of the 12 series CPIAUCSL, CPILFESL, PCEPI, PCEPILFE, INDPRO, RSAFS, HOUST, PAYEMS, UNRATE, GDP, GDPC1, NCBEILQ027S only: 8,898 rows, 131 revised observations, 0 deleted; stored value_available_at equals the reference date plus the new G209 lag (L4 12/12); 24/24 checked known release dates not earlier than the first-publication day. Known WARNs: the 2025-10 gap for CPIAUCSL, CPILFESL and UNRATE (FRED-KI-2, no October 2025 release), and the early gaps of NCBEILQ027S (six, from 1946). The tool total FAIL of the 2026-12-21 verify run comes only from two DGS10 golden rows that are outside this manifest, not from the data. Still early: the shutdown months (e.g. PCE 11 of 11, RSAFS 12 of 13, HOUST 12 of 13 since 2010) and revised values read as first prints (only ALFRED removes that). This sign-off states no new use limit. ([ref](history/2026-12-21_g211_fred_pit_reingest/validation_report.html))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 3,796, sessions 2026-12-20 → 2026-12-20 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-20.json))
+- `note` `gdelt/news/gkg_finance/native` — Run records of the daily events + news job from 2026-11-18 to 2026-12-21 (46 gdelt of the 80 events in this change). The job ran from the main checkout and its ingest events stayed in that checkout's ledger file, never committed; added here by G221 (owner: "补进并挪走", 2026-12-21). From now on the job runs from the jobs checkout and spools its events outside git (fold step, docs/guides/earnings_watch.md).
+- `note` `official/events/us_macro/native` — Run records of the daily events + news job from 2026-11-18 to 2026-12-21 (34 official/events of the 80 events in this change). The job ran from the main checkout and its ingest events stayed in that checkout's ledger file, never committed; added here by G221 (owner: "补进并挪走", 2026-12-21). From now on the job runs from the jobs checkout and spools its events outside git (fold step, docs/guides/earnings_watch.md).
 - `ingest success` `yfinance/bars/etf_us/1d` — rows 636,840, sessions 1993-01-29 → 2026-12-18 ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
 - `ingest success` `yfinance/corporate_actions/etf_us/1d` — rows 10,138 (dividends, capital gains, splits; 6 symbols) ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
 - `verify WARN` `yfinance/bars/etf_us/1d` — sessions 636,840, 120 symbols; symbols with FAIL 0; golden 6/6; IBKR cross-check (L5.6) runs separately ([ref](../../data/verification/yfinance/bars/etf_us/2026-12-21/report.json))
 - `note` `yfinance/bars/etf_us/1d` — 2026-12-21 (G225/G226): six credit ETFs ingested (--symbols run; the other 114 carried over, 120 in the manifest) and verified: dataset WARN (L5 pending as before), the six with no FAIL and no WARN, golden 6/6. ANGL FALN HYBB SHYG VCSH IGSB; zero-volume days in their first years (ANGL 2012-14, FALN 2016-17, HYBB 2020, SHYG 2013); ANGL's index changed 2020-02-28, IGSB was CSJ before (date not verified). Not signed off: the owner's sign-off is asked for, no research read before it. ([ref](history/2026-12-21_credit_ladder_etf_verification.md))
+- `signoff WARN` `yfinance/bars/etf_us/1d` — owner sign-off 2026-12-22 ("嗯嗯，", spoken on a voice call at about 07:53 SGT directly after the question "ANGL、FALN 等六只信用债 ETF 的价格数据，你签收吗？"; relayed to the G225 session by the lead). The words are a spoken yes; the lead read them as the data sign-off, as for the ALFRED row of 2026-12-21, and this row records that reading. WARN (FAIL 0 on the six, golden 6/6; L5 second source pending as before), for the six symbols ANGL, FALN, HYBB, SHYG, VCSH, IGSB only, ingested 2026-12-21 (G225/G226, PR #403); report docs/data/history/2026-12-21_credit_ladder_etf_verification.md. Use limits: monthly returns only for ANGL before 2015 and for FALN before 2018 (zero-volume days in their first years); the same care for the HYBB zero-volume days of 2020 and the SHYG day of 2013; any study across ANGL's index change of 2020-02-28 or IGSB's change from CSJ (date not verified) says so. ([ref](../../data/verification/yfinance/bars/etf_us/2026-12-21/report.json))
 
 ### 2026-12-20
 
@@ -210,6 +215,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `note` `fred/macro/alfred_us/native` — G206: verification WARN (16 series, FAIL 0, golden 9/9) for IDEA-106; not signed off, report for the owner; three runs of 2026-12-21 kept (run 1 FAIL from dropped empty values, fixed) ([ref](history/2026-12-21_alfred_soft_hard_verification.md))
 - `verify WARN` `fred/macro/alfred_us/native` — published values 87,128, 16 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
 - `verify WARN` `fred/macro/alfred_us/native` — published values 87,128, 16 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 4,707, sessions 2026-12-19 → 2026-12-19 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-19.json))
 
 ### 2026-12-19
 
@@ -219,6 +226,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `verify WARN` `yfinance/estimates/earnings_watch/1d` — WARN: headline_usable WARN, low_avg_high WARN, avg_is_trend WARN, against_previous SKIP ([ref](../../data/verification/yfinance/estimates/earnings_watch/1d/2026-12-19/report.md))
 - `issue` `yfinance/estimates/earnings_watch/1d` **EST-KI-1** — Yahoo moves its period labels days or weeks after a report (AVGO's 0q was still the reported quarter on 2026-12-19, ten days after its release), and the numbers of the reported period can contradict each other meanwhile ([ref](history/2026-12-20_earnings_watch_source_test.md))
 - `issue` `yfinance/estimates/earnings_watch/1d` **EST-KI-2** — Yahoo's headline EPS basis differs across companies (GAAP for 6 of 26) and can switch within one (DELL's next year falls back to GAAP without saying so) ([ref](history/2026-12-20_earnings_watch_source_test.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 10,450, sessions 2026-12-18 → 2026-12-18 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-18.json))
 
 ### 2026-12-18
 
@@ -227,11 +236,25 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `ingest success` `fred/macro/global/native` — rows 11,134, sessions 1950-01-01 → 2026-11-01 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
 - `issue` `fred/macro/global/native` **FRED-KI-OECD-1** — IR3TIB01AUM156N (Australia 3-month rate, OECD MEI via FRED) prints 0.00 for reference month 1969-11 between 5.60 (1969-10) and 5.65 (1969-12): a bad print, not a rate. Found by G168's level checks (2026-12-19). ([ref](../../knowledge/studies/2026-12-19_eda_inflation-state-insurance/results/data_quality.json))
 - `note` `fred/macro/global/native` — G168 (2026-12-19): 15 OECD MEI monthly series ingested on the lead's go for IDEA-104's P7 looks (IRLTLT01, IR3TIB01, SPASTT01 for CA, AU, FR, SE, CH), 45-day lag registered in-process, pit.py unchanged. IRLTLT01NLM156N does not exist on FRED, so the Netherlands was not ingested. Level checks to 2021-12 only (WARN rules of G160); sandbox until the owner signs off. ([ref](../../knowledge/studies/2026-12-19_eda_inflation-state-insurance/data_validation.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 11,320, sessions 2026-12-17 → 2026-12-17 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-17.json))
+
+### 2026-12-17
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 11,015, sessions 2026-12-16 → 2026-12-16 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-16.json))
 
 ### 2026-12-16
 
 - `issue` `yfinance/bars/etf_us/1d` **ETF-KI-7** — CPER bad print 2015-02-02: open, high, low and close all 11.90 on zero volume (16.68 the session before; 2015-02-03 opens 17.28, closes 17.34), so a -28.7% day then +45.7%. The same in all five raw yfinance pulls (2026-10-18 to 2026-11-29). COMEX copper's front month went 2.4945, 2.4900, 2.5815 over those three sessions, so the drop is not real. This print was listed in the first ETF-KI-1 (2026-10-18), but that id was reused on 2026-10-24 for a manifest bug and closed with it on 2026-11-07, so it had no open item. Effect, as the engine earns it with the stored weights: recorded base book (run d8cba4eb) -1.1 bp, G137 candidate -4.0 bp, both on 2015-02-02 only. ([ref](../../knowledge/studies/2026-12-16_commodity-curves/results/bad_prints.json))
 - `note` `yfinance/bars/etf_us/1d` — ETF-KI-2 confirmed again (G145 follow-up, 2026-12-16): CPER 2014-12-04 is open = high = low = close = 13.05 on zero volume in all five raw yfinance pulls, while COMEX copper's front month went 2.8720, 2.9145, 2.9025 over 2014-12-03 to 12-05. Neither the recorded base book (run d8cba4eb) nor the G137 candidate held CPER on 2014-12-03 to 12-05, so its direct effect on them is 0 bp. A scan of 114 ETFs and 6 VIX ETPs to 2025-09-30 (|log return| > 25% undone within two sessions) finds CPER's two prints and nothing else wrong: the other 18 hits are UVXY, SVXY, VIXY and VXX on traded volatility days (2018-02, 2024-08, 2025-04, and 2011 when UVXY's volume is missing on every session). ([ref](../../knowledge/studies/2026-12-16_commodity-curves/results/bad_prints.json))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 10,094, sessions 2026-12-15 → 2026-12-15 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-15.json))
+
+### 2026-12-15
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 8,646, sessions 2026-12-14 → 2026-12-14 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-14.json))
 
 ### 2026-12-14
 
@@ -240,6 +263,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `vendor` `databento/bars/cme_futures/1m` **VA-013** — No 1-minute bars on three sessions the vendor does not flag: 2012-09-12 (GC), 2014-10-03 (ZN, ZQ, ZC, ZS, ZW), 2014-12-31 (ES, NQ, GC, SI, HG). Confirmed in the raw month files; other roots and the settle chain have the dates. ([ref](vendor_anomalies.md))
 - `issue` `features/futures/flow_daily/cme/1d` **FLOW-KI-1** — The contract the market trades has no minute bars on part of the year (bars hold c.0-c.2 only, FUT-KI-4). Blanked rows: GC 806 (late July to September), SI 770 and HG 777 (September, December), ZS 271 (June, July); CL, NG, ZC, ZW 5-6. ZQ, SR3 and SDA are too thin to use at all. ([ref](history/2026-12-14_cme_daily_flow_verification.md))
 - `signoff WARN` `features/futures/flow_daily/cme/1d` — owner sign-off 2026-12-14 ("签收", typed in the lead's chat at 23:56 SGT, answering "CME 日频特征表按 WARN 签收 12 个品种吗？"; DX139) of the 2026-12-14 verification of the daily flow features built from the CME 1-minute bars (G135, PR #313): 12 roots signed off at WARN (ES NQ RTY ZN CL NG GC SI HG ZC ZS ZW); ZQ, SR3 and SDA are NOT signed off (too thin; read_table refuses them). 56,368 rows, 2010-06-07 to 2026-10-23; PASS 27, WARN 11, FAIL 0. Limits the owner was told: GC, SI, HG about 80% and ZS 93% of dates with features (front contract not among the three expiries in the bars; rows left NaN, nothing substituted); buy and sell volume is estimated from prices; a row is complete at 17:00 New York, so it serves the next session; the check lines were written after the first trial build and one was changed. Lead's own recomputation from the raw bars (ES 2015-08-24, ES 2020-03-16, ZN 2018-02-05) agreed. Studies read it to 2021-12-31 only. ([ref](../../data/verification/features/futures/flow_daily/cme/1d/2026-12-14/report.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 3,790, sessions 2026-12-13 → 2026-12-13 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-13.json))
 
 ### 2026-12-13
 
@@ -259,6 +284,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `issue` `yfinance/bars/vix_etp/1d` **ETP-KI-1** — VXZ is excluded from the owner's sign-off of 2026-12-13. It did not trade on 168 sessions of 2018 and on 2019-01-02, so those closes are old prices: the correlation with its index is 0.16 in 2018 and 0.93 to 0.99 a year from 2019. This is the dataset's one FAIL. ([ref](../../data/verification/yfinance/bars/vix_etp/1d/2026-12-13/report.json))
 - `signoff WARN` `ken_french/factors/us/native` — owner sign-off 2026-12-13, WARN. Owner's word: "好的", typed in the lead's chat on 2026-12-13 about 15:35 SGT, answering "你说的“都”也包括这四件吗：VIX 数据按 WARN 签收（VXZ 排除）、French 数据按 WARN 签收、1970–1992 年试验从 1 算且只许一次、采用一个标准并撤掉规则 A？" (DX135). Covers the 2026-12-13 verification (35 PASS, 5 WARN, 1 FAIL; daily from 1926-07-01 to 2026-10-30). The one FAIL stays recorded as FF-KI-2: the market is taken from the 3-factor files only. The daily bill rate is rebuilt from the monthly file (FF-KI-1). ([ref](../../data/verification/ken_french/factors/us/native/2026-12-13/report.md))
 - `issue` `ken_french/factors/us/native` **FF-KI-2** — The 5-factor monthly file's Mkt-RF differs from the 3-factor file's in 168 of 760 months, by 0.07 percentage points at most; the two daily files are identical on all 15,940 dates. Cause not known. This is the report's one FAIL; the owner's WARN sign-off of 2026-12-13 covers the market of the 3-factor files only. ([ref](../../data/verification/ken_french/factors/us/native/2026-12-13/report.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 4,091, sessions 2026-12-12 → 2026-12-12 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-12.json))
 
 ### 2026-12-12
 
@@ -281,6 +308,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `issue` `yfinance/bars/vix_etp/1d` **ETP-KI-2** — UVXY volume is rounded away by Yahoo's split adjustment until 2015-05-19 (eleven-digit split factor; 576 sessions show zero). ([ref](../../data/verification/yfinance/bars/vix_etp/1d/2026-12-13/report.json))
 - `issue` `yfinance/bars/vix_etp/1d` **ETP-KI-3** — VXX closed more than 3% above VIXY's path from 2022-03-14 to 2022-09-16 (126 sessions, 34% at the peak on 2022-08-12): Barclays had stopped issuing the notes (14 March to 26 September 2022), so the price was not the index. ([ref](../../data/verification/yfinance/bars/vix_etp/1d/2026-12-13/report.json))
 - `note` `cboe/futures_chain/vx/1d` — Source (G117): 656 files, 5,829,926 bytes, the four index histories included, downloaded 2026-12-12 12:24-12:38 UTC with plain GET requests; no account, no bot check; on the owner's go of 2026-12-12 (DX114). URL, sha256 and size per file are in the lake, raw/cboe/futures_chain/vx/1d/_downloads/20261212_download_manifest.json. Personal, non-commercial use only: nothing from Cboe is committed or published. ([ref](../guides/local_file_ingest.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 9,242, sessions 2026-12-11 → 2026-12-11 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-11.json))
 
 ### 2026-12-11
 
@@ -299,6 +328,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `verify WARN` `pysystemtrade/futures_chain/pst/native` — WARN: price_not_positive WARN, roll_calendar_agreement WARN, settles_US10_vs_ZN WARN, settles_US5_vs_ZF WARN, settles_US2_vs_ZT WARN, settles_GOLD_vs_GC WARN, settles_CRUDE_W_vs_CL WARN, settles_CORN_vs_ZC WARN, settles_SP500_vs_ES WARN ([ref](../../data/verification/pysystemtrade/futures_chain/pst/native/2026-12-12/report.md))
 - `note` `pysystemtrade/futures_chain/pst/native` — Source: github.com/pst-group/pysystemtrade, branch develop, commit bbf5cf8 (2026-11-02), data menu row 1, DX114; data folders only. Data end 2024-03-29. Download manifest (URL, sha256, size per file): lake raw/pysystemtrade/futures_chain/pst/native/_downloads/20261211T170702Z.json. Daily value = last row of each date (all 252 instruments have intraday rows from 2006-12 on). Owner sign-off pending; research does not read it before.
 - `verify WARN` `pysystemtrade/futures_chain/pst/native` — WARN: price_not_positive WARN, roll_calendar_agreement WARN, settles_US10_vs_ZN WARN, settles_US5_vs_ZF WARN, returns_US5_vs_ZF WARN, settles_US2_vs_ZT WARN, settles_GOLD_vs_GC WARN, returns_GOLD_vs_GC WARN, settles_CRUDE_W_vs_CL WARN, returns_CRUDE_W_vs_CL WARN, settles_CORN_vs_ZC WARN, returns_CORN_vs_ZC WARN, settles_SP500_vs_ES WARN, returns_SP500_vs_ES WARN ([ref](../../data/verification/pysystemtrade/futures_chain/pst/native/2026-12-12/report.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 11,767, sessions 2026-12-10 → 2026-12-10 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-10.json))
 
 ### 2026-12-10
 
@@ -307,12 +338,21 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `issue` `yfinance/corporate_actions/etf_us/1d` **ETF-KI-5** — Per-share payments jump by over 50% across 11 of 36 splits once restated (COPX 2015-11-18, EEM 2005-06-09, EFA 2005-06-09, EWT 2016-11-07, GDXJ 2013-07-01, IHI 2021-07-19, LIT 2015-11-18, OIH 2012-02-14 and 2020-04-15, URA 2013-05-16, XBI 2015-09-11). The post-hoc close-drop test could not tell a data error from a real change in payments (19 of 37 pre-split windows have a slope outside [-1.5, -0.5]). The ETF bars' ret_total is built from these payments (ETF-KI-6). Found by the IDEA-083 EDA (G87, PR #259). ([ref](history/2026-12-10_etf_corporate_actions_validation.md))
 - `issue` `yfinance/bars/etf_us/1d` **ETF-KI-6** — ret_total = (close + dividend + capital gain) / prior close - 1 is built from the corporate-actions payments, so on the ex-dates of the 11 split windows in ETF-KI-5 (10 funds incl. EEM and EFA) it is wrong by any error in those payments, over the prior close. ([ref](history/2026-12-10_etf_corporate_actions_validation.md))
 - `signoff WARN` `yfinance/corporate_actions/etf_us/1d` — owner sign-off 2026-12-11, WARN. Owner's words: 'QIANSHOU' (pinyin of 签收), answering '带上这三条已知问题，按 WARN 签收吗？（推荐：签收）'. An earlier answer on 2026-12-10, '听你的', was not recorded: the question it answered overstated the check. Covers the 2026-11-29 version (114 symbols, 9,165 rows), incl. the 11 sector SPDRs (2026-11-07) and the 66 theme-pool ETFs (2026-11-16): ex-dates PASS (8,242 payments), golden split ratios 4/4; WARN with ETF-KI-4, ETF-KI-5, ETF-KI-6. PP-134. ([ref](history/2026-12-10_etf_corporate_actions_validation.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 11,117, sessions 2026-12-09 → 2026-12-09 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-09.json))
+
+### 2026-12-09
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 9,914, sessions 2026-12-08 → 2026-12-08 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-08.json))
 
 ### 2026-12-08
 
 - `signoff WARN` `databento/options_chain/cme_ozb/1d` — owner sign-off 2026-12-08 ("签收", the answer to the lead's question "OZB 数据按 WARN 签收吗（推荐签收）？") of the 2026-12-08 verification of OZB.OPT, options on the 30-year T-bond future: 3,187,999 rows over 4,157 sessions 2010-06-07 to 2026-12-04, 398 files sha256-checked, record counts equal the jobs'. The verifier reports FAIL on two hard items, accepted as WARN with five exceptions in config/data_exceptions.yaml: 9 settle conflicts (each below one tick or equal to intrinsic), the zero in-the-money settle of OZBU5 C0110 on 2015-06-29 (VA-010, research treats it as missing), the missing sessions 2014-03-11/12 (VA-011) and four vendor-degraded dates, the 2015-07-03 holiday, and the OZB verifier parameters (tick 1/64, American lower bound). No-arbitrage violations 0.011% of 3,149,047 strike pairs; parity against ZB settles median 0.0 bp, 99.994% of 15,854 regressions within 10 bp. ([ref](../../data/verification/databento/options_chain/cme_ozb/2026-12-08/report.json))
 - `vendor` `databento/futures_bars/ice/1d` **VA-012** — Seven ICE bars a tenth of their price on 2021-08-13 (MFS, MME) and 2024-08-09 (I); nulled as price_scale, never rescaled (numbered VA-010 before the merge with the OZB vendor items) ([ref](vendor_anomalies.md))
 - `signoff WARN` `databento/futures_bars/ice/1d` — owner sign-off 2026-12-08 ("都签收", the owner's answer to the lead's list of items waiting on the owner, which named the ICE sign-off of PR #249, after the lead's question "ICE 日线也按 WARN 签收吗（推荐签收）？") of the 2026-12-08 verification of the ICE daily bars: 12 roots (IFUS MFS, MME, SB, KC, CC, CT; IFLL Z, R, I, SO3; IFEU G, C), calendar ranks c.0-c.2 and volume ranks v.0-v.1, 74,219 clean rows over sessions 2018-12-26 to 2026-12-04, 40 raw files sha256-checked. 0 FAIL and 7 WARN, accepted with six exceptions in config/data_exceptions.yaml: carry coverage under 0.90 for MFS, MME, R and Z (ICE-KI-3); 244 zero-price bars nulled; 7 price-scale bars nulled (VA-012); vendor-degraded dates kept (IFEU 93, IFLL 171, IFUS 21); the CC cross-check against CC=F (median gap 0.42%, daily-change correlation 0.857) and eight roots with no free second source; the close is the last trade of the UTC day, not a settlement (ICE-KI-2). Fit for carry from two traded-cycle contracts on the same date; not for returns against settle-based series. ([ref](../../data/verification/databento/futures_bars/ice/2026-12-08/report.json))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 8,141, sessions 2026-12-07 → 2026-12-07 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-07.json))
 
 ### 2026-12-07
 
@@ -343,6 +383,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `issue` `databento/futures_bars/ice/1d` **ICE-KI-3** — MFS 0.16, MME 0.24, R 0.48, Z 0.72 carry-ready with every rank pulled: outside the quarterly roll weeks only the front contract trades (MSCI minis and gilt two-contract days cluster in Mar, Jun, Sep, Dec; the FTSE deferred trades a median 14 lots). The volume rank's second contract has no bar on those days, so no further pull adds a close ([ref](history/2026-12-08_ice_bars_verification.md))
 - `note` `databento/futures_bars/ice/1d` — Re-ingest 2026-12-08 with both pulls (calendar c.0-c.2, volume v.0-v.1): 136,987 bar records, 74,219 clean rows keyed (date, root, roll, rank); the 18,748 bars present in both pulls agree field by field; 5 of the first ingest's 8 price_jump rows were moves across month-long gaps in a thin calendar-rank series and are under 25% once the volume ranks fill the series; first ingest manifest kept under raw/_manifests/ ([ref](history/2026-12-08_ice_bars_verification.md))
 - `resolve` `databento/futures_bars/ice/1d` **ICE-KI-1** — Volume ranks v.0-v.1 for the nine roots (lead's re-pull, 10.54 USD, 2026-12-07) read with the calendar ranks: carry-ready share now CC 1.00, CT 1.00, KC 1.00, SB 1.00, SO3 0.99 (C, G, I 1.00 as before); MFS, MME, R, Z stay short for a market reason, ICE-KI-3 (docs/data/history/2026-12-08_ice_bars_verification.md)
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 3,310, sessions 2026-12-06 → 2026-12-06 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-06.json))
 
 ### 2026-12-06
 
@@ -357,20 +399,49 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `issue` `databento/futures_chain/cme_fx/1d` **FUT-KI-8** — The chain holds the five nearest contracts (c.0-c.4; 6M c.0-c.6). To 2025-09-30 that gives two quarterly months on every session except the serial month's last trading day (about 4 a year). In 2026 CME lists more serial months, so 6E 6J 6B 6A 6C hold one quarterly month on 0.76-0.78 of 2026 sessions (6E: 6 sessions in April, 18 from mid-June to mid-July, 25 from mid-September to 2026-10-19). Held-contract returns are unaffected (the platform rolls through the serial month); front-next carry is missing on those sessions. ([ref](history/2026-12-07_cme_extension_verification.md))
 - `note` `databento/futures_chain/cme_fx/1d` — 6MF7's final settle on session 2017-01-13 (0.004607, a tenth of its prior settle) is in this chain too: it is the one move above 25 percent the verifier counts, the same vendor error as VA-009 on cme_ext. 6M is held in quarterly months only, so the held series never reads it. ([ref](../../data/verification/databento/futures_chain/cme_fx/2026-12-07/report.json))
 - `note` `databento/futures_chain/cme_ext/1d` — Correction to FUT-KI-7 (2026-12-07): a requested depth of N keeps N contracts (the download fetches one more for roll days and trims it). The currency chains here hold c.0-c.1, not c.0-c.2; the cme_fx re-pull holds c.0-c.4 (6M c.0-c.6), not c.0-c.5 (c.0-c.7) as the FUT-KI-7 workaround says. ([ref](history/2026-12-07_cme_extension_verification.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 4,510, sessions 2026-12-05 → 2026-12-05 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-05.json))
+
+### 2026-12-05
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 11,022, sessions 2026-12-04 → 2026-12-04 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-04.json))
+
+### 2026-12-04
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 11,012, sessions 2026-12-03 → 2026-12-03 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-03.json))
+
+### 2026-12-03
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 11,154, sessions 2026-12-02 → 2026-12-02 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-02.json))
 
 ### 2026-12-02
 
 - `issue` `databento/futures_chain/cme/1d` **FUT-KI-5** — futures_returns raises TypeError for 13 of the 15 roots a review accepts (GC, SI, HG, ZC, ZS, ZW, ES, NQ, RTY, SDA, ZN, ZQ, SR3): only CL, NG (and EIA-only HO, RB) work. For a root outside the EIA lists the EIA series is empty and splice() compares its empty index with the first CME date. research.py calls it for every root with no guard, so the futures screen path cannot load returns for most of the chain. ([ref](../../alpha_research/research/themes/futures-roots-xs/close_memo.md))
 - `issue` `yfinance/bars/etf_us/1d` **ETF-KI-3** — Lake close is as traded and not split-adjusted (yfinance auto_adjust=False by design; returns come from ret_total): on 35 ETF-days across 31 of the theme pool's 77 equity ETFs the close moved by a factor outside [0.70, 1.40] of the day's total return, for example the iShares splits of 2005-06-09 and OIH's 1:20 reverse split in 2020. Price-level features (52-week high, moving averages, dollar volume) carry the split jumps. ([ref](../../knowledge/studies/2026-12-01_eda_idea064_52w_high/eda.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 11,214, sessions 2026-12-01 → 2026-12-01 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-01.json))
 
 ### 2026-12-01
 
 - `signoff WARN` `fred/macro/global/native` — research-lead sign-off 2026-12-01 under DX44 (free source at WARN, no FAIL) of the 2026-11-30 re-ingest, 45 series incl. new DFII10 and EXPINF10YR; verify WARN with no FAIL, golden 3/3, T10YIE = DGS10 - DFII10 on 5,979 of 5,979 dates; WARNs are the known exceptions (FRED-KI-1, FRED-KI-2). Tests on DFII10/EXPINF10YR are no longer provisional on data. ([ref](../../data/verification/fred/macro/global/2026-11-30/report.json))
 - `note` `databento/futures_chain/cme/1d` — 2026-12-02 (RF-TEAM G9): free live source check for the 8 commodity roots after 2026-10-23. No source qualifies: terms of CME's pages and Yahoo bar automated collection, CME public FTP files retired, EIA ends 2024-04-05, East Money and Sina terms bar copying; IBKR API needs the owner's account (not tried, not rated). No price fetched, nothing ingested, chain unchanged. Chain limit: SI and HG have no second active month in the 4-expiry chain from 2026-07-23 to 2026-10-23. ([ref](history/2026-12-02_futures_live_source_check.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 10,447, sessions 2026-11-30 → 2026-11-30 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-30.json))
 
 ### 2026-11-30
 
 - `issue` `yfinance/bars/etf_us/1d` **ETF-KI-2** — CPER bad print 2014-12-04: close 13.05 (19.52 the day before, 19.56 the day after) on zero volume, so a -33% day then +50%; found by the IDEA-058 EDA (UP-21 pilot). Any 252-session moment of CPER (skew, kurtosis, vol) carries it until 2015-12; the EDA score jumped to 13 that day. ([ref](../../knowledge/studies/2026-11-30_eda_idea058_neg_skew/eda.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 10,868, sessions 2026-11-23 → 2026-11-23 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-23.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 11,144, sessions 2026-11-24 → 2026-11-24 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-24.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 12,330, sessions 2026-11-25 → 2026-11-25 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-25.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 8,255, sessions 2026-11-26 → 2026-11-26 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-26.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 8,866, sessions 2026-11-27 → 2026-11-27 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-27.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 4,735, sessions 2026-11-28 → 2026-11-28 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-28.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 4,517, sessions 2026-11-29 → 2026-11-29 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-29.json))
 
 ### 2026-11-29
 
@@ -381,6 +452,58 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `ingest success` `fred/macro/global/native` — rows 212,499, sessions 1919-01-01 → 2026-11-30 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
 - `verify WARN` `fred/macro/global/native` — observations 212,499, 45 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-11-30/report.json))
 - `note` `fred/macro/global/native` — 2026-11-30 (research autopilot run 22 am, IDEA-063): added DFII10 (10y TIPS real yield, H.15 daily from 2003, lag 1d) and EXPINF10YR (Cleveland Fed model 10y expected inflation, monthly from 1982, lag 30d, conservative for a mid-month release); full re-ingest of 45 series; verify_fred WARN, no FAIL, both new series clean (no gap, staleness or range flag). Known-answer check: T10YIE = DGS10 - DFII10 within 0.011 on 5,979 of 5,979 common dates (max 0.000). EXPINF10YR is the latest model vintage, not real-time vintages (the model is re-estimated). Other WARNs are the known gaps/short-history exceptions of the 2026-11-09 sign-off. Awaiting owner sign-off; any test on them is PROVISIONAL. ([ref](../../data/verification/fred/macro/global/2026-11-30/report.md))
+- `ingest failed` `official/events/us_macro/native` — FAILED: ('Connection aborted.', ConnectionResetError(54, 'Connection reset by peer')) ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest failed` `gdelt/news/gkg_finance/native` — FAILED: ("Connection broken: BrokenPipeError(32, 'Broken pipe')", BrokenPipeError(32, 'Broken pipe')) ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-22.json))
+
+### 2026-11-28
+
+- `ingest failed` `official/events/us_macro/native` — FAILED: HTTPSConnectionPool(host='api.stlouisfed.org', port=443): Read timed out. (read timeout=30) ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest failed` `gdelt/news/gkg_finance/native` — FAILED: ('Connection aborted.', OSError(57, 'Socket is not connected')) ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-21.json))
+
+### 2026-11-27
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest failed` `gdelt/news/gkg_finance/native` — FAILED: HTTPSConnectionPool(host='data.gdeltproject.org', port=443): Read timed out. (read timeout=60) ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-20.json))
+
+### 2026-11-26
+
+- `ingest failed` `official/events/us_macro/native` — FAILED: HTTPSConnectionPool(host='api.stlouisfed.org', port=443): Max retries exceeded with url: /fred/release/dates?release_id=10&api_key=876acd6b70326ac63de0b0380c70ff23&file_type=json&sort_order=asc&includ ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest failed` `gdelt/news/gkg_finance/native` — FAILED: 502 Server Error: Bad Gateway for url: http://data.gdeltproject.org/gdeltv2/20261119000000.gkg.csv.zip ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-19.json))
+
+### 2026-11-25
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest failed` `gdelt/news/gkg_finance/native` — FAILED: HTTPConnectionPool(host='127.0.0.1', port=1088): Read timed out. (read timeout=60) ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-19.json))
+
+### 2026-11-24
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest failed` `gdelt/news/gkg_finance/native` — FAILED: HTTPSConnectionPool(host='data.gdeltproject.org', port=443): Read timed out. ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-19.json))
+
+### 2026-11-23
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest failed` `gdelt/news/gkg_finance/native` — FAILED: HTTPSConnectionPool(host='data.gdeltproject.org', port=443): Read timed out. ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-19.json))
+
+### 2026-11-22
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest failed` `gdelt/news/gkg_finance/native` — FAILED: HTTPSConnectionPool(host='data.gdeltproject.org', port=443): Read timed out. ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-19.json))
+
+### 2026-11-21
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest failed` `gdelt/news/gkg_finance/native` — FAILED: HTTPSConnectionPool(host='data.gdeltproject.org', port=443): Read timed out. ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-19.json))
+
+### 2026-11-20
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest failed` `gdelt/news/gkg_finance/native` — FAILED: ('Connection aborted.', OSError(57, 'Socket is not connected')) ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-19.json))
+
+### 2026-11-19
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 11,330, sessions 2026-11-18 → 2026-11-18 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-18.json))
 
 ### 2026-11-18
 
@@ -389,6 +512,14 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `note` `yfinance/bars/etf_us/1d` — 2026-11-18 first live L5.6 run (TWS, read-only historical data): FAIL on 4 of 114 symbols, diagnosed. BIL: check artifact, return corr 0.65 on a T-bill ETF whose daily returns are near zero, while 100% of days are within 5bp; the corr rule needs a low-volatility exemption at calibration. QUAL: IBKR prices are exactly 1/4 of the lake on every day (ratio 4.0000), i.e. IBKR back-adjusts a 4-for-1 split dated after the lake last session 2026-10-23 (stale_end); lake history is consistent and returns match (corr 0.9999); the next ETF ingest must pick up the split. KIE: the +8.9% day sits on 2008-10-28 in the lake (the market-wide rally day) and on 2008-10-29 at IBKR on thin volume, plus a 0.7% gap on 2008-12-10; lake looks right. EWU: 2010-05-05 close 15.08 lake vs 15.19 IBKR (0.7%), other gaps 1997-2000. No lake error that changes research results found; 70 WARN are mostly old ex-dates missing on IBKR (53), a few close days (23), sessions absent on IBKR (9), return days (10). Awaiting owner sign-off decision. ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-18/ibkr_crosscheck.md))
 - `signoff WARN` `yfinance/bars/etf_us/1d` — owner sign-off 2026-11-18 ("Sign off WARN") after the first live L5.6 IBKR cross-check (114 symbols: 40 PASS, 70 WARN, 4 FAIL). The 4 FAILs are accepted as exceptions, none a lake error that changes research results: BIL (return-corr artifact on a near-zero-volatility T-bill ETF; 100% of days within 5bp), QUAL (IBKR back-adjusts a 4-for-1 split dated after the lake last QUAL session 2026-10-23; the next ETF ingest must record the split), KIE (2008-10-28 vs 2008-10-29 one-day shift at IBKR on thin volume; 0.7% on 2008-12-10), EWU (0.7% on 2010-05-05; old gaps 1997-2000). WARNs are mostly IBKR-side gaps (old ex-dates 53, sessions absent 9). Closes the "L5 IBKR cross-check pending" note on the 2026-11-16 sign-off. Follow-ups: catch the QUAL split at the next ingest; low-volatility exemption for the L5.6 return-corr rule at calibration. ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-18/ibkr_crosscheck.json))
 - `note` `yfinance/bars/etf_us/1d` — L5.6 thresholds calibrated on the 2026-11-18 run (IBKR's early history excluded; corr gate recent-window and vol-floored). Same cache rescored: 86 PASS / 27 WARN / 1 FAIL (QUAL: lake misses a 4:1 split after 2026-10-23). Rerun after merge for the official report. ([ref](../guides/data_verification_sop.md))
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 12,414, sessions 2026-11-11 → 2026-11-11 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-11.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 11,937, sessions 2026-11-12 → 2026-11-12 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-12.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 10,570, sessions 2026-11-13 → 2026-11-13 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-13.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 4,517, sessions 2026-11-14 → 2026-11-14 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-14.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 3,201, sessions 2026-11-15 → 2026-11-15 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-15.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 8,793, sessions 2026-11-16 → 2026-11-16 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-16.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 10,720, sessions 2026-11-17 → 2026-11-17 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-11-17.json))
 
 ### 2026-11-17
 

@@ -25,3 +25,47 @@ jobs_env() {
     export DATA_TRACKER_SPOOL="$MAIN_CHECKOUT/data_lake/_tracker_spool/$2.jsonl"
     export IBKR_CONDA="${IBKR_CONDA:-$JOBS_CONDA}"
 }
+
+# Pieces the installers of the jobs share (setup_earnings_watch.sh, setup_events_news.sh). They read the caller's
+# $LABEL and $TARGET (the launchd agent's name and its plist in ~/Library/LaunchAgents).
+
+stop() { echo "$1" >&2; exit 1; }
+
+# On main, nothing tracked edited, and no commit of its own: the state in which a fast-forward always works.
+check_clean() {
+    [ "$(git -C "$JOBS_CHECKOUT" symbolic-ref --short -q HEAD)" = "main" ] ||
+        stop "$JOBS_CHECKOUT is not on main."
+    [ -z "$(git -C "$JOBS_CHECKOUT" status --porcelain --untracked-files=no)" ] ||
+        stop "Tracked files were changed in $JOBS_CHECKOUT; nothing may edit them there."
+    git -C "$JOBS_CHECKOUT" fetch --quiet origin main
+    git -C "$JOBS_CHECKOUT" merge-base --is-ancestor HEAD origin/main ||
+        stop "$JOBS_CHECKOUT has commits that origin/main does not have."
+}
+
+# The agent's plist, from the template in the jobs checkout, with the jobs checkout as the repo.
+plist() { sed "s|__REPO__|$JOBS_CHECKOUT|g" "$JOBS_CHECKOUT/scripts/launchd/$LABEL.plist.template"; }
+
+# jobs_update <setup script name>: fast-forward the jobs checkout; say so when this job's schedule changed.
+jobs_update() {
+    [ -d "$JOBS_CHECKOUT/.git" ] || stop "No jobs checkout at $JOBS_CHECKOUT."
+    check_clean
+    local before
+    before="$(git -C "$JOBS_CHECKOUT" rev-parse --short=12 HEAD)"
+    git -C "$JOBS_CHECKOUT" merge --quiet --ff-only origin/main
+    echo "Jobs checkout: $before -> $(git -C "$JOBS_CHECKOUT" rev-parse --short=12 HEAD)"
+    if [ -f "$TARGET" ] && [ "$(plist)" != "$(cat "$TARGET")" ]; then
+        echo "The schedule changed. Install it again: bash \"$JOBS_CHECKOUT/scripts/$1\""
+    fi
+}
+
+# jobs_require_checkout <repo> <setup script name>: an install runs from the jobs checkout only; from anywhere
+# else, create the clone if it is missing and stop with the command to run.
+jobs_require_checkout() {
+    is_jobs_checkout "$1" && return 0
+    if [ ! -e "$JOBS_CHECKOUT" ]; then
+        git clone --quiet --branch main "$(git -C "$1" remote get-url origin)" "$JOBS_CHECKOUT"
+        echo "Created the jobs checkout: $JOBS_CHECKOUT"
+    fi
+    stop "Not installed from here: the job runs from the jobs checkout only. Run
+  bash \"$JOBS_CHECKOUT/scripts/$2\""
+}

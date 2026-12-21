@@ -261,6 +261,13 @@ def read_tracker_problems() -> List[str]:
     return tracker_entries.check(repo_root())
 
 
+def read_report_problems() -> List[str]:
+    """``home check --reports`` of the audited checkout (G224): the one-report rule and the Chinese card lines."""
+    from alpha_research.research_pack.home import cli
+
+    return cli._report_problems(repo_root())
+
+
 def run_research_pack_check(
     run: Run = subprocess.run,
 ) -> Tuple[Optional[int], str, str]:

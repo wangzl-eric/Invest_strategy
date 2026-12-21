@@ -19,7 +19,29 @@ def add_parser(sub) -> None:
     v.add_argument("--no-fetch", action="store_true", help="never run git fetch")
     b = s.add_parser("build", help="write a static copy of the home page")
     b.add_argument("--out", type=Path, help="default: 研究主页.html in the reports folder")
-    s.add_parser("check", help="the Chinese charter and card lines match their English")
+    c = s.add_parser(
+        "check", help="the Chinese charter and card lines match their English"
+    )
+    c.add_argument(
+        "--reports",
+        action="store_true",
+        help="also: every card with a concluded EDA or a recorded test has its one HTML report, and every card a Chinese line (G224)",
+    )
+    pg = s.add_parser(
+        "pages",
+        help="make the HTML report of each tested card that has none, from its Markdown (same content, English stays English)",
+    )
+    pg.add_argument(
+        "--convert",
+        action="store_true",
+        help="write the pages; without it, only list what is missing",
+    )
+    pg.add_argument(
+        "--card",
+        action="append",
+        default=[],
+        help="IDEA-NNN, repeatable; default every card that needs one",
+    )
     t = s.add_parser(
         "stamp",
         help="record that these charter ids (P1, GL-3, ...) or card ids (IDEA-NNN) were re-translated",
@@ -61,7 +83,7 @@ def add_parser(sub) -> None:
     n.add_argument("--date", type=date.fromisoformat, default=None)
 
 
-def _check() -> int:
+def _check(reports: bool = False) -> int:
     from alpha_research.research_pack.home import charter, pipeline
 
     root = Path(__file__).resolve().parents[3]
@@ -73,10 +95,64 @@ def _check() -> int:
     bad = charter.problems(read(charter.CHARTER), read(charter.ZH))
     bad += charter.card_problems(ids, read(charter.CARDS_ZH))
     bad += charter.reason_problems(read("alpha_research/research/card_reasons_zh.yaml"))
+    if reports:
+        bad += _report_problems(root)
     for p in bad:
         print("FAIL", p)
     print(f"{'FAIL' if bad else 'OK'}: {len(bad)} problem(s)")
     return 1 if bad else 0
+
+
+def _report_problems(root: Path) -> list:
+    """The one-report rule on the working tree (committed and new pages; copies in the owner's folder do not count)."""
+    import yaml
+
+    from alpha_research.research_pack.home import mdhtml, reports
+
+    paths, files = reports.working_tree(root)
+    zh = yaml.safe_load(files.get("alpha_research/research/cards_zh.yaml", "")) or {}
+    bad = reports.problems(files, paths, [], set(zh))
+    bad += [
+        f"{c}: {m} changed since its page was made (re-run: home pages --convert)"
+        for c, m, why in mdhtml.plan(root, paths, files)
+        if why == "stale"
+    ]
+    return bad
+
+
+def _pages(convert: bool, only: list) -> int:
+    from alpha_research.research_pack.home import mdhtml, reports
+
+    root = Path(__file__).resolve().parents[3]
+    paths, files = reports.working_tree(root)
+    todo = [t for t in mdhtml.plan(root, paths, files) if not only or t[0] in only]
+    if not todo:
+        print("OK: every tested card has its page")
+        return 0
+    failed = 0
+    for card, md, why in todo:
+        if not convert:
+            print(f"{why:8} {card}  {md}")
+            continue
+        state, missing = mdhtml.convert(md, root)
+        page = (
+            (root / mdhtml.target(md)).read_text(encoding="utf-8")
+            if state == "written"
+            else ""
+        )
+        lost = (
+            mdhtml.lost_words((root / md).read_text(encoding="utf-8"), page)
+            if page
+            else {}
+        )
+        if lost or missing:
+            failed += 1
+        print(
+            f"{state:8} {card}  {mdhtml.target(md)}"
+            + (f"  LOST {dict(list(lost.items())[:5])}" if lost else "")
+            + (f"  NO FIGURE {missing}" if missing else "")
+        )
+    return 1 if failed else 0
 
 
 def _check_bridge() -> int:
@@ -108,7 +184,9 @@ def run(args) -> int:
 
             print(server.build(args.out or server.reports_dir() / "研究主页.html"))
         elif args.home_cmd == "check":
-            return _check()
+            return _check(args.reports)
+        elif args.home_cmd == "pages":
+            return _pages(args.convert, args.card)
         elif args.home_cmd == "stamp":
             charter.stamp(Path(__file__).resolve().parents[3], args.ids)
         elif args.home_cmd == "check-bridge":

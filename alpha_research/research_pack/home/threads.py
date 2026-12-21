@@ -326,17 +326,3 @@ def decisions(
     return [
         (d, sorted(w)) for d, w in sorted(found.items(), key=lambda x: int(x[0][2:]))
     ]
-
-
-def pages(row: pipeline.Row, paths: Sequence[str]) -> List[str]:
-    """The card's report pages, its EDA folders newest first."""
-    out = []
-    for e in reversed(row.edas):
-        out += [
-            p
-            for p in paths
-            if p.startswith(e.folder + "/")
-            and p.endswith(".html")
-            and "template" not in p.rsplit("/", 1)[-1]
-        ]
-    return out

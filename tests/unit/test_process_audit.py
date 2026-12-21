@@ -915,6 +915,7 @@ def planted(monkeypatch):
         "pack": (0, "OK   carry_ts: f2dd\n", ""),
         "checkouts": ([checkout()], ""),
         "tracker": [],
+        "reports": [],
     }
     monkeypatch.setattr(sources, "read_ledger", lambda: state["ledger"])
     monkeypatch.setattr(sources, "read_cards", lambda: state["cards"])
@@ -924,13 +925,14 @@ def planted(monkeypatch):
     monkeypatch.setattr(sources, "run_research_pack_check", lambda: state["pack"])
     monkeypatch.setattr(sources, "read_checkouts", lambda: state["checkouts"])
     monkeypatch.setattr(sources, "read_tracker_problems", lambda: state["tracker"])
+    monkeypatch.setattr(sources, "read_report_problems", lambda: state["reports"])
     return state
 
 
 def test_command_green(planted, capsys):
     assert main(["--notion-experiments", "4"]) == 0
     out = capsys.readouterr().out
-    assert "GREEN — 8 passed" in out and "FAIL" not in out and "NOT RUN" not in out
+    assert "GREEN — 9 passed" in out and "FAIL" not in out and "NOT RUN" not in out
     assert [ln[9:11].strip() for ln in out.splitlines() if ln.startswith("PASS")] == [
         "1",
         "2",
@@ -940,7 +942,16 @@ def test_command_green(planted, capsys):
         "5",
         "6",
         "7",
+        "8",
     ]
+
+
+def test_command_red_when_a_tested_card_has_no_report(planted, capsys):
+    planted["reports"] = ["IDEA-051: no HTML report"]
+    assert main(["--notion-experiments", "4"]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL     8   every tested card has its one HTML report" in out
+    assert "IDEA-051: no HTML report" in out and "RED — 1 failed, 8 passed" in out
 
 
 def test_command_red_names_the_failed_check(planted, capsys):
@@ -949,15 +960,15 @@ def test_command_red_names_the_failed_check(planted, capsys):
     out = capsys.readouterr().out
     assert "FAIL     1   cards agree with the ledger" in out
     assert "card IDEA-051 is `unvalidated`" in out
-    assert "RED — 1 failed, 7 passed" in out
+    assert "RED — 1 failed, 8 passed" in out
 
 
 def test_command_without_the_notion_count_is_not_green(planted, capsys):
     assert main([]) == 2
     out = capsys.readouterr().out
-    assert "NOT RUN  4b" in out and "INCOMPLETE — 1 not run, 7 passed" in out
+    assert "NOT RUN  4b" in out and "INCOMPLETE — 1 not run, 8 passed" in out
     assert main(["--allow-not-run"]) == 0
-    assert "GREEN — 1 not run, 7 passed" in capsys.readouterr().out
+    assert "GREEN — 1 not run, 8 passed" in capsys.readouterr().out
 
 
 def test_command_a_failure_beats_allow_not_run(planted):

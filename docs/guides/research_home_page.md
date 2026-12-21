@@ -10,6 +10,27 @@ make home        # the home page and the research browser on http://localhost:87
 make research    # the same server, after rebuilding the browser, plus JupyterLab
 ```
 
+## Always on (G223)
+
+Since G223 (owner, 2026-12-21, by voice) the server is a launchd agent, `com.pa-investment.research-home`: started at
+login, started again 30 s after it stops for any reason. It runs from the jobs checkout
+(`~/PA Investment/Invest_strategy_jobs`, the clone of `docs/guides/earnings_watch.md`) through
+`scripts/run_research_home.sh`, with the main checkout's data (`jobs_env` sets `IBKR_SHARED_ROOT`: the trial database,
+`data/`, the reports folder), on Miniforge 3.12. `make home` (port 8765) is for when the agent is off; a second copy next to the agent
+needs another port: `python -m alpha_research.research_pack home serve --port 8766`.
+
+| What | Command |
+|---|---|
+| Install or refresh, from the jobs checkout | `bash "$HOME/PA Investment/Invest_strategy_jobs/scripts/setup_research_home.sh"` (stops if something else holds 8765) |
+| Fast-forward the checkout after a merge, from anywhere | `bash scripts/setup_research_home.sh update` |
+| Restart on the new code (`update` does not restart it) | `launchctl kickstart -k gui/$(id -u)/com.pa-investment.research-home` |
+| Uninstall (the checkout and the data stay) | `bash scripts/setup_research_home.sh remove` |
+| Log | `logs/research_home.log` and `logs/research_home.error.log` in the jobs checkout |
+
+The server's own `git fetch origin main` (every 10 minutes, `home/gitsrc.py`) runs in the jobs checkout. It moves only
+the remote-tracking ref `origin/main` and `FETCH_HEAD`, never HEAD or a tracked file, and the install and `update`
+checks (on `main`, nothing tracked edited, no commit of its own) still hold.
+
 | address | shows |
 |---|---|
 | `/` | the home page; an open page asks for changes every minute |
@@ -58,8 +79,51 @@ A topic page uses the same top bar, with the tabs as links back to the home page
 verdict pill of its cover run, the seven stages with the one reached marked, and the verdict. Where the card's cover
 has a curve, the shared book chart (`knowledge.shared.book_chart`, G139) of the same saved run follows, on a light
 panel, with 怎么看 and 说明什么 under it. Then comes the thread as a vertical timeline. A filled dot is a record and a
-hollow dot is a summary. The reports, family and decisions sit in a side column, which moves under the timeline on a
+hollow dot is a summary. The report, family and decisions sit in a side column, which moves under the timeline on a
 phone.
+
+### One report per card (G224, owner decision DX173)
+
+*2026-12-21.* A card shows **one** report: its newest owner HTML page. The card tile's 看报告 link and the thread's 报告
+box both go to it. Markdown files (`eda.md`, `report.md`, `reads.md`) are not listed as reports; they stay on GitHub for
+researchers. The box adds a 中文 / English switch only when both versions of that same page exist
+(`<name>.zh.html` and `<name>.en.html`, or a plain `<name>.html` beside a `.zh` one, read as English), and a small
+试验明细 link to the research browser's page of the test, which is a detail page and not a second report.
+
+Where a card's page is looked for (`home/reports.py`), best first:
+
+| Tier | Where | Note |
+|---|---|---|
+| 0 | a study folder whose `study.yaml` has `card:` = the card, or a spec folder of the card (`signals/<id>`, `conditions/<id>`, `pool/<id>`) | the newest of them wins |
+| 1 | a study folder that lists the card in `ideas:` | |
+| 2 | a committed page whose file name carries the card id | |
+| 3 | a copy in the owner's reports folder whose name carries the card id | only when nothing above exists: the committed page is the same page |
+
+Not reports: templates, `episodes/`, QuantStats tear sheets, `*_summary.html`, assets. In a folder with an `index.html`
+the other pages are its details. **Two different pages in one folder of the card, with no `index.html`, are a choice
+nobody made:** name the one in `alpha_research/research/card_reports.yaml` (`IDEA-NNN: <repo path>`).
+
+**A card that has only Markdown** gets its page made from it: `python -m alpha_research.research_pack home pages
+--convert` writes `eda.md` as `eda.html` (and a spec's `report.md` as `report.html`) beside it. Same content, format only:
+no number or sentence is changed (the converter checks that every word and number of the Markdown is on the page and
+fails loudly if not), figures are embedded, formulas are drawn by MathJax, links to files go to GitHub. English stays
+English; a Chinese version is a later item and joins it as `<name>.zh.html`. The page carries the Markdown's SHA-256, so
+a changed Markdown makes it stale; the command refreshes it, and never overwrites a page without that mark.
+`research_pack build`, `research_pack sync` and `knowledge.shared.eda` (when it writes a concluded `eda.md`) make or refresh
+the page themselves. A hand-written conclusion in `eda.md` is the one case a tool cannot see: the check below names it.
+
+**Checks** (a new card or test cannot land without its report): `python -m alpha_research.research_pack home check
+--reports` fails when a card with a concluded EDA (`eda.md` states its recommendation) or a recorded test (a spec folder
+with `report.md`) has no HTML report, has two in one folder without a choice in `card_reports.yaml`, has a converted
+page older than its Markdown, or when any card has no Chinese line in `alpha_research/research/cards_zh.yaml`. It runs
+as the pre-commit hook `check-card-reports` and as check 8 of the process audit (`python -m alpha_research.audit`).
+It reads the working tree, never the owner's reports folder.
+
+**The research browser's test pages** (`data/research_browser/tests/`, git-ignored) are built from the saved stages,
+with no backtest, no trial and no re-run: `python -m alpha_research.research_pack index --browser-only` writes only that
+folder, never `RESEARCH_INDEX.md` (a full build took about 25 s on 2026-12-21). The server runs it in a background thread
+when `origin/main` moves and the last build took under two minutes (otherwise once a night, from 03:00 SGT); a failed
+build leaves the old pages and is shown in the 来源 table.
 
 ### Strategy cards
 

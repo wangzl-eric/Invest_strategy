@@ -1,0 +1,117 @@
+{
+ "book": "IDEA-109 Treasury futures 2s5s10s fly book (5% vol, net of 1x costs)",
+ "stretches": {
+  "net": [
+   {
+    "peak": "2012-08-31",
+    "trough": "2021-02-02",
+    "regained": "not yet",
+    "depth %": "-42.46655457549817",
+    "days to trough": "3077"
+   }
+  ],
+  "gross": [
+   {
+    "peak": "2013-04-24",
+    "trough": "2018-11-27",
+    "regained": "2021-03-01",
+    "depth %": "-17.044518777923557",
+    "days to trough": "2043"
+   },
+   {
+    "peak": "2021-10-01",
+    "trough": "2021-11-01",
+    "regained": "not yet",
+    "depth %": "-4.528094608687605",
+    "days to trough": "31"
+   },
+   {
+    "peak": "2012-09-12",
+    "trough": "2012-09-24",
+    "regained": "2012-09-28",
+    "depth %": "-0.9904249310503266",
+    "days to trough": "12"
+   }
+  ]
+ },
+ "legs": [
+  {
+   "leg": [
+    "2021-10-04",
+    "2021-11-01"
+   ],
+   "window": [
+    "2021-09-13",
+    "2021-11-22"
+   ],
+   "gross_pct": -4.6,
+   "net_pct": -5.05,
+   "cost_pct": 0.44,
+   "fly_move_pct": 6.35,
+   "z_start": 0.4,
+   "z_end": 3.34,
+   "mean_q": -0.79,
+   "states": {
+    "vol_spike": 0.0,
+    "high_vol": 0.0,
+    "hiking_cycle": 0.0,
+    "rates_falling": 0.0,
+    "qe_expanding": 1.0,
+    "zero_rates": 1.0
+   },
+   "page": "data/event_studies/idea109/idea109_2021-09-13_2021-11-22.html"
+  },
+  {
+   "leg": [
+    "2013-05-21",
+    "2013-06-19"
+   ],
+   "window": [
+    "2013-04-30",
+    "2013-07-10"
+   ],
+   "gross_pct": -3.98,
+   "net_pct": -4.71,
+   "cost_pct": 0.73,
+   "fly_move_pct": -4.38,
+   "z_start": -1.35,
+   "z_end": -3.87,
+   "mean_q": 0.92,
+   "states": {
+    "vol_spike": 0.0,
+    "high_vol": 0.0,
+    "hiking_cycle": 0.0,
+    "rates_falling": 0.0,
+    "qe_expanding": 1.0,
+    "zero_rates": 1.0
+   },
+   "page": "data/event_studies/idea109/idea109_2013-04-30_2013-07-10.html"
+  },
+  {
+   "leg": [
+    "2014-09-17",
+    "2014-10-15"
+   ],
+   "window": [
+    "2014-08-27",
+    "2014-11-05"
+   ],
+   "gross_pct": -3.95,
+   "net_pct": -4.17,
+   "cost_pct": 0.22,
+   "fly_move_pct": -4.44,
+   "z_start": -1.44,
+   "z_end": -2.54,
+   "mean_q": 0.88,
+   "states": {
+    "vol_spike": 0.19,
+    "high_vol": 0.0,
+    "hiking_cycle": 0.0,
+    "rates_falling": 0.0,
+    "qe_expanding": 0.24,
+    "zero_rates": 1.0
+   },
+   "page": "data/event_studies/idea109/idea109_2014-08-27_2014-11-05.html"
+  }
+ ]
+}
