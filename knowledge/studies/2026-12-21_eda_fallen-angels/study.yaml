@@ -27,7 +27,7 @@ inputs:
     frequency: [daily, weekly, monthly]
     check: signed-off
     note: "DTB3 and DGS10 daily, CPIAUCSL monthly, WALCL weekly, each read at its own frequency"
-report: eda_plan.md
+report: fallen_angels.html
 ideas: [IDEA-110]
 verdict: ""
 next_step: "plan committed before any data (G225); run the EDA after the owner signs off the six new ETFs"
