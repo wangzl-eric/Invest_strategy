@@ -1,0 +1,106 @@
+{
+ "checked": "PR 366 at 473291f2",
+ "kind": "post hoc re-run of saved series to 2021-12-31, and formulas; nothing simulated or resampled; no trial",
+ "verdict": "hold on two text points; every number in the two json files reproduced",
+ "rerun": {
+  "risk_target_conflict": {
+   "cells": 3668,
+   "different": 0
+  },
+  "risk_target_and_overlay_lines": {
+   "cells": 1774,
+   "different": 0
+  }
+ },
+ "own_code": {
+  "M-103": {
+   "maxdd_pct": 32.2,
+   "episodes": 6,
+   "longest_years": 6.59,
+   "months_below_pct": 17.0,
+   "past_vol_sizing": {
+    "maxdd_pct": 26.63,
+    "episodes": 8,
+    "months_below_pct": 23.5
+   },
+   "brake": {
+    "halved": 6,
+    "flat": 2,
+    "maxdd_pct": 25.45,
+    "excess_pct": 5.68
+   }
+  },
+  "M-010": {
+   "maxdd_pct": 26.36,
+   "episodes": 5,
+   "longest_years": 4.63,
+   "months_below_pct": 7.0,
+   "past_vol_sizing": {
+    "maxdd_pct": 26.4,
+    "episodes": 4,
+    "months_below_pct": 27.9
+   },
+   "brake": {
+    "halved": 5,
+    "flat": 0,
+    "maxdd_pct": 19.15,
+    "excess_pct": 3.98
+   }
+  }
+ },
+ "mean_years_to_first_10pct_loss": {
+  "compounded": {
+   "0.3": 1.33,
+   "0.5": 1.56,
+   "0.7": 1.85,
+   "1.0": 2.44
+  },
+  "simple_sum": {
+   "0.3": 1.23,
+   "0.5": 1.44,
+   "0.7": 1.69,
+   "1.0": 2.19
+  }
+ },
+ "old_base_book_d8cba4eb": {
+  "rebalances_to_2021": 179,
+  "at_gross_limit_pct": 86.6,
+  "mean_gate_whole_run": 0.342,
+  "gross_whole_run_2005_2025": {
+   "mean": 0.47,
+   "max": 1.06
+  },
+  "gross_daily_to_2021": {
+   "mean": 0.499,
+   "max": 0.967
+  },
+  "tier_days": {
+   "full": 4922,
+   "half": 0,
+   "flat": 0
+  }
+ },
+ "overlay_shallower_pct": {
+  "IDEA-104": [
+   -0.8,
+   -3.8,
+   0.0
+  ],
+  "IDEA-100 V0": [
+   26.3,
+   23.0,
+   37.8
+  ],
+  "IDEA-100 HC": [
+   32.4,
+   28.0,
+   36.7
+  ],
+  "IDEA-105": [
+   45.4,
+   12.7,
+   47.0
+  ],
+  "order": "whole, first half, second half"
+ }
+}

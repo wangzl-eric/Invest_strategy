@@ -4,6 +4,10 @@
 of EXECUTION_PLAN v2 (persona teams retired). Amended 2026-12-02 by owner decision DX54: what a researcher
 hands over at each level and at the end of a theme (section 13).
 
+**Amended 2026-12-21 by owner decision DX165:** no pass chance before a trial. Where this design asks for a pass
+probability, a written prior, `lead power`, `prior.json` or powered trials (sections 6, 7, 12 and 13), read the
+pre-check's `economic_case` instead; the trial cap, the EDA and the other items stand.
+
 Status: the charters are on file, the old executor is paused, and the team goes live when the owner starts
 the lead session. The two code checks in section 8 are not built yet.
 
@@ -117,8 +121,8 @@ the bell task runs a relief shift from the state files.
 
 - The plan's `trial_cap` is the number of screen specs a week across the whole team.
 - The lead gives each slot to a named researcher and spec. Before that: the card's EDA is done where DX42
-  asks for one, the pass probability on file is at least 0.10 (owner decision DX130, for priors written from
-  2026-12-13 01:30 SGT; 0.20 before that), and the week's ledger count plus open slots
+  asks for one, the pre-check will judge its economic case (DX165, 2026-12-21; it replaced the 0.10 pass
+  probability of DX130), and the week's ledger count plus open slots
   is under the cap.
 - A pre-check hold returns the slot. Unused slots do not carry over.
 - With one allocator there is no race between researchers who each count the budget on their own.
@@ -129,7 +133,7 @@ the bell task runs a relief shift from the state files.
   change; a mid-week change that adds or drops a trial goal.
 - **Independence:** a fresh subagent each time. Its prompt is a fixed file plus the path of a request file.
   It gets no summary, no argument and no reassurance, and it checks the subject's hash.
-- **Checklist:** research share of the plan; trial goals powered and within the cap; no repeat of a closed
+- **Checklist:** research share of the plan; trial goals with an economic case (DX165) and within the cap; no repeat of a closed
   verdict; the allowance; owner-only items untouched; the scoreboard recounted from git and the ledger;
   themes (economic reason, breadth, tradability, stop conditions); honest process.
 - **A hold** needs evidence and names what it blocks. Everything else goes ahead, so research never waits
@@ -205,9 +209,9 @@ item goes back to the researcher; the lead does not fix it.
 
 | Level | Deliverable | What the check reads |
 |---|---|---|
-| `card` | the IDEAS card and its EDA plan | thesis (IDEAS integrity), `*card:*` line, written prior with its source, `lead power` at the real breadth (below 0.10, the line since DX130: what could raise it), live-source status, "Not a repeat:", the card in `themes/<theme>/theme.yaml`, `eda_plan.md` committed, at most 2 cards of the theme waiting for an EDA |
+| `card` | the IDEAS card and its EDA plan | thesis (IDEAS integrity), `*card:*` line, live-source status, "Not a repeat:", the card in `themes/<theme>/theme.yaml`, `eda_plan.md` committed, at most 2 cards of the theme waiting for an EDA |
 | `eda` | the EDA conclusion | the EDA gate (`knowledge.shared.eda check`), `eda.md` section 8 with exactly one recommendation (spec / conditioner / narrow / close), a reason and a date, `study.yaml` complete, the card's `*eda:*` line stating the recommendation |
-| `spec` | a spec ready to screen | the lead's decision in `eda.md` allows it (conditioner means a `condition.yaml`), `idea_ids`, `thesis:`, `gate_rules:`, the EDA gate with the spec, `prior.json`, a `clear` pre-check for the spec as it is |
+| `spec` | a spec ready to screen | the lead's decision in `eda.md` allows it (conditioner means a `condition.yaml`), `idea_ids`, `thesis:`, `gate_rules:`, the EDA gate with the spec, a `clear` pre-check for the spec as it is |
 | `screen` | the recorded verdict | the ledger row, `research_pack check`, `failtest.json`, the card's `*screen:*` line and status |
 | `proposal` | after a PASS: the adversarial review | a recorded PASS among the card's specs, `proposal.md` with a dated header and GO / NO-GO, the card's status after it |
 

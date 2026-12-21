@@ -1,72 +1,30 @@
-"""Pass probability written before a trial (UP-24; the DX44 metric).
+"""The planted-signal pass-chance tables, kept to replay finished studies only.
 
-Before a recorded quick screen or conditional screen, the run writes ``prior.json`` beside
-the spec: the IC it expects in the signal's stated direction, where that number comes from,
-and the pass probability the UP-8 planted-signal study measured at that IC for the same test
-on the nearest studied universe. The file is committed and pushed with the spec, before the
-pre-check (``spec-check``). The weekly scoreboard counts a trial as *powered* when a prior
-for its spec hash, committed before the trial ran, gives a pass probability at or above the
-pre-trial line: 10% for a prior written from 2026-12-13 01:30 SGT (DX130), 20% for an older
-one (DX44). Every quarter the lead compares predicted with actual pass rates.
+The computed pass chance is abolished (owner decision DX165, 2026-12-21). Before a trial the
+only question is whether the idea makes economic sense: the pre-check's ``economic_case``
+(``.claude/skills/spec-check/SKILL.md``). Nothing here decides whether a trial runs,
+``python -m alpha_research.lead prior`` and ``lead power`` refuse, and no new ``prior.json`` is
+written. The ones in the repo are records of their time (DX44, DX130).
 
-The writer never types the probability. It is read off a generated planted-signal table:
-
-* a ``signal.yaml`` is read on the "Quick screen" table of the gate rule set it declares
-  (``gate_rules``, UP-26): rule set 1 on the UP-8 results
-  (``docs/calibration/UP-8_planted_signal_results.md``), rule set 2 on
-  ``docs/calibration/UP-26_rule_set_2_screen_power.md``, rule set 3 on
-  ``docs/calibration/UP-29_rule_set_3_screen_power.md`` (UP-29, DX95: band, measured ETF
-  cost). A prior is for a new trial, and a
-  new trial is judged under the config's current rule set, so a spec that declares another
-  set gets no prior;
-* a ``condition.yaml`` whose base is a signal and whose primary metric is delta IC is read
-  on the "Conditional gate" table of the UP-8 results (its IC is the in-regime IC; the
-  gate's delta IC is about half of it). The conditional test has no rule sets;
-* the universe is the studied one nearest in breadth (12, 18 or 104 names, on a log scale),
-  unless the writer names another and says why;
-* the IC is interpolated linearly between the studied ICs; above the largest studied IC
-  that IC's power is used (no extrapolation);
-* the spec's declared ``n_trials`` picks the column: 1 reads ``power``, 2-3 ``power_n3``,
-  more ``power_n7`` (screens only). Past the largest studied count the column overstates
-  power, and ``method`` says so. Other specs already in the BH family can raise the bar
-  further; the quarterly comparison shows how much this matters.
-
-A test the tables do not cover (a book-based condition judged on Sharpe or crisis months)
-takes a manual probability with its reasoning; the scoreboard marks it manual.
-
-    python -m alpha_research.lead power --test screen --universe track_a --scope cross_sectional --ic 0.04
-                                        [--gate-rules N]   # default: the config's current screen rule set
-    python -m alpha_research.lead prior <spec> --ic 0.04 --ic-source "paper X, table 3: IC 0.08, halved"
+The EDAs of IDEA-058, IDEA-083 and IDEA-084 read the tables through :func:`pass_probability`,
+so it stays and gives the numbers it gave. The tables come from simulated markets
+(``python -m alpha_research.planted``): not evidence for a new decision (DX155).
 """
 
 from __future__ import annotations
 
-import dataclasses
-import hashlib
-import json
-import math
-import os
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Iterable, List, Literal, Optional, Tuple, Union
-
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from typing import Dict, Iterable, List, Optional, Tuple, Union
 
 from core.paths import repo_root
 
-SCHEMA_VERSION = 1
-PRIOR_FILE = "prior.json"
 POWER_TABLE = "docs/calibration/UP-8_planted_signal_results.md"
-# The quick-screen table of each screen rule set (UP-26). A rule set without a table here
-# has no table prior: generate one first (python -m alpha_research.planted rule-set-power).
+# The quick-screen table of each screen rule set that had one when the number was in use.
 SCREEN_POWER_TABLES = {
     1: POWER_TABLE,
     2: "docs/calibration/UP-26_rule_set_2_screen_power.md",
-    # UP-29 (DX95): judged under the candidate block until the config defines set 3
     3: "docs/calibration/UP-29_rule_set_3_screen_power.md",
 }
-# Prior.source, by rule set
-TABLE_SOURCES = {1: "up8_table", 2: "rule_set_2_table", 3: "rule_set_3_table"}
 TABLE_WORK_ITEMS = {2: "UP-26", 3: "UP-29"}  # the work item that generated each table
 SECTIONS = {"screen": "## Quick screen", "condition": "## Conditional gate"}
 UNIVERSES = {"equity12": 12, "track_a": 18, "theme104": 104}  # studied breadths
@@ -79,7 +37,7 @@ PowerTable = Dict[Tuple[str, str, str], List[Tuple[float, Dict[str, float]]]]
 
 
 class PriorError(ValueError):
-    """A prior that cannot be written or read."""
+    """A table that cannot be read."""
 
 
 # ---------------------------------------------------------------------------
@@ -108,11 +66,6 @@ def table_name(test: str, gate_rules: int = 1) -> str:
     if test != "screen" or gate_rules == 1:
         return "UP-8"
     return f"{TABLE_WORK_ITEMS.get(gate_rules, 'UP-26')} rule set {gate_rules}"
-
-
-def table_source(test: str, gate_rules: int = 1) -> str:
-    """``Prior.source`` of a probability read off a table."""
-    return TABLE_SOURCES[gate_rules if test == "screen" else 1]
 
 
 def load_power_table(
@@ -231,314 +184,3 @@ def pass_probability(
     if caveats:
         method += "; " + "; ".join(caveats)
     return round(p, 4), method
-
-
-def nearest_universe(n_names: int) -> str:
-    """The studied universe nearest in breadth, on a log scale."""
-    if n_names < 1:
-        raise PriorError("a universe has at least one name")
-    return min(UNIVERSES, key=lambda u: abs(math.log(n_names / UNIVERSES[u])))
-
-
-# ---------------------------------------------------------------------------
-# The spec a prior is written for
-# ---------------------------------------------------------------------------
-
-
-@dataclasses.dataclass(frozen=True)
-class SpecInfo:
-    path: str  # repo-relative
-    kind: str  # "signal" | "condition"
-    spec_id: str
-    spec_hash: str
-    n_trials: int
-    scope: Optional[str]
-    n_names: int
-    asset_class: str
-    covered: bool  # the tables cover this test
-    why_not_covered: str = ""
-    gate_rules: int = 1  # the screen rule set a signal.yaml declares; 1 for a condition
-
-    @property
-    def test(self) -> str:
-        return "screen" if self.kind == "signal" else "condition"
-
-
-def _rel(path: PathLike) -> str:
-    p = Path(path).resolve()
-    try:
-        return p.relative_to(repo_root().resolve()).as_posix()
-    except ValueError as exc:
-        raise PriorError(f"{path} is not inside the repo") from exc
-
-
-def spec_info(spec_path: PathLike) -> SpecInfo:
-    """Kind, id, hash, n_trials, scope and breadth of a ``signal.yaml`` / ``condition.yaml``."""
-    from alpha_research.signals import precheck as pc
-
-    spec = pc.load_spec(spec_path)
-    ident = pc.spec_identity(spec)
-    if ident["spec_kind"] == "signal":
-        manifest, covered, why = spec, True, ""
-    else:
-        base = spec.base
-        if base.kind == "signal":
-            from alpha_research.signals.spec import load_signal_manifest
-
-            manifest = load_signal_manifest(repo_root() / base.manifest)
-        else:
-            manifest = None
-        covered = manifest is not None and spec.primary_metric == "delta_ic"
-        why = (
-            ""
-            if covered
-            else "the UP-8 conditional table covers delta-IC tests on a signal; "
-            f"this test is on a {base.kind} judged on {spec.primary_metric}"
-        )
-    names = (
-        list(manifest.target_universe)
-        if manifest is not None
-        else list(spec.base.universe)
-    )
-    return SpecInfo(
-        path=_rel(spec_path),
-        kind=ident["spec_kind"],
-        spec_id=ident["spec_id"],
-        spec_hash=ident["spec_hash"],
-        n_trials=int(ident["n_trials"]),
-        scope=manifest.scope if manifest is not None else None,
-        n_names=len(names),
-        asset_class=str(getattr(manifest, "asset_class", "etf") or "etf"),
-        covered=covered,
-        why_not_covered=why,
-        gate_rules=(
-            int(getattr(spec, "gate_rules", 1) or 1)
-            if ident["spec_kind"] == "signal"
-            else 1
-        ),
-    )
-
-
-# ---------------------------------------------------------------------------
-# prior.json
-# ---------------------------------------------------------------------------
-
-
-class Prior(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    schema_version: int = SCHEMA_VERSION
-    spec_path: str
-    spec_kind: Literal["signal", "condition"]
-    spec_id: str
-    spec_hash: str
-    test: Literal["screen", "condition"]
-    scope: Optional[Literal["cross_sectional", "time_series"]] = None
-    n_names: int = Field(ge=1)
-    asset_class: str
-    universe: str  # studied universe the probability was read on; "" when manual
-    universe_note: str = ""
-    expected_ic: Optional[float] = Field(default=None, ge=0.0, le=MAX_IC)
-    ic_source: str = ""
-    n_trials: int = Field(ge=1)
-    pass_probability: float = Field(ge=0.0, le=1.0)
-    # The screen rule set the probability was read under (UP-26). 1 in a file written
-    # before rule sets existed, and for every conditional test.
-    gate_rules: int = Field(default=1, ge=1)
-    source: Literal["up8_table", "rule_set_2_table", "rule_set_3_table", "manual"]
-    method: str = Field(min_length=1)
-    power_table_sha256: str = ""
-    written_at: datetime
-    written_by: str = Field(min_length=1)
-
-    @model_validator(mode="after")
-    def _complete(self) -> "Prior":
-        if self.test != "screen" and self.gate_rules != 1:
-            raise ValueError("a conditional test has no gate rule sets (gate_rules 1)")
-        if self.source != "manual":
-            if self.expected_ic is None or not self.ic_source.strip():
-                raise ValueError("a table prior states expected_ic and ic_source")
-            if self.universe not in UNIVERSES or self.scope is None:
-                raise ValueError("a table prior names a studied universe and a scope")
-            if self.source != TABLE_SOURCES.get(
-                self.gate_rules if self.test == "screen" else 1
-            ):
-                raise ValueError(
-                    f"source {self.source} is not the table of gate rule set "
-                    f"{self.gate_rules} for a {self.test} test"
-                )
-        elif self.test == "screen":
-            raise ValueError(
-                "the tables cover every quick screen: a manual pass probability is "
-                "only for a test the tables do not cover"
-            )
-        if self.written_at.tzinfo is None:
-            raise ValueError("written_at needs a timezone")
-        return self
-
-    @property
-    def pretrial_line(self) -> float:
-        """The pre-trial line in force when this prior was written (DX130)."""
-        from alpha_research.lead.plan import powered_min
-
-        return powered_min(self.written_at)
-
-    @property
-    def powered(self) -> bool:
-        return self.pass_probability >= self.pretrial_line
-
-
-def prior_path(spec_path: PathLike) -> Path:
-    """``prior.json`` beside the spec."""
-    return Path(spec_path).parent / PRIOR_FILE
-
-
-def parse_prior(raw: object) -> Prior:
-    try:
-        return Prior.model_validate(raw)
-    except ValidationError as exc:
-        raise PriorError(
-            "; ".join(
-                f"{'.'.join(str(p) for p in e['loc']) or 'prior'}: {e['msg']}"
-                for e in exc.errors()
-            )
-        ) from exc
-
-
-def _ledger_hashes() -> Optional[set]:
-    from alpha_research.audit import sources
-
-    rows, _why = sources.read_ledger()
-    return None if rows is None else {row.spec_hash for row in rows}
-
-
-def write_prior(
-    spec_path: PathLike,
-    *,
-    expected_ic: Optional[float] = None,
-    ic_source: str = "",
-    universe: Optional[str] = None,
-    universe_note: str = "",
-    manual_probability: Optional[float] = None,
-    manual_method: str = "",
-    written_by: Optional[str] = None,
-    now: Optional[datetime] = None,
-    table_path: Optional[PathLike] = None,
-    ledger_hashes: Optional[Iterable[str]] = None,
-    info: Optional[SpecInfo] = None,
-) -> Tuple[Path, Prior]:
-    """Write ``prior.json`` beside the spec; refuse once the spec hash has been screened."""
-    info = info or spec_info(spec_path)
-    hashes = set(ledger_hashes) if ledger_hashes is not None else _ledger_hashes()
-    if hashes is not None and info.spec_hash in hashes:
-        raise PriorError(
-            f"the signal ledger already has a trial of {info.spec_id} at this spec hash: "
-            "a prior written after its trial is not a prior"
-        )
-    # after the ledger: a spec with a recorded trial is never told to change
-    if info.kind == "signal":
-        from alpha_research.factory.config import load_factory_config
-
-        current = load_factory_config().screen_rules_version()
-        if info.gate_rules != current:
-            raise PriorError(
-                f"{info.spec_id} declares screen rule set {info.gate_rules}, but a new "
-                f"trial is judged under rule set {current} (factory_config "
-                f"gate_rules.screen.current): set `gate_rules: {current}` in the spec, "
-                "then write the prior. A prior is for a new trial; a spec that already "
-                "has a recorded run is never changed"
-            )
-    common = dict(
-        spec_path=info.path,
-        spec_kind=info.kind,
-        spec_id=info.spec_id,
-        spec_hash=info.spec_hash,
-        test=info.test,
-        scope=info.scope,
-        n_names=info.n_names,
-        asset_class=info.asset_class,
-        n_trials=info.n_trials,
-        gate_rules=info.gate_rules,
-        written_at=(now or datetime.now(timezone.utc)).astimezone(timezone.utc),
-        written_by=written_by or os.environ.get("CLAUDE_CODE_SESSION_ID", "local"),
-    )
-    if manual_probability is not None:
-        if info.covered:
-            raise PriorError(
-                f"the {table_name(info.test, info.gate_rules)} {info.test} table covers "
-                "this test: give --ic and --ic-source; its pass probability is read off "
-                "the table, never typed"
-            )
-        if not manual_method.strip():
-            raise PriorError("a manual pass probability needs its reasoning (--method)")
-        prior = parse_prior(
-            dict(
-                common,
-                universe="",
-                universe_note=universe_note,
-                expected_ic=expected_ic,
-                ic_source=ic_source,
-                pass_probability=manual_probability,
-                source="manual",
-                method=manual_method.strip(),
-            )
-        )
-    else:
-        if not info.covered:
-            raise PriorError(
-                f"{info.why_not_covered}; give --pass-probability with --method instead"
-            )
-        if expected_ic is None or not ic_source.strip():
-            raise PriorError(
-                "state the expected IC (--ic) and where it comes from (--ic-source)"
-            )
-        if universe is not None and not universe_note.strip():
-            raise PriorError(
-                "say why the named universe stands in for the spec's (--universe-note)"
-            )
-        studied = universe or nearest_universe(info.n_names)
-        ratio = info.n_names / UNIVERSES[studied]
-        note = universe_note.strip() or (
-            f"{info.n_names} names ({info.asset_class}); nearest studied breadth "
-            f"{studied} ({UNIVERSES[studied]} names)"
-            + (
-                "; breadth differs by more than 2x, so the probability is rough"
-                if not 0.5 <= ratio <= 2.0
-                else ""
-            )
-            + (
-                "; the study used ETF returns, futures differ in volatility and correlation"
-                if info.asset_class != "etf"
-                else ""
-            )
-        )
-        table_file = (
-            Path(table_path)
-            if table_path is not None
-            else power_table_path(info.test, info.gate_rules)
-        )
-        p, method = pass_probability(
-            info.test,
-            studied,
-            info.scope or "",
-            float(expected_ic),
-            info.n_trials,
-            load_power_table(table_file, tests=(info.test,)),
-            gate_rules=info.gate_rules,
-        )
-        prior = parse_prior(
-            dict(
-                common,
-                universe=studied,
-                universe_note=note,
-                expected_ic=float(expected_ic),
-                ic_source=ic_source.strip(),
-                pass_probability=p,
-                source=table_source(info.test, info.gate_rules),
-                method=method,
-                power_table_sha256=hashlib.sha256(table_file.read_bytes()).hexdigest(),
-            )
-        )
-    out = prior_path(repo_root() / info.path)
-    out.write_text(json.dumps(prior.model_dump(mode="json"), indent=2) + "\n")
-    return out, prior

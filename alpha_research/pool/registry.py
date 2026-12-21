@@ -42,12 +42,30 @@ _ALLOWED_TRANSITIONS: Dict[str, tuple] = {
 }
 
 
+def _universe_of(entry: StrategyPoolEntry) -> Any:
+    """The universe version the entry's manifest declares (G184).
+
+    An unreadable manifest reads as version 1 here; ``_assert_tradable`` then refuses it.
+    """
+    from alpha_research.backtests.strategies.manifest import load_manifest
+    from alpha_research.factory.config import load_factory_config
+    from core.universe import UNIVERSE_RULES_V1
+
+    try:
+        version = load_manifest(entry.manifest_path).universe_rules
+    except Exception:  # noqa: BLE001 — refused with its reason a few lines later
+        return UNIVERSE_RULES_V1
+    return load_factory_config().universe_rules(version)
+
+
 def _assert_tradable(entry: StrategyPoolEntry, registry: Optional[Any]) -> None:
     """Fail-closed tradability precondition for paper/live (EXECUTION_PLAN v2 WP-0.1)."""
     from alpha_research.backtests.strategies.manifest import load_manifest
     from core.universe import TradableRegistry
 
-    registry = registry or TradableRegistry.load()
+    registry = registry or TradableRegistry.load(rules=_universe_of(entry))
+    if not registry.available and registry.rules.version > 1:
+        raise TransitionError("the committed core pool file is missing: cannot verify")
     if not registry.available:
         raise TransitionError(
             "local tradable list missing (config/local/tradable_instruments.yaml) — "

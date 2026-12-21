@@ -27,9 +27,7 @@ pytestmark = pytest.mark.unit
 FOLDER = "2026-12-01_eda_idea064_test"
 
 
-def _card(
-    n=64, *, power="0.226", extra="", eda=True, status="unvalidated", role="alpha"
-):
+def _card(n=64, *, extra="", eda=True, status="unvalidated", role="alpha"):
     eda_line = (
         f"*eda:* 2026-12-01 · [EDA folder](../studies/{FOLDER.replace('064', f'{n:03d}')}/)"
         f"{extra}\n"
@@ -42,9 +40,7 @@ def _card(
         "*card:* tradable via `etf` · evidence `novel` · family `xs_momentum` · data `in_lake` "
         f"· role `{role}`\n"
         f"{eda_line}"
-        "*triage:* **Written prior (DX23).** (1) *Expected effect:* IC 0.018 (a paper). "
-        f"(2) *Power:* `python -m alpha_research.lead power` at IC 0.018 → **{power}** on "
-        "`theme104`. Not a repeat: no card in the family. Live source: yfinance daily bars, "
+        "*triage:* 2026-12-21. Not a repeat: no card in the family. Live source: yfinance daily bars, "
         "verified.\n\n**Thesis.**\n- *Economic rationale:* x\n"
     )
 
@@ -119,8 +115,6 @@ def test_a_complete_card_passes(tmp_path):
     assert rep.ok, rep.lines()
     assert {i.name for i in rep.items} >= {
         "card line",
-        "written prior",
-        "lead power",
         "live source",
         "no repeat",
         "theme",
@@ -134,8 +128,6 @@ def test_a_complete_card_passes(tmp_path):
     [
         ("Not a repeat: no card in the family. ", "no repeat"),
         ("Live source: yfinance daily bars, verified.", "live source"),
-        ("**Written prior (DX23).** ", "written prior"),
-        (" → **0.226**", "lead power"),
     ],
 )
 def test_each_missing_marker_is_named(tmp_path, drop, item):
@@ -146,25 +138,18 @@ def test_each_missing_marker_is_named(tmp_path, drop, item):
     assert [i.name for i in rep.items if not i.ok] == [item]
 
 
-def test_low_power_needs_what_could_raise_it(tmp_path):
-    paths = _repo(tmp_path, [_card(power="0.081")])
-    _eda(paths)
-    low = {i.name: i for i in check_card("IDEA-064", paths).items}["lead power"]
-    assert not low.ok and "could raise" in low.detail
-
-    paths.ideas.write_text(
-        paths.ideas.read_text().replace(
-            "Not a repeat", "What could raise the power: more names. Not a repeat"
-        )
+def test_a_card_is_never_asked_for_a_pass_chance(tmp_path):
+    """DX165: no prior and no power item, and an old card that carries a low one passes."""
+    old = _card().replace(
+        "Not a repeat",
+        "**Written prior (DX23).** `lead power` → **0.023** on `theme104`. Not a repeat",
     )
-    assert check_card("IDEA-064", paths).ok
-
-
-def test_a_card_at_the_dx130_line_needs_no_such_words(tmp_path):
-    """0.15 was below the old 20% line; a new card is checked against the 10% line."""
-    paths = _repo(tmp_path, [_card(power="0.150")])
-    _eda(paths)
-    assert check_card("IDEA-064", paths).ok
+    for k, card in enumerate((_card(), old)):
+        paths = _repo(tmp_path / str(k), [card])
+        _eda(paths)
+        rep = check_card("IDEA-064", paths)
+        assert rep.ok, rep.lines()
+        assert not {i.name for i in rep.items} & {"written prior", "lead power"}
 
 
 def test_a_team_card_must_sit_in_a_theme_and_have_its_plan(tmp_path):

@@ -1,5 +1,14 @@
 # Strategy Tracker
 # 2026-12-21: RF-TEAM G213 (researcher session spare-4) — the research home page redrawn as a control panel; numbers unchanged
+# 2026-12-21: RF-TEAM G195 (researcher session spare-4) — independent check of PR #376 (DX165, the gate before a trial is an economic judgement): nothing else loosened, recorded state identical; hold on two small points; no trial
+# 2026-12-21: RF-TEAM G193 (researcher session rf-team-g160-bond-state) — the gate before a trial is qualitative (DX165): pre-check item 4 is the economic case, the computed pass chance is retired; no recorded hash or verdict moved; no trial
+# 2026-12-21: RF-TEAM G201 (researcher session rf-team-g160-bond-state) — independent check of PR #381 (G198, sign-off limits): the eight entries are right; hold for five small holes in the refusal; no trial
+# 2026-12-21: RF-TEAM G198 (researcher session spare-1) — a register of sign-off limits, refused by the study registry check; seven older studies recorded as waivers; no card, ledger row, gate or config changed
+# 2026-12-20: RF-TEAM G187 (researcher session rf-team-g162-credit-hedge) — independent check of G184 (PR 368): six points cleared; last point (a screen could run without a product it names) fixed on fc234d38, cleared; recorded results do not move; no trial
+# 2026-12-20: RF-TEAM G184 (researcher session spare-4) — tradable universe version 2 for new specs (DX144, DX159, DX163), proposed to the owner; recorded specs keep version 1; no trial
+# 2026-12-21: RF-TEAM G204 (researcher session rf-team-g160-bond-state) — independent check of PR #366 (G185's risk page): every number reproduces; hold three sentences (vendor-check overreach, vendor-gap measure, tail line fixed though the charter leaves it to the owner), cleared at 7fffaf73; no trial
+# 2026-12-20: RF-TEAM G188 (researcher session spare-4) — independent check of G185 (PR 366): every number reproduced, hold on two text points; no trial
+# 2026-12-20: RF-TEAM G185 (researcher session rf-team-g162-credit-hedge) — a book at 10% volatility breaks a 10% drawdown line every three to nine years; what the line should do, and lines for an overlay; saved series only, no config change, no trial
 # 2026-12-21: RF-TEAM G203 (researcher session spare-1) — record fixes made as the lead's edits: two EDA decision lines, IDEA-061's blocked-by, IDEA-047's two screen lines, a dated note on IDEA-096's ladder; no verdict, number or ledger row changed
 # 2026-12-21: RF-TEAM G200 (researcher session spare-4) — seven late ledger rows (IDEA-071's look, IDEA-095's holdout run, IDEA-096's five rungs) and the command that records them; no recorded value moves, nothing run again
 # 2026-12-21: RF-TEAM G199 (researcher session spare-4) — trials missing from the ledgers: one look, one holdout run, five allocator rungs; no recorded verdict flips; back-fill plan only, no row written, no trial
@@ -314,6 +323,14 @@ All folders under `research/strategies/`.
 - Numbers checked: old and new page from one database copy at one instant hold the same tables, except the open-questions table, now cards word for word, and a new stage-count table that replaces bars. Every number of the old page is on the new one. Table 1 equals an independent count from the two ledgers in every cell (35 trials all time). The charts equal their tables. `home check` OK.
 - Files: alpha_research/research_pack/home/{page,bridge,cli}.py, tests/unit/test_research_home.py, docs/guides/research_home_page.md, docs/plans/2026-12-21_g213_home_redesign/ (two screenshots)
 - Status: [COMPLETE] (PR open, not merged)
+### 2026-12-21 — RF-TEAM G198: sign-off limits enforced where a study declares its reads (researcher session spare-1)
+- Lead goal G198, from G197: a sign-off's own limits (the pysystemtrade history: "weekly and monthly returns", "before 2010-06") were written only as words in the data ledger, and two studies read past them.
+- `knowledge/studies/SIGNOFF_LIMITS.yaml` holds 8 limits, each copied from the words of a recorded sign-off row (a test checks the quote is verbatim in the row). A study dated 2026-12-21 or later declares `frequency` beside `series` and `read_from`; `study_registry check` refuses a frequency, window or series beyond the limit, in the style of `RESERVATIONS.yaml`. Older folders are checked on what they already state; seven are recorded as waivers (five judged beyond the limit by G197, two not judged).
+- It cannot see code that opens more than the study declares, nor `signal.yaml`, `condition.yaml`, pool manifests or notebooks. A sign-off that adds a limit later needs the lead to add the entry; nothing forces it.
+- Files: `knowledge/studies/SIGNOFF_LIMITS.yaml`, `knowledge/shared/signoff_limits.py`, `knowledge/shared/study_registry.py`, `knowledge/shared/eda/scaffold.py`, `knowledge/studies/TEMPLATE.md`, `tests/unit/test_signoff_limits.py`, `docs/plans/2026-12-21_signoff_limits_register_plan.md`. No card, ledger row, gate or config changed.
+- 2026-12-21 lead answers: FRED's 8 excluded codes are read from `pit.py` and G160's `run_abroad.py` (cited as `series_from`, a test checks each code is in them); sign-off rows with limit words and no entry are a warning, never a refusal; cta_start and best-book stay `not-judged` with what each declares in the plan (4b).
+- 2026-12-21 G201 holds, fixed: H1 waiver WV-008 for PR #309's study; H2 a frozen `older_studies` list instead of the folder date; H3 empty `frequency` is none; H4 a limited slug under `source` is refused for a new study; H5 a test that names no real row. cta_start and best-book are `inside` (code read by G201); SL-008 carries the owner's two missing values.
+- Status: COMPLETE (waits for the lead: review, merge; the owner decides any separate pre-commit hook)
 
 ### 2026-12-19 — RF-TEAM G170: IDEA-100 V0 in the book and an honest prior (train sandbox, uncounted)
 - Lead goal G170. Plan committed (57d46ab1) before any run; returns to 2021-12-31 only, past it only the session count (1,231 to 2026-11-27). No counted trial, no spec written.
@@ -4783,6 +4800,32 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - G196 re-check (spare-4, PR #379 at 0b5b7341) held two lines, fixed: the "stopped by the pass chance" history wording is now written per card (six cards that failed on the evidence or had another reason carry `rule: mentions` and a reason; IDEA-068 too), and IDEA-096's next step says the ladder R1-R5 already ran on 2026-12-16 (PR 322, none promoted). Five G144 runs marked trial in its log, in neither the ledger nor the card, are listed under table 1 and not counted (`known_runs_not_recorded.yaml`); no card, ledger row or count was changed.
 - Status: COMPLETE (waits for the lead: queue file, start at login, merge)
 
+### 2026-12-21 — RF-TEAM G195: independent check of PR #376 (DX165) (researcher session spare-4)
+- Checked head f18b0cb7. No other gate is loosened; 32 spec hashes, 4 manifests, 5 pre-checks, 9 priors and 78 ledger rows are identical before and after.
+- Hold on two points: the owner page lists IDEA-061 and IDEA-067 as stopped only by the number although both still need data, and a bare "Economically supported: yes" clears the pre-check with no reason.
+- For the owner: the DX136 clause (write down the holdout's power first) went from the philosophy and the charter; no check went with it.
+- With PR #368 merged too, one test calls a function that no longer exists; the fix is listed. No backtest, no trial, no new data read.
+- Re-check of 4f9da07d: the bare-answer and old-schema fixes hold. Still on hold, text only: the page says IDEA-061 has only CME and ICE data, but pysystemtrade (signed off) has 27 commodity contracts from 1990 or earlier to 2024-03; and the DX136 question gives two one-sided cells and one wrong attribution.
+- Re-check of 34ba39e3 (text only): cleared. The two limits the author added on pysystemtrade (weekly and monthly returns before 2010-06; commodity prices to 1992 reserved) are right.
+- Files: `docs/plans/2026-12-21_g195_independent_check.md`. The author's branch was not edited.
+- Status: [COMPLETE]
+
+### 2026-12-21 — RF-TEAM G193: the gate before a trial is an economic judgement, not a number (researcher session rf-team-g160-bond-state)
+- Why: owner decision DX165 (by voice, 2026-12-21): the computed pass chance has no foundation and is abolished. Before a trial there is an economic
+  analysis; if it makes sense, straight to the EDA and the backtest. It replaces DX161, DX130, DX126 and the powered-trials metric of DX44.
+- Pre-check schema 3: item 4 `prior_power` is replaced by `economic_case`, answered in one line ("Economically supported: yes" or "no"); a no is a hold.
+  Files of schema 1 and 2 keep their own checklist and still load.
+- After the independent check (G195, PR #377, hold on two points): an answer without a reason is refused; a schema 1 or 2 check dated from 2026-12-21 on clears
+  nothing; the owner page says 8 cards stopped only on the number (IDEA-061 and IDEA-067 also have an open data question) and asks the owner about the DX136 clause.
+- `lead prior` and `lead power` refuse. The scoreboard counts trials and passes. A plan's trial goal and the card and spec deliverables no longer ask for a
+  number. The tables stay readable so that three finished EDAs replay.
+- Unchanged, with tests: the thesis, the EDA before a screen, honest `n_trials`, the family bar, the weekly trial budget, the independent pre-check. No gate,
+  threshold or config value changed.
+- Nothing recorded moved: 32 spec hashes, 4 manifests, 5 pre-checks, 7 priors and 78 ledger rows read the same before and after
+  (`docs/plans/2026-12-21_g193_recorded_unchanged.py`).
+- Owner page with the stopped cards: `docs/plans/2026-12-21_pretrial_gate_qualitative.md`. Inventory: `docs/plans/2026-12-21_g193_pretrial_inventory.md`.
+- No trial, no look, no data read. No stopped card reopens by itself.
+- Status: [IN PROGRESS] merges only on the owner's word for the PR
 ### 2026-12-20 — RF-TEAM G182: independent check of G178 and G176 under DX155/DX156 (researcher session rf-team-g160-bond-state)
 - Lead goal: check two open PRs written by other sessions. Nothing in their files changed; no trial, no look, nothing reserved read.
 - PR #357 (G178): **hold, text only.** Rerun in a separate checkout: 792 + 139 saved values and 111 table numbers agree. With t-statistics by formula
@@ -4855,6 +4898,74 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: [COMPLETE; waits for the owner's answers]
 
 
+### 2026-12-21 — RF-TEAM G201: independent check of PR #381, the register of sign-off limits (researcher session rf-team-g160-bond-state)
+- Lead goal G201. All eight limits quote their ledger row exactly and say no more than it does; no recorded limit is missing (111 rows read). FRED's eight excluded codes are the right ones.
+- Hold for five small fixes: PR #309's study needs a waiver; a back-dated folder, an empty `frequency` and a dataset named under `source:` get past the check; adding the entry the EIA warning asks for breaks a test.
+- `cta_start` and `best-book` stay inside their limits, read from their code and text. No data read, no trial, no code changed.
+- Re-checked the same day at d4d943a3: all five holds cleared; with the studies of the seven open PRs on the tree, no limit is refused wrongly. The merge waits for the owner's word.
+- Files: `docs/plans/2026-12-21_g201_check_g198.md` (new), this tracker
+### 2026-12-20 — RF-TEAM G187: independent check of G184, tradable universe version 2 (researcher session rf-team-g162-credit-hedge)
+- Hold for small fixes. 36 of 36 spec hashes and four dry runs agree on both sides; version 1 is unchanged; 60 of 106 recounted.
+- To clear: refuse unknown intraday frequencies; check the base of a condition on an unrecorded signal; correct the page on four micro roots, VXX and the merge day. The full unit suite on the head passes (3,347, exit 0).
+- Re-check the same night on head e082e666: all six points cleared (the five above and the idea-card meaning, now on the owner's page); 36 of 36 hashes equal; full unit suite 3,379 passed, exit 0.
+- Head 45366fbf adds DX163 (every product permitted): hold for one new point. A version 2 screen that names UVXY passes the check, runs on the other 12 ETFs and would be recorded as a trial; a review refuses it. To clear: refuse a screen when a traded instrument has no prices
+- 2026-12-21, head f9bb51e9: a product row without its leverage is now refused, 36 of 36 hashes equal, 44 of 44 full-size futures roots load; the UVXY screen still runs without UVXY, so the hold stays. Full unit suite 3,422 passed, 0 failed, exit 0
+- 2026-12-21, head fc234d38: cleared. On the recorded path (scratch ledger, real lake) the UVXY screen is refused with no ledger row; none of the 25 committed signal specs is refused by the new check; 36 of 36 hashes equal. Full unit suite 3,424 passed, 0 failed, exit 0
+- Files: `docs/plans/2026-12-20_g187_independent_check.md` and its json. No trial, nothing recorded.
+- Status: COMPLETE (cleared on fc234d38; the merge waits for the owner's word)
+### 2026-12-20 — RF-TEAM G184: the tradable universe by version, version 2 for new specs (researcher session spare-4)
+- What: the universe the owner decided (DX144 and after, applied to new specs by DX159) is built as version 2, declared
+  by a spec as `universe_rules: 2` the way it declares `gate_rules`. The core pool is tradable without the local list and
+  without the 30-day hold (60 of its 106 ETFs carried it); ETFs long only, no leveraged ETF, nothing faster than daily;
+  VIXY, VIXM and VXX may be named in a spec; VIX and non-US government bond futures are open to research books.
+- Recorded results do not move: version 1 is the default, kept out of the hash and the file. All 36 committed spec hashes
+  are unchanged (32 recorded), and dry re-runs of all 36 on data to 2021-12-31 give the same output before and after
+  (nothing recorded, no return read).
+- New checks for a new spec, before a trial is spent: screen, condition, review and `lead prior`. Under version 2 a
+  review also refuses a short ETF and an intraday rebalance, which the config stated and no code checked.
+- After the check G187 (PR 369): an unknown rebalance word is refused; a condition on a signal that was never recorded
+  has that signal's instruments checked; the page now says that four of the 31 roots are micros without data of their
+  own, that VXX is a note, that a recorded spec cannot be recorded again (intended), and what changed in idea-card.
+- Changed the same day for DX163, before any merge (it replaces "no leveraged ETF" above and the five open choices):
+  every product is permitted, leveraged and inverse ones included. The config set holds the permission; the new
+  `config/universe/signed_off_products.yaml` holds what has signed-off data, and a spec needs both. A leveraged or
+  inverse product needs a `friction` entry (daily_reset, fee, financing, spread_bps) or the spec is refused. 27 CME
+  roots and 8 lake ETFs outside the core pool become usable; single stocks, crypto ETFs and other leveraged funds are
+  permitted with no data. ZQ and SDA stay signal inputs (DX40).
+- After the second check G187: a recorded screen or condition refuses, before the ledger write, when a traded instrument
+  has no prices (UVXY ran as a book of the other names before). Every product row states its leverage. The charter's
+  GL-18 says what the code now does.
+- Not wired: no engine charges the declared friction yet; the screen and the review cannot read VIX product prices or non-US bond contracts yet.
+- Files: `core/universe.py`, `alpha_research/factory/{config,universe,friction}.py`,
+  `config/universe/signed_off_products.yaml`, `factory_config.yaml` (`universe_rules` block
+  only), `signals/{spec,screen,condition}.py`, `review/{ledger,pipeline}.py`, `pool/registry.py`, `lead/prior.py`,
+  `strategies/manifest.py`, `tests/unit/test_g184_universe_rules.py`; owner's page `docs/plans/2026-12-20_tradable_universe_v2.md`
+- Status: [BLOCKED] on the owner's word for the PR
+### 2026-12-21 — RF-TEAM G204: independent check of PR #366, the base book without tiers and the overlay lines (researcher session rf-team-g160-bond-state)
+- Lead goal G204, head 42b1f038. Recomputed with my own code from saved study results, saved run folders and the committed config. No backtest, look or trial, nothing simulated, no daily pysystemtrade data, no reserved window.
+- Reproduced to the page's rounding:
+  - section 3's three tables, and the same-days comparison with M-001;
+  - the real size (2.54% vol, 3.94 times; M-030 12.9%, two crossings);
+  - the tiers identical on and off for d8cba4eb, cc1feaca and all 20 variants (control: a −0.1% tier changes the weights);
+  - deleting the config item falls back to the same tiers;
+  - section 4's list of where the rule fired (143 days, 347 and 370, 42 curves under 10%);
+  - the month-end futures path to 2010-05, and IDEA-105 at 9.6%, 0.02, t 0.07;
+  - the overlay table and halves, "about half" and "about 42 years" (V0; HC about 46).
+- 119 unit tests pass with both defaults flipped. The spec hash reads the manifest's own params, so it is unchanged.
+- Holds, one sentence each:
+  - H1: the second vendor checks only the stock and bond legs, not M-130's commodity third;
+  - H2: the 4–6% vendor gap is the relative gap in the volatility needed for a 10% drawdown; at the same 10% volatility the drawdowns differ by 2.8–5.0%;
+  - H3: the tail line (and the Calmar line) is fixed as shared, though the charter's BK-2 leaves the tail line to the owner, and it alone decides IDEA-100.
+- Not holds: IDEA-104's 33.35% shown as 33.3%; the voided daily rows still sit in two result files; two curves are not listed (both in studies already marked); the PR conflicts with main.
+- Files: `docs/plans/2026-12-21_g204_check_g185.md`, `docs/plans/2026-12-21_g204_check/{rescale,overlay,studies,tiers}.py`
+- Re-check at 7fffaf73 (same day): all three holds and the rounding slip are fixed; the tail and Calmar consequences in section 1 are checked; nothing else moved in the json files. Clear.
+- Status: COMPLETE (clear at 7fffaf73)
+
+### 2026-12-20 — RF-TEAM G188: independent check of the risk-target page, PR 366 (researcher session spare-4)
+- Both scripts re-run: 5,442 cells, none different. Two books, the drawdown rule, the first-passage formula and the four overlay rows recomputed with separate code, same numbers.
+- Hold on two text points: the 0.47x average gross is the whole run to 2025-03 (0.50x to 2021), and the conflict already shows at 6.7% volatility in M-030, not only at 10%.
+- Files: `docs/plans/2026-12-20_g188_independent_check.{md,json,py}`. Post hoc, data to 2021, no trial.
+- Status: [COMPLETE]
 ### 2026-12-21 — RF-TEAM G200: the seven late rows, and the command that records them (researcher session spare-4)
 - The lead's decision on G199: record the seven runs. Nothing was run again and no verdict moved; counts only go up.
 - `python -m alpha_research.signals ledger-late <entries.json> [--write]` (`alpha_research/signals/late.py`) reads each number from the run's committed
@@ -4908,6 +5019,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Corrects G163's reading ("LO's equity beta removed") and one sentence of G174's page; dated notes added in both, numbers unchanged.
 - Files: `less_exposure{_plan.md,.py,.md,.html,_posthoc.py,_formula.py}`, `build_less_exposure_page.py` and `results/less_exposure*` in knowledge/studies/2026-12-19_eda_commodity-trend-carry/; M-135 to M-137 in the lineage registry; card IDEA-105
 - Status: COMPLETE (the card's role and its place in base book v2 wait for the lead)
+### 2026-12-20 — RF-TEAM G185: 10% volatility against a 10% drawdown, and an overlay's lines (researcher session rf-team-g162-credit-hedge)
+- Why: the owner first made the 10% drawdown the only risk target (DX159), then kept both numbers, with the volatility sizing the book (DX160), after reading that a 10% drawdown allows only about 2% volatility. Open: what the drawdown line does when the two conflict.
+- Result 1 (post hoc, real saved series, 1993 to 2021): scaled to 10% volatility, seven books broke the 10% line 2 to 6 times each, 18% to 32% deep, up to 6.6 years to recover. Formula at Sharpe 0.5: first break after 1.6 years on average. The old base book really runs at 2.5%: the 1.5x gross limit, then the trend gate; average gross 0.50x to 2021 (0.47x over the whole run).
+- Result 2 (post hoc): today's brake (half at -10%, flat at -20%) still left all seven books past 10%, and cost 0.6 to 2.1 points of return a year. Three uses of the line are laid out without a recommendation: report, review, cut. The first two would loosen the risk limits in force.
+- Result 3: proposed overlay lines at matched volatility: drawdown at least 15% shallower (chosen after the results; 10% was written before and is shown beside it), Calmar no lower, worst tenth of months no worse. IDEA-104 and IDEA-100 fail, IDEA-105 passes on the years it was kept for. Recorded verdicts stay; no trial.
+- After the independent check G188 (PR 370, every number reproduced, hold on two text points): the gross of 0.47x and 1.06x was the whole run to 2025-03, to 2021 it is 0.50x and 0.97x; the conflict already shows at 6.7% volatility (M-030, 12.9%, two breaches); the cutting rule runs in backtests only, live orders do not have it; IDEA-105 has no 2011-2021 book; 1.6 years is on compounded value, 1.4 on fixed-size profit added up. Text only, plus one line of the script that reads the saved holdings; no other number moved
+- 2026-12-21, part 1 rewritten for DX162 (a benchmark or base book carries no rule-based cutting; compare at 10% volatility or 10% maximum drawdown; rules only for the final strategy). The three uses of the line are no longer asked. Taking the drawdown tiers out changes nothing in the ledger: both recorded runs (d8cba4eb, cc1feaca) and the 20 recorded parameter variants give identical target weights with and without them. They did fire in studies outside the ledger (G120's D and DS, M-030, the rule read alone in two decompositions); those records stay. Deleting the config key would not switch the rule off, the allocator falls back to the same two numbers; the smallest change is two runner defaults and three texts, proposed only, nothing changed.
+- At a 10% maximum drawdown the seven books run at 2.8% to 5.4% volatility. The two rulers can disagree: on 2006-2021, M-030 trails the 60/40 at equal volatility (7.0% against 7.6% a year) and leads at equal drawdown (3.6% against 2.4%), in sample, post hoc.
+- 2026-12-21, after G197: the page's pysystemtrade rows (M-129, M-130, IDEA-105) were read daily and to 2011-05, outside the sign-off. Re-read on G197's month-end returns, 1995-02 to 2010-05: IDEA-105 cuts the drawdown by 9.6% at equal volatility, not 45%, and passes only the zero-margin line; the 14% vendor gap behind the 15% margin falls to 4-6%. The old json rows stay as a record and are no longer used. The page now gives options and consequences, no recommendation, says how to read every table and chart, and states that M-030 lost 12.9% at its own 6.7% volatility.
+- 2026-12-21, after the independent check G204 (PR #387; every number reproduced, hold on three sentences): the second vendor checks only the stock and bond legs, not M-130's commodity third; the 4-6% vendor gap is the relative gap in the volatility needed for a 10% drawdown, at the same 10% volatility the drawdown gap is 5.0% and 2.8%, both relative (now in the json, other numbers unchanged); the tail and Calmar lines are the owner's under charter BK-2 and are listed with options and consequences (the tail line alone decides IDEA-100). IDEA-104's 33.35% shown as 33.4%. The two older json files carry a dated void note on their pysystemtrade rows. The lead's box clause on the vendor gap was rewritten on the lead's request. Text only, no trial.
+- Files: `docs/plans/2026-12-20_risk_target_and_overlay_lines.md`, and the scripts and json of `2026-12-20_risk_target_and_overlay_lines`, `2026-12-20_risk_target_conflict`, `2026-12-20_drawdown_tiers_off` and `2026-12-20_risk_target_inside_signoff`.
+- Status: [BLOCKED] on the owner's word: the two defaults (DX162), and the overlay lines
 ### 2026-12-20 — RF-TEAM G180: inventory of the methodology rules (researcher session spare-4)
 - Why: the owner wants the methodology rebuilt as one short document instead of being appended to (DX157). This is the first step: one row per rule, with every place that states it, its decision, its status and what enforces it.
 - Result: 265 rules after merging duplicates; 234 live (188 in force, 46 contradicted by another current text or by code), 21 replaced, 10 unused. 103 live rules have no check. 92 are stated in three or more places. 26 contradictions would change what a result means, or who decides, if merged; they are put as 10 questions for the owner.

@@ -5,15 +5,14 @@ level ends in a fixed deliverable, and the lead only names the next level:
 
     card → eda → spec → screen → proposal
 
-* ``card``     — the IDEAS card: thesis (DX16), written prior with its source, ``lead power`` at
-  the card's breadth (below the pre-trial line it says what could raise it), live-source status, no repeat, the
+* ``card``     — the IDEAS card: thesis (DX16), live-source status, no repeat, the
   card listed in its theme record, the EDA plan committed before any data run (DX42), and at most
   :data:`OPEN_CARD_CAP` cards of the theme without an EDA conclusion.
 * ``eda``      — the EDA conclusion: the EDA gate green, ``eda.md`` section 8 with one
   recommendation (spec / conditioner / narrow / close), its reason and date; the lead writes
   the decision at the next shift.
 * ``spec``     — a spec ready to screen: the lead's decision allows it, thesis and rule set
-  declared, ``prior.json``, a ``clear`` pre-check for the spec as it is.
+  declared, a ``clear`` pre-check for the spec as it is.
 * ``screen``   — the recorded verdict: ledger row, research pack green, fail test, the card's
   ``*screen:*`` line and status.
 * ``proposal`` — after a PASS: the adversarial review's ``proposal.md`` with go / no-go.
@@ -43,7 +42,6 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from alpha_research.lead.plan import POWERED_MIN
 from knowledge.shared.eda.gate import card_block, eda_required
 from knowledge.shared.eda.gate import gate as eda_gate
 
@@ -148,7 +146,6 @@ _STATUS = re.compile(r"\*\*status: ([a-z-]+)\*\*")
 _CARD_LINE = re.compile(
     r"^\*card:\* tradable via .+ · evidence .+ · family .+ · data .+ · role .+$", re.M
 )
-_POWER = re.compile(r"lead power.{0,600}?→\s*\*\*(\d*\.\d+)\*\*", re.S | re.I)
 _EDA_FOLDER = re.compile(
     r"^\*eda:\*.*?\.\./studies/([0-9]{4}-[0-9]{2}-[0-9]{2}_[A-Za-z0-9_.-]+)/", re.M
 )
@@ -339,32 +336,6 @@ def check_card(card: str, paths: Paths = Paths(), ledger=None) -> Report:
         "*card:* names tradable via, evidence, family, data and role",
     )
     rep.add(
-        "written prior",
-        "Written prior" in block and "*Expected effect:*" in block,
-        "a 'Written prior (DX23)' with '*Expected effect:*' and its source, before any look",
-    )
-    m = _POWER.search(block)
-    if not m:
-        rep.add("lead power", False, "no 'lead power … → **0.xx**' on the card")
-    else:
-        p = float(m.group(1))
-        low = p < POWERED_MIN
-        raised = re.search(r"could raise", block, re.I)
-        rep.add(
-            "lead power",
-            not low or raised,
-            f"{p:.3f}"
-            + (
-                f" (below {POWERED_MIN:.2f}: the card says what could raise it)"
-                if low and raised
-                else (
-                    f" is below {POWERED_MIN:.2f} and the card does not say what could raise it"
-                    if low
-                    else ""
-                )
-            ),
-        )
-    rep.add(
         "live source",
         re.search(r"live[- ]source|\bfrozen\b", block, re.I),
         "the live-source status of each input (the free source after the lake ends, or frozen)",
@@ -490,7 +461,6 @@ def _lead_allows(card: str, spec_path: Path, paths: Paths) -> Item:
 def check_spec(
     card: str, spec_path: Path, paths: Paths = Paths(), ledger=None
 ) -> Report:
-    from alpha_research.lead.prior import parse_prior, prior_path
     from alpha_research.signals.precheck import PrecheckError, load_spec, require_clear
 
     spec_path = Path(spec_path)
@@ -520,12 +490,6 @@ def check_spec(
         rep.add("EDA gate", g["status"] == "ok", "; ".join(holds) or "ok with the spec")
     except Exception as exc:  # noqa: BLE001
         rep.add("EDA gate", False, f"could not run ({type(exc).__name__}: {exc})")
-    pp = prior_path(spec_path)
-    try:
-        parse_prior(json.loads(pp.read_text()))
-        rep.add("prior", True, f"{pp.name} beside the spec")
-    except Exception as exc:  # noqa: BLE001
-        rep.add("prior", False, f"{pp.name}: {type(exc).__name__}: {exc}"[:200])
     try:
         pc = require_clear(load_spec(spec_path), spec_path=spec_path)
         rep.add(
