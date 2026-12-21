@@ -483,11 +483,12 @@ def repo_with_tables(repo):
     return repo
 
 
-def ts_spec(gate_rules, kind="signal"):
+def ts_spec(gate_rules, kind="signal", universe_rules=1):
     return dataclasses.replace(
         spec(kind=kind, n_names=18, asset="etf"),
         scope="time_series",
         gate_rules=gate_rules,
+        universe_rules=universe_rules,
     )
 
 
@@ -500,7 +501,7 @@ def test_a_prior_is_read_under_the_rule_set_the_spec_declares(
         "unused",
         expected_ic=0.03,
         ic_source="paper X table 3, halved",
-        info=ts_spec(current),
+        info=ts_spec(current, universe_rules=2),  # G184
         ledger_hashes=[],
         written_by="test",
     )
@@ -542,7 +543,7 @@ def test_a_prior_is_read_under_the_rule_set_the_spec_declares(
         "unused",
         expected_ic=0.05,
         ic_source="s",
-        info=ts_spec(1, kind="condition"),
+        info=ts_spec(1, kind="condition", universe_rules=2),
         ledger_hashes=[],
         written_by="test",
     )

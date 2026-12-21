@@ -88,6 +88,25 @@ def label_index(
     return adjusted_open(bundle, universe)
 
 
+class MissingData(ValueError):
+    """An input or a traded instrument has no rows: the screen will not run on a gap."""
+
+
+def require_traded_prices(manifest, bundle: SignalBundle) -> None:
+    """Every instrument a spec trades has prices to measure it on (G184).
+
+    Without this a screen drops the missing ones and a trial is spent on a smaller book
+    than the spec describes.
+    """
+    prices = label_index(bundle, manifest.target_universe, manifest.asset_class)
+    absent = [t for t in prices if not prices[t].notna().any()]
+    if absent:
+        raise MissingData(
+            f"{manifest.signal_id}: no prices for {absent}, which the spec trades — not "
+            "recording a trial on a smaller book than the spec describes"
+        )
+
+
 def label_rf(
     bundle: SignalBundle, index: pd.DatetimeIndex, asset_class: str = "etf"
 ) -> pd.Series:
