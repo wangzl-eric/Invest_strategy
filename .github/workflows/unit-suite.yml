@@ -73,7 +73,7 @@ jobs:
           mkdir -p "$IBKR_SHARED_ROOT"
           python -m pytest $(python scripts/ci_test_shards.py files ${{ matrix.shard }} 3) \
             -m "not requires_ibkr and not requires_network" -q -rfE --tb=short \
-            -n auto --durations=0 --durations-min=0.5 --cov-fail-under=0
+            -n auto --durations=15 --cov-fail-under=0
           mv .coverage ".coverage.shard${{ matrix.shard }}"
       - uses: actions/upload-artifact@v4
         with:
