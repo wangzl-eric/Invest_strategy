@@ -17,3 +17,9 @@
   `knowledge/studies/2026-12-21_eda_overnight-sp/` (eda_plan.md, study.yaml, scaffold), `knowledge/studies/INDEX.md`,
   `alpha_research/research/themes/harvest-premia/theme.yaml`.
 - Status: COMPLETE (card and plan); the EDA follows after the lead's go
+
+### 2026-12-22 — G231: IDEA-113 Chinese line for the research home page (researcher session bond-state)
+- On the lead's request, ahead of #411's check that every card on main has a line: IDEA-113 added to
+  `alpha_research/research/cards_zh.yaml` and stamped (`home stamp IDEA-113`); `home check` OK.
+- Files: `alpha_research/research/cards_zh.yaml`
+- Status: COMPLETE
