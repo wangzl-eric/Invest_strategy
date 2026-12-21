@@ -4,8 +4,6 @@
 name: tests (python 3.10)
 
 on:
-  pull_request: # TEMPORARY (G217): one 3.10 run on PR 396 for the measurement; removed in the next commit
-    branches: [main]
   push:
     branches: [main]
   schedule:

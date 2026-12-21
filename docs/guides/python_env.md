@@ -64,7 +64,10 @@ Homebrew's `libomp` is not used. Check after any change:
 
 ## Writing code that runs on both
 
-Until the switch, code must pass on both envs (CI runs both).
+Until the switch, code must pass on both envs. CI runs both (G217, 2026-12-21): every PR runs lint (3.10) and the
+unit suite on 3.12 (`.github/workflows/tests.yml`); the same suite on 3.10 runs on every push to main and nightly at
+02:00 SGT (`tests-py310.yml`). A red suite on main opens a GitHub issue labelled `ci-main-red`, closed by the next green
+run. Both call `unit-suite.yml` (3 shards, coverage combined).
 
 | Change in the new versions | Do this |
 |---|---|
@@ -113,7 +116,7 @@ jobs finish. Back up every file before editing it (`cp <file> <file>.pre-switch`
 | 7 | `.pre-commit-config.yaml`: black has `language_version: python3.9`, found today in Anaconda's base | change to `python3.12` in the switch PR | `pre-commit run black --files core/config.py` | revert the line |
 | 8 | Jupyter user kernel `~/Library/Jupyter/kernels/ibkr-analytics/kernel.json` (old interpreter; a notebook naming it runs on the old env even from the new JupyterLab) | point `argv[0]` at the new interpreter | `jupyter kernelspec list`; a cell `import sys; sys.executable` | restore the backup |
 | 9 | Playwright browsers for `scripts/download_portfolio_analyst.py` | `playwright install chromium` in the new env. **A separate download: owner approval first** | the script's browser starts | nothing to undo; the old env keeps its own |
-| 10 | Repo files that still say 3.10: `.github/workflows/tests.yml` (jobs `lint`, `unit`), `requirements.txt`, root `environment.yml`, `pyrightconfig.json` (`pythonVersion`), `CLAUDE.md`, `AGENTS.md`, `README.md`; Dockerfiles use 3.11 | one switch PR: 3.12 becomes the only CI version, `requirements.txt` takes the `ci-requirements.txt` pins. That PR also has to settle flake8: the pinned 6.1.0 reports 67 E225/E226/E231 inside f-strings on 3.12 | CI green | revert the PR |
+| 10 | Repo files that still say 3.10: `.github/workflows/tests.yml` (job `lint`), `.github/workflows/tests-py310.yml` (the 3.10 suite on main and nightly, G217), `requirements.txt`, root `environment.yml`, `pyrightconfig.json` (`pythonVersion`), `CLAUDE.md`, `AGENTS.md`, `README.md`; Dockerfiles use 3.11 | one switch PR: 3.12 becomes the only CI version, `requirements.txt` takes the `ci-requirements.txt` pins. That PR also has to settle flake8: the pinned 6.1.0 reports 67 E225/E226/E231 inside f-strings on 3.12 | CI green | revert the PR |
 | 11 | IDE interpreter (`pyrightconfig.json` no longer names a venv path) | pick the interpreter in the editor | imports resolve | pick the old one |
 | 12 | Old env and Anaconda | **delete only on the owner's word, later**, after some weeks on the new env and with `grep -rn anaconda3` over the places above returning nothing | | not reversible: keep until sure |
 
