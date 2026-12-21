@@ -14,6 +14,10 @@ import pandas as pd
 from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
 
 HERE = Path(__file__).resolve().parent
+
+# 2026-12-21 (G197): what on the page rests on data outside the pysystemtrade sign-off; kept here so a rebuild keeps it
+SIGNOFF_NOTE = """<section id="signoff-note" style="border:1px solid #d4a72c;border-left:4px solid #bf8700;background:#fff8c5;padding:10px 14px;margin:14px 0;border-radius:6px;line-height:1.6"><b>2026-12-21 补注（研究员，<a href="../2026-12-19_eda_commodity-trend-carry/signoff_reread.md">G197</a>）</b><br><b>用了签收范围之外数据的：</b>原糖、咖啡、可可、棉花的曲线（pysystemtrade，2010-06 以后的每日价格），还有 DBA 拆成价格 +2.8% 和换月 −4.0% 的这一步，这四个品种占它拟合权重的 41%。<br><b>不靠这些数据的：</b>USO、CPER、GSG 的拆解，DBA 每年 −1.1% 的总数（基金自己的收益），和“升水加上接近零的利率”这个总结论。下面的数字都没有改。</section>"""
+
 OUT = HERE / "results"
 ETF_NAME = {
     "USO": "USO 美国原油基金（WTI 近月期货）",
@@ -255,7 +259,7 @@ table.num td:nth-child(n+3){{text-align:right;font-variant-numeric:tabular-nums}
 code{{background:#f0f0ee;padding:1px 4px;border-radius:3px}}
 @media(max-width:520px){{body{{padding:14px 10px 40px}}h1{{font-size:20px}}}}
 </style></head><body>
-<h1>商品期货的曲线：训练期里商品基金为什么几乎没赚钱</h1>
+<h1>商品期货的曲线：训练期里商品基金为什么几乎没赚钱</h1>{SIGNOFF_NOTE}
 <!-- 这里留给主管的读法 -->
 <p class="note">研究员 base-book-components，主管目标 G145，2026-12-16。描述性研究（不是试验），数据到 2021-12-31。方案 <code>plan.md</code> 在算任何拆解之前提交（4ffecaed）。所有数字是这次新算的（curves.py，2026-12-16 11:26）。</p>
 <p class="quote">你的问题（语音，主管转述）：“你能帮我看一下商品期货的这个 curve…从零八年到二零二零年几乎就没怎么赚钱…是因为这个商品期货的 curve 是 backwardation。”</p>

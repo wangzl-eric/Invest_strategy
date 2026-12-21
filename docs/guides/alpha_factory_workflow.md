@@ -186,6 +186,8 @@ run_id, verdict, sharpe, timestamp}`. **`n_trials` for DSR is computed from the 
 (across versions and researchers); the manifest value is a floor. Quarterly
 Benjamini–Hochberg FDR pass (`stats/multiple_testing.py`) across candidate families'
 PSR p-values; expected false-discovery share > 25% → **S6 promotions freeze** until resolved.
+A book trial that ran outside the review is entered afterwards with `signals ledger-late` (G200) and marked
+`recorded_late`; see `strategy_pool_workflow.md`, "Gate rule sets".
 
 **4.2 Information barrier** — iteration cap 3 (S5) + revision cap 2 (S3), ledger-enforced;
 coarse gate feedback only; **no agent may edit `promotion_rules`** — threshold changes are

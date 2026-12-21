@@ -7,6 +7,10 @@ script 830d6210 16:53; first run 16:55, rerun after one fix 16:58 · owner page 
 *Text changed the same day after the independent check G182 (PR #362): t and p by formula carry the conclusion, every resampled or
 shifted-signal number is marked "not a basis" (DX155, DX156), no recorded number changed.*
 
+> **Note 2026-12-21 (G197, [signoff_reread.md](signoff_reread.md)).** The numbers below use daily pysystemtrade prices and data to 2011-05. The sign-off (DX120) allows weekly and
+> monthly returns before 2010-06 only. Read again inside it, the reading below does not change: t 1.9 against the beta match (was 2.6), 3.4 against bills (was 3.8), extra in
+> down months +0.33%, t 0.8. The text below is unchanged.
+
 **No hedge shape was seen. On 1994-2011 trend plus carry (TC) beat holding less of long-only (LO), mostly by earning more in every month.**
 
 | window | TC, down months | LO, down months | gap (G163's rule) | TC − bills | TC − beta-matched LO | TC, all months |

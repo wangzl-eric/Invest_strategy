@@ -1,5 +1,9 @@
 # Independent check of PR #357 (G178) and PR #356 (G176)
 
+> **Note, 2026-12-21 ([G197](../../knowledge/studies/2026-12-19_eda_commodity-trend-carry/signoff_reread.md)).** The 1994-2011 numbers confirmed here use pysystemtrade data outside its sign-off.
+> "Reproduces" means that the arithmetic and the code are right, not that the data were inside the sign-off; this check did not test that.
+> The checks of the plan's date and of the text do not rest on that data. No number below was changed.
+
 <!-- 2026-12-20: created by researcher session rf-team-g160-bond-state (lead goal G182). Nothing in either PR was changed.
 Numbers and the item-by-item results are in the json of the same name; the formula tests are in 2026-12-20_g182_closed_form.py. -->
 
