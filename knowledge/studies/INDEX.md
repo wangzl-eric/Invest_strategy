@@ -86,7 +86,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: carry across futures classes (39 CME roots)](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_cross_asset_carry/eda.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
 | [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea068_linked_baskets/eda.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
-| [EDA: IDEA-069, calendar seasons repeat across baskets](2026-12-02_eda_idea069_calendar_seasonality/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea069_calendar_seasonality/eda_plan.md) | [IDEA-069](../reports/IDEAS.md#idea-069) |
+| [EDA: IDEA-069, calendar seasons repeat across baskets](2026-12-02_eda_idea069_calendar_seasonality/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea069_calendar_seasonality/eda.md) | [IDEA-069](../reports/IDEAS.md#idea-069) |
 | [EDA: IDEA-070, basket momentum pauses after a losing month](2026-12-02_eda_idea070_factor_momentum_gate/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea070_factor_momentum_gate/eda_plan.md) | [IDEA-070](../reports/IDEAS.md#idea-070) |
 | [EDA: TIPS liquidity premium reverts](2026-12-01_eda_idea063_tips_liquidity/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea063_tips_liquidity/eda.md) | [IDEA-063](../reports/IDEAS.md#idea-063) |
 | [EDA: Equity baskets near their 52-week high keep rising](2026-12-01_eda_idea064_52w_high/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea064_52w_high/eda.md) | [IDEA-064](../reports/IDEAS.md#idea-064) |
@@ -1246,16 +1246,17 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-069, calendar seasons repeat across baskets
 
-`2026-12-02_eda_idea069_calendar_seasonality` · active · data to 2025-09-30
+`2026-12-02_eda_idea069_calendar_seasonality` · complete · data to 2025-09-30
 
 - **Question**: In the theme pool's 77 equity ETFs, do baskets differ by month of the year by more than chance, and does the same-window seasonality score (IDEA-056's construction) rank next month's returns, more so among the country and region baskets, link by link of the IDEA-069 chain?
-- **Verdict**: —
-- **Next step**: not run under G18: pass probability under the screen's actual rule about 0.04 (under 0.10); the research lead decides whether the EDA runs or the card closes
+- **Verdict**: Closed (lead, 2026-12-22), no trial. The same-window score does not rank next month's return (rank IC -0.015 over 77 equity funds, -0.035 over the country funds, 2005 to 2021) and funds differ by month of the year no more than by chance.
+- **Next step**: none: the card is closed; single-stock history with delisted names or a much longer index history would be a new card
 
 | Input | From | Check |
 |---|---|---|
-| ETF bars (daily total return) of the 77 equity ETFs of the theme pool, SPY among them | lake etf_bars (yfinance, theme_pool group; owner sign-off WARN 2026-11-16) | unverified |
+| ETF bars (daily total return) of the 77 equity ETFs of the theme pool, SPY among them; lake etf_bars, theme_pool group, owner sign-off WARN 2026-11-18 | lake `yfinance/bars/etf_us/1d` | signed-off |
 | regime states equity_bear, high_vol, low_vol, vol_spike, post_2021 | alpha_research/signals/regimes.py | unverified |
+| CPI (CPIAUCSL) and NBER business cycle dates, for the description by economic state (NBER dates from knowledge/shared/eda/nber_cycles.yaml) | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: IDEA-070, basket momentum pauses after a losing month
 

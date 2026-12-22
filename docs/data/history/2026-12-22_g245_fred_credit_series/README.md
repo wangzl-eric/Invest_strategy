@@ -1,8 +1,8 @@
 # G245: six FRED series for the credit exploration report (2026-12-22)
 
 Series: BAA, AAA, GS10, FEDFUNDS, DRTSCILM, USREC, ingested through `ingest_fred` for the exploration report of
-IDEA-110 and IDEA-111. Signed off PASS by the owner on 2026-12-22 (the row and the exact words are in `docs/data/ledger.jsonl`); the page they
-signed off on is [validation_report.html](validation_report.html).
+IDEA-110 and IDEA-111. Signed off PASS by the owner on 2026-12-23, about 01:28 SGT (the two rows and the exact words are in
+`docs/data/ledger.jsonl`); the page they signed off on is [validation_report.html](validation_report.html).
 
 ## Runs
 
@@ -49,7 +49,7 @@ The lead compared the six series with data already signed off:
 - No missing month, duplicate or empty value in any of the six.
 - AAA has no second source; DRTSCILM has the two golden values from the Fed's release (2008-10 83.6, 2020-07 71.2).
 
-The sign-off itself is the owner's, given on 2026-12-22 (see the top of this note).
+The sign-off itself is the owner's, given on 2026-12-23 (see the top of this note).
 
 ## Data owners
 

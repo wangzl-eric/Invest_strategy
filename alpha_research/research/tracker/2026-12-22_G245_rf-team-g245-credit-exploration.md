@@ -121,3 +121,14 @@
 - Checked with main's `knowledge/shared/findings.py` (`problems_in`, the branch does not have main merged yet) and
   `study_registry check`. Committed locally, not pushed (the lead's word).
 - Status: COMPLETE
+
+### 2026-12-23 — G245: the six FRED series signed off, both credit pages go live (research lead)
+- The owner answered every decision waiting on the home page on 2026-12-22 at 23:30 SGT ("所有等待我的决定都按键一回复吧。", speech
+  transcript, read as "answer each with the suggested reply"; for these series the suggested reply was "签收"). Asked once more in plain
+  words whether to sign off the six series and upload the two pages to the public repository, they said "可以啊，" on 2026-12-23 at about
+  01:28 SGT (voice, speech transcript). Two sign-off rows in the data ledger, PASS; the validation page is in
+  `docs/data/history/2026-12-22_g245_fred_credit_series/`.
+- Changed by the lead: the sentence about the pending sign-off, new lead boxes on both pages, `eda.md` of IDEA-110 (the close is the one lead
+  decision, the narrow of the morning is named as the first decision of the day), one clause in IDEA-111's fourth finding.
+- Main merged in up to PR #454 (G262, IDEA-067).
+- Status: COMPLETE

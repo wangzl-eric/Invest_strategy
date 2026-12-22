@@ -1,0 +1,179 @@
+[
+  {
+    "check": "month_effects_beyond_chance",
+    "link": "who",
+    "implication": "Baskets differ by month of the year by more than chance (share with p < 0.05 of 10% or more)",
+    "refuted_if": "share 5% or less",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "funds": 77,
+      "funds_p_below_005": 3,
+      "share": 0.03896103896103896
+    },
+    "note": "4% of 77 funds (training period)",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "calendar_score_beats_placebo",
+    "link": "pressure",
+    "implication": "The score is spread more than the other-month placebo (median ratio 1.1 or more)",
+    "refuted_if": "median ratio 1.0 or less",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "median_ratio": 0.9650257785709102,
+      "share_above_1": 0.4457831325301205,
+      "month_ends": 249,
+      "median_ratio_as_written": 1.3602741343028781
+    },
+    "note": "ratio 0.97 (as written 1.36, which is 1.41 with no calendar)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "countries_carry_more_calendar",
+    "link": "trace",
+    "implication": "Country funds carry more of the calendar spread than US funds (net 0.2 pp or more, t >= 2)",
+    "refuted_if": "difference <= 0",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "net_pp": 0.03743386247765337,
+      "net_t": 2.102181324936195,
+      "as_written_pp": 0.010426512000409921,
+      "as_written_t": 0.23001889384766927,
+      "placebo_pp": -0.02700735047724345,
+      "month_ends": 249
+    },
+    "note": "net +0.04 pp (t 2.1); as written +0.01 pp",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_score_rank_ic",
+    "link": "returns",
+    "implication": "The score ranks next month's total return across the 77 funds (P7-1, training only)",
+    "refuted_if": "mean rank IC <= 0",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "ic_mean": -0.015484980508979333,
+      "t": -1.1134641395681297,
+      "n": 203,
+      "nw_lag": 1,
+      "p_value": 0.8672454292669273,
+      "bh_adjusted_p": 0.9250617912180558,
+      "n_family_specs": 16,
+      "research_clock": "2021-12-31",
+      "ledger_id": 103
+    },
+    "note": "rank IC -0.0155 (t -1.11)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_score_rank_ic_countries",
+    "link": "returns",
+    "implication": "It is larger among the country and region funds (P7-2, training only)",
+    "refuted_if": "mean rank IC <= 0",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "ic_mean": -0.03493031312630984,
+      "t": -1.8924157456902642,
+      "n": 203,
+      "nw_lag": 1,
+      "p_value": 0.9707821951281549,
+      "bh_adjusted_p": 0.9707821951281549,
+      "n_family_specs": 17,
+      "research_clock": "2021-12-31",
+      "ledger_id": 104
+    },
+    "note": "rank IC -0.0349 (t -1.89) against -0.0155",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "crash_swamps_the_season",
+    "link": "failure:equity_bear",
+    "implication": "In a crash the common move dwarfs the seasonal spread (ratio 20% or more higher inside)",
+    "refuted_if": "not higher inside",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "inside": 3.7314800088507347,
+      "outside": 2.43871980809825,
+      "diff": 1.2927602007524848,
+      "months_inside": 14,
+      "months_outside": 234,
+      "relative": 0.5300978802319232
+    },
+    "note": "+53% inside equity_bear",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "noise_dwarfs_the_season",
+    "link": "failure:high_vol",
+    "implication": "In high volatility a month's noise dwarfs the seasonal spread (ratio 20% or more higher inside)",
+    "refuted_if": "not higher inside",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "inside": 3.230530342478477,
+      "outside": 2.4354299276483427,
+      "diff": 0.7951004148301344,
+      "months_inside": 41,
+      "months_outside": 207,
+      "relative": 0.32647230199634003
+    },
+    "note": "+33% inside high_vol",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "us_baskets_share_one_calendar",
+    "link": "failure:not measurable",
+    "implication": "US funds share one calendar: their spread ratio lower than the country funds' by 0.05 or more",
+    "refuted_if": "the US group's ratio not lower (the condition does not bite)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "us": 0.9575538925336453,
+      "countries": 0.9880216543154294,
+      "us_minus_countries": -0.03046776178178412
+    },
+    "note": "US 0.96, countries 0.99",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "season_fades_after_2021",
+    "link": "failure:post_2021",
+    "implication": "The effect fades once published: median ratio lower after 2021 by 0.05 or more",
+    "refuted_if": "not lower after (the condition does not bite)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "inside": 0.9860722784090951,
+      "outside": 0.959003256963763,
+      "diff": 0.027069021445332075,
+      "months_inside": 57,
+      "months_outside": 192
+    },
+    "note": "after 0.99, before 0.96",
+    "error": null,
+    "seconds": 0.0
+  }
+]
