@@ -60,6 +60,18 @@ class TestPublicationLag:
     def test_known_series_table_used(self):
         assert get_publication_lag("CPIAUCSL") == PUBLICATION_LAG_DAYS["CPIAUCSL"]
 
+    def test_g245_credit_cycle_series_registered(self):
+        """G245: the six FRED series of the credit exploration report carry their measured lags (ALFRED, the Fed's archive)."""
+        for sid, lag in (
+            ("BAA", 49),
+            ("AAA", 49),
+            ("GS10", 44),
+            ("FEDFUNDS", 44),
+            ("DRTSCILM", 55),
+            ("USREC", 700),
+        ):
+            assert PUBLICATION_LAG_DAYS[sid] == lag, sid
+
     def test_oecd_mei_series_registered_at_45_days(self):
         """G166: the OECD MEI series ingested for G160 carry the 45 days of IRLTLT01JPM156N."""
         oecd = [

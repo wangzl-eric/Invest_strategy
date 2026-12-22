@@ -8,7 +8,9 @@ Checks (thresholds fixed before the first run, 2026-10-18)
       one period + 15 days WARN; dated after the run WARN; < 5 years of history WARN
       (revised after run 1, before sign-off: a 2x gap missed the single missing month of
       CPI / UNRATE in Oct 2025, and a fixed staleness limit flagged PCE released on time)
-  L3  Percent units within [-20, 100], other units >= 0 FAIL
+  L3  Percent units within [-20, 100], other units >= 0 FAIL; a series whose FRED title starts with
+      "Net Percentage" (share tightening minus share easing) within [-100, 100] (G245, lead 2026-12-22:
+      DRTSCILM's net easing of -32.4 is a real value)
   L4  value_available_at = date + registered lag at 09:00 ET FAIL
   L5  T10Y2Y = DGS10 - DGS2 within 0.011 on >= 99% of common dates FAIL;
       ZQ expiry settle = 100 - mean daily DFF of the month (CME, lake futures chain):
@@ -16,6 +18,10 @@ Checks (thresholds fixed before the first run, 2026-10-18)
       H.4.1 buckets TREAS15 + ... + TREAS10Y = TREAST within $5mn on every week FAIL
       (added 2026-11-04 with the buckets, IDEA-005)
   L6  golden values from the public record FAIL
+  L5 and L6 read a series that is not in the current manifest from its clean file in the lake, so a
+  partial ingest (``--series``) still runs them (G245, 2026-12-22: three partial ingests had shown a false
+  FAIL). A check whose series the lake does not hold is listed under ``not_run``; a golden value that was
+  not run never counts as passed.
   L7  revisions since the previous snapshot: reported (normal for macro), not graded
 
 Output: data/verification/fred/macro/global/<run date>/report.{json,md}
@@ -47,7 +53,24 @@ GOLDEN = [  # (series, observation date, value) — public record
     ("UNRATE", "2020-04-01", 14.8),
     ("DGS10", "2020-03-09", 0.54),
     ("DGS10", "2020-08-04", 0.52),
+    # G245: net share of banks tightening C&I standards, Fed SLOOS (lead confirmed on the Fed's release, 2026-12-22)
+    ("DRTSCILM", "2008-10-01", 83.6),
+    ("DRTSCILM", "2020-07-01", 71.2),
 ]
+#: series the L5 identities and the ZQ check need, read from the lake when the manifest does not list them
+IDENTITY_SERIES = ("T10Y2Y", "DGS10", "DGS2", "TREAST", "DFF") + (
+    "TREAS15",
+    "TREAS1590",
+    "TREAS911Y",
+    "TREAS1T5",
+    "TREAS5T10",
+    "TREAS10Y",
+)
+
+
+def is_net_percentage(info: dict[str, Any]) -> bool:
+    """A diffusion series (share tightening minus share easing): FRED title starts with "Net Percentage"."""
+    return str(info.get("title") or "").startswith("Net Percentage")
 
 
 def check_series(
@@ -91,7 +114,9 @@ def check_series(
     if (d.iloc[-1] - d.iloc[0]).days < 365 * MIN_HISTORY_YEARS:
         warns["short_history"] = {"first": str(d.iloc[0].date())}
 
-    if "Percent" in (info.get("units") or ""):
+    if "Percent" in (info.get("units") or "") and is_net_percentage(info):
+        bad = ~clean["value"].between(-100, 100)
+    elif "Percent" in (info.get("units") or ""):
         bad = ~clean["value"].between(-20, 100)
     else:
         bad = clean["value"] < 0
@@ -211,16 +236,33 @@ def verify(
         res["revisions"] = entry.get("revisions")
         per[sid] = res
 
+    # series outside this manifest: read their clean files, so a partial ingest still runs L5 and L6
+    from_lake: list[str] = []
+    wanted = set(IDENTITY_SERIES) | {sid for sid, _, _ in GOLDEN}
+    for sid in sorted(wanted - set(frames)):
+        f = clean_root / f"series_id={sid}" / "part-000.parquet"
+        if f.exists():
+            frames[sid] = pd.read_parquet(f)
+            from_lake.append(sid)
+    report["read_from_lake"] = from_lake
+    report["not_run"] = []
+
     ident = t10y2y_identity(frames)
+    if ident is None:
+        report["not_run"].append("L5_t10y2y")
     report["L5_t10y2y"] = ident
     if ident and ident["within_0.011"] < 0.99:
         report["fail"]["L5_t10y2y"] = ident
     h41 = h41_identity(frames)
+    if h41 is None:
+        report["not_run"].append("L5_h41_buckets")
     report["L5_h41_buckets"] = h41
     if h41 and h41["within_tolerance"] < 1.0:
         report["fail"]["L5_h41_buckets"] = h41
     zq = zq_identity(frames["DFF"], settings) if "DFF" in frames else None
     report["L5_zq_dff"] = zq
+    if zq is None:
+        report["not_run"].append("L5_zq_dff")
     if zq and zq["within_0.5bp"] < 0.80:
         report["fail"]["L5_zq_dff"] = zq
     elif zq and zq["within_0.5bp"] < 0.95:
@@ -242,6 +284,7 @@ def verify(
                 "want": want,
                 "got": got,
                 "pass": got is not None and abs(got - want) < 1e-9,
+                "not_run": f is None,
             }
         )
     report["golden"] = gold
@@ -271,7 +314,10 @@ def write_report(report: dict, out: Path) -> Path:
         f"- L5 T10Y2Y = DGS10 − DGS2: `{json.dumps(report['L5_t10y2y'])}`",
         f"- L5 ZQ expiry settle vs DFF: `{json.dumps(report['L5_zq_dff'])}`",
         f"- L5 H.4.1 buckets = TREAST: `{json.dumps(report.get('L5_h41_buckets'))}`",
-        f"- Golden: {sum(x['pass'] for x in g)}/{len(g)} pass",
+        f"- Golden: {sum(x['pass'] for x in g)}/{len(g)} pass"
+        f" ({sum(bool(x.get('not_run')) for x in g)} not run: the lake has no file; not run never counts as passed)",
+        f"- Read from the lake (outside this manifest): {', '.join(report.get('read_from_lake', [])) or '—'}",
+        f"- Checks not run (series not in the lake): {', '.join(report.get('not_run', [])) or '—'}",
         "",
         "| series | frequency | obs | first | last | FAIL | WARN |",
         "|---|---|---|---|---|---|---|",

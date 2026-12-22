@@ -62,11 +62,6 @@ NAME = re.compile(
     + "|".join(TYPES)
     + r")(?:[._](?:zh|en))?\.html$"
 )
-#: G245 names the pages of these two folders; until then their page is the card's exploration page
-PENDING_NAMES = (
-    "knowledge/studies/2026-12-21_eda_fallen-angels/",
-    "knowledge/studies/2026-12-21_eda_credit-cycle/",
-)
 #: Pages that belong to a report but are not the report: templates, episode pages, generated tear sheets, assets.
 _NOT_A_REPORT = re.compile(
     r"template|skeleton|/episodes/|tearsheet|_summary\.html$|/assets/|/figures/", re.I
@@ -109,10 +104,6 @@ class Page:
         return (m["lang"] or "") if m else ""
 
     @property
-    def pending(self) -> bool:
-        return self.tier == 0 and self.path.startswith(PENDING_NAMES)
-
-    @property
     def card(self) -> str:
         """The card id in a standard name, else ''."""
         m = NAME.match(self.name)
@@ -127,7 +118,7 @@ class Page:
     @property
     def kind(self) -> str:
         """``exploration``, ``backtest`` or '' (only a related page)."""
-        return TYPES.get(self.type_zh, EXPLORATION if self.pending else "")
+        return TYPES.get(self.type_zh, "")
 
 
 @dataclass
@@ -353,7 +344,7 @@ def pick(
         hit = next((p for p in mine if p.path == choice), None)
         if hit is not None:
             return Pick(hit, _versions(hit, pages), [], True)
-    own = [p for p in mine if p.card == card or p.pending]
+    own = [p for p in mine if p.card == card]
     ranked = _order(own)
     if not ranked:
         return None
@@ -450,7 +441,7 @@ def problems(
                     f"{card}: two {kind} pages ({got.page.path}, {got.others[0].path}); name one in {OVERRIDES}"
                 )
         for p in pages:
-            own = p.tier == 0 and p.where == "repo" and not p.pending
+            own = p.tier == 0 and p.where == "repo"
             if own and not NAME.match(p.name) and p.path not in named:
                 named.add(p.path)
                 bad.append(

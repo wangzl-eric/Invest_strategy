@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六个 FRED 数据序列：核验报告</title><style>body{font-family:-apple-system,"PingFang SC",sans-serif;max-width:860px;margin:0 auto;padding:16px;line-height:1.7;color:#1f2328}
+h1{font-size:1.45em}h2{font-size:1.12em;margin-top:1.8em;border-bottom:1px solid #d0d7de;padding-bottom:4px}.box{background:#f6f8fa;border-left:4px solid #1a7f37;padding:10px 14px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.92em}th,td{border:1px solid #d0d7de;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f6f8fa}.s{overflow-x:auto}.s table{min-width:640px}td:nth-child(n+3){white-space:nowrap}small,.k{color:#57606a}</style></head><body>
+<h1>六个 FRED 数据序列：核验报告</h1><p><small>研究主管写于 2026-12-22 11:55 · 任务 G245 · 本页数字都在今天从数据湖算出</small></p>
+<div class="box"><b>结论：可以签收。</b>第二次核验全部通过，没有一条失败或警告。我另外用三个你已经签收过的序列和 NBER 官网的日期核对了其中四个，全部对得上。
+<br>这六个序列只用在信用债探索那一页，用来画图和描述，没有策略在用。你签收后，那一页会放上研究主页。</div>
+<h2>这六个是什么</h2><div class="s"><table><tr><th>代码</th><th>内容</th><th>频率</th><th>第一期</th><th>最后一期</th><th>期数</th><th>缺月 / 重复 / 空值</th><th>发布滞后（天）</th></tr><tr><td><b>BAA</b></td><td>穆迪 Baa 级公司债收益率</td><td>每月</td><td>1919-01</td><td>2026-11</td><td>1,295</td><td>0 / 0 / 0</td><td>35 → 49</td></tr><tr><td><b>AAA</b></td><td>穆迪 Aaa 级公司债收益率</td><td>每月</td><td>1919-01</td><td>2026-11</td><td>1,295</td><td>0 / 0 / 0</td><td>35 → 49</td></tr><tr><td><b>GS10</b></td><td>10 年期美国国债收益率</td><td>每月</td><td>1953-04</td><td>2026-11</td><td>884</td><td>0 / 0 / 0</td><td>35 → 44</td></tr><tr><td><b>FEDFUNDS</b></td><td>联邦基金有效利率</td><td>每月</td><td>1954-07</td><td>2026-11</td><td>869</td><td>0 / 0 / 0</td><td>35 → 44</td></tr><tr><td><b>DRTSCILM</b></td><td>银行收紧大中企业贷款标准的净比例（联储季度问卷）</td><td>每季</td><td>1990-04</td><td>2026-10</td><td>147</td><td>0 / 0 / 0</td><td>50 → 55</td></tr><tr><td><b>USREC</b></td><td>衰退月份（是 1，不是 0；NBER 认定）</td><td>每月</td><td>1854-12</td><td>2026-11</td><td>2,064</td><td>0 / 0 / 0</td><td>700，没有改</td></tr></table></div>
+<p class="k">怎么看：最后一列是数据要过多少天才能在当时看到，箭头左边是原来估的，右边是今天按实际发布日量的。只有回测会用到它，这一页的图不受影响。</p>
+<h2>和别的数据对一遍</h2><div class="s"><table><tr><th>核对什么</th><th>对了多少</th><th>结果</th></tr>
+<tr><td>BAA 减 GS10，对 FRED 自己算的 BAA10Y（已签收）的月均</td><td>491 个月</td><td>最大差 0.014 个百分点</td></tr>
+<tr><td>GS10，对每日 10 年收益率 DGS10（已签收）的月均，1993 年起</td><td>407 个月</td><td>最大差 0.005 个百分点</td></tr>
+<tr><td>FEDFUNDS，对每日有效利率 DFF（已签收）的月均</td><td>869 个月</td><td>最大差 0.005 个百分点</td></tr>
+<tr><td>USREC，对 NBER 官网的衰退起止月份，1953-08 起</td><td>880 个月</td><td>不一致 0 个月</td></tr>
+<tr><td>AAA 必须低于 BAA（评级高的债利率低）</td><td>1,295 个月</td><td>违反 0 次</td></tr>
+<tr><td>DRTSCILM，对联储公布的两个值：2008 年四季度、2020 年三季度</td><td>2 个</td><td>83.6、71.2，都一致</td></tr></table></div>
+<p class="k">怎么看：前三行的差都在四舍五入的范围内，说明是同一份数据。</p>
+<h2>第一次为什么没有通过</h2><p>问题在我们自己的检查，不在数据。银行问卷这个序列是「收紧的银行比例减放松的比例」，可以是很大的负数，最低是 2021 年三季度的 -32.4；原来的检查只允许到 −20，所以报了失败。另一条失败是检查去找这一批里没有的序列。两处都改了，第一次的失败记录还留着。</p>
+<h2>还有什么不完美</h2><ul>
+<li>AAA 没有第二个来源；DRTSCILM 只有两个值和联储原文对过。</li>
+<li>都是今天的数值，不是当时第一次公布的数值。以后要拿来做回测，得另外处理。</li>
+<li>穆迪的两条收益率有版权，要求注明出处。页面只画两者的差并写明来源，原始数值不进公开仓库。</li></ul>
+<p><small>六个序列一共 6,554 期。仓库里的记录：docs/data/history/2026-12-22_g245_fred_credit_series/。</small></p></body></html>

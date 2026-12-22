@@ -1,6 +1,6 @@
 # EDA — IDEA-110 Fallen angels instead of broad high yield
 
-*2026-12-22 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 2026-12-21, before any data) · owner page: [fallen_angels.html](fallen_angels.html) · code: `state.py`, `checks.py`, `p7_looks.py`, `beyond_controls.py`, `build_page.py`*
+*2026-12-22 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 2026-12-21, before any data) · owner page: [2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html](2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html) · code: `state.py`, `checks.py`, `p7_looks.py`, `beyond_controls.py`, `build_page.py`*
 
 *Revised 2026-12-22 after the lead's review: the plan's residual $e_t$ has the training average $\alpha$ (0.22% a month, about 2.7% a year) taken out, so $e_t = 0$ means "as good as the training average", not "no excess over the controls". Every level read now carries the level **beyond the controls**, $b_t = e_t + \alpha$ (same betas, NW lag 3; `results/beyond_controls.json`), a second reading made after the results. The recorded verdicts and the three looks are unchanged; the earlier claims that ANGL did worse than its controls after 2021 are withdrawn.*
 
@@ -131,7 +131,7 @@ Each slope is half the gap between post-wave months and the rest: about 0.36% a 
 Recommendation: narrow
 Reason: beyond its controls ANGL earned more only after downgrade waves (training +5.1% a year after waves, t 3.51, against +1.1% otherwise; three looks positive but at the right Newey-West lag t 1.69, 1.81 and 1.10, none 2 on its own; about zero after 2021 with no wave), but the pressure and trace links failed on the plan's dates (no fall inside the waves) and W2's excess leans on the Fed's buying months; so the card narrows from "ANGL instead of HYG" to "ANGL instead of HYG only after a downgrade wave that a free, real-time signal dates", and no screen is written until that signal is checked.
 Concluded: 2026-12-22
-Lead decision: narrow (lead, 2026-12-22). ANGL replaces HYG only after a downgrade wave that a free, real-time signal dates; no screen until that signal is checked against published yearly fallen-angel volumes, without reading ANGL's returns. If no such signal is found, the card closes. Checked: `right_lag.py` re-run from the lake gives the same t (1.69, 1.81, 1.10); the residual reading and the few-waves limits stand as written above.
+First decision of the day: narrow (lead, 2026-12-22). ANGL replaces HYG only after a downgrade wave that a free, real-time signal dates; no screen until that signal is checked against published yearly fallen-angel volumes, without reading ANGL's returns. If no such signal is found, the card closes. Checked: `right_lag.py` re-run from the lake gives the same t (1.69, 1.81, 1.10); the residual reading and the few-waves limits stand as written above.
 
 Lead decision: close (lead, 2026-12-22, after G240). The narrow decision above stands as the record of the EDA. The
 plan for a wave signal ([wave_signal_plan.md](wave_signal_plan.md), rules written before any read) met its close rule
