@@ -627,6 +627,7 @@ was written in [liq_scopes.py](liq_scopes.py) and committed before any of its nu
 
 Recommendation: close
 Reason: The signs do rise together in a run (both gates left in autumn 2008 and March 2020), but the return link fails: outside those two known runs the pair's 24 exits lost 1.49% each after cost, the mix earned 7.7 bp a day while it was out against 3.6 while it was in, neither gate caught either of the other two squeezes, so both read refuted and the plan's rule gives close; no other choice of what to protect changes the sign (21 of 21 averages outside the two runs are negative); and 4 squeezes in the seen years and 3 in the unseen ones are too few to prove any gate (pass probability 0.08, line 0.10).
+Lead decision: close (lead, 2026-12-22). The gate rings mostly when nothing is running: 24 of the pair's 28 alarms were false, an exit outside the two known runs lost 1.49% after cost, and both looks had the wrong sign for a gate (t −1.08, −1.48). The abolished pass-chance line is not a reason here. Kept as an input: LQD, HYG and EMB carry most of the mix's loss in a run, so they are the first to cut if a better alarm is found.
 Concluded: 2026-12-13
 
 **The other choice, a warning light.** By the plan's rule it would need a gate that is neither refuted nor provable, and
