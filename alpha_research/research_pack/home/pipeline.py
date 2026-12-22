@@ -329,6 +329,10 @@ def strip_chance(text: str) -> str:
 
 
 RULE_MARKS = ("stopped", "mentions")
+LEDGER_SOURCES = (
+    "账本",
+    "策略池",
+)  # reasons read from the shared database, not from a file of the tree
 
 
 def old_rule(row: "Row", written: str = "") -> str:
@@ -668,7 +672,7 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
             or next((t.note for t in fails if t.note), "")
             or _holdout_note(text, row.id, fails)
             or "、".join(t.signal_id for t in fails),
-            "卡片的筛选记录",
+            "卡片的筛选记录" if screen else "账本",
         )
     elif row.status == "graveyard" or (eda and eda.decision == "close"):
         said = (

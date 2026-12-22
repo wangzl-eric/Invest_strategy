@@ -364,7 +364,9 @@ trial; a run a card also records (IDEA-095's holdout) is counted once. A databas
 Every held or done card shows its reason. The reason is quoted from a record. A card that still lacks an input (its last
 `blocked by:` line, unless that line says none or names a gate) shows it under the reason. `card_reasons_zh.yaml` holds a Chinese line
 for it with the fingerprint of the record it sums up. When the record changes, the page drops the Chinese line and shows
-the record.
+the record. The pre-commit check (`home check --reports`) refuses a commit that leaves a stopped, narrowed or open card without a
+Chinese line, or with one that sums up an older record, and prints the fingerprint to set (G265). Reasons read from the shared
+database are left out, so a screen recorded by another branch does not stop this one.
 
 The research-or-process split of merged PRs is in `home/effort.py`: first the title, then the files touched. The page
 prints the rule and lists what it could not classify. It counts PRs, not hours. Two shares of "research" stand side by
@@ -402,7 +404,7 @@ the committed page.
 |---|---|
 | a card is added | add its Chinese line to `alpha_research/research/cards_zh.yaml` with `of:` set by `home stamp IDEA-NNN` (without one the page shows the slug) |
 | a card's statement (its slug) changes | translate it again in `cards_zh.yaml`, then `home stamp IDEA-NNN`; until then the page shows the slug and `home check` fails |
-| a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (without one the page shows the English) |
+| a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (`home check --reports` refuses the commit without it) |
 | a line of `METHODOLOGY.md` changes | translate it in `methodology_zh.yaml`, then `python -m alpha_research.research_pack home stamp <ID>` |
 
 `python -m alpha_research.research_pack home check` fails when a charter id has no Chinese entry, when the English

@@ -1250,6 +1250,40 @@ def test_the_card_reasons_file_is_checked_for_its_marks():
     assert charter.reason_problems("IDEA-1: [unclosed")
 
 
+def test_a_chinese_reason_must_sum_up_the_present_record():
+    """IDEA-090 closed on 12-22 with a new English reason; its Chinese line still pointed at the old one (G265)."""
+
+    def row(reason="closed, a tie", bucket="done", source="探索分析"):
+        r = pipeline.Row("IDEA-1", "x", "", "")
+        r.bucket, r.reason, r.reason_from = bucket, reason, source
+        return r
+
+    right = pipeline.fingerprint("closed, a tie")
+    told = {"IDEA-1": {"zh": "打平", "of": right}}
+    assert charter.unmatched_reasons([row()], told) == []
+    (missing,) = charter.unmatched_reasons([row()], {})
+    assert "no Chinese reason" in missing and right in missing
+    (old,) = charter.unmatched_reasons([row("closed, worse")], told)
+    assert "changed" in old and pipeline.fingerprint("closed, worse") in old
+    # a method card, a run in the shared database, and a reason the page writes in Chinese itself need no line
+    for r in (row(bucket="method"), row(source="账本"), row("「预检」 拦下，clear 以后再跑")):
+        assert charter.unmatched_reasons([r], {}) == []
+
+
+def test_a_failed_run_without_a_screen_line_names_the_ledger_as_its_source():
+    run = {
+        "signal_id": "sig_208",
+        "verdict": "FAIL",
+        "at": datetime.fromisoformat("2026-12-16T10:00:00+08:00"),
+        "id": 1,
+        "trial": True,
+        "ideas": ["IDEA-208"],
+    }
+    assert rebuilt(dict(FILES), ledger=[run])["208"].reason_from == "账本"
+    with_line = with_card_line(FILES, "208", "*screen:* 2026-12-16 FAIL, t 0.3")
+    assert rebuilt(with_line, ledger=[run])["208"].reason_from == "卡片的筛选记录"
+
+
 def test_the_real_marks_are_the_six_cards_and_068_with_a_reason_each():
     text = (Path(state.PACKAGE_ROOT) / state.CARD_REASONS_ZH).read_text(
         encoding="utf-8"
