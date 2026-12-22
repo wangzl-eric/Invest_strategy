@@ -67,7 +67,12 @@ its phone form from `window.innerWidth` at that moment.
 
 The band changes no number, verdict or word of a page, and no box 主管的读法. What it sets in the head is the title
 (`<kind> <card>`), the favicon and, where a page had none, the phone viewport. A page that carries a band of its own, or
-is not UTF-8, goes out as it is. If adding the band fails, the page goes out as it is and the server log says why.
+is not UTF-8, gets no band. If adding the band fails, the page goes out without one and the server log says why.
+
+**No upload button.** plotly 4 puts "Share chart..." in the toolbar of every chart: it uploads the chart, with its data,
+to Plotly Cloud, and some pages hold licensed prices. The server hides it on every HTML page it sends from the reports
+folder, main and the data folders (`research_browser`, `backtest_runs`, `signal_runs`), with one CSS rule. `?raw=1` and
+a page opened straight from disk still show it. New charts from `book_chart` have it switched off (`showSendToCloud`).
 
 ## Layout (G213)
 
