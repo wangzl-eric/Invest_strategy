@@ -1,0 +1,18 @@
+id: 2026-12-22_exploration_selloff-end
+date: 2026-12-22
+title: "Exploration (G248): when is a sell-off over?"
+question: "On the day itself, what says that the forced sellers are done, and how often was each sign wrong?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: "SPY and nine sector funds (XLB XLE XLF XLI XLK XLP XLU XLV XLY), daily bars from 1993; IEF and TLT as context"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY, XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY, IEF, TLT]
+    read_from: 1993-01-29
+    frequency: daily
+    check: signed-off
+    note: "also read: Cboe VIX daily, FRED VXVCLS, BAA10Y, DFF, DTWEXBGS (from 1993 only), NBER cycle dates, the insider breadth series of IDEA-112 (filing dates), rate-cut and facility announcement dates from federalreserve.gov"
+report: README.md
+ideas: []
+verdict: "Descriptive, no verdict changes: no sign told a false low from the true one on the day; fewer sectors at new lows than at the previous low marked the true low in the four falls that had false ones."
+next_step: "the research lead decides whether either hypothesis in README.md gets a card"

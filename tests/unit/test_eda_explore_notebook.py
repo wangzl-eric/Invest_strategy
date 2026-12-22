@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -213,3 +214,35 @@ def test_a_market_exploration_without_eda_md_is_built_from_its_cells(tmp_path):
     (f / N.EXPLORE).unlink()
     (f / N.NAME).unlink()
     assert N.build(f, run=False) == ("failed", f"no eda.md and no {N.EXPLORE}")
+
+
+def test_a_saved_vix_line_is_refused_and_vix_open_interest_is_not(tmp_path):
+    f = folder(tmp_path)
+    long = list(range(N.MAX_VIX_POINTS + 1))
+
+    def save(name: str, y) -> None:
+        cell = nbf.v4.new_code_cell("x")
+        fig = {
+            "data": [{"type": "scatter", "name": name, "y": y}],
+            "layout": {"title": {"text": "一张图"}},
+        }
+        cell.outputs = [
+            nbf.v4.new_output(
+                "display_data", data={"application/vnd.plotly.v1+json": fig}
+            )
+        ]
+        nbf.write(nbf.v4.new_notebook(cells=[cell]), f / "eda.ipynb")
+
+    save("VIX3M", long)
+    assert N.vix_lines(f) == ["一张图"]
+    save(
+        "VIX", {"dtype": "f8", "bdata": base64.b64encode(bytes(8 * len(long))).decode()}
+    )
+    assert N.vix_lines(f) == ["一张图"]
+    for name, y in (
+        ("VIX", long[: N.MAX_VIX_POINTS]),
+        ("VIX 期货未平仓量", long),
+        ("标普 500", long),
+    ):
+        save(name, y)
+        assert N.vix_lines(f) == []

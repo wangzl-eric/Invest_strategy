@@ -36,6 +36,8 @@ META = "eda_walkthrough"
 SOURCES = ("eda.md", "eda_results.json", "p7_looks.json")
 EXPLORE = "explore_cells.py"  # the study's own exploration, cells that compute (G257)
 SKIP_FILES = {"study.yaml"}
+#: a saved chart line named after the VIX with more points than this is Cboe data in a public file (G248)
+MAX_VIX_POINTS = 60
 SKIP_FOLDERS = {"deliverable", "notebooks", "__pycache__", ".ipynb_checkpoints"}
 DATA_EXT = (".json", ".jsonl", ".csv", ".csv.gz")
 MAX_FILES = (
@@ -578,12 +580,65 @@ def unshown(folder: Path, root: Path, files: List[str]) -> List[str]:
     ]
 
 
+def _points(values) -> int:
+    """How many numbers a saved plotly array holds; plotly stores long ones as base64 (``bdata``, ``dtype``)."""
+    if isinstance(values, dict) and "bdata" in values:
+        width = int(str(values.get("dtype", "f8"))[-1])
+        return len(values["bdata"].rstrip("=")) * 3 // 4 // width
+    return len(values) if isinstance(values, list) else 0
+
+
+def vix_lines(folder: Path) -> List[str]:
+    """Charts of the saved walkthrough that draw the VIX or VIX3M day by day (Cboe forbids redistribution).
+
+    A trace counts when its name or its chart's title says VIX and it has more than ``MAX_VIX_POINTS`` points. The CFTC
+    open interest of VIX futures is public and passes. Tables are not read here.
+    """
+    bad = []
+    books = [
+        p for p in (folder / NAME, folder / BESIDE) if p.exists()
+    ]  # the builder's two file names
+    for cell in [c for path in books for c in nbf.read(path, as_version=4).cells]:
+        for out in cell.get("outputs", []):
+            fig = out.get("data", {}).get("application/vnd.plotly.v1+json")
+            if not fig:
+                continue
+            title = fig.get("layout", {}).get("title")
+            title = str(
+                title.get("text", "") if isinstance(title, dict) else title or ""
+            )
+            for trace in fig.get("data", []):
+                words = f"{trace.get('name') or ''} {title}"
+                if not re.search("VIX", words, re.I) or re.search(
+                    "未平仓|持仓|open interest|CFTC", words, re.I
+                ):
+                    continue
+                if _points(trace.get("y")) > MAX_VIX_POINTS:
+                    bad.append(f"{title or trace.get('name')}")
+                    break
+    return bad
+
+
 def problems(root: Path, folders: Optional[List[Path]] = None) -> List[str]:
     """A concluded EDA without a fresh walkthrough notebook, one that leaves out a saved output or shows an older version
     of it, one that shows rows of a withheld file, or an exploration whose text gives a number no output shows (G257).
     """
     out = []
     files = committed(root)
+    with_notebook = folders
+    if (
+        with_notebook is None
+    ):  # every study, concluded or not: a published line cannot wait for the verdict
+        with_notebook = [
+            p for p in sorted((root / "knowledge" / "studies").glob("*/")) if p.is_dir()
+        ]
+    for f in with_notebook:
+        for title in vix_lines(f):
+            out.append(
+                f"{f.relative_to(root).as_posix()}: a saved notebook draws a VIX line ({title}): leave it out with "
+                f"withheld.PUBLIC_BUILD in the cell, then python -m knowledge.shared.eda notebook --force "
+                f"{f.relative_to(root).as_posix()}"
+            )
     for f in folders if folders is not None else concluded_folders(root):
         for what, names in (
             ("leaves out", unshown(f, root, files)),

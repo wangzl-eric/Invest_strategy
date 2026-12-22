@@ -145,7 +145,9 @@ nb.table(
             "之后实际": month_long.loc[worst.index, "rv_next"],
             "差": worst,
         }
-    ),
+    ).set_axis(
+        pd.DatetimeIndex(worst.index).strftime("%Y-%m-%d")
+    ),  # the date only
     caption="最差的十个月初",
 )
 

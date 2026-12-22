@@ -8,6 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [Exploration (G251): how implied and realized volatility of the S&P 500 move together](2026-12-22_eda_spx-vol-dynamics/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_eda_spx-vol-dynamics/README.md) | — |
 | [Exploration (G250): do recorded books earn from what they always hold, or from what they change?](2026-12-22_exploration_change-not-level/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_change-not-level/README.md) | — |
+| [Exploration (G248): when is a sell-off over?](2026-12-22_exploration_selloff-end/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_selloff-end/README.md) | — |
 | [Exploration (G249): which premia are thinning?](2026-12-22_exploration_thinning-premia/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_thinning-premia/README.md) | — |
 | [Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)](2026-12-22_exploration_treasuries/) | 2026-12-22 | active | 2025-09-30 | [2026-12-22_美债_数据探索.html](2026-12-22_exploration_treasuries/2026-12-22_美债_数据探索.html) | — |
 | [EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve](2026-12-21_eda_credit-cycle/) | 2026-12-21 | complete | 2025-09-30 | [credit_cycle.html](2026-12-21_eda_credit-cycle/credit_cycle.html) | [IDEA-111](../reports/IDEAS.md#idea-111) |
@@ -124,6 +125,18 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | Saved stages of the recorded screen runs: scores, open-to-open returns, risk-free rate, recorded portfolio returns | lake `yfinance/bars/etf_us/1d` | signed-off — read from data/signal_runs (git-ignored), each run up to its own clock; two books take their signal from CME futures curves |
 | SPY daily total return, to pick the worst stock months | lake `yfinance/bars/etf_us/1d` | signed-off |
+
+## Exploration (G248): when is a sell-off over?
+
+`2026-12-22_exploration_selloff-end` · complete · data to 2025-09-30
+
+- **Question**: On the day itself, what says that the forced sellers are done, and how often was each sign wrong?
+- **Verdict**: Descriptive, no verdict changes: no sign told a false low from the true one on the day; fewer sectors at new lows than at the previous low marked the true low in the four falls that had false ones.
+- **Next step**: the research lead decides whether either hypothesis in README.md gets a card
+
+| Input | From | Check |
+|---|---|---|
+| SPY and nine sector funds (XLB XLE XLF XLI XLK XLP XLU XLV XLY), daily bars from 1993; IEF and TLT as context | lake `yfinance/bars/etf_us/1d` | signed-off — also read: Cboe VIX daily, FRED VXVCLS, BAA10Y, DFF, DTWEXBGS (from 1993 only), NBER cycle dates, the insider breadth series of IDEA-112 (filing dates), rate-cut and facility announcement dates from federalreserve.gov |
 
 ## Exploration (G249): which premia are thinning?
 
