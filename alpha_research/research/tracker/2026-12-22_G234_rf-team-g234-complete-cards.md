@@ -31,3 +31,18 @@
   knowledge/studies/2026-12-03_eda_etf_daily_timing/eda.html, knowledge/studies/2026-12-21_eda_vix-term-premium/{build_page.py,vix_term_premium_eda.html},
   alpha_research/research/lineage/models.yaml
 - Status: IN PROGRESS (079 to 082 wait on the terms)
+
+### 2026-12-22 — G234: IDEA-075 corrected and cost-checked; reopen list re-ranked (researcher session bond-state)
+- On the lead's correction (2026-12-22):
+  - IDEA-075's row now says that two of the three looks clear 5% two-sided (P7-3 t 1.87 does not).
+  - It also says that the EDA was inconclusive by its own rule (pressure link +0.02 of the +0.03 line; equity announcement sessions 1.04 times as volatile), and that 34.6% of FOMC sessions fall in the month-end window.
+- Cost check from recorded numbers only (the EDA slopes and break-evens, the set-3 cost table at the spec's order size, the spec's calendar); no return read, look or trial.
+  - All announcements: 8.3 bp a session against a 9.45 bp round trip in the median equity ETF, so −1.1 bp; commodity −2.2 bp; rates and credit lose.
+  - FOMC only: +12.0 bp in equity, +13.3 bp in commodity.
+  - SPY keeps about 1.6 bp.
+- Re-ranked:
+  1. IDEA-066;
+  2. IDEA-075 narrowed to FOMC sessions;
+  3. IDEA-061 and 4. IDEA-065 together.
+- Files: alpha_research/research/framework_audit/2026-12-22_g234_card_audit.md
+- Status: COMPLETE (phase 1 re-check; 079 to 082 held for the owner's terms question)
