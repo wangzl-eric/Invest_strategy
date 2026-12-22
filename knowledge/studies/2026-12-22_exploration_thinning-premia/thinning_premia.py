@@ -206,6 +206,209 @@ def lose_chance(sharpe: float, years: int = 5) -> float:
     return 0.5 * (1 + erf(z / sqrt(2)))
 
 
+# ---------------------------------------------------------------- panels 3 and 4: price, quantity, correlation
+
+ERAS = [
+    ("1993-01", "2000-12"),
+    ("2001-01", "2009-12"),
+    ("2010-01", "2016-12"),
+    RECENT,
+]  # no first paper opened: calendar
+MODULE_ERAS = [
+    ("2006-08", "2011-12"),
+    ("2012-01", "2016-12"),
+    ("2017-01", "2021-12"),
+]  # the saved modules end 2021-12
+CORR_WINDOWS = {
+    "2007-2015": ("2007-01", "2015-12"),
+    "2016-2025-09": ("2016-01", "2025-09"),
+}
+CORR_OUT = [
+    ("2008-06", "2009-02"),
+    ("2020-02", "2020-04"),
+]  # months: the plan's two episodes at monthly resolution
+BARS = LAKE / "clean/yfinance/bars/etf_us/1d"
+CFTC = LAKE / "clean/official/positions/cftc_cot/native"
+
+
+def bars_monthly(sym: str) -> pd.Series:
+    """Monthly total return of an ETF in decimals, from its daily ret_total (one vendor: yfinance)."""
+    d = pd.read_parquet(
+        BARS / f"symbol={sym}/part-000.parquet", columns=["session_date", "ret_total"]
+    )
+    d = d.set_index(pd.to_datetime(d["session_date"]))["ret_total"].loc[:END].dropna()
+    return (1 + d).groupby(d.index.to_period("M")).prod() - 1
+
+
+def excess(sym: str) -> pd.Series:
+    rf = kf(["RF"], "ff3_monthly", start="1993-01")["RF"]
+    r = bars_monthly(sym)
+    return (r - rf.reindex(r.index)).dropna()
+
+
+def vol_gap() -> pd.Series:
+    """VIX at the first session of each month minus the next 21 sessions' SPY volatility, both in volatility points (% a year)."""
+    d = pd.read_parquet(
+        BARS / "symbol=SPY/part-000.parquet", columns=["session_date", "ret_total"]
+    )
+    spy = d.set_index(pd.to_datetime(d["session_date"]))["ret_total"].dropna()
+    vix = pd.read_parquet(
+        LAKE / "clean/fred/macro/global/native/series_id=VIXCLS",
+        columns=["date", "value"],
+    )
+    vix = vix.set_index(pd.to_datetime(vix["date"]))["value"].dropna()
+    rv = (
+        spy.rolling(21).std(ddof=1).shift(-21) * np.sqrt(252) * 100
+    )  # sessions t+1..t+21
+    first = spy.index.to_series().groupby(spy.index.to_period("M")).first()
+    gap = {}
+    for m, day in first.items():
+        if (
+            m < pd.Period("1993-02", "M")
+            or day not in vix.index
+            or pd.isna(rv.get(day))
+        ):
+            continue
+        pos = spy.index.get_loc(day)
+        if pos + 21 >= len(spy) or spy.index[pos + 21] > pd.Timestamp(END):
+            continue
+        gap[m] = vix[day] - rv[day]
+    return pd.Series(gap, name="vol_gap")
+
+
+def stats_plain(x: pd.Series) -> dict:
+    """For a series that is a price in its own unit (volatility points): mean, standard deviation, standard error, t, months."""
+    x = x.dropna()
+    n = len(x)
+    sd = x.std(ddof=1)
+    return dict(
+        n=n, mean=x.mean(), sd=sd, se=sd / np.sqrt(n), t=x.mean() / (sd / np.sqrt(n))
+    )
+
+
+def era_stats(x: pd.Series, eras, plain: bool = False) -> list[dict]:
+    out = []
+    for a, b in eras:
+        s = (stats_plain if plain else stats)(x.loc[a:b])
+        s["window"] = f"{a}..{b}"
+        out.append(s)
+    return out
+
+
+def modules() -> pd.DataFrame:
+    f = (
+        REPO
+        / "knowledge/studies/2026-12-16_eda_signal-decomposition/results/daily.csv.gz"
+    )
+    return pd.read_csv(f, index_col=0, parse_dates=True)[
+        ["EQ", "TERM", "TIPS", "CREDIT", "COMMOD", "GOLD"]
+    ]
+
+
+def module_monthly() -> pd.DataFrame:
+    d = modules()
+    return (1 + d).groupby(
+        d.index.to_period("M")
+    ).prod() - 1  # daily excess returns of cash, compounded to months
+
+
+def cftc(table: str, code: str, cols: dict[str, str]) -> pd.DataFrame:
+    """Weekly positions of one contract (Tuesday), as % of open interest; the code is stable across the name changes."""
+    sel = ", ".join(f"{v} as {k}" for k, v in cols.items())
+    q = (
+        f"select report_date as d, open_interest_all as oi, {sel} from read_parquet('{CFTC}/table={table}/**/*.parquet') "
+        f"where cftc_contract_market_code = '{code}' and report_date <= '{END}' order by 1"
+    )
+    df = duckdb.connect().execute(q).df()
+    df["d"] = pd.to_datetime(df["d"])
+    return df.set_index("d")
+
+
+def quantity_by_year() -> dict:
+    fin = {
+        "lev_long": "lev_money_positions_long_all",
+        "lev_short": "lev_money_positions_short_all",
+        "am_long": "asset_mgr_positions_long_all",
+        "am_short": "asset_mgr_positions_short_all",
+    }
+    dis = {
+        "mm_long": "m_money_positions_long_all",
+        "mm_short": "m_money_positions_short_all",
+    }
+    out = {}
+    for name, table, code, cols in [
+        ("VIX futures", "financial", "1170E1", fin),
+        ("10-year note futures", "financial", "043602", fin),
+        ("gold futures", "disaggregated", "088691", dis),
+        ("crude oil futures (NYMEX)", "disaggregated", "067651", dis),
+        ("copper futures", "disaggregated", "085692", dis),
+    ]:
+        df = cftc(table, code, cols)
+        res = pd.DataFrame({"open_interest_contracts": df["oi"]})
+        for c in cols:
+            res[f"{c}_pct_oi"] = 100 * df[c] / df["oi"]
+        out[name] = res.groupby(res.index.year).mean()
+    return out
+
+
+def panel3(fac_gap: pd.Series) -> dict:
+    qty = quantity_by_year()
+    gap_year = fac_gap.groupby(fac_gap.index.year).mean()
+    mod = module_monthly()
+    mod_year = 100 * mod.groupby(mod.index.year).apply(lambda g: (1 + g).prod() - 1)
+    spy = 100 * excess("SPY")
+    spy_year = spy.groupby(spy.index.year).sum()
+    return dict(
+        vol_gap_by_year_points=gap_year.round(2).to_dict(),
+        module_return_by_year_pct={
+            k: v.round(2).to_dict() for k, v in mod_year.items()
+        },
+        quantity_by_year={k: v.round(2).to_dict() for k, v in qty.items()},
+        spy_excess_sum_by_year_pct=spy_year.round(2).to_dict(),
+    )
+
+
+def corr_panel(fac: pd.DataFrame, gap: pd.Series) -> dict:
+    """Pairwise correlation of monthly premia (decimals; the gap in volatility points), two periods, with and without the crises."""
+    x = pd.concat(
+        [
+            fac,
+            excess("SPY").rename("SPY"),
+            excess("IEF").rename("IEF"),
+            gap.rename("vol_gap"),
+        ],
+        axis=1,
+    )
+    out = {}
+    for name, (a, b) in CORR_WINDOWS.items():
+        w = x.loc[a:b]
+        for tag, d in (
+            ("all months", w),
+            (
+                "without 2008-06..2009-02 and 2020-02..04",
+                w.drop(
+                    w.index[
+                        [
+                            any(
+                                pd.Period(p, "M") <= m <= pd.Period(q, "M")
+                                for p, q in CORR_OUT
+                            )
+                            for m in w.index
+                        ]
+                    ]
+                ),
+            ),
+        ):
+            c = d.corr()
+            iu = np.triu_indices(len(c), 1)
+            out[f"{name} | {tag}"] = dict(
+                corr=c.round(2).to_dict(),
+                mean_pairwise=float(np.nanmean(c.values[iu])),
+                months=int(d.dropna(how="all").shape[0]),
+            )
+    return out
+
+
 def main():
     DATA.mkdir(exist_ok=True)
     fac = factors()
@@ -237,6 +440,30 @@ def main():
             round(r["change"]["se"], 2),
         )
     print("chance a Sharpe-0.4 premium loses over 5 years:", round(lose_chance(0.4), 3))
+    gap = vol_gap()
+    gap.to_csv(DATA / "vol_gap_monthly.csv")
+    p3 = panel3(gap)
+    p3["assets"] = dict(
+        vol_gap_points=era_stats(gap, ERAS, plain=True),
+        SPY_excess=era_stats(excess("SPY"), ERAS),
+        IEF_excess=era_stats(excess("IEF"), [e for e in ERAS if e[1] >= "2002-08"]),
+        modules={
+            c: era_stats(module_monthly()[c], MODULE_ERAS) for c in module_monthly()
+        },
+    )
+    (DATA / "panel3.json").write_text(json.dumps(p3, indent=1, default=float))
+    p4 = corr_panel(fac, gap)
+    (DATA / "panel4.json").write_text(json.dumps(p4, indent=1, default=float))
+    print(
+        "vol gap eras",
+        [
+            (e["window"], round(e["mean"], 2), round(e["t"], 1), e["n"])
+            for e in p3["assets"]["vol_gap_points"]
+        ],
+    )
+    print(
+        "corr mean pairwise", {k: round(v["mean_pairwise"], 2) for k, v in p4.items()}
+    )
 
 
 if __name__ == "__main__":
