@@ -10,4 +10,6 @@
 - Files: `knowledge/studies/2026-12-02_eda_idea068_linked_baskets/` (eda_plan.md, linked.py, checks.py, run_looks.py,
   survey.py, eda.md, eda.ipynb, findings.yaml, build_page.py, the Chinese page), `knowledge/studies/INDEX.md`, the card's
   `*eda:*` line, `alpha_research/research/card_reasons_zh.yaml`.
+- `tests/unit/test_research_home.py`: IDEA-068 leaves the list of cards marked as only mentioning the abolished line, since its
+  new reason does not.
 - Status: COMPLETE
