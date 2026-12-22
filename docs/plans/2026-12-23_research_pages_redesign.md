@@ -11,7 +11,7 @@ one I would start before Saturday 2026-12-26 19:00.
   [`2026-12-23_研究页面重做_方案.html`](2026-12-23_research_pages_redesign/2026-12-23_研究页面重做_方案.html)
 - Beside it, the code the steps start from: `look.py` (colours, type, band, shell), `layer.py` (what the server adds to
   an old page), `page_kinds.yaml` (the 46 pages whose name does not say their kind), `samples.py` (the four sample pages),
-  `build_page.py` (the owner's page and its pictures).
+  `build_page.py` (the owner's page and its pictures), `measure.py` (the first five rows of the table in section 10).
 - Written in the order of the lead's brief, section 3. The steps are in section 11, open choices in section 12.
 
 ## 1. The look
@@ -200,7 +200,8 @@ All of them answer a click or a hover, take at most 0.3 s, and are off under "re
 The growing door uses the browser's own page transitions (`@view-transition`), with no library. A browser without them
 simply changes the page.
 
-Two rules that the click test of the samples taught:
+A script clicked everything in the four samples, at both widths: 52 links, 3 copy buttons, 10 folds and 9 chart buttons.
+Of the links, 35 lead to pages that are not among the four, and say so. Two rules came out of it:
 
 - **目录 closes first, then the page jumps.** On a phone it stands in the page, above the text. The other way round the
   reader lands 114 px below the heading.
@@ -221,7 +222,7 @@ Tried on copies of all 136 pages, with the layer as it stands here:
 | Words as drawn at 375 px | the same on 106; on 30 only axis ticks and chart legends differ, because the chart now gets the phone's width |
 | Colour of every element, before and after | only near-black text and link blues are replaced, on all 136; no green, red, amber or white |
 | Kind in the tab title | 136 of 136 |
-| Time per page | 3 and 10 ms in the middle in two runs, 44 ms at most in both |
+| Time per page | 3 to 17 ms in the middle over five runs; at most 44 ms on a quiet Mac, 188 ms on a busy one with the reading of the file |
 | Added size | 6 to 11 KB on pages of up to 7.8 MB |
 | Pages that do not fit a 375 px screen | 74 before (31 drawn for a desk and shrunk, 43 scroll sideways), **0 after** |
 | Different looks on screen (font, title, section heads, ground) | 27 before, 7 after |
@@ -240,6 +241,9 @@ What could break, and what the check showed:
 - **Hashes, pre-commit and `report_names.yaml`** read files, not served pages. Nothing changes for them.
 - **Opened as a file or from an email, an old page has no band.** So `show_report.py` should open
   `http://localhost:8765/reports/<name>` (the lead's tool, outside the repo). New pages carry the band in the file.
+- **Four pages are unfilled templates**: where a number should stand they print its field name, like `{{in1}}`, 23 to 164
+  times on screen. They belong to IDEA-089, 093 (two) and 094, whose finished pages of 2026-12-14 stand beside them. The band would
+  make them look official. The lead decides whether they leave the folder; until then step 1 lists none of them.
 - `?raw=1` still sends the file as it is.
 
 ## 8. The new pages
@@ -282,8 +286,10 @@ records nothing.
 
 ## 10. How we know it worked
 
-`python -m alpha_research.research_pack home measure` (step 7) prints this table from the live server; until then the
-scripts of this plan do.
+`python -m alpha_research.research_pack home measure` (step 7) prints this table from the live server. Until then
+`measure.py` beside the owner's page prints the first five rows, before and after the layer: `words` takes 20 seconds,
+`screen` a few minutes. The other five were read once off the live home page and card IDEA-103. The numbers are those of
+2026-12-22, 136 pages.
 
 | Measure | Before | Target |
 |---|---|---|
@@ -313,7 +319,9 @@ Files: new `knowledge/shared/page_look.py`, `home/layer.py`, `alpha_research/res
 (`_file` for `/reports/`, `_repo` for pages), `home/reports.py` (the seven kinds in one place), `home/outputs.py` (its own
 bar goes), `docs/guides/research_home_page.md`.
 Tests: new `tests/unit/test_page_layer.py` (words equal, all page shapes, raw copy, unknown kind, a page that has a band,
-no CSS variable set, contrast of every colour pair, links at least 24 px high); `test_research_home.py`, `test_card_reports.py`, `test_home_lab_link.py`.
+no CSS variable set, contrast of every colour pair, links at least 24 px high); `test_research_home.py`,
+`test_card_reports.py`, `test_home_lab_link.py`. Then `measure.py words` and `measure.py screen` over the real folder: no
+word changed, every kind named, no page wider than a phone.
 The lead: `show_report.py` opens the http address.
 
 **Step 2. The home page turns light. Small. After Saturday, or before it if usage is left.**
