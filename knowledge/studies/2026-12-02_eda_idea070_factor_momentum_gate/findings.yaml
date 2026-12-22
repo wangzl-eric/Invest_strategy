@@ -1,0 +1,35 @@
+study: 2026-12-02_eda_idea070_factor_momentum_gate
+card: IDEA-070
+findings:
+  - zh: "77 只股票 ETF 里，过去 12 个月的强弱排名在“上个月赢家刚赢过输家”之后和下个月收益的相关是 +0.075，“刚输过”之后是 −0.027（2001–2021 年，250 个月末，相差 0.10）。这和赢家减输家的月盈亏本身有一点惯性（相邻两月相关 0.14）是同一件事，不是第二条独立证据。"
+    where: "§7 Predictive looks"
+    product: [equity]
+    driver: [flows]
+    who_pays: "赢家刚输给输家之后仍照着过去一年的排名买赢家的人"
+    when: always
+    evidence: training_only
+    use: condition
+  - zh: "赢家输给输家的月份并不只是大盘拐弯：大盘过去一年上涨之后，价差和大盘当月涨跌几乎无关（解释 1%）；大盘过去一年下跌之后，赢家偏防御（对大盘的敏感度 0.82，输家 1.02），大盘一反弹价差就亏（解释 23%）。"
+    where: "§3 Standard panels"
+    product: [equity]
+    driver: [business_cycle]
+    who_pays: "大盘下跌一年之后还持有强弱价差、赶上反弹的人"
+    when: after_stress
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "股票 ETF 的赢家减输家最差的几个月多在大跌之后的反弹和急轮动：2009 年 4 月 −10.9%、2020 年 11 月 −9.7%、2008 年 12 月 −9.1%。296 个月平均每月只有 +0.21%，和零分不开。"
+    where: "§3 Standard panels"
+    product: [equity]
+    driver: [business_cycle]
+    who_pays: "把强弱价差当成稳定收益、在反弹前加仓的人"
+    when: after_stress
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "赢家刚输过的月份里，资金并没有离开赢家：赢家组每只基金的成交额都比自己过去一年高约 21%（组内中位数），和赢家刚赢过的月份一样。"
+    where: "§3 Standard panels"
+    product: [equity]
+    driver: [flows]
+    who_pays: "用成交额判断追强资金是否已经退场的人"
+    when: always
+    evidence: also_2022_2025
+    use: none

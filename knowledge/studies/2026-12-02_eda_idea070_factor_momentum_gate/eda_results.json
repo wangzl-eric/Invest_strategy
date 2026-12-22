@@ -1,0 +1,167 @@
+[
+  {
+    "check": "winners_volume_eases_when_off",
+    "link": "who",
+    "implication": "Flows into winners ease after a losing spread month (dollar volume ratio lower when off)",
+    "refuted_if": "not lower when off",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "inside": 0.40529442680267513,
+      "outside": 0.47260228567041757,
+      "diff": -0.06730785886774285,
+      "t": -0.15995409080371256,
+      "months_inside": 131,
+      "months_outside": 153
+    },
+    "note": "-6.7% when off (t -0.2)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "off_months_follow_market_turns",
+    "link": "pressure",
+    "implication": "Losing spread months cluster at turns of the market (share higher by 10 points or more)",
+    "refuted_if": "share not higher when off",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "inside": 0.47058823529411764,
+      "outside": 0.35,
+      "diff": 0.1205882352941175,
+      "t": 2.105786703353229,
+      "months_inside": 136,
+      "months_outside": 160
+    },
+    "note": "a turn in 47% of off months against 35% of on months",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "gate_is_its_own_state",
+    "link": "trace",
+    "implication": "The gate is neither the bear state nor a coin flip (phi below 0.3, mean off run 1.5 or more)",
+    "refuted_if": "phi 0.6 or more",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "phi": 0.08270736133522352,
+      "mean_off_run": 2.193548387096774,
+      "longest_off_run": 9,
+      "off_share": 0.4594594594594595,
+      "months": 296
+    },
+    "note": "phi +0.08, mean off run 2.2 months",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_y_ic_gate_off",
+    "link": "returns",
+    "implication": "The 12-1 rank points the wrong way after a losing spread month (P7-1, training only)",
+    "refuted_if": "mean rank IC at or above the on-state IC",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ic_mean": -0.02682751668645773,
+      "t": -0.8634086609289418,
+      "n": 116,
+      "nw_lag": 1,
+      "p_value": 0.8060435903958472,
+      "bh_adjusted_p": 0.991206570711393,
+      "n_family_specs": 9,
+      "research_clock": "2021-12-31",
+      "ledger_id": 106
+    },
+    "note": "rank IC -0.0268 (t -0.86) when off",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_y_ic_gate_on",
+    "link": "returns",
+    "implication": "The 12-1 rank works after a winning spread month (P7-2, above 0.024, training only)",
+    "refuted_if": "mean rank IC <= 0",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ic_mean": 0.07507524634890533,
+      "t": 2.9959364843611693,
+      "n": 134,
+      "nw_lag": 1,
+      "p_value": 0.0013680170834366376,
+      "bh_adjusted_p": 0.013680170834366377,
+      "n_family_specs": 10,
+      "research_clock": "2021-12-31",
+      "ledger_id": 107
+    },
+    "note": "rank IC +0.0751 (t 3.00) when on",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "gate_flips_more_in_high_vol",
+    "link": "failure:high_vol",
+    "implication": "In choppy markets the sign flips at random (changes per month higher inside by 0.1 or more)",
+    "refuted_if": "not more changes inside",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "inside": 0.4642857142857143,
+      "outside": 0.4100418410041841,
+      "diff": 0.05424387328153034,
+      "t": 0.7705159106087867,
+      "months_inside": 56,
+      "months_outside": 239
+    },
+    "note": "0.46 changes a month inside, 0.41 outside",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "off_in_the_bear_rebound",
+    "link": "failure:equity_bear",
+    "implication": "After a bear market the rebound keeps the gate off (off share higher inside by 10 points or more)",
+    "refuted_if": "not higher inside",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "inside": 0.46153846153846156,
+      "outside": 0.45925925925925926,
+      "diff": 0.002279202279202308,
+      "t": 0.02413435035502659,
+      "months_inside": 26,
+      "months_outside": 270
+    },
+    "note": "off 46% inside, 46% outside",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "gate_flips_more_after_2021",
+    "link": "failure:post_2021",
+    "implication": "The state is noisier since publication (changes per month higher by 0.05 or more)",
+    "refuted_if": "not more after",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "inside": 0.42105263157894735,
+      "outside": 0.42016806722689076,
+      "diff": 0.0008845643520566937,
+      "t": 0.012287588895819393,
+      "months_inside": 57,
+      "months_outside": 238
+    },
+    "note": "0.42 changes a month after, 0.42 before",
+    "error": null,
+    "seconds": 0.0
+  }
+]
