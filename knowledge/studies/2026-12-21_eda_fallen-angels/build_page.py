@@ -1,4 +1,10 @@
-"""IDEA-110 EDA owner page (G225): fallen_angels.html, Chinese, the card's one report (DX173).
+"""SUPERSEDED 2026-12-22 (G245): kept as the record of how the card's sections were built; do not run.
+
+Its page, fallen_angels.html, became 2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html, and its sections sit word for word in
+section 7 there, carried over by build_exploration_page.py. Running this file would write a second page into the folder
+(one report per card, DX173), so main() refuses.
+
+IDEA-110 EDA owner page (G225): fallen_angels.html, Chinese, the card's one report (DX173).
 
 Reads the saved results only: results/monthly.csv, results/fits.json, eda_results.json, p7_looks.json; the one
 daily read is the growth figure (book_chart), from 2018-01 so that no daily return of ANGL before 2015 or FALN before
@@ -260,6 +266,9 @@ def growth_fragment():
 
 
 def main():
+    raise SystemExit(
+        "superseded 2026-12-22 (G245): run build_exploration_page.py; section 7 of its page holds these sections"
+    )
     st = _load("idea110_state", HERE / "state.py")
     m, fits = st.read()
     res = {r["check"]: r for r in json.loads((HERE / "eda_results.json").read_text())}

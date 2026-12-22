@@ -145,6 +145,28 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     "BACTSAMFRBDAL": 32,  # Dallas Fed: last Monday of the reference month, Tuesday after a holiday (its calendar;
     "BACTUAMFRBDAL": 32,  # ALFRED dates run one release late in 8 months, G207) [27]
     "DGORDER": 82,  # durable goods orders, the 2018-19 shutdown included [55]
+    # 2026-12-22, G245 (exploration report on credit and the business cycle). Measured as G209 does: the largest delay
+    # since 2010 between the reference date and ALFRED's first publication day, outside the three federal shutdowns
+    # (fetch of every release, 2026-12-22; 203 months each). Moody's Aaa and Baa: 49 (2017-05 and 2017-02), outside one
+    # batch of 2017-03-22 that published 2016-10 to 2017-01 at once, 80 to 172 days late (cause not stated by FRED;
+    # covering it would hold every month back five months, so it stays uncovered, like a shutdown); median 32,
+    # 1996-2009 at most 38. The H.15 10-year and the effective funds rate: 44 (2015-08); median 31, 1996-2009 at most 38.
+    "BAA": 49,
+    "AAA": 49,
+    "GS10": 44,
+    "FEDFUNDS": 44,
+    # Senior Loan Officer Survey, net share of banks tightening C&I standards to large and middle-market firms,
+    # quarterly, dated the quarter's first day. ALFRED from 2010: at most 46 (2010-07). Before, the Fed's archive
+    # (federalreserve.gov/boarddocs/snloansurvey, read 2026-12-22): 1997-2002 surveys ran in Jan, May, Aug and Nov and
+    # came out as late as 2000-08-25 and 1998-05-26, 55 days after the quarter's first day; FRED's 1998-10-01 value
+    # (36.4) is the November survey, not the special one of September. 1990-1996 is not in that archive: unmeasured,
+    # the same schedule assumed.
+    "DRTSCILM": 55,
+    # NBER recession indicator (1 from the month after a peak through the trough). A month's value is known only once
+    # the committee announces the turning point: the longest delay since 1980 is the March 1991 trough, announced
+    # 1992-12-22, 662 days after 1991-03-01; 700 with FRED's posting. Description only; pages read the announcement
+    # dates themselves (knowledge/shared/eda/nber_cycles.yaml).
+    "USREC": 700,
 }
 
 # Fallback lags by inferred reference-period spacing (calendar days).

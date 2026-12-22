@@ -27,7 +27,35 @@ inputs:
     frequency: [daily, weekly, monthly]
     check: signed-off
     note: "DTB3 and DGS10 daily, CPIAUCSL monthly, WALCL weekly, each read at its own frequency"
-report: fallen_angels.html
+  - name: "Exploration report (G245): credit ETFs and controls, daily total return, own first day on"
+    dataset: yfinance/bars/etf_us/1d
+    series: [ANGL, FALN, HYG, LQD, IEF, SPY]
+    read_from: 2002-07-01
+    frequency: [daily, monthly]
+    check: signed-off
+    note: "description only (distribution, tails, drawdowns, same-month regressions); ANGL daily from 2015 and FALN daily from 2018 (SL-010), monthly before"
+  - name: "Exploration report (G245): Moody's corporate yields, policy rate, NBER recession months (new 2026-12-22)"
+    dataset: fred/macro/global/native
+    series: [BAA, AAA, FEDFUNDS, USREC]
+    read_from: 1919-01-01
+    frequency: monthly
+    check: signed-off
+    note: "ingested 2026-12-22 with PIT lags; verified (6 of 6 files, no fail on these four; run 2 PASS after measured lags and the verifier fix, run 1 FAIL kept in the ledger); signed off PASS by the owner 2026-12-22; read on reference months for description"
+  - name: "Exploration report (G245): Treasury-based series outside RES-001"
+    dataset: fred/macro/global/native
+    series: [GS10, BAA10Y, T10Y2Y, DGS10]
+    read_from: 1993-01-01
+    frequency: [daily, monthly]
+    check: signed-off
+    note: "GS10 (new 2026-12-22) also read 1953-04..1969-12 for one line of figure 5.1; rows 1970-01..1992-12 of all four are dropped as they are read (exploration.py RES001_SERIES); T10Y2Y and DGS10 are reserved series of RES-001, GS10 and BAA10Y held out the same way"
+  - name: "Exploration report (G245): macro series for the cycle and inflation panels"
+    dataset: fred/macro/global/native
+    series: [CPIAUCSL, UNRATE, INDPRO, PAYEMS, VIXCLS, BAMLH0A0HYM2]
+    read_from: 1919-01-01
+    frequency: [daily, monthly]
+    check: signed-off
+    note: "INDPRO and PAYEMS used from 1954, CPI and unemployment from 1955, VIX from 1990, the ICE OAS only from its first day in the lake (2023-11-28), never spliced; latest vintages, reference months"
+report: 2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html
 ideas: [IDEA-110]
 verdict: "close (lead decision 2026-12-22, after G240): the excess beyond the controls sits after downgrade waves (training +5.1% a year, t 3.5, against +1.1% otherwise) but no free, live wave signal distinct from a spread or VIX threshold exists and no free one-rule yardstick to judge one; looks t 1.1-1.8 at the right lag; the EDA itself recommended narrow"
 next_step: "closed 2026-12-22; reopens only with a free live wave signal covering three or more waves that passes the G240 rules, or an owner decision to buy the ICE fallen-angel index history"

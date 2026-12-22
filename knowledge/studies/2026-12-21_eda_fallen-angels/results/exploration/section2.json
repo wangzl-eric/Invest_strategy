@@ -1,0 +1,172 @@
+{
+ "etf": [
+  {
+   "days": 3388,
+   "first": "2012-04-11",
+   "last": "2025-09-30",
+   "missing_return_days": 1,
+   "ticker": "ANGL",
+   "zero_return_days": 155,
+   "zero_volume_days": 30,
+   "zero_volume_last": "2014-10-07"
+  },
+  {
+   "days": 2333,
+   "first": "2016-06-21",
+   "last": "2025-09-30",
+   "missing_return_days": 1,
+   "ticker": "FALN",
+   "zero_return_days": 119,
+   "zero_volume_days": 36,
+   "zero_volume_last": "2017-05-19"
+  },
+  {
+   "days": 4649,
+   "first": "2007-04-11",
+   "last": "2025-09-30",
+   "missing_return_days": 1,
+   "ticker": "HYG",
+   "zero_return_days": 67,
+   "zero_volume_days": 0,
+   "zero_volume_last": null
+  },
+  {
+   "days": 5831,
+   "first": "2002-07-30",
+   "last": "2025-09-30",
+   "missing_return_days": 1,
+   "ticker": "LQD",
+   "zero_return_days": 65,
+   "zero_volume_days": 0,
+   "zero_volume_last": null
+  },
+  {
+   "days": 5831,
+   "first": "2002-07-30",
+   "last": "2025-09-30",
+   "missing_return_days": 1,
+   "ticker": "IEF",
+   "zero_return_days": 53,
+   "zero_volume_days": 0,
+   "zero_volume_last": null
+  },
+  {
+   "days": 5851,
+   "first": "2002-07-01",
+   "last": "2025-09-30",
+   "missing_return_days": 0,
+   "ticker": "SPY",
+   "zero_return_days": 21,
+   "zero_volume_days": 0,
+   "zero_volume_last": null
+  }
+ ],
+ "fred": [
+  {
+   "first": "1919-01-01",
+   "last": "2025-09-01",
+   "longest_gap_days": 31.0,
+   "n": 1281,
+   "series": "BAA"
+  },
+  {
+   "first": "1919-01-01",
+   "last": "2025-09-01",
+   "longest_gap_days": 31.0,
+   "n": 1281,
+   "series": "AAA"
+  },
+  {
+   "first": "1986-01-02",
+   "last": "2025-09-30",
+   "longest_gap_days": 5.0,
+   "n": 9938,
+   "series": "BAA10Y"
+  },
+  {
+   "first": "1953-04-01",
+   "last": "2025-09-01",
+   "longest_gap_days": 31.0,
+   "n": 870,
+   "series": "GS10"
+  },
+  {
+   "first": "1954-07-01",
+   "last": "2025-09-01",
+   "longest_gap_days": 31.0,
+   "n": 855,
+   "series": "FEDFUNDS"
+  },
+  {
+   "first": "1854-12-01",
+   "last": "2025-09-01",
+   "longest_gap_days": 31.0,
+   "n": 2050,
+   "series": "USREC"
+  },
+  {
+   "first": "1947-01-01",
+   "last": "2025-09-01",
+   "longest_gap_days": 31.0,
+   "n": 945,
+   "series": "CPIAUCSL"
+  },
+  {
+   "first": "1948-01-01",
+   "last": "2025-09-01",
+   "longest_gap_days": 31.0,
+   "n": 933,
+   "series": "UNRATE"
+  },
+  {
+   "first": "1919-01-01",
+   "last": "2025-09-01",
+   "longest_gap_days": 31.0,
+   "n": 1281,
+   "series": "INDPRO"
+  },
+  {
+   "first": "1939-01-01",
+   "last": "2025-09-01",
+   "longest_gap_days": 31.0,
+   "n": 1041,
+   "series": "PAYEMS"
+  },
+  {
+   "first": "1954-07-01",
+   "last": "2025-09-30",
+   "longest_gap_days": 1.0,
+   "n": 26025,
+   "series": "DFF"
+  },
+  {
+   "first": "1976-06-01",
+   "last": "2025-09-30",
+   "longest_gap_days": 5.0,
+   "n": 12330,
+   "series": "T10Y2Y"
+  },
+  {
+   "first": "1990-01-02",
+   "last": "2025-09-30",
+   "longest_gap_days": 7.0,
+   "n": 9027,
+   "series": "VIXCLS"
+  },
+  {
+   "first": "1990-04-01",
+   "last": "2025-07-01",
+   "longest_gap_days": 92.0,
+   "n": 142,
+   "series": "DRTSCILM"
+  },
+  {
+   "first": "2023-11-28",
+   "last": "2025-09-30",
+   "longest_gap_days": 4.0,
+   "n": 482,
+   "series": "BAMLH0A0HYM2"
+  }
+ ],
+ "usrec_vs_nber_mismatch_months": []
+}
