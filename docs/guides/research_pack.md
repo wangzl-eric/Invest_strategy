@@ -45,8 +45,10 @@ preparation, and the browser's Report tab swaps each one for its interactive twi
   and one page per test with three tabs — **Report**, **Intermediate stages** (every stage from
   `01_data` to `06_verdict`: shape, dates, a preview chart, the last rows; JSON stages expand) and
   **Replay notebook** (the executed copy). **▶ Open the notebook in JupyterLab** opens the test's
-  notebook live in `make lab` (the first visit asks for the token it prints); files the report links
-  to (spec, pre-registration) open there too. Set `RESEARCH_LAB_URL` if JupyterLab runs elsewhere.
+  notebook live in the always-on JupyterLab, logged in, through the home page's server (G256,
+  [guide](research_home_page.md)); files the report links to (spec, pre-registration) open there too. That JupyterLab
+  works on a copy that follows main; to edit the report itself use `make lab` in the repository. Set `RESEARCH_LAB_URL`
+  (an address that a repo path can follow) to use another JupyterLab.
 
 ## The stages
 

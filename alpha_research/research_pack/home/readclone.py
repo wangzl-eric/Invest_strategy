@@ -24,7 +24,6 @@ from pathlib import Path
 from typing import Any, Iterator, List, Optional
 
 DEFAULT = Path.home() / "PA Investment" / "Invest_strategy_read"
-LAB = "http://localhost:8888"
 MINE = "我的改动"  # in the name of every copy kept of the owner's version
 
 
