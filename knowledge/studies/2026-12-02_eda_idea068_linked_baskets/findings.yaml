@@ -1,0 +1,43 @@
+study: 2026-12-02_eda_idea068_linked_baskets
+card: IDEA-068
+findings:
+  - zh: "一只 ETF 和跟它走得最像的五只，消息当天就一起反映完了：美国基金 1 天的相关是 0.888，21 天是 0.885；国家基金两个都是 0.834。2001–2025 年平均看不到要一周才传到的滞后。"
+    where: "§9 Why, in the data"
+    product: [equity]
+    driver: [flows]
+    who_pays: "只盯着自己那只基金的持有人：数据里看不到这群人付钱"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "滞后只在基金很冷清的时候有：2001–2007 年成交最少的三分之一基金，5 天相关比 1 天高 0.062（国家基金典型每天只成交 250 万美元）；2008 年以后在 −0.003 到 0.005 之间。收盘价里的“慢”多半是旧成交价。"
+    where: "§3 Standard panels"
+    product: [equity]
+    driver: [flows]
+    who_pays: "按冷门基金收盘价算账的人：那个价未必买得到"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "美国行业 ETF 的“最相关的几只”大多就是大盘基金（行业基金的连接有 65% 指向风格和规模基金，RSP、SPY、IWD、IJH 是最大的枢纽），所以用相关挑出来的关联信号，对美国基金大多是在说它比大盘强还是弱。"
+    where: "§3 Standard panels"
+    product: [equity]
+    driver: [other]
+    who_pays: "以为自己买到了行业间传导、实际买的是相对大盘强弱的人"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "股市大跌的日子里这 77 只股票 ETF 对 SPY 的敏感度高于大涨的日子：美国行业主题 1.17 对 0.83，国家基金 1.22 对 1.03，美国风格 1.06 对 0.83。"
+    where: "§3 Standard panels"
+    product: [equity]
+    driver: [volatility]
+    who_pays: "以为换到行业或国家基金就分散了大跌风险的持有人"
+    when: during_stress
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "恐慌时基金和它的关联篮子差距会拉大（各基金差距的中间一半，平时约 3%，2020 年 3 月 8.2%），但那不是消息迟到：到 2008-09、2009-03、2020-03 为止的一年里，5 天相关反而比 1 天低 0.012 到 0.024。"
+    where: "§3 Standard panels"
+    product: [equity]
+    driver: [volatility]
+    who_pays: "在恐慌里把差距当成便宜、去买落后那只的人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning

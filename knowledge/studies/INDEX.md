@@ -85,7 +85,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [US single-stock cross-section: scoping](2026-12-03_us_stocks_scoping/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_us_stocks_scoping/report.md) | — |
 | [EDA: carry across futures classes (39 CME roots)](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_cross_asset_carry/eda.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
-| [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea068_linked_baskets/eda_plan.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
+| [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea068_linked_baskets/eda.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
 | [EDA: IDEA-069, calendar seasons repeat across baskets](2026-12-02_eda_idea069_calendar_seasonality/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea069_calendar_seasonality/eda_plan.md) | [IDEA-069](../reports/IDEAS.md#idea-069) |
 | [EDA: IDEA-070, basket momentum pauses after a losing month](2026-12-02_eda_idea070_factor_momentum_gate/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea070_factor_momentum_gate/eda_plan.md) | [IDEA-070](../reports/IDEAS.md#idea-070) |
 | [EDA: TIPS liquidity premium reverts](2026-12-01_eda_idea063_tips_liquidity/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea063_tips_liquidity/eda.md) | [IDEA-063](../reports/IDEAS.md#idea-063) |
@@ -1227,16 +1227,17 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-068, linked baskets lead the laggard
 
-`2026-12-02_eda_idea068_linked_baskets` · active · data to 2025-09-30
+`2026-12-02_eda_idea068_linked_baskets` · complete · data to 2025-09-30
 
 - **Question**: In the theme pool's equity ETFs, does a basket absorb the news that shows first in its most correlated baskets with a delay, so that the linked set's last month (net of the basket's own month) ranks next month's returns, link by link of the IDEA-068 chain?
-- **Verdict**: —
-- **Next step**: research lead decides whether the EDA runs (G15): power beyond the momentum_12_1 baseline depends on how the screen's baseline rule is read
+- **Verdict**: closed (lead, 2026-12-22): no delay to trade on since 2008. The 5-session correlation of a fund with its linked set is 0.009 above the daily one (line 0.02), 0.002 in US funds; the gap was there in thin country funds 2001-2007. Rank IC +0.022 (t 1.66) does not follow the delay: 0.025 in 2001-2007, 0.045 in 2008-2012, 0.007 in 2013-2021
+- **Next step**: none; links that are economic (who sells to whom, who trades with whom) would be a new card and need data the lake does not hold
 
 | Input | From | Check |
 |---|---|---|
-| ETF bars (as-traded close, volume, daily total return) of the 77 equity ETFs of the theme pool, SPY among them | lake etf_bars (yfinance, theme_pool group; owner sign-off WARN 2026-11-16) | unverified |
+| ETF bars (as-traded close, volume, daily total return) of the 77 equity ETFs of the theme pool, SPY among them; lake etf_bars, theme_pool group, owner sign-off WARN 2026-11-16 | lake `yfinance/bars/etf_us/1d` | signed-off |
 | regime states vol_spike, high_vol, low_vol, equity_bear, post_2021 | alpha_research/signals/regimes.py | unverified |
+| FRED CPIAUCSL and DGS10 (point in time, from 2000) and the NBER recession months, for the page's same-time splits | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: IDEA-069, calendar seasons repeat across baskets
 

@@ -1284,16 +1284,14 @@ def test_a_failed_run_without_a_screen_line_names_the_ledger_as_its_source():
     assert rebuilt(with_line, ledger=[run])["208"].reason_from == "卡片的筛选记录"
 
 
-def test_the_real_marks_are_the_six_cards_and_068_with_a_reason_each():
+def test_the_real_marks_are_the_six_cards_with_a_reason_each():
     text = (Path(state.PACKAGE_ROOT) / state.CARD_REASONS_ZH).read_text(
         encoding="utf-8"
     )
     assert charter.reason_problems(text) == []
     data = yaml.safe_load(text)
     marked = {k for k, v in data.items() if v.get("rule")}
-    assert marked == {
-        f"IDEA-{n}" for n in ("065", "066", "068", "076", "084", "087", "088")
-    }
+    assert marked == {f"IDEA-{n}" for n in ("065", "066", "076", "084", "087", "088")}
     assert all(data[k]["rule"] == "mentions" and data[k]["why"].strip() for k in marked)
 
 
