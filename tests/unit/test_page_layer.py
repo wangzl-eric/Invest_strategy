@@ -209,6 +209,18 @@ def test_a_report_in_a_folder_below_gets_the_band_and_the_way_to_its_card(app):
     assert "2026-12-23 做的" in page
 
 
+def test_a_page_left_out_of_git_opens_from_the_committed_page_that_links_to_it(app):
+    beside = "2026-12-23_IDEA-301_测试货币_最差三段/one.html"  # only in the reports folder
+    study = BACKTEST.rsplit("/", 1)[0]
+    _, page = get(app, "/repo/" + quoted(f"{study}/{beside}"))
+    assert 'data-kind="event"' in page and 'href="/topic/IDEA-301"' in page
+    raw = app.get("/repo/" + quoted(f"{study}/{beside}") + "?raw=1")[2]
+    assert raw == (app.reports / beside).read_bytes()
+    folder = beside.split("/")[0]
+    for gone in (f"{folder}/two.html", "一页老名字.html", f"../{beside}"):
+        assert app.get("/repo/" + quoted(f"{study}/{gone}"))[0] == 404
+
+
 def test_a_card_page_has_a_door_to_the_other_page_only(app):
     _, page = get(app, "/repo/" + quoted(EXPLORE))
     assert 'data-kind="explore"' in page

@@ -209,7 +209,15 @@ class App:
                 rel = new
                 blob = self.home.src.read([f"{sha}:{rel}"]).get(f"{sha}:{rel}")
         if blob is None:
-            return self._none()
+            # a page left out of git for its size (an episode page) lies in the owner's reports folder, in the folder
+            # the committed page links to: the link opens from the card's page too (G274)
+            beside = "/".join(rel.split("/")[-2:])
+            status, kind, body = self._file(self.reports, beside)
+            if status != 200 or not rel.endswith(".html"):
+                return self._none()
+            if not raw:
+                body = self._dressed(body, beside, "reports")
+            return status, kind, body
         if text and not rel.endswith(".json"):
             kind, body = outputs.serve(rel, blob, raw)
             if rel.endswith(".ipynb") and not raw:

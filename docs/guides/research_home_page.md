@@ -38,7 +38,7 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/topic/IDEA-105` | one card's thread: its exploration and backtest pages, then every record about it, newest first |
 | `/topic/IDEA-105/family` | the threads of all cards it grew from, or that grew from it, merged |
 | `/research_browser/index.html` | the research browser, at its old address |
-| `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below) |
+| `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below); a page left out of git for its size (an episode page) comes from the folder of the same name in the reports folder, so a committed page links to it with a relative link (G274) |
 | `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`), sub-folders too, with the band |
 
 ## The band on a saved page (G272, DX183)
