@@ -6,6 +6,8 @@ status: complete
 kind: eda
 card: IDEA-063
 data_cutoff: 2025-09-30
+# 2026-12-22 (G268): DFII10 and EXPINF10YR were signed off on 2026-12-01 (data ledger, WARN, no FAIL);
+# the words 'sign-off pending' below are as written that morning.
 inputs:
   - name: FRED T10YIE, DGS10, VIXCLS (daily, point-in-time)
     source: lake fred/macro/global/native

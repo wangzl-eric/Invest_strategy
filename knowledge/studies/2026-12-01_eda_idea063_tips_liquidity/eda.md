@@ -7,6 +7,9 @@
 *`DFII10` and `EXPINF10YR` await their sign-off (ingested 2026-11-30, verification WARN, no FAIL):
 every number below that uses them is **provisional**.*
 
+*2026-12-22 (G268): the two series were signed off on 2026-12-01 (data ledger: WARN, no FAIL, research lead under DX44),
+so the numbers are no longer provisional. The text above is left as written.*
+
 **In one line.** The liquidity discount on TIPS is real but rare: in 20 years the breakeven fell
 because TIPS were being sold in exactly two episodes (2008-09 and March 2020). Every other cheap
 month was the nominal yield falling, and half of all cheap months sit in the 2014-16 oil slide in
@@ -145,6 +148,9 @@ None: this EDA does not lead to a spec. If the card is ever reopened, the eviden
 
 ## 6. Prior and power
 
+*2026-12-22 (G268): superseded by DX165. The computed chance of a pass and the 20% line are abolished; what follows is
+the record of 2026-12-01 and no longer a reason for anything.*
+
 The card's prior counted about six independent episodes and an expected $t$ of about 1.2. The EDA
 cuts the count to **two** episodes in which the mechanism was at work (2008-09, 2020), with the
 payoff concentrated in 2008. No test on two events can clear a family bar near $t$ 2.5 in
@@ -167,3 +173,7 @@ exists only in rare squeezes (two in 20 years), and the card's signal, a low bre
 marks falling nominal yields. What would reopen it: TIPS trading volume or dealer positions (New
 York Fed primary-dealer statistics, still not in the lake) to date forced selling directly, and a
 way to hold a squeeze-only trade as a small risk sleeve rather than an alpha test.
+
+## 8. Conclusion (2026-12-22, G268)
+
+Lead decision: pending
