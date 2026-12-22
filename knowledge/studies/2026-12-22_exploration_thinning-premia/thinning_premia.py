@@ -543,6 +543,42 @@ def second_method(fac: pd.DataFrame) -> dict:
     return res
 
 
+def combine(p1: dict, p3: dict, p4: dict, p5: dict, sm: dict) -> dict:
+    """The numbers the page and its checker use, flat keys without dots."""
+    out = dict(
+        made=str(pd.Timestamp.today().date()),
+        unit_check=p1["unit_check_mkt_rf_2020_03"],
+        lose5=p1["lose_chance_sharpe_0_4_five_years"],
+    )
+    out["premia"] = {r["premium"]: r for r in p1["table"]}
+    out["gap"] = {str(i): e for i, e in enumerate(p3["assets"]["vol_gap_points"])}
+    out["spy"] = {str(i): e for i, e in enumerate(p3["assets"]["SPY_excess"])}
+    out["ief"] = {str(i): e for i, e in enumerate(p3["assets"]["IEF_excess"])}
+    out["modules"] = {
+        k: {str(i): e for i, e in enumerate(v)}
+        for k, v in p3["assets"]["modules"].items()
+    }
+    q = p3["quantity_by_year"]
+    out["qty"] = dict(
+        vix_oi_2006=q["VIX futures"]["open_interest_contracts"]["2006"],
+        vix_oi_2018=q["VIX futures"]["open_interest_contracts"]["2018"],
+        vix_oi_2025=q["VIX futures"]["open_interest_contracts"]["2025"],
+        vix_levshort_2006=q["VIX futures"]["lev_short_pct_oi"]["2006"],
+        vix_levshort_2025=q["VIX futures"]["lev_short_pct_oi"]["2025"],
+        tn_amlong_2006=q["10-year note futures"]["am_long_pct_oi"]["2006"],
+        tn_amlong_2025=q["10-year note futures"]["am_long_pct_oi"]["2025"],
+        tn_levshort_2006=q["10-year note futures"]["lev_short_pct_oi"]["2006"],
+        tn_levshort_2025=q["10-year note futures"]["lev_short_pct_oi"]["2025"],
+    )
+    out["corr"] = {
+        k: dict(months=v["months"], mean_pairwise=v["mean_pairwise"])
+        for k, v in p4.items()
+    }
+    out["books"] = p5
+    out["second"] = sm
+    return out
+
+
 def main():
     DATA.mkdir(exist_ok=True)
     fac = factors()
@@ -558,6 +594,7 @@ def main():
         lose_chance_sharpe_0_4_five_years=lose_chance(0.4),
     )
     (DATA / "panel1.json").write_text(json.dumps(res, indent=1, default=float))
+    res_p1 = res
     fac.to_csv(DATA / "factors_monthly.csv")
     roll.to_csv(DATA / "rolling_5y.csv")
     print(f"unit check Mkt-RF 2020-03: {unit}")
@@ -610,6 +647,11 @@ def main():
         )
     sm = second_method(fac)
     (DATA / "second_method.json").write_text(json.dumps(sm, indent=1, default=float))
+    (DATA / "results.json").write_text(
+        json.dumps(
+            combine(res_p1, p3, corr_panel(fac, gap), p5, sm), indent=1, default=float
+        )
+    )
     print("second method agrees:", {k: round(v["slope"], 3) for k, v in sm.items()})
     p4 = corr_panel(fac, gap)
     (DATA / "panel4.json").write_text(json.dumps(p4, indent=1, default=float))
