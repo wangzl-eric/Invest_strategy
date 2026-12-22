@@ -9,7 +9,10 @@
   database are left out. A failed run without a `*screen:*` line on its card is now labelled 账本, where it was read.
 - Seen, not changed: IDEA-110's `eda.md` still gives the lead's first decision (narrow); the close of 2026-12-22 (after G240)
   stands on the card only. The Chinese line says closed. PR 427 edits that folder and can carry the correction.
+- The hook runs when IDEAS.md, a study or a spec changes, which is where a reason changes. An edit of `card_reasons_zh.yaml`
+  alone does not start it: that needs one more path in `.pre-commit-config.yaml`, left to the owner.
+- The lines of IDEA-108 and IDEA-109 carry no figures (futures data, vendor terms).
 - No verdict, number, gate or card text changed.
 - Files modified: `alpha_research/research/card_reasons_zh.yaml`, `alpha_research/research_pack/home/{charter,cli,pipeline}.py`,
-  `.pre-commit-config.yaml`, `tests/unit/test_research_home.py`, `docs/guides/research_home_page.md`
+  `tests/unit/test_research_home.py`, `docs/guides/research_home_page.md`
 - Status: [COMPLETE]

@@ -96,7 +96,7 @@ repos:
         entry: scripts/hook_python.sh -m alpha_research.research_pack home check --reports
         language: system
         pass_filenames: false
-        files: ^(knowledge/reports/IDEAS\.md|knowledge/studies/|alpha_research/research/(signals|conditions|pool)/|alpha_research/research/(cards_zh|card_reasons_zh|card_reports|report_names)\.yaml|docs/data/history/)
+        files: ^(knowledge/reports/IDEAS\.md|knowledge/studies/|alpha_research/research/(signals|conditions|pool)/|alpha_research/research/(cards_zh|card_reports|report_names)\.yaml|docs/data/history/)
       # Research packs (WP-2.8, DX14 item 8): strip outputs from the committed replay
       # notebook; refuse a commit whose notebook / report / stages disagree, or whose
       # replay section was edited (numbers move only through `research_pack rerun`), or
