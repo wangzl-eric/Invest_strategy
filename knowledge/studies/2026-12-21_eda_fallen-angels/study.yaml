@@ -1,0 +1,33 @@
+id: 2026-12-21_eda_fallen-angels
+date: 2026-12-21
+title: "EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve"
+question: "Does the IDEA-110 mechanism hold up in the data, link by link: is the fallen-angel funds' excess over HYG, after the BB tilt and duration, concentrated in the two years after a downgrade wave?"
+status: complete
+kind: eda
+card: IDEA-110
+data_cutoff: 2025-09-30
+inputs:
+  - name: "Fallen-angel, BB and short-maturity credit ETFs, daily total return (new in G225; SHYG, VCSH, IGSB ingested for G226 and not read here)"
+    dataset: yfinance/bars/etf_us/1d
+    series: [ANGL, FALN, HYBB]
+    read_from: 2012-04-10
+    frequency: monthly
+    check: signed-off
+    note: "signed off WARN 2026-12-22 (owner, relayed by the lead) for the six credit-ladder ETFs; read as monthly returns only (the sign-off's limit for ANGL before 2015 and FALN before 2018, kept for all months here); daily volume read for the cost and liquidity row only, 2024-10 to 2025-09"
+  - name: "Controls and the base book's credit sleeve, daily total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [HYG, LQD, IEF, EMB, SPY]
+    read_from: 2012-04-01
+    frequency: daily
+    check: signed-off
+  - name: "FRED cash and regime-proxy inputs (point in time)"
+    dataset: fred/macro/global/native
+    series: [DTB3, DGS10, CPIAUCSL, WALCL]
+    read_from: 2011-01-01
+    frequency: [daily, weekly, monthly]
+    check: signed-off
+    note: "DTB3 and DGS10 daily, CPIAUCSL monthly, WALCL weekly, each read at its own frequency"
+report: fallen_angels.html
+ideas: [IDEA-110]
+verdict: "narrow: beyond its controls ANGL earned +5.1% a year after downgrade waves (training, t 3.5) and about zero otherwise and after 2021; three looks positive, t 1.1-1.8 at the right Newey-West lag; no fall inside the dated waves (pressure, trace refuted); W2 leans on the Fed; a real-time wave signal, judged against published yearly fallen-angel volumes, is needed before any screen"
+next_step: "lead decision 2026-12-22: narrow; next, after the look-lag fix (G238), a plan for a free real-time downgrade-wave signal (ANGL month-end volume, HY-IG gap), checked without reading returns"

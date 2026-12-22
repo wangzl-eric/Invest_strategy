@@ -357,6 +357,11 @@ class Home:
                 for m in reg
                 if isinstance(m, dict) and m.get("run")
             }
+            curve_files = {
+                str(m["run"]): str(m["curve"])
+                for m in reg
+                if isinstance(m, dict) and m.get("run") and m.get("curve")
+            }
             names = {
                 str(m["id"]): str(m.get("name", ""))
                 for m in reg
@@ -369,6 +374,8 @@ class Home:
                 self._reader,
                 lambda p: self._text(repo, p),
                 models,
+                curve_files,
+                lambda p: self._blob(repo, p),
             )
             for c in found.values():
                 c.model_name, c.bench_name = names.get(c.model, ""), names.get(
@@ -384,6 +391,10 @@ class Home:
         if path in repo.files:
             return repo.files[path]
         return self.src.texts(repo.sha, [path]).get(path, "")
+
+    def _blob(self, repo: Repo, path: str) -> bytes:
+        """A committed file of main as bytes (a saved CSV.gz), or b''."""
+        return self.src.read([f"{repo.sha}:{path}"]).get(f"{repo.sha}:{path}", b"")
 
     def _sources(self, v: View, db_problem: str) -> List[Source]:
         fetched = self.src.last_fetch()

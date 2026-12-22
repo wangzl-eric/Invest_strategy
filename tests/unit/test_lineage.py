@@ -98,12 +98,36 @@ def test_the_repo_registry_and_cards_pass():
         ([model("M-1")], "id must look like"),
         ([model("M-001", first_seen="soon")], "not a date"),
         ([model("M-001", uncertain="")], "needs its reason"),
+        ([model("M-001", curve="x/daily.csv#a")], "needs the entry's run"),
+        ([model("M-001", run="late:G1", curve="no/such.csv#a")], "must be <path"),
+        ([model("M-001", run="late:G1", curve="data.txt#a")], "must be <path"),
+        ([model("M-001", run="late:G1", curve="daily.csv")], "must be <path"),
+        (
+            [model("M-001", run="late:G1", curve="daily.csv#zzz")],
+            "column 'zzz' is not in daily.csv",
+        ),
     ],
 )
 def test_registry_check_refuses(tmp_path, rows, says):
+    (tmp_path / "daily.csv").write_text("date,a,b\n2020-01-01,0.1,0.2\n")
+    (tmp_path / "data.txt").write_text("x")
     reg, ide = write(tmp_path, rows)
     problems = registry.check(reg, ide, root=tmp_path)
     assert any(says in p for p in problems), problems
+
+
+def test_a_curve_with_its_run_file_and_columns_passes(tmp_path):
+    import gzip
+
+    with gzip.open(tmp_path / "daily.csv.gz", "wt") as fh:
+        fh.write("date,60/40,cash\n2020-01-01,0.1,0.0\n")
+    for spec in (
+        "daily.csv.gz#60/40",
+        "daily.csv.gz#60/40-cash",
+        "daily.csv.gz#cash@2020-01-01:2020-12-31",
+    ):
+        reg, ide = write(tmp_path, [model("M-001", run="late:G1", curve=spec)])
+        assert registry.check(reg, ide, root=tmp_path) == [], spec
 
 
 def test_a_study_on_an_unmerged_branch_is_allowed(tmp_path):
