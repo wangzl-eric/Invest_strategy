@@ -289,11 +289,14 @@ def toc(items: List[Tuple[str, str]]) -> str:
 # --------------------------------------------------------------------------- the clickable sample
 
 ROUTER = """
-const PAGES=JSON.parse(document.getElementById('pages').textContent), CARDS=JSON.parse(document.getElementById('cards').textContent);
+const back=t=>t.split('<~/script').join('<'+'/script').split('<~!--').join('<'+'!--');
+const PAGES=Object.fromEntries([...document.querySelectorAll('script[data-page]')].map(s=>[s.dataset.page,back(s.textContent)]));
+const CARDS=JSON.parse(document.getElementById('cards').textContent);
 const stage=document.getElementById('stage'), still=matchMedia('(prefers-reduced-motion:reduce)');
 let toast=0;
 function put(name){
-  stage.setHTMLUnsafe(PAGES[name]);
+  if(stage.setHTMLUnsafe) stage.setHTMLUnsafe(PAGES[name]);
+  else { stage.innerHTML=PAGES[name]; stage.querySelectorAll('template[shadowrootmode]').forEach(t=>{t.parentNode.attachShadow({mode:'open'}).append(t.content);t.remove()}) }
   document.title={home:'研究主页',card:'IDEA-103 久期趋势买保险',explore:'数据探索 久期趋势买保险',backtest:'回测 久期趋势买保险'}[name];
   scrollTo(0,0);
   stage.querySelectorAll('script').forEach(s=>{const n=document.createElement('script');n.textContent=s.textContent;s.replaceWith(n)});
@@ -331,12 +334,21 @@ def prototype(style: str = "light") -> str:
         "home": home_page(), "card": card_page(), "explore": explore_page(dark), "backtest": backtest_page(),
     }  # fmt: skip
     cards = [[i, n] for i, n, *_ in RUNS] + [[CARD, "用久期趋势给长期债券熊市买保险"], ["IDEA-063", "通胀保值债"], ["IDEA-072", "类别内的动量"], ["IDEA-068", "关联的篮子"]]  # fmt: skip
-    js = lambda x: json.dumps(x, ensure_ascii=False).replace("</", "<\\/")  # noqa: E731
+    held = "".join(f'<script type="text/plain" data-page="{k}">{raw(v, "~")}</script>' for k, v in pages.items())  # fmt: skip
+    names = json.dumps(cards, ensure_ascii=False).replace("</", "<\\/")
     return (
         f'<!doctype html><html lang="zh-CN" data-look="{style}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>研究主页</title><style>{look.shell_css(style)}</style><script>{po.get_plotlyjs()}</script></head><body><div id=stage></div>"
-        f'<script type="application/json" id="pages">{js(pages)}</script><script type="application/json" id="cards">{js(cards)}</script><script>{ROUTER}</script></body></html>'
+        f'{held}<script type="application/json" id="cards">{names}</script><script>{ROUTER}</script></body></html>'
     )
+
+
+def raw(text: str, mark: str) -> str:
+    """A document that waits inside a script tag as plain text, so that the check of growth charts can read it.
+
+    Its own script ends and comments carry a mark until the browser takes it out again.
+    """
+    return text.replace("</script", f"<{mark}/script").replace("<!--", f"<{mark}!--")
 
 
 if __name__ == "__main__":  # python samples.py <file.html> [dark]

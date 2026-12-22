@@ -27,16 +27,17 @@ NAME = re.compile(
 BY_WORD = {k["zh"]: key for key, k in look.KINDS.items()}
 
 # Set on top of the page's own style. The prefix wins over plain element rules and leaves classes alone. Text size,
-# width and tables stay as the page has them, because its charts and tables were laid out for them.
+# width and tables stay as the page has them, because its charts and tables were laid out for them. No CSS variables here:
+# old pages have their own --ink and --soft, and one box turned dark when this layer set --soft for itself.
 HOUSE = """
-html.rp{color-scheme:light;-webkit-text-size-adjust:100%;%VARS%}
-html.rp body{font-family:%FONT%;color:var(--ink);-webkit-font-smoothing:antialiased}
+html.rp{color-scheme:light;-webkit-text-size-adjust:100%}
+html.rp body{font-family:%FONT%;color:%INK%;-webkit-font-smoothing:antialiased}
 html.rp body :is(h1,h2,h3,h4,p,li,td,th,summary,button,select,input,figcaption,dt,dd){font-family:inherit}
 html.rp body h1{font-size:28px;line-height:1.4;font-weight:700;letter-spacing:0}
 html.rp body h2{font-size:21px;line-height:1.45;font-weight:700;letter-spacing:0}
 html.rp body h3{font-size:17px;line-height:1.5;font-weight:700}
-html.rp body a:not([class]){color:var(--link)}
-html.rp body :focus-visible{outline:3px solid var(--link);outline-offset:2px}
+html.rp body a:not([class]){color:%LINK%}
+html.rp body :focus-visible{outline:3px solid %LINK%;outline-offset:2px}
 html.rp .rp-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 @media (max-width:760px){
  html.rp body{padding-left:max(18px,env(safe-area-inset-left));padding-right:14px}
@@ -100,7 +101,8 @@ def served(
     band = look.band(
         kind, card, card_name or (short if card else ""), day, others, missing
     )
-    css = HOUSE.replace("%VARS%", look.variables()).replace("%FONT%", look.FONT)
+    css = HOUSE.replace("%FONT%", look.FONT)
+    css = css.replace("%INK%", look.BASE["ink"]).replace("%LINK%", look.BASE["link"])
     title = f"<title>{html.escape(look.KINDS[kind]['zh'] + ' ' + short + (f'（{card}）' if card else ''))}</title>"
     head = f'<link rel="icon" href="{look.favicon(kind)}">'
     if not re.search(r"name=[\"']viewport", text, re.I):
