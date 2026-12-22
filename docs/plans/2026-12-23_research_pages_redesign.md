@@ -243,7 +243,8 @@ What could break, and what the check showed:
   `http://localhost:8765/reports/<name>` (the lead's tool, outside the repo). New pages carry the band in the file.
 - **Four pages are unfilled templates**: where a number should stand they print its field name, like `{{in1}}`, 23 to 164
   times on screen. They belong to IDEA-089, 093 (two) and 094, whose finished pages of 2026-12-14 stand beside them. The band would
-  make them look official. The lead decides whether they leave the folder; until then step 1 lists none of them.
+  make them look official. The lead decides whether they leave the folder. `page_kinds.yaml` still lists them; those four
+  lines go when the files do.
 - `?raw=1` still sends the file as it is.
 
 ## 8. The new pages
