@@ -225,16 +225,17 @@ BAND_CSS = """
 :host{display:block;font-family:%(font)s;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 .edge{position:fixed;left:0;top:0;bottom:0;width:8px;z-index:2147483000}
-.band{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,460px);grid-template-rows:auto auto auto;column-gap:18px;row-gap:2px;padding:12px 28px 14px 36px}
-.sign{grid-column:3;grid-row:1/-1;width:100%%;height:100%%;max-height:112px;align-self:center}
+.band{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,380px);grid-template-rows:auto auto;column-gap:18px;row-gap:3px;padding:10px 28px 11px 36px}
+.sign{grid-column:3;grid-row:1/-1;width:100%%;height:100%%;max-height:92px;align-self:center}
 p{margin:0}
 a{color:inherit}
 a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
-.way{grid-column:1/3;font-size:14px;line-height:1.5;display:flex;flex-wrap:wrap;gap:0 18px}
+.head{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:4px 30px;font-size:14px;line-height:1.5}
+.way{display:flex;flex-wrap:wrap;gap:0 18px}
 .way a{text-underline-offset:3px;text-decoration-thickness:1px}
 .kind{font-size:32px;line-height:1.3;font-weight:700;white-space:nowrap}
 .is{font-size:15px;line-height:1.6;align-self:end;padding-bottom:4px}
-.pair{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:14px;line-height:1.4;margin-top:4px}
+.pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;line-height:1.4}
 .door{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 4px;text-decoration:none;border:1px solid transparent}
 .door:hover{text-decoration:underline;text-underline-offset:3px}
 .door svg{flex:none}
@@ -242,7 +243,10 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 @media (max-width:760px){
  .edge{width:6px}
  .band{grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;column-gap:14px;padding:10px 14px 12px 20px}
+ .head{display:contents}
  .way,.pair,.is{grid-column:1/-1}
+ .way{grid-row:1}
+ .pair{grid-row:4;margin-top:5px}
  .kind{grid-row:2;font-size:28px}
  .sign{grid-column:2;grid-row:2;height:42px}
  .is{grid-row:3;font-size:14px;padding:0}
@@ -293,10 +297,11 @@ def band(
         f".band{{background:{k['bg']};color:{k['ink']}}}.edge{{background:{k['sign'] if not k['solid'] else k['bg']}}}</style>"
         '<div class="edge" aria-hidden="true"></div><header class="band">'
         f'<svg class="sign" viewBox="0 0 {W} {H}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">{sign(kind)}</svg>'
-        f'<nav class="way" aria-label="回去的路">{way}</nav>'
-        f'<p class="kind">{k["zh"]}</p><p class="is">{k["is_"]}；{k["isnt"]}。</p>'
+        f'<div class="head"><nav class="way" aria-label="回去的路">{way}</nav>'
         + (f'<nav class="pair" aria-label="这张卡的其他页">{pair}</nav>' if pair else "")
-        + "</header></template></rp-band>"
+        + "</div>"
+        f'<p class="kind">{k["zh"]}</p><p class="is">{k["is_"]}；{k["isnt"]}。</p>'
+        "</header></template></rp-band>"
     )
 
 
@@ -309,7 +314,7 @@ html[data-look=dark]{color-scheme:dark}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.75 %(font)s;-webkit-font-smoothing:antialiased;line-break:strict}
 button,input,select{font:inherit;color:inherit}
 .col{max-width:1144px;margin:0 auto;padding:0 28px 96px 36px}
-h1{font-size:28px;line-height:1.4;font-weight:700;margin:22px 0 10px;text-wrap:balance}
+h1{font-size:28px;line-height:1.4;font-weight:700;margin:16px 0 8px;text-wrap:balance}
 h2{font-size:21px;line-height:1.45;font-weight:700;margin:52px 0 10px;text-wrap:balance}
 h3{font-size:17px;line-height:1.5;font-weight:700;margin:26px 0 6px}
 p{margin:0 0 12px;max-width:44em}
@@ -318,16 +323,16 @@ a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
 .note{font-size:13px;line-height:1.7;color:var(--soft);max-width:60em}
 summary{cursor:pointer}
 /* the answer, its numbers, one chart */
-.answer{font-size:19px;line-height:1.7;font-weight:600;max-width:none;margin:0 0 16px}
+.answer{font-size:19px;line-height:1.65;font-weight:600;max-width:none;margin:0 0 12px}
 .first{display:grid;grid-template-columns:minmax(300px,348px) minmax(0,1fr);gap:0 40px;align-items:start}
 .nums{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--rule)}
 .nums li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:baseline;border-top:1px solid var(--rule);padding:11px 0;font-size:15px;line-height:1.6}
 .nums b{font:700 30px/1.1 %(figures)s;white-space:nowrap}
 /* a tested book is read against its comparison: one row each, the same measure above itself */
-.facts{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:0 48px;align-items:end;margin:0 0 26px}
+.facts{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:0 48px;align-items:end;margin:0 0 18px}
 .vs{border-collapse:collapse;width:100%%;border-bottom:1px solid var(--rule)}
 .vs th{font-size:15px;line-height:1.45;font-weight:400;color:var(--soft);text-align:right;padding:0 0 5px 10px}
-.vs td{border-top:1px solid var(--rule);padding:7px 0 5px 10px;text-align:right;font:700 28px/1.2 %(figures)s;white-space:nowrap}
+.vs td{border-top:1px solid var(--rule);padding:5px 0 3px 10px;text-align:right;font:700 28px/1.2 %(figures)s;white-space:nowrap}
 .vs td:first-child{text-align:left;padding-left:0;font:600 16px/1.5 %(font)s}
 .vs .ref td{color:var(--soft)}
 .how{font-size:14px;line-height:1.7;color:var(--soft);margin:12px 0 0}
@@ -351,14 +356,14 @@ figcaption{font-size:16px;line-height:1.55;font-weight:600;margin:0 0 2px}
 .col .bc-note{color:var(--soft)}
 .col .bc-table :is(th,td){border-color:var(--rule)}
 /* the lead's words: one box, its first paragraph always in sight on a desk */
-.lead{background:var(--wash);padding:11px 18px;margin:0 0 16px;font-size:15px;line-height:1.7}
+.lead{background:var(--wash);padding:9px 18px 10px;margin:0 0 14px;font-size:15px;line-height:1.65}
 .lead p{max-width:none}
-.lead>summary{list-style:none}
+.lead>summary{list-style:none;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0 14px;align-items:baseline}
 .lead>summary::-webkit-details-marker{display:none}
 .lead>summary::after{content:"展开全文";color:var(--link);text-decoration:underline;text-underline-offset:3px}
 .lead[open]>summary::after{content:"收起"}
-.lead>summary>b{margin-right:12px}
-.lead .peek{display:block;margin:2px 0}
+.lead .peek{grid-column:1/-1;grid-row:2}
+.lead>:not(summary){margin-top:12px}
 .fold{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:14px 0 -1px;padding:9px 0;font-size:15px}
 .fold>summary{color:var(--link)}
 .fold>:not(summary){margin-top:10px}
@@ -443,7 +448,7 @@ h2 span{font-size:14px;font-weight:400;color:var(--soft);margin-left:12px}
  .vs td{font-size:22px}
  .vs td:first-child{font-size:15px;white-space:normal}
  .facts .how{margin-top:12px}
- .lead{padding:10px 14px}
+ .lead{padding:9px 14px}
  .lead:not([open]) .peek{display:none}
  .read{grid-template-columns:minmax(0,1fr)}
  .read dd{margin-bottom:4px}

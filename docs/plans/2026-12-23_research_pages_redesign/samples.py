@@ -162,13 +162,13 @@ NEW: List[Tuple[str, str, str]] = [
     ("explore", "美债", "11:47"),
 ]
 RUNS: List[Tuple[str, str, str, bool, bool]] = [
-    ("IDEA-096", "把底仓拆成互相独立的模块", "回测做完，没有晋级", True, True),
-    ("IDEA-111", "一条信用周期规则：利差宽时多拿信用，有人被迫抛售时先换成国库券", "数据探索做完", True, False),
+    ("IDEA-096", "把底仓拆成互相独立的模块", "回测做完，未提升", True, True),
+    ("IDEA-111", "一条信用周期规则：利差宽时多拿信用，有人被迫抛售时先换成国库券，利差窄时换到短久期和 BB 级", "数据探索做完", True, False),
     ("IDEA-106", "问卷数据的动能落后于实际活动数据时，减一半股票和信用仓位", "数据探索做完", True, False),
     ("IDEA-104", "只在通胀状态下才买久期保险", "数据探索做完", True, False),
     ("IDEA-058", "负偏度在各类资产里都有报酬", "数据探索做完", True, False),
-    ("IDEA-067", "利率高的货币跑赢利率低的货币", "数据探索做完", True, False),
-    ("IDEA-069", "各只 ETF 的月份季节性，往后的年份会重复", "数据探索在做", True, False),
+    ("IDEA-067", "利率高的货币跑赢利率低的货币，赚的是市场恐慌时一起下跌的风险钱", "数据探索做完，页面只在这台电脑上", True, False),
+    ("IDEA-069", "各只 ETF 的月份季节性，往后的年份会重复", "数据探索在做", False, False),
 ]  # fmt: skip
 
 
@@ -184,15 +184,21 @@ def home_page() -> str:
     )
     runs = "".join(
         f'<tr><td><span class="id">{i}</span><a class="name" href="#" data-go="">{n}</a></td><td>{s}</td><td><div class="doors">'
-        + (door("explore", "数据探索") if x else "")
-        + (door("backtest", "回测") if b else '<span class="none">还没有回测</span>')
+        + (door("explore", "数据探索") if x else '<span class="none">还没有数据探索</span>')
+        + (
+            door("backtest", "回测")
+            if b
+            else '<span class="none">还没有回测</span>'
+            if x
+            else ""
+        )
         + "</div></td></tr>"
         for i, n, s, x, b in RUNS
     )
     return top() + (
         '<main class="col home"><section aria-label="等你决定"><h2 class="you">等你决定<span>5 件，最久的从 12-22 开始等</span></h2>'
         f'{asks}<article class="ask"><p class="note" style="margin:0">另外 2 件在真主页上，样张里不放。</p></article></section>'
-        '<section aria-label="新到的页"><h2>新到的页</h2><p class="day">今天，12 月 23 日：还没有</p><p class="day">昨天，12 月 22 日</p>'
+        '<section aria-label="新到的页"><h2>新到的页</h2><p class="day">今天，12 月 22 日</p>'
         f'<ul class="new">{new}</ul></section>'
         f'<section class="wide" aria-label="正在推进"><h2>正在推进<span>7 张卡</span></h2><table class="runs"><tbody>{runs}</tbody></table></section></main>'
     )
@@ -224,7 +230,7 @@ def card_page() -> str:
         f'<main class="col"><h1>用久期趋势给长期债券熊市买保险</h1><p class="note" style="margin:0 0 10px">{CARD}</p>'
         '<p class="say"><b>停住。</b>按事先的规则勉强通过，但 2022 年以后的数据回答不了“保险有没有用”；先暂存，作为后续状态规则的对照。</p>'
         f'<div class="two">{big("explore", _sentence(EDA), "2026-12-17", "explore")}{big("backtest", _sentence(BOX), "2026-12-17", "backtest")}</div>'
-        f'<h3>这张卡的其他页</h3><div class="doors" style="flex-wrap:wrap">{door("backtest", "三重障碍判持有，12-19")}{door("backtest", "加上通胀状态判断，12-19")}<a class="none" style="border-style:solid;color:var(--link)" href="#" data-go="">在 JupyterLab 里打开笔记本</a></div>'
+        f'<h3>这张卡的其他页</h3><div class="doors" style="flex-wrap:wrap">{door("backtest", "三重障碍判持有，2026-12-19")}{door("backtest", "久期趋势买保险，2026-12-19")}<a class="none" style="border-style:solid;color:var(--link)" href="#" data-go="">在 JupyterLab 里打开笔记本</a></div>'
         "<h2>从哪来，引出了什么</h2><p>从 IDEA-101 的趋势分来，引出了 IDEA-104：只在通胀状态下才买久期保险。</p>"
         f'<h2>往来<span>11 条，最新的在上</span></h2><ul class="log">{rows}</ul><details class="fold"><summary>再早的 8 条</summary><p class="note">样张里不放。</p></details></main>'
     )
