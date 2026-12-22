@@ -122,6 +122,11 @@ def write_results(results: Sequence[Result], folder: Path) -> Path:
             from alpha_research.research_pack.home import mdhtml
 
             mdhtml.refresh(md)
+            from knowledge.shared.eda import notebook
+
+            notebook.refresh(
+                folder
+            )  # the walkthrough notebook of the saved outputs (G232)
     return folder / RESULTS_FILE
 
 
@@ -233,6 +238,11 @@ def fill_table(folder: Path, module: Optional[ModuleType] = None) -> Path:
     table = implication_table(saved_results(folder, module))
     if not _write_table(md, table):
         raise FillError(f"{md} has no {START} ... {END} markers for the table")
+    from knowledge.shared.eda import notebook
+
+    notebook.refresh(
+        folder
+    )  # a concluded EDA gets its walkthrough notebook with its filled table (G232)
     return md
 
 

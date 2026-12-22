@@ -68,7 +68,7 @@ def slug(text: str) -> str:
 class _Renderer(HTMLRenderer):
     """Headings get GitHub's anchors; local images are embedded; local links go to the file on GitHub."""
 
-    def __init__(self, folder: str, root: Path):
+    def __init__(self, folder: str, root: Optional[Path]):
         super().__init__(escape=False)
         self.folder, self.root = folder, root
         self.missing: List[str] = []
@@ -94,6 +94,10 @@ class _Renderer(HTMLRenderer):
         alt = html.escape(text)
         if path is None:
             return f'<img src="{html.escape(url)}" alt="{alt}">'
+        if (
+            self.root is None
+        ):  # served from origin/main by the home server: the picture is another /repo/ file
+            return f'<img src="/repo/{quote(path)}" alt="{alt}">'
         file = self.root / path
         if not file.is_file():
             self.missing.append(path)
@@ -109,7 +113,10 @@ class _Renderer(HTMLRenderer):
         path = self._repo_path(url)
         if path is not None:
             tail = ("#" + url.split("#", 1)[1]) if "#" in url else ""
-            url = f"{GITHUB}/blob/main/{quote(path)}{tail}"
+            here = self.root is None and path.startswith("knowledge/studies/")
+            url = (
+                f"/repo/{quote(path)}" if here else f"{GITHUB}/blob/main/{quote(path)}"
+            ) + tail
         cap = f' title="{html.escape(title)}"' if title else ""
         return f'<a href="{html.escape(url)}"{cap}>{text}</a>'
 
@@ -142,7 +149,9 @@ _MATHJAX = (
 )
 
 
-def render(markdown: str, repo_path: str, root: Path) -> Tuple[str, List[str]]:
+def render(
+    markdown: str, repo_path: str, root: Optional[Path]
+) -> Tuple[str, List[str]]:
     """``(page, missing figures)`` for the Markdown file at ``repo_path`` (relative to ``root``)."""
     folder = repo_path.rsplit("/", 1)[0] if "/" in repo_path else ""
     renderer = _Renderer(folder, root)

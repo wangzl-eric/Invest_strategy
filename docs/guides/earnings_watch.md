@@ -139,6 +139,6 @@ bash scripts/setup_events_news.sh [update|remove]     # or install, from "$HOME/
 
 **G223: the research home page server is the third agent of this clone.** `com.pa-investment.research-home` is not a
 daily job: it is always on (`RunAtLoad`, `KeepAlive`), runs `scripts/run_research_home.sh` and writes no ledger event, so
-it has no spool to fold. Installer: `scripts/setup_research_home.sh [update|remove]`, the same shape as the two above.
+it has no spool to fold. Installer: `scripts/setup_research_home.sh [update|remove]`, the same shape as the two above. A fourth agent, JupyterLab on :8888 for the EDA walkthrough notebooks (G232), runs from the same clone but serves a separate reading clone (`~/PA Investment/Invest_strategy_read`); installer `scripts/setup_research_lab.sh [update|remove]`; see `research_home_page.md`.
 Its `update` fast-forwards the one clone too, and tells you to restart the server (`launchctl kickstart -k
 gui/$(id -u)/com.pa-investment.research-home`). Guide: `docs/guides/research_home_page.md`.

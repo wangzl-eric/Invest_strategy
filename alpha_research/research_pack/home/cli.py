@@ -42,6 +42,10 @@ def add_parser(sub) -> None:
         default=[],
         help="IDEA-NNN, repeatable; default every card that needs one",
     )
+    s.add_parser(
+        "sync-reading",
+        help="fast-forward the reading clone JupyterLab serves to origin/main, only when it is clean (G232)",
+    )
     t = s.add_parser(
         "stamp",
         help="record that these charter ids (P1, GL-3, ...) or card ids (IDEA-NNN) were re-translated",
@@ -185,6 +189,14 @@ def run(args) -> int:
             print(server.build(args.out or server.reports_dir() / "研究主页.html"))
         elif args.home_cmd == "check":
             return _check(args.reports)
+        elif args.home_cmd == "sync-reading":
+            from alpha_research.research_pack.home import readclone
+
+            st = readclone.sync()
+            print(
+                f"{st.state}  {st.sha[:8]}  {st.detail}  {', '.join(st.dirty)}".rstrip()
+            )
+            return 1 if st.state in ("error", "dirty") else 0
         elif args.home_cmd == "pages":
             return _pages(args.convert, args.card)
         elif args.home_cmd == "stamp":

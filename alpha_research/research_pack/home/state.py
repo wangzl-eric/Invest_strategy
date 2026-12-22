@@ -19,6 +19,7 @@ from alpha_research.research_pack.home import (
     curves,
     effort,
     github,
+    outputs,
     pipeline,
     records,
     reports,
@@ -90,6 +91,12 @@ class View:
     picks: Dict[str, reports.Pick] = field(
         default_factory=dict
     )  # card -> its one report (G224)
+    outputs: Dict[str, Any] = field(
+        default_factory=dict
+    )  # card -> [(EDA folder, [outputs.Item])]: the saved files of its EDAs (G232)
+    reading: Any = (
+        None  # readclone.Status of the reading clone JupyterLab serves, or None
+    )
     covers_problem: str = ""  # '' or why the saved runs could not be read
 
     def bucket(self, name: str) -> List[pipeline.Row]:
@@ -122,6 +129,10 @@ class Home:
         self._reader = curves.Reader(data) if data else None
         self._covers: Tuple[Any, Dict[str, Any], str] = (None, {}, "")
         self.fetch_error = ""
+        self.reading: Optional[
+            Callable[[], Any]
+        ] = None  # the reading clone's status (readclone.Status), set by the server
+        self._outputs: Tuple[Any, Dict[str, Any]] = (None, {})
         self.browser: Optional[
             Callable[[], Any]
         ] = None  # the research browser's build status (browser.Status), set by the server
@@ -293,9 +304,27 @@ class Home:
             themes=_themes(f, rows),
         )
         out.picks = self._picks(repo, rows)
+        out.outputs = self._eda_outputs(repo, rows)
+        out.reading = self.reading() if self.reading else None
         out.covers, out.covers_problem = self._cover_runs(repo, pool, rows)
         out.sources = self._sources(out, db_problem)
         return out
+
+    def _eda_outputs(self, repo: Repo, rows: List[pipeline.Row]) -> Dict[str, Any]:
+        """Each card's EDA folders with their committed files, sizes and one line each (cached while main stays as it is)."""
+        if self._outputs[0] != repo.sha:
+            found: Dict[str, Any] = {}
+            for r in rows:
+                if not r.edas:
+                    continue
+                folders = outputs.folders(r.id, repo.paths, repo.files)
+                if folders:
+                    found[r.id] = [
+                        (f, outputs.listing(f, repo.paths, self.src.sizes(repo.sha, f)))
+                        for f in folders
+                    ]
+            self._outputs = (repo.sha, found)
+        return self._outputs[1]
 
     def _picks(self, repo: Repo, rows: List[pipeline.Row]) -> Dict[str, reports.Pick]:
         """Each card's one report: its newest owner HTML page. Cached while main and the reports folder stay as they are."""

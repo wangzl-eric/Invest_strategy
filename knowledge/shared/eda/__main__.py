@@ -45,6 +45,17 @@ def main(argv=None) -> int:
     p.add_argument("--title", default="")
     p = sub.add_parser("fill")
     p.add_argument("folder", type=Path)
+    p = sub.add_parser("notebook")
+    p.add_argument("folder", nargs="?", type=Path)
+    p.add_argument(
+        "--all",
+        action="store_true",
+        help="every concluded EDA folder (the backfill; re-runnable)",
+    )
+    p.add_argument("--force", action="store_true", help="remake even when fresh")
+    p.add_argument(
+        "--no-run", action="store_true", help="write without executing (no outputs)"
+    )
     p = sub.add_parser("check")
     p.add_argument("card")
     p.add_argument("--spec", type=Path)
@@ -100,6 +111,22 @@ def main(argv=None) -> int:
             print(f"cannot fill: {exc}", file=sys.stderr)
             return 1
         return 0
+    if a.cmd == "notebook":
+        from knowledge.shared.eda import notebook as nbk
+
+        root = Path(__file__).resolve().parents[3]
+        folders = (
+            nbk.concluded_folders(root) if a.all else [a.folder] if a.folder else []
+        )
+        if not folders:
+            print("give a folder, or --all", file=sys.stderr)
+            return 2
+        failed = 0
+        for f in folders:
+            st, detail = nbk.build(f, run=not a.no_run, force=a.force)
+            failed += st == "failed"
+            print(f"{st:8} {Path(f).resolve().name}  {detail}")
+        return 1 if failed else 0
     if a.cmd == "check":
         from knowledge.shared.eda.gate import gate
 

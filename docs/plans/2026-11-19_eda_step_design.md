@@ -8,6 +8,8 @@
 
 *2026-12-21 补充（owner 决定，DX173，随 G224 的 PR 生效）：每张卡只有一份报告，就是它最新的 HTML 页面。一份写完的 `eda.md`（第 8 节有建议）必须在同一个文件夹里留下这份页面：自己做的页面（`report/index.html`、`<名字>.html`），或者用 `python -m alpha_research.research_pack home pages --convert` 从 `eda.md` 原样转成的 `eda.html`（只改格式，不改一个数字，仍是英文）。提交前的检查 `check-card-reports`（`home check --reports`）会拦住没有页面、或 `eda.md` 改了而页面没跟着改的提交。`knowledge.shared.eda` 写出已结题的 `eda.md` 时自己会做这份页面。说明见 `docs/guides/research_home_page.md`。*
 
+*2026-12-22 补充（owner 要求，G232）：每份写完的 EDA 都有一个只读的“逐步看”笔记本 `eda.ipynb`（或和已有笔记本并排的 `eda_walkthrough.ipynb`），一节对应 `eda.md` 的一节，下面是保存下来的中间结果的表和图；它不重跑任何查看、不写账本。`python -m knowledge.shared.eda notebook <文件夹>` 生成，`eda run` / `eda fill` 在结题后自动做，`eda check` 在笔记本缺失或过期时拦住。每张卡的页面列出这个文件夹的文件（正文、结果、数据、脚本）并能直接打开，笔记本可以在 JupyterLab（阅读副本，端口 8888）里打开。说明见 `docs/guides/research_home_page.md`。*
+
 ## 0. 为什么要加这一步
 
 研究分成两半：**探索**（搞懂数据、形成假设、找到失效条件）和**检验**（快筛 → 正式评审，只测一次、事先声明、计入试验次数）。
