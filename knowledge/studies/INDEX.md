@@ -1230,8 +1230,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-02_eda_idea068_linked_baskets` · complete · data to 2025-09-30
 
 - **Question**: In the theme pool's equity ETFs, does a basket absorb the news that shows first in its most correlated baskets with a delay, so that the linked set's last month (net of the basket's own month) ranks next month's returns, link by link of the IDEA-068 chain?
-- **Verdict**: close recommended (researcher, 2026-12-22), lead decision pending: the 5-session correlation of a fund with its linked set is 0.009 above the daily one (line 0.02), 0.002 in US funds; the gap was there in thin country funds 2001-2007 and not since 2008; rank IC +0.022 (t 1.66)
-- **Next step**: lead decides close or screen (eda.md section 8)
+- **Verdict**: closed (lead, 2026-12-22): no delay to trade on since 2008. The 5-session correlation of a fund with its linked set is 0.009 above the daily one (line 0.02), 0.002 in US funds; the gap was there in thin country funds 2001-2007. Rank IC +0.022 (t 1.66) does not follow the delay: 0.025 in 2001-2007, 0.045 in 2008-2012, 0.007 in 2013-2021
+- **Next step**: none; links that are economic (who sells to whom, who trades with whom) would be a new card and need data the lake does not hold
 
 | Input | From | Check |
 |---|---|---|

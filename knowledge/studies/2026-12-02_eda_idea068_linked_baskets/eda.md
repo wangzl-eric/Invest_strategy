@@ -146,7 +146,13 @@ The case for a screen instead: the score's IC is positive and it overlaps with n
 would add to momentum rather than repeat it. I do not think 1.66 on a mechanism that the same data do not show is enough
 for a trial.
 
-Lead decision: pending
+Lead decision: close (lead, 2026-12-22). Recomputed from the raw ETF files with separate code: the gap (all funds, US, countries, by period
+and by dollar volume), the five other ways to draw a linked set, the lag curve, the life of a link and both looks agree. The card lives on
+a delay, and since 2008 there is none: a fund and the funds it moves with take the news the same day. The small rank IC does not follow the
+delay either. The recorded P7-1 series split by years (a re-reading of the recorded look, not a new one) is 0.025 (t 1.2) in 2001–2007, when thin funds lagged, 0.045 (t 1.7) in 2008–2012,
+when nothing lagged any more, and 0.007 (t 0.3) in 2013–2021. Trading cost is not the reason: about 3 to 5 bp a month for a
+book whose longs and shorts add up to its capital, against about 12 bp this IC would be worth before costs. No screen, and so no curve: it
+would test a ranking whose reason the data do not show.
 
 ## 9. Failure review
 
@@ -172,8 +178,8 @@ One exception: the four country funds whose home market keeps New York hours sti
 line in 58% of month-ends), with a correlation that rises to ten sessions and falls back by twenty-one. Four funds are
 too few to carry a card over 77.
 
-How many cases: over all funds, one of four periods has a gap (2001–2007) and three do not. Whether the score's IC comes from those
-early years cannot be read without a third look.
+How many cases: over all funds, one of four periods has a gap (2001–2007) and three do not. The score's IC does not come from those
+early years either (lead, 2026-12-22: the recorded P7-1 series split by years, section 8).
 
 ### Scope comparison
 

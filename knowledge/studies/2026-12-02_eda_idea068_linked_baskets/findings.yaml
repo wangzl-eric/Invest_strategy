@@ -33,3 +33,11 @@ findings:
     when: during_stress
     evidence: also_2022_2025
     use: risk_warning
+  - zh: "恐慌时基金和它的关联篮子差距会拉大（各基金差距的中间一半，平时约 3%，2020 年 3 月 8.2%），但那不是消息迟到：到 2008-09、2009-03、2020-03 为止的一年里，5 天相关反而比 1 天低 0.012 到 0.024。"
+    where: "§3 Standard panels"
+    product: [equity]
+    driver: [volatility]
+    who_pays: "在恐慌里把差距当成便宜、去买落后那只的人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
