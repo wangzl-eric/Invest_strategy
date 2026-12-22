@@ -91,7 +91,7 @@ repos:
       # (a converted Markdown page counts, and is re-checked against its Markdown), two pages in one folder need a
       # choice in alpha_research/research/card_reports.yaml, and every card has a Chinese line.
       - id: check-card-reports
-        name: one HTML report per tested card, a Chinese line per card (G224)
+        name: one HTML report per tested card, a Chinese line per card, a walkthrough notebook per EDA (G224, G232)
         entry: scripts/hook_python.sh -m alpha_research.research_pack home check --reports
         language: system
         pass_filenames: false

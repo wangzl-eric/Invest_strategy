@@ -443,6 +443,65 @@ def _report_block(row: pipeline.Row, links: Links) -> str:
     return head + "".join(out) + "</section>"
 
 
+def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
+    """「数据探索的中间结果」(G232): the files of the card's EDA folders, each opens here; the notebook opens in JupyterLab."""
+    found = v.outputs.get(row.id)
+    if not found:
+        return ""
+    from alpha_research.research_pack.home import outputs as out_mod
+    from alpha_research.research_pack.home import readclone
+
+    head = '<section class="blk"><div class="bhead"><h2>数据探索的中间结果</h2></div>'
+    parts = [
+        '<p class="small">下面每个文件都能点开看：正文、保存下来的结果、数据（表格只显示前 200 行，可下载整份）、做出数字的脚本。'
+        "笔记本只读这些保存下来的结果，不重跑，也不会写账本。</p>"
+    ]
+    st = v.reading
+    if st is not None and st.state == "dirty":
+        parts.append(
+            '<p class="small" style="color:#b00020"><b>阅读副本没有更新：</b>你在 JupyterLab 里改过 '
+            + esc("、".join(st.dirty[:6]))
+            + "。改动原样保留；把它们另存或还原后才会跟上最新版。</p>"
+        )
+    elif st is not None and st.state in ("error", "missing"):
+        parts.append(f'<p class="small mute">JupyterLab 的阅读副本：{esc(st.detail)}</p>')
+    for folder, items in found:
+        rows = []
+        for it in items:
+            if not out_mod.openable(it.path) and not it.path.endswith(
+                (".html", ".png")
+            ):
+                continue
+            if it.absent:
+                rows.append(
+                    f'<li>{esc(it.name)} <span class="mute small">· {esc(it.note)}</span></li>'
+                )
+                continue
+            rows.append(
+                f"<li>{a(links.base + '/repo/' + quote(it.path), esc(it.name))} "
+                f'<span class="mute small">{out_mod.kb(it.size)}'
+                + (f" · {esc(it.note)}" if it.note else "")
+                + "</span></li>"
+            )
+        nbs = [i for i in items if i.name in ("eda.ipynb", "eda_walkthrough.ipynb")]
+        lab = ""
+        if nbs:
+            lab = (
+                f'<p><b>{a(readclone.LAB + "/lab/tree/" + quote(nbs[0].path), "在 JupyterLab 里打开笔记本")}</b>'
+                '<span class="mute small">（需要 JupyterLab 在运行；没开就用上面的“只读页面”）</span></p>'
+            )
+        parts.append(
+            f'<p class="small mute">{esc(folder.rsplit("/", 1)[-1])}</p>{lab}'
+            + _fold(
+                "out-" + folder,
+                f"这个文件夹里的 {len(rows)} 个文件",
+                "<ul>" + "".join(rows) + "</ul>",
+                len(found) == 1 and len(rows) <= 12,
+            )
+        )
+    return head + "".join(parts) + "</section>"
+
+
 def _table(head: Sequence[str], rows: Sequence[Sequence[str]], nums: int = 99) -> str:
     """Cells are HTML already. Columns from ``nums`` on are numbers."""
 
@@ -1971,7 +2030,7 @@ def topic(
     if row.reason and row.reason_zh:
         head += _fold("why", f"原文（{esc(row.reason_from)}）", f"<p>{esc(row.reason)}</p>")
     head += "</div>"
-    side = [_report_block(row, links)]
+    side = [_report_block(row, links), _outputs_block(row, v, links)]
     fam = th["family"]
     if fam:
         listed = (

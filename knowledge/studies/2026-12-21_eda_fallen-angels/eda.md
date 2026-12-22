@@ -133,41 +133,54 @@ Reason: beyond its controls ANGL earned more only after downgrade waves (trainin
 Concluded: 2026-12-22
 Lead decision: narrow (lead, 2026-12-22). ANGL replaces HYG only after a downgrade wave that a free, real-time signal dates; no screen until that signal is checked against published yearly fallen-angel volumes, without reading ANGL's returns. If no such signal is found, the card closes. Checked: `right_lag.py` re-run from the lake gives the same t (1.69, 1.81, 1.10); the residual reading and the few-waves limits stand as written above.
 
+Lead decision: close (lead, 2026-12-22, after G240). The narrow decision above stands as the record of the EDA. The
+plan for a wave signal ([wave_signal_plan.md](wave_signal_plan.md), rules written before any read) met its close rule
+1: no free, live signal distinct from a spread or VIX threshold, and no free one-rule yearly fallen-angel series to
+judge one. The effect rests on two waves and no look reaches t 2 at the right lag, so the ICE history is not bought.
+
 ## 9. Failure review
 
-Not a close: written for the two refuted links (revised 2026-12-22 for the residual reading).
+Written for the close (2026-12-22, after the lead's decision; replaces the version written for the two refuted
+links, whose numbers are kept below). Saved outputs only: no new data, look or trial.
 
 ### Where it failed
 
-The pressure link (`wave_drawdown`): summed residual in the wave months +1.7% (W1) and +0.6% (W2); beyond the controls
-+2.57% and +1.52%, against an expected fall. The trace link (`wave_v_shape`): beyond the controls ANGL fell only -0.62%
-(W1) and -0.49% (W2) in the six months before the wave and rose through it, so the planned V (down in the wave, up
-after) is absent. The residual's larger pre-wave fall (-1.96%, -1.83%) is mostly the training average taken out each
-month; the earlier "fell 3.6 points" read the residual as a level and is withdrawn.
+The link that decided the close is **timing**: the excess beyond the controls sits in the 24 months after a wave
+(training +5.1% a year, t 3.51, against +1.1%, t 0.93, otherwise), but a wave was dated only afterwards, and G240
+found no free, live signal that dates one and differs from a spread or VIX threshold (close rule 1, met on
+availability before any read). The counted looks agree that the evidence is thin: slopes positive, t 1.69, 1.81 and
+1.10 at the right Newey-West lag, none at 2. The pressure and trace links were refuted on the planned dates: beyond
+the controls ANGL gained in the wave months (+2.57% W1, +1.52% W2) and fell only -0.62% and -0.49% in the six months
+before.
 
 ### Why, in the data
 
-W1: high-yield energy names fell through the second half of 2015 as oil fell, but ANGL kept close to its controls
-(-0.62% over six months) and gained from 2015-12 on. W2: the March 2020 dip was small, and much of the recovery
-coincides with the Fed's facility. The repricing that the plan expected inside the wave was small and early, so the
-forced sale leaves its mark as a slow recovery after the wave rather than a fall inside it. After 2021: no wave and
-ANGL about level with its controls; against HYG it lagged in 2022 on its longer duration (beyond the controls -0.6%
-that year), and 2023 to 2025-09 at the same volatility (13% vs 17% cumulative excess).
+Two waves, read one by one. W1 (from 2015-12): the repricing was small and early, and the recovery came over 2016-17
+(+5.3% a year beyond the controls, t 2.23). W2 (from 2020-02): the recovery overlaps the Fed's buying; without
+2020-04 to 2020-12 the 15 post-wave months give +1.8% a year (t 1.27). Outside waves ANGL did not hold its edge:
+2018-19 -1.1% a year (t -2.01), 2022-01 to 2025-09 -0.6% (t -0.80). So the success group is two recoveries, one of
+them shared with an official buyer, and the failure group is every month without a wave; two cases cannot separate
+a forced-sale recovery from a rebound after any credit sell-off. The signals named here before G240 also fail its
+rules: ANGL's month-end volume starts in 2012 (two waves, rule 1), and a high-yield minus investment-grade return gap
+is a spread measure of the rival's kind and reads fund returns.
 
 ### Scope comparison
 
-| choice | alternatives | what the data say |
+| choice | alternatives | what the saved data say |
 |---|---|---|
-| hold ANGL always | hold ANGL only after a wave; hold HYG | always: +3.6% a year over HYG in training, -1.0% after; beyond controls +5.1% after waves vs +1.1% otherwise (training), -0.6% after 2021 |
-| wave dated by downgrade start | dated by a market trace (spread jump, ANGL month-end volume) | not tested: the next step |
-| HYG as the thing replaced | HYBB (BB only) | ANGL vs HYBB +0.11% a month, t 1.13 |
+| hold ANGL always | hold HYG | always: +3.6% a year over HYG in training, -1.0% after; beyond controls +1.1% (t 0.93) outside waves |
+| ANGL after a wave, dated afterwards | dated by a live signal | after waves +5.1% a year (t 3.51) but the dates are hindsight; no live dating exists (G240) |
+| wave as the trigger | wide spreads as the trigger (IDEA-111's percentile ≥ 0.8) | **not in the saved files**: this folder holds no spread percentile and IDEA-111's holds no ANGL; pairing them is a new look and needs a plan, so nothing was computed |
+| HYG as the fund replaced | HYBB (BB only) | ANGL vs HYBB +0.11% a month, t 1.13, 59 months |
 
 ### What to add
 
-1. A real-time, free wave signal: ANGL's month-end dollar volume against its own past (its index buys the new fallen
-   angels at the month-end), or a jump in the high-yield minus investment-grade return gap. Judge a candidate against
-   published yearly fallen-angel volumes over a longer history (2001-02, 2005, 2008-09, 2015-16, 2020), never against
-   ANGL returns: tuning a signal to the two known dates of this sample would fit it to them. Not started.
-2. If it does, one screen spec: HYG to ANGL for 24 months after the signal fires, at the same volatility, family `credit`.
-3. Duration: hold the switch duration-matched (ANGL against HYG plus a small IEF short), since the raw switch loses in
-   rate rises.
+1. The lead's question, whether a spread trigger is good enough even if not distinct: unanswered by saved outputs. If
+   pursued, it belongs to IDEA-111's narrowed rule as a choice of instrument (which high-yield fund the wide-spread
+   weight buys), under that card's plan, not as a revival of this one.
+2. A duration-matched switch (ANGL against HYG plus a small IEF short) would remove the 2022 rate loss but not the
+   timing problem; not worth a trial alone.
+
+**What would reopen the card:** a free, live wave signal whose history covers at least three waves and passes
+G240's rules, or the owner's decision to buy the ICE fallen-angel index history (a one-rule yardstick and pre-2012
+returns). Either is a new plan and new counted looks; the recorded rows 92-94 stay.

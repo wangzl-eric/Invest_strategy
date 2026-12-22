@@ -26,7 +26,7 @@ TITLES = {
     "5": "research_pack check --all passes",
     "6": "the main checkout is not behind origin/main",
     "7": "the tracker: history frozen, no open PR edits it",
-    "8": "every tested card has its one HTML report and a Chinese line",
+    "8": "every tested card has its one HTML report and a Chinese line, every concluded EDA its walkthrough notebook",
 }
 
 VERDICTS = ("PASS", "FAIL")

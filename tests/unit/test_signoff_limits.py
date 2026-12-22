@@ -400,8 +400,15 @@ def test_every_real_series_code_is_in_the_quote_or_in_a_record_the_entry_names()
     """No series list without words behind it: a code is in the sign-off's quote or in a file the entry cites."""
     limits = sl.load(reg.STUDIES / sl.REGISTER)[0]
     assert sl.source_errors(limits, reg.REPO) == []
+    # the 8 OECD series of G160 were excluded until the owner signed them off on 2026-12-22 (ledger row)
     fred = {x["dataset"]: x for x in limits}["fred/macro/global/native"]
-    assert len(fred["series_excluded"]) == 8 and fred["series_from"]
+    assert "series_excluded" not in fred
+    rows = [
+        e
+        for e in tracker.read_events()
+        if e["kind"] == "signoff" and "IRLTLT01DEM156N" in e.get("summary", "")
+    ]
+    assert rows and rows[-1]["status"] == "WARN"
 
 
 def test_a_series_code_found_nowhere_is_refused(tmp_path):
