@@ -503,7 +503,7 @@ def main(reports: Path = REPORTS) -> Path:
         text="数据探索页只读了这一天",
         showarrow=True,
         ax=70,
-        ay=-30,
+        ay=170,
     )
     fig.update_layout(
         height=440,
