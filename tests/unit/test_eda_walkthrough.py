@@ -192,6 +192,110 @@ class TestNotebook:
         assert N.problems(ROOT) == []
 
 
+class TestWithheld:
+    def listed(self, tmp_path, monkeypatch):
+        from knowledge.shared.eda import withheld
+
+        f = eda_folder(tmp_path / "knowledge" / "studies", "2026-12-20_eda_v")
+        (f / "data" / "vendor.csv").write_text(
+            "date,settle,oi\n2020-01-01,4321.123456,987654\n2020-01-02,4322.654321,987655\n"
+        )
+        rule = withheld.Rule(
+            r"^knowledge/studies/2026-12-20_eda_v/data/vendor\.csv$",
+            "CME",
+            "the data terms",
+        )
+        monkeypatch.setattr(withheld, "WITHHELD", (rule,))
+        return f
+
+    def test_match_uses_the_path_from_the_repository_root(self, tmp_path, monkeypatch):
+        from knowledge.shared.eda import withheld
+
+        f = self.listed(tmp_path, monkeypatch)
+        assert withheld.match(withheld.repo_relative(str(f / "data" / "vendor.csv")))
+        assert not withheld.match(
+            withheld.repo_relative(str(f / "data" / "panels.json"))
+        )
+
+    def test_the_public_build_saves_a_summary_and_a_person_running_it_sees_the_rows(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        from knowledge.shared.eda import withheld
+
+        f = self.listed(tmp_path, monkeypatch)
+        monkeypatch.setenv(withheld.PUBLIC_BUILD, "1")
+        W.show_file(f / "data" / "vendor.csv")
+        saved = capsys.readouterr().out
+        assert (
+            "vendor.csv：2 行" in saved
+            and "date, settle, oi" in saved
+            and "2020-01-01 到 2020-01-02" in saved
+        )
+        assert (
+            withheld.MARK in saved
+            and "4321.123456" not in saved
+            and "987654" not in saved
+        )
+        monkeypatch.delenv(withheld.PUBLIC_BUILD)
+        W.show_file(f / "data" / "vendor.csv")
+        assert "4321.123456" in capsys.readouterr().out
+
+    def test_the_check_names_a_saved_notebook_that_shows_rows_of_a_listed_file(
+        self, tmp_path, monkeypatch
+    ):
+        f = self.listed(tmp_path, monkeypatch)
+        nb = nbf.v4.new_notebook(
+            cells=[nbf.v4.new_code_cell("W.show_file(HERE / 'data/vendor.csv')")]
+        )
+        nb.cells[0].outputs = [
+            nbf.v4.new_output(
+                "display_data",
+                data={"text/html": "<table><tr><td>4321.123456</td></tr></table>"},
+            )
+        ]
+        nb.metadata[N.META] = {"source": N.digest(f)}
+        nbf.write(nb, f / "eda.ipynb")
+        assert N.leaks(f) == ["data/vendor.csv"]
+        nb.cells[0].outputs = [
+            nbf.v4.new_output("stream", name="stdout", text="【不在公开副本里】 vendor.csv：2 行")
+        ]
+        nbf.write(nb, f / "eda.ipynb")
+        assert N.leaks(f) == []
+
+    def test_a_built_notebook_of_a_listed_file_holds_no_row_of_it(
+        self, tmp_path, monkeypatch
+    ):
+        f = self.listed(tmp_path, monkeypatch)
+        monkeypatch.setattr(N, "execute", lambda nb, folder, timeout=300: None)
+        cells = N.build_cells(f)
+        assert any("data/vendor.csv" in c.source for c in cells)
+
+    def test_the_committed_notebooks_hold_no_row_of_any_listed_file(self):
+        """Long decimals of every listed file's first rows must not appear anywhere in the notebook of its folder."""
+        import csv
+        import re
+
+        from knowledge.shared.eda import withheld
+
+        seen = 0
+        for rule in withheld.WITHHELD:
+            rel = rule.pattern.strip("^$").replace("\\", "")
+            path = ROOT / rel
+            if not path.exists():
+                continue
+            seen += 1
+            opener = gzip.open if rel.endswith(".gz") else open
+            with opener(path, "rt", newline="") as fh:
+                rows = [r for _, r in zip(range(80), csv.reader(fh))]
+            values = {
+                v for r in rows[1:] for v in r if re.fullmatch(r"-?\d+\.\d{5,}", v)
+            }
+            text = N.target(path.parent.parent).read_text()
+            assert not [v for v in values if v in text], rel
+            assert withheld.MARK in text
+        assert seen == len(withheld.WITHHELD)
+
+
 class TestOutputsOnTheHome:
     def test_listing_puts_the_plan_the_writeup_and_the_notebook_first(self):
         paths = [

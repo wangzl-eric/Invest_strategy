@@ -137,6 +137,13 @@ card's page, block 「数据探索的中间结果」.
   re-run with the warning that looks are counted. It is executed once when built, so it opens with outputs (about 270 KB
   each; charts capped at 10 per notebook); in JupyterLab *Run All* redraws it from the same files. Git-ignored inputs
   are loaded only if present, with a one-line note otherwise.
+- **Vendor rows are withheld** (`knowledge/shared/eda/withheld.py`, the one list; the repository is public). A file on it
+  (contract-level CME option values, per-session CME futures returns, daily series built on Cboe's VIX family) shows in the
+  SAVED notebook only its name, row count, column names, date range and one Chinese line saying the rows are not in the
+  public copy because of the data terms; run on this Mac, the same cell shows the rows. The build sets the withhold for
+  its own kernel, and `home check --reports` fails a saved notebook that shows rows of a listed file. A new EDA whose data
+  file holds vendor rows adds a line to the list; summary statistics and per-episode results are not listed. The `/repo/`
+  viewer on this Mac still opens the files themselves.
 - **Make or refresh it:** `python -m knowledge.shared.eda notebook <folder>` (`--all` is the re-runnable backfill of every
   concluded EDA, `--force` remakes a fresh one). `eda run` and `eda fill` make it themselves once `eda.md` is concluded.
   A scaffold notebook of `eda new` is replaced; a notebook someone has worked in never is.

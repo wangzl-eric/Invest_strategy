@@ -12,7 +12,7 @@ import csv
 import gzip
 import json
 from pathlib import Path
-from typing import Any, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 MAX_ROWS = 60
 MAX_FRAMES = 12
@@ -188,10 +188,45 @@ def show(frame_list: Iterable[Tuple[str, Any]], charts: bool = True) -> None:
             print(f"(no chart: {type(exc).__name__})")
 
 
+def _date_range(rows: List[Dict[str, Any]]) -> str:
+    """First and last value of the first column that holds dates, or ''."""
+    import re
+
+    pat = re.compile(r"^\d{4}-\d\d(-\d\d)?")
+    for col in rows[0] if rows else []:
+        vals = [str(r[col]) for r in rows if r.get(col)]
+        if vals and sum(bool(pat.match(v)) for v in vals) >= 0.9 * len(vals):
+            return f"{min(vals)[:10]} 到 {max(vals)[:10]}（列 {col}）"
+    return ""
+
+
+def withheld_summary(path: Path, rule: Any, obj: Any) -> None:
+    """What the saved output of a withheld file says: name, row count, columns, date range, and why there are no rows."""
+    from knowledge.shared.eda import withheld
+
+    rows = obj if isinstance(obj, list) else []
+    cols = list(rows[0]) if rows and isinstance(rows[0], dict) else []
+    print(f"{Path(path).name}：{len(rows)} 行")
+    print("列：" + (", ".join(c or "(index)" for c in cols) if cols else "(没有列)"))
+    rng = _date_range(rows)
+    print("日期范围：" + (rng or "没有日期列"))
+    print(withheld.summary_line(rule))
+
+
 def show_file(path: Path) -> None:
-    """One saved data file as tables (and charts where it runs over dates)."""
+    """One saved data file as tables (and charts where it runs over dates). A file on the withheld list shows only its
+    summary in the public build (``withheld.py``); run on this Mac by a person, it shows the rows.
+    """
+    import os
+
+    from knowledge.shared.eda import withheld
+
+    rule = withheld.match(withheld.repo_relative(path))
     obj = load(Path(path))
     if obj is None:
+        return
+    if rule and os.environ.get(withheld.PUBLIC_BUILD) == "1":
+        withheld_summary(path, rule, obj)
         return
     show(frames(obj, Path(path).name))
 

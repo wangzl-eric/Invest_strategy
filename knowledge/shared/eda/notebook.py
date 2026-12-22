@@ -13,6 +13,7 @@ has worked in is never replaced: the walkthrough goes beside it as ``eda_walkthr
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -203,8 +204,15 @@ def build_cells(folder: Path) -> List:
 
 def execute(nb, folder: Path, timeout: int = 300) -> Optional[str]:
     """Run the notebook once in its folder so it opens with outputs. Returns the error text, or None."""
+    import os
+
     from nbclient import NotebookClient
 
+    from knowledge.shared.eda import withheld
+
+    os.environ[
+        withheld.PUBLIC_BUILD
+    ] = "1"  # the kernel inherits it: rows of a withheld file stay out of the saved output
     try:
         NotebookClient(
             nb,
@@ -214,6 +222,8 @@ def execute(nb, folder: Path, timeout: int = 300) -> Optional[str]:
         ).execute()
     except Exception as exc:  # noqa: BLE001
         return f"{type(exc).__name__}: {str(exc)[-300:]}"
+    finally:
+        os.environ.pop(withheld.PUBLIC_BUILD, None)
     return None
 
 
@@ -284,10 +294,37 @@ def concluded_folders(root: Path) -> List[Path]:
     return out
 
 
+def leaks(folder: Path) -> List[str]:
+    """Cells of the saved walkthrough that show a withheld file (``withheld.py``) with rows instead of its summary."""
+    from knowledge.shared.eda import withheld
+
+    path = target(folder)
+    if not path.exists():
+        return []
+    bad = []
+    for cell in nbf.read(path, as_version=4).cells:
+        if cell.cell_type != "code":
+            continue
+        for rel in re.findall(r"HERE / '([^']+)'", cell.source):
+            if not withheld.match(
+                withheld.repo_relative(f"knowledge/studies/{folder.name}/{rel}")
+            ):
+                continue
+            text = json.dumps(cell.get("outputs", []), ensure_ascii=False)
+            if withheld.MARK not in text or "<table" in text or "dataframe" in text:
+                bad.append(rel)
+    return bad
+
+
 def problems(root: Path, folders: Optional[List[Path]] = None) -> List[str]:
-    """A concluded EDA without a fresh walkthrough notebook, named with the command that makes it."""
+    """A concluded EDA without a fresh walkthrough notebook, or one that shows rows of a withheld file."""
     out = []
     for f in folders if folders is not None else concluded_folders(root):
+        for rel in leaks(f):
+            out.append(
+                f"{f.relative_to(root).as_posix()}: the saved notebook shows rows of {rel}, a withheld vendor file "
+                f"(knowledge/shared/eda/withheld.py): python -m knowledge.shared.eda notebook --force {f.relative_to(root).as_posix()}"
+            )
         s = state(f)
         if s != "fresh":
             rel = f.relative_to(root).as_posix()
