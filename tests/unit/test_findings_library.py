@@ -76,6 +76,34 @@ def test_wrong_study_or_card():
     assert len(lib.problems_in(d, STUDY)) >= 2
 
 
+@pytest.mark.parametrize(
+    "zh",
+    [
+        "P7-1 的斜率为正（t 1.8）。",
+        "排名 IC 是 0.04。",
+        "调整后 BH 0.06，t 2.1。",
+        "方差比 VR12 0.95。",
+        "R1 的 56 个下跌月亏 1.2%。",
+        "A 臂回撤 5.1%，F2 失败。",
+        "Spearman 相关 −0.68，Newey-West 滞后 3。",
+        "类内排序的自相关 0.63。",
+        "8 个商品根里 6 个成立。",
+        "先验 0.008，功效约 0.2。",
+        "8 个根只有 4.8 个有效下注。",
+        "斜率 1.47e-04（t 1.8）。",
+        "通过概率只有 0.01。",
+    ],
+)
+def test_words_the_owner_does_not_read_are_refused(zh):
+    assert lib.refused_words(zh)
+    assert any("zh uses" in p for p in lib.problems_in(data(zh=zh), STUDY))
+
+
+def test_plain_sentences_pass_the_word_check():
+    for zh in ("接近高点的排名和下个月收益几乎无关（相关 0.004，t 0.8）。", "根据 12 个月数据，6 个品种的排名变动达到 10%。"):
+        assert lib.refused_words(zh) == []
+
+
 def test_a_market_exploration_has_no_card_page_to_link():
     d = data()
     d["card"] = "market"
@@ -157,6 +185,29 @@ def test_the_findings_page_lists_each_finding_with_filters_and_links():
     assert 'data-product="rates"' in html
     assert 'name="when" value="after_stress"' in html
     assert "发现库" in html
+
+
+def test_the_page_sorts_by_use_newest_first_and_names_a_payer_only_when_there_is_one():
+    files = files_for((STUDY, "IDEA-120"), ("2026-12-24_eda_b", "IDEA-121"))
+    for path in files:
+        d = yaml.safe_load(files[path])
+        d["findings"][0]["use"], d["findings"][1]["use"], d["findings"][2]["use"] = (
+            "none",
+            "stand_alone",
+            "none",
+        )
+        d["findings"][1]["who_pays"] = "无：描述"
+        files[path] = yaml.safe_dump(d, allow_unicode=True)
+    v = view(files)
+    found = findings_view.rows(v.repo.files)
+    ordered = findings_view.by_use(found)
+    assert [f["use"] for f in ordered][:2] == ["stand_alone", "stand_alone"]
+    assert ordered[0]["study"] == "2026-12-24_eda_b"  # newest study first inside a use
+    html = findings_view.page_html(v, page.Links(""))
+    assert (
+        html.count("谁付出代价") == 4
+    )  # the two stand-alone findings say 无 and show no payer
+    assert "探索报告 §8" in html and "Conclusion" not in html
 
 
 def test_a_card_page_lists_only_its_own_findings():

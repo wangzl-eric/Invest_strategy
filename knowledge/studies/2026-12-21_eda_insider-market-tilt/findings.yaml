@@ -1,7 +1,7 @@
 study: 2026-12-21_eda_insider-market-tilt
 card: IDEA-112
 findings:
-  - zh: "全市场的内部人买入广度在下跌之后上升（与 SPY 前 126 个交易日收益的 Spearman −0.68），不只是价格（−0.53）。"
+  - zh: "全市场的内部人买入广度在下跌之后上升（与 SPY 前 126 个交易日收益的排名相关 −0.68），不只是价格（−0.53）。"
     where: "§2 chain table, pressure and trace rows"
     product: [equity]
     driver: [flows]

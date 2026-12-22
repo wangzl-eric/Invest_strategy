@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "扣掉 12-1 动量之后，接近高点对下个月收益没有预测力：排名 IC +0.0041，p 0.41。"
+  - zh: "扣掉 12-1 动量之后，接近高点的排名和下个月收益几乎无关（相关 0.004，p 0.41）。"
     where: "§8 Conclusion; P7-2"
     product: [equity]
     driver: [other]

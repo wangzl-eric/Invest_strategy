@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: risk_warning
-  - zh: "内部人申报只覆盖美国上市公司，没有更宽的资产类别可排名；真实效应在先验大小下只有 17.5% 的机会通过筛选。"
+  - zh: "内部人申报只覆盖美国上市公司，所以只能给美国股票基金排名（测了 23 只）。"
     where: "§8 Conclusion"
     product: [equity]
     driver: [flows]

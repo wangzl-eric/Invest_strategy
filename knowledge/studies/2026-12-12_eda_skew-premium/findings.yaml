@@ -1,7 +1,7 @@
 study: 2026-12-12_eda_skew-premium
 card: IDEA-058
 findings:
-  - zh: "类内负偏度（承担崩盘风险）的排名对下期收益的 IC 是 +0.037（t 2.97，BH 0.003），商品里 +0.041；扣掉持有收益和动量仍有 +0.026。"
+  - zh: "同一类资产里的负偏度（承担崩盘风险）的排名和下期收益的相关是 +0.037（t 2.97），商品里 +0.041；扣掉持有收益和动量仍有 +0.026。"
     where: "§8 Conclusion; returns row; P7 looks"
     product: [commodity, multi_asset]
     driver: [other]

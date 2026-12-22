@@ -1,7 +1,7 @@
 study: 2026-12-16_eda_duration-insurance
 card: IDEA-103
 findings:
-  - zh: "债券袖在持续的债券熊市里有效：熊市里趋势方差比 VR12 1.60，三次观察 t 3.2、2.7、2.1，9 个分组里 9 个都是正回报。"
+  - zh: "债券袖在持续的债券熊市里有效：熊市里趋势的 12 个月方差比 1.60（高于 1 说明有趋势），三次观察 t 3.2、2.7、2.1，9 个分组里 9 个都是正回报。"
     where: "§9 Weak points; §8 Conclusion"
     product: [rates]
     driver: [rates, inflation]

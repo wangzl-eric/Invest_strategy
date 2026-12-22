@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "在合理的择时 IC 0.01 下，20 个合成世界里通过规则一次也没触发（0/20）；即使一个能完美交易植入信号的账本，日度换手扣成本后也没有 alpha。"
+  - zh: "10 个交易日窗口里上涨的占比中位数是 56%，是择时要跨过的门槛；快趋势规则每年翻转 4.4 次，每次 5 个基点成本下每年损耗 22 个基点。"
     where: "§8 Conclusion"
     product: [multi_asset]
     driver: [other]

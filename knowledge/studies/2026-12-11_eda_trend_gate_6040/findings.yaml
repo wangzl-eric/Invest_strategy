@@ -17,7 +17,7 @@ findings:
     when: before_stress
     evidence: training_only
     use: stand_alone
-  - zh: "债券门控没有择时能力（P7-1 IC −0.07，t −0.82），并在 2 次股票下跌之前（2015 年、2018 年第四季度）先砍掉了债券缓冲。"
+  - zh: "债券门控没有择时能力（排名与之后收益的相关 −0.07，t −0.82），并在 2 次股票下跌之前（2015 年、2018 年第四季度）先砍掉了债券缓冲。"
     where: "§8 Conclusion; lead decision"
     product: [rates]
     driver: [rates]

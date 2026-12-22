@@ -77,7 +77,9 @@ def _source(f: Dict[str, Any], v: "state.View", links: "page.Links") -> str:
         if p.startswith(base) and "/" not in p[len(base) :] and p.endswith("_数据探索.html")
     )
     name = pages[-1] if pages else base + "eda.md"
-    return f'<a href="{html.escape(links.repo(name))}">{html.escape(f.get("where", ""))}</a>'
+    sec = re.search(r"§\s*(\d+[a-z]?)", str(f.get("where", "")))
+    label = f"探索报告 §{sec.group(1)}" if sec else "探索报告"
+    return f'<a href="{html.escape(links.repo(name))}">{label}</a>'
 
 
 def _chips(f: Dict[str, Any]) -> str:
@@ -103,11 +105,22 @@ def _item(f: Dict[str, Any], v: "state.View", links: "page.Links", card: bool) -
             else f'<a class="rh-fcard" href="{html.escape(links.topic(f["card"]))}">{html.escape(f["card"])}</a> '
         )
     )
-    who = html.escape(str(f.get("who_pays", "")))
+    who = str(f.get("who_pays", "")).strip()
+    payer = f"谁付出代价：{html.escape(who)}　·　" if who and not who.startswith("无") else ""
     return (
         f'<li class="rh-fitem" {attrs}><div class="rh-fzh">{head}{html.escape(f["zh"])}</div>'
         f'<div class="rh-fmeta">{_chips(f)}</div>'
-        f'<div class="rh-fsub">谁付出代价：{who}　·　出处：{_source(f, v, links)}</div></li>'
+        f'<div class="rh-fsub">{payer}出处：{_source(f, v, links)}</div></li>'
+    )
+
+
+def by_use(found: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The page's order: by use (the vocabulary's order), newest study first inside each use."""
+    order = list(lib.USE)
+    newest_first = sorted(found, key=lambda f: f["study"], reverse=True)
+    return sorted(
+        newest_first,
+        key=lambda f: order.index(f["use"]) if f.get("use") in order else len(order),
     )
 
 
@@ -201,7 +214,7 @@ def page_html(v: "state.View", links: "page.Links") -> str:
         ' <button type="button" id="fclear">清除筛选</button></p>'
         f"{_filters(found)}"
         f'<style>{CSS}</style><ul class="rh-flist">'
-        + "".join(_item(f, v, links, False) for f in found)
+        + "".join(_item(f, v, links, False) for f in by_use(found))
         + "</ul></section>"
     )
     stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"

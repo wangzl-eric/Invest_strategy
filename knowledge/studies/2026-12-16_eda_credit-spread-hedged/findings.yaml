@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: stand_alone
-  - zh: "B 臂 2008–2021 年最大回撤 −6.3%，崩盘窗口里最差回撤 −3.7%，比 A 臂的 −5.1% 浅。"
+  - zh: "用对冲信用替换久期后，账本 2008–2021 年最大回撤 −6.3%，崩盘窗口里最差回撤 −3.7%，比不替换的 −5.1% 浅。"
     where: "§8 Conclusion"
     product: [credit]
     driver: [carry]

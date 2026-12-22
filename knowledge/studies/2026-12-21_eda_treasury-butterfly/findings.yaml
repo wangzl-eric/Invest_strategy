@@ -1,7 +1,7 @@
 study: 2026-12-21_eda_treasury-butterfly
 card: IDEA-109
 findings:
-  - zh: "期货蝴蝶价差轻微均值回归（VR(60) 0.75），但反向交易它的 z 值在成本前什么也没赚（P7-1 t 0.35，周度 P7-2 t 0.32，毛收益每月 +0.03%）。"
+  - zh: "期货蝴蝶价差轻微均值回归（60 天方差比 0.75），但反向交易它在成本前什么也没赚（t 0.35，周度 t 0.32，毛收益每月 +0.03%）。"
     where: "§8 Conclusion"
     product: [rates]
     driver: [rates]

@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: stand_alone
-  - zh: "做市商份额在下降，所以 2022 到 2025 年的保留期可能比训练期读得弱；5 个基点单边成本下的成本调整通过概率只有 0.01。"
+  - zh: "做市商份额在下降，所以 2022 到 2025 年的保留期可能比训练期读得弱。"
     where: "§8 Conclusion; spec decision"
     product: [rates]
     driver: [flows]

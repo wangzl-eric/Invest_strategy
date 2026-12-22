@@ -17,7 +17,7 @@ findings:
     when: during_stress
     evidence: training_only
     use: risk_warning
-  - zh: "按所有者的尺度，只用看跌期权一条腿比同波动下直接降杠杆更差：危机月每月 −0.24%（t −2.32），最大回撤 −20.8% 对 −18.2%。"
+  - zh: "只用看跌期权一条腿比同波动下直接降杠杆更差：危机月每月 −0.24%（t −2.32），最大回撤 −20.8% 对 −18.2%。"
     where: "§8 Conclusion; lead decision"
     product: [multi_asset]
     driver: [volatility]

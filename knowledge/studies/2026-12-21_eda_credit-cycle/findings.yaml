@@ -1,7 +1,7 @@
 study: 2026-12-21_eda_credit-cycle
 card: IDEA-111
 findings:
-  - zh: "信用利差水平指向论点的方向，但在正确的 Newey-West 滞后下很弱（P7-1 t 1.64，P7-2 t 1.15），主要靠 2009-01 到 06 和 2020-03 的反弹月（去掉后 LQD t 1.21，HYG t 0.35）。"
+  - zh: "信用利差水平指向论点的方向，但很弱（t 1.64 和 1.15），主要靠 2009-01 到 06 和 2020-03 的反弹月（去掉后 LQD t 1.21，HYG t 0.35）。"
     where: "§8 Conclusion"
     product: [credit]
     driver: [business_cycle, valuation]

@@ -1,7 +1,7 @@
 study: 2026-12-16_eda_duration-direction
 card: IDEA-101
 findings:
-  - zh: "IEF 的超额收益在 12 个月里没有趋势（方差比 VR12 0.95），三次计数观察的 IC 全为负（−0.067、−0.116、−0.042）。"
+  - zh: "IEF 的超额收益在 12 个月里没有趋势（12 个月方差比 0.95，1 表示没有趋势），三次观察里排名与之后收益的相关全为负（−0.067、−0.116、−0.042）。"
     where: "§8 Conclusion"
     product: [rates]
     driver: [rates]

@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "唯一为正的读法是 SPY 的 10 个月趋势仍说持有的月份（P7-3 t 1.97，BH 0.11）。"
+  - zh: "唯一为正的读法是 SPY 的 10 个月趋势仍说持有的月份（t 1.97）。"
     where: "§8 Conclusion; §9 Scope comparison"
     product: [equity]
     driver: [business_cycle]

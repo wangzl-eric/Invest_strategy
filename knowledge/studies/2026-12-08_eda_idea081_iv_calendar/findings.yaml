@@ -17,11 +17,3 @@ findings:
     when: always
     evidence: also_2022_2025
     use: none
-  - zh: "2010 年起的 E-mini 期权里，没有一种持有收益形式在扣掉股票 beta 和成本后还成立：直接跨式毛 alpha −0.4 个基点，日历价差先验净 −3 个基点。"
-    where: "§8 Close memo"
-    product: [volatility, equity]
-    driver: [carry]
-    who_pays: "无"
-    when: always
-    evidence: training_only
-    use: risk_warning

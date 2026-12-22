@@ -9,14 +9,6 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "按文献衰减后的先验，转月效应约要 264 个训练期转月才能与噪声区分；按旧的全样本大小同一检验能测出 69 次。"
-    where: "§8 Close memo"
-    product: [equity]
-    driver: [calendar]
-    who_pays: "无"
-    when: always
-    evidence: training_only
-    use: risk_warning
   - zh: "训练期里转月窗口的示意组合扣成本后比同仓位对照每年多 88 个基点（t 1.35）：2000 到 2010 年 +210 个基点（t 2.39），2011 到 2021 年 −37 个基点（t −0.39）。"
     where: "§7a Correction (G242); the card's settlement-and-era failure row"
     product: [equity]
@@ -25,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: risk_warning
-  - zh: "转月的 P7-1 斜率 +1.47e-04（t 1.82，单边 p 0.035，BH 调整后 0.065），是训练期里唯一一次用掉的观察。"
+  - zh: "训练期里唯一用掉的那次观察，转月窗口的斜率为正（t 1.82，单边 p 0.035）。"
     where: "§7 addendum (G242)"
     product: [equity]
     driver: [calendar]

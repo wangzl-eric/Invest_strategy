@@ -17,11 +17,3 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "指数层面的到期周效应在文献里约每周 10 个基点，而日噪声 120 个基点、训练期只有 264 个独立的到期周，无法测量。"
-    where: "§8 Close memo"
-    product: [equity]
-    driver: [calendar]
-    who_pays: "无"
-    when: always
-    evidence: training_only
-    use: risk_warning

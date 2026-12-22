@@ -82,6 +82,29 @@ USE: Dict[str, str] = {
     "none": "没有用处",
 }
 FIELDS = ("zh", "where", "product", "driver", "who_pays", "when", "evidence", "use")
+#: Words a finding may not use (the lead, 2026-12-22): the owner reads the page in plain Chinese, and a finding is a fact
+#: about a market or a limit of the data, never a pass chance, power or a made-up world (DX155, DX156, DX165).
+#: Each entry is (pattern, what to say instead). ``refused_words`` is the check; the page's own check follows it.
+REFUSED = (
+    (r"P\d-\d", "test codes such as P7-1: say what was measured"),
+    (
+        r"(?<![A-Za-z])IC(?![A-Za-z])",
+        "IC: say the correlation of the ranking with the next return",
+    ),
+    (r"(?<![A-Za-z])BH(?![A-Za-z])", "BH: leave out the adjusted p"),
+    (r"VR\d+|(?<![A-Za-z])R1(?![A-Za-z0-9])", "VR12 and R1: say what was compared"),
+    (r"[A-F] 臂|(?<![A-Za-z])F\d(?![A-Za-z0-9])", "arm names: say what the arm does"),
+    (r"Spearman|Newey|类内|所有者的尺度", "method words: say what was measured"),
+    (r"根(?![据本源])", "根 (a futures root): say the commodity or contract"),
+    (
+        r"先验|功效|有效下注|独立下注|通过概率|合成世界|多少机会",
+        "a pass chance, power or made-up world (DX155, DX156, DX165)",
+    ),
+    (
+        r"\d(?:\.\d+)?e[+-]?\d+",
+        "scientific notation: write the number in words or percent",
+    ),
+)
 _CJK = re.compile(r"[一-鿿]")
 _DIGIT = re.compile(r"\d")
 
@@ -94,6 +117,11 @@ def _as_list(v) -> List[str]:
 
 def path_of(study: str) -> Path:
     return STUDIES / study / FILE
+
+
+def refused_words(zh: str) -> List[str]:
+    """What a finding's sentence says that the owner's page does not use (empty when it is fine)."""
+    return [why for pat, why in REFUSED if re.search(pat, zh)]
 
 
 def problems_in(data: object, study: str) -> List[str]:
@@ -128,6 +156,8 @@ def problems_in(data: object, study: str) -> List[str]:
         zh = str(f.get("zh", ""))
         if zh and (not _CJK.search(zh) or not _DIGIT.search(zh)):
             out.append(f"{at}: zh is one plain Chinese sentence with a number")
+        for why in refused_words(zh):
+            out.append(f"{at}: zh uses {why}")
         if len(zh) > 160:
             out.append(f"{at}: zh is {len(zh)} characters, one sentence is at most 160")
         for key, vocab in (("product", PRODUCT), ("driver", DRIVER)):

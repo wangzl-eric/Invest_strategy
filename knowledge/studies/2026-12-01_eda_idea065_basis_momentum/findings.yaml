@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: condition
-  - zh: "评分能持续约一个月（1 个月排名自相关 0.87），12 个月后几乎无关（−0.04），6 个根的排名变动达到 10%。"
+  - zh: "评分能持续约一个月（1 个月排名自相关 0.87），12 个月后几乎无关（−0.04），6 个商品品种的排名变动达到 10%。"
     where: "§2 chain table, trace and returns rows"
     product: [commodity]
     driver: [carry]
@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: condition
-  - zh: "8 个商品根只有 4.81 个有效下注，带符号的链条只在 8 个根里的 6 个上成立。"
+  - zh: "带符号的链条只在 8 个商品品种里的 6 个上成立。"
     where: "§8 Conclusion; returns row"
     product: [commodity]
     driver: [carry]
