@@ -3652,7 +3652,10 @@ return Plotly;
 <body>
 <main>
 <div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea077_turn_of_month/eda.md">knowledge/studies/2026-12-07_eda_idea077_turn_of_month/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
-<section id="g242-curve" lang="zh-CN">
+<section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>IDEA-077（月末卖出、月初买回）：这张卡维持关闭。</b>月末最后 4 天和月初前 3 天买入权益 ETF，在 2000 到 2010 年确实多赚：扣掉成本后，每年比「同样仓位、不看日历」的对照多 2.1 个百分点（t 2.39）。2011 到 2021 年没有了，每年反而少 0.4 个百分点（t −0.39）。整段平均每年多 0.9 个百分点（t 1.35），其中成本每年吃掉 0.4 个百分点。</p>
+<p><b>为什么我不重开它：</b>卡片的故事是养老金和基金在月底要用现金，先卖后买，所以月底跌、月初涨。这个故事应该在三个地方留下痕迹，我们都没有看到：月末融资利率只高 1.5 个基点（t 1.09），ETF 在这几天的成交量没有变化（0.998 倍），10 年期国债收益率也几乎没动（每天 0.2 个基点，t 1.16）。收益有过，来源没有证实，近十年又没有了，再花一次检验说明不了更多。2011 年以后为什么消失，我们没有证据；「知道的人多了，提前做掉了」只是推断。</p>
+<p><b>它留下什么：</b>一条放进发现库的事实，日历效应在 2010 年后变弱。之后做「哪些溢价在变薄」（G249）时，会把它和别的溢价放在一起看。</p>
+<p><b>更正：</b>12 月 22 日上午的第一版把进出场成本算了两遍，净收益因此偏低。已改正，上面的数字是我用保存下来的每日收益重新算过的。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-22 11:45。下面是研究员的原页面，没有改动。</div></section><section id="g242-curve" lang="zh-CN">
 <h2>探索里的示意组合，不是回测报告（2026-12-22 补上，G242）</h2>
 <p class="g242-kind"><b>这是探索里的示意组合，不是回测报告。</b>它属于这张卡的探索页，用来看窗口里的收益是什么样子；它不是这张卡的回测报告，不能当作回测的数字引用。只用训练期（到 2021-12-31），一个观察（P7-1，记入信号账本的第 98 行，算观察，不算试验），没有第二个变体。结论不会因为它自己改变，由主管定。</p>
 <p><b>怎么做的（计划 <code>power_at_prior</code> (b) 原样）：</b>月末最后 4 个交易日加下月头 3 个交易日内，对任一天有行情的 77 只权益 ETF 等权持有，每只按前 63 日波动调到 8% 年化；窗口外空仓；次日开盘成交（P7-1 的对齐）；每次进出场扣 G70 实测的单边成本，没有免交易带，没有杠杆上限。对照：同样的 ETF，每天持有同一个平均仓位（窗口占全部 ETF 交易日的 33.4%），不看日历。</p>
@@ -3757,10 +3760,7 @@ draw(D.dates[0]);})();
 <section class="notation"><style>.notation table{border-collapse:collapse;font-size:14px;margin:6px 0}.notation th,.notation td{border:1px solid #ddd;padding:4px 8px;text-align:left;vertical-align:top}.notation th{background:#f4f6f8}</style><h3>符号说明</h3><p class="notation-note">这些符号在下面 eda.md 原文里也出现。</p><table><thead><tr><th>符号</th><th>读法</th><th>意思（白话）</th><th>单位</th><th>例子（真实数据）</th></tr></thead><tbody><tr><td>\(t\)</td><td>t 值</td><td>估计值除以它的误差；绝对值越大，越不像是巧合（Newey-West：把相邻日子的相关也算进误差）</td><td>无</td><td>P7-1：t = 1.82（滞后 1 行）</td></tr><tr><td>\(p\)</td><td>p 值</td><td>如果真的没有效应，看到这么大的斜率的可能性（这里是单边，只问斜率是否为正）</td><td>0 到 1</td><td>P7-1：p = 0.035</td></tr><tr><td>\(\mathrm{bp}\)</td><td>基点</td><td>万分之一；100 个基点是 1%</td><td>万分之一</td><td>每年成本 40.3 个基点</td></tr></tbody></table></section>
 </section>
 
-<h1 id="eda--idea-077-the-turn-of-the-month-across-the-core-etfs">EDA — IDEA-077 the turn of the month across the core ETFs</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>结论：这张卡维持关闭。</b>月末最后 4 天和月初前 3 天买入权益 ETF，在 2000 到 2010 年确实多赚：扣掉成本后，每年比「同样仓位、不看日历」的对照多 2.1 个百分点（t 2.39）。2011 到 2021 年没有了，每年反而少 0.4 个百分点（t −0.39）。整段平均每年多 0.9 个百分点（t 1.35），其中成本每年吃掉 0.4 个百分点。</p>
-<p><b>为什么我不重开它：</b>卡片的故事是养老金和基金在月底要用现金，先卖后买，所以月底跌、月初涨。这个故事应该在三个地方留下痕迹，我们都没有看到：月末融资利率只高 1.5 个基点（t 1.09），ETF 在这几天的成交量没有变化（0.998 倍），10 年期国债收益率也几乎没动（每天 0.2 个基点，t 1.16）。收益有过，来源没有证实，近十年又没有了，再花一次检验说明不了更多。2011 年以后为什么消失，我们没有证据；「知道的人多了，提前做掉了」只是推断。</p>
-<p><b>它留下什么：</b>一条放进发现库的事实，日历效应在 2010 年后变弱。之后做「哪些溢价在变薄」（G249）时，会把它和别的溢价放在一起看。</p>
-<p><b>更正：</b>12 月 22 日上午的第一版把进出场成本算了两遍，净收益因此偏低。已改正，上面的数字是我用保存下来的每日收益重新算过的。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-22 11:43。下面是研究员的原页面，没有改动。</div></section>
+<h1 id="eda--idea-077-the-turn-of-the-month-across-the-core-etfs">EDA — IDEA-077 the turn of the month across the core ETFs</h1>
 <p><em>2026-12-07, researcher event-flows, plan goal G73. Plan: <code>eda_plan.md</code> (committed and pushed before
 any data run, 5545052). Checks: <code>checks.py</code> → <code>eda_results.json</code>; panels: <code>run_panels.py</code> →
 <code>data/panels.json</code>, <code>eda_assets/</code>. Descriptive data to 2025-09-30; the power simulation reads
