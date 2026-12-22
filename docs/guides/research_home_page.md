@@ -153,31 +153,40 @@ build leaves the old pages and is shown in the 来源 table.
 *2026-12-22, owner request.* Every concluded EDA has a **walkthrough notebook** and its saved files reachable from its
 card's page, block 「数据探索的中间结果」.
 
-- **The notebook** (`eda.ipynb`, or `eda_walkthrough.ipynb` beside a notebook someone worked in): one section per
-  `eda.md` section with the text as written, and under it the saved outputs of that step as tables and Plotly charts
-  (`eda_results.json`, `p7_looks.json`, `data/*`). **Read-only**: it loads files and shows them. No cell runs a predictive
-  look, an `eda_check` or a `run_*.py`, or writes the signal ledger, a trial or the lake. The last cell is a commented
-  re-run with the warning that looks are counted. It is executed once when built, so it opens with outputs (about 270 KB
-  each; charts capped at 10 per notebook); in JupyterLab *Run All* redraws it from the same files. Git-ignored inputs
-  are loaded only if present, with a one-line note otherwise.
+- **The notebook** (`eda.ipynb`, or `eda_walkthrough.ipynb` beside a notebook someone worked in): one section per `eda.md`
+  section with the text as written, and under it the saved outputs of that step as tables and Plotly charts
+  (`eda_results.json`, `p7_looks.json`, and **every other data file of the folder, whatever subfolder it sits in**:
+  `data/`, `results/` and others; G254). **Read-only**: it loads files and shows them. No cell runs a predictive look, an
+  `eda_check` or a `run_*.py`, or writes the signal ledger, a trial or the lake. The last cell is a commented re-run with
+  the warning that looks are counted. It is executed once when built, so it opens with outputs (about 370 KB each); in
+  JupyterLab *Run All* redraws it from the same files. Nothing is cut without a word: beyond 40 tables of one file, 60
+  rows of one table or 25 files the notebook says how much is left and how to see it (`W.show_file(HERE / '<file>',
+  everything=True)`). At most 10 curves and 10 bar charts are drawn; a curve of daily returns is their running sum, and
+  its title says so. A chart is saved as data and drawn by JupyterLab's own Plotly extension: a chart saved as a script
+  stays blank there until its cell is run (G254). Git-ignored inputs are loaded only if present, with a one-line note
+  otherwise.
 - **Vendor rows are withheld** (`knowledge/shared/eda/withheld.py`, the one list; the repository is public). A file on it
-  (contract-level CME option values, per-session CME futures returns, daily series built on Cboe's VIX family) shows in the
-  SAVED notebook only its name, row count, column names, date range and one Chinese line saying the rows are not in the
-  public copy because of the data terms; run on this Mac, the same cell shows the rows. The build sets the withhold for
-  its own kernel, and `home check --reports` fails a saved notebook that shows rows of a listed file. A new EDA whose data
-  file holds vendor rows adds a line to the list; summary statistics and per-episode results are not listed. The `/repo/`
-  viewer on this Mac still opens the files themselves. **Six of them are git-ignored (G236, owner 2026-12-22)** and
-  marked `local_only` in the list: the contract-level CME tables of IDEA-079 to 082. They are absent in CI, a fresh clone,
-  the jobs clone and the reading clone, so each listed file's row count, column names and date range are stored in
-  `withheld_meta.py` (a test compares them with the file where it is here) and neither the build nor the check reads the
-  file. With the file absent the cell prints the stored summary and says in Chinese that it stays on the owner's Mac, and
-  the card page lists it without a link and with the same line.
+  (contract-level CME option values, per-session CME futures returns, daily series built on Cboe's VIX family) shows in
+  the SAVED notebook only its name, row count, column names, date range and one Chinese line saying the rows are not in
+  the public copy because of the data terms; run on this Mac, the same cell shows the rows. The build sets the withhold
+  for its own kernel, and `home check --reports` fails a saved notebook that shows rows of a listed file. A new EDA whose
+  data file holds vendor rows adds a line to the list; summary statistics and per-episode results are not listed. **A
+  table outside `data/`** (for example in `results/`) of a study whose `study.yaml` names an input from Databento or Cboe
+  gets the same treatment without a line in the list (G254); JSON results are shown. The `/repo/` viewer on this Mac still
+  opens the files themselves. **Six of them are git-ignored (G236, owner 2026-12-22)** and marked `local_only` in the
+  list: the contract-level CME tables of IDEA-079 to 082. They are absent in CI, a fresh clone, the jobs clone and the
+  reading clone, so each listed file's row count, column names and date range are stored in `withheld_meta.py` (a test
+  compares them with the file where it is here) and neither the build nor the check reads the file. With the file absent
+  the cell prints the stored summary and says in Chinese that it stays on the owner's Mac, and the card page lists it
+  without a link and with the same line.
 - **Make or refresh it:** `python -m knowledge.shared.eda notebook <folder>` (`--all` is the re-runnable backfill of every
   concluded EDA, `--force` remakes a fresh one). `eda run` and `eda fill` make it themselves once `eda.md` is concluded.
   A scaffold notebook of `eda new` is replaced; a notebook someone has worked in never is.
-- **The check:** `eda check` holds a concluded EDA whose notebook is missing or older than `eda.md`, `eda_results.json`
-  or `p7_looks.json`; `home check --reports` (pre-commit and process audit check 8) names every such folder with the
-  command that makes it.
+- **The check:** `eda check` holds a concluded EDA whose notebook is missing or older than `eda.md`, `eda_results.json` or
+  `p7_looks.json`; `home check --reports` (pre-commit and process audit check 8) names every such folder with the command
+  that makes it, and also a notebook that leaves out a saved file in git or shows an older version of one (G254: fifteen
+  of forty-one left files out). A merge conflict in an `eda.ipynb`: take either side, then `eda notebook --force
+  <folder>`.
 - **On the card's page:** the folder's committed files, each with its size and one line, every one opens from
   `origin/main`: Markdown rendered, `.py` / `.txt` plain text, a notebook rendered read-only (nbconvert), a table
   (`.csv`, `.csv.gz`, `.jsonl`) as its first 200 rows with `?raw=1` for the whole file.
@@ -185,11 +194,14 @@ card's page, block 「数据探索的中间结果」.
   **reading clone** `~/PA Investment/Invest_strategy_read` (`RESEARCH_READING_CLONE`). The launchd agent
   `com.pa-investment.research-lab` (`scripts/run_research_lab.sh`, `scripts/setup_research_lab.sh install|update|remove`,
   installed from the jobs clone like the home agent) serves it with `IBKR_SHARED_ROOT` pointing at the main checkout so
-  lake reads work. The clone only fast-forwards to `origin/main`, **only when it is clean** (every 10 minutes, and after each
-  fetch of the home server: `home sync-reading`). If you changed a notebook there, it is left exactly as it is, the page
-  says so in red with the file names, and the clone waits until you save your copy elsewhere or `git restore` it. It never
-  resets, stashes or deletes. No research-pack save hook runs there, and nothing is ever run from or written into the main
-  checkout or the jobs clone. JupyterLab's token is printed in `logs/research_lab.error.log` of the jobs clone.
+  lake reads work. The clone fast-forwards to `origin/main` every 10 minutes and after each fetch of the home server
+  (`home sync-reading`). **Your changes never stop it and are never lost (G254):** a file you changed that main did not
+  touch stays as you left it; one that main changed too is first saved beside it as `<name>_我的改动_<date>_<time>`, and the
+  card's page links to that copy; a notebook you only opened (JupyterLab rewrites its metadata) needs no copy. Before G254
+  the clone waited until it was clean, and opening four notebooks on 2026-12-22 stopped it. It never resets, stashes or
+  deletes, and a clone with commits of its own is left alone and named in red on the page. To work on a notebook for
+  longer, save it under your own name. No research-pack save hook runs there, and nothing is ever run from or written into
+  the main checkout or the jobs clone. JupyterLab's token is printed in `logs/research_lab.error.log` of the jobs clone.
 
 ### Strategy cards
 

@@ -918,7 +918,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-07_eda_idea076_option_expiry_week` · complete · data to 2025-09-30
 
 - **Question**: Do option market makers' hedges around the monthly expiration leave a higher expiration-week and lower following-week return in equity ETFs, link by link, and does it survive the screen's next-open fill?
-- **Verdict**: Not powered: expiration-week volume 1.06 times the week after, but VIX falls only 0.75% more (t -0.66) and the week is not calmer (1.02); P7-1 power 0.13 at the prior and 0.12 for the quarterly design, below the 0.20 stop line after two attempts; costs exceed the prior gap at 5 bp and at measured costs; recommendation close; no look spent
+- **Verdict**: Not powered: expiration-week volume 1.06 times the week after, but VIX falls only 0.75% more (t -0.66) and the week is not calmer (1.02); P7-1 power 0.13 at the prior and 0.12 for the quarterly design, below the 0.20 stop line after two attempts; costs exceed the prior gap at 5 bp and at measured costs; recommendation close; one look spent 2026-12-22 (G242, ledger row 97): P7-1 slope -8.3e-05, t -1.00; on the corrected third-Friday calendar -4.1e-05, t -0.49 (same look, not recorded), illustration book net gap -57 bp a year (t -0.98), recommendation unchanged
 - **Next step**: the lead decides on eda.md section 8 (recommendation close); the three declared looks stay unspent
 
 | Input | From | Check |
@@ -933,7 +933,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-07_eda_idea077_turn_of_month` · complete · data to 2025-09-30
 
 - **Question**: Do month-end cash needs and turn-of-month inflows leave a lower pre-turn and higher turn-window return in equity ETFs, link by link, and does it survive the screen's next-open fill?
-- **Verdict**: Not powered: no chain link holds (month-end funding +1.5 bp t 1.09; equity turn volume 0.998; 10-year yield up before the turn by 0.2 bp a session t 1.16; VIX t -0.19); P7-1 power 0.185 at the prior and P7-3 0.17, below the plan's 0.20 line; the score covers its costs at 5 bp, at measured costs and at set 3's 2 bp-floor cost; recommendation close; no look spent
+- **Verdict**: Not powered: no chain link holds (month-end funding +1.5 bp t 1.09; equity turn volume 0.998; 10-year yield up before the turn by 0.2 bp a session t 1.16; VIX t -0.19); P7-1 power 0.185 at the prior and P7-3 0.17, below the plan's 0.20 line; the score covers its costs at 5 bp, at measured costs and at set 3's 2 bp-floor cost; recommendation close; one look spent 2026-12-22 (G242, ledger row 98): P7-1 slope 1.47e-04, t 1.82 one-sided p 0.035 (BH 0.065), illustration book net gap +88 bp a year (t 1.35; +210 in 2000-2010, -37 in 2011-2021), recommendation unchanged
 - **Next step**: none: closed on the lead's decision (DX54, 2026-12-07, eda.md section 8), card moved to graveyard (G75); the three declared looks stay unspent
 
 | Input | From | Check |

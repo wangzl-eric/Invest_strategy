@@ -66,8 +66,9 @@ not support is left out. `python -m knowledge.shared.findings check` validates e
 concluded exploration dated 2026-12-23 or later without one. The research home page's 发现库 (`/findings`) lists them all.
 
 **Walkthrough notebook (G232).** A concluded EDA also leaves `eda.ipynb` (made by `python -m knowledge.shared.eda notebook
-<folder>`; `eda run` / `eda fill` make it): a read-only notebook that shows the saved outputs section by section. `eda check`
-holds a concluded EDA whose notebook is missing or stale. Guide: `docs/guides/research_home_page.md`.
+<folder>`; `eda run` / `eda fill` make it): a read-only notebook that shows every saved output, section by section, whatever
+subfolder it sits in. `eda check` holds a concluded EDA whose notebook is missing or stale; pre-commit also refuses one
+that leaves out a saved file or shows an older version of it (then: `eda notebook --force <folder>`). Guide: `docs/guides/research_home_page.md`.
 
 **Reserved windows (G175).** [`RESERVATIONS.yaml`](RESERVATIONS.yaml) lists the years of each market held unread for one
 future test. The check refuses a study dated 2026-12-20 or later whose dataset, series and years overlap one. Read other

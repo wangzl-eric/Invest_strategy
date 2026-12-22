@@ -8,12 +8,18 @@ a table of contract-level or per-session vendor values shown in it would be anot
 SAVED output shows only its name, row count, column names, date range and one Chinese line; the rows appear when someone
 runs the cell on this Mac (the build sets ``PUBLIC_BUILD`` for its kernel; a person's own session does not).
 Summary statistics and per-episode results are not listed. A new EDA whose data file holds vendor rows adds a line here.
+
+**And one automatic rule (G254).** The files under ``data/`` were read one by one for the list. A table saved anywhere else
+in a study folder (``results/`` and others, shown since G254) follows the study's own record: when an input in
+``study.yaml`` comes from Databento or Cboe, the saved output holds the table's summary and not its rows, even where the
+table itself would be harmless. JSON files hold results, not rows, and are shown.
 """
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional, Tuple
 
 from knowledge.shared.eda.withheld_meta import META
@@ -91,6 +97,52 @@ WITHHELD = (
     _r(_OVN, "data/book_daily.csv.gz", CME, _DATABENTO),
     _r("2026-12-21_eda_treasury-butterfly", "data/book_daily.csv.gz", CME, _DATABENTO),
 )
+
+
+#: first part of an input's dataset name in ``study.yaml`` -> whose data it is
+_INPUTS = (
+    ("databento/", CME, _DATABENTO),
+    ("features/futures/", CME, _DATABENTO),
+    ("features/options/", CME, _DATABENTO),
+    ("cboe/", CBOE, _CBOE),
+)
+_ROWS = (".csv", ".csv.gz", ".jsonl")
+_LOG = "sandbox_log.jsonl"  # what was run and read, in words: no vendor rows
+
+
+def _study_vendor(folder: Path) -> Optional[Tuple[str, str]]:
+    import yaml
+
+    record = folder / "study.yaml"
+    if not record.exists():
+        return None
+    inputs = (yaml.safe_load(record.read_text(encoding="utf-8")) or {}).get("inputs")
+    text = "\n".join(str(i) for i in inputs or [])
+    for start, vendor, reason in _INPUTS:
+        if start in text:
+            return vendor, reason
+    return None
+
+
+def rule_for(path: Path) -> Optional[Rule]:
+    """The rule for one file of a study: the list above, else the automatic rule for a table outside ``data/``."""
+    path = Path(path)
+    rel = repo_relative(path.as_posix())
+    listed = match(rel)
+    parts = rel.split("/")  # knowledge / studies / <folder> / ...
+    if listed or not rel.startswith("knowledge/studies/") or len(parts) < 4:
+        return listed
+    if parts[3] == "data" or not path.name.endswith(_ROWS) or path.name == _LOG:
+        return None
+    if not path.exists():
+        return None
+    vendor = _study_vendor(path.parents[len(parts) - 4])
+    if vendor is None:
+        return None
+    from knowledge.shared.eda.walkthrough import describe
+
+    rows, columns, dates = describe(path)
+    return Rule(rf"^{re.escape(rel)}$", *vendor, rows, columns, dates)
 
 
 def match(repo_path: str) -> Optional[Rule]:

@@ -511,14 +511,25 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
         "笔记本只读这些保存下来的结果，不重跑，也不会写账本。</p>"
     ]
     st = v.reading
-    if st is not None and st.state == "dirty":
+    if st is not None and st.state in ("error", "missing"):
         parts.append(
-            '<p class="small" style="color:#b00020"><b>阅读副本没有更新：</b>你在 JupyterLab 里改过 '
-            + esc("、".join(st.dirty[:6]))
-            + "。改动原样保留；把它们另存或还原后才会跟上最新版。</p>"
+            '<p class="small" style="color:#b00020"><b>JupyterLab 里的笔记本可能不是最新版：</b>'
+            f"{esc(st.detail)}</p>"
         )
-    elif st is not None and st.state in ("error", "missing"):
-        parts.append(f'<p class="small mute">JupyterLab 的阅读副本：{esc(st.detail)}</p>')
+    mine = [
+        m
+        for m in (st.mine if st is not None else [])
+        if any(m.startswith(folder + "/") for folder, _ in found)
+    ]
+    if mine:  # the owner changed a file that main changed too: both are there
+        parts.append(
+            '<p class="small">你在 JupyterLab 里改过的版本另存在这里，没有丢：'
+            + "、".join(
+                a(readclone.LAB + "/lab/tree/" + quote(m), esc(m.rsplit("/", 1)[-1]))
+                for m in mine
+            )
+            + "</p>"
+        )
     for folder, items in found:
         rows = []
         for it in items:

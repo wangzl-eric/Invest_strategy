@@ -1,5 +1,7 @@
 """IDEA-076 EDA — the card's own analyses (design §3a). One @eda_check per row of eda_plan.md §2.
 
+2026-12-22 (G242): `expirations` fixed — the third Friday was the fourth in months that start on a Friday.
+
 2026-12-07: written by Claude (researcher event-flows, plan G72) after the plan was committed and
 pushed (8679591) and before any ETF return, volume, VIX value or event date was read.
 
@@ -101,7 +103,10 @@ def expirations(sessions: pd.DatetimeIndex) -> pd.DataFrame:
     whether it moved off a Friday, and whether the month is quarterly."""
     rows = []
     for m in pd.period_range(sessions[0], sessions[-1], freq="M"):
-        first_friday = pd.Timestamp(m.start_time) + pd.offsets.Week(weekday=4)
+        start = pd.Timestamp(m.start_time)
+        # 2026-12-22 correction (G242): `Week(weekday=4)` skips a week when the month starts on a Friday, which made
+        # the fourth Friday of 45 of 309 months the "third"; the first Friday is the first date on or after day 1.
+        first_friday = start + pd.Timedelta(days=(4 - start.weekday()) % 7)
         third = first_friday + pd.Timedelta(days=14)
         pos = sessions.searchsorted(third, side="right") - 1
         if pos < 0 or sessions[pos] < third - pd.Timedelta(days=4):
