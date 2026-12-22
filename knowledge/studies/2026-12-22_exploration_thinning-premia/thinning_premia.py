@@ -545,6 +545,9 @@ def second_method(fac: pd.DataFrame) -> dict:
 
 def combine(p1: dict, p3: dict, p4: dict, p5: dict, sm: dict) -> dict:
     """The numbers the page and its checker use, flat keys without dots."""
+    p1, p3, p4, p5, sm = (
+        json.loads(json.dumps(x, default=float)) for x in (p1, p3, p4, p5, sm)
+    )  # string keys, as saved
     out = dict(
         made=str(pd.Timestamp.today().date()),
         unit_check=p1["unit_check_mkt_rf_2020_03"],
