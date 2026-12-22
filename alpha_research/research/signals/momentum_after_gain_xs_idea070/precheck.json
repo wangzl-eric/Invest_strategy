@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "spec_path": "alpha_research/research/signals/momentum_after_gain_xs_idea070/signal.yaml",
+  "spec_kind": "signal",
+  "spec_id": "momentum_after_gain_xs_idea070",
+  "spec_hash": "5841d4e5e602e8d1168b7b58f246866552b83a84c5c6e946321146f4c71a5312",
+  "spec_sha256": "3e05bb246f26ec24eb16b984c28c0945e7e906cf881aed52b84f6d9d7785c275",
+  "n_trials": 12,
+  "commit": "426d26c927e9328e616bc9afa8a5ebaa56a34785",
+  "pushed": true,
+  "checker_session": "spec-check-g274-7c1f4a9e",
+  "checked_at": "2026-12-22T21:18:49+00:00",
+  "status": "hold",
+  "findings": [
+    {
+      "item": "look_ahead",
+      "result": "ok",
+      "detail": "momentum.py xsmom_12_1_after_gain: mom = tr(t-21)/tr(t-252)-1; thirds from mom.shift(21); F(t) = tr(t)/tr(t-21)-1 top minus bottom; rows <= t only. No negative shift, centred window, bfill or full-sample statistic; no trailing shift on the score. Inputs come through the bundle (etf_bars, DTB3 with a lag entry in pit.py). first_score only drops early rows. Registered signal; truncation tests and tests/unit/test_signals_momentum_after_gain.py ran: 10 passed."
+    },
+    {
+      "item": "n_trials",
+      "result": "note",
+      "detail": "12 = 10 ledger rows of xs_momentum (recounted with `signals ledger`: two each for IDEA-064, 066, 068, 070, 072) + the 0.14 spread autocorrelation (lead's ruling on the card) + this run. The arithmetic holds; one variant. It does not count the post-2021 readings held under item eda. The screen span 2001-02 to 2025-09 contains the training months on which the on/off IC difference (+0.075 against -0.027) was already seen, so the screen is not fresh evidence there."
+    },
+    {
+      "item": "thesis_match",
+      "result": "note",
+      "detail": "Horizon 21 sessions matches the one-month mechanism; cross_sectional ranks which fund wins and the gate is the card's sketch; higher score = higher 12-1 rank and the score exists only when F>0, the predicted sign. The 77 tickers equal the study's UNIVERSE, all in core_etfs.yaml, none leveraged; universe_rules 2 and gate_rules 3 are current. Baselines equal_weight, inverse_vol, momentum_12_1: under set 3 a cross-sectional spec needs mean IC above each and spanning alpha above zero. For the owner: the signal's IC mean is over on days only and the baselines' over all days (disclosed in the header); the screen judges the dollar-neutral rank and a fixed top_25, not the card's top third of scored funds else T-bills; the 77 funds are those alive today."
+    },
+    {
+      "item": "economic_case",
+      "result": "ok",
+      "detail": "The thesis names who under-prices the winners, why the streaks come, and three failure conditions with proxies; the chain who -> pressure -> trace -> returns is in eda_plan.md section 1 and each link could be contradicted (the who link was not found: undecided). Economically supported: yes. Industry and factor momentum and one-month factor persistence are published (under-reaction and performance chasing give a payer), so an informed sceptic would grant a reason to keep paying; that sceptic would add that no flow trace was seen and that extra turnover from a gate read every five sessions could eat much of it, though costs do not plainly exceed it."
+    },
+    {
+      "item": "live_sources",
+      "result": "note",
+      "detail": "yfinance/bars/etf_us/1d: live (ingest 2026-12-21, sessions to 2026-12-18), signed off WARN (owner 2026-11-16 theme pool, earlier core pool); open ETF-KI-6 (ret_total may be wrong on ex-dates in 10 split windows; EEM, EFA and others of these funds are in the universe) and ETF-KI-3 (close only, not used). DTB3 in fred/macro/global/native: signed off WARN (owner 2026-11-17); its file ends 2026-11-25 and was not in the December partial re-ingests, which still covers the 2025-09-30 clock. No input frozen or unsigned."
+    },
+    {
+      "item": "committed",
+      "result": "ok",
+      "detail": "git status is clean; signal.yaml and momentum.py are at 426d26c9, which is on origin/claude/rf-team-g274-momentum-gate (ls-remote agrees). gate_rules 3 = gate_rules.screen.current."
+    },
+    {
+      "item": "eda",
+      "result": "ok",
+      "detail": "`eda check IDEA-070 --spec` passes on all 8 lines: plan before data, data before spec, P7 looks end by 2021-12-31, n_trials 12 >= 3. No chain link is refuted. The spec departs from EDA section 5 (condition test at month-ends) with the lead's reason written in section 8 and on the card. It leans on no post-hoc analysis."
+    },
+    {
+      "item": "eda",
+      "result": "hold",
+      "detail": "eda.md reports predictive statistics on data after 2021-12-31 that are not ledger looks and are not in n_trials. (1) Row gate_flips_more_after_2021 (and section 4): changes of the gate's state from month m-1 to m, 0.42 a month from 2021-01 to 2025-09 (57 months; checks.py, regimes.py _post_2021). G(m) != G(m-1) exactly when the gate known at m-1 called the sign of the momentum spread's month-m return wrongly, so this is the gate's next-month hit rate (58%) on that window. It is the same pairing of the gate's input with the next month's spread that the lead ruled a counted look for the 0.14 autocorrelation, and that amendment item 5 declined to compute. (2) Section 3 gives the mean monthly return of the top-minus-bottom thirds to 2025-09 (+0.21%, training +0.23%): the ungated ranking read past 2021, against the header's 'After 2021 no look read the ranking'. The header discloses the chart and the sign changes as weak evidence but does not count them. In favour of the author: the row was fixed in the plan before any data, as descriptive."
+    }
+  ]
+}

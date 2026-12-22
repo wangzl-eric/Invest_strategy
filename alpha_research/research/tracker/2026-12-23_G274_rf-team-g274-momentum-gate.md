@@ -10,3 +10,13 @@
 - Files: `alpha_research/signals/library/momentum.py`, `tests/unit/test_signals_momentum_after_gain.py`,
   `alpha_research/research/signals/momentum_after_gain_xs_idea070/`, `knowledge/reports/IDEAS.md`
 - Status: IN PROGRESS
+
+### 2026-12-23 — G274: the pre-check holds the spec; no run (bond-state)
+- The score table now starts at `first_score` (lead's decision, before any return), so signal and baselines share the sample.
+- A fresh agent ran the spec-check: **hold** on item 7 (`precheck.json`). `eda.md` shows two readings past 2021 that are not in
+  `n_trials`: the gate changes state 0.42 times a month over 2021-01 to 2025-09 (a sign version of the autocorrelation
+  already ruled a look), and the mean of the ungated spread to 2025-09. The header's "After 2021 no look read the ranking"
+  is therefore wrong.
+- No recorded run, no ledger row. The trial is not spent. Waiting on the lead.
+- Files: `precheck.json`, this entry
+- Status: BLOCKED (lead)
