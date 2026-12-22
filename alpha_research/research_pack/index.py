@@ -33,6 +33,7 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 
 from alpha_research.research_pack.stages import StageStore
+from alpha_research.research_pack.withheld import NOTE, is_withheld
 from core.paths import repo_root, shared_path
 
 RESEARCH = Path("alpha_research/research")
@@ -121,6 +122,7 @@ def _screens(forks) -> List[Test]:
             store.get("04_eval", "battery"),
             store.get("06_verdict", "verdict"),
         )
+        hidden = is_withheld(spec.parent)
         p = b["primary"]
         stat = (
             f"IC {_f(p.get('mean'))} (NW t {_f(p.get('tstat'), 2)}), BH p "
@@ -130,12 +132,14 @@ def _screens(forks) -> List[Test]:
             stat += (
                 f"; loses to {', '.join(v['checks']['baselines'].get('failed') or [])}"
             )
+        if hidden:  # G262: the verdict only, and no link to a report that is not in git
+            stat = NOTE
         t = Test(
             "quick_screen",
             f"screen__{m.signal_id}",
             m.signal_id,
             spec.relative_to(repo_root()).as_posix(),
-            spec.parent.relative_to(repo_root()).as_posix(),
+            None if hidden else spec.parent.relative_to(repo_root()).as_posix(),
             v["verdict"],
             stat,
             rec["research_clock"],
@@ -145,7 +149,7 @@ def _screens(forks) -> List[Test]:
             rec["provenance"],
             store=store,
         )
-        if store.entries("05b_native"):
+        if store.entries("05b_native") and not hidden:
             t.native = _native_line(store.get("05b_native", "native"))
         t.reruns = _reruns(store)
         t.forks = [f for f in forks if f.get("test") == m.signal_id]

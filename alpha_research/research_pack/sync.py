@@ -25,7 +25,9 @@ from typing import Any, Dict, List, Optional
 
 import nbformat
 
+from alpha_research.research_pack.report import manifest_rel
 from alpha_research.research_pack.stages import StageStore
+from alpha_research.research_pack.withheld import pack_folder
 from core.paths import repo_root
 
 REPORT_TAG = "report"
@@ -90,7 +92,8 @@ def resolve(nb: nbformat.NotebookNode, notebook: Optional[Path] = None) -> Pack:
         )
     else:
         raise ValueError(f"unknown test_type '{kind}'")
-    return Pack(kind, spec_path.parent, store, template)
+    home = pack_folder(spec_path) if kind == "quick_screen" else spec_path.parent
+    return Pack(kind, home, store, template)
 
 
 def explore_index(nb: nbformat.NotebookNode) -> int:
@@ -266,7 +269,9 @@ def sync(notebook: Path) -> Dict[str, Any]:
         mdhtml.refresh(report)
     state = {
         **read_state(pack.store),
-        "notebook": str(notebook.resolve().relative_to(repo_root())),
+        "notebook": manifest_rel(
+            notebook
+        ),  # a withheld pack lives outside the checkout
         "fingerprint": fp,
         "last_sync": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "replay_edited_cells": edited,

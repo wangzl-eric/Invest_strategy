@@ -316,8 +316,23 @@ def record_screen(
     _edit(change)
 
 
-def screen_summary(result: dict) -> str:
-    """One line from a ``signals.screen`` result: the gate numbers and what failed."""
+def screen_summary(result: dict, *, withheld: bool = False) -> str:
+    """One line from a ``signals.screen`` result: the gate numbers and what failed.
+
+    ``withheld`` (a spec folder with ``WITHHELD.md``, G262): the failed gates by name, no number.
+    """
+    if withheld:
+        from alpha_research.research_pack.withheld import NOTE
+
+        checks = result.get("checks", {})
+        names = [k for k, c in checks.items() if not c.get("passed", True)]
+        beaten = checks.get("baselines", {}).get("failed") or []
+        if beaten:
+            names = [n for n in names if n != "baselines"] + [
+                "loses to " + ", ".join(beaten)
+            ]
+        said = "failed: " + "; ".join(names) if names else "every gate passed"
+        return f"{said}; {NOTE}"
     p = result.get("primary", {})
     bh = result.get("fdr", {}).get("bh_adjusted_p")
     parts = [

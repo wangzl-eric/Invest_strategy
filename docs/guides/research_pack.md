@@ -210,6 +210,17 @@ compares its saved files with the recomputation, `2026-12-13_eda_stress_gate`). 
 `assert verdict == recorded_verdict` is **not** softened: a card whose verdict flips under today's data is for the lead
 to read, not for the page to hide.
 
+## A screen whose numbers stay off the public repo (`WITHHELD.md`, G262)
+
+Some data may not be passed on: the repo is public, and a number computed from exchange settles (CME) is not committed
+until the terms are on file. Put a file `WITHHELD.md` in the spec folder **before the run**, three lines: why, where the
+pack is, who can open it. Then `research_pack build` and the fail test write the notebook, report, figures and fail test
+under `data/signal_runs/<signal_id>/<spec hash>/pack/` (not in git); `research_pack check` reads them there and fails if
+a pack file stands in the spec folder; the card's `*screen:*` line names the failed gates and no number; `RESEARCH_INDEX.md`
+shows the verdict and "numbers kept on the owner's computer (exchange terms)"; the home page links the study's `eda.md`.
+`research_pack rerun` refuses such a folder, and a condition test with the marker is not supported (refused). What this
+does **not** cover: anything written by hand (spec header, card text, tracker, findings, PR text). Read the diff.
+
 ## Re-runs: when the numbers move
 
 ```bash

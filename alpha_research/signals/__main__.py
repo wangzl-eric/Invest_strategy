@@ -369,7 +369,10 @@ def _precheck_cmd(args) -> int:
 
 def _write_back(result: dict, manifest_path: str) -> None:
     """Record a PASS/FAIL on every IDEAS card the signal declares (idea funnel, WP-2.4)."""
+    from pathlib import Path
+
     from alpha_research.ideas import record_screen, screen_summary
+    from alpha_research.research_pack.withheld import is_withheld
 
     for idea in result.get("idea_ids") or []:
         try:
@@ -379,7 +382,9 @@ def _write_back(result: dict, manifest_path: str) -> None:
                 verdict=result["verdict"],
                 signal_id=result["signal_id"],
                 spec_hash=result.get("spec_hash", ""),
-                summary=screen_summary(result),
+                summary=screen_summary(
+                    result, withheld=is_withheld(Path(manifest_path).parent)
+                ),
                 manifest_path=manifest_path,
             )
             print(f"  recorded on {idea}")

@@ -93,10 +93,12 @@ def subject_for(spec_path: str | Path, run: Optional[str] = None) -> Subject:
                 store.get("05_portfolio", "portfolio_long_flat")
             )
         meta = store.manifest()
+        from alpha_research.research_pack.withheld import pack_folder
+
         return Subject(
             "screen",
             m.signal_id,
-            spec_path.parent,
+            pack_folder(spec_path),
             pd.Timestamp(meta["research_clock"]),
             meta["fingerprint"]["id"],
             m.thesis,

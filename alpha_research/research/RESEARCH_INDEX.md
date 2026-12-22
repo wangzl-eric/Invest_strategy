@@ -1,10 +1,10 @@
 # Research index
 
-*Generated 2026-12-13 by `python -m alpha_research.research_pack index` — do not edit by hand.*
+*Generated 2026-12-22 by `python -m alpha_research.research_pack index` — do not edit by hand.*
 
 Every recorded test, newest packs included. Each row links to its **report** (spec, verdict, numbers, charts) and its **replay notebook** (the pipeline step by step, each step checked against the saved stage). The intermediate stages themselves live beside each run (local); browse them with the research browser: `python -m alpha_research.research_pack index` then `python -m http.server --directory data 8765` → `http://localhost:8765/research_browser/`.
 
-**38 tests:** 22 quick screens, 7 conditional screens (gates), 9 formal reviews.
+**39 tests:** 23 quick screens, 7 conditional screens (gates), 9 formal reviews.
 
 ## Quick screens
 
@@ -15,6 +15,7 @@ Every recorded test, newest packs included. Each row links to its **report** (sp
 | `breakout_multi_track_a` | IDEA-037 | **FAIL** | IC 0.060 (NW t 2.52), BH p 0.018; loses to equal_weight, inverse_vol | — | 2025-04-24 | [report](signals/breakout_multi_track_a/report.md) · [notebook](signals/breakout_multi_track_a/notebook.ipynb) |
 | `commodity_carry_xs_idea053` | IDEA-053 | **FAIL** | IC 0.003 (NW t 0.10), BH p 1.000; loses to inverse_vol, momentum_12_1 | — | 2025-03-25 | [report](signals/commodity_carry_xs_idea053/report.md) · [notebook](signals/commodity_carry_xs_idea053/notebook.ipynb) |
 | `credit_equity_wedge_idea017` | IDEA-017 | **FAIL** | IC -0.104 (NW t -1.60), BH p 1.000; loses to momentum_12_1 | — | 2025-03-25 | [report](signals/credit_equity_wedge_idea017/report.md) · [notebook](signals/credit_equity_wedge_idea017/notebook.ipynb) |
+| `currency_carry_xs_idea067` | IDEA-067 | **PASS** | numbers kept on the owner's computer (exchange terms) | — | 2025-09-30 | — |
 | `dollar_trend_idea051` | IDEA-051 | **FAIL** | IC -0.038 (NW t -0.64), BH p 1.000; loses to equal_weight, inverse_vol | — | 2025-03-25 | [report](signals/dollar_trend_idea051/report.md) · [notebook](signals/dollar_trend_idea051/notebook.ipynb) |
 | `duration_carry_ts_idea049` | IDEA-049 | **PASS** | IC 0.223 (NW t 2.64), BH p 0.021 | Sharpe at $50,000: signal 0.32, long_flat 0.36 | 2025-04-28 | [report](signals/duration_carry_ts_idea049/report.md) · [notebook](signals/duration_carry_ts_idea049/notebook.ipynb) |
 | `duration_carry_xs_idea049` | IDEA-049 | **FAIL** | IC -0.064 (NW t -1.76), BH p 1.000; loses to inverse_vol, momentum_12_1 | — | 2025-04-28 | [report](signals/duration_carry_xs_idea049/report.md) · [notebook](signals/duration_carry_xs_idea049/notebook.ipynb) |

@@ -89,8 +89,14 @@ def _raw_lines(
         ]
 
 
-def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
-    """Write ``spec_dir/report.md`` and its figures; returns the report path."""
+def screen_report(
+    manifest, store: StageStore, *, spec_dir: Path, spec_home: Optional[Path] = None
+) -> Path:
+    """Write ``spec_dir/report.md`` and its figures; returns the report path.
+
+    ``spec_home``: the folder of the spec when the pack is written elsewhere (``WITHHELD.md``, G262).
+    """
+    spec_home = spec_home or spec_dir
     rec = store.manifest()
     fp = rec["fingerprint"]
     battery: Dict[str, Any] = store.get("04_eval", "battery")
@@ -125,7 +131,7 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
     sample = battery["sample"]
     rule_cells = baseline_rule_cells(battery)  # None under screen rule set 1
     prereg = (
-        "preregistration.md" if (spec_dir / "preregistration.md").exists() else None
+        "preregistration.md" if (spec_home / "preregistration.md").exists() else None
     )
 
     lines = [
@@ -265,7 +271,7 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
         "",
         "```bash",
         f"jupyter lab {manifest_rel(spec_dir)}/notebook.ipynb",
-        f"python -m alpha_research.research_pack check {manifest_rel(spec_dir)}/signal.yaml",
+        f"python -m alpha_research.research_pack check {manifest_rel(spec_home)}/signal.yaml",
         "```",
         "",
     ]
