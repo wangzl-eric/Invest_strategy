@@ -11,8 +11,12 @@
   rule gives `close`. After a fall month the next quarter's volatility is 1.10 times the one-year window at the median,
   0.89 after other months. March 2020 won back 49.0% on the core, so the rule would not have touched the case that
   suggested it. Failure review and the post-hoc alternatives (volatility only) in `eda.md` section 9.
-- Files: `knowledge/studies/2026-12-13_eda_won_back_falls/` (falls.py, checks.py, eda_results.json, eda.md,
+- Lead (2026-12-22): recomputed from the raw ETF files with separate code, same months and shares; the size at stake is
+  3.1 bp when idle money always earns the bill rate, 2.2 bp as computed in the study. Longer histories added
+  (`long_history.py`, post hoc, volatility only): SPY from 1994 and four other series give the same answer. Decision:
+  close. The card goes to the graveyard with a `*role:*` line (risk warning).
+- Files: `knowledge/studies/2026-12-13_eda_won_back_falls/` (falls.py, checks.py, long_history.py, eda_results.json, eda.md,
   explore_cells.py, eda.ipynb, the exploration page, build_page.py, findings.yaml, eda_plan.md section 9, study.yaml),
-  `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md` (the card's *eda:* line),
+  `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md` (the card),
   `alpha_research/research/card_reasons_zh.yaml`.
-- Status: COMPLETE (lead decision pending)
+- Status: COMPLETE (closed by the lead)

@@ -98,7 +98,7 @@ A look reads the training period only, to 2021-12-31 (DX52). None was planned an
 Recommendation: close
 Reason: both lines of the rule fixed before the data are crossed: leaving a won-back month out forecasts risk better in only 39% of cases (the line was more than half), and the extra size is worth 2.2 bp of the book a year (the line was 5).
 Concluded: 2026-12-22
-Lead decision: pending
+Lead decision: close (lead, 2026-12-22). Recomputed from the raw ETF files with separate code: the same 50 fall months and the same 20 won-back months; leaving the month out forecasts better in 30% of them for the next quarter and 47% for sessions 64 to 252 (39% on average, other falls 27%); the invested shares around 2008 and 2020 agree. The size at stake is 3.1 bp of the book a year when idle money always earns the bill rate and 2.2 bp as computed here, where it earns nothing before BIL traded; both are under 5. Added by the lead after the run, volatility only ([long_history.py](long_history.py)): the answer is the same on longer histories. On SPY from 1994 the month is better left out in 38% of 40 won-back falls, and on a 60/40 mix, SPY and IEF at equal volatility, LQD and GLD in 30% to 44%, never in half; SPY's next quarter runs at 1.08 times the window after won-back falls, 1.10 after the others and 0.85 after calm months. There is no curve because there is nothing to see in one: the rule adds 1.4% of the book on average. Kept as a risk warning: a rebound says nothing about calmer days. If the book's one-year window is ever changed, the direction is a faster estimate and not the removal of days; IDEA-048 tested a two-speed one on another book (FAIL, provisional), so no card is written now.
 
 ## 9. Failure review
 

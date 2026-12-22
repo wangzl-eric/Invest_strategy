@@ -715,8 +715,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-13_eda_won_back_falls` · complete · data to 2025-09-30
 
 - **Question**: After a month in which the book fell and won back at least half, does its one-year risk window overstate the risk of the next quarter and year, so that the book stays too small (IDEA-091)?
-- **Verdict**: recommend close (researcher, 2026-12-22; lead decision pending): leaving a won-back month out of the one-year window forecasts risk better in 39% of cases (line: more than half), and the extra size is worth 2.2 bp of the book a year (line: 5)
-- **Next step**: the lead recomputes and decides; no spec and no trial (eda.md sections 8 and 9)
+- **Verdict**: close (lead, 2026-12-22): leaving a won-back month out of the one-year window forecasts risk better in 39% of cases (line: more than half), and the extra size is worth 2.2 bp of the book a year (line: 5)
+- **Next step**: none on this card; if the base book's one-year risk window is ever changed, the direction is a faster estimate, not the removal of days (eda.md sections 8 and 9)
 
 | Input | From | Check |
 |---|---|---|

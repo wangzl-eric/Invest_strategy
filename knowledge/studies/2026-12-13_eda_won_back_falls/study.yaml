@@ -15,5 +15,5 @@ inputs:
     check: signed-off
 report: eda.md
 ideas: [IDEA-091]
-verdict: "recommend close (researcher, 2026-12-22; lead decision pending): leaving a won-back month out of the one-year window forecasts risk better in 39% of cases (line: more than half), and the extra size is worth 2.2 bp of the book a year (line: 5)"
-next_step: "the lead recomputes and decides; no spec and no trial (eda.md sections 8 and 9)"
+verdict: "close (lead, 2026-12-22): leaving a won-back month out of the one-year window forecasts risk better in 39% of cases (line: more than half), and the extra size is worth 2.2 bp of the book a year (line: 5)"
+next_step: "none on this card; if the base book's one-year risk window is ever changed, the direction is a faster estimate, not the removal of days (eda.md sections 8 and 9)"
