@@ -325,6 +325,14 @@ def section2() -> str:
 
 
 # ----------------------------------------------------------------------------------------------- 3 distribution
+EPISODE_ZH = {
+    "2020-03 dash for cash": "2020-03 抢现金",
+    "2022 inflation sell-off": "2022 通胀抛售",
+    "2023-08..10 term premium": "2023-08 至 10 期限溢价上升",
+    "2025-04 tariffs": "2025-04 关税",
+}
+
+
 def _src(url, text="来源"):
     return f' <a href="{url}">[{text}]</a>'
 
@@ -948,7 +956,7 @@ def section6() -> str:
     for x in ep:
         rows4.append(
             [
-                x["episode"],
+                EPISODE_ZH.get(x["episode"], x["episode"]),
                 f"{x['from']} 到 {x['to']}",
                 sgn(x["DGS2_bp"], 0),
                 sgn(x["DGS10_bp"], 0),
@@ -1021,7 +1029,7 @@ def section7() -> str:
     fig.add_scatter(
         x=xs,
         y=[x[1] for x in s["rv10_series"]],
-        name="10 年收益率的已实现波动（基点，左）",
+        name="10 年收益率的已实现波动（基点）",
         line=dict(color="#8250df"),
     )
     l2, f2 = fig_html(
@@ -1102,8 +1110,8 @@ def section8() -> str:
     return """
 <h2 id="s8">8. 这一页做不到的事</h2>
 <table><thead><tr><th>要什么</th><th>为什么这一页没有</th><th>补上要什么</th></tr></thead><tbody>
-<tr><td>期货与现货的基差（cash-futures basis）：期货隐含的回购利率和实际回购利率的差</td><td>需要每只可交割债券自己的价格，ETF 和 FRED 的固定期限收益率不够。财政部的 FedInvest 日价格是免费的，第一个日期没有核对。</td><td>下载 FedInvest 的每日价格，所有者先签收；一张新卡</td></tr>
-<tr><td>互换利差（invoice spread）：国债和同期限利率互换之间的差</td><td>所有者 2026-12-22 口头：只看国债 ETF 或期货，不买互换利率数据。</td><td>互换利率数据（付费），所有者决定</td></tr>
+<tr><td>期货与现货的基差：期货隐含的回购利率和实际回购利率的差</td><td>需要每只可交割债券自己的价格，ETF 和 FRED 的固定期限收益率不够。财政部的 FedInvest 日价格是免费的，第一个日期没有核对。</td><td>下载 FedInvest 的每日价格，所有者先签收；一张新卡</td></tr>
+<tr><td>互换利差：国债和同期限利率互换之间的差</td><td>所有者 2026-12-22 口头：只看国债 ETF 或期货，不买互换利率数据。</td><td>互换利率数据（付费），所有者决定</td></tr>
 <tr><td>国债期权的隐含波动率（OZB）</td><td>来自 CME 数据，这一页不读 CME 的行情。</td><td>Databento 条款备案之后可以加一节</td></tr>
 <tr><td>2010 年 6 月之后的期货日收益</td><td>CME 数据，同上；pysystemtrade 的回溯价只签收了周度和月度、只到 2010-05。</td><td>同上</td></tr>
 <tr><td>1993 年之前的国债行情</td><td>RES-001 保留窗口（1970–1992 年）：这一页不读 1993 年之前的任何国债收益率、期货或 ETF。</td><td>保留窗口释放（所有者）</td></tr>
@@ -1121,7 +1129,7 @@ def section9() -> str:
         [
             "IDEA-049",
             "久期的票息是看得见的期限溢价",
-            "时间序列版筛选通过（IC 0.223，NW t 2.64，BH p 0.021）；横截面版失败（rank IC −0.064）。",
+            "时间序列版通过了筛选（排名与之后收益的相关 0.223，t 2.64）；横截面版没通过（相关 −0.064）。",
         ],
         [
             "IDEA-074",
