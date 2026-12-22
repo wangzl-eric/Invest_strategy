@@ -8,6 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [Exploration (G251): how implied and realized volatility of the S&P 500 move together](2026-12-22_eda_spx-vol-dynamics/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_eda_spx-vol-dynamics/README.md) | — |
 | [Exploration (G250): do recorded books earn from what they always hold, or from what they change?](2026-12-22_exploration_change-not-level/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_change-not-level/README.md) | — |
+| [Exploration (G244): what does currency carry pay for?](2026-12-22_exploration_currency-carry/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_currency-carry/README.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
 | [Exploration (G248): when is a sell-off over?](2026-12-22_exploration_selloff-end/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_selloff-end/README.md) | — |
 | [Exploration (G249): which premia are thinning?](2026-12-22_exploration_thinning-premia/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_thinning-premia/README.md) | — |
 | [Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)](2026-12-22_exploration_treasuries/) | 2026-12-22 | active | 2025-09-30 | [2026-12-22_美债_数据探索.html](2026-12-22_exploration_treasuries/2026-12-22_美债_数据探索.html) | — |
@@ -126,6 +127,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | Saved stages of the recorded screen runs: scores, open-to-open returns, risk-free rate, recorded portfolio returns | lake `yfinance/bars/etf_us/1d` | signed-off — read from data/signal_runs (git-ignored), each run up to its own clock; two books take their signal from CME futures curves |
 | SPY daily total return, to pick the worst stock months | lake `yfinance/bars/etf_us/1d` | signed-off |
+
+## Exploration (G244): what does currency carry pay for?
+
+`2026-12-22_exploration_currency-carry` · complete · data to 2025-09-30
+
+- **Question**: Is there an interest gap to earn between eight currency futures, does someone visible take the other side, and do high-rate currencies fall on the worst share days?
+- **Verdict**: Descriptive, no screen and no trial (the per-currency split counts as one look used): the three links of the currency-carry story hold (a gap to earn, traders visible on both sides, a loss that comes with share losses); the order of the eight currencies hardly changes, so a test would read few independent things.
+- **Next step**: the research lead asks the owner whether to spend counted looks on the three tests written on the IDEA-067 card
+
+| Input | From | Check |
+|---|---|---|
+| CME currency futures chains, six roots with five or more contracts | lake `databento/futures_chain/cme_fx/1d` | signed-off |
+| CME currency futures chains of the franc and the New Zealand dollar | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| OECD 3-month rates of six countries, US bill and two-year rates, US prices, Fed funds rate | lake `fred/macro/global/native` | signed-off — US series from 2009-06 only so that inflation over 12 months exists in 2010-06; no exchange rate is read before 2010-06 |
+| CFTC traders in financial futures, the eight currencies | lake `official/positions/cftc_cot/native` | signed-off |
+| SPY total return | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## Exploration (G248): when is a sell-off over?
 

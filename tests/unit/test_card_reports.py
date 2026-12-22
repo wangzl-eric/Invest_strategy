@@ -549,3 +549,66 @@ class TestBrowserBuild:
         gate.set()
         r._thread.join()
         assert r.tick("b")  # the first build is done: the next one may start
+
+
+class TestPageKeptOnTheMac:
+    """A page with exchange numbers stays in the owner's reports folder; a card may still choose it (G244)."""
+
+    KEPT = named(short="本机页", day="2026-12-22")
+    ZH = {"IDEA-001", "IDEA-002"}
+
+    def files(self, vouched=True):
+        files = {
+            f"{S1}/study.yaml": study("IDEA-001"),
+            f"{S1}/eda.md": EDA_MD,
+            f"{S2}/study.yaml": study(None, ["IDEA-001"], kind="study"),
+            reports.OVERRIDES: f"IDEA-001:\n  exploration: {self.KEPT}\n",
+        }
+        if vouched:
+            files[f"{S2}/findings.yaml"] = f"card: IDEA-001\npage: {self.KEPT}\n"
+        return files
+
+    def test_a_study_of_the_card_that_names_the_file_makes_the_choice_good(self):
+        paths, files = repo([f"{S1}/{named()}"], self.files())
+        assert reports.problems(files, paths, [], self.ZH) == []
+        # it is also the card's exploration page when no page is committed
+        paths, files = repo(files=self.files())
+        assert reports.problems(files, paths, [], self.ZH) == []
+
+    def test_a_name_that_no_study_of_the_card_has_stays_an_error(self):
+        paths, files = repo([f"{S1}/{named()}"], self.files(vouched=False))
+        bad = reports.problems(files, paths, [], self.ZH)
+        assert len(bad) == 1 and self.KEPT in bad[0]
+
+    def test_it_is_not_a_backtest_page_because_a_line_says_so(self):
+        files = self.files()
+        files[reports.OVERRIDES] = f"IDEA-001:\n  backtest: {self.KEPT}\n"
+        paths, files = repo([f"{S1}/{named()}"], files)
+        assert any(
+            self.KEPT in line for line in reports.problems(files, paths, [], self.ZH)
+        )
+
+    def test_the_card_opens_it_and_lists_the_committed_page_as_related(self):
+        committed = f"{S1}/{named()}"
+        paths, files = repo([committed], self.files())
+        got = found("IDEA-001", paths, files, [self.KEPT])
+        assert got.exploration.page.path == self.KEPT and got.exploration.declared
+        assert got.exploration.page.where == "reports"
+        assert [p.path for p in got.related] == [committed]
+
+    def test_without_the_file_the_card_shows_the_committed_page(self):
+        committed = f"{S1}/{named()}"
+        paths, files = repo([committed], self.files())
+        got = found("IDEA-001", paths, files, [])
+        assert got.exploration.page.path == committed
+        assert not got.exploration.declared
+
+    def test_the_link_says_the_page_is_only_on_this_computer(self):
+        paths, files = repo([f"{S1}/{named()}"], self.files())
+        row = pipeline.Row("IDEA-001", "alpha-one", "甲", "unvalidated")
+        for names, kept in (([self.KEPT], True), ([], False)):
+            links = page.Links(picks=reports.picks(paths, files, [row.id], names))
+            tile = page._tile_reports(row, links)
+            block = page._report_block(row, links)
+            assert (page.KEPT_HERE in tile) is kept
+            assert (page.KEPT_HERE in block) is kept

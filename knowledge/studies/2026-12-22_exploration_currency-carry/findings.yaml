@@ -1,0 +1,36 @@
+study: 2026-12-22_exploration_currency-carry
+card: IDEA-067
+page: 2026-12-22_IDEA-067_货币利差_数据探索.html  # on the owner's computer only (numbers computed from CME settles)
+findings:
+  - zh: "公开的 3 个月利率看，2010 到 2021 年澳大利亚平均比美国国库券高 1.8 个百分点，瑞士低 1.0 个；2022 年起日本低 3.9 个、瑞士低 3.3 个，各国利率拉得开。"
+    where: "数据探索页 图 1"
+    product: [fx]
+    driver: [carry, rates]
+    who_pays: "把高利率货币提前卖掉对冲或锁价的人"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "墨西哥比索期货上，2010 到 2025 年交易商平均净空占未平仓量 32%，资管净多 31%，杠杆基金在 64.5% 的周里净多；日元上杠杆基金只有 28.5% 的周净多。"
+    where: "数据探索页 图 3"
+    product: [fx]
+    driver: [flows, carry]
+    who_pays: "接交易商另一头、把汇率风险揽过去的人"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "标普 500 最差的 5% 交易日里，利率最高的三种货币平均下跌，最低的三种没有跌，前后两半时间都是这样：这笔交易带着一起下跌的风险，给不给报酬还没检验。"
+    where: "数据探索页 图 5"
+    product: [fx, equity]
+    driver: [carry, volatility]
+    who_pays: "要在股市大跌时不再多亏一笔、把风险让出去的人"
+    when: during_stress
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "8 种货币按利率高低排出来的先后几年都不怎么变，这个组合接近一笔固定持仓，拿它做检验，读到的主要是几种货币这些年的涨跌。"
+    where: "数据探索页 图 8、第 9 节"
+    product: [fx]
+    driver: [carry]
+    who_pays: "不涉及谁付钱：这是数据能分辨多少的限制"
+    when: always
+    evidence: also_2022_2025
+    use: none

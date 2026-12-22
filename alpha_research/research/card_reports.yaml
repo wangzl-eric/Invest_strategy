@@ -2,6 +2,9 @@
 # backtest). A line here is needed only where the names cannot say: two pages of one kind under one card, or a card that
 # shares another card's page. `home check --reports` fails a card that lacks a needed line and a line that names a page
 # of the wrong kind. Every other page of a card is listed on the card as a related page.
+# A line may also name a page that exists only in the owner's reports folder (a page with exchange numbers is never
+# committed): give its file name alone. A study of the card must name the same file in its findings.yaml (`page:`). Where
+# the file is not there, the card shows its committed page.
 #
 #   IDEA-0NN:
 #     exploration: <repo path>
@@ -19,3 +22,7 @@ IDEA-103:
 IDEA-107:
   # shares IDEA-106's study
   exploration: knowledge/studies/2026-12-21_eda_soft-hard-momentum/2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html
+IDEA-067:
+  # G244's currency page, kept on the owner's computer (its numbers come from exchange settlement prices). The committed
+  # 2026-12-07 page of the earlier power read is listed on the card as related
+  exploration: 2026-12-22_IDEA-067_货币利差_数据探索.html
