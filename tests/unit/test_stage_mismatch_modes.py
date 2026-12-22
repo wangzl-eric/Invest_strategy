@@ -170,7 +170,18 @@ def test_same_dates_with_other_values_in_the_data_are_named_as_a_revision_or_our
     monkeypatch.setenv(ON_MISMATCH_ENV, "show")
     store, frame = make(tmp_path)
     out = shown(store, "01_data", "prices", frame + 1.0, capsys)
-    assert "数据源后来修订过，或我们对齐日期的规则改过（没查是哪一个）" in out and "日期对不上" not in out
+    assert "同一天的值不同：数据源后来修订过，或我们对齐日期的规则改过（没查是哪一个）" in out and "日期对不上" not in out
+
+
+def test_a_value_on_one_side_only_is_not_called_a_different_value(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setenv(ON_MISMATCH_ENV, "show")
+    store, frame = make(tmp_path)
+    holes = frame.copy()
+    holes.iloc[1, 0] = float("nan")
+    out = shown(store, "01_data", "prices", holes, capsys)
+    assert "有些日子一边有值、一边是空" in out and "同一天的值不同" not in out
 
 
 def test_a_step_after_a_difference_follows_it(tmp_path, monkeypatch, capsys):
@@ -188,7 +199,7 @@ def test_when_the_fingerprints_matched_a_later_difference_is_the_code(
     store, frame = make(tmp_path)
     assert store.unmoved([], 4).startswith("✓")
     out = shown(store, "03_scores", "scores", frame + 2.0, capsys)
-    assert "输入数据和当时完全一样，所以是代码后来改过" in out
+    assert "输入数据和当时完全一样，所以是代码（或程序库版本）后来变了" in out
 
 
 def test_without_a_fingerprint_it_says_only_what_was_compared(

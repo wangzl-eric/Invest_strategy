@@ -188,9 +188,9 @@ data fingerprint as saved), so the 原因 is one of:
 
 - a **data step** (`01_data`): every extra date is later than the saved last day → 后来多了新数据; dates that do not
   line up in the middle → 日期对不上: the availability rule or the source changed (not checked which); the same day with
-  another value → the source revised it, or our date-alignment rule changed (not checked which);
-- a **later step** after one that already differed → 上面的 <that step> 已经不同，这里跟着变; after steps that all matched
-  and fingerprints that matched → 输入数据和当时完全一样，所以是代码后来改过; after steps that matched without a
+  another value (or a value on one side only, which the line says) → the source revised it, or our date-alignment rule changed (not checked which);
+- a **later step** after one that already differed → 上面的 <that step> 已经不同，这里跟着变（有没有别的原因没查）; after steps that all matched
+  and fingerprints that matched → 输入数据和当时完全一样，所以是代码（或程序库版本）后来变了; after steps that matched without a
   fingerprint → the difference comes from what this step reads itself or from the code (not checked which);
 - a JSON stage with new keys and moved numbers says both; new keys alone say 代码多了参数或字段.
 

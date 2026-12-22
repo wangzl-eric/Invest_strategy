@@ -208,9 +208,9 @@ def _short(path: str) -> str:
 def _later_cause(ctx: Dict[str, Any]) -> str:
     """Why a step after the data differs, as far as the comparison itself shows."""
     if ctx["earlier"]:
-        return f"上面的 {ctx['earlier'][0]} 已经不同，这里跟着变"
+        return f"上面的 {ctx['earlier'][0]} 已经不同，这里跟着变（有没有别的原因没查）"
     if ctx["lineage_ok"]:
-        return "输入数据和当时完全一样，所以是代码后来改过"
+        return "输入数据和当时完全一样，所以是代码（或程序库版本）后来变了"
     return "上面比过的输入都和当时一样，差别来自这一步自己读的数据或代码（没查是哪一个）"
 
 
@@ -333,7 +333,9 @@ def _frame_story(
                     f"日期对不上（今天多 {middle_today} 个、少 {n_saved} 个）：可用日期的规则改过，或数据源改过（没查是哪一个）"
                 )
             if rows_bad.any():
-                parts.append("同一天数值不同：数据源后来修订过，或我们对齐日期的规则改过（没查是哪一个）")
+                only_empty = int(bad.to_numpy().sum()) == empty_one_side
+                what = "有些日子一边有值、一边是空" if only_empty else "同一天的值不同"
+                parts.append(f"{what}：数据源后来修订过，或我们对齐日期的规则改过（没查是哪一个）")
         elif len(rows_today) or len(rows_saved) or rows_bad.any():
             parts.append(_later_cause(ctx))
         if only_today or only_saved:
