@@ -50,3 +50,49 @@ def commodity_curve_carry(bundle: SignalBundle, params: Dict[str, Any]) -> pd.Da
 
 
 __all__ = ["commodity_curve_carry"]
+
+
+VOL_SESSIONS = 252
+MIN_CURRENCIES = 6
+
+
+@signal(
+    "currency_carry_ranked",
+    inputs=("futures_curve", "futures_returns"),
+    example_params={
+        "vol_sessions": 20,
+        "min_names": 2,
+    },  # for the guard tests only; the spec states its own
+)
+def currency_carry_ranked(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame:
+    """The currency carry book's target on each session (G262, IDEA-067): the rank of each currency's carry less the
+    middle rank, over that currency's own trailing volatility, re-centred to sum to zero.
+
+    ``carry`` is keyed by the day a settle can be known and is carried forward at most ``ffill_limit`` sessions. The
+    volatility is the standard deviation of the currency's last ``vol_sessions`` held-contract returns, over its own
+    sessions. A session with fewer than ``min_names`` currencies that have both holds nothing.
+    """
+    field = str(params.get("field", "carry"))
+    limit = int(params.get("ffill_limit", FFILL_LIMIT))
+    window = int(params.get("vol_sessions", VOL_SESSIONS))
+    min_names = int(params.get("min_names", MIN_CURRENCIES))
+    curve, ret = bundle.curve(field), bundle.futures("ret")
+    cal = bundle.calendar
+
+    def on_sessions(x: pd.Series) -> pd.Series:
+        return x.reindex(cal.union(x.index)).ffill(limit=limit).reindex(cal)
+
+    carry, vol = {}, {}
+    for root in curve.columns.intersection(ret.columns):
+        carry[root] = on_sessions(curve[root].dropna())
+        own = ret[root].dropna()
+        vol[root] = on_sessions(own.rolling(window, min_periods=window).std().dropna())
+        trace.record(f"{root}_{field}", carry[root].rename(f"{root}.{field}"))
+        trace.record(f"{root}_vol", vol[root].rename(f"{root}.vol"))
+    vol = pd.DataFrame(vol, index=cal)
+    have = pd.DataFrame(carry, index=cal).notna() & vol.gt(0)
+    rank = pd.DataFrame(carry, index=cal).where(have).rank(axis=1)
+    x = rank.sub(rank.mean(axis=1), axis=0) / vol.where(have)
+    out = x.sub(x.mean(axis=1), axis=0)
+    out.loc[have.sum(axis=1) < min_names] = float("nan")
+    return out
