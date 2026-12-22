@@ -13,7 +13,7 @@ from alpha_research.research_pack.check import check_screen
 from alpha_research.research_pack.home import pipeline
 from alpha_research.research_pack.rerun import rerun
 from alpha_research.research_pack.stages import StageStore
-from alpha_research.research_pack.sync import resolve
+from alpha_research.research_pack.sync import resolve, sync
 from alpha_research.signals.__main__ import _write_back
 from alpha_research.signals.ledger import SignalLedger
 from alpha_research.signals.screen import screen
@@ -93,6 +93,8 @@ def test_marked_folder_gets_no_file_besides_the_marker(test_db, tmp_path, monkey
     # a saved notebook writes its addendum beside the report, so never into the spec folder
     nb = nbformat.read(pack / "notebook.ipynb", as_version=4)
     assert resolve(nb, pack / "notebook.ipynb").spec_dir == pack
+    synced = sync(pack / "notebook.ipynb")  # the pack stands outside the checkout
+    assert synced["notebook"] == str((pack / "notebook.ipynb").resolve())
 
     (spec.parent / "report.md").write_text("a number\n")
     leak = check_screen(spec, ledger=ledger)

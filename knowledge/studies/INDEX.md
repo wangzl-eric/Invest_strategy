@@ -134,7 +134,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Is there an interest gap to earn between eight currency futures, does someone visible take the other side, and do high-rate currencies fall on the worst share days?
 - **Verdict**: Descriptive, no screen and no trial (the per-currency split counts as one look used): the three links of the currency-carry story hold (a gap to earn, traders visible on both sides, a loss that comes with share losses); the order of the eight currencies hardly changes, so a test would read few independent things.
-- **Next step**: the research lead asks the owner whether to spend counted looks on the three tests written on the IDEA-067 card
+- **Next step**: the one complete test was run on 2026-12-23 (G262); the research lead writes the card's verdict line
 
 | Input | From | Check |
 |---|---|---|
