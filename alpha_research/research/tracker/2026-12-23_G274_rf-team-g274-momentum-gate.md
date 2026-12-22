@@ -1,0 +1,12 @@
+### 2026-12-23 — G274: IDEA-070: signal and spec for one counted screen, dry run without returns (researcher session rf-team-g274-momentum-gate)
+- Plan by the research lead, steps 1 and 2 only. New signal `xsmom_12_1_after_gain` (12-1 momentum's rank, given only while the top third of
+  21 sessions ago has beaten the bottom third over those sessions), tested on made-up prices. Spec `momentum_after_gain_xs_idea070`, hash
+  `5841d4e5e602`, n_trials 12 (`xs_momentum` ledger rows recounted: 10). Card IDEA-070: role conditioner -> alpha, thesis and sketch moved to the
+  ranking. Sample start: prices from 1990, first score 2001-02-01 (lead's answer of 2026-12-23).
+- Dry run (scores only, no label, return, IC or curve): days on 56.2% from 2001-02 (56.5% to 2021, 54.6% from 2022); annual turnover 15.7.
+- Open for the lead before the pre-check: the battery's frame starts in 1993, so the baselines and the spanning regression cover years the
+  signal does not score.
+- Not done: pre-check, recorded run, page. No trial, no ledger row.
+- Files: `alpha_research/signals/library/momentum.py`, `tests/unit/test_signals_momentum_after_gain.py`,
+  `alpha_research/research/signals/momentum_after_gain_xs_idea070/`, `knowledge/reports/IDEAS.md`
+- Status: IN PROGRESS
