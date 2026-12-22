@@ -37,6 +37,10 @@ rival, not a wave signal.
 | C3 | Every S&P, Moody's and Fitch rating action, from the agencies' SEC Rule 17g-7(b) rating-history files (XBRL) | SEC rule, free on each agency's site | histories of ratings outstanding since 2012-06; files since 2015-06 | **up to 12 months** after the action (issuer-paid ratings) | no | **not live**: useful only to date past waves month by month (a better yardstick from 2012), never as a signal |
 | C4 | Count of news articles saying an issuer was "cut to junk" or became a "fallen angel" (GDELT DOC 2.0 timeline) | GDELT, free, live (15 minutes) | 2017-01-01 | none | no | covers one wave (2020) only, so it cannot be judged; attention is not par volume; GDELT keeps no fixed vintages, so a result cannot be reproduced exactly |
 
+Two signals named in the EDA's first failure review are left out of the table: ANGL's month-end dollar volume (free and
+live, but from 2012, so two waves, short of pass rule 1) and a high-yield minus investment-grade return gap (a spread
+measure of the rival's kind, and it reads fund returns). Added 2026-12-22, after the plan's first version.
+
 Only C1 and C2 are free and live with a chance of history before 2015. C1 is cheap to test but unlikely to be
 distinct from the rival. C2 measures the right thing (the pipeline at the rating boundary) but its history may not be
 recoverable from free sources.
