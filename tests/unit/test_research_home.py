@@ -776,6 +776,61 @@ def test_a_sentence_about_the_lead_is_not_a_decision():
     assert rebuilt(old)["205"].verdict == "建议关闭，等主管决定"
 
 
+def test_a_reopened_card_is_not_shown_as_closed():
+    """IDEA-067: the lead reopened it on 12-22 and its page still said closed, with the reason of 12-08."""
+
+    def at(n, *lines, ledger=(), more=None):
+        return rebuilt(
+            {**with_card_line(FILES, n, "\n".join(lines)), **(more or {})},
+            ledger=ledger,
+        )[n]
+
+    again = "*reopened:* 2026-12-19 (lead, G1): reopened, stocks only. The old line is gone."
+    lacks = "*reopened:* 2026-12-19 (G1), what is still lacking: blocked by: none"
+    row = at("206", again, lacks)  # closed on 12-18 by the lead's decision on its EDA
+    assert (row.verdict, row.bucket) == ("重新打开，还没检验", "active")
+    assert row.reason == "reopened, stocks only. The old line is gone."
+    assert (row.reason_from, row.blocked, row.old_rule) == ("卡片", "", "")
+    # an older line, or one of the day of the close, changes nothing; a later close closes it again
+    for day in ("2026-12-17", "2026-12-18"):
+        assert at("206", again.replace("2026-12-19", day)).verdict == "已关闭"
+    assert (
+        at("206", again, "*note:* 2026-12-20 (lead): closed, too dear").bucket == "done"
+    )
+    # a card closed at triage, and one whose test failed before or after the line
+    assert at("204", again).verdict == "重新打开，还没检验"
+
+    def failed(day):
+        return [
+            {
+                "signal_id": "sig_208",
+                "verdict": "FAIL",
+                "at": datetime.fromisoformat(f"{day}T10:00:00+08:00"),
+                "id": 1,
+                "trial": True,
+                "ideas": ["IDEA-208"],
+            }
+        ]
+
+    row = at("208", again, ledger=failed("2026-12-16"))
+    assert (row.verdict, row.bucket) == ("试验 1 次失败，之后重新打开", "active")
+    assert at("208", again, ledger=failed("2026-12-20")).bucket == "done"
+    # a spec written since then is what the card shows
+    spec = "alpha_research/research/signals/sig_206"
+    more = {
+        f"{spec}/signal.yaml": "signal_id: sig_206\nidea_ids: [IDEA-206]\n",
+        f"{spec}/precheck.json": '{"status": "clear"}',
+    }
+    row = at("206", again, more=more)
+    assert (row.verdict, row.reason) == ("设定已写，没跑", "预检放行")
+    # the card's own status has the last word
+    grave = {pipeline.IDEAS: FILES[pipeline.IDEAS].replace("unvalidated", "graveyard")}
+    assert (
+        rebuilt(with_card_line({**FILES, **grave}, "206", again))["206"].bucket
+        == "done"
+    )
+
+
 MEMO = """# Close memo
 
 ## Cards
