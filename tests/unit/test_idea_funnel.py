@@ -262,6 +262,11 @@ class TestQueue:
 
 class TestWriters:
     def test_status_change_and_rollback_on_queue_cap(self, ideas_copy):
+        # start from an empty queue: the committed pool may hold cards in flight
+        text = ideas_copy.read_text(encoding="utf-8")
+        for busy in ("selected", "screening"):
+            text = text.replace(f"**status: {busy}**", "**status: unvalidated**")
+        ideas_copy.write_text(text, encoding="utf-8")
         for nnn in ("001", "008", "017"):
             funnel.set_status(f"IDEA-{nnn}", "selected")
         before = parser.IDEAS.read_text(encoding="utf-8")
