@@ -329,7 +329,7 @@ def build(folder: Path) -> str:
 <p>英文的完整方案：<a href="../2026-12-23_research_pages_redesign.md">2026-12-23_research_pages_redesign.md</a>。</p></details>"""
 
     live = (
-        '<dialog id="live" aria-label="样张"><div class="b"><span><b>样张</b>　里面的链接和按钮都能点</span>'
+        '<dialog id="live" aria-label="样张"><div class="b"><span><b>样张</b>　四页可以互相点：主页、一张卡、它的数据探索和回测</span>'
         '<button class="w" data-w="" aria-pressed="true">电脑宽</button><button class="w" data-w="375" aria-pressed="false">手机宽</button>'
         '<button data-shut>关掉样张</button></div><iframe title="样张"></iframe></dialog>'
     )

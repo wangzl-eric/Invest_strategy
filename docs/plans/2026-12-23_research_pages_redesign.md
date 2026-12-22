@@ -200,6 +200,13 @@ All of them answer a click or a hover, take at most 0.3 s, and are off under "re
 The growing door uses the browser's own page transitions (`@view-transition`), with no library. A browser without them
 simply changes the page.
 
+Two rules that the click test of the samples taught:
+
+- **目录 closes first, then the page jumps.** On a phone it stands in the page, above the text. The other way round the
+  reader lands 114 px below the heading.
+- **Every link is at least 24 px high for a finger.** The band's links were 21; they have 2 px more above and below, taken
+  back by a margin, so nothing moves (checked on the samples and on 12 old pages at both widths).
+
 ## 7. The old pages, without rewriting 136 files
 
 **The server adds the band and one style layer when it sends a page** at `/reports/…` or `/repo/…`. `layer.py` is that
@@ -306,7 +313,7 @@ Files: new `knowledge/shared/page_look.py`, `home/layer.py`, `alpha_research/res
 (`_file` for `/reports/`, `_repo` for pages), `home/reports.py` (the seven kinds in one place), `home/outputs.py` (its own
 bar goes), `docs/guides/research_home_page.md`.
 Tests: new `tests/unit/test_page_layer.py` (words equal, all page shapes, raw copy, unknown kind, a page that has a band,
-no CSS variable set, contrast of every colour pair); `test_research_home.py`, `test_card_reports.py`, `test_home_lab_link.py`.
+no CSS variable set, contrast of every colour pair, links at least 24 px high); `test_research_home.py`, `test_card_reports.py`, `test_home_lab_link.py`.
 The lead: `show_report.py` opens the http address.
 
 **Step 2. The home page turns light. Small. After Saturday, or before it if usage is left.**

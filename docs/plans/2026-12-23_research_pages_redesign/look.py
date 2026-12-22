@@ -232,7 +232,7 @@ a{color:inherit}
 a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .head{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:4px 30px;font-size:14px;line-height:1.5}
 .way{display:flex;flex-wrap:wrap;gap:0 18px}
-.way a{text-underline-offset:3px;text-decoration-thickness:1px}
+.way a{text-underline-offset:3px;text-decoration-thickness:1px;padding:2px 0;margin:-2px 0}
 .kind{font-size:32px;line-height:1.3;font-weight:700;white-space:nowrap}
 .is{font-size:15px;line-height:1.6;align-self:end;padding-bottom:4px}
 .pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;line-height:1.4}
@@ -417,7 +417,7 @@ h2 span{font-size:14px;font-weight:400;color:var(--soft);margin-left:12px}
 .runs td:last-child{padding-right:0;width:1%%}
 .runs td:nth-child(2){font-size:15px;white-space:nowrap}
 .runs .id{font-size:14px;color:var(--soft);margin-right:12px;white-space:nowrap}
-.runs a.name{color:var(--ink);text-decoration:none}
+.runs a.name{color:var(--ink);text-decoration:none;padding:2px 0}
 .runs a.name:hover{text-decoration:underline}
 .doors{display:flex;gap:8px}
 .door{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 4px;text-decoration:none;border:1px solid transparent;font-size:14px;line-height:1.4;white-space:nowrap}

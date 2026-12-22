@@ -298,7 +298,7 @@ const back=t=>t.split('<~/script').join('<'+'/script').split('<~!--').join('<'+'
 const PAGES=Object.fromEntries([...document.querySelectorAll('script[data-page]')].map(s=>[s.dataset.page,back(s.textContent)]));
 const CARDS=JSON.parse(document.getElementById('cards').textContent);
 const stage=document.getElementById('stage'), still=matchMedia('(prefers-reduced-motion:reduce)');
-let toast=0;
+let toast=0, told=0;
 function put(name){
   if(stage.setHTMLUnsafe) stage.setHTMLUnsafe(PAGES[name]);
   else { stage.innerHTML=PAGES[name]; stage.querySelectorAll('template[shadowrootmode]').forEach(t=>{t.parentNode.attachShadow({mode:'open'}).append(t.content);t.remove()}) }
@@ -316,10 +316,11 @@ function click(e){
   const c=e.target.closest('[data-copy]');
   if(c){ (navigator.clipboard?navigator.clipboard.writeText(c.dataset.copy):Promise.reject()).catch(()=>{}); const was=c.textContent; c.textContent='已复制，去聊天里粘贴'; clearTimeout(toast); toast=setTimeout(()=>c.textContent=was,2600); return }
   const a=e.target.closest('a'); if(!a) return;
-  if('at' in a.dataset){ e.preventDefault(); const t=a.dataset.at?document.getElementById(a.dataset.at):stage; t.scrollIntoView({behavior:still.matches?'auto':'smooth'}); a.closest('details').open=false; return }
+  if('at' in a.dataset){ e.preventDefault(); const t=a.dataset.at?document.getElementById(a.dataset.at):stage; a.closest('details').open=false; t.scrollIntoView({behavior:still.matches?'auto':'smooth'}); return }
   const to=a.dataset.go!==undefined?a.dataset.go:(a.getAttribute('href')||'').replace('#','');
-  e.preventDefault(); if(PAGES[to]) go(to,a);
+  e.preventDefault(); if(PAGES[to]) go(to,a); else if(a.hasAttribute('href')) tell('样张只有四页，没有放这一页。');
 }
+function tell(text){ const p=document.getElementById('tell'); p.textContent=text; p.hidden=false; clearTimeout(told); told=setTimeout(()=>p.hidden=true,2600) }
 document.addEventListener('click',click);
 document.addEventListener('input',e=>{ if(!e.target.closest('.find')) return;
   const q=e.target.value.trim().toLowerCase(), box=e.target.parentNode.querySelector('.hits');
@@ -344,6 +345,8 @@ def prototype(style: str = "light") -> str:
     return (
         f'<!doctype html><html lang="zh-CN" data-look="{style}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>研究主页</title><style>{look.shell_css(style)}</style><script>{po.get_plotlyjs()}</script></head><body><div id=stage></div>"
+        '<p id="tell" role="status" hidden style="position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:70;margin:0;padding:10px 16px;'
+        'width:max-content;max-width:86vw;background:var(--ink);color:var(--paper);font-size:16px"></p>'
         f'{held}<script type="application/json" id="cards">{names}</script><script>{ROUTER}</script></body></html>'
     )
 
