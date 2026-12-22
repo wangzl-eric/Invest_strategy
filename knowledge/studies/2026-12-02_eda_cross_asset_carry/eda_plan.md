@@ -70,6 +70,9 @@ From the card's thesis, in four links:
 | `equity_bear_joins_the_roots` | failure:equity_bear | in an equity bear market the roots move together | mean pairwise correlation of daily held-contract returns inside and outside `equity_bear` months, 2010-07 to 2025-09 | higher inside by 0.05 or more | the difference is under 0.05 | descriptive |
 | `hiking_moves_rate_carry` | failure:hiking_cycle | in a hiking cycle the rate roots' carry moves more | mean absolute monthly change of month-end carry in ZQ, ZT, ZF, ZN, ZB, UB inside over outside `hiking_cycle` months, median of the six | above 1 | the ratio is 1.0 or less | descriptive |
 | `dispersion_shrinks_after_2021` | failure:post_2021 | the carry differences are smaller from 2021 on | median cross-sectional interquartile range of the score in `post_2021` months over earlier months | below 1 | the ratio is 1.0 or more | descriptive |
+| `zero_rates_shrink_the_gap` | failure:zero_rates | with every central bank near zero the gap between the high and the low currencies is small | added 2026-12-22 (G262), for the card's currency form: the mean carry of the three highest minus the three lowest of the eight currencies at each month-end, 2010-06 to 2025-09; its median over month-ends in the `zero_rates` state against its median over the others; a gap only, no return is read | smaller in the state | not smaller in the state | descriptive |
+
+*Row `zero_rates_shrink_the_gap` (2026-12-22, G262).* The thesis lists a fifth failure condition, `zero_rates`, that this plan did not test. The row is not blind: G244's exploration of the same day had already drawn the monthly gap year by year. It records the condition; it is not a fresh prediction.
 
 **Reading rule, fixed here.**
 
