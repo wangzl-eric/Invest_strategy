@@ -80,7 +80,7 @@ _SPLIT = re.compile(r"^### (IDEA-\d{3}) · (\S+)", re.M)
 _NEED = re.compile(
     r"^(knowledge/reports/IDEAS\.md"
     r"|knowledge/studies/[^/]+/(study\.yaml|eda\.md|eda_plan\.md)"
-    r"|alpha_research/research/(signals|conditions)/[^/]+/(signal\.yaml|condition\.yaml|precheck\.json)"
+    r"|alpha_research/research/(signals|conditions)/[^/]+/(signal\.yaml|condition\.yaml|precheck\.json|WITHHELD\.md)"
     r"|alpha_research/research/strategies/[^/]+/proposal\.md"
     r"|alpha_research/research/pool/[^/]+/manifest\.yaml"
     r"|alpha_research/research/themes/[^/]+/(theme\.yaml|close_memo\.md))$"
@@ -132,6 +132,7 @@ class Spec:
     folder: str
     precheck: str  # clear | hold | ''
     moved: str
+    withheld: bool = False  # its report is not in git (WITHHELD.md, G262)
 
 
 @dataclass
@@ -412,6 +413,7 @@ def _specs(files: Dict[str, str], moved: Dict[str, str]) -> Dict[str, List[Spec]
             folder,
             state[1] if state else "",
             moved.get(folder, ""),
+            f"{folder}/WITHHELD.md" in files,
         )
         for card in _yaml(files[path]).get("idea_ids") or []:
             out.setdefault(str(card), []).append(spec)
@@ -744,7 +746,7 @@ def _report(row: Row, proposal) -> str:
         return proposal[0]
     if row.trials:
         ran = {t.signal_id: t.date for t in row.trials}
-        done = [s for s in row.specs if s.id in ran]
+        done = [s for s in row.specs if s.id in ran and not s.withheld]
         if done:
             return max(done, key=lambda s: ran[s.id]).folder + "/report.md"
     if row.edas:

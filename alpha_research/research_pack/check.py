@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from alpha_research.research_pack.stages import StageStore
+from alpha_research.research_pack.withheld import leaked, pack_folder
 
 _TAG = re.compile(r"research-pack fingerprint: (\w+)")
 
@@ -168,8 +169,13 @@ def check_screen(spec_path: Path, *, ledger=None) -> Dict[str, Any]:
         problems.append(
             "signal.yaml changed since the recorded run (spec hash differs)"
         )
-    problems += pack_problems(spec_path.parent, store, fp)
-    problems += thesis_problems(spec_path.parent, manifest.thesis, fp)
+    home = pack_folder(spec_path)
+    problems += pack_problems(home, store, fp)
+    problems += thesis_problems(home, manifest.thesis, fp)
+    problems += [
+        f"WITHHELD.md: {name} stands in the spec folder and would be committed"
+        for name in leaked(spec_path.parent)
+    ]
     verdict = store.get("06_verdict", "verdict")["verdict"]
     primary = store.get("04_eval", "battery")["primary"].get("mean")
     if verdict != "PROVISIONAL":
