@@ -32,3 +32,8 @@
 - Page (tables 3, 3b, conclusion, sections 2 and 8), eda.md (1, 2, 6, 7, 8), card, study.yaml rewritten on the right-lag numbers. Recommendation still narrow, reason rewritten. IDEA-111 levels have no fitted constant taken out, so the IDEA-110 alpha question does not arise.
 - Files: knowledge/studies/2026-12-21_eda_credit-cycle/ (right_lag.py, results/right_lag.json, build_page.py, credit_cycle.html, eda.md, study.yaml), knowledge/reports/IDEAS.md, this file.
 - Status: COMPLETE; lead decision pending.
+
+### 2026-12-22 — G226: IDEA-111 lead decision narrow (research lead)
+- Decision: narrow to the spread level as a sizing input for the base book's hedged credit; safe-rung tilt dropped; no trial until the pace of adding when wide is fixed; the run-trace half waits for a hand download of ICI flows and iShares NAV. The lead re-ran `right_lag.py`: t 1.64 (LQD), 1.15 (HYG).
+- Files: knowledge/studies/2026-12-21_eda_credit-cycle/{eda.md,study.yaml,credit_cycle.html}, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md, this file.
+- Status: COMPLETE.

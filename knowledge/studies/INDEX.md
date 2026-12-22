@@ -96,7 +96,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-111 mechanism hold up in the data, link by link: do wide Baa spreads precede higher duration-hedged credit returns, does a forced-selling trace mark the runs, and do the short and BB rungs pay more per unit of risk at tight spreads?
 - **Verdict**: narrow: the spread level points the right way but weakly at the right Newey-West lag (t 1.64 LQD, 1.15 HYG) and mostly through the rebounds of 2009-01..06 and 2020-03; tight spreads widen (t 2.37); the safe-rung tilt was refuted; the run-trace half is untested (no ICI flows or iShares NAV); in 2008 wide got wider before the worst quarter
-- **Next step**: lead decision; then, if approved, a spec for the spread level alone sizing the base book's hedged credit (pace of adding when wide fixed first); part B only after a hand download of ICI flows and iShares NAV and a sign-off
+- **Next step**: lead decision 2026-12-22: narrow; no trial now; next a design, not a run, of a spec for the spread level alone sizing the base book's hedged credit (pace of adding when wide fixed first); part B only after a hand download of ICI flows and iShares NAV and a sign-off
 
 | Input | From | Check |
 |---|---|---|

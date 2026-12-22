@@ -37,4 +37,4 @@ inputs:
 report: credit_cycle.html
 ideas: [IDEA-111]
 verdict: "narrow: the spread level points the right way but weakly at the right Newey-West lag (t 1.64 LQD, 1.15 HYG) and mostly through the rebounds of 2009-01..06 and 2020-03; tight spreads widen (t 2.37); the safe-rung tilt was refuted; the run-trace half is untested (no ICI flows or iShares NAV); in 2008 wide got wider before the worst quarter"
-next_step: "lead decision; then, if approved, a spec for the spread level alone sizing the base book's hedged credit (pace of adding when wide fixed first); part B only after a hand download of ICI flows and iShares NAV and a sign-off"
+next_step: "lead decision 2026-12-22: narrow; no trial now; next a design, not a run, of a spec for the spread level alone sizing the base book's hedged credit (pace of adding when wide fixed first); part B only after a hand download of ICI flows and iShares NAV and a sign-off"
