@@ -2,7 +2,7 @@
 
 *2026-12-16 · researcher base-book-components, lead goal G156 · all data to 2021-12-31 (training sandbox, DX136; stricter than the template's
 2025-09-30) · plan: [eda_plan.md](eda_plan.md), first committed 76804686 (13:34), §8 amendment e921648f (21:34:51), both before the first
-data read (`eda run`, 21:36:31) · notebook: [eda.ipynb](eda.ipynb) · page: [duration_direction.html](duration_direction.html)*
+data read (`eda run`, 21:36:31) · notebook: [eda.ipynb](eda.ipynb) · page: [2026-12-16_IDEA-101_久期方向可多可空_数据探索.html](2026-12-16_IDEA-101_久期方向可多可空_数据探索.html)*
 
 ## 1. Economic logic
 

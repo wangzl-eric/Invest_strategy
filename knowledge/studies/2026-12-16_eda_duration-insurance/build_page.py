@@ -1,4 +1,4 @@
-"""IDEA-103 page in Chinese (G157): duration_insurance.html from the saved results (no new statistic).
+"""IDEA-103 page in Chinese (G157): 2026-12-17_IDEA-103_久期趋势买保险_数据探索.html from the saved results (no new statistic).
 
 Run: ``PYTHONPATH=. python knowledge/studies/2026-12-16_eda_duration-insurance/build_page.py``.
 Reads results/rest.json, results/p7_looks.json, results/post_hoc.json, results/regimes.json and the two daily files.
@@ -314,8 +314,10 @@ Calmar 只好 {pa['calmar'] - pl['calmar']:.3f} 和 {pb['calmar'] - pl['calmar']
 </head><body>{body}
 </body></html>
 """
-    (HERE / "duration_insurance.html").write_text(page)
-    print("wrote", HERE / "duration_insurance.html", len(page) // 1024, "KB")
+    (HERE / "2026-12-17_IDEA-103_久期趋势买保险_数据探索.html").write_text(page)
+    print(
+        "wrote", HERE / "2026-12-17_IDEA-103_久期趋势买保险_数据探索.html", len(page) // 1024, "KB"
+    )
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 # 2026-12-16: created by researcher session spare-4 (lead goal G141). Builds the owner page from saved outputs only.
-"""signals.html: the base book split into ten signals, the rebuild test and its diagnosis, in Chinese. Refits nothing.
+"""2026-12-16_IDEA-096_独立信号能否重建底仓_数据探索.html: the base book split into ten signals, the rebuild test and its diagnosis, in Chinese. Refits nothing.
 
     PYTHONPATH=. python <this folder>/build_page.py
 """
@@ -743,8 +743,14 @@ def main() -> None:
             "a placeholder is left: " + html[html.index("{{") : html.index("{{") + 30]
         )
     html = html.replace("/*PLOTLY*/", get_plotlyjs())
-    (HERE / "signals.html").write_text(html, encoding="utf-8")
-    print("signals.html", round(len(html.encode()) / 1024), "KB")
+    (HERE / "2026-12-16_IDEA-096_独立信号能否重建底仓_数据探索.html").write_text(
+        html, encoding="utf-8"
+    )
+    print(
+        "2026-12-16_IDEA-096_独立信号能否重建底仓_数据探索.html",
+        round(len(html.encode()) / 1024),
+        "KB",
+    )
 
 
 def worked_example(pos: pd.DataFrame, c: dict) -> str:

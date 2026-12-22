@@ -35,7 +35,7 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 |---|---|
 | `/` | the home page; an open page asks for changes every minute |
 | `/embed` | the same page without its title bar, for a frame in the IBKR Analytics app (G213) |
-| `/topic/IDEA-105` | one card's thread: its last report, then every record about it, newest first |
+| `/topic/IDEA-105` | one card's thread: its exploration and backtest pages, then every record about it, newest first |
 | `/topic/IDEA-105/family` | the threads of all cards it grew from, or that grew from it, merged |
 | `/research_browser/index.html` | the research browser, at its old address |
 | `/repo/<path>` | a committed report page, read from `origin/main` |
@@ -82,42 +82,65 @@ panel, with 怎么看 and 说明什么 under it. Then comes the thread as a vert
 hollow dot is a summary. The report, family and decisions sit in a side column, which moves under the timeline on a
 phone.
 
-### One report per card (G224, owner decision DX173)
+### Two pages per card (G246, owner decision DX178; before it: one report per card, G224, DX173)
 
-*2026-12-21.* A card shows **one** report: its newest owner HTML page. The card tile's 看报告 link and the thread's 报告
-box both go to it. Markdown files (`eda.md`, `report.md`, `reads.md`) are not listed as reports; they stay on GitHub for
-researchers. The box adds a 中文 / English switch only when both versions of that same page exist
-(`<name>.zh.html` and `<name>.en.html`, or a plain `<name>.html` beside a `.zh` one, read as English), and a small
-试验明细 link to the research browser's page of the test, which is a detail page and not a second report.
+*2026-12-22.* The owner's words, by voice: “我希望把数据探索和报告分开。就是数据探索，应该是一个发散性的探索，然后报告它应该是根据卡片所描述的策略的一个精准的回测报告。” A card has two separate owner pages.
 
-Where a card's page is looked for (`home/reports.py`), best first:
-
-| Tier | Where | Note |
+| Page | File type in the name | What it holds |
 |---|---|---|
-| 0 | a study folder whose `study.yaml` has `card:` = the card, or a spec folder of the card (`signals/<id>`, `conditions/<id>`, `pool/<id>`) | the newest of them wins |
-| 1 | a study folder that lists the card in `ideas:` | |
-| 2 | a committed page whose file name carries the card id | |
-| 3 | a copy in the owner's reports folder whose name carries the card id | only when nothing above exists: the committed page is the same page |
+| **探索分析报告** (exploration) | `数据探索` | A report of its own, broader than the card, that teaches the product and the data set: the product (how it works, who is on the other side), the data, the return distribution and tails, the relation to stocks and rates, the macro picture (business cycle with NBER start, end and announcement dates, inflation, policy; regressions explained in words), the checks tied to the card, and what we learned. Facts that do not serve the card belong here too. The model is IDEA-110's page (G245). |
+| **回测报告** (backtest) | `回测` or `筛选` | The exact backtest of the strategy the card describes: rule, instruments, costs, benchmark, curve, drawdowns, sensitivity, worst stretches. A difference from the card's rule is stated at the top. |
 
-Not reports: templates, `episodes/`, QuantStats tear sheets, `*_summary.html`, assets. In a folder with an `index.html`
-the other pages are its details. **Two different pages in one folder of the card, with no `index.html`, are a choice
-nobody made:** name the one in `alpha_research/research/card_reports.yaml` (`IDEA-NNN: <repo path>`).
+Rules:
+
+- A card that stopped at the exploration has no backtest report, and the home page says so in words
+  (**没有回测：停在探索分析**, with the card's verdict line). A card with a recorded test and no exploration page says
+  **没有单独的探索分析**. An exploration page is never labelled 报告 alone. A sketch curve inside an exploration says
+  示意组合，不是回测报告.
+- Exploration is free to look at description, same-period relations and lead-lag between macro series. A read of a
+  tradable asset's later return given an earlier state is still a counted look.
+- One page of each kind per card. A Chinese and an English version exist only as translations of the same page.
+  Markdown files are the researchers' working record, never a second report for the owner. The page is in Simplified
+  Chinese.
+
+**Names (DX177).** `日期_IDEA-编号_短名_类型.html`: the day the page was made, the card, a short name, and one of
+`数据探索`, `回测`, `筛选`, `事件研究`, `复核` (`.zh` / `.en` may precede `.html`). 事件研究 and 复核 pages, and every other
+page of a card, are listed on the card under 相关页面. Method pages keep their own names. Pages renamed by G246 are
+listed in `alpha_research/research/report_names.yaml` (old path: new path); the running server answers an old report
+address with the new page. The frozen strategy tracker and earlier tracker entries keep the old names.
+
+**Which page a card shows** (`home/reports.py`): a page whose name carries the card, in a study or spec folder or
+committed elsewhere; a copy in the owner's reports folder only when nothing is committed. Another card's page counts
+only when `alpha_research/research/card_reports.yaml` names it for this card. The same file decides when a card has two
+pages of one kind:
+
+```yaml
+IDEA-103:
+  backtest: <repo path>        # exploration: <repo path> the same way
+```
+
+The card tile, the pipeline table and the thread show the two links; the thread adds a 中文 / English switch only when
+both versions of that page exist, and a small 试验明细 link to the research browser's page of the test.
 
 **A card that has only Markdown** gets its page made from it: `python -m alpha_research.research_pack home pages
---convert` writes `eda.md` as `eda.html` (and a spec's `report.md` as `report.html`) beside it. Same content, format only:
-no number or sentence is changed (the converter checks that every word and number of the Markdown is on the page and
-fails loudly if not), figures are embedded, formulas are drawn by MathJax, links to files go to GitHub. English stays
-English; a Chinese version is a later item and joins it as `<name>.zh.html`. The page carries the Markdown's SHA-256, so
-a changed Markdown makes it stale; the command refreshes it, and never overwrites a page without that mark.
-`research_pack build`, `research_pack sync` and `knowledge.shared.eda` (when it writes a concluded `eda.md`) make or refresh
-the page themselves. A hand-written conclusion in `eda.md` is the one case a tool cannot see: the check below names it.
+--convert` writes `eda.md` as `…_数据探索.html` and a spec's `report.md` as `…_筛选.html` (a pool spec's as `…_回测.html`)
+beside it. Same content, format only: no number or sentence is changed (the converter checks that every word and number
+of the Markdown is on the page and fails loudly if not), figures are embedded, formulas are drawn by MathJax, links to
+files go to GitHub. English stays English; a Chinese version is a later item and joins it as `<name>.zh.html`. The page
+carries the Markdown's file name and SHA-256, so a changed Markdown makes it stale; the command refreshes it, and never
+overwrites a page without that mark. `research_pack build`, `research_pack sync` and `knowledge.shared.eda` (when it
+writes a concluded `eda.md`) make or refresh the page themselves. A hand-written conclusion in `eda.md` is the one case a
+tool cannot see: the check below names it.
 
-**Checks** (a new card or test cannot land without its report): `python -m alpha_research.research_pack home check
---reports` fails when a card with a concluded EDA (`eda.md` states its recommendation) or a recorded test (a spec folder
-with `report.md`) has no HTML report, has two in one folder without a choice in `card_reports.yaml`, has a converted
-page older than its Markdown, or when any card has no Chinese line in `alpha_research/research/cards_zh.yaml`. It runs
-as the pre-commit hook `check-card-reports` and as check 8 of the process audit (`python -m alpha_research.audit`).
-It reads the working tree, never the owner's reports folder.
+**Checks** (a new card or test cannot land without its pages): `python -m alpha_research.research_pack home check
+--reports` fails when a card with a concluded EDA (`eda.md` states its recommendation) has no exploration page, when a
+card with a recorded test (a spec folder with `report.md`) has no backtest or screen page, when a card has two pages of
+one kind and `card_reports.yaml` does not choose, when a committed page of a card has a name outside the pattern, when a
+converted page is older than its Markdown, or when any card has no Chinese line in
+`alpha_research/research/cards_zh.yaml`. It runs as the pre-commit hook `check-card-reports` and as check 8 of the
+process audit (`python -m alpha_research.audit`). It reads the working tree, never the owner's reports folder. It does
+not yet check what an exploration page contains: that list becomes a check after the owner has seen the model page
+(G245). The two credit folders are named by G245 and are exempt from the name pattern until then.
 
 **The research browser's test pages** (`data/research_browser/tests/`, git-ignored) are built from the saved stages,
 with no backtest, no trial and no re-run: `python -m alpha_research.research_pack index --browser-only` writes only that

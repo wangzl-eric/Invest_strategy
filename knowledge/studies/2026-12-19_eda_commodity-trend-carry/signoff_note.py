@@ -147,8 +147,11 @@ def add(page: str, study: str) -> str:
 
 
 def main() -> None:
-    for name, study in (("commodity", "G163"), ("less_exposure", "G178")):
-        p = HERE / f"{name}.html"
+    for name, study in (
+        ("2026-12-19_IDEA-105_商品趋势加展期_数据探索.html", "G163"),
+        ("2026-12-20_IDEA-105_商品趋势加展期_复核.html", "G178"),
+    ):
+        p = HERE / name
         old = p.read_text()
         new = add(old, study)
         assert MARK.sub("", new) == MARK.sub("", old), "only the box may change"

@@ -4,7 +4,7 @@
 
 *Not registered, not reviewed, no trial. The one run on 2022 to September 2025 needs the owner's word and a slot.
 Plan: [eda_plan.md](eda_plan.md), section 5D, committed before any run. Results: [eda.md](eda.md), page in Chinese:
-[best_book.html](best_book.html). Code: [books.py](books.py), `candidate_stage`.*
+[2026-12-15_IDEA-095_多放股票急跌止损_数据探索.html](2026-12-15_IDEA-095_多放股票急跌止损_数据探索.html). Code: [books.py](books.py), `candidate_stage`.*
 
 ## Thesis
 

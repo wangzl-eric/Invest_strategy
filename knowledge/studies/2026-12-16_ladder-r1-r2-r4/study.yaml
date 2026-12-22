@@ -12,7 +12,7 @@ inputs:
   - name: FRED DTB3, VIXCLS, VXVCLS (point-in-time)
     dataset: fred/macro/global/native
     check: signed-off
-report: ladder.html
+report: 2026-12-16_IDEA-096_底仓拆独立模块_回测.html
 ideas: [IDEA-096]
 verdict: >-
   No rung promoted; R1 stays the base. R2 vs R1 Sharpe -0.024 (-0.7 SE); R3 vs R2 -0.001; R4 vs R3 -0.062 (-1.4 SE,

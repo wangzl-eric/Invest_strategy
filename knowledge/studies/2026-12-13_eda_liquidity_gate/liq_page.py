@@ -2,7 +2,7 @@
 # 2026-12-13, evening: the page is in Chinese (the owner reads it) and opens with the failure review.
 """The interactive page of IDEA-093 in Chinese, and the baseline numbers its tables quote.
 
-    PYTHONPATH=. python knowledge/studies/2026-12-13_eda_liquidity_gate/liq_page.py            # report/index.html
+    PYTHONPATH=. python knowledge/studies/2026-12-13_eda_liquidity_gate/liq_page.py            # report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html
 
 Every number in the page's text comes from `facts`; a name the template uses and `facts` lacks stops the build. Runs no
 look and no backtest: what the alarms paid is read from data/looks.json and data/scopes.json. Nothing after 2021-12-31 is
@@ -1445,8 +1445,11 @@ def build() -> None:
     )
     fill["VIEW"] = str(numbers["day_by_day"])
     page = body + "<script>" + re.sub(r"{{(\w+)}}", lambda m: fill[m[1]], script)
-    (OUT / "index.html").write_text(page)
-    print("report/index.html", f"{(OUT / 'index.html').stat().st_size / 1024:,.0f} KB")
+    (OUT / "2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html").write_text(page)
+    print(
+        "report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html",
+        f"{(OUT / '2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html').stat().st_size / 1024:,.0f} KB",
+    )
     print(json.dumps({k: v for k, v in fill.items() if k.islower()}, indent=1, ensure_ascii=False))  # fmt: skip
 
 

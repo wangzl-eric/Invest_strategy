@@ -1,4 +1,4 @@
-"""IDEA-113 EDA owner page (G231): overnight_sp_eda.html, Chinese, from the saved results only (no data run).
+"""IDEA-113 EDA owner page (G231): 2026-12-22_IDEA-113_只隔夜持有标普_数据探索.html, Chinese, from the saved results only (no data run).
 
 Reads eda_results.json, p7_looks.json, data/p7_detail.json, data/panels.json, data/book_daily.csv.gz and
 data/night_day.csv.gz. The return curves are drawn with knowledge.shared.book_chart (G139), names from the lineage
@@ -22,7 +22,7 @@ from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
 from knowledge.shared.notation import notation_table
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "overnight_sp_eda.html"
+OUT = HERE / "2026-12-22_IDEA-113_只隔夜持有标普_数据探索.html"
 J = lambda p: json.loads((HERE / p).read_text())  # noqa: E731
 
 K_DESC = "描述性检验 · 2026-12-22 运行 · SPY 1993-02 到 2025-09-30（yfinance，签收）；ES 只做数据核对，2010-06 到 2021-12"

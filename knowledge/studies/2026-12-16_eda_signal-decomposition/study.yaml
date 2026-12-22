@@ -14,7 +14,7 @@ inputs:
   - name: FRED DTB3, VIXCLS, VXVCLS (point-in-time)
     dataset: fred/macro/global/native
     check: signed-off
-report: signals.html
+report: 2026-12-16_IDEA-096_独立信号能否重建底仓_数据探索.html
 ideas: [IDEA-096]
 verdict: >-
   Five to six independent bets (6.5 effective of ten signals). The pre-registered rebuild test fails for both books (daily R²

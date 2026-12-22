@@ -144,8 +144,16 @@ class App:
         text = outputs.openable(rel)
         if not text and not REPO_PAGES.fullmatch(rel):
             return self._none()
-        spec = f"{self.home.src.sha()}:{rel}"
-        blob = self.home.src.read([spec]).get(spec)
+        sha = self.home.src.sha()
+        blob = self.home.src.read([f"{sha}:{rel}"]).get(f"{sha}:{rel}")
+        if blob is None:
+            # a page renamed by DX177 still opens at its old address: every new name sits in the same folder
+            spec = f"{sha}:{reports.RENAMES}"
+            table = self.home.src.read([spec]).get(spec)
+            new = reports.renames((table or b"").decode("utf-8", "replace")).get(rel)
+            if new:
+                rel = new
+                blob = self.home.src.read([f"{sha}:{rel}"]).get(f"{sha}:{rel}")
         if blob is None:
             return self._none()
         if text and not rel.endswith(".json"):

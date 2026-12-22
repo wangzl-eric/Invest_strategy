@@ -4,9 +4,11 @@ Every card shows one HTML report. Where a card's EDA or test exists only as Mark
 page: format only, no number or sentence changed, the figures it references embedded, formulas drawn by MathJax (as the
 other pages of the repo do). English stays English: it is the English version, and a Chinese one is a later item.
 
-The page is written beside the Markdown (``eda.md`` -> ``eda.html``) and carries the Markdown's SHA-256 in a meta tag, so
-that a changed Markdown is seen as stale (``home check --reports``) and ``home pages --convert`` re-writes it. A page
-without that tag is somebody's own page and is never overwritten.
+The page is written beside the Markdown, under a standard name (``日期_IDEA-编号_短名_数据探索.html`` for an ``eda.md``,
+``..._筛选.html`` for a spec's ``report.md``, ``..._回测.html`` for a pool's; G246), and carries the Markdown's file name and
+SHA-256 in meta tags. So a later run finds its own page again, a changed Markdown is seen as stale (``home check
+--reports``) and ``home pages --convert`` re-writes it. A page without those tags is somebody's own page and is never
+overwritten.
 """
 
 from __future__ import annotations
@@ -18,6 +20,8 @@ import html
 import mimetypes
 import posixpath
 import re
+import subprocess
+from datetime import date
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import quote
@@ -28,6 +32,8 @@ from mistune.renderers.html import HTMLRenderer
 GITHUB = "https://github.com/wangzl-eric/Invest_strategy"
 MARK = "source-sha256"
 _MARK = re.compile(rf'<meta name="{MARK}" content="([0-9a-f]{{64}})"')
+SOURCE = "source-file"
+_SOURCE = re.compile(rf'<meta name="{SOURCE}" content="([^"/]+)"')
 _SKIP = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#|//)", re.I)
 
 
@@ -41,15 +47,23 @@ def converted_from(page_html: str) -> Optional[str]:
     return m[1] if m else None
 
 
+def source_of(page_html: str) -> Optional[str]:
+    """The name of the Markdown file a converted page was made from, when the page says."""
+    m = _SOURCE.search(page_html[:4000])
+    return html.unescape(m[1]) if m else None
+
+
 def is_copy_of_sibling(page: Path) -> bool:
     """True for a page this module made from the Markdown that still stands beside it, unchanged since (the page's
     stored SHA-256 is the Markdown's). Such a page is the Markdown in another format: its notation, if any, is the
     Markdown's, so the notation-table hook (``knowledge.shared.notation``) does not ask it for another (G224).
     """
     page = Path(page)
-    md = page.with_suffix(".md")
     try:
-        stored = converted_from(page.read_text(encoding="utf-8", errors="replace"))
+        text = page.read_text(encoding="utf-8", errors="replace")
+        stored = converted_from(text)
+        name = source_of(text)
+        md = page.parent / name if name else page.with_suffix(".md")
         return (
             bool(stored)
             and md.is_file()
@@ -178,7 +192,8 @@ def render(
     page = (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-        f'<meta name="{MARK}" content="{digest(markdown)}">\n<title>{title}</title>\n'
+        f'<meta name="{MARK}" content="{digest(markdown)}">\n'
+        f'<meta name="{SOURCE}" content="{html.escape(repo_path.rsplit("/", 1)[-1])}">\n<title>{title}</title>\n'
         f"<style>{CSS}</style>\n{_MATHJAX}\n</head>\n<body>\n<main>\n{note}\n{body}\n</main>\n</body>\n</html>\n"
     )
     return page, renderer.missing
@@ -214,16 +229,73 @@ def lost_words(markdown: str, page: str) -> Dict[str, int]:
     return dict((_tokens(md) - _tokens(text)).most_common())
 
 
-def target(md_path: str) -> str:
-    """``eda.md`` -> ``eda.html``, beside it."""
-    return md_path[: -len(".md")] + ".html"
+def short_name(line: str) -> str:
+    """The short name of a page, from a card's Chinese line: its first clause, at most 16 characters."""
+    head = re.split(r"[，。、：；（(,.:;—]", line.strip())[0]
+    return re.sub(r'[\s/\\_?*<>|"\'`$#%&\[\]{}]+', "", head)[:16]
+
+
+def _card_of(folder: str, root: Path) -> str:
+    """The card a study or spec folder belongs to, '' when its yaml names none."""
+    from alpha_research.research_pack.home import reports
+
+    for name in ("study.yaml", "signal.yaml", "condition.yaml", "manifest.yaml"):
+        file = root / folder / name
+        if file.is_file():
+            data = reports._yaml(file.read_text(encoding="utf-8"))
+            ids = [data.get("card")]
+            for key in ("ideas", "idea_ids"):
+                ids += list(data.get(key) or [])
+            got = next((str(i) for i in ids if str(i or "").startswith("IDEA-")), "")
+            if got:
+                return got
+    return ""
+
+
+def _first_day(root: Path, path: str) -> str:
+    """The day git first had the file; today while it is not committed."""
+    out = subprocess.run(
+        ["git", "-C", str(root), "log", "--diff-filter=A", "--format=%cs", "--", path],
+        capture_output=True,
+        text=True,
+    ).stdout.split()
+    return out[-1] if out else date.today().isoformat()
+
+
+def target(md_path: str, root: Path) -> str:
+    """Where the page of this Markdown goes: the page already made from it; else a standard name beside it
+    (``日期_IDEA-编号_短名_类型.html``); else, where the folder names no card, the same name with ``.html``.
+    """
+    from alpha_research.research_pack.home import pipeline, reports
+
+    folder, _, name = md_path.rpartition("/")
+    plain = md_path[: -len(".md")] + ".html"
+    here = root / folder
+    for page in sorted(here.glob("*.html")):
+        if source_of(page.read_text(encoding="utf-8", errors="replace")[:4000]) == name:
+            return page.relative_to(root).as_posix()
+    kind = "数据探索" if name == "eda.md" else ""
+    if name == "report.md":
+        kind = "回测" if "/pool/" in md_path else "筛选"
+    card = _card_of(folder, root) if folder else ""
+    if not kind or not card or (root / plain).is_file():
+        return plain
+    zh = root / "alpha_research/research/cards_zh.yaml"
+    lines = reports._yaml(zh.read_text(encoding="utf-8")) if zh.is_file() else {}
+    entry = lines.get(card)
+    short = short_name(str(entry.get("zh", ""))) if isinstance(entry, dict) else ""
+    ideas = root / pipeline.IDEAS
+    if not short and ideas.is_file():
+        short = pipeline.cards(ideas.read_text(encoding="utf-8")).get(card, ("", ""))[0]
+    day = reports._day(folder) or _first_day(root, md_path)
+    return f"{folder}/{day}_{card}_{short or card}_{kind}.html"
 
 
 def convert(md_path: str, root: Path, force: bool = False) -> Tuple[str, List[str]]:
     """Write the page for one Markdown file under ``root``. Returns ``(state, missing figures)``: state is ``written``,
     ``fresh`` (already made from this very Markdown), or ``kept`` (a page of somebody's own stands there).
     """
-    src, out = root / md_path, root / target(md_path)
+    src, out = root / md_path, root / target(md_path, root)
     text = src.read_text(encoding="utf-8")
     if out.exists():
         old = converted_from(out.read_text(encoding="utf-8", errors="replace"))
@@ -237,25 +309,28 @@ def convert(md_path: str, root: Path, force: bool = False) -> Tuple[str, List[st
 
 
 def source_for(
-    card: str, paths: List[str], files: Dict[str, str], root: Path
+    card: str, paths: List[str], files: Dict[str, str], root: Path, kind: str
 ) -> Optional[str]:
-    """The one Markdown file that becomes the card's page: the newest of its concluded EDAs' ``eda.md`` and its specs'
-    ``report.md``, by the time git last changed it. None when the card has neither."""
+    """The Markdown file that becomes the card's page of one kind: the newest ``eda.md`` of its concluded EDAs
+    (exploration) or ``report.md`` of its specs (backtest), by the time git last changed it. None when there is none.
+    """
     from alpha_research.research_pack.home import pipeline, reports
 
     have = set(paths)
-    found = [
-        f"{e.folder}/eda.md" for e in pipeline._edas(files, {}).get(card, []) if e.run
-    ]
-    _, specs, _ = reports.own_folders(card, files)
-    found += [f"{s}/report.md" for s in specs if f"{s}/report.md" in have]
+    if kind == reports.EXPLORATION:
+        found = [
+            f"{e.folder}/eda.md"
+            for e in pipeline._edas(files, {}).get(card, [])
+            if e.run
+        ]
+    else:
+        _, specs, _ = reports.own_folders(card, files)
+        found = [f"{s}/report.md" for s in specs]
     found = [f for f in found if f in have]
     return max(found, key=lambda f: (_last_change(root, f), f), default=None)
 
 
 def _last_change(root: Path, path: str) -> str:
-    import subprocess
-
     out = subprocess.run(
         ["git", "-C", str(root), "log", "-1", "--format=%cI", "--", path],
         capture_output=True,
@@ -267,35 +342,41 @@ def _last_change(root: Path, path: str) -> str:
 def plan(
     root: Path, paths: List[str], files: Dict[str, str]
 ) -> List[Tuple[str, str, str]]:
-    """``(card, markdown path, why)`` for every card that needs its page made or made again: it has a concluded EDA or a
-    recorded test, and no HTML report (``missing``), or its report is a converted page of a Markdown that changed
+    """``(card, markdown path, why)`` for every page that needs to be made or made again: the card has a concluded EDA or
+    a recorded test and no page of that kind (``missing``), or its page is a converted copy of a Markdown that changed
     since (``stale``)."""
     from alpha_research.research_pack.home import reports
 
     choices = reports.declared(files.get(reports.OVERRIDES, ""))
     out = []
-    for card in sorted(reports.tested_cards(files, paths)):
-        got = reports.pick(
+    for card, kinds in sorted(reports.required(files, paths).items()):
+        got = reports.card_reports(
             card, reports.candidates(card, paths, files), choices.get(card)
         )
-        if got is None:
-            md = source_for(card, paths, files, root)
-            if md:
-                out.append((card, md, "missing"))
-            continue
-        page = root / got.page.path
-        made = (
-            converted_from(page.read_text(encoding="utf-8", errors="replace")[:4000])
-            if page.is_file()
-            else None
-        )
-        md = got.page.path[: -len(".html")] + ".md"
-        if (
-            made
-            and (root / md).is_file()
-            and made != digest((root / md).read_text(encoding="utf-8"))
-        ):
-            out.append((card, md, "stale"))
+        for kind in kinds:
+            pk = got.get(kind)
+            if pk is None:
+                md = source_for(card, paths, files, root, kind)
+                if md:
+                    out.append((card, md, "missing"))
+                continue
+            page = root / pk.page.path
+            if not page.is_file():
+                continue
+            text = page.read_text(encoding="utf-8", errors="replace")[:4000]
+            made = converted_from(text)
+            if not made:
+                continue
+            name = source_of(text)
+            md = (
+                f"{pk.page.directory}/{name}"
+                if name
+                else pk.page.path[: -len(".html")] + ".md"
+            )
+            if (root / md).is_file() and made != digest(
+                (root / md).read_text(encoding="utf-8")
+            ):
+                out.append((card, md, "stale"))
     return out
 
 

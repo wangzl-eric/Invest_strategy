@@ -200,10 +200,13 @@ CSS = """
 .rh .rh-sbx:not(:checked) ~ .rh-gal .rh-sandbox .rh-cv .rh-hid { display: flex; }
 .rh .rh-gcnt { font-size: 12px; color: var(--tx3); }
 .rh .rh-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.rh a.rh-sc { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line2);
+.rh .rh-sc { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line2);
   border-radius: var(--r); overflow: hidden; color: var(--tx); }
-.rh a.rh-sc:hover { border-color: var(--line); background: var(--hover); text-decoration: none; }
-.rh a.rh-sc.rh-hide { display: none; }
+.rh .rh-sc:hover { border-color: var(--line); background: var(--hover); }
+.rh .rh-sc.rh-hide { display: none; }
+.rh .rh-sc > a.rh-go { display: flex; flex-direction: column; flex: 1 1 auto; color: var(--tx); text-decoration: none; }
+.rh .rh-rpts { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 7px 12px 9px; border-top: 1px solid var(--line2);
+  font-size: 12px; }
 .rh .rh-cv { position: relative; height: 128px; background: var(--bg2); border-bottom: 1px solid var(--line2); }
 .rh .rh-cv svg { display: block; width: 100%; height: 100%; }
 .rh .rh-cv .rh-ax { fill: var(--tx3); font: 9px var(--sans); }
@@ -339,7 +342,7 @@ SCRIPT = """
   function filter() {
     var gal = box.querySelector('.rh-gal'); if (!gal) return;
     var words = val('rh-q').toLowerCase().split(/\\s+/).filter(Boolean), st = val('rh-fst'), fam = val('rh-ffam');
-    var cards = Array.prototype.slice.call(gal.querySelectorAll('a.rh-sc')), shown = 0;
+    var cards = Array.prototype.slice.call(gal.querySelectorAll('.rh-sc')), shown = 0;
     cards.forEach(function (c) {
       var hay = (c.getAttribute('data-q') || '').toLowerCase(), d = c.dataset;
       var ok = words.every(function (w) { return hay.indexOf(w) >= 0; })
@@ -392,9 +395,9 @@ class Links:
     base: str = ""
     tests: FrozenSet[str] = frozenset()  # test pages of the research browser that exist
     reports: Sequence[str] = field(default_factory=tuple)  # newest first
-    picks: Dict[str, "reports_mod.Pick"] = field(
+    picks: Dict[str, "reports_mod.Reports"] = field(
         default_factory=dict
-    )  # card -> its one report (G224)
+    )  # card -> its two pages and the related ones (DX178)
 
     def topic(self, card: str, family: bool = False) -> str:
         return f"{self.base}/topic/{card}" + ("/family" if family else "")
@@ -421,32 +424,77 @@ class Links:
             return f"{self.base}/reports/{quote(p.path)}"
         return self.repo(p.path)
 
-    def report(self, row: pipeline.Row) -> str:
-        """The card's one report (DX173): its newest owner HTML page. Markdown is never offered as a report."""
+    def report(self, row: pipeline.Row, kind: str) -> str:
+        """The card's exploration or backtest page (DX178), '' when it has none. Markdown is never offered as a report."""
         got = self.picks.get(row.id)
+        got = got.get(kind) if got else None
         return self.page(got.versions.get("zh") or got.page) if got else ""
 
 
+def _no_page(row: pipeline.Row, got: Optional["reports_mod.Reports"], kind: str) -> str:
+    """The words that stand where a card has no page of one kind."""
+    tested = bool(row.trials)
+    if kind == reports_mod.EXPLORATION:
+        return "没有单独的探索分析" if tested or (got and got.backtest) else "还没有探索分析"
+    if tested:
+        return "有记录的试验，回测报告还没有生成"
+    if got and got.exploration:
+        return "没有回测：停在探索分析"
+    return "还没有回测"
+
+
+def _page_label(card: str, p: "reports_mod.Page") -> str:
+    """The words of a link to a related page: what its name says, or where it sits."""
+    m = reports_mod.NAME.match(p.name)
+    if m:
+        other = "" if m["card"] == card else f"（{m['card']}）"
+        return f"{m['short']} · {m['type']}{other}"
+    folder = p.directory.rsplit("/", 1)[-1]
+    return f"{folder} / {p.name}" if folder else p.name
+
+
 def _report_block(row: pipeline.Row, links: Links) -> str:
-    """The card's one report (DX173): its newest owner HTML page, a 中文 / English switch only when both versions exist,
-    and the research browser's page of the test as a small detail link. Markdown is not listed.
-    """
+    """The card's two pages (DX178): the exploration report and the backtest report, each with a 中文 / English switch only
+    when both versions of that page exist; then the card's other pages and the research browser's page of the test.
+    Markdown is not listed."""
     got = links.picks.get(row.id)
-    head = '<section class="blk"><div class="bhead"><h2>报告</h2></div>'
-    if got is None:
-        return head + "<p>还没有报告。</p></section>"
-    page = got.versions.get("zh") or got.page
-    out = [f"<p><b>{a(links.page(page), '打开这张卡的报告')}</b></p>"]
-    if got.versions:
+    out = ['<section class="blk"><div class="bhead"><h2>报告</h2></div>']
+    for kind, title in reports_mod.KIND_ZH.items():
+        pk = got.get(kind) if got else None
+        if pk is None:
+            line = f"<p><b>{title}</b>　<span class='mute'>{_no_page(row, got, kind)}</span>"
+            if kind == reports_mod.BACKTEST and row.verdict:
+                line += f"<br><span class='small'>{esc(row.verdict)}</span>"
+            out.append(line + "</p>")
+            continue
+        page = pk.versions.get("zh") or pk.page
+        where = reports_mod.TIER_ZH.get(9 if pk.declared else pk.page.tier, "")
+        if pk.page.card and pk.page.card != row.id:
+            where = f"与 {pk.page.card} 共用"
+        day = f"，{pk.page.day}" if pk.page.day else ""
         out.append(
-            f"<p>{a(links.page(got.versions['zh']), '中文')} · {a(links.page(got.versions['en']), 'English')}</p>"
+            f"<p><b>{a(links.page(page), title)}</b><br><span class='mute small'>{esc(where)}{day}</span></p>"
         )
-    where = reports_mod.TIER_ZH.get(9 if got.declared else got.page.tier, "")
-    day = f"，{got.page.day}" if got.page.day else ""
-    out.append(f"<p class='mute small'>{esc(where)}{day}</p>")
+        if pk.versions:
+            out.append(
+                f"<p>{a(links.page(pk.versions['zh']), '中文')} · {a(links.page(pk.versions['en']), 'English')}</p>"
+            )
+    if got and got.related:
+        items = "".join(
+            f"<li>{a(links.page(p), _page_label(row.id, p))}</li>"
+            for p in got.related[:8]
+        )
+        more = (
+            f"<li class='mute'>还有 {len(got.related) - 8} 页</li>"
+            if len(got.related) > 8
+            else ""
+        )
+        out.append(
+            f"<p class='small mute'>相关页面</p><ul class='small'>{items}{more}</ul>"
+        )
     if links.test(row):
         out.append(f"<p class='small'>{a(links.test(row), '试验明细（研究浏览器）')}</p>")
-    return head + "".join(out) + "</section>"
+    return "".join(out) + "</section>"
 
 
 def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
@@ -797,13 +845,17 @@ def _card_rows(
         + "<th>最近</th><th>报告</th></tr>"
     ]
     for r in rows:
-        url = links.report(r)
+        both = "<br>".join(
+            a(links.report(r, k), title)
+            for k, title in reports_mod.KIND_ZH.items()
+            if links.report(r, k)
+        )
         out.append(
             f"<tr><td>{a(links.topic(r.id), r.id)}<br>{esc(r.zh or r.slug)}</td>"
             f"<td><b>{esc(r.verdict)}</b><br><span class='mute small'>{pipeline.STAGE_ZH[r.stage]}</span></td>"
             + (f"<td>{_why(r)}</td>" if why else "")
             + f'<td class="nw date">{esc(r.date[5:] if r.date[:4] == "2026" else r.date)}</td>'
-            f'<td class="nw">{a(url, "看报告") if url else ""}</td></tr>'
+            f'<td class="nw">{both}</td></tr>'
         )
     means = (
         f"这 {len(rows)} 张是更早的，读法同上。"
@@ -1764,9 +1816,9 @@ def _scard(
     )
     pills = _pill(st) + (_vpill(c.verdict) if c else "")
     return (
-        f'<a class="sc{" sandbox" if c and c.sandbox else ""}" href="{esc(links.topic(r.id))}" data-q="{esc(hay)}" '
+        f'<div class="sc{" sandbox" if c and c.sandbox else ""}" data-q="{esc(hay)}" '
         f'data-st="{st}" data-fam="{esc(fam)}" data-date="{esc(r.date)}" data-rank="{rank}" data-curve="{int(bool(c and c.curve))}">'
-        f'<div class="cv">{cover}</div><div class="in2">'
+        f'<a class="go" href="{esc(links.topic(r.id))}"><div class="cv">{cover}</div><div class="in2">'
         f'<div class="top2"><span class="id">{r.id}</span><span>{pills}</span></div>'
         f'<div class="nm">{esc(r.zh or r.slug)}</div>'
         + (f'<div class="earn">{esc(earn)}</div>' if earn else "")
@@ -1777,7 +1829,23 @@ def _scard(
         )
         + nums
         + "</div></a>"
+        + _tile_reports(r, links)
+        + "</div>"
     )
+
+
+def _tile_reports(row: pipeline.Row, links: Links) -> str:
+    """The same two entries as the card page, under the tile; a card with neither page gets no line."""
+    got = links.picks.get(row.id)
+    if got is None or not (got.exploration or got.backtest):
+        return ""
+    parts = [
+        a(links.report(row, kind), title)
+        if links.report(row, kind)
+        else f'<span class="mute">{_no_page(row, got, kind)}</span>'
+        for kind, title in reports_mod.KIND_ZH.items()
+    ]
+    return f'<div class="rpts">{"".join(parts)}</div>'
 
 
 def gallery_rows(v: state.View) -> List[pipeline.Row]:
