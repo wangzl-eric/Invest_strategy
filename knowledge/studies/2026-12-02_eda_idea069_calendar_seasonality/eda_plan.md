@@ -98,3 +98,45 @@ and each lowers a later screen's power.
   differ.
 - The score as an addition to the momentum rank, rather than as a standalone rank, is a different
   test and is not read here.
+
+## Amendment 2026-12-22 (G269, before any data run)
+
+*Committed and pushed before any data of this study was read. The nine rows, the two looks, their order and the reading
+rule stand, except where an item below says otherwise.*
+
+1. **The pass-chance lines no longer apply** (DX165): "Not run under G18" in the header and the `lead prior` step in §2.
+   The EDA runs on the research lead's word (goal G269). No spec is written or run. P7-1 at or below zero settles the card
+   without a trial.
+2. **t-values** of the looks use the corrected Newey-West lag in rows (G238).
+3. If P7-1 is above zero it is read beside 12-1 momentum's mean IC of about 0.024 on the same funds: a cross-sectional
+   screen has to beat that.
+4. **Reads of a later return.** The recorded P7-1 series may be taken apart once into 2005-2012, 2013-2016 and 2017-2021.
+   P7-2 is its own declared look. No other read of a later return, no best-month table by fund beyond row 1, no curve.
+   Rows 6 and 7 read the *spread* of next-month returns, without pairing it to the score, as declared above.
+5. **Two rows as written would pass with no calendar at all.** Shown on made-up prices ([code_test.py](code_test.py): 77
+   names, countries more volatile, no month differs from another):
+
+   | made-up case | row 2 ratio as written | row 2 corrected | row 3 as written | row 3 net | rank IC | noise units squared |
+   |---|--:|--:|--:|--:|--:|--:|
+   | no calendar | 1.41 | 0.98 | +0.50 pp | -0.01 pp | +0.002 | 0.96 |
+   | a calendar of 1% a month | 1.44 | 1.00 | +0.37 pp | -0.02 pp | +0.088 | 1.38 |
+
+   - Rows 2, 8 and 9 are judged on the score's spread over the **mean of the two placebos' own spreads**. The wording
+     "averaged" meant the spread of the average of two placebo windows, which is smaller than one score's spread by
+     arithmetic.
+   - Row 3 is judged on country minus US **net of the same difference on the placebo** scores: countries are more
+     volatile, so their scores are larger with or without a calendar.
+   - Both as-written numbers are reported beside the judged ones.
+   - **What these rows still cannot see:** a calendar present in every month is also present in the other-month windows.
+     The second line above shows it: the ratio and the net difference stay where they were. So a refuted row 2, 3, 8 or 9
+     is **not** evidence that there is no calendar. The rank IC of the looks can see one.
+6. **One descriptive number added, with no verdict:** the mean square of the score in units of its own noise (the fund's
+   21-session volatility over the square root of its years). Near 1 means no calendar; above 1 means months differ.
+7. **Definitions fixed now.** Groups as in G266: US 40 (style, sectors, industries), countries and regions 26; the 11
+   global theme funds are in neither group and in everything else. Row 1: funds with 60 or more monthly returns to
+   2021-12-31, each fund's first partial month left out, all lake history. Rows 2 and 3: month-ends 2005-01 to 2025-09
+   with at least 5 names per group. Rows 6 and 7: the median over month-ends of the spread of the next 21-session return
+   over the spread of the score, inside the regime against outside. A placebo uses the years in which its own window is
+   observed, at least 5.
+8. **Drift, a stated limit.** The score steps back in blocks of 252 sessions and a year has about 251.7, so the oldest
+   windows sit some days away from the same calendar date. It is measured once and reported; the score is not changed.
