@@ -16,6 +16,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 TRADING_DAYS = 252
+CUMULATIVE_TITLE = "Cumulative {column} excess return, every book at 10% volatility a year (sum of daily returns)"
 COLORS = (
     "#2F5D8A",
     "#C8553D",
@@ -169,15 +170,26 @@ def baselines(battery: Mapping[str, Any]) -> go.Figure:
     return _layout(fig, f"Mean {battery['gate_statistic']}: signal vs baselines", 280)
 
 
+def at_same_volatility(
+    portfolios: Mapping[str, pd.DataFrame], column: str = "net"
+) -> Dict[str, pd.Series]:
+    """Each book's daily excess return at 10% volatility a year, under its name and multiple (DX162, G275)."""
+    from knowledge.shared.book_chart import to_volatility
+
+    drawn, k = to_volatility(
+        pd.DataFrame({n: pf[column] for n, pf in portfolios.items() if column in pf})
+    )
+    return {f"{n} (x{k[n]:.2f})": drawn[n].dropna() for n in drawn}
+
+
 def cumulative(
     portfolios: Mapping[str, pd.DataFrame], column: str = "net"
 ) -> go.Figure:
     fig = go.Figure()
-    for i, (name, pf) in enumerate(portfolios.items()):
-        if column in pf:
-            s = pf[column].cumsum()
-            fig.add_trace(_scatter(s.index, s.values, name, i))
-    return _layout(fig, f"Cumulative {column} excess return (sum of daily returns)")
+    for i, (name, r) in enumerate(at_same_volatility(portfolios, column).items()):
+        s = r.cumsum()
+        fig.add_trace(_scatter(s.index, s.values, name, i))
+    return _layout(fig, CUMULATIVE_TITLE.format(column=column))
 
 
 def books(returns: Mapping[str, pd.Series], title: str = "Growth of $1") -> go.Figure:

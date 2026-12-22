@@ -1,6 +1,13 @@
 """The return curve on each strategy card, read from the saved recorded run (G213).
 
-Nothing is computed again. A card's cover comes from one recorded run, in this order: the pool's latest run for the
+**Drawn at the same volatility (G275, 2026-12-23; DX160, DX162).** The owner: "好多研究我们都没有用 target volatility 去
+benchmark，是不是我们忘了呀？" Of the 24 covers with a line to beat, 14 drew the two lines at different volatility, up to 3.5
+times apart. Now every line is its daily return above cash times one number that brings
+it to 10% volatility a year (:func:`knowledge.shared.book_chart.to_volatility`), and the Sharpe and drawdown under the cover are
+those of the drawn line. The files, verdicts and recorded numbers do not change. Where the bill rate is not at hand (no data
+lake), a total-return run is drawn as saved and nothing says 10%.
+
+No run is computed again. A card's cover comes from one recorded run, in this order: the pool's latest run for the
 card, a formal review that names the card, a screen or condition test that passed, the one whose folder holds the card's
 backtest page (so that cover and report show the same run, G233), the latest one, then a run entered late (G200). The
 curve is the saved daily return series of that run:
@@ -16,8 +23,8 @@ late run   a daily series the registry names (G237), else none  the registry's `
 ========== ============================================== =============================================================
 
 A late run's study logs numbers only. When the lineage registry (``models.yaml``) gives the run a ``curve``
-(``<repo path>#<column>[@<from>:<to>]``, a committed CSV or CSV.gz of daily returns), the cover draws that saved column, **raw
-as the file holds it**, and says so. Where a recorded number is on another basis (the holdout Sharpe is on returns above
+(``<repo path>#<column>[@<from>:<to>]``, a committed CSV or CSV.gz of daily returns), the cover reads that saved column as
+the file holds it (returns before cash, as its note says). Where a recorded number is on another basis (the holdout Sharpe is on returns above
 cash) the cover says that too, with the raw line's own number beside it.
 
 Sharpe, max drawdown and the verdict come from the same run: the files the run wrote (``signal_eval.json``,
@@ -40,6 +47,7 @@ KIND_ZH = {
     "late": "补记的运行",
 }
 MISSING = "曲线文件缺失"
+LAKE_BILLS = "data_lake/clean/fred/macro/global/native/series_id=DTB3/part-000.parquet"
 POINTS = 160  # points kept per cover; the curve is cut to month ends first
 
 
@@ -73,6 +81,17 @@ class Cover:
         object
     ] = None  # the daily returns (pandas), kept for the topic page's chart
     bench_daily: Optional[object] = None
+    above_cash: bool = False  # the saved returns are above cash already (a screen's)
+    cash: Optional[object] = None  # daily bill rate of a run saved as total return
+    same_vol: bool = (
+        False  # curve and bench are above cash, each at 10% volatility a year
+    )
+    mult: Optional[float] = None  # the multiple that took the book there
+    bench_mult: Optional[float] = None
+    drawn_sharpe: Optional[float] = None  # of the drawn line, above cash
+    drawn_dd: Optional[float] = None  # its max drawdown
+    bench_dd: Optional[float] = None
+    bench_sharpe: Optional[float] = None
 
     @property
     def kind_zh(self) -> str:
@@ -114,6 +133,15 @@ class Reader:
     def _bill_rate(self, folder: Path, index):
         """Bill rate per session from the run's own saved DTB3, as ``signals.condition`` pays it on idle money."""
         rate = self._parquet(folder / "stages/01_data/fred.value.parquet")["DTB3"]
+        rate = rate.reindex(index.union(rate.index)).ffill().reindex(index)
+        return (rate / 100.0 / 252).fillna(0.0)
+
+    def _lake_bills(self, index):
+        """The same rate from the lake, for a run that saved none; None where there is no lake (CI)."""
+        file = self.data.parent / LAKE_BILLS
+        if not file.exists():
+            return None
+        rate = self._parquet(file).set_index("date")["value"].astype(float)
         rate = rate.reindex(index.union(rate.index)).ffill().reindex(index)
         return (rate / 100.0 / 252).fillna(0.0)
 
@@ -159,6 +187,10 @@ class Reader:
                 else:
                     c.bench_daily = base
                     c.note = "灰线：不加门控的同一本账（记录里没有调波动的系数）"
+                try:
+                    c.cash = self._bill_rate(folder, book.index)
+                except (OSError, KeyError):
+                    c.cash = self._lake_bills(book.index)
             else:
                 ev = self._json(folder / "signal_eval.json")
                 c.sharpe = (
@@ -172,6 +204,7 @@ class Reader:
                 )["net"]
                 c.max_dd = _max_dd(book)
                 c.bench_daily = base
+                c.above_cash = True  # signals.evaluate takes the bill rate off every book that is not self-financing
                 c.note = "灰线：当天有打分的 ETF 等额做多，没有打分的日子空仓；扣成本后"
         except (OSError, KeyError, ValueError) as exc:
             c.problem = f"{MISSING}（{type(exc).__name__}：{_short(exc)}）"
@@ -206,6 +239,7 @@ class Reader:
             c.problem = f"{MISSING}（{type(exc).__name__}：{_short(exc)}）"
             return c
         c.note = "这次评审没有保存比较对象的曲线，所以只画这本账"
+        c.cash = self._lake_bills(book.index)
         self._finish(c, book)
         return c
 
@@ -247,6 +281,9 @@ class Reader:
             bench_spec = (curves or {}).get(f"{c.run}#对照")
             if bench_spec:
                 c.bench_daily = series(blob, bench_spec)
+            c.above_cash = bool(book.attrs.get("above_cash"))
+            if not c.above_cash:
+                c.cash = self._lake_bills(book.index)
             c.note = _late_note(c, book, bool(bench_spec))
             if c.max_dd is None:
                 c.max_dd = _max_drawdown(book)
@@ -271,6 +308,34 @@ class Reader:
             b = c.bench_daily.reindex(book.index)
             c.bench_daily = b
             c.bench = _growth(b)
+        if c.above_cash or c.cash is not None:
+            _same_volatility(c)
+
+
+def _same_volatility(c: Cover) -> None:
+    """Redraw the lines above cash at 10% volatility a year; their Sharpe ratios and drawdowns go with them."""
+    import pandas as pd
+
+    from knowledge.shared.book_chart import to_volatility
+
+    lines = {"book": c.daily}
+    if c.bench_daily is not None:
+        lines["bench"] = c.bench_daily
+    pair = pd.DataFrame(lines).fillna(0.0)
+    if not c.above_cash:
+        pair = pair.sub(c.cash.reindex(pair.index).fillna(0.0), axis=0)
+    drawn, k = to_volatility(pair)
+    c.curve, c.mult = _growth(drawn["book"]), float(k["book"])
+    c.drawn_sharpe, c.drawn_dd = _sharpe(pair["book"]), _max_dd(drawn["book"])
+    if "bench" in pair:
+        c.bench, c.bench_mult = _growth(drawn["bench"]), float(k["bench"])
+        c.bench_sharpe, c.bench_dd = _sharpe(pair["bench"]), _max_dd(drawn["bench"])
+    c.same_vol = True
+
+
+def _sharpe(above_cash) -> Optional[float]:
+    sd = float(above_cash.std())
+    return float(above_cash.mean() / sd * 252**0.5) if sd > 1e-9 else None
 
 
 def series(blob: Callable[[str], bytes], spec: str):
@@ -303,6 +368,7 @@ def series(blob: Callable[[str], bytes], spec: str):
     if window:
         lo, _, hi = window.partition(":")
         out = out.loc[lo or None : hi or None]
+    out.attrs["above_cash"] = bool(minus)
     return out
 
 
@@ -314,7 +380,7 @@ def _max_drawdown(book) -> float:
 def _late_note(c: Cover, book, has_bench: bool) -> str:
     """What the drawn line is, in one or two sentences: raw as saved, and where a recorded number is on another basis."""
     b = book.dropna()
-    note = "曲线是文件里保存的每日收益，原样画出，没有减现金。"
+    note = "文件里保存的每日收益没有减现金，“原样”那一档画的就是它。"
     if has_bench:
         note += "灰线是同一个文件里的 60/40，同一个口径。"
     if c.sharpe is not None and len(b) > 1 and float(b.std()) > 0:

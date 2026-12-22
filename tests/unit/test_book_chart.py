@@ -428,3 +428,93 @@ def test_holdings_view_can_be_chosen():
         bc.book_chart(
             returns, specs, holdings=w, holdings_book="main", holdings_view="fund"
         )
+
+
+# ------------------------------------------------------------------ every book at the same volatility (G275, DX162)
+def uneven():
+    """A year of two made-up books, the second three times as jumpy, and the bill rate; growth levels and daily cash."""
+    idx = pd.bdate_range("2020-01-01", periods=260)
+    step = np.random.default_rng(7).normal(0.0004, 0.004, (260, 2)) * [1, 3]
+    step[0] = 0
+    cash = pd.Series(np.r_[0.0, np.full(259, 0.0001)], index=idx)
+    return (1 + pd.DataFrame(step, index=idx, columns=["a", "b"])).cumprod(), cash
+
+
+@pytest.mark.parametrize("excess", [(), ("b",), ("a", "b")])
+def test_every_book_runs_at_ten_percent_and_keeps_its_sharpe(excess):
+    g, cash = uneven()
+    level = (1 + cash).cumprod()
+    drawn, k = bc.at_volatility(g, cash=level, excess=excess)
+    r = drawn.pct_change(fill_method=None).iloc[1:]
+    assert np.allclose(r.std(ddof=1) * np.sqrt(252), bc.TARGET_VOL, atol=2e-4)
+    assert k["a"] == pytest.approx(3 * k["b"], rel=0.15)
+    was = bc.stats(g, cash=level, excess=excess)["sharpe"]
+    now = bc.stats(drawn, excess=("a", "b"))["sharpe"]
+    assert np.allclose(now.astype(float), was.astype(float), atol=5e-3)
+
+
+def test_a_book_that_does_not_move_is_left_alone():
+    drawn, k = bc.at_volatility(growth())
+    assert k["b"] == 1.0 and (drawn["b"] == 1.0).all()
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+@pytest.mark.parametrize("basis", ["cash", "excess"])
+def test_browser_scales_like_python_from_the_chosen_start(basis):
+    g, cash = uneven()
+    level = (1 + cash).cumprod()
+    out = json.loads(
+        node(
+            f"console.log(JSON.stringify(BookChartCore.atVol({json.dumps(g['a'].tolist())},"
+            f"{json.dumps(level.tolist())},40,'{basis}',{bc.TARGET_VOL})))"
+        )
+    )
+    drawn, k = bc.at_volatility(
+        g[["a"]].iloc[40:], cash=level.iloc[40:], excess=("a",) * (basis == "excess")
+    )
+    assert out["k"] == pytest.approx(k["a"], rel=1e-9)
+    assert out["y"][:41] == [1] * 41 and np.allclose(out["y"][40:], drawn["a"])
+
+
+def test_the_switch_says_where_it_opens_and_refuses_without_cash():
+    g, cash = uneven()
+
+    def chart(**kw):
+        return bc.book_chart(g, specs(), kind="growth", **kw)
+
+    both = chart(cash=cash)
+    assert (
+        "showSendToCloud:false" in both
+    )  # plotly.js 4 offers to upload the chart's data by default
+    assert 'data-same-vol="switch"' in both and "同样 10% 波动" in both
+    assert 'data-same-vol="open"' in chart(cash=cash, same_vol="open")
+    bare = chart()
+    assert 'data-same-vol="none"' in bare and "没给现金利率" in bare
+    assert "怎么比" not in chart(cash=cash, same_vol="off")
+    with pytest.raises(ValueError, match="cash="):
+        chart(same_vol="open")
+    with pytest.raises(ValueError, match="'switch', 'open' or 'off'"):
+        chart(cash=cash, same_vol="always")
+
+
+@pytest.mark.parametrize(
+    "name, mode, fine",
+    [
+        ("2026-12-24_IDEA-900_示例_回测.html", "open", True),
+        ("2026-12-24_IDEA-900_示例_回测.html", "switch", False),
+        ("2026-12-24_IDEA-900_示例_筛选.html", "off", False),
+        ("2026-12-24_IDEA-900_示例_数据探索.html", "switch", True),
+        ("2026-12-20_IDEA-900_示例_回测.html", "switch", True),  # older than the rule
+    ],
+)
+def test_a_new_backtest_page_must_open_at_the_same_volatility(
+    tmp_path, name, mode, fine
+):
+    g, cash = uneven()
+    page = tmp_path / name
+    page.write_text(
+        bc.book_chart(g, specs(), kind="growth", cash=cash, same_vol=mode),
+        encoding="utf-8",
+    )
+    why = bc.check_page(page)
+    assert (why is None) == fine and (fine or "same volatility" in why)

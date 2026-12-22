@@ -230,6 +230,7 @@ CSS = """
 .rh .rh-nums div { font-size: 11px; color: var(--tx3); }
 .rh .rh-nums b { display: block; font-size: 15px; color: var(--tx); font-weight: 600; }
 .rh .rh-nums b.rh-neg { color: var(--red); }
+.rh .rh-nums i { display: block; white-space: nowrap; font-style: normal; font-size: 10.5px; color: var(--tx3); }
 .rh .rh-prov { font-size: 11px; color: var(--tx3); margin-top: auto; overflow-wrap: anywhere; }
 
 /* effort charts */
@@ -1671,17 +1672,20 @@ CSS = CSS.replace(
         for k, _ in TABS
     ),
 )
+_OWN = ("rh-", "bc-", "book-chart")
 _CLASS = re.compile(r"""\bclass=(?:"([^"]*)"|'([^']*)'|([\w-]+))""")
 
 
 def scope(text: str) -> str:
-    """Every class of the page gets the rh- prefix, so nothing collides with a page it is mounted in (G213)."""
+    """Every class of the page gets the rh- prefix, so nothing collides with a page it is mounted in (G213). The shared book
+    chart keeps its own names: it brings its own style sheet, and renamed classes lost it (G275).
+    """
 
     def one(m: "re.Match") -> str:
         names = (m.group(1) or m.group(2) or m.group(3) or "").split()
         return (
             'class="'
-            + " ".join(n if n.startswith("rh-") else "rh-" + n for n in names)
+            + " ".join(n if n.startswith(_OWN) else "rh-" + n for n in names)
             + '"'
         )
 
@@ -1782,6 +1786,7 @@ def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) ->
     title = (
         f"{c.card} 的{c.kind_zh}运行 {c.run}：{c.span[0]} 到 {c.span[1]}，1 元变成 {end:.2f} 元"
         + (f"；比较对象变成 {c.bench[-1][1]:.2f} 元" if c.bench else "")
+        + ("（超过现金的部分，都调到每年 10% 波动）" if c.same_vol else "")
     )
     return (
         f'<svg viewBox="0 0 {w} {h}" preserveAspectRatio="none" role="img" aria-label="{esc(title)}">'
@@ -1820,14 +1825,27 @@ def _scard(
         head, why = _neutral(r)
         cover = f'<div class="neutral"><div><b>{esc(head)}</b>{esc(why)}</div></div>'
     if c:
-        dd = c.max_dd
+        # the numbers belong to the picture: at 10% volatility, above cash; the recorded ones are on the card's page
+        dd = c.drawn_dd if c.same_vol else c.max_dd
+        ratio = c.sharpe if c.drawn_sharpe is None else c.drawn_sharpe
+        rival = ("", "")
+        if c.same_vol and c.bench:
+            theirs = "—" if c.bench_sharpe is None else f"{c.bench_sharpe:.2f}"
+            rival = (f"<i>对照 {theirs}</i>", f"<i>对照 {_pct(c.bench_dd)}</i>")
         nums = (
             '<div class="nums">'
-            f'<div><b>{"—" if c.sharpe is None else f"{c.sharpe:.2f}"}</b>夏普</div>'
-            f'<div><b class="{"neg" if dd is not None and dd < 0 else ""}">{_pct(dd)}</b>最大回撤</div>'
+            f'<div><b>{"—" if ratio is None else f"{ratio:.2f}"}</b>夏普{rival[0]}</div>'
+            f'<div><b class="{"neg" if dd is not None and dd < 0 else ""}">{_pct(dd)}</b>最大回撤{rival[1]}</div>'
             f"<div><b>{esc(VERDICT_PILL.get(c.verdict, ('', c.verdict))[1])}</b>结论</div></div>"
             f'<div class="prov">{c.date} · {c.kind_zh}'
             + (" · 训练沙盒" if c.sandbox else "")
+            + (
+                f" · 调到 10% 波动（这本账 ×{c.mult:.2f}"
+                + (f"，对照 ×{c.bench_mult:.2f}" if c.bench else "")
+                + "）"
+                if c.same_vol
+                else ""
+            )
             + f" · {esc(c.run)}</div>"
         )
     else:
@@ -1946,9 +1964,9 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
         + "".join(_scard(r, cov.get(r.id), links, owners, facts, lo, hi) for r in rows)
         + "</div>"
         + _read(
-            "每张卡一个策略想法；封面是它在账本里记录的那次运行保存下来的收益曲线（1 元长成多少，对数刻度，所有卡同一把尺子："
-            f"纵轴从 {lo:g} 到 {hi:g}），蓝线是这本账，灰线是它要打败的比较对象，横轴是那次运行自己的起止年份。"
-            "下面三个数来自同一次运行：夏普、最大回撤、结论；最小的一行是运行的日期、种类和编号。没有运行的卡，封面写它走到哪一步、为什么没有曲线。"
+            "每张卡一个策略想法；封面是它在账本里记录的那次运行保存下来的收益曲线（超过现金的部分，1 元长成多少，对数刻度，所有卡同一把尺子："
+            f"纵轴从 {lo:g} 到 {hi:g}），蓝线是这本账，灰线是它要打败的比较对象，两条线都调到每年 10% 波动：冒的险一样大，线越陡夏普越高。横轴是那次运行自己的起止年份。"
+            "下面三个数来自同一次运行：夏普、最大回撤（也是 10% 波动下的）、结论，小字是比较对象的；最小的一行是运行的日期、种类和编号。没有运行的卡，封面写它走到哪一步、为什么没有曲线。"
             "通过的和在策略池的排在最前，然后是有曲线的。"
             + ("可以按状态、类别筛，按最近动静排；" if live else "静态副本不能筛选和搜索；")
             + "右上的开关隐藏训练沙盒的曲线（报告章程草稿的问题 Q8 还没定）。",
@@ -2243,6 +2261,7 @@ def _topic_curve(row: pipeline.Row, c: Optional["curves.Cover"]) -> Tuple[str, s
                 f"{c.kind_zh}记录的这本账，{c.sharpe_basis}",
                 "#1f5fbf",
                 main=True,
+                excess=c.above_cash,
             )
         }
         cols = {"book": c.daily}
@@ -2252,20 +2271,41 @@ def _topic_curve(row: pipeline.Row, c: Optional["curves.Cover"]) -> Tuple[str, s
                 c.note.removeprefix("灰线："),
                 "#8c8c8c",
                 dash="dash",
+                excess=c.above_cash,
             )
             cols["bench"] = c.bench_daily
+        same = c.same_vol and "bench" in cols
+        lost = (
+            ""
+            if c.bench_daily is None or c.bench_model
+            else '<p class="warn small">这次运行有对照线，但它在模型谱系里还没有编号（G146），所以这里没画。</p>'
+        )
         frag = book_chart(
             pd.DataFrame(cols).fillna(0.0),
             specs,
             fig_label="图 1",
             table_label="表 1",
-            caption=f"{where}保存的每日收益，没有重新计算。{c.note}",
+            cash=c.cash,
+            same_vol="open" if same else "switch",
+            caption=(
+                f"{where}。先画同样 10% 波动，点“原样”看保存的每日收益。{c.note}"
+                if same
+                else f"{where}保存的每日收益，没有重新计算。{c.note}"
+            ),
         )
     except (KeyError, ValueError, ImportError) as exc:
         return f'<p class="warn small">{where}的曲线画不出来：{esc(exc)}</p>', ""
     read = _read(
-        "上图是 1 元的增长和从高点的回撤，蓝线是这本账，灰虚线是它要打败的比较对象；日期框和按钮改起点，下面的表跟着重算。",
-        f"这次运行的结论是 {esc(c.verdict)}：夏普 {sharpe}（{esc(c.sharpe_basis)}），最大回撤 {_pct(c.max_dd)}。"
-        "和卡片封面是同一次运行。",
+        "上图是 1 元的增长和从高点的回撤，蓝线是这本账，灰虚线是它要打败的比较对象；日期框和按钮改起点，下面的表跟着重算。"
+        + ("两条线先调到每年 10% 波动，冒的险一样大，线越陡夏普越高。" if same else ""),
+        f"这次运行的结论是 {esc(c.verdict)}：夏普 {sharpe}（{esc(c.sharpe_basis)}），最大回撤 {_pct(c.max_dd)}（记录里的原样数）。"
+        + (
+            f"记录里的夏普没有扣现金，扣掉以后是 {c.drawn_sharpe:.2f}。"
+            if c.same_vol
+            and None not in (c.sharpe, c.drawn_sharpe)
+            and c.sharpe - c.drawn_sharpe > 0.02
+            else ""
+        )
+        + "和卡片封面是同一次运行。",
     )
-    return f'<div class="bcw">{frag}</div>{read}', plotly_script()
+    return f'<div class="bcw">{frag}</div>{lost}{read}', plotly_script()

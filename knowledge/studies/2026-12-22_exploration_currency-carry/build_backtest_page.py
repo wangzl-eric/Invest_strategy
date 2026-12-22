@@ -237,6 +237,7 @@ def main(out: Path) -> Path:
         marks=[("2022-01-01", "2022 起 →")],
         fig_label="图 1",
         table_label="表 4",
+        same_vol="open",
         caption="超过现金的收益：1 元的增长、回撤、利差组合的持仓（占本金 %）",
     )
 

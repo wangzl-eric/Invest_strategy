@@ -19,7 +19,12 @@ fragment with
   table has Sharpe: over cash for a total-return book when ``cash`` is given, over nothing for a
   book whose returns are already excess (``BookSpec(excess=True)``: a long/short leg, a futures
   book), and over nothing, marked "未扣现金", for a total-return book drawn without cash. The
-  method line under the table names which books use which.
+  method line under the table names which books use which;
+* from v3 (G275, 2026-12-23; the owner: "好多研究我们都没有用 target volatility 去 benchmark，是不是我们忘了呀？")
+  a switch 同样 10% 波动 / 原样 on every chart with two books or more: each book's daily return above cash times one
+  number, so that all of them run at 10% volatility a year from the chosen start (DX160, DX162). It needs ``cash`` unless
+  every book is ``excess=True``. A backtest page opens on it (``same_vol="open"``), and the page check refuses a new one
+  that does not.
 
 Every book has a Chinese name that says what it is, never only a rank or a code
 (:class:`BookSpec` refuses "第一名", "候选主角", "B2" and the like), and from G146 (2026-12-16) it
@@ -67,7 +72,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
-VERSION = "v2"  # v2 (G154): Sharpe and t in every table
+VERSION = "v3"  # v2 (G154): Sharpe and t in every table; v3 (G275): the same-volatility switch
+TARGET_VOL = 0.10  # books are compared at 10% volatility a year (DX160, DX162)
+SAME_VOL_FROM = "2026-12-23"  # a backtest page dated from here on opens at the same volatility (G275)
 MARKER = f'data-book-chart="{VERSION}"'
 MARKER_RE = re.compile(r"data-book-chart=[\"']v(\d+)[\"']")
 
@@ -222,6 +229,35 @@ def drawdown(growth):
 
 
 TRADING_DAYS = 252
+
+
+def to_volatility(above_cash, target: float = TARGET_VOL):
+    """Daily returns above cash, each column times the one number that brings its volatility to ``target`` a year.
+
+    Returns (the scaled returns, the multiple of each column). A column that does not move keeps its own size.
+    """
+    import numpy as np
+
+    vol = above_cash.std(ddof=1) * np.sqrt(TRADING_DAYS)
+    k = (target / vol.where(vol > 1e-6)).fillna(1.0)
+    return above_cash * k, k
+
+
+def at_volatility(
+    growth, cash=None, excess: Iterable[str] = (), target: float = TARGET_VOL
+):
+    """Every book at ``target`` volatility a year, above cash: (growth of 1, the multiple of each book).
+
+    What is scaled is the daily return above cash (a book in ``excess`` is above cash already), so a funded book and a
+    futures book stand on one basis and the steeper line is the higher Sharpe. Money is borrowed at the bill rate; no other
+    cost of leverage is added. ``cash`` is a growth series, as in :func:`stats`. Mirrors the page's JS (``atVol``).
+    """
+    r = growth.pct_change(fill_method=None)
+    if cash is not None:
+        less = cash.pct_change(fill_method=None)
+        r = r.apply(lambda s: s if s.name in set(excess) else s - less)
+    scaled, k = to_volatility(r, target)
+    return (1 + scaled.fillna(0.0)).cumprod(), k
 
 
 def stats(growth, cash=None, excess: Iterable[str] = ()) -> "Any":
@@ -487,11 +523,15 @@ _CORE_JS = r"""
 var BookChartCore=(function(){
 function startIndex(dates,s){var i=0;for(var j=0;j<dates.length;j++){if(dates[j]<s)i=j;else break;}return i;}
 function days(a,b){return (Date.parse(b)-Date.parse(a))/864e5;}
+function mean(a){return a.reduce(function(s,v){return s+v;},0)/a.length;}
+function sd(a){var m=mean(a);return Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m);},0)/(a.length-1));}
+function atVol(y,cash,i,basis,target){var ex=[],g=[],j,c=cash&&basis!=='excess';
+  for(j=i+1;j<y.length;j++)ex.push(y[j]/y[j-1]-1-(c?cash[j]/cash[j-1]-1:0));
+  var v=sd(ex)*Math.sqrt(252),k=v>1e-6?target/v:1;for(j=0;j<=i;j++)g.push(1);
+  for(j=i+1;j<y.length;j++)g.push(g[j-1]*(1+k*ex[j-i-1]));return {y:g,k:k};}
 function stats(dates,y,cash,i,basis){
   var x=dates.slice(i),g=y.slice(i).map(function(v){return v/y[i];}),n=g.length,yrs=days(x[0],x[n-1])/365.25,ppy=252;
   var r=[],pk=g[0],dd=0,j;for(j=1;j<n;j++){r.push(g[j]/g[j-1]-1);pk=Math.max(pk,g[j]);dd=Math.min(dd,g[j]/pk-1);}
-  function mean(a){return a.reduce(function(s,v){return s+v;},0)/a.length;}
-  function sd(a){var m=mean(a);return Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m);},0)/(a.length-1));}
   var cagr=Math.pow(g[n-1],1/yrs)-1,worst=Infinity,prev=g[0];
   for(j=0;j<n;j++){if(j===n-1||x[j+1].slice(0,7)!==x[j].slice(0,7)){worst=Math.min(worst,g[j]/prev-1);prev=g[j];}}
   var out={total:g[n-1]-1,cagr:cagr,vol:sd(r)*Math.sqrt(ppy),max_dd:dd,calmar:dd<0?cagr/-dd:NaN,worst_month:worst,ppy:ppy};
@@ -500,15 +540,16 @@ function stats(dates,y,cash,i,basis){
   return out;}
 function rebased(y,i){return y.slice(i).map(function(v){return v==null?null:v/y[i];});}
 function drawdown(g){var pk=-Infinity;return g.map(function(v){pk=Math.max(pk,v);return v/pk-1;});}
-return {startIndex:startIndex,stats:stats,rebased:rebased,drawdown:drawdown};})();
+return {startIndex:startIndex,stats:stats,atVol:atVol,rebased:rebased,drawdown:drawdown};})();
 """
 
 _DRAW_JS = r"""
 (function(){
 var D=__DATA__,ID='__ID__',C=BookChartCore,NARROW=window.innerWidth<700;
 var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'};
-var CFG={responsive:true,displaylogo:false,displayModeBar:NARROW?false:'hover',modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
-var H=!!D.holdings;
+/* no upload button: plotly.js 4 shows one by default and licensed prices stay on this machine */
+var CFG={responsive:true,displaylogo:false,showSendToCloud:false,displayModeBar:NARROW?false:'hover',modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
+var H=!!D.holdings,V=!!(D.same_vol&&D.same_vol.open),TV=D.same_vol?(100*D.same_vol.target).toFixed(0)+'%':'';
 function pct(v,d){if(v==null||isNaN(v))return '—';return (v>=0?'+':'')+(100*v).toFixed(d==null?1:d)+'%';}
 var VIS={},HV=(D.holdings&&D.holdings.view)||'sleeve',HM='stack',S=D.dates[0],GD=document.getElementById(ID+'_fig'),HPOS=[];
 if(H){var a=D.holdings.at,q=0;for(var k=0;k<D.dates.length;k++){while(q+1<a.length&&a[q+1]<=k)q++;HPOS.push(q);}}
@@ -529,7 +570,8 @@ function holdTraces(x,ks){var h=D.holdings,items=HV==='sleeve'?h.layers:h.ticker
 function draw(s,kept){
   S=s;if(!kept)remember();
   var i=C.startIndex(D.dates,s),ks=pick(i),x=take(D.dates,ks),tr=[];
-  D.books.forEach(function(b){var gd=C.rebased(b.y,i),ddd=C.drawdown(gd),k0=ks.map(function(k){return k-i;}),g=take(gd,k0),dd=take(ddd,k0),v=seen('b:'+b.key);
+  var SH=D.books.map(function(b){return V?C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target):{y:b.y,k:1};});
+  D.books.forEach(function(b,n){var gd=C.rebased(SH[n].y,i),ddd=C.drawdown(gd),k0=ks.map(function(k){return k-i;}),g=take(gd,k0),dd=take(ddd,k0),v=seen('b:'+b.key);
     tr.push({x:x,y:g,customdata:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
     tr.push({x:x,y:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,showlegend:false,mode:'lines',line:{color:b.line.color,dash:b.line.dash,width:Math.min(b.line.width,2)},yaxis:'y2',hoverinfo:'skip'});});
   if(H)tr=tr.concat(holdTraces(x,ks));
@@ -541,22 +583,23 @@ function draw(s,kept){
   var L={font:FONT,height:H?(NARROW?1000:840):(NARROW?600:640),margin:{l:NARROW?46:62,r:H&&!NARROW?240:10,t:30,b:30},hovermode:'x unified',showlegend:true,
     legend:{orientation:'h',x:0,y:H&&NARROW?-0.24:-0.06,yanchor:'top'},shapes:shapes,annotations:ann,
     xaxis:{anchor:H?'y3':'y2',hoverformat:'%Y-%m-%d',gridcolor:'#eee',showspikes:true,spikemode:'across',spikethickness:1,spikecolor:'#999'},
-    yaxis:{domain:H?[0.52,1]:[0.36,1],title:{text:NARROW?'增长':'1 元的增长（起点 = 1）'},gridcolor:'#eee'},
+    yaxis:{domain:H?[0.52,1]:[0.36,1],title:{text:NARROW?'增长':(V?'超过现金的增长，波动都是 '+TV:'1 元的增长（起点 = 1）')},gridcolor:'#eee'},
     yaxis2:{domain:H?[0.30,0.48]:[0,0.31],title:{text:'回撤'},tickformat:'.0%',gridcolor:'#eee',rangemode:'tozero'}};
   if(H){L.yaxis3={domain:[0,0.26],title:{text:NARROW?'持仓':'持仓（% 资本）'},ticksuffix:'%',gridcolor:'#eee'};
     L.legend2=NARROW?{orientation:'h',x:0,y:-0.05,yanchor:'top',maxheight:0.16,title:{text:'持仓：'}}:{x:1.01,xanchor:'left',y:0.3,yanchor:'top',maxheight:0.36,title:{text:HV==='sleeve'?'持仓类别':'持仓基金'}};}
   Plotly.react(ID+'_fig',tr,L,CFG);
-  var t='<table class="bc-table"><thead><tr><th>账本</th><th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th></tr></thead><tbody>';
-  D.books.forEach(function(b){var q=C.stats(D.dates,b.y,D.cash,i,b.sharpe);
-    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+'</td><td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td></tr>';});
+  var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th></tr></thead><tbody>';
+  D.books.forEach(function(b,n){var q=C.stats(D.dates,SH[n].y,V?null:D.cash,i,V?'excess':b.sharpe);
+    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+'</td>'+(V?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td></tr>';});
   document.getElementById(ID+'_tab').innerHTML=t+'</tbody></table>';
   document.getElementById(ID+'_from').textContent=x[0];
   document.getElementById(ID+'_start').value=s<D.dates[0]?D.dates[0]:s;}
-function press(attr,val){document.querySelectorAll('#'+ID+' button['+attr+']').forEach(function(b){b.classList.toggle('on',b.getAttribute(attr)===val);});}
+function press(attr,val){document.querySelectorAll('#'+ID+' button['+attr+']').forEach(function(b){b.classList.toggle('bc-on',b.getAttribute(attr)===val);});}
 if(H){document.querySelectorAll('#'+ID+' button[data-hv]').forEach(function(b){b.addEventListener('click',function(){HV=b.getAttribute('data-hv');press('data-hv',HV);draw(S);});});
   document.querySelectorAll('#'+ID+' button[data-hm]').forEach(function(b){b.addEventListener('click',function(){HM=b.getAttribute('data-hm');press('data-hm',HM);draw(S);});});
   document.querySelectorAll('#'+ID+' button[data-ha]').forEach(function(b){b.addEventListener('click',function(){remember();var v=b.getAttribute('data-ha')==='show'?true:'legendonly',h=D.holdings;
     (HV==='sleeve'?h.layers:h.tickers).forEach(function(it){VIS[HV+':'+it.name]=v;});draw(S,true);});});}
+document.querySelectorAll('#'+ID+' button[data-v]').forEach(function(b){b.addEventListener('click',function(){V=b.getAttribute('data-v')==='1';press('data-v',V?'1':'0');draw(S);});});
 document.getElementById(ID+'_start').addEventListener('change',function(e){draw(e.target.value||D.dates[0]);});
 document.querySelectorAll('#'+ID+' button[data-s]').forEach(function(b){b.addEventListener('click',function(){draw(b.getAttribute('data-s'));});});
 draw(D.dates[0]);})();
@@ -565,7 +608,7 @@ draw(D.dates[0]);})();
 _STYLE = """<style>
 .bc-ctl{margin:6px 0 4px;font-size:13.5px;line-height:2}.bc-ctl input{font-size:13.5px}
 .bc-ctl button{font-size:13px;margin:0 4px 0 0;padding:2px 8px;border:1px solid #c8c8c8;border-radius:4px;background:#fafafa}
-.bc-ctl button.on{background:#1f5fbf;color:#fff;border-color:#1f5fbf}
+.bc-ctl button.bc-on{background:#1f5fbf;color:#fff;border-color:#1f5fbf}
 .bc-table{border-collapse:collapse;width:100%;font-size:13.5px}.bc-table th,.bc-table td{border-bottom:1px solid #e3e3e3;padding:5px 7px;text-align:right}
 .bc-table th:first-child,.bc-table td:first-child{text-align:left}.bc-sw{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
 .bc-scroll{overflow-x:auto}.bc-cap{font-weight:600;margin:16px 0 4px}.bc-note{color:#5f5f5f;font-size:13px}
@@ -594,6 +637,7 @@ def book_chart(
     cash_name: str = "3 个月国库券（DTB3，按发布日）",
     freq: Optional[str] = None,
     holdings_view: Optional[str] = None,
+    same_vol: str = "switch",
     element_id: str = "bc1",
     fig_label: str = "图 1",
     table_label: str = "表 1",
@@ -613,8 +657,12 @@ def book_chart(
     method line. Without cash a total-return book's Sharpe is over nothing and carries a *.
     ``holdings_view``: the holdings view the chart opens in, "sleeve" (按类别) or "ticker" (按基金); by default
     按类别, or 按基金 when the holdings fill one sleeve only (then the switch is hidden: one block says nothing).
+    ``same_vol`` (G275): "switch" offers 同样 10% 波动 beside 原样 and opens on 原样, "open" opens at the same volatility (every
+    backtest page), "off" leaves the switch out. It needs two books or more, and ``cash`` unless all are ``excess=True``.
     Plotly.js is not included: put :func:`plotly_script` once in the page.
     """
+    if same_vol not in ("switch", "open", "off"):
+        raise ValueError("same_vol is 'switch', 'open' or 'off'")
     if holdings_view not in (None, "sleeve", "ticker"):
         raise ValueError("holdings_view is 'sleeve' (按类别) or 'ticker' (按基金)")
     if not re.fullmatch(r"[A-Za-z][\w-]*", element_id):
@@ -632,6 +680,14 @@ def book_chart(
         holdings_view=holdings_view,
     )
     data["marks"] = [[str(d)[:10], label] for d, label in marks]
+    bare = [b["name"] for b in data["books"] if b["sharpe"] == "raw"]
+    can = same_vol != "off" and len(data["books"]) > 1 and not bare
+    opened = can and same_vol == "open"
+    if same_vol == "open" and not can:
+        raise ValueError(
+            "same_vol='open' needs two books or more, and cash= unless every book is excess=True"
+        )
+    data["same_vol"] = {"target": TARGET_VOL, "open": opened} if can else None
     first, last = data["dates"][0], data["dates"][-1]
     if presets is None:
         presets = [("全程", first)] + [
@@ -650,7 +706,7 @@ def book_chart(
     hold = ""
     one = holdings is not None and len(data["holdings"]["layers"]) == 1
     by_etf = holdings is not None and data["holdings"]["view"] == "ticker"
-    on, off = ' class="on"', ""
+    on, off = ' class="bc-on"', ""
     if holdings is not None:
         views = "按基金" if one else "可按类别或按基金"
         hold = f"；下：{_html.escape(data['holdings']['book'])}的持仓（% 资本），{views}、叠加或分开看，颜色同类同色系；黑线是总敞口（超过 100% 即加杠杆），悬停看最大的五只 ETF"
@@ -664,19 +720,31 @@ def book_chart(
                 else f'<button type="button" data-hv="sleeve"{off if by_etf else on}>按类别</button>'
                 f'<button type="button" data-hv="ticker"{on if by_etf else off}>按基金</button>　'
             )
-            + '<button type="button" data-hm="stack" class="on">叠加</button><button type="button" data-hm="lines">分开</button>　'
+            + '<button type="button" data-hm="stack" class="bc-on">叠加</button><button type="button" data-hm="lines">分开</button>　'
             '<button type="button" data-ha="show">全部显示</button><button type="button" data-ha="hide">全部隐藏</button>'
             '<span class="bc-note">　点持仓图例显示或隐藏一项，双击只看这一项；“分开”把每项画成自己的线，好比较轮动（总敞口线在“分开”里默认隐藏，点图例可打开）。</span></div>'
         )
+    vol_ctl = ""
+    if can:
+        vol_ctl = (
+            f'<div class="bc-ctl">怎么比：<button type="button" data-v="1"{on if opened else off}>同样 {TARGET_VOL:.0%} 波动</button>'
+            f'<button type="button" data-v="0"{off if opened else on}>原样</button><span class="bc-note">　'
+            f"“同样波动”把每本账超过现金的日收益乘一个固定倍数（见表），让从起点算的年波动都是 {TARGET_VOL:.0%}：冒的险一样大，线越陡夏普越高。"
+            "借钱按国库券利率，没加别的融资成本。“原样”是保存的收益本身。"
+            + ("持仓图始终是原来的仓位。" if holdings is not None else "")
+            + "</span></div>"
+        )
+    elif same_vol != "off" and len(data["books"]) > 1:
+        vol_ctl = '<p class="bc-note">没给现金利率，所以这张图不能换成同样波动来比。</p>'
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
         "</", "<\\/"
     )
     script = _DRAW_JS.replace("__DATA__", blob).replace("__ID__", element_id)
-    return f"""{_STYLE if include_style else ''}<div id="{element_id}" class="book-chart" {MARKER}>
+    return f"""{_STYLE if include_style else ''}<div id="{element_id}" class="book-chart" {MARKER} data-same-vol="{'open' if opened else 'switch' if can else 'none'}">
 <p class="bc-cap">{_html.escape(fig_label)}　{_html.escape(caption)}</p>
 <div class="bc-ctl">起点：<input type="date" id="{element_id}_start" value="{first}" min="{first}" max="{last}"> {buttons}
 <span class="bc-note">　三块图和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。</span></div>
-{hold_ctl}<div id="{element_id}_fig"></div>
+{vol_ctl}{hold_ctl}<div id="{element_id}_fig"></div>
 <p class="bc-note">上：每本账 1 元的增长（线性刻度）；中：从最高点跌下来多少{hold}。{when}；起点取所选日期之前的最后一个交易日，从它的收盘记为 1。</p>
 <p class="bc-cap">{_html.escape(table_label)}　{_html.escape(fig_label)}里每本账的数字，从 <span id="{element_id}_from"></span> 到 {last}（跟着起点变）</p>
 <div class="bc-scroll" id="{element_id}_tab"></div>
@@ -760,10 +828,17 @@ def curve_names(text: str) -> List[str]:
     ]
 
 
+_BACKTEST_PAGE = re.compile(r"^(\d{4}-\d{2}-\d{2})_.*_(?:回测|筛选)\.html$")
+
+
 def check_page(path: Path) -> Optional[str]:
     """None if the page is fine, else why it is refused."""
     text = path.read_text(encoding="utf-8", errors="replace")
     found = MARKER_RE.search(text)
+    dated = _BACKTEST_PAGE.match(path.name)
+    if found and dated and dated.group(1) >= SAME_VOL_FROM:
+        if 'data-same-vol="open"' not in text:
+            return "a backtest page whose chart does not open at the same volatility (same_vol='open', G275)"
     if found:
         if int(found.group(1)) < 2:
             return "a book_chart table without Sharpe (built before v2, G154)"
