@@ -55,7 +55,7 @@ inputs:
     frequency: [daily, monthly]
     check: signed-off
     note: "INDPRO and PAYEMS used from 1954, CPI and unemployment from 1955, VIX from 1990, the ICE OAS only from its first day in the lake (2023-11-28), never spliced; latest vintages, reference months"
-report: 2026-12-22_IDEA-110_堕落天使债_数据探索.html
+report: 2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html
 ideas: [IDEA-110]
 verdict: "close (lead decision 2026-12-22, after G240): the excess beyond the controls sits after downgrade waves (training +5.1% a year, t 3.5, against +1.1% otherwise) but no free, live wave signal distinct from a spread or VIX threshold exists and no free one-rule yardstick to judge one; looks t 1.1-1.8 at the right lag; the EDA itself recommended narrow"
 next_step: "closed 2026-12-22; reopens only with a free live wave signal covering three or more waves that passes the G240 rules, or an owner decision to buy the ICE fallen-angel index history"

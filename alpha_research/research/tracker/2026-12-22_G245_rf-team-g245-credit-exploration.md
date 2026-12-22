@@ -61,3 +61,14 @@
   folder (exploration.py, build_exploration_page.py, results/exploration/, the page, exploration_plan.md, study.yaml),
   knowledge/studies/INDEX.md, this file.
 - Status: COMPLETE (the owner's sign-off of the six series is pending; the page does not go out before it)
+
+### 2026-12-22 — G245: both credit pages named by the standard (DX177), waiver removed (rf-team-g162-credit-hedge)
+- After main took PR 425 (lead): the pages are `2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html` and
+  `2026-12-22_IDEA-111_信用周期定信用仓位_数据探索.html` (git mv; study.yaml, eda.md, IDEAS.md, both builders and
+  IDEA-111's link box follow). The old names `fallen_angels.html` and `credit_cycle.html` are in
+  `alpha_research/research/report_names.yaml`, so old links still open. `PENDING_NAMES` and the `pending` rule are gone
+  from `alpha_research/research_pack/home/reports.py`; its test now checks the two standard names and that an unnamed
+  page in those folders is reported.
+- Files: alpha_research/research_pack/home/reports.py, tests/unit/test_card_reports.py,
+  alpha_research/research/report_names.yaml, both study folders, knowledge/reports/IDEAS.md, this file.
+- Status: COMPLETE

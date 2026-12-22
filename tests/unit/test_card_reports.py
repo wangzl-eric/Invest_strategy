@@ -125,14 +125,35 @@ class TestPick:
         assert set(got.exploration.versions) == {"zh", "en"}
         assert not got.exploration.ambiguous and got.related == []
 
-    def test_the_pages_of_the_two_folders_waiting_for_names_are_exploration(self):
+    def test_the_credit_folders_have_standard_names_and_no_waiver(self):
+        """G245 named the two credit folders' pages; the waiver for unnamed pages is gone."""
+        assert not hasattr(reports, "PENDING_NAMES")
+        for folder, name in (
+            (
+                "knowledge/studies/2026-12-21_eda_fallen-angels",
+                "2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html",
+            ),
+            (
+                "knowledge/studies/2026-12-21_eda_credit-cycle",
+                "2026-12-22_IDEA-111_信用周期定信用仓位_数据探索.html",
+            ),
+        ):
+            assert reports.NAME.match(name)["type"] == "数据探索"
+            paths, files = repo(
+                [f"{folder}/{name}"], {f"{folder}/study.yaml": study("IDEA-001")}
+            )
+            assert (
+                found("IDEA-001", paths, files).exploration is None
+            )  # another card's id in the name
         folder = "knowledge/studies/2026-12-21_eda_credit-cycle"
         paths, files = repo(
             [f"{folder}/credit_cycle.html"], {f"{folder}/study.yaml": study("IDEA-001")}
         )
-        got = found("IDEA-001", paths, files)
-        assert got.exploration.page.name == "credit_cycle.html"
-        assert reports.problems(files, paths, [], {"IDEA-001", "IDEA-002"}) == []
+        assert found("IDEA-001", paths, files).exploration is None
+        assert any(
+            "credit_cycle.html is not named" in x
+            for x in reports.problems(files, paths, [], {"IDEA-001"})
+        )
 
     def test_a_spec_folder_of_the_card_counts(self):
         spec = "alpha_research/research/signals/s1"

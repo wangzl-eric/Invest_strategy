@@ -1,4 +1,4 @@
-"""IDEA-111 EDA owner page (G226): credit_cycle.html, Chinese, the card's one report (DX173).
+"""IDEA-111 EDA owner page (G226): 2026-12-22_IDEA-111_信用周期定信用仓位_数据探索.html (credit_cycle.html until 2026-12-22, G245), Chinese, the card's one report (DX173).
 
 Reads saved results only: results/monthly.csv, results/fits.json, eda_results.json, p7_looks.json. Writes
 results/panels.json (P1, P2, P3, P4, P8 of eda_plan.md §4). The card-and-plan page of 2026-12-21 (commit
@@ -25,7 +25,7 @@ from knowledge.shared.eda.stats import mean_nw
 
 HERE = Path(__file__).resolve().parent
 R = HERE / "results"
-OUT = HERE / "credit_cycle.html"
+OUT = HERE / "2026-12-22_IDEA-111_信用周期定信用仓位_数据探索.html"
 PLAN_PAGE = (
     "0524b08c",
     "knowledge/studies/2026-12-21_eda_credit-cycle/credit_cycle.html",
@@ -579,7 +579,7 @@ def main():
 <h1>IDEA-111 一条信用周期规则：利差水平、挤兑痕迹和安全档（数据探索）</h1>
 <p class="kind">研究员会话 rf-team-g162-credit-hedge，任务 G226，2026-12-22。计划 2026-12-21 在读任何数据之前提交；BAA10Y 只从 1993 年读（主管 2026-12-22 决定，计划已先改）。</p>
 {lead_html}
-<div class="box"><p><b>先读数据探索（G245，2026-12-22）。</b>美国高收益信用和 Baa 利差的数据探索放在 IDEA-110 和 IDEA-111 共用的一页里：<a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_堕落天使债_数据探索.html">2026-12-22_IDEA-110_堕落天使债_数据探索.html</a>。和这张卡直接有关的是第 5、6 节。</p><ol><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_堕落天使债_数据探索.html#s1">1. 产品：堕落天使是什么、指数规则、谁被迫卖、五只 ETF</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_堕落天使债_数据探索.html#s2">2. 数据：序列、起点、缺口、零成交日</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_堕落天使债_数据探索.html#s3">3. 分布：肥尾、偏度、同波动下的尾部损失、最差的日子和月份、回撤</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_堕落天使债_数据探索.html#s4">4. 和股票、利率的关系：贝塔、平静和压力月份</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_堕落天使债_数据探索.html#s5">5. 利差和经济周期：NBER 衰退、对齐、宣布日期、没有衰退的变宽、领先</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_堕落天使债_数据探索.html#s6">6. 通胀和政策：CPI、失业、政策利率、曲线、VIX，2022 年</a></li></ol></div>
+<div class="box"><p><b>先读数据探索（G245，2026-12-22）。</b>美国高收益信用和 Baa 利差的数据探索放在 IDEA-110 和 IDEA-111 共用的一页里：<a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html">2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html</a>。和这张卡直接有关的是第 5、6 节。</p><ol><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s1">1. 产品：堕落天使是什么、指数规则、谁被迫卖、五只 ETF</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s2">2. 数据：序列、起点、缺口、零成交日</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s3">3. 分布：肥尾、偏度、同波动下的尾部损失、最差的日子和月份、回撤</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s4">4. 和股票、利率的关系：贝塔、平静和压力月份</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s5">5. 利差和经济周期：NBER 衰退、对齐、宣布日期、没有衰退的变宽、领先</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s6">6. 通胀和政策：CPI、失业、政策利率、曲线、VIX，2022 年</a></li></ol></div>
 <div class="toc"><b>目录</b><ol><li>结论（研究员）</li><li>怎么做的</li><li>失效条件逐条对照：表 1</li><li>推论表：表 2</li><li>计数看数：表 3，图 1、图 2</li><li>安全档：表 4</li><li>标准面板：表 5–8，图 3</li><li>建议和失败复盘</li><li>附录：卡片、文献核对和计划（2026-12-21，读数据之前）</li></ol></div>
 <h2>1. 结论（研究员）</h2>
 <div class="box">

@@ -67,6 +67,8 @@ renamed:
   "knowledge/studies/2026-12-21_eda_treasury-butterfly/treasury_butterfly_eda.html": "knowledge/studies/2026-12-21_eda_treasury-butterfly/2026-12-21_IDEA-109_国债期货蝶式_数据探索.html"
   "knowledge/studies/2026-12-21_eda_insider-market-tilt/insider_market_tilt_eda.html": "knowledge/studies/2026-12-21_eda_insider-market-tilt/2026-12-22_IDEA-112_全市场内部人买入_数据探索.html"
   "knowledge/studies/2026-12-21_eda_overnight-sp/overnight_sp_eda.html": "knowledge/studies/2026-12-21_eda_overnight-sp/2026-12-22_IDEA-113_只隔夜持有标普_数据探索.html"
+  "knowledge/studies/2026-12-21_eda_fallen-angels/fallen_angels.html": "knowledge/studies/2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html"
+  "knowledge/studies/2026-12-21_eda_credit-cycle/credit_cycle.html": "knowledge/studies/2026-12-21_eda_credit-cycle/2026-12-22_IDEA-111_信用周期定信用仓位_数据探索.html"
 # Pages older than today's chart and notation rules that were only renamed: the chart hook (book_chart check) skips one
 # while its bytes are exactly these, as it skipped it before the rename. Any change to the page is checked like a new page.
 unchanged:

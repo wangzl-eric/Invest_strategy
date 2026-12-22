@@ -1,6 +1,6 @@
 # EDA — IDEA-111 One credit-cycle rule: spread level, run trace and safe rungs
 
-*2026-12-22 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 2026-12-21 before any data; BAA10Y-from-1993 amendment committed 2026-12-22 before any read) · owner page: [credit_cycle.html](credit_cycle.html) · code: `state.py`, `checks.py`, `p7_looks.py`, `build_page.py`*
+*2026-12-22 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 2026-12-21 before any data; BAA10Y-from-1993 amendment committed 2026-12-22 before any read) · owner page: [2026-12-22_IDEA-111_信用周期定信用仓位_数据探索.html](2026-12-22_IDEA-111_信用周期定信用仓位_数据探索.html) · code: `state.py`, `checks.py`, `p7_looks.py`, `build_page.py`*
 
 *Data: BAA10Y from 1993-01 (lead decision 2026-12-22, RES-001); DTB3, VIXCLS, VXVCLS (VIX3M, declared before any read, for the P8 panel) from 2001; LQD, HYG, IEF, SPY from 2002-07; the rungs VCSH, IGSB, HYBB signed off WARN by the owner 2026-12-22 and read as monthly returns. Part B (run trace) not run: ICI weekly flows and iShares daily NAV are not in the lake.*
 

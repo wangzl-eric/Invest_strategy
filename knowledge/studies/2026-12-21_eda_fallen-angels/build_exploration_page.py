@@ -1,4 +1,4 @@
-"""Build the exploration report of IDEA-110 and IDEA-111 (G245, 2026-12-22): 2026-12-22_IDEA-110_堕落天使债_数据探索.html.
+"""Build the exploration report of IDEA-110 and IDEA-111 (G245, 2026-12-22): 2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html.
 
 Sections 1-6 and 8 come from the saved numbers in results/exploration/*.json (exploration.py) and the product facts
 below (each with its source). Section 7 holds the card's own sections, carried over word for word from the earlier
@@ -23,7 +23,7 @@ from knowledge.shared.book_chart import plotly_script
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results" / "exploration"
-OUT = HERE / "2026-12-22_IDEA-110_堕落天使债_数据探索.html"
+OUT = HERE / "2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html"
 LEGACY = HERE / "fallen_angels.html"
 CARD_START = "<!-- card-sections:start -->"
 CARD_END = "<!-- card-sections:end -->"

@@ -3,7 +3,7 @@ before any panel is computed. Divergent by design: a panel added later is listed
 # Plan: exploration report on US high-yield credit and fallen angels (探索分析报告, G245)
 
 *2026-12-22 · committed before any panel below is computed · page:
-`2026-12-22_IDEA-110_堕落天使债_数据探索.html` in this folder (it replaces `fallen_angels.html`)*
+`2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html` in this folder (it replaces `fallen_angels.html`)*
 
 **What this page is.** A broad exploration that teaches the product and the data set, separate from any backtest
 report (owner by voice, 2026-12-22, DX178). It is description, same-period relations, and lead-lag between macro

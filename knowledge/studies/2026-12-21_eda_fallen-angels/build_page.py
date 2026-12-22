@@ -1,6 +1,6 @@
 """SUPERSEDED 2026-12-22 (G245): kept as the record of how the card's sections were built; do not run.
 
-Its page, fallen_angels.html, became 2026-12-22_IDEA-110_堕落天使债_数据探索.html, and its sections sit word for word in
+Its page, fallen_angels.html, became 2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html, and its sections sit word for word in
 section 7 there, carried over by build_exploration_page.py. Running this file would write a second page into the folder
 (one report per card, DX173), so main() refuses.
 
