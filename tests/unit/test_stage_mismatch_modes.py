@@ -27,6 +27,7 @@ def make(tmp_path):
     store = StageStore(tmp_path)
     store.write(
         [
+            ("01_data", "prices", frame),
             ("03_scores", "scores", frame),
             ("06_verdict", "verdict", {"v": "PASS", "p": 0.01, "n": 3}),
         ],
@@ -139,18 +140,115 @@ def test_recorded_execution_is_strict_even_where_show_is_set(monkeypatch):
     assert 'os.environ[ON_MISMATCH_ENV] = "raise"' in src
 
 
-def test_new_days_are_named_as_new_data_and_an_empty_cell_is_counted(
-    tmp_path, monkeypatch, capsys
-):
+def shown(store, stage, name, value, capsys):
+    store.check(stage, name, value)
+    return capsys.readouterr().out
+
+
+def test_new_days_after_the_last_saved_day_are_new_data(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv(ON_MISMATCH_ENV, "show")
     store, frame = make(tmp_path)
     more = pd.concat(
         [frame, frame.iloc[[-1]].set_axis(frame.index[-1:] + pd.offsets.BDay(1))]
     )
-    store.check("03_scores", "scores", more)
+    out = shown(store, "01_data", "prices", more, capsys)
+    assert "后来多了新数据（今天多出 1 个日期，都晚于当时最后一天）" in out and "7 行 × 2 列" in out
+    assert "日期对不上" not in out
+
+
+def test_a_date_missing_in_the_middle_is_not_new_data(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv(ON_MISMATCH_ENV, "show")
+    store, frame = make(tmp_path)
+    out = shown(store, "01_data", "prices", frame.drop(frame.index[2]), capsys)
+    assert "日期对不上（今天多 0 个、少 1 个）：可用日期的规则改过，或数据源改过（没查是哪一个）" in out
+    assert "新数据" not in out
+
+
+def test_same_dates_with_other_values_in_the_data_are_named_as_a_revision_or_our_alignment(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setenv(ON_MISMATCH_ENV, "show")
+    store, frame = make(tmp_path)
+    out = shown(store, "01_data", "prices", frame + 1.0, capsys)
+    assert "数据源后来修订过，或我们对齐日期的规则改过（没查是哪一个）" in out and "日期对不上" not in out
+
+
+def test_a_step_after_a_difference_follows_it(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv(ON_MISMATCH_ENV, "show")
+    store, frame = make(tmp_path)
+    shown(store, "01_data", "prices", frame + 1.0, capsys)
+    out = shown(store, "03_scores", "scores", frame + 2.0, capsys)
+    assert "上面的 01_data/prices 已经不同，这里跟着变" in out and "修订" not in out
+
+
+def test_when_the_fingerprints_matched_a_later_difference_is_the_code(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setenv(ON_MISMATCH_ENV, "show")
+    store, frame = make(tmp_path)
+    assert store.unmoved([], 4).startswith("✓")
+    out = shown(store, "03_scores", "scores", frame + 2.0, capsys)
+    assert "输入数据和当时完全一样，所以是代码后来改过" in out
+
+
+def test_without_a_fingerprint_it_says_only_what_was_compared(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setenv(ON_MISMATCH_ENV, "show")
+    store, frame = make(tmp_path)
+    assert "identical" in store.check("01_data", "prices", frame)
+    out = shown(store, "03_scores", "scores", frame + 2.0, capsys)
+    assert "上面比过的输入都和当时一样，差别来自这一步自己读的数据或代码（没查是哪一个）" in out
+    assert "数据源" not in out
+
+
+def test_a_moved_fingerprint_is_the_first_difference_and_later_steps_follow_it(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setenv(ON_MISMATCH_ENV, "show")
+    store, frame = make(tmp_path)
+    store.unmoved(["CPIAUCSL"], 4)
     out = capsys.readouterr().out
-    assert "多了新数据（今天多出 1 个日期）" in out and "7 行 × 2 列" in out
-    holes = frame.copy()
-    holes.iloc[2, 1] = np.nan
-    store.check("03_scores", "scores", holes)
-    assert "1 个格子一边有值、一边是空" in capsys.readouterr().out
+    assert "CPIAUCSL" in out and "没查是哪一个" in out
+    out = shown(store, "03_scores", "scores", frame + 2.0, capsys)
+    assert "上面的 01_data/data_lineage 已经不同，这里跟着变" in out
+
+
+def test_a_json_with_new_keys_and_moved_numbers_says_both(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setenv(ON_MISMATCH_ENV, "show")
+    store, frame = make(tmp_path)
+    assert "identical" in store.check("01_data", "prices", frame)
+    out = shown(
+        store,
+        "06_verdict",
+        "verdict",
+        {"v": "PASS", "p": 0.02, "n": 3, "min_hold": 5},
+        capsys,
+    )
+    assert "代码多了参数或字段（今天的结果多出：min_hold）" in out and "上面比过的输入都和当时一样" in out
+
+
+def test_a_key_that_is_only_digits_keeps_its_parent_and_the_step_name_has_no_trailing_slash(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setenv(ON_MISMATCH_ENV, "show")
+    store = StageStore(tmp_path)
+    store.write(
+        [("04_eval", "battery", {"ic_by_lag": {"0": -0.117, "1": 0.2}})],
+        meta={"spec_hash": "a"},
+    )
+    out = shown(
+        store, "04_eval", "battery", {"ic_by_lag": {"0": -0.2, "1": 0.2}}, capsys
+    )
+    assert "ic_by_lag.0 = -0.117" in out and "ic_by_lag.0 = -0.2" in out
+    line = stages.agree(
+        "eda_results.json 和 data/*.json", False, "1 个检查的结果不同；不同的文件：panels.json"
+    )
+    out = capsys.readouterr().out
+    assert (
+        "eda_results.json 和 data/*.json |" in out
+        and "/ |" not in out
+        and not line.split("和当时")[0].endswith("/")
+    )

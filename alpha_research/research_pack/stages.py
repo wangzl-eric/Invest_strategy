@@ -199,8 +199,23 @@ def _val(x: Any) -> str:
     return _num(x) if isinstance(x, float) else repr(x)
 
 
+def _short(path: str) -> str:
+    """The key a path ends in; a key that is only digits (``ic_by_lag.0``) keeps its parent."""
+    parts = path.split(".")
+    return ".".join(parts[-2:]) if len(parts) > 1 and parts[-1].isdigit() else parts[-1]
+
+
+def _later_cause(ctx: Dict[str, Any]) -> str:
+    """Why a step after the data differs, as far as the comparison itself shows."""
+    if ctx["earlier"]:
+        return f"上面的 {ctx['earlier'][0]} 已经不同，这里跟着变"
+    if ctx["lineage_ok"]:
+        return "输入数据和当时完全一样，所以是代码后来改过"
+    return "上面比过的输入都和当时一样，差别来自这一步自己读的数据或代码（没查是哪一个）"
+
+
 def _json_story(
-    a: Any, b: Any, rtol: float, ignore: frozenset, name: str
+    a: Any, b: Any, rtol: float, ignore: frozenset, name: str, ctx: Dict[str, Any]
 ) -> Dict[str, str]:
     """The comparison of a JSON stage, in the words of the small table."""
     diffs: List[Tuple[str, Any, Any]] = []
@@ -222,25 +237,23 @@ def _json_story(
         )
     else:
         largest = "不是数字的差别"
-    if only_today and not only_saved:
-        cause = (
-            "代码多了参数或字段（今天的结果多出："
-            + "、".join(d[0].split(".")[-1] for d in only_today[:4])
-            + "）"
+    parts = []
+    if only_today:
+        parts.append(
+            "代码多了参数或字段（今天的结果多出：" + "、".join(_short(d[0]) for d in only_today[:4]) + "）"
         )
-    elif only_saved and not only_today:
-        cause = (
-            "今天的结果少了当时有的字段（"
-            + "、".join(d[0].split(".")[-1] for d in only_saved[:4])
-            + "）"
+    if only_saved:
+        parts.append(
+            "今天的结果少了当时有的字段（" + "、".join(_short(d[0]) for d in only_saved[:4]) + "）"
         )
-    elif gaps:
-        cause = "数据源后来修订过，或今天的代码和当时不同（没有逐项核实）"
-    else:
-        cause = "原因没查"
+    if len(diffs) > len(only_today) + len(
+        only_saved
+    ):  # a value that differs, not only a key
+        parts.append(_later_cause(ctx))
+    cause = "；".join(parts) if parts else "原因没查"
     return {
-        "saved": f"{first[0].split('.')[-1]} = {_val(first[2])}"[:80] if diffs else "",
-        "today": f"{first[0].split('.')[-1]} = {_val(first[1])}"[:80] if diffs else "",
+        "saved": f"{_short(first[0])} = {_val(first[2])}"[:80] if diffs else "",
+        "today": f"{_short(first[0])} = {_val(first[1])}"[:80] if diffs else "",
         "count": f"{len(diffs)} 个键或数",
         "largest": largest,
         "first": first[0],
@@ -249,7 +262,7 @@ def _json_story(
 
 
 def _frame_story(
-    left: pd.DataFrame, right: pd.DataFrame, rtol: float
+    left: pd.DataFrame, right: pd.DataFrame, rtol: float, ctx: Dict[str, Any]
 ) -> Dict[str, str]:
     """The comparison of a frame stage (``left`` is today's, ``right`` the saved one), in the words of the small table."""
     L, R = _ns(left), _ns(right)
@@ -306,14 +319,23 @@ def _frame_story(
         if empty_one_side:
             largest += f"；{empty_one_side} 个格子一边有值、一边是空"
         parts = []
-        if len(rows_today):
-            parts.append(f"多了新数据（今天多出 {len(rows_today)} 个日期）")
-        if len(rows_saved):
-            parts.append(f"今天少了当时有的 {len(rows_saved)} 个日期")
-        if gap:
-            parts.append("数据源后来修订过历史值")
-        if empty_one_side:
-            parts.append("有些格子今天补上了值，或者没了值")
+        if ctx["stage"] == "01_data":
+            # the data itself: say only what the dates and values show
+            try:
+                trailing = rows_today[rows_today > R.index.max()]
+            except TypeError:
+                trailing = rows_today[:0]
+            middle_today, n_saved = len(rows_today) - len(trailing), len(rows_saved)
+            if len(trailing):
+                parts.append(f"后来多了新数据（今天多出 {len(trailing)} 个日期，都晚于当时最后一天）")
+            if middle_today or n_saved:
+                parts.append(
+                    f"日期对不上（今天多 {middle_today} 个、少 {n_saved} 个）：可用日期的规则改过，或数据源改过（没查是哪一个）"
+                )
+            if rows_bad.any():
+                parts.append("同一天数值不同：数据源后来修订过，或我们对齐日期的规则改过（没查是哪一个）")
+        elif len(rows_today) or len(rows_saved) or rows_bad.any():
+            parts.append(_later_cause(ctx))
         if only_today or only_saved:
             parts.append(
                 "列不同（今天多出："
@@ -322,14 +344,19 @@ def _frame_story(
                 + "、".join(map(str, only_saved[:4]))
                 + "）"
             )
-        cause = "；".join(parts) + "（没有逐项核实）" if parts else "原因没查"
+        cause = "；".join(parts) if parts else "原因没查"
         count = f"{n_rows} 行" + (
             f"，{len(only_today) + len(only_saved)} 列"
             if only_today or only_saved
             else ""
         )
     except (KeyError, ValueError, TypeError):
-        first, largest, count, cause = "", "没有逐项比", "没有逐项比（行重复或类型不同）", "原因没查"
+        first, largest, count, cause = (
+            "",
+            "没有逐项比",
+            "没有逐项比（行重复或类型不同）",
+            "原因没查" if ctx["stage"] == "01_data" else _later_cause(ctx),
+        )
     return {
         "saved": saved,
         "today": today,
@@ -344,14 +371,14 @@ def _show(stage: str, name: str, story: Dict[str, str]) -> str:
     """Write the small table (Chinese) where the reader is: rendered in a notebook, plain text otherwise."""
     head = ["哪一步", "当时保存的", "今天算的", "不同的有多少", "最大差别", "第一处不同"]
     row = [
-        f"{stage}/{name}",
+        f"{stage}/{name}" if name else stage,
         story["saved"],
         story["today"],
         story["count"],
         story["largest"],
         story["first"] or "—",
     ]
-    note = f"最可能的原因：{story['cause']}。记录在案的结论不变，下面用今天的数据继续。"
+    note = f"原因：{story['cause']}。记录在案的结论不变，下面用今天的数据继续。"
     try:
         from html import escape
 
@@ -371,7 +398,8 @@ def _show(stage: str, name: str, story: Dict[str, str]) -> str:
         print(" | ".join(head))
         print(" | ".join(row))
         print("⚠ " + note)
-    return f"⚠ {stage}/{name}".rstrip("/") + " 和当时保存的不一样（见上表）；记录在案的结论不变，下面用今天的数据继续"
+    where = f"{stage}/{name}" if name else stage
+    return f"⚠ {where} 和当时保存的不一样（见上表）；记录在案的结论不变，下面用今天的数据继续"
 
 
 @dataclass
@@ -395,6 +423,12 @@ class StageStore:
     def __init__(self, run_dir: Path, name: str = "stages"):
         self.run_dir = Path(run_dir)
         self.dir = self.run_dir / name  # "stages" = the record; "stages_vN" = a re-run
+        self._shown: List[
+            str
+        ] = []  # steps that differed in ``show`` mode, in order (G255)
+        self._lineage_ok: Optional[
+            bool
+        ] = None  # True once ``unmoved`` found every fingerprint as saved
 
     # -- writing ---------------------------------------------------------
     def put(self, stage: str, name: str, obj: Any) -> Entry:
@@ -522,10 +556,16 @@ class StageStore:
                 )
         except AssertionError as exc:
             if on_mismatch() == "show":
+                ctx = {
+                    "stage": stage,
+                    "earlier": list(self._shown),
+                    "lineage_ok": self._lineage_ok,
+                }
                 if e["kind"] == "json":
-                    story = _json_story(today, saved, rtol, ignored, name)
+                    story = _json_story(today, saved, rtol, ignored, name, ctx)
                 else:
-                    story = _frame_story(left, right, rtol)
+                    story = _frame_story(left, right, rtol, ctx)
+                self._shown.append(f"{stage}/{name}")
                 return _show(stage, name, story)
             raise StageMismatch(
                 f"{stage}/{name} differs from the saved stage: {exc}"
@@ -540,10 +580,12 @@ class StageStore:
         and returns a ⚠ line, so the replay goes on with today's data.
         """
         moved = list(moved)
+        self._lineage_ok = not moved
         if not moved:
             return f"✓ {n_series} series match the run's data lineage"
         if on_mismatch() != "show":
             raise StageMismatch(f"data moved since the run: {moved}")
+        self._shown.append("01_data/data_lineage")
         return _show(
             "01_data",
             "data_lineage",
@@ -553,7 +595,7 @@ class StageStore:
                 "count": f"{len(moved)} 个序列：{'、'.join(moved)}",
                 "largest": "没有逐值比（只比了指纹）",
                 "first": "",
-                "cause": "数据源后来修订过这些序列（没有逐项核实）",
+                "cause": "这些序列的内容和当时不同：数据源后来修订过，或我们取数、对齐日期的规则改过（没查是哪一个）",
             },
         )
 
@@ -578,7 +620,7 @@ def agree(what: str, ok: bool, detail: str = "") -> str:
             "count": detail or "有的文件和今天的重算不同",
             "largest": "没有逐值比",
             "first": "",
-            "cause": "原因没查（数据源后来修订、多了新数据或代码变了都可能）",
+            "cause": "这一格只比较保存的文件和今天重算的是否相同，没有查是哪一项变了",
         },
     )
 

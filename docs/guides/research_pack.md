@@ -182,9 +182,19 @@ conclusion can be read:
 | 最大差别 | the largest absolute difference, with its size relative to the saved value |
 | 第一处不同 | the first date (frames) or key path (JSON) that differs |
 
-Under the table: the most likely cause (the data source revised its history, new data arrived, the code gained a
-parameter, or "原因没查" when it cannot tell) and the sentence 记录在案的结论不变，下面用今天的数据继续. The returned
-line starts with ⚠. The recorded numbers, the verdicts and the ledger are not touched.
+Under the table: 原因, written only from what the comparison itself shows, and the sentence 记录在案的结论不变，下面用今天的数据继续.
+The returned line starts with ⚠. The store remembers which steps already differed (and whether `store.unmoved` found every
+data fingerprint as saved), so the 原因 is one of:
+
+- a **data step** (`01_data`): every extra date is later than the saved last day → 后来多了新数据; dates that do not
+  line up in the middle → 日期对不上: the availability rule or the source changed (not checked which); the same day with
+  another value → the source revised it, or our date-alignment rule changed (not checked which);
+- a **later step** after one that already differed → 上面的 <that step> 已经不同，这里跟着变; after steps that all matched
+  and fingerprints that matched → 输入数据和当时完全一样，所以是代码后来改过; after steps that matched without a
+  fingerprint → the difference comes from what this step reads itself or from the code (not checked which);
+- a JSON stage with new keys and moved numbers says both; new keys alone say 代码多了参数或字段.
+
+The recorded numbers, the verdicts and the ledger are not touched.
 
 Which mode: `RESEARCH_PACK_ON_MISMATCH` decides when set and not empty (`show`; any other value means `raise`). Without
 it the checkout this code runs from decides: the reading clone is `show`, every other checkout is `raise`. Running
