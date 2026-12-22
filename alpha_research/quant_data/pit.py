@@ -145,6 +145,22 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     "BACTSAMFRBDAL": 32,  # Dallas Fed: last Monday of the reference month, Tuesday after a holiday (its calendar;
     "BACTUAMFRBDAL": 32,  # ALFRED dates run one release late in 8 months, G207) [27]
     "DGORDER": 82,  # durable goods orders, the 2018-19 shutdown included [55]
+    # 2026-12-22, G245 (exploration report on credit and the business cycle). Monthly averages dated the 1st and
+    # posted after the month ends (Moody's seasoned Aaa and Baa yields, the H.15 10-year and the effective funds
+    # rate): 31 days of the month plus up to 4 of posting, assumed, not measured.
+    "BAA": 35,
+    "AAA": 35,
+    "GS10": 35,
+    "FEDFUNDS": 35,
+    # Senior Loan Officer Survey, net share of banks tightening C&I standards to large and middle-market firms,
+    # quarterly, dated the quarter's first day and released in its second month (early Feb, May, Aug, Nov): 50 days,
+    # assumed, conservative.
+    "DRTSCILM": 50,
+    # NBER recession indicator (1 from the month after a peak through the trough). A month's value is known only once
+    # the committee announces the turning point: the longest delay since 1980 is the March 1991 trough, announced
+    # 1992-12-22, 662 days after 1991-03-01; 700 with FRED's posting. Description only; pages read the announcement
+    # dates themselves (knowledge/shared/eda/nber_cycles.yaml).
+    "USREC": 700,
 }
 
 # Fallback lags by inferred reference-period spacing (calendar days).

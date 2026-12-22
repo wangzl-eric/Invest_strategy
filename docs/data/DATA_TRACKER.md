@@ -50,7 +50,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | IV-KI-1 |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
 | `fred/macro/alfred_us/native` | success 2026-12-20 · rows 87,128, sessions 1919-01-01 → 2026-12-01 | WARN 2026-12-20 | WARN 2026-12-21 | — |
-| `fred/macro/global/native` | success 2026-12-21 · rows 8,898, sessions 1919-01-01 → 2026-11-01 | FAIL 2026-12-21 | WARN 2026-12-22 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
+| `fred/macro/global/native` | success 2026-12-22 · rows 6,554, sessions 1854-12-01 → 2026-11-01 | FAIL 2026-12-22 | WARN 2026-12-22 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-12-22 · rows 8,432, sessions 2026-12-21 → 2026-12-21 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
@@ -191,6 +191,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `ingest success` `gdelt/news/gkg_finance/native` — rows 8,432, sessions 2026-12-21 → 2026-12-21 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-21.json))
 - `signoff WARN` `yfinance/estimates/earnings_watch/1d` — owner sign-off 2026-12-22 ("然后签收快照，签收财报预期的快照", spoken on a voice call into the lead session at about 09:53 SGT, speech transcript), answering the home page's ask SIGN-EARNINGS "财报预期每日快照的数据，签收吗？（检查没有失败，有 3 项警告）". WARN: verification of the 2026-12-22 snapshot PASS 15, WARN 3, FAIL 0 (26 of 26 companies, 3,744 rows). Known WARNs: headline_usable (AVGO 0y, DELL +1q and +1y, DLR +1q, eps_norm), low_avg_high (AVGO 0y eps_norm), avg_is_trend (AVGO 0q). Known issues EST-KI-1 (match by period_end, never by the period label) and EST-KI-2 (keep one EPS basis throughout) stand. History starts 2026-12-19; a missed day stays a gap. ([ref](history/2026-12-20_earnings_watch_source_test.md))
 - `signoff WARN` `fred/macro/global/native` — owner sign-off 2026-12-22 ("然后德国、英国、日本8条OECD 月度数据签收所有的", spoken on a voice call into the lead session at about 09:53 SGT, speech transcript), answering the home page's ask SIGN-OECD8 "德国、英国、日本的 8 条 OECD 月度数据，签收吗？". WARN, for the 8 OECD MEI monthly series of G160: IRLTLT01DEM156N, IRLTLT01GBM156N, IR3TIB01DEM156N, IR3TIB01GBM156N, IR3TIB01JPM156N, SPASTT01DEM661N, SPASTT01GBM661N, SPASTT01JPM661N. What was checked: no month missing inside any series, levels and monthly jumps, read to 2021-11 (G160, table 10 of its page; read from the saved results, not recomputed for this row); no second source. The large jumps found are at known events (GB shares +43.8% in 1975-02, October 1987, 2008-10, 2020-03; GB 3-month rate 1973 to 1978). IR3TIB01JPM156N starts 2002-04. Values are monthly averages; share indices are without dividends; 45-day publication lag in pit.py. This sign-off states no new use limit. ([ref](../../knowledge/studies/2026-12-19_sandbox_bond-state/results/abroad.json))
+- `ingest success` `fred/macro/global/native` — rows 6,554, sessions 1854-12-01 → 2026-11-01 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `verify FAIL` `fred/macro/global/native` — observations 6,554, 6 series; T10Y2Y identity None; ZQ vs DFF within 0.5bp None; golden 0/3 ([ref](../../data/verification/fred/macro/global/2026-12-22/report.json))
 
 ### 2026-12-21
 

@@ -1,0 +1,342 @@
+"""Exploration-report helpers: distribution, tails, drawdowns, business-cycle alignment, macro regressions (G245).
+
+Written for the first stand-alone exploration report (探索分析报告, IDEA-110, 2026-12-22) and kept here so the next
+card gets the same panels cheaply. Description only: nothing here pairs a state with a LATER return of a tradable asset
+(that would be a counted P7 look, ``predictive.run_look``). Lead-lag here is between macro series and spreads.
+
+The NBER chronology (peaks, troughs and the committee's announcement dates) is in ``nber_cycles.yaml`` beside this
+file, copied from nber.org on 2026-12-22 with its links; ``nber_cycles()`` reads it.
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+from typing import Dict, Iterable, Optional, Sequence
+
+import numpy as np
+import pandas as pd
+
+from knowledge.shared.eda.stats import ols_hac
+
+HERE = Path(__file__).resolve().parent
+PERIODS_PER_YEAR = {"D": 252, "M": 12, "Q": 4}
+
+
+# ----------------------------------------------------------------------------------------------- distribution and tails
+def distribution_summary(returns: pd.DataFrame | pd.Series) -> pd.DataFrame:
+    """Per column: n, mean, sd, skew, excess kurtosis, Jarque-Bera statistic, min, max.
+
+    Skew and kurtosis are the plain sample moments (pandas' bias-corrected ones). Jarque-Bera is
+    ``n/6 (S^2 + K^2/4)``; under normal returns it is about chi-square with 2 degrees of freedom (5% line 5.99).
+    """
+    df = returns.to_frame() if isinstance(returns, pd.Series) else returns
+    rows = {}
+    for c in df:
+        x = df[c].dropna()
+        n = len(x)
+        s, k = float(x.skew()), float(x.kurt())
+        rows[c] = {
+            "n": n,
+            "mean": float(x.mean()),
+            "sd": float(x.std()),
+            "skew": s,
+            "excess_kurtosis": k,
+            "jarque_bera": n / 6.0 * (s**2 + k**2 / 4.0),
+            "min": float(x.min()),
+            "max": float(x.max()),
+        }
+    return pd.DataFrame(rows).T
+
+
+def scale_to_vol(
+    returns: pd.DataFrame | pd.Series, target: float = 0.10, freq: str = "D"
+) -> pd.DataFrame | pd.Series:
+    """Each column times a constant so its full-sample volatility is ``target`` a year (after the fact, not a rule)."""
+    ann = math.sqrt(PERIODS_PER_YEAR[freq])
+    return returns * (target / (returns.std() * ann))
+
+
+def tail_table(
+    returns: pd.DataFrame,
+    qs: Sequence[float] = (0.01, 0.05),
+    freq: str = "D",
+    target_vol: Optional[float] = 0.10,
+) -> pd.DataFrame:
+    """Historical tail loss per column: the q-quantile (VaR, as a loss > 0) and the mean beyond it (expected shortfall).
+
+    With ``target_vol`` each column is first scaled to that volatility, so a fund with fatter tails shows a larger
+    loss at the same volatility. Columns are read on their own dates (no common sample is forced).
+    """
+    r = scale_to_vol(returns, target_vol, freq) if target_vol else returns
+    rows = {}
+    for c in r:
+        x = r[c].dropna()
+        row = {"n": len(x)}
+        for q in qs:
+            v = float(x.quantile(q))
+            row[f"var_{q:g}"] = -v
+            row[f"es_{q:g}"] = -float(x[x <= v].mean())
+        rows[c] = row
+    return pd.DataFrame(rows).T
+
+
+def worst_periods(series: pd.Series, n: int = 10) -> pd.DataFrame:
+    """The ``n`` lowest values with their dates, worst first."""
+    x = series.dropna().sort_values().head(n)
+    return pd.DataFrame({"date": x.index, "return": x.to_numpy()})
+
+
+def acf_table(
+    returns: pd.DataFrame, lags: Iterable[int] = (1, 2, 3, 4, 5), squared: bool = False
+) -> pd.DataFrame:
+    """Autocorrelation of returns (or of squared returns, for volatility clustering) at each lag, per column.
+
+    A positive lag-1 autocorrelation of returns in a bond fund is the usual sign of stale prices: the quoted price
+    catches up over several days. The band for no autocorrelation is about ±2/√n."""
+    out = {}
+    for c in returns:
+        x = returns[c].dropna()
+        if squared:
+            x = (x - x.mean()) ** 2
+        out[c] = {f"lag{k}": float(x.autocorr(k)) for k in lags}
+        out[c]["band"] = 2.0 / math.sqrt(max(len(x), 1))
+    return pd.DataFrame(out).T
+
+
+def drawdown_table(returns: pd.Series, n: int = 5) -> pd.DataFrame:
+    """The ``n`` deepest drawdowns of a compounded return series: peak, trough, recovery (NaT if none), depth, and the number of periods (rows) from peak to trough and trough to recovery.
+
+    Episodes do not overlap: each runs from a high-water mark to the next time that mark is regained.
+    """
+    r = returns.dropna()
+    if r.empty:
+        return pd.DataFrame(
+            columns=[
+                "peak",
+                "trough",
+                "recovery",
+                "depth",
+                "periods_to_trough",
+                "periods_to_recover",
+            ]
+        )
+    wealth = (1 + r).cumprod()
+    hwm = wealth.cummax()
+    dd = wealth / hwm - 1
+    episodes = []
+    in_dd, start = False, None
+    for t, v in dd.items():
+        if v < 0 and not in_dd:
+            in_dd, start = True, t
+        elif v >= 0 and in_dd:
+            episodes.append((start, t))
+            in_dd = False
+    if in_dd:
+        episodes.append((start, None))
+    rows = []
+    idx = list(dd.index)
+    for s, e in episodes:
+        seg = dd.loc[s:e] if e is not None else dd.loc[s:]
+        trough = seg.idxmin()
+        peak = idx[max(idx.index(s) - 1, 0)]
+        rows.append(
+            {
+                "peak": peak,
+                "trough": trough,
+                "recovery": e if e is not None else pd.NaT,
+                "depth": float(seg.min()),
+                "periods_to_trough": idx.index(trough) - idx.index(peak),
+                "periods_to_recover": (idx.index(e) - idx.index(trough))
+                if e is not None
+                else np.nan,
+            }
+        )
+    out = pd.DataFrame(rows).sort_values("depth").head(n).reset_index(drop=True)
+    return out
+
+
+# ----------------------------------------------------------------------------------------------- regressions
+def ols_nw(
+    y: pd.Series, X: pd.DataFrame, lags: int, mask: Optional[pd.Series] = None
+) -> Dict[str, object]:
+    """OLS of ``y`` on ``X`` plus a constant, Newey-West standard errors with ``lags``; rows with a NaN dropped.
+
+    Returns coefficients, t-statistics, R², n, the sample dates, and each regressor's share of the fitted variance
+    (``beta_j * cov(x_j, fitted) / var(y)``, which sums to R²)."""
+    d = pd.concat([y.rename("_y"), X], axis=1).dropna()
+    if mask is not None:
+        d = d[mask.reindex(d.index).fillna(False).astype(bool)]
+    if len(d) < X.shape[1] + 3:
+        return {"n": len(d), "coef": {}, "t": {}, "r2": float("nan")}
+    Z = np.column_stack([np.ones(len(d))] + [d[c].to_numpy() for c in X.columns])
+    fit = ols_hac(d["_y"].to_numpy(), Z, lags=lags)
+    names = ["const"] + list(X.columns)
+    b, se = fit["beta"], fit["se"]
+    fitted = Z @ b
+    vy = float(np.var(d["_y"].to_numpy()))
+    share = {
+        c: float(b[i + 1] * np.cov(d[c].to_numpy(), fitted, bias=True)[0, 1] / vy)
+        if vy > 0
+        else float("nan")
+        for i, c in enumerate(X.columns)
+    }
+    return {
+        "n": int(len(d)),
+        "start": str(d.index.min()),
+        "end": str(d.index.max()),
+        "coef": dict(zip(names, map(float, b))),
+        "t": {
+            k: float(v / s) if s > 0 else float("nan") for k, v, s in zip(names, b, se)
+        },
+        "r2": float(fit["r2"]),
+        "share": share,
+        "lags": int(fit["lags"]),
+    }
+
+
+def rolling_betas(y: pd.Series, X: pd.DataFrame, window: int) -> pd.DataFrame:
+    """Rolling OLS slopes of ``y`` on the columns of ``X`` (with a constant), each window ending at its date."""
+    d = pd.concat([y.rename("_y"), X], axis=1).dropna()
+    out = []
+    for i in range(window, len(d) + 1):
+        w = d.iloc[i - window : i]
+        Z = np.column_stack([np.ones(window)] + [w[c].to_numpy() for c in X.columns])
+        b = np.linalg.lstsq(Z, w["_y"].to_numpy(), rcond=None)[0]
+        out.append(pd.Series(b[1:], index=X.columns, name=w.index[-1]))
+    return pd.DataFrame(out)
+
+
+def lead_lag_corr(
+    x: pd.Series, y: pd.Series, lags: Iterable[int] = range(-24, 25)
+) -> pd.DataFrame:
+    """corr(x_t, y_{t+k}) for each k, on the common dates. k > 0: x leads y by k periods; k < 0: x lags y.
+
+    Both series are on the same calendar (for example month-ends). Only for series that are not returns of a traded
+    asset read after the state (that would be a look)."""
+    rows = []
+    for k in lags:
+        d = pd.concat([x.rename("x"), y.shift(-k).rename("y")], axis=1).dropna()
+        rows.append(
+            {
+                "lag": k,
+                "corr": float(d["x"].corr(d["y"])) if len(d) > 2 else float("nan"),
+                "n": len(d),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+# ----------------------------------------------------------------------------------------------- business cycle
+def nber_cycles(path: Optional[Path] = None) -> pd.DataFrame:
+    """NBER peaks and troughs with announcement dates (``nber_cycles.yaml``): one row per recession."""
+    import yaml
+
+    raw = yaml.safe_load((path or HERE / "nber_cycles.yaml").read_text())
+    df = pd.DataFrame(raw["recessions"])
+    for c in ("peak", "trough"):
+        df[c] = pd.PeriodIndex(df[c], freq="M")
+    for c in ("peak_announced", "trough_announced"):
+        df[c] = pd.to_datetime(df[c])
+    return df
+
+
+def recession_months(cycles: pd.DataFrame, index: pd.PeriodIndex) -> pd.Series:
+    """1 in the months after a peak through the trough (NBER's convention), else 0, on ``index``."""
+    flag = pd.Series(0, index=index)
+    for _, r in cycles.iterrows():
+        flag[(index > r["peak"]) & (index <= r["trough"])] = 1
+    return flag
+
+
+def align_on_events(
+    series: pd.Series, events: Sequence[pd.Period], before: int = 36, after: int = 36
+) -> pd.DataFrame:
+    """The series from ``-before`` to ``+after`` periods around each event, one column per event (index = offset)."""
+    out = {}
+    s = series.copy()
+    for e in events:
+        offs = range(-before, after + 1)
+        out[str(e)] = pd.Series([s.get(e + k, np.nan) for k in offs], index=list(offs))
+    return pd.DataFrame(out)
+
+
+def recession_table(
+    spread: pd.Series, cycles: pd.DataFrame, lookback: int = 36
+) -> pd.DataFrame:
+    """Per recession: the spread's low in the ``lookback`` months up to the peak and how many months before the peak it
+    came, the level at the peak, the widest month from the peak to the trough + 6 months and its offset from the
+    trough, the level at the trough, and NBER's announcement dates. A spread missing at a date gives NaN there.
+    """
+    s = spread.dropna()
+    rows = []
+    for _, r in cycles.iterrows():
+        p, t = r["peak"], r["trough"]
+        pre = s[(s.index > p - lookback - 1) & (s.index <= p)]
+        win = s[(s.index >= p) & (s.index <= t + 6)]
+        row = {"peak": str(p), "trough": str(t)}
+        if len(pre) and p in s.index:
+            lo = pre.idxmin()
+            row.update(
+                low_month=str(lo),
+                low=float(pre.min()),
+                low_months_before_peak=(p - lo).n,
+            )
+        if p in s.index:
+            row["at_peak"] = float(s[p])
+        if len(win):
+            w = win.idxmax()
+            row.update(
+                widest_month=str(w), widest=float(win.max()), widest_vs_trough=(w - t).n
+            )
+        if t in s.index:
+            row["at_trough"] = float(s[t])
+        row["peak_announced"] = r["peak_announced"]
+        row["trough_announced"] = r["trough_announced"]
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def widening_episodes(
+    spread: pd.Series,
+    rise: float,
+    window: int = 12,
+    exclude: Optional[pd.Series] = None,
+) -> pd.DataFrame:
+    """Months where the spread rose by at least ``rise`` over the previous ``window`` months, grouped into episodes
+    (a gap of more than ``window`` months starts a new one). ``exclude`` (1 = recession) marks episodes that touch a
+    recession month so the table can show the ones with none. Columns: first and last flagged month, the low before,
+    the peak level and month, the rise."""
+    s = spread.dropna()
+    chg = s - s.rolling(window + 1, min_periods=window + 1).min()
+    hit = chg[chg >= rise].index
+    if not len(hit):
+        return pd.DataFrame()
+    groups, cur = [], [hit[0]]
+    for m in hit[1:]:
+        if (m - cur[-1]).n > window:
+            groups.append(cur)
+            cur = [m]
+        else:
+            cur.append(m)
+    groups.append(cur)
+    rows = []
+    for g in groups:
+        a, b = g[0], g[-1]
+        seg = s[(s.index >= a - window) & (s.index <= b)]
+        lo_m = seg[seg.index <= a].idxmin()
+        hi_m = seg.idxmax()
+        row = {
+            "first": str(a),
+            "last": str(b),
+            "low_month": str(lo_m),
+            "low": float(s[lo_m]),
+            "peak_month": str(hi_m),
+            "peak": float(s[hi_m]),
+            "rise": float(s[hi_m] - s[lo_m]),
+        }
+        if exclude is not None:
+            ex = exclude.reindex(seg.index).fillna(0)
+            row["recession"] = bool(ex.max() > 0)
+        rows.append(row)
+    return pd.DataFrame(rows)

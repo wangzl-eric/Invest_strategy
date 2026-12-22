@@ -1,0 +1,155 @@
+{
+  "dataset": "fred/macro/global/native",
+  "run_date": "2026-12-22",
+  "fail": {
+    "L6_golden": [
+      {
+        "series": "UNRATE",
+        "date": "2020-04-01",
+        "want": 14.8,
+        "got": null,
+        "pass": false
+      },
+      {
+        "series": "DGS10",
+        "date": "2020-03-09",
+        "want": 0.54,
+        "got": null,
+        "pass": false
+      },
+      {
+        "series": "DGS10",
+        "date": "2020-08-04",
+        "want": 0.52,
+        "got": null,
+        "pass": false
+      }
+    ]
+  },
+  "warn": {},
+  "L5_t10y2y": null,
+  "L5_h41_buckets": null,
+  "L5_zq_dff": null,
+  "golden": [
+    {
+      "series": "UNRATE",
+      "date": "2020-04-01",
+      "want": 14.8,
+      "got": null,
+      "pass": false
+    },
+    {
+      "series": "DGS10",
+      "date": "2020-03-09",
+      "want": 0.54,
+      "got": null,
+      "pass": false
+    },
+    {
+      "series": "DGS10",
+      "date": "2020-08-04",
+      "want": 0.52,
+      "got": null,
+      "pass": false
+    }
+  ],
+  "rows": 6554,
+  "per_series": {
+    "USREC": {
+      "rows": 2064,
+      "first": "1854-12-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "BAA": {
+      "rows": 1295,
+      "first": "1919-01-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "AAA": {
+      "rows": 1295,
+      "first": "1919-01-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "GS10": {
+      "rows": 884,
+      "first": "1953-04-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "FEDFUNDS": {
+      "rows": 869,
+      "first": "1954-07-01",
+      "last": "2026-11-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "DRTSCILM": {
+      "rows": 147,
+      "first": "1990-04-01",
+      "last": "2026-10-01",
+      "frequency": "Quarterly",
+      "fail": {
+        "value_domain": [
+          "1993-07-01",
+          "1994-10-01",
+          "2004-04-01",
+          "2004-10-01",
+          "2005-01-01",
+          "2005-04-01",
+          "2011-07-01",
+          "2021-07-01"
+        ]
+      },
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    }
+  },
+  "status": "FAIL",
+  "code": {
+    "git_sha": "4e8e78890d196dedb4761780c484ed174df8508e",
+    "git_dirty": true,
+    "databento_sdk": "0.92.0",
+    "pandas": "3.1.2"
+  }
+}
