@@ -100,3 +100,32 @@ reverts on its own, and whether the pair moves with $L$ in the same window.
   card's `blocked by:` line.
 - Inflation swaps (the cleanest split, Fleckenstein, Longstaff & Lustig 2014) are not a free
   series.
+
+## Amendment 2026-12-22 (lead, before the new data run)
+
+Lead's plan G268, written here by researcher session rf-team-g160-bond-state before the new data were read. The lead's
+plan carries a few numbers from the lead's own quick run of the same day; they are checks on the run, not part of the
+rules.
+
+1. **The nine rows stay as recorded** and are not run again with other rules. **No look at a later return**, no screen,
+   no curve. What TIP minus IEF did after a cheap month is not computed.
+2. **Added, descriptive only,** reading to 2025-09-30. Monthly change = last observation of the month against the last of
+   the month before. Same-month regression = a fund's monthly total return on the change of the real yield and the change
+   of the breakeven, with an intercept, Newey-West 3 lags. Periods 2005-2013, 2014-2021, 2022 to 2025-09.
+   1. Nominal, real and breakeven ten-year yields, recessions and cheap months marked.
+   2. TIP's return by calendar year beside that year's CPI inflation, split into the part from the real yield (slope times
+      change) and the rest.
+   3. The fund's monthly payout (total return less price return) against the CPI change 0 to 4 months before. The bonds
+      are tied to the unadjusted CPI; the lake holds the seasonally adjusted one only.
+   4. Daily and monthly distributions of TIP, IEF and TIP minus IEF, with and without 2008-09 to 2008-12 and 2020-03.
+   5. `tail_beta` and `exceedance_corr` of TIP and IEF against SPY; 2008-10 and 2020-03.
+   6. The two squeezes day by day (2008-09 to 2009-06, 2020-02 to 2020-06).
+   7. The six cheap stretches: which of the two yields moved.
+   8. Breakeven, real and nominal yield from 12 months before to 12 months after the start and end of the two recessions,
+      with the NBER announcement dates.
+   9. Breakeven against CPI inflation of the past 12 months and against EXPINF10YR, by period.
+   10. Mean absolute daily move of the real yield and the breakeven on CPI, payrolls and scheduled FOMC days against
+       other days. Sizes only: no direction and no fund's return on those days (IDEA-075 is still open).
+   11. Same-month loadings of GLD, SPY, TLT, HYG, EEM, USO on the two changes, by period.
+3. **Limits to state:** two squeezes in 22 years; no dealer positions and no TIPS trading volume in the lake;
+   EXPINF10YR is a model. No VIX line by day on the page: SPY's 21-session realised volatility stands in.
