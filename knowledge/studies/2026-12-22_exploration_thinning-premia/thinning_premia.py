@@ -20,6 +20,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 DATA = HERE / "data"
 from core.paths import shared_root  # noqa: E402
+from knowledge.shared.eda import (  # noqa: E402  (its readers refuse dates before 1993)
+    explore_nb as nb,
+)
 
 SHARED = Path(shared_root())  # the folder that holds data/ and data_lake/
 LAKE = Path(os.environ.get("DATA_LAKE_ROOT", SHARED / "data_lake"))
@@ -122,6 +125,16 @@ def stats(x: pd.Series) -> dict:
     )
 
 
+def nw_se(x: pd.Series, lags: int = 12) -> float:
+    """Standard error of the mean, % per year, when a month may be related to the ``lags`` months before it (Newey-West)."""
+    e = (x - x.mean()).to_numpy()
+    n = len(e)
+    v = e @ e / n
+    for k in range(1, lags + 1):
+        v += 2 * (1 - k / (lags + 1)) * (e[k:] @ e[:-k]) / n
+    return 1200 * np.sqrt(v / n)
+
+
 def windows(name: str) -> dict[str, tuple[str, str]]:
     _, _, s0, s1, pub = PAPERS[name]
     nxt = lambda p: str(pd.Period(p, "M") + 1)  # noqa: E731
@@ -187,6 +200,17 @@ def table(fac: pd.DataFrame) -> list[dict]:
         )
         rows.append(row)
     return rows
+
+
+def change_related(fac: pd.DataFrame, lags: int = 12) -> dict:
+    """t of the change (d) minus (a) again, with standard errors that let the months of a year be related."""
+    out = {}
+    for name in PAPERS:
+        x, w = fac[name].dropna(), windows(name)
+        a, d = x.loc[w["a"][0] : w["a"][1]], x.loc[w["d"][0] : w["d"][1]]
+        gap = 1200 * (d.mean() - a.mean())
+        out[name] = gap / np.hypot(nw_se(a, lags), nw_se(d, lags))
+    return out
 
 
 def rolling(fac: pd.DataFrame, years: int = 5) -> pd.DataFrame:
@@ -295,6 +319,71 @@ def era_stats(x: pd.Series, eras, plain: bool = False) -> list[dict]:
         s = (stats_plain if plain else stats)(x.loc[a:b])
         s["window"] = f"{a}..{b}"
         out.append(s)
+    return out
+
+
+STILL_ERAS = [
+    ("2002-08", "2009-12"),
+    ("2010-01", "2016-12"),
+    RECENT,
+    ("2017-01", "2021-12"),
+    ("2023-01", "2025-09"),
+]
+
+
+def still(eras=STILL_ERAS, fund: str = "IEF", series: str = "DGS10") -> list[dict]:
+    """A Treasury fund's return over cash in two parts: its pay when the yield stood still, and what the yield's own move did.
+
+    Least squares of the month's return on the same month's change of the yield; the constant is the pay at no change. It
+    describes the month itself and forecasts nothing. The fund's first month (one session) is left out.
+    """
+    r = excess(fund).iloc[1:]
+    y = nb.monthly(nb.fred(series, end=END))
+    move = y.diff()
+    out = []
+    for a, b in eras:
+        e = r.loc[a:b]
+        x = move.reindex(e.index)
+        sxx = ((x - x.mean()) ** 2).sum()
+        slope = ((x - x.mean()) * (e - e.mean())).sum() / sxx
+        pay = e.mean() - slope * x.mean()
+        s = np.sqrt(((e - pay - slope * x) ** 2).sum() / (len(e) - 2))
+        out.append(
+            dict(
+                window=f"{a}..{b}",
+                n=len(e),
+                slope=100 * slope,  # % for one point of yield
+                still=1200 * pay,
+                still_se=1200 * s * np.sqrt(1 / len(e) + x.mean() ** 2 / sxx),
+                moves=1200 * slope * x.mean(),
+                total=1200 * e.mean(),
+                yield_start=y[e.index[0] - 1],
+                yield_end=y[e.index[-1]],
+            )
+        )
+    return out
+
+
+def one_year(fac: pd.DataFrame, since: str = "2017-01", months: int = 12) -> dict:
+    """How much of a factor's mean since a date is one year: its worst and best run of months, and the mean without them."""
+    out = {}
+    for name in fac:
+        d = fac[name].dropna().loc[since:]
+        run = d.rolling(months).sum()
+        i, j = (
+            run.to_numpy()[months - 1 :].argmin(),
+            run.to_numpy()[months - 1 :].argmax(),
+        )
+        worst, best = d.index[i : i + months], d.index[j : j + months]
+        out[name] = dict(
+            mean=1200 * d.mean(),
+            worst_end=str(worst[-1]),
+            worst_sum=100 * d[worst].sum(),
+            best_end=str(best[-1]),
+            best_sum=100 * d[best].sum(),
+            without_worst=1200 * d.drop(worst).mean(),
+            without_both=1200 * d.drop(worst.union(best)).mean(),
+        )
     return out
 
 
@@ -539,7 +628,16 @@ def second_method(fac: pd.DataFrame) -> dict:
     return res
 
 
-def combine(p1: dict, p3: dict, p4: dict, p5: dict, sm: dict) -> dict:
+def combine(
+    p1: dict,
+    p3: dict,
+    p4: dict,
+    p5: dict,
+    sm: dict,
+    parts: list,
+    year: dict,
+    related: dict,
+) -> dict:
     """The numbers the page and its checker use, flat keys without dots."""
     p1, p3, p4, p5, sm = (
         json.loads(json.dumps(x, default=float)) for x in (p1, p3, p4, p5, sm)
@@ -560,6 +658,7 @@ def combine(p1: dict, p3: dict, p4: dict, p5: dict, sm: dict) -> dict:
     q = p3["quantity_by_year"]
     out["qty"] = dict(
         vix_oi_2006=q["VIX futures"]["open_interest_contracts"]["2006"],
+        vix_oi_2017=q["VIX futures"]["open_interest_contracts"]["2017"],
         vix_oi_2018=q["VIX futures"]["open_interest_contracts"]["2018"],
         vix_oi_2025=q["VIX futures"]["open_interest_contracts"]["2025"],
         vix_levshort_2006=q["VIX futures"]["lev_short_pct_oi"]["2006"],
@@ -573,6 +672,9 @@ def combine(p1: dict, p3: dict, p4: dict, p5: dict, sm: dict) -> dict:
         k: dict(months=v["months"], mean_pairwise=v["mean_pairwise"])
         for k, v in p4.items()
     }
+    out["ief_still"] = {str(i): e for i, e in enumerate(parts)}
+    out["one_year"] = year
+    out["change_related"] = related
     out["books"] = p5
     halves = {
         k: {r["window"]: r["net"].get("sharpe") for r in v["rows"]}
@@ -688,7 +790,18 @@ def main():
     (DATA / "second_method.json").write_text(json.dumps(sm, indent=1, default=float))
     (DATA / "results.json").write_text(
         json.dumps(
-            combine(res_p1, p3, corr_panel(fac, gap), p5, sm), indent=1, default=float
+            combine(
+                res_p1,
+                p3,
+                corr_panel(fac, gap),
+                p5,
+                sm,
+                still(),
+                one_year(fac),
+                change_related(fac),
+            ),
+            indent=1,
+            default=float,
         )
     )
     print("second method agrees:", {k: round(v["slope"], 3) for k, v in sm.items()})

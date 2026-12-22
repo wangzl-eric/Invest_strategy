@@ -8,6 +8,7 @@ CME-derived books 053, 050, 079, 080 and 082).
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -41,6 +42,31 @@ WIN = {
     "d": "(d) 2017-01 到 2025-09",
 }
 COL = {"a": "#8c959f", "b": "#bf8700", "c": "#0969da", "d": "#cf222e"}
+BOOK_NAMES = {
+    "auction_cycle_ts_idea074_rs3": "国债拍卖周期 074",
+    "duration_carry_ts_idea049": "久期利差·时序 049",
+    "duration_carry_xs_idea049": "久期利差·截面 049",
+    "rebalance_flow_6040_idea006": "60/40 再平衡资金流 006",
+    "seasonality_xs_idea056": "季节性 056",
+    "bab_equity_xs_idea008": "股票低贝塔 008",
+    "lt_reversal_country_idea062": "国家股市长期反转 062",
+    "tsmom_12_1_track_a": "多资产 12-1 动量",
+    "ewmac_multi_track_a": "多资产均线趋势",
+    "breakout_multi_track_a": "多资产突破趋势",
+    "commodity_carry_xs_idea053": "商品展期收益 053",
+    "policy_path_zq_idea050": "政策利率路径 050",
+}
+CORR_NAMES = {
+    "SMB": "规模",
+    "HML": "价值",
+    "Mom": "动量",
+    "RMW": "盈利",
+    "CMA": "投资",
+    "SPY": "标普",
+    "IEF": "十年国债",
+    "vol_gap": "卖波动",
+}
+CARDS = (HERE.parents[1] / "reports/IDEAS.md").read_text()
 
 
 def value(path: str):
@@ -60,6 +86,13 @@ def need(cond: bool, words: str) -> None:
         raise AssertionError(
             f"the page's words do not match the saved results: {words}"
         )
+
+
+def card_says(pattern: str) -> tuple:
+    """Numbers quoted from a card's own line in IDEAS.md, read when the page is built: none of them is typed here."""
+    m = re.search(pattern, CARDS)
+    need(m is not None, f"no card says {pattern}")
+    return m.groups()
 
 
 def f1(x) -> str:
@@ -139,21 +172,32 @@ def head_box() -> str:
     need(abs(J["gap"]["3"]["mean"] - J["gap"]["0"]["mean"]) < 1.0, "gap steady")
     need(J["qty"]["vix_oi_2018"] > 5 * J["qty"]["vix_oi_2006"], "vix quantity up")
     need(J["ief"]["2"]["mean"] < 0 < J["ief"]["1"]["mean"], "ief")
+    s = J["ief_still"]
+    need(s["2"]["still"] + 2 * s["2"]["still_se"] < s["1"]["still"], "pay fell")
+    need(abs(s["4"]["still"]) < s["4"]["still_se"], "about zero from 2023")
+    h = J["one_year"]["HML"]
+    need(h["mean"] < 0 < h["without_worst"] and h["without_both"] < 0, "HML one year")
     return (
         "<div class='box'><b>结论（先看这里）</b><ol>"
         "<li>五个股票因子里，四个在 2017 年以后比首篇论文的样本里赚得少（所有收益都是<b>扣成本前</b>、未扣卖空费）："
         f"规模 {N(p + 'SMB.change.diff', unit='点')}、价值 {N(p + 'HML.change.diff', unit='点')}、动量 {N(p + 'Mom.change.diff', unit='点')}、"
         f"投资 {N(p + 'CMA.change.diff', unit='点')}（每年百分点，(d) 减 (a)）；盈利 RMW 没降（{N(p + 'RMW.change.diff', unit='点')}）。</li>"
-        f"<li><b>只有投资 CMA 的降幅超出两个标准误</b>（t {N(p + 'CMA.change.t')}），去掉最大的一段以后 t 是 {N(p + 'CMA.change.without.t')}，"
-        "不到 2。五个里挑出一个“显著”不算意外，所以其余四个的降幅分不清是运气还是歇着。</li>"
+        f"<li><b>降得多，证据不硬。</b>只有投资 CMA 的降幅超出两个标准误（t {N(p + 'CMA.change.t')}），去掉最大的一段以后 t 是 "
+        f"{N(p + 'CMA.change.without.t')}，不到 2；五个里碰巧出一个的机会大约两成。价值 2017 年以来的亏损集中在到 2020 年 9 月为止的 12 个月"
+        f"（合计 {N('one_year.HML.worst_sum', '+.0f', 1, '%')}）：去掉它，每年 {N('one_year.HML.without_worst', unit='%')}；"
+        f"最好的 12 个月也一起去掉，每年 {N('one_year.HML.without_both', unit='%')}。</li>"
         "<li><b>价格降、量不知道：</b>股票因子没有“卖家数量”，分不清变薄和歇着；这点只能写出来，不能猜。</li>"
-        f"<li><b>卖波动的溢价价格没降：</b>VIX 减未来 21 个交易日的实现波动，四个时期的月均都在 {N('gap.0.mean', '.1f')} 到 "
-        f"{N('gap.2.mean', '.1f')} 个波动点之间；同时 VIX 期货未平仓量从 2006 年的 {N('qty.vix_oi_2006', '.0f', 0.001, ' 千张')} 涨到 2018 年的 "
-        f"{N('qty.vix_oi_2018', '.0f', 0.001, ' 千张')}。价格没降、量涨了很多，不符合“价降量涨”，所以没有变薄的迹象；杠杆基金空仓占比没怎么变，量涨不是只涨在一边。</li>"
-        f"<li><b>国债是“价降、量涨”的那个：</b>2017 年起 IEF 超额收益每年 {N('ief.2.mean', unit='%')}（t {N('ief.2.t')}），之前是 "
-        f"{N('ief.1.mean', unit='%')}；十年期国债期货里资管长仓占未平仓量从 {N('qty.tn_amlong_2006', '.0f', 1, '%')} 涨到 "
-        f"{N('qty.tn_amlong_2025', '.0f', 1, '%')}，杠杆基金空仓占比从 {N('qty.tn_levshort_2006', '.0f', 1, '%')} 涨到 "
-        f"{N('qty.tn_levshort_2025', '.0f', 1, '%')}。但 2017 年起的窗口含 2022 年加息，这是一次性价格冲击，不是溢价本身。</li>"
+        f"<li><b>卖波动的价格没降：</b>VIX 减未来 21 个交易日的实现波动，四个时期的月均都在 {N('gap.1.mean', '.1f')} 到 "
+        f"{N('gap.2.mean', '.1f')} 个波动点之间；VIX 期货未平仓量从 2006 年的 {N('qty.vix_oi_2006', '.1f', 0.0001, ' 万张')} 涨到 2017 年的 "
+        f"{N('qty.vix_oi_2017', '.0f', 0.0001, ' 万张')}，2025 年是 {N('qty.vix_oi_2025', '.0f', 0.0001, ' 万张')}。做的人多了很多，价格没有掉，看不出变薄。</li>"
+        f"<li><b>国债要分两半看。</b>IEF 比现金多赚的，从 2010 到 2016 年的每年 {N('ief.1.mean', unit='%')} 变成 2017 年起的 "
+        f"{N('ief.2.mean', unit='%')}（t {N('ief.2.t')}）。落差里一半多是利率方向反了：前一段利率在跌，每年送 {N('ief_still.1.moves', '.1f')} 个百分点；"
+        f"这一段在涨（十年期从 {N('ief_still.2.yield_start', '.2f', 1, '%')} 到 "
+        f"{N('ief_still.2.yield_end', '.2f', 1, '%')}），每年拿走 {N('ief_still.2.moves', '.1f', -1)} 个，这是一次性的。"
+        f"其余是利率不动时每年能多拿的钱：从 {N('ief_still.1.still', '.1f', 1, '%')} 降到 {N('ief_still.2.still', '.1f', 1, '%')}，"
+        "2023 年起接近零，因为短端利率追上了长端。只有这后一半才是“价格降了”（表 2b）。"
+        f"期货里资管长仓（{N('qty.tn_amlong_2006', '.0f', 1, '%')} → {N('qty.tn_amlong_2025', '.0f', 1, '%')}）和杠杆基金空仓"
+        f"（{N('qty.tn_levshort_2006', '.0f', 1, '%')} → {N('qty.tn_levshort_2025', '.0f', 1, '%')}）一起涨，多半是同一笔基差交易的两边，不能当“来赚这份钱的人变多了”。</li>"
         "<li>这是描述，没有新试验、没有择时，任何记录的结论不变，也不改任何权重。全部数据都看过了，只能当线索。</li>"
         "</ol></div>"
     )
@@ -167,6 +211,9 @@ def section_how() -> str:
         "<h2>1 怎么读这页</h2><p>溢价就是一个价格：有人付钱，把一种风险甩给别人。价格降了有三种可能。"
         "<b>价降、量涨</b>：来接这份风险的人变多了，多半留得住（变薄）；<b>价降、量降</b>：愿意付钱买保护的人走了，可能回来；"
         "<b>价降、量不变或不知道</b>：运气或歇着，这页会写出分不清的是哪两个。</p>"
+        "<p><b>一个要小心的地方：</b>这页拿“实际赚到的平均收益”当价格。对选股因子和卖波动，这个代替还行；对股票和国债很粗。"
+        "溢价变薄的过程里，资产会先涨价，那几年的收益反而好看；利率大涨的那几年，国债的收益难看，但以后每年能拿的反而多了。"
+        "所以股票这十几年涨得多，不能证明以后还给这么多；国债这几年亏，也不等于溢价没了。</p>"
         "<p>四个固定窗口（不看数据先定）：(a) 首篇论文自己的样本；(b) 样本末到发表；(c) 发表后到 2016-12；(d) 2017-01 到 2025-09。"
         "外面的基准：McLean 和 Pontiff（2016）研究 97 个预测因子，样本外收益低 26%，发表后低 58%（Crossref 里的摘要原文，期刊页 403 没打开）。</p>"
         "<p class='kind'>符号：均值＝年化百分点（月均值 × 12）；波动＝年化百分点；夏普＝月均值 ÷ 月标准差 × √12，多空因子不扣现金；"
@@ -213,7 +260,10 @@ def section_table1() -> str:
         "每格四行：均值（每年百分点）、夏普、t、月数。最后三列是变化、去掉最大一段的变化和状态。“最大一段”在 (a) 里去掉最好的连续 12 个月，"
         "在 (d) 里去掉 2007-06 到 2010-12 和 2020-02 到 2020-04 的月份（(d) 里只有 2020 年那一段）。",
         f"CMA 是唯一降幅超出两个标准误的（t {N('premia.CMA.change.t')}），去掉最大一段后是 {N('premia.CMA.change.without.t')}；"
-        f"RMW 几乎没动（{N('premia.RMW.change.diff', unit='点')}）。样本末到发表的窗口（b）只有几个月到几年，格子不能当证据，所以带 †。"
+        f"RMW 几乎没动（{N('premia.RMW.change.diff', unit='点')}）。这里的标准误当各月互不相干；允许前后一年的收益互相有关时，五个 t 是 "
+        f"{N('change_related.SMB', '+.1f')}、{N('change_related.HML', '+.1f')}、{N('change_related.Mom', '+.1f')}、{N('change_related.RMW', '+.1f')}、"
+        f"{N('change_related.CMA', '+.1f')}，没有一个到 2。样本末到发表的窗口（b）最短 {N('premia.HML.b.n', '.0f')} 个月、最长 "
+        f"{N('premia.SMB.b.n', '.0f')} 个月，太短，不能当证据。"
         "我没有在任何一页论文本身上读到样本期，窗口 (a) 和 (b) 靠通行的样本期，见第 11 节。",
     )
     fig = go.Figure()
@@ -300,7 +350,7 @@ def section_rolling() -> str:
         "滚动五年均值与两倍标准误的带（因子：每年百分点，扣成本前；右下：波动点）",
         fig,
         "线是过去 60 个月的均值，浅蓝带是均值正负两倍标准误。线和带还碰得到零线，就说明这五年的结果和“没有溢价”分不开。",
-        f"夏普 0.4 的溢价，五年均值为负的概率约是 {N('lose5', '.0%', 1)}（正态公式：夏普乘根号五，取负，查正态分布），也就是大约五年里有一次。"
+        f"夏普 0.4 的溢价，五年均值为负的概率约是 {N('lose5', '.0%', 1)}（正态公式：夏普乘根号五，取负，查正态分布），也就是每五段五年里大约会碰上一段。"
         "所以一段差五年本身证明不了溢价没了；要看它连续几段、带宽以外、而且和别的证据同方向。",
         760,
     )
@@ -308,13 +358,14 @@ def section_rolling() -> str:
 
 def section_assets() -> str:
     rows = []
-    for lab, key, unit in [
-        ("SPY 超额（现金之上）", "spy", "%"),
-        ("IEF 超额（十年期国债 ETF）", "ief", "%"),
+    # IEF starts in 2002-07: its first saved window belongs in the second column
+    for lab, key, first in [
+        ("SPY 超额（现金之上）", "spy", 0),
+        ("IEF 超额（7 到 10 年国债 ETF）", "ief", 1),
     ]:
         row = [lab]
         for i in range(4):
-            e = J[key].get(str(i))
+            e = J[key].get(str(i - first))
             row.append(
                 "—"
                 if e is None
@@ -342,7 +393,29 @@ def section_assets() -> str:
         "这些资产没有可以引用的首篇论文样本（股票溢价和期限溢价早于我们有的数据），所以用固定的日历时期；格子写均值、夏普、t、月数。"
         "SPY 和 IEF 的收益是月度总收益减现金利率，扣成本前；IEF 从 2002-07 才有，第一个时期空着。",
         f"股票溢价在 2001 到 2009 年是丢掉的十年（{N('spy.1.mean', unit='%')} 每年），其余三个时期都在 {N('spy.0.mean', '.0f', 1, '%')} 上下；"
-        f"国债最近一段是 {N('ief.2.mean', unit='%')}，含 2022 年的加息。卖波动的价格四个时期几乎一样。",
+        f"国债最近一段是 {N('ief.2.mean', unit='%')}，下一张表把它拆开。卖波动的价格四个时期差不到一个波动点。",
+    )
+    rows = [
+        [
+            e["window"].replace("..", " 到 "),
+            f"{e['total']:+.1f}",
+            f"{e['still']:+.1f} ± {e['still_se']:.1f}",
+            f"{e['moves']:+.1f}",
+            f"{e['yield_start']:.2f}% → {e['yield_end']:.2f}%",
+            f"{e['slope']:.1f}%",
+        ]
+        for e in J["ief_still"].values()
+    ]
+    t2b = table(
+        "2b",
+        "IEF 比现金多赚的钱，拆成“利率不动时拿的”和“利率变动带来的”（每年百分点，扣成本前）",
+        ["时期", "合计", "利率不动时拿的（± 标准误）", "利率变动带来的", "十年期利率，从 → 到", "利率升 1 个百分点，IEF 当月跌"],
+        rows,
+        "把每个月 IEF 比现金多赚的，对同一个月十年期利率的变化做回归：截距就是利率不动时拿的钱，其余是利率变动带来的。"
+        "只描述当月，不预测。最后两行是第三行里面的两段。IEF 的第一个月只有一天，这里没算。原计划里没有这张表，是主管核对时、看过数字以后加的。",
+        f"利率不动时拿的钱从 {N('ief_still.1.still', '.1f', 1, '%')} 降到 {N('ief_still.2.still', '.1f', 1, '%')}，差得比标准误大得多；"
+        f"2023 年起是 {N('ief_still.4.still', '+.1f', 1, '%')}，和零分不开。原因是曲线平了：借短钱买长债，利差没了。"
+        "平的曲线里也有“市场等着降息”的成分，所以它不全是溢价变薄。",
     )
     rows = []
     for m_, zh in [
@@ -365,8 +438,8 @@ def section_assets() -> str:
         rows,
         "每个模块的收益已经按每一条规则扣过交易成本（盈透分层佣金加每边 5 个基点），并放大到同一个 10% 的年波动，所以可以直接比。"
         "这些模块只存到 2021-12，之后没有。",
-        f"六个模块里只有国债在第一段赚得最多（{N('modules.TERM.0.mean', unit='%')}）然后掉下来，其余的 t 大多不到 2；商品两段为负（"
-        f"{N('modules.COMMOD.1.mean', unit='%')} 在中间一段）。这么短的窗口，大多数变化分不清。",
+        f"国债、通胀国债、信用债和贵金属都是第一段赚得最多（国债 {N('modules.TERM.0.mean', unit='%')}），那几年利率一路往下；股票反过来，越往后越多；"
+        f"商品前两段是负的（中间一段 {N('modules.COMMOD.1.mean', unit='%')}）。十八格里只有国债第一段和通胀国债最近一段的 t 过了两个标准误，这么短的窗口，大多数变化分不清。",
     )
     fig = go.Figure()
     for i, lab in enumerate(
@@ -393,7 +466,7 @@ def section_assets() -> str:
         f"只有信用债是一路往下的（{N('modules.CREDIT.0.mean', unit='%')}、{N('modules.CREDIT.1.mean', unit='%')}、{N('modules.CREDIT.2.mean', unit='%')}），降幅小，t 都在一到二之间。",
         340,
     )
-    return "<h2>4 长线资产、卖波动和底仓六个模块</h2>" + t2 + t3 + c6
+    return "<h2>4 长线资产、卖波动和底仓六个模块</h2>" + t2 + t2b + t3 + c6
 
 
 def section_quantity() -> str:
@@ -526,9 +599,11 @@ def section_quantity() -> str:
         "三对价格和量（上排价格，下排量）",
         fig,
         "每一对上排是溢价的价格，下排是同期的量；先看价格有没有降，再看量往哪走。2025 年只有到 9 月的周。",
-        f"卖波动：价格大体不变，量从 {N('qty.vix_oi_2006', '.0f', 0.001, ' 千张')} 涨到 {N('qty.vix_oi_2025', '.0f', 0.001, ' 千张')}（2025 年）；"
-        f"国债：资管长仓占比 {N('qty.tn_amlong_2006', '.0f', 1, '%')} 到 {N('qty.tn_amlong_2025', '.0f', 1, '%')}，杠杆基金空仓占比 "
-        f"{N('qty.tn_levshort_2006', '.0f', 1, '%')} 到 {N('qty.tn_levshort_2025', '.0f', 1, '%')}。商品模块大多数年份没赚钱，管理资金的净多头来回摆，没有单调的方向。"
+        f"卖波动：价格各年有高有低，没有往下走，量从 {N('qty.vix_oi_2006', '.1f', 0.0001, ' 万张')} 涨到 {N('qty.vix_oi_2025', '.0f', 0.0001, ' 万张')}（2025 年）；"
+        f"国债期货：资管长仓占比 {N('qty.tn_amlong_2006', '.0f', 1, '%')} 到 {N('qty.tn_amlong_2025', '.0f', 1, '%')}，杠杆基金空仓占比 "
+        f"{N('qty.tn_levshort_2006', '.0f', 1, '%')} 到 {N('qty.tn_levshort_2025', '.0f', 1, '%')}。两条线一起涨，多半是同一笔基差交易的两边：资管用期货代替买债，对冲基金借钱买现券、卖期货，赚两者的差价"
+        "（<a href='https://www.federalreserve.gov/econres/notes/feds-notes/recent-developments-in-hedge-funds-treasury-futures-and-repo-positions-20230830.html'>美联储 2023 年 8 月的短文</a>这么解释），"
+        "说明不了有更多人来赚持有国债的钱。商品模块大多数年份没赚钱，管理资金的净多头来回摆，没有单调的方向。"
         "期权收入类基金：只有 DIVO 的发行页写了日期（2016 年 12 月，页上同时有 12 月 13 日和 14 日两个日期），其余几只的发行页没打开，"
         "所以没有这一路的量。",
         1150,
@@ -538,12 +613,12 @@ def section_quantity() -> str:
 
 def section_corr() -> str:
     keys = [
-        ("2007-2015 | all months", "2007 到 2015，全部月份"),
-        ("2007-2015 | without 2008-06..2009-02 and 2020-02..04", "2007 到 2015，去掉两段危机"),
-        ("2016-2025-09 | all months", "2016 到 2025-09，全部月份"),
+        ("2007-2015 | all months", "2007–2015，全部月份"),
+        ("2007-2015 | without 2008-06..2009-02 and 2020-02..04", "2007–2015，去掉危机"),
+        ("2016-2025-09 | all months", "2016–2025，全部月份"),
         (
             "2016-2025-09 | without 2008-06..2009-02 and 2020-02..04",
-            "2016 到 2025-09，去掉两段危机",
+            "2016–2025，去掉危机",
         ),
     ]
     fig = make_subplots(
@@ -551,15 +626,16 @@ def section_corr() -> str:
         cols=2,
         subplot_titles=[k[1] for k in keys],
         vertical_spacing=0.14,
-        horizontal_spacing=0.1,
+        horizontal_spacing=0.16,
     )
+    fig.update_annotations(font_size=11)
     for i, (k, _) in enumerate(keys):
         c = pd.DataFrame(P4[k]["corr"])
         fig.add_trace(
             go.Heatmap(
                 z=c.values,
-                x=list(c.columns),
-                y=list(c.index),
+                x=[CORR_NAMES[v] for v in c.columns],
+                y=[CORR_NAMES[v] for v in c.index],
                 zmin=-1,
                 zmax=1,
                 colorscale="RdBu",
@@ -573,12 +649,12 @@ def section_corr() -> str:
         )
     return "<h2>6 溢价之间的相关</h2>" + chart(
         5,
-        "月度溢价两两相关（相关系数无单位；SPY 和 IEF 是超额收益，vol_gap 是波动点）",
+        "月度溢价两两相关（相关系数无单位；标普和十年国债是超额收益，卖波动是 VIX 减实现波动）",
         fig,
-        "每个格子是两个溢价在同一个月的相关，红正蓝负。左右两组是两个时期，上下两行是有没有那两段危机月份（2008-06 到 2009-02，2020-02 到 2020-04，按整月去掉）。",
+        "每个格子是两个溢价在同一个月的相关，红正蓝负。上下两行是两个时期（后一个到 2025-09），左右两列是全部月份和去掉两段危机的月份（2008-06 到 2009-02，2020-02 到 2020-04，按整月去掉）。",
         f"八个序列两两相关的平均值很接近零：前一时期 {N('corr.2007-2015 | all months.mean_pairwise', '+.2f')}，后一时期 "
         f"{N('corr.2016-2025-09 | all months.mean_pairwise', '+.2f')}。没有一个“都跟着一个共同的东西一起变薄”的迹象；去掉危机后几乎不变。"
-        "平均相关接近零不等于没有大的两两相关（价值和动量在前一时期明显负相关），所以别只看平均。",
+        "平均接近零不等于没有大的：标普和卖波动在两个时期都明显正相关（股市跌的时候卖保险的人一起亏），价值和投资也是，所以别只看平均。",
         900,
     )
 
@@ -587,7 +663,7 @@ def section_books() -> str:
     rows, order = [], []
     for k, v in J["books"].items():
         r = {x["window"]: x for x in v["rows"]}
-        cells = [v["card"] + ("（CME 派生，只在本页）" if v["local"] else "")]
+        cells = [BOOK_NAMES[k] + ("（CME 派生，只在本页）" if v["local"] else "")]
         for w in ["up to 2009-12", "2010-2016", "2017-01 to 2025-09"]:
             x = r[w]
             if not x["net"].get("n"):
@@ -610,13 +686,10 @@ def section_books() -> str:
         f"{N('books_summary.n_books', '.0f', 1)} 本账本里有 {N('books_summary.n_fell', '.0f', 1)} 本后半的净夏普低于前半：国债拍卖周期从 "
         f"{N('books_summary.auction_first', '+.2f')} 掉到 {N('books_summary.auction_second', '+.2f')}，再平衡从 "
         f"{N('books_summary.rebalance_first', '+.2f')} 掉到 {N('books_summary.rebalance_second', '+.2f')}。成本把毛收益吃掉最多的是这两本和季节性（看表里成本一行）。"
-        "前后半只是把记录一分为二，不是发表日期；其中几本本来就为负，所以“掉”不一定是变薄。",
+        "十二本里七本变差，抛硬币也常有这个结果；三本趋势还很像，算不上十二份独立的证据。前后半只是把记录一分为二，不是发表日期；其中几本本来就为负，所以“掉”不一定是变薄。",
     )
     fig = go.Figure()
-    labs = [
-        v["card"].split(" ")[0] + " " + " ".join(v["card"].split(" ")[1:3])
-        for v in J["books"].values()
-    ]
+    labs = [BOOK_NAMES[k] for k in J["books"]]
     for i, (w, col) in enumerate(
         [
             ("up to 2009-12", "#8c959f"),
@@ -649,6 +722,15 @@ def section_books() -> str:
 
 
 def section_cards() -> str:
+    a = card_says(
+        r"straddle earns \+[\d.]+ bp of notional a month gross and \+([\d.]+) net of 1x costs \(P7-1 \$t\$ ([\d.]+)"
+        r", 2010-07 to 2021-12\), \+([\d.]+) in 2010–2016 and \+([\d.]+) in 2017–2021"
+    )
+    b = card_says(
+        r"OZB straddle keeps \+([\d.]+) bp of notional a cycle gross \(\$t\$ ([\d.]+)\) and (−[\d.]+) net of 1x costs"
+        r" \(P7-1 \$t\$ −[\d.]+, 2010-07 to 2021-12\), \+([\d.]+) gross in 2010–2016 and (−[\d.]+) in 2017–2021"
+    )
+    c = card_says(r"2010-2016 \+([\d.]+) bp, 2017-2021 (−[\d.]+) bp; two looks spent")
     rows = [
         [
             "IDEA-077 月末换月",
@@ -657,17 +739,17 @@ def section_cards() -> str:
         ],
         [
             "IDEA-079 卖 E-mini 跨式（CME 派生，只在本页）",
-            "2010 到 2021 年每月净赚名义的 10.9 个基点（t 1.15），全部来自 2010 到 2016 年。",
+            f"2010 到 2021 年每月净赚名义的 {a[0]} 个基点（t {a[1]}）；扣成本前，2010 到 2016 年每月 {a[2]}，2017 到 2021 年只有 {a[3]}。",
             "卡片自己的数；基点/月，扣成本后",
         ],
         [
             "IDEA-080 卖 OZB 跨式（CME 派生，只在本页）",
-            "2010 到 2021 年每周期毛赚 5.4 个基点（t 1.24），全部在 2017 年前；扣 1 倍成本后 −2.3 个基点。",
+            f"2010 到 2021 年每周期毛赚 {b[0]} 个基点（t {b[1]}），扣 1 倍成本后 {b[2]}；2010 到 2016 年毛赚 {b[3]}，2017 到 2021 年 {b[4]}。",
             "卡片自己的数；基点/周期，毛和净",
         ],
         [
             "IDEA-082 事件跨式（CME 派生，只在本页）",
-            "收益全部在 2010 到 2016 年（净 9.4 个基点）；2017 到 2021 年是 −0.6。",
+            f"每次事件净赚：2010 到 2016 年 {c[0]} 个基点，2017 到 2021 年 {c[1]}。",
             "卡片自己的数；基点，净",
         ],
         ["IDEA-076 到期周", "没有衰减的记录：卡片只给了到期周的成交量和 VIX 的单期结果，没有分时期的收益。", "—"],
@@ -677,60 +759,76 @@ def section_cards() -> str:
         "已经记录过“前期有、后期没了”的卡片（引用卡片自己的话，不重算；单位见每行）",
         ["卡片", "它自己的数", "口径"],
         rows,
-        "这些都是已有卡片的原话，不是这一页算的。三张卖波动的卡（079、080、082）读 CME 期货曲线，数字只留在本页。",
-        "它们的共同点是收益集中在 2010 到 2016 年，后面的窗口为零或为负。但这里的“卖波动溢价价格没降”（第 4 节）是另一个量："
+        "这些数都是生成页面时从卡片原文里读出来的，不是这一页算的。三张卖波动的卡（079、080、082）读 CME 期货曲线，数字只留在本页。",
+        "三张卖波动的卡，共同点是收益集中在 2010 到 2016 年，后面的窗口为零或为负。但这里的“卖波动溢价价格没降”（第 4 节）是另一个量："
         "隐含减实现；卡片卖的是跨式加对冲，含成本和崩盘月，口径不同，不能直接比。",
     )
 
 
 def section_verdict() -> str:
+    v = value
+    s = J["ief_still"]
     rows = [
         [
             "规模 SMB",
             "分不清",
-            f"降 {value('premia.SMB.change.diff'):+.1f} 点，标准误 {value('premia.SMB.change.se'):.1f}，没超出运气；没有量",
+            f"降 {v('premia.SMB.change.diff'):+.1f} 点，标准误 {v('premia.SMB.change.se'):.1f}，没超出运气；没有量",
         ],
         [
             "价值 HML",
-            "少算一点",
-            f"降 {value('premia.HML.change.diff'):+.1f} 点（t {value('premia.HML.change.t'):+.2f}），2017 年起均值为负；去掉最大一段后只剩 t {value('premia.HML.change.without.t'):+.2f}",
+            "分不清",
+            f"降 {v('premia.HML.change.diff'):+.1f} 点（t {v('premia.HML.change.t'):+.2f}）；2017 年以来的亏损集中在到 "
+            f"{v('one_year.HML.worst_end')} 为止的 12 个月（合计 {v('one_year.HML.worst_sum'):+.0f}%）",
         ],
         [
             "动量 Mom",
             "分不清",
-            f"从 {value('premia.Mom.a.mean'):+.1f} 到 {value('premia.Mom.d.mean'):+.1f} 点，波动大，t 只有 {value('premia.Mom.change.t'):+.2f}",
+            f"从 {v('premia.Mom.a.mean'):+.1f} 到 {v('premia.Mom.d.mean'):+.1f} 点，波动大，t 只有 {v('premia.Mom.change.t'):+.2f}",
         ],
         [
             "盈利 RMW",
-            "可以算",
-            f"变化 {value('premia.RMW.change.diff'):+.1f} 点，2017 年起 t {value('premia.RMW.d.t'):+.1f}",
+            "没看到变薄，但最近的证据也弱",
+            f"变化 {v('premia.RMW.change.diff'):+.1f} 点；2017 年起 t {v('premia.RMW.d.t'):+.1f}，发表后到 2016 年 t {v('premia.RMW.c.t'):+.1f}",
         ],
         [
             "投资 CMA",
-            "少算",
-            f"唯一超出两个标准误的降幅（t {value('premia.CMA.change.t'):+.2f}），2017 年起均值为负",
+            "可能变薄，证据不够硬",
+            f"唯一超出两个标准误的降幅（t {v('premia.CMA.change.t'):+.2f}），去掉最大一段是 {v('premia.CMA.change.without.t'):+.2f}",
         ],
-        ["股票（SPY，现金之上）", "可以算，但会有丢掉的十年", "后三个时期稳在每年十几个百分点；2001 到 2009 年那一段为负"],
-        ["国债", "少算", "2017 年起为负，含 2022；量涨（资管长仓、杠杆基金空仓都涨），没法把加息冲击和变薄分开"],
+        [
+            "股票（标普 500，现金之上）",
+            "没看到变薄，但这个量法看不出来",
+            "四个时期里三个在每年 12% 上下，2001 到 2009 年为负；涨得多也可能只是变贵了，不能证明以后还给这么多",
+        ],
+        [
+            "国债（IEF）",
+            "给得少了",
+            f"利率不动时每年多拿的，从 {s['1']['still']:.1f}% 降到 {s['2']['still']:.1f}%；另外每年 {-s['2']['moves']:.1f} 点是利率上升的一次性损失",
+        ],
         ["通胀国债、信用债、贵金属", "分不清", "t 多数不到 2，三个窗口来回"],
         ["商品", "分不清（本来就没赚）", "两个窗口为负，一个为正"],
-        ["卖波动（隐含减实现）", "可以算价格；我们账本的收益少算", "价格稳，量涨；账本 079、080、082 的收益都在 2017 年前"],
+        [
+            "卖波动（隐含减实现）",
+            "价格没降；我们自己的账本赚得少了",
+            "价格稳，量涨；账本 079、080、082 的收益都在 2017 年前",
+        ],
     ]
-    return "<h2>9 对底仓的读法</h2>" + table(
+    return "<h2>9 每个溢价怎么读</h2>" + table(
         6,
         "每个溢价怎么读（读法，不是规则，也不改任何权重）",
         ["溢价", "读法", "理由"],
         rows,
-        "“可以算”是说这一页没有看到它在变薄的证据；“少算”是看到降幅或最近为负；“分不清”是降幅在运气以内或窗口太短。"
-        "“少算”的线（降幅 t 到 −1.6 以下，或最近为负）是看过数字后画的，所以只当读法。",
-        "底仓可以放心算的只有两样：股票溢价（含丢掉十年的风险）和盈利 RMW；国债和价值、投资宜少算；其余分不清，既不加也不减。",
+        "“没看到变薄”是说这一页没有证据，不是说它一定还在；“分不清”是降幅在运气以内或窗口太短。读法是看过数字以后写的，只当线索。",
+        "没有一条够格去改底仓的权重。最站得住的两条：卖波动的价格没降；持有国债、利率不动时能拿的钱少了。"
+        "五个股票因子不在底仓里，对它们的读法只关系到以后要不要再做选股因子。",
     )
 
 
 def section_hypo() -> str:
     return (
         "<h2>10 两个假设（写下，不检验）</h2><ol>"
-        "<li><b>国债变薄的话，别的国家的国债期货也应该有同样的“价降、量涨”。</b>可以在德国、日本等国债期货上用它没见过的数据检验：看资管长仓占比涨得多的国家，其 (d) 减 (a) 是不是更负。要新开一张卡，并且用没读过的数据。</li>"
+        "<li><b>国债给得少，是因为曲线平了，不是因为抢的人多了。</b>可以在德国、日本等国的国债期货上，用没见过的数据检验：先看每个国家“利率不动时拿的钱”是不是跟着曲线斜率走，"
+        "再看扣掉斜率以后有没有逐年下降；逐年下降才像变薄。要新开一张卡。</li>"
         "<li><b>CMA 和价值的降幅只在美国股票里。</b>用美国以外的因子数据（Ken French 国际因子，本机没有，需要下载，要主管同意）检验：如果同一个公式在其他地方也降，才像是变薄。</li></ol>"
     )
 
@@ -785,7 +883,7 @@ def section_method() -> str:
             "所以变化 (d)−(a) 的第二项（(a) 的均值）可能因为样本期的一两年而变；(d) 不会。要补上，得有人打开 PDF 读样本期。",
         )
         + "<p class='kind'>数据：Ken French 月度因子（本机数据湖，WARN 签字 2026-12-13，单位是小数：2020 年 3 月的 Mkt-RF 读出 −0.1337，只用来核对单位；1993 年前的 Mkt-RF 不读，RES-001/002）；"
-        "SPY、IEF 的总收益来自 yfinance（同一个数据商）；VIX 来自 FRED VIXCLS；持仓来自 CFTC 周报（周二持仓，周五发布；代码 1170E1、043602、088691、067651、085692）；"
+        "SPY、IEF 的总收益来自 yfinance（同一个数据商）；VIX 和十年期利率来自 FRED（VIXCLS、DGS10，1993 年起读）；持仓来自 CFTC 周报（周二持仓，周五发布；代码 1170E1、043602、088691、067651、085692）；"
         "账本来自已存的阶段，没有重跑。做不到的：股票因子没有量；期权收入基金的发行日只读到 DIVO；没有首篇论文自己的样本页。"
         "第二种算法（回归斜率、韦尔奇标准误、卷积）与主算法一致到 1e−8。</p>"
     )
@@ -797,7 +895,7 @@ def main() -> None:
         "h1{font-size:1.35em}h2{font-size:1.18em;margin-top:1.8em;border-bottom:1px solid #d0d7de;padding-bottom:4px}"
         ".wide{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;margin:6px 0;font-size:.85em}"
         "th,td{border:1px solid #d0d7de;padding:4px 7px;text-align:left;vertical-align:top;overflow-wrap:normal;min-width:4em}th{background:#f6f8fa}"
-        "td:first-child,th:first-child{position:sticky;left:0;background:#f6f8fa;min-width:7em}"
+        "td:first-child,th:first-child{position:sticky;left:0;background:#f6f8fa;min-width:7em}a{color:#0969da}"
         ".cap{font-weight:600;margin:16px 0 2px}.kind{color:#57606a;font-size:.85em}.how,.means{font-size:.92em;margin:3px 0}"
         ".box{border-left:4px solid #0969da;background:#f0f6ff;padding:8px 14px;margin:12px 0}.plotly-graph-div{max-width:100%}"
     )
@@ -819,7 +917,7 @@ def main() -> None:
     html = (
         '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{title}</title><style>{css}</style>{plotly_script()}</head><body><h1>{title}</h1>"
-        f"<p class='kind'>探索分析报告 · 研究员会话 spare-1，任务 G249 · 生成于 {J['made']} · 只留在本机（引用了读 CME 期货曲线的账本 053、050、079、080、082）。</p>"
+        f"<p class='kind'>探索分析报告 · 研究员会话 spare-1，任务 G249 · 生成于 {J['made']} · 主管核对时改了结论框和第 1、2、4、5、7、9、10 节的文字，加了表 2b · 只留在本机（引用了读 CME 期货曲线的账本 053、050、079、080、082）。</p>"
         + "\n".join(parts)
         + "</body></html>"
     )

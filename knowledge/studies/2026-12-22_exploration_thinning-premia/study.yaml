@@ -8,11 +8,11 @@ inputs:
   - name: "Ken French monthly factors (SMB, HML, RMW, CMA, Mom), loaded with a filter on series"
     dataset: ken_french/factors/us/native
     series: [SMB, HML, RMW, CMA, Mom]
-    read_from: 1993-01-01
+    read_from: 1926-07-01
     frequency: monthly
     check: signed-off
-    note: "signed off WARN 2026-12-13; Mkt-RF and RF before 1993 are reserved (RES-001, RES-002) and are never loaded; also read: FRED VIXCLS, yfinance SPY and IEF, CFTC weekly positions, saved module and signal-run stages"
+    note: "signed off WARN 2026-12-13; Mkt-RF and RF before 1993 are reserved (RES-001, RES-002) and are never loaded; also read: FRED VIXCLS and DGS10 (from 1993), yfinance SPY and IEF, CFTC weekly positions, saved module and signal-run stages"
 report: README.md
 ideas: []
-verdict: "Descriptive, no verdict changes: four of five stock factors earn less since 2017 but only CMA beyond two standard errors; RMW and the price of selling volatility did not fall; Treasuries show price down and quantity up, in a window with the 2022 rate shock."
+verdict: "Descriptive, no verdict changes: four of five stock factors earn less since 2017, none beyond luck once the months of a year may be related; selling volatility is paid as before; a 7-10 year Treasury fund earns 0.7% a year over cash when yields stand still, against 3.2% in 2010-2016, because the curve is flat."
 next_step: "the research lead decides whether either hypothesis in README.md gets a card"

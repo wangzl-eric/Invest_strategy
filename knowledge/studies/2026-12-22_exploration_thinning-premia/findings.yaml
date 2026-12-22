@@ -2,7 +2,7 @@ study: 2026-12-22_exploration_thinning-premia
 card: market
 page: 2026-12-22_哪些溢价在变薄_数据探索.html  # on the owner's computer only (it quotes books that read CME curves)
 findings:
-  - zh: "五个股票因子里四个在 2017 年以后比首篇论文样本里少赚（价值、动量、投资各降 7 到 8 个百分点，规模降 5，均为每年、扣成本前），只有投资的降幅超出两个标准误，去掉最大一段后不到 2。"
+  - zh: "五个股票因子里四个在 2017 年以后比首篇论文样本里少赚（价值、动量、投资每年各降 7 到 8 个百分点，规模降 5，扣成本前），但都还没超出运气：允许前后一年的收益互相有关时，没有一个降幅的 t 到 2。"
     where: "数据探索页 表 1、图 1"
     product: [equity]
     driver: [valuation]
@@ -10,7 +10,7 @@ findings:
     when: always
     evidence: also_2022_2025
     use: none
-  - zh: "盈利因子（RMW）没有变薄：2017 年以后每年 3.6 个百分点，和首篇论文的样本期差不多；五个因子里只有它降幅不到一个标准误。"
+  - zh: "盈利因子（RMW）没看到变薄：2017 年以后每年 3.6 个百分点，和首篇论文样本期的 3.3 差不多；但 2011 年以后各段的 t 只有 0.4 到 1.4，最近的证据也弱。"
     where: "数据探索页 表 1、图 1、图 2"
     product: [equity]
     driver: [valuation]
@@ -18,19 +18,19 @@ findings:
     when: always
     evidence: also_2022_2025
     use: none
-  - zh: "卖波动的价格没降：VIX 减未来 21 个交易日实现波动，四个时期月均在 3.5 到 4.4 个波动点之间；VIX 期货未平仓量同期涨了约十倍，不符合“价降量涨”。"
+  - zh: "卖波动的价格没降：VIX 减未来 21 个交易日的实际波动，四个时期月均 3.5 到 4.4 个波动点；VIX 期货未平仓量从 2006 年的 4.6 万张涨到 2017 年的 59 万张，2025 年 37 万张。"
     where: "数据探索页 表 2、图 2、图 4"
     product: [volatility, equity]
     driver: [volatility, flows]
     who_pays: "要给指数封顶亏损的基金"
-    when: during_stress
+    when: always
     evidence: also_2022_2025
     use: none
-  - zh: "十年期国债期货里，资管长仓占未平仓量从 2006 年的 21% 涨到 2025 年的 56%，杠杆基金空仓从 12% 涨到 45%；同期 IEF 超额收益 2017 年起为负，但窗口含 2022 年加息。"
-    where: "数据探索页 表 2、图 4"
+  - zh: "利率不动的时候，7 到 10 年国债基金（IEF）比现金多拿的钱，从 2010 到 2016 年的每年 3.2% 降到 2017 年以后的 0.7%，2023 年起接近零，原因是短端利率追上了长端。"
+    where: "数据探索页 表 2b"
     product: [rates]
-    driver: [rates, flows]
-    who_pays: "2020 年低利率时买入长债的持有人"
-    when: after_stress
+    driver: [rates, carry]
+    who_pays: "想锁定长期借款成本的一方（政府、房贷借款人）"
+    when: always
     evidence: also_2022_2025
     use: risk_warning

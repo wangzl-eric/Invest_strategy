@@ -130,12 +130,12 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-22_exploration_thinning-premia` · complete · data to 2025-09-30
 
 - **Question**: For each premium we have studied or hold: is the pay lower than it was, is the drop larger than bad luck, and did more sellers arrive?
-- **Verdict**: Descriptive, no verdict changes: four of five stock factors earn less since 2017 but only CMA beyond two standard errors; RMW and the price of selling volatility did not fall; Treasuries show price down and quantity up, in a window with the 2022 rate shock.
+- **Verdict**: Descriptive, no verdict changes: four of five stock factors earn less since 2017, none beyond luck once the months of a year may be related; selling volatility is paid as before; a 7-10 year Treasury fund earns 0.7% a year over cash when yields stand still, against 3.2% in 2010-2016, because the curve is flat.
 - **Next step**: the research lead decides whether either hypothesis in README.md gets a card
 
 | Input | From | Check |
 |---|---|---|
-| Ken French monthly factors (SMB, HML, RMW, CMA, Mom), loaded with a filter on series | lake `ken_french/factors/us/native` | signed-off — signed off WARN 2026-12-13; Mkt-RF and RF before 1993 are reserved (RES-001, RES-002) and are never loaded; also read: FRED VIXCLS, yfinance SPY and IEF, CFTC weekly positions, saved module and signal-run stages |
+| Ken French monthly factors (SMB, HML, RMW, CMA, Mom), loaded with a filter on series | lake `ken_french/factors/us/native` | signed-off — signed off WARN 2026-12-13; Mkt-RF and RF before 1993 are reserved (RES-001, RES-002) and are never loaded; also read: FRED VIXCLS and DGS10 (from 1993), yfinance SPY and IEF, CFTC weekly positions, saved module and signal-run stages |
 
 ## Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)
 
