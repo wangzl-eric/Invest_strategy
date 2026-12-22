@@ -1,0 +1,357 @@
+"""The EDA walkthrough notebook (G232, owner request 2026-12-22): step through any EDA from its saved outputs.
+
+``python -m knowledge.shared.eda notebook <folder>`` writes ``eda.ipynb``: one section per ``eda.md`` section (its text
+as written), and under it cells that load the saved outputs of that step and show them as tables and charts. It is
+**read-only**: no cell runs a predictive look, an ``eda_check``, a ``run_*.py`` script or anything that writes the signal
+ledger, a trial or the lake (``walkthrough.py`` only reads saved files). The notebook is executed once here, so it opens
+with its outputs; in JupyterLab *Run All* redraws it from the same files.
+
+A folder whose ``eda.ipynb`` is still the scaffold of ``eda new`` gets the walkthrough in its place. A notebook someone
+has worked in is never replaced: the walkthrough goes beside it as ``eda_walkthrough.ipynb``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import List, Optional, Tuple
+
+import nbformat as nbf
+
+NAME = "eda.ipynb"
+BESIDE = "eda_walkthrough.ipynb"
+META = "eda_walkthrough"
+SOURCES = ("eda.md", "eda_results.json", "p7_looks.json")
+SKIP_FILES = {"study.yaml"}
+DATA_EXT = (".json", ".jsonl", ".csv", ".csv.gz")
+MAX_FILES = 25
+_HEADING = re.compile(r"^## (\d+)\. (.+)$", re.M)
+_TABLE_MARKS = re.compile(r"<!--\s*/?eda-table[^>]*-->")
+
+READ_ONLY = (
+    "**Read-only walkthrough.** Every cell below loads files saved by the EDA run and shows them. No cell re-runs a "
+    "predictive look, calls the signal ledger, or writes a trial or the lake. Text in each section is `eda.md` as "
+    "written; tables and charts come from the saved outputs named above them."
+)
+SETUP = (
+    "import sys, pathlib\n"
+    "ROOT = next(p for p in [pathlib.Path.cwd(), *pathlib.Path.cwd().parents] if (p / 'knowledge' / 'shared' / 'eda').is_dir())\n"
+    "sys.path.insert(0, str(ROOT))  # so the notebook opens from any clone, with no PYTHONPATH\n"
+    "from knowledge.shared.eda import walkthrough as W\n"
+    "HERE = W.start()"
+)
+RERUN = (
+    "# To re-run the panels from the data lake (needs the lake; do not do this casually):\n"
+    "#   python <folder>/run_panels.py       # the descriptive panels, no look\n"
+    "# WARNING: a predictive look (P7) is counted. It is recorded in the signal ledger with a p-value and spends one of "
+    "the card's three looks. This notebook never runs one.\n"
+)
+
+
+def digest(folder: Path) -> str:
+    h = hashlib.sha256()
+    for name in SOURCES:
+        p = folder / name
+        h.update(name.encode())
+        h.update(p.read_bytes() if p.exists() else b"-")
+    return h.hexdigest()[:16]
+
+
+def sections(text: str) -> List[Tuple[str, str, str]]:
+    """``[(number, title, body)]`` of the numbered sections of ``eda.md``."""
+    marks = list(_HEADING.finditer(text))
+    out = []
+    for i, m in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+        out.append(
+            (m[1], m[2].strip(), _TABLE_MARKS.sub("", text[m.end() : end]).strip())
+        )
+    return out
+
+
+def _data_files(folder: Path) -> List[Path]:
+    """Saved outputs in the folder: ``data/`` files and the top-level JSON that is not a source or the study record."""
+    out: List[Path] = []
+    for p in sorted((folder / "data").rglob("*")) if (folder / "data").is_dir() else []:
+        if p.is_file() and p.name.endswith(DATA_EXT):
+            out.append(p)
+    for p in sorted(folder.glob("*.json")):
+        if p.name not in SOURCES and p.name not in SKIP_FILES:
+            out.append(p)
+    from knowledge.shared.eda import withheld
+
+    have = {p.relative_to(folder).as_posix() for p in out}
+    for rel in withheld.for_folder(
+        folder.name
+    ):  # a git-ignored file is absent here; the notebook lists it all the same
+        if rel not in have:
+            out.append(folder / rel)
+    return sorted(out, key=lambda p: (p.parent != folder / "data", str(p)))
+
+
+def _is_scaffold(nb) -> bool:
+    """The notebook ``eda new`` writes and nobody has worked in: a few cells that import the panels and the card's checks."""
+    if META in nb.metadata:
+        return False
+    code = "\n".join(c.source for c in nb.cells if c.cell_type == "code")
+    return (
+        len(nb.cells) <= 10
+        and "HERE = pathlib.Path.cwd()" in code
+        and "importlib.util" in code
+    )
+
+
+def _cell(kind: str, text: str):
+    return (
+        nbf.v4.new_markdown_cell(text) if kind == "md" else nbf.v4.new_code_cell(text)
+    )
+
+
+def build_cells(folder: Path) -> List:
+    md = (folder / "eda.md").read_text()
+    card = next(iter(re.findall(r"IDEA-\d+", md[:600])), folder.name)
+    title = re.search(r"^# (.+)$", md, re.M)
+    cells = [
+        _cell(
+            "md",
+            f"# {title[1] if title else 'EDA ' + card}\n\n{READ_ONLY}\n\nFolder: `{folder.name}`",
+        ),
+        _cell("code", SETUP),
+    ]
+    shown = set()
+    data = _data_files(folder)
+    names = {p.name: p for p in data}
+    for num, name, body in sections(md):
+        cells.append(_cell("md", f"## {num}. {name}\n\n{body}"))
+        low = name.lower()
+        if low.startswith("implications") and (folder / "eda_results.json").exists():
+            cells.append(
+                _cell(
+                    "md",
+                    "*Saved result of every implication check (`eda_results.json`):*",
+                )
+            )
+            cells.append(_cell("code", "W.results_table(HERE)"))
+            shown.add("eda_results.json")
+        elif "panels" in low and "panels.json" in names:
+            cells.append(
+                _cell(
+                    "md",
+                    f"*Saved panel numbers (`{names['panels.json'].relative_to(folder)}`):*",
+                )
+            )
+            cells.append(
+                _cell(
+                    "code",
+                    f"W.show_file(HERE / {str(names['panels.json'].relative_to(folder))!r})",
+                )
+            )
+            shown.add(names["panels.json"].as_posix())
+        elif "predictive" in low and (folder / "p7_looks.json").exists():
+            cells.append(
+                _cell(
+                    "md",
+                    "*Each counted look as the ledger recorded it (`p7_looks.json`; read, never re-run):*",
+                )
+            )
+            cells.append(_cell("code", "W.looks_table(HERE)"))
+            shown.add("p7_looks.json")
+            if "p7_detail.json" in names:
+                cells.append(
+                    _cell(
+                        "md",
+                        f"*Detail behind the looks (`{names['p7_detail.json'].relative_to(folder)}`):*",
+                    )
+                )
+                cells.append(
+                    _cell(
+                        "code",
+                        f"W.show_file(HERE / {str(names['p7_detail.json'].relative_to(folder))!r})",
+                    )
+                )
+                shown.add(names["p7_detail.json"].as_posix())
+    rest = [p for p in data if p.as_posix() not in shown and p.name not in shown][
+        :MAX_FILES
+    ]
+    if rest:
+        cells.append(
+            _cell(
+                "md",
+                "## Other saved outputs\n\nEvery other data file the run left in this folder, one after the other.",
+            )
+        )
+        for p in rest:
+            rel = str(p.relative_to(folder))
+            cells.append(_cell("md", f"### `{rel}`"))
+            cells.append(_cell("code", f"W.show_file(HERE / {rel!r})"))
+    pics = sorted(folder.glob("*.png")) + sorted(
+        (folder / "figures").glob("*.png") if (folder / "figures").is_dir() else []
+    )
+    if pics:
+        cells.append(_cell("md", "## Pictures saved with the run"))
+        for p in pics[:10]:
+            cells.append(
+                _cell("code", f"W.image(HERE / {str(p.relative_to(folder))!r})")
+            )
+    scripts = sorted(p.name for p in folder.glob("*.py"))
+    cells.append(
+        _cell(
+            "md",
+            "## How the numbers were made\n\nThe scripts that produced these files sit in this folder"
+            + (": " + ", ".join(f"`{s}`" for s in scripts) if scripts else "")
+            + ". Open them in the file browser to read the code. This notebook does not run them.",
+        )
+    )
+    cells.append(
+        _cell("code", RERUN.replace("<folder>", f"knowledge/studies/{folder.name}"))
+    )
+    return cells
+
+
+def execute(nb, folder: Path, timeout: int = 300) -> Optional[str]:
+    """Run the notebook once in its folder so it opens with outputs. Returns the error text, or None."""
+    import os
+
+    from nbclient import NotebookClient
+
+    from knowledge.shared.eda import withheld
+
+    os.environ[
+        withheld.PUBLIC_BUILD
+    ] = "1"  # the kernel inherits it: rows of a withheld file stay out of the saved output
+    try:
+        NotebookClient(
+            nb,
+            timeout=timeout,
+            resources={"metadata": {"path": str(folder)}},
+            kernel_name="python3",
+        ).execute()
+    except Exception as exc:  # noqa: BLE001
+        return f"{type(exc).__name__}: {str(exc)[-300:]}"
+    finally:
+        os.environ.pop(withheld.PUBLIC_BUILD, None)
+    return None
+
+
+def target(folder: Path) -> Path:
+    """Where the walkthrough of this folder lives (or would): ``eda.ipynb`` unless someone's own notebook stands there."""
+    nb_path = folder / NAME
+    if not nb_path.exists():
+        return nb_path
+    nb = nbf.read(nb_path, as_version=4)
+    return nb_path if (META in nb.metadata or _is_scaffold(nb)) else folder / BESIDE
+
+
+def state(folder: Path) -> str:
+    """``missing`` | ``stale`` | ``fresh`` for a folder with a concluded ``eda.md``."""
+    path = target(folder)
+    if not path.exists():
+        return "missing"
+    nb = nbf.read(path, as_version=4)
+    meta = nb.metadata.get(META)
+    return (
+        "fresh"
+        if meta and meta.get("source") == digest(folder)
+        else "stale"
+        if meta
+        else "missing"
+    )
+
+
+def build(folder: Path, run: bool = True, force: bool = False) -> Tuple[str, str]:
+    """Write the walkthrough. Returns ``(state, detail)``: ``written``, ``fresh`` (nothing to do) or ``failed``."""
+    folder = Path(folder).resolve()
+    if not (folder / "eda.md").exists():
+        return "failed", "no eda.md"
+    if not force and state(folder) == "fresh":
+        return "fresh", ""
+    path = target(folder)
+    nb = nbf.v4.new_notebook(cells=build_cells(folder))
+    nb.metadata["kernelspec"] = {
+        "name": "python3",
+        "display_name": "Python 3",
+        "language": "python",
+    }
+    nb.metadata[META] = {"version": 1, "source": digest(folder), "read_only": True}
+    err = execute(nb, folder) if run else None
+    if err:
+        return "failed", err
+    for (
+        cell
+    ) in (
+        nb.cells
+    ):  # the HTML of a table says what its plain-text twin says: keep one, the file stays small
+        for out in cell.get("outputs", []):
+            data = out.get("data")
+            if data and "text/html" in data:
+                data.pop("text/plain", None)
+    nbf.write(nb, path)
+    return "written", path.name
+
+
+def concluded_folders(root: Path) -> List[Path]:
+    """Every EDA study folder with a concluded ``eda.md``."""
+    from knowledge.shared.eda.report import is_concluded
+
+    out = []
+    for md in sorted((root / "knowledge" / "studies").glob("*/eda.md")):
+        if (md.parent / "study.yaml").exists() and is_concluded(md.read_text()):
+            out.append(md.parent)
+    return out
+
+
+def leaks(folder: Path) -> List[str]:
+    """Cells of the saved walkthrough that show a withheld file (``withheld.py``) with rows instead of its summary."""
+    from knowledge.shared.eda import withheld
+
+    path = target(folder)
+    if not path.exists():
+        return []
+    bad = []
+    for cell in nbf.read(path, as_version=4).cells:
+        if cell.cell_type != "code":
+            continue
+        for rel in re.findall(r"HERE / '([^']+)'", cell.source):
+            if not withheld.match(
+                withheld.repo_relative(f"knowledge/studies/{folder.name}/{rel}")
+            ):
+                continue
+            text = json.dumps(cell.get("outputs", []), ensure_ascii=False)
+            if withheld.MARK not in text or "<table" in text or "dataframe" in text:
+                bad.append(rel)
+    return bad
+
+
+def problems(root: Path, folders: Optional[List[Path]] = None) -> List[str]:
+    """A concluded EDA without a fresh walkthrough notebook, or one that shows rows of a withheld file."""
+    out = []
+    for f in folders if folders is not None else concluded_folders(root):
+        for rel in leaks(f):
+            out.append(
+                f"{f.relative_to(root).as_posix()}: the saved notebook shows rows of {rel}, a withheld vendor file "
+                f"(knowledge/shared/eda/withheld.py): python -m knowledge.shared.eda notebook --force {f.relative_to(root).as_posix()}"
+            )
+        s = state(f)
+        if s != "fresh":
+            rel = f.relative_to(root).as_posix()
+            out.append(
+                f"{rel}: the walkthrough notebook is {s}: python -m knowledge.shared.eda notebook {rel}"
+            )
+    return out
+
+
+def refresh(folder: Path) -> str:
+    """For the EDA tools: remake the notebook after they write ``eda.md``. Never raises."""
+    try:
+        from knowledge.shared.eda.report import is_concluded
+
+        folder = Path(folder)
+        if not is_concluded((folder / "eda.md").read_text()):
+            return "not concluded"
+        return "/".join(build(folder))
+    except (
+        Exception
+    ) as exc:  # noqa: BLE001 — a notebook that cannot be made must not fail the tool
+        return f"failed: {exc}"

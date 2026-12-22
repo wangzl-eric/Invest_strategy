@@ -25,7 +25,7 @@ def add_parser(sub) -> None:
     c.add_argument(
         "--reports",
         action="store_true",
-        help="also: every card with a concluded EDA or a recorded test has its one HTML report, and every card a Chinese line (G224)",
+        help="also: every card with a concluded EDA or a recorded test has its one HTML report, every card a Chinese line (G224), every concluded EDA a fresh walkthrough notebook (G232)",
     )
     pg = s.add_parser(
         "pages",
@@ -41,6 +41,10 @@ def add_parser(sub) -> None:
         action="append",
         default=[],
         help="IDEA-NNN, repeatable; default every card that needs one",
+    )
+    s.add_parser(
+        "sync-reading",
+        help="fast-forward the reading clone JupyterLab serves to origin/main, only when it is clean (G232)",
     )
     t = s.add_parser(
         "stamp",
@@ -117,7 +121,11 @@ def _report_problems(root: Path) -> list:
         for c, m, why in mdhtml.plan(root, paths, files)
         if why == "stale"
     ]
-    return bad
+    from knowledge.shared.eda import notebook
+
+    return bad + notebook.problems(
+        root
+    )  # a concluded EDA has its walkthrough notebook (G232)
 
 
 def _pages(convert: bool, only: list) -> int:
@@ -185,6 +193,14 @@ def run(args) -> int:
             print(server.build(args.out or server.reports_dir() / "研究主页.html"))
         elif args.home_cmd == "check":
             return _check(args.reports)
+        elif args.home_cmd == "sync-reading":
+            from alpha_research.research_pack.home import readclone
+
+            st = readclone.sync()
+            print(
+                f"{st.state}  {st.sha[:8]}  {st.detail}  {', '.join(st.dirty)}".rstrip()
+            )
+            return 1 if st.state in ("error", "dirty") else 0
         elif args.home_cmd == "pages":
             return _pages(args.convert, args.card)
         elif args.home_cmd == "stamp":

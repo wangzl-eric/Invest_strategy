@@ -18,7 +18,14 @@ from pathlib import Path
 from typing import Optional, Tuple
 from urllib.parse import unquote, urlsplit
 
-from alpha_research.research_pack.home import browser, page, reports, state
+from alpha_research.research_pack.home import (
+    browser,
+    outputs,
+    page,
+    readclone,
+    reports,
+    state,
+)
 from alpha_research.research_pack.home.gitsrc import SGT
 
 PORT = 8765
@@ -100,7 +107,7 @@ class App:
                     page.topic(v, th, self.links("", v), family=bool(topic[2]))
                 )
         elif path.startswith("/repo/"):
-            return self._repo(path[len("/repo/") :])
+            return self._repo(path[len("/repo/") :], "raw=1" in urlsplit(raw).query)
         elif path.startswith("/reports/"):
             return self._file(self.reports, path[len("/reports/") :])
         else:
@@ -125,13 +132,22 @@ class App:
         found = _inside(root, rel)
         return (200, _type(found.name), found.read_bytes()) if found else self._none()
 
-    def _repo(self, rel: str) -> Reply:
-        """A committed page or one of its assets, from ``origin/main``."""
-        if not REPO_PAGES.fullmatch(rel) or ".." in rel.split("/"):
+    def _repo(self, rel: str, raw: bool = False) -> Reply:
+        """A committed page or one of its assets, from ``origin/main``. A study's text and tables (G232) are rendered
+        for reading; ``?raw=1`` gives the file as it is."""
+        if ".." in rel.split("/"):
+            return self._none()
+        text = outputs.openable(rel)
+        if not text and not REPO_PAGES.fullmatch(rel):
             return self._none()
         spec = f"{self.home.src.sha()}:{rel}"
         blob = self.home.src.read([spec]).get(spec)
-        return (200, _type(rel), blob) if blob is not None else self._none()
+        if blob is None:
+            return self._none()
+        if text and not rel.endswith(".json"):
+            kind, body = outputs.serve(rel, blob, raw)
+            return 200, kind, body
+        return 200, _type(rel), blob
 
 
 def _handler(app: App, port: int):
@@ -192,11 +208,18 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
     stop = threading.Event()
     rebuilder = browser.Rebuilder()
     app.home.browser = lambda: rebuilder.status
+    reading = [readclone.Status()]
+    app.home.reading = lambda: reading[0]
 
     def fetching() -> None:
         while not stop.is_set():
             app.home.fetch_error = app.home.src.fetch()
             app.home.fetch_github()
+            reading[
+                0
+            ] = (
+                readclone.sync()
+            )  # the reading clone JupyterLab serves follows main when it is clean (G232)
             try:
                 rebuilder.tick(
                     app.home.src.sha()

@@ -195,6 +195,18 @@ def gate(
                 f"eda.md is concluded but section 2 still holds the placeholder {PLACEHOLDER!r}: "
                 f"python -m knowledge.shared.eda fill {folder.relative_to(REPO)}",
             )
+        if is_concluded(text):
+            from knowledge.shared.eda import notebook
+
+            nb_state = notebook.state(folder)
+            if nb_state != "fresh":
+                add(
+                    "hold",
+                    f"the walkthrough notebook of the saved outputs is {nb_state}: "
+                    f"python -m knowledge.shared.eda notebook {folder.relative_to(REPO)} (G232)",
+                )
+            else:
+                add("ok", "the walkthrough notebook of the saved outputs is up to date")
         if card_number(card) >= REVIEW_FROM and recommends_close(text):
             owed = review_problems(text)
             if owed:

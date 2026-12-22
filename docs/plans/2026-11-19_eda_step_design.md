@@ -8,6 +8,8 @@
 
 *2026-12-21 补充（owner 决定，DX173，随 G224 的 PR 生效）：每张卡只有一份报告，就是它最新的 HTML 页面。一份写完的 `eda.md`（第 8 节有建议）必须在同一个文件夹里留下这份页面：自己做的页面（`report/index.html`、`<名字>.html`），或者用 `python -m alpha_research.research_pack home pages --convert` 从 `eda.md` 原样转成的 `eda.html`（只改格式，不改一个数字，仍是英文）。提交前的检查 `check-card-reports`（`home check --reports`）会拦住没有页面、或 `eda.md` 改了而页面没跟着改的提交。`knowledge.shared.eda` 写出已结题的 `eda.md` 时自己会做这份页面。说明见 `docs/guides/research_home_page.md`。*
 
+*2026-12-22 补充（owner 要求，G232）：每份写完的 EDA 都有一个只读的“逐步看”笔记本 `eda.ipynb`（或和已有笔记本并排的 `eda_walkthrough.ipynb`），一节对应 `eda.md` 的一节，下面是保存下来的中间结果的表和图；它不重跑任何查看、不写账本。`python -m knowledge.shared.eda notebook <文件夹>` 生成，`eda run` / `eda fill` 在结题后自动做，`eda check` 在笔记本缺失或过期时拦住。每张卡的页面列出这个文件夹的文件（正文、结果、数据、脚本）并能直接打开，笔记本可以在 JupyterLab（阅读副本，端口 8888）里打开。说明见 `docs/guides/research_home_page.md`。*
+
 ## 0. 为什么要加这一步
 
 研究分成两半：**探索**（搞懂数据、形成假设、找到失效条件）和**检验**（快筛 → 正式评审，只测一次、事先声明、计入试验次数）。
@@ -100,6 +102,8 @@ EDA 不能替代快筛，它的作用是让快筛测的那个问题更准确。
 - 事件窗口内的曲线变化，复用 P4 的事件列表。
 
 **P7 预测性查看**（可选，按 §2 记账）
+
+**Newey-West 的滞后按行数算（G238，2026-12-22）：** $L=\max(1,\lceil h/g\rceil)$，$h$ 是预测期（交易日），$g$ 是相邻两个打分日之间的交易日数（中位数，在收益序列上数）。日频打分 $L=h$；月末打分、63 天预测期 $L=3$（此前误用 63 个月）。`run_look` 在记录里写 `nw_lag` 和 `nw_lag_rule`。此前记录的值不改，重算见 `alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md`。
 
 **P8 冗余：信号和已知因子、已有信号的关系**（2026-11-30 新增，owner 定为必做）
 - 截面信号：信号得分和已知特征的截面秩相关，比如波动率、beta、动量、规模或流动性、资产类别哑变量。时序信号：和这些量做时序相关。
