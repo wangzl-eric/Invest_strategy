@@ -1,0 +1,7 @@
+### 2026-12-22 — G261: IDEA-075 narrowed to scheduled FOMC days: the screen can fill at the close (researcher session rf-team-g160-bond-state)
+- IDEA-075 was closed on 2026-12-08 on the pass-chance read alone, which DX165 abolished. The lead reopened it, narrowed to one trade: hold five broad equity funds from the close before a scheduled FOMC decision to the close of the decision day.
+- The training looks measured close to close; the screen fills at the next open, which is another trade. New spec field `fill: same_close` (default `next_open`): close-to-close labels, market data to t-1 for the signal, baselines and sizing, only the published calendar read at t. Refused without a `macro_calendar` input. **The owner has not yet said whether it may be used; no merge before that.**
+- Checked: all 32 recorded spec and condition hashes unchanged; two recorded screens (`auction_cycle_ts_idea074_rs3`, `seasonality_xs_idea056`) replayed with identical saved stages under old and new code; unit tests on made-up prices.
+- No look at any return on FOMC days, no screen run, no trial. The spec `fomc_days_ts_idea075` needs the owner's word, a clear pre-check and the lead's go.
+- Files: `alpha_research/signals/`, `alpha_research/research_pack/`, `tests/unit/test_signals_fill_same_close.py`, the spec folder, `knowledge/reports/IDEAS.md`, `alpha_research/research/cards_zh.yaml`, the quick-screen skill, `docs/guides/strategy_pool_workflow.md`.
+- Status: COMPLETE (up to the pre-check)

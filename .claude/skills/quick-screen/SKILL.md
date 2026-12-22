@@ -40,6 +40,11 @@ from **not iterating** — every re-run of a tweaked spec is another trial in th
   (= the card's), `kind`, `scope` (time_series | cross_sectional), **`primary_horizon`** ∈
   {1, 5, 21, 63} chosen from the mechanism's own clock, `rebalance_days`, inputs, target universe
   (tradable ETFs only), params, `start`.
+- **`fill`** (G261; leave it out): `next_open` is the default, a score at the close of t trades at the t+1
+  open (D11). `same_close` trades at the close of t and is only for a trade on a published schedule: the label
+  is close to close, the signal function, the baselines and the sizing see market data to t-1 only, and it is
+  refused without a `macro_calendar` input, with `before_open` releases, or with market inputs other than
+  `etf_bars` and DTB3. It enters the spec hash. **Ask the owner before the first recorded run that uses it.**
 - **`universe_rules: 2`** in the yaml (and in a `condition.yaml`): the tradable universe the spec is
   checked against, kept for life (G184; DX144, DX159, DX163). It must be the config's current version
   (`factory_config.yaml` → `universe_rules.current`); a recorded run refuses another

@@ -344,6 +344,23 @@ an ETF (`SIL`).
     `margin_to_equity` and `hypothetical`.
 - Screens of futures signals still run through `signals screen` with `asset_class: futures`.
 
+### When the screen fills (`fill`, G261)
+
+A quick screen reads a score at the close of t and trades at the t+1 open (D11), unless the spec says
+`fill: same_close`. That option is for a trade whose date is published long before (the first: hold broad equity
+funds over a scheduled FOMC decision day): measured from the next open it is another trade, missing the night
+before and adding the night after.
+
+- Label: the total return from the close of t to the close of t+h, less the bill rate.
+- No look-ahead: the signal function, the baselines, the no-trade band and the volatility regimes see market
+  data to t-1 (`SignalBundle.lag_market_data`). Only the published macro calendar is read at t. A function
+  cannot reach the close it trades at.
+- Refused without a `macro_calendar` input, for futures, for `before_open` releases (that window flag is built
+  for the next-open label) and for market inputs other than `etf_bars` and DTB3. A condition test refuses a
+  base signal with this fill, and the research pack's native replay (next-open fills) is left out.
+- `fill: same_close` enters the spec hash; the default does not, so no recorded hash moves.
+- Costs, band, gates and thresholds are the rule set's, unchanged. No cheaper auction cost is assumed.
+
 ## 4. Point-in-time discipline and the research facade
 
 Reviews and signal bundles read data only through the research facade
