@@ -251,7 +251,29 @@ def test_a_band_that_cannot_be_made_leaves_the_page(app, monkeypatch):
 
     monkeypatch.setattr(layer, "dressed", boom)
     _, page = get(app, "/reports/" + quoted("一页老名字.html"))
-    assert page == made()
+    assert page == made().replace("</head>", layer._NO_UPLOAD + "</head>")
+
+
+def test_no_page_the_server_sends_shows_plotly_s_upload_button(app):
+    rule = '.modebar-btn[data-title^="Share chart"]{display:none!important}'
+    own = made(
+        '<rp-band data-kind="note"></rp-band>'
+    )  # a page that brings its own band
+    (app.reports / "自带色带_回测.html").write_text(own, encoding="utf-8")
+    (app.data / "research_browser").mkdir()
+    (app.data / "research_browser/index.html").write_text(made(), encoding="utf-8")
+    old = "/reports/" + quoted("一页老名字.html")
+    for path in (
+        old,
+        "/reports/" + quoted("自带色带_回测.html"),
+        "/repo/" + quoted(BACKTEST),
+        "/repo/" + quoted(BOOK),
+        "/research_browser/index.html",
+    ):
+        assert get(app, path)[1].count(rule) == 1, path
+    for path in (old, "/research_browser/index.html"):
+        assert rule not in get(app, path + "?raw=1")[1], path
+    assert layer.no_upload(b"<p>no head</p>").endswith(b"</style>")
 
 
 def test_the_live_pages_of_the_home_have_no_band(app):

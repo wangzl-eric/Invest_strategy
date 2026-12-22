@@ -134,7 +134,10 @@ class App:
             ):  # the file must be inside that folder, not only inside data/
                 if not rel or rel.endswith("/"):
                     rel += "index.html"
-                return self._file(self.data / top, rel)
+                status, kind, body = self._file(self.data / top, rel)
+                if kind.startswith("text/html") and "raw=1" not in urlsplit(raw).query:
+                    body = layer.no_upload(body)
+                return status, kind, body
         return self._none()
 
     @staticmethod
@@ -150,7 +153,8 @@ class App:
         return (200, _type(found.name), found.read_bytes()) if found else self._none()
 
     def _dressed(self, blob: bytes, rel: str, where: str, sha: str = "") -> bytes:
-        """A page with its band (G272). The file is not changed, and if the band cannot be made the page goes as it is."""
+        """A page with its band and without plotly's upload button (G272). The file is not changed; if the band cannot
+        be made, the page goes without one, and the button stays hidden."""
         try:
             try:
                 sha = sha or self.home.src.sha()
@@ -161,11 +165,11 @@ class App:
             if kind == reports.HOME_COPY:
                 return _TO_HOME
             doors = self._doors(rel, where, kind, by_hand, sha)
-            return layer.dressed(blob, rel, kind, doors, outputs.page_note(rel))
+            blob = layer.dressed(blob, rel, kind, doors, outputs.page_note(rel))
         # the band is never a reason to lose the page
         except Exception as exc:  # noqa: BLE001
             print(f"no band on {rel}: {exc!r}", file=sys.stderr)
-            return blob
+        return layer.no_upload(blob)
 
     def _doors(self, rel: str, where: str, kind: str, by_hand, sha: str) -> list:
         """The card's exploration and backtest pages other than this one, as (kind, its name, address)."""

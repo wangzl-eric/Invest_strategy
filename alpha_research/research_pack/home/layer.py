@@ -35,6 +35,9 @@ _BEFORE_BAND = re.compile(rb"(<body[^>]*>|classList\.add\('rp'\)</script>)$")
 # here: old pages have their own --ink and --soft, and one box turned dark when this layer set --soft for itself. The phone
 # rules are in place before the page draws its charts: a chart takes its phone form from window.innerWidth when it is drawn,
 # and one thing wider than the screen makes that number large.
+_NO_UPLOAD = (
+    '<style>.modebar-btn[data-title^="Share chart"]{display:none!important}</style>'
+)
 _STYLE = """
 html.rp{color-scheme:light;-webkit-text-size-adjust:100%}
 html.rp body{font-family:%FONT%;color:%INK%;-webkit-font-smoothing:antialiased}
@@ -77,6 +80,17 @@ function fit(){var W=document.documentElement.clientWidth+1;
 addEventListener('load',function(){fit();var m=window.MathJax;
  if(m&&m.startup&&m.startup.promise)m.startup.promise.then(fit)});
 addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,200)})})()"""
+
+
+def no_upload(blob: bytes) -> bytes:
+    """``blob`` without plotly's "Share chart..." button: one rule at the end of its head, or of the page if it has none.
+
+    plotly 4 puts that button on every chart; it uploads the chart, data and all, to Plotly Cloud, and some saved pages
+    hold licensed prices that may not leave this machine.
+    """
+    at = _find(blob, b"</head>")
+    at = at if at >= 0 else len(blob)
+    return _spliced(blob, [(at, at, _NO_UPLOAD)])
 
 
 def about(rel: str) -> Tuple[str, str, str]:

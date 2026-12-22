@@ -599,7 +599,10 @@ def app(home, tmp_path):
 
 def test_the_old_browser_pages_keep_their_addresses(app):
     for path in ("/research_browser/index.html", "/research_browser/"):
-        assert app.get(path)[::2] == (200, b"old overview")
+        assert app.get(path)[2].startswith(
+            b"old overview<style>.modebar-btn"
+        )  # the upload button rule (G272)
+        assert app.get(path + "?raw=1")[2] == b"old overview"
     assert b"\xe7\xa0\x94\xe7\xa9\xb6\xe4\xb8\xbb\xe9\xa1\xb5" in app.get("/")[2]
     assert set(json.loads(app.get("/home/state")[2])) == {"at", "html"}
     assert app.get("/topic/IDEA-205")[0] == app.get("/topic/IDEA-205/family")[0] == 200
@@ -608,7 +611,7 @@ def test_the_old_browser_pages_keep_their_addresses(app):
     assert b"<p>page 205</p>" in app.get(page_205)[2]
     assert app.get(page_205 + "?raw=1")[2] == b"<p>page 205</p>"
     daily = "/reports/%E6%97%A5%E6%8A%A5.html"
-    assert app.get(daily)[2].endswith(b"daily")
+    assert b"daily<style>.modebar-btn" in app.get(daily)[2]
     assert app.get(daily + "?raw=1")[2] == b"daily"
     assert app.links().reports == ["日报.html"]
 
