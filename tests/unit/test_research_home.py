@@ -24,6 +24,7 @@ from alpha_research.research_pack.home import (
     effort,
     page,
     pipeline,
+    reports,
     server,
     state,
     threads,
@@ -1475,6 +1476,53 @@ def test_a_run_in_the_pool_wins_then_a_review_then_a_pass():
         curves.choose(runs, [], "IDEA-2")["run"] == "s@3"
     )  # a screen before a late row, a pass before a fail
     assert curves.choose(runs, [], "IDEA-3") is None
+
+
+def test_the_cover_draws_the_run_the_cards_report_is_about():
+    """G233: IDEA-047's comparator, recorded right after the card's own gate, stood on its cover."""
+    at = datetime(2026, 12, 1, tzinfo=SGT)
+
+    def row(i, run, verdict="FAIL", minutes=0):
+        return {
+            "table": "signal_ledger",
+            "id": i,
+            "run": run,
+            "verdict": verdict,
+            "ideas": ["IDEA-1"],
+            "at": at + timedelta(minutes=minutes),
+        }
+
+    runs = [row(1, "own@a"), row(2, "comparator@b", minutes=5)]
+    last = "comparator@b"
+    assert curves.choose(runs, [], "IDEA-1")["run"] == last  # no page says which
+    assert curves.choose(runs, [], "IDEA-1", "own")["run"] == "own@a"
+    passed = runs + [row(3, "variant@c", "PASS")]
+    assert curves.choose(passed, [], "IDEA-1", "own")["run"] == "variant@c"
+    assert curves.choose(runs, [{"run": last}], "IDEA-1", "own")["run"] == last
+
+
+def test_the_cover_is_told_which_folder_holds_the_cards_report(
+    gallery_home, monkeypatch
+):
+    folder = "alpha_research/research/signals/sig_209"
+
+    def backtest(where, root):
+        page = reports.Page(f"{root}/x.html", where, 0, root)
+        return reports.Reports(backtest=reports.Pick(page))
+
+    picks = {
+        "IDEA-209": backtest("repo", folder),
+        "IDEA-208": backtest(
+            "reports", ""
+        ),  # a copy in the owner's folder names no run
+        "IDEA-205": reports.Reports(),
+    }
+    seen, real = [], curves.covers
+    monkeypatch.setattr(gallery_home, "_picks", lambda *a: picks)
+    monkeypatch.setattr(curves, "covers", lambda *a: seen.append(a[-1]) or real(*a))
+    v = gallery_home.view(NOW)
+    assert seen == [{"IDEA-209": "sig_209"}]
+    assert v.covers["IDEA-209"].run == "sig_209@h3"
 
 
 def test_every_class_is_prefixed_so_the_page_can_be_mounted(app):

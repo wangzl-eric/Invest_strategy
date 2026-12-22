@@ -10,6 +10,8 @@ new spec, no counted look, no card edited. Lead's plan: `~/.claude/research-lead
    60/40 to the gated book's volatility (`k` 0.46) but left the other 54% of the money without the bill rate the
    recorded test pays on it. It showed a lead of 22 log points in 22.4 years; with the interest it is +1.9. Corrected
    with this study (`research_pack/home/curves.py`); the covers of IDEA-001, 036, 047 and 048 had the same error.
+   Two covers also drew another run than the card's report: IDEA-047's the comparator of its own gate, IDEA-001's a
+   later gate on the bond leg. Both now draw the reported run.
 2. **What is left of IDEA-086's lead is 2007-10 to 2009-03.** +17.7 in those 18 months, −15.7 in all other years together.
 3. **It does help in falls; it loses on the way back.** Across the nine SPY falls of 10% or more since 2003 the gated
    book was ahead on the way down in seven (+35.1 together) and behind between the low and the gate's return in eight
@@ -19,6 +21,10 @@ new spec, no counted look, no card edited. Lead's plan: `~/.claude/research-lead
 4. **No other recorded book is better today.** Ten other runs trail their plain alternative at the same volatility:
    IDEA-001 by 3.8 log points, the others by more than 20. The one idea worth a new spec is IDEA-075 narrowed to FOMC
    days: it was stopped by the pass-chance line that DX165 abolished. That is a counted trial and is not started here.
+5. **One fail far from the line also ends ahead: IDEA-047's VIX gate, +15.9.** March 2020 alone gave +10.3; its other
+   four months in cash cancel out (+0.1), the months in the market gave +5.5. The book reads the alarm at month-ends
+   only, and an alarm lasts six sessions on average (21 alarms, 121 sessions), so it was out after 5 of 209 month-ends
+   and the test hardly asked the card's question. The verdict stays, and the same years are not worth another run.
 
 ## Files
 
@@ -45,7 +51,8 @@ is `100 × [ln(1 + book) − ln(1 + matched)]`, summed over days, so periods add
 
 Which cards: every run under `data/signal_runs/` without a PASS and with t above 1.3 or one-sided p below 0.25, plus
 the four cards closed or parked on the pass-chance line (IDEA-075, 066, 061, 065), for which only numbers already
-printed on their cards or reports are used.
+printed on their cards or reports are used. The other fails are held to the same yardstick in `outside_the_list`,
+without IDEA-050 and IDEA-053, whose inputs are CME settles.
 
 ## Two things that could be tried (neither tested)
 

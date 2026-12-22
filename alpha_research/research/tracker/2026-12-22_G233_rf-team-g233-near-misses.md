@@ -13,13 +13,21 @@
   the research packs' tables used the recorded numbers and are unaffected. The rebuilt line gives the recorded CAGR,
   volatility and drawdown of all seven saved condition runs. The note under a screen card's grey line now says that
   it holds only the ETFs with a score that day.
+- **Second error on the covers, corrected here too (the lead's addition):** a card with several runs of one kind drew the
+  newest. IDEA-047's cover showed the realised-volatility comparator, recorded three seconds after the card's own VIX
+  gate; IDEA-001's showed a later gate on the bond leg, while its report is about the screen. After a PASS, the run
+  whose folder holds the card's backtest page now comes first (`curves.choose`); no other card's cover changes.
+- IDEA-047's VIX gate, far from the line (t 0.48) and so not on the list, ends 15.9 log points ahead: +10.3 from March
+  2020, +0.1 from its other four months in cash, +5.5 from the months in the market. The book reads the alarm at
+  month-ends only and an alarm lasts six sessions on average, so it left after 5 of 209 month-ends. Verdict unchanged.
 - Ten other recorded runs trail their plain alternative. Only an FOMC-only IDEA-075 spec looks worth a new counted
   trial; not started.
 - Small code change: `study.yaml` takes `reviews:` (cards looked at again without editing them), so each card's home
   page lists the study's page. Docs updated: `knowledge/studies/TEMPLATE.md`, `docs/guides/research_home_page.md`
   (`reviews:`, and what the grey line of a card is).
 - `models.yaml`: M-190's name said both legs of the 60/40 carry the gate; the recorded run gates SPY only and holds
-  IEF static. Name corrected (the lead's addition to the plan).
+  IEF static. Name corrected (the lead's addition to the plan). M-213 to M-216 are new: IDEA-047's VIX gate, IDEA-001's
+  screen and their comparisons.
 - Files: `alpha_research/research/lineage/models.yaml`, `knowledge/studies/2026-12-22_near-miss-review/`, `knowledge/shared/study_registry.py`,
-  `alpha_research/research_pack/home/{reports,curves}.py`, `tests/unit/{test_card_reports,test_research_home}.py`
+  `alpha_research/research_pack/home/{reports,curves,state}.py`, `tests/unit/{test_card_reports,test_research_home}.py`
 - Status: COMPLETE

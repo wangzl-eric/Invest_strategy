@@ -58,6 +58,10 @@ CARDS = {
     "oil_shock_idea054": ("IDEA-054", "signal", "油价冲击传到股市慢", "p"),
 }
 T_LINE, P_LINE = 1.3, 0.25
+#: A recorded fail far from the line, so not on the list, that still ends ahead of its plain alternative.
+AHEAD = "cond_vix_term_gate_equity_rp"
+#: Runs on CME settles: no new number of theirs is written down until the licence terms are on file.
+CME = ("commodity_carry_xs_idea053", "policy_path_zq_idea050")
 
 
 def stages(run: str) -> Path:
@@ -360,6 +364,72 @@ def gate_detail(spy: pd.Series) -> dict:
     }
 
 
+def outside_the_list(runs: list[dict], spy: pd.Series) -> dict:
+    """The other recorded fails on the same yardstick; the one that ends ahead, split by the months it was in cash.
+
+    A condition test multiplies the gate into the weights on the rebalance rows only (``signals/condition.py``), here
+    the month-ends, so the book is out from one month-end to the next whatever the alarm does in between.
+    """
+    lead = {}
+    for r in runs:
+        run = r["run"]
+        if r["verdict"] == "PASS" or run in CARDS or run in CME:
+            continue
+        book, alt, rf = recorded(
+            run, "condition" if run.startswith("cond_") else "signal"
+        )
+        lead[run] = float(advantage(book, same_vol(book, alt, rf)[1]).sum())
+    ranked = sorted(lead, key=lead.get, reverse=True)
+    assert ranked[0] == AHEAD, lead
+    s = stages(AHEAD)
+    book, alt, rf = recorded(AHEAD, "condition")
+    k, matched = same_vol(book, alt, rf)
+    adv = advantage(book, matched)
+    risky = {}
+    for name in ("gated", "ungated"):
+        w = pd.read_parquet(s / f"03_scores/weights_{name}.parquet")
+        w.index = pd.to_datetime(w.index)
+        risky[name] = w.drop(columns=["SGOV", "BIL"]).sum(axis=1)
+    rows = risky["ungated"].index[risky["ungated"] > 1e-9]
+    rows = rows[rows >= book.index[0] - pd.Timedelta(days=5)]
+    ends = list(rows[1:]) + [book.index[-1]]
+    out = {
+        str(book.index[book.index > day][0].to_period("M")): float(
+            adv[(adv.index > day) & (adv.index <= end)].sum()
+        )
+        for day, end in zip(rows, ends)
+        if risky["gated"][day] < 1e-9
+    }
+    gate = pd.read_parquet(s / "02_features/gate.parquet").iloc[:, 0]
+    gate.index = pd.to_datetime(gate.index)
+    off = gate.reindex(book.index).ffill() < 0.5
+    best = max(out, key=out.get)
+    p = evaluation(AHEAD)["primary"]
+    return {
+        "run": AHEAD,
+        "card": "IDEA-047",
+        "start": str(book.index[0].date()),
+        "end": str(book.index[-1].date()),
+        "t": p["tstat"],
+        "p_one_sided": p["p_one_sided"],
+        "k": k,
+        "adv": float(adv.sum()),
+        "book": stats(book, rf, spy),
+        "alt": stats(matched, rf, spy),
+        "month_ends": len(rows),
+        "out": out,
+        "n_out": len(out),
+        "best_month": best,
+        "best_adv": out[best],
+        "other_out": sum(out.values()) - out[best],
+        "months_in": float(adv.sum()) - sum(out.values()),
+        "alarm_days": int(off.sum()),
+        "alarms": int((off & ~off.shift(1, fill_value=False)).sum()),
+        "n_rest": len(lead),
+        "next_lead": lead[ranked[1]],
+    }
+
+
 def series(run: str) -> dict:
     """Daily series for the charts and the notebook: the book and its matched alternative."""
     kind = CARDS[run][1]
@@ -401,6 +471,7 @@ def compute() -> dict:
         "p_line": P_LINE,
         "runs": {run: one(run, spy, split) for run in CARDS},
         "gate": gate_detail(spy),
+        "outside": outside_the_list(runs, spy),
         # numbers quoted from recorded documents, not computed here
         "quoted": {
             "reads_086": {
@@ -459,6 +530,7 @@ if __name__ == "__main__":
             f"up {r['years_up']}/{r['n_years']}"
         )
         print("     ", {p["key"]: round(p["adv"], 1) for p in r["periods"]})
+    print("outside the list", out["outside"])
     g = out["gate"]
     print(
         "086 by year",

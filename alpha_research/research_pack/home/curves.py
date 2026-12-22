@@ -1,8 +1,9 @@
 """The return curve on each strategy card, read from the saved recorded run (G213).
 
 Nothing is computed again. A card's cover comes from one recorded run, in this order: the pool's latest run for the
-card, a formal review that names the card, a screen or condition test that passed, the latest screen or condition test,
-then a run entered late (G200). The curve is the saved daily return series of that run:
+card, a formal review that names the card, a screen or condition test that passed, the one whose folder holds the card's
+backtest page (so that cover and report show the same run, G233), the latest one, then a run entered late (G200). The
+curve is the saved daily return series of that run:
 
 ========== ============================================== =============================================================
 run        the curve                                      the line it has to beat (thin, grey)
@@ -344,8 +345,14 @@ def _log_line(text: str, at) -> Optional[dict]:
 ORDER = {"review": 0, "screen": 2, "condition": 2, "late": 3}
 
 
-def choose(runs: Sequence[Dict], pool: Sequence[Dict], card: str) -> Optional[Dict]:
-    """The run a card's cover is drawn from, or None when the card has no recorded run."""
+def choose(
+    runs: Sequence[Dict], pool: Sequence[Dict], card: str, own: str = ""
+) -> Optional[Dict]:
+    """The run a card's cover is drawn from, or None when the card has no recorded run.
+
+    ``own`` is the spec folder that holds the card's backtest page. Among runs of one kind and verdict it comes first:
+    IDEA-047's comparator was recorded right after the card's own gate and, being the newest, stood on its cover (G233).
+    """
     mine = [r for r in runs if card in r["ideas"]]
     if not mine:
         return None
@@ -360,6 +367,7 @@ def choose(runs: Sequence[Dict], pool: Sequence[Dict], card: str) -> Optional[Di
             0 if r["run"] in pooled else 1,
             ORDER[kind],
             0 if r["verdict"] == "PASS" else 1,
+            0 if own and r["run"].split("@")[0] == own else 1,
             -r["at"].timestamp(),
             -r["id"],
         )
@@ -376,13 +384,15 @@ def covers(
     models: Dict[str, str],
     curve_files: Optional[Dict[str, str]] = None,
     blob: Optional[Callable[[str], bytes]] = None,
+    own: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Cover]:
     """card -> its cover, for every card that has a recorded run. ``models`` maps a registry ``run`` to its id;
-    ``curve_files`` maps a late run to the committed daily series its registry entry names (G237).
+    ``curve_files`` maps a late run to the committed daily series its registry entry names (G237); ``own`` maps a card
+    to the spec folder that holds its backtest page.
     """
     out: Dict[str, Cover] = {}
     for card in cards:
-        run = choose(runs, pool, card)
+        run = choose(runs, pool, card, (own or {}).get(card, ""))
         if run is None:
             continue
         if run["table"] == "signal_ledger":

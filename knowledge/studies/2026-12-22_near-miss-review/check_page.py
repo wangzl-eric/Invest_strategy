@@ -99,6 +99,7 @@ def recount() -> list[str]:
         dd = 100 * (dd / np.maximum(np.maximum.accumulate(dd), 1.0) - 1).min()
         if abs(dd - r["book"]["maxdd"]) > 1e-6:
             bad.append(f"{run}: max drawdown")
+    bad += recount_outside()
     g = J["gate"]
     total = J["runs"]["cond_trend_gate_6040_equity_leg"]["adv"]
     if abs(g["fixed_total"] + g["timed_total"] - total) > 1e-6:
@@ -113,6 +114,43 @@ def recount() -> list[str]:
         v = J["quoted"]["reads_086"][key]
         if f"{v:.2f}" not in reads.replace("−", "-"):
             bad.append(f"quoted {key} {v} not found in reads.md")
+    return bad
+
+
+def recount_outside() -> list[str]:
+    """IDEA-047's gate again: ratios of wealth, and calendar months for the months in cash."""
+    o, bad = J["outside"], []
+    d = Path(glob.glob(str(ROOT / "data/signal_runs" / o["run"] / "*" / "stages"))[0])
+    x = pd.read_parquet(d / "05_portfolio/returns_gated.parquet")["value"]
+    y = pd.read_parquet(d / "05_portfolio/returns_ungated.parquet")["value"]
+    x.index = y.index = pd.to_datetime(x.index)
+    bills = pd.read_parquet(d / "01_data/fred.value.parquet")["DTB3"]
+    bills = bills.reindex(bills.index.union(x.index)).ffill().reindex(x.index)
+    k = x.std() / y.std()
+    m = k * y + (1 - k) * (bills / 25200).fillna(0.0)
+    ratio = (1 + x) / (1 + m)
+    if abs(100 * np.log(ratio.prod()) - o["adv"]) > 1e-6:
+        bad.append("047: advantage")
+    by_month = 100 * np.log(ratio.groupby(x.index.strftime("%Y-%m")).prod())
+    for month, seen in o["out"].items():
+        if abs(by_month[month] - seen) > 1e-6:
+            bad.append(f"047: {month}")
+    if by_month.idxmax() != o["best_month"]:
+        bad.append("047: the best month of all")
+    g123 = HERE.parents[2] / (
+        "alpha_research/research/conditions/cond_vix_term_gate_equity_rp/reads/reads_g123.md"
+    )
+    text = g123.read_text()
+    for words in (
+        f"{o['month_ends']} month-end rebalances",
+        f"in cash (of {o['month_ends']}) | {o['n_out']} |",
+        f"above 1.10 | {o['alarm_days']} |",
+    ):
+        if words not in text:
+            bad.append(f"047: G123 does not say '{words}'")
+    memo = HERE.parents[2] / "alpha_research/research/themes/stress-gate/close_memo.md"
+    if "The other 33 alarms of 2008 to 2021 lost 0.32% each" not in memo.read_text():
+        bad.append("089: the 33 other alarms")
     return bad
 
 

@@ -5,7 +5,7 @@ question: "If IDEA-086 and the other borderline fails came in today, would today
 status: complete
 data_cutoff: 2025-09-30
 inputs:
-  - name: "saved results of eleven recorded runs under data/signal_runs/ (daily ETF bars through their own research clocks)"
+  - name: "saved results of 25 recorded runs under data/signal_runs/ (eleven on the list, fourteen other fails; daily ETF bars through their own research clocks)"
     dataset: yfinance/bars/etf_us/1d
     series: all
     read_from: 1993-01-29
@@ -21,6 +21,6 @@ inputs:
     note: "the rate each recorded run saved, publication-lag shifted"
 report: README.md
 ideas: []
-reviews: [IDEA-086, IDEA-037, IDEA-016, IDEA-074, IDEA-006, IDEA-001, IDEA-052, IDEA-056, IDEA-054, IDEA-075, IDEA-066, IDEA-061, IDEA-065]
-verdict: "Descriptive, no verdict changes: the home page drew IDEA-086's comparison line too low (22 log points of lead, 1.9 in truth); what is left is 2007-10 to 2009-03 alone; only an FOMC-only IDEA-075 spec is worth a new trial."
+reviews: [IDEA-086, IDEA-037, IDEA-016, IDEA-074, IDEA-006, IDEA-001, IDEA-047, IDEA-052, IDEA-056, IDEA-054, IDEA-075, IDEA-066, IDEA-061, IDEA-065]
+verdict: "Descriptive, no verdict changes: the home page drew IDEA-086's comparison line too low (22 log points of lead, 1.9 in truth); what is left is 2007-10 to 2009-03 alone; IDEA-047's VIX gate leads through March 2020; only an FOMC-only IDEA-075 spec is worth a new trial."
 next_step: "the research lead decides on card statuses and on an FOMC-only spec for IDEA-075"

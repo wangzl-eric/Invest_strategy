@@ -17,3 +17,11 @@ findings:
     when: during_stress
     evidence: one_or_two_cases
     use: none
+  - zh: "VIX 曲线倒挂时股票清仓（IDEA-047）领先 15.9 个对数点，大头是 2020 年 3 月一个月（+10.3）；警报平均六天就过去，账只在月末看一次，209 个月末里只离场 5 次。"
+    where: "复核页 第 4 节末尾"
+    product: [equity]
+    driver: [volatility]
+    who_pays: "恐慌时被迫减仓、急着买保护的人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: none

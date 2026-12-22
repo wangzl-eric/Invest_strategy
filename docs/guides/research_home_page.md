@@ -258,7 +258,10 @@ again, and a card with no recorded run gets no curve.
 
 - **Which run.** `curves.choose` picks, among the runs that name the card in `signal_ledger` (screens and condition
   tests, never looks or clock re-runs) and `experiment_ledger`: the run in the strategy pool first, then a formal
-  review, then a screen or condition test, then a row recorded late; within that a PASS first, then the newest.
+  review, then a screen or condition test, then a row recorded late; within that a PASS first, then the run whose
+  folder holds the card's backtest page, so that the cover and the report show the same run, then the newest. Until
+  2026-12-22 (G233) the newest came right after a PASS: IDEA-047's cover showed the comparator of its own gate, and
+  IDEA-001's a later gate that its report is not about.
 - **What is drawn.** The growth of 1, month-end points, on one log scale shared by every card, with a dashed line at 1:
   - a screen draws the signal book after costs (`stages/05_portfolio/portfolio_signal.parquet`, `net`) against the
     ETFs that have a score that day, held equally (`portfolio_equal_weight.parquet`). For a signal that scores on few
@@ -286,7 +289,8 @@ again, and a card with no recorded run gets no curve.
   each. In the live page, a search box and filters for status, family and order run in the page. The static copy
   has no script.
 - **Model ids.** Every curve on the page is a model in the lineage registry (G146). The covers' screens and condition
-  tests were entered by G213 as M-150 to M-191, each with its `run`, and its comparison as `run: <run>#对照`
+  tests were entered by G213 as M-150 to M-191, two more by G233 (M-213 to M-216), each with its `run`, and its
+  comparison as `run: <run>#对照`
   (`docs/plans/2026-12-21_g213_home_redesign/register_cover_models.py`). A curve without an id is not drawn on the
   topic page, and the page says so.
 
