@@ -2,8 +2,8 @@
 """Currency carry, the exploration of G244 in cells (2026-12-22).
 
 ``python -m knowledge.shared.eda notebook knowledge/studies/2026-12-22_exploration_currency-carry`` builds ``eda.ipynb``
-from these cells and runs them. Description only: no counted look, no return sorted by the gap beyond the two places the
-plan names. The calculations are imported from ``currency_carry.py``, so the notebook and the page cannot drift apart.
+from these cells and runs them. Description only: no screen and no trial; no return sorted by the gap beyond the two places the
+plan names. The per-currency split counts as one look used (the card says why). The calculations are imported from ``currency_carry.py``, so the notebook and the page cannot drift apart.
 What is computed from CME settles is not saved into the committed notebook: the saved output says so, and the numbers
 appear when the cell is run on the owner's Mac.
 """

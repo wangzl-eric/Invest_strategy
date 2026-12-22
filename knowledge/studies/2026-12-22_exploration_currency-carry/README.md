@@ -1,8 +1,8 @@
 # Exploration (G244): currency carry
 
 2026-12-22, researcher session rf-team-g160-bond-state, on the research lead's plan. Card
-[IDEA-067](../../reports/IDEAS.md#idea-067), narrowed to currencies. Description only: no counted look, no screen, no trial,
-no verdict. Eight CME currency futures against the dollar, 2010-06-07 to 2025-09-30.
+[IDEA-067](../../reports/IDEAS.md#idea-067), narrowed to currencies. Description only: no screen, no trial, no verdict; the
+per-currency split counts as one look used (below). Eight CME currency futures against the dollar, 2010-06-07 to 2025-09-30.
 
 Plan (committed before any data): [exploration_plan.md](exploration_plan.md). Calculations: `currency_carry.py`. Page
 builder `build_page.py`; page checker `check_page.py`; notebook `eda.ipynb`, with parameters to change (built from
@@ -29,7 +29,9 @@ Against, and to be remembered:
 - The order of the eight currencies by their gap hardly changes, so a book on it is close to a fixed position: a test
   mostly reads how a few currencies did in these years.
 - For at least one high-gap currency the fall in the exchange rate took back about all the gap received before 2022
-  (chart 7). This split was seen; no return was sorted by the gap.
+  (chart 7). This split was seen. The three high and the three low currencies hardly change, so added up over the standing
+  three against three it shows what the trade has made since 2010: that is one look already used, and the years 2022 to
+  2025 are no longer unseen for this card. No other return was sorted by the gap.
 - The rank is partly close to 12-month momentum (chart 8).
 - The OECD rates have no series here for the peso and the New Zealand dollar.
 

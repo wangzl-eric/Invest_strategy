@@ -386,6 +386,11 @@ folder, marked 「只在这台电脑上」 (a page with exchange numbers is neve
 The study of such a page names it in its `findings.yaml` (`page: <file name>`), so its findings open the page; it also keeps a
 short `README.md` with what may be public (`report: README.md` in `study.yaml`).
 
+**A card's page kept on this computer (G244, 2026-12-22).** `card_reports.yaml` may name such a page by its file name when a
+study of the card names the same file in its `findings.yaml` (`page:`); the card then opens it from the owner's reports
+folder, marked 「只在这台电脑上」, and lists the committed page as related. Where the file is not in the folder, the card shows
+the committed page.
+
 ## Files to keep up
 
 | when | do |

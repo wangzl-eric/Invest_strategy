@@ -49,6 +49,8 @@ REPO_PAGES = re.compile(
     r"^(knowledge/studies|docs/data/history|docs/plans|alpha_research/research)/[^\\\r\n]+\.(html|png|svg|js|css|json)"
 )
 OVERRIDES = "alpha_research/research/card_reports.yaml"
+#: a study's findings file: its ``page:`` may name a page kept only in the owner's reports folder (G244)
+_FINDINGS = re.compile(r"^knowledge/studies/[^/]+/findings\.yaml$")
 #: old page path -> new page path (DX177), so that old links keep opening
 RENAMES = "alpha_research/research/report_names.yaml"
 EXPLORATION, BACKTEST = "exploration", "backtest"
@@ -254,6 +256,18 @@ def own_folders(
     return mine, specs, listed
 
 
+def mac_pages(card: str, files: Mapping[str, str]) -> Set[str]:
+    """The pages a study of ``card`` names in its ``findings.yaml`` (``page:``). Such a page may exist only in the
+    owner's reports folder (a page with exchange numbers is never committed), so a choice in ``card_reports.yaml``
+    may name it although the check sees no such file."""
+    mine, _, listed = own_folders(card, files)
+    named = (
+        _yaml(files.get(f"{folder}/findings.yaml", "")).get("page")
+        for folder in (*mine, *listed)
+    )
+    return {str(n) for n in named if n}
+
+
 def candidates(
     card: str,
     paths: Sequence[str],
@@ -399,7 +413,8 @@ def problems(
     """Why the two-pages rule fails (G246); [] when it holds.
 
     A concluded EDA needs an exploration page and a recorded test a backtest page. Two pages of one kind under one card
-    need a choice in ``card_reports.yaml``, and a choice must name a page of that kind. A page in a card's own study or
+    need a choice in ``card_reports.yaml``, and a choice must name a page of that kind: a committed one, or one kept on
+    the owner's computer that a study of the card names (:func:`mac_pages`). A page in a card's own study or
     spec folder is named ``日期_IDEA-编号_短名_类型.html``. A card needs a Chinese line in ``cards_zh.yaml``
     (``zh_cards``, when given).
     """
@@ -410,8 +425,9 @@ def problems(
     bad: List[str] = []
     named: Set[str] = set()
     for card in sorted({*cards, *need, *choices}):
-        pages = candidates(card, paths, files, names)
         choice, why = choices.get(card, {}), need.get(card, {})
+        kept = (mac_pages(card, files) & set(choice.values())) if choice else set()
+        pages = candidates(card, paths, files, [*names, *sorted(kept - set(names))])
         for kind in (EXPLORATION, BACKTEST):
             got = pick(card, pages, choice.get(kind), kind)
             if kind in choice and not (got and got.declared):
@@ -481,6 +497,7 @@ def working_tree(root: Path) -> Tuple[List[str], Dict[str, str]]:
         OVERRIDES,
         RENAMES,
         *[p for p in paths if p.endswith("/cards_zh.yaml")],
+        *[p for p in paths if _FINDINGS.match(p)],
     ]
     files = {
         p: (root / p).read_text(encoding="utf-8", errors="replace")

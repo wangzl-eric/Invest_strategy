@@ -41,13 +41,21 @@ NAMES = {
 OECD = {"6A": "AU", "6B": "GB", "6C": "CA", "6E": "DE", "6J": "JP", "6S": "CH"}
 PAY_LINE = 0.02  # link (a): at least this gap a year ...
 PAY_SHARE = 0.5  # ... in at least this share of the month-ends to TRAIN_END
+STALE = 5  # sessions a month-end may look back for a currency's last settle
 
 
 @lru_cache(maxsize=None)
 def gaps() -> pd.DataFrame:
-    """Daily ``carry`` of each root: positive when the currency's rate is above the dollar's."""
-    out = {r: futures_curve(r, START, END)["carry"] for r in ROOTS}
-    return pd.DataFrame(out).sort_index().loc[START:END]
+    """Daily ``carry`` of each root by session: positive when the currency's rate is above the dollar's."""
+    out = {}
+    for r in ROOTS:
+        # futures_curve is keyed by the day a settle can be known (a Friday's carries the Sunday's date); this page
+        # describes sessions, so key by reference_date (the few sessions that stand twice keep their last row)
+        x = futures_curve(r, START, END).set_index("reference_date")["carry"]
+        out[r] = x[~x.index.duplicated(keep="last")]
+    g = pd.DataFrame(out).sort_index().loc[START:END]
+    g.index.name = "date"
+    return g
 
 
 @lru_cache(maxsize=None)
@@ -81,8 +89,22 @@ def month_ends(index: pd.DatetimeIndex) -> pd.DatetimeIndex:
 
 
 def month_end_gaps() -> pd.DataFrame:
+    """The gap at each month's last session; a currency with no settle that day keeps its last one, at most
+    STALE sessions back (``filled_month_ends`` lists them)."""
     g = gaps()
-    return g.loc[month_ends(g.index)]
+    return g.ffill(limit=STALE).loc[month_ends(g.index)]
+
+
+def filled_month_ends() -> list:
+    g = gaps()
+    days = month_ends(g.index)
+    used = month_end_gaps().notna() & g.loc[days].isna()
+    return [
+        {"date": str(d.date()), "root": r}
+        for d in days
+        for r in ROOTS
+        if used.loc[d, r]
+    ]
 
 
 def link_a() -> dict:
@@ -226,7 +248,7 @@ def link_b() -> dict:
     """Weekly rank correlation across currencies between the gap and each holder's net position, same Tuesday."""
     pos = cot()
     g = gaps()
-    weeks = []
+    weeks, no_peso = [], []
     for day, x in pos.groupby("date"):
         row = g.loc[:day].iloc[-1]
         x = x.set_index("root")
@@ -238,6 +260,12 @@ def link_b() -> dict:
         for key in HOLDERS:
             rec[key] = x.gap.rank().corr(x[key].rank())
         weeks.append(rec)
+        y = x.drop(
+            index="6M", errors="ignore"
+        )  # the peso alone can carry a sign: the same weeks without it
+        no_peso.append(
+            {"date": day, **{k: y.gap.rank().corr(y[k].rank()) for k in HOLDERS}}
+        )
     w = pd.DataFrame(weeks).set_index("date")
     w.to_csv(DATA / "cot_rank_corr.csv")
     pos.assign(gap=[g.loc[:d].iloc[-1][r] for d, r in zip(pos.date, pos.root)]).to_csv(
@@ -259,6 +287,7 @@ def link_b() -> dict:
         "first": str(w.index.min().date()),
         "last": str(w.index.max().date()),
         "all": part(w),
+        "without_peso": part(pd.DataFrame(no_peso).set_index("date")),
         "train": part(w.loc[:TRAIN_END]),
         "later": part(w[w.index > TRAIN_END]),
         "by_year": {
@@ -407,6 +436,10 @@ def squeezes() -> dict:
         level = (1 + x.fillna(0.0)).cumprod() * 100
         frames.append(level.assign(window=key))
         out[key] = {
+            "first": str(x.index[0].date()),
+            "last": str(x.index[-1].date()),
+        }
+        out[key] |= {
             c: {
                 "end": float(level[c].iloc[-1] - 100),
                 "low": float(level[c].min() - 100),
@@ -503,6 +536,7 @@ def macro() -> dict:
         "phases": phases,
         "median_gap_outside": float(flat.gap.median()),
         "corr_gap_dgs2": float(month.gap.corr(month.DGS2)),
+        "corr_gap_dgs2_changes": float(month.gap.diff().corr(month.DGS2.diff())),
         "corr_gap_inflation": float(month.gap.corr(month.inflation)),
         "recession_median_gap": float(month.loc["2020-02":"2020-04"].gap.median()),
     }
@@ -513,9 +547,8 @@ def run(stage: str) -> dict:
     path = DATA / "results.json"
     res = json.loads(path.read_text()) if path.exists() else {}
     month_end_gaps().to_csv(DATA / "gap_month_end.csv")
-    res["missing_month_ends"] = {
-        r: int(month_end_gaps()[r].isna().sum()) for r in ROOTS
-    }
+    res.pop("missing_month_ends", None)
+    res["filled_month_ends"] = filled_month_ends()
     res["link_a"] = link_a()
     res["rates_check"] = check_rates()
     if stage == "all":

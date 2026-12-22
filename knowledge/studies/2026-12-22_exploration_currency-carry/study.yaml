@@ -34,5 +34,5 @@ inputs:
     check: signed-off
 report: README.md
 ideas: [IDEA-067]
-verdict: "Descriptive, no look and no trial: the three links of the currency-carry story hold (a gap to earn, traders visible on both sides, a loss that comes with share losses); the order of the eight currencies hardly changes, so a test would read few independent things."
+verdict: "Descriptive, no screen and no trial (the per-currency split counts as one look used): the three links of the currency-carry story hold (a gap to earn, traders visible on both sides, a loss that comes with share losses); the order of the eight currencies hardly changes, so a test would read few independent things."
 next_step: "the research lead asks the owner whether to spend counted looks on the three tests written on the IDEA-067 card"

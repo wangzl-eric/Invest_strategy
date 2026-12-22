@@ -435,6 +435,16 @@ class Links:
         got = got.get(kind) if got else None
         return self.page(got.versions.get("zh") or got.page) if got else ""
 
+    def report_link(self, row: pipeline.Row, kind: str, title: str) -> str:
+        """The titled link to that page, '' when there is none; a page kept only on this computer says so beside it."""
+        href = self.report(row, kind)
+        if not href:
+            return ""
+        got = self.picks[row.id].get(kind)
+        note = _kept_here(got.versions.get("zh") or got.page)
+        link = a(href, title)
+        return f'<span>{link}<span class="mute">{note}</span></span>' if note else link
+
 
 def _no_page(row: pipeline.Row, got: Optional["reports_mod.Reports"], kind: str) -> str:
     """The words that stand where a card has no page of one kind."""
@@ -458,6 +468,14 @@ def _page_label(card: str, p: "reports_mod.Page") -> str:
     return f"{folder} / {p.name}" if folder else p.name
 
 
+#: beside a link to a page from the owner's reports folder: it opens on this computer and nowhere else (G244)
+KEPT_HERE = "只在这台电脑上"
+
+
+def _kept_here(p: "reports_mod.Page") -> str:
+    return f"（{KEPT_HERE}）" if p.where == "reports" else ""
+
+
 def _report_block(row: pipeline.Row, links: Links) -> str:
     """The card's two pages (DX178): the exploration report and the backtest report, each with a 中文 / English switch only
     when both versions of that page exist; then the card's other pages and the research browser's page of the test.
@@ -477,6 +495,8 @@ def _report_block(row: pipeline.Row, links: Links) -> str:
         if pk.page.card and pk.page.card != row.id:
             where = f"与 {pk.page.card} 共用"
         day = f"，{pk.page.day}" if pk.page.day else ""
+        if page.where == "reports":
+            day += f"，{KEPT_HERE}"
         out.append(
             f"<p><b>{a(links.page(page), title)}</b><br><span class='mute small'>{esc(where)}{day}</span></p>"
         )
@@ -486,7 +506,7 @@ def _report_block(row: pipeline.Row, links: Links) -> str:
             )
     if got and got.related:
         items = "".join(
-            f"<li>{a(links.page(p), _page_label(row.id, p))}</li>"
+            f"<li>{a(links.page(p), _page_label(row.id, p))}{_kept_here(p)}</li>"
             for p in got.related[:8]
         )
         more = (
@@ -863,9 +883,13 @@ def _card_rows(
     ]
     for r in rows:
         both = "<br>".join(
-            a(links.report(r, k), title)
-            for k, title in reports_mod.KIND_ZH.items()
-            if links.report(r, k)
+            filter(
+                None,
+                (
+                    links.report_link(r, k, title)
+                    for k, title in reports_mod.KIND_ZH.items()
+                ),
+            )
         )
         out.append(
             f"<tr><td>{a(links.topic(r.id), r.id)}<br>{esc(r.zh or r.slug)}</td>"
@@ -1857,9 +1881,8 @@ def _tile_reports(row: pipeline.Row, links: Links) -> str:
     if got is None or not (got.exploration or got.backtest):
         return ""
     parts = [
-        a(links.report(row, kind), title)
-        if links.report(row, kind)
-        else f'<span class="mute">{_no_page(row, got, kind)}</span>'
+        links.report_link(row, kind, title)
+        or f'<span class="mute">{_no_page(row, got, kind)}</span>'
         for kind, title in reports_mod.KIND_ZH.items()
     ]
     return f'<div class="rpts">{"".join(parts)}</div>'
