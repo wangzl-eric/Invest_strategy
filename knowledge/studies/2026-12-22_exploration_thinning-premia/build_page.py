@@ -917,7 +917,7 @@ def main() -> None:
     html = (
         '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{title}</title><style>{css}</style>{plotly_script()}</head><body><h1>{title}</h1>"
-        f"<p class='kind'>探索分析报告 · 研究员会话 spare-1，任务 G249 · 生成于 {J['made']} · 主管核对时改了结论框和第 1、2、4、5、7、9、10 节的文字，加了表 2b · 只留在本机（引用了读 CME 期货曲线的账本 053、050、079、080、082）。</p>"
+        f"<p class='kind'>探索分析报告 · 研究员会话 spare-1，任务 G249 · 生成于 {J['made']} · 主管核对时改了结论框和第 1 到 10 节里读错的句子，加了表 2b，改正了表 2 里国债一行的错位 · 只留在本机（引用了读 CME 期货曲线的账本 053、050、079、080、082）。</p>"
         + "\n".join(parts)
         + "</body></html>"
     )
