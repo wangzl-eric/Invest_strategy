@@ -125,9 +125,9 @@ test see anything: detection stays at 0.05 for the book and 0.13 for P7-1. The c
 
 ## 7. Predictive looks
 
-Predictive looks: 0
+Predictive looks: 1 (P7-1, run 2026-12-22, see the addendum below)
 
-None of the three declared looks was run. The decision was taken after `power_at_prior` was read
+As of 2026-12-07 none of the three declared looks was run. The decision was taken after `power_at_prior` was read
 (post hoc, 2026-12-07): at the prior effect P7-1 detects 0.13, the quarterly design 0.12, and even
 the high end of the prior range reaches only 0.35 and 0.17, below the theme's 0.20 line for the
 quarterly design and far below it at the prior for both. A look that cannot tell the prior from noise
@@ -147,6 +147,8 @@ label loses at most the overnight part of one session in five. (3) The measured 
 (2.19 bp) because early years carry wider modelled spreads. (4) IDEA-074's overlap was read as a
 market-wide flag (any bucket's window open), as the plan wrote it; it is open on 90% of sessions and
 says nothing; a bucket-by-bucket read belongs to the rates ETFs, outside this card's equity scope.
+
+*Addendum 2026-12-22 (G242, owner "按建议"; written after the paragraph above, which stands as it was).* The pass-chance line that kept the looks unrun is abolished (DX165), so P7-1 was run once, on the training period, as `eda_plan.md` §4 wrote it (plan addendum of the same date, committed before any return was read): slope -8.32e-05, $t$ = -1.00 (Newey-West lag 1 rows), one-sided $p$ = 0.841, BH-adjusted 0.918, 5539 dates, 77 ETFs; signal-ledger row 97, a counted look (not a trial). P7-2 and P7-3 stay unrun, so the card has used one of its three looks. The same plan's cost-aware book (`power_at_prior` (b)) is drawn on the card's page as 探索里的示意组合，不是回测报告 (an illustration inside the exploration, not the card's backtest report): net of G70 measured cost it earns -108.6 bp a year against the same ETFs held at the same average exposure (NW $t$ -1.87; gross -28.3 bp, $t$ -0.49). The recorded verdict is not changed by this note; the lead decides.
 
 ## 8. Conclusion
 

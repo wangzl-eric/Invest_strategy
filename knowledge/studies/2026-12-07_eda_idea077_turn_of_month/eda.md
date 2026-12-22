@@ -166,9 +166,9 @@ dates). Whole dates were shuffled with a planted gap, 200 draws each:
 
 ## 7. Predictive looks
 
-Predictive looks: 0
+Predictive looks: 1 (P7-1, run 2026-12-22, see the addendum below)
 
-None of the three declared looks was run. The plan fixed the rule before any data: the looks run
+As of 2026-12-07 none of the three declared looks was run. The plan fixed the rule before any data: the looks run
 only if `power_at_prior` shows P7-1 detecting the prior at least 0.20 of the time. It shows 0.185,
 and the second design the plan declares, the turn window alone (P7-3), shows 0.17. The trace rows
 the looks would rest on did not hold either:
@@ -195,6 +195,8 @@ records them.
 4. The third cost rule (measured cost with a 2 bp floor, rule set 3's cost, owner decision DX95 of
    17:00) was added after the first data run at the lead's request. The rerun reproduces every
    earlier number exactly (the cost rules do not touch the random draws) and adds that column.
+
+*Addendum 2026-12-22 (G242, owner "按建议"; written after the paragraph above, which stands as it was).* The pass-chance line that kept the looks unrun is abolished (DX165), so P7-1 was run once, on the training period, as `eda_plan.md` §4 wrote it (plan addendum of the same date, committed before any return was read): slope 0.000147, $t$ = 1.82 (Newey-West lag 1 rows), one-sided $p$ = 0.035, BH-adjusted 0.065, 5539 dates, 77 ETFs; signal-ledger row 98, a counted look (not a trial). P7-2 and P7-3 stay unrun, so the card has used one of its three looks. The same plan's cost-aware book (`power_at_prior` (b)) is drawn on the card's page as 探索里的示意组合，不是回测报告 (an illustration inside the exploration, not the card's backtest report): net of G70 measured cost it earns +47.5 bp a year against the same ETFs held at the same average exposure (NW $t$ 0.73; gross +127.9 bp, $t$ 1.97). The recorded verdict is not changed by this note; the lead decides.
 
 ## 8. Conclusion
 

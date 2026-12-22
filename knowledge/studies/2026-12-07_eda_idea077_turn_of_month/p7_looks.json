@@ -1,0 +1,32 @@
+[
+  {
+    "card": "IDEA-077",
+    "look_id": "P7-1",
+    "family": "flow_positioning",
+    "evidence_tier": "novel",
+    "horizon": 1,
+    "question": "does the turn-of-month score predict each equity ETF's vol-scaled open-to-open return over the screen's next holding session (open t+1 to open t+2) within the ETF, horizon 1 sessions, time_series",
+    "scope": "time_series",
+    "pooling": "pooled_within",
+    "signal_id": "eda:IDEA-077:P7-1",
+    "spec_hash": "0cbfa80eff9eaa923f08aa29120eda78ff7bbb9c8ed260bf90eff71678b3c13f",
+    "research_clock": "2021-12-31",
+    "sample": "train",
+    "train_end": "2021-12-31",
+    "ic_mean": 0.016164237596837584,
+    "slope": 0.0001469595300034472,
+    "t": 1.8173190322096913,
+    "n": 330240,
+    "n_dates": 5539,
+    "n_etfs": 77,
+    "nw_lag": 1,
+    "nw_lag_rule": "rows: max(1, ceil(horizon / median gap in sessions between scored dates)), the gap counted on the returns index",
+    "p_value": 0.03458413870640925,
+    "recorded": true,
+    "ledger_id": 98,
+    "bh_adjusted_p": 0.06484526007451735,
+    "n_family_specs": 15,
+    "n_ledger_specs": 15,
+    "n_declared_padding": 0
+  }
+]
