@@ -188,7 +188,7 @@ only, and the book's premium from its average long positions is not in them (sec
 Recommendation: close
 Reason: The DX148 hedge rule fails. In R1's 56 down months (2011-08 to 2021-12) the CTA book's mean was −1.22% a month (p = 1.00; it needed p ≤ 0.10); the book made +1.34% in R1's up months, and every speed in the neighbourhood fails the same way. Its small premium (Sharpe 0.22) comes from average long bond and equity positions the base book already holds, while its timing lost money, most of it in R1's down months.
 Concluded: 2026-12-17
-Lead decision: pending
+Lead decision: close (lead, 2026-12-22; the lead's box on the page of 2026-12-17 said so already, this record had not followed). The book was meant to earn in the months the base book falls, and in those months it lost money; it earned when the base book rose, because it mostly held the same long bonds and shares. The sign decides, so the bootstrap is not needed (DX155), and leaving out spring 2020 does not change it. Recomputed on 2026-12-22 from `results/daily.csv.gz`: the deciding mean, the up-month mean, the correlation with R1 and the Sharpe agree. Not shown here: a slow bear market (2000-02, 2008), where trend books are documented to pay, because these futures data start in 2010. Of the failure review's two proposals, the commodity sleeve is card IDEA-105; the same frozen design on pre-2010 futures of one vendor stays in section 9 and has no card.
 
 **The DX148 rule and the reported rows:**
 
