@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | active | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
+| [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | complete | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
 | [EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve](2026-12-21_eda_insider-market-tilt/) | 2026-12-21 | complete | 2025-09-30 | [insider_market_tilt_eda.html](2026-12-21_eda_insider-market-tilt/insider_market_tilt_eda.html) | [IDEA-112](../reports/IDEAS.md#idea-112) |
 | [EDA: IDEA-113, hold the S&P 500 only overnight, from the close to the next open](2026-12-21_eda_overnight-sp/) | 2026-12-21 | complete | 2025-09-30 | [overnight_sp_eda.html](2026-12-21_eda_overnight-sp/overnight_sp_eda.html) | [IDEA-113](../reports/IDEAS.md#idea-113) |
 | [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
@@ -91,15 +91,15 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve
 
-`2026-12-21_eda_fallen-angels` · active · data to 2025-09-30
+`2026-12-21_eda_fallen-angels` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-110 mechanism hold up in the data, link by link: is the fallen-angel funds' excess over HYG, after the BB tilt and duration, concentrated in the two years after a downgrade wave?
-- **Verdict**: —
-- **Next step**: plan committed before any data (G225); run the EDA after the owner signs off the six new ETFs
+- **Verdict**: narrow: the excess after downgrade waves held in both waves (three looks, t 2.0-2.6), but the fall came before the dated waves, W2 overlaps the Fed, and after 2021 ANGL lagged its controls; a real-time wave signal is needed before any screen
+- **Next step**: lead decision; then, if approved, a plan for a free real-time downgrade-wave signal (ANGL month-end volume, HY-IG gap), checked without reading returns
 
 | Input | From | Check |
 |---|---|---|
-| Fallen-angel, BB and short-maturity credit ETFs, daily total return (new in G225; SHYG, VCSH, IGSB ingested for G226 and not read here) | lake `yfinance/bars/etf_us/1d` | unverified — ingested and verified in G225; nothing read for research before the owner's sign-off |
+| Fallen-angel, BB and short-maturity credit ETFs, daily total return (new in G225; SHYG, VCSH, IGSB ingested for G226 and not read here) | lake `yfinance/bars/etf_us/1d` | signed-off — signed off WARN 2026-12-22 (owner, relayed by the lead) for the six credit-ladder ETFs; read as monthly returns only (the sign-off's limit for ANGL before 2015 and FALN before 2018, kept for all months here); daily volume read for the cost and liquidity row only, 2024-10 to 2025-09 |
 | Controls and the base book's credit sleeve, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
 | FRED cash and regime-proxy inputs (point in time) | lake `fred/macro/global/native` | signed-off — DTB3 and DGS10 daily, CPIAUCSL monthly, WALCL weekly, each read at its own frequency |
 

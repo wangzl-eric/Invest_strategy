@@ -1886,3 +1886,47 @@
   prs: []
   status: benchmark
   first_seen: 2026-12-22
+
+- id: M-200
+  name: IDEA-110 持有 ANGL（堕落天使高收益债基金），按月不交易
+  kind: module
+  parent: null
+  change: 信用仓位里的高收益部分换成 ANGL：只持有这只基金，看它对 HYG 的超额
+  card: IDEA-110
+  studies: [knowledge/studies/2026-12-21_eda_fallen-angels]
+  prs: [403]
+  status: tested
+  first_seen: 2026-12-22
+
+- id: M-201
+  name: IDEA-110 持有 FALN（iShares 堕落天使高收益债基金）
+  kind: module
+  parent: M-200
+  change: 同 M-200，换成 iShares 的堕落天使基金（2016-06 起）
+  card: IDEA-110
+  studies: [knowledge/studies/2026-12-21_eda_fallen-angels]
+  prs: [403]
+  status: tested
+  first_seen: 2026-12-22
+
+- id: M-202
+  name: IDEA-110 的对照：持有 HYG（广义高收益债），调到 ANGL 的波动
+  kind: benchmark
+  parent: M-200
+  change: 底仓现在的高收益债，按 2012-05 到 2021-12 一次算出的倍数调到 ANGL 的波动，不滚动
+  card: IDEA-110
+  studies: [knowledge/studies/2026-12-21_eda_fallen-angels]
+  prs: [403]
+  status: benchmark
+  first_seen: 2026-12-22
+
+- id: M-203
+  name: IDEA-110 的对手解释：持有 HYBB（只持 BB 级的高收益债基金）
+  kind: benchmark
+  parent: M-200
+  change: 只有 BB 级、没有降级来历的基金（2020-10 起）：偏 BB 本身能赚多少
+  card: IDEA-110
+  studies: [knowledge/studies/2026-12-21_eda_fallen-angels]
+  prs: [403]
+  status: benchmark
+  first_seen: 2026-12-22

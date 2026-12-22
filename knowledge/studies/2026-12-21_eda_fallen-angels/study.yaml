@@ -2,7 +2,7 @@ id: 2026-12-21_eda_fallen-angels
 date: 2026-12-21
 title: "EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve"
 question: "Does the IDEA-110 mechanism hold up in the data, link by link: is the fallen-angel funds' excess over HYG, after the BB tilt and duration, concentrated in the two years after a downgrade wave?"
-status: active
+status: complete
 kind: eda
 card: IDEA-110
 data_cutoff: 2025-09-30
@@ -11,9 +11,9 @@ inputs:
     dataset: yfinance/bars/etf_us/1d
     series: [ANGL, FALN, HYBB]
     read_from: 2012-04-10
-    frequency: daily
-    check: unverified
-    note: "ingested and verified in G225; nothing read for research before the owner's sign-off"
+    frequency: monthly
+    check: signed-off
+    note: "signed off WARN 2026-12-22 (owner, relayed by the lead) for the six credit-ladder ETFs; read as monthly returns only (the sign-off's limit for ANGL before 2015 and FALN before 2018, kept for all months here); daily volume read for the cost and liquidity row only, 2024-10 to 2025-09"
   - name: "Controls and the base book's credit sleeve, daily total return"
     dataset: yfinance/bars/etf_us/1d
     series: [HYG, LQD, IEF, EMB, SPY]
@@ -29,5 +29,5 @@ inputs:
     note: "DTB3 and DGS10 daily, CPIAUCSL monthly, WALCL weekly, each read at its own frequency"
 report: fallen_angels.html
 ideas: [IDEA-110]
-verdict: ""
-next_step: "plan committed before any data (G225); run the EDA after the owner signs off the six new ETFs"
+verdict: "narrow: the excess after downgrade waves held in both waves (three looks, t 2.0-2.6), but the fall came before the dated waves, W2 overlaps the Fed, and after 2021 ANGL lagged its controls; a real-time wave signal is needed before any screen"
+next_step: "lead decision; then, if approved, a plan for a free real-time downgrade-wave signal (ANGL month-end volume, HY-IG gap), checked without reading returns"
