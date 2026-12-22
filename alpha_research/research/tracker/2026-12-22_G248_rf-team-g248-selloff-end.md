@@ -1,0 +1,5 @@
+### 2026-12-22 — G248: Exploration: when is a sell-off over (researcher session bond-state)
+- The owner's direction DX181, on the research lead's plan: 14 falls of 10% or more in SPY (1993 to 2025-09), 11 false lows, 5 credit widenings, nine signs fixed before looking. Description only: no counted look, no trial, no verdict changes. No sign told a false low from the true one on the day; on four falls, the true low had fewer sector funds at new lows than the low before it. Two hypotheses are written down, neither tested.
+- The notebook check now refuses a saved walkthrough chart that draws the VIX day by day (Cboe's terms), with a test. The S&P volatility notebook's worst-months table shows the date only.
+- Files: `knowledge/studies/2026-12-22_exploration_selloff-end/`, `knowledge/studies/INDEX.md`, `knowledge/shared/eda/notebook.py`, `tests/unit/test_eda_explore_notebook.py`, `knowledge/studies/2026-12-22_eda_spx-vol-dynamics/{explore_cells.py,eda.ipynb}`, `.gitignore`. The page draws the VIX and stays on the owner's computer.
+- Status: COMPLETE

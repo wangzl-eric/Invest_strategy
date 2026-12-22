@@ -179,6 +179,10 @@ card's page, block 「数据探索的中间结果」.
   compares them with the file where it is here) and neither the build nor the check reads the file. With the file absent
   the cell prints the stored summary and says in Chinese that it stays on the owner's Mac, and the card page lists it
   without a link and with the same line.
+- **VIX lines are refused** (2026-12-22, G248): the same check reads the saved charts of `eda.ipynb` /
+  `eda_walkthrough.ipynb` in every study folder, concluded or not, and fails a trace whose name or chart title says VIX
+  or VIX3M and has more than 60 points (the CFTC open interest of VIX futures is public and passes). Leave such a cell out
+  of the saved copy with `os.environ.get(withheld.PUBLIC_BUILD)`. Hand-made notebooks and saved tables are not read.
 - **Make or refresh it:** `python -m knowledge.shared.eda notebook <folder>` (`--all` is the re-runnable backfill of every
   concluded EDA, `--force` remakes a fresh one). `eda run` and `eda fill` make it themselves once `eda.md` is concluded.
   A scaffold notebook of `eda new` is replaced; a notebook someone has worked in never is.
