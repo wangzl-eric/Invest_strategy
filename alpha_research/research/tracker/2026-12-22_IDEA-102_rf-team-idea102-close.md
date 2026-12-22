@@ -1,0 +1,6 @@
+### 2026-12-22 — IDEA-102: closed by the lead, the record had not followed the page (researcher session research lead)
+- The EDA of 2026-12-17 (G161) recommended a close, and the lead's box on its page said the same that night, but `eda.md`, the card and the study file still said "lead decision: pending". The card now stands as closed.
+- Why closed: the trend-and-carry futures book was meant to earn in the months the base book falls. In those months it lost money, and it earned when the base book rose, because it mostly held the same long bonds and shares. The sign decides (DX148 rule; no bootstrap needed, DX155). The deciding mean, the up-month mean, the correlation with R1 and the Sharpe were recomputed from `results/daily.csv.gz` and agree with the page.
+- Left open and said so on the card: whether such a book pays in a slow bear market (2000-02, 2008), since these futures data start in 2010. The commodity part of the failure review is card IDEA-105; the pre-2010 check has no card.
+- Files: `knowledge/studies/2026-12-16_eda_managed-futures/{eda.md,eda.ipynb,study.yaml}`, `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`. No run, no trial, no new read of a return after 2021-12-31.
+- Status: COMPLETE

@@ -535,8 +535,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_eda_managed-futures` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-102 mechanism hold up in the data, link by link?
-- **Verdict**: recommend close (DX148 hedge rule fails: CTA mean in R1 down months −1.22%/month, p 1.00); lead decision pending
-- **Next step**: lead decision (DX54); failure review proposes the frozen design on pre-2010 single-vendor futures and commodity trend in place of the base book commodity sleeve
+- **Verdict**: closed by the lead 2026-12-22: the DX148 hedge rule fails, the book lost money in the base book's down months
+- **Next step**: none here; the commodity sleeve is IDEA-105, the pre-2010 futures check has no card
 
 | Input | From | Check |
 |---|---|---|
