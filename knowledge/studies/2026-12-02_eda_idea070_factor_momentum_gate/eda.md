@@ -113,4 +113,22 @@ two recorded monthly series on an off indicator: on minus off 0.102, standard er
 Recommendation: spec
 Reason: the rank works after a winning month and not after a losing one, as the card said, and the gate is not the market or the bear state in another form; but the flow link was not found and the difference restates a known autocorrelation, so one condition test decides
 Concluded: 2026-12-23
-Lead decision: pending
+Lead decision: spec (lead, 2026-12-23). One counted screen of the ranking itself, not the condition test recommended above:
+hold the top third by 12-1 momentum only while last year's winners have beaten the losers over the past 21 sessions, T-bills
+otherwise. A condition test counts a paused month as zero and subtracts the plain ranking on the same dates, so the good months
+cancel and only the losing months' −0.027 is left, about 0.012 a month on average. It answers whether a pause helps a ranking that
+did not pass alone; the open question is whether what remains is worth holding.
+
+- **For a run.** Published persistence at the one-month lookback; the difference has the predicted sign in each part of the training
+  period (0.03 in 2001–07, 0.12 in 2008–12, 0.14 in 2013–21); long only, ETFs, every input free and in the lake.
+- **Against.** No trace of the flows behind it; the same fact as the autocorrelation of 0.14; the spread itself earns 0.21% a month
+  (t 1.0); money is idle in nearly half of the months.
+- **Fixed before the run.** The 77 funds, the thirds, the 21-session spread and the zero line as on the card. The gate is read every
+  five sessions: a state made of one month of returns is stale a month later, and the screen asks that a score read one rebalance
+  late keeps half its information. n_trials 12: ten rows of the family, the autocorrelation seen on 2026-12-02 (the lead's ruling on
+  the card), this run. Shown beside plain 12-1 momentum, the 77 funds equally weighted, SPY and 60/40 at equal volatility.
+- **Unread so far.** 2022-01 to 2025-09, 45 month-ends, 25 of them on.
+- **Recomputed** from the raw fund files with separate code: on +0.076 (134 month-ends), off −0.026 (116), difference 0.102 (t 2.5),
+  the three parts, 46% of 296 months off, mean spread 0.21% a month. Not recomputed: volume, states, betas, the event table.
+
+The card's role changes from conditioner to alpha when the spec is written (goal G274).

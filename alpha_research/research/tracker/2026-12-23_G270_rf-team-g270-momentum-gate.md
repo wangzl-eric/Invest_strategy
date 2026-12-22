@@ -6,11 +6,10 @@
   piece of evidence beside the spread's autocorrelation of 0.14 already on the card.
 - A losing month is not simply a turn of the market: after an up year the spread is unrelated to SPY's month; after a down
   year the winners are defensive (beta 0.82 against 1.02) and lose on rebounds. The winners' dollar volume did not fall.
-- Researcher recommends one condition test (a further counted trial); lead decision pending. No spec, no backtest, no curve.
-- Proposed `*role:*` line for the card, only if the lead closes it (status graveyard): "*role:* 2026-12-23 条件变量: after a
-  month winners beat losers the 12-1 rank's training rank IC over 77 equity ETFs was +0.075, after a losing month -0.027
-  (`knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate/eda.md`); an input for a later momentum book, not tested
-  in one."
+- Researcher recommends one condition test (a further counted trial). No spec, no backtest, no curve.
+- Lead decision (2026-12-23): spec, one counted screen of the ranking itself, held only while the momentum spread of the past
+  21 sessions is positive (goal G274, n_trials 12). Not a condition test: it counts a paused month as zero and nets out the
+  good months, so it would measure only the losing months. Both looks recomputed from the raw fund files, they agree.
 - Files: `knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate/`, `knowledge/reports/IDEAS.md` (IDEA-070 eda line),
   `alpha_research/research/card_reasons_zh.yaml`, `knowledge/studies/INDEX.md` (the two looks' signal ledger rows are outside git).
 - Docs updated: none needed, no process changed.
