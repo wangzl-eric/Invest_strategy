@@ -1,0 +1,193 @@
+[
+  {
+    "check": "weekly_correlation_exceeds_daily",
+    "link": "who",
+    "implication": "A delayed reaction makes the correlation with the linked set build up over a week: 5-session returns correlate more than daily ones, gap 0.02 or more with t of 2 or more",
+    "refuted_if": "gap <= 0",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "gap": 0.00922517190653114,
+      "t": 2.3785216012409283,
+      "month_ends": 297,
+      "daily_corr": 0.8485385520795671,
+      "weekly_corr": 0.8577637239860982,
+      "gap_us": 0.0021332473096881805,
+      "t_us": 0.8905748751952479,
+      "gap_country": 0.015167311921210635,
+      "t_country": 2.4380323048899757,
+      "gap_country_no_overlap": 0.005652130183500558,
+      "t_country_no_overlap": 1.1420107070600582,
+      "gap_country_part_overlap": 0.019050346818218006,
+      "t_country_part_overlap": 2.675851660651077,
+      "gap_country_same_hours": 0.025871057014864234,
+      "t_country_same_hours": 3.1574458966778503,
+      "gap_global_theme": 0.009274255554087014,
+      "t_global_theme": 2.637173730729817,
+      "gap_links_year_before_all": 0.005683853526963349,
+      "t_links_year_before_all": 1.6925515366989934,
+      "gap_links_year_before_us": -0.000919930948523936,
+      "t_links_year_before_us": -0.5109839042949023,
+      "gap_links_year_before_country": 0.01172720132423605,
+      "t_links_year_before_country": 1.9914328506892565
+    },
+    "note": "gap +0.0092 (t 2.4); US +0.0021 (t 0.9), countries +0.0152 (t 2.4)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "own_and_linked_part_ways",
+    "link": "pressure",
+    "implication": "The linked set's month and the fund's own month part ways enough to rank on: median interquartile range of the difference 2 points or more",
+    "refuted_if": "median range under 1 point",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_range": 0.032414149386879594,
+      "share_2pp_or_more": 0.9663299663299664,
+      "month_ends": 297
+    },
+    "note": "median range 3.24%; 2 points or more in 97% of months",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "links_are_stable",
+    "link": "trace",
+    "implication": "The linked set is a lasting link: 60% or more of its members are kept after one month",
+    "refuted_if": "under 40% kept after one month",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "kept_1m": 0.9066846506609118,
+      "kept_12m": 0.6294210764360018
+    },
+    "note": "kept 91% after a month, 63% after a year",
+    "error": null,
+    "seconds": 0.03
+  },
+  {
+    "check": "p7_score_rank_ic",
+    "link": "returns",
+    "implication": "The score ranks next month's total return (P7-1), mean rank IC positive, about 0.015",
+    "refuted_if": "mean rank IC <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ic_mean": 0.022168616476939858,
+      "t": 1.6637008267539874,
+      "n": 251,
+      "nw_lag": 1,
+      "p_value": 0.048086115494802156,
+      "bh_adjusted_p": 0.12021528873700539,
+      "n_family_specs": 5,
+      "research_clock": "2021-12-31",
+      "ledger_id": 99
+    },
+    "note": "mean rank IC +0.0222 (t 1.66), train to 2021-12-31",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_score_rank_ic_less_traded",
+    "link": "returns",
+    "implication": "The lead is stronger where fewer traders carry the news across (P7-2): positive and above P7-1",
+    "refuted_if": "mean rank IC <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "ic_mean": 0.01049607317285426,
+      "t": 0.6528037854634371,
+      "n": 251,
+      "nw_lag": 1,
+      "p_value": 0.2569413914427242,
+      "bh_adjusted_p": 0.3854120871640863,
+      "n_family_specs": 6,
+      "research_clock": "2021-12-31",
+      "ledger_id": 100
+    },
+    "note": "mean rank IC +0.0105 (t 0.65); all names +0.0222",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "everything_moves_together_in_a_spike",
+    "link": "failure:vol_spike",
+    "implication": "In a shock every fund moves on the same news: mean pairwise correlation higher by 0.1 or more",
+    "refuted_if": "not higher inside (difference <= 0)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "corr_inside": 0.5946277629033957,
+      "corr_outside": 0.5643836932218459,
+      "corr_diff": 0.0302440696815498,
+      "corr_n_inside": 18,
+      "corr_n_outside": 279,
+      "range_inside": 0.039463788303931296,
+      "range_outside": 0.034458059047495625
+    },
+    "note": "correlation 0.59 against 0.56 (18 month-ends); range 3.95% against 3.45%",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "linked_set_is_the_market_in_high_vol",
+    "link": "failure:high_vol",
+    "implication": "With correlations high everywhere the linked set is close to the market: its correlation with SPY higher by 0.05 or more",
+    "refuted_if": "not higher inside (difference <= 0)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "inside": 0.9053336675289686,
+      "outside": 0.8560942343571373,
+      "diff": 0.049239433171831326,
+      "n_inside": 57,
+      "n_outside": 240
+    },
+    "note": "linked set with SPY 0.91 against 0.86",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "liquid_baskets_have_no_lag",
+    "link": "failure:not measurable",
+    "implication": "For the most-traded funds the delay is gone: their gap smaller than the least-traded third's by 0.02 or more",
+    "refuted_if": "the most-traded third's gap not smaller (difference <= 0)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "gap_most_traded": 0.0022079869983756147,
+      "gap_least_traded": 0.019338871679497875,
+      "least_minus_most": 0.017130884681122262
+    },
+    "note": "most traded +0.0022, least traded +0.0193",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "lag_shrinks_after_2021",
+    "link": "failure:post_2021",
+    "implication": "The lag has shrunk: the gap smaller by 0.01 or more after 2021 than before",
+    "refuted_if": "not smaller after (difference >= 0)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "gap_after": 0.0036245788551124095,
+      "gap_before": 0.010555312756243091,
+      "after_minus_before": -0.006930733901130682,
+      "month_ends_after": 57
+    },
+    "note": "after +0.0036, before +0.0106",
+    "error": null,
+    "seconds": 0.0
+  }
+]
