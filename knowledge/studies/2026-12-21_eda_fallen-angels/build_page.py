@@ -202,7 +202,7 @@ def growth_fragment():
     )
     specs = {
         "angl": BookSpec(
-            "M-200 持有 ANGL（堕落天使高收益债）",
+            "M-203 持有 ANGL（堕落天使高收益债）",
             "只持 ANGL，不交易",
             "#1f5fbf",
             main=True,
@@ -210,14 +210,14 @@ def growth_fragment():
             differs="本卡要放进信用仓位的基金",
         ),
         "faln": BookSpec(
-            "M-201 持有 FALN（iShares 堕落天使）",
+            "M-204 持有 FALN（iShares 堕落天使）",
             "只持 FALN，不交易",
             "#7aa6e0",
             holds="FALN",
-            differs="同 M-200，换发行人",
+            differs="同 M-203，换发行人",
         ),
         "hyg": BookSpec(
-            "M-202 持有 HYG，调到 ANGL 的波动",
+            "M-205 持有 HYG，调到 ANGL 的波动",
             f"HYG 超额收益乘 {k:.2f}（2012-05 到 2021-12 算一次）",
             "#8c8c8c",
             dash="dash",
@@ -225,7 +225,7 @@ def growth_fragment():
             differs="底仓现在的高收益债",
         ),
         "hybb": BookSpec(
-            "M-203 持有 HYBB（只持 BB 级）",
+            "M-206 持有 HYBB（只持 BB 级）",
             "只持 HYBB，2021-01 起",
             "#c77c2e",
             dash="dot",

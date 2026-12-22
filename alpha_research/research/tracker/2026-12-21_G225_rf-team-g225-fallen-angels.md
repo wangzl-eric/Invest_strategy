@@ -12,6 +12,6 @@
 - Owner's sign-off of the six credit ETFs (WARN, 2026-12-22 about 07:53 SGT, relayed by the lead) recorded in the data ledger with its use limits; origin/main merged (cards, zh lines and ledger events of both sides kept).
 - EDA run as planned: monthly data to 2025-09-30, 10 implication rows, three P7 looks in family `credit` (signal-ledger rows 92-94, t 2.43 / 2.03 / 2.59, clock 2021-12-31). Returns link holds (residual +0.35% a month higher after waves, t 2.52); pressure and trace refuted on the plan's dates (the fall came before each wave); W2's excess sits in the Fed's months; 2022-01 to 2025-09 residual -3.3% a year (t -4.22); BB-tilt rival undecided (vs HYBB t 1.13).
 - Recommendation: narrow (ANGL in place of HYG only after a wave dated by a free real-time signal); lead decision pending. Owner page fallen_angels.html (Chinese, one report).
-- Lineage M-200 to M-203 added for the page's curves.
+- Lineage M-203 to M-206 added (renumbered from M-200 to M-203 on 2026-12-22: #416 took M-200 to M-202) for the page's curves.
 - Files: knowledge/studies/2026-12-21_eda_fallen-angels/ (state.py, checks.py, p7_looks.py, build_page.py, eda.md, eda_results.json, p7_looks.json, results/, fallen_angels.html, study.yaml), knowledge/reports/IDEAS.md, alpha_research/research/lineage/models.yaml, docs/data/ledger.jsonl and DATA_TRACKER.md (sign-off), this file.
 - Status: COMPLETE for the EDA; lead decision pending; PR not merged by the researcher.
