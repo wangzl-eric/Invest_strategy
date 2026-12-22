@@ -63,9 +63,16 @@ with other-month windows, so they cannot see a calendar that is present in every
   1.9% on the placebo. The visible stripes are months shared by all funds, which a cross-sectional rank removes.
   Correlation of the full map with one built without the older ten years 0.66, without the recent ten 0.76; overlap
   alone gives 0.71.
-- **Calendar facts that are there:** volatility about a tenth lower in August and December, dollar volume 12–14% lower
-  in July and August, in all three groups alike; US funds pay quarterly, country funds mostly in June (90 bp) and
-  December (148 bp). The total return already holds the payouts.
+- **Calendar facts that are there** (volume and volatility of a month over the fund's average of that year; the median
+  of all months is 0.95 for both, not 1, because the ratio is skewed):
+  - *Volatility:* in an ordinary year August and December are the quiet months (median 0.89 and 0.88). On average August
+    is not calmer: mean 0.97 (standard error 0.06), because 7 of 31 Augusts stood 20% or more above their year's average
+    (1998, 2002, 2007, 2011, 2015, 2019, 2024), in 2011, 2015, 2019 and 2024 as the year's most volatile month.
+    December's mean is 0.93 (standard error 0.04).
+  - *Dollar volume:* thinner in July and August either way (mean 0.92 and 0.90; median 0.88 and 0.86), in all three
+    groups.
+  - *Payouts:* US funds pay quarterly, country funds mostly in June (90 bp) and December (148 bp). The total return
+    already holds them.
 
 ## 4. Failure conditions
 

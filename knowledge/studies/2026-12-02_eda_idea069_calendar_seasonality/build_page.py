@@ -432,14 +432,37 @@ def sec_activity(s) -> str:
         fig.add_hline(
             y=1.0, line=dict(color=GREY, width=1, dash="dash"), row=row, col=1
         )
-    v, d = cal["全部"]["vol"], cal["全部"]["dollar_volume"]
+    a = cal["全部"]
+    v, d = a["vol"], a["dollar_volume"]
+    vm, dm, high = a["vol_mean"], a["dollar_volume_mean"], a["august_high_years"]
+    top = "、".join(str(x["year"]) for x in high if x["rank_in_year"] == 1)
+    for row, key in ((1, "vol"), (2, "dollar_volume")):
+        fig.add_trace(
+            go.Scatter(
+                x=MONTHS,
+                y=a[f"{key}_mean"],
+                name="全部基金：均值",
+                legendgroup="mean",
+                showlegend=row == 1,
+                mode="lines+markers",
+                line=dict(color=INK, width=1.6, dash="dot"),
+                hovertemplate="%{x}：%{y:.2f}<extra>全部基金均值</extra>",
+            ),
+            row=row,
+            col=1,
+        )
     return h2("波动和成交的季节性") + chart(
-        "各月的波动率与成交金额（基金中位数，到 2025-09-30）",
+        "各月的波动率与成交金额（到 2025-09-30；彩线是各组的中位数，黑点线是全部基金的均值）",
         fig,
-        "1.0 = 和这只基金当年的平均一样。",
-        f"这两样确实有季节：8 月、12 月波动约低一成（{v[7]:.2f}、{v[11]:.2f}），7–8 月成交约少一到一成半"
-        f"（{d[6]:.2f}、{d[7]:.2f}）。三组形状相同，是全市场一起的暑假和年末，不提供基金之间的排序。",
-        430,
+        "每个数是“这个月 ÷ 这只基金当年的平均”。彩线看平常的年份：这个比值偏斜，所有月份的中位数本来就只有 "
+        f"{a['vol_all_months_median']:.2f}（成交 {a['dollar_volume_all_months_median']:.2f}），中位数要和它比，不是和 1 比。"
+        "黑点线是均值，和 1（灰虚线）比，把出事的年份也算进去。",
+        f"<b>平常的年份</b>里 8 月和 12 月偏平静（中位数 {v[7]:.2f}、{v[11]:.2f}，所有月份 {a['vol_all_months_median']:.2f}）。"
+        f"但<b>8 月平均并不更平静</b>（均值 {vm[7]:.2f}，标准误 {a['vol_mean_se'][7]:.2f}）：{a['vol_years']} 年里有 {len(high)} 年 8 月比当年平均高 20% 以上"
+        f"（{'、'.join(str(x['year']) for x in high)}），其中 {top} 年的 8 月是全年最剧烈的月份。淡季不等于安全。"
+        f"成交在 7、8 月确实清淡（均值 {dm[6]:.2f}、{dm[7]:.2f}；中位数 {d[6]:.2f}、{d[7]:.2f}）。"
+        "三组基金的中位数形状相近，是全市场一起的事，不提供基金之间的排序。",
+        460,
         top=30,
     )
 

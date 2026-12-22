@@ -17,14 +17,14 @@ findings:
     when: always
     evidence: also_2022_2025
     use: risk_warning
-  - zh: "股票 ETF 的波动和成交有季节：8 月、12 月波动比当年平均低约一成，7、8 月成交金额少一成二到一成四；美国、国家、主题三类基金形状一样，所以它分不出该买哪只。"
+  - zh: "淡季不等于安全：平常的年份 8 月波动偏低（中位数 0.89，各月中位 0.95），但平均并不更低（均值 0.97）：31 年里有 7 年 8 月比当年平均高两成以上，2011、2015、2019、2024 年是全年之最。7、8 月成交约少一成。"
     where: "§3 Standard panels"
     product: [equity]
     driver: [calendar]
-    who_pays: "看不出有谁在付钱：只是交投淡旺季"
+    who_pays: "把 8 月当淡季、因此放松风险控制的人"
     when: always
     evidence: also_2022_2025
-    use: none
+    use: risk_warning
   - zh: "国家和地区 ETF 多在 6 月和 12 月派息（平均约占价格的 0.9% 和 1.5%），美国基金按季度派；用不含派息的价格，会把除息当成这两个月的下跌。"
     where: "§3 Standard panels"
     product: [equity]

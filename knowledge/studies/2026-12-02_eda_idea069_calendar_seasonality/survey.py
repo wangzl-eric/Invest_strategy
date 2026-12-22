@@ -253,6 +253,20 @@ def panel_calendar(ctx) -> dict:
             rel[key] = [
                 _f(r[r.index.month == k].stack().median()) for k in range(1, 13)
             ]
+            # The ratio is skewed: its median over all months is below 1, so a month's median is read against it.
+            rel[f"{key}_all_months_median"] = _f(r.stack().median())
+            avg = r.mean(axis=1).dropna()  # the average fund, one value per month
+            g = avg.groupby(avg.index.month)
+            rel[f"{key}_mean"] = [_f(v) for v in g.mean()]
+            rel[f"{key}_mean_se"] = [_f(v) for v in g.std() / np.sqrt(g.size())]
+            rel[f"{key}_years"] = int(g.size().max())
+            if key == "vol":
+                rank = avg.groupby(avg.index.year).rank(ascending=False)
+                rel["august_high_years"] = [
+                    {"year": int(p.year), "ratio": _f(v), "rank_in_year": int(rank[p])}
+                    for p, v in avg[avg.index.month == 8].items()
+                    if v >= 1.2
+                ]
         rel["payout_bp"] = [
             _f(paid[names][paid.index.month == k].stack().mean() * 1e4)
             for k in range(1, 13)
