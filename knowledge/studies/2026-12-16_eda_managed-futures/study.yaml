@@ -25,5 +25,5 @@ inputs:
     note: nothing after 2021-12-31 is read for any purpose (training sandbox, DX136)
 report: 2026-12-17_IDEA-102_管理期货趋势展期_数据探索.html
 ideas: [IDEA-102]
-verdict: "recommend close (DX148 hedge rule fails: CTA mean in R1 down months −1.22%/month, p 1.00); lead decision pending"
-next_step: "lead decision (DX54); failure review proposes the frozen design on pre-2010 single-vendor futures and commodity trend in place of the base book commodity sleeve"
+verdict: "closed by the lead 2026-12-22: the DX148 hedge rule fails, the book lost money in the base book's down months"
+next_step: "none here; the commodity sleeve is IDEA-105, the pre-2010 futures check has no card"
