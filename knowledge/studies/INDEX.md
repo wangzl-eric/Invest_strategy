@@ -1126,8 +1126,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_eda_idea072_momentum_within_class` · complete · data to 2025-09-30
 
 - **Question**: Across the 104 core ETFs ranked within their six asset classes, does each link of the IDEA-072 chain hold (flows into a class's 12-1 winners, a persistent within-class rank, a turnover trace), and does the within-class rank say anything beyond the universe-wide 12-1 rank?
-- **Verdict**: close recommended (researcher, 2026-12-22), lead decision pending: within-class 12-1 momentum has rank IC +0.009 (t 0.50) and -0.030 (t -2.37) beyond the one list of all funds; the flow into winners is not there
-- **Next step**: lead decides close (eda.md section 8)
+- **Verdict**: closed (lead, 2026-12-22): ranking inside the classes does worse than one list of all funds where the two disagree (rank IC -0.030, t -2.37); on its own the within-class rank has rank IC +0.009 (t 0.50), not told from zero. Who wins inside a class is to a large degree the direction of last year's market. Dollar volume shows no money following the winners; fund flows are not in the lake
+- **Next step**: none; if fund share counts ever show money arriving in a class's past winners after the rank, residual momentum inside a class would be a new card with its own look
 
 | Input | From | Check |
 |---|---|---|

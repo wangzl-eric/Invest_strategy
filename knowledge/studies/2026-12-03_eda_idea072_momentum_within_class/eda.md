@@ -39,7 +39,7 @@ already says. It fails after a bear market, in a funding shock, in high volatili
 <!-- eda-checks:end -->
 
 **Read by the rule fixed in the plan:** P7-1 is above 0, so P7-2 is read; P7-2 is at or below 0, so the EDA recommends
-close. Of the four links: **who** is refuted (the winners draw no more new money than the losers), **pressure** holds
+close. Of the four links: **who** is refuted (the winners' dollar volume grows no more than the losers'; fund flows themselves are not in the lake), **pressure** holds
 (rank correlation 0.85 from month to month, though two 12-1 windows share 10 of 11 months), **trace** holds weakly (the
 winners' share turnover is about 5% higher than the losers' in the median year, in rates and commodities close to a
 coin flip), **returns** fail at the second look.
@@ -47,7 +47,8 @@ coin flip), **returns** fail at the second look.
 ## 3. Standard panels
 
 - **P1 inputs.** 104 funds, 6,475 sessions from 2000-01 to 2025-09, no missing return after a fund's first price.
-  43 split days in 36 funds. Volume is as traded, like the close (USO, 2020-04-29, 1 for 8: close 2.13 to 18.00, volume
+  42 splits in 35 funds, plus one large distribution (EWC, 2000-08-24, close 21.63 to 16.63, total return +0.3%) that the same rule took for a
+  split; it moves only EWC's own share-turnover ratio before 2002, and the trace row is the same without it. Volume is as traded, like the close (USO, 2020-04-29, 1 for 8: close 2.13 to 18.00, volume
   156 million to 23 million), so the share-turnover ratio is put on one share basis and the dollar volume needs no
   change. A class counts from the month its third fund has a 12-1 score: US sectors and international 2001-01, US broad
   and style 2001-05, rates 2003-07, commodities 2007-05, credit 2008-04.
@@ -152,7 +153,12 @@ Recommendation: close
 Reason: the plan closes the card if the second look is at or below zero, and it is -0.030 (t -2.37) on a first look of only +0.009 (t 0.50): the one list of all funds does at least as well as ranking inside the classes.
 Concluded: 2026-12-22
 
-Lead decision: pending
+Lead decision: close (lead, 2026-12-22). Recomputed from the raw ETF files with separate code: both looks, the nine rows and the page's
+tables agree. The second look decides: where the rank inside a class and the rank in one list disagree, the one list was right on average
+(-0.030, t -2.37), so the card's own choice, ranking inside the classes, does worse than the baseline the screen already has. The first look
+alone would not decide: with an error of about 0.018 it fits zero and the planned 0.0185. The second look does not show that picking classes
+pays; that needs a look of its own. Not tested: money flowing in or out, because the lake has no fund share counts. No screen, and so no
+curve: the plan's rule stops here, and a winners-less-losers line would be one more read of later returns.
 
 The case for going on: momentum inside classes is published for single stocks and futures, and these 104 funds are a
 short, noisy sample; the first look has the expected sign. Against it: half the written size at t 0.50, no class and no
