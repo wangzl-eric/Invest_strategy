@@ -15,6 +15,7 @@ would be a counted trial or a new look; (d) blocked by data.
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 from pathlib import Path
 
@@ -174,6 +175,16 @@ def main() -> None:
         "|---|---|---|---|---|---|",
     ]
     text = "\n".join(head + rows) + "\n"
+    if (
+        args.out and Path(args.out).exists()
+    ):  # the hand-written re-check section stays (G234, lead 2026-12-22)
+        kept = re.search(
+            r"<!-- recheck:start -->.*<!-- recheck:end -->",
+            Path(args.out).read_text(encoding="utf-8"),
+            re.S,
+        )
+        if kept:
+            text += "\n" + kept.group(0) + "\n"
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8")
     print(text)

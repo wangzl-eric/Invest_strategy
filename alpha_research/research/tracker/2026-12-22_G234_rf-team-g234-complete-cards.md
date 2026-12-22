@@ -16,3 +16,18 @@
   the repo (kind d). IDEA-106 is active and was left alone.
 - Files: scripts/g234_card_audit.py, alpha_research/research/framework_audit/2026-12-22_g234_card_audit.md
 - Status: COMPLETE (phase 1; phase 2 waits for the lead)
+
+### 2026-12-22 — G234: IDEA-071's curve in its report; IDEA-108's Cboe line; the re-check of eleven closes (researcher session bond-state)
+- On the lead's go (2026-12-22): IDEA-071's one report (`eda.html`) is now built by `scripts/g234_add_curves.py`, which
+  renders `eda.md` with the converter's own `render` (no word lost, checked with `lost_words`) and adds one section:
+  the G41 walk-forward curve from the committed `real_curve/daily_returns.csv` (2012–2021 out of sample, IBKR Tiered
+  net and gross, against B1), the recorded verdict, and the note that the close rested on simulated worlds and is
+  under re-check. Lineage M-200 to M-202. The page carries a `built-by` tag, so the converter keeps it.
+- IDEA-108: a line in section 3 of its page says why no curve is drawn (Cboe terms, no derived series in git).
+- IDEA-079 to 082: held. The repo has no written Databento/CME terms for derived series; asked the lead.
+- The audit file gains the re-check section (no data read): reopen IDEA-075, 066, 061, 065 in that order (one counted
+  trial each); the other seven stay closed on an economic or data reason.
+- Files: scripts/g234_add_curves.py, scripts/g234_card_audit.py, alpha_research/research/framework_audit/2026-12-22_g234_card_audit.md,
+  knowledge/studies/2026-12-03_eda_etf_daily_timing/eda.html, knowledge/studies/2026-12-21_eda_vix-term-premium/{build_page.py,vix_term_premium_eda.html},
+  alpha_research/research/lineage/models.yaml
+- Status: IN PROGRESS (079 to 082 wait on the terms)

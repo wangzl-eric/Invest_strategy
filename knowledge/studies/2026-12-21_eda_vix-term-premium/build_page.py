@@ -561,6 +561,7 @@ td,th{border:1px solid #ddd;padding:4px 7px;text-align:left;vertical-align:top}t
 {t1}
 
 <h2>3. 收益：三次看数和每年</h2>
+<p class='disc'><b>账户曲线不画（2026-12-22 复查，G234）：</b>这本账的每日收益由 Cboe VX 结算价算出，Cboe 的条款不许再分发（包括由它算出来的序列），所以本页只放汇总数字，不画曲线，序列也不进 git。</p>
 {t2}
 {g3}
 <p>细节（训练期，表 2 之外）：P7-1 不扣成本 {pc(100 * det['alpha_gross']['mean'])}，扣 2 倍成本 {pc(100 * det['alpha_net2']['mean'])}；前半段（到 2016-12）{pc(100 * a1['halves']['2013-07..2016-12']['mean'])}，后半段 {pc(100 * a1['halves']['2017-01..2021-12']['mean'])}。
