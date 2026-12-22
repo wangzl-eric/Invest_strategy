@@ -18,4 +18,15 @@
 - Files: `alpha_research/signals/library/carry.py`, `alpha_research/research/signals/currency_carry_xs_idea067/`,
   `alpha_research/research_pack/`, `knowledge/studies/2026-12-22_exploration_currency-carry/share_risk_read.py`,
   `docs/guides/research_pack.md`, tests
-- Status: COMPLETE (awaiting the lead's review; the PR is not merged)
+- Status: COMPLETE
+
+### 2026-12-23 — G262: IDEA-067 closed after its one complete test (research lead)
+- The lead recomputed the rule with separate code from the raw settlements (fills at the settle instead of the next open): same signs in the
+  whole sample, to 2021 and from 2022, same verdict. The numbers stay on the owner's computer.
+- Card: status `graveyard`, a dated closing line with the reason; the ledger keeps its PASS (DX52). Chinese reason and study next step rewritten.
+- What the test taught: when the order of the names hardly changes, a rank correlation read every session counts the same long moves again and
+  again. Before a formal test of such a card, first read what the same names earn at fixed weights.
+- The backtest page is now written into the owner's reports folder itself, where the home page finds a card's page by its name.
+- Files: `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`,
+  `knowledge/studies/2026-12-22_exploration_currency-carry/{study.yaml,build_backtest_page.py}`
+- Status: COMPLETE

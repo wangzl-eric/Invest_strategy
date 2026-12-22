@@ -4,7 +4,8 @@
 
 No screen, no new trial, no new sort of returns by the gap: every number is from the recorded run's saved stages and
 from the pre-registered share-risk read (share_risk_read.py). Every number on the page is computed from CME
-settlements, so the page and its episode pages are written outside the repository.
+settlements, so the page and its episode pages are written outside the repository: ``<out_dir>`` is the owner's reports
+folder, where the home page finds the page by its name.
 """
 
 from __future__ import annotations
@@ -56,6 +57,9 @@ FX = {
     "6N": "新西兰元",
     "6S": "瑞士法郎",
 }
+# the page stands in the owner's reports folder itself, where the home page looks for a card's pages
+PAGE = "2026-12-23_IDEA-067_货币利差_回测.html"
+EPISODES = "2026-12-23_IDEA-067_货币利差_最差三段"
 RULE = "M-217 货币利差组合：利率高的多、低的空"
 SHARE = "M-218 同样股票风险的标普持仓"
 MOM = "M-219 八种货币的 12-1 动量组合"
@@ -339,7 +343,7 @@ def main(out: Path) -> Path:
         trading="每 21 个交易日调一次，次日开盘成交；价格线是持有合约的累计收益指数，不是现货汇率",
     )
     worst = es_book.worst_stretches(rule, 3)
-    (out / "episodes").mkdir(parents=True, exist_ok=True)
+    (out / EPISODES).mkdir(parents=True, exist_ok=True)
     ep_rows, ep_links = [], []
     for i, ep in enumerate(worst.to_dict(orient="records"), 1):
         peak, trough = pd.Timestamp(ep["peak"]), pd.Timestamp(ep["trough"])
@@ -351,7 +355,7 @@ def main(out: Path) -> Path:
             str(z.date()),
             phases=[es_panels.Phase(peak, trough, "red", "高点到低点")],
         )
-        written = es_render.write(study, out / "episodes", pictures=False)
+        written = es_render.write(study, out / EPISODES, pictures=False)
         window = es_book.Window.of(eb, str(peak.date()), str(trough.date()))
         loss = es_book.profit_by_holding(eb, window).iloc[-1].sort_values()
         stretch = slice(peak + pd.Timedelta(days=1), trough)
@@ -447,6 +451,7 @@ h1{{font-size:23px}} h2{{font-size:18px;margin-top:34px;border-bottom:2px solid 
 .tag{{display:inline-block;background:#1f5fbf;color:#fff;border-radius:4px;padding:1px 9px;font-size:13px}}
 .box{{border:2px solid #b3372f;border-radius:8px;padding:6px 16px;background:#fdf6f5}}
 .t{{overflow-x:auto}} table{{border-collapse:collapse;font-size:13px;margin:8px 0}} th,td{{border:1px solid #ddd;padding:4px 8px;text-align:left;white-space:nowrap}} th{{background:#f4f6fa}}
+mjx-container[display="true"]{{overflow-x:auto;overflow-y:hidden}} .notation{{overflow-x:auto}} .notation td{{white-space:normal}}
 .r{{font-size:13.5px;color:#444;background:#f7f7f7;border-radius:6px;padding:8px 12px}}
 </style></head><body>
 <p><span class="tag">回测页 · 正式记录的一次试验</span> 只在这台电脑上，数字来自 CME 结算价，不进公开仓库</p>
@@ -521,7 +526,7 @@ w_{{i,t}}\\propto \\frac{{q_{{i,t}}}}{{\\sigma_{{i,t}}}}\\ (\\text{{再减去横
 <p>卡片记 FAIL（主管写那一行）。这次完整检验代替了原来计划的三次看收益；不再在 2010–2025 上按利差排序看收益。建议把它留作风险输入。</p>
 </body></html>
 """
-    target = out / "2026-12-23_IDEA-067_货币利差_回测.html"
+    target = out / PAGE
     target.write_text(page, encoding="utf-8")
     print(f"written: {target}")
     for line in ep_rows:
