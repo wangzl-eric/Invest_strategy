@@ -1,23 +1,31 @@
-"""The one report of each card (G224, owner decision DX173): its newest owner HTML page.
+"""The pages of each card (G224 DX173, split in two by the owner 2026-12-22, DX178; G246).
 
-A card shows ONE report. It is an HTML page, with a 中文 / English switch only when both versions of that same page exist.
-Markdown files (eda.md, report.md, reads.md) are not reports: they stay on GitHub for researchers.
+A card shows at most TWO pages: an exploration report (探索分析报告: a broad look at the product and the data) and a
+backtest report (回测报告: exactly the strategy the card describes). Every other page of the card is "related". A page is
+an HTML page, with a 中文 / English switch only when both versions of that same page exist. Markdown files (eda.md,
+report.md, reads.md) are not reports: they stay on GitHub for researchers.
+
+The kind of a page is read from its file name, ``日期_IDEA-编号_短名_类型.html`` (DX177): 数据探索 is the exploration,
+回测 and 筛选 are the backtest, 事件研究 and 复核 are related pages. A page without such a name (a method study, a tool's
+page) is only ever a related page.
 
 Where a card's pages are looked for, best place first (the *tier*):
 
 0. a study folder whose ``study.yaml`` names the card in ``card:`` (its own EDA), or a spec folder of the card
-   (``signals/<id>``, ``conditions/<id>``) or its pool folder (its own test): the newest of them wins;
+   (``signals/<id>``, ``conditions/<id>``) or its pool folder (its own test);
 1. a study folder whose ``study.yaml`` lists the card in ``ideas:``;
 2. a committed page whose file name carries the card id;
 3. a copy in the owner's reports folder whose name carries the card id (only when nothing above exists: the committed
    page is the same page, and the one that lasts).
 
-Among the pages of the best tier the newest one wins. In one folder an ``index.html`` is the report and its sibling pages
-are details. Two different pages in the same folder with no ``index.html`` are a choice nobody made: ``card_reports.yaml``
-holds the choice, and :func:`problems` fails a card that lacks it.
+A card's page of one kind is the page whose name carries its id. Two such pages of one kind are a choice nobody made:
+``card_reports.yaml`` holds the choice, and :func:`problems` fails a card that lacks it. A card with no page of its own
+shares another card's page only when ``card_reports.yaml`` says so.
 
 Version pair: ``<name>.zh.html`` and ``<name>.en.html`` (or the plain ``<name>.html``, read as English once a ``.zh`` one
 exists) in one folder are one page in two languages.
+
+``report_names.yaml`` maps the old file names to the new ones (DX177), so that an old link still opens.
 
 Pure functions of the repo's path list and files, so the home page (from a commit) and the pre-commit check (from the
 working tree) give the same answer.
@@ -25,6 +33,7 @@ working tree) give the same answer.
 
 from __future__ import annotations
 
+import functools
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -39,6 +48,22 @@ REPO_PAGES = re.compile(
     r"^(knowledge/studies|docs/data/history|docs/plans|alpha_research/research)/[^\\\r\n]+\.(html|png|svg|js|css|json)"
 )
 OVERRIDES = "alpha_research/research/card_reports.yaml"
+#: old page path -> new page path (DX177), so that old links keep opening
+RENAMES = "alpha_research/research/report_names.yaml"
+EXPLORATION, BACKTEST = "exploration", "backtest"
+KIND_ZH = {EXPLORATION: "探索分析报告", BACKTEST: "回测报告"}
+#: the type word of a page's name -> which of the two pages it can be ('' = a related page)
+TYPES = {"数据探索": EXPLORATION, "回测": BACKTEST, "筛选": BACKTEST, "事件研究": "", "复核": ""}
+NAME = re.compile(
+    r"^(?P<day>20\d\d-\d\d-\d\d)_(?P<card>IDEA-\d{3,})_(?P<short>.+)_(?P<type>"
+    + "|".join(TYPES)
+    + r")(?:[._](?:zh|en))?\.html$"
+)
+#: G245 names the pages of these two folders; until then their page is the card's exploration page
+PENDING_NAMES = (
+    "knowledge/studies/2026-12-21_eda_fallen-angels/",
+    "knowledge/studies/2026-12-21_eda_credit-cycle/",
+)
 #: Pages that belong to a report but are not the report: templates, episode pages, generated tear sheets, assets.
 _NOT_A_REPORT = re.compile(
     r"template|skeleton|/episodes/|tearsheet|_summary\.html$|/assets/|/figures/", re.I
@@ -46,11 +71,11 @@ _NOT_A_REPORT = re.compile(
 _DAY = re.compile(r"(20\d\d-\d\d-\d\d)")
 _LANG = re.compile(r"^(?P<stem>.+?)(?:[._](?P<lang>zh|en))?\.html$")
 TIER_ZH = {
-    0: "这张卡自己的探索分析或试验",
+    0: "这张卡自己的页面",
     1: "列出这张卡的研究",
     2: "文件名带卡号的页面",
     3: "主管放在报告文件夹的副本",
-    9: "主管指定的报告",
+    9: "主管指定的页面",
 }
 
 
@@ -80,6 +105,27 @@ class Page:
         m = _LANG.match(self.name)
         return (m["lang"] or "") if m else ""
 
+    @property
+    def pending(self) -> bool:
+        return self.tier == 0 and self.path.startswith(PENDING_NAMES)
+
+    @property
+    def card(self) -> str:
+        """The card id in a standard name, else ''."""
+        m = NAME.match(self.name)
+        return m["card"] if m else ""
+
+    @property
+    def type_zh(self) -> str:
+        """The type word of a standard name, else ''."""
+        m = NAME.match(self.name)
+        return m["type"] if m else ""
+
+    @property
+    def kind(self) -> str:
+        """``exploration``, ``backtest`` or '' (only a related page)."""
+        return TYPES.get(self.type_zh, EXPLORATION if self.pending else "")
+
 
 @dataclass
 class Pick:
@@ -95,6 +141,18 @@ class Pick:
     @property
     def ambiguous(self) -> bool:
         return bool(self.others) and not self.declared
+
+
+@dataclass
+class Reports:
+    """What the home page shows for one card: its two pages (either may be missing) and every other page it has."""
+
+    exploration: Optional[Pick] = None
+    backtest: Optional[Pick] = None
+    related: List[Page] = field(default_factory=list)
+
+    def get(self, kind: str) -> Optional[Pick]:
+        return self.exploration if kind == EXPLORATION else self.backtest
 
 
 def names_in(folder: Path) -> List[str]:
@@ -115,19 +173,38 @@ def picks(
     cards: Iterable[str],
     report_names: Iterable[str] = (),
     moved: Optional[Mapping[str, str]] = None,
-) -> Dict[str, "Pick"]:
-    """card -> its one report, for every card that has one."""
+) -> Dict[str, "Reports"]:
+    """card -> its pages, for every card that has any."""
     names, choices = list(report_names), declared(files.get(OVERRIDES, ""))
     out = {}
     for card in cards:
-        got = pick(
-            card, candidates(card, paths, files, names, moved), choices.get(card)
-        )
-        if got:
-            out[card] = got
+        pages = candidates(card, paths, files, names, moved)
+        if pages:
+            out[card] = card_reports(card, pages, choices.get(card))
     return out
 
 
+def card_reports(
+    card: str, pages: Sequence[Page], choice: Optional[Mapping[str, str]] = None
+) -> Reports:
+    """The two pages of ``card`` among ``pages``, and the rest as related pages."""
+    choice = choice or {}
+    got = {
+        kind: pick(card, pages, choice.get(kind), kind)
+        for kind in (EXPLORATION, BACKTEST)
+    }
+    shown = {p.path for g in got.values() if g for p in (g.page, *g.versions.values())}
+    # a copy in the owner's reports folder is the committed page again: related lists copies only when nothing is committed
+    committed = any(p.where == "repo" for p in pages)
+    rest = [
+        p
+        for p in _order(list(pages))
+        if p.path not in shown and (p.where == "repo" or not committed)
+    ]
+    return Reports(got[EXPLORATION], got[BACKTEST], rest)
+
+
+@functools.lru_cache(maxsize=4096)
 def _yaml(text: str) -> dict:
     try:
         d = yaml.safe_load(text)
@@ -191,7 +268,8 @@ def candidates(
 
     def add(path: str, tier: int, root: str) -> None:
         if path not in found:
-            day = _day(root or path) or moved.get(root, "")
+            named = NAME.match(path.rsplit("/", 1)[-1])
+            day = named["day"] if named else _day(root or path) or moved.get(root, "")
             found[path] = Page(path, "repo", tier, root, day)
 
     for tier, folders in ((0, mine), (0, specs), (1, listed)):
@@ -229,39 +307,46 @@ def _order(pages: List[Page]) -> List[Page]:
     return out
 
 
-def declared(text: str) -> Dict[str, str]:
-    """``card_reports.yaml``: card id -> the page the owner or lead chose (a repo path or a reports-folder name)."""
+def declared(text: str) -> Dict[str, Dict[str, str]]:
+    """``card_reports.yaml``: card id -> {exploration: path, backtest: path}, the pages the owner or lead chose (a repo
+    path or a reports-folder name)."""
     out = {}
     for card, v in _yaml(text).items():
-        page = v.get("page") if isinstance(v, dict) else v
-        if page:
-            out[str(card)] = str(page)
+        if isinstance(v, dict):
+            got = {k: str(v[k]) for k in (EXPLORATION, BACKTEST) if v.get(k)}
+            if got:
+                out[str(card)] = got
     return out
+
+
+def renames(text: str) -> Dict[str, str]:
+    """``report_names.yaml``: old page path -> new page path."""
+    got = _yaml(text).get("renamed")
+    return {str(k): str(v) for k, v in got.items()} if isinstance(got, dict) else {}
 
 
 def pick(
     card: str,
     pages: Sequence[Page],
     choice: Optional[str] = None,
+    kind: str = EXPLORATION,
 ) -> Optional[Pick]:
-    """The one report of ``card``: the declared page if it is among the candidates, else the best one."""
+    """The card's page of one ``kind``: the declared page if it is of that kind, else the best one that carries the
+    card's id. Another card's page is shared only when it is declared."""
+    mine = [p for p in pages if p.kind == kind]
     if choice:
-        hit = next((p for p in pages if p.path == choice), None)
+        hit = next((p for p in mine if p.path == choice), None)
         if hit is not None:
             return Pick(hit, _versions(hit, pages), [], True)
-    ranked = _order(list(pages))
+    own = [p for p in mine if p.card == card or p.pending]
+    ranked = _order(own)
     if not ranked:
         return None
     top = ranked[0]
-    # only a card's own pages (tier 0) can be a choice nobody made; a version pair is one page
+    # two committed pages of one kind under the card's name are a choice nobody made; a version pair is one page
     others = (
-        [
-            p
-            for p in ranked
-            if (p.where, p.tier, p.root) == (top.where, top.tier, top.root)
-            and p.stem != top.stem
-        ]
-        if top.tier == 0
+        [p for p in ranked if p.where == "repo" and p.stem != top.stem]
+        if top.where == "repo"
         else []
     )
     return Pick(top, _versions(top, pages), others, False)
@@ -283,21 +368,24 @@ def _versions(page: Page, pages: Sequence[Page]) -> Dict[str, Page]:
     return {"zh": zh, "en": en} if zh and en else {}
 
 
-def tested_cards(files: Mapping[str, str], paths: Sequence[str]) -> Dict[str, str]:
-    """Cards that must have a report -> why: a concluded EDA, or a recorded screen or condition test.
+def required(
+    files: Mapping[str, str], paths: Sequence[str]
+) -> Dict[str, Dict[str, str]]:
+    """Cards that must have a page -> {kind: why}. A concluded EDA needs an exploration page; a recorded screen or
+    condition test needs a backtest (or screen) page.
 
     A recorded test is a spec folder of the card that holds a ``report.md`` (the screen writes it). A concluded EDA is a
     study of ``kind: eda`` whose ``eda.md`` states its recommendation.
     """
     have = set(paths)
-    out: Dict[str, str] = {}
+    out: Dict[str, Dict[str, str]] = {}
     for card, edas in pipeline._edas(dict(files), {}).items():
         if any(e.run for e in edas):
-            out[card] = "探索分析已写完"
+            out.setdefault(card, {})[EXPLORATION] = "探索分析已写完"
     for card in pipeline.cards(files.get(pipeline.IDEAS, "")):
         _, specs, _ = own_folders(card, files)
         if any(f"{s}/report.md" in have for s in specs):
-            out.setdefault(card, "有记录的试验")
+            out.setdefault(card, {})[BACKTEST] = "有记录的试验"
     return out
 
 
@@ -307,32 +395,52 @@ def problems(
     report_names: Iterable[str] = (),
     zh_cards: Optional[Set[str]] = None,
 ) -> List[str]:
-    """Why the one-report rule fails (G224 step 4b); [] when it holds.
+    """Why the two-pages rule fails (G246); [] when it holds.
 
-    A card with a concluded EDA or a recorded test needs one owner HTML page, and two different pages in one folder need
-    a choice in ``card_reports.yaml``. A card needs a Chinese line in ``cards_zh.yaml`` (``zh_cards``, when given).
+    A concluded EDA needs an exploration page and a recorded test a backtest page. Two pages of one kind under one card
+    need a choice in ``card_reports.yaml``, and a choice must name a page of that kind. A page in a card's own study or
+    spec folder is named ``日期_IDEA-编号_短名_类型.html``. A card needs a Chinese line in ``cards_zh.yaml``
+    (``zh_cards``, when given).
     """
     names = list(report_names)
     choices = declared(files.get(OVERRIDES, ""))
+    need = required(files, paths)
+    cards = list(pipeline.cards(files.get(pipeline.IDEAS, "")))
     bad: List[str] = []
-    for card, why in sorted(tested_cards(files, paths).items()):
+    named: Set[str] = set()
+    for card in sorted({*cards, *need, *choices}):
         pages = candidates(card, paths, files, names)
-        got = pick(card, pages, choices.get(card))
-        if card in choices and not (got and got.declared):
-            bad.append(
-                f"{card}: card_reports.yaml names {choices[card]}, which is not one of its pages"
-            )
-        elif got is None:
-            bad.append(
-                f"{card}: {why}, but no HTML report (make it: python -m alpha_research.research_pack home pages --convert)"
-            )
-        elif got.ambiguous:
-            bad.append(
-                f"{card}: two reports in one folder ({got.page.path}, {got.others[0].path}); "
-                f"name the one in {OVERRIDES}"
-            )
+        choice, why = choices.get(card, {}), need.get(card, {})
+        for kind in (EXPLORATION, BACKTEST):
+            got = pick(card, pages, choice.get(kind), kind)
+            if kind in choice and not (got and got.declared):
+                bad.append(
+                    f"{card}: card_reports.yaml names {choice[kind]} as its {kind} page, which is not one of its "
+                    f"{kind} pages"
+                )
+            elif got is None and kind in why:
+                what = (
+                    "exploration page (数据探索)"
+                    if kind == EXPLORATION
+                    else "backtest or screen page (回测 / 筛选)"
+                )
+                bad.append(
+                    f"{card}: {why[kind]}, but no {what} "
+                    "(make it: python -m alpha_research.research_pack home pages --convert)"
+                )
+            elif got and got.ambiguous:
+                bad.append(
+                    f"{card}: two {kind} pages ({got.page.path}, {got.others[0].path}); name one in {OVERRIDES}"
+                )
+        for p in pages:
+            own = p.tier == 0 and p.where == "repo" and not p.pending
+            if own and not NAME.match(p.name) and p.path not in named:
+                named.add(p.path)
+                bad.append(
+                    f"{card}: {p.path} is not named 日期_IDEA-编号_短名_类型.html (类型: {' / '.join(TYPES)})"
+                )
     if zh_cards is not None:
-        for card in pipeline.cards(files.get(pipeline.IDEAS, "")):
+        for card in cards:
             if card not in zh_cards:
                 bad.append(
                     f"{card}: no Chinese line in alpha_research/research/cards_zh.yaml"
@@ -370,6 +478,7 @@ def working_tree(root: Path) -> Tuple[List[str], Dict[str, str]]:
     want = [
         *pipeline.needed(paths),
         OVERRIDES,
+        RENAMES,
         *[p for p in paths if p.endswith("/cards_zh.yaml")],
     ]
     files = {

@@ -1,6 +1,6 @@
 # EDA — IDEA-109 Treasury futures 2s5s10s butterfly, level- and slope-neutral
 
-*2026-12-21 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed a4afd2ae, §9 in 144b568f, before any data) · owner page (Chinese): [treasury_butterfly_eda.html](treasury_butterfly_eda.html) · code: [flydata.py](flydata.py) (series), [checks.py](checks.py), [run_looks.py](run_looks.py), [run_panels.py](run_panels.py), [run_events.py](run_events.py), [build_page.py](build_page.py) · saved: [eda_results.json](eda_results.json), [p7_looks.json](p7_looks.json), [data/](data/)*
+*2026-12-21 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed a4afd2ae, §9 in 144b568f, before any data) · owner page (Chinese): [2026-12-21_IDEA-109_国债期货蝶式_数据探索.html](2026-12-21_IDEA-109_国债期货蝶式_数据探索.html) · code: [flydata.py](flydata.py) (series), [checks.py](checks.py), [run_looks.py](run_looks.py), [run_panels.py](run_panels.py), [run_events.py](run_events.py), [build_page.py](build_page.py) · saved: [eda_results.json](eda_results.json), [p7_looks.json](p7_looks.json), [data/](data/)*
 
 *Run 2026-12-21 by researcher session rf-team-g160-bond-state (G228, the lead's go of 2026-12-21). Order: series code;
 a dry run of the looks that printed only sample sizes; the three looks recorded once (ledger rows 85, 86, 87); then

@@ -1,4 +1,4 @@
-"""IDEA-106 EDA owner page (G208): soft_hard_eda.html, Chinese, from the saved results only (no data run).
+"""IDEA-106 EDA owner page (G208): 2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html, Chinese, from the saved results only (no data run).
 
 Reads eda_results.json, p7_looks.json, results/panels.json, results/state_monthly.csv.gz, results/series_monthly.csv.gz.
 Every chart and table carries 怎么看 / 说明什么; every formula a 符号说明 table; every number its time and kind.
@@ -21,7 +21,7 @@ from knowledge.shared.notation import notation_table
 
 HERE = Path(__file__).resolve().parent
 R = HERE / "results"
-OUT = HERE / "soft_hard_eda.html"
+OUT = HERE / "2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html"
 
 K_DESC = "描述性检验 · 2026-12-21 运行 · 状态和实际数据到 2025-09-30"
 K_LOOK = "记录的 P7 看数 · 2026-12-21 09:36 SGT 记录一次 · 训练期到 2021-12-31 · 信号账本第 80–82 行"

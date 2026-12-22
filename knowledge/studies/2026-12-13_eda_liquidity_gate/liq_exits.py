@@ -1,7 +1,7 @@
 # 2026-12-13, night: written by researcher etf-pairs-rv (goal G131). The owner asked to see each exit of the pair.
 """A second page for the owner, in Chinese: the pair's 28 exits, one event chart each, and what the buy-back does.
 
-    python liq_exits.py            # data/exits.json and report/exits.html
+    python liq_exits.py            # data/exits.json and report/2026-12-14_IDEA-093_抢美元信号转现金_事件研究.html
 
 The exits are the recorded ones (ledger row 57). Nothing is changed and nothing after 2021-12-31 is read. New here is
 only how the mix went on after each buy-back, up to 21 sessions, so the run is written in sandbox_log.jsonl.
@@ -275,8 +275,11 @@ def build() -> None:
     links = "".join(f'<a href="#e{x["no"]}">图 {NUMBER}-{x["no"]}</a>' for x in rows)
     body = body.replace("</nav>", f'<div class="numbers">{links}</div></nav>', 1)
     page = body + "<script>" + re.sub(r"{{(\w+)}}", lambda m: fill[m[1]], script)
-    (OUT / "exits.html").write_text(page)
-    print("report/exits.html", f"{(OUT / 'exits.html').stat().st_size / 1024:,.0f} KB")
+    (OUT / "2026-12-14_IDEA-093_抢美元信号转现金_事件研究.html").write_text(page)
+    print(
+        "report/2026-12-14_IDEA-093_抢美元信号转现金_事件研究.html",
+        f"{(OUT / '2026-12-14_IDEA-093_抢美元信号转现金_事件研究.html').stat().st_size / 1024:,.0f} KB",
+    )
 
 
 if __name__ == "__main__":

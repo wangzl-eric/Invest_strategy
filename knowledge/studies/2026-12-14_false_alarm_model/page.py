@@ -1,7 +1,7 @@
 # 2026-12-14: written by researcher etf-pairs-rv (goal G131/G134, IDEA-094). The owner's page, in Chinese.
 """The page of the false-alarm model: every chart and table numbered, the model on its own label first, the trade second.
 
-    python page.py                 # report/index.html from data/model.json and data/curves.csv; nothing is recomputed"""
+    python page.py                 # report/2026-12-14_IDEA-094_VIX警报换国债_数据探索.html from data/model.json and data/curves.csv; nothing is recomputed"""
 
 from __future__ import annotations
 
@@ -505,8 +505,12 @@ def build() -> None:
     body = re.sub(r"{{(\w+)}}", lambda m: fill.get(m[1], m[0]), body)
     body, numbers = lp.numbered(body)
     page = body + "<script>" + re.sub(r"{{(\w+)}}", lambda m: fill[m[1]], script)
-    (HERE / "report" / "index.html").write_text(page)
-    print("report/index.html", f"{len(page.encode()) / 1024:,.0f} KB", numbers)
+    (HERE / "report" / "2026-12-14_IDEA-094_VIX警报换国债_数据探索.html").write_text(page)
+    print(
+        "report/2026-12-14_IDEA-094_VIX警报换国债_数据探索.html",
+        f"{len(page.encode()) / 1024:,.0f} KB",
+        numbers,
+    )
 
 
 if __name__ == "__main__":

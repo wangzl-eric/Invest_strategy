@@ -1,5 +1,5 @@
-# 2026-12-19: created for G170. The owner page v0_book.html, in Chinese, from saved results only (no new run).
-"""Build ``v0_book.html`` from ``results/`` (SPY and 60/40 read from the lake to 2021-12-31 with G162's loader).
+# 2026-12-19: created for G170. The owner page 2026-12-19_IDEA-100_久期对冲信用利差_回测.html, in Chinese, from saved results only (no new run).
+"""Build ``2026-12-19_IDEA-100_久期对冲信用利差_回测.html`` from ``results/`` (SPY and 60/40 read from the lake to 2021-12-31 with G162's loader).
 
     DATA_LAKE_ROOT=... PYTHONPATH=. python <this folder>/build_page.py
 """
@@ -366,8 +366,10 @@ td,th{border:1px solid #ddd;padding:4px 8px;vertical-align:top}th{background:#f6
 <li>2018 Q4 三个账簿都比 R1 多跌约 0.6 个百分点。</li>
 <li>没测过的一个想法：给信用对固定的名义仓位，不让 R1 按它自己的低波动加大槽位。这要新卡片，并且同样受检验期太短的限制。</li></ol>
 </body></html>"""
-    (HERE / "v0_book.html").write_text(html + "\n", encoding="utf-8")
-    print("wrote", HERE / "v0_book.html")
+    (HERE / "2026-12-19_IDEA-100_久期对冲信用利差_回测.html").write_text(
+        html + "\n", encoding="utf-8"
+    )
+    print("wrote", HERE / "2026-12-19_IDEA-100_久期对冲信用利差_回测.html")
 
 
 if __name__ == "__main__":

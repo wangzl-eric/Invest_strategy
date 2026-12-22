@@ -2,7 +2,7 @@
 
 *2026-12-13 · researcher etf-pairs-rv, goal G118, theme stress-gate · descriptive data to 2025-09-30, P7 looks to
 2021-12-31 (three, run once each) · plan: [eda_plan.md](eda_plan.md), committed before any data (a2e5ed21) ·
-interactive page: [report/index.html](report/index.html) (download it to open) · notebook: [eda.ipynb](eda.ipynb),
+interactive page: [report/2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html](report/2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html) (download it to open) · notebook: [eda.ipynb](eda.ipynb),
 which rebuilds the saved numbers and checks them against the files · code: [checks.py](checks.py),
 [figures.py](figures.py)*
 
@@ -185,7 +185,7 @@ therefore holds about 1.6 separate bets, not four.
 
 **P4 events, regimes and change over time.** 41 alarms: 25 short scares, 9 tied to a run or a crisis, 7 on a scheduled
 date (my attribution, written before any payoff was computed). Every alarm is listed on the
-[page](report/index.html) and in [panels.json](data/panels.json). The three that were followed by a fall over 5% to the
+[page](report/2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html) and in [panels.json](data/panels.json). The three that were followed by a fall over 5% to the
 end of 2021:
 
 | out | back in | event | sessions | lowest point | gain from stepping out | on the base book |

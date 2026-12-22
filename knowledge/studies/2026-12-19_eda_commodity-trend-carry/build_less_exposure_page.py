@@ -1,4 +1,4 @@
-"""G178 owner page in Chinese: less_exposure.html from the saved results (no new statistic on returns).
+"""G178 owner page in Chinese: 2026-12-20_IDEA-105_商品趋势加展期_复核.html from the saved results (no new statistic on returns).
 
 Run: PYTHONPATH=. python knowledge/studies/2026-12-19_eda_commodity-trend-carry/build_less_exposure_page.py
 A lead box already on the page is kept.
@@ -24,7 +24,7 @@ import checks as C  # noqa: E402
 import less_exposure as L  # noqa: E402
 import signoff_note  # noqa: E402
 
-PAGE = HERE / "less_exposure.html"
+PAGE = HERE / "2026-12-20_IDEA-105_商品趋势加展期_复核.html"
 GREEN, BROWN, BLUE, GREY = "#2ca02c", "#8c564b", "#1f77b4", "#7f7f7f"
 
 

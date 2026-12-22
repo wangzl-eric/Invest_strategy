@@ -1,6 +1,6 @@
 # EDA — IDEA-108 VIX-futures term premium against the same-beta ES hold
 
-*2026-12-21 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 9f000e0c, before any data) · owner page (Chinese): [vix_term_premium_eda.html](vix_term_premium_eda.html) · code: [vxdata.py](vxdata.py) (series), [checks.py](checks.py), [run_looks.py](run_looks.py), [run_panels.py](run_panels.py), [run_events.py](run_events.py) · saved: [eda_results.json](eda_results.json), [p7_looks.json](p7_looks.json), [data/](data/)*
+*2026-12-21 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 9f000e0c, before any data) · owner page (Chinese): [2026-12-21_IDEA-108_做空VIX期货_数据探索.html](2026-12-21_IDEA-108_做空VIX期货_数据探索.html) · code: [vxdata.py](vxdata.py) (series), [checks.py](checks.py), [run_looks.py](run_looks.py), [run_panels.py](run_panels.py), [run_events.py](run_events.py) · saved: [eda_results.json](eda_results.json), [p7_looks.json](p7_looks.json), [data/](data/)*
 
 *Run 2026-12-21 by researcher session rf-team-g160-bond-state (G227, the lead's go of 2026-12-21). Order: series code
 written; descriptive checks run; the looks recorded once (ledger rows 83 and 84; P7-3 not run, plan §5); checks re-run on

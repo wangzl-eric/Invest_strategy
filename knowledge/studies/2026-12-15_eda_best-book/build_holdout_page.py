@@ -1,5 +1,5 @@
 # 2026-12-15: created by researcher base-book-components (lead goal G138).
-"""holdout.html: the one holdout run of G138, from results/holdout.json and results/holdout_daily.csv.gz only.
+"""2026-12-16_IDEA-095_多放股票急跌止损_回测.html: the one holdout run of G138, from results/holdout.json and results/holdout_daily.csv.gz only.
 
     PYTHONPATH=. python <this folder>/build_holdout_page.py
 """
@@ -567,7 +567,7 @@ def main() -> None:
         ),
     )
     html = html.replace("/*PLOTLY*/", get_plotlyjs())
-    path = HERE / "holdout.html"
+    path = HERE / "2026-12-16_IDEA-095_多放股票急跌止损_回测.html"
     path.write_text("\n".join(x.rstrip() for x in html.splitlines()) + "\n")
     print(path.name, f"{path.stat().st_size / 1e6:.1f} MB")
 

@@ -1,0 +1,81 @@
+# Old address -> new address of the report pages renamed on 2026-12-22 (G246; naming rule DX177:
+# 日期_IDEA-编号_短名_类型.html). The home page opens an old link through this list, including the links in the frozen
+# STRATEGY_TRACKER.md (on GitHub those links stay broken: look the new name up here).
+renamed:
+  "alpha_research/research/signals/issuance_mix_xs_idea005/report.html": "alpha_research/research/signals/issuance_mix_xs_idea005/2026-11-07_IDEA-005_国债发行定曲线弱点_筛选.html"
+  "alpha_research/research/signals/rebalance_flow_6040_idea006/report.html": "alpha_research/research/signals/rebalance_flow_6040_idea006/2026-11-07_IDEA-006_机构再平衡反向流_筛选.html"
+  "alpha_research/research/signals/bab_equity_xs_idea008/report.html": "alpha_research/research/signals/bab_equity_xs_idea008/2026-11-07_IDEA-008_低波高夏普加杠杆_筛选.html"
+  "alpha_research/research/signals/reserve_drain_idea016/report.html": "alpha_research/research/signals/reserve_drain_idea016/2026-11-07_IDEA-016_缩表停滞即收紧_筛选.html"
+  "alpha_research/research/signals/credit_equity_wedge_idea017/report.html": "alpha_research/research/signals/credit_equity_wedge_idea017/2026-11-12_IDEA-017_利差窄时弃信用选股_筛选.html"
+  "alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/report.html": "alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/2026-11-07_IDEA-036_市场离触发点差距_筛选.html"
+  "alpha_research/research/signals/tsmom_12_1_track_a/report.html": "alpha_research/research/signals/tsmom_12_1_track_a/2026-11-07_IDEA-037_跨资产十二月趋势_筛选.html"
+  "alpha_research/research/signals/trend_saturation_track_a_idea040/report.html": "alpha_research/research/signals/trend_saturation_track_a_idea040/2026-11-07_IDEA-040_趋势仓位到极端_筛选.html"
+  "alpha_research/research/signals/policy_path_zq_idea050/report.html": "alpha_research/research/signals/policy_path_zq_idea050/2026-11-07_IDEA-050_利率路径低估周期_筛选.html"
+  "alpha_research/research/signals/dollar_trend_idea051/report.html": "alpha_research/research/signals/dollar_trend_idea051/2026-11-12_IDEA-051_美元走弱非美跑赢_筛选.html"
+  "alpha_research/research/signals/vol_spike_idea052/report.html": "alpha_research/research/signals/vol_spike_idea052/2026-11-12_IDEA-052_波动飙升卖过头_筛选.html"
+  "alpha_research/research/signals/commodity_carry_xs_idea053/report.html": "alpha_research/research/signals/commodity_carry_xs_idea053/2026-11-12_IDEA-053_商品贴水持有报酬_筛选.html"
+  "alpha_research/research/signals/oil_shock_idea054/report.html": "alpha_research/research/signals/oil_shock_idea054/2026-11-12_IDEA-054_油价冲击传股市滞后_筛选.html"
+  "alpha_research/research/signals/oil_beta_diffusion_idea055/report.html": "alpha_research/research/signals/oil_beta_diffusion_idea055/2026-11-12_IDEA-055_油价敞口跨市扩散_筛选.html"
+  "alpha_research/research/signals/seasonality_xs_idea056/report.html": "alpha_research/research/signals/seasonality_xs_idea056/2026-11-12_IDEA-056_同段日历收益重复_筛选.html"
+  "knowledge/studies/2026-12-12_eda_skew-premium/eda.html": "knowledge/studies/2026-12-12_eda_skew-premium/2026-12-13_IDEA-058_负偏度各类有报酬_数据探索.html"
+  "knowledge/studies/2026-12-12_eda_hedging-pressure/eda.html": "knowledge/studies/2026-12-12_eda_hedging-pressure/2026-12-13_IDEA-061_商品套保付钱投机_数据探索.html"
+  "alpha_research/research/signals/lt_reversal_country_idea062/report.html": "alpha_research/research/signals/lt_reversal_country_idea062/2026-11-19_IDEA-062_跌最多国家股市反转_筛选.html"
+  "knowledge/studies/2026-12-01_eda_idea064_52w_high/eda.html": "knowledge/studies/2026-12-01_eda_idea064_52w_high/2026-12-02_IDEA-064_近52周高点延续_数据探索.html"
+  "knowledge/studies/2026-12-01_eda_idea065_basis_momentum/eda.html": "knowledge/studies/2026-12-01_eda_idea065_basis_momentum/2026-12-02_IDEA-065_商品基差动量_数据探索.html"
+  "knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/eda.html": "knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/2026-12-02_IDEA-066_股市大跌后动量失效_数据探索.html"
+  "knowledge/studies/2026-12-02_eda_cross_asset_carry/eda.html": "knowledge/studies/2026-12-02_eda_cross_asset_carry/2026-12-07_IDEA-067_同类期货持有收益_数据探索.html"
+  "knowledge/studies/2026-12-03_eda_etf_daily_timing/eda.html": "knowledge/studies/2026-12-03_eda_etf_daily_timing/2026-12-03_IDEA-071_ETF每日择时_数据探索.html"
+  "knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda.html": "knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/2026-12-07_IDEA-073_套保方付钱ETF收_数据探索.html"
+  "alpha_research/research/signals/auction_cycle_ts_idea074_rs3/report.html": "alpha_research/research/signals/auction_cycle_ts_idea074_rs3/2026-12-08_IDEA-074_国债拍卖接货报酬_筛选.html"
+  "knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/eda.html": "knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/2026-12-07_IDEA-075_宏观公布日报酬_数据探索.html"
+  "knowledge/studies/2026-12-07_eda_idea076_option_expiry_week/eda.html": "knowledge/studies/2026-12-07_eda_idea076_option_expiry_week/2026-12-07_IDEA-076_期权到期周托股市_数据探索.html"
+  "knowledge/studies/2026-12-07_eda_idea077_turn_of_month/eda.html": "knowledge/studies/2026-12-07_eda_idea077_turn_of_month/2026-12-07_IDEA-077_月末卖出月初买回_数据探索.html"
+  "knowledge/studies/2026-12-08_eda_idea079_iv_carry/eda.html": "knowledge/studies/2026-12-08_eda_idea079_iv_carry/2026-12-08_IDEA-079_指数期权贵时卖跨式_数据探索.html"
+  "knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/eda.html": "knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/2026-12-08_IDEA-080_卖30年国债跨式_数据探索.html"
+  "knowledge/studies/2026-12-08_eda_idea081_iv_calendar/eda.html": "knowledge/studies/2026-12-08_eda_idea081_iv_calendar/2026-12-08_IDEA-081_指数近月次月跨式_数据探索.html"
+  "knowledge/studies/2026-12-08_eda_idea082_event_straddle/eda.html": "knowledge/studies/2026-12-08_eda_idea082_event_straddle/2026-12-08_IDEA-082_公布日当天期权跨式_数据探索.html"
+  "knowledge/studies/2026-12-09_eda_etf_yield_carry/eda.html": "knowledge/studies/2026-12-09_eda_etf_yield_carry/2026-12-09_IDEA-083_同类高派息率ETF_数据探索.html"
+  "knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/eda.html": "knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/2026-12-13_IDEA-084_行业内部人齐买便宜_数据探索.html"
+  "knowledge/studies/2026-12-11_eda_tail-hedge/eda.html": "knowledge/studies/2026-12-11_eda_tail-hedge/2026-12-11_IDEA-085_按下跌快慢选对冲_数据探索.html"
+  "alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/report.html": "alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/2026-12-13_IDEA-086_股债两边趋势门控_筛选.html"
+  "knowledge/studies/2026-12-11_eda_vol_scale_6040/eda.html": "knowledge/studies/2026-12-11_eda_vol_scale_6040/2026-12-11_IDEA-087_股票仓位按波动缩放_数据探索.html"
+  "knowledge/studies/2026-12-12_eda_option_structure/eda.html": "knowledge/studies/2026-12-12_eda_option_structure/2026-12-13_IDEA-088_期权链先发下跌警报_数据探索.html"
+  "knowledge/studies/2026-12-13_eda_stress_gate/report/index.html": "knowledge/studies/2026-12-13_eda_stress_gate/report/2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html"
+  "knowledge/studies/2026-12-13_eda_liquidity_gate/report/index.html": "knowledge/studies/2026-12-13_eda_liquidity_gate/report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html"
+  "knowledge/studies/2026-12-13_eda_liquidity_gate/report/exits.html": "knowledge/studies/2026-12-13_eda_liquidity_gate/report/2026-12-14_IDEA-093_抢美元信号转现金_事件研究.html"
+  "knowledge/studies/2026-12-14_false_alarm_model/report/index.html": "knowledge/studies/2026-12-14_false_alarm_model/report/2026-12-14_IDEA-094_VIX警报换国债_数据探索.html"
+  "knowledge/studies/2026-12-15_eda_best-book/best_book.html": "knowledge/studies/2026-12-15_eda_best-book/2026-12-15_IDEA-095_多放股票急跌止损_数据探索.html"
+  "knowledge/studies/2026-12-15_eda_best-book/holdout.html": "knowledge/studies/2026-12-15_eda_best-book/2026-12-16_IDEA-095_多放股票急跌止损_回测.html"
+  "knowledge/studies/2026-12-16_eda_modular-book/modular.html": "knowledge/studies/2026-12-16_eda_modular-book/2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html"
+  "knowledge/studies/2026-12-16_eda_signal-decomposition/signals.html": "knowledge/studies/2026-12-16_eda_signal-decomposition/2026-12-16_IDEA-096_独立信号能否重建底仓_数据探索.html"
+  "knowledge/studies/2026-12-16_ladder-r1-r2-r4/ladder.html": "knowledge/studies/2026-12-16_ladder-r1-r2-r4/2026-12-16_IDEA-096_底仓拆独立模块_回测.html"
+  "knowledge/studies/2026-12-16_eda_curve-steepener/steepener.html": "knowledge/studies/2026-12-16_eda_curve-steepener/2026-12-16_IDEA-097_做陡动量替代久期_数据探索.html"
+  "knowledge/studies/2026-12-16_eda_credit-spread-hedged/credit_hedge.html": "knowledge/studies/2026-12-16_eda_credit-spread-hedged/2026-12-19_IDEA-100_久期对冲信用利差_数据探索.html"
+  "knowledge/studies/2026-12-19_sandbox_credit-v0-book/v0_book.html": "knowledge/studies/2026-12-19_sandbox_credit-v0-book/2026-12-19_IDEA-100_久期对冲信用利差_回测.html"
+  "knowledge/studies/2026-12-19_sandbox_credit-vol-scaling/vol_scaling.html": "knowledge/studies/2026-12-19_sandbox_credit-vol-scaling/2026-12-19_IDEA-100_久期对冲信用利差_复核.html"
+  "knowledge/studies/2026-12-16_eda_duration-direction/duration_direction.html": "knowledge/studies/2026-12-16_eda_duration-direction/2026-12-16_IDEA-101_久期方向可多可空_数据探索.html"
+  "knowledge/studies/2026-12-16_eda_managed-futures/cta.html": "knowledge/studies/2026-12-16_eda_managed-futures/2026-12-17_IDEA-102_管理期货趋势展期_数据探索.html"
+  "knowledge/studies/2026-12-16_eda_duration-insurance/duration_insurance.html": "knowledge/studies/2026-12-16_eda_duration-insurance/2026-12-17_IDEA-103_久期趋势买保险_数据探索.html"
+  "knowledge/studies/2026-12-17_sandbox_daily-insurance/daily_insurance.html": "knowledge/studies/2026-12-17_sandbox_daily-insurance/2026-12-17_IDEA-103_久期趋势买保险_回测.html"
+  "knowledge/studies/2026-12-19_sandbox_bond-state/bond_state.html": "knowledge/studies/2026-12-19_sandbox_bond-state/2026-12-19_IDEA-103_久期趋势买保险_回测.html"
+  "knowledge/studies/2026-12-19_sandbox_triple-barrier-insurance/triple_barrier.html": "knowledge/studies/2026-12-19_sandbox_triple-barrier-insurance/2026-12-19_IDEA-103_三重障碍判持有_回测.html"
+  "knowledge/studies/2026-12-19_eda_inflation-state-insurance/inflation_state_eda.html": "knowledge/studies/2026-12-19_eda_inflation-state-insurance/2026-12-19_IDEA-104_通胀状态买保险_数据探索.html"
+  "knowledge/studies/2026-12-19_eda_commodity-trend-carry/commodity.html": "knowledge/studies/2026-12-19_eda_commodity-trend-carry/2026-12-19_IDEA-105_商品趋势加展期_数据探索.html"
+  "knowledge/studies/2026-12-19_eda_commodity-trend-carry/less_exposure.html": "knowledge/studies/2026-12-19_eda_commodity-trend-carry/2026-12-20_IDEA-105_商品趋势加展期_复核.html"
+  "knowledge/studies/2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html": "knowledge/studies/2026-12-21_eda_soft-hard-momentum/2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html"
+  "knowledge/studies/2026-12-21_eda_vix-term-premium/vix_term_premium_eda.html": "knowledge/studies/2026-12-21_eda_vix-term-premium/2026-12-21_IDEA-108_做空VIX期货_数据探索.html"
+  "knowledge/studies/2026-12-21_eda_treasury-butterfly/treasury_butterfly_eda.html": "knowledge/studies/2026-12-21_eda_treasury-butterfly/2026-12-21_IDEA-109_国债期货蝶式_数据探索.html"
+  "knowledge/studies/2026-12-21_eda_insider-market-tilt/insider_market_tilt_eda.html": "knowledge/studies/2026-12-21_eda_insider-market-tilt/2026-12-22_IDEA-112_全市场内部人买入_数据探索.html"
+  "knowledge/studies/2026-12-21_eda_overnight-sp/overnight_sp_eda.html": "knowledge/studies/2026-12-21_eda_overnight-sp/2026-12-22_IDEA-113_只隔夜持有标普_数据探索.html"
+# Pages older than today's chart and notation rules that were only renamed: the chart hook (book_chart check) skips one
+# while its bytes are exactly these, as it skipped it before the rename. Any change to the page is checked like a new page.
+unchanged:
+  "knowledge/studies/2026-12-13_eda_liquidity_gate/report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html": 0580993617b9211dc35145ca52b488b773967c3d16992c3d48fd55bc1d6bed7d
+  "knowledge/studies/2026-12-13_eda_stress_gate/report/2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html": 97c174da69570be3ea4e2c1dba348b618407f18a8508d10deae267528e845b0f
+  "knowledge/studies/2026-12-14_false_alarm_model/report/2026-12-14_IDEA-094_VIX警报换国债_数据探索.html": b6e204c079c8f8d980b21725fdc5d09826dc7ac7bdbe4ddf1fe46e04476162c5
+  "knowledge/studies/2026-12-15_eda_best-book/2026-12-16_IDEA-095_多放股票急跌止损_回测.html": 4e390984f85e64d485f9b2437eb2c488ff31b1a152e267d8546eda8fa7494cde
+  "knowledge/studies/2026-12-16_eda_duration-direction/2026-12-16_IDEA-101_久期方向可多可空_数据探索.html": 9bb721cd8fce201b07de185531085054070c22e437bf33b453915d9edbff2e78
+  "knowledge/studies/2026-12-16_eda_duration-insurance/2026-12-17_IDEA-103_久期趋势买保险_数据探索.html": 7e26f1a51a3a35d4e22d727c3de9f42890abad5de61f687369d4c082ae571459
+  "knowledge/studies/2026-12-16_eda_modular-book/2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html": 43867e59888e11d7fe2b35e80980eab5e53c250ad85d6012dd65530efa26efaf
+  "knowledge/studies/2026-12-16_eda_signal-decomposition/2026-12-16_IDEA-096_独立信号能否重建底仓_数据探索.html": 697fc69153bf1addfb5548d46b5ee44b3856aedeb5e6b21ed8a466bd76b86df5
+  "knowledge/studies/2026-12-16_ladder-r1-r2-r4/2026-12-16_IDEA-096_底仓拆独立模块_回测.html": 34c195b0af46c412407a5f853e575e16b24c3c823083df9be2eb7c77d0fee5b2
