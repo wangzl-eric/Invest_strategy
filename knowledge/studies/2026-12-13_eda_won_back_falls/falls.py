@@ -632,6 +632,7 @@ def asset_months(d, asset: str) -> pd.DataFrame:
     out = pd.DataFrame(rows).T
     for c in ("fall", "back", "normal", "level"):
         out[c] = out[c].astype(float)
+    out["discovery"] = out["discovery"].astype(bool)
     out["falls"] = out["fall"] >= out["normal"]
     return out
 
@@ -688,3 +689,89 @@ def persistence(d) -> dict:
         ids = table.index.intersection(fm[pick].index)
         out[name] = (paths.loc[ids], table.loc[ids])
     return out
+
+
+def alternatives(d) -> pd.DataFrame:
+    """The deciding forecast comparison under choices the card assumed and did not compare (post hoc, description,
+    volatility only): another share won back, only the fall's own sessions left out, and a faster estimate.
+    """
+    f = forecasts(None)
+    base = f[~f["discovery"]]
+    m = d.months[~d.months["discovery"]]
+    rows = {}
+
+    def add(name, won_ids, other_ids, column="without", table=base):
+        a = shares(table.loc[table.index.intersection(won_ids)], column)
+        b = shares(table.loc[table.index.intersection(other_ids)], column)
+        rows[name] = {
+            "涨回组月份": len(won_ids),
+            "涨回组更准的比例": a["share"],
+            "其他大跌组月份": len(other_ids),
+            "其他大跌组更准的比例": b["share"],
+        }
+
+    falls = m[m["falls"]]
+    for name, cut in (
+        ("涨回一半以上（卡片的规则）", 0.5),
+        ("涨回三分之一以上", 1 / 3),
+        ("涨回三分之二以上", 2 / 3),
+    ):
+        add(name, falls.index[falls["back"] >= cut], falls.index[falls["back"] < cut])
+    only = base.copy()
+    for t in only.index:
+        row = d.months.loc[t]
+        p = risk_series(d, row["t_prev"]).loc[:t]
+        drop = d.days[(d.days > row["high"]) & (d.days <= row["low"])]
+        only.at[t, "without"] = vol(p.loc[~p.index.isin(drop)].tail(COV))
+    for h in ("short", "long"):
+        err = np.abs(np.log(only["without"] / only[f"{h}_real"]))
+        only[f"{h}_without"] = err
+    add(
+        "只去掉下跌的那几天",
+        falls.index[falls["back"] >= 0.5],
+        falls.index[falls["back"] < 0.5],
+        table=only,
+    )
+    add(
+        "不去掉任何月份，改用半衰期 63 日的指数加权",
+        falls.index[falls["back"] >= 0.5],
+        falls.index[falls["back"] < 0.5],
+        column="ewma",
+    )
+    return pd.DataFrame(rows).T
+
+
+def after_vs_window(d) -> pd.DataFrame:
+    """Volatility after the rebalance over the usual window's forecast, after a fall month and after other months."""
+    rows = []
+    for t, row in d.months[~d.months["discovery"]].iterrows():
+        p = risk_series(d, row["t_prev"])
+        usual, after = vol(p.loc[:t].tail(COV)), p.loc[p.index > t]
+        rows.append(
+            {
+                "month": t,
+                "falls": bool(row["falls"]),
+                "short": vol(after.iloc[:SHORT]) / usual
+                if len(after) >= SHORT
+                else np.nan,
+                "long": vol(after.iloc[SHORT:LONG]) / usual
+                if len(after) >= LONG
+                else np.nan,
+            }
+        )
+    x = pd.DataFrame(rows).set_index("month")
+    out = {}
+    for name, g in (
+        ("大跌月之后", x[x["falls"]]),
+        ("其他月份之后", x[~x["falls"]]),
+        ("全部月份之后", x),
+    ):
+        a, b = g["short"].dropna(), g["long"].dropna()
+        out[name] = {
+            "月份": int(len(a)),
+            "下一季：中位数": float(a.median()),
+            "下一季：高于原窗口的比例": float((a > 1).mean()),
+            "第 64–252 日：中位数": float(b.median()),
+            "第 64–252 日：高于原窗口的比例": float((b > 1).mean()),
+        }
+    return pd.DataFrame(out).T
