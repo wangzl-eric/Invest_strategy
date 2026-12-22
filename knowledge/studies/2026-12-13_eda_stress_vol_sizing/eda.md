@@ -104,7 +104,7 @@ A look reads the training period only, to 2021-12-31 (DX52). None was planned an
 Recommendation: close
 Reason: the rule fixed before the data closes the card if the four do not jump more than liquid assets, and their 95th percentile jump ratio is 1.68 against 1.68 (ratio 0.9997, a tie to three decimals; 1.01 with spring 2020), far from the 1.25 expected; the calm-before-the-jump pattern is also no stronger than in SPY or GLD.
 Concluded: 2026-12-22
-Lead decision: pending
+Lead decision: close (lead, 2026-12-22). Recomputed from the raw ETF files: the deciding ratio is 0.9997 (1.675 against 1.676, 206 month-ends) and stays between 0.94 and 1.17 at other percentiles, never near the 1.25 expected, so the line fixed on 2026-12-13 closes the card. The form of the rule weighs more than the tie: with a 2008 peak that a later month's volatility has passed only in March 2020 it keeps about a fifth of the four funds, which is a choice of weight and not a signal. Kept as a risk warning: in the two runs for cash LQD, HYG and EMB moved 7 to 13 times as much in the next month as in the quarter before, and last quarter's volatility cannot show that. How much HYG and EMB the base book should hold is a question for the book, together with IDEA-111; no trial is started here.
 
 ## 9. Failure review
 

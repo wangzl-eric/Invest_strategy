@@ -702,8 +702,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-13_eda_stress_vol_sizing` · complete · data to 2025-09-30
 
 - **Question**: Do LQD, HYG, EMB and TIP look calmer than they are before a run for cash, and is their own worst 63-session volatility so far a better number to size them on than the last 63 sessions (IDEA-090)?
-- **Verdict**: close recommended (lead decision pending): the four funds do not jump more than SPY, IEF and GLD at the 95th percentile (1.68 against 1.68, a tie at 0.9997); the rule is a standing cut of four fifths of the four funds
-- **Next step**: the lead decides on eda.md section 8: recommendation close, no trial; if HYG and EMB should weigh less in the base book, decide that as a weight of the book (section 9)
+- **Verdict**: close (lead, 2026-12-22): the four funds do not jump more than SPY, IEF and GLD at the 95th percentile (1.68 against 1.68, a tie at 0.9997); the rule is a standing cut of four fifths of the four funds
+- **Next step**: none on this card; how much HYG and EMB the base book should hold is a question for the book, together with IDEA-111 (eda.md section 9)
 
 | Input | From | Check |
 |---|---|---|

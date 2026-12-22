@@ -93,13 +93,19 @@ def table(title, head, rows, how=None, means=None) -> str:
 
 def chart(title, fig, how, means, height, legend=True, top=30, note="") -> str:
     _fig[0] += 1
+    # turned names under the bars need the room below the axis: the legend then goes on top
+    above = legend and fig.layout.xaxis.tickangle == -45
     fig.update_layout(
         template="plotly_white",
         font=dict(family="PingFang SC, sans-serif", size=11, color=INK),
-        margin=dict(l=8, r=8, t=top, b=30),
+        margin=dict(l=8, r=8, t=max(top, 44) if above else top, b=30),
         height=height,
         showlegend=legend,
-        legend=dict(orientation="h", y=-0.14, x=0, yanchor="top"),
+        legend=(
+            dict(orientation="h", y=1.03, x=0, yanchor="bottom")
+            if above
+            else dict(orientation="h", y=-0.14, x=0, yanchor="top")
+        ),
         hovermode="closest",
     )
     fig.update_yaxes(automargin=True)
@@ -834,7 +840,7 @@ def sec_book(d, R) -> str:
     f.update_xaxes(tickangle=-45)
     out.append(
         chart(
-            "每单位压力波动换到的超额收益（2008-01 到 2025-09）",
+            "每单位压力波动换到的超额收益（2008-01 到 2025-09，不含 2020 年 2–4 月）",
             f,
             "分子是这段时间的平均超额收益，分母是期末的 S。柱越高，为承担压力拿的报酬越多。",
             f"四只都低于标普、国债和黄金。换成普通夏普比率，四只（{min(rt[f'sharpe_{t}'] for t in S.FOUR):.2f}–{max(rt[f'sharpe_{t}'] for t in S.FOUR):.2f}）"
