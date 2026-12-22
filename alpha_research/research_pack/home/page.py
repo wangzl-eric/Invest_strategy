@@ -2296,7 +2296,9 @@ def _topic_curve(row: pipeline.Row, c: Optional["curves.Cover"]) -> Tuple[str, s
     except (KeyError, ValueError, ImportError) as exc:
         return f'<p class="warn small">{where}的曲线画不出来：{esc(exc)}</p>', ""
     read = _read(
-        "上图是 1 元的增长和从高点的回撤，蓝线是这本账，灰虚线是它要打败的比较对象；日期框和按钮改起点，下面的表跟着重算。"
+        "上图是 1 元的增长和从高点的回撤，蓝线是这本账"
+        + ("，灰虚线是它要打败的比较对象" if "bench" in cols else "")
+        + "；日期框和按钮改起点，下面的表跟着重算。"
         + ("两条线先调到每年 10% 波动，冒的险一样大，线越陡夏普越高。" if same else ""),
         f"这次运行的结论是 {esc(c.verdict)}：夏普 {sharpe}（{esc(c.sharpe_basis)}），最大回撤 {_pct(c.max_dd)}（记录里的原样数）。"
         + (
