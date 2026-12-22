@@ -3,7 +3,7 @@
 *2026-12-19 · G163 · researcher session spare-4 · pysystemtrade only (DX146), 19 commodity futures, data read
 1993-01-01..2011-05-31 (1970-1992 reserved for G127; CME 2011-06..2021-12 only as the seen window) · plan:
 [eda_plan.md](eda_plan.md), committed before any data at 9fe20f3e 2026-12-19T03:06:00+08:00 · page:
-[commodity.html](commodity.html) · notebook: [eda.ipynb](eda.ipynb)*
+[2026-12-19_IDEA-105_商品趋势加展期_数据探索.html](2026-12-19_IDEA-105_商品趋势加展期_数据探索.html) · notebook: [eda.ipynb](eda.ipynb)*
 
 > **Note 2026-12-21 (G197, [signoff_reread.md](signoff_reread.md)).** The numbers below use daily pysystemtrade prices and data to 2011-05. The sign-off (DX120) allows weekly and
 > monthly returns before 2010-06 only. Read again inside it, the rule still passes with less margin (p 0.033; 0.061 without 2008; trend alone 0.038 and 0.089). The base-book proxy's

@@ -143,11 +143,8 @@ def _pages(convert: bool, only: list) -> int:
             print(f"{why:8} {card}  {md}")
             continue
         state, missing = mdhtml.convert(md, root)
-        page = (
-            (root / mdhtml.target(md)).read_text(encoding="utf-8")
-            if state == "written"
-            else ""
-        )
+        made = mdhtml.target(md, root)
+        page = (root / made).read_text(encoding="utf-8") if state == "written" else ""
         lost = (
             mdhtml.lost_words((root / md).read_text(encoding="utf-8"), page)
             if page
@@ -156,7 +153,7 @@ def _pages(convert: bool, only: list) -> int:
         if lost or missing:
             failed += 1
         print(
-            f"{state:8} {card}  {mdhtml.target(md)}"
+            f"{state:8} {card}  {made}"
             + (f"  LOST {dict(list(lost.items())[:5])}" if lost else "")
             + (f"  NO FIGURE {missing}" if missing else "")
         )

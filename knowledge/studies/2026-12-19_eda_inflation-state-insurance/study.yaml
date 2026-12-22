@@ -21,7 +21,7 @@ inputs:
     dataset: fred/macro/global/native
     check: unverified
     note: "sandbox only until the owner signs off (DX152 does not cover these 8 series); monthly averages, share prices without dividends"
-report: inflation_state_eda.html
+report: 2026-12-19_IDEA-104_通胀状态买保险_数据探索.html
 ideas: [IDEA-104]
 verdict: "narrow: on CA, AU, FR, SE the 12-month vote predicts bonds in the positive-correlation state only weakly (P7-1 t 1.03; P7-2 t -0.87); no spec"
 next_step: "none here: lead decision 2026-12-19 is narrow, no spec and no further trial; the rising-rate or inflation state is an untested lead on IDEA-104, pointed to from IDEA-099"

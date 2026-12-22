@@ -216,7 +216,7 @@ class TestHoldout:
             r["verdict"]["of_record"]["bar"],
         ):
             assert f"{v:.2f}" in line
-        html = (HERE / "holdout.html").read_text()
+        html = (HERE / "2026-12-16_IDEA-095_多放股票急跌止损_回测.html").read_text()
         assert "<!-- 这里留给主管的读法 -->" in html and "[[" not in html.split("<script>")[0]
         assert "x0:'2022-01-01'" in html
 
@@ -254,7 +254,7 @@ class TestHoldout:
         assert f"**+{100 * gains['stocks|5']['both - closes']['lower_by']:.1f}%**" in text  # fmt: skip
 
     def test_the_page_leaves_the_lead_room_and_numbers_its_charts(self):
-        html = (HERE / "best_book.html").read_text()
+        html = (HERE / "2026-12-15_IDEA-095_多放股票急跌止损_数据探索.html").read_text()
         assert "<!-- 这里留给主管的读法 -->" in html and "[[" not in html.split("<script>")[0]  # fmt: skip
         for word in ("图", "表"):
             got = [int(x) for x in re.findall(rf'<p class="cap">{word} (\d+)', html)]

@@ -1,4 +1,4 @@
-"""IDEA-108 EDA owner page (G227): vix_term_premium_eda.html, Chinese, from the saved results only (no data run).
+"""IDEA-108 EDA owner page (G227): 2026-12-21_IDEA-108_做空VIX期货_数据探索.html, Chinese, from the saved results only (no data run).
 
 Reads eda_results.json, p7_looks.json, data/p7_detail.json, data/panels.json, data/events.json. Cboe's terms
 (docs/guides/local_file_ingest.md): no series derived from Cboe data is drawn, so the page holds counts, shares, means,
@@ -21,7 +21,7 @@ from knowledge.shared.book_chart import plotly_script
 from knowledge.shared.notation import notation_table
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "vix_term_premium_eda.html"
+OUT = HERE / "2026-12-21_IDEA-108_做空VIX期货_数据探索.html"
 J = lambda p: json.loads((HERE / p).read_text())  # noqa: E731
 
 K_DESC = "描述性检验 · 2026-12-21 运行 · 数据到 2025-09-30"

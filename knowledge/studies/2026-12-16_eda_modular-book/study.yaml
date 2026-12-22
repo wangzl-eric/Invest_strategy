@@ -14,7 +14,7 @@ inputs:
   - name: FRED DTB3, VIXCLS, VXVCLS, DGS10 (point-in-time)
     dataset: fred/macro/global/native
     check: signed-off
-report: modular.html
+report: 2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html
 ideas: [IDEA-096]
 verdict: >-
   R0 passes for both books: built from the five premia families with each book's own sizes, trend score, limits and

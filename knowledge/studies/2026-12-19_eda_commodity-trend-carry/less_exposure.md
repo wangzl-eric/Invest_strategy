@@ -2,7 +2,7 @@
 
 *2026-12-20 · researcher session spare-4 · train sandbox: no trial, no counted look, no simulated return, nothing from
 2022 on · plan [less_exposure_plan.md](less_exposure_plan.md) committed first, d36b702f 2026-12-20T16:51:42+08:00;
-script 830d6210 16:53; first run 16:55, rerun after one fix 16:58 · owner page [less_exposure.html](less_exposure.html)*
+script 830d6210 16:53; first run 16:55, rerun after one fix 16:58 · owner page [2026-12-20_IDEA-105_商品趋势加展期_复核.html](2026-12-20_IDEA-105_商品趋势加展期_复核.html)*
 
 *Text changed the same day after the independent check G182 (PR #362): t and p by formula carry the conclusion, every resampled or
 shifted-signal number is marked "not a basis" (DX155, DX156), no recorded number changed.*

@@ -10,6 +10,8 @@
 
 *2026-12-22 补充（owner 要求，G232）：每份写完的 EDA 都有一个只读的“逐步看”笔记本 `eda.ipynb`（或和已有笔记本并排的 `eda_walkthrough.ipynb`），一节对应 `eda.md` 的一节，下面是保存下来的中间结果的表和图；它不重跑任何查看、不写账本。`python -m knowledge.shared.eda notebook <文件夹>` 生成，`eda run` / `eda fill` 在结题后自动做，`eda check` 在笔记本缺失或过期时拦住。每张卡的页面列出这个文件夹的文件（正文、结果、数据、脚本）并能直接打开，笔记本可以在 JupyterLab（阅读副本，端口 8888）里打开。说明见 `docs/guides/research_home_page.md`。*
 
+*2026-12-22 补充（owner 决定，DX178，随 G246 的 PR 生效）：每张卡有两份分开的页面，取代 DX173 的“只有一份报告”。`eda.md` 对应的页面是**探索分析报告**（文件类型 数据探索），比卡片更宽，讲清产品和数据；有记录的试验另有**回测报告**（回测 或 筛选），只做卡片写的那个策略。页面名是 `日期_IDEA-编号_短名_类型.html`；从 `eda.md` 转出的页面叫 `…_数据探索.html`（上一条里的 `eda.html`、`report/index.html` 是旧名）。说明见 `docs/guides/research_home_page.md`「Two pages per card」。*
+
 ## 0. 为什么要加这一步
 
 研究分成两半：**探索**（搞懂数据、形成假设、找到失效条件）和**检验**（快筛 → 正式评审，只测一次、事先声明、计入试验次数）。

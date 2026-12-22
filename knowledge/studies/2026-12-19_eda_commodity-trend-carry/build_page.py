@@ -1,4 +1,4 @@
-"""IDEA-105 EDA page in Chinese (G163): commodity.html from the saved results (no look, no new statistic on returns).
+"""IDEA-105 EDA page in Chinese (G163): 2026-12-19_IDEA-105_商品趋势加展期_数据探索.html from the saved results (no look, no new statistic on returns).
 
 Run: ``PYTHONPATH=. python knowledge/studies/2026-12-19_eda_commodity-trend-carry/build_page.py``.
 Reads eda_results.json, p7_looks.json, results/{rest,posthoc}.json and the saved daily series; the notation examples
@@ -257,7 +257,7 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 <p class='note'>2026-12-19 · 研究员会话 spare-4 · 目标 G163 · 只用 pysystemtrade 一个数据源（DX146），19 个商品期货，1993-01 至 2011-05 ·
 1993 年以前不读（留给 G127），2011-06 以后的 CME 只作“已看过”的描述 · 计划在读任何数据之前提交：9fe20f3e，2026-12-19T03:06:00+08:00 ·
 三次计数查看 03:08:10 记录（signal ledger 第 74–76 行）· 规则 03:12（标签修正后，见第 6 节）。</p>
-<p class='note' id='g178-note' style='border-left:4px solid #8c564b;background:#f6f6f2;padding:8px 14px'><b>2026-12-20 更正（研究员，G178）：</b>这一页把好处说成“对冲形状”和“去掉了 LO 的股票 beta”，在这段数据里不成立。下跌月里 LO 每月赚 0.27%，TC 赚 1.42%：TC 赢在自己赚钱，没有看到额外的保护。数字不变，读法以 <a href='less_exposure.html'>新的一页</a> 为准。</p>
+<p class='note' id='g178-note' style='border-left:4px solid #8c564b;background:#f6f6f2;padding:8px 14px'><b>2026-12-20 更正（研究员，G178）：</b>这一页把好处说成“对冲形状”和“去掉了 LO 的股票 beta”，在这段数据里不成立。下跌月里 LO 每月赚 0.27%，TC 赚 1.42%：TC 赢在自己赚钱，没有看到额外的保护。数字不变，读法以 <a href='2026-12-20_IDEA-105_商品趋势加展期_复核.html'>新的一页</a> 为准。</p>
 <div class='verdict'><b>结论：按预设规则通过，建议写 spec（由主管决定）。</b>问题是：底仓的商品袋改成“趋势加展期、能做空”（TC），在股债 60/40 亏钱的月份里是不是比只做多（LO）好。
 在 1994-03 到 2011-05 的 {rule['down_months']} 个压力月里，TC 每月比 LO 多 <b>{pct(rule['mean_down_pct'], 2)}</b>（p = {rule['p']:.3f}）；
 <b>去掉 2008 年</b>还多 {pct(ex08['mean_down_pct'], 2)}（p = {ex08['p']:.3f}），<b>只看 1993–2005</b> 多 {pct(early['mean_down_pct'], 2)}（p = {early['p']:.3f}）；
@@ -335,8 +335,12 @@ D 对标普 500 和 10 年国债的月度 beta（Newey-West）：标普 {p['P2_D
 <script>window.MathJax={{tex:{{inlineMath:[['$','$']]}}}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
 </head><body>{body}
 </body></html>"""
-    (HERE / "commodity.html").write_text(signoff_note.add(page, "G163"))
-    print("wrote", HERE / "commodity.html", len(page) // 1024, "KB")
+    (HERE / "2026-12-19_IDEA-105_商品趋势加展期_数据探索.html").write_text(
+        signoff_note.add(page, "G163")
+    )
+    print(
+        "wrote", HERE / "2026-12-19_IDEA-105_商品趋势加展期_数据探索.html", len(page) // 1024, "KB"
+    )
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 # 2026-12-15: created by researcher base-book-components (lead goal G137).
-"""The page for the owner, ``best_book.html``: Chinese, every chart and table numbered, every number read from results/.
+"""The page for the owner, ``2026-12-15_IDEA-095_多放股票急跌止损_数据探索.html``: Chinese, every chart and table numbered, every number read from results/.
 
     PYTHONPATH=. python <this folder>/build_page.py      # after race.py, books.py, reads.py, eda run and checks.py
 
@@ -945,7 +945,7 @@ def main() -> None:
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = html.replace("/*DATA*/null", text.replace("</", "<\\/"))
     html = html.replace("/*PLOTLY*/", get_plotlyjs())
-    path = HERE / "best_book.html"
+    path = HERE / "2026-12-15_IDEA-095_多放股票急跌止损_数据探索.html"
     path.write_text("\n".join(x.rstrip() for x in html.splitlines()) + "\n")
     print(path.name, f"{path.stat().st_size / 1e6:.1f} MB")
 

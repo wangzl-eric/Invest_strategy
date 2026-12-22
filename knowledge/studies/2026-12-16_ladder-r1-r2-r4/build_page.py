@@ -1,5 +1,5 @@
 # 2026-12-16: created by researcher session spare-4 (lead goal G144). Builds the owner page from saved outputs only.
-"""ladder.html: rungs R1, R2, R4 of IDEA-096's ladder, method first, in Chinese. Refits nothing.
+"""2026-12-16_IDEA-096_底仓拆独立模块_回测.html: rungs R1, R2, R4 of IDEA-096's ladder, method first, in Chinese. Refits nothing.
 
     PYTHONPATH=. python <this folder>/build_page.py
 """
@@ -403,8 +403,8 @@ table{{border-collapse:collapse;font-size:12.5px;margin:6px 0}}td,th{{border:1px
 th{{background:#f4f4f4}}.tw{{overflow-x:auto}}.cap{{font-weight:bold;margin-top:16px}}.note{{font-size:12px;color:#666}}
 .warn{{background:#fff6e5;border:1px solid #f0c36d;padding:8px 12px;border-radius:6px}}.what{{background:#f7f9fc;border:1px solid #cdd8ea;padding:8px 12px;border-radius:6px}}
 </style></head><body>{body}</body></html>"""
-    (HERE / "ladder.html").write_text(page, encoding="utf-8")
-    print("ladder.html", round(len(page.encode()) / 1024), "KB")
+    (HERE / "2026-12-16_IDEA-096_底仓拆独立模块_回测.html").write_text(page, encoding="utf-8")
+    print("2026-12-16_IDEA-096_底仓拆独立模块_回测.html", round(len(page.encode()) / 1024), "KB")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="source-sha256" content="d844704287921ee806dc163410af8ba9f11963aa834e03c9e78e63ee5a616e46">
+<meta name="source-file" content="eda.md">
+<title>EDA — IDEA-082 the ES straddle that expires on a scheduled release day</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#fff;
+color:var(--ink);line-height:1.6;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.note{background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:14px;
+color:var(--ink2);margin-bottom:24px}
+h1{font-size:28px;line-height:1.25;margin:0 0 12px}
+h2{font-size:22px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:18px;margin:24px 0 8px}h4{font-size:16px}
+a{color:var(--blue)}
+table{border-collapse:collapse;display:block;overflow-x:auto;margin:12px 0}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:var(--wash)}
+code{background:var(--wash);padding:1px 4px;border-radius:3px;font-size:.92em}
+pre{background:var(--wash);padding:12px;overflow-x:auto;border-radius:6px}pre code{background:none;padding:0}
+blockquote{border-left:3px solid var(--line);margin:12px 0;padding:2px 14px;color:var(--ink2)}
+img{max-width:100%;height:auto}
+.missing{color:#b42318}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-08_eda_idea082_event_straddle/eda.md">knowledge/studies/2026-12-08_eda_idea082_event_straddle/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<h1 id="eda--idea-082-the-es-straddle-that-expires-on-a-scheduled-release-day">EDA — IDEA-082 the ES straddle that expires on a scheduled release day</h1>
+<p><em>2026-12-08, researcher event-flows, plan goal G80. Source: the owner's ask &quot;vix 或者SPY options做event
+driven IV carry 可以吗&quot; and &quot;开吧&quot;. Plan: <code>eda_plan.md</code>, committed and pushed before any data run
+(062d5b6).</em></p>
+<p><em>Files:</em></p>
+<ul>
+<li>straddles: <code>event_straddles.py</code> → <code>data/event_straddles.csv</code> (1,997 expiry days, 2010-07 to
+2025-09: 329 release days, 1,668 ordinary);</li>
+<li>checks: <code>checks.py</code> → <code>eda_results.json</code>;</li>
+<li>panels: <code>run_panels.py</code> → <code>data/panels.json</code> and <code>eda_assets/event_iv_premium.png</code>;</li>
+<li>looks: <code>run_looks.py</code> → <code>p7_looks.json</code> (ledger rows 44 and 45); the figures each look reports
+beside its statistic: <code>look_details.py</code> → <code>data/look_details.json</code> and
+<code>eda_assets/p7_cumulative.png</code>.</li>
+</ul>
+<p><em>Descriptive rows read to 2025-09-30. The straddle's P&amp;L was read only by the power check (mean or
+intercept removed, never printed) and then by the two counted looks, on training data to
+2021-12-31.</em></p>
+<p><strong>The answer in one paragraph.</strong> The release day is priced as the thesis says:</p>
+<ul>
+<li>The ES option that expires on a payrolls, CPI or FOMC day is priced at <strong>+5.8 vol points</strong> over
+the ordinary expiry days of the month before (median +3.9), on 82% of release days. Its implied
+move is 86 bp against 74 bp.</li>
+<li>Implied vol falls after the release: the 30-day ATM vol drops 0.25 points on release days and
+rises 0.04 on ordinary days.</li>
+<li>Costs are small next to the premium: 1x is 3.5% of the implied move.</li>
+</ul>
+<p>But the premium is mostly paid back by the move:</p>
+<ul>
+<li>Over the 213 training release days, selling the straddle kept <strong>+6.4 bp gross per event</strong>: 8.5%
+of the premium, the card's prior. Net of 1x costs it kept <strong>+3.5 bp</strong>. The alpha after the ES
+return is <strong>+3.6 bp, <span class="math">\(t\)</span> = 0.96, one-sided <span class="math">\(p\)</span> = 0.17</strong> (P7-1).</li>
+<li>It earns <strong>6.6 bp more</strong> than the same straddle on an ordinary expiry day (<span class="math">\(t\)</span> = 1.45,
+<span class="math">\(p\)</span> = 0.074; P7-2). Ordinary one-session straddles lose 3.1 bp net.</li>
+<li>The halves split: <strong>+9.4 bp net in 2010-2016 (<span class="math">\(t\)</span> 1.5) and −0.6 bp in 2017-2021 (<span class="math">\(t\)</span> −0.1)</strong>.
+The whole gain is the first 21 events, 2010-2011; from 2012 on it is −0.8 bp (post hoc).
+At 2x costs the whole training period keeps +0.6 bp.</li>
+</ul>
+<p>Both looks are inconclusive at this power (P7-1 was powered 0.46 at the prior, P7-2 0.20). The
+out-of-sample half earns nothing, so the EDA recommends <strong>close</strong>.</p>
+<h2 id="1-economic-logic">1. Economic logic</h2>
+<p>A hedger who must be protected over a known release buys the option that expires on the release
+day: it is the cheapest claim that covers exactly that gap. The dealer short that option cannot
+hedge the gap by trading futures before it, so it charges for it. Andersen, Fusari &amp; Todorov (2017)
+measure that charge in the weekly S&amp;P options; Beber &amp; Brandt (2006) show implied vol falls once the
+release resolves.</p>
+<p>Selling that straddle at the prior settle, delta-hedged and held to expiry, collects the charge
+minus the realised gap. Its beta to the index is near zero, so the alpha after the ES return should
+be close to the raw P&amp;L. The card tests this on ES options because SPY options (OPRA) and VIX
+futures are not in the lake.</p>
+<p>It would fail:</p>
+<ul>
+<li>when a release surprises far beyond the priced move (<code>vol_spike</code>);</li>
+<li>in high vol, when every release moves the index more (<code>high_vol</code>);</li>
+<li>in bear markets, when releases are read for recession (<code>equity_bear</code>);</li>
+<li>under crowding, when short-dated selling after 2021 compresses the premium (<code>post_2021</code>);</li>
+<li>when a release is moved or cancelled after the trade is set (not measurable by a proxy).</li>
+</ul>
+<h2 id="2-implications-results">2. Implications: results</h2>
+<table>
+<thead>
+<tr>
+  <th>check</th>
+  <th>link</th>
+  <th>result</th>
+  <th>key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>event_volume</code></td>
+  <td>who</td>
+  <td>not measurable</td>
+  <td>The lake's weekly parents carry cleared volume on only 24% of days; the ratio cannot be formed (post hoc note 1).</td>
+</tr>
+<tr>
+  <td><code>event_iv_premium</code></td>
+  <td>pressure</td>
+  <td><strong>holds</strong></td>
+  <td>Release-day implied vol over the local baseline: +5.8 vol points mean, +3.9 median, above 0 on 82% of 327 events. CPI +7.6, FOMC +6.8, NFP +4.7. Implied move 85.9 bp on release days, 74.2 on ordinary days.</td>
+</tr>
+<tr>
+  <td><code>vol_crush</code></td>
+  <td>trace</td>
+  <td><strong>holds</strong></td>
+  <td>30-day ATM vol from <span class="math">\(t-1\)</span> to <span class="math">\(t\)</span>: −0.25 vol points on release days (65% fall), +0.04 on ordinary days (54% fall); difference −0.28. NFP −0.33, FOMC −0.15, CPI −0.12.</td>
+</tr>
+<tr>
+  <td><code>costs_vs_premium</code></td>
+  <td>trace</td>
+  <td><strong>holds</strong></td>
+  <td>1x costs 2.35 bp (2x 4.70) against an 85.9 bp implied move: 3.5%. Falling from 5.4% (2010) to 1.2% (2025) as the index rose. Mean hedge 0.04 futures per straddle.</td>
+</tr>
+<tr>
+  <td><code>p7_1_event_alpha</code></td>
+  <td>returns</td>
+  <td>undecided</td>
+  <td>Alpha after the ES return, net 1x: +3.56 bp per event, <span class="math">\(t\)</span> 0.96, <span class="math">\(p\)</span> 0.168, 213 events; BH-adjusted 0.67 (ledger 44).</td>
+</tr>
+<tr>
+  <td><code>p7_2_event_vs_ordinary</code></td>
+  <td>returns</td>
+  <td>undecided</td>
+  <td>Release minus ordinary, net 1x: +6.57 bp, <span class="math">\(t\)</span> 1.45, <span class="math">\(p\)</span> 0.074, 1,086 days; BH-adjusted 0.50 (ledger 45).</td>
+</tr>
+<tr>
+  <td><code>power_at_prior</code></td>
+  <td>returns</td>
+  <td><strong>holds</strong></td>
+  <td>P7-1: detection 0.066 at 0, <strong>0.456</strong> at 8% of premium (prior), 0.896 at 16%. P7-2: 0.054 at 0, <strong>0.202</strong> at 4% (prior), 0.472 at 10%.</td>
+</tr>
+<tr>
+  <td><code>surprise_and_crash_legs</code></td>
+  <td>failure:vol_spike</td>
+  <td><strong>holds</strong></td>
+  <td>6.4% of release days sit in <code>vol_spike</code>; the implied move there is 143 bp against 82 outside: the market prices the stress.</td>
+</tr>
+<tr>
+  <td><code>high_vol_events</code></td>
+  <td>failure:high_vol</td>
+  <td>undecided</td>
+  <td>13.7% of release days in <code>high_vol</code>; premium +11.6 vol points inside, +4.9 outside (the plan expected no larger inside).</td>
+</tr>
+<tr>
+  <td><code>bear_events</code></td>
+  <td>failure:equity_bear</td>
+  <td>undecided</td>
+  <td>1.8% of release days (6) in <code>equity_bear</code>, below the plan's 2% to 15%; premium +12.3 inside.</td>
+</tr>
+<tr>
+  <td><code>crowding_events</code></td>
+  <td>failure:post_2021</td>
+  <td>undecided</td>
+  <td>Premium +3.5 vol points (2010-2016), +4.3 (2017-2021), <strong>+9.2 (2022-2025-09)</strong>: larger after 2021, not smaller.</td>
+</tr>
+<tr>
+  <td><code>moved_releases</code></td>
+  <td>failure:moved</td>
+  <td>listed</td>
+  <td>487 scheduled releases, 7 unscheduled rows (the 2020-03 emergency FOMCs). 152 scheduled releases have no expiring option, mostly CPI and FOMC before 2017 (the chain's Wednesday weeklies start then). The 2013 shutdown moved NFP to 10-22.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Intuition, row by row.</em></p>
+<ul>
+<li><strong>pressure:</strong> At the training mean forward of 2,525, a release-day straddle expiring the next
+session is priced at about 75 bp, 19 index points. An ordinary day's is priced at about 15 vol
+points; the release day's at about 18 (training means). That 3 to 4 point gap is what the card
+sells.</li>
+<li><strong>trace:</strong> On a release day the market's 30-day vol falls a quarter of a point once the number is
+out. On an ordinary day it does not move. The release premium is resolved, as Beber &amp; Brandt find.</li>
+<li><strong>costs:</strong> Two option ticks (0.5 points) plus a little for the exercised future is about 0.75
+index points, 2.9 bp at a 2,525 index, under 4% of the premium. Costs are not what eats the trade.</li>
+<li><strong>power:</strong> Draw the 213 training events with replacement, the intercept removed, and plant 8% of
+each event's premium. The look's <span class="math">\(t\)</span> clears 1.645 in 46% of draws: a coin flip. With nothing
+planted it clears 7%, so the test is fair. It would need 16% of the premium to clear 90% of the
+time.</li>
+</ul>
+<h2 id="3-standard-panels">3. Standard panels</h2>
+<p><strong>P1 signal and input audit.</strong></p>
+<ul>
+<li>1,997 expiry days from 2010-07 to 2025-09; 1,993 trade. Four have no chain at <span class="math">\(t-1\)</span>: three
+ordinary days and 2023-04-07, the NFP released on Good Friday.</li>
+<li>Release days by type: NFP 178, CPI 79, FOMC 65, CPI and FOMC the same day 6. By year 7 (2010) to
+31 (2023-2024); 12 to 15 a year before 2017, 21 to 31 after, when the chain's Monday and Wednesday weeklies start.</li>
+<li>Ordinary days by year: 17 (2010) to 221 (2024). By weekday: Friday 480, Monday 410, Wednesday 363,
+Tuesday 214, Thursday 198.</li>
+<li>Parent chosen: the Friday weeklies EW1-EW4 and EW month-end most often (797), then the Wednesday
+E1C-E5C (450), Monday E1A-E5A (408), Tuesday (172) and Thursday (166).</li>
+<li>Every forward comes from the future the option settles into; no implied-vol inversion failed.</li>
+<li>The strike sits a median 3.4 bp from the forward (at most 22.7 bp).</li>
+<li>Time to expiry at entry: 1 day on 1,498 days, 3 days (Friday to Monday) on 379, 2 to 4 days on
+the rest (holidays).</li>
+<li>One release day (2010-07-02) lacks a local baseline (no ordinary expiry in the 28 days before).</li>
+</ul>
+<p><strong>P4 events, regimes and change over time.</strong></p>
+<ul>
+<li>12 of the owner's 17 anchors from 2010 on verify on ES returns. Five fall on or the session after
+a release day: the US downgrade (2011-08-08, the Monday after NFP), volmageddon (2018-02-05, the
+Monday after NFP), the first hike of 2022 (FOMC 2022-03-16), SVB (2023-03-10, NFP) and the yen
+carry unwind (2024-08-05, the Monday after NFP).</li>
+<li>Implied move on release days, mean by year: 111 bp (2010), 36 (2017, the low), 119 (2020), 148
+(2022, the high), 97 (2025). By type: CPI 92, FOMC 87, NFP 83.</li>
+<li>Premium over the local baseline by year: +0.5 vol points (2010), +1.2 (2017), +7.9 (2020), +12.8
+(2022), +7.6 (2025).</li>
+<li>Release days in <code>vol_spike</code> 6.4%, <code>high_vol</code> 13.7%, <code>equity_bear</code> 1.8%, <code>post_2021</code> 43%.</li>
+<li>Figure: <code>eda_assets/event_iv_premium.png</code> (implied vol of each one-session straddle, release days
+by type over ordinary days; and the premium over the local baseline per release).</li>
+</ul>
+<p><strong>P8 redundancy.</strong> The release premium (per event) against what other series already read:</p>
+<ul>
+<li>the VIX level: correlation 0.40 in levels and 0.39 in changes;</li>
+<li>WP-1.2's <code>atm_iv_30</code>: 0.46 and 0.51;</li>
+<li>NFP and FOMC dummies: −0.15 and +0.06.</li>
+</ul>
+<p>Together they explain 26% of its variance: the premium is mostly its own series, larger when vol
+is high.</p>
+<p>Overlap with other cards of the theme:</p>
+<ul>
+<li>IDEA-075's announcement sessions: 100% (the same calendar, by construction);</li>
+<li>IDEA-076's expiration weeks: 16%;</li>
+<li>IDEA-077's turn window: 27%.</li>
+</ul>
+<h2 id="4-failure-conditions">4. Failure conditions</h2>
+<ul>
+<li><strong>vol_spike.</strong> The market prices the stress: the implied move inside <code>vol_spike</code> is 143 bp against
+82 outside. The worst release days of training are not crash days. They are surprise days in calm
+markets: 2019-01-04 (NFP and Powell's remarks, ES +341 bp against a 152 bp implied move, −193 bp
+net) and 2018-02-02 (NFP, −233 bp against 63 bp, −185 bp net). On 2020-03-06 the straddle earned
++40 bp; on 2020-03-11 (CPI) it lost 136 bp.</li>
+<li><strong>high_vol.</strong> The premium is larger inside (+11.6 against +4.9 vol points). Whether the P&amp;L is
+larger too was not looked at: the plan declared no look by regime.</li>
+<li><strong>equity_bear.</strong> Too rare to read: 6 release days.</li>
+<li><strong>post_2021.</strong> The priced premium more than doubles after 2021 (+9.2 vol points against +4.3 in
+2017-2021). That is the opposite of crowding. Its P&amp;L lies past the training period and was not
+read.</li>
+<li><strong>moved or cancelled releases (not measurable by a proxy).</strong> In 2020-03 the Fed met unscheduled
+four times. The card trades only scheduled rows, so those days are ordinary expiry days in this
+table. The 2013 shutdown moved NFP from 10-04 to 10-22.</li>
+</ul>
+<h2 id="5-spec-choices">5. Spec choices</h2>
+<p>None. The straddle is one construction fixed in the card and plan: the ATM strike at the prior
+settle, delta-hedged with the future, held to the expiry settle, on every scheduled release day with
+an expiring ES option. It has no score, threshold or parameter to choose. The costs follow IDEA-079's
+convention (1 tick per option, half a tick per future) with a 2x line.</p>
+<h2 id="6-prior-and-power">6. Prior and power</h2>
+<p><strong>The card's written prior.</strong></p>
+<ul>
+<li>P7-1: the short straddle keeps 8% of the release-day premium gross (range 0 to 16%), about +3 bp
+per event net of 1x; the alpha about the same.</li>
+<li>P7-2: the release day keeps 4% of its premium more than an ordinary expiry day (range 0 to 10%).</li>
+<li>The lead's table gives 0.41 at IC 0.04; not used, since the look's statistic is a mean per event.</li>
+</ul>
+<p><strong>The EDA's planted check.</strong> The real training series (213 release days, 873 ordinary days), 500
+draws each, seed 20261208+82:</p>
+<table>
+<thead>
+<tr>
+  <th>look</th>
+  <th>planted</th>
+  <th>detection (one-sided <span class="math">\(t \ge 1.645\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>P7-1</td>
+  <td>0</td>
+  <td>0.066</td>
+</tr>
+<tr>
+  <td>P7-1</td>
+  <td>8% of premium (prior)</td>
+  <td><strong>0.456</strong></td>
+</tr>
+<tr>
+  <td>P7-1</td>
+  <td>16% of premium (high end)</td>
+  <td>0.896</td>
+</tr>
+<tr>
+  <td>P7-2</td>
+  <td>0</td>
+  <td>0.054</td>
+</tr>
+<tr>
+  <td>P7-2</td>
+  <td>4% of premium (prior)</td>
+  <td><strong>0.202</strong></td>
+</tr>
+<tr>
+  <td>P7-2</td>
+  <td>10% of premium (high end)</td>
+  <td>0.472</td>
+</tr>
+</tbody>
+</table>
+<p>Both looks clear the plan's 0.20 line, P7-2 by 0.002. Under the plan's rule each was run once.</p>
+<p><em>Intuition.</em> One release day's hedged P&amp;L has a standard deviation of about 57 bp, against a prior
+mean of about 3 bp. Over 213 events the standard error of the mean is about 4 bp. So the prior is
+about one standard error from zero: the look finds it half the time. P7-2's difference sits on top of
+the ordinary days' larger noise (sd 69 bp), so it is found one time in five.</p>
+<h2 id="7-predictive-looks">7. Predictive looks</h2>
+<p>Predictive looks: 2</p>
+<p>Both run on training data only (to 2021-12-31), family <code>carry</code>, evidence <code>novel</code>, horizon one
+session. The <code>carry</code> family now holds 9 rows: IDEA-053's, IDEA-079's three, IDEA-080's three and
+these two.</p>
+<table>
+<thead>
+<tr>
+  <th>look</th>
+  <th>ledger</th>
+  <th>statistic (net 1x)</th>
+  <th><span class="math">\(t\)</span></th>
+  <th>one-sided <span class="math">\(p\)</span></th>
+  <th>BH-adjusted</th>
+  <th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>P7-1 alpha after the ES return</td>
+  <td>44</td>
+  <td>+3.56 bp per event</td>
+  <td>0.96</td>
+  <td>0.168</td>
+  <td>0.673</td>
+  <td>213</td>
+</tr>
+<tr>
+  <td>P7-2 release minus ordinary</td>
+  <td>45</td>
+  <td>+6.57 bp per session</td>
+  <td>1.45</td>
+  <td>0.074</td>
+  <td>0.505</td>
+  <td>1,086</td>
+</tr>
+</tbody>
+</table>
+<p><strong>P7-1, the release-day straddle.</strong> Beside the recorded alpha:</p>
+<table>
+<thead>
+<tr>
+  <th>sample</th>
+  <th>n</th>
+  <th>gross</th>
+  <th>net 1x</th>
+  <th>net 2x</th>
+  <th>alpha net 1x (<span class="math">\(t\)</span>)</th>
+  <th><span class="math">\(\beta\)</span> (<span class="math">\(t\)</span>)</th>
+  <th>Sharpe, annualised at 18.6 events a year, net 1x</th>
+  <th>max DD net 1x</th>
+  <th>Calmar</th>
+  <th>skew</th>
+  <th>hit rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>training 2010-07 to 2021-12</td>
+  <td>213</td>
+  <td>+6.39</td>
+  <td>+3.48</td>
+  <td>+0.57</td>
+  <td>+3.56 (0.96)</td>
+  <td>−0.01 (−0.17)</td>
+  <td>0.26</td>
+  <td>−623 bp</td>
+  <td>0.10</td>
+  <td>−0.70</td>
+  <td>61%</td>
+</tr>
+<tr>
+  <td>in-sample 2010-07 to 2016-12</td>
+  <td>87</td>
+  <td>+13.43</td>
+  <td>+9.39</td>
+  <td>+5.35</td>
+  <td>+9.39 (1.60)</td>
+  <td>+0.05 (0.47)</td>
+  <td>0.70</td>
+  <td>−481 bp</td>
+  <td>0.36</td>
+  <td>−0.08</td>
+  <td>62%</td>
+</tr>
+<tr>
+  <td>out-of-sample 2017 to 2021</td>
+  <td>126</td>
+  <td>+1.52</td>
+  <td>−0.61</td>
+  <td>−2.73</td>
+  <td>−0.12 (−0.03)</td>
+  <td>−0.05 (−0.43)</td>
+  <td>−0.05</td>
+  <td>−623 bp</td>
+  <td>−0.02</td>
+  <td>−1.17</td>
+  <td>60%</td>
+</tr>
+</tbody>
+</table>
+<p>All P&amp;L in bp of the forward per event. The raw P&amp;L and the alpha after the ES return are nearly the
+same (correlation with the ES return −0.02): the hedge leaves no beta.</p>
+<p>By release type (net 1x, training): NFP +1.3 bp (134 events, alpha +2.4, <span class="math">\(t\)</span> 0.42), CPI +6.3 (38,
+alpha +9.3, <span class="math">\(t\)</span> 1.26, with <span class="math">\(\beta\)</span> +0.29, <span class="math">\(t\)</span> 3.95), FOMC +6.3 (36, alpha +6.2, <span class="math">\(t\)</span> 0.80); CPI and
+FOMC the same day 5 events, too few to fit.</p>
+<p>Tails (net 1x, training). The five worst events:</p>
+<ul>
+<li>2019-01-04 NFP −193 bp (ES +341);</li>
+<li>2021-01-27 FOMC −193 (ES −256);</li>
+<li>2018-02-02 NFP −185 (ES −233);</li>
+<li>2012-06-01 NFP −164 (ES −270);</li>
+<li>2020-06-05 NFP −155 (ES +245).</li>
+</ul>
+<p>Crash months:</p>
+<ul>
+<li>2018-02: 02-02 −185 bp, 02-14 CPI −11;</li>
+<li>2020-03: 03-06 NFP +40, 03-11 CPI −136.</li>
+</ul>
+<p><strong>P7-2, against ordinary expiry days.</strong> The ordinary one-session straddle, net 1x over 873 training
+days:</p>
+<ul>
+<li>mean −3.09 bp, <span class="math">\(t\)</span> −1.32;</li>
+<li>alpha −3.79 (<span class="math">\(t\)</span> −1.52), with <span class="math">\(\beta\)</span> +0.11 (<span class="math">\(t\)</span> 2.0);</li>
+<li>skew −2.23, max drawdown −3,458 bp.</li>
+</ul>
+<p>The worst ordinary days are the crash days: 2020-03-16 −552 bp, 2018-02-05 −489, 2020-03-09 −455.</p>
+<p>The difference (release minus ordinary, net 1x) is +6.57 bp over training: +10.67 in-sample,
++3.15 out-of-sample.</p>
+<p>Figure: <code>eda_assets/p7_cumulative.png</code> (cumulative net P&amp;L of both, with the out-of-sample line).</p>
+<p><em>Intuition.</em> Sell a one-session ES straddle on any expiry day and you lose about 3 bp after costs,
+with a fat left tail: the ordinary day carries no premium worth selling. On a release day you keep
+about 3.5 bp, 6.6 bp better. That is all in the 2010-2016 half, and within it in 2010-2011
+(post hoc note 6): from 2012 to 2021, 192 events, the release straddle earns −0.8 bp net. The move
+ate the premium.</p>
+<p><em>Post hoc notes (after the first data run, 2026-12-08; none changes a plan definition).</em></p>
+<ol>
+<li><code>event_volume</code> cannot be formed: the lake's weekly parents carry a cleared volume on only 24% of
+days and no open interest. The plan assumed per-strike volume. The <code>who</code> link stays unmeasured.</li>
+<li>The local baseline uses the ordinary expiry days in the 28 calendar days before <span class="math">\(t-1\)</span>, which the
+plan wrote as &quot;20 sessions&quot;; the two are the same span. One release day (2010-07-02, the first in the
+sample) has no ordinary day in it and drops out of the premium rows only.</li>
+<li>The plan counted 218 training release days (NFP 134, CPI 43, FOMC 41); the table has 213 because
+the five days with both CPI and FOMC count once. After training it has 116 (the plan said 117):
+2023-04-07 has no chain (Good Friday).</li>
+<li>P7-1's recorded <code>mean</code> is in bp (the replaced statistic); P7-2's recorded <code>slope</code> is a decimal
+(0.000657 = 6.57 bp), the tool's own unit.</li>
+<li>The CPI events carry a positive beta (+0.29, <span class="math">\(t\)</span> 3.95) where the others carry none. A CPI release
+that lifts the index pays the short call less than the hedge pays; not tested further.</li>
+<li>Read off the cumulative figure after the looks, not a new look: the training gain sits in the
+first 21 events. 2010-2011 kept +43.0 bp net per event (<span class="math">\(t\)</span> 2.85, +902 bp in all); 2012-2021,
+192 events, kept −0.8 bp (<span class="math">\(t\)</span> −0.21). The in-sample half's +9.4 bp is those two years.</li>
+</ol>
+<h2 id="8-conclusion">8. Conclusion</h2>
+<p>Recommendation: close
+Reason: The release day is priced richer (+5.8 vol points over ordinary expiry days, 82% of events, and implied vol falls after the release) but the short straddle keeps only +3.6 bp per event of alpha after the ES return net of 1x (<span class="math">\(t\)</span> 0.96, P7-1) and +6.6 bp over an ordinary day (<span class="math">\(t\)</span> 1.45, P7-2); all of it is in 2010-2016 (+9.4 bp net; in fact 2010-2011), while 2017-2021 earns −0.6 bp and 2012-2021 −0.8 bp, and at 2x costs the training period keeps +0.6 bp.
+Concluded: 2026-12-08
+Lead decision: close (lead, 2026-12-08)</p>
+<p>The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
+card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
+two sentences of reason, and the date. The research lead writes the decision at the next shift
+(owner decision DX54), as <code>Lead decision: &lt;one of the four&gt; (lead, YYYY-MM-DD)</code>; a <code>close</code> or
+<code>conditioner</code> decision goes in the daily digest, and the owner can overrule it.</p>
+<p><strong>Close memo.</strong> IDEA-082 closes on its result, not its design. The pricing side of the thesis holds
+on every check: hedgers pay up for the option that expires on a release day, and the premium
+resolves once the number is out. What fails is the part that matters for a trade. The index moves
+about as much as it was priced to move, so a seller keeps 8% of the premium before costs and 4.6%
+after. That is about 3.5 bp per event, with a per-event sd of 57 bp. From 2012 to 2021, 192 of the 213
+events, it keeps nothing.</p>
+<p>Even a pass would have hit two blockers the lead named before the EDA:</p>
+<ul>
+<li>the native engine has no options P&amp;L model;</li>
+<li>the IC half-life gate rejects a premium that lives one session.</li>
+</ul>
+<p>Neither was worth building on +3.5 bp.</p>
+<p>Together with IDEA-079 and IDEA-081, the E-mini options chain from 2010 gives no carry form that
+clears costs after the equity beta:</p>
+<ul>
+<li>the monthly outright straddle: alpha −0.4 bp gross;</li>
+<li>the monthly calendar: prior −3 bp net, not powered;</li>
+<li>the release-day straddle: +3.6 bp net, <span class="math">\(t\)</span> 0.96, zero out-of-sample.</li>
+</ul>
+<p>The one counted slot left (a third look) stays unspent.</p>
+<p>What would reopen it:</p>
+<ul>
+<li><strong>The post-2021 premium.</strong> The release-day premium more than doubled after 2021 (+9.2 vol points
+against +4.3). If the move did not grow with it, the trade would earn there. That is holdout data
+(2022 on): it can be read only in a final run, which needs the options P&amp;L model first and a
+reason, written in advance, why the premium grew.</li>
+<li><strong>SPX or XSP options.</strong> Cash-settled, priced by a different crowd, and the venue where
+the event premium literature works. Not in the lake; it needs the owner's word to buy OPRA or CBOE
+data.</li>
+<li><strong>VIX futures (the owner's other suggestion).</strong> The front VIX future also carries the release
+premium, and CBOE's daily settlement files are free. It needs the owner's word to download them
+and a verification under the data SOP. A short VIX future is short the vol level, IDEA-079's beta,
+so it would be tested against the ES return as this card was.</li>
+</ul>
+<p>Narrowing to CPI and FOMC (+6.3 bp each) is not a reopening: it is chosen after the result, on 38 and
+36 events.</p>
+
+</main>
+</body>
+</html>

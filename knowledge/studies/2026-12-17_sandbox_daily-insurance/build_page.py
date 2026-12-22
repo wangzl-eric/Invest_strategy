@@ -1,4 +1,4 @@
-"""G164 page in Chinese: daily_insurance.html from the saved results of run_daily.py (no new statistic).
+"""G164 page in Chinese: 2026-12-17_IDEA-103_久期趋势买保险_回测.html from the saved results of run_daily.py (no new statistic).
 
 Run: ``PYTHONPATH=. python knowledge/studies/2026-12-17_sandbox_daily-insurance/build_page.py``.
 """
@@ -390,8 +390,10 @@ td,th{border:1px solid #ddd;padding:4px 7px;text-align:left}th{background:#f4f4f
 </head><body>{body}
 </body></html>
 """
-    (HERE / "daily_insurance.html").write_text(page)
-    print("wrote", HERE / "daily_insurance.html", len(page) // 1024, "KB")
+    (HERE / "2026-12-17_IDEA-103_久期趋势买保险_回测.html").write_text(page)
+    print(
+        "wrote", HERE / "2026-12-17_IDEA-103_久期趋势买保险_回测.html", len(page) // 1024, "KB"
+    )
 
 
 def pos_full(px: pd.DataFrame) -> pd.Series:

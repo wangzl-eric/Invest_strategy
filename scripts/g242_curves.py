@@ -61,6 +61,17 @@ CARDS: Dict[str, Card] = {
 }
 
 
+def one_way_trades(hold: pd.DataFrame) -> pd.DataFrame:
+    """One-way trades per row: an entry where the book holds and the row before is flat, an exit where it holds and
+    the row after is flat. One window of any length is two trades (the first version charged four).
+    """
+    prev = hold.shift(1).fillna(0.0)
+    nxt = hold.shift(-1).fillna(0.0)
+    return ((hold == 1.0) & (prev == 0.0)).astype(float) + (
+        (hold == 1.0) & (nxt == 0.0)
+    ).astype(float)
+
+
 def _load(folder: Path):
     spec = importlib.util.spec_from_file_location(
         f"c_{folder.name[-8:]}", folder / "checks.py"
@@ -110,10 +121,7 @@ def compute(card_id: str) -> Path:
     cost_bp = c76.measured_cost_frame(rv.index, eq)
 
     gross = (hold * r0).sum(axis=1) / n
-    nxt = hold.shift(-1).fillna(0.0)
-    trade = (hold - hold.shift(1).fillna(0.0)).abs() + (
-        nxt - hold
-    ).abs()  # entry at the row's start, exit at its end
+    trade = one_way_trades(hold)
     cost = (trade * cost_bp * m.fillna(0.0)).sum(axis=1) / n / 1e4
     book = gross - cost
     expo = float(
@@ -183,7 +191,12 @@ def compute(card_id: str) -> Path:
         "resize_cost_bp_a_year_book": round(resize(kept_book, 1.0), 1),
         "resize_cost_bp_a_year_baseline": round(resize(kept_base, expo), 1),
         "median_cost_bp_one_way": round(float(cost_bp.median().median()), 2),
+        "years_gap_positive_note": "a year counts when its summed gap is above 0",
     }
+    for tag, a, b in (("2000_2010", "2000", "2010"), ("2011_2021", "2011", "2021")):
+        part = gap.loc[a:b]  # description after the fact, not a look (2026-12-22, lead)
+        info[f"half_{tag}_net_gap_bp_a_year"] = round(float(part.mean() * 252 * 1e4), 1)
+        info[f"half_{tag}_nw_t_lag5"] = round(_nw_t(part, lag5), 2)
     (out / "summary.json").write_text(json.dumps(info, indent=2) + "\n")
     print(json.dumps(info, indent=2))
     return out
@@ -233,6 +246,16 @@ def section(card_id: str) -> str:
         table_label="表 G242-1",
         caption="训练期（到 2021-12-31），日度；两本账都未扣现金利息",
     )
+    fixed = ""
+    corr = folder / "correction_2026-12-22" / "correction.json"
+    if corr.exists() and card_id == "IDEA-076":
+        new_look = json.loads(corr.read_text())["p7_dry_runs"]["P7-1"]["new"]
+        fixed = (
+            f"<b>改正编码后的同一个观察：</b>上面是 12 月记入账本第 {look['ledger_id']} 行的那一次，它用的到期日历有误"
+            "（月初是周五的月份，把第四个周五当成了第三个，训练期 264 个月里有 38 个）。改正日历后重跑（不记账，仍是同一个已声明的观察，"
+            f"只是改正编码，这张卡的观察次数仍是 1）：斜率 {new_look['slope']:.2e}，t {new_look['t']:.2f}，单边 p {new_look['p_value']:.3f}。"
+            "两个值并排放在 eda.md 的更正表里。"
+        )
     one = look["p_value"]
     verdict_word = (
         "斜率为正，单边 p 约 %.3f（BH 调整后 %.3f）" % (one, look["bh_adjusted_p"])
@@ -274,9 +297,10 @@ def section(card_id: str) -> str:
 <h2>{html.escape(WORD)}（2026-12-22 补上，G242）</h2>
 <p class="g242-kind"><b>这是{html.escape(WORD)}。</b>它属于这张卡的探索页，用来看窗口里的收益是什么样子；它不是这张卡的回测报告，不能当作回测的数字引用。只用训练期（到 2021-12-31），一个观察（P7-1，记入信号账本的第 {look['ledger_id']} 行，算观察，不算试验），没有第二个变体。结论不会因为它自己改变，由主管定。</p>
 <p><b>怎么做的（计划 <code>power_at_prior</code> (b) 原样）：</b>{c.window}内，对任一天有行情的 77 只权益 ETF 等权持有，每只按前 63 日波动调到 8% 年化；窗口外空仓；次日开盘成交（P7-1 的对齐）；每次进出场扣 G70 实测的单边成本，没有免交易带，没有杠杆上限。对照：同样的 ETF，每天持有同一个平均仓位（窗口占全部 ETF 交易日的 {s['share_of_etf_sessions_in_window'] * 100:.1f}%），不看日历。</p>
-<p><b>P7-1 的结果：</b>{verdict_word}（斜率 {look['slope']:.2e}，t {look['t']:.2f}，{look['n_dates']} 个交易日，77 只 ETF，滞后 {look['nw_lag']} 行）。</p>
+<p><b>P7-1 的结果：</b>{verdict_word}（斜率 {look['slope']:.2e}，t {look['t']:.2f}，{look['n_dates']} 个交易日，77 只 ETF，滞后 {look['nw_lag']} 行）。{fixed}</p>
 <p><b>示意组合与对照：</b>{gap_line}（毛的差额 {_fmt(s['gross_gap_bp_a_year'])} 个基点，t {s['gross_gap_nw_t_lag5']:.2f}）；差额的 NW t（计划的滞后 5）为 {s['gap_nw_t_lag5_plan_rule']:.2f}，按行数规则的滞后 {s['nw_lag_rows_rule']} 为 {s['gap_nw_t_lag_rows_rule']:.2f}；{s['years']} 个年份里差额为正的有 {s['years_gap_positive']} 个，最差一年 {_fmt(s['worst_year_gap_bp'], 0)} 个基点，最好一年 {_fmt(s['best_year_gap_bp'], 0)} 个基点。每年的成本约 {_fmt(s['cost_bp_a_year'])} 个基点（单边成本中位数 {s['median_cost_bp_one_way']} 个基点）；若把窗口内每天重新调仓位的成本也算上，示意组合再多付约 {_fmt(s['resize_cost_bp_a_year_book'])} 个基点，对照多付约 {_fmt(s['resize_cost_bp_a_year_baseline'])} 个基点。</p>
 <p><b>最大单只权重：</b>占账本的最大比例为 {s['largest_weight_in_book'] * 100:.1f}%；最大的单只仓位是 8% 目标切片的 {s['largest_multiple_of_8pct_slice']:.2f} 倍（中位数 {s['median_multiple_of_8pct_slice']:.2f} 倍）；超过 1.5 倍的天数 {s['days_with_a_multiple_above_1_5']} 天。</p>
+<p><b>按前后两半看（事后描述，不是新的观察，不计数）：</b>2000 到 2010 年，扣成本后的差额每年 {_fmt(s['half_2000_2010_net_gap_bp_a_year'])} 个基点（t {s['half_2000_2010_nw_t_lag5']:.2f}）；2011 到 2021 年每年 {_fmt(s['half_2011_2021_net_gap_bp_a_year'])} 个基点（t {s['half_2011_2021_nw_t_lag5']:.2f}）。</p>
 {chart}
 <p><b>怎么看：</b>蓝线是只在窗口里持有的示意组合，灰虚线是同一平均仓位每天都持有的对照；两条线的差别就是“只选窗口”带来的部分，表里的夏普、最大回撤、卡玛和最差一个月都按所选起点重算。</p>
 <p><b>说明什么：</b>{html.escape(_means(card_id, s, look))}</p>
@@ -316,7 +340,10 @@ def build_page(card_id: str) -> Path:
         r'<meta name="source-sha256" content="[0-9a-f]{64}">', built, page, count=1
     )
     page = page.replace("</head>", f"{plotly_script()}\n</head>", 1)
-    out = folder / "eda.html"
+    found = sorted(
+        folder.glob(f"*_{card_id}_*_数据探索.html")
+    )  # the standard page name (G246)
+    out = found[0] if found else ROOT / mdhtml.target(md_path, ROOT)
     old = out.read_text(encoding="utf-8") if out.exists() else ""
     box = re.search(r'<section id="lead-note".*?</section>', old, flags=re.S)
     add = (box.group(0) + "\n" if box else "") + section(card_id)

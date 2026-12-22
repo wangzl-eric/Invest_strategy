@@ -1,4 +1,4 @@
-"""G160 page in Chinese: bond_state.html from the saved results of run_state.py and post_hoc_h1.py (no new statistic).
+"""G160 page in Chinese: 2026-12-19_IDEA-103_久期趋势买保险_回测.html from the saved results of run_state.py and post_hoc_h1.py (no new statistic).
 
 Run: ``PYTHONPATH=. python knowledge/studies/2026-12-19_sandbox_bond-state/build_page.py``.
 """
@@ -477,8 +477,10 @@ A 的最好提升 {gainA:+.3f} 低于运气线：随机的状态序列能做得�
 </head><body>{body}
 </body></html>
 """
-    (HERE / "bond_state.html").write_text(page)
-    print("wrote", HERE / "bond_state.html", len(page) // 1024, "KB")
+    (HERE / "2026-12-19_IDEA-103_久期趋势买保险_回测.html").write_text(page)
+    print(
+        "wrote", HERE / "2026-12-19_IDEA-103_久期趋势买保险_回测.html", len(page) // 1024, "KB"
+    )
 
 
 if __name__ == "__main__":
