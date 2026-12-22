@@ -24,3 +24,11 @@
 - Recommendation: narrow (spread level alone, sizing the base book's hedged credit, exit to bills); lead decision pending. Owner page credit_cycle.html rebuilt as the card's one report, the pre-data page kept as its appendix.
 - Files: knowledge/studies/2026-12-21_eda_credit-cycle/ (state.py, checks.py, p7_looks.py, build_page.py, eda.md, eda_results.json, p7_looks.json, results/, credit_cycle.html, study.yaml), knowledge/reports/IDEAS.md, this file.
 - Status: COMPLETE for parts A and C; part B blocked on data; PR not merged by the researcher.
+
+### 2026-12-22 — G226: IDEA-111 looks at the right Newey-West lag; how few months carry them (researcher session rf-team-g162-credit-hedge)
+- After the lead's review: run_look used the 63-session horizon as a 63-row NW lag on month-end rows; right_lag.py reproduces the recorded t, then reads lag 3: P7-1 1.64, P7-2 1.15 (recorded 3.09, 1.90). Ledger rows unchanged; tool fix is G238.
+- Description of the recorded looks (not counted), monthly, training, lag 3: without 2009-01..06 and 2020-03 LQD t 1.21, HYG t 0.35; without 2008-07..2009-06 and 2020-03 t 1.92, 1.89; same-quarter SPY held fixed t 2.31, 2.13. Matches the lead's numbers. The earlier "slope unchanged without 2008-07..2009-03" withdrawn as a robustness claim.
+- Short window: 1998-01..2002-12 percentiles on 60-119 month-ends; 5 of LQD's 47 wide training months (2002-08..12) rest on it.
+- Page (tables 3, 3b, conclusion, sections 2 and 8), eda.md (1, 2, 6, 7, 8), card, study.yaml rewritten on the right-lag numbers. Recommendation still narrow, reason rewritten. IDEA-111 levels have no fitted constant taken out, so the IDEA-110 alpha question does not arise.
+- Files: knowledge/studies/2026-12-21_eda_credit-cycle/ (right_lag.py, results/right_lag.json, build_page.py, credit_cycle.html, eda.md, study.yaml), knowledge/reports/IDEAS.md, this file.
+- Status: COMPLETE; lead decision pending.

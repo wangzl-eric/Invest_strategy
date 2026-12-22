@@ -8,8 +8,10 @@
 
 The spread is mostly a premium that is larger after it widens, paid by holders forced to sell (run-prone bond funds,
 capital-constrained insurers and banks, dealers short of balance sheet); at tight spreads constrained buyers overpay.
-The data support the **time-varying premium**: the spread's 10-year percentile predicts next-quarter duration-hedged
-credit returns in the training years, and tight spreads are followed by widening. They do not support the **safe-rung
+The data point the way of the **time-varying premium**, but weakly and through few months: the spread's 10-year
+percentile has a positive slope on next-quarter duration-hedged credit returns in the training years (t 1.64 for LQD,
+1.15 for HYG at the right Newey-West lag), carried mostly by the rebound months 2009-01 to 06 and 2020-03, and it
+survives holding the same quarter's SPY fixed; tight spreads are followed by widening (t 2.37). They do not support the **safe-rung
 tilt** (the short and BB rungs do not pay relatively more at tight spreads), and the **run** half (outflows and
 discounts as a trace, and stepping out while it is on) is untested for lack of data. One correction to the chain: a wide
 spread is not the end of the selling. In 2008 it was already wide (percentile 0.87 to 0.93) for three months before
@@ -36,6 +38,11 @@ the worst quarter.
 | `failure_slow_outflows` | failure:rates_rising | in 2022 the trace fires with no fire sale and the step-out costs carry | a description of the cost; blocked | undecided — not run: needs ICI weekly flows and iShares daily NAV, not in the lake (hand download on the owner's yes). What can be shown: 2022's hedged credit and spread state (descriptive) | 2022_hedged_LQD -0.0919, 2022_hedged_HYG -0.162, 2022_p_range [0.108, 0.575], 2022_rates_rising_months 7 |
 | `failure_issuer_quality` | failure:not measurable | frothy issuance lowers credit returns at any spread | not measurable: no free issuer-quality series in the lake | undecided — not measurable: no free issuer-quality series in the lake |  |
 <!-- eda-checks:end -->
+
+Second reading of `wide_spreads_pay` (after the results, the lead's review 2026-12-22): its committed rule holds the
+row when both slopes are positive and the larger t is 2 or more. The recorded t (3.09, 1.90) used the tool's lag of 63
+rows; at the right lag of 3 months they are 1.64 and 1.15, so the row would read undecided. The recorded verdict stays
+as recorded.
 
 Reading rules, written in `checks.py` before its first run: "holds" needs the stated sign and, where a t is given, a NW
 t of 2 or more; `wide_after_selloffs` holds at two thirds of wide months after a loss, is refuted below one half.
@@ -86,9 +93,10 @@ The card's five *When it fails* lines against the plan's rows, one by one (owner
 
 ## 6. Economic case
 
-Who pays is documented (card, literature table); the premium after widening shows in the training data on two looks,
-and its sign is the thesis's. An informed sceptic would still say: the strong evidence rests on few wide stretches
-(1998-2003, 2008-09, and short ones in 2011-12, 2015-16, 2020); adding when wide adds equity risk at the worst time
+Who pays is documented (card, literature table); the premium after widening has the thesis's sign on both looks but is
+weak at the right lag (t 1.64, 1.15). An informed sceptic would still say: it rests on the rebounds after 2008-09 and
+2020-03 (without the seven signal months 2009-01..06 and 2020-03, LQD t 1.21, HYG t 0.35), and wide months outside
+equity bear markets earned about nothing over the next quarter (LQD +0.17%, HYG -0.19%); adding when wide adds equity risk at the worst time
 (P2, P3); and the half of the card that would avoid the losses (the run trace) is untested. The sign the thesis
 predicts: positive slope of next-quarter hedged credit on the percentile; observed positive for both funds.
 
@@ -99,18 +107,40 @@ Predictive looks: 2
 Family `credit`, tier `novel`, horizon 63 sessions, time series, clock 2021-12-31, recorded once each on 2026-12-22
 (`p7_looks.json`; signal-ledger rows 95, 96). Score: the spread percentile on each month's last session.
 
-| look | question | slope a quarter (p from 0 to 1) | t (NW 63) | one-sided p | BH-adjusted p | months |
-|---|---|---|---|---|---|---|
-| P7-1 | hedged LQD, 2002-08 to 2021-11 | 2.22% | 3.09 | 0.0010 | 0.0069 | 230 |
-| P7-2 | hedged HYG, 2007-05 to 2021-11 | 2.92% | 1.90 | 0.029 | 0.046 | 173 |
+| look | question | slope a quarter (p from 0 to 1) | recorded t (NW 63 rows) | one-sided p | BH-adjusted p | t at the right lag (3 months) | one-sided p | months |
+|---|---|---|---|---|---|---|---|---|
+| P7-1 | hedged LQD, 2002-08 to 2021-11 | 2.22% | 3.09 | 0.0010 | 0.0069 | 1.64 | 0.050 | 230 |
+| P7-2 | hedged HYG, 2007-05 to 2021-11 | 2.92% | 1.90 | 0.029 | 0.046 | 1.15 | 0.124 | 173 |
 | P7-3 | run trace | not run, not counted | | | | |
 
-Without 2008-07 to 2009-03 the monthly slope is unchanged (LQD 2.44% vs 2.32%; HYG 3.73% vs 2.95%).
+The recorded t is the tool's: `run_look` passes the horizon in sessions (63) as the Newey-West lag in rows, but each
+row is a month-end, so the 63-session returns overlap the next two or three rows and the right lag is 3 months
+(`right_lag.py`, `results/right_lag.json`: same inputs and cut, reproduces the recorded t at lag 63 before reading lag
+3; added after the lead's review). The ledger rows stay as recorded; the tool is fixed under G238.
+
+How few months carry the result (a description of the recorded looks, not a look, not counted; monthly, by signal
+month, training only, NW lag 3; slope of the next quarter's hedged return on the percentile):
+
+| sample | hedged LQD: slope (t, months) | hedged HYG: slope (t, months) |
+|---|---|---|
+| all training months | 2.32% (1.96, 230) | 2.95% (1.25, 173) |
+| without 2009-01..06 and 2020-03 | 1.28% (1.21, 223) | 0.75% (0.35, 166) |
+| without 2008-07..2009-06 and 2020-03 | 1.63% (1.92, 217) | 2.66% (1.89, 160) |
+| all months, the same quarter's SPY excess held fixed | 2.07% (2.31, 230) | 2.84% (2.13, 173) |
+
+Seven rebound months carry most of it; dropping 2008's second half too brings the t back near 1.9, because those wide
+months lost (wide got wider) and offset the rebound. Holding SPY fixed keeps the slope: the rebound is credit's own,
+not only equity exposure. The earlier line "without 2008-07 to 2009-03 the slope is unchanged" dropped losing and
+rebound months together and is withdrawn as a robustness claim.
+
+Short window: the percentile from 1998-01 to 2002-12 rests on 60 to 119 previous month-ends, under ten years. 49 wide
+months fall in that stretch; 5 of them (2002-08 to 2002-12) are in P7-1's sample, of LQD's 47 wide training months.
+The six wide months 2003-01 to 06 already have the full ten years.
 
 ## 8. Conclusion
 
 Recommendation: narrow
-Reason: the spread-level link held (P7-1 t 3.09, P7-2 t 1.90; tight spreads widen, t 2.37) but the safe-rung tilt was refuted and the run-trace half is untested for lack of data, so the card narrows to the spread level alone, sizing the base book's duration-hedged credit and exiting to bills, with the pace of adding when wide fixed in advance because in 2008 wide got wider.
+Reason: the spread level points the thesis's way but weakly at the right Newey-West lag (P7-1 t 1.64, P7-2 t 1.15) and mostly through the rebound months 2009-01..06 and 2020-03 (without them LQD t 1.21, HYG t 0.35), though it is credit's own (it survives holding SPY fixed); tight spreads do widen (t 2.37); the safe-rung tilt was refuted and the run-trace half is untested; so the card narrows to the spread level alone, sizing the base book's duration-hedged credit and exiting to bills, written as what it is (adding credit while spreads stay wide after a crash, with two independent cases) and with the pace of adding when wide fixed in advance because in 2008 wide got wider.
 Concluded: 2026-12-22
 Lead decision: pending
 
