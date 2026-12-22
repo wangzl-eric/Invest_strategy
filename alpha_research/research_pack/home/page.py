@@ -506,9 +506,14 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
     from alpha_research.research_pack.home import readclone
 
     head = '<section class="blk"><div class="bhead"><h2>数据探索的中间结果</h2></div>'
+    how = (
+        "笔记本的前半本是现算的：改参数，按 Shift+Enter 重跑；后半本只读保存下来的结果。两半都不会写账本。"
+        if any(out_mod.computes(items) for _, items in found)
+        else "笔记本只读这些保存下来的结果，不重跑，也不会写账本。"
+    )
     parts = [
         '<p class="small">下面每个文件都能点开看：正文、保存下来的结果、数据（表格只显示前 200 行，可下载整份）、做出数字的脚本。'
-        "笔记本只读这些保存下来的结果，不重跑，也不会写账本。</p>"
+        f"{how}</p>"
     ]
     st = v.reading
     if st is not None and st.state in ("error", "missing"):

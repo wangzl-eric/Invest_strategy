@@ -6,6 +6,9 @@ card gets the same panels cheaply. Description only: nothing here pairs a state 
 
 The NBER chronology (peaks, troughs and the committee's announcement dates) is in ``nber_cycles.yaml`` beside this
 file, copied from nber.org on 2026-12-22 with its links; ``nber_cycles()`` reads it.
+
+The page shell (``page_head``, ``PAGE_CSS``, ``PLOTLY_CONFIG``) carries the viewport line and lets wide tables scroll
+inside their own box on a phone; the numbers of a page's reading lines are checked by ``number_check``.
 """
 
 from __future__ import annotations
@@ -457,3 +460,38 @@ def widening_by_quantile(
         else:
             cls.append("none")
     return thr, ep.assign(kind=cls)
+
+
+# ----------------------------------------------------------------------------------------------- the page shell
+#: Without it a phone draws the page 980 px wide and shrinks it (G245 lead review, 2026-12-22).
+VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+#: The exploration page's look. On a narrow screen a wide table scrolls inside its own box instead of widening the page.
+PAGE_CSS = (
+    "body{font-family:-apple-system,'PingFang SC',sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;"
+    "color:#1f2328;line-height:1.65}"
+    "h1{font-size:1.45em}h2{font-size:1.18em;margin-top:1.8em;border-bottom:1px solid #d0d7de;padding-bottom:4px}"
+    "h3{font-size:1.05em;margin-top:1.4em}"
+    "table{border-collapse:collapse;width:100%;margin:6px 0;font-size:.9em}"
+    "th,td{border:1px solid #d0d7de;padding:4px 8px;text-align:left;vertical-align:top}"
+    "th{background:#f6f8fa}.cap{font-weight:600;margin:16px 0 2px}.kind{color:#57606a;font-size:.85em;margin:0 0 4px}"
+    ".how,.means{font-size:.92em;margin:3px 0}.box{border-left:4px solid #0969da;background:#f0f6ff;padding:8px 14px;margin:12px 0}"
+    ".toc{background:#f6f8fa;border:1px solid #d0d7de;padding:6px 16px;border-radius:6px}"
+    ".warn{border-left:4px solid #bf8700;background:#fff8c5;padding:8px 14px}"
+    "code{overflow-wrap:anywhere}img,svg{max-width:100%}.plotly-graph-div{max-width:100%}"
+    "@media (max-width:760px){body{margin:10px auto;padding:0 10px;font-size:15px;line-height:1.6}"
+    "table{display:block;width:auto;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.82em}"
+    "th,td{min-width:4.5em;padding:3px 6px}.box,.warn{padding:6px 10px}}"
+)
+#: plotly ``to_html`` config: charts follow the width of the screen.
+PLOTLY_CONFIG = {"displaylogo": False, "responsive": True}
+
+
+def page_head(
+    title: str, head_extra: str = "", css: str = "", lang: str = "zh-CN"
+) -> str:
+    """``<!DOCTYPE html>`` through ``<body>`` of an exploration page: charset, the viewport line, the title, the page
+    CSS (plus ``css``) and ``head_extra`` (for example the plotly script)."""
+    return (
+        f'<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8">{VIEWPORT}<title>{title}</title>'
+        f"<style>{PAGE_CSS}{css}</style>{head_extra}</head><body>"
+    )

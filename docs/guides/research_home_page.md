@@ -182,6 +182,21 @@ card's page, block 「数据探索的中间结果」.
 - **Make or refresh it:** `python -m knowledge.shared.eda notebook <folder>` (`--all` is the re-runnable backfill of every
   concluded EDA, `--force` remakes a fresh one). `eda run` and `eda fill` make it themselves once `eda.md` is concluded.
   A scaffold notebook of `eda new` is replaced; a notebook someone has worked in never is.
+- **An exploration that computes (G257, owner 2026-12-22: the notebook "has no EDA in it").** A study may hold
+  `explore_cells.py`, its exploration as a script in cells: `# %%` starts a code cell, `# %% [markdown]` a text cell.
+  `eda notebook` puts those cells **first** and the saved study below a divider. They compute from the study's saved
+  series and the lake, so the reader changes a parameter in section 1 and runs them again; every parameter the text
+  invites the reader to change is tried before the page ships. What it covers: how the returns are distributed, where the
+  fat tails come from, what falls together and when, drawdowns, NBER recessions, inflation, a regression on the drivers,
+  volatility clustering, one cell to play with. The rules do not change: same-day and same-month description only, no
+  later return conditioned on a state of today (that is a counted look), data to 2025-09-30 (or the study's own earlier
+  end), nothing written, no daily value of a series whose terms forbid it. `explore_nb.py` has the tables and charts
+  (`E.lines`, `E.panels`, `E.histograms`, `E.bars`, `E.stack`, `E.heat`, `E.table`): one colour per series throughout, one
+  axis per chart, Chinese names from `E.names`. **Every number in the text must stand in an output of its section** (or in
+  a parameter): the build fails otherwise and `home check --reports` reads the committed notebook the same way. It
+  catches a number that no longer matches its chart, not one that stands there with another meaning. An edit of
+  `explore_cells.py` makes the notebook stale; format the file with black before building. First one:
+  `2026-12-16_eda_modular-book`. A folder without the file keeps its read-only notebook, byte for byte.
 - **The check:** `eda check` holds a concluded EDA whose notebook is missing or older than `eda.md`, `eda_results.json` or
   `p7_looks.json`; `home check --reports` (pre-commit and process audit check 8) names every such folder with the command
   that makes it, and also a notebook that leaves out a saved file in git or shows an older version of one (G254: fifteen
