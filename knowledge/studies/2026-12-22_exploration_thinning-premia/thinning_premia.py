@@ -409,6 +409,140 @@ def corr_panel(fac: pd.DataFrame, gap: pd.Series) -> dict:
     return out
 
 
+# ---------------------------------------------------------------- panel 5: our recorded books after costs
+
+RUNS = (
+    Path(
+        os.environ.get(
+            "SHARED_ROOT", os.environ.get("DATA_LAKE_ROOT", str(REPO / "data_lake"))
+        ).replace("/data_lake", "")
+    )
+    / "data/signal_runs"
+)
+BOOKS = {  # saved screen runs (nothing re-run): signal folder -> card
+    "auction_cycle_ts_idea074_rs3": "IDEA-074 auction cycle",
+    "duration_carry_ts_idea049": "IDEA-049 duration carry (time series)",
+    "duration_carry_xs_idea049": "IDEA-049 duration carry (cross-section)",
+    "rebalance_flow_6040_idea006": "IDEA-006 rebalancing",
+    "seasonality_xs_idea056": "IDEA-056 seasonality",
+    "bab_equity_xs_idea008": "IDEA-008 low beta",
+    "lt_reversal_country_idea062": "IDEA-062 long-term reversal",
+    "tsmom_12_1_track_a": "trend book: 12-1 time-series momentum",
+    "ewmac_multi_track_a": "trend book: multi-speed EWMA crossover",
+    "breakout_multi_track_a": "trend book: multi-speed breakout",
+    "commodity_carry_xs_idea053": "IDEA-053 commodity carry",
+    "policy_path_zq_idea050": "IDEA-050 policy path",
+}
+LOCAL = {
+    "commodity_carry_xs_idea053",
+    "policy_path_zq_idea050",
+}  # CME-derived: page and data/ only, never a committed file
+BOOK_ERAS = [("1990-01", "2009-12"), ("2010-01", "2016-12"), RECENT]
+
+
+def book_returns(name: str) -> pd.DataFrame:
+    run = sorted(RUNS.glob(f"{name}/*/stages/05_portfolio/portfolio_signal.parquet"))[0]
+    d = pd.read_parquet(run)[["gross", "net"]]
+    d.index = pd.to_datetime(d.index)
+    return d.loc[:END]
+
+
+def book_stats(x: pd.Series) -> dict:
+    """Daily returns of the book per unit of gross exposure, as saved: mean in % per year, volatility in % per year, Sharpe, t."""
+    x = x.dropna()
+    n = len(x)
+    if n < 60:
+        return dict(n=n)
+    mu, sd = x.mean(), x.std(ddof=1)
+    return dict(
+        n=n,
+        mean=100 * 252 * mu,
+        vol=100 * np.sqrt(252) * sd,
+        sharpe=np.sqrt(252) * mu / sd,
+        t=mu / (sd / np.sqrt(n)),
+    )
+
+
+def panel5() -> dict:
+    out = {}
+    for name, card in BOOKS.items():
+        r = book_returns(name)
+        rows = []
+        mid = r.index[len(r) // 2]
+        spans = [(a, b) for a, b in BOOK_ERAS] + [
+            (str(r.index[0].to_period("M")), str(mid.to_period("M"))),
+            (
+                str((mid + pd.Timedelta(days=1)).to_period("M")),
+                str(r.index[-1].to_period("M")),
+            ),
+        ]
+        labels = [
+            "2000-2009",
+            "2010-2016",
+            "2017-2021",
+            "first half of the record",
+            "second half of the record",
+        ]
+        for lab, (a, b) in zip(labels, spans):
+            w = r.loc[a:b]
+            g, nn = book_stats(w["gross"]), book_stats(w["net"])
+            rows.append(
+                dict(
+                    window=lab,
+                    span=f"{a}..{b}",
+                    gross=g,
+                    net=nn,
+                    cost_pct_per_year=(g.get("mean", np.nan) - nn.get("mean", np.nan)),
+                )
+            )
+        out[name] = dict(
+            card=card,
+            local=name in LOCAL,
+            record=f"{r.index[0].date()}..{r.index[-1].date()}",
+            rows=rows,
+        )
+    return out
+
+
+# ---------------------------------------------------------------- the second method on the key numbers
+
+
+def second_method(fac: pd.DataFrame) -> dict:
+    """Change (a) to (d) as the slope of a regression on a window dummy (numpy least squares), the Welch standard error from
+    the two samples, and the five-year rolling mean as a convolution: each must equal the first method.
+    """
+    res = {}
+    for name in PAPERS:
+        w = windows(name)
+        x = fac[name].dropna()
+        ya, yd = (
+            x.loc[w["a"][0] : w["a"][1]].values,
+            x.loc[w["d"][0] : w["d"][1]].values,
+        )
+        y = np.concatenate([ya, yd])
+        X = np.column_stack(
+            [np.ones(len(y)), np.r_[np.zeros(len(ya)), np.ones(len(yd))]]
+        )
+        beta = np.linalg.lstsq(X, y, rcond=None)[0]
+        welch = 1200 * np.sqrt(ya.var(ddof=1) / len(ya) + yd.var(ddof=1) / len(yd))
+        first = table(fac)[list(PAPERS).index(name)]["change"]
+        roll = 1200 * np.convolve(x.values, np.ones(60) / 60, mode="valid")
+        r1 = rolling(fac)[(name, "mean")].dropna().values
+        res[name] = dict(
+            slope=1200 * beta[1],
+            first=first["diff"],
+            welch_se=welch,
+            first_se=first["se"],
+            rolling_gap=float(np.abs(roll - r1).max()),
+        )
+        assert (
+            abs(res[name]["slope"] - first["diff"]) < 1e-8
+            and abs(welch - first["se"]) < 1e-8
+            and res[name]["rolling_gap"] < 1e-8
+        )
+    return res
+
+
 def main():
     DATA.mkdir(exist_ok=True)
     fac = factors()
@@ -452,6 +586,31 @@ def main():
         },
     )
     (DATA / "panel3.json").write_text(json.dumps(p3, indent=1, default=float))
+    p5 = panel5()
+    (DATA / "panel5_local.json").write_text(
+        json.dumps(p5, indent=1, default=float)
+    )  # holds the CME-derived books too: page only
+    (DATA / "panel5.json").write_text(
+        json.dumps(
+            {k: v for k, v in p5.items() if not v["local"]}, indent=1, default=float
+        )
+    )
+    for k, v in p5.items():
+        print(
+            k,
+            v["record"],
+            [
+                (
+                    r["window"][:4],
+                    round(r["gross"].get("sharpe", np.nan), 2),
+                    round(r["net"].get("sharpe", np.nan), 2),
+                )
+                for r in v["rows"]
+            ],
+        )
+    sm = second_method(fac)
+    (DATA / "second_method.json").write_text(json.dumps(sm, indent=1, default=float))
+    print("second method agrees:", {k: round(v["slope"], 3) for k, v in sm.items()})
     p4 = corr_panel(fac, gap)
     (DATA / "panel4.json").write_text(json.dumps(p4, indent=1, default=float))
     print(
