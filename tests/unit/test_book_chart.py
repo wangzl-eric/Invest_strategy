@@ -422,7 +422,7 @@ def test_holdings_view_can_be_chosen():
     )
     assert (
         '"view":"ticker"' in frag
-        and '<button type="button" data-hv="ticker" class="on">' in frag
+        and '<button type="button" data-hv="ticker" class="bc-on">' in frag
     )
     with pytest.raises(ValueError):
         bc.book_chart(
