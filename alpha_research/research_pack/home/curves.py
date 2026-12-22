@@ -10,8 +10,13 @@ run        the curve                                      the line it has to bea
 screen     ``stages/05_portfolio/portfolio_signal`` net    ``portfolio_equal_weight`` net: the same ETFs, held equally
 condition  ``stages/05_portfolio/returns_gated``           ``returns_ungated`` times the recorded vol match ``k``
 review     ``equity_curve.parquet`` of the run             not saved with the run; the cover says so
-late run   none saved (the study logs numbers only)       none
+late run   a daily series the registry names (G237), else none  the registry's ``<run>#对照`` series of the same file
 ========== ============================================== =============================================================
+
+A late run's study logs numbers only. When the lineage registry (``models.yaml``) gives the run a ``curve``
+(``<repo path>#<column>[@<from>:<to>]``, a committed CSV or CSV.gz of daily returns), the cover draws that saved column, **raw
+as the file holds it**, and says so. Where a recorded number is on another basis (the holdout Sharpe is on returns above
+cash) the cover says that too, with the raw line's own number beside it.
 
 Sharpe, max drawdown and the verdict come from the same run: the files the run wrote (``signal_eval.json``,
 ``condition_eval.json``, ``metrics.json``, the study's log line). A screen's max drawdown is read off its saved daily
@@ -188,7 +193,14 @@ class Reader:
         self._finish(c, book)
         return c
 
-    def late_run(self, run: Dict, card: str, text: Callable[[str], str]) -> Cover:
+    def late_run(
+        self,
+        run: Dict,
+        card: str,
+        text: Callable[[str], str],
+        curves: Optional[Dict[str, str]] = None,
+        blob: Optional[Callable[[str], bytes]] = None,
+    ) -> Cover:
         c = Cover(
             card=card,
             run=run["run"],
@@ -209,7 +221,26 @@ class Reader:
                 c.sharpe = num.get("sharpe")
             c.sandbox = not (line.get("trial") or "trial" in str(line.get("kind", "")))
         c.path = log
-        c.problem = f"{MISSING}（研究只记了数字，没有保存每天的收益）"
+        spec = (curves or {}).get(c.run)
+        if not spec or blob is None:
+            c.problem = f"{MISSING}（研究只记了数字，没有保存每天的收益）"
+            return c
+        try:
+            c.path = spec.split("#", 1)[0]
+            book = series(blob, spec)
+            bench_spec = (curves or {}).get(f"{c.run}#对照")
+            if bench_spec:
+                c.bench_daily = series(blob, bench_spec)
+            c.note = _late_note(c, book, bool(bench_spec))
+            if c.max_dd is None:
+                c.max_dd = _max_drawdown(book)
+                c.note += "最大回撤是这条原始线上读出来的，记录里没有。"
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001 (the cover says why, as the other readers do)
+            c.problem = f"{MISSING}（{type(exc).__name__}：{_short(exc)}）"
+            return c
+        self._finish(c, book)
         return c
 
     def _finish(self, c: Cover, book) -> None:
@@ -224,6 +255,57 @@ class Reader:
             b = c.bench_daily.reindex(book.index)
             c.bench_daily = b
             c.bench = _growth(b)
+
+
+def series(blob: Callable[[str], bytes], spec: str):
+    """``path#col``, ``path#col-col2`` or ``path#col@from:to``: a daily-return column of a committed CSV (or CSV.gz).
+
+    The second form subtracts a column (cash). A column name that holds ``-`` is matched whole first. ``@from:to`` keeps
+    one window of the file, ISO dates, both ends included. Raises ``ValueError`` for a missing file or column.
+    """
+    import gzip
+    import io
+
+    import pandas as pd
+
+    path, _, expr = spec.partition("#")
+    expr, _, window = expr.partition("@")
+    raw = blob(path)
+    if not raw:
+        raise ValueError(f"{path.rsplit('/', 1)[-1]} is not on main")
+    if path.endswith(".gz"):
+        raw = gzip.decompress(raw)
+    d = pd.read_csv(io.BytesIO(raw), index_col=0, parse_dates=True)
+    if expr in d.columns:
+        col, minus = expr, ""
+    else:
+        col, _, minus = expr.partition("-")
+    for name in (col, minus):
+        if name and name not in d.columns:
+            raise ValueError(f"column {name!r} is not in {path.rsplit('/', 1)[-1]}")
+    out = d[col] - d[minus] if minus else d[col]
+    if window:
+        lo, _, hi = window.partition(":")
+        out = out.loc[lo or None : hi or None]
+    return out
+
+
+def _max_drawdown(book) -> float:
+    g = (1 + book.dropna()).cumprod()
+    return float((g / g.cummax() - 1).min())
+
+
+def _late_note(c: Cover, book, has_bench: bool) -> str:
+    """What the drawn line is, in one or two sentences: raw as saved, and where a recorded number is on another basis."""
+    b = book.dropna()
+    note = "曲线是文件里保存的每日收益，原样画出，没有减现金。"
+    if has_bench:
+        note += "灰线是同一个文件里的 60/40，同一个口径。"
+    if c.sharpe is not None and len(b) > 1 and float(b.std()) > 0:
+        own = float(b.mean() / b.std() * 252**0.5)
+        if abs(own - c.sharpe) > 0.01:
+            note += f"这条原始线的夏普是 {own:.2f}；记录里的 {c.sharpe:.2f} 是减掉现金之后的超额夏普，所以两个数不同。"
+    return note
 
 
 def _short(exc: Exception) -> str:
@@ -277,8 +359,12 @@ def covers(
     reader: Reader,
     text: Callable[[str], str],
     models: Dict[str, str],
+    curve_files: Optional[Dict[str, str]] = None,
+    blob: Optional[Callable[[str], bytes]] = None,
 ) -> Dict[str, Cover]:
-    """card -> its cover, for every card that has a recorded run. ``models`` maps a registry ``run`` to its id."""
+    """card -> its cover, for every card that has a recorded run. ``models`` maps a registry ``run`` to its id;
+    ``curve_files`` maps a late run to the committed daily series its registry entry names (G237).
+    """
     out: Dict[str, Cover] = {}
     for card in cards:
         run = choose(runs, pool, card)
@@ -287,7 +373,7 @@ def covers(
         if run["table"] == "signal_ledger":
             c = reader.signal_run(run, card)
         elif run.get("late"):
-            c = reader.late_run(run, card, text)
+            c = reader.late_run(run, card, text, curve_files, blob)
         else:
             c = reader.review_run(run, card)
         c.model = models.get(c.run, "")

@@ -152,6 +152,8 @@
   prs: [315, 316]
   status: rejected
   first_seen: 2026-12-15
+  run: late:G138
+  curve: knowledge/studies/2026-12-15_eda_best-book/results/holdout_daily.csv.gz#candidate@2022-01-03:2025-09-30
 
 - id: M-031
   name: 候选底仓，盖住一年重挑（G137 的稳健性检查）
@@ -574,6 +576,8 @@
   prs: [322]
   status: tested
   first_seen: 2026-12-16
+  run: late:G144:R5
+  curve: knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz#R5
 
 # ---- Other pool books ---------------------------------------------------------------------------------------------------
 - id: M-080
@@ -1963,3 +1967,30 @@
   prs: [403]
   status: benchmark
   first_seen: 2026-12-22
+
+# ---- G237: the lines to beat of two late runs, so their covers show the saved curves --------------------------------------
+- id: M-207
+  name: 60/40 股债，G138 样本外跑的同一个文件里的那一列（2022-01 到 2025-09）
+  kind: benchmark
+  parent: M-001
+  change: 同一个文件 holdout_daily.csv.gz 里的 60/40 列，原样的每日收益，没有减现金；候选底仓的封面拿它当灰线
+  card: IDEA-095
+  studies: [knowledge/studies/2026-12-15_eda_best-book]
+  prs: [316]
+  status: benchmark
+  first_seen: 2026-12-15
+  run: late:G138#对照
+  curve: knowledge/studies/2026-12-15_eda_best-book/results/holdout_daily.csv.gz#60/40@2022-01-03:2025-09-30
+
+- id: M-208
+  name: 60/40 股债，配置梯子 R5 跑的同一个文件里的那一列（2010 到 2021 训练年）
+  kind: benchmark
+  parent: M-001
+  change: 同一个文件 ladder_daily.csv.gz 里的 60/40 列，原样的每日收益；R5 的封面拿它当灰线
+  card: IDEA-096
+  studies: [knowledge/studies/2026-12-16_ladder-r1-r2-r4]
+  prs: [322]
+  status: benchmark
+  first_seen: 2026-12-16
+  run: late:G144:R5#对照
+  curve: knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz#60/40

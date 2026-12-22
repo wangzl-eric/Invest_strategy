@@ -1443,3 +1443,164 @@ def test_the_topic_page_says_why_a_curve_is_not_drawn(gallery_home):
     assert "模型谱系里还没有编号" in text  # no registry id (G146): no book chart
     th = gallery_home.thread(v, "IDEA-205", False)
     assert "没有回测曲线" in page.topic(v, th, page.Links())
+
+
+# ---- G237: a late run's saved curve, named by the lineage registry ---------------------------------------------------
+
+
+def _daily(tmp_path):
+    """A committed daily-return file: a book, its 60/40 line and cash, three months of business days."""
+    import gzip
+
+    import numpy as np
+    import pandas as pd
+
+    idx = pd.bdate_range("2022-01-03", periods=60)
+    rng = np.random.default_rng(3)
+    d = pd.DataFrame(
+        {
+            "book": rng.normal(0.0006, 0.004, len(idx)),
+            "60/40": rng.normal(0.0003, 0.005, len(idx)),
+            "cash": 0.0001,
+        },
+        index=idx,
+    )
+    path = tmp_path / "study" / "daily.csv.gz"
+    path.parent.mkdir()
+    with gzip.open(path, "wt") as fh:
+        d.to_csv(fh)
+    return d, "study/daily.csv.gz"
+
+
+def _late_run(at="2026-12-15"):
+    import pandas as pd
+
+    return {
+        "table": "experiment_ledger",
+        "id": 1,
+        "run": "late:T1",
+        "verdict": "FAIL",
+        "sharpe": 0.15,
+        "ideas": ["IDEA-9"],
+        "at": pd.Timestamp(at, tz="UTC"),
+        "late": True,
+        "source_ref": "PR 1 · abc · study/log.jsonl",
+    }
+
+
+def test_series_reads_a_column_a_difference_and_a_window(tmp_path):
+    d, rel = _daily(tmp_path)
+    blob = (
+        lambda p: (tmp_path / p).read_bytes() if (tmp_path / p).exists() else b""
+    )  # noqa: E731
+    raw = curves.series(blob, f"{rel}#book")
+    assert len(raw) == 60 and abs(raw.iloc[0] - d["book"].iloc[0]) < 1e-6
+    excess = curves.series(blob, f"{rel}#book-cash")
+    assert abs(excess.iloc[0] - (d["book"].iloc[0] - 0.0001)) < 1e-6
+    cut = curves.series(blob, f"{rel}#60/40@2022-01-10:2022-01-14")
+    assert (
+        len(cut) == 5
+    )  # the name '60/40' holds no '-': read whole; both window ends included
+    with pytest.raises(ValueError, match="column 'nope'"):
+        curves.series(blob, f"{rel}#nope")
+    with pytest.raises(ValueError, match="not on main"):
+        curves.series(blob, "study/gone.csv.gz#book")
+
+
+def test_a_late_run_with_a_registered_curve_draws_it_raw_and_says_so(tmp_path):
+    d, rel = _daily(tmp_path)
+    blob = (
+        lambda p: (tmp_path / p).read_bytes() if (tmp_path / p).exists() else b""
+    )  # noqa: E731
+    run = _late_run()
+    spec = {"late:T1": f"{rel}#book", "late:T1#对照": f"{rel}#60/40"}
+    c = curves.Reader(tmp_path).late_run(run, "IDEA-9", lambda p: "", spec, blob)
+    assert not c.problem and c.path == rel and len(c.daily) == 60
+    assert c.bench_daily is not None and len(c.curve) and len(c.bench)
+    assert "没有减现金" in c.note and "同一个文件里的 60/40" in c.note
+    assert (
+        "超额夏普" in c.note
+    )  # the recorded 0.15 is not the raw line's Sharpe, and the cover says so
+    assert (
+        c.max_dd is not None and c.max_dd < 0 and "原始线上读出来" in c.note
+    )  # none recorded: read off the shown series
+
+
+def test_a_recorded_drawdown_is_kept_and_a_matching_sharpe_needs_no_basis_note(
+    tmp_path,
+):
+    d, rel = _daily(tmp_path)
+    blob = lambda p: (tmp_path / p).read_bytes()  # noqa: E731
+    run = _late_run()
+    own = float(d["book"].mean() / d["book"].std() * 252**0.5)
+    run["sharpe"] = own
+    log = '{"time": "2026-12-15T00:00:00+00:00", "number": {"max_dd": -0.0123}}\n'
+    c = curves.Reader(tmp_path).late_run(
+        run, "IDEA-9", lambda p: log, {"late:T1": f"{rel}#book"}, blob
+    )
+    assert c.max_dd == -0.0123 and "超额夏普" not in c.note and "原始线上读出来" not in c.note
+    assert c.bench_daily is None  # no registered line to beat: none drawn
+
+
+def test_a_late_run_without_a_curve_or_with_a_bad_one_says_why(tmp_path):
+    d, rel = _daily(tmp_path)
+    blob = (
+        lambda p: (tmp_path / p).read_bytes() if (tmp_path / p).exists() else b""
+    )  # noqa: E731
+    reader = curves.Reader(tmp_path)
+    c = reader.late_run(_late_run(), "IDEA-9", lambda p: "", {}, blob)
+    assert "研究只记了数字" in c.problem and not c.curve
+    c = reader.late_run(_late_run(), "IDEA-9", lambda p: "", None, None)
+    assert "研究只记了数字" in c.problem
+    c = reader.late_run(
+        _late_run(), "IDEA-9", lambda p: "", {"late:T1": f"{rel}#nope"}, blob
+    )
+    assert c.problem.startswith("曲线文件缺失") and "nope" in c.problem and not c.curve
+
+
+def test_covers_hands_the_registry_curves_to_the_late_run(tmp_path):
+    d, rel = _daily(tmp_path)
+    blob = lambda p: (tmp_path / p).read_bytes()  # noqa: E731
+    got = curves.covers(
+        [_late_run()],
+        [],
+        ["IDEA-9"],
+        curves.Reader(tmp_path),
+        lambda p: "",
+        {"late:T1": "M-1", "late:T1#对照": "M-2"},
+        {"late:T1": f"{rel}#book", "late:T1#对照": f"{rel}#60/40"},
+        blob,
+    )
+    c = got["IDEA-9"]
+    assert c.model == "M-1" and c.bench_model == "M-2" and len(c.curve) and len(c.bench)
+
+
+def test_the_two_registered_late_curves_read_from_the_committed_files():
+    """IDEA-095 (G138, the holdout) and IDEA-096 (G144 R5) draw their saved series; the raw drawdown is the recorded one."""
+    import yaml
+
+    root = Path(__file__).resolve().parents[2]
+    reg = yaml.safe_load(
+        (root / "alpha_research/research/lineage/models.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    cf = {
+        str(m["run"]): str(m["curve"]) for m in reg if m.get("run") and m.get("curve")
+    }
+    assert set(cf) == {"late:G138", "late:G138#对照", "late:G144:R5", "late:G144:R5#对照"}
+    blob = lambda p: (root / p).read_bytes()  # noqa: E731
+    holdout = curves.series(blob, cf["late:G138"])
+    assert (
+        holdout.index[0].date().isoformat(),
+        holdout.index[-1].date().isoformat(),
+    ) == ("2022-01-03", "2025-09-30")
+    assert (
+        round(curves._max_drawdown(holdout), 4) == -0.0963
+    )  # the recorded maximum drawdown, on the raw series
+    r5 = curves.series(blob, cf["late:G144:R5"])
+    assert (
+        round(float(r5.mean() / r5.std() * 252**0.5), 4) == 0.5453
+        and round(curves._max_drawdown(r5), 4) == -0.0679
+    )
+    assert len(curves.series(blob, cf["late:G138#对照"])) == len(holdout)
