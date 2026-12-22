@@ -1,0 +1,428 @@
+[
+  {
+    "check": "spread_state_audit",
+    "link": "who",
+    "implication": "BAA10Y's 10-year percentile is defined month by month without look-ahead",
+    "refuted_if": "a month-end value revised after the fact, or gaps longer than five sessions",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "first_value": "1993-01",
+      "first_state": "1998-01",
+      "months": 393,
+      "missing_month_ends": 0,
+      "share_wide": 0.2316,
+      "share_tight": 0.2112,
+      "level_min": 1.28,
+      "level_max": 6.06,
+      "level_max_month": "2008-11",
+      "beta_IEF": {
+        "LQD": 0.66,
+        "HYG": -0.183
+      },
+      "beta_IEF_t": {
+        "LQD": 7.73,
+        "HYG": -1.07
+      }
+    },
+    "note": "BAA10Y read point in time (value known at each business month-end, the lake's publication lag); first state 1998-01, one month after the plan's 1997-12, because the 60 month-ends are the previous ones",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "wide_after_selloffs",
+    "link": "pressure",
+    "implication": "wide spreads follow selling (a 5% three-month hedged-credit loss), not calm repricing",
+    "refuted_if": "fewer than half of wide months follow such a loss",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "wide_months": 47,
+      "share_after_loss": 0.617,
+      "loss_months": [
+        "2007-07",
+        "2008-09",
+        "2008-10",
+        "2008-11",
+        "2009-03",
+        "2011-09",
+        "2016-01",
+        "2020-03",
+        "2022-03",
+        "2022-04",
+        "2022-05",
+        "2022-06",
+        "2022-08",
+        "2022-10",
+        "2023-10"
+      ],
+      "wide_without_loss": [
+        "2002-08",
+        "2002-09",
+        "2002-10",
+        "2002-11",
+        "2002-12",
+        "2003-01",
+        "2003-02",
+        "2003-03",
+        "2003-04",
+        "2003-05",
+        "2003-06",
+        "2008-08",
+        "2010-10",
+        "2011-08",
+        "2015-09",
+        "2015-10",
+        "2015-11",
+        "2015-12"
+      ]
+    },
+    "note": "loss: hedged LQD or HYG down 5% or more over three months; 'after': same month or the 12 before",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "run_trace_flows",
+    "link": "trace",
+    "implication": "weekly bond-fund outflows below -2 sd mark the named runs",
+    "refuted_if": "blocked: ICI flows not in the lake",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: needs ICI weekly flows and iShares daily NAV, not in the lake (hand download on the owner's yes)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "run_trace_discount",
+    "link": "trace",
+    "implication": "LQD's discount to NAV marks the same runs; HYG's may not",
+    "refuted_if": "LQD never below -2% outside 2020; blocked: no NAV in the lake",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: needs ICI weekly flows and iShares daily NAV, not in the lake (hand download on the owner's yes)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "wide_spreads_pay",
+    "link": "returns",
+    "implication": "hedged credit earns more in the quarter after wide spreads (P7-1, P7-2)",
+    "refuted_if": "slope <= 0 for both LQD and HYG",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "looks": {
+        "P7-1": {
+          "slope": 0.0222,
+          "t": 3.094,
+          "p_value": 0.001,
+          "bh_adjusted_p": 0.0069,
+          "n": 230.0
+        },
+        "P7-2": {
+          "slope": 0.0292,
+          "t": 1.8978,
+          "p_value": 0.0289,
+          "bh_adjusted_p": 0.0462,
+          "n": 173.0
+        }
+      },
+      "LQD": {
+        "wide": {
+          "mean_next_quarter": 0.0174,
+          "t": 1.6121,
+          "n": 47
+        },
+        "middle": {
+          "mean_next_quarter": 0.0041,
+          "t": 2.0998,
+          "n": 135
+        },
+        "tight": {
+          "mean_next_quarter": -0.0004,
+          "t": -0.1122,
+          "n": 48
+        },
+        "slope_without_2008-07_to_2009-03": 0.0244,
+        "slope_all_monthly": 0.0232
+      },
+      "HYG": {
+        "wide": {
+          "mean_next_quarter": 0.0235,
+          "t": 1.0342,
+          "n": 36
+        },
+        "middle": {
+          "mean_next_quarter": 0.0178,
+          "t": 4.5406,
+          "n": 96
+        },
+        "tight": {
+          "mean_next_quarter": 0.0021,
+          "t": 0.4616,
+          "n": 41
+        },
+        "slope_without_2008-07_to_2009-03": 0.0373,
+        "slope_all_monthly": 0.0295
+      }
+    },
+    "note": "looks P7-1/P7-2 as recorded; the next-quarter hedged return by fifth and the slope without Lehman are a description of the looks, training months only, not counted",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "run_exit_then_reentry",
+    "link": "returns",
+    "implication": "stepping out while the trace is on avoids the loss and the re-entry catches most of the rebound (P7-3)",
+    "refuted_if": "hedged return while the trace is on >= 0, or re-entry after most of the rebound; blocked",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: needs ICI weekly flows and iShares daily NAV, not in the lake (hand download on the owner's yes); P7-3 not run and not counted",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "tight_spreads_widen",
+    "link": "returns",
+    "implication": "tight spreads are followed by widening over 24 months (1998 to 2021-12)",
+    "refuted_if": "narrowing or no change after tight months",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "tight_mean_change_pp": 0.911,
+      "tight_t_nw24": 2.37,
+      "tight_n": 38,
+      "all_mean_change_pp": 0.021,
+      "all_n": 264,
+      "tight_share_widened": 0.789,
+      "tight_months_first_last": [
+        "2005-02",
+        "2019-12"
+      ],
+      "last_start_month": "2019-12"
+    },
+    "note": "BAA10Y change from month t to t+24, t from 1998-01 to 2019-12 (ends by 2021-12); NW lag 24",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "safe_rungs_at_tight",
+    "link": "returns",
+    "implication": "at tight spreads the short and BB rungs pay more per unit of risk than LQD and HYG",
+    "refuted_if": "the safe rungs no better in tight months than in others",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "VCSH_vs_LQD": {
+        "first": "2009-12",
+        "tight_months": 74,
+        "rung_tight": -0.03,
+        "base_tight": -0.08,
+        "rung_other": 0.93,
+        "base_other": 0.66
+      },
+      "IGSB_vs_LQD": {
+        "first": "2007-02",
+        "tight_months": 77,
+        "rung_tight": -0.01,
+        "base_tight": -0.1,
+        "rung_other": 0.75,
+        "base_other": 0.58
+      },
+      "HYBB_vs_HYG": {
+        "first": "2020-11",
+        "tight_months": 44,
+        "rung_tight": 0.46,
+        "base_tight": 0.58,
+        "rung_other": -0.07,
+        "base_other": -0.12
+      },
+      "gap_in_gap": [
+        -0.22,
+        -0.08,
+        -0.17
+      ]
+    },
+    "note": "annualised excess return over volatility, same-month returns grouped by the month-end state (contemporaneous, not a forecast), each pair from its first common full month to 2025-09",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "failure_default_wave",
+    "link": "failure:equity_bear",
+    "implication": "buying when wide loses first inside a default wave",
+    "refuted_if": "no difference inside and outside equity_bear",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "LQD": {
+        "wide_in_bear_n": 11,
+        "wide_in_bear_mean": 0.0599,
+        "wide_in_bear_months": [
+          "2008-09",
+          "2008-10",
+          "2008-11",
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05",
+          "2009-06",
+          "2020-03"
+        ],
+        "wide_outside_n": 32,
+        "wide_outside_mean": 0.0017
+      },
+      "HYG": {
+        "wide_in_bear_n": 11,
+        "wide_in_bear_mean": 0.0813,
+        "wide_in_bear_months": [
+          "2008-09",
+          "2008-10",
+          "2008-11",
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05",
+          "2009-06",
+          "2020-03"
+        ],
+        "wide_outside_n": 25,
+        "wide_outside_mean": -0.0019
+      }
+    },
+    "note": "next three months' hedged return after wide month-ends, inside and outside equity_bear; training months only",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "failure_backstop",
+    "link": "failure:qe_expanding",
+    "implication": "a backstop ends the run before the selling runs out, so the trace-based re-entry is late",
+    "refuted_if": "the trace turns off before 2020-03-23; blocked",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "hedged_LQD_by_month": {
+        "2020-01": 0.0012,
+        "2020-02": -0.0088,
+        "2020-03": -0.0796,
+        "2020-04": 0.0472,
+        "2020-05": 0.0224,
+        "2020-06": 0.0209,
+        "2020-07": 0.025,
+        "2020-08": -0.0114,
+        "2020-09": -0.0065,
+        "2020-10": 0.0041,
+        "2020-11": 0.0349,
+        "2020-12": 0.0031
+      },
+      "hedged_HYG_by_month": {
+        "2020-01": 0.0002,
+        "2020-02": -0.0087,
+        "2020-03": -0.0906,
+        "2020-04": 0.0522,
+        "2020-05": 0.0302,
+        "2020-06": -0.0052,
+        "2020-07": 0.051,
+        "2020-08": -0.002,
+        "2020-09": -0.0087,
+        "2020-10": 0.0015,
+        "2020-11": 0.0337,
+        "2020-12": 0.0189
+      },
+      "p_by_month": {
+        "2020-01": 0.133,
+        "2020-02": 0.3,
+        "2020-03": 1.0,
+        "2020-04": 0.917,
+        "2020-05": 0.808,
+        "2020-06": 0.733,
+        "2020-07": 0.492,
+        "2020-08": 0.6,
+        "2020-09": 0.625,
+        "2020-10": 0.517,
+        "2020-11": 0.358,
+        "2020-12": 0.217
+      }
+    },
+    "note": "not run: needs ICI weekly flows and iShares daily NAV, not in the lake (hand download on the owner's yes). What can be shown: the 2020 path of hedged credit and of the spread state (descriptive)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "failure_treasuries_sold",
+    "link": "failure:vol_spike",
+    "implication": "Treasuries fall with credit in a run, so the exit goes to bills",
+    "refuted_if": "IEF positive on vol_spike days as reliably as on other days",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "spike_days": 384,
+      "IEF_share_up_on_spike": 0.482,
+      "IEF_share_up_other": 0.518,
+      "IEF_mean_bp_on_spike": -0.8,
+      "IEF_mean_bp_other": 0.95,
+      "IEF_down_when_LQD_down_on_spike": 0.372,
+      "2020-03-09_to_18": {
+        "IEF": -0.038,
+        "LQD": -0.1894,
+        "HYG": -0.1478
+      }
+    },
+    "note": "daily excess returns over bills, 2002-08 to 2025-09; vol_spike = VIX at least 1.5x its 21-day low",
+    "error": null,
+    "seconds": 2.03
+  },
+  {
+    "check": "failure_slow_outflows",
+    "link": "failure:rates_rising",
+    "implication": "in 2022 the trace fires with no fire sale and the step-out costs carry",
+    "refuted_if": "a description of the cost; blocked",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "2022_hedged_LQD": -0.0919,
+      "2022_hedged_HYG": -0.1615,
+      "2022_p_range": [
+        0.108,
+        0.575
+      ],
+      "2022_rates_rising_months": 7
+    },
+    "note": "not run: needs ICI weekly flows and iShares daily NAV, not in the lake (hand download on the owner's yes). What can be shown: 2022's hedged credit and spread state (descriptive)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "failure_issuer_quality",
+    "link": "failure:not measurable",
+    "implication": "frothy issuance lowers credit returns at any spread",
+    "refuted_if": "not measurable: no free issuer-quality series in the lake",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not measurable: no free issuer-quality series in the lake",
+    "error": null,
+    "seconds": 0.0
+  }
+]

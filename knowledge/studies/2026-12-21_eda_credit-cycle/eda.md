@@ -1,79 +1,153 @@
-# EDA — IDEA-111 One credit-cycle rule
+# EDA — IDEA-111 One credit-cycle rule: spread level, run trace and safe rungs
 
-*2026-12-21 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
+*2026-12-22 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 2026-12-21 before any data; BAA10Y-from-1993 amendment committed 2026-12-22 before any read) · owner page: [credit_cycle.html](credit_cycle.html) · code: `state.py`, `checks.py`, `p7_looks.py`, `build_page.py`*
+
+*Data: BAA10Y from 1993-01 (lead decision 2026-12-22, RES-001); DTB3, VIXCLS, VXVCLS (VIX3M, declared before any read, for the P8 panel) from 2001; LQD, HYG, IEF, SPY from 2002-07; the rungs VCSH, IGSB, HYBB signed off WARN by the owner 2026-12-22 and read as monthly returns. Part B (run trace) not run: ICI weekly flows and iShares daily NAV are not in the lake.*
 
 ## 1. Economic logic
 
-Whose money this earns and why it lasts: the card's thesis, corrected by what the data showed.
+The spread is mostly a premium that is larger after it widens, paid by holders forced to sell (run-prone bond funds,
+capital-constrained insurers and banks, dealers short of balance sheet); at tight spreads constrained buyers overpay.
+The data support the **time-varying premium**: the spread's 10-year percentile predicts next-quarter duration-hedged
+credit returns in the training years, and tight spreads are followed by widening. They do not support the **safe-rung
+tilt** (the short and BB rungs do not pay relatively more at tight spreads), and the **run** half (outflows and
+discounts as a trace, and stepping out while it is on) is untested for lack of data. One correction to the chain: a wide
+spread is not the end of the selling. In 2008 it was already wide (percentile 0.87 to 0.93) for three months before
+the worst quarter.
 
 ## 2. Implications: results
 
 <!-- eda-checks:start -->
-(filled by `python -m knowledge.shared.eda run <folder>`)
+> **Chain links refuted:** safe_rungs_at_tight (returns).
+
+| check | link | implication | refuted if | result | key numbers |
+|---|---|---|---|---|---|
+| `spread_state_audit` | who | BAA10Y's 10-year percentile is defined month by month without look-ahead | a month-end value revised after the fact, or gaps longer than five sessions | holds — BAA10Y read point in time (value known at each business month-end, the lake's publication lag); first state 1998-01, one month after the plan's 1997-12, because the 60 month-ends are the previous ones | first_value 1993-01, first_state 1998-01, months 393, missing_month_ends 0, share_wide 0.232, share_tight 0.211, level_min 1.28, level_max 6.06, level_max_month 2008-11, beta_IEF {'LQD': 0.66, 'HYG': -0.183}, beta_IEF_t {'LQD': 7.73, 'HYG': -1.07} |
+| `wide_after_selloffs` | pressure | wide spreads follow selling (a 5% three-month hedged-credit loss), not calm repricing | fewer than half of wide months follow such a loss | undecided — loss: hedged LQD or HYG down 5% or more over three months; 'after': same month or the 12 before | wide_months 47, share_after_loss 0.617, loss_months ['2007-07', '2008-09', '2008-10', '2008-11', '2009-03', '2011-09', '2016-01', '2020-03', '2022-03', '2022-04', '2022-05', '2022-06', '2022-08', '2022-10', '2023-10'], wide_without_loss ['2002-08', '2002-09', '2002-10', '2002-11', '2002-12', '2003-01', '2003-02', '2003-03', '2003-04', '2003-05', '2003-06', '2008-08', '2010-10', '2011-08', '2015-09', '2015-10', '2015-11', '2015-12'] |
+| `run_trace_flows` | trace | weekly bond-fund outflows below -2 sd mark the named runs | blocked: ICI flows not in the lake | undecided — not run: needs ICI weekly flows and iShares daily NAV, not in the lake (hand download on the owner's yes) |  |
+| `run_trace_discount` | trace | LQD's discount to NAV marks the same runs; HYG's may not | LQD never below -2% outside 2020; blocked: no NAV in the lake | undecided — not run: needs ICI weekly flows and iShares daily NAV, not in the lake (hand download on the owner's yes) |  |
+| `wide_spreads_pay` | returns | hedged credit earns more in the quarter after wide spreads (P7-1, P7-2) | slope <= 0 for both LQD and HYG | holds — looks P7-1/P7-2 as recorded; the next-quarter hedged return by fifth and the slope without Lehman are a description of the looks, training months only, not counted | looks {'P7-1': {'slope': 0.0222, 't': 3.094, 'p_value': 0.001, 'bh_adjusted_p': 0.0069, 'n': 230.0}, 'P7-2': {'slope': 0.0292, 't': 1.8978, 'p_value': 0.0289, 'bh_adjusted_p': 0.0462, 'n': 173.0}}, LQD {'wide': {'mean_next_quarter': 0.0174, 't': 1.6121, 'n': 47}, 'middle': {'mean_next_quarter': 0.0041, 't': 2.0998, 'n': 135}, 'tight': {'mean_next_quarter': -0.0004, 't': -0.1122, 'n': 48}, 'slope_without_2008-07_to_2009-03': 0.0244, 'slope_all_monthly': 0.0232}, HYG {'wide': {'mean_next_quarter': 0.0235, 't': 1.0342, 'n': 36}, 'middle': {'mean_next_quarter': 0.0178, 't': 4.5406, 'n': 96}, 'tight': {'mean_next_quarter': 0.0021, 't': 0.4616, 'n': 41}, 'slope_without_2008-07_to_2009-03': 0.0373, 'slope_all_monthly': 0.0295} |
+| `run_exit_then_reentry` | returns | stepping out while the trace is on avoids the loss and the re-entry catches most of the rebound (P7-3) | hedged return while the trace is on >= 0, or re-entry after most of the rebound; blocked | undecided — not run: needs ICI weekly flows and iShares daily NAV, not in the lake (hand download on the owner's yes); P7-3 not run and not counted |  |
+| `tight_spreads_widen` | returns | tight spreads are followed by widening over 24 months (1998 to 2021-12) | narrowing or no change after tight months | holds — BAA10Y change from month t to t+24, t from 1998-01 to 2019-12 (ends by 2021-12); NW lag 24 | tight_mean_change_pp 0.911, tight_t_nw24 2.37, tight_n 38, all_mean_change_pp 0.021, all_n 264, tight_share_widened 0.789, tight_months_first_last ['2005-02', '2019-12'], last_start_month 2019-12 |
+| `safe_rungs_at_tight` | returns | at tight spreads the short and BB rungs pay more per unit of risk than LQD and HYG | the safe rungs no better in tight months than in others | **refuted** — annualised excess return over volatility, same-month returns grouped by the month-end state (contemporaneous, not a forecast), each pair from its first common full month to 2025-09 | VCSH_vs_LQD {'first': '2009-12', 'tight_months': 74, 'rung_tight': -0.03, 'base_tight': -0.08, 'rung_other': 0.93, 'base_other': 0.66}, IGSB_vs_LQD {'first': '2007-02', 'tight_months': 77, 'rung_tight': -0.01, 'base_tight': -0.1, 'rung_other': 0.75, 'base_other': 0.58}, HYBB_vs_HYG {'first': '2020-11', 'tight_months': 44, 'rung_tight': 0.46, 'base_tight': 0.58, 'rung_other': -0.07, 'base_other': -0.12}, gap_in_gap [-0.22, -0.08, -0.17] |
+| `failure_default_wave` | failure:equity_bear | buying when wide loses first inside a default wave | no difference inside and outside equity_bear | undecided — next three months' hedged return after wide month-ends, inside and outside equity_bear; training months only | LQD {'wide_in_bear_n': 11, 'wide_in_bear_mean': 0.0599, 'wide_in_bear_months': ['2008-09', '2008-10', '2008-11', '2008-12', '2009-01', '2009-02', '2009-03', '2009-04', '2009-05', '2009-06', '2020-03'], 'wide_outside_n': 32, 'wide_outside_mean': 0.0017}, HYG {'wide_in_bear_n': 11, 'wide_in_bear_mean': 0.0813, 'wide_in_bear_months': ['2008-09', '2008-10', '2008-11', '2008-12', '2009-01', '2009-02', '2009-03', '2009-04', '2009-05', '2009-06', '2020-03'], 'wide_outside_n': 25, 'wide_outside_mean': -0.0019} |
+| `failure_backstop` | failure:qe_expanding | a backstop ends the run before the selling runs out, so the trace-based re-entry is late | the trace turns off before 2020-03-23; blocked | undecided — not run: needs ICI weekly flows and iShares daily NAV, not in the lake (hand download on the owner's yes). What can be shown: the 2020 path of hedged credit and of the spread state (descriptive) | hedged_LQD_by_month {'2020-01': 0.0012, '2020-02': -0.0088, '2020-03': -0.0796, '2020-04': 0.0472, '2020-05': 0.0224, '2020-06': 0.0209, '2020-07': 0.025, '2020-08': -0.0114, '2020-09': -0.0065, '2020-10': 0.0041, '2020-11': 0.0349, '2020-12': 0.0031}, hedged_HYG_by_month {'2020-01': 0.0002, '2020-02': -0.0087, '2020-03': -0.0906, '2020-04': 0.0522, '2020-05': 0.0302, '2020-06': -0.0052, '2020-07': 0.051, '2020-08': -0.002, '2020-09': -0.0087, '2020-10': 0.0015, '2020-11': 0.0337, '2020-12': 0.0189}, p_by_month {'2020-01': 0.133, '2020-02': 0.3, '2020-03': 1.0, '2020-04': 0.917, '2020-05': 0.808, '2020-06': 0.733, '2020-07': 0.492, '2020-08': 0.6, '2020-09': 0.625, '2020-10': 0.517, '2020-11': 0.358, '2020-12': 0.217} |
+| `failure_treasuries_sold` | failure:vol_spike | Treasuries fall with credit in a run, so the exit goes to bills | IEF positive on vol_spike days as reliably as on other days | holds — daily excess returns over bills, 2002-08 to 2025-09; vol_spike = VIX at least 1.5x its 21-day low | spike_days 384, IEF_share_up_on_spike 0.482, IEF_share_up_other 0.518, IEF_mean_bp_on_spike -0.8, IEF_mean_bp_other 0.95, IEF_down_when_LQD_down_on_spike 0.372, 2020-03-09_to_18 {'IEF': -0.038, 'LQD': -0.1894, 'HYG': -0.1478} |
+| `failure_slow_outflows` | failure:rates_rising | in 2022 the trace fires with no fire sale and the step-out costs carry | a description of the cost; blocked | undecided — not run: needs ICI weekly flows and iShares daily NAV, not in the lake (hand download on the owner's yes). What can be shown: 2022's hedged credit and spread state (descriptive) | 2022_hedged_LQD -0.0919, 2022_hedged_HYG -0.162, 2022_p_range [0.108, 0.575], 2022_rates_rising_months 7 |
+| `failure_issuer_quality` | failure:not measurable | frothy issuance lowers credit returns at any spread | not measurable: no free issuer-quality series in the lake | undecided — not measurable: no free issuer-quality series in the lake |  |
 <!-- eda-checks:end -->
+
+Reading rules, written in `checks.py` before its first run: "holds" needs the stated sign and, where a t is given, a NW
+t of 2 or more; `wide_after_selloffs` holds at two thirds of wide months after a loss, is refuted below one half.
+Regime months use the regime at the month's last session. Rows that group returns by state read the training period
+only and ran after the two looks were recorded.
 
 ## 3. Standard panels
 
-- **P1 signal and input audit:**
-- **P4 events, regimes and change over time:**
-- **P8 redundancy:**
+Numbers in `results/panels.json`, `eda_results.json`; tables and charts on the owner page.
+
+- **P1 signal and input audit:** BAA10Y read point in time at 393 business month-ends 1993-01 to 2025-09, none missing;
+  range 1.28 to 6.06 (2008-11). The percentile is defined from 1998-01, one month after the plan's 1997-12, because
+  the 60 month-ends are the previous ones. Wide months 23%, tight 21%. IEF betas fit to 2021-12: LQD 0.66 (t 7.73,
+  233 months from 2002-08), HYG -0.18 (t -1.07, 176 months from 2007-05).
+- **P2 linear relation:** beta of the month's hedged return to SPY's excess by the previous month-end fifth: HYG 0.68
+  wide, 0.43 middle, 0.35 tight; LQD 0.28, 0.21, 0.25.
+- **P3 tails:** the worst 5% of hedged months (2002-08 to 2025-09) by the previous month-end fifth: LQD 4 wide, 6
+  middle, 4 tight of 14; HYG 5, 5, 2 of 12, against 17% and 16% of all months wide. The bad months are over-represented
+  after wide month-ends.
+- **P4 events, regimes and change over time:** next-quarter hedged return by fifth in the two halves of the training
+  period: LQD wide +1.29% (t 0.94, 34) to 2011, +2.90% (t 2.21, 13) from 2012; tight -0.54% (9) and +0.07% (39). HYG
+  wide +1.84% (t 0.54, 23) and +3.25% (t 2.07, 13). Episodes (percentile the month before, hedged LQD and HYG summed
+  over the months): Lehman 2008-09 to 2009-03, 0.93, -8.6%, -18.6%; 2011-08 to 10, 0.54, -0.4%, +1.5%; 2015-12 to
+  2016-02, 0.83, -2.8%, -1.2%; 2020-02 to 04, 0.13, -4.1%, -4.7%; 2022, 0.08, -9.2%, -16.2%. Regimes by fifth: equity_bear
+  in 26% of wide months, 2% of middle, none of tight.
+- **P8 redundancy:** correlation of the percentile with IDEA-094's VIX-curve alarm 0.26, IDEA-090's volatility-to-peak
+  ratio 0.40 (LQD) and 0.56 (HYG), 63-session volatility 0.35 (LQD) and 0.59 (HYG). All below the plan's 0.7: not the
+  same state. The base book's credit weight is not computed (no saved monthly series of it).
 
 ## 4. Failure conditions
 
-Each failure condition found, with its proxy from `alpha_research/signals/regimes.py` or why it
-cannot be measured.
+The card's five *When it fails* lines against the plan's rows, one by one (owner page table 1):
+
+| card's failure condition | proxy | plan row | result |
+|---|---|---|---|
+| spreads keep widening into a default wave | `equity_bear` | `failure_default_wave` | undecided by the plan's split; the failure did happen in 2008: wide at 2008-06 to 08 month-ends (percentile 0.87 to 0.93), next-quarter hedged LQD -11% to -13%, HYG -10% to -27%, all before `equity_bear` turned on in 2008-09. Wide months inside `equity_bear` (11: 2008-09 to 2009-06, 2020-03) were followed by +6.0% (LQD) and +8.1% (HYG). |
+| a backstop ends the run early | `qe_expanding` | `failure_backstop` | not tested (needs the trace). Shown: hedged LQD -8.0% in 2020-03, +4.7% in 2020-04. |
+| Treasuries sold in the same run | `vol_spike` | `failure_treasuries_sold` | holds: IEF up on 48% of 384 spike days vs 52% of others, mean -0.8 bp vs +0.95 bp; 2020-03-09 to 18 IEF -3.8%. Exit to bills. |
+| slow rate-driven outflows (2022) | `rates_rising` | `failure_slow_outflows` | not tested (needs the trace). Shown: 2022 hedged LQD -9.2%, HYG -16.2%, percentile 0.11 to 0.58, never wide. |
+| poor issuance quality | not measurable | `failure_issuer_quality` | not measurable |
 
 ## 5. Spec choices
 
-Scope, main horizon, rebalance, universe, each with the evidence behind it.
+- Monthly, month-end state, next-quarter horizon (63 sessions), as planned. Wide and tight are the fixed fifths.
+- Hedge ratio to IEF fit once to 2021-12. HYG's is small and insignificant (-0.18), so its hedged return is close to raw.
+- A spec would scale the base book's credit weight with the percentile, duration-hedged, exit to bills (not Treasuries);
+  the pace or cap of adding when wide has to be fixed before the trial, since the 2008 path shows wide getting wider.
 
 ## 6. Economic case
 
-Who pays and why it lasts, now that the links above were read: which of who, pressure, trace and
-returns held, which did not, and whether an informed sceptic would still call the idea supported.
-The sign the thesis predicts, in one line. No pass chance or power estimate (DX165).
+Who pays is documented (card, literature table); the premium after widening shows in the training data on two looks,
+and its sign is the thesis's. An informed sceptic would still say: the strong evidence rests on few wide stretches
+(1998-2003, 2008-09, and short ones in 2011-12, 2015-16, 2020); adding when wide adds equity risk at the worst time
+(P2, P3); and the half of the card that would avoid the losses (the run trace) is untested. The sign the thesis
+predicts: positive slope of next-quarter hedged credit on the percentile; observed positive for both funds.
 
 ## 7. Predictive looks
 
-Predictive looks: 0
+Predictive looks: 2
 
-A look reads the training period only, to 2021-12-31 (DX52). For each look: the question, its
-clock, the statistic and the ledger row.
+Family `credit`, tier `novel`, horizon 63 sessions, time series, clock 2021-12-31, recorded once each on 2026-12-22
+(`p7_looks.json`; signal-ledger rows 95, 96). Score: the spread percentile on each month's last session.
+
+| look | question | slope a quarter (p from 0 to 1) | t (NW 63) | one-sided p | BH-adjusted p | months |
+|---|---|---|---|---|---|---|
+| P7-1 | hedged LQD, 2002-08 to 2021-11 | 2.22% | 3.09 | 0.0010 | 0.0069 | 230 |
+| P7-2 | hedged HYG, 2007-05 to 2021-11 | 2.92% | 1.90 | 0.029 | 0.046 | 173 |
+| P7-3 | run trace | not run, not counted | | | | |
+
+Without 2008-07 to 2009-03 the monthly slope is unchanged (LQD 2.44% vs 2.32%; HYG 3.73% vs 2.95%).
 
 ## 8. Conclusion
 
-Recommendation: spec | conditioner | narrow | close
-Reason: which links of the chain the data supported or refuted, and why that leads here.
-Concluded: YYYY-MM-DD
+Recommendation: narrow
+Reason: the spread-level link held (P7-1 t 3.09, P7-2 t 1.90; tight spreads widen, t 2.37) but the safe-rung tilt was refuted and the run-trace half is untested for lack of data, so the card narrows to the spread level alone, sizing the base book's duration-hedged credit and exiting to bills, with the pace of adding when wide fixed in advance because in 2008 wide got wider.
+Concluded: 2026-12-22
 Lead decision: pending
-
-The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
-card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
-two sentences of reason, and the date. The research lead writes the decision at the next shift
-(owner decision DX54), as `Lead decision: <one of the four> (lead, YYYY-MM-DD)`; a `close` or
-`conditioner` decision goes in the daily digest, and the owner can overrule it.
 
 ## 9. Failure review
 
-<!-- Needed before `Recommendation: close` (owner, 2026-12-13): `eda check` refuses a close without
-it. Steps: .claude/skills/failure-review/SKILL.md. Delete this section for another recommendation. -->
+Not a close: written for the refuted row, the undecided pressure row and the 2008 failure.
 
 ### Where it failed
 
-<!-- The link of the chain that broke, the number, the line it was held against. Name the one that
-decided the result. -->
+`safe_rungs_at_tight` (returns): the gap between the rung's and the base's return over volatility is smaller in tight
+months than in others for all three pairs (VCSH -0.22, IGSB -0.08, HYBB -0.17). `wide_after_selloffs` (pressure) is
+undecided at 62% of wide months after a loss (the line is two thirds). `failure_default_wave` is undecided by the
+plan's split, but the failure happened.
 
 ### Why, in the data
 
-<!-- Case by case: what happened when it failed, when it worked, and what tells the two apart. -->
+Of 83 tight months, 9 are in 2005-07 and the rest from 2016 (2017-19: 28, 2021: 12, 2023-25: 29). In them VCSH and
+IGSB had return over volatility near zero (-0.03, -0.01) and so did LQD (-0.08, -0.10): nobody earned, so the short
+end had no extra edge; its usual edge sits in other months. HYBB exists only from 2020-11 (0.46 vs HYG 0.58 in tight
+months). Pressure: the 2002-08 to 2003-06 wide months follow the 2002 sell-off, before LQD's first full month in the
+lake, so the loss that preceded them cannot be seen. 2008: the spread was wide from 2008-06, and the worst quarter
+came after; `equity_bear` turned on at 2008-09, so the plan's split put the losing months outside it.
 
 ### Scope comparison
 
-<!-- A table: the same events and costs, one row per alternative to each choice the hypothesis fixed
-(what is protected, which action), the chosen one included. Or replace this heading by one line:
-Scope comparison: not applicable - <why no choice was fixed by assumption>. -->
+| choice the card fixed | alternatives | what the data say |
+|---|---|---|
+| size credit by spread level | by volatility (IDEA-090), by the VIX curve (IDEA-094) | correlation 0.26 to 0.59, a different state; returns compared in a spec |
+| at tight spreads, move to short and BB rungs | at tight spreads, hold less credit, more bills | safe rungs refuted; after tight months next-quarter hedged credit is near zero, so holding less is the direct form |
+| exit to bills in a run | exit to Treasuries | Treasuries are no shelter on spike days (holds) |
 
 ### What to add
 
-<!-- One to three refined hypotheses, ranked: mechanism, what changes, who pays, data needed. Or
-why none exists, and what data would change that. -->
+1. A spec for the spread level alone (the lead's call): month-end percentile scales the base book's duration-hedged
+   credit, compared with the base book at equal volatility and drawdown; fix in advance a pace or cap for adding when
+   wide.
+2. The run trace: ICI weekly flows and iShares LQD and HYG daily NAV, free, by hand on the owner's yes, then
+   verification and sign-off before part B and P7-3.
+3. The pre-2002 sell-off for the pressure row: a free credit total-return series from the 1990s, if one exists; none in
+   the lake now.

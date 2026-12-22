@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve](2026-12-21_eda_credit-cycle/) | 2026-12-21 | active | 2025-09-30 | [credit_cycle.html](2026-12-21_eda_credit-cycle/credit_cycle.html) | [IDEA-111](../reports/IDEAS.md#idea-111) |
+| [EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve](2026-12-21_eda_credit-cycle/) | 2026-12-21 | complete | 2025-09-30 | [credit_cycle.html](2026-12-21_eda_credit-cycle/credit_cycle.html) | [IDEA-111](../reports/IDEAS.md#idea-111) |
 | [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | complete | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
 | [EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve](2026-12-21_eda_insider-market-tilt/) | 2026-12-21 | complete | 2025-09-30 | [insider_market_tilt_eda.html](2026-12-21_eda_insider-market-tilt/insider_market_tilt_eda.html) | [IDEA-112](../reports/IDEAS.md#idea-112) |
 | [EDA: IDEA-113, hold the S&P 500 only overnight, from the close to the next open](2026-12-21_eda_overnight-sp/) | 2026-12-21 | complete | 2025-09-30 | [overnight_sp_eda.html](2026-12-21_eda_overnight-sp/overnight_sp_eda.html) | [IDEA-113](../reports/IDEAS.md#idea-113) |
@@ -92,11 +92,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve
 
-`2026-12-21_eda_credit-cycle` · active · data to 2025-09-30
+`2026-12-21_eda_credit-cycle` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-111 mechanism hold up in the data, link by link: do wide Baa spreads precede higher duration-hedged credit returns, does a forced-selling trace mark the runs, and do the short and BB rungs pay more per unit of risk at tight spreads?
-- **Verdict**: —
-- **Next step**: plan committed before any data (G226); part A can run now; part C after the owner signs off the six ETFs; part B (ICI flows, iShares NAV) needs hand downloads on the owner's yes
+- **Verdict**: narrow: the spread level predicts duration-hedged credit in the training years (P7-1 t 3.09, P7-2 t 1.90) and tight spreads widen (t 2.37); the safe-rung tilt was refuted; the run-trace half is untested (no ICI flows or iShares NAV in the lake); in 2008 wide got wider before the worst quarter
+- **Next step**: lead decision; then, if approved, a spec for the spread level alone sizing the base book's hedged credit (pace of adding when wide fixed first); part B only after a hand download of ICI flows and iShares NAV and a sign-off
 
 | Input | From | Check |
 |---|---|---|
