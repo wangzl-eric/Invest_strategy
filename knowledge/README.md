@@ -109,6 +109,7 @@ The knowledge tree reuses your existing components:
 - **data_fetcher** - Pull market data
 - **read-to-learn** / **read-industrial-report** - Study papers, books and practitioner reports
 - **explain-mechanism** - Desk-level explanation of an instrument or convention
+- **frontend-design** (Anthropic) / **visualization** (Atlassian) - Look of pages, and interactive Plotly charts. Our own rules stand at the top of each and win; source and licence in each folder's `SOURCE.md`
 
 ### Existing Notebooks
 The playground complements (not replaces) existing tutorials:
