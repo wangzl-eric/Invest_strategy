@@ -28,6 +28,7 @@ from alpha_research.research_pack.stages import (
     code_commit,
     content_hash,
 )
+from alpha_research.research_pack.withheld import is_withheld
 
 RERUNS = "reruns.json"
 HEADLINES = {
@@ -190,6 +191,10 @@ def rerun(spec_path: Path, *, ledger=None, bundle=None) -> Dict[str, Any]:
     from alpha_research.signals.ledger import SignalLedger
 
     spec_path = Path(spec_path)
+    if is_withheld(spec_path.parent):  # G262: a re-run report would be committed
+        raise ValueError(
+            f"{spec_path.parent.name} holds WITHHELD.md: re-run is not supported for it"
+        )
     r = _replay(spec_path, bundle)
     store: StageStore = r["store"]
     rec = store.manifest()

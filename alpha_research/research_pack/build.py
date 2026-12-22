@@ -31,6 +31,7 @@ from alpha_research.research_pack.capture import (
 )
 from alpha_research.research_pack.report import manifest_rel, screen_report
 from alpha_research.research_pack.stages import StageStore
+from alpha_research.research_pack.withheld import is_withheld, pack_folder
 from alpha_research.signals.spec import load_signal_manifest
 from alpha_research.signals.store import load_scores, run_dir
 
@@ -118,11 +119,13 @@ def build(
     spec_rel = f"{manifest_rel(spec_path.parent)}/{spec_path.name}"
     nb = nbk.screen_notebook(spec_rel, manifest, rec)
     executed = nbk.execute(nb) if execute else None
-    paths = nbk.write(
-        nbk.clean(nb), executed, spec_dir=spec_path.parent, run_dir=store.run_dir
-    )
+    home = pack_folder(
+        spec_path
+    )  # outside git when the spec folder is marked WITHHELD.md
+    home.mkdir(parents=True, exist_ok=True)
+    paths = nbk.write(nbk.clean(nb), executed, spec_dir=home, run_dir=store.run_dir)
     failtest = pack_failtest(spec_path, manifest.thesis, regime_loader=regime_loader)
-    report = screen_report(manifest, store, spec_dir=spec_path.parent)
+    report = screen_report(manifest, store, spec_dir=home, spec_home=spec_path.parent)
     return {
         "signal_id": manifest.signal_id,
         "fingerprint": rec["fingerprint"]["id"],
@@ -188,6 +191,12 @@ def build_condition(
     from alpha_research.signals.condition import load_condition_spec
 
     spec_path = Path(spec_path)
+    if is_withheld(
+        spec_path.parent
+    ):  # G262: screens only, so nothing is written by mistake
+        raise ValueError(
+            f"{spec_path.parent.name} holds WITHHELD.md: a condition pack is not supported for it"
+        )
     spec = load_condition_spec(spec_path)
     store = StageStore(condition_run_dir(spec))
     if rebuild_stages or not (store.dir / "manifest.json").exists():
@@ -238,6 +247,8 @@ def review_targets(spec_path: Path, run: Optional[str] = None) -> Dict[str, List
 
 
 def _report_path(spec_path: Path, run: Optional[str]) -> Path:
+    if spec_kind(spec_path) == "screen":
+        return pack_folder(spec_path) / "report.md"
     if spec_kind(spec_path) != "review":
         return Path(spec_path).parent / "report.md"
     from alpha_research.backtests.strategies.manifest import load_manifest

@@ -15,7 +15,10 @@ import numpy as np
 import pandas as pd
 
 from alpha_research.quant_data.futures.continuous import build_continuous, load_chain
-from alpha_research.quant_data.futures.curve_features import curve_features
+from alpha_research.quant_data.futures.curve_features import (
+    curve_features,
+    futures_curve,
+)
 from alpha_research.quant_data.futures.returns import continuous_returns
 from alpha_research.quant_data.futures.spec import get_spec
 from knowledge.shared.eda.checks import Outcome, eda_check
@@ -374,6 +377,65 @@ def dispersion_shrinks_after_2021(ctx):
             "months_before": int((~flag).sum()),
         },
         f"ratio {ratio:.2f}",
+    )
+
+
+FX = [
+    "6A",
+    "6B",
+    "6C",
+    "6E",
+    "6J",
+    "6M",
+    "6N",
+    "6S",
+]  # the card's currency form (G244, G262)
+PRIVATE = HERE.parent / "2026-12-22_exploration_currency-carry" / "data"  # git-ignored
+
+
+@eda_check(
+    link="failure:zero_rates",
+    implication="with every central bank near zero the gap between the high and the low currencies is small",
+    refuted_if="median month-end gap (three highest less three lowest currencies) in the zero_rates state is not below the median outside it",
+)
+def zero_rates_shrink_the_gap(ctx):
+    """Loads its own eight currencies, so it runs without the 39-root context. The numbers come from CME settles:
+    they stay in PRIVATE; the committed result is the word only."""
+    start, end = START, "2025-09-30"
+    out = {}
+    for root in FX:
+        x = futures_curve(root, start, end).set_index("reference_date")["carry"]
+        out[root] = x[~x.index.duplicated(keep="last")]
+    g = pd.DataFrame(out).sort_index().ffill(limit=5)
+    days = pd.DatetimeIndex(g.index.to_series().groupby(g.index.to_period("M")).last())
+    m = g.loc[days].dropna(thresh=6)
+    gap = m.apply(
+        lambda row: row.dropna().nlargest(3).mean() - row.dropna().nsmallest(3).mean(),
+        axis=1,
+    )
+    state = load_regimes(["zero_rates"], start=start, clock=check_clock(end))[
+        "zero_rates"
+    ]
+    state = state.reindex(state.index.union(gap.index)).ffill().reindex(gap.index)
+    near_zero = state.fillna(0).astype(bool)
+    inside, outside = float(gap[near_zero].median()), float(gap[~near_zero].median())
+    PRIVATE.mkdir(exist_ok=True)
+    (PRIVATE / "zero_rates.json").write_text(
+        json.dumps(
+            {
+                "median_gap_inside": inside,
+                "median_gap_outside": outside,
+                "months_inside": int(near_zero.sum()),
+                "months_outside": int((~near_zero).sum()),
+                "first": str(gap.index.min().date()),
+                "last": str(gap.index.max().date()),
+            }
+        )
+    )
+    return Outcome(
+        "holds" if inside < outside else "refuted",
+        {},
+        "numbers kept on the owner's computer (exchange terms)",
     )
 
 

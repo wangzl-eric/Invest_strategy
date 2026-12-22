@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="4e4ba02bec345beafed480886d222c975fabb25cf1246b3680fef45a08eb609c">
+<meta name="source-sha256" content="09d12236f5e9dce23eee626623b5e380c1739e6fc6f68d5b10632eff00e32d6e">
 <meta name="source-file" content="eda.md">
 <title>EDA — IDEA-067 carry across futures classes (39 CME roots)</title>
 <style>
@@ -133,7 +133,8 @@ could, for the commodity roots.</li>
 | <code>wc_vol_spike_reshuffles</code> | failure:vol_spike | (2c) a volatility spike reshuffles the within-class ranking | the 1-month rank autocorrelation of w with a vol_spike day minus without is 0 or above | holds — difference -0.014 | inside 0.948, outside 0.962, difference -0.014, months_inside 61, months_outside 111 |
 | <code>wc_equity_bear_reshuffles</code> | failure:equity_bear | (2c) a recession moves curves and reshuffles the within-class ranking | the 1-month rank autocorrelation of w in equity_bear months minus other months is 0 or above | holds — difference -0.028 | inside 0.929, outside 0.957, difference -0.028, months_inside 2, months_outside 170 |
 | <code>wc_hiking_turns_fx</code> | failure:hiking_cycle | (2c) a hiking cycle turns the currency ranking over | the 1-month rank autocorrelation of w among the eight currencies in hiking_cycle months minus others is 0 or above | holds — difference -0.002 | inside 0.994, outside 0.996, difference -0.002, months_inside 12, months_outside 160 |
-| <code>wc_dispersion_after_2021</code> | failure:post_2021 | (2c) the within-class carry differences are smaller from 2021 on | the median over classes of the within-class IQR of the score, post_2021 over earlier months, is 1.0 or more | holds — median ratio over classes 0.98 | median_ratio 0.979, by_class {'energy': 0.786, 'metals': 4.055, 'agriculture': 1.068, 'equity': 1.049, 'livestock': 0.688, 'fx': 0.909}, months_post 57 |</p>
+| <code>wc_dispersion_after_2021</code> | failure:post_2021 | (2c) the within-class carry differences are smaller from 2021 on | the median over classes of the within-class IQR of the score, post_2021 over earlier months, is 1.0 or more | holds — median ratio over classes 0.98 | median_ratio 0.979, by_class {'energy': 0.786, 'metals': 4.055, 'agriculture': 1.068, 'equity': 1.049, 'livestock': 0.688, 'fx': 0.909}, months_post 57 |
+| <code>zero_rates_shrink_the_gap</code> | failure:zero_rates | with every central bank near zero the gap between the high and the low currencies is small | median month-end gap (three highest less three lowest currencies) in the zero_rates state is not below the median outside it | holds — numbers kept on the owner's computer (exchange terms) |  |</p>
 <!-- eda-checks:end -->
 
 <p><strong>How to read the failure rows.</strong> <code>holds</code> means the sentence in the row was seen.</p>
@@ -262,6 +263,12 @@ July; gas falls to −0.80 in September. The 12-month mean in the score takes th
   <td><code>post_2021</code></td>
   <td>no</td>
   <td>interquartile range 1.20 times its earlier level</td>
+</tr>
+<tr>
+  <td>every central bank near zero shrinks the gap (added 2026-12-22, G262; currencies only)</td>
+  <td><code>zero_rates</code></td>
+  <td>yes: the gap between the three highest and the three lowest currencies is smaller in the state. Not blind: G244 had already shown the gap year by year</td>
+  <td>numbers kept on the owner's computer (exchange terms)</td>
 </tr>
 </tbody>
 </table>

@@ -1,0 +1,99 @@
+# 2026-12-22: written by Claude (RF-TEAM G262, researcher bond-state; plan by the research lead; the owner's go
+# for one complete test: DX182). PRE-REGISTRATION, committed before the run. One recorded run, one variant, nothing
+# searched, never re-run with other settings.
+#
+# THE RULE (the card's, IDEA-067). The eight CME currency futures against the dollar. Score = `carry` (annualised log
+# gap between the front and the next quarterly contract), computed every session from the curve known that day,
+# carried forward at most 5 sessions; rank across the currencies; weight = rank less the middle rank; divided by the
+# currency's own trailing 252-session volatility; re-centred to sum to zero; held 21 sessions. A session with fewer
+# than 6 currencies holds nothing. The screen takes the weights every 21 sessions, so its days are not exactly
+# month-ends.
+#
+# THE RANK CORRELATION IS READ ON THE WEIGHTS, not on the bare rate gap: the signal function returns the weights
+# above, because the screen only demeans a score and scales it to unit gross.
+#
+# THE EXTRA CONDITION (stricter than the screen, never looser).
+#   b = beta of the book's monthly net return on SPY minus bills, estimated to 2021-12 only and then held fixed.
+#   Read: the monthly mean of book minus b x (SPY minus bills) from the first position (about mid-2011) to
+#   2025-09, Newey-West t with 1 lag.
+#   The card counts as a PASS only if the screen passes AND that mean is above zero with t >= 1.645. Otherwise it is
+#   a FAIL, whatever the raw return.
+#   Shown beside it, never chosen from: to 2021 and from 2022 apart; without the peso; the exposure on the worst 5% of
+#   share days in place of b (the book's mean return on those days over the mean of SPY minus bills on the same days,
+#   computed by the script from this run's book); costs at 1x, 2x and 3x; all eight held long at equal risk; 12-1
+#   momentum of the same eight; the long leg and the short leg apart.
+#   Code: knowledge/studies/2026-12-22_exploration_currency-carry/share_risk_read.py (tested on made-up returns).
+#
+# WHAT HAS BEEN SEEN. One counted look (2026-12-22): for each currency, the yearly rate gap, exchange-rate move and
+# total, to 2021 and from 2022, and what happened on the worst share days. The order of the currencies hardly changes
+# from one year to the next, so what the book earned on average before costs was nearly known from that look. No part
+# of 2010-2025 is unseen for this card: the run is a complete record of the rule with costs and a curve, NOT
+# independent evidence. Also on record: the carry-only variant of IDEA-102 on 41 futures lost money after costs, and
+# IDEA-053 (carry ranked over five commodity funds) failed. Nothing before 2010 is read (RES-003).
+#
+# n_trials = 14: 11 rows of family `carry` in the ledger on 2026-12-22 (IDEA-053 1, 079 3, 080 3, 082 2, 108 2), plus
+# this run 1, plus the counted look of 2026-12-22, which has NO ledger row, 1, plus the carry-only variant of IDEA-102
+# 1 = 14. Not counted: the two wider forms of the card (39 roots, within class) and the card's three planned looks,
+# which this run replaces, because no return was ever read for them, so nothing could be chosen from them. IDEA-053's
+# own eight variants are commodity ETFs, another card; its one recorded row is in the 11. (The first pre-check, on
+# 2026-12-22, held a declared 12: two counts had not been added.)
+#
+# Data: CME daily chains cme_fx (6A 6B 6C 6E 6J 6M) and cme_ext (6N 6S), signed off; live status of the input is
+# frozen. Numbers stay off the repository: WITHHELD.md beside this file.
+schema_version: 1
+signal_id: currency_carry_xs_idea067
+family: carry
+idea_ids: [IDEA-067]
+evidence_tier: novel
+kind: continuous
+scope: cross_sectional
+asset_class: futures
+gate_rules: 3
+universe_rules: 2
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: currency_carry_ranked
+inputs:
+  - kind: futures_curve
+    ids: [6A, 6B, 6C, 6E, 6J, 6M, 6N, 6S]
+  - kind: futures_returns
+    ids: [6A, 6B, 6C, 6E, 6J, 6M, 6N, 6S]
+target_universe: [6A, 6B, 6C, 6E, 6J, 6M, 6N, 6S]
+params:
+  field: carry
+  ffill_limit: 5
+  vol_sessions: 252
+  min_names: 6
+n_trials: 14
+start: "2010-06-07"
+author: claude
+created: 2026-12-22
+description: >
+  Currency carry: the eight CME currency futures against the dollar, ranked by the annualised gap between the front
+  and next quarterly contract; rank-minus-middle weights over each currency's trailing volatility, summing to zero,
+  held 21 sessions.
+thesis:
+  rationale: >-
+    Money market rates differ between countries and a currency future is priced so that its buyer receives the gap if
+    the exchange rate stands still; hedgers and savers who trade forward for reasons other than return leave that gap
+    to whoever takes their orders and holds the exchange risk.
+  earns:
+    source: risk_premium
+    detail: >-
+      The holder of high-rate against low-rate currencies loses when investors cut risk everywhere at once, when the
+      high-rate currencies fall with shares while the yen and the franc jump; the hedgers pay the gap for shedding it.
+  fails_when:
+  - when: A squeeze in which borrowers of yen or francs must all buy them back at once
+    proxy: vol_spike
+  - when: >-
+      A long fall in shares or a recession hits the currencies of commodity exporters and emerging countries, which
+      sit on the high side
+    proxy: equity_bear
+  - when: All central banks at zero, so the gaps shrink while the exchange risk stays
+    proxy: zero_rates
+  - when: Rates move fast, so the order of the currencies turns over before the gap is earned
+    proxy: hiking_cycle
+  - when: >-
+      Known to everybody since the 2000s, so more money holds it and the payment shrinks; the whole sample is after
+      publication
+    proxy: post_2021
