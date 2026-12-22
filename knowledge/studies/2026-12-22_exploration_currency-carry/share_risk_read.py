@@ -38,6 +38,7 @@ COST_BPS = 5.0
 REBALANCE = 21
 BAND = 0.25  # screen rule set 3
 BAR_T = 1.645
+WORST_SHARE = 0.05  # of share days, as in the study of 2026-12-22
 
 
 def book(
@@ -99,6 +100,17 @@ def beta(book_m: pd.Series, spy_m: pd.Series, train_end: str = TRAIN_END) -> flo
         .loc[: pd.Period(train_end, "M")]
     )
     return float(both["y"].cov(both["x"]) / both["x"].var())
+
+
+def worst_day_exposure(
+    book: pd.Series, spy: pd.Series, rf: pd.Series, q: float = WORST_SHARE
+) -> float:
+    """The book's mean return on the worst ``q`` of share days over the mean of SPY minus bills on the same days.
+
+    The days are SPY's worst by daily return among the days the book trades."""
+    both = pd.concat({"book": book, "spy": spy, "rf": rf}, axis=1).dropna()
+    worst = both[both["spy"] <= both["spy"].quantile(q)]
+    return float(worst["book"].mean() / (worst["spy"] - worst["rf"]).mean())
 
 
 def read(
@@ -227,7 +239,7 @@ def main(run_dir: Path) -> Path:
     spy, rf = shares()
     books = currency_books(run_dir)
     spy_m = share_excess(spy.loc[books["the rule"].index[0] :], rf)
-    worst_b = json.loads((DATA / "worst_day_exposure.json").read_text())["b"]
+    worst_b = worst_day_exposure(books["the rule"], spy, rf)
     t = table(books, spy_m, worst_b)
     head = t[(t.book == "the rule") & (t.period == "all")].iloc[0].to_dict()
     DATA.mkdir(exist_ok=True)

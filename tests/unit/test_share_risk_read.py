@@ -60,6 +60,19 @@ def test_beta_reads_nothing_after_the_training_period():
     assert read_mod.beta(moved, spy) == read_mod.beta(book, spy)
 
 
+def test_the_worst_day_exposure_reads_only_the_worst_share_days():
+    days = pd.bdate_range("2015-01-01", periods=2000)
+    spy = pd.Series(
+        np.random.default_rng(5).normal(0.0004, 0.01, len(days)), index=days
+    )
+    rf = pd.Series(0.0001, index=days)
+    cut = spy.quantile(0.05)
+    book = (spy - rf) * np.where(
+        spy <= cut, 0.4, -2.0
+    )  # any other day would move the answer
+    assert read_mod.worst_day_exposure(book, spy, rf) == pytest.approx(0.4)
+
+
 def test_the_table_has_each_period_and_the_worst_day_row():
     book, spy = _made_up_months()
     daily = pd.Series(

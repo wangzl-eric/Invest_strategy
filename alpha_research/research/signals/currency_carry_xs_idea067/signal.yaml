@@ -18,10 +18,10 @@
 #   2025-09, Newey-West t with 1 lag.
 #   The card counts as a PASS only if the screen passes AND that mean is above zero with t >= 1.645. Otherwise it is
 #   a FAIL, whatever the raw return.
-#   Shown beside it, never chosen from: to 2021 and from 2022 apart; without the peso; the share exposure measured on
-#   the worst 5% of share days in the study of 2026-12-22 in place of b (the number is kept in that study's private
-#   files); costs at 1x, 2x and 3x; all eight held long at equal risk; 12-1 momentum of the same eight; the long leg
-#   and the short leg apart.
+#   Shown beside it, never chosen from: to 2021 and from 2022 apart; without the peso; the exposure on the worst 5% of
+#   share days in place of b (the book's mean return on those days over the mean of SPY minus bills on the same days,
+#   computed by the script from this run's book); costs at 1x, 2x and 3x; all eight held long at equal risk; 12-1
+#   momentum of the same eight; the long leg and the short leg apart.
 #   Code: knowledge/studies/2026-12-22_exploration_currency-carry/share_risk_read.py (tested on made-up returns).
 #
 # WHAT HAS BEEN SEEN. One counted look (2026-12-22): for each currency, the yearly rate gap, exchange-rate move and
@@ -31,11 +31,12 @@
 # independent evidence. Also on record: the carry-only variant of IDEA-102 on 41 futures lost money after costs, and
 # IDEA-053 (carry ranked over five commodity funds) failed. Nothing before 2010 is read (RES-003).
 #
-# n_trials = 12: 11 rows of family `carry` in the ledger on 2026-12-22 (IDEA-053 1, 079 3, 080 3, 082 2, 108 2) plus
-# this run = 12. Variants counted by hand are fewer: this run 1; the look of 2026-12-22, which has NO ledger row, 1;
-# the two wider forms of the card (39 roots, within class), never paired with a return, 2; the card's three planned
-# looks, which this run replaces, 3; IDEA-102's carry-only variant 1 = 8. The larger number is declared. IDEA-053's
-# own eight variants are commodity ETFs, another card; its one recorded row is in the 11.
+# n_trials = 14: 11 rows of family `carry` in the ledger on 2026-12-22 (IDEA-053 1, 079 3, 080 3, 082 2, 108 2), plus
+# this run 1, plus the counted look of 2026-12-22, which has NO ledger row, 1, plus the carry-only variant of IDEA-102
+# 1 = 14. Not counted: the two wider forms of the card (39 roots, within class) and the card's three planned looks,
+# which this run replaces, because no return was ever read for them, so nothing could be chosen from them. IDEA-053's
+# own eight variants are commodity ETFs, another card; its one recorded row is in the 11. (The first pre-check, on
+# 2026-12-22, held a declared 12: two counts had not been added.)
 #
 # Data: CME daily chains cme_fx (6A 6B 6C 6E 6J 6M) and cme_ext (6N 6S), signed off; live status of the input is
 # frozen. Numbers stay off the repository: WITHHELD.md beside this file.
@@ -63,7 +64,7 @@ params:
   ffill_limit: 5
   vol_sessions: 252
   min_names: 6
-n_trials: 12
+n_trials: 14
 start: "2010-06-07"
 author: claude
 created: 2026-12-22
