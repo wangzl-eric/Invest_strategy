@@ -140,8 +140,14 @@ again, and a card with no recorded run gets no curve.
     (`returns_ungated.parquet`), scaled by the recorded `vol_match.k`;
   - a review draws `equity_curve.parquet`; reviews saved no comparison series, and the card says so.
 - **The numbers.** Under the cover: Sharpe, maximum drawdown and verdict from the same run, then its date, kind and id.
-- **No curve.** A run whose files are missing or unreadable shows 曲线文件缺失 and why (a row recorded late keeps only
-  numbers in its study's `sandbox_log.jsonl`). A card with no run says its stage in words, for example
+- **A late run's curve (G235).** A row recorded late keeps only numbers in its study's `sandbox_log.jsonl`. When its
+  lineage entry (`models.yaml`) has a `curve` (`<committed .csv/.csv.gz>#<column>[@<from>:<to>]`, see
+  `docs/guides/model_lineage.md`), the cover draws that saved column raw, as the file holds it, with the line to beat from
+  the same file (the entry whose `run` is `<run>#对照`). The note under the chart says the line is not net of cash, and when a
+  recorded number is on another basis it says so with the raw line's own number: IDEA-095's holdout Sharpe 0.15 is above
+  cash (the raw line reads 0.68) while its recorded maximum drawdown −9.63% is on the raw line. Chart fragments for the
+  option-structure EDAs (IDEA-079 to 082) are not drawn: those curves are held for the data terms.
+- **No curve.** A run whose files are missing or unreadable shows 曲线文件缺失 and why (a late row with no registered `curve`). A card with no run says its stage in words, for example
   探索分析已完成 / 未回测.
 - **Training sandbox.** A run that is a sandbox fit and not a trial carries the label 训练沙盒，不是检验结果 on its
   cover, and the switch 显示训练沙盒的曲线 hides those curves. No such cover exists on 2026-12-21: every late row is

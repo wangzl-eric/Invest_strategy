@@ -28,7 +28,7 @@ FIELDS = (
     "status",
     "first_seen",
 )
-OPTIONAL = ("strategy_id", "runner", "run", "on_branch", "uncertain")
+OPTIONAL = ("strategy_id", "runner", "run", "curve", "on_branch", "uncertain")
 ID_RE = re.compile(r"^M-\d{3}$")
 CARD_RE = re.compile(r"^IDEA-\d{3}$")
 # A name must say in Chinese what the model is: not a rank, a code or a ticker alone (same rule as book_chart).
@@ -101,6 +101,32 @@ def name_problem(name: str) -> Optional[str]:
     return None
 
 
+def curve_problems(spec: str, root: Path, has_run: bool) -> List[str]:
+    """Why a ``curve`` (``<repo path>#<column>[-<column>][@<from>:<to>]``, G235) is refused: no run, no file, no column."""
+    import gzip
+
+    out = []
+    if not has_run:
+        out.append("needs the entry's run")
+    path, _, expr = spec.partition("#")
+    expr = expr.partition("@")[0]
+    f = root / path
+    if not expr or not f.is_file() or not path.endswith((".csv", ".csv.gz")):
+        return out + [
+            f"{spec!r} must be <path to a committed .csv or .csv.gz>#<column>"
+        ]
+    head = (
+        (gzip.open(f, "rt") if path.endswith(".gz") else open(f))
+        .readline()
+        .rstrip("\n")
+        .split(",")
+    )
+    cols = {c for c in head[1:]}
+    if expr not in cols and not all(p in cols for p in expr.split("-", 1)):
+        out.append(f"column {expr!r} is not in {Path(path).name}")
+    return out
+
+
 def check(path: Path = REGISTRY, ideas: Path = IDEAS, root: Path = ROOT) -> List[str]:
     """Every problem in the registry: fields, unique ids, parents that exist, no cycles, names, cards, studies."""
     problems: List[str] = []
@@ -150,6 +176,9 @@ def check(path: Path = REGISTRY, ideas: Path = IDEAS, root: Path = ROOT) -> List
             )
         if not all(isinstance(p, int) for p in r.get("prs") or []):
             problems.append(f"{where}: prs are PR numbers")
+        if r.get("curve") is not None:
+            for why in curve_problems(str(r["curve"]), root, bool(r.get("run"))):
+                problems.append(f"{where}: curve {why}")
         if "uncertain" in r and not str(r["uncertain"]).strip():
             problems.append(f"{where}: uncertain needs its reason")
     ids = set(seen)
