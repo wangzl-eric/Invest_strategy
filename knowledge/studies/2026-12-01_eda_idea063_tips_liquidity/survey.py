@@ -193,10 +193,18 @@ def main() -> None:
         )
     res["years"] = years
     whole = pd.DataFrame([y for y in years if y["year"] < 2025]).set_index("year")
+    gap = whole["tip"] - whole["ief"]
     res["year_corr"] = {
         "n": int(len(whole)),
         "cpi": float(whole["tip"].corr(whole["cpi"])),
         "d_real": float(whole["tip"].corr(whole["d_real"])),
+        # added by the lead on 2026-12-22: one year moves "cpi", and what follows inflation is the gap to IEF
+        "cpi_without_2022": float(
+            whole["tip"].drop(2022).corr(whole["cpi"].drop(2022))
+        ),
+        "gap_cpi": float(gap.corr(whole["cpi"])),
+        "gap_cpi_without_2008": float(gap.drop(2008).corr(whole["cpi"].drop(2008))),
+        "years_below_cpi": int((whole["tip"] < whole["cpi"]).sum()),
     }
     res["slope_full"] = full
 
@@ -272,7 +280,17 @@ def main() -> None:
                 for q, row in ex.iterrows()
             ],
         }
+        down = y[x < -2 * x.std()]
+        tails[name]["down_days"] = {
+            "n": int(len(down)),
+            "mean": float(down.mean()),
+            "share_up": float((down > 0).mean()),
+        }
     res["tails"] = tails
+    res["year_2022"] = {
+        f: float((1 + total[f].loc["2022"]).prod() - 1)
+        for f in ("SPY", "HYG", "IEF", "TIP", "GLD")
+    }
     res["crash_months"] = {
         m: {f: float(total[f].loc[m]) for f in ("SPY", "TIP", "IEF")}
         for m in ("2008-10", "2020-03", "2022-09")

@@ -185,19 +185,22 @@ they describe; nothing about a fund's return after a cheap month is computed. Pr
 - **What TIP's year depends on.** Across the 21 full years 2004-2024, TIP's return has a correlation of -0.95 with the
   year's change in the real yield and -0.05 with the year's CPI inflation. 2022: CPI +6.4%, TIP -12.2% (real yield
   +2.62 points, worth -18.4%; the rest +6.2%). Against nominal Treasuries it still did better in the two high-inflation
-  years: IEF -3.3% (2021, TIP +5.7%) and -15.2% (2022).
+  years: IEF -3.3% (2021, TIP +5.7%) and -15.2% (2022). Added by the lead: the -0.05 leans on one year (+0.34 without
+  2022), and what follows inflation is the gap to nominal Treasuries (TIP minus IEF with CPI: +0.59, +0.51 without 2008).
+  TIP returned less than CPI inflation in 8 of the 21 years.
 - **The inflation money** is paid monthly and late: the fund's payout correlates 0.57 with the CPI change three months
   before (IEF 0.07). 86 of 261 months pay next to nothing, 56 of them January to March.
 - **Tails.** TIP minus IEF: daily excess kurtosis 15.1 with 2008-09..12 and 2020-03 in, 2.9 without them; monthly skew
   -1.20 and +0.15. The left tail is the two squeezes.
 - **Against shares.** On the 145 days SPY fell more than two standard deviations, TIP's beta is +0.04 (t 0.7) and IEF's
-  -0.11 (t -3.0).
+  -0.11 (t -3.0). Mean return on those days: TIP +0.10% (up on 59% of them), IEF +0.46% (up on 81%).
 - **Breakeven and inflation.** One point of past-year CPI inflation goes with 12.6 bp of ten-year breakeven (4.0 bp in
   2022-2025). On CPI days the breakeven moves 3.1 bp against 2.3 bp on days without a release; on scheduled FOMC and
   payroll days the real yield moves 5.4 and 5.2 bp against 3.6.
 - **A shared exposure.** Per point of real yield in the same month, 2022 to 2025-09: SPY -11.6% (2014-2021: -2.8, t -1.5),
   EEM -11.1, HYG -7.1, TIP -6.5, GLD -6.3, IEF -7.9, TLT -14.1. Without 2022 (from 2023-01) SPY is still -8.9 (t -4.0).
-  Forty-five months, same-month, not a forecast.
+  Forty-five months, same-month, not a forecast. In 2022 SPY (-18.2%), HYG (-11.0%), IEF (-15.2%) and TIP (-12.2%) fell
+  together; GLD did not (-0.8%), the two yields explain only a fifth of its months (R² 0.19).
 
 Against the lead's quick run: all equal within rounding. Two numbers differ in the last digit because of the start
 date (lag-3 payout correlation 0.572 from 2004 and 0.575 from 2005; FOMC real-yield move 5.44 from 2003 and 5.48 from
@@ -207,13 +210,17 @@ date (lag-3 payout correlation 0.572 from 2004 and 0.575 from 2005; FOMC real-yi
 hard-to-sell bond off somebody who must raise cash. That happens in a squeeze, twice in 22 years, and mostly in 2008.
 The card's signal, a low breakeven, mostly marks a falling nominal yield, when nobody is forced to sell and so nobody
 pays the patient holder. Two events cannot tell luck from a rule. Two facts are worth keeping for the base book: TIPS
-protect neither a year of inflation in absolute terms nor a share crash, and the real yield has been a shared exposure
+do not assure a return above one year's inflation and are no help in a share crash, and the real yield has been a shared exposure
 of several of its asset classes since 2022.
 
 Recommendation: close
 Reason: the pressure link holds in only 2 of the 6 cheap stretches (26% of the pooled fall from the real yield, 40% asked), so the signal mostly marks a falling nominal yield; the real forced selling happened twice, which cannot tell a rule from luck.
 Concluded: 2026-12-22
-Lead decision: pending
+Lead decision: close (lead, 2026-12-22). Recomputed from the raw FRED and ETF files with separate code: the calendar years, the six
+cheap stretches, both squeezes, the distributions and the loadings agree with the page. The card's signal measures the wrong thing: in four
+of the six cheap stretches the nominal yield fell and nobody had to sell, and the two real squeezes (2008-09, 2020-03) are the same two runs
+for cash in which other slow bond funds jumped. Fixed before the data: no read of what TIP did after a cheap month, so no screen and no
+curve. Not checked, because the lake does not hold it: who sold, and the funds' discount to net asset value.
 
 ## 9. Failure review
 
