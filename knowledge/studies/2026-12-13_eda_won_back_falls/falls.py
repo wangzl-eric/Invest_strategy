@@ -19,7 +19,8 @@ Choices the plan leaves open, fixed here BEFORE the first run (eda.md lists them
   share is under it at the rebalance closing the month and at the eleven after it; it is back within three when the
   share is at or above it at any of the first three of those.
 * ``trace_better_forecast``: forecasts are sample standard deviations of the fixed weights' daily returns, over the
-  last 252 sessions (at least 126 when an ETF is young), with or without the month's own sessions. "Sessions 64 to
+  last 252 sessions on which all its risky ETFs trade (cash is left out;
+  at least 126 when an ETF is young), with or without the month's own sessions. "Sessions 64 to
   252" are those after the rebalance. A case is improved when the error without the month is strictly smaller. The
   share that decides is the average of the two horizons' shares (amendment point 2), for both conditions.
 * **Separate years** behind a share: walking the months in order, a new group starts when a month is 12 months or
@@ -293,9 +294,20 @@ def with_cash(d, weights: pd.DataFrame) -> pd.DataFrame:
     out = weights[CORE].copy()
     out["SGOV"], out["BIL"] = 0.0, 0.0
     for t in out.index:
-        c = "SGOV" if pd.notna(d.px.at[t, "SGOV"]) else "BIL"
-        out.at[t, c] = max(0.0, 1.0 - float(weights.loc[t, CORE].sum()))
+        live = [c for c in CASH if pd.notna(d.px.at[t, c])]
+        if live:  # before any cash ETF trades, the idle money earns nothing
+            out.at[t, live[0]] = max(0.0, 1.0 - float(weights.loc[t, CORE].sum()))
     return out
+
+
+def risk_series(d, t_prev) -> pd.Series:
+    """Daily returns of the risky weights issued at ``t_prev``, held fixed, on the days all of them trade.
+
+    Cash is left out: it has no volatility to speak of, and BIL (2007) and SGOV (2020) would cut the history.
+    """
+    w = d.base.loc[t_prev, CORE].astype(float)
+    w = w[w.abs() > 0]
+    return d.ret[w.index].dropna() @ w
 
 
 def build_months(d) -> None:
@@ -431,9 +443,7 @@ def forecasts(clock: str | None = None) -> pd.DataFrame:
     d = load(clock)
     rows = []
     for t, row in d.months[d.months["falls"]].iterrows():
-        w = d.full.loc[row["t_prev"]]
-        w = w[w.abs() > 0]
-        p = d.ret[w.index].dropna() @ w
+        p = risk_series(d, row["t_prev"])
         past = p.loc[:t]
         month = sessions_of(d, t)
         usual = past.tail(COV)
@@ -668,9 +678,7 @@ def persistence(d) -> dict:
     # the level before: the fixed weights' own 252 sessions up to the rebalance that opened the month
     level = {}
     for t, row in fm.iterrows():
-        w = d.full.loc[row["t_prev"]]
-        w = w[w.abs() > 0]
-        level[t] = vol((d.ret[w.index].dropna() @ w).loc[: row["t_prev"]].tail(COV))
+        level[t] = vol(risk_series(d, row["t_prev"]).loc[: row["t_prev"]].tail(COV))
     paths, table = vol_after(d, core, fm, pd.Series(level))
     out["core"] = (paths, table)
     for name, pick in (
