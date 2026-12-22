@@ -48,7 +48,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Why the base book was flat from 2014 to 2018 (attribution, training period only)](2026-12-14_flat_2014_2018/) | 2026-12-14 | complete | 2021-12-31 | [flat.html](2026-12-14_flat_2014_2018/flat.html) | — |
 | [EDA: the whole base book steps out when everyone needs dollars at once](2026-12-13_eda_liquidity_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_liquidity_gate/eda.md) | [IDEA-093](../reports/IDEAS.md#idea-093), [IDEA-094](../reports/IDEAS.md#idea-094) |
 | [EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)](2026-12-13_eda_stress_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_stress_gate/eda.md) | [IDEA-089](../reports/IDEAS.md#idea-089) |
-| [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_vol_sizing/eda_plan.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
+| [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_stress_vol_sizing/eda.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
 | [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_won_back_falls/eda_plan.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
 | [Futures returns were dated on the publication day, Friday's on Sunday](2026-12-13_futures_session_dates/) | 2026-12-13 | complete | 2025-09-30 | [README.md](2026-12-13_futures_session_dates/README.md) | — |
 | [Bench for base book plus an action when the alarm rings (training period only)](2026-12-13_train_bench/) | 2026-12-13 | complete | 2021-12-31 | [bench.html](2026-12-13_train_bench/bench.html) | — |
@@ -699,16 +699,16 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)
 
-`2026-12-13_eda_stress_vol_sizing` · active · data to 2025-09-30
+`2026-12-13_eda_stress_vol_sizing` · complete · data to 2025-09-30
 
 - **Question**: Do LQD, HYG, EMB and TIP look calmer than they are before a run for cash, and is their own worst 63-session volatility so far a better number to size them on than the last 63 sessions (IDEA-090)?
-- **Verdict**: —
-- **Next step**: plan committed, nothing run; the lead assigns the EDA as its own goal. It can end in close or conditioner; a spec needs a measured pass probability of at least 0.10
+- **Verdict**: close (lead, 2026-12-22): the four funds do not jump more than SPY, IEF and GLD at the 95th percentile (1.68 against 1.68, a tie at 0.9997); the rule is a standing cut of four fifths of the four funds
+- **Next step**: none on this card; how much HYG and EMB the base book should hold is a question for the book, together with IDEA-111 (eda.md section 9)
 
 | Input | From | Check |
 |---|---|---|
 | yfinance ETF daily bars (LQD, HYG, EMB, TIP, SPY, IEF, GLD and the other core ETFs, SGOV, BIL; total-return index, dollar volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
-| FRED BAA10Y, DGS10, DTB3, VIXCLS (PIT; Baa yield from 1986, cash, regime proxies) | lake `fred/macro/global/native` | signed-off |
+| FRED BAA10Y, DGS10, DTB3, VIXCLS, CPIAUCSL (PIT; Baa yield from 1993, cash, regime proxies) | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: a fall that is half won back stays out of the risk window (base book)
 
