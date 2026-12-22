@@ -50,7 +50,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | IV-KI-1 |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
 | `fred/macro/alfred_us/native` | success 2026-12-20 · rows 87,128, sessions 1919-01-01 → 2026-12-01 | WARN 2026-12-20 | WARN 2026-12-21 | — |
-| `fred/macro/global/native` | success 2026-12-21 · rows 8,898, sessions 1919-01-01 → 2026-11-01 | FAIL 2026-12-21 | WARN 2026-12-22 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
+| `fred/macro/global/native` | success 2026-12-21 · rows 8,898, sessions 1919-01-01 → 2026-11-01 | FAIL 2026-12-21 | WARN 2026-12-22 | FRED-KI-1, FRED-KI-2, FRED-KI-3, FRED-KI-OECD-1, FRED-KI-OECD-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-12-22 · rows 8,432, sessions 2026-12-21 → 2026-12-21 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
@@ -67,7 +67,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/corporate_actions/vix_etp/1d` | success 2026-12-12 · rows 30 (dividends, capital gains, splits; 6 symbols) | — | — | — |
 | `yfinance/estimates/earnings_watch/1d` | success 2026-12-22 · rows 3,744, 26 companies, as of 2026-12-22 | WARN 2026-12-22 | WARN 2026-12-22 | EST-KI-1, EST-KI-2 |
 
-## Open known issues (44)
+## Open known issues (45)
 
 - **VOLIDX-KI-1** (`cboe/bars/vol_indices/1d`, issue, since 2026-12-12) — VVIX in 2006: six closes do not fit their neighbours (2006-03-15, 16, 17, 20, 21 and 2006-11-13), and six gaps of 8 to 21 days between March and August.
   - workaround: Use VVIX from 2006-11-14 on.
@@ -139,6 +139,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **FRED-KI-2** (`fred/macro/global/native`, issue, since 2026-10-18) — October 2025 observation missing for CPIAUCSL, CPILFESL and UNRATE (federal shutdown: BLS did not publish it); the series jump from 2025-09-01 to 2025-11-01.
   - workaround: an as-of join carries September forward for one extra month; month-over-month changes across the gap span two months
   - fix: none (not published); keep the gap explicit, never interpolate
+- **FRED-KI-3** (`fred/macro/global/native`, issue, since 2026-12-22) — DGS30 between 2002-02-19 and 2006-02-08 is not the official constant maturity. The Federal Reserve's H.15 (note 9) discontinued the 30-year series on 2002-02-18 and brought it back on 2006-02-09; in between the Treasury published only a factor to estimate a 30-year rate from the 20-year. FRED carries values for these days (our lake equals the six FRED values read on 2026-12-22) and does not say how they were made. The series steps on both edges: +17 bp on 2002-02-19 (10-year +2 bp) and -16 bp on 2006-02-09 (10-year -2 bp).
+  - workaround: Leave these two daily changes out of any 30-year change, volatility or component estimate, and take them off a window that spans one of them; treat the level inside the window as an estimate; for a duration on the 30-year use months from 2006-03.
+  - fix: None from the vendor side known; no substitute series (DX146).
 - **FRED-KI-OECD-1** (`fred/macro/global/native`, issue, since 2026-12-18) — IR3TIB01AUM156N (Australia 3-month rate, OECD MEI via FRED) prints 0.00 for reference month 1969-11 between 5.60 (1969-10) and 5.65 (1969-12): a bad print, not a rate. Found by G168's level checks (2026-12-19).
   - workaround: Treat 1969-11 as missing: any return or rolling window that would use it is blank, so Australia's looks start after it. No substitute series (DX146). The owner decides this with the data sign-off.
   - fix: None from the vendor side known; FRED copies OECD MEI as published.
@@ -191,6 +194,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `ingest success` `gdelt/news/gkg_finance/native` — rows 8,432, sessions 2026-12-21 → 2026-12-21 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-21.json))
 - `signoff WARN` `yfinance/estimates/earnings_watch/1d` — owner sign-off 2026-12-22 ("然后签收快照，签收财报预期的快照", spoken on a voice call into the lead session at about 09:53 SGT, speech transcript), answering the home page's ask SIGN-EARNINGS "财报预期每日快照的数据，签收吗？（检查没有失败，有 3 项警告）". WARN: verification of the 2026-12-22 snapshot PASS 15, WARN 3, FAIL 0 (26 of 26 companies, 3,744 rows). Known WARNs: headline_usable (AVGO 0y, DELL +1q and +1y, DLR +1q, eps_norm), low_avg_high (AVGO 0y eps_norm), avg_is_trend (AVGO 0q). Known issues EST-KI-1 (match by period_end, never by the period label) and EST-KI-2 (keep one EPS basis throughout) stand. History starts 2026-12-19; a missed day stays a gap. ([ref](history/2026-12-20_earnings_watch_source_test.md))
 - `signoff WARN` `fred/macro/global/native` — owner sign-off 2026-12-22 ("然后德国、英国、日本8条OECD 月度数据签收所有的", spoken on a voice call into the lead session at about 09:53 SGT, speech transcript), answering the home page's ask SIGN-OECD8 "德国、英国、日本的 8 条 OECD 月度数据，签收吗？". WARN, for the 8 OECD MEI monthly series of G160: IRLTLT01DEM156N, IRLTLT01GBM156N, IR3TIB01DEM156N, IR3TIB01GBM156N, IR3TIB01JPM156N, SPASTT01DEM661N, SPASTT01GBM661N, SPASTT01JPM661N. What was checked: no month missing inside any series, levels and monthly jumps, read to 2021-11 (G160, table 10 of its page; read from the saved results, not recomputed for this row); no second source. The large jumps found are at known events (GB shares +43.8% in 1975-02, October 1987, 2008-10, 2020-03; GB 3-month rate 1973 to 1978). IR3TIB01JPM156N starts 2002-04. Values are monthly averages; share indices are without dividends; 45-day publication lag in pit.py. This sign-off states no new use limit. ([ref](../../knowledge/studies/2026-12-19_sandbox_bond-state/results/abroad.json))
+- `issue` `fred/macro/global/native` **FRED-KI-3** — DGS30 between 2002-02-19 and 2006-02-08 is not the official constant maturity. The Federal Reserve's H.15 (note 9) discontinued the 30-year series on 2002-02-18 and brought it back on 2006-02-09; in between the Treasury published only a factor to estimate a 30-year rate from the 20-year. FRED carries values for these days (our lake equals the six FRED values read on 2026-12-22) and does not say how they were made. The series steps on both edges: +17 bp on 2002-02-19 (10-year +2 bp) and -16 bp on 2006-02-09 (10-year -2 bp). ([ref](../../https:/www.federalreserve.gov/releases/h15/default.htm))
 
 ### 2026-12-21
 

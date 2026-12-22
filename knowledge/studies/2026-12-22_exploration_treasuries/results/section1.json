@@ -1,0 +1,105 @@
+{
+ "duration": [
+  {
+   "etf": "SHY",
+   "yield": "DGS2",
+   "first_day": "2002-07-30",
+   "n_months": 279,
+   "duration": 1.718607,
+   "duration_ex_2020_02_04": 1.72186,
+   "dv01_per_1000": 0.171861,
+   "r2": 0.883838,
+   "carry_per_year": 0.020131
+  },
+  {
+   "etf": "IEI",
+   "yield": "DGS5",
+   "first_day": "2007-01-11",
+   "n_months": 225,
+   "duration": 4.376486,
+   "duration_ex_2020_02_04": 4.383481,
+   "dv01_per_1000": 0.437649,
+   "r2": 0.983904,
+   "carry_per_year": 0.027382
+  },
+  {
+   "etf": "IEF",
+   "yield": "DGS10",
+   "first_day": "2002-07-30",
+   "n_months": 279,
+   "duration": 7.340102,
+   "duration_ex_2020_02_04": 7.338072,
+   "dv01_per_1000": 0.73401,
+   "r2": 0.971767,
+   "carry_per_year": 0.036103
+  },
+  {
+   "etf": "TLT",
+   "yield": "DGS30",
+   "first_day": "2002-07-30",
+   "n_months": 279,
+   "duration": 16.482861,
+   "duration_ex_2020_02_04": 16.446684,
+   "dv01_per_1000": 1.648286,
+   "r2": 0.968262,
+   "carry_per_year": 0.040012
+  },
+  {
+   "etf": "ZROZ",
+   "yield": "DGS30",
+   "first_day": "2009-11-04",
+   "n_months": 191,
+   "duration": 28.137305,
+   "duration_ex_2020_02_04": 28.195467,
+   "dv01_per_1000": 2.81373,
+   "r2": 0.971584,
+   "carry_per_year": 0.056258
+  },
+  {
+   "etf": "TIP",
+   "yield": "DFII10",
+   "first_day": "2003-12-05",
+   "n_months": 262,
+   "duration": 7.046865,
+   "duration_ex_2020_02_04": 7.021476,
+   "dv01_per_1000": 0.704687,
+   "r2": 0.884714,
+   "carry_per_year": 0.036148
+  }
+ ],
+ "tracking": [
+  {
+   "etf": "SHY",
+   "future": "US2",
+   "n_weeks": 409,
+   "corr": 0.919854,
+   "beta_etf_on_fut": 0.860964,
+   "gap_per_year": -0.003466,
+   "gap_t": -1.585635,
+   "start": "2002-08-02",
+   "end": "2010-05-28"
+  },
+  {
+   "etf": "IEF",
+   "future": "US10",
+   "n_weeks": 409,
+   "corr": 0.96636,
+   "beta_etf_on_fut": 0.992598,
+   "gap_per_year": -0.003649,
+   "gap_t": -0.599905,
+   "start": "2002-08-02",
+   "end": "2010-05-28"
+  },
+  {
+   "etf": "TLT",
+   "future": "US20",
+   "n_weeks": 409,
+   "corr": 0.961467,
+   "beta_etf_on_fut": 1.1445,
+   "gap_per_year": 0.001973,
+   "gap_t": 0.149913,
+   "start": "2002-08-02",
+   "end": "2010-05-28"
+  }
+ ]
+}
