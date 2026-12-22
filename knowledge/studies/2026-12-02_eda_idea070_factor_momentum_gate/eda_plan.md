@@ -83,3 +83,34 @@ Two looks, not three: each is a row in family `xs_momentum`, which already holds
   months), are not read: each would be another variant.
 - Whether the turn in leadership is driven by flows or by news cannot be split with prices and
   volumes alone.
+
+## Amendment 2026-12-23 (before any data run)
+
+*Researcher session rf-team-g160-bond-state (G270, lead's plan of 2026-12-22). Committed and pushed before any data was
+read for this EDA.*
+
+1. **No longer apply (DX165):** the "not run under G20" lines at the top, the power figures and the `lead prior` step.
+   A supported card goes to the research lead, who decides on a trial by its economic sense. Rows, looks, order and the
+   reading rule are unchanged.
+2. **Family count.** `xs_momentum` holds eight recorded looks, not four. The two looks here use the ledger as it is.
+3. **t-values** of month-end series use the lag in rows (`nw_lag`, G238): 1 for a 21-session label.
+4. **Each look is read once.** The difference between on and off is the number that matters. It is computed from the two
+   recorded monthly IC series only: one regression of the month's IC on an off indicator over all training month-ends
+   that have an IC, Newey-West lag 1, with the two group means checked to equal the recorded ones. No other read of a
+   later return, and no curve of a gated book.
+5. **P1's autocorrelation of $F_t$ is not computed.** It pairs the gate's input with a later month. The page quotes the
+   value already on the card (0.14, training, counted as one look by the lead's ruling).
+
+**Definitions fixed now** (the plan left them open):
+
+- *Universe:* the 77 tickers of IDEA-068's theme pool (`linked.UNIVERSE`), the set IDEA-069 used.
+- *Month-end:* the last session of each calendar month, from 2001-02 to 2025-09.
+- *Thirds at month-end m:* names that have $Y$ at $m-1$ and 21 sessions of returns to $m$, at least 15 of them; top and
+  bottom are $\lfloor n/3 \rfloor$ names by $Y_{m-1}$. $F_m$ is the difference of the two equal-weight means of the
+  21-session total return to $m$. $G_m = 1$ if $F_m > 0$.
+- *The market's past year* (first chart): SPY's total return over the window that formed the thirds (12-1 at $m-1$),
+  up if above zero. The month is SPY's 21-session total return to $m$.
+- *Volume row:* each name's 21-session mean of close × volume; the ratio of the top third's mean to the bottom third's
+  mean, divided by the mean of that ratio over the 12 earlier month-ends, minus 1.
+- *Turn row:* SPY's 21-session return to $m$ against its return over the 63 sessions before those 21.
+- *State changes:* $G_m \ne G_{m-1}$, counted at $m$ and assigned to the regime state at $m$.
