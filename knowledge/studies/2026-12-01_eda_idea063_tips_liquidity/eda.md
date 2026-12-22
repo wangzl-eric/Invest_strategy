@@ -7,6 +7,9 @@
 *`DFII10` and `EXPINF10YR` await their sign-off (ingested 2026-11-30, verification WARN, no FAIL):
 every number below that uses them is **provisional**.*
 
+*2026-12-22 (G268): the two series were signed off on 2026-12-01 (data ledger: WARN, no FAIL, research lead under DX44),
+so the numbers are no longer provisional. The text above is left as written.*
+
 **In one line.** The liquidity discount on TIPS is real but rare: in 20 years the breakeven fell
 because TIPS were being sold in exactly two episodes (2008-09 and March 2020). Every other cheap
 month was the nominal yield falling, and half of all cheap months sit in the 2014-16 oil slide in
@@ -145,6 +148,9 @@ None: this EDA does not lead to a spec. If the card is ever reopened, the eviden
 
 ## 6. Prior and power
 
+*2026-12-22 (G268): superseded by DX165. The computed chance of a pass and the 20% line are abolished; what follows is
+the record of 2026-12-01 and no longer a reason for anything.*
+
 The card's prior counted about six independent episodes and an expected $t$ of about 1.2. The EDA
 cuts the count to **two** episodes in which the mechanism was at work (2008-09, 2020), with the
 payoff concentrated in 2008. No test on two events can clear a family bar near $t$ 2.5 in
@@ -167,3 +173,90 @@ exists only in rare squeezes (two in 20 years), and the card's signal, a low bre
 marks falling nominal yields. What would reopen it: TIPS trading volume or dealer positions (New
 York Fed primary-dealer statistics, still not in the lake) to date forced selling directly, and a
 way to hold a squeeze-only trade as a small risk sleeve rather than an alpha test.
+
+## 8. Conclusion
+
+Written 2026-12-22 (G268), after the descriptive part was finished.
+
+The descriptive part asked for by DX178 ([survey.py](survey.py), [survey_results.json](survey_results.json), the Chinese page
+[2026-12-22_IDEA-063_通胀保值债_数据探索.html](2026-12-22_IDEA-063_通胀保值债_数据探索.html)). Data to 2025-09-30; yields and CPI on the day
+they describe; nothing about a fund's return after a cheap month is computed. Predictive looks: 0.
+
+- **What TIP's year depends on.** Across the 21 full years 2004-2024, TIP's return has a correlation of -0.95 with the
+  year's change in the real yield and -0.05 with the year's CPI inflation. 2022: CPI +6.4%, TIP -12.2% (real yield
+  +2.62 points, worth -18.4%; the rest +6.2%). Against nominal Treasuries it still did better in the two high-inflation
+  years: IEF -3.3% (2021, TIP +5.7%) and -15.2% (2022). Added by the lead: the -0.05 leans on one year (+0.34 without
+  2022), and what follows inflation is the gap to nominal Treasuries (TIP minus IEF with CPI: +0.59, +0.51 without 2008).
+  TIP returned less than CPI inflation in 8 of the 21 years.
+- **The inflation money** is paid monthly and late: the fund's payout correlates 0.57 with the CPI change three months
+  before (IEF 0.07). 86 of 261 months pay next to nothing, 56 of them January to March.
+- **Tails.** TIP minus IEF: daily excess kurtosis 15.1 with 2008-09..12 and 2020-03 in, 2.9 without them; monthly skew
+  -1.20 and +0.15. The left tail is the two squeezes.
+- **Against shares.** On the 145 days SPY fell more than two standard deviations, TIP's beta is +0.04 (t 0.7) and IEF's
+  -0.11 (t -3.0). Mean return on those days: TIP +0.10% (up on 59% of them), IEF +0.46% (up on 81%).
+- **Breakeven and inflation.** One point of past-year CPI inflation goes with 12.6 bp of ten-year breakeven (4.0 bp in
+  2022-2025). On CPI days the breakeven moves 3.1 bp against 2.3 bp on days without a release; on scheduled FOMC and
+  payroll days the real yield moves 5.4 and 5.2 bp against 3.6.
+- **A shared exposure.** Per point of real yield in the same month, 2022 to 2025-09: SPY -11.6% (2014-2021: -2.8, t -1.5),
+  EEM -11.1, HYG -7.1, TIP -6.5, GLD -6.3, IEF -7.9, TLT -14.1. Without 2022 (from 2023-01) SPY is still -8.9 (t -4.0).
+  Forty-five months, same-month, not a forecast. In 2022 SPY (-18.2%), HYG (-11.0%), IEF (-15.2%) and TIP (-12.2%) fell
+  together; GLD did not (-0.8%), the two yields explain only a fifth of its months (R² 0.19).
+
+Against the lead's quick run: all equal within rounding. Two numbers differ in the last digit because of the start
+date (lag-3 payout correlation 0.572 from 2004 and 0.575 from 2005; FOMC real-yield move 5.44 from 2003 and 5.48 from
+2004), and "other days" here means days with none of the three releases (3.60 bp), not all non-FOMC days (3.69).
+
+**Recommendation (researcher): keep the card closed, no trial.** What the card wants to be paid for is taking a
+hard-to-sell bond off somebody who must raise cash. That happens in a squeeze, twice in 22 years, and mostly in 2008.
+The card's signal, a low breakeven, mostly marks a falling nominal yield, when nobody is forced to sell and so nobody
+pays the patient holder. Two events cannot tell luck from a rule. Two facts are worth keeping for the base book: TIPS
+do not assure a return above one year's inflation and are no help in a share crash, and the real yield has been a shared exposure
+of several of its asset classes since 2022.
+
+Recommendation: close
+Reason: the pressure link holds in only 2 of the 6 cheap stretches (26% of the pooled fall from the real yield, 40% asked), so the signal mostly marks a falling nominal yield; the real forced selling happened twice, which cannot tell a rule from luck.
+Concluded: 2026-12-22
+Lead decision: close (lead, 2026-12-22). Recomputed from the raw FRED and ETF files with separate code: the calendar years, the six
+cheap stretches, both squeezes, the distributions and the loadings agree with the page. The card's signal measures the wrong thing: in four
+of the six cheap stretches the nominal yield fell and nobody had to sell, and the two real squeezes (2008-09, 2020-03) are the same two runs
+for cash in which other slow bond funds jumped. Fixed before the data: no read of what TIP did after a cheap month, so no screen and no
+curve. Not checked, because the lake does not hold it: who sold, and the funds' discount to net asset value.
+
+## 9. Failure review
+
+### Where it failed
+
+The "pressure" link: when the breakeven is low, TIPS should be being sold (the real yield rising). That was so in 2 of
+the 6 cheap stretches, and the pooled share of the breakeven's fall that came from the real yield was 26%, below the
+40% the plan asked for (the row is recorded as undecided, not refuted). This decides the result, because the other links are read through the same signal.
+
+### Why, in the data
+
+Two groups of cheap stretches, two against four:
+
+| stretch | cheap months | real yield in the steepest 21 sessions | share of its months in high volatility | kind |
+|---|--:|--:|--:|---|
+| 2008-09 | 14 | +0.93 | 86% | forced selling |
+| 2020-03 | 4 | +0.71 | 100% | forced selling |
+| 2010-05 | 5 | -0.13 | 60% | nominal yield fell |
+| 2011-09 | 1 | -0.19 | 100% | nominal yield fell |
+| 2014-10 | 23 | 0.00 | 12% | oil slide, calm |
+| 2019-09 | 1 | -0.35 | 0% | nominal yield fell |
+
+Stress does not separate them (2010 and 2011 were stressed too); the direction of the real yield does. In a flight to
+quality the nominal yield falls and the breakeven falls with it, without anybody dumping TIPS.
+
+### Scope comparison
+
+| choice fixed by the card | chosen | alternative not picked | same events, what each catches (same-time only; later returns not read) |
+|---|---|---|---|
+| trigger | breakeven 0.30 points under its five-year median | real yield up while the breakeven falls, in high volatility | chosen: six stretches, 48 month-ends, four of them without selling; alternative: 2008 and 2020 only |
+| what is bought | TIP against IEF | TIP alone | against IEF the same-month link to the liquidity part is R² 0.76; TIP alone is driven by the real yield (beta -6.5 to -7.3 per point) |
+| how often | month-end | daily | in March 2020 the discount peaked and closed within a month; a month-end trigger sees only the peak |
+
+### What to add
+
+One next hypothesis, not ready to test: a squeeze trigger on daily data (real yield up, breakeven down, high
+volatility), holding one to five months, as a small risk sleeve. Its payer is the forced seller; its data would be New
+York Fed primary-dealer TIPS positions and volumes, to see the selling itself. With two events in the lake's history it
+cannot be told from luck, so no new card is proposed.
