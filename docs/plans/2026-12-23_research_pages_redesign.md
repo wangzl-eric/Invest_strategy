@@ -10,7 +10,8 @@ one I would start before Saturday 2026-12-26 19:00.
 - Page for the owner, in Chinese, with pictures and a sample to click through:
   [`2026-12-23_研究页面重做_方案.html`](2026-12-23_research_pages_redesign/2026-12-23_研究页面重做_方案.html)
 - Beside it, the code the steps start from: `look.py` (colours, type, band, shell), `layer.py` (what the server adds to
-  an old page), `page_kinds.yaml` (the 46 pages whose name does not say their kind), `samples.py` (the four sample pages).
+  an old page), `page_kinds.yaml` (the 46 pages whose name does not say their kind), `samples.py` (the four sample pages),
+  `build_page.py` (the owner's page and its pictures).
 - Written in the order of the lead's brief, section 3. The steps are in section 11, open choices in section 12.
 
 ## 1. The look
@@ -48,8 +49,9 @@ Something folded says in words what opens.
 
 **Charts.** Colours of `knowledge/shared/eda/explore_nb.py` in their order: `#257de0 #f47230 #00b894 #f2a600 #ee7fac
 #008a17 #6a4ce2 #ec4647`. One scale per chart, a series keeps its colour through the page, `"PingFang SC"` in the
-figure too, one copy of plotly in the file. The caption says what the chart shows, then 怎么看 and 说明什么. The controls of
-`book_chart` move under the picture: today they push the curve off the first screen.
+figure too, one copy of plotly in the file. The caption says what the chart shows, then 怎么看 and 说明什么. In `book_chart`
+two things change place. The controls go under the picture: today they push the curve off the first screen. The names of the
+curves stand beside the line ends (above the chart on a phone): today they stand 650 px lower, under the holdings.
 
 **Light or dark: light.** 136 saved pages hold charts drawn on white. In a dark page they stay white boxes, and
 recolouring them would touch saved results. The reports are long Chinese text, which reads better dark on light. And
@@ -168,8 +170,8 @@ Measured on the live site on 2026-12-22 at 1280 by 800 and 375 by 812. "Screens"
 
 | Journey | Now | After |
 |---|---|---|
-| What waits on me | on the first screen, but five questions and seven older ones scroll inside one panel; the reply has to be typed | first screen, one line each; **one click copies the reply** |
-| What is new today | **nowhere**: no list of new pages exists | first screen, no click; on a phone one screen down |
+| What waits on me | on the first screen, but five questions and seven older ones (at 23:54) scroll inside one panel; the reply has to be typed | first screen, one line each; **one click copies the reply** |
+| What is new today | **nowhere**: no list of new pages exists | first screen, no click; on a phone the list starts at the bottom of the first screen |
 | Open a card's exploration | 2 clicks for a card on the board, 3 for any other; then a small link in the right column, on a phone **2.6 screens down** | 1 click from the home lists; any card: type its number, 2 clicks. Both doors on the first screen, phone too |
 | Open its backtest | the same, 2.6 screens down | the same as above |
 | Compare findings across cards | 1 click, then a list 25 screens long (46 on a phone) with the filters only at its top | 1 click; filters stay in reach; groups folded with their count, three screens at the start; each finding links to its page by its mark |
@@ -201,17 +203,19 @@ simply changes the page.
 ## 7. The old pages, without rewriting 136 files
 
 **The server adds the band and one style layer when it sends a page** at `/reports/…` or `/repo/…`. `layer.py` is that
-code. It gives the house font, one scale of headings, the link colour, a visible focus, a tab title and icon, and fixes for
-the phone. It leaves text size, width, tables and charts alone, because the pages were laid out for them.
+code. It gives the house font, one scale of headings, one text colour, the link colour, a visible focus, a tab title and
+icon, and fixes for the phone. It leaves text size, width, tables and charts alone, because the pages were laid out for them.
 
-Tried on copies of all 136 pages:
+Tried on copies of all 136 pages, with the layer as it stands here:
 
 | Check | Result |
 |---|---|
 | Words on the page, band aside, equal to the file's | 136 of 136 |
+| Words as drawn at 375 px | the same on 106; on 30 only axis ticks and chart legends differ, because the chart now gets the phone's width |
+| Colour of every element, before and after | only near-black text and link blues are replaced, on all 136; no green, red, amber or white |
 | Kind in the tab title | 136 of 136 |
-| Time per page | 10 ms in the middle, 44 ms at most |
-| Added size | 5 to 11 KB on pages of up to 7.8 MB |
+| Time per page | 3 and 10 ms in the middle in two runs, 44 ms at most in both |
+| Added size | 6 to 11 KB on pages of up to 7.8 MB |
 | Pages that do not fit a 375 px screen | 74 before (31 drawn for a desk and shrunk, 43 scroll sideways), **0 after** |
 | Different looks on screen (font, title, section heads, ground) | 27 before, 7 after |
 | Pages with a script error of their own | 9 before, the same 9 after |
@@ -220,6 +224,8 @@ What could break, and what the check showed:
 
 - **Page shapes.** 6 files have no doctype, 3 have no head or body, 31 no viewport line, one no title. The layer handles
   each; fixtures of all four go into the tests.
+- **Names of colours.** Old pages define `--ink` and `--soft` too. When the layer set these names, the boxes of one page
+  (底仓 2014 到 2018 年为什么横盘) turned dark. So the layer writes plain colours and sets no variable; a test keeps it so.
 - **Something of the page's own sticks to the top** in 19 files. The band scrolls away, so they do not meet. That is why
   the kind stays visible as an edge at the left and not as a bar at the top.
 - **Formulas, tear sheets and wide tables** were what stuck out on the phone. They now scroll inside their own place.
@@ -242,7 +248,7 @@ stops writing its own `<style>`. A page built with it carries its band, so the s
 | `research_pack/home/mdhtml.py` | 筛选 pages, older EDA pages from Markdown | 6 |
 | `backtests/reporting/ml_deliverable/page.py`, `legacy.py` | ML results pages (回测) | 6 |
 | `backtests/reporting/event_study/render.py` | 事件研究 | 6 |
-| `knowledge/shared/book_chart.py` | the growth chart: style and place of the controls only, no number | 6 |
+| `knowledge/shared/book_chart.py` | the growth chart: style, place of the controls and of the curve names; no number | 6 |
 | `research/strategies/base_book_v1/…/episode_page.py`, `prior_page.py`, `research/themes/tail-hedge/share_page.py` | base-book pages, each made once; they take the shell when next rebuilt | 6 |
 | `research_pack/home/outputs.py`, `findings_view.py`, `research_pack/index.py` | served notebooks, 发现, the old browser | 1, 4, 6 |
 
@@ -256,6 +262,7 @@ contains `id="lead-note"` unless the new text contains it too.
 | tile 等你决定 and panel 等你决定 | the panel only |
 | tiles 推进中, 通过过试验, 本周试验, 本周合并 PR | 正在推进 as rows; the counts of trials and PRs move to 团队 |
 | the verdict twice on a card | once, under the name |
+| card IDEA-103 says 未回测 and links a 回测报告 further down (a sandbox run is not in the ledger) | the door says it: the page with its date and conclusion, or 还没有回测 |
 | sentences cut at two lines with "…" | never cut; a long name wraps |
 | `NOT_PROMOTED`, `FORCED`, `dataset: …` | the Chinese words the code already has in `threads.py` and `pipeline.py` |
 | empty pipeline columns at full height | gone with the board; the stage is a word in the row |
@@ -299,7 +306,7 @@ Files: new `knowledge/shared/page_look.py`, `home/layer.py`, `alpha_research/res
 (`_file` for `/reports/`, `_repo` for pages), `home/reports.py` (the seven kinds in one place), `home/outputs.py` (its own
 bar goes), `docs/guides/research_home_page.md`.
 Tests: new `tests/unit/test_page_layer.py` (words equal, all page shapes, raw copy, unknown kind, a page that has a band,
-contrast of every colour pair); `test_research_home.py`, `test_card_reports.py`, `test_home_lab_link.py`.
+no CSS variable set, contrast of every colour pair); `test_research_home.py`, `test_card_reports.py`, `test_home_lab_link.py`.
 The lead: `show_report.py` opens the http address.
 
 **Step 2. The home page turns light. Small. After Saturday, or before it if usage is left.**
@@ -328,8 +335,8 @@ skill and guide of the EDA step.
 Tests: `test_eda_explore.py`, `test_eda_explore_notebook.py`; new: the lead's box is never lost.
 
 **Step 6. The other builders. Large; two or three pull requests.**
-6a `mdhtml.py`: 筛选 in Chinese frames, old EDA pages. 6b `book_chart.py` (controls under the picture, colours) and
-`event_study/render.py`. 6c ML pages.
+6a `mdhtml.py`: 筛选 in Chinese frames, old EDA pages. 6b `book_chart.py` (controls under the picture, curve names beside
+the line ends, colours) and `event_study/render.py`. 6c ML pages.
 Tests: `test_book_chart.py`, `test_event_study.py`, `test_ml_deliverable.py`; for each, one saved page rebuilt and its
 numbers compared. Guides: `event_study.md`, `ml_deliverable_builder.md`.
 
@@ -338,8 +345,8 @@ The owner sees: the door opens into the page. The lead sees: `home check --repor
 `home measure` prints section 10.
 Files: `home/cli.py`, `home/layer.py`, guide.
 
-**Before Saturday: step 1 only.** It is the largest visible change for the least work, and the code for it exists. Steps 3
-and 4 change what the owner uses every day, so they should not be stopped halfway by the limit.
+**Before Saturday: step 1 only.** It changes all 136 pages at once, touches no file, and its code exists and was tried on
+every one of them. Steps 3 and 4 change what the owner uses every day, so they should not be stopped halfway by the limit.
 
 `CLAUDE.md` needs one line for the new check in step 7. The brief keeps me out of that file, so that line is the lead's.
 No new dependency, no scheduled job, no change to `.pre-commit-config.yaml` in any step.
@@ -352,7 +359,7 @@ No new dependency, no scheduled job, no change to `.pre-commit-config.yaml` in a
 | Kinds: is 筛选 its own | yes, solid like 回测 | part of 回测; but it is a gate with a fixed line, and the owner sees 22 of them |
 | Kind stays visible while scrolling | a coloured edge | a slim bar at the top; it would collide with 19 old pages |
 | The lead's box on new pages | first paragraph open, rest folded | whole, as on the old pages; then no chart on the first screen |
-| A title that asks the question in plain words | yes, on new pages | keep titles with study numbers, like 1963–2021 长历史 EDA（G157） |
+| A title that asks the question in plain words | yes, on new pages: the two pages of a card often share one short name, and the question tells them apart | keep titles with study numbers, like 1963–2021 长历史 EDA（G157） |
 | Search | matches number and name, in the page, no server | full text over the reports; later, if it is missed |
 | The seven charter questions on the home page | folded | on their own page |
 
@@ -362,4 +369,5 @@ No new dependency, no scheduled job, no change to `.pre-commit-config.yaml` in a
   opened once in Safari on the Mac and on the phone.
 - The pages inside `/embed` in the running app; I read the code but did not start the app.
 - Printing.
+- A screen reader. Keyboard focus I did check: every link and field of the sample shows its 3 px frame.
 - Whether the owner finds it beautiful. The sample is there to find out before step 2.
