@@ -4,48 +4,48 @@
   "spec_kind": "signal",
   "spec_id": "currency_carry_xs_idea067",
   "spec_hash": "ac91ec6be3b058eeb5a85265e40230ec0e120ce0670ac53a3131b28ebc838cef",
-  "spec_sha256": "ae5121685308f19bcabca3209c8a903078053f6604cbd27e89e1cb0a267fe35c",
-  "n_trials": 12,
-  "commit": "c9542468cf46166ec7c042b1bd871ae3ffe3c003",
+  "spec_sha256": "be72dadbbb39b8bedc4ce368a6cadbf3754ad87f892955b8a86eb9cfbb6294f3",
+  "n_trials": 14,
+  "commit": "c231ece7949ca654b80647aefe02484b5744df8d",
   "pushed": true,
-  "checker_session": "spec-check-g262-7c1d4e9a",
-  "checked_at": "2026-12-22T15:40:22+00:00",
-  "status": "hold",
+  "checker_session": "spec-check-g262-b9e2f4a1",
+  "checked_at": "2026-12-22T16:13:27+00:00",
+  "status": "clear",
   "findings": [
     {
       "item": "look_ahead",
       "result": "ok",
-      "detail": "currency_carry_ranked (signals/library/carry.py:61-102): bundle only; carry keyed by availability date, held-contract returns by session (settle of t, traded at settle t+1); trailing 252-session std, forward fill limit 5, row-wise ranks; no negative shift, pre-shift, bfill, full-sample statistic or direct read; no FRED input. Registered; truncation-invariance and unit tests run by the checker, all passed."
+      "detail": "currency_carry_ranked (signals/library/carry.py:61-102), unchanged since the previous check: bundle inputs only; carry keyed by availability date; trailing 252-session std; forward fill limit 5; row-wise ranks; score unshifted, the evaluator applies the settle t+1 fill. No negative shift, bfill, full-sample statistic, FRED input or direct read. Truncation-invariance tests for the function (4) and the share-risk read tests (6) run by the checker, all passed."
     },
     {
       "item": "n_trials",
-      "result": "hold",
-      "detail": "Declared 12 is below the floor the header's own list implies. The ledger holds 11 rows of family carry; with this run that is 12. The counted look of 2026-12-22 on this card (header, card line and study README all call it a look) has no ledger row and is not among those 12: 11 + 1 look + 1 run = 13 at least, and 14 with IDEA-102's carry-only variant, which the header also counts by hand. Taking the larger of the two counts is wrong because neither contains the other. It bears on the gate: ledger.bh_adjust pads only n_trials minus the family's ledger specs (signals/ledger.py:141-157), so at 12 the padding is zero and the look carries no weight in the BH-adjusted p. IDEA-053's further declared variants are excluded with a reason (another card)."
+      "result": "note",
+      "detail": "14 matches the arithmetic: 11 ledger rows of family carry (checker listed them), this run 1, the 2026-12-22 look 1 (no ledger row), IDEA-102 carry-only variant 1; BH therefore pads 2. IDEA-053's further variants and the never-read forms and looks are excluded with a reason. For the owner: the 2026-12-22 look read to 2025-09-30, past the 2021-12-31 limit DX52 sets for P7 looks, and lives in an exploration study, not eda.md or the ledger. It is disclosed and counted, so not held."
     },
     {
       "item": "thesis_match",
       "result": "note",
-      "detail": "Cross-sectional, 21 sessions, eight CME currencies signed off under universe_rules 2; a positive carry (foreign rate above the dollar's) gets the higher weight, as the thesis says. Gate_rules 3 baselines: equal_weight (constant score, no IC and no book here, so beaten automatically), inverse_vol, momentum_12_1. Notes: (a) the order hardly changes, so the IC largely reads persistent drift of a few currencies, with no drift control for that; (b) IC is read on the volatility-scaled, re-centred weights, not the bare carry rank; (c) 21-session steps, not month-ends (both disclosed); (d) the extra share-risk condition lives in the header comment and a study script only: the ledger records the screen's verdict alone, so a screen PASS that fails the extra condition would stay a recorded PASS (DX52); (e) the card's 'To test later' paragraph still describes three training-period looks."
+      "detail": "Cross-sectional, 21 sessions, eight signed-off CME currencies under universe_rules 2; a positive gap over the dollar gets the higher weight, as the thesis says. Gate rules 3, cross-sectional keeps the higher-IC plus spanning-alpha baseline rule against equal_weight (constant here, so beaten by construction), inverse_vol and momentum_12_1. Notes: (a) the order by gap hardly changes, so the IC largely reads persistent drift of a few currencies, with no drift control; (b) IC is read on the volatility-scaled, re-centred weights, not the bare gap the card sketch names (disclosed); (c) 21-session steps, not month-ends (disclosed); (d) the extra share-risk condition lives in the header and a study script only, so a screen PASS that fails it would still sit in the ledger as a recorded PASS (DX52); the card and verdict record must say FAIL by hand; (e) the card's 'To test later' paragraph still describes three training-period looks."
     },
     {
       "item": "economic_case",
       "result": "ok",
-      "detail": "Economically supported: yes - hedgers and low-rate savers who trade currencies forward for reasons other than return leave the rate gap to whoever holds the exchange risk, a risk that tends to lose with shares, so an informed sceptic can name why someone keeps paying, though publication long ago may have shrunk the payment. Chain who, pressure, trace, returns is written on the card, with failure conditions and what would show the story wrong."
+      "detail": "Economically supported: yes - hedgers and low-rate savers who trade currencies forward for reasons other than return leave the rate gap to whoever holds the exchange risk, a risk that tends to lose together with shares, so an informed sceptic can name why someone keeps paying, though long publication may have shrunk the payment. The chain who, pressure, trace, returns is written on the card with failure conditions and what would show it wrong."
     },
     {
       "item": "live_sources",
       "result": "note",
-      "detail": "Both inputs (futures_curve, futures_returns) come from databento futures_chain cme_fx (6A 6B 6C 6E 6J 6M) and cme_ext (6N 6S): signed off WARN 2026-12-07, frozen (last ingest 2026-12-06, sessions to 2026-10-26); no live source, so a strategy on them cannot reach paper. Open FUT-KI-8 concerns 2026 only, outside the screen's clock of 2025-09-30."
+      "detail": "futures_curve and futures_returns both come from databento futures_chain cme_fx (6A 6B 6C 6E 6J 6M) and cme_ext (6N 6S): owner sign-off WARN 2026-12-07, frozen (last ingest 2026-12-06, sessions to 2026-10-26); no live source, so a strategy on them cannot reach paper. FUT-KI-8 concerns 2026 only, after the screen clock 2025-09-30."
     },
     {
       "item": "committed",
-      "result": "note",
-      "detail": "signal.yaml clean, commit c9542468, on origin/claude/rf-team-g262-currency-carry-test; signal function committed and unmodified; gate_rules 3 is current. Note: the header's worst-share-day exposure is read from a git-ignored data/worst_day_exposure.json that no committed code writes, so that shown-beside line is neither pinned nor reproducible from the repository (it is never chosen from and does not decide the extra condition)."
+      "result": "ok",
+      "detail": "signal.yaml and carry.py clean, spec commit c231ece7 is on origin/claude/rf-team-g262-currency-carry-test; gate_rules 3 is the current screen set. Since the held version only n_trials, header text and the share-risk read changed; the worst-share-day exposure is now computed by committed, tested code."
     },
     {
       "item": "eda",
       "result": "note",
-      "detail": "eda check IDEA-067 --spec: all ok (plan before data run before spec; 0 ledger P7 looks). The script reads the 2026-12-02 within-class EDA and cannot see the 2026-12-22 exploration, whose per-currency split of gap and exchange move reaches 2025-09 and, as the order hardly changes, shows roughly what the book made, outside the ledger and past 2021-12-31. It is not a score-sorted statistic in eda.md, and it is disclosed (the run is stated to be no independent evidence), so it is not held here; it must count in n_trials (item 2). Narrowing from EDA section 5's within-class book to currencies has its reason on the card; no refuted chain link is ignored."
+      "detail": "eda check IDEA-067 --spec: all ok (plan before data run before spec, 5 failure rows, 0 ledger P7 looks, n_trials covers them). The 2026-12-02 eda.md reports no predictive statistic; its narrowing to currencies has a reason on the card. The 2026-12-22 exploration is counted under n_trials. Aside, not about this spec: the card's older eda line in IDEAS.md still states statistics computed from CME curves, while the exploration README says no such number is on the card or anywhere in the repository."
     }
   ]
 }
