@@ -14,6 +14,7 @@ from __future__ import annotations
 import html
 import re
 from typing import TYPE_CHECKING, Any, Dict, List, Sequence
+from urllib.parse import quote
 
 import yaml
 
@@ -23,6 +24,8 @@ if TYPE_CHECKING:  # pragma: no cover
     from alpha_research.research_pack.home import page, state
 
 PATH = re.compile(r"^knowledge/studies/([^/]+)/" + re.escape(lib.FILE) + r"$")
+#: an exploration of a whole market, which belongs to no card (G252): ``日期_短名_数据探索.html``
+MARKET = re.compile(r"^(20\d\d-\d\d-\d\d)_(?!IDEA-)(.+)_数据探索\.html$")
 GROUPS = (
     ("product", "产品", lib.PRODUCT),
     ("driver", "驱动", lib.DRIVER),
@@ -54,12 +57,80 @@ def rows(files: Dict[str, str]) -> List[Dict[str, Any]]:
                     **f,
                     "study": study,
                     "card": str(data.get("card", "")),
+                    "page": str(data.get("page") or ""),
                     "n": n,
                     "product": lib._as_list(f.get("product")),
                     "driver": lib._as_list(f.get("driver")),
                 }
             )
     return out
+
+
+def market_pages(v: "state.View", links: "page.Links") -> List[Dict[str, Any]]:
+    """The explorations of a whole market, newest first (G259). No card leads to them, so the page lists them itself:
+    the committed ones, then those kept only in the owner's reports folder (exchange numbers stay on this computer).
+    A page of the second kind belongs to the study whose ``findings.yaml`` names it (``page:``).
+    """
+    named = {f["page"]: f["study"] for f in rows(v.repo.files) if f["page"]}
+    out: Dict[str, Dict[str, Any]] = {}
+    for path in v.repo.paths:
+        name = path.rsplit("/", 1)[-1]
+        m = MARKET.match(name)
+        if m and path.startswith("knowledge/studies/"):
+            out[name] = {
+                "href": links.repo(path),
+                "study": path.split("/")[2],
+                "local": False,
+            }
+    for name in links.reports:
+        if MARKET.match(name) and name not in out:
+            out[name] = {
+                "href": f"{links.base}/reports/{quote(name)}",
+                "study": named.get(name, ""),
+                "local": True,
+            }
+    for name, x in out.items():
+        m = MARKET.match(name)
+        assert m
+        x.update(day=m[1], name=m[2].replace("_", " "))
+    return sorted(out.values(), key=lambda x: (x["day"], x["name"]), reverse=True)
+
+
+def market_line(v: "state.View", links: "page.Links") -> str:
+    """One line over the strategy cards with a link to each market exploration ('' when there is none)."""
+    items = [
+        f'<a href="{html.escape(x["href"])}">{html.escape(x["name"])}</a>'
+        f'（{x["day"]}{"，只在这台电脑上" if x["local"] else ""}）'
+        for x in market_pages(v, links)
+    ]
+    if not items:
+        return ""
+    return '<p class="rh-market small">不属于某张卡片的市场探索：' + "　·　".join(items) + "</p>"
+
+
+def _market_block(
+    v: "state.View", links: "page.Links", found: List[Dict[str, Any]]
+) -> str:
+    """The same list at the top of ``/findings``, with the number of findings each one left."""
+    items = []
+    for x in market_pages(v, links):
+        n = sum(f["study"] == x["study"] for f in found)
+        notes = (
+            x["day"],
+            f"{n} 条发现" if n else "",
+            "只在这台电脑上" if x["local"] else "",
+        )
+        items.append(
+            f'<li><a href="{html.escape(x["href"])}">{html.escape(x["name"])}</a>'
+            f'　<span class="small">{"　·　".join(filter(None, notes))}</span></li>'
+        )
+    if not items:
+        return ""
+    return (
+        '<section class="blk"><div class="bhead"><h2>整块市场的探索</h2>'
+        '<p class="sub">不属于某张卡片：单看一个市场的数据分布、尾部、经济周期和它怎么跟别的市场一起动</p></div>'
+        f'<ul class="rh-mlist">{"".join(items)}</ul></section>'
+    )
 
 
 def _label(group: str, key: str) -> str:
@@ -69,17 +140,24 @@ def _label(group: str, key: str) -> str:
 
 def _source(f: Dict[str, Any], v: "state.View", links: "page.Links") -> str:
     """The page the finding came from: the study's exploration page (``..._数据探索.html``, DX177) when main has one,
-    else its Markdown on GitHub."""
+    else the page it names in the owner's reports folder, else its Markdown on GitHub.
+    """
     base = f"knowledge/studies/{f['study']}/"
     pages = sorted(
         p
         for p in v.repo.paths
         if p.startswith(base) and "/" not in p[len(base) :] and p.endswith("_数据探索.html")
     )
-    name = pages[-1] if pages else base + "eda.md"
+    if pages:
+        href = links.repo(pages[-1])
+    elif f.get("page") and f["page"] in links.reports:
+        href = f"{links.base}/reports/{quote(f['page'])}"
+    else:
+        texts = [base + n for n in ("eda.md", "README.md")]
+        href = links.repo(next((t for t in texts if t in v.repo.paths), texts[0]))
     sec = re.search(r"§\s*(\d+[a-z]?)", str(f.get("where", "")))
     label = f"探索报告 §{sec.group(1)}" if sec else "探索报告"
-    return f'<a href="{html.escape(links.repo(name))}">{label}</a>'
+    return f'<a href="{html.escape(href)}">{label}</a>'
 
 
 def _chips(f: Dict[str, Any]) -> str:
@@ -202,15 +280,18 @@ def page_html(v: "state.View", links: "page.Links") -> str:
     from alpha_research.research_pack.home import page
 
     found = rows(v.repo.files)
-    cards = len({f["card"] for f in found})
+    cards = len({f["card"] for f in found if f["card"] != "market"})
+    markets = len({f["study"] for f in found if f["card"] == "market"})
+    came = f"{cards} 张卡" + (f"和 {markets} 个市场探索" if markets else "")
     body = (
         '<div class="thead"><div class="idl">'
         f'<a href="{html.escape(links.base + "/#gal")}">← 研究主页</a>　发现库</div>'
         "<h1>发现库：各张卡探索出来的东西放在一起</h1>"
-        '<p class="small">每条是一张已经做完探索的卡留下的一句话，数字都抄自它自己的探索报告，没有重新计算。'
+        '<p class="small">每条是一张已经做完探索的卡（或一次市场探索）留下的一句话，数字都抄自它自己的探索报告，没有重新计算。'
         "用处是脑暴：看哪些方向可以接着看，或者能长出什么新想法。一个发现不等于证据，也不等于一个检验；"
         "靠看过的数据想出来的假设，还要在没看过的数据上检验。</p></div>"
-        f'<section class="blk"><p>显示 <b id="fcount">{len(found)}</b> 条，共 {len(found)} 条，来自 {cards} 张卡。'
+        f"{_market_block(v, links, found)}"
+        f'<section class="blk"><p>显示 <b id="fcount">{len(found)}</b> 条，共 {len(found)} 条，来自 {came}。'
         ' <button type="button" id="fclear">清除筛选</button></p>'
         f"{_filters(found)}"
         f'<style>{CSS}</style><ul class="rh-flist">'
