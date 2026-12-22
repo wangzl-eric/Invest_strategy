@@ -116,6 +116,7 @@ def fred(series: str, start: str = FIRST, end: Optional[str] = None) -> pd.Serie
         raise ValueError(
             f"fred({series!r}): 1993 年以前有一部分数据留给最后的检验（RESERVATIONS.yaml），这里从 {FIRST} 起读"
         )
+    last = _when(end)  # refuses a later date before the file is opened
     path = shared_path(
         "data_lake/clean/fred/macro/global/native", f"series_id={series}"
     )
@@ -123,7 +124,7 @@ def fred(series: str, start: str = FIRST, end: Optional[str] = None) -> pd.Serie
     s = pd.Series(
         df["value"].astype(float).to_numpy(), index=pd.to_datetime(df["date"])
     ).sort_index()
-    return s.loc[start : _when(end)].dropna().rename(series)
+    return s.loc[start:last].dropna().rename(series)
 
 
 def monthly(s: pd.Series) -> pd.Series:
