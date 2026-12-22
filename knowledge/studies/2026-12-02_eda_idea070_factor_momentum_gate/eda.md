@@ -127,7 +127,8 @@ did not pass alone; the open question is whether what remains is worth holding.
   five sessions: a state made of one month of returns is stale a month later, and the screen asks that a score read one rebalance
   late keeps half its information. n_trials 12: ten rows of the family, the autocorrelation seen on 2026-12-02 (the lead's ruling on
   the card), this run. Shown beside plain 12-1 momentum, the 77 funds equally weighted, SPY and 60/40 at equal volatility.
-- **Unread so far.** 2022-01 to 2025-09, 45 month-ends, 25 of them on.
+- **Not read by either look.** 2022-01 to 2025-09, 45 month-ends, 25 of them on. It is not untouched: the page draws the spread
+  month by month to 2025-09 and counts its changes of sign there, so that window is weak evidence, not a holdout.
 - **Recomputed** from the raw fund files with separate code: on +0.076 (134 month-ends), off −0.026 (116), difference 0.102 (t 2.5),
   the three parts, 46% of 296 months off, mean spread 0.21% a month. Not recomputed: volume, states, betas, the event table.
 
