@@ -1,0 +1,43 @@
+study: 2026-12-01_eda_idea063_tips_liquidity
+card: IDEA-063
+findings:
+  - zh: "通胀保值债基金 TIP 一整年的涨跌几乎全看实际利率，和当年通胀基本无关：2004 到 2024 的 21 年里，和当年实际利率变化的相关 −0.95，和当年 CPI 通胀的相关 −0.05。2022 年通胀 6.4%，它跌 12.2%（同年 7 到 10 年国债跌 15.2%）。"
+    where: "§8 Conclusion"
+    product: [rates]
+    driver: [rates, inflation]
+    who_pays: "把通胀保值债当一年期通胀保险买的人"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "“买通胀保值债、卖同期限国债”的左尾几乎全在两次抛售里：去掉 2008 年 9 到 12 月和 2020 年 3 月，日收益超额峰度从 15.1 降到 2.9，月收益偏度从 −1.20 变成 +0.15。"
+    where: "§8 Conclusion"
+    product: [rates]
+    driver: [flows]
+    who_pays: "钱荒时不得不卖掉难卖的债券的人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "股市大跌的日子通胀保值债不保护：标普 500 日跌幅超过 2 个标准差的 145 天里，TIP 对它的敏感度 +0.04（和零分不开），7 到 10 年国债是 −0.11。"
+    where: "§8 Conclusion"
+    product: [rates, equity]
+    driver: [volatility]
+    who_pays: "把它当股灾对冲拿着的人"
+    when: during_stress
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "2022 年以来股票、高收益债、黄金、国债跟着同一个实际利率走：实际利率当月升 1 个百分点，标普 500 平均跌 11.6%（2014 到 2021 年是 2.8%），高收益债跌 7.1%，黄金跌 6.3%，通胀保值债跌 6.5%。去掉 2022 年，标普仍是 8.9%。"
+    where: "§8 Conclusion"
+    product: [multi_asset]
+    driver: [rates]
+    who_pays: "以为股、债、金是几份互不相干风险的组合"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "市场要的通胀补偿异常地低，多半不是债券被打折：六段里只有 2008-09 和 2020-03 是实际利率上升（抛售的样子），其余四段主要是名义利率自己往下走。"
+    where: "§9 Failure review"
+    product: [rates]
+    driver: [flows, rates]
+    who_pays: "看到补偿低就买通胀保值债等回归的人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: none

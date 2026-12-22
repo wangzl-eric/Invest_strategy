@@ -1271,7 +1271,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-01_eda_idea063_tips_liquidity` · complete · data to 2025-09-30
 
 - **Question**: Is a low 10-year breakeven a liquidity discount on TIPS (funding stress, real yields pushed up) or honest inflation news (oil), link by link of the IDEA-063 chain?
-- **Verdict**: Mechanism present but rare (provisional: DFII10, EXPINF10YR await sign-off): the real yield rose while the breakeven fell in only 2 of 6 cheap episodes (2008-09 +0.93 pp, 2020-03 +0.71 pp); the other 30 of 48 cheap months are falling nominal yields, 23 of them in the 2014-16 oil slide in calm markets. TIP minus IEF does carry the liquidity part (-6.8% per pp, R2 0.76). Who, pressure and trace all undecided; the card stays closed at triage, no trial.
+- **Verdict**: Mechanism present but rare (provisional: DFII10, EXPINF10YR await sign-off): the real yield rose while the breakeven fell in only 2 of 6 cheap episodes (2008-09 +0.93 pp, 2020-03 +0.71 pp); the other 30 of 48 cheap months are falling nominal yields, 23 of them in the 2014-16 oil slide in calm markets. TIP minus IEF does carry the liquidity part (-6.8% per pp, R2 0.76). Who, pressure and trace all undecided; the card stays closed at triage, no trial. 2026-12-22 (G268, exploration finished): TIP's calendar year follows the real yield (correlation -0.95), not CPI inflation (-0.05); TIPS did not protect in share crashes; since 2022 shares, credit, gold and Treasuries lean on the same real yield. Researcher recommends keeping the card closed; lead decision pending. DFII10 and EXPINF10YR were signed off on 2026-12-01.
 - **Next step**: none; reopen only with TIPS volume or dealer-position data (New York Fed primary-dealer statistics) and a daily squeeze trigger
 
 | Input | From | Check |
@@ -1280,6 +1280,9 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | FRED DFII10 (10y TIPS real yield) and EXPINF10YR (Cleveland Fed 10y expected inflation) | lake fred/macro/global/native (ingested 2026-11-30, verification WARN no FAIL, sign-off pending) | unverified |
 | ETF bars TIP, IEF, USO (daily total returns) | lake etf_bars | unverified |
 | regime states vol_spike, high_vol, equity_drawdown, rates_rising, qe_expanding, high_inflation, post_2021 | alpha_research/signals/regimes.py | unverified |
+| added 2026-12-22 (G268): FRED T10YIE, DFII10, DGS10, EXPINF10YR, CPIAUCSL, CPILFESL, on observation days | lake `fred/macro/global/native` | signed-off |
+| added 2026-12-22 (G268): ETF bars TIP, IEF, SPY, TLT, HYG, EEM, GLD, USO (as-traded close and daily total return) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| added 2026-12-22 (G268): US macro release calendar (CPI, payrolls, scheduled FOMC) | lake `official/events/us_macro/native` | signed-off |
 
 ## EDA: Equity baskets near their 52-week high keep rising
 
