@@ -138,10 +138,12 @@ def panels(m: pd.DataFrame, fits: dict) -> dict:
         ("2020-01", "2021-12"),
         ("2022-01", "2025-09"),
     ]
+    alpha = fits["ANGL"]["coef"]["alpha"]
     p["P4"] = []
     for a, b in periods:
         s = mm[(mm.index >= pd.Period(a, "M")) & (mm.index <= pd.Period(b, "M"))]
         e = mean_nw(s["e_ANGL"], lags=3)
+        bc = mean_nw(s["e_ANGL"] + alpha, lags=3)
         r = mean_nw(s["x_ANGL"] - s["x_HYG"], lags=3)
         p["P4"].append(
             {
@@ -150,6 +152,8 @@ def panels(m: pd.DataFrame, fits: dict) -> dict:
                 "n": len(s),
                 "resid_a": e["mean"] * 12,
                 "resid_t": e["t"],
+                "beyond_a": bc["mean"] * 12,
+                "beyond_t": bc["t"],
                 "raw_a": r["mean"] * 12,
                 "raw_t": r["t"],
             }
@@ -176,8 +180,18 @@ def panels(m: pd.DataFrame, fits: dict) -> dict:
             "same_vol_t": mean_nw(s["x_ANGL"] - k * s["x_HYG"], lags=3)["t"],
             "resid_a": float(s["e_ANGL"].mean() * 12),
             "resid_t": mean_nw(s["e_ANGL"], lags=3)["t"],
+            "beyond_a": float((s["e_ANGL"] + alpha).mean() * 12),
+            "beyond_t": mean_nw(s["e_ANGL"] + alpha, lags=3)["t"],
             "n": len(s),
         }
+    y22 = mm[
+        (mm.index >= pd.Period("2022-01", "M"))
+        & (mm.index <= pd.Period("2022-12", "M"))
+    ]
+    p["y2022"] = {
+        "resid_sum": float(y22["e_ANGL"].sum()),
+        "beyond_sum": float((y22["e_ANGL"] + alpha).sum()),
+    }
     return p
 
 
@@ -258,11 +272,17 @@ def main():
     ]
     x = mm.index.to_timestamp()
     sv = res["steady_or_wave"]["numbers"]
-    fb = res["fed_buyer"]["numbers"]
     bb = res["bb_tilt_rival"]["numbers"]
     dp = res["duration_part"]["numbers"]
     ta = pn["train_vs_after"]
     t_tr, t_af = ta["2012-05_2021-12"], ta["2022-01_2025-09"]
+    bc = json.loads((R / "beyond_controls.json").read_text())
+    alpha = fits["ANGL"]["coef"]["alpha"]
+    b_af = bc["after_2022"]["beyond"]
+    b_post, b_oth = bc["train_post_wave"], bc["train_other"]
+    b_nf = bc["after_W2_without_fed"]["beyond"]
+    pre1, pre2 = bc["W1_six_months_before"], bc["W2_six_months_before"]
+    wv1, wv2 = bc["W1_wave_months"], bc["W2_wave_months"]
 
     def shade(fig):
         for a, b, c in (
@@ -289,49 +309,64 @@ def main():
                 hovertemplate="%{x|%Y-%m}: %{y:.1f}%<extra></extra>",
             )
         )
+    sb = mm["e_ANGL"] + alpha
+    f2.add_trace(
+        go.Scatter(
+            x=x,
+            y=(sb.fillna(0).cumsum().where(sb.notna())) * 100,
+            name="ANGL 超出对照（累计，不扣训练期平均）",
+            line=dict(color="#1f5fbf", width=2, dash="dot"),
+            hovertemplate="%{x|%Y-%m}: %{y:.1f}%<extra></extra>",
+        )
+    )
     shade(f2)
-    f2.update_yaxes(title="累计残差（百分点）")
+    f2.update_yaxes(title="累计（百分点）")
     fig2 = fig_html(
         f2,
-        "图 2　剔除 HYG、LQD、IEF 之后的累计残差（月度），红色 = 降级潮，浅蓝 = 降级潮之后 24 个月，虚线 = 训练期结束",
-        "曲线向上表示 ANGL 比“同样评级和久期的组合”多赚。系数只用虚线之前拟合一次，所以虚线之前的曲线首尾相接（平均为零），虚线之后是样本外。",
-        f"两段浅蓝里曲线都向上：降级潮之后两年 ANGL 多赚。但真正的下跌在红色之前就开始了（2015 年下半年），红色里反而已在回升。虚线之后曲线一路向下：2022-01 到 2025-09 残差每年 {pct(t_af['resid_a'], 1)}（t {num(t_af['resid_t'])}）。",
+        "图 2　剔除 HYG、LQD、IEF 之后的累计残差（实线）和超出对照（点线），红色 = 降级潮，浅蓝 = 降级潮之后 24 个月，竖虚线 = 训练期结束",
+        f"实线是残差：它每月还扣掉训练期的平均 α（{pct(alpha, 2)}），所以竖虚线之前首尾相接，向上只表示“比训练期平均好”。点线是超出对照（残差 + α），向上才是 ANGL 真的比同评级、同久期的组合多赚。系数只用竖虚线之前拟合一次。",
+        f"两段浅蓝里两条线都向上：降级潮之后两年 ANGL 多赚。竖虚线之后点线大致走平：2022-01 到 2025-09 超出对照每年 {pct(b_af['ann'], 1)}（t {num(b_af['t'])}），约为零；实线向下（每年 {pct(t_af['resid_a'], 1)}）只是因为训练期的平均没有延续，不是 ANGL 输给了对照。",
         K_FIT + " · " + K_DESC,
     )
     f3 = go.Figure()
-    for key, nm, c in (
-        ("ANGL_W1", "ANGL，第一次潮（2015-12）", "#1f5fbf"),
-        ("ANGL_W2", "ANGL，第二次潮（2020-02）", "#d1495b"),
-        ("FALN_W2", "FALN，第二次潮", "#7aa6e0"),
+    for wv, start, c in (
+        ("第一次潮（2015-12）", "2015-12", "#1f5fbf"),
+        ("第二次潮（2020-02）", "2020-02", "#d1495b"),
     ):
-        path = res["wave_v_shape"]["numbers"][key]["path"]
-        start = pd.Period(st.WAVES["W1" if "W1" in key else "W2"], "M")
-        xs = [(pd.Period(k_, "M") - start).n for k_ in path]
-        pre = res["wave_v_shape"]["numbers"][key]["pre"]
-        f3.add_trace(
-            go.Scatter(
-                x=xs,
-                y=[(v - pre) * 100 for v in path.values()],
-                name=nm,
-                line=dict(color=c, width=2),
-                hovertemplate="第 %{x} 个月: %{y:.1f}%<extra></extra>",
+        s0 = pd.Period(start, "M")
+        win = m[(m.index >= s0 - 6) & (m.index <= s0 + 24)]
+        xs = [(i - s0).n for i in win.index]
+        for col, add, dash, lab in (
+            ("e_ANGL", 0.0, "solid", "残差"),
+            ("e_ANGL", alpha, "dot", "超出对照"),
+        ):
+            cum = (win[col] + add).cumsum()
+            cum = cum - cum.loc[s0 - 1]
+            f3.add_trace(
+                go.Scatter(
+                    x=xs,
+                    y=cum * 100,
+                    name=f"ANGL {lab}，{wv}",
+                    line=dict(color=c, width=2, dash=dash),
+                    hovertemplate="第 %{x} 个月: %{y:.1f}%<extra></extra>",
+                )
             )
-        )
     f3.add_vrect(x0=0, x1=3, fillcolor="rgba(200,60,60,.18)", line_width=0)
     f3.add_hline(y=0, line_color="#999")
     f3.update_xaxes(title="距降级潮开始的月数（0 = 开始月）")
     f3.update_yaxes(title="累计残差，相对开始前一个月（百分点）")
     fig3 = fig_html(
         f3,
-        "图 3　每次降级潮前后 30 个月的累计残差（以开始前一个月为 0）",
-        "横轴 0 是我们事先定的降级潮开始月，红色是潮的四个月。线在 0 以下表示 ANGL 比对照跌得多。",
-        "计划要的 V 形是“潮里跌、潮后涨”。实际是“潮前跌、潮里就开始涨”：第一次潮之前 6 个月残差已累计跌约 3.5 个百分点，开始月是最低点；第二次潮里 3 月只跌了 0.6 个百分点。所以按计划的写法，压力和痕迹两项被否定；但这正是文献说的“大部分重新定价发生在降级之前”。",
+        "图 3　每次降级潮前后 30 个月：累计残差（实线）和累计超出对照（点线），以开始前一个月为 0",
+        "横轴 0 是我们事先定的降级潮开始月，红色是潮的四个月。实线每月多扣训练期平均 α，所以比点线斜得更往下；点线向上才是真的比对照多赚。",
+        f"计划要的 V 形是“潮里跌、潮后涨”。按超出对照：潮前 6 个月只小跌（第一次 {pct(pre1['beyond_sum'], 1)}，第二次 {pct(pre2['beyond_sum'], 1)}），潮的四个月反而涨（{pct(wv1['beyond_sum'], 1)}、{pct(wv2['beyond_sum'], 1)}），之后继续涨。没有“潮里跌”，所以压力和痕迹两项按计划被否定。残差潮前跌得多一些（{pct(pre1['resid_sum'], 1)}、{pct(pre2['resid_sum'], 1)}），只是每月多扣了 α。",
         K_DESC,
     )
     f4 = go.Figure()
     for lab, key, c in (
         ("对 HYG 的原始差", "raw_a", "#8c8c8c"),
-        ("剔除评级和久期后的残差", "resid_a", "#1f5fbf"),
+        ("残差（扣掉训练期平均 α）", "resid_a", "#9db8e3"),
+        ("超出对照（不扣 α）", "beyond_a", "#1f5fbf"),
     ):
         f4.add_trace(
             go.Bar(
@@ -345,9 +380,9 @@ def main():
     f4.update_yaxes(title="每年（百分点）")
     fig4 = fig_html(
         f4,
-        "图 4　分时期：ANGL 每年比 HYG 多赚多少（灰），剔除评级和久期后多赚多少（蓝）",
-        "每组两根柱子，一个时期一组。2016–2017 和 2020–2021 是两次降级潮之后的时期。",
-        "多赚集中在两次潮之后（2016–17、2020–21），平静时期接近零或为负；2022 年以后两根都为负。这支持“折价随降级潮来”，不支持“一直偏 BB 就能多赚”。",
+        "图 4　分时期：ANGL 每年比 HYG 多赚多少（灰），残差（浅蓝），超出同评级、同久期组合多少（深蓝）",
+        "每组三根柱子，一个时期一组。2016–2017 和 2020–2021 是两次降级潮之后的时期。深蓝是真正超出对照的部分；浅蓝比深蓝低 α×12（约 2.7%）。",
+        "超出对照集中在两次潮之后（2016–17、2020–21 每年约 +5%），其他时期接近零：2018–19 约 −1%，2022 年以后约 −0.6%。这支持“折价随降级潮来”，不支持“一直偏 BB 就能多赚”。",
         K_DESC,
     )
     frag1, btab, k = growth_fragment()
@@ -359,12 +394,12 @@ def main():
     cl = res["cost_and_liquidity"]["numbers"]
     how = {
         "seller_on_record": "文献：保险公司交易记录（Ellul 等 2011）、指数剔除（Dick-Nielsen 和 Rossi 2019）；Ambrose 等 2012 反对“反弹”部分。免费数据测不了。",
-        "wave_drawdown": f"潮里各月残差相加：ANGL 第一次 {pct(wd['ANGL_W1'], 1)}、第二次 {pct(wd['ANGL_W2'], 1)}，FALN 第二次 {pct(wd['FALN_W2'], 1)}，都为正。",
-        "wave_v_shape": "潮前 6 个月到潮后 24 个月的累计残差（图 3）：最低点在潮开始的那个月，不在潮结束时。",
-        "steady_or_wave": f"潮后月份残差平均每月 {pct(sv['ANGL']['mean_on'], 2)}，其他月份 {pct(sv['ANGL']['mean_off'], 2)}，差 t {num(sv['ANGL']['t'])}（2012-05 到 2025-09）。",
+        "wave_drawdown": f"潮里各月残差相加：ANGL 第一次 {pct(wd['ANGL_W1'], 1)}、第二次 {pct(wd['ANGL_W2'], 1)}，FALN 第二次 {pct(wd['FALN_W2'], 1)}；超出对照（加回 α）：{pct(wv1['beyond_sum'], 1)}、{pct(wv2['beyond_sum'], 1)}、{pct(bc['FALN_W2_wave_months']['beyond_sum'], 1)}。都为正。",
+        "wave_v_shape": f"潮前 6 个月超出对照只跌 {pct(-pre1['beyond_sum'], 1)}（第一次）和 {pct(-pre2['beyond_sum'], 1)}（第二次），潮里就在涨，没有 V（图 3）。",
+        "steady_or_wave": f"潮后月份残差平均每月 {pct(sv['ANGL']['mean_on'], 2)}，其他月份 {pct(sv['ANGL']['mean_off'], 2)}，差 t {num(sv['ANGL']['t'])}（2012-05 到 2025-09；差值不受 α 影响）。训练期超出对照：潮后每年 {pct(b_post['ann'], 1)}（t {num(b_post['t'])}），其他 {pct(b_oth['ann'], 1)}（t {num(b_oth['t'])}）。",
         "bb_tilt_rival": f"ANGL 减 HYBB，扣掉 IEF：每月 {pct(bb['alpha_after_IEF'], 2)}，t {num(bb['alpha_t'])}，59 个月，只在第二次潮之后。",
         "duration_part": f"利率上升的 21 个月：残差每月 {pct(dp['resid']['mean_on'], 2)}（差 t {num(dp['resid']['t'])}）；原始差 t {num(dp['raw_minus_HYG']['t'])}。",
-        "fed_buyer": f"第一次潮后残差每月 {pct(fb['after_W1']['mean'], 2)}（t {num(fb['after_W1']['t'])}）；第二次潮后去掉美联储月份 {pct(fb['after_W2_without_fed_months']['mean'], 2)}。",
+        "fed_buyer": f"第一次潮后超出对照每年 {pct(bc['after_W1']['ann'], 1)}（t {num(bc['after_W1']['t'])}）；第二次潮后 {pct(bc['after_W2']['ann'], 1)}（t {num(bc['after_W2']['t'])}），去掉美联储的 9 个月 {pct(b_nf['ann'], 1)}（t {num(b_nf['t'])}，15 个月）：变弱，不为负。",
         "deep_recession": "熊市月份只有 3 个（2020-03、2022-06、2022-09），残差平均为正。",
         "old_angels": "量不了：没有免费的按降级日期分的持仓历史。",
         "cost_and_liquidity": f"2024-10 到 2025-09 每日成交额中位数：ANGL {cl['median_dollar_volume']['ANGL'] / 1e6:.0f} 百万美元，是 10 万美元仓位的 {cl['multiple_ANGL']:.0f} 倍。",
@@ -377,7 +412,7 @@ def main():
         rows,
         "表 3　推论表的结果（全部 10 行）",
         "每行是计划里事先写好的一个推论，“结果”按事先写好的推翻条件判定。",
-        "收益这一环成立（降级潮之后多赚），压力和痕迹按计划的日期被否定（下跌在潮之前），偏 BB 的对手解释没有排除，美联储在第二次潮里占了大部分。",
+        f"收益这一环成立：训练期潮后超出对照每年 {pct(b_post['ann'], 1)}（t {num(b_post['t'])}），其他月份 {pct(b_oth['ann'], 1)}（t {num(b_oth['t'])}）。压力和痕迹按事先的日期被否定（潮里不跌反涨）。偏 BB 的对手解释没有排除；第二次潮之后去掉美联储月份变弱（t {num(b_nf['t'])}）。",
         K_DESC,
     )
     lk = {q["look_id"]: q for q in looks}
@@ -405,7 +440,18 @@ def main():
         K_LOOK,
     )
     t5 = tbl(
-        ["时期", "对 HYG 原始差（每年）", "t", "同波动下（每年）", "t", "残差（每年）", "t", "月数"],
+        [
+            "时期",
+            "对 HYG 原始差（每年）",
+            "t",
+            "同波动下（每年）",
+            "t",
+            "残差（每年）",
+            "t",
+            "超出对照（每年）",
+            "t",
+            "月数",
+        ],
         [
             [
                 lab,
@@ -415,6 +461,8 @@ def main():
                 num(v["same_vol_t"]),
                 pct(v["resid_a"], 1),
                 num(v["resid_t"]),
+                pct(v["beyond_a"], 1),
+                num(v["beyond_t"]),
                 v["n"],
             ]
             for lab, v in (
@@ -423,8 +471,8 @@ def main():
             )
         ],
         "表 5　训练期和之后：用 ANGL 代替 HYG 每年多赚多少",
-        f"“同波动”把 HYG 的超额收益乘 {k:.2f}，让它和 ANGL 一样波动。残差的系数只用训练期拟合，所以训练期的残差平均为零。",
-        "训练期里 ANGL 每年多赚 3.6%（同波动 2.2%），之后反过来少赚；残差之后每年 −3.3%，t −4.2。简单地“永远用 ANGL 代替 HYG”在 2022 年以后不成立。2022–2025 没有降级潮，这和论点一致，但残差为负超出了“没有超额”。",
+        f"“同波动”把 HYG 的超额收益乘 {k:.2f}，让它和 ANGL 一样波动。残差扣掉了训练期每月平均 α（{pct(alpha, 2)}），所以训练期残差平均为零；“超出对照”不扣 α，是 ANGL 比同评级、同久期组合真正多赚的部分。",
+        f"训练期里 ANGL 每年比 HYG 多赚 {pct(t_tr['raw_a'], 1)}（同波动 {pct(t_tr['same_vol_a'], 1)}）。之后对 HYG 少赚 {pct(-t_af['raw_a'], 1)}，主要是 2022 年久期更长；超出对照每年 {pct(t_af['beyond_a'], 1)}（t {num(t_af['beyond_t'])}），约为零。没有降级潮时约为零，正是论点的预测。残差 {pct(t_af['resid_a'], 1)} 只说明训练期的平均没有延续。“永远用 ANGL 代替 HYG”在 2022 年以后没有好处。",
         K_DESC,
     )
     p3 = pn["P3"]
@@ -492,6 +540,7 @@ def main():
     notation = """<section class="notation"><h3>符号说明</h3><table><thead><tr><th>符号</th><th>读法</th><th>意思（白话）</th><th>单位</th><th>例子（真实数据）</th></tr></thead><tbody>
 <tr><td>r<sup>ANGL</sup><sub>t</sub></td><td>ANGL 第 t 月的超额收益</td><td>ANGL 当月总收益减去国库券收益</td><td>每月</td><td>2016-04：见图 2 的跳升</td></tr>
 <tr><td>e<sub>t</sub></td><td>残差</td><td>ANGL 比“同样评级和久期的 HYG、LQD、IEF 组合”多赚的部分</td><td>每月</td><td>2015-12：−1.17%</td></tr>
+<tr><td>b<sub>t</sub> = e<sub>t</sub> + α</td><td>超出对照</td><td>不扣训练期平均：ANGL 比同评级、同久期组合真正多赚的部分；e<sub>t</sub> = 0 只表示“和训练期平均一样好”</td><td>每月</td><td>2022-01 到 2025-09 平均每年 −0.6%</td></tr>
 <tr><td>α</td><td>阿尔法</td><td>训练期里残差之外每月平均多赚的常数</td><td>每月</td><td>ANGL 0.22%</td></tr>
 <tr><td>β<sub>H</sub>、β<sub>L</sub>、β<sub>I</sub></td><td>贝塔</td><td>ANGL 对 HYG、LQD、IEF 的敏感度</td><td>无</td><td>0.82、0.61、−0.41</td></tr>
 <tr><td>w<sub>t</sub></td><td>降级潮时钟</td><td>降级潮开始后 24 个月为 +1，其他为 −1</td><td>无</td><td>2016-01 到 2017-12：+1</td></tr>
@@ -499,7 +548,6 @@ def main():
     old = OUT.read_text() if OUT.exists() else ""
     lead = re.search(r"<section id=\"lead-note\"[\s\S]*?</section>", old)
     lead_html = lead.group(0) if lead else ""
-    lb = t_tr["raw_a"]
     css = (
         "body{font-family:-apple-system,'PingFang SC',sans-serif;max-width:1040px;margin:24px auto;padding:0 16px;color:#1f2328;line-height:1.65}"
         "h1{font-size:1.45em}h2{font-size:1.18em;margin-top:1.8em;border-bottom:1px solid #d0d7de;padding-bottom:4px}"
@@ -516,13 +564,14 @@ def main():
 <div class="toc"><b>目录</b><ol><li>结论（研究员）</li><li>怎么做的</li><li>持有表现：图 1，表 1、表 2</li><li>降级潮前后：图 2、图 3</li><li>推论表和计数看数：表 3、表 4</li><li>训练期和之后：图 4，表 5</li><li>尾部、冗余、系数：表 6、表 7、表 8</li><li>建议和失败复盘</li><li>卡片、文献与数据</li></ol></div>
 <h2>1. 结论（研究员）</h2>
 <div class="box">
-<p><b>降级潮之后两年，ANGL 确实比 HYG 多赚；但不是一直多赚，也不能按我们事先定的日期提前知道。</b>训练期（2012-05 到 2021-12）里，ANGL 每年比 HYG 多赚 {pct(lb, 1)}，几乎全部来自两次降级潮之后的两年（图 4）。三次计数看数都为正，t 2.0–2.6（表 4）。</p>
-<p><b>三处让我把这张卡收窄。</b>第一，下跌发生在降级潮之前，不在潮里：第一次潮前 6 个月残差已累计跌约 3.5 个百分点（图 3）。所以按计划写法，“压力”和“痕迹”两项被否定，这正是文献说的“提前定价”。第二，第二次潮之后的多赚几乎都在美联储购买的月份（2020-04 到 12 累计 +{pct(fb['W2_fed_months_sum'], 1)}）；去掉这些月份，剩下的月份平均为负。第三，2022 年以后没有降级潮，ANGL 每年比 HYG 少赚 {pct(-t_af['raw_a'], 1)}，残差每年 {pct(t_af['resid_a'], 1)}（t {num(t_af['resid_t'])}），这不只是“没有超额”（表 5）。偏 BB 的对手解释也没有排除：ANGL 对 HYBB 每月 +{pct(bb['alpha_after_IEF'], 2)}，t {num(bb['alpha_t'])}，只有 59 个月（表 3）。</p>
-<p><b>建议：收窄，不关闭，也不进入筛选。</b>能用的规则只能是“降级潮之后才把 HYG 换成 ANGL”，而且潮的日期要用实时、免费的数据来判断。我们事先定的两次潮是事后从公开报道回忆的。下一步先找一个实时信号，在不读收益的前提下检查它能不能标出这两次潮，再决定要不要写筛选规格。</p>
+<p><b>降级潮之后两年，ANGL 确实比同评级、同久期的组合多赚；其他时候大约持平。</b>训练期里，潮后月份超出对照每年 {pct(b_post['ann'], 1)}（t {num(b_post['t'])}），其他月份 {pct(b_oth['ann'], 1)}（t {num(b_oth['t'])}）；三次计数看数都为正，t 2.0–2.6（表 4）。2022-01 到 2025-09 没有降级潮，超出对照每年 {pct(b_af['ann'], 1)}（t {num(b_af['t'])}），约为零，正是论点在没有潮时预测的样子。</p>
+<p><b>残差要这样读。</b>残差扣掉了训练期的平均 α（每月 {pct(alpha, 2)}，每年约 {pct(alpha * 12, 1)}），所以残差为零是“和训练期平均一样好”，不是“没有超额”。2022 年以后残差每年 {pct(t_af['resid_a'], 1)} 只说明训练期的平均没有延续；ANGL 并没有输给对照。本页之前的版本把它读成“比对照差”，已撤回（主管 2026-12-22 复核）。</p>
+<p><b>两处让我收窄。</b>第一，按计划的日期，“压力”和“痕迹”两环被否定：潮的四个月超出对照为正（第一次 {pct(wv1['beyond_sum'], 1)}，第二次 {pct(wv2['beyond_sum'], 1)}），潮前 6 个月只小跌（{pct(pre1['beyond_sum'], 1)}、{pct(pre2['beyond_sum'], 1)}），不是“潮里跌、潮后涨”。第二，第二次潮之后的多赚有一大块在美联储购买的月份；去掉这 9 个月，剩下 15 个月超出对照每年 {pct(b_nf['ann'], 1)}（t {num(b_nf['t'])}），变弱但不为负。偏 BB 的对手解释也没有排除：ANGL 对 HYBB 每月 +{pct(bb['alpha_after_IEF'], 2)}，t {num(bb['alpha_t'])}，只有 59 个月（表 3）。</p>
+<p><b>建议：收窄，不关闭，也不进入筛选。</b>能用的规则只能是“降级潮之后才把 HYG 换成 ANGL”，潮的日期要用实时、免费的数据判断。候选信号只拿公开的历年堕落天使规模（2001–02、2005、2008–09、2015–16、2020）来检验，不拿 ANGL 的收益来挑；这一步还没开始。</p>
 </div>
 <h2>2. 怎么做的</h2>
 <ol><li><b>样本：</b>月度超额收益（当月每天总收益减国库券收益后相加），ANGL 2012-05 起，FALN 2016-07 起，HYBB 2020-11 起，读到 2025-09-30。签收规定 ANGL 2015 年前、FALN 2018 年前只能用月度收益，本页除图 1（2018 年起）外全部用月度。</li>
-<li><b>剔除评级和久期：</b>把 ANGL 的月度超额收益对 HYG、LQD、IEF 做一次回归，只用 2012-05 到 2021-12，系数之后原样沿用（表 8）。剩下的叫残差。</li>
+<li><b>剔除评级和久期：</b>把 ANGL 的月度超额收益对 HYG、LQD、IEF 做一次回归，只用 2012-05 到 2021-12，系数之后原样沿用（表 8）。剩下的叫残差。计划定义的残差扣掉了训练期的平均 α（每月 0.22%），所以训练期残差平均为零。主管 2026-12-22 复核后，本页在每个读水平的地方加上“超出对照”= 残差 + α（结果之后的第二种读法）；记录的判定和看数不变。</li>
 <li><b>降级潮：</b>在看数据之前按公开报道定两次：第一次 2015-12 到 2016-03（油价下跌时的能源和金属公司），第二次 2020-02 到 2020-05。潮开始后 24 个月为“潮后”。</li>
 <li><b>检验：</b>推论表 10 行，每行事先写好推翻条件（表 3）；三次计数看数记入信号账本信用族（表 4）。判读规则在跑之前写定：t ≥ 2 算“更大”，|t| &lt; 1 算“差不多”。</li>
 <li><b>参照：</b>HYG 调到 ANGL 的波动（倍数 {k:.2f}，训练期算一次）；HYBB 代表单纯偏 BB。</li></ol>
@@ -538,6 +587,7 @@ def main():
 {fig2}
 {fig3}
 <h2>5. 推论表和计数看数</h2>
+<p class="kind">“结果”栏是按计划的残差定义（含 α）记录的判定。超出对照是结果之后的第二种读法；在它下面，两项被否定的判定不变（潮里超出对照为正，潮前只小跌）。三次看数的斜率不受 α 影响。</p>
 {t3}
 {t4}
 <h2>6. 训练期和之后</h2>
@@ -549,11 +599,11 @@ def main():
 {t8}
 <p class="kind">利率：利率上升的 21 个月里，残差每月 {pct(dp['resid']['mean_on'], 2)}（和其他月份差 t {num(dp['resid']['t'])}），但 ANGL 对 HYG 的原始差每月 {pct(dp['raw_minus_HYG']['mean_on'], 2)}（t {num(dp['raw_minus_HYG']['t'])}）：直接持有 ANGL 时，更长的久期在加息时是真实的损失。2022 年 ANGL −16.6%，HYG −12.9%（超额）。</p>
 <h2>8. 建议和失败复盘</h2>
-<p><b>建议：收窄。</b>不推荐“永远用 ANGL 代替 HYG”，也不推荐按现在的事后日期去筛选。</p>
-<p><b>哪里失败了：</b>压力和痕迹两环按事先的日期被否定（表 3、图 3），2022 年以后的残差为负（表 5）。</p>
-<p><b>数据里为什么：</b>下跌在降级之前就开始，市场提前定价，与 ECB 2020、富时 2025 的发现一致；第二次潮之后的反弹和美联储购买重叠；2022 年 ANGL 久期更长、利率上升，残差也跌了 3.2 个百分点，加回 IEF 也没有完全解释。</p>
-<p><b>要补什么：</b>一个实时、免费的降级潮信号。候选是 ANGL 自身在月末调仓时的成交额跳升，因为指数在月末买入新的堕落天使；必须先在不读收益的情况下检查它能否标出 2015-12 和 2020-03。另一个是 HYG 对 LQD 的利差跳升。</p>
-<div class="warn">等主管：是否按上面的方向写一个实时降级潮信号的计划（只读成交额和利差，不读收益）。</div>
+<p><b>建议：收窄。</b>不推荐“永远用 ANGL 代替 HYG”：没有降级潮时超出对照约为零，直接持有时更长的久期在加息时是真实损失。也不推荐按现在事后定的日期去筛选。</p>
+<p><b>哪里失败了：</b>压力和痕迹两环按事先的日期被否定：潮里超出对照为正（{pct(wv1['beyond_sum'], 1)}、{pct(wv2['beyond_sum'], 1)}），潮前只小跌（{pct(pre1['beyond_sum'], 1)}、{pct(pre2['beyond_sum'], 1)}）（表 3、图 3）。</p>
+<p><b>数据里为什么：</b>重新定价大部分发生在降级之前，而且幅度不大，与 ECB 2020、富时 2025 一致；被迫卖出留下的折价在潮之后两年慢慢收回。第二次潮之后的多赚有一大块和美联储购买重叠。2022 年 ANGL 比 HYG 跌得多，主要是更长的久期；加回 IEF 之后超出对照全年 {pct(pn['y2022']['beyond_sum'], 1)}。</p>
+<p><b>要补什么：</b>一个实时、免费的降级潮信号，候选是 ANGL 在月末调仓时的成交额跳升（指数在月末买入新的堕落天使），或 HYG 对 LQD 的利差跳升。挑信号时只拿公开的历年堕落天使规模（2001–02、2005、2008–09、2015–16、2020）检验它能不能标出这些年份，绝不拿 ANGL 的收益来挑；只对两个已知日期调信号，就是在拟合。这一步没有开始。</p>
+<div class="warn">等主管：是否按上面的方向写一个降级潮信号的计划（只读成交额、利差和公开的降级规模，不读收益）。</div>
 <h2>9. 卡片、文献与数据</h2>
 <p>卡片、论点和文献核对见卡片 IDEA-110 和同目录 <code>citations.md</code>；EDA 计划 <code>eda_plan.md</code>；逐行结果 <code>eda.md</code>。数据：{K_VER}。</p>
 <p class="kind">{K_LIT}</p>
