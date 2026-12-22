@@ -362,9 +362,9 @@ def main(out: Path) -> Path:
             f'<li><a href="{link}">第 {i} 段：{peak.date()} → {trough.date()} 的逐日价格、仓位、亏损分解</a></li>'
         )
         ep_rows.append(
-            [f"第 {i} 段", f"{peak.date()} → {trough.date()}", str(ep["regained"]), pct(depth), pct(shares_move),
+            [f"第 {i} 段", f"{peak.date()} → {trough.date()}", str(ep["regained"]).replace("not yet", "尚未收复"), pct(depth), pct(shares_move),
              "，".join(f"{k} {v:+.1f}" for k, v in loss.head(3).items() if v < 0),
-             "，".join(f"{k} {v:+.1f}" for k, v in loss.tail(2)[::-1].items() if v > 0)]
+             "，".join(f"{k} {v:+.1f}" for k, v in loss.tail(2)[::-1].items() if v >= 0.05) or "—"]
         )  # fmt: skip
     ep_table = table(
         ["段", "高点 → 低点", "收复", "组合跌幅", "同期股市超额收益", "亏得最多（点）", "赚的（点）"], ep_rows
