@@ -17,8 +17,8 @@
 #
 # THE SAMPLE. Prices are read from 1990-01-01; no score before 2001-02-01. The study began in 2001-02 with 22 funds;
 # 2000-01-24 to 2001-01 could be scored but is left out because the study left it out, and nobody has read its returns.
-# OPEN (2026-12-23, before the pre-check): the battery's frame starts at the first loaded price (1993-01-29), so before
-# 2001-02-01 the signal's book is flat while the baselines already hold positions.
+# The score table starts at 2001-02-01 (lead's decision of 2026-12-23, taken before any return was read): the earlier
+# prices feed the windows, and the signal and its baselines are measured over the same days, the study's sample.
 #
 # THE GATES AGAINST THE SHAPE OF THIS TRADE (code read by the lead, alpha_research/signals/evaluate.py).
 #   Mean rank IC: daily_ic leaves out days with fewer than 3 scored funds, so paused days are not in the mean. The

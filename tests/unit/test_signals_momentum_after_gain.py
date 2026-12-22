@@ -98,10 +98,10 @@ def test_prices_after_t_leave_the_score_at_t_unchanged():
     pd.testing.assert_frame_equal(a, b)
 
 
-def test_first_score_only_blanks_the_earlier_days():
+def test_first_score_starts_the_frame_and_changes_no_later_value():
     tr = _random()
     day = tr.index[150]
     full = _fn()(_bundle(tr), SHORT)
     late = _fn()(_bundle(tr), {**SHORT, "first_score": str(day.date())})
-    assert late.loc[late.index < day].notna().sum().sum() == 0
-    pd.testing.assert_frame_equal(late.loc[day:], full.loc[day:])
+    assert late.index[0] == day and len(late) == len(tr) - 150
+    pd.testing.assert_frame_equal(late, full.loc[day:])

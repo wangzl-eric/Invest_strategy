@@ -73,8 +73,9 @@ def xsmom_12_1_after_gain(bundle: SignalBundle, params: Dict[str, Any]) -> pd.Da
 
     IDEA-070. F(t) is the return over the last 21 sessions of the top third by the
     momentum of t-21, minus the bottom third's (at least 15 funds). F(t) > 0 gives the
-    rank; otherwise no fund has a score that day, so the book is flat. ``first_score``
-    (a date) leaves earlier days without a score while their prices still feed later ones.
+    rank; otherwise no fund has a score that day, so the book is flat. With ``first_score``
+    (a date) the frame starts there: earlier prices feed the windows but give no row, so
+    the screen measures the signal and its baselines over the same days.
     """
     tr = bundle.etf("tr_index")
     mom = trailing_return(tr, params.get("lookback", 252), params.get("skip", 21))
@@ -84,9 +85,8 @@ def xsmom_12_1_after_gain(bundle: SignalBundle, params: Dict[str, Any]) -> pd.Da
     )
     trace.record("momentum_12_1", mom)
     trace.record("winners_minus_losers", spread.to_frame("spread"))
-    on = spread > 0
-    if params.get("first_score"):
-        on &= on.index >= pd.Timestamp(params["first_score"])
     score = xs_rank(mom)
-    score.loc[~on] = np.nan
+    score.loc[~(spread > 0)] = np.nan
+    if params.get("first_score"):
+        score = score.loc[score.index >= pd.Timestamp(params["first_score"])]
     return score
