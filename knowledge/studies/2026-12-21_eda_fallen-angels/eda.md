@@ -131,7 +131,7 @@ Each slope is half the gap between post-wave months and the rest: about 0.36% a 
 Recommendation: narrow
 Reason: beyond its controls ANGL earned more only after downgrade waves (training +5.1% a year after waves, t 3.51, against +1.1% otherwise; three looks positive but at the right Newey-West lag t 1.69, 1.81 and 1.10, none 2 on its own; about zero after 2021 with no wave), but the pressure and trace links failed on the plan's dates (no fall inside the waves) and W2's excess leans on the Fed's buying months; so the card narrows from "ANGL instead of HYG" to "ANGL instead of HYG only after a downgrade wave that a free, real-time signal dates", and no screen is written until that signal is checked.
 Concluded: 2026-12-22
-Lead decision: pending
+Lead decision: narrow (lead, 2026-12-22). ANGL replaces HYG only after a downgrade wave that a free, real-time signal dates; no screen until that signal is checked against published yearly fallen-angel volumes, without reading ANGL's returns. If no such signal is found, the card closes. Checked: `right_lag.py` re-run from the lake gives the same t (1.69, 1.81, 1.10); the residual reading and the few-waves limits stand as written above.
 
 ## 9. Failure review
 

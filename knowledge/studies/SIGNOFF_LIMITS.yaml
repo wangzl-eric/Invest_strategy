@@ -117,6 +117,17 @@ limits:
     uses: "first-print and as-of reads of the stored vintages, for IDEA-106's EDA and its tests only; never the latest revised values as if known at the time; each series from its real-time start (report section 1), earlier months only as history inside a vintage; the seasonally adjusted regional surveys only for the revision audit."
     note: "Added by the G206/G208 researcher on the research lead's authority (lead message 2026-12-21). The signing words are the owner's spoken go-ahead for the EDA, read by the lead as the sign-off. Scope stays narrow: IDEA-106's EDA and its tests, to 2025-09-30. Widening it, for example to the derived card IDEA-107 or to a run past 2025-09-30, is the owner's and is not done here."
 
+  - id: SL-010
+    dataset: yfinance/bars/etf_us/1d
+    signoff: {ts: "2026-12-21T23:54:32+00:00", by: "owner (a spoken yes, read by the lead as the sign-off)", status: WARN}
+    quote:
+      - "for the six symbols ANGL, FALN, HYBB, SHYG, VCSH, IGSB only"
+      - "monthly returns only for ANGL before 2015 and for FALN before 2018 (zero-volume days in their first years)"
+      - "the same care for the HYBB zero-volume days of 2020 and the SHYG day of 2013"
+      - "any study across ANGL's index change of 2020-02-28 or IGSB's change from CSJ (date not verified) says so"
+    uses: "ANGL before 2015 and FALN before 2018: monthly returns only. Care with HYBB's zero-volume days of 2020 and SHYG's day of 2013. A study across ANGL's index change of 2020-02-28 or IGSB's change from CSJ says so."
+    note: "Words only, not checked by the tool: the limit is per symbol and period, and the fields here apply to the whole dataset, which 40-odd studies read under earlier sign-offs. The lead reads it at review."
+
 older_studies:  # frozen 2026-12-21 (G198/G201): the folders checked by what they state; any other folder is checked as new, whatever its date.
   # main's 76 folders, and 5 more from open PRs (#286, #309, #367, #373) that merge later
   - 2026-06-24_volatility_workstation
