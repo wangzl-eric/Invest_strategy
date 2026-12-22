@@ -28,3 +28,9 @@
 - Page table 4 and conclusion, eda.md section 7 and reason, card and study.yaml now rest on the right-lag numbers. Recommendation still narrow.
 - Files: knowledge/studies/2026-12-21_eda_fallen-angels/ (right_lag.py, results/right_lag.json, build_page.py, fallen_angels.html, eda.md, study.yaml), knowledge/reports/IDEAS.md, this file.
 - Status: COMPLETE; lead decision pending.
+
+### 2026-12-22 — G225: IDEA-110 lead decision narrow; sign-off limit SL-010 (research lead)
+- Decision: narrow. ANGL replaces HYG only after a downgrade wave dated by a free real-time signal; no screen before that signal is checked against published yearly fallen-angel volumes without reading ANGL's returns; if none is found the card closes. The lead re-ran `right_lag.py` from the lake: t 1.69, 1.81, 1.10.
+- SIGNOFF_LIMITS.yaml SL-010 records the owner's use limits for the six credit ETFs in words (per symbol and period, so the tool does not check it).
+- Files: knowledge/studies/2026-12-21_eda_fallen-angels/{eda.md,study.yaml,fallen_angels.html}, knowledge/reports/IDEAS.md, knowledge/studies/SIGNOFF_LIMITS.yaml, this file.
+- Status: COMPLETE.

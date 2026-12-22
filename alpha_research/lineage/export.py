@@ -160,6 +160,7 @@ def render(
             ("strategy_id", "策略池 id"),
             ("runner", "运行函数"),
             ("run", "记录的运行"),
+            ("curve", "保存的每日收益"),
         ):
             if key in m.extra:
                 body.append(f"- {label}：`{m.extra[key]}`")
