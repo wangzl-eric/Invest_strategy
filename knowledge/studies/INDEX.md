@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [Exploration (G251): how implied and realized volatility of the S&P 500 move together](2026-12-22_eda_spx-vol-dynamics/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_eda_spx-vol-dynamics/README.md) | — |
+| [Exploration (G249): which premia are thinning? (plan only so far)](2026-12-22_exploration_thinning-premia/) | 2026-12-22 | active | 2025-09-30 | — | — |
 | [Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)](2026-12-22_exploration_treasuries/) | 2026-12-22 | active | 2025-09-30 | [2026-12-22_美债_数据探索.html](2026-12-22_exploration_treasuries/2026-12-22_美债_数据探索.html) | — |
 | [EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve](2026-12-21_eda_credit-cycle/) | 2026-12-21 | complete | 2025-09-30 | [credit_cycle.html](2026-12-21_eda_credit-cycle/credit_cycle.html) | [IDEA-111](../reports/IDEAS.md#idea-111) |
 | [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | complete | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
@@ -109,6 +110,18 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Baa minus 10-year and the 10-year Treasury yield, for the business-cycle panel | lake `fred/macro/global/native` | signed-off |
 | Consumer price index, for the inflation split | lake `fred/macro/global/native` | signed-off |
 | Treasury option implied and ZB realized volatility, the saved daily file of IDEA-080 | lake `databento/options_chain/cme_ozb/1d` | signed-off — read through knowledge/studies/2026-12-08_eda_treasury_vrp/data/daily_vol.csv (git-ignored); signed off WARN 2026-12-08 |
+
+## Exploration (G249): which premia are thinning? (plan only so far)
+
+`2026-12-22_exploration_thinning-premia` · active · data to 2025-09-30
+
+- **Question**: For each premium we have studied or hold: is the pay lower than it was, is the drop larger than bad luck, and did more sellers arrive?
+- **Verdict**: Nothing computed yet: this folder holds the plan, committed before any number.
+- **Next step**: Run the six panels on a new session once the weekly usage allows; ask the lead before any split of later returns by something known earlier.
+
+| Input | From | Check |
+|---|---|---|
+| Ken French monthly factors (SMB, HML, RMW, CMA, Mom), loaded with a filter on series | lake `ken_french/factors/us/native` | signed-off — signed off WARN 2026-12-13; Mkt-RF before 1993 is reserved (RES-001, RES-002) and is not read; nothing has been read yet |
 
 ## Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)
 

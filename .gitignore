@@ -143,3 +143,5 @@ knowledge/studies/2026-12-08_eda_idea081_iv_calendar/data/calendars.csv
 knowledge/studies/2026-12-08_eda_idea082_event_straddle/data/event_straddles.csv
 # G251: CME-derived numbers stay on this Mac (Databento terms not on file)
 knowledge/studies/2026-12-22_eda_spx-vol-dynamics/data/
+# G249: the page and result files of the thinning-premia exploration (CME-derived books) stay on this Mac
+knowledge/studies/2026-12-22_exploration_thinning-premia/data/

@@ -1,0 +1,4 @@
+### 2026-12-22 — G249: Which premia are thinning (plan committed, panels not yet run) (researcher session spare-1)
+- Wrote `exploration_plan.md` of the exploration before any number: the five premium groups with their data and quantities, the four fixed windows, six panels, the rules (before/after costs beside every return, a unit on every column, no CME-derived number in a committed file), at most two hypotheses to be written after the panels. Nothing was computed. Stopped there because the weekly usage was at 80% (the lead's line is 84%) and the session's context at 88%.
+- Files: `knowledge/studies/2026-12-22_exploration_thinning-premia/{exploration_plan.md,study.yaml}`, `.gitignore` (data folder), `knowledge/studies/INDEX.md`.
+- Status: IN PROGRESS (plan only; script, page, README and findings still to do)

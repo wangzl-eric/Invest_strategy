@@ -1,0 +1,18 @@
+id: 2026-12-22_exploration_thinning-premia
+date: 2026-12-22
+title: "Exploration (G249): which premia are thinning? (plan only so far)"
+question: "For each premium we have studied or hold: is the pay lower than it was, is the drop larger than bad luck, and did more sellers arrive?"
+status: active
+data_cutoff: 2025-09-30
+inputs:
+  - name: "Ken French monthly factors (SMB, HML, RMW, CMA, Mom), loaded with a filter on series"
+    dataset: ken_french/factors/us/native
+    series: [SMB, HML, RMW, CMA, Mom]
+    read_from: 1993-01-01
+    frequency: monthly
+    check: signed-off
+    note: "signed off WARN 2026-12-13; Mkt-RF before 1993 is reserved (RES-001, RES-002) and is not read; nothing has been read yet"
+report: null
+ideas: []
+verdict: "Nothing computed yet: this folder holds the plan, committed before any number."
+next_step: "Run the six panels on a new session once the weekly usage allows; ask the lead before any split of later returns by something known earlier."
