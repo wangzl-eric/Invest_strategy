@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Optional
+from typing import Optional, Tuple
+
+from knowledge.shared.eda.withheld_meta import META
 
 PUBLIC_BUILD = "EDA_WALKTHROUGH_PUBLIC"  # set to "1" in the kernel of the build: rows of a listed file are not shown
 MARK = "【不在公开副本里】"  # in the saved output of every listed file; the check looks for it
@@ -30,42 +32,63 @@ class Rule:
     pattern: str  # a regular expression on the path from the repository root, e.g. knowledge/studies/<folder>/data/x.csv
     vendor: str
     reason: str
+    rows: int = 0  # what the file holds, stored (withheld_meta.py), so the build and the check do not need the file
+    columns: Tuple[str, ...] = ()
+    dates: str = ""
+    local_only: bool = False  # git-ignored (G236): absent in CI, a fresh clone, the jobs clone and the reading clone
 
 
-def _r(folder: str, name: str, vendor: str, reason: str) -> Rule:
-    return Rule(
-        rf"^knowledge/studies/{re.escape(folder)}/{re.escape(name)}$", vendor, reason
-    )
+def _r(
+    folder: str, name: str, vendor: str, reason: str, local_only: bool = False
+) -> Rule:
+    rows, columns, dates = META[f"{folder}/{name}"]
+    pattern = rf"^knowledge/studies/{re.escape(folder)}/{re.escape(name)}$"
+    return Rule(pattern, vendor, reason, rows, columns, dates, local_only)
 
 
+_OPT = "2026-12-12_eda_option_structure"
+_OVN = "2026-12-21_eda_overnight-sp"
 WITHHELD = (
-    # contract-level CME option values (settles, implied vols, premiums, open interest, volume)
-    _r("2026-12-08_eda_idea079_iv_carry", "data/straddles.csv", CME, _DATABENTO),
-    _r("2026-12-08_eda_idea080_treasury_vrp", "data/cycles.csv", CME, _DATABENTO),
-    _r("2026-12-08_eda_idea080_treasury_vrp", "data/daily_vol.csv", CME, _DATABENTO),
+    # contract-level CME option values (settles, implied vols, premiums, open interest, volume). The first six are
+    # git-ignored (G236, owner 2026-12-22): they stay on the owner's Mac, absent from CI and every other clone.
+    _r("2026-12-08_eda_idea079_iv_carry", "data/straddles.csv", CME, _DATABENTO, True),
+    _r("2026-12-08_eda_idea080_treasury_vrp", "data/cycles.csv", CME, _DATABENTO, True),
     _r(
-        "2026-12-08_eda_idea080_treasury_vrp", "data/open_interest.csv", CME, _DATABENTO
+        "2026-12-08_eda_idea080_treasury_vrp",
+        "data/daily_vol.csv",
+        CME,
+        _DATABENTO,
+        True,
     ),
-    _r("2026-12-08_eda_idea081_iv_calendar", "data/calendars.csv", CME, _DATABENTO),
+    _r(
+        "2026-12-08_eda_idea080_treasury_vrp",
+        "data/open_interest.csv",
+        CME,
+        _DATABENTO,
+        True,
+    ),
+    _r(
+        "2026-12-08_eda_idea081_iv_calendar",
+        "data/calendars.csv",
+        CME,
+        _DATABENTO,
+        True,
+    ),
     _r(
         "2026-12-08_eda_idea082_event_straddle",
         "data/event_straddles.csv",
         CME,
         _DATABENTO,
+        True,
     ),
-    _r("2026-12-12_eda_option_structure", "data/chain_es.csv", CME, _DATABENTO),
-    _r("2026-12-12_eda_option_structure", "data/chain_ozb.csv", CME, _DATABENTO),
-    _r("2026-12-12_eda_option_structure", "data/excluded_volume.csv", CME, _DATABENTO),
+    _r(_OPT, "data/chain_es.csv", CME, _DATABENTO),
+    _r(_OPT, "data/chain_ozb.csv", CME, _DATABENTO),
+    _r(_OPT, "data/excluded_volume.csv", CME, _DATABENTO),
     # daily values built from CME options and Cboe's VIX family
-    _r(
-        "2026-12-12_eda_option_structure",
-        "data/measures.csv",
-        CME + " 和 " + CBOE,
-        _DATABENTO + "；" + _CBOE,
-    ),
+    _r(_OPT, "data/measures.csv", CME + " 和 " + CBOE, _DATABENTO + "；" + _CBOE),
     # per-session returns of CME futures, and the daily book built on them (derived information)
-    _r("2026-12-21_eda_overnight-sp", "data/night_day.csv.gz", CME, _DATABENTO),
-    _r("2026-12-21_eda_overnight-sp", "data/book_daily.csv.gz", CME, _DATABENTO),
+    _r(_OVN, "data/night_day.csv.gz", CME, _DATABENTO),
+    _r(_OVN, "data/book_daily.csv.gz", CME, _DATABENTO),
     _r("2026-12-21_eda_treasury-butterfly", "data/book_daily.csv.gz", CME, _DATABENTO),
 )
 
@@ -85,7 +108,23 @@ def repo_relative(path: str) -> str:
     return p[i:] if i >= 0 else p
 
 
+def for_folder(folder: str) -> list:
+    """Paths (relative to the EDA folder) of the listed files of one study folder, present or not."""
+    pre = f"knowledge/studies/{folder}/"
+    out = []
+    for r in WITHHELD:
+        path = r.pattern.strip("^$").replace("\\", "")
+        if path.startswith(pre):
+            out.append(path[len(pre) :])
+    return out
+
+
 def summary_line(rule: Rule) -> str:
+    if rule.local_only:
+        return (
+            f"{MARK}这个文件只留在所有者的 Mac 上，公开仓库、CI 和别的副本里都没有：{rule.reason}（来源：{rule.vendor}）。"
+            "在所有者的 Mac 上运行这个单元格才显示行；这里的行数、列名和日期范围是当时存下来的。"
+        )
     return (
         f"{MARK}这个文件的行不保存在公开副本里：{rule.reason}（来源：{rule.vendor}）。"
         "在这台 Mac 上运行这个单元格就能看到这些行。"

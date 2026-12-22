@@ -472,6 +472,11 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
                 (".html", ".png")
             ):
                 continue
+            if it.absent:
+                rows.append(
+                    f'<li>{esc(it.name)} <span class="mute small">· {esc(it.note)}</span></li>'
+                )
+                continue
             rows.append(
                 f"<li>{a(links.base + '/repo/' + quote(it.path), esc(it.name))} "
                 f'<span class="mute small">{out_mod.kb(it.size)}'

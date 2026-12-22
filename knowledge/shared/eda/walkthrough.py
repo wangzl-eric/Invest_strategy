@@ -200,33 +200,40 @@ def _date_range(rows: List[Dict[str, Any]]) -> str:
     return ""
 
 
-def withheld_summary(path: Path, rule: Any, obj: Any) -> None:
-    """What the saved output of a withheld file says: name, row count, columns, date range, and why there are no rows."""
+def describe(path: Path) -> Tuple[int, Tuple[str, ...], str]:
+    """Row count, column names and date range of a saved table (what ``withheld_meta.py`` stores)."""
+    rows = load(Path(path)) or []
+    return len(rows), tuple(rows[0]) if rows else (), _date_range(rows)
+
+
+def withheld_summary(path: Path, rule: Any) -> None:
+    """What the saved output of a withheld file says, from the stored description (the file need not be here): name, row
+    count, columns, date range, and why there are no rows."""
     from knowledge.shared.eda import withheld
 
-    rows = obj if isinstance(obj, list) else []
-    cols = list(rows[0]) if rows and isinstance(rows[0], dict) else []
-    print(f"{Path(path).name}：{len(rows)} 行")
-    print("列：" + (", ".join(c or "(index)" for c in cols) if cols else "(没有列)"))
-    rng = _date_range(rows)
-    print("日期范围：" + (rng or "没有日期列"))
+    print(f"{Path(path).name}：{rule.rows} 行")
+    print("列：" + (", ".join(c or "(index)" for c in rule.columns) or "(没有列)"))
+    print("日期范围：" + (rule.dates.replace("（列 ）", "（第一列）") or "没有日期列"))
     print(withheld.summary_line(rule))
 
 
 def show_file(path: Path) -> None:
     """One saved data file as tables (and charts where it runs over dates). A file on the withheld list shows only its
-    summary in the public build (``withheld.py``); run on this Mac by a person, it shows the rows.
-    """
+    stored summary in the public build, and also when the file is not on this machine and stays on the owner's Mac
+    (``withheld.py``); run on this Mac by a person, it shows the rows."""
     import os
 
     from knowledge.shared.eda import withheld
 
     rule = withheld.match(withheld.repo_relative(path))
+    if rule and (
+        os.environ.get(withheld.PUBLIC_BUILD) == "1"
+        or (rule.local_only and not Path(path).exists())
+    ):
+        withheld_summary(path, rule)
+        return
     obj = load(Path(path))
     if obj is None:
-        return
-    if rule and os.environ.get(withheld.PUBLIC_BUILD) == "1":
-        withheld_summary(path, rule, obj)
         return
     show(frames(obj, Path(path).name))
 

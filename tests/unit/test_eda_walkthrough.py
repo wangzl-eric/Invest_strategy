@@ -193,7 +193,7 @@ class TestNotebook:
 
 
 class TestWithheld:
-    def listed(self, tmp_path, monkeypatch):
+    def listed(self, tmp_path, monkeypatch, local_only=False):
         from knowledge.shared.eda import withheld
 
         f = eda_folder(tmp_path / "knowledge" / "studies", "2026-12-20_eda_v")
@@ -204,6 +204,10 @@ class TestWithheld:
             r"^knowledge/studies/2026-12-20_eda_v/data/vendor\.csv$",
             "CME",
             "the data terms",
+            rows=2,
+            columns=("date", "settle", "oi"),
+            dates="2020-01-01 到 2020-01-02（列 date）",
+            local_only=local_only,
         )
         monkeypatch.setattr(withheld, "WITHHELD", (rule,))
         return f
@@ -271,29 +275,123 @@ class TestWithheld:
         assert any("data/vendor.csv" in c.source for c in cells)
 
     def test_the_committed_notebooks_hold_no_row_of_any_listed_file(self):
-        """Long decimals of every listed file's first rows must not appear anywhere in the notebook of its folder."""
+        """Long decimals of every listed file's first rows must not appear in the notebook of its folder; a file that is
+        not on this machine (git-ignored, G236) is checked by its stored description alone.
+        """
         import csv
         import re
 
         from knowledge.shared.eda import withheld
 
-        seen = 0
         for rule in withheld.WITHHELD:
             rel = rule.pattern.strip("^$").replace("\\", "")
             path = ROOT / rel
+            text = N.target(path.parent.parent).read_text()
+            assert withheld.MARK in text and f"{rule.rows} 行" in text, rel
             if not path.exists():
+                assert rule.local_only, f"{rel} is committed-listed but absent"
                 continue
-            seen += 1
             opener = gzip.open if rel.endswith(".gz") else open
             with opener(path, "rt", newline="") as fh:
                 rows = [r for _, r in zip(range(80), csv.reader(fh))]
             values = {
                 v for r in rows[1:] for v in r if re.fullmatch(r"-?\d+\.\d{5,}", v)
             }
-            text = N.target(path.parent.parent).read_text()
             assert not [v for v in values if v in text], rel
-            assert withheld.MARK in text
-        assert seen == len(withheld.WITHHELD)
+
+    def test_every_stored_description_matches_its_file_where_the_file_is_here(self):
+        from knowledge.shared.eda import withheld
+
+        checked = 0
+        for rule in withheld.WITHHELD:
+            path = ROOT / rule.pattern.strip("^$").replace("\\", "")
+            if path.exists():
+                checked += 1
+                assert W.describe(path) == (
+                    rule.rows,
+                    rule.columns,
+                    rule.dates,
+                ), path.name
+        assert (
+            checked >= len(withheld.WITHHELD) - 6
+        )  # the six git-ignored files may be absent
+
+    def test_the_six_git_ignored_files_are_marked_local_only(self):
+        from knowledge.shared.eda import withheld
+
+        local = sorted(
+            r.pattern.rsplit("/", 1)[-1] for r in withheld.WITHHELD if r.local_only
+        )
+        assert local == sorted(
+            [
+                r"calendars\.csv$",
+                r"cycles\.csv$",
+                r"daily_vol\.csv$",
+                r"event_straddles\.csv$",
+                r"open_interest\.csv$",
+                r"straddles\.csv$",
+            ]
+        )
+
+    def test_with_the_file_absent_the_cell_the_build_and_the_check_do_not_fail(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """A git-ignored file is missing in CI, a fresh clone and the reading clone (G236)."""
+        from knowledge.shared.eda import withheld
+
+        f = self.listed(tmp_path, monkeypatch, local_only=True)
+        (f / "data" / "vendor.csv").unlink()
+        assert any(
+            p.name == "vendor.csv" for p in N._data_files(f)
+        )  # the notebook lists it all the same
+        assert any("data/vendor.csv" in c.source for c in N.build_cells(f))
+        W.show_file(
+            f / "data" / "vendor.csv"
+        )  # a person's run, file absent: the stored summary, no failure
+        out = capsys.readouterr().out
+        assert (
+            "vendor.csv：2 行" in out
+            and "只留在所有者的 Mac 上" in out
+            and "not on this machine" not in out
+        )
+        assert withheld.MARK in out
+        nb = nbf.v4.new_notebook(
+            cells=[nbf.v4.new_code_cell("W.show_file(HERE / 'data/vendor.csv')")]
+        )
+        nb.cells[0].outputs = [nbf.v4.new_output("stream", name="stdout", text=out)]
+        nb.metadata[N.META] = {"source": N.digest(f)}
+        nbf.write(nb, f / "eda.ipynb")
+        assert N.leaks(f) == []
+
+    def test_a_committed_listed_file_that_is_absent_still_says_it_is_not_here(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        f = self.listed(tmp_path, monkeypatch, local_only=False)
+        (f / "data" / "vendor.csv").unlink()
+        W.show_file(f / "data" / "vendor.csv")
+        assert "not on this machine" in capsys.readouterr().out
+
+    def test_the_card_page_lists_an_absent_local_only_file_without_a_link(self):
+        from alpha_research.research_pack.home import page, pipeline
+
+        folder = "knowledge/studies/2026-12-08_eda_idea079_iv_carry"
+        paths = [f"{folder}/eda.md", f"{folder}/data/panels.json"]
+        items = outputs.listing(folder, paths, {})
+        gone = [i for i in items if i.name == "straddles.csv"]
+        assert (
+            len(gone) == 1
+            and gone[0].absent
+            and "只留在所有者的 Mac 上" in gone[0].note
+            and "183 行" in gone[0].note
+        )
+        row = pipeline.Row("IDEA-079", "x", "甲", "unvalidated")
+        view = SimpleNamespace(outputs={"IDEA-079": [(folder, items)]}, reading=None)
+        got = page._outputs_block(row, view, page.Links())
+        assert (
+            "straddles.csv" in got
+            and "/repo/" + folder + "/data/straddles.csv" not in got
+        )
+        assert "只留在所有者的 Mac 上" in got
 
 
 class TestOutputsOnTheHome:

@@ -143,7 +143,12 @@ card's page, block 「数据探索的中间结果」.
   public copy because of the data terms; run on this Mac, the same cell shows the rows. The build sets the withhold for
   its own kernel, and `home check --reports` fails a saved notebook that shows rows of a listed file. A new EDA whose data
   file holds vendor rows adds a line to the list; summary statistics and per-episode results are not listed. The `/repo/`
-  viewer on this Mac still opens the files themselves.
+  viewer on this Mac still opens the files themselves. **Six of them are git-ignored (G236, owner 2026-12-22)** and
+  marked `local_only` in the list: the contract-level CME tables of IDEA-079 to 082. They are absent in CI, a fresh clone,
+  the jobs clone and the reading clone, so each listed file's row count, column names and date range are stored in
+  `withheld_meta.py` (a test compares them with the file where it is here) and neither the build nor the check reads the
+  file. With the file absent the cell prints the stored summary and says in Chinese that it stays on the owner's Mac, and
+  the card page lists it without a link and with the same line.
 - **Make or refresh it:** `python -m knowledge.shared.eda notebook <folder>` (`--all` is the re-runnable backfill of every
   concluded EDA, `--force` remakes a fresh one). `eda run` and `eda fill` make it themselves once `eda.md` is concluded.
   A scaffold notebook of `eda new` is replaced; a notebook someone has worked in never is.

@@ -80,7 +80,15 @@ def _data_files(folder: Path) -> List[Path]:
     for p in sorted(folder.glob("*.json")):
         if p.name not in SOURCES and p.name not in SKIP_FILES:
             out.append(p)
-    return out
+    from knowledge.shared.eda import withheld
+
+    have = {p.relative_to(folder).as_posix() for p in out}
+    for rel in withheld.for_folder(
+        folder.name
+    ):  # a git-ignored file is absent here; the notebook lists it all the same
+        if rel not in have:
+            out.append(folder / rel)
+    return sorted(out, key=lambda p: (p.parent != folder / "data", str(p)))
 
 
 def _is_scaffold(nb) -> bool:

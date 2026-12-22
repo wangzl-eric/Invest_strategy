@@ -49,6 +49,7 @@ class Item:
     path: str
     size: int
     note: str
+    absent: bool = False  # a git-ignored vendor file (G236): not in the repository, so no link, only what it holds
 
     @property
     def name(self) -> str:
@@ -79,9 +80,16 @@ def _note(rel: str) -> str:
 
 def listing(folder: str, paths: Sequence[str], sizes: Mapping[str, int]) -> List[Item]:
     """The folder's committed files, the ones to read first on top (plan, write-up, notebook, results), then the rest."""
+    from knowledge.shared.eda import withheld
+
     mine = [p for p in paths if p.startswith(folder + "/")]
     order = list(KNOWN)
     items = [Item(p, sizes.get(p, 0), _note(p[len(folder) + 1 :])) for p in mine]
+    for rel in withheld.for_folder(folder.rsplit("/", 1)[-1]):
+        rule = withheld.match(f"{folder}/{rel}")
+        if rule and rule.local_only and f"{folder}/{rel}" not in mine:
+            note = f"只留在所有者的 Mac 上，因为数据条款（{rule.vendor}）：{rule.rows} 行，{rule.dates.split('（')[0]}"
+            items.append(Item(f"{folder}/{rel}", 0, note, absent=True))
     items.sort(
         key=lambda i: (order.index(i.name) if i.name in order else len(order), i.path)
     )
