@@ -4,7 +4,8 @@
 new screen, no verdict changes. All of this data had been seen before, so every finding is a lead to test, not a result.
 Plan (committed before any number): [exploration_plan.md](exploration_plan.md). Script: `thinning_premia.py`; page builder
 `build_page.py`; page checker `check_page.py`; notebook `eda.ipynb`, with windows to
-change (built from `explore_cells.py` by `python -m knowledge.shared.eda notebook <this folder>`).
+change (built from `explore_cells.py` by `python -m knowledge.shared.eda notebook <this folder>`); the line
+derived from the VIX is drawn only when someone runs the cell, Cboe's terms).
 
 **Page (on the owner's computer only):** `2026-12-22_哪些溢价在变薄_数据探索.html`, in this folder's git-ignored `data/` and in
 `~/PA Investment/研究报告/`. It quotes the books that read CME futures curves (IDEA-053, 050, 079, 080, 082); their numbers are

@@ -28,10 +28,13 @@ sys.path.insert(0, str(ROOT))
 # 改完这一格，从这里往下重跑。
 
 # %%
+import os
+
 import numpy as np
 import pandas as pd
 
 from knowledge.shared.eda import explore_nb as nb
+from knowledge.shared.eda import withheld
 
 sys.path.insert(0, str(HERE))
 import thinning_premia as T  # 和页面是同一份计算
@@ -196,19 +199,22 @@ nb.table(
 #
 # 价格是每月第一个交易日的 VIX，减去之后 21 个交易日标普的实际波动。正的，就是卖保险的人那个月多收了钱。
 #
-# **怎么看**：第一张图有没有一路往下走；第二张图是有多少人在做。一个溢价被抢薄，应该是第二张往上、第一张往下。
+# **怎么看**：第一张图（运行后才有）有没有一路往下走；第二张图是有多少人在做。一个溢价被抢薄，应该是第二张往上、第一张往下。
 
 # %%
 gap = T.vol_gap()
 g12 = gap.rolling(12).mean().dropna()
 g12.index = g12.index.to_timestamp()
-nb.lines(
-    g12.to_frame("vol_gap"),
-    "VIX 减之后 21 个交易日的实际波动，过去 12 个月平均",
-    "波动点",
-    height=320,
-    digits=1,
-)
+if os.environ.get(withheld.PUBLIC_BUILD) == "1":  # the copy in the public repository
+    print(f"{withheld.MARK}VIX 派生的曲线不放进公开仓库（Cboe 的条款）。运行这一格就能看到。")
+else:
+    nb.lines(
+        g12.to_frame("vol_gap"),
+        "VIX 减之后 21 个交易日的实际波动，过去 12 个月平均",
+        "波动点",
+        height=320,
+        digits=1,
+    )
 vx = T.cftc("financial", "1170E1", {"lev_short": "lev_money_positions_short_all"})
 nb.lines(
     (vx[["oi"]] / 1000).set_axis(["VIX 期货未平仓量"], axis=1),
