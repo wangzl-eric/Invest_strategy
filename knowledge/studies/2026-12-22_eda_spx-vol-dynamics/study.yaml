@@ -1,0 +1,55 @@
+id: 2026-12-22_eda_spx-vol-dynamics
+date: 2026-12-22
+title: "Exploration (G251): how implied and realized volatility of the S&P 500 move together"
+question: "What are the dynamics of SPX option implied volatility and realized volatility: the gap between them, which moves first, the term structure, the skew, and when the seller of insurance loses?"
+status: active
+data_cutoff: 2025-09-30
+inputs:
+  - name: "E-mini S&P option implied volatility by constant maturity (implied columns only)"
+    dataset: features/options/iv_cm/cme_es/1d
+    series: all
+    read_from: 2010-06-07
+    frequency: daily
+    check: unverified
+    note: "derived from databento/options_chain/cme_es/1d (signed off); the feature table has a sanity check (WP-1.2) and no sign-off of its own; its rv_21 column has the G111 error (IV-KI-1) and is not used"
+  - name: "E-mini S&P futures, held contract, ratio-adjusted: realized volatility"
+    dataset: databento/futures_chain/cme/1d
+    series: [ES]
+    read_from: 2010-06-07
+    frequency: daily
+    check: signed-off
+  - name: "SPY daily total return, for the long view"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY]
+    read_from: 1993-01-29
+    frequency: daily
+    check: signed-off
+  - name: "VIX close, for the long view"
+    dataset: fred/macro/global/native
+    series: [VIXCLS]
+    read_from: 1993-01-01
+    frequency: daily
+    check: signed-off
+  - name: "Baa minus 10-year and the 10-year Treasury yield, for the business-cycle panel"
+    dataset: fred/macro/global/native
+    series: [BAA10Y, DGS10]
+    read_from: 1993-01-01
+    frequency: daily
+    check: signed-off
+  - name: "Consumer price index, for the inflation split"
+    dataset: fred/macro/global/native
+    series: [CPIAUCSL]
+    read_from: 1992-01-01
+    frequency: monthly
+    check: signed-off
+  - name: "Treasury option implied and ZB realized volatility, the saved daily file of IDEA-080"
+    dataset: databento/options_chain/cme_ozb/1d
+    series: all
+    read_from: 2010-07-01
+    frequency: daily
+    check: signed-off
+    note: "read through knowledge/studies/2026-12-08_eda_treasury_vrp/data/daily_vol.csv (git-ignored); signed off WARN 2026-12-08"
+report: README.md
+ideas: []
+verdict: ""
+next_step: "read by the research lead 2026-12-22 (the page is on the owner's Mac only); no card yet: hypothesis H1 (the premium sits in the puts) waits until the credit, Treasury and cross-market explorations are read side by side"
