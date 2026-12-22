@@ -68,7 +68,7 @@ def chart(num, title, fig, how, means, height=300) -> str:
     body = fig.to_html(
         full_html=False,
         include_plotlyjs=False,
-        config={"displaylogo": False, "responsive": True},
+        config={"displayModeBar": False, "responsive": True},
     )
     return (
         f"<p class='cap'>图 {num}　{title}</p>{body}<p class='how'><b>怎么看：</b>{how}</p>"
@@ -377,8 +377,8 @@ def section_086() -> str:
             4,
             "每次下跌分两段看",
             f4,
-            "绿柱是从高点跌到低点这段减仓版比对照多赚多少，红柱是见底之后到股票仓位回到平时水平这段。按下跌的起始月排列。",
-            f"跌的时候大多帮上忙，但价格趋势要等反弹走出来才肯加回股票，那时指数已经收复了一大截，绿的被红的还回去。"
+            "绿柱是从高点跌到低点这段减仓版比对照多赚多少，棕柱是见底之后到股票仓位回到平时水平这段。按下跌的起始月排列。",
+            f"跌的时候大多帮上忙，但价格趋势要等反弹走出来才肯加回股票，那时指数已经收复了一大截，下跌时省下的又还了回去。"
             f"下跌段合计 {N('gate/down_total', '+.1f')}，回场段 {N('gate/back_total', '+.1f')}，其余时间 {N('gate/rest_total', '+.1f')}。",
         )
         + table(
@@ -509,6 +509,18 @@ def section_others() -> str:
             "保持关闭；卡上已记它只作为状态变量。",
         ),
     ]
+    drain = "reserve_drain_idea016"
+    lead = M.series(drain)["adv"]
+    same = lead.groupby(lead.index.year).sum().abs()
+    need(
+        list(same.index[same < 0.02]) == [2009, 2010, 2021],
+        "016 equals its comparison in 2009, 2010 and 2021 only",
+    )
+    means = {
+        "cond_sbcorr_gate_6040_bond_leg": "很多年份几乎和对照一样，合起来略差。",
+        drain: "柱子多数在零下面，没有一段能说明它值得单独持有。2009、2010、2021 年没有柱子不是缺数据："
+        "那三年信号一直做多同一批 ETF，账和对照一样。",
+    }
     for run, title, num, seen, say in cards:
         g250 = J["runs"][run]["g250"]
         out.append(
@@ -529,9 +541,7 @@ def section_others() -> str:
                 title.split("　")[0] + " 逐年领先对照",
                 year_bars([(run, "当年领先", BLUE)]),
                 "每根柱子一年，零以上是当年比同波动的朴素对照好。",
-                "柱子多数在零下面，没有一段能说明它值得单独持有。"
-                if run != "cond_sbcorr_gate_6040_bond_leg"
-                else "很多年份几乎和对照一样，合起来略差。",
+                means.get(run, "柱子多数在零下面，没有一段能说明它值得单独持有。"),
                 240,
             )
         )
