@@ -32,3 +32,8 @@ theme_pool:
   countries: [FXI, EWT, EWY, EWZ, EWW, EWC, EWU, EWG, EWQ, EWL, EWA, EWH, EZA, EWS, EWI, EWP, ILF, AAXJ, VNM, KSA, EIDO]
   bonds: [EMLC, MBB, MUB, FLOT, BKLN, CWB, PFF, AGG]
   commodities: [PPLT, PALL]
+
+# 2026-12-21 (G225/G226, the lead's first batch from the idea harvest G222): the credit sleeve's
+# rating and maturity ladder — fallen angels (ANGL, FALN), BB-only (HYBB), short high yield (SHYG),
+# short investment grade (VCSH, IGSB). Free yfinance; read for research only after the owner's sign-off.
+credit_ladder: [ANGL, FALN, HYBB, SHYG, VCSH, IGSB]

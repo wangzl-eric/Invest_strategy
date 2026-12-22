@@ -1,0 +1,29 @@
+{
+ "P7-1": {
+  "recorded_t": 2.4299884593112373,
+  "tool_lag": 21,
+  "right_lag_months": 1,
+  "right_slope": 0.00178962379802913,
+  "right_t": 1.6876624597469496,
+  "right_p_one_sided": 0.04573802097370193,
+  "right_n": 116
+ },
+ "P7-2": {
+  "recorded_t": 2.025089634146274,
+  "tool_lag": 21,
+  "right_lag_months": 1,
+  "right_slope": 0.0015177063595922745,
+  "right_t": 1.81261012586133,
+  "right_p_one_sided": 0.03494598746732321,
+  "right_n": 116
+ },
+ "P7-3": {
+  "recorded_t": 2.5870240933171305,
+  "tool_lag": 21,
+  "right_lag_months": 1,
+  "right_slope": 0.0013282609569537323,
+  "right_t": 1.1049249055243688,
+  "right_p_one_sided": 0.13459606480080916,
+  "right_n": 66
+ }
+}
