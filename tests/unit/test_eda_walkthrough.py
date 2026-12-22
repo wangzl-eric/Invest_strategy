@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import nbformat as nbf
+import numpy as np
 import pytest
 
 from alpha_research.research_pack.home import outputs, readclone, server
@@ -63,7 +64,7 @@ class TestNotebook:
     def test_the_notebook_is_read_only(self, tmp_path):
         cells = N.build_cells(eda_folder(tmp_path))
         code = "\n".join(c.source for c in cells if c.cell_type == "code")
-        live = code.split("# To re-run")[0]
+        live = code.split("# To make the numbers again")[0]
         for word in (
             "run_look",
             "run_looks",
@@ -109,6 +110,83 @@ class TestNotebook:
         }
         assert "counted" in code  # the commented re-run says looks are counted
 
+    def test_every_saved_file_is_shown_whatever_folder_it_sits_in(self, tmp_path):
+        """G254: only ``data/`` and top-level JSON were read, and fifteen notebooks left out all of ``results/``."""
+        f = eda_folder(tmp_path)
+        for rel in (
+            "results/book.csv",
+            "results/p7_looks.json",  # not the top-level file of that name
+            "real_curve/costs.csv",
+            "monthly.csv",
+            "sandbox_log.jsonl",
+            "deliverable/run.json",
+            "x_assets/fig.json",
+        ):
+            (f / rel).parent.mkdir(exist_ok=True)
+            (f / rel).write_text("a,b\n1,2\n" if rel.endswith(".csv") else '{"a": 1}\n')
+        text = "\n".join(c.source for c in N.build_cells(f))
+        for rel in (
+            "results/book.csv",
+            "results/p7_looks.json",
+            "real_curve/costs.csv",
+            "monthly.csv",
+            "data/panels.json",
+        ):
+            assert f"W.show_file(HERE / '{rel}')" in text, rel
+        assert "deliverable/run.json" not in text and "x_assets" not in text
+        shown = [line for line in text.splitlines() if line.startswith("W.show_file")]
+        assert shown[-1] == "W.show_file(HERE / 'sandbox_log.jsonl')"
+
+    def test_files_beyond_the_limit_are_named_not_dropped(self, tmp_path):
+        f = eda_folder(tmp_path)
+        for i in range(N.MAX_FILES + 3):
+            (f / "data" / f"z{i:02d}.json").write_text('{"a": 1}')
+        text = "\n".join(c.source for c in N.build_cells(f))
+        assert "more saved files" in text
+        assert all(f"z{i:02d}.json" in text for i in range(N.MAX_FILES + 3))
+
+    def test_the_rerun_cell_names_only_scripts_that_are_in_the_folder(self, tmp_path):
+        f = eda_folder(tmp_path)
+        (f / "checks.py").write_text('"""The checks."""\n')
+        (f / "r0.py").write_text('"""Rebuild the book. More.\n\nDetails."""\n')
+        cells = N.build_cells(f)
+        code = cells[-1].source
+        assert "run_panels.py" not in code and f"studies/{f.name}/r0.py" in code
+        assert f"knowledge.shared.eda run knowledge/studies/{f.name}" in code
+        assert "- `r0.py`: Rebuild the book. More." in cells[-2].source
+        assert not [x for x in code.splitlines() if x and not x.startswith("#")]
+
+    def test_a_notebook_is_stale_when_a_file_it_shows_has_changed(self, tmp_path):
+        f = eda_folder(tmp_path)
+        assert N.build(f, run=False)[0] == "written"
+        assert N.build(f, run=False)[0] == "fresh"
+        (f / "data" / "panels.json").write_text(json.dumps({"P1": {"x": 9.0}}))
+        assert N.changed(f) == ["data/panels.json"]
+        assert N.state(f) == "fresh"  # what the pre-check of a trial reads: unchanged
+        assert "older version of 1 saved file" in N.problems(tmp_path, [f])[0]
+        assert N.build(f, run=False)[0] == "written" and N.changed(f) == []
+        # a file that is not on this machine is no reason to remake the notebook; a new one is
+        (f / "data" / "rows.csv.gz").unlink()
+        assert N.build(f, run=False)[0] == "fresh"
+        (f / "extra.json").write_text('{"a": 1}')
+        assert N.build(f, run=False)[0] == "written"
+
+    def test_the_check_names_a_notebook_that_leaves_out_a_committed_file(
+        self, tmp_path
+    ):
+        root = tmp_path / "repo"
+        f = eda_folder(root / "knowledge" / "studies")
+        N.build(f, run=False)
+        (f / "results").mkdir()
+        (f / "results" / "book.json").write_text('{"a": 1}')
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        assert N.problems(root, [f]) == []  # not in git yet: a file someone is writing
+        git("add", ".", cwd=root)
+        bad = N.problems(root, [f])
+        assert len(bad) == 1 and "results/book.json" in bad[0] and "--force" in bad[0]
+        N.build(f, run=False, force=True)
+        assert N.problems(root, [f]) == []
+
     def test_it_runs_and_opens_with_outputs(self):
         nb = nbf.v4.new_notebook(cells=N.build_cells(REAL))
         assert N.execute(nb, REAL) is None
@@ -134,6 +212,98 @@ class TestNotebook:
         )
         assert set(got) == {"f", "f / b"} or "f / b" in got
         assert list(got["f / b"].columns) == ["d", "v"]
+
+    def test_no_value_of_a_nested_file_is_left_out(self):
+        deep = {
+            "a": {"b": {"c": {"d": {"e": {"f": 41}, "g": [42, [43]]}}}},
+            "h": [[44]],
+        }
+        mixed = {"rows": [{"x": 45}, 46], "s": 47}
+        text = " ".join(
+            str(v)
+            for obj in (deep, mixed)
+            for _, df in W.frames(obj, "t")
+            for row in df.values.tolist()
+            for v in row
+        )
+        assert all(str(n) in text for n in range(41, 48))
+
+    def test_a_file_with_too_many_tables_says_so(self, tmp_path, capsys):
+        many = {f"k{i}": {"a": 1, "b": {"c": 2}} for i in range(W.MAX_FRAMES)}
+        (tmp_path / "big.json").write_text(json.dumps(many))
+        W.show_file(tmp_path / "big.json")
+        assert (
+            f"{W.MAX_FRAMES} of the {2 * W.MAX_FRAMES} tables"
+            in capsys.readouterr().out
+        )
+
+    def charts(self, monkeypatch):
+        import plotly.graph_objects as go
+
+        drawn = []
+        monkeypatch.setattr(go.Figure, "show", lambda fig: drawn.append(fig))
+        monkeypatch.setattr(W, "_drawn", {"line": 0, "bar": 0})
+        return drawn
+
+    def test_a_csv_of_daily_returns_is_drawn_as_a_running_sum(
+        self, tmp_path, monkeypatch
+    ):
+        """pandas 3 reads CSV text as its own type, not ``object``: no CSV table got a chart before G254."""
+        drawn = self.charts(monkeypatch)
+        days = [
+            f"20{10 + i // 336}-{i // 28 % 12 + 1:02d}-{i % 28 + 1:02d}"
+            for i in range(1300)
+        ]
+        rets = np.random.default_rng(0).choice([-0.01, 0.01], len(days)).tolist()
+        (tmp_path / "r.csv").write_text(
+            ",ret,held\n" + "\n".join(f"{d},{r},1" for d, r in zip(days, rets)) + "\n"
+        )
+        W.show_file(tmp_path / "r.csv")
+        assert len(drawn) == 1 and [t.name for t in drawn[0].data] == ["ret"]
+        assert len(drawn[0].data[0].x) == W.MAX_POINTS
+        assert drawn[0].data[0].y[-1] == pytest.approx(sum(rets), abs=1e-4)
+        title = drawn[0].layout.title.text
+        assert "逐日相加" in title and "2 列里的 1 列" in title
+
+    def test_no_curve_through_a_table_with_several_rows_a_day_or_through_a_log(
+        self, tmp_path, monkeypatch
+    ):
+        drawn = self.charts(monkeypatch)
+        rows = [f"2020-01-{d:02d},{t},{d}" for d in range(1, 20) for t in ("A", "B")]
+        (tmp_path / "long.csv").write_text("date,ticker,value\n" + "\n".join(rows))
+        W.show_file(tmp_path / "long.csv")
+        (tmp_path / "sandbox_log.jsonl").write_text(
+            "\n".join(
+                json.dumps({"time": f"2020-01-{d:02d}", "n": d}) for d in range(1, 20)
+            )
+        )
+        W.show_file(tmp_path / "sandbox_log.jsonl")
+        assert drawn == []
+
+    def test_a_chart_is_saved_as_data_and_the_home_page_draws_it(self, tmp_path):
+        """JupyterLab runs no script of a notebook made elsewhere: a chart saved as a script stays blank there (G254)."""
+        f = eda_folder(tmp_path)
+        nb = nbf.v4.new_notebook(
+            cells=[
+                nbf.v4.new_code_cell(
+                    N.SETUP.replace(
+                        "pathlib.Path.cwd()", f"pathlib.Path({str(ROOT)!r})", 1
+                    )
+                ),
+                nbf.v4.new_code_cell(
+                    "import pandas as pd\n"
+                    "for t in ('one', 'two'):\n"
+                    "    W.chart(pd.DataFrame({'v': [1.0, 2.0, 3.0]}, index=list('abc')), t)"
+                ),
+            ]
+        )
+        assert N.execute(nb, f) is None
+        outs = [o for o in nb.cells[1].outputs if o.output_type == "display_data"]
+        assert len(outs) == 2 and all(list(o.data) == [outputs.PLOTLY] for o in outs)
+        body = outputs.serve(
+            "knowledge/studies/s/eda.ipynb", nbf.writes(nb).encode(), False
+        )[1].decode()
+        assert body.count("Plotly.newPlot(") == 2 and body.count("cdn.plot.ly") == 1
 
     def test_state_missing_fresh_stale_and_a_scaffold_is_replaced_but_an_owners_notebook_is_not(
         self, tmp_path
@@ -220,6 +390,48 @@ class TestWithheld:
         assert not withheld.match(
             withheld.repo_relative(str(f / "data" / "panels.json"))
         )
+
+    def test_a_table_outside_data_follows_the_studys_own_inputs(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """G254: ``results/`` is shown now, and no one had read its tables one by one for the list."""
+        from knowledge.shared.eda import withheld
+
+        f = eda_folder(tmp_path / "knowledge" / "studies", "2026-12-20_eda_v")
+        (f / "results").mkdir()
+        table = "date,ret\n2020-01-01,0.123456\n2020-01-02,0.234567\n"
+        for rel in ("results/daily.csv", "monthly.csv", "data/read.csv"):
+            (f / rel).write_text(table)
+        (f / "results" / "rest.json").write_text('{"sharpe": 0.5}')
+        (f / "sandbox_log.jsonl").write_text('{"time": "2020-01-01", "read": "x"}\n')
+
+        def rules():
+            files = ("results/daily.csv", "monthly.csv", "data/read.csv")
+            files += ("results/rest.json", "sandbox_log.jsonl")
+            return [r for r in files if withheld.rule_for(f / r)]
+
+        (f / "study.yaml").write_text("inputs:\n- dataset: yfinance/bars/etf_us/1d\n")
+        assert rules() == []
+        for vendor in (
+            "databento/futures_chain/cme/1d",
+            "cboe/vix/1d",
+            "features/options/iv_cm_v2/cme_es/1d",
+        ):
+            (f / "study.yaml").write_text(f"inputs:\n- dataset: {vendor}\n")
+            assert rules() == ["results/daily.csv", "monthly.csv"], vendor
+        monkeypatch.setenv(withheld.PUBLIC_BUILD, "1")
+        W.show_file(f / "results" / "daily.csv")
+        out = capsys.readouterr().out
+        assert "daily.csv：2 行" in out and "0.123456" not in out
+        nb = nbf.v4.new_notebook(
+            cells=[nbf.v4.new_code_cell("W.show_file(HERE / 'results/daily.csv')")]
+        )
+        nb.cells[0].outputs = [
+            nbf.v4.new_output("display_data", data={"text/html": "<table>0.123456"})
+        ]
+        nb.metadata[N.META] = {"source": N.digest(f)}
+        nbf.write(nb, f / "eda.ipynb")
+        assert N.leaks(f) == ["results/daily.csv"]
 
     def test_the_public_build_saves_a_summary_and_a_person_running_it_sees_the_rows(
         self, tmp_path, monkeypatch, capsys
@@ -529,15 +741,21 @@ class TestBlock:
             == ""
         )
 
-    def test_a_reading_clone_with_the_owners_changes_is_said_in_red_with_the_file_names(
+    def test_the_owners_own_versions_of_this_cards_files_are_linked_and_a_failed_update_is_red(
         self,
     ):
         from alpha_research.research_pack.home import page, pipeline
 
         row = pipeline.Row("IDEA-1", "x", "甲", "unvalidated")
-        st = readclone.Status("dirty", ["knowledge/studies/s/eda.ipynb"], "kept")
+        mine = "knowledge/studies/s/eda_我的改动_2026-12-22_103241.ipynb"
+        other = "knowledge/studies/other/eda_我的改动_2026-12-22_103241.ipynb"
+        st = readclone.Status("updated", [mine, other])
         got = page._outputs_block(row, self.view(st), page.Links())
-        assert "阅读副本没有更新" in got and "color:#b00020" in got and "eda.ipynb" in got
+        assert "没有丢" in got and got.count("2026-12-22_103241.ipynb</a>") == 1
+        assert "studies/other" not in got and "#b00020" not in got
+        st = readclone.Status("error", detail="fetch: no network")
+        got = page._outputs_block(row, self.view(st), page.Links())
+        assert "可能不是最新版" in got and "#b00020" in got and "no network" in got
 
 
 def git(*args, cwd):
@@ -573,10 +791,18 @@ class TestReadingClone:
         )
         return work, clone
 
-    def push(self, work, text):
-        (work / "nb.ipynb").write_text(text)
+    def push(self, work, text, name="nb.ipynb"):
+        (work / name).parent.mkdir(exist_ok=True)
+        (work / name).write_text(text)
+        git("add", ".", cwd=work)
         git("commit", "-qam", "next", cwd=work)
         git("push", "-q", "origin", "HEAD:main", cwd=work)
+
+    def notebook(self, source="1 + 1", output="2", **metadata):
+        nb = nbf.v4.new_notebook(cells=[nbf.v4.new_code_cell(source, id="a")])
+        nb.cells[0].outputs = [nbf.v4.new_output("stream", name="stdout", text=output)]
+        nb.metadata.update(metadata)
+        return nbf.writes(nb)
 
     def test_a_clean_clone_follows_main(self, tmp_path):
         work, clone = self.make(tmp_path)
@@ -585,15 +811,75 @@ class TestReadingClone:
         assert readclone.sync(clone).state == "updated"
         assert (clone / "nb.ipynb").read_text() == '{"a": 1}'
 
-    def test_a_clone_the_owner_changed_is_skipped_and_left_exactly_as_it_was(
+    def test_a_change_main_does_not_touch_stays_and_the_clone_still_follows(
         self, tmp_path
     ):
         work, clone = self.make(tmp_path)
         (clone / "nb.ipynb").write_text("my own edit")
+        self.push(work, "new", "other.md")
+        st = readclone.sync(clone)
+        assert (st.state, st.mine) == ("updated", [])
+        assert (clone / "nb.ipynb").read_text() == "my own edit"
+        assert (clone / "other.md").read_text() == "new"
+
+    def test_a_file_both_changed_follows_main_and_the_owners_version_is_kept_beside_it(
+        self, tmp_path
+    ):
+        work, clone = self.make(tmp_path)
+        name = "研究 一/笔记.ipynb"  # git quotes such a name unless it is asked not to
+        self.push(work, self.notebook(), name)
+        assert readclone.sync(clone).state == "updated"
+        own = self.notebook("1 + 2", "3")
+        (clone / name).write_text(own)
+        self.push(work, self.notebook("1 + 1", "two"), name)
+        st = readclone.sync(clone)
+        assert st.state == "updated" and len(st.mine) == 1
+        assert st.mine[0].startswith("研究 一/笔记_我的改动_20")
+        assert (clone / st.mine[0]).read_text() == own
+        assert (clone / name).read_text() == self.notebook("1 + 1", "two")
+        assert readclone.sync(clone).mine == st.mine  # still named on the next round
+
+    def test_a_notebook_that_was_only_opened_needs_no_copy(self, tmp_path):
+        """JupyterLab writes its own metadata into a notebook it opens: that alone stopped every update (G254)."""
+        work, clone = self.make(tmp_path)
+        self.push(work, self.notebook())
+        readclone.sync(clone)
+        (clone / "nb.ipynb").write_text(
+            self.notebook(kernelspec={"name": "python3", "display_name": "Python 3"})
+        )
+        self.push(work, self.notebook("1 + 1", "two"))
+        st = readclone.sync(clone)
+        assert (st.state, st.mine) == ("updated", [])
+        assert (clone / "nb.ipynb").read_text() == self.notebook("1 + 1", "two")
+
+    def test_a_new_file_of_the_owners_with_a_name_main_now_uses_is_kept(self, tmp_path):
+        work, clone = self.make(tmp_path)
+        (clone / "try.py").write_text("mine")
+        self.push(work, "theirs", "try.py")
+        st = readclone.sync(clone)
+        assert st.state == "updated" and (clone / "try.py").read_text() == "theirs"
+        assert (clone / st.mine[0]).read_text() == "mine"
+
+    def test_a_commit_of_the_owners_in_the_clone_is_never_touched(self, tmp_path):
+        work, clone = self.make(tmp_path)
+        (clone / "nb.ipynb").write_text("committed by hand")
+        git("commit", "-qam", "mine", cwd=clone)
+        (clone / "nb.ipynb").write_text("and a later edit")
         self.push(work, '{"a": 1}')
         st = readclone.sync(clone)
-        assert st.state == "dirty" and st.dirty == ["nb.ipynb"]
-        assert (clone / "nb.ipynb").read_text() == "my own edit"
+        assert st.state == "error" and "commits of its own" in st.detail
+        assert (clone / "nb.ipynb").read_text() == "and a later edit"
+
+    def test_two_updates_at_once_wait_for_each_other(self, tmp_path):
+        from concurrent.futures import ThreadPoolExecutor
+
+        work, clone = self.make(tmp_path)
+        (clone / "nb.ipynb").write_text("mine")
+        self.push(work, '{"a": 1}')
+        with ThreadPoolExecutor(4) as pool:
+            got = list(pool.map(readclone.sync, [clone] * 4))
+        assert sorted(g.state for g in got) == ["current"] * 3 + ["updated"]
+        assert len(readclone.sync(clone).mine) == 1
 
     def test_no_clone_is_a_state_not_a_crash_and_nothing_else_is_touched(
         self, tmp_path
