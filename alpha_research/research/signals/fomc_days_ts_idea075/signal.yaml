@@ -1,0 +1,112 @@
+# 2026-12-22: created by Claude (researcher rf-team-g160-bond-state, lead plan G261) — pre-registered quick
+# screen of IDEA-075 narrowed to scheduled FOMC decision days. Written before any new read of returns: the
+# only return data this idea has seen are the EDA's three counted P7 looks (signal ledger rows 35-37,
+# training data to 2021-12-31, G67) and the power read on simulated returns (G83). No recorded run yet: it
+# needs a clear pre-check, the owner's word that `fill: same_close` may be used, and the lead's go.
+#
+# One construct, fixed here, not searched: long at the close of the session before a scheduled FOMC
+# decision, out at the close of the decision day. Eight scheduled meetings a year; unscheduled actions are
+# not in the score (nobody knew them ahead).
+#
+# Why a new spec. The looks measured the decision day close to close. The screen's default label runs from
+# the next open to the open after it: for this score, open of the decision day to the next open. That misses
+# the night before and adds the night after, which is another trade than the one looked at. `fill:
+# same_close` (G261) measures and trades the looked-at one. Under it the signal function, the baselines, the
+# no-trade band and the volatility regimes see market data to the session before only. The schedule is public
+# long before, so an order for the closing auction needs nothing from that day (DX174 allows it).
+#
+# Flag: `macro_announcement_window` with `during_session: [FOMC]` puts the 1 on the session before the
+# decision day, which is the session whose close the trade is opened at. `before_open: []` (that flag is built
+# for the next-open label and `same_close` refuses it). `month_end_last` / `month_end_first` 0: every
+# scheduled meeting stays in. 34.6% of FOMC sessions fall in the month-end window (last 3, first 2), too many
+# to drop, so the split is written down below instead of used as a filter.
+#
+# Universe: SPY, IWM, EFA, EEM, EWJ, the five broad equity funds of our recorded equity books. The claim is
+# about the stock market as a whole: sector, style and commodity funds would add cost and no new dates.
+# Costs, band and gates are screen rule set 3, unchanged (measured cost per fund with the 2 bp floor; no
+# cheaper auction cost). Note on the book: the set's no-trade band (0.25 of an equal slot) enters a window at
+# 0.75 of the target and leaves it at 0.25, so the screen's book keeps about a quarter long between meetings;
+# the gate IC is on the score itself and the spanning regression takes out what an always-long book earns.
+#
+# Point in time: the macro_calendar input (lake official/events/us_macro/native, owner sign-off WARN
+# 2026-11-03) dates every scheduled release five weekdays before it; which days are sessions comes from the
+# NYSE's schedule as published ahead (forward_calendar nyse_scheduled).
+#
+# Reading, written down before the run (lead plan G261 section 5):
+#   1. Gate set 3 alone decides PASS or FAIL.
+#   2. Shown from the saved run whatever the verdict: 2000-2007, 2008-2014, 2015-2021, 2022 to 2025-09;
+#      month-end sessions and the rest, beside ordinary month-end sessions; SPY alone.
+#   3. On to the adversarial review only if it passes, the mean after costs since 2015 is above zero, and
+#      the part outside the month-end window is positive.
+#   4. A fail with a mean since 2015 at or below zero closes the card as faded. A fail with a positive one
+#      gets a failure review.
+#   5. No second version (other days, hours, funds, kinds of release) without a new decision on the card.
+# The story is wrong if FOMC days earn no more than other days at the same place in the month, or if the
+# premium exists only before 2015.
+#
+# n_trials = 18: every variant of this idea considered, run or not. The 17 counted by the set-3 spec
+# (../macro_announcement_ts_idea075_set3: 12 universe x kinds x control specs, the three P7 looks, the held
+# first spec, the set-2 spec) plus this one, which is none of them (another universe and another fill). The
+# family's ledger (flow_positioning) has 15 rows on 2026-12-22, so ledger rows plus this spec would be 16;
+# the larger number is declared.
+schema_version: 1
+signal_id: fomc_days_ts_idea075
+family: flow_positioning
+idea_ids:
+- IDEA-075
+evidence_tier: novel
+kind: direction
+scope: time_series
+primary_horizon: 1
+rebalance_days: 1
+signal_fn: macro_announcement_window
+inputs:
+- kind: etf_bars
+  ids: [SPY, IWM, EFA, EEM, EWJ]
+- kind: fred
+  ids: [DTB3]
+- kind: macro_calendar
+  ids: [FOMC]
+target_universe: [SPY, IWM, EFA, EEM, EWJ]
+params:
+  before_open: []
+  during_session: [FOMC]
+  forward_calendar: nyse_scheduled
+  month_end_last: 0
+  month_end_first: 0
+gate_rules: 3
+universe_rules: 2
+fill: same_close
+n_trials: 18
+start: '2000-01-01'
+description: >-
+  Scheduled FOMC decision days, broad equity funds: long at the close of the session before the decision,
+  out at the close of the decision day. One construct, fixed before the run; the reading of the result is
+  written in this file's header.
+thesis:
+  rationale: >-
+    A scheduled FOMC decision moves the discount rate of every stock at once, at a time everybody knows.
+    Holders who cut stock exposure or buy protection before it pay whoever keeps the market-wide news risk
+    through the day. In our data the VIX falls over FOMC sessions on average, so protection was bid before
+    them and released after.
+  earns:
+    source: risk_premium
+    detail: >-
+      Compensation for carrying market-wide news risk on a scheduled decision day. The date is public, but
+      nobody collects the premium without carrying the risk.
+  fails_when:
+  - when: >-
+      The effect has been published since 2011 to 2015 and was weaker after 2015 (Kurov, Wolfe and Gilbert
+      2021), so holders may now sit through the decision
+    proxy: post_2021
+  - when: At the zero lower bound decisions carry less news
+    proxy: zero_rates
+  - when: In high volatility the news of the day swamps a premium of a few tenths of a daily standard deviation
+    proxy: high_vol
+  - when: In equity bear markets the news resolves more often against the holder, so the premium is a loss
+    proxy: equity_bear
+  - when: A decision more hawkish than priced turns the day against the holder
+    unmeasured: >-
+      the size of the surprise needs fed funds futures around the statement, which this spec does not read
+author: claude
+created: '2026-12-22'
