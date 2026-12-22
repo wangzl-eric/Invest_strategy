@@ -19,7 +19,10 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 DATA = HERE / "data"
-LAKE = Path(os.environ.get("DATA_LAKE_ROOT", REPO / "data_lake"))
+from core.paths import shared_root  # noqa: E402
+
+SHARED = Path(shared_root())  # the folder that holds data/ and data_lake/
+LAKE = Path(os.environ.get("DATA_LAKE_ROOT", SHARED / "data_lake"))
 END = "2025-09-30"  # descriptive data stop
 RECENT = ("2017-01", "2025-09")  # window (d)
 CRISES = [
@@ -411,14 +414,7 @@ def corr_panel(fac: pd.DataFrame, gap: pd.Series) -> dict:
 
 # ---------------------------------------------------------------- panel 5: our recorded books after costs
 
-RUNS = (
-    Path(
-        os.environ.get(
-            "SHARED_ROOT", os.environ.get("DATA_LAKE_ROOT", str(REPO / "data_lake"))
-        ).replace("/data_lake", "")
-    )
-    / "data/signal_runs"
-)
+RUNS = SHARED / "data/signal_runs"
 BOOKS = {  # saved screen runs (nothing re-run): signal folder -> card
     "auction_cycle_ts_idea074_rs3": "IDEA-074 auction cycle",
     "duration_carry_ts_idea049": "IDEA-049 duration carry (time series)",
@@ -582,6 +578,16 @@ def combine(p1: dict, p3: dict, p4: dict, p5: dict, sm: dict) -> dict:
         k: {r["window"]: r["net"].get("sharpe") for r in v["rows"]}
         for k, v in p5.items()
     }
+    early, late = "up to 2009-12", "2017-01 to 2025-09"
+    both = [
+        k
+        for k, h in halves.items()
+        if h[early] is not None
+        and h[late] is not None
+        and h[early] == h[early]
+        and h[late] == h[late]
+    ]
+    low = [k for k in both if halves[k][late] < halves[k][early]]
     fell = [
         k
         for k, h in halves.items()
@@ -590,6 +596,8 @@ def combine(p1: dict, p3: dict, p4: dict, p5: dict, sm: dict) -> dict:
     out["books_summary"] = dict(
         n_books=len(p5),
         n_fell=len(fell),
+        n_late_below_early=len(low),
+        n_with_both=len(both),
         fell=fell,
         auction_first=halves["auction_cycle_ts_idea074_rs3"][
             "first half of the record"

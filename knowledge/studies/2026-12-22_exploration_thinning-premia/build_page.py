@@ -87,13 +87,18 @@ def table(num, title, head, rows, how, means) -> str:
     )
 
 
-def chart(num, title, fig, how, means, height) -> str:
+def chart(num, title, fig, how, means, height, legend_bottom=False) -> str:
     fig.update_layout(
         template="plotly_white",
         font=dict(family="PingFang SC, sans-serif", size=11, color=INK),
         margin=dict(l=8, r=10, t=30, b=50),
         height=height,
-        legend=dict(orientation="h", y=1.0, x=0, yanchor="bottom"),
+        legend=dict(
+            orientation="h",
+            y=-0.02 if legend_bottom else 1.0,
+            x=0,
+            yanchor="top" if legend_bottom else "bottom",
+        ),
         hovermode="closest",
         bargap=0.25,
     )
@@ -401,7 +406,7 @@ def section_quantity() -> str:
         vertical_spacing=0.06,
         subplot_titles=[
             "价格：VIX 减实现波动，年均（波动点）",
-            "量：VIX 期货未平仓量（千张）和杠杆基金空仓占比（%）",
+            "量：VIX 期货未平仓量（千张）",
             "价格：IEF 超额收益，年合计（%）",
             "量：十年期国债期货里资管长仓和杠杆基金空仓占未平仓量（%）",
             "价格：商品模块年收益（%，2006 到 2021）",
@@ -428,16 +433,6 @@ def section_quantity() -> str:
             y=[v["open_interest_contracts"][str(y)] / 1000 for y in ys],
             name="未平仓量（千张）",
             line=dict(color="#0969da"),
-        ),
-        row=2,
-        col=1,
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=ys,
-            y=[v["lev_short_pct_oi"][str(y)] for y in ys],
-            name="杠杆基金空仓占比（%）",
-            line=dict(color="#cf222e", dash="dot"),
         ),
         row=2,
         col=1,
@@ -514,9 +509,20 @@ def section_quantity() -> str:
             row=6,
             col=1,
         )
-    fig.update_layout(legend=dict(orientation="h", y=-0.04))
+    for r, rng in zip(
+        range(1, 7),
+        [
+            (1993, 2026),
+            (1993, 2026),
+            (2002, 2026),
+            (2002, 2026),
+            (2005, 2022),
+            (2005, 2022),
+        ],
+    ):
+        fig.update_xaxes(range=rng, row=r, col=1)
     return "<h2>5 价格旁边放量</h2><p>价格和量各占一个上下排的图，不画双坐标轴。不用量去回归之后的收益，只放在一起看。</p>" + chart(
-        3.5,
+        4,
         "三对价格和量（上排价格，下排量）",
         fig,
         "每一对上排是溢价的价格，下排是同期的量；先看价格有没有降，再看量往哪走。2025 年只有到 9 月的周。",
@@ -526,6 +532,7 @@ def section_quantity() -> str:
         "期权收入类基金：只有 DIVO 的发行页写了日期（2016 年 12 月，页上同时有 12 月 13 日和 14 日两个日期），其余几只的发行页没打开，"
         "所以没有这一路的量。",
         1150,
+        legend_bottom=True,
     )
 
 
@@ -565,7 +572,7 @@ def section_corr() -> str:
             col=i % 2 + 1,
         )
     return "<h2>6 溢价之间的相关</h2>" + chart(
-        4,
+        5,
         "月度溢价两两相关（相关系数无单位；SPY 和 IEF 是超额收益，vol_gap 是波动点）",
         fig,
         "每个格子是两个溢价在同一个月的相关，红正蓝负。左右两组是两个时期，上下两行是有没有那两段危机月份（2008-06 到 2009-02，2020-02 到 2020-04，按整月去掉）。",
@@ -594,7 +601,7 @@ def section_books() -> str:
         rows.append(cells)
         order.append(k)
     t5 = table(
-        5,
+        4,
         "我们记录的账本，扣成本前后（毛、净、成本：每单位总敞口每年百分点；夏普无单位）",
         ["账本", "到 2009-12", "2010 到 2016", "2017-01 到 2025-09", "净夏普：前半 → 后半"],
         rows,
@@ -631,12 +638,12 @@ def section_books() -> str:
         )
     fig.update_yaxes(title_text="净夏普（无单位）")
     c5 = chart(
-        5,
+        6,
         "每个账本三个时期的净夏普（扣成本后，无单位）",
         fig,
         "每组三根柱，灰蓝红是三个时期。看红是不是比灰矮；空缺是那个时期没有足够的天数。",
-        "国债拍卖周期和再平衡的红柱（2017 年起）最低，趋势账本三本里多速突破和多速均线的第一根最高。时期长短不同，t 都小，当线索看。",
-        380,
+        f"两头都有的 {N('books_summary.n_with_both', '.0f', 1)} 本里，最近一个时期（红）比第一个时期（灰）矮的有 {N('books_summary.n_late_below_early', '.0f', 1)} 本。时期长短不同，t 都小，当线索看。",
+        470,
     )
     return "<h2>7 扣成本后，我们自己的账本还剩多少</h2>" + t5 + c5
 
@@ -666,7 +673,7 @@ def section_cards() -> str:
         ["IDEA-076 到期周", "没有衰减的记录：卡片只给了到期周的成交量和 VIX 的单期结果，没有分时期的收益。", "—"],
     ]
     return "<h2>8 已经有卡片看到衰减</h2>" + table(
-        6,
+        5,
         "已经记录过“前期有、后期没了”的卡片（引用卡片自己的话，不重算；单位见每行）",
         ["卡片", "它自己的数", "口径"],
         rows,
@@ -710,7 +717,7 @@ def section_verdict() -> str:
         ["卖波动（隐含减实现）", "可以算价格；我们账本的收益少算", "价格稳，量涨；账本 079、080、082 的收益都在 2017 年前"],
     ]
     return "<h2>9 对底仓的读法</h2>" + table(
-        7,
+        6,
         "每个溢价怎么读（读法，不是规则，也不改任何权重）",
         ["溢价", "读法", "理由"],
         rows,
@@ -770,7 +777,7 @@ def section_method() -> str:
     return (
         "<h2>11 方法、来源、做不到的</h2>"
         + table(
-            8,
+            7,
             "首篇论文：发表日期在索引页读到，样本期没有一个在论文自己的页面读到（出版社页面都拒绝了）",
             ["溢价", "论文", "样本期", "发表（读过的页）"],
             rows,

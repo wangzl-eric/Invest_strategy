@@ -53,7 +53,7 @@ near-zero part is starred. Real data only, no resampling, one vendor per compari
 
 ## Hypotheses (written down, not tested; at most two)
 
-To be written after the panels are read, each with the market it could be tested on unseen.
+Written after the panels were read (see README.md): (1) other countries' government-bond futures if Treasuries are thinning; (2) non-US factor data for CMA and HML.
 
 ## Not done without the lead's word
 
@@ -63,3 +63,13 @@ Any split of later returns by something known earlier (a counted look), any down
 
 The weekly usage was at 80% (the lead's stop line is 84%) and this session's context at 88%, so this commit holds the plan only.
 The script, the page, the README and the findings are not written. Nothing was computed.
+
+## Deviations (added 2026-12-22 after the panels were run)
+
+- No paper's own page could be opened for the sample periods (publishers returned 403); the sample columns of windows (a) and (b) are
+  the commonly cited ones and are marked "not opened" (`papers_checked.md`). Banz's sample is unresolved (1926-1975 or 1936-1975).
+- Asset classes and selling volatility have no first paper: their windows are fixed calendar eras (1993-2000, 2001-2009, 2010-2016, 2017-2025-09);
+  the saved modules end 2021-12, so three eras of their own.
+- The "largest episode" of window (a) is its best 12 consecutive months; of window (d) the plan's two crisis spans at monthly resolution.
+- Only DIVO's launch date was read of the option-income funds (other issuer pages gave none or refused).
+- The status and verdict thresholds (t -1.0, -2, -1.6) were chosen after the numbers were seen.
