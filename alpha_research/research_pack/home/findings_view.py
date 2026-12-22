@@ -68,10 +68,16 @@ def _label(group: str, key: str) -> str:
 
 
 def _source(f: Dict[str, Any], v: "state.View", links: "page.Links") -> str:
-    """The page the finding came from: the study's HTML page when main has one, else its Markdown on GitHub."""
+    """The page the finding came from: the study's exploration page (``..._数据探索.html``, DX177) when main has one,
+    else its Markdown on GitHub."""
     base = f"knowledge/studies/{f['study']}/"
-    name = "eda.html" if base + "eda.html" in v.repo.paths else "eda.md"
-    return f'<a href="{html.escape(links.repo(base + name))}">{html.escape(f.get("where", ""))}</a>'
+    pages = sorted(
+        p
+        for p in v.repo.paths
+        if p.startswith(base) and "/" not in p[len(base) :] and p.endswith("_数据探索.html")
+    )
+    name = pages[-1] if pages else base + "eda.md"
+    return f'<a href="{html.escape(links.repo(name))}">{html.escape(f.get("where", ""))}</a>'
 
 
 def _chips(f: Dict[str, Any]) -> str:

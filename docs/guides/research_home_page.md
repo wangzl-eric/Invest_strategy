@@ -303,7 +303,7 @@ boxes never count). The page prints both rules and lists what the strict share l
 
 *2026-12-22.* `/findings` (link 「发现库」 in the top bar of the home page and of every card page) lists every finding of every
 concluded exploration: one sentence each, filters by product, driver, when, evidence and use, each linking to its card and to
-the study's page (`eda.html`, else `eda.md` on GitHub). A card's own page has the block 「这张卡的发现」 with its findings.
+the study's exploration page (`..._数据探索.html`, else `eda.md` on GitHub). A card's own page has the block 「这张卡的发现」 with its findings.
 The findings are the `findings.yaml` files of the study folders, read from `origin/main` like every other file; the view is
 `alpha_research/research_pack/home/findings_view.py` and `page.py` only calls it for the link and the card's list. The
 file format and its check are `knowledge/shared/findings.py` (`python -m knowledge.shared.findings check|list`); the rule

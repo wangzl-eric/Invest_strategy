@@ -158,6 +158,15 @@ def test_a_card_page_lists_only_its_own_findings():
     assert findings_view.card_block("IDEA-999", v, page.Links("")) == ""
 
 
+def test_a_finding_links_to_the_exploration_page_when_main_has_it():
+    files = files_for((STUDY, "IDEA-120"))
+    v = view(files)
+    v.repo.paths += [f"knowledge/studies/{STUDY}/{STUDY[:10]}_IDEA-120_toy_数据探索.html"]
+    html = findings_view.page_html(v, page.Links(""))
+    assert "_IDEA-120_toy_%E6%95%B0%E6%8D%AE%E6%8E%A2%E7%B4%A2.html" in html
+    assert "eda.md" not in html
+
+
 def test_the_server_answers_findings(tmp_path):
     from alpha_research.research_pack.home import server
 
