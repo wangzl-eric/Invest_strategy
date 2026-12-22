@@ -76,6 +76,14 @@ def test_wrong_study_or_card():
     assert len(lib.problems_in(d, STUDY)) >= 2
 
 
+def test_a_market_exploration_has_no_card_page_to_link():
+    d = data()
+    d["card"] = "market"
+    assert lib.problems_in(d, STUDY) == []
+    d["card"] = "markets"
+    assert lib.problems_in(d, STUDY)
+
+
 def make_root(tmp_path, name, concluded=True, with_file=False):
     folder = tmp_path / name
     folder.mkdir()

@@ -8,7 +8,7 @@ conflicts): three to five findings, each copied from that study's own ``eda.md``
 review), never computed again::
 
     study: 2026-12-01_eda_idea064_52w_high
-    card: IDEA-064
+    card: IDEA-064        # or `market` for an exploration of a market with no card behind it (G252)
     findings:
       - zh: "一句话，带一个数。"
         where: "§8 Conclusion"
@@ -40,6 +40,8 @@ FILE = "findings.yaml"
 #: A concluded exploration dated on or after this day must carry its findings (DX179).
 REQUIRED_FROM = "2026-12-23"
 MIN_FINDINGS, MAX_FINDINGS = 2, 5
+#: ``card:`` of a market exploration that has no IDEAS card behind it (G252, US Treasuries); no card page to link to.
+MARKET_CARD = "market"
 
 PRODUCT: Dict[str, str] = {
     "equity": "股票",
@@ -101,8 +103,10 @@ def problems_in(data: object, study: str) -> List[str]:
         return [f"{study}: the file must be a mapping with study, card and findings"]
     if data.get("study") != study:
         out.append(f"{study}: study is {data.get('study')!r}, expected {study!r}")
-    if not re.fullmatch(r"IDEA-\d{3}", str(data.get("card", ""))):
-        out.append(f"{study}: card must look like IDEA-064")
+    if not re.fullmatch(MARKET_CARD + r"|IDEA-\d{3}", str(data.get("card", ""))):
+        out.append(
+            f"{study}: card must look like IDEA-064, or be `{MARKET_CARD}` for an exploration of a market with no card"
+        )
     items = data.get("findings")
     if not isinstance(items, list) or not (MIN_FINDINGS <= len(items) <= MAX_FINDINGS):
         n = len(items) if isinstance(items, list) else 0

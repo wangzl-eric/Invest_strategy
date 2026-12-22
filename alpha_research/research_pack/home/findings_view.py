@@ -97,7 +97,11 @@ def _item(f: Dict[str, Any], v: "state.View", links: "page.Links", card: bool) -
     head = (
         ""
         if card
-        else f'<a class="rh-fcard" href="{html.escape(links.topic(f["card"]))}">{html.escape(f["card"])}</a> '
+        else (
+            '<span class="rh-fcard">市场探索</span> '
+            if f["card"] == "market"
+            else f'<a class="rh-fcard" href="{html.escape(links.topic(f["card"]))}">{html.escape(f["card"])}</a> '
+        )
     )
     who = html.escape(str(f.get("who_pays", "")))
     return (
