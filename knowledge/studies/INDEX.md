@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [Exploration (G251): how implied and realized volatility of the S&P 500 move together](2026-12-22_eda_spx-vol-dynamics/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_eda_spx-vol-dynamics/README.md) | — |
+| [Exploration (G250): do recorded books earn from what they always hold, or from what they change?](2026-12-22_exploration_change-not-level/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_exploration_change-not-level/README.md) | — |
 | [Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)](2026-12-22_exploration_treasuries/) | 2026-12-22 | active | 2025-09-30 | [2026-12-22_美债_数据探索.html](2026-12-22_exploration_treasuries/2026-12-22_美债_数据探索.html) | — |
 | [EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve](2026-12-21_eda_credit-cycle/) | 2026-12-21 | complete | 2025-09-30 | [credit_cycle.html](2026-12-21_eda_credit-cycle/credit_cycle.html) | [IDEA-111](../reports/IDEAS.md#idea-111) |
 | [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | complete | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
@@ -109,6 +110,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Baa minus 10-year and the 10-year Treasury yield, for the business-cycle panel | lake `fred/macro/global/native` | signed-off |
 | Consumer price index, for the inflation split | lake `fred/macro/global/native` | signed-off |
 | Treasury option implied and ZB realized volatility, the saved daily file of IDEA-080 | lake `databento/options_chain/cme_ozb/1d` | signed-off — read through knowledge/studies/2026-12-08_eda_treasury_vrp/data/daily_vol.csv (git-ignored); signed off WARN 2026-12-08 |
+
+## Exploration (G250): do recorded books earn from what they always hold, or from what they change?
+
+`2026-12-22_exploration_change-not-level` · active · data to 2025-09-30
+
+- **Question**: For each recorded book that kept its daily positions, how much of the gross return comes from the fixed average position and how much from changing it, and when does each part pay?
+- **Verdict**: —
+- **Next step**: compute the panels of exploration_plan.md and report to the research lead
+
+| Input | From | Check |
+|---|---|---|
+| Saved stages of the recorded screen runs: scores, open-to-open returns, risk-free rate, recorded portfolio returns | lake `yfinance/bars/etf_us/1d` | signed-off — read from data/signal_runs (git-ignored), each run up to its own clock; two books take their signal from CME futures curves |
+| SPY daily total return, to pick the worst stock months | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)
 

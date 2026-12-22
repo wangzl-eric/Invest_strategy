@@ -1,0 +1,24 @@
+id: 2026-12-22_exploration_change-not-level
+date: 2026-12-22
+title: "Exploration (G250): do recorded books earn from what they always hold, or from what they change?"
+question: "For each recorded book that kept its daily positions, how much of the gross return comes from the fixed average position and how much from changing it, and when does each part pay?"
+status: active
+data_cutoff: 2025-09-30
+inputs:
+  - name: "Saved stages of the recorded screen runs: scores, open-to-open returns, risk-free rate, recorded portfolio returns"
+    dataset: yfinance/bars/etf_us/1d
+    series: all
+    read_from: 2000-01-01
+    frequency: daily
+    check: signed-off
+    note: "read from data/signal_runs (git-ignored), each run up to its own clock; two books take their signal from CME futures curves"
+  - name: "SPY daily total return, to pick the worst stock months"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY]
+    read_from: 2000-01-01
+    frequency: daily
+    check: signed-off
+report: README.md
+ideas: []
+verdict: ""
+next_step: "compute the panels of exploration_plan.md and report to the research lead"
