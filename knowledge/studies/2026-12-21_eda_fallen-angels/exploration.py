@@ -577,12 +577,67 @@ def section6() -> dict:
     case.index = case.index.astype(str)
     case.index.name = "month"
     out["case_2022"] = _clean(case.reset_index().to_dict(orient="records"))
+    # 6d (G245 lead review, 2026-12-22, after DRTSCILM's second verification passed): bank lending standards against
+    # both spreads, by quarter, description only: levels, 12-month changes, lead-lag with and without 2007-06..2010-12
+    out["lending_standards"] = lending_standards(sp)
     out["macro_series"] = {
         c: {
             "months": [str(x) for x in m[c].dropna().index],
             "values": _clean(m[c].dropna().tolist()),
         }
         for c in cols
+    }
+    return out
+
+
+def lending_standards(sp: dict) -> dict:
+    """DRTSCILM (net share of banks tightening C&I standards, quarterly, FRED dates a survey on its quarter's first day)
+    against the quarter mean of each spread. corr(DRTSCILM_t, spread_{t+k}): k > 0, the survey moves first.
+    """
+    dr = fred_ref("DRTSCILM")
+    dr.index = dr.index.to_period("Q")
+    dr = dr[dr.index <= pd.Period("2025Q3", "Q")].rename("drtscilm")
+    excl = pd.period_range("2007Q2", "2010Q4", freq="Q")
+    out = {
+        "quarters": [str(q) for q in dr.index],
+        "drtscilm": _clean(dr.tolist()),
+        "excluded": [str(excl[0]), str(excl[-1])],
+        "spreads": {},
+        "lead_lag": {},
+        "summary": {},
+    }
+    for name, start in (("baa_aaa", "1990Q1"), ("baa10y", "1993Q1")):
+        s = sp[name]
+        g = s.groupby(s.index.asfreq("Q"))
+        sq = g.mean()[g.count() == 3]
+        sq = sq[sq.index >= pd.Period(start, "Q")]
+        out["spreads"][name] = {
+            "quarters": [str(q) for q in sq.index],
+            "values": _clean(sq.tolist()),
+        }
+        for form, y in (("level", sq), ("chg4", sq.diff(4))):
+            for ex_tag, drop in (("", False), ("_ex", True)):
+                xx, yy = dr.copy(), y.copy()
+                if drop:
+                    xx[xx.index.isin(excl)] = np.nan
+                    yy[yy.index.isin(excl)] = np.nan
+                ll = ex.lead_lag_corr(xx, yy, range(-8, 9)).set_index("lag")
+                key = f"{name}_{form}{ex_tag}"
+                out["lead_lag"][key] = _frame(ll)
+                best = ll["corr"].abs().idxmax()
+                out["summary"][key] = {
+                    "corr_0": float(ll.loc[0, "corr"]),
+                    "n_0": int(ll.loc[0, "n"]),
+                    "best_lag": int(best),
+                    "corr_best": float(ll.loc[best, "corr"]),
+                }
+    top = dr.sort_values()
+    out["extremes"] = {
+        "max": [str(top.index[-1]), float(top.iloc[-1])],
+        "min": [str(top.index[0]), float(top.iloc[0])],
+        "n_quarters": int(dr.size),
+        "n_tightening": int((dr > 0).sum()),
+        "peaks_over_40": [[str(q), float(v)] for q, v in dr[dr > 40].items()],
     }
     return out
 

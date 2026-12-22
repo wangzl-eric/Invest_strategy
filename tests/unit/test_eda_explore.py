@@ -224,3 +224,14 @@ def test_widening_by_quantile_classes_episodes():
     assert kinds["2001"] == "in recession"
     assert kinds["2003"] == "none"
     assert kinds["2005"] == "after recession"
+
+
+def test_page_head_has_the_viewport_line_and_phone_rules():
+    h = ex.page_head("标题", "<script></script>")
+    assert h.startswith("<!DOCTYPE html>") and h.endswith("<body>")
+    assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in h
+    assert "<title>标题</title>" in h and "<script></script></head>" in h
+    assert (
+        "@media (max-width:760px)" in ex.PAGE_CSS and "overflow-x:auto" in ex.PAGE_CSS
+    )
+    assert ex.PLOTLY_CONFIG["responsive"] is True

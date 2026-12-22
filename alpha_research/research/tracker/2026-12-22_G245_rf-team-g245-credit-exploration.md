@@ -72,3 +72,26 @@
 - Files: alpha_research/research_pack/home/reports.py, tests/unit/test_card_reports.py,
   alpha_research/research/report_names.yaml, both study folders, knowledge/reports/IDEAS.md, this file.
 - Status: COMPLETE
+
+### 2026-12-22 — G245: lead's second review — reading lines checked by script, panel 6d, phone view (rf-team-g162-credit-hedge)
+- Four reading lines did not match their own charts (lead): figure 3.2 (63-day volatility peaks: HYG 50% 2008-12,
+  ANGL 40% 2020-05), figure 4.1 (ANGL's SPY beta 0.55–0.59 only while March 2020 is in the window, then 0.33–0.43,
+  0.24 in 2025-09; HYG 0.39–0.47, 0.34–0.39, 0.27), figure 4.2 (LQD's IEF beta 0.46–1.11, 0.69–0.84 in 2022),
+  figure 6.1 (Baa − Aaa back to 0.90 by 2023-12 and 0.60 by 2024-12; BAA10Y 1.62 at the end of 2023). Rewritten from
+  the saved results.
+- `check_numbers.py` + `claims.py` in the study folder (machinery `knowledge/shared/eda/number_check.py`, unit tests):
+  all 253 numbers of the top box, the "说明什么" lines of sections 1–6 and the findings have a key; the build fails on
+  a mismatch. It found one more: table 3.1's monthly skew range is −1.0 to −1.2 (the page said −1.3).
+- Table 5.5 and the top box give the counts: widenings without a recession BAA10Y 2 of 6, Baa − Aaa 3 of 6, 5 of 12.
+  Table 6.1's "economy is good" reading is marked 推断.
+- Panel 6d drawn (DRTSCILM passed run 2): bank tightening peaks in every recession (83.6 in 2008Q4) and in 2023 without
+  one; its correlation with the spread's 12-month change is strongest at k = −1 quarter (BAA10Y 0.60, Baa − Aaa 0.47;
+  without 2007Q2–2010Q4 0.55, 0.40): it moves with the spread, not ahead. Section 2 says run 1 failed on our own
+  checker; the stale DRTSCILM lines are gone. The six series still wait for the owner's sign-off.
+- Phone: the viewport line, the page CSS and responsive charts now come from `knowledge/shared/eda/explore.py`
+  (`page_head`, `PAGE_CSS`, `PLOTLY_CONFIG`); wide tables scroll in their own box. Checked at 390 px: no sideways page
+  scroll, 24 of 32 tables scroll, 16 charts 370 px wide.
+- Files: knowledge/shared/eda/{explore.py,number_check.py}, tests/unit/{test_eda_explore.py,test_eda_number_check.py},
+  knowledge/studies/2026-12-21_eda_fallen-angels/{exploration.py,build_exploration_page.py,check_numbers.py,claims.py,
+  exploration_plan.md,results/exploration/section6.json,the page}, this file.
+- Status: COMPLETE

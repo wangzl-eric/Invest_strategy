@@ -20,6 +20,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from knowledge.shared.book_chart import plotly_script
+from knowledge.shared.eda import explore as ex_page
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results" / "exploration"
@@ -59,6 +60,23 @@ def load(name):
 
 
 S2, S3, S4, S5, S6 = (load(f"section{i}") for i in (2, 3, 4, 5, 6))
+
+
+def series(d, idx="months", val="values"):
+    """A saved {months, values} block as a Series."""
+    return pd.Series(d[val], index=d[idx])
+
+
+def roll(t):
+    """Rolling 36-month betas of one fund (figures 4.1 and 4.2)."""
+    r = S4["rolling"][t]
+    return pd.DataFrame({"SPY": r["SPY"], "IEF": r["IEF"]}, index=r["months"])
+
+
+def span(s, a, b):
+    """The min and max of a Series between two labels (inclusive)."""
+    w = s[(s.index >= a) & (s.index <= b)]
+    return w.min(), w.max()
 
 
 # ----------------------------------------------------------------------------------------------- formatting
@@ -111,7 +129,7 @@ def fig_html(sec, title, fig, how, means, kind="", height=400):
         hovermode="x unified",
     )
     div = fig.to_html(
-        full_html=False, include_plotlyjs=False, config={"displaylogo": False}
+        full_html=False, include_plotlyjs=False, config=ex_page.PLOTLY_CONFIG
     )
     k = f"<p class='kind'>{kind}</p>" if kind else ""
     return label, (
@@ -379,8 +397,11 @@ def section2() -> str:
                 "；".join(
                     x
                     for x in [
-                        ("2026-12-22 新入湖（本任务）" if r["series"] in new else ""),
-                        ("核验没通过（见下）" if r["series"] == "DRTSCILM" else ""),
+                        (
+                            "2026-12-22 新入湖（本任务），第二次核验通过，等所有者签收"
+                            if r["series"] in new
+                            else ""
+                        ),
                         ("只有最近 3 年" if r["series"] == "BAMLH0A0HYM2" else ""),
                     ]
                     if x
@@ -400,8 +421,11 @@ def section2() -> str:
 联储的 Gilchrist–Zakrajšek 利差（1973 年起，用个券算的）是更好的长序列，本页没有下载，等主管问过条款再说。</p>
 <p><b>两段保留窗口。</b>RES-001 把 1970-01 到 1992-12 的国债收益率留作别的研究的检验段，本页不读。所以 1993 年以前的长历史一律用 Baa − Aaa
 （两边都是公司债，不用国债），Baa − 10 年国债只从 1993-01 起读，1953–1969 段只在图 5.1 里画出。</p>
-<p><b>一条没通过核验的序列。</b>DRTSCILM（银行收紧贷款标准的净比例）是“收紧的银行占比减放松的占比”，可以在 −100 到 +100 之间；
-核验程序对百分比序列只认 −20 到 100，有 8 个季度（放松最多时，最低 −32.4）被判为超出范围。没有改核验规则，等主管决定，这条序列本页不用（原计划的 6d 推迟）。</p>
+<p><b>六个新序列的核验。</b>第一次核验没通过，错在我们自己的核验程序，不在数据：
+一是它对百分比序列只认 −20 到 100，而 DRTSCILM（银行收紧贷款标准的净比例，“收紧的银行占比减放松的占比”）本来就可以在 −100 到 +100 之间，
+有 8 个季度（放松最多时，最低 −32.4）被判为超出范围；二是这次只入湖了六个序列，三个参照值（失业率、10 年国债）不在这次的清单里，程序没有去湖里读，
+把它们当成了没通过。主管决定把“净比例”序列的范围放到 −100 到 100、让参照值和恒等式检查到湖里读别的序列、读不到的记为“没跑”而不算通过，
+并加了两个 DRTSCILM 参照值（2008-10 是 83.6，2020-07 是 71.2）。第二次核验通过（参照值 5 个全对）。两次的报告都保留；签收是所有者的事，签收之前这一页不发出。</p>
 {t}
 {t2}"""
 
@@ -411,6 +435,7 @@ def section3() -> str:
     ets = ["ANGL", "FALN", "HYG", "LQD", "IEF", "SPY"]
     dd = rows_by(S3["dist_daily_common"])
     dm = rows_by(S3["dist_monthly_common"])
+    HY3 = ("ANGL", "FALN", "HYG")
     wd, wm = S3["windows"]["daily_common"], S3["windows"]["monthly_common"]
     # figure 3.1: share of days by z-score against the normal curve, log scale
     fig = go.Figure()
@@ -478,7 +503,7 @@ def section3() -> str:
         f"日度用 {wd[0]} 到 {wd[1]} 的 {wd[2]:,} 个交易日，月度用 {wm[0]} 到 {wm[1]} 的 {wm[2]} 个月，六只基金同一段。"
         "偏度为负表示左尾更长（大跌比大涨多）；超额峰度是比正态分布多出来的“尖和厚”，正态为 0。Jarque-Bera 大于 6 就不像正态。",
         f"ANGL 的日超额峰度 {num(dd['ANGL']['excess_kurtosis'], 0)}、偏度 {num(dd['ANGL']['skew'], 1)}，比 SPY（{num(dd['SPY']['excess_kurtosis'], 0)}、{num(dd['SPY']['skew'], 1)}）"
-        f"厚得多；到了月度，三只高收益基金的偏度都在 −1 到 −1.3，SPY 只有 {num(dm['SPY']['skew'], 1)}，IEF 和 LQD 的月收益接近正态。"
+        f"厚得多；到了月度，三只高收益基金的偏度都在 {num(max(dm[t]['skew'] for t in HY3), 1)} 到 {num(min(dm[t]['skew'] for t in HY3), 1)}，SPY 只有 {num(dm['SPY']['skew'], 1)}，IEF 和 LQD 的月收益接近正态。"
         "高收益债的“平时稳、偶尔大跌”在月度上也还在。",
         kind="符号：偏度 = 三阶标准化矩；超额峰度 = 四阶标准化矩 − 3；JB = n/6·(偏度² + 超额峰度²/4)。",
     )
@@ -585,12 +610,15 @@ def section3() -> str:
             )
         )
     fig.update_yaxes(title="过去 63 个交易日的年化波动（%）")
+    rv_hyg = series(S3["rolling_vol"], "dates", "HYG").dropna()
+    rv_angl = series(S3["rolling_vol"], "dates", "ANGL").dropna()
     _, f2 = fig_html(
         3,
         "波动聚集：过去 3 个月的波动",
         fig,
         "每条线是过去 63 个交易日的日收益标准差乘 √252，每周取一个点。ANGL 2015 年起（签收限制）。",
-        "高波动一来就持续几个月：2008 年底 HYG 的波动到 40% 以上，2020 年 3 月 ANGL 超过 30%，平时只有 5% 左右。"
+        f"高波动一来就持续几个月：HYG 在 {rv_hyg.idxmax()[:7]} 到 {pct(rv_hyg.max(), 0)}，ANGL 在 {rv_angl.idxmax()[:7]} 到 "
+        f"{pct(rv_angl.max(), 0)}（3 月那几周还在 63 天的窗口里），平时（中位数）HYG {pct(rv_hyg.median(), 1)}、ANGL {pct(rv_angl.median(), 1)}。"
         "表 3.5 的平方收益自相关是同一件事的数字版。",
         height=380,
     )
@@ -732,13 +760,25 @@ def section4() -> str:
             )
         )
     fig.update_yaxes(title="对 SPY 的贝塔（过去 36 个月）")
+    ra, rh, rl = roll("ANGL"), roll("HYG"), roll("LQD")
+    a1, a2 = span(ra["SPY"], "2022-01", "2023-02"), span(
+        ra["SPY"], "2023-03", "2024-12"
+    )
+    h1, h2 = span(rh["SPY"], "2022-01", "2023-02"), span(
+        rh["SPY"], "2023-03", "2024-12"
+    )
+    l22, l23 = span(rl["IEF"], "2022-01", "2022-12"), span(
+        rl["IEF"], "2023-03", "2025-09"
+    )
     _, f1 = fig_html(
         4,
         "滚动 36 个月对 SPY 的贝塔",
         fig,
         "每个点是截至那个月的过去 36 个月里，基金对 SPY 和 IEF 同时回归得到的 SPY 系数。",
-        "股票贝塔不是常数：2008–2009 和 2020 年的窗口里 HYG 和 ANGL 的贝塔都升高，危机月份进入窗口时最高。"
-        "2022 年以后 ANGL 对股票的贝塔仍在 0.5 左右。",
+        "股票贝塔不是常数，是压力月份撑起来的：2008–2009 和 2020 年进入窗口时 HYG 和 ANGL 的贝塔都升高。"
+        f"2022-01 到 2023-02 窗口里还有 2020 年 3 月，ANGL 的 SPY 贝塔在 {num(a1[0])}–{num(a1[1])}；3 月移出窗口后"
+        f"（2023-03 到 2024-12）降到 {num(a2[0])}–{num(a2[1])}，2025-09 是 {num(ra['SPY'].iloc[-1])}。"
+        f"HYG 同样：{num(h1[0])}–{num(h1[1])}，{num(h2[0])}–{num(h2[1])}，{num(rh['SPY'].iloc[-1])}。",
         height=360,
     )
     fig = go.Figure()
@@ -755,7 +795,9 @@ def section4() -> str:
         "滚动 36 个月对 IEF 的贝塔",
         fig,
         "同一个回归里 IEF 的系数，和图 4.1 分开画，是为了每张图只有一把尺。",
-        "LQD 的利率贝塔一直在 0.8–1.0；高收益基金的利率贝塔时正时负，危机窗口里接近零甚至为负：利率下跌（国债涨）的时候，信用利差往往在扩大，两者抵消。",
+        f"LQD 的利率贝塔从 {num(rl['IEF'].min())}（{rl['IEF'].idxmin()}）到 {num(rl['IEF'].max())}（{rl['IEF'].idxmax()}），"
+        f"2022 年 {num(l22[0])}–{num(l22[1])}，3 月移出窗口后 {num(l23[0])}–{num(l23[1])}；"
+        "高收益基金的利率贝塔时正时负，危机窗口里接近零甚至为负：利率下跌（国债涨）的时候，信用利差往往在扩大，两者抵消。",
         height=360,
     )
     D, W = S4["daily_fits"], S4["weekly_fits"]
@@ -1121,7 +1163,8 @@ def section5() -> str:
         f"2011 和 2022 只在 Baa − Aaa 上过门槛，而且都很勉强：BAA10Y 2011-09 涨了 {num(wq['baa10y']['rise_2011_09'])}、"
         f"2022 年最多 {num(wq['baa10y']['rise_2022_max'])}，门槛 {num(wq['baa10y']['threshold'])}；Baa − Aaa 2022 年 "
         f"{num(wq['baa_aaa']['rise_2022_max'])}，门槛 {num(wq['baa_aaa']['threshold'])}。"
-        "Baa − Aaa 还漏掉了 2000–01 年衰退前的那一次。两条都有将近一半的变宽没有衰退。",
+        f"Baa − Aaa 还漏掉了 2000–01 年衰退前的那一次。没有衰退的变宽：BAA10Y {sum(cb)} 次里 {cb[2]} 次，Baa − Aaa {sum(ca)} 次里 {ca[2]} 次，"
+        f"合起来 {sum(cb) + sum(ca)} 次里 {cb[2] + ca[2]} 次。",
         kind="旧版本用两个不同的固定门槛（0.75 和 0.40），说“BAA10Y 漏掉 2011 和 2022，Baa − Aaa 抓到了”；"
         "那个差别有一部分来自门槛本身（2011 年 BAA10Y 差 0.02 没过 0.75），这里换成同一把尺。",
     )
@@ -1252,8 +1295,8 @@ def section6() -> str:
         "月均利差 = 常数 + 各变量当月值 × 系数 + 误差，Newey-West 滞后 12 个月。每格是系数（t），下面小字是“这个变量高一个标准差，利差高多少百分点”。"
         "第二行用 12 个月变化代替水平：几个变化很慢的序列放在一起，水平回归的 R² 容易虚高，变化回归更可信。",
         f"1993 年以来能解释利差的主要是 VIX：VIX 高一个标准差（约 {num(f['sd']['vix'], 0)} 点），利差高 {num(f['one_sd_effect']['vix'])} 个百分点（t {num(f['t']['vix'], 1)}），"
-        f"变化回归里也一样（{num(S6['baa10y_1993_changes']['one_sd_effect']['vix'])}）。通胀和政策利率的系数是负的：通胀高、利率高的月份利差反而窄，"
-        "因为那多半是经济好的时候。分年代看系数并不稳定：失业率在 1990 年代是负的，2010 年代是正的；曲线只在 2010 年以后显著。"
+        f"变化回归里也一样（{num(S6['baa10y_1993_changes']['one_sd_effect']['vix'])}）。通胀和政策利率的系数是负的：通胀高、利率高的月份利差反而窄"
+        "（推断：那多半是经济好的时候，表里没有检验这一点）。分年代看系数并不稳定：失业率在 1990 年代是负的，2010 年代是正的；曲线只在 2010 年以后显著。"
         "一句话：利差主要跟风险情绪走，跟通胀的关系随年代变。",
         kind="直觉：一个标准差的效果让单位不同的变量可以比大小。系数只描述同月一起怎么动，不说明因果。",
     )
@@ -1275,6 +1318,9 @@ def section6() -> str:
         "这三个宏观变量对近二十年的利差已经说明不了多少，剩下的是风险情绪和金融危机。",
     )
     case = S6["case_2022"]
+    cs = pd.DataFrame(case).set_index("month")
+    sba = series(S5["series"]["baa_aaa"])
+    ca23 = span(cs["baa_aaa"], "2023-01", "2023-12")
     months = [r["month"] + "-15" for r in case]
     fig = make_subplots(
         rows=4,
@@ -1341,7 +1387,12 @@ def section6() -> str:
         "2022 年：通胀和加息时利差怎么走（2021-01 到 2023-12）",
         fig,
         "四个小图共用时间轴，各用各的尺（一个图一把尺）。上图两条都是利差，单位相同。",
-        "通胀从 1.4% 升到 9%、政策利率从 0 升到 5% 以上，Baa 对国债的利差只从 1.8 升到 2.3，2023 年又回到 1.8；Baa − Aaa 从 0.65 升到 1.17 后一直没回去。"
+        f"通胀从 {num(cs['cpi_yoy'].iloc[0], 1)}%（2021-01）升到 {num(cs['cpi_yoy'].max(), 1)}%（{cs['cpi_yoy'].idxmax()}），"
+        f"政策利率从 {num(cs.loc['2022-01', 'fedfunds'], 1)}% 升到 {num(cs['fedfunds'].max(), 1)}%；"
+        f"BAA10Y 只从 {num(cs.loc['2022-01', 'baa10y'])}（2022-01）升到 {num(cs['baa10y'].max())}（{cs['baa10y'].idxmax()}），"
+        f"2023-12 回到 {num(cs.loc['2023-12', 'baa10y'])}；Baa − Aaa 从 {num(cs.loc['2022-01', 'baa_aaa'])} 升到 {num(cs['baa_aaa'].max())}"
+        f"（{cs['baa_aaa'].idxmax()}），2023 年还在 {num(ca23[0], 1)}–{num(ca23[1], 1)}，之后才回落："
+        f"2023-12 {num(sba['2023-12'])}、2024-06 {num(sba['2024-06'])}、2024-12 {num(sba['2024-12'])}（图 5.1 的序列）。"
         "这次信用没有出大事，跌的是利率：ANGL 2022 年的回撤（表 3.6）主要是久期。",
         height=620,
     )
@@ -1351,7 +1402,109 @@ def section6() -> str:
 {t2}
 <h3 id="s6-3">6.3 2022 年单独看</h3>
 {f1}
-<p class="kind">原计划的 6d（银行贷款标准 DRTSCILM 和利差的先后关系）推迟：这条序列的核验没有通过（见第 2 节），等主管决定。</p>"""
+{lending_standards()}"""
+
+
+def lag(k: int) -> str:
+    """A signed lag with the page's minus sign."""
+    return f"{k:+d}".replace("-", "−") if k else "0"
+
+
+def chg(name, q):
+    """The 4-quarter change of a quarterly spread of panel 6d at quarter q."""
+    sq = S6["lending_standards"]["spreads"][name]
+    s = pd.Series(sq["values"], index=sq["quarters"])
+    return float(s[q] - s[str(pd.Period(q, "Q") - 4)])
+
+
+def lending_standards() -> str:
+    """Panel 6d: bank lending standards (DRTSCILM) against both spreads, by quarter, description only."""
+    L = S6["lending_standards"]
+    qx = [pd.Period(q, "Q").start_time.strftime("%Y-%m-%d") for q in L["quarters"]]
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.06)
+    fig.add_trace(
+        go.Scatter(
+            x=qx, y=L["drtscilm"], name="DRTSCILM", line=dict(color="#57606a", width=2)
+        ),
+        row=1,
+        col=1,
+    )
+    for name, lab in (("baa10y", "BAA10Y"), ("baa_aaa", "Baa − Aaa")):
+        sq = L["spreads"][name]
+        fig.add_trace(
+            go.Scatter(
+                x=[
+                    pd.Period(q, "Q").start_time.strftime("%Y-%m-%d")
+                    for q in sq["quarters"]
+                ],
+                y=sq["values"],
+                name=lab,
+                line=dict(color=SPREAD_COLORS[name], width=2),
+            ),
+            row=2,
+            col=1,
+        )
+    shade(fig, S5["cycles"], x0="1990-01")
+    fig.update_yaxes(title="收紧的净比例（%）", row=1, col=1)
+    fig.update_yaxes(title="季度平均利差（百分点）", row=2, col=1)
+    ex = L["extremes"]
+    peaks = dict((q, v) for q, v in ex["peaks_over_40"])
+    _, f1 = fig_html(
+        6,
+        "银行收紧工商贷款标准的净比例和两条利差（1990 年起，按季度）",
+        fig,
+        "上图是美联储高级信贷员调查（SLOOS）：说收紧大中型企业工商贷款标准的银行占比，减说放松的占比；FRED 把一次调查记在它那个季度的第一天，"
+        "问的是过去三个月。下图是同一季度三个月的利差平均。两个小图各用各的尺，灰色是 NBER 衰退。",
+        f"每次衰退前后银行都大幅收紧：1990 年 {num(peaks['1990Q2'], 1)}、2001 年 {num(peaks['2001Q1'], 1)}、2008 年最高 {num(ex['max'][1], 1)}"
+        f"（{ex['max'][0]}）、2020 年 {num(peaks['2020Q3'], 1)}，利差也在同一段变宽。2023 年是例外：硅谷银行之后银行收紧到 "
+        f"{num(peaks['2023Q3'], 1)}（2023Q3），没有衰退，BAA10Y 反而比一年前窄了 {num(-chg('baa10y', '2023Q3'))}。"
+        f"最松是 {ex['min'][0]} 的 {num(ex['min'][1], 1)}。",
+        height=520,
+    )
+    rows = []
+    for name, lab, start in (
+        ("baa_aaa", "Baa − Aaa", "1990Q2"),
+        ("baa10y", "BAA10Y", "1993Q1"),
+    ):
+        for form, fz in (("level", "利差水平"), ("chg4", "利差 12 个月变化")):
+            a, b = L["summary"][f"{name}_{form}"], L["summary"][f"{name}_{form}_ex"]
+            rows.append(
+                [
+                    f"{lab}（{start} 起）",
+                    fz,
+                    f"{num(a['corr_0'])}（{a['n_0']} 季）",
+                    f"k = {lag(a['best_lag'])}：{num(a['corr_best'])}",
+                    f"{num(b['corr_0'])}（{b['n_0']} 季）",
+                    f"k = {lag(b['best_lag'])}：{num(b['corr_best'])}",
+                ]
+            )
+    s_b, s_a = L["summary"]["baa10y_chg4"], L["summary"]["baa_aaa_chg4"]
+    s_bx, s_ax = L["summary"]["baa10y_chg4_ex"], L["summary"]["baa_aaa_chg4_ex"]
+    s_bl, s_blx = L["summary"]["baa10y_level"], L["summary"]["baa10y_level_ex"]
+    _, t1 = tbl(
+        6,
+        "贷款标准和利差的先后：相关系数（1990 年起，按季度）",
+        [
+            "利差",
+            "和什么比",
+            "同一季度（全部）",
+            "最强的 k（全部）",
+            "同一季度（去掉 2007Q2–2010Q4）",
+            "最强的 k（去掉）",
+        ],
+        rows,
+        "每格是 DRTSCILM 第 t 季和利差第 t + k 季的相关系数，k 在 −8 到 +8 个季度里找绝对值最大的。k 为正是贷款标准先动，k 为负是利差先动。"
+        "“去掉”两栏把 2007-06 到 2010-12 所在的季度（2007Q2–2010Q4）从两边都拿掉，看 2008 年那一次有多重。",
+        f"银行收紧和利差变宽是同时的，贷款标准不领先：和利差 12 个月变化的相关在 k = {lag(s_b['best_lag'])} 最强（BAA10Y {num(s_b['corr_best'])}、"
+        f"Baa − Aaa {num(s_a['corr_best'])}），而调查问的本来就是过去三个月，所以 k = −1 大体就是同一段时间。去掉 2008 年那一段，相关还在"
+        f"（{num(s_bx['corr_best'])}、{num(s_ax['corr_best'])}）；和利差水平的相关掉得更多（BAA10Y 同一季度 {num(s_bl['corr_0'])} → {num(s_blx['corr_0'])}）。",
+        kind="描述性 · 2026-12-22 运行 · 季度数据到 2025Q3 · 没有读任何可交易资产之后的收益。"
+        "符号说明：t 是季度；k 是相隔的季度数；利差第 t + k 季是那一季三个月的平均（或它比四个季度前的变化）。",
+    )
+    return f"""
+<h3 id="s6-4">6.4 银行贷款标准（6d）</h3>
+{f1}
+{t1}"""
 
 
 # ----------------------------------------------------------------------------------------------- section 7 (carried over)
@@ -1447,7 +1600,23 @@ def section8() -> str:
 </ol>"""
 
 
+def widening_counts():
+    """(in or before a recession, after one, none) for each spread of table 5.5."""
+    out = []
+    for name in ("baa10y", "baa_aaa"):
+        k = [r["kind"] for r in S5["widenings_q90_since_1993"][name]["episodes"]]
+        out.append(
+            (
+                sum(x in ("in recession", "before recession") for x in k),
+                k.count("after recession"),
+                k.count("none"),
+            )
+        )
+    return out
+
+
 def head_box() -> str:
+    cb, ca = widening_counts()
     F = S4["fits"]["ANGL"]
     ku = S3["kurt_daily_common"]
     lm = S3["tails_monthly_long_vs_spy_10vol"]
@@ -1462,12 +1631,13 @@ def head_box() -> str:
 2020 年按每天算比 2022 年深，按月末算正好相反（表 3.7）。</li>
 <li><b>大半是股票风险：</b>ANGL 月收益 {num(F['all']['r2'] * 100, 0)}% 的波动能用 SPY 和 IEF 解释，几乎全来自 SPY；压力月份股票贝塔 {num(F['stress']['coef']['SPY'])}，平静月份 {num(F['calm']['coef']['SPY'])}，国债的保护在压力月份消失（表 4.1）。</li>
 <li><b>利差和周期：</b>1980 年以来六次衰退里五次，NBER 宣布衰退开始时利差已经在最宽处或过了它（表 5.1）；但利差在衰退开始前没有稳定的领先，
-低点离开始 8 到 70 个月，和工业生产的领先去掉 2008 年后只剩 1 个月（表 5.2、图 5.6）。将近一半的变宽没有衰退（表 5.5）。</li>
-<li><b>和通胀的关系不稳：</b>1993 年以来利差主要跟 VIX 走，通胀系数为负；2022 年通胀到 9%，两条利差都只宽了约 0.5–0.6（表 6.1、图 6.1）。</li>
+低点离开始 8 到 70 个月，和工业生产的领先去掉 2008 年后只剩 1 个月（表 5.2、图 5.6）。
+同一把尺找出的 {sum(cb) + sum(ca)} 次变宽里 {cb[2] + ca[2]} 次没有衰退（BAA10Y {sum(cb)} 次里 {cb[2]} 次，Baa − Aaa {sum(ca)} 次里 {ca[2]} 次，表 5.5）。</li>
+<li><b>和通胀的关系不稳：</b>1993 年以来利差主要跟 VIX 走，通胀系数为负；2022 年通胀到 9%，两条利差都只宽了约 0.5（表 6.1、图 6.1）。</li>
 <li><b>卡片本身：</b>IDEA-110 已由主管关闭，它自己的检查原样放在第 7 节。</li>
 </ul>
 <p class="kind">这一页是数据探索，不是回测报告：第 1–6 节和第 8 节只描述数据和同期关系，没有用“已知的状态”去看“之后的收益”，所以没有花任何计数的看数。
-读到 2025-09-30。高收益利差只有最近两年，长历史一律用穆迪 Baa 利差，它比高收益高一档，不能代表高收益本身。
+读到 2025-09-30。高收益利差湖里只有 2023-11 以来，长历史一律用穆迪 Baa 利差，它比高收益高一档，不能代表高收益本身。
 新入湖的六个 FRED 序列还在等所有者签收，签收之前这一页不发出。</p>
 </div>"""
 
@@ -1476,14 +1646,6 @@ def main():
     old = OUT.read_text() if OUT.exists() else LEGACY.read_text()
     lead = re.search(r"<section id=\"lead-note\"[\s\S]*?</section>", old)
     lead_html = lead.group(0) if lead else ""
-    css = (
-        "body{font-family:-apple-system,'PingFang SC',sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;color:#1f2328;line-height:1.65}"
-        "h1{font-size:1.45em}h2{font-size:1.18em;margin-top:1.8em;border-bottom:1px solid #d0d7de;padding-bottom:4px}h3{font-size:1.05em;margin-top:1.4em}"
-        "table{border-collapse:collapse;width:100%;margin:6px 0;font-size:.9em}th,td{border:1px solid #d0d7de;padding:4px 8px;text-align:left;vertical-align:top}"
-        "th{background:#f6f8fa}.cap{font-weight:600;margin:16px 0 2px}.kind{color:#57606a;font-size:.85em;margin:0 0 4px}"
-        ".how,.means{font-size:.92em;margin:3px 0}.box{border-left:4px solid #0969da;background:#f0f6ff;padding:8px 14px;margin:12px 0}"
-        ".toc{background:#f6f8fa;border:1px solid #d0d7de;padding:6px 16px;border-radius:6px}.warn{border-left:4px solid #bf8700;background:#fff8c5;padding:8px 14px}"
-    )
     s1, s2, s3, s4, s5, s6 = (
         section1(),
         section2(),
@@ -1498,7 +1660,7 @@ def main():
         "<div class='toc'><b>目录</b><ol>"
         "<li><a href='#s1'>产品</a>：表 1.1–1.2</li><li><a href='#s2'>数据</a>：表 2.1–2.2</li>"
         "<li><a href='#s3'>分布</a>：图 3.1–3.2，表 3.1–3.7</li><li><a href='#s4'>和股票、利率的关系</a>：图 4.1–4.2，表 4.1–4.2</li>"
-        "<li><a href='#s5'>利差和经济周期</a>：图 5.1–5.6，表 5.1–5.5</li><li><a href='#s6'>通胀和政策</a>：图 6.1，表 6.1–6.2</li>"
+        "<li><a href='#s5'>利差和经济周期</a>：图 5.1–5.6，表 5.1–5.5</li><li><a href='#s6'>通胀和政策</a>：图 6.1–6.2，表 6.1–6.3</li>"
         "<li><a href='#s7'>和这张卡有关的检查</a>（原 IDEA-110 页面）</li><li><a href='#s8'>学到了什么</a></li><li><a href='#s9'>来源和做法</a></li></ol></div>"
     )
     how = f"""
@@ -1520,8 +1682,8 @@ def main():
 <li><b>标准误：</b>回归和均值都用 Newey-West 标准误，月度滞后 3（基金）或 12（宏观），日度 5，周度 4。</li>
 <li><b>可以重用的部分：</b>分布、尾部、回撤、滚动贝塔、先后相关、衰退对齐和变宽表都在 <code>knowledge/shared/eda/explore.py</code>，有单元测试，下一张卡可以直接用。</li>
 </ol>"""
-    html = f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>IDEA-110 / IDEA-111 美国高收益信用和堕落天使债：数据探索</title>
-<style>{css}</style>{plotly_script()}</head><body>
+    head = ex_page.page_head("IDEA-110 / IDEA-111 美国高收益信用和堕落天使债：数据探索", plotly_script())
+    html = f"""{head}
 <h1>美国高收益信用和堕落天使债：数据探索（IDEA-110、IDEA-111）</h1>
 {lead_html}
 <p class="kind">探索分析报告 · 研究员会话 rf-team-g162-credit-hedge，任务 G245，2026-12-22。面板清单在算数之前提交（exploration_plan.md）。数据读到 2025-09-30。</p>
@@ -1539,6 +1701,11 @@ def main():
 </body></html>"""
     OUT.write_text(html + "\n")
     print("wrote", OUT, f"{len(html) / 1e6:.1f} MB")
+    # every number of the reading lines against its key (check_numbers.py, claims.py); a mismatch fails the build
+    from check_numbers import check
+
+    if check():
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
