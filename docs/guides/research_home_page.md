@@ -354,6 +354,8 @@ and nothing recomputed.
 The page lists them itself, in one line above the strategy cards and in the block 「整块市场的探索」 at the top of `/findings`:
 every `日期_短名_数据探索.html` without a card number under `knowledge/studies/`, then those that exist only in the owner's reports
 folder, marked 「只在这台电脑上」 (a page with exchange numbers is never committed). The file name is all that puts a page there.
+The study of such a page names it in its `findings.yaml` (`page: <file name>`), so its findings open the page; it also keeps a
+short `README.md` with what may be public (`report: README.md` in `study.yaml`).
 
 ## Files to keep up
 

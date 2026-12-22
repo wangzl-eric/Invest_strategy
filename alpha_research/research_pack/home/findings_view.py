@@ -57,6 +57,7 @@ def rows(files: Dict[str, str]) -> List[Dict[str, Any]]:
                     **f,
                     "study": study,
                     "card": str(data.get("card", "")),
+                    "page": str(data.get("page") or ""),
                     "n": n,
                     "product": lib._as_list(f.get("product")),
                     "driver": lib._as_list(f.get("driver")),
@@ -68,18 +69,25 @@ def rows(files: Dict[str, str]) -> List[Dict[str, Any]]:
 def market_pages(v: "state.View", links: "page.Links") -> List[Dict[str, Any]]:
     """The explorations of a whole market, newest first (G259). No card leads to them, so the page lists them itself:
     the committed ones, then those kept only in the owner's reports folder (exchange numbers stay on this computer).
+    A page of the second kind belongs to the study whose ``findings.yaml`` names it (``page:``).
     """
+    named = {f["page"]: f["study"] for f in rows(v.repo.files) if f["page"]}
     out: Dict[str, Dict[str, Any]] = {}
     for path in v.repo.paths:
         name = path.rsplit("/", 1)[-1]
         m = MARKET.match(name)
         if m and path.startswith("knowledge/studies/"):
-            out[name] = {"href": links.repo(path), "study": path.split("/")[2]}
+            out[name] = {
+                "href": links.repo(path),
+                "study": path.split("/")[2],
+                "local": False,
+            }
     for name in links.reports:
         if MARKET.match(name) and name not in out:
             out[name] = {
                 "href": f"{links.base}/reports/{quote(name)}",
-                "study": "",
+                "study": named.get(name, ""),
+                "local": True,
             }
     for name, x in out.items():
         m = MARKET.match(name)
@@ -92,7 +100,7 @@ def market_line(v: "state.View", links: "page.Links") -> str:
     """One line over the strategy cards with a link to each market exploration ('' when there is none)."""
     items = [
         f'<a href="{html.escape(x["href"])}">{html.escape(x["name"])}</a>'
-        f'（{x["day"]}{"" if x["study"] else "，只在这台电脑上"}）'
+        f'（{x["day"]}{"，只在这台电脑上" if x["local"] else ""}）'
         for x in market_pages(v, links)
     ]
     if not items:
@@ -106,11 +114,15 @@ def _market_block(
     """The same list at the top of ``/findings``, with the number of findings each one left."""
     items = []
     for x in market_pages(v, links):
-        n = sum(f["study"] == x["study"] for f in found) if x["study"] else 0
-        note = f"{n} 条发现" if n else ("" if x["study"] else "只在这台电脑上")
+        n = sum(f["study"] == x["study"] for f in found)
+        notes = (
+            x["day"],
+            f"{n} 条发现" if n else "",
+            "只在这台电脑上" if x["local"] else "",
+        )
         items.append(
             f'<li><a href="{html.escape(x["href"])}">{html.escape(x["name"])}</a>'
-            f'　<span class="small">{"　·　".join(filter(None, (x["day"], note)))}</span></li>'
+            f'　<span class="small">{"　·　".join(filter(None, notes))}</span></li>'
         )
     if not items:
         return ""
@@ -128,17 +140,24 @@ def _label(group: str, key: str) -> str:
 
 def _source(f: Dict[str, Any], v: "state.View", links: "page.Links") -> str:
     """The page the finding came from: the study's exploration page (``..._数据探索.html``, DX177) when main has one,
-    else its Markdown on GitHub."""
+    else the page it names in the owner's reports folder, else its Markdown on GitHub.
+    """
     base = f"knowledge/studies/{f['study']}/"
     pages = sorted(
         p
         for p in v.repo.paths
         if p.startswith(base) and "/" not in p[len(base) :] and p.endswith("_数据探索.html")
     )
-    name = pages[-1] if pages else base + "eda.md"
+    if pages:
+        href = links.repo(pages[-1])
+    elif f.get("page") and f["page"] in links.reports:
+        href = f"{links.base}/reports/{quote(f['page'])}"
+    else:
+        texts = [base + n for n in ("eda.md", "README.md")]
+        href = links.repo(next((t for t in texts if t in v.repo.paths), texts[0]))
     sec = re.search(r"§\s*(\d+[a-z]?)", str(f.get("where", "")))
     label = f"探索报告 §{sec.group(1)}" if sec else "探索报告"
-    return f'<a href="{html.escape(links.repo(name))}">{label}</a>'
+    return f'<a href="{html.escape(href)}">{label}</a>'
 
 
 def _chips(f: Dict[str, Any]) -> str:

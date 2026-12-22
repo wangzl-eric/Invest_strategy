@@ -259,6 +259,34 @@ def test_market_explorations_are_listed_although_no_card_leads_to_them():
     assert f"{n} 条发现" in html and "来自 0 张卡和 1 个市场探索" in html
 
 
+def test_a_page_kept_on_the_owners_computer_is_tied_to_its_study_by_its_findings_file():
+    local = "2020-01-02_标普500_隐含波动_数据探索.html"
+    v = view(files_for((STUDY, "market")))
+    path = f"knowledge/studies/{STUDY}/findings.yaml"
+    v.repo.files[path] = v.repo.files[path].replace(
+        "card: market", f"card: market\npage: {local}"
+    )
+    v.repo.paths += [f"knowledge/studies/{STUDY}/README.md"]
+    here = page.Links("", reports=(local,))
+    (row,) = findings_view.market_pages(v, here)
+    assert row["study"] == STUDY and row["local"]
+    html = findings_view.page_html(v, here)
+    n = len(findings_view.rows(v.repo.files))
+    assert f"{n} 条发现　·　只在这台电脑上" in html
+    assert (
+        html.count('href="/reports/2020-01-02_') == n + 1
+    )  # each finding and the list
+    # another computer has no such page: the study's text on GitHub instead of a dead link
+    assert f"{STUDY}/README.md" in findings_view.page_html(v, page.Links(""))
+
+
+@pytest.mark.parametrize("bad", ["数据探索.html", "a/2020-01-02_x_数据探索.html", 3])
+def test_the_page_line_names_an_exploration_page(bad):
+    assert lib.problems_in({**data(), "page": bad}, STUDY)
+    good = {**data(), "page": "2020-01-02_x_数据探索.html"}
+    assert not lib.problems_in(good, STUDY)
+
+
 def test_no_market_exploration_no_block():
     v = view(files_for((STUDY, "IDEA-120")))
     assert findings_view.market_line(v, page.Links("")) == ""
