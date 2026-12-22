@@ -642,6 +642,28 @@ def lending_standards(sp: dict) -> dict:
     return out
 
 
+def hy_oas_aggregate() -> dict:
+    """ICE's high-yield spread against both Moody's spreads, as aggregates only (G245 lead, 2026-12-22): ICE's values
+    are not written out, so the page compares them in one sentence. Full months only: the lake starts on 2023-11-28.
+    """
+    sp = spreads()
+    hy = sp["hy_oas"]
+    days = fred_ref("BAMLH0A0HYM2").groupby(lambda d: pd.Period(d, "M")).size()
+    hy = hy[hy.index > pd.Period("2023-11", "M")]
+    out = {
+        "first_month": str(hy.index[0]),
+        "last_month": str(hy.index[-1]),
+        "days_in_first_lake_month": int(days.iloc[0]),
+    }
+    for name in ("baa_aaa", "baa10y"):
+        d = pd.concat([hy.diff(), sp[name].diff()], axis=1).dropna()
+        out[name] = {
+            "corr_monthly_changes": float(d.iloc[:, 0].corr(d.iloc[:, 1])),
+            "n_months": int(len(d)),
+        }
+    return out
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     p = load_etf_panel(ETFS, start="2002-07-01")
@@ -652,6 +674,7 @@ def main():
         "section5": section5(),
         "section6": section6(),
     }
+    res["hy_oas_aggregate"] = hy_oas_aggregate()
     for k, v in res.items():
         (OUT / f"{k}.json").write_text(
             json.dumps(_clean(v), ensure_ascii=False, indent=1, sort_keys=True) + "\n"

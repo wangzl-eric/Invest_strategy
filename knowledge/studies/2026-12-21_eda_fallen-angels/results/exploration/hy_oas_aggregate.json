@@ -1,0 +1,13 @@
+{
+ "baa10y": {
+  "corr_monthly_changes": 0.831701,
+  "n_months": 21
+ },
+ "baa_aaa": {
+  "corr_monthly_changes": 0.555456,
+  "n_months": 21
+ },
+ "days_in_first_lake_month": 3,
+ "first_month": "2023-12",
+ "last_month": "2025-09"
+}

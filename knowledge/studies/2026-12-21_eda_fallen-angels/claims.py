@@ -502,6 +502,9 @@ CLAIMS = {
             "BAA10Y widest around the 2001 recession",
             lambda d, h: get(d, "s5.recession_table_baa10y[peak=2001-03].widest"),
         ),
+        K("21", "hy.baa10y.n_months"),
+        K("0.83", "hy.baa10y.corr_monthly_changes"),
+        K("0.56", "hy.baa_aaa.corr_monthly_changes"),
     ],
     "图 5.2": [C("0", "month 0 of the chart is the month a recession starts")],
     "图 5.4": [

@@ -36,3 +36,27 @@ outside the three federal shutdowns. Numbers in `alfred_lags.json`.
 | USREC | 700 | 700 | not measurable in ALFRED (vintages start 2011-05). The longest NBER announcement delay since 1980, the 1991-03 trough announced 1992-12-22, is 662 days. The page reads the announcement dates themselves (`knowledge/shared/eda/nber_cycles.yaml`) |
 
 The report reads every series on its reference month for description, so no number on the page changes with the lags.
+
+## Cross-check against signed-off data (the lead, 2026-12-22)
+
+The lead compared the six series with data already signed off:
+
+- BAA − GS10 equals the monthly mean of BAA10Y within 0.014 points on 491 months.
+- GS10 equals the monthly mean of DGS10 within 0.005 on 407 months (from 1993).
+- FEDFUNDS equals the monthly mean of DFF within 0.005 on 869 months.
+- USREC equals the NBER table on all 880 months from 1953-08.
+- No missing month, duplicate or empty value in any of the six.
+- AAA has no second source; DRTSCILM has the two golden values from the Fed's release (2008-10 83.6, 2020-07 71.2).
+
+The sign-off itself is the owner's; this note does not record one.
+
+## Data owners
+
+Moody's Baa and Aaa yields and BAA10Y are tagged "Copyrighted: Citation Required" on FRED, and Moody's notice asks for
+its consent before its data are redistributed. Pages show spreads only (no table or hover text with the two yields), and
+every chart or table built from them carries this line:
+
+数据：穆迪 Baa、Aaa 收益率，经 FRED（圣路易斯联储）；版权归穆迪
+
+ICE's high-yield spread (BAMLH0A0HYM2) is not redistributed either: the exploration page gives it only as aggregates
+(`knowledge/studies/2026-12-21_eda_fallen-angels/results/exploration/hy_oas_aggregate.json`).

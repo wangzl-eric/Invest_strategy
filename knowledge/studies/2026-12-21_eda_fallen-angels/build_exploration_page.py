@@ -45,13 +45,11 @@ SPREAD_COLORS = {
     "baa_aaa": "#0969da",
     "baa10y": "#bf3989",
     "baa_gs10": "#8c959f",
-    "hy_oas": "#bc4c00",
 }
 SPREAD_NAMES = {
     "baa_aaa": "Baa − Aaa（穆迪，全是公司债）",
     "baa10y": "Baa − 10 年国债（BAA10Y，1993 起）",
     "baa_gs10": "Baa − 10 年国债月均（1953–1969）",
-    "hy_oas": "ICE 高收益利差（2023-11 起）",
 }
 
 
@@ -60,6 +58,11 @@ def load(name):
 
 
 S2, S3, S4, S5, S6 = (load(f"section{i}") for i in (2, 3, 4, 5, 6))
+#: ICE's high-yield spread as aggregates only: its values stay out of public files (G245 lead, 2026-12-22)
+HY = load("hy_oas_aggregate")
+#: Under every table and chart built from Moody's yields (sections 5 and 6): FRED tags them "Copyrighted: Citation
+#: Required" and Moody's asks for its consent before its data are redistributed, so the page shows spreads only.
+MOODYS = "数据：穆迪 Baa、Aaa 收益率，经 FRED（圣路易斯联储）；版权归穆迪"
 
 
 def series(d, idx="months", val="values"):
@@ -114,8 +117,13 @@ def tbl(sec, title, head, rows, how, means, kind=""):
     k = f"<p class='kind'>{kind}</p>" if kind else ""
     return label, (
         f"<p class='cap'>{label}　{title}</p>{k}<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>"
-        f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>"
+        f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>{source_line(sec)}"
     )
+
+
+def source_line(sec) -> str:
+    """The Moody's line under every table and chart of sections 5 and 6 (all built from Moody's yields)."""
+    return f"<p class='kind'>{MOODYS}</p>" if sec in (5, 6) else ""
 
 
 def fig_html(sec, title, fig, how, means, kind="", height=400):
@@ -134,7 +142,7 @@ def fig_html(sec, title, fig, how, means, kind="", height=400):
     k = f"<p class='kind'>{kind}</p>" if kind else ""
     return label, (
         f"<p class='cap'>{label}　{title}</p>{k}{div}"
-        f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>"
+        f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>{source_line(sec)}"
     )
 
 
@@ -425,7 +433,12 @@ def section2() -> str:
 一是它对百分比序列只认 −20 到 100，而 DRTSCILM（银行收紧贷款标准的净比例，“收紧的银行占比减放松的占比”）本来就可以在 −100 到 +100 之间，
 有 8 个季度（放松最多时，最低 −32.4）被判为超出范围；二是这次只入湖了六个序列，三个参照值（失业率、10 年国债）不在这次的清单里，程序没有去湖里读，
 把它们当成了没通过。主管决定把“净比例”序列的范围放到 −100 到 100、让参照值和恒等式检查到湖里读别的序列、读不到的记为“没跑”而不算通过，
-并加了两个 DRTSCILM 参照值（2008-10 是 83.6，2020-07 是 71.2）。第二次核验通过（参照值 5 个全对）。两次的报告都保留；签收是所有者的事，签收之前这一页不发出。</p>
+并加了两个 DRTSCILM 参照值（2008-10 是 83.6，2020-07 是 71.2）。第二次核验通过（参照值 5 个全对）。主管另外拿已经签收的数据核对过这六个序列：Baa 减 10 年国债月均收益率（BAA − GS10）和 BAA10Y 的月均
+在 491 个月里相差不超过 0.014 个百分点；GS10 和 DGS10 的月均在 1993 年以来 407 个月里相差不超过 0.005；FEDFUNDS 和 DFF 的月均在 869 个月里
+相差不超过 0.005；USREC 和 NBER 的表在 1953-08 以来 880 个月全部一致；六个序列都没有缺月、重复或空值；AAA 没有第二个来源，
+DRTSCILM 用美联储发布里的两个值核对。两次的报告都保留；签收是所有者的事，签收之前这一页不发出。</p>
+<p><b>版权。</b>穆迪的 Baa、Aaa 收益率和 BAA10Y 在 FRED 上标着“有版权，需注明出处”，穆迪的声明要求转载前取得它的同意。
+所以本页只画利差，不列两档收益率本身；第 5、6 节每张图表下面都注明“{MOODYS}”。ICE 的高收益利差同样不能转载，本页只给它的汇总数（图 5.1）。</p>
 {t}
 {t2}"""
 
@@ -903,7 +916,7 @@ def section5() -> str:
         kind="直觉：衰退被官方确认的时候，利差通常已经宽到头了。这里只是描述六次，不求平均，也不是一条规则。",
     )
     fig = go.Figure()
-    for k in ["baa_aaa", "baa_gs10", "baa10y", "hy_oas"]:
+    for k in ["baa_aaa", "baa_gs10", "baa10y"]:
         s = ser[k]
         mo = s["months"]
         x = [m + "-15" for m in mo]
@@ -927,10 +940,12 @@ def section5() -> str:
         5,
         "信用利差和 NBER 衰退（灰色）",
         fig,
-        "灰色是 NBER 定的衰退月份（高点之后一个月到低点）。蓝线 Baa − Aaa 是两档公司债收益率之差，1919 年起都有；红线 Baa − 10 年国债 1993 年起；"
-        "橙色是 ICE 高收益利差，只有最后两年，水平高得多（约 3–4 个百分点），不能和前两条接起来。1970–1992 年的国债利差留作别的研究的检验段，不画。",
+        "灰色是 NBER 定的衰退月份（高点之后一个月到低点）。蓝线 Baa − Aaa 是两档公司债收益率之差，1919 年起都有；红线 Baa − 10 年国债 1993 年起。"
+        "ICE 的高收益利差不画：湖里只有 2023-11 以来，而且它的数值不能放进公开的文件，下面只给一个汇总数。1970–1992 年的国债利差留作别的研究的检验段，不画。",
         "每次衰退前后利差都变宽，但宽多少差别很大：2008 年 Baa − Aaa 到 3.4、BAA10Y 到 6.0，2001 年只到 1.4 和 3.3。"
-        "也有很多次变宽没有衰退（1998、2011、2015–16、2022，见 5.4 节）。利差高不等于衰退，衰退一定伴随利差变宽。",
+        "也有很多次变宽没有衰退（1998、2011、2015–16、2022，见 5.4 节）。利差高不等于衰退，衰退一定伴随利差变宽。"
+        f"高收益利差（ICE）和它们一起动：{HY['first_month']} 到 {HY['last_month']} 的 {HY['baa10y']['n_months']} 个月变化，"
+        f"和 BAA10Y 的相关 {num(HY['baa10y']['corr_monthly_changes'])}，和 Baa − Aaa {num(HY['baa_aaa']['corr_monthly_changes'])}。",
         height=440,
     )
 
@@ -1667,7 +1682,7 @@ def main():
 <h2 id="s9">9. 来源和做法</h2>
 <table><thead><tr><th>什么</th><th>从哪来</th><th>什么时候算的</th></tr></thead><tbody>
 <tr><td>ETF 日收益（ANGL、FALN、HYG、LQD、IEF、SPY）</td><td>数据湖 yfinance，所有者 2026-12-22 签收（WARN）</td><td>2026-12-22，<code>exploration.py</code></td></tr>
-<tr><td>Baa、Aaa、10 年国债、联邦基金利率、NBER 衰退月份</td><td>FRED，2026-12-22 新入湖（G245），第二次核验通过（滞后按 ALFRED 和美联储发布日实测）；等所有者签收</td><td>2026-12-22</td></tr>
+<tr><td>Baa、Aaa、10 年国债、联邦基金利率、NBER 衰退月份</td><td>FRED，2026-12-22 新入湖（G245），第二次核验通过（滞后按 ALFRED 和美联储发布日实测）；等所有者签收。{MOODYS}</td><td>2026-12-22</td></tr>
 <tr><td>BAA10Y、CPI、失业率、工业生产、就业、VIX、10 年减 2 年</td><td>FRED，数据湖已签收的版本</td><td>2026-12-22</td></tr>
 <tr><td>NBER 转折点和宣布日期</td><td>{a(NBER_DATES, 'NBER 周期表')}（2023-03-14 更新）、{a(NBER_ANN, 'NBER 公告列表')}；存在 <code>knowledge/shared/eda/nber_cycles.yaml</code></td><td>2026-12-22 抄录</td></tr>
 <tr><td>产品事实</td><td>各发行人网站、ICE 和彭博的指数规则、SEC 上的招募说明书（链接见第 1 节）</td><td>2026-12-22 读取</td></tr>

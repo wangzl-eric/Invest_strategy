@@ -29,9 +29,10 @@ PAGE = HERE / "2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.h
 
 
 def data() -> dict:
-    return {
-        f"s{i}": json.loads((R / f"section{i}.json").read_text()) for i in range(2, 7)
-    }
+    d = {f"s{i}": json.loads((R / f"section{i}.json").read_text()) for i in range(2, 7)}
+    # ICE's high-yield spread as aggregates only
+    d["hy"] = json.loads((R / "hy_oas_aggregate.json").read_text())
+    return d
 
 
 def check(list_only: bool = False) -> int:

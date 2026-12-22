@@ -95,3 +95,17 @@
   knowledge/studies/2026-12-21_eda_fallen-angels/{exploration.py,build_exploration_page.py,check_numbers.py,claims.py,
   exploration_plan.md,results/exploration/section6.json,the page}, this file.
 - Status: COMPLETE
+
+### 2026-12-22 — G245: data owners — ICE line out, Moody's credit line (rf-team-g162-credit-hedge)
+- The lead (the repo is public): figure 5.1 no longer draws ICE's high-yield spread; its comparison is one sentence of
+  aggregates, saved alone in `results/exploration/hy_oas_aggregate.json` (correlation of monthly changes 2023-12 to
+  2025-09, 21 months: 0.83 with BAA10Y, 0.56 with Baa − Aaa), keyed in claims.py. ICE monthly values are still in
+  `results/exploration/section5.json` (series `hy_oas`) and the walkthrough `eda.ipynb` that prints it; both exist only on
+  this branch, left as they are for the lead.
+- Moody's Baa, Aaa and BAA10Y: spreads only, no raw yields in any table, hover or saved file; every table and chart of
+  sections 5 and 6 carries 数据：穆迪 Baa、Aaa 收益率，经 FRED（圣路易斯联储）；版权归穆迪; the same line and the lead's
+  cross-check against signed-off data are in `docs/data/history/2026-12-22_g245_fred_credit_series/README.md`.
+  IDEA-111's page (on main) draws BAA10Y without the line; not rebuilt here.
+- Files: exploration.py, build_exploration_page.py, claims.py, check_numbers.py, results/exploration/hy_oas_aggregate.json,
+  the page, eda.ipynb, the data note, this file. No sign-off row written.
+- Status: COMPLETE
