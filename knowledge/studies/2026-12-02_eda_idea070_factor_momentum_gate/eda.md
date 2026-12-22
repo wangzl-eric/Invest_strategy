@@ -113,7 +113,15 @@ two recorded monthly series on an off indicator: on minus off 0.102, standard er
 Recommendation: spec
 Reason: the rank works after a winning month and not after a losing one, as the card said, and the gate is not the market or the bear state in another form; but the flow link was not found and the difference restates a known autocorrelation, so one condition test decides
 Concluded: 2026-12-23
-Lead decision: spec (lead, 2026-12-23). One counted screen of the ranking itself, not the condition test recommended above:
+Lead decision: close (lead, 2026-12-23). The recorded screen (ledger row 108) is a PASS by the rules and stays recorded, but the gate adds nothing to plain momentum. After costs both long-short books earn the same per unit of risk (Sharpe about 0.20), and the version we could hold, the 25 strongest funds, earns about 2 points a year less than SPY at the same beta. The gap the exploration saw came from reading the gate at month-end; in mid-month it reverses. Lesson: read a monthly state on other days of the month before building a card on it.
+
+**Read after the run, 2026-12-23** ([回测页](2026-12-23_IDEA-070_动量停一停_回测.html), figure 3). Rank IC with the gate on minus off, by the day the gate
+is read, 2001-02 to 2025-09: last session of the month +0.094, last five sessions +0.077 (+0.061 on, −0.016 off), 13 to 18
+sessions before month-end −0.048 (+0.032 on, +0.080 off), every session +0.016 (t 0.6); the same shape in 2001–2012 and
+2013–2025. The books are the recorded ones: under the engine's no-trade band about 23% of gross stays invested while the
+gate is off.
+
+*Note, 2026-12-23: the decision before the run, spec.* One counted screen of the ranking itself, not the condition test recommended above:
 hold the top third by 12-1 momentum only while last year's winners have beaten the losers over the past 21 sessions, T-bills
 otherwise. A condition test counts a paused month as zero and subtracts the plain ranking on the same dates, so the good months
 cancel and only the losing months' −0.027 is left, about 0.012 a month on average. It answers whether a pause helps a ranking that

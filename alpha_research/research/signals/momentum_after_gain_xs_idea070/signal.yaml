@@ -1,0 +1,96 @@
+# 2026-12-23: written by Claude (RF-TEAM G274, researcher bond-state; plan by the research lead). PRE-REGISTRATION,
+# committed before any run. One recorded run, one variant, nothing searched, never re-run with other settings.
+#
+# THE QUESTION. Is the 12-1 momentum rank worth holding when it is held only while last year's winners have just beaten
+# the losers? Not: does a pause help the plain ranking. A condition test answers that one: it counts a paused month as
+# zero and nets out the good months.
+#
+# THE RULE.
+#   Funds: the 77 equity ETFs of the study's spread.py (UNIVERSE). Score at session t: centred rank of r(t-252, t-21),
+#   as xsmom_12_1.
+#   Spread F(t): equal-weight total return over the 21 sessions to t of the top third by the score of t-21, minus the
+#   bottom third; at least 15 funds. The study took the thirds at the previous month-end; the signal takes them 21
+#   sessions back.
+#   Gate: F(t) > 0 gives the score; otherwise no fund has a score that day, so the book is flat and earns bills.
+#   Horizon 21 sessions, gate and rank read every 5 sessions (a state made of one month of returns is stale a month
+#   later; fixed before the run). Screen rule set 3, universe rules 2, cross-sectional, research clock 2025-09-30.
+#
+# THE SAMPLE. Prices are read from 1990-01-01; no score before 2001-02-01. The study began in 2001-02 with 22 funds;
+# 2000-01-24 to 2001-01 could be scored but is left out because the study left it out, and nobody has read its returns.
+# The score table starts at 2001-02-01 (lead's decision of 2026-12-23, taken before any return was read): the earlier
+# prices feed the windows, and the signal and its baselines are measured over the same days, the study's sample.
+#
+# THE GATES AGAINST THE SHAPE OF THIS TRADE (code read by the lead, alpha_research/signals/evaluate.py).
+#   Mean rank IC: daily_ic leaves out days with fewer than 3 scored funds, so paused days are not in the mean. The
+#   baselines' mean runs over all days. Plain 12-1 momentum is a baseline: the gated rank must have a higher mean than
+#   it and a spanning alpha above zero. That is the card's claim.
+#   Half-life: decay shifts the score by k sessions and asks when the IC has halved. With 21-session rebalancing a
+#   one-month state fails this by construction; with 5 sessions the gate measures what it is for. A fail is a result.
+#   FDR: n_trials 14 = ten ledger rows of xs_momentum (28 to 31, 99 to 102, 106, 107; recounted 2026-12-23) + the
+#   spread autocorrelation 0.14 seen on 2026-12-02 (counted as one look by the lead's ruling on the card) + two
+#   readings of data after 2021 on the exploration page (counted by the lead on 2026-12-23, after the first pre-check
+#   held): the gate's changes from 2021-01 to 2025-09 (0.42 a month) and the ungated spread's mean to 2025-09 (+0.21%
+#   a month) + this run. As the smallest p of 14 it needs about 0.0048, t about 2.6.
+#   LONG-ONLY TRAP: the engine's long_only_book holds the top 77 // 3 = 25 funds whatever is listed. In 2001 only 22
+#   funds have a score, so it would hold all of them. The page's long-only curve therefore takes the top third of the
+#   funds scored THAT day (engine portfolio_returns, measured costs, no-trade band), and the engine's own top_25 stands
+#   beside it.
+#
+# WHAT HAS BEEN SEEN. Looks 106 and 107 (training to 2021: rank IC -0.027 with the gate off, +0.075 on); the three
+# parts of the training period (difference 0.03 in 2001-07, 0.12 in 2008-12, 0.14 in 2013-21); the spread's monthly
+# autocorrelation 0.14. No ledger look read the ranking past 2021, but the exploration page did read past it: it draws
+# the spread month by month to 2025-09, counts the gate's changes from 2021-01 (0.42 a month, as before) and gives the
+# ungated spread's mean to 2025-09 (+0.21% a month; training +0.23%). The window after 2021 is weak evidence, not a
+# holdout.
+schema_version: 1
+signal_id: momentum_after_gain_xs_idea070
+family: xs_momentum
+idea_ids: [IDEA-070]
+evidence_tier: novel
+kind: continuous
+scope: cross_sectional
+gate_rules: 3
+universe_rules: 2
+primary_horizon: 21
+rebalance_days: 5
+signal_fn: xsmom_12_1_after_gain
+inputs:
+  - kind: etf_bars
+    ids: [SPY, IWM, QUAL, USMV, IWD, IWN, IWO, IJH, RSP, MTUM, SCHD, XLK, XLF, XLE, XLV, XLI, XLY, XLP, XLU, XLB, IYR, VOX, SMH, IGV, FDN, CIBR, SKYY, KBE, KRE, KIE, XBI, IHI, XHB, XRT, ITA, IYT, XOP, OIH, AMLP, XME, EEM, EWJ, INDA, FXI, EWT, EWY, EWA, EWH, EWS, AAXJ, VNM, KSA, EIDO, EFA, VGK, EWU, EWG, EWQ, EWL, EWI, EWP, EZA, EWC, EWZ, EWW, ILF, MOO, KWEB, GDX, GDXJ, SILJ, COPX, URA, ICLN, LIT, IGF, BOTZ]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [SPY, IWM, QUAL, USMV, IWD, IWN, IWO, IJH, RSP, MTUM, SCHD, XLK, XLF, XLE, XLV, XLI, XLY, XLP, XLU, XLB, IYR, VOX, SMH, IGV, FDN, CIBR, SKYY, KBE, KRE, KIE, XBI, IHI, XHB, XRT, ITA, IYT, XOP, OIH, AMLP, XME, EEM, EWJ, INDA, FXI, EWT, EWY, EWA, EWH, EWS, AAXJ, VNM, KSA, EIDO, EFA, VGK, EWU, EWG, EWQ, EWL, EWI, EWP, EZA, EWC, EWZ, EWW, ILF, MOO, KWEB, GDX, GDXJ, SILJ, COPX, URA, ICLN, LIT, IGF, BOTZ]
+params:
+  lookback: 252
+  skip: 21
+  spread_sessions: 21
+  min_names: 15
+  first_score: "2001-02-01"
+n_trials: 14
+start: "1990-01-01"
+author: claude
+created: 2026-12-23
+description: >
+  12-1 momentum across 77 equity ETFs, held only while the momentum spread of the past 21 sessions is positive
+  (top third by the score of 21 sessions before, minus the bottom third); no score for any fund otherwise. Read every
+  five sessions.
+thesis:
+  rationale: >-
+    Investors react slowly to news about a basket of shares and then chase what has done well, so last year's winners
+    keep winning, but in streaks. While they have just beaten the losers the chasing money is still arriving; after a
+    losing month leadership is often turning. Holding the rank only in the first state keeps the streaks and drops the
+    turns.
+  earns:
+    source: mispricing
+    detail: >-
+      Basket momentum from under-reaction and performance chasing, held only while it has just been working: holders
+      who take profit on winners and buy laggards while the trend still runs under-price the winners.
+  fails_when:
+  - when: In choppy markets the spread's sign flips at random and the gate only adds turnover and idle weeks
+    proxy: high_vol
+  - when: >-
+      After a bear market the rank holds defensive funds into the rebound, and one good month for them switches the
+      book on just before the next turn
+    proxy: equity_bear
+  - when: Factor momentum has been public since 2019 and is traded by factor-timing funds
+    proxy: post_2021

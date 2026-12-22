@@ -2170,3 +2170,87 @@
   status: benchmark
   first_seen: 2026-12-23
   run: currency_carry_xs_idea067@ac91ec6be3b0#对照
+
+- id: M-222
+  name: 开关动量多空组合：赢家刚赢过才按 12-1 动量做多做空（IDEA-070）
+  kind: signal
+  parent: null
+  change: IDEA-070 事先写好的规则，完整检验一次：最近 21 天赢家跑赢输家才持有排名
+  card: IDEA-070
+  studies:
+  - knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate
+  - alpha_research/research/signals/momentum_after_gain_xs_idea070
+  prs: [459]
+  status: rejected
+  first_seen: 2026-12-23
+  run: momentum_after_gain_xs_idea070@5841d4e5e602#signal
+
+- id: M-223
+  name: 普通 12-1 动量多空组合（IDEA-070 的比较对象）
+  kind: benchmark
+  parent: null
+  change: 同样 77 只 ETF 的 12-1 动量排名，一直持有
+  card: IDEA-070
+  studies:
+  - knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate
+  - alpha_research/research/signals/momentum_after_gain_xs_idea070
+  prs: [459]
+  status: benchmark
+  first_seen: 2026-12-23
+  run: momentum_after_gain_xs_idea070@5841d4e5e602#momentum_12_1
+
+- id: M-224
+  name: 开关动量只做多：当天有打分基金里最强的三分之一，停时拿国库券
+  kind: signal
+  parent: M-222
+  change: 只做多前三分之一，开关停时拿国库券
+  card: IDEA-070
+  studies:
+  - knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate
+  - alpha_research/research/signals/momentum_after_gain_xs_idea070
+  prs: [459]
+  status: rejected
+  first_seen: 2026-12-23
+  run: momentum_after_gain_xs_idea070@5841d4e5e602#top_third_gated
+
+- id: M-225
+  name: 普通动量只做多：最强的三分之一，一直持有（IDEA-070 的比较对象）
+  kind: benchmark
+  parent: null
+  change: 12-1 动量最强的三分之一，一直持有
+  card: IDEA-070
+  studies:
+  - knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate
+  - alpha_research/research/signals/momentum_after_gain_xs_idea070
+  prs: [459]
+  status: benchmark
+  first_seen: 2026-12-23
+  run: momentum_after_gain_xs_idea070@5841d4e5e602#top_third_plain
+
+- id: M-226
+  name: 开关动量固定前 25 只（筛选记录的账本，IDEA-070）
+  kind: signal
+  parent: M-222
+  change: 固定拿前 25 只（早年不足 25 只时等于全部）
+  card: IDEA-070
+  studies:
+  - knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate
+  - alpha_research/research/signals/momentum_after_gain_xs_idea070
+  prs: [459]
+  status: rejected
+  first_seen: 2026-12-23
+  run: momentum_after_gain_xs_idea070@5841d4e5e602#top_25
+
+- id: M-227
+  name: 全部股票 ETF 等额持有（IDEA-070 的比较对象）
+  kind: benchmark
+  parent: null
+  change: 当天有动量值的基金全部等额持有
+  card: IDEA-070
+  studies:
+  - knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate
+  - alpha_research/research/signals/momentum_after_gain_xs_idea070
+  prs: [459]
+  status: benchmark
+  first_seen: 2026-12-23
+  run: momentum_after_gain_xs_idea070@5841d4e5e602#equal_weight

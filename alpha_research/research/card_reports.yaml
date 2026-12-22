@@ -26,3 +26,6 @@ IDEA-067:
   # G244's currency page, kept on the owner's computer (its numbers come from exchange settlement prices). The committed
   # 2026-12-07 page of the earlier power read is listed on the card as related
   exploration: 2026-12-22_IDEA-067_货币利差_数据探索.html
+IDEA-070:
+  # the study's page with the books and the read-day chart; the screen's research-pack page is listed as related
+  backtest: knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate/2026-12-23_IDEA-070_动量停一停_回测.html
