@@ -30,3 +30,34 @@
   eda.ipynb), knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md, docs/data/ledger.jsonl and DATA_TRACKER.md (written
   by the ingest and verify runs), data/verification/fred/macro/global/2026-12-22/, this file.
 - Status: COMPLETE (the lead box and the DRTSCILM decision are the lead's)
+
+### 2026-12-22 — G245: lead's review applied (data checks, five readings, section 8 as findings) (rf-team-g162-credit-hedge)
+- Data (lead's decisions): the FRED verifier lets a "Net Percentage" series run from -100 to 100 and reads golden and
+  identity series outside a partial manifest from the lake (a check without a file is "not run", never passed); two
+  DRTSCILM golden values (83.6, 71.2). Lags measured from ALFRED first releases and the Fed's survey archive: BAA/AAA 49,
+  GS10/FEDFUNDS 44, DRTSCILM 55 (the 1997-2002 surveys came out up to 55 days after the quarter's first day), USREC
+  700 kept. Six series ingested again; verify run 2 PASS (golden 5/5); run 1's FAIL row and report kept. Sign-off is
+  the owner's (the plan said the lead's; corrected). Note: `docs/data/history/2026-12-22_g245_fred_credit_series/`.
+- Readings corrected (the earlier entry's findings above are superseded where they differ):
+  - Tails: without the 50 days 2020-02-20..04-30, ANGL's daily excess kurtosis is 7.0 (48 with them; SPY 7.6). At 10%
+    volatility the 5% monthly shortfall on each fund's long sample is close to SPY's in the same months (HYG 6.6% vs
+    6.2%, LQD 6.3% vs 6.5%, ANGL 6.0% vs 5.9% from 2012-05). The "11% against 7%" was a mean of two months.
+  - Drawdowns: by day 2020 is deeper than 2022 (ANGL -29.3% vs -19.3%); only month-ends show the reverse.
+  - The low before a recession, searched since the previous recession ended: 8 to 70 months (Baa-Aaa), 10 to 75
+    (BAA10Y): no steady lead. The final widening starts 0 to 14 months before.
+  - New first table of section 5: in five of six recessions since 1980 the spread had reached its in-recession widest
+    by the month NBER announced the start (+1, -8, +3, +1, 0, +2).
+  - Lead-lag: BAA10Y on industrial production peaks at +5 (-0.59) with 2008 and at +1 (-0.40) without 2007-06..2010-12.
+  - Widenings on one scale (each series' top 10% of 12-month rises since 1993, chosen after the fact): 2011 and 2022
+    pass only on Baa-Aaa and barely; both spreads have close to half their widenings without a recession. My own 2011
+    story said BAA10Y widened less; it widened more (+0.83 vs +0.71); corrected.
+- Section 8: five findings, each with a number, its place on the page, its driver and its timing against stress
+  (DX179); three untested hypotheses (one replaced: the fund discount to NAV in a liquidity event).
+- Shared: `recession_lead_table`, `nber_timing_table`, `widening_by_quantile` in `knowledge/shared/eda/explore.py`,
+  14 unit tests.
+- Files: alpha_research/quant_data/{verify_fred.py,pit.py}, tests/unit/{test_fred_lake.py,test_pit.py,test_eda_explore.py},
+  knowledge/shared/eda/explore.py, docs/data/history/2026-12-22_g245_fred_credit_series/, data/verification/fred/macro/
+  global/2026-12-22/, docs/data/ledger.jsonl and DATA_TRACKER.md (written by the runs and the tracker CLI), the IDEA-110
+  folder (exploration.py, build_exploration_page.py, results/exploration/, the page, exploration_plan.md, study.yaml),
+  knowledge/studies/INDEX.md, this file.
+- Status: COMPLETE (the owner's sign-off of the six series is pending; the page does not go out before it)

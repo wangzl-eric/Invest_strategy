@@ -190,7 +190,10 @@ def test_nber_timing_table_sign_and_later_higher_peak():
         t.loc[0, "widest_month"] == "2001-03"
         and t.loc[0, "announced_minus_widest"] == 2
     )
-    assert t.loc[0, "later_higher"] == "2001-12"
+    assert (
+        t.loc[0, "later_higher"] == "2001-12"
+        and t.loc[0, "later_high_month"] == "2001-12"
+    )
     assert t.loc[1, "announced_minus_widest"] == -1 and pd.isna(
         t.loc[1, "later_higher"]
     )
@@ -209,8 +212,15 @@ def test_widening_by_quantile_classes_episodes():
     ]  # runs into the 2001-01 peak: in recession
     s["2001-04":"2006-12"] = 1.0
     s["2003-03":"2003-06"] = [1.5, 2.0, 2.4, 2.4]  # no recession within 12 months
+    s["2005-08":"2005-11"] = [
+        1.5,
+        2.0,
+        2.4,
+        2.4,
+    ]  # starts 4 months after the 2005-04 trough
     thr, ep = ex.widening_by_quantile(s, _toy_cycles(), q=0.95)
     assert thr > 0
     kinds = dict(zip(ep["first"].str[:4], ep["kind"]))
     assert kinds["2001"] == "in recession"
     assert kinds["2003"] == "none"
+    assert kinds["2005"] == "after recession"

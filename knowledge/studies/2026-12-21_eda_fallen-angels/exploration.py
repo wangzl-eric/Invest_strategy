@@ -34,6 +34,10 @@ DAILY_FROM = {
     "FALN": "2018-01-01",
 }  # SL-010: monthly returns only before these dates
 RES001_END = pd.Period("1992-12", "M")
+COVID = (
+    "2020-02-20",
+    "2020-04-30",
+)  # the 50 trading days the lead's review singled out (2026-12-22)
 LAST_MONTH = pd.Period("2025-09", "M")
 
 
@@ -236,6 +240,64 @@ def section3(p) -> dict:
         cnt, _ = np.histogram(z.clip(-8, 8), bins=edges)
         hist[t] = {"edges": edges.tolist(), "count": cnt.tolist(), "n": int(len(z))}
     out["hist_daily_common_z"] = hist
+    # G245 lead review (2026-12-22): the tails with and without the 50 days of 2020-02-20..04-30
+    win = (common_d.index >= COVID[0]) & (common_d.index <= COVID[1])
+    out["covid_window"] = {
+        "start": COVID[0],
+        "end": COVID[1],
+        "days": int(win.sum()),
+        "of": len(common_d),
+    }
+    out["kurt_daily_common"] = {
+        t: {
+            "all": float(common_d[t].kurt()),
+            "ex_covid": float(common_d[~win][t].kurt()),
+        }
+        for t in ETFS
+    }
+    out["tails_daily_common_10vol_ex_covid"] = _frame(
+        ex.tail_table(common_d[~win], freq="D")
+    )
+    # each fund's long monthly sample (first full month on) beside SPY in the same months, 5% shortfall at 10% vol
+    covid_m = pd.period_range("2020-02", "2020-04", freq="M")
+    long_m = {}
+    for t in ["ANGL", "FALN", "HYG", "LQD", "IEF"]:
+        m = mret[[t, "SPY"]]
+        m = m.loc[m[t].first_valid_index() + 1 :].dropna()
+        row = {"first": str(m.index.min()), "last": str(m.index.max())}
+        for lab, mm in (("all", m), ("ex_covid", m[~m.index.isin(covid_m)])):
+            tt = ex.tail_table(mm, qs=(0.05, 0.01), freq="M")
+            row[lab] = {
+                "n": len(mm),
+                "es5": float(tt.loc[t, "es_0.05"]),
+                "es5_spy": float(tt.loc["SPY", "es_0.05"]),
+                "es1": float(tt.loc[t, "es_0.01"]),
+                "es1_spy": float(tt.loc["SPY", "es_0.01"]),
+            }
+        long_m[t] = row
+    out["tails_monthly_long_vs_spy_10vol"] = long_m
+    # daily drawdowns beside month-end ones, 2020 and 2022 (total return)
+    dd = {}
+    for t in ["ANGL", "FALN", "HYG", "LQD"]:
+        w = (1 + daily[t].dropna()).cumprod()
+        me = w.resample("ME").last()
+        for a, b in (("2020-01-01", "2020-12-31"), ("2022-01-01", "2023-06-30")):
+            tr = w.loc[a:b].idxmin()
+            hi = w.loc[:tr].max()
+            row = {
+                "daily_depth": float(w[tr] / hi - 1),
+                "daily_trough": str(tr.date()),
+                "month_end_depth": float((me / me.cummax() - 1).loc[a:b].min()),
+                "month_end_trough": str(
+                    (me / me.cummax() - 1).loc[a:b].idxmin().date()
+                ),
+            }
+            if a.startswith("2020"):
+                row["recovered_by_2020_03_31"] = float(
+                    (w.loc[:"2020-03-31"].iloc[-1] - w[tr]) / (hi - w[tr])
+                )
+            dd[f"{t}_{a[:4]}"] = row
+    out["drawdowns_daily_vs_month_end"] = dd
     # rolling 63-day volatility (volatility clustering picture), common window, sampled weekly
     rv = (daily.rolling(63).std() * np.sqrt(252)).loc["2007-06-01":].iloc[::5]
     out["rolling_vol"] = {
@@ -325,6 +387,59 @@ def section5() -> dict:
                 ex.lead_lag_corr(lvl, a, range(-24, 25)).set_index("lag")
             )
     out["lead_lag"] = ll
+    # G245 lead review (2026-12-22)
+    # C: the low since the previous recession ended, and the start of the final widening (no fixed look-back)
+    out["recession_lead_baa_aaa"] = _frame(
+        ex.recession_lead_table(sp["baa_aaa"], post53).iloc[1:]
+    )
+    out["recession_lead_baa10y"] = _frame(ex.recession_lead_table(sp["baa10y"], post93))
+    # D: the widest month inside each recession against NBER's announcement of its start (1980 on)
+    nt_ba = ex.nber_timing_table(sp["baa_aaa"], post53)
+    nt_b10 = ex.nber_timing_table(sp["baa10y"], post93)
+    out["nber_timing"] = _frame(
+        pd.concat(
+            [
+                nt_ba[nt_ba["peak"].isin(["1980-01", "1981-07", "1990-07"])].assign(
+                    spread="baa_aaa"
+                ),
+                nt_b10.assign(spread="baa10y"),
+            ]
+        ).reset_index(drop=True)
+    )
+    # E: the lead-lag of BAA10Y and Baa-Aaa 12-month changes on industrial production without 2007-06..2010-12
+    excl = pd.period_range("2007-06", "2010-12", freq="M")
+    ipy = act["ip_yoy"].copy()
+    ipy[ipy.index.isin(excl)] = np.nan
+    ll_ex = {}
+    for sname, s, start in (
+        ("baa10y", sp["baa10y"], "1994-01"),
+        ("baa_aaa", sp["baa_aaa"], "1955-01"),
+    ):
+        ds = s.diff(12)
+        ds = ds[ds.index >= pd.Period(start, "M")]
+        ds[ds.index.isin(excl)] = np.nan
+        ll_ex[f"{sname}__ip_yoy"] = _frame(
+            ex.lead_lag_corr(ds, ipy, range(-24, 25)).set_index("lag")
+        )
+    out["lead_lag_ex_2007_2010"] = ll_ex
+    # F: widenings on each series' own scale since 1993 (top 10% of 12-month rises), classed against recessions
+    wq = {}
+    for name in ("baa10y", "baa_aaa"):
+        s = sp[name][sp[name].index > RES001_END]
+        thr, ep = ex.widening_by_quantile(s, cyc, q=0.90)
+        rise = s - s.rolling(13, min_periods=13).min()
+        wq[name] = {
+            "threshold": thr,
+            "episodes": _frame(ep),
+            "rise_2011_09": float(rise[pd.Period("2011-09", "M")]),
+            "rise_2022_max": float(
+                rise.loc[pd.Period("2022-01", "M") : pd.Period("2022-12", "M")].max()
+            ),
+            "rise_2022_max_month": str(
+                rise.loc[pd.Period("2022-01", "M") : pd.Period("2022-12", "M")].idxmax()
+            ),
+        }
+    out["widenings_q90_since_1993"] = wq
     # chart series
     out["series"] = {
         k: {"months": [str(m) for m in v.index], "values": _clean(v.tolist())}

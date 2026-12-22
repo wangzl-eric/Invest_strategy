@@ -391,7 +391,7 @@ def nber_timing_table(
     """Per recession: the widest month from the peak to the trough, the month NBER announced the start, and
     ``announced_minus_widest`` = announcement month minus widest month (> 0: the spread had peaked before the recession
     became official). ``later_higher`` is the first month within ``after`` months of the trough (and before the next
-    peak) at which the spread went above that in-recession high, if any. Description only.
+    peak) at which the spread went above that in-recession high, if any; ``later_high_month`` the highest month there. Description only.
     """
     s = spread.dropna()
     rows = []
@@ -420,6 +420,7 @@ def nber_timing_table(
         above = later[later > win.max()]
         row["later_higher"] = str(above.index[0]) if len(above) else None
         row["later_high"] = float(later.max()) if len(above) else None
+        row["later_high_month"] = str(later.idxmax()) if len(above) else None
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -433,8 +434,8 @@ def widening_by_quantile(
 ) -> tuple[float, pd.DataFrame]:
     """Widening episodes on each series' own scale: a month counts when the spread's rise from its low of the previous
     ``window`` months is in the top ``1 - q`` of such rises over the sample. Each episode is classed ``in recession``
-    (touches a recession month), ``before recession`` (a peak within ``before`` months after its last month) or
-    ``none``. Returns the threshold and the episodes. The cut is a convention chosen after the episodes were known.
+    (a flagged month is a recession month), ``before recession`` (a peak within ``before`` months after its last
+    flagged month), ``after recession`` (it starts within ``before`` months after a trough) or ``none``. Returns the threshold and the episodes. The cut is a convention chosen after the episodes were known.
     """
     s = spread.dropna()
     rise = s - s.rolling(window + 1, min_periods=window + 1).min()
@@ -445,11 +446,14 @@ def widening_by_quantile(
         return thr, ep
     cls = []
     for _, e in ep.iterrows():
-        last = pd.Period(e["last"], "M")
-        if e.get("recession"):
+        first, last = pd.Period(e["first"], "M"), pd.Period(e["last"], "M")
+        span = rec[(rec.index >= first) & (rec.index <= last)]
+        if span.max() > 0:
             cls.append("in recession")
-        elif any((pk - last).n in range(0, before + 1) for pk in cycles["peak"]):
+        elif any(0 <= (pk - last).n <= before for pk in cycles["peak"]):
             cls.append("before recession")
+        elif any(0 < (first - tr).n <= before for tr in cycles["trough"]):
+            cls.append("after recession")
         else:
             cls.append("none")
     return thr, ep.assign(kind=cls)

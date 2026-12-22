@@ -5141,6 +5141,748 @@
    }
   ]
  },
+ "lead_lag_ex_2007_2010": {
+  "baa10y__ip_yoy": [
+   {
+    "corr": 0.208016,
+    "lag": -24,
+    "n": 314
+   },
+   {
+    "corr": 0.225509,
+    "lag": -23,
+    "n": 315
+   },
+   {
+    "corr": 0.24402,
+    "lag": -22,
+    "n": 316
+   },
+   {
+    "corr": 0.275034,
+    "lag": -21,
+    "n": 317
+   },
+   {
+    "corr": 0.304435,
+    "lag": -20,
+    "n": 318
+   },
+   {
+    "corr": 0.338613,
+    "lag": -19,
+    "n": 319
+   },
+   {
+    "corr": 0.361947,
+    "lag": -18,
+    "n": 320
+   },
+   {
+    "corr": 0.367569,
+    "lag": -17,
+    "n": 321
+   },
+   {
+    "corr": 0.368221,
+    "lag": -16,
+    "n": 322
+   },
+   {
+    "corr": 0.374563,
+    "lag": -15,
+    "n": 323
+   },
+   {
+    "corr": 0.38592,
+    "lag": -14,
+    "n": 324
+   },
+   {
+    "corr": 0.388873,
+    "lag": -13,
+    "n": 325
+   },
+   {
+    "corr": 0.387856,
+    "lag": -12,
+    "n": 326
+   },
+   {
+    "corr": 0.366364,
+    "lag": -11,
+    "n": 327
+   },
+   {
+    "corr": 0.300832,
+    "lag": -10,
+    "n": 328
+   },
+   {
+    "corr": 0.231684,
+    "lag": -9,
+    "n": 329
+   },
+   {
+    "corr": 0.170265,
+    "lag": -8,
+    "n": 330
+   },
+   {
+    "corr": 0.109723,
+    "lag": -7,
+    "n": 331
+   },
+   {
+    "corr": 0.043386,
+    "lag": -6,
+    "n": 332
+   },
+   {
+    "corr": -0.012409,
+    "lag": -5,
+    "n": 333
+   },
+   {
+    "corr": -0.055983,
+    "lag": -4,
+    "n": 334
+   },
+   {
+    "corr": -0.107376,
+    "lag": -3,
+    "n": 335
+   },
+   {
+    "corr": -0.169637,
+    "lag": -2,
+    "n": 336
+   },
+   {
+    "corr": -0.25005,
+    "lag": -1,
+    "n": 337
+   },
+   {
+    "corr": -0.345013,
+    "lag": 0,
+    "n": 338
+   },
+   {
+    "corr": -0.396376,
+    "lag": 1,
+    "n": 336
+   },
+   {
+    "corr": -0.363638,
+    "lag": 2,
+    "n": 334
+   },
+   {
+    "corr": -0.319785,
+    "lag": 3,
+    "n": 332
+   },
+   {
+    "corr": -0.297794,
+    "lag": 4,
+    "n": 330
+   },
+   {
+    "corr": -0.295508,
+    "lag": 5,
+    "n": 328
+   },
+   {
+    "corr": -0.290007,
+    "lag": 6,
+    "n": 326
+   },
+   {
+    "corr": -0.287359,
+    "lag": 7,
+    "n": 324
+   },
+   {
+    "corr": -0.279108,
+    "lag": 8,
+    "n": 322
+   },
+   {
+    "corr": -0.261122,
+    "lag": 9,
+    "n": 320
+   },
+   {
+    "corr": -0.241786,
+    "lag": 10,
+    "n": 318
+   },
+   {
+    "corr": -0.198438,
+    "lag": 11,
+    "n": 316
+   },
+   {
+    "corr": -0.125694,
+    "lag": 12,
+    "n": 314
+   },
+   {
+    "corr": -0.077559,
+    "lag": 13,
+    "n": 312
+   },
+   {
+    "corr": -0.079289,
+    "lag": 14,
+    "n": 310
+   },
+   {
+    "corr": -0.095509,
+    "lag": 15,
+    "n": 308
+   },
+   {
+    "corr": -0.087121,
+    "lag": 16,
+    "n": 306
+   },
+   {
+    "corr": -0.052168,
+    "lag": 17,
+    "n": 304
+   },
+   {
+    "corr": -0.003301,
+    "lag": 18,
+    "n": 302
+   },
+   {
+    "corr": 0.054189,
+    "lag": 19,
+    "n": 300
+   },
+   {
+    "corr": 0.095632,
+    "lag": 20,
+    "n": 298
+   },
+   {
+    "corr": 0.125705,
+    "lag": 21,
+    "n": 296
+   },
+   {
+    "corr": 0.152873,
+    "lag": 22,
+    "n": 294
+   },
+   {
+    "corr": 0.178345,
+    "lag": 23,
+    "n": 292
+   },
+   {
+    "corr": 0.184907,
+    "lag": 24,
+    "n": 290
+   }
+  ],
+  "baa_aaa__ip_yoy": [
+   {
+    "corr": 0.18185,
+    "lag": -24,
+    "n": 782
+   },
+   {
+    "corr": 0.203307,
+    "lag": -23,
+    "n": 783
+   },
+   {
+    "corr": 0.224706,
+    "lag": -22,
+    "n": 784
+   },
+   {
+    "corr": 0.248854,
+    "lag": -21,
+    "n": 785
+   },
+   {
+    "corr": 0.271184,
+    "lag": -20,
+    "n": 786
+   },
+   {
+    "corr": 0.284756,
+    "lag": -19,
+    "n": 787
+   },
+   {
+    "corr": 0.294786,
+    "lag": -18,
+    "n": 788
+   },
+   {
+    "corr": 0.302788,
+    "lag": -17,
+    "n": 789
+   },
+   {
+    "corr": 0.311581,
+    "lag": -16,
+    "n": 790
+   },
+   {
+    "corr": 0.31433,
+    "lag": -15,
+    "n": 791
+   },
+   {
+    "corr": 0.305055,
+    "lag": -14,
+    "n": 792
+   },
+   {
+    "corr": 0.289184,
+    "lag": -13,
+    "n": 793
+   },
+   {
+    "corr": 0.264651,
+    "lag": -12,
+    "n": 794
+   },
+   {
+    "corr": 0.223742,
+    "lag": -11,
+    "n": 795
+   },
+   {
+    "corr": 0.165204,
+    "lag": -10,
+    "n": 796
+   },
+   {
+    "corr": 0.100514,
+    "lag": -9,
+    "n": 797
+   },
+   {
+    "corr": 0.034938,
+    "lag": -8,
+    "n": 798
+   },
+   {
+    "corr": -0.028396,
+    "lag": -7,
+    "n": 799
+   },
+   {
+    "corr": -0.092735,
+    "lag": -6,
+    "n": 800
+   },
+   {
+    "corr": -0.155473,
+    "lag": -5,
+    "n": 801
+   },
+   {
+    "corr": -0.220649,
+    "lag": -4,
+    "n": 802
+   },
+   {
+    "corr": -0.285213,
+    "lag": -3,
+    "n": 803
+   },
+   {
+    "corr": -0.348204,
+    "lag": -2,
+    "n": 804
+   },
+   {
+    "corr": -0.417245,
+    "lag": -1,
+    "n": 805
+   },
+   {
+    "corr": -0.48137,
+    "lag": 0,
+    "n": 806
+   },
+   {
+    "corr": -0.516781,
+    "lag": 1,
+    "n": 804
+   },
+   {
+    "corr": -0.515324,
+    "lag": 2,
+    "n": 802
+   },
+   {
+    "corr": -0.49936,
+    "lag": 3,
+    "n": 800
+   },
+   {
+    "corr": -0.480504,
+    "lag": 4,
+    "n": 798
+   },
+   {
+    "corr": -0.454852,
+    "lag": 5,
+    "n": 796
+   },
+   {
+    "corr": -0.421313,
+    "lag": 6,
+    "n": 794
+   },
+   {
+    "corr": -0.382393,
+    "lag": 7,
+    "n": 792
+   },
+   {
+    "corr": -0.338223,
+    "lag": 8,
+    "n": 790
+   },
+   {
+    "corr": -0.295889,
+    "lag": 9,
+    "n": 788
+   },
+   {
+    "corr": -0.252492,
+    "lag": 10,
+    "n": 786
+   },
+   {
+    "corr": -0.190806,
+    "lag": 11,
+    "n": 784
+   },
+   {
+    "corr": -0.127136,
+    "lag": 12,
+    "n": 782
+   },
+   {
+    "corr": -0.073601,
+    "lag": 13,
+    "n": 780
+   },
+   {
+    "corr": -0.041178,
+    "lag": 14,
+    "n": 778
+   },
+   {
+    "corr": -0.01753,
+    "lag": 15,
+    "n": 776
+   },
+   {
+    "corr": 0.012171,
+    "lag": 16,
+    "n": 774
+   },
+   {
+    "corr": 0.038661,
+    "lag": 17,
+    "n": 772
+   },
+   {
+    "corr": 0.059889,
+    "lag": 18,
+    "n": 770
+   },
+   {
+    "corr": 0.073239,
+    "lag": 19,
+    "n": 768
+   },
+   {
+    "corr": 0.085111,
+    "lag": 20,
+    "n": 766
+   },
+   {
+    "corr": 0.098067,
+    "lag": 21,
+    "n": 764
+   },
+   {
+    "corr": 0.113238,
+    "lag": 22,
+    "n": 762
+   },
+   {
+    "corr": 0.119949,
+    "lag": 23,
+    "n": 760
+   },
+   {
+    "corr": 0.125328,
+    "lag": 24,
+    "n": 758
+   }
+  ]
+ },
+ "nber_timing": [
+  {
+   "announced_minus_widest": 1.0,
+   "at_announcement": 2.13,
+   "index": 0,
+   "later_high": 2.22,
+   "later_high_month": "1981-01",
+   "later_higher": "1981-01",
+   "peak": "1980-01",
+   "peak_announced": "1980-06-03",
+   "spread": "baa_aaa",
+   "trough": "1980-07",
+   "widest": 2.18,
+   "widest_month": "1980-05"
+  },
+  {
+   "announced_minus_widest": -8.0,
+   "at_announcement": 1.92,
+   "index": 1,
+   "later_high": null,
+   "later_high_month": null,
+   "later_higher": null,
+   "peak": "1981-07",
+   "peak_announced": "1982-01-06",
+   "spread": "baa_aaa",
+   "trough": "1982-11",
+   "widest": 2.69,
+   "widest_month": "1982-09"
+  },
+  {
+   "announced_minus_widest": 3.0,
+   "at_announcement": 1.08,
+   "index": 2,
+   "later_high": null,
+   "later_high_month": null,
+   "later_higher": null,
+   "peak": "1990-07",
+   "peak_announced": "1991-04-25",
+   "spread": "baa_aaa",
+   "trough": "1991-03",
+   "widest": 1.41,
+   "widest_month": "1991-01"
+  },
+  {
+   "announced_minus_widest": 1.0,
+   "at_announcement": 3.1615,
+   "index": 3,
+   "later_high": 3.792727,
+   "later_high_month": "2002-10",
+   "later_higher": "2002-09",
+   "peak": "2001-03",
+   "peak_announced": "2001-11-26",
+   "spread": "baa10y",
+   "trough": "2001-11",
+   "widest": 3.34,
+   "widest_month": "2001-10"
+  },
+  {
+   "announced_minus_widest": 0.0,
+   "at_announcement": 6.013636,
+   "index": 4,
+   "later_high": null,
+   "later_high_month": null,
+   "later_higher": null,
+   "peak": "2007-12",
+   "peak_announced": "2008-12-01",
+   "spread": "baa10y",
+   "trough": "2009-06",
+   "widest": 6.013636,
+   "widest_month": "2008-12"
+  },
+  {
+   "announced_minus_widest": 2.0,
+   "at_announcement": 2.913182,
+   "index": 5,
+   "later_high": null,
+   "later_high_month": null,
+   "later_higher": null,
+   "peak": "2020-02",
+   "peak_announced": "2020-06-08",
+   "spread": "baa10y",
+   "trough": "2020-04",
+   "widest": 3.469524,
+   "widest_month": "2020-04"
+  }
+ ],
+ "recession_lead_baa10y": [
+  {
+   "at_peak": 2.958636,
+   "final_widening_months_before_peak": 11,
+   "final_widening_start": "2000-04",
+   "index": 0,
+   "low": 1.289524,
+   "low_month": "1994-12",
+   "low_months_before_peak": 75,
+   "low_since": "1993-01",
+   "peak": "2001-03",
+   "trough": "2001-11"
+  },
+  {
+   "at_peak": 2.548,
+   "final_widening_months_before_peak": 4,
+   "final_widening_start": "2007-08",
+   "index": 1,
+   "low": 1.553158,
+   "low_month": "2007-02",
+   "low_months_before_peak": 10,
+   "low_since": "2001-11",
+   "peak": "2007-12",
+   "trough": "2009-06"
+  },
+  {
+   "at_peak": 2.106842,
+   "final_widening_months_before_peak": 0,
+   "final_widening_start": null,
+   "index": 2,
+   "low": 1.65,
+   "low_month": "2018-02",
+   "low_months_before_peak": 24,
+   "low_since": "2009-06",
+   "peak": "2020-02",
+   "trough": "2020-04"
+  }
+ ],
+ "recession_lead_baa_aaa": [
+  {
+   "at_peak": 0.72,
+   "final_widening_months_before_peak": 14,
+   "final_widening_start": "1956-06",
+   "index": 1,
+   "low": 0.44,
+   "low_month": "1956-04",
+   "low_months_before_peak": 16,
+   "low_since": "1954-05",
+   "peak": "1957-08",
+   "trough": "1958-04"
+  },
+  {
+   "at_peak": 0.75,
+   "final_widening_months_before_peak": 2,
+   "final_widening_start": "1960-02",
+   "index": 2,
+   "low": 0.58,
+   "low_month": "1959-06",
+   "low_months_before_peak": 10,
+   "low_since": "1958-04",
+   "peak": "1960-04",
+   "trough": "1961-02"
+  },
+  {
+   "at_peak": 0.93,
+   "final_widening_months_before_peak": 5,
+   "final_widening_start": "1969-07",
+   "index": 3,
+   "low": 0.32,
+   "low_month": "1966-01",
+   "low_months_before_peak": 47,
+   "low_since": "1961-02",
+   "peak": "1969-12",
+   "trough": "1970-11"
+  },
+  {
+   "at_peak": 0.75,
+   "final_widening_months_before_peak": 0,
+   "final_widening_start": null,
+   "index": 4,
+   "low": 0.74,
+   "low_month": "1973-03",
+   "low_months_before_peak": 8,
+   "low_since": "1970-11",
+   "peak": "1973-11",
+   "trough": "1975-03"
+  },
+  {
+   "at_peak": 1.33,
+   "final_widening_months_before_peak": 12,
+   "final_widening_start": "1979-01",
+   "index": 5,
+   "low": 0.7,
+   "low_month": "1978-10",
+   "low_months_before_peak": 15,
+   "low_since": "1975-03",
+   "peak": "1980-01",
+   "trough": "1980-07"
+  },
+  {
+   "at_peak": 1.79,
+   "final_widening_months_before_peak": 0,
+   "final_widening_start": "1981-07",
+   "index": 6,
+   "low": 1.51,
+   "low_month": "1980-08",
+   "low_months_before_peak": 11,
+   "low_since": "1980-07",
+   "peak": "1981-07",
+   "trough": "1982-11"
+  },
+  {
+   "at_peak": 0.96,
+   "final_widening_months_before_peak": 3,
+   "final_widening_start": "1990-04",
+   "index": 7,
+   "low": 0.82,
+   "low_month": "1989-04",
+   "low_months_before_peak": 15,
+   "low_since": "1982-11",
+   "peak": "1990-07",
+   "trough": "1991-03"
+  },
+  {
+   "at_peak": 0.86,
+   "final_widening_months_before_peak": 4,
+   "final_widening_start": "2000-11",
+   "index": 8,
+   "low": 0.55,
+   "low_month": "1995-05",
+   "low_months_before_peak": 70,
+   "low_since": "1991-03",
+   "peak": "2001-03",
+   "trough": "2001-11"
+  },
+  {
+   "at_peak": 1.16,
+   "final_widening_months_before_peak": 1,
+   "final_widening_start": "2007-11",
+   "index": 9,
+   "low": 0.62,
+   "low_month": "2005-02",
+   "low_months_before_peak": 34,
+   "low_since": "2001-11",
+   "peak": "2007-12",
+   "trough": "2009-06"
+  },
+  {
+   "at_peak": 0.83,
+   "final_widening_months_before_peak": 0,
+   "final_widening_start": null,
+   "index": 10,
+   "low": 0.55,
+   "low_month": "2014-06",
+   "low_months_before_peak": 68,
+   "low_since": "2009-06",
+   "peak": "2020-02",
+   "trough": "2020-04"
+  }
+ ],
  "recession_table_baa10y": [
   {
    "at_peak": 2.958636,
@@ -10422,5 +11164,167 @@
    "recession": false,
    "rise": 0.52
   }
- ]
+ ],
+ "widenings_q90_since_1993": {
+  "baa10y": {
+   "episodes": [
+    {
+     "first": "1998-10",
+     "index": 0,
+     "kind": "none",
+     "last": "1999-01",
+     "low": 1.517273,
+     "low_month": "1997-12",
+     "peak": 2.652381,
+     "peak_month": "1998-10",
+     "recession": false,
+     "rise": 1.135108
+    },
+    {
+     "first": "2000-09",
+     "index": 1,
+     "kind": "before recession",
+     "last": "2001-03",
+     "low": 1.6715,
+     "low_month": "2000-01",
+     "peak": 2.958636,
+     "peak_month": "2001-03",
+     "recession": false,
+     "rise": 1.287136
+    },
+    {
+     "first": "2002-10",
+     "index": 2,
+     "kind": "after recession",
+     "last": "2002-10",
+     "low": 2.821818,
+     "low_month": "2002-04",
+     "peak": 3.792727,
+     "peak_month": "2002-10",
+     "recession": true,
+     "rise": 0.970909
+    },
+    {
+     "first": "2007-12",
+     "index": 3,
+     "kind": "in recession",
+     "last": "2009-06",
+     "low": 1.553158,
+     "low_month": "2007-02",
+     "peak": 6.013636,
+     "peak_month": "2008-12",
+     "recession": true,
+     "rise": 4.460478
+    },
+    {
+     "first": "2015-09",
+     "index": 4,
+     "kind": "none",
+     "last": "2016-02",
+     "low": 2.268095,
+     "low_month": "2014-09",
+     "peak": 3.559,
+     "peak_month": "2016-02",
+     "recession": false,
+     "rise": 1.290905
+    },
+    {
+     "first": "2020-03",
+     "index": 5,
+     "kind": "in recession",
+     "last": "2020-06",
+     "low": 2.014286,
+     "low_month": "2020-01",
+     "peak": 3.469524,
+     "peak_month": "2020-04",
+     "recession": true,
+     "rise": 1.455238
+    }
+   ],
+   "rise_2011_09": 0.727238,
+   "rise_2022_max": 0.594,
+   "rise_2022_max_month": "2022-07",
+   "threshold": 0.798896
+  },
+  "baa_aaa": {
+   "episodes": [
+    {
+     "first": "2001-12",
+     "index": 0,
+     "kind": "after recession",
+     "last": "2002-10",
+     "low": 0.77,
+     "low_month": "2001-02",
+     "peak": 1.41,
+     "peak_month": "2002-10",
+     "recession": true,
+     "rise": 0.64
+    },
+    {
+     "first": "2008-03",
+     "index": 1,
+     "kind": "in recession",
+     "last": "2009-05",
+     "low": 0.82,
+     "low_month": "2007-10",
+     "peak": 3.38,
+     "peak_month": "2008-12",
+     "recession": true,
+     "rise": 2.56
+    },
+    {
+     "first": "2011-10",
+     "index": 2,
+     "kind": "none",
+     "last": "2012-07",
+     "low": 0.76,
+     "low_month": "2011-06",
+     "peak": 1.47,
+     "peak_month": "2012-07",
+     "recession": false,
+     "rise": 0.71
+    },
+    {
+     "first": "2015-08",
+     "index": 3,
+     "kind": "none",
+     "last": "2016-01",
+     "low": 0.61,
+     "low_month": "2014-08",
+     "peak": 1.49,
+     "peak_month": "2015-12",
+     "recession": false,
+     "rise": 0.88
+    },
+    {
+     "first": "2020-04",
+     "index": 4,
+     "kind": "in recession",
+     "last": "2020-05",
+     "low": 0.83,
+     "low_month": "2020-01",
+     "peak": 1.7,
+     "peak_month": "2020-04",
+     "recession": true,
+     "rise": 0.87
+    },
+    {
+     "first": "2022-11",
+     "index": 5,
+     "kind": "none",
+     "last": "2022-11",
+     "low": 0.65,
+     "low_month": "2021-12",
+     "peak": 1.17,
+     "peak_month": "2022-11",
+     "recession": false,
+     "rise": 0.52
+    }
+   ],
+   "rise_2011_09": 0.42,
+   "rise_2022_max": 0.52,
+   "rise_2022_max_month": "2022-11",
+   "threshold": 0.51
+  }
+ }
 }
