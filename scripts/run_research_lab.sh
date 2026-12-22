@@ -1,8 +1,9 @@
 #!/bin/bash
 # JupyterLab on :8888 for reading the EDA walkthrough notebooks (G232), served until stopped. Run by launchd from the
 # jobs checkout (scripts/setup_research_lab.sh). It serves the READING CLONE, a separate clone that only fast-forwards
-# to origin/main and only when it is clean (alpha_research/research_pack/home/readclone.py). It never serves, writes
-# into or updates the main checkout or the jobs clone. No research-pack save hook: nothing writes a report on save.
+# to origin/main and keeps the owner's version of a changed file beside it (alpha_research/research_pack/home/readclone.py).
+# It never serves, writes into or updates the main checkout or the jobs clone. No research-pack save hook: nothing writes
+# a report on save.
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO" || exit 1
@@ -14,8 +15,8 @@ export RESEARCH_READING_CLONE="$READ"
 [ -d "$READ/.git" ] || { echo "no reading clone at $READ (bash scripts/setup_research_lab.sh install)" >&2; exit 1; }
 CONDA_BIN="$(ibkr_conda)" || exit 1
 
-# Every 10 minutes (and once now): bring the reading clone to origin/main if it is clean. The home page does the same
-# after each of its own fetches; both skip a clone with changes of the owner's and say so on the page.
+# Every 10 minutes (and once now): bring the reading clone to origin/main. The home page does the same after each of its
+# own fetches. A file the owner changed is saved under another name first, and the card's page links to it.
 sync_loop() {
     while true; do
         "$CONDA_BIN" run -n ibkr-analytics python -m alpha_research.research_pack home sync-reading || true

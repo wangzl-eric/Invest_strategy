@@ -44,7 +44,7 @@ def add_parser(sub) -> None:
     )
     s.add_parser(
         "sync-reading",
-        help="fast-forward the reading clone JupyterLab serves to origin/main, only when it is clean (G232)",
+        help="bring the reading clone JupyterLab serves to origin/main; your own version of a file is kept beside it (G254)",
     )
     t = s.add_parser(
         "stamp",
@@ -194,10 +194,9 @@ def run(args) -> int:
             from alpha_research.research_pack.home import readclone
 
             st = readclone.sync()
-            print(
-                f"{st.state}  {st.sha[:8]}  {st.detail}  {', '.join(st.dirty)}".rstrip()
-            )
-            return 1 if st.state in ("error", "dirty") else 0
+            kept = f"  your own versions: {', '.join(st.mine)}" if st.mine else ""
+            print(f"{st.state}  {st.sha[:8]}  {st.detail}{kept}".rstrip())
+            return 1 if st.state == "error" else 0
         elif args.home_cmd == "pages":
             return _pages(args.convert, args.card)
         elif args.home_cmd == "stamp":
