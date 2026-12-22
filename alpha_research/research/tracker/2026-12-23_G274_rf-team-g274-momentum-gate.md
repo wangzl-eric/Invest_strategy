@@ -26,3 +26,13 @@
   after 2021 is weak evidence, not a holdout. `n_trials` is outside the spec hash, which stays `5841d4e5e602`.
 - Files: `signal.yaml`, this entry
 - Status: IN PROGRESS
+
+### 2026-12-23 — G274: the one recorded screen: PASS, ledger row 108 (bond-state)
+- Second pre-check `clear`; one run, on the lead's word; spec `5841d4e5e602`, n_trials 14, clock 2025-09-30.
+- Rank IC 0.047 (NW t 2.68, BH p 0.026 of 14, gate <= 0.067); half-life 18.5 days (>= 5); non-overlapping t 2.84 (>= 1.282);
+  baselines beaten: momentum_12_1 IC 0.040 and spanning alpha t 0.30 (> 0), inverse_vol IC 0.000 and t 1.26.
+- Books, 2001-02 to 2025-09: gated long-short net 0.9% a year, vol 4.4%, worst drawdown -18.6%; plain 12-1 momentum (from the
+  run's saved stage) 1.3%, 6.5%, -31.3%; both Sharpe 0.20. Long-only top 25 raw Sharpe 0.21 against 0.44 for a same-beta SPY hold.
+- Card: status screened-pass, `*screen:*` line written by the run. No page, no research pack, no event study (lead).
+- Files: `knowledge/reports/IDEAS.md`, this entry
+- Status: COMPLETE (next step is the lead's decision)
