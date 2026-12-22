@@ -19,6 +19,8 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 PAGE = next(HERE.glob("*_数据探索.html"))
+#: a longer list is a plotted series: thousands of daily values would "match" any percent, so none of them counts
+SERIES = 60
 #: numbers that are labels or definitions in the text, not saved results; each is named with where it comes from
 ALLOWED = {}
 
@@ -31,6 +33,8 @@ def pool() -> list:
             for v in x.values():
                 walk(v)
         elif isinstance(x, list):
+            if len(x) > SERIES:
+                return
             for v in x:
                 walk(v)
         elif isinstance(x, (int, float)) and not isinstance(x, bool):
@@ -44,6 +48,7 @@ def pool() -> list:
 def clean(text: str) -> str:
     text = re.sub(r"<[^>]+>", " ", text).replace("−", "-").replace("&nbsp;", " ")
     text = re.sub(r"\d{4}-\d{2}(-\d{2})?", " ", text)  # dates
+    text = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", text)  # 5,830 is one number
     text = re.sub(r"[表图]\s*\d+\.\d+|第\s*\d+\s*节|§\s*\d+[a-z]?|IDEA-\d+", " ", text)
     text = re.sub(r"(?<![\d.])(19|20)\d\d(?![\d.%])", " ", text)  # years
     text = (

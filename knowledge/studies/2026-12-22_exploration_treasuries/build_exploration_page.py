@@ -27,6 +27,7 @@ NBER_DATES = (
 ISHARES = "https://www.ishares.com/us/products/etf-product-list"
 CME = "https://www.cmegroup.com/markets/interest-rates/us-treasury.html"
 FED_SOMA = "https://www.newyorkfed.org/markets/soma-holdings"
+H15 = "https://www.federalreserve.gov/releases/h15/default.htm"
 CFTC = "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"
 TREASURY_AUC = "https://home.treasury.gov/data/treasury-coupon-issues-and-corporate-bond-yield-curves"
 COLORS = {
@@ -44,6 +45,16 @@ def load(n):
 
 
 S1, S2, S3, S4, S5, S6, S7 = (load(i) for i in range(1, 8))
+SC = json.loads((RES / "charts.json").read_text())
+MATURITY = {
+    "DGS30": ("30 年", "#12407a"),
+    "DGS10": ("10 年", "#257de0"),
+    "DGS2": ("2 年", "#7db7f2"),
+}
+
+
+def month_start(m):
+    return pd.Period(m, "M").to_timestamp()
 
 
 def pct(x, k=1):
@@ -255,6 +266,37 @@ def section1() -> str:
 
 # ----------------------------------------------------------------------------------------------- 2 drivers
 def section2() -> str:
+    ym = SC["yields_monthly"]
+    q = SC["quoted"]
+    st = SC["dgs30_steps"]
+    fig = go.Figure()
+    for k, (nm, col) in MATURITY.items():
+        fig.add_scatter(
+            x=[month_start(m) for m in ym["month"]],
+            y=ym[k],
+            name=nm,
+            line=dict(color=col, width=2),
+        )
+    shade(fig)
+    fig.update_yaxes(title="收益率（%）", rangemode="tozero")
+    s1, s2 = st["2002-02-19"], st["2006-02-09"]
+    _, f0 = fig_html(
+        2,
+        "2、10、30 年国债收益率（月均，1993 年起）和 NBER 衰退（灰色）",
+        fig,
+        "三条线一起上下，就是这一节说的“整条曲线同涨同跌”；线和线之间的距离是斜率，2 年爬到 10 年上面就是倒挂。",
+        f"10 年收益率从 {q['y10_first'][0]} 的 {pct(q['y10_first'][1], 1)} 降到 {q['y10_low'][0]} 的 {pct(q['y10_low'][1], 1)}，{q['y10_high_after_low'][0]} 又回到 {pct(q['y10_high_after_low'][1], 1)}。"
+        f"降的这 {num(q['y10_fall'] * 100, 1)} 个百分点，按 IEF 的久期粗算让价格涨了约 {pct(q['price_gain_of_the_fall'], 0)}，摊到 {num(q['years_to_low'], 1)} 年是每年 {pct(q['price_gain_per_year'], 1)}，加在平均 {pct(q['y10_mean_to_low'], 1)} 的收益率上面。"
+        f"这份顺风没法照原样再来一次：从 {q['y10_last'][0]} 的 {pct(q['y10_last'][1], 1)} 再降同样多，就是 {pct(q['y10_after_a_second_fall'], 1)}。",
+        kind="直觉：收益率和价格是跷跷板的两头，收益率往下，手里的旧债就值钱。",
+        height=380,
+    )
+    f0 += (
+        "<p class='kind'><b>30 年期有四年不是官方口径。</b>官方的 30 年期收益率 2002-02-18 起停止公布，2006-02-09 恢复；中间财政部只给了一个从 20 年期推算 30 年期的调整因子（"
+        f"{a(H15, '美联储 H.15 注释')}）。FRED 这四年照样有数，没有说明是怎么来的，两头各有一次跳变：2002-02-19 {sgn(s1['y30_bp'], 0)} 个基点（同一天 10 年 {sgn(s1['y10_bp'], 0)}），2006-02-09 {sgn(s2['y30_bp'], 0)} 个基点（同一天 10 年 {sgn(s2['y10_bp'], 0)}）。"
+        f"对主成分没有影响（第一主成分 {pct(SC['first_component_without_the_steps'][0], 1)}，去掉这两天还是 {pct(SC['first_component_without_the_steps'][1], 1)}）；TLT 的久期只用 2006-03 之后算是 {num(SC['tlt_duration_from_2006_03'], 1)}，全部样本是 {num(S1['duration'][3]['duration'], 1)}；"
+        "表 5.3 里有两格 30 年的数要扣掉它，那里注明了。</p>"
+    )
     pd_ = S2["pca_daily"]
     names = [
         "1993-2025",
@@ -321,7 +363,7 @@ def section2() -> str:
     )
     return f"""
 <h2 id="s2">2. 什么在推动国债收益：几乎只有一个因素，长端多一点斜率</h2>
-{t1}{t2}{t3}"""
+{f0}{t1}{t2}{t3}"""
 
 
 # ----------------------------------------------------------------------------------------------- 3 distribution
@@ -485,7 +527,45 @@ def section3() -> str:
         rows,
         "偏度大于 0 表示右尾更长（大涨比大跌多），小于 0 表示左尾更长。超额峰度是和正态分布比尾巴有多厚，0 表示和正态一样。每个基金用它自己上市以来的全部日期。",
         "国债的日收益是肥尾的（IEF 超额峰度约 2.5，TLT 约 3.4），但比 SPY（约 12）温和得多；偏度接近 0 或略为正，不像股票那样有一条长的左尾。"
-        "月度上超额峰度只有 0.6–1.9，接近正态：国债的“肥尾”主要在日频。",
+        "月度上小得多，只有 0.6–1.9（SPY 是 1.0）：国债的“肥尾”主要在日频。",
+    )
+    sh = SC["shape"]
+    e = np.array(sh["edges"])
+    mid = (e[1:] + e[:-1]) / 2
+    fig = go.Figure()
+    for t in ("SPY", "TLT", "IEF"):
+        dens = np.array(sh["count"][t], float) / sh["days"] / (e[1] - e[0])
+        fig.add_scatter(
+            x=mid[dens > 0],
+            y=dens[dens > 0],
+            mode="markers",
+            name=t,
+            marker=dict(size=9, color=COLORS[t], line=dict(width=2, color="#ffffff")),
+        )
+    zz = np.linspace(-4.2, 4.2, 169)
+    fig.add_scatter(
+        x=zz,
+        y=np.exp(-(zz**2) / 2) / np.sqrt(2 * np.pi),
+        name="正态分布",
+        line=dict(color="#8c959f", dash="dash", width=2),
+    )
+    fig.update_yaxes(
+        type="log",
+        title="密度（对数刻度）",
+        range=[-3.7, 0],
+        tickvals=[1, 0.1, 0.01, 0.001],
+        ticktext=["1", "0.1", "0.01", "0.001"],
+    )
+    fig.update_xaxes(title="日收益除以它自己的标准差")
+    b4, w = sh["beyond_4sd"], sh["worst"]
+    _, fa = fig_html(
+        3,
+        f"日收益的分布对比正态分布（{sh['first']} 到 {sh['last']}，三只基金同一段）",
+        fig,
+        "每只基金的日收益除以它自己的标准差，放在同一把尺上；虚线是正态分布，点高出虚线越多，“不该发生”的日子就越常见。纵轴是对数刻度，最底下那排点是“只有一天”。",
+        f"{sh['days']:,} 个交易日里，正态分布预计离平均 4 个标准差以上的日子有 {num(sh['normal_beyond_4sd'], 1)} 天；实际 IEF 有 {b4['IEF']} 天，TLT {b4['TLT']} 天，SPY {b4['SPY']} 天。国债也有肥尾，比股票薄。"
+        f"三只最差的一天都在 2020 年 3 月：IEF {pct(w['IEF'][1], 1)}（{num(-w['IEF'][2], 1)} 个标准差），TLT {pct(w['TLT'][1], 1)}（{num(-w['TLT'][2], 1)} 个），SPY {pct(w['SPY'][1], 1)}（{num(-w['SPY'][2], 1)} 个）。",
+        kind="直觉：收益要是正态的，点会沿着虚线走。",
     )
     td = {k: by(v) for k, v in S3["tails_daily"].items()}
     tm = {k: by(v) for k, v in S3["tails_monthly_5pct"].items()}
@@ -644,9 +724,32 @@ def section3() -> str:
         f"TLT 在 2020-08-04 到 2023-10-19 的回撤 {pct(dd['TLT'][0]['depth'], 1)}，接近 SPY 在 2000–2002 年的 {pct(dd['SPY'][1]['depth'], 1)}、比 2020 年 3 月的 {pct(dd['SPY'][2]['depth'], 1)} 深，SPY 最深的是 2007–2009 年的 {pct(dd['SPY'][0]['depth'], 1)}；TLT 到 2025-09-30 还没有收复；IEF 同一段 {pct(dd['IEF'][0]['depth'], 1)}。"
         "“国债是安全资产”在名义上成立，在“回到原来位置要多久”这个意义上不成立。",
     )
+    ddc = SC["drawdown"]
+    fig = go.Figure()
+    for t in ("SPY", "IEF", "TLT"):
+        fig.add_scatter(
+            x=ddc["day"],
+            y=ddc[t],
+            name=t,
+            line=dict(color=COLORS[t], width=1.6),
+        )
+    shade(fig, [m for m in S4["recession_months"] if m[0] >= "2002"])
+    fig.update_yaxes(title="离最高点的跌幅", tickformat=".0%")
+    below = SC["days_10pct_below_high"]
+    covid = dd["SPY"][2]
+    _, fb = fig_html(
+        3,
+        "离历史最高点还差多少（日度总收益，2002-07-31 起）",
+        fig,
+        "0 就是在最高点。线往下走得越陡，跌得越急；在下面待得越久，回本越慢。SPY 2000–2002 年的那次回撤在这段样本之前，图上看不到。",
+        f"跌法不一样。SPY 从 {covid['peak']} 起 {int(covid['periods_to_trough'])} 个交易日跌了 {pct(-covid['depth'], 1)}，{covid['recovery'][:7]} 就回到原位；TLT 从 {dd['TLT'][0]['peak'][:7]} 起慢慢跌了 {int(dd['TLT'][0]['periods_to_trough'])} 个交易日，到 {sh['last'][:7]} 还没回来。"
+        f"SPY 2007–2009 年那次又深又久：跌 {pct(-dd['SPY'][0]['depth'], 1)}，{dd['SPY'][0]['recovery'][:7]} 才回本。"
+        f"这二十三年里，TLT 有 {pct(below['TLT'], 0)} 的日子比最高点低 10% 以上，SPY 是 {pct(below['SPY'], 0)}，IEF 是 {pct(below['IEF'], 0)}。",
+        height=380,
+    )
     return f"""
-<h2 id="s3">3. 分布和尾部：日频肥尾，月频接近正态；坏日子之后波动升高，但涨跌两边一样</h2>
-{t1}{t2}{t3}{t4}{t5}{t6}{t7}"""
+<h2 id="s3">3. 分布和尾部：日频肥尾，月频小得多；坏日子之后波动升高，但涨跌两边一样</h2>
+{t1}{fa}{t2}{t3}{t4}{t5}{t6}{t7}{fb}"""
 
 
 # ----------------------------------------------------------------------------------------------- 4 cycle
@@ -742,7 +845,7 @@ def section4() -> str:
         ],
         rows3,
         f"第一次降息是人工输入的日期，每个日期用联邦基金有效利率（FRED DFF）核对：日期之后 10 个交易日的中位数减之前 10 个交易日的中位数，要在降息方向上至少 15 个基点（2001-01-03：{num(ck['2001']['dff_change_bp'], 1)}，2007-09-18：{num(ck['2007']['dff_change_bp'], 1)}，2019-07-31：{num(ck['2020']['dff_change_bp'], 1)}，都通过）。",
-        "降息开始到衰退高点的间隔是 2、3、7 个月，都不长；NBER 宣布高点的日期比高点月晚 3 到 11 个月，宣布的时候衰退早已经在进行。",
+        "降息开始到衰退高点的间隔是 2、3、7 个月，都不长；NBER 宣布高点的日期比高点月晚 4 到 12 个月（按日历月数）。宣布的时候，2007 年底开始的那次衰退已经过了大半，2001 年的正在见底，2020 年的已经结束。",
         "",
     )
     return f"""
@@ -762,6 +865,34 @@ def section5() -> str:
         "每个月的 10 年收益率月均和同月 CPI 同比（CPIAUCSL，当前修订值）的相关系数。",
         f"1993–1999 年相关 {num(s['y10_vs_cpi']['1993-1999']['corr'], 2)}，之后逐段下降到 2020–2025 年的 {num(s['y10_vs_cpi']['2020-2025']['corr'], 2)}：通胀和长端收益率的关系在前面几十年强，最近几年弱。"
         "2022 年通胀冲到高位，10 年收益率上升 236 个基点，2 年 368 个基点（表 6.2）。",
+    )
+    q, ym = SC["quoted"], SC["yields_monthly"]
+    fig = go.Figure()
+    fig.add_scatter(
+        x=[month_start(m) for m, _ in s["cpi_yoy"]],
+        y=[v for _, v in s["cpi_yoy"]],
+        name="CPI 同比",
+        line=dict(color="#f47230", width=2),
+    )
+    fig.add_scatter(
+        x=[month_start(m) for m in ym["month"]],
+        y=ym["DGS10"],
+        name="10 年国债收益率",
+        line=dict(color=MATURITY["DGS10"][1], width=2),
+    )
+    shade(fig)
+    fig.add_hline(y=0, line_color="#8c959f")
+    fig.update_yaxes(title="%")
+    _, f0 = fig_html(
+        5,
+        "10 年国债收益率和 CPI 同比（月度，同一根轴）",
+        fig,
+        "蓝线比橙线高多少，大致就是持有 10 年期国债扣掉当时的通胀之后还剩多少。",
+        f"{q['months_y10_above_cpi'][1]} 个月里有 {q['months_y10_above_cpi'][0]} 个月蓝线在上面。{q['cpi_peak'][0]} CPI 同比冲到 {pct(q['cpi_peak'][1], 1)}，10 年收益率那个月平均只有 {pct(q['y10_at_cpi_peak'], 1)}，"
+        f"债券价格里隐含的未来 10 年平均通胀是 {pct(q['breakeven_at_cpi_peak'], 1)}：长债的买家没有把高通胀当成长期的事。"
+        f"之后通胀回到 {pct(q['cpi_last'][1], 1)}（{q['cpi_last'][0]}），收益率却留在 {pct(q['y10_last'][1], 1)}：抬起来的是实际收益率，10 年期 TIPS 从 {q['real10_low'][0]} 的 {pct(q['real10_low'][1], 1)} 升到 {pct(q['real10_last'][1], 1)}。",
+        kind="CPI 是当前修订值，按所属月份画，公布要晚约两周；这里只看同一个月的样子。",
+        height=360,
     )
     sb = s["stock_bond"]
     rows2 = []
@@ -828,6 +959,7 @@ def section5() -> str:
         if x["last" if t == "last" else "first"] is not None and not x["date_ok"][t]
     ]
     nfail = len({c for c, _ in fails})
+    c30 = {c: SC[f"y30_bp {c}"] for c in ("cut 2001-03", "hike 2004-06")}
     failtxt = "、".join(
         f"{zh_cycle(c)} 的{'第一次' if t == 'first' else '最后一次'}" for c, t in fails
     )
@@ -873,13 +1005,13 @@ def section5() -> str:
         rowsp,
         "日期是人工输入的，用联邦基金有效利率核对：日期后 10 个交易日的中位数减前 10 个交易日的中位数，在调整方向上至少 15 个基点，否则这个日期被丢弃，依赖它的窗口不列出。"
         "ETF 总收益只有 2002-07 之后；更早的周期只有收益率变动。窗口的结尾读到 2025-09-30。括号里的数是核对用的基点数，不是调整幅度。",
-        f"{len(cyc)} 个周期里有 {nfail} 个周期的一个端点没通过核对（{failtxt}）：联邦基金有效利率在这些日期附近本来就在下行或上行，10 个交易日的中位数差不出 15 个基点，不一定是日期不对。丢弃的窗口在表里是“—”。"
-        "能看的几轮里，加息周期里短端收益率涨得多、长端少（2004–2006：2 年 +251、30 年 −15 个基点，几乎是“平坦化”的典型）；最后一次加息之后 6 个月 10 年收益率在 1994、1999、2004、2015–2018 年都是下降的。"
-        "2022–2023 年是例外：加息前 6 个月国债已经跌了（TLT −10.7%），最后一次加息之后的 6 个月 10 年收益率还升了 29 个基点。样本只有 5–6 轮，一轮一轮看，不要平均。",
+        "加息主要推短端，长端跟得少：2004–2006 年 2 年涨 251 个基点，30 年几乎没动。加息停下之后的 6 个月，前四轮 10 年收益率都降（51 到 116 个基点）；2022–2023 年这一轮相反，又升了 29 个基点。一共五轮，一轮一轮看，不要取平均。"
+        f"<br><b>两格要扣口径：</b>30 年收益率在 2002-02-19 和 2006-02-09 各有一次口径跳变（图 2.1 下面的说明）。降息 2001–03 那一行的 {sgn(c30['cut 2001-03']['as_published'], 0)}，扣掉之后是 {sgn(c30['cut 2001-03']['without_the_step'], 0)}；加息 2004–06 那一行的 {sgn(c30['hike 2004-06']['as_published'], 0)}，扣掉之后是 {sgn(c30['hike 2004-06']['without_the_step'], 0)}。"
+        f"<br><b>空着的格子：</b>{len(cyc)} 个周期里有 {nfail} 个的一个端点没通过日期核对（{failtxt}），依赖它的窗口写“—”。这些日期附近联邦基金利率本来就在动，10 个交易日的中位数差不出 15 个基点，不一定是日期不对。",
     )
     return f"""
 <h2 id="s5">5. 通胀和政策：股债的相关随通胀变号，每一轮加息周期的形状都不一样</h2>
-{t1}{t2}{f3}{t4}"""
+{t1}{f0}{t2}{f3}{t4}"""
 
 
 # ----------------------------------------------------------------------------------------------- 6 supply and holders
@@ -930,22 +1062,23 @@ def section6() -> str:
     fig2.add_scatter(
         x=[x[0] for x in cw],
         y=[x[1] for x in cw],
-        name="资产管理人净多（十亿美元面值）",
+        name="资产管理人",
         line=dict(color="#1a7f37"),
     )
     fig2.add_scatter(
         x=[x[0] for x in cw],
         y=[x[2] for x in cw],
-        name="杠杆基金净空（十亿美元面值）",
+        name="杠杆基金",
         line=dict(color="#bf3989"),
     )
     fig2.add_hline(y=0, line_color="#8c959f")
+    fig2.update_yaxes(title="净多（十亿美元面值）")
     cc = s["cot_corr"]
     l3, f3 = fig_html(
         6,
         "国债期货的持仓：资产管理人和杠杆基金（CFTC，每两周一个点，六个合约加总）",
         fig2,
-        "每个合约的“净多”（多头减空头）乘以一张合约的面值（2 年 20 万美元，其余 10 万美元），六个合约（2、5、10 年，Ultra 10 年，长债，Ultra 长债）加总。绿线：资产管理人；红线：杠杆基金。",
+        "每个合约的“净多”（多头减空头）乘以一张合约的面值（2 年 20 万美元，其余 10 万美元），六个合约（2、5、10 年，Ultra 10 年，长债，Ultra 长债）加总。在 0 以上是净多，以下是净空。",
         f"两条线几乎是镜像：水平相关 {num(cc['levels']['all'], 2)}，周变动相关 {num(cc['weekly_changes']['all'], 2)}。这是“基差交易”的样子：资产管理人买期货，杠杆基金（对冲基金）买现货、卖期货，赚两者的差价。"
         f"杠杆基金的净空头在 {cc['lm_net_short_peak_bn']['date']} 最大，面值 {num(-cc['lm_net_short_peak_bn']['value'], 0)} 十亿美元；资产管理人净多的最大值在 {cc['am_net_long_peak_bn']['date']}，{num(cc['am_net_long_peak_bn']['value'], 0)} 十亿美元；"
         f"最后一个数据点（{cc['latest']['date']}）是资产管理人 {num(cc['latest']['am'], 0)}、杠杆基金 {num(cc['latest']['lm'], 0)}。去掉 2020 年春天或 2007–2010 年，相关一样（{num(cc['levels']['ex_2020_02_04'], 2)}、{num(cc['levels']['ex_2007_2010'], 2)}）。",
@@ -1119,7 +1252,7 @@ def section8() -> str:
 </tbody></table>
 <p><b>在这里产生的假说（都未检验，没有花任何看数）。</b></p>
 <ol>
-<li><b>未检验：</b>杠杆基金的净空头面值（图 6.2 的红线）是“基差交易规模”的代理。基差交易规模大的时候，国债流动性冲击（2020 年 3 月）对杠杆基金的影响最大。检验需要事先写好“规模到什么程度算大”，用 2020 年之前的数据定，再看 2023 年（规模同样大）有没有发生同样的平仓。这一页只摆了 2020 和 2022–2025 年，没有检验。</li>
+<li><b>未检验：</b>杠杆基金的净空头面值（图 6.2）是“基差交易规模”的代理。基差交易规模大的时候，国债流动性冲击（2020 年 3 月）对杠杆基金的影响最大。检验需要事先写好“规模到什么程度算大”，用 2020 年之前的数据定，再看 2023 年（规模同样大）有没有发生同样的平仓。这一页只摆了 2020 和 2022–2025 年，没有检验。</li>
 <li><b>未检验：</b>通胀低于 2% 和高于 3% 的月份，股债相关的符号不同（表 5.2）。如果用“上一月的通胀档位”去分配股票和国债的配比，是对一个可交易资产按之前的状态排之后的收益，算一次计数的看数，不在这一页做。要做先写成卡。</li>
 </ol>"""
 
@@ -1183,7 +1316,7 @@ def findings() -> str:
             "2020 年春天去掉后不变",
         ),
         (
-            f"同样每年 10% 波动，国债基金的月度 5% 预期亏损和股票接近；国债收益的肥尾在日频（IEF 超额峰度 {num(d['IEF']['excess_kurtosis'], 1)}），月频只有 0.6–1.3。",
+            f"同样每年 10% 波动，国债基金的月度 5% 预期亏损和股票接近；国债收益的肥尾在日频（IEF 超额峰度 {num(d['IEF']['excess_kurtosis'], 1)}），月频只有 0.6–1.9。",
             "表 3.1、3.2",
             "利率、波动",
             "压力中",
@@ -1214,7 +1347,7 @@ def findings() -> str:
     return f"""
 <h2 id="s10">10. 学到了什么</h2>
 <p>每条发现一句话、带一个数，注明在页面哪里，背后是什么驱动，出现在压力之前、之中还是之后；它们之后会收进发现库。</p>
-<table><thead><tr><th></th><th>发现</th><th>在哪</th><th>驱动</th><th>相对压力</th></tr></thead><tbody>{rows}</tbody></table>"""
+<div class='tw'><table><thead><tr><th></th><th>发现</th><th>在哪</th><th>驱动</th><th>相对压力</th></tr></thead><tbody>{rows}</tbody></table></div>"""
 
 
 def head_box() -> str:
@@ -1227,10 +1360,10 @@ def head_box() -> str:
     return f"""
 <div class="box">
 <p><b>持有国债，是拿票息和滚动，替别人承担收益率上升的风险；久期是这笔交易的杠杆。</b></p>
-<p><b>它的风险几乎只有一个：整条曲线同涨同跌（日变动的 {pct(S2['pca_daily']['1993-2025']['share'][0], 0)}）。长债的深回撤不是一天的事，是一整年的慢熊。</b></p>
+<p><b>它的风险几乎只有一个：整条曲线同涨同跌（日变动的 {pct(S2['pca_daily']['1993-2025']['share'][0], 0)}）。长债最深的那次回撤不是一天的事，是三年的慢熊。</b></p>
 <ul>
 <li><b>久期：</b>SHY 约 {num(S1['duration'][0]['duration'], 1)} 年，IEF {num(S1['duration'][2]['duration'], 1)}，TLT {num(S1['duration'][3]['duration'], 1)}，ZROZ {num(S1['duration'][4]['duration'], 0)}（表 1.1）；同一期限的 ETF 和期货周相关 0.92–0.97，扣现金利息后没有可分辨的差（表 1.2）。</li>
-<li><b>尾巴：</b>日频肥尾（IEF 超额峰度 {num(d['IEF']['excess_kurtosis'], 1)}），月频接近正态；去掉 2020 年春天或 2007–2010 年，同样波动下的预期亏损几乎不变（表 3.2）。坏日子之后波动升高，涨日子之后也是，没有股票那样的偏向下跌（SPY {num(lv['SPY all']['ratio'], 1)} 和 {num(lv['SPY all']['ratio_good'], 1)}，IEF {num(lv['IEF all']['ratio'], 1)} 和 {num(lv['IEF all']['ratio_good'], 1)}，表 3.6）。</li>
+<li><b>尾巴：</b>日频肥尾（IEF 超额峰度 {num(d['IEF']['excess_kurtosis'], 1)}），月频小得多（表 3.1）；去掉 2020 年春天或 2007–2010 年，同样波动下的预期亏损几乎不变（表 3.2）。坏日子之后波动升高，涨日子之后也是，没有股票那样的偏向下跌（SPY {num(lv['SPY all']['ratio'], 1)} 和 {num(lv['SPY all']['ratio_good'], 1)}，IEF {num(lv['IEF all']['ratio'], 1)} 和 {num(lv['IEF all']['ratio_good'], 1)}，表 3.6）。</li>
 <li><b>最深的回撤：</b>TLT 2020-08 到 2023-10 {pct(dd['TLT'][0]['depth'], 1)}，到 2025-09 还没收复；接近 SPY 2000–2002 年的 {pct(dd['SPY'][1]['depth'], 1)}，比 2020 年 3 月的 {pct(dd['SPY'][2]['depth'], 1)} 深（表 3.7）。</li>
 <li><b>周期：</b>三次衰退之前 10 年减 3 个月都倒挂过，倒挂开始到衰退高点 {sp[0]['months_start_to_peak']}、{sp[1]['months_start_to_peak']}、{sp[2]['months_start_to_peak']} 个月，没有稳定间隔；2022–2024 倒挂最深，至今没有衰退（表 4.1）。</li>
 <li><b>通胀：</b>CPI 低于 2% 的月份股债负相关（SPY–TLT {num(sb['SPY vs TLT (2003+) | all']['below 2%']['corr'], 2)}），高于 3% 的月份正相关（{num(sb['SPY vs TLT (2003+) | all']['above 3%']['corr'], 2)}）（表 5.2）。</li>
@@ -1270,16 +1403,16 @@ def main():
     )
     how = f"""
 <h2 id="s11">11. 来源和做法</h2>
-<table><thead><tr><th>什么</th><th>从哪来</th><th>什么时候算的</th></tr></thead><tbody>
+<div class='tw'><table><thead><tr><th>什么</th><th>从哪来</th><th>什么时候算的</th></tr></thead><tbody>
 <tr><td>ETF 日总收益（SHY、IEI、IEF、TLT、ZROZ、TIP、AGG、SPY）</td><td>数据湖 yfinance。所有者签收（WARN）：SHY、IEF、TLT、BIL、TIP、SPY 在 2026-10-18，IEI、ZROZ 在 2026-10-24，AGG 在 2026-11-16（以各次验证报告里第一次出现为准）；九只都在 2026-11-18 的 IBKR 对照签收里。BIL 是那次接受的四个例外之一（近零波动的国库券 ETF，与 IBKR 的收益相关系数失真，100% 的日子差在 5 个基点内）；这一页没有用 BIL 的收益（现金用 FRED 的 3 个月国库券），只在表 1.1 里列为产品</td><td>2026-12-22，<code>exploration.py</code></td></tr>
-<tr><td>2、5、10、30 年国债收益率，10 年实际收益率，联邦基金有效利率，3 个月国库券，CPI，VIX</td><td>FRED（数据湖），国债序列只读 1993 年起。签收（WARN）：DGS2、DGS5、DGS10、DGS30、DFF、DTB3、T10YIE、VIXCLS 所有者 2026-11-04 和 2026-11-17；DFII10 主管 2026-12-01（免费来源，2026-11-30 的报告）；CPIAUCSL、CPILFESL、UNRATE 所有者 2026-12-21（重新入库的快照）</td><td>2026-12-22</td></tr>
+<tr><td>2、5、10、30 年国债收益率，10 年实际收益率，10 年盈亏平衡通胀，联邦基金有效利率，3 个月国库券，CPI，VIX</td><td>FRED（数据湖），国债序列只读 1993 年起。签收（WARN）：DGS2、DGS5、DGS10、DGS30、DFF、DTB3、T10YIE、VIXCLS 所有者 2026-11-04 和 2026-11-17；DFII10 主管 2026-12-01（免费来源，2026-11-30 的报告）；CPIAUCSL、CPILFESL、UNRATE 所有者 2026-12-21（重新入库的快照）</td><td>2026-12-22</td></tr>
 <tr><td>2、5、10、20 年国债期货（周收盘）</td><td>pysystemtrade 回溯价，主管 2026-12-12 签收（WARN，所有者 5 小时没有回复，按默认）：只用于周度和月度收益和 2010-06 之前；这一页只读到 2010-05</td><td>2026-12-22</td></tr>
 <tr><td>CFTC 金融期货持仓（资产管理人、杠杆基金）</td><td>CFTC 的每周报告（{a(CFTC, 'cftc.gov')}），所有者 2026-12-07 签收（WARN）</td><td>2026-12-22</td></tr>
 <tr><td>国债拍卖结果</td><td>财政部（{a(TREASURY_AUC, 'home.treasury.gov')}），所有者 2026-11-04 签收（WARN）</td><td>2026-12-22</td></tr>
 <tr><td>美联储 SOMA 持有</td><td>{a(FED_SOMA, '纽约联储')}，所有者 2026-11-17 签收（WARN）</td><td>2026-12-22</td></tr>
 <tr><td>NBER 转折点和宣布日期</td><td>{a(NBER_DATES, 'NBER 周期表')}；存在 <code>knowledge/shared/eda/nber_cycles.yaml</code>（G245 抄录）</td><td>2026-12-22</td></tr>
 <tr><td>期货合约面值，ETF 篮子</td><td>{a(CME, 'CME')}、各发行人产品页（表 1）</td><td>2026-12-22 读取</td></tr>
-</tbody></table>
+</tbody></table></div>
 <ol>
 <li><b>没有看数：</b>第 1–7 节只描述分布、同期关系和宏观序列之间的先后，没有一处用某个状态去看可交易资产之后的收益。计划（<code>exploration_plan.md</code>）在算任何面板之前提交；运行之前追加的规则（事件窗口、政策日期、倒挂定义、压力定义）也先写进了计划。</li>
 <li><b>日期核对：</b>人工输入的日期（政策调整日、第一次降息日）都用联邦基金有效利率核对（日期之后 10 个交易日的中位数减之前 10 个交易日的中位数，在调整方向上至少 15 个基点），没通过的日期丢弃，依赖它的窗口不列出。</li>

@@ -888,7 +888,125 @@ def section7() -> None:
     save("section7", out)
 
 
+# --------------------------------------------------------------------------- charts added after the first run (lead)
+#: the official 30-year constant maturity was discontinued on 2002-02-18 and came back on 2006-02-09 (Federal Reserve
+#: H.15, note 9); FRED carries values between without saying how they were made, and the series steps on both days
+DGS30_STEPS = ("2002-02-19", "2006-02-09")
+
+
+def section_charts() -> None:
+    """Series behind the charts of 2026-12-22 (yields, yield and CPI, daily shape, drawdowns) and the two steps of the
+    30-year yield. The same inputs and windows as the tables; description only."""
+    out = {}
+    months = pd.period_range("1993-01", LAST_MONTH, freq="M")
+    ys = {k: fred(k) for k in ("DGS2", "DGS10", "DGS30")}
+    mm = pd.DataFrame({k: monthly_mean(v) for k, v in ys.items()}).reindex(months)
+    out["yields_monthly"] = {
+        "month": [str(m) for m in months],
+        **{k: mm[k].round(3).tolist() for k in mm},
+    }
+    y10 = mm["DGS10"] / 100
+    low = y10.idxmin()
+    high = y10[low:].idxmax()
+    yoy = (
+        fred("CPIAUCSL")
+        .pipe(lambda s: s.set_axis(s.index.to_period("M")))
+        .pct_change(12)
+        .reindex(months)
+    )
+    peak = yoy.idxmax()
+    out["quoted"] = {
+        "y10_first": [str(months[0]), float(y10.iloc[0])],
+        "y10_low": [str(low), float(y10[low])],
+        "y10_high_after_low": [str(high), float(y10[high])],
+        "y10_last": [str(months[-1]), float(y10.iloc[-1])],
+        "y10_fall": float(y10.iloc[0] - y10[low]),
+        "y10_after_a_second_fall": float(y10.iloc[-1] - (y10.iloc[0] - y10[low])),
+        "cpi_peak": [str(peak), float(yoy[peak])],
+        "y10_at_cpi_peak": float(y10[peak]),
+        "cpi_last": [str(months[-1]), float(yoy.iloc[-1])],
+        "months_y10_above_cpi": [int((y10 > yoy).sum()), len(months)],
+        "breakeven_at_cpi_peak": float(monthly_mean(fred("T10YIE"))[peak]) / 100,
+    }
+    real = monthly_mean(fred("DFII10"))[: months[-1]] / 100
+    out["quoted"]["real10_low"] = [str(real.idxmin()), float(real.min())]
+    out["quoted"]["real10_last"] = [str(real.index[-1]), float(real.iloc[-1])]
+    # what the fall of the yield added to the coupon: duration of IEF times the fall, spread over the years (rough)
+    dur = next(
+        r["duration"]
+        for r in json.loads((OUT / "section1.json").read_text())["duration"]
+        if r["etf"] == "IEF"
+    )
+    years = (low - months[0]).n / 12
+    out["quoted"]["y10_mean_to_low"] = float(y10[:low].mean())
+    out["quoted"]["price_gain_of_the_fall"] = dur * out["quoted"]["y10_fall"]
+    out["quoted"]["price_gain_per_year"] = dur * out["quoted"]["y10_fall"] / years
+    out["quoted"]["years_to_low"] = years
+    # the two steps of the 30-year series beside the 10-year yield of the same day, and what they do to the policy table,
+    # the components and the TLT duration
+    d = {k: v.diff() * 100 for k, v in ys.items()}
+    out["dgs30_steps"] = {
+        s: {"y30_bp": float(d["DGS30"][s]), "y10_bp": float(d["DGS10"][s])}
+        for s in DGS30_STEPS
+    }
+    for cycle, step in (("cut 2001-03", 0), ("hike 2004-06", 1)):
+        a, b = (pd.Timestamp(x) for x in POLICY[cycle])
+        whole = float((ys["DGS30"][:b].iloc[-1] - ys["DGS30"][:a].iloc[-1]) * 100)
+        out[f"y30_bp {cycle}"] = {
+            "as_published": whole,
+            "without_the_step": whole - float(d["DGS30"][DGS30_STEPS[step]]),
+        }
+    four = pd.concat(
+        [fred(k).rename(k) for k in ("DGS2", "DGS5", "DGS10", "DGS30")], axis=1
+    )
+    dy = four.dropna().diff().dropna() * 100
+    out["first_component_without_the_steps"] = [
+        float(w.max() / w.sum())
+        for w in (
+            np.linalg.eigvalsh(np.cov(x.to_numpy().T))
+            for x in (dy, dy.drop(pd.to_datetime(list(DGS30_STEPS))))
+        )
+    ]
+    after = pd.Period("2006-03", "M")
+    fit = ex.ols_nw(
+        etf_monthly()["TLT"][after:],
+        (month_end(ys["DGS30"]).diff() / 100).rename("dy").to_frame()[after:],
+        3,
+    )
+    out["tlt_duration_from_2006_03"] = -float(fit["coef"]["dy"])
+    # daily shape against the normal curve, same days for the three funds
+    r = panel()["ret"][["IEF", "TLT", "SPY"]].dropna()
+    z = (r - r.mean()) / r.std()
+    edges = np.arange(-12.25, 12.26, 0.5)
+    out["shape"] = {
+        "first": str(r.index[0].date()),
+        "last": str(r.index[-1].date()),
+        "days": len(r),
+        "edges": edges.tolist(),
+        "count": {t: np.histogram(z[t], edges)[0].tolist() for t in z},
+        "beyond_4sd": {t: int((z[t].abs() > 4).sum()) for t in z},
+        "normal_beyond_4sd": float(len(r) * 6.334e-5),
+        "worst": {
+            t: [str(z[t].idxmin().date()), float(r[t].min()), float(z[t].min())]
+            for t in z
+        },
+    }
+    # drawdown from the highest close so far, every trading day since the bond funds exist
+    g = (1 + r).cumprod()
+    dd = g / g.cummax().clip(lower=1.0) - 1
+    out["drawdown"] = {
+        "day": [str(x.date()) for x in dd.index],
+        **{t: dd[t].round(4).tolist() for t in dd},
+    }
+    out["days_10pct_below_high"] = {t: float((dd[t] <= -0.10).mean()) for t in dd}
+    OUT.mkdir(exist_ok=True)
+    (OUT / "charts.json").write_text(
+        json.dumps(_clean(out), separators=(",", ":")) + "\n"
+    )
+    print("wrote charts")
+
+
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["1", "2", "3", "4", "5", "6", "7"]
+    which = sys.argv[1:] or ["1", "2", "3", "4", "5", "6", "7", "_charts"]
     for w in which:
         globals()[f"section{w}"]()
