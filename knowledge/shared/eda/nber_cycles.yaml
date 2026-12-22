@@ -1,0 +1,20 @@
+# NBER US business cycle peaks and troughs since 1953, with the Business Cycle Dating Committee's announcement dates.
+# Copied by hand on 2026-12-22 (G245, researcher session rf-team-g162-credit-hedge) from:
+#   dates: https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions (data last updated 2023-03-14)
+#   announcements: https://www.nber.org/research/business-cycle-dating/business-cycle-dating-committee-announcements
+# NBER's terms on the dates page: "Permission to copy is granted, provided attribution of source is given."
+# A recession runs from the month after the peak through the trough. The committee announces turning points only
+# from 1979 on; earlier cycles have no announcement date (null). Peak = the last month of the expansion.
+source: NBER Business Cycle Dating Committee, nber.org
+recessions:
+  - {peak: 1953-07, trough: 1954-05, peak_announced: null, trough_announced: null}
+  - {peak: 1957-08, trough: 1958-04, peak_announced: null, trough_announced: null}
+  - {peak: 1960-04, trough: 1961-02, peak_announced: null, trough_announced: null}
+  - {peak: 1969-12, trough: 1970-11, peak_announced: null, trough_announced: null}
+  - {peak: 1973-11, trough: 1975-03, peak_announced: null, trough_announced: null}
+  - {peak: 1980-01, trough: 1980-07, peak_announced: 1980-06-03, trough_announced: 1981-07-08}
+  - {peak: 1981-07, trough: 1982-11, peak_announced: 1982-01-06, trough_announced: 1983-07-08}
+  - {peak: 1990-07, trough: 1991-03, peak_announced: 1991-04-25, trough_announced: 1992-12-22}
+  - {peak: 2001-03, trough: 2001-11, peak_announced: 2001-11-26, trough_announced: 2003-07-17}
+  - {peak: 2007-12, trough: 2009-06, peak_announced: 2008-12-01, trough_announced: 2010-09-20}
+  - {peak: 2020-02, trough: 2020-04, peak_announced: 2020-06-08, trough_announced: 2021-07-19}

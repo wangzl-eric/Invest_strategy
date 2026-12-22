@@ -40,8 +40,11 @@ KNOWN = {
     "study.yaml": "这项研究的登记信息",
     "eda.ipynb": "可以一步步看的笔记本（只读保存下来的结果，不重跑）",
     "eda_walkthrough.ipynb": "可以一步步看的笔记本（只读保存下来的结果，不重跑）",
+    "explore_cells.py": "笔记本前半本的代码：数据探索（G257）",
     "checks.py": "这张卡自己的检查代码",
 }
+#: the notebook of a folder that has ``explore_cells.py``
+LIVE = "可以动手的笔记本：前半本是现算的数据探索，改了参数能重跑；后半本是保存下来的结果"
 
 
 @dataclass
@@ -78,6 +81,11 @@ def _note(rel: str) -> str:
     return ""
 
 
+def computes(items: Sequence[Item]) -> bool:
+    """Does the folder's notebook compute its exploration (``explore_cells.py``), or only show saved results?"""
+    return any(i.name == "explore_cells.py" for i in items)
+
+
 def listing(folder: str, paths: Sequence[str], sizes: Mapping[str, int]) -> List[Item]:
     """The folder's committed files, the ones to read first on top (plan, write-up, notebook, results), then the rest."""
     from knowledge.shared.eda import withheld
@@ -85,6 +93,10 @@ def listing(folder: str, paths: Sequence[str], sizes: Mapping[str, int]) -> List
     mine = [p for p in paths if p.startswith(folder + "/")]
     order = list(KNOWN)
     items = [Item(p, sizes.get(p, 0), _note(p[len(folder) + 1 :])) for p in mine]
+    if computes(items):
+        for i in items:
+            if i.path == f"{folder}/eda.ipynb":
+                i.note = LIVE
     for rel in withheld.for_folder(folder.rsplit("/", 1)[-1]):
         rule = withheld.match(f"{folder}/{rel}")
         if rule and rule.local_only and f"{folder}/{rel}" not in mine:
