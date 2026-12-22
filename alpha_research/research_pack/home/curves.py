@@ -205,7 +205,7 @@ class Reader:
                 c.max_dd = _max_dd(book)
                 c.bench_daily = base
                 c.above_cash = True  # signals.evaluate takes the bill rate off every book that is not self-financing
-                c.note = "灰线：当天有打分的 ETF 等额做多，没有打分的日子空仓；扣成本后"
+                c.note = "灰线：当天有打分的品种等额做多，没有打分的日子空仓；扣成本后"
         except (OSError, KeyError, ValueError) as exc:
             c.problem = f"{MISSING}（{type(exc).__name__}：{_short(exc)}）"
             return c
