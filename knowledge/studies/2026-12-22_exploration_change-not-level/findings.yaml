@@ -1,0 +1,36 @@
+study: 2026-12-22_exploration_change-not-level
+card: market
+page: 2026-12-22_固定偏向还是变化_数据探索.html  # on the owner's computer only
+findings:
+  - zh: "三个多资产趋势组合 2005 到 2025 年平均赚的钱几乎全来自一直偏着拿的股票和债券；随信号换仓的部分在全期平均接近零。"
+    where: "数据探索页 表 1、图 1"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "长期持有风险资产的溢价"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "趋势组合里随信号换仓的部分，在标普最差 10% 的月份平均每月赚 1.4% 到 3.2%，其余月份每月亏 0.2% 到 0.3%；五次大跌里 12 个月动量只赚到两次，2009 年急反弹时三个组合的换仓部分各亏 14% 到 25%。"
+    where: "数据探索页 图 3、图 4、表 4、表 5"
+    product: [multi_asset, equity]
+    driver: [volatility, flows]
+    who_pays: "长下跌里卖得晚的持有人；平时来回震荡时付给市场"
+    when: during_stress
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "美元趋势组合收益为正，但信号排序和之后收益的相关接近零：换仓部分总和的六成来自最好的 5 个月，最好和最差各去掉 5 个月后仍剩大部分。"
+    where: "数据探索页 第 8 节、表 6"
+    product: [equity, credit, fx]
+    driver: [volatility, flows]
+    who_pays: "美元走强时被迫减仓的非美资产持有人"
+    when: during_stress
+    evidence: also_2022_2025
+    use: none
+  - zh: "池子里的行业轮动组合 2012 到 2025 年的收益几乎全是固定持有板块；按波动做反转的组合收益来自换仓，但扣掉交易成本后为负。"
+    where: "数据探索页 表 7"
+    product: [equity]
+    driver: [other]
+    who_pays: "长期持有股票的溢价"
+    when: always
+    evidence: also_2022_2025
+    use: none

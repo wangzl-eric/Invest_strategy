@@ -48,3 +48,13 @@ largest fixed part; the five sell-offs for the trend books.
 
 The page holds all the books and stays on the owner's computer (two books take their signal from CME futures curves). The
 repository gets the script, this plan, a README and findings about the other books only.
+
+## Deviations (added 2026-12-22 after the panels were run)
+
+- "The same split as ... Koijen et al. and Hassan and Mano" above is too strong. Neither abstract states this formula; Koijen
+  et al. discuss passive and dynamic components and cite Hassan and Mano for a static/dynamic split, and I did not open
+  Hassan and Mano's full text. It is the same kind of split.
+- Panel 3 is reported two ways (the slot-share form written above, and the lead's wording: the tilt scaled to the day's
+  gross). The second is not meaningful for books whose average position is near zero.
+- Added after seeing panel 4: the yearly changes show the 2009 give-back; the dollar trend check also splits months by how
+  much the book's own assets moved (read in the same month, never to choose months in advance).

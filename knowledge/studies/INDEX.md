@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [Exploration (G251): how implied and realized volatility of the S&P 500 move together](2026-12-22_eda_spx-vol-dynamics/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_eda_spx-vol-dynamics/README.md) | — |
-| [Exploration (G250): do recorded books earn from what they always hold, or from what they change?](2026-12-22_exploration_change-not-level/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_exploration_change-not-level/README.md) | — |
+| [Exploration (G250): do recorded books earn from what they always hold, or from what they change?](2026-12-22_exploration_change-not-level/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_change-not-level/README.md) | — |
 | [Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)](2026-12-22_exploration_treasuries/) | 2026-12-22 | active | 2025-09-30 | [2026-12-22_美债_数据探索.html](2026-12-22_exploration_treasuries/2026-12-22_美债_数据探索.html) | — |
 | [EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve](2026-12-21_eda_credit-cycle/) | 2026-12-21 | complete | 2025-09-30 | [credit_cycle.html](2026-12-21_eda_credit-cycle/credit_cycle.html) | [IDEA-111](../reports/IDEAS.md#idea-111) |
 | [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | complete | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
@@ -113,11 +113,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Exploration (G250): do recorded books earn from what they always hold, or from what they change?
 
-`2026-12-22_exploration_change-not-level` · active · data to 2025-09-30
+`2026-12-22_exploration_change-not-level` · complete · data to 2025-09-30
 
 - **Question**: For each recorded book that kept its daily positions, how much of the gross return comes from the fixed average position and how much from changing it, and when does each part pay?
-- **Verdict**: —
-- **Next step**: compute the panels of exploration_plan.md and report to the research lead
+- **Verdict**: Diagnostic, no verdict changes: trend books earn their average from the fixed tilt and their crash-month gains from the changes; only the auction-cycle and dollar-trend books have changes with t near 2.
+- **Next step**: the research lead decides whether the one idea in README.md gets a card
 
 | Input | From | Check |
 |---|---|---|
