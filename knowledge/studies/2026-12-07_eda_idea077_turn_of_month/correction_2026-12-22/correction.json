@@ -1,0 +1,130 @@
+{
+ "what": "IDEA-077 P8 rows 'expiry_week_next_076' and 'week_after_next_076' use IDEA-076's calendar",
+ "p8_changed": [
+  {
+   "path": "corr_level.expiry_week_next_076",
+   "old": -0.32,
+   "new": -0.242
+  },
+  {
+   "path": "corr_level.week_after_next_076",
+   "old": -0.197,
+   "new": -0.362
+  },
+  {
+   "path": "r2_all",
+   "old": 0.56,
+   "new": 0.586
+  },
+  {
+   "path": "share_of_states_on_other_events.expiry_week_next_076.in_minus",
+   "old": 0.328,
+   "new": 0.206
+  },
+  {
+   "path": "share_of_states_on_other_events.expiry_week_next_076.in_zero",
+   "old": 0.358,
+   "new": 0.41
+  },
+  {
+   "path": "share_of_states_on_other_events.week_after_next_076.in_minus",
+   "old": 0.642,
+   "new": 0.746
+  },
+  {
+   "path": "share_of_states_on_other_events.week_after_next_076.in_plus",
+   "old": 0.29,
+   "new": 0.2
+  },
+  {
+   "path": "share_of_states_on_other_events.week_after_next_076.in_zero",
+   "old": 0.041,
+   "new": 0.062
+  }
+ ],
+ "p8_new": {
+  "corr_level": {
+   "month_end_next_006": 0.675,
+   "announcement_next_075": 0.009,
+   "FOMC_next": 0.034,
+   "CPI_next": -0.077,
+   "NFP_next": 0.061,
+   "auction_window_any_074": 0.133,
+   "auction_window_SHY_074": 0.201,
+   "auction_window_IEI_074": 0.312,
+   "auction_window_IEF_074": -0.129,
+   "auction_window_TLT_074": -0.239,
+   "auction_window_TIP_074": -0.281,
+   "expiry_week_next_076": -0.242,
+   "week_after_next_076": -0.362
+  },
+  "r2_all": 0.586,
+  "share_of_states_on_other_events": {
+   "month_end_next_006": {
+    "in_plus": 0.714,
+    "in_minus": 0.0,
+    "in_zero": 0.0
+   },
+   "announcement_next_075": {
+    "in_plus": 0.09,
+    "in_minus": 0.053,
+    "in_zero": 0.178
+   },
+   "FOMC_next": {
+    "in_plus": 0.041,
+    "in_minus": 0.025,
+    "in_zero": 0.028
+   },
+   "CPI_next": {
+    "in_plus": 0.001,
+    "in_minus": 0.028,
+    "in_zero": 0.088
+   },
+   "NFP_next": {
+    "in_plus": 0.049,
+    "in_minus": 0.001,
+    "in_zero": 0.066
+   },
+   "auction_window_any_074": {
+    "in_plus": 0.955,
+    "in_minus": 0.847,
+    "in_zero": 0.888
+   },
+   "auction_window_SHY_074": {
+    "in_plus": 0.79,
+    "in_minus": 0.538,
+    "in_zero": 0.599
+   },
+   "auction_window_IEI_074": {
+    "in_plus": 0.81,
+    "in_minus": 0.547,
+    "in_zero": 0.058
+   },
+   "auction_window_IEF_074": {
+    "in_plus": 0.075,
+    "in_minus": 0.075,
+    "in_zero": 0.729
+   },
+   "auction_window_TLT_074": {
+    "in_plus": 0.095,
+    "in_minus": 0.311,
+    "in_zero": 0.61
+   },
+   "auction_window_TIP_074": {
+    "in_plus": 0.307,
+    "in_minus": 0.754,
+    "in_zero": 0.306
+   },
+   "expiry_week_next_076": {
+    "in_plus": 0.0,
+    "in_minus": 0.206,
+    "in_zero": 0.41
+   },
+   "week_after_next_076": {
+    "in_plus": 0.2,
+    "in_minus": 0.746,
+    "in_zero": 0.062
+   }
+  }
+ }
+}

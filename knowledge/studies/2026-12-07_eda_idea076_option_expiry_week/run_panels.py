@@ -42,7 +42,8 @@ def _jsonable(x):
     return x if isinstance(x, (int, float, str, bool, type(None))) else str(x)
 
 
-def main() -> None:
+def main(out_dir: Path = HERE) -> None:
+    """2026-12-22 (G242): ``out_dir`` lets the corrected calendar's panels go beside the December ones."""
     ctx = checks.build_context()
     p1, p4, p8 = checks.panel_p1(ctx), checks.panel_p4(ctx), checks.panel_p8(ctx)
     ret_aud = p1["audit"]["inputs"]["ret"]
@@ -55,13 +56,13 @@ def main() -> None:
         "score_acf_level": p1["audit"]["score"]["acf_level"],
     }
     out = {"P1": p1_small, "P4": p4, "P8": p8, "hold_counts": checks.hold_counts()}
-    (HERE / "data").mkdir(exist_ok=True)
-    (HERE / "data" / "panels.json").write_text(
+    (out_dir / "data").mkdir(parents=True, exist_ok=True)
+    (out_dir / "data" / "panels.json").write_text(
         json.dumps(_jsonable(out), indent=1, default=str) + "\n"
     )
 
-    assets = HERE / "eda_assets"
-    assets.mkdir(exist_ok=True)
+    assets = out_dir / "eda_assets"
+    assets.mkdir(parents=True, exist_ok=True)
 
     by_year = pd.DataFrame(p4["expiry_day_volume_ratio_by_year"]).T
     fig, ax = plt.subplots(figsize=(7, 3.2))

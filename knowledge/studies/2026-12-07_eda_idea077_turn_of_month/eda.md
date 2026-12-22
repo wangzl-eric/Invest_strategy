@@ -166,9 +166,9 @@ dates). Whole dates were shuffled with a planted gap, 200 draws each:
 
 ## 7. Predictive looks
 
-Predictive looks: 0
+Predictive looks: 1 (P7-1, run 2026-12-22, see the addendum below)
 
-None of the three declared looks was run. The plan fixed the rule before any data: the looks run
+As of 2026-12-07 none of the three declared looks was run. The plan fixed the rule before any data: the looks run
 only if `power_at_prior` shows P7-1 detecting the prior at least 0.20 of the time. It shows 0.185,
 and the second design the plan declares, the turn window alone (P7-3), shows 0.17. The trace rows
 the looks would rest on did not hold either:
@@ -195,6 +195,36 @@ records them.
 4. The third cost rule (measured cost with a 2 bp floor, rule set 3's cost, owner decision DX95 of
    17:00) was added after the first data run at the lead's request. The rerun reproduces every
    earlier number exactly (the cost rules do not touch the random draws) and adds that column.
+
+*Addendum 2026-12-22 (G242, owner "按建议"; written after the paragraph above, which stands as it was).* **Its book numbers are corrected in the Correction below (a cost charged twice); P7-1 and the ledger row stand.** The pass-chance line that kept the looks unrun is abolished (DX165), so P7-1 was run once, on the training period, as `eda_plan.md` §4 wrote it (plan addendum of the same date, committed before any return was read): slope 0.000147, $t$ = 1.82 (Newey-West lag 1 rows), one-sided $p$ = 0.035, BH-adjusted 0.065, 5539 dates, 77 ETFs; signal-ledger row 98, a counted look (not a trial). P7-2 and P7-3 stay unrun, so the card has used one of its three looks. The same plan's cost-aware book (`power_at_prior` (b)) is drawn on the card's page as 探索里的示意组合，不是回测报告 (an illustration inside the exploration, not the card's backtest report): net of G70 measured cost it earns +47.5 bp a year against the same ETFs held at the same average exposure (NW $t$ 0.73; gross +127.9 bp, $t$ 1.97). The recorded verdict is not changed by this note; the lead decides.
+
+## 7a. Correction of 2026-12-22 (G242, found in the lead's review of PR #424)
+
+The December text above and the addendum stand as written; this section records two coding errors and what they change. The saved December files are kept; the re-run is in `correction_2026-12-22/correction.json`, made by `scripts/g242_correct.py`.
+
+**Error 1, the cost (the G242 illustration book).** A window was charged four one-way trades instead of two (an entry and an exit counted once from the row before and again from the row after). The cost is 40.3 bp a year, not 80.4. P7-1 itself (ledger row 98, slope 1.47e-04, $t$ 1.82) is not affected: it does not use the book.
+
+| the illustration book (探索里的示意组合，不是回测报告) | addendum (cost twice) | corrected |
+|---|---|---|
+| cost a year | 80.4 bp | 40.3 bp |
+| net gap to the same-exposure baseline a year | +47.5 bp ($t$ 0.73) | +87.6 bp ($t$ 1.35) |
+| gross gap a year | +127.9 bp ($t$ 1.97) | +127.9 bp ($t$ 1.97) |
+| years with a positive gap (of 23) | 11 | 11 |
+
+**By half (a description after the fact, not a look, not counted).** 2000 to 2010: +209.9 bp a year ($t$ 2.39); 2011 to 2021: -37.1 bp a year ($t$ -0.39). The turn-of-month gain was real money in the first half and is gone in the second. That is one of the card's own failure conditions (the settlement and era row, `settlement_and_era`), and the owner should see it next to the full-period +87.6 bp.
+
+**Error 2, IDEA-076's calendar, in this card's P8.** The P8 rows "IDEA-076 expiration week" and "IDEA-076 week after" borrow IDEA-076's expiration calendar, which was wrong in 45 of 309 months (see IDEA-076 §7a). Re-run on the right calendar:
+
+| P8 row | old | new |
+|---|---|---|
+| correlation of the score with IDEA-076 expiration week | -0.32 | -0.24 |
+| correlation with IDEA-076 week after | -0.20 | -0.36 |
+| share of $-1$ sessions in the expiration week | 33% | 21% |
+| share of $+1$ sessions in the week after | 29% | 20% |
+| share of $-1$ sessions in the week after | 64% | 75% |
+| $R^2$ of the score on all calendars | 0.56 | 0.59 |
+
+Status: `redundancy` (P8) is a panel, not an implication row, so no status changes. The reading "this card's pre-turn window is mostly IDEA-076's week after, and both cards bet on weakness there" stands, and is stronger (75% of the $-1$ sessions, not 64%).
 
 ## 8. Conclusion
 
