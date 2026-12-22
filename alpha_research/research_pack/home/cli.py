@@ -25,7 +25,7 @@ def add_parser(sub) -> None:
     c.add_argument(
         "--reports",
         action="store_true",
-        help="also: every card with a concluded EDA or a recorded test has its one HTML report, and every card a Chinese line (G224)",
+        help="also: every card with a concluded EDA or a recorded test has its one HTML report, every card a Chinese line (G224), every concluded EDA a fresh walkthrough notebook (G232)",
     )
     pg = s.add_parser(
         "pages",
@@ -121,7 +121,11 @@ def _report_problems(root: Path) -> list:
         for c, m, why in mdhtml.plan(root, paths, files)
         if why == "stale"
     ]
-    return bad
+    from knowledge.shared.eda import notebook
+
+    return bad + notebook.problems(
+        root
+    )  # a concluded EDA has its walkthrough notebook (G232)
 
 
 def _pages(convert: bool, only: list) -> int:

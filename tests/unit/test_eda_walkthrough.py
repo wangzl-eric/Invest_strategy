@@ -177,6 +177,17 @@ class TestNotebook:
         (f / "eda.md").write_text("# plan\n\nnothing concluded\n")
         assert N.refresh(f) == "not concluded" and not (f / "eda.ipynb").exists()
 
+    def test_the_report_check_names_a_concluded_eda_without_a_notebook(self, tmp_path):
+        from alpha_research.research_pack.home import cli
+
+        f = eda_folder(tmp_path, "2026-12-20_eda_x")
+        folder = tmp_path / "knowledge" / "studies"
+        folder.mkdir(parents=True)
+        (f.parent / f.name).rename(folder / f.name)
+        (folder / f.name / "study.yaml").write_text("kind: eda\ncard: IDEA-901\n")
+        assert any("walkthrough notebook is missing" in b for b in N.problems(tmp_path))
+        assert callable(cli._report_problems)
+
     def test_the_committed_walkthroughs_are_fresh(self):
         assert N.problems(ROOT) == []
 
