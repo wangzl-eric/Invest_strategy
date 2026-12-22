@@ -115,6 +115,12 @@ SCHP: {label: 通胀保值国债, sleeve: inflation}        # extra
 VTIP: {label: 短期通胀保值国债, sleeve: inflation}    # extra
 LQD: {label: 投资级公司债, sleeve: credit}
 HYG: {label: 高收益债, sleeve: credit}
+ANGL: {label: 堕落天使高收益债, sleeve: credit}     # G225
+FALN: {label: 堕落天使高收益债, sleeve: credit}     # G225
+HYBB: {label: BB级高收益债, sleeve: credit}         # G225
+SHYG: {label: 短期高收益债（0-5年）, sleeve: credit} # G226
+VCSH: {label: 短期投资级公司债, sleeve: credit}     # G226
+IGSB: {label: 短期投资级公司债（1-5年）, sleeve: credit}  # G226
 JNK: {label: 高收益债, sleeve: credit}                # extra
 EMB: {label: 新兴市场美元主权债, sleeve: credit}
 EMLC: {label: 新兴市场本币国债, sleeve: credit}       # EM sovereign risk, local currency

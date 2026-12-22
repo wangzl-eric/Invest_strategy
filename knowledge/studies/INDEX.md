@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | complete | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
 | [EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve](2026-12-21_eda_insider-market-tilt/) | 2026-12-21 | complete | 2025-09-30 | [insider_market_tilt_eda.html](2026-12-21_eda_insider-market-tilt/insider_market_tilt_eda.html) | [IDEA-112](../reports/IDEAS.md#idea-112) |
 | [EDA: IDEA-113, hold the S&P 500 only overnight, from the close to the next open](2026-12-21_eda_overnight-sp/) | 2026-12-21 | complete | 2025-09-30 | [overnight_sp_eda.html](2026-12-21_eda_overnight-sp/overnight_sp_eda.html) | [IDEA-113](../reports/IDEAS.md#idea-113) |
 | [EDA: IDEA-106, cut stock and credit risk when surveys lose momentum against activity data (US, first-published data)](2026-12-21_eda_soft-hard-momentum/) | 2026-12-21 | complete | 2025-09-30 | [soft_hard_eda.html](2026-12-21_eda_soft-hard-momentum/soft_hard_eda.html) | [IDEA-106](../reports/IDEAS.md#idea-106), [IDEA-107](../reports/IDEAS.md#idea-107) |
@@ -87,6 +88,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve
+
+`2026-12-21_eda_fallen-angels` · complete · data to 2025-09-30
+
+- **Question**: Does the IDEA-110 mechanism hold up in the data, link by link: is the fallen-angel funds' excess over HYG, after the BB tilt and duration, concentrated in the two years after a downgrade wave?
+- **Verdict**: narrow: beyond its controls ANGL earned +5.1% a year after downgrade waves (training, t 3.5) and about zero otherwise and after 2021; three looks positive, t 1.1-1.8 at the right Newey-West lag; no fall inside the dated waves (pressure, trace refuted); W2 leans on the Fed; a real-time wave signal, judged against published yearly fallen-angel volumes, is needed before any screen
+- **Next step**: lead decision 2026-12-22: narrow; next, after the look-lag fix (G238), a plan for a free real-time downgrade-wave signal (ANGL month-end volume, HY-IG gap), checked without reading returns
+
+| Input | From | Check |
+|---|---|---|
+| Fallen-angel, BB and short-maturity credit ETFs, daily total return (new in G225; SHYG, VCSH, IGSB ingested for G226 and not read here) | lake `yfinance/bars/etf_us/1d` | signed-off — signed off WARN 2026-12-22 (owner, relayed by the lead) for the six credit-ladder ETFs; read as monthly returns only (the sign-off's limit for ANGL before 2015 and FALN before 2018, kept for all months here); daily volume read for the cost and liquidity row only, 2024-10 to 2025-09 |
+| Controls and the base book's credit sleeve, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED cash and regime-proxy inputs (point in time) | lake `fred/macro/global/native` | signed-off — DTB3 and DGS10 daily, CPIAUCSL monthly, WALCL weekly, each read at its own frequency |
 
 ## EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve
 
