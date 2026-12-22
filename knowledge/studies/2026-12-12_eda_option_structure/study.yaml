@@ -14,7 +14,7 @@ inputs:
   - name: OZB options chain (open interest, cleared volume)
     dataset: databento/options_chain/cme_ozb/1d
     check: signed-off
-    note: signed off by the owner 2026-12-08 as WARN (DATA-4, #245); the OZB front-expiry implied vol and risk reversal come from the IDEA-080 EDA's committed data/daily_vol.csv, derived from this chain and the ZB futures
+    note: signed off by the owner 2026-12-08 as WARN (DATA-4, #245); the OZB front-expiry implied vol and risk reversal come from the IDEA-080 EDA's data/daily_vol.csv (kept outside git since 2026-12-22), derived from this chain and the ZB futures
   - name: WP-1.2 implied-vol features of the E-mini (skew_30, atm_iv_30, atm_iv_90) and per-expiry forwards
     dataset: features/options/iv_cm/cme_es/1d
     check: spot-checked

@@ -141,6 +141,11 @@ Known gaps: `FF-KI-*` in the data tracker.
 - Cboe: one copy for personal, non-commercial use, no redistribution (https://www.cboe.com/terms/, as quoted in the
   team's data menu of 2026-12-11). Nothing from Cboe is committed or published, neither the files nor a series derived
   from them; reports hold counts, shares, dates and correlations.
+- Databento / CME: the bought files are for internal use. Contract-level rows (strikes, settles, premiums, implied vols,
+  open interest by contract or session) are not committed; reports hold statistics. Since 2026-12-22 (G236) the option
+  tables of IDEA-079 to IDEA-082 are git-ignored and stay on the owner's Mac: in each study's `data/` folder of the main
+  checkout, with a checksummed copy under `~/PA Investment/备份/2026-12-22_CME逐合约文件/`. A checkout without them cannot
+  re-run those studies' `checks.py`, IDEA-108's `run_panels.py` or the option-structure `build_measures.py`; copy them in first.
 - Nothing downloaded is ever committed. `data/verification/` reports hold counts and statistics, not the data.
 
 ## Code
