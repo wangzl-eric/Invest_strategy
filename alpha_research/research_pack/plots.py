@@ -133,19 +133,14 @@ def fig_baselines(battery: Mapping[str, Any]):
 
 
 def fig_cumulative(portfolios: Mapping[str, pd.DataFrame], column: str = "net"):
-    """Cumulative excess return of each book (simple sum of daily returns)."""
+    """Cumulative excess return of each book at 10% volatility a year (simple sum of daily returns; DX162, G275)."""
+    from alpha_research.research_pack.iplots import CUMULATIVE_TITLE, at_same_volatility
+
     fig, ax = _fig()
-    for i, (name, pf) in enumerate(portfolios.items()):
-        if column in pf:
-            ax.plot(
-                pf.index,
-                pf[column].cumsum(),
-                lw=1.1,
-                color=COLORS[i % len(COLORS)],
-                label=name,
-            )
+    for i, (name, r) in enumerate(at_same_volatility(portfolios, column).items()):
+        ax.plot(r.index, r.cumsum(), lw=1.1, color=COLORS[i % len(COLORS)], label=name)
     ax.axhline(0, color="black", lw=0.8)
-    ax.set_title(f"Cumulative {column} excess return (sum of daily returns)")
+    ax.set_title(CUMULATIVE_TITLE.format(column=column))
     ax.legend(fontsize=8, frameon=False)
     fig.tight_layout()
     return fig

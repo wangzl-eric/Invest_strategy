@@ -282,8 +282,16 @@ up when it is next run after the reading clone has synced.
 
 ### Strategy cards
 
-The cover of a card is the return curve of one recorded run, read from the files that run saved. Nothing is computed
+The cover of a card is the return curve of one recorded run, read from the files that run saved. No run is computed
 again, and a card with no recorded run gets no curve.
+
+- **At the same volatility (G275, 2026-12-23; DX160, DX162).** Both lines are the daily return above cash, each times one
+  number that brings it to 10% volatility a year, so the two carry the same risk and the steeper line has the higher
+  Sharpe. Until then the covers drew the saved returns as they were: 14 of the 24 with a line to beat compared two books at
+  different volatility, up to 3.5 times apart. A screen's saved series are above cash already; a condition test uses the bill
+  rate its run saved; a review and a late run use DTB3 from the lake, and without a lake they are drawn as saved, with
+  nothing saying 10%. The line under the cover gives both multiples. The chart on a card's own page opens the same way and
+  has the button 原样 for the saved returns.
 
 - **Which run.** `curves.choose` picks, among the runs that name the card in `signal_ledger` (screens and condition
   tests, never looks or clock re-runs) and `experiment_ledger`: the run in the strategy pool first, then a formal
@@ -301,10 +309,12 @@ again, and a card with no recorded run gets no curve.
     saved: the pair the test itself compared. Until 2026-12-22 (G233) the line left out that interest and stood too
     low, most of all on IDEA-086 (`k` 0.46: 22 log points of lead drawn, 1.9 recorded);
   - a review draws `equity_curve.parquet`; reviews saved no comparison series, and the card says so.
-- **The numbers.** Under the cover: Sharpe, maximum drawdown and verdict from the same run, then its date, kind and id.
+- **The numbers.** Under the cover: Sharpe and maximum drawdown of the drawn line, the comparison line's below them (对照),
+  and the run's verdict, then its date, kind and id. The recorded numbers are on the card's own page; where a recorded
+  Sharpe was not net of cash (IDEA-096), the page gives both.
 - **A late run's curve (G237).** A row recorded late keeps only numbers in its study's `sandbox_log.jsonl`. When its
   lineage entry (`models.yaml`) has a `curve` (`<committed .csv/.csv.gz>#<column>[@<from>:<to>]`, see
-  `docs/guides/model_lineage.md`), the cover draws that saved column raw, as the file holds it, with the line to beat from
+  `docs/guides/model_lineage.md`), the cover reads that saved column, with the line to beat from
   the same file (the entry whose `run` is `<run>#对照`). The note under the chart says the line is not net of cash, and when a
   recorded number is on another basis it says so with the raw line's own number: IDEA-095's holdout Sharpe 0.15 is above
   cash (the raw line reads 0.68) while its recorded maximum drawdown −9.63% is on the raw line. Chart fragments for the

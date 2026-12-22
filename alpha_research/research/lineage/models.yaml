@@ -2157,3 +2157,16 @@
   status: benchmark
   first_seen: 2026-12-23
   run: currency_carry_xs_idea067@ac91ec6be3b0#全做多
+
+- id: M-221
+  name: IDEA-067 的比较对象：同样八种货币等额做多（筛选 currency_carry_xs_idea067）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：有打分的货币等额做多，不按波动分风险（那是 M-220）
+  card: IDEA-067
+  studies:
+  - alpha_research/research/signals/currency_carry_xs_idea067
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-23
+  run: currency_carry_xs_idea067@ac91ec6be3b0#对照
