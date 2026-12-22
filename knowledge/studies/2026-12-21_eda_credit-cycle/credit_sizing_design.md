@@ -1,0 +1,92 @@
+<!-- 2026-12-22: G241 design, written by researcher session rf-team-g162-credit-hedge for the research lead after the
+lead's decision to narrow IDEA-111. A design only: no run, no spec.yaml, no data read for it. The owner sees it before
+any counted run. -->
+# IDEA-111 narrowed: the spread level sizes the base book's credit (design, G241)
+
+*2026-12-22 · written from the EDA's saved outputs only; nothing new was computed*
+
+**What the EDA leaves.** The 10-year percentile of the Baa-Treasury spread points the right way for next-quarter
+duration-hedged credit, but weakly: t 1.64 for LQD and 1.15 for HYG at the right Newey-West lag (training years). The
+result comes mostly from the rebounds after 2008-09 and 2020-03; without the seven signal months 2009-01 to 06 and
+2020-03, t is 1.21 and 0.35. It is credit's own return, because it survives holding the same quarter's SPY fixed. Tight
+spreads are followed by widening (t 2.37). In 2008 the spread was already wide in every month of the year, and HYG
+still lost 10-27% in the quarter after June to August. So the honest description of the rule is "hold more credit
+after a crash while spreads are still wide, and less when they are tight". It has two independent cases, 2009 and
+2020.
+
+## 1. The rule, fixed now
+
+| Part | Fixed as | Why |
+|---|---|---|
+| State | $p_t$ = BAA10Y at month-end $t$, as a percentile among its previous 120 month-ends (at least 60), read from 1993 | the EDA's state, unchanged; not re-chosen |
+| What is sized | the base book's US credit, LQD and HYG. EMB keeps its base-book weight | the EDA tested LQD and HYG only; a US spread says nothing about EM sovereigns |
+| Weight | the credit sleeve's risk budget inside the book's equal-risk allocation is $m_t = 0.5 + p_t$, so 0.5 at the tightest month of the decade and 1.5 at the widest. The book's volatility target and per-ETF cap then apply as usual | linear in the percentile is the simplest monotone map, and its average is about 1 because a percentile is about uniform on its own past, so on average the book holds what it holds today. The ±50% range is a round half of the sleeve, not tuned |
+| Duration hedge | a change of $\Delta$ in credit weight comes with $-\beta\Delta$ in IEF, with $\beta$ the EDA's training fit (LQD 0.66; HYG -0.18, set to 0 because it is not different from zero, t -1.07). Long-only: if IEF would go below zero, the hedge stops at zero and the run reports how often | the rule bets on the spread, not on rates. ETFs are long only, so the hedge is a smaller Treasury holding, not a short |
+| Exit | weight taken out of credit goes to bills (SGOV, BIL before it), apart from the IEF part above; never to longer Treasuries | on the spread-spike days of the training years IEF rose on 48% of days against 52% on other days (EDA): Treasuries were no shelter |
+| Pace of cuts | at once, at the next rebalance | cutting too early costs only the carry of a month |
+| Pace of adds | an increase of $m_t$ above its current level is made in **three equal monthly steps**, and a step is taken only in a month when BAA10Y is **not above its highest of the three previous month-ends** (the spread has stopped making new highs). Otherwise the step waits | see below |
+
+**The economic reason for the pace.** The premium the card claims is paid to whoever buys after the forced sellers
+have finished. While the spread is still making new highs, the selling is not done, and a wide spread is a forecast
+as well as a price. Bond-fund outflows answer bad returns more strongly than inflows answer good ones, and more
+so when markets are illiquid (Goldstein, Jiang and Ng 2017, checked in `citations.md`), so selling continues while
+prices are still falling. That is the reason to wait until the spread stops making new highs. That paper gives no
+horizon. The one documented horizon is about a quarter: insurer fire sales of downgraded bonds stabilise after about
+16 weeks (Ellul, Jotikasthira and Lundblad 2011, from IDEA-110's checked citations). So adds are spread over three
+months. Adding late costs part of the rebound. Adding early
+in 2008 cost 10-27% on HYG in one quarter. That asymmetry is why adds are slow and cuts fast.
+
+**What this choice is not.** The pace came from reading 2008, so 2008 cannot count as evidence for it. Its numbers (3
+steps, 3 month-ends) are the quarter of the literature, not values from a search. No other value was tried, and no
+run of this rule exists.
+
+## 2. What it is compared with
+
+- **A. Constant credit at the same average weight:** the same book with $m_t = 1$ every month, the same hedge and
+  funding rules (none act, since $\Delta = 0$).
+- **B. Constant credit at the same volatility:** A scaled so that its book volatility over the test window equals the
+  rule book's.
+- Both are plain holdings: no rule-based gate on either benchmark (DX162). Both are reported beside the rule on Sharpe,
+  max drawdown, Calmar, worst month and skew, not on Sharpe alone. The 60/40 is shown as the owner's usual reference.
+
+## 3. The test
+
+- **Window.** Monthly, from 2002-08 (LQD's first full month; HYG joins in 2007-05) to 2021-12 for the screen. 2022-01
+  to 2025-09 is shown beside it as later data. The holdout after 2025-09-30 stays for the single final run (DX42).
+- **What is counted.** One trial: this rule, with the pace above, in family `credit`, one spec. The pace sensitivity
+  rows below are read, so the lead decides whether they enter `n_trials`. No row may replace the spec. A row that would
+  is a new card and a new trial.
+- **Pace sensitivity, shown and not chosen from.** Adds in 1 step (no pace), 3 steps (the spec) or 6 steps, each with
+  and without the "stopped making new highs" wait. That is six rows, each in the training years and in 2022-25. The
+  owner's rule on overfitting applies: the spec should not sit on a lone peak in training that falls away in the
+  neighbouring rows.
+- **Keeps the card** (all three):
+  1. against B, the rule's Sharpe is higher and its max drawdown no deeper;
+  2. the gain is positive in each of the two independent cases, read separately as 2008-07 to 2010-06 and 2020-01 to
+     2021-12, with the cost of 2008 inside the first;
+  3. in 2022-25 the tight-spread cuts do not lose against A by more than one standard error.
+- **Closes it** (any one):
+  1. Sharpe against B not higher, or max drawdown deeper;
+  2. the gain comes from one of the two cases only;
+  3. the spec is the best of the six pace rows in training and the worst or second worst in 2022-25.
+
+**What it can and cannot show.** Two cases of adding after a crash, 2009 and 2020, are the honest limit, and 2020
+carries an official buyer. A pass would say the rule was right twice, once with the Fed's help, and costs little in
+quiet years. It cannot estimate how often adding after a crash pays, or separate a forced-selling premium from any
+rebound after a sell-off. The 2022-25 years have **no wide month** (the percentile stayed between 0.11 and 0.58 in
+2022, then went tight), so out of sample the test checks only the cutting half, and the pace has no out-of-sample case
+at all. 1998-2002, the third wide stretch, comes before LQD and HYG.
+
+## 4. The fallen-angel fund
+
+IDEA-110 was closed, and its question about a spread trigger was not answered from saved files. A2 leaves the ANGL
+question open, but it should be **left out of this test**. As an instrument choice ("the high-yield part of the add
+buys ANGL instead of HYG") it would be a second spec on the same events, so a second trial for two cases. ANGL starts
+in 2012-04, so it would see only 2015-16 and 2020 of the wide months, and only 2020 of the two cases. If this rule
+keeps the card, the instrument question can be a separate plan.
+
+## 5. Before any run
+
+The owner reads this design. Then the lead decides the spec (`condition.yaml` against the base book in force, today
+R1 of IDEA-096's ladder) and its `n_trials`, and writes the qualitative pre-trial judgement (DX165). The data are
+already signed off: BAA10Y, LQD, HYG, IEF, SGOV and BIL.
