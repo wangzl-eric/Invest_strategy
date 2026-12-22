@@ -1,0 +1,55 @@
+study: 2026-12-21_eda_credit-cycle
+card: IDEA-111
+findings:
+- zh: 利差宽的时候买信用债，之后收益偏高但很弱（LQD t 1.64，HYG t 1.15），主要靠 2009 年上半年和 2020 年 3 月的反弹（去掉后 t 1.21 和 0.35）。
+  where: §8 Conclusion
+  product:
+  - credit
+  driver:
+  - business_cycle
+  - valuation
+  who_pays: 利差仍宽时卖出信用的人
+  when: after_stress
+  evidence: one_or_two_cases
+  use: condition
+- zh: 利差很窄之后往往会再变宽（t 2.37），但提前换成短期或 BB 级（VCSH、IGSB、HYBB）没有额外好处：3 对里收益波动比之差都更小（−0.22、−0.08、−0.17）。
+  where: §8 Conclusion; §9
+  product:
+  - credit
+  driver:
+  - valuation
+  - business_cycle
+  who_pays: 无
+  when: before_stress
+  evidence: training_only
+  use: condition
+- zh: 2008 年利差从 6 月起就已经很宽，最糟的一个季度在那之后：宽了还会更宽，所以逢宽加仓的速度必须事先定好。
+  where: §8 Conclusion; §9
+  product:
+  - credit
+  driver:
+  - business_cycle
+  who_pays: 在利差还在变宽时加仓的人
+  when: during_stress
+  evidence: one_or_two_cases
+  use: risk_warning
+- zh: 1980 年以来 6 次衰退里 5 次，NBER 宣布衰退开始时利差已在最宽处或过了它（+1 个月、+3 个月、+1 个月、0 个月、+2 个月），例外是 1981–82 年（−8 个月）；1993 年以前用 Baa − Aaa。
+  where: 探索页 §5 表 5.1
+  product:
+  - credit
+  driver:
+  - business_cycle
+  who_pays: 无
+  when: during_stress
+  evidence: training_only
+  use: risk_warning
+- zh: 利差不是可靠的衰退预警：低点在衰退开始前 8 到 70 个月，提前量不固定；1993 年以来 BAA10Y 和 Baa − Aaa 各有 6 次明显变宽，其中 2 次和 3 次后来没有衰退。
+  where: 探索页 §5 表 5.2、表 5.5
+  product:
+  - credit
+  driver:
+  - business_cycle
+  who_pays: 无
+  when: before_stress
+  evidence: also_2022_2025
+  use: risk_warning

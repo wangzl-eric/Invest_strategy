@@ -158,17 +158,6 @@ CLAIMS = {
             "k of the strongest BAA10Y-IP correlation without 2007-10",
             lambda d, h: ll_peak(d, "lead_lag_ex_2007_2010", "baa10y__ip_yoy")[0],
         ),
-        F(
-            "12",
-            "widenings of both spreads (table 5.5)",
-            lambda d, h: sum(widen_counts(d, "baa10y"))
-            + sum(widen_counts(d, "baa_aaa")),
-        ),
-        F(
-            "5",
-            "widenings without a recession",
-            lambda d, h: widen_counts(d, "baa10y")[2] + widen_counts(d, "baa_aaa")[2],
-        ),
         F("6", "BAA10Y widenings", lambda d, h: sum(widen_counts(d, "baa10y"))),
         F(
             "2",
@@ -672,17 +661,6 @@ CLAIMS = {
         F("2", "BAA10Y, no recession", lambda d, h: widen_counts(d, "baa10y")[2]),
         F("6", "Baa-Aaa widenings", lambda d, h: sum(widen_counts(d, "baa_aaa"))),
         F("3", "Baa-Aaa, no recession", lambda d, h: widen_counts(d, "baa_aaa")[2]),
-        F(
-            "12",
-            "both",
-            lambda d, h: sum(widen_counts(d, "baa10y"))
-            + sum(widen_counts(d, "baa_aaa")),
-        ),
-        F(
-            "5",
-            "both, no recession",
-            lambda d, h: widen_counts(d, "baa10y")[2] + widen_counts(d, "baa_aaa")[2],
-        ),
     ],
     "图 5.5": [
         F(

@@ -109,3 +109,15 @@
 - Files: exploration.py, build_exploration_page.py, claims.py, check_numbers.py, results/exploration/hy_oas_aggregate.json,
   the page, eda.ipynb, the data note, this file. No sign-off row written.
 - Status: COMPLETE
+
+### 2026-12-22 — G245: findings of IDEA-110 and IDEA-111, five each (rf-team-g162-credit-hedge)
+- The lead: no finding deleted; two findings saying the same thing merged into one, exactly five per card. Each folder
+  gets `findings.yaml` (format of PR 428's library): main's four, two of them merged, plus this exploration's
+  (IDEA-110: the tail is the 50 days of March 2020, ANGL 48.5 → 7.0 against SPY 7.6; equity beta 0.58 in stress
+  against 0.34 calm. IDEA-111: the spread at or past its widest when NBER announces, 5 of 6; no steady lead, and
+  2 of 6 and 3 of 6 widenings without a recession).
+- The page no longer adds the two spreads' widenings into "5 of 12": each spread is counted alone (the same
+  sell-off, 2015–16, is in both). Number check rerun: 252 numbers in 47 lines.
+- Checked with main's `knowledge/shared/findings.py` (`problems_in`, the branch does not have main merged yet) and
+  `study_registry check`. Committed locally, not pushed (the lead's word).
+- Status: COMPLETE
