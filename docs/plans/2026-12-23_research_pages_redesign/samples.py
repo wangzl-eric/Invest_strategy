@@ -111,13 +111,18 @@ def growth_chart() -> str:
     }  # fmt: skip
     pos = _positions(px)
     hold = pd.DataFrame({"EQ": 60.0, "UST10": 40.0 * pos}, index=px.index)
-    return book_chart(
+    chart = book_chart(
         px[list(specs)], specs, holdings=hold, holdings_book="D_A",
         labels={"EQ": "美股市场（Ken French）", "UST10": "十年期国债（FRED 构造）"}, sleeves={"EQ": "equity", "UST10": "rates"},
         presets=[("全程", "1963-02-01"), ("1982 起", "1982-01-04"), ("2000 起", "2000-01-03")],
         element_id="c1", fig_label="图 1", table_label="表 1",
         caption="保险把 60/40 的最深回撤从“通胀型”那段（1968–74，股债一起跌）换到“通缩型”那段（2000–09，债券在涨）",
     )  # fmt: skip
+    # step 6: the names of the curves stand beside their ends (above them on a phone), not 650 px lower down under the holdings
+    below = "legend:{orientation:'h',x:0,y:H&&NARROW?-0.24:-0.06,yanchor:'top'}"
+    assert chart.count(below) == 1
+    beside = "legend:NARROW?{orientation:'h',x:0,y:1.01,yanchor:'bottom'}:{x:1.01,xanchor:'left',y:1,yanchor:'top'}"
+    return chart.replace(below, beside)
 
 
 def _positions(px: pd.DataFrame) -> pd.Series:
