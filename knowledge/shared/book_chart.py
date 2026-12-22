@@ -30,7 +30,8 @@ writes the matching "每本账是什么" table.
 
 Pages are refused without it: ``python -m knowledge.shared.book_chart check <html...>`` exits 1
 when a page has a growth or cumulative-return chart and no fragment of this module (pre-commit
-runs it on new or changed pages under ``knowledge/studies/`` and ``docs/``).
+runs it on new or changed pages under ``knowledge/studies/`` and ``docs/``). A page that was only renamed is not a
+changed page: :func:`renamed_unchanged`.
 
 Example::
 
@@ -778,11 +779,31 @@ def check_page(path: Path) -> Optional[str]:
     return f"growth chart without knowledge.shared.book_chart ({', '.join(repr(h[:40]) for h in hits[:3])})"
 
 
+def renamed_unchanged(path: Path, root: Optional[Path] = None) -> bool:
+    """True for a page older than today's rules that was only renamed (G246): ``report_names.yaml`` lists it under
+    ``unchanged`` with its SHA-256, and its bytes are still those. A changed page is checked like a new one.
+    """
+    import hashlib
+
+    import yaml
+
+    root = root or Path(__file__).resolve().parents[2]
+    table = root / "alpha_research/research/report_names.yaml"
+    try:
+        rel = Path(path).resolve().relative_to(root.resolve()).as_posix()
+        listed = yaml.safe_load(table.read_text(encoding="utf-8")).get("unchanged", {})
+        return listed.get(rel) == hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except (ValueError, OSError, AttributeError, yaml.YAMLError):
+        return False
+
+
 def check(paths: Iterable[str]) -> int:
     bad = 0
     for p in paths:
         path = Path(p)
         if path.suffix.lower() not in (".html", ".htm") or not path.exists():
+            continue
+        if renamed_unchanged(path):
             continue
         why = check_page(path)
         if why:

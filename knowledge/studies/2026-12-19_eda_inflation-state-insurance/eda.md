@@ -1,6 +1,6 @@
 # EDA — IDEA-104 inflation-state-insurance
 
-*2026-12-19 · G168 · train sandbox to 2021-12-31 (DX136), lake only · plan: [eda_plan.md](eda_plan.md) (pushed 02:59 SGT, before any data run) · page: [inflation_state_eda.html](inflation_state_eda.html) · new-market data: [data_validation.md](data_validation.md)*
+*2026-12-19 · G168 · train sandbox to 2021-12-31 (DX136), lake only · plan: [eda_plan.md](eda_plan.md) (pushed 02:59 SGT, before any data run) · page: [2026-12-19_IDEA-104_通胀状态买保险_数据探索.html](2026-12-19_IDEA-104_通胀状态买保险_数据探索.html) · new-market data: [data_validation.md](data_validation.md)*
 
 **Read first.** US, DE, UK and JP were seen in G160, and IDEA-104 was written after those results. Every number in sections 2-6
 is description on those markets, not evidence. The evidence is the two P7 looks on unseen markets (section 7), run once each

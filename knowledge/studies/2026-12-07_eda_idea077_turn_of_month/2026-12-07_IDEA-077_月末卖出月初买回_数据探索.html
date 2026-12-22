@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="source-sha256" content="f28a45b81a410ed912e8bdb7c12a55f78306067d0b8c11dbfecfe665e0156377">
+<meta name="source-file" content="eda.md">
+<title>EDA — IDEA-077 the turn of the month across the core ETFs</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#fff;
+color:var(--ink);line-height:1.6;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.note{background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:14px;
+color:var(--ink2);margin-bottom:24px}
+h1{font-size:28px;line-height:1.25;margin:0 0 12px}
+h2{font-size:22px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:18px;margin:24px 0 8px}h4{font-size:16px}
+a{color:var(--blue)}
+table{border-collapse:collapse;display:block;overflow-x:auto;margin:12px 0}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:var(--wash)}
+code{background:var(--wash);padding:1px 4px;border-radius:3px;font-size:.92em}
+pre{background:var(--wash);padding:12px;overflow-x:auto;border-radius:6px}pre code{background:none;padding:0}
+blockquote{border-left:3px solid var(--line);margin:12px 0;padding:2px 14px;color:var(--ink2)}
+img{max-width:100%;height:auto}
+.missing{color:#b42318}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea077_turn_of_month/eda.md">knowledge/studies/2026-12-07_eda_idea077_turn_of_month/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<h1 id="eda--idea-077-the-turn-of-the-month-across-the-core-etfs">EDA — IDEA-077 the turn of the month across the core ETFs</h1>
+<p><em>2026-12-07, researcher event-flows, plan goal G73. Plan: <code>eda_plan.md</code> (committed and pushed before
+any data run, 5545052). Checks: <code>checks.py</code> → <code>eda_results.json</code>; panels: <code>run_panels.py</code> →
+<code>data/panels.json</code>, <code>eda_assets/</code>. Descriptive data to 2025-09-30; the power simulation reads
+2006-2021 only; no P7 look was run (§7).</em></p>
+<h2 id="1-economic-logic">1. Economic logic</h2>
+<p>Pension and benefit payers, funds meeting redemptions and companies paying coupons, dividends and
+wages need cash on fixed dates at month-end. To have it, they sell securities before the settlement
+deadline, whatever the price. Payroll deductions and plan contributions arrive at the turn and are
+invested in its first days. Etula, Rinne, Suominen &amp; Vaittinen (2020) find this cash cycle in
+funding rates and in stock and bond yields, which rise just before month-end. The classic turn-of-month
+return (Ariel 1987; Lakonishok &amp; Smidt 1988; McConnell &amp; Xu 2008) is the other half of it. The card
+asks three things:</p>
+<ul>
+<li>whether equity ETFs return more over the last four sessions of a month and the first three of the
+next (the turn window, <span class="math">\(T\)</span>) than over the four sessions before it (the pre-turn window, <span class="math">\(P\)</span>);</li>
+<li>whether the chain behind it can be seen in free data;</li>
+<li>whether the effect survives the screen's next-open fill.</li>
+</ul>
+<p>Han, Han &amp; Tian (2025) report the classic window's effect gone after 2001, which is our whole sample.</p>
+<p>What we could and could not see:</p>
+<ul>
+<li>The payer is a mix of institutions whose size no free source shows. The &quot;who&quot; link is read
+through the overnight funding rate (DFF).</li>
+<li>The contributions are not dated in any free history.</li>
+<li>SOFR is not in the lake, so the repo market's month-end spike, the sharpest trace, is out of reach.</li>
+</ul>
+<h2 id="2-implications-results">2. Implications: results</h2>
+<table>
+<thead>
+<tr>
+  <th>check</th>
+  <th>link</th>
+  <th>result</th>
+  <th>key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>funding_rate_at_month_end</code></td>
+  <td>who</td>
+  <td>undecided</td>
+  <td>DFF on the month's last four sessions minus its other sessions, outside <code>zero_rates</code>: +1.52 bp, <span class="math">\(t\)</span> 1.09 (201 turns); 2000-11 +0.61 (<span class="math">\(t\)</span> 0.28), 2012-21 +1.42 (<span class="math">\(t\)</span> 1.23), 2022-25.09 +3.89 (<span class="math">\(t\)</span> 1.25); inside <code>zero_rates</code> −1.27 bp (108 turns)</td>
+</tr>
+<tr>
+  <td><code>turn_volume</code></td>
+  <td>pressure</td>
+  <td>undecided</td>
+  <td>median equity ETF: volume in <span class="math">\(T\)</span> / other sessions 0.998 (47% of ETFs above 1); <span class="math">\(P\)</span> / other 0.95; <span class="math">\(T\)</span> by period 0.97, 1.02, 0.99</td>
+</tr>
+<tr>
+  <td><code>yields_rise_before_turn</code></td>
+  <td>trace</td>
+  <td>undecided (right sign)</td>
+  <td>10-year yield change per session over <span class="math">\(P\)</span> minus over <span class="math">\(T\)</span>: +0.20 bp, <span class="math">\(t\)</span> 1.16 (308 turns): +0.03 bp a session in <span class="math">\(P\)</span>, −0.18 bp in <span class="math">\(T\)</span>; 2000-11 +0.31 (<span class="math">\(t\)</span> 1.10), 2012-21 −0.05 (<span class="math">\(t\)</span> −0.19), 2022-25.09 +0.52 (<span class="math">\(t\)</span> 1.11)</td>
+</tr>
+<tr>
+  <td><code>vix_falls_at_turn</code></td>
+  <td>trace</td>
+  <td>undecided</td>
+  <td>VIX log change per session, <span class="math">\(T\)</span> minus <span class="math">\(P\)</span>: −0.05%, <span class="math">\(t\)</span> −0.19; 2000-11 −0.39% (<span class="math">\(t\)</span> −1.44), 2012-21 +0.17%, 2022-25.09 +0.42%</td>
+</tr>
+<tr>
+  <td><code>p7_1_turn_open_to_open</code></td>
+  <td>returns</td>
+  <td>not run (§7)</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td><code>p7_2_turn_close_to_close</code></td>
+  <td>returns</td>
+  <td>not run (§7)</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td><code>p7_3_turn_window_alone</code></td>
+  <td>returns</td>
+  <td>not run (§7)</td>
+  <td>—</td>
+</tr>
+<tr>
+  <td><code>score_shape_and_costs</code></td>
+  <td>returns</td>
+  <td>holds</td>
+  <td>+1 / 0 / −1 shares 33% / 48% / 19%; 24 position changes a year at 0.31 of a unit of notional each; prior gap 54.5 bp a year at the 8% target (145 bp at the high end); trading cost 37.6 bp a year at the flat 5 bp, 26.1 bp at the measured cost (median equity ETF 3.47 bp, 2000-2025), 26.1 bp at the measured cost with set 3's 2 bp floor</td>
+</tr>
+<tr>
+  <td><code>power_at_prior</code></td>
+  <td>returns</td>
+  <td>holds (as a check of the test; it shows the test is weak)</td>
+  <td>P7-1 detection 0.06 at <span class="math">\(\delta = 0\)</span>, <strong>0.185</strong> at the prior 0.03, 0.685 at 0.08; P7-3 0.04 / 0.17 / 0.55; cost-aware book detection 0.065 (5 bp), 0.105 (measured) and 0.105 (measured, 2 bp floor) at the prior</td>
+</tr>
+<tr>
+  <td><code>noise_to_gap</code></td>
+  <td>failure:high_vol</td>
+  <td>holds</td>
+  <td>daily sd 2.2 times higher inside <code>high_vol</code> (270 against 121 bp); the prior gap is 1.5% of a daily sd inside, 3.3% outside; 19% of sessions</td>
+</tr>
+<tr>
+  <td><code>bear_share_of_turns</code></td>
+  <td>failure:equity_bear</td>
+  <td>undecided</td>
+  <td>9.5% of <span class="math">\(T\)</span> sessions in <code>equity_bear</code> (base 9.7%); VIX falls more over <span class="math">\(T\)</span> than <span class="math">\(P\)</span> inside bear months (−0.30% a session) than outside (−0.03%), 26 turns</td>
+</tr>
+<tr>
+  <td><code>zero_rates_funding</code></td>
+  <td>failure:zero_rates</td>
+  <td>holds</td>
+  <td>40% of training turns at zero rates; funding gap −1.27 bp inside against +1.52 outside; yield gap +0.14 bp (<span class="math">\(t\)</span> 0.45) inside against +0.24 (<span class="math">\(t\)</span> 1.12) outside</td>
+</tr>
+<tr>
+  <td><code>settlement_and_era</code></td>
+  <td>failure:post_2021</td>
+  <td>holds</td>
+  <td>T+3 (212 turns): yield gap +0.21 bp (<span class="math">\(t\)</span> 0.95), VIX −0.19%; T+2 (80): −0.05 bp (<span class="math">\(t\)</span> −0.15); T+1 (16, from 2024-05-28): +1.36 bp (<span class="math">\(t\)</span> 3.08), VIX +2.4% (<span class="math">\(t\)</span> 1.8)</td>
+</tr>
+<tr>
+  <td><code>contribution_timing_unobserved</code></td>
+  <td>failure:pay_timing</td>
+  <td>not measurable</td>
+  <td>turn volume ratio 0.97 (2000-11) and 1.01 (2012-25.09), a rough bound only</td>
+</tr>
+<tr>
+  <td><code>non_equity_classes</code></td>
+  <td>failure:non_equity</td>
+  <td>holds</td>
+  <td>volume in <span class="math">\(T\)</span> / other: rates 1.11, credit 1.07, equity 1.00, commodity 0.99; <span class="math">\(P\)</span> / other 0.95 to 0.97 in every class</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Intuition, one line each (DX85).</strong></p>
+<ul>
+<li><em>Funding rate at month-end.</em> If payers scramble for cash on the last days of the month, the
+overnight rate should tick up then. It is 1.5 bp higher, against noise of the same size
+(<span class="math">\(t\)</span> 1.09), and only when rates are above zero.</li>
+<li><em>Turn volume.</em> If cash-needers sell and contributors buy, the ETFs should trade more in the window.
+Equity ETFs trade the same (0.998). Bond ETFs trade 11% more, but the month-end 2-, 5- and
+7-year auctions and the bond-index month-end extension fall in the same days (§3, P8), so this is
+not proof of the cash cycle.</li>
+<li><em>Yields before the turn.</em> Selling to raise cash should push the 10-year yield up in <span class="math">\(P\)</span> and let it
+fall back in <span class="math">\(T\)</span>. It does, by 0.2 bp a session, which is inside its noise (<span class="math">\(t\)</span> 1.16).</li>
+<li><em>VIX at the turn.</em> Inflows should calm the market. VIX moves the same in <span class="math">\(T\)</span> and <span class="math">\(P\)</span> (<span class="math">\(t\)</span> −0.19).</li>
+<li><em>Power at the prior.</em> With the effect we expect, a test that flags at 5% flags it 18.5 times in
+100 runs. With no effect it flags 6 times. With the old, full-sample effect it would flag 68 times.</li>
+</ul>
+<h2 id="3-standard-panels">3. Standard panels</h2>
+<ul>
+<li><p><strong>P1.</strong></p>
+<ul>
+<li>309 month turns from 2000-01 to 2025-09, 9 to 12 a year (2025 stops in September).</li>
+<li>Months have 15 to 23 sessions, and the last session falls on the 26th to the 31st.</li>
+<li><span class="math">\(T\)</span> has seven sessions at every turn except the sample's first (3) and last (4); <span class="math">\(P\)</span> always has
+four.</li>
+<li>The <span class="math">\(+1\)</span> state covers days 1-3 of the month (all of them), 37% of days 4-7 and 89% of days
+25-31. The <span class="math">\(-1\)</span> state covers 95% of days 22-24 and 32% of days 15-21.</li>
+<li>No duplicate return rows. The audit's zero-return days (for example 21 for SPY, 483 for SHY)
+are ordinary flat sessions, not sentinels.</li>
+<li>DFF, DGS10 and VIXCLS cover 2000-01-03 to 2025-09-29 (DGS10 misses 46 bond-market holidays, no
+gap longer than one session).</li>
+<li>The score's ACF is the calendar's: lag 1 0.72, lag 5 −0.23, lag 21 0.75.</li>
+</ul>
+</li>
+<li><p><strong>P4.</strong></p>
+<ul>
+<li>The <span class="math">\(+1\)</span> and <span class="math">\(-1\)</span> shares are the same inside and outside every regime: <code>high_vol</code> 20% / 18%
+against a base of 19%; <code>equity_bear</code> 8.5% / 8.6% / 8.9%; <code>zero_rates</code> 35%; <code>post_2021</code> 18%. So
+the score carries no regime tilt.</li>
+<li>Every owner event but two (Lehman, the first 2022 hike) has a turn within 14 days, as any
+monthly calendar would.</li>
+<li>The equity turn volume ratio by year moves between 0.85 (2008) and 1.07 (2002, 2003, 2019) with
+no trend (<code>eda_assets/turn_volume_by_year.png</code>).</li>
+<li>The average VIX and 10-year yield path by session from the turn is in
+<code>eda_assets/vix_yield_around_turn.png</code>.</li>
+</ul>
+</li>
+<li><p><strong>P8 overlap (the lead's question).</strong> Against the equity score's common value. <span class="math">\(R^2\)</span> of the score on
+all of these is 0.56, nearly all from IDEA-006's window: this card is IDEA-006's month-end
+calendar widened and given a pre-turn short side, not a new calendar. Figure:
+<code>eda_assets/p8_overlap.png</code>.</p>
+<p>| other card's calendar | correlation with the score | share of <span class="math">\(+1\)</span> sessions in it | share of <span class="math">\(-1\)</span> sessions in it | other sessions | reading |
+|---|---|---|---|---|---|
+| IDEA-006 month-end window (last 3 and first 2 sessions) | 0.68 | 71% (5 of <span class="math">\(T\)</span>'s 7 sessions by construction) | 0% | 0% | — |
+| IDEA-075 announcement sessions | 0.01 | 9% | 5% | 18% | payroll on 4.9% of <span class="math">\(T\)</span> sessions, CPI on 0.1% of <span class="math">\(T\)</span> and 2.8% of <span class="math">\(P\)</span>, FOMC on 4.1% / 2.5% / 2.8% |
+| IDEA-074 auction windows, any bucket | 0.13 | 96% | 85% | 89% | uninformative as a market-wide flag |
+| IDEA-074 auction windows, short buckets (SHY, IEI) | 0.20, 0.31 | 79%, 81% | 54%, 55% | — | the month-end 2- and 5-year auctions fall in <span class="math">\(T\)</span>; this is the likely source of the rates ETFs' turn volume |
+| IDEA-076 expiration week | −0.32 | 0% | 33% | — | — |
+| IDEA-076 week after | −0.20 | 29% | 64% | — | this card's pre-turn window is mostly IDEA-076's week after, and both cards bet on weakness there |</p>
+</li>
+<li><p><strong>Hold counts (DX38, counts only).</strong> A seven-session book could hold only the 20 free equity ETFs.</p>
+<p>| class | trade freely | carry the 30-day hold |
+|---|---|---|
+| equity | 20 | 57 |
+| rates | 9 | 0 |
+| credit | 5 | 3 |
+| commodity | 10 | 0 |</p>
+</li>
+</ul>
+<h2 id="4-failure-conditions">4. Failure conditions</h2>
+<ul>
+<li><code>high_vol</code>: noise doubles (2.2 times), so the prior gap is half as visible inside; 19% of
+sessions.</li>
+<li><code>equity_bear</code>: the thesis expects the turn to fail in bear markets. The one trace we can read
+points the other way, on 26 turns: VIX falls more over <span class="math">\(T\)</span> than <span class="math">\(P\)</span> in bear months (−0.30% a
+session).</li>
+<li><code>zero_rates</code>: as the thesis says, the funding and yield gaps are both smaller at zero rates: −1.27
+bp against +1.52 bp, and +0.14 bp against +0.24 bp. This covers 40% of training turns, which
+dilutes any read.</li>
+<li><code>post_2021</code> and settlement: under T+2 (2017-09 to 2024-05) the yield trace is gone (−0.05 bp). It
+reappears under T+1 (+1.36 bp, <span class="math">\(t\)</span> 3.08), but on 16 turns, a period too short to read. The
+practitioner tally's decay in the last decade matches the T+2 era.</li>
+<li><code>pay_timing</code>: not measurable from free data.</li>
+<li><code>non_equity</code>: bond ETFs trade more in the turn window (1.11 rates, 1.07 credit), equity and
+commodity ETFs do not. This is the class the cash-cycle paper finds yields move in, but the
+Treasury auction calendar overlaps it.</li>
+</ul>
+<h2 id="5-spec-choices">5. Spec choices</h2>
+<p>None proposed. If the card were reopened with a powered design, these would be the choices:</p>
+<ul>
+<li>the 20 free equity ETFs;</li>
+<li>the open-to-open label (the screen's fill);</li>
+<li>IDEA-006's month-end window as the baseline the turn window must beat;</li>
+<li>IDEA-076's week after as a control for the pre-turn window.</li>
+</ul>
+<h2 id="6-prior-and-power">6. Prior and power</h2>
+<p>The card's written prior: a gap of 0.03 daily sd between <span class="math">\(T\)</span> and <span class="math">\(P\)</span> (3 bp a day above other days in
+<span class="math">\(T\)</span>, 1 bp below in <span class="math">\(P\)</span>), IC about 0.011. Lead power was 0.316 at n_trials 14 (the table overstates
+past 7 trials).</p>
+<p>The EDA's own read uses this score's shape on the 45 equity ETFs live through 2006-2021 (3,994
+dates). Whole dates were shuffled with a planted gap, 200 draws each:</p>
+<table>
+<thead>
+<tr>
+  <th>planted gap <span class="math">\(\delta\)</span> (daily sd)</th>
+  <th>P7-1 detection (median <span class="math">\(t\)</span>)</th>
+  <th>P7-3 detection</th>
+  <th>cost-aware book, flat 5 bp (set 2, in force): detection / median net gap a year</th>
+  <th>measured costs: detection / median net gap a year</th>
+  <th>measured costs, 2 bp floor (set 3's cost, DX95): detection / median net gap a year</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0</td>
+  <td>0.06 (−0.06)</td>
+  <td>0.04</td>
+  <td>0.015 / −40.7 bp</td>
+  <td>0.02 / −28.9 bp</td>
+  <td>0.02 / −29.9 bp</td>
+</tr>
+<tr>
+  <td>0.03 (prior)</td>
+  <td><strong>0.185</strong> (0.87)</td>
+  <td>0.17</td>
+  <td>0.065 / +25.5 bp</td>
+  <td>0.105 / +37.4 bp</td>
+  <td>0.105 / +36.3 bp</td>
+</tr>
+<tr>
+  <td>0.08 (high end)</td>
+  <td>0.685 (2.04)</td>
+  <td>0.55</td>
+  <td>0.39 / +111.4 bp</td>
+  <td>0.435 / +123.2 bp</td>
+  <td>0.435 / +122.2 bp</td>
+</tr>
+</tbody>
+</table>
+<p><em>Intuition.</em></p>
+<ul>
+<li>The book holds equity ETFs a third of the time and must beat the same average exposure held every
+day. It changes position 24 times a year, trading about 0.32 of a unit of notional each time.</li>
+<li>So the flat 5 bp costs about 38 bp a year, and the measured costs (median 2.8 bp over 2006-2021
+for these ETFs) about 26 bp a year. That is the <span class="math">\(\delta = 0\)</span> row, net of noise.</li>
+<li>The prior gap earns about 55 bp a year by arithmetic. Unlike IDEA-076, the score's gap at the
+prior covers its costs at both rules (+25 and +37 bp a year net).</li>
+<li>What fails is detection. With 200 draws, 0.185 carries a standard error of about 0.03, so it is
+within one standard error of the 0.20 line. It is still below the line the plan fixed before the
+data.</li>
+<li>Rule set 3's cost (DX95: each ETF's measured cost with a 2 bp floor) raises the book's detection
+from 0.065 to 0.105, still far from 0.20. The floor costs about 1 bp a year here, since few of
+these 45 liquid equity ETFs are measured below 2 bp. Set 3's no-trade band (25% of an equal slot)
+is not modelled; its effect on power comes from UP-29's power table. The cost rule is not what limits this card; the size of the effect
+after its documented decay is.</li>
+</ul>
+<h2 id="7-predictive-looks">7. Predictive looks</h2>
+<p>Predictive looks: 0</p>
+<p>None of the three declared looks was run. The plan fixed the rule before any data: the looks run
+only if <code>power_at_prior</code> shows P7-1 detecting the prior at least 0.20 of the time. It shows 0.185,
+and the second design the plan declares, the turn window alone (P7-3), shows 0.17. The trace rows
+the looks would rest on did not hold either:</p>
+<ul>
+<li>funding <span class="math">\(t\)</span> 1.09;</li>
+<li>yields <span class="math">\(t\)</span> 1.16;</li>
+<li>VIX <span class="math">\(t\)</span> −0.19;</li>
+<li>no extra equity volume.</li>
+</ul>
+<p>A look at this power adds a row to the <code>flow_positioning</code> family, which IDEA-074 and IDEA-075 specs
+are corrected against, for a read that misses the prior effect four times in five. The three looks
+stay declared in the plan, unspent. If the lead wants them run, <code>run_looks.py P7-1</code> (and P7-2, P7-3)
+records them.</p>
+<p><em>Post hoc notes (after the first data run, 2026-12-07; none changes a plan definition).</em></p>
+<ol>
+<li>FRED rows are moved back to the day observed by one calendar day, the exact inverse of the PIT
+lag in <code>quant_data/pit.py</code>. IDEA-076's helper steps back one business day, which put the
+calendar-daily DFF's Saturday, Sunday and Monday rows all on Friday and failed. VIXCLS and DGS10
+read the same either way.</li>
+<li>Whether the trace survives the next-open fill (P7-1 against P7-2) was not answered with data,
+since no look ran. By construction the turn calendar is known years ahead, so the book can be
+open at the window's first open; the open-to-open label shifts one overnight in seven.</li>
+<li>The measured cost in <code>score_shape_and_costs</code> is the median over 2000-2025 (3.47 bp), wider than
+G70's 2025 equity median (2.19 bp), because early years carry wider modelled spreads.</li>
+<li>The third cost rule (measured cost with a 2 bp floor, rule set 3's cost, owner decision DX95 of
+17:00) was added after the first data run at the lead's request. The rerun reproduces every
+earlier number exactly (the cost rules do not touch the random draws) and adds that column.</li>
+</ol>
+<h2 id="8-conclusion">8. Conclusion</h2>
+<p>Recommendation: close
+Reason: No link of the chain holds on free data: the month-end funding rate is 1.5 bp higher (<span class="math">\(t\)</span> 1.09), equity ETFs trade no more in the turn window (0.998), the 10-year yield rises before the turn and falls in it by only 0.2 bp a session (<span class="math">\(t\)</span> 1.16), and VIX does not move (<span class="math">\(t\)</span> −0.19). At the card's decayed prior the P7-1 statistic detects the effect 18.5 times in 100 and the turn window alone 17, below the plan's 0.20 line, so no look was spent; the score covers its costs at both the flat 5 bp and G70's measured costs, and at rule set 3's measured cost with a 2 bp floor, so it is the effect's size, not cost, that stops it.
+Concluded: 2026-12-07
+Lead decision: close (lead, 2026-12-07)</p>
+<p>The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
+card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
+two sentences of reason, and the date. The research lead writes the decision at the next shift
+(owner decision DX54), as <code>Lead decision: &lt;one of the four&gt; (lead, YYYY-MM-DD)</code>; a <code>close</code> or
+<code>conditioner</code> decision goes in the daily digest, and the owner can overrule it.</p>
+<p><strong>Close memo.</strong> IDEA-077 closes because the turn-of-month effect, after the decay the literature
+documents, is too small to tell from noise with 264 training turns that every ETF shares. At the old
+full-sample size (0.08 daily sd, about 10 bp a day) the same test would detect it 69 times in 100,
+so the card does not fail on design but on the prior. The lead can read the prior higher and spend
+the looks; this EDA does not recommend it, since no trace link supports a larger effect.</p>
+<p>What would reopen it:</p>
+<ul>
+<li><strong>A sharper &quot;who&quot; trace.</strong> SOFR or tri-party repo rates (free from the New York Fed from 2018, not
+in the lake) show the month-end cash squeeze directly. A spike that varies month to month would
+turn the calendar dummy into a measured pressure.</li>
+<li><strong>Daily ETF shares outstanding</strong> (paid) to see month-end creations and redemptions.</li>
+</ul>
+<p>The overlap with IDEA-006 (0.68) and IDEA-076 (the week after) means any reopening reads against
+those two first.</p>
+
+</main>
+</body>
+</html>

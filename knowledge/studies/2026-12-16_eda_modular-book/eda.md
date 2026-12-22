@@ -3,7 +3,7 @@
 *Researcher session spare-4, lead goal G142, 2026-12-16. Plan: `eda_plan.md`, commit 27980a9e, pushed 2026-12-16 09:07:28
 SGT before any data run. Data: the G134 bench and G141's saved streams, 2006-08-01 to 2021-12-31 (3,883 sessions);
 nothing after 2021-12-31 was read. Every run is in `sandbox_log.jsonl` (DX136): no look, no trial. Code: `r0.py`; numbers:
-`results/r0.json`, `results/r0_daily.csv.gz`; page: `modular.html`.*
+`results/r0.json`, `results/r0_daily.csv.gz`; page: `2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html`.*
 
 ## 1. Conclusion
 

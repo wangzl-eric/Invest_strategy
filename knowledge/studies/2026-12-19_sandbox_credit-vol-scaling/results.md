@@ -2,7 +2,7 @@
 
 *2026-12-19 · train sandbox, uncounted (DX136) · data to 2021-12-31 only · plan [plan.md](plan.md) committed and pushed
 02:59:05 (6bd59268) before any data · runs [run.py](run.py) → [results/results.json](results/results.json); post hoc
-[post_hoc_exposure.py](post_hoc_exposure.py) · log [sandbox_log.jsonl](sandbox_log.jsonl) · page [vol_scaling.html](vol_scaling.html)*
+[post_hoc_exposure.py](post_hoc_exposure.py) · log [sandbox_log.jsonl](sandbox_log.jsonl) · page [2026-12-19_IDEA-100_久期对冲信用利差_复核.html](2026-12-19_IDEA-100_久期对冲信用利差_复核.html)*
 
 ## Verdict (plan §4)
 

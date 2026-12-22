@@ -87,15 +87,16 @@ repos:
         entry: scripts/hook_python.sh -m alpha_research.research_tracker check
         language: system
         files: ^(alpha_research/research/(STRATEGY_TRACKER\.md|tracker/)|data/research_tracker/|alpha_research/research_tracker/)
-      # One report per card (G224, DX173): a card with a concluded EDA or a recorded test has one owner HTML page
-      # (a converted Markdown page counts, and is re-checked against its Markdown), two pages in one folder need a
-      # choice in alpha_research/research/card_reports.yaml, and every card has a Chinese line.
+      # Two pages per card (G224 DX173, split by DX178 in G246): a concluded EDA has an exploration page (数据探索), a
+      # recorded test a backtest or screen page (回测 / 筛选), pages are named 日期_IDEA-编号_短名_类型.html (a converted
+      # Markdown page counts, and is re-checked against its Markdown), two pages of one kind need a choice in
+      # alpha_research/research/card_reports.yaml, and every card has a Chinese line.
       - id: check-card-reports
-        name: one HTML report per tested card, a Chinese line per card, a walkthrough notebook per EDA (G224, G232)
+        name: exploration and backtest pages per tested card, a Chinese line per card, a walkthrough notebook per EDA (G224, G232, G246)
         entry: scripts/hook_python.sh -m alpha_research.research_pack home check --reports
         language: system
         pass_filenames: false
-        files: ^(knowledge/reports/IDEAS\.md|knowledge/studies/|alpha_research/research/(signals|conditions|pool)/|alpha_research/research/(cards_zh|card_reports)\.yaml|docs/data/history/)
+        files: ^(knowledge/reports/IDEAS\.md|knowledge/studies/|alpha_research/research/(signals|conditions|pool)/|alpha_research/research/(cards_zh|card_reports|report_names)\.yaml|docs/data/history/)
       # Research packs (WP-2.8, DX14 item 8): strip outputs from the committed replay
       # notebook; refuse a commit whose notebook / report / stages disagree, or whose
       # replay section was edited (numbers move only through `research_pack rerun`), or
@@ -108,7 +109,8 @@ repos:
 
       # G139 (2026-12-15): a page with a growth / cumulative-return chart draws it with
       # knowledge.shared.book_chart (growth, drawdown, holdings, start date). Only pages a
-      # commit adds or changes are checked; older pages nobody touches are not.
+      # commit adds or changes are checked; older pages nobody touches are not, and a page that was only
+      # renamed counts as untouched (G246: report_names.yaml lists it with its content's SHA-256).
       - id: check-book-chart
         name: growth charts use the shared book chart (G139)
         entry: scripts/hook_python.sh -m knowledge.shared.book_chart check

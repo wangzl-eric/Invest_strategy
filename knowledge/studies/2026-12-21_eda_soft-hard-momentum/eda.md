@@ -1,6 +1,6 @@
 # EDA — IDEA-106 soft-hard-momentum
 
-*2026-12-21 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · owner page (Chinese): [soft_hard_eda.html](soft_hard_eda.html) · code: [state.py](state.py), [checks.py](checks.py), [p7_looks.py](p7_looks.py), [run_panels.py](run_panels.py)*
+*2026-12-21 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · owner page (Chinese): [2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html](2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html) · code: [state.py](state.py), [checks.py](checks.py), [p7_looks.py](p7_looks.py), [run_panels.py](run_panels.py)*
 
 *Run 2026-12-21 09:30-10:10 SGT by the G206/G208 researcher session, after the owner's spoken go-ahead for the EDA
 (09:27 SGT, relayed by the lead, recorded as the data sign-off of `fred/macro/alfred_us/native`, WARN). Order: code

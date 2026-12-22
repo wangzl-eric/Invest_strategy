@@ -1,5 +1,5 @@
-# 2026-12-19: created for G169. The owner page vol_scaling.html, in Chinese, from saved results only (no new run).
-"""Build ``vol_scaling.html`` from ``results/`` (SPY and 60/40 read from the lake to 2021-12-31 with G162's loader).
+# 2026-12-19: created for G169. The owner page 2026-12-19_IDEA-100_久期对冲信用利差_复核.html, in Chinese, from saved results only (no new run).
+"""Build ``2026-12-19_IDEA-100_久期对冲信用利差_复核.html`` from ``results/`` (SPY and 60/40 read from the lake to 2021-12-31 with G162's loader).
 
     DATA_LAKE_ROOT=... PYTHONPATH=. python <this folder>/build_page.py
 """
@@ -414,8 +414,10 @@ td,th{border:1px solid #ddd;padding:4px 8px;vertical-align:top}th{background:#f6
 <li>2015–2021 年 HC 对 IEF 的贝塔是 −0.46：HYG 的“对冲”其实是在买国债，放大之后成了一个利率多头。只对冲 LQD、HYG 不对冲，或许更干净。</li>
 <li>V0 去掉五个窗口后夏普 1.72：几乎全部的风险都在崩盘里，放进底仓仍然要和崩盘时赚钱的东西配在一起（G162 看到它和 STRESS 日相关 −0.67）。</li></ol>
 </body></html>"""
-    (HERE / "vol_scaling.html").write_text(html + "\n", encoding="utf-8")
-    print("wrote", HERE / "vol_scaling.html")
+    (HERE / "2026-12-19_IDEA-100_久期对冲信用利差_复核.html").write_text(
+        html + "\n", encoding="utf-8"
+    )
+    print("wrote", HERE / "2026-12-19_IDEA-100_久期对冲信用利差_复核.html")
 
 
 if __name__ == "__main__":

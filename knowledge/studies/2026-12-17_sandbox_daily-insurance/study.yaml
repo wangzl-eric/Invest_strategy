@@ -13,7 +13,7 @@ inputs:
   - name: Ken French daily US market excess return (Mkt-RF)
     dataset: ken_french/factors/us/native
     check: spot-checked
-report: daily_insurance.html
+report: 2026-12-17_IDEA-103_久期趋势买保险_回测.html
 ideas: [IDEA-103]
 verdict: "sandbox, uncounted, design chosen after G157's monthly results: daily decisions add a small, broad plateau over monthly (60/40 + A net Calmar 0.121 vs 0.114 monthly and 0.112 plain; 10 of 11 daily variants above plain, best of 14 above the luck line), but the return difference vs plain has |t| < 1 everywhere, the gain only moves the deepest drawdown from 1968-74 to 2000-09, 1982-2021 stays worse than plain in all 28 versions, and 2008 is not fixed (daily A -22.3% vs plain -18.6%) except by dropping the one-month vote"
 next_step: "G160: a literature-defined bond-bear state gate on top of M-110 / M-111 (daily) and M-104 / M-105 (monthly); the test to pass is recovering 2000-09 without giving back 1968-74"

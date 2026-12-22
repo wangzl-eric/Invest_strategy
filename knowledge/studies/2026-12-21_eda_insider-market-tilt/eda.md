@@ -1,6 +1,6 @@
 # EDA — IDEA-112 insiders across the market buy cheap: lean the equity sleeve
 
-*2026-12-21 · researcher bond-state (G229) · filings read to 2025-09-30, market returns to 2021-12-31 (training); P7 looks to 2021-12-31 · plan: [eda_plan.md](eda_plan.md) (committed 23cca333 before any data run) · owner page: [insider_market_tilt_eda.html](insider_market_tilt_eda.html)*
+*2026-12-21 · researcher bond-state (G229) · filings read to 2025-09-30, market returns to 2021-12-31 (training); P7 looks to 2021-12-31 · plan: [eda_plan.md](eda_plan.md) (committed 23cca333 before any data run) · owner page: [2026-12-22_IDEA-112_全市场内部人买入_数据探索.html](2026-12-22_IDEA-112_全市场内部人买入_数据探索.html)*
 
 ## 1. Economic logic
 

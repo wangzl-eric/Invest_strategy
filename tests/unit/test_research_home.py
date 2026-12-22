@@ -610,6 +610,20 @@ def test_the_old_browser_pages_keep_their_addresses(app):
     assert app.links().reports == ["日报.html"]
 
 
+def test_a_renamed_page_still_opens_at_its_old_address(app, tmp_path):
+    repo = tmp_path / "repo"
+    old = "knowledge/studies/2026-12-10_eda_205/page.html"
+    new = "knowledge/studies/2026-12-10_eda_205/2026-12-10_IDEA-205_新名字_数据探索.html"
+    git(repo, "mv", old, new)
+    commit(
+        repo,
+        {"alpha_research/research/report_names.yaml": f"renamed:\n  {old}: {new}\n"},
+        "rename the page (#3)",
+    )
+    assert app.get("/repo/" + old)[2] == b"<p>page 205</p>"
+    assert app.get("/repo/knowledge/studies/2026-12-10_eda_205/gone.html")[0] == 404
+
+
 @pytest.mark.parametrize(
     "path",
     [
@@ -1329,7 +1343,7 @@ def test_the_gallery_draws_one_scale_and_says_why_a_card_has_no_curve(gallery_ho
     v = gallery_home.view(NOW)
     text = page.fragment(v, page.Links())
     gal = text[text.index('<div class="rh-gal"') :]
-    cards = gal.split('<a class="rh-sc')[1:]
+    cards = gal.split('<div class="rh-sc')[1:]
     assert (
         sum(1 for x in cards if "<svg" in x) == 1 and "IDEA-209" in cards[0]
     )  # the pass first

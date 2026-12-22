@@ -1,7 +1,7 @@
 # Results — G170: V0 inside the book, and an honest prior (IDEA-100)
 
 *Run 2026-12-19, after plan.md (57d46ab1). Uncounted train sandbox (DX136): no return after 2021-12-31 was read; past it
-only the session count. Page in Chinese: `v0_book.html`.*
+only the session count. Page in Chinese: `2026-12-19_IDEA-100_久期对冲信用利差_回测.html`.*
 
 ## Verdict
 

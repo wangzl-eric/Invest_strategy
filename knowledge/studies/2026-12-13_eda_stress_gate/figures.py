@@ -6,7 +6,7 @@
 
     PYTHONPATH=. python knowledge/studies/2026-12-13_eda_stress_gate/figures.py pictures   # PNGs of the page's charts
 
-Writes data/baseline.json and report/index.html (self-contained, no network) from report/{template.html,page.css,page.js}.
+Writes data/baseline.json and report/2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html (self-contained, no network) from report/{template.html,page.css,page.js}.
 Every number in the page's text comes from `facts`; a name the template uses and `facts` lacks stops the build.
 Runs no look and no backtest: it reads the saved looks, the saved display numbers, the recorded base-book run and lake
 prices. Prices after 2021-12-31 appear in one place only, the recorded base book beside 60/40 and SPY; nothing after
@@ -950,8 +950,11 @@ def build() -> None:
     used = set(re.findall(r"{{(\w+)}}", template))
     assert used == set(fill), (used - set(fill), set(fill) - used)
     page = re.sub(r"{{(\w+)}}", lambda m: fill[m[1]], template)
-    (OUT / "index.html").write_text(page)
-    print("report/index.html", f"{(OUT / 'index.html').stat().st_size / 1024:,.0f} KB")
+    (OUT / "2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html").write_text(page)
+    print(
+        "report/2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html",
+        f"{(OUT / '2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html').stat().st_size / 1024:,.0f} KB",
+    )
     print(
         json.dumps(
             {k: v for k, v in fill.items() if k.islower()}, indent=1, ensure_ascii=False
@@ -971,7 +974,7 @@ def pictures() -> None:
         page = browser.new_page(
             viewport={"width": 1000, "height": 900}, device_scale_factor=2
         )
-        page.goto((OUT / "index.html").as_uri())
+        page.goto((OUT / "2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html").as_uri())
         page.wait_for_selector("body[data-ready=yes]", timeout=60_000)
         for name in ("payoff", "vol10", "paths", "weight"):
             page.locator(f"#{name}").screenshot(path=HERE / "figures" / f"{name}.png")

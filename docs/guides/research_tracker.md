@@ -86,3 +86,6 @@ git merge origin/main                                                          #
 
 `docs/data/ledger.jsonl` and `docs/data/DATA_TRACKER.md` conflict the same way, but rarely: 2 of the 15 open PRs touched
 them on 2026-12-21. They are out of scope here; the pattern and its cost are written in the G220 PR's description.
+
+Report pages renamed on 2026-12-22 (G246) keep their old names in the frozen history and in earlier entry files; the map
+from old path to new is `alpha_research/research/report_names.yaml`.
