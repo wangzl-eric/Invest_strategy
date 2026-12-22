@@ -880,3 +880,37 @@ def scope_table(d) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows).set_index("scope")
+
+
+def scope_book(clock: str | None = None) -> pd.DataFrame:
+    """POST HOC. The book's shape if the same rule covered another group: stock share of forecast risk, forecast
+    volatility and cash, medians over the rebalances. Weights and trailing covariances only, no return.
+    """
+    d, construct, before, _, _ = _book(clock)
+    window = int(construct["cov_window"])
+    covs = {
+        day: d.ret[CORE].loc[:day].tail(window).cov().to_numpy() * YEAR
+        for day in before.index
+    }
+    stocks = np.array([SLEEVE[t] == "股票" for t in CORE])
+    rows = []
+    for label, group in {"不加规则": [], **SCOPES}.items():
+        book = before.copy()
+        if group:
+            book[group] = before[group] * d.g[group].reindex(before.index)
+        share, vol, cash = [], [], []
+        for day in before.index:
+            w = book.loc[day].to_numpy()
+            risk = w * (covs[day] @ w)
+            share.append(risk[stocks].sum() / risk.sum())
+            vol.append(np.sqrt(risk.sum()))
+            cash.append(1.0 - w.sum())
+        rows.append(
+            {
+                "scope": label,
+                "stock_share": np.median(share),
+                "forecast_vol": np.median(vol),
+                "cash": np.median(cash),
+            }
+        )
+    return pd.DataFrame(rows).set_index("scope")

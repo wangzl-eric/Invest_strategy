@@ -1,12 +1,33 @@
 # EDA — IDEA-090 sizing credit, EM debt and TIPS on a stress volatility
 
-*Not run. The plan is written and nothing below has been filled in.*
+*2026-12-22 · descriptive data to 2025-09-30, no P7 look (lake only) · plan: [eda_plan.md](eda_plan.md), committed 2026-12-13 before any data · checks: [checks.py](checks.py) · notebook: [eda.ipynb](eda.ipynb) · page: [数据探索](2026-12-22_IDEA-090_按压力期波动定仓_数据探索.html)*
 
-*2026-12-13 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
+**Three deviations from the plan, forced after it was written (goal G263):**
+
+1. `BAA10Y` and `DGS10` are read from 1993-01-01, not 1986: the years before are a reserved window (RES-001).
+   `trace_longer_memory` therefore reads 1993-01-01 to 2008-08-29. No earlier value was loaded.
+2. No pass chance is computed or quoted (DX165). `power_measured` and section 6 of the plan were not run, and rules 2 and 3 of
+   that section fall away. What stays of the rule fixed before the data: `close` if `pressure_jump_is_theirs` or
+   `trace_peak_covers` is refuted, otherwise `conditioner`.
+3. `trace_peak_covers` is nearly true by construction: the 2008 peak is so high that only spring 2020 beat it, and spring
+   2020 is left out of every check. Spring 2020 and the months before autumn 2008 are shown beside it.
+
+Choices the plan left open (which months count as spring 2020, mean or median in a summary) were written into the
+docstring of [stress_vol.py](stress_vol.py) and committed before the first run of the checks.
 
 ## 1. Economic logic
 
-Whose money this earns and why it lasts: the card's thesis, corrected by what the data showed.
+Funds that promise cash every day hold bonds that take days to sell. When many holders want out at once there is no bid, so
+the fund's price falls until someone with spare cash buys. Holders are paid a little in calm months for carrying that
+risk. The card's claim was about **size**: a book that sizes these four on their last 63 sessions of volatility holds the
+most of them just before such a run, and the fund's own worst quarter so far is a better number.
+
+What the data showed: the funds' shares do trade heavily in their jump months, and in the two runs for cash (autumn 2008,
+spring 2020) the four jumped far more than stocks, Treasuries and gold (TIP in 2008 excepted). In ordinary bad months they did not: at the 95th
+percentile the four jump as much as the liquid three, and the calm-then-surprise pattern is no stronger than in stocks or
+gold.
+The stress number is so much higher than the usual one (on average $g = 0.20$) that the rule is a permanent cut of four
+fifths of the four funds, not a timing rule.
 
 ## 2. Implications: results
 
@@ -33,39 +54,137 @@ Whose money this earns and why it lasts: the card's thesis, corrected by what th
 
 ## 3. Standard panels
 
-- **P1 signal and input audit:**
-- **P4 events, regimes and change over time:**
-- **P8 redundancy:**
+The charts are on the [exploration page](2026-12-22_IDEA-090_按压力期波动定仓_数据探索.html); every number below is computed by
+[stress_vol.py](stress_vol.py).
+
+- **P1 signal and input audit:** 210 month-ends, 2008-03-31 to 2025-08-29. The median of $\sigma_{63}$ is 4.8% to 6.3% a year
+  for the four, the stress number $S$ is 19% (TIP) to 50% (HYG), all four peaks were set between 2008-12 and 2009-01 and none
+  was beaten since. The median $g$ is 0.13 to 0.25. $g = 1$ only in the months in which the peak was still being set.
+- **P4 events, regimes and change over time:** mean $g$ by year is 0.8 to 1.0 in 2008, then 0.1 to 0.5 in every later year.
+  16 of 206 month-ends (spring 2020 aside) were followed by a month in which at least one of the four was twice as volatile
+  as before; 9 of them had no such jump in SPY, IEF or GLD, and 4 other month-ends had a jump only in the liquid three.
+- **P8 redundancy:** rank correlation of $g$ with the two-speed volatility ratio of IDEA-048 is 0.74 to 0.81, with the
+  realised-volatility stress state 0.44 to 0.59, with VIX 0.41 to 0.60, and with the recorded book's trend gate on the same
+  fund -0.27 to -0.45. Much of what $g$ moves month to month the recorded two-speed ratio already moves.
+- **P3 tails:** on the days SPY fell by more than two of its standard deviations, the beta on SPY is 0.39 (LQD), 0.55 (HYG),
+  0.52 (EMB) and 0.07 (TIP) against full-sample betas of 0.10, 0.39, 0.21 and -0.03: credit and EM debt add to the stock bet
+  in a fall. TIP behaves like a Treasury (tail beta on IEF 1.06, correlation in the worst days 0.59).
 
 ## 4. Failure conditions
 
-Each failure condition found, with its proxy from `alpha_research/signals/regimes.py` or why it
-cannot be measured.
+| condition on the card | proxy | what was found |
+|---|---|---|
+| the next run is the fund's first | `vol_spike` | Real. On 2008-08-29 the stress number was 9% (EMB) to 58% (TIP) of what came |
+| a rate shock | `rates_rising` | The jump ratio is about the same inside and outside (median 0.88 against 0.92): volatility does not jump in a rate shock, so the rule sees nothing special there |
+| long calm credit markets | `low_vol` | Real and large: mean $g$ 0.15 inside against 0.27 outside, and 100 months in a row with all four under half their weight |
+| the central bank buys | `qe_expanding` | Not visible: runs last a median 21 sessions inside and outside. The five runs of spring 2020 lasted a median 60 |
 
 ## 5. Spec choices
 
-Scope, main horizon, rebalance, universe, each with the evidence behind it.
+None: the recommendation is to close, so no spec is written. What a spec would have carried is in the plan.
 
-## 6. Prior and power
+## 6. Economic case
 
-Expected effect, rough power, one-sign check; the spec's `# Prior:` / `# Power:` quote this.
+**Who** (forced sellers) held: dollar volume in the jump months was 1.5 to 2.2 times its usual level. **Pressure** did not
+hold as written: the four do not jump more than liquid assets at the 95th percentile. **Trace** held in part: the worst
+quarter covers later months (by construction), a longer credit record would have covered 2008 better, and the rule is a
+standing cut; but the recent calm does not mislead more here than elsewhere. **Returns** held: per unit of its stress
+number each of the four earned less than SPY. An informed sceptic would accept that bond funds can gap in a run for cash,
+and would not accept that this rule is a better way to size them: it is a large permanent underweight set by one quarter of
+2008. The sign the thesis predicts: the book with the rule loses less in a run for cash.
 
 ## 7. Predictive looks
 
 Predictive looks: 0
 
-A look reads the training period only, to 2021-12-31 (DX52). For each look: the question, its
-clock, the statistic and the ledger row.
+A look reads the training period only, to 2021-12-31 (DX52). None was planned and none was run.
 
 ## 8. Conclusion
 
-Recommendation: spec | conditioner | narrow | close
-Reason: which links of the chain the data supported or refuted, and why that leads here.
-Concluded: YYYY-MM-DD
+Recommendation: close
+Reason: the rule fixed before the data closes the card if the four do not jump more than liquid assets, and their 95th percentile jump ratio is 1.68 against 1.68 (ratio 0.9997, a tie to three decimals; 1.01 with spring 2020), far from the 1.25 expected; the calm-before-the-jump pattern is also no stronger than in SPY or GLD.
+Concluded: 2026-12-22
 Lead decision: pending
 
-The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
-card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
-two sentences of reason, and the date. The research lead writes the decision at the next shift
-(owner decision DX54), as `Lead decision: <one of the four> (lead, YYYY-MM-DD)`; a `close` or
-`conditioner` decision goes in the daily digest, and the owner can overrule it.
+## 9. Failure review
+
+*Everything in this section after "Where it failed" was looked at after the run (post hoc). It changes no verdict. It reads
+volatility, weights and risk shares only, never a return after a signal.*
+
+### Where it failed
+
+The **pressure** link: `pressure_jump_is_theirs`. The 95th percentile of the jump ratio $J$ (volatility of the next 21
+sessions over that of the last 63) has a median of 1.675 over the four and 1.676 over SPY, IEF and GLD. The line was "at or
+below the liquid three", and 0.9997 is on it by 0.0003. The line that matters less for the verdict and more for the idea is
+the expected 1.25: no reading comes near it. A second link, `trace_calm_hides_it`, also failed: the rank correlation of
+calm with the later jump is -0.28 to -0.33 for the four against -0.35, -0.20 and -0.35 for SPY, IEF and GLD.
+
+The pressure link decided the result.
+
+### Why, in the data
+
+**The median of four hides two groups.** HYG (2.08) and EMB (1.89) jump more than any of the liquid three; LQD (1.46) and
+TIP (1.45) jump less than SPY and GLD and about as little as IEF (1.55).
+
+**The 95th percentile measures ordinary bad months, not runs.** It is about the 11th largest of 206 month-ends. A run for
+cash happens once or twice in the sample, and one of the two (spring 2020) is left out because the idea came from it.
+
+The month-ends before a run look nothing like the percentile:
+
+| month-end | LQD | HYG | EMB | TIP | SPY | IEF | GLD |
+|---|---|---|---|---|---|---|---|
+| 2008-08-29 | 8.6 | 6.8 | 8.0 | 1.3 | 2.4 | 1.8 | 2.4 |
+| 2020-02-28 (beside, discovery window) | 11.3 | 8.5 | 12.9 | 7.1 | 5.7 | 3.5 | 2.9 |
+
+**The other jump months.** 16 month-ends outside spring 2020 had a jump ($J \ge 2$) in at least one of the four: 2008-08,
+2008-09, 2010-04, 2010-10, 2011-05, 2011-07, 2013-05, 2014-11, 2015-11, 2016-10, 2017-02, 2018-01, 2018-09, 2021-01, 2022-02
+and 2025-03. In 9 of them none of SPY, IEF or GLD jumped, and in 4 other month-ends only they did (2013-03, 2014-10,
+2015-07, 2020-07). Of the 16, HYG jumped in 13, EMB in 8, LQD in 4 and TIP in 3.
+The list is picked on the four, so it cannot be used to compare sizes; the 95th percentiles above do that.
+
+**What tells the two apart:** before a run for cash the four's ratios were 7 to 13 against 2 to 6 for the liquid three (TIP
+in 2008 the exception, 1.3); in ordinary bad months a jump of 2 to 3 times happens in bonds, stocks and gold alike. On the run side there is **one episode outside the discovery window**, so the data cannot say whether that is a
+property of the four or of 2008.
+
+**Why calm does not single them out:** volatility pulls back towards its usual level in every asset, so a quiet quarter is
+followed by a relative jump for SPY as much as for LQD.
+
+### Scope comparison
+
+Choices the card fixed by assumption: *which funds* the rule covers, *what* is done with the money taken out (cash) and
+*when* (always). The same month-ends for other groups; the book columns apply the same rule to that group and report only
+weights and forecast risk (medians over the rebalances from 2008-03).
+
+| scope | p95 of J | over the liquid three | share of month-ends with J ≥ 2 | J at 2008-08-29 | stock share of forecast risk | forecast vol | cash |
+|---|---|---|---|---|---|---|---|
+| no rule | | | | | 17% | 3.1% | 11% |
+| the four (the card) | 1.68 | 1.00 | 3.4% | 7.4 | 31% | 1.8% | 45% |
+| HYG and EMB only | 1.98 | 1.18 | 5.1% | 7.4 | 16% | 2.7% | 21% |
+| LQD and TIP only | 1.46 | 0.87 | 1.7% | 4.9 | 28% | 2.3% | 34% |
+| stock ETFs (SPY IWM EFA EEM EWJ) | 1.68 | 1.00 | 3.5% | 2.4 | 2% | 2.9% | 17% |
+| Treasury ETFs (SHY IEF TLT) | 1.55 | 0.92 | 1.1% | 1.9 | 21% | 2.9% | 33% |
+| commodity ETFs (GLD SLV USO DBA GSG) | 1.68 | 1.00 | 1.9% | 1.5 | 17% | 2.9% | 15% |
+
+HYG and EMB are the two that jump more than liquid assets in ordinary months (1.18, still under 1.25). Cutting LQD and TIP,
+which hold most of the four funds' weight, is what pushes the stock share of risk from 17% to about 30%.
+
+The other two choices cannot be compared here. *Cash against another use of the money* and *always against only in an
+alarm* differ in what the resized book returns, which the plan excludes without a recorded test. An alarm for the same four
+funds was tried as its own idea (IDEA-089, the VIX-curve gate) and was not kept.
+
+### What to add
+
+1. **Treat HYG and EMB as stock-like risk in the base book, decided as a weight** (ranked first; rough prior that it lowers
+   the book's loss in a fall without costing much Sharpe: under even odds). Mechanism: in a fall their beta on SPY rises
+   from 0.39 and 0.21 to 0.55 and 0.52. What changes: the credit and EM-debt sleeve's risk budget, not a volatility rule. Who
+   pays: whoever wants to be able to leave a bond fund any day. Data: the lake is enough. It is a design choice of the book and
+   a trial of the book, not of this card.
+2. **The claim about runs for cash needs more runs** (ranked second; no prior). Mechanism as on the card. What changes: the
+   check reads the months of runs, not a percentile of all months. Data needed: daily histories of high yield and EM debt
+   through 1998 and 2002, which the lake does not hold; mutual-fund NAVs exist but are priced from models and would understate
+   the jump. Nothing is downloaded or substituted here.
+3. **Not recommended: a stress number that fades** (the worst quarter of the last N years). It would undo the standing cut,
+   but it is another number chosen after seeing the result, and the history holds one run after 2008 to judge it on.
+
+A better rule would have to (a) keep the cut small in ordinary years, (b) be judged on runs, of which there are too few, and
+(c) say something that the recorded two-speed volatility estimate does not already say.
