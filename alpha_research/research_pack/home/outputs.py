@@ -15,7 +15,7 @@ import io
 import json
 import re
 from dataclasses import dataclass
-from typing import List, Mapping, Optional, Sequence, Tuple
+from typing import Collection, List, Mapping, Optional, Sequence, Tuple
 from urllib.parse import quote
 
 from alpha_research.research_pack.home import reports
@@ -46,6 +46,9 @@ KNOWN = {
 }
 #: the notebook of a folder that has ``explore_cells.py``
 LIVE = "可以动手的笔记本：前半本是现算的数据探索，改了参数能重跑；后半本是保存下来的结果"
+#: the older, hand-made notebook beside it
+OLD = "更早的一本，当时手写的；现算的数据探索在 eda_walkthrough.ipynb"
+NOTEBOOKS = ("eda.ipynb", "eda_walkthrough.ipynb")
 
 
 @dataclass
@@ -87,6 +90,16 @@ def computes(items: Sequence[Item]) -> bool:
     return any(i.name == "explore_cells.py" for i in items)
 
 
+def notebook(folder: str, paths: Collection[str]) -> str:
+    """The notebook a link opens, as a repo path; '' when the folder keeps none.
+
+    Where someone's own ``eda.ipynb`` stands, the builder writes ``eda_walkthrough.ipynb`` beside it, so in a folder with
+    ``explore_cells.py`` the computed exploration is in the walkthrough whenever that file exists (G271).
+    """
+    order = NOTEBOOKS[::-1] if f"{folder}/explore_cells.py" in paths else NOTEBOOKS
+    return next((f"{folder}/{n}" for n in order if f"{folder}/{n}" in paths), "")
+
+
 def listing(folder: str, paths: Sequence[str], sizes: Mapping[str, int]) -> List[Item]:
     """The folder's committed files, the ones to read first on top (plan, write-up, notebook, results), then the rest."""
     from knowledge.shared.eda import withheld
@@ -95,9 +108,10 @@ def listing(folder: str, paths: Sequence[str], sizes: Mapping[str, int]) -> List
     order = list(KNOWN)
     items = [Item(p, sizes.get(p, 0), _note(p[len(folder) + 1 :])) for p in mine]
     if computes(items):
+        opened = notebook(folder, mine)
         for i in items:
-            if i.path == f"{folder}/eda.ipynb":
-                i.note = LIVE
+            if i.path in [f"{folder}/{n}" for n in NOTEBOOKS]:
+                i.note = LIVE if i.path == opened else OLD
     for rel in withheld.for_folder(folder.rsplit("/", 1)[-1]):
         rule = withheld.match(f"{folder}/{rel}")
         if rule and rule.local_only and f"{folder}/{rel}" not in mine:

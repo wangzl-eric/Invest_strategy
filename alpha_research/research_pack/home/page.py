@@ -574,11 +574,11 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
                 + (f" · {esc(it.note)}" if it.note else "")
                 + "</span></li>"
             )
-        nbs = [i for i in items if i.name in ("eda.ipynb", "eda_walkthrough.ipynb")]
+        nb = out_mod.notebook(folder, [i.path for i in items])
         lab = ""
-        if nbs:
+        if nb:
             lab = (
-                f'<p><b>{a(links.lab(nbs[0].path), "在 JupyterLab 里打开笔记本")}</b>'
+                f'<p><b>{a(links.lab(nb), "在 JupyterLab 里打开笔记本")}</b>'
                 '<span class="mute small">（点开就登录好了；要全部重跑，点菜单 Run → Run All Cells）</span></p>'
             )
         parts.append(

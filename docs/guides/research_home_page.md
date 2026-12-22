@@ -152,7 +152,8 @@ build leaves the old pages and is shown in the 来源 table.
 ### An EDA's intermediate outputs and a notebook to step through (G232)
 
 *2026-12-22, owner request.* Every concluded EDA has a **walkthrough notebook** and its saved files reachable from its
-card's page, block 「数据探索的中间结果」.
+card's page, block 「数据探索的中间结果」. Where a study keeps both notebooks and has `explore_cells.py`, the button there opens
+the computed one, `eda_walkthrough.ipynb` (G271).
 
 - **The notebook** (`eda.ipynb`, or `eda_walkthrough.ipynb` beside a notebook someone worked in): one section per `eda.md`
   section with the text as written, and under it the saved outputs of that step as tables and Plotly charts

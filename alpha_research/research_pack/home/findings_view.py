@@ -18,6 +18,7 @@ from urllib.parse import quote
 
 import yaml
 
+from alpha_research.research_pack.home import outputs
 from knowledge.shared import findings as lib
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -99,8 +100,7 @@ def market_pages(v: "state.View", links: "page.Links") -> List[Dict[str, Any]]:
 
 def notebook_of(v: "state.View", study: str) -> str:
     """The exploration notebook a study keeps (G260), as a repo path; '' when it has none."""
-    path = f"knowledge/studies/{study}/eda.ipynb"
-    return path if study and path in v.repo.paths else ""
+    return outputs.notebook(f"knowledge/studies/{study}", v.repo.paths) if study else ""
 
 
 def _by_hand(v: "state.View", links: "page.Links", path: str) -> str:

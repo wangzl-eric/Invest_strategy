@@ -186,6 +186,34 @@ def test_the_card_page_says_which_notebook_can_be_run_again():
     assert "不重跑" in {i.name: i.note for i in plain}["eda.ipynb"]
 
 
+def test_a_study_that_keeps_two_notebooks_opens_the_computed_one():
+    from types import SimpleNamespace
+
+    from alpha_research.research_pack.home import page, pipeline
+
+    s = "knowledge/studies/s"
+    old, new, cells = (
+        f"{s}/{n}" for n in ("eda.ipynb", "eda_walkthrough.ipynb", N.EXPLORE)
+    )
+    for paths, wanted in (
+        ([old], old),
+        ([new], new),
+        ([old, new], old),  # neither computes: the one somebody wrote, as before
+        ([old, cells], old),  # the builder's own file, computed
+        ([old, new, cells], new),
+        ([f"{s}/eda.md"], ""),
+    ):
+        assert outputs.notebook(s, paths) == wanted, paths
+    items = outputs.listing(s, [old, new, cells], {})
+    notes = {i.name: i.note for i in items}
+    assert notes["eda_walkthrough.ipynb"] == outputs.LIVE
+    assert notes["eda.ipynb"] == outputs.OLD
+    view = SimpleNamespace(outputs={"IDEA-1": [(s, items)]}, reading=None)
+    row = pipeline.Row("IDEA-1", "x", "甲", "unvalidated")
+    got = page._outputs_block(row, view, page.Links())
+    assert f'href="/lab?open={new}"' in got and f'href="/lab?open={old}"' not in got
+
+
 def test_the_repository_check_names_a_committed_exploration_with_a_loose_number(
     tmp_path,
 ):
