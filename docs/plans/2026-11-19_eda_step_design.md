@@ -8,7 +8,7 @@
 
 *2026-12-21 补充（owner 决定，DX173，随 G224 的 PR 生效）：每张卡只有一份报告，就是它最新的 HTML 页面。一份写完的 `eda.md`（第 8 节有建议）必须在同一个文件夹里留下这份页面：自己做的页面（`report/index.html`、`<名字>.html`），或者用 `python -m alpha_research.research_pack home pages --convert` 从 `eda.md` 原样转成的 `eda.html`（只改格式，不改一个数字，仍是英文）。提交前的检查 `check-card-reports`（`home check --reports`）会拦住没有页面、或 `eda.md` 改了而页面没跟着改的提交。`knowledge.shared.eda` 写出已结题的 `eda.md` 时自己会做这份页面。说明见 `docs/guides/research_home_page.md`。*
 
-*2026-12-22 补充（owner 要求，G232）：每份写完的 EDA 都有一个只读的“逐步看”笔记本 `eda.ipynb`（或和已有笔记本并排的 `eda_walkthrough.ipynb`），一节对应 `eda.md` 的一节，下面是保存下来的中间结果的表和图；它不重跑任何查看、不写账本。`python -m knowledge.shared.eda notebook <文件夹>` 生成，`eda run` / `eda fill` 在结题后自动做，`eda check` 在笔记本缺失或过期时拦住。每张卡的页面列出这个文件夹的文件（正文、结果、数据、脚本）并能直接打开，笔记本可以在 JupyterLab（阅读副本，端口 8888）里打开。说明见 `docs/guides/research_home_page.md`。*
+*2026-12-22 补充（owner 要求，G232）：每份写完的 EDA 都有一个只读的“逐步看”笔记本 `eda.ipynb`（或和已有笔记本并排的 `eda_walkthrough.ipynb`），一节对应 `eda.md` 的一节，下面是保存下来的中间结果的表和图（文件夹里的每一份结果文件都在内，包括 `results/`；G254）；它不重跑任何查看、不写账本。`python -m knowledge.shared.eda notebook <文件夹>` 生成，`eda run` / `eda fill` 在结题后自动做，`eda check` 在笔记本缺失或过期时拦住。每张卡的页面列出这个文件夹的文件（正文、结果、数据、脚本）并能直接打开，笔记本可以在 JupyterLab（阅读副本，端口 8888）里打开。说明见 `docs/guides/research_home_page.md`。*
 
 *2026-12-22 补充（owner 决定，DX178，随 G246 的 PR 生效）：每张卡有两份分开的页面，取代 DX173 的“只有一份报告”。`eda.md` 对应的页面是**探索分析报告**（文件类型 数据探索），比卡片更宽，讲清产品和数据；有记录的试验另有**回测报告**（回测 或 筛选），只做卡片写的那个策略。页面名是 `日期_IDEA-编号_短名_类型.html`；从 `eda.md` 转出的页面叫 `…_数据探索.html`（上一条里的 `eda.html`、`report/index.html` 是旧名）。说明见 `docs/guides/research_home_page.md`「Two pages per card」。*
 
