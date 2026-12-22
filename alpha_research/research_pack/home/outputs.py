@@ -126,6 +126,26 @@ def _page(title: str, body: str, raw: Optional[str] = None) -> bytes:
     ).encode()
 
 
+PLOTLY = "application/vnd.plotly.v1+json"
+
+
+def draw_charts(nb) -> None:
+    """Give every chart that a notebook holds as data the HTML that draws it on a page (JupyterLab needs none, G254)."""
+    import plotly.io as pio
+
+    script = "cdn"  # the drawing library, once per page
+    for cell in nb.cells:
+        for out in cell.get("outputs", []):
+            data = out.get("data") or {}
+            if PLOTLY not in data or "text/html" in data:
+                continue
+            fig = {k: data[PLOTLY][k] for k in ("data", "layout") if k in data[PLOTLY]}
+            data["text/html"] = pio.to_html(
+                fig, include_plotlyjs=script, full_html=False, validate=False
+            )
+            script = False
+
+
 def serve(rel: str, blob: bytes, raw: bool) -> Tuple[str, bytes]:
     """``(content type, body)`` of one study file. ``raw`` gives the bytes as they are (a download)."""
     name = rel.rsplit("/", 1)[-1]
@@ -145,6 +165,7 @@ def serve(rel: str, blob: bytes, raw: bool) -> Tuple[str, bytes]:
         from nbconvert import HTMLExporter
 
         nb = nbformat.reads(blob.decode("utf-8"), as_version=4)
+        draw_charts(nb)
         body, _ = HTMLExporter().from_notebook_node(nb)
         return "text/html; charset=utf-8", body.encode()
     if name.endswith((".csv", ".csv.gz")):
