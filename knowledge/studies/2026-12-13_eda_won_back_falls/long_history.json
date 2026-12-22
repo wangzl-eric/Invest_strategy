@@ -1,0 +1,82 @@
+{
+ "SPY": {
+  "first_month": "1994-02",
+  "calm_quarter_over_window": 0.85,
+  "won_back": {
+   "months": 40,
+   "better_without_quarter": 0.375,
+   "better_without_later": 0.368,
+   "quarter_over_window": 1.08
+  },
+  "not_won_back": {
+   "months": 81,
+   "better_without_quarter": 0.407,
+   "better_without_later": 0.462,
+   "quarter_over_window": 1.1
+  }
+ },
+ "60% SPY, 40% IEF": {
+  "first_month": "2003-08",
+  "calm_quarter_over_window": 0.81,
+  "won_back": {
+   "months": 26,
+   "better_without_quarter": 0.346,
+   "better_without_later": 0.36,
+   "quarter_over_window": 1.08
+  },
+  "not_won_back": {
+   "months": 50,
+   "better_without_quarter": 0.36,
+   "better_without_later": 0.438,
+   "quarter_over_window": 1.09
+  }
+ },
+ "SPY and IEF at equal volatility": {
+  "first_month": "2003-11",
+  "calm_quarter_over_window": 0.9,
+  "won_back": {
+   "months": 26,
+   "better_without_quarter": 0.423,
+   "better_without_later": 0.44,
+   "quarter_over_window": 0.94
+  },
+  "not_won_back": {
+   "months": 47,
+   "better_without_quarter": 0.34,
+   "better_without_later": 0.455,
+   "quarter_over_window": 1.01
+  }
+ },
+ "LQD": {
+  "first_month": "2003-08",
+  "calm_quarter_over_window": 0.83,
+  "won_back": {
+   "months": 32,
+   "better_without_quarter": 0.344,
+   "better_without_later": 0.355,
+   "quarter_over_window": 1.07
+  },
+  "not_won_back": {
+   "months": 49,
+   "better_without_quarter": 0.367,
+   "better_without_later": 0.426,
+   "quarter_over_window": 1.01
+  }
+ },
+ "GLD": {
+  "first_month": "2005-12",
+  "calm_quarter_over_window": 0.88,
+  "won_back": {
+   "months": 20,
+   "better_without_quarter": 0.3,
+   "better_without_later": 0.389,
+   "quarter_over_window": 1.0
+  },
+  "not_won_back": {
+   "months": 64,
+   "better_without_quarter": 0.438,
+   "better_without_later": 0.565,
+   "quarter_over_window": 1.0
+  }
+ }
+}
