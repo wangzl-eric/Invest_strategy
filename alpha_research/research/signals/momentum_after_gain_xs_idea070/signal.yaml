@@ -26,9 +26,11 @@
 #   it and a spanning alpha above zero. That is the card's claim.
 #   Half-life: decay shifts the score by k sessions and asks when the IC has halved. With 21-session rebalancing a
 #   one-month state fails this by construction; with 5 sessions the gate measures what it is for. A fail is a result.
-#   FDR: n_trials 12 = ten ledger rows of xs_momentum (28 to 31, 99 to 102, 106, 107; recounted 2026-12-23) + the
-#   spread autocorrelation 0.14 seen on 2026-12-02 (counted as one look by the lead's ruling on the card) + this run.
-#   As the smallest p of 12 it needs about 0.0056, t about 2.5.
+#   FDR: n_trials 14 = ten ledger rows of xs_momentum (28 to 31, 99 to 102, 106, 107; recounted 2026-12-23) + the
+#   spread autocorrelation 0.14 seen on 2026-12-02 (counted as one look by the lead's ruling on the card) + two
+#   readings of data after 2021 on the exploration page (counted by the lead on 2026-12-23, after the first pre-check
+#   held): the gate's changes from 2021-01 to 2025-09 (0.42 a month) and the ungated spread's mean to 2025-09 (+0.21%
+#   a month) + this run. As the smallest p of 14 it needs about 0.0048, t about 2.6.
 #   LONG-ONLY TRAP: the engine's long_only_book holds the top 77 // 3 = 25 funds whatever is listed. In 2001 only 22
 #   funds have a score, so it would hold all of them. The page's long-only curve therefore takes the top third of the
 #   funds scored THAT day (engine portfolio_returns, measured costs, no-trade band), and the engine's own top_25 stands
@@ -36,8 +38,10 @@
 #
 # WHAT HAS BEEN SEEN. Looks 106 and 107 (training to 2021: rank IC -0.027 with the gate off, +0.075 on); the three
 # parts of the training period (difference 0.03 in 2001-07, 0.12 in 2008-12, 0.14 in 2013-21); the spread's monthly
-# autocorrelation 0.14. After 2021 no look read the ranking, but the exploration page draws the spread month by month
-# to 2025-09 and counts its sign changes (0.42 a month, as before): that window is weak evidence, not a holdout.
+# autocorrelation 0.14. No ledger look read the ranking past 2021, but the exploration page did read past it: it draws
+# the spread month by month to 2025-09, counts the gate's changes from 2021-01 (0.42 a month, as before) and gives the
+# ungated spread's mean to 2025-09 (+0.21% a month; training +0.23%). The window after 2021 is weak evidence, not a
+# holdout.
 schema_version: 1
 signal_id: momentum_after_gain_xs_idea070
 family: xs_momentum
@@ -62,7 +66,7 @@ params:
   spread_sessions: 21
   min_names: 15
   first_score: "2001-02-01"
-n_trials: 12
+n_trials: 14
 start: "1990-01-01"
 author: claude
 created: 2026-12-23

@@ -20,3 +20,9 @@
 - No recorded run, no ledger row. The trial is not spent. Waiting on the lead.
 - Files: `precheck.json`, this entry
 - Status: BLOCKED (lead)
+
+### 2026-12-23 — G274: n_trials 14 on the lead's word; second and last pre-check (bond-state)
+- The lead counted both readings past 2021: n_trials 12 -> 14. The header now says what they are and that the window
+  after 2021 is weak evidence, not a holdout. `n_trials` is outside the spec hash, which stays `5841d4e5e602`.
+- Files: `signal.yaml`, this entry
+- Status: IN PROGRESS
