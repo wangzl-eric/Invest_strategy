@@ -1,5 +1,5 @@
-# 2026-12-19: created for G162 (IDEA-100 EDA). The owner page credit_hedge.html, in Chinese, from saved results only.
-"""Build ``credit_hedge.html`` from ``eda_results.json`` and ``results/`` (P7 numbers from ``results/p7_results.json``) (no new run).
+# 2026-12-19: created for G162 (IDEA-100 EDA). The owner page 2026-12-19_IDEA-100_久期对冲信用利差_数据探索.html, in Chinese, from saved results only.
+"""Build ``2026-12-19_IDEA-100_久期对冲信用利差_数据探索.html`` from ``eda_results.json`` and ``results/`` (P7 numbers from ``results/p7_results.json``) (no new run).
 
     DATA_LAKE_ROOT=... PYTHONPATH=. python <this folder>/build_page.py
 
@@ -457,8 +457,8 @@ td,th{border:1px solid #ddd;padding:4px 8px;vertical-align:top}th{background:#f6
 <h2>11. 下一步</h2>
 <p>EDA 的建议（spec / 收窄 / 关）由主管决定。我的看法：如果给 spec，先看第 9 节的把握度——按现在的设计正式跑一次大概率过不了线；若要用掉一次试验，更值得的是第 10 节第 1 条的形式（不做 63 天波动缩放），但那要先写新卡、新计划。不需要新数据；做空 IEF 能否在账户里做，仍未落实（可用 ZN 代替）。</p>
 </body></html>"""
-    (HERE / "credit_hedge.html").write_text(html, encoding="utf-8")
-    print("wrote", HERE / "credit_hedge.html")
+    (HERE / "2026-12-19_IDEA-100_久期对冲信用利差_数据探索.html").write_text(html, encoding="utf-8")
+    print("wrote", HERE / "2026-12-19_IDEA-100_久期对冲信用利差_数据探索.html")
 
 
 if __name__ == "__main__":

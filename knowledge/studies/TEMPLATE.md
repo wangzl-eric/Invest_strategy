@@ -48,11 +48,15 @@ next_step: ""                 # required unless archived; write "none" if there 
 # signoff_exception: SX-001       # only with an exception the research lead listed in SIGNOFF_LIMITS.yaml
 ```
 
-**One HTML report per card (G224, DX173).** A study of `kind: eda` that concludes (its `eda.md` states a recommendation)
-must leave the card exactly one owner HTML page in the folder: a page of its own (`report/index.html`, `<name>.html`) or
-the page made from `eda.md` by `python -m alpha_research.research_pack home pages --convert` (`eda.html`, same content,
-English). Two pages and no `index.html` need a line in `alpha_research/research/card_reports.yaml`. The pre-commit hook
-`check-card-reports` (`home check --reports`) refuses a commit without it. Guide: `docs/guides/research_home_page.md`.
+**Two pages per card (G246, DX178; before it G224, DX173).** A card has an exploration page and a backtest page, and they
+are different reports. A study of `kind: eda` that concludes (its `eda.md` states a recommendation) must leave the card's
+**exploration page** (`日期_IDEA-编号_短名_数据探索.html`): a page of its own, or the page made from `eda.md` by
+`python -m alpha_research.research_pack home pages --convert` (same content, English). It is broader than the card: the
+product and who is on the other side, the data, the return distribution and tails, the relation to stocks and rates, the
+macro picture (NBER start, end and announcement dates), the checks tied to the card, what we learned. A recorded test
+leaves the **backtest page** (`…_回测.html` or `…_筛选.html`): exactly the card's rule. Two pages of one kind need a
+line in `alpha_research/research/card_reports.yaml`. The pre-commit hook `check-card-reports` (`home check --reports`)
+refuses a commit without them. Guide: `docs/guides/research_home_page.md`.
 
 **Walkthrough notebook (G232).** A concluded EDA also leaves `eda.ipynb` (made by `python -m knowledge.shared.eda notebook
 <folder>`; `eda run` / `eda fill` make it): a read-only notebook that shows the saved outputs section by section. `eda check`

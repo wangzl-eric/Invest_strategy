@@ -1,7 +1,7 @@
 """G168: the owner page of IDEA-104's EDA (Chinese) from the saved results. No new computation.
 
 Reads eda_results.json, p7_looks.json, sandbox_log.jsonl and results/ (panels, data_quality, failure_review, us_daily).
-Writes inflation_state_eda.html. Run: ``PYTHONPATH=. python knowledge/studies/2026-12-19_eda_inflation-state-insurance/build_page.py``.
+Writes 2026-12-19_IDEA-104_通胀状态买保险_数据探索.html. Run: ``PYTHONPATH=. python knowledge/studies/2026-12-19_eda_inflation-state-insurance/build_page.py``.
 """
 
 from __future__ import annotations
@@ -434,14 +434,16 @@ x^{{\\text{{H1 两票}}}}_{{m+1}}=\\begin{{cases}}\\mathbf 1[\\tfrac12 L_m+\\tfr
 </head><body>{body}
 </body></html>
 """
-    out = HERE / "inflation_state_eda.html"
+    out = HERE / "2026-12-19_IDEA-104_通胀状态买保险_数据探索.html"
     # the lead's own box is carried over word for word; only the lead writes it (tools/lead_note.py)
     old_page = out.read_text() if out.exists() else ""
     box = re.search(r'<section id="lead-note".*?</section>', old_page, flags=re.S)
     if box:
         page = page.replace("</h1>", "</h1>" + box.group(0), 1)
     out.write_text(page)
-    print("wrote", HERE / "inflation_state_eda.html", len(page) // 1024, "KB")
+    print(
+        "wrote", HERE / "2026-12-19_IDEA-104_通胀状态买保险_数据探索.html", len(page) // 1024, "KB"
+    )
 
 
 if __name__ == "__main__":

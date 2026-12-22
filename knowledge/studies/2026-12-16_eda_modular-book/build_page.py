@@ -1,5 +1,5 @@
 # 2026-12-16: created by researcher session spare-4 (lead goal G142). Builds the owner page from saved outputs only.
-"""modular.html: the plan in brief, R0 and the chain checks, and the ladder not yet run, in Chinese. Refits nothing.
+"""2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html: the plan in brief, R0 and the chain checks, and the ladder not yet run, in Chinese. Refits nothing.
 
     PYTHONPATH=. python <this folder>/build_page.py
 """
@@ -311,8 +311,10 @@ table{{border-collapse:collapse;font-size:12.5px;margin:6px 0}}td,th{{border:1px
 th{{background:#f4f4f4}}.tw{{overflow-x:auto}}.cap{{font-weight:bold;margin-top:16px}}.note{{font-size:12px;color:#666}}
 .warn{{background:#fff6e5;border:1px solid #f0c36d;padding:8px 12px;border-radius:6px}}
 </style></head><body>{body}</body></html>"""
-    (HERE / "modular.html").write_text(page, encoding="utf-8")
-    print("modular.html", round(len(page.encode()) / 1024), "KB")
+    (HERE / "2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html").write_text(page, encoding="utf-8")
+    print(
+        "2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html", round(len(page.encode()) / 1024), "KB"
+    )
 
 
 if __name__ == "__main__":

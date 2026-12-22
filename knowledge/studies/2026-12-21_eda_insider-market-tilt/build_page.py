@@ -1,4 +1,4 @@
-"""IDEA-112 EDA owner page (G229): insider_market_tilt_eda.html, Chinese, from the saved results only (no data run).
+"""IDEA-112 EDA owner page (G229): 2026-12-22_IDEA-112_全市场内部人买入_数据探索.html, Chinese, from the saved results only (no data run).
 
 Reads eda_results.json, p7_looks.json, data/p7_detail.json, data/panels.json, data/book_daily.csv.gz and
 data/monthly.csv.gz. The return curve is drawn with knowledge.shared.book_chart (G139), names from the lineage
@@ -21,7 +21,7 @@ from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
 from knowledge.shared.notation import notation_table
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "insider_market_tilt_eda.html"
+OUT = HERE / "2026-12-22_IDEA-112_全市场内部人买入_数据探索.html"
 J = lambda p: json.loads((HERE / p).read_text())  # noqa: E731
 
 K_DESC = "描述性检验 · 2026-12-21 运行 · 申报数据到 2025-09-30；凡是读市场收益的只读训练期到 2021-12-31"

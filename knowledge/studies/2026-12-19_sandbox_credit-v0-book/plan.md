@@ -73,5 +73,5 @@ gates are the owner's. No spec is run here.
 
 `results/book_daily.csv.gz`, `results/book.json`, `results/prior.json` (the prior and power, with its source; a
 `lead prior` file needs a spec, so it is written there only if a spec is written), `results.md`, a page in Chinese
-(`v0_book.html`) with `book_chart`, a 符号说明 table for every formula and a time label on every number, lineage ids for
+(`2026-12-19_IDEA-100_久期对冲信用利差_回测.html`) with `book_chart`, a 符号说明 table for every formula and a time label on every number, lineage ids for
 the new curves, the card and the tracker.

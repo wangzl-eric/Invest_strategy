@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="source-sha256" content="48329df048ae6b142a826e7f52507fad592f0b65d453edbf55e2a4c57e7578fc">
+<meta name="source-file" content="eda.md">
+<title>EDA — IDEA-081 front-against-back implied-vol calendar on E-mini S&amp;P options</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#fff;
+color:var(--ink);line-height:1.6;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.note{background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:14px;
+color:var(--ink2);margin-bottom:24px}
+h1{font-size:28px;line-height:1.25;margin:0 0 12px}
+h2{font-size:22px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:18px;margin:24px 0 8px}h4{font-size:16px}
+a{color:var(--blue)}
+table{border-collapse:collapse;display:block;overflow-x:auto;margin:12px 0}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:var(--wash)}
+code{background:var(--wash);padding:1px 4px;border-radius:3px;font-size:.92em}
+pre{background:var(--wash);padding:12px;overflow-x:auto;border-radius:6px}pre code{background:none;padding:0}
+blockquote{border-left:3px solid var(--line);margin:12px 0;padding:2px 14px;color:var(--ink2)}
+img{max-width:100%;height:auto}
+.missing{color:#b42318}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-08_eda_idea081_iv_calendar/eda.md">knowledge/studies/2026-12-08_eda_idea081_iv_calendar/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<h1 id="eda--idea-081-front-against-back-implied-vol-calendar-on-e-mini-sp-options">EDA — IDEA-081 front-against-back implied-vol calendar on E-mini S&amp;P options</h1>
+<p><em>2026-12-08, researcher event-flows, plan goal G79. Source: the owner's ask &quot;看看有没有 IV carry trade&quot;
+and IDEA-079's close. Plan: <code>eda_plan.md</code>, committed and pushed before any data run (06daa55).</em></p>
+<p><em>Files:</em></p>
+<ul>
+<li>calendars: <code>calendars.py</code> → <code>data/calendars.csv</code> (183 months, 2010-07 to 2025-09);</li>
+<li>checks: <code>checks.py</code> → <code>eda_results.json</code>;</li>
+<li>panels: <code>run_panels.py</code> → <code>data/panels.json</code> and <code>eda_assets/entry_curve_history.png</code>.</li>
+</ul>
+<p><em>Descriptive rows read to 2025-09-30. The calendar's P&amp;L was read only by the power check, with its
+fitted intercept removed and never printed. No look was run.</em></p>
+<p><strong>The answer in one paragraph.</strong> On paper the calendar is a good trade:</p>
+<ul>
+<li>Index puts sit at the front of the curve: puts expiring within 35 days carry 2.2 times the open
+interest of the next month's, in every year from 2010 to 2025.</li>
+<li>The trade is stable. The vega ratio <span class="math">\(k\)</span> is 0.65 to 0.73 in every month, and all 183 months build
+from the signed-off chain.</li>
+</ul>
+<p>But the front premium it sells is thin, and costs eat the card's own expected alpha:</p>
+<ul>
+<li>The front implied vol stands only <strong>+0.9 vol points</strong> above the vol just realised (65% of months).
+The gap shrinks from +1.8 in 2010–2016 to +0.7 in 2017–2021, and is −0.3 since 2022.</li>
+<li>One calendar costs <strong>10.2 bp of notional a month at 1x</strong> over training: seven option ticks and two
+hedges.</li>
+<li>At the card's written prior the look's statistic would be −3 bp a month: alpha after the ES return,
+net of 1x costs. The planted check on this series' own shape detects that <strong>0 times in 500</strong>. It
+detects the prior's high end (+2 bp) <strong>0.12</strong> of the time, below the plan's 0.20 line.</li>
+</ul>
+<p>So the one declared look stays unspent and the EDA recommends <strong>close</strong>. No monthly P&amp;L, mean or
+alpha of the calendar has been read. What the test could see: an alpha of +8 bp a month net is
+detected 0.70 of the time. That is far above anything the literature or IDEA-079's data support
+after costs.</p>
+<h2 id="1-economic-logic">1. Economic logic</h2>
+<p>The payer is the protection buyer who rolls short-dated index puts. The cheapest way to cap a
+month's drawdown is a one-month put, so demand sits at the front of the curve.</p>
+<p>The dealer short that gamma must rebalance into every move and cannot hedge a jump. Dealers price
+that risk at the front. The vol of the next months moves slowly, can be offset with longer options,
+and is priced near fair. Dew-Becker, Giglio, Le &amp; Rodriguez (2017) find S&amp;P variance claims pay for
+realised variance over the next weeks and about nothing for news about variance further out.</p>
+<p>Selling this month's straddle and buying <span class="math">\(k \approx 0.7\)</span> of next month's at the same strike keeps
+the front premium. It also hedges the vol level and halves the gamma. IDEA-079's outright short
+straddle carried that vol level, which turned out to be the equity beta: alpha after the ES return
+−0.4 bp a month.</p>
+<p>The calendar would fail in three ways:</p>
+<ul>
+<li>in a jump month, the front's gamma loss exceeds the back's vega gain;</li>
+<li>in high vol, the curve inverts and the trade buys back vol that later falls;</li>
+<li>under crowding, short-dated selling after 2021 compresses the front premium.</li>
+</ul>
+<h2 id="2-implications-results">2. Implications: results</h2>
+<table>
+<thead>
+<tr>
+  <th>check</th>
+  <th>link</th>
+  <th>result</th>
+  <th>key numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>front_put_open_interest</code></td>
+  <td>who</td>
+  <td><strong>holds</strong></td>
+  <td>Puts within 35 days hold 2.2 times the open interest of 36-70 days (median over 183 months). Front larger in all 16 years: 1.6 (2025) to 2.9 (2020).</td>
+</tr>
+<tr>
+  <td><code>front_gap</code></td>
+  <td>pressure</td>
+  <td>undecided</td>
+  <td>Front implied minus trailing 21-session realised: above 0 in 65% of months, mean +0.9, median +1.5 vol points. Negative in 2018 (−2.1), 2020 (−0.3), 2022 (−1.3) and 2025 (−1.1). Inside <code>equity_bear</code> −12.2.</td>
+</tr>
+<tr>
+  <td><code>curve_up_in_calm</code></td>
+  <td>trace</td>
+  <td>undecided</td>
+  <td>Back above front in 76% of entries (mean +0.6 vol points); the implied forward vol of month 2 above front in 76% (+1.1). Only 41% of the inversions fall in <code>vol_spike</code> or <code>high_vol</code>; 58% of stress entries are inverted.</td>
+</tr>
+<tr>
+  <td><code>vega_ratio_and_costs</code></td>
+  <td>trace</td>
+  <td><strong>holds</strong></td>
+  <td><span class="math">\(k\)</span> median 0.697 (0.65 to 0.73); entry debit median 17.7 bp. 1x costs 8.7 bp a month over 2010-2025 and 10.2 over training; 2x 17.4. Falling from 17.4 (2010) to 3.4 (2025). Costs are 2.8% of the front premium. 61 of 183 months hedge in two futures.</td>
+</tr>
+<tr>
+  <td><code>p7_1_calendar_alpha</code></td>
+  <td>returns</td>
+  <td>not run</td>
+  <td>the look stays unspent (§7)</td>
+</tr>
+<tr>
+  <td><code>power_at_prior</code></td>
+  <td>returns</td>
+  <td><strong>refuted</strong></td>
+  <td>Detection of one-sided <span class="math">\(t \ge 1.645\)</span> on the intercept, 500 draws, 138 training months. Planted 0: 0.068. Prior −3 bp: <strong>0.000</strong>. High end +2 bp: <strong>0.116</strong>. Reference +8 bp: 0.696.</td>
+</tr>
+<tr>
+  <td><code>vol_spike_and_crash_legs</code></td>
+  <td>failure:vol_spike</td>
+  <td>undecided</td>
+  <td>2018-02 entry: curve up (front 11.3, back 11.8, realised 9.3); nothing at entry warned. 2020-03 entry: curve inverted (front 28.8, back 26.6, realised 26.5). <code>vol_spike</code> 7% of sessions.</td>
+</tr>
+<tr>
+  <td><code>high_vol_curve</code></td>
+  <td>failure:high_vol</td>
+  <td><strong>holds</strong></td>
+  <td>Back minus front −0.34 vol points inside <code>high_vol</code>, +0.73 outside; 14% of entries inside.</td>
+</tr>
+<tr>
+  <td><code>bear_share</code></td>
+  <td>failure:equity_bear</td>
+  <td>undecided</td>
+  <td>1.6% of entries (3 months) in <code>equity_bear</code>, under the plan's 5% to 20%; front gap −12.2 inside.</td>
+</tr>
+<tr>
+  <td><code>crowding_front</code></td>
+  <td>failure:post_2021</td>
+  <td><strong>holds</strong></td>
+  <td>Front gap +1.8 (2010-2016), +0.7 (2017-2021), −0.3 (2022-2025-09); back minus front +0.6, +0.7, +0.4.</td>
+</tr>
+<tr>
+  <td><code>entry_curve_inversion</code></td>
+  <td>failure:curve</td>
+  <td>undecided</td>
+  <td>44 of 183 entries inverted (24%, above the plan's 5% to 15%): 18% in <code>vol_spike</code>, 36% in <code>high_vol</code>, 39% after 2021.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Intuition, row by row.</em></p>
+<ul>
+<li><strong>who:</strong> On a typical month-end, for every two puts expiring this month that hedgers hold, they
+hold about one expiring next month. The protection demand the card relies on is real, and it sits
+at the front.</li>
+<li><strong>pressure:</strong> In a calm month the front straddle is priced at about 15 vol points against 13 to
+14 just realised. That gap of under 2 points is all the premium there is to sell. Since 2022 it is
+gone on average: the front priced 16.3, the index realised 16.5.</li>
+<li><strong>costs:</strong> One calendar makes <span class="math">\(4(1 + 0.7) = 6.8\)</span> option trades at 0.25 points each, 1.7 index points.
+At the training mean forward of 2,287 that is 7.4 bp. The two hedges add about 3 bp more.
+Against a front gap of 0.9 vol points, the costs take most of what the front sells.</li>
+<li><strong>power:</strong> Bootstrap the 138 training months with the market's beta kept and the alpha set to a
+chosen value, then ask how often the look's <span class="math">\(t\)</span> clears 1.645. With nothing planted it clears 7% of
+the time, about the 5% a fair test should. At the card's own −3 bp it never clears. It needs about
++8 bp a month net to clear most of the time.</li>
+</ul>
+<h2 id="3-standard-panels">3. Standard panels</h2>
+<p><strong>P1 signal and input audit.</strong></p>
+<ul>
+<li>All 183 months from 2010-07 to 2025-09 build a calendar, and every leg's forward comes from the
+ES future it settles into.</li>
+<li>61 months, those whose back expiry settles into the next quarterly, hedge in two futures.</li>
+<li>13 months have a leg missing a settle on some session (16 leg-days, carried forward). 45 leg-days
+fail the implied-vol inversion (carried forward).</li>
+<li>The strike sits a median 6.4 bp from the front forward (at most 20 bp).</li>
+<li>The front has a median 29 days to expiry at entry and the back 59. A hold lasts 17 to 22 sessions.</li>
+</ul>
+<p><strong>P4 events and regimes.</strong></p>
+<ul>
+<li>Twelve of the owner's 17 anchors from 2010 on verify on the ES future's returns. These are the
+same five as in IDEA-079 that do not: taper tantrum, CNY devaluation, UK LDI, SVB, Israel-Iran.</li>
+<li>Every event falls inside one month's hold, the same months as IDEA-079.</li>
+<li>Entries sit in <code>vol_spike</code> in 7% of months, <code>high_vol</code> 14%, <code>equity_bear</code> 2% and <code>post_2021</code> 31%.</li>
+<li>Front implied vol at entry, mean by year: 20.3 (2010), 8.1 (2017, the low), 25.6 (2020), 22.5
+(2022), 16.2 (2025). The back is 0.1 to 1.2 points higher in every year's mean.</li>
+<li>The entry debit (<span class="math">\(k V^2 - V^1\)</span>) ranges from 2.7 bp a month (2011) to 26.2 (2017).</li>
+<li>Figure: <code>eda_assets/entry_curve_history.png</code>.</li>
+</ul>
+<p><strong>P8 redundancy.</strong> The entry slope (back minus front) is the curve that other series already read:</p>
+<ul>
+<li>WP-1.2's <code>term_slope</code> (90-day minus 30-day): correlation 0.83 in levels and 0.77 in changes;</li>
+<li>IDEA-047's VIX / VIX3M: −0.72;</li>
+<li>the VIX level: −0.53;</li>
+<li>T10Y2Y: 0.06.</li>
+</ul>
+<p>The four explain 70% of its variance.</p>
+<p>The holds are IDEA-079's months, so their overlap with IDEA-076's expiration weeks (24%) and
+IDEA-077's turn window (29%) is IDEA-079's, cited, not recomputed.</p>
+<h2 id="4-failure-conditions">4. Failure conditions</h2>
+<ul>
+<li><strong>vol_spike.</strong> In 2018-02 the curve sloped up at entry, so nothing at entry warned of
+volmageddon. In 2020-03 it was already inverted (front 28.8 over back 26.6), so the calendar sold
+the dearer front.</li>
+<li><strong>high_vol.</strong> The curve is flatter inside (−0.34 against +0.73 vol points), as the thesis expects.</li>
+<li><strong>equity_bear.</strong> Too rare in this sample to read: 3 entries.</li>
+<li><strong>post_2021.</strong> The front gap falls from +1.8 to −0.3 vol points across the three periods. This is
+the crowding the thesis names, and it is the period after training.</li>
+<li><strong>curve inversion (not measurable by a regime proxy).</strong> 24% of entries start inverted, many of
+them in calm markets. A month that holds a scheduled event (FOMC, CPI) can price the front above
+the back; not tested.</li>
+</ul>
+<h2 id="5-spec-choices">5. Spec choices</h2>
+<p>None. The calendar is one construction fixed in the card and plan: every month, vega-neutral at
+entry, same strike, settles only, the second-to-last session out. It has no score, threshold or
+parameter to choose. The costs follow IDEA-079's convention: 1 tick per option, half a tick per
+future, a 2x line.</p>
+<h2 id="6-prior-and-power">6. Prior and power</h2>
+<p><strong>The card's written prior.</strong></p>
+<ul>
+<li>Gross alpha after the ES return: +5 bp a month (range 0 to +10).</li>
+<li>Costs: about 8 bp at 1x.</li>
+<li>Net: −3 bp (range −8 to +2).</li>
+<li>The lead's table gives 0.41 at IC 0.04, not usable here: it is a daily IC on 12 ETFs.</li>
+</ul>
+<p><strong>The EDA's planted check.</strong> This series' own training months (138), with the ES beta kept, the
+fitted intercept removed (never printed) and an alpha planted; 500 draws, seed 20261208+81:</p>
+<table>
+<thead>
+<tr>
+  <th>planted alpha, net of 1x (bp a month)</th>
+  <th>detection (one-sided <span class="math">\(t \ge 1.645\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0</td>
+  <td>0.068</td>
+</tr>
+<tr>
+  <td>−3 (the prior)</td>
+  <td><strong>0.000</strong></td>
+</tr>
+<tr>
+  <td>+2 (the prior's high end)</td>
+  <td>0.116</td>
+</tr>
+<tr>
+  <td>+8 (reference)</td>
+  <td>0.696</td>
+</tr>
+</tbody>
+</table>
+<p><em>Intuition.</em></p>
+<ul>
+<li>The test is fair: with nothing planted it fires 7% of the time.</li>
+<li>It can see a large effect: +8 bp a month net, about 1% a year of notional, is caught 70 times in
+100.</li>
+<li>But the card's own arithmetic puts the net alpha below zero. The literature's best case for the
+calendar is the front premium kept and the vol level hedged, which gives about +5 bp gross. The
+costs of 6.8 option trades and two hedges a month are about 10 bp over training.</li>
+<li>So the prior fails on its sign, not on the sample size.</li>
+</ul>
+<h2 id="7-predictive-looks">7. Predictive looks</h2>
+<p>Predictive looks: 0</p>
+<p>The one declared look (P7-1, the alpha after the ES return net of 1x costs) was not run. The plan
+fixed the rule before any data: the look runs only if <code>power_at_prior</code> detects the prior at least
+0.20 of the time. It detects it 0.000 of the time, and the prior's high end 0.116.</p>
+<p>A look at this power would add a row to the <code>carry</code> family, which now holds IDEA-053's row and
+IDEA-079's three. The look stays declared in the plan, unspent. The lead asked for the alpha after
+the ES return beside the raw carry; since no look ran, neither was read.</p>
+<p><em>Post hoc notes (after the first data run, 2026-12-08; none changes a plan definition).</em></p>
+<ol>
+<li>The plumbing run of <code>calendars.py one</code> printed entry quantities for two months (2015-05,
+2020-03), as intended. It also printed each month's worst single day of hedged P&amp;L: −11.7 and
+−68.7 bp. No monthly P&amp;L, mean or alpha was printed, and the power read removes the fitted
+intercept without printing it.</li>
+<li>Costs in bp fall over time because the tick is fixed in index points while the index tripled:
+17.4 bp a month in 2010, 4.7 in 2021, 3.4 in 2025. Training averaged 10.2, above the card's 8.<ul>
+<li>At the post-2021 level (4.3 bp) the prior's net would be about +1 bp, and the detection at
++2 bp is 0.12. Even at today's costs the look would not be powered.</li>
+<li>Today's costs would also meet the smaller front gap of 2022–2025 (−0.3 vol points).</li>
+</ul>
+</li>
+<li>Entry inversions are more frequent (24%) and less tied to the stress regimes (41% of them) than
+the plan expected. The plan's 5% to 15% came from IDEA-079's <code>term_slope</code>, which is the 90-day
+minus 30-day slope. The one-month gap here is noisier and catches event months.</li>
+</ol>
+<h2 id="8-conclusion">8. Conclusion</h2>
+<p>Recommendation: close
+Reason: The who link holds (front puts carry 2.2 times next month's open interest) but the premium the calendar sells is thin: the front implied vol stands +0.9 vol points above the vol just realised, falling to −0.3 since 2022, and one calendar costs 10.2 bp a month at 1x over training, more than the literature's best-case gross alpha (+5 bp). At the card's prior (−3 bp net) the look detects 0 times in 500 and at its high end 0.12, below the plan's 0.20 line, so no look was spent.
+Concluded: 2026-12-08
+Lead decision: close (lead, 2026-12-08)</p>
+<p>The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
+card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
+two sentences of reason, and the date. The research lead writes the decision at the next shift
+(owner decision DX54), as <code>Lead decision: &lt;one of the four&gt; (lead, YYYY-MM-DD)</code>; a <code>close</code> or
+<code>conditioner</code> decision goes in the daily digest, and the owner can overrule it.</p>
+<p><strong>Close memo.</strong> IDEA-081 closes on its prior, not on its design. The calendar builds cleanly every
+month, and the protection demand at the front is there. But on E-mini options since 2010 the front
+premium is under a vol point above realised vol on average. Seven options and two hedges a month
+cost more than the literature's best case says the vega-neutral form keeps.</p>
+<p>Together with IDEA-079, the E-mini options chain from 2010 gives no carry form that clears costs
+after the equity beta:</p>
+<ul>
+<li>the outright straddle: alpha −0.4 bp gross;</li>
+<li>the calendar: prior −3 bp net.</li>
+</ul>
+<p>What would reopen it:</p>
+<ul>
+<li><strong>A cheaper fill.</strong> An alpha of +8 bp a month net is detected 0.70 of the time. Costs near today's
+4 bp with a front gap back above 2 vol points (as in 2010–2016) would put the prior there. That
+needs a reason the gap returns, not just cheaper ticks.</li>
+<li><strong>(b2) the VIX futures curve.</strong> It measures the forward premium directly. It needs CBOE's free
+daily settlement files, downloaded on the owner's word and verified under the data SOP. A short
+front VIX future is short the vol level, IDEA-079's beta, so it must be tested against the ES
+return as this card was.</li>
+<li><strong>(w) the put wing.</strong> It was not tested. It is the crash leg itself, so the alpha after the ES
+return is its hardest test.</li>
+<li><strong>SPX or XSP options.</strong> Cash-settled, with a different spread. Not in the lake.</li>
+</ul>
+<p>The reversed timing rule from IDEA-079's close memo is not a reopening (designed after its result).</p>
+
+</main>
+</body>
+</html>

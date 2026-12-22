@@ -8,7 +8,7 @@
 failure review added the same evening, at the owner's request; my recommendation is `close` and the lead decides
 (section 8) · data of the seen years, 2008 to 2021; from 2022 to 2025-09-30 and from 1993 to 2007 only the number of
 squeezes was read · plan: [eda_plan.md](eda_plan.md), committed before any data (2db358b8, changed
-once before the data in 3711ce4f) · interactive page, in Chinese: [report/index.html](report/index.html) (download it to open) · tree
+once before the data in 3711ce4f) · interactive page, in Chinese: [report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html](report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html) (download it to open) · tree
 model: [eda_ml.md](eda_ml.md), [controls.md](controls.md) · code: [checks.py](checks.py), [liq_rules.py](liq_rules.py),
 [liq_inputs.py](liq_inputs.py), [liq_panels.py](liq_panels.py), [liq_model.py](liq_model.py), [liq_looks.py](liq_looks.py), [liq_scopes.py](liq_scopes.py)*
 
@@ -177,7 +177,7 @@ result is built in, because a squeeze day asks for a wider Baa spread.
 
 ### Why, in the data
 
-**Case by case.** Every exit of the pair is in section 3, and the [page](report/index.html) draws each one day by day
+**Case by case.** Every exit of the pair is in section 3, and the [page](report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html) draws each one day by day
 (prices, what each class made or lost, the readings, the days every rule is out).
 
 | the pair | the 3 timely exits | the 24 exits outside the two runs, median |
@@ -395,7 +395,7 @@ sessions in three of the four squeezes. What fell together was everything that c
 
 **P1 signal and input audit.** All eleven indicators and five readings exist on all 3,418 sessions from 2008-06-06 to
 2021-12-31, without a gap. They move at very different speeds: the correlation of a reading with itself 21 sessions later
-runs from −0.10 (credit funds) to 0.34 (VIX curve). The [page](report/index.html) draws every reading on a daily calendar
+runs from −0.10 (credit funds) to 0.34 (VIX curve). The [page](report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html) draws every reading on a daily calendar
 axis. Share of sessions out and number of alarms by year:
 
 | | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 |
@@ -493,7 +493,7 @@ is out for 13 sessions at the median of all 28 exits and for 10 at the median of
 | 2019-08-06 | US tariffs, the yuan passes 7 | false | 23 | 0.0 | 0.7 | 1 | 2.9 | −2.6 | −0.8 |
 | 2020-02-27 | COVID, dash for cash | **in time** | 29 | 6.0 | 15.1 | 14 | 8.3 | +7.8 | +5.3 |
 
-The same list for the five signs and for VIX alone is on the [page](report/index.html) and in
+The same list for the five signs and for VIX alone is on the [page](report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html) and in
 [scopes.json](data/scopes.json).
 
 **P8 redundancy.** States only, no return.

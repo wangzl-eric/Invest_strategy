@@ -1,4 +1,4 @@
-"""IDEA-097 EDA page in Chinese (G148): steepener.html from the saved results (no look, no new statistic on returns).
+"""IDEA-097 EDA page in Chinese (G148): 2026-12-16_IDEA-097_做陡动量替代久期_数据探索.html from the saved results (no look, no new statistic on returns).
 
 Run: ``PYTHONPATH=. python knowledge/studies/2026-12-16_eda_curve-steepener/build_page.py``.
 Reads eda_results.json, p7_looks.json, results/rest.json and results/daily.csv.gz; the DV01 table re-reads FRED to 2021-12-31.
@@ -462,8 +462,13 @@ $$r^{{\\text{{陡}}}}_t = \\frac{{r^2_t}}{{D_2}} - \\frac{{r^{{10}}_t}}{{D_{{10}
 </head><body>{body}
 <script>Plotly.newPlot('f3',{json.dumps(fig3['data'], ensure_ascii=False)},{json.dumps(fig3['layout'], ensure_ascii=False)},{{responsive:true}});</script>
 </body></html>"""
-    (HERE / "steepener.html").write_text(page)
-    print("wrote", HERE / "steepener.html", len(page) // 1024, "KB")
+    (HERE / "2026-12-16_IDEA-097_做陡动量替代久期_数据探索.html").write_text(page)
+    print(
+        "wrote",
+        HERE / "2026-12-16_IDEA-097_做陡动量替代久期_数据探索.html",
+        len(page) // 1024,
+        "KB",
+    )
 
 
 if __name__ == "__main__":

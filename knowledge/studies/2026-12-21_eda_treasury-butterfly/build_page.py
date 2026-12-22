@@ -1,4 +1,4 @@
-"""IDEA-109 EDA owner page (G228): treasury_butterfly_eda.html, Chinese, from the saved results only (no data run).
+"""IDEA-109 EDA owner page (G228): 2026-12-21_IDEA-109_国债期货蝶式_数据探索.html, Chinese, from the saved results only (no data run).
 
 Reads eda_results.json, p7_looks.json, data/p7_detail.json, data/panels.json, data/events.json and
 data/book_daily.csv.gz (the training book, CME data). The return curve is drawn with knowledge.shared.book_chart
@@ -21,7 +21,7 @@ from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
 from knowledge.shared.notation import notation_table
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "treasury_butterfly_eda.html"
+OUT = HERE / "2026-12-21_IDEA-109_国债期货蝶式_数据探索.html"
 J = lambda p: json.loads((HERE / p).read_text())  # noqa: E731
 
 K_DESC = "描述性检验 · 2026-12-21 运行 · 数据到 2025-09-30（蝶式本身的结构）"

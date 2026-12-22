@@ -1,4 +1,4 @@
-"""G165 page in Chinese: triple_barrier.html from the saved results of run_ml.py and diagnose.py (no new statistic).
+"""G165 page in Chinese: 2026-12-19_IDEA-103_三重障碍判持有_回测.html from the saved results of run_ml.py and diagnose.py (no new statistic).
 
 Run: ``PYTHONPATH=. python knowledge/studies/2026-12-19_sandbox_triple-barrier-insurance/build_page.py``.
 """
@@ -379,8 +379,10 @@ M-110 当时持有（x^A = 1），所以从下一个交易日起债券仓位 {in
 </head><body>{body}
 </body></html>
 """
-    (HERE / "triple_barrier.html").write_text(page)
-    print("wrote", HERE / "triple_barrier.html", len(page) // 1024, "KB")
+    (HERE / "2026-12-19_IDEA-103_三重障碍判持有_回测.html").write_text(page)
+    print(
+        "wrote", HERE / "2026-12-19_IDEA-103_三重障碍判持有_回测.html", len(page) // 1024, "KB"
+    )
 
 
 N_ROT = 200

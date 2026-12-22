@@ -42,82 +42,123 @@ S1 = "knowledge/studies/2026-12-10_eda_one"
 S2 = "knowledge/studies/2026-12-12_study_two"
 
 
-class TestPick:
-    def test_the_cards_own_eda_page_is_its_report(self):
-        paths, files = repo(
-            [f"{S1}/page.html"], {f"{S1}/study.yaml": study("IDEA-001")}
-        )
-        got = reports.pick("IDEA-001", reports.candidates("IDEA-001", paths, files))
-        assert got.page.path == f"{S1}/page.html" and got.page.tier == 0
-        assert got.page.day == "2026-12-10" and not got.ambiguous
+def named(card="IDEA-001", short="短名", kind="数据探索", day="2026-12-10", lang=""):
+    return f"{day}_{card}_{short}_{kind}{'.' + lang if lang else ''}.html"
 
-    def test_a_card_has_no_report_before_it_has_a_page(self):
-        paths, files = repo([f"{S1}/eda.md"], {f"{S1}/study.yaml": study("IDEA-001")})
-        assert (
-            reports.pick("IDEA-001", reports.candidates("IDEA-001", paths, files))
-            is None
+
+def found(card, paths, files, names=(), moved=None):
+    pages = reports.candidates(card, paths, files, names, moved)
+    return reports.card_reports(
+        card, pages, reports.declared(files.get(reports.OVERRIDES, "")).get(card)
+    )
+
+
+EXP, BT = reports.EXPLORATION, reports.BACKTEST
+
+
+class TestPick:
+    def test_a_card_shows_one_page_of_each_kind(self):
+        a, b = named(), named(kind="回测", short="策略")
+        paths, files = repo(
+            [f"{S1}/{a}", f"{S1}/{b}"], {f"{S1}/study.yaml": study("IDEA-001")}
         )
+        got = found("IDEA-001", paths, files)
+        assert got.exploration.page.name == a and got.backtest.page.name == b
+        assert got.related == [] and not got.exploration.ambiguous
+        assert (
+            got.exploration.page.day == "2026-12-10" and got.exploration.page.tier == 0
+        )
+
+    def test_a_screen_page_is_the_backtest_and_event_studies_are_related(self):
+        a, b = named(kind="筛选"), named(kind="事件研究", short="回撤")
+        paths, files = repo(
+            [f"{S1}/{a}", f"{S1}/{b}", f"{S1}/flow.html"],
+            {f"{S1}/study.yaml": study("IDEA-001")},
+        )
+        got = found("IDEA-001", paths, files)
+        assert got.exploration is None and got.backtest.page.name == a
+        assert sorted(p.name for p in got.related) == sorted([b, "flow.html"])
+
+    def test_a_card_has_no_page_before_it_has_an_html_file(self):
+        paths, files = repo([f"{S1}/eda.md"], {f"{S1}/study.yaml": study("IDEA-001")})
+        assert found("IDEA-001", paths, files) == reports.Reports()
 
     def test_its_own_page_beats_a_study_that_only_lists_it(self):
+        own, listed = named(), named(short="别处", day="2026-12-20")
         paths, files = repo(
-            [f"{S1}/own.html", f"{S2}/listed.html"],
+            [f"{S1}/{own}", f"{S2}/{listed}"],
             {
                 f"{S1}/study.yaml": study("IDEA-001"),
                 f"{S2}/study.yaml": study(None, ["IDEA-001"], kind="study"),
             },
         )
-        got = reports.pick("IDEA-001", reports.candidates("IDEA-001", paths, files))
-        assert got.page.path == f"{S1}/own.html"
-        # a study that lists it is the report when the card has no page of its own
-        paths.remove(f"{S1}/own.html")
-        got = reports.pick("IDEA-001", reports.candidates("IDEA-001", paths, files))
-        assert got.page.path == f"{S2}/listed.html" and got.page.tier == 1
+        assert found("IDEA-001", paths, files).exploration.page.name == own
 
-    def test_a_spec_folder_of_the_card_counts_and_the_newest_own_page_wins(self):
-        spec = "alpha_research/research/signals/s1"
+    def test_another_cards_page_is_shared_only_when_declared(self):
+        theirs = named("IDEA-002")
+        f = {f"{S1}/study.yaml": study("IDEA-002", ["IDEA-001"])}
+        paths, files = repo([f"{S1}/{theirs}"], f)
+        got = found("IDEA-001", paths, files)
+        assert got.exploration is None and [p.name for p in got.related] == [theirs]
+        f[reports.OVERRIDES] = f"IDEA-001:\n  exploration: {S1}/{theirs}\n"
+        paths, files = repo([f"{S1}/{theirs}"], f)
+        got = found("IDEA-001", paths, files)
+        assert got.exploration.declared and got.exploration.page.card == "IDEA-002"
+
+    def test_two_pages_of_one_kind_are_a_choice_nobody_made_until_it_is_declared(self):
+        a, b = named(kind="回测", short="甲"), named(kind="回测", short="乙")
+        f = {f"{S1}/study.yaml": study("IDEA-001")}
+        paths, files = repo([f"{S1}/{a}", f"{S1}/{b}"], f)
+        assert found("IDEA-001", paths, files).backtest.ambiguous
+        f[reports.OVERRIDES] = f"IDEA-001:\n  backtest: {S1}/{b}\n"
+        paths, files = repo([f"{S1}/{a}", f"{S1}/{b}"], f)
+        got = found("IDEA-001", paths, files)
+        assert got.backtest.page.name == b and got.backtest.declared
+        assert not got.backtest.ambiguous and [p.name for p in got.related] == [a]
+
+    def test_both_languages_of_one_page_are_one_report_with_a_switch(self):
+        zh, en = named(lang="zh"), named(lang="en")
         paths, files = repo(
-            [f"{S1}/old.html", f"{spec}/report.html"],
-            {
-                f"{S1}/study.yaml": study("IDEA-001"),
-                f"{spec}/signal.yaml": "idea_ids: [IDEA-001]\n",
-            },
+            [f"{S1}/{zh}", f"{S1}/{en}"], {f"{S1}/study.yaml": study("IDEA-001")}
         )
-        moved = {
-            spec: "2026-12-15"
-        }  # the spec's last commit is newer than the study's day
-        got = reports.pick(
-            "IDEA-001", reports.candidates("IDEA-001", paths, files, moved=moved)
+        got = found("IDEA-001", paths, files)
+        assert set(got.exploration.versions) == {"zh", "en"}
+        assert not got.exploration.ambiguous and got.related == []
+
+    def test_the_pages_of_the_two_folders_waiting_for_names_are_exploration(self):
+        folder = "knowledge/studies/2026-12-21_eda_credit-cycle"
+        paths, files = repo(
+            [f"{folder}/credit_cycle.html"], {f"{folder}/study.yaml": study("IDEA-001")}
         )
-        assert got.page.path == f"{spec}/report.html"
+        got = found("IDEA-001", paths, files)
+        assert got.exploration.page.name == "credit_cycle.html"
+        assert reports.problems(files, paths, [], {"IDEA-001", "IDEA-002"}) == []
+
+    def test_a_spec_folder_of_the_card_counts(self):
+        spec = "alpha_research/research/signals/s1"
+        name = named(kind="筛选")
+        paths, files = repo(
+            [f"{spec}/{name}"], {f"{spec}/signal.yaml": "idea_ids: [IDEA-001]\n"}
+        )
+        assert found("IDEA-001", paths, files).backtest.page.name == name
 
     def test_a_file_name_that_carries_the_card_id(self):
         paths, files = repo(["knowledge/studies/2026-12-01_misc/IDEA-002 notes.html"])
-        got = reports.pick("IDEA-002", reports.candidates("IDEA-002", paths, files))
-        assert got.page.tier == 2
+        got = found("IDEA-002", paths, files)
+        assert got.related[0].tier == 2 and got.exploration is None
         # IDEA-0020 is another card
-        assert (
-            reports.candidates(
-                "IDEA-002",
-                *[
-                    repo(["knowledge/studies/2026-12-01_misc/IDEA-0020.html"])[i]
-                    for i in (0, 1)
-                ],
-            )
-            == []
-        )
+        paths, files = repo(["knowledge/studies/2026-12-01_misc/IDEA-0020.html"])
+        assert reports.candidates("IDEA-002", paths, files) == []
 
     def test_a_copy_in_the_owners_folder_only_when_no_committed_page_exists(self):
         paths, files = repo()
-        names = ["2026-12-11_报告（IDEA-001）.html", "other.html"]
-        got = reports.pick(
-            "IDEA-001", reports.candidates("IDEA-001", paths, files, names)
+        names = [named(), "other.html"]
+        got = found("IDEA-001", paths, files, names)
+        assert got.exploration.page.where == "reports"
+        paths, files = repo(
+            [f"{S1}/{named()}"], {f"{S1}/study.yaml": study("IDEA-001")}
         )
-        assert got.page.where == "reports" and got.page.day == "2026-12-11"
-        paths, files = repo([f"{S1}/p.html"], {f"{S1}/study.yaml": study("IDEA-001")})
-        got = reports.pick(
-            "IDEA-001", reports.candidates("IDEA-001", paths, files, names)
-        )
-        assert got.page.where == "repo"
+        assert found("IDEA-001", paths, files, names).exploration.page.where == "repo"
 
     @pytest.mark.parametrize(
         "name",
@@ -134,63 +175,10 @@ class TestPick:
         paths, files = repo([f"{S1}/{name}"], {f"{S1}/study.yaml": study("IDEA-001")})
         assert reports.candidates("IDEA-001", paths, files) == []
 
-    def test_an_index_page_is_the_report_and_its_neighbours_are_details(self):
-        paths, files = repo(
-            [f"{S1}/report/index.html", f"{S1}/report/exits.html"],
-            {f"{S1}/study.yaml": study("IDEA-001")},
-        )
-        got = reports.pick("IDEA-001", reports.candidates("IDEA-001", paths, files))
-        assert got.page.name == "index.html" and not got.ambiguous
-
-    def test_two_pages_in_one_folder_are_a_choice_nobody_made_until_it_is_declared(
-        self,
-    ):
-        paths, files = repo(
-            [f"{S1}/a.html", f"{S1}/b.html"], {f"{S1}/study.yaml": study("IDEA-001")}
-        )
-        pages = reports.candidates("IDEA-001", paths, files)
-        assert reports.pick("IDEA-001", pages).ambiguous
-        chosen = reports.pick("IDEA-001", pages, f"{S1}/b.html")
-        assert chosen.page.name == "b.html" and chosen.declared and not chosen.ambiguous
-
-    def test_a_declared_page_that_is_not_the_cards_is_ignored_and_reported(self):
-        paths, files = repo(
-            [f"{S1}/a.html"],
-            {
-                f"{S1}/study.yaml": study("IDEA-001"),
-                f"{S1}/eda.md": EDA_MD,
-                reports.OVERRIDES: "IDEA-001: knowledge/studies/nowhere/x.html\n",
-            },
-        )
-        bad = reports.problems(files, paths, [], {"IDEA-001", "IDEA-002"})
-        assert any("not one of its pages" in b for b in bad)
-
-    def test_both_versions_of_one_page_are_one_report_with_a_switch(self):
-        paths, files = repo(
-            [f"{S1}/r.zh.html", f"{S1}/r.en.html"],
-            {f"{S1}/study.yaml": study("IDEA-001")},
-        )
-        got = reports.pick("IDEA-001", reports.candidates("IDEA-001", paths, files))
-        assert set(got.versions) == {"zh", "en"} and not got.ambiguous
-        # a plain page beside a .zh one is the English version
-        paths, files = repo(
-            [f"{S1}/r.zh.html", f"{S1}/r.html"], {f"{S1}/study.yaml": study("IDEA-001")}
-        )
-        got = reports.pick("IDEA-001", reports.candidates("IDEA-001", paths, files))
-        assert got.versions["en"].name == "r.html"
-        # one version alone has no switch
-        paths, files = repo(
-            [f"{S1}/r.zh.html"], {f"{S1}/study.yaml": study("IDEA-001")}
-        )
-        assert (
-            reports.pick(
-                "IDEA-001", reports.candidates("IDEA-001", paths, files)
-            ).versions
-            == {}
-        )
-
 
 class TestRule:
+    ZH = {"IDEA-001", "IDEA-002"}
+
     def files(self, **extra):
         return {
             f"{S1}/study.yaml": study("IDEA-001"),
@@ -198,26 +186,47 @@ class TestRule:
             **extra,
         }
 
-    def test_a_concluded_eda_without_a_page_fails_and_with_one_passes(self):
+    def test_a_concluded_eda_needs_an_exploration_page(self):
         paths, files = repo(files=self.files())
-        zh = {"IDEA-001", "IDEA-002"}
-        bad = reports.problems(files, paths, [], zh)
-        assert len(bad) == 1 and "IDEA-001" in bad[0] and "no HTML report" in bad[0]
-        paths, files = repo([f"{S1}/eda.html"], self.files())
-        assert reports.problems(files, paths, [], zh) == []
+        bad = reports.problems(files, paths, [], self.ZH)
+        assert len(bad) == 1 and "IDEA-001" in bad[0] and "数据探索" in bad[0]
+        paths, files = repo([f"{S1}/{named(kind='回测')}"], self.files())
+        assert len(reports.problems(files, paths, [], self.ZH)) == 1
+        paths, files = repo([f"{S1}/{named()}"], self.files())
+        assert reports.problems(files, paths, [], self.ZH) == []
 
     def test_a_planned_eda_needs_no_report(self):
         paths, files = repo(files=self.files(**{f"{S1}/eda.md": "# plan only\n"}))
-        assert reports.tested_cards(files, paths) == {}
+        assert reports.required(files, paths) == {}
 
-    def test_a_recorded_test_needs_a_report(self):
+    def test_a_recorded_test_needs_a_backtest_page(self):
         spec = "alpha_research/research/signals/s1"
+        f = {f"{spec}/signal.yaml": "idea_ids: [IDEA-002]\n"}
+        paths, files = repo([f"{spec}/report.md"], f)
+        assert BT in reports.required(files, paths)["IDEA-002"]
+        bad = reports.problems(files, paths, [], self.ZH)
+        assert len(bad) == 1 and "回测 / 筛选" in bad[0]
         paths, files = repo(
-            [f"{spec}/report.md"], {f"{spec}/signal.yaml": "idea_ids: [IDEA-002]\n"}
+            [f"{spec}/report.md", f"{spec}/{named('IDEA-002', kind='筛选')}"], f
         )
-        assert "IDEA-002" in reports.tested_cards(files, paths)
-        bad = reports.problems(files, paths, [], {"IDEA-001", "IDEA-002"})
-        assert len(bad) == 1 and "IDEA-002" in bad[0]
+        assert reports.problems(files, paths, [], self.ZH) == []
+
+    def test_a_page_in_the_cards_own_folder_has_a_standard_name(self):
+        paths, files = repo([f"{S1}/{named()}", f"{S1}/notes.html"], self.files())
+        bad = reports.problems(files, paths, [], self.ZH)
+        assert len(bad) == 1 and "notes.html" in bad[0] and "类型" in bad[0]
+
+    def test_two_pages_of_one_kind_and_a_wrong_choice_fail(self):
+        a, b = named(short="甲"), named(short="乙")
+        paths, files = repo([f"{S1}/{a}", f"{S1}/{b}"], self.files())
+        bad = reports.problems(files, paths, [], self.ZH)
+        assert len(bad) == 1 and "two exploration pages" in bad[0]
+        choice = {
+            reports.OVERRIDES: "IDEA-001:\n  exploration: knowledge/studies/nowhere/x.html\n"
+        }
+        paths, files = repo([f"{S1}/{a}"], self.files(**choice))
+        bad = reports.problems(files, paths, [], self.ZH)
+        assert any("not one of its" in x for x in bad)
 
     def test_every_card_needs_a_chinese_line(self):
         paths, files = repo()
@@ -281,7 +290,7 @@ class TestConverter:
         assert mdhtml.convert(rel, tmp_path)[0] == "fresh"
         (tmp_path / rel).write_text(self.MD + "\nMore.\n")
         assert mdhtml.convert(rel, tmp_path)[0] == "written"
-        out = tmp_path / mdhtml.target(rel)
+        out = tmp_path / mdhtml.target(rel, tmp_path)
         out.write_text("<html>somebody's own page</html>")
         assert mdhtml.convert(rel, tmp_path)[0] == "kept"
         assert out.read_text() == "<html>somebody's own page</html>"
@@ -316,6 +325,24 @@ class TestConverter:
         own.write_text("<html><body>\\(\\beta_i\\)</body></html>")
         assert not mdhtml.is_copy_of_sibling(own) and book_chart.check([str(own)]) == 1
 
+    def test_a_cards_page_gets_a_standard_name_and_is_found_again(self, tmp_path):
+        rel = self.tree(tmp_path)
+        folder = rel.rsplit("/", 1)[0]
+        (tmp_path / folder / "study.yaml").write_text(study("IDEA-001"))
+        zh = tmp_path / "alpha_research/research/cards_zh.yaml"
+        zh.parent.mkdir(parents=True)
+        zh.write_text("IDEA-001:\n  zh: '股债相关性的正负号，既是头寸'\n")
+        name = f"{folder}/2026-12-10_IDEA-001_股债相关性的正负号_数据探索.html"
+        assert mdhtml.target(rel, tmp_path) == name
+        assert mdhtml.convert(rel, tmp_path)[0] == "written"
+        out = tmp_path / name
+        assert mdhtml.source_of(out.read_text()) == "eda.md"
+        assert mdhtml.is_copy_of_sibling(out)
+        assert mdhtml.convert(rel, tmp_path)[0] == "fresh"
+        renamed = out.with_name("2026-12-10_IDEA-001_另一个名字_数据探索.html")
+        out.rename(renamed)  # a page renamed by hand is still the page of this Markdown
+        assert mdhtml.target(rel, tmp_path) == renamed.relative_to(tmp_path).as_posix()
+
     def test_a_stale_page_is_found_by_the_plan(self, tmp_path):
         import subprocess
 
@@ -340,41 +367,93 @@ class TestConverter:
         ]
 
 
+class TestRenamedPages:
+    def test_an_old_page_that_was_only_renamed_is_not_checked_until_it_changes(
+        self, tmp_path
+    ):
+        import hashlib
+
+        from knowledge.shared import book_chart
+
+        page_file = tmp_path / "old.html"
+        page_file.write_text("<html>old page</html>")
+        table = tmp_path / "alpha_research/research/report_names.yaml"
+        table.parent.mkdir(parents=True)
+        digest = hashlib.sha256(page_file.read_bytes()).hexdigest()
+        table.write_text(f"unchanged:\n  old.html: {digest}\n")
+        assert book_chart.renamed_unchanged(page_file, tmp_path)
+        page_file.write_text("<html>rebuilt</html>")
+        assert not book_chart.renamed_unchanged(page_file, tmp_path)
+
+    def test_the_map_of_the_repository_holds(self):
+        root = Path(__file__).resolve().parents[2]
+        text = (root / reports.RENAMES).read_text(encoding="utf-8")
+        moved = reports.renames(text)
+        assert len(moved) >= 65
+        for old, new in moved.items():
+            assert not (root / old).exists() and (root / new).is_file(), (old, new)
+            assert reports.NAME.match(Path(new).name), new
+            assert old.rsplit("/", 1)[0] == new.rsplit("/", 1)[0], (old, new)
+
+
 class TestPage:
-    def row(self):
-        return pipeline.Row("IDEA-001", "alpha-one", "甲", "unvalidated")
+    def row(self, **kw):
+        return pipeline.Row("IDEA-001", "alpha-one", "甲", "unvalidated", **kw)
 
-    def links(self, pk):
-        return page.Links("", frozenset(), (), {"IDEA-001": pk} if pk else {})
+    def links(self, got):
+        return page.Links("", frozenset(), (), {"IDEA-001": got} if got else {})
 
-    def test_the_card_tile_and_the_thread_show_one_report_and_never_markdown(self):
-        p = reports.Page(f"{S1}/eda.html", "repo", 0, S1, "2026-12-10")
-        links = self.links(reports.Pick(p))
-        assert links.report(self.row()).endswith(
-            "eda.html"
-        ) and "/repo/" in links.report(self.row())
-        block = page._report_block(self.row(), links)
-        assert "打开这张卡的报告" in block and ".md" not in block and "中文" not in block
-
-    def test_the_switch_shows_only_when_both_versions_exist(self):
-        zh = reports.Page(f"{S1}/r.zh.html", "repo", 0, S1, "2026-12-10")
-        en = reports.Page(f"{S1}/r.en.html", "repo", 0, S1, "2026-12-10")
-        block = page._report_block(
-            self.row(), self.links(reports.Pick(zh, {"zh": zh, "en": en}))
+    def one(self, kind="数据探索", lang=""):
+        return reports.Page(
+            f"{S1}/{named(kind=kind, lang=lang)}", "repo", 0, S1, "2026-12-10"
         )
-        assert "中文" in block and "English" in block and "r.zh.html" in block
 
-    def test_a_card_without_a_page_says_so(self):
-        assert "还没有报告" in page._report_block(self.row(), self.links(None))
-        assert self.links(None).report(self.row()) == ""
+    def test_the_two_entries_have_their_own_names_and_never_markdown(self):
+        got = reports.Reports(reports.Pick(self.one()), reports.Pick(self.one("回测")))
+        links = self.links(got)
+        assert "/repo/" in links.report(self.row(), BT)
+        block = page._report_block(self.row(), links)
+        assert ">探索分析报告</a>" in block and ">回测报告</a>" in block
+        assert "打开这张卡的报告" not in block and ".md" not in block and "中文" not in block
+        tile = page._tile_reports(self.row(), links)
+        assert ">探索分析报告</a>" in tile and ">回测报告</a>" in tile
+
+    def test_a_card_stopped_at_exploration_says_so_with_its_verdict(self):
+        links = self.links(reports.Reports(reports.Pick(self.one())))
+        row = self.row(bucket="done", verdict="关闭：没有边际")
+        block = page._report_block(row, links)
+        assert "没有回测：停在探索分析" in block and "关闭：没有边际" in block
+        assert "没有回测：停在探索分析" in page._tile_reports(row, links)
+        assert "还没有回测" in page._report_block(self.row(bucket="active"), links)
+
+    def test_a_tested_card_without_exploration_says_so(self):
+        links = self.links(reports.Reports(None, reports.Pick(self.one("筛选"))))
+        row = self.row(trials=[pipeline.Trial("s", "FAIL", "2026-12-01", 1)])
+        assert "没有单独的探索分析" in page._report_block(row, links)
+
+    def test_the_switch_shows_only_when_both_languages_exist(self):
+        zh, en = self.one(lang="zh"), self.one(lang="en")
+        got = reports.Reports(reports.Pick(zh, {"zh": zh, "en": en}))
+        block = page._report_block(self.row(), self.links(got))
+        assert "中文" in block and "English" in block
+
+    def test_related_pages_are_listed_by_name(self):
+        got = reports.Reports(related=[self.one("事件研究")])
+        assert "短名 · 事件研究" in page._report_block(self.row(), self.links(got))
+
+    def test_a_card_without_a_page_says_so_and_its_tile_stays_clean(self):
+        links = self.links(None)
+        block = page._report_block(self.row(), links)
+        assert "还没有探索分析" in block and "还没有回测" in block
+        assert (
+            links.report(self.row(), EXP) == ""
+            and page._tile_reports(self.row(), links) == ""
+        )
 
     def test_a_copy_in_the_reports_folder_is_served_from_there(self):
-        p = reports.Page("2026-12-11_报告（IDEA-001）.html", "reports", 3, "", "2026-12-11")
-        assert (
-            self.links(reports.Pick(p))
-            .report(self.row())
-            .startswith("/reports/2026-12-11_")
-        )
+        p = reports.Page(named(), "reports", 3, "", "2026-12-11")
+        links = self.links(reports.Reports(reports.Pick(p)))
+        assert links.report(self.row(), EXP).startswith("/reports/2026-12-10_")
 
 
 class TestBrowserBuild:

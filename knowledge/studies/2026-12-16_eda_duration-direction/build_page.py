@@ -1,4 +1,4 @@
-"""IDEA-101 page in Chinese (G156): duration_direction.html from the saved results (no new statistic).
+"""IDEA-101 page in Chinese (G156): 2026-12-16_IDEA-101_久期方向可多可空_数据探索.html from the saved results (no new statistic).
 
 Run: ``PYTHONPATH=. python knowledge/studies/2026-12-16_eda_duration-direction/build_page.py``.
 Reads results/rest.json, results/book.json, results/book_daily.csv.gz and eda_results.json.
@@ -283,8 +283,13 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 </head><body>{body}
 </body></html>
 """
-    (HERE / "duration_direction.html").write_text(page)
-    print("wrote", HERE / "duration_direction.html", len(page) // 1024, "KB")
+    (HERE / "2026-12-16_IDEA-101_久期方向可多可空_数据探索.html").write_text(page)
+    print(
+        "wrote",
+        HERE / "2026-12-16_IDEA-101_久期方向可多可空_数据探索.html",
+        len(page) // 1024,
+        "KB",
+    )
 
 
 if __name__ == "__main__":
