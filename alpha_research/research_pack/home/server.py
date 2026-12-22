@@ -227,7 +227,7 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
                 0
             ] = (
                 readclone.sync()
-            )  # the reading clone JupyterLab serves follows main when it is clean (G232)
+            )  # the reading clone JupyterLab serves follows main (G232, G254)
             try:
                 rebuilder.tick(
                     app.home.src.sha()
