@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [Exploration (G251): how implied and realized volatility of the S&P 500 move together](2026-12-22_eda_spx-vol-dynamics/) | 2026-12-22 | active | 2025-09-30 | — | — |
 | [EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve](2026-12-21_eda_credit-cycle/) | 2026-12-21 | complete | 2025-09-30 | [credit_cycle.html](2026-12-21_eda_credit-cycle/credit_cycle.html) | [IDEA-111](../reports/IDEAS.md#idea-111) |
 | [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | complete | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
 | [EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve](2026-12-21_eda_insider-market-tilt/) | 2026-12-21 | complete | 2025-09-30 | [2026-12-22_IDEA-112_全市场内部人买入_数据探索.html](2026-12-21_eda_insider-market-tilt/2026-12-22_IDEA-112_全市场内部人买入_数据探索.html) | [IDEA-112](../reports/IDEAS.md#idea-112) |
@@ -89,6 +90,24 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## Exploration (G251): how implied and realized volatility of the S&P 500 move together
+
+`2026-12-22_eda_spx-vol-dynamics` · active · data to 2025-09-30
+
+- **Question**: What are the dynamics of SPX option implied volatility and realized volatility: the gap between them, which moves first, the term structure, the skew, and when the seller of insurance loses?
+- **Verdict**: —
+- **Next step**: the research lead reads the page (on the owner's Mac only: ~/PA Investment/研究报告/2026-12-22_标普500_隐含与已实现波动_数据探索.html); hypothesis H1 waits for a card
+
+| Input | From | Check |
+|---|---|---|
+| E-mini S&P option implied volatility by constant maturity (implied columns only) | lake `features/options/iv_cm/cme_es/1d` | unverified — derived from databento/options_chain/cme_es/1d (signed off); the feature table has a sanity check (WP-1.2) and no sign-off of its own; its rv_21 column has the G111 error (IV-KI-1) and is not used |
+| E-mini S&P futures, held contract, ratio-adjusted: realized volatility | lake `databento/futures_chain/cme/1d` | signed-off |
+| SPY daily total return, for the long view | lake `yfinance/bars/etf_us/1d` | signed-off |
+| VIX close, for the long view | lake `fred/macro/global/native` | signed-off |
+| Baa minus 10-year and the 10-year Treasury yield, for the business-cycle panel | lake `fred/macro/global/native` | signed-off |
+| Consumer price index, for the inflation split | lake `fred/macro/global/native` | signed-off |
+| Treasury option implied and ZB realized volatility, the saved daily file of IDEA-080 | lake `databento/options_chain/cme_ozb/1d` | signed-off — read through knowledge/studies/2026-12-08_eda_treasury_vrp/data/daily_vol.csv (git-ignored); signed off WARN 2026-12-08 |
 
 ## EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve
 
