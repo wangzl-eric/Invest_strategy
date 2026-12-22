@@ -149,6 +149,6 @@ signal ledger has no row for IDEA-096).
 Recommendation: narrow
 Reason: The book's idea is expressible as six premia and three rules, and on the recorded book the premia with the trend cut at its own sleeve sizes rebuild 90% of its daily variance; the pre-registered test failed because the plan put volatility timing in both books and wrote the stress switch as acting on all credit, and the candidate's limits after the score are constraints that the rebuild must carry. The next step is the same test, training years only, with the modules in the orthogonal form of section 7 and the limits as constraints, before G140's allocator is designed.
 Concluded: 2026-12-16
-Lead decision: pending
+Lead decision: narrow (lead, 2026-12-22), as recommended; overtaken by the modular-book EDA (`../2026-12-16_eda_modular-book/eda.md`), which carries the card's decision.
 
 2026-12-16 (lead): the EDA gate for IDEA-096 is not waived; it moves to the next step, whose R0 + ladder plan, written before any data, carries the economic chain (who, pressure, trace, returns) and the card's five failure conditions.
