@@ -42,6 +42,7 @@ inputs:                       # at least one; exactly one of dataset / source ea
     note: optional caveat
 report: report/index.html     # path in this folder, a URL, or null
 ideas: [IDEA-001]             # IDEAS cards; each must link to ../studies/<id>/ and vice versa
+# reviews: [IDEA-002]           # cards looked at again without editing them: their home pages list this study's page
 verdict: ""                   # required once status is complete
 next_step: ""                 # required unless archived; write "none" if there is none
 # reservation_exception: EXC-001  # only with an exception the research lead listed in RESERVATIONS.yaml

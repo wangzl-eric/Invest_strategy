@@ -1,0 +1,26 @@
+id: 2026-12-22_near-miss-review
+date: 2026-12-22
+title: "G233: the cards that nearly passed, looked at again"
+question: "If IDEA-086 and the other borderline fails came in today, would today's method judge them differently, and why?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: "saved results of eleven recorded runs under data/signal_runs/ (daily ETF bars through their own research clocks)"
+    dataset: yfinance/bars/etf_us/1d
+    series: all
+    read_from: 1993-01-29
+    frequency: daily
+    check: signed-off
+    note: "the recorded runs are read, nothing is rerun; some screens were recorded while a series awaited sign-off (printed on their cards)"
+  - name: "3-month bill rate DTB3 (cash in the matched alternative)"
+    dataset: fred/macro/global/native
+    series: [DTB3]
+    read_from: 2000-01-01
+    frequency: daily
+    check: signed-off
+    note: "publication-lag shifted"
+report: README.md
+ideas: []
+reviews: [IDEA-086, IDEA-037, IDEA-016, IDEA-074, IDEA-006, IDEA-001, IDEA-052, IDEA-056, IDEA-054, IDEA-075, IDEA-066, IDEA-061, IDEA-065]
+verdict: "Descriptive, no verdict changes: IDEA-086's lead over a volatility-matched 60/40 is 2007-10 to 2009-03 alone; only an FOMC-only IDEA-075 spec is worth a new trial."
+next_step: "the research lead decides on card statuses and on an FOMC-only spec for IDEA-075"

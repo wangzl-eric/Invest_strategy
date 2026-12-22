@@ -105,7 +105,8 @@ Rules:
 
 **Names (DX177).** `日期_IDEA-编号_短名_类型.html`: the day the page was made, the card, a short name, and one of
 `数据探索`, `回测`, `筛选`, `事件研究`, `复核` (`.zh` / `.en` may precede `.html`). 事件研究 and 复核 pages, and every other
-page of a card, are listed on the card under 相关页面. Method pages keep their own names. Pages renamed by G246 are
+page of a card, are listed on the card under 相关页面. A page that looks again at several cards sits in a study
+folder whose `study.yaml` lists them in `reviews:`; each of those cards then lists it, with no card edit (G233). Method pages keep their own names. Pages renamed by G246 are
 listed in `alpha_research/research/report_names.yaml` (old path: new path); the running server answers an old report
 address with the new page. The frozen strategy tracker and earlier tracker entries keep the old names.
 

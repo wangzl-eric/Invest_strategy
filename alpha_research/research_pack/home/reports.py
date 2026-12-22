@@ -13,7 +13,8 @@ Where a card's pages are looked for, best place first (the *tier*):
 
 0. a study folder whose ``study.yaml`` names the card in ``card:`` (its own EDA), or a spec folder of the card
    (``signals/<id>``, ``conditions/<id>``) or its pool folder (its own test);
-1. a study folder whose ``study.yaml`` lists the card in ``ideas:``;
+1. a study folder whose ``study.yaml`` lists the card in ``ideas:`` or ``reviews:`` (a second look at a card that
+   does not edit it, G233);
 2. a committed page whose file name carries the card id;
 3. a copy in the owner's reports folder whose name carries the card id (only when nothing above exists: the committed
    page is the same page, and the one that lasts).
@@ -241,7 +242,7 @@ def own_folders(
         meta, folder = _yaml(files[path]), path.rsplit("/", 1)[0]
         if str(meta.get("card") or "") == card:
             mine.append(folder)
-        elif card in [str(i) for i in meta.get("ideas") or []]:
+        elif card in [str(i) for k in ("ideas", "reviews") for i in meta.get(k) or []]:
             listed.append(folder)
     specs = []
     for path in sorted(files):

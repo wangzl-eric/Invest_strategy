@@ -11,6 +11,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Exploration (G248): when is a sell-off over?](2026-12-22_exploration_selloff-end/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_selloff-end/README.md) | — |
 | [Exploration (G249): which premia are thinning?](2026-12-22_exploration_thinning-premia/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_thinning-premia/README.md) | — |
 | [Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)](2026-12-22_exploration_treasuries/) | 2026-12-22 | active | 2025-09-30 | [2026-12-22_美债_数据探索.html](2026-12-22_exploration_treasuries/2026-12-22_美债_数据探索.html) | — |
+| [G233: the cards that nearly passed, looked at again](2026-12-22_near-miss-review/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_near-miss-review/README.md) | — |
 | [EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve](2026-12-21_eda_credit-cycle/) | 2026-12-21 | complete | 2025-09-30 | [credit_cycle.html](2026-12-21_eda_credit-cycle/credit_cycle.html) | [IDEA-111](../reports/IDEAS.md#idea-111) |
 | [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | complete | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
 | [EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve](2026-12-21_eda_insider-market-tilt/) | 2026-12-21 | complete | 2025-09-30 | [2026-12-22_IDEA-112_全市场内部人买入_数据探索.html](2026-12-21_eda_insider-market-tilt/2026-12-22_IDEA-112_全市场内部人买入_数据探索.html) | [IDEA-112](../reports/IDEAS.md#idea-112) |
@@ -166,6 +167,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | CFTC financial futures positions (asset managers, leveraged funds) in the Treasury contracts | lake `official/positions/cftc_cot/native` | signed-off |
 | Treasury auctions: size, bid-to-cover, bidder split | lake `official/auctions/us_treasury/native` | signed-off |
 | Fed SOMA holdings of Treasuries | lake `official/holdings/soma_treasury/native` | signed-off |
+
+## G233: the cards that nearly passed, looked at again
+
+`2026-12-22_near-miss-review` · complete · data to 2025-09-30
+
+- **Question**: If IDEA-086 and the other borderline fails came in today, would today's method judge them differently, and why?
+- **Verdict**: Descriptive, no verdict changes: IDEA-086's lead over a volatility-matched 60/40 is 2007-10 to 2009-03 alone; only an FOMC-only IDEA-075 spec is worth a new trial.
+- **Next step**: the research lead decides on card statuses and on an FOMC-only spec for IDEA-075
+
+| Input | From | Check |
+|---|---|---|
+| saved results of eleven recorded runs under data/signal_runs/ (daily ETF bars through their own research clocks) | lake `yfinance/bars/etf_us/1d` | signed-off — the recorded runs are read, nothing is rerun; some screens were recorded while a series awaited sign-off (printed on their cards) |
+| 3-month bill rate DTB3 (cash in the matched alternative) | lake `fred/macro/global/native` | signed-off — publication-lag shifted |
 
 ## EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve
 

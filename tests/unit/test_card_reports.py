@@ -459,6 +459,14 @@ class TestPage:
         assert links.report(self.row(), EXP).startswith("/reports/2026-12-10_")
 
 
+class TestReviews:
+    def test_a_study_that_reviews_a_card_counts_as_listing_it(self):
+        files = {f"{S2}/study.yaml": study(kind="study") + "reviews: [IDEA-001]\n"}
+        _, _, listed = reports.own_folders("IDEA-001", files)
+        assert listed == [S2]
+        assert reports.own_folders("IDEA-002", files)[2] == []
+
+
 class TestBrowserBuild:
     def test_browser_only_writes_no_markdown_index(self, monkeypatch, tmp_path):
         monkeypatch.setattr(index, "collect", lambda: [])
