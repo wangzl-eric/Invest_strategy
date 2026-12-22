@@ -343,6 +343,11 @@ conclusion date, then by the commit that added their `eda.md`, never by folder n
 as a trial (a study-folder holdout: `a trial: FAIL` on the card's `*holdout:*` line) is shown with the card and counted in
 the weekly trial tables with a note; it does not close the card by itself.
 
+**A closed card that is reopened** gets a dated line on the card, `*reopened:* 2026-12-22 (research lead, G244): why`. From
+then on the page shows 「重新打开，还没检验」 with that reason (or its spec, once one is written) and no longer the old close,
+until something newer closes the card: an EDA's conclusion, the lead's dated `closed`, or a failed run. On the same day the
+close stands. Change the card's entry in `card_reasons_zh.yaml` with it.
+
 **The pass-chance line is abolished (DX165, 2026-12-21).** A reason that quotes a pass or detection chance and its line is
 marked as history ("曾因事前通过率被停，该规则已于 2026-12-21 取消"), and the card's current state is the one its other
 records give. A parenthesis that only carries the number is dropped. The text cannot tell a card stopped by the chance
