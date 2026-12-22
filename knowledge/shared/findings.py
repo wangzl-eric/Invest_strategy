@@ -9,6 +9,7 @@ review), never computed again::
 
     study: 2026-12-01_eda_idea064_52w_high
     card: IDEA-064        # or `market` for an exploration of a market with no card behind it (G252)
+    page: 2026-12-22_标普500_…_数据探索.html   # only when the page is kept off main (exchange numbers): its file name
     findings:
       - zh: "一句话，带一个数。"
         where: "§8 Conclusion"
@@ -42,6 +43,8 @@ REQUIRED_FROM = "2026-12-23"
 MIN_FINDINGS, MAX_FINDINGS = 2, 5
 #: ``card:`` of a market exploration that has no IDEAS card behind it (G252, US Treasuries); no card page to link to.
 MARKET_CARD = "market"
+#: ``page:`` of a study whose page holds exchange numbers and stays in the owner's reports folder (G259).
+LOCAL_PAGE = re.compile(r"^20\d\d-\d\d-\d\d_[^/]+_数据探索\.html$")
 
 PRODUCT: Dict[str, str] = {
     "equity": "股票",
@@ -147,6 +150,12 @@ def problems_in(data: object, study: str) -> List[str]:
     if not re.fullmatch(MARKET_CARD + r"|IDEA-\d{3}", str(data.get("card", ""))):
         out.append(
             f"{study}: card must look like IDEA-064, or be `{MARKET_CARD}` for an exploration of a market with no card"
+        )
+    page = data.get("page")
+    if page is not None and not LOCAL_PAGE.match(str(page)):
+        out.append(
+            f"{study}: page is the file name of the exploration page kept in the owner's reports folder "
+            f"(日期_短名_数据探索.html), not {page!r}"
         )
     items = data.get("findings")
     if not isinstance(items, list) or not (MIN_FINDINGS <= len(items) <= MAX_FINDINGS):

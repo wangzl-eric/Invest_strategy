@@ -1916,7 +1916,8 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
         + f'<span class="gcnt" id="rh-gcnt">{len(rows)} 张卡</span></div>'
     )
     return (
-        '<input type="checkbox" class="sbx" id="rh-sbx" checked>'
+        findings_view.market_line(v, links)
+        + '<input type="checkbox" class="sbx" id="rh-sbx" checked>'
         + tools
         + '<div class="gal" data-drawn>'
         + "".join(_scard(r, cov.get(r.id), links, owners, facts, lo, hi) for r in rows)
