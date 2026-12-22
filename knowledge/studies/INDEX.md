@@ -49,7 +49,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: the whole base book steps out when everyone needs dollars at once](2026-12-13_eda_liquidity_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_liquidity_gate/eda.md) | [IDEA-093](../reports/IDEAS.md#idea-093), [IDEA-094](../reports/IDEAS.md#idea-094) |
 | [EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)](2026-12-13_eda_stress_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_stress_gate/eda.md) | [IDEA-089](../reports/IDEAS.md#idea-089) |
 | [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_stress_vol_sizing/eda.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
-| [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_won_back_falls/eda_plan.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
+| [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_won_back_falls/eda.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
 | [Futures returns were dated on the publication day, Friday's on Sunday](2026-12-13_futures_session_dates/) | 2026-12-13 | complete | 2025-09-30 | [README.md](2026-12-13_futures_session_dates/README.md) | — |
 | [Bench for base book plus an action when the alarm rings (training period only)](2026-12-13_train_bench/) | 2026-12-13 | complete | 2021-12-31 | [bench.html](2026-12-13_train_bench/bench.html) | — |
 | [Base-book components on and off (trend gate, target volatility, drawdown tiers, stress gate)](2026-12-12_base_book_components/) | 2026-12-12 | complete | 2025-09-30 | [report.md](2026-12-12_base_book_components/report.md) | — |
@@ -712,16 +712,16 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: a fall that is half won back stays out of the risk window (base book)
 
-`2026-12-13_eda_won_back_falls` · active · data to 2025-09-30
+`2026-12-13_eda_won_back_falls` · complete · data to 2025-09-30
 
 - **Question**: After a month in which the book fell and won back at least half, does its one-year risk window overstate the risk of the next quarter and year, so that the book stays too small (IDEA-091)?
-- **Verdict**: —
-- **Next step**: plan committed, nothing run; the lead assigns the EDA as its own goal. It can end in close or conditioner; a spec needs a measured pass probability of at least 0.10
+- **Verdict**: recommend close (researcher, 2026-12-22; lead decision pending): leaving a won-back month out of the one-year window forecasts risk better in 39% of cases (line: more than half), and the extra size is worth 2.2 bp of the book a year (line: 5)
+- **Next step**: the lead recomputes and decides; no spec and no trial (eda.md sections 8 and 9)
 
 | Input | From | Check |
 |---|---|---|
 | yfinance ETF daily bars (the 18 core ETFs of the draft base book, SGOV, BIL; total-return index, dollar volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
-| FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies) | lake `fred/macro/global/native` | signed-off |
+| FRED DTB3, VIXCLS, VXVCLS, DGS10, CPIAUCSL (PIT; cash, regime proxies, inflation direction) | lake `fred/macro/global/native` | signed-off |
 
 ## Futures returns were dated on the publication day, Friday's on Sunday
 

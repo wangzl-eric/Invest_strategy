@@ -93,6 +93,7 @@ NORMAL = TARGET / np.sqrt(12.0)  # a normal month of the book
 COV, MIN_OBS, VOL_WINDOW, YEAR = 252, 126, 63, 252
 SHORT, LONG = 63, 252
 HALF_LIFE = 63
+TRAIN_END = pd.Timestamp("2021-12-31")  # the failure review's guard (DX52)
 DISCOVERY = [pd.Period(m, "M") for m in ("2008-09", "2008-10", "2020-03")]
 STATES = [
     "equity_bear",
@@ -701,14 +702,29 @@ def alternatives(d) -> pd.DataFrame:
     rows = {}
 
     def add(name, won_ids, other_ids, column="without", table=base):
-        a = shares(table.loc[table.index.intersection(won_ids)], column)
-        b = shares(table.loc[table.index.intersection(other_ids)], column)
-        rows[name] = {
-            "涨回组月份": len(won_ids),
-            "涨回组更准的比例": a["share"],
-            "其他大跌组月份": len(other_ids),
-            "其他大跌组更准的比例": b["share"],
-        }
+        row = {}
+        for label, until in (("", None), ("（只到 2021-12）", TRAIN_END)):
+            t2 = table
+            if (
+                until is not None
+            ):  # nothing after the training period is read, the forecast windows included
+                t2 = table.copy()
+                for h, n in (("short", SHORT), ("long", LONG)):
+                    pos = d.days.searchsorted(t2.index)
+                    late = pos + n >= d.days.searchsorted(until, side="right")
+                    t2.loc[late, f"{h}_real"] = np.nan
+                t2 = t2[t2.index <= until]
+            a = shares(t2.loc[t2.index.intersection(won_ids)], column)
+            b = shares(t2.loc[t2.index.intersection(other_ids)], column)
+            row.update(
+                {
+                    "涨回组月份" + label: int(a["short"]["n"]),
+                    "涨回组更准的比例" + label: a["share"],
+                    "其他大跌组月份" + label: int(b["short"]["n"]),
+                    "其他大跌组更准的比例" + label: b["share"],
+                }
+            )
+        rows[name] = row
 
     falls = m[m["falls"]]
     for name, cut in (
