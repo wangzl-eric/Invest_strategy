@@ -38,8 +38,36 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/topic/IDEA-105` | one card's thread: its exploration and backtest pages, then every record about it, newest first |
 | `/topic/IDEA-105/family` | the threads of all cards it grew from, or that grew from it, merged |
 | `/research_browser/index.html` | the research browser, at its old address |
-| `/repo/<path>` | a committed report page, read from `origin/main` |
-| `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`) |
+| `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below) |
+| `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`), sub-folders too, with the band |
+
+## The band on a saved page (G272, DX183)
+
+*2026-12-23.* Every saved page the home server sends gets one band and one style on the way out: the pages of the reports
+folder (`/reports/…`, sub-folders too), committed report pages and rendered notebooks (`/repo/…`). The file on disk is
+never changed, and `?raw=1` sends it as it is. Rendered Markdown, tables, plain text and other files are not touched.
+
+The band shows:
+
+- what kind of page it is, in words, colour and sign: 数据探索, 回测, 筛选, 事件研究, 复核, 数据核验 or 参考资料
+  (`home/reports.py`, `KINDS`; colours and signs in `knowledge/shared/page_look.py`), else a grey 「没写种类」;
+- one line on what that kind is and is not;
+- the way back to 研究主页, and to the card when the file or a folder above it names one;
+- a door to the card's other page (exploration and backtest), when there is one;
+- on a notebook page, that it only shows, with the link to run it in JupyterLab.
+
+The kind of a page comes from the suffix of its name (`…_回测.html`, DX177), then from `eda.ipynb`, then from a fragment
+of its path in `alpha_research/research/page_kinds.yaml` (read from `origin/main`; the copy beside the code until main
+has one). The saved copy of the home page (`研究主页.html`) sends the reader to the live one.
+
+The style sets one font, one scale of headings and one text and link colour. On a phone (up to 760 px) it adds 6 px on
+the left for the coloured edge, lets long words break, and gives a table, code block or formula wider than the screen a
+scroll of its own, so a page is not wider than the phone. It is in the page before the charts draw: `book_chart` takes
+its phone form from `window.innerWidth` at that moment.
+
+The band changes no number, verdict or word of a page, and no box 主管的读法. What it sets in the head is the title
+(`<kind> <card>`), the favicon and, where a page had none, the phone viewport. A page that carries a band of its own, or
+is not UTF-8, goes out as it is. If adding the band fails, the page goes out as it is and the server log says why.
 
 ## Layout (G213)
 
@@ -217,7 +245,7 @@ the computed one, `eda_walkthrough.ipynb` (G271).
 - **On the card's page:** the folder's committed files, each with its size and one line, every one opens from
   `origin/main`: Markdown rendered, `.py` / `.txt` plain text, a notebook rendered read-only (nbconvert), a table
   (`.csv`, `.csv.gz`, `.jsonl`) as its first 200 rows with `?raw=1` for the whole file.
-- **One click into JupyterLab, logged in (G256):** 「在 JupyterLab 里打开笔记本」 on a card's page, and the bar on top of a
+- **One click into JupyterLab, logged in (G256):** 「在 JupyterLab 里打开笔记本」 on a card's page, and the line in the band of a
   read-only notebook page, go to `/lab?open=<path>` on the home server (`home/lab.py`). It reads the record that the
   running JupyterLab writes about itself (`jpserver-*.json` in Jupyter's runtime folder, readable by the owner's account
   only), checks that this JupyterLab serves the reading clone and answers, and sends the browser to the file with the key
@@ -405,6 +433,7 @@ the committed page.
 |---|---|
 | a card is added | add its Chinese line to `alpha_research/research/cards_zh.yaml` with `of:` set by `home stamp IDEA-NNN` (without one the page shows the slug) |
 | a card's statement (its slug) changes | translate it again in `cards_zh.yaml`, then `home stamp IDEA-NNN`; until then the page shows the slug and `home check` fails |
+| a saved page's name does not end in a kind (`_回测.html`) | add a fragment of its path to `alpha_research/research/page_kinds.yaml`, else its band is grey 「没写种类」 |
 | a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (`home check --reports` refuses the commit without it) |
 | a line of `METHODOLOGY.md` changes | translate it in `methodology_zh.yaml`, then `python -m alpha_research.research_pack home stamp <ID>` |
 

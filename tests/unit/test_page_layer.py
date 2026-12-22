@@ -1,0 +1,306 @@
+"""The band and one style the home server puts over a saved page (G272). Every page here is made up."""
+
+import json
+import re
+import subprocess
+import time
+
+import pytest
+
+from alpha_research.research_pack.home import layer, reports, server, state
+from knowledge.shared import page_look
+
+STUDY = "knowledge/studies/2026-12-16_eda_x"
+EXPLORE = f"{STUDY}/2026-12-16_IDEA-301_测试货币_数据探索.html"
+BACKTEST = f"{STUDY}/2026-12-17_IDEA-301_测试货币_回测.html"
+BOOK = f"{STUDY}/eda.ipynb"
+
+
+def made(body="<p>正文 1.23，不通过。</p>", head="", title="原来的标题", view=True):
+    """A made-up page of the usual shape."""
+    meta = '<meta name="viewport" content="width=device-width">' if view else ""
+    return (
+        f'<!doctype html>\n<html lang="zh"><head><meta charset="utf-8">{meta}<title>{title}</title>{head}</head>\n'
+        f"<body>\n{body}\n</body></html>\n"
+    )
+
+
+def git(repo, *args):
+    who = [
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+    ]
+    subprocess.run(["git", *who, *args], cwd=repo, check=True, capture_output=True)
+
+
+@pytest.fixture
+def app(tmp_path):
+    """The server over a small repository and a reports folder, both made up."""
+    repo, folder, data = tmp_path / "repo", tmp_path / "reports", tmp_path / "data"
+    (folder / "2026-12-23_IDEA-301_测试货币_最差三段").mkdir(parents=True)
+    data.mkdir()
+    files = {
+        reports.PAGE_KINDS: "explore:\n  - 一页老名字\nevent:\n  - 最差三段/\nhome:\n  - 研究主页\n",
+        EXPLORE: made("<h1>探索</h1>"),
+        BACKTEST: made("<h1>回测</h1>"),
+        BOOK: json.dumps(
+            {"cells": [], "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+        ),
+    }
+    for rel, text in files.items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(text, encoding="utf-8")
+    git(repo, "init", "-q", "-b", "main")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "--no-verify", "-m", "pages")
+    for name, text in {
+        "一页老名字.html": made(),
+        "没有种类的一页.html": made(),
+        "研究主页.html": made("旧主页"),
+        "2026-12-23_IDEA-301_测试货币_最差三段/one.html": made(),
+        "plain.txt": "text",
+    }.items():
+        (folder / name).write_text(text, encoding="utf-8")
+    home = state.Home(repo, tmp_path / "none.db", ref="main", reports_dir=folder)
+    return server.App(home, data, folder)
+
+
+def get(app, path):
+    status, kind, body = app.get(path)
+    assert status == 200, (status, path)
+    return kind, body.decode("utf-8")
+
+
+def quoted(rel):
+    from urllib.parse import quote
+
+    return quote(rel)
+
+
+# ------------------------------------------------------------------ the kinds
+def test_the_looks_are_the_kinds():
+    assert set(page_look.LOOKS) == set(reports.KINDS) | {reports.UNKNOWN.key}
+
+
+@pytest.mark.parametrize(
+    "name, key",
+    [
+        ("2026-12-01_IDEA-301_甲_数据探索.html", "explore"),
+        ("2026-12-01_IDEA-301_甲_回测.en.html", "backtest"),
+        ("2026-12-01_IDEA-301_甲_筛选.html", "screen"),
+        ("2026-12-01_IDEA-301_甲_事件研究.html", "event"),
+        ("2026-12-01_IDEA-301_甲_复核.html", "review"),
+        ("2026-12-01_甲_数据核验.html", "data"),
+        ("2026-12-01_甲_参考资料.html", "note"),
+        (
+            "sub/2026-12-01_甲_数据核验.zh.html",
+            "data",
+        ),  # the word wins over the list below
+        ("研究主页.html", "home"),
+        ("2026-12-01_老名字.html", "explore"),
+        ("eda.ipynb", "explore"),
+        ("2026-12-01_没有词.html", "unknown"),
+    ],
+)
+def test_a_page_takes_its_kind_from_its_name_or_the_list(name, key):
+    by_hand = {"explore": ["老名字"], "data": ["IDEA-301"], "home": ["研究主页"]}
+    assert reports.page_kind(name, by_hand) == key
+
+
+def test_the_list_of_kinds_beside_the_code_parses_and_its_keys_are_kinds():
+    text = (state.PACKAGE_ROOT / reports.PAGE_KINDS).read_text(encoding="utf-8")
+    by_hand = reports.kinds_by_hand(text)
+    assert set(by_hand) <= set(reports.KINDS) | {reports.HOME_COPY}
+    parts = [x for v in by_hand.values() for x in v]
+    assert len(parts) == len(set(parts)) and all(parts)
+
+
+def test_the_list_on_main_wins_and_the_copy_beside_the_code_stands_in(app, tmp_path):
+    assert app.home.page_kinds(app.home.src.sha())["event"] == ["最差三段/"]
+    bare = tmp_path / "bare"
+    bare.mkdir()
+    git(bare, "init", "-q", "-b", "main")
+    git(bare, "commit", "-q", "--allow-empty", "--no-verify", "-m", "empty")
+    other = state.Home(bare, tmp_path / "none.db", ref="main")
+    assert "研究页面重做_方案" in other.page_kinds(other.src.sha())["note"]
+    assert "研究页面重做_方案" in other.page_kinds("")["note"]
+
+
+# ------------------------------------------------------------------ the page
+SHAPES = {
+    "usual": made(),
+    "no doctype": made().replace("<!doctype html>\n", ""),
+    "no head or body": "<meta charset='utf-8'><title>t</title><p>正文</p>",
+    "no viewport": made(view=False),
+    "no title": made().replace("<title>原来的标题</title>", ""),
+    "a title only in a drawing": "<p>正文</p><svg><title>图里的</title></svg>",
+    "a title with no end in the head": made().replace("</title>", "")
+    + "<!-- </title> -->",
+}
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_every_shape_of_page_keeps_its_words_and_gets_one_band(shape):
+    text = SHAPES[shape]
+    out = layer.dressed(
+        text.encode(), "2026-12-01_IDEA-301_甲_数据探索.html", "explore"
+    ).decode()
+    assert out.count("<rp-band") == 1 and 'data-kind="explore"' in out
+    assert len(re.findall(r'name="viewport"', out)) == 1
+    assert len(re.findall(r"<title>[^<]*</title>", out.split("<svg>")[0])) == 1
+    assert "<title>数据探索 甲（IDEA-301）</title>" in out
+    body = (
+        text.split("<body>\n")[1].split("</body>")[0]
+        if "<body>" in text
+        else "<p>正文</p>"
+    )
+    assert body in out  # the page's own words, byte for byte
+    if "<svg>" in text:
+        assert "<svg><title>图里的</title></svg>" in out
+
+
+def test_the_only_change_is_what_was_put_in():
+    text = made('<p>正文</p><script>var a="</head><body>";</script>')
+    out = layer.dressed(text.encode(), "x_复核.html", "review").decode()
+    out = re.sub(
+        r'<link rel="icon"[^>]*>|<style>\s*html\.rp\{.*?</style>', "", out, 0, re.S
+    )
+    out = re.sub(
+        r"<script>document.documentElement.classList.add\('rp'\)</script>.*?</script>",
+        "",
+        out,
+        1,
+        re.S,
+    )
+    assert out.replace("复核 原来的标题", "原来的标题") == text
+
+
+def test_a_band_already_there_or_bytes_that_are_not_text_are_left_alone():
+    once = layer.dressed(made().encode(), "a_回测.html", "backtest")
+    assert layer.dressed(once, "a_回测.html", "backtest") == once
+    raw = b"<html>\xff\xfe</html>"
+    assert layer.dressed(raw, "a_回测.html", "backtest") == raw
+
+
+def test_a_band_only_named_in_a_page_does_not_stop_the_band():
+    quoted_band = made(
+        '<script type="text/plain"><rp-band data-kind="x"></rp-band></script><p>正文</p>'
+    )
+    out = layer.dressed(quoted_band.encode(), "a_回测.html", "backtest").decode()
+    assert out.count("<rp-band data-kind=") == 2 and 'data-kind="backtest"' in out
+
+
+def test_a_page_of_no_kind_gets_the_grey_band_and_keeps_its_title(app):
+    _, page = get(app, "/reports/" + quoted("没有种类的一页.html"))
+    assert 'data-kind="unknown"' in page and "没写种类" in page
+    assert "<title>原来的标题</title>" in page
+    assert "#d9d9d9" in page and '<svg class="sign"' not in page
+
+
+def test_a_report_in_a_folder_below_gets_the_band_and_the_way_to_its_card(app):
+    rel = "2026-12-23_IDEA-301_测试货币_最差三段/one.html"
+    _, page = get(app, "/reports/" + quoted(rel))
+    assert 'data-kind="event"' in page
+    assert 'href="/topic/IDEA-301"' in page and 'href="/"' in page
+    assert "2026-12-23 做的" in page
+
+
+def test_a_card_page_has_a_door_to_the_other_page_only(app):
+    _, page = get(app, "/repo/" + quoted(EXPLORE))
+    assert 'data-kind="explore"' in page
+    doors = re.findall(r'<a class="door" href="([^"]*)"', page)
+    assert doors == ["/repo/" + quoted(BACKTEST)]
+    _, page = get(app, "/repo/" + quoted(BACKTEST))
+    doors = re.findall(r'<a class="door" href="([^"]*)"', page)
+    assert doors == ["/repo/" + quoted(EXPLORE)]
+
+
+def test_a_notebook_says_it_only_shows_and_leads_to_the_one_that_runs(app):
+    _, page = get(app, "/repo/" + quoted(BOOK))
+    assert 'data-kind="explore"' in page
+    assert page.count(f'href="/lab?open={BOOK}"') == 1 and "这一页只能看，不能跑" in page
+    _, raw = get(app, "/repo/" + quoted(BOOK) + "?raw=1")
+    assert "<rp-band" not in raw and json.loads(raw)["cells"] == []
+
+
+def test_raw_gives_the_file_as_it_is_and_other_files_are_not_touched(app):
+    on_disk = (app.reports / "一页老名字.html").read_bytes()
+    assert app.get("/reports/" + quoted("一页老名字.html") + "?raw=1")[2] == on_disk
+    assert app.get("/reports/" + quoted("一页老名字.html"))[2] != on_disk
+    assert (app.reports / "一页老名字.html").read_bytes() == on_disk
+    assert app.get("/reports/plain.txt")[2] == b"text"
+    assert (
+        app.get("/repo/" + quoted(EXPLORE) + "?raw=1")[2]
+        == made("<h1>探索</h1>").encode()
+    )
+
+
+def test_the_saved_copy_of_the_home_page_sends_the_reader_to_the_live_one(app):
+    _, page = get(app, "/reports/" + quoted("研究主页.html"))
+    assert 'content="0;url=/"' in page and "旧主页" not in page
+    assert "旧主页" in get(app, "/reports/" + quoted("研究主页.html") + "?raw=1")[1]
+
+
+def test_a_band_that_cannot_be_made_leaves_the_page(app, monkeypatch):
+    def boom(*a, **k):
+        raise KeyError("boom")
+
+    monkeypatch.setattr(layer, "dressed", boom)
+    _, page = get(app, "/reports/" + quoted("一页老名字.html"))
+    assert page == made()
+
+
+def test_the_live_pages_of_the_home_have_no_band(app):
+    for path in ("/", "/embed", "/home/state", "/findings"):
+        assert "<rp-band" not in get(app, path)[1], path
+
+
+# ------------------------------------------------------------------ the look
+def _luminance(colour):
+    rgb = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def contrast(a, b):
+    high, low = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+@pytest.mark.parametrize("key", page_look.LOOKS)
+def test_the_words_the_sign_and_the_edge_can_be_read(key):
+    look = page_look.LOOKS[key]
+    assert contrast(look.words, look.ground) >= 4.5
+    assert contrast(look.sign, look.ground) >= 3 or look.solid
+    edge = look.ground if look.solid else look.sign
+    assert contrast(edge, "#ffffff") >= 3
+
+
+def test_text_and_links_can_be_read_on_white():
+    assert contrast(page_look.INK, "#ffffff") >= 7
+    assert contrast(page_look.LINK, "#ffffff") >= 4.5
+
+
+def test_no_css_variable_is_set_or_read():
+    """Old pages define --ink and --soft of their own: a band that set them turned one of their boxes dark."""
+    css = layer._STYLE + page_look._CSS
+    css += "".join(f".band{{background:{x.ground}}}" for x in page_look.LOOKS.values())
+    assert not re.search(r"(?<![\w-])--[\w-]+\s*:", css)
+    assert "var(" not in css
+
+
+# ------------------------------------------------------------------ speed
+def test_a_large_page_is_dressed_fast():
+    script = "<script>" + "var a='</head><title>';\n" * 200_000 + "</script>"
+    text = made("<p>x</p>" * 20_000, head=script).encode()
+    assert len(text) > 4_000_000
+    start = time.perf_counter()
+    out = layer.dressed(text, "2026-12-01_IDEA-301_甲_回测.html", "backtest")
+    assert (
+        time.perf_counter() - start < 1.0
+    )  # a few ms here; the bound catches a slow loop
+    assert b"<title>\xe5\x9b\x9e\xe6\xb5\x8b" in out

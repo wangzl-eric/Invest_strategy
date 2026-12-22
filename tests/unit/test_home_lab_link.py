@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from alpha_research.research_pack.home import lab, outputs, page, server
+from alpha_research.research_pack.home import lab, layer, outputs, page, server
 
 TOKEN = "aaaabbbbaaaabbbb"  # made up, for these tests only
 BOOK = "knowledge/studies/2026-12-16_eda_x/eda.ipynb"
@@ -205,7 +205,8 @@ def test_over_the_wire(clone, port, capfd):
 def test_the_read_only_page_leads_to_the_one_that_runs():
     nb = {"cells": [], "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
     _, body = outputs.serve(BOOK, json.dumps(nb).encode(), raw=False)
-    text = body.decode()
+    # the server puts the line into the band (G272)
+    text = layer.dressed(body, BOOK, "explore", note=outputs.page_note(BOOK)).decode()
     assert text.count(f'href="/lab?open={BOOK}"') == 1 and "只能看，不能跑" in text
     assert outputs.serve(BOOK, b"{}", raw=True)[1] == b"{}"
 

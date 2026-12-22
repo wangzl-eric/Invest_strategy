@@ -12,6 +12,7 @@ import json
 import mimetypes
 import os
 import re
+import sys
 import threading
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -23,6 +24,7 @@ from alpha_research.research_pack.home import (
     browser,
     findings_view,
     lab,
+    layer,
     outputs,
     page,
     readclone,
@@ -41,6 +43,11 @@ DATA_DIRS = (
 REPO_PAGES = reports.REPO_PAGES
 _TOPIC = re.compile(r"^/topic/(IDEA-\d{3})(/family)?/?$")
 Reply = Tuple[int, str, bytes]
+#: a saved copy of the home page sends the reader to the live one
+_TO_HOME = (
+    '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><title>研究主页</title>'
+    '<p><a href="/">打开研究主页</a></p>'
+).encode()
 
 
 def reports_dir() -> Path:
@@ -115,7 +122,11 @@ class App:
         elif path.startswith("/repo/"):
             return self._repo(path[len("/repo/") :], "raw=1" in urlsplit(raw).query)
         elif path.startswith("/reports/"):
-            return self._file(self.reports, path[len("/reports/") :])
+            rel = path[len("/reports/") :]
+            status, kind, body = self._file(self.reports, rel)
+            if kind.startswith("text/html") and "raw=1" not in urlsplit(raw).query:
+                body = self._dressed(body, rel, "reports")
+            return status, kind, body
         else:
             top, _, rel = path.lstrip("/").partition("/")
             if (
@@ -137,6 +148,43 @@ class App:
     def _file(self, root: Path, rel: str) -> Reply:
         found = _inside(root, rel)
         return (200, _type(found.name), found.read_bytes()) if found else self._none()
+
+    def _dressed(self, blob: bytes, rel: str, where: str, sha: str = "") -> bytes:
+        """A page with its band (G272). The file is not changed, and if the band cannot be made the page goes as it is."""
+        try:
+            try:
+                sha = sha or self.home.src.sha()
+            except RuntimeError:  # no main to read: a band without doors
+                sha = ""
+            by_hand = self.home.page_kinds(sha)
+            kind = reports.page_kind(rel, by_hand)
+            if kind == reports.HOME_COPY:
+                return _TO_HOME
+            doors = self._doors(rel, where, kind, by_hand, sha)
+            return layer.dressed(blob, rel, kind, doors, outputs.page_note(rel))
+        # the band is never a reason to lose the page
+        except Exception as exc:  # noqa: BLE001
+            print(f"no band on {rel}: {exc!r}", file=sys.stderr)
+            return blob
+
+    def _doors(self, rel: str, where: str, kind: str, by_hand, sha: str) -> list:
+        """The card's exploration and backtest pages other than this one, as (kind, its name, address)."""
+        card = layer.about(rel)[1]
+        pair = self.home.card_pages(card, sha) if card and sha else None
+        out = []
+        for role, pick in (
+            (("explore", pair.exploration), ("backtest", pair.backtest)) if pair else ()
+        ):
+            if not pick:
+                continue
+            same = {(p.where, p.path) for p in (pick.page, *pick.versions.values())}
+            other = reports.page_kind(pick.page.path, by_hand)
+            other = other if other in reports.KINDS else role
+            if (where, rel) not in same and other != kind:
+                out.append(
+                    (other, reports.KINDS[other].zh, page.Links().page(pick.page))
+                )
+        return out
 
     def _repo(self, rel: str, raw: bool = False) -> Reply:
         """A committed page or one of its assets, from ``origin/main``. A study's text and tables (G232) are rendered
@@ -160,7 +208,11 @@ class App:
             return self._none()
         if text and not rel.endswith(".json"):
             kind, body = outputs.serve(rel, blob, raw)
+            if rel.endswith(".ipynb") and not raw:
+                body = self._dressed(body, rel, "repo", sha)
             return 200, kind, body
+        if rel.endswith(".html") and not raw:
+            blob = self._dressed(blob, rel, "repo", sha)
         return 200, _type(rel), blob
 
 

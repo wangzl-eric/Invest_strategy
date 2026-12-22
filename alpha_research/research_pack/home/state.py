@@ -144,10 +144,12 @@ class Home:
         self._github: Tuple[List[Dict], str, Optional[datetime]] = ([], "还没读过", None)
         self._rows: Tuple[Any, List[pipeline.Row]] = (None, [])
         self._pick_cache: Tuple[Any, Dict[str, reports.Reports]] = (None, {})
+        self._kinds: Tuple[str, Dict[str, List[str]]] = ("", {})
+        self._band_picks: Tuple[Any, Dict[str, Optional[reports.Reports]]] = (None, {})
 
     # ------------------------------------------------------------------ sources
-    def repo(self) -> Repo:
-        sha = self.src.sha()
+    def repo(self, sha: str = "") -> Repo:
+        sha = sha or self.src.sha()
         if self._repo and self._repo.sha == sha:
             return self._repo
         paths = self.src.paths(sha)
@@ -228,6 +230,34 @@ class Home:
         except (OSError, ValueError, KeyError, TypeError) as exc:
             out["why"] = f"周计划文件读不出来（{type(exc).__name__}）"
         return out
+
+    # ------------------------------------------------------------------ for the band of a saved page (G272)
+    def page_kinds(self, sha: str) -> Dict[str, List[str]]:
+        """``page_kinds.yaml`` as it stands on main at ``sha``; the copy beside the code while main has none."""
+        if not sha or self._kinds[0] != sha:
+            spec = f"{sha}:{reports.PAGE_KINDS}"
+            blob = self.src.read([spec]).get(spec) if sha else None
+            if blob is None:
+                beside = PACKAGE_ROOT / reports.PAGE_KINDS
+                blob = beside.read_bytes() if beside.exists() else b""
+            self._kinds = (sha, reports.kinds_by_hand(blob.decode("utf-8", "replace")))
+        return self._kinds[1]
+
+    def card_pages(self, card: str, sha: str) -> Optional[reports.Reports]:
+        """One card's two pages and its related ones, at ``sha``, without building the whole view."""
+        names = reports.names_in(self.reports_dir) if self.reports_dir else []
+        key = (sha, names)  # as _picks: good while main and the folder stay as they are
+        with self._lock:
+            if self._band_picks[0] != key:
+                self._band_picks = (key, {})
+            found = self._band_picks[1]
+            if card not in found:
+                repo = self.repo(sha)
+                moved = pipeline.moved_dates(repo.history)
+                found[card] = reports.picks(
+                    repo.paths, repo.files, [card], names, moved
+                ).get(card)
+            return found[card]
 
     # ------------------------------------------------------------------ the view
     def view(self, now: Optional[datetime] = None) -> View:
