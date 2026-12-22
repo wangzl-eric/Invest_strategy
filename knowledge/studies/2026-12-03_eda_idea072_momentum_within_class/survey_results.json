@@ -1,0 +1,854 @@
+{
+ "parts_of_p7_1": {
+  "class": {
+   "equity_us_sector_theme": {
+    "ic": 0.028590057909323466,
+    "t": 1.1482371853829492,
+    "months": 251,
+    "from": "2001-01"
+   },
+   "equity_international": {
+    "ic": -0.004832355874774476,
+    "t": -0.22064735401783503,
+    "months": 251,
+    "from": "2001-01"
+   },
+   "equity_us_broad_style": {
+    "ic": -0.02714611753041485,
+    "t": -0.7660506099257781,
+    "months": 247,
+    "from": "2001-05"
+   },
+   "commodities": {
+    "ic": 0.017459985837366382,
+    "t": 0.49878448322328706,
+    "months": 175,
+    "from": "2007-05"
+   },
+   "rates": {
+    "ic": -0.05069207816980383,
+    "t": -1.1881493880686855,
+    "months": 221,
+    "from": "2003-07"
+   },
+   "credit": {
+    "ic": 0.017881484597445797,
+    "t": 0.40667452306155083,
+    "months": 164,
+    "from": "2008-04"
+   }
+  },
+  "period": {
+   "2001–2007": {
+    "ic": 0.016403154376851893,
+    "t": 0.5670449535421916,
+    "months": 84
+   },
+   "2008–2012": {
+    "ic": -0.0007612338048315025,
+    "t": -0.018160473243310188,
+    "months": 60
+   },
+   "2013–2021": {
+    "ic": 0.00868080760435895,
+    "t": 0.318952024843099,
+    "months": 107
+   }
+  }
+ },
+ "redundancy": {
+  "one_list_12_1": 0.7854572635516744,
+  "inverse_volatility": 0.07871097264696363,
+  "nearness_high_equity": 0.44240245978487946
+ },
+ "audit": {
+  "funds": 104,
+  "sessions": 6475,
+  "split_days": 43,
+  "funds_with_a_split": 36,
+  "missing_returns_after_start": 0,
+  "by_class": {
+   "equity_us_sector_theme": {
+    "funds": 39,
+    "first_price": "2000-01",
+    "last_first_price": "2016-09"
+   },
+   "equity_international": {
+    "funds": 27,
+    "first_price": "2000-01",
+    "last_first_price": "2015-09"
+   },
+   "equity_us_broad_style": {
+    "funds": 11,
+    "first_price": "2000-01",
+    "last_first_price": "2013-07"
+   },
+   "commodities": {
+    "funds": 10,
+    "first_price": "2004-11",
+    "last_first_price": "2011-11"
+   },
+   "rates": {
+    "funds": 9,
+    "first_price": "2002-07",
+    "last_first_price": "2009-11"
+   },
+   "credit": {
+    "funds": 8,
+    "first_price": "2002-07",
+    "last_first_price": "2011-06"
+   }
+  }
+ },
+ "first_month_by_class": {
+  "equity_us_sector_theme": "2001-01",
+  "equity_international": "2001-01",
+  "equity_us_broad_style": "2001-05",
+  "commodities": "2007-05",
+  "rates": "2003-07",
+  "credit": "2008-04"
+ },
+ "funds_by_class_and_year": {
+  "2001": {
+   "equity_us_sector_theme": 11,
+   "equity_international": 15,
+   "equity_us_broad_style": 6,
+   "commodities": 0,
+   "rates": 0,
+   "credit": 0
+  },
+  "2002": {
+   "equity_us_sector_theme": 13,
+   "equity_international": 17,
+   "equity_us_broad_style": 6,
+   "commodities": 0,
+   "rates": 0,
+   "credit": 0
+  },
+  "2003": {
+   "equity_us_sector_theme": 13,
+   "equity_international": 17,
+   "equity_us_broad_style": 6,
+   "commodities": 0,
+   "rates": 3,
+   "credit": 0
+  },
+  "2004": {
+   "equity_us_sector_theme": 13,
+   "equity_international": 19,
+   "equity_us_broad_style": 7,
+   "commodities": 0,
+   "rates": 5,
+   "credit": 0
+  },
+  "2005": {
+   "equity_us_sector_theme": 15,
+   "equity_international": 20,
+   "equity_us_broad_style": 7,
+   "commodities": 0,
+   "rates": 5,
+   "credit": 0
+  },
+  "2006": {
+   "equity_us_sector_theme": 17,
+   "equity_international": 21,
+   "equity_us_broad_style": 7,
+   "commodities": 0,
+   "rates": 5,
+   "credit": 0
+  },
+  "2007": {
+   "equity_us_sector_theme": 27,
+   "equity_international": 21,
+   "equity_us_broad_style": 7,
+   "commodities": 4,
+   "rates": 5,
+   "credit": 0
+  },
+  "2008": {
+   "equity_us_sector_theme": 29,
+   "equity_international": 21,
+   "equity_us_broad_style": 7,
+   "commodities": 6,
+   "rates": 8,
+   "credit": 4
+  },
+  "2009": {
+   "equity_us_sector_theme": 30,
+   "equity_international": 22,
+   "equity_us_broad_style": 7,
+   "commodities": 6,
+   "rates": 8,
+   "credit": 4
+  },
+  "2010": {
+   "equity_us_sector_theme": 31,
+   "equity_international": 23,
+   "equity_us_broad_style": 7,
+   "commodities": 6,
+   "rates": 9,
+   "credit": 5
+  },
+  "2011": {
+   "equity_us_sector_theme": 35,
+   "equity_international": 24,
+   "equity_us_broad_style": 7,
+   "commodities": 8,
+   "rates": 9,
+   "credit": 6
+  },
+  "2012": {
+   "equity_us_sector_theme": 36,
+   "equity_international": 24,
+   "equity_us_broad_style": 9,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2013": {
+   "equity_us_sector_theme": 37,
+   "equity_international": 25,
+   "equity_us_broad_style": 9,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2014": {
+   "equity_us_sector_theme": 37,
+   "equity_international": 26,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2015": {
+   "equity_us_sector_theme": 37,
+   "equity_international": 26,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2016": {
+   "equity_us_sector_theme": 38,
+   "equity_international": 27,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2017": {
+   "equity_us_sector_theme": 39,
+   "equity_international": 27,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2018": {
+   "equity_us_sector_theme": 39,
+   "equity_international": 27,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2019": {
+   "equity_us_sector_theme": 39,
+   "equity_international": 27,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2020": {
+   "equity_us_sector_theme": 39,
+   "equity_international": 27,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2021": {
+   "equity_us_sector_theme": 39,
+   "equity_international": 27,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2022": {
+   "equity_us_sector_theme": 39,
+   "equity_international": 27,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2023": {
+   "equity_us_sector_theme": 39,
+   "equity_international": 27,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2024": {
+   "equity_us_sector_theme": 39,
+   "equity_international": 27,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  },
+  "2025": {
+   "equity_us_sector_theme": 39,
+   "equity_international": 27,
+   "equity_us_broad_style": 11,
+   "commodities": 10,
+   "rates": 9,
+   "credit": 8
+  }
+ },
+ "rank_vs_mean": {
+  "commodities": {
+   "beta_ief": 0.1018,
+   "beta_spy": -0.0412,
+   "vol": -0.2256
+  },
+  "credit": {
+   "beta_ief": -0.1284,
+   "beta_spy": 0.1208,
+   "vol": 0.0304
+  },
+  "equity_international": {
+   "beta_ief": 0.0443,
+   "beta_spy": -0.041,
+   "vol": -0.0596
+  },
+  "equity_us_broad_style": {
+   "beta_ief": 0.0323,
+   "beta_spy": -0.0702,
+   "vol": -0.0603
+  },
+  "equity_us_sector_theme": {
+   "beta_ief": 0.0376,
+   "beta_spy": -0.0987,
+   "vol": -0.1445
+  },
+  "rates": {
+   "beta_ief": 0.0854,
+   "beta_spy": -0.2079,
+   "vol": 0.0746
+  }
+ },
+ "rank_vs_mean_abs": {
+  "commodities": {
+   "beta_ief": 0.4364,
+   "beta_spy": 0.3279,
+   "vol": 0.3657
+  },
+  "credit": {
+   "beta_ief": 0.4346,
+   "beta_spy": 0.4797,
+   "vol": 0.5333
+  },
+  "equity_international": {
+   "beta_ief": 0.3548,
+   "beta_spy": 0.3222,
+   "vol": 0.3454
+  },
+  "equity_us_broad_style": {
+   "beta_ief": 0.5379,
+   "beta_spy": 0.5268,
+   "vol": 0.5375
+  },
+  "equity_us_sector_theme": {
+   "beta_ief": 0.3756,
+   "beta_spy": 0.3878,
+   "vol": 0.3482
+  },
+  "rates": {
+   "beta_ief": 0.6962,
+   "beta_spy": 0.6261,
+   "vol": 0.6695
+  }
+ },
+ "rank_vs_updown": {
+  "equity_us_sector_theme": {
+   "yardstick": "SPY",
+   "up": 0.0256,
+   "down": -0.517,
+   "months_up": 229,
+   "months_down": 68
+  },
+  "equity_international": {
+   "yardstick": "SPY",
+   "up": -0.0023,
+   "down": -0.1712,
+   "months_up": 229,
+   "months_down": 68
+  },
+  "equity_us_broad_style": {
+   "yardstick": "SPY",
+   "up": 0.045,
+   "down": -0.4744,
+   "months_up": 228,
+   "months_down": 65
+  },
+  "commodities": {
+   "yardstick": "SPY",
+   "up": 0.0159,
+   "down": -0.2969,
+   "months_up": 179,
+   "months_down": 40
+  },
+  "rates": {
+   "yardstick": "IEF",
+   "up": 0.4472,
+   "down": -0.6827,
+   "months_up": 172,
+   "months_down": 81
+  },
+  "credit": {
+   "yardstick": "SPY",
+   "up": 0.244,
+   "down": -0.5857,
+   "months_up": 172,
+   "months_down": 30
+  }
+ },
+ "winner_stays": {
+  "equity_us_sector_theme": {
+   "1": 0.8172,
+   "3": 0.6845,
+   "6": 0.5364,
+   "12": 0.3506
+  },
+  "equity_international": {
+   "1": 0.7948,
+   "3": 0.6474,
+   "6": 0.4973,
+   "12": 0.2961
+  },
+  "equity_us_broad_style": {
+   "1": 0.7788,
+   "3": 0.632,
+   "6": 0.4778,
+   "12": 0.2571
+  },
+  "commodities": {
+   "1": 0.7863,
+   "3": 0.6667,
+   "6": 0.5491,
+   "12": 0.3768
+  },
+  "rates": {
+   "1": 0.7713,
+   "3": 0.6323,
+   "6": 0.5086,
+   "12": 0.3596
+  },
+  "credit": {
+   "1": 0.7731,
+   "3": 0.6533,
+   "6": 0.5122,
+   "12": 0.2913
+  }
+ },
+ "spread_median": {
+  "equity_us_sector_theme": 0.1668,
+  "equity_international": 0.119,
+  "equity_us_broad_style": 0.0484,
+  "commodities": 0.1941,
+  "rates": 0.037,
+  "credit": 0.0491
+ },
+ "distributions": {
+  "equity_us_sector_theme": {
+   "months": 297,
+   "vol": 0.1775927782,
+   "skew": -0.420612714,
+   "kurt": 1.7933213185,
+   "worst": -0.2080678785,
+   "worst_month": "2008-10",
+   "beta_spy": 1.0071445913,
+   "beta_spy_se": 0.0116741832,
+   "beta_ief": -0.8452214574,
+   "beta_ief_se": 0.0916880535,
+   "beta_down": 1.1267599412,
+   "beta_up": 0.8773195039,
+   "corr_low5": 0.9146102391,
+   "corr_high5": 0.8977924945
+  },
+  "equity_international": {
+   "months": 297,
+   "vol": 0.1876468355,
+   "skew": -0.5528712954,
+   "kurt": 1.8492597589,
+   "worst": -0.238485821,
+   "worst_month": "2008-10",
+   "beta_spy": 0.9679780817,
+   "beta_spy_se": 0.0237225823,
+   "beta_ief": -0.886466558,
+   "beta_ief_se": 0.098211986,
+   "beta_down": 1.2414980038,
+   "beta_up": 1.0597879833,
+   "corr_low5": 0.8701565588,
+   "corr_high5": 0.7900025038
+  },
+  "equity_us_broad_style": {
+   "months": 297,
+   "vol": 0.1664239597,
+   "skew": -0.5769026852,
+   "kurt": 1.4352923767,
+   "worst": -0.1976417526,
+   "worst_month": "2008-10",
+   "beta_spy": 1.0167042737,
+   "beta_spy_se": 0.011739967,
+   "beta_ief": -0.9028529739,
+   "beta_ief_se": 0.090253776,
+   "beta_down": 1.0611476554,
+   "beta_up": 0.8213196757,
+   "corr_low5": 0.9404321059,
+   "corr_high5": 0.9136916947
+  },
+  "commodities": {
+   "months": 250,
+   "vol": 0.1687781536,
+   "skew": -0.3089993812,
+   "kurt": 1.8607928105,
+   "worst": -0.2058526324,
+   "worst_month": "2008-10",
+   "beta_spy": 0.3545108253,
+   "beta_spy_se": 0.0201940439,
+   "beta_ief": -0.2401508646,
+   "beta_ief_se": 0.0589177544,
+   "beta_down": 0.5621811293,
+   "beta_up": 0.2933891958,
+   "corr_low5": 0.5237564174,
+   "corr_high5": 0.2726677347
+  },
+  "rates": {
+   "months": 278,
+   "vol": 0.0638963534,
+   "skew": 0.0228794054,
+   "kurt": 0.5076491596,
+   "worst": -0.0523119647,
+   "worst_month": "2003-07",
+   "beta_spy": -0.0827053075,
+   "beta_spy_se": 0.0097028357,
+   "beta_ief": 0.910768344,
+   "beta_ief_se": 0.0119738953,
+   "beta_down": -0.0138008239,
+   "beta_up": 0.0255209782,
+   "corr_low5": 0.4055475154,
+   "corr_high5": 0.1267227596
+  },
+  "credit": {
+   "months": 278,
+   "vol": 0.0888024091,
+   "skew": -0.23769221,
+   "kurt": 8.5780649339,
+   "worst": -0.1307676279,
+   "worst_month": "2008-09",
+   "beta_spy": 0.2722544447,
+   "beta_spy_se": 0.0239575086,
+   "beta_ief": 0.1336763891,
+   "beta_ief_se": 0.0457140828,
+   "beta_down": 0.594918588,
+   "beta_up": 0.4292306196,
+   "corr_low5": 0.6495566517,
+   "corr_high5": 0.7616417377
+  }
+ },
+ "beta_gap_mean": {
+  "equity_us_sector_theme": -0.0949,
+  "equity_international": 0.0084,
+  "equity_us_broad_style": -0.0334,
+  "commodities": -0.0504,
+  "rates": 0.1476,
+  "credit": 0.0603
+ },
+ "one_list_share": {
+  "equity_us_sector_theme": {
+   "share": 0.4331
+  },
+  "equity_international": {
+   "share": 0.3125
+  },
+  "equity_us_broad_style": {
+   "share": 0.1152
+  },
+  "commodities": {
+   "share": 0.0559
+  },
+  "rates": {
+   "share": 0.0528
+  },
+  "credit": {
+   "share": 0.0305
+  }
+ },
+ "one_list_funds": {
+  "equity_us_sector_theme": {
+   "funds": 0.3683
+  },
+  "equity_international": {
+   "funds": 0.3139
+  },
+  "equity_us_broad_style": {
+   "funds": 0.1137
+  },
+  "commodities": {
+   "funds": 0.0691
+  },
+  "rates": {
+   "funds": 0.0829
+  },
+  "credit": {
+   "funds": 0.0521
+  }
+ },
+ "one_list_differ": 0.2995,
+ "spread_by_state": {
+  "equity_us_sector_theme|recession": [
+   0.18017703816252698,
+   0.178811627525741
+  ],
+  "equity_us_sector_theme|cpi_above_3": [
+   0.18390341453175124,
+   0.17678250031457718
+  ],
+  "equity_us_sector_theme|ten_year_up": [
+   0.18917304573224733,
+   0.16891231433556483
+  ],
+  "equity_us_sector_theme|spy_vol_above_20": [
+   0.1735200436429894,
+   0.18070679324570027
+  ],
+  "equity_international|recession": [
+   0.11165075156972358,
+   0.12690963642055944
+  ],
+  "equity_international|cpi_above_3": [
+   0.13354894149779178,
+   0.12195897829121488
+  ],
+  "equity_international|ten_year_up": [
+   0.13006912954186314,
+   0.12096500798952574
+  ],
+  "equity_international|spy_vol_above_20": [
+   0.11956142267743552,
+   0.12739700618584798
+  ],
+  "equity_us_broad_style|recession": [
+   0.06384149646666916,
+   0.05619827259659247
+  ],
+  "equity_us_broad_style|cpi_above_3": [
+   0.058233813393922716,
+   0.056340384223409645
+  ],
+  "equity_us_broad_style|ten_year_up": [
+   0.05791915992195246,
+   0.05589294943325582
+  ],
+  "equity_us_broad_style|spy_vol_above_20": [
+   0.05708057171659131,
+   0.05684777440557528
+  ],
+  "commodities|recession": [
+   0.2228167849540808,
+   0.21933325507337298
+  ],
+  "commodities|cpi_above_3": [
+   0.24872385237641625,
+   0.2085635310866762
+  ],
+  "commodities|ten_year_up": [
+   0.23621008735570714,
+   0.20353053970587057
+  ],
+  "commodities|spy_vol_above_20": [
+   0.24766160957687627,
+   0.21102909035995276
+  ],
+  "rates|recession": [
+   0.05371993154576397,
+   0.04973650582603058
+  ],
+  "rates|cpi_above_3": [
+   0.05402153114583437,
+   0.04826783792425087
+  ],
+  "rates|ten_year_up": [
+   0.04527834032967055,
+   0.05497298690923384
+  ],
+  "rates|spy_vol_above_20": [
+   0.06548892176534436,
+   0.0462971704099857
+  ],
+  "credit|recession": [
+   0.10291854850863486,
+   0.06042572099756854
+  ],
+  "credit|cpi_above_3": [
+   0.05983954918773659,
+   0.06532964105626152
+  ],
+  "credit|ten_year_up": [
+   0.07297268564269908,
+   0.05458341152934057
+  ],
+  "credit|spy_vol_above_20": [
+   0.07119215461573508,
+   0.06157607341494229
+  ]
+ },
+ "beta_gap_by_state": {
+  "equity_us_sector_theme|recession": [
+   -0.5673526838469481,
+   -0.045747241843117584
+  ],
+  "equity_us_sector_theme|cpi_above_3": [
+   -0.1298312334663735,
+   -0.07974431010405587
+  ],
+  "equity_us_sector_theme|ten_year_up": [
+   -0.051586616271487175,
+   -0.1373910040773638
+  ],
+  "equity_us_sector_theme|spy_vol_above_20": [
+   -0.3991743630950907,
+   0.0042314522429841095
+  ],
+  "equity_international|recession": [
+   0.005604159733856302,
+   0.008731116275559968
+  ],
+  "equity_international|cpi_above_3": [
+   0.10069287912706053,
+   -0.031675228844260106
+  ],
+  "equity_international|ten_year_up": [
+   0.03497743198522037,
+   -0.017573971674358584
+  ],
+  "equity_international|spy_vol_above_20": [
+   -0.08454264230788645,
+   0.038737498389059453
+  ],
+  "equity_us_broad_style|recession": [
+   -0.17302225950814473,
+   -0.01924961048278445
+  ],
+  "equity_us_broad_style|cpi_above_3": [
+   -0.06892806578288027,
+   -0.018423571223446556
+  ],
+  "equity_us_broad_style|ten_year_up": [
+   -0.004738545910325399,
+   -0.06190591627369433
+  ],
+  "equity_us_broad_style|spy_vol_above_20": [
+   -0.14226856992887577,
+   0.00010952647299934472
+  ],
+  "commodities|recession": [
+   -0.18704259881544996,
+   -0.0368021805804389
+  ],
+  "commodities|cpi_above_3": [
+   -0.08519786734986827,
+   -0.037131377278970326
+  ],
+  "commodities|ten_year_up": [
+   0.01848716644876587,
+   -0.1174392090704705
+  ],
+  "commodities|spy_vol_above_20": [
+   -0.16055657893059452,
+   -0.01650383531707871
+  ],
+  "rates|recession": [
+   0.6961264023673559,
+   0.10322284199455488
+  ],
+  "rates|cpi_above_3": [
+   -0.30136312956463013,
+   0.3466505224016316
+  ],
+  "rates|ten_year_up": [
+   0.062435846978553595,
+   0.2360862200833503
+  ],
+  "rates|spy_vol_above_20": [
+   0.41709997159923684,
+   0.08246219300856678
+  ],
+  "credit|recession": [
+   -0.5685354501567703,
+   0.11568959454929414
+  ],
+  "credit|cpi_above_3": [
+   -0.14147903869714953,
+   0.13367412508044835
+  ],
+  "credit|ten_year_up": [
+   0.07752280270675939,
+   0.042745884696463295
+  ],
+  "credit|spy_vol_above_20": [
+   -0.24932345827692212,
+   0.15705726255746738
+  ]
+ },
+ "state_months": {
+  "recession": 28,
+  "cpi_above_3": 90,
+  "ten_year_up": 147,
+  "spy_vol_above_20": 73
+ },
+ "trading": {
+  "equity_us_sector_theme": {
+   "turnover_month": 0.1893,
+   "cost_bp_year": 23.9882,
+   "cost_bp_median_fund": 5.2477,
+   "funds_held": 9.8418
+  },
+  "equity_international": {
+   "turnover_month": 0.2058,
+   "cost_bp_year": 32.0369,
+   "cost_bp_median_fund": 5.7293,
+   "funds_held": 7.596
+  },
+  "equity_us_broad_style": {
+   "turnover_month": 0.2243,
+   "cost_bp_year": 26.9736,
+   "cost_bp_median_fund": 4.8713,
+   "funds_held": 2.5256
+  },
+  "commodities": {
+   "turnover_month": 0.2197,
+   "cost_bp_year": 38.1315,
+   "cost_bp_median_fund": 6.6176,
+   "funds_held": 2.6606
+  },
+  "rates": {
+   "turnover_month": 0.2412,
+   "cost_bp_year": 26.7134,
+   "cost_bp_median_fund": 4.4959,
+   "funds_held": 2.4682
+  },
+  "credit": {
+   "turnover_month": 0.2392,
+   "cost_bp_year": 40.2215,
+   "cost_bp_median_fund": 5.7293,
+   "funds_held": 1.8143
+  }
+ }
+}

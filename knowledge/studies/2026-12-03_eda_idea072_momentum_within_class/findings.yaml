@@ -1,0 +1,35 @@
+study: 2026-12-03_eda_idea072_momentum_within_class
+card: IDEA-072
+findings:
+  - zh: "一类基金里过去 11 个月的“赢家”是谁，跟着这一类的大盘走向翻转：债券涨过之后，利率类的赢家是长久期（和对 IEF 的敏感度的排序相关 +0.45）；债券跌过之后是短久期（−0.68）。股票行业在大盘跌过之后赢家是低敏感度的（−0.52），涨过之后几乎无关（+0.03）。"
+    where: "§3 Standard panels"
+    product: [equity, rates, credit, commodity]
+    driver: [other]
+    who_pays: "以为自己买的是“这一类里最强的”、实际买的是上一年大盘方向的人"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "衰退里同一类里的赢家就是抗跌的那几只：赢家减输家的敏感度，股票行业是 −0.57（衰退外 −0.05），信用是 −0.57（+0.12），利率对 IEF 是 +0.70（+0.10）。熊市之后的反弹里，这张名单站在反弹的对面。"
+    where: "§3 Standard panels"
+    product: [equity, rates, credit]
+    driver: [business_cycle]
+    who_pays: "反弹开始时还拿着抗跌赢家的人"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning
+  - zh: "同一类里的基金拉得开的程度差很多：过去 11 个月收益的标准差（同一类基金之间），商品 19%、美国行业 17%、国家 12%，信用、美国风格、利率只有 4–5%。后三类里排名次，名次之间没多少差别。"
+    where: "§3 Standard panels"
+    product: [equity, rates, credit, commodity]
+    driver: [other]
+    who_pays: "在差距很小的类别里按名次换仓、付交易成本的人"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "在同一类里按过去 11 个月收益排名的赢家一个月后还在前三分之一的约 77–82%，半年后约一半，一年后 26–38%（随便抽是三分之一）。前三分之一的组合每月换掉约两成，按实测成本一年 24–40 个基点。"
+    where: "§3 Standard panels"
+    product: [equity, rates, credit, commodity]
+    driver: [flows]
+    who_pays: "按月换仓的动量组合：付给做市的价差和佣金"
+    when: always
+    evidence: also_2022_2025
+    use: none

@@ -1,0 +1,201 @@
+[
+  {
+    "check": "who_flow_after_rank",
+    "link": "who",
+    "implication": "Investors keep buying a class's past winners after the rank is set: the change in log dollar volume (63 sessions after against 63 before) is higher for the top third than the bottom third of each class",
+    "refuted_if": "difference <= 0, or t < 1",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "diff": 0.0009856265184758916,
+      "t": 0.08014050882741955,
+      "month_ends": 294,
+      "diff_equity_us_sector_theme": 0.03488432969538999,
+      "diff_equity_international": -0.02293929966797103,
+      "diff_equity_us_broad_style": 0.025084010115142986,
+      "diff_commodities": 0.00038076647416516356,
+      "diff_rates": -0.004492736021615873,
+      "diff_credit": -0.02432715122973447
+    },
+    "note": "top less bottom +0.001 in log dollar volume (t 0.1, 294 month-ends)",
+    "error": null,
+    "seconds": 0.04
+  },
+  {
+    "check": "pressure_rank_persistence",
+    "link": "pressure",
+    "implication": "The pressure is slow, so the within-class rank at one month-end correlates 0.8 or more with the rank at the next",
+    "refuted_if": "correlation < 0.6",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "pooled": 0.8523470448220468,
+      "month_ends": 296,
+      "corr_equity_us_sector_theme": 0.8807166518428218,
+      "corr_equity_international": 0.8435852769128647,
+      "corr_equity_us_broad_style": 0.8288908647681479,
+      "corr_commodities": 0.8499439748661652,
+      "corr_rates": 0.7783853908175331,
+      "corr_credit": 0.8309751949270028
+    },
+    "note": "month-to-month rank correlation 0.85",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "trace_turnover_skew",
+    "link": "trace",
+    "implication": "Winners draw more trading than losers inside the class: the share-turnover ratio of the top third over the bottom third is above 1 in most years",
+    "refuted_if": "ratio <= 1 in more than half the years",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_year_ratio": 1.0469826479411477,
+      "share_of_years_above_1": 0.72,
+      "years": 25,
+      "share_years_above_1_equity_us_sector_theme": 0.68,
+      "share_years_above_1_equity_international": 0.52,
+      "share_years_above_1_equity_us_broad_style": 0.8,
+      "share_years_above_1_commodities": 0.47368421052631576,
+      "share_years_above_1_rates": 0.5217391304347826,
+      "share_years_above_1_credit": 0.5555555555555556
+    },
+    "note": "above 1 in 72% of 25 years, median year 1.047",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "p7_within_class_rank_ic",
+    "link": "returns",
+    "implication": "Within-class 12-1 ranks the next 21 sessions against class-relative returns, mean rank IC positive, near 0.0185",
+    "refuted_if": "mean rank IC <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "ic_mean": 0.009008116944350901,
+      "t": 0.4981667193889375,
+      "n": 251,
+      "nw_lag": 1,
+      "p_value": 0.3091832688076428,
+      "bh_adjusted_p": 0.4328565763306999,
+      "n_family_specs": 7,
+      "research_clock": "2021-12-31",
+      "ledger_id": 101
+    },
+    "note": "rank IC +0.0090 (t 0.50, n 251)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_beyond_one_list",
+    "link": "returns",
+    "implication": "The within-class rank adds to the one-list rank: rank IC of what is left of it, against raw returns, positive",
+    "refuted_if": "mean rank IC <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "ic_mean": -0.030317399442870596,
+      "t": -2.374203417887859,
+      "n": 251,
+      "nw_lag": 1,
+      "p_value": 0.991206570711393,
+      "bh_adjusted_p": 0.991206570711393,
+      "n_family_specs": 8,
+      "research_clock": "2021-12-31",
+      "ledger_id": 102
+    },
+    "note": "rank IC -0.0303 (t -2.37, n 251)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_bear_rebound_beta",
+    "link": "failure:bear_rebound",
+    "implication": "After a bear market a class's winners are its low-beta funds: the rank correlation of the within-class rank with beta to SPY is more negative in bear_rebound month-ends",
+    "refuted_if": "no difference",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "inside": -0.4709130290099103,
+      "outside": -0.01736542038732757,
+      "diff": -0.45354760862258287,
+      "t": -6.150495621592221,
+      "n_inside": 16,
+      "n_outside": 281
+    },
+    "note": "correlation -0.47 in bear_rebound against -0.02 outside (t -6.2)",
+    "error": null,
+    "seconds": 0.04
+  },
+  {
+    "check": "fail_high_vol_dispersion",
+    "link": "failure:high_vol",
+    "implication": "In a volatility shock the names inside a class move together: the 12-1 scores spread out less and pairwise correlation is higher in high_vol than in low_vol month-ends",
+    "refuted_if": "no difference",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "spread_inside": 0.1181203684493901,
+      "spread_outside": 0.08480669259786464,
+      "spread_diff": 0.03331367585152548,
+      "spread_t": 3.334737970360064,
+      "spread_n_inside": 57,
+      "spread_n_outside": 99,
+      "corr_inside": 0.6239303067820022,
+      "corr_outside": 0.5749650830684819,
+      "corr_diff": 0.04896522371352043,
+      "corr_t": 1.6761070289614133,
+      "corr_n_inside": 57,
+      "corr_n_outside": 99
+    },
+    "note": "spread 0.118 against 0.085 (t 3.3), correlation 0.62 against 0.57 (t 1.7)",
+    "error": null,
+    "seconds": 1.1
+  },
+  {
+    "check": "fail_post_2021_count",
+    "link": "failure:post_2021",
+    "implication": "Crowding after publication: only the count of month-ends and names is read here",
+    "refuted_if": "not applicable (count only)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "month_ends": 57,
+      "all_month_ends": 297,
+      "names_min": 104,
+      "names_max": 104
+    },
+    "note": "57 month-ends after 2021, 104 to 104 funds ranked",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_funding",
+    "link": "failure:vol_spike",
+    "implication": "A funding shock unwinds momentum: the trailing volatility of the within-class winners-less-losers spread (past returns) is higher in vol_spike month-ends",
+    "refuted_if": "no difference",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "inside": 0.14723213403264618,
+      "outside": 0.14241278427738968,
+      "diff": 0.004819349755256424,
+      "t": 0.4933152826347571,
+      "n_inside": 18,
+      "n_outside": 279,
+      "share_in_vol_spike": 0.06060606060606061
+    },
+    "note": "spread volatility 14.7% in vol_spike against 14.2% (t 0.5); 6% of month-ends",
+    "error": null,
+    "seconds": 1.27
+  }
+]
