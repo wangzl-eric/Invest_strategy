@@ -477,9 +477,9 @@ def panel5() -> dict:
             ),
         ]
         labels = [
-            "2000-2009",
+            "up to 2009-12",
             "2010-2016",
-            "2017-2021",
+            "2017-01 to 2025-09",
             "first half of the record",
             "second half of the record",
         ]
@@ -578,6 +578,32 @@ def combine(p1: dict, p3: dict, p4: dict, p5: dict, sm: dict) -> dict:
         for k, v in p4.items()
     }
     out["books"] = p5
+    halves = {
+        k: {r["window"]: r["net"].get("sharpe") for r in v["rows"]}
+        for k, v in p5.items()
+    }
+    fell = [
+        k
+        for k, h in halves.items()
+        if h["second half of the record"] < h["first half of the record"]
+    ]
+    out["books_summary"] = dict(
+        n_books=len(p5),
+        n_fell=len(fell),
+        fell=fell,
+        auction_first=halves["auction_cycle_ts_idea074_rs3"][
+            "first half of the record"
+        ],
+        auction_second=halves["auction_cycle_ts_idea074_rs3"][
+            "second half of the record"
+        ],
+        rebalance_first=halves["rebalance_flow_6040_idea006"][
+            "first half of the record"
+        ],
+        rebalance_second=halves["rebalance_flow_6040_idea006"][
+            "second half of the record"
+        ],
+    )
     out["second"] = sm
     return out
 
@@ -648,6 +674,8 @@ def main():
                 for r in v["rows"]
             ],
         )
+    ief_year = 100 * excess("IEF").groupby(excess("IEF").index.year).sum()
+    ief_year.to_csv(DATA / "ief_year.csv")
     sm = second_method(fac)
     (DATA / "second_method.json").write_text(json.dumps(sm, indent=1, default=float))
     (DATA / "results.json").write_text(
