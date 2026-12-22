@@ -4,12 +4,12 @@
   "spec_kind": "signal",
   "spec_id": "fomc_days_ts_idea075",
   "spec_hash": "f94b080e7755852197479d78ec186fc996b0d6e4e7af1c0cc7d53bc29d5cfe5c",
-  "spec_sha256": "497b69390acbf33ca32257cea7a8b9d1e61348a37725acf09f0a5c2e3ecec551",
+  "spec_sha256": "1c646fbcfcbf9676028dbd07970767dd6c97321f7b5f7167c70e2dc9c660562b",
   "n_trials": 18,
-  "commit": "1f156465dab09d84fb59b74bf67b85bf0773fca5",
+  "commit": "f95573266afbd9a9e9ad7c33a9f63b6dfc92d1fe",
   "pushed": true,
   "checker_session": "spec-check-bf76128a-5513-409b-a0b6-6bfd683b9bf6",
-  "checked_at": "2026-12-22T09:45:15+00:00",
+  "checked_at": "2026-12-22T09:48:38+00:00",
   "status": "hold",
   "findings": [
     {
@@ -25,7 +25,7 @@
     {
       "item": "thesis_match",
       "result": "hold",
-      "detail": "The screen cannot pass if the thesis is true. half_life gate (screen.py:124-129): half-life >= rebalance_days = 1, with lag 1 in DECAY_LAGS (evaluate.py:52, decay() 338-369). For a one-session score the half-life is below 1 whenever the session after the decision earns less than half of what the decision day earns, which is what the thesis says (premium on the decision day only). Made-up prices with the premium planted on the decision day only: half-life 0.49 / 0.54 / 0.49 sessions (no noise; with drift; very large premium with noise), all fail, so the size of the effect does not help. A PASS would need the day after to earn at least half as much, by drift or noise. IDEAS.md already says the gate rejects a one-session premium by construction (IDEA-082 triage, and IDEA-075's G83 note); the spec header and its reading rules 1 and 3 do not mention it. This is a property of the test, not a pass-chance estimate. Gates are the owner's."
+      "detail": "The screen cannot pass if the thesis is true. half_life gate (screen.py:124-129): half-life >= rebalance_days = 1, with lag 1 in DECAY_LAGS (evaluate.py:52, decay() 338-369). For a one-session score the half-life is below 1 whenever the session after the decision earns less than half of what the decision day earns, which is what the thesis says (premium on the decision day only). Made-up prices with the premium planted on the decision day only: half-life 0.49 / 0.54 / 0.49 sessions (no noise; with drift; very large premium with noise), all fail, so the size of the effect does not help. A PASS would need the day after to earn at least half as much, by drift or noise. IDEAS.md already says the gate rejects a one-session premium by construction (IDEA-082 triage, and IDEA-075's G83 note); since f9557326 the spec header states it too and says the spec is not to be run until the owner's gates question is settled; reading rule 1 still lets gate set 3 alone decide. This is a property of the test, not a pass-chance estimate. Gates are the owner's."
     },
     {
       "item": "thesis_match",
@@ -35,7 +35,7 @@
     {
       "item": "thesis_match",
       "result": "note",
-      "detail": "Set 3's band makes the screened book hold 0.75 of gross on flagged sessions and 0.25 on all others (made-up run). With about 3% of sessions flagged, roughly nine tenths of its exposure-sessions are between meetings. Reading rules 3 and 4 ('mean after costs since 2015' above or at/below zero) do not say which mean; on this book it is mostly ordinary equity drift, not the FOMC effect. The IC and fdr gate test FOMC-day excess return against zero, not against other days; only the spanning regression controls drift, and the header's 'no more than other days at the same place in the month' is shown, not gated."
+      "detail": "Set 3's band makes the screened book hold 0.75 of gross on flagged sessions and 0.25 on all others (made-up run); the IC and fdr gate test decision-day excess return against zero, not against other days, and only the spanning regression controls drift in the gates. Reading rules 3 and 4 as rewritten at f9557326 no longer read that book's mean: they read the decision-day return over bills less the other-session average less one full round trip, which is drift-controlled and defined before the run. Nothing in them holds on its own. Two things to know: no screen output computes that number (it has to be worked out from the saved stages), and while the half-life gate stands rule 3 cannot be reached, so a run would be a fixed FAIL whose card outcome rule 4 takes from a number outside the gates."
     },
     {
       "item": "thesis_match",
@@ -45,12 +45,12 @@
     {
       "item": "economic_case",
       "result": "ok",
-      "detail": "Economically supported: yes - holders who cut equity or buy protection ahead of a dated, market-wide news release plausibly keep paying whoever carries it, the payment cannot be had without bearing the jump, one round trip eight times a year in the most liquid equity ETFs is small against it, and the literature (Savor-Wilson, Lucca-Moench) with its own reported fading after 2015 (Kurov et al.) is stated as a failure condition. Thesis block and who->pressure->trace->returns chain (eda_plan.md section 1) are written, each link testable."
+      "detail": "Economically supported: yes - holders who cut equity or buy protection ahead of a dated, market-wide news release plausibly keep paying whoever carries it, the payment cannot be had without bearing the jump, one round trip eight times a year in the most liquid equity ETFs is small against it, and the literature (Savor-Wilson, Lucca-Moench) with its own reported fading after 2015 (Kurov et al.) is stated as a failure condition. Thesis block and who->pressure->trace->returns chain (eda_plan.md section 1) are written, each link testable. The rationale sentence changed at f9557326 (VIX stated as measured); the answer is unchanged."
     },
     {
       "item": "eda",
       "result": "note",
-      "detail": "Evidence for the chain is weak in places for equities: FOMC-day equity risk ratio 1.06 (band 0.98-1.15), the common-factor (pressure) link reached +0.02 of its +0.03 line, and VIX does not rise measurably in the session before, so 'protection was bid before them' is only partly shown (the fall over the day is)."
+      "detail": "Evidence for the chain is weak in places for equities: FOMC-day equity risk ratio 1.06 (band 0.98-1.15), the common-factor (pressure) link reached +0.02 of its +0.03 line, and VIX does not rise measurably in the session before (+0.18%, t 0.36; fall over the day -2.2%, t -3.6), which the rationale now says. The EDA figure also shows about +1.6% over the session two before the decision (post hoc, description only, eda.md section 7), so 'buying of protection is not shown' is the cautious reading of the pre-registered window."
     },
     {
       "item": "live_sources",
@@ -65,7 +65,7 @@
     {
       "item": "committed",
       "result": "ok",
-      "detail": "Spec clean, commit 1f156465, on origin/claude/rf-team-g261-fomc-days; signal module committed (75659729) and unmodified; worktree clean; gate_rules 3 = screen current."
+      "detail": "Spec clean, commit f9557326 (since 1f156465 the only non-comment change is thesis.rationale; spec hash and n_trials unchanged), on origin/claude/rf-team-g261-fomc-days; signal module committed (75659729) and unmodified; worktree clean; gate_rules 3 = screen current."
     },
     {
       "item": "eda",
