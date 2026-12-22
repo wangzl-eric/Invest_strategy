@@ -15,3 +15,10 @@
 - Lineage M-203 to M-206 added (renumbered from M-200 to M-203 on 2026-12-22: #416 took M-200 to M-202) for the page's curves.
 - Files: knowledge/studies/2026-12-21_eda_fallen-angels/ (state.py, checks.py, p7_looks.py, build_page.py, eda.md, eda_results.json, p7_looks.json, results/, fallen_angels.html, study.yaml), knowledge/reports/IDEAS.md, alpha_research/research/lineage/models.yaml, docs/data/ledger.jsonl and DATA_TRACKER.md (sign-off), this file.
 - Status: COMPLETE for the EDA; lead decision pending; PR not merged by the researcher.
+
+### 2026-12-22 — G225: IDEA-110 residual reading corrected after the lead's review (researcher session rf-team-g162-credit-hedge)
+- The plan's residual has the training average alpha taken out, so a zero residual means "as good as the training average". Added the level beyond the controls (residual + alpha, same betas, NW lag 3) wherever a level is read: page tables 3 and 5, figures 2 to 4, sections 1, 2, 8; eda.md sections 1, 2, 3, 4, 6, 8, 9; card and study.yaml. New script beyond_controls.py writes results/beyond_controls.json; a second reading made after the results.
+- Withdrawn: "worse than no excess", "ANGL did worse than its controls", "strongly negative, not zero" after 2021 (beyond the controls -0.63% a year, t -0.80); the without-Fed line restated (+1.80% a year, t 1.27); the pre-wave fall restated (-0.62%, -0.49% beyond the controls; the residual's -1.96%, -1.83% is mostly alpha taken out).
+- Recorded verdicts kept (the plan fixed the residual with alpha); the second reading leaves wave_drawdown and wave_v_shape refuted. The three looks stand. Recommendation still narrow, reason rewritten; next step to judge a wave signal against published yearly fallen-angel volumes (2001-02, 2005, 2008-09, 2015-16, 2020), not started.
+- Files: knowledge/studies/2026-12-21_eda_fallen-angels/ (beyond_controls.py, build_page.py, eda.md, fallen_angels.html, study.yaml, results/), knowledge/reports/IDEAS.md, this file.
+- Status: COMPLETE; lead decision pending.

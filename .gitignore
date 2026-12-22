@@ -132,3 +132,12 @@ data/event_studies/
 
 # Weekly series of the base book's one run on 1970-1992 (G127): made from the French, FRED and pysystemtrade files
 data/base_book_1970_1992/
+
+# Contract-level option tables of four closed EDAs (G236, owner 2026-12-22): made from bought CME data, kept on the
+# owner's Mac only, so a fresh clone does not have them (docs/guides/local_file_ingest.md, Licences)
+knowledge/studies/2026-12-08_eda_idea079_iv_carry/data/straddles.csv
+knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/data/cycles.csv
+knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/data/daily_vol.csv
+knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/data/open_interest.csv
+knowledge/studies/2026-12-08_eda_idea081_iv_calendar/data/calendars.csv
+knowledge/studies/2026-12-08_eda_idea082_event_straddle/data/event_straddles.csv

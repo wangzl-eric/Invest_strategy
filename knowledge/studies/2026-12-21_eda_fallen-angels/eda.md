@@ -1,6 +1,8 @@
 # EDA — IDEA-110 Fallen angels instead of broad high yield
 
-*2026-12-22 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 2026-12-21, before any data) · owner page: [fallen_angels.html](fallen_angels.html) · code: `state.py`, `checks.py`, `p7_looks.py`, `build_page.py`*
+*2026-12-22 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 2026-12-21, before any data) · owner page: [fallen_angels.html](fallen_angels.html) · code: `state.py`, `checks.py`, `p7_looks.py`, `beyond_controls.py`, `build_page.py`*
+
+*Revised 2026-12-22 after the lead's review: the plan's residual $e_t$ has the training average $\alpha$ (0.22% a month, about 2.7% a year) taken out, so $e_t = 0$ means "as good as the training average", not "no excess over the controls". Every level read now carries the level **beyond the controls**, $b_t = e_t + \alpha$ (same betas, NW lag 3; `results/beyond_controls.json`), a second reading made after the results. The recorded verdicts and the three looks are unchanged; the earlier claims that ANGL did worse than its controls after 2021 are withdrawn.*
 
 *Data: the six credit ETFs signed off WARN by the owner on 2026-12-22 (about 07:53 SGT, relayed by the lead). Read as monthly returns only (the sign-off's limit for ANGL before 2015 and FALN before 2018, kept for all months here); the owner page's growth figure is daily from 2018-01 only (HYBB from 2021-01). Nothing after 2025-09-30 is read; the looks read to 2021-12-31.*
 
@@ -8,12 +10,14 @@
 
 Forced sellers (insurers under capital rules, investment-grade index funds, IG-only mandates) dump a bond when it falls to
 high yield; the fallen-angel funds buy it at the month-end exclusion and earn the discount back. The data support the
-**returns** link: in the 24 months after each of the two downgrade waves ANGL earned more than HYG and more than its
-rating-and-duration controls explain. They do not support the **timing** the plan wrote: the residual fell in the months
-*before* each dated wave and was already rising during it. That matches the post-2008 literature that most repricing
-now happens before the downgrade (ECB 2020, FTSE 2025) and cuts against the plan's "pressure inside the wave" reading.
-Two more corrections: after W2 most of the excess came in the Fed's buying months (2020-04 to 2020-12), and after the
-training period (2022-01 to 2025-09, no wave) the residual was strongly negative, not zero.
+**returns** link: in the training years ANGL beat its rating-and-duration controls by 5.11% a year (t 3.51, 46 months)
+in the 24 months after a wave and by 1.07% (t 0.93, 70 months) in other months. They do not support the **timing**
+the plan wrote: beyond the controls ANGL fell only a little in the six months before each dated wave (-0.62%, -0.49%)
+and gained in the wave months (+2.57%, +1.52%), so there is no fall inside the wave. That matches the post-2008
+literature that most repricing now happens before the downgrade (ECB 2020, FTSE 2025). Two more corrections: after W2
+a large part of the excess came in the Fed's buying months (2020-04 to 2020-12; without them +1.80% a year, t 1.27, 15
+months: weaker, not negative); and after the training period (2022-01 to 2025-09, no wave) ANGL was about level with
+its controls (-0.63% a year, t -0.80), as the thesis predicts without a wave.
 
 ## 2. Implications: results
 
@@ -37,6 +41,12 @@ training period (2022-01 to 2025-09, no wave) the residual was strongly negative
 Reading rules, written with `checks.py` before its first run: "larger" needs a NW t of 2 or more, "about equal" is |t| < 1,
 between them is undecided. Rows with a time or regime split use the regime at the month's last session.
 
+Second reading of the two refuted rows (after the results, beyond the controls): `wave_drawdown` summed $b_t$ in the
+wave months ANGL W1 +2.57%, W2 +1.52%, FALN W2 +2.86%, all positive, so the committed line still refutes it;
+`wave_v_shape` six months before the wave ANGL -0.62% (W1) and -0.49% (W2), then a rise through the wave months, so
+there is no fall into the wave and the verdict stands. The differences in `steady_or_wave`, `duration_part` and the
+looks' slopes do not see $\alpha$.
+
 ## 3. Standard panels
 
 Numbers in `results/panels.json`, `results/fits.json`; charts on the owner page.
@@ -52,9 +62,13 @@ Numbers in `results/panels.json`, `results/fits.json`; charts on the owner page.
   volatility.
 - **P4 events, regimes and change over time:** ANGL minus HYG a year and the residual a year by period: 2012-05..2015-12,
   2016-2017 (after W1), 2018-2019, 2020-2021 (W2 and after), 2022-01..2025-09; the excess sits in 2016-17 and 2020-21,
-  near zero or negative elsewhere, negative after 2021 (owner page figure 4). Training period: ANGL - HYG +3.6% a year
-  (t 3.17), +2.2% at the same volatility (t 2.40). 2022-01 to 2025-09: -1.0% a year (t -0.90), -1.0% at the same
-  volatility, residual -3.3% a year (t -4.22).
+  near zero elsewhere (owner page figure 4). Beyond the controls, a year: 2012-05..2015-12 +2.0% (t 1.19), 2016-17
+  +5.3% (t 2.23), 2018-19 -1.1% (t -2.01), 2020-21 +5.0% (t 3.66), 2022-01..2025-09 -0.6% (t -0.80). Training period:
+  ANGL - HYG +3.6% a year (t 3.17), +2.2% at the same volatility (t 2.40). 2022-01 to 2025-09: -1.0% a year (t -0.90),
+  -1.0% at the same volatility, mostly 2022's longer duration; beyond the controls -0.63% a year (t -0.80; own fit on
+  those 45 months -0.46%, t -0.57), about zero; the residual -3.3% a year (t -4.22) is the training average not
+  carrying on, not a loss to the controls. A joint regression in training with a post-wave dummy: +0.34% a month
+  (t 2.15); without the Fed months +0.27% (t 1.49); W1 only (sample to 2020-01) +0.41% (t 1.89).
 - **P8 redundancy:** correlation of the ANGL residual with SPY -0.12, LQD -0.16, IEF -0.12, the base book's credit sleeve
   (LQD, HYG, EMB equal weight) -0.15, the static spread premium of IDEA-100 (HYG hedged by IEF) -0.18, the wave clock
   +0.19. Not a re-labelled existing exposure.
@@ -63,12 +77,13 @@ Numbers in `results/panels.json`, `results/fits.json`; charts on the owner page.
 
 - **Rates rising (`rates_rising`):** the residual is not significantly lower in the 21 rate-rise months (difference t
   -1.20), but the raw ANGL minus HYG is (-0.29% vs +0.26% a month, t -3.26): held directly, ANGL's longer duration is a
-  real cost in rate rises. 2022: ANGL -16.6%, HYG -12.9% (excess), residual -3.2%.
-- **Fed buyer (`qe_expanding`):** after W1 (no official buyer) the residual averaged +0.22% a month (t 1.11); after W2
-  +0.12% (t 0.88), of which the Fed months 2020-04 to 2020-12 add up to +4.0%; without them -0.07% a month. One clean
-  wave, and it is weak on its own.
+  real cost in rate rises. 2022: ANGL -16.6%, HYG -12.9% (excess); beyond the controls -0.6% (residual -3.2%).
+- **Fed buyer (`qe_expanding`):** beyond the controls, after W1 (no official buyer) +5.31% a year (t 2.23); after W2
+  +4.13% (t 2.50), of which the Fed months 2020-04 to 2020-12 carry a large part; without them +1.80% a year (t 1.27, 15
+  months), weaker but not negative (the residual there is -0.07% a month, the training average taken out). W1 carries
+  the evidence that does not depend on the Fed.
 - **Equity bear (`equity_bear`):** three month-ends only (2020-03, 2022-06, 2022-09); the residual was positive on
-  average. Too few to say more.
+  average (so positive beyond the controls too). Too few to say more.
 - **BB tilt (rival):** ANGL minus HYBB after IEF +0.11% a month, t 1.13, 59 months (2020-11 to 2025-09, all after W2):
   undecided, and the window holds no wave.
 - **Old angels (dilution):** not measurable with free data.
@@ -84,9 +99,10 @@ Numbers in `results/panels.json`, `results/fits.json`; charts on the owner page.
 
 The forced seller is real and documented, and the excess after waves showed up in both waves in the training years. An
 informed sceptic would still object on three counts: the pressure came before the dated waves (so a rule built on these
-dates is built on hindsight); half of the evidence (W2) overlaps the Fed's buying; and with no wave after 2021 the fund
-did worse than its controls, by more than "no excess" would allow. The thesis predicts a positive sign after waves and
-about zero elsewhere; the data give a positive sign after waves, a negative one after 2021.
+dates is built on hindsight); much of W2's evidence overlaps the Fed's buying (without it +1.80% a year, t 1.27); and
+two waves are few cases. The thesis predicts a positive sign after waves and about zero elsewhere; beyond the controls
+the data give +5.1% a year after waves in training, +1.1% in other training months and -0.6% after 2021: the predicted
+pattern.
 
 ## 7. Predictive looks
 
@@ -108,40 +124,45 @@ Each slope is half the gap between post-wave months and the rest: about 0.36% a 
 ## 8. Conclusion
 
 Recommendation: narrow
-Reason: the returns link held in both waves (three looks, t 2.0 to 2.6), but the pressure and trace links failed on the plan's dates (the fall came before each wave), W2's excess sits in the Fed's buying months, and outside waves ANGL did worse than its controls (residual -3.3% a year after 2021); so the card narrows from "ANGL instead of HYG" to "ANGL instead of HYG only after a downgrade wave that a free, real-time signal dates", and no screen is written until that signal is checked.
+Reason: beyond its controls ANGL earned more only after downgrade waves (training +5.1% a year after waves, t 3.51, against +1.1% otherwise; three looks t 2.0 to 2.6; about zero after 2021 with no wave), but the pressure and trace links failed on the plan's dates (no fall inside the waves) and W2's excess leans on the Fed's buying months; so the card narrows from "ANGL instead of HYG" to "ANGL instead of HYG only after a downgrade wave that a free, real-time signal dates", and no screen is written until that signal is checked.
 Concluded: 2026-12-22
 Lead decision: pending
 
 ## 9. Failure review
 
-Not a close: written for the two refuted links and the after-2021 result.
+Not a close: written for the two refuted links (revised 2026-12-22 for the residual reading).
 
 ### Where it failed
 
-The pressure link (`wave_drawdown`): summed residual in the wave months +1.7% (W1) and +0.6% (W2), against an expected
-fall. The trace link (`wave_v_shape`): the low of the cumulative residual is the wave's first month for W1 (2015-12) and
-two months before the wave for W2 (2019-12), never the wave's last month. Deciding number: in the six months before W1 the residual fell 3.6 points.
+The pressure link (`wave_drawdown`): summed residual in the wave months +1.7% (W1) and +0.6% (W2); beyond the controls
++2.57% and +1.52%, against an expected fall. The trace link (`wave_v_shape`): beyond the controls ANGL fell only -0.62%
+(W1) and -0.49% (W2) in the six months before the wave and rose through it, so the planned V (down in the wave, up
+after) is absent. The residual's larger pre-wave fall (-1.96%, -1.83%) is mostly the training average taken out each
+month; the earlier "fell 3.6 points" read the residual as a level and is withdrawn.
 
 ### Why, in the data
 
-W1: high-yield energy names were falling through the second half of 2015 as oil fell, and the residual bottomed in
-2015-12, the month we dated as the wave's start; by 2016-03 it was rising. W2: the March 2020 dip was small (-0.6%),
-and the recovery from 2020-06 coincides with the Fed's facility. After 2021: 2022's rate rise (residual -3.2% that year)
-and no new wave; 2023 to 2025-09 ANGL also lagged HYG at the same volatility (13% vs 17% cumulative excess).
+W1: high-yield energy names fell through the second half of 2015 as oil fell, but ANGL kept close to its controls
+(-0.62% over six months) and gained from 2015-12 on. W2: the March 2020 dip was small, and much of the recovery
+coincides with the Fed's facility. The repricing that the plan expected inside the wave was small and early, so the
+forced sale leaves its mark as a slow recovery after the wave rather than a fall inside it. After 2021: no wave and
+ANGL about level with its controls; against HYG it lagged in 2022 on its longer duration (beyond the controls -0.6%
+that year), and 2023 to 2025-09 at the same volatility (13% vs 17% cumulative excess).
 
 ### Scope comparison
 
 | choice | alternatives | what the data say |
 |---|---|---|
-| hold ANGL always | hold ANGL only after a wave; hold HYG | always: +3.6% a year in training, -1.0% after; only after waves: the looks' +0.36% a month gap |
+| hold ANGL always | hold ANGL only after a wave; hold HYG | always: +3.6% a year over HYG in training, -1.0% after; beyond controls +5.1% after waves vs +1.1% otherwise (training), -0.6% after 2021 |
 | wave dated by downgrade start | dated by a market trace (spread jump, ANGL month-end volume) | not tested: the next step |
 | HYG as the thing replaced | HYBB (BB only) | ANGL vs HYBB +0.11% a month, t 1.13 |
 
 ### What to add
 
 1. A real-time, free wave signal: ANGL's month-end dollar volume against its own past (its index buys the new fallen
-   angels at the month-end), or a jump in the high-yield minus investment-grade return gap. Check first, without reading
-   returns, that it marks 2015-12 to 2016-02 and 2020-03 to 2020-05 and few other months.
+   angels at the month-end), or a jump in the high-yield minus investment-grade return gap. Judge a candidate against
+   published yearly fallen-angel volumes over a longer history (2001-02, 2005, 2008-09, 2015-16, 2020), never against
+   ANGL returns: tuning a signal to the two known dates of this sample would fit it to them. Not started.
 2. If it does, one screen spec: HYG to ANGL for 24 months after the signal fires, at the same volatility, family `credit`.
 3. Duration: hold the switch duration-matched (ANGL against HYG plus a small IEF short), since the raw switch loses in
    rate rises.
