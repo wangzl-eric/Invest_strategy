@@ -820,14 +820,16 @@ def section5() -> str:
         if x["last" if t == "last" else "first"] is not None and not x["date_ok"][t]
     ]
     nfail = len({c for c, _ in fails})
-    failtxt = "、".join(f"{c} 的{'第一次' if t == 'first' else '最后一次'}" for c, t in fails)
+    failtxt = "、".join(
+        f"{zh_cycle(c)} 的{'第一次' if t == 'first' else '最后一次'}" for c, t in fails
+    )
     rowsp = []
     for x in cyc:
         ok = x["date_ok"]
         f_dff = "—" if x["first_dff_bp"] is None else sgn(x["first_dff_bp"], 1)
         l_dff = "—" if x["last_dff_bp"] is None else sgn(x["last_dff_bp"], 1)
         row = [
-            x["cycle"],
+            zh_cycle(x["cycle"]),
             f"{x['first']}（{f_dff}，{'通过' if ok['first'] else '未通过，丢弃'}）",
             f"{x['last'] or '—'}（{l_dff}，{'通过' if ok['last'] else ('未通过，丢弃' if x['last'] else '周期还没结束')}）",
         ]
@@ -987,11 +989,18 @@ def section6() -> str:
 
 
 # ----------------------------------------------------------------------------------------------- 7 volatility
+def zh_cycle(name: str) -> str:
+    """'hike 1994-95' -> '加息 1994–95', 'cut 1998' -> '降息 1998', 'cut 2024-' -> '降息 2024 起'."""
+    kind, years = name.split(" ", 1)
+    years = years.replace("-", "–") if not years.endswith("-") else years[:-1] + " 起"
+    return ("加息 " if kind == "hike" else "降息 ") + years
+
+
 def section7() -> str:
     s = S7
     cols = ["DGS2", "DGS5", "DGS10", "DGS30"]
     rows = [
-        [k]
+        [{"all_ex_2020_02_04": "全部，去掉 2020-02-20 至 04-30"}.get(k, k)]
         + [
             f"{num(v[c]['mean'], 0)} / {num(v[c]['median'], 0)} / {num(v[c]['p95'], 0)}"
             for c in cols
