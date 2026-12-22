@@ -599,15 +599,20 @@ def app(home, tmp_path):
 
 def test_the_old_browser_pages_keep_their_addresses(app):
     for path in ("/research_browser/index.html", "/research_browser/"):
-        assert app.get(path)[::2] == (200, b"old overview")
+        assert app.get(path)[2].startswith(
+            b"old overview<style>.modebar-btn"
+        )  # the upload button rule (G272)
+        assert app.get(path + "?raw=1")[2] == b"old overview"
     assert b"\xe7\xa0\x94\xe7\xa9\xb6\xe4\xb8\xbb\xe9\xa1\xb5" in app.get("/")[2]
     assert set(json.loads(app.get("/home/state")[2])) == {"at", "html"}
     assert app.get("/topic/IDEA-205")[0] == app.get("/topic/IDEA-205/family")[0] == 200
-    assert (
-        app.get("/repo/knowledge/studies/2026-12-10_eda_205/page.html")[2]
-        == b"<p>page 205</p>"
-    )
-    assert app.get("/reports/%E6%97%A5%E6%8A%A5.html")[2] == b"daily"
+    # a saved page keeps its address and words; the server puts the band on it (G272), ?raw=1 does not
+    page_205 = "/repo/knowledge/studies/2026-12-10_eda_205/page.html"
+    assert b"<p>page 205</p>" in app.get(page_205)[2]
+    assert app.get(page_205 + "?raw=1")[2] == b"<p>page 205</p>"
+    daily = "/reports/%E6%97%A5%E6%8A%A5.html"
+    assert b"daily<style>.modebar-btn" in app.get(daily)[2]
+    assert app.get(daily + "?raw=1")[2] == b"daily"
     assert app.links().reports == ["日报.html"]
 
 
@@ -621,7 +626,7 @@ def test_a_renamed_page_still_opens_at_its_old_address(app, tmp_path):
         {"alpha_research/research/report_names.yaml": f"renamed:\n  {old}: {new}\n"},
         "rename the page (#3)",
     )
-    assert app.get("/repo/" + old)[2] == b"<p>page 205</p>"
+    assert b"<p>page 205</p>" in app.get("/repo/" + old)[2]
     assert app.get("/repo/knowledge/studies/2026-12-10_eda_205/gone.html")[0] == 404
 
 

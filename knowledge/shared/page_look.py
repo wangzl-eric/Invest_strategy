@@ -1,0 +1,231 @@
+"""How the owner's pages look (G272): the type, the two text colours and the band on top of a page that says what kind of
+page it is.
+
+The kinds themselves (their names, what a page of each shows and what it does not) are ``KINDS`` in
+``alpha_research/research_pack/home/reports.py``. Here is only how each one looks, so that the home server and, later, the
+page builders draw one band. Plan: ``docs/plans/2026-12-23_research_pages_redesign.md``.
+"""
+
+from __future__ import annotations
+
+import html
+import random
+from typing import List, NamedTuple, Sequence, Tuple
+from urllib.parse import quote
+
+FONT = "-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif"
+INK = "#18202c"  # text
+LINK = "#1553a8"  # what can be clicked
+
+
+class Look(NamedTuple):
+    ground: str  # the band's background
+    words: str  # its text
+    sign: str  # the drawing, and the strip at the left while scrolling
+    solid: bool  # a solid ground: a trading rule was tested (回测, 筛选)
+
+
+#: kind key (``reports.KINDS`` and ``unknown``) -> how it looks. No green, red or amber: none reads as a verdict.
+LOOKS = {
+    "explore": Look("#dcf0f6", "#07566f", "#0b7fa3", False),
+    "backtest": Look("#2d2673", "#ffffff", "#a9a0f0", True),
+    "screen": Look("#6151b3", "#ffffff", "#d6cffa", True),
+    "event": Look("#f5e3ef", "#7b2459", "#a8437f", False),
+    "review": Look("#e4eaf0", "#374c61", "#5d7488", False),
+    "data": Look("#efe7de", "#5f4630", "#8b6c50", False),
+    "note": Look("#ececec", "#424242", "#7a7a7a", False),
+    "unknown": Look("#d9d9d9", "#262626", "#6b6b6b", False),
+}
+
+W, H = 460, 132  # the box a band's sign is drawn in
+_CURVE = (0.86, 0.80, 0.83, 0.71, 0.66, 0.70, 0.55, 0.48, 0.52, 0.41, 0.36, 0.62, 0.70, 0.60, 0.51, 0.47, 0.36, 0.30, 0.33, 0.20, 0.13)  # fmt: skip
+
+
+def _dots(
+    n: int, w: float, h: float, r: Tuple[float, float]
+) -> List[Tuple[float, float, float]]:
+    """A loose cloud that leans up to the right: many observations, no rule."""
+    rnd = random.Random(103)  # the same picture on every page
+    out: List[Tuple[float, float, float]] = []
+    while len(out) < n:
+        x = w * rnd.betavariate(2.2, 1.6)
+        y = h * (0.80 - 0.52 * x / w) + rnd.gauss(0, h * 0.20)
+        if 3 < y < h - 3:
+            out.append((round(x, 1), round(y, 1), round(rnd.uniform(*r), 1)))
+    return out
+
+
+def _curve(w: float, h: float) -> str:
+    """One line with one fall in it: a rule followed through time."""
+    step = w / (len(_CURVE) - 1)
+    return "M" + "L".join(f"{i * step:.1f} {p * h:.1f}" for i, p in enumerate(_CURVE))
+
+
+def sign(kind: str, w: float = W, h: float = H, small: bool = False) -> str:
+    """The inside of a kind's sign, as SVG in a ``w`` by ``h`` box: dots for 数据探索, a line for 回测; none if unknown."""
+    if kind == "unknown":
+        return ""
+    c = LOOKS[kind].sign
+    t = 2 if small else 3
+    line = f'fill="none" stroke="{c}" stroke-width="{t}" stroke-linejoin="round" stroke-linecap="round"'
+    if kind == "explore":
+        dots = (
+            [(5, 13.5, 1.6), (9, 9, 1.6), (12, 14, 1.6), (15, 6.5, 1.6), (19, 10, 1.6), (22, 4.5, 1.6)]  # fmt: skip
+            if small
+            else _dots(76, w, h, (2.0, 4.6))
+        )
+        return "".join(
+            f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>' for x, y, r in dots
+        )
+    if kind == "backtest":
+        return f'<path d="{_curve(w, h)}" {line}/>'
+    if kind == "screen":  # a bar to clear: most of it stays below
+        y = h * 0.36
+        dots = [(0.08, 0.70), (0.22, 0.58), (0.36, 0.82), (0.50, 0.17), (0.64, 0.64), (0.78, 0.76), (0.92, 0.55)]  # fmt: skip
+        r = 1.8 if small else 6
+        return f'<path d="M0 {y:.1f}H{w}" {line}/>' + "".join(
+            f'<circle cx="{a * w:.1f}" cy="{b * h:.1f}" r="{r}" fill="{c}"/>'
+            for a, b in (dots[1::2] if small else dots)
+        )
+    if kind == "event":  # one stretch cut out of the line
+        a, b = w * 0.40, w * 0.68
+        return (
+            f'<rect x="{a:.1f}" y="0" width="{b - a:.1f}" height="{h}" fill="{c}" opacity=".22"/>'
+            f'<path d="{_curve(w, h)}" {line}/>'
+        )
+    if kind == "review":  # the same line drawn twice
+        return (
+            f'<path d="{_curve(w, h)}" {line} opacity=".45" transform="translate(0 {h * .16:.1f})"/>'
+            f'<path d="{_curve(w, h)}" {line} stroke-dasharray="{2 if small else 9} {3 if small else 9}"/>'
+        )
+    if kind == "data":  # a table with a gap in it
+        cols, rows = (5, 3) if small else (12, 4)
+        gap = {(3, 1)} if small else {(4, 1), (5, 1), (9, 2)}
+        cw, ch = w / cols, h / rows
+        return "".join(
+            f'<rect x="{i * cw + cw * .14:.1f}" y="{j * ch + ch * .18:.1f}" width="{cw * .72:.1f}" height="{ch * .64:.1f}" '
+            + (
+                f'fill="none" stroke="{c}" stroke-width="{1 if small else 2}"/>'
+                if (i, j) in gap
+                else f'fill="{c}" opacity=".75"/>'
+            )
+            for j in range(rows)
+            for i in range(cols)
+        )
+    rows = [0.95, 0.7, 0.85] if small else [0.92, 0.70, 0.86, 0.55]  # lines of text
+    gap = h / (len(rows) + 0.4)
+    return "".join(
+        f'<path d="M0 {gap * (i + .7):.1f}H{w * r:.1f}" {line} opacity=".7"/>'
+        for i, r in enumerate(rows)
+    )
+
+
+def swatch(kind: str) -> str:
+    """The small mark beside a page's name."""
+    return (
+        '<svg class="rp-sw" viewBox="0 0 28 20" width="28" height="20" aria-hidden="true">'
+        f'<rect width="28" height="20" fill="{LOOKS[kind].ground}"/>'
+        f'<svg x="1" y="1" width="26" height="18" viewBox="0 0 26 18">{sign(kind, 26, 18, small=True)}</svg></svg>'
+    )
+
+
+def favicon(kind: str) -> str:
+    """The same mark for the browser tab, as a data address."""
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">'
+        f'<rect width="28" height="28" fill="{LOOKS[kind].ground}"/>'
+        f'<svg x="1" y="5" width="26" height="18" viewBox="0 0 26 18">{sign(kind, 26, 18, small=True)}</svg></svg>'
+    )
+    return "data:image/svg+xml," + quote(svg)
+
+
+_CSS = """
+:host{display:block;font-family:%(font)s;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.edge{position:fixed;left:0;top:0;bottom:0;width:8px;z-index:2147483000}
+.band{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,380px);grid-template-rows:auto auto;column-gap:18px;row-gap:3px;padding:10px 28px 11px 36px}
+.sign{grid-column:3;grid-row:1/-1;width:100%%;height:100%%;max-height:92px;align-self:center}
+p{margin:0}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.head{grid-column:1/3;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 30px;font-size:14px;line-height:1.5}
+.way{display:flex;flex-wrap:wrap;gap:0 18px}
+.way a{text-decoration-thickness:1px;padding:2px 0;margin:-2px 0}
+.kind{grid-column:1;grid-row:2;font-size:32px;line-height:1.3;font-weight:700;white-space:nowrap}
+.is{grid-column:2;grid-row:2;font-size:15px;line-height:1.6;align-self:end;padding-bottom:4px}
+.pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;line-height:1.4}
+.door{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 4px;text-decoration:none;border:1px solid transparent}
+.door:hover{text-decoration:underline}
+.door svg{flex:none}
+.here{padding:3px 0}
+.say{grid-column:1/3;font-size:15px;line-height:1.6;margin-top:4px}
+.say a{display:inline-block;padding:1px 0;font-weight:600}
+@media (max-width:760px){
+ .edge{width:6px}
+ .band{grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;column-gap:14px;padding:10px 14px 12px 20px}
+ .head{display:contents}
+ .way,.pair,.is,.say{grid-column:1/-1}
+ .way{grid-row:1}
+ .kind{grid-row:2;font-size:28px}
+ .sign{grid-column:2;grid-row:2;height:42px}
+ .is{grid-row:3;font-size:14px;padding:0}
+ .pair{grid-row:4;margin-top:5px}
+ .say{grid-row:5;font-size:14px}
+}
+@media print{.edge{position:absolute}}
+"""
+
+
+def _door(kind: str, name: str, href: str) -> str:
+    """A link to another page, wearing that page's kind."""
+    look = LOOKS[kind]
+    edge = "rgba(255,255,255,.55)" if look.solid else look.sign
+    return (
+        f'<a class="door" href="{html.escape(href)}" style="background:{look.ground};color:{look.words};border-color:{edge}">'
+        f"{swatch(kind)}<span>{html.escape(name)}</span></a>"
+    )
+
+
+def band(
+    kind: str,
+    name: str,
+    about: str,
+    card: str = "",
+    card_label: str = "",
+    day: str = "",
+    doors: Sequence[Tuple[str, str, str]] = (),
+    note: str = "",
+) -> str:
+    """The band, as HTML for the top of the body.
+
+    ``name`` and ``about`` are the kind's words; ``card`` and ``card_label`` make the way to the card's thread; ``doors``
+    are the card's other pages as (kind key, kind name, address); ``note`` is one more line of trusted HTML. It sits in a
+    shadow root: no rule of the page reaches it and none of its own leaks out.
+    """
+    look = LOOKS[kind]
+    way = '<a href="/">研究主页</a>'
+    if card:
+        way += f'<a href="/topic/{html.escape(card)}">{html.escape(card_label or card)}</a>'
+    if day:
+        way += f"<span>{html.escape(day)} 做的</span>"
+    pair = "".join(_door(*d) for d in doors)
+    if pair:
+        pair = f'<span class="here">同一张卡的另一页：</span>{pair}'
+    edge = look.ground if look.solid else look.sign
+    drawn = sign(kind)
+    picture = (
+        f'<svg class="sign" viewBox="0 0 {W} {H}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">{drawn}</svg>'
+        if drawn
+        else ""
+    )
+    return (
+        f'<rp-band data-kind="{kind}"><template shadowrootmode="open"><style>{_CSS % {"font": FONT}}'
+        f".band{{background:{look.ground};color:{look.words}}}.edge{{background:{edge}}}</style>"
+        f'<div class="edge" aria-hidden="true"></div><header class="band">{picture}'
+        f'<div class="head"><nav class="way" aria-label="回去的路">{way}</nav>'
+        + (f'<nav class="pair" aria-label="这张卡的其他页">{pair}</nav>' if pair else "")
+        + "</div>"
+        f'<p class="kind">{html.escape(name)}</p><p class="is">{html.escape(about)}</p>'
+        + (f'<p class="say">{note}</p>' if note else "")
+        + "</header></template></rp-band>"
+    )

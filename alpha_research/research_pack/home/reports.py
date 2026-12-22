@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import functools
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
@@ -55,8 +56,49 @@ _FINDINGS = re.compile(r"^knowledge/studies/[^/]+/findings\.yaml$")
 RENAMES = "alpha_research/research/report_names.yaml"
 EXPLORATION, BACKTEST = "exploration", "backtest"
 KIND_ZH = {EXPLORATION: "探索分析报告", BACKTEST: "回测报告"}
+
+
+@dataclass(frozen=True)
+class Kind:
+    """One of the seven kinds of page (G272). Its name stands in the band and ends a file name (DX177)."""
+
+    key: str
+    zh: str
+    is_: str  # what a page of this kind shows
+    isnt: str  # and what it is not
+
+
+#: The seven kinds, closed. A page's band (``knowledge.shared.page_look``) is drawn from these.
+KINDS = {
+    k.key: k
+    for k in (
+        Kind("explore", "数据探索", "看数据本身长什么样，想法有没有道理", "页里若有收益曲线，只是示意，不是回测"),
+        Kind("backtest", "回测", "把写好的规则放到过去的行情里算一遍", "不是持仓，也不是投资建议"),
+        Kind("screen", "筛选", "一条规则过一遍固定门槛，记一次试验", "不是完整的回测"),
+        Kind("event", "事件研究", "放大看某段日子里怎么亏、怎么赚", "不是新的检验"),
+        Kind("review", "复核", "回头检查已经做过的结果", "不改原来的数字和结论"),
+        Kind("data", "数据核验", "检查数据全不全、对不对", "不看收益"),
+        Kind("note", "参考资料", "综述、规则、清单和方法说明", "不是哪张卡的检验结果"),
+    )
+}
+#: a page whose name says no kind and that ``page_kinds.yaml`` does not list: it never guesses
+UNKNOWN = Kind("unknown", "没写种类", "文件名和清单都没说这一页是哪一类", "")
+#: the kind of the saved pages whose name does not say it (G272)
+PAGE_KINDS = "alpha_research/research/page_kinds.yaml"
+HOME_COPY = "home"  # there: a saved copy of the home page, which sends the reader to the live one
+_KIND_OF_WORD = {k.zh: k.key for k in KINDS.values()}
+_ENDS = re.compile(r"_(" + "|".join(_KIND_OF_WORD) + r")(?:[._](?:zh|en))?\.html$")
+#: the EDA step always names its notebooks so, so their kind needs no list
+_NOTEBOOK_KINDS = {"eda.ipynb": "explore", "eda_walkthrough.ipynb": "explore"}
+
 #: the type word of a page's name -> which of the two pages it can be ('' = a related page)
-TYPES = {"数据探索": EXPLORATION, "回测": BACKTEST, "筛选": BACKTEST, "事件研究": "", "复核": ""}
+TYPES = {
+    KINDS["explore"].zh: EXPLORATION,
+    KINDS["backtest"].zh: BACKTEST,
+    KINDS["screen"].zh: BACKTEST,
+    KINDS["event"].zh: "",
+    KINDS["review"].zh: "",
+}
 NAME = re.compile(
     r"^(?P<day>20\d\d-\d\d-\d\d)_(?P<card>IDEA-\d{3,})_(?P<short>.+)_(?P<type>"
     + "|".join(TYPES)
@@ -329,6 +371,32 @@ def renames(text: str) -> Dict[str, str]:
     """``report_names.yaml``: old page path -> new page path."""
     got = _yaml(text).get("renamed")
     return {str(k): str(v) for k, v in got.items()} if isinstance(got, dict) else {}
+
+
+def kinds_by_hand(text: str) -> Dict[str, List[str]]:
+    """``page_kinds.yaml``: kind key (or ``home``) -> pieces of the paths of its pages."""
+    return {
+        str(k): [unicodedata.normalize("NFC", str(x)) for x in v]
+        for k, v in _yaml(text).items()
+        if (k in KINDS or k == HOME_COPY) and isinstance(v, list)
+    }
+
+
+def page_kind(rel: str, by_hand: Mapping[str, Sequence[str]]) -> str:
+    """The key of one page's kind: the kind word that ends its name, else the first list of ``page_kinds.yaml`` with a piece
+    of its path, else ``unknown``; ``home`` for a saved copy of the home page. ``rel`` is the path inside the reports folder
+    or the repo."""
+    rel = unicodedata.normalize("NFC", rel)
+    name = rel.rsplit("/", 1)[-1]
+    said = _ENDS.search(name)
+    if said:
+        return _KIND_OF_WORD[said[1]]
+    if name in _NOTEBOOK_KINDS:
+        return _NOTEBOOK_KINDS[name]
+    return next(
+        (k for k, parts in by_hand.items() if any(x in rel for x in parts)),
+        UNKNOWN.key,
+    )
 
 
 def pick(
