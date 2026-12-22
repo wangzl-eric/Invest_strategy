@@ -92,8 +92,8 @@ Held: **pressure** (a market turn in 47% of off months against 35% of on months,
 runs slightly longer than a coin's) and **returns** (both looks in the predicted direction). Not found: **who** (flows
 easing). An informed sceptic would say the two looks restate factor momentum already known to exist and already seen
 here as 0.14, with no flow evidence behind it, on a base ranking that did not pass alone (IDEA-064). That is fair. What
-speaks for it: the direction was fixed before, the source is published, and the difference is the largest a gate in this
-family has shown. Sign the thesis predicted: higher rank IC after a winning month. Read: that sign.
+speaks for it: the direction was fixed before, the source is published, and the difference (0.102) is as large as the
+bear-state gate's in the same family (0.096, IDEA-066). Sign the thesis predicted: higher rank IC after a winning month. Read: that sign.
 
 ## 7. Predictive looks
 
