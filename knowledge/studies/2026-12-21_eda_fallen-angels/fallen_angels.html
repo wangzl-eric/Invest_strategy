@@ -3619,10 +3619,10 @@ maplibre-gl/dist/maplibre-gl.mjs:
 window.Plotly = Plotly;
 return Plotly;
 }));</script></head><body>
-<h1>IDEA-110 堕落天使债：在信用仓位里用 ANGL 代替 HYG（数据探索）</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>结论：收窄，先不进筛选。</b>堕落天使债是刚从投资级掉到高收益的公司债。保险公司和投资级指数基金按规定必须卖，价格被压低，接手的人赚回这段折价。数据里钱也确实集中在降级潮之后的两年：训练期里 ANGL 比同评级、同久期的组合每年多赚 5.1%（t 3.51），其他时候只有 1.1%（t 0.93），2022 年以后没有降级潮，约为零。</p>
+<h1>IDEA-110 堕落天使债：在信用仓位里用 ANGL 代替 HYG（数据探索）</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>结论：关闭（今早先定为收窄，随后改为关闭）。</b>堕落天使债是刚从投资级掉到高收益的公司债。保险公司和投资级指数基金按规定必须卖，价格被压低，接手的人赚回这段折价。数据里钱也确实集中在降级潮之后的两年：训练期里 ANGL 比同评级、同久期的组合每年多赚 5.1%（t 3.51），其他时候只有 1.1%（t 0.93），2022 年以后没有降级潮，约为零。</p>
 <p><b>为什么不直接拿 ANGL 换掉 HYG：</b>平时没有多赚，所以长期持有没有理由。三次计数看数方向都对，但用正确的滞后重算，t 只有 1.69、1.81、1.10，没有一次到 2。原先记录的 2.0–2.6 偏高，是工具把 21 个交易日当成了 21 个月。我把研究员的重算脚本跑了一遍，数字一致。</p>
 <p><b>证据还很薄：</b>一共只有两次降级潮。第二次之后的超额有一大块落在美联储买债的月份，去掉后每年 1.8%（t 1.27）。而且下跌发生在我们定的降级潮日期之前，说明用事后日期做规则行不通。</p>
-<p><b>下一步：</b>先找一个免费、当时就能看到的降级潮信号，用公开的历年降级规模来检验，不看 ANGL 的收益。找到了才写筛选；找不到，这张卡就关。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-22 09:12。下面是研究员的原页面，没有改动。</div></section>
+<p><b>下一步：</b>这张卡关了。这笔钱只在降级潮之后才有，而降级潮要当时就认得出来才能交易。我们找过：没有免费、实时、历史够长的信号，也没有口径统一的免费历年降级规模可以核对。这条关闭规则是读任何数据之前写好的。只有出现这样的信号，或买下 ICE 的历史数据，才会重开；效应只靠两次降级潮，我不建议花这笔钱。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-22 09:12，09:48 更新。下面是研究员的原页面，没有改动。</div></section>
 <p class="kind">研究员会话 rf-team-g162-credit-hedge，任务 G225，2026-12-22。计划 2026-12-21 在读任何数据之前提交；数据 2026-12-22 由所有者签收后才读。</p>
 
 <div class="toc"><b>目录</b><ol><li>结论（研究员）</li><li>怎么做的</li><li>持有表现：图 1，表 1、表 2</li><li>降级潮前后：图 2、图 3</li><li>推论表和计数看数：表 3、表 4</li><li>训练期和之后：图 4，表 5</li><li>尾部、冗余、系数：表 6、表 7、表 8</li><li>建议和失败复盘</li><li>卡片、文献与数据</li></ol></div>
