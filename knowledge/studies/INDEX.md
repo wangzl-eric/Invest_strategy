@@ -87,7 +87,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
 | [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea068_linked_baskets/eda.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
 | [EDA: IDEA-069, calendar seasons repeat across baskets](2026-12-02_eda_idea069_calendar_seasonality/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea069_calendar_seasonality/eda.md) | [IDEA-069](../reports/IDEAS.md#idea-069) |
-| [EDA: IDEA-070, basket momentum pauses after a losing month](2026-12-02_eda_idea070_factor_momentum_gate/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea070_factor_momentum_gate/eda_plan.md) | [IDEA-070](../reports/IDEAS.md#idea-070) |
+| [EDA: IDEA-070, basket momentum pauses after a losing month](2026-12-02_eda_idea070_factor_momentum_gate/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea070_factor_momentum_gate/eda.md) | [IDEA-070](../reports/IDEAS.md#idea-070) |
 | [EDA: TIPS liquidity premium reverts](2026-12-01_eda_idea063_tips_liquidity/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea063_tips_liquidity/eda.md) | [IDEA-063](../reports/IDEAS.md#idea-063) |
 | [EDA: Equity baskets near their 52-week high keep rising](2026-12-01_eda_idea064_52w_high/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea064_52w_high/eda.md) | [IDEA-064](../reports/IDEAS.md#idea-064) |
 | [EDA: basis momentum across commodity curves](2026-12-01_eda_idea065_basis_momentum/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea065_basis_momentum/eda.md) | [IDEA-065](../reports/IDEAS.md#idea-065) |
@@ -1256,16 +1256,17 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-070, basket momentum pauses after a losing month
 
-`2026-12-02_eda_idea070_factor_momentum_gate` · active · data to 2025-09-30
+`2026-12-02_eda_idea070_factor_momentum_gate` · complete · data to 2025-09-30
 
 - **Question**: Across the theme pool's 77 equity ETFs, is the 12-1 momentum rank's next-month IC lower after a month in which the momentum spread lost, and is that gate its own state rather than the bear state, link by link of the IDEA-070 chain?
-- **Verdict**: —
-- **Next step**: not run under G20: condition-test power about 0.07 at the prior (under 0.10); the research lead decides whether the EDA runs or the card closes
+- **Verdict**: Explored, lead decision pending (researcher recommends one condition test). Over 77 equity ETFs the 12-1 rank's rank IC is +0.075 after a month the momentum spread gained and -0.027 after a month it lost (training, difference 0.102, t 2.52); the gate is not the bear state or simply a market turn; the winners' volume did not fall.
+- **Next step**: lead decision: a condition test of the card as written (a further counted trial), keep as an input, or close
 
 | Input | From | Check |
 |---|---|---|
-| ETF bars (as-traded close, volume, daily total return) of the 77 equity ETFs of the theme pool, SPY among them | lake etf_bars (yfinance, theme_pool group; owner sign-off WARN 2026-11-16) | unverified |
-| regime states equity_bear, high_vol, low_vol, vol_spike, post_2021 | alpha_research/signals/regimes.py | unverified |
+| ETF bars (as-traded close, volume, daily total return) of the 77 equity ETFs of the theme pool, SPY among them; lake etf_bars, theme_pool group, owner sign-off WARN 2026-11-18 | lake `yfinance/bars/etf_us/1d` | signed-off |
+| regime states equity_bear, high_vol, low_vol, vol_spike, post_2021, hiking_cycle, rates_rising | alpha_research/signals/regimes.py | unverified |
+| CPI (CPIAUCSL) and NBER business cycle dates, for the description by economic state (NBER dates from knowledge/shared/eda/nber_cycles.yaml) | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: TIPS liquidity premium reverts
 
