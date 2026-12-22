@@ -72,6 +72,7 @@ OPTIONAL = (
     "card",
     "reservation_exception",
     "signoff_exception",
+    "reviews",
 )
 KINDS = ("study", "eda", "literature")
 # A literature folder (G140, 2026-12-16): a review of books and papers, no data run; needs reading_list.md
@@ -320,6 +321,17 @@ def validate(
     if report and not re.match(r"^https?://", str(report)):
         if not (study.folder / str(report)).exists():
             r.errors.append(f"{where}: report `{report}` does not exist")
+
+    # reviews: cards a study looks at again without editing them (G233); their home pages list its page
+    reviews = d.get("reviews")
+    if "reviews" in d and not isinstance(reviews, list):
+        r.errors.append(f"{where}: `reviews` must be a list of IDEA-NNN ids")
+    else:
+        r.errors += [
+            f"{where}: `{i}` in `reviews` is not an IDEA-NNN id"
+            for i in reviews or []
+            if not IDEA_RE.match(str(i))
+        ]
 
     ideas = d.get("ideas")
     if "ideas" in d and not isinstance(ideas, list):

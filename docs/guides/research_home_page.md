@@ -105,7 +105,8 @@ Rules:
 
 **Names (DX177).** `日期_IDEA-编号_短名_类型.html`: the day the page was made, the card, a short name, and one of
 `数据探索`, `回测`, `筛选`, `事件研究`, `复核` (`.zh` / `.en` may precede `.html`). 事件研究 and 复核 pages, and every other
-page of a card, are listed on the card under 相关页面. Method pages keep their own names. Pages renamed by G246 are
+page of a card, are listed on the card under 相关页面. A page that looks again at several cards sits in a study
+folder whose `study.yaml` lists them in `reviews:`; each of those cards then lists it, with no card edit (G233). Method pages keep their own names. Pages renamed by G246 are
 listed in `alpha_research/research/report_names.yaml` (old path: new path); the running server answers an old report
 address with the new page. The frozen strategy tracker and earlier tracker entries keep the old names.
 
@@ -257,12 +258,19 @@ again, and a card with no recorded run gets no curve.
 
 - **Which run.** `curves.choose` picks, among the runs that name the card in `signal_ledger` (screens and condition
   tests, never looks or clock re-runs) and `experiment_ledger`: the run in the strategy pool first, then a formal
-  review, then a screen or condition test, then a row recorded late; within that a PASS first, then the newest.
+  review, then a screen or condition test, then a row recorded late; within that a PASS first, then the run whose
+  folder holds the card's backtest page, so that the cover and the report show the same run, then the newest. Until
+  2026-12-22 (G233) the newest came right after a PASS: IDEA-047's cover showed the comparator of its own gate, and
+  IDEA-001's a later gate that its report is not about.
 - **What is drawn.** The growth of 1, month-end points, on one log scale shared by every card, with a dashed line at 1:
   - a screen draws the signal book after costs (`stages/05_portfolio/portfolio_signal.parquet`, `net`) against the
-    equal-weight book of the same ETFs (`portfolio_equal_weight.parquet`);
+    ETFs that have a score that day, held equally (`portfolio_equal_weight.parquet`). For a signal that scores on few
+    days (IDEA-006, IDEA-074) that line is out of the market on the other days, so it is not the always-invested
+    equal weight the verdict compares with (`baseline_portfolio_equal_weight.parquet`); the note says so;
   - a condition test draws the gated book (`returns_gated.parquet`) against the ungated one
-    (`returns_ungated.parquet`), scaled by the recorded `vol_match.k`;
+    (`returns_ungated.parquet`) at the recorded `vol_match.k`, with the idle money `1 - k` at the bill rate the run
+    saved: the pair the test itself compared. Until 2026-12-22 (G233) the line left out that interest and stood too
+    low, most of all on IDEA-086 (`k` 0.46: 22 log points of lead drawn, 1.9 recorded);
   - a review draws `equity_curve.parquet`; reviews saved no comparison series, and the card says so.
 - **The numbers.** Under the cover: Sharpe, maximum drawdown and verdict from the same run, then its date, kind and id.
 - **A late run's curve (G237).** A row recorded late keeps only numbers in its study's `sandbox_log.jsonl`. When its
@@ -281,7 +289,8 @@ again, and a card with no recorded run gets no curve.
   each. In the live page, a search box and filters for status, family and order run in the page. The static copy
   has no script.
 - **Model ids.** Every curve on the page is a model in the lineage registry (G146). The covers' screens and condition
-  tests were entered by G213 as M-150 to M-191, each with its `run`, and its comparison as `run: <run>#对照`
+  tests were entered by G213 as M-150 to M-191, two more by G233 (M-213 to M-216), each with its `run`, and its
+  comparison as `run: <run>#对照`
   (`docs/plans/2026-12-21_g213_home_redesign/register_cover_models.py`). A curve without an id is not drawn on the
   topic page, and the page says so.
 
