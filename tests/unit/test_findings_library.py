@@ -305,3 +305,15 @@ def test_the_server_answers_findings(tmp_path):
             "knowledge/studies/x/other.yaml",
         ]
     ) == [f"knowledge/studies/{STUDY}/findings.yaml"]
+
+
+def test_a_market_exploration_with_a_notebook_links_it_in_jupyterlab():
+    v = view(files_for((STUDY, "market")))
+    committed = f"{STUDY[:10]}_美债_数据探索.html"
+    v.repo.paths += [f"knowledge/studies/{STUDY}/{committed}"]
+    links = page.Links("")
+    assert "动手版" not in findings_view.market_line(v, links)
+    v.repo.paths += [f"knowledge/studies/{STUDY}/eda.ipynb"]
+    line = findings_view.market_line(v, links)
+    assert line.count("动手版") == 1 and "/lab?open=knowledge/studies/" in line
+    assert "动手版" in findings_view.page_html(v, links)
