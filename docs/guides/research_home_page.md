@@ -140,7 +140,7 @@ again, and a card with no recorded run gets no curve.
     (`returns_ungated.parquet`), scaled by the recorded `vol_match.k`;
   - a review draws `equity_curve.parquet`; reviews saved no comparison series, and the card says so.
 - **The numbers.** Under the cover: Sharpe, maximum drawdown and verdict from the same run, then its date, kind and id.
-- **A late run's curve (G235).** A row recorded late keeps only numbers in its study's `sandbox_log.jsonl`. When its
+- **A late run's curve (G237).** A row recorded late keeps only numbers in its study's `sandbox_log.jsonl`. When its
   lineage entry (`models.yaml`) has a `curve` (`<committed .csv/.csv.gz>#<column>[@<from>:<to>]`, see
   `docs/guides/model_lineage.md`), the cover draws that saved column raw, as the file holds it, with the line to beat from
   the same file (the entry whose `run` is `<run>#对照`). The note under the chart says the line is not net of cash, and when a

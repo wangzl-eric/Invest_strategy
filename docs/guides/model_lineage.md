@@ -21,7 +21,7 @@ books, candidates, rungs of an allocator ladder, modules, signals, overlays and 
 | `studies`, `prs` | repo paths and PR numbers |
 | `status` | `recorded` (formal review), `tested` (exploration or training years), `rejected`, `benchmark`, `superseded`, `running` |
 | `first_seen` | the date the model was first drawn |
-| optional | `strategy_id`, `runner`, `run` (pool entries); `curve` (G235: `<committed .csv/.csv.gz>#<column>[-<column>][@<from>:<to>]`, the saved daily returns a late run's cover draws; needs `run`, checked for file and column; a line to beat is its own `benchmark` entry whose `run` is `<run>#对照`); `on_branch` (its study is on an unmerged PR branch); `uncertain: <reason>` |
+| optional | `strategy_id`, `runner`, `run` (pool entries); `curve` (G237: `<committed .csv/.csv.gz>#<column>[-<column>][@<from>:<to>]`, the saved daily returns a late run's cover draws; needs `run`, checked for file and column; a line to beat is its own `benchmark` entry whose `run` is `<run>#对照`); `on_branch` (its study is on an unmerged PR branch); `uncertain: <reason>` |
 
 A fact that cannot be pinned from the repo is written as `uncertain: <reason>`, never guessed.
 

@@ -1445,7 +1445,7 @@ def test_the_topic_page_says_why_a_curve_is_not_drawn(gallery_home):
     assert "没有回测曲线" in page.topic(v, th, page.Links())
 
 
-# ---- G235: a late run's saved curve, named by the lineage registry ---------------------------------------------------
+# ---- G237: a late run's saved curve, named by the lineage registry ---------------------------------------------------
 
 
 def _daily(tmp_path):

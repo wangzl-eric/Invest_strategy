@@ -1924,8 +1924,8 @@
   status: benchmark
   first_seen: 2026-12-03
 
-# ---- G235: the lines to beat of two late runs, so their covers show the saved curves --------------------------------------
-- id: M-203
+# ---- G237: the lines to beat of two late runs, so their covers show the saved curves --------------------------------------
+- id: M-207
   name: 60/40 股债，G138 样本外跑的同一个文件里的那一列（2022-01 到 2025-09）
   kind: benchmark
   parent: M-001
@@ -1938,7 +1938,7 @@
   run: late:G138#对照
   curve: knowledge/studies/2026-12-15_eda_best-book/results/holdout_daily.csv.gz#60/40@2022-01-03:2025-09-30
 
-- id: M-204
+- id: M-208
   name: 60/40 股债，配置梯子 R5 跑的同一个文件里的那一列（2010 到 2021 训练年）
   kind: benchmark
   parent: M-001

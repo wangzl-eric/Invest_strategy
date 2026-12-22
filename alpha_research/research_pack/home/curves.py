@@ -10,7 +10,7 @@ run        the curve                                      the line it has to bea
 screen     ``stages/05_portfolio/portfolio_signal`` net    ``portfolio_equal_weight`` net: the same ETFs, held equally
 condition  ``stages/05_portfolio/returns_gated``           ``returns_ungated`` times the recorded vol match ``k``
 review     ``equity_curve.parquet`` of the run             not saved with the run; the cover says so
-late run   a daily series the registry names (G235), else none  the registry's ``<run>#对照`` series of the same file
+late run   a daily series the registry names (G237), else none  the registry's ``<run>#对照`` series of the same file
 ========== ============================================== =============================================================
 
 A late run's study logs numbers only. When the lineage registry (``models.yaml``) gives the run a ``curve``
@@ -363,7 +363,7 @@ def covers(
     blob: Optional[Callable[[str], bytes]] = None,
 ) -> Dict[str, Cover]:
     """card -> its cover, for every card that has a recorded run. ``models`` maps a registry ``run`` to its id;
-    ``curve_files`` maps a late run to the committed daily series its registry entry names (G235).
+    ``curve_files`` maps a late run to the committed daily series its registry entry names (G237).
     """
     out: Dict[str, Cover] = {}
     for card in cards:

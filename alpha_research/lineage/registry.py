@@ -102,7 +102,7 @@ def name_problem(name: str) -> Optional[str]:
 
 
 def curve_problems(spec: str, root: Path, has_run: bool) -> List[str]:
-    """Why a ``curve`` (``<repo path>#<column>[-<column>][@<from>:<to>]``, G235) is refused: no run, no file, no column."""
+    """Why a ``curve`` (``<repo path>#<column>[-<column>][@<from>:<to>]``, G237) is refused: no run, no file, no column."""
     import gzip
 
     out = []
