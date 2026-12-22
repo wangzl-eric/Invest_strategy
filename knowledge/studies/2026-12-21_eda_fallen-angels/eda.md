@@ -112,11 +112,16 @@ All three in family `credit`, tier `novel`, horizon 21 sessions, time series, cl
 2026-12-22 (`p7_looks.json`; signal-ledger rows 92, 93, 94). Score: the month-end wave clock of the coming month (+1 in
 the 24 months after a wave start, -1 otherwise).
 
-| look | question | slope a month | t (NW 21) | one-sided p | BH-adjusted p | months |
-|---|---|---|---|---|---|---|
-| P7-1 | ANGL minus HYG | 0.179% | 2.43 | 0.0075 | 0.030 | 116 |
-| P7-2 | ANGL residual after HYG, LQD, IEF | 0.152% | 2.03 | 0.021 | 0.054 | 116 |
-| P7-3 | FALN minus HYG (W2 only) | 0.133% | 2.59 | 0.0048 | 0.023 | 66 |
+| look | question | slope a month | recorded t (NW 21 rows) | one-sided p | BH-adjusted p | t at the right lag (1 month) | one-sided p | months |
+|---|---|---|---|---|---|---|---|---|
+| P7-1 | ANGL minus HYG | 0.179% | 2.43 | 0.0075 | 0.030 | 1.69 | 0.046 | 116 |
+| P7-2 | ANGL residual after HYG, LQD, IEF | 0.152% | 2.03 | 0.021 | 0.054 | 1.81 | 0.035 | 116 |
+| P7-3 | FALN minus HYG (W2 only) | 0.133% | 2.59 | 0.0048 | 0.023 | 1.10 | 0.135 | 66 |
+
+The recorded t is the tool's: `run_look` passes the horizon in sessions (21) as the Newey-West lag in rows, but each
+row is a month-end, so the 21-session returns overlap only the next row and the right lag is 1 month (`right_lag.py`,
+`results/right_lag.json`: same inputs, same cut, reproduces the recorded t at lag 21 before reading lag 1; added
+2026-12-22 after the lead's review). The ledger rows stay as recorded; the tool is fixed under G238.
 
 Each slope is half the gap between post-wave months and the rest: about 0.36% a month for ANGL minus HYG. Two waves
 (one for FALN) are few independent cases: consistent with the claim, not proof (plan §5).
@@ -124,7 +129,7 @@ Each slope is half the gap between post-wave months and the rest: about 0.36% a 
 ## 8. Conclusion
 
 Recommendation: narrow
-Reason: beyond its controls ANGL earned more only after downgrade waves (training +5.1% a year after waves, t 3.51, against +1.1% otherwise; three looks t 2.0 to 2.6; about zero after 2021 with no wave), but the pressure and trace links failed on the plan's dates (no fall inside the waves) and W2's excess leans on the Fed's buying months; so the card narrows from "ANGL instead of HYG" to "ANGL instead of HYG only after a downgrade wave that a free, real-time signal dates", and no screen is written until that signal is checked.
+Reason: beyond its controls ANGL earned more only after downgrade waves (training +5.1% a year after waves, t 3.51, against +1.1% otherwise; three looks positive but at the right Newey-West lag t 1.69, 1.81 and 1.10, none 2 on its own; about zero after 2021 with no wave), but the pressure and trace links failed on the plan's dates (no fall inside the waves) and W2's excess leans on the Fed's buying months; so the card narrows from "ANGL instead of HYG" to "ANGL instead of HYG only after a downgrade wave that a free, real-time signal dates", and no screen is written until that signal is checked.
 Concluded: 2026-12-22
 Lead decision: pending
 

@@ -22,3 +22,9 @@
 - Recorded verdicts kept (the plan fixed the residual with alpha); the second reading leaves wave_drawdown and wave_v_shape refuted. The three looks stand. Recommendation still narrow, reason rewritten; next step to judge a wave signal against published yearly fallen-angel volumes (2001-02, 2005, 2008-09, 2015-16, 2020), not started.
 - Files: knowledge/studies/2026-12-21_eda_fallen-angels/ (beyond_controls.py, build_page.py, eda.md, fallen_angels.html, study.yaml, results/), knowledge/reports/IDEAS.md, this file.
 - Status: COMPLETE; lead decision pending.
+
+### 2026-12-22 — G225: IDEA-110 looks' t at the right Newey-West lag (researcher session rf-team-g162-credit-hedge)
+- run_look passes the horizon in sessions (21) as the NW lag in rows; with month-end scores a row is a month, so the right lag is 1. right_lag.py reproduces the recorded t at lag 21 from the same inputs and cut, then reads lag 1: P7-1 1.69, P7-2 1.81, P7-3 1.10 (recorded 2.43, 2.03, 2.59). Ledger rows unchanged; the tool fix is G238 (not touched here).
+- Page table 4 and conclusion, eda.md section 7 and reason, card and study.yaml now rest on the right-lag numbers. Recommendation still narrow.
+- Files: knowledge/studies/2026-12-21_eda_fallen-angels/ (right_lag.py, results/right_lag.json, build_page.py, fallen_angels.html, eda.md, study.yaml), knowledge/reports/IDEAS.md, this file.
+- Status: COMPLETE; lead decision pending.

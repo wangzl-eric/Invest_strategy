@@ -110,7 +110,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-21_eda_fallen-angels` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-110 mechanism hold up in the data, link by link: is the fallen-angel funds' excess over HYG, after the BB tilt and duration, concentrated in the two years after a downgrade wave?
-- **Verdict**: narrow: beyond its controls ANGL earned +5.1% a year after downgrade waves (training, t 3.5) and about zero otherwise and after 2021; three looks t 2.0-2.6; no fall inside the dated waves (pressure, trace refuted); W2 leans on the Fed; a real-time wave signal, judged against published yearly fallen-angel volumes, is needed before any screen
+- **Verdict**: narrow: beyond its controls ANGL earned +5.1% a year after downgrade waves (training, t 3.5) and about zero otherwise and after 2021; three looks positive, t 1.1-1.8 at the right Newey-West lag; no fall inside the dated waves (pressure, trace refuted); W2 leans on the Fed; a real-time wave signal, judged against published yearly fallen-angel volumes, is needed before any screen
 - **Next step**: lead decision; then, if approved, a plan for a free real-time downgrade-wave signal (ANGL month-end volume, HY-IG gap), checked without reading returns
 
 | Input | From | Check |
