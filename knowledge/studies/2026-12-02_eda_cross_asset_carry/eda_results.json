@@ -422,5 +422,18 @@
     "note": "median ratio over classes 0.98",
     "error": null,
     "seconds": 0.01
+  },
+  {
+    "check": "zero_rates_shrink_the_gap",
+    "link": "failure:zero_rates",
+    "implication": "with every central bank near zero the gap between the high and the low currencies is small",
+    "refuted_if": "median month-end gap (three highest less three lowest currencies) in the zero_rates state is not below the median outside it",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {},
+    "note": "numbers kept on the owner's computer (exchange terms)",
+    "error": null,
+    "seconds": 3.74
   }
 ]

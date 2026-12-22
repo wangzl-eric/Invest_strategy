@@ -99,6 +99,7 @@ What the data add:
 | `wc_equity_bear_reshuffles` | failure:equity_bear | (2c) a recession moves curves and reshuffles the within-class ranking | the 1-month rank autocorrelation of w in equity_bear months minus other months is 0 or above | holds — difference -0.028 | inside 0.929, outside 0.957, difference -0.028, months_inside 2, months_outside 170 |
 | `wc_hiking_turns_fx` | failure:hiking_cycle | (2c) a hiking cycle turns the currency ranking over | the 1-month rank autocorrelation of w among the eight currencies in hiking_cycle months minus others is 0 or above | holds — difference -0.002 | inside 0.994, outside 0.996, difference -0.002, months_inside 12, months_outside 160 |
 | `wc_dispersion_after_2021` | failure:post_2021 | (2c) the within-class carry differences are smaller from 2021 on | the median over classes of the within-class IQR of the score, post_2021 over earlier months, is 1.0 or more | holds — median ratio over classes 0.98 | median_ratio 0.979, by_class {'energy': 0.786, 'metals': 4.055, 'agriculture': 1.068, 'equity': 1.049, 'livestock': 0.688, 'fx': 0.909}, months_post 57 |
+| `zero_rates_shrink_the_gap` | failure:zero_rates | with every central bank near zero the gap between the high and the low currencies is small | median month-end gap (three highest less three lowest currencies) in the zero_rates state is not below the median outside it | holds — numbers kept on the owner's computer (exchange terms) |  |
 <!-- eda-checks:end -->
 
 **How to read the failure rows.** `holds` means the sentence in the row was seen.
@@ -188,6 +189,7 @@ The residual share of the score's ranks is 0.35 with class dummies and 0.64 with
 | a long equity bear market | `equity_bear` | no (just under the line) | mean pairwise daily correlation 0.19 inside against 0.14 outside, 49 sessions |
 | fast hikes misprice the rate curves | `hiking_cycle` | yes, thinly | median ratio 1.30 over six rate roots; ZQ 5.5, ZT 2.0, ZB 1.6, UB 1.0, ZF 0.9, ZN 0.4, mostly on 4 inside months |
 | publication crowds the ranking | `post_2021` | no | interquartile range 1.20 times its earlier level |
+| every central bank near zero shrinks the gap (added 2026-12-22, G262; currencies only) | `zero_rates` | yes: the gap between the three highest and the three lowest currencies is smaller in the state. Not blind: G244 had already shown the gap year by year | numbers kept on the owner's computer (exchange terms) |
 
 ## 5. Spec choices
 
