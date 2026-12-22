@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "spec_path": "alpha_research/research/signals/fomc_days_ts_idea075/signal.yaml",
+  "spec_kind": "signal",
+  "spec_id": "fomc_days_ts_idea075",
+  "spec_hash": "f94b080e7755852197479d78ec186fc996b0d6e4e7af1c0cc7d53bc29d5cfe5c",
+  "spec_sha256": "497b69390acbf33ca32257cea7a8b9d1e61348a37725acf09f0a5c2e3ecec551",
+  "n_trials": 18,
+  "commit": "1f156465dab09d84fb59b74bf67b85bf0773fca5",
+  "pushed": true,
+  "checker_session": "spec-check-bf76128a-5513-409b-a0b6-6bfd683b9bf6",
+  "checked_at": "2026-12-22T09:45:15+00:00",
+  "status": "hold",
+  "findings": [
+    {
+      "item": "look_ahead",
+      "result": "ok",
+      "detail": "Signal (library/macro_announcement.py:145) takes windows from the dated-ahead FOMC calendar (scheduled only, research.py:264-300) and the NYSE schedule; no shift(-k), fit or pre-shift. Under fill same_close compute_scores lags every market frame one row (registry.py:127, bundle.py:156); band, high-vol split and baselines use data to t-1 (evaluate.py:651-654, 682, 765). DTB3 lag is in pit.py. Checked with made-up prices and the real FOMC date list: 175 decisions 2000-2021 give 175 flags, each the session before; score at t unchanged with all market rows >= t removed; 0 mismatches at 54 truncation clocks with the spec's own params; test_signals_truncation -k macro_announcement_window 4 passed, test_signals_fill_same_close 10 passed (exit 1 is only the repo-wide coverage floor on a partial run)."
+    },
+    {
+      "item": "n_trials",
+      "result": "ok",
+      "detail": "18 = the 17 of macro_announcement_ts_idea075_set3 (12 universe x kinds x control specs incl. itself, P7-1..3, held first spec, set-2 spec) plus this spec. Ledger flow_positioning has 15 rows, incl. this idea's 3 looks; no recorded run of any IDEA-075 spec. 18 >= 16."
+    },
+    {
+      "item": "thesis_match",
+      "result": "hold",
+      "detail": "The screen cannot pass if the thesis is true. half_life gate (screen.py:124-129): half-life >= rebalance_days = 1, with lag 1 in DECAY_LAGS (evaluate.py:52, decay() 338-369). For a one-session score the half-life is below 1 whenever the session after the decision earns less than half of what the decision day earns, which is what the thesis says (premium on the decision day only). Made-up prices with the premium planted on the decision day only: half-life 0.49 / 0.54 / 0.49 sessions (no noise; with drift; very large premium with noise), all fail, so the size of the effect does not help. A PASS would need the day after to earn at least half as much, by drift or noise. IDEAS.md already says the gate rejects a one-session premium by construction (IDEA-082 triage, and IDEA-075's G83 note); the spec header and its reading rules 1 and 3 do not mention it. This is a property of the test, not a pass-chance estimate. Gates are the owner's."
+    },
+    {
+      "item": "thesis_match",
+      "result": "ok",
+      "detail": "Apart from the half-life gate: horizon 1 and time_series match the 'when to hold' claim; sign positive (1 = hold); universe SPY, IWM, EFA, EEM, EWJ is core pool, long only, universe_rules 2, no friction needed; gate_rules 3 is current, so the drift control is the joint spanning alpha (t > 1.645) against equal_weight, inverse_vol, momentum_12_1."
+    },
+    {
+      "item": "thesis_match",
+      "result": "note",
+      "detail": "Set 3's band makes the screened book hold 0.75 of gross on flagged sessions and 0.25 on all others (made-up run). With about 3% of sessions flagged, roughly nine tenths of its exposure-sessions are between meetings. Reading rules 3 and 4 ('mean after costs since 2015' above or at/below zero) do not say which mean; on this book it is mostly ordinary equity drift, not the FOMC effect. The IC and fdr gate test FOMC-day excess return against zero, not against other days; only the spanning regression controls drift, and the header's 'no more than other days at the same place in the month' is shown, not gated."
+    },
+    {
+      "item": "thesis_match",
+      "result": "note",
+      "detail": "fill: same_close departs from factory_config execution.convention t+1_open and needs the owner's word (spec header; commit b215766a says not to merge before it). The integer-share native replay is skipped for this fill (research_pack/capture.py)."
+    },
+    {
+      "item": "economic_case",
+      "result": "ok",
+      "detail": "Economically supported: yes - holders who cut equity or buy protection ahead of a dated, market-wide news release plausibly keep paying whoever carries it, the payment cannot be had without bearing the jump, one round trip eight times a year in the most liquid equity ETFs is small against it, and the literature (Savor-Wilson, Lucca-Moench) with its own reported fading after 2015 (Kurov et al.) is stated as a failure condition. Thesis block and who->pressure->trace->returns chain (eda_plan.md section 1) are written, each link testable."
+    },
+    {
+      "item": "eda",
+      "result": "note",
+      "detail": "Evidence for the chain is weak in places for equities: FOMC-day equity risk ratio 1.06 (band 0.98-1.15), the common-factor (pressure) link reached +0.02 of its +0.03 line, and VIX does not rise measurably in the session before, so 'protection was bid before them' is only partly shown (the fall over the day is)."
+    },
+    {
+      "item": "live_sources",
+      "result": "ok",
+      "detail": "live: official/events/us_macro/native (ingest 2026-12-22, sign-off WARN 2026-11-03; scheduled dates to 2027-11). live: yfinance/bars/etf_us/1d (ingest 2026-12-21, sign-off WARN 2026-12-21). live: fred/macro/global/native for DTB3 (in the earlier full sign-offs, latest sign-off WARN 2026-12-22 for other series; DTB3 observations to 2026-11-25; the 2026-12-21 verify FAIL is two DGS10 golden rows). No input frozen or provisional."
+    },
+    {
+      "item": "live_sources",
+      "result": "note",
+      "detail": "Open issue ETF-KI-6: ret_total on the split-window ex-dates of ETF-KI-5 can be wrong, EEM and EFA among the funds."
+    },
+    {
+      "item": "committed",
+      "result": "ok",
+      "detail": "Spec clean, commit 1f156465, on origin/claude/rf-team-g261-fomc-days; signal module committed (75659729) and unmodified; worktree clean; gate_rules 3 = screen current."
+    },
+    {
+      "item": "eda",
+      "result": "ok",
+      "detail": "eda check IDEA-075 --spec: all ok (plan before data, data before spec, 3 looks = ledger = eda.md, all to 2021-12-31, n_trials 18 >= 4). No chain link refuted; horizon 1 and time_series agree with eda.md section 5."
+    },
+    {
+      "item": "eda",
+      "result": "note",
+      "detail": "eda.md section 5 advises reading the score with the month-end flag as a control (35% of FOMC sessions are in the window); the spec turns it off with a stated reason and shows the split after the run, so turn-of-month returns can enter the gated statistic. eda.md section 4 says the looks cannot say which asset class earns the premium and equity days are barely riskier; the spec is equity only."
+    }
+  ]
+}

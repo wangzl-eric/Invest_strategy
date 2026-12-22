@@ -28,6 +28,12 @@
 # 0.75 of the target and leaves it at 0.25, so the screen's book keeps about a quarter long between meetings;
 # the gate IC is on the score itself and the spanning regression takes out what an always-long book earns.
 #
+# Known before any run (pre-check 2026-12-22, verdict HOLD): gate set 3 also requires an IC half-life of at
+# least one session (`rebalance_days`). It is the lag at which the score, read that many sessions late, keeps
+# half its IC. A premium that sits on the decision day alone keeps nothing one session late, so its half-life
+# is about 0.5 and the screen fails it whatever its size. Gates are the owner's; this spec is not to be run
+# until that is settled.
+#
 # Point in time: the macro_calendar input (lake official/events/us_macro/native, owner sign-off WARN
 # 2026-11-03) dates every scheduled release five weekdays before it; which days are sessions comes from the
 # NYSE's schedule as published ahead (forward_calendar nyse_scheduled).
@@ -87,8 +93,8 @@ thesis:
   rationale: >-
     A scheduled FOMC decision moves the discount rate of every stock at once, at a time everybody knows.
     Holders who cut stock exposure or buy protection before it pay whoever keeps the market-wide news risk
-    through the day. In our data the VIX falls over FOMC sessions on average, so protection was bid before
-    them and released after.
+    through the day. In our data the VIX falls over FOMC sessions on average; it does not rise measurably over
+    the session before, so the buying of protection ahead of the date is not shown.
   earns:
     source: risk_premium
     detail: >-

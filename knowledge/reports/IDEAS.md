@@ -2914,7 +2914,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 **Statement.** On days when the FOMC, CPI or payroll numbers are scheduled, a large share of the year's macro risk is resolved at once, and investors are paid for holding risky assets through it. An ETF should return more, per unit of risk, on the session that contains a scheduled macro announcement than on its other sessions.
 
 **Thesis.**
-- *Economic rationale:* a scheduled FOMC decision moves the discount rate of every stock at once, on a date everybody knows. Holders who cut stock exposure or buy protection before it pay whoever keeps the market-wide news risk through the day. The trace in our data: the VIX falls 2.2% on average over an FOMC session ($t$ −3.6), so protection was bid before it and released after.
+- *Economic rationale:* a scheduled FOMC decision moves the discount rate of every stock at once, on a date everybody knows. Holders who cut stock exposure or buy protection before it pay whoever keeps the market-wide news risk through the day. The trace in our data: the VIX falls 2.2% on average over an FOMC session ($t$ −3.6). Over the session before it rises only 0.2% ($t$ 0.4), so the buying of protection ahead of the date is not shown.
 - *What it earns:* **risk premium** — the holder carries market-wide news risk on a day everybody knows. The date is public, but nobody collects the premium without carrying the risk.
 - *When it fails:*
   - the effect has been published since 2011 to 2015 and was weaker after 2015 (Kurov, Wolfe & Gilbert 2021), so holders may now sit through the decision · proxy `post_2021`
