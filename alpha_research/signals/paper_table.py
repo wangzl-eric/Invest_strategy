@@ -75,7 +75,7 @@ def _row(ic: pd.Series, split: Dict[str, Any], h: int) -> Dict[str, Any]:
 
 
 def screen_paper_table(
-    eval_frames: Mapping[str, Any], *, scope: str, h: int
+    eval_frames: Mapping[str, Any], *, scope: str, h: int, fill: str = "next_open"
 ) -> Dict[str, Any]:
     """Per-segment IC table for the signal and its baselines from captured frames.
 
@@ -93,7 +93,8 @@ def screen_paper_table(
         if b is not None and gate in b and b[gate].notna().any():
             rows[name] = {"kind": "gate baseline", **_row(b[gate], split, h)}
     fwd, adj = eval_frames["fwd_excess_primary"], eval_frames["adj_open"]
-    for name, s in display_baseline_scores(adj).items():
+    seen = adj.shift(1) if fill == "same_close" else adj  # G261: closes to t-1
+    for name, s in display_baseline_scores(seen).items():
         b_ic = daily_ic(s.reindex(fwd.index), fwd, scope)
         if gate in b_ic and b_ic[gate].notna().any():
             rows[name] = {"kind": "display baseline", **_row(b_ic[gate], split, h)}
@@ -232,7 +233,9 @@ def screen_raw_sharpe(
         len(universe),
     )
     rules = rules if rules is not None else screen_rules_for(manifest)
-    band = band_width(r_oo, rules.no_trade_band) if rules.no_trade_band else None
+    delay = 0 if getattr(manifest, "fill", "next_open") == "same_close" else 1
+    r_known = r_oo if delay else r_oo.shift(1)
+    band = band_width(r_known, rules.no_trade_band) if rules.no_trade_band else None
     book = (
         f"long-only book `{name}`, net of {cost_bps:g} bps"
         if isinstance(cost_bps, (int, float))
@@ -261,12 +264,13 @@ def screen_raw_sharpe(
         cost_bps=cost_bps,
         self_financing=False,
         band=band,
+        delay=delay,
     )
     total = pf["net"] + cash.reindex(pf.index)  # idle cash and collateral earn cash
     try:
         spy = (
             ext.etf("tr_index")["SPY"].pct_change(fill_method=None)
-            if futures
+            if futures or not delay
             else open_to_open_returns(adjusted_open(ext, ["SPY"]))["SPY"]
         )
     except Exception:  # noqa: BLE001 — the strategy row still prints

@@ -153,6 +153,17 @@ class SignalBundle:
                 idx = idx.union(frame.index)
         return idx
 
+    def lag_market_data(self) -> "SignalBundle":
+        """Every market frame one row later, so the row of t holds what was known at t-1
+        (G261, ``fill: same_close``). The published macro calendar is left as it is."""
+        data = {
+            kind: fields
+            if kind == "macro_calendar"
+            else {f: frame.shift(1) for f, frame in fields.items()}
+            for kind, fields in self.data.items()
+        }
+        return SignalBundle(research_clock=self.research_clock, data=data)
+
     def truncate(self, clock: str | pd.Timestamp) -> "SignalBundle":
         """The bundle as of an earlier clock (never later than this one)."""
         clock = min(pd.Timestamp(clock).normalize(), self.research_clock)

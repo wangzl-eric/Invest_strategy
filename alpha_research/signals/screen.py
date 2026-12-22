@@ -354,7 +354,10 @@ def screen(
         )
 
         paper_t = screen_paper_table(
-            eval_frames, scope=manifest.scope, h=manifest.primary_horizon
+            eval_frames,
+            scope=manifest.scope,
+            h=manifest.primary_horizon,
+            fill=manifest.fill,
         )
         paper = render_screen_paper(paper_t)
     except Exception as exc:  # noqa: BLE001 — a display table never fails a screen

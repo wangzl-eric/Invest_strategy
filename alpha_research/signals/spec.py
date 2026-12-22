@@ -101,6 +101,11 @@ class SignalManifest(BaseModel):
     # DX163: how a leveraged or inverse product's costs are modelled, by ticker
     # (alpha_research/factory/friction.py). In the spec hash when declared.
     friction: FrictionMap = Field(default_factory=dict)
+    # G261: where an ETF book trades. "next_open" (D11): a score at the close of t fills at
+    # the t+1 open. "same_close": it fills at the close of t, so the signal, the baselines and
+    # the sizing see market data to t-1 only (``SignalBundle.lag_market_data``); only a
+    # published schedule may be read at t. In the spec hash only when "same_close".
+    fill: Literal["next_open", "same_close"] = "next_open"
     n_trials: int = 1  # declared variants tried before this spec (a floor)
     start: Optional[str] = None  # ISO date: earliest data the bundle loads
     author: str = ""
@@ -178,6 +183,37 @@ class SignalManifest(BaseModel):
             )
         return self
 
+    @model_validator(mode="after")
+    def _check_fill(self) -> "SignalManifest":
+        if self.fill == "next_open":
+            return self
+        kinds = {i.kind for i in self.inputs}
+        if "macro_calendar" not in kinds:
+            raise ValueError(
+                "fill 'same_close' is for a trade on a published schedule: it needs a "
+                "`macro_calendar` input"
+            )
+        if self.asset_class != "etf":
+            raise ValueError("fill 'same_close' is for ETF specs only")
+        other = sorted(kinds - {"etf_bars", "fred", "macro_calendar"})
+        fred = [i for inp in self.inputs if inp.kind == "fred" for i in inp.ids]
+        if other or set(fred) - {"DTB3"}:
+            raise ValueError(
+                "fill 'same_close' lags the market data by one session, built for "
+                f"`etf_bars` and DTB3 only (got {other or fred})"
+            )
+        if self.params.get("before_open"):
+            raise ValueError(
+                "fill 'same_close': the window flag of `before_open` releases is built "
+                "for the next-open label; leave `before_open` empty"
+            )
+        return self
+
+    @property
+    def fill_delay(self) -> int:
+        """Sessions from the score's date to the session it fills on."""
+        return 0 if self.fill == "same_close" else 1
+
     def spec_hash(self) -> str:
         """sha256 of the *economic* spec — the ledger's trial identity.
 
@@ -206,6 +242,8 @@ class SignalManifest(BaseModel):
             spec["gate_rules"] = self.gate_rules
         if self.universe_rules != 1:
             spec["universe_rules"] = self.universe_rules
+        if self.fill != "next_open":
+            spec["fill"] = self.fill
         spec.update(friction_spec(self.friction))
         blob = json.dumps(spec, sort_keys=True, default=str)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
@@ -217,6 +255,8 @@ class SignalManifest(BaseModel):
                 data.pop(key, None)
         if data.get("asset_class") == "etf":
             data.pop("asset_class")
+        if data.get("fill") == "next_open":
+            data.pop("fill")
         for key in ("gate_rules", "universe_rules"):
             if data.get(key) == 1:
                 data.pop(key)

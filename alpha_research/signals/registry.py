@@ -124,6 +124,8 @@ def compute_scores(manifest: SignalManifest, bundle: SignalBundle) -> pd.DataFra
     Columns are reindexed to the universe (an instrument with no score is NaN).
     """
     fn = resolve_signal_fn(manifest.signal_fn)
+    if getattr(manifest, "fill", "next_open") == "same_close":
+        bundle = bundle.lag_market_data()  # G261: nothing from the session it trades at
     scores = fn(bundle, dict(manifest.params))
     return validate_scores(scores, manifest.target_universe, bundle.research_clock)
 

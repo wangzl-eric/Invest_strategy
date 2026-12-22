@@ -50,6 +50,8 @@ def screen_native(
     """
     from alpha_research.research_pack.native import native_book
 
+    if manifest.fill != "next_open":
+        return None  # G261: this replay fills at the next open, which is another trade
     if manifest.asset_class != "etf":
         # Integer-share ETF replay only; futures replay on the native engine needs the
         # UP-6 margin economics (F1/F2) and the micros sizing (F6).

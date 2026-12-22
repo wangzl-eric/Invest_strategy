@@ -154,6 +154,9 @@ display(perf)
 iplots.cumulative(books)
 """
 
+BOOKS_CLOSE = BOOKS.replace("traded at the next open", "traded at the close of t")
+assert BOOKS_CLOSE != BOOKS
+
 NATIVE = """\
 # Diagnostic for a PASS (does not change the verdict): the signal book and the long-only
 # book on the native event-driven engine at the first-live capital — whole shares, IBKR
@@ -213,6 +216,20 @@ LABELS_RULES = LABELS.replace(
     "display(pd.DataFrame(ic_summary(ic, h, screen_rules_for(manifest).ic_tstat_method)).T)\n",
 )
 assert LABELS_RULES != LABELS
+# G261: fill at the close of t (close-to-close labels)
+LABELS_CLOSE = (
+    LABELS_RULES.replace(
+        "manifest.asset_class).reindex", "manifest.asset_class, manifest.fill).reindex"
+    )
+    .replace(
+        "forward_excess_returns(adj, rf, h)",
+        "forward_excess_returns(adj, rf, h, manifest.fill_delay)",
+    )
+    .replace(
+        "trades at the t+1 open (D11)", "trades at the close of t (fill: same_close)"
+    )
+)
+assert LABELS_CLOSE.count("manifest.fill") == 2
 IC_TEXT = (
     "## 3 · Labels and daily IC\n\nThe gate statistic is the time-series IC "
     "(an undemeaned pooled correlation) for `time_series` specs and the rank IC "
@@ -254,7 +271,13 @@ def screen_notebook(
         new_code_cell(SIGNAL_SRC),
         new_code_cell(SIGNAL_RUN),
         new_markdown_cell(IC_TEXT if rules_v1 else IC_TEXT_RULES),
-        new_code_cell(LABELS if rules_v1 else LABELS_RULES),
+        new_code_cell(
+            LABELS_CLOSE
+            if manifest.fill == "same_close"
+            else LABELS
+            if rules_v1
+            else LABELS_RULES
+        ),
         new_markdown_cell(
             "## 4 · Evaluation battery\n\nBaselines, folds, decay, spanning α."
         ),
@@ -262,7 +285,7 @@ def screen_notebook(
         new_code_cell(FOLDS),
         new_code_cell(DECAY),
         new_markdown_cell("## 5 · Books"),
-        new_code_cell(BOOKS),
+        new_code_cell(BOOKS_CLOSE if manifest.fill == "same_close" else BOOKS),
         *(
             [
                 new_markdown_cell("## 5b · Native replay (diagnostic)"),

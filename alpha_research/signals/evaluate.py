@@ -76,7 +76,7 @@ def futures_label_index(bundle: SignalBundle, universe) -> pd.DataFrame:
 
 
 def label_index(
-    bundle: SignalBundle, universe, asset_class: str = "etf"
+    bundle: SignalBundle, universe, asset_class: str = "etf", fill: str = "next_open"
 ) -> pd.DataFrame:
     """The price index labels and books are measured on, by asset class.
 
@@ -85,6 +85,8 @@ def label_index(
     """
     if asset_class == "futures":
         return futures_label_index(bundle, universe)
+    if fill == "same_close":  # G261: close-to-close total returns, filled at the close
+        return bundle.etf("tr_index").reindex(columns=universe)
     return adjusted_open(bundle, universe)
 
 
@@ -128,10 +130,14 @@ def risk_free_daily(bundle: SignalBundle, index: pd.DatetimeIndex) -> pd.Series:
 
 
 def forward_excess_returns(
-    adj_open: pd.DataFrame, rf: pd.Series, h: int
+    adj_open: pd.DataFrame, rf: pd.Series, h: int, delay: int = 1
 ) -> pd.DataFrame:
-    """Return from the t+1 open to the t+1+h open, minus ``h`` days of rf known at t."""
-    fwd = adj_open.shift(-(1 + h)) / adj_open.shift(-1) - 1.0
+    """Return from the fill to ``h`` sessions later, minus ``h`` days of rf known at t.
+
+    ``delay`` sessions from t to the fill: 1 = the t+1 open (D11), 0 = the close of t
+    (G261, ``adj_open`` then holds closes).
+    """
+    fwd = adj_open.shift(-(delay + h)) / adj_open.shift(-delay) - 1.0
     return fwd.sub(rf * h, axis=0)
 
 
@@ -469,8 +475,10 @@ def portfolio_returns(
     cost_bps: CostBps,
     self_financing: bool,
     band: Optional[pd.Series] = None,
+    delay: int = 1,
 ) -> pd.DataFrame:
-    """Daily gross / net excess returns of trading ``weights`` at the next open.
+    """Daily gross / net excess returns of trading ``weights`` at the next open
+    (``delay`` 0: at the same close, G261, ``r_oo`` then close-to-close).
 
     Weights decided after the close of t are held over [open t+1, open t+2],
     which ``r_oo`` books on t+2: hence the 2-session shift. Costs are charged
@@ -491,9 +499,10 @@ def portfolio_returns(
         else banded_held(w, rebalance_days, band)
     )
     ret = r_oo if self_financing else r_oo.sub(rf, axis=0)
-    gross = (w.shift(2) * ret).sum(axis=1, min_count=1)
+    lag = delay + 1  # sessions from the decision to the day its return is booked
+    gross = (w.shift(lag) * ret).sum(axis=1, min_count=1)
     dw = w.diff().abs()
-    turnover = dw.sum(axis=1).shift(2)
+    turnover = dw.sum(axis=1).shift(lag)
     if isinstance(cost_bps, (int, float)):
         net = gross - turnover * cost_bps / 1e4
     else:
@@ -501,7 +510,7 @@ def portfolio_returns(
         if per.isna().any():
             missing = sorted(per.index[per.isna()])
             raise ValueError(f"cost_bps has no value for {missing}")
-        net = gross - (dw * per).sum(axis=1).shift(2) / 1e4
+        net = gross - (dw * per).sum(axis=1).shift(lag) / 1e4
     return pd.DataFrame({"gross": gross, "net": net, "turnover": turnover}).dropna()
 
 
@@ -638,13 +647,17 @@ def evaluate(
     rb = manifest.rebalance_days
     asset = manifest.asset_class
     scores = scores.reindex(columns=universe)
-    adj = label_index(bundle, universe, asset).reindex(scores.index)
+    fill = getattr(manifest, "fill", "next_open")
+    delay = 0 if fill == "same_close" else 1
+    seen = bundle if delay else bundle.lag_market_data()  # baselines: data to t-1
+    adj = label_index(bundle, universe, asset, fill).reindex(scores.index)
     rf = label_rf(bundle, scores.index, asset)
-    fwd = {k: forward_excess_returns(adj, rf, k) for k in HORIZONS}
-    r_oo = open_to_open_returns(adj)
+    fwd = {k: forward_excess_returns(adj, rf, k, delay) for k in HORIZONS}
+    r_oo = open_to_open_returns(adj)  # close-to-close under fill same_close
     # How the books are costed: sets 1 and 2 hold the target and charge the flat cost;
     # set 3 trades inside a no-trade band and charges each ETF its measured cost (UP-29)
-    band = band_width(r_oo, rules.no_trade_band) if rules.no_trade_band else None
+    r_known = r_oo if delay else r_oo.shift(1)  # returns complete when the book is set
+    band = band_width(r_known, rules.no_trade_band) if rules.no_trade_band else None
     cost_info: Optional[Dict[str, Any]] = None
     if rules.cost_model == "etf_measured":
         cost_bps, cost_info = measured_cost(universe, rules, asset, cost_bps)
@@ -663,8 +676,7 @@ def evaluate(
 
     # regime splits on the primary-horizon IC
     halves = np.array_split(primary_ic.index, 2)
-    ew_ret = r_oo.mean(axis=1)
-    vol = ew_ret.rolling(63, min_periods=63).std()
+    vol = r_known.mean(axis=1).rolling(63, min_periods=63).std()
     high_vol = vol > vol.expanding(min_periods=252).median()
     regimes = {
         "first_half": primary_ic.loc[halves[0], gate_col],
@@ -686,6 +698,7 @@ def evaluate(
         rebalance_days=rb,
         cost_bps=cost_bps,
         band=band,
+        delay=delay,
         self_financing=self_fin,
     )
     ew_w = positions(scores.notna().astype(float).where(scores.notna()), "time_series")
@@ -696,6 +709,7 @@ def evaluate(
         rebalance_days=rb,
         cost_bps=cost_bps,
         band=band,
+        delay=delay,
         self_financing=False,
     )
     rec("portfolio_signal", sig_pf)
@@ -713,6 +727,7 @@ def evaluate(
             rebalance_days=rb,
             cost_bps=cost_bps,
             band=band,
+            delay=delay,
             self_financing=False,
         )
         rec("portfolio_long_flat", lf_pf)
@@ -730,6 +745,7 @@ def evaluate(
             rebalance_days=rb,
             cost_bps=cost_bps,
             band=band,
+            delay=delay,
             self_financing=False,
         )
         rec(f"portfolio_top_{k}", tk_pf)
@@ -746,7 +762,7 @@ def evaluate(
         portfolios["quantile_spread"] = {"n_quantiles": nq, **hac_mean_test(spread, h)}
 
     # baselines: IC, spanning alpha and incremental IC
-    base = baseline_scores(bundle, universe, scope, asset)
+    base = baseline_scores(seen, universe, scope, asset)
     base_rows: Dict[str, Any] = {}
     regressors: Dict[str, pd.Series] = {}
     baseline_rule = rules.baseline_rule(scope)  # ic_and_spanning under rule set 1
@@ -761,6 +777,7 @@ def evaluate(
             rebalance_days=rb,
             cost_bps=cost_bps,
             band=band,
+            delay=delay,
             self_financing=self_fin,
         )
         rec(f"baseline_ic_{name}", b_ic)
@@ -830,6 +847,7 @@ def evaluate(
                 cost_bps=c2,
                 self_financing=sf,
                 band=band,
+                delay=delay,
             )
 
         s2 = at_c2(positions(scores, scope, kind), self_fin)

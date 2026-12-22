@@ -58,7 +58,10 @@ def _paper_lines(manifest, eval_frames: Dict[str, Any]) -> List[str]:
 
         return render_screen_paper(
             screen_paper_table(
-                eval_frames, scope=manifest.scope, h=manifest.primary_horizon
+                eval_frames,
+                scope=manifest.scope,
+                h=manifest.primary_horizon,
+                fill=manifest.fill,
             )
         )
     except Exception as exc:  # noqa: BLE001 — older packs may lack a frame
@@ -242,7 +245,8 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
         "",
         "## Books",
         "",
-        f"Traded at the next open, {cost_label(battery['cost_bps_one_way'])} per unit of turnover.",
+        f"Traded at the {'same close' if manifest.fill == 'same_close' else 'next open'}, "
+        f"{cost_label(battery['cost_bps_one_way'])} per unit of turnover.",
         "",
         "| book | ann. return | ann. vol | Sharpe |",
         "|---|---|---|---|",

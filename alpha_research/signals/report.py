@@ -141,7 +141,8 @@ def render_verdict(
         "",
         f"Sample {s['first_score']} → {s['last_score']} ({s['n_instruments']} instruments); "
         f"research clock {s['research_clock']} (embargo cutoff {r['embargo_cutoff']}). "
-        f"Labels: forward excess return from the t+1 open. Gate statistic: `{gate}`.",
+        f"Labels: forward excess return from the {'close of t (fill: same_close)' if m.fill == 'same_close' else 't+1 open'}. "
+        f"Gate statistic: `{gate}`.",
         "",
         *(paper or []),
         "## Gates",

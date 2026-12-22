@@ -249,7 +249,13 @@ class ConditionSpec(BaseModel):
     def base_manifest(self) -> Optional[SignalManifest]:
         if self.base.kind != "signal":
             return None
-        return load_signal_manifest(_repo_path(self.base.manifest))
+        base = load_signal_manifest(_repo_path(self.base.manifest))
+        if base.fill != "next_open":  # the condition test measures from the next open
+            raise ValueError(
+                f"base signal {base.signal_id} fills at the {base.fill}: the condition "
+                "test is built for the next-open fill"
+            )
+        return base
 
     @property
     def family(self) -> str:
