@@ -325,38 +325,116 @@ def section2() -> str:
 
 
 # ----------------------------------------------------------------------------------------------- 3 distribution
+def _src(url, text="来源"):
+    return f' <a href="{url}">[{text}]</a>'
+
+
+# every cause below was read on the page behind its link (2026-12-22); a day or month whose cause no page we opened
+# states is left out and shows "—"
 EVENTS_DAY = {
-    "2020-03-17": "美国国债在“抢现金”中和股票一起被卖，联储 3-15 已降息并启动购债",
-    "2020-03-18": "同上，流动性最差的几天",
-    "2020-03-10": "同上，国债收益率反弹，现金需求",
-    "2020-03-11": "同上",
-    "2004-04-02": "3 月非农新增就业远超预期（+308k），加息预期提前",
-    "2008-09-19": "雷曼破产后一周，财政部 9-19 宣布货币基金担保和不良资产计划，避险买盘回吐",
-    "2008-03-24": "贝尔斯登被收购后一周，避险买盘回吐",
-    "2022-06-13": "5 月 CPI（8.6%）之后，市场押联储 6 月加 75 个基点",
-    "2022-09-26": "英国迷你预算（9-23）引发英国国债危机，全球长债被抛",
-    "2022-03-02": "2022 年初加息预期升温，鲍威尔在国会作证",
-    "2013-07-05": "6 月非农新增就业好于预期，缩减购债（taper）冲击中",
-    "2011-08-11": "股市大反弹日，避险买盘回吐",
-    "2011-10-27": "欧元区峰会达成协议，股市大涨，避险买盘回吐",
-    "2016-11-09": "美国大选结果出来，财政刺激和通胀预期推高收益率",
-    "2010-12-07": "奥巴马和共和党达成减税协议，预期国债供给增加",
-    "2009-06-05": "5 月非农降幅小于预期，收益率跳升",
-    "2009-01-02": "年初避险买盘回吐，2 年期收益率回升",
-    "2002-10-15": "股市大涨，避险买盘回吐",
+    "2020-03-10": "股市从大跌后反弹，收益率随之回升（特朗普提出减薪资税）"
+    + _src(
+        "https://www.cnbc.com/2020/03/10/treasury-yields-climb-off-historic-lows-as-markets-attempt-to-stabilize.html",
+        "CNBC",
+    ),
+    "2020-03-11": "收益率上升而股票下跌，市场等财政刺激；前一天的 3 年期拍卖疲弱"
+    + _src(
+        "https://uk.finance.yahoo.com/news/treasuries-u-treasury-yields-climb-195109985.html",
+        "Yahoo",
+    ),
+    "2020-03-17": "10 年期收益率升约 30 个基点，股票反弹，白宫在考虑超过 1 万亿美元的刺激"
+    + _src(
+        "https://www.cnbc.com/2020/03/17/treasury-yields-rise-as-stocks-search-for-modest-recovery-after-mondays-crash.html",
+        "CNBC",
+    ),
+    "2020-03-18": "10 年期升约 12 个基点，长债被抛：1 万亿美元刺激的讨论和新增国债供给的担心"
+    + _src(
+        "https://www.cnbc.com/2020/03/18/treasury-yields-inch-higher-as-stimulus-hopes-lift-markets.html",
+        "CNBC",
+    ),
+    "2004-04-02": "当天公布 3 月非农新增就业 30.8 万"
+    + _src("https://www.bls.gov/news.release/history/empsit_04022004.txt", "BLS"),
+    "2008-09-19": "当天财政部宣布货币基金一年期担保"
+    + _src("https://home.treasury.gov/news/press-releases/hp1147", "财政部"),
+    "2022-06-13": "5 月 CPI 8.6% 之后，当天有报道称联储可能加 75 个基点；10 年期升 24 个基点"
+    + _src(
+        "https://www.cnbc.com/2022/06/13/us-bonds-2-year-treasury-rate-hits-highest-level-since-2007.html",
+        "CNBC",
+    ),
+    "2022-09-26": "英国金融资产大幅重估，英格兰银行 9-28 起买入英国国债（gilt）"
+    + _src(
+        "https://www.bankofengland.co.uk/news/2022/september/bank-of-england-announces-gilt-market-operation",
+        "英格兰银行",
+    ),
+    "2022-03-02": "10 年期升 18 个基点，投资者卖债买股；鲍威尔当天作证，说 3 月会议加息"
+    + _src(
+        "https://www.cnbc.com/2022/03/03/us-bonds-treasury-yields-rise-despite-russia-ukraine-tensions.html",
+        "CNBC",
+    )
+    + _src(
+        "https://www.federalreserve.gov/newsevents/testimony/powell20220302a.htm", "联储"
+    ),
+    "2013-07-05": "6 月非农新增就业 19.5 万，好于预期，收益率跳升"
+    + _src(
+        "https://www.bondbuyer.com/news/market-post-munis-flat-as-treasury-yields-jump-on-employment-data",
+        "Bond Buyer",
+    )
+    + _src("https://www.bls.gov/news.release/archives/empsit_07052013.htm", "BLS"),
+    "2016-11-09": "美国大选共和党全胜，预期财政刺激，收益率大涨"
+    + _src(
+        "https://fortune.com/2016/11/09/donald-trump-win-market-reaction-bond/",
+        "Fortune",
+    ),
+    "2010-12-07": "奥巴马提出减税和失业金延期方案后，投资者抛售国债；3 年期拍卖不佳使抛售加剧"
+    + _src(
+        "https://investing.com/news/forex-news/global-markets-us-bond-yields-surge,-stocks-erase-gains-179612",
+        "路透",
+    ),
+    "2009-06-05": "当天公布 5 月非农减少 34.5 万，约为前 6 个月月均降幅的一半"
+    + _src("https://www.bls.gov/news.release/archives/empsit_06052009.htm", "BLS"),
 }
 EVENTS_MONTH = {
-    "2013-05": "伯南克 5-22 提到缩减购债（taper），“缩减恐慌”开始",
-    "2009-01": "2008 年 12 月美联储宣布买长债、收益率大幅下行之后的回吐",
-    "2003-07": "6 月降到 1% 之后的反弹，抵押贷款债券对冲盘加剧卖出",
-    "2022-04": "加息预期升温，缩表计划公布",
-    "2022-09": "英国国债危机，加息 75 个基点",
-    "2016-11": "美国大选后收益率跳升",
-    "2023-09": "期限溢价上升，财政赤字和供给担忧",
-    "2022-03": "联储 3-16 开始加息",
-    "2004-04": "非农就业超预期，加息预期提前",
-    "2009-12": "供给担忧和经济数据转好",
-    "2008-04": "避险买盘回吐",
+    "2013-05": "伯南克 5-22 作证（准备稿说联储准备加快或放慢购债）"
+    + _src(
+        "https://www.federalreserve.gov/newsevents/testimony/bernanke20130522a.htm",
+        "联储",
+    ),
+    "2003-07": "联储 6-25 降到 1%"
+    + _src(
+        "https://www.federalreserve.gov/boarddocs/press/monetary/2003/20030625/default.htm",
+        "联储",
+    )
+    + "；之后抛售的原因没有核实",
+    "2022-04": "3 月会议纪要：缩表可能在 5 月之后马上开始"
+    + _src(
+        "https://www.federalreserve.gov/monetarypolicy/fomcminutes20220316.htm", "联储"
+    ),
+    "2022-09": "联储 9-21 加息 75 个基点到 3% 至 3.25%"
+    + _src(
+        "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm",
+        "联储",
+    ),
+    "2016-11": "美国大选共和党全胜，预期财政刺激"
+    + _src(
+        "https://fortune.com/2016/11/09/donald-trump-win-market-reaction-bond/",
+        "Fortune",
+    ),
+    "2023-09": "联储笔记（2023-07 到 10 月）把期限溢价上升归因于缩表、国债发行增加和经济不确定性"
+    + _src(
+        "https://www.federalreserve.gov/econres/notes/feds-notes/the-treasury-tantrum-of-2023-20240903.html",
+        "联储",
+    ),
+    "2022-03": "联储 3-16 开始加息，到 0.25% 至 0.5%"
+    + _src(
+        "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm",
+        "联储",
+    ),
+    "2004-04": "当天公布 3 月非农新增就业 30.8 万（4-2）"
+    + _src("https://www.bls.gov/news.release/history/empsit_04022004.txt", "BLS"),
+    "2008-04": "3-17 低点之后收益率上升，Bloomberg 称联储支持的贝尔斯登救助恢复了信心、避险买盘减弱（转载）"
+    + _src(
+        "https://go.mail-archive.com/obrolan-bandar@yahoogroups.com/msg60099.html", "转载"
+    ),
 }
 
 
@@ -446,7 +524,7 @@ def section3() -> str:
         "最差的十天（IEF、TLT、SHY）和当时的原因",
         ["基金", "日期", "收益", "当时的市场解释"],
         rowsd,
-        "每只基金各列十天。原因是当时的公开事件，每个日期可以对着对应的收益率走势核对；没有把握的写“—”。",
+        "每只基金各列十天。原因只写我们打开过的页面里说了的，每条后面是那一页；没有页面支持的写“—”。",
         "最差的日子有两类：一类是“流动性冲击”，国债和股票一起被卖（2020 年 3 月），一类是“收益率冲击”，通胀数据、就业数据、财政或政策消息一下子推高收益率（2004、2013、2016、2022）。"
         "不是每次股票大跌国债都会涨：2020 年 3 月 TLT 一天跌 6.7%，同一周股票也在跌。",
     )
