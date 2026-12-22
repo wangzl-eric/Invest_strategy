@@ -230,6 +230,16 @@ card's page, block 「数据探索的中间结果」.
   longer, save it under your own name. No research-pack save hook runs there, and nothing is ever run from or written into
   the main checkout or the jobs clone. JupyterLab's token is printed in `logs/research_lab.error.log` of the jobs clone.
 
+### Replay notebooks run to the end in the reading clone (G255)
+
+A replay notebook opened in JupyterLab from the reading clone no longer stops at the first stage whose recomputation
+differs from the saved one: it shows a small Chinese table (which step, saved against today's, how many rows or keys
+differ, the largest difference, the first date) with the likely cause, says 记录在案的结论不变, and continues with today's
+data. Everywhere a result is recorded (build, rerun, `research_pack check`, CI) the check stays strict. Mechanism, the
+switch `RESEARCH_PACK_ON_MISMATCH` and the date-unit rule: `docs/guides/research_pack.md` ("Replaying in the owner's
+reading clone"). The JupyterLab start script and the running kernel are not touched: a notebook picks the new behaviour
+up when it is next run after the reading clone has synced.
+
 ### Strategy cards
 
 The cover of a card is the return curve of one recorded run, read from the files that run saved. Nothing is computed

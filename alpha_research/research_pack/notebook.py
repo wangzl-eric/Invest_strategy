@@ -17,6 +17,7 @@ Two copies are written:
 from __future__ import annotations
 
 import copy
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
@@ -24,6 +25,7 @@ from typing import Any, Dict, List
 import nbformat
 from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
 
+from alpha_research.research_pack.stages import ON_MISMATCH_ENV
 from core.paths import repo_root
 
 SETUP = """\
@@ -303,12 +305,21 @@ def execute(nb: nbformat.NotebookNode, *, timeout: int = 1800) -> nbformat.Noteb
     from nbclient import NotebookClient
 
     executed = copy.deepcopy(nb)
-    NotebookClient(
-        executed,
-        timeout=timeout,
-        kernel_name="python3",
-        resources={"metadata": {"path": str(repo_root())}},
-    ).execute()
+    # a recorded replay is always strict, in the reading clone too (G255): only a person reading may see a table instead
+    before = os.environ.get(ON_MISMATCH_ENV)
+    os.environ[ON_MISMATCH_ENV] = "raise"
+    try:
+        NotebookClient(
+            executed,
+            timeout=timeout,
+            kernel_name="python3",
+            resources={"metadata": {"path": str(repo_root())}},
+        ).execute()
+    finally:
+        if before is None:
+            os.environ.pop(ON_MISMATCH_ENV, None)
+        else:
+            os.environ[ON_MISMATCH_ENV] = before
     executed.metadata["research_pack"]["replay_verified"] = True
     executed.metadata["research_pack"]["executed_at"] = datetime.now(
         timezone.utc
