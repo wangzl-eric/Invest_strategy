@@ -77,7 +77,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
 | [Drawdown early warning, which market information moves first](2026-12-04_drawdown_leaders/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_drawdown_leaders/report.md) | — |
 | [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
-| [EDA: IDEA-072 12-1 momentum within asset class](2026-12-03_eda_idea072_momentum_within_class/) | 2026-12-03 | active | 2025-09-30 | [eda_plan.md](2026-12-03_eda_idea072_momentum_within_class/eda_plan.md) | [IDEA-072](../reports/IDEAS.md#idea-072) |
+| [EDA: IDEA-072 12-1 momentum within asset class](2026-12-03_eda_idea072_momentum_within_class/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_idea072_momentum_within_class/eda.md) | [IDEA-072](../reports/IDEAS.md#idea-072) |
 | [What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null](2026-12-03_ml_signal_demo/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_ml_signal_demo/report.md) | — |
 | [Power scout: which lens can a test see?](2026-12-03_power_scout/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_power_scout/report.md) | — |
 | [Power scout round 2: momentum and the 52-week high ranked within asset class](2026-12-03_power_scout_within_class/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_power_scout_within_class/report.md) | [IDEA-072](../reports/IDEAS.md#idea-072) |
@@ -1123,16 +1123,17 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-072 12-1 momentum within asset class
 
-`2026-12-03_eda_idea072_momentum_within_class` · active · data to 2025-09-30
+`2026-12-03_eda_idea072_momentum_within_class` · complete · data to 2025-09-30
 
 - **Question**: Across the 104 core ETFs ranked within their six asset classes, does each link of the IDEA-072 chain hold (flows into a class's 12-1 winners, a persistent within-class rank, a turnover trace), and does the within-class rank say anything beyond the universe-wide 12-1 rank?
-- **Verdict**: —
-- **Next step**: held: owner decision on the screen's baseline comparison (PP-090); no data run and no P7 look until then
+- **Verdict**: closed (lead, 2026-12-22): ranking inside the classes does worse than one list of all funds where the two disagree (rank IC -0.030, t -2.37); on its own the within-class rank has rank IC +0.009 (t 0.50), not told from zero. Who wins inside a class is to a large degree the direction of last year's market. Dollar volume shows no money following the winners; fund flows are not in the lake
+- **Next step**: none; if fund share counts ever show money arriving in a class's past winners after the rank, residual momentum inside a class would be a new card with its own look
 
 | Input | From | Check |
 |---|---|---|
-| ETF bars (as-traded close, volume, daily total return) of the 104 core ETFs, SPY among them | lake etf_bars (yfinance, core list config/universe/core_etfs.yaml) | unverified |
+| ETF bars (as-traded close, volume, daily total return) of the 104 core ETFs, SPY among them; lake etf_bars, core list config/universe/core_etfs.yaml, owner sign-off WARN 2026-11-18 | lake `yfinance/bars/etf_us/1d` | signed-off |
 | regime states bear_rebound, high_vol, low_vol, vol_spike, post_2021 | alpha_research/signals/regimes.py | unverified |
+| FRED CPIAUCSL and DGS10 (point in time, from 1999) and the NBER recession months, for the same-time splits | lake `fred/macro/global/native` | signed-off |
 
 ## What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null
 
