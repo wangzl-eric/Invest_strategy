@@ -40,6 +40,7 @@ from alpha_research.signals.bundle import load_bundle
 from alpha_research.signals.library.stress import rv_stress
 from alpha_research.signals.library.vol_memory import vol_blend_ratio
 from alpha_research.signals.spec import SignalInput
+from knowledge.shared.eda import panels
 from knowledge.shared.eda.data import (
     check_clock,
     load_etf_panel,
@@ -603,3 +604,279 @@ def redundancy(d) -> pd.DataFrame:
             k: g.corr(v.reindex(idx), method="spearman") for k, v in series.items()
         }
     return pd.DataFrame(rows).T
+
+
+# ---------------------------------------------------------------------------------------------- panels P1, P3, P4
+SINCE = (
+    "2008-01-01"  # the common window of the comparisons (EMB starts in December 2007)
+)
+
+
+def distributions(d) -> pd.DataFrame:
+    """P1: sigma, S, J and g of each of the four over the plan's month-ends."""
+    idx = d.months
+    frames = {"sigma": d.sigma, "S": d.stress, "J": d.jump, "g": d.g}
+    rows = []
+    for name, f in frames.items():
+        for t in FOUR:
+            s = f[t].reindex(idx).dropna()
+            rows.append(
+                {
+                    "number": name,
+                    "fund": t,
+                    "n": len(s),
+                    "p05": s.quantile(0.05),
+                    "median": s.median(),
+                    "p95": s.quantile(0.95),
+                    "max": s.max(),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def g_by_year(d) -> pd.DataFrame:
+    g = d.g[FOUR].reindex(d.months)
+    return g.groupby(g.index.year).mean()
+
+
+#: Month-ends before a jump whose cause is a well-known public event (named from general knowledge, not checked
+#: one by one); the rest are left unnamed.
+CAUSES = {
+    "2008-08": "雷曼破产、货币基金挤兑（2008 年 9-10 月）",
+    "2008-09": "雷曼之后的继续抛售（2008 年 10 月）",
+    "2010-04": "希腊债务危机与闪崩（2010 年 5 月）",
+    "2011-07": "美国评级下调与欧债危机（2011 年 8 月）",
+    "2013-05": "美联储暗示缩减购债（2013 年 6 月）",
+    "2014-11": "油价暴跌与卢布危机（2014 年 12 月）",
+    "2015-11": "一只高收益债基金停止赎回（2015 年 12 月）",
+    "2016-10": "美国大选（2016 年 11 月）",
+    "2018-01": "股市波动率爆发（2018 年 2 月）",
+    "2018-09": "股市急跌（2018 年 10 月）",
+    "2020-01": "新冠开始扩散（2020 年 2 月）",
+    "2020-02": "新冠引发的抢现金（2020 年 3 月）",
+    "2021-01": "利率急升（2021 年 2 月）",
+    "2022-02": "俄乌战争、加息开始（2022 年 3 月）",
+    "2025-03": "美国关税公告（2025 年 4 月）",
+}
+
+
+def jump_months(d) -> pd.DataFrame:
+    """Every month-end where any of the four had J >= 2, with J of the four and of the liquid three."""
+    j = d.jump.reindex(d.months)
+    hit = j[FOUR][(j[FOUR] >= 2).any(axis=1)].index
+    out = j.loc[hit, SEVEN].copy()
+    out["n_four"] = (out[FOUR] >= 2).sum(axis=1)
+    out["n_liquid"] = (out[LIQUID] >= 2).sum(axis=1)
+    out["cause"] = [CAUSES.get(f"{x:%Y-%m}", "没有指认") for x in hit]
+    return out
+
+
+def tails(d) -> dict:
+    """P3: exceedance correlation and tail beta of the four with SPY and with IEF, daily, from 2008."""
+    r = d.ret[SEVEN].loc[SINCE:]
+    out = []
+    for t in FOUR + ["SPY", "IEF", "GLD"]:
+        for x in ("SPY", "IEF"):
+            if t == x:
+                continue
+            tb = panels.tail_beta(r[t], r[x])
+            ex = panels.exceedance_corr(r[t], r[x], qs=(0.05,))
+            out.append(
+                {
+                    "fund": t,
+                    "against": x,
+                    "beta": tb["full"]["beta"],
+                    "beta_down": tb["down"]["beta"],
+                    "beta_up": tb["up"]["beta"],
+                    "corr_lower_5": float(ex["lower_corr"].iloc[0]),
+                    "corr": r[t].corr(r[x]),
+                }
+            )
+    return pd.DataFrame(out)
+
+
+# ------------------------------------------------------------------------------- the exploration page (DX178)
+def _moments(x: pd.Series) -> dict:
+    return {
+        "n": len(x),
+        "skew": x.skew(),
+        "kurt": x.kurt(),
+        "p01": x.quantile(0.01),
+        "p05": x.quantile(0.05),
+        "vol": x.std(),
+    }
+
+
+def monthly(d, names=SEVEN) -> pd.DataFrame:
+    """Month total returns from 2008-01 (complete months only)."""
+    px = d.px[names].loc[: d.days[-1]]
+    m = px.reindex(month_ends(d.days)).pct_change(fill_method=None)
+    return m.loc[SINCE:]
+
+
+def return_distribution(d) -> pd.DataFrame:
+    """Daily and monthly returns from 2008, with and without February to April 2020."""
+    rows = []
+    for freq, frame in (("日", d.ret[SEVEN].loc[SINCE:]), ("月", monthly(d))):
+        for label, keep in (
+            ("含 2020 年春", frame),
+            ("不含 2020 年春", frame[~in_spring(frame.index)]),
+        ):
+            for t in SEVEN:
+                rows.append(
+                    {
+                        "freq": freq,
+                        "sample": label,
+                        "fund": t,
+                        **_moments(keep[t].dropna()),
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
+def same_vol(d) -> pd.DataFrame:
+    """Each asset's excess return scaled to SPY's volatility: average of the worst 5% months, tail beta on the
+    days SPY or IEF fell by more than two of their standard deviations."""
+    excess_d = d.ret[SEVEN].sub(d.rf, axis=0).loc[SINCE:]
+    cash_m = (
+        (1.0 + d.rf).cumprod().reindex(month_ends(d.days)).pct_change(fill_method=None)
+    )
+    excess_m = monthly(d).sub(cash_m.loc[SINCE:], axis=0)
+    rows = []
+    for label, keep in (("含 2020 年春", True), ("不含 2020 年春", False)):
+        md = excess_m if keep else excess_m[~in_spring(excess_m.index)]
+        dd = excess_d if keep else excess_d[~in_spring(excess_d.index)]
+        k = dd["SPY"].std() / dd.std()
+        scaled_m, scaled_d = md * k, dd * k
+        n = int(np.ceil(0.05 * len(md)))
+        for t in SEVEN:
+            row = {
+                "sample": label,
+                "fund": t,
+                "k": k[t],
+                "worst5_month": scaled_m[t].nsmallest(n).mean(),
+                "n": n,
+            }
+            for x in ("SPY", "IEF"):
+                if t != x:
+                    row[f"tail_beta_{x}"] = panels.tail_beta(scaled_d[t], dd[x])[
+                        "down"
+                    ]["beta"]
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def states(d) -> pd.DataFrame:
+    """One row per month from 2008: what was true OF that month (not known before it)."""
+    mes = month_ends(d.days).to_series().loc[SINCE:]
+    periods = pd.PeriodIndex(mes.index, freq="M")
+    recession = np.zeros(len(mes), dtype=bool)
+    for r in d.nber:
+        recession |= (periods > pd.Period(r["peak"], "M")) & (
+            periods <= pd.Period(r["trough"], "M")
+        )
+    yoy = d.cpi / d.cpi.shift(12) - 1.0
+    yoy.index = pd.PeriodIndex(yoy.index, freq="M")
+    cpi_up = (yoy - yoy.shift(3)).reindex(periods)
+    return pd.DataFrame(
+        {
+            "衰退": np.where(recession, "衰退", "扩张"),
+            "通胀": np.where(cpi_up.isna(), None, np.where(cpi_up > 0, "通胀在升", "通胀在降")),
+            "利率": np.where(
+                d.regimes["rates_rising"].reindex(mes.to_numpy()).to_numpy() == 1,
+                "利率急升",
+                "其他时候",
+            ),
+        },
+        index=mes.index,
+    )
+
+
+def by_state(d) -> pd.DataFrame:
+    """Volatility (from daily returns of the months) and mean monthly return a year, by the month's state."""
+    st = states(d)
+    m = monthly(d).reindex(st.index)
+    daily = d.ret[SEVEN].loc[SINCE:]
+    rows = []
+    for label, keep in (
+        ("含 2020 年春", ~np.zeros(len(st), dtype=bool)),
+        ("不含 2020 年春", ~in_spring(st.index)),
+    ):
+        for kind in st.columns:
+            for value in [v for v in pd.unique(st[kind]) if v is not None]:
+                sel = st.index[(st[kind] == value) & keep]
+                days = daily[daily.index.to_period("M").isin(sel.to_period("M"))]
+                for t in SEVEN:
+                    rows.append(
+                        {
+                            "sample": label,
+                            "kind": kind,
+                            "state": value,
+                            "fund": t,
+                            "months": len(sel),
+                            "vol": days[t].std() * np.sqrt(YEAR),
+                            "ret": m.loc[sel, t].mean() * 12,
+                        }
+                    )
+    return pd.DataFrame(rows)
+
+
+def vix_link(d) -> pd.DataFrame:
+    """Same-month correlation of each asset's return with the change of VIX, and the share of its worst 5% months in
+    which VIX ended above 25."""
+    level = d.vix.reindex(month_ends(d.days))
+    change = level.diff().loc[SINCE:]
+    m = monthly(d)
+    n = int(np.ceil(0.05 * len(m)))
+    high = (level.loc[SINCE:] > 25).reindex(m.index)
+    return pd.DataFrame(
+        {
+            "corr_vix_change": m.corrwith(change.reindex(m.index)),
+            "worst_months_vix_above_25": {
+                t: float(high.reindex(m[t].nsmallest(n).index).mean()) for t in SEVEN
+            },
+            "all_months_vix_above_25": float(high.mean()),
+        }
+    )
+
+
+# ------------------------------------------------------------------------ post hoc: the failure review (section 9)
+def ratio_by_percentile(d) -> pd.DataFrame:
+    """POST HOC. The pressure ratio at other percentiles than the plan's 95th: is 1.00 an accident of one cut?"""
+    j = d.jump.reindex(d.keep_j)
+    rows = []
+    for q in (0.90, 0.925, 0.95, 0.975, 0.99):
+        a, b = j[FOUR].quantile(q).median(), j[LIQUID].quantile(q).median()
+        rows.append({"q": q, "four": a, "liquid": b, "ratio": a / b})
+    return pd.DataFrame(rows)
+
+
+SCOPES = {
+    "四只（卡片的选择）": FOUR,
+    "只保护 HYG、EMB": ["HYG", "EMB"],
+    "只保护 LQD、TIP": ["LQD", "TIP"],
+    "股票 ETF（SPY IWM EFA EEM EWJ）": ["SPY", "IWM", "EFA", "EEM", "EWJ"],
+    "国债 ETF（SHY IEF TLT）": ["SHY", "IEF", "TLT"],
+    "商品 ETF（GLD SLV USO DBA GSG）": ["GLD", "SLV", "USO", "DBA", "GSG"],
+}
+
+
+def scope_table(d) -> pd.DataFrame:
+    """POST HOC. The same month-ends for other choices of what the rule protects: jump size only, no return."""
+    j = d.jump.reindex(d.keep_j)[CORE]
+    liquid = d.jump.reindex(d.keep_j)[LIQUID].quantile(0.95).median()
+    at = d.jump.reindex([pd.Timestamp("2008-08-29"), pd.Timestamp("2020-02-28")])
+    rows = []
+    for label, group in SCOPES.items():
+        p95 = j[group].quantile(0.95).median()
+        rows.append(
+            {
+                "scope": label,
+                "p95": p95,
+                "over_liquid": p95 / liquid,
+                "share_months_2x": (j[group] >= 2).mean().mean(),
+                "J_2008_08": at.iloc[0][group].median(),
+                "J_2020_02": at.iloc[1][group].median(),
+            }
+        )
+    return pd.DataFrame(rows).set_index("scope")
