@@ -36,3 +36,19 @@
 - Card: status screened-pass, `*screen:*` line written by the run. No page, no research pack, no event study (lead).
 - Files: `knowledge/reports/IDEAS.md`, this entry
 - Status: COMPLETE (next step is the lead's decision)
+
+### 2026-12-23 — G274: backtest page; the lead closes IDEA-070 (bond-state)
+- The lead recomputed row 108 from the raw prices and found that the gate works only when read at month-end (figure 3 of
+  the page; read after the run, so a later spec counts these 21 readings). My script reproduces it, except the last
+  session of the month: +0.094, not +0.096 (the last sample day, 2025-08-28, is not August's last session).
+- Page: books after costs and at 10% volatility, the read-day chart, the gate table, periods, years, worst stretches. The
+  three event-study pages (about 19 MB) are written to the owner's reports folder, not committed.
+- Found while building it: under the engine's no-trade band the recorded books keep about 23% of gross while the gate is
+  off, and about 107% while it is on (long only). The page says so; no rerun.
+- Card: graveyard, `*closed:*` line, Chinese reason, one finding, study next step. The screen's PASS stays recorded.
+  No new test, no other setting; the Ken French momentum factor was not read.
+- Files: `knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate/` (page, `build_backtest_page.py`, eda.md,
+  findings.yaml, study.yaml, eda.ipynb), research pack in `alpha_research/research/signals/momentum_after_gain_xs_idea070/`,
+  `alpha_research/research/lineage/models.yaml` (M-222 to M-227), `knowledge/reports/IDEAS.md`,
+  `alpha_research/research/card_reasons_zh.yaml`
+- Status: COMPLETE

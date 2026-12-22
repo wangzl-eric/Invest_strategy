@@ -1,0 +1,88 @@
+{
+  "earns": "mispricing",
+  "fingerprint": "1f723cbe9ad1f1ea",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily rank IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-09-30",
+  "rows": [
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.015846649890495664,
+            "sharpe": -0.25616351535718684
+          },
+          "out": {
+            "ann_return": 0.014602908819614825,
+            "sharpe": 0.37667440850890105
+          }
+        }
+      },
+      "description": "VIX close above 25",
+      "diff": -0.10215723535304606,
+      "diff_t": -2.5569359058835794,
+      "in_mean": -0.036508205983524604,
+      "n_days": 3467,
+      "n_in": 632,
+      "out_mean": 0.06564902936952546,
+      "outcome": "fails there (significant)",
+      "proxy": "high_vol",
+      "share_in": 0.18229016440726853,
+      "when": "In choppy markets the spread's sign flips at random and the gate only adds turnover and idle weeks"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.011546317254285968,
+            "sharpe": 0.19162103174409822
+          },
+          "out": {
+            "ann_return": 0.008598091954790853,
+            "sharpe": 0.2044730468789067
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": -0.15764403406488242,
+      "diff_t": -3.2017868929128612,
+      "in_mean": -0.09770382127127808,
+      "n_days": 3467,
+      "n_in": 284,
+      "out_mean": 0.059940212793609844,
+      "outcome": "fails there (significant)",
+      "proxy": "equity_bear",
+      "share_in": 0.08191520046149409,
+      "when": "After a bear market the rank holds defensive funds into the rebound, and one good month for them switches the book on just before the next turn"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.004176681025094401,
+            "sharpe": 0.11055968549964218
+          },
+          "out": {
+            "ann_return": 0.009987816443606615,
+            "sharpe": 0.21991356298709133
+          }
+        }
+      },
+      "description": "From 2021 on: the inflation era in which stock-bond correlation turned positive",
+      "diff": -0.03653027667907902,
+      "diff_t": -0.9560890894747731,
+      "in_mean": 0.01712399390417966,
+      "n_days": 3467,
+      "n_in": 629,
+      "out_mean": 0.05365427058325868,
+      "outcome": "weaker there",
+      "proxy": "post_2021",
+      "share_in": 0.1814248629939429,
+      "when": "Factor momentum has been public since 2019 and is traded by factor-timing funds"
+    }
+  ],
+  "test": "momentum_after_gain_xs_idea070",
+  "thesis": "fa5a52280961"
+}
