@@ -8,6 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [Exploration (G251): how implied and realized volatility of the S&P 500 move together](2026-12-22_eda_spx-vol-dynamics/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_eda_spx-vol-dynamics/README.md) | — |
 | [Exploration (G250): do recorded books earn from what they always hold, or from what they change?](2026-12-22_exploration_change-not-level/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_change-not-level/README.md) | — |
+| [Exploration (G249): which premia are thinning?](2026-12-22_exploration_thinning-premia/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_thinning-premia/README.md) | — |
 | [Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)](2026-12-22_exploration_treasuries/) | 2026-12-22 | active | 2025-09-30 | [2026-12-22_美债_数据探索.html](2026-12-22_exploration_treasuries/2026-12-22_美债_数据探索.html) | — |
 | [EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve](2026-12-21_eda_credit-cycle/) | 2026-12-21 | complete | 2025-09-30 | [credit_cycle.html](2026-12-21_eda_credit-cycle/credit_cycle.html) | [IDEA-111](../reports/IDEAS.md#idea-111) |
 | [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | complete | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
@@ -123,6 +124,18 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | Saved stages of the recorded screen runs: scores, open-to-open returns, risk-free rate, recorded portfolio returns | lake `yfinance/bars/etf_us/1d` | signed-off — read from data/signal_runs (git-ignored), each run up to its own clock; two books take their signal from CME futures curves |
 | SPY daily total return, to pick the worst stock months | lake `yfinance/bars/etf_us/1d` | signed-off |
+
+## Exploration (G249): which premia are thinning?
+
+`2026-12-22_exploration_thinning-premia` · complete · data to 2025-09-30
+
+- **Question**: For each premium we have studied or hold: is the pay lower than it was, is the drop larger than bad luck, and did more sellers arrive?
+- **Verdict**: Descriptive, no verdict changes: four of five stock factors earn less since 2017, none beyond luck once the months of a year may be related; selling volatility is paid as before; a 7-10 year Treasury fund earns 0.7% a year over cash when yields stand still, against 3.2% in 2010-2016, because the curve is flat.
+- **Next step**: the research lead decides whether either hypothesis in README.md gets a card
+
+| Input | From | Check |
+|---|---|---|
+| Ken French monthly factors (SMB, HML, RMW, CMA, Mom), loaded with a filter on series | lake `ken_french/factors/us/native` | signed-off — signed off WARN 2026-12-13; Mkt-RF and RF before 1993 are reserved (RES-001, RES-002) and are never loaded; also read: FRED VIXCLS and DGS10 (from 1993), yfinance SPY and IEF, CFTC weekly positions, saved module and signal-run stages |
 
 ## Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)
 
