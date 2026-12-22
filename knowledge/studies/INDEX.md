@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)](2026-12-22_exploration_treasuries/) | 2026-12-22 | active | 2025-09-30 | — | — |
+| [Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)](2026-12-22_exploration_treasuries/) | 2026-12-22 | active | 2025-09-30 | [2026-12-22_美债_数据探索.html](2026-12-22_exploration_treasuries/2026-12-22_美债_数据探索.html) | — |
 | [EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve](2026-12-21_eda_credit-cycle/) | 2026-12-21 | complete | 2025-09-30 | [credit_cycle.html](2026-12-21_eda_credit-cycle/credit_cycle.html) | [IDEA-111](../reports/IDEAS.md#idea-111) |
 | [EDA: IDEA-110, fallen-angel high yield (ANGL, FALN) instead of HYG in the credit sleeve](2026-12-21_eda_fallen-angels/) | 2026-12-21 | complete | 2025-09-30 | [fallen_angels.html](2026-12-21_eda_fallen-angels/fallen_angels.html) | [IDEA-110](../reports/IDEAS.md#idea-110) |
 | [EDA: IDEA-112, insider buying across the US market as a monthly tilt of the equity sleeve](2026-12-21_eda_insider-market-tilt/) | 2026-12-21 | complete | 2025-09-30 | [2026-12-22_IDEA-112_全市场内部人买入_数据探索.html](2026-12-21_eda_insider-market-tilt/2026-12-22_IDEA-112_全市场内部人买入_数据探索.html) | [IDEA-112](../reports/IDEAS.md#idea-112) |
@@ -96,8 +96,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-22_exploration_treasuries` · active · data to 2025-09-30
 
 - **Question**: How do US Treasury ETFs and futures behave: what drives their returns, how bad are the tails, how do they sit in the business cycle, inflation and policy, supply and holders, and who moves first in a stress?
-- **Verdict**: —
-- **Next step**: Plan committed; panels not yet computed.
+- **Verdict**: Description only, no look spent. 88% of daily yield changes is one level factor; fat tails are daily (IEF excess kurtosis 2.5) not monthly; volatility after good and bad days is the same in Treasuries (IEF 1.31 and 1.28 times) unlike SPY; TLT fell 48% from 2020-08 to 2023-10 and has not recovered; stock-bond correlation turns positive when CPI is above 3%; the three inversions before 2001, 2007 and 2020 led recession peaks by 7, 16 and 8 months; leveraged funds hold a futures short mirrored by asset managers (about 1.1 and 1.2 trillion dollars in 2025-09). Two hypotheses written down, untested.
+- **Next step**: Lead reads the page; sign-offs pending for the FRED series and the NBER dates file before the page is sent out; CME-derived sections (OZB implied volatility, daily futures) wait for the Databento terms on file.
 
 | Input | From | Check |
 |---|---|---|
