@@ -12,7 +12,13 @@ from datetime import datetime
 from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Tuple
 from urllib.parse import quote
 
-from alpha_research.research_pack.home import bridge, curves, effort, pipeline
+from alpha_research.research_pack.home import (
+    bridge,
+    curves,
+    effort,
+    findings_view,
+    pipeline,
+)
 from alpha_research.research_pack.home import reports as reports_mod
 from alpha_research.research_pack.home import state
 from alpha_research.research_pack.home.threads import Entry
@@ -1981,7 +1987,12 @@ def fragment(v: state.View, links: Links, live: bool = True) -> str:
 
 
 def _top(
-    stamp: str, live: bool, home_url: str = "", tabs: bool = True, embed: bool = False
+    stamp: str,
+    live: bool,
+    home_url: str = "",
+    tabs: bool = True,
+    embed: bool = False,
+    findings: str = "",
 ) -> str:
     mark = (
         '<span class="live"><i></i>实时</span>'
@@ -1993,6 +2004,8 @@ def _top(
         nav = "".join(f'<label for="rh-t-{k}">{t}</label>' for k, t in TABS)
     else:
         nav = "".join(a(f"{home_url}#{k}", t) for k, t in TABS)
+    if findings:  # the findings library (G247): its own page, one link
+        nav += a(findings, "发现库")
     return scope(
         '<header class="top"><div class="in">'
         + ("" if embed else f'<span class="brand">{brand}</span>')
@@ -2036,7 +2049,7 @@ def home(
     return _shell(
         "研究主页",
         _radios()
-        + _top(stamp, live, embed=embed)
+        + _top(stamp, live, embed=embed, findings=("" if live else BASE) + "/findings")
         + f'<div class="rh-panes" id="rh-live"{" data-live=1" if live else ""}>{fragment(v, links, live)}</div>',
         SCRIPT if live else "",
     )
@@ -2109,7 +2122,11 @@ def topic(
     if row.reason and row.reason_zh:
         head += _fold("why", f"原文（{esc(row.reason_from)}）", f"<p>{esc(row.reason)}</p>")
     head += "</div>"
-    side = [_report_block(row, links), _outputs_block(row, v, links)]
+    side = [
+        _report_block(row, links),
+        _outputs_block(row, v, links),
+        findings_view.card_block(row.id, v, links),  # the card's own findings (G247)
+    ]
     fam = th["family"]
     if fam:
         listed = (
@@ -2162,7 +2179,9 @@ def topic(
     )
     return _shell(
         f"{row.id} {row.zh}",
-        _top(stamp, True, links.base + "/", tabs=False)
+        _top(
+            stamp, True, links.base + "/", tabs=False, findings=links.base + "/findings"
+        )
         + f'<div class="rh-panes"><div class="rh-pane rh-solo">{body}</div></div>',
         head=plotly,
     )

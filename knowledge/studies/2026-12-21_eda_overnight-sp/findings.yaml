@@ -1,0 +1,35 @@
+study: 2026-12-21_eda_overnight-sp
+card: IDEA-113
+findings:
+  - zh: "夜盘对日盘的领先主要在 1990 年代：夜盘 +20.2%/年对日盘 +0.3%（1993–1999），2000–2009 是 +5.0% 对 −3.5%，2010–2021 是 +10.0% 对 +5.4%，2022–2025-09 是 +4.4% 对 +7.8%。"
+    where: "§9 Why, in the data"
+    product: [equity]
+    driver: [calendar, flows]
+    who_pays: "无"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: '要和全天持有一样的波动，隔夜仓位平均得放大到 1.8 倍（40% 的日子顶到 2 倍），而且每天成交两次：单边 0.5 个基点一年就要 4.2% 到 4.8%，1999 年以后超过了它赚的。'
+    where: "§9 Why, in the data"
+    product: [equity]
+    driver: [other]
+    who_pays: '每天开盘、收盘各成交一次的人'
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: '隔夜跳空的风险是真的，却没人为它付钱：2001 年 9 月休市后开盘 −8.2%，2020-03-16 开盘 −10.4%，隔夜组合亏 23% 和 38%，全天持有只亏 10% 和 34%。'
+    where: "§9 Why, in the data"
+    product: [equity]
+    driver: [other]
+    who_pays: '隔夜加杠杆持有的人'
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: '熊市里的反弹发生在白天：熊市的交易日里，全天持有每年赚 14.5%，只持有隔夜亏 23.8%。'
+    where: "§9 Why, in the data"
+    product: [equity]
+    driver: [business_cycle]
+    who_pays: '只在夜里持有的人'
+    when: after_stress
+    evidence: training_only
+    use: risk_warning

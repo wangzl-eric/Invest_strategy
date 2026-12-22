@@ -1,0 +1,35 @@
+study: 2026-12-21_eda_treasury-butterfly
+card: IDEA-109
+findings:
+  - zh: '国债期货蝶式的价差会轻微回到均值（60 天方差比 0.75，低于 1 说明会回来），但反向交易在扣成本前就没赚到钱（每月 +0.03%，t 0.35）。'
+    where: "§8 Conclusion"
+    product: [rates]
+    driver: [rates]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: '扣成本后每月亏 0.47%（t −4.65，113 个月）：蝶式的波动太小，要放大很多倍名义本金才有 5% 的波动，成本一年 6.0%，比它本身的波动（3.9%）还大。'
+    where: "§8 Lead decision; §9 Why"
+    product: [rates]
+    driver: [rates]
+    who_pays: '每天重新调整四条腿的人'
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: '最差的三次都是利率在零附近时市场重新定价加息：2013 年缩减恐慌、2014 年第一次加息的定价、2021 年对 2022 年加息的定价；价差连走一个月，反向交易一直亏。'
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [rates]
+    who_pays: '反向交易价差的人'
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: '扣成本前，它只在有压力的时候赚：高波动时年赚 10%（218 天），波动突然冲高时 7%（190 天），利率下行时 14%（139 天）；高波动以外是 −0.6%。'
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [volatility, rates]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: condition

@@ -1,0 +1,19 @@
+study: 2026-12-02_eda_cross_asset_carry
+card: IDEA-067
+findings:
+  - zh: '期货持有收益在同类品种之间的排名会换人（隔 12 个月的相关 0.63），一个月内很稳（0.96），和同类动量的相关只有 0.25。'
+    where: "§8 Conclusion (G66 reason)"
+    product: [multi_asset]
+    driver: [carry]
+    who_pays: "无（描述性结果）"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: '单个期货自己的持有收益，正负号大多不稳：32 个品种里只有 17 个在 70% 的月末保持同一个方向；2021 年以后各品种之间的差距反而变大（中位数是以前的 1.20 倍）。'
+    where: "§8 Conclusion (G66 reason)"
+    product: [multi_asset]
+    driver: [carry]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning

@@ -1,0 +1,27 @@
+study: 2026-12-11_eda_tail-hedge
+card: IDEA-085
+findings:
+  - zh: '每月买 95% 行权价的看跌期权，付 1 元权利金平均只拿回 0.34 元；97% 的普通月份亏钱。'
+    where: "§8 Conclusion; who and pressure rows"
+    product: [equity, volatility]
+    driver: [flows, volatility]
+    who_pays: "买看跌期权保护的人，付保险费给卖方"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: '60/40 最差的月份只有 14% 是快速崩盘，43% 是慢熊；看跌期权保护的是比较少见的那一种。'
+    where: "§8 Conclusion"
+    product: [multi_asset]
+    driver: [business_cycle]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning
+  - zh: "只用看跌期权一条腿比同波动下直接降杠杆更差：危机月每月 −0.24%（t −2.32），最大回撤 −20.8% 对 −18.2%。"
+    where: "§8 Conclusion; lead decision"
+    product: [multi_asset]
+    driver: [volatility]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning

@@ -1,0 +1,19 @@
+study: 2026-12-03_eda_etf_daily_timing
+card: IDEA-071
+findings:
+  - zh: '快慢两种趋势信号有 62% 的日子方向一致；波动会扎堆（自相关 0.60），VIX 的冲高都很短。'
+    where: "§8 Conclusion; input links"
+    product: [multi_asset]
+    driver: [volatility]
+    who_pays: "无（描述性结果）"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: '随便哪 10 个交易日，ETF 上涨的比例中位数就有 56%，择时要先赢过这条线。快趋势规则一年换向 4.4 次，每次 5 个基点，一年就是 22 个基点的成本。'
+    where: "§8 Conclusion"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "频繁换手的日度择时者（成本吃掉信号）"
+    when: always
+    evidence: training_only
+    use: risk_warning

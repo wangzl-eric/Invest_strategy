@@ -1,0 +1,35 @@
+study: 2026-12-16_eda_duration-insurance
+card: IDEA-103
+findings:
+  - zh: '债券长期下跌时，按趋势离场有用：下跌确实会延续（12 个月方差比 1.60，高于 1 说明有趋势），三次观察 t 3.1、2.7、2.3，9 段债券熊市里 9 段都有赚头。'
+    where: '§9 Weak points; §8 Conclusion; t re-read under the right lag: alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md'
+    product: [rates]
+    driver: [rates, inflation]
+    who_pays: "债券持有人（持续的利率上行里）"
+    when: during_stress
+    evidence: training_only
+    use: condition
+  - zh: '亏损来自债券时有用（1977–81 年 60/40 亏 18.4%，趋势离场后 +0.1%，反手做空 +19.5%）；亏损来自股票、债券在保护组合时有害（2008 年 −22.8% 对 −18.6%）。'
+    where: "§9 Why, in the data"
+    product: [multi_asset, rates]
+    driver: [rates, business_cycle]
+    who_pays: "在股灾里砍掉债券对冲的人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: '差别在股债是否同涨同跌：通胀型熊市里同跌，通缩型崩盘里债券涨。债券熊市里两者的相关是 +0.095，其余时间 +0.005。'
+    where: "§9 Why, in the data"
+    product: [multi_asset, rates]
+    driver: [inflation, rates]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: condition
+  - zh: '它对 60/40 的改善只靠 1968–74 年一次回撤，也只在看过去 12 个月时成立（卡玛只差 0.002）；1982–2021 年整体更差。'
+    where: "§9 Where it is weak"
+    product: [multi_asset]
+    driver: [rates]
+    who_pays: "无"
+    when: always
+    evidence: one_or_two_cases
+    use: risk_warning

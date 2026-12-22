@@ -1,0 +1,245 @@
+"""The findings library (G247, DX179): findings.yaml per concluded exploration, the registry rule, the home view."""
+
+from datetime import datetime
+from types import SimpleNamespace
+
+import pytest
+import yaml
+
+from alpha_research.research_pack.home import findings_view, page
+from alpha_research.research_pack.home.gitsrc import SGT
+from knowledge.shared import findings as lib
+from knowledge.shared import study_registry as reg
+
+pytestmark = pytest.mark.unit
+STUDY = "2026-12-23_eda_toy"
+
+
+def finding(**kw):
+    base = dict(
+        zh="信号在压力月后多赚每年 5.1%（t 3.51）。",
+        where="§8 Conclusion",
+        product=["credit"],
+        driver=["flows"],
+        who_pays="被迫卖出的持有人",
+        when="after_stress",
+        evidence="one_or_two_cases",
+        use="condition",
+    )
+    base.update(kw)
+    return base
+
+
+def data(n=3, **kw):
+    return {
+        "study": STUDY,
+        "card": "IDEA-120",
+        "findings": [finding(**kw) for _ in range(n)],
+    }
+
+
+def test_a_well_formed_file_has_no_problem():
+    assert lib.problems_in(data(), STUDY) == []
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"zh": "no chinese and no digit"},
+        {"zh": "没有数字的一句话。"},
+        {"zh": "数字 1 " + "长" * 200},
+        {"when": "sometime"},
+        {"evidence": "trust me"},
+        {"use": "maybe"},
+        {"product": ["crypto"]},
+        {"driver": ["vibes"]},
+    ],
+)
+def test_a_bad_field_is_named(bad):
+    assert lib.problems_in(data(**bad), STUDY)
+
+
+def test_a_missing_field_is_named():
+    d = data()
+    del d["findings"][0]["who_pays"]
+    assert any("who_pays" in p for p in lib.problems_in(d, STUDY))
+
+
+def test_too_few_or_too_many_findings():
+    assert lib.problems_in(data(n=1), STUDY)
+    assert lib.problems_in(data(n=lib.MAX_FINDINGS + 1), STUDY)
+
+
+def test_wrong_study_or_card():
+    d = data()
+    d["study"], d["card"] = "other", "card-1"
+    assert len(lib.problems_in(d, STUDY)) >= 2
+
+
+@pytest.mark.parametrize(
+    "zh",
+    [
+        "P7-1 的斜率为正（t 1.8）。",
+        "排名 IC 是 0.04。",
+        "调整后 BH 0.06，t 2.1。",
+        "方差比 VR12 0.95。",
+        "R1 的 56 个下跌月亏 1.2%。",
+        "A 臂回撤 5.1%，F2 失败。",
+        "Spearman 相关 −0.68，Newey-West 滞后 3。",
+        "类内排序的自相关 0.63。",
+        "8 个商品根里 6 个成立。",
+        "先验 0.008，功效约 0.2。",
+        "8 个根只有 4.8 个有效下注。",
+        "斜率 1.47e-04（t 1.8）。",
+        "通过概率只有 0.01。",
+        "两本账本的相关 −0.21。",
+        "门控的 28 次警报里 24 次是假的。",
+        "债券袖在 9 个分组里 9 个为正。",
+        "未签名的陡峭化亏了 44%。",
+        "在 high_vol 里年赚 10%。",
+        "一天 CM30 涨 99.6%。",
+    ],
+)
+def test_words_the_owner_does_not_read_are_refused(zh):
+    assert lib.refused_words(zh)
+    assert any("zh uses" in p for p in lib.problems_in(data(zh=zh), STUDY))
+
+
+def test_plain_sentences_pass_the_word_check():
+    for zh in ("接近高点的排名和下个月收益几乎无关（相关 0.004，t 0.8）。", "根据 12 个月数据，6 个品种的排名变动达到 10%。"):
+        assert lib.refused_words(zh) == []
+
+
+def test_a_market_exploration_has_no_card_page_to_link():
+    d = data()
+    d["card"] = "market"
+    assert lib.problems_in(d, STUDY) == []
+    d["card"] = "markets"
+    assert lib.problems_in(d, STUDY)
+
+
+def make_root(tmp_path, name, concluded=True, with_file=False):
+    folder = tmp_path / name
+    folder.mkdir()
+    eda = "# EDA\n## 8. Conclusion\n"
+    if concluded:
+        eda += "Recommendation: close\nReason: a reason.\nConcluded: 2026-12-23\n"
+    else:
+        eda += "Recommendation: \nReason: \nConcluded: \n"
+    (folder / "eda.md").write_text(eda)
+    if with_file:
+        (folder / lib.FILE).write_text(yaml.safe_dump(data()))
+    return folder
+
+
+def test_a_concluded_new_exploration_needs_its_file(tmp_path):
+    make_root(tmp_path, STUDY)
+    assert lib.missing_for(tmp_path) == [STUDY]
+    make_root(tmp_path, "2026-12-22_eda_old")  # dated before the rule: not asked for
+    assert lib.missing_for(tmp_path) == [STUDY]
+    make_root(tmp_path, "2026-12-24_eda_open", concluded=False)
+    assert lib.missing_for(tmp_path) == [STUDY]
+
+
+def test_the_registry_holds_a_missing_and_a_broken_file(tmp_path):
+    folder = make_root(tmp_path, STUDY)
+    assert any(lib.FILE in e for e in reg._findings_errors(folder))
+    (folder / lib.FILE).write_text(yaml.safe_dump(data()))
+    assert reg._findings_errors(folder) == []
+    (folder / lib.FILE).write_text("study: [unterminated")
+    assert reg._findings_errors(folder)
+
+
+def test_the_repo_files_are_all_well_formed():
+    assert lib.check() == []
+    assert len(lib.all_findings()) >= 100
+
+
+# ------------------------------------------------------------------ the home view
+def view(files):
+    return SimpleNamespace(
+        now=datetime(2026, 12, 22, 12, 0, tzinfo=SGT),
+        repo=SimpleNamespace(files=files, paths=list(files)),
+    )
+
+
+def files_for(*studies):
+    out = {}
+    for s, card in studies:
+        d = data()
+        d["study"], d["card"] = s, card
+        d["findings"][1]["product"] = ["rates"]
+        out[f"knowledge/studies/{s}/findings.yaml"] = yaml.safe_dump(
+            d, allow_unicode=True
+        )
+    return out
+
+
+def test_rows_read_every_finding_and_skip_a_broken_file():
+    files = files_for((STUDY, "IDEA-120"), ("2026-12-24_eda_b", "IDEA-121"))
+    files["knowledge/studies/2026-12-25_eda_c/findings.yaml"] = "study: [bad"
+    rows = findings_view.rows(files)
+    assert len(rows) == 6
+    assert {r["card"] for r in rows} == {"IDEA-120", "IDEA-121"}
+
+
+def test_the_findings_page_lists_each_finding_with_filters_and_links():
+    v = view(files_for((STUDY, "IDEA-120")))
+    html = findings_view.page_html(v, page.Links(""))
+    assert html.count('rh-fitem"') == 3
+    assert 'href="/topic/IDEA-120"' in html
+    assert 'data-product="rates"' in html
+    assert 'name="when" value="after_stress"' in html
+    assert "发现库" in html
+
+
+def test_the_page_sorts_by_use_newest_first_and_names_a_payer_only_when_there_is_one():
+    files = files_for((STUDY, "IDEA-120"), ("2026-12-24_eda_b", "IDEA-121"))
+    for path in files:
+        d = yaml.safe_load(files[path])
+        d["findings"][0]["use"], d["findings"][1]["use"], d["findings"][2]["use"] = (
+            "none",
+            "stand_alone",
+            "none",
+        )
+        d["findings"][1]["who_pays"] = "无：描述"
+        files[path] = yaml.safe_dump(d, allow_unicode=True)
+    v = view(files)
+    found = findings_view.rows(v.repo.files)
+    ordered = findings_view.by_use(found)
+    assert [f["use"] for f in ordered][:2] == ["stand_alone", "stand_alone"]
+    assert ordered[0]["study"] == "2026-12-24_eda_b"  # newest study first inside a use
+    html = findings_view.page_html(v, page.Links(""))
+    assert (
+        html.count("谁付出代价") == 4
+    )  # the two stand-alone findings say 无 and show no payer
+    assert "探索报告 §8" in html and "Conclusion" not in html
+
+
+def test_a_card_page_lists_only_its_own_findings():
+    v = view(files_for((STUDY, "IDEA-120"), ("2026-12-24_eda_b", "IDEA-121")))
+    block = findings_view.card_block("IDEA-120", v, page.Links(""))
+    assert block.count('rh-fitem"') == 3
+    assert findings_view.card_block("IDEA-999", v, page.Links("")) == ""
+
+
+def test_a_finding_links_to_the_exploration_page_when_main_has_it():
+    files = files_for((STUDY, "IDEA-120"))
+    v = view(files)
+    v.repo.paths += [f"knowledge/studies/{STUDY}/{STUDY[:10]}_IDEA-120_toy_数据探索.html"]
+    html = findings_view.page_html(v, page.Links(""))
+    assert "_IDEA-120_toy_%E6%95%B0%E6%8D%AE%E6%8E%A2%E7%B4%A2.html" in html
+    assert "eda.md" not in html
+
+
+def test_the_server_answers_findings(tmp_path):
+    from alpha_research.research_pack.home import server
+
+    assert server._TOPIC.match("/topic/IDEA-001")  # routes unchanged
+    assert findings_view.findings_paths(
+        [
+            "a.py",
+            f"knowledge/studies/{STUDY}/findings.yaml",
+            "knowledge/studies/x/other.yaml",
+        ]
+    ) == [f"knowledge/studies/{STUDY}/findings.yaml"]

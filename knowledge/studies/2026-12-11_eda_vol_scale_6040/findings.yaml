@@ -1,0 +1,35 @@
+study: 2026-12-11_eda_vol_scale_6040
+card: IDEA-087
+findings:
+  - zh: "SPY 的波动有聚集（排名相关 0.65），60/40 的 27 个危机月里有 23 个由股票主导。"
+    where: "§8 Conclusion; who and pressure rows"
+    product: [equity]
+    driver: [volatility]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: '趋势规则漏掉的 3 次快速崩盘（1997-02、1997-10、2018-02）都从平静中开始；按波动减仓也要到谷底或之后才减到一半。'
+    where: "§8 Conclusion"
+    product: [equity]
+    driver: [volatility]
+    who_pays: "在平静中满仓的股票持有人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: '有了趋势规则以后，按波动减仓在谷底最多再减 11 个点的股票仓位；它和已有的压力指标几乎是同一个东西（相关 −0.88）。'
+    where: "§8 Lead decision"
+    product: [equity]
+    driver: [volatility]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: none
+  - zh: "从平静中起步的快速崩盘，任何向后看的规则都救不了，要靠期权这类向前看的价格，而 IDEA-085 发现期权太贵。"
+    where: "§8 Conclusion"
+    product: [equity, volatility]
+    driver: [volatility]
+    who_pays: "买期权保护的人（太贵）"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning
