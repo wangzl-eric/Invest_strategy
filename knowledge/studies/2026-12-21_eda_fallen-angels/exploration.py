@@ -50,13 +50,27 @@ def _fred_root() -> Path:
     )
 
 
-def fred_ref(sid: str) -> pd.Series:
-    """A FRED series on its reference dates (description; see the module note), to the cutoff."""
+# Treasury-based series: their 1970-01..1992-12 rows are dropped as they are read (RES-001 lists DGS10 and T10Y2Y;
+# GS10 and BAA10Y show the same 10-year yield, so they are held out the same way)
+RES001_SERIES = {"DGS10", "T10Y2Y", "GS10", "BAA10Y"}
+
+
+def fred_ref(sid: str, coverage_only: bool = False) -> pd.Series:
+    """A FRED series on its reference dates (description; see the module note), to the cutoff.
+
+    ``coverage_only``: the whole file, for the data table of section 2 (dates and counts only, no value is used).
+    """
     d = pd.read_parquet(_fred_root() / f"series_id={sid}" / "part-000.parquet")
     s = pd.Series(
         d["value"].to_numpy(), index=pd.DatetimeIndex(d["date"]), name=sid
     ).sort_index()
-    return s[s.index <= cutoff()]
+    s = s[s.index <= cutoff()]
+    if sid in RES001_SERIES and not coverage_only:
+        s = s[
+            (s.index < pd.Timestamp("1970-01-01"))
+            | (s.index > pd.Timestamp("1992-12-31"))
+        ]
+    return s
 
 
 def monthly(sid: str, how: str = "mean") -> pd.Series:
@@ -123,7 +137,7 @@ def section2(p) -> dict:
         "DRTSCILM",
         "BAMLH0A0HYM2",
     ]:
-        s = fred_ref(sid)
+        s = fred_ref(sid, coverage_only=True)
         gaps = s.index.to_series().diff().dt.days
         fred.append(
             {
@@ -178,7 +192,11 @@ def section3(p) -> dict:
         "dist_daily_own": _frame(ex.distribution_summary(daily)),
         "dist_daily_common": _frame(ex.distribution_summary(common_d)),
         "dist_monthly_common": _frame(ex.distribution_summary(common_m)),
-        "dist_monthly_own": _frame(ex.distribution_summary(mret.iloc[1:])),
+        "dist_monthly_own": _frame(
+            ex.distribution_summary(
+                pd.DataFrame({t: mret[t].dropna().iloc[1:] for t in ETFS})
+            )
+        ),
         "tails_daily_common_10vol": _frame(ex.tail_table(common_d, freq="D")),
         "tails_monthly_common_10vol": _frame(ex.tail_table(common_m, freq="M")),
         "tails_daily_common_raw": _frame(
@@ -320,10 +338,150 @@ def section5() -> dict:
     return out
 
 
+# ------------------------------------------------------------------------------------------------------ section 4
+def stress_months(p) -> pd.Series:
+    """1 in a month when VIX closed at 30 or more on some day, or SPY was more than 20% below its 252-day high on some
+    day (the proxies vix_high and equity_bear of the regime table, read within the same month: description only).
+    """
+    vix = fred_ref("VIXCLS")
+    vm = (vix >= 30).groupby(vix.index.to_period("M")).max()
+    spy = p["close"]["SPY"].dropna()
+    bear = spy / spy.rolling(252, min_periods=126).max() - 1 <= -0.20
+    bm = bear.groupby(bear.index.to_period("M")).max()
+    return (vm.reindex(bm.index).fillna(False) | bm).astype(int)
+
+
+def section4(p) -> dict:
+    mret = month_returns(p["ret"][ETFS])
+    X = mret[["SPY", "IEF"]]
+    stress = stress_months(p)
+    out = {"stress_months": int(stress.sum()), "fits": {}, "rolling": {}}
+    for t in ["ANGL", "FALN", "HYG", "LQD"]:
+        y = mret[t].dropna().iloc[1:]  # a fund's first month is partial
+        f = {
+            "all": ex.ols_nw(y, X, lags=3),
+            "spy_only": ex.ols_nw(y, X[["SPY"]], lags=3),
+            "calm": ex.ols_nw(y, X, lags=3, mask=(stress == 0)),
+            "stress": ex.ols_nw(y, X, lags=3, mask=(stress == 1)),
+        }
+        if t == "ANGL":
+            f["before_2020_02"] = ex.ols_nw(
+                y[y.index <= pd.Period("2020-02", "M")], X, lags=3
+            )
+            f["after_2020_02"] = ex.ols_nw(
+                y[y.index > pd.Period("2020-02", "M")], X, lags=3
+            )
+        out["fits"][t] = f
+        rb = ex.rolling_betas(y, X, 36)
+        out["rolling"][t] = {
+            "months": [str(m) for m in rb.index],
+            "SPY": _clean(rb["SPY"].tolist()),
+            "IEF": _clean(rb["IEF"].tolist()),
+        }
+    # weekly returns (Wednesday to Wednesday) beside the monthly ones: stale daily prices bias daily betas down
+    w = (1 + p["ret"][ETFS]).resample("W-WED").prod() - 1
+    out["weekly_fits"] = {
+        t: ex.ols_nw(
+            w[t].loc["2018-01-01":], w[["SPY", "IEF"]].loc["2018-01-01":], lags=4
+        )
+        for t in ["ANGL", "FALN", "HYG", "LQD"]
+    }
+    d = p["ret"][ETFS].loc["2018-01-01":]
+    out["daily_fits"] = {
+        t: ex.ols_nw(d[t], d[["SPY", "IEF"]], lags=5)
+        for t in ["ANGL", "FALN", "HYG", "LQD"]
+    }
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------ section 6
+def macro_frame() -> pd.DataFrame:
+    cpi = monthly("CPIAUCSL", "last")
+    f = pd.DataFrame(
+        {
+            "cpi_yoy": (cpi / cpi.shift(12) - 1) * 100,
+            "unrate": monthly("UNRATE", "last"),
+            "fedfunds": monthly("FEDFUNDS"),
+            "curve_10y2y": monthly("T10Y2Y"),
+            "vix": monthly("VIXCLS"),
+        }
+    )
+    f.loc[
+        (f.index >= pd.Period("1970-01", "M")) & (f.index <= RES001_END), "curve_10y2y"
+    ] = np.nan  # RES-001
+    return f
+
+
+def _fit_block(y, X, lags=12):
+    f = ex.ols_nw(y, X, lags=lags)
+    d = pd.concat([y, X], axis=1).dropna()
+    f["sd"] = {c: float(d[c].std()) for c in X.columns}
+    f["one_sd_effect"] = {c: f["coef"][c] * f["sd"][c] for c in X.columns}
+    f["y_mean"], f["y_sd"] = float(d.iloc[:, 0].mean()), float(d.iloc[:, 0].std())
+    return f
+
+
+def section6() -> dict:
+    sp = spreads()
+    m = macro_frame()
+    out = {}
+    cols = ["cpi_yoy", "unrate", "fedfunds", "curve_10y2y", "vix"]
+    b10 = sp["baa10y"]
+    out["baa10y_1993"] = _fit_block(b10, m[cols])
+    out["baa10y_by_decade"] = {}
+    for a, b in (
+        ("1993-01", "1999-12"),
+        ("2000-01", "2009-12"),
+        ("2010-01", "2019-12"),
+        ("2020-01", "2025-09"),
+    ):
+        sel = (b10.index >= pd.Period(a, "M")) & (b10.index <= pd.Period(b, "M"))
+        out["baa10y_by_decade"][f"{a[:4]}-{b[:4]}"] = _fit_block(b10[sel], m[cols])
+    ba = sp["baa_aaa"][sp["baa_aaa"].index >= pd.Period("1955-01", "M")]
+    lcols = ["cpi_yoy", "unrate", "fedfunds"]
+    out["baa_aaa_1955"] = _fit_block(ba, m[lcols])
+    out["baa_aaa_by_decade"] = {}
+    for a in range(1955, 2025, 10):
+        sel = (ba.index >= pd.Period(f"{a}-01", "M")) & (
+            ba.index <= pd.Period(f"{min(a + 9, 2025)}-12", "M")
+        )
+        out["baa_aaa_by_decade"][f"{a}-{min(a + 9, 2025)}"] = _fit_block(
+            ba[sel], m[lcols]
+        )
+    # added after the plan (listed in exploration_plan.md section 9): the same regressions in 12-month changes, because
+    # levels of slow-moving series can show a high R-squared by accident
+    out["baa10y_1993_changes"] = _fit_block(b10.diff(12), m[cols].diff(12))
+    out["baa_aaa_1955_changes"] = _fit_block(ba.diff(12), m[lcols].diff(12))
+    out["baa_aaa_1993_same_regressors"] = _fit_block(ba[ba.index > RES001_END], m[cols])
+    # 2022 as its own case: the months 2021-01 .. 2023-12, every series side by side
+    case = pd.concat([b10.rename("baa10y"), sp["baa_aaa"].rename("baa_aaa"), m], axis=1)
+    case = case[
+        (case.index >= pd.Period("2021-01", "M"))
+        & (case.index <= pd.Period("2023-12", "M"))
+    ]
+    case.index = case.index.astype(str)
+    case.index.name = "month"
+    out["case_2022"] = _clean(case.reset_index().to_dict(orient="records"))
+    out["macro_series"] = {
+        c: {
+            "months": [str(x) for x in m[c].dropna().index],
+            "values": _clean(m[c].dropna().tolist()),
+        }
+        for c in cols
+    }
+    return out
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     p = load_etf_panel(ETFS, start="2002-07-01")
-    res = {"section2": section2(p), "section3": section3(p), "section5": section5()}
+    res = {
+        "section2": section2(p),
+        "section3": section3(p),
+        "section4": section4(p),
+        "section5": section5(),
+        "section6": section6(),
+    }
     for k, v in res.items():
         (OUT / f"{k}.json").write_text(
             json.dumps(_clean(v), ensure_ascii=False, indent=1, sort_keys=True) + "\n"

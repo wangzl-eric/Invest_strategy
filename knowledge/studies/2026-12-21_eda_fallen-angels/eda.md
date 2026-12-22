@@ -1,6 +1,6 @@
 # EDA — IDEA-110 Fallen angels instead of broad high yield
 
-*2026-12-22 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 2026-12-21, before any data) · owner page: [fallen_angels.html](fallen_angels.html) · code: `state.py`, `checks.py`, `p7_looks.py`, `beyond_controls.py`, `build_page.py`*
+*2026-12-22 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 2026-12-21, before any data) · owner page: [2026-12-22_IDEA-110_堕落天使债_数据探索.html](2026-12-22_IDEA-110_堕落天使债_数据探索.html) · code: `state.py`, `checks.py`, `p7_looks.py`, `beyond_controls.py`, `build_page.py`*
 
 *Revised 2026-12-22 after the lead's review: the plan's residual $e_t$ has the training average $\alpha$ (0.22% a month, about 2.7% a year) taken out, so $e_t = 0$ means "as good as the training average", not "no excess over the controls". Every level read now carries the level **beyond the controls**, $b_t = e_t + \alpha$ (same betas, NW lag 3; `results/beyond_controls.json`), a second reading made after the results. The recorded verdicts and the three looks are unchanged; the earlier claims that ANGL did worse than its controls after 2021 are withdrawn.*
 

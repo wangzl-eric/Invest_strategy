@@ -64,4 +64,15 @@ terms are given to the lead, and it is not downloaded.
 
 ## 9. Panels added after this plan
 
-(none yet)
+Listed as they were added (2026-12-22, all after the first numbers of sections 3 and 5):
+
+| Panel | What | Why added |
+|---|---|---|
+| 3 extra | rolling 63-day volatility (figure 3.2), worst 10 months beside the worst 10 days, weekly and daily betas beside the monthly ones (table 4.2) | volatility clustering is easier to see than to read from autocorrelations; stale prices make daily betas too small |
+| 4 extra | ANGL before and after its index change of 2020-02-28 (table 4.1) | the sign-off asks every study across that date to say so |
+| 5 extra | the start of the last widening beside the lowest month of the 36 before a recession (table 5.2 text); a rule-based list of every widening (table 5.4) beside the four named ones | the lead's quick read used the first definition for 2001; a rule shows how many widenings had no recession |
+| 6 extra | the regressions in 12-month changes beside the levels (tables 6.1, 6.2) | levels of slow-moving series can show a high R-squared by accident |
+| 6d dropped for now | DRTSCILM | its verification failed on the value range (a net percentage below -20); waits for the lead |
+
+Data handling added: rows 1970-01..1992-12 of GS10, BAA10Y, T10Y2Y and DGS10 are dropped as they are read
+(`RES001_SERIES` in `exploration.py`); every saved number was the same before and after this guard.

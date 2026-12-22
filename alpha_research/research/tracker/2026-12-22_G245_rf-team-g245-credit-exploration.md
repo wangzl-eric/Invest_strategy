@@ -1,4 +1,32 @@
 ### 2026-12-22 — G245: credit exploration report (researcher session rf-team-g162-credit-hedge)
-- What changed or was discussed, and why
-- Files: (or "discussion only")
-- Status: IN PROGRESS
+- The first stand-alone exploration report (探索分析报告, owner by voice 2026-12-22: data exploration apart from the
+  card's exact backtest), on US high-yield credit and fallen angels, one page for IDEA-110 and IDEA-111. Sections:
+  product, data, distribution, relation to stocks and rates, the Baa spread over the business cycle with NBER's
+  turning points and announcement dates, inflation and policy, the card's own checks (moved word for word), and what
+  was learned with three untested hypotheses. Description only: no state is paired with a later return of a traded
+  asset, so no counted look was spent. Data to 2025-09-30.
+- Panel plan committed before any panel was computed (`exploration_plan.md`, 4e8e7889); panels added later are listed
+  in its section 9.
+- Data: six FRED series ingested with PIT lags (BAA, AAA, GS10, FEDFUNDS 35 days; DRTSCILM 50; USREC 700). Verify run
+  FAIL: DRTSCILM's value range (a net percentage down to -32.4 against the check's -20 floor; held out, waits for the
+  lead) and the golden rows, which sit outside a partial manifest (as on 2026-12-21). Validation sent to the lead.
+- Reserved windows: no Treasury-based series is read for 1970-1992 (RES-001); the long spread is Baa - Aaa, BAA10Y from
+  1993. The rows are dropped as they are read; every saved number was the same before and after the guard.
+- Findings (first look sent to the lead): at 10% volatility the high-yield funds' worst-1% monthly loss is about 11%
+  against 7% for SPY; ANGL's monthly variance is 61% explained by SPY and IEF, nearly all SPY, with the IEF beta gone in
+  stress months; the 12-month change in the Baa spread leads industrial production by 3-5 months; the spread's low
+  comes 3 to 35 months before a recession; NBER announces a start 4-12 months late and an end 8-21 months late; since
+  1993 the spread follows VIX and its relation to inflation changed sign around 1985.
+- Shared, reusable parts: `knowledge/shared/eda/explore.py` (distribution, tails, worst periods, autocorrelation,
+  drawdowns, Newey-West regression with variance shares, rolling betas, lead-lag, NBER cycles, recession alignment and
+  table, widening episodes) with `nber_cycles.yaml` (copied from nber.org with links) and 11 unit tests.
+- The page `fallen_angels.html` became `2026-12-22_IDEA-110_堕落天使债_数据探索.html` (git mv); `build_page.py`
+  refuses to run (superseded); IDEA-111's page links to sections 1-6 at its top; walkthrough notebooks regenerated.
+- Gilchrist-Zakrajšek spread: file and terms given to the lead, not downloaded.
+- Files: alpha_research/quant_data/pit.py, tests/unit/test_pit.py, knowledge/shared/eda/explore.py,
+  knowledge/shared/eda/nber_cycles.yaml, tests/unit/test_eda_explore.py, knowledge/studies/2026-12-21_eda_fallen-angels/
+  (exploration_plan.md, exploration.py, build_exploration_page.py, results/exploration/, the renamed page, build_page.py,
+  study.yaml, eda.md, eda.ipynb), knowledge/studies/2026-12-21_eda_credit-cycle/ (credit_cycle.html, build_page.py,
+  eda.ipynb), knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md, docs/data/ledger.jsonl and DATA_TRACKER.md (written
+  by the ingest and verify runs), data/verification/fred/macro/global/2026-12-22/, this file.
+- Status: COMPLETE (the lead box and the DRTSCILM decision are the lead's)

@@ -355,37 +355,37 @@
  ],
  "dist_monthly_own": [
   {
-   "excess_kurtosis": 6.989755,
+   "excess_kurtosis": 6.939061,
    "index": "ANGL",
-   "jarque_bera": 355.210648,
+   "jarque_bera": 347.836149,
    "max": 0.080696,
-   "mean": 0.005967,
+   "mean": 0.005906,
    "min": -0.138534,
-   "n": 162.0,
-   "sd": 0.025086,
-   "skew": -0.970454
+   "n": 161.0,
+   "sd": 0.025152,
+   "skew": -0.961872
   },
   {
-   "excess_kurtosis": 11.60073,
+   "excess_kurtosis": 11.487487,
    "index": "FALN",
-   "jarque_bera": 657.474119,
+   "jarque_bera": 638.945296,
    "max": 0.117596,
-   "mean": 0.00584,
+   "mean": 0.005758,
    "min": -0.158278,
-   "n": 112.0,
-   "sd": 0.028247,
-   "skew": -1.256024
+   "n": 111.0,
+   "sd": 0.028362,
+   "skew": -1.243781
   },
   {
-   "excess_kurtosis": 7.576052,
+   "excess_kurtosis": 7.536588,
    "index": "HYG",
-   "jarque_bera": 534.051514,
+   "jarque_bera": 526.215536,
    "max": 0.167867,
-   "mean": 0.004491,
+   "mean": 0.004457,
    "min": -0.114811,
-   "n": 222.0,
-   "sd": 0.030044,
-   "skew": 0.291005
+   "n": 221.0,
+   "sd": 0.030107,
+   "skew": 0.293861
   },
   {
    "excess_kurtosis": 6.033633,
