@@ -1474,6 +1474,37 @@ def test_a_condition_cover_draws_the_pair_the_test_compared(
     assert not c.problem and len(c.bench_daily) == 40
     assert c.bench_daily.to_numpy() == pytest.approx([want] * 40)
     assert words in c.note
+    # drawn above the bill rate the run itself saved (0.0002 a session)
+    assert c.same_vol and c.curve[-1][1] == pytest.approx(1.0002**40, abs=1e-5)
+
+
+def test_a_cover_draws_both_lines_at_the_same_volatility(tmp_path):
+    """G275: 14 of 24 covers compared two books at different volatility, up to 3.5 times apart (DX160, DX162)."""
+    import numpy as np
+    import pandas as pd
+
+    folder = tmp_path / "signal_runs/s/h"
+    (folder / "stages/05_portfolio").mkdir(parents=True)
+    idx = pd.bdate_range("2010-01-04", periods=500)
+    for name, size in (("signal", 0.002), ("equal_weight", 0.007)):  # same mean return
+        pd.DataFrame(
+            {"net": 0.0002 + size * np.where(np.arange(500) % 2, 1, -1)}, index=idx
+        ).to_parquet(folder / f"stages/05_portfolio/portfolio_{name}.parquet")
+    (folder / "signal_eval.json").write_text("{}")
+    run = {
+        "run": "s@h",
+        "signal_id": "s",
+        "spec_hash": "h",
+        "verdict": "PASS",
+        "at": idx[-1],
+    }
+    c = curves.Reader(tmp_path).signal_run(run, "IDEA-9")
+    assert c.same_vol and c.mult == pytest.approx(3.5 * c.bench_mult)
+    assert float((c.daily * c.mult).std()) * 252**0.5 == pytest.approx(0.10)
+    assert c.drawn_sharpe == pytest.approx(
+        3.5 * c.bench_sharpe
+    )  # same return, less risk
+    assert c.curve[-1][1] > c.bench[-1][1] and c.drawn_dd < 0
 
 
 def test_a_condition_cover_without_its_saved_bill_rate_says_so(tmp_path):
@@ -1631,6 +1662,8 @@ def test_every_class_is_prefixed_so_the_page_can_be_mounted(app):
         page.scope('<p class=read><b class="rh-x y">')
         == '<p class="rh-read"><b class="rh-x rh-y">'
     )
+    chart = '<div class="book-chart"><button class="bc-on">'
+    assert page.scope(chart) == chart  # it brings its own style sheet (G275)
 
 
 def test_the_embed_page_has_no_title_bar_of_its_own(app):
@@ -1728,6 +1761,29 @@ def test_a_late_run_with_a_registered_curve_draws_it_raw_and_says_so(tmp_path):
     assert (
         c.max_dd is not None and c.max_dd < 0 and "原始线上读出来" in c.note
     )  # none recorded: read off the shown series
+
+
+def test_a_late_run_is_drawn_above_the_lakes_bill_rate(tmp_path):
+    """G275: IDEA-096's recorded Sharpe was not net of cash; the cover gives the drawn line's. No lake: as saved."""
+    import pandas as pd
+
+    d, rel = _daily(tmp_path)
+
+    def blob(p):
+        return (tmp_path / p).read_bytes()
+
+    spec = {"late:T1": f"{rel}#book", "late:T1#对照": f"{rel}#60/40"}
+    reader = curves.Reader(tmp_path / "data")
+    bare = reader.late_run(_late_run(), "IDEA-9", lambda p: "", spec, blob)
+    assert not bare.same_vol and bare.drawn_sharpe is None and bare.curve
+    lake = tmp_path / curves.LAKE_BILLS
+    lake.parent.mkdir(parents=True)
+    pd.DataFrame({"date": d.index[:1], "value": [5.04]}).to_parquet(lake)
+    c = reader.late_run(_late_run(), "IDEA-9", lambda p: "", spec, blob)
+    net = d["book"] - 0.0002
+    assert c.same_vol and c.drawn_sharpe == pytest.approx(
+        net.mean() / net.std() * 252**0.5, abs=1e-3
+    )
 
 
 def test_a_recorded_drawdown_is_kept_and_a_matching_sharpe_needs_no_basis_note(

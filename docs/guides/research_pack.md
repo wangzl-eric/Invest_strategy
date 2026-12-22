@@ -10,7 +10,7 @@ Every test leaves two synced views of one run:
 |---|---|---|
 | **Saved stages** | `data/signal_runs/<signal_id>/<spec_hash>/stages/` (git-ignored) | the output of each pipeline step, with a manifest of content hashes and the run **fingerprint** |
 | **Notebook** | next to the spec (clean, committed); executed copy + HTML beside the run | a replay: imports the production code and re-runs the pipeline step by step, asserting each step equals its saved stage |
-| **Report** | `report.md` + `report_assets/` next to the spec | spec, verdict and its conditions, primary result, books, charts, the native replay |
+| **Report** | `report.md` + `report_assets/` next to the spec | spec, verdict and its conditions, primary result, books, charts (the books' cumulative return with every book at 10% volatility a year, DX162, G275), the native replay |
 
 Where each test's pack lives:
 
