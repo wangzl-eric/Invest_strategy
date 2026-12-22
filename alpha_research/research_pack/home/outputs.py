@@ -13,6 +13,7 @@ import gzip
 import html
 import io
 import json
+import re
 from dataclasses import dataclass
 from typing import List, Mapping, Optional, Sequence, Tuple
 from urllib.parse import quote
@@ -158,6 +159,18 @@ def draw_charts(nb) -> None:
             script = False
 
 
+def _with_bar(body: str, rel: str) -> str:
+    """A notebook's page only shows it. The bar on top says so and leads to the one that runs (G256)."""
+    bar = (
+        '<div style="position:sticky;top:0;z-index:9;background:#eef3fc;border-bottom:1px solid #c9d8f2;'
+        "padding:8px 16px;font:14px/1.6 -apple-system,'PingFang SC',sans-serif;color:#1f2430\">"
+        "这一页只能看，不能跑。要自己动手跑："
+        f'<a href="/lab?open={quote(rel)}" target="_blank" rel="noopener" style="color:#1f5fc4;font-weight:600">'
+        "在 JupyterLab 里打开</a>（点开就登录好了）</div>"
+    )
+    return re.sub(r"<body[^>]*>", lambda m: m[0] + bar, body, count=1)
+
+
 def serve(rel: str, blob: bytes, raw: bool) -> Tuple[str, bytes]:
     """``(content type, body)`` of one study file. ``raw`` gives the bytes as they are (a download)."""
     name = rel.rsplit("/", 1)[-1]
@@ -179,7 +192,7 @@ def serve(rel: str, blob: bytes, raw: bool) -> Tuple[str, bytes]:
         nb = nbformat.reads(blob.decode("utf-8"), as_version=4)
         draw_charts(nb)
         body, _ = HTMLExporter().from_notebook_node(nb)
-        return "text/html; charset=utf-8", body.encode()
+        return "text/html; charset=utf-8", _with_bar(body, rel).encode()
     if name.endswith((".csv", ".csv.gz")):
         data = gzip.decompress(blob) if name.endswith(".gz") else blob
         rows = []
