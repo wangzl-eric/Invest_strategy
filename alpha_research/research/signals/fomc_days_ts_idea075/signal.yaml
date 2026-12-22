@@ -41,10 +41,17 @@
 # Reading, written down before the run (lead plan G261 section 5):
 #   1. Gate set 3 alone decides PASS or FAIL.
 #   2. Shown from the saved run whatever the verdict: 2000-2007, 2008-2014, 2015-2021, 2022 to 2025-09;
-#      month-end sessions and the rest, beside ordinary month-end sessions; SPY alone.
-#   3. On to the adversarial review only if it passes, the mean after costs since 2015 is above zero, and
-#      the part outside the month-end window is positive.
-#   4. A fail with a mean since 2015 at or below zero closes the card as faded. A fail with a positive one
+#      month-end sessions and the rest, beside ordinary month-end sessions; SPY alone; and the card's trade at
+#      full size (in at the close before the decision, out at the decision day's close, bills otherwise)
+#      beside the screen's book, which keeps about a quarter long between meetings.
+#   The number rules 3 and 4 read is the premium left after costs. It is not the mean of the screen's book. Over
+#   the decision days of a period it is the equal-weight close-to-close return of the listed funds over bills,
+#   less the same average over all other sessions of that period, less one round trip at full size at the funds'
+#   measured costs in the run.
+#   3. On to the adversarial review only if it passes, the premium left after costs since 2015 is above zero,
+#      and over the whole sample it is also above zero on decision days outside the month-end window (last 3,
+#      first 2 sessions), there measured against the other sessions outside that window.
+#   4. A fail with the premium since 2015 at or below zero closes the card as faded. A fail with a positive one
 #      gets a failure review.
 #   5. No second version (other days, hours, funds, kinds of release) without a new decision on the card.
 # The story is wrong if FOMC days earn no more than other days at the same place in the month, or if the
