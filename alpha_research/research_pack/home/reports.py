@@ -71,7 +71,7 @@ _NOT_A_REPORT = re.compile(
 _DAY = re.compile(r"(20\d\d-\d\d-\d\d)")
 _LANG = re.compile(r"^(?P<stem>.+?)(?:[._](?P<lang>zh|en))?\.html$")
 TIER_ZH = {
-    0: "这张卡自己的探索分析或试验",
+    0: "这张卡自己的页面",
     1: "列出这张卡的研究",
     2: "文件名带卡号的页面",
     3: "主管放在报告文件夹的副本",
@@ -194,11 +194,14 @@ def card_reports(
         for kind in (EXPLORATION, BACKTEST)
     }
     shown = {p.path for g in got.values() if g for p in (g.page, *g.versions.values())}
-    return Reports(
-        got[EXPLORATION],
-        got[BACKTEST],
-        [p for p in _order(list(pages)) if p.path not in shown],
-    )
+    # a copy in the owner's reports folder is the committed page again: related lists copies only when nothing is committed
+    committed = any(p.where == "repo" for p in pages)
+    rest = [
+        p
+        for p in _order(list(pages))
+        if p.path not in shown and (p.where == "repo" or not committed)
+    ]
+    return Reports(got[EXPLORATION], got[BACKTEST], rest)
 
 
 @functools.lru_cache(maxsize=4096)

@@ -159,6 +159,9 @@ class TestPick:
             [f"{S1}/{named()}"], {f"{S1}/study.yaml": study("IDEA-001")}
         )
         assert found("IDEA-001", paths, files, names).exploration.page.where == "repo"
+        # the copy is the committed page again: not listed beside it
+        other = named(short="另一个名字")
+        assert found("IDEA-001", paths, files, [other]).related == []
 
     @pytest.mark.parametrize(
         "name",
@@ -424,7 +427,7 @@ class TestPage:
         block = page._report_block(row, links)
         assert "没有回测：停在探索分析" in block and "关闭：没有边际" in block
         assert "没有回测：停在探索分析" in page._tile_reports(row, links)
-        assert "还没有回测" in page._report_block(self.row(bucket="active"), links)
+        assert "没有回测：停在探索分析" in page._report_block(self.row(bucket="active"), links)
 
     def test_a_tested_card_without_exploration_says_so(self):
         links = self.links(reports.Reports(None, reports.Pick(self.one("筛选"))))

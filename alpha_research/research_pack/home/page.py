@@ -432,7 +432,7 @@ def _no_page(row: pipeline.Row, got: Optional["reports_mod.Reports"], kind: str)
         return "没有单独的探索分析" if tested or (got and got.backtest) else "还没有探索分析"
     if tested:
         return "有记录的试验，回测报告还没有生成"
-    if got and got.exploration and row.bucket in ("done", "held"):
+    if got and got.exploration:
         return "没有回测：停在探索分析"
     return "还没有回测"
 
