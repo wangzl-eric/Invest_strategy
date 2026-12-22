@@ -1887,6 +1887,39 @@
   status: benchmark
   first_seen: 2026-12-22
 
+- id: M-200
+  name: IDEA-071 机器学习日频择时：样本外（逐年重训），扣 IBKR Tiered 佣金，10 万美元整数股
+  kind: candidate
+  parent: null
+  change: 方向和大小两个模型每天给核心 ETF 仓位，第二天开盘成交；每年用到上一年底的数据重训（G41 的回放）
+  card: IDEA-071
+  studies: [knowledge/studies/2026-12-03_eda_etf_daily_timing]
+  prs: []
+  status: rejected
+  first_seen: 2026-12-03
+
+- id: M-201
+  name: IDEA-071 同一本账，不计成本
+  kind: candidate
+  parent: M-200
+  change: 佣金为 0，其余同 M-200
+  card: IDEA-071
+  studies: [knowledge/studies/2026-12-03_eda_etf_daily_timing]
+  prs: []
+  status: rejected
+  first_seen: 2026-12-03
+
+- id: M-202
+  name: IDEA-071 对照 B1：同一批 ETF 按主账样本外的平均仓位一直持有，扣 IBKR Tiered
+  kind: benchmark
+  parent: null
+  change: 不择时，每只 ETF 一直拿着 M-200 的平均仓位
+  card: IDEA-071
+  studies: [knowledge/studies/2026-12-03_eda_etf_daily_timing]
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-03
+
 - id: M-203
   name: IDEA-110 持有 ANGL（堕落天使高收益债基金），按月不交易
   kind: module
