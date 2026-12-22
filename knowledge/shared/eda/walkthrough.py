@@ -35,7 +35,10 @@ def start(folder: Optional[str] = None) -> Path:
 
     pio.renderers.default = "plotly_mimetype"
     here = Path(folder) if folder else Path.cwd()
-    if not (here / "eda.md").exists() and not (here / "eda_plan.md").exists():
+    # a market exploration has its cells and no eda.md (G260)
+    if not any(
+        (here / n).exists() for n in ("eda.md", "eda_plan.md", "explore_cells.py")
+    ):
         print(f"note: {here} has no eda.md; run this notebook from its own folder")
     return here
 

@@ -1,0 +1,35 @@
+study: 2026-12-21_eda_soft-hard-momentum
+card: IDEA-106
+findings:
+  - zh: "软数据（调查）领先于硬数据（活动）：软减硬的差对活动的预测在 3 和 6 个月都显著（t 4.85 和 6.18），是实时的，且超过均值回归。"
+    where: "§8 Conclusion; §9 Where it failed"
+    product: [multi_asset]
+    driver: [business_cycle]
+    who_pays: "无（描述性结果）"
+    when: before_stress
+    evidence: training_only
+    use: condition
+  - zh: '股票没有为这个差多付报酬：对标普下个月收益没有预测力（t −0.17），对信用债也几乎没有（t 0.33）。'
+    where: '§8 Conclusion; §9 Scope comparison; t re-read under the right lag: alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md'
+    product: [equity, credit]
+    driver: [business_cycle]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: '唯一偏正的读法，是标普 10 个月趋势仍然向上的那些月份（t 1.64，不到 2）。'
+    where: '§8 Conclusion; §9 Scope comparison; t re-read under the right lag: alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md'
+    product: [equity]
+    driver: [business_cycle]
+    who_pays: "无"
+    when: before_stress
+    evidence: training_only
+    use: condition
+  - zh: '调查数据转弱的 21 段里，6 段（36 个月）后面跟着经济大幅下滑，15 段（109 个月）只是软着陆；前者有 5 段一开始调查就低于平均，后者只有 7 段。'
+    where: "§9 Why, in the data"
+    product: [multi_asset]
+    driver: [business_cycle]
+    who_pays: "无"
+    when: before_stress
+    evidence: one_or_two_cases
+    use: condition

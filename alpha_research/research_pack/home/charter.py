@@ -10,7 +10,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List
+from typing import Any, Dict, List, Sequence
 
 import yaml
 
@@ -265,4 +265,35 @@ def reason_problems(text: str) -> List[str]:
             )
         elif "why" in e and "rule" not in e:
             out.append(f"{cid}: why without a rule")
+    return out
+
+
+def unmatched_reasons(rows: Sequence[Any], told: Dict[str, Any]) -> List[str]:
+    """Stopped, narrowed and open cards whose Chinese reason is missing or sums up an older record (G265).
+
+    ``rows`` come from ``pipeline.build`` without running goals. Only reasons quoted from a file of this tree count (an EDA,
+    the card, a close memo): a run another branch records in the shared ledger must not stop this branch's commit. A
+    reason the page already writes in Chinese needs no line.
+    """
+    from alpha_research.research_pack.home import pipeline
+
+    out = []
+    for r in rows:
+        first = re.search(r"[A-Za-z\u4e00-\u9fff]", r.reason)
+        if (
+            r.bucket in ("method", "queued")
+            or r.reason_from in pipeline.LEDGER_SOURCES
+            or not first
+            or first[0] > "\u4dff"
+        ):
+            continue
+        of, entry = pipeline.fingerprint(r.reason), told.get(r.id) or {}
+        if not entry:
+            out.append(
+                f"{r.id}: no Chinese reason in card_reasons_zh.yaml, the page shows English (write one, of: '{of}')"
+            )
+        elif entry.get("of") != of:
+            out.append(
+                f"{r.id}: its English reason changed; correct the Chinese line in card_reasons_zh.yaml, then set of: '{of}'"
+            )
     return out

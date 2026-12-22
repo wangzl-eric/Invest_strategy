@@ -2,7 +2,8 @@
 
 ``/`` is the home page, read from its sources on every request. The browser pages that existed before keep their
 addresses under ``/research_browser/``. It listens on this machine only, answers only requests addressed to localhost (so
-another web page cannot read it through a renamed host), and serves only the folders named here.
+another web page cannot read it through a renamed host), and serves only the folders named here. ``/lab`` sends a click on
+to the same file in JupyterLab (G256, :mod:`lab`).
 """
 
 from __future__ import annotations
@@ -15,11 +16,13 @@ import threading
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import Dict, Optional, Tuple
 from urllib.parse import unquote, urlsplit
 
 from alpha_research.research_pack.home import (
     browser,
+    findings_view,
+    lab,
     outputs,
     page,
     readclone,
@@ -99,6 +102,9 @@ class App:
                 "html": page.fragment(v, self.links("", v)),
             }
             return 200, "application/json; charset=utf-8", json.dumps(body).encode()
+        if path in ("/findings", "/findings/"):  # the findings library (G247)
+            v = self.home.view()
+            return self._html(findings_view.page_html(v, self.links("", v)))
         if topic:
             v = self.home.view()
             th = self.home.thread(v, topic[1], bool(topic[2]))
@@ -165,11 +171,19 @@ def _handler(app: App, port: int):
         server_version, sys_version = "research", ""
 
         def do_GET(self) -> None:  # noqa: N802 (the base class's name)
+            extra: Dict[str, str] = {}
             if self.headers.get("Host", "") not in hosts:
                 reply: Reply = (403, "text/plain; charset=utf-8", b"localhost only")
             else:
                 try:
-                    reply = app.get(self.path)
+                    if urlsplit(self.path).path == "/lab":
+                        site = self.headers.get("Sec-Fetch-Site", "")
+                        *head, extra = lab.reply(
+                            self.path, site, readclone.clone_path()
+                        )
+                        reply = (head[0], head[1], head[2])
+                    else:
+                        reply = app.get(self.path)
                 except (
                     Exception
                 ) as exc:  # noqa: BLE001 — one bad request must not end the server
@@ -182,6 +196,9 @@ def _handler(app: App, port: int):
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "same-origin")
+            for name, value in extra.items():
+                self.send_header(name, value)
             self.end_headers()
             if self.command != "HEAD":
                 try:

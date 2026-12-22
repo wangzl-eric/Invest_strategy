@@ -418,8 +418,7 @@ mine = P.data_lineage(prices, macro, start=START, end=END, requested_end=lineage
                       final=lineage["window"]["final_run"], embargo_months=lineage["window"]["embargo_months"],
                       loaders=[])["series"]
 moved = [k for k, v in lineage["series"].items() if mine.get(k, {}).get("sha256") != v["sha256"]]
-assert not moved, f"data moved since the run: {moved}"
-print(f"✓ {len(lineage['series'])} series match the run's data lineage")
+print(store.unmoved(moved, len(lineage['series'])))
 print(store.check("01_data", "prices", prices))
 if prices.attrs.get("open") is not None:
     print(store.check("01_data", "opens", prices.attrs["open"]))

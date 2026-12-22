@@ -18,6 +18,7 @@ from alpha_research.research_pack.home import (
     charter,
     curves,
     effort,
+    findings_view,
     github,
     outputs,
     pipeline,
@@ -154,6 +155,7 @@ class Home:
             charter.CHARTER,
             charter.REPORTING,
             *threads.tracker_paths(paths),
+            *findings_view.findings_paths(paths),  # the findings library (G247)
             threads.MODELS,
             *OURS,
             *READ_ALSO,
@@ -306,7 +308,7 @@ class Home:
         out.picks = self._picks(repo, rows)
         out.outputs = self._eda_outputs(repo, rows)
         out.reading = self.reading() if self.reading else None
-        out.covers, out.covers_problem = self._cover_runs(repo, pool, rows)
+        out.covers, out.covers_problem = self._cover_runs(repo, pool, rows, out.picks)
         out.sources = self._sources(out, db_problem)
         return out
 
@@ -345,7 +347,11 @@ class Home:
         return self._pick_cache[1]
 
     def _cover_runs(
-        self, repo: Repo, pool: List[Dict], rows: List[pipeline.Row]
+        self,
+        repo: Repo,
+        pool: List[Dict],
+        rows: List[pipeline.Row],
+        picks: Dict[str, reports.Reports],
     ) -> Tuple[Dict[str, Any], str]:
         """card -> the cover of its recorded run, read from the saved files; cached until the ledger or main moves."""
         if self._reader is None:
@@ -381,6 +387,11 @@ class Home:
                 models,
                 curve_files,
                 lambda p: self._blob(repo, p),
+                {
+                    card: got.backtest.page.root.rsplit("/", 1)[-1]
+                    for card, got in picks.items()
+                    if got.backtest and got.backtest.page.where == "repo"
+                },
             )
             for c in found.values():
                 c.model_name, c.bench_name = names.get(c.model, ""), names.get(

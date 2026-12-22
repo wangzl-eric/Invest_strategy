@@ -1220,7 +1220,7 @@
   name: IDEA-001 股债相关性的正负号，既是你持有的头寸，也是该用什么分散的状态：加门控的账（条件检验 cond_sbcorr_gate_6040_bond_leg）
   kind: overlay
   parent: null
-  change: 条件检验记录的加门控的账，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  change: 条件检验记录的加门控的账，扣成本后的每日收益；2026-12-22 以前放在 IDEA-001 的封面上，而卡片的报告讲的是另一次筛选（G233）
   card: IDEA-001
   studies:
   - alpha_research/research/conditions/cond_sbcorr_gate_6040_bond_leg
@@ -1441,10 +1441,10 @@
   uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
 
 - id: M-166
-  name: IDEA-047 VIX 期限结构倒挂的深度，就是压力状态：加门控的账（条件检验 cond_rv_stress_gate_equity_rp）
+  name: IDEA-047 的对照门控，已实现波动高时清仓：加门控的账（条件检验 cond_rv_stress_gate_equity_rp）
   kind: overlay
   parent: null
-  change: 条件检验记录的加门控的账，扣成本后的每日收益；研究主页策略卡片的封面（G213）
+  change: 条件检验记录的加门控的账，扣成本后的每日收益；VIX 曲线门控的比较对象（VERDICT-002），2026-12-22 以前误放在 IDEA-047 的封面上（G233）
   card: IDEA-047
   studies:
   - alpha_research/research/conditions/cond_rv_stress_gate_equity_rp
@@ -1777,7 +1777,7 @@
   uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
 
 - id: M-190
-  name: IDEA-086 60/40 的股、债两边都装上趋势门控：加门控的账（条件检验 cond_trend_gate_6040_equity_leg）
+  name: IDEA-086 60/40 只给股票腿装趋势门控（债券固定不动）：加门控的账（条件检验 cond_trend_gate_6040_equity_leg）
   kind: overlay
   parent: null
   change: 条件检验记录的加门控的账，扣成本后的每日收益；研究主页策略卡片的封面（G213）
@@ -1994,3 +1994,110 @@
   first_seen: 2026-12-16
   run: late:G144:R5#对照
   curve: knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz#60/40
+
+# ---- G242: the two training-only illustration books of IDEA-076 and IDEA-077 (a counted P7-1 look each, no trial) -----------
+- id: M-209
+  name: IDEA-076 探索里的示意组合：期权到期周做多，77 只权益 ETF 等权，8% 波动目标
+  kind: book
+  parent: null
+  change: 只在到期周持有、其余时间空仓；每只 ETF 按前 63 日波动调到 8% 年化，次日开盘成交，扣 G70 实测成本，无免交易带；只用训练期（到 2021-12-31）
+  card: IDEA-076
+  studies: [knowledge/studies/2026-12-07_eda_idea076_option_expiry_week]
+  prs: []
+  status: recorded
+  first_seen: 2026-12-22
+  on_branch: claude/rf-team-g242-curves-076-077
+
+- id: M-210
+  name: IDEA-077 探索里的示意组合：月初月末窗口做多，77 只权益 ETF 等权，8% 波动目标
+  kind: book
+  parent: null
+  change: 只在月末最后 4 个交易日加下月头 3 个交易日持有、其余时间空仓；每只 ETF 按前 63 日波动调到 8% 年化，次日开盘成交，扣 G70 实测成本，无免交易带；只用训练期（到 2021-12-31）
+  card: IDEA-077
+  studies: [knowledge/studies/2026-12-07_eda_idea077_turn_of_month]
+  prs: []
+  status: recorded
+  first_seen: 2026-12-22
+  on_branch: claude/rf-team-g242-curves-076-077
+
+- id: M-211
+  name: IDEA-076 的对照：同样 77 只 ETF 每天按同一平均仓位持有
+  kind: benchmark
+  parent: null
+  change: 同样的 77 只 ETF、同样的 8% 波动目标，每个交易日都持有平均仓位（等于示意组合的平均持仓天数占比），不看日历，不扣成本
+  card: IDEA-076
+  studies: [knowledge/studies/2026-12-07_eda_idea076_option_expiry_week]
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-22
+  on_branch: claude/rf-team-g242-curves-076-077
+
+- id: M-212
+  name: IDEA-077 的对照：同样 77 只 ETF 每天按同一平均仓位持有
+  kind: benchmark
+  parent: null
+  change: 同样的 77 只 ETF、同样的 8% 波动目标，每个交易日都持有平均仓位（等于示意组合的平均持仓天数占比），不看日历，不扣成本
+  card: IDEA-077
+  studies: [knowledge/studies/2026-12-07_eda_idea077_turn_of_month]
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-22
+  on_branch: claude/rf-team-g242-curves-076-077
+
+- id: M-213
+  name: IDEA-047 VIX 期限结构倒挂的深度，就是压力状态：加门控的账（条件检验 cond_vix_term_gate_equity_rp）
+  kind: overlay
+  parent: null
+  change: 月末时 VIX/VIX3M 高于 1.10，五只股票 ETF 的风险平价账下个月全部换成国库券；条件检验记录的扣成本后的每日收益；研究主页策略卡片的封面（G233）
+  card: IDEA-047
+  studies:
+  - alpha_research/research/conditions/cond_vix_term_gate_equity_rp
+  - knowledge/studies/2026-12-22_near-miss-review
+  prs: []
+  status: rejected
+  first_seen: 2026-10-25
+  run: cond_vix_term_gate_equity_rp@75f68e9a2edb
+  uncertain: registered by G233 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-214
+  name: IDEA-047 的比较对象：不加门控的同一本账，按记录的系数调到同样波动（条件检验 cond_vix_term_gate_equity_rp）
+  kind: benchmark
+  parent: null
+  change: 条件检验记录的比较对象：不加门控的同一本账，按记录的系数调到同样波动
+  card: IDEA-047
+  studies:
+  - alpha_research/research/conditions/cond_vix_term_gate_equity_rp
+  - knowledge/studies/2026-12-22_near-miss-review
+  prs: []
+  status: benchmark
+  first_seen: 2026-10-25
+  run: cond_vix_term_gate_equity_rp@75f68e9a2edb#对照
+  uncertain: registered by G233 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-215
+  name: IDEA-001 股债相关性的正负号，既是你持有的头寸，也是该用什么分散的状态：信号组合（筛选 stock_bond_corr_regime_idea001）
+  kind: signal
+  parent: null
+  change: 相关性为负时做多国债 ETF，为正时做多抗通胀债、黄金和商品 ETF；筛选记录的信号组合，扣成本后的每日收益；研究主页策略卡片的封面（G233）
+  card: IDEA-001
+  studies:
+  - alpha_research/research/signals/stock_bond_corr_regime_idea001
+  prs: []
+  status: rejected
+  first_seen: 2026-10-26
+  run: stock_bond_corr_regime_idea001@def9b1063282
+  uncertain: registered by G233 from the signal ledger; the PR that recorded the run is not pinned
+
+- id: M-216
+  name: IDEA-001 的比较对象：同一组 ETF 等额做多（筛选 stock_bond_corr_regime_idea001）
+  kind: benchmark
+  parent: null
+  change: 筛选记录的比较对象：同一组 ETF 等额做多
+  card: IDEA-001
+  studies:
+  - alpha_research/research/signals/stock_bond_corr_regime_idea001
+  prs: []
+  status: benchmark
+  first_seen: 2026-10-26
+  run: stock_bond_corr_regime_idea001@def9b1063282#对照
+  uncertain: registered by G233 from the signal ledger; the PR that recorded the run is not pinned

@@ -36,9 +36,9 @@ from alpha_research.research_pack.stages import StageStore
 from core.paths import repo_root, shared_path
 
 RESEARCH = Path("alpha_research/research")
-# JupyterLab started by `make lab` serves the repo root on this port; links open a pack's
-# notebook there, live and editable (the save hook keeps its report in step).
-LAB_URL = os.environ.get("RESEARCH_LAB_URL", "http://localhost:8888/lab/tree/")
+# The home page's server logs the reader in to the always-on JupyterLab and opens the file there (G256,
+# home/lab.py). Set RESEARCH_LAB_URL to an address that a repo path can follow to use another JupyterLab.
+LAB_URL = os.environ.get("RESEARCH_LAB_URL", "http://localhost:8765/lab?open=")
 QUICK_LINKS = (
     ("🧭 Notion hub", "https://app.notion.com/p/40004b45ecf38194bb98f74957bc80a7"),
     ("🧪 Experiments", "https://app.notion.com/p/5e21856bcef74d59911b19597e3e54b7"),
@@ -397,7 +397,7 @@ STAGE_HELP = {
 
 
 def _lab(rel: str, label: str, cls: str = "lab") -> str:
-    """A link that opens a repo notebook in the running JupyterLab (`make lab`)."""
+    """A link that opens a repo notebook in the running JupyterLab."""
     from urllib.parse import quote
 
     return f'<a class="{cls}" href="{LAB_URL}{quote(rel)}" target="_blank" rel="noopener">{label}</a>'
@@ -627,9 +627,9 @@ def _test_page(t: Test, tests: List[Test], root: Path) -> None:
                 )
                 for f in t.forks
             )
-            + f'<div class="hint">Needs <code>make research</code> (or <code>make lab</code>) running (port 8888; the first visit asks '
-            f"for the token it prints). Or: <code>jupyter lab {html.escape(nb_rel)}</code>. Cells you tag "
-            "<code>report</code> in the Exploration section reach this report on save.</div></div>"
+            + '<div class="hint">Opens in the always-on JupyterLab, logged in, on a copy that follows main. To work on '
+            f"the report itself: <code>make lab</code> from the repository, then <code>{html.escape(nb_rel)}</code>; "
+            "there cells you tag <code>report</code> in the Exploration section reach this report on save.</div></div>"
         )
     if t.note == "legacy":
         body = head + (
@@ -715,9 +715,10 @@ def write_browser(tests: List[Test]) -> Path:
         quick + "<h1>Research browser</h1>"
         f'<div class="sub">{len(tests)} tests · built {stamp} from the saved stages · '
         "each test: report, intermediate stages, replay notebook</div>"
-        '<p class="hint">Start everything with <code>make research</code> (this browser on :8765 and '
-        "JupyterLab on :8888 with the research-pack save hook); the <em>open ↗</em> links then open each "
-        "test's replay notebook, live and editable.</p>" + "".join(rows)
+        '<p class="hint">The <em>open ↗</em> links open each test\'s replay notebook in the always-on JupyterLab, '
+        "logged in, live and editable (a copy that follows main). To work in the repository itself, "
+        "<code>make research</code> starts this browser and a JupyterLab with the research-pack save hook.</p>"
+        + "".join(rows)
     )
     (root / "index.html").write_text(
         _page("Research browser", _nav(tests, None, 0), body, 0)

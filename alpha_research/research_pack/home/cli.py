@@ -123,9 +123,31 @@ def _report_problems(root: Path) -> list:
     ]
     from knowledge.shared.eda import notebook
 
+    bad += _reason_problems(root, files)
     return bad + notebook.problems(
         root
     )  # a concluded EDA has its walkthrough notebook (G232)
+
+
+def _reason_problems(root: Path, files: dict) -> list:
+    """The Chinese reasons against the records of the working tree (G265). Needs the shared ledger, which places a card."""
+    import yaml
+
+    from alpha_research.research_pack.home import charter, gitsrc, pipeline, records
+    from core.paths import shared_path
+
+    db = shared_path("ibkr_analytics.db")
+    if not db.exists():
+        print("not compared: the Chinese reasons (no ledger here)")
+        return []
+    path = root / "alpha_research/research/card_reasons_zh.yaml"
+    told = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    source = gitsrc.GitSource(root, "HEAD")
+    ledger, pool = records.read(db)
+    rows = pipeline.build(
+        files, source.history(source.sha()), ledger, pool, {}, date.today()
+    )
+    return charter.unmatched_reasons(rows, told)
 
 
 def _pages(convert: bool, only: list) -> int:

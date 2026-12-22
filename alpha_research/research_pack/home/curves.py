@@ -1,14 +1,16 @@
 """The return curve on each strategy card, read from the saved recorded run (G213).
 
 Nothing is computed again. A card's cover comes from one recorded run, in this order: the pool's latest run for the
-card, a formal review that names the card, a screen or condition test that passed, the latest screen or condition test,
-then a run entered late (G200). The curve is the saved daily return series of that run:
+card, a formal review that names the card, a screen or condition test that passed, the one whose folder holds the card's
+backtest page (so that cover and report show the same run, G233), the latest one, then a run entered late (G200). The
+curve is the saved daily return series of that run:
 
 ========== ============================================== =============================================================
 run        the curve                                      the line it has to beat (thin, grey)
 ========== ============================================== =============================================================
-screen     ``stages/05_portfolio/portfolio_signal`` net    ``portfolio_equal_weight`` net: the same ETFs, held equally
-condition  ``stages/05_portfolio/returns_gated``           ``returns_ungated`` times the recorded vol match ``k``
+screen     ``stages/05_portfolio/portfolio_signal`` net    ``portfolio_equal_weight`` net: the ETFs with a score, held equally
+condition  ``stages/05_portfolio/returns_gated``           ``returns_ungated`` at the recorded vol match ``k``, the rest at
+                                                           the bill rate: the pair the test compared
 review     ``equity_curve.parquet`` of the run             not saved with the run; the cover says so
 late run   a daily series the registry names (G237), else none  the registry's ``<run>#对照`` series of the same file
 ========== ============================================== =============================================================
@@ -109,6 +111,12 @@ class Reader:
     def _json(self, path: Path) -> dict:
         return json.loads(path.read_text(encoding="utf-8"))
 
+    def _bill_rate(self, folder: Path, index):
+        """Bill rate per session from the run's own saved DTB3, as ``signals.condition`` pays it on idle money."""
+        rate = self._parquet(folder / "stages/01_data/fred.value.parquet")["DTB3"]
+        rate = rate.reindex(index.union(rate.index)).ffill().reindex(index)
+        return (rate / 100.0 / 252).fillna(0.0)
+
     # ---------------------------------------------------------------- one run
     def signal_run(self, run: Dict, card: str) -> Cover:
         rel = f"signal_runs/{run['signal_id']}/{run['spec_hash']}"
@@ -136,10 +144,18 @@ class Reader:
                 base = self._parquet(
                     folder / "stages/05_portfolio/returns_ungated.parquet"
                 )["value"]
-                k = (ev.get("vol_match") or {}).get("k")
+                match = ev.get("vol_match") or {}
+                k = float(match.get("k") or 0)
                 if k:
-                    c.bench_daily = base * float(k)
-                    c.note = f"灰线：不加门控的同一本账，按记录的系数 {float(k):.2f} 调到同样波动"
+                    if match.get("de_levered") == "gated":
+                        k = (
+                            1 / k
+                        )  # the gated book was the riskier one: lift the other to it
+                    idle = (1 - k) * self._bill_rate(folder, base.index)
+                    c.bench_daily = k * base + idle
+                    c.note = f"灰线：不加门控的同一本账，按记录的系数 {k:.2f} 调到同样波动，" + (
+                        "其余的钱按国库券利率计息" if k <= 1 else "多出的仓位按国库券利率借钱"
+                    )
                 else:
                     c.bench_daily = base
                     c.note = "灰线：不加门控的同一本账（记录里没有调波动的系数）"
@@ -156,7 +172,7 @@ class Reader:
                 )["net"]
                 c.max_dd = _max_dd(book)
                 c.bench_daily = base
-                c.note = "灰线：同一组 ETF 等额做多（筛选记录的比较对象），扣成本后"
+                c.note = "灰线：当天有打分的 ETF 等额做多，没有打分的日子空仓；扣成本后"
         except (OSError, KeyError, ValueError) as exc:
             c.problem = f"{MISSING}（{type(exc).__name__}：{_short(exc)}）"
             return c
@@ -329,8 +345,14 @@ def _log_line(text: str, at) -> Optional[dict]:
 ORDER = {"review": 0, "screen": 2, "condition": 2, "late": 3}
 
 
-def choose(runs: Sequence[Dict], pool: Sequence[Dict], card: str) -> Optional[Dict]:
-    """The run a card's cover is drawn from, or None when the card has no recorded run."""
+def choose(
+    runs: Sequence[Dict], pool: Sequence[Dict], card: str, own: str = ""
+) -> Optional[Dict]:
+    """The run a card's cover is drawn from, or None when the card has no recorded run.
+
+    ``own`` is the spec folder that holds the card's backtest page. Among runs of one kind and verdict it comes first:
+    IDEA-047's comparator was recorded right after the card's own gate and, being the newest, stood on its cover (G233).
+    """
     mine = [r for r in runs if card in r["ideas"]]
     if not mine:
         return None
@@ -345,6 +367,7 @@ def choose(runs: Sequence[Dict], pool: Sequence[Dict], card: str) -> Optional[Di
             0 if r["run"] in pooled else 1,
             ORDER[kind],
             0 if r["verdict"] == "PASS" else 1,
+            0 if own and r["run"].split("@")[0] == own else 1,
             -r["at"].timestamp(),
             -r["id"],
         )
@@ -361,13 +384,15 @@ def covers(
     models: Dict[str, str],
     curve_files: Optional[Dict[str, str]] = None,
     blob: Optional[Callable[[str], bytes]] = None,
+    own: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Cover]:
     """card -> its cover, for every card that has a recorded run. ``models`` maps a registry ``run`` to its id;
-    ``curve_files`` maps a late run to the committed daily series its registry entry names (G237).
+    ``curve_files`` maps a late run to the committed daily series its registry entry names (G237); ``own`` maps a card
+    to the spec folder that holds its backtest page.
     """
     out: Dict[str, Cover] = {}
     for card in cards:
-        run = choose(runs, pool, card)
+        run = choose(runs, pool, card, (own or {}).get(card, ""))
         if run is None:
             continue
         if run["table"] == "signal_ledger":

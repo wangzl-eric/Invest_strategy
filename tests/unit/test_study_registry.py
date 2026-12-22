@@ -270,3 +270,34 @@ def test_literature_kind_needs_reading_list(root):
 
 def test_unknown_kind_fails(root):
     assert any("not in" in e for e in _errors(root, _entry(kind="essay")).errors)
+
+
+@pytest.mark.parametrize(
+    "day, files, status, refused",
+    [
+        ("2026-12-23", ["exploration_plan.md"], "complete", True),
+        ("2026-12-23", ["exploration_plan.md", "findings.yaml"], "active", True),
+        ("2026-12-23", ["exploration_plan.md", "explore_cells.py"], "complete", True),
+        (
+            "2026-12-23",
+            ["exploration_plan.md", "explore_cells.py", "eda.ipynb"],
+            "complete",
+            False,
+        ),
+        ("2026-12-23", ["exploration_plan.md"], "active", False),  # no results yet
+        (
+            "2026-12-23",
+            ["eda_plan.md"],
+            "complete",
+            False,
+        ),  # a card's study has its own rules
+        ("2026-12-22", ["exploration_plan.md"], "complete", False),
+    ],
+)
+def test_a_market_exploration_leaves_a_notebook(tmp_path, day, files, status, refused):
+    folder = tmp_path / f"{day}_exploration_x"
+    folder.mkdir()
+    for name in files:
+        (folder / name).write_text("x\n")
+    got = reg._notebook_errors(folder, status)
+    assert bool(got) == refused, got

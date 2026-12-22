@@ -1,0 +1,27 @@
+study: 2026-12-07_eda_idea075_macro_announcement_days
+card: IDEA-075
+findings:
+  - zh: "各类宏观公告日 VIX 都下跌，FOMC 日最明显（t −3.6）。"
+    where: "§8 Conclusion; trace row"
+    product: [equity]
+    driver: [calendar, volatility]
+    who_pays: "公告前为不确定性付溢价的持有人"
+    when: always
+    evidence: training_only
+    use: stand_alone
+  - zh: "三次训练期观察都为正：全部公告日 t 2.36，FOMC 日 t 2.86，2015–2021 年 t 1.87。"
+    where: "§8 Conclusion; P7 looks"
+    product: [equity, commodity]
+    driver: [calendar]
+    who_pays: '公告前为不确定性付溢价的持有人'
+    when: always
+    evidence: training_only
+    use: stand_alone
+  - zh: '公告日各只 ETF 一起动的程度只比平时高一点（共同成分 59.6% 对 57.7%，是事先标准的三分之二），股票在公告日也只比平时险一点点。'
+    where: "§8 Conclusion; lead decision after G83"
+    product: [equity]
+    driver: [calendar]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning

@@ -13,8 +13,9 @@ import gzip
 import html
 import io
 import json
+import re
 from dataclasses import dataclass
-from typing import List, Mapping, Optional, Sequence, Tuple
+from typing import Collection, List, Mapping, Optional, Sequence, Tuple
 from urllib.parse import quote
 
 from alpha_research.research_pack.home import reports
@@ -40,8 +41,14 @@ KNOWN = {
     "study.yaml": "这项研究的登记信息",
     "eda.ipynb": "可以一步步看的笔记本（只读保存下来的结果，不重跑）",
     "eda_walkthrough.ipynb": "可以一步步看的笔记本（只读保存下来的结果，不重跑）",
+    "explore_cells.py": "笔记本前半本的代码：数据探索（G257）",
     "checks.py": "这张卡自己的检查代码",
 }
+#: the notebook of a folder that has ``explore_cells.py``
+LIVE = "可以动手的笔记本：前半本是现算的数据探索，改了参数能重跑；后半本是保存下来的结果"
+#: the older, hand-made notebook beside it
+OLD = "更早的一本，当时手写的；现算的数据探索在 eda_walkthrough.ipynb"
+NOTEBOOKS = ("eda.ipynb", "eda_walkthrough.ipynb")
 
 
 @dataclass
@@ -78,6 +85,21 @@ def _note(rel: str) -> str:
     return ""
 
 
+def computes(items: Sequence[Item]) -> bool:
+    """Does the folder's notebook compute its exploration (``explore_cells.py``), or only show saved results?"""
+    return any(i.name == "explore_cells.py" for i in items)
+
+
+def notebook(folder: str, paths: Collection[str]) -> str:
+    """The notebook a link opens, as a repo path; '' when the folder keeps none.
+
+    Where someone's own ``eda.ipynb`` stands, the builder writes ``eda_walkthrough.ipynb`` beside it, so in a folder with
+    ``explore_cells.py`` the computed exploration is in the walkthrough whenever that file exists (G271).
+    """
+    order = NOTEBOOKS[::-1] if f"{folder}/explore_cells.py" in paths else NOTEBOOKS
+    return next((f"{folder}/{n}" for n in order if f"{folder}/{n}" in paths), "")
+
+
 def listing(folder: str, paths: Sequence[str], sizes: Mapping[str, int]) -> List[Item]:
     """The folder's committed files, the ones to read first on top (plan, write-up, notebook, results), then the rest."""
     from knowledge.shared.eda import withheld
@@ -85,6 +107,11 @@ def listing(folder: str, paths: Sequence[str], sizes: Mapping[str, int]) -> List
     mine = [p for p in paths if p.startswith(folder + "/")]
     order = list(KNOWN)
     items = [Item(p, sizes.get(p, 0), _note(p[len(folder) + 1 :])) for p in mine]
+    if computes(items):
+        opened = notebook(folder, mine)
+        for i in items:
+            if i.path in [f"{folder}/{n}" for n in NOTEBOOKS]:
+                i.note = LIVE if i.path == opened else OLD
     for rel in withheld.for_folder(folder.rsplit("/", 1)[-1]):
         rule = withheld.match(f"{folder}/{rel}")
         if rule and rule.local_only and f"{folder}/{rel}" not in mine:
@@ -146,6 +173,18 @@ def draw_charts(nb) -> None:
             script = False
 
 
+def _with_bar(body: str, rel: str) -> str:
+    """A notebook's page only shows it. The bar on top says so and leads to the one that runs (G256)."""
+    bar = (
+        '<div style="position:sticky;top:0;z-index:9;background:#eef3fc;border-bottom:1px solid #c9d8f2;'
+        "padding:8px 16px;font:14px/1.6 -apple-system,'PingFang SC',sans-serif;color:#1f2430\">"
+        "这一页只能看，不能跑。要自己动手跑："
+        f'<a href="/lab?open={quote(rel)}" target="_blank" rel="noopener" style="color:#1f5fc4;font-weight:600">'
+        "在 JupyterLab 里打开</a>（点开就登录好了）</div>"
+    )
+    return re.sub(r"<body[^>]*>", lambda m: m[0] + bar, body, count=1)
+
+
 def serve(rel: str, blob: bytes, raw: bool) -> Tuple[str, bytes]:
     """``(content type, body)`` of one study file. ``raw`` gives the bytes as they are (a download)."""
     name = rel.rsplit("/", 1)[-1]
@@ -167,7 +206,7 @@ def serve(rel: str, blob: bytes, raw: bool) -> Tuple[str, bytes]:
         nb = nbformat.reads(blob.decode("utf-8"), as_version=4)
         draw_charts(nb)
         body, _ = HTMLExporter().from_notebook_node(nb)
-        return "text/html; charset=utf-8", body.encode()
+        return "text/html; charset=utf-8", _with_bar(body, rel).encode()
     if name.endswith((".csv", ".csv.gz")):
         data = gzip.decompress(blob) if name.endswith(".gz") else blob
         rows = []

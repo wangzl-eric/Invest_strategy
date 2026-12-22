@@ -33,7 +33,7 @@ findings:
   when: during_stress
   evidence: one_or_two_cases
   use: risk_warning
-- zh: 1980 年以来 6 次衰退里 5 次，NBER 宣布衰退开始时利差已在最宽处或过了它（+1 个月、+3 个月、+1 个月、0 个月、+2 个月），例外是 1981–82 年（−8 个月）；1993 年以前用 Baa − Aaa。
+- zh: 1980 年以来 6 次衰退里 5 次，NBER 宣布衰退开始时利差已在最宽处或过了它（+1 个月、+3 个月、+1 个月、0 个月、+2 个月），例外是 1981–82 年（−8 个月）；1980 和 2001 年衰退过后又更宽。1993 年以前用 Baa − Aaa。
   where: 探索页 §5 表 5.1
   product:
   - credit

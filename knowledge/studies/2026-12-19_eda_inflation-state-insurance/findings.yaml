@@ -1,0 +1,35 @@
+study: 2026-12-19_eda_inflation-state-insurance
+card: IDEA-104
+findings:
+  - zh: '股债同涨同跌的时候，过去 12 个月的债券走势在四个没看过的市场上只剩很弱的预测力（t 1.03，低于 1.65 的线），是美国、德国、英国的 59%。'
+    where: "§9 Where it failed"
+    product: [rates]
+    driver: [inflation, rates]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: none
+  - zh: '这个效应只在 1982 年以前有：美、德、英合起来每票 +0.51 个点（t 1.81），之后是 −0.09（t −0.35）；分割的年份是看过结果以后选的。'
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [inflation, rates]
+    who_pays: "无"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: '股债同涨同跌时一共有 70 次离开债券，30 次离对了：1981 年以前开始的 29 次对了 18 次，1982 年以后的 41 次只对了 12 次。'
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [inflation, rates]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning
+  - zh: '离对的那几次持续更久（中位数 8 个月对 3.5 个月），但事后才知道；开始时看不出差别（过去 12 个月的亏损中位数 −1.5% 对 −1.9%）。'
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [inflation, rates]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning

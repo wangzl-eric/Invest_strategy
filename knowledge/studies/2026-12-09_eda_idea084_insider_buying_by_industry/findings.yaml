@@ -1,0 +1,27 @@
+study: 2026-12-09_eda_idea084_insider_buying_by_industry
+card: IDEA-084
+findings:
+  - zh: "高管和董事占内部人买入申报的 80%，并在下跌后买入（行业内排名相关 −0.32）。"
+    where: "§8 Conclusion; who and trace rows"
+    product: [equity]
+    driver: [flows]
+    who_pays: "无（描述性结果）"
+    when: after_stress
+    evidence: training_only
+    use: condition
+  - zh: '各行业的内部人买入排名，56% 只是行业固定的高低，不是变化。'
+    where: "§8 Conclusion"
+    product: [equity]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "内部人申报只覆盖美国上市公司，所以只能给美国股票基金排名（测了 23 只）。"
+    where: "§8 Conclusion"
+    product: [equity]
+    driver: [flows]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning

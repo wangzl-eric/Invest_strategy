@@ -1,0 +1,50 @@
+id: 2026-12-22_exploration_treasuries
+date: 2026-12-22
+title: "Exploration: US Treasuries, the product, what moves it, and the cycle (G252, no card)"
+question: "How do US Treasury ETFs and futures behave: what drives their returns, how bad are the tails, how do they sit in the business cycle, inflation and policy, supply and holders, and who moves first in a stress?"
+status: active
+data_cutoff: 2025-09-30
+inputs:
+  - name: "Treasury, TIPS, T-bill and stock ETFs, daily total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SHY, IEI, IEF, TLT, ZROZ, BIL, TIP, AGG, SPY]
+    read_from: 1993-01-29
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "Treasury yields, breakevens, policy and cash rates, CPI, unemployment, VIX (1993 on: RES-001)"
+    dataset: fred/macro/global/native
+    series: [DGS2, DGS5, DGS10, DGS30, DFII10, T10YIE, DFF, DTB3, CPIAUCSL, CPILFESL, UNRATE, VIXCLS]
+    read_from: 1993-01-01
+    frequency: [daily, monthly]
+    check: signed-off
+    note: "Treasury-based series read from 1993-01 only (RES-001 holds 1970-1992); latest vintages on reference dates, for description"
+  - name: "Treasury futures back-history, weekly closes"
+    dataset: pysystemtrade/futures_chain/pst/native
+    series: [US2, US5, US10, US20, US30]
+    read_from: 1993-01-01
+    read_to: 2010-05-31
+    frequency: weekly
+    check: signed-off
+    note: "signed off for weekly and monthly returns and for the years before our own CME data (2010-06): read as Friday closes and monthly returns, 1993-01 to 2010-05 only; no CME daily data is read"
+  - name: "CFTC financial futures positions (asset managers, leveraged funds) in the Treasury contracts"
+    dataset: official/positions/cftc_cot/native
+    series: all
+    read_from: 2006-06-13
+    frequency: weekly
+    check: signed-off
+  - name: "Treasury auctions: size, bid-to-cover, bidder split"
+    dataset: official/auctions/us_treasury/native
+    series: all
+    read_from: 1993-01-01
+    frequency: daily
+    check: signed-off
+  - name: "Fed SOMA holdings of Treasuries"
+    dataset: official/holdings/soma_treasury/native
+    series: all
+    read_from: 2003-07-09
+    frequency: weekly
+    check: signed-off
+report: 2026-12-22_美债_数据探索.html
+ideas: []
+verdict: "Description only, no look spent. 88% of daily yield changes is one level factor; fat tails are daily (IEF excess kurtosis 2.5) not monthly; volatility after good and bad days is the same in Treasuries (IEF 1.31 and 1.28 times) unlike SPY; TLT fell 48% from 2020-08 to 2023-10 and has not recovered; stock-bond correlation turns positive when CPI is above 3%; the three inversions before 2001, 2007 and 2020 led recession peaks by 7, 16 and 8 months; leveraged funds hold a futures short mirrored by asset managers (about 1.1 and 1.2 trillion dollars in 2025-09). Two hypotheses written down, untested."
+next_step: "Lead reads the page; every input is signed off (see section 11 of the page); CME-derived sections (OZB implied volatility, daily futures after 2010-05) wait for the Databento terms on file."

@@ -67,3 +67,41 @@ Family `xs_momentum`. Each look is one signal-ledger row.
 
 Order: P7-2 is read only if P7-1 is positive. If P7-2 ≤ 0, the EDA recommends close: the screen's baseline would
 bind.
+
+## Amendment 2026-12-22 (lead, before any data run)
+
+*Written by researcher session rf-team-g160-bond-state (G267) from the lead's plan, committed before any data of this
+study was loaded. The nine rows, both looks, their order and the reading rule stand as above.*
+
+1. **"Read first" no longer applies** (DX165, DX155): no pass chance, no made-up worlds. PP-090 is answered (DX96, the
+   screen's baseline rule stays), so P7-2, what the card adds to the one-list rank, still decides.
+2. The t-values of the looks use the corrected Newey-West lag (`nw_lag`, G238). Two looks, not three.
+3. **Definitions, fixed now.**
+   - Score: total return from 252 to 21 sessions back (`trailing_return(tr, 252, 21)`, the number the screen's own
+     baseline uses). Within-class rank-z: at each month-end the ranks of the score inside a class, less their mean,
+     over their standard deviation; a class counts when at least 3 of its funds have a score.
+   - Classes: `asset_class` of `2026-12-03_eda_etf_daily_timing/checks.py`, unchanged. Sessions are those on which SPY
+     has a return. Prices from 2000-01, first scores 2001-01, so the first years hold equity classes only; the date from
+     which each class counts is reported.
+   - P7-1: the within-class rank-z against **class-relative** returns: each fund's daily return less the equal-weight
+     mean of its class's funds with a return that day (`run_look` compounds daily returns itself; the look is
+     cross-sectional, no pooling).
+   - P7-2: the residual of a month-end regression, with intercept, of the within-class rank-z on the one-list rank
+     (`xs_rank` of the same score over all funds), against raw returns.
+4. **How P7-2 is to be read, written before it is seen.** The one-list rank is roughly "rank inside the class" plus
+   "rank of the class". What is left after removing it pays only if the inside part pays more per step of rank than the
+   class part. So P7-1 > 0 with P7-2 <= 0 means "momentum is there inside the classes, but the one list, which also
+   picks the class, does as well". It does not mean that there is no momentum inside the classes. (The reading rule of
+   section 4 still applies: P7-2 <= 0 recommends close.)
+5. The recorded P7-1 series may be taken apart once, into the six classes and into 2001-2007, 2008-2012, 2013-2021.
+   These are parts of one recorded number, not new looks; nothing else is split, and no part becomes a card or a spec
+   without its own look.
+6. **No other read of a later return** sorted by anything known before. No winner-minus-loser book, no curve.
+7. **P2 and P3 are in**, and a divergent part is added (8 to 12 charts on the six classes, to 2025-09-30): what
+   "winner" means inside each class (rank correlation of the 12-1 rank with trailing beta to SPY, to IEF and with
+   trailing volatility), who the winners were and for how long, how far apart funds inside a class are, the classes'
+   monthly distributions and tails, the winners' beta less the losers' over time, the one list against the six lists,
+   the same by macro state (NBER, CPI above and below 3%, ten-year yield, SPY realised volatility), and the trading and
+   measured cost of a top-third book by class (weights and costs only, no returns). All of it is descriptive.
+8. **Volume.** The lake's close is as traded. It is checked on USO, 2020-04-29 (1 for 8), whether volume is as traded
+   too, and the share-turnover ratio is made right for splits.

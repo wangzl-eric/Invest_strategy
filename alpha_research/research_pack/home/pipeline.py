@@ -70,6 +70,10 @@ _LEAD_AT = (
     re.compile(r"(20\d\d-\d\d-\d\d) \(lead[^)]*\)[:,]? *([^·\n]*)"),
     re.compile(r"\bLead, (20\d\d-\d\d-\d\d): *([^\n]*)", re.I),
 )
+# *reopened:* 2026-12-22 (research lead, G244): reopened and narrowed to currencies. …
+_REOPENED = re.compile(
+    r"^\*reopened:\*[ ]*(20\d\d-\d\d-\d\d)[ ]*(?:\([^)]*\))?[ ,.:;]*(.*)$", re.M
+)
 PRECHECK_ZH = {"clear": "预检放行", "hold": "预检拦下", "": "还没有预检"}
 
 _SPLIT = re.compile(r"^### (IDEA-\d{3}) · (\S+)", re.M)
@@ -325,6 +329,10 @@ def strip_chance(text: str) -> str:
 
 
 RULE_MARKS = ("stopped", "mentions")
+LEDGER_SOURCES = (
+    "账本",
+    "策略池",
+)  # reasons read from the shared database, not from a file of the tree
 
 
 def old_rule(row: "Row", written: str = "") -> str:
@@ -562,6 +570,26 @@ def _lead_decision(eda: Eda, card_text: str, memo: Optional[Tuple[str, str]]) ->
         eda.decision, eda.decision_text, eda.decision_from = memo[0], memo[1], "主题结题书"
 
 
+def _reopened(row: Row, text: str) -> str:
+    """What the card's newest dated ``*reopened:*`` line says while nothing newer closed the card again; '' else.
+
+    A close is an EDA's conclusion or the lead's decision on it, a dated ``closed`` on the card, a failed run, or the
+    triage line. On the same day the close stands. A card whose own status is graveyard was not reopened.
+    """
+    found = _REOPENED.findall(text)
+    if not found or row.status == "graveyard":
+        return ""
+    day = max(d for d, _ in found)
+    closed = [t.date for t in row.trials if t.verdict == "FAIL"]
+    closed += [d for d, word, _ in lead_notes(text) if word == "close"]
+    closed += re.findall(r"^20\d\d-\d\d-\d\d", _line(text, "triage"))
+    for e in row.edas:
+        closed += [e.concluded, *re.findall(r"20\d\d-\d\d-\d\d", e.decision_text)[:1]]
+    if any(d >= day for d in closed if d):
+        return ""
+    return next(said for d, said in found if d == day)
+
+
 def _last(row: Row) -> str:
     dates = [e.moved for e in row.edas] + [s.moved for s in row.specs]
     return max([d for d in dates + [t.date for t in row.trials] if d], default="")
@@ -604,6 +632,7 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
     fails = [t for t in kept if t.verdict == "FAIL"]
     tally = "，".join(f"{len(x)} 次{z}" for x, z in ((passes, "通过"), (fails, "失败")) if x)
 
+    again = _reopened(row, text)
     live = [b for b in books if b["state"] != "retired"]
     if live:
         b = live[0]
@@ -627,6 +656,12 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
             f"试验 {tally}；" + (first[0] if first else ""),
             "对抗性审查",
         )
+    elif again and unrun:
+        state = PRECHECK_ZH[unrun[-1].precheck]
+        _set(row, "active" if active else "held", "设定已写，没跑", state, "设定文件")
+    elif again:
+        said = f"试验 {tally}，之后重新打开" if tally else "重新打开，还没检验"
+        _set(row, "active" if active else "held", said, again, "卡片")
     elif fails and not passes:
         screen = re.sub(r"^20\d\d-\d\d-\d\d\W*", "", _line(text, "screen"))
         _set(
@@ -637,7 +672,7 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
             or next((t.note for t in fails if t.note), "")
             or _holdout_note(text, row.id, fails)
             or "、".join(t.signal_id for t in fails),
-            "卡片的筛选记录",
+            "卡片的筛选记录" if screen else "账本",
         )
     elif row.status == "graveyard" or (eda and eda.decision == "close"):
         said = (

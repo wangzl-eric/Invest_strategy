@@ -105,7 +105,8 @@ Rules:
 
 **Names (DX177).** `日期_IDEA-编号_短名_类型.html`: the day the page was made, the card, a short name, and one of
 `数据探索`, `回测`, `筛选`, `事件研究`, `复核` (`.zh` / `.en` may precede `.html`). 事件研究 and 复核 pages, and every other
-page of a card, are listed on the card under 相关页面. Method pages keep their own names. Pages renamed by G246 are
+page of a card, are listed on the card under 相关页面. A page that looks again at several cards sits in a study
+folder whose `study.yaml` lists them in `reviews:`; each of those cards then lists it, with no card edit (G233). Method pages keep their own names. Pages renamed by G246 are
 listed in `alpha_research/research/report_names.yaml` (old path: new path); the running server answers an old report
 address with the new page. The frozen strategy tracker and earlier tracker entries keep the old names.
 
@@ -151,7 +152,8 @@ build leaves the old pages and is shown in the 来源 table.
 ### An EDA's intermediate outputs and a notebook to step through (G232)
 
 *2026-12-22, owner request.* Every concluded EDA has a **walkthrough notebook** and its saved files reachable from its
-card's page, block 「数据探索的中间结果」.
+card's page, block 「数据探索的中间结果」. Where a study keeps both notebooks and has `explore_cells.py`, the button there opens
+the computed one, `eda_walkthrough.ipynb` (G271).
 
 - **The notebook** (`eda.ipynb`, or `eda_walkthrough.ipynb` beside a notebook someone worked in): one section per `eda.md`
   section with the text as written, and under it the saved outputs of that step as tables and Plotly charts
@@ -179,9 +181,34 @@ card's page, block 「数据探索的中间结果」.
   compares them with the file where it is here) and neither the build nor the check reads the file. With the file absent
   the cell prints the stored summary and says in Chinese that it stays on the owner's Mac, and the card page lists it
   without a link and with the same line.
+- **VIX lines are refused** (2026-12-22, G248): the same check reads the saved charts of `eda.ipynb` /
+  `eda_walkthrough.ipynb` in every study folder, concluded or not, and fails a trace whose name or chart title says VIX
+  or VIX3M and has more than 60 points (the CFTC open interest of VIX futures is public and passes). Leave such a cell out
+  of the saved copy with `os.environ.get(withheld.PUBLIC_BUILD)`. Hand-made notebooks and saved tables are not read.
 - **Make or refresh it:** `python -m knowledge.shared.eda notebook <folder>` (`--all` is the re-runnable backfill of every
   concluded EDA, `--force` remakes a fresh one). `eda run` and `eda fill` make it themselves once `eda.md` is concluded.
   A scaffold notebook of `eda new` is replaced; a notebook someone has worked in never is.
+- **An exploration that computes (G257, owner 2026-12-22: the notebook "has no EDA in it").** A study may hold
+  `explore_cells.py`, its exploration as a script in cells: `# %%` starts a code cell, `# %% [markdown]` a text cell.
+  `eda notebook` puts those cells **first** and the saved study below a divider. They compute from the study's saved
+  series and the lake, so the reader changes a parameter in section 1 and runs them again; every parameter the text
+  invites the reader to change is tried before the page ships. What it covers: how the returns are distributed, where the
+  fat tails come from, what falls together and when, drawdowns, NBER recessions, inflation, a regression on the drivers,
+  volatility clustering, one cell to play with. The rules do not change: same-day and same-month description only, no
+  later return conditioned on a state of today (that is a counted look), data to 2025-09-30 (or the study's own earlier
+  end), nothing written, no daily value of a series whose terms forbid it. `explore_nb.py` has the tables and charts
+  (`E.lines`, `E.panels`, `E.histograms`, `E.bars`, `E.stack`, `E.heat`, `E.table`): one colour per series throughout, one
+  axis per chart, Chinese names from `E.names`. **Every number in the text must stand in an output of its section** (or in
+  a parameter): the build fails otherwise and `home check --reports` reads the committed notebook the same way. It
+  catches a number that no longer matches its chart, not one that stands there with another meaning. An edit of
+  `explore_cells.py` makes the notebook stale; format the file with black before building. First one:
+  `2026-12-16_eda_modular-book`. A folder without the file keeps its read-only notebook, byte for byte.
+- **A market exploration leaves a notebook too (G260, 2026-12-22).** A study with `exploration_plan.md` and no card
+  holds `explore_cells.py` (first picture, then numbers; the parameters a reader changes on top) and the `eda.ipynb`
+  built from it; it needs no `eda.md`. The home page's market line and the findings page link it as 动手版
+  (`/lab?open=...`). Where a cell reads vendor or CME-derived numbers, the notebook is committed without outputs
+  (`--no-run`) and says so in its first cell. `study_registry check` refuses a concluded exploration dated
+  2026-12-23 or later without the two files.
 - **The check:** `eda check` holds a concluded EDA whose notebook is missing or older than `eda.md`, `eda_results.json` or
   `p7_looks.json`; `home check --reports` (pre-commit and process audit check 8) names every such folder with the command
   that makes it, and also a notebook that leaves out a saved file in git or shows an older version of one (G254: fifteen
@@ -190,7 +217,19 @@ card's page, block 「数据探索的中间结果」.
 - **On the card's page:** the folder's committed files, each with its size and one line, every one opens from
   `origin/main`: Markdown rendered, `.py` / `.txt` plain text, a notebook rendered read-only (nbconvert), a table
   (`.csv`, `.csv.gz`, `.jsonl`) as its first 200 rows with `?raw=1` for the whole file.
-- **JupyterLab, always on:** the button 「在 JupyterLab 里打开笔记本」 goes to `http://localhost:8888/lab/tree/<path>` on the
+- **One click into JupyterLab, logged in (G256):** 「在 JupyterLab 里打开笔记本」 on a card's page, and the bar on top of a
+  read-only notebook page, go to `/lab?open=<path>` on the home server (`home/lab.py`). It reads the record that the
+  running JupyterLab writes about itself (`jpserver-*.json` in Jupyter's runtime folder, readable by the owner's account
+  only), checks that this JupyterLab serves the reading clone and answers, and sends the browser to the file with the key
+  in the address, which JupyterLab turns into its login cookie. JupyterLab's login stays on. The key goes only to a click
+  on the home page or to an address the reader opens (the browser says which, `Sec-Fetch-Site`); a link on another site
+  ends on a small page with a button to click. A file that is not in the reading clone and a JupyterLab that is not
+  running are said in words, the second with the line that starts it. `http://localhost:8765/lab?open=<path>` works from
+  a chat, an email or a bookmark on this Mac, and `/lab` alone opens JupyterLab's front page. Limit: any program on this
+  Mac that can reach port 8765 can ask for the same address, so the home page is for one person's machine and listens on
+  127.0.0.1 only. Never put it on a network. Links between the page and JupyterLab always go through `/lab`, never to
+  port 8888 directly (a test holds this).
+- **JupyterLab, always on:** it serves the
   **reading clone** `~/PA Investment/Invest_strategy_read` (`RESEARCH_READING_CLONE`). The launchd agent
   `com.pa-investment.research-lab` (`scripts/run_research_lab.sh`, `scripts/setup_research_lab.sh install|update|remove`,
   installed from the jobs clone like the home agent) serves it with `IBKR_SHARED_ROOT` pointing at the main checkout so
@@ -203,6 +242,16 @@ card's page, block 「数据探索的中间结果」.
   longer, save it under your own name. No research-pack save hook runs there, and nothing is ever run from or written into
   the main checkout or the jobs clone. JupyterLab's token is printed in `logs/research_lab.error.log` of the jobs clone.
 
+### Replay notebooks run to the end in the reading clone (G255)
+
+A replay notebook opened in JupyterLab from the reading clone no longer stops at the first stage whose recomputation
+differs from the saved one: it shows a small Chinese table (which step, saved against today's, how many rows or keys
+differ, the largest difference, the first date) with the likely cause, says 记录在案的结论不变, and continues with today's
+data. Everywhere a result is recorded (build, rerun, `research_pack check`, CI) the check stays strict. Mechanism, the
+switch `RESEARCH_PACK_ON_MISMATCH` and the date-unit rule: `docs/guides/research_pack.md` ("Replaying in the owner's
+reading clone"). The JupyterLab start script and the running kernel are not touched: a notebook picks the new behaviour
+up when it is next run after the reading clone has synced.
+
 ### Strategy cards
 
 The cover of a card is the return curve of one recorded run, read from the files that run saved. Nothing is computed
@@ -210,12 +259,19 @@ again, and a card with no recorded run gets no curve.
 
 - **Which run.** `curves.choose` picks, among the runs that name the card in `signal_ledger` (screens and condition
   tests, never looks or clock re-runs) and `experiment_ledger`: the run in the strategy pool first, then a formal
-  review, then a screen or condition test, then a row recorded late; within that a PASS first, then the newest.
+  review, then a screen or condition test, then a row recorded late; within that a PASS first, then the run whose
+  folder holds the card's backtest page, so that the cover and the report show the same run, then the newest. Until
+  2026-12-22 (G233) the newest came right after a PASS: IDEA-047's cover showed the comparator of its own gate, and
+  IDEA-001's a later gate that its report is not about.
 - **What is drawn.** The growth of 1, month-end points, on one log scale shared by every card, with a dashed line at 1:
   - a screen draws the signal book after costs (`stages/05_portfolio/portfolio_signal.parquet`, `net`) against the
-    equal-weight book of the same ETFs (`portfolio_equal_weight.parquet`);
+    ETFs that have a score that day, held equally (`portfolio_equal_weight.parquet`). For a signal that scores on few
+    days (IDEA-006, IDEA-074) that line is out of the market on the other days, so it is not the always-invested
+    equal weight the verdict compares with (`baseline_portfolio_equal_weight.parquet`); the note says so;
   - a condition test draws the gated book (`returns_gated.parquet`) against the ungated one
-    (`returns_ungated.parquet`), scaled by the recorded `vol_match.k`;
+    (`returns_ungated.parquet`) at the recorded `vol_match.k`, with the idle money `1 - k` at the bill rate the run
+    saved: the pair the test itself compared. Until 2026-12-22 (G233) the line left out that interest and stood too
+    low, most of all on IDEA-086 (`k` 0.46: 22 log points of lead drawn, 1.9 recorded);
   - a review draws `equity_curve.parquet`; reviews saved no comparison series, and the card says so.
 - **The numbers.** Under the cover: Sharpe, maximum drawdown and verdict from the same run, then its date, kind and id.
 - **A late run's curve (G237).** A row recorded late keeps only numbers in its study's `sandbox_log.jsonl`. When its
@@ -234,7 +290,8 @@ again, and a card with no recorded run gets no curve.
   each. In the live page, a search box and filters for status, family and order run in the page. The static copy
   has no script.
 - **Model ids.** Every curve on the page is a model in the lineage registry (G146). The covers' screens and condition
-  tests were entered by G213 as M-150 to M-191, each with its `run`, and its comparison as `run: <run>#对照`
+  tests were entered by G213 as M-150 to M-191, two more by G233 (M-213 to M-216), each with its `run`, and its
+  comparison as `run: <run>#对照`
   (`docs/plans/2026-12-21_g213_home_redesign/register_cover_models.py`). A curve without an id is not drawn on the
   topic page, and the page says so.
 
@@ -287,6 +344,11 @@ conclusion date, then by the commit that added their `eda.md`, never by folder n
 as a trial (a study-folder holdout: `a trial: FAIL` on the card's `*holdout:*` line) is shown with the card and counted in
 the weekly trial tables with a note; it does not close the card by itself.
 
+**A closed card that is reopened** gets a dated line on the card, `*reopened:* 2026-12-22 (research lead, G244): why`. From
+then on the page shows 「重新打开，还没检验」 with that reason (or its spec, once one is written) and no longer the old close,
+until something newer closes the card: an EDA's conclusion, the lead's dated `closed`, or a failed run. On the same day the
+close stands. Change the card's entry in `card_reasons_zh.yaml` with it.
+
 **The pass-chance line is abolished (DX165, 2026-12-21).** A reason that quotes a pass or detection chance and its line is
 marked as history ("曾因事前通过率被停，该规则已于 2026-12-21 取消"), and the card's current state is the one its other
 records give. A parenthesis that only carries the number is dropped. The text cannot tell a card stopped by the chance
@@ -303,7 +365,9 @@ trial; a run a card also records (IDEA-095's holdout) is counted once. A databas
 Every held or done card shows its reason. The reason is quoted from a record. A card that still lacks an input (its last
 `blocked by:` line, unless that line says none or names a gate) shows it under the reason. `card_reasons_zh.yaml` holds a Chinese line
 for it with the fingerprint of the record it sums up. When the record changes, the page drops the Chinese line and shows
-the record.
+the record. The pre-commit check (`home check --reports`) refuses a commit that leaves a stopped, narrowed or open card without a
+Chinese line, or with one that sums up an older record, and prints the fingerprint to set (G265). Reasons read from the shared
+database are left out, so a screen recorded by another branch does not stop this one.
 
 The research-or-process split of merged PRs is in `home/effort.py`: first the title, then the files touched. The page
 prints the rule and lists what it could not classify. It counts PRs, not hours. Two shares of "research" stand side by
@@ -311,13 +375,37 @@ side: the broad one (title and files point to research) and the strict one (the 
 an EDA, a screen spec or report, a pool manifest or an adversarial-review proposal; checks, charters, re-renders and lead
 boxes never count). The page prints both rules and lists what the strict share leaves out.
 
+### The findings library (G247, owner decision DX179)
+
+*2026-12-22.* `/findings` (link 「发现库」 in the top bar of the home page and of every card page) lists every finding of every
+concluded exploration: one sentence each, filters by product, driver, when, evidence and use, each linking to its card and to
+the study's exploration page (`..._数据探索.html`, else `eda.md` on GitHub). A card's own page has the block 「这张卡的发现」 with its findings.
+The findings are the `findings.yaml` files of the study folders, read from `origin/main` like every other file; the view is
+`alpha_research/research_pack/home/findings_view.py` and `page.py` only calls it for the link and the card's list. The
+file format and its check are `knowledge/shared/findings.py` (`python -m knowledge.shared.findings check|list`); the rule
+that a concluded exploration dated 2026-12-23 or later needs one is in `study_registry check`. The 41 explorations
+concluded by 2026-12-22 were filled in once, from their conclusions, chain tables and failure reviews, with numbers copied
+and nothing recomputed.
+
+**Market explorations (G259, 2026-12-22).** An exploration of a whole market belongs to no card, so no card page leads to it.
+The page lists them itself, in one line above the strategy cards and in the block 「整块市场的探索」 at the top of `/findings`:
+every `日期_短名_数据探索.html` without a card number under `knowledge/studies/`, then those that exist only in the owner's reports
+folder, marked 「只在这台电脑上」 (a page with exchange numbers is never committed). The file name is all that puts a page there.
+The study of such a page names it in its `findings.yaml` (`page: <file name>`), so its findings open the page; it also keeps a
+short `README.md` with what may be public (`report: README.md` in `study.yaml`).
+
+**A card's page kept on this computer (G244, 2026-12-22).** `card_reports.yaml` may name such a page by its file name when a
+study of the card names the same file in its `findings.yaml` (`page:`); the card then opens it from the owner's reports
+folder, marked 「只在这台电脑上」, and lists the committed page as related. Where the file is not in the folder, the card shows
+the committed page.
+
 ## Files to keep up
 
 | when | do |
 |---|---|
 | a card is added | add its Chinese line to `alpha_research/research/cards_zh.yaml` with `of:` set by `home stamp IDEA-NNN` (without one the page shows the slug) |
 | a card's statement (its slug) changes | translate it again in `cards_zh.yaml`, then `home stamp IDEA-NNN`; until then the page shows the slug and `home check` fails |
-| a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (without one the page shows the English) |
+| a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (`home check --reports` refuses the commit without it) |
 | a line of `METHODOLOGY.md` changes | translate it in `methodology_zh.yaml`, then `python -m alpha_research.research_pack home stamp <ID>` |
 
 `python -m alpha_research.research_pack home check` fails when a charter id has no Chinese entry, when the English

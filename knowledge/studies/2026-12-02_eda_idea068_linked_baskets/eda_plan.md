@@ -98,3 +98,50 @@ each lowers a later screen's power.
   ETF closes alone.
 - The score as an addition to the momentum rank, rather than as a standalone rank, is a different
   test and is not read here.
+
+## Amendment 2026-12-22 (lead, before any data run)
+
+*Written by researcher bond-state on the lead's plan for G266, committed and pushed before any price, return
+or volume was loaded. The nine rows of §2, the two looks of §4 and the reading rule stand as they are.*
+
+1. **No pass chance.** The sentence in §2 on `lead prior`, power and trial slots no longer applies (DX165):
+   after the exploration the lead judges the economics, then decides about a screen.
+2. **t-values of the looks** use the corrected Newey-West lag (`nw_lag`, G238). Nothing else about the looks
+   changes. Still two, not three.
+3. **P2 and P3 are in**, and a divergent part is added (item 7). All of it is descriptive and reads to 2025-09-30.
+4. **No other read of a later return.** A table that sorts or regresses a fund's later return on something known
+   before is a counted look, "linked set today, fund tomorrow" included. The lead-and-lag evidence is therefore
+   the correlation of fund and linked set over the SAME window, at window lengths 1, 2, 3, 5, 10 and 21 sessions.
+   For the same reason **how long a gap between a fund and its linked set lasts is not measured**: a gap's later
+   path is the fund's later return against its linked set. How wide it is and when it opens are measured.
+5. **US funds against the others, fixed now.** The first row is also read by group. The row's own verdict stays on
+   all 77 funds; the US group is held against the same line (gap 0.02 or more, t of 2 or more). Linked sets are
+   always drawn from all 77 funds.
+   - *US funds (40):* SPY IWM QUAL USMV IWD IWN IWO IJH RSP MTUM SCHD (style and size); XLK XLF XLE XLV XLI XLY
+     XLP XLU XLB IYR VOX (sectors); SMH IGV FDN CIBR SKYY KBE KRE KIE XBI IHI XHB XRT ITA IYT XOP OIH AMLP XME
+     (industries and themes).
+   - *Country and region funds (26)*, by the hours of the home market: none shared with New York: EEM EWJ INDA FXI
+     EWT EWY EWA EWH EWS AAXJ VNM KSA EIDO; part shared: EFA VGK EWU EWG EWQ EWL EWI EWP EZA; the same hours:
+     EWC EWZ EWW ILF. A gap that comes from trading hours should be largest in the first of the three and absent
+     in the last.
+   - *Global themes (11), neither side of the split, shown apart:* MOO KWEB GDX GDXJ SILJ COPX URA ICLN LIT IGF
+     BOTZ (much of what they hold is listed outside the US).
+   If the US funds show no gap, the report says that the who row holds for the wrong reason.
+6. **A bias in the first row, said before the run.** The linked set is the five highest daily correlations over the
+   same 252 sessions the row then measures, so chance raises the daily correlation and works against finding a gap.
+   Beside the row (not replacing it) the gap is also measured with the linked set chosen on the 252 sessions
+   before those.
+7. **Divergent part** (same-time descriptions only):
+   - the lead-and-lag curve of item 4: each day's linked set is the one chosen at the previous month-end, and the
+     correlation is of non-overlapping k-session returns, by group and by period;
+   - who is linked to whom (by group), which funds are hubs, how long a link lasts;
+   - monthly returns by group: tails, skew, worst months; `tail_beta` and `exceedance_corr` against SPY;
+   - how the 77 move together: mean pairwise correlation, share of the first component, spread across funds;
+   - the gap between a fund and its linked set: how wide, and in which months it opens;
+   - those (correlation, spread, gap) inside and outside NBER recessions; with the last published CPI inflation
+     above and below 3%; with the ten-year yield higher and lower than 63 sessions before; with SPY's 63-session
+     realised volatility above and below 20% a year (the VIX-based states of §2 and P4 give shares and averages
+     only, no VIX value is committed);
+   - the most and the least traded third by dollar volume.
+8. **Limits to state on the page:** today's list of funds (closed funds are missing), the links are statistical,
+   45 month-ends after 2021.

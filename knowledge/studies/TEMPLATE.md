@@ -42,6 +42,7 @@ inputs:                       # at least one; exactly one of dataset / source ea
     note: optional caveat
 report: report/index.html     # path in this folder, a URL, or null
 ideas: [IDEA-001]             # IDEAS cards; each must link to ../studies/<id>/ and vice versa
+# reviews: [IDEA-002]           # cards looked at again without editing them: their home pages list this study's page
 verdict: ""                   # required once status is complete
 next_step: ""                 # required unless archived; write "none" if there is none
 # reservation_exception: EXC-001  # only with an exception the research lead listed in RESERVATIONS.yaml
@@ -58,10 +59,26 @@ leaves the **backtest page** (`…_回测.html` or `…_筛选.html`): exactly t
 line in `alpha_research/research/card_reports.yaml`. The pre-commit hook `check-card-reports` (`home check --reports`)
 refuses a commit without them. Guide: `docs/guides/research_home_page.md`.
 
+**Findings (G247, DX179).** A concluded exploration also leaves `findings.yaml` beside `eda.md`: 2 to 5 findings, each
+one plain Chinese sentence with a number copied from `eda.md` (`zh`), plus `where` (the section), `product`, `driver`,
+`who_pays`, `when` (before_stress / during_stress / after_stress / always), `evidence` (training_only / also_2022_2025 /
+one_or_two_cases / contradicted_later) and `use` (stand_alone / condition / risk_warning / none). A finding the text does
+not support is left out. `python -m knowledge.shared.findings check` validates every file; `study_registry check` refuses a
+concluded exploration dated 2026-12-23 or later without one. The research home page's 发现库 (`/findings`) lists them all.
+
 **Walkthrough notebook (G232).** A concluded EDA also leaves `eda.ipynb` (made by `python -m knowledge.shared.eda notebook
 <folder>`; `eda run` / `eda fill` make it): a read-only notebook that shows every saved output, section by section, whatever
 subfolder it sits in. `eda check` holds a concluded EDA whose notebook is missing or stale; pre-commit also refuses one
-that leaves out a saved file or shows an older version of it (then: `eda notebook --force <folder>`). Guide: `docs/guides/research_home_page.md`.
+that leaves out a saved file or shows an older version of it (then: `eda notebook --force <folder>`). A study with
+`explore_cells.py` (G257) gets its own exploration first in that notebook: cells that compute, with parameters the reader
+can change. Example: `2026-12-16_eda_modular-book/`. Guide: `docs/guides/research_home_page.md`.
+
+**Market explorations (G260).** An exploration of a whole market with no card behind it (`exploration_plan.md`) also leaves
+a notebook: `explore_cells.py` (8 to 15 cells computing from the lake or saved runs, parameters in the first one, one plain
+Chinese line above each chart) and the `eda.ipynb` that `python -m knowledge.shared.eda notebook <folder>` builds from it.
+Where a number comes from CME settles the notebook is built with `--no-run` and committed without outputs, and its first
+cell says that one Run All fills it. `study_registry check` refuses one dated 2026-12-23 or later without both. The home
+page's market line and 发现库 link each notebook in JupyterLab.
 
 **Reserved windows (G175).** [`RESERVATIONS.yaml`](RESERVATIONS.yaml) lists the years of each market held unread for one
 future test. The check refuses a study dated 2026-12-20 or later whose dataset, series and years overlap one. Read other

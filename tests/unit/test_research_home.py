@@ -24,6 +24,7 @@ from alpha_research.research_pack.home import (
     effort,
     page,
     pipeline,
+    reports,
     server,
     state,
     threads,
@@ -775,6 +776,61 @@ def test_a_sentence_about_the_lead_is_not_a_decision():
     assert rebuilt(old)["205"].verdict == "建议关闭，等主管决定"
 
 
+def test_a_reopened_card_is_not_shown_as_closed():
+    """IDEA-067: the lead reopened it on 12-22 and its page still said closed, with the reason of 12-08."""
+
+    def at(n, *lines, ledger=(), more=None):
+        return rebuilt(
+            {**with_card_line(FILES, n, "\n".join(lines)), **(more or {})},
+            ledger=ledger,
+        )[n]
+
+    again = "*reopened:* 2026-12-19 (lead, G1): reopened, stocks only. The old line is gone."
+    lacks = "*reopened:* 2026-12-19 (G1), what is still lacking: blocked by: none"
+    row = at("206", again, lacks)  # closed on 12-18 by the lead's decision on its EDA
+    assert (row.verdict, row.bucket) == ("重新打开，还没检验", "active")
+    assert row.reason == "reopened, stocks only. The old line is gone."
+    assert (row.reason_from, row.blocked, row.old_rule) == ("卡片", "", "")
+    # an older line, or one of the day of the close, changes nothing; a later close closes it again
+    for day in ("2026-12-17", "2026-12-18"):
+        assert at("206", again.replace("2026-12-19", day)).verdict == "已关闭"
+    assert (
+        at("206", again, "*note:* 2026-12-20 (lead): closed, too dear").bucket == "done"
+    )
+    # a card closed at triage, and one whose test failed before or after the line
+    assert at("204", again).verdict == "重新打开，还没检验"
+
+    def failed(day):
+        return [
+            {
+                "signal_id": "sig_208",
+                "verdict": "FAIL",
+                "at": datetime.fromisoformat(f"{day}T10:00:00+08:00"),
+                "id": 1,
+                "trial": True,
+                "ideas": ["IDEA-208"],
+            }
+        ]
+
+    row = at("208", again, ledger=failed("2026-12-16"))
+    assert (row.verdict, row.bucket) == ("试验 1 次失败，之后重新打开", "active")
+    assert at("208", again, ledger=failed("2026-12-20")).bucket == "done"
+    # a spec written since then is what the card shows
+    spec = "alpha_research/research/signals/sig_206"
+    more = {
+        f"{spec}/signal.yaml": "signal_id: sig_206\nidea_ids: [IDEA-206]\n",
+        f"{spec}/precheck.json": '{"status": "clear"}',
+    }
+    row = at("206", again, more=more)
+    assert (row.verdict, row.reason) == ("设定已写，没跑", "预检放行")
+    # the card's own status has the last word
+    grave = {pipeline.IDEAS: FILES[pipeline.IDEAS].replace("unvalidated", "graveyard")}
+    assert (
+        rebuilt(with_card_line({**FILES, **grave}, "206", again))["206"].bucket
+        == "done"
+    )
+
+
 MEMO = """# Close memo
 
 ## Cards
@@ -1194,16 +1250,48 @@ def test_the_card_reasons_file_is_checked_for_its_marks():
     assert charter.reason_problems("IDEA-1: [unclosed")
 
 
-def test_the_real_marks_are_the_six_cards_and_068_with_a_reason_each():
+def test_a_chinese_reason_must_sum_up_the_present_record():
+    """IDEA-090 closed on 12-22 with a new English reason; its Chinese line still pointed at the old one (G265)."""
+
+    def row(reason="closed, a tie", bucket="done", source="探索分析"):
+        r = pipeline.Row("IDEA-1", "x", "", "")
+        r.bucket, r.reason, r.reason_from = bucket, reason, source
+        return r
+
+    right = pipeline.fingerprint("closed, a tie")
+    told = {"IDEA-1": {"zh": "打平", "of": right}}
+    assert charter.unmatched_reasons([row()], told) == []
+    (missing,) = charter.unmatched_reasons([row()], {})
+    assert "no Chinese reason" in missing and right in missing
+    (old,) = charter.unmatched_reasons([row("closed, worse")], told)
+    assert "changed" in old and pipeline.fingerprint("closed, worse") in old
+    # a method card, a run in the shared database, and a reason the page writes in Chinese itself need no line
+    for r in (row(bucket="method"), row(source="账本"), row("「预检」 拦下，clear 以后再跑")):
+        assert charter.unmatched_reasons([r], {}) == []
+
+
+def test_a_failed_run_without_a_screen_line_names_the_ledger_as_its_source():
+    run = {
+        "signal_id": "sig_208",
+        "verdict": "FAIL",
+        "at": datetime.fromisoformat("2026-12-16T10:00:00+08:00"),
+        "id": 1,
+        "trial": True,
+        "ideas": ["IDEA-208"],
+    }
+    assert rebuilt(dict(FILES), ledger=[run])["208"].reason_from == "账本"
+    with_line = with_card_line(FILES, "208", "*screen:* 2026-12-16 FAIL, t 0.3")
+    assert rebuilt(with_line, ledger=[run])["208"].reason_from == "卡片的筛选记录"
+
+
+def test_the_real_marks_are_the_six_cards_with_a_reason_each():
     text = (Path(state.PACKAGE_ROOT) / state.CARD_REASONS_ZH).read_text(
         encoding="utf-8"
     )
     assert charter.reason_problems(text) == []
     data = yaml.safe_load(text)
     marked = {k for k, v in data.items() if v.get("rule")}
-    assert marked == {
-        f"IDEA-{n}" for n in ("065", "066", "068", "076", "084", "087", "088")
-    }
+    assert marked == {f"IDEA-{n}" for n in ("065", "066", "076", "084", "087", "088")}
     assert all(data[k]["rule"] == "mentions" and data[k]["why"].strip() for k in marked)
 
 
@@ -1339,6 +1427,61 @@ def test_a_card_cover_is_the_saved_curve_of_its_recorded_run(gallery_home):
     assert "IDEA-205" not in v.covers  # an EDA look is not a run
 
 
+def saved_condition(data, k, de_levered, bills=True):
+    """A condition test's saved files: both books, the recorded volatility match and the bill rate the run used."""
+    import pandas as pd
+
+    folder = data / "signal_runs/cond_x/h9"
+    for stage in ("01_data", "05_portfolio"):
+        (folder / "stages" / stage).mkdir(parents=True)
+    idx = pd.bdate_range("2010-01-04", periods=40)
+    for name, step in (("gated", 0.0004), ("ungated", 0.0010)):
+        pd.DataFrame({"value": step}, index=idx).to_parquet(
+            folder / f"stages/05_portfolio/returns_{name}.parquet"
+        )
+    if bills:  # published every other session, 5.04% a year: 0.0002 a session
+        pd.DataFrame({"DTB3": 5.04}, index=idx[::2]).to_parquet(
+            folder / "stages/01_data/fred.value.parquet"
+        )
+    (folder / "condition_eval.json").write_text(
+        json.dumps({"vol_match": {"k": k, "de_levered": de_levered}})
+    )
+    return {
+        "run": "cond_x@h9",
+        "signal_id": "cond_x",
+        "spec_hash": "h9",
+        "verdict": "FAIL",
+        "at": idx[-1],
+    }
+
+
+@pytest.mark.parametrize(
+    "k, de_levered, want, words",
+    [
+        # half in the ungated book, half in bills: 0.5 x 0.0010 + 0.5 x 0.0002, not 0.5 x 0.0010 alone
+        (0.5, "ungated", 0.0006, "国库券利率计息"),
+        # the gated book was the riskier one: the other is lifted to it with borrowed money
+        (0.5, "gated", 0.0018, "借钱"),
+        (1.0, None, 0.0010, "调到同样波动"),
+    ],
+)
+def test_a_condition_cover_draws_the_pair_the_test_compared(
+    tmp_path, k, de_levered, want, words
+):
+    """G233: leaving out the interest on idle money put IDEA-086's grey line 20 log points too low."""
+    run = saved_condition(tmp_path, k, de_levered)
+    c = curves.Reader(tmp_path).signal_run(run, "IDEA-9")
+    assert not c.problem and len(c.bench_daily) == 40
+    assert c.bench_daily.to_numpy() == pytest.approx([want] * 40)
+    assert words in c.note
+
+
+def test_a_condition_cover_without_its_saved_bill_rate_says_so(tmp_path):
+    run = saved_condition(tmp_path, 0.5, "ungated", bills=False)
+    c = curves.Reader(tmp_path).signal_run(run, "IDEA-9")
+    assert c.problem.startswith("曲线文件缺失") and not c.curve
+
+
 def test_the_gallery_draws_one_scale_and_says_why_a_card_has_no_curve(gallery_home):
     v = gallery_home.view(NOW)
     text = page.fragment(v, page.Links())
@@ -1420,6 +1563,53 @@ def test_a_run_in_the_pool_wins_then_a_review_then_a_pass():
         curves.choose(runs, [], "IDEA-2")["run"] == "s@3"
     )  # a screen before a late row, a pass before a fail
     assert curves.choose(runs, [], "IDEA-3") is None
+
+
+def test_the_cover_draws_the_run_the_cards_report_is_about():
+    """G233: IDEA-047's comparator, recorded right after the card's own gate, stood on its cover."""
+    at = datetime(2026, 12, 1, tzinfo=SGT)
+
+    def row(i, run, verdict="FAIL", minutes=0):
+        return {
+            "table": "signal_ledger",
+            "id": i,
+            "run": run,
+            "verdict": verdict,
+            "ideas": ["IDEA-1"],
+            "at": at + timedelta(minutes=minutes),
+        }
+
+    runs = [row(1, "own@a"), row(2, "comparator@b", minutes=5)]
+    last = "comparator@b"
+    assert curves.choose(runs, [], "IDEA-1")["run"] == last  # no page says which
+    assert curves.choose(runs, [], "IDEA-1", "own")["run"] == "own@a"
+    passed = runs + [row(3, "variant@c", "PASS")]
+    assert curves.choose(passed, [], "IDEA-1", "own")["run"] == "variant@c"
+    assert curves.choose(runs, [{"run": last}], "IDEA-1", "own")["run"] == last
+
+
+def test_the_cover_is_told_which_folder_holds_the_cards_report(
+    gallery_home, monkeypatch
+):
+    folder = "alpha_research/research/signals/sig_209"
+
+    def backtest(where, root):
+        page = reports.Page(f"{root}/x.html", where, 0, root)
+        return reports.Reports(backtest=reports.Pick(page))
+
+    picks = {
+        "IDEA-209": backtest("repo", folder),
+        "IDEA-208": backtest(
+            "reports", ""
+        ),  # a copy in the owner's folder names no run
+        "IDEA-205": reports.Reports(),
+    }
+    seen, real = [], curves.covers
+    monkeypatch.setattr(gallery_home, "_picks", lambda *a: picks)
+    monkeypatch.setattr(curves, "covers", lambda *a: seen.append(a[-1]) or real(*a))
+    v = gallery_home.view(NOW)
+    assert seen == [{"IDEA-209": "sig_209"}]
+    assert v.covers["IDEA-209"].run == "sig_209@h3"
 
 
 def test_every_class_is_prefixed_so_the_page_can_be_mounted(app):

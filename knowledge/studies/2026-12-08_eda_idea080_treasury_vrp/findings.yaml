@@ -1,0 +1,35 @@
+study: 2026-12-08_eda_idea080_treasury_vrp
+card: IDEA-080
+findings:
+  - zh: "OZB（30 年国债期货期权）一个月平值跨式 delta 对冲后，2010–2021 年每周期毛赚 +5.4 个基点（t 1.24），全部在 2017 年前；扣 1 倍成本后 −2.3 个基点（t −0.51）。"
+    where: "§8 Conclusion"
+    product: [rates, volatility]
+    driver: [volatility, carry]
+    who_pays: "买国债期权保护的持有人"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: '2010–2025 年国债平值隐含波动平均 10.1 点，之后实现 10.0 点，定价很公平；卖方对冲后只留下权利金的 2.6%。'
+    where: "§8 Close memo"
+    product: [rates, volatility]
+    driver: [volatility]
+    who_pays: "无"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "它的月度盈亏与 E-mini 版本相关 0.47，并在同样的崩盘里亏钱，所以既不赚钱也不分散。"
+    where: "§8 Conclusion"
+    product: [rates, equity, volatility]
+    driver: [volatility]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning
+  - zh: "国债期权的未平仓量约是期货的 40%；股债同涨同跌时看跌买盘最强，溢价如果有，也在下行翼，不在平值。"
+    where: "§8 Close memo"
+    product: [rates, volatility]
+    driver: [flows]
+    who_pays: "买下行保护的持有人"
+    when: always
+    evidence: training_only
+    use: condition

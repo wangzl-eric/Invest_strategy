@@ -179,3 +179,22 @@ ordinary falls.
 - **The return curve of the core with the rule.** It comes with a recorded test, not before.
 - **A longer record.** A four-asset count from 1990 on futures could add the runs of 1998 and earlier. It is not part
   of this plan.
+
+## 9. Amendment of 2026-12-22, before any data
+
+*Written by the lead for goal G264 and added here before any price was loaded. Sections 1, 2, 5, 7 and 8 stay as they
+are: no definition and no number in them changes. The EDA is description only: no counted look, no spec, no trial.*
+
+1. **No pass chance** (DX165). Section 6, the check `power_measured` and points 2 and 3 of the recommendation rule are
+   void. New rule: `close` if `trace_better_forecast` is refuted or `returns_at_stake` is under 5 bp a year. Otherwise
+   `conditioner`: the rule stays on the card as a design choice of the base book, and whether the book tests it is the
+   owner's decision.
+2. **The second half of the expectation counts.** `trace_better_forecast` is also refuted if leaving the month out
+   improves the forecast no more often in won-back months than in falls that were not won back (share of cases, both
+   horizons averaged). The volatility of any bad month fades, so leaving out ANY bad month may forecast better. Then the
+   finding is that the window is slow, and the rebound says nothing. The number of separate years behind each share is
+   stated: months under a year apart share a window.
+3. **One ordinary comparator, shown and not judged:** on the same months, the error of a standard exponentially weighted
+   volatility with a half-life of 63 sessions. Volatility only; no book is built with it. It answers whether the rule
+   says anything a standard faster estimate does not.
+4. **FRED from 1993 only** (RES-001: DGS10). ETF bars and FRED to 2025-09-30.

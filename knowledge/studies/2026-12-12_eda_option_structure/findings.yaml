@@ -1,0 +1,19 @@
+study: 2026-12-12_eda_option_structure
+card: IDEA-088
+findings:
+  - zh: '8 个期权指标都不能提前报警：标普 10 次下跌里最好的只赶上 4 次，美债 10 次里最好的只赶上 5 次，和随机挪动日期的假警报（3.5 到 5.2 次）差不多。'
+    where: "§8 Conclusion; trace row"
+    product: [equity, rates, volatility]
+    driver: [volatility, flows]
+    who_pays: "无"
+    when: before_stress
+    evidence: training_only
+    use: none
+  - zh: 'VIX 或标普 30 天隐含波动的警报在 10 次 5% 下跌之前都响过，中位数早 43.5 个交易日；但一年响好几次的警报本来就容易碰上。'
+    where: "§8 Conclusion"
+    product: [equity, volatility]
+    driver: [volatility]
+    who_pays: "无"
+    when: before_stress
+    evidence: training_only
+    use: condition

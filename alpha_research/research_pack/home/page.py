@@ -12,7 +12,13 @@ from datetime import datetime
 from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Tuple
 from urllib.parse import quote
 
-from alpha_research.research_pack.home import bridge, curves, effort, pipeline
+from alpha_research.research_pack.home import (
+    bridge,
+    curves,
+    effort,
+    findings_view,
+    pipeline,
+)
 from alpha_research.research_pack.home import reports as reports_mod
 from alpha_research.research_pack.home import state
 from alpha_research.research_pack.home.threads import Entry
@@ -378,7 +384,8 @@ def a(url: str, text: str) -> str:
     """A link; anything that is not a web or local address comes out as plain text."""
     if not re.match(r"^(https?://|/|#)", url):
         return esc(text)
-    blank = ' target="_blank" rel="noopener"' if url.startswith("http") else ""
+    new_tab = url.startswith(("http", "/lab?"))
+    blank = ' target="_blank" rel="noopener"' if new_tab else ""
     return f'<a href="{esc(url)}"{blank}>{esc(text)}</a>'
 
 
@@ -400,6 +407,10 @@ class Links:
         if path.endswith(".html"):
             return f"{self.base}/repo/{quote(path)}"
         return f"{GITHUB}/blob/main/{quote(path)}"
+
+    def lab(self, path: str = "") -> str:
+        """The same file in JupyterLab, already logged in (G256); without a file, JupyterLab's front page."""
+        return f"{self.base}/lab?open={quote(path)}"
 
     def pr(self, n: int) -> str:
         return f"{GITHUB}/pull/{n}"
@@ -424,6 +435,16 @@ class Links:
         got = got.get(kind) if got else None
         return self.page(got.versions.get("zh") or got.page) if got else ""
 
+    def report_link(self, row: pipeline.Row, kind: str, title: str) -> str:
+        """The titled link to that page, '' when there is none; a page kept only on this computer says so beside it."""
+        href = self.report(row, kind)
+        if not href:
+            return ""
+        got = self.picks[row.id].get(kind)
+        note = _kept_here(got.versions.get("zh") or got.page)
+        link = a(href, title)
+        return f'<span>{link}<span class="mute">{note}</span></span>' if note else link
+
 
 def _no_page(row: pipeline.Row, got: Optional["reports_mod.Reports"], kind: str) -> str:
     """The words that stand where a card has no page of one kind."""
@@ -447,6 +468,14 @@ def _page_label(card: str, p: "reports_mod.Page") -> str:
     return f"{folder} / {p.name}" if folder else p.name
 
 
+#: beside a link to a page from the owner's reports folder: it opens on this computer and nowhere else (G244)
+KEPT_HERE = "只在这台电脑上"
+
+
+def _kept_here(p: "reports_mod.Page") -> str:
+    return f"（{KEPT_HERE}）" if p.where == "reports" else ""
+
+
 def _report_block(row: pipeline.Row, links: Links) -> str:
     """The card's two pages (DX178): the exploration report and the backtest report, each with a 中文 / English switch only
     when both versions of that page exist; then the card's other pages and the research browser's page of the test.
@@ -466,6 +495,8 @@ def _report_block(row: pipeline.Row, links: Links) -> str:
         if pk.page.card and pk.page.card != row.id:
             where = f"与 {pk.page.card} 共用"
         day = f"，{pk.page.day}" if pk.page.day else ""
+        if page.where == "reports":
+            day += f"，{KEPT_HERE}"
         out.append(
             f"<p><b>{a(links.page(page), title)}</b><br><span class='mute small'>{esc(where)}{day}</span></p>"
         )
@@ -475,7 +506,7 @@ def _report_block(row: pipeline.Row, links: Links) -> str:
             )
     if got and got.related:
         items = "".join(
-            f"<li>{a(links.page(p), _page_label(row.id, p))}</li>"
+            f"<li>{a(links.page(p), _page_label(row.id, p))}{_kept_here(p)}</li>"
             for p in got.related[:8]
         )
         more = (
@@ -497,12 +528,16 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
     if not found:
         return ""
     from alpha_research.research_pack.home import outputs as out_mod
-    from alpha_research.research_pack.home import readclone
 
     head = '<section class="blk"><div class="bhead"><h2>数据探索的中间结果</h2></div>'
+    how = (
+        "笔记本的前半本是现算的：改参数，按 Shift+Enter 重跑；后半本只读保存下来的结果。两半都不会写账本。"
+        if any(out_mod.computes(items) for _, items in found)
+        else "笔记本只读这些保存下来的结果，不重跑，也不会写账本。"
+    )
     parts = [
         '<p class="small">下面每个文件都能点开看：正文、保存下来的结果、数据（表格只显示前 200 行，可下载整份）、做出数字的脚本。'
-        "笔记本只读这些保存下来的结果，不重跑，也不会写账本。</p>"
+        f"{how}</p>"
     ]
     st = v.reading
     if st is not None and st.state in ("error", "missing"):
@@ -518,10 +553,7 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
     if mine:  # the owner changed a file that main changed too: both are there
         parts.append(
             '<p class="small">你在 JupyterLab 里改过的版本另存在这里，没有丢：'
-            + "、".join(
-                a(readclone.LAB + "/lab/tree/" + quote(m), esc(m.rsplit("/", 1)[-1]))
-                for m in mine
-            )
+            + "、".join(a(links.lab(m), m.rsplit("/", 1)[-1]) for m in mine)
             + "</p>"
         )
     for folder, items in found:
@@ -542,12 +574,12 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
                 + (f" · {esc(it.note)}" if it.note else "")
                 + "</span></li>"
             )
-        nbs = [i for i in items if i.name in ("eda.ipynb", "eda_walkthrough.ipynb")]
+        nb = out_mod.notebook(folder, [i.path for i in items])
         lab = ""
-        if nbs:
+        if nb:
             lab = (
-                f'<p><b>{a(readclone.LAB + "/lab/tree/" + quote(nbs[0].path), "在 JupyterLab 里打开笔记本")}</b>'
-                '<span class="mute small">（需要 JupyterLab 在运行；没开就用上面的“只读页面”）</span></p>'
+                f'<p><b>{a(links.lab(nb), "在 JupyterLab 里打开笔记本")}</b>'
+                '<span class="mute small">（点开就登录好了；要全部重跑，点菜单 Run → Run All Cells）</span></p>'
             )
         parts.append(
             f'<p class="small mute">{esc(folder.rsplit("/", 1)[-1])}</p>{lab}'
@@ -851,9 +883,13 @@ def _card_rows(
     ]
     for r in rows:
         both = "<br>".join(
-            a(links.report(r, k), title)
-            for k, title in reports_mod.KIND_ZH.items()
-            if links.report(r, k)
+            filter(
+                None,
+                (
+                    links.report_link(r, k, title)
+                    for k, title in reports_mod.KIND_ZH.items()
+                ),
+            )
         )
         out.append(
             f"<tr><td>{a(links.topic(r.id), r.id)}<br>{esc(r.zh or r.slug)}</td>"
@@ -1590,7 +1626,7 @@ def _sources(v: state.View, links: Links) -> str:
                     f"{links.base}/research_browser/index.html",
                     "研究浏览器：每次试验的报告、中间步骤、复现笔记本",
                 ),
-                a("http://localhost:8888/lab", "JupyterLab（要先运行 make research）"),
+                a(links.lab(), "JupyterLab：打开和重跑笔记本，点开就登录好了"),
                 a(
                     f"{GITHUB}/blob/main/alpha_research/research/RESEARCH_INDEX.md",
                     "GitHub 上的研究目录",
@@ -1845,9 +1881,8 @@ def _tile_reports(row: pipeline.Row, links: Links) -> str:
     if got is None or not (got.exploration or got.backtest):
         return ""
     parts = [
-        a(links.report(row, kind), title)
-        if links.report(row, kind)
-        else f'<span class="mute">{_no_page(row, got, kind)}</span>'
+        links.report_link(row, kind, title)
+        or f'<span class="mute">{_no_page(row, got, kind)}</span>'
         for kind, title in reports_mod.KIND_ZH.items()
     ]
     return f'<div class="rpts">{"".join(parts)}</div>'
@@ -1904,7 +1939,8 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
         + f'<span class="gcnt" id="rh-gcnt">{len(rows)} 张卡</span></div>'
     )
     return (
-        '<input type="checkbox" class="sbx" id="rh-sbx" checked>'
+        findings_view.market_line(v, links)
+        + '<input type="checkbox" class="sbx" id="rh-sbx" checked>'
         + tools
         + '<div class="gal" data-drawn>'
         + "".join(_scard(r, cov.get(r.id), links, owners, facts, lo, hi) for r in rows)
@@ -1981,7 +2017,12 @@ def fragment(v: state.View, links: Links, live: bool = True) -> str:
 
 
 def _top(
-    stamp: str, live: bool, home_url: str = "", tabs: bool = True, embed: bool = False
+    stamp: str,
+    live: bool,
+    home_url: str = "",
+    tabs: bool = True,
+    embed: bool = False,
+    findings: str = "",
 ) -> str:
     mark = (
         '<span class="live"><i></i>实时</span>'
@@ -1993,6 +2034,8 @@ def _top(
         nav = "".join(f'<label for="rh-t-{k}">{t}</label>' for k, t in TABS)
     else:
         nav = "".join(a(f"{home_url}#{k}", t) for k, t in TABS)
+    if findings:  # the findings library (G247): its own page, one link
+        nav += a(findings, "发现库")
     return scope(
         '<header class="top"><div class="in">'
         + ("" if embed else f'<span class="brand">{brand}</span>')
@@ -2036,7 +2079,7 @@ def home(
     return _shell(
         "研究主页",
         _radios()
-        + _top(stamp, live, embed=embed)
+        + _top(stamp, live, embed=embed, findings=("" if live else BASE) + "/findings")
         + f'<div class="rh-panes" id="rh-live"{" data-live=1" if live else ""}>{fragment(v, links, live)}</div>',
         SCRIPT if live else "",
     )
@@ -2109,7 +2152,11 @@ def topic(
     if row.reason and row.reason_zh:
         head += _fold("why", f"原文（{esc(row.reason_from)}）", f"<p>{esc(row.reason)}</p>")
     head += "</div>"
-    side = [_report_block(row, links), _outputs_block(row, v, links)]
+    side = [
+        _report_block(row, links),
+        _outputs_block(row, v, links),
+        findings_view.card_block(row.id, v, links),  # the card's own findings (G247)
+    ]
     fam = th["family"]
     if fam:
         listed = (
@@ -2162,7 +2209,9 @@ def topic(
     )
     return _shell(
         f"{row.id} {row.zh}",
-        _top(stamp, True, links.base + "/", tabs=False)
+        _top(
+            stamp, True, links.base + "/", tabs=False, findings=links.base + "/findings"
+        )
         + f'<div class="rh-panes"><div class="rh-pane rh-solo">{body}</div></div>',
         head=plotly,
     )

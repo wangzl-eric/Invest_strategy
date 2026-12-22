@@ -1,0 +1,38 @@
+id: 2026-12-22_exploration_currency-carry
+date: 2026-12-22
+title: "Exploration (G244): what does currency carry pay for?"
+question: "Is there an interest gap to earn between eight currency futures, does someone visible take the other side, and do high-rate currencies fall on the worst share days?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: "CME currency futures chains, six roots with five or more contracts"
+    dataset: databento/futures_chain/cme_fx/1d
+    series: [6A, 6B, 6C, 6E, 6J, 6M]
+    read_from: 2010-06-07
+    check: signed-off
+  - name: "CME currency futures chains of the franc and the New Zealand dollar"
+    dataset: databento/futures_chain/cme_ext/1d
+    series: [6N, 6S]
+    read_from: 2010-06-07
+    check: signed-off
+  - name: "OECD 3-month rates of six countries, US bill and two-year rates, US prices, Fed funds rate"
+    dataset: fred/macro/global/native
+    series: [IR3TIB01AUM156N, IR3TIB01CAM156N, IR3TIB01CHM156N, IR3TIB01DEM156N, IR3TIB01GBM156N, IR3TIB01JPM156N, DTB3, DGS2, CPIAUCSL, DFF]
+    read_from: 2009-06-01
+    frequency: monthly
+    check: signed-off
+    note: "US series from 2009-06 only so that inflation over 12 months exists in 2010-06; no exchange rate is read before 2010-06"
+  - name: "CFTC traders in financial futures, the eight currencies"
+    dataset: official/positions/cftc_cot/native
+    series: [financial]
+    read_from: 2010-06-08
+    check: signed-off
+  - name: "SPY total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY]
+    read_from: 2010-06-01
+    check: signed-off
+report: README.md
+ideas: [IDEA-067]
+verdict: "Descriptive, no screen and no trial (the per-currency split counts as one look used): the three links of the currency-carry story hold (a gap to earn, traders visible on both sides, a loss that comes with share losses); the order of the eight currencies hardly changes, so a test would read few independent things."
+next_step: "the research lead asks the owner whether to spend counted looks on the three tests written on the IDEA-067 card"
