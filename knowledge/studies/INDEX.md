@@ -1245,8 +1245,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-02_eda_idea069_calendar_seasonality` · complete · data to 2025-09-30
 
 - **Question**: In the theme pool's 77 equity ETFs, do baskets differ by month of the year by more than chance, and does the same-window seasonality score (IDEA-056's construction) rank next month's returns, more so among the country and region baskets, link by link of the IDEA-069 chain?
-- **Verdict**: Researcher recommendation: close (lead decision pending). The same-window score does not rank next month's return (rank IC -0.015 over 77 equity funds, -0.035 over the country funds, 2005 to 2021) and funds differ by month of the year no more than by chance.
-- **Next step**: none proposed: no spec; a longer index history or a stock cross-section would be needed to ask again
+- **Verdict**: Closed (lead, 2026-12-22), no trial. The same-window score does not rank next month's return (rank IC -0.015 over 77 equity funds, -0.035 over the country funds, 2005 to 2021) and funds differ by month of the year no more than by chance.
+- **Next step**: none: the card is closed; single-stock history with delisted names or a much longer index history would be a new card
 
 | Input | From | Check |
 |---|---|---|

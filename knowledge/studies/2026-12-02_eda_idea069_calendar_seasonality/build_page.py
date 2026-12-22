@@ -129,7 +129,7 @@ def conclusion(s, looks, split) -> str:
     mp, m = s["month_p"], s["map"]
     parts = "、".join(f"{v['mean']:+.3f}" for v in split.values())
     return (
-        "<div class='box'><b>结论（研究员建议：不做试验，卡片保持关闭。主管决定：待定 · Lead decision: pending）</b><ul>"
+        "<div class='box'><b>结论（研究主管，2026-12-22）：关闭，不做试验。研究员也这样建议。</b><ul>"
         f"<li><b>“往年这个月涨得多的基金，今年这个月还涨得多”在 77 只股票基金上不成立。</b>2005–2021 年 {a['n']} 个月末，"
         f"按得分排出的次序和下个月实际涨幅次序的相关平均 <b>{a['ic_mean']:+.3f}</b>（t = {a['t']:.2f}），略偏反向；"
         f"三段时间分别是 {parts}。只看 26 只国家和地区基金更差：<b>{b['ic_mean']:+.3f}</b>（t = {b['t']:.2f}）。"
@@ -435,6 +435,7 @@ def sec_activity(s) -> str:
     a = cal["全部"]
     v, d = a["vol"], a["dollar_volume"]
     vm, dm, high = a["vol_mean"], a["dollar_volume_mean"], a["august_high_years"]
+    age = a["december_dollar_volume_by_age"]
     top = "、".join(str(x["year"]) for x in high if x["rank_in_year"] == 1)
     for row, key in ((1, "vol"), (2, "dollar_volume")):
         fig.add_trace(
@@ -461,6 +462,8 @@ def sec_activity(s) -> str:
         f"但<b>8 月平均并不更平静</b>（均值 {vm[7]:.2f}，标准误 {a['vol_mean_se'][7]:.2f}）：{a['vol_years']} 年里有 {len(high)} 年 8 月比当年平均高 20% 以上"
         f"（{'、'.join(str(x['year']) for x in high)}），其中 {top} 年的 8 月是全年最剧烈的月份。淡季不等于安全。"
         f"成交在 7、8 月确实清淡（均值 {dm[6]:.2f}、{dm[7]:.2f}；中位数 {d[6]:.2f}、{d[7]:.2f}）。"
+        f"成交均值 12 月高到 {dm[11]:.2f}，不是 12 月交易旺，是新基金还在长大，年底自然比年初多："
+        f"上市后第一个完整年 {age[0]['mean']:.2f}，第九年起只有 {age[-1]['mean']:.2f}。"
         "三组基金的中位数形状相近，是全市场一起的事，不提供基金之间的排序。",
         460,
         top=30,
@@ -608,7 +611,7 @@ def sec_limits(s) -> str:
         + h2("建议")
         + "<p>关闭这张卡，不写规格、不做试验。原来的经济故事是“各市场在一年不同时段承担的风险不同，所以同一时段的回报会重复”；"
         "在这批基金、这段历史上，既看不到月份差别超出运气，也看不到它对下月排序有用。能让结论改变的只有两样："
-        "长得多的指数历史（库里没有），或者个股层面（文献里效果最明显的地方，但不是我们能交易的范围）。两样都不建议现在去做。</p>"
+        "长得多的指数历史（库里没有），或者个股层面（文献里效果最明显的地方，库里没有带退市股的个股历史）。两样都不建议现在去做。</p>"
         "<p class='small'>数据：研究库里 yfinance 的 ETF 日线（77 只股票基金，总回报含派息；数据检查结论 WARN，负责人 2026-11-18 签字（含与 IBKR 的交叉核对）），"
         "FRED 的 CPI 与 VIX（按发布时间对齐），NBER 衰退日期（nber.org，引用须注明来源）。预测力检查只用到 2021-12-31；"
         "其余描述到 2025-09-30。</p>"

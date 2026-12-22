@@ -272,6 +272,28 @@ def panel_calendar(ctx) -> dict:
             for k in range(1, 13)
         ]
         out[label] = rel
+    # A young fund's trading still grows, so its December is large against its own year: split by full years of life.
+    year = dollars.index.year
+    share = dollars / dollars.groupby(year).transform("mean").where(
+        dollars.groupby(year).transform("count") >= 12
+    )
+    lived = share.notna().groupby(year).max().astype(int).cumsum()
+    age = lived.reindex(year).set_axis(share.index)
+    december = share[share.index.month == 12]
+    out["全部"]["december_dollar_volume_by_age"] = [
+        {"from": lo, "to": hi, "mean": _f(x.mean()), "n": int(len(x))}
+        for lo, hi in ((1, 1), (2, 3), (4, 8), (9, 99))
+        for x in [
+            december.where(age.loc[december.index].isin(range(lo, hi + 1)))
+            .stack()
+            .dropna()
+        ]
+    ]
+    mature = share.where(age > 8)
+    out["全部"]["dollar_volume_mean_mature"] = [
+        _f(mature[mature.index.month == k].stack().dropna().mean())
+        for k in range(1, 13)
+    ]
     return out
 
 
@@ -341,7 +363,7 @@ def panel_macro(ctx) -> dict:
         "NBER 衰退": rec,
         "通胀高于 3%": hot,
         "SPY 波动高于 20%": rv,
-        "熊市（SPY 离高点超过 20%）": ctx.reg["equity_bear"],
+        "熊市（SPY 离一年内高点超过 20%）": ctx.reg["equity_bear"],
         "高波动（VIX 高于 25）": ctx.reg["high_vol"],
     }
     later = checks.later_over_score(ctx)

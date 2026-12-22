@@ -122,7 +122,10 @@ earlier links agree with it. **No curve** was drawn: no strategy was formed, and
 The negative number among country funds (t −1.89) is not a hypothesis. It was found by looking, it is not significant on
 a two-sided test, and no mechanism on the card predicts it.
 
-Lead decision: pending
+Lead decision: close (lead, 2026-12-22). Recomputed from the raw ETF files with separate code: both looks, the three sub-periods, the
+spread of the score against the shifted windows, the month test, the size of a month's noise and the payouts agree with the page.
+The first look is not above zero, and the plan said before any data that this settles the card: no trial and no curve. The reason is
+length: after 15 years a fund's average for one month still carries an error of about 1.8 points, and the funds differ by 1.5.
 
 ## 9. Failure review
 
