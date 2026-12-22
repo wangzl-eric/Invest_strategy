@@ -49,7 +49,7 @@ inputs:
     frequency: daily
     check: signed-off
     note: "read through knowledge/studies/2026-12-08_eda_treasury_vrp/data/daily_vol.csv (git-ignored); signed off WARN 2026-12-08"
-report: null
+report: README.md
 ideas: []
 verdict: ""
-next_step: "the research lead reads the page (on the owner's Mac only: ~/PA Investment/研究报告/2026-12-22_标普500_隐含与已实现波动_数据探索.html); hypothesis H1 waits for a card"
+next_step: "read by the research lead 2026-12-22 (the page is on the owner's Mac only); no card yet: hypothesis H1 (the premium sits in the puts) waits until the credit, Treasury and cross-market explorations are read side by side"

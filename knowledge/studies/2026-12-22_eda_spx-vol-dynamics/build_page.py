@@ -1380,7 +1380,7 @@ def section_cycle() -> str:
         ["样本", "月数", "SPY 当月收益（1%）", "Baa 利差变化", "10 年收益率变化", "R²"],
         reg_rows,
         "系数是解释变量变 1 个单位时 VIX 平均变多少点；同月关系，不能用来预测。",
-        f"股市收益解释大头（只放 SPY 一项，R² 就有 {N('panel6.regression_monthly_change_vix.spy_only.r2', '.2f')}）：SPY 当月跌 1%，VIX 约升 {N('panel6.regression_monthly_change_vix.all.coef.spy_return', '.2f', absolute=True)} 点。信用利差在含大段时显著，去掉后不显著；10 年收益率关系很弱。",
+        f"股市收益解释大头（只放 SPY 一项，R² 就有 {N('panel6.regression_monthly_change_vix.spy_only.r2', '.2f')}，SPY 当月跌 1%，VIX 约升 {N('panel6.regression_monthly_change_vix.spy_only.coef.spy_return', '.2f', absolute=True)} 点）；信用利差和收益率一起放进去，是 {N('panel6.regression_monthly_change_vix.all.coef.spy_return', '.2f', absolute=True)} 点。信用利差在含大段时显著，去掉后不显著；10 年收益率关系很弱。",
     )
     return f"""
 <h2 id="s9">9. 经济周期</h2>
@@ -1525,8 +1525,8 @@ def section_learned() -> str:
 </ul>
 <h3>假设 H1：溢价主要在价外认沽，不在平值</h3>
 <p><b>谁付：</b>必须限制亏损的资金（养老金、保险、结构化产品）买价外认沽。<b>为什么能持续：</b>卖方受尾部资本约束，能卖的量有限。
-<b>什么时候失效：</b>暴跌时赔案一起来（2008、2020、2025-04）。<b>一次什么检验能定：</b>用 2010-07 到 2021-12 的 ES 期权，每月第一个交易日卖 25-delta 认沽并做 delta 对冲，扣成本，扣掉同贝塔持有 ES 的部分，看剩下的月均值是否为正且 Newey-West t ≥ 2；同一月份和 IDEA-079 的平值跨式并排看。
-这是一次计数的看数，现在<b>没有</b>跑。注意：本页已经看过偏斜和差的水平，这个假设来自它，要在后面没看过的数据上定。</p>
+<b>什么时候失效：</b>暴跌时赔案一起来（2008、2020、2025-04）。<b>先怎么查：</b>用 2010-07 到 2021-12 的 ES 期权，每月第一个交易日卖 25-delta 认沽并做 delta 对冲，扣成本，扣掉同贝塔持有 ES 的部分，看剩下的月均值是否为正且 Newey-West t ≥ 2；同一月份和 IDEA-079 的平值跨式并排看。
+这是训练期里的一次计数的看数，现在<b>没有</b>跑。注意：本页已经看过偏斜和差的水平，假设就是从这里来的，所以最后的判定要用后面没看过的数据（2025 年 10 月以后）。</p>
 <p>一个提醒：大跌后再卖保险的想法，这个研究里已经见过一次相关数字（见 <code>exploration_plan.md</code> 的“偏离”），任何这样的新卡要从已经用掉一次看数算起。
 本页只给一个假设，没有凑第二个。</p>"""
 

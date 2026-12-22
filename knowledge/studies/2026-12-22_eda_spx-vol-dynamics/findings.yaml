@@ -1,5 +1,6 @@
 study: 2026-12-22_eda_spx-vol-dynamics
 card: market
+page: 2026-12-22_标普500_隐含与已实现波动_数据探索.html  # on the owner's computer only
 findings:
   - zh: "1993–2025 年 VIX 比之后一个月标普的实现波动平均高 3.8 点，六个月里约五个月卖方占优；平值期权上差小得多，按方差算全样本买方略占优，只是因为 2020 年。"
     where: "数据探索页 表 3.1、3.2"

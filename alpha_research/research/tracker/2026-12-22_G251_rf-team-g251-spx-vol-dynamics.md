@@ -10,4 +10,5 @@
 - One hypothesis on the page (the premium sits in the puts, not at the money); no card and no counted look. A day-move line computed for the first look is recorded as a deviation in `exploration_plan.md`.
 - `findings.yaml` follows the format of the findings library (G247); its numbers come from VIX and SPY only.
 - Published from a clean branch off main (`claude/rf-team-g251-spx-vol-dynamics`): on the lead's rule, no figure resting on CME settles is typed into the repo; the page reads them from the local result files. The page stays on the owner's Mac.
-- Status: COMPLETE (waits for the lead's reading of the page)
+- The lead read the page and recomputed the main numbers of its sections 3 to 10 from the raw lake files with its own code (107 values of panels 1b, 3, 4, 6 and 7 compared, 0 different; panels 1, 2 and 5 before). Two wordings corrected on the page (the VIX coefficient of the regression on SPY alone, and that the training period cannot decide the hypothesis); `README.md` added with the part that rests on public data only, so the study has a report in the repo.
+- Status: COMPLETE (no card)
