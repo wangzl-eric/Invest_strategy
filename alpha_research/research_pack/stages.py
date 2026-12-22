@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -47,6 +48,34 @@ MANIFEST = "manifest.json"
 
 class StageMismatch(AssertionError):
     """A replayed value differs from the saved stage."""
+
+
+#: ``raise`` (default) or ``show``: what :meth:`StageStore.check` does when a replayed value differs (G255).
+ON_MISMATCH_ENV = "RESEARCH_PACK_ON_MISMATCH"
+
+
+def on_mismatch() -> str:
+    """``show`` in the owner's reading clone (or when the variable says ``show``), ``raise`` everywhere else.
+
+    The variable wins when it is set and not empty; any value other than ``show`` means ``raise``. Without it, the
+    checkout this code runs from is the reading clone (the same path ``home.readclone`` serves) or it is not. Whether
+    the code runs inside IPython says nothing: the strict replay in ``research_pack build`` runs there too.
+    """
+    given = os.environ.get(ON_MISMATCH_ENV, "").strip()
+    if given:
+        return "show" if given == "show" else "raise"
+    from alpha_research.research_pack.home import (  # stdlib only; imported late, no cycle
+        readclone,
+    )
+
+    try:
+        return (
+            "show"
+            if repo_root().resolve() == readclone.clone_path().resolve()
+            else "raise"
+        )
+    except OSError:
+        return "raise"
 
 
 def _json_default(o: Any) -> Any:
@@ -106,6 +135,243 @@ def code_commit(root: Optional[Path] = None) -> Dict[str, Any]:
     commit = git("rev-parse", "HEAD")
     dirty = bool(git("status", "--porcelain", "--", "alpha_research", "core"))
     return {"commit": commit or None, "dirty": dirty}
+
+
+def _ns(frame: pd.DataFrame) -> pd.DataFrame:
+    """The frame with every datetime index and column in nanoseconds: a day is a day whatever the stored unit
+    (pandas 3 reads ``datetime64[us]``, older files hold ``[ns]``). Values are not touched.
+    """
+    out = frame.copy()
+    try:
+        if isinstance(out.index, pd.DatetimeIndex):
+            out.index = out.index.as_unit("ns")
+        elif isinstance(out.index, pd.MultiIndex):
+            out.index = out.index.set_levels(
+                [
+                    lv.as_unit("ns") if isinstance(lv, pd.DatetimeIndex) else lv
+                    for lv in out.index.levels
+                ]
+            )
+        for c in out.columns:
+            if str(out[c].dtype).startswith("datetime64"):
+                out[c] = out[c].astype(
+                    "datetime64[ns]" if out[c].dt.tz is None else out[c].dtype
+                )
+    except (TypeError, ValueError, AttributeError):
+        return frame.copy()
+    return out
+
+
+def _json_diffs(
+    a: Any,
+    b: Any,
+    rtol: float,
+    path: str,
+    ignore: frozenset,
+    out: List[Tuple[str, Any, Any]],
+) -> None:
+    """Every place where today's JSON ``a`` differs from the saved ``b`` (``_assert_json_close`` stops at the first)."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in sorted(set(a) ^ set(b)):
+            out.append((f"{path}.{k}", a.get(k, "（没有）"), b.get(k, "（没有）")))
+        for k in a:
+            if k in b and k not in ignore:
+                _json_diffs(a[k], b[k], rtol, f"{path}.{k}", ignore, out)
+    elif isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            out.append((f"{path}（长度）", len(a), len(b)))
+        for i, (x, y) in enumerate(zip(a, b)):
+            _json_diffs(x, y, rtol, f"{path}[{i}]", ignore, out)
+    elif isinstance(a, float) and isinstance(b, (int, float)):
+        if not (np.isnan(a) and np.isnan(b)) and not np.isclose(
+            a, b, rtol=rtol, atol=0.0
+        ):
+            out.append((path, a, b))
+    elif a != b:
+        out.append((path, a, b))
+
+
+def _num(x: float) -> str:
+    return f"{x:.6g}"
+
+
+def _val(x: Any) -> str:
+    return _num(x) if isinstance(x, float) else repr(x)
+
+
+def _json_story(
+    a: Any, b: Any, rtol: float, ignore: frozenset, name: str
+) -> Dict[str, str]:
+    """The comparison of a JSON stage, in the words of the small table."""
+    diffs: List[Tuple[str, Any, Any]] = []
+    _json_diffs(a, b, rtol, name, ignore, diffs)
+    only_today = [d for d in diffs if d[2] == "（没有）"]
+    only_saved = [d for d in diffs if d[1] == "（没有）"]
+    gaps = [
+        (abs(x - y), abs(x - y) / abs(y) if y else float("inf"))
+        for _, x, y in diffs
+        if isinstance(x, (int, float))
+        and isinstance(y, (int, float))
+        and not isinstance(x, bool)
+    ]
+    first = diffs[0] if diffs else (name, "", "")
+    if gaps:
+        top = max(gaps)
+        largest = (
+            f"{_num(top[0])}（相对 {top[1]:.2%}）" if np.isfinite(top[1]) else _num(top[0])
+        )
+    else:
+        largest = "不是数字的差别"
+    if only_today and not only_saved:
+        cause = (
+            "代码多了参数或字段（今天的结果多出："
+            + "、".join(d[0].split(".")[-1] for d in only_today[:4])
+            + "）"
+        )
+    elif only_saved and not only_today:
+        cause = (
+            "今天的结果少了当时有的字段（"
+            + "、".join(d[0].split(".")[-1] for d in only_saved[:4])
+            + "）"
+        )
+    elif gaps:
+        cause = "数据源后来修订过，或今天的代码和当时不同（没有逐项核实）"
+    else:
+        cause = "原因没查"
+    return {
+        "saved": f"{first[0].split('.')[-1]} = {_val(first[2])}"[:80] if diffs else "",
+        "today": f"{first[0].split('.')[-1]} = {_val(first[1])}"[:80] if diffs else "",
+        "count": f"{len(diffs)} 个键或数",
+        "largest": largest,
+        "first": first[0],
+        "cause": cause,
+    }
+
+
+def _frame_story(
+    left: pd.DataFrame, right: pd.DataFrame, rtol: float
+) -> Dict[str, str]:
+    """The comparison of a frame stage (``left`` is today's, ``right`` the saved one), in the words of the small table."""
+    L, R = _ns(left), _ns(right)
+    saved = f"{R.shape[0]} 行 × {R.shape[1]} 列"
+    today = f"{L.shape[0]} 行 × {L.shape[1]} 列"
+    only_today = [c for c in L.columns if c not in R.columns]
+    only_saved = [c for c in R.columns if c not in L.columns]
+    common = [c for c in L.columns if c in R.columns]
+    try:
+        rows_today = L.index.difference(R.index)
+        rows_saved = R.index.difference(L.index)
+        both = L.index.intersection(R.index)
+        a, b = L.loc[both, common], R.loc[both, common]
+        bad = pd.DataFrame(False, index=a.index, columns=a.columns)
+        gap = 0.0
+        rel = 0.0
+        empty_one_side = 0
+        for c in common:
+            x, y = a[c], b[c]
+            if pd.api.types.is_numeric_dtype(x) and pd.api.types.is_numeric_dtype(y):
+                xv, yv = x.to_numpy(dtype=float), y.to_numpy(dtype=float)
+                miss = ~(
+                    np.isclose(xv, yv, rtol=rtol, atol=0.0)
+                    | (np.isnan(xv) & np.isnan(yv))
+                )
+                bad[c] = miss
+                empty_one_side += int((miss & (np.isnan(xv) ^ np.isnan(yv))).sum())
+                if miss.any():
+                    d = np.abs(xv[miss] - yv[miss])
+                    gap = max(gap, float(np.nanmax(d)))
+                    with np.errstate(divide="ignore", invalid="ignore"):
+                        rel = max(rel, float(np.nanmax(d / np.abs(yv[miss]))))
+            else:
+                bad[c] = ~((x == y) | (x.isna() & y.isna()))
+        rows_bad = bad.any(axis=1)
+        n_rows = int(rows_bad.sum()) + len(rows_today) + len(rows_saved)
+        firsts = []
+        if rows_bad.any():
+            firsts.append(rows_bad.index[np.argmax(rows_bad.to_numpy())])
+        if len(rows_today):
+            firsts.append(rows_today.min())
+        if len(rows_saved):
+            firsts.append(rows_saved.min())
+        first = (
+            str(min(firsts).date())
+            if firsts and hasattr(min(firsts), "date")
+            else (str(min(firsts)) if firsts else "")
+        )
+        largest = (
+            f"{_num(gap)}（相对 {rel:.2%}）"
+            if gap and np.isfinite(rel)
+            else (_num(gap) if gap else "没有两边都有值的数值差别")
+        )
+        if empty_one_side:
+            largest += f"；{empty_one_side} 个格子一边有值、一边是空"
+        parts = []
+        if len(rows_today):
+            parts.append(f"多了新数据（今天多出 {len(rows_today)} 个日期）")
+        if len(rows_saved):
+            parts.append(f"今天少了当时有的 {len(rows_saved)} 个日期")
+        if gap:
+            parts.append("数据源后来修订过历史值")
+        if empty_one_side:
+            parts.append("有些格子今天补上了值，或者没了值")
+        if only_today or only_saved:
+            parts.append(
+                "列不同（今天多出："
+                + "、".join(map(str, only_today[:4]))
+                + "；少了："
+                + "、".join(map(str, only_saved[:4]))
+                + "）"
+            )
+        cause = "；".join(parts) + "（没有逐项核实）" if parts else "原因没查"
+        count = f"{n_rows} 行" + (
+            f"，{len(only_today) + len(only_saved)} 列"
+            if only_today or only_saved
+            else ""
+        )
+    except (KeyError, ValueError, TypeError):
+        first, largest, count, cause = "", "没有逐项比", "没有逐项比（行重复或类型不同）", "原因没查"
+    return {
+        "saved": saved,
+        "today": today,
+        "count": count,
+        "largest": largest,
+        "first": first,
+        "cause": cause,
+    }
+
+
+def _show(stage: str, name: str, story: Dict[str, str]) -> str:
+    """Write the small table (Chinese) where the reader is: rendered in a notebook, plain text otherwise."""
+    head = ["哪一步", "当时保存的", "今天算的", "不同的有多少", "最大差别", "第一处不同"]
+    row = [
+        f"{stage}/{name}",
+        story["saved"],
+        story["today"],
+        story["count"],
+        story["largest"],
+        story["first"] or "—",
+    ]
+    note = f"最可能的原因：{story['cause']}。记录在案的结论不变，下面用今天的数据继续。"
+    try:
+        from html import escape
+
+        from IPython import get_ipython
+        from IPython.display import HTML, display
+
+        if get_ipython() is None:
+            raise ImportError
+        cells = "".join(f"<th>{escape(h)}</th>" for h in head)
+        vals = "".join(f"<td>{escape(v)}</td>" for v in row)
+        display(
+            HTML(
+                f"<table><thead><tr>{cells}</tr></thead><tbody><tr>{vals}</tr></tbody></table><p>⚠ {escape(note)}</p>"
+            )
+        )
+    except ImportError:
+        print(" | ".join(head))
+        print(" | ".join(row))
+        print("⚠ " + note)
+    return f"⚠ {stage}/{name}".rstrip("/") + " 和当时保存的不一样（见上表）；记录在案的结论不变，下面用今天的数据继续"
 
 
 @dataclass
@@ -236,19 +502,16 @@ class StageStore:
             return f"✓ {stage}/{name} matches the saved stage (identical)"
         saved = self.get(stage, name)
         drift: List[str] = []
+        ignored = frozenset(ignore)
         try:
             if e["kind"] == "json":
+                today = json.loads(canonical_json(obj))
                 _assert_json_close(
-                    json.loads(canonical_json(obj)),
-                    saved,
-                    rtol,
-                    path=name,
-                    ignore=frozenset(ignore),
-                    drift=drift,
+                    today, saved, rtol, path=name, ignore=ignored, drift=drift
                 )
             else:
-                left = _as_frame(obj)
-                right = _as_frame(saved)
+                left = _ns(_as_frame(obj))
+                right = _ns(_as_frame(saved))
                 pd.testing.assert_frame_equal(
                     left,
                     right,
@@ -258,11 +521,66 @@ class StageStore:
                     rtol=rtol,
                 )
         except AssertionError as exc:
+            if on_mismatch() == "show":
+                if e["kind"] == "json":
+                    story = _json_story(today, saved, rtol, ignored, name)
+                else:
+                    story = _frame_story(left, right, rtol)
+                return _show(stage, name, story)
             raise StageMismatch(
                 f"{stage}/{name} differs from the saved stage: {exc}"
             ) from None
         note = f"; environment differs at {', '.join(drift)}" if drift else ""
         return f"✓ {stage}/{name} matches the saved stage (within rtol {rtol:g}){note}"
+
+    def unmoved(self, moved: Iterable[str], n_series: int) -> str:
+        """The data-lineage line of a pool replay: the lake's series must hash as they did in the run.
+
+        Strict mode raises when any has moved (as the notebook's own ``assert`` did); ``show`` writes the small table
+        and returns a ⚠ line, so the replay goes on with today's data.
+        """
+        moved = list(moved)
+        if not moved:
+            return f"✓ {n_series} series match the run's data lineage"
+        if on_mismatch() != "show":
+            raise StageMismatch(f"data moved since the run: {moved}")
+        return _show(
+            "01_data",
+            "data_lineage",
+            {
+                "saved": f"{n_series} 个序列的指纹",
+                "today": f"{len(moved)} 个序列的指纹变了",
+                "count": f"{len(moved)} 个序列：{'、'.join(moved)}",
+                "largest": "没有逐值比（只比了指纹）",
+                "first": "",
+                "cause": "数据源后来修订过这些序列（没有逐项核实）",
+            },
+        )
+
+
+def agree(what: str, ok: bool, detail: str = "") -> str:
+    """One yes-or-no check of saved files against today's recomputation (an EDA notebook's last cell).
+
+    Strict mode raises :class:`StageMismatch` when ``ok`` is false; ``show`` writes the small table and carries on.
+    """
+    if ok:
+        return f"✓ {what}: the files match the recomputation"
+    if on_mismatch() != "show":
+        raise StageMismatch(
+            f"{what}: {detail or 'the files differ from the recomputation'}"
+        )
+    return _show(
+        what,
+        "",
+        {
+            "saved": "保存的文件",
+            "today": "今天重算的结果",
+            "count": detail or "有的文件和今天的重算不同",
+            "largest": "没有逐值比",
+            "first": "",
+            "cause": "原因没查（数据源后来修订、多了新数据或代码变了都可能）",
+        },
+    )
 
 
 def _assert_json_close(
@@ -321,10 +639,13 @@ def fingerprint(meta: Dict[str, Any], entries: List[Entry]) -> Dict[str, Any]:
 
 __all__ = [
     "STAGES",
+    "ON_MISMATCH_ENV",
     "StageMismatch",
     "StageStore",
+    "agree",
     "canonical_json",
     "code_commit",
     "content_hash",
     "fingerprint",
+    "on_mismatch",
 ]

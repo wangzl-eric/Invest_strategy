@@ -163,6 +163,43 @@ Everything above the **Exploration** cell is the pre-registered replay; below it
 
 Without the hook: `python -m alpha_research.research_pack sync <notebook.ipynb>`.
 
+## Replaying in the owner's reading clone: a table, not a stop (G255)
+
+A replay notebook compares what today's code and data give with the stages saved at the run (`StageStore.check`). That
+comparison stays **strict** everywhere a result is recorded: `research_pack build`, `rerun`, `check`, CI and the tests
+raise `StageMismatch` on the first difference (`notebook.execute` sets `RESEARCH_PACK_ON_MISMATCH=raise` for the kernel it
+starts, so a recorded replay is strict even in the reading clone).
+
+In the owner's **reading clone** (the checkout `home/readclone.py` serves, `RESEARCH_READING_CLONE`) a difference no
+longer stops the notebook. `check` shows one small Chinese table and the notebook goes on, so every later chart and
+conclusion can be read:
+
+| column | what it says |
+|---|---|
+| 哪一步 | the stage and name, for example `01_data/prices` |
+| 当时保存的 / 今天算的 | rows × columns (or the first key that differs) of the saved and the new value |
+| 不同的有多少 | rows (and columns) that differ; keys or numbers for a JSON stage |
+| 最大差别 | the largest absolute difference, with its size relative to the saved value |
+| 第一处不同 | the first date (frames) or key path (JSON) that differs |
+
+Under the table: the most likely cause (the data source revised its history, new data arrived, the code gained a
+parameter, or "原因没查" when it cannot tell) and the sentence 记录在案的结论不变，下面用今天的数据继续. The returned
+line starts with ⚠. The recorded numbers, the verdicts and the ledger are not touched.
+
+Which mode: `RESEARCH_PACK_ON_MISMATCH` decides when set and not empty (`show`; any other value means `raise`). Without
+it the checkout this code runs from decides: the reading clone is `show`, every other checkout is `raise`. Running
+inside IPython decides nothing (the strict replay runs there too).
+
+Date units: before comparing, a frame's datetime index and datetime columns are read in nanoseconds, so a file stored
+as `datetime64[ns]` and a pandas 3 frame in `[us]` are the same days (strict mode too). A value that differs still
+counts.
+
+Two other places that stopped a reading replay use the same switch: `store.unmoved(moved, n)` (the data-lineage cell of a
+pool replay, was `assert not moved`) and `stages.agree(what, ok, detail)` (the last cell of an EDA notebook that
+compares its saved files with the recomputation, `2026-12-13_eda_stress_gate`). A signal or condition replay's final
+`assert verdict == recorded_verdict` is **not** softened: a card whose verdict flips under today's data is for the lead
+to read, not for the page to hide.
+
 ## Re-runs: when the numbers move
 
 ```bash
