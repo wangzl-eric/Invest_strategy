@@ -9,6 +9,8 @@
   trial; not started.
 - Small code change: `study.yaml` takes `reviews:` (cards looked at again without editing them), so each card's home
   page lists the study's page. Docs updated: `knowledge/studies/TEMPLATE.md`, `docs/guides/research_home_page.md`.
-- Files: `knowledge/studies/2026-12-22_near-miss-review/`, `knowledge/shared/study_registry.py`,
+- `models.yaml`: M-190's name said both legs of the 60/40 carry the gate; the recorded run gates SPY only and holds
+  IEF static. Name corrected (the lead's addition to the plan).
+- Files: `alpha_research/research/lineage/models.yaml`, `knowledge/studies/2026-12-22_near-miss-review/`, `knowledge/shared/study_registry.py`,
   `alpha_research/research_pack/home/reports.py`, `tests/unit/test_card_reports.py`
 - Status: COMPLETE

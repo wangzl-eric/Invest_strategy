@@ -1777,7 +1777,7 @@
   uncertain: backfilled by G213 from the signal ledger; the PR that recorded the run is not pinned
 
 - id: M-190
-  name: IDEA-086 60/40 的股、债两边都装上趋势门控：加门控的账（条件检验 cond_trend_gate_6040_equity_leg）
+  name: IDEA-086 60/40 只给股票腿装趋势门控（债券固定不动）：加门控的账（条件检验 cond_trend_gate_6040_equity_leg）
   kind: overlay
   parent: null
   change: 条件检验记录的加门控的账，扣成本后的每日收益；研究主页策略卡片的封面（G213）
