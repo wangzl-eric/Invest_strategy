@@ -197,6 +197,12 @@ card's page, block 「数据探索的中间结果」.
   catches a number that no longer matches its chart, not one that stands there with another meaning. An edit of
   `explore_cells.py` makes the notebook stale; format the file with black before building. First one:
   `2026-12-16_eda_modular-book`. A folder without the file keeps its read-only notebook, byte for byte.
+- **A market exploration leaves a notebook too (G260, 2026-12-22).** A study with `exploration_plan.md` and no card
+  holds `explore_cells.py` (first picture, then numbers; the parameters a reader changes on top) and the `eda.ipynb`
+  built from it; it needs no `eda.md`. The home page's market line and the findings page link it as 动手版
+  (`/lab?open=...`). Where a cell reads vendor or CME-derived numbers, the notebook is committed without outputs
+  (`--no-run`) and says so in its first cell. `study_registry check` refuses a concluded exploration dated
+  2026-12-23 or later without the two files.
 - **The check:** `eda check` holds a concluded EDA whose notebook is missing or older than `eda.md`, `eda_results.json` or
   `p7_looks.json`; `home check --reports` (pre-commit and process audit check 8) names every such folder with the command
   that makes it, and also a notebook that leaves out a saved file in git or shows an older version of one (G254: fifteen

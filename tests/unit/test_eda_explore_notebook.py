@@ -199,3 +199,17 @@ def test_the_repository_check_names_a_committed_exploration_with_a_loose_number(
         got = [p for p in N.problems(tmp_path, [f]) if "stand in no output" in p]
         assert len(got) == wanted
         assert all("2. 坏日子: 3.4%" in p for p in got)
+
+
+def test_a_market_exploration_without_eda_md_is_built_from_its_cells(tmp_path):
+    f = folder(tmp_path)
+    (f / "eda.md").unlink()
+    cells = N.build_cells(f)
+    assert cells[0].cell_type == "markdown" and cells[1].source == N.SETUP
+    assert not any(N.SAVED_BELOW in c.source for c in cells)
+    state, detail = N.build(f, run=False)
+    assert (state, detail) == ("written", N.NAME)
+    assert N.state(f) == "fresh"
+    (f / N.EXPLORE).unlink()
+    (f / N.NAME).unlink()
+    assert N.build(f, run=False) == ("failed", f"no eda.md and no {N.EXPLORE}")

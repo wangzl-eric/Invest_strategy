@@ -202,7 +202,19 @@ def _cell(kind: str, text: str):
     )
 
 
+def _exploration_only(own: List[Tuple[str, str]]) -> List:
+    """A market exploration has no ``eda.md`` and no card (G260): its notebook is its own cells."""
+    first = 1 if own and own[0][0] == "md" else 0
+    return (
+        [_cell(*c) for c in own[:first]]
+        + [_cell("code", SETUP)]
+        + [_cell(*c) for c in own[first:]]
+    )
+
+
 def build_cells(folder: Path) -> List:
+    if not (folder / "eda.md").exists():
+        return _exploration_only(explore_cells(folder))
     md = (folder / "eda.md").read_text()
     card = next(iter(re.findall(r"IDEA-\d+", md[:600])), folder.name)
     title = re.search(r"^# (.+)$", md, re.M)
@@ -466,8 +478,8 @@ def changed(folder: Path) -> List[str]:
 def build(folder: Path, run: bool = True, force: bool = False) -> Tuple[str, str]:
     """Write the walkthrough. Returns ``(state, detail)``: ``written``, ``fresh`` (nothing to do) or ``failed``."""
     folder = Path(folder).resolve()
-    if not (folder / "eda.md").exists():
-        return "failed", "no eda.md"
+    if not (folder / "eda.md").exists() and not (folder / EXPLORE).exists():
+        return "failed", f"no eda.md and no {EXPLORE}"
     if not force and state(folder) == "fresh" and _moved(folder) == ([], []):
         return "fresh", ""
     path = target(folder)
