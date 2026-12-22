@@ -321,7 +321,7 @@ def test_index_lists_every_test_and_links_notebooks_into_jupyterlab(
     assert "/Users/" not in md
     link = ix._lab("alpha_research/research/signals/a/notebook.ipynb", "open")
     assert (
-        'href="http://localhost:8888/lab/tree/alpha_research/research/signals/a/notebook.ipynb"'
+        'href="http://localhost:8765/lab?open=alpha_research/research/signals/a/notebook.ipynb"'
         in link
     )
 

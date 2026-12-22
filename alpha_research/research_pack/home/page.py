@@ -384,7 +384,8 @@ def a(url: str, text: str) -> str:
     """A link; anything that is not a web or local address comes out as plain text."""
     if not re.match(r"^(https?://|/|#)", url):
         return esc(text)
-    blank = ' target="_blank" rel="noopener"' if url.startswith("http") else ""
+    new_tab = url.startswith(("http", "/lab?"))
+    blank = ' target="_blank" rel="noopener"' if new_tab else ""
     return f'<a href="{esc(url)}"{blank}>{esc(text)}</a>'
 
 
@@ -406,6 +407,10 @@ class Links:
         if path.endswith(".html"):
             return f"{self.base}/repo/{quote(path)}"
         return f"{GITHUB}/blob/main/{quote(path)}"
+
+    def lab(self, path: str = "") -> str:
+        """The same file in JupyterLab, already logged in (G256); without a file, JupyterLab's front page."""
+        return f"{self.base}/lab?open={quote(path)}"
 
     def pr(self, n: int) -> str:
         return f"{GITHUB}/pull/{n}"
@@ -503,7 +508,6 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
     if not found:
         return ""
     from alpha_research.research_pack.home import outputs as out_mod
-    from alpha_research.research_pack.home import readclone
 
     head = '<section class="blk"><div class="bhead"><h2>数据探索的中间结果</h2></div>'
     how = (
@@ -529,10 +533,7 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
     if mine:  # the owner changed a file that main changed too: both are there
         parts.append(
             '<p class="small">你在 JupyterLab 里改过的版本另存在这里，没有丢：'
-            + "、".join(
-                a(readclone.LAB + "/lab/tree/" + quote(m), esc(m.rsplit("/", 1)[-1]))
-                for m in mine
-            )
+            + "、".join(a(links.lab(m), m.rsplit("/", 1)[-1]) for m in mine)
             + "</p>"
         )
     for folder, items in found:
@@ -557,8 +558,8 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
         lab = ""
         if nbs:
             lab = (
-                f'<p><b>{a(readclone.LAB + "/lab/tree/" + quote(nbs[0].path), "在 JupyterLab 里打开笔记本")}</b>'
-                '<span class="mute small">（需要 JupyterLab 在运行；没开就用上面的“只读页面”）</span></p>'
+                f'<p><b>{a(links.lab(nbs[0].path), "在 JupyterLab 里打开笔记本")}</b>'
+                '<span class="mute small">（点开就登录好了；要全部重跑，点菜单 Run → Run All Cells）</span></p>'
             )
         parts.append(
             f'<p class="small mute">{esc(folder.rsplit("/", 1)[-1])}</p>{lab}'
@@ -1601,7 +1602,7 @@ def _sources(v: state.View, links: Links) -> str:
                     f"{links.base}/research_browser/index.html",
                     "研究浏览器：每次试验的报告、中间步骤、复现笔记本",
                 ),
-                a("http://localhost:8888/lab", "JupyterLab（要先运行 make research）"),
+                a(links.lab(), "JupyterLab：打开和重跑笔记本，点开就登录好了"),
                 a(
                     f"{GITHUB}/blob/main/alpha_research/research/RESEARCH_INDEX.md",
                     "GitHub 上的研究目录",

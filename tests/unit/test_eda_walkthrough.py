@@ -730,7 +730,9 @@ class TestBlock:
             and "/repo/knowledge/studies/s/eda.md" in got
             and "2 KB" in got
         )
-        assert "localhost:8888/lab/tree/knowledge/studies/s/eda.ipynb" in got
+        assert (
+            'href="/lab?open=knowledge/studies/s/eda.ipynb" target="_blank"' in got
+        )  # one click, logged in (G256)
         assert "study.yaml" not in got  # only files that open here are listed
         assert (
             page._outputs_block(

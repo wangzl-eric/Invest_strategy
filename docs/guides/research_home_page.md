@@ -205,7 +205,19 @@ card's page, block 「数据探索的中间结果」.
 - **On the card's page:** the folder's committed files, each with its size and one line, every one opens from
   `origin/main`: Markdown rendered, `.py` / `.txt` plain text, a notebook rendered read-only (nbconvert), a table
   (`.csv`, `.csv.gz`, `.jsonl`) as its first 200 rows with `?raw=1` for the whole file.
-- **JupyterLab, always on:** the button 「在 JupyterLab 里打开笔记本」 goes to `http://localhost:8888/lab/tree/<path>` on the
+- **One click into JupyterLab, logged in (G256):** 「在 JupyterLab 里打开笔记本」 on a card's page, and the bar on top of a
+  read-only notebook page, go to `/lab?open=<path>` on the home server (`home/lab.py`). It reads the record that the
+  running JupyterLab writes about itself (`jpserver-*.json` in Jupyter's runtime folder, readable by the owner's account
+  only), checks that this JupyterLab serves the reading clone and answers, and sends the browser to the file with the key
+  in the address, which JupyterLab turns into its login cookie. JupyterLab's login stays on. The key goes only to a click
+  on the home page or to an address the reader opens (the browser says which, `Sec-Fetch-Site`); a link on another site
+  ends on a small page with a button to click. A file that is not in the reading clone and a JupyterLab that is not
+  running are said in words, the second with the line that starts it. `http://localhost:8765/lab?open=<path>` works from
+  a chat, an email or a bookmark on this Mac, and `/lab` alone opens JupyterLab's front page. Limit: any program on this
+  Mac that can reach port 8765 can ask for the same address, so the home page is for one person's machine and listens on
+  127.0.0.1 only. Never put it on a network. Links between the page and JupyterLab always go through `/lab`, never to
+  port 8888 directly (a test holds this).
+- **JupyterLab, always on:** it serves the
   **reading clone** `~/PA Investment/Invest_strategy_read` (`RESEARCH_READING_CLONE`). The launchd agent
   `com.pa-investment.research-lab` (`scripts/run_research_lab.sh`, `scripts/setup_research_lab.sh install|update|remove`,
   installed from the jobs clone like the home agent) serves it with `IBKR_SHARED_ROOT` pointing at the main checkout so
