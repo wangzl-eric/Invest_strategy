@@ -1,0 +1,7 @@
+### 2026-12-22 — G241: IDEA-111 credit-sizing design (researcher session rf-team-g162-credit-hedge)
+- Design only, after the lead narrowed IDEA-111: no run, no spec.yaml, nothing new computed (saved EDA outputs only).
+- Rule: the credit sleeve's risk budget is 0.5 + the BAA10Y 10-year percentile, applied to LQD and HYG only (EMB unchanged). A duration hedge holds less IEF (training beta: LQD 0.66; HYG's is set to 0, t -1.07; long only). Weight taken out goes to bills. Cuts happen at once; adds are made in three monthly steps, each only in a month when the spread is not above its high of the three previous month-ends. The economic reason: forced selling continues while prices fall (Goldstein, Jiang and Ng 2017), and insurer fire sales settle in about a quarter (Ellul et al. 2011). The pace was read from 2008, so 2008 is not evidence for it.
+- Benchmarks: constant credit at the same average weight and at the same volatility; no gating on the benchmark (DX162). Test: 2002-08 to 2021-12, with 2022-25 shown beside it; one trial; six pace rows shown, none chosen; keep and close lines fixed. The limit: two cases (2009, 2020), and no wide month after 2021, so out of sample only the cutting half is tested.
+- ANGL is left out as an instrument choice (a second spec for two cases).
+- Files: knowledge/studies/2026-12-21_eda_credit-cycle/credit_sizing_design.md, knowledge/reports/IDEAS.md (IDEA-111 triage line), this file.
+- Status: COMPLETE; the owner reads it before any counted run.
