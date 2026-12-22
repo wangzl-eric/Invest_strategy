@@ -148,6 +148,68 @@ def test_verify_catches_broken_identity_and_golden(settings, monkeypatch):
     assert {"L5_t10y2y", "L6_golden"} <= set(report["fail"])
 
 
+def test_verify_partial_manifest_reads_identity_and_golden_series_from_the_lake(
+    settings, monkeypatch
+):
+    """G245: a --series ingest writes a manifest of those series only; L5 and L6 still run on the lake's files."""
+    frames = series_fixture()
+    run_ingest(settings, frames)
+    run_ingest(
+        settings, {"CPIAUCSL": frames["CPIAUCSL"]}
+    )  # partial: the manifest lists CPIAUCSL only
+    monkeypatch.setattr(v, "GOLDEN", [("DGS10", "2020-03-09", 3.0)])
+    report = v.verify(settings, today=TODAY)
+    assert list(report["per_series"]) == ["CPIAUCSL"]
+    assert {"DGS10", "DGS2", "T10Y2Y"} <= set(report["read_from_lake"])
+    assert report["L5_t10y2y"]["within_0.011"] == 1.0
+    assert report["golden"][0]["pass"] and not report["golden"][0]["not_run"]
+    assert report["status"] == "PASS", report
+
+
+def test_verify_golden_without_a_lake_file_is_not_run_and_never_passes(
+    settings, monkeypatch
+):
+    run_ingest(settings, series_fixture())
+    monkeypatch.setattr(v, "GOLDEN", [("UNRATE", "2020-04-01", 14.8)])
+    report = v.verify(settings, today=TODAY)
+    g = report["golden"][0]
+    assert g["not_run"] and not g["pass"]
+    assert report["status"] == "FAIL" and "L6_golden" in report["fail"]
+
+
+def test_net_percentage_series_may_run_to_minus_100_other_percent_series_not():
+    """G245: DRTSCILM is a net share (tightening minus easing): -32.4 is net easing, not an error."""
+    dates = pd.date_range("2000-01-01", periods=96, freq="QS")
+    clean = fs.with_availability(
+        pd.DataFrame({"date": dates, "value": np.r_[np.full(95, 10.0), -32.4]}),
+        "DRTSCILM",
+    )
+    net = {
+        "title": "Net Percentage of Domestic Banks Tightening Standards for C&I Loans",
+        "frequency": "Quarterly",
+        "units": "Percent",
+        "observation_start": "2000-01-01",
+    }
+    plain = dict(net, title="Some Rate")
+    assert (
+        "value_domain"
+        not in v.check_series(clean, net, series_id="DRTSCILM", today="2024-02-01")[
+            "fail"
+        ]
+    )
+    assert (
+        "value_domain"
+        in v.check_series(clean, plain, series_id="DRTSCILM", today="2024-02-01")[
+            "fail"
+        ]
+    )
+    below = clean.assign(value=clean["value"].where(clean.index < 95, -100.5))
+    assert (
+        "value_domain"
+        in v.check_series(below, net, series_id="DRTSCILM", today="2024-02-01")["fail"]
+    )
+
+
 def test_check_series_fault_injection():
     obs = monthly()
     clean = fs.with_availability(obs, "CPIAUCSL")

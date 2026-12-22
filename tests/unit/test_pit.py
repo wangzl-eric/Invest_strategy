@@ -61,13 +61,13 @@ class TestPublicationLag:
         assert get_publication_lag("CPIAUCSL") == PUBLICATION_LAG_DAYS["CPIAUCSL"]
 
     def test_g245_credit_cycle_series_registered(self):
-        """G245: the six FRED series of the credit exploration report carry their stated lags."""
+        """G245: the six FRED series of the credit exploration report carry their measured lags (ALFRED, the Fed's archive)."""
         for sid, lag in (
-            ("BAA", 35),
-            ("AAA", 35),
-            ("GS10", 35),
-            ("FEDFUNDS", 35),
-            ("DRTSCILM", 50),
+            ("BAA", 49),
+            ("AAA", 49),
+            ("GS10", 44),
+            ("FEDFUNDS", 44),
+            ("DRTSCILM", 55),
             ("USREC", 700),
         ):
             assert PUBLICATION_LAG_DAYS[sid] == lag, sid

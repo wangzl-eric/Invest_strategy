@@ -340,3 +340,116 @@ def widening_episodes(
             row["recession"] = bool(ex.max() > 0)
         rows.append(row)
     return pd.DataFrame(rows)
+
+
+def recession_lead_table(
+    spread: pd.Series, cycles: pd.DataFrame, window: int = 12
+) -> pd.DataFrame:
+    """Per recession, two readings of how early the spread turned, neither tied to a fixed look-back (G245):
+
+    * the low since the previous recession ended (its trough; the series' start for the first one) and how many months
+      before the peak it came;
+    * the start of the final widening: the first month of the last unbroken run, ending at the peak, in which the
+      spread stood above its level ``window`` months earlier (months before the peak; 0 when the spread was not above
+      it at the peak).
+    """
+    s = spread.dropna()
+    rows = []
+    prev_trough = None
+    for _, r in cycles.iterrows():
+        p = r["peak"]
+        row = {"peak": str(p), "trough": str(r["trough"])}
+        lo_from = prev_trough if prev_trough is not None else s.index.min()
+        pre = (
+            s[(s.index > lo_from) & (s.index <= p)]
+            if prev_trough is not None
+            else s[s.index <= p]
+        )
+        if len(pre) and p in s.index:
+            lo = pre.idxmin()
+            row.update(
+                low_since=str(lo_from if prev_trough is not None else s.index.min()),
+                low_month=str(lo),
+                low=float(pre.min()),
+                low_months_before_peak=(p - lo).n,
+                at_peak=float(s[p]),
+            )
+            up = (s - s.shift(window)).reindex(pre.index) > 0
+            k = 0
+            while k < len(up) and bool(up.iloc[len(up) - 1 - k]):
+                k += 1
+            row["final_widening_months_before_peak"] = max(k - 1, 0) if k else 0
+            row["final_widening_start"] = str(p - max(k - 1, 0)) if k else None
+        rows.append(row)
+        prev_trough = r["trough"]
+    return pd.DataFrame(rows)
+
+
+def nber_timing_table(
+    spread: pd.Series, cycles: pd.DataFrame, after: int = 24
+) -> pd.DataFrame:
+    """Per recession: the widest month from the peak to the trough, the month NBER announced the start, and
+    ``announced_minus_widest`` = announcement month minus widest month (> 0: the spread had peaked before the recession
+    became official). ``later_higher`` is the first month within ``after`` months of the trough (and before the next
+    peak) at which the spread went above that in-recession high, if any. Description only.
+    """
+    s = spread.dropna()
+    rows = []
+    peaks = list(cycles["peak"])
+    for i, r in cycles.reset_index(drop=True).iterrows():
+        p, t, ann = r["peak"], r["trough"], r["peak_announced"]
+        win = s[(s.index >= p) & (s.index <= t)]
+        row = {"peak": str(p), "trough": str(t)}
+        if not len(win):
+            rows.append(row)
+            continue
+        w = win.idxmax()
+        row.update(widest_month=str(w), widest=float(win.max()))
+        if pd.notna(ann):
+            am = pd.Period(ann, "M")
+            row.update(
+                peak_announced=str(pd.Timestamp(ann).date()),
+                announced_minus_widest=(am - w).n,
+            )
+            if am in s.index:
+                row["at_announcement"] = float(s[am])
+        nxt = peaks[i + 1] if i + 1 < len(peaks) else None
+        later = s[(s.index > t) & (s.index <= t + after)]
+        if nxt is not None:
+            later = later[later.index < nxt]
+        above = later[later > win.max()]
+        row["later_higher"] = str(above.index[0]) if len(above) else None
+        row["later_high"] = float(later.max()) if len(above) else None
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def widening_by_quantile(
+    spread: pd.Series,
+    cycles: pd.DataFrame,
+    q: float = 0.90,
+    window: int = 12,
+    before: int = 12,
+) -> tuple[float, pd.DataFrame]:
+    """Widening episodes on each series' own scale: a month counts when the spread's rise from its low of the previous
+    ``window`` months is in the top ``1 - q`` of such rises over the sample. Each episode is classed ``in recession``
+    (touches a recession month), ``before recession`` (a peak within ``before`` months after its last month) or
+    ``none``. Returns the threshold and the episodes. The cut is a convention chosen after the episodes were known.
+    """
+    s = spread.dropna()
+    rise = s - s.rolling(window + 1, min_periods=window + 1).min()
+    thr = float(rise.dropna().quantile(q))
+    rec = recession_months(cycles, s.index)
+    ep = widening_episodes(s, thr, window, rec)
+    if ep.empty:
+        return thr, ep
+    cls = []
+    for _, e in ep.iterrows():
+        last = pd.Period(e["last"], "M")
+        if e.get("recession"):
+            cls.append("in recession")
+        elif any((pk - last).n in range(0, before + 1) for pk in cycles["peak"]):
+            cls.append("before recession")
+        else:
+            cls.append("none")
+    return thr, ep.assign(kind=cls)

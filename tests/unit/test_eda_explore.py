@@ -140,3 +140,77 @@ def test_widening_episodes_groups_and_flags():
     assert len(w) == 2
     assert bool(w.loc[0, "recession"]) and not bool(w.loc[1, "recession"])
     assert w.loc[0, "rise"] == pytest.approx(2.0)
+
+
+def _toy_cycles():
+    return pd.DataFrame(
+        {
+            "peak": pd.PeriodIndex(["2001-01", "2005-01"], freq="M"),
+            "trough": pd.PeriodIndex(["2001-06", "2005-04"], freq="M"),
+            "peak_announced": pd.to_datetime(["2001-05-15", "2005-02-10"]),
+            "trough_announced": pd.to_datetime(["2002-06-01", "2006-01-01"]),
+        }
+    )
+
+
+def test_recession_lead_table_low_since_previous_trough_and_final_widening():
+    idx = pd.period_range("1999-01", "2006-12", freq="M")
+    s = pd.Series(2.0, index=idx)
+    s["2000-02"] = 1.0  # low before the first peak: 11 months before 2001-01
+    s["2002-01":"2004-12"] = 1.5
+    s["2003-05"] = 0.9  # low since the 2001-06 trough: 20 months before 2005-01
+    s["2004-07":"2005-01"] = [
+        1.6,
+        1.7,
+        1.8,
+        1.9,
+        2.0,
+        2.1,
+        2.2,
+    ]  # above its level 12 months earlier from 2004-07
+    t = ex.recession_lead_table(s, _toy_cycles())
+    assert (
+        t.loc[0, "low_month"] == "2000-02" and t.loc[0, "low_months_before_peak"] == 11
+    )
+    assert (
+        t.loc[1, "low_month"] == "2003-05" and t.loc[1, "low_months_before_peak"] == 20
+    )
+    assert t.loc[1, "final_widening_start"] == "2004-07"
+    assert t.loc[1, "final_widening_months_before_peak"] == 6
+
+
+def test_nber_timing_table_sign_and_later_higher_peak():
+    idx = pd.period_range("2000-01", "2006-12", freq="M")
+    s = pd.Series(1.0, index=idx)
+    s["2001-03"] = 3.0  # widest inside 2001-01..2001-06; announced 2001-05: +2
+    s["2001-12"] = 3.5  # higher after the trough
+    s["2005-03"] = 2.0  # widest inside 2005-01..2005-04; announced 2005-02: -1
+    t = ex.nber_timing_table(s, _toy_cycles())
+    assert (
+        t.loc[0, "widest_month"] == "2001-03"
+        and t.loc[0, "announced_minus_widest"] == 2
+    )
+    assert t.loc[0, "later_higher"] == "2001-12"
+    assert t.loc[1, "announced_minus_widest"] == -1 and pd.isna(
+        t.loc[1, "later_higher"]
+    )
+
+
+def test_widening_by_quantile_classes_episodes():
+    idx = pd.period_range("2000-01", "2006-12", freq="M")
+    s = pd.Series(1.0, index=idx)
+    s["2000-10":"2001-03"] = [
+        1.2,
+        1.5,
+        1.8,
+        2.0,
+        2.2,
+        2.4,
+    ]  # runs into the 2001-01 peak: in recession
+    s["2001-04":"2006-12"] = 1.0
+    s["2003-03":"2003-06"] = [1.5, 2.0, 2.4, 2.4]  # no recession within 12 months
+    thr, ep = ex.widening_by_quantile(s, _toy_cycles(), q=0.95)
+    assert thr > 0
+    kinds = dict(zip(ep["first"].str[:4], ep["kind"]))
+    assert kinds["2001"] == "in recession"
+    assert kinds["2003"] == "none"

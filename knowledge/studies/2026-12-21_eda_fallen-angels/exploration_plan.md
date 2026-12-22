@@ -24,8 +24,9 @@ and no trial. Data are read to 2025-09-30.
 - In the lake and signed off: ANGL, FALN, HYBB, HYG, LQD, IEF, SPY, SHYG (yfinance, signed off 2026-12-22; ANGL
   monthly-only before 2015 and FALN before 2018, the sign-off's limit), and from FRED BAA10Y, VIXCLS, DTB3, DFF,
   CPIAUCSL, INDPRO, PAYEMS, UNRATE, DGS10 (1993+ only), T10Y2Y (1993+ only), BAMLH0A0HYM2.
-- To ingest through `ingest_fred` with PIT lags, verifier and ledger rows (lead's sign-off, free WARN series): USREC,
-  BAA, AAA, GS10, FEDFUNDS, DRTSCILM.
+- To ingest through `ingest_fred` with PIT lags, verifier and ledger rows: USREC, BAA, AAA, GS10, FEDFUNDS, DRTSCILM.
+  Sign-off is the owner's (corrected 2026-12-22: the brief first said the lead signs free WARN series; the lead withdrew
+  that). The page does not go out before the owner signs off.
 - JNK is not in the lake. Its first ingest would need the owner's sign-off, so only its fund facts appear, from the
   issuer's documents.
 

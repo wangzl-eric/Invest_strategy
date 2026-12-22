@@ -40,7 +40,7 @@ inputs:
     read_from: 1919-01-01
     frequency: monthly
     check: verified
-    note: "ingested 2026-12-22 with PIT lags; verified (6 of 6 files, no fail on these four); lead's WARN sign-off pending at commit; read on reference months for description"
+    note: "ingested 2026-12-22 with PIT lags; verified (6 of 6 files, no fail on these four); owner's sign-off pending (verify 2026-12-22 run 2 PASS after measured lags and the verifier fix; run 1 FAIL kept in the ledger); read on reference months for description"
   - name: "Exploration report (G245): Treasury-based series outside RES-001"
     dataset: fred/macro/global/native
     series: [GS10, BAA10Y, T10Y2Y, DGS10]

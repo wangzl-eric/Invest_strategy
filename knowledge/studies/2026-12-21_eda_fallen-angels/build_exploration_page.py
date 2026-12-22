@@ -1316,7 +1316,7 @@ def main():
 <h2 id="s9">9. 来源和做法</h2>
 <table><thead><tr><th>什么</th><th>从哪来</th><th>什么时候算的</th></tr></thead><tbody>
 <tr><td>ETF 日收益（ANGL、FALN、HYG、LQD、IEF、SPY）</td><td>数据湖 yfinance，所有者 2026-12-22 签收（WARN）</td><td>2026-12-22，<code>exploration.py</code></td></tr>
-<tr><td>Baa、Aaa、10 年国债、联邦基金利率、NBER 衰退月份</td><td>FRED，2026-12-22 新入湖（G245），核验通过</td><td>2026-12-22</td></tr>
+<tr><td>Baa、Aaa、10 年国债、联邦基金利率、NBER 衰退月份</td><td>FRED，2026-12-22 新入湖（G245），第二次核验通过（滞后按 ALFRED 和美联储发布日实测）；等所有者签收</td><td>2026-12-22</td></tr>
 <tr><td>BAA10Y、CPI、失业率、工业生产、就业、VIX、10 年减 2 年</td><td>FRED，数据湖已签收的版本</td><td>2026-12-22</td></tr>
 <tr><td>NBER 转折点和宣布日期</td><td>{a(NBER_DATES, 'NBER 周期表')}（2023-03-14 更新）、{a(NBER_ANN, 'NBER 公告列表')}；存在 <code>knowledge/shared/eda/nber_cycles.yaml</code></td><td>2026-12-22 抄录</td></tr>
 <tr><td>产品事实</td><td>各发行人网站、ICE 和彭博的指数规则、SEC 上的招募说明书（链接见第 1 节）</td><td>2026-12-22 读取</td></tr>
