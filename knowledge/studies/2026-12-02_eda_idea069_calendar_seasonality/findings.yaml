@@ -1,0 +1,35 @@
+study: 2026-12-02_eda_idea069_calendar_seasonality
+card: IDEA-069
+findings:
+  - zh: "77 只股票 ETF 里，往年这个时候比自己平时好的基金，下个月并没有更好：2005–2021 年的排序相关是 −0.015，分三段看都不为正；只看 26 只国家基金是 −0.035。"
+    where: "§7 Predictive looks"
+    product: [equity]
+    driver: [calendar]
+    who_pays: "按往年同月挑基金的人：这段历史里没有回报"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "每只基金只有 5–20 个往年时，按月份算出来的强弱主要是噪声：单月收益的标准差约 6.8%，15 年平均后误差仍约 1.8 个百分点，比基金之间的差距（约 1.5 个百分点）还大。"
+    where: "§9 Why, in the data"
+    product: [equity]
+    driver: [calendar]
+    who_pays: "相信某只基金“天生哪个月好”的人"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "股票 ETF 的波动和成交有季节：8 月、12 月波动比当年平均低约一成，7、8 月成交金额少一成二到一成四；美国、国家、主题三类基金形状一样，所以它分不出该买哪只。"
+    where: "§3 Standard panels"
+    product: [equity]
+    driver: [calendar]
+    who_pays: "看不出有谁在付钱：只是交投淡旺季"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "国家和地区 ETF 多在 6 月和 12 月派息（平均约占价格的 0.9% 和 1.5%），美国基金按季度派；用不含派息的价格，会把除息当成这两个月的下跌。"
+    where: "§3 Standard panels"
+    product: [equity]
+    driver: [calendar]
+    who_pays: "用不含派息的价格做信号或算收益的人"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning

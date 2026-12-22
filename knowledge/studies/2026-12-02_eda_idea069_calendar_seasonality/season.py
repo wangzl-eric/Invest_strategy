@@ -39,15 +39,19 @@ def month_ends(index: pd.DatetimeIndex) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(s.groupby(index.to_period("M")).max().values)
 
 
-def score(tr: pd.DataFrame) -> pd.DataFrame:
+def score(tr: pd.DataFrame, max_years: int = KMAX) -> pd.DataFrame:
     """IDEA-056's score on a total-return index (date × name)."""
     bundle = SignalBundle(
         research_clock=tr.index[-1], data={"etf_bars": {"tr_index": tr}}
     )
-    return same_window_seasonality(bundle, {"targets": list(tr.columns)})
+    return same_window_seasonality(
+        bundle, {"targets": list(tr.columns), "max_years": max_years}
+    )
 
 
-def placebo(tr: pd.DataFrame, offset: int) -> pd.DataFrame:
+def placebo(
+    tr: pd.DataFrame, offset: int, kmax: int = KMAX, kfirst: int = 1
+) -> pd.DataFrame:
     """The score with each earlier window moved ``offset`` sessions (positive: later than the same date).
 
     The drift taken off is the score's own. ``offset=0`` is the score itself (checked in code_test.py).
@@ -56,7 +60,7 @@ def placebo(tr: pd.DataFrame, offset: int) -> pd.DataFrame:
     zero = pd.DataFrame(0.0, index=logp.index, columns=logp.columns)
     total, n = zero.copy(), zero.copy()
     count, span_start = zero.copy(), zero * np.nan
-    for k in range(1, KMAX + 1):
+    for k in range(kfirst, kmax + 1):
         same = logp.shift(k * YEAR - WIN) - logp.shift(k * YEAR)
         ok = same.notna()
         count = count + ok

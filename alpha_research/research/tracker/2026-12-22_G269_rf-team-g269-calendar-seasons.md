@@ -1,0 +1,5 @@
+### 2026-12-22 — G269: IDEA-069 calendar seasons: exploration run to the end, recommend close (researcher session bond-state)
+- IDEA-069 (calendar seasons over the 77 equity ETFs) run to the end on the research lead's word. The plan of 2026-12-02 was amended before any data run (pass-chance lines no longer apply; rows 2 and 3 corrected, shown on made-up prices used only to test the code; the as-written numbers stay beside them).
+- Two looks on the training period, to 2021-12-31: rank IC −0.015 (t −1.11) over 77 funds, −0.035 (t −1.89) over the 26 country and region funds (ledger rows 103, 104). Funds differ by month of the year no more than by chance. Researcher recommendation: close; lead decision pending. No curve: no strategy was formed.
+- Files: `knowledge/studies/2026-12-02_eda_idea069_calendar_seasonality/` (plan amendment, checks, looks, eda.md, page, notebook, findings), `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`, `knowledge/studies/INDEX.md`.
+- Status: COMPLETE (the lead's decision is open)
