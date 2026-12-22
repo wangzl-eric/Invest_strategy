@@ -197,6 +197,39 @@ def main() -> None:
             f"{k} after false lows: recount {fired}, page {row['false']['fired']}",
         )
 
+    # the clue read on the day (table 8), and the purchase announcements (table 4)
+    sectors = "XLB XLE XLF XLI XLK XLP XLU XLV XLY".split()
+    count = pd.Series(0, index=price.index)
+    for s in sectors:
+        x = series(f"yfinance/bars/etf_us/1d/symbol={s}/*.parquet", "tr_index")
+        x = x.reindex(price.index)
+        count += (x == x.rolling(63).min()).astype(int)
+    legs = []
+    for g in J["falls"]:
+        lows = [pd.Timestamp(x["date"]) for x in g["false_lows"]]
+        for a, b in zip(lows, lows[1:] + [pd.Timestamp(g["low"])]):
+            floor, seen = price[a], []
+            for day, v in price[a:b].iloc[1:].items():
+                if v < floor:
+                    floor = v
+                    if count[day] < count[a]:
+                        seen.append(str(day.date()))
+            legs.append(seen)
+    kept = [[x["date"] for x in g["seen"]] for g in J["clue"]["legs"]]
+    expect(legs == kept, f"days with the clue: recount {legs}, page {kept}")
+    for x in J["purchases"]:
+        i = price.index.searchsorted(pd.Timestamp(x["announced"]))
+        g = next(g for g in J["falls"] if g["low"] == x["low"])
+        away = i - price.index.get_loc(pd.Timestamp(x["low"]))
+        later = price[i + 1 :][: pd.Timestamp(g["end"])].min()
+        expect(away == x["from_low"], f"sessions of {x['announced']}")
+        if away < -1:
+            so_far = price[pd.Timestamp(g["high"]) : price.index[i]].min()
+            expect(
+                (later < so_far) == x["lower_followed"],
+                f"lower low after {x['announced']}",
+            )
+
     print(f"{len(t.found)} tagged numbers, {len(mine)} falls, {sum(len(g['false_lows']) for g in J['falls'])} false lows,"
           f" {len(wide)} widenings")  # fmt: skip
     if bad:

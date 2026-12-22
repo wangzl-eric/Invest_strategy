@@ -196,6 +196,59 @@ nb.table(
 )
 
 # %% [markdown]
+# “真底上创新低的行业更少”这条线索，换几种量法再数一遍。每一格是变小的次数 / 能比的次数。
+
+# %%
+c = R["clue"]
+nb.table(
+    pd.DataFrame(
+        {
+            "真底比上一个低点小": [f"{w['true'][0]}/{w['true'][1]}" for w in c["ways"]],
+            "假底比上一个假底小": [f"{w['false'][0]}/{w['false'][1]}" for w in c["ways"]],
+        },
+        index=[w["name"] for w in c["ways"]],
+    )
+)
+
+# %% [markdown]
+# 再放回当天：从一个反弹过的低点往后，指数每次收盘再创新低时，近三个月最低的行业是不是比那个低点当天少。列出看得到它的每一天、离最终低点还有几个交易日、还要再跌多少。
+
+# %%
+nb.table(
+    pd.DataFrame(
+        [
+            {
+                "日期": x["date"],
+                "上一个低点": g["from"],
+                "这一段的低点后来是": "真底" if g["final"] else "假底",
+                "离最终低点交易日": x["to_final"],
+                "还要再跌%": x["still_to_fall"],
+            }
+            for g in c["legs"]
+            for x in g["seen"]
+        ]
+    ).set_index("日期")
+)
+
+# %% [markdown]
+# 联储宣布新买债计划的日子。负数是在最终低点之前。
+
+# %%
+nb.table(
+    pd.DataFrame(
+        [
+            {
+                "宣布日": x["announced"],
+                "买什么": x["words"],
+                "离最终低点交易日": x["from_low"],
+                "之后又创新低": "是" if x["lower_followed"] else "否",
+            }
+            for x in R["purchases"]
+        ]
+    ).set_index("宣布日")
+)
+
+# %% [markdown]
 # ## 6. 信用利差走阔
 
 # %%

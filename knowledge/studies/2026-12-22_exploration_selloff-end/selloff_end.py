@@ -60,6 +60,15 @@ FACILITIES = [
     ("2020-03-15", "央行联合加量美元互换", _PR + "20200315c.htm"),
     ("2023-03-12", "银行定期融资计划 BTFP", _PR + "20230312a.htm"),
 ]  # fmt: skip
+#: the Fed's announcements of new asset purchases; FACILITIES holds only the first measure of a fall, these are larger
+PURCHASES = [
+    ("2008-11-25", "最多 6000 亿美元机构债和房贷债", _PR + "20081125b.htm"),
+    ("2009-03-18", "再买最多 8500 亿美元机构债和房贷债、3000 亿美元长期国债", _PR + "20090318a.htm"),
+    ("2010-11-03", "再买 6000 亿美元长期国债", _PR + "20101103a.htm"),
+    ("2011-09-21", "买 4000 亿美元长期国债，卖掉同样多的短期国债", _PR + "20110921a.htm"),
+    ("2020-03-15", "至少 5000 亿美元国债和 2000 亿美元房贷债，利率降到零", _PR + "20200315a.htm"),
+    ("2020-03-23", "国债和房贷债按需要的数量买，并设立两个买公司债的工具", _PR + "20200323b.htm"),
+]  # fmt: skip
 
 #: one sentence on what set each fall off, keyed by the month of the price high
 TRIGGERS = {
@@ -145,9 +154,9 @@ def load() -> dict:
     days = spy.index
     close = spy["tr_index"].astype(float)
     dollar = spy["close"] * spy["volume"]
-    lows = {}
+    lows, funds = {}, {}
     for s in SECTORS:
-        x = _bars(s)["tr_index"].astype(float).reindex(days)
+        x = funds[s] = _bars(s)["tr_index"].astype(float).reindex(days)
         lows[s] = (x <= x.rolling(63, min_periods=63).min()).where(
             x.rolling(63, min_periods=63).min().notna()
         )
@@ -163,6 +172,7 @@ def load() -> dict:
         "volume": dollar.rolling(5, min_periods=5).mean()
         / dollar.rolling(252, min_periods=252).median(),
         "n_low": n_low,
+        "funds": pd.DataFrame(funds),
         # a day's spread is published the next day
         "spread": baa.reindex(days.union(baa.index)).ffill().reindex(days).shift(1),
         "spread_dated": baa,
@@ -412,6 +422,7 @@ def cause(d: dict, cycles: pd.DataFrame, fall: dict) -> dict:
         "tightening": tight,
         "name": name,
         "dff_into": float(at_high - before),
+        "dff_over": float(dff.asof(fall["low"]) - at_high),
     }
 
 
@@ -454,12 +465,113 @@ def reading(d: dict, fall: dict, fired: dict, day) -> dict:
     }
 
 
+# ------------------------------------------------------------- how far the one clue goes, and the large purchases
+def clue(d: dict) -> dict:
+    """The sector count at a new low against the low before it: measured in other ways, then read day by day.
+
+    Added by the research lead on 2026-12-22 after the count itself was known. It asks how much the count depends on the
+    63-session window and what a reader would have seen at the time. No return after a day enters.
+    """
+    close, funds = d["close"], d["funds"]
+    days = close.index
+
+    def at_low(w: int, near: float = 0.0) -> pd.Series:
+        m = funds.rolling(w, min_periods=w).min()
+        return (funds <= m * (1 + near)).sum(axis=1).where(m.notna().all(axis=1))
+
+    count = at_low(63)
+    under_high = 1 - funds / funds.rolling(63, min_periods=63).max()
+    ways = [
+        ("近一个月（21 天）最低的只数", at_low(21)),
+        ("近两个月（42 天）最低的只数", at_low(42)),
+        ("近三个月（63 天）最低的只数：本页用的", count),
+        ("近半年（126 天）最低的只数", at_low(126)),
+        ("近一年（252 天）最低的只数", at_low(252)),
+        ("近三个月最低，取最近五天里最多的一天", count.rolling(5).max()),
+        ("离近三个月最低不到 2% 的只数", at_low(63, 0.02)),
+        ("九只基金离各自三个月高点平均多深", under_high.mean(axis=1, skipna=False)),
+    ]
+    legs = []
+    for f in falls(close):
+        lows = false_ends(close, f)
+        legs += [
+            {"from": a, "to": b, "final": b == f["low"], "low": f["low"]}
+            for a, b in zip(lows, lows[1:] + [f["low"]])
+        ]
+    out = {"ways": [], "legs": []}
+    for words, x in ways:
+        got = {True: [0, 0], False: [0, 0]}
+        for g in legs:
+            if pd.notna(x[g["from"]]) and pd.notna(x[g["to"]]):
+                got[g["final"]][0] += bool(x[g["to"]] < x[g["from"]])
+                got[g["final"]][1] += 1
+        out["ways"].append({"name": words, "true": got[True], "false": got[False]})
+    for g in legs:
+        seg = close[g["from"] : g["to"]]
+        new_low = seg.index[1:][
+            seg.iloc[1:].to_numpy() < seg.cummin().shift(1).iloc[1:].to_numpy()
+        ]
+        seen = [x for x in new_low if count[x] < count[g["from"]]]
+        out["legs"].append(
+            {
+                **g,
+                "new_lows": len(new_low),
+                "seen": [
+                    {
+                        "date": x,
+                        "to_final": int(days.get_loc(g["low"]) - days.get_loc(x)),
+                        "still_to_fall": float((1 - close[g["low"]] / close[x]) * 100),
+                    }
+                    for x in seen
+                ],
+            }
+        )
+    out["seen"] = {
+        k: [
+            sum(bool(g["seen"]) for g in out["legs"] if g["final"] == final),
+            sum(g["final"] == final for g in out["legs"]),
+        ]
+        for k, final in (("true", True), ("false", False))
+    }
+    return out
+
+
+def purchases(close: pd.Series) -> list:
+    """Each purchase announcement inside a fall: sessions from its final low, and whether a lower low followed."""
+    out = []
+    for f in falls(close):
+        end = f["end"] or close.index[-1]
+        inside = [
+            p for p in PURCHASES if f["high"] < pd.Timestamp(p[0]) <= end
+        ]  # the high's own day excluded, as for the other events
+        for day, words, url in inside:
+            at = close.index[close.index.searchsorted(pd.Timestamp(day))]
+            lows = [x for x in false_ends(close, f) + [f["low"]] if x <= at]
+            out.append(
+                {
+                    **score(close, f, [at])[0],
+                    "announced": day,
+                    "words": words,
+                    "url": url,
+                    "low": f["low"],
+                    "after_low": lows[-1] if lows else None,
+                    "sessions_after": (
+                        int(close.index.get_loc(at) - close.index.get_loc(lows[-1]))
+                        if lows
+                        else None
+                    ),
+                }
+            )
+    return out
+
+
 def results() -> dict:
     from knowledge.shared.eda.explore import nber_cycles
 
     d = load()
     close, days, cycles = d["close"], d["close"].index, nber_cycles()
     out = {"falls": [], "widenings": [], "available": first_available(d)}
+    out["clue"], out["purchases"] = clue(d), purchases(close)
     for f in falls(close):
         fired = firings(d, f["high"], f["end"])
         key = f["high"].strftime("%Y-%m")

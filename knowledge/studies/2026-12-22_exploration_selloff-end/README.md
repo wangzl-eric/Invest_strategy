@@ -14,9 +14,13 @@ computer; `eda.ipynb` holds the same calculations without the VIX lines.
 - **One clean difference, on four falls only:** at the true low fewer sector funds stood at a 63-session low than at
   the low before it (4 of 4), while from one false low to the next the number never fell (0 of 7). Dollar volume was
   also lower every time (4 of 4), but lower in 4 of 7 false-to-false steps too. Found knowing which low was the last:
-  a lead, not a rule.
+  a lead, not a rule. Added by the research lead after that count was known: it also holds with windows of one, two and
+  six months and with the average depth, less cleanly with one year (2 of 4) or when funds within 2% of the low count
+  (3 of 4). Read on the day, it showed before all four true lows (at most 11 sessions early), but also in 3 of the 7
+  false stretches; on 2008-07-07 the index still had 45% to fall.
 - **Use:** none of these is a switch to buy back. No first rate cut and no first emergency measure fell within ten
-  sessions after a final low.
+  sessions after a final low. The larger bond-buying announcements did come near a low (five of six within ten sessions
+  of one; 2020-03-23 was the low itself), but the index made a new low after three of the six.
 
 ## Counts
 

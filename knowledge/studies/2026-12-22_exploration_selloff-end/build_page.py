@@ -132,8 +132,10 @@ def head_box() -> str:
         f"比上一个低点少的有 {N(Q + 'sector/true/0')} 次（共 {N(Q + 'sector/true/1')} 次）；假底接假底的 "
         f"{N(Q + 'sector/false/1')} 回里，变少的有 {N(Q + 'sector/false/0')} 回。成交额也每次都更低，但假底接假底时它也常常更低。"
         "样本只有 "
-        f"{N('summary/counts/falls_with_false')} 次下跌，而且是知道哪个是真底以后才比出来的：只能当线索。</li>"
-        "<li><b>用处：</b>这些标志都不能当“可以抄底”的开关；降息和应急措施更不行（没有一次是在真底之后十天内才第一次出现的）。"
+        f"{N('summary/counts/falls_with_false')} 次下跌，而且是知道哪个是真底以后才比出来的。放回当天看，"
+        f"{N('clue/seen/false/1')} 段假底里有 {N('clue/seen/false/0')} 段也出现过它，最早的一次之后指数还跌了四成多（表 8）：只能当线索。</li>"
+        "<li><b>用处：</b>这些标志都不能当“可以抄底”的开关；第一次降息和第一个应急措施更不行（没有一次落在真底之后十天内）；"
+        "后来更大的买债公告离低点近，但六次里有三次之后指数又创了新低（表 4）。"
         "下一次大跌时可以拿这页对照：哪些响了，它以前响错过多少回。末尾有两条能拿到别处检验的假设。</li>"
         "</ol><p class='note'>只做描述：不统计任何标志之后的收益，不记账，没有新试验，任何记录的结论不变。</p></div>"
     )
@@ -141,6 +143,8 @@ def head_box() -> str:
 
 def section_falls() -> str:
     rows = []
+    p18 = f"falls/{next(i for i, f in enumerate(FALLS) if f['high'].startswith('2018-09'))}/cause/"
+    need(0.45 < value(p18 + "dff_over") < 0.5, "2018-09 just misses the line")
     for i, f in enumerate(FALLS):
         p = f"falls/{i}/"
         words, url = f["trigger"]
@@ -181,7 +185,9 @@ def section_falls() -> str:
         "一行一次下跌，按高点日期排。IEF、TLT 是中期和长期美债基金，美元是贸易加权指数，都是从高点到低点的涨跌幅。"
         "起因按固定规则分：高点到低点之间有 NBER 认定的衰退月算“衰退”；联邦基金利率在高点比半年前高半个百分点以上、"
         "或低点比高点高半个百分点以上算“紧缩”；两个都不是算“冲击”。"
-        "导火索是一句事后的说法，类别按规则算，两者可以不一样（1999 年联储在加息，但幅度不到这条线）。"
+        "导火索是一句事后的说法，类别按规则算，两者可以不一样：1999 年联储在加息，但幅度不到这条线；"
+        f"2018 年 9 月那次只差一点（高点前半年 {N(p18 + 'dff_into', '+.2f')}，高点到低点 {N(p18 + 'dff_over', '+.2f')} 个百分点），"
+        "算成紧缩，后面的结论也不变。"
         "“—”是那时还没有这个数据。",
         f"{N('summary/counts/shock')} 次是纯冲击，{N('summary/counts/recession')} 次带衰退，{N('summary/counts/tightening')} 次带紧缩"
         "（一次可以两样都占）。有假底的全是跌得久的那几次。",
@@ -231,8 +237,8 @@ def section_panels(d: dict) -> str:
                 col=1,
             )
     fig.update_layout(
-        margin=dict(l=8, r=10, t=90, b=30),
-        legend=dict(orientation="h", y=1.0, x=0, yanchor="bottom"),
+        margin=dict(l=8, r=10, t=130, b=30),
+        legend=dict(orientation="h", y=1 + 24 / (190 * n - 160), x=0, yanchor="bottom"),
     )
     fig.update_yaxes(ticksuffix="%")
     return "<h2>3　每次下跌一张小图</h2>" + chart(
@@ -332,7 +338,45 @@ def section_side(d: dict) -> str:
         "响错是见底前响的总回数；十天内是低点后十个交易日里新响过的下跌数。事先定的是三分之一，另两个只摆在旁边看，不挑。",
         "门槛调高，响错少一些，但低点后及时响的次数几乎不变：问题不在门槛。",
     )
-    return "<h2>4　标志并排看</h2>" + dots + scores + fr
+    buys = J["purchases"]
+    near = sum(
+        abs(x["from_low"]) <= 10
+        or (x["sessions_after"] is not None and x["sessions_after"] <= 10)
+        for x in buys
+    )
+    lower = sum(x["lower_followed"] for x in buys)
+    need((len(buys), near, lower) == (6, 5, 3), "purchases near a low")
+    finals = {f["low"] for f in FALLS}
+    buy_rows = []
+    for i, x in enumerate(buys):
+        p = f"purchases/{i}/"
+        if x["after_low"] is None:
+            where = "之前还没有反弹过一成"
+        elif x["sessions_after"] == 0:
+            where = "就是真底当天"
+        else:
+            kind = "真底" if x["after_low"] in finals else "假底"
+            where = f"{N(p + 'after_low', 's')} 那个{kind}之后第 {N(p + 'sessions_after')} 个"
+        buy_rows.append(
+            [
+                N(p + "announced", "s"),
+                f"<a href='{x['url']}'>{x['words']}</a>",
+                where,
+                N(p + "from_low", "+d"),
+                "是" if x["lower_followed"] else "否",
+            ]
+        )
+    buy = table(
+        4,
+        "联储宣布大规模买债的日子",
+        ["宣布日", "买什么", "离前一个低点几个交易日", "离最终低点几个交易日", "之后又创新低"],
+        buy_rows,
+        "上面的“第一个应急措施”只认每次下跌里最早的那个，后来更大的不算进去，所以在这里单列：十四次下跌里联储每一次宣布新的买债计划。"
+        "负数是在最终低点之前。2020-03-15 是星期天，按下一个交易日算。",
+        "大规模买债的公告确实离低点近：六次里有五次离某个低点不超过十个交易日，2020-03-23 就是真底当天。"
+        "可是六次里有三次之后指数又创了新低，所以当天看，它也分不出真假。",
+    )
+    return "<h2>4　标志并排看</h2>" + dots + scores + fr + buy
 
 
 def section_false() -> str:
@@ -359,7 +403,7 @@ def section_false() -> str:
             ]
         )
     states = table(
-        4,
+        5,
         "十一个假底和十四个真底上，每个标志是什么状态",
         ["低点", "哪种"] + list(SIGN.values()),
         rows,
@@ -412,7 +456,7 @@ def section_false() -> str:
         for w, x in zip(f["false_lows"], f["false_lows"][1:])
     )
     lv = table(
-        5,
+        6,
         "有假底的四次下跌：每个低点当天的读数",
         ["低点", "哪种", "离高点 %"] + list(names.values()),
         levels,
@@ -422,7 +466,72 @@ def section_false() -> str:
         f"{N('summary/pairs/vix/false/1')} 回里只有 {N('summary/pairs/vix/false/0')} 回更低。信用利差和实际波动分不开两者。",
     )
     need(all_up, "sector count rises from every false low to the next")
-    return "<h2>5　假底：这页的重点</h2>" + states + lv
+    C = J["clue"]
+    full = [w["true"][0] == w["true"][1] and w["false"][0] == 0 for w in C["ways"]]
+    need(
+        full == [True, True, True, True, False, False, False, True],
+        "which ways of measuring keep the clue",
+    )
+    ways = table(
+        7,
+        "行业这条线索，换个量法还在不在",
+        ["低点那天量什么", "真底比上一个低点小", "假底比上一个假底小"],
+        [
+            [
+                w["name"],
+                f"{N(f'clue/ways/{i}/true/0')}/{N(f'clue/ways/{i}/true/1')}",
+                f"{N(f'clue/ways/{i}/false/0')}/{N(f'clue/ways/{i}/false/1')}",
+            ]
+            for i, w in enumerate(C["ways"])
+        ],
+        "研究主管看过表 6 以后加的。每一行换一种量法，把同样的低点重数一遍。线索成立时，左边应当满，右边应当是零。",
+        "窗口取一个月到半年，或者改看平均跌得多深，结果都一样，所以它不是挑窗口挑出来的。取一年、取最近五天里最多的一天，或者把“差一点就到最低”也算上，就没那么整齐了。",
+    )
+    leg_rows = []
+    for i, g in enumerate(C["legs"]):
+        p = f"clue/legs/{i}/"
+        leg_rows.append(
+            [
+                N(p + "from", "s"),
+                N(p + "to", "s"),
+                "<b>真底</b>" if g["final"] else "假底",
+                N(p + "new_lows"),
+                str(len(g["seen"])),
+                "；".join(
+                    f"<span class='nb'>{N(f'{p}seen/{j}/date', 's')}（{N(f'{p}seen/{j}/to_final')} 天，"
+                    f"{N(f'{p}seen/{j}/still_to_fall', '.0f')}%）</span>"
+                    for j in range(len(g["seen"]))
+                )
+                or "没有",
+            ]
+        )
+    flat = [
+        (g["final"], x["to_final"], x["still_to_fall"], f"clue/legs/{i}/seen/{j}/")
+        for i, g in enumerate(C["legs"])
+        for j, x in enumerate(g["seen"])
+    ]
+    first = max((x for x in flat if x[0]), key=lambda x: x[1])
+    worst = max((x for x in flat if not x[0]), key=lambda x: x[2])
+    need(worst[3].startswith("clue/legs/4/"), "the worst early reading is July 2008")
+    seen_days = table(
+        8,
+        "放回当天：什么时候能看到“指数更低，创新低的行业更少”",
+        [
+            "上一个低点",
+            "下一个低点",
+            "后来知道是",
+            "期间收盘创新低的天数",
+            "其中行业更少的",
+            "哪几天（离最终低点还有几个交易日，还要再跌多少）",
+        ],
+        leg_rows,
+        "也是后加的。从一个反弹过一成的低点往后，指数每次收盘再创新低，就数当天处于近三个月最低的行业是不是比那个低点当天少。" "这就是当时的人能看到的样子。",
+        f"{N('clue/seen/true/1')} 次真底以前都看得到它，最早在最终低点前 {N(first[3] + 'to_final')} 个交易日；"
+        f"可是 {N('clue/seen/false/1')} 段假底里有 {N('clue/seen/false/0')} 段也看得到，"
+        f"{N(worst[3] + 'date', 's')} 那天之后指数还要再跌 {N(worst[3] + 'still_to_fall', '.0f')}%。看到它，不等于见底。",
+        "left",
+    )
+    return "<h2>5　假底：这页的重点</h2>" + states + lv + ways + seen_days
 
 
 def section_cause() -> str:
@@ -435,7 +544,7 @@ def section_cause() -> str:
             row += [f"{N(p + 'within10')}/{N(p + 'n')}", N(p + "early_falls")]
         rows.append(row)
     return "<h2>6　按起因分开看</h2>" + table(
-        6,
+        9,
         "每类下跌里：低点后十天内响了几次，提前响过几次",
         ["标志"] + [f"{w}：{c}" for w in groups.values() for c in ("及时/有数据", "提前")],
         rows,
@@ -470,7 +579,7 @@ def section_widenings() -> str:
             )
         rows.append(row)
     return "<h2>7　五次信用利差走阔，同样的读法</h2>" + table(
-        7,
+        10,
         "利差见顶后第一次响在第几个交易日",
         ["起点", "利差顶", "起点 %", "顶 %"] + list(SIGN.values()),
         rows,
@@ -487,7 +596,7 @@ def section_trend() -> str:
         for k, t in J["trend"].items()
     ]
     a = table(
-        8,
+        11,
         "三本趋势账本在两段回吐期的累计收益（扣成本前，%）",
         ["账本", "2009-03-09 到 2009 年底", "2023 年初到 2025-04"],
         rows,
@@ -532,7 +641,7 @@ def section_trend() -> str:
                     ]
                 )
     b = table(
-        9,
+        12,
         "那两段前后，标志响在哪天",
         ["时段", "标志", "响的日期"],
         sig_rows,
@@ -560,7 +669,7 @@ def section_data() -> str:
         "<h2>10　数据和限制</h2><ul>"
         f"<li>SPY 含股息指数和成交额（1993-01-29 到 2025-09-30）；九只行业基金（标志从 {N('available/sector', 's')} 起）；"
         f"VIX（1993 起）；VIX3M 用 FRED 的 VXVCLS（{N('available/term', 's')} 起）；信用利差 BAA10Y，晚一天用；政策利率 DFF；"
-        "降息日期按联储公开市场页面的宣布日，应急措施按 federalreserve.gov 的公告；"
+        "降息日期按联储公开市场页面的宣布日，应急措施和买债计划按 federalreserve.gov 的公告；"
         f"内部人买入是 IDEA-112 的月末序列（按申报日，{N('available/insider', 's')} 起能比“一年最高”）。</li>"
         "<li>降息日期用的是联储公布的目标利率变动，不是从每日的实际利率里猜。</li>"
         "<li>没有用 1993 年以前的股票和利率数据（留给最后的检验）。Baa 减 Aaa 的利差和 1993 年以前要等几组数据签收，以后再做。"
@@ -578,7 +687,7 @@ h1{font-size:22px}h2{font-size:17px;margin-top:34px;border-bottom:1px solid #d0d
 .note,.how{color:#57606a;font-size:13px}.means{font-size:14px}.cap{font-weight:600;margin:18px 0 6px}
 .wide{overflow-x:auto}table{border-collapse:collapse;font-size:12.5px;width:100%}
 th,td{border:1px solid #d8dee4;padding:3px 7px;text-align:left;vertical-align:top;white-space:nowrap}
-th{background:#f6f8fa;white-space:normal;min-width:44px}table.small{font-size:11.5px}table.small td{text-align:center}
+th{background:#f6f8fa;white-space:normal;min-width:44px}table.left td:last-child{white-space:normal;min-width:300px}.nb{white-space:nowrap}table.small{font-size:11.5px}table.small td{text-align:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px}.grid>div{min-width:0}
 a{color:#0969da}
 """
