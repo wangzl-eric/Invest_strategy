@@ -1,0 +1,35 @@
+study: 2026-12-21_eda_insider-market-tilt
+card: IDEA-112
+findings:
+  - zh: '大盘跌过之后，买自家股票的内部人变多（和标普前 126 个交易日收益的相关 −0.68），不只是因为价格低（−0.53）。'
+    where: "§2 chain table, pressure and trace rows"
+    product: [equity]
+    driver: [flows]
+    who_pays: "无（描述性结果）"
+    when: after_stress
+    evidence: training_only
+    use: condition
+  - zh: '按内部人买入调整股票仓位，训练期每月多赚 0.129%（t 1.04，143 个月），全部来自 2020 年 2 到 6 月；去掉后是 −0.002%（t −0.02）。'
+    where: "§8 Lead decision; §9"
+    product: [equity]
+    driver: [flows, business_cycle]
+    who_pays: "无"
+    when: after_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "3 个月给出 95% 的倾斜收益总和（2020 年 4 月 +7.4%、2020 年 3 月 +5.3%、2015 年 10 月 +4.8%）；去掉后均值 +0.007%/月（t 0.08）。"
+    where: "§9 Why, in the data"
+    product: [equity]
+    driver: [flows]
+    who_pays: "无"
+    when: after_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: '内部人买入比平时多的 52 个月里合计赚 28.8%，比平时少的 91 个月亏 10.4%：赚的是大跌后普遍买入的那几个月。'
+    where: "§9 Why, in the data"
+    product: [equity]
+    driver: [flows]
+    who_pays: "无"
+    when: after_stress
+    evidence: training_only
+    use: condition

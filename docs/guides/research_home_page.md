@@ -311,6 +311,18 @@ side: the broad one (title and files point to research) and the strict one (the 
 an EDA, a screen spec or report, a pool manifest or an adversarial-review proposal; checks, charters, re-renders and lead
 boxes never count). The page prints both rules and lists what the strict share leaves out.
 
+### The findings library (G247, owner decision DX179)
+
+*2026-12-22.* `/findings` (link 「发现库」 in the top bar of the home page and of every card page) lists every finding of every
+concluded exploration: one sentence each, filters by product, driver, when, evidence and use, each linking to its card and to
+the study's exploration page (`..._数据探索.html`, else `eda.md` on GitHub). A card's own page has the block 「这张卡的发现」 with its findings.
+The findings are the `findings.yaml` files of the study folders, read from `origin/main` like every other file; the view is
+`alpha_research/research_pack/home/findings_view.py` and `page.py` only calls it for the link and the card's list. The
+file format and its check are `knowledge/shared/findings.py` (`python -m knowledge.shared.findings check|list`); the rule
+that a concluded exploration dated 2026-12-23 or later needs one is in `study_registry check`. The 41 explorations
+concluded by 2026-12-22 were filled in once, from their conclusions, chain tables and failure reviews, with numbers copied
+and nothing recomputed.
+
 ## Files to keep up
 
 | when | do |

@@ -1,0 +1,27 @@
+study: 2026-12-12_eda_skew-premium
+card: IDEA-058
+findings:
+  - zh: '同一类期货里，越容易暴跌的品种下个月收益略高（相关 +0.037，t 1.91；商品里 +0.041）；扣掉持有收益和动量后剩 +0.026（t 1.27）。'
+    where: '§8 Conclusion; returns row; P7 looks; t re-read under the right lag: alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md'
+    product: [commodity, multi_asset]
+    driver: [other]
+    who_pays: '承担暴跌风险的一方（投机者和小交易者持有容易暴跌的商品；“当彩票买”的解释不成立）'
+    when: always
+    evidence: training_only
+    use: condition
+  - zh: '“容易暴跌”的排名 84% 不能由持有收益、动量和波动解释，也不是固定的高低次序。'
+    where: "§8 Conclusion"
+    product: [commodity, multi_asset]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: condition
+  - zh: '这个排名换得快：一年之后只剩 0.20 的相关。'
+    where: "§8 Conclusion"
+    product: [commodity, multi_asset]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning

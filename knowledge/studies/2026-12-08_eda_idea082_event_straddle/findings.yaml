@@ -1,0 +1,35 @@
+study: 2026-12-08_eda_idea082_event_straddle
+card: IDEA-082
+findings:
+  - zh: "发布日当天到期的期权，隐含波动比普通到期日高 +5.8 个波动点（82% 的事件如此），发布后隐含波动回落。"
+    where: "§8 Conclusion; pressure row"
+    product: [volatility, equity]
+    driver: [flows, calendar]
+    who_pays: "在数据发布前为保护付溢价的对冲者"
+    when: before_stress
+    evidence: training_only
+    use: none
+  - zh: "卖出跨式在扣掉 ES 收益后，每次事件净得 +3.6 个基点（t 0.96），比普通日多 +6.6 个基点（t 1.45），每次事件的标准差 57 个基点。"
+    where: "§8 Conclusion; P7-1, P7-2"
+    product: [volatility, equity]
+    driver: [calendar, volatility]
+    who_pays: '在数据发布前为保护付溢价的对冲者'
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "收益全部在 2010–2016 年（净 +9.4 个基点，其实集中在 2010–2011）；2017–2021 年是 −0.6，2012–2021 年是 −0.8，2 倍成本下训练期只剩 +0.6。"
+    where: "§8 Conclusion"
+    product: [volatility, equity]
+    driver: [calendar]
+    who_pays: "无"
+    when: always
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "2021 年之后发布日的溢价翻了一倍多（+9.2 对 +4.3 个波动点）；指数的实际波动是否跟着变大还没读，只能在最终检验里看。"
+    where: "§8 Close memo"
+    product: [volatility, equity]
+    driver: [calendar, volatility]
+    who_pays: '无'
+    when: always
+    evidence: also_2022_2025
+    use: condition

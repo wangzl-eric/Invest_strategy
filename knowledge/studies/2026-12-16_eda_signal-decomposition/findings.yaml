@@ -1,0 +1,19 @@
+study: 2026-12-16_eda_signal-decomposition
+card: IDEA-096
+findings:
+  - zh: '底仓大约只有五到六个互相独立的收益来源：10 个信号里，5 个共同成分解释 80% 的波动，6 个解释 90%。'
+    where: "§8 Conclusion"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: condition
+  - zh: '6 种溢价加上趋势减仓，就能还原底仓每日波动的 90%（看过结果后算的）；事先登记的检验没通过，因为计划把波动择时误放进了两个组合。'
+    where: "§8 Conclusion"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning

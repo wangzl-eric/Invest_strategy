@@ -1,0 +1,27 @@
+study: 2026-12-07_eda_idea073_cot_hedging_pressure
+card: IDEA-073
+findings:
+  - zh: "10 个商品里有 7 个，套保者净空头；投机者与他们镜像相反，相关 −0.93。"
+    where: "§8 Conclusion; who row"
+    product: [commodity]
+    driver: [flows]
+    who_pays: "需要对冲的生产商与商家，向投机者让出溢价"
+    when: always
+    evidence: training_only
+    use: condition
+  - zh: '14 个市场的套保压力排名几乎不变（隔 1 个月的相关 0.99，隔 12 个月 0.85）：金属总被做空，国债总被做多；四个已知特征加上“是不是国债”就解释了 72%。'
+    where: "§8 Conclusion"
+    product: [commodity]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "套保压力相对各市场自己过去的变化，与持有收益排名的相关只有 0.12，适合作为期货持有收益卡 IDEA-067 的状态输入。"
+    where: "§8 Conclusion (G64)"
+    product: [commodity]
+    driver: [carry, flows]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: condition
