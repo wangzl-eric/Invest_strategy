@@ -125,9 +125,9 @@ test see anything: detection stays at 0.05 for the book and 0.13 for P7-1. The c
 
 ## 7. Predictive looks
 
-Predictive looks: 0
+Predictive looks: 1 (P7-1, run 2026-12-22, see the addendum below)
 
-None of the three declared looks was run. The decision was taken after `power_at_prior` was read
+As of 2026-12-07 none of the three declared looks was run. The decision was taken after `power_at_prior` was read
 (post hoc, 2026-12-07): at the prior effect P7-1 detects 0.13, the quarterly design 0.12, and even
 the high end of the prior range reaches only 0.35 and 0.17, below the theme's 0.20 line for the
 quarterly design and far below it at the prior for both. A look that cannot tell the prior from noise
@@ -147,6 +147,53 @@ label loses at most the overnight part of one session in five. (3) The measured 
 (2.19 bp) because early years carry wider modelled spreads. (4) IDEA-074's overlap was read as a
 market-wide flag (any bucket's window open), as the plan wrote it; it is open on 90% of sessions and
 says nothing; a bucket-by-bucket read belongs to the rates ETFs, outside this card's equity scope.
+
+*Addendum 2026-12-22 (G242, owner "按建议"; written after the paragraph above, which stands as it was).* **Its P7-1 line and its book numbers are corrected in the Correction below (a wrong calendar and a cost charged twice); the ledger row and the look count stand.** The pass-chance line that kept the looks unrun is abolished (DX165), so P7-1 was run once, on the training period, as `eda_plan.md` §4 wrote it (plan addendum of the same date, committed before any return was read): slope -8.32e-05, $t$ = -1.00 (Newey-West lag 1 rows), one-sided $p$ = 0.841, BH-adjusted 0.918, 5539 dates, 77 ETFs; signal-ledger row 97, a counted look (not a trial). P7-2 and P7-3 stay unrun, so the card has used one of its three looks. The same plan's cost-aware book (`power_at_prior` (b)) is drawn on the card's page as 探索里的示意组合，不是回测报告 (an illustration inside the exploration, not the card's backtest report): net of G70 measured cost it earns -108.6 bp a year against the same ETFs held at the same average exposure (NW $t$ -1.87; gross -28.3 bp, $t$ -0.49). The recorded verdict is not changed by this note; the lead decides.
+
+## 7a. Correction of 2026-12-22 (G242, found in the lead's review of PR #424)
+
+The December text above and the addendum stand as written; this section records two coding errors and what they change. It is dated, it overwrites nothing, and the saved December files (`eda_results.json`, `data/panels.json`, `eda_assets/`, `p7_looks.json`) are kept as the record of what was run. The re-run is in `correction_2026-12-22/` (`correction.json` with every old and new number, the new panels and figures), made by `scripts/g242_correct.py`.
+
+**Error 1, the calendar (this card's code, from December).** `expirations` in `checks.py` found the first Friday of a month with `Week(weekday=4)`, which skips a week when the month starts on a Friday; the "third Friday" was then the fourth (2000-09-22 instead of 2000-09-15). It hit 45 of 309 months to 2025-09, 38 of 264 in the training period. The code now takes the first Friday on or after day 1, and a unit test checks every month of 2000 to 2025 against `pd.date_range(freq="WOM-3FRI")`. **Error 2, the cost (the G242 illustration book).** A window was charged four one-way trades instead of two (the entry and exit were counted once from the row before and again from the row after); the cost is half of what the addendum said.
+
+**P7-1, the same declared look.** Ledger row 97 stays as recorded. The look was run again on the right calendar with `record=False`: not a second look, a coding correction of the same declared one, so the card's look count stays 1. P7-2 and P7-3 were not run, not even dry.
+
+| P7-1, training period | slope | $t$ (Newey-West, lag 1 row) | one-sided $p$ | note |
+|---|---|---|---|---|
+| recorded, ledger row 97 (wrong calendar) | -8.32e-05 | -1.00 | 0.841 | the counted look, kept |
+| same look, right calendar, not recorded | -4.08e-05 | -0.49 | 0.688 | coding correction; the sign is the same, the effect is half as large |
+
+**The illustration book (探索里的示意组合，不是回测报告), before and after both fixes.**
+
+| | addendum (both errors) | corrected |
+|---|---|---|
+| cost a year | 80.3 bp | 40.1 bp |
+| net gap to the same-exposure baseline a year | -108.6 bp ($t$ -1.87) | -57.5 bp ($t$ -0.98) |
+| gross gap a year | -28.3 bp ($t$ -0.49) | -17.4 bp ($t$ -0.3) |
+| years with a positive gap (of 23) | 7 | 10 |
+
+By half (a description after the fact, not a look): 2000 to 2010 -21.1 bp a year ($t$ -0.26), 2011 to 2021 -93.0 bp ($t$ -1.1). Still nothing to earn from holding the expiration week; the statement of the addendum (no gap that pays for the trades) holds, with smaller numbers.
+
+**Every descriptive row that uses the weeks, old against new.** Statuses do not change. The three `p7_*` rows read the recorded look, not the calendar: `p7_1_cycle_open_to_open` shows "refuted" (slope at or below 0) since the look was recorded on 2026-12-22, and stays refuted on the right calendar; it was "undecided" only because `eda_results.json` is from before the look. No trace row changed status, so nothing for the card's reading is reopened by the calendar.
+
+| row (link) | status old / new | key numbers, old → new |
+|---|---|---|
+| `expiry_day_volume` (who) | undecided / undecided | median ratio 1.016 → 1.028; monthly only 0.977 → 0.986; quarterly 1.088 → 1.120; share of ETFs above 1: 0.649 → 0.610 |
+| `expiry_week_volume` (pressure) | holds / holds | median ratio 1.060 → 1.052; share above 1: 0.766 → 0.779; 2022-2025: 1.065 → 1.088 |
+| `vix_falls_in_expiry_week` (trace) | undecided / undecided | mean change in W -0.0052 → -0.0096; in A 0.0023 → -0.0019; difference $t$ -0.66 → -0.67 |
+| `vol_damped_in_expiry_week` (trace) | undecided / undecided | pooled ratio 1.023 → 1.009; median ETF ratio 1.022 → 1.004; share of ETFs below 1: 0.286 → 0.442; 90% band [0.972, 1.077] → [0.959, 1.064] |
+| `p7_1`, `p7_2`, `p7_3` (returns) | see above | read the recorded look; no calendar number of their own |
+| `score_shape_and_costs` (returns) | refuted / refuted | share of +1 sessions 0.233 → 0.234; share of 0 sessions 0.529 → 0.527 |
+| `power_at_prior` (returns) | holds / holds | P7-1 detection at the prior 0.13 → 0.14, at 0.05 0.35 → 0.365; book detection at the prior (measured costs) 0.05 → 0.055; median net gap at the prior -11.2 → -8.7 bp |
+| `noise_to_gap` (failure) | holds / holds | no number changes |
+| `bear_share_of_weeks` (failure) | holds / holds | months in bear 25 → 26; share of W sessions in bear 0.100 → 0.101 |
+| `post_2021_share` (failure) | undecided / undecided | expiration-day ratio 2012-2021 1.009 → 1.034, 2022-2025 1.028 → 1.037; week ratio 2022-2025 1.065 → 1.088 |
+| `dealer_sign_unobserved` (failure) | undecided / undecided | expiration-day ratio, top dollar-volume tercile 1.061 → 1.095 |
+| `non_equity_classes` (failure) | undecided / undecided | expiration-day ratio: equity 1.016 → 1.028, rates 0.915 → 0.950, commodity 1.004 → 1.023, credit 0.973 → 0.978 |
+| `power_quarterly_post_hoc` (returns) | refuted / refuted | detection at the prior 0.12 → 0.095, at 0.05 0.17 → 0.185 |
+| panels P1, P4, P8 | — | A-week with 4 sessions 38 → 31 months; expiration on the 16th to 22nd → 14th to 21st; one moved-off-Friday date changes (2011-04-21 gone, 2022-04-14 in); the by-year volume ratios and the figures in `correction_2026-12-22/eda_assets/` change in the second decimal |
+
+Which sentences of the December text move: §3 "A always 5, W 4 in 38 weeks" becomes 31; §8 "the expiration week trades 6% more than the week after" becomes 5% (1.052), "VIX falls only 0.75% more over the expiration week" becomes 0.77% ($t$ -0.67). None changes a conclusion or a status; the recommendation in §8 is the lead's and is not touched here.
 
 ## 8. Conclusion
 
