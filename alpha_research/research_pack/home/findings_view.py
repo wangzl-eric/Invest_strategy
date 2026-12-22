@@ -93,14 +93,26 @@ def market_pages(v: "state.View", links: "page.Links") -> List[Dict[str, Any]]:
         m = MARKET.match(name)
         assert m
         x.update(day=m[1], name=m[2].replace("_", " "))
+        x["notebook"] = notebook_of(v, x["study"])
     return sorted(out.values(), key=lambda x: (x["day"], x["name"]), reverse=True)
+
+
+def notebook_of(v: "state.View", study: str) -> str:
+    """The exploration notebook a study keeps (G260), as a repo path; '' when it has none."""
+    path = f"knowledge/studies/{study}/eda.ipynb"
+    return path if study and path in v.repo.paths else ""
+
+
+def _by_hand(v: "state.View", links: "page.Links", path: str) -> str:
+    return f'<a href="{html.escape(links.lab(path))}">动手版</a>' if path else ""
 
 
 def market_line(v: "state.View", links: "page.Links") -> str:
     """One line over the strategy cards with a link to each market exploration ('' when there is none)."""
     items = [
         f'<a href="{html.escape(x["href"])}">{html.escape(x["name"])}</a>'
-        f'（{x["day"]}{"，只在这台电脑上" if x["local"] else ""}）'
+        f'（{x["day"]}{"，只在这台电脑上" if x["local"] else ""}'
+        f'{"，" + _by_hand(v, links, x["notebook"]) if x["notebook"] else ""}）'
         for x in market_pages(v, links)
     ]
     if not items:
@@ -179,6 +191,11 @@ def _item(f: Dict[str, Any], v: "state.View", links: "page.Links", card: bool) -
         if card
         else (
             '<span class="rh-fcard">市场探索</span> '
+            + (
+                _by_hand(v, links, notebook_of(v, f["study"])) + " "
+                if notebook_of(v, f["study"])
+                else ""
+            )
             if f["card"] == "market"
             else f'<a class="rh-fcard" href="{html.escape(links.topic(f["card"]))}">{html.escape(f["card"])}</a> '
         )

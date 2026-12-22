@@ -314,6 +314,8 @@ def validate(
             f"{where}: a literature folder needs reading_list.md (sources with their scores)"
         )
 
+    r.errors += [f"{where}: {e}" for e in _notebook_errors(study.folder, status)]
+
     report = d.get("report")
     if report and not re.match(r"^https?://", str(report)):
         if not (study.folder / str(report)).exists():
@@ -338,6 +340,32 @@ def validate(
                 f"{where}: {idea} links to this study in IDEAS.md; add it to `ideas`"
             )
     return r
+
+
+#: A market exploration dated on or after this day leaves a notebook too (G260).
+NOTEBOOK_FROM = "2026-12-23"
+
+
+def _notebook_errors(folder: Path, status) -> list:
+    """G260 (owner 2026-12-22): a market exploration (``exploration_plan.md``, no card) with results leaves
+    ``explore_cells.py`` and the ``eda.ipynb`` built from it, so that the reader can change a parameter and run again.
+    """
+    if (
+        folder.name[:10] < NOTEBOOK_FROM
+        or not (folder / "exploration_plan.md").exists()
+    ):
+        return []
+    if status != "complete" and not (folder / "findings.yaml").exists():
+        return []
+    lacking = [
+        n for n in ("explore_cells.py", "eda.ipynb") if not (folder / n).exists()
+    ]
+    if not lacking:
+        return []
+    return [
+        f"a market exploration dated {NOTEBOOK_FROM} or later needs {' and '.join(lacking)} "
+        "(knowledge/studies/TEMPLATE.md; python -m knowledge.shared.eda notebook <folder>)"
+    ]
 
 
 def _findings_errors(folder: Path) -> list:

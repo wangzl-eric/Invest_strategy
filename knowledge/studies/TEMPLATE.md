@@ -72,6 +72,13 @@ that leaves out a saved file or shows an older version of it (then: `eda noteboo
 `explore_cells.py` (G257) gets its own exploration first in that notebook: cells that compute, with parameters the reader
 can change. Example: `2026-12-16_eda_modular-book/`. Guide: `docs/guides/research_home_page.md`.
 
+**Market explorations (G260).** An exploration of a whole market with no card behind it (`exploration_plan.md`) also leaves
+a notebook: `explore_cells.py` (8 to 15 cells computing from the lake or saved runs, parameters in the first one, one plain
+Chinese line above each chart) and the `eda.ipynb` that `python -m knowledge.shared.eda notebook <folder>` builds from it.
+Where a number comes from CME settles the notebook is built with `--no-run` and committed without outputs, and its first
+cell says that one Run All fills it. `study_registry check` refuses one dated 2026-12-23 or later without both. The home
+page's market line and 发现库 link each notebook in JupyterLab.
+
 **Reserved windows (G175).** [`RESERVATIONS.yaml`](RESERVATIONS.yaml) lists the years of each market held unread for one
 future test. The check refuses a study dated 2026-12-20 or later whose dataset, series and years overlap one. Read other
 years, or ask the research lead for an exception and cite its id. Fill in `series` and `read_from` with the plan, before
