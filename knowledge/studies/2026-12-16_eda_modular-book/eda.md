@@ -136,6 +136,6 @@ row for IDEA-096).
 Recommendation: spec
 Reason: R0 passes for both books (daily R² 0.992 and 0.983 against a pre-committed 0.95, residual mean 5% and 4% of the book's mean), so the modules with each book's own sizes and rules are the books. The chain holds on training data except F2, whose failure (rising rates) the training years do not show. The next step is the ladder of plan section 5 as counted trials, one per rung, R1 first, with the promotion rule, placebos and walk-forward written there; the lead decides when it starts.
 Concluded: 2026-12-16
-Lead decision: pending
+Lead decision: narrow (lead, 2026-12-22). The modules are the way the base book is described, weighted by inverse volatility (R1). The ladder ran on 2026-12-16 and promoted no rung, so there is no spec and no further rung until the owner settles two definitions: whether the 10% target is measured after the trend score, and whether the duration module's leverage is capped.
 
 2026-12-21 note (the lead's edit, made by spare-1, G203): the line above, "the ladder R1 to R5 can start once the lead decides", is overtaken. G144 ran R1 to R5 on 2026-12-16 in the training years (PR 322) and promoted none; the five runs are now in the experiment ledger as late rows (run ids `late:G144:R1` to `late:G144:R5`, G200, PR #383). The decision line above is left as written; nothing in this EDA's results changed.
