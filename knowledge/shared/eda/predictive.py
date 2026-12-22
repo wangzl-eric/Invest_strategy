@@ -158,6 +158,27 @@ def _n_columns(x: Any) -> int:
     return x.shape[1] if isinstance(x, pd.DataFrame) else 1
 
 
+NW_LAG_RULE = (
+    "rows: max(1, ceil(horizon / median gap in sessions between scored dates)), "
+    "the gap counted on the returns index"
+)
+
+
+def nw_lag(horizon: int, scored: pd.Index, sessions: pd.Index) -> int:
+    """The Newey-West lag in rows for a label of ``horizon`` sessions (G238).
+
+    The rows of a look are its scored dates, not sessions. Two labels overlap when their
+    dates are less than ``horizon`` sessions apart, so the lag is the horizon divided by
+    the usual gap between scored dates, counted on the returns index. Daily scores have a
+    gap of 1 and keep ``lag = horizon``; a month-end score with a 63-session horizon has a
+    lag of 3, not 63.
+    """
+    pos = sessions.get_indexer(scored)
+    pos = np.unique(pos[pos >= 0])
+    gap = float(np.median(np.diff(pos))) if len(pos) > 1 else 1.0
+    return max(1, int(np.ceil(horizon / gap)))
+
+
 def pooled_within(score: pd.DataFrame, fwd: pd.DataFrame, lags: int) -> Dict[str, Any]:
     """Pooled within-asset slope of forward return on the score, Driscoll-Kraay t.
 
@@ -165,8 +186,8 @@ def pooled_within(score: pd.DataFrame, fwd: pd.DataFrame, lags: int) -> Dict[str
     asset's drift and any static tilt between assets stay out: only timing counts.
     The slope is pooled over all asset-dates. Its standard error is Driscoll-Kraay:
     the score x residual moments are summed across assets on each date, and that date
-    series gets a Newey-West (Bartlett) long-run variance with ``lags`` (the horizon),
-    which covers both same-day correlation across assets and overlapping horizons.
+    series gets a Newey-West (Bartlett) long-run variance with ``lags`` rows (see
+    :func:`nw_lag`: the horizon when the rows are sessions), which covers both same-day correlation across assets and overlapping horizons.
     ``ic_mean`` is the mean over assets of each asset's own Spearman correlation.
     """
     cols = [c for c in score.columns if c in fwd.columns]
@@ -191,7 +212,7 @@ def pooled_within(score: pd.DataFrame, fwd: pd.DataFrame, lags: int) -> Dict[str
         return out
     beta = float((xd * yd).sum().sum()) / sxx
     h = (xd * (yd - beta * xd)).sum(axis=1, min_count=1).dropna().to_numpy()
-    T = len(h)
+    T = len(h)  # dates
     S = float(h @ h)
     for lag in range(1, min(int(lags), T - 1) + 1):
         S += 2.0 * (1.0 - lag / (lags + 1.0)) * float(h[lag:] @ h[:-lag])
@@ -202,7 +223,8 @@ def pooled_within(score: pd.DataFrame, fwd: pd.DataFrame, lags: int) -> Dict[str
 
 def statistic(look: Look, score: pd.DataFrame, returns: pd.DataFrame) -> Dict[str, Any]:
     """The look's statistic: mean rank IC (cross-sectional) or the slope t of forward
-    return on the score (time series), each with a Newey-West t (lag = horizon).
+    return on the score (time series), each with a Newey-West t. The lag is in rows of
+    the scored dates (:func:`nw_lag`), returned as ``nw_lag``.
 
     A time-series look reads one series unless it declares ``pooling="pooled_within"``;
     a panel with more than one column is refused otherwise (it used to be read as its
@@ -214,14 +236,18 @@ def statistic(look: Look, score: pd.DataFrame, returns: pd.DataFrame) -> Dict[st
         )
     if look.scope == "cross_sectional":
         ic = row_spearman(score, fwd).dropna()
-        r = mean_nw(ic, lags=look.horizon)
-        return {"ic_mean": r["mean"], "t": r["t"], "n": r["n"]}
+        lag = nw_lag(look.horizon, ic.index, returns.index)
+        r = mean_nw(ic, lags=lag)
+        return {"ic_mean": r["mean"], "t": r["t"], "n": r["n"], "nw_lag": lag}
     if look.pooling == "pooled_within":
         if not (isinstance(score, pd.DataFrame) and isinstance(fwd, pd.DataFrame)):
             raise LookRefused(
                 f"{look.signal_id}: a pooled look needs a panel (one column per asset)"
             )
-        return pooled_within(score, fwd, look.horizon)
+        cols = [c for c in score.columns if c in fwd.columns]
+        both = score[cols].notna() & fwd.reindex(index=score.index)[cols].notna()
+        lag = nw_lag(look.horizon, score.index[both.any(axis=1)], returns.index)
+        return {**pooled_within(score, fwd, lag), "nw_lag": lag}
     if _n_columns(score) > 1 or _n_columns(fwd) > 1:
         raise LookRefused(
             f"{look.signal_id}: a time-series look reads one series; this panel has "
@@ -231,10 +257,11 @@ def statistic(look: Look, score: pd.DataFrame, returns: pd.DataFrame) -> Dict[st
     s = score.iloc[:, 0] if isinstance(score, pd.DataFrame) else score
     f = fwd.iloc[:, 0] if isinstance(fwd, pd.DataFrame) else fwd
     d = pd.concat([s, f], axis=1).dropna()
+    lag = nw_lag(look.horizon, d.index, returns.index)
     fit = ols_hac(
         d.iloc[:, 1].to_numpy(),
         np.column_stack([np.ones(len(d)), d.iloc[:, 0]]),
-        lags=look.horizon,
+        lags=lag,
     )
     b, se = float(fit["beta"][1]), float(fit["se"][1])
     return {
@@ -242,6 +269,7 @@ def statistic(look: Look, score: pd.DataFrame, returns: pd.DataFrame) -> Dict[st
         "slope": b,
         "t": b / se if se > 0 else float("nan"),
         "n": len(d),
+        "nw_lag": lag,
     }
 
 
@@ -303,6 +331,8 @@ def run_look(
         "sample": "train",
         "train_end": str(train_end().date()),
         **stat,
+        # a study's own statistic has its own lag and returns no nw_lag
+        **({"nw_lag_rule": NW_LAG_RULE} if "nw_lag" in stat else {}),
         "p_value": p,
         "recorded": False,
     }
@@ -345,11 +375,13 @@ __all__ = [
     "Look",
     "LookRefused",
     "MAX_LOOKS",
+    "NW_LAG_RULE",
     "card_looks",
     "declared_looks",
     "forward_returns",
     "late_looks",
     "look_clock",
+    "nw_lag",
     "plan_committed",
     "pooled_within",
     "run_look",
