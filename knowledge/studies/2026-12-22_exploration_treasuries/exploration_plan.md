@@ -27,3 +27,11 @@ below is computed. Divergent by design: a panel added later is listed in §9 wit
 | 9 | what our cards already know | IDEA-049, 074, 080, 097, 098, 101, 103, 104, 109, one line each from the cards |
 
 **Reading rules.** Descriptions, no pass or fail. There are three recessions in the readable years (2001, 2008, 2020), six hiking or cutting cycles with data on every maturity: the text says where a number rests on a handful of cases.
+
+## Rules fixed before the run (added to the plan before any panel was computed)
+
+- **Single episodes (§6).** 2020-03-02 to 2020-03-31 (the dash for cash); 2022-01-03 to 2022-12-30 (the inflation sell-off); 2023-07-31 to 2023-10-31 (term premium and supply); 2025-04-01 to 2025-04-30 (tariffs). Windows are fixed here, not read from the data.
+- **Policy cycles (§5).** First and last move of each cycle, typed by hand and each checked against the FRED DFF series (a change of 20 bp or more within five days): hikes 1994-02-04 to 1995-02-01, 1999-06-30 to 2000-05-16, 2004-06-30 to 2006-06-29, 2015-12-16 to 2018-12-19, 2022-03-16 to 2023-07-26; cuts 1995-07-06 to 1998-11-17, 2001-01-03 to 2003-06-25, 2007-09-18 to 2008-12-16, 2019-07-31 to 2020-03-15, 2024-09-18 (the last cut of this cycle is not known inside the data). A date that fails the check is dropped and named.
+- **Inversion spells (§4).** A spell is at least three months in a row with the monthly mean of 10-year minus 2-year (and of 10-year minus 3-month) below zero; re-steepening is the first month after it with the spread at or above zero. Every spell since 1993 is listed with what followed, the 2022-23 one included.
+- **Stress episodes (§7).** The SPY closes 10% or more below its highest close of the past 252 sessions; one episode ends when it is back within 5% of that high. The "bond move" is the first session between 60 sessions before the equity peak and 60 after the crossing on which the 21-session change of the 10-year yield is 50 bp or more in absolute value; the days between it and the stock crossing are listed, negative meaning bonds first.
+- **Tails.** Daily tails are read at 1% and 5% (the samples have more than 1,000 days); monthly tails only at 5%. Each tail number is shown with and without the 2020-02-20 to 2020-04-30 window and the 2007-06 to 2010-12 window.
