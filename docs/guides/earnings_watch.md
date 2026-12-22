@@ -36,7 +36,7 @@ Reading it safely:
 - **Match by `period_end`, not by `period`.** Yahoo moves the labels days or weeks after a report.
 - **Pick one EPS basis and stay on it.** Yahoo's headline mixes them across companies, and sometimes within one.
 - **Check the analyst count.** An average with 0 or 1 analysts is not a consensus.
-- No research use before a validation report and the owner's sign-off.
+- Signed off WARN by the owner on 2026-12-22 (ledger row; `SIGNOFF_LIMITS.yaml` SL-011). History starts 2026-12-19.
 
 ## Rules the job keeps
 

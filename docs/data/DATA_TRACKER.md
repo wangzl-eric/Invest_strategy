@@ -50,13 +50,13 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | IV-KI-1 |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
 | `fred/macro/alfred_us/native` | success 2026-12-20 · rows 87,128, sessions 1919-01-01 → 2026-12-01 | WARN 2026-12-20 | WARN 2026-12-21 | — |
-| `fred/macro/global/native` | success 2026-12-21 · rows 8,898, sessions 1919-01-01 → 2026-11-01 | FAIL 2026-12-21 | WARN 2026-12-21 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
-| `gdelt/news/gkg_finance/native` | success 2026-12-21 · rows 3,796, sessions 2026-12-20 → 2026-12-20 | — | — | — |
+| `fred/macro/global/native` | success 2026-12-21 · rows 8,898, sessions 1919-01-01 → 2026-11-01 | FAIL 2026-12-21 | WARN 2026-12-22 | FRED-KI-1, FRED-KI-2, FRED-KI-OECD-1, FRED-KI-OECD-2 |
+| `gdelt/news/gkg_finance/native` | success 2026-12-22 · rows 8,432, sessions 2026-12-21 → 2026-12-21 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
 | `ken_french/factors/us/native` | success 2026-12-13 · rows 238,780, sessions 1926-07-01 → 2026-10-31 | FAIL 2026-12-13 | WARN 2026-12-13 | FF-KI-1, FF-KI-2 |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
-| `official/events/us_macro/native` | success 2026-12-21 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
+| `official/events/us_macro/native` | success 2026-12-22 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
 | `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
 | `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | WARN 2026-12-11 | WARN 2026-12-11 | — |
@@ -65,7 +65,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/bars/vix_etp/1d` | success 2026-12-12 · rows 20,124, sessions 2011-01-04 → 2026-12-11 | FAIL 2026-12-12 | WARN 2026-12-13 | ETP-KI-1, ETP-KI-2, ETP-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-12-21 · rows 10,138 (dividends, capital gains, splits; 6 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 | `yfinance/corporate_actions/vix_etp/1d` | success 2026-12-12 · rows 30 (dividends, capital gains, splits; 6 symbols) | — | — | — |
-| `yfinance/estimates/earnings_watch/1d` | success 2026-12-19 · rows 3,744, 26 companies, as of 2026-12-19 | WARN 2026-12-19 | — | EST-KI-1, EST-KI-2 |
+| `yfinance/estimates/earnings_watch/1d` | success 2026-12-22 · rows 3,744, 26 companies, as of 2026-12-22 | WARN 2026-12-22 | WARN 2026-12-22 | EST-KI-1, EST-KI-2 |
 
 ## Open known issues (44)
 
@@ -183,6 +183,15 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-12-22
+
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `ingest success` `yfinance/estimates/earnings_watch/1d` — rows 3,744, 26 companies, as of 2026-12-22 ([ref](../../data_lake/clean/yfinance/estimates/earnings_watch/1d/_manifests/2026-12-22T003006.json))
+- `verify WARN` `yfinance/estimates/earnings_watch/1d` — WARN: headline_usable WARN, low_avg_high WARN, avg_is_trend WARN ([ref](../../data_lake/clean/yfinance/estimates/earnings_watch/1d/_reports/2026-12-22/report.md))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 8,432, sessions 2026-12-21 → 2026-12-21 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-21.json))
+- `signoff WARN` `yfinance/estimates/earnings_watch/1d` — owner sign-off 2026-12-22 ("然后签收快照，签收财报预期的快照", spoken on a voice call into the lead session at about 09:53 SGT, speech transcript), answering the home page's ask SIGN-EARNINGS "财报预期每日快照的数据，签收吗？（检查没有失败，有 3 项警告）". WARN: verification of the 2026-12-22 snapshot PASS 15, WARN 3, FAIL 0 (26 of 26 companies, 3,744 rows). Known WARNs: headline_usable (AVGO 0y, DELL +1q and +1y, DLR +1q, eps_norm), low_avg_high (AVGO 0y eps_norm), avg_is_trend (AVGO 0q). Known issues EST-KI-1 (match by period_end, never by the period label) and EST-KI-2 (keep one EPS basis throughout) stand. History starts 2026-12-19; a missed day stays a gap. ([ref](history/2026-12-20_earnings_watch_source_test.md))
+- `signoff WARN` `fred/macro/global/native` — owner sign-off 2026-12-22 ("然后德国、英国、日本8条OECD 月度数据签收所有的", spoken on a voice call into the lead session at about 09:53 SGT, speech transcript), answering the home page's ask SIGN-OECD8 "德国、英国、日本的 8 条 OECD 月度数据，签收吗？". WARN, for the 8 OECD MEI monthly series of G160: IRLTLT01DEM156N, IRLTLT01GBM156N, IR3TIB01DEM156N, IR3TIB01GBM156N, IR3TIB01JPM156N, SPASTT01DEM661N, SPASTT01GBM661N, SPASTT01JPM661N. What was checked: no month missing inside any series, levels and monthly jumps, read to 2021-11 (G160, table 10 of its page; read from the saved results, not recomputed for this row); no second source. The large jumps found are at known events (GB shares +43.8% in 1975-02, October 1987, 2008-10, 2020-03; GB 3-month rate 1973 to 1978). IR3TIB01JPM156N starts 2002-04. Values are monthly averages; share indices are without dividends; 45-day publication lag in pit.py. This sign-off states no new use limit. ([ref](../../knowledge/studies/2026-12-19_sandbox_bond-state/results/abroad.json))
+
 ### 2026-12-21
 
 - `signoff WARN` `fred/macro/alfred_us/native` — owner go-ahead 2026-12-21 ("idea 106的话，嗯，ETA 可以开始跑了。", spoken by voice into the lead session at about 09:27 SGT, speech transcript in which "ETA" is the recognizer's "EDA"; relayed to the G206 session by the lead as G208), answering the lead's ask "回'签收'，EDA 马上开跑" for the 16 ALFRED series. The words are a spoken go-ahead for the EDA; the lead read them as the data sign-off and this row records that reading. WARN (FAIL 0, golden April 2020 9/9; verification data/verification/fred/macro/alfred_us/2026-12-21/report.md), for the 16 series of G206 only: UMCSENT; Philadelphia GACDFSA066MSFRBPHI, NOCDFSA066MSFRBPHI, GACDFNA066MNFRBPHI, NOCDFNA066MNFRBPHI; Empire GACDISA066MSFRBNY, NOCDISA066MSFRBNY, GACDINA066MNFRBNY, NOCDINA066MNFRBNY; Dallas BACTSAMFRBDAL, BACTUAMFRBDAL; PAYEMS, INDPRO, RSAFS, HOUST, DGORDER. Limit (report section 5): Monthly frequency only; read to 2025-09-30, each series from its real-time start in section 1 (earlier months only as history inside a vintage); use limited to first-print and as-of reads of the stored vintages for IDEA-106's EDA and its tests, never the latest revised values as if known at the time; the seasonally adjusted regional surveys only for the revision audit. Three reservations: (1) each value read from the first month-end on or after its public day (EDA plan 2d; Michigan the later of ALFRED day + 35 and its next release, since FRED is the live source), the hard side never from the latest vintage; (2) regional surveys in their not seasonally adjusted versions, their single vintage before the real-time start taken as known at the time (unverifiable before ALFRED); (3) UMCSENT from 1978. The proposed pit.py lags stay a proposal in PR #389. ([ref](history/2026-12-21_alfred_soft_hard_verification.md))
@@ -200,6 +209,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `verify WARN` `yfinance/bars/etf_us/1d` — sessions 636,840, 120 symbols; symbols with FAIL 0; golden 6/6; IBKR cross-check (L5.6) runs separately ([ref](../../data/verification/yfinance/bars/etf_us/2026-12-21/report.json))
 - `note` `yfinance/bars/etf_us/1d` — 2026-12-21 (G225/G226): six credit ETFs ingested (--symbols run; the other 114 carried over, 120 in the manifest) and verified: dataset WARN (L5 pending as before), the six with no FAIL and no WARN, golden 6/6. ANGL FALN HYBB SHYG VCSH IGSB; zero-volume days in their first years (ANGL 2012-14, FALN 2016-17, HYBB 2020, SHYG 2013); ANGL's index changed 2020-02-28, IGSB was CSJ before (date not verified). Not signed off: the owner's sign-off is asked for, no research read before it. ([ref](history/2026-12-21_credit_ladder_etf_verification.md))
 - `signoff WARN` `yfinance/bars/etf_us/1d` — owner sign-off 2026-12-22 ("嗯嗯，", spoken on a voice call at about 07:53 SGT directly after the question "ANGL、FALN 等六只信用债 ETF 的价格数据，你签收吗？"; relayed to the G225 session by the lead). The words are a spoken yes; the lead read them as the data sign-off, as for the ALFRED row of 2026-12-21, and this row records that reading. WARN (FAIL 0 on the six, golden 6/6; L5 second source pending as before), for the six symbols ANGL, FALN, HYBB, SHYG, VCSH, IGSB only, ingested 2026-12-21 (G225/G226, PR #403); report docs/data/history/2026-12-21_credit_ladder_etf_verification.md. Use limits: monthly returns only for ANGL before 2015 and for FALN before 2018 (zero-volume days in their first years); the same care for the HYBB zero-volume days of 2020 and the SHYG day of 2013; any study across ANGL's index change of 2020-02-28 or IGSB's change from CSJ (date not verified) says so. ([ref](../../data/verification/yfinance/bars/etf_us/2026-12-21/report.json))
+- `ingest success` `yfinance/estimates/earnings_watch/1d` — rows 3,744, 26 companies, as of 2026-12-21 ([ref](../../data_lake/clean/yfinance/estimates/earnings_watch/1d/_manifests/2026-12-21T003008.json))
+- `verify WARN` `yfinance/estimates/earnings_watch/1d` — WARN: headline_usable WARN, low_avg_high WARN, avg_is_trend WARN ([ref](../../data_lake/clean/yfinance/estimates/earnings_watch/1d/_reports/2026-12-21/report.md))
 
 ### 2026-12-20
 
@@ -217,6 +228,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `verify WARN` `fred/macro/alfred_us/native` — published values 87,128, 16 series; golden 9/9 ([ref](../../data/verification/fred/macro/alfred_us/2026-12-21/report.json))
 - `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
 - `ingest success` `gdelt/news/gkg_finance/native` — rows 4,707, sessions 2026-12-19 → 2026-12-19 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-19.json))
+- `ingest success` `yfinance/estimates/earnings_watch/1d` — rows 3,744, 26 companies, as of 2026-12-20 ([ref](../../data_lake/clean/yfinance/estimates/earnings_watch/1d/_manifests/2026-12-20T003007.json))
+- `verify WARN` `yfinance/estimates/earnings_watch/1d` — WARN: headline_usable WARN, low_avg_high WARN, avg_is_trend WARN ([ref](../../data_lake/clean/yfinance/estimates/earnings_watch/1d/_reports/2026-12-20/report.md))
 
 ### 2026-12-19
 
@@ -228,6 +241,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `issue` `yfinance/estimates/earnings_watch/1d` **EST-KI-2** — Yahoo's headline EPS basis differs across companies (GAAP for 6 of 26) and can switch within one (DELL's next year falls back to GAAP without saying so) ([ref](history/2026-12-20_earnings_watch_source_test.md))
 - `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
 - `ingest success` `gdelt/news/gkg_finance/native` — rows 10,450, sessions 2026-12-18 → 2026-12-18 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-12-18.json))
+- `verify WARN` `yfinance/estimates/earnings_watch/1d` — WARN: headline_usable WARN, low_avg_high WARN, avg_is_trend WARN, against_previous SKIP ([ref](../../data_lake/clean/yfinance/estimates/earnings_watch/1d/_reports/2026-12-19/report.md))
 
 ### 2026-12-18
 
