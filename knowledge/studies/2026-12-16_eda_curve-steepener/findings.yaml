@@ -1,0 +1,35 @@
+study: 2026-12-16_eda_curve-steepener
+card: IDEA-097
+findings:
+  - zh: "第一次降息之后，2s10s 在 7 次降息转折里 7 次都变陡（平均 +0.71 个点）；3m10y 变陡最多（+1.35）。"
+    where: "§9 Scope comparison"
+    product: [rates]
+    driver: [rates, business_cycle]
+    who_pays: "还没把降息定价到位的持有人"
+    when: after_stress
+    evidence: training_only
+    use: condition
+  - zh: "斜率变化的 6 个月方差比是 0.93，没有趋势；1 个月自相关在宽松月 +0.18、加息月 −0.25。"
+    where: "§9 Where it failed; Why"
+    product: [rates]
+    driver: [rates]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "强的转折（1984 年 +1.04、2001 年 +1.98、2007 年 +1.04）正是实际降息远超定价的时候（−3.9、−3.9、−3.1 点对定价 −0.3 到 +0.9）：预测误差的大小分出强弱，不是动量。"
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [rates, business_cycle]
+    who_pays: "没有把降息定价到位的人"
+    when: after_stress
+    evidence: one_or_two_cases
+    use: condition
+  - zh: "收益来自政策周期并带水平暴露（对 IEF 的月 beta −0.65）；2010 年代 2 年期贴着零，斜率只跟 10 年期走，未签名的陡峭化亏了 44%。"
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [rates]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning

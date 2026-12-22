@@ -1,0 +1,35 @@
+study: 2026-12-13_eda_liquidity_gate
+card: IDEA-093
+findings:
+  - zh: "五个流动性迹象会一起上升（2008 年秋和 2020 年 3 月两次都出现），但这一对门控的 28 次警报里 24 次是假的。"
+    where: "§8 Conclusion; lead decision"
+    product: [multi_asset]
+    driver: [flows]
+    who_pays: "在两次挤兑里被迫卖债券基金的持有人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "在那 2 次已知挤兑之外，这一对门控的 24 次退出平均每次亏 1.49%（扣成本后），只有 5 次盈利。"
+    where: "§8 Conclusion; lead decision"
+    product: [multi_asset]
+    driver: [flows]
+    who_pays: "按警报离场的人（离场后错过反弹）"
+    when: after_stress
+    evidence: training_only
+    use: risk_warning
+  - zh: "门关着的日子里组合每天赚 7.7 个基点，开着的日子只有 3.6 个。"
+    where: "§8 Conclusion"
+    product: [multi_asset]
+    driver: [flows]
+    who_pays: "同上"
+    when: after_stress
+    evidence: training_only
+    use: risk_warning
+  - zh: "LQD、HYG、EMB 这 3 只基金承担了组合在挤兑里的大部分亏损，要是找到更好的警报，它们是最先该砍的。"
+    where: "§8 Lead decision"
+    product: [credit]
+    driver: [flows]
+    who_pays: "挤兑中被迫卖出的信用基金持有人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: condition

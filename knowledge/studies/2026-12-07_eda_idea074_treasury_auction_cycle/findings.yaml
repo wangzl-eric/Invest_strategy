@@ -1,0 +1,27 @@
+study: 2026-12-07_eda_idea074_treasury_auction_cycle
+card: IDEA-074
+findings:
+  - zh: "做市商每次国债拍卖中位数承接 23% 到 39%，每个期限每年有 8 到 24 次拍卖，拍卖结果比前一天市场高 0.7 到 1.1 个基点。"
+    where: "§8 Conclusion; who and pressure rows"
+    product: [rates]
+    driver: [flows, calendar]
+    who_pays: "拍卖前后需要消化供给的做市商，向提供流动性的投资者让价"
+    when: always
+    evidence: training_only
+    use: stand_alone
+  - zh: "训练期里两种择时读法都很强（ETF 内 t 6.71，水平中性 t 6.14），在没有做市商主导的年份仍保留三分之二（t 2.57）。"
+    where: "§8 Conclusion; P7 looks"
+    product: [rates]
+    driver: [flows, calendar]
+    who_pays: "同上"
+    when: always
+    evidence: training_only
+    use: stand_alone
+  - zh: "做市商份额在下降，所以 2022 到 2025 年的保留期可能比训练期读得弱；5 个基点单边成本下的成本调整通过概率只有 0.01。"
+    where: "§8 Conclusion; spec decision"
+    product: [rates]
+    driver: [flows]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning

@@ -1,0 +1,35 @@
+study: 2026-12-16_eda_duration-direction
+card: IDEA-101
+findings:
+  - zh: "IEF 的超额收益在 12 个月里没有趋势（方差比 VR12 0.95），三次计数观察的 IC 全为负（−0.067、−0.116、−0.042）。"
+    where: "§8 Conclusion"
+    product: [rates]
+    driver: [rates]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "始终做多在四段上行期之外每年 +12.8%，这些上行期只占 14 年里的约 3.3 年（40 个月）；每个评分在牛市年里都有一部分空仓或做空。"
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [rates]
+    who_pays: "在牛市里做空或空仓的方向性持有人"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "趋势评分每年换号 5.9 次，一个月那一半会随月度噪声翻转。"
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [rates]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "方向效应只活在 1977–81 年的债券熊市里：趋势 0.68 对始终做多 −0.05。"
+    where: "§9 Scope comparison"
+    product: [rates]
+    driver: [rates, inflation]
+    who_pays: "无"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning

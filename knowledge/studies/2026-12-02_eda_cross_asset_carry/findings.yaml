@@ -1,0 +1,27 @@
+study: 2026-12-02_eda_cross_asset_carry
+card: IDEA-067
+findings:
+  - zh: "按资产类别内排序的持有收益，在 31 个期货品种上留下了链条的痕迹：类内领先者会换（12 个月排名自相关 0.63），能持续一个月（0.96），又不是类内动量（0.25）。"
+    where: "§8 Conclusion (G66 reason)"
+    product: [multi_asset]
+    driver: [carry]
+    who_pays: "无（描述性结果）"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "类内评分每周约有 13.44 个独立下注，折算到表里的 257 期只剩 9.05（173 个月）。"
+    where: "§8 Conclusion (G66 reason)"
+    product: [multi_asset]
+    driver: [carry]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "加上 7 个 ICE 品种（2019-11 起可计分，71 个月）后，类内每周下注数增加 1.24，到 16.73；折算后是 9.95。"
+    where: "§8 Conclusion (G82), section 7c"
+    product: [multi_asset]
+    driver: [carry]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: none

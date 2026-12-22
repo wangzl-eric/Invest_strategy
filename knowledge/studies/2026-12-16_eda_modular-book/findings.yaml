@@ -1,0 +1,19 @@
+study: 2026-12-16_eda_modular-book
+card: IDEA-096
+findings:
+  - zh: "把底仓拆成模块后，两本账的日收益 R² 是 0.992 和 0.983（预先承诺 0.95），残差均值只占账本均值的 5% 和 4%。"
+    where: "§8 Conclusion; R0"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: condition
+  - zh: "训练期里除了 F2（利率上升时失败）之外链条都成立，但训练年没有显示出利率上升。"
+    where: "§8 Conclusion"
+    product: [multi_asset, rates]
+    driver: [rates]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning

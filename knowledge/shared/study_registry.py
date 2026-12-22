@@ -306,6 +306,7 @@ def validate(
             )
         if status == "complete" and not (study.folder / "eda.md").exists():
             r.errors.append(f"{where}: a complete EDA needs eda.md")
+        r.errors += [f"{where}: {e}" for e in _findings_errors(study.folder)]
     elif card is not None:
         r.errors.append(f"{where}: `card` is only used with `kind: eda`")
     if kind == "literature" and not (study.folder / "reading_list.md").exists():
@@ -337,6 +338,28 @@ def validate(
                 f"{where}: {idea} links to this study in IDEAS.md; add it to `ideas`"
             )
     return r
+
+
+def _findings_errors(folder: Path) -> list:
+    """G247 (DX179): a concluded exploration dated REQUIRED_FROM or later keeps its findings in findings.yaml; a file
+    that is present must be well formed, whatever the date."""
+    import yaml
+
+    from knowledge.shared import findings
+
+    path = folder / findings.FILE
+    if path.exists():
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except yaml.YAMLError as exc:
+            return [f"{findings.FILE} is not valid YAML ({exc})"]
+        return findings.problems_in(data, folder.name)
+    if folder.name in findings.missing_for(folder.parent):
+        return [
+            f"a concluded exploration dated {findings.REQUIRED_FROM} or later needs {findings.FILE} "
+            f"({findings.MIN_FINDINGS}-{findings.MAX_FINDINGS} findings; knowledge/shared/findings.py)"
+        ]
+    return []
 
 
 def check_all(

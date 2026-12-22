@@ -18,6 +18,7 @@ from alpha_research.research_pack.home import (
     charter,
     curves,
     effort,
+    findings_view,
     github,
     outputs,
     pipeline,
@@ -154,6 +155,7 @@ class Home:
             charter.CHARTER,
             charter.REPORTING,
             *threads.tracker_paths(paths),
+            *findings_view.findings_paths(paths),  # the findings library (G247)
             threads.MODELS,
             *OURS,
             *READ_ALSO,

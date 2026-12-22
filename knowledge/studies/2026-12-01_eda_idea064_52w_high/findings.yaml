@@ -1,0 +1,27 @@
+study: 2026-12-01_eda_idea064_52w_high
+card: IDEA-064
+findings:
+  - zh: "创出 52 周新高当天，ETF 成交额比平时高 15%（t 10.5），略低于高点时高 4.2%（t 10.0）。"
+    where: "§8 Conclusion; chain table, volume and pressure rows"
+    product: [equity]
+    driver: [flows]
+    who_pays: "把 52 周高点当锚、在高点附近卖出的持有人（卡片的推测，没有直接测到）"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "「接近 52 周高点」的排名与 12-1 动量的相关是 0.49、与反向波动率的相关是 0.53，自己独立的部分只剩 0.40。"
+    where: "§8 Conclusion; who row"
+    product: [equity]
+    driver: [other]
+    who_pays: "无（描述性结果）"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "扣掉 12-1 动量之后，接近高点对下个月收益没有预测力：排名 IC +0.0041，p 0.41。"
+    where: "§8 Conclusion; P7-2"
+    product: [equity]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: none

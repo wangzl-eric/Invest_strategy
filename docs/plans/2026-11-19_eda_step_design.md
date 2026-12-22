@@ -187,6 +187,7 @@ checks.py         # 这张卡片的定制分析（@eda_check）
 eda.ipynb         # `python -m knowledge.shared.eda new` 生成的 notebook（不叫 notebook.ipynb：那个名字归 research pack 的 pre-commit 检查）
 eda_results.json  # `python -m knowledge.shared.eda run` 写出的推论表结果；`eda fill` 从它重写 eda.md 第 2 节的表，不重跑检查（G7）
 p7_looks.json     # 只有用了 P7 时才有：每次预测性查看一行，和账本一一对应
+findings.yaml     # 2026-12-22 起（G247，owner DX179）：结题的探索留下 2–5 条发现，每条一句带数字的中文加产品、驱动、什么时候、证据、用处；2026-12-23 起的结题探索没有它，`study_registry check` 会拒绝（格式见 `knowledge/shared/findings.py`、`knowledge/studies/TEMPLATE.md`）
 eda.md            # 一页摘要（格式如下）。2026-12-11 起（G7）`eda new` 就生成带表格标记的模板，`eda run` 与 `eda summary` 先后顺序都会填上表
 ```
 
@@ -201,6 +202,11 @@ eda.md            # 一页摘要（格式如下）。2026-12-11 起（G7）`eda 
 7. **预测性查看记录**：做了几次、各看了什么、ledger 行号；没做就写"无"。
 8. **结论**：四选一的建议、理由、日期，以及主管的决定（DX54）。
 9. **失败复盘**（2026-12-13 起，G132；建议关闭时必写）：`Where it failed`、`Why, in the data`、`Scope comparison`、`What to add`。步骤见 `.claude/skills/failure-review/SKILL.md`。
+
+**发现库（2026-12-22，G247，owner DX179）。** 结题的探索把结论里站得住的 2–5 条写进同一文件夹的 `findings.yaml`，数字从 `eda.md` 抄，不重新算；
+研究主页的「发现库」（`/findings`）把所有卡的发现放在一起，可按产品、驱动、什么时候、证据和用处筛选，每条链回它的卡片和出处页面；
+卡片自己的页面也列出它的发现。目的是脑暴：已关闭的卡留下的发现仍然有用。一条发现不是证据，也不是一次检验（GL-10）。
+文字撑不住的发现不写；主管每周六跨卡读一遍，写出的读法不进这个文件。
 
 关键结论写回 IDEAS 卡片：更新 `**Thesis.**` 里的失效条件，并加一行 `*eda:*` 链接到文件夹。
 

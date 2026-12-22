@@ -1,0 +1,19 @@
+study: 2026-12-19_eda_commodity-trend-carry
+card: IDEA-105
+findings:
+  - zh: "商品趋势加持有收益的预先登记规则在整个窗口通过（p 0.006），去掉 2008 年也通过（p 0.019），只看 1993–2005 年也通过。"
+    where: "§8 Conclusion"
+    product: [commodity]
+    driver: [carry]
+    who_pays: "商品期货的纯多头持有人（让给趋势加持有收益的做法）"
+    when: always
+    evidence: training_only
+    use: stand_alone
+  - zh: "在股债账本亏钱的月份，趋势加持有收益比纯多头好，因为去掉了纯多头的股票 beta；代价是错过一部分商品牛市（全窗口差额只有 +0.15%/月）。"
+    where: "§8 Conclusion"
+    product: [commodity, multi_asset]
+    driver: [carry, business_cycle]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: condition

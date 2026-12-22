@@ -1,0 +1,27 @@
+study: 2026-12-11_eda_trend_gate_6040
+card: IDEA-086
+findings:
+  - zh: "60/40 的 27 个危机月里，23 个由股票主导，只有 4 个由债券主导。"
+    where: "§8 Conclusion; lead decision (G95 correction)"
+    product: [multi_asset]
+    driver: [business_cycle]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: condition
+  - zh: "已记录的趋势门控在每一次慢熊和中等熊市的谷底之前就已关闭，所以保留下来的是只门控 SPY 腿的窄版本（它覆盖 23 个股票主导的危机月）。"
+    where: "§8 Conclusion; lead decision"
+    product: [equity]
+    driver: [business_cycle]
+    who_pays: "没有离场的股票持有人（慢熊里）"
+    when: before_stress
+    evidence: training_only
+    use: stand_alone
+  - zh: "债券门控没有择时能力（P7-1 IC −0.07，t −0.82），并在 2 次股票下跌之前（2015 年、2018 年第四季度）先砍掉了债券缓冲。"
+    where: "§8 Conclusion; lead decision"
+    product: [rates]
+    driver: [rates]
+    who_pays: "无"
+    when: before_stress
+    evidence: training_only
+    use: risk_warning

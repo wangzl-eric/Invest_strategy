@@ -1,0 +1,27 @@
+study: 2026-12-02_eda_idea066_bear_gate_momentum
+card: IDEA-066
+findings:
+  - zh: "两年亏损之后的 46 个熊市月末，77 只权益 ETF 的 12-1 动量排名反着走：IC −0.053（t −2.15），其余月份是 +0.043（t 2.26）。"
+    where: "§8 Conclusion"
+    product: [equity]
+    driver: [business_cycle]
+    who_pays: "熊市里仍持有过去赢家的动量账本（反弹由跌得多的领涨）"
+    when: after_stress
+    evidence: one_or_two_cases
+    use: condition
+  - zh: "这个反转只来自两段熊市（2002–03 和 2008–10），条件检验读到的也还是这两段。"
+    where: "§8 Conclusion, first caution"
+    product: [equity]
+    driver: [business_cycle]
+    who_pays: "无"
+    when: after_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "门控的增量 IC 约 0.010（先验 0.008），条件检验功效约 0.2 到 0.45；2022 年后的保留期里没有熊市状态，最终检验短期内无法确认。"
+    where: "§8 Conclusion, second caution"
+    product: [equity]
+    driver: [business_cycle]
+    who_pays: "无"
+    when: after_stress
+    evidence: training_only
+    use: risk_warning

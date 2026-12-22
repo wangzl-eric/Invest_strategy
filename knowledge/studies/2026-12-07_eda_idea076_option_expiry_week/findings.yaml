@@ -1,0 +1,27 @@
+study: 2026-12-07_eda_idea076_option_expiry_week
+card: IDEA-076
+findings:
+  - zh: "到期周的成交量比下一周多 6%。"
+    where: "§8 Conclusion; pressure row"
+    product: [equity]
+    driver: [flows, calendar]
+    who_pays: "需要对冲期权头寸的做市商"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "到期周 VIX 只多跌 0.75%（t −0.66），那一周也没有更平静（比率 1.02），所以痕迹链没有成立。"
+    where: "§8 Conclusion; trace rows"
+    product: [equity]
+    driver: [volatility, calendar]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "指数层面的到期周效应在文献里约每周 10 个基点，而日噪声 120 个基点、训练期只有 264 个独立的到期周，无法测量。"
+    where: "§8 Close memo"
+    product: [equity]
+    driver: [calendar]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning

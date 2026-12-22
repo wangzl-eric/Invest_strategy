@@ -1,0 +1,35 @@
+study: 2026-12-16_eda_managed-futures
+card: IDEA-102
+findings:
+  - zh: "R1 的 56 个下跌月里，CTA 账本平均每月 −1.22%（p 1.00），上涨月是 +1.34%：它不是 R1 下跌月的对冲。"
+    where: "§8 Conclusion; DX148 rule table"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning
+  - zh: "趋势只在 6 个资产类里的 2 个延续（债券 VR 1.17、能源 1.05）；股票 0.75、外汇 0.78、金属 0.80 都在均值回归。"
+    where: "§9 Where it failed"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "CTA 的小溢价（夏普 0.22）来自平均多头的债券和股票仓位，底仓已经有；择时本身亏钱，亏损大多在 R1 的下跌月。"
+    where: "§8 Conclusion"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: none
+  - zh: "2014-06 到 2016-02 的油价崩盘里，CTA 商品子账本 +34.1%，底仓商品模块 −34.1%；两本账月度相关 −0.21。"
+    where: "§8 Conclusion; commodity sub-book table"
+    product: [commodity]
+    driver: [other]
+    who_pays: "在油价崩盘里持有多头商品的底仓"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: condition

@@ -54,6 +54,13 @@ the page made from `eda.md` by `python -m alpha_research.research_pack home page
 English). Two pages and no `index.html` need a line in `alpha_research/research/card_reports.yaml`. The pre-commit hook
 `check-card-reports` (`home check --reports`) refuses a commit without it. Guide: `docs/guides/research_home_page.md`.
 
+**Findings (G247, DX179).** A concluded exploration also leaves `findings.yaml` beside `eda.md`: 2 to 5 findings, each
+one plain Chinese sentence with a number copied from `eda.md` (`zh`), plus `where` (the section), `product`, `driver`,
+`who_pays`, `when` (before_stress / during_stress / after_stress / always), `evidence` (training_only / also_2022_2025 /
+one_or_two_cases / contradicted_later) and `use` (stand_alone / condition / risk_warning / none). A finding the text does
+not support is left out. `python -m knowledge.shared.findings check` validates every file; `study_registry check` refuses a
+concluded exploration dated 2026-12-23 or later without one. The research home page's 发现库 (`/findings`) lists them all.
+
 **Walkthrough notebook (G232).** A concluded EDA also leaves `eda.ipynb` (made by `python -m knowledge.shared.eda notebook
 <folder>`; `eda run` / `eda fill` make it): a read-only notebook that shows the saved outputs section by section. `eda check`
 holds a concluded EDA whose notebook is missing or stale. Guide: `docs/guides/research_home_page.md`.

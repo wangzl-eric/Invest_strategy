@@ -1,0 +1,35 @@
+study: 2026-12-08_eda_idea079_iv_carry
+card: IDEA-079
+findings:
+  - zh: "一个月平值 E-mini 跨式每月卖出并 delta 对冲，2010–2021 年每月净赚名义的 +10.9 个基点（t 1.15），全部来自 2010–2016 年。"
+    where: "§8 Conclusion"
+    product: [volatility, equity]
+    driver: [volatility, carry]
+    who_pays: "买指数保护的对冲者（付保险费给卖方）"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "扣掉标普自己的收益之后，这笔交易毛 alpha 只有 −0.4 个基点，等于股票 beta；2020 年 3 月一个月就吃掉 55 个月的收益。"
+    where: "§8 Conclusion"
+    product: [volatility, equity]
+    driver: [volatility]
+    who_pays: "卖出跨式的人（崩盘月一次性亏回多年收益）"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "择时评分被两次否定：斜率 t −1.29；择时减去始终持有的差是 −7.7 个基点（t −1.45）。"
+    where: "§8 Conclusion"
+    product: [volatility]
+    driver: [volatility]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "平值处的溢价比过去已实现波动只高不到 1 个波动点，保护买盘是真的（卖权约是买权的 2 倍、偏度每天为负），贵的是下行翼，不是平值。"
+    where: "§8 Close memo"
+    product: [volatility, equity]
+    driver: [flows, volatility]
+    who_pays: "买下行保护的对冲者"
+    when: always
+    evidence: training_only
+    use: condition

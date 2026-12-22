@@ -1,0 +1,43 @@
+study: 2026-12-15_eda_best-book
+card: IDEA-095
+findings:
+  - zh: "把股票部分从 10% 加到 20% 和 40%，夏普从 0.61 降到 0.56 和 0.49，卡玛从 0.22 降到 0.20 和 0.16；记录的账本是 0.60 和 0.23。"
+    where: "§9 Failure review, where it failed"
+    product: [multi_asset, equity]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "趋势分数之后，10% 的股票部分已占账本风险的 46%（20% 占 78%，40% 占 93%），它与其余部分几乎不相关（−0.01）。"
+    where: "§9 Why, in the data"
+    product: [multi_asset, equity]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: condition
+  - zh: "账本的 1.5 倍杠杆上限在趋势分数砍仓之前测量，所以只用了 49% 的资本；把上限放在砍仓之后，同夏普每年多 2.7%。"
+    where: "§9 Why, in the data"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: condition
+  - zh: "期货表确实改善了股票 1 到 2 周的波动预测（损失低 7.7%，11 个年份全部如此），但到月度账本用的一个月就不行了，而且 VIX 已经包含它。"
+    where: "§8 Conclusion"
+    product: [equity, volatility]
+    driver: [volatility]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "2011–2021 年波动最大的月份之后，股票部分夏普 1.26，安静月份之后 0.20；2005–2010 年是 0.04 和 −0.44，所以按波动调仓会卖掉下一步赚钱的。"
+    where: "§9 Why, in the data"
+    product: [equity]
+    driver: [volatility]
+    who_pays: "在波动大之后减仓的人"
+    when: after_stress
+    evidence: training_only
+    use: risk_warning

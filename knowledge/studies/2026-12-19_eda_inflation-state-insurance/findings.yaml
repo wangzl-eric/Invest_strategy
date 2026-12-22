@@ -1,0 +1,35 @@
+study: 2026-12-19_eda_inflation-state-insurance
+card: IDEA-104
+findings:
+  - zh: "通胀状态下 12 个月投票对债券袖的斜率是每票 +0.225 个百分点，只有美德英同一代码的 +0.383 的 59%（t 1.03，低于 1.65）。"
+    where: "§9 Where it failed"
+    product: [rates]
+    driver: [inflation, rates]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: none
+  - zh: "状态 1 的效应只出现在 1982 年之前：美德英合并 +0.51（t 1.81）对 −0.09（t −0.35）；是收益率上行年代的现象，分割日期是看过结果后选的。"
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [inflation, rates]
+    who_pays: "无"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "状态 1 里 70 段出场，30 段（亏钱）是对的：1981 年前开始的 18/29 对，1982 年起 12/41 对。"
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [inflation, rates]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning
+  - zh: "对的那几段持续更久（中位数 8 对 3.5 个月），但只有事后才知道；开始时的 12 个月亏损分不开它们（中位数 −1.5% 对 −1.9%）。"
+    where: "§9 Why, in the data"
+    product: [rates]
+    driver: [inflation, rates]
+    who_pays: "无"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning

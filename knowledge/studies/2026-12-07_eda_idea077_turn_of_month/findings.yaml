@@ -1,0 +1,19 @@
+study: 2026-12-07_eda_idea077_turn_of_month
+card: IDEA-077
+findings:
+  - zh: "月末融资利率只高 1.5 个基点（t 1.09），权益 ETF 在转月窗口里的成交量没变（0.998），10 年期收益率每个交易日只多降 0.2 个基点（t 1.16）。"
+    where: "§8 Conclusion; chain rows"
+    product: [equity, rates]
+    driver: [calendar, flows]
+    who_pays: "月末被迫调仓的资金（卡片的推测，免费数据看不到）"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "按文献衰减后的先验，转月效应约要 264 个训练期转月才能与噪声区分；按旧的全样本大小同一检验能测出 69 次。"
+    where: "§8 Close memo"
+    product: [equity]
+    driver: [calendar]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning

@@ -1,0 +1,19 @@
+study: 2026-12-12_eda_option_structure
+card: IDEA-088
+findings:
+  - zh: "8 个期权链测度没有一个能在 SPY 的 10 次下跌（最好 4 次）或 IEF 的 10 次下跌（最好 5 次）里，先于现货下跌和波动率警报报警，与随机平移的警报（3.5–5.2/10）差不多。"
+    where: "§8 Conclusion; trace row"
+    product: [equity, rates, volatility]
+    driver: [volatility, flows]
+    who_pays: "无"
+    when: before_stress
+    evidence: training_only
+    use: none
+  - zh: "VIX 警报本身在 5% 的下跌之前出现了 10 次，10 次全中。"
+    where: "§8 Conclusion"
+    product: [equity, volatility]
+    driver: [volatility]
+    who_pays: "无"
+    when: before_stress
+    evidence: training_only
+    use: condition

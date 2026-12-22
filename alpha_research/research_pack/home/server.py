@@ -20,6 +20,7 @@ from urllib.parse import unquote, urlsplit
 
 from alpha_research.research_pack.home import (
     browser,
+    findings_view,
     outputs,
     page,
     readclone,
@@ -99,6 +100,9 @@ class App:
                 "html": page.fragment(v, self.links("", v)),
             }
             return 200, "application/json; charset=utf-8", json.dumps(body).encode()
+        if path in ("/findings", "/findings/"):  # the findings library (G247)
+            v = self.home.view()
+            return self._html(findings_view.page_html(v, self.links("", v)))
         if topic:
             v = self.home.view()
             th = self.home.thread(v, topic[1], bool(topic[2]))

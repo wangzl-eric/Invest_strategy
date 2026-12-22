@@ -1,0 +1,35 @@
+study: 2026-12-21_eda_soft-hard-momentum
+card: IDEA-106
+findings:
+  - zh: "软数据（调查）领先于硬数据（活动）：软减硬的差对活动的预测在 3 和 6 个月都显著（t 4.85 和 6.18），是实时的，且超过均值回归。"
+    where: "§8 Conclusion; §9 Where it failed"
+    product: [multi_asset]
+    driver: [business_cycle]
+    who_pays: "无（描述性结果）"
+    when: before_stress
+    evidence: training_only
+    use: condition
+  - zh: "股票并没有因这个差被补偿：对 SPY 的斜率 −0.0005（t −0.26），信用只弱弱为正（t 0.41）。"
+    where: "§8 Conclusion; §9 Scope comparison"
+    product: [equity, credit]
+    driver: [business_cycle]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "唯一为正的读法是 SPY 的 10 个月趋势仍说持有的月份（P7-3 t 1.97，BH 0.11）。"
+    where: "§8 Conclusion; §9 Scope comparison"
+    product: [equity]
+    driver: [business_cycle]
+    who_pays: "无"
+    when: before_stress
+    evidence: training_only
+    use: condition
+  - zh: "状态的 21 段里，6 段（36 个月）出现在活动动量大幅下滑之前，15 段（109 个月）只是软着陆；6 段大跌里 5 段开始时调查低于自己的均值，15 段软着陆里是 7 段。"
+    where: "§9 Why, in the data"
+    product: [multi_asset]
+    driver: [business_cycle]
+    who_pays: "无"
+    when: before_stress
+    evidence: one_or_two_cases
+    use: condition

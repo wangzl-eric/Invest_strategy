@@ -1,0 +1,27 @@
+study: 2026-12-09_eda_etf_yield_carry
+card: IDEA-083
+findings:
+  - zh: "在两个美国权益类别（94 只基金里的 50 只）里，高分红的一侧反而是防御、低下行 beta 的一侧（排名相关 −0.51 和 −0.30），是低 beta 加价值倾向，不是被付钱的风险。"
+    where: "§8 Conclusion"
+    product: [equity]
+    driver: [carry, valuation]
+    who_pays: "无（分红高的基金并没有承担更多下行风险）"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "持有收益链只在信用类成立（8 只基金，相关 +0.43），范围太窄，撑不起一个筛选。"
+    where: "§8 Conclusion"
+    product: [credit]
+    driver: [carry]
+    who_pays: "承担信用风险的基金持有人"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "资本利得分配混在分红里，使 3 个类别超过了测量警告线。"
+    where: "§8 Conclusion"
+    product: [equity, credit]
+    driver: [other]
+    who_pays: "无"
+    when: always
+    evidence: training_only
+    use: risk_warning

@@ -1,0 +1,220 @@
+"""The findings library (G247, owner decision DX179, 2026-12-22).
+
+Owner, by voice: put the exploration analyses of the different cards together, then brainstorm which directions
+we can look at, or which new ideas they can lead to. A closed card's findings stay useful.
+
+Every study folder with a concluded exploration holds one ``findings.yaml`` (no shared file, so no merge
+conflicts): three to five findings, each copied from that study's own ``eda.md`` (conclusion, chain table, failure
+review), never computed again::
+
+    study: 2026-12-01_eda_idea064_52w_high
+    card: IDEA-064
+    findings:
+      - zh: "一句话，带一个数。"
+        where: "§8 Conclusion"
+        product: [equity]
+        driver: [flows]
+        who_pays: "谁付出了代价"
+        when: always
+        evidence: training_only
+        use: none
+
+The vocabularies below are closed (a check refuses anything else); their Chinese labels are what the home page
+shows. ``python -m knowledge.shared.findings check`` validates every file; the study registry holds a concluded
+exploration dated 2026-12-23 or later to having one (``missing_for``).
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+from typing import Dict, Iterable, List, Optional
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+STUDIES = ROOT / "knowledge" / "studies"
+FILE = "findings.yaml"
+#: A concluded exploration dated on or after this day must carry its findings (DX179).
+REQUIRED_FROM = "2026-12-23"
+MIN_FINDINGS, MAX_FINDINGS = 2, 5
+
+PRODUCT: Dict[str, str] = {
+    "equity": "股票",
+    "rates": "利率债",
+    "credit": "信用债",
+    "commodity": "商品",
+    "volatility": "波动率",
+    "fx": "外汇",
+    "multi_asset": "多资产",
+}
+DRIVER: Dict[str, str] = {
+    "business_cycle": "经济周期",
+    "inflation": "通胀",
+    "rates": "利率",
+    "volatility": "波动率",
+    "flows": "资金流与被迫交易",
+    "calendar": "日历",
+    "valuation": "估值",
+    "carry": "持有收益",
+    "other": "其他",
+}
+WHEN: Dict[str, str] = {
+    "before_stress": "压力之前",
+    "during_stress": "压力之中",
+    "after_stress": "压力之后",
+    "always": "始终",
+}
+EVIDENCE: Dict[str, str] = {
+    "training_only": "只在训练期",
+    "also_2022_2025": "2022 到 2025 年也看了",
+    "one_or_two_cases": "只有一两个案例",
+    "contradicted_later": "后来被推翻",
+}
+USE: Dict[str, str] = {
+    "stand_alone": "可单独成策略",
+    "condition": "给别的账本做条件",
+    "risk_warning": "风险提示",
+    "none": "没有用处",
+}
+FIELDS = ("zh", "where", "product", "driver", "who_pays", "when", "evidence", "use")
+_CJK = re.compile(r"[一-鿿]")
+_DIGIT = re.compile(r"\d")
+
+
+def _as_list(v) -> List[str]:
+    if v is None:
+        return []
+    return [str(x) for x in v] if isinstance(v, (list, tuple)) else [str(v)]
+
+
+def path_of(study: str) -> Path:
+    return STUDIES / study / FILE
+
+
+def problems_in(data: object, study: str) -> List[str]:
+    """Everything wrong with one parsed ``findings.yaml`` (empty when it is fine)."""
+    out: List[str] = []
+    if not isinstance(data, dict):
+        return [f"{study}: the file must be a mapping with study, card and findings"]
+    if data.get("study") != study:
+        out.append(f"{study}: study is {data.get('study')!r}, expected {study!r}")
+    if not re.fullmatch(r"IDEA-\d{3}", str(data.get("card", ""))):
+        out.append(f"{study}: card must look like IDEA-064")
+    items = data.get("findings")
+    if not isinstance(items, list) or not (MIN_FINDINGS <= len(items) <= MAX_FINDINGS):
+        n = len(items) if isinstance(items, list) else 0
+        out.append(
+            f"{study}: {MIN_FINDINGS} to {MAX_FINDINGS} findings expected, found {n}"
+        )
+        items = items if isinstance(items, list) else []
+    for i, f in enumerate(items, 1):
+        at = f"{study} finding {i}"
+        if not isinstance(f, dict):
+            out.append(f"{at}: must be a mapping")
+            continue
+        extra = sorted(set(f) - set(FIELDS))
+        missing = [k for k in FIELDS if f.get(k) in (None, "", [])]
+        if extra:
+            out.append(f"{at}: unknown field {', '.join(extra)}")
+        if missing:
+            out.append(f"{at}: missing {', '.join(missing)}")
+        zh = str(f.get("zh", ""))
+        if zh and (not _CJK.search(zh) or not _DIGIT.search(zh)):
+            out.append(f"{at}: zh is one plain Chinese sentence with a number")
+        if len(zh) > 160:
+            out.append(f"{at}: zh is {len(zh)} characters, one sentence is at most 160")
+        for key, vocab in (("product", PRODUCT), ("driver", DRIVER)):
+            bad = [v for v in _as_list(f.get(key)) if v not in vocab]
+            if bad:
+                out.append(f"{at}: {key} {', '.join(bad)} not in {', '.join(vocab)}")
+        for key, vocab in (("when", WHEN), ("evidence", EVIDENCE), ("use", USE)):
+            if f.get(key) not in vocab:
+                out.append(f"{at}: {key} {f.get(key)!r} not in {', '.join(vocab)}")
+    return out
+
+
+def load(study: str) -> Optional[dict]:
+    p = path_of(study)
+    if not p.exists():
+        return None
+    return yaml.safe_load(p.read_text(encoding="utf-8"))
+
+
+def all_findings(root: Path = STUDIES) -> List[dict]:
+    """Every finding of every study, each with its study, card and the file's path."""
+    rows: List[dict] = []
+    for p in sorted(root.glob(f"*/{FILE}")):
+        data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        for n, f in enumerate(data.get("findings") or [], 1):
+            rows.append(
+                {
+                    **f,
+                    "study": p.parent.name,
+                    "card": data.get("card"),
+                    "n": n,
+                    "product": _as_list(f.get("product")),
+                    "driver": _as_list(f.get("driver")),
+                }
+            )
+    return rows
+
+
+def concluded_studies(root: Path = STUDIES) -> List[str]:
+    """Study folders with a concluded ``eda.md`` (a filled Recommendation and a Concluded date)."""
+    from knowledge.shared.eda.report import is_concluded
+
+    return [
+        p.parent.name
+        for p in sorted(root.glob("*/eda.md"))
+        if is_concluded(p.read_text(encoding="utf-8"))
+    ]
+
+
+def missing_for(root: Path = STUDIES) -> List[str]:
+    """Concluded explorations dated on or after :data:`REQUIRED_FROM` with no ``findings.yaml`` (DX179)."""
+    return [
+        s
+        for s in concluded_studies(root)
+        if s[:10] >= REQUIRED_FROM and not (root / s / FILE).exists()
+    ]
+
+
+def check(root: Path = STUDIES) -> List[str]:
+    out: List[str] = []
+    for p in sorted(root.glob(f"*/{FILE}")):
+        try:
+            data = yaml.safe_load(p.read_text(encoding="utf-8"))
+        except yaml.YAMLError as exc:
+            out.append(f"{p.parent.name}: not valid YAML ({exc})")
+            continue
+        out += problems_in(data, p.parent.name)
+    out += [
+        f"{s}: a concluded exploration dated {REQUIRED_FROM} or later needs its {FILE} (DX179)"
+        for s in missing_for(root)
+    ]
+    return out
+
+
+def main(argv: Optional[Iterable[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", choices=["check", "list"])
+    a = ap.parse_args(list(argv) if argv is not None else None)
+    if a.cmd == "list":
+        rows = all_findings()
+        for r in rows:
+            print(f"{r['card']} · {r['study']} #{r['n']} · {r['zh']}")
+        print(f"{len(rows)} findings in {len({r['study'] for r in rows})} studies")
+        return 0
+    found = check()
+    for line in found:
+        print("FAIL", line)
+    n = len(list(STUDIES.glob(f"*/{FILE}")))
+    print(f"{'FAIL' if found else 'OK'}: {n} {FILE} file(s), {len(found)} problem(s)")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,19 @@
+study: 2026-12-03_eda_etf_daily_timing
+card: IDEA-071
+findings:
+  - zh: "趋势状态在 62% 的日子里彼此一致，波动聚集的自相关是 0.60，VIX 的冲高都很短。"
+    where: "§8 Conclusion; input links"
+    product: [multi_asset]
+    driver: [volatility]
+    who_pays: "无（描述性结果）"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "在合理的择时 IC 0.01 下，20 个合成世界里通过规则一次也没触发（0/20）；即使一个能完美交易植入信号的账本，日度换手扣成本后也没有 alpha。"
+    where: "§8 Conclusion"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "频繁换手的日度择时者（成本吃掉信号）"
+    when: always
+    evidence: training_only
+    use: risk_warning

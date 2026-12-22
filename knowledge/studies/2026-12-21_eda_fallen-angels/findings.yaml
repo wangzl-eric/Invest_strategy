@@ -1,0 +1,35 @@
+study: 2026-12-21_eda_fallen-angels
+card: IDEA-110
+findings:
+  - zh: "ANGL 在评级下调浪潮后的 24 个月里，比 HYG 在控制变量之外每年多赚 +5.1%（t 3.51），其余时间只有 +1.1%（t 0.93）。"
+    where: "§8 Conclusion; §9"
+    product: [credit]
+    driver: [flows]
+    who_pays: "被迫卖出被下调债券的投资级持有人"
+    when: after_stress
+    evidence: one_or_two_cases
+    use: condition
+  - zh: "三次观察在正确滞后下都为正，但没有一次到 2：t 1.69、1.81、1.10。"
+    where: "§8 Conclusion"
+    product: [credit]
+    driver: [flows]
+    who_pays: "无"
+    when: after_stress
+    evidence: training_only
+    use: risk_warning
+  - zh: "效应靠 2 次浪潮（2015-12 起、2020-02 起）；第二次的恢复与美联储买入重叠，去掉 2020-04 到 2020-12 后 15 个月只有 +1.8%/年（t 1.27）。"
+    where: "§9 Why, in the data"
+    product: [credit]
+    driver: [flows]
+    who_pays: "无"
+    when: after_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "浪潮之外 ANGL 没有保住优势：2018–19 年 −1.1%/年（t −2.01），2022-01 到 2025-09 −0.6%（t −0.80）。"
+    where: "§9 Why, in the data"
+    product: [credit]
+    driver: [flows]
+    who_pays: "无"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning

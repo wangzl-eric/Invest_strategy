@@ -1,0 +1,35 @@
+study: 2026-12-21_eda_vix-term-premium
+card: IDEA-108
+findings:
+  - zh: "对冲者在 92% 的周里净多波动率，VIX 期限结构在 84% 的交易日是升水（contango）。"
+    where: "§8 Conclusion; who and curve rows"
+    product: [volatility]
+    driver: [flows, carry]
+    who_pays: "买波动率保护的对冲者，把升水付给空头"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "做空 VIX 期货的收益就是股票 beta：扣掉同 beta 的 ES 持有后，残差每月 −1.72%（t −1.27），在所有对冲窗口、期限和 SVXY 下都为负。"
+    where: "§8 Conclusion; §9 Scope comparison"
+    product: [volatility, equity]
+    driver: [volatility, carry]
+    who_pays: "做空 VIX 期货的人（承担股票的下行 beta）"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "2018-02-05 一天 CM30 +99.6%，10% 的账本一天亏 10%；在 10% 权重下，两次谷底各吃掉 11.2% 和 15.9% 的账本。"
+    where: "§8 Conclusion; §9 Why"
+    product: [volatility]
+    driver: [volatility]
+    who_pays: "做空 VIX 期货的人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "残差在 352 个股票回撤日里赚了 42%（总和），其余 2,725 个交易日亏了 159%：大跌日 VIX 期货动 ES 的 4 倍，平常上涨日对冲亏得比空头赚得多。"
+    where: "§9 Why, in the data"
+    product: [volatility, equity]
+    driver: [volatility]
+    who_pays: "用 ES 对冲空头 VIX 的人"
+    when: always
+    evidence: training_only
+    use: risk_warning
