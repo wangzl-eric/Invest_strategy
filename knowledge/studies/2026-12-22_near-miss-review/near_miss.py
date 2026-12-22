@@ -96,12 +96,11 @@ def every_run() -> list[dict]:
     return out
 
 
-def fred(series: str) -> pd.Series:
-    f = pd.read_parquet(
-        LAKE / f"fred/macro/global/native/series_id={series}/part-000.parquet"
-    )
-    s = f.set_index(pd.to_datetime(f["date"]))["value"].astype(float)
-    return s[~s.index.duplicated()].sort_index()
+def bill_rate(run_stages: Path, days: pd.DatetimeIndex) -> pd.Series:
+    """Cash return per session from the run's own saved bill rate, the one its recorded test used."""
+    f = pd.read_parquet(run_stages / "01_data/fred.value.parquet")["DTB3"].dropna()
+    f.index = pd.to_datetime(f.index)
+    return (f / 100 / 252).reindex(days, method="ffill").fillna(0.0)
 
 
 def spy_index() -> pd.Series:
@@ -124,8 +123,7 @@ def recorded(run: str, kind: str):
             "value"
         ].astype(float)
         book.index = alt.index = pd.to_datetime(book.index)
-        rf = (fred("DTB3") / 100 / 252).reindex(book.index, method="ffill").fillna(0.0)
-        return book, alt, rf
+        return book, alt, bill_rate(s, book.index)
     # a screen's saved returns are in excess of cash: add the run's own cash rate back
     book = pd.read_parquet(s / "05_portfolio/portfolio_signal.parquet")["net"].astype(
         float
@@ -306,7 +304,7 @@ def gate_detail(spy: pd.Series) -> dict:
             }
         )
 
-    # the fixed part: a book holding the gate's average weights all the time
+    # the fixed part: a book holding the gate's average weights all the time, at the same volatility too
     px = pd.read_parquet(s / "01_data/etf_bars.tr_index.parquet")
     px.index = pd.to_datetime(px.index)
     rets = px[["SPY", "IEF"]].pct_change().reindex(book.index).fillna(0.0)
@@ -314,8 +312,8 @@ def gate_detail(spy: pd.Series) -> dict:
     w.index = pd.to_datetime(w.index)
     w = w[["SPY", "IEF"]].reindex(book.index).ffill().fillna(0.0)
     mean_w = w.mean()
-    static = (rets * mean_w).sum(axis=1) + (1 - float(mean_w.sum())) * rf
-    static_vol = 100 * float(static.std()) * 252**0.5
+    unscaled = (rets * mean_w).sum(axis=1) + (1 - float(mean_w.sum())) * rf
+    k_static, static = same_vol(book, unscaled, rf)
     fixed = advantage(static, matched)
     timed = advantage(book, static)
 
@@ -342,7 +340,14 @@ def gate_detail(spy: pd.Series) -> dict:
         "share_days_ahead": 100 * float((running > 0).mean()),
         "mean_gate": mean_gate,
         "share_gate_below_half": float((gate < 0.5).mean()),
-        "static_vol": static_vol,
+        "static_k": k_static,
+        "static": stats(static, rf, spy),
+        # what the home page's cover drew until 2026-12-22: the idle money earned nothing
+        "cover_lead_drawn": float(advantage(book, k * alt).sum()),
+        "cover_growth_drawn": float((1 + k * alt).prod()),
+        "growth_book": float((1 + book).prod()),
+        "growth_matched": float((1 + matched).prod()),
+        "idle_share": 100 * (1 - k),
         "mean_weight_spy": float(mean_w["SPY"]),
         "matched_weight_spy": 0.6 * k,
         "matched_weight_ief": 0.4 * k,
@@ -430,6 +435,9 @@ def compute() -> dict:
                 "round_trip_bp": 9.5,
                 "t_all": 2.36,
                 "t_fomc": 2.86,
+                "t_2015": 1.87,
+                "month_end_share": 34.6,
+                "fomc_year_pct": 8 * (21.4 - 9.5) / 100,
             },
             "idea_061": {"bets": 7.96},
             "idea_065": {"scored": 6, "roots": 8},

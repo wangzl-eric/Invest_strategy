@@ -49,19 +49,15 @@ def tags() -> list[str]:
 
 def recount() -> list[str]:
     bad = []
-    f = pd.read_parquet(
-        ROOT
-        / "data_lake/clean/fred/macro/global/native/series_id=DTB3/part-000.parquet"
-    )
-    dtb3 = f.set_index(pd.to_datetime(f["date"]))["value"].astype(float)
-    dtb3 = dtb3[~dtb3.index.duplicated()].sort_index()
     for run, r in J["runs"].items():
         d = Path(glob.glob(str(ROOT / "data/signal_runs" / run / "*" / "stages"))[0])
         if r["kind"] == "condition":
             a = pd.read_parquet(d / "05_portfolio/returns_gated.parquet")["value"]
             b = pd.read_parquet(d / "05_portfolio/returns_ungated.parquet")["value"]
             a.index = b.index = pd.to_datetime(a.index)
-            rf = (dtb3 / 25200).reindex(a.index, method="ffill").fillna(0.0)
+            bills = pd.read_parquet(d / "01_data/fred.value.parquet")["DTB3"]
+            bills = bills.reindex(bills.index.union(a.index)).ffill().reindex(a.index)
+            rf = (bills / 25200).fillna(0.0)
         else:
             a = pd.read_parquet(d / "05_portfolio/portfolio_signal.parquet")["net"]
             b = pd.read_parquet(
@@ -84,6 +80,19 @@ def recount() -> list[str]:
         total = 100 * np.log(np.prod(1 + x) / np.prod(1 + m))
         if abs(total - r["adv"]) > 1e-6:
             bad.append(f"{run}: advantage {total} against {r['adv']}")
+        if (
+            r["kind"] == "condition"
+        ):  # the recorded test's own same-volatility line, and the cover's old one
+            seen = json.loads((d.parent / "condition_eval.json").read_text())
+            seen = seen["vol_matched"]["ungated"]
+            for key, name in (("cagr", "cagr"), ("max_drawdown", "maxdd")):
+                if abs(100 * seen[key] - r["alt"][name]) > 0.02:
+                    bad.append(f"{run}: {name} of the matched line against the test's")
+            drawn = 100 * np.log(np.prod(1 + x) / np.prod(1 + k * y))
+            if run.endswith("equity_leg") and (
+                abs(drawn - J["gate"]["cover_lead_drawn"]) > 1e-6
+            ):
+                bad.append("086: the lead the cover drew")
         if abs(sum(p["adv"] for p in r["periods"]) - r["adv"]) > 1e-6:
             bad.append(f"{run}: periods do not add up")
         dd = np.cumprod(1 + x)

@@ -6,15 +6,19 @@ new spec, no counted look, no card edited. Lead's plan: `~/.claude/research-lead
 
 ## Answer
 
-1. **IDEA-086's lead over a 60/40 at the same volatility is 2007-10 to 2009-03.** +1.9 log points in 22.4 years:
-   +17.7 in those 18 months, −15.7 in all other years together.
-2. **It does help in falls; it loses on the way back.** Across the nine SPY falls of 10% or more since 2003 the gated
+1. **The card's picture was wrong, and that was most of the lead the owner saw.** The home page's cover scaled the plain
+   60/40 to the gated book's volatility (`k` 0.46) but left the other 54% of the money without the bill rate the
+   recorded test pays on it. It showed a lead of 22 log points in 22.4 years; with the interest it is +1.9. Corrected
+   with this study (`research_pack/home/curves.py`); the covers of IDEA-001, 036, 047 and 048 had the same error.
+2. **What is left of IDEA-086's lead is 2007-10 to 2009-03.** +17.7 in those 18 months, −15.7 in all other years together.
+3. **It does help in falls; it loses on the way back.** Across the nine SPY falls of 10% or more since 2003 the gated
    book was ahead on the way down in seven (+35.1 together) and behind between the low and the gate's return in eight
-   (−41.4). The small total lead comes from the fixed position (much more Treasuries than the matched 60/40), and the
-   gate's timing alone is −14.0.
-3. **No other recorded book is better today.** Ten other runs trail their plain alternative at the same volatility.
-   The one idea worth a new spec is IDEA-075 narrowed to FOMC days: it was stopped by the pass-chance line that DX165
-   abolished. That is a counted trial and is not started here.
+   (−41.4). The small total lead comes from the fixed position (more Treasuries than the matched 60/40, +6.5); the
+   gate's timing alone is −4.6. Holding the average weights all the time has Sharpe 0.73, the gated book 0.69, the 60/40
+   0.67.
+4. **No other recorded book is better today.** Ten other runs trail their plain alternative at the same volatility:
+   IDEA-001 by 3.8 log points, the others by more than 20. The one idea worth a new spec is IDEA-075 narrowed to FOMC
+   days: it was stopped by the pass-chance line that DX165 abolished. That is a counted trial and is not started here.
 
 ## Files
 
@@ -48,13 +52,16 @@ printed on their cards or reports are used.
 1. A rule that sells after a fall should report the fall and the re-entry separately. IDEA-086 wins the first and
    loses more in the second. G248 found no sign that dates a low on the day, so there is no ground yet for a faster
    re-entry.
-2. An FOMC-only announcement-day spec (IDEA-075). The narrowing was chosen after three looks, and it earns tens of
-   basis points a year.
+2. An FOMC-only announcement-day spec (IDEA-075), with the month-end flag as a control. The narrowing was chosen after
+   three looks (two of them clear 5%). After costs it would earn about 1% a year on a full position (eight meetings at
+   21.4 bp less 9.5 bp), and published work finds the premium weaker since 2015.
 
 ## Limits
 
 - Splitting a recorded book by calendar is a description, not a test.
-- The signal screens stop at 2025-03-25 (their research clock), the two gates at 2025-09-30.
+- Each run stops at its own research clock: 2025-03-25 for IDEA-016, 006, 052, 056 and 054, 2025-04-24 for the three
+  trend screens, 2025-04-25 for IDEA-001, 2025-09-30 for IDEA-086 and 074.
 - The fixed-position book in the split of IDEA-086 pays no costs.
 - The research home page draws a screen card's grey line from `portfolio_equal_weight` (equal weight only where the
-  signal has a score), not from the verdict's baseline; for IDEA-006 the two differ a lot. Not changed here.
+  signal has a score), not from the verdict's baseline; for IDEA-006 and 074 the two differ a lot. The line is
+  unchanged, its note now says what it is.

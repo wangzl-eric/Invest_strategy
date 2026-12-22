@@ -261,9 +261,13 @@ again, and a card with no recorded run gets no curve.
   review, then a screen or condition test, then a row recorded late; within that a PASS first, then the newest.
 - **What is drawn.** The growth of 1, month-end points, on one log scale shared by every card, with a dashed line at 1:
   - a screen draws the signal book after costs (`stages/05_portfolio/portfolio_signal.parquet`, `net`) against the
-    equal-weight book of the same ETFs (`portfolio_equal_weight.parquet`);
+    ETFs that have a score that day, held equally (`portfolio_equal_weight.parquet`). For a signal that scores on few
+    days (IDEA-006, IDEA-074) that line is out of the market on the other days, so it is not the always-invested
+    equal weight the verdict compares with (`baseline_portfolio_equal_weight.parquet`); the note says so;
   - a condition test draws the gated book (`returns_gated.parquet`) against the ungated one
-    (`returns_ungated.parquet`), scaled by the recorded `vol_match.k`;
+    (`returns_ungated.parquet`) at the recorded `vol_match.k`, with the idle money `1 - k` at the bill rate the run
+    saved: the pair the test itself compared. Until 2026-12-22 (G233) the line left out that interest and stood too
+    low, most of all on IDEA-086 (`k` 0.46: 22 log points of lead drawn, 1.9 recorded);
   - a review draws `equity_curve.parquet`; reviews saved no comparison series, and the card says so.
 - **The numbers.** Under the cover: Sharpe, maximum drawdown and verdict from the same run, then its date, kind and id.
 - **A late run's curve (G237).** A row recorded late keeps only numbers in its study's `sandbox_log.jsonl`. When its

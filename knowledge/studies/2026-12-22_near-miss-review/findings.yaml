@@ -9,7 +9,7 @@ findings:
     when: after_stress
     evidence: also_2022_2025
     use: risk_warning
-  - zh: "IDEA-086 的总领先（+1.9 个对数点）来自固定持仓的差别（债券拿得多，+15.9），什么时候减、什么时候加这件事本身是 −14.0；时机只在 2007-10 到 2009-03 一段为正。"
+  - zh: "IDEA-086 的总领先（+1.9 个对数点）来自固定持仓的差别（债券拿得多，+6.5），什么时候减、什么时候加这件事本身是 −4.6；时机只在 2007-10 到 2009-03 一段为正。"
     where: "复核页 表 5"
     product: [equity, rates]
     driver: [volatility]

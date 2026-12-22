@@ -1339,6 +1339,61 @@ def test_a_card_cover_is_the_saved_curve_of_its_recorded_run(gallery_home):
     assert "IDEA-205" not in v.covers  # an EDA look is not a run
 
 
+def saved_condition(data, k, de_levered, bills=True):
+    """A condition test's saved files: both books, the recorded volatility match and the bill rate the run used."""
+    import pandas as pd
+
+    folder = data / "signal_runs/cond_x/h9"
+    for stage in ("01_data", "05_portfolio"):
+        (folder / "stages" / stage).mkdir(parents=True)
+    idx = pd.bdate_range("2010-01-04", periods=40)
+    for name, step in (("gated", 0.0004), ("ungated", 0.0010)):
+        pd.DataFrame({"value": step}, index=idx).to_parquet(
+            folder / f"stages/05_portfolio/returns_{name}.parquet"
+        )
+    if bills:  # published every other session, 5.04% a year: 0.0002 a session
+        pd.DataFrame({"DTB3": 5.04}, index=idx[::2]).to_parquet(
+            folder / "stages/01_data/fred.value.parquet"
+        )
+    (folder / "condition_eval.json").write_text(
+        json.dumps({"vol_match": {"k": k, "de_levered": de_levered}})
+    )
+    return {
+        "run": "cond_x@h9",
+        "signal_id": "cond_x",
+        "spec_hash": "h9",
+        "verdict": "FAIL",
+        "at": idx[-1],
+    }
+
+
+@pytest.mark.parametrize(
+    "k, de_levered, want, words",
+    [
+        # half in the ungated book, half in bills: 0.5 x 0.0010 + 0.5 x 0.0002, not 0.5 x 0.0010 alone
+        (0.5, "ungated", 0.0006, "国库券利率计息"),
+        # the gated book was the riskier one: the other is lifted to it with borrowed money
+        (0.5, "gated", 0.0018, "借钱"),
+        (1.0, None, 0.0010, "调到同样波动"),
+    ],
+)
+def test_a_condition_cover_draws_the_pair_the_test_compared(
+    tmp_path, k, de_levered, want, words
+):
+    """G233: leaving out the interest on idle money put IDEA-086's grey line 20 log points too low."""
+    run = saved_condition(tmp_path, k, de_levered)
+    c = curves.Reader(tmp_path).signal_run(run, "IDEA-9")
+    assert not c.problem and len(c.bench_daily) == 40
+    assert c.bench_daily.to_numpy() == pytest.approx([want] * 40)
+    assert words in c.note
+
+
+def test_a_condition_cover_without_its_saved_bill_rate_says_so(tmp_path):
+    run = saved_condition(tmp_path, 0.5, "ungated", bills=False)
+    c = curves.Reader(tmp_path).signal_run(run, "IDEA-9")
+    assert c.problem.startswith("曲线文件缺失") and not c.curve
+
+
 def test_the_gallery_draws_one_scale_and_says_why_a_card_has_no_curve(gallery_home):
     v = gallery_home.view(NOW)
     text = page.fragment(v, page.Links())

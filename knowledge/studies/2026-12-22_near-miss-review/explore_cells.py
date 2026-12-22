@@ -25,13 +25,13 @@ sys.path.insert(0, str(HERE))
 # ## 1. 选哪个运行
 # `RUN` 改成下面表里的任意一个名字；`SPLITS` 是分段的起止日期，可以随便改。
 
-import near_miss as M
-
 # %%
 import numpy as np
 import pandas as pd
 
 from knowledge.shared.eda import explore_nb as nb
+
+import near_miss as M  # isort: skip
 
 pd.DataFrame(
     [(run, card, zh) for run, (card, _, zh, _) in M.CARDS.items()],

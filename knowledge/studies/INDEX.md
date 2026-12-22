@@ -173,13 +173,13 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-22_near-miss-review` · complete · data to 2025-09-30
 
 - **Question**: If IDEA-086 and the other borderline fails came in today, would today's method judge them differently, and why?
-- **Verdict**: Descriptive, no verdict changes: IDEA-086's lead over a volatility-matched 60/40 is 2007-10 to 2009-03 alone; only an FOMC-only IDEA-075 spec is worth a new trial.
+- **Verdict**: Descriptive, no verdict changes: the home page drew IDEA-086's comparison line too low (22 log points of lead, 1.9 in truth); what is left is 2007-10 to 2009-03 alone; only an FOMC-only IDEA-075 spec is worth a new trial.
 - **Next step**: the research lead decides on card statuses and on an FOMC-only spec for IDEA-075
 
 | Input | From | Check |
 |---|---|---|
 | saved results of eleven recorded runs under data/signal_runs/ (daily ETF bars through their own research clocks) | lake `yfinance/bars/etf_us/1d` | signed-off — the recorded runs are read, nothing is rerun; some screens were recorded while a series awaited sign-off (printed on their cards) |
-| 3-month bill rate DTB3 (cash in the matched alternative) | lake `fred/macro/global/native` | signed-off — publication-lag shifted |
+| 3-month bill rate DTB3 (cash in the matched alternative) | lake `fred/macro/global/native` | signed-off — the rate each recorded run saved, publication-lag shifted |
 
 ## EDA: IDEA-111, one credit-cycle rule (spread level, run trace, safe rungs) for the credit sleeve
 

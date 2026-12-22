@@ -18,9 +18,9 @@ inputs:
     read_from: 2000-01-01
     frequency: daily
     check: signed-off
-    note: "publication-lag shifted"
+    note: "the rate each recorded run saved, publication-lag shifted"
 report: README.md
 ideas: []
 reviews: [IDEA-086, IDEA-037, IDEA-016, IDEA-074, IDEA-006, IDEA-001, IDEA-052, IDEA-056, IDEA-054, IDEA-075, IDEA-066, IDEA-061, IDEA-065]
-verdict: "Descriptive, no verdict changes: IDEA-086's lead over a volatility-matched 60/40 is 2007-10 to 2009-03 alone; only an FOMC-only IDEA-075 spec is worth a new trial."
+verdict: "Descriptive, no verdict changes: the home page drew IDEA-086's comparison line too low (22 log points of lead, 1.9 in truth); what is left is 2007-10 to 2009-03 alone; only an FOMC-only IDEA-075 spec is worth a new trial."
 next_step: "the research lead decides on card statuses and on an FOMC-only spec for IDEA-075"
