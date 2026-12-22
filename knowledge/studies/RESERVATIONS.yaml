@@ -52,13 +52,16 @@ reservations:
       US stocks and the 10-year Treasury of these years were read after G127's design was frozen (found 2026-12-20, G174).
       They stay reserved so nobody computes a stock trend, or anything else new, on them before the run. EIA crude was
       read from 1985 by an earlier replication. The cash rates (DTB3, DFF, RF) are not reserved.
+      BAA10Y (Baa minus DGS10) and GS10 (the monthly DGS10) are on the list by name since 2026-12-22 (G253): beside the Baa
+      yield, BAA10Y gives DGS10 back. The lead read BAA10Y's monthly means around the 1990-91 recession that morning for
+      G245's brief: the months of the low and the high of a spread, no Treasury return and no trend.
     markets:
       us_stocks:
         ken_french/factors/us/native: [Mkt-RF]
         pysystemtrade/futures_chain/pst/native: [SP500, SP500_micro]
         fred/macro/global/native: [NCBEILQ027S]
       us_treasury_yields:
-        fred/macro/global/native: [DGS1, DGS2, DGS3, DGS5, DGS7, DGS10, DGS20, DGS30, T10Y2Y, T10Y3M]
+        fred/macro/global/native: [DGS1, DGS2, DGS3, DGS5, DGS7, DGS10, DGS20, DGS30, T10Y2Y, T10Y3M, GS10, BAA10Y]
         pysystemtrade/futures_chain/pst/native: [US2, US3, US5, US10, US10U, US20, US30]
       commodity_futures:
         pysystemtrade/futures_chain/pst/native: *pst_commodities
