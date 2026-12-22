@@ -75,7 +75,7 @@ When it costs more, people want cover now.
 March 2020, the episode that gave the idea; it is not in the averages. If the rule worked, most of the other bars would
 be above zero.*
 
-Every alarm day by day, with the prices around it: the [interactive page](../../../../knowledge/studies/2026-12-13_eda_stress_gate/report/index.html)
+Every alarm day by day, with the prices around it: the [interactive page](../../../../knowledge/studies/2026-12-13_eda_stress_gate/report/2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html)
 (download it to open).
 
 ## What this failure taught

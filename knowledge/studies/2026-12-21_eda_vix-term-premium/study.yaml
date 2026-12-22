@@ -58,7 +58,7 @@ inputs:
     read_from: 2012-04-23
     frequency: daily
     check: signed-off
-report: vix_term_premium_eda.html
+report: 2026-12-21_IDEA-108_做空VIX期货_数据探索.html
 ideas: [IDEA-108]
 verdict: "close recommended: hedgers long (92% of training weeks) and contango (84% of sessions) hold, but the residual after the same-beta ES hold is -1.72% a month (P7-1 t -1.27, 102 months), negative under every hedge window, tenor and SVXY; 2018-02 and 2020-03 break the 10% line at w* 0.10, and the surviving weight loses 1.27% a year"
 next_step: "EDA run 2026-12-21 (G227); lead decision pending (DX54); proposed derived card: long VIX futures as the cheaper equity-beta reducer (role risk, family defensive_vol), tested on its own windows"

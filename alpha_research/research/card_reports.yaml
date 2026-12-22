@@ -1,5 +1,21 @@
-# One report per card (G224, owner decision DX173). A card shows its newest owner HTML page. When a card's own folder holds
-# two different pages and no index.html, nobody has chosen: name the one here (`card: path`), or `home check --reports`
-# fails. A version pair (<name>.zh.html and <name>.en.html) is one page, and needs no line here.
-IDEA-095: knowledge/studies/2026-12-15_eda_best-book/best_book.html # the EDA's page; holdout.html is the one-time run of the final test
-IDEA-105: knowledge/studies/2026-12-19_eda_commodity-trend-carry/commodity.html # the EDA's page; less_exposure.html is the G178 follow-up on exposure
+# A card's two pages (DX178) are found by their names, 日期_IDEA-编号_短名_类型.html (数据探索 = exploration; 回测 / 筛选 =
+# backtest). A line here is needed only where the names cannot say: two pages of one kind under one card, or a card that
+# shares another card's page. `home check --reports` fails a card that lacks a needed line and a line that names a page
+# of the wrong kind. Every other page of a card is listed on the card as a related page.
+#
+#   IDEA-0NN:
+#     exploration: <repo path>
+#     backtest: <repo path>
+IDEA-096:
+  # also: the signal decomposition page (signals), listed as related
+  exploration: knowledge/studies/2026-12-16_eda_modular-book/2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html
+IDEA-099:
+  # shares IDEA-097's study
+  exploration: knowledge/studies/2026-12-16_eda_curve-steepener/2026-12-16_IDEA-097_做陡动量替代久期_数据探索.html
+IDEA-103:
+  # the card's own rule. Related: bond_state is a state gate (its follow-up is card IDEA-104), triple_barrier a
+  # meta-labelling model on the same trend
+  backtest: knowledge/studies/2026-12-17_sandbox_daily-insurance/2026-12-17_IDEA-103_久期趋势买保险_回测.html
+IDEA-107:
+  # shares IDEA-106's study
+  exploration: knowledge/studies/2026-12-21_eda_soft-hard-momentum/2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html

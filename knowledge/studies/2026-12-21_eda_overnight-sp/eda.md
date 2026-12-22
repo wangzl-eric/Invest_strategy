@@ -1,6 +1,6 @@
 # EDA — IDEA-113 hold the S&P 500 only overnight, from the close to the next open
 
-*2026-12-22 · researcher bond-state (G231) · SPY read to 2025-09-30; P7 looks to 2021-12-31 · plan: [eda_plan.md](eda_plan.md) (committed 8135d085 before any data run; §3a amended 0edf8cc7 on the lead's word, before any return was read) · owner page: [overnight_sp_eda.html](overnight_sp_eda.html)*
+*2026-12-22 · researcher bond-state (G231) · SPY read to 2025-09-30; P7 looks to 2021-12-31 · plan: [eda_plan.md](eda_plan.md) (committed 8135d085 before any data run; §3a amended 0edf8cc7 on the lead's word, before any return was read) · owner page: [2026-12-22_IDEA-113_只隔夜持有标普_数据探索.html](2026-12-22_IDEA-113_只隔夜持有标普_数据探索.html)*
 
 ## 1. Economic logic
 

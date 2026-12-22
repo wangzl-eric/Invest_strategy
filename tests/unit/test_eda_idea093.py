@@ -977,7 +977,7 @@ def test_the_page_is_in_chinese():
     """The owner reads it: no English sentence outside code, in the text or in what the script writes."""
     import re
 
-    page = (FOLDER / "report" / "index.html").read_text()
+    page = (FOLDER / "report" / "2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html").read_text()
     assert '<html lang="zh-CN">' in page
     script = page[page.rindex("const FIGS=") :]
     body = page[page.index("<main") : page.index("</main>")]
@@ -1068,7 +1068,7 @@ def test_every_chart_and_table_of_the_page_has_a_number_the_text_can_point_to():
         "表 2",
     ]
 
-    built = (FOLDER / "report" / "index.html").read_text()
+    built = (FOLDER / "report" / "2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html").read_text()
     body = built[built.index("<main") : built.index("</main>")]
     labels = re.findall(r'<p class="num" id="n-\w+"><b>([图表]) (\d+)</b>', body)
     for kind in "图表":
@@ -1120,7 +1120,7 @@ def test_the_page_of_exits_repeats_the_recorded_ones():
         (x["on"], x["back"], x["paid"]["whole"]) for x in recorded
     ]
     assert got["data_to"] == "2021-12-31"
-    page = (FOLDER / "report" / "exits.html").read_text()
+    page = (FOLDER / "report" / "2026-12-14_IDEA-093_抢美元信号转现金_事件研究.html").read_text()
     kinds = {"in time": "准时", "late": "迟到", "false": "误报"}
     for x in got["exits"]:
         assert f"<h3>图 5-{x['no']}　{x['on']}　{kinds[x['kind']]}" in page

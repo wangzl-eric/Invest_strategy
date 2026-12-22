@@ -3,7 +3,7 @@
 *2026-12-16 · researcher session spare-4, goal G148 (owner "先开始吧") · every input read to 2021-12-31 only (DX136; stricter
 than the template's 2025-09-30) · lake only · plan: [eda_plan.md](eda_plan.md), committed before any data (4fc9307d,
 11:46:39 SGT) · code: [checks.py](checks.py) (the eleven checks), [run_rest.py](run_rest.py) (looks, panels, page series) ·
-page in Chinese: [steepener.html](steepener.html) · run log: [sandbox_log.jsonl](sandbox_log.jsonl)*
+page in Chinese: [2026-12-16_IDEA-097_做陡动量替代久期_数据探索.html](2026-12-16_IDEA-097_做陡动量替代久期_数据探索.html) · run log: [sandbox_log.jsonl](sandbox_log.jsonl)*
 
 ## 1. Economic logic
 

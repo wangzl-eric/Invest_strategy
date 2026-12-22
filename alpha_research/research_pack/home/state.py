@@ -29,7 +29,7 @@ from alpha_research.research_pack.home.gitsrc import SGT, Commit, GitSource
 
 CARD_REASONS_ZH = "alpha_research/research/card_reasons_zh.yaml"
 OURS = (charter.ZH, charter.CARDS_ZH, CARD_REASONS_ZH)
-READ_ALSO = (reports.OVERRIDES,)  # in the repo, read as it stands
+READ_ALSO = (reports.OVERRIDES, reports.RENAMES)  # in the repo, read as it stands
 PACKAGE_ROOT = Path(__file__).resolve().parents[3]
 QUEUE_OLD = timedelta(hours=24)
 WEEKS = 6
@@ -88,9 +88,9 @@ class View:
     covers: Dict[str, Any] = field(
         default_factory=dict
     )  # card -> curves.Cover of its recorded run (G213)
-    picks: Dict[str, reports.Pick] = field(
+    picks: Dict[str, reports.Reports] = field(
         default_factory=dict
-    )  # card -> its one report (G224)
+    )  # card -> its exploration page, backtest page and related pages (G246)
     outputs: Dict[str, Any] = field(
         default_factory=dict
     )  # card -> [(EDA folder, [outputs.Item])]: the saved files of its EDAs (G232)
@@ -142,7 +142,7 @@ class Home:
         self._changes: Tuple[str, Dict] = ("", {})
         self._github: Tuple[List[Dict], str, Optional[datetime]] = ([], "还没读过", None)
         self._rows: Tuple[Any, List[pipeline.Row]] = (None, [])
-        self._pick_cache: Tuple[Any, Dict[str, reports.Pick]] = (None, {})
+        self._pick_cache: Tuple[Any, Dict[str, reports.Reports]] = (None, {})
 
     # ------------------------------------------------------------------ sources
     def repo(self) -> Repo:
@@ -326,13 +326,18 @@ class Home:
             self._outputs = (repo.sha, found)
         return self._outputs[1]
 
-    def _picks(self, repo: Repo, rows: List[pipeline.Row]) -> Dict[str, reports.Pick]:
-        """Each card's one report: its newest owner HTML page. Cached while main and the reports folder stay as they are."""
+    def _picks(
+        self, repo: Repo, rows: List[pipeline.Row]
+    ) -> Dict[str, reports.Reports]:
+        """Each card's two pages and its related ones (DX178). Cached while main and the reports folder stay as they are."""
         names = reports.names_in(self.reports_dir) if self.reports_dir else []
         key = (repo.sha, tuple(names))
         if self._pick_cache[0] != key:
             moved = pipeline.moved_dates(repo.history)
-            have = [r.id for r in rows if r.edas or r.specs or r.trials]
+            shared = reports.declared(repo.files.get(reports.OVERRIDES, ""))
+            have = [
+                r.id for r in rows if r.edas or r.specs or r.trials or r.id in shared
+            ]
             self._pick_cache = (
                 key,
                 reports.picks(repo.paths, repo.files, have, names, moved),

@@ -160,7 +160,8 @@ def build(card_id: str) -> Path:
         r'<meta name="source-sha256" content="[0-9a-f]{64}">', BUILT, page, count=1
     )
     page = page.replace("</head>", f"{plotly_script()}\n</head>", 1)
-    out = folder / "eda.html"
+    found = sorted(folder.glob(f"*_{card_id}_*_数据探索.html"))
+    out = found[0] if found else ROOT / mdhtml.target(md_path, ROOT)
     old = out.read_text(encoding="utf-8") if out.exists() else ""
     box = re.search(r'<section id="lead-note".*?</section>', old, flags=re.S)
     add = (box.group(0) + "\n" if box else "") + section(card_id, card, folder)

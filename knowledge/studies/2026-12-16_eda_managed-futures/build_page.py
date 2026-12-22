@@ -1,4 +1,4 @@
-"""IDEA-102 EDA page in Chinese (G161): cta.html from the saved results (no look, no new statistic on returns).
+"""IDEA-102 EDA page in Chinese (G161): 2026-12-17_IDEA-102_管理期货趋势展期_数据探索.html from the saved results (no look, no new statistic on returns).
 
 Run: ``PYTHONPATH=. python knowledge/studies/2026-12-16_eda_managed-futures/build_page.py``.
 Reads eda_results.json, results/{rest,failure_review}.json, results/daily.csv.gz and results/positions_weekly.csv.gz;
@@ -337,8 +337,13 @@ $$F = 1.2\\,(0.6\\,F^{{\\text{{trend}}}} + 0.4\\,F^{{\\text{{carry}}}}),\\qquad 
 <script>window.MathJax={{tex:{{inlineMath:[['$','$']]}}}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
 </head><body>{body}
 </body></html>"""
-    (HERE / "cta.html").write_text(page)
-    print("wrote", HERE / "cta.html", len(page) // 1024, "KB")
+    (HERE / "2026-12-17_IDEA-102_管理期货趋势展期_数据探索.html").write_text(page)
+    print(
+        "wrote",
+        HERE / "2026-12-17_IDEA-102_管理期货趋势展期_数据探索.html",
+        len(page) // 1024,
+        "KB",
+    )
 
 
 if __name__ == "__main__":

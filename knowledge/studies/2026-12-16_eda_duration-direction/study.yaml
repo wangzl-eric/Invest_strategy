@@ -16,7 +16,7 @@ inputs:
   - name: IEF, TLT, SHY, TIP, SPY daily bars (total return, opens)
     dataset: yfinance/bars/etf_us/1d
     check: signed-off
-report: duration_direction.html
+report: 2026-12-16_IDEA-101_久期方向可多可空_数据探索.html
 ideas: [IDEA-101]
 verdict: "Recommend close (lead decides). Looks negative (IC -0.067, -0.116, -0.042; ledger 62-64). R1 overlay: A long/flat Sharpe 0.39, B long/short 0.32 vs R1 0.56 (2.7, 3.2 SE), max DD -7.5%/-9.0% vs -5.8%; every trend lookback 6-18 worse, below the median of random directions; guard 2 of 4."
 next_step: "The lead decides the close. Cheap follow-up: R1 against R1 without the duration gate, to show what the existing gate earns."

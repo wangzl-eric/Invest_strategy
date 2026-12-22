@@ -1,7 +1,7 @@
 # EDA — IDEA-096 the base book split into independent signals, and whether they rebuild it (training years only)
 
 <!-- 2026-12-16: created by researcher session spare-4 (lead goal G141). Plan: eda_plan.md, committed and pushed first
-(405a6601). Owner page in Chinese: signals.html. Nothing after 2021-12-31 was read. -->
+(405a6601). Owner page in Chinese: 2026-12-16_IDEA-096_独立信号能否重建底仓_数据探索.html. Nothing after 2021-12-31 was read. -->
 
 *Decomposition only: no allocator, no weights fitted to returns, no trial, no ledger row. Sandbox under DX136; every run is in
 [sandbox_log.jsonl](sandbox_log.jsonl). Numbers below are from `results/decomposition.json` (signals.py) and

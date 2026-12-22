@@ -89,7 +89,7 @@ the gain comes from dropping a slow estimate, not from the futures.
 | SPY | 0.56 | 11.0% | 19.5% | −55.4% | 0.20 | −31.4% | 1.9% |
 
 Candidate less 60/40, Sharpe ratio: −0.10 (95% range −0.59 to +0.36) in sample, −0.15 (−0.53 to +0.20) picked again. Curves,
-every table and the three worst stretches are on the [page](best_book.html); the spec is [candidate.md](candidate.md).
+every table and the three worst stretches are on the [page](2026-12-15_IDEA-095_多放股票急跌止损_数据探索.html); the spec is [candidate.md](candidate.md).
 
 ## 4. Failure conditions
 
