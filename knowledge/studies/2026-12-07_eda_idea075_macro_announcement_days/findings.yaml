@@ -13,11 +13,11 @@ findings:
     where: "§8 Conclusion; P7 looks"
     product: [equity, commodity]
     driver: [calendar]
-    who_pays: "同上"
+    who_pays: '公告前为不确定性付溢价的持有人'
     when: always
     evidence: training_only
     use: stand_alone
-  - zh: "权益在公告日只比其他日子略险：压力那一环只达到事先定的标准的 2/3。"
+  - zh: '公告日各只 ETF 一起动的程度只比平时高一点（共同成分 59.6% 对 57.7%，是事先标准的三分之二），股票在公告日也只比平时险一点点。'
     where: "§8 Conclusion; lead decision after G83"
     product: [equity]
     driver: [calendar]

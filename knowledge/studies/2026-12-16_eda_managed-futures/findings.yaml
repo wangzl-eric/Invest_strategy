@@ -1,7 +1,7 @@
 study: 2026-12-16_eda_managed-futures
 card: IDEA-102
 findings:
-  - zh: "基础底仓下跌的 56 个月里，CTA 账本平均每月 −1.22%（p 1.00），底仓上涨月是 +1.34%：它不是底仓下跌月的对冲。"
+  - zh: '底仓下跌的 56 个月里，趋势跟踪（CTA）组合平均每月也亏 1.22%，底仓上涨的月份赚 1.34%：它不能对冲底仓的下跌。'
     where: "§8 Conclusion; DX148 rule table"
     product: [multi_asset]
     driver: [other]
@@ -9,7 +9,7 @@ findings:
     when: during_stress
     evidence: training_only
     use: risk_warning
-  - zh: "趋势只在 6 个资产类里的 2 个延续（债券 VR 1.17、能源 1.05）；股票 0.75、外汇 0.78、金属 0.80 都在均值回归。"
+  - zh: '趋势只在 6 类资产里的 2 类延续（方差比：债券 1.17，能源 1.05；高于 1 说明会延续）；股票 0.75、外汇 0.78、金属 0.80 都是涨跌后往回走。'
     where: "§9 Where it failed"
     product: [multi_asset]
     driver: [other]
@@ -25,7 +25,7 @@ findings:
     when: during_stress
     evidence: training_only
     use: none
-  - zh: "2014-06 到 2016-02 的油价崩盘里，CTA 商品子账本 +34.1%，底仓商品模块 −34.1%；两本账月度相关 −0.21。"
+  - zh: '2014-06 到 2016-02 油价崩盘时，只做商品的趋势跟踪赚 34.1%，底仓的商品部分亏 34.1%（都按 10% 波动算）；两者的月度相关 −0.21。'
     where: "§8 Conclusion; commodity sub-book table"
     product: [commodity]
     driver: [other]

@@ -9,27 +9,27 @@ findings:
     when: always
     evidence: also_2022_2025
     use: none
-  - zh: "等波动要加杠杆（w 平均 1.8，40% 的交易日封顶在 2），每天两次成交，0.5 个基点下每年成本 4.2% 到 4.8%（2 个基点下 17% 到 19%），1999 年后超过毛优势。"
+  - zh: '要和全天持有一样的波动，隔夜仓位平均得放大到 1.8 倍（40% 的日子顶到 2 倍），而且每天成交两次：单边 0.5 个基点一年就要 4.2% 到 4.8%，1999 年以后超过了它赚的。'
     where: "§9 Why, in the data"
     product: [equity]
     driver: [other]
-    who_pays: "每天开盘收盘各成交一次的账本"
+    who_pays: '每天开盘、收盘各成交一次的人'
     when: always
     evidence: training_only
     use: risk_warning
-  - zh: "跳空风险是真实发生而不是被付费：2001-09 休市（重开夜 −8.2%）和 2020-03-16（−10.4%）让账本亏 23% 和 38%，持有只亏 10% 和 34%。"
+  - zh: '隔夜跳空的风险是真的，却没人为它付钱：2001 年 9 月休市后开盘 −8.2%，2020-03-16 开盘 −10.4%，隔夜组合亏 23% 和 38%，全天持有只亏 10% 和 34%。'
     where: "§9 Why, in the data"
     product: [equity]
     driver: [other]
-    who_pays: "在夜盘加杠杆持有的账本"
+    who_pays: '隔夜加杠杆持有的人'
     when: during_stress
     evidence: one_or_two_cases
     use: risk_warning
-  - zh: "熊市里反弹发生在白天：在 equity_bear 里开始的交易日，持有赚 +14.5%/年，隔夜账本亏 23.8%。"
+  - zh: '熊市里的反弹发生在白天：熊市的交易日里，全天持有每年赚 14.5%，只持有隔夜亏 23.8%。'
     where: "§9 Why, in the data"
     product: [equity]
     driver: [business_cycle]
-    who_pays: "只在夜里持有的账本"
+    who_pays: '只在夜里持有的人'
     when: after_stress
     evidence: training_only
     use: risk_warning

@@ -1,7 +1,7 @@
 study: 2026-12-21_eda_credit-cycle
 card: IDEA-111
 findings:
-  - zh: "信用利差水平指向论点的方向，但很弱（t 1.64 和 1.15），主要靠 2009-01 到 06 和 2020-03 的反弹月（去掉后 LQD t 1.21，HYG t 0.35）。"
+  - zh: '利差宽的时候买信用债，之后收益偏高但很弱（LQD t 1.64，HYG t 1.15），主要靠 2009 年上半年和 2020 年 3 月的反弹（去掉后 t 1.21 和 0.35）。'
     where: "§8 Conclusion"
     product: [credit]
     driver: [business_cycle, valuation]
@@ -9,7 +9,7 @@ findings:
     when: after_stress
     evidence: one_or_two_cases
     use: condition
-  - zh: "利差处于窄位时会再变宽（t 2.37）。"
+  - zh: '利差很窄的时候，之后往往会变宽（t 2.37）。'
     where: "§8 Conclusion"
     product: [credit]
     driver: [valuation, business_cycle]
@@ -17,7 +17,7 @@ findings:
     when: before_stress
     evidence: training_only
     use: condition
-  - zh: "安全档（VCSH、IGSB、HYBB）在利差窄的月份没有额外优势：它们与基础基金的收益波动比之差在 3 对里都更小（−0.22、−0.08、−0.17）。"
+  - zh: '利差窄的时候换成短期或 BB 级这类安全档，没有额外好处：3 对基金的收益波动比都更低（−0.22、−0.08、−0.17）。'
     where: "§9 Where it failed"
     product: [credit]
     driver: [valuation]
@@ -25,7 +25,7 @@ findings:
     when: before_stress
     evidence: training_only
     use: risk_warning
-  - zh: "2008 年利差从 6 月起就宽，最糟的一个季度在其后：宽之后变得更宽，所以逢宽加仓的速度必须事先固定。"
+  - zh: '2008 年利差从 6 月起就已经很宽，最糟的一个季度在那之后：宽了还会更宽，所以逢宽加仓的速度必须事先定好。'
     where: "§8 Conclusion; §9"
     product: [credit]
     driver: [business_cycle]

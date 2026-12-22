@@ -1,15 +1,15 @@
 study: 2026-12-16_eda_duration-insurance
 card: IDEA-103
 findings:
-  - zh: "债券袖在持续的债券熊市里有效：熊市里趋势的 12 个月方差比 1.60（高于 1 说明有趋势），三次观察 t 3.2、2.7、2.1，9 个分组里 9 个都是正回报。"
-    where: "§9 Weak points; §8 Conclusion"
+  - zh: '债券长期下跌时，按趋势离场有用：下跌确实会延续（12 个月方差比 1.60，高于 1 说明有趋势），三次观察 t 3.1、2.7、2.3，9 段债券熊市里 9 段都有赚头。'
+    where: '§9 Weak points; §8 Conclusion; t re-read under the right lag: alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md'
     product: [rates]
     driver: [rates, inflation]
     who_pays: "债券持有人（持续的利率上行里）"
     when: during_stress
     evidence: training_only
     use: condition
-  - zh: "它在债券是亏损来源时有效（1977–81：普通 −18.4%，A +0.1%，B +19.5%），在股票是亏损来源、债券是对冲时有害（2008：−22.8% 对 −18.6%）。"
+  - zh: '亏损来自债券时有用（1977–81 年 60/40 亏 18.4%，趋势离场后 +0.1%，反手做空 +19.5%）；亏损来自股票、债券在保护组合时有害（2008 年 −22.8% 对 −18.6%）。'
     where: "§9 Why, in the data"
     product: [multi_asset, rates]
     driver: [rates, business_cycle]
@@ -17,7 +17,7 @@ findings:
     when: during_stress
     evidence: one_or_two_cases
     use: risk_warning
-  - zh: "区分两者的是股债相关性：通胀型熊市里为正，通缩型崩盘里为负；套保失效在熊市里 +0.095，熊市外 +0.005。"
+  - zh: '差别在股债是否同涨同跌：通胀型熊市里同跌，通缩型崩盘里债券涨。债券熊市里两者的相关是 +0.095，其余时间 +0.005。'
     where: "§9 Why, in the data"
     product: [multi_asset, rates]
     driver: [inflation, rates]
@@ -25,7 +25,7 @@ findings:
     when: during_stress
     evidence: training_only
     use: condition
-  - zh: "60/40 代理的通过只靠 1968–74 年一次回撤、只在计划的 12 个月回看下成立（卡玛差 0.002），1982–2021 年整体更差。"
+  - zh: '它对 60/40 的改善只靠 1968–74 年一次回撤，也只在看过去 12 个月时成立（卡玛只差 0.002）；1982–2021 年整体更差。'
     where: "§9 Where it is weak"
     product: [multi_asset]
     driver: [rates]

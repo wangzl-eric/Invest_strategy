@@ -17,7 +17,7 @@ findings:
     when: after_stress
     evidence: training_only
     use: risk_warning
-  - zh: "门控关着时这 4 只基金每天赚 2.35 个基点，开着时是 2.11；2008–2021 年另外 33 次报警平均每次亏 0.32%，24 次亏钱，收益集中在 2020 年 3 月一次。"
+  - zh: '报警减仓期间，这 4 只基金每天照样赚 2.35 个基点，其余日子 2.11；2008–2021 年除 2020 年 3 月外的 33 次报警平均每次亏 0.32%，24 次亏钱。'
     where: "§8 Conclusion; lead decision"
     product: [credit, rates]
     driver: [flows]
@@ -29,7 +29,7 @@ findings:
     where: "§9 failure review, why in the data"
     product: [credit, rates]
     driver: [flows]
-    who_pays: "同上"
+    who_pays: '按报警离场的人'
     when: after_stress
     evidence: training_only
     use: risk_warning

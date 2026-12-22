@@ -1,7 +1,7 @@
 study: 2026-12-12_eda_hedging-pressure
 card: IDEA-061
 findings:
-  - zh: "20 个商品品种里 19 个，生产商和商家净空头；管理基金和互换交易商承担了其周变化的中位数 94%。"
+  - zh: '20 个商品里有 19 个，生产商和贸易商净做空；他们每周的仓位变化，94%（中位数）由管理基金和互换交易商接走。'
     where: "§8 Conclusion; who row"
     product: [commodity]
     driver: [flows]
@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: condition
-  - zh: "套保压力不等同持有收益或动量，两者合计只解释它排名的 18%。"
+  - zh: '套保压力不是持有收益或动量换了个名字：两者合起来只解释它排名的 18%。'
     where: "§8 Conclusion"
     product: [commodity]
     driver: [flows, carry]
@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: condition
-  - zh: "三分之二的排名方差是各品种的固定次序（同一类资产里排序后 12 个月排名自相关 0.714，持有收益和 12-1 动量留下 0.876 无法解释），动起来的是同一类资产里的部分。"
+  - zh: '套保压力的排名三分之二是各品种固定的高低；改成只和同类商品比才会动（隔 12 个月的相关 0.714），而且 88% 不能由持有收益和动量解释。'
     where: "§8 Post hoc"
     product: [commodity]
     driver: [other]

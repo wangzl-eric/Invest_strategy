@@ -13,7 +13,7 @@ findings:
     where: "§8 Conclusion; P7-1, P7-2"
     product: [volatility, equity]
     driver: [calendar, volatility]
-    who_pays: "同上"
+    who_pays: '在数据发布前为保护付溢价的对冲者'
     when: always
     evidence: training_only
     use: none
@@ -29,7 +29,7 @@ findings:
     where: "§8 Close memo"
     product: [volatility, equity]
     driver: [calendar, volatility]
-    who_pays: "同上"
+    who_pays: '无'
     when: always
     evidence: also_2022_2025
     use: condition

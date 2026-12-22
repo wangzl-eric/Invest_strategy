@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "到期周 VIX 只多跌 0.77%（t −0.67，改正日历后），那一周也没有更平静（比率 1.01），所以痕迹链没有成立。"
+  - zh: '到期周 VIX 只比平时多跌 0.77%（t −0.67，改正日历后），那一周的波动也没有更小（是平时的 1.01 倍）：看不到做市商对冲压住波动的迹象。'
     where: "§8 Conclusion; trace rows"
     product: [equity]
     driver: [volatility, calendar]

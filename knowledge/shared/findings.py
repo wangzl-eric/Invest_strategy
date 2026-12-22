@@ -77,7 +77,7 @@ EVIDENCE: Dict[str, str] = {
 }
 USE: Dict[str, str] = {
     "stand_alone": "可单独成策略",
-    "condition": "给别的账本做条件",
+    "condition": "给别的策略做条件",
     "risk_warning": "风险提示",
     "none": "没有用处",
 }
@@ -99,6 +99,19 @@ REFUSED = (
     (
         r"先验|功效|有效下注|独立下注|通过概率|合成世界|多少机会",
         "a pass chance, power or made-up world (DX155, DX156, DX165)",
+    ),
+    (r"账本", "账本 (a book): say 组合 or 底仓"),
+    (
+        r"门控|债券袖|袖子|各自袖",
+        "gate and sleeve: say the rule that cuts the position, and the bond part",
+    ),
+    (
+        r"未签名|带符号|水平中性|虚拟变量|痕迹链|链条|持有收益链|择时读法",
+        "the checks' own terms: say what was measured",
+    ),
+    (
+        r"CM30|(?<![A-Za-z])[a-z]+_[a-z]+",
+        "internal names such as high_vol: say it in Chinese",
     ),
     (
         r"\d(?:\.\d+)?e[+-]?\d+",

@@ -1,7 +1,7 @@
 study: 2026-12-21_eda_insider-market-tilt
 card: IDEA-112
 findings:
-  - zh: "全市场的内部人买入广度在下跌之后上升（与 SPY 前 126 个交易日收益的排名相关 −0.68），不只是价格（−0.53）。"
+  - zh: '大盘跌过之后，买自家股票的内部人变多（和标普前 126 个交易日收益的相关 −0.68），不只是因为价格低（−0.53）。'
     where: "§2 chain table, pressure and trace rows"
     product: [equity]
     driver: [flows]
@@ -9,7 +9,7 @@ findings:
     when: after_stress
     evidence: training_only
     use: condition
-  - zh: "训练期里的倾斜收益每月 +0.129%（t 1.04，143 个月）全部来自 2020-02 到 2020-06；去掉后是 −0.002%（t −0.02）。"
+  - zh: '按内部人买入调整股票仓位，训练期每月多赚 0.129%（t 1.04，143 个月），全部来自 2020 年 2 到 6 月；去掉后是 −0.002%（t −0.02）。'
     where: "§8 Lead decision; §9"
     product: [equity]
     driver: [flows, business_cycle]
@@ -25,7 +25,7 @@ findings:
     when: after_stress
     evidence: one_or_two_cases
     use: risk_warning
-  - zh: "买入广度高于 1 的 52 个月里，倾斜赚 +28.8%；低于 1 的 91 个月亏 −10.4%：收益来自大跌后的广泛买入，不是内部人安静时少持有。"
+  - zh: '内部人买入比平时多的 52 个月里合计赚 28.8%，比平时少的 91 个月亏 10.4%：赚的是大跌后普遍买入的那几个月。'
     where: "§9 Why, in the data"
     product: [equity]
     driver: [flows]

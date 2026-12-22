@@ -25,7 +25,7 @@ findings:
     when: after_stress
     evidence: one_or_two_cases
     use: condition
-  - zh: "收益来自政策周期并带水平暴露（对 IEF 的月 beta −0.65）；2010 年代 2 年期贴着零，斜率只跟 10 年期走，未签名的陡峭化亏了 44%。"
+  - zh: '做陡曲线的收益来自加息降息周期，还带着利率方向的敞口（对 IEF 的月 beta −0.65）；2010 年代 2 年期贴着零，斜率只跟着 10 年期走，不看时机一直做陡亏了 44%。'
     where: "§9 Why, in the data"
     product: [rates]
     driver: [rates]

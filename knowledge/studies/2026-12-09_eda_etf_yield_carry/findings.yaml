@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: risk_warning
-  - zh: "持有收益链只在信用类成立（8 只基金，相关 +0.43），范围太窄，撑不起一个筛选。"
+  - zh: '“分红高的基金收益也高”只在信用债基金里成立（8 只，相关 +0.43），面太窄，做不成横向比较。'
     where: "§8 Conclusion"
     product: [credit]
     driver: [carry]
@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "资本利得分配混在分红里，使 3 个类别超过了测量警告线。"
+  - zh: '国际股票、信用债和行业基金里，约 11% 到 12% 的基金月份混进了一次性的资本利得分红，算出来的分红率偏高。'
     where: "§8 Conclusion"
     product: [equity, credit]
     driver: [other]

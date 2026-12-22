@@ -1,11 +1,11 @@
 study: 2026-12-02_eda_idea066_bear_gate_momentum
 card: IDEA-066
 findings:
-  - zh: "两年亏损之后的 46 个熊市月末，77 只权益 ETF 的 12-1 动量排名反着走：排名与下月收益的相关 −0.053（t −2.15），其余月份是 +0.043（t 2.26）。"
-    where: "§8 Conclusion"
+  - zh: '大盘两年累计亏损后的 46 个月末，77 只股票 ETF 的动量排名方向反了（和下月收益的相关 −0.053，t −1.12），平时是 +0.043（t 1.78）：像是熊市反弹，但两边都不到 2。'
+    where: '§8 Conclusion; t re-read under the right lag: alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md'
     product: [equity]
     driver: [business_cycle]
-    who_pays: "熊市里仍持有过去赢家的动量账本（反弹由跌得多的领涨）"
+    who_pays: '熊市里仍持有过去赢家的动量组合（反弹由跌得多的领涨）'
     when: after_stress
     evidence: one_or_two_cases
     use: condition
@@ -17,7 +17,7 @@ findings:
     when: after_stress
     evidence: one_or_two_cases
     use: risk_warning
-  - zh: "2022 年后的保留期里没有出现熊市状态，所以这个反转在保留期里没法再看一遍。"
+  - zh: '2022 年以后没有再出现“两年累计亏损”的熊市，所以这个反转没有新数据可以再看一遍。'
     where: "§8 Conclusion, second caution"
     product: [equity]
     driver: [business_cycle]

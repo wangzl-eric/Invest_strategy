@@ -1,7 +1,7 @@
 study: 2026-12-15_eda_best-book
 card: IDEA-095
 findings:
-  - zh: "把股票部分从 10% 加到 20% 和 40%，夏普从 0.61 降到 0.56 和 0.49，卡玛从 0.22 降到 0.20 和 0.16；记录的账本是 0.60 和 0.23。"
+  - zh: '把底仓的股票部分从 10% 加到 20% 和 40%，夏普从 0.61 降到 0.56 和 0.49，卡玛从 0.22 降到 0.20 和 0.16（原来的底仓是 0.60 和 0.23）。'
     where: "§9 Failure review, where it failed"
     product: [multi_asset, equity]
     driver: [other]
@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "趋势分数之后，10% 的股票部分已占账本风险的 46%（20% 占 78%，40% 占 93%），它与其余部分几乎不相关（−0.01）。"
+  - zh: '经过趋势减仓之后，10% 的股票部分已经占组合风险的 46%（20% 占 78%，40% 占 93%），它和其余部分几乎不相关（−0.01）。'
     where: "§9 Why, in the data"
     product: [multi_asset, equity]
     driver: [other]
@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: condition
-  - zh: "账本的 1.5 倍杠杆上限在趋势分数砍仓之前测量，所以只用了 49% 的资本；把上限放在砍仓之后，同夏普每年多 2.7%。"
+  - zh: '底仓的 1.5 倍总仓位上限是在趋势减仓之前算的，所以只用了 49% 的资本；改成减仓之后再算，夏普不变，每年多赚 2.7%。'
     where: "§9 Why, in the data"
     product: [multi_asset]
     driver: [other]
@@ -25,7 +25,7 @@ findings:
     when: always
     evidence: training_only
     use: condition
-  - zh: "期货表确实改善了股票 1 到 2 周的波动预测（损失低 7.7%，11 个年份全部如此），但到月度账本用的一个月就不行了，而且 VIX 已经包含它。"
+  - zh: '期货数据确实让股票未来 1 到 2 周的波动预测更准（误差低 7.7%，11 个年份都是），但到底仓用的一个月就没用了，而且 VIX 已经包含了这些信息。'
     where: "§8 Conclusion"
     product: [equity, volatility]
     driver: [volatility]

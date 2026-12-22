@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "2010–2025 年国债平值隐含波动平均 10.1 点，之后实现 10.0 点，是公平预测；对冲后的空头跨式只留下 2.6% 的权利金。"
+  - zh: '2010–2025 年国债平值隐含波动平均 10.1 点，之后实现 10.0 点，定价很公平；卖方对冲后只留下权利金的 2.6%。'
     where: "§8 Close memo"
     product: [rates, volatility]
     driver: [volatility]

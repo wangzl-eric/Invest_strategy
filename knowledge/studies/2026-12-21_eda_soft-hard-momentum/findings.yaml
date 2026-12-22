@@ -9,23 +9,23 @@ findings:
     when: before_stress
     evidence: training_only
     use: condition
-  - zh: "股票并没有因这个差被补偿：对 SPY 的斜率 −0.0005（t −0.26），信用只弱弱为正（t 0.41）。"
-    where: "§8 Conclusion; §9 Scope comparison"
+  - zh: '股票没有为这个差多付报酬：对标普下个月收益没有预测力（t −0.17），对信用债也几乎没有（t 0.33）。'
+    where: '§8 Conclusion; §9 Scope comparison; t re-read under the right lag: alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md'
     product: [equity, credit]
     driver: [business_cycle]
     who_pays: "无"
     when: always
     evidence: training_only
     use: none
-  - zh: "唯一为正的读法是 SPY 的 10 个月趋势仍说持有的月份（t 1.97）。"
-    where: "§8 Conclusion; §9 Scope comparison"
+  - zh: '唯一偏正的读法，是标普 10 个月趋势仍然向上的那些月份（t 1.64，不到 2）。'
+    where: '§8 Conclusion; §9 Scope comparison; t re-read under the right lag: alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md'
     product: [equity]
     driver: [business_cycle]
     who_pays: "无"
     when: before_stress
     evidence: training_only
     use: condition
-  - zh: "状态的 21 段里，6 段（36 个月）出现在活动动量大幅下滑之前，15 段（109 个月）只是软着陆；6 段大跌里 5 段开始时调查低于自己的均值，15 段软着陆里是 7 段。"
+  - zh: '调查数据转弱的 21 段里，6 段（36 个月）后面跟着经济大幅下滑，15 段（109 个月）只是软着陆；前者有 5 段一开始调查就低于平均，后者只有 7 段。'
     where: "§9 Why, in the data"
     product: [multi_asset]
     driver: [business_cycle]

@@ -17,8 +17,8 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "扣掉 12-1 动量之后，接近高点的排名和下个月收益几乎无关（相关 0.004，p 0.41）。"
-    where: "§8 Conclusion; P7-2"
+  - zh: '扣掉 12-1 动量之后，“接近高点”的排名和下个月收益几乎无关（相关 0.004，p 0.40）。'
+    where: '§8 Conclusion; P7-2; t re-read under the right lag: alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md'
     product: [equity]
     driver: [other]
     who_pays: "无"

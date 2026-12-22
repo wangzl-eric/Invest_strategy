@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "趋势门控漏掉的 3 次快速崩盘（1997-02、1997-10、2018-02）都从平静起步，波动缩放也是到了谷底或之后才降到 0.5。"
+  - zh: '趋势规则漏掉的 3 次快速崩盘（1997-02、1997-10、2018-02）都从平静中开始；按波动减仓也要到谷底或之后才减到一半。'
     where: "§8 Conclusion"
     product: [equity]
     driver: [volatility]
@@ -17,7 +17,7 @@ findings:
     when: during_stress
     evidence: one_or_two_cases
     use: risk_warning
-  - zh: "在趋势门控之上，波动缩放在谷底最多再去掉 0.11 的 SPY 仓位，它基本上就是已记录的 rv_stress 输入（相关 −0.88）。"
+  - zh: '有了趋势规则以后，按波动减仓在谷底最多再减 11 个点的股票仓位；它和已有的压力指标几乎是同一个东西（相关 −0.88）。'
     where: "§8 Lead decision"
     product: [equity]
     driver: [volatility]

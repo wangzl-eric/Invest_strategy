@@ -1,7 +1,7 @@
 study: 2026-12-13_eda_liquidity_gate
 card: IDEA-093
 findings:
-  - zh: "五个流动性迹象会一起上升（2008 年秋和 2020 年 3 月两次都出现），但这一对门控的 28 次警报里 24 次是假的。"
+  - zh: '五个流动性紧张的迹象会一起上升（2008 年秋和 2020 年 3 月两次都是），但按“VIX 近月贵过远月，加上美元急涨”减仓，28 次警报里 24 次是假的。'
     where: "§8 Conclusion; lead decision"
     product: [multi_asset]
     driver: [flows]
@@ -9,7 +9,7 @@ findings:
     when: during_stress
     evidence: one_or_two_cases
     use: risk_warning
-  - zh: "在那 2 次已知挤兑之外，这一对门控的 24 次退出平均每次亏 1.49%（扣成本后），只有 5 次盈利。"
+  - zh: '除了那 2 次已知的挤兑，另外 24 次减仓平均每次亏 1.49%（扣成本后），只有 5 次赚钱。'
     where: "§8 Conclusion; lead decision"
     product: [multi_asset]
     driver: [flows]
@@ -21,7 +21,7 @@ findings:
     where: "§8 Conclusion"
     product: [multi_asset]
     driver: [flows]
-    who_pays: "同上"
+    who_pays: '按警报离场的人（离场后错过反弹）'
     when: after_stress
     evidence: training_only
     use: risk_warning

@@ -1,7 +1,7 @@
 study: 2026-12-01_eda_idea065_basis_momentum
 card: IDEA-065
 findings:
-  - zh: "基差动量评分与 12-1 动量（相关 0.26）和持有收益（0.14）基本不重叠。"
+  - zh: '基差动量（近月和次月期货谁涨得多）的排名，和 12-1 动量（相关 0.26）、持有收益（0.14）基本不重叠。'
     where: "§2 chain table, trace row score_is_not_momentum_or_carry"
     product: [commodity]
     driver: [carry]
@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: condition
-  - zh: "评分能持续约一个月（1 个月排名自相关 0.87），12 个月后几乎无关（−0.04），6 个商品品种的排名变动达到 10%。"
+  - zh: '这个排名能维持约一个月（1 个月自相关 0.87），一年后就换了（−0.04）；6 个商品都轮流排到过头尾，各占至少 10% 的月末。'
     where: "§2 chain table, trace and returns rows"
     product: [commodity]
     driver: [carry]
@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: condition
-  - zh: "带符号的链条只在 8 个商品品种里的 6 个上成立。"
+  - zh: '8 个商品里只有 6 个能按理由定出做多还是做空，横向比较的面太窄。'
     where: "§8 Conclusion; returns row"
     product: [commodity]
     driver: [carry]

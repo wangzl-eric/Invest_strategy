@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: condition
-  - zh: "14 个市场的套保压力排名几乎是固定倾向：1 个月自相关 0.99、12 个月 0.85，72% 的排名由四个已知特征和一个国债虚拟变量解释。"
+  - zh: '14 个市场的套保压力排名几乎不变（隔 1 个月的相关 0.99，隔 12 个月 0.85）：金属总被做空，国债总被做多；四个已知特征加上“是不是国债”就解释了 72%。'
     where: "§8 Conclusion"
     product: [commodity]
     driver: [other]

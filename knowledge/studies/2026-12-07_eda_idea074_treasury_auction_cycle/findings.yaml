@@ -9,15 +9,15 @@ findings:
     when: always
     evidence: training_only
     use: stand_alone
-  - zh: "训练期里两种择时读法都很强（ETF 内 t 6.71，水平中性 t 6.14），在没有做市商主导的年份仍保留三分之二（t 2.57）。"
+  - zh: '国债拍卖前后的择时信号在训练期很强（t 6.71），扣掉国债整体涨跌后仍有 t 6.14；2015–2021 年做市商份额变小后，效果剩三分之二（t 2.57）。'
     where: "§8 Conclusion; P7 looks"
     product: [rates]
     driver: [flows, calendar]
-    who_pays: "同上"
+    who_pays: '拍卖前后需要消化供给的做市商，向提供流动性的投资者让价'
     when: always
     evidence: training_only
     use: stand_alone
-  - zh: "做市商份额在下降，所以 2022 到 2025 年的保留期可能比训练期读得弱。"
+  - zh: '做市商在拍卖里的份额一直在降（2008–2014 年中位数 46%，2015–2025 年 21%），所以 2022 年以后的效果可能更弱。'
     where: "§8 Conclusion; spec decision"
     product: [rates]
     driver: [flows]

@@ -1,7 +1,7 @@
 study: 2026-12-21_eda_vix-term-premium
 card: IDEA-108
 findings:
-  - zh: "对冲者在 92% 的周里净多波动率，VIX 期限结构在 84% 的交易日是升水（contango）。"
+  - zh: '对冲的一方在 92% 的周里净买入波动率；VIX 期货在 84% 的交易日远月比近月贵。'
     where: "§8 Conclusion; who and curve rows"
     product: [volatility]
     driver: [flows, carry]
@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "做空 VIX 期货的收益就是股票 beta：扣掉同 beta 的 ES 持有后，残差每月 −1.72%（t −1.27），在所有对冲窗口、期限和 SVXY 下都为负。"
+  - zh: '做空 VIX 期货赚的其实就是股票的钱：扣掉同样股票敞口的标普期货后，每月 −1.72%（t −1.27），换对冲窗口、期限或 SVXY 都是负的。'
     where: "§8 Conclusion; §9 Scope comparison"
     product: [volatility, equity]
     driver: [volatility, carry]
@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: risk_warning
-  - zh: "2018-02-05 一天 CM30 +99.6%，10% 的账本一天亏 10%；在 10% 权重下，两次谷底各吃掉 11.2% 和 15.9% 的账本。"
+  - zh: '2018-02-05 一天，30 天期的 VIX 期货涨了 99.6%，放 10% 仓位一天就亏掉组合的 10%；两次最深的下跌分别吃掉组合的 11.2% 和 15.9%。'
     where: "§8 Conclusion; §9 Why"
     product: [volatility]
     driver: [volatility]
@@ -25,7 +25,7 @@ findings:
     when: during_stress
     evidence: one_or_two_cases
     use: risk_warning
-  - zh: "残差在 352 个股票回撤日里赚了 42%（总和），其余 2,725 个交易日亏了 159%：大跌日 VIX 期货动 ES 的 4 倍，平常上涨日对冲亏得比空头赚得多。"
+  - zh: '扣掉股票后，它在 352 个股市回撤日合计赚 42%，在其余 2,725 天合计亏 159%：大跌时 VIX 期货的动静是标普的 4 倍，平常的上涨日里对冲亏得比它赚得多。'
     where: "§9 Why, in the data"
     product: [volatility, equity]
     driver: [volatility]

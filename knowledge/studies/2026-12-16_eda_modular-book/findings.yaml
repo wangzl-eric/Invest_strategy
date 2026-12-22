@@ -1,7 +1,7 @@
 study: 2026-12-16_eda_modular-book
 card: IDEA-096
 findings:
-  - zh: "把底仓拆成模块后，两本账的日收益 R² 是 0.992 和 0.983（预先承诺 0.95），残差均值只占账本均值的 5% 和 4%。"
+  - zh: '把底仓拆成模块再拼回去，几乎完全还原：每日收益的 R² 是 0.992 和 0.983（事先定的线是 0.95），对不上的部分只占收益的 5% 和 4%。'
     where: "§8 Conclusion; R0"
     product: [multi_asset]
     driver: [other]
@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: condition
-  - zh: "训练期里 10 年收益率 63 天内升 0.5 个点之后，债券在 2006–2021 年反而反弹，所以训练期里看不到利率上升时的失败。"
+  - zh: '10 年收益率三个月内升 0.5 个点之后，债券在 2006–2021 年反而反弹；所以训练期里看不到“利率上升时亏钱”。'
     where: "§8 Conclusion"
     product: [multi_asset, rates]
     driver: [rates]
