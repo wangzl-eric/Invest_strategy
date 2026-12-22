@@ -17,7 +17,7 @@ findings:
     when: during_stress
     evidence: also_2022_2025
     use: risk_warning
-  - zh: "TLT 2020-08 到 2023-10 回撤 48%，到 2025-09 还没收复，接近 SPY 2000 到 2002 年的 47%；国债安全，但回到原来位置可能要很多年。"
+  - zh: "TLT 2020-08 到 2023-10 回撤 48.3%，到 2025-09 还没收复，接近 SPY 2000 到 2002 年的 47.5%；国债安全，但回到原来位置可能要很多年。"
     where: "§3 表 3.7"
     product: [rates]
     driver: [rates, inflation]

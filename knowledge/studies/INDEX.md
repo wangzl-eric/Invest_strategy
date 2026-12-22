@@ -97,7 +97,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: How do US Treasury ETFs and futures behave: what drives their returns, how bad are the tails, how do they sit in the business cycle, inflation and policy, supply and holders, and who moves first in a stress?
 - **Verdict**: Description only, no look spent. 88% of daily yield changes is one level factor; fat tails are daily (IEF excess kurtosis 2.5) not monthly; volatility after good and bad days is the same in Treasuries (IEF 1.31 and 1.28 times) unlike SPY; TLT fell 48% from 2020-08 to 2023-10 and has not recovered; stock-bond correlation turns positive when CPI is above 3%; the three inversions before 2001, 2007 and 2020 led recession peaks by 7, 16 and 8 months; leveraged funds hold a futures short mirrored by asset managers (about 1.1 and 1.2 trillion dollars in 2025-09). Two hypotheses written down, untested.
-- **Next step**: Lead reads the page; sign-offs pending for the FRED series and the NBER dates file before the page is sent out; CME-derived sections (OZB implied volatility, daily futures) wait for the Databento terms on file.
+- **Next step**: Lead reads the page; every input is signed off (see section 11 of the page); CME-derived sections (OZB implied volatility, daily futures after 2010-05) wait for the Databento terms on file.
 
 | Input | From | Check |
 |---|---|---|

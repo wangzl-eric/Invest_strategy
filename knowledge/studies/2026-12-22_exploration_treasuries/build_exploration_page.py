@@ -81,7 +81,7 @@ def tbl(sec, title, head, rows, how, means, kind=""):
     b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
     k = f"<p class='kind'>{kind}</p>" if kind else ""
     return label, (
-        f"<p class='cap'>{label}　{title}</p>{k}<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>"
+        f"<p class='cap'>{label}　{title}</p>{k}<div class='tw'><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>"
         f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>"
     )
 
@@ -555,7 +555,7 @@ def section3() -> str:
         ["", "高点", "低点", "收复", "深度", "高点到低点（交易日）", "低点到收复（交易日）"],
         rows7,
         "从历史最高点到低点的跌幅，到再次回到最高点为止算一次，各次不重叠。",
-        f"TLT 在 2020-08-04 到 2023-10-19 的回撤 {pct(dd['TLT'][0]['depth'], 0)}，接近 SPY 在 2000–2002 年的 {pct(dd['SPY'][1]['depth'], 0)}、比 2020 年 3 月的 {pct(dd['SPY'][2]['depth'], 0)} 深，SPY 最深的是 2007–2009 年的 {pct(dd['SPY'][0]['depth'], 0)}；TLT 到 2025-09-30 还没有收复；IEF 同一段 {pct(dd['IEF'][0]['depth'], 0)}。"
+        f"TLT 在 2020-08-04 到 2023-10-19 的回撤 {pct(dd['TLT'][0]['depth'], 1)}，接近 SPY 在 2000–2002 年的 {pct(dd['SPY'][1]['depth'], 1)}、比 2020 年 3 月的 {pct(dd['SPY'][2]['depth'], 1)} 深，SPY 最深的是 2007–2009 年的 {pct(dd['SPY'][0]['depth'], 1)}；TLT 到 2025-09-30 还没有收复；IEF 同一段 {pct(dd['IEF'][0]['depth'], 1)}。"
         "“国债是安全资产”在名义上成立，在“回到原来位置要多久”这个意义上不成立。",
     )
     return f"""
@@ -785,7 +785,7 @@ def section5() -> str:
         rowsp,
         "日期是人工输入的，用联邦基金有效利率核对：日期后 10 个交易日的中位数减前 10 个交易日的中位数，在调整方向上至少 15 个基点，否则这个日期被丢弃，依赖它的窗口不列出。"
         "ETF 总收益只有 2002-07 之后；更早的周期只有收益率变动。窗口的结尾读到 2025-09-30。括号里的数是核对用的基点数，不是调整幅度。",
-        f"10 个周期里有 {nfail} 个周期的一个端点没通过核对（{failtxt}）：联邦基金有效利率在这些日期附近本来就在下行或上行，10 个交易日的中位数差不出 15 个基点，不一定是日期不对。丢弃的窗口在表里是“—”。"
+        f"{len(cyc)} 个周期里有 {nfail} 个周期的一个端点没通过核对（{failtxt}）：联邦基金有效利率在这些日期附近本来就在下行或上行，10 个交易日的中位数差不出 15 个基点，不一定是日期不对。丢弃的窗口在表里是“—”。"
         "能看的几轮里，加息周期里短端收益率涨得多、长端少（2004–2006：2 年 +251、30 年 −15 个基点，几乎是“平坦化”的典型）；最后一次加息之后 6 个月 10 年收益率在 1994、1999、2004、2015–2018 年都是下降的。"
         "2022–2023 年是例外：加息前 6 个月国债已经跌了（TLT −10.7%），最后一次加息之后的 6 个月 10 年收益率还升了 29 个基点。样本只有 5–6 轮，一轮一轮看，不要平均。",
     )
@@ -899,7 +899,7 @@ def section6() -> str:
         ],
         rows4,
         "四个事件的窗口在计划里先定好，不是按数据挑出来的。每个事件单独一行，不求平均。",
-        "每个事件各有各的故事：2020 年 3 月国债被抛、杠杆基金的净空头缩小（基差交易被平仓），美联储同期买了 5000 多亿美元；"
+        "每个事件各有各的故事：2020 年 3 月国债被抛、杠杆基金的净空头缩小（基差交易被平仓），美联储同期增持了约 500 十亿美元；"
         "2022 年全年收益率上行，美联储开始缩表，资产管理人加多、杠杆基金加空（基差交易重新扩大）；2023 年 8 至 10 月只有长端动（30 年 +101、2 年 +20），这个窗口被市场普遍归为“期限溢价上升”（赤字和供给的消息）；"
         "2025 年 4 月 10 年收益率几乎没动（−6 个基点），2 年下行、30 年略升，TLT 当月 −1.4%：这个月里长债没有涨。",
     )
@@ -1017,10 +1017,10 @@ def section8() -> str:
 <table><thead><tr><th>要什么</th><th>为什么这一页没有</th><th>补上要什么</th></tr></thead><tbody>
 <tr><td>期货与现货的基差（cash-futures basis）：期货隐含的回购利率和实际回购利率的差</td><td>需要每只可交割债券自己的价格，ETF 和 FRED 的固定期限收益率不够。财政部的 FedInvest 日价格是免费的，第一个日期没有核对。</td><td>下载 FedInvest 的每日价格，所有者先签收；一张新卡</td></tr>
 <tr><td>互换利差（invoice spread）：国债和同期限利率互换之间的差</td><td>所有者 2026-12-22 口头：只看国债 ETF 或期货，不买互换利率数据。</td><td>互换利率数据（付费），所有者决定</td></tr>
-<tr><td>国债期权的隐含波动率（OZB）</td><td>来自 CME 数据；Databento 条款没有备案之前，CME 派生的数字和页面只留在这台机器上。这一页不读 CME 数据。</td><td>条款备案之后可以加一节，数据不入仓库</td></tr>
+<tr><td>国债期权的隐含波动率（OZB）</td><td>来自 CME 数据，这一页不读 CME 的行情。</td><td>Databento 条款备案之后可以加一节</td></tr>
 <tr><td>2010 年 6 月之后的期货日收益</td><td>CME 数据，同上；pysystemtrade 的回溯价只签收了周度和月度、只到 2010-05。</td><td>同上</td></tr>
 <tr><td>1993 年之前的国债行情</td><td>RES-001 保留窗口（1970–1992 年）：这一页不读 1993 年之前的任何国债收益率、期货或 ETF。</td><td>保留窗口释放（所有者）</td></tr>
-<tr><td>USREC 等 FRED 序列的签收</td><td>NBER 衰退月份用 <code>nber_cycles.yaml</code>（NBER 网站），没有用 FRED 的 USREC。FRED 的 DGS 系列、DFF、CPI 等 2026-12-22 签收（WARN）。</td><td>—</td></tr>
+<tr><td>USREC 等 FRED 序列的签收</td><td>NBER 衰退月份用 <code>nber_cycles.yaml</code>（NBER 网站），没有用 FRED 的 USREC。FRED 的签收记录在第 11 节。</td><td>—</td></tr>
 </tbody></table>
 <p><b>在这里产生的假说（都未检验，没有花任何看数）。</b></p>
 <ol>
@@ -1136,13 +1136,13 @@ def head_box() -> str:
 <ul>
 <li><b>久期：</b>SHY 约 {num(S1['duration'][0]['duration'], 1)} 年，IEF {num(S1['duration'][2]['duration'], 1)}，TLT {num(S1['duration'][3]['duration'], 1)}，ZROZ {num(S1['duration'][4]['duration'], 0)}（表 1.1）；同一期限的 ETF 和期货周相关 0.92–0.97，扣现金利息后没有可分辨的差（表 1.2）。</li>
 <li><b>尾巴：</b>日频肥尾（IEF 超额峰度 {num(d['IEF']['excess_kurtosis'], 1)}），月频接近正态；去掉 2020 年春天或 2007–2010 年，同样波动下的预期亏损几乎不变（表 3.2）。坏日子之后波动升高，涨日子之后也是，没有股票那样的偏向下跌（SPY {num(lv['SPY all']['ratio'], 1)} 和 {num(lv['SPY all']['ratio_good'], 1)}，IEF {num(lv['IEF all']['ratio'], 1)} 和 {num(lv['IEF all']['ratio_good'], 1)}，表 3.6）。</li>
-<li><b>最深的回撤：</b>TLT 2020-08 到 2023-10 {pct(dd['TLT'][0]['depth'], 0)}，到 2025-09 还没收复；接近 SPY 2000–2002 年的 {pct(dd['SPY'][1]['depth'], 0)}，比 2020 年 3 月的 {pct(dd['SPY'][2]['depth'], 0)} 深（表 3.7）。</li>
+<li><b>最深的回撤：</b>TLT 2020-08 到 2023-10 {pct(dd['TLT'][0]['depth'], 1)}，到 2025-09 还没收复；接近 SPY 2000–2002 年的 {pct(dd['SPY'][1]['depth'], 1)}，比 2020 年 3 月的 {pct(dd['SPY'][2]['depth'], 1)} 深（表 3.7）。</li>
 <li><b>周期：</b>三次衰退之前 10 年减 3 个月都倒挂过，倒挂开始到衰退高点 {sp[0]['months_start_to_peak']}、{sp[1]['months_start_to_peak']}、{sp[2]['months_start_to_peak']} 个月，没有稳定间隔；2022–2024 倒挂最深，至今没有衰退（表 4.1）。</li>
 <li><b>通胀：</b>CPI 低于 2% 的月份股债负相关（SPY–TLT {num(sb['SPY vs TLT (2003+) | all']['below 2%']['corr'], 2)}），高于 3% 的月份正相关（{num(sb['SPY vs TLT (2003+) | all']['above 3%']['corr'], 2)}）（表 5.2）。</li>
-<li><b>持有人：</b>杠杆基金的国债期货净空头和资产管理人的净多几乎是镜像（相关 {num(cc['levels']['all'], 2)}），2025-09 面值分别约 {num(cc['latest']['am'] / 1000, 1)} 和 {num(-cc['latest']['lm'] / 1000, 1)} 万亿美元（图 6.2）；这是基差交易的规模。</li>
+<li><b>持有人：</b>杠杆基金的国债期货净空头和资产管理人的净多几乎是镜像（相关 {num(cc['levels']['all'], 2)}），2025-09 面值分别约 {num(-cc['latest']['lm'] / 1000, 1)} 和 {num(cc['latest']['am'] / 1000, 1)} 万亿美元（图 6.2）；这是基差交易的规模。</li>
 </ul>
 <p class="kind">这一页是数据探索，不是回测报告：没有用“已知的状态”去看可交易资产“之后的收益”，所以没有花任何计数的看数。读到 2025-09-30，所有国债序列从 1993 年起（保留窗口 RES-001 之前的国债行情不读）。
-没有读 CME 的行情和期权数据，页面和数据留在这台机器上，条款备案之前不入仓库。FRED 的几个序列和 NBER 日期表在 2026-12-22 之前没有所有者签收，签收之前这一页不发出。</p>
+没有读 CME 的行情和期权数据（所以没有 OZB 隐含波动率，也没有 2010-06 之后的期货日收益）。数据的签收记录在第 11 节；NBER 衰退日期是抄录的公开表，来源 NBER 周期表。</p>
 </div>"""
 
 
@@ -1153,7 +1153,7 @@ def main():
         "table{border-collapse:collapse;width:100%;margin:6px 0;font-size:.9em}th,td{border:1px solid #d0d7de;padding:4px 8px;text-align:left;vertical-align:top}"
         "th{background:#f6f8fa}.cap{font-weight:600;margin:16px 0 2px}.kind{color:#57606a;font-size:.85em;margin:0 0 4px}"
         ".how,.means{font-size:.92em;margin:3px 0}.box{border-left:4px solid #0969da;background:#f0f6ff;padding:8px 14px;margin:12px 0}"
-        ".toc{background:#f6f8fa;border:1px solid #d0d7de;padding:6px 16px;border-radius:6px}"
+        ".tw{overflow-x:auto;-webkit-overflow-scrolling:touch}img,.js-plotly-plot{max-width:100%}.toc{background:#f6f8fa;border:1px solid #d0d7de;padding:6px 16px;border-radius:6px}"
     )
     s = [
         section1(),
@@ -1176,12 +1176,12 @@ def main():
     how = f"""
 <h2 id="s11">11. 来源和做法</h2>
 <table><thead><tr><th>什么</th><th>从哪来</th><th>什么时候算的</th></tr></thead><tbody>
-<tr><td>ETF 日总收益（SHY、IEI、IEF、TLT、ZROZ、TIP、AGG、SPY）</td><td>数据湖 yfinance，所有者 2026-12-22 签收（WARN）</td><td>2026-12-22，<code>exploration.py</code></td></tr>
-<tr><td>2、5、10、30 年国债收益率，10 年实际收益率，联邦基金有效利率，3 个月国库券，CPI，VIX</td><td>FRED（数据湖），2026-12-22 签收（WARN）；国债序列只读 1993 年起</td><td>2026-12-22</td></tr>
-<tr><td>2、5、10、20 年国债期货（周收盘）</td><td>pysystemtrade 回溯价，主管 2026-12-12 签收（WARN）：只用于周度和月度收益和 2010-06 之前；这一页只读到 2010-05</td><td>2026-12-22</td></tr>
-<tr><td>CFTC 金融期货持仓（资产管理人、杠杆基金）</td><td>CFTC 的每周报告（{a(CFTC, 'cftc.gov')}），数据湖已签收</td><td>2026-12-22</td></tr>
-<tr><td>国债拍卖结果</td><td>财政部（{a(TREASURY_AUC, 'home.treasury.gov')}），数据湖已签收</td><td>2026-12-22</td></tr>
-<tr><td>美联储 SOMA 持有</td><td>{a(FED_SOMA, '纽约联储')}，数据湖已签收</td><td>2026-12-22</td></tr>
+<tr><td>ETF 日总收益（SHY、IEI、IEF、TLT、ZROZ、TIP、AGG、SPY）</td><td>数据湖 yfinance。所有者签收（WARN）：SHY、IEF、TLT、BIL、TIP、SPY 在 2026-10-18，IEI、ZROZ 在 2026-10-24，AGG 在 2026-11-16（以各次验证报告里第一次出现为准）；九只都在 2026-11-18 的 IBKR 对照签收里。BIL 是那次接受的四个例外之一（近零波动的国库券 ETF，与 IBKR 的收益相关系数失真，100% 的日子差在 5 个基点内）；这一页没有用 BIL 的收益（现金用 FRED 的 3 个月国库券），只在表 1.1 里列为产品</td><td>2026-12-22，<code>exploration.py</code></td></tr>
+<tr><td>2、5、10、30 年国债收益率，10 年实际收益率，联邦基金有效利率，3 个月国库券，CPI，VIX</td><td>FRED（数据湖），国债序列只读 1993 年起。签收（WARN）：DGS2、DGS5、DGS10、DGS30、DFF、DTB3、T10YIE、VIXCLS 所有者 2026-11-04 和 2026-11-17；DFII10 主管 2026-12-01（免费来源，2026-11-30 的报告）；CPIAUCSL、CPILFESL、UNRATE 所有者 2026-12-21（重新入库的快照）</td><td>2026-12-22</td></tr>
+<tr><td>2、5、10、20 年国债期货（周收盘）</td><td>pysystemtrade 回溯价，主管 2026-12-12 签收（WARN，所有者 5 小时没有回复，按默认）：只用于周度和月度收益和 2010-06 之前；这一页只读到 2010-05</td><td>2026-12-22</td></tr>
+<tr><td>CFTC 金融期货持仓（资产管理人、杠杆基金）</td><td>CFTC 的每周报告（{a(CFTC, 'cftc.gov')}），所有者 2026-12-07 签收（WARN）</td><td>2026-12-22</td></tr>
+<tr><td>国债拍卖结果</td><td>财政部（{a(TREASURY_AUC, 'home.treasury.gov')}），所有者 2026-11-04 签收（WARN）</td><td>2026-12-22</td></tr>
+<tr><td>美联储 SOMA 持有</td><td>{a(FED_SOMA, '纽约联储')}，所有者 2026-11-17 签收（WARN）</td><td>2026-12-22</td></tr>
 <tr><td>NBER 转折点和宣布日期</td><td>{a(NBER_DATES, 'NBER 周期表')}；存在 <code>knowledge/shared/eda/nber_cycles.yaml</code>（G245 抄录）</td><td>2026-12-22</td></tr>
 <tr><td>期货合约面值，ETF 篮子</td><td>{a(CME, 'CME')}、各发行人产品页（表 1）</td><td>2026-12-22 读取</td></tr>
 </tbody></table>
@@ -1193,7 +1193,7 @@ def main():
 <li><b>标准误：</b>回归用 Newey-West，月度滞后 3，周度滞后 4。</li>
 <li><b>可以重用的部分：</b>分布、尾部、回撤、衰退对齐在 <code>knowledge/shared/eda/explore.py</code>（G245）。</li>
 </ol>"""
-    html = f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>美国国债：数据探索</title>
+    html = f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>美国国债：数据探索</title>
 <style>{css}</style>{plotly_script()}
 <script>window.MathJax={{tex:{{inlineMath:[['$','$']]}}}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head><body>

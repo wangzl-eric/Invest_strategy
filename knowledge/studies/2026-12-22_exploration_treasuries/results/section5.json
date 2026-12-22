@@ -3157,11 +3157,11 @@
    }
   },
   {
-   "cycle": "cut 1995-98",
+   "cycle": "cut 1995-96",
    "first": "1995-07-06",
-   "last": "1998-11-17",
+   "last": "1996-01-31",
    "first_dff_bp": -21.5,
-   "last_dff_bp": -47.5,
+   "last_dff_bp": -27.5,
    "date_ok": {
     "first": true,
     "last": true
@@ -3176,13 +3176,33 @@
     "TLT_ret": null
    },
    "during (first to last move)": {
-    "DGS2_bp": -98.0,
-    "DGS10_bp": -118.0,
-    "DGS30_bp": -121.0,
+    "DGS2_bp": -63.0,
+    "DGS10_bp": -45.0,
+    "DGS30_bp": -48.0,
     "SHY_ret": null,
     "IEF_ret": null,
     "TLT_ret": null
    },
+   "after (last move + 6m)": {
+    "DGS2_bp": 129.0,
+    "DGS10_bp": 120.0,
+    "DGS30_bp": 95.0,
+    "SHY_ret": null,
+    "IEF_ret": null,
+    "TLT_ret": null
+   }
+  },
+  {
+   "cycle": "cut 1998",
+   "first": "1998-09-29",
+   "last": "1998-11-17",
+   "first_dff_bp": -8.5,
+   "last_dff_bp": -47.5,
+   "date_ok": {
+    "first": false,
+    "last": true
+   },
+   "dates_ok": false,
    "after (last move + 6m)": {
     "DGS2_bp": 73.0,
     "DGS10_bp": 79.0,
