@@ -2,7 +2,7 @@
 - Owner, by voice, 2026-12-23 about 08:55: "帮我研究怎么样能够让我挑选这种策略放到池子里，然后同时在放到池子里的时候去计算那个和已有池子策略的相关性" and "研究主页可以加一个
   tab，然后那里边儿可以像购物车一样就挑选不同的策略在一起". "这种策略" is one like IDEA-070: its test passed, alone it is weak, it may still earn a place if it moves differently.
 - New page `/basket` (策略篮子), in the menu of every page right after 策略卡片; a passed card's own page opens it with that card and the pool ticked (放进篮子看). On the
-  shelf: the pool, the cards the page calls 通过, the base book M-020, and behind a switch every other recorded run that saved its daily returns. Four weightings, equal
+  shelf: the pool, the cards the page calls 通过, the base book M-020, and behind a switch every other card whose recorded run saved its daily returns (the run on its cover). Four weightings, equal
   risk per strategy first; none looks at average returns. Shown at 10% volatility over the common years: the basket, the pool and SPY; per strategy the hurdle *own
   Sharpe > correlation with the pool x the pool's Sharpe* (arXiv:1807.09864, proposition 3), its t, and the pool with a tenth and with an equal share of it;
   correlations by month, in SPY's worst months and beyond the market, with intervals by formula.
@@ -27,7 +27,9 @@
   reviews and condition runs save total returns.
 - Defaults, kept by the research lead on 2026-12-23: 现有底仓 is M-020 without a gate; the pool includes candidates and says so; IDEA-070 long only is the saved top-25
   book (M-226). The lead tells the owner about the first two.
-- Files: `alpha_research/portfolio/basket.py`, `alpha_research/research_pack/home/{basket,server,page,findings_view,__init__}.py`, `knowledge/shared/book_chart.py`,
+- IDEA-096: `ladder_daily.csv.gz` holds returns above cash already, and the home page took the bill rate off them a second time (Sharpe 0.38 on its cover, 0.5453
+  recorded). A registry curve can now say so (`:excess`), and the cover reads 0.55. The line in G275's entry that this recorded Sharpe was not net of cash is wrong.
+- Files: `alpha_research/lineage/registry.py`, `alpha_research/research_pack/home/curves.py`, `docs/guides/model_lineage.md`, `alpha_research/portfolio/basket.py`, `alpha_research/research_pack/home/{basket,server,page,findings_view,__init__}.py`, `knowledge/shared/book_chart.py`,
   `alpha_research/research/lineage/models.yaml` (M-228, M-229), `.gitignore`, `docs/plans/2026-12-23_strategy_basket.md`,
-  `docs/guides/{research_home_page,strategy_pool_workflow}.md`, `alpha_research/portfolio/README.md`, `tests/unit/{test_basket,test_basket_page,test_book_chart,test_research_home}.py`
+  `docs/guides/{research_home_page,strategy_pool_workflow}.md`, `alpha_research/portfolio/README.md`, `tests/unit/{test_basket,test_basket_page,test_book_chart,test_research_home,test_lineage}.py`
 - Status: COMPLETE
