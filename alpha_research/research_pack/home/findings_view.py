@@ -180,12 +180,15 @@ def _source(f: Dict[str, Any], v: "state.View", links: "page.Links") -> str:
 
 
 def _chips(f: Dict[str, Any]) -> str:
-    parts = [
-        f'<span class="rh-fchip {g}">{html.escape(_label(g, k))}</span>'
-        for g, _, _ in GROUPS
-        for k in (f[g] if isinstance(f[g], list) else [f[g]])
-    ]
-    return "".join(parts)
+    """The finding's labels, each word once: volatility is an asset and a mechanism, the reader needs it one time."""
+    said: Dict[str, str] = {}
+    for g, _, _ in GROUPS:
+        for k in f[g] if isinstance(f[g], list) else [f[g]]:
+            said.setdefault(_label(g, k), g)
+    return "".join(
+        f'<span class="rh-fchip {g}">{html.escape(word)}</span>'
+        for word, g in said.items()
+    )
 
 
 def _item(
@@ -254,7 +257,7 @@ MARKET_CSS = (
 )
 
 CSS = (
-    ".rh-flist{list-style:none;margin:0;padding:0}"
+    "ul.rh-flist{list-style:none;margin:0;padding:0}"
     ".rh-fitem{padding:10px 0;border-bottom:1px solid #2a2f3a}"
     ".rh-fzh{font-size:15px;line-height:1.6}"
     ".rh-fmeta{margin:4px 0}"

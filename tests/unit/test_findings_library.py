@@ -1,5 +1,6 @@
 """The findings library (G247, DX179): findings.yaml per concluded exploration, the registry rule, the home view."""
 
+import re
 from datetime import datetime
 from types import SimpleNamespace
 
@@ -222,6 +223,13 @@ def test_a_card_page_lists_only_its_own_findings():
     block = findings_view.card_block("IDEA-120", v, page.Links(""))
     assert block.count('rh-fitem"') == 3
     assert findings_view.card_block("IDEA-999", v, page.Links("")) == ""
+
+
+def test_a_finding_shows_each_label_once():
+    """IDEA-089: a finding on volatility, driven by volatility, showed 波动率 twice (G284)."""
+    f = finding(product=["volatility"], driver=["volatility"])
+    words = re.findall(r'rh-fchip [a-z]+">([^<]*)<', findings_view._chips(f))
+    assert words.count("波动率") == 1 and len(words) == len(set(words))
 
 
 def test_a_finding_links_to_the_exploration_page_when_main_has_it():

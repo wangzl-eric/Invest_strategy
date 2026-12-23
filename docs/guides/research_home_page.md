@@ -161,8 +161,8 @@ Merges that changed nothing about the card's state or results are counted in one
 entry has one Chinese title made from what happened (建卡, 写好探索计划, 检验一次：没过线), and the record as it was written is in the fold. Where the card's cover
 has a curve with a lineage id, the shared book chart (`knowledge.shared.book_chart`, G139) of the same saved run follows, on a light
 panel, with 怎么看 and 说明什么 under it. Then comes the thread as a vertical timeline, by date from new to old; within
-a day the entries without a time come first, and the owner's own decision (`*pool pick:*`) before all of them. A lead's close
-that the owner's later pick overrules says so. A filled dot is a record and a hollow dot is a summary. The card's reason
+a day the entries without a time come first: the owner's own decision (`*pool pick:*`), the lead's, the rest, and last the
+exploration they were made on. A lead's close that the owner's later pick overrules says so. A filled dot is a record and a hollow dot is a summary. The card's reason
 stands once, at the head of the page; on the family page another card's reason stands under the event it was written for,
 and under none when it names a later day or the event said something else (G284). The report, family and decisions sit in a
 side column, which moves under the timeline on a phone.

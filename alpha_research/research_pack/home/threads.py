@@ -411,12 +411,16 @@ def _tell(row: pipeline.Row, entries: Sequence[Entry]) -> None:
     e.lines = [row.reason_zh]
 
 
+#: what follows what within a day when no time is on file: the exploration ends, the lead decides, the owner decides
+_LATER = {"eda": " 97", "decision": " 99", "pick": " 99+"}
+
+
 def order(e: Entry) -> str:
-    """A day without a time sorts after that day's timed entries: it was written once they were known. The owner's own
-    decision comes after all of them."""
+    """A day without a time sorts after that day's timed entries: it was written once they were known. The lead's decision
+    comes after the exploration it was made on, the owner's own after all of them."""
     if len(e.at) > 10:
         return e.at
-    return e.at + (" 99+" if e.what == "pick" else " 99")
+    return e.at + _LATER.get(e.what, " 98")
 
 
 def decisions(

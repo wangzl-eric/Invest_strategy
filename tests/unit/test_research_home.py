@@ -1608,6 +1608,20 @@ def test_a_reason_does_not_stand_under_an_event_it_does_not_fit(recommended, sai
     assert not entries[0].lines
 
 
+def test_a_days_events_stand_in_the_order_they_happened():
+    """From new to old: the owner's word, the lead's decision, then the exploration it was made on (G284)."""
+    day = "2026-12-12"
+    entries = [threads.Entry(day, "summary", w, w) for w in ("eda", "decision", "pick")]
+    entries.append(threads.Entry(day + " 23:59", "record", "ledger", "ledger"))
+    entries.sort(key=threads.order, reverse=True)
+    assert [e.what for e in entries] == ["pick", "decision", "eda", "ledger"]
+
+
+def test_a_parked_cards_reason_does_not_repeat_its_verdict():
+    said = pipeline.after_verdict("主管决定：暂存", "暂存。没有安排正式检验。")
+    assert said == "没有安排正式检验。"
+
+
 def test_a_new_card_reaches_the_page_by_itself(home, tmp_path):
     """The owner's rule (G277, DX188): the card, its exploration and its test are committed, and nobody touches the page."""
     import re
