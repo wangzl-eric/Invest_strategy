@@ -115,6 +115,10 @@ Reason: the rank works after a winning month and not after a losing one, as the 
 Concluded: 2026-12-23
 Lead decision: close (lead, 2026-12-23). The recorded screen (ledger row 108) is a PASS by the rules and stays recorded, but the gate adds nothing to plain momentum. After costs both long-short books earn the same per unit of risk (Sharpe about 0.20), and the version we could hold, the 25 strongest funds, earns about 2 points a year less than SPY at the same beta. The gap the exploration saw came from reading the gate at month-end; in mid-month it reverses. Lesson: read a monthly state on other days of the month before building a card on it.
 
+**The owner, 2026-12-23, after that close (DX186):** the card counts as passed, because passed means it may go into the
+strategy pool. It is a candidate for the pool; its correlation with the strategies already there is worked out next (goal
+G278). Nothing is run again, and the numbers above do not change.
+
 **Read after the run, 2026-12-23** ([回测页](2026-12-23_IDEA-070_动量停一停_回测.html), figure 3). Rank IC with the gate on minus off, by the day the gate
 is read, 2001-02 to 2025-09: last session of the month +0.094, last five sessions +0.077 (+0.061 on, −0.016 off), 13 to 18
 sessions before month-end −0.048 (+0.032 on, +0.080 off), every session +0.016 (t 0.6); the same shape in 2001–2012 and

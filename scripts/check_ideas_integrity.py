@@ -48,6 +48,8 @@ DATA_STATES = {"in_lake", "reachable", "gap"}
 ROLES = {"alpha", "conditioner", "risk", "method"}
 # a screened-out card kept as an input must say why, or it reads as dead
 ROLE_NOTE_STATUSES = {"screened-fail", "graveyard"}
+# statuses a *pool pick:* line can stand on (DX186): a card that has been turned down since is no pool candidate
+PICK_STATUSES = {"screened-pass", "proposal", "formal-review", "pooled"}
 STATUSES = (
     "unvalidated",
     "selected",
@@ -111,6 +113,31 @@ def regime_names() -> set:
     """Proxy names a thesis may cite (alpha_research/signals/regimes.py)."""
     src = (REPO / "alpha_research/signals/regimes.py").read_text()
     return set(re.findall(r'^    Regime\(\n        "(\w+)"', src, re.M))
+
+
+def pick_problems(eid: str, block: str, status, screens) -> list:
+    """The ``*pool pick:*`` line (DX186): one dated sentence, on a card with a PASS that nobody has closed since."""
+    lines = re.findall(r"^\*pool pick:\*(.*)$", block, re.M)
+    if not lines:
+        return []
+    out = []
+    if len(lines) > 1:
+        out.append(f"{eid}: at most one *pool pick:* line, found {len(lines)}")
+    day = re.match(r" (\d{4}-\d{2}-\d{2}) · \S", lines[-1])
+    if not day:
+        out.append(f"{eid}: *pool pick:* needs `YYYY-MM-DD · <one sentence>`")
+    if "PASS" not in screens:
+        out.append(f"{eid}: a *pool pick:* line needs a PASS on a *screen:* line")
+    closed = re.findall(r"^\*closed:\* (\d{4}-\d{2}-\d{2})", block, re.M)
+    if status not in PICK_STATUSES:
+        out.append(
+            f"{eid}: '{status}' card with a *pool pick:* line: the card was turned down, or its status is behind"
+        )
+    elif day and closed and max(closed) > day[1]:
+        out.append(
+            f"{eid}: closed after its *pool pick:* line: set the status to graveyard"
+        )
+    return out
 
 
 def thesis_problems(eid: str, block: str) -> list:
@@ -405,6 +432,7 @@ def main(argv=()) -> int:
                 )
         if status in ("screened-pass", "screened-fail") and not screens:
             problems.append(f"{eid}: status '{status}' needs a *screen:* line")
+        problems += pick_problems(eid, block, status, screens)
         role_notes = re.findall(r"^\*role:\* \d{4}-\d{2}-\d{2} · \S", block, re.M)
         if len(role_notes) > 1:
             problems.append(f"{eid}: at most one *role:* line, found {len(role_notes)}")

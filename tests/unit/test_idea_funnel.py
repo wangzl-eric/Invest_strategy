@@ -199,6 +199,54 @@ class TestRoleChecker:
         assert run.returncode == 1 and message in run.stdout, run.stdout
 
 
+class TestPoolPick:
+    """The ``*pool pick:*`` line (DX186): the owner's word that a card passed, i.e. may go into the pool."""
+
+    GOOD = "*pool pick:* 2026-12-23 · it may go into the pool; alone it is weak."
+
+    @pytest.mark.parametrize(
+        "lines, status, screens, message",
+        [
+            ([], "graveyard", [], ""),  # no line, nothing to check
+            ([GOOD], "screened-pass", ["FAIL", "PASS"], ""),
+            # closed in the morning, the owner's word later that day
+            (["*closed:* 2026-12-23 (lead): closed.", GOOD], "pooled", ["PASS"], ""),
+            ([GOOD, GOOD], "screened-pass", ["PASS"], "at most one"),
+            (["*pool pick:* yes"], "screened-pass", ["PASS"], "YYYY-MM-DD"),
+            ([GOOD], "screened-pass", ["FAIL"], "needs a PASS"),
+            ([GOOD], "graveyard", ["PASS"], "turned down"),
+            ([GOOD], "screened-fail", ["PASS"], "turned down"),
+            (
+                [GOOD, "*closed:* 2026-12-24 (lead): closed."],
+                "screened-pass",
+                ["PASS"],
+                "closed after",
+            ),
+        ],
+    )
+    def test_grammar(self, lines, status, screens, message):
+        got = _checker_module().pick_problems(
+            "IDEA-001", "\n".join(lines), status, screens
+        )
+        assert (len(got) == 1 and message in got[0]) if message else not got
+
+    def test_the_checker_reads_it_on_the_committed_pool(self, ideas_copy):
+        text = parser.IDEAS.read_text(encoding="utf-8")
+        old = "basket-momentum-pauses-after-a-losing-month\n\n`regime` · **status: screened-pass**"
+        assert old in text and "\n*pool pick:* " in text
+        parser.IDEAS.write_text(
+            text.replace(old, old.replace("screened-pass", "graveyard"), 1),
+            encoding="utf-8",
+        )
+        run = subprocess.run(
+            [sys.executable, str(CHECKER), "--ideas", str(parser.IDEAS)],
+            capture_output=True,
+            text=True,
+        )
+        assert run.returncode == 1, run.stdout
+        assert "'graveyard' card with a *pool pick:* line" in run.stdout
+
+
 class TestQueue:
     def test_ranks_only_screenable_cards(self):
         atoms = [

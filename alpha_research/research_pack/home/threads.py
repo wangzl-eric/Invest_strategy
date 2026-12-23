@@ -207,12 +207,7 @@ def build(
             looks.setdefault(r["at"].date().isoformat(), []).append(r)
             continue
         kind = "试验" if r["trial"] else "重跑（不计数）"
-        zh = {
-            "PASS": "通过",
-            "FAIL": "失败",
-            "NOT_PROMOTED": "未提升",
-            "BASE": "基准（留用）",
-        }.get(r["verdict"], r["verdict"])
+        zh = pipeline.RUN_ZH.get(r["verdict"], r["verdict"])
         book = (
             "策略试验账本" if r.get("book") else "信号账本"
         )  # experiment_ledger rows number apart from signal_ledger's
