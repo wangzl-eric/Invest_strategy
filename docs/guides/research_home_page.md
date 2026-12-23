@@ -707,5 +707,28 @@ G20 are country groups), `Databento`, `CME`, `Cboe`, and a chart trace named VIX
 `404.html` is one line and a link to the start page: without it Cloudflare Pages answers every unknown address with
 `index.html`.
 
+**Going online** (`home/friends_publish.py`; owner by voice, 2026-12-23: a script keeps it up to date, first upload only
+after their yes):
+
+```bash
+python -m alpha_research.research_pack home publish --dry-run   # export, check, look at the login page; uploads nothing
+python -m alpha_research.research_pack home publish --release   # once, after the owner has seen it and said yes
+python -m alpha_research.research_pack home publish             # after every merge that went live
+```
+
+One round exports `origin/main` into a fresh folder, runs the check above, and compares the files with what is online:
+nothing new, nothing uploaded. Before an upload it asks the main address from outside, without a login: every answer
+must send the visitor to the Cloudflare login page. Then a page with nothing on it goes to a trial address and is asked
+the same way, so that no page of ours is ever the first thing behind an untested door. After the upload the main address
+and the upload's own address are asked again; if one hands out a page, the empty page replaces the main address at once
+and the command says which upload has to be removed by hand. A refusal keeps the old version online, prints why and ends
+with exit code 1. Until `--release` was given once the command only says "not released yet".
+
+The project name, the address, the path of the upload tool, the release mark, the log and the last two exported folders
+are kept outside the repo in `~/.claude/research-lead/cloudflare/` (`friends.json`, `friends_state.json`,
+`friends_publish.log`, `sites/`). The token and the account number are read from `.env` of the main checkout, go to the
+upload tool's environment only and are never printed. Who may read the site is decided in Cloudflare (Zero Trust →
+Access → Applications), by the owner; friends' e-mail addresses are never written into this repo.
+
 **When a page or a card is added:** nothing to do; the next export takes it, and the check reads it. When a study reads
 licensed data without naming it as a dataset, add it to `ALSO_OUT`.

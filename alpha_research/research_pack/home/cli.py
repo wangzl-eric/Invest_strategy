@@ -52,6 +52,21 @@ def add_parser(sub) -> None:
         default="origin/main",
         help="the commit to export (default: origin/main)",
     )
+    u = s.add_parser(
+        "publish",
+        help="put the friends' edition online behind its login page, or refuse; nothing is uploaded before --release was given once, after the owner's word (G283)",
+    )
+    u.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="export, check, look at the login page from outside; upload nothing",
+    )
+    u.add_argument(
+        "--release",
+        action="store_true",
+        help="the owner has seen the edition and said yes: from now on every round uploads what changed",
+    )
+    u.add_argument("--ref", default="origin/main", help="the commit to publish")
     s.add_parser(
         "sync-reading",
         help="bring the reading clone JupyterLab serves to origin/main; your own version of a file is kept beside it (G254)",
@@ -249,6 +264,16 @@ def run(args) -> int:
             print(server.build(args.out or server.reports_dir() / "研究主页.html"))
         elif args.home_cmd == "export":
             return _export(args.folder, args.ref)
+        elif args.home_cmd == "publish":
+            from alpha_research.research_pack.home import friends_publish
+
+            return friends_publish.run(
+                Path(__file__).resolve().parents[3],
+                args.ref,
+                datetime.now(SGT),
+                dry=args.dry_run,
+                release=args.release,
+            )
         elif args.home_cmd == "check":
             return _check(args.reports)
         elif args.home_cmd == "sync-reading":

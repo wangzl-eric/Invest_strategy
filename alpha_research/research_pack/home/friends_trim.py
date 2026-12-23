@@ -131,6 +131,8 @@ _WORDS = _rules(
     # our own book has no name of its own here
     (r"旧底仓", "分散组合（旧版）"),
     (r"底仓", "分散组合"),
+    # a cover drawn from Moody's yields says whose they are
+    (r"（穆迪 Baa 公司债减 10 年期国债）", "（穆迪 Baa 公司债减 10 年期国债；数据经 FRED，版权归穆迪）"),
     (r"(?:研究)?主管的决定", "决定"),
     (r"The researcher writes the first three lines.*?owner can overrule it\.", ""),
     (r"\bLead decision\b", "Decision"),

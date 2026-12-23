@@ -1,5 +1,5 @@
-# Friends' edition (G283): sentences rewritten or dropped on one report page only. Repeated patterns are rules in
-# friends_trim.py. Keys are report file names; "old" is matched on the visible text of one paragraph or cell, inline
+# Friends' edition (G283): sentences rewritten or dropped on one page only. Repeated patterns are rules in
+# friends_trim.py. Keys are file names of report or card pages; "old" is matched on the visible text of one paragraph or cell, inline
 # tags ignored, and "…" stands for any run of text. "new: null" drops the row, list item or paragraph. An edit whose
 # "old" is no longer found fails the export: the page changed and somebody has to read it again.
 2026-12-02_IDEA-064_近52周高点延续_数据探索.html:
@@ -170,6 +170,10 @@
   - ["新入湖的六个 FRED 序列已由所有者在 2026-12-23 签收（检查全部通过；", "新入湖的六个 FRED 序列检查全部通过（"]
   - ["数据 2026-12-22 由所有者签收后才读。", ""]
   - ["联储的 Gilchrist–Zakrajšek 利差…等主管问过条款再说。", "联储的 Gilchrist–Zakrajšek 利差（1973 年起，用个券算的）是更好的长序列，本页没有下载。"]
+  - ["ICE 的高收益利差同样不能转载，本页只给它的汇总数（图 5.1）。", "ICE 的高收益利差同样不能转载，本页不用。"]
+  - ["ICE 的高收益利差不画：湖里只有 2023-11 以来，而且它的数值不能放进公开的文件，下面只给一个汇总数。", "ICE 的高收益利差不画：只有 2023-11 以来的，而且不能转载。"]
+  - ["高收益利差（ICE）和它们一起动：2023-12 到 2025-09 的 21 个月变化，和 BAA10Y 的相关 0.83，和 Baa − Aaa 0.56。", ""]
+  - ["BAMLH0A0HYM2ICE 美国高收益利差（OAS）", null]
 2026-12-22_IDEA-111_信用周期定信用仓位_数据探索.html:
   - ["BAA10Y 只从 1993 年读（主管 2026-12-22 决定，计划已先改）", "BAA10Y 只从 1993 年读（计划已先改）"]
   - ["挤兑退出部分等负责人决定是否手工下载 ICI 资金流和 iShares 净值，没有数据之前不算检验过。", "挤兑退出部分要先有 ICI 资金流和 iShares 净值的数据，没有数据之前不算检验过。"]
@@ -178,6 +182,7 @@
   - ["规格（等主管）：", "规格（未定）："]
   - ["第 ③ 次只在痕迹数据入库并签收后才跑", "第 ③ 次只在痕迹数据入库之后才跑"]
   - ["能（数据都已签收）", "能（数据都有）"]
+  - ["穆迪 Baa 级公司债收益率减 10 年期国债收益率，月末", "穆迪 Baa 级公司债收益率减 10 年期国债收益率，月末（数据经 FRED（圣路易斯联储）；版权归穆迪）"]
   - ["等六只 ETF 签收", "等六只 ETF 核对"]
   - ["G225 已入库验证，等签收", "已入库验证"]
   - ["挤兑痕迹：手工下载 ICI…第 3 次看数。", "挤兑痕迹那一部分，要先有 ICI 每周资金流和基金每日净值的数据，再做。"]
@@ -215,3 +220,5 @@
   - ["这是主管指定先看的一张。", "这是指定先看的一张。"]
   - ["负责人事件清单", "事件清单"]
   - ["主管的决定（2026-12-23）", "决定（2026-12-23）"]
+IDEA-060.html:
+  - ["我们的底仓里原油基金和商品篮子加起来平均不到 1%，就算全付，一年也只拖累约 0.1 个百分点，不值得单独做一条规则。", "在分散组合里这类基金占得很小，省下的也很少，不值得单独做一条规则。"]

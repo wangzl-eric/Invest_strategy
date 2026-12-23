@@ -14,4 +14,7 @@
 - Second round the same day (lead), after the eight new exploration pages were merged in: shared market pages go in
   once; the lead's box is dropped from every page; broker, live capital and our own book are said in neutral words; the
   two pages that read the EIA energy futures are held out. No trial, no backtest.
+- The upload script the same evening (lead): `research_pack home publish` exports, checks, asks the login page from outside,
+  tries the door with an empty page, uploads and asks again (`home/friends_publish.py`, tests in
+  `tests/unit/test_home_friends_publish.py`). Nothing is uploaded before the owner's yes (`--release`). No trial, no backtest.
 - Status: COMPLETE
