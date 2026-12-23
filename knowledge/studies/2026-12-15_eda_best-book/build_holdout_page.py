@@ -171,7 +171,8 @@ blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid #ccc;color:#333;m
 
 <h2>7. 每个数字从哪里来</h2>
 <div class="txt">[[ORIGIN]]</div>
-<p class="note">方案在 2026-12-15 21:01 提交，编号 <code>[[PLAN]]</code>。</p>
+<p class="note">方案在 2026-12-15 21:01 提交。</p>
+<details><summary>出处（给研究员看）</summary><p class="note">方案的提交编号 <code>[[PLAN]]</code>；逐日的图 <code>data/event_studies/g138_candidate/[[EP_PAGE]]</code>（不进 git）。</p></details>
 
 </body>
 </html>
@@ -460,6 +461,7 @@ def main() -> None:
     fill = {
         "WHO": who,
         "PLAN": PLAN,
+        "EP_PAGE": res["worst_out"]["page"],
         "RUN_AT": res["run_at"],
         "T1": t1,
         "T2": t2,
@@ -549,7 +551,7 @@ def texts(res: dict, se: float, se_in: float, yrs: float, f: pd.DataFrame) -> di
             f"{TL(t)} {PP(x)}" for t, x in list(ep["largest_losses"].items())[:3]
         )
         + "。"
-        f"股票占本金从 {pc(ep['stocks'][0], 0)} 到 {pc(ep['stocks'][1], 0)}，在场的钱从 {pc(ep['gross'][0], 0)} 到 {pc(ep['gross'][1], 0)}。逐日的图在事件研究页 <code>data/event_studies/g138_candidate/{ep['page']}</code>（不进 git）。"
+        f"股票占本金从 {pc(ep['stocks'][0], 0)} 到 {pc(ep['stocks'][1], 0)}，在场的钱从 {pc(ep['gross'][0], 0)} 到 {pc(ep['gross'][1], 0)}。逐日的图另有一页事件研究，只存在本机。"
     )
     origin = table(
         ["数字", "什么时候做的", "性质"],

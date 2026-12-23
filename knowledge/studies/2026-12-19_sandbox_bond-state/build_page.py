@@ -79,7 +79,7 @@ def rho_figure(rw: pd.Series, rm: pd.Series) -> str:
                       yaxis={"title": "相关系数（无单位，−1 到 +1）"}, xaxis={"title": "日期"})  # fmt: skip
     js = pio.to_json(fig)
     return (f"<div id='rho' style='width:100%'></div><script>(function(){{var f={js};Plotly.newPlot('rho',f.data,f.layout,"
-            "{responsive:true});})();</script><p class='note'>来源：本研究 run_state.py 存下的 rho252_weekly.csv、rho36m_monthly.csv（2026-12-19 新运行，沙盒）。"
+            "{responsive:true});})();</script><p class='note'>来源：本研究算好存下的两条相关系数（2026-12-19 新运行，沙盒）。"
             "按市场日计算；规则里用的是它在 FRED 发布次日的值，再下一个交易日生效。橙色底是 1968–74 年和 2000–09 年。</p>")  # fmt: skip
 
 
@@ -120,11 +120,11 @@ def main() -> None:
                           dash="dash", excess=True, holds="股票、十年期国债", differs="基准"),
         "D_A": BookSpec("M-110 60/40 + 每日保险 A（先前，底稿）", "12 个月和 1 个月的趋势平均为正才拿国债，每天决定", "#2ca02c", excess=True,
                         holds="股票、十年期国债", differs="不分年代，两种天数一直都看"),
-        "corr252_A": BookSpec("M-112 60/40 + 看股债相关的每日保险 A（G160 主规则）", "同涨同跌时两种天数都看，其余时间只看 12 个月；拿或不拿",
+        "corr252_A": BookSpec("M-112 60/40 + 看股债相关的每日保险 A（主规则）", "同涨同跌时两种天数都看，其余时间只看 12 个月；拿或不拿",
                               "#1f77b4", main=True, excess=True, holds="股票、十年期国债", differs="主账"),
         "corr252_B": BookSpec("M-113 60/40 + 看股债相关的每日保险 B", "同上，两种趋势都向下时做空国债", "#d62728", excess=True,
                               holds="股票、十年期国债", differs="可以做空"),
-        "h1_corr252_B": BookSpec("M-115 60/40 + 只在股债正相关时开的保险 B（G160 事后 H1）", "反着走时一直拿国债；同涨同跌时两种天数都看，可做空",
+        "h1_corr252_B": BookSpec("M-115 60/40 + 只在股债正相关时开的保险 B（事后想到的）", "反着走时一直拿国债；同涨同跌时两种天数都看，可做空",
                                  "#9467bd", dash="dot", excess=True, holds="股票、十年期国债", differs="看过事先定的规则的结果后才想到的"),
     }  # fmt: skip
     ret = pd.concat(
@@ -290,7 +290,7 @@ def main() -> None:
     )
     fig3 = (
         f"<div id='rhoa' style='width:100%'></div><script>(function(){{var f={pio.to_json(figa)};Plotly.newPlot('rhoa',f.data,"
-        "f.layout,{responsive:true});})();</script><p class='note'>来源：run_abroad.py 存下的 abroad_monthly.csv（FRED 上的 OECD MEI 月度序列）。"
+        "f.layout,{responsive:true});})();</script><p class='note'>来源：FRED 上的 OECD 主要经济指标（MEI）月度序列。"
         "日本的 3 个月利率 2002-04 才开始，所以日本只有 2005 年起的相关。</p>"
     )
     t_chk = tbl(

@@ -118,7 +118,7 @@ def episode_figure(px: pd.DataFrame, pos: pd.DataFrame, y: pd.Series, made: str)
     js = pio.to_json(fig)
     miss = int(y.reindex(sess).isna().sum())
     foot = (f"DGS10 在 {miss} 个交易日没有值（债市休市、股市开，如 2008-10-13、2008-11-11），那几天收益率线断开，不补。"
-            f"来源：FRED DGS10（按市场日放回，原记在发布日）、美国全市场股票减去现金的每日收益（Ken French 数据）；本研究 run_daily.py，{made}。"
+            f"来源：FRED DGS10（按市场日放回，原记在发布日）、美国全市场股票减去现金的每日收益（Ken French 数据）；本研究的计算，{made}。"
             "成本：仓位每变 1 个单位扣债券名义的 2 个基点，做空每年 0.50%。仓位在分数可得后的下一个交易日生效。画图日期 2026-12-17。")  # fmt: skip
     return (
         f"<div id='ep' style='width:100%'></div><script>(function(){{var f={js};Plotly.newPlot('ep',f.data,f.layout,"

@@ -765,11 +765,11 @@ def main() -> None:
             f2,
             "f2",
             "图 2　十个信号的相关系数（按钮切换：全期、压力日、平静日）",
-            "日收益相关。压力日按 regimes.py 的 high_vol（VIX 收盘高于 25，"
+            "日收益相关。压力日有两种：波动高（VIX 收盘高于 25，"
             + str(dec["regime_days"]["high_vol"])
-            + " 天）和 equity_drawdown（SPY 距一年高点跌超 10%，"
+            + " 天）和股市回撤（SPY 距一年高点跌超 10%，"
             + str(dec["regime_days"]["equity_drawdown"])
-            + " 天）划分。",
+            + " 天）。",
         ),
         "F3": fig_div(f3, "f3", "图 3　主成分：每个方向解释多少方差（两种写法）"),
         "F4": fig_div(f4, "f4", "图 4　前五个主成分的载荷（计划写法）"),
