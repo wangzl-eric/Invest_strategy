@@ -26,6 +26,15 @@ def _columns(con: sqlite3.Connection, table: str) -> set:
     return {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
 
 
+def stamp(db: Path) -> Tuple[Tuple[int, int], ...]:
+    """What changes when the ledger file or its write-ahead log does; () without one."""
+    return tuple(
+        (p.stat().st_mtime_ns, p.stat().st_size)
+        for p in (db, Path(f"{db}-wal"))
+        if p.exists()
+    )
+
+
 def read(db: Path) -> Tuple[List[Dict], List[Dict]]:
     """(ledger rows oldest first, pool rows). Raises ``sqlite3.Error`` or ``FileNotFoundError``."""
     if not db.exists():

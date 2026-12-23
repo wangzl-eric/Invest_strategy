@@ -18,5 +18,5 @@ inputs:
 report: window_scan.html
 ideas: []
 verdict: "Sandbox read, not a verdict (DX136): no window works. 1977-2021 all seven positive (0.25-0.51) but only 63 and 126 clear the best-of-seven luck line 0.40, not adjacent (a spike); after 2010 none clears it (FRED line 0.72, futures 0.71). Clean negative recommended."
-next_step: "The lead decides; recommended: no frozen window and no 2022+ run, the slope-direction steepener stays closed."
+next_step: "none (lead, 2026-12-24): no window is frozen, nothing from 2022 on is run, and the slope-direction steepener stays closed"
 notes: "Exploration in the training sandbox (DX136): nothing counted, no verdict. Builds on G148 (2026-12-16_eda_curve-steepener), the EDA of IDEA-097 (closed); not linked as a card study so the closed card is not edited."

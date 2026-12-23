@@ -268,6 +268,7 @@ def attach(
     except (OSError, KeyError, ValueError):
         return
     outcome = {r.id: r.outcome for r in rows}
+    how = {r.id: getattr(r, "how", "") for r in rows}
     for card, c in covers.items():
         if c.daily is None or c.problem or c.sandbox:  # a sandbox run is not a result
             continue
@@ -284,6 +285,10 @@ def attach(
                 if outcome.get(card) == "pass"
                 else ""
             )
+            if why and how.get(
+                card
+            ):  # what the pass turned out to rest on, written by hand
+                why = f"{why}，{how[card]}"
             c.edge = judge(
                 facts,
                 c.bench_sharpe,

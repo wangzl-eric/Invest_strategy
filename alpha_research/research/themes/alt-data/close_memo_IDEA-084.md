@@ -125,3 +125,7 @@ Each is a question for a future plan. None is a finding, and none changes this v
   base book holds. The 2008 and 2020 patterns above suggested it, so those two episodes could not count as evidence for
   it. It is not opened; that is the lead's call.
 - **The theme waits for card 2,** ETF fund flows (G91). Flows are raw amounts too, so lessons 1 to 4 belong in its plan.
+- **2026-12-23 (lead):** IDEA-084 stays closed. The pass chance quoted in this memo is history (DX165); the reason in force
+  is the score: 56% of its ranking is each industry's fixed buying level. The market-wide form was tried on IDEA-112 and
+  closed. The link between industry buying and later returns was never read; a score without the fixed level would be a
+  new card.

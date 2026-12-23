@@ -195,13 +195,9 @@ the ES return beside the raw carry; since no look ran, neither was read.
 Recommendation: close
 Reason: The who link holds (front puts carry 2.2 times next month's open interest) but the premium the calendar sells is thin: the front implied vol stands +0.9 vol points above the vol just realised, falling to −0.3 since 2022, and one calendar costs 10.2 bp a month at 1x over training, more than the literature's best-case gross alpha (+5 bp). At the card's prior (−3 bp net) the look detects 0 times in 500 and at its high end 0.12, below the plan's 0.20 line, so no look was spent.
 Concluded: 2026-12-08
-Lead decision: close (lead, 2026-12-08)
+Lead decision: close (lead, 2026-12-23). Stays closed, and its one look is not spent. Hedgers do crowd into the front month, but it is priced less than one vol point above the volatility just realised, and below it since 2022, so there is too little to sell. The calendar's own return was never read. It reopens if the gap returns to about two points with a reason.
 
-The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
-card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
-two sentences of reason, and the date. The research lead writes the decision at the next shift
-(owner decision DX54), as `Lead decision: <one of the four> (lead, YYYY-MM-DD)`; a `close` or
-`conditioner` decision goes in the daily digest, and the owner can overrule it.
+Earlier decision: close (lead, 2026-12-08)
 
 **Close memo.** IDEA-081 closes on its prior, not on its design. The calendar builds cleanly every
 month, and the protection demand at the front is there. But on E-mini options since 2010 the front
@@ -213,7 +209,8 @@ after the equity beta:
 - the outright straddle: alpha −0.4 bp gross;
 - the calendar: prior −3 bp net.
 
-What would reopen it:
+What would reopen it (as written on 2026-12-08; the detection shares are history since DX165, the condition in force is in
+the decision above):
 - **A cheaper fill.** An alpha of +8 bp a month net is detected 0.70 of the time. Costs near today's
   4 bp with a front gap back above 2 vol points (as in 2010–2016) would put the prior there. That
   needs a reason the gap returns, not just cheaper ticks.

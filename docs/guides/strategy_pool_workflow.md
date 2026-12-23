@@ -94,6 +94,10 @@ if the API is unreachable.
 failed. Either way the run is registered and the pool entry stays `candidate` —
 **promotion is always a human decision**.
 
+**The page the owner opens (G287, 2026-12-24).** Give the run its entry in `alpha_research/research/lineage/models.yaml`, then
+`python -m alpha_research.research_pack build <manifest> --run <run_id>`: beside the notebook and `report.md` it writes the
+Chinese page of the review, which the card's 回测报告 button opens. `docs/guides/research_home_page.md`, "The page of a formal review".
+
 **Then zoom into the worst stretches (owner, 2026-12-12).** Every review owes an episode review of the book's three
 worst drawdowns: prices, positions, loss by holding, macro, liquidity, in the fixed daily format. It reads the saved
 run and is not a trial. Commands, reading order and the guard against fitting one event: `docs/guides/event_study.md`

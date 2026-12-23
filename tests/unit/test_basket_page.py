@@ -365,7 +365,7 @@ def test_each_book_says_which_saved_book_it_is_and_whether_it_can_be_held(world)
         ("RESEARCH_ONLY", "正式评审过了，但只供研究，还不能上模拟盘"),
         ("KILL", "正式评审的结论是放弃"),
         ("NON_TRADABLE", "正式评审的结论是不能交易"),
-        *((x, "正式评审还没过") for x in ("PROVISIONAL", "FORCED", "REVISE", "")),
+        *((x, "正式评审还没过关") for x in ("PROVISIONAL", "FORCED", "REVISE", "")),
     ],
 )
 def test_what_a_formal_review_came_to_is_said_once_a_page(world, verdict, said):
@@ -557,8 +557,8 @@ def test_a_member_of_the_pool_is_read_by_its_own_run(world):
     assert sorted(inside) == [f"{POOL} 示例旧账", "second_v1", "third_v1"]
     stages = {i.key: c.stage for c in cards for i in c.items if i.tier == "pool"}
     assert stages == {  # each by its own run and its own verdict
-        POOL: "候选，正式评审还没过",
-        "second_v1": "模拟盘，正式评审还没过",
+        POOL: "候选，正式评审还没过关",
+        "second_v1": "模拟盘，正式评审还没过关",
         "third_v1": "候选",
     }
     assert "账本里没有它的运行" not in text

@@ -59,20 +59,21 @@
   `docs/guides/{research_home_page,strategy_pool_workflow}.md`, `alpha_research/portfolio/README.md`, `tests/unit/{test_basket,test_basket_page,test_book_chart,test_research_home,test_lineage}.py`
 - Status: COMPLETE
 
-### 2026-12-24 — G278: the basket with PR #469 and PR #470 merged in, and the lead's leftovers (researcher session strategy-basket)
+### 2026-12-24 — G278: the basket with PR #469, PR #470 and PR #471 merged in, and the lead's leftovers (researcher session strategy-basket)
 - `main` at 71d2478b merged in: PR #470's plain wording, compact chart, fold for long tables and three checks stay as they are on `main`; the basket's menu link, the link
   放进篮子看, `same_vol="only"`, `vol_times`, `excess_name` and the `:excess` mark sit on top. One break without a conflict mark: the compact chart's own table did not know
   `vol_times`; it does now, with a test.
+- `main` at 8c6ec809 (PR #471) merged in after that. One conflict, the model registry: both groups stay, M-228 and M-229 of this page, M-230 and M-231 of G281.
 - The basket's chart uses that compact form, as the cards do: the Sharpe ratio comes first, the definitions are folded, and on a phone its table no longer has to be pushed sideways.
   In the table of pairs a strategy's name breaks only at its space.
-- What a formal review came to is said once on the page, under the card's title (IDEA-037: 在策略池, 候选，正式评审还没过).
-- Two gaps for a formal review of futures are closed. A RESEARCH_ONLY verdict is a pass that may not be traded yet and no longer reads 还没过; such a book is said to
+- What a formal review came to is said once on the page, under the card's title (IDEA-037: 在策略池, 候选，正式评审还没过关), in the words of the card's own page.
+- Two gaps for a formal review of futures are closed. A RESEARCH_ONLY verdict is a pass that may not be traded yet and no longer reads 还没过关; such a book is said to
   need margin, not a loan. Found on the way: a reviewed futures book with shorts would have been called for comparison only, which is the rule for ETFs. None of the nine saved
   reviews is of futures, so no number on the page changed.
 - Read by five readers afterwards; repaired: a review's replay is read from its own `replay.json` (a futures review would have been said to have none; contracts are called
   contracts); the base book's line gives its aim, equal risk, and what came of it, stocks 30% and Treasuries 9% (A07-3), and names the two
   switches the old base book had, where it said four; a review that gives the strategy up, or finds that it may
-  not be traded, says so and not 还没过; the note on the replay says that a review's conclusion rests on it; how a card stands, and that a book is for comparison only, is said once above table 1; the note on the no-trade band names the books it is true of. 154 pages before and after: no number changed.
+  not be traded, says so and not 还没过关; the note on the replay says that a review's conclusion rests on it; how a card stands, and that a book is for comparison only, is said once above table 1; the note on the no-trade band names the books it is true of. 154 pages before and after: no number changed.
 - After the merge the home server needs `setup_research_home.sh update` and a restart at once: it reads the registry from `main` within ten minutes, and its old code does
   not know `:excess`, so IDEA-096 would show no curve until then. The friends' edition is to be published only from a checkout that has this merge.
 - Files: `alpha_research/research_pack/home/{basket,page,findings_view}.py`, `knowledge/shared/book_chart.py`, `docs/guides/{research_home_page,strategy_pool_workflow,model_lineage}.md`,

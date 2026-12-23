@@ -76,7 +76,8 @@ REVIEWED = {
     "KILL": "正式评审的结论是放弃",
     "NON_TRADABLE": "正式评审的结论是不能交易",  # something the account may not hold, or an ETF sold short
 }
-NOT_CLEARED = "正式评审还没过"  # any other: not finished, provisional, to be revised
+#: any other: run past its checks, provisional, to be revised, never made. The card's own page says 还没过关 too, and why
+NOT_CLEARED = "正式评审还没过关"
 #: the three curves: key, id in the lineage registry and name, colour, dash
 LINES = {
     "basket": ("M-228 策略篮子：勾选的几条策略放在一起", "#1f5fbf", "solid"),
@@ -126,7 +127,7 @@ class Card:
     card: str  # '' for the base book
     title: str
     pill: Tuple[str, str]
-    #: how far a member of the pool is, and what is left to say of a formal review: 候选，正式评审还没过
+    #: how far a member of the pool is, and what is left to say of a formal review: 候选，正式评审还没过关
     stage: str = ""
     items: List[Item] = field(default_factory=list)
     problem: str = ""  # why nothing can be ticked

@@ -50,3 +50,6 @@ Free live source (plan G9): none for the eight commodity settles. Checked and fa
 - Nothing is queued in this theme. `theme.yaml` is `closed`, outcome `closed`.
 - The owner may reopen it if futures data from a verified live source, or the paid non-US roots, arrive: IDEA-067's EDA plan is committed and can run as written (`knowledge/studies/2026-12-02_eda_cross_asset_carry/eda_plan.md`).
 - A separate, small work item for the `futures_returns` error on non-EIA roots is proposed to the lead (not started here).
+- **2026-12-23 (lead):** IDEA-065 stays closed, now on economic grounds and not on breadth alone: the links of the curve hold,
+  but no table shows who is forced to hold the strained side, and silver and copper cannot be scored. It reopens when
+  positions show that holder.

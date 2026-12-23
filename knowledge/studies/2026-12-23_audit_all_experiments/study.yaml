@@ -20,4 +20,4 @@ report: 2026-12-23_全部实验_复核.html
 ideas: []
 reviews: []
 verdict: "No card's recorded pass or fail changes. 121 items checked, 109 recomputed, 76 findings; one reason is refuted (IDEA-111's rule to leave Treasuries in a run used the day after). The commonest kinds: a correction that did not reach every place, and reasons that outlived an abolished rule. The record is alpha_research/research/lessons.yaml."
-next_step: "corrections are in fixes.yaml: 62 done, 6 wait for the owner (5 a new set of screen rules, 1 the equal-weight baseline of every review), 8 open (6 a new decision of the lead, 1 the release dates of the weekly currency series, 1 a page of the old chart format that has to be rebuilt)"
+next_step: "corrections are in fixes.yaml: 69 done, 6 wait for the owner (5 a new set of screen rules, 1 the equal-weight baseline of every review), 1 open (the commodity curve page must be rebuilt in the current chart format)"

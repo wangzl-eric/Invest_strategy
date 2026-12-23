@@ -167,11 +167,7 @@ the plan's one-session pre window, which is why `pre_t` is near zero; read as de
 Recommendation: spec
 Reason: The trace holds (VIX falls over every kind of announcement session, FOMC $t$ −3.6) and all three training-period looks are positive, two of the three significant (P7-1 $t$ 2.36, P7-2 FOMC $t$ 2.86, P7-3 2015–2021 $t$ 1.87), while the pressure link only reached two thirds of its line (first-component share +0.02 against +0.03) and equity announcement days are barely riskier than other days, so by the plan's rule the chain is inconclusive but the premium itself is there; one pre-registered spec on the 30 hold-free equity and commodity ETFs, with the month-end flag as a control and FOMC sessions as its own variant, is the test that settles it.
 Concluded: 2026-12-07
-Lead decision: spec (lead, 2026-12-07)
-Lead decision after the spec's power read (G83): close (lead, 2026-12-08). The cost-aware pass probability is 0.00 at the prior under screen rule sets 2 and 3 (0 of 200 paths; at most 0.025 at any premium tried), so the spec stays unrun.
+Lead decision: close (lead, 2026-12-23). Stays closed. Trading every release earns about 8.3 bp a session and costs 9.5 bp. Only Fed decision days are left, about 21 bp, but that form was picked after three looks and only the years from 2022 are unseen. The owner's word of 2026-12-22 not to run it stands.
 
-The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
-card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
-two sentences of reason, and the date. The research lead writes the decision at the next shift
-(owner decision DX54), as `Lead decision: <one of the four> (lead, YYYY-MM-DD)`; a `close` or
-`conditioner` decision goes in the daily digest, and the owner can overrule it.
+Earlier decision: spec (lead, 2026-12-07)
+Earlier decision after the spec's power read (G83): close (lead, 2026-12-08). The cost-aware pass probability is 0.00 at the prior under screen rule sets 2 and 3 (0 of 200 paths; at most 0.025 at any premium tried), so the spec stays unrun.

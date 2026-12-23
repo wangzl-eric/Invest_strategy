@@ -115,6 +115,7 @@ What a person writes once, all optional, in `card_reasons_zh.yaml` beside `zh` a
 | key | says | shown |
 |---|---|---|
 | `short` | at most 12 characters: what stopped a card whose test cleared | under 过线，但没通过 |
+| `how` | at most 14 characters: what a pass turned out to rest on, once that was measured | after 为什么过 on the card's small picture |
 | `lacks` | in Chinese, what an open card still needs | 还缺：… in place of the English `blocked by:` line |
 | `ask` | `title`, `question`, `default`: what the reason leaves with the owner | the question on the overview; without it a plain one |
 
@@ -211,6 +212,14 @@ IDEA-103:
   backtest: <repo path>        # exploration: <repo path> the same way
 ```
 
+**The button opens the run on the cover (G287, 2026-12-24).** `curves.choose` names one recorded run for a card's cover, and
+`reports.follow` puts the 回测报告 button on the page of that same run. A page says its run by its folder: a formal review's own
+folder (`pool/<strategy>/runs/<run>/`), or the spec's. The page of a formal review comes before the page of a screen, which
+tests one idea in the book. Every other page stays under 相关页面, with the day of its test and 过线 or 没过线; the limit of eight
+lines never cuts a recorded test. Two exceptions: a page chosen in `card_reports.yaml` that names no run (a study's own page of
+the test) stays on the button, and when the run on the cover has no page the button keeps the old one and the check below
+names it. The check also names a line of `card_reports.yaml` that chooses the page of another run: the button passes it over. Until that day IDEA-037 showed the curve of its formal review and opened a screen of another book, which had failed.
+
 The card tile, the pipeline table and the thread show the two links; the thread adds a 中文 / English switch only when
 both versions of that page exist, and a small 试验明细 link to the research browser's page of the test.
 
@@ -233,6 +242,7 @@ The owner reads Chinese pages. English that a tool wrote or that was committed b
 | page | where its front comes from |
 |---|---|
 | a screen or condition test (`report.md`) | written by `alpha_research/research_pack/home/zh_front.py` from the saved report: the answer (没过 with the reason, or 统计检验过线, never 通过), the rule, a table of the gates with what each one asks, the main result, the books, the pictures with 怎么看. Nothing is computed |
+| a formal review (`pool/<strategy>/runs/<run>/report.md`) | written by the same module (`review_front`, G287) from the numbers the review saved: the answer, what was missed, the chart of the card's cover, a table of every gate and stop line (问的是什么, 要求, 实际, 过没过), costs, parameters, sub-periods, and codes in the fold 出处. See "The page of a formal review" below |
 | an exploration (`eda.md`) | `eda_zh.md` in the same folder, written by hand (format in `knowledge/studies/TEMPLATE.md`) |
 | a page a script or a person built (it has no `source-sha256`) | its `eda_zh.md`, or for an old `index.html` a `zh_front.md` beside it. It goes in as one marked section, `<section id="zh-front">`, replaced on the next run; nothing else of the page changes, the lead's box included. Its English part is folded too: on a page built from `eda.md` what follows the first heading, on any other page all of it, unless the page holds a lead's box |
 | a tear sheet in an exploration folder (`tearsheet*.html`) | one fixed Chinese line on top; the rest stays English |
@@ -252,6 +262,27 @@ The owner reads Chinese pages. English that a tool wrote or that was committed b
   sideways. Better is a picture of ordinary shape.
 - Files whose name contains `template` are moulds of a build script. They are never listed as a page to read.
 
+#### The page of a formal review (G287, 2026-12-24)
+
+`research_pack build <manifest> --run <run>` and `home pages --convert` make it, with no hand work, for a review whose run has
+an entry in the lineage registry (`run:` in `alpha_research/research/lineage/models.yaml`). It goes beside the review's
+`report.md` as `<day of the review>_IDEA-NNN_<short name of the book>正式评审_回测.html`.
+
+- **Two small files hold its numbers.** The review saves its results under `data/backtest_runs/<run>/`, which is not in git.
+  `home/review_data.py` copies what the page shows into `review_page.json` (gates, costs, parameters, sub-periods) and
+  `review_page_daily.csv.gz` (daily returns of the book, the mix and cash) beside the report. Nothing is run again. On a
+  computer without the saved run the committed files stand, so the check that a page is up to date works in CI.
+- **One chart.** `curves.chart` draws the card's own page and this page from the same `Cover`, so they cannot differ.
+- **Exchange data.** A review with a futures input gets words only and neither file.
+- **A stop line is said first.** When the gates alone say KILL, whatever the recorded verdict (FORCED), the answer reads
+  该放弃或者重做 and not "fill the gaps and review again". What was hit is told in the words of its failure, never by the name of
+  the gate, which is its good outcome.
+- **The rule beside what it did.** The page says the volatility asked for and reached, and whether the drawdown rule ever acted:
+  the chart is at 10% volatility, so its falls are deeper than the ones the rule looks at.
+- **New words.** A new strategy needs an entry in `REVIEWED` (what it is, its rule, how it relates to the card), a new parameter one
+  in `KNOBS`, a failed data check one in `DATA_FAULTS` (or in `KNOWN_FAULTS`, when the data tracker has the cause), a new gate its case in `_review_gate` (all in `home/zh_front.py`). The unit test names what is missing.
+- The notebook and `report.md` of the pack stay as they are; the report is the fold at the end of the page.
+
 **Checks** (a new card or test cannot land without its pages): `python -m alpha_research.research_pack home check
 --reports` fails when a card with a concluded EDA (`eda.md` states its recommendation) has no exploration page, when a
 card with a recorded test (a spec folder with `report.md`) has no backtest or screen page, when a card has two pages of
@@ -263,7 +294,10 @@ percent and basis points are understood), when the front of an exploration on ex
 结果 column of its table says anything but 成立, 不成立 or 说不清, and when a concluded English `eda.md` in a folder dated
 2026-12-24 or later has no `eda_zh.md`; older ones are printed as `WARN`. It runs as the pre-commit hook
 `check-card-reports` and as check 8 of the process audit (`python -m alpha_research.audit`). It reads the working tree,
-never the owner's reports folder. It does not yet check what an exploration page contains: that list becomes a check after
+never the owner's reports folder. Since G287 it also fails when a
+registered formal review has no page, and when a card's cover draws one run while its button opens the page of another. The
+second needs the shared ledger; without one (CI), or with an empty one, it is skipped with the line `not compared`, and so are
+the Chinese reasons. It does not yet check what an exploration page contains: that list becomes a check after
 the owner has seen the model page (G245). The two credit folders are named by G245 and are exempt from the name pattern
 until then.
 
@@ -516,6 +550,14 @@ tell what had passed. `pipeline.Row.outcome` holds it:
   counted it as passed at nine). `scripts/check_ideas_integrity.py` refuses the line without a PASS on a `*screen:*` line,
   on a card that has been turned down, or twice on one card.
 - **It is not a promotion.** The formal review and `pool promote` stay as they are; the owner decides both.
+- **What 通过 does not say stands beside it (G287, 2026-12-24).** 通过 only says that the card may go into the pool. The formal
+  review before paper trading is another step, and a card can have the one without the other. `pipeline.pass_note` writes one
+  sentence from the pool entry's state and verdict, never by card number: for a candidate whose verdict is not PASS it says that
+  the review is not cleared and why (`NOT_CLEARED`; with the numbers of the review beside its report, `review_page.json`, how many
+  of its gates were missed), for a card picked for the pool that it is not in it and has not been
+  reviewed. A cleared review, and an entry on paper or live, gets none. It stands right under the label on the tile, on the
+  card's page and in the friends' edition. A verdict FORCED reads 正式评审没过关, no longer 评审没做完: the run was made, its
+  pre-conditions were not met.
 
 ### The strategy basket (G278, owner by voice, 2026-12-23)
 
@@ -525,7 +567,7 @@ Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-
 
 | On the shelf | From |
 |---|---|
-| 池子里的 | `strategy_pool`, everything not retired, each read by its own run; its line says how far it has come (候选, 模拟盘, 实盘) and what the ledger's verdict leaves to say of its formal review (M-010: 在策略池, 候选，正式评审还没过) |
+| 池子里的 | `strategy_pool`, everything not retired, each read by its own run; its line says how far it has come (候选, 模拟盘, 实盘) and what the ledger's verdict leaves to say of its formal review (M-010: 在策略池, 候选，正式评审还没过关) |
 | 通过的，还没进池子 | the cards the page calls 通过 (`Row.outcome`, above); there is no second rule |
 | 现有底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate. Its line says what it is, the old base book without its trend gate and its drawdown tiers, then the aim and what came of it, as the lineage registry does: equal risk was the aim, stocks take 30% of the risk and Treasuries 9% |
 | 没通过或还没定论的 | every other card whose recorded run saved its daily returns, by the one run that stands on its cover, behind a switch that is off, each marked. A card's other runs are not on the shelf; never a sandbox curve |
@@ -533,8 +575,8 @@ Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-
 A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the covers do,
 and its labels are this page's own (在策略池, 入池备选). Each line says in words which saved book it is (long only, long and short,
 gated, futures). What a formal review came to is said once, under the card's title; a member of the pool has its stage in front of it
-(候选，正式评审还没过). That one sentence serves every review that is not cleared, whether it was not finished, is provisional or asks for
-changes: which of these, the card's own page says. A review that gives the strategy up reads 正式评审的结论是放弃, one that found something the account may not trade, or an ETF sold short,
+(候选，正式评审还没过关). That one sentence, the card page's own words, serves every review that is not cleared, whether it was run past its checks, is
+provisional, asks for changes or was never made: which of these, the card's own page says. A review that gives the strategy up reads 正式评审的结论是放弃, one that found something the account may not trade, or an ETF sold short,
 正式评审的结论是不能交易, and PASS says nothing.
 RESEARCH_ONLY is the pass of a book of futures, which the pool refuses to promote: 正式评审过了，但只供研究，还不能上模拟盘. A long-short ETF
 book is there for comparison: 多空的版本只作比较；真要放进去的是只做多的那一版 (the second half where that run saved a long-only book too).
@@ -753,7 +795,9 @@ the committed page.
 | a card is added | add its Chinese line to `alpha_research/research/cards_zh.yaml` with `of:` set by `home stamp IDEA-NNN` (without one the page shows the slug) |
 | a new exploration concludes in English | write `eda_zh.md` beside `eda.md`, then `home pages --convert` |
 | an `eda.md` changes | read its `eda_zh.md` again, set the `of:` line to the hash the check prints, then `home pages --convert` |
+| a dated line `Note, YYYY-MM-DD: …` is added to a screen's `report.md` | give it its Chinese words in `NOTES` of `home/zh_front.py`, then `home pages --convert` (a unit test names a missing one) |
 | a screen brings a new signal, gate, book or picture | give it its Chinese words in `home/zh_front.py`, then `home pages --convert` |
+| a formal review was recorded | give its run an entry in the lineage registry, then `research_pack build <manifest> --run <run>` (or `home pages --convert`): it makes the page the card opens |
 | a card's statement (its slug) changes | translate it again in `cards_zh.yaml`, then `home stamp IDEA-NNN`; until then the page shows the slug and `home check` fails |
 | a saved page's name does not end in a kind (`_回测.html`) | add a fragment of its path to `alpha_research/research/page_kinds.yaml`, else its band is grey 「没写种类」 |
 | a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (`home check --reports` refuses the commit without it) |
