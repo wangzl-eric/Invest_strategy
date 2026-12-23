@@ -232,6 +232,7 @@ CSS = """
 .rh .rh-cv .rh-neutral b { display: block; color: var(--tx2); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
 .rh .rh-cv .rh-sbl { position: absolute; left: 8px; top: 6px; font-size: 10px; font-weight: 600; color: var(--amber);
   background: rgba(15,17,21,.85); border: 1px solid rgba(251,191,36,.4); border-radius: 4px; padding: 1px 6px; }
+.rh .rh-cap1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rh .rh-cv .rh-sbl.rh-xpl { color: var(--tx2); border-color: var(--line); }
 .rh .rh-cv .rh-miss { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 12px; color: var(--amber); padding: 12px; text-align: center; }
@@ -1789,7 +1790,7 @@ def _rank(
 
 def _figure_cover(f: figures.Figure) -> str:
     """The main figure of a card's exploration as its cover (G277)."""
-    said = esc(f"{figures.LABEL}：{figures.caption(f.title) or '探索页里的图'}")
+    said = esc(f"{figures.LABEL}：{figures.short(f) or '探索页里的图'}")
     drawn = (
         f'<img class="shot" src="{f.thumb}" alt="{said}" title="{said}">'
         if f.thumb
@@ -1935,6 +1936,8 @@ def _scard(
             _neutral(r)[0] + " · 没有回测" if f else pipeline.STAGE_ZH.get(r.stage, r.stage)
         )
         nums = f'<div class="prov">{esc(stage)} · 最近 {esc(r.date or "—")}</div>'
+        if f and figures.short(f):
+            nums = f'<div class="prov cap1">图：{esc(figures.short(f))}</div>' + nums
     hay = " ".join(
         (
             r.id,

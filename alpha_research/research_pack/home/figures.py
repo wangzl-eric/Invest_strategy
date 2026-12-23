@@ -26,6 +26,7 @@ COLOURS = 4  # series with a colour of their own; the ones after them are drawn 
 POINTS = 0.6  # a line keeps this many points per unit of width: the lowest and the highest of each short stretch
 DOTS = 400
 BINS = 40
+LIBRARY = 1_000_000  # a script longer than this that names plotly.js is the chart library, not a chart
 PLOTLY = "application/vnd.plotly.v1+json"
 
 _CALL = re.compile(
@@ -74,6 +75,7 @@ class Figure:
     x_percent: bool = False
     stacked: bool = False
     lying: bool = False  # bars on their side: the words are on the y axis
+    growth: bool = False  # a shared growth chart (knowledge.shared.book_chart)
     bands: List[Tuple[float, float]] = field(default_factory=list)
     picture: str = ""  # a saved image as a data URI, for the card's own page
     thumb: str = ""  # the same image, small, for the cover
@@ -98,6 +100,29 @@ def caption(text: str) -> str:
         kept.append(part)
     said = "".join(kept).strip(" ，；。：,;:·")
     return said if re.search("[\u4e00-\u9fff]", said) else ""
+
+
+def short(f: "Figure") -> str:
+    """The caption for the one line a card has: without its number; a shared growth chart, whose caption gives its
+    dates and settings, says which books it draws."""
+    if f.growth:
+        names = [re.sub(r"^M-\d+\s*|IDEA-\d+\s*", "", s.name) for s in f.series[:3]]
+        return "收益曲线：" + "、".join(n for n in names if n)
+    return re.sub(r"^图\s*[A-Z]?[\d.]+\w?\s*[·.、：:]?\s*", "", caption(f.title))
+
+
+def _lean(text: str) -> str:
+    """The page without the chart library inside it (several MB): what is read below stands in the rest."""
+    kept: List[str] = []
+    at = 0
+    while True:
+        start = text.find("<script", at)
+        end = text.find("</script>", start) if start >= 0 else -1
+        if end < 0:
+            return "".join(kept) + text[at:]
+        library = end - start > LIBRARY and "plotly.js" in text[start : start + 1000]
+        kept.append(text[at : start if library else end + 9])
+        at = end + 9
 
 
 def _above(text: str, at: int) -> str:
@@ -175,7 +200,7 @@ def _book(d: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
         }
         for b in d["books"]
     ]
-    return traces, {}
+    return traces, {"growth": True}
 
 
 def from_page(text: str, source: str) -> Optional[Figure]:
@@ -259,6 +284,7 @@ def read(text: str, name: str) -> Optional[Figure]:
     """The main figure of one page or notebook: the first chart that can be drawn, else the first saved picture."""
     if name.endswith(".ipynb"):
         return from_notebook(text, name) or picture_of_notebook(text, name)
+    text = _lean(text)
     return from_page(text, name) or picture_of_page(text, name)
 
 
@@ -277,15 +303,20 @@ def _picture(uri: str, title: str, source: str) -> Optional[Figure]:
     paper = Image.new("RGB", im.size, "white")
     paper.paste(im, mask=im.split()[3])
 
-    def saved(box: Tuple[int, int]) -> str:
-        small = paper.copy()
+    def saved(box: Tuple[int, int], deep: Optional[int] = None) -> str:
+        small = paper.crop((0, 0, paper.width, min(deep or paper.height, paper.height)))
         small.thumbnail(box)
         out = io.BytesIO()
         small.save(out, "WEBP", quality=66)
         return "data:image/webp;base64," + base64.b64encode(out.getvalue()).decode()
 
+    # a tall sheet of panels would be a stamp on the cover: the cover shows its top at full width
+    top = paper.width // 2 if paper.height > 0.8 * paper.width else None
     return Figure(
-        title=title, source=source, picture=saved((1100, 1400)), thumb=saved((560, 256))
+        title=title,
+        source=source,
+        picture=saved((1100, 1400)),
+        thumb=saved((560, 280), top),
     )
 
 
@@ -450,6 +481,7 @@ def build(
         y_percent="%" in str(size.get("tickformat") or ""),
         stacked=layout.get("barmode") in ("stack", "relative"),
         lying=lying,
+        growth=layout.get("growth") is True,
         bands=bands[:40],
     )
 
@@ -519,7 +551,8 @@ def _cut(text: str, n: int) -> str:
 def svg(f: Figure, w: int = 300, h: int = 128) -> str:
     """The figure as a small chart in the page's own colours (classes f0 to f4: grey, then one colour per series)."""
     big = w > 400
-    pl, pr, pt, pb = (120 if f.lying and big else 34), 8, 12, 18
+    # the small one is a cover: its label stands above the drawing, not on it
+    pl, pr, pt, pb = (120 if f.lying and big else 34), 8, (12 if big else 28), 18
     bars = [s for s in f.series if s.kind == "bars"]
     sizes = [q for s in f.series for q in s.y if q is not None]
     if bars:

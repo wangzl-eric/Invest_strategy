@@ -68,6 +68,7 @@ def test_the_shared_growth_chart_and_a_table_of_figures_are_read():
     book = f'<div id="c1" class="book-chart"><p class="bc-cap">图 1 训练期</p><script>var D={json.dumps(d)},ID="c1"</script></div>'
     f = figures.read(book, "p.html")
     assert (f.title, [s.name for s in f.series]) == ("图 1 训练期", ["M-001 甲", "乙"])
+    assert figures.short(f) == "收益曲线：甲、乙"  # its caption gives dates and settings only
     figs = f'<h2>各类</h2><div id="k"></div><script>const FIGS={{"k":{{"data":{LINE},"layout":{{}}}}}};</script>'
     assert figures.read(figs, "p.html").title == "各类"
 
@@ -79,6 +80,30 @@ def test_words_on_either_axis_are_places():
     bars = '[{"type":"bar","x":["股票","债券"],"y":[1,-2]}]'
     f = figures.read(chart("a", bars), "p.html")
     assert not f.lying and f.x_words == ["股票", "债券"]
+
+
+def test_the_chart_library_inside_a_page_is_not_read(monkeypatch):
+    """It is several MB of code that also names Plotly.newPlot; without it a page takes a tenth of the time."""
+    monkeypatch.setattr(figures, "LIBRARY", 200)
+    library = f'<script>/** plotly.js v4 */ {chart("a")[17:-9]} {"x" * 300}</script>'
+    late = '[{"type":"scatter","x":[1,2],"y":[5,6]}]'
+    f = figures.read(library + '<div id="a"></div>' + chart("b", late), "p.html")
+    assert f.series[0].y == [5.0, 6.0]
+    long_chart = chart("c", late, '{"note":"' + "y" * 300 + '"}')
+    assert figures.read(long_chart, "p.html").series[0].y == [5.0, 6.0]
+
+
+def test_a_tall_sheet_of_panels_shows_its_top_on_the_cover():
+    from PIL import Image
+
+    def size(uri):
+        return Image.open(io.BytesIO(base64.b64decode(uri.split(",")[1]))).size
+
+    img = '<img src="data:image/png;base64,{}">'
+    f = figures.read(img.format(png(1000, 1600)), "p.html")
+    assert size(f.thumb) == (560, 280) and size(f.picture) == (875, 1400)
+    f = figures.read(img.format(png(1600, 700)), "p.html")
+    assert size(f.thumb) == (560, 245)
 
 
 def test_a_saved_picture_is_the_second_choice_and_an_icon_is_none():
@@ -109,6 +134,8 @@ def test_a_caption_loses_the_colours_of_the_original():
     assert say("图 1 三条利率（月末），灰色是衰退") == "图 1 三条利率（月末）"
     assert say("图 1 <b>利差</b>状态，黄带 = 宽") == "图 1 利差状态"
     assert say("3. Standard panels") == ""
+    f = figures.Figure("图 12a · 斜率（黑线）", "p.html")
+    assert figures.short(f) == "斜率"
 
 
 def test_the_drawing_keeps_the_extremes_and_escapes_names():

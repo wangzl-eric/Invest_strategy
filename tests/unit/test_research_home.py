@@ -314,6 +314,8 @@ def test_a_chinese_reason_is_dropped_when_its_record_changes(home):
     # the page's list of sources names the card, also when only the trial ledger moved (G277)
     late = again(files)
     assert late.zh_gap == "旧" and "旧的：IDEA-202" in state._zh_gaps([late])
+    late.zh_gap = "没写"
+    assert state._zh_gaps([late]) == "还没有中文：IDEA-202"
 
 
 # ------------------------------------------------------------------ the lead's files

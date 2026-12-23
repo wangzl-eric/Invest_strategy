@@ -549,7 +549,7 @@ def build(
         told = (reasons_zh or {}).get(cid) or {}
         if told.get("of") == fingerprint(row.reason):
             row.reason_zh = str(told.get("zh", ""))
-        elif row.reason:
+        elif row.reason and not re.search("[\u4e00-\u9fff]", row.reason):
             row.zh_gap = "旧" if told.get("zh") else "没写"
         if row.goals and row.bucket != "active":
             row.reason_zh = ""
