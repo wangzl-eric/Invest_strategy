@@ -22,7 +22,7 @@ from knowledge.shared.table_fold import short
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
-NAME = "2026-12-22_一直拿着还是变化_数据探索.html"
+NAME = "2026-12-22_固定偏向还是变化_数据探索.html"
 OUT = DATA / NAME
 COPY = Path.home() / "PA Investment" / "研究报告" / NAME
 J = json.loads((DATA / "results.json").read_text())
