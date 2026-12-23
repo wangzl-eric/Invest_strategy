@@ -323,7 +323,7 @@ what is there. Read three things, in this order:
 
 A saved book is worked out on paper. Where the run also has a share-by-share replay, the page asks the hurdle of both and answers with
 the worse one. IDEA-070 long only is the example: on paper 0.22 against a hurdle of 0.16, bought and sold in whole shares 0.07, so the
-answer is no for now: 纸面过了门槛，但逐股回放没过，先不加. The line under the headline gives the whole basket's Sharpe by the replays.
+answer is no for now: 检验通过了，纸面也过了门槛，但逐股回放没过，先不加. The line under the headline gives the whole basket's Sharpe by the replays.
 
 What it is not: a test, a gate or a registration. Every number is in sample, from the returns the recorded runs saved; nothing
 is run again and nothing is written to `strategy_pool`. 存下这个篮子 only keeps a basket on the owner's own list. A strategy

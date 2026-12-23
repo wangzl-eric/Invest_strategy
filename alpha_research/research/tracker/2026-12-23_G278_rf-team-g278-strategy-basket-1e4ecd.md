@@ -15,7 +15,7 @@
   -27.6%; in SPY's worst months it loses 4.5% a month against the pool's 0.4%, and in 15 of those 24 months both lose. **Long and short, for comparison:** 0.22
   on paper, correlation +0.07, hurdle 0.04, t 0.8, 0.54 with a tenth and 0.50 at an equal share; by its replay 0.06, level with its hurdle. Reading: what makes
   070 move differently is its short side, which cannot be held. The form that can be held clears the hurdle on paper only, so the page answers
-  纸面过了门槛，但逐股回放没过，先不加.
+  检验通过了，纸面也过了门槛，但逐股回放没过，先不加.
 - **The bill rate, corrected on the page.** A screen takes only 70% of it (DTB3 / 360 a session, known issue G6, PR #199 with the owner) off its long-only book; a review
   and SPY give up all of it. The page takes the rest off first, from the run's own saved scores: 070 long only is 0.02 lower for it. No run was repeated and no recorded
   number changed.
