@@ -29,13 +29,13 @@ G162's HC to 0.0 a day.
 | V1 | equal risk σ63, pair to 10% (HC) | +4.1% | 18.2% | 0.23 | 0.88 | -51.0% | 4.06 / 11.6 | 8.95 | 0.06 |
 | V2 | equal risk σ252, pair to 10% | +3.8% | 16.8% | 0.23 | 0.91 | -52.9% | 3.50 / 7.99 | 3.56 | 0.06 |
 | V3 | V1, long notional ≤ 1 | +3.1% | 7.0% | 0.44 | 1.69 | -22.2% | 1.30 / 1.75 | 1.37 | 0.13 |
-| VW | equal risk σ63, no scale (diagnostic) | +4.1% | 8.6% | 0.48 | 2.03 | -27.0% | 1.34 / 1.75 | 1.32 | 0.15 |
+| VW | equal risk σ63, no scale (diagnostic) | +4.1% | 8.6% | 0.47 | 2.03 | -27.0% | 1.34 / 1.75 | 1.32 | 0.15 |
 
 ## Which link fails
 
 - **D1 sample: part of the gap.** HC's 0.15 is on 2003-08..2021-12; on the common months V1 has 0.23. The LQD-only
   stretch 2003-08..2008-04 was poor for every variant (V0 -0.07, V1 -0.21). Sample explains about 0.08 of the 0.40 gap.
-- **D2 weighting: small.** Equal risk without scaling (VW) 0.48 against equal notional (V0) 0.55.
+- **D2 weighting: small.** Equal risk without scaling (VW) 0.47 against equal notional (V0) 0.55.
 - **D3 the estimate lags: not the cause.** Realised over predicted volatility next month: median 0.89 for V1. It is 0.64
   in the top fifth of predicted volatility, where volatility falls back after a spike. Realised was more than twice the
   prediction in 5.5% of months. The slower estimator (V2) is worse (median 0.75) and does not raise the Sharpe (0.23).

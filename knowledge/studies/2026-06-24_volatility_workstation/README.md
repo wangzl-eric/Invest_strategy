@@ -39,7 +39,7 @@ vd.coverage(frames)   # source / resolution / rows / date range per instrument
 
 | Instrument | Loader | Primary source | Resolution | Unit | History from | Fallback |
 |---|---|---|---|---|---|---|
-| CBOE VIX | `load_vix()` | FRED `VIXCLS` | daily | index | 1990 | — |
+| CBOE VIX | `load_vix()` | Yahoo `^VIX` (fallback: FRED `VIXCLS`) | daily | index | 1990 | — |
 | US Dollar Index | `load_usd_index()` | akshare `index_global_hist_em('美元指数')` | daily | index | ~2008 | ICE DXY `DX-Y.NYB` (yfinance) |
 | Gold spot | `load_gold_spot()` | akshare `futures_foreign_hist('XAU')` | daily | USD/oz | ~2015 | SGE `Au99.99` (CNY/g) |
 | Gold futures | `load_gold_futures()` | akshare `futures_foreign_hist('GC')` (COMEX) | daily | USD/oz | ~2015 | SHFE `AU0` (CNY/g) |
@@ -50,7 +50,7 @@ vd.coverage(frames)   # source / resolution / rows / date range per instrument
 | China QVIX (bonus) | `load_china_qvix()` | akshare `index_option_300etf_qvix` | daily/minute | vol pts | — | — |
 
 ### Key notes on data sources
-1. **CBOE VIX is not in akshare** — it only carries China's QVIX. We use FRED `VIXCLS`.
+1. **CBOE VIX is not in akshare** — it only carries China's QVIX. We use Yahoo `^VIX`; FRED `VIXCLS` is only the fallback (corrected 2026-12-23).
 2. **S&P 500 via akshare Sina** is reliable back to 2004 with full OHLCV.
 3. **OIS**: SOFR is the post-LIBOR benchmark (from 2018-04); EFFR extends the overnight rate history back to 2000.
 4. **ON RRP** peaked at ~$2.5T in late 2022 and has since drained to near zero — a key liquidity indicator.

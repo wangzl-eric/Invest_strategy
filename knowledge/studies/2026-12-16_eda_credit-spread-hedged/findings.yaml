@@ -17,7 +17,7 @@ findings:
     when: during_stress
     evidence: training_only
     use: condition
-  - zh: '信用溢价是真的，但太小：放进底仓的好处只有事先定的及格线的 1/3。'
+  - zh: '信用溢价在我们的数据里分不清是不是运气（t 0.65）；换进底仓，夏普只多 0.10，是事先定的及格线（0.30）的 1/3；2020 年疫情大跌时反而多亏约 2 个百分点。'
     where: "§8 Lead decision (G170)"
     product: [credit]
     driver: [carry]

@@ -208,7 +208,9 @@ def _replayed(
 def saved_books(
     c: curves.Cover, reader: curves.Reader, key: str, name: str, tier: str
 ) -> List[Item]:
-    """The books a recorded run saved, those that can be held first. Nothing is computed but the bill rate taken off."""
+    """The books a recorded run saved, those that can be held first. Nothing is computed but the bill rate taken off. Each
+    starts on the first day it holds something, as its cover does (``curves.held``, G277).
+    """
     run = (reader.data / c.path).parent
     if c.kind != "screen":  # one book, as total return; its day ends at the close
         if c.daily is None or not (c.above_cash or c.cash is not None):
@@ -237,6 +239,7 @@ def saved_books(
         daily, left = reader._parquet(file)["net"].dropna(), _cash_left(reader, file)
         if left is not None:
             daily = daily - left.reindex(daily.index).fillna(0.0)
+        daily = daily.loc[curves.held(daily) :]
 
         def cash() -> pd.Series:
             """What the screen took off, and the rest that came off here."""
@@ -370,7 +373,7 @@ def market(reader: curves.Reader) -> Optional[pd.Series]:
         r = pd.Series(
             d["ret_total"].astype(float).to_numpy(), pd.to_datetime(d["session_date"])
         )
-        bills = reader._lake_bills(r.index)
+        bills = reader.bills(r.index)
     except (OSError, KeyError, ValueError):
         return None
     return None if bills is None else (r - bills).dropna()

@@ -203,13 +203,15 @@ Approved *for research*, not for capital — the distinction matters and this is
 `quality_safe_haven` strategy folder. **Treat as an unclosed loop.**
 
 <a id="verdict-012"></a>
-### VERDICT-012 · sector_rotation_v1 — REVISE (pool)
+### VERDICT-012 · sector_rotation_v1 — REVISE (pool), retired 2026-10-02
 
-`etf_rotation` · 2026-06-12 · pool state **candidate** · run `0f63c0e1`
+`etf_rotation` · 2026-06-12 · pool state **retired** · run `0f63c0e1`
 
-**Status.** The only strategy registered in the live pool. Latest verdict REVISE, so it is a candidate
-that has not earned paper trading. This is the one record here produced by the current
-manifest → review → pool path rather than by the older PM-review process.
+**Status.** Retired. The first run printed a Sharpe of 0.841 with cash included; over cash the re-test (run
+`dbc75d7c`) gives 0.747 against 0.707 for equal weight, and it fails three gates (deflated Sharpe, history length,
+alpha over the benchmarks). One of its three macro rules, the high-yield spread, had no data before November 2023, so
+neither the strategy as written nor that rule was tested. The pool also holds `rp_trend_book_v1` (candidate, run
+`d8cba4eb`). *(Corrected 2026-12-23.)*
 
 **Bears on.** [VERDICT-007](#verdict-007) (its predecessor) · [IDEA-036](../reports/IDEAS.md#idea-036)
 
@@ -224,7 +226,7 @@ sample professional report).
 
 **Discrepancy to reconcile — flagged, not resolved.** A manifest exists at
 `alpha_research/research/pool/vol_conditioned_reversal_v1/manifest.yaml`, but the strategy does **not
-appear in the pool database** (`python -m alpha_research.pool list` returns only `sector_rotation_v1`).
+appear in the pool database** (`python -m alpha_research.pool list` returned only `sector_rotation_v1` then, and also `rp_trend_book_v1` since 2026-11-04).
 So a rejected strategy carries a pool manifest while not being registered. Either the manifest is a
 leftover from an intended registration, or a registration was lost. **Recorded here rather than
 guessed at.**
@@ -391,7 +393,7 @@ $(2q-1)(\mu_A-\mu_B)/2$ (about −0.02% a year for credit under the priors); its
 <a id="verdict-019"></a>
 ### VERDICT-019 · daily ML timing per core ETF — REJECTED at EDA (synthetic power 0/20)
 
-`macro` · 2026-12-03 · **REJECTED at EDA** (card IDEA-071, no trial, no real-data look; synthetic power 0/20 against 0.20)
+`macro` · 2026-12-03 · **REJECTED at EDA** (card IDEA-071, no trial, synthetic power 0/20 against 0.20; one real-data look after the close)
 
 **Which IDEA-071.** The number was reserved and released three times before: by G21/G22 (theme
 etf-theme-xs), by G25/G26 (theme etf-macro-vol-ts) and by G31/G32/G35 (theme trend-meta-ts, the skip
@@ -407,9 +409,14 @@ slow trend agree on 62% of days, vol persistence 0.604, VIX bursts last a median
 could not see the edge the card expects. Through the exact pipeline (features, yearly retraining, both
 models, the 30-day hold, 5 bp), the pass rule fired in 0/20 synthetic worlds at a planted IC of 0, 0.005,
 0.01 and 0.02 (stop line 0.20, theme stop condition 2). The ML book turns over about 18 times a year,
-about 0.9% a year at 5 bp. All three P7 looks stayed unspent. The lead decided close; review
+about 0.9% a year at 5 bp. At the close no P7 look had been spent. The lead decided close; review
 theme_stop-7 cleared the stop. Record: `alpha_research/research/themes/etf-daily-timing/`
 (`close_memo.md`, `share_report.md`).
+
+**Correction, 2026-12-23 (G280).** One real-data look was read after the close, on 2026-12-03: P7-3, training data to
+2021-12-31, $t$ −2.28, against the idea. The synthetic worlds are no longer evidence for a decision (DX155, DX156). What
+the verdict rests on now is real data: that look, and the book trailing the same ETFs held at its own average weights once
+order commissions are paid.
 
 **Transferable lessons.**
 

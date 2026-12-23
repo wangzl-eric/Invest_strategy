@@ -1,0 +1,16 @@
+{
+ "published_date": {
+  "n_spike": 308,
+  "spike_mean": 0.0967,
+  "spike_t": 1.19,
+  "slow_drawdown_mean": -0.0653,
+  "slow_t": -1.4
+ },
+ "own_date": {
+  "n_spike": 308,
+  "spike_mean": 0.2357,
+  "spike_t": 3.01,
+  "slow_drawdown_mean": -0.0956,
+  "slow_t": -1.96
+ }
+}

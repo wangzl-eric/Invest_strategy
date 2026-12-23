@@ -57,6 +57,8 @@ def made_up(seed: int, sharpe: float, vol: float, days=DAYS) -> pd.Series:
 MARKET = made_up(1, 0.5, 0.17)  # above cash
 FIXED = made_up(2, 0.6, 0.06) + 0.1 * MARKET  # the pool's one member, above cash
 FIXED.iloc[0] = -BILL  # a review's first value is its start: no return that day
+HELD = FIXED.iloc[1:]  # so its series begins the day after
+FIRST = f"{HELD.index[0]:%Y-%m-%d}"  # and with it every comparison
 TOP = made_up(3, 0.4, 0.15) + 0.5 * MARKET
 BOTH = made_up(4, 0.3, 0.08)
 BASE = made_up(5, 0.4, 0.09) + 0.3 * MARKET
@@ -360,11 +362,34 @@ def test_every_series_is_the_return_above_cash(world):
     """A screen's book is saved above cash; a review and a condition test save total returns, the bill rate comes off."""
     got = {i.key: i.daily for c in world.desk.cards(world.v) for i in c.items}
     pd.testing.assert_series_equal(got[LONG], TOP, check_names=False, check_freq=False)
-    for key, true in ((POOL, FIXED), ("M-020", BASE)):
+    for key, true in ((POOL, HELD), ("M-020", BASE)):
         assert np.allclose(got[key].to_numpy(), true.to_numpy(), atol=1e-9), key
     assert np.allclose(
         basket.market(curves.Reader(world.data)).to_numpy(), MARKET.to_numpy()
     )
+
+
+def test_a_book_starts_on_the_first_day_it_holds_something(world):
+    """A screen saves the months in which its scores are not there yet. They are no part of the strategy: left in, they
+    make it look calmer than it is and set it beside years of the pool it never lived through. Its cover starts there too.
+    """
+    late = TOP.copy()
+    late[:"2014-06-30"] = 0.0
+    calm = BOTH.copy()
+    calm[
+        "2016-01-01":"2016-03-31"
+    ] = 0.0  # out of the market later on: that is the strategy
+    reader = curves.Reader(world.data)
+    run = screen(world.data, "sig_908", top_25=late, signal=calm)
+    cover = reader.signal_run(run, "IDEA-902")
+    long, short = basket.saved_books(cover, reader, "IDEA-902", "IDEA-902", "pass")
+    pd.testing.assert_series_equal(
+        long.daily, TOP["2014-07-01":], check_names=False, check_freq=False
+    )
+    assert len(short.daily) == len(DAYS)
+    world.v.covers["IDEA-902"] = cover
+    text = seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
+    assert "2014-07-01 到 2019-12-31，共 66 个月" in text
 
 
 @pytest.mark.parametrize("scope", ["cross_sectional", "time_series"])
@@ -423,7 +448,7 @@ def test_a_member_of_the_pool_is_read_by_its_own_run(world):
     pool = {i.key: i for c in cards for i in c.items if i.tier == "pool"}
     assert set(pool) == {POOL, "second_v1", "third_v1"}
     assert (pool[POOL].name, pool[POOL].title) == (f"{POOL} 示例旧账", "池子里的那一条")
-    assert np.allclose(pool[POOL].daily.to_numpy(), FIXED.to_numpy(), atol=1e-9)
+    assert np.allclose(pool[POOL].daily.to_numpy(), HELD.to_numpy(), atol=1e-9)
     # the review of the second member is also the cover of IDEA-903: it stands on the shelf once
     assert "IDEA-903" not in {c.card for c in cards}
     html = ask(world)
@@ -509,9 +534,9 @@ def test_the_first_open_ticks_the_pool_and_what_passed(world):
     html = ask(world)
     assert ticked(html) == [POOL, LONG]
     text = seen(html)
-    assert text.count("样本内") >= 4 and "2013-01-01 到 2019-12-31，共 84 个月" in text
+    assert text.count("样本内") >= 4 and f"{FIRST} 到 2019-12-31，共 84 个月" in text
     assert "同样波动（默认）" in text
-    assert "样本内 · 2013-01-01 到 2019-12-31 · 每条都和整个池子比" in text
+    assert f"样本内 · {FIRST} 到 2019-12-31 · 每条都和整个池子比" in text
     assert "池子 放一成风险 按所选办法放 它自己" in seen(html.replace("<wbr>", ""))
     # the switch starts off: what did not pass is in the page, and not shown
     assert 'id="rh-bkall" name="all" value="1">' in html
@@ -593,9 +618,10 @@ def test_the_page_shows_the_calculations_own_numbers(world):
     """The basket worked out by hand in plain pandas from the saved files, against what the page prints."""
     text = seen(ask(world, f"go=1&s={POOL}&s={SHORT}"))
     ten = lambda x: x * 0.10 / (x.std() * np.sqrt(252))  # noqa: E731
-    both = (ten(FIXED) + ten(BOTH)) / 2
+    fixed, free = HELD, BOTH[FIRST:]
+    both = (ten(fixed) + ten(free)) / 2
     month = lambda x: (1 + x).groupby(x.index.to_period("M")).prod() - 1  # noqa: E731
-    r = month(ten(FIXED)).corr(month(ten(BOTH)))
+    r = month(ten(fixed)).corr(month(ten(free)))
     # one book ends its day at the open, the other at the close: their volatility together comes from the months
     vol = 0.10 * np.sqrt((1 + r) / 2)
     sharpe = both.mean() * 252 / vol
@@ -603,7 +629,7 @@ def test_the_page_shows_the_calculations_own_numbers(world):
     deepest = (grown / grown.cummax().clip(lower=1.0) - 1).min()
     assert f"篮子的夏普 {sharpe:.2f}，最大回撤 {100 * deepest:.1f}%" in text
     assert f"合起来的波动，调到 10% 之前 {100 * vol:.1f}%" in text
-    own, pool = BOTH.mean() / BOTH.std(), FIXED.mean() / FIXED.std()
+    own, pool = free.mean() / free.std(), fixed.mean() / fixed.std()
     line = r * pool * np.sqrt(252)
     assert f"它自己的夏普 {own * np.sqrt(252):.2f}，门槛 {line:.2f}" in text
 
@@ -971,10 +997,11 @@ def test_the_question_is_asked_of_the_replay_too(world):
     ((new, paper, real),) = r.added
     assert (basket._stands(paper), basket._stands(real)) == (1, -1)
     # worked out by itself: an account is valued at the close, as the pool is, so the two are on one clock
-    both = {"pool": FIXED, "new": traded}
+    both = {"pool": HELD, "new": traded}
     again = bk.against_pool("new", both, basket.market(world.desk.reader))
     assert (real.gap, real.t) == pytest.approx((again.gap, again.t), abs=1e-12)
-    own = traded.mean() / traded.std() * np.sqrt(252)
+    same = traded[FIRST:]
+    own = same.mean() / same.std() * np.sqrt(252)
     assert r.real.at[TRADED, "sharpe"] == pytest.approx(own, abs=1e-12)
     no = "纸面过了门槛，逐股回放没过，先不能加"
     assert f"值不值得加进池子：{TRADED}，{no}。" in seen(basket._answers(r))
@@ -1109,7 +1136,7 @@ def test_the_chart_is_the_shared_one_with_registered_names(world, tmp_path):
     text = seen(html)
     assert "三条线都已经减掉现金，并调到一年 10% 波动。" in text
     assert "原样" not in text and "所有账：已经减掉现金" in text
-    assert book_chart.EXCESS_NAME not in text
+    assert book_chart.EXCESS_WORDS not in text
     alone = basket.Item("a", "a", "假数据", TOP, "close")
     r = basket.work([alone], [], None, None, "equal_vol")
     assert "这条线已经减掉现金，并调到一年 10% 波动。蓝线是篮子：" in seen(basket._chart(r))
@@ -1196,11 +1223,8 @@ def test_a_basket_is_kept_with_what_the_page_showed_and_can_be_taken_off(world):
     assert (keep["do"], keep["s"], keep["w"]) == ("keep", keys, "equal_vol")
     assert keep["names"] == [f"{POOL} 示例旧账", "IDEA-902 只做多"]
     assert keep["weights"] == dict.fromkeys(keep["names"], 0.5)
-    assert (keep["first"], keep["last"], keep["months"]) == (
-        "2013-01-01",
-        "2019-12-31",
-        84,
-    )
+    assert (keep["first"], keep["last"]) == (FIRST, "2019-12-31")
+    assert keep["months"] == 84
     assert keep["commit"] == "abc123def456" and keep["looked"] == 1
     t = worked(world, POOL, LONG).table
     for line in ("basket", "pool"):

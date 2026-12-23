@@ -15,5 +15,5 @@ inputs:
     check: signed-off
 report: eda.md
 ideas: [IDEA-084]
-verdict: "close — officers and directors are on 80% of purchase filings and buy after falls (rho -0.32 within each industry), but 56% of the score is each industry's fixed buying level (banks always top, chips mostly bottom); 23 US equity ETFs give N_eff 2.4, power 0.175 < 0.20, no look run"
+verdict: "close — officers and directors are on 80% of purchase filings and buy after falls (rho -0.32 within each industry), but 56% of the score is each industry's fixed buying level (banks always top, chips mostly bottom); the link to later returns was not measured (the looks were skipped for a pass chance of 0.175 under 0.20, a rule abolished on 2026-12-21, DX165)"
 next_step: "none: closed on the lead's decision (DX54, 2026-12-12, eda.md section 8), no second attempt; card moved to graveyard; what would reopen it is in the close memo (alpha_research/research/themes/alt-data/close_memo_IDEA-084.md)"

@@ -68,7 +68,7 @@ def tbl(head, rows, label, how, means, kind):
     )
 
 
-def fig_html(fig, label, how, means, kind, height=360):
+def fig_html(fig, label, how, means, kind, height=360, cover=""):
     fig.update_layout(
         template="plotly_white",
         font=dict(family="PingFang SC, sans-serif", size=12),
@@ -79,6 +79,8 @@ def fig_html(fig, label, how, means, kind, height=360):
     div = fig.to_html(
         full_html=False, include_plotlyjs=False, config={"displaylogo": False}
     )
+    if cover:  # the picture the card shows on the home page, with its caption
+        div = div.replace('<div id="', f'<div data-cover="{cover}" id="', 1)
     return (
         f"<p class='cap'>{label}</p><p class='kind'>{kind}</p>{div}"
         f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>"
@@ -251,7 +253,7 @@ def main():
             "<code>vol_spike</code>",
             "<code>failure_treasuries_sold</code>",
             STATUS[res["failure_treasuries_sold"]["status"]],
-            f"波动跳升的 {ts['spike_days']} 天里 IEF 上涨的比例 {pct(ts['IEF_share_up_on_spike'], 0)}，平时 {pct(ts['IEF_share_up_other'], 0)}；2020-03-09 到 18 日 IEF 跌 {pct(-ts['2020-03-09_to_18']['IEF'], 1)}。退出应该去国库券，不是国债。",
+            f"波动跳升当天，IEF 多半是涨的：{ts['spike_days']} 天里 {pct(ts['IEF_share_up_on_spike'], 1)} 上涨（平时 {pct(ts['IEF_share_up_other'], 1)}），平均 {num(ts['IEF_mean_bp_on_spike'], 1)} 个基点。到 2021 年是 {pct(ts['to_2021']['spike']['share_up'], 1)}，2022 年以后只有 {pct(ts['2022_to_2025-09']['spike']['share_up'], 1)}，不再避险。例外是抢现金：2020-03-09 到 18 日 IEF 跌 {pct(-ts['2020-03-09_to_18']['IEF'], 1)}。2026-12-23 更正：原先写“成立”，是因为把 VIX 晚读了一天，看成了跳升的第二天。退出仍去国库券，理由换成：这个检验只问信用，换成长一点的国债就多押了一个利率方向。",
         ],
         [
             "资金流出缓慢、由利率驱动、没有抛售（2022）：痕迹亮了，退出白付成本",
@@ -273,7 +275,7 @@ def main():
         fail_rows,
         "表 1　论点的五条失效条件，逐条对照计划和结果",
         "左列逐字对应卡片“When it fails”的五条，中间是计划 §3 里对应的检验行。五条都有一行，没有漏。",
-        "五条里一条成立（国债在挤兑中不避险）；违约潮这条在 2008 年确实发生，只是计划用的熊市指标晚了一个季度；两条缺数据没跑；一条量不了。",
+        "五条里没有一条按计划成立：国债这条被否定（跳升当天国债多半在涨，2022 年以后不再是）；违约潮这条在 2008 年确实发生，只是计划用的熊市指标晚了一个季度；两条缺数据没跑；一条量不了。",
         "卡片 2026-12-21 · 计划 2026-12-21 · 结果 2026-12-22",
     )
 
@@ -300,7 +302,7 @@ def main():
         "run_trace_discount": "没跑：iShares 每日净值不在库里。",
         "wide_spreads_pay": f"P7-1 对冲后 LQD 斜率每季 {pct(l1['slope'], 2)}（分位从 0 到 1），记录的 t {num(l1['t'])}，正确滞后 {num(r1['right_t'])}；P7-2 对冲后 HYG {pct(l2['slope'], 2)}，记录的 t {num(l2['t'])}，正确滞后 {num(r2['right_t'])}。按事先的判读线（较大的 t ≥ 2）记录为成立；按正确滞后两次都不到 2，会是“未定”（结果之后的第二种读法）。结果靠少数几个月：表 3b。",
         "run_exit_then_reentry": "没跑，P7-3 不计数：缺资金流和净值。",
-        "tight_spreads_widen": f"“窄”月份之后 24 个月 BAA10Y 平均变宽 {num(tw['tight_mean_change_pp'])} 个百分点（t {num(tw['tight_t_nw24'])}，38 个月），所有月份平均 {num(tw['all_mean_change_pp'])}；{pct(tw['tight_share_widened'], 0)} 的“窄”月份之后变宽。",
+        "tight_spreads_widen": f"“窄”月份之后 24 个月 BAA10Y 平均变宽 {num(tw['tight_mean_change_pp'])} 个百分点（t {num(tw['tight_t_calendar24'])}，38 个月；原先写的 {num(tw['tight_t_nw24'])} 把隔了几年的月份当成相邻，2026-12-23 更正，结果改为未定），所有月份平均 {num(tw['all_mean_change_pp'])}；{pct(tw['tight_share_widened'], 0)} 的“窄”月份之后变宽。",
         "safe_rungs_at_tight": "“窄”月份里短端和 BB 档的风险回报都没有比平时更好，三对都是反的（表 4）。",
         "failure_default_wave": "见表 1。",
         "failure_backstop": "见表 1。",
@@ -313,7 +315,7 @@ def main():
         [[CN[k], STATUS[res[k]["status"]], how[k]] for k in CN],
         "表 2　推论表的结果（全部 13 行）",
         "每行在读数据之前写好推翻条件（计划 §3）。“未定”是落在判读线之间，或者缺数据没跑。",
-        "收益一环有两行记录为成立（利差宽之后多赚，但按正确滞后已不到 2；利差窄之后会变宽），一行被否定（安全档）。挤兑痕迹那一半（4 行）因缺数据全部没跑，所以“挤兑时退出”这一部分完全没有检验。",
+        "收益一环有一行记录为成立（利差宽之后多赚，但按正确滞后已不到 2），一行未定（利差窄之后会变宽），一行被否定（安全档）。挤兑痕迹那一半（4 行）因缺数据全部没跑，所以“挤兑时退出”这一部分完全没有检验。",
         K_DESC,
     )
     t3 = tbl(
@@ -512,6 +514,7 @@ def main():
         "线越高，利差在它自己过去 10 年里越宽。",
         "“宽”集中在 1998–2003、2008–09、2011–12、2015–16、2020 几段。2008 和 2015 年事件前利差已宽，之后还在跌；2011 和 2020 年事件前不宽，分位在下跌中才冲上去。",
         K_DESC,
+        cover="信用利差（穆迪 Baa 公司债减 10 年期国债）在它自己过去 10 年里排在哪：0 是最窄，1 是最宽",
     )
     f2 = go.Figure()
     for k, col in (("LQD", "#0969da"), ("HYG", "#bf8700")):
@@ -576,14 +579,13 @@ def main():
     )
     html = f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>IDEA-111 一条信用周期规则：数据探索</title>
 <style>{css}</style>{plotly_script()}</head><body>
-<h1>IDEA-111 一条信用周期规则：利差水平、挤兑痕迹和安全档（数据探索）</h1>
-<p class="kind">研究员会话 rf-team-g162-credit-hedge，任务 G226，2026-12-22。计划 2026-12-21 在读任何数据之前提交；BAA10Y 只从 1993 年读（主管 2026-12-22 决定，计划已先改）。</p>
-{lead_html}
+<h1>IDEA-111 一条信用周期规则：利差水平、挤兑痕迹和安全档（数据探索）</h1>{lead_html}
+<p class="kind">研究员会话 rf-team-g162-credit-hedge，任务 G226，2026-12-22。计划 2026-12-21 在读任何数据之前提交；BAA10Y 只从 1993 年读（主管 2026-12-22 决定，计划已先改）。2026-12-23 更正两处：国债避险那一条（表 1）和“利差窄之后会变宽”的 t 值（表 2）；收窄的决定不变。</p>
 <div class="box"><p><b>先读数据探索（G245，2026-12-22）。</b>美国高收益信用和 Baa 利差的数据探索放在 IDEA-110 和 IDEA-111 共用的一页里：<a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html">2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html</a>。和这张卡直接有关的是第 5、6 节。</p><ol><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s1">1. 产品：堕落天使是什么、指数规则、谁被迫卖、五只 ETF</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s2">2. 数据：序列、起点、缺口、零成交日</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s3">3. 分布：肥尾、偏度、同波动下的尾部损失、最差的日子和月份、回撤</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s4">4. 和股票、利率的关系：贝塔、平静和压力月份</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s5">5. 利差和经济周期：NBER 衰退、对齐、宣布日期、没有衰退的变宽、领先</a></li><li><a href="../2026-12-21_eda_fallen-angels/2026-12-22_IDEA-110_高收益信用与堕落天使_数据探索.html#s6">6. 通胀和政策：CPI、失业、政策利率、曲线、VIX，2022 年</a></li></ol></div>
 <div class="toc"><b>目录</b><ol><li>结论（研究员）</li><li>怎么做的</li><li>失效条件逐条对照：表 1</li><li>推论表：表 2</li><li>计数看数：表 3，图 1、图 2</li><li>安全档：表 4</li><li>标准面板：表 5–8，图 3</li><li>建议和失败复盘</li><li>附录：卡片、文献核对和计划（2026-12-21，读数据之前）</li></ol></div>
 <h2>1. 结论（研究员）</h2>
 <div class="box">
-<p><b>利差宽的时候多拿信用、窄的时候少拿：方向对，但证据弱，而且靠几个危机后的反弹月份。安全档那一半被否定；挤兑退出那一半完全没检验。</b>利差分位对下一季度扣掉利率后的信用收益，两次看数的斜率都为正，但按正确的 Newey-West 滞后 LQD t {num(r1['right_t'])}、HYG t {num(r2['right_t'])}（表 3；记录的 3.09、1.90 用错了滞后）。只去掉 2009 年上半年和 2020-03 这 7 个信号月，LQD t 降到 {num(fm['LQD']['without_2009-01..06_and_2020-03']['t'])}，HYG 几乎归零（表 3b）。同季度 SPY 固定后斜率不变，所以那几个月赚的是信用自己的反弹，不只是股票。利差窄之后 24 个月平均变宽 {num(tw['tight_mean_change_pp'])} 个百分点（t {num(tw['tight_t_nw24'])}），这一条站得住。</p>
+<p><b>利差宽的时候多拿信用、窄的时候少拿：方向对，但证据弱，而且靠几个危机后的反弹月份。安全档那一半被否定；挤兑退出那一半完全没检验。</b>利差分位对下一季度扣掉利率后的信用收益，两次看数的斜率都为正，但按正确的 Newey-West 滞后 LQD t {num(r1['right_t'])}、HYG t {num(r2['right_t'])}（表 3；记录的 3.09、1.90 用错了滞后）。只去掉 2009 年上半年和 2020-03 这 7 个信号月，LQD t 降到 {num(fm['LQD']['without_2009-01..06_and_2020-03']['t'])}，HYG 几乎归零（表 3b）。同季度 SPY 固定后斜率不变，所以那几个月赚的是信用自己的反弹，不只是股票。利差窄之后 24 个月平均变宽 {num(tw['tight_mean_change_pp'])} 个百分点，但 t 只有 {num(tw['tight_t_calendar24'])}，还不能算站得住（2026-12-23 更正，原先写的是 {num(tw['tight_t_nw24'])}）。</p>
 <p><b>但这只是“之后多赚”，不是“躲开下跌”。</b>2008-06 到 08 利差已经“宽”，之后一个季度对冲后 HYG 还跌了 10%–27%：宽了还会更宽，卡片的第一条失效条件在 2008 年确实发生（表 1、表 6）。2020 年则相反，事件前利差很窄，是在下跌中才变宽。按利差加仓，是在信用和股票一起跌的风险最高时加仓（表 7）。规则要躲开下跌，得靠挤兑痕迹（资金流、净值折价），而 ICI 资金流和 iShares 净值都不在库里，所以“压力→痕迹→退出”这条链和第 3 次看数都没跑。2022 年利差从没到“宽”，利差规则那一年不加不减，对冲后 LQD 仍亏 {pct(-so['2022_hedged_LQD'], 1)}。</p>
 <p><b>建议：收窄到利差水平这一部分</b>，作为基础组合信用仓位的调节器再写规格，但要说清它实际上是“危机后利差还很宽时加信用”，独立的情形只有 2009 和 2020 两次，2008 下半年那样“宽了还更宽”的月份要事先写好加仓节奏；放弃安全档倾斜；挤兑退出部分等负责人决定是否手工下载 ICI 资金流和 iShares 净值，没有数据之前不算检验过。</p>
 </div>
@@ -623,7 +625,7 @@ def main():
 <table><thead><tr><th>卡片定死的选择</th><th>其他做法</th><th>数据怎么说</th></tr></thead><tbody>
 <tr><td>按利差水平调信用</td><td>按波动调（IDEA-090）；按 VIX 曲线（IDEA-094）</td><td>相关 0.26–0.59，不是同一个状态（表 8）；收益比较留给规格</td></tr>
 <tr><td>窄时换到短端和 BB 档</td><td>窄时减信用、加国库券</td><td>安全档被否定；“窄”之后下季度对冲后收益接近零（图 2），减仓更直接</td></tr>
-<tr><td>挤兑时退到国库券</td><td>退到国债</td><td>国债在波动跳升时并不避险（表 1 第三行），国库券对</td></tr>
+<tr><td>挤兑时退到国库券</td><td>退到国债</td><td>2026-12-23 更正：到 2021 年，波动跳升当天国债多半在涨，能避险；2022 年以后不行，2020 年 3 月抢现金时也跌（表 1 第三行）。选国库券，是为了只检验信用这一件事</td></tr>
 </tbody></table>
 <h3>还要补什么</h3>
 <ol><li>规格（等主管）：月末按 p<sub>t</sub> 调基础组合的信用权重，宽多窄少，对冲利率，和基础组合比同等波动、同等回撤。“宽了还会更宽”（2008-06 到 08）和“加仓时正是股票风险最高时”这两点，要在规格里事先写清加仓的节奏或上限，不能看了 2008 再定。</li>

@@ -72,14 +72,14 @@
   first_seen: 2026-12-12
   strategy_id: base_book_v1
   runner: alpha_research.backtests.runners.base_book:build_weights
-  uncertain: never run; rejected before any run because its written pass probability is under 0.1% against the 10% line (DX126, DX130), not on a result
+  uncertain: never run and never tested, so no result speaks against it; it was set aside on its written pass probability (under 0.1% against a 10% line), a rule abolished on 2026-12-21 (DX165); history, not a reason in force
 
 # ---- G120: the recorded book's four switches, 16 on/off combinations (exploration, no trial) -------------------------
 - id: M-020
   name: 风险平价核心（旧底仓四个开关全关，G120）
   kind: book
   parent: M-010
-  change: 关掉趋势门控、目标波动、回撤档位和压力门控，只留五个资产袋等风险
+  change: 关掉趋势门控、目标波动、回撤档位和压力门控，只留五个资产袋；目标是等风险，但单只 ETF 25% 上限生效后，实际风险是股票 30%、信用债 25%、商品 22%、通胀债 14%、国债 9%
   card: null
   studies: [knowledge/studies/2026-12-12_base_book_components]
   prs: [282]
@@ -134,7 +134,7 @@
   name: 风险平价核心＋趋势门控＋压力门控（G120 最好的组合）
   kind: book
   parent: M-020
-  change: 打开趋势和压力两个开关；通过概率约 7%（29 次试验），低于 10% 的线
+  change: 打开趋势和压力两个开关；夏普 0.58，低于 60/40 的 0.63，回撤的改善靠 2020 年 3 月一次
   card: null
   studies: [knowledge/studies/2026-12-12_base_book_components]
   prs: [282]

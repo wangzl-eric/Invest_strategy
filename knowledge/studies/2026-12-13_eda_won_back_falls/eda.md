@@ -51,6 +51,10 @@ taking the month out makes the forecast worse in most cases.
 | `limits_bind` | failure:limits_bind | Do the risk limits stop the rule? | none written; reported only | undecided — 只记录，事先没有写推翻条件。 | gross_with_only 0, cap_with_only 10, gross_without 0, cap_without 59, gross_with 0, cap_with 69, rebalances 242 |
 <!-- eda-checks:end -->
 
+*Read the second header line the other way round (note, 2026-12-23).* The header is generated and lists every refuted failure
+row as "not found". This row was phrased as a question about the good case, so refuted means the failure did occur: with the
+rule the book ran at 2.34% volatility, above the 2.3% line (2.28% without it). The close does not depend on this row.
+
 ## 3. Standard panels
 
 The charts are on the [exploration page](2026-12-22_IDEA-091_跌后涨回的月份_数据探索.html); every number below is computed by [falls.py](falls.py).

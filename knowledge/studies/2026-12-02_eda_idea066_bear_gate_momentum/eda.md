@@ -6,9 +6,13 @@ month-ends from 2002-01, 240 of them in training; regime states from `regimes.py
 [eda_plan.md](eda_plan.md), committed and pushed before any data run (G11, PR #175) · notebook:
 [eda.ipynb](eda.ipynb) · two counted P7 looks (ledger rows 30 and 31).*
 
+> **Correction, 2026-12-23 (G280; numbers from G238).** The two $t$ values of this EDA used a 21-month lag for the error
+> of monthly means. On the corrected lag they are **−1.12** (was −2.15) and **+1.78** (was +2.26): the signs are as the
+> card said, but neither side is significant. The table of looks and the ledger rows below stay as recorded.
+
 **In one line.** After a two-year loss in SPY, 12-1 momentum across these ETFs turned: in the
-training period its rank IC over the next month was −0.053 ($t$ −2.15, 46 month-ends) inside the
-bear state and +0.043 ($t$ 2.26, 193 month-ends) outside. Switching the rank off in the bear state
+training period its rank IC over the next month was −0.053 ($t$ −1.12, first stated −2.15, 46 month-ends) inside the
+bear state and +0.043 ($t$ 1.78, first stated 2.26, 193 month-ends) outside. Switching the rank off in the bear state
 adds about 0.010 of rank IC (prior 0.008). The beta channel the card names is there, but it is weak:
 the winners' beta sits 0.12 below the losers', not the large gap the stock-level story needs. And
 all of it rests on two bear spells, 2002–03 and 2008–10. **Recommendation: conditioner** (a
@@ -37,9 +41,9 @@ What the data showed, link by link:
     and the state changes at 2.1% of month-ends. 2023-10 is the only off month after 2021.
   - The base rank is slow: 1-month rank autocorrelation 0.89 (0.70 at 3 months, 0.45 at 6), and
     82% of the top third is still there a month later.
-- **Returns: holds on both sides.**
-  - P7-1: inside the bear state the rank IC over the next 21 sessions is −0.053 ($t$ −2.15).
-  - P7-2: outside it the rank IC is +0.043 ($t$ 2.26, BH $p$ 0.047 with the family's four looks).
+- **Returns: the sign holds on both sides, neither is significant (corrected 2026-12-23).**
+  - P7-1: inside the bear state the rank IC over the next 21 sessions is −0.053 ($t$ −1.12, first stated −2.15).
+  - P7-2: outside it the rank IC is +0.043 ($t$ 1.78, first stated 2.26 with BH $p$ 0.047; no longer significant).
 
 By the plan's reading (§2), the mechanism is **neither supported nor refuted**: the who row holds,
 the pressure row is undecided. The card is **not settled without a trial**: P7-1 is below zero and
@@ -193,6 +197,6 @@ evidence tier `novel`. Records are in [p7_looks.json](p7_looks.json).
 ## 8. Conclusion
 
 Recommendation: conditioner
-Reason: The rank turns where the card said: in training, 12-1 momentum across the 77 equity ETFs had a rank IC of −0.053 ($t$ −2.15) on the 46 bear-state month-ends and +0.043 ($t$ 2.26) on the rest. That implies a delta IC of about 0.010 for the gate (prior 0.008), with power about 0.2 to 0.45 (`lead power --test condition` 0.475 `theme104` / 0.200 `track_a` at in-regime IC 0.02, both overstated at n_trials 5). The who row holds weakly (beta gap −0.12) and the pressure row is undecided (−0.13, $t$ −1.66). Two cautions go with the recommendation. First, the evidence is two bear spells (2002–03, 2008–10), and a conditional test would read the same two. Second, the holdout after the cutoff has no bear state unless a two-year loss comes, so the final run cannot confirm the gate soon. If the lead weighs those as fatal, the alternative is close; not narrow, since the one variant is already the narrowest.
+Reason: The rank turns where the card said: in training, 12-1 momentum across the 77 equity ETFs had a rank IC of −0.053 ($t$ −1.12, corrected 2026-12-22 from −2.15) on the 46 bear-state month-ends and +0.043 ($t$ 1.78, from 2.26) on the rest. That implies a delta IC of about 0.010 for the gate (prior 0.008), with power about 0.2 to 0.45 (`lead power --test condition` 0.475 `theme104` / 0.200 `track_a` at in-regime IC 0.02, both overstated at n_trials 5). The who row holds weakly (beta gap −0.12) and the pressure row is undecided (−0.13, $t$ −1.66). Two cautions go with the recommendation. First, the evidence is two bear spells (2002–03, 2008–10), and a conditional test would read the same two. Second, the holdout after the cutoff has no bear state unless a two-year loss comes, so the final run cannot confirm the gate soon. If the lead weighs those as fatal, the alternative is close; not narrow, since the one variant is already the narrowest.
 Concluded: 2026-12-02
 Lead decision: close (lead, 2026-12-02)

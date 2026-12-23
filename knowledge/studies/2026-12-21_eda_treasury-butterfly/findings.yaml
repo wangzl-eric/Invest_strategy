@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: '扣成本后每月亏 0.47%（t −4.65，113 个月）：蝶式的波动太小，要放大很多倍名义本金才有 5% 的波动，成本一年 6.0%，比它本身的波动（3.9%）还大。'
+  - zh: '扣成本后稳定亏钱：蝶式的波动太小，要放大很多倍名义本金才有 5% 的波动，买卖成本也跟着放大同样的倍数，而扣成本前它几乎不赚。（报告里印的成本把价差多算了一倍，改正后结论不变。）'
     where: "§8 Lead decision; §9 Why"
     product: [rates]
     driver: [rates]

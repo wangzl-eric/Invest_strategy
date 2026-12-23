@@ -30,6 +30,8 @@ with an existing id: `BookSpec("M-010 旧底仓：风险平价＋趋势门控", 
 registry name, but it must still say what the model is. Made-up data (example pages, tests) starts with `示例` instead.
 `python -m knowledge.shared.book_chart check <page>` refuses a book_chart page whose curves lack an id, so an older page
 is migrated when it is next changed (pre-commit checks new and changed pages only).
+The chart opens with every curve at the same 10% volatility a year (G275, G276), so pass `cash=` for books that hold cash
+or `BookSpec(..., excess=True)` for returns above cash; `same_vol="not-a-contest"` with its reason is the one exception.
 
 ## 2. The inspired-by line on IDEAS cards
 
