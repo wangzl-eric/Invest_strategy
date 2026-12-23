@@ -16,7 +16,8 @@ one, and points to the plan for those years (base_book_1970_1992/plan.md). No co
 
 **Status: proposal, draft manifest and runner; this spec has not been run, and as drafted it should not be.** Its written
 chance to pass the review is under 0.1%; the line is 10% (DX126, DX130, section 8). Lead goal G101, theme base-book (DX107),
-owner's drawdown line 10% (DX108). Draft manifest: [`pool/base_book_v1/manifest.yaml`](../../pool/base_book_v1/manifest.yaml).
+owner's drawdown line 10% (DX108). **Since 2026-12-21 (DX165) no computed pass chance decides whether a test is run, so
+that reason is history: this book has not been tested, and nothing measured speaks for or against it.** Draft manifest: [`pool/base_book_v1/manifest.yaml`](../../pool/base_book_v1/manifest.yaml).
 Runner: `alpha_research/backtests/runners/base_book.py` (tests on synthetic data: `tests/unit/test_base_book_runner.py`).
 **Evidence check, 2026-12-13:** equity, rates, credit and trend are documented by two independent studies each;
 inflation-linked bonds and the commodity sleeve, as built, are not, and Treasury carry is contested. The tier stays

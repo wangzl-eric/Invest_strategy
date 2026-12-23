@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: condition
-  - zh: '8 个商品里只有 6 个能按理由定出做多还是做空，横向比较的面太窄。'
+  - zh: '8 个商品里只有 6 个有足够的合约数据能打分（白银和铜不够），横向比较的面太窄。'
     where: "§8 Conclusion; returns row"
     product: [commodity]
     driver: [carry]

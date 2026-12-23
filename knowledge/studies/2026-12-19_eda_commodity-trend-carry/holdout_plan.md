@@ -3,6 +3,8 @@
 > **Note, 2026-12-21 ([G197](signoff_reread.md)).** The prior (half of the EDA's +1.15%) and half of the volatility behind the 5.8% use pysystemtrade data outside its sign-off.
 > Read inside it, half of the gap is +0.55%, not +0.57%, so the assumed effect gets no larger.
 > The test design on CME from 2022 does not rest on that data, and the decision not to run stands. No number below was changed.
+>
+> **Note, 2026-12-23 (G280).** The 10% line used below was abolished on 2026-12-21 (DX165), so the 5.8% is no longer a reason. The test is still not run; the reason has to be restated on economic grounds by the lead.
 
 <!-- 2026-12-19: created by researcher session spare-4 (lead goal G171). Design only: nothing here has been run. Sections 1
 to 5 were committed before the power was computed (e0778d3c; the one later change, a count, is marked in section 4), and no

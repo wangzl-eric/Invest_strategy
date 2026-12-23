@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="06fcccf8d9a71e5a379e2996ecf72324662ff07c547993cc17868a575a7eb2d6">
+<meta name="source-sha256" content="0eb1f720c369bcbbc9163b78ee0c69fe418b18fd37bdc15304af1505e7f25cfc">
 <meta name="source-file" content="eda.md">
 <title>EDA — IDEA-073 hedging pressure from the COT across commodity and Treasury ETFs</title>
 <style>
@@ -306,7 +306,7 @@ autocorrelation of 0.99 the effective number of distinct rankings is far below 1
 <p>The plan used none (§4 of the plan: a look could not tell the expected effect from zero).</p>
 <h2 id="8-conclusion">8. Conclusion</h2>
 <p>Recommendation: conditioner
-Reason: the chain's links held (hedgers net short in 7 of 10 commodities, speculators mirror them at −0.93, a link to the curve that is not carry, ETFs that track their futures), but the 14-market ranking is nearly a fixed tilt (rank autocorrelation 0.99 at 1 month, 0.85 at 12; 72% of its ranks explained by four known traits and a Treasury dummy) on 5.78 effective bets, so a standalone sort reads below the 0.20 power line the card already misses; the hedging score, mainly its change against each market's own past, is better kept as a state input for the futures carry card IDEA-067 (G64, rank correlation with carry only 0.12) than screened on its own.
+Reason: the chain's links held (hedgers net short in 7 of 10 commodities, speculators mirror them at −0.93, a link to the curve that is not carry, ETFs that track their futures), but the 14-market ranking is nearly a fixed tilt (rank autocorrelation 0.99 at 1 month, 0.85 at 12; 72% of its ranks explained by four known traits and a Treasury dummy) on 5.78 effective bets, so a standalone sort reads below the 0.20 power line the card already misses; the hedging score, mainly its change against each market's own past, is better kept as a state input for the futures carry card IDEA-067 (G64, rank correlation with carry only 0.12) than screened on its own. <strong>Corrected 2026-12-23 (G280):</strong> 0.12 is the score's level; the change against each market's own past has 0.22 (section 3, P8). IDEA-067 is now currencies only and closed, so nothing is there to condition.
 Concluded: 2026-12-07
 Lead decision: conditioner (lead, 2026-12-08, G71). Kept as a conditioner input, not queued as a screen. Taken from the close memo of theme futures-premia (<code>alpha_research/research/themes/futures-premia/close_memo.md</code>): the lead column reads &quot;accepted &quot;conditioner&quot;&quot; for IDEA-073, and the memo adds that &quot;the conditioner has nothing to condition, so it waits as an input card with its evidence&quot; until a base card exists; the tracker's G71 entry says the same. The card carries no separate lead line. Record fix G203 (2026-12-21): this line was left &quot;pending&quot; when the decision was made; written by researcher session spare-1 as the lead's edit; no result, number or ledger row changed.</p>
 

@@ -203,13 +203,15 @@ Approved *for research*, not for capital — the distinction matters and this is
 `quality_safe_haven` strategy folder. **Treat as an unclosed loop.**
 
 <a id="verdict-012"></a>
-### VERDICT-012 · sector_rotation_v1 — REVISE (pool)
+### VERDICT-012 · sector_rotation_v1 — REVISE (pool), retired 2026-10-02
 
-`etf_rotation` · 2026-06-12 · pool state **candidate** · run `0f63c0e1`
+`etf_rotation` · 2026-06-12 · pool state **retired** · run `0f63c0e1`
 
-**Status.** The only strategy registered in the live pool. Latest verdict REVISE, so it is a candidate
-that has not earned paper trading. This is the one record here produced by the current
-manifest → review → pool path rather than by the older PM-review process.
+**Status.** Retired. The first run printed a Sharpe of 0.841 with cash included; over cash the re-test (run
+`dbc75d7c`) gives 0.747 against 0.707 for equal weight, and it fails three gates (deflated Sharpe, history length,
+alpha over the benchmarks). One of its three macro rules, the high-yield spread, had no data before November 2023, so
+neither the strategy as written nor that rule was tested. The pool also holds `rp_trend_book_v1` (candidate, run
+`d8cba4eb`). *(Corrected 2026-12-23.)*
 
 **Bears on.** [VERDICT-007](#verdict-007) (its predecessor) · [IDEA-036](../reports/IDEAS.md#idea-036)
 
@@ -224,7 +226,7 @@ sample professional report).
 
 **Discrepancy to reconcile — flagged, not resolved.** A manifest exists at
 `alpha_research/research/pool/vol_conditioned_reversal_v1/manifest.yaml`, but the strategy does **not
-appear in the pool database** (`python -m alpha_research.pool list` returns only `sector_rotation_v1`).
+appear in the pool database** (`python -m alpha_research.pool list` returned only `sector_rotation_v1` then, and also `rp_trend_book_v1` since 2026-11-04).
 So a rejected strategy carries a pool manifest while not being registered. Either the manifest is a
 leftover from an intended registration, or a registration was lost. **Recorded here rather than
 guessed at.**

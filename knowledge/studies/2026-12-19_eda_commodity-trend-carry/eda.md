@@ -171,7 +171,7 @@ missing session counted as a 0 return (a sandbox read in `posthoc.py`, not recor
 ## 8. Conclusion
 
 Recommendation: spec
-Reason: the pre-registered rule passes on the full window (p 0.006) and without 2008 (p 0.019), and on 1993-2005 alone; trend plus carry beats long-only in the months a stock-bond book loses because it drops long-only's equity beta, at the cost of part of commodity booms (whole-window D only +0.15% a month).
+Reason: the pre-registered rule passes on the full window (p 0.006) and without 2008 (p 0.019), and on 1993-2005 alone; trend plus carry beats long-only in the months a stock-bond book loses because it drops long-only's equity beta, at the cost of part of commodity booms (whole-window D only +0.15% a month). **Corrected since:** inside the data sign-off p is 0.033, and 0.061 without 2008 (G197); long-only did not lose in those months, the gain is TC's own return (G178).
 Concluded: 2026-12-19
 Lead decision: parked (lead, 2026-12-19): not run as a screen; a source of return, unconfirmed, off the base-book v2 list (lead, 2026-12-21, G178 and G197). Taken from the card's `*spec:*` line: "Lead, 2026-12-19: not run, 2022 onward stays closed for this card; the card stays open. Off the base-book v2 list (lead, 2026-12-21, G197), unconfirmed; not for G127, whose design is frozen (86e0398e) and already holds a trend sleeve", and from its `*role:*` line of 2026-12-21: "a source of return, unconfirmed, not a hedge candidate (G178), not queued". Record fix G203 (2026-12-21): this line was left "pending" when the decision was made; written by researcher session spare-1 as the lead's edit; no result, number or ledger row changed.
 

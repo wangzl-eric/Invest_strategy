@@ -123,7 +123,9 @@ G278). Nothing is run again, and the numbers above do not change.
 is read, 2001-02 to 2025-09: last session of the month +0.094, last five sessions +0.077 (+0.061 on, −0.016 off), 13 to 18
 sessions before month-end −0.048 (+0.032 on, +0.080 off), every session +0.016 (t 0.6); the same shape in 2001–2012 and
 2013–2025. The books are the recorded ones: under the engine's no-trade band about 23% of gross stays invested while the
-gate is off.
+gate is off. In the top-25 long-only book these leftovers earned about 2 points a year before costs; the whole-share replay
+sells them and has neither, and the rest of its gap is the trading cost of a small account. Above cash the replay's Sharpe is
+0.05 (long-short, maximum drawdown −19.6%) and 0.04 (top 25, −56.8%), against 0.20 and 0.23 in the screen's books.
 
 *Note, 2026-12-23: the decision before the run, spec.* One counted screen of the ranking itself, not the condition test recommended above:
 hold the top third by 12-1 momentum only while last year's winners have beaten the losers over the past 21 sessions, T-bills

@@ -1,7 +1,7 @@
 study: 2026-12-21_eda_vix-term-premium
 card: IDEA-108
 findings:
-  - zh: '对冲的一方在 92% 的周里净买入波动率；VIX 期货在 84% 的交易日远月比近月贵。'
+  - zh: '对冲的一方在 92% 的周里净买入波动率；30 天期的 VIX 期货在 84% 的交易日比 VIX 本身贵。'
     where: "§8 Conclusion; who and curve rows"
     product: [volatility]
     driver: [flows, carry]
@@ -25,7 +25,7 @@ findings:
     when: during_stress
     evidence: one_or_two_cases
     use: risk_warning
-  - zh: '扣掉股票后，它在 352 个股市回撤日合计赚 42%，在其余 2,725 天合计亏 159%：大跌时 VIX 期货的动静是标普的 4 倍，平常的上涨日里对冲亏得比它赚得多。'
+  - zh: '扣掉股票后，它在 352 个股市回撤日合计赚 42%，在其余 2,725 天合计亏 159%。为什么会这样还没有查清：大跌的日子里，它相对标普的动静并不比平常更大。'
     where: "§9 Why, in the data"
     product: [volatility, equity]
     driver: [volatility]
