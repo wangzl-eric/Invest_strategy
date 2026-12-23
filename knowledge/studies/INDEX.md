@@ -1263,8 +1263,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-02_eda_idea070_factor_momentum_gate` · complete · data to 2025-09-30
 
 - **Question**: Across the theme pool's 77 equity ETFs, is the 12-1 momentum rank's next-month IC lower after a month in which the momentum spread lost, and is that gate its own state rather than the bear state, link by link of the IDEA-070 chain?
-- **Verdict**: Explored; lead decision: spec, one counted screen of the ranking itself while the spread is positive, not a condition test. Over 77 equity ETFs the 12-1 rank's rank IC is +0.075 after a month the momentum spread gained and -0.027 after a month it lost (training, difference 0.102, t 2.52); the gate is not the bear state or simply a market turn; the winners' volume did not fall. Closed by the lead after the one recorded screen (PASS by the rules): the gate adds nothing to plain momentum and works only when read at month-end.
-- **Next step**: none: IDEA-070 closed by the lead 2026-12-23 after the one recorded screen (ledger row 108, PASS, stays recorded)
+- **Verdict**: Explored; lead decision: spec, one counted screen of the ranking itself while the spread is positive, not a condition test. Over 77 equity ETFs the 12-1 rank's rank IC is +0.075 after a month the momentum spread gained and -0.027 after a month it lost (training, difference 0.102, t 2.52); the gate is not the bear state or simply a market turn; the winners' volume did not fall. Closed by the lead after the one recorded screen (PASS by the rules): the gate adds nothing to plain momentum and works only when read at month-end. The same day the owner counted it as passed: a candidate for the strategy pool (DX186).
+- **Next step**: correlation with the strategies in the pool and the base book (goal G278), then a formal review and the owner's word; nothing is run again before that
 
 | Input | From | Check |
 |---|---|---|

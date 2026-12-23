@@ -46,12 +46,30 @@ POOL_ZH = {
     "retired": "已退役",
 }
 REVIEW_ZH = {
-    "FORCED": "评审越过前置检查强制跑的（FORCED），不算通过",
-    "PROVISIONAL": "评审结论暂定（PROVISIONAL），不算通过",
+    "FORCED": "正式评审是越过前置检查强制跑的（FORCED），评审这一关还没过",
+    "PROVISIONAL": "正式评审的结论是暂定（PROVISIONAL），评审这一关还没过",
     "REVISE": "评审结论是要修改（REVISE）",
     "KILL": "评审结论是放弃（KILL）",
-    "PASS": "评审通过",
+    "PASS": "正式评审过关",
 }
+# One outcome per card (owner decision DX186, 2026-12-23). 通过 says one thing: the strategy may go into the pool, or is in
+# it. What one recorded run's own test said is worded 过线 or 没过线 and never 通过: a condition written before the run, a
+# review or a close can still stop a card whose test cleared its gates.
+OUTCOME_ZH = {"pass": "通过", "fail": "没通过"}
+RUN_ZH = {
+    "PASS": "过线",
+    "FAIL": "没过线",
+    "FORCED": "强制跑的",
+    "PROVISIONAL": "暂定",
+    "REVISE": "要修改",
+    "KILL": "放弃",
+    "NOT_PROMOTED": "没晋级",
+    "BASE": "基准（留用）",
+}
+# the card statuses that still carry a PASS; a lead who turns a passing card down sets it to graveyard
+CANDIDATE = ("screened-pass", "proposal", "formal-review", "pooled")
+# *pool pick:* 2026-12-23 · the owner counts it as passed: it may go into the strategy pool …
+_PICK = re.compile(r"^\*pool pick:\*[ ]*(20\d\d-\d\d-\d\d)[ ]*·[ ]*(\S.*)$", re.M)
 DECISION_ZH = {
     "close": "关闭",
     "spec": "写设定",
@@ -159,6 +177,7 @@ class Row:
     specs: List[Spec] = field(default_factory=list)
     trials: List[Trial] = field(default_factory=list)
     goals: List[str] = field(default_factory=list)  # running goals that name it
+    outcome: str = ""  # OUTCOME_ZH's key; '' = never tested, or tested and still open
 
 
 def cards(ideas_md: str) -> Dict[str, Tuple[str, str]]:
@@ -592,6 +611,26 @@ def _reopened(row: Row, text: str) -> str:
     return next(said for d, said in found if d == day)
 
 
+def _picked(row: Row, text: str, reviewed: str) -> str:
+    """The owner's ``*pool pick:*`` sentence while it stands, '' otherwise (DX186).
+
+    It needs a recorded PASS and a status that still carries one, and it stands over a failed run, a lead's close or a
+    no-go review (``reviewed``) up to its own day: anything later takes it back.
+    """
+    runs = [t for t in row.trials if t.verdict in ("PASS", "FAIL")]
+    if row.status not in CANDIDATE or all(t.verdict == "FAIL" for t in runs):
+        return ""
+    against = [d for d, word, _ in lead_notes(text) if word == "close"] + [reviewed]
+    against += [t.date for t in runs if t.verdict == "FAIL"]
+    eda = row.edas[-1] if row.edas else None
+    if eda and eda.decision == "close":
+        said = re.findall(r"20\d\d-\d\d-\d\d", eda.decision_text)[:1]
+        against += said or [eda.concluded]
+    return max(
+        [(d, s) for d, s in _PICK.findall(text) if d >= max(against)] or [("", "")]
+    )[1]
+
+
 def _last(row: Row) -> str:
     dates = [e.moved for e in row.edas] + [s.moved for s in row.specs]
     return max([d for d in dates + [t.date for t in row.trials] if d], default="")
@@ -632,10 +671,22 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
     off = [t for t in row.trials if t.source != "ledger"]
     passes = [t for t in kept if t.verdict == "PASS"]
     fails = [t for t in kept if t.verdict == "FAIL"]
-    tally = "，".join(f"{len(x)} 次{z}" for x, z in ((passes, "通过"), (fails, "失败")) if x)
+    tally = "，".join(
+        f"{len(x)} 次{RUN_ZH[k]}" for x, k in ((passes, "PASS"), (fails, "FAIL")) if x
+    )
 
     again = _reopened(row, text)
     live = [b for b in books if b["state"] != "retired"]
+    head = "\n".join(proposal[1].splitlines()[:15]) if proposal else ""
+    reviewed = (re.findall(r"20\d\d-\d\d-\d\d", head) or [""])[0]
+    pick = _picked(row, text, reviewed)
+    newest = max(passes + fails, key=lambda t: (t.date, t.row), default=None)
+    shut = [
+        said
+        for day, word, said in lead_notes(text)
+        if word == "close" and newest and day >= newest.date
+    ]
+    screen = re.sub(r"^20\d\d-\d\d-\d\d\W*", "", _line(text, "screen"))
     if live:
         b = live[0]
         _set(
@@ -645,6 +696,8 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
             f"{b['strategy_id']}：{REVIEW_ZH.get(b['verdict'], '评审结论 ' + b['verdict'])}；这张卡的试验 {tally or '没有'}",
             "策略池",
         )
+    elif pick:
+        _set(row, "active", "通过：可以放进策略池", pick, "卡片（你的决定）")
     elif proposal:
         word = re.search(r"recommendation:\s*\**\s*(no-go|go)\b(.*)", proposal[1], re.I)
         go = word[1].lower() == "go"
@@ -664,8 +717,7 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
     elif again:
         said = f"试验 {tally}，之后重新打开" if tally else "重新打开，还没检验"
         _set(row, "active" if active else "held", said, again, "卡片")
-    elif fails and not passes:
-        screen = re.sub(r"^20\d\d-\d\d-\d\d\W*", "", _line(text, "screen"))
+    elif newest and newest.verdict == "FAIL":
         _set(
             row,
             "done",
@@ -676,7 +728,7 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
             or "、".join(t.signal_id for t in fails),
             "卡片的筛选记录" if screen else "账本",
         )
-    elif row.status == "graveyard" or (eda and eda.decision == "close"):
+    elif row.status == "graveyard" or (eda and eda.decision == "close") or shut:
         said = (
             eda.decision_text
             if eda and eda.decision_from
@@ -687,13 +739,21 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
             else ""
         )
         if len(said) < 40:  # the decision names no reason of its own
-            said = eda.reason or eda.verdict if eda else why
+            said = eda.reason or eda.verdict if eda else (shut or [why])[-1]
         _set(
             row,
             "done",
             "已关闭",
             said or "卡片状态为 graveyard",
             (eda.decision_from or "探索分析") if eda else "卡片",
+        )
+    elif newest:  # a PASS nobody has read yet: the test alone does not make it 通过
+        _set(
+            row,
+            "active" if active else "held",
+            "检验过线，等主管决定能不能入池",
+            screen or newest.signal_id,
+            "卡片的筛选记录" if screen else "账本",
         )
     elif eda and not eda.run and triage == "closed":
         _set(row, "done", "初筛时关闭", eda.verdict or why, "探索分析" if eda.verdict else "初筛")
@@ -712,10 +772,15 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
         _set(row, "held", "等条件", why, "初筛")
     else:
         _set(row, "queued", "还没开始", why, "初筛")
+    row.outcome = (
+        "pass"
+        if live or pick
+        else "fail"
+        if row.trials and row.bucket == "done"
+        else ""
+    )
     if off:
-        said = "、".join(
-            f"{t.date} {'失败' if t.verdict == 'FAIL' else '通过'}" for t in off
-        )
+        said = "、".join(f"{t.date} {RUN_ZH.get(t.verdict, t.verdict)}" for t in off)
         row.verdict += f"；另有 {len(off)} 次试验只记在卡片上，不在账本里（{said}）"
 
 
