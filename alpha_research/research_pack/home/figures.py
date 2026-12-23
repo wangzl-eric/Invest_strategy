@@ -367,7 +367,8 @@ def _level(
     kinds = [b.get("sharpe") or ("excess" if excess else "raw") for b in books]
     cash = None
     if d.get("cash"):
-        cash = pd.Series(d["cash"], index=index, dtype=float).pct_change().iloc[1:]
+        cash = pd.Series(d["cash"], index=index, dtype=float)
+        cash = cash.ffill().pct_change(fill_method=None).iloc[1:]
     raw = [i for i, k in enumerate(kinds) if k == "raw"]
     unpaid = any((r[i] == 0).mean() > IDLE for i in raw)
     rate = bills(r.index) if raw and bills and not unpaid else None
