@@ -174,16 +174,19 @@ def review(data, run, daily):
 
 
 def replayed(data, run, capital=50_000.0, **books):
-    """A run's saved replay, as ``research_pack/native.py`` and the review write it: what a small account earned a day, the
-    interest on its idle money included."""
+    """A run's saved replay, as ``research_pack/native.py`` writes it: what a small account earned a day, the interest on its
+    idle money included."""
     folder = data / run / "stages/05b_native"
     for book, net in books.items():
         write(net.to_frame("net"), folder / f"native_returns_{book}.parquet")
-    if "design" in books:
-        (folder / "replay.json").write_text(json.dumps({"design_capital": capital}))
-    else:
-        told = {book: {"capital": capital} for book in books}
-        (folder / "native.json").write_text(json.dumps(told))
+    told = {book: {"capital": capital} for book in books}
+    (folder / "native.json").write_text(json.dumps(told))
+
+
+def replay_file(data, run, **more):
+    """What a formal review of today saves beside its book, as ``review/replay.py`` writes it: the book is the replay."""
+    told = json.dumps({"design_capital": 100_000.0, **more})
+    (data / "backtest_runs" / run / "replay.json").write_text(told)
 
 
 def lake(root):
@@ -359,29 +362,33 @@ def test_each_book_says_which_saved_book_it_is_and_whether_it_can_be_held(world)
     "verdict, said",
     [
         ("PASS", ""),
-        ("RESEARCH_ONLY", "评审过了，但只供研究，还不能上模拟盘"),
-        *((x, "评审还没过") for x in ("PROVISIONAL", "FORCED", "REVISE", "KILL", "")),
+        ("RESEARCH_ONLY", "正式评审过了，但只供研究，还不能上模拟盘"),
+        ("KILL", "正式评审的结论是放弃"),
+        ("NON_TRADABLE", "正式评审的结论是不能交易"),
+        *((x, "正式评审还没过") for x in ("PROVISIONAL", "FORCED", "REVISE", "")),
     ],
 )
-def test_what_a_formal_review_came_to_is_said_once_a_book(world, verdict, said):
-    """By the ledger's verdict. A member of the pool stays 在策略池, and its line on the shelf adds how far it has come
-    and what is left of the review. No other place on the page says it a second time: the old book of the pool read
-    评审还没过 on its line, beside its tick box, in the result and in a table."""
+def test_what_a_formal_review_came_to_is_said_once_a_page(world, verdict, said):
+    """By the ledger's verdict, on the card's line of the shelf. A member of the pool stays 在策略池, and its line begins with
+    how far it has come. No other place on the page says it a second time: the old book of the pool read 评审还没过 on its
+    line, beside its tick box, in the result and in a table."""
     world.v.pool[0]["verdict"] = world.v.covers["IDEA-901"].verdict = verdict
     line = shelved(world)["pool", "IDEA-901"]
     assert line.pill == ("pool", page.STATE_ZH["pool"])
-    assert line.stage == "候选" + (f"，正式{said}" if said else "")
+    assert line.stage == "候选" + (f"，{said}" if said else "")
     assert line.items[0].what == "正式评审的账，只做多"
     text = seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
     assert f" 在策略池 池子里的那一条 {line.stage} " in text
     assert text.count(f" {line.stage} ") == 1
-    assert text.count("评审还没过") + text.count("评审过了") == bool(said)
+    assert len(re.findall("正式评审(过|还|的结论)", text)) == bool(said)
     assert f"池子里现在有：{POOL} 示例旧账 门槛 = " in text
-    # out of the pool there is no such line, so the book says it itself
+    # out of the pool, ticked, so that it stands in the result and in the tables too
     world.v.pool.clear()
     line = shelved(world)["rest", "IDEA-901"]
-    assert line.stage == ""
-    assert line.items[0].what == f"正式评审的账{said and f'（{said}）'}，只做多"
+    assert (line.stage, line.items[0].what) == (said, "正式评审的账，只做多")
+    text = seen(ask(world, f"go=1&all=1&s=IDEA-901&s={LONG}"))
+    assert " IDEA-901 正式评审的账，只做多 " in text  # table 3
+    assert len(re.findall("正式评审(过|还|的结论)", text)) == bool(said) and said in text
 
 
 @pytest.mark.parametrize("weight, form", [(0.3, "只做多"), (-0.3, "多空")])
@@ -708,8 +715,38 @@ def test_what_did_not_pass_counts_only_with_the_switch_on(world):
     on = ask(world, f"go=1&all=1&{keys}")
     assert sorted(ticked(on)) == ["IDEA-903", "IDEA-904.ls", POOL]
     text = seen(on)
-    assert "IDEA-903：卡片没通过，只供比较。" in text
-    assert "IDEA-904 多空：还没有定论，只供比较。" in text
+    assert "卡片没通过" in text and "还没有定论" in text
+
+
+@pytest.mark.parametrize(
+    "key, name, how",
+    [("IDEA-903", "IDEA-903", "卡片没通过"), ("IDEA-904.ls", "IDEA-904 多空", "还没有定论")],
+)
+def test_how_a_card_stands_is_said_once_above_the_table(world, key, name, how):
+    """By the first line, or by a line of its own where the first line says something else, or nothing."""
+    r = worked(world, POOL, key)
+    ((new, a, _),) = r.added
+    for gap, first, beside in (
+        (0.2, f"{name}，{how}，先不能加（过了门槛也不算）。", 0),
+        (-0.2, f"{name}，不值得加。", 1),
+    ):
+        r.added = [(new, replace(a, gap=gap), None)]
+        text = seen(basket._summary(r, 1, ""))
+        assert f"值不值得加进池子：{first}" in text
+        assert text.count(how) == 1
+        assert text.count(f" {name}：{how}，只供比较。 ") == beside
+    by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
+    alone = basket.work([by[key]], [], None, None, "equal_vol")  # no pool, no answer
+    assert f" {name}：{how}，只供比较。 " in seen(basket._summary(alone, 1, ""))
+    # what cannot be held is told so in words of its own: that it is for comparison only stands there once
+    short = replace(new, held=False)
+    for gap in (0.2, -0.2):
+        r = replace(
+            r, chosen=[by[POOL], short], added=[(short, replace(a, gap=gap), None)]
+        )
+        text = seen(basket._summary(r, 1, ""))
+        assert f" {name}：{how}。 " in text and text.count(how) == 1
+        assert text.count("只作比较") == 1 and "只供比较" not in text
 
 
 def test_a_card_that_became_a_candidate_says_where_its_book_is_now(world):
@@ -1174,7 +1211,7 @@ def test_a_replay_stands_above_the_same_cash_as_its_book(world):
     condition(world.data, "cond_907", FIXED)
     replayed(world.data, "signal_runs/cond_907/h1", gated=TOP + BILL)
     review(world.data, "run7", FIXED)
-    replayed(world.data, "backtest_runs/run7", 100_000.0, design=TOP + BILL)
+    replay_file(world.data, "run7")
     reader = world.desk.reader
     gated = {**run, "signal_id": "cond_907", "run": "cond_907@h1"}
     got = {
@@ -1190,12 +1227,12 @@ def test_a_replay_stands_above_the_same_cash_as_its_book(world):
         "screen.long": (whole["long"], 50_000),
         "screen.ls": (whole["ls"], 50_000),
         "gate": (TOP, 50_000),
-        "review": (TOP, 100_000),
+        "review": (HELD, 100_000),
     }
     assert set(got) == set(want)
     for key, (daily, capital) in want.items():
         assert got[key][1] == capital, key
-        assert np.allclose(got[key][0], daily, atol=1e-12), key
+        assert np.allclose(got[key][0], daily, atol=1e-9), key
 
 
 def test_the_question_is_asked_of_the_replay_too(world):
@@ -1287,7 +1324,7 @@ def test_the_worse_number_of_the_basket_speaks_first(world):
     assert numbers == (
         f"放在一起，篮子的夏普按逐股回放是 {sold:.2f}，比池子（{pool:.2f}）低 {less:.2f}；纸面是 {paper:.2f}。{fell}"
     )
-    only = f"{POOL} 示例旧账没有能用的回放，仍用纸面。"
+    only = f"{POOL} 示例旧账 没有能用的回放，仍用纸面。"
     assert left == f"曲线、表 1、表 2 和两两相关没有换成回放。{only}"
     # it moved by less than the page shows, and a book is better on paper: one number, never 是 0.46；纸面是 0.46
     numbers = first_lines(replace(r, sold=paper + 0.001))[1][0]
@@ -1312,15 +1349,14 @@ def test_the_worse_number_of_the_basket_speaks_first(world):
     assert worked(world, POOL, LONG).sold == pytest.approx(sold, abs=1e-12)
     # two replays that are their books, valued at one hour, so a little better than on paper: nothing to say
     replayed(world.data, run, top_25=TOP)
-    replayed(world.data, "backtest_runs/run1", 100_000.0, design=FIXED + BILL)
+    replay_file(world.data, "run1")
     r = worked(world, POOL, LONG)
     assert 0 < r.sold - r.table.at["basket", "sharpe"] < 0.06
     assert "逐股回放" not in "".join(first_lines(r)[1])
-    # the pool by itself is read the same way
-    replayed(world.data, "backtest_runs/run1", 100_000.0, design=FIXED - 0.10 / 252)
+    # the pool by itself is what its review saved, and that is one number
     r = worked(world, POOL)
-    bold, (left,) = first_lines(r)
-    assert bold.startswith(f"篮子就是现有池子：夏普按逐股回放是 {r.sold:.2f}；纸面是 {pool:.2f}。纸面的最大回撤 ")
+    assert r.sold == pytest.approx(r.table.at["basket", "sharpe"], abs=1e-9)
+    assert first_lines(r)[0].startswith(f"篮子就是现有池子：夏普 {pool:.2f}，最大回撤 ")
 
 
 def test_the_words_under_the_first_lines_explain_what_is_shown(world):
@@ -1412,9 +1448,12 @@ def test_a_run_without_a_usable_replay_says_so(world):
     )
 
 
-def test_a_review_that_saved_its_replay_has_one_version(world):
-    """A review's saved curve is the replay itself: its card does not tell the same numbers twice, or call them paper."""
-    replayed(world.data, "backtest_runs/run1", 100_000.0, design=FIXED + BILL)
+@pytest.mark.parametrize("futures", [False, True])
+def test_a_review_that_saved_its_replay_has_one_version(world, futures):
+    """A review's saved curve is the replay itself: its card does not tell the same numbers twice, or call them paper. That
+    of futures trades whole contracts, and says so where the page speaks of whole shares.
+    """
+    replay_file(world.data, "run1", **({"unit": "contracts"} if futures else {}))
     replayed(world.data, "signal_runs/sig_902/h1", top_25=TOP - 0.10 / 252)
     by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
     mkt = basket.market(world.desk.reader)
@@ -1429,12 +1468,45 @@ def test_a_review_that_saved_its_replay_has_one_version(world):
     assert f" {own} {own} 10 万美元， 存下来的就是它 " in seen(row)
     beside = basket._worth(r).split("改和现有底仓")[1]
     one = seen(beside.split(f"<h3>{by[POOL].name}</h3>")[1].split("<h3>")[0])
-    assert f"。 存下来的就是逐股回放（从 10 万美元起）：它自己的夏普 {own}，" in one
+    how = "，按整张合约" * futures
+    assert f"。 存下来的就是逐股回放（从 10 万美元起{how}）：它自己的夏普 {own}，" in one
     assert "纸面" not in one and " 它按 逐股回放 底仓 " in one
-    # an old review saved another curve than its replay: that one is a book on paper like any other
-    replayed(world.data, "backtest_runs/run1", 100_000.0, design=0.9 * FIXED + BILL)
-    book = {i.key: i for c in world.desk.cards(world.v) for i in c.items}[POOL]
-    assert book.replay is not None and not book.traded
+    assert f"按整股{'（期货按整张合约）' * futures}再买卖一遍，" in seen(basket._weights(r))
+    notes = seen(basket._method_notes(r))
+    rests = "对检验来说它只是核对，不改结论；现在的评审本来就按它下结论，存下来的也就是它。"
+    assert rests in notes  # the gates of a review are asked of its replay
+    assert (rests + basket.BY_CONTRACT in notes) is futures
+
+
+def test_a_no_trade_band_is_told_of_the_books_that_have_one(world):
+    """By name, and only beside a replay, whose number it helps to explain."""
+    run = "signal_runs/sig_902/h1"
+    file = world.data / run / "signal_eval.json"
+    notes = lambda *keys: seen(basket._method_notes(worked(world, *keys)))  # noqa: E731
+    replayed(world.data, run, top_25=TOP - 0.10 / 252)
+    assert "不交易区间" not in notes(POOL, LONG)
+    band = {"no_trade_band": {"fraction_of_equal_slot": 0.25}}
+    file.write_text(json.dumps({**json.loads(file.read_text()), **band}))
+    said = "。IDEA-902 只做多的纸面账有不交易区间，只调到区间边上："
+    assert said in notes(POOL, LONG, SHORT)  # the other book has no replay here
+    assert "不交易区间" not in notes(POOL)
+
+
+@pytest.mark.parametrize(
+    "file, why",
+    [
+        (None, "没有回放"),  # a review older than that file
+        ("{", "回放读不出来"),
+        ('{"capitals": {}}', "回放读不出来"),  # nobody knows from how much
+    ],
+)
+def test_a_review_without_its_replay_file_is_a_book_on_paper(world, file, why):
+    if file:
+        (world.data / "backtest_runs/run1/replay.json").write_text(file)
+    (book,) = shelved(world)["pool", "IDEA-901"].items
+    assert (book.replay, book.no_replay, book.traded) == (None, why, False)
+    row = basket._weights(worked(world, POOL)).split(f">{book.name}<")[1]
+    assert f" {why} " in seen(row.split("</tr>")[0])
 
 
 def test_the_worse_of_paper_and_replay_decides():
@@ -1495,7 +1567,7 @@ def test_the_panel_reads_too_much_off_the_version_that_decides(world):
     r = worked(world, POOL, LONG)
     ((new, paper, real),) = r.added
     assert basket._stands(paper) == basket._stands(real) == 1 and real.t < paper.t
-    down = f"{TRADED}按“同样波动”放进去反而拉低夏普"
+    down = f"{TRADED} 按“同样波动”放进去反而拉低夏普"
     now = paper.before["sharpe"]
     for on_paper, by_replay in ((0.1, -0.1), (-0.1, 0.1)):
         two = (
@@ -1551,8 +1623,11 @@ def test_the_chart_is_the_shared_one_with_registered_names(world, tmp_path):
     assert "波动都是" not in text and "并调到一年 10%" not in text
     assert book_chart.EXCESS_WORDS not in text
     alone = basket.Item("a", "a", "假数据", TOP, "close")
-    r = basket.work([alone], [], None, None, "equal_vol")
-    assert "蓝线是篮子，已经减掉现金。" in seen(basket._chart(r))
+    said = seen(basket._chart(basket.work([alone], [], None, None, "equal_vol")))
+    assert "蓝线是篮子，已经减掉现金。" in said
+    # one line by itself: not each of them, and no other whose risk it shares
+    assert said.count(" 这条线放大或缩小到一年 10% 波动，越陡越好。") == 1
+    assert "每条线" not in said and "一样" not in said
     models = yaml.safe_load(
         (ROOT / "alpha_research/research/lineage/models.yaml").read_text("utf-8")
     )
@@ -1561,6 +1636,16 @@ def test_the_chart_is_the_shared_one_with_registered_names(world, tmp_path):
         key, _, name = label.partition(" ")
         assert names[key] == name
     assert names[basket.BASE[0]].startswith(basket.BASE[1])
+    # it aims at equal risk and does not reach it: the shelf gives the registry's own shares, not the aim alone
+    (made,) = [m["change"] for m in models if m["id"] == basket.BASE[0]]
+    shares = re.findall(r"\d+%", basket.BASE[3])
+    assert shares == ["30%", "9%"] and all(x in made for x in shares)
+    # and names the switches the old base book had, of the four in its study
+    old = ROOT / "alpha_research/research/pool/rp_trend_book_v1/manifest.yaml"
+    had = yaml.safe_load(old.read_text("utf-8"))["params"]
+    assert had["gate"] and had["apply_drawdown_tiers"] and had["vol_target"] == 0.10
+    assert basket.BASE[3].startswith("旧底仓去掉趋势门控和回撤档位。")
+    assert basket.BASE[3] in text
     assert (ROOT / basket.BASE[2].partition("#")[0]).exists()
 
 

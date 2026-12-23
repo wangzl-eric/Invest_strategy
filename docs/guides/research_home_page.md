@@ -392,7 +392,9 @@ pages. What is written once, in its normal place, and what the page takes from i
 | `report.md` of the spec folder and its backtest page | the backtest button |
 | the decision on the card and its Chinese reason in `card_reasons_zh.yaml` | the reason, 已结束 / 没通过 / 入池备选 |
 
-The server fetches `origin/main` every 10 minutes and reads the ledger at each request, so no restart is needed.
+The server fetches `origin/main` every 10 minutes and reads the ledger at each request, so no restart is needed. One exception: a
+registry entry in a form that only newer code reads (`:excess`, G278) shows 曲线文件缺失 until the server runs that code. After such a merge update
+and restart at once (the commands above).
 `home check --reports` (pre-commit) refuses a missing page, Chinese line or notebook. What the hook cannot see, a Chinese
 reason that no longer fits because the ledger moved, stands in red in the table of 来源 with the card's id, and so does a
 page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_itself` walks a made-up card through all stages.
@@ -525,14 +527,16 @@ Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-
 |---|---|
 | 池子里的 | `strategy_pool`, everything not retired, each read by its own run; its line says how far it has come (候选, 模拟盘, 实盘) and what the ledger's verdict leaves to say of its formal review (M-010: 在策略池, 候选，正式评审还没过) |
 | 通过的，还没进池子 | the cards the page calls 通过 (`Row.outcome`, above); there is no second rule |
-| 现有底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate |
+| 现有底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate. Its line says what it is, the old base book without its trend gate and its drawdown tiers, then the aim and what came of it, as the lineage registry does: equal risk was the aim, stocks take 30% of the risk and Treasuries 9% |
 | 没通过或还没定论的 | every other card whose recorded run saved its daily returns, by the one run that stands on its cover, behind a switch that is off, each marked. A card's other runs are not on the shelf; never a sandbox curve |
 
 A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the covers do,
 and its labels are this page's own (在策略池, 入池备选). Each line says in words which saved book it is (long only, long and short,
-gated, futures). What a formal review came to is said once: on a pool member's line beside its stage, and nowhere else on the page; for a
-review out of the pool behind the book's name (评审还没过). PASS says nothing. RESEARCH_ONLY is the pass of a book of futures, which the
-pool refuses to promote: 评审过了，但只供研究，还不能上模拟盘. A long-short ETF
+gated, futures). What a formal review came to is said once, under the card's title; a member of the pool has its stage in front of it
+(候选，正式评审还没过). That one sentence serves every review that is not cleared, whether it was not finished, is provisional or asks for
+changes: which of these, the card's own page says. A review that gives the strategy up reads 正式评审的结论是放弃, one that found something the account may not trade, or an ETF sold short,
+正式评审的结论是不能交易, and PASS says nothing.
+RESEARCH_ONLY is the pass of a book of futures, which the pool refuses to promote: 正式评审过了，但只供研究，还不能上模拟盘. A long-short ETF
 book is there for comparison: 多空的版本只作比较；真要放进去的是只做多的那一版 (the second half where that run saved a long-only book too).
 So is a review's or a gated one whose saved weights are lost, since nobody can tell whether it sold short. A run recorded late (IDEA-095, IDEA-096) is read from the daily returns that the
 registry names, so its line says 只有每日收益, nothing about long or short, and it carries no such mark. The first visit has the pool and the passed cards ticked, each in the form that can be held. A passed
@@ -546,7 +550,8 @@ list to keep. The picture that the chart's own camera button saves does not carr
 for that reason, and the shelf says so.
 
 **What it says first.** The bold line of a result is the answer, 值不值得加进池子, strategies from outside the pool with the same answer in one clause; the
-basket's numbers stand under it. With nothing from outside there is no answer to give, and the numbers are the bold line. No number of a
+basket's numbers stand under it. With nothing from outside there is no answer to give, and the numbers are the bold line. How a card
+stands (卡片没通过, 还没有定论) is said there, or in a line of its own where the answer is another one, not in both. No number of a
 decision and no name from the code stands on the page.
 
 **What it computes** (`alpha_research/portfolio/basket.py`, pure functions):
@@ -584,9 +589,11 @@ decision and no name from the code stands on the page.
   one is the answer**: it leads the strategy's own paragraph and fills its two small tables, whose corner names it. A book without
   a replay says 没有回放; a replay with more than ten days missing, at either end or in between, or one that hardly moves, is not
   used, and the page says so. What comes off a replay is the interest its idle money was credited, plus what the bullet on the
-  bill rate below takes off the saved book. A replay is a diagnostic: it changes no verdict. The curves, tables 1 and 2 and the
-  correlations between pairs use the saved returns. A review of today saves its replay as its curve, so there is one number,
-  存下来的就是它.
+  bill rate below takes off the saved book. The replay of a screen or a condition test is a diagnostic: it changes no
+  verdict. A formal review is judged by its replay (D7). The curves, tables 1 and 2 and the
+  correlations between pairs use the saved returns. What a review of today saves as its curve is its replay: the run's own
+  `replay.json` says so and from what capital, and there is one number, 存下来的就是它. A reviewed book of futures trades whole
+  contracts, and the page says that beside whole shares. A review without that file is older and has no replay.
 - **Correlations** by month: all months, SPY's worst tenth, and after the part that moves with SPY is taken out; by day too, for
   reference. A screen's day runs open to open and a review's close to close, so daily correlations between the two are too low. In
   SPY's worst months the page counts first in how many of them both lost money, with one strategy ticked too: the correlation

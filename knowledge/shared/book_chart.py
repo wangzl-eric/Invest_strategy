@@ -941,9 +941,10 @@ def book_chart(
         "起点取所选日期之前的最后一个交易日，从它的收盘记为 1。"
     )
     if compact:
+        who = {1: "这条线", 2: "两条线都"}.get(len(data["books"]), "每条线都")
         said = (
-            ("两条线" if len(data["books"]) == 2 else "每条线")
-            + f"都放大或缩小到一年 {TARGET_VOL:.0%} 波动，冒的险一样，越陡越好。"
+            f"{who}放大或缩小到一年 {TARGET_VOL:.0%} 波动，"
+            f"{'冒的险一样，' * (len(data['books']) > 1)}越陡越好。"
             if can
             else ""
         )

@@ -348,7 +348,7 @@ an ETF (`SIL`).
 - **Verdict:** a research-only book that passes its gates is labelled `RESEARCH_ONLY`; the gate
   verdict stays in `gates.json` as `gate_verdict`.
 - **Pool:** the book registers at `candidate` and `promote --to paper|live` refuses it. The strategy basket (above) reads
-  `RESEARCH_ONLY` as a pass that may not be traded yet (评审过了，但只供研究，还不能上模拟盘) and asks for margin, not a loan.
+  `RESEARCH_ONLY` as a pass that may not be traded yet (正式评审过了，但只供研究，还不能上模拟盘) and asks for margin, not a loan.
 - **Spec hash:** `futures_roots` enters the hash only when set, and `research_only` never does,
   so every ETF manifest keeps its hash.
 - **Review run:** `python -m alpha_research.review run <manifest>` runs the full battery on a

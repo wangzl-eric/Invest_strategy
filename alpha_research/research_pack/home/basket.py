@@ -16,7 +16,8 @@ candidate goes through the review, paper and live take the owner's word in chat.
 
 A saved book is weights times returns (纸面). Where its run also saved a share-by-share replay (逐股回放, :func:`_replayed`),
 that one's Sharpe ratio stands beside it, and a strategy is worth adding only when both clear the hurdle: IDEA-070's
-long-only book clears it on paper and not when it is bought and sold in whole shares.
+long-only book clears it on paper and not when it is bought and sold in whole shares. What a formal review saved is the
+replay itself (:func:`_review_replay`).
 
 That list is one file outside git (``data/strategy_baskets/baskets.jsonl``, or ``RESEARCH_BASKETS_FILE``), a line per
 action, only ever appended to. It also holds which baskets were looked at: the best of many looks good by luck, so their
@@ -46,11 +47,14 @@ from alpha_research.portfolio import basket as bk
 from alpha_research.research_pack.home import curves, page, pipeline, state, threads
 from alpha_research.research_pack.home.gitsrc import SGT
 
-#: the book the team works from: five asset groups at equal risk, no gate (DX162). Id, name, its saved daily returns
+#: the book the team works from: five asset groups, no gate (DX162). Of the four switches of its study (G120) the old base book
+#: in the pool had two, and those are what it goes without. It aims at equal risk and does not reach it, because no fund may be
+#: more than 25% of it. Id, name, its saved daily returns, and what it is: two lines on the shelf, a third hides part of the switch
 BASE = (
     "M-020",
     "风险平价核心",
     "knowledge/studies/2026-12-12_base_book_components/results/daily.csv.gz#none-cash",
+    "旧底仓去掉趋势门控和回撤档位。五类资产的风险目标相等，实际股票 30%，国债 9%",
 )
 SPY = "data_lake/clean/yfinance/bars/etf_us/1d/symbol=SPY/part-000.parquet"
 MOST = 12  # strategies in one basket
@@ -61,12 +65,18 @@ TIERS = {
     "rest": "没通过或还没定论的",
 }
 ACTIONS = ("look", "keep", "drop")
+UNREADABLE = "回放读不出来"
 #: beside every number that rests on a run whose spec folder holds WITHHELD.md (G262)
 PRIVATE = "只在本机看，不要外传（交易所授权）"
-#: said of a formal review by the ledger's verdict, unless it is PASS. RESEARCH_ONLY is a pass too, of a book that nobody
-#: may trade yet (futures, until Phase 6): the pool keeps it at candidate and refuses to promote it
-NOT_CLEARED = "评审还没过"
-ONLY_RESEARCH = "评审过了，但只供研究，还不能上模拟盘"
+#: what is left to say of a formal review, by the ledger's verdict. RESEARCH_ONLY is a pass too, of a book that nobody may
+#: trade yet (futures, until Phase 6): the pool keeps it at candidate and refuses to promote it
+REVIEWED = {
+    "PASS": "",
+    "RESEARCH_ONLY": "正式评审过了，但只供研究，还不能上模拟盘",
+    "KILL": "正式评审的结论是放弃",
+    "NON_TRADABLE": "正式评审的结论是不能交易",  # something the account may not hold, or an ETF sold short
+}
+NOT_CLEARED = "正式评审还没过"  # any other: not finished, provisional, to be revised
 #: the three curves: key, id in the lineage registry and name, colour, dash
 LINES = {
     "basket": ("M-228 策略篮子：勾选的几条策略放在一起", "#1f5fbf", "solid"),
@@ -98,6 +108,8 @@ class Item:
     #: the same book bought and sold in whole shares (_replayed): its daily return above cash
     replay: Optional[pd.Series] = None
     capital: float = 0.0  # the dollars that replay starts from
+    contracts: bool = False  # it trades whole contracts of futures, not whole shares
+    banded: bool = False  # on paper it was traded only to the edge of a no-trade band (screen rule set 3)
     no_replay: str = "没有回放"  # why there is none
 
     @property
@@ -114,7 +126,7 @@ class Card:
     card: str  # '' for the base book
     title: str
     pill: Tuple[str, str]
-    #: how far a member of the pool is and what its formal review came to: 候选，正式评审还没过
+    #: how far a member of the pool is, and what is left to say of a formal review: 候选，正式评审还没过
     stage: str = ""
     items: List[Item] = field(default_factory=list)
     problem: str = ""  # why nothing can be ticked
@@ -126,13 +138,6 @@ def _form(reader: curves.Reader, file: Path) -> str:
         return NO_WEIGHTS
     lowest = float(reader._parquet(file).select_dtypes("number").min().min())
     return "只做多" if lowest >= -1e-9 else "多空"
-
-
-def _review_said(verdict: str) -> str:
-    """What is left to say of a formal review; '' where it passed."""
-    if verdict == "PASS":
-        return ""
-    return ONLY_RESEARCH if verdict == "RESEARCH_ONLY" else NOT_CLEARED
 
 
 def _of_futures(run: Path) -> bool:
@@ -223,14 +228,29 @@ def _replayed(
         return {}
     try:
         net = reader._parquet(file)["net"].dropna()
-        if book == "design":  # a review's, from its design capital
-            capital = reader._json(folder / "replay.json")["design_capital"]
-        else:
-            capital = reader._json(folder / "native.json")[book]["capital"]
+        capital = reader._json(folder / "native.json")[book]["capital"]
         above = net - cash().reindex(net.index).ffill().fillna(0.0)
         return {"replay": above, "capital": float(capital)}
     except (OSError, KeyError, TypeError, ValueError):
-        return {"no_replay": "回放读不出来"}
+        return {"no_replay": UNREADABLE}
+
+
+def _review_replay(
+    reader: curves.Reader, run: Path, daily: pd.Series
+) -> Dict[str, Any]:
+    """A formal review's: what it saves as its book is the replay itself (``review/replay.py``, D7), in whole shares or, of
+    futures, in whole contracts. ``replay.json`` says from what capital; a review older than that file has no replay.
+    """
+    file = run / "replay.json"
+    if not file.exists():
+        return {}
+    try:
+        told = reader._json(file)
+        capital = float(told["design_capital"])
+    except (OSError, KeyError, TypeError, ValueError):
+        return {"no_replay": UNREADABLE}
+    whole = told.get("unit") == "contracts"
+    return {"replay": daily, "capital": capital, "contracts": whole}
 
 
 def saved_books(
@@ -251,11 +271,7 @@ def saved_books(
         futures = c.kind == "review" and _of_futures(run)
         if c.kind == "review":
             what, weights = "正式评审的账", run / "weights.parquet"
-            said = _review_said(c.verdict)
-            # a member of the pool has it on its line already, once (Card.stage)
-            if said and tier != "pool":
-                what += f"（{said}）"
-            replay = _replayed(reader, run / "stages", "design", lambda: c.cash)
+            replay = _review_replay(reader, run, daily)
         elif c.kind == "condition":
             what, weights = "加了门控的账", run.parent / "03_scores/weights_gated.parquet"
             replay = _replayed(reader, run.parent, "gated", lambda: c.cash)
@@ -305,6 +321,7 @@ def saved_books(
                 tier,
                 unpaid=left is None,
                 funded=_funded(told, book),
+                banded=bool(told.get("no_trade_band")),
                 **_replayed(reader, run.parent, book, cash),
             )
         )
@@ -375,7 +392,7 @@ def shelf(
     for p in members:
         c = _member(v, reader, p)
         short = re.split("[：（]", c.model_name)[0] if c and c.model else ""
-        said = _review_said(p.get("verdict") or "")
+        said = REVIEWED.get(p.get("verdict"), NOT_CLEARED)
         put(
             "pool",
             c,
@@ -384,8 +401,7 @@ def shelf(
             ("pool", page.STATE_ZH["pool"]),  # the home page's own word for it
             c.model if short else p["strategy_id"],
             f"{c.model} {short}" if short else p["strategy_id"],
-            pipeline.POOL_ZH.get(p["state"], p["state"])
-            + (f"，正式{said}" if said else ""),
+            pipeline.POOL_ZH.get(p["state"], p["state"]) + (f"，{said}" if said else ""),
         )
     inside = {p["run"] for p in members}
     for r in v.rows:
@@ -398,8 +414,9 @@ def shelf(
             tier, pill = "pass", (key, page.STATE_ZH[key])
         elif r.outcome:
             pill = (r.outcome, pipeline.OUTCOME_ZH[r.outcome])
-        put(tier, c, r.id, titles[r.id], pill, r.id, r.id)
-    line = Card("base", "", "五个资产袋等风险，不带门控（旧底仓去掉四个开关）", ("lead", "底仓"))
+        said = REVIEWED.get(c.verdict, NOT_CLEARED) if c.kind == "review" else ""
+        put(tier, c, r.id, titles[r.id], pill, r.id, r.id, said)
+    line = Card("base", "", BASE[3], ("lead", "底仓"))
     if base is None:
         line.problem = "存下来的每日收益读不到"
     else:
@@ -657,6 +674,8 @@ ROWS = (
 
 #: a saved book whose Sharpe ratio is more than this above its replay's is called better on paper
 PAPER_BETTER = 0.10
+#: how a review of futures traded, beside the words for whole shares; only when a basket holds one
+BY_CONTRACT = "期货按整张合约，第二天的结算价成交，付每张合约的费用和滑点。"
 NO_WEIGHTS = "持仓没存下来"
 #: what the lead's study of the weightings found (2026-12-23)
 TRIED = "试过的办法里，没有一个在样本外稳定地好过同样波动。"
@@ -748,7 +767,7 @@ def _in_numbers(r: Result) -> Tuple[str, str]:
     kept = "曲线、表 1、表 2 和两两相关" if len(r.chosen) > 1 else "曲线和表 1、表 2 "
     left = f"{kept}没有换成回放。"
     if none := [i.name for i in r.chosen if i.name not in r.real.index]:
-        left += f"{_names(none)}没有能用的回放，仍用纸面。"
+        left += f"{_names(none)} 没有能用的回放，仍用纸面。"
     return said, left
 
 
@@ -782,13 +801,15 @@ def _summary(r: Result, looked: int, button: str) -> str:
     warns = []
     if r.months < bk.SHORT_MONTHS:
         warns.append(f"共同的年份只有 {r.months} 个月，下面的数都很不准。")
+    # how a strategy stands and what it cannot be used for, unless the first line has said it
+    told = {i.key: _answer(i, a, real) for i, a, real in r.added}
     about: Dict[str, List[str]] = {}
     for i in r.chosen:
-        if i.tier == "rest":
-            about.setdefault(f"{_unsettled(i.state)}，只供比较", []).append(i.name)
-    told = {i.key for i, a, real in r.added if _answer(i, a, real) == _compare(i)}
+        if i.tier == "rest" and _unsettled(i.state) not in told.get(i.key, ""):
+            how = _unsettled(i.state) + "，只供比较" * i.held  # else the next line says so
+            about.setdefault(how, []).append(i.name)
     for i in r.chosen:
-        if not i.held and i.key not in told:  # else the first line says it
+        if not i.held and told.get(i.key) != _compare(i):
             about.setdefault(_compare(i), []).append(i.name)
     warns += [f"{_names(names)}：{said}。" for said, names in about.items()]
     for i in r.chosen:
@@ -1049,7 +1070,8 @@ def _newcomer(
     if real is None:
         other = f"{_no_replay(i)}，只有纸面的数：小账户真去买卖会差多少，看不出来。"
     elif i.traded:
-        by, lead = "逐股回放", f"存下来的就是逐股回放（从 {_dollars(i)}起）："
+        how = "，按整张合约" if i.contracts else ""
+        by, lead = "逐股回放", f"存下来的就是逐股回放（从 {_dollars(i)}起{how}）："
     elif low is real:
         other = f"纸面：{_in_brief(a)}"
     else:
@@ -1112,7 +1134,7 @@ def _worth(r: Result) -> str:
     if level:
         means += f"和门槛一样高的：{_names(level)}。"
     if much:
-        means += f"{_names(much)}按“{bk.WEIGHTINGS[r.method].zh}”放进去反而拉低夏普：过门槛只说明放一点点有用，不说明放这么多也有用。"
+        means += f"{_names(much)} 按“{bk.WEIGHTINGS[r.method].zh}”放进去反而拉低夏普：过门槛只说明放一点点有用，不说明放这么多也有用。"
     blocks = "".join(
         _newcomer(i, a, real, "池子", r.method, r.span) for i, a, real in r.added
     )
@@ -1277,6 +1299,7 @@ def _weights(r: Result) -> str:
     means += "。"
     way = bk.WEIGHTINGS[r.method]
     aim = "；相关先往 0 收一点再求比例，免得太信这一段历史，所以只是接近这个目标" if way.shrunk else ""
+    lots = "（期货按整张合约）" * any(i.contracts for i in r.chosen)
     return _panel(
         "每条放多少",
         f"{esc(way.zh)}：{esc(way.how)}{aim}",
@@ -1301,7 +1324,7 @@ def _weights(r: Result) -> str:
             "放大：和存下来的那本账比，要拿几倍的仓位；占本金的账加起来超过 1 倍就是加杠杆，要借钱。"
             "占多少钱：放大以后，它的仓位占全部的几成。占多少风险：篮子的波动里，它出了几成。"
             "自己的夏普和回撤，是它单独调到 10% 波动、在同一段年份里的数，用的是存下来的收益：右边写着“存下来的就是它”的，本来就是逐股回放，别的是纸面。"
-            "逐股回放的夏普：同一本账从一个小账户起，按整股再买卖一遍，每单的手续费和滑点都付；两个夏普都减掉一样的现金。"
+            f"逐股回放的夏普：同一本账从一个小账户起，按整股{lots}再买卖一遍，每单的手续费和滑点都付；两个夏普都减掉一样的现金。"
             "放多少是看着这段年份算的，当年并不知道（样本内）。",
             means,
         ),
@@ -1310,6 +1333,8 @@ def _weights(r: Result) -> str:
 
 def _method_notes(r: Result) -> str:
     first = r.span
+    lots = BY_CONTRACT * any(i.contracts for i in [*r.chosen, *r.pool])
+    banded = [i.name for i in r.chosen if i.banded and i.name in r.real.index]
     lines = [
         "只用跑完时存下来的每日收益，没有重跑，也没有接长。2025-09-30 以后的数一律不用。",
         "占本金的账都减掉全部的国库券利率；筛选存下的横截面多空和期货的账不占本金，也没算利息，不用减。筛选当年一年只扣了七成（每个交易日按 360 天算），"
@@ -1319,12 +1344,15 @@ def _method_notes(r: Result) -> str:
         "卡片自己的页面和报告用的是那本账自己的全部年份（表 3 最后一列），所以同一个夏普两边会不一样，可能高也可能低。",
         "每条自己的交易成本已经扣掉。比例固定，每天调回去；几条策略之间调仓的成本没有算。",
         "和".join(f"“{w.zh}”" for w in bk.WEIGHTINGS.values() if w.shrunk)
-        + "：相关用 Ledoit-Wolf 往 0 收过再求比例，和仓库里的分配器一样；表里的波动和风险占比用没收过的。",
+        + "：相关用 Ledoit-Wolf 往 0 收过再求比例；表里的波动和风险占比用没收过的。",
         "纸面和逐股回放：纸面是目标比例乘每日收益，按成交多少扣成本。逐股回放是跑完以后把同一套目标交给一个小账户再走一遍："
-        "只买整股，第二天开盘成交，付 IBKR 每单的手续费和滑点。它是核对，不改检验的结论。曲线、两两的相关和表 1、表 2 用的是存下来的收益；"
-        "值不值得加的那几张卡片，用两个里差的那个。现在的评审，存下来的本来就是逐股回放。",
-        "第 3 套筛选规则的纸面账有不交易区间，只调到区间边上：目标已经是 0 的基金也各留一点，每只很少，几十只加起来可以占到持仓的四分之一，"
-        "照样赚赔。逐股回放会卖干净，所以两个夏普的差别不只来自手续费和整股。",
+        "只买整股，第二天开盘成交，付 IBKR 每单的手续费和滑点。对检验来说它只是核对，不改结论；现在的评审本来就按它下结论，存下来的也就是它。"
+        f"{lots}曲线、两两的相关和表 1、表 2 用的是存下来的收益；“值不值得加进池子”里每条的答案和小表，用两个里差的那个。"
+        + (
+            f"{_names(banded)}的纸面账有不交易区间，只调到区间边上：目标已经是 0 的基金也各留一点，每只很少，几十只加起来可以占到持仓的四分之一，"
+            "照样赚赔。逐股回放会卖干净，所以两个夏普的差别不只来自手续费和整股。"
+        )
+        * bool(banded),
         "相关按月算：筛选的账从开盘记到开盘，评审的账从收盘记到收盘，两种放在一起时同一天只重叠一部分，按天算会偏向 0。"
         "逐股回放按收盘记，和按收盘记的账比没有这个偏差。",
         "95% 的范围用 Fisher z 的公式算；t 是高出的部分 ÷ √(1 − 相关²) × √年数，也就是拿它对池子做回归时截距的 t。没有模拟，也没有重抽。",
