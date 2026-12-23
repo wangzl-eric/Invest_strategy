@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
+from knowledge.shared import same_vol
 from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
 from knowledge.shared.notation import notation_table
 
@@ -115,7 +116,7 @@ def main() -> None:
     curve_how = (
         "<p class='how'><b>怎么看：</b>蓝线（隔夜，0.5 bp）和灰线（全天持有）比；橙线是同一本账按 2 bp 的成本。点“2000 年起”可以只看 2000 年以后。</p>"
         f"<p class='means'><b>说明什么：</b>蓝线比灰线高的部分几乎都在 1990 年代（那时白天一年只有 {pc(bp['1993-1999']['day_pct_yr'])}）；从 2000 年起两条线差不多，2010 年以后蓝线落后。"
-        f"橙线一路往下：每天两次成交、仓位约 1.8 倍，2 bp 时一年成本 17% 到 19%。训练期最大回撤 蓝 {p3['train']['book_1x']['mdd_pct']:.1f}%、灰 {p3['train']['hold']['mdd_pct']:.1f}%。</p>"
+        f"橙线一路往下：每天两次成交、仓位约 1.8 倍，2 bp 时一年成本 17% 到 19%。原样的训练期最大回撤 蓝 {p3['train']['book_1x']['mdd_pct']:.1f}%、灰 {p3['train']['hold']['mdd_pct']:.1f}%。</p>"
         f"<p class='kind'>{K_TRAIN}</p>"
     )  # fmt: skip
 
@@ -142,7 +143,7 @@ def main() -> None:
         f2,
         "图 2　SPY 的夜和白天，各自累计，1993-02 到 2025-09",
         "三条线都是 1 美元起：蓝线只拿每天收盘到第二天开盘，橙线只拿开盘到收盘，灰线是全天。对数刻度上斜率就是年化收益。灰色区域是 2022 年以后（只描述）。",
-        f"1990 年代白天几乎是平的（每年 {pc(bp['1993-1999']['day_pct_yr'])}），收益全在夜里（{pc(bp['1993-1999']['night_pct_yr'])}）；2000 年代白天是负的；2010 年以后白天也在涨（{pc(bp['2010-2021']['day_pct_yr'])}），2022 年以后白天比夜里涨得多。",
+        f"1990 年代白天几乎是平的（每年 {pc(bp['1993-1999']['day_pct_yr'])}），收益全在夜里（{pc(bp['1993-1999']['night_pct_yr'])}）；2000 年代白天是负的；2010 年以后白天也在涨（{pc(bp['2010-2021']['day_pct_yr'])}），2022 年以后白天比夜里涨得多。调到同样 10% 波动再比，只拿夜里最好（1 元变 8.53 元，全天 4.40 元，白天 1.27 元）；原样看是全天最高，因为它波动大。这里没有扣成本，扣了成本要看图 1。",
         K_DESC,
     )
 
@@ -399,6 +400,8 @@ td,th{border:1px solid #ddd;padding:4px 7px;text-align:left;vertical-align:top}t
     box = re.search(r'<section id="lead-note".*?</section>', old, flags=re.S)
     if box:
         page = page.replace("</h1>", "</h1>" + box.group(0), 1)
+    # figure 2 is a plain Plotly figure: the same-volatility view is added to the finished page (chart 2 of the page)
+    page = same_vol.apply(page, {2: {"basis": "cash", "no_cash": ["只拿白天（开盘到收盘）"]}})
     OUT.write_text(page)
     print("wrote", OUT, len(page) // 1024, "KB")
     _ = np

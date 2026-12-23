@@ -13,12 +13,25 @@ from pathlib import Path
 import pandas as pd
 
 from knowledge.shared.book_chart import BookSpec, book_chart, etf_labels, plotly_script
+from knowledge.shared.notation import notation_table
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
 G142 = HERE.parent / "2026-12-16_eda_modular-book" / "results"
 LAB = etf_labels()
 MODS = ["EQ", "DURATION", "CREDIT", "COMMOD", "GOLD"]
+#: the registry id of each module's return stream (alpha_research/research/lineage/models.yaml)
+MODEL = {
+    "EQ": "M-060",
+    "DURATION": "M-061",
+    "CREDIT": "M-062",
+    "COMMOD": "M-063",
+    "GOLD": "M-064",
+    "TREND": "M-065",
+    "STRESS": "M-066",
+    "DD": "M-067",
+}
+
 CN = {
     "EQ": "股票",
     "DURATION": "久期（国债＋通胀保值国债）",
@@ -80,10 +93,15 @@ def table(rows, head, label, note=""):
 
 REF = {
     "SPY": BookSpec(
-        "标普500 买入持有", "SPY 买入持有，不调波动", "#8c8c8c", dash="dash", holds="SPY", differs="参照"
+        "M-002 标普500 买入持有",
+        "SPY 买入持有，不调波动",
+        "#8c8c8c",
+        dash="dash",
+        holds="SPY",
+        differs="参照",
     ),
     "6040": BookSpec(
-        "60/40 股债",
+        "M-001 60/40 股债",
         "SPY 60%、IEF 40%，月末再平衡",
         "#555555",
         dash="dot",
@@ -91,6 +109,66 @@ REF = {
         differs="参照",
     ),
 }
+
+
+#: every symbol of the page: how to read it, what it means, a real number
+NOTATION = [
+    ("w_{i,t}", "w 下标 i、t", "第 t 天 ETF i 最后拿多少，占资本", "占资本", "单只最多 0.25"),
+    ("u_{i,t}", "u 下标 i、t", "组内怎么分：波动小的多拿", "比例，组内加起来是 1", "股票组里 SPY 平均约四分之一"),
+    ("v_{i,t}", "v 下标 i、t", "和 u 是同一个东西，主管的公式里用 v 写", "比例", "同上"),
+    (
+        "\\hat\\sigma_{i,t}",
+        "西格玛帽",
+        "过去 63 天的波动（下标是 j 或“账”时，是那一项或整本账的波动）",
+        "年化 %",
+        "模块每月末按它调到 10%",
+    ),
+    ("\\sigma_k", "西格玛 下标 k", "模块 k 的波动", "年化 %", "同上"),
+    ("N_s", "N 下标 s", "第 s 组拿多少钱，让五组冒的险一样大", "占资本", "趋势分之前国债平均约 38%，股票约 12%"),
+    ("b_k", "b 下标 k", "模块 k 拿多少钱，意思同 N", "占资本", "同上"),
+    ("\\Sigma", "西格玛（大写）", "各组收益一起涨跌的表（协方差），用过去 252 天，往简单形状收缩", "无", "五组就是 5 × 5 的表"),
+    ("k_t", "k 下标 t", "整本账放大几倍，总仓位最多 1.5 倍", "倍", "放大后趋势分之前平均总仓位 1.12 倍"),
+    ("s_t", "s 下标 t", "主管公式里的放大倍数，和 k 一样（在 R3 里 s 是夏普听几成）", "倍", "R3：收缩 90%，只听一成"),
+    (
+        "z_{i,t}",
+        "z 下标 i、t",
+        "趋势预测：九个快慢信号的平均，正是涨势、负是跌势；上面一横表示平均",
+        "无，常见 −2 到 2",
+        "−1 就空仓，2 就拿满",
+    ),
+    ("\\bar z_i", "z 上面一横", "九个信号的平均，同上", "无", "同上"),
+    ("g_{i,t}", "g 下标 i、t", "趋势分：把 z 截在 0 到 2 再除以 2", "0 到 1", "训练期平均 0.36"),
+    ("x_{i,t}", "x 下标 i、t", "乘趋势分之前的仓位", "占资本", "全部加起来平均 1.12"),
+    ("D_t", "D 下标 t", "回撤分级：平时 1，跌 10% 变 0.5，跌 20% 变 0", "1、0.5 或 0", "底仓训练期一直是 1"),
+    ("a_k", "a 下标 k", "模块 k 在趋势分之前的总资金", "占资本", "等于 D × s × b"),
+    ("u^{EQ}_t", "u 上标 EQ", "股票组内的分法；EQ 是股票", "比例", "乘 0.2427，让股票平均占 10% 资本"),
+    ("f_t", "f 下标 t", "股票要不要砍一点，把它的风险压到 40% 以下", "0 到 1", "训练期平均 0.75"),
+    ("K", "K", "候选整本账乘的固定倍数（主管公式里 K 是模块的个数）", "倍", "3.66"),
+    ("w^{(2)}_j", "w 上标 2", "R2 给模块 j 的权重，R3 从它出发", "比例", "没有运行"),
+    (
+        "\\widehat{SR}_j",
+        "SR 帽 下标 j",
+        "模块 j 过去的夏普；上面一横是五个模块的平均",
+        "无",
+        "训练期久期 0.51，股票 0.35",
+    ),
+    ("W_t", "W 下标 t", "账户现在的净值", "元", "从 100 跌到 95 时，W = 95"),
+    ("M_t", "M 下标 t", "净值的历史高点", "元", "上一行里 M = 100，(95 − 90) ÷ 95 = 0.053"),
+    (
+        "g_j(z_t;\\theta_j)",
+        "g 下标 j，西塔",
+        "R5 按市场状态加减仓的系数；西塔是要估的参数，每族 2 到 3 个",
+        "倍",
+        "没有运行",
+    ),
+    (
+        "\\mathrm{clip}(z,0,2)",
+        "clip",
+        "截住：低于下限算下限，高于上限算上限",
+        "无",
+        "z = 2.6 算 2，z = −1 算 0",
+    ),
+]
 
 
 def main() -> None:
@@ -123,8 +201,12 @@ def main() -> None:
         labels=None,
         sleeves=None,
         view=None,
+        **kw,
     ):
         nid[0] += 1
+        if nid[0] <= 10:
+            for s in specs.values():
+                s.excess = True  # returns above cash already
         return book_chart(
             pd.DataFrame(cols),
             specs,
@@ -138,6 +220,7 @@ def main() -> None:
             table_label=f"{label} 附表",
             include_style=nid[0] == 1,
             caption=caption,
+            **kw,
         )
 
     # ------------------------------------------------------------------------------------------------ section 0
@@ -153,7 +236,7 @@ def main() -> None:
     for i, b in enumerate(("recorded", "candidate")):
         specs = {
             b: BookSpec(
-                names[b][0],
+                f"{'M-010' if b == 'recorded' else 'M-030'} {names[b][0]}",
                 names[b][1],
                 "#000000" if b == "recorded" else "#d62728",
                 main=True,
@@ -419,7 +502,7 @@ def main() -> None:
         is_prem = k in MODS
         specs = {
             k: BookSpec(
-                f"{CN[k]}模块",
+                f"{MODEL[k]} {CN[k]}模块",
                 "每个月末按过去 63 天的波动调到每年 10%（事前，只用当时以前的数据）"
                 if is_prem
                 else "加上这条规则减不加，作用在事前调到 10% 波动的溢价上",
@@ -534,10 +617,14 @@ def main() -> None:
     i = len(order) + 1
     lspecs = {
         "LIMITS|recorded": BookSpec(
-            "底仓的仓位上限（分数前单只 25%）", "加上限减不加，底仓的单位", "#555555", main=True, differs="规则"
+            "M-050 里的仓位上限（底仓，分数前单只 25%）",
+            "加上限减不加，底仓的单位",
+            "#555555",
+            main=True,
+            differs="规则",
         ),
         "LIMITS|candidate": BookSpec(
-            "候选的仓位上限（分数后单只 25%、总仓位 1.5 倍）",
+            "M-051 里的仓位上限（候选，分数后单只 25%、总仓位 1.5 倍）",
             "加上限减不加，候选的单位",
             "#d62728",
             main=True,
@@ -549,6 +636,8 @@ def main() -> None:
         lspecs,
         "仓位上限单独看：加上限减不加，每本账自己的单位（不是 10% 波动）；规则没有自己的持仓",
         f"图 {i}",
+        same_vol="not-a-contest",
+        not_a_contest="两条线各是一本账里“加上限减不加”的差额，单位不同，不是谁赢谁输",
     )
     lrows = [
         [
@@ -715,9 +804,11 @@ def main() -> None:
 <li><b>VIX 线</b>：VIX÷三个月 VIX 第一次到 1.10（十天内曾到 1）时，把剩下的信用债换成 IEF，持有 20 天；{O['STRESS']['on_days']} 个交易日起作用。</li>
 <li><b>回撤分级</b>，同上。</li>
 </ol>
+{notation_table(NOTATION, delim=("$", "$"))}
 <h3>0.3 两本账的钱随时间在模块之间怎么挪</h3>
 {sec0_charts[0]}
 {sec0_charts[1]}
+<p><b>同样波动下：</b>原样看标普涨得最多，那是因为它波动大。调到同样 10% 波动后，60/40 最好（1 元变 3.01 元，标普 2.25 元）；底仓是 2.32 元，候选是 2.54 元。下面每个模块的图也是这样：没有一个模块单独赢过 60/40。</p>
 {table(share_rows, ["模块", "底仓：平均占资本", "底仓：平均占风险", "候选：平均占资本", "候选：平均占风险"], "表 0.1　每个模块平均占多少资本、多少风险", "资本＝月末目标仓位的平均；风险＝模块日贡献和整本账日收益的协方差÷整本账方差（毛收益）。底仓风险的 45% 在久期，股票只占 14%；候选把股票推到平均 46%。这些都是整个训练期的平均，每个月不同：股票在底仓里从 0 到 19%，在候选里从 0 到 79%（见每个模块的“在两本账里的份额随时间”）。")}
 <h3>0.4 有没有道理：每条规则的理由和训练期证据</h3>
 {table(reason_rows, ["规则", "经济理由", "训练期证据", "是显示了还是只是论证"], "表 0.2　规则的理由和证据")}

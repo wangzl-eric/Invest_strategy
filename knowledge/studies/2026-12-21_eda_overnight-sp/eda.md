@@ -184,7 +184,7 @@ The choices the card fixed by assumption, on the same sessions (from the recorde
 | cost | 0.5 bp a side | 2 bp floor | +3.7% vs −10.6% | −3.7% vs −16.3% |
 | window | 1993-2009 | 2000-2009 only | +3.7% vs +0.8% | — |
 
-No choice gives a positive edge after 1999 net of any cost. Equal beta (no leverage) is worse, because then the
+Net of cost the edge is about zero in 2000-2009 (+0.8% a year) and negative from 2010. Equal beta (no leverage) is worse, because then the
 book gives up the whole day's return.
 
 ### What to add

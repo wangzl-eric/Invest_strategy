@@ -70,7 +70,7 @@ code{background:#f0f0ee;padding:1px 5px;border-radius:4px;font-size:13px}
 <p class="note" id="gatenote"></p>
 
 <h2>5. 过统计门槛的概率</h2>
-<p>办法：把每条曲线自己的每日收益切成 21 天一块，随机重排 4,000 次，每次都问“夏普、按试验次数打折后的夏普、最短样本长度”三关过不过。虚线 10% 是主人 2026-12-13 定的试验前标准线（DX130，之前是 20%）。</p>
+<p>办法：把每条曲线自己的每日收益切成 21 天一块，随机重排 4,000 次，每次都问“夏普、按试验次数打折后的夏普、最短样本长度”三关过不过。虚线 10% 是 2026-12-13 定的试验前标准线，2026-12-21 已废除，这张图只作历史。</p>
 <div id="pass" style="height:440px"></div>
 <p class="note">这里假设“真实夏普 = 回测看到的夏普”，所以偏乐观；成本、相关性和独立收益三关没有模拟，真实概率只会更低。13 次是原草案的试验数，29 次是加上本页 16 个组合以后的数。</p>
 
@@ -103,8 +103,8 @@ $('#assume').textContent=ASSUME;
 const pmax=Math.max(...D.codes.map(c=>T[c].p_pass_observed));
 $('#conclusion').innerHTML=[
 `<b>一句话：趋势加压力门控，把最大回撤从 ${pc(-T.T.max_dd)} 降到 ${pc(-t.max_dd)}，但全部来自 2020 年 3 月一次，其余 ${g.others_n} 次触发合计亏 ${(-100*g.all_others).toFixed(1)} 个百分点。</b>不算那一次，只用趋势时最深的回撤是 ${pc(-A.worst_stretches.T[1][3])}，加上压力门控反而是 ${pc(-t.max_dd)}。`,
-`<b>没有一个组合过得了 10% 的试验前标准线。</b>最高的是“${name(b)}”，通过概率约 ${pc(pmax,0)}（按 ${A.n_trials_after} 次试验算）。它的夏普 ${nf(t.sharpe)}，60/40 是 ${nf(m.sharpe)}，差 ${nf(pt.sharpe_diff)}，标准误 ${nf(pt.se)}，分不出高下。`,
-`<b>四个开关都没有超过两个标准误的夏普提升。</b>趋势门控 ${sg(e.T.sharpe.mean)}（t ${nf(e.T.t,1)}），压力门控 ${sg(e.S.sharpe.mean)}（t ${nf(e.S.t,1)}），回撤档位 ${sg(e.D.sharpe.mean)}，目标波动率 ${sg(e.V.sharpe.mean)}（t ${nf(e.V.t,1)}）。趋势门控是唯一把亏损形状明显改好的：SPY 大跌段里，朴素组合平均 ${pc(T.none.spy_dd_mean)}，加趋势后 ${pc(T.T.spy_dd_mean)}。`,
+`<b>没有一个组合的夏普高过 60/40。</b>最高的是“${name(b)}”，${nf(t.sharpe)}，60/40 是 ${nf(m.sharpe)}，差 ${nf(pt.sharpe_diff)}，标准误 ${nf(pt.se)}，分不出高下。（历史：当时算过通过概率，最高约 ${pc(pmax,0)}，低于 10% 的标准线；这种算法 2026-12-21 已废除，不再是理由。）`,
+`<b>四个开关都没有超过两个标准误的夏普提升。</b>趋势门控 ${sg(e.T.sharpe.mean)}（t ${nf(e.T.t,1)}），压力门控 ${sg(e.S.sharpe.mean)}（t ${nf(e.S.t,1)}），回撤档位 ${sg(e.D.sharpe.mean)}，目标波动率 ${sg(e.V.sharpe.mean)}（t ${nf(e.V.t,1)}）。趋势门控是唯一把亏损形状明显改好的：SPY 大跌段里，朴素组合平均 ${pc(T.none.spy_dd_mean)}，加趋势后 ${pc(T.T.spy_dd_mean)}。不过后者的波动只有前者的四成：都放到 10% 波动是 -13.1% 对 -2.6%，股票敞口也调成一样就只剩 -0.4% 对 -0.2%，好处主要是下跌时少拿股票。`,
 `<b>压力门控靠 2020 年 3 月一次赚回来。</b>在趋势组合上，那一次多赚 ${pp(g.feb_mar_2020)}，其余 ${g.others_n} 次合计 ${pp(g.all_others)}，只有 ${g.others_positive} 次为正。换仓日成本按 3 倍算，其余合计 ${pp(h.all_others)}。它把最大回撤从 ${pc(T.T.max_dd)} 减到 ${pc(t.max_dd)}，但这条规则就是看着 2020 年 3 月写的。`,
 `<b>这页不能当作选择依据。</b>全部历史（含 2020 年 3 月）都已经看过，只有 2025-09-30 以后的数据和模拟盘结果能确认。看了 16 个组合，底仓的正式试验次数从 13 升到 ${A.n_trials_after}（取保守数；不同的曲线只有 ${A.distinct_curves} 条，其中 1 条已计过）。`
 ].map(x=>`<li>${x}</li>`).join('');

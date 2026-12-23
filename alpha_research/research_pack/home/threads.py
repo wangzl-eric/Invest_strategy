@@ -24,7 +24,7 @@ _LINKS_ONLY = re.compile(r"^\*(?:inspired by|related):\*")
 class Entry:
     at: str  # "2026-12-19 14:05" or "2026-12-19" when only the day is known
     kind: str  # record | summary
-    what: str  # ledger | precheck | pr | eda | decision | tracker | note
+    what: str  # ledger | precheck | pr | eda | pick | decision | tracker | note
     title: str
     lines: List[str] = field(default_factory=list)
     link: str = ""  # URL or repo path
@@ -111,6 +111,7 @@ def families(
 ) -> Dict[str, List[str]]:
     """card -> the cards it grew from or that grew from it, directly or through a chain: the ``inspired by``
     links, and the parent links of the model registry between cards."""
+    models = [m for m in models if isinstance(m, dict)]
     card_of = {str(m.get("id")): m.get("card") for m in models}
     parent = {c: c for c in cards}
 
@@ -173,9 +174,39 @@ def build(
     prechecks: Dict[str, dict],
     tracker: Sequence[Tuple[str, str, str, str]],
     notes: Sequence,
+    text: str = "",
 ) -> List[Entry]:
-    """The thread of one card, newest first."""
+    """The thread of one card, newest first. ``text`` is the card itself: the owner's pool pick and the lead's dated
+    decisions written on it are entries of their own."""
     out: List[Entry] = []
+    picked = [(d, s) for d, s in pipeline.picks_on(text) if row.outcome == "pass"]
+    stands = max((d for d, _ in picked), default="")
+
+    def lead_says(day: str, word: str, said: str, link: str = "") -> Entry:
+        zh = pipeline.DECISION_ZH.get(word, word)
+        if word == "close" and day <= stands:
+            zh += "（后来被你的决定取代）"
+        return Entry(
+            day,
+            "summary",
+            "decision",
+            f"主管的决定：{zh}",
+            [pipeline.plain(said, 900)],
+            link,
+            "研究主管",
+        )
+
+    for day, said in picked:
+        out.append(
+            Entry(
+                day,
+                "summary",
+                "pick",
+                "你的决定：通过，可以放进策略池",
+                [pipeline.plain(said, 900)],
+                pipeline.IDEAS,
+            )
+        )
     mine = [e.folder for e in row.edas] + [s.folder for s in row.specs]
     for c in history:
         did = _pr_lines(row, c, changes.get(c.sha))
@@ -244,6 +275,7 @@ def build(
                     f"{s.folder}/precheck.json",
                 )
             )
+    told: Set[Tuple[str, str]] = set()
     for e in row.edas:
         if e.run:
             zh = pipeline.DECISION_ZH.get(e.recommendation, e.recommendation)
@@ -260,18 +292,14 @@ def build(
             )
         day = re.search(r"20\d\d-\d\d-\d\d", e.decision_text)
         if e.decision and day:
-            zh = pipeline.DECISION_ZH.get(e.decision, e.decision)
+            told.add((day[0], e.decision))
             out.append(
-                Entry(
-                    day[0],
-                    "summary",
-                    "decision",
-                    f"主管的决定：{zh}",
-                    [pipeline.plain(e.decision_text, 900)],
-                    f"{e.folder}/eda.md",
-                    "研究主管",
-                )
+                lead_says(day[0], e.decision, e.decision_text, f"{e.folder}/eda.md")
             )
+    for on, word, said in pipeline.lead_notes(text):
+        if (on, word) not in told:
+            told.add((on, word))
+            out.append(lead_says(on, word, said, pipeline.IDEAS))
     for day, head, body, path in tracker:
         if names(row.id, head):
             out.append(
@@ -306,8 +334,11 @@ def build(
 
 
 def order(e: Entry) -> str:
-    """A day without a time sorts after that day's timed entries: it was written once they were known."""
-    return e.at if len(e.at) > 10 else e.at + " 99"
+    """A day without a time sorts after that day's timed entries: it was written once they were known. The owner's own
+    decision comes after all of them."""
+    if len(e.at) > 10:
+        return e.at
+    return e.at + (" 99+" if e.what == "pick" else " 99")
 
 
 def decisions(

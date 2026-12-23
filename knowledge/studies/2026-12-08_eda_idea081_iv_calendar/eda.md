@@ -11,6 +11,9 @@ and IDEA-079's close. Plan: `eda_plan.md`, committed and pushed before any data 
 *Descriptive rows read to 2025-09-30. The calendar's P&L was read only by the power check, with its
 fitted intercept removed and never printed. No look was run.*
 
+> **Note, 2026-12-23 (G280).** The recorded trailing-volatility column this study reads is wrong on many dates (known data
+> issue IV-KI-1). The gap between front implied and trailing realised volatility is therefore smaller than stated below, which weakens the idea further. The calendar trade itself was never tested: its profit and loss was not read, and the one declared look is unspent. The detection chance quoted in section 8 is an abolished line (DX165): history.
+
 **The answer in one paragraph.** On paper the calendar is a good trade:
 - Index puts sit at the front of the curve: puts expiring within 35 days carry 2.2 times the open
   interest of the next month's, in every year from 2010 to 2025.

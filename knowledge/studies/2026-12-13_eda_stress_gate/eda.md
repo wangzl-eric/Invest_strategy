@@ -330,6 +330,7 @@ Recommendation: close
 Reason: The curve inverts early (first or tied with VIX 30 in 10 of 19 cases), but the pressure and return links fail: the four funds' volatility does not rise after an alarm, they earn 2.35 bp a day while the gate is out against 2.11 bp while it is in, and a round trip without March 2020 loses 0.44% net of three times the cost, which is the plan's condition for closing; a recorded test would also pass only 11% of the time at the prior.
 Concluded: 2026-12-13
 Lead decision: close (lead, 2026-12-13), no trial. Outside March 2020 the rule lost money, the net gain rests on that one episode, and goal G120's separate calculation at the base book's costs agrees.
+Remark, 2026-12-23 (G280): there is no net gain to rest on March 2020. With it the 34 alarms from 2008 to 2021 still lost 0.16% each on average, without it 0.32%. The close is unchanged.
 
 The lead's words, 2026-12-13: "IDEA-089 关闭，不花试验。理由按你的证据：2008–2021 另外 33 次报警平均每次亏 0.32%（标准误 0.16%），24 次亏钱；收益集中在 2020 年 3 月一次；G120 按底仓成本独立复算，41 次进出日期一致、逐次盈亏相关 0.99，结论相同。"
 

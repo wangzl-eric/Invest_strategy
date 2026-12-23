@@ -406,10 +406,12 @@ class FriendLinks(page.Links):
         href = self.report(row, kind)
         return f'<a href="{html.escape(href)}">{html.escape(title)}</a>' if href else ""
 
-    def no_page(self, row: pipeline.Row, got: Any, kind: str) -> str:
+    def no_page(self, row: pipeline.Row, got: Any, kind: str, v: Any = None) -> str:
         """Nothing for a card with a page that was left out: "no backtest yet" would be untrue of it."""
         return (
-            "" if (row.id, kind) in self.withheld else super().no_page(row, got, kind)
+            ""
+            if (row.id, kind) in self.withheld
+            else super().no_page(row, got, kind, v)
         )
 
 

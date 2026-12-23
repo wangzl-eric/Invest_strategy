@@ -186,6 +186,13 @@ Lead decision: close (lead, 2026-12-21). Checked from the committed book series 
 Plan §6 close triggers met: P7-1's t < 1.0; P7-3's mean ≤ 0 net of 1x costs; §4 "not worth a sleeve". `neutrality`
 was not refuted (undecided), and no episode crossed the 10% line.
 
+*Correction, 2026-12-23: the cost model charges a full tick per contract and calls it half a tick (`HALF_TICK` in
+`flydata.py` equals `tick_size` in `contracts.yaml`; for ZT it is right only before its tick was halved in 2019). Every cost
+and net figure on this page is therefore too large: with real half ticks the costs are roughly a third lower (the
+exact share depends on ZT's older, larger tick), about as large as the book's own volatility, and the book still loses. The close stands on the
+gross result, about zero before any cost. The stress-only version was set aside partly on this cost, so that sentence has to be
+read again.*
+
 ## 9. Failure review
 
 ### Where it failed

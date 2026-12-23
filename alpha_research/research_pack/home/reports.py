@@ -34,14 +34,11 @@ working tree) give the same answer.
 
 from __future__ import annotations
 
-import functools
 import re
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
-
-import yaml
 
 from alpha_research.research_pack.home import pipeline
 
@@ -191,6 +188,16 @@ class Reports:
         return self.exploration if kind == EXPLORATION else self.backtest
 
 
+def misnamed(got: Reports) -> List[Page]:
+    """Committed pages of the card's own folders whose name says neither the card nor a kind, so no button leads to them:
+    the rule is ``日期_卡号_短名_种类.html``."""
+    return [
+        p
+        for p in got.related
+        if p.tier == 0 and not NAME.match(p.name) and not _ENDS.search(p.name)
+    ]
+
+
 def names_in(folder: Path) -> List[str]:
     """The report pages in the owner's reports folder, newest first; its own copy of the home page is left out."""
     if not folder.is_dir():
@@ -240,13 +247,9 @@ def card_reports(
     return Reports(got[EXPLORATION], got[BACKTEST], rest)
 
 
-@functools.lru_cache(maxsize=4096)
 def _yaml(text: str) -> dict:
-    try:
-        d = yaml.safe_load(text)
-    except yaml.YAMLError:
-        return {}
-    return d if isinstance(d, dict) else {}
+    """What the file holds, ``{}`` when it cannot be read (the page's list of sources names it)."""
+    return pipeline.read_yaml(text)[0]
 
 
 def _day(path: str) -> str:
@@ -277,14 +280,16 @@ def own_folders(
         meta, folder = _yaml(files[path]), path.rsplit("/", 1)[0]
         if str(meta.get("card") or "") == card:
             mine.append(folder)
-        elif card in [str(i) for k in ("ideas", "reviews") for i in meta.get(k) or []]:
+        elif card in [
+            i for k in ("ideas", "reviews") for i in pipeline.ids_in(meta.get(k))
+        ]:
             listed.append(folder)
     specs = []
     for path in sorted(files):
         manifest = path.endswith("/manifest.yaml") and "/pool/" in path
         if (
             manifest or path.endswith(("/signal.yaml", "/condition.yaml"))
-        ) and card in [str(i) for i in _yaml(files[path]).get("idea_ids") or []]:
+        ) and card in pipeline.ids_in(_yaml(files[path]).get("idea_ids")):
             specs.append(path.rsplit("/", 1)[0])
     return mine, specs, listed
 

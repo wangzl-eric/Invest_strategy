@@ -25,14 +25,14 @@ findings:
     when: after_stress
     evidence: one_or_two_cases
     use: risk_warning
-  - zh: "股债相关随通胀变号：CPI 低于 2% 的月份 SPY 与 TLT 相关 −0.26，高于 3% 的月份 +0.18，去掉 2020 年春天和 2007 到 2010 年符号不变。"
+  - zh: "2021 到 2023 年的高通胀里，股票和长债同涨同跌（SPY 与 TLT 相关 +0.65，33 个月）；此外 CPI 高于 3% 的月份仍是反着动（−0.29，52 个月），低于 2% 的月份是 −0.26。通胀高本身不够，只有这一段例子。"
     where: "§5 表 5.2、图 5.2"
     product: [rates, equity, multi_asset]
     driver: [inflation]
-    who_pays: "通胀高时同时持有股票和长债的人（债券不再保护股票）"
+    who_pays: "2021 到 2023 年同时持有股票和长债的人（债券不再保护股票）"
     when: during_stress
-    evidence: also_2022_2025
-    use: condition
+    evidence: one_or_two_cases
+    use: risk_warning
   - zh: "杠杆基金的国债期货净空头和资产管理人的净多几乎是镜像（相关 −0.98），2025-09 面值分别约 1.1 和 1.2 万亿美元，是基差交易的规模；2020 年 3 月杠杆基金净空头缩小 91 十亿美元。"
     where: "§6 图 6.2、表 6.2"
     product: [rates]

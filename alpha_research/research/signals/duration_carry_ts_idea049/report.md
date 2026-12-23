@@ -100,6 +100,14 @@ Traded at the next open, 5 bp per unit of turnover.
 
 ![cumulative](report_assets/cumulative.png)
 
+每条线都调到一年 10% 波动，好坏才比得了。倍数：signal ×1.75；equal_weight ×1.17；long_flat ×1.15。
+
+<details><summary>原样：每条线冒的险不一样大，线高不等于更好</summary>
+
+![cumulative, as run](report_assets/cumulative_raw.png)
+
+</details>
+
 ## Native replay (diagnostic, not part of the verdict)
 
 The PASS replayed on the native event-driven engine at $50,000: whole shares, IBKR per-order fees and minimums, next-open fills, a cash leg, the no-trade band. The account trades ETFs long-only, so the long-only book is the one it could hold; short legs would go through futures.

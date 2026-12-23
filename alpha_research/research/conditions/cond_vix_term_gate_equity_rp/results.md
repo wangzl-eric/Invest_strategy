@@ -22,7 +22,10 @@ on gated days. IBKR Tiered + 5 bps; vol-matched comparison; family `equity_risk_
 
 - **The pre-registered test fails**: 21 crisis months in 14 episodes is a small sample, and a gate
   that is off ~2% of days moves few of them.
-- **Directionally, the term structure beats trailing realised vol on every number** (drawdown −18.5%
+- **Correction, 2026-12-23 (G280).** The next point is withdrawn. The gate's average gain over the 21 crisis months comes from two of
+  them, October 2008 (+5.3%) and March 2020 (+9.9%). In the other 19 it lost every time, 0.48% a month on average. The gate
+  was also read only at month-end, so this test says nothing for or against a daily gate.
+- **(Withdrawn) Directionally, the term structure beats trailing realised vol on every number** (drawdown −18.5%
   vs −27.6%, Sharpe 0.28 vs 0.24, crisis months −3.56% vs −4.10%) — the opposite of VERDICT-002's
   finding. But the Sharpe and drawdown gaps were not the primary metric and are not tested, and the
   1.10 threshold was taken from the VIX study, whose sample overlaps this window (in-sample bias in

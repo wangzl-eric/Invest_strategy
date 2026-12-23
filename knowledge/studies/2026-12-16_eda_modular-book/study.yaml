@@ -19,6 +19,7 @@ ideas: [IDEA-096]
 verdict: >-
   R0 passes for both books: built from the five premia families with each book's own sizes, trend score, limits and
   tiers, no weight fitted, daily R² 0.992 (recorded) and 0.983 (candidate) against a pre-committed 0.95. The chain holds
-  on train except F2 (rising rates), which 2006-2021 does not show.
+  on train except F2 (rising rates), which 2006-2021 does not show, and F4 (fast crash): on the day of a VIX jump the
+  trend module did help (corrected 2026-12-23; the first reading took the VIX a day late).
 next_step: >-
   Spec (lead decides): the ladder R1-R5 of the plan as counted trials, R1 first, walk-forward 2010-2021 inside train.
