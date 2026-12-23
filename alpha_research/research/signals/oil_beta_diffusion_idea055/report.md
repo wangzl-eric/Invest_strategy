@@ -44,7 +44,7 @@ Checked against the data: [failtest.md](failtest.md).
 |---|---|---|---|
 | BH-adjusted p (family `macro_regime`) | 1.000 | ≤ 0.067 | no |
 | beats every baseline | failed: inverse_vol, momentum_12_1 | equal_weight, inverse_vol, momentum_12_1 | no |
-| IC half-life | 0.0 days | ≥ 21 days | no |
+| IC half-life | not defined (IC not positive) | ≥ 21 days | no |
 
 ## Primary result
 

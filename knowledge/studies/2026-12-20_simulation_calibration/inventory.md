@@ -61,7 +61,7 @@ real return was read, two (IDEA-075, IDEA-058) after positive real looks.
 | card | what stopped it | the number | real evidence when it stopped |
 |---|---|---|---|
 | **IDEA-075** macro announcement days | lead decision "spec" 2026-12-07, then **closed 2026-12-08 on a simulated pass chance**; screen never run | 0.00 (set 3 costs; 0.00 at 5 bp under set 2) | **three positive looks on training years: t 2.36, 2.86 (FOMC), 1.87.** Against it: a median cost of 4.83 bp a side on daily switching, and a one-day premium fails the half-life gate by construction |
-| **IDEA-058** paid for negative skew | held for breadth, 2026-12-12 | 0.059, planted table | **positive: IC +0.037, t 2.97** |
+| **IDEA-058** paid for negative skew | held for breadth, 2026-12-12 | 0.059, planted table | **positive: IC +0.037, t 2.97** (corrected to 1.91 on 2026-12-22, not significant) |
 | IDEA-071 daily trend timing | closed 2026-12-03 | 0 of 20 made-up worlds | no return read. Its input links held |
 | IDEA-069 calendar seasons | closed at triage, EDA not run | 0.151 raw, about 0.04 under the family's count; planted table | none. A close relative had failed a real screen (IDEA-056) |
 | IDEA-070 pause after a losing month | closed at triage, EDA not run | 0.074, planted table | none, apart from one disclosed autocorrelation (0.14) |

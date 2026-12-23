@@ -64,22 +64,22 @@ def test_a_short_or_empty_book_has_no_sentence():
 @pytest.mark.parametrize(
     "given, strong, weak",
     [
-        (dict(worst=0.02, up=14), "大盘大跌时反而赚", ""),
+        (dict(worst=0.02, up=14), "标普大跌时反而赚", ""),
         (
             dict(worst=0.02, up=8),
-            "大盘大跌时几乎不跟着跌",
+            "标普大跌时几乎不跟着跌",
             "",
         ),  # one good month does it: not "gains"
-        (dict(worst=-0.002), "大盘大跌时几乎不跟着跌", ""),
-        (dict(worst=-0.018), "大盘大跌时只跌一半左右", ""),
-        (dict(dd=-0.2), "回撤比大盘小", "大盘大跌时照样跌"),
-        (dict(worst=-0.002, dd=-0.2), "大盘大跌时几乎不跟着跌，回撤也小", ""),
-        (dict(sharpe=0.9), "同样波动下赚得比大盘多", "大盘大跌时照样跌"),
-        (dict(worst=None, up=0, n=0, corr=0.1), "和大盘不同步", ""),
-        (dict(sharpe=0.5, worst=-0.002), "大盘大跌时几乎不跟着跌", "没比大盘多赚"),
-        (dict(sharpe=0.2, worst=-0.002), "大盘大跌时几乎不跟着跌", "赚得比大盘少"),
-        (dict(sharpe=-0.2, worst=0.02, up=14), "大盘大跌时反而赚", "长期还不如放现金"),
-        (dict(sharpe=0.3, dd=-0.45), "", "赚得比大盘少，大盘大跌时照样跌"),
+        (dict(worst=-0.002), "标普大跌时几乎不跟着跌", ""),
+        (dict(worst=-0.018), "标普大跌时只跌一半左右", ""),
+        (dict(dd=-0.2), "回撤比标普小", "标普大跌时照样跌"),
+        (dict(worst=-0.002, dd=-0.2), "标普大跌时几乎不跟着跌，回撤也小", ""),
+        (dict(sharpe=0.9), "同样波动下赚得比标普多", "标普大跌时照样跌"),
+        (dict(worst=None, up=0, n=0, corr=0.1), "和标普不同步", ""),
+        (dict(sharpe=0.5, worst=-0.002), "标普大跌时几乎不跟着跌", "没比标普多赚"),
+        (dict(sharpe=0.2, worst=-0.002), "标普大跌时几乎不跟着跌", "赚得比标普少"),
+        (dict(sharpe=-0.2, worst=0.02, up=14), "标普大跌时反而赚", "长期还不如放现金"),
+        (dict(sharpe=0.3, dd=-0.45), "", "赚得比标普少，标普大跌时照样跌"),
     ],
 )
 def test_the_sentence_follows_the_numbers(given, strong, weak):
@@ -102,7 +102,7 @@ def test_a_long_short_strength_that_the_long_only_book_lacks_is_said():
 def test_the_line_to_beat_is_named_when_the_book_does_not_beat_it():
     f = facts(sharpe=0.6, worst=-0.018)
     assert strengths.judge(f, rival=0.58).weak == ["没比自己的对照赚得多"]
-    assert strengths.judge(f, rival=0.58, rival_zh="60/40").weak == ["没比60/40赚得多"]
+    assert strengths.judge(f, rival=0.58, rival_zh="60/40").weak == ["没比 60/40 赚得多"]
     assert strengths.judge(f, rival=0.3).weak == []
 
 
@@ -173,10 +173,10 @@ def test_every_card_with_a_curve_gets_its_sentence(lake):
         covers, [Row("IDEA-201", "pass")], RUNS, curves.Reader(lake / "data")
     )
     e = covers["IDEA-201"].edge
-    assert e.why == strengths.WHY_XS and "大盘大跌时几乎不跟着跌" in e.strong
+    assert e.why == strengths.WHY_XS and "标普大跌时几乎不跟着跌" in e.strong
     assert e.weak[-1] == "只做多的版本照样跟着跌"  # read from the long-only book of the same run
     tile = page._edge_line(covers["IDEA-201"])
-    assert "<b>为什么过</b>排在前面的" in tile and "<b>强在</b>大盘大跌时" in tile
+    assert "<b>为什么过</b>排在前面的" in tile and "<b>强在</b>标普大跌时" in tile
     own_page = page._edge_block(covers["IDEA-201"])
     assert "同一次运行的只做多版本" in own_page and "标普 500 最差的 24 个月" in own_page
 

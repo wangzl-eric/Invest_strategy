@@ -14,6 +14,8 @@
 
 *2026-12-22 补充（owner 决定，DX178，随 G246 的 PR 生效）：每张卡有两份分开的页面，取代 DX173 的“只有一份报告”。`eda.md` 对应的页面是**探索分析报告**（文件类型 数据探索），比卡片更宽，讲清产品和数据；有记录的试验另有**回测报告**（回测 或 筛选），只做卡片写的那个策略。页面名是 `日期_IDEA-编号_短名_类型.html`；从 `eda.md` 转出的页面叫 `…_数据探索.html`（上一条里的 `eda.html`、`report/index.html` 是旧名）。说明见 `docs/guides/research_home_page.md`「Two pages per card」。*
 
+*2026-12-23 补充（G284）：owner 读中文。正文是英文的 `eda.md` 结题时，同一个文件夹里要有一份中文开头 `eda_zh.md`（800–2,000 字：结论、想法、用了什么数据、数据里看到了什么、每一环查得怎么样、当时的建议）。页面先放它，英文原文逐字收在下面的折叠里。它的第一行记着 `eda.md` 的校验值，`eda.md` 一改就要重读一遍；数字只能从 `eda.md` 或 `eda_results.json` 抄；用到交易所数据的只写话，不写测出来的数字。文件夹日期在 2026-12-24 或以后的，没有它，`check-card-reports` 会拦住提交。格式见 `knowledge/studies/TEMPLATE.md`，说明见 `docs/guides/research_home_page.md`「The Chinese front of a page」。*
+
 ## 0. 为什么要加这一步
 
 研究分成两半：**探索**（搞懂数据、形成假设、找到失效条件）和**检验**（快筛 → 正式评审，只测一次、事先声明、计入试验次数）。
@@ -193,6 +195,7 @@ eda_results.json  # `python -m knowledge.shared.eda run` 写出的推论表结�
 p7_looks.json     # 只有用了 P7 时才有：每次预测性查看一行，和账本一一对应
 findings.yaml     # 2026-12-22 起（G247，owner DX179）：结题的探索留下 2–5 条发现，每条一句带数字的中文加产品、驱动、什么时候、证据、用处；2026-12-23 起的结题探索没有它，`study_registry check` 会拒绝（格式见 `knowledge/shared/findings.py`、`knowledge/studies/TEMPLATE.md`）
 eda.md            # 一页摘要（格式如下）。2026-12-11 起（G7）`eda new` 就生成带表格标记的模板，`eda run` 与 `eda summary` 先后顺序都会填上表
+eda_zh.md         # 2026-12-23 起（G284）：英文 `eda.md` 的中文开头，页面先放它；结题时手写（格式见 `knowledge/studies/TEMPLATE.md`）
 ```
 
 `eda.md` 的格式（遵循 DX35：先讲经济逻辑，再讲数字）：

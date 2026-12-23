@@ -34,6 +34,9 @@ needs cover for slow bears and for months when bonds fall with stocks.
 
 ## 2. Implications: results
 
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `put_pricing` was refuted because too many settles were off: this problem is in the data. `power_measured` was refuted because the power was under 0.20 (history: that line was abolished on 2026-12-21, DX165).*
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_crash_mix (trace).
 > **Failure conditions not found in the data:** fail_middle_speed (equity_drawdown), fail_low_vol_bleed (low_vol), put_pricing (put_pricing), power_measured (power_measured).
@@ -156,4 +159,4 @@ None was planned (plan §4). The trend leg's return grouped by its state is alre
 Recommendation: close
 Reason: The who and pressure links hold strongly: the monthly 95% put returned 0.34 of its premium and lost in 97% of normal rolls. But the book's own tail refutes the trace that a blend needs: only 14% of the 60/40's worst months fall in fast crashes (18% with the fall of 2010, corrected 2026-12-23), 43% in slow bears and 36% outside any listed SPY fall (first called bond-led here, superseded: only 4 of 27 months are bond-led, the rest are mostly equity losses). On the owner's yardstick the put leg alone was worse than de-levering (crisis months −0.24% a month, t −2.32; drawdown −20.8% vs −18.2%), and the power at the measured sample is 0.194, under 0.20. A hedge for this book's crash months is a different card (slow bears and bond-led months), not a narrower one.
 Concluded: 2026-12-11
-Lead decision: close (lead, 2026-12-11). Only 14% of the book's worst months fall in fast crashes and 43% in slow bears, so a put leg answers the wrong crash, and on the owner's yardstick it lost to plain de-levering at the same volatility (crisis months −0.24% a month, t −2.32; max drawdown −20.8% against −18.2%). The follow-up is a new card, not a narrower one: a trend gate on both legs of the 60/40 (IDEA-086, goal G94). Correction (lead, 2026-12-11, from G95): the first version of this line called the other 36% bond-led; they are months outside any SPY drawdown of 10% or more, mostly still equity losses, and only 4 of 27 crisis months are bond-led. The decision stands.
+Lead decision: close (lead, 2026-12-11). Only 14% (corrected to 18% on 2026-12-23) of the book's worst months fall in fast crashes and 43% in slow bears, so a put leg answers the wrong crash, and on the owner's yardstick it lost to plain de-levering at the same volatility (crisis months −0.24% a month, t −2.32; max drawdown −20.8% against −18.2%). The follow-up is a new card, not a narrower one: a trend gate on both legs of the 60/40 (IDEA-086, goal G94). Correction (lead, 2026-12-11, from G95): the first version of this line called the other 36% bond-led; they are months outside any SPY drawdown of 10% or more, mostly still equity losses, and only 4 of 27 crisis months are bond-led. The decision stands.

@@ -98,6 +98,8 @@ def test_the_repo_registry_and_cards_pass():
         ([model("M-1")], "id must look like"),
         ([model("M-001", first_seen="soon")], "not a date"),
         ([model("M-001", uncertain="")], "needs its reason"),
+        ([model("M-001", short="base book")], "is Chinese, at most"),
+        ([model("M-001", short="很" * 13)], "is Chinese, at most"),
         ([model("M-001", curve="x/daily.csv#a")], "needs the entry's run"),
         ([model("M-001", run="late:G1", curve="no/such.csv#a")], "must be <path"),
         ([model("M-001", run="late:G1", curve="data.txt#a")], "must be <path"),

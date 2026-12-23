@@ -14,7 +14,7 @@ import re
 from typing import Sequence, Tuple
 
 from alpha_research.research_pack.home import reports
-from knowledge.shared import page_look
+from knowledge.shared import notation, page_look
 
 _NAMED = re.compile(
     r"^(?P<day>\d{4}-\d\d-\d\d)_(?P<card>IDEA-\d{3,})_(?P<short>.+?)_(?:"
@@ -48,12 +48,24 @@ html.rp body h3{font-size:17px;line-height:1.5;font-weight:700}
 html.rp body a:not([class]){color:%LINK%}
 html.rp body :focus-visible{outline:3px solid %LINK%;outline-offset:2px}
 html.rp .rp-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+html.rp body .rp-hint{margin:6px 0 2px;font-size:13px;line-height:1.5;color:#5f5f5f;text-align:left}
+html.rp body table.rp-stick tr>:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 #d9d9d9}
+html.rp body table.rp-stick tr>.rp-white{background-color:#fff}
+html.rp body td.rp-num{white-space:nowrap}
+html.rp body :is(td,th).rp-words{text-align:left}
 @media (max-width:760px){
  /* room for the coloured edge; the page's own margin and padding stay, so its charts keep their width */
  html.rp body{border-left:6px solid transparent;overflow-wrap:break-word}
  html.rp body h1{font-size:23px}
  html.rp body h2{font-size:19px}
  html.rp body table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ /* a short column was one character wide */
+ html.rp body :is(td,th){min-width:3.2em}
+ html.rp body td.rp-long{min-width:7em;white-space:normal}
+ html.rp body tr>:first-child:not(.rp-num){white-space:normal!important;max-width:10em}
+ html.rp body table.rp-stick tr>:first-child{min-width:5.5em}
+ html.rp body table.rp-stick tr>.rp-long:first-child{min-width:8.5em}
+ html.rp body .bc-table th{white-space:normal;vertical-align:bottom}
  html.rp body :is(img,video){max-width:100%;height:auto}
  html.rp body pre{white-space:pre-wrap;overflow-wrap:anywhere}
  html.rp body :is(p,li,h1,h2,h3,code,a){overflow-wrap:anywhere}
@@ -64,7 +76,11 @@ html.rp .rp-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:tou
 }
 """
 # It takes the band out of the page's own column, and gives a table, picture or formula wider than the window a scroll of
-# its own: when the page is there, when its formulas are set and when the window changes.
+# its own: when the page is there, when its formulas are set, when a fold opens and when the window changes. A table that
+# scrolls says so in one line over it and keeps its first column in sight (G284: cut tables looked complete). A number
+# never breaks over two lines, a column of words stands left, and a chart's box is as tall as its chart. On a phone the
+# names of the curves go below the names of the holdings where the two legends lay over each other (nine older pages);
+# the page's own buttons draw the chart again, so this is done after every drawing, twice at most.
 _SCRIPT = """(function(){
 var b=document.querySelector('rp-band'),t;
 if(b&&b.parentNode===document.body)document.documentElement.insertBefore(b,document.body);
@@ -76,10 +92,51 @@ function fit(){var W=document.documentElement.clientWidth+1;
   var o=getComputedStyle(p).overflowX;
   if(o==='auto'||o==='scroll'||e.getBoundingClientRect().right<=W)return;
   if(e.localName==='mjx-container'){e.classList.add('rp-wide');return}
-  var d=document.createElement('div');d.className='rp-scroll';p.insertBefore(d,e);d.appendChild(e)})}
-addEventListener('load',function(){fit();var m=window.MathJax;
- if(m&&m.startup&&m.startup.promise)m.startup.promise.then(fit)});
-addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,200)})})()"""
+  var d=document.createElement('div');d.className='rp-scroll';p.insertBefore(d,e);d.appendChild(e)});
+ hint()}
+var NUM=/^[\\s\\d.,:%+\\-\\u2212\\u2013\\u00b1\\u00d7~\\/()]*\\d[\\s\\d.,:%+\\-\\u2212\\u2013\\u00b1\\u00d7~\\/()]*$/;
+function own(e){return !e.closest('.js-plotly-plot,.plotly-graph-div,rp-band,mjx-container')}
+function cells(){document.querySelectorAll('body table').forEach(function(e){
+ if(!own(e))return;var col=[];
+ for(var r=0;r<e.rows.length;r++)for(var c=0,k=e.rows[r].cells;c<k.length;c++){
+  var x=k[c],o=col[c]=col[c]||{all:[],n:0,w:0,l:0},s=x.textContent.trim();o.all.push(x);
+  if(x.localName!=='td'||!s)continue;
+  if(s.length<16&&NUM.test(s))x.classList.add('rp-num');
+  if((s.match(/[\\u4e00-\\u9fffA-Za-z]/g)||[]).length>=Math.max(6,2*(s.match(/\\d/g)||[]).length)){o.l++;o.w++}
+  else if(/^[+\\-\\u2212\\u00b1\\u00d7]|^\\d[\\d.,]*[.,%]|^[\\d\\s]*$/.test(s))o.n++;
+  else if(/[\\u4e00-\\u9fffA-Za-z]{2}/.test(s))o.w++}
+ if(!e.querySelector('[colspan],[rowspan]'))col.forEach(function(o){
+  if(o.w&&!o.n)o.all.forEach(function(x){x.classList.add('rp-words');if(o.l)x.classList.add('rp-long')})})})}
+function hint(){document.querySelectorAll('body table').forEach(function(e){
+ if(!own(e))return;var s=e,h=null;
+ while(s&&s!==document.body){var o=getComputedStyle(s).overflowX;if(o==='auto'||o==='scroll')break;s=s.parentElement}
+ if(!s||s===document.body||!s.clientWidth)return;
+ h=s.previousElementSibling;h=h&&h.classList.contains('rp-hint')?h:null;
+ var wide=s.scrollWidth>s.clientWidth+2;
+ if(!wide){if(h)h.hidden=true;e.classList.remove('rp-stick');return}
+ if(h)h.hidden=false;else{h=document.createElement('div');h.className='rp-hint';h.setAttribute('aria-hidden','true');
+  h.textContent='← 左右滑动看全表 →';s.parentNode.insertBefore(h,s)}
+ var f=e.rows[e.rows.length-1];f=f&&f.cells[0];
+ if(!f||e.querySelector('[rowspan],[colspan]')||f.offsetWidth>s.clientWidth*.45||e.classList.contains('rp-stick'))return;
+ for(var r=0;r<e.rows.length;r++){var x=e.rows[r].cells[0];
+  if(x&&/, 0\\)$|^transparent$/.test(getComputedStyle(x).backgroundColor))x.classList.add('rp-white')}
+ e.classList.add('rp-stick')})}
+function charts(){document.querySelectorAll('.js-plotly-plot').forEach(function(e){
+ var g=e.querySelector('.main-svg'),h=g?g.getBoundingClientRect().height:0,p=e.parentElement;
+ if(!h||(h<=e.clientHeight+2&&p.scrollHeight<=p.clientHeight+2))return;
+ e.style.minHeight=h+'px';if(/px$/.test(p.style.height))p.style.height='auto'})}
+function names(e){var P=window.Plotly,F=e._fullLayout,a=e.querySelector('.infolayer .legend .bg'),b=e.querySelector('.infolayer .legend2 .bg');
+ if(!P||!P.relayout||!e.on||!F||!F._size||!a||!b||innerWidth>760)return;
+ if(!e.rpNames){e.rpNames=1;e.on('plotly_afterplot',function(){setTimeout(function(){names(e)},0)})}
+ a=a.getBoundingClientRect();b=b.getBoundingClientRect();var o=b.bottom-a.top;
+ if(!a.height||!b.height||a.top<b.top||o<=2){e.rpTries=0;return}
+ e.rpTries=(e.rpTries||0)+1;if(e.rpTries>2)return;
+ o=Math.ceil(o*1.2)+8;P.relayout(e,{height:F.height+o,'legend.y':F.legend.y-o/F._size.h}).then(charts)}
+function legends(){document.querySelectorAll('.js-plotly-plot').forEach(names)}
+addEventListener('load',function(){cells();fit();charts();legends();setTimeout(function(){charts();legends()},1500);
+ var m=window.MathJax;if(m&&m.startup&&m.startup.promise)m.startup.promise.then(fit)});
+document.addEventListener('toggle',function(){fit();charts();legends()},true);
+addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){fit();charts();legends()},200)})})()"""
 
 
 def no_upload(blob: bytes) -> bytes:
@@ -176,6 +233,7 @@ def dressed(
         head += '<meta name="viewport" content="width=device-width,initial-scale=1">'
     head += "" if old else tag
     style = _STYLE.replace("%FONT%", page_look.FONT)
+    style += notation.PHONE_CSS.replace(".notation ", "html.rp body .notation ")
     head += f"<style>{style.replace('%INK%', page_look.INK).replace('%LINK%', page_look.LINK)}</style>"
     line = f"{k.is_}；{k.isnt}。" if k.isnt else f"{k.is_}。"
     label = f"{card} {short}".strip()

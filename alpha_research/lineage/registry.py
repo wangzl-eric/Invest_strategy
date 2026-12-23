@@ -15,7 +15,15 @@ REGISTRY = ROOT / "alpha_research/research/lineage/models.yaml"
 IDEAS = ROOT / "knowledge/reports/IDEAS.md"
 
 KINDS = ("book", "candidate", "rung", "module", "signal", "overlay", "benchmark")
-STATUSES = ("recorded", "tested", "rejected", "benchmark", "superseded", "running")
+STATUSES = (
+    "recorded",
+    "tested",
+    "rejected",
+    "benchmark",
+    "superseded",
+    "running",
+    "not_run",
+)
 FIELDS = (
     "id",
     "name",
@@ -28,7 +36,16 @@ FIELDS = (
     "status",
     "first_seen",
 )
-OPTIONAL = ("strategy_id", "runner", "run", "curve", "on_branch", "uncertain")
+OPTIONAL = (
+    "strategy_id",
+    "runner",
+    "run",
+    "curve",
+    "on_branch",
+    "uncertain",
+    "short",  # what a legend writes after the id, at most SHORT characters (G284)
+)
+SHORT = 12
 ID_RE = re.compile(r"^M-\d{3}$")
 CARD_RE = re.compile(r"^IDEA-\d{3}$")
 # A name must say in Chinese what the model is: not a rank, a code or a ticker alone (same rule as book_chart).
@@ -179,6 +196,12 @@ def check(path: Path = REGISTRY, ideas: Path = IDEAS, root: Path = ROOT) -> List
         if r.get("curve") is not None:
             for why in curve_problems(str(r["curve"]), root, bool(r.get("run"))):
                 problems.append(f"{where}: curve {why}")
+        if "short" in r:
+            said = str(r["short"] or "")
+            if not CJK.search(said) or len(said) > SHORT:
+                problems.append(
+                    f"{where}: short {said!r} is Chinese, at most {SHORT} characters"
+                )
         if "uncertain" in r and not str(r["uncertain"]).strip():
             problems.append(f"{where}: uncertain needs its reason")
     ids = set(seen)

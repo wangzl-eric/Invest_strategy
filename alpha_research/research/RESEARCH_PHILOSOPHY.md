@@ -72,7 +72,8 @@ overfitting, not of skill.
    our size) and why CTA waits for a real futures cost/roll model.
 3. **Beat the dumbest credible alternative or don't ship.** Every review runs an
    equal-weight baseline automatically. Sector rotation's first honest run: Sharpe 0.84 vs
-   EW 0.83 — that gap, not the 0.84, is the finding.
+   EW 0.83, cash included (over cash 0.747 vs 0.707, run dbc75d7c; retired 2026-10-02) — that gap, not the 0.84, is the
+   finding.
 4. **Pre-commit, then measure.** Signal rules, parameter choices, and promotion/demotion
    thresholds are written down *before* the backtest (in the proposal and the manifest).
    Changing them afterward requires bumping `n_trials` — the deflation follows you.

@@ -3,6 +3,7 @@
 # close_memo.md (结题书) and share_report.md (研究过程分享报告), sit beside this file.
 # Check: python -m alpha_research.lead deliverable --theme futures-roots-xs --level final
 theme: futures-roots-xs
+zh: 期货品种比强弱
 researcher: futures-roots-xs
 opened: 2026-12-01
 status: closed  # open | closed

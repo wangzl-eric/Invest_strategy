@@ -15,6 +15,7 @@ import plotly.graph_objects as go
 from plotly.offline import get_plotlyjs
 
 from knowledge.shared.book_chart import BookSpec, book_chart, etf_labels
+from knowledge.shared.table_fold import short
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
@@ -46,6 +47,20 @@ MODEL = {
     "DD": "M-049",
 }
 
+#: the short Chinese name of each signal; the code stays in brackets in table 1 only
+NAME = {
+    "EQ": "股票",
+    "TERM": "国债",
+    "TIPS": "通胀保值国债",
+    "CREDIT": "信用",
+    "COMMOD": "商品",
+    "GOLD": "黄金",
+    "TREND": "趋势减仓",
+    "STRESS": "压力切换",
+    "VOLT": "波动调仓",
+    "DD": "回撤规则",
+}
+
 CN = {
     "EQ": "股票风险溢价（SPY、IWM、EFA、EEM、EWJ）",
     "TERM": "期限溢价（美国国债 SHY、IEF、TLT）",
@@ -57,12 +72,12 @@ CN = {
     "STRESS": "压力切换（VIX曲线深度倒挂：信用换国债）",
     "VOLT": "波动率择时（波动高时少持）",
     "DD": "回撤规则（-10%减半，-20%清仓）",
-    "recorded": "已记录底仓 rp_trend_book_v1（风险平价＋趋势，约2.5%波动）",
-    "candidate": "候选（G137：股票约10%，限额在趋势分数之后，加VIX线）",
+    "recorded": "现在的底仓（风险平价＋趋势，约2.5%波动）",
+    "candidate": "候选（股票约10%，限额在趋势分数之后，加VIX线）",
     "SPY": "SPY 买入持有",
     "60/40": "60/40（SPY 60% + IEF 40%）",
 }
-SHORT = {"recorded": "已记录底仓", "candidate": "候选"}
+SHORT = {"recorded": "现在的底仓", "candidate": "候选"}
 COLORS = {
     "EQ": "#1f77b4",
     "TERM": "#2ca02c",
@@ -148,7 +163,7 @@ def main() -> None:
     }
     book_spec = {
         "recorded": BookSpec(
-            "M-010 已记录底仓（风险平价＋趋势）",
+            "M-010 现在的底仓（风险平价＋趋势）",
             "rp_trend_book_v1：18 只 ETF 分五组，组内波动倒数、组间等风险，趋势减仓，回撤分级",
             "#000000",
             main=True,
@@ -156,8 +171,8 @@ def main() -> None:
             differs="主账",
         ),
         "candidate": BookSpec(
-            "M-030 股票加重的风险平价（G137 候选）",
-            "G137 候选：其余按配置器×3.66，股票 1/σ，趋势减仓、25% 单只和 1.5 倍总仓位上限在分数之后，VIX 深度倒挂线，回撤分级",
+            "M-030 股票加重的风险平价（候选）",
+            "候选：其余按配置器×3.66，股票 1/σ，趋势减仓、25% 单只和 1.5 倍总仓位上限在分数之后，VIX 深度倒挂线，回撤分级",
             "#d62728",
             main=True,
             holds="18 只 ETF",
@@ -166,7 +181,7 @@ def main() -> None:
     }
     rebuilds = {
         "plan": (
-            "M-052 计划的重建（未通过）",
+            "M-052 按计划拼的（没过线）",
             "十个信号乘账本规则算出的常数再相加（含波动率择时，压力切换作用在全部信用上）",
             "#1f77b4",
             "dot",
@@ -271,7 +286,7 @@ def main() -> None:
         "DD": f"止损只在亏损会延续时才赚钱。在10%波动的溢价组合上它每年 {pct(st['DD']['excess'])}，左尾更短但付了反弹的钱（2020-03 {pct(st['DD']['2020-03'])}）。",
     }
     kind = {**{k: "收益来源（相加）" for k in PREMIA}, **{k: "风险覆盖（相乘）" for k in OVER}}
-    t1 = [[f"<b>{k}</b>", CN[k], kind[k], thesis[k]] for k in ORDER]
+    t1 = [[f"<b>{NAME[k]}</b>（{k}）", CN[k], kind[k], thesis[k]] for k in ORDER]
     t2 = []
     for k in [*ORDER, "recorded", "candidate"]:
         x = st[k] if k in st else dec["books"][k]
@@ -307,7 +322,7 @@ def main() -> None:
     }
     t3 = [
         [
-            f"{p['first']} 与 {p['second']}",
+            f"{NAME[p['first']]} 与 {NAME[p['second']]}",
             num(p["corr"]),
             num(p["orthogonal"]["sharpe"]),
             pct(p["orthogonal"]["excess"]),
@@ -329,7 +344,7 @@ def main() -> None:
             pct(pca["share"][i]),
             pct(pca["cumulative"][i]),
             "、".join(
-                f"{k} {lo.loc[k, f'PC{i + 1}']:+.2f}"
+                f"{NAME[k]} {lo.loc[k, f'PC{i + 1}']:+.2f}"
                 for k in lo[f"PC{i + 1}"].abs().sort_values(ascending=False).index[:4]
             ),
             reading[i],
@@ -347,7 +362,7 @@ def main() -> None:
                 num(r["r2_monthly"]),
                 pct(r["tracking_error"]),
                 f"{pct(r['residual_mean'], 2)}（账本 {pct(r['book_mean'], 2)}）",
-                "<b>不通过</b>",
+                "<b>没过线</b>",
             ]
         )
         s = sr[b]
@@ -360,7 +375,7 @@ def main() -> None:
                 num(s["r2_monthly"]),
                 pct(s["tracking_error"]),
                 f"{pct(s['attribution']['residual']['mean'], 2)}（占账本 {pct(s['residual_mean_share'], 0)}）",
-                "达到同一条线（事后，不改结论）" if ok else "仍不达标：限额在残差里",
+                "达到同一条线（事后，不改结论）" if ok else "还是没过线：限额在残差里",
             ]
         )
     t6 = []
@@ -386,7 +401,7 @@ def main() -> None:
                 num(g["no_const"]["r2"]),
                 num(g["const"]["r2"]),
                 f"{pct(g['const']['coef']['const'] * TD, 2)}（t={num(g['const']['t']['const'], 1)}）",
-                "，".join(f"{k} {coef[k]:.2f}" for k in ORDER),
+                "，".join(f"{NAME[k]} {coef[k]:.2f}" for k in ORDER),
                 num(g["no_const"]["unexplained"]["sharpe"]),
                 pct(g["no_const"]["unexplained"]["max_dd"]),
             ]
@@ -413,16 +428,16 @@ def main() -> None:
     corrections = [
         [
             "账本层面的波动目标",
-            "已记录底仓：k=min(10%/预测波动, 1.5/总仓位)，1.5倍总仓位一直是约束，所以实际是“总仓位目标”，趋势减仓后只剩约2.5%波动。候选：<b>没有</b>随时间变的账本波动目标，只乘一个常数 K=3.66。",
+            "现在的底仓：k=min(10%/预测波动, 1.5/总仓位)，1.5倍总仓位一直是约束，所以实际是“总仓位目标”，趋势减仓后只剩约2.5%波动。候选：<b>没有</b>随时间变的账本波动目标，只乘一个常数 K=3.66。",
         ],
-        ["限额在趋势分数之后", "只对候选成立；已记录底仓是<b>先</b>限额（25%单只）再乘趋势分数。"],
+        ["限额在趋势分数之后", "只对候选成立；现在的底仓是<b>先</b>限额（25%单只）再乘趋势分数。"],
         [
             "VIX/VIX3M ≥1.10 时信用换IEF 20天",
-            "只在候选里，已记录底仓没有。准确规则：先有一个收盘 ≥1（警报之间隔21个交易日），10个交易日内第一次 ≥1.10 时触发，持续20天；买入的IEF与卖出的信用63日波动相同；2008-06-06 起。",
+            "只在候选里，现在的底仓没有。准确规则：先有一个收盘 ≥1（警报之间隔21个交易日），10个交易日内第一次 ≥1.10 时触发，持续20天；买入的IEF与卖出的信用63日波动相同；2008-06-06 起。",
         ],
         [
             "月末再平衡，25%交易带",
-            "训练期回测<b>没有</b>交易带：月末目标按固定权重持有到下个月末。25%交易带是筛选规则集3和原生回放的设置，G137里只出现在周度调仓的变体中。",
+            "训练期回测<b>没有</b>交易带：月末目标按固定权重持有到下个月末。25%交易带是筛选和逐笔回放时的设置，这里只出现在周度调仓的变体中。",
         ],
         [
             "扣除基准测算的分ETF成本",
@@ -436,8 +451,8 @@ def main() -> None:
         x = pd.DataFrame(m).loc[ORDER, ORDER]
         return go.Heatmap(
             z=x.values,
-            x=ORDER,
-            y=ORDER,
+            x=[NAME[k] for k in ORDER],
+            y=[NAME[k] for k in ORDER],
             zmin=-1,
             zmax=1,
             colorscale="RdBu",
@@ -504,7 +519,7 @@ def main() -> None:
         go.Heatmap(
             z=lo.iloc[:, :5].values,
             x=list(lo.columns[:5]),
-            y=list(lo.index),
+            y=[NAME[k] for k in lo.index],
             zmin=-0.8,
             zmax=0.8,
             colorscale="RdBu",
@@ -675,27 +690,30 @@ def main() -> None:
         "T1": table(
             t1, ["代码", "信号（是什么）", "类型", "两句话的直觉（训练期数字）"], "t1", "表 1　十个信号：是什么、赚的是什么"
         ),
-        "T2": table(
-            t2,
-            [
-                "信号或账本",
-                "每年超额",
-                "波动",
-                "夏普",
-                "最深回撤",
-                "Calmar",
-                "月度偏度",
-                "最差月",
-                "对SPY β",
-                "对60/40 β",
-                "2008",
-                "2008-09至11",
-                "2015-08",
-                "2018 Q4",
-                "2020-03",
-            ],
-            "t2",
-            "表 2　训练期统计（覆盖类信号按“作用单位”，见第 3 节）",
+        "T2": short(
+            table(
+                t2,
+                [
+                    "信号或账本",
+                    "每年超额",
+                    "波动",
+                    "夏普",
+                    "最深回撤",
+                    "卡玛",
+                    "月度偏度",
+                    "最差月",
+                    "对SPY β",
+                    "对60/40 β",
+                    "2008",
+                    "2008-09至11",
+                    "2015-08",
+                    "2018 Q4",
+                    "2020-03",
+                ],
+                "t2",
+                "表 2　训练期统计（四条规则算的是加上它多出来的部分）",
+            ),
+            [0, 1, 3, 4, 10, 14],
         ),
         "T3": table(
             t3,
@@ -715,7 +733,7 @@ def main() -> None:
                 "月 R²",
                 "跟踪误差/年",
                 "残差均值/年",
-                "结论（通过线：日R²≥0.90 且残差均值≤账本均值的25%）",
+                "结论（线：每天像的程度≥0.90 且残差均值≤账本均值的25%）",
             ],
             "t5",
             "表 5　重建检验",
@@ -747,11 +765,11 @@ def main() -> None:
             f2,
             "f2",
             "图 2　十个信号的相关系数（按钮切换：全期、压力日、平静日）",
-            "日收益相关。压力日按 regimes.py 的 high_vol（VIX 收盘高于 25，"
+            "日收益相关。压力日有两种：波动高（VIX 收盘高于 25，"
             + str(dec["regime_days"]["high_vol"])
-            + " 天）和 equity_drawdown（SPY 距一年高点跌超 10%，"
+            + " 天）和股市回撤（SPY 距一年高点跌超 10%，"
             + str(dec["regime_days"]["equity_drawdown"])
-            + " 天）划分。",
+            + " 天）。",
         ),
         "F3": fig_div(f3, "f3", "图 3　主成分：每个方向解释多少方差（两种写法）"),
         "F4": fig_div(f4, "f4", "图 4　前五个主成分的载荷（计划写法）"),
@@ -795,9 +813,9 @@ def worked_example(pos: pd.DataFrame, c: dict) -> str:
     )
     tot = (c["EQ"] * u * g.reindex(u.index).fillna(0)).sum()
     return (
-        f"<p>2008-06-30 收盘，股票溢价 EQ 的权重 u<sub>i</sub>（按 63 日波动倒数，合计 1）和趋势分数 g<sub>i</sub> 如下。常数 c={c['EQ']:.3f} 把 EQ 放到训练期 10% 波动。"
-        f"EQ 持有 c·u<sub>i</sub>；趋势之后持有 c·u<sub>i</sub>·g<sub>i</sub>，合计 {tot:.3f}；TREND 在股票上的仓位就是两者之差 −c·u<sub>i</sub>·(1−g<sub>i</sub>)：一个空头，"
-        f"7 月 1 日开盘成交，持有到 7 月末。</p><div class='tw'><table><thead><tr><th>ETF</th><th>u<sub>i</sub></th><th>g<sub>i</sub></th><th>EQ 仓位 c·u<sub>i</sub></th><th>趋势后 c·u<sub>i</sub>·g<sub>i</sub></th><th>TREND 仓位</th></tr></thead><tbody>{rows}</tbody></table></div>"
+        f"<p>2008-06-30 收盘，每只股票基金的权重 u<sub>i</sub>（按 63 日波动倒数，合计 1）和趋势分数 g<sub>i</sub> 如下。常数 c={c['EQ']:.3f} 把股票放到训练期 10% 波动。"
+        f"股票原来持有 c·u<sub>i</sub>；趋势之后持有 c·u<sub>i</sub>·g<sub>i</sub>，合计 {tot:.3f}；趋势减仓在股票上的仓位就是两者之差 −c·u<sub>i</sub>·(1−g<sub>i</sub>)：一个空头，"
+        f"7 月 1 日开盘成交，持有到 7 月末。</p><div class='tw'><table><thead><tr><th>ETF</th><th>u<sub>i</sub></th><th>g<sub>i</sub></th><th>原来的仓位 c·u<sub>i</sub></th><th>趋势后 c·u<sub>i</sub>·g<sub>i</sub></th><th>趋势减掉的</th></tr></thead><tbody>{rows}</tbody></table></div>"
     )
 
 

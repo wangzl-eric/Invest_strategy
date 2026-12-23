@@ -85,8 +85,10 @@ Incremental rank_ic after removing the baselines: 0.006 (t 0.35). Joint spanning
 |---|---|---|---|
 | first_half | -0.016 | -0.60 | 2481 |
 | second_half | 0.047 | 1.87 | 2481 |
-| high_vol | -0.012 | -0.45 | 2124 |
-| low_vol | 0.036 | 1.52 | 2838 |
+| own volatility above its past median (high_vol) | -0.012 | -0.45 | 2124 |
+| own volatility below its past median (low_vol) | 0.036 | 1.52 | 2838 |
+
+high_vol here is the ETFs' own 63-day volatility above its past median. The fail test uses the same name for another thing: VIX above 25. The two rows are not the same days.
 
 ## Books
 

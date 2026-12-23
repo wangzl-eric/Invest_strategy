@@ -14,7 +14,8 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from knowledge.shared.book_chart import plotly_script
+from knowledge.shared.book_chart import plotly_script  # noqa: E402
+from knowledge.shared.table_fold import short  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -27,7 +28,11 @@ COPY = Path.home() / "PA Investment" / "研究报告" / NAME
 J = json.loads((DATA / "results.json").read_text())
 FALLS = J["falls"]
 INK = "#1f2328"
-SIGN = S.SIGNS
+SIGN = {
+    **S.SIGNS,
+    "vix": "恐慌指数过顶",
+    "term": "一个月的恐慌指数跌回到三个月的下面",
+}
 MARK = {
     "vix": ("circle", "#2a78d6"),
     "term": ("diamond", "#4a3aa7"),
@@ -66,7 +71,12 @@ def need(cond: bool, words: str) -> None:
 
 def table(num, title, head, rows, how, means, klass="") -> str:
     h = "".join(f"<th>{x}</th>" for x in head)
-    b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    b = "".join(
+        "<tr>"
+        + "".join(c if c.startswith("<td") else f"<td>{c}</td>" for c in r)
+        + "</tr>"
+        for r in rows
+    )
     return (
         f"<p class='cap'>表 {num}　{title}</p><div class='wide'><table class='{klass}'><thead><tr>{h}</tr></thead>"
         f"<tbody>{b}</tbody></table></div><p class='how'><b>怎么看：</b>{how}</p>"
@@ -97,6 +107,11 @@ def chart(num, title, body, how, means) -> str:
     )
 
 
+def folded(html: str) -> str:
+    """A whole table with its notes, closed until it is asked for."""
+    return f"<details><summary>点开看全表</summary>{html}</details>"
+
+
 def label(i: int) -> str:
     f = FALLS[i]
     return f"{f['high'][:7]} 起（低点 {f['low'][:7]}）"
@@ -119,26 +134,7 @@ def head_box() -> str:
         "cut and rv never right after the low",
     )
     P = "summary/signs/"
-    Q = "summary/pairs/"
-    return (
-        "<div class='box'><b>结论（先看这里）</b><ol>"
-        "<li><b>没有一个标志能在当天把真底和假底分开。</b>“过了顶峰”这一类在大多数下跌里见底以前就响过："
-        f"VIX 过顶在 {N(P + 'vix/falls')} 次下跌里有 {N(P + 'vix/early_falls')} 次提前响，一共响错 {N(P + 'vix/early_firings')} 回；"
-        f"实际波动过顶 {N(P + 'rv/early_falls')} 次，成交额过顶 {N(P + 'volume/early_falls')} 次。"
-        f"在 {N('summary/counts/false_lows')} 个假底之后的十个交易日内，VIX 过顶新响了 {N(P + 'vix/false/fired')} 个；"
-        f"在 {N('summary/counts/falls')} 个真底之后只新响了 {N(P + 'vix/within10')} 个（另有 {N(P + 'vix/standing')} 个是早就响了、还挂着）。</li>"
-        "<li><b>真底和它前面那个假底相比，有一处干净的差别：创新低的行业变少了。</b>"
-        f"有过假底的 {N('summary/counts/falls_with_false')} 次下跌里，最后那个低点上处于自己近三个月最低的行业基金，"
-        f"比上一个低点少的有 {N(Q + 'sector/true/0')} 次（共 {N(Q + 'sector/true/1')} 次）；假底接假底的 "
-        f"{N(Q + 'sector/false/1')} 回里，变少的有 {N(Q + 'sector/false/0')} 回。成交额也每次都更低，但假底接假底时它也常常更低。"
-        "样本只有 "
-        f"{N('summary/counts/falls_with_false')} 次下跌，而且是知道哪个是真底以后才比出来的。放回当天看，"
-        f"{N('clue/seen/false/1')} 段假底里有 {N('clue/seen/false/0')} 段也出现过它，最早的一次之后指数还跌了四成多（表 8）：只能当线索。</li>"
-        "<li><b>用处：</b>这些标志都不能当“可以抄底”的开关；第一次降息和第一个应急措施更不行（没有一次落在真底之后十天内）；"
-        "后来更大的买债公告离低点近，但六次里有三次之后指数又创了新低（表 4）。"
-        "下一次大跌时可以拿这页对照：哪些响了，它以前响错过多少回。末尾有两条能拿到别处检验的假设。</li>"
-        "</ol><p class='note'>只做描述：不统计任何标志之后的收益，不记账，没有新试验，任何记录的结论不变。</p></div>"
-    )
+    return f"""<div class='box'><b>先看这里</b><ol><li><b>没有一个标志能在当天分出真底和假底。</b>真底是这次大跌的最低点；假底是看着像底、反弹过一成、后来又跌到更低。最常用的一类是“过顶”：恐慌指数（VIX）、每天的波动或成交额，从最高点回落了三分之一。它们多半响得太早：{N(P + 'vix/falls')} 次大跌里，恐慌指数过顶有 {N(P + 'vix/early_falls')} 次在见底以前就响了，一共响错 {N(P + 'vix/early_firings')} 回。</li><li><b>有一处差别值得留意：到真底时，还在创新低的行业变少了。</b>有过假底的 {N('summary/counts/falls_with_false')} 次大跌，次次如此。可是只有 {N('summary/counts/falls_with_false')} 次，而且是事后才比出来的。放回当天看，{N('clue/seen/false/1')} 段假底里也有 {N('clue/seen/false/0')} 段出现过它，最早的一次之后股市还跌了四成多（表 8）。</li><li>第一次降息和第一个应急措施更不行：没有一次落在真底之后十天内。联储宣布大规模买债离低点近，但六次里有三次以后又创了新低（表 4）。</li><li>下一次大跌时可以拿这页对照：哪些响了，它以前响错过多少回。</li></ol><p class='note'>这一页只看过去，没有检验买卖规则。</p></div>"""
 
 
 def section_falls() -> str:
@@ -165,32 +161,33 @@ def section_falls() -> str:
                 else N(f"summary/counts/per_fall/{i}"),
             ]
         )
-    return "<h2>2　十四次下跌</h2>" + table(
-        1,
-        "从一年高点跌超过一成的每一次",
-        [
-            "高点",
-            "低点",
-            "收复高点",
-            "跌幅",
-            "交易日",
-            "起因类别",
-            "导火索",
-            "IEF %",
-            "TLT %",
-            "美元 %",
-            "假底",
-        ],
-        rows,
-        "一行一次下跌，按高点日期排。IEF、TLT 是中期和长期美债基金，美元是贸易加权指数，都是从高点到低点的涨跌幅。"
-        "起因按固定规则分：高点到低点之间有 NBER 认定的衰退月算“衰退”；联邦基金利率在高点比半年前高半个百分点以上、"
-        "或低点比高点高半个百分点以上算“紧缩”；两个都不是算“冲击”。"
-        "导火索是一句事后的说法，类别按规则算，两者可以不一样：1999 年联储在加息，但幅度不到这条线；"
-        f"2018 年 9 月那次只差一点（高点前半年 {N(p18 + 'dff_into', '+.2f')}，高点到低点 {N(p18 + 'dff_over', '+.2f')} 个百分点），"
-        "算成紧缩，后面的结论也不变。"
-        "“—”是那时还没有这个数据。",
-        f"{N('summary/counts/shock')} 次是纯冲击，{N('summary/counts/recession')} 次带衰退，{N('summary/counts/tightening')} 次带紧缩"
-        "（一次可以两样都占）。有假底的全是跌得久的那几次。",
+    return "<h2>2　十四次大跌</h2>" + short(
+        table(
+            1,
+            "从一年高点跌超过一成的每一次",
+            [
+                "高点",
+                "低点",
+                "收复高点",
+                "跌幅",
+                "交易日",
+                "起因类别",
+                "导火索",
+                "IEF %",
+                "TLT %",
+                "美元 %",
+                "假底",
+            ],
+            rows,
+            "一行是一次大跌。大表里 IEF、TLT 是中期和长期国债基金，都是从高点到低点涨跌多少。"
+            "起因按固定规则分：中间有经济衰退算“衰退”；利率半年里升了半个百分点以上算“紧缩”；都不是算“冲击”。导火索是事后的说法，两者可以不一样："
+            f"2018 年 9 月那次只差一点（高点前半年 {N(p18 + 'dff_into', '+.2f')}，高点到低点 {N(p18 + 'dff_over', '+.2f')} 个百分点），"
+            "算成紧缩，后面的结论也不变。"
+            "“—”是那时还没有这个数据。",
+            f"{N('summary/counts/shock')} 次是纯冲击，{N('summary/counts/recession')} 次带衰退，{N('summary/counts/tightening')} 次带紧缩"
+            "（一次可以两样都占）。有假底的全是跌得久的那几次。",
+        ),
+        keep=[0, 1, 3, 5, 6, 10],
     )
 
 
@@ -201,7 +198,7 @@ def section_panels(d: dict) -> str:
         rows=n,
         cols=1,
         subplot_titles=[label(i) for i in range(n)],
-        vertical_spacing=0.018,
+        vertical_spacing=0.026,
     )
     for i, f in enumerate(FALLS):
         start, end = pd.Timestamp(f["high"]), pd.Timestamp(f["end"] or S.CUT)
@@ -232,22 +229,23 @@ def section_panels(d: dict) -> str:
                 name=SIGN[k],
                 legendgroup=k,
                 showlegend=i == 0,
+                visible=True if k == "vix" else "legendonly",
                 hovertemplate="%{x|%Y-%m-%d}<extra>" + SIGN[k] + "</extra>",
                 row=i + 1,
                 col=1,
             )
     fig.update_layout(
         margin=dict(l=8, r=10, t=130, b=30),
-        legend=dict(orientation="h", y=1 + 24 / (190 * n - 160), x=0, yanchor="bottom"),
+        legend=dict(orientation="h", y=1 + 24 / (230 * n - 160), x=0, yanchor="bottom"),
     )
     fig.update_yaxes(ticksuffix="%")
-    return "<h2>3　每次下跌一张小图</h2>" + chart(
+    fig.update_xaxes(tickformat="%Y-%m", nticks=6)
+    return "<h2>3　每次大跌一张小图</h2>" + chart(
         1,
-        "价格离高点多远，每个标志在哪天响",
-        fig_html(fig, 190 * n),
-        "黑线是标普 500（含股息）离这次高点跌了多少。绿色竖线是最终低点，红色虚线是假底。每个记号是一个标志响的那天，"
-        "图例里点一下可以只留一种。图最多画到低点后半年。",
-        "记号大多散在绿线左边很远的地方：标志响的次数多，早响是常态。",
+        "股市离高点跌了多少，标志在哪天响（先只画恐慌指数过顶）",
+        fig_html(fig, 230 * n),
+        "黑线是标普 500 离高点跌了多少。绿线是真底，红色虚线是假底，记号是标志响的那天。点图例可以打开别的标志。",
+        "记号大多在绿线左边很远：响得太早是常态。",
     )
 
 
@@ -285,9 +283,8 @@ def section_side(d: dict) -> str:
         2,
         "每个标志响在低点之前还是之后",
         "<div class='grid'>" + "".join(cards) + "</div>",
-        "一个小图一个标志，一行一次下跌，横轴是离最终低点几个交易日，零左边是提前。红点：响过以后指数又创了新低（响错了）；"
-        "蓝点：之后没有更低。三角形表示比三百个交易日还早。空行是没有数据或一次没响。",
-        "红点远多于蓝点。降息和应急措施的点少，但也有不少落在零左边。",
+        "一个小图一个标志，一行一次大跌。零是真底那天，左边是提前。红点是响错了（以后又跌到更低），蓝点是以后没有更低。三角形是早了三百个交易日以上。",
+        "红点远多于蓝点。",
     )
     P = "summary/signs/"
     rows = [
@@ -306,7 +303,7 @@ def section_side(d: dict) -> str:
     ]
     scores = table(
         2,
-        "九个标志放在一起（单位：次下跌；响错回数除外）",
+        "九个标志放在一起比",
         [
             "标志",
             "有数据",
@@ -319,9 +316,8 @@ def section_side(d: dict) -> str:
             "低点后没响",
         ],
         rows,
-        "“有数据”是这个标志能算的下跌次数。“提前响过”是见底前至少响过一次的下跌数；“响错回数”是见底前总共响了几回。"
-        "后四列把有数据的下跌分成四类，加起来等于第二列。",
-        "响错最多的是“过顶”类和期限结构；很多是在指数还没跌到一成时就响了。" "“早响、还挂着”不算当天能用的信号：它几个月前就响了。",
+        "“有数据”是能看的大跌有几次；“提前响过”是其中几次在见底前就响了；“响错回数”是见底前一共响了几回。",
+        "响错最多的是“过顶”这一类。真底之后十天内及时响的，最多的也只有一部分。",
     )
     frac_rows = []
     for k in S.PEAK_SIGNS:
@@ -335,8 +331,8 @@ def section_side(d: dict) -> str:
         "“回落多少算过顶”换两个值",
         ["标志", "五分之一：响错", "十天内", "三分之一：响错", "十天内", "二分之一：响错", "十天内"],
         frac_rows,
-        "响错是见底前响的总回数；十天内是低点后十个交易日里新响过的下跌数。事先定的是三分之一，另两个只摆在旁边看，不挑。",
-        "门槛调高，响错少一些，但低点后及时响的次数几乎不变：问题不在门槛。",
+        "响错是见底前响的总回数；十天内是低点后十个交易日里新响过的下跌数。事先定的是三分之一。",
+        "换成别的数也一样：响错少一些，及时响的次数几乎不变。",
     )
     buys = J["purchases"]
     near = sum(
@@ -369,18 +365,27 @@ def section_side(d: dict) -> str:
     buy = table(
         4,
         "联储宣布大规模买债的日子",
-        ["宣布日", "买什么", "离前一个低点几个交易日", "离最终低点几个交易日", "之后又创新低"],
+        ["宣布日", "买什么", "离前一个低点几个交易日", "离真底几个交易日", "之后又创新低"],
         buy_rows,
-        "上面的“第一个应急措施”只认每次下跌里最早的那个，后来更大的不算进去，所以在这里单列：十四次下跌里联储每一次宣布新的买债计划。"
-        "负数是在最终低点之前。2020-03-15 是星期天，按下一个交易日算。",
-        "大规模买债的公告确实离低点近：六次里有五次离某个低点不超过十个交易日，2020-03-23 就是真底当天。"
-        "可是六次里有三次之后指数又创了新低，所以当天看，它也分不出真假。",
+        "负数是在真底之前几个交易日。2020-03-15 是星期天，按下一个交易日算。",
+        "六次里有五次离某个低点不超过十个交易日，2020-03-23 就是真底当天。可是有三次以后又跌到更低，所以当天看也分不出真假。",
     )
-    return "<h2>4　标志并排看</h2>" + dots + scores + fr + buy
+    return (
+        "<h2>4　九个标志放在一起看</h2>"
+        + dots
+        + short(scores, keep=[0, 1, 2, 3, 5])
+        + folded(fr)
+        + buy
+    )
 
 
 def section_false() -> str:
-    mark = {"fired": "<b>●</b>", "standing": "○", "none": "·", None: ""}
+    mark = {
+        "fired": "<td style='background:#cdeccd'>新响</td>",
+        "standing": "<td style='background:#fbe7b5'>早响</td>",
+        "none": "<td style='background:#f3f4f6'>没响</td>",
+        None: "<td>没数据</td>",
+    }
     rows = []
     for i, f in enumerate(FALLS):
         for j, x in enumerate(f["false_lows"]):
@@ -394,7 +399,7 @@ def section_false() -> str:
             [N(f"falls/{i}/true_low/date", "s"), cls]
             + [mark[f["true_low"]["state"][k]] for k in SIGN]
         )
-    for label_, key in (("假底：●", "false"), ("真底：●", "true")):
+    for label_, key in (("假底：新响", "false"), ("真底：新响", "true")):
         rows.append(
             [f"<b>{label_}</b>", "个数 / 有数据"]
             + [
@@ -407,8 +412,8 @@ def section_false() -> str:
         "十一个假底和十四个真底上，每个标志是什么状态",
         ["低点", "哪种"] + list(SIGN.values()),
         rows,
-        "● 这个低点之后十个交易日内新响了；○ 之前响过、到那时还没撤销；· 没响；空白是没有数据。最后两行数 ●。",
-        "假底下面一样亮着一排 ●：当天看这些标志，分不出真假。",
+        "新响是低点以后十个交易日内响的；早响是以前就响了，一直没撤；最后两行数新响的个数。",
+        "假底下面一样有很多新响：当天看这些标志，分不出真假。",
         "small",
     )
     levels = []
@@ -457,13 +462,13 @@ def section_false() -> str:
     )
     lv = table(
         6,
-        "有假底的四次下跌：每个低点当天的读数",
+        "有假底的四次大跌：每个低点当天的读数",
         ["低点", "哪种", "离高点 %"] + list(names.values()),
         levels,
-        "箭头是和同一次下跌里上一个低点比。创新低行业数：九只行业基金里当天处于近三个月最低的有几只。" "成交额倍数：SPY 近五天成交额除以过去一年的中位数。",
-        "真底那一行，行业数和成交额都是往下的；假底接假底，行业数每一次都往上。VIX 在真底比上一个低点低的有 "
+        "箭头是和同一次大跌里上一个低点比。创新低行业数是九个行业里当天跌到近三个月最低的有几个。成交额倍数是最近五天的成交额，是过去一年通常水平的几倍。",
+        "到真底时，创新低的行业数和成交额都往下；一个假底接一个假底时，行业数每次都往上。VIX 在真底比上一个低点低的有 "
         f"{N('summary/pairs/vix/true/0')} 次（共 {N('summary/pairs/vix/true/1')} 次），假底接假底的 "
-        f"{N('summary/pairs/vix/false/1')} 回里只有 {N('summary/pairs/vix/false/0')} 回更低。信用利差和实际波动分不开两者。",
+        f"{N('summary/pairs/vix/false/1')} 回里只有 {N('summary/pairs/vix/false/0')} 回更低。信用利差和实际波动分不出来。",
     )
     need(all_up, "sector count rises from every false low to the next")
     C = J["clue"]
@@ -474,7 +479,7 @@ def section_false() -> str:
     )
     ways = table(
         7,
-        "行业这条线索，换个量法还在不在",
+        "创新低的行业变少，换个量法还在不在",
         ["低点那天量什么", "真底比上一个低点小", "假底比上一个假底小"],
         [
             [
@@ -484,8 +489,8 @@ def section_false() -> str:
             ]
             for i, w in enumerate(C["ways"])
         ],
-        "研究主管看过表 6 以后加的。每一行换一种量法，把同样的低点重数一遍。线索成立时，左边应当满，右边应当是零。",
-        "窗口取一个月到半年，或者改看平均跌得多深，结果都一样，所以它不是挑窗口挑出来的。取一年、取最近五天里最多的一天，或者把“差一点就到最低”也算上，就没那么整齐了。",
+        "这张表是看过表 6 以后加的。每一行换一种量法。说得通的话，左边应当满，右边应当是零。",
+        "多数量法结果一样；有三种就没那么整齐了。",
     )
     leg_rows = []
     for i, g in enumerate(C["legs"]):
@@ -522,16 +527,22 @@ def section_false() -> str:
             "后来知道是",
             "期间收盘创新低的天数",
             "其中行业更少的",
-            "哪几天（离最终低点还有几个交易日，还要再跌多少）",
+            "哪几天（离真底还有几个交易日，还要再跌多少）",
         ],
         leg_rows,
-        "也是后加的。从一个反弹过一成的低点往后，指数每次收盘再创新低，就数当天处于近三个月最低的行业是不是比那个低点当天少。" "这就是当时的人能看到的样子。",
-        f"{N('clue/seen/true/1')} 次真底以前都看得到它，最早在最终低点前 {N(first[3] + 'to_final')} 个交易日；"
+        "这张也是后加的。它写的是当时的人能看到什么：股市每次再创新低的那天，创新低的行业是不是比上一个低点少。",
+        f"{N('clue/seen/true/1')} 次真底以前都看得到它，最早在真底前 {N(first[3] + 'to_final')} 个交易日；"
         f"可是 {N('clue/seen/false/1')} 段假底里有 {N('clue/seen/false/0')} 段也看得到，"
         f"{N(worst[3] + 'date', 's')} 那天之后指数还要再跌 {N(worst[3] + 'still_to_fall', '.0f')}%。看到它，不等于见底。",
         "left",
     )
-    return "<h2>5　假底：这页的重点</h2>" + states + lv + ways + seen_days
+    return (
+        "<h2>5　假底和真底有什么不同</h2><p>真底和假底亮的灯差不多，当天分不出来。</p>"
+        + folded(states)
+        + lv
+        + folded(ways)
+        + seen_days
+    )
 
 
 def section_cause() -> str:
@@ -543,50 +554,49 @@ def section_cause() -> str:
             p = f"summary/causes/{g}/{k}/"
             row += [f"{N(p + 'within10')}/{N(p + 'n')}", N(p + "early_falls")]
         rows.append(row)
-    return "<h2>6　按起因分开看</h2>" + table(
-        9,
-        "每类下跌里：低点后十天内响了几次，提前响过几次",
-        ["标志"] + [f"{w}：{c}" for w in groups.values() for c in ("及时/有数据", "提前")],
-        rows,
-        "“及时”是最终低点后十个交易日内新响；“提前”是见底前响过的下跌数。带衰退和带紧缩的各只有两三次，一次可以两类都算。",
-        "每一类里都有提前响的；次数太少，不能说哪类下跌里哪个标志更准。",
+    return "<h2>6　按起因分开看</h2>" + folded(
+        table(
+            9,
+            "每类大跌里：真底后十天内响了几次，提前响过几次",
+            ["标志"] + [f"{w}：{c}" for w in groups.values() for c in ("及时/有数据", "提前")],
+            rows,
+            "“及时”是真底以后十个交易日内新响；“提前”是见底前就响过。",
+            "每一类里都有提前响的。次数太少，说不出哪个标志更准。",
+        )
     )
 
 
 def section_widenings() -> str:
     rows = []
     for i, w in enumerate(J["widenings"]):
-        row = [
-            N(f"widenings/{i}/low_day", "s"),
-            N(f"widenings/{i}/peak_day", "s"),
-            N(f"widenings/{i}/low", ".2f"),
-            N(f"widenings/{i}/peak", ".2f"),
-        ]
         for k in SIGN:
             v = w["signs"][k]
             if v is None:
-                row.append("—")
                 continue
-            false = sum(x["wider_followed"] for x in v)
             after = [j for j, x in enumerate(v) if x["from_peak"] >= 0]
-            first = (
-                N(f"widenings/{i}/signs/{k}/{after[0]}/from_peak", "+d")
-                if after
-                else "无"
+            rows.append(
+                [
+                    N(f"widenings/{i}/peak_day", "s"),
+                    SIGN[k],
+                    N(f"widenings/{i}/signs/{k}/{after[0]}/from_peak", "+d")
+                    if after
+                    else "没再响",
+                    N(f"widenings/{i}/false_count/{k}"),
+                ]
             )
-            row.append(
-                f"{first}（错 {N(f'widenings/{i}/false_count/{k}')}）" if false else first
+    return (
+        "<h2>7　公司债的大跌也一样吗</h2><p>五次公司债大跌里也一样：见顶以前响错是常态，没有一个标志总在顶附近才响。这里的顶，是公司债利息比国债高出最多的那天。</p>"
+        + folded(
+            table(
+                10,
+                "五次公司债大跌，标志响在见顶以后第几天",
+                ["哪天见顶", "标志", "见顶后第几天响", "见顶前响错几回"],
+                rows,
+                "一行是一次大跌里的一个标志。第三列是见顶以后第几个交易日响（+0 是当天），“没再响”是见顶以后没响过。没有数据的不列。",
+                "见顶以前响错是常态。",
+                "small",
             )
-        rows.append(row)
-    return "<h2>7　五次信用利差走阔，同样的读法</h2>" + table(
-        10,
-        "利差见顶后第一次响在第几个交易日",
-        ["起点", "利差顶", "起点 %", "顶 %"] + list(SIGN.values()),
-        rows,
-        "利差是 Baa 公司债减十年国债。每格是利差见顶以后第一次响距顶几个交易日（+0 是当天）；“无”是见顶后没再响；"
-        "括号里是见顶前响了几回、之后利差还创了新高。成交额等仍按股市算。",
-        "信用走阔里也一样：见顶前响错是常态，没有一个标志稳定地在顶附近才响。",
-        "small",
+        )
     )
 
 
@@ -597,11 +607,11 @@ def section_trend() -> str:
     ]
     a = table(
         11,
-        "三本趋势账本在两段回吐期的累计收益（扣成本前，%）",
-        ["账本", "2009-03-09 到 2009 年底", "2023 年初到 2025-04"],
+        "三个趋势策略在两段时间里赚亏多少（没扣成本，%）",
+        ["策略", "2009-03-09 到 2009 年底", "2023 年初到 2025-04"],
         rows,
-        "记录下来的运行自己的每日仓位乘收益，累计起来；不含交易成本。",
-        "2009 年三本一起回吐；2023 年之后两本回吐，12-1 动量没有。",
+        "从头加到尾，没扣交易成本。",
+        "2009 年三个一起亏；2023 年以后亏了两个，12-1 动量没有。",
     )
     sig_rows = []
     for title, i, lo, hi in (
@@ -645,38 +655,39 @@ def section_trend() -> str:
         "那两段前后，标志响在哪天",
         ["时段", "标志", "响的日期"],
         sig_rows,
-        "只列时间。2009 年的最终低点是 2009-03-09，2022 年的是 2022-10-12，2025 年的是 2025-04-08。没列出的标志在这段里没有新响。",
-        "这几段里，标志不是在低点前响了好几回（当时分不出哪回算数），就是低点以后几天到几周才响；" "拿它们当趋势账本“该退了”的开关，没有依据。",
+        "真底是 2009-03-09、2022-10-12、2025-04-08。没列出的标志在这段里没有新响。",
+        "标志要么在低点前响了好几回，当时分不出哪回算数；要么低点以后几天到几周才响。不能拿它们决定趋势策略什么时候该停。",
     )
-    return "<h2>8　趋势账本回吐时，这些标志说了什么</h2>" + a + b
+    return (
+        "<h2>8　趋势策略把赚的钱吐回去时，这些标志说了什么</h2><p>标志要么在低点前响了好几回，当时分不出哪回算数；要么低点以后几天到几周才响。不能拿它们决定趋势策略什么时候该停。</p>"
+        + a
+        + folded(b)
+    )
 
 
 def section_next() -> str:
     return (
-        "<h2>9　对我们意味着什么：两条假设</h2><ol>"
-        "<li><b>新低时“跟着创新低的部分”变少，是卖盘收尾的痕迹。</b>机制：被迫卖的人先卖掉能卖的全部，"
-        "快卖完时只剩少数板块还在被卖。检验：拿发达市场各国股票基金当“行业”，看 EFA 的下跌里，"
-        "新低时处于近三个月最低的国家数是否在真底少于上一个低点；这组数据本页没有看过。规则照这里，不改门槛。</li>"
-        "<li><b>“过了顶峰”不能当结束，只能当“最坏的一段过了”。</b>机制：波动和利差回落时，强制减仓可能只是歇一口气。"
-        "检验：在投资级与高收益债基金（LQD、HYG）自己的下跌里，数同样的“回落三分之一”在见底前响错几回；"
-        "这两只基金的下跌本页没有看过。</li>"
-        "</ol><p>两条都还是线索：要先写成卡和计划，才能看数据。</p>"
+        "<h2>9　两个想法（还没有检验）</h2><ol>"
+        "<li><b>还在创新低的行业变少，说明被迫卖的人快卖完了。</b>可以换成各国股票再看一次：到真底时，还在创新低的国家是不是也变少。这组数据还没看过。</li>"
+        "<li><b>恐慌回落，只说明最坏的一段过了，不说明结束了。</b>可以在公司债基金自己的大跌里，数同样的标志响错几回。这组数据也还没看过。</li>"
+        "</ol>"
     )
 
 
 def section_data() -> str:
     return (
-        "<h2>10　数据和限制</h2><ul>"
+        "<h2>10　要小心什么</h2><ul>"
+        f"<li>只有 {N('summary/counts/falls')} 次大跌，有假底的只有 {N('summary/counts/falls_with_false')} 次。规则在看标志以前就定好，没有调过。</li>"
+        "<li>哪个低点是真底，事后才知道。当天只能和上一个低点比。</li>"
+        "</ul><details><summary>数据从哪来</summary><ul>"
         f"<li>SPY 含股息指数和成交额（1993-01-29 到 2025-09-30）；九只行业基金（标志从 {N('available/sector', 's')} 起）；"
         f"VIX（1993 起）；VIX3M 用 FRED 的 VXVCLS（{N('available/term', 's')} 起）；信用利差 BAA10Y，晚一天用；政策利率 DFF；"
         "降息日期按联储公开市场页面的宣布日，应急措施和买债计划按 federalreserve.gov 的公告；"
-        f"内部人买入是 IDEA-112 的月末序列（按申报日，{N('available/insider', 's')} 起能比“一年最高”）。</li>"
+        f"内部人买入用的是另一张卡（IDEA-112）的月末数（按申报日，{N('available/insider', 's')} 起能比“一年最高”）。</li>"
         "<li>降息日期用的是联储公布的目标利率变动，不是从每日的实际利率里猜。</li>"
-        "<li>没有用 1993 年以前的股票和利率数据（留给最后的检验）。Baa 减 Aaa 的利差和 1993 年以前要等几组数据签收，以后再做。"
+        "<li>没有用 1993 年以前的股票和利率数据（留给最后的检验）。Baa 减 Aaa 的利差和 1993 年以前要等几组数据核对完，以后再做。"
         "没有基金资金流数据。</li>"
-        f"<li>只有 {N('summary/counts/falls')} 次下跌，有假底的只有 {N('summary/counts/falls_with_false')} 次。表里每一次都列出来了，没有取平均。规则在看任何标志以前就定好，没有调过。</li>"
-        "<li>知道哪个低点是真底，是事后的事；第 5 节的对比当天只能做“和上一个低点比”这一半。</li>"
-        "</ul>"
+        "</ul></details>"
     )
 
 
@@ -705,8 +716,8 @@ def main() -> None:
         }
     (DATA / "results.json").write_text(json.dumps(J, ensure_ascii=False, indent=1))
     body = (
-        "<h1>抛售什么时候算结束：当天能看到什么，响错过多少回</h1>"
-        "<p class='note'>2026-12-22 做。数据到 2025-09-30。这页含 VIX 的逐日读数，只放在这台 Mac 上。</p>"
+        "<h1>大跌什么时候算结束？没有哪个标志能在当天告诉你</h1>"
+        "<p class='note'>探索 · 2026-12-22 · 数据到 2025-09-30 · 只在本机看</p>"
         "<h2>1　答案</h2>"
         + head_box()
         + section_falls()
@@ -722,7 +733,7 @@ def main() -> None:
     html = (
         "<!doctype html><html lang='zh'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
-        f"<title>抛售何时结束</title><style>{CSS}</style>{plotly_script()}</head><body>{body}</body></html>"
+        f"<title>大跌什么时候算结束？没有哪个标志能在当天告诉你</title><style>{CSS}</style>{plotly_script()}</head><body>{body}</body></html>"
     )
     OUT.write_text(html)
     COPY.parent.mkdir(parents=True, exist_ok=True)

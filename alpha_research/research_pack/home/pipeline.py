@@ -53,10 +53,10 @@ POOL_ZH = {
     "retired": "已退役",
 }
 REVIEW_ZH = {
-    "FORCED": "正式评审是越过前置检查强制跑的（FORCED），评审这一关还没过",
-    "PROVISIONAL": "正式评审的结论是暂定（PROVISIONAL），评审这一关还没过",
-    "REVISE": "评审结论是要修改（REVISE）",
-    "KILL": "评审结论是放弃（KILL）",
+    "FORCED": "评审没做完，要补一次",  # it was run past its checks (--force)
+    "PROVISIONAL": "评审只有暂定的结论，还没过",
+    "REVISE": "评审要求修改",
+    "KILL": "评审结论是放弃",
     "PASS": "正式评审过关",
 }
 # One outcome per card (owner decision DX186, 2026-12-23). 通过 says one thing: the strategy may go into the pool, or is in
@@ -66,11 +66,11 @@ OUTCOME_ZH = {"pass": "通过", "fail": "没通过"}
 RUN_ZH = {
     "PASS": "过线",
     "FAIL": "没过线",
-    "FORCED": "强制跑的，评审还没过",
+    "FORCED": "评审没做完",
     "PROVISIONAL": "暂定",
     "REVISE": "要修改",
     "KILL": "放弃",
-    "NOT_PROMOTED": "没晋级",
+    "NOT_PROMOTED": "没采用",  # the rung was no better than the simpler one
     "BASE": "基准（留用）",
 }
 # the card statuses that still carry a PASS; a lead who turns a passing card down sets it to graveyard
@@ -79,8 +79,9 @@ CANDIDATE = ("screened-pass", "proposal", "formal-review", "pooled")
 _PICK = re.compile(r"^\*pool pick:\*[ ]*(20\d\d-\d\d-\d\d)[ ]*·[ ]*(\S.*)$", re.M)
 DECISION_ZH = {
     "close": "关闭",
-    "spec": "写设定",
-    "narrow": "收窄",
+    "spec": "去做检验",
+    "screen": "去做检验",
+    "narrow": "缩小范围",
     "conditioner": "留作条件因子",
     "parked": "暂存",
     "not-run": "不跑",
@@ -182,6 +183,11 @@ class Row:
     reason_from: str = ""  # the record the reason is quoted from
     blocked: str = ""  # what the card still lacks: its own last `blocked by:` line, unless that says none
     rule_why: str = ""  # the written reason a card is marked in card_reasons_zh.yaml
+    short: str = ""  # card_reasons_zh.yaml ``short``: what stopped a card whose own test cleared, in a few words
+    lacks: str = ""  # card_reasons_zh.yaml ``lacks``: what it still needs, in Chinese
+    ask: Dict[str, str] = field(
+        default_factory=dict
+    )  # card_reasons_zh.yaml ``ask``: the question the card's own reason leaves with the owner
     old_rule: str = ""  # DX165: "stopped" or "mentions" when the shown reason quotes the abolished pass-chance line
     date: str = ""
     theme: str = ""
@@ -371,6 +377,24 @@ LEDGER_SOURCES = (
     "账本",
     "策略池",
 )  # reasons read from the shared database, not from a file of the tree
+
+
+#: what a stopped, narrowed or failed card's reason opens with; the verdict beside it has said that already
+_SAID_FIRST = (
+    (re.compile(r"^(?:已关闭|初筛时关闭|试验 )"), r"(?:关闭|没过|初筛时关闭)"),
+    (re.compile(r"缩小范围"), r"(?:收窄|缩小范围)"),
+    (re.compile(r"暂存$"), r"(?:先)?暂存"),
+    (re.compile(r"^策略池："), r"(?:已)?在策略池里?，是候选"),
+)
+
+
+def after_verdict(verdict: str, reason: str) -> str:
+    """The Chinese reason without a first clause that only repeats the verdict it stands beside."""
+    for rx, opening in _SAID_FIRST:
+        if rx.search(verdict):
+            cut = re.sub(rf"^{opening}(?:，(?:已关闭|没有做试验|没有做检验))?[。，：；]\s*", "", reason)
+            return cut or reason
+    return reason
 
 
 def old_rule(row: "Row", written: str = "") -> str:
@@ -612,6 +636,10 @@ def build(
         written = told.get("rule", "") if same else ""
         row.old_rule = old_rule(row, str(written))
         row.rule_why = str(told.get("why", "")) if written else ""
+        if same:  # written for this record; a newer record needs new words
+            row.short = str(told.get("short") or "")
+            row.lacks = str(told.get("lacks") or "")
+            row.ask = told["ask"] if isinstance(told.get("ask"), dict) else {}
         row.blocked = (
             _blocked(text, row.reason)
             if row.bucket in ("active", "held", "done")
@@ -915,6 +943,8 @@ def _eda_open(row: Row, eda: Eda, unrun: List[Spec], active: bool) -> None:
         zh = DECISION_ZH.get(eda.decision, eda.decision)
         why = eda.decision_text if len(eda.decision_text) > 60 else eda.reason
         said = (f"主管决定：{zh}", why)
+        if eda.decision == "narrow" and not unrun:
+            said = (f"主管决定：{zh}，先不检验", why)
         if unrun and eda.decision == "spec":
             said = (f"设定已写，{PRECHECK_ZH[unrun[-1].precheck]}", why)
     # a narrowed card waits until somebody writes its next step: a spec, or a goal of the queue

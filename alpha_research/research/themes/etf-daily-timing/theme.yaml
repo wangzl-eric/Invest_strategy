@@ -6,6 +6,7 @@
 # close_memo.md, share_report.md, figures/, g40_synthetic.py; VERDICT-019.
 # Check: python -m alpha_research.lead deliverable --theme etf-daily-timing --level final
 theme: etf-daily-timing
+zh: 单只 ETF 每天择时
 researcher: ml-signal-demo
 opened: 2026-12-03
 status: closed  # open | closed

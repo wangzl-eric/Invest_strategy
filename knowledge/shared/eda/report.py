@@ -82,7 +82,9 @@ def implication_table(results: Sequence[Result]) -> str:
         banner.append(f"> **Chain links refuted:** {items}.")
     if fails:
         items = ", ".join(f"{c.name} ({c.link.split(':', 1)[1]})" for c in fails)
-        banner.append(f"> **Failure conditions not found in the data:** {items}.")
+        banner.append(
+            f"> **Failure rows refuted by their own line (read each row for which way it was asked):** {items}."
+        )
     if banner:
         out.insert(0, "\n".join(banner) + "\n")
     return "\n".join(out)

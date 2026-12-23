@@ -30,10 +30,11 @@ const chosen = group => document.querySelector(`input[name=${group}]:checked`).v
 function curves() {
   for (const scale of ['vol10', 'dd10']) {
     const s = CURVES[`${scale}|${chosen('window')}`];
-    plot(scale, s.figure);
+    if (scale === 'dd10') plot(scale, s.figure);  // the 10% volatility charts are book_chart's own
     $(`${scale}-table`).innerHTML = s.table;
   }
   for (const el of document.querySelectorAll('[data-window]')) el.hidden = el.dataset.window !== chosen('window');
+  dispatchEvent(new Event('resize'));  // a chart drawn while hidden has no width
 }
 
 // readings through time, with the out spells of one gate shaded
@@ -164,6 +165,11 @@ async function start() {
   const script = document.createElement('script');
   script.textContent = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   document.head.append(script);
+  for (const s of document.querySelectorAll('script.late')) {  // book_chart's scripts wait for Plotly
+    const run = document.createElement('script');
+    run.textContent = s.textContent;
+    s.replaceWith(run);
+  }
   for (const t of document.querySelectorAll('table.chain,table.source')) {  // on a phone each row becomes a card: page.css
     const heads = [...t.tHead.rows[0].cells].map(c => c.textContent);
     for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.head = heads[i]; });

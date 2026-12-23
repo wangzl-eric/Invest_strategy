@@ -48,7 +48,7 @@ When it costs more, people want cover now.
 
 | card | goal | data | recommendation | lead | why |
 |---|---|---|---|---|---|
-| IDEA-089 | G118 (card and EDA) | yfinance ETF bars, FRED VIX and VIX3M, the recorded base book | close | close (lead, 2026-12-13), no trial | the 33 alarms outside March 2020 lost 0.32% each on average; the net gain rests on one episode |
+| IDEA-089 | G118 (card and EDA) | yfinance ETF bars, FRED VIX and VIX3M, the recorded base book | close | close (lead, 2026-12-13), no trial | the 33 alarms outside March 2020 lost 0.32% each on average; there is no net gain: with March 2020 counted, the 34 alarms still lost 0.16% each on average |
 
 ## What the data said
 

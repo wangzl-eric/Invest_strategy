@@ -3,13 +3,17 @@
 Every entry says whether it is a **record** (a ledger row, a pre-check, a merged PR) or a **summary** someone wrote (an
 EDA's conclusion, a tracker entry, a discussion note). Nothing outside the repo is scraped: discussions come only from the
 lead's notes file.
+
+A title is one Chinese line, written by the script from the kind of event (G284). What was recorded in English, with its ids
+and row numbers, is the entry's ``source`` and stands once in the folded 出处 at the end of the thread. A merge that only kept
+files or fields in order is counted (``tidy``), never listed.
 """
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import AbstractSet, Dict, List, Optional, Sequence, Set, Tuple
 
 from alpha_research.research_pack.home import pipeline
 from alpha_research.research_pack.home.gitsrc import Commit, GitSource, when
@@ -17,6 +21,7 @@ from alpha_research.research_tracker import entries as research_tracker
 
 TRACKER = "alpha_research/research/STRATEGY_TRACKER.md"
 MODELS = "alpha_research/research/lineage/models.yaml"
+_CJK = re.compile("[\u4e00-\u9fff]")
 _LINKS_ONLY = re.compile(r"^\*(?:inspired by|related):\*")
 
 
@@ -25,10 +30,27 @@ class Entry:
     at: str  # "2026-12-19 14:05" or "2026-12-19" when only the day is known
     kind: str  # record | summary
     what: str  # ledger | precheck | pr | eda | pick | decision | tracker | note
-    title: str
+    title: str  # one Chinese line; "" = the record is English and says nothing the page can show
     lines: List[str] = field(default_factory=list)
     link: str = ""  # URL or repo path
     who: str = ""
+    source: str = (
+        ""  # the record as it was written: English titles and reasons, ids, row numbers
+    )
+    tidy: bool = (
+        False  # a merge that changed nothing about the card's state or its results
+    )
+
+
+WIDE = 5  # a merge that touched this many cards is housekeeping for each card its title does not name
+STATUS_ZH = {
+    "unvalidated": "还没检验",
+    "screened-fail": "检验没过线",
+    "screened-pass": "检验过了线",
+    "graveyard": "已结束",
+    "proposal": "写了评审提案",
+    "pool": "进了策略池",
+}
 
 
 @dataclass
@@ -136,34 +158,58 @@ def families(
     return {c: sorted(x for x in g if x != c) for g in groups.values() for c in g}
 
 
-def _pr_lines(row, commit: Commit, change: Optional[CardChange]) -> List[str]:
+def _pr_told(row, commit: Commit, change: Optional[CardChange]) -> List[str]:
+    """What a merge did to this card, in words: only what moves the card or its reports. Changed fields, renamed and
+    deleted files say nothing about the idea, so they are left out."""
     out = []
     if change:
         a, b = change.status
         if change.created:
             out.append("建卡")
-        elif a != b:
-            out.append(f"卡片状态：{a} → {b}")
-        fields = [f for f in change.fields if f]
-        if not change.created and fields:
-            out.append("改了卡片：" + "、".join(fields[:8]))
+        elif a and b and a != b:
+            out.append(f"卡片状态：{STATUS_ZH.get(a, a)} → {STATUS_ZH.get(b, b)}")
     folders = [e.folder for e in row.edas] + [s.folder for s in row.specs]
     for state, path in commit.files:
-        folder = next((f for f in folders if path.startswith(f + "/")), "")
-        name = path.rsplit("/", 1)[-1]
+        if state == "D" or not any(path.startswith(f + "/") for f in folders):
+            continue
+        name, new = path.rsplit("/", 1)[-1], state == "A"
         told = {
-            "eda_plan.md": "探索分析计划",
-            "eda.md": "探索分析报告",
-            "signal.yaml": "研究设定",
-            "condition.yaml": "研究设定",
-            "report.md": "试验报告",
-        }.get(name) or (
-            f"报告页 {name}" if name.endswith(".html") and "template" not in name else ""
-        )
-        if folder and told:
-            verb = {"A": "新增", "D": "删除"}.get(state, "更新")
-            out.append(f"{verb}：{told}")
+            "eda_plan.md": "写好探索计划" if new else "探索计划更新",
+            "eda.md": "写好探索分析" if new else "探索分析更新",
+            "signal.yaml": "写好检验的设定" if new else "",
+            "condition.yaml": "写好检验的设定" if new else "",
+            "report.md": "检验报告写好" if new else "检验报告更新",
+        }.get(name, "")
+        if name.endswith(".html") and "template" not in name:
+            told = "报告页更新"
+        if told:
+            out.append(told)
     return list(dict.fromkeys(out))
+
+
+def spread(
+    history: Sequence[Commit],
+    changes: Dict[str, Dict[str, CardChange]],
+    rows: Sequence,
+) -> AbstractSet[str]:
+    """The merges that touched :data:`WIDE` cards or more, by the card's text or by a file of its folders."""
+    touched: Dict[str, Set[str]] = {}
+    for card, by in changes.items():
+        for sha in by:
+            touched.setdefault(sha, set()).add(card)
+    owner: Dict[str, Set[str]] = {}
+    for r in rows:
+        for folder in [e.folder for e in r.edas] + [s.folder for s in r.specs]:
+            owner.setdefault(folder, set()).add(r.id)
+    depth = {f.count("/") for f in owner}
+    for c in history:
+        for _, path in c.files:
+            parts = path.split("/")
+            for d in depth:
+                touched.setdefault(c.sha, set()).update(
+                    owner.get("/".join(parts[: d + 1]), ())
+                )
+    return frozenset(sha for sha, cards in touched.items() if len(cards) >= WIDE)
 
 
 def build(
@@ -175,9 +221,11 @@ def build(
     tracker: Sequence[Tuple[str, str, str, str]],
     notes: Sequence,
     text: str = "",
+    wide: AbstractSet[str] = frozenset(),
 ) -> List[Entry]:
     """The thread of one card, newest first. ``text`` is the card itself: the owner's pool pick and the lead's dated
-    decisions written on it are entries of their own."""
+    decisions written on it are entries of their own. ``wide``: the merges :func:`spread` found.
+    """
     out: List[Entry] = []
     picked = [(d, s) for d, s in pipeline.picks_on(text) if row.outcome == "pass"]
     stands = max((d for d, _ in picked), default="")
@@ -190,10 +238,9 @@ def build(
             day,
             "summary",
             "decision",
-            f"主管的决定：{zh}",
-            [pipeline.plain(said, 900)],
-            link,
-            "研究主管",
+            f"主管决定：{zh}",
+            link=link,
+            source=pipeline.plain(said, 900),
         )
 
     for day, said in picked:
@@ -203,31 +250,32 @@ def build(
                 "summary",
                 "pick",
                 "你的决定：通过，可以放进策略池",
-                [pipeline.plain(said, 900)],
-                pipeline.IDEAS,
+                link=pipeline.IDEAS,
+                source=pipeline.plain(said, 900),
             )
         )
     mine = [e.folder for e in row.edas] + [s.folder for s in row.specs]
     for c in history:
-        did = _pr_lines(row, c, changes.get(c.sha))
-        if not did and not names(row.id, c.title):
+        change = changes.get(c.sha)
+        named = names(row.id, c.title)
+        if not (
+            named
+            or change
+            or any(p.startswith(f + "/") for _, p in c.files for f in mine)
+        ):
             continue
-        if not did and any(p.startswith(f + "/") for _, p in c.files for f in mine):
-            did = ["更新了这张卡的研究文件"]
-        others = [
-            x for x in dict.fromkeys(re.findall(r"IDEA-\d{3}", c.title)) if x != row.id
-        ]
-        if did and others and not names(row.id, c.title):
-            # the PR is another card's work that edited a line here: say so, so it does not read as work on this card
-            did = [f"这个 PR 是 {'、'.join(others)} 的工作，在这张卡上只改了："] + did
+        did = _pr_told(row, c, change)
+        if c.sha in wide and not named and "建卡" not in did:
+            did = []
         out.append(
             Entry(
                 f"{c.at:%Y-%m-%d %H:%M}",
                 "record",
                 "pr",
-                c.title,
-                did,
-                f"pr:{c.pr}" if c.pr else "",
+                "；".join(did),
+                link=f"pr:{c.pr}" if c.pr else "",
+                source=c.title,
+                tidy=not did,
             )
         )
     looks: Dict[str, List[Dict]] = {}
@@ -237,7 +285,7 @@ def build(
         if r["look"]:
             looks.setdefault(r["at"].date().isoformat(), []).append(r)
             continue
-        kind = "试验" if r["trial"] else "重跑（不计数）"
+        kind = "检验一次" if r["trial"] else "重跑一次（不计数）"
         zh = pipeline.RUN_ZH.get(r["verdict"], r["verdict"])
         book = (
             "策略试验账本" if r.get("book") else "信号账本"
@@ -247,8 +295,8 @@ def build(
                 f"{r['at']:%Y-%m-%d %H:%M}",
                 "record",
                 "ledger",
-                f"{kind}：{zh}（{r['signal_id']}）",
-                [f"{book}第 {r['id']} 行，家族 {r['family']}"],
+                f"{kind}：{zh}",
+                source=f"{r['signal_id']}，{book}第 {r['id']} 行，家族 {r['family']}",
             )
         )
     for day, rows in looks.items():
@@ -257,8 +305,8 @@ def build(
                 f"{rows[-1]['at']:%Y-%m-%d %H:%M}",
                 "record",
                 "ledger",
-                f"预测性查看 {len(rows)} 次",
-                ["信号账本第 " + "、".join(str(r["id"]) for r in rows) + " 行，结果写在探索分析报告里"],
+                f"拿之后的收益看了 {len(rows)} 次（计数的探索检验），结果在探索分析报告里",
+                source="信号账本第 " + "、".join(str(r["id"]) for r in rows) + " 行",
             )
         )
     for s in row.specs:
@@ -270,9 +318,9 @@ def build(
                     f"{at:%Y-%m-%d %H:%M}",
                     "record",
                     "precheck",
-                    f"{pipeline.PRECHECK_ZH.get(p.get('status', ''), p.get('status', ''))}（{s.id}）",
-                    [],
-                    f"{s.folder}/precheck.json",
+                    pipeline.PRECHECK_ZH.get(p.get("status", ""), p.get("status", "")),
+                    link=f"{s.folder}/precheck.json",
+                    source=s.id,
                 )
             )
     told: Set[Tuple[str, str]] = set()
@@ -284,10 +332,9 @@ def build(
                     e.concluded or e.moved,
                     "summary",
                     "eda",
-                    f"探索分析的结论：建议{zh}",
-                    [pipeline.plain(e.reason, 900)],
-                    f"{e.folder}/eda.md",
-                    "研究员",
+                    f"探索做完，建议{zh}",
+                    link=f"{e.folder}/eda.md",
+                    source=pipeline.plain(e.reason, 900),
                 )
             )
         day = re.search(r"20\d\d-\d\d-\d\d", e.decision_text)
@@ -300,21 +347,18 @@ def build(
         if (on, word) not in told:
             told.add((on, word))
             out.append(lead_says(on, word, said, pipeline.IDEAS))
-    for day, head, body, path in tracker:
+    for day, head, _, path in tracker:
         if names(row.id, head):
+            said = pipeline.plain(re.sub(r"^20\d\d-\d\d-\d\d\s*[—-]*\s*", "", head))
+            chinese = bool(_CJK.search(said))
             out.append(
                 Entry(
                     day,
                     "summary",
                     "tracker",
-                    pipeline.plain(re.sub(r"^20\d\d-\d\d-\d\d\s*[—-]*\s*", "", head)),
-                    [
-                        pipeline.plain(x, 600)
-                        for x in body.splitlines()
-                        if x.startswith("- ")
-                    ],
-                    path,
-                    "研究员",
+                    said if chinese else "",
+                    link=path,
+                    source="" if chinese else said,
                 )
             )
     for n in notes:
@@ -330,15 +374,53 @@ def build(
                     n.who,
                 )
             )
-    return sorted(out, key=order, reverse=True)
+    out.sort(key=order, reverse=True)
+    _tell(row, out)
+    return out
+
+
+#: whose words a card's reason is -> the entry it was written for
+_REASON_OF = {
+    "探索分析": "eda",
+    "主管的决定": "decision",
+    "卡片（主管的决定）": "decision",
+    "卡片（你的决定）": "pick",
+}
+
+
+def _tell(row: pipeline.Row, entries: Sequence[Entry]) -> None:
+    """Put the card's Chinese reason under the newest entry it was written for. The head of the page shows it in any case,
+    so an entry it does not fit stays without: a card closed after "go and test it", or a reason that names a later day.
+    """
+    what = _REASON_OF.get(row.reason_from)
+    last = row.edas[-1] if row.edas else None
+    if what == "eda" and last and last.decision not in ("", last.recommendation):
+        what = "decision"  # the lead decided otherwise: the reason is theirs, not the recommendation's
+    e = next((e for e in entries if e.what == what), None)
+    if not e or not row.reason_zh:
+        return
+    if any(d > e.at[:10] for d in re.findall(r"20\d\d-\d\d-\d\d", row.reason_zh)):
+        return
+    if (
+        what == "eda"
+        and last
+        and row.bucket == "done"
+        and last.recommendation in ("spec", "screen")
+    ):
+        return
+    e.lines = [row.reason_zh]
+
+
+#: what follows what within a day when no time is on file: the exploration ends, the lead decides, the owner decides
+_LATER = {"eda": " 97", "decision": " 99", "pick": " 99+"}
 
 
 def order(e: Entry) -> str:
-    """A day without a time sorts after that day's timed entries: it was written once they were known. The owner's own
-    decision comes after all of them."""
+    """A day without a time sorts after that day's timed entries: it was written once they were known. The lead's decision
+    comes after the exploration it was made on, the owner's own after all of them."""
     if len(e.at) > 10:
         return e.at
-    return e.at + (" 99+" if e.what == "pick" else " 99")
+    return e.at + _LATER.get(e.what, " 98")
 
 
 def decisions(

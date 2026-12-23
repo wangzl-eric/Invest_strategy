@@ -7,6 +7,7 @@
 #   memo: close_memo_IDEA-089.md became close_memo.md. share_report.md is the owner's version, in Chinese.
 # Check: python -m alpha_research.lead deliverable --theme stress-gate --level final
 theme: stress-gate
+zh: 恐慌时减仓
 researcher: etf-pairs-rv
 opened: 2026-12-12
 status: closed  # open | closed

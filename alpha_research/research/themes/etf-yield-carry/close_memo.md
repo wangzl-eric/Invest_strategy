@@ -9,7 +9,7 @@ that pays for a risk. The data cover the pool and the dates are clean, but the c
 credit (8 funds) the high-yield side does carry more crash risk. In the two US equity classes (50 funds) it carries
 less: there the yield ranks defensive and value funds against growth. In international equity it ranks payout
 cultures and links to neither crash nor dollar risk. Against the screen's baselines the pass probability at the
-card's written prior is 0.099, under the 0.20 line fixed before any data. So no predictive look was spent and no
+card's written prior is 0.099, under the 0.20 line fixed before any data (history: the line was abolished on 2026-12-21, DX165). So no predictive look was spent and no
 trial was used. The lead closed the card on 2026-12-09 (DX54), and with its only card closed and no new card
 proposed, the theme stops on its own stop rule.
 

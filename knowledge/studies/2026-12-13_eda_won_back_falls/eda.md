@@ -29,6 +29,9 @@ taking the month out makes the forecast worse in most cases.
 
 ## 2. Implications: results
 
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `realised_above_target` was refuted because volatility did pass its line of 2.3%, by a little (2.34%): the rule runs slightly more risk than meant.*
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_better_forecast (trace), returns_at_stake (returns).
 > **Failure conditions not found in the data:** realised_above_target (realised_above_target).

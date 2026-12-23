@@ -19,9 +19,9 @@ books, candidates, rungs of an allocator ladder, modules, signals, overlays and 
 | `change` | one line: what differs from the parent |
 | `card` | the IDEAS card (`IDEA-NNN`) or `null` |
 | `studies`, `prs` | repo paths and PR numbers |
-| `status` | `recorded` (formal review), `tested` (exploration or training years), `rejected`, `benchmark`, `superseded`, `running` |
+| `status` | `recorded` (formal review), `tested` (exploration or training years), `rejected`, `benchmark`, `superseded`, `running`, `not_run` (designed, never run) |
 | `first_seen` | the date the model was first drawn |
-| optional | `strategy_id`, `runner`, `run` (pool entries); `curve` (G237: `<committed .csv/.csv.gz>#<column>[-<column>][@<from>:<to>]`, the saved daily returns a late run's cover draws; needs `run`, checked for file and column; a line to beat is its own `benchmark` entry whose `run` is `<run>#对照`); `on_branch` (its study is on an unmerged PR branch); `uncertain: <reason>` |
+| optional | `short` (G284: what a legend or a colour key writes after the id, Chinese, at most 12 characters; the page shows `name` without it), `strategy_id`, `runner`, `run` (pool entries); `curve` (G237: `<committed .csv/.csv.gz>#<column>[-<column>][@<from>:<to>]`, the saved daily returns a late run's cover draws; needs `run`, checked for file and column; a line to beat is its own `benchmark` entry whose `run` is `<run>#对照`); `on_branch` (its study is on an unmerged PR branch); `uncertain: <reason>` |
 
 A fact that cannot be pinned from the repo is written as `uncertain: <reason>`, never guessed.
 

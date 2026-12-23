@@ -2,11 +2,15 @@
 
 Every card shows one HTML report. Where a card's EDA or test exists only as Markdown, this turns that Markdown into the
 page: format only, no number or sentence changed, the figures it references embedded, formulas drawn by MathJax (as the
-other pages of the repo do). English stays English: it is the English version, and a Chinese one is a later item.
+other pages of the repo do).
+
+A page whose Markdown is English opens with a Chinese front (G284, ``zh_front.py``): the answer and what was asked, then
+the English original, folded and word for word the same. A figure the front shows is not embedded a second time. A page
+this module did not make gets its front as one marked section and nothing else of it changes (:func:`put_front`).
 
 The page is written beside the Markdown, under a standard name (``日期_IDEA-编号_短名_数据探索.html`` for an ``eda.md``,
 ``..._筛选.html`` for a spec's ``report.md``, ``..._回测.html`` for a pool's; G246), and carries the Markdown's file name and
-SHA-256 in meta tags. So a later run finds its own page again, a changed Markdown is seen as stale (``home check
+SHA-256 in meta tags, and that of its front. So a later run finds its own page again, a changed Markdown is seen as stale (``home check
 --reports``) and ``home pages --convert`` re-writes it. A page without those tags is somebody's own page and is never
 overwritten.
 """
@@ -20,20 +24,26 @@ import html
 import mimetypes
 import posixpath
 import re
+import struct
 import subprocess
 from datetime import date
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Callable, Dict, List, Optional, Sequence, Tuple
 from urllib.parse import quote
 
 import mistune
 from mistune.renderers.html import HTMLRenderer
+
+if TYPE_CHECKING:
+    from alpha_research.research_pack.home.zh_front import Front
 
 GITHUB = "https://github.com/wangzl-eric/Invest_strategy"
 MARK = "source-sha256"
 _MARK = re.compile(rf'<meta name="{MARK}" content="([0-9a-f]{{64}})"')
 SOURCE = "source-file"
 _SOURCE = re.compile(rf'<meta name="{SOURCE}" content="([^"/]+)"')
+FRONT = "front-sha256"
+_FRONT = re.compile(rf'<meta name="{FRONT}" content="([0-9a-f]{{64}})"')
 _SKIP = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#|//)", re.I)
 
 
@@ -51,6 +61,12 @@ def source_of(page_html: str) -> Optional[str]:
     """The name of the Markdown file a converted page was made from, when the page says."""
     m = _SOURCE.search(page_html[:4000])
     return html.unescape(m[1]) if m else None
+
+
+def front_of(page_html: str) -> Optional[str]:
+    """The SHA-256 of the Chinese front a page carries, None when it carries none."""
+    m = _FRONT.search(page_html[:4000]) or _SECTION.search(page_html)
+    return m[1] if m else None
 
 
 def is_copy_of_sibling(page: Path) -> bool:
@@ -86,6 +102,7 @@ class _Renderer(HTMLRenderer):
         super().__init__(escape=False)
         self.folder, self.root = folder, root
         self.missing: List[str] = []
+        self.above: Dict[str, str] = {}  # figures the front shows: repo path -> anchor
         self._seen: Dict[str, int] = {}
 
     def heading(self, text: str, level: int, **attrs) -> str:
@@ -108,6 +125,8 @@ class _Renderer(HTMLRenderer):
         alt = html.escape(text)
         if path is None:
             return f'<img src="{html.escape(url)}" alt="{alt}">'
+        if path in self.above:
+            return f'<a href="#{self.above[path]}">（图：{alt}，见上面）</a>'
         if (
             self.root is None
         ):  # served from origin/main by the home server: the picture is another /repo/ file
@@ -135,6 +154,38 @@ class _Renderer(HTMLRenderer):
         return f'<a href="{html.escape(url)}"{cap}>{text}</a>'
 
 
+def _strip(file: Path) -> bool:
+    """A picture over five times as wide as it is high: a row of small charts nobody can read at the width of a page."""
+    with file.open("rb") as f:
+        head = f.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return False
+    wide, high = struct.unpack(">II", head[16:24])
+    return wide > 5 * high
+
+
+class _FrontRenderer(_Renderer):
+    """The Chinese front: its own anchors, a mark on every figure, and links to the home page left alone."""
+
+    def heading(self, text: str, level: int, **attrs) -> str:
+        return super().heading(text, level).replace('id="', 'id="zh-', 1)
+
+    def image(self, text: str, url: str, title: Optional[str] = None) -> str:
+        path, n = self._repo_path(url), len(self.missing)
+        img = super().image(text, url, title)
+        if path is None or len(self.missing) > n:
+            return img
+        self.above.setdefault(path, f"zh-fig-{len(self.above) + 1}")
+        img = img.replace("<img ", f'<img id="{self.above[path]}" ', 1)
+        file = self.root / path if self.root else None
+        return f'<span class="wide">{img}</span>' if file and _strip(file) else img
+
+    def link(self, text: str, url: str, title: Optional[str] = None) -> str:
+        if url.startswith("/topic/"):
+            return f'<a href="{html.escape(url)}">{text}</a>'
+        return super().link(text, url, title)
+
+
 CSS = """
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
 *{box-sizing:border-box}
@@ -157,46 +208,328 @@ img{max-width:100%;height:auto}
 .missing{color:#b42318}
 """
 
+#: the front's own look; on a phone a wide table of words becomes one card a row
+FRONT_CSS = """
+#zh-front{line-height:1.75;font-size:16px;max-width:940px;margin:0 auto}
+#zh-front h1{font-size:26px;line-height:1.35;margin:0 0 10px}
+#zh-front h2{font-size:20px;margin:26px 0 8px}
+#zh-front h3{font-size:17px;margin:20px 0 6px}
+#zh-front p{margin:8px 0}
+#zh-front .answer{font-size:18px;font-weight:600;background:#eef4fd;border-left:4px solid #1553a8;padding:10px 14px;margin:12px 0}
+#zh-front table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}
+#zh-front th,#zh-front td{border:1px solid #e7e7e7;padding:5px 9px;text-align:left;vertical-align:top;font-size:15px}
+#zh-front th{background:#f6f7f9;white-space:nowrap}
+#zh-front :is(td.yes,td.no,td.unsure){font-weight:600;white-space:nowrap}
+#zh-front td.yes{color:#1a7f37}
+#zh-front td.no{color:#b42318}
+#zh-front td.unsure{color:#5f5f5f}
+#zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
+#zh-front .wide{display:block;overflow-x:auto;margin:10px 0}
+#zh-front .wide img{max-width:none;height:280px;margin:0}
+#zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
+details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
+details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
+#zh-front+details.original>summary{max-width:940px;margin:0 auto}
+body>#zh-front{padding-top:20px}
+@media(max-width:600px){
+#zh-front h1{font-size:22px}
+#zh-front table.stack,#zh-front table.stack tbody{display:block;overflow:visible}
+#zh-front table.stack thead{display:none}
+#zh-front table.stack tr{display:flex;flex-wrap:wrap;gap:2px 10px;border:1px solid #e7e7e7;border-radius:6px;padding:8px 10px;margin:0 0 8px}
+#zh-front table.stack td{border:0;padding:0;font-size:15px;flex:1 1 100%}
+#zh-front table.stack td.short{flex:0 1 auto}
+#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%;max-width:none;order:-2}
+#zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
+#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
+}
+"""
+
 _MATHJAX = (
     '<script>window.MathJax={tex:{inlineMath:[["\\\\(","\\\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script>'
     '<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>'
 )
 
 
+_PLUGINS = [
+    "table",
+    "strikethrough",
+    "footnotes",
+    "math",
+    "task_lists",
+    "def_list",
+    "url",
+]
+_RULE = re.compile(r"^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$")
+_PIPE = re.compile(r"(?<!\\)\|")
+_WIDE_PIPE = re.compile(r"(?:(?<=\s)|^)\|(?=\s|$)")
+
+
+def _fit(row: str, n: int) -> str:
+    """A table row with exactly ``n`` cells: a bare ``|`` inside a cell (``|r|``) becomes a character, a short row gets
+    empty cells. A row this cannot settle is left as it is."""
+    text = row.strip()
+    inner = text[1:] if text.startswith("|") else text
+    if inner.endswith("|") and not inner.endswith("\\|"):
+        inner = inner[:-1]
+    cells = _PIPE.split(inner)
+    if len(cells) > n:
+        wide = _WIDE_PIPE.split(
+            inner
+        )  # a border has a space (or the row's end) on both sides
+        if len(wide) != n:
+            pair = re.sub(r"\|([^|\n]{1,60}?)\|", "\0\\1\0", inner)
+            wide = _PIPE.split(pair)
+        if len(wide) != n:
+            return row
+        cells = [_PIPE.sub("&#124;", c).replace("\0", "&#124;") for c in wide]
+    cells += [" "] * (n - len(cells))
+    return "|" + "|".join(cells) + "|"
+
+
+def _safe_tables(markdown: str) -> str:
+    """The Markdown with every table row at the width of its header, so that one stray ``|`` does not break the table (the
+    file itself is not touched)."""
+    lines, fence = markdown.split("\n"), False
+    i = 0
+    while i < len(lines):
+        if lines[i].lstrip().startswith("```"):
+            fence = not fence
+        rule = lines[i + 1] if i + 1 < len(lines) else ""
+        if not fence and "|" in lines[i] and "|" in rule and _RULE.match(rule):
+            n = len(_PIPE.split(rule.strip().strip("|")))
+            j = i
+            while j < len(lines) and "|" in lines[j] and lines[j].strip():
+                if j != i + 1:
+                    row = lines[j].strip().strip("|")
+                    if len(_PIPE.split(row)) != n:
+                        lines[j] = _fit(lines[j], n)
+                j += 1
+            i = j
+            continue
+        i += 1
+    return "\n".join(lines)
+
+
+#: the words of a 结果 column, each with its colour
+_STATE = {
+    "过": "yes",
+    "没过": "no",
+    "成立": "yes",
+    "不成立": "no",
+    "说不清": "unsure",
+}
+
+
+def _label_tables(body: str) -> str:
+    """In the front: each cell knows its column's name, a table of words may become cards on a phone, and the word of a
+    result gets its colour."""
+
+    def table(m: "re.Match[str]") -> str:
+        t = m[0]
+        names = [
+            re.sub(r"<[^>]+>", "", h)
+            for h in re.findall(r"<th[^>]*>(.*?)</th>", t, re.S)
+        ]
+        longest = 0
+
+        def row(r: "re.Match[str]") -> str:
+            nonlocal longest
+            k = -1
+
+            def cell(c: "re.Match[str]") -> str:
+                nonlocal k, longest
+                k += 1
+                word = re.sub(r"<[^>]+>", "", c[2]).strip()
+                longest = max(longest, len(word))
+                name = names[k] if k < len(names) else ""
+                state = _STATE.get(word)
+                state = state or ("short" if len(word) <= 12 else None)
+                cls = f' class="{state}"' if state else ""
+                return f'<td{c[1]}{cls} data-th="{html.escape(name)}">{c[2]}</td>'
+
+            return re.sub(r"<td([^>]*)>(.*?)</td>", cell, r[0], flags=re.S)
+
+        t = re.sub(r"<tr>.*?</tr>", row, t, flags=re.S)
+        return (
+            t.replace("<table>", '<table class="stack">', 1)
+            if longest > 14 and len(names) > 2
+            else t
+        )
+
+    return re.sub(r"<table>.*?</table>", table, body, flags=re.S)
+
+
+def render_front(
+    front: "Front", folder: str, root: Optional[Path]
+) -> Tuple[str, List[str], Dict[str, str]]:
+    """``(html, missing figures, figures shown)`` of a Chinese front."""
+    renderer = _FrontRenderer(folder, root)
+    body = mistune.create_markdown(renderer=renderer, plugins=_PLUGINS)(
+        _safe_tables(front.text)
+    )
+    body = re.sub(
+        r"<p>(结论[：:].*?)</p>", r'<p class="answer">\1</p>', body, count=1, flags=re.S
+    )
+    return _label_tables(body), renderer.missing, renderer.above
+
+
 def render(
-    markdown: str, repo_path: str, root: Optional[Path]
+    markdown: str,
+    repo_path: str,
+    root: Optional[Path],
+    front: Optional["Front"] = None,
+    day: str = "",
 ) -> Tuple[str, List[str]]:
-    """``(page, missing figures)`` for the Markdown file at ``repo_path`` (relative to ``root``)."""
+    """``(page, missing figures)`` for the Markdown file at ``repo_path`` (relative to ``root``), with its Chinese
+    ``front`` above it when there is one; ``day`` is the day the original was written.
+    """
+    from alpha_research.research_pack.home import zh_front
+
     folder = repo_path.rsplit("/", 1)[0] if "/" in repo_path else ""
     renderer = _Renderer(folder, root)
-    md = mistune.create_markdown(
-        renderer=renderer,
-        plugins=[
-            "table",
-            "strikethrough",
-            "footnotes",
-            "math",
-            "task_lists",
-            "def_list",
-            "url",
-        ],
+    top, missing = "", []  # type: str, List[str]
+    if front:
+        top, missing, renderer.above = render_front(front, folder, root)
+    body = mistune.create_markdown(renderer=renderer, plugins=_PLUGINS)(
+        _safe_tables(markdown)
     )
-    body = md(markdown)
     first = re.search(r"^#\s+(.+)$", markdown, re.M)
-    title = html.escape(first[1].strip() if first else repo_path.rsplit("/", 1)[-1])
+    title = first[1].strip() if first else repo_path.rsplit("/", 1)[-1]
     src = f"{GITHUB}/blob/main/{quote(repo_path)}"
+    english = zh_front.mostly_english(markdown)
     note = (
         f'<div class="note">这一页是 <a href="{src}">{html.escape(repo_path)}</a> 原样转成的网页：格式变了，'
-        "一个数字、一句话都没改，图已嵌进来，仍是英文。</div>"
+        f"一个数字、一句话都没改，图已嵌进来{'，仍是英文' if english else ''}。</div>"
     )
-    page = (
-        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+    marks = (
         f'<meta name="{MARK}" content="{digest(markdown)}">\n'
-        f'<meta name="{SOURCE}" content="{html.escape(repo_path.rsplit("/", 1)[-1])}">\n<title>{title}</title>\n'
-        f"<style>{CSS}</style>\n{_MATHJAX}\n</head>\n<body>\n<main>\n{note}\n{body}\n</main>\n</body>\n</html>\n"
+        f'<meta name="{SOURCE}" content="{html.escape(repo_path.rsplit("/", 1)[-1])}">\n'
     )
-    return page, renderer.missing
+    css, lang = CSS, "en" if english else "zh-CN"
+    if front:
+        title, lang, css = front.title, "zh-CN", CSS + FRONT_CSS
+        marks += f'<meta name="{FRONT}" content="{digest(front.text)}">\n'
+        body = (
+            f'<section id="zh-front" lang="zh-CN">\n{top}</section>\n'
+            f'<details class="original" lang="{"en" if english else "zh-CN"}">'
+            f"<summary>{_original(english, day)}</summary>\n{note}\n{body}\n</details>"
+        )
+    else:
+        body = f"{note}\n{body}"
+    page = (
+        f'<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        f"{marks}<title>{html.escape(title)}</title>\n"
+        f"<style>{css}</style>\n{_MATHJAX}\n</head>\n<body>\n<main>\n{body}\n</main>\n</body>\n</html>\n"
+    )
+    return page, missing + renderer.missing
+
+
+def _original(english: bool, day: str) -> str:
+    when = f"{day} 写的，" if day else ""
+    return f"{'英文原文' if english else '原文'}（{when}一个数字、一句话都没改）"
+
+
+# ------------------------------------------------- the front of a page this module did not make
+
+_SECTION = re.compile(
+    r'<section id="zh-front"[^>]*data-front="([0-9a-f]{64})"[^>]*>.*?</section><!-- /zh-front -->\n?',
+    re.S,
+)
+_BUILT = re.compile(r'<meta name="built-by"[^>]*>')
+_NOTE = re.compile(r'<div class="note">这一页是.*?</div>\n?', re.S)
+TEARSHEET_LINE = "这是程序自动出的英文成绩单，只列一个组合的收益、回撤和波动，不下结论。它属于哪张卡、说明什么，看那张卡的报告。"
+
+
+def put_front(
+    page: str,
+    front: "Front",
+    folder: str,
+    root: Optional[Path],
+    day: str = "",
+    fold: bool = True,
+) -> Tuple[str, List[str]]:
+    """``page`` with its Chinese front as one marked section at the top, in the place of an earlier one. Nothing else of the
+    page changes, but for one thing: its English part is folded as on a converted page, once. Where a script built the
+    page from an ``eda.md`` (``built-by``) that is what follows the first heading, so the lead's box stays open; on a page
+    somebody made it is all of it, unless it holds a lead's box. ``fold=False`` leaves it open (a tear sheet).
+    """
+    body, missing, _ = render_front(front, folder, root)
+    section = (
+        f'<section id="zh-front" lang="zh-CN" data-front="{digest(front.text)}">'
+        f"<style>{FRONT_CSS}</style>\n{body}</section><!-- /zh-front -->\n"
+    )
+    page = _SECTION.sub("", page, count=1)
+    if _BUILT.search(page[:4000]) and '<details class="original"' not in page:
+        start, end = page.find('<h1 id="'), page.rfind("</main>")
+        if 0 < start < end and zh_words_low(page[start:end]):
+            # the line that says what the English text is stands with it
+            note = _NOTE.search(page[:start])
+            said = note[0] if note else ""
+            page = (
+                f'{page[:start].replace(said, "", 1)}<details class="original" lang="en">'
+                f"<summary>{_original(True, day)}</summary>\n{said}{page[start:end]}</details>\n{page[end:]}"
+            )
+    at = re.search(r"<main[^>]*>\n?", page) or re.search(r"<body[^>]*>\n?", page)
+    if at:
+        cut = at.end()
+    else:  # a page without a body tag: after what belongs to its head
+        head = re.match(
+            r"(?:\s*(?:<!doctype[^>]*>|<html[^>]*>|<head[^>]*>.*?</head>|<meta[^>]*>|<link[^>]*>|<title>.*?</title>"
+            r"|<style[^>]*>.*?</style>|<!--.*?-->))*\s*",
+            page,
+            re.S | re.I,
+        )
+        cut = head.end() if head else 0
+    if fold and '<details class="original"' not in page and "lead-note" not in page:
+        ends = [n for n in (page.rfind(x) for x in ("</main>", "</body>")) if n > cut]
+        end = ends[0] if ends else len(page)
+        if zh_words_low(page[cut:end]):
+            page = (
+                f'{page[:cut]}<details class="original" lang="en" ontoggle="{_REDRAW}">'
+                f"<summary>{_original(True, day)}</summary>\n{page[cut:end]}</details>\n{page[end:]}"
+            )
+    return page[:cut] + section + page[cut:], missing
+
+
+#: a chart drawn while its fold was shut has no width: opening the fold tells the page to fit its charts again
+_REDRAW = "window.dispatchEvent(new Event('resize'))"
+_NOT_TEXT = re.compile(r"<(script|style)\b.*?</\1>|<!--.*?-->|<[^>]+>", re.S | re.I)
+
+
+def zh_words_low(page_part: str) -> bool:
+    from alpha_research.research_pack.home import zh_front
+
+    return zh_front.mostly_english(_NOT_TEXT.sub(" ", page_part))
+
+
+def over_closed(
+    rel: str, page: str, paths: Sequence[str], read: Callable[[str], str]
+) -> str:
+    """An exploration page as the home server sends it out. One that has to keep its bytes (:func:`closed_to_edits`) cannot
+    carry its front, so the server puts the ``eda_zh.md`` that waits in the study's folder over it, as it does with the
+    band; the file is not changed. Every other page comes back as it is: it carries its front itself, there is none, or
+    the study has more than one exploration page."""
+    from alpha_research.research_pack.home import reports, zh_front
+
+    if not rel.endswith("_数据探索.html") or front_of(page) or converted_from(page):
+        return page
+    here = posixpath.dirname(rel)
+    for study in (here, posixpath.dirname(here)):
+        if f"{study}/eda_zh.md" not in paths:
+            continue
+        near = (study, f"{study}/report")
+        pages = [
+            p
+            for p in paths
+            if p.endswith("_数据探索.html") and posixpath.dirname(p) in near
+        ]
+        if pages != [rel]:
+            return page
+        front = zh_front.front_of_text(read(f"{study}/eda_zh.md"), "eda_zh")
+        day = reports._day(posixpath.basename(rel)) or reports._day(rel)
+        return put_front(page, front, study, None, day)[0]
+    return page
 
 
 def _tokens(text: str) -> "collections.Counter[str]":
@@ -217,6 +550,13 @@ def lost_words(markdown: str, page: str) -> Dict[str, int]:
     md = re.sub(
         r"</?[A-Za-z][^>]*>", "", md
     )  # raw HTML tags and their attributes are not text
+    page = re.sub(  # the Chinese front is not the original: only what stands below it counts
+        r'<section id="zh-front".*?</section>\s*(?=<details class="original")',
+        "",
+        page,
+        count=1,
+        flags=re.S,
+    )
     body = re.search(r"<main>(.*)</main>", page, re.S)
     text = re.sub(
         r'<div class="note">.*?</div>',
@@ -268,6 +608,15 @@ def target(md_path: str, root: Path) -> str:
     """
     from alpha_research.research_pack.home import pipeline, reports
 
+    if is_front(md_path):
+        own = page_of_front(root / md_path, root)
+        return (
+            own.relative_to(root).as_posix()
+            if own
+            else md_path[: -len(".md")] + ".html"
+        )
+    if md_path.endswith(".html"):
+        return md_path  # a page of somebody's own that gets a line of its own
     folder, _, name = md_path.rpartition("/")
     plain = md_path[: -len(".md")] + ".html"
     here = root / folder
@@ -293,19 +642,117 @@ def target(md_path: str, root: Path) -> str:
 
 def convert(md_path: str, root: Path, force: bool = False) -> Tuple[str, List[str]]:
     """Write the page for one Markdown file under ``root``. Returns ``(state, missing figures)``: state is ``written``,
-    ``fresh`` (already made from this very Markdown), or ``kept`` (a page of somebody's own stands there).
+    ``fresh`` (already made from this very Markdown and this very front), or ``kept`` (a page of somebody's own stands
+    there and has no front to put in). An ``eda_zh.md`` or ``zh_front.md`` is the front of the page it stands beside.
     """
-    src, out = root / md_path, root / target(md_path, root)
-    text = src.read_text(encoding="utf-8")
+    from alpha_research.research_pack.home import zh_front
+
+    src = root / md_path
+    if _is_tearsheet(md_path):
+        return _front_into(src, _tearsheet_front(), root)
+    if is_front(md_path):
+        page = page_of_front(src, root)
+        return (
+            _front_into(page, zh_front.written_front(src), root)
+            if page
+            else ("kept", [])
+        )
+    out = root / target(md_path, root)
+    text, front = src.read_text(encoding="utf-8"), zh_front.front_for(md_path, root)
     if out.exists():
-        old = converted_from(out.read_text(encoding="utf-8", errors="replace"))
+        old_page = out.read_text(encoding="utf-8", errors="replace")
+        old = converted_from(old_page)
         if old is None and not force:
-            return "kept", []
-        if old == digest(text):
+            return _front_into(out, front, root) if front else ("kept", [])
+        if old == digest(text) and front_of(old_page) == _digest_of(front):
             return "fresh", []
-    page, missing = render(text, md_path, root)
-    out.write_text(page, encoding="utf-8")
+    page_html, missing = render(text, md_path, root, front, _written(out, root))
+    out.write_text(page_html, encoding="utf-8")
     return "written", missing
+
+
+def is_front(path: str) -> bool:
+    """A hand-written Chinese front: ``eda_zh.md`` of an exploration, ``zh_front.md`` of an ``index.html``."""
+    return path.rsplit("/", 1)[-1] in ("eda_zh.md", "zh_front.md")
+
+
+def _is_tearsheet(path: str) -> bool:
+    """A generated tear sheet in a card's exploration folder: it stays English and gets one Chinese line on top."""
+    return bool(
+        re.search(r"^knowledge/studies/[^/]*_eda_.*/tearsheet[^/]*\.html$", path)
+    )
+
+
+def _tearsheet_front() -> "Front":
+    from alpha_research.research_pack.home.zh_front import Front
+
+    return Front("英文成绩单", TEARSHEET_LINE + "\n")
+
+
+def _digest_of(front: Optional["Front"]) -> Optional[str]:
+    return digest(front.text) if front else None
+
+
+def _written(page: Path, root: Path) -> str:
+    """The day in a page's name, else in its folder's."""
+    from alpha_research.research_pack.home import reports
+
+    return reports._day(page.name) or reports._day(page.relative_to(root).as_posix())
+
+
+def _front_into(page: Path, front: "Front", root: Path) -> Tuple[str, List[str]]:
+    """Put a front into a page this module did not make."""
+    if closed_to_edits(page, root):
+        return "kept", []
+    text = page.read_text(encoding="utf-8")
+    if front_of(text) == digest(front.text):
+        return "fresh", []
+    # the front's pictures are named from the folder of the Markdown, which is the study's own folder
+    folder = page.parent
+    if not (folder / "eda.md").is_file() and (folder.parent / "eda.md").is_file():
+        folder = folder.parent
+    new, missing = put_front(
+        text,
+        front,
+        folder.relative_to(root).as_posix(),
+        root,
+        _written(page, root),
+        fold=not _is_tearsheet(page.relative_to(root).as_posix()),
+    )
+    page.write_text(new, encoding="utf-8")
+    return "written", missing
+
+
+def closed_to_edits(page: Path, root: Path) -> bool:
+    """True for an old page the growth-chart rule (G139) lets stand only byte for byte (``unchanged`` in
+    ``report_names.yaml``): a front may not go in before its chart is redrawn with the shared book chart.
+    """
+    from alpha_research.research_pack.home import reports
+
+    names = root / reports.RENAMES
+    if not names.is_file():
+        return False
+    listed = reports._yaml(names.read_text(encoding="utf-8")).get("unchanged") or {}
+    return page.relative_to(root).as_posix() in listed
+
+
+def page_of_front(zh_file: Path, root: Path) -> Optional[Path]:
+    """The page a hand-written front belongs to: for ``zh_front.md`` the ``index.html`` beside it; for ``eda_zh.md`` the
+    page made from ``eda.md``, else the one exploration page of the study's folder or of its ``report`` folder.
+    """
+    here = zh_file.parent
+    if zh_file.name == "zh_front.md":
+        return here / "index.html" if (here / "index.html").is_file() else None
+    if (here / "eda.html").is_file():
+        return here / "eda.html"
+    pages = [p for d in (here, here / "report") for p in sorted(d.glob("*_数据探索.html"))]
+    made = [p for p in pages if source_of(_top(p)) == "eda.md"]
+    return next(iter(made or pages), None)
+
+
+def _top(page: Path) -> str:
+    with page.open(encoding="utf-8", errors="replace") as f:
+        return f.read(4000)
 
 
 def source_for(
@@ -343,12 +790,13 @@ def plan(
     root: Path, paths: List[str], files: Dict[str, str]
 ) -> List[Tuple[str, str, str]]:
     """``(card, markdown path, why)`` for every page that needs to be made or made again: the card has a concluded EDA or
-    a recorded test and no page of that kind (``missing``), or its page is a converted copy of a Markdown that changed
-    since (``stale``)."""
+    a recorded test and no page of that kind (``missing``), or a page is a converted copy of a Markdown that changed
+    since, or its Chinese front did (``stale``)."""
     from alpha_research.research_pack.home import reports
 
     choices = reports.declared(files.get(reports.OVERRIDES, ""))
-    out = []
+    out: List[Tuple[str, str, str]] = []
+    seen = set()
     for card, kinds in sorted(reports.required(files, paths).items()):
         got = reports.card_reports(
             card, reports.candidates(card, paths, files), choices.get(card)
@@ -363,21 +811,54 @@ def plan(
             page = root / pk.page.path
             if not page.is_file():
                 continue
-            text = page.read_text(encoding="utf-8", errors="replace")[:4000]
-            made = converted_from(text)
-            if not made:
-                continue
-            name = source_of(text)
-            md = (
-                f"{pk.page.directory}/{name}"
-                if name
-                else pk.page.path[: -len(".html")] + ".md"
-            )
-            if (root / md).is_file() and made != digest(
-                (root / md).read_text(encoding="utf-8")
-            ):
+            seen.add(pk.page.path)
+            md = _stale_source(page, root)
+            if md:
                 out.append((card, md, "stale"))
+    # the pages no card shows first (a second EDA, an old study page) go stale like the others
+    for path in paths:
+        shown = reports._usable(path) or _is_tearsheet(path)
+        if path in seen or not shown or not (root / path).is_file():
+            continue
+        md = _stale_source(root / path, root)
+        if md:
+            out.append((_card_of(path.rsplit("/", 1)[0], root) or "-", md, "stale"))
     return out
+
+
+def _stale_source(page: Path, root: Path) -> Optional[str]:
+    """The Markdown a page has to be made again from: the text it was made from or its Chinese front changed since. None
+    for a page that is up to date, and for a page of somebody's own that has no front to carry.
+    """
+    from alpha_research.research_pack.home import zh_front
+
+    own = page.relative_to(root).as_posix()
+    if _is_tearsheet(own):
+        text = page.read_text(encoding="utf-8", errors="replace")
+        return None if front_of(text) == digest(_tearsheet_front().text) else own
+    top = _top(page)
+    made, name = converted_from(top), source_of(top)
+    if made:
+        md = page.parent / name if name else page.with_suffix(".md")
+        if not md.is_file():
+            return None
+        rel = md.relative_to(root).as_posix()
+        same = made == digest(md.read_text(encoding="utf-8")) and front_of(
+            top
+        ) == _digest_of(zh_front.front_for(rel, root))
+        return None if same else rel
+    for zh in (
+        page.parent / "zh_front.md",
+        page.parent / "eda_zh.md",
+        page.parent.parent / "eda_zh.md",
+    ):
+        if zh.is_file() and page_of_front(zh, root) == page:
+            if closed_to_edits(page, root):
+                return None  # named by ``home check --reports``, not stale: it cannot be made again by this tool
+            text = page.read_text(encoding="utf-8", errors="replace")
+            same = front_of(text) == digest(zh_front.written_front(zh).text)
+            return None if same else zh.relative_to(root).as_posix()
+    return None
 
 
 def refresh(md: Path) -> str:

@@ -1,0 +1,1055 @@
+"""The Chinese front of a report whose own text is English (G284).
+
+Every page the owner opens starts in Chinese: the answer, then what was asked and what came out. The English original
+stands below it, folded, with no number and no sentence changed. A front comes from one of two places:
+
+* **a screen** (``report.md`` of a spec): written here by script, from the report's own tables, the dictionaries below
+  and the card's Chinese line. Nothing is computed anew: a figure in the front is a figure of the report;
+* **an exploration** (``eda.md``): written by hand in ``eda_zh.md`` beside it (format: ``knowledge/studies/TEMPLATE.md``).
+  :func:`number_problems` holds every number of it against ``eda.md`` and ``eda_results.json``.
+
+A spec that reads exchange data (a futures curve, a futures return: found from its inputs, never from a list of cards)
+gets a front in words only: such numbers are not written again anywhere.
+
+Words: 通过 is kept for what may enter the pool (DX186), so a test 过线 or 没过. A gate says what it asks in one plain
+sentence. A label that is not in a dictionary is shown as it is and named by :func:`unknown_labels`, which a test runs
+over every saved report.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Iterable, List, Optional, Sequence, Tuple
+
+CARDS_ZH = "alpha_research/research/cards_zh.yaml"
+LUCK_T = 1.65  # a one-sided 5% test, the reading rule the pages use
+
+
+@dataclass(frozen=True)
+class Front:
+    """The Chinese part of one page: Markdown, and the page's title."""
+
+    title: str
+    text: str  # Markdown, first line "# title"
+    words_only: bool = False  # exchange data: no number, no picture
+    unknown: Tuple[str, ...] = field(default=())  # labels without a Chinese name
+
+
+# ---------------------------------------------------------------- dictionaries
+
+#: naive baselines and books of a screen
+BASELINES = {
+    "equal_weight": "等权一直拿着",
+    "inverse_vol": "波动小的多拿",
+    "momentum_12_1": "追过去一年涨得多的",
+    "reversal_1m": "买上个月跌得多的",
+    "ts_momentum": "自己过去一年涨就拿、跌就不拿",
+}
+BOOKS = {
+    "signal (net)": "按信号买高分、卖空低分",
+    "equal_weight_long": "对照：等权一直拿着",
+    "long_flat (net)": "只买不卖空，看跌就拿现金",
+    "top_minus_ew_net": "买最高分的，减去等权一直拿着",
+    "equal weight, same gate": "对照：等权拿着，也跟着同一个开关停",
+}
+#: the signal's own book where each fund is judged by itself: there are no high and low scores to choose between
+EACH_ITSELF = "按信号买卖：看涨就买，看跌就卖空"
+#: the books of a screen's replay
+REPLAYED = {"signal": "按信号买卖", "long_flat": "只买不卖空"}
+#: why the replay earns less than the books above it, where the card's backtest page has found it out
+REPLAY_WHY = {
+    "momentum_after_gain_xs_idea070": "回测页查过原因：只买 25 只那本，一部分是因为开关关掉以后，前面的算法还留着约四分之一的仓位，"
+    "这里全部卖掉；其余是小账户的成本。按信号买卖那本，差的几乎都是成本。",
+}
+#: screens whose return chart was drawn at one risk (10% a year) before the as-run chart was kept beside it (G275, G276)
+ONE_RISK = ("momentum_after_gain_xs_idea070",)
+MEASURES = {
+    "Sharpe": "夏普（每冒一份风险赚多少）",
+    "CAGR": "年化收益（含现金利息）",
+    "volatility": "波动（一年）",
+    "max drawdown": "最大回撤",
+}
+
+#: what each signal does, in one or two sentences (key: signal_fn)
+RULES = {
+    "treasury_auction_cycle": "每只国债 ETF 只看自己期限的拍卖：拍卖前五个交易日看跌，拍卖当天和之后四天看涨；月底和非农公布前的日子不算。",
+    "betting_against_beta": "给股票 ETF 排名，越不跟着大盘走的分数越高：买分数高的，卖空分数低的。",
+    "breakout_multi": "看价格在最近一段高低区间里的位置，五种长短一起平均：靠近高点就多拿，靠近低点就少拿或卖空。",
+    "commodity_curve_carry": "给五只商品 ETF 排名：近月合约比下一个月的贵得越多，分数越高。",
+    "credit_equity_wedge": "信用利差很窄、股票估值却不高时，多拿股票、少拿公司债；反过来就相反。",
+    "dollar_trend": "美元最近三个月走弱，就多拿美国以外的股票和新兴市场债；走强就相反。",
+    "duration_carry_rolldown": "算出每只国债 ETF 每一份久期能收多少（票息加上曲线不动时的滚动收益），收得多的多拿。",
+    "ewmac_multi": "拿快、慢两条均线比趋势，四种快慢一起平均：趋势向上就多拿，向下就少拿或卖空。",
+    "issuance_private_absorption": "国债发行里要靠私人买家接的那一份，哪一段期限比自己的历史高得最多，就少拿那一段。",
+    "lt_reversal_xs": "给各国股票 ETF 排名：过去五年里（不算最近一年）跌得越多，分数越高。",
+    "xsmom_12_1_after_gain": "在 77 只股票 ETF 里买过去一年涨得多的、卖空涨得少的，但只在这种做法最近一个月赚钱时才做，否则空仓。",
+    "oil_beta_diffusion": "先量出各国股市对油价有多敏感，再乘上最近一个月油价的涨跌，排名买卖。",
+    "oil_shock": "油价最近一个月跌了，就多拿各国股票；涨了就少拿。",
+    "policy_path_priced_change": "短期利率期货里算着要降息，就多拿国债；算着要加息，就少拿。",
+    "rebalance_flow_6040": "只在每月最后五个工作日动手：这个月股票比债券涨得多，就少拿股票、多拿长期国债；反过来就相反。",
+    "reserve_drain": "银行存在美联储的准备金一年里相对银行资产变多，就多拿股票和国债；变少就少拿。",
+    "same_window_seasonality": "看每只股票 ETF 在往年同一段日子里的平均收益，减掉它自己平时的平均，排名买卖。",
+    "stock_bond_corr_regime": "股票和国债最近半年反着走，就多拿国债；同涨同跌，就改拿黄金、商品和抗通胀债。",
+    "stock_bond_hmm_regime": "让一个两种状态的统计模型猜股票和国债现在是反着走还是一起走：反着走就多拿国债，一起走就改拿黄金、商品和抗通胀债。",
+    "trend_saturation": "趋势资金的仓位若已到自己一年里的最高，就反过来减；到了最低，就反过来加。",
+    "tsmom_12_1": "每只 ETF 只跟自己比：过去一年（不算最近一个月）涨了就拿，跌了就卖空，波动大的少拿。",
+    "vol_spike": "VIX 比自己过去一年的平常水平高得越多，越多拿股票。",
+}
+#: the same for the condition tests (key: the spec's folder)
+GATES_OF = {
+    "cond_rv_stress_gate_equity_rp": "五只股票 ETF 按风险均分着拿。标普最近一个月的波动冲到历史上最高的那一小段时，全部换成现金。",
+    "cond_sbcorr_gate_6040_bond_leg": "股票六成、国债四成。股票和国债最近半年同涨同跌时，把国债那一份换成现金。",
+    "cond_thresh_disp_gate_track_a_rp": "十八只 ETF 按风险均分着拿。各市场离自己的趋势触发点差不多远（历史上最挤的两成）时，只拿一半，其余放现金。",
+    "cond_trend_gate_6040_equity_leg": "股票六成、国债四成。标普的趋势越弱，股票拿得越少，最少到零，省下的放现金；国债不动。",
+    "cond_trend_gate_equity_rp": "五只股票 ETF 按风险均分着拿。哪一只的趋势弱，就少拿哪一只，最少到零，省下的放现金。",
+    "cond_vix_term_gate_equity_rp": "五只股票 ETF 按风险均分着拿。一个月期的 VIX 比三个月期的高出一成以上时，全部换成现金。",
+    "cond_vol_blend_track_a_rp": "十八只 ETF 按风险均分着拿。换一种量波动的办法来定仓位：七成看最近，三成看过去十年的平均。",
+}
+
+#: figures: file name (without .png) -> (title, how to read it)
+FIGURES = {
+    "ic": (
+        "信号每天猜得准不准",
+        "蓝线是最近一年的平均，红线是从头到当天的平均。0 是没有关系，长期在 0 上面才算有用。",
+    ),
+    "baselines": (
+        "和现成的简单做法比，谁猜得更准",
+        "从左到右：这条信号、等权一直拿着、波动小的多拿、追过去一年涨得多的。柱子越高越准，信号要高过旁边三根才有意思。",
+    ),
+    "folds": (
+        "分成五段日子，每段准不准",
+        "绿色在 0 以上，红色在 0 以下。五段都是绿的才叫稳。",
+    ),
+    "decay": (
+        "信号放几天就不灵了",
+        "横轴是信号出来以后隔了几个交易日才用。线在 0 以上才有用，掉得越快，越要赶着交易。",
+    ),
+    "cumulative": (
+        "照着做，一路赚了多少",
+        "每条线都调到一年 10% 的波动，冒的险一样大，才能直接比高低。都已减掉现金利息和成本。",
+    ),
+    "scores": (
+        "每只基金每天得几分",
+        "分数越高越想拿，低于 0 就是想少拿或卖空。看它变得快不快、是不是老偏在一边。",
+    ),
+    "gate": (
+        "开关什么时候关",
+        "1 是照常拿满，0 是全换成现金，中间是只拿一部分。看它关得多不多、是不是关在该关的时候。",
+    ),
+    "books": (
+        "加不加开关，一块钱变成多少",
+        "红线（gated）加了开关，蓝线（ungated）没加。两条都调到一年 10% 的波动，冒的险一样大，红线在上面才算有用。",
+    ),
+    "drawdown": ("从最高点跌下来多少", "红线（gated）加了开关，蓝线（ungated）没加。越往下，离前面的最高点越远；看红线的坑是不是浅一些。"),
+    "crisis": (
+        "最糟的五个月里各亏多少",
+        "每组三根，从左到右：股债六四、没加开关的、加了开关的。加了开关的那根越短越好。",
+    ),
+    "native": (
+        "按整股成交、每单收手续费，再算一遍",
+        "review engine 是快的算法，native 是按整股一单一单成交的算法。同一种做法的两条线应该几乎重合，" "重合说明结果不是计算方式造成的。",
+    ),
+}
+#: a condition whose switch is no switch: how to read its picture (key: the spec's folder)
+GATE_HOW = {
+    "cond_vol_blend_track_a_rp": "这里不是一开一关，而是一直在调。0.5 是和原来拿得一样多，高过 0.5 是多拿，低过是少拿。"
+    "2020 年春天大多冲到 1 附近，等于多拿一倍。",
+}
+#: the raw inputs of a signal (``feature_*``), folded: name -> (title, how to read it)
+FEATURES = {
+    "conditioner_forecast": ("开关用的读数", "它越过事先写好的线，开关才动。"),
+    "vix_levels": (
+        "两种期限的 VIX",
+        "一个月期的那条平时在下面，跑到三个月期上面就是市场在抢短期保险。",
+    ),
+    "rv_and_threshold": ("标普最近一个月的波动，和触发线", "蓝线碰到触发线，开关才关。"),
+    "rho": ("股票和国债是同涨同跌还是反着走", "0 以下是反着走，国债能挡一挡；0 以上是一起走。"),
+    "filtered_rho": ("统计模型估出来的股债关系", "0 以下是反着走，0 以上是一起走。"),
+    "hmm_inputs": ("喂给统计模型的每日涨跌", "按各自最近的波动缩放过，两条线大小才可比。"),
+    "trigger_distance": (
+        "每只 ETF 离趋势触发点多远",
+        "数字越小，离触发越近。",
+    ),
+    "dispersion": ("各市场的距离差多少", "线低，说明大家挤在差不多的位置。"),
+    "curve": ("国债各期限的利率", "各条线拉开，说明长期利率比短期高得多。"),
+    "carry": ("每只 ETF 的利率减去短期资金利率", "0 以上是拿着就有利息差可收。"),
+    "rolldown": ("曲线不动时，顺着往下滚能赚多少", "0 以上是时间站在持有的一边。"),
+    "momentum_12_1": ("每只基金过去一年的涨跌（不算最近一个月）", "越高，追涨的做法越想买它。"),
+    "winners_minus_losers": (
+        "最近一个月，追涨的做法赚还是亏",
+        "0 以上才动手，0 以下就空仓。",
+    ),
+    "cycle_score": ("离拍卖多近，该看涨还是看跌", "拍卖前是负的，拍卖当天和之后几天是正的。"),
+    "blocked_by_controls": ("哪些日子不算", "1 是月底或非农公布前，这一天没有分数。"),
+    "fp_beta": ("每只基金多大程度跟着大盘走", "1 是和大盘一样；越低，这条规则越想买。"),
+    "credit_spread": ("公司债比国债多付多少利息", "线越低，信用越贵。"),
+    "equity_valuation": ("美国股票总市值和经济规模的比", "线越高，股票越贵。"),
+    "wedge": ("信用和股票，谁更贵", "0 以上是信用更贵，该拿股票；0 以下相反。"),
+    "supply": ("各期限最近一季发了多少国债", "线越高，要接的货越多。"),
+    "fed_change": ("美联储最近一季买进或减掉多少", "0 以上是在买，0 以下是在减。"),
+    "private_share": ("要靠私人买家接的那一份", "线越高，私人要接的越多。"),
+    "lt_return": ("各国股市前几年的涨跌（不算最近一年）", "越低，这条规则越想买。"),
+    "dollar_level": ("美元对一篮子货币的水平", "往上是美元走强。"),
+    "oil_level": ("油价 ETF 的水平", "看信号算的那段涨跌从哪里来。"),
+    "oil_move": ("最近一个月油价的涨跌", "0 以上是涨。"),
+    "vix_level": ("VIX 的水平", "高出平常很多的那几段，就是信号最想买股票的时候。"),
+    "month_to_date_drift": (
+        "这个月股票比该有的六成多出多少",
+        "0 以上是股票涨多了，月底要卖股票的人多。",
+    ),
+    "reserve_ratio": ("准备金占银行资产多少", "往下走就是市场里的钱在变紧。"),
+    "n_years": ("算平均时用了几个往年", "年头越多，平均数越靠得住。"),
+    "trend_position": ("趋势资金大概拿多少", "0 以上是多头，越高越满。"),
+    "realized_vol": ("每只基金最近的波动", "波动大的，同样的分数会少拿一些。"),
+    "priced_path_change": ("期货里算着的利率走向", "0 以上是算着要降，0 以下是算着要加。"),
+}
+_FEATURE_PATTERNS = (
+    (
+        re.compile(r"ewmac_(\d+)$"),
+        "快线 {} 天的均线趋势",
+        "0 以上是趋势向上，越高越强。",
+    ),
+    (
+        re.compile(r"breakout_(\d+)$"),
+        "在最近 {} 天高低区间里的位置",
+        "0 以上是靠近高点，0 以下是靠近低点。",
+    ),
+    (
+        re.compile(r"(CL|NG|GC|SI|HG)_carry$"),
+        "{} 期货近月和下一个月的价差",
+        "0 以上是近月更贵。",
+    ),
+)
+
+#: input kinds that hold no exchange data; any other kind makes a front in words only
+OPEN_KINDS = {
+    "etf_bars",
+    "fred",
+    "macro_calendar",
+    "treasury_auction_calendar",
+    "treasury_auctions",
+}
+#: dataset names of a study that hold exchange data (``study.yaml``, ``inputs[].dataset``)
+_EXCHANGE_SET = re.compile(
+    r"^(databento/|cboe/|features/(options|futures)/|futures/|pysystemtrade/)", re.I
+)
+
+
+# ---------------------------------------------------------------- reading a report
+
+
+Table = Tuple[List[str], List[List[str]]]
+
+
+def _cells(row: str) -> List[str]:
+    return [c.strip() for c in re.split(r"(?<!\\)\|", row.strip().strip("|"))]
+
+
+def tables(report: str) -> List[Tuple[str, Table]]:
+    """``(heading, (header, rows))`` for every table of a report, in order."""
+    out: List[Tuple[str, Table]] = []
+    heading, lines, i = "", report.splitlines(), 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("#"):
+            heading = line.lstrip("#").strip()
+        rule = lines[i + 1] if i + 1 < len(lines) else ""
+        if line.startswith("|") and re.match(r"^\|(?:\s*:?-+:?\s*\|)+\s*$", rule):
+            rows, j = [], i + 2
+            while j < len(lines) and lines[j].startswith("|"):
+                rows.append(_cells(lines[j]))
+                j += 1
+            out.append((heading, (_cells(line), rows)))
+            i = j
+            continue
+        i += 1
+    return out
+
+
+def _table(report: str, heading: str, first: Optional[str] = None) -> Table:
+    for at, (head, rows) in tables(report):
+        if at == heading and (first is None or head[0] == first):
+            return head, rows
+    return [], []
+
+
+def _num(text: str) -> Optional[float]:
+    m = re.search(r"[-+−]?\d[\d,]*(?:\.\d+)?", text or "")
+    return float(m[0].replace(",", "").replace("−", "-")) if m else None
+
+
+def passed(report: str) -> Optional[bool]:
+    """The verdict in the report's title; None when it has none."""
+    m = re.search(r"^# .*screen: \*\*(PASS|FAIL)\*\*", report, re.M)
+    return None if not m else m[1] == "PASS"
+
+
+# ---------------------------------------------------------------- the gates
+
+
+@dataclass(frozen=True)
+class Gate:
+    name: str
+    asks: str
+    needs: str
+    got: str
+    ok: bool
+    why_not: str  # its words in the conclusion when it fails
+
+
+def _names(text: str, unknown: List[str]) -> List[str]:
+    out = []
+    for name in re.split(r",\s*", text.split(":", 1)[-1].strip()):
+        if name and name != "none":
+            if name not in BASELINES:
+                unknown.append(name)
+            out.append(BASELINES.get(name, name))
+    return out
+
+
+def _percent(text: str) -> str:
+    """A p-value as the report has it, read as a chance: 0.035 -> 3.5%."""
+    v = _num(text)
+    return text if v is None else f"{v * 100:.1f}%"
+
+
+def gates(report: str) -> Tuple[List[Gate], List[str]]:
+    """The verdict table in Chinese, and the labels this module does not know."""
+    head, rows = _table(report, "Verdict")
+    unknown: List[str] = []
+    out: List[Gate] = []
+    joint = next((r for r in rows if r[0] == "baseline rule" and "joint" in r[1]), None)
+    for label, value, need, ok in (r[:4] for r in rows):
+        good = ok == "yes"
+        if label.startswith("BH-adjusted p"):
+            out.append(
+                Gate(
+                    "不像碰巧",
+                    "规则若其实没用，光靠运气也能做到这么好的机会有多大？同类想法试得越多，这里算得越严。",
+                    f"不超过 {_percent(need)}",
+                    _percent(value),
+                    good,
+                    "分不清是真有用还是碰巧",
+                )
+            )
+        elif label == "beats every baseline":
+            lost = _names(value, unknown)
+            every = _names(need, unknown)
+            got = "三种都赢了" if good else f"没赢过：{'、'.join(lost)}"
+            needs = "三种都要赢"
+            if joint:
+                needs = "扣掉三种做法能解释的，剩下的收益还要站得住（t 大于 1.645）"
+                got = (
+                    f"剩下的收益 t 只有 {joint[1].split()[-1]}"
+                    if not good
+                    else f"剩下的收益 t 是 {joint[1].split()[-1]}"
+                )
+            out.append(
+                Gate(
+                    "比简单做法好",
+                    f"不用动脑筋的做法有三种：{'、'.join(every)}。它比这些强吗？",
+                    needs,
+                    got,
+                    good,
+                    "没赢过不用动脑筋的简单做法",
+                )
+            )
+        elif label == "IC half-life":
+            days = _num(need)
+            if value.startswith(">"):
+                got = "看了 126 个交易日，还没掉到一半"
+            elif _num(value) == 0:
+                got = "一开始就没有猜对的本事，谈不上能用几天"
+            else:
+                got = f"{value.split()[0]} 个交易日"
+            out.append(
+                Gate(
+                    "够耐用",
+                    "信号的本事过几天会掉到一半？要撑得到下一次调仓。",
+                    f"至少 {days:.0f} 个交易日" if days is not None else need,
+                    got,
+                    good,
+                    "一开始就没有猜对的本事" if _num(value) == 0 else "信号还没等到下次调仓就不灵了",
+                )
+            )
+        elif label == "non-overlapping t":
+            out.append(
+                Gate(
+                    "去掉重复的日子还在",
+                    "只挑互不重叠的日子再算一遍，效果还看得出来吗？",
+                    f"t 至少 {need.lstrip('≥ ')}",
+                    f"t 是 {value}",
+                    good,
+                    "去掉重复的日子就看不出效果",
+                )
+            )
+        elif label.startswith("gated improves"):
+            out.append(
+                Gate(
+                    "加了开关真的更好",
+                    "两边波动调到一样大，加开关的那个好一点吗？",
+                    "比不加的好",
+                    "好一点" if good else "没有更好",
+                    good,
+                    "加了开关没有更好",
+                )
+            )
+        elif label == "baseline rule":
+            continue  # how a baseline is beaten: told in that gate's own row
+        else:
+            unknown.append(label)
+            out.append(Gate(label, "（这一项还没有中文说明）", need, value, good, label))
+    return out, unknown
+
+
+# ---------------------------------------------------------------- the parts of the front
+
+
+def _every(days: Optional[float]) -> str:
+    return {1: "每天", 5: "每周", 21: "每月", 63: "每季"}.get(
+        int(days or 0), f"每 {int(days or 0)} 个交易日"
+    )
+
+
+def _span(days: Optional[float]) -> str:
+    return {
+        1: "下一个交易日",
+        5: "之后一周",
+        21: "之后一个月",
+        63: "之后一个季度",
+    }.get(int(days or 0), f"之后 {int(days or 0)} 个交易日")
+
+
+def _luck(t: Optional[float], first_gate_ok: bool = False) -> str:
+    if t is None:
+        return ""
+    if t <= -LUCK_T:
+        return "t 是负数，而且不小：方向反了"
+    if t < 0:
+        return "t 是负数，方向是反的，大小也跟碰运气分不开"
+    if t < LUCK_T and first_gate_ok:
+        return f"t 比常用的 {LUCK_T} 低一点，刚够过第一道门槛，不算强"
+    if t < LUCK_T:
+        return f"t 低于大约 {LUCK_T}，跟碰运气分不开"
+    return f"t 高过大约 {LUCK_T}，不太像碰运气"
+
+
+def _spec_row(report: str, name: str) -> str:
+    return next((r[1] for r in _table(report, "Spec")[1] if r[0] == name), "")
+
+
+def _main_sentence(report: str, first_gate_ok: bool = False) -> str:
+    head, rows = _table(report, "Primary result")
+    if not rows:
+        return ""
+    row = dict(zip(head, rows[0]))
+    if head[0] == "metric":  # a condition
+        t, n = _num(row["t"]), row["n"]
+        value = _num(row["gated − ungated"])
+        if value is None:
+            return ""
+        more = "多" if value >= 0 else "少"
+        if "crisis_month_mean" in row["metric"]:
+            text = (
+                f"在股债六四组合最糟的那一成月份里（{n} 个月），加了开关平均每月"
+                f"{'少亏' if value >= 0 else '多亏'} {abs(value)} 个百分点，t 是 {row['t']}"
+            )
+        else:
+            text = f"加了开关，夏普{'高' if more == '多' else '低'} {abs(value)}，t 是 {row['t']}"
+        return f"{text}。{_luck(t, first_gate_ok)}。两边的波动已经调到一样大。"
+    mean, t = rows[0][0], _num(row["NW t"])
+    days = [
+        _num(x) for x in _spec_row(report, "primary horizon / rebalance").split("/")
+    ]
+    ranked = "cross_sectional" in _spec_row(report, "scope / kind")
+    what = "信号给的名次" if ranked else "信号指的方向"
+    against = "名次" if ranked else "涨跌"
+    # the pooled time-series measure has no upper end at 1, a rank correlation has
+    scale = "1 是全对，0 是没关系" if ranked else "0 是没关系，正数是说对的时候多"
+    return (
+        f"{what}和{_span(days[0])}真实{against}的吻合度平均是 {mean}（{scale}），"
+        f"t 是 {row['NW t']}。{_luck(t, first_gate_ok)}。"
+    )
+
+
+#: a report's own note on a control that the same gate switches off
+_ALWAYS_HELD = re.compile(
+    r"The (\d+) funds held at equal weight all the time have a Sharpe of ([\d.]+) above cash \(backtest page\); "
+    r"top_(\d+) has ([\d.]+)\.(?!\d)"
+)
+
+
+def _books(report: str, unknown: List[str]) -> List[str]:
+    head, rows = _table(report, "Books", "book")
+    out: List[str] = []
+    alone = "time_series" in _spec_row(report, "scope / kind")
+    if rows:
+        out += ["| 做法 | 年化收益 | 波动 | 夏普 |", "|---|---|---|---|"]
+        for name, ret, vol, sharpe in (r[:4] for r in rows):
+            top = re.fullmatch(
+                r"top_(\d+)( \(net\)| minus equal weight, same gate)", name
+            )
+            zh = BOOKS.get(name)
+            if alone and name == "signal (net)":
+                zh = EACH_ITSELF
+            if top:
+                zh = f"只买分数最高的 {top[1]} 只"
+                zh += "，减去上面那个对照" if "minus" in top[2] else ""
+            if zh is None:
+                unknown.append(name)
+            out.append(f"| {zh or name} | {ret} | {vol} | {sharpe} |")
+        out += [
+            "",
+            "收益都已减掉现金利息和交易成本，所以 0 就等于只拿现金。夏普是每冒一份风险赚多少，越高越好。",
+        ]
+        always = _ALWAYS_HELD.search(report)
+        if always:
+            n, ew, k, own = always.groups()
+            word = "高" if _num(ew) > _num(own) else "低"
+            out += [
+                "",
+                f"表里的等权也会跟着开关停。{n} 只基金一直等权拿着、从不停，夏普是 {ew}（数字来自回测页），比只买 {k} 只的 {own} {word}。",
+            ]
+    head, rows = _table(report, "Books", "")
+    if rows and "gated (vol-matched)" in head:
+        a, b = head.index("ungated (vol-matched)"), head.index("gated (vol-matched)")
+        out += ["| | 不加开关 | 加开关 |", "|---|---|---|"]
+        for r in rows:
+            if r[0] not in MEASURES:
+                unknown.append(r[0])
+            out.append(f"| {MEASURES.get(r[0], r[0])} | {r[a]} | {r[b]} |")
+        out += ["", "两边已经调到一样的波动，可以直接比。"]
+    return out
+
+
+def _against_cash(report: str) -> List[str]:
+    """The strategy beside a plain hold that follows the market as much as it does (DX93), when the report has it."""
+    for _, (head, rows) in tables(report):
+        if not head[0].startswith("Raw, against cash"):
+            continue
+        out = [
+            "| 做法 | 夏普 | 年化收益（含现金利息） | 最大回撤 |",
+            "|---|---|---|---|",
+        ]
+        for r in rows:
+            m = re.match(r"Same-beta hold: (.+) × SPY \+ (.+) × cash", r[0])
+            short = m is not None and m[1].startswith("-")
+            name = (
+                f"对照：卖空 {m[1][1:]} 份标普，拿 {m[2]} 份现金"
+                if short
+                else f"对照：{m[1]} 份标普加 {m[2]} 份现金"
+                if m
+                else "加了开关的组合，扣掉成本"
+                if "conditional screen" in report[:400]
+                else "照规则只买不卖空，扣掉成本"
+            )
+            out.append(f"| {name} | {r[1]} | {r[2]} | {r[3]} |")
+        return out + [
+            "",
+            "对照组合跟着大盘走的程度和这条规则一样。规则要比它好，才算有自己的本事。",
+        ]
+    return []
+
+
+def _legend(report: str, name: str) -> str:
+    """What the English names in the legend of the cumulative picture stand for."""
+    if name != "cumulative":
+        return ""
+    rows = _table(report, "Books", "book")[1]
+    gated = any(row[0] == "equal weight, same gate" for row in rows)
+    words = [
+        "signal 是按信号买卖",
+        "equal_weight 是等权拿着，也跟着同一个开关停" if gated else "equal_weight 是等权一直拿着",
+    ]
+    for row in rows:
+        book = row[0].replace(" (net)", "")
+        top = re.fullmatch(r"top_(\d+)", book)
+        if top:
+            words.append(f"{book} 是只买分数最高的 {top[1]} 只")
+        elif book == "long_flat":
+            words.append("long_flat 是只买不卖空，看跌就拿现金")
+    return f"图里的英文：{'；'.join(words)}。"
+
+
+def _replay(report: str) -> str:
+    """How to read the replay picture of a screen: its lines are two books, both share by share, not two ways to count;
+    empty for a condition, whose picture has both."""
+    head, rows = _table(
+        report, "Native replay (diagnostic, not part of the verdict)", ""
+    )
+    by = {r[0]: r[1:] for r in rows}
+    fast, slow = by.get("Sharpe, vectorized (excess)"), by.get(
+        "Sharpe, native (excess)"
+    )
+    if not fast or not slow:
+        return ""
+    said, kept = [], []
+    for book, a, b in zip(head[1:], fast, slow):
+        top = re.fullmatch(r"top_(\d+)", book)
+        zh = f"只买分数最高的 {top[1]} 只" if top else REPLAYED.get(book, book)
+        said.append(f"{zh}（{book}）的夏普从 {a} 变成 {b}")
+        kept.append((_num(b) or 0.0) >= 0.5 * (_num(a) or 0.0))
+    end = "几乎没变，前面的结果不是计算方式造成的。" if all(kept) else "少了一半以上：照真实下单的方式做，前面那些数字拿不到。"
+    return f"两条线是两种做法，都按整股一单一单成交，本金不大。这样算，{'；'.join(said)}。{end}"
+
+
+def _figure(name: str) -> Optional[Tuple[str, str]]:
+    """``(title, how to read it)`` of one figure of a report, None for a figure this module does not know."""
+    if name in FIGURES:
+        return FIGURES[name]
+    if name.startswith("feature_"):
+        key = name[len("feature_") :].rsplit(".", 1)[-1]
+        if key in FEATURES:
+            return FEATURES[key]
+        for pattern, title, how in _FEATURE_PATTERNS:
+            m = pattern.fullmatch(key)
+            if m:
+                return title.format(m[1]), how
+    return None
+
+
+def figures(report: str) -> List[str]:
+    """The names (without ``.png``) of the figures of a report, in order."""
+    return re.findall(r"!\[[^\]]*\]\(report_assets/([^)]+)\.png\)", report)
+
+
+def _picture(name: str, got: Tuple[str, str], level: str = "###") -> List[str]:
+    title, how = got
+    return [
+        f"{level} {title}",
+        "",
+        f"![{title}](report_assets/{name}.png)",
+        "",
+        f"怎么看：{how}",
+        "",
+    ]
+
+
+# ---------------------------------------------------------------- the front of a screen
+
+
+def spec_of(folder: Path) -> Tuple[Optional[Path], dict]:
+    from alpha_research.research_pack.home import reports
+
+    for name in ("signal.yaml", "condition.yaml"):
+        file = folder / name
+        if file.is_file():
+            return file, reports._yaml(file.read_text(encoding="utf-8"))
+    return None, {}
+
+
+def _closed(inputs: object) -> bool:
+    return any(
+        isinstance(i, dict) and str(i.get("kind")) not in OPEN_KINDS
+        for i in (inputs if isinstance(inputs, list) else [])
+    )
+
+
+def reads_exchange_data(folder: Path) -> bool:
+    """True when a spec reads exchange data: one of its inputs is of a kind that is not on the open list, itself or
+    through a signal its conditioner uses. No spec file at all counts as exchange data: then nothing is known.
+    """
+    file, spec = spec_of(folder)
+    if file is None or not spec:
+        return True
+    if _closed(spec.get("inputs")):
+        return True
+    cond = spec.get("conditioner")
+    if not isinstance(cond, dict):
+        return False
+    if _closed(cond.get("inputs")):
+        return True
+    used = {
+        str(s.get("signal")) for s in cond.get("signals") or [] if isinstance(s, dict)
+    }
+    for other in folder.parent.parent.glob("signals/*/signal.yaml"):
+        _, sig = spec_of(other.parent)
+        if sig.get("signal_fn") in used and _closed(sig.get("inputs")):
+            return True
+    return False
+
+
+def _card_words(card: str, root: Path) -> Tuple[str, str]:
+    """``(short name, Chinese line)`` of a card."""
+    from alpha_research.research_pack.home import mdhtml, reports
+
+    file = root / CARDS_ZH
+    entry = (
+        reports._yaml(file.read_text(encoding="utf-8")).get(card)
+        if file.is_file()
+        else None
+    )
+    line = str(entry.get("zh", "")) if isinstance(entry, dict) else ""
+    return (mdhtml.short_name(line) if line else ""), line
+
+
+def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
+    """The front of one ``report.md``; None when the file is not a recorded screen (no verdict in its title)."""
+    from alpha_research.research_pack.home import mdhtml, reports
+
+    ok = passed(report)
+    if ok is None:
+        return None
+    _, spec = spec_of(folder)
+    condition = "conditioner" in spec or "conditional screen" in report[:400]
+    card = mdhtml._card_of(folder.relative_to(root).as_posix(), root)
+    short, line = _card_words(card, root)
+    named = [reports.NAME.match(f.name) for f in sorted(folder.glob("*_筛选.html"))]
+    short = next((m["short"] for m in named if m), short)  # the page's own short name
+    words_only = reads_exchange_data(folder)
+    got, unknown = gates(report)
+    failed = [g for g in got if not g.ok]
+
+    name = " ".join(x for x in (card, short) if x) or folder.name
+    asked = "当开关用，过一遍门槛" if condition else "一条规则过一遍门槛"
+    title = f"{name}：{asked}"
+    out = [f"# {title}", ""]
+    if ok:
+        out.append("结论：统计检验过线。")
+    else:
+        out.append(f"结论：没过。{'；'.join(g.why_not for g in failed)}。")
+    out.append("")
+    if line:
+        out += [f"想法：{line.rstrip('。')}。", ""]
+    rule = (
+        GATES_OF.get(folder.name)
+        if condition
+        else RULES.get(str(spec.get("signal_fn")))
+    )
+    if rule:
+        when = "每月" if condition else _every(_num(str(spec.get("rebalance_days", 21))))
+        out += [f"照着做的规则：{rule}{when}调一次仓。", ""]
+
+    out += ["## 每道门槛问什么", ""]
+    if words_only:
+        out += ["| 门槛 | 问的是什么 | 过没过 |", "|---|---|---|"]
+        out += [f"| {g.name} | {g.asks} | {'过' if g.ok else '没过'} |" for g in got]
+        out += [
+            "",
+            "这条规则用了交易所的期货数据，授权不许再写出来，所以这里只写文字。数字见下面的原文。",
+            "",
+        ]
+        text = "\n".join(out) + _card_link(card, ok)
+        return Front(title, text, True, tuple(unknown))
+    out += ["| 门槛 | 问的是什么 | 要求 | 实际 | 过没过 |", "|---|---|---|---|---|"]
+    out += [
+        f"| {g.name} | {g.asks} | {g.needs} | {g.got} | {'过' if g.ok else '没过'} |"
+        for g in got
+    ]
+    out.append("")
+    main = _main_sentence(report, bool(got) and got[0].ok)
+    if main:
+        out += ["## 主要结果", "", main, ""]
+
+    have = figures(report)
+    first = next((n for n in ("cumulative", "books") if n in have), None)
+    if first:
+        title_of, how = FIGURES[first]
+        if f"{first}_raw" not in have and folder.name not in ONE_RISK:
+            # an older picture: its lines are not at one risk
+            how = "每条线冒的险不一样大，线高不等于更好，要连下面表里的波动和夏普一起看。"
+        out += _picture(first, (title_of, how + _legend(report, first)))
+    books = _books(report, unknown)
+    if books:
+        out += ["### 几种做法各赚多少", "", *books, ""]
+    cash = _against_cash(report)
+    if cash:
+        out += ["### 和一直拿标普加现金比", "", *cash, ""]
+
+    rest, raw = [], []
+    for n in dict.fromkeys(have):
+        if n == first or n.endswith("_raw"):
+            continue  # the as-run picture stays in the original: its lines do not carry the same risk
+        fig = _figure(n)
+        if fig is None:
+            unknown.append(f"figure {n}")
+            continue
+        if n == "native":
+            said = _replay(report)
+            fig = (fig[0], said + REPLAY_WHY.get(folder.name, "") if said else fig[1])
+        if n == "gate":
+            fig = (fig[0], GATE_HOW.get(folder.name, fig[1]))
+        (raw if n.startswith("feature_") or n == "scores" else rest).append((n, fig))
+    if rest:
+        out += ["## 其他几张图", ""]
+        for n, fig in rest:
+            out += _picture(n, fig)
+    if raw:
+        out += ["<details><summary>信号是怎么算出来的（图）</summary>", ""]
+        for n, fig in raw:
+            out += _picture(n, fig)
+        out += ["</details>", ""]
+    return Front(title, "\n".join(out) + _card_link(card, ok), False, tuple(unknown))
+
+
+def _card_link(card: str, ok: bool) -> str:
+    note = "过线只说明这一次统计检验没被挡下，不等于可以进策略池。" if ok else ""
+    if not card:
+        return f"\n{note}\n" if note else ""
+    return (
+        f"\n## 现在怎么定的\n\n{note}这一页是当时那一次检验。这张卡现在的决定以"
+        f"[{card} 的卡片页](/topic/{card})为准。\n"
+    )
+
+
+def unknown_labels(report: str, folder: Path, root: Path) -> Tuple[str, ...]:
+    front = screen_front(report, folder, root)
+    return front.unknown if front else ()
+
+
+# ---------------------------------------------------------------- the front of an exploration
+
+_OF = re.compile(r"^\s*<!--\s*of:\s*([0-9a-f]{6,64})\s*-->\s*\n?")
+
+
+def zh_beside(md: Path) -> Path:
+    """The hand-written Chinese front of an ``eda.md``: ``eda_zh.md`` in the same folder."""
+    return md.with_name(md.stem + "_zh.md")
+
+
+def written_front(zh_file: Path) -> Front:
+    return front_of_text(zh_file.read_text(encoding="utf-8"), zh_file.stem)
+
+
+def front_of_text(written: str, name: str) -> Front:
+    """A hand-written front from its text; ``name`` is its title when it has no heading."""
+    text = _OF.sub("", written, count=1)
+    head = re.search(r"^#\s+(.+)$", text, re.M)
+    return Front(head[1].strip() if head else name, text.strip() + "\n")
+
+
+def of_stamp(zh_file: Path) -> str:
+    m = _OF.match(zh_file.read_text(encoding="utf-8"))
+    return m[1] if m else ""
+
+
+def front_for(md_path: str, root: Path) -> Optional[Front]:
+    """The Chinese front of the page made from ``md_path`` (repo path), None when it has none."""
+    md = root / md_path
+    if md.name == "report.md" and re.search(
+        r"/research/(signals|conditions)/", md_path
+    ):
+        return screen_front(md.read_text(encoding="utf-8"), md.parent, root)
+    zh = zh_beside(md)
+    return written_front(zh) if zh.is_file() else None
+
+
+# ---------------------------------------------------------------- the numbers check
+
+_NUM = re.compile(
+    r"(?<![\w.])([-+−]?)(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(%|个百分点|个基点|基点|万|亿)?"
+)
+#: numbers a front may use without a source: reading rules and round words
+_FREE = {0.0, 1.0, 2.0, 10.0, 60.0, 40.0, 100.0, 1.65, 1.645}
+_SCALES = {
+    "%": (1.0, 100.0),
+    "个百分点": (1.0, 100.0, 0.01),
+    "个基点": (1.0, 100.0, 1e4),
+    "基点": (1.0, 100.0, 1e4),
+    "万": (1e-4, 1.0),
+    "亿": (1e-8, 1.0, 0.1, 10.0),
+}
+
+
+def _visible(text: str) -> str:
+    """The Markdown without what is no statement: comments, link targets, card ids, dates, list and heading numbers."""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"\]\([^)]*\)", "]", text)
+    text = re.sub(r"标普\s*500|罗素\s*\d+|纳斯达克\s*100", " ", text)  # an index's name
+    text = re.sub(r"\b(?:IDEA|DATA|GL|DX|G|P)-?\d+\b", " ", text)
+    text = re.sub(r"^(#{1,6}\s*)\d+[.、)]?\s", r"\1", text, flags=re.M)
+    text = re.sub(r"^\s*\d+[.)]\s", "", text, flags=re.M)
+    return re.sub(r"(20\d\d)-(\d\d)-(\d\d)", " ", text)
+
+
+def _source_numbers(texts: Iterable[str]) -> List[float]:
+    out = set()
+    for text in texts:
+        for m in re.finditer(
+            r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?:e[-+]?\d+)?", text
+        ):
+            out.add(float(m[0].replace(",", "")))
+    return sorted(out)
+
+
+def number_problems(zh_text: str, sources: Sequence[str]) -> List[str]:
+    """The numbers of a front that none of its sources has. A front may round to fewer digits, read 0.0021 as 0.21% or as
+    21 基点, and write 1.2 亿 for 120,000,000; it may not hold a number of its own."""
+    import bisect
+
+    have = _source_numbers(sources)
+    bad = []
+    for m in _NUM.finditer(_visible(zh_text)):
+        digits, unit = m[2].replace(",", ""), m[3] or ""
+        value = float(digits)
+        if value in _FREE:
+            continue
+        half = 0.5 * 10 ** -(len(digits.split(".")[1]) if "." in digits else 0)
+        for k in _SCALES.get(unit, (1.0,)):
+            lo, hi = (value - half) / k, (value + half) / k
+            if "." not in digits and unit == "":
+                lo, hi = value - 0.5, value + 0.5
+            slack = 1e-9 * max(1.0, abs(hi))
+            i = bisect.bisect_left(have, lo - slack)
+            if i < len(have) and have[i] <= hi + slack:
+                break
+        else:
+            bad.append(m[0].strip())
+    return list(dict.fromkeys(bad))
+
+
+def study_reads_exchange_data(study: dict) -> bool:
+    return any(
+        isinstance(i, dict) and bool(_EXCHANGE_SET.match(str(i.get("dataset") or "")))
+        for i in study.get("inputs") or []
+    )
+
+
+def mostly_english(text: str) -> bool:
+    text = re.sub(r"```.*?```|`[^`]*`|\]\([^)]*\)", " ", text, flags=re.S)
+    zh = len(re.findall(r"[\u4e00-\u9fff]", text))
+    en = len(re.findall(r"[A-Za-z]{2,}", text))
+    return en > 60 and zh < en
+
+
+#: from this day a new English exploration must bring its Chinese front; an older one is only named
+FRONT_FROM = "2026-12-24"
+
+
+#: what a row of an exploration's link table may say: is the sentence under 应该看到 true in the data
+RESULTS = ("成立", "不成立", "说不清")
+
+
+def result_words(front: str) -> List[str]:
+    """What the 结果 column of a hand-written front says beside the three words."""
+    odd = []
+    for _, (head, rows) in tables(front):
+        if "结果" in head:
+            k = head.index("结果")
+            odd += [r[k] if k < len(r) else "" for r in rows]
+    return [w or "(empty)" for w in odd if w not in RESULTS]
+
+
+def exploration_problems(root: Path) -> Tuple[List[str], List[str]]:
+    """``(problems, warnings)`` over every ``eda.md`` / ``eda_zh.md`` of the studies: a front whose English changed since,
+    a result that is none of the three words, a number its sources do not have, a number of an exchange study, and an
+    English exploration with no front.
+    """
+    from alpha_research.research_pack.home import mdhtml, reports
+
+    bad: List[str] = []
+    warn: List[str] = []
+    for eda in sorted((root / "knowledge/studies").glob("*/eda.md")):
+        rel, zh = eda.relative_to(root).as_posix(), zh_beside(eda)
+        text = eda.read_text(encoding="utf-8")
+        if not zh.is_file():
+            if mostly_english(text) and _concluded(text):
+                late = eda.parent.name[:10] >= FRONT_FROM
+                (bad if late else warn).append(
+                    f"{rel}: in English, and no Chinese front beside it (eda_zh.md)"
+                )
+            continue
+        name = zh.relative_to(root).as_posix()
+        page = mdhtml.page_of_front(zh, root)
+        if page and not mdhtml.converted_from(mdhtml._top(page)):
+            if mdhtml.closed_to_edits(page, root):
+                warn.append(
+                    f"{name}: only the home server shows it; {page.name} may not be edited until its growth chart is redrawn (G139)"
+                )
+        front, stamp = zh.read_text(encoding="utf-8"), of_stamp(zh)
+        if not stamp or not mdhtml.digest(text).startswith(stamp):
+            bad.append(
+                f"{name}: eda.md changed since it was written (or no `<!-- of: ... -->` line); read it again and set "
+                f"of: {mdhtml.digest(text)[:12]}"
+            )
+        odd = result_words(front)
+        if odd:
+            bad.append(
+                f"{name}: the 结果 column says {', '.join(RESULTS)} and nothing else, not {', '.join(odd[:4])}"
+            )
+        study = eda.parent / "study.yaml"
+        meta = (
+            reports._yaml(study.read_text(encoding="utf-8")) if study.is_file() else {}
+        )
+        if study_reads_exchange_data(meta):
+            told = _measured(front)
+            if told:
+                bad.append(
+                    f"{name}: the study reads exchange data, so its front holds words only, not {', '.join(told[:6])}"
+                )
+            continue
+        results = eda.parent / "eda_results.json"
+        sources = [text] + (
+            [_flat(results.read_text(encoding="utf-8"))] if results.is_file() else []
+        )
+        lost = number_problems(front, sources)
+        if lost:
+            bad.append(
+                f"{name}: not in eda.md or eda_results.json: {', '.join(lost[:8])}"
+            )
+    # the front of a page that is no exploration: its numbers stand in the study's own notes
+    for zh in sorted((root / "knowledge/studies").glob("**/zh_front.md")):
+        study = root.joinpath(*zh.relative_to(root).parts[:3])
+        notes = [p.read_text(encoding="utf-8") for p in sorted(study.glob("*.md"))]
+        lost = number_problems(zh.read_text(encoding="utf-8"), notes)
+        if lost:
+            bad.append(
+                f"{zh.relative_to(root).as_posix()}: not in the study's notes: {', '.join(lost[:8])}"
+            )
+    return bad, warn
+
+
+def _concluded(eda: str) -> bool:
+    """The exploration has a conclusion (a study still running needs no front yet)."""
+    return bool(re.search(r"^#+ .*(conclusion|recommendation)", eda, re.I | re.M))
+
+
+def _measured(front: str) -> List[str]:
+    """Decimals, percentages and basis points of a front: what a measured number looks like."""
+    out = []
+    for m in _NUM.finditer(_visible(front)):
+        if float(m[2].replace(",", "")) in (LUCK_T, 1.645):
+            continue
+        if "." in m[2] or (m[3] or "") in ("%", "个百分点", "个基点", "基点"):
+            out.append(m[0].strip())
+    return list(dict.fromkeys(out))
+
+
+def _flat(raw: str) -> str:
+    """Every number of a JSON file, one per line (a list's own length counts too: '5 of 9 checks')."""
+    out: List[str] = []
+
+    def walk(x: object) -> None:
+        if isinstance(x, dict):
+            for k, v in x.items():
+                out.append(str(k))
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+        elif isinstance(x, (int, float)) and not isinstance(x, bool):
+            out.append(repr(abs(x)))
+        elif isinstance(x, str):
+            out.append(x)
+
+    try:
+        walk(json.loads(raw))
+    except ValueError:
+        return raw
+    return "\n".join(out)
+
+
+__all__ = [
+    "Front",
+    "exploration_problems",
+    "figures",
+    "front_for",
+    "gates",
+    "number_problems",
+    "reads_exchange_data",
+    "screen_front",
+    "unknown_labels",
+]

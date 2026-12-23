@@ -61,6 +61,7 @@ class Source:
     as_of: str
     live: str  # 实时 | 上次抓取为止
     problem: str = ""
+    detail: str = ""  # commit ids and paths, for the folded line of the page
 
 
 @dataclass
@@ -105,6 +106,9 @@ class View:
     card_runs: List[Any]  # trials only a card records (not in the signal ledger)
     themes: List[Dict]
     sources: List[Source] = field(default_factory=list)
+    models: Dict[str, Dict[str, str]] = field(
+        default_factory=dict
+    )  # model id -> {short, name, card, strategy} of the lineage registry
     covers: Dict[str, Any] = field(
         default_factory=dict
     )  # card -> curves.Cover of its recorded run (G213)
@@ -158,6 +162,10 @@ def _models(files: Dict[str, str]) -> List[dict]:
     """The entries of the lineage registry that can be read."""
     listed = pipeline.read_yaml(files.get(threads.MODELS, ""), list)[0]
     return [m for m in listed if isinstance(m, dict)]
+
+
+def _by_id(models: List[dict]) -> Dict[str, dict]:
+    return {str(m["id"]): m for m in models if m.get("id")}
 
 
 def _unread(files: Dict[str, str]) -> Dict[str, str]:
@@ -263,6 +271,8 @@ class Home:
             Callable[[], Any]
         ] = None  # the reading clone's status (readclone.Status), set by the server
         self._outputs: Tuple[Any, Dict[str, Any]] = (None, {})
+        self._wide: Tuple[str, FrozenSet[str]] = ("", frozenset())
+        self._model_cache: Tuple[Any, Dict[str, Dict[str, str]]] = (None, {})
         self.browser: Optional[
             Callable[[], Any]
         ] = None  # the research browser's build status (browser.Status), set by the server
@@ -496,6 +506,7 @@ class Home:
             ledger_weeks=effort.ledger_by_week(ledger, mondays, runs),
             card_runs=runs,
             themes=_themes(f, rows),
+            models=self._model_names(repo),
             db_problem=db_problem,
             reports_missing="找不到这个文件夹"
             if self.reports_dir and not self.reports_dir.is_dir()
@@ -510,6 +521,23 @@ class Home:
         out.figures, out.figures_problem = self._figures(out)
         out.sources = self._sources(out, db_problem)
         return out
+
+    def _model_names(self, repo: Repo) -> Dict[str, Dict[str, str]]:
+        """model id -> its short and its full name, its card and its strategy (cached while main stays as it is)."""
+        if self._model_cache[0] != repo.sha:
+            self._model_cache = (
+                repo.sha,
+                {
+                    k: {
+                        "short": curves.short_model(m),
+                        "name": str(m.get("name", "")),
+                        "card": str(m.get("card") or ""),
+                        "strategy": str(m.get("strategy_id") or ""),
+                    }
+                    for k, m in _by_id(_models(repo.files)).items()
+                },
+            )
+        return self._model_cache[1]
 
     def _eda_outputs(self, repo: Repo, rows: List[pipeline.Row]) -> Dict[str, Any]:
         """Each card's EDA folders with their committed files, sizes and one line each (cached while main stays as it is)."""
@@ -578,6 +606,7 @@ class Home:
             if m.get("run") and m.get("curve")
         }
         names = {str(m["id"]): str(m.get("name", "")) for m in reg if m.get("id")}
+        shorts = {k: curves.short_model(m) for k, m in _by_id(reg).items()}
         own = {
             card: got.backtest.page.root.rsplit("/", 1)[-1]
             for card, got in picks.items()
@@ -621,6 +650,8 @@ class Home:
         for card, c in got.items():
             c.model_name = names.get(c.model, "")
             c.bench_name = names.get(c.bench_model, "")
+            c.model_short = shorts.get(c.model, "")
+            c.bench_short = shorts.get(c.bench_model, "")
             if c.problem.startswith(curves.MISSING) and c.run in fresh:
                 writing.append(card)
                 c.problem = "曲线文件还没写好，稍后自动再读"
@@ -710,23 +741,35 @@ class Home:
 
     def _sources(self, v: View, db_problem: str) -> List[Source]:
         fetched = self.src.last_fetch()
-        at = f"{fetched:%m-%d %H:%M}" if fetched else "从未"
-        git = f"{self.src.ref} 提交 {v.repo.sha[:8]}（{v.repo.at:%m-%d %H:%M}），上次抓取 {at}"
+        same_day = fetched and fetched.date() == v.repo.at.date()
+        at = (
+            (f"{fetched:%H:%M}" if same_day else f"{fetched:%m-%d %H:%M}")
+            if fetched
+            else ""
+        )
+        git = f"{v.repo.at:%m-%d %H:%M} 的版本，" + (f"{at} 抓取" if at else "还没抓取过")
         missing = {"missing": "没有这个文件"}
         newest = max((r["at"] for r in v.ledger), default=None)
         out = [
-            Source("卡片、探索分析、设定、报告、合并记录、章程", v.now, git, "上次抓取为止", self.fetch_error),
             Source(
-                "GitHub 的已合并 PR 列表（补上没有自己合并提交的）",
+                "卡片、探索分析、设定、报告、合并记录、章程",
+                v.now,
+                git,
+                "上次抓取为止",
+                self.fetch_error,
+                f"{self.src.ref} 提交 {v.repo.sha[:8]}",
+            ),
+            Source(
+                "GitHub 上已合并改动的列表",
                 self._github[2] or v.now,
-                f"{len(v.prs) - len(v.repo.prs)} 个只在这份列表里"
+                f"补上了合并记录里没有的 {len(v.prs) - len(v.repo.prs)} 个"
                 if not v.github_problem
                 else "—",
                 "上次抓取为止",
                 v.github_problem,
             ),
             Source(
-                "信号账本、策略池",
+                "账本和策略池",
                 v.now,
                 f"最新一行 {newest:%m-%d %H:%M}" if newest else "—" if db_problem else "空",
                 "实时",
@@ -754,7 +797,7 @@ class Home:
                 "保存的运行（策略卡片封面的收益曲线）",
                 v.now,
                 f"{len(v.covers)} 张卡有记录的运行，{sum(1 for c in v.covers.values() if c.curve)} 条曲线",
-                "账本或 main 变了才重读",
+                "有新记录时重读",
                 v.covers_problem,
             ),
             Source(
@@ -789,9 +832,10 @@ class Home:
                 Source(
                     f"读不出来的文件：{name}",
                     v.now,
-                    p,
+                    "—",
                     "上次抓取为止",
                     f"{name} {why}：{WITHOUT.get(name, '相关卡片的阶段可能不对')}",
+                    p,
                 )
             )
         broken = {r.id: r.unread for r in v.rows if r.verdict == pipeline.UNREAD}
@@ -824,35 +868,19 @@ class Home:
                     ),
                 )
             )
-        silent = [
-            r.id
-            for r in v.rows
-            if r.owner_waits and r.bucket != "done" and r.id not in asked(v.queue)
-        ]
-        if v.queue and silent:
-            out.append(
-                Source(
-                    "等你决定的卡",
-                    v.now,
-                    f"{len(silent)} 张没有对应的问题",
-                    "实时",
-                    f"{'、'.join(silent)} 在等你决定，但“等你决定”里还没有它的问题，要主管补上",
-                )
-            )
         b = self.browser() if self.browser else None
         if b is not None:
             built = (
-                f"{b.tests} 个试验页，建了 {b.seconds:.0f} 秒（commit {b.sha[:8]}）"
-                if b.built_at
-                else "还没建过"
+                f"{b.built_at:%m-%d %H:%M} 建好，{b.tests} 个试验页" if b.built_at else "还没建过"
             )
             out.append(
                 Source(
                     "研究浏览器的试验页（只读保存的结果，不回测）",
                     b.built_at or v.now,
                     built,
-                    "main 变了才重建",
+                    "有新记录时重建",
                     ("上次重建失败，旧页面还在：" + b.problem) if b.problem else "",
+                    f"建了 {b.seconds:.0f} 秒，提交 {b.sha[:8]}" if b.built_at else "",
                 )
             )
         return out
@@ -887,6 +915,8 @@ class Home:
             if self._changes[0] == repo.sha
             else self.card_changes(repo.sha, repo.history)
         )
+        if self._wide[0] != repo.sha:
+            self._wide = (repo.sha, threads.spread(repo.history, changes, v.rows))
         pre = {}
         for s in row.specs:
             try:
@@ -912,6 +942,7 @@ class Home:
                 tracker,
                 v.notes,
                 texts[0][1],
+                self._wide[1],
             ),
             "family": [by_id[c] for c in family.get(card, [])],
             "decisions": threads.decisions(row, texts),
@@ -932,6 +963,7 @@ def _themes(files: Dict[str, str], rows: List[pipeline.Row]) -> List[Dict]:
         out.append(
             {
                 "theme": str(t.get("theme")),
+                "zh": str(t.get("zh") or ""),
                 "opened": str(t.get("opened", "")),
                 "open": t.get("status") == "open",
                 "folder": p.rsplit("/", 1)[0],

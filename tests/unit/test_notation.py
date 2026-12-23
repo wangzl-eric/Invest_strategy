@@ -89,3 +89,13 @@ def test_book_chart_check_runs_the_notation_check(tmp_path):
 
 def test_r_squared_alone_is_not_page_math():
     assert nt.problems(page("<p>回归的 $R^2$ 是 0.12。</p>")) is None
+
+
+def test_the_example_column_goes_when_no_row_has_one_and_phones_get_blocks():
+    bare = [(s, r, m, u, x) for (s, r, m, u, _), x in zip(ROWS[:2], ("", "—"))]
+    html = nt.notation_table(bare)
+    assert "<th>单位</th>" in html and "例子（真实数据）</th>" not in html
+    assert html.count("<td>") == 8 and "—" not in html.split("<table>")[1]
+    one = nt.notation_table([bare[0], ROWS[1]])  # one example is enough to keep it
+    assert "<th>例子（真实数据）</th>" in one and one.count("<td>") == 10
+    assert nt.PHONE_CSS in html and nt.PHONE_CSS.count("{") == nt.PHONE_CSS.count("}")

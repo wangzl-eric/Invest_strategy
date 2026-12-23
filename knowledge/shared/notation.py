@@ -31,6 +31,20 @@ from typing import Iterable, List, Optional, Sequence, Set, Tuple
 
 COLUMNS = ("符号", "读法", "意思（白话）", "单位", "例子（真实数据）")
 
+#: On a phone the five columns were one to three characters wide (G284): each symbol becomes one block, its meaning in
+#: full width. The home server puts the same rules over the pages saved before (``home/layer.py``).
+PHONE_CSS = """@media (max-width:760px){
+.notation table,.notation tbody,.notation tr,.notation td{display:block;width:auto}
+.notation thead{display:none}
+.notation tr{border:1px solid #ddd;margin:0 0 8px;padding:6px 10px}
+.notation td,.notation td:first-child{border:0;padding:1px 0;text-align:left;white-space:normal;position:static}
+.notation td:empty{display:none}
+.notation td:nth-child(2)::before{content:"读作 "}
+.notation td:nth-child(4)::before{content:"单位："}
+.notation td:nth-child(5)::before{content:"例子："}
+.notation td:is(:nth-child(2),:nth-child(4),:nth-child(5)){color:#5f5f5f}
+}"""
+
 _SECTION = re.compile(
     r"<section[^>]*class=[\"'][^\"']*\bnotation\b[^\"']*[\"'][^>]*>[\s\S]*?</section>",
     re.I,
@@ -71,8 +85,13 @@ def notation_table(
     """The section: one row per symbol, (TeX symbol, how to read it, plain meaning, unit, a real example).
 
     ``delim`` wraps the symbol for the page's MathJax: ``("$", "$")`` on pages that set
-    ``inlineMath: [['$','$']]``. Text cells are escaped; the symbol is TeX."""
+    ``inlineMath: [['$','$']]``. Text cells are escaped; the symbol is TeX. The last column is left out when no row
+    has an example."""
     body = []
+    rows = [list(row) for row in rows]
+    blank = ("", "-", "—", "–")
+    bare = all(len(r) == len(COLUMNS) and r[-1].strip() in blank for r in rows)
+    shown = COLUMNS[:-1] if bare else COLUMNS
     for row in rows:
         cells = list(row)
         if len(cells) != len(COLUMNS):
@@ -83,14 +102,14 @@ def notation_table(
         if not sym or not all(c.strip() for c in rest[:2]):
             raise ValueError(f"symbol, reading and meaning are required: {cells!r}")
         tds = [f"<td>{delim[0]}{_html.escape(sym, quote=False)}{delim[1]}</td>"]
-        tds += [f"<td>{_html.escape(c)}</td>" for c in rest]
+        tds += [f"<td>{_html.escape(c)}</td>" for c in rest[: len(shown) - 1]]
         body.append("<tr>" + "".join(tds) + "</tr>")
-    head = "".join(f"<th>{c}</th>" for c in COLUMNS)
+    head = "".join(f"<th>{c}</th>" for c in shown)
     extra = f'<p class="notation-note">{_html.escape(note)}</p>' if note else ""
     return (
         '<section class="notation"><style>.notation table{border-collapse:collapse;font-size:14px;margin:6px 0}'
         ".notation th,.notation td{border:1px solid #ddd;padding:4px 8px;text-align:left;vertical-align:top}"
-        ".notation th{background:#f4f6f8}</style>"
+        f".notation th{{background:#f4f6f8}}{PHONE_CSS}</style>"
         f"<h3>{_html.escape(title)}</h3>{extra}<table><thead><tr>{head}</tr></thead><tbody>"
         + "".join(body)
         + "</tbody></table></section>"

@@ -5,6 +5,8 @@ was read (amendments at 01:44 to 01:46 SGT, also before the data) · one run, 04
 b2ec6ce, [breadth.py](breadth.py) → [results.json](results.json) · descriptive only, **0 predictive
 looks**, no trial · page: [report/index.html](report/index.html)*
 
+> **2026-12-23 补注：** 10.49 的宽度线和 0.175 的通过概率已在 2026-12-21 作废（DX165），只算历史；独立下注的个数仍然有效。
+
 > **数据未签收.** The 29 extension roots come from two chains the owner has not signed off:
 > `databento/futures_chain/cme_ext/1d` (23 roots) and `databento/futures_chain/cme_fx/1d` (the six
 > currencies with serial months). Validation reports:

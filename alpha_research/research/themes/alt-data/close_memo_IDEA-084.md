@@ -8,7 +8,7 @@ their own shares. The lead closed the card on 2026-12-12, with no second attempt
 says: officers and directors are on 80% of the open-market purchase filings, and they buy more broadly after their
 industry has fallen. But the score we built mostly ranks habit. 56% of it is each industry's permanent level of buying,
 so it would hold the bank fund and the financial-sector fund in every month. And if the effect were real at the size we
-assumed, our screen would catch it only 17.5% of the time, under the 20% we require. **So the test was never run. We do
+assumed, our screen would catch it only 17.5% of the time, under the 20% we require (history since 2026-12-21, DX165). **So the test was never run. We do
 not know whether insider buying predicts industry returns, only that a test of this score would probably have missed
 it.** No predictive look and no trial were spent.
 
@@ -38,7 +38,7 @@ Each month it ranks 23 US sector and industry funds on $b$. A screen would hold 
 
 | card | goal | data | recommendation | lead | why |
 |---|---|---|---|---|---|
-| IDEA-084 | G89 (card, data), G90 (EDA) | SEC Forms 3, 4 and 5 (lake, signed off), yfinance ETF bars | close | close (lead, 2026-12-12), no second attempt | 56% of the score is each industry's fixed buying level; pass probability 17.5%, under the 20% line |
+| IDEA-084 | G89 (card, data), G90 (EDA) | SEC Forms 3, 4 and 5 (lake, signed off), yfinance ETF bars | close | close (lead, 2026-12-12), no second attempt | 56% of the score is each industry's fixed buying level; pass probability 17.5%, under the 20% line (history since 2026-12-21, DX165; the return link was never measured) |
 
 ## What the data said
 
@@ -68,7 +68,7 @@ changing views would show short bars on both sides of every fund.*
    looked strong: industries differ 2.6 times as much as chance would give. But 73% of that spread is each sector's
    permanent level. Without it the ratio is 1.27, which the plan's own lines call undecided. We only saw this because we
    added checks after the plan. The fixed-level check belongs in the plan.
-3. **Count the independent bets before building the data.** The card already read 17.5% on 2026-12-09, before the SEC
+3. **Count the independent bets before building the data.** The card already read 17.5% (history since DX165) on 2026-12-09, before the SEC
    download. At that effect size, only a pool with about 18 independent bets could have raised it. Measuring that needs
    only fund prices, which we already had, but we measured it after building the SEC pipeline. Next time it comes first.
 4. **Give the effect size a source.** The 17.5% rests on an assumed effect: an IC of 0.03, meaning next month's returns

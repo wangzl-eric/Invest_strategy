@@ -86,7 +86,7 @@ The shifted baseline is post hoc: it was added after the plan, and the plan's ru
 ## 4. Failure conditions
 
 - **`bear_rebound`: does not hold.** The failure was a fear premium that keeps the alarm on into the rebound. No ES measure was in alarm for most of the 63 sessions after any trough (median share in alarm 0 to 0.14), while SPY rose a median 12.9% over those sessions. The chain switches off quickly, but it was not on before the fall either.
-- **`vol_spike` (crashes from calm): holds in form only.**
+- **`vol_spike` (fast crashes): holds in form only.**
   - ES skew alarmed 69, 64 and 49 sessions before the spot alarm in the three fast crashes (peaks 2018-01-26, 2020-02-19 and 2025-02-19).
   - Those alarms came in the calm months before each crash. Skew here is scaled by at-the-money vol, and it reads high when that vol is low (its mean z is −0.49 in `high_vol` sessions).
   - The VIX alarm also came before the spot alarm in all three, by 5, 15 and 49 sessions. Skew was first on VIX in the first two crashes (+64 and +49) and tied in the third.
@@ -118,7 +118,7 @@ None was declared (plan §4): no candidate look reached power 0.20 at the writte
 ## 8. Conclusion
 
 Recommendation: close
-Reason: The who and pressure links hold: index option users are standing put buyers, and their demand moves skew. The trace link fails on all eight measures: none alarms before both the spot fall and the vol alarm in most of the ten SPY falls (best 4 of 10) or the ten IEF falls (best 5 of 10), each about where randomly shifted alarms land, while the VIX alarm itself comes before a 5% fall in 10 of 10. With power 0.023 at the written prior and a frozen CME history, there is nothing to spec.
+Reason: The who and pressure links hold: index option users are standing put buyers, and their demand moves skew. The trace link fails on all eight measures: none alarms before both the spot fall and the vol alarm in most of the ten SPY falls (best 4 of 10) or the ten IEF falls (best 5 of 10), each about where randomly shifted alarms land, while the VIX alarm itself comes before a 5% fall in 10 of 10. With power 0.023 at the written prior (history: the line was abolished on 2026-12-21, DX165) and a frozen CME history, there is nothing to spec.
 Concluded: 2026-12-12
 Lead decision: close (lead, 2026-12-12)
 

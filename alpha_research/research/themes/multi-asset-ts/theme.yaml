@@ -3,6 +3,7 @@
 # 2026-12-03: G30 final: theme closed (stop condition 2; review theme_stop-4). close_memo.md, share_report.md.
 # Check: python -m alpha_research.lead deliverable --theme multi-asset-ts --level final
 theme: multi-asset-ts
+zh: 多资产各自择时
 researcher: multi-asset-ts
 opened: 2026-12-02
 status: closed  # open | closed

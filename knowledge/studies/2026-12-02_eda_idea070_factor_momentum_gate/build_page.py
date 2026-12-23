@@ -308,7 +308,7 @@ def sec_market(s) -> str:
             "每个点是一个月：横轴大盘当月涨跌，纵轴赢家减输家。蓝色是过去一年大盘上涨之后的月份，橙色是下跌之后。线是各自的拟合。",
             f"上涨之后（{up_fit['months']} 个月）线几乎是平的：大盘涨跌和价差无关（解释 {pct(up_fit['r2'], 1)}）。"
             f"下跌之后（{dn['months']} 个月）线向下：大盘反弹时赢家输得多（beta {dn['beta']:+.2f}，解释 {pct(dn['r2'])}）。"
-            f"关着的月份里去掉“beta × 大盘当月回报”之后，仍有 {pct(m['off_still_negative_after_market'])} 是负的。",
+            f"关着的月份里扣掉大盘当月涨跌能解释的那部分之后，仍有 {pct(m['off_still_negative_after_market'])} 是负的。",
             420,
         )
         + chart(
@@ -485,7 +485,7 @@ def sec_overlap(s) -> str:
         h2("它和别的状态重合多少")
         + table(
             "关着时和开着时，各状态出现的比例",
-            ["状态", "关着时", "开着时", "相关 phi"],
+            ["状态", "关着时", "开着时", "重合程度（0 无关，1 完全一样）"],
             rows,
             tight=False,
         )
@@ -622,8 +622,21 @@ def sec_states(s) -> str:
             "但月数少，是看了很多行之后挑出来的，只能当线索。",
             420,
         )
-        + table("负责人事件清单前后的开关", ["事件", "月末", "当月价差", "当月末开关", "下一个月末"], ev)
+        + table("大事件前后的开关", ["事件", "月末", "当月价差", "当月末开关", "下一个月末"], ev)
     )
+
+
+#: the saved notes in Chinese, same numbers (a note that is not here is shown as it was saved)
+NOTES = {
+    "-6.7% when off (t -0.2)": "关着时少 6.7%（t -0.2，和零分不开）",
+    "a turn in 47% of off months against 35% of on months": "关着的月份里 47% 碰上大盘拐弯，开着的 35%",
+    "phi +0.08, mean off run 2.2 months": "和熊市的重合程度 +0.08；关一次平均 2.2 个月",
+    "rank IC -0.0268 (t -0.86) when off": "关着时排名相关 -0.0268（t -0.86）",
+    "rank IC +0.0751 (t 3.00) when on": "开着时排名相关 +0.0751（t 3.00）",
+    "0.46 changes a month inside, 0.41 outside": "高波动时一个月换向 0.46 次，其余 0.41 次",
+    "off 46% inside, 46% outside": "熊市里 46% 的月份关着，其余也是 46%",
+    "0.42 changes a month after, 0.42 before": "之后一个月换向 0.42 次，之前 0.42 次",
+}
 
 
 def sec_rows() -> str:
@@ -639,14 +652,20 @@ def sec_rows() -> str:
         "off_in_the_bear_rebound": "熊市里更常关着",
         "gate_flips_more_after_2021": "2021 年以后开关更乱",
     }
-    said = {"holds": "成立", "refuted": "否定", "undecided": "没分出来"}
+    said = {"holds": "成立", "refuted": "否定", "undecided": "说不清"}
     out = []
     for r in rows:
         key = r.get("name") or r.get("check")
-        out.append([names[key], said[r["status"]], r.get("note", "")])
+        out.append(
+            [
+                names[key],
+                said[r["status"]],
+                NOTES.get(r.get("note", ""), r.get("note", "")),
+            ]
+        )
     return (
         h2("事先写定的八项检查")
-        + table("结果（门槛在看数据之前写定）", ["检查", "结果", "关键数字（英文）"], out, tight=False)
+        + table("结果（门槛在看数据之前写定）", ["检查", "结果", "关键数字"], out, tight=False)
         + "<p class='small'>读法规则（事先写定）：第 1、2 行都成立算支持，都被否定算不支持，关着时的相关不低于开着时则不需要试验。"
         "实际是第 1 行没分出来、第 2 行成立、关着低于开着，所以两边都不是。</p>"
     )
@@ -660,13 +679,11 @@ def sec_limits(s) -> str:
         "<li><b>和自相关是同一件事。</b>开着时准、关着时不准，就是价差一个月接一个月有一点惯性。它不是新的独立证据。</li>"
         f"<li><b>只有活到今天的基金。</b>月末参加排名的基金从 {p['names_first']} 只增加到 {p['names_last']} 只（其中 {p['months_under_40_names']} 个月末不足 40 只）。</li>"
         "<li><b>短记忆。</b>只看一个月；更长的“停一停”定义是另一个想法。</li>"
-        "<li><b>底层动量不在任何组合里。</b>它单独做过检验没过（IDEA-064），所以这个开关现在没有可开关的东西。</li>"
-        "</ul>"
-        + h2("建议")
-        + "<p>研究员建议做一次条件检验（<code>signals condition</code>）：12-1 动量排名在 77 只股票基金上，只在开关开着时持有。"
+        "<li><b>底层动量不在任何组合里。</b>它单独做过检验没过（IDEA-064），所以这个开关现在没有可开关的东西。（这是检验之前写的；2026-12-23 起它是入池备选。）</li>"
+        "</ul>" + h2("建议") + "<p>研究员建议做一次条件检验：12-1 动量排名在 77 只股票基金上，只在开关开着时持有。"
         "理由：经济故事有出处（因子本身有惯性），两次读取方向都和想法一致，差 0.102，和这一族里另一个开关（熊市开关，差 0.096）差不多大。"
         "反对的理由：这一族已经读了 10 次；成交额那一环没站住；差别等于早就知道的自相关。</p><p><b>主管的决定（2026-12-23）：</b>检验要做，但直接检验这条规则本身，不做条件检验。理由和做法写在最上面的框里。</p>"
-        "<p class='small'>数据：研究库里 yfinance 的 ETF 日线（77 只股票基金，总回报含派息；数据检查结论 WARN，负责人 2026-11-18 签字（含与 IBKR 的交叉核对）），"
+        "<p class='small'>数据：研究库里 yfinance 的 ETF 日线（77 只股票基金，总回报含派息；数据检查过，有小问题但可以用，2026-11-18 确认；也和 IBKR 的价格对过），"
         "FRED 的 CPI、VIX、联邦基金利率与十年期收益率（按发布时间对齐），NBER 衰退日期（nber.org，引用须注明来源）。描述到 2025-09-30。</p>"
     )
 
@@ -703,7 +720,7 @@ def build() -> Path:
         "<title>IDEA-070 动量停一停 · 数据探索</title>"
         f"<style>{CSS}</style>{mathjax}{plotly_script()}</head><body>"
         "<h1>赢家刚输过一个月，动量还灵不灵（IDEA-070）· 数据探索</h1>"
-        "<p class='sub'>2026-12-23 · 77 只股票基金 · 两次读取到 2021-12-31，描述到 2025-09-30 · 研究目标 G270 · 这是探索页，不是回测报告</p>"
+        "<p class='sub'>2026-12-23 · 77 只股票基金 · 两次读取到 2021-12-31，描述到 2025-09-30 · 这是探索页，不是回测报告</p>"
         + conclusion(s, looks, diff)
         + toc
         + "".join(body)

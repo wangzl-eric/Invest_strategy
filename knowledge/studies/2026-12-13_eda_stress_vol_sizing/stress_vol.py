@@ -596,7 +596,7 @@ def redundancy(d) -> pd.DataFrame:
         g = d.g[t].reindex(idx)
         series = {
             "两速波动比（IDEA-048）": other["vol_blend_ratio"][t],
-            "股市实现波动压力（rv_stress）": other["rv_stress"],
+            "股市实际波动偏高": other["rv_stress"],
             "VIX": other["vix"],
             "记录过的趋势门控（同一基金）": other["trend_gate"][t],
         }

@@ -45,6 +45,7 @@ class Card:
     basis: str  # gross or net, and what costs
     verdict: str  # the recorded verdict, word for word from the record it names
     source: str  # the saved file
+    short: str  # what the picture adds, in one plain paragraph above it
     how: str
     means: str
     extra: List[str] = field(
@@ -96,12 +97,12 @@ CARDS: Dict[str, Card] = {
         basis="蓝线和灰线扣 IBKR Tiered 佣金（10 万美元本金），橙线不计成本；保存的收益不减现金（点“原样”看）；“同样 10% 波动”先减掉三个月国库券的利息",
         verdict="EDA 关闭（主管 2026-12-03）；这条曲线是 G41 记录的一次 P7-3 看数（t −2.28），研究自己写明“这不是证据”。",
         source="real_curve/daily_returns.csv（G41，提交于 c61a401e）",
+        short="上面第 5 点的图没有把波动调到一样。这张图把三条线都调到一年 10% 的波动，起点可以自己选。它用当时保存的每日收益画成，没有重新计算，也不是新的检验。",
         how="蓝线和灰线比：同样的 ETF、同样的成本，择时有没有比一直拿着多赚。橙线和蓝线之差就是佣金。",
         means="减掉国库券利息、调到同样波动后，不计成本的择时和一直拿着差不多（夏普 0.61 对 0.62，1 元变 1.75 元对 1.77 元），扣真实佣金后落在后面（夏普 0.43，1.47 元）：每天约 21 笔小单，几乎都碰到最低收费。",
         extra=[
-            "<b>关闭的理由要重查：</b>这张卡当时关闭，依据是在合成（模拟）世界里检验力为 0/20，也就是“检验看不见这么小的效应”。"
-            "按 DX155/156，模拟数据不能用来做决定，所以这条理由正在重查（G234 审计，见 "
-            "alpha_research/research/framework_audit/2026-12-22_g234_card_audit.md）。曲线本身来自真实数据。",
+            "<b>关闭的理由已查清：</b>模拟世界里的 0/20 不算证据。关闭靠真实数据：扣掉佣金后每年赚 4.2%，"
+            "一直按平均权重拿着同样的 ETF 是 7.3%；唯一一次看数方向是反的（t −2.28）。",
         ],
         notation=[
             ["t", "t", "一次看数的统计量：均值除以它的标准误", "无", "P7-3 记录的 t 为 −2.28"],
@@ -140,14 +141,17 @@ def section(card_id: str, card: Card, folder: Path) -> str:
         extra += f'<section class="notation">{notation_table(card.notation, note="这些符号出自下面的 eda.md 原文。")}</section>'
 
     return f"""<section id="g234-curve" lang="zh-CN">
-<h2>账户曲线（2026-12-22 补上，G234）</h2>
+<h2>调到同样波动，再比一次（2026-12-22 补上）</h2>
+<p>{html.escape(card.short)}</p>
+{chart}
+<p><b>怎么看：</b>{html.escape(card.how)}</p>
+<p><b>说明什么：</b>{html.escape(card.means)}</p>
+<details class="g234-source"><summary>出处、算法和符号（给研究员看）</summary>
 <p class="g234-kind">从保存的每日收益画出，没有重新计算，不是新的看数或试验 · 文件：{html.escape(card.source)}</p>
 <p><b>窗口：</b>{html.escape(card.window)}。<b>口径：</b>{html.escape(card.basis)}。</p>
 <p><b>记录的结论（不变）：</b>{html.escape(card.verdict)}</p>
 {extra}
-{chart}
-<p><b>怎么看：</b>{html.escape(card.how)}</p>
-<p><b>说明什么：</b>{html.escape(card.means)}</p>
+</details>
 </section>
 """
 

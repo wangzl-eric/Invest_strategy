@@ -154,7 +154,9 @@ def decay(d: Mapping[str, Any]) -> go.Figure:
     )
     hl = d.get("half_life_days")
     fig = _layout(
-        fig, f"IC decay (half-life {'n/a' if hl is None else f'{hl:.1f} days'})", 280
+        fig,
+        f"IC decay (half-life {'n/a' if hl is None else 'not defined: IC not positive' if hl == 0 else f'{hl:.1f} days'})",
+        280,
     )
     fig.update_xaxes(title="lag (sessions)")
     return fig
