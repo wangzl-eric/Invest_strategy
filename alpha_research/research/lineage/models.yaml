@@ -2181,9 +2181,9 @@
   - knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate
   - alpha_research/research/signals/momentum_after_gain_xs_idea070
   prs: [459]
-  status: rejected
+  status: tested
   first_seen: 2026-12-23
-  run: momentum_after_gain_xs_idea070@5841d4e5e602#signal
+  run: momentum_after_gain_xs_idea070@5841d4e5e602
 
 - id: M-223
   name: 普通 12-1 动量多空组合（IDEA-070 的比较对象）
@@ -2209,7 +2209,7 @@
   - knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate
   - alpha_research/research/signals/momentum_after_gain_xs_idea070
   prs: [459]
-  status: rejected
+  status: tested
   first_seen: 2026-12-23
   run: momentum_after_gain_xs_idea070@5841d4e5e602#top_third_gated
 
@@ -2237,7 +2237,7 @@
   - knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate
   - alpha_research/research/signals/momentum_after_gain_xs_idea070
   prs: [459]
-  status: rejected
+  status: tested
   first_seen: 2026-12-23
   run: momentum_after_gain_xs_idea070@5841d4e5e602#top_25
 
@@ -2253,4 +2253,4 @@
   prs: [459]
   status: benchmark
   first_seen: 2026-12-23
-  run: momentum_after_gain_xs_idea070@5841d4e5e602#equal_weight
+  run: momentum_after_gain_xs_idea070@5841d4e5e602#对照

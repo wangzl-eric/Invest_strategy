@@ -116,6 +116,16 @@ def test_registry_check_refuses(tmp_path, rows, says):
     assert any(says in p for p in problems), problems
 
 
+def test_a_named_line_of_a_run_needs_the_run_itself(tmp_path):
+    """G277: the home page looks a card's book up under the bare run; IDEA-070's sat under "#signal", so no chart."""
+    path, ideas = write(tmp_path, [model("M-001", run="sig@abc#signal")])
+    got = [p for p in registry.check(path, ideas, tmp_path) if "no entry for" in p]
+    assert len(got) == 1 and "M-001" in got[0]
+    rows = [model("M-001", run="sig@abc"), model("M-002", run="sig@abc#对照")]
+    path, ideas = write(tmp_path, rows)
+    assert not [p for p in registry.check(path, ideas, tmp_path) if "no entry for" in p]
+
+
 def test_a_curve_with_its_run_file_and_columns_passes(tmp_path):
     import gzip
 
