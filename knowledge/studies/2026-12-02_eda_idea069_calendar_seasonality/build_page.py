@@ -34,6 +34,30 @@ _spec = importlib.util.spec_from_file_location("idea069_season", HERE / "season.
 season = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(season)
 
+#: the platform's event list, in the words of IDEA-070's page
+EVENTS = {
+    "gfc_start": "金融危机前股市见顶",
+    "lehman": "雷曼倒闭",
+    "gfc_bottom": "金融危机股市见底",
+    "us_downgrade": "美国评级下调、欧债危机",
+    "taper_tantrum": "缩减购债恐慌",
+    "oil_crash_start": "油价见顶下跌",
+    "cny_devaluation": "人民币贬值",
+    "oil_crash_bottom": "油价见底",
+    "volmageddon": "做空波动率产品爆仓",
+    "q4_2018_start": "2018 年四季度下跌开始",
+    "q4_2018_bottom": "2018 年底见底",
+    "covid_peak": "疫情前高点",
+    "covid_bottom": "疫情底部",
+    "first_hike_2022": "2022 年首次加息",
+    "uk_ldi": "英国养老金危机",
+    "svb": "硅谷银行倒闭",
+    "yen_carry_unwind": "日元套息交易平仓",
+    "us_election_2024": "美国大选",
+    "liberation_day": "美国宣布关税",
+    "israel_iran": "以色列与伊朗冲突",
+}
+
 CSS = """
 body{font-family:-apple-system,"PingFang SC",sans-serif;color:#1f2328;margin:0 auto;max-width:900px;padding:12px 14px 60px;line-height:1.65;font-size:15px}
 h1{font-size:22px;line-height:1.35}h2{font-size:18px;border-bottom:1px solid #d0d7de;padding-bottom:4px;margin-top:34px}h3{font-size:15px}
@@ -199,7 +223,8 @@ def sec_looks(looks, split) -> str:
     ) + chart(
         "按得分排序对下月的预测力（训练期 2005–2021）",
         fig,
-        "每根条是“得分次序与下月收益次序的相关”的月均值。大于零才有用；绿色虚线是同一批基金上 12-1 动量的水平，" "一个排序策略至少要超过它。",
+        "每根条是“得分次序与下月收益次序的相关”的月均值。大于零才有用；绿色虚线是同一批基金上 按过去 12 个月涨幅（跳过最近 1 个月）排名的水平（以下叫动量），"
+        "一个排序策略至少要超过它。",
         "全期和三个子时期都在零以下。t 值绝对值都不到 2，所以不能说“反着做有用”，只能说没有用。"
         "以前在 12 只美国规模风格和大区基金上测过同一个得分（到 2025-03），结果是 +0.016（t = 0.85），同样没过。",
         300,
@@ -242,16 +267,17 @@ def sec_placebo(s, time) -> str:
     fig.add_hline(y=1.0, line=dict(color=INK, width=1, dash="dash"))
     fig.update_yaxes(title="得分离散度 ÷ 对照离散度", range=[0.7, 1.3])
     events = [
-        [e["event"], e["month_end"][:7], f"{e['ratio']:.2f}"] for e in time["events"]
+        [EVENTS[e["event"]], e["month_end"][:7], f"{e['ratio']:.2f}"]
+        for e in time["events"]
     ]
     return h2(
         "得分和“不含日历”的对照比"
     ) + "<p>对照 = 同样的算法，但把往年的窗口往前和往后各错开 63 个交易日（也就是别的月份）。" "对照里没有当月的日历信息，只有噪声和基金自身的特点。</p>" + chart(
-        "得分横向离散度相对对照的比值（12 个月滚动中位数，灰条 = NBER 衰退）",
+        "得分拉得开吗：和“不含日历”的对照比，1 倍就是一样（12 个月滚动中位数，灰条 = NBER 衰退）",
         fig,
         "1.0（虚线）= 得分拉开的距离和对照一样大。事先写定的门槛：1.1 以上算有东西，1.0 以下算没有。",
-        f"249 个月末的中位数是 0.97，大部分时间在 0.9–1.1 之间摆动，均值恒定的检验也没有发现断点"
-        f"（统计量 {time['cusum']['stat']:.2f}，5% 门槛 1.36）。衰退、危机和平时看不出区别。",
+        f"249 个月末的中位数是 0.97，大部分时间在 0.9–1.1 之间摆动，平均水平前后也没有变过"
+        f"（专门的检验得 {time['cusum']['stat']:.2f}，要超过 1.36 才算变了）。衰退、危机和平时看不出区别。",
         300,
         legend=False,
     ) + noise_note(
@@ -567,7 +593,8 @@ def sec_rows() -> str:
         "us_baskets_share_one_calendar": ("失效条件", "美国基金共用一个日历（比值比国家基金低 ≥0.05）"),
         "season_fades_after_2021": ("失效条件", "2021 年以后消退（比值下降 ≥0.05）"),
     }
-    word = {"holds": "成立", "refuted": "<b>不成立</b>", "undecided": "两可"}
+    word = {"holds": "成立", "refuted": "<b>不成立</b>", "undecided": "说不清"}
+    worry = {"holds": "发生了", "refuted": "没有发生", "undecided": "说不清"}
     value = {
         "month_effects_beyond_chance": lambda n: f"{n['share']:.0%}（{n['funds_p_below_005']}/{n['funds']}）",
         "calendar_score_beats_placebo": lambda n: f"{n['median_ratio']:.2f}（按原文算法 {n['median_ratio_as_written']:.2f}）",
@@ -583,7 +610,12 @@ def sec_rows() -> str:
     for r in res:
         key = r.get("check") or r.get("name")
         rows.append(
-            [zh[key][0], zh[key][1], value[key](r["numbers"]), word[r["status"]]]
+            [
+                zh[key][0],
+                zh[key][1],
+                value[key](r["numbers"]),
+                (worry if zh[key][0] == "失效条件" else word)[r["status"]],
+            ]
         )
     return (
         h2("事先写好的九条")
@@ -612,7 +644,7 @@ def sec_limits(s) -> str:
         + "<p>关闭这张卡，不写规格、不做试验。原来的经济故事是“各市场在一年不同时段承担的风险不同，所以同一时段的回报会重复”；"
         "在这批基金、这段历史上，既看不到月份差别超出运气，也看不到它对下月排序有用。能让结论改变的只有两样："
         "长得多的指数历史（库里没有），或者个股层面（文献里效果最明显的地方，库里没有带退市股的个股历史）。两样都不建议现在去做。</p>"
-        "<p class='small'>数据：研究库里 yfinance 的 ETF 日线（77 只股票基金，总回报含派息；数据检查结论 WARN，负责人 2026-11-18 签字（含与 IBKR 的交叉核对）），"
+        "<p class='small'>数据：研究库里 yfinance 的 ETF 日线（77 只股票基金，总回报含派息；数据检查过，有小问题但可以用，2026-11-18 确认（含与 IBKR 的交叉核对）），"
         "FRED 的 CPI 与 VIX（按发布时间对齐），NBER 衰退日期（nber.org，引用须注明来源）。预测力检查只用到 2021-12-31；"
         "其余描述到 2025-09-30。</p>"
     )
@@ -650,7 +682,7 @@ def build() -> Path:
         "<title>IDEA-069 日历季节性 · 数据探索</title>"
         f"<style>{CSS}</style>{mathjax}{plotly_script()}</head><body>"
         "<h1>往年同一个月涨得多的市场，今年这个月还会涨得多吗（IDEA-069）· 数据探索</h1>"
-        "<p class='sub'>2026-12-22 · 77 只股票基金 · 预测力检查到 2021-12-31，描述到 2025-09-30 · 研究目标 G269 · 这是探索页，不是回测报告</p>"
+        "<p class='sub'>2026-12-22 · 77 只股票基金 · 预测力检查到 2021-12-31，描述到 2025-09-30 · 这是探索页，不是回测报告</p>"
         + conclusion(s, looks, split)
         + toc
         + "".join(body)
