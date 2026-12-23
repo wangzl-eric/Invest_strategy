@@ -84,15 +84,16 @@ time, a mark (实时 on the server, 静态副本 in the static copy) and the tab
 work in the static copy too, and the live refresh keeps the chosen tab. A link such as `/#gal` opens a tab.
 
 - **总览**, the first screen, fits a laptop window without scrolling:
-  - five tiles, each one number with a label and a line under it: cards in progress, cards that ever passed a trial,
-    this week's trials (with the weekly cap when the lead's plan file gives one), PRs merged this week, and questions
+  - five tiles, each one number with a label and a line under it: cards in progress, cards that passed (see "通过"
+    below), this week's trials (with the weekly cap when the lead's plan file gives one), PRs merged this week, and questions
     waiting on the owner;
   - **等你决定**, one card per question, the most useful first: the lead's `rank` where it gave one, then the longest
     waiting. The lead's `reply` is highlighted as a phrase the owner can say back. The charter's open questions
     follow as smaller cards;
   - **研究管线**, a board with one column per stage: idea, EDA, screen (with pre-check), review (with adversarial
     review), pool. Every card that is not a method card sits in exactly one column. Its pill says where it stands:
-    等你决定 (an open question names it), 等主管决定, 在做, 停住, 排队 or 已结束. Each pill is a dot and a word, so
+    等你决定 (an open question names it), 等主管决定, 在做, 入池备选 (passed, not in the pool yet), 在策略池, 停住,
+    排队 or 已结束. Each pill is a dot and a word, so
     colour never carries the meaning alone. Stopped and finished cards fold under their column.
 
   The question panel and each column scroll inside themselves.
@@ -315,7 +316,7 @@ again, and a card with no recorded run gets no curve.
     low, most of all on IDEA-086 (`k` 0.46: 22 log points of lead drawn, 1.9 recorded);
   - a review draws `equity_curve.parquet`; reviews saved no comparison series, and the card says so.
 - **The numbers.** Under the cover: Sharpe and maximum drawdown of the drawn line, the comparison line's below them (对照),
-  and the run's verdict, then its date, kind and id. The recorded numbers are on the card's own page; where a recorded
+  and what the run's own test said (过线 or 没过线), then its date, kind and id. The recorded numbers are on the card's own page; where a recorded
   Sharpe was not net of cash (IDEA-096), the page gives both.
 - **A late run's curve (G237).** A row recorded late keeps only numbers in its study's `sandbox_log.jsonl`. When its
   lineage entry (`models.yaml`) has a `curve` (`<committed .csv/.csv.gz>#<column>[@<from>:<to>]`, see
@@ -330,13 +331,37 @@ again, and a card with no recorded run gets no curve.
   cover, and the switch 显示训练沙盒的曲线 hides those curves. No such cover exists on 2026-12-21: every late row is
   a trial. Whether sandbox curves are shown at all is open question Q8 of the reporting charter draft.
 - **Order and filters.** Pool first, then cards that passed, then cards with a curve, then the rest, newest first in
-  each. In the live page, a search box and filters for status, family and order run in the page. The static copy
+  each. In the live page, a search box and filters for status (通过, 没通过 and
+  the pills), family and order run in the page. The static copy
   has no script.
 - **Model ids.** Every curve on the page is a model in the lineage registry (G146). The covers' screens and condition
   tests were entered by G213 as M-150 to M-191, two more by G233 (M-213 to M-216), each with its `run`, and its
   comparison as `run: <run>#对照`
   (`docs/plans/2026-12-21_g213_home_redesign/register_cover_models.py`). A curve without an id is not drawn on the
   topic page, and the page says so.
+
+### 通过: the card, not the test (owner, DX186, 2026-12-23)
+
+通过 on the page means one thing: the strategy may go into the strategy pool, or is in it. It is said of a card, never of a
+run. Until that day a green 通过 stood on every card with a recorded PASS, closed ones included, and the owner could not
+tell what had passed. `pipeline.Row.outcome` holds it:
+
+| Card | On the page | From |
+|---|---|---|
+| A book of the card is in the pool (not retired) | 通过 · 在策略池 | the `strategy_pool` table |
+| The owner said so | 通过 · 入池备选 | the card's line `*pool pick:* YYYY-MM-DD · <one sentence>` |
+| Tested, and finished without either | 没通过 · 已结束 | the ledger, the lead's close, a no-go review |
+| The newest run cleared its test, nobody has decided | 检验过线，等主管决定能不能入池 | the ledger |
+| Not tested, or tested and still open | neither word | |
+
+- **The test's own words.** What one run's test said is 过线 or 没过线 (`pipeline.RUN_ZH`), on the cover, in the timeline
+  and in the weekly table. A cleared test is not enough: IDEA-049 and IDEA-067 cleared theirs and are 没通过, because a
+  review and a condition written before the run turned them down. The ledger, `signal_eval.json` and the gates are untouched.
+- **The line stands until something later speaks against it:** a failed run, a lead's close, a no-go review or the status
+  `graveyard` or `screened-fail`. A close of the same day does not (IDEA-070: the lead closed it in the morning, the owner
+  counted it as passed at nine). `scripts/check_ideas_integrity.py` refuses the line without a PASS on a `*screen:*` line,
+  on a card that has been turned down, or twice on one card.
+- **It is not a promotion.** The formal review and `pool promote` stay as they are; the owner decides both.
 
 ### Mounting it in the IBKR Analytics app
 
