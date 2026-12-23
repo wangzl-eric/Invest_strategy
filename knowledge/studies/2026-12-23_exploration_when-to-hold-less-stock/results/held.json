@@ -1,0 +1,84 @@
+{
+ "plain": {
+  "trend": 0.784119,
+  "rv_high": 0.953947,
+  "term": 0.973684,
+  "crowded": 0.884167
+ },
+ "recorded": {
+  "cond_trend_gate_equity_rp": {
+   "card": "IDEA-037",
+   "name": "趋势",
+   "with": 0.270368,
+   "without": 0.629617,
+   "from": "2004-04-30",
+   "to": "2025-04-24",
+   "months": 253,
+   "cash_with": 0.636229,
+   "cash_without": 0.328898,
+   "short_bonds_without": 0.0
+  },
+  "cond_vix_term_gate_equity_rp": {
+   "card": "IDEA-047",
+   "name": "恐慌曲线",
+   "with": 0.600317,
+   "without": 0.612032,
+   "from": "2007-12-31",
+   "to": "2025-04-25",
+   "months": 209,
+   "cash_with": 0.399683,
+   "cash_without": 0.387968,
+   "short_bonds_without": 0.0
+  },
+  "cond_rv_stress_gate_equity_rp": {
+   "card": "IDEA-047",
+   "name": "实际波动",
+   "with": 0.602759,
+   "without": 0.61266,
+   "from": "2008-02-29",
+   "to": "2025-04-25",
+   "months": 207,
+   "cash_with": 0.397241,
+   "cash_without": 0.38734,
+   "short_bonds_without": 0.0
+  },
+  "cond_thresh_disp_gate_track_a_rp": {
+   "card": "IDEA-036",
+   "name": "触发点",
+   "with": 0.061026,
+   "without": 0.071058,
+   "from": "2012-02-29",
+   "to": "2025-03-25",
+   "months": 158,
+   "cash_with": 0.254095,
+   "cash_without": 0.142333,
+   "short_bonds_without": 0.247445
+  },
+  "cond_vol_blend_track_a_rp": {
+   "card": "IDEA-048",
+   "name": "两种速度的波动",
+   "with": 0.034178,
+   "without": 0.072908,
+   "from": "2013-01-31",
+   "to": "2025-03-25",
+   "months": 147,
+   "cash_with": 0.58202,
+   "cash_without": 0.131197,
+   "short_bonds_without": 0.247254
+  },
+  "cond_sbcorr_gate_6040_bond_leg": {
+   "card": "IDEA-001",
+   "name": "股债相关",
+   "with": 0.6,
+   "without": 0.6,
+   "from": "2003-07-31",
+   "to": "2025-04-25",
+   "months": 262,
+   "cash_with": 0.042748,
+   "cash_without": 0.0,
+   "short_bonds_without": 0.0,
+   "bond_with": 0.326718,
+   "bond_without": 0.4
+  }
+ }
+}

@@ -1,0 +1,35 @@
+study: 2026-12-23_eda_crude-curve-holder
+card: IDEA-060
+findings:
+  - zh: "近月便宜时拿原油基金的人付钱，是算术不是发现：2006 年 5 月到 2020 年 3 月 USO 平均每年 −20.2 个百分点，其中换月 −11.8、油价 −9.0；一个月一个月地看，起伏的 97% 却来自油价。"
+    where: "§1 Economic logic"
+    product: [commodity]
+    driver: [carry]
+    who_pays: "一直拿近月合约的基金持有人，付给有油罐的人"
+    when: always
+    evidence: also_2022_2025
+    use: condition
+  - zh: "原油近月便宜跟着低通胀走：通胀 1.5% 以下的 73 个月里 93% 近月便宜，2.5% 以上只有四成左右；衰退里也多一些（71% 对 58%），但只有三次衰退、28 个月。"
+    where: "§3 Standard panels"
+    product: [commodity]
+    driver: [inflation, business_cycle]
+    who_pays: "油多的时候还拿着近月合约的人"
+    when: always
+    evidence: also_2022_2025
+    use: condition
+  - zh: "近月更贵不是安全信号：2014 年 7 月到 10 月近月一直更贵，油价同期跌了 24%。股票最差的 24 个月里原油和股票的相关从 0.39 升到 0.60，但去掉 2008 年 10 月和 2020 年 3 月只有 0.20。"
+    where: "§4 Failure conditions"
+    product: [commodity, equity]
+    driver: [business_cycle]
+    who_pays: "把“近月更贵”当成安全信号的人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "把钱摊在 12 个月份上的 USL 比拿近月的 USO 好，主要是因为波动小：都缩放到 10% 波动后，近月便宜的月份同月只多 0.2 个百分点，近月更贵时也多 0.1 个；83% 来自 2009、2016、2020 三年。价差不告诉你该拿哪一只。"
+    where: "§5 Spec choices"
+    product: [commodity]
+    driver: [carry]
+    who_pays: "挤在近月合约里的基金持有人"
+    when: always
+    evidence: also_2022_2025
+    use: condition

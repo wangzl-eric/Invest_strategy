@@ -1,0 +1,48 @@
+id: 2026-12-23_eda_easing-steepener
+date: 2026-12-23
+title: "EDA: IDEA-099, easing-state steepener, 3 months against 10 years"
+question: "Once the Fed has eased by 0.75 points, is there still a steepening of the 3-month to 10-year curve left, does it come from the short leg, and is it larger than what a DV01-neutral steepener costs to hold?"
+status: complete
+kind: eda
+card: IDEA-099
+data_cutoff: 2021-12-31
+inputs:
+  - name: Fed funds effective rate, to date the easing state and count cycles
+    dataset: fred/macro/global/native
+    series: [DFF]
+    read_from: 1954-07-01
+    frequency: daily
+    check: signed-off
+  - name: 3-month bill, 2-year and 10-year Treasury yields (1970 to 1992 are reserved and not read)
+    dataset: fred/macro/global/native
+    series: [DTB3, DGS2, DGS10, T10Y2Y]
+    read_from: 1993-01-01
+    frequency: daily
+    check: signed-off
+  - name: CPI, for inflation over 12 months
+    dataset: fred/macro/global/native
+    series: [CPIAUCSL]
+    read_from: 1992-01-01
+    frequency: monthly
+    check: signed-off
+  - name: Moody's Baa yield minus the 10-year Treasury, for months of credit stress
+    dataset: fred/macro/global/native
+    series: [BAA10Y]
+    read_from: 1993-01-01
+    frequency: daily
+    check: signed-off
+  - name: SPY, its trading days only (the calendar of regimes.py)
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY]
+    read_from: 1993-01-29
+    frequency: daily
+    check: signed-off
+  - name: NBER business cycle dates and announcement dates (knowledge/shared/eda/nber_cycles.yaml)
+    source: NBER Business Cycle Dating Committee
+    series: [NBER]
+    read_from: 1953-07-01
+    check: spot-checked
+report: 2026-12-23_IDEA-099_降息做陡曲线_数据探索.html
+ideas: [IDEA-099]
+verdict: "Closed (lead, 2026-12-23): the curve steepens in easing cycles, but the 3-month bill shows no underpriced cuts by the plan's line (19 cut quarters, median -0.11 points against overnight money; 0 of 5 positive in 1995-98, 8 of 14 since 2001), the funded steepener kept 1.1 of 13.4 points between hindsight dates over five cycles, 1993-2021, and at equal volatility a 2-year front leg did better unless funding was about 0.3 points cheaper. Bill form only. No predictive look run."
+next_step: "none on this card; a 2-year front leg has no unread history left before 2022 (FRED's 2-year yield starts in 1976-06 and IDEA-097 read it to 2021)"

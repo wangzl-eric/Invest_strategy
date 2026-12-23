@@ -1,0 +1,43 @@
+study: 2026-12-23_exploration_equity-funds-ranked
+card: market
+findings:
+  - zh: "13 只最老的国家基金，每月涨跌的 72% 是一起涨、一起跌（1996-04 到 2025-09，354 个月）；危机进了三年窗口就跳到八成以上（最高 89%），平时六七成。给所有股票基金同一个分数，只是在猜全球股市的方向。"
+    where: "§二 图 3"
+    product: [equity]
+    driver: [other]
+    who_pays: "无：这是描述，没有人在付钱"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "同一个月里最强三分之一减最弱三分之一，同样 13 只基金从 1996 到 2000 年的 10.4 个百分点降到 2010 年以后的 6.1；2001 年以来，恐慌指数高的月份 7.5，低的月份 5.4；大涨的月份和大跌的月份一样宽（8.0 和 7.6）。"
+    where: "§二 图 4、表 4"
+    product: [equity]
+    driver: [volatility]
+    who_pays: "无：强弱按当月自己的涨跌分，不是哪个策略的收益"
+    when: during_stress
+    evidence: also_2022_2025
+    use: none
+  - zh: "巴西基金 40% 的月份在 22 只里的前三分之一，41% 的月份在后三分之一；英国两头各只有约四分之一。谁晃得大谁就常在两头（名次相关 0.96）；先除以各自的晃动幅度，巴西两头都降到 36%。按涨跌排名多半在排谁晃得大。"
+    where: "§二 图 5"
+    product: [equity]
+    driver: [volatility]
+    who_pays: "无"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "美国大盘基金相对池子的强弱和美元同月涨跌的相关是 +0.67（236 个月，去掉两次危机 +0.66）；其中一截只是美元涨时池子多半在跌、美国基金跌得少，扣掉池子的涨跌还剩 +0.43（日本从 +0.47 降到 +0.07）。剩下的有多少是汇率换算，还没有拆开。和费城联储制造业调查的变动，八组里最大只有 0.09。"
+    where: "§三 图 6"
+    product: [equity, fx]
+    driver: [flows]
+    who_pays: "背着美元债的海外借款人（如果拆掉换算以后还有关系）"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "通胀同比上行的月份，澳大利亚和加拿大基金相对领先（相关 +0.22，去掉两次危机 +0.18）；十年实际利率上行的月份相对落后（−0.24）。方向稳，但很弱。"
+    where: "§三 图 6"
+    product: [equity, multi_asset]
+    driver: [inflation, rates]
+    who_pays: "通胀突然上来时，没有资源股的股票持有人"
+    when: always
+    evidence: also_2022_2025
+    use: none
