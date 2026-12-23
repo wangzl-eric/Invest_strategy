@@ -390,6 +390,9 @@ Thursday's (found 2026-12-13, G123). The unit tests run every registered signal 
 A frame of several FRED series has a row for every date any of them has, and the others are blank
 there. `x.reindex(sessions, method="ffill")` looks rows up by date and copies the blank; with
 `.fillna(0)` after it, cash earns nothing that day (found 2026-12-13, G129: 126 sessions of IDEA-085).
+A quick screen's "above cash" charges about 70% of the bill rate: DTB3 / 360, once per trading session. A long-only
+book therefore looks slightly too good there (SPY over IDEA-070's window: Sharpe 0.47, against 0.44 with DTB3 / 252);
+the review's `raw_sharpe.json` uses DTB3 / 252. Recorded runs stay as they are (noted 2026-12-23, G280).
 In an EDA use `load_fred([...], on=sessions)` and `load_cash(sessions)`
 (`knowledge/shared/eda/data.py`). `eda run` refuses a folder with such a line, and a unit test scans
 the repo (`knowledge/shared/eda/blank_rows.py`).

@@ -73,7 +73,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: IDEA-076 option-expiration week in the core ETFs](2026-12-07_eda_idea076_option_expiry_week/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea076_option_expiry_week/eda.md) | [IDEA-076](../reports/IDEAS.md#idea-076) |
 | [EDA: IDEA-077 turn of the month in the core ETFs](2026-12-07_eda_idea077_turn_of_month/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea077_turn_of_month/eda.md) | [IDEA-077](../reports/IDEAS.md#idea-077) |
 | [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_features/report.md) | — |
-| [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | active | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
+| [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
 | [Drawdown early warning, which market information moves first](2026-12-04_drawdown_leaders/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_drawdown_leaders/report.md) | — |
 | [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
@@ -173,7 +173,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-22_exploration_treasuries` · active · data to 2025-09-30
 
 - **Question**: How do US Treasury ETFs and futures behave: what drives their returns, how bad are the tails, how do they sit in the business cycle, inflation and policy, supply and holders, and who moves first in a stress?
-- **Verdict**: Description only, no look spent. 88% of daily yield changes is one level factor; fat tails are daily (IEF excess kurtosis 2.5) not monthly; volatility after good and bad days is the same in Treasuries (IEF 1.31 and 1.28 times) unlike SPY; TLT fell 48% from 2020-08 to 2023-10 and has not recovered; stock-bond correlation turns positive when CPI is above 3%; the three inversions before 2001, 2007 and 2020 led recession peaks by 7, 16 and 8 months; leveraged funds hold a futures short mirrored by asset managers (about 1.1 and 1.2 trillion dollars in 2025-09). Two hypotheses written down, untested.
+- **Verdict**: Description only, no look spent. 88% of daily yield changes is one level factor; fat tails are daily (IEF excess kurtosis 2.5) not monthly; volatility after good and bad days is the same in Treasuries (IEF 1.31 and 1.28 times) unlike SPY; TLT fell 48% from 2020-08 to 2023-10 and has not recovered; stock-bond correlation is positive in months with CPI above 3% (SPY-TLT +0.18, 85 months) only because of 2021-23 (+0.65, 33 months; without them -0.29, 52 months), so one episode and not a usable condition; the three inversions before 2001, 2007 and 2020 led recession peaks by 7, 16 and 8 months; leveraged funds hold a futures short mirrored by asset managers (about 1.1 and 1.2 trillion dollars in 2025-09). Two hypotheses written down, untested.
 - **Next step**: Lead reads the page; every input is signed off (see section 11 of the page); CME-derived sections (OZB implied volatility, daily futures after 2010-05) wait for the Databento terms on file.
 
 | Input | From | Check |
@@ -315,7 +315,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: How wide is the honest range around each simulated pass chance we read against the 10% line, which assumption moves it most, and when our method says 10%, does the test pass about 10% of the time?
 - **Verdict**: No recorded screen, look or review was decided by made-up or resampled data (29 tests, 49 looks, 5 reviews). The 10% pre-trial line was, and 13 cards were stopped or held with it: 11 before any real return was read, IDEA-075 and IDEA-058 after positive real looks. Simulated pass chances cannot tell which side of 10% they are on (G127 5-41% over 300 sets of assumptions), and neither can the one real count we have (2 of 23 windows, 90% range 2-25%). On fake copies of its own markets a 12-month trend keeps 58% of its Sharpe, always-long keeps all. Nothing today tests overfitting as dependence on tuning in and out of sample. On our one recorded book with tuned lookbacks (rp_trend_book_v1, 2005-2021) 17 near-identical settings give Sharpe 0.52-0.66 and no flag: the choice among them did not matter. All fall together in the second half (0.76 to 0.44, 0.6 standard errors); the table does not say why. A formula-only rule would loosen the line for some cards: IDEA-105 at most 9.7% against 5.8%, and IDEA-075 39% against 0.00 if costs are left out (0.1% with them). Five choices for the owner; the first, what feeds the line, is asked alone.
-- **Next step**: owner answers the five choices (O3 and O4 of the charter draft, PR 360); then the revised check on the other recorded books (overfitting.md section 6) as a goal of its own; G127's formula prior waits for choice 1
+- **Next step**: the pre-trial question is settled: DX165 (2026-12-21) abolished the computed pass chance and its 10% line, so G127's formula prior is dropped; still open: the check of tuned settings on the other recorded books (overfitting.md section 6), as a goal of its own
 
 | Input | From | Check |
 |---|---|---|
@@ -1060,7 +1060,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-04_afml_features` · complete · data to 2025-09-30
 
 - **Question**: Is G49's weak within-side meta-label skill caused by the features (7, all from the ETF's own total-return index) or by the trades, and do stronger primaries change the answer?
-- **Verdict**: descriptive: 3 of 15 powered ETF-level family reads passed (trend long: structural breaks and entropy; trend short and tsmom short: peer-relative strength, mostly the same trades; at most about 0.7 expected with no effect); within-side AUC stays at 0.49-0.52 and the gate with the new features does not beat the same-sample gate on G49 features (train Sharpe differences -0.04 to +0.01); date-level market-state features cannot be read on this sample; tail addendum: the gates move the primary's SPY beta from -0.12/-0.26 to +0.12..+0.25 and trail SPY plus cash at the same beta on Sharpe, max drawdown and Calmar
+- **Verdict**: descriptive: 3 of 15 powered ETF-level family reads passed (trend long: structural breaks and entropy; trend short and tsmom short: peer-relative strength, mostly the same trades; at most about 0.7 expected with no effect); within-side AUC stays at 0.49-0.52 and the gate with the new features does not beat the same-sample gate on G49 features (train Sharpe differences -0.04 to +0.01); date-level market-state features cannot be read on this sample; tail addendum: the gates move the primary's SPY beta from -0.12/-0.26 to +0.12..+0.25 and trail SPY plus cash at the same beta on Sharpe, max drawdown and Calmar; no in-sample fit is shown beside these out-of-sample numbers and the books are not shown at equal 10% volatility
 - **Next step**: none on this panel (researcher view: no card); market-state features would need more independent bets or a date-level design with a power read first; lead or owner decides
 
 | Input | From | Check |
@@ -1070,11 +1070,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Two-model ML on 104 core ETFs: direction and bet size
 
-`2026-12-04_afml_two_model` · active · data to 2025-09-30
+`2026-12-04_afml_two_model` · complete · data to 2025-09-30
 
 - **Question**: Can an ML direction model on the 104 core ETFs beat the ungated time-series momentum rule on return and on tail, and does a separate bet-size model trained on its out-of-sample calls add to it?
-- **Verdict**: —
-- **Next step**: stage C read once on 2006-2021 (look 27, report.md, DX79 page in deliverable/): the timing term is negative in all four cells (Sharpe -0.08 to -0.27) and inside the shuffled-label spread; the models forecast whether a barrier is hit (volatility), not direction; net of costs the model-one books lose (Sharpe -0.26 to -0.58) and fall with SPY in the 2008 and 2020 legs where ungated tsmom gains. The four BE item-3 items (looks 28-30, report.md section 7): model two's random bet gate failed its calibration, so it is labelled uncalibrated (PP-098) and used in no conclusion; both exposure- and beta-matched baselines beat all 8 model books on Sharpe and max drawdown; the model books' ES99 is 1.7-2.0x normal; raw-unit features do not tilt the book toward high-vol ETFs. The seen data 2022-01..2025-09 read once (looks 31-33, report.md section 8; plan BJ's bit-for-bit check failed for model two by float rounding of a whole-run weight scale, max \|dq\| 4.5e-11, and the lead amended it to a 1e-9 tolerance before any further run): the same answer: timing Sharpe -1.10 to +0.64 with three of four intervals across 0; model-one books -1.52 to +0.18 net of costs against SPY 0.43 and G52 tsmom -0.27; L-drift's gains in the three SPY falls come from its static net short, which the no-model tilt shows more cheaply; model two's Brier no better than saying 0.5. Next: the lead recounts from the saved files and merges #208
+- **Verdict**: no: on 2006-2021 the direction model did not learn to time and its books lost money. Stage C read once on 2006-2021 (look 27, report.md, DX79 page in deliverable/): the timing term is negative in all four cells (Sharpe -0.08 to -0.27) and inside the shuffled-label spread; the models forecast whether a barrier is hit (volatility), not direction; net of costs the model-one books lose (Sharpe -0.26 to -0.58) and fall with SPY in the 2008 and 2020 legs where ungated tsmom gains. The four BE item-3 items (looks 28-30, report.md section 7): model two's random bet gate failed its calibration, so it is labelled uncalibrated (PP-098) and used in no conclusion; both exposure- and beta-matched baselines beat all 8 model books on Sharpe and max drawdown; the model books' ES99 is 1.7-2.0x normal; raw-unit features do not tilt the book toward high-vol ETFs. The seen data 2022-01..2025-09 read once (looks 31-33, report.md section 8; plan BJ's bit-for-bit check failed for model two by float rounding of a whole-run weight scale, max \|dq\| 4.5e-11, and the lead amended it to a 1e-9 tolerance before any further run): the same answer: timing Sharpe -1.10 to +0.64 with three of four intervals across 0; model-one books -1.52 to +0.18 net of costs against SPY 0.43 and G52 tsmom -0.27; L-drift's gains in the three SPY falls come from its static net short, which the no-model tilt shows more cheaply; model two's Brier no better than saying 0.5.
+- **Next step**: none: PR #208 merged 2026-12-06; no card and no trial came from this study
 
 | Input | From | Check |
 |---|---|---|
@@ -1091,7 +1091,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-04_afml_walkthrough` · complete · data to 2025-09-30
 
 - **Question**: What does the whole AFML meta-label pipeline (CUSUM events, triple barrier, uniqueness weights, walk-forward meta-models, bet size, book) do step by step on real ETF daily data to 2025-09-30?
-- **Verdict**: walkthrough, descriptive only (no card, no trial): trend primary, the meta-models show about no skill within a side (AUC 0.50-0.52); Bollinger reversion primary, some within-side separation (AUC 0.53-0.56, gated net Sharpe 0.31/0.27 vs primary 0.00, equal-weight holding 0.39); same-close fills untested; two design flaws recorded in plan.md s.19
+- **Verdict**: walkthrough, descriptive only (no card, no trial): trend primary, the meta-models show about no skill within a side (AUC 0.50-0.52); Bollinger reversion primary, some within-side separation (AUC 0.53-0.56, gated net Sharpe 0.31/0.27 vs primary 0.00, equal-weight holding 0.39); same-close fills untested; two design flaws recorded in plan.md s.19; every number is out of sample, no in-sample fit was saved, so weak and overfit cannot be told apart, and the books are not shown at equal 10% volatility
 - **Next step**: owner reads deliverable/deliverable.html and report.md; any card on these primaries fixes side-leak, a side-matched clustered null and next-close fills before looking
 
 | Input | From | Check |
@@ -1157,8 +1157,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_power_scout` · complete · data to 2021-12-31
 
 - **Question**: Which of six candidate lenses reaches a pass probability of 0.20 at its plausible IC, through its own pipeline, against a null-centred bar?
-- **Verdict**: No lens reaches power 0.20 under both reads. Calibrated read (realised IC gain = plausible IC, 200 worlds): L2 weekly reversal 0.215, L3 within-class negative skew 0.175 (0.90 at twice its IC); the plan's planted-k read (20 worlds): L1 0.35, L3 0.30, L6 0.25. Breadth limits the rest: about 14 effective bets a period across classes, 48 within class, 6-7 for 12 futures roots.
-- **Next step**: the lead decides which read counts; an IDEA number for L2 or L3 only on the lead's word, then card and EDA plan, no data run
+- **Verdict**: No lens reaches power 0.20 under both reads. Calibrated read (realised IC gain = plausible IC, 200 worlds): L2 weekly reversal 0.215, L3 within-class negative skew 0.175 (0.90 at twice its IC); the plan's planted-k read (20 worlds): L1 0.35, L3 0.30, L6 0.25. Breadth limits the rest: about 14 effective bets a period across classes, 48 within class, 6-7 for 12 futures roots. (2026-12-23 note: simulated pass chances; since DX165 of 2026-12-21 they decide nothing and say nothing about returns. History.)
+- **Next step**: none: the pass-chance line these lenses were read against is abolished (DX165, 2026-12-21); a lens becomes a card on its economic case, not on this table
 
 | Input | From | Check |
 |---|---|---|
@@ -1170,8 +1170,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_power_scout_within_class` · complete · data to 2021-12-31
 
 - **Question**: Ranked within asset class, does 12-1 momentum (104 core ETFs) or nearness to the 52-week high (77 equity ETFs) reach a calibrated power of 0.20 at its sourced IC against a null-centred bar?
-- **Verdict**: W1 (12-1 within six classes) calibrated power 0.205 [0.155, 0.266], at the 0.20 line, so IDEA-072 was drafted; under the screen's universe-wide momentum_12_1 baseline rule about 0.035 (simulated). W6 (52-week high within three equity classes) 0.170, below the line.
-- **Next step**: IDEA-072 EDA held (lead, PP-090) until the owner decides how the screen's baseline comparison treats drift; G45 writes that case
+- **Verdict**: W1 (12-1 within six classes) calibrated power 0.205 [0.155, 0.266], at the 0.20 line, so IDEA-072 was drafted; under the screen's universe-wide momentum_12_1 baseline rule about 0.035 (simulated). W6 (52-week high within three equity classes) 0.170, below the line. (2026-12-23 note: simulated pass chances; since DX165 of 2026-12-21 they decide nothing and say nothing about returns. History.)
+- **Next step**: none: the pass-chance line is abolished (DX165, 2026-12-21); IDEA-072's EDA was run on 2026-12-22 and the lead closed the card on real data (rank inside a class beyond the one list: -0.030, t -2.37)
 
 | Input | From | Check |
 |---|---|---|
