@@ -57,6 +57,11 @@ BOOKS = {
 }
 #: the books of a screen's replay
 REPLAYED = {"signal": "按信号买卖", "long_flat": "只买不卖空"}
+#: why the replay earns less than the books above it, where the card's backtest page has found it out
+REPLAY_WHY = {
+    "momentum_after_gain_xs_idea070": "回测页查过原因：只买 25 只那本，一部分是因为开关关掉以后，前面的算法还留着约四分之一的仓位，"
+    "这里全部卖掉；其余是小账户的成本。按信号买卖那本，差的几乎都是成本。",
+}
 #: screens whose return chart was drawn at one risk (10% a year) before the as-run chart was kept beside it (G275, G276)
 ONE_RISK = ("momentum_after_gain_xs_idea070",)
 MEASURES = {
@@ -579,7 +584,7 @@ def _replay(report: str) -> str:
         zh = f"只买分数最高的 {top[1]} 只" if top else REPLAYED.get(book, book)
         said.append(f"{zh}（{book}）的夏普从 {a} 变成 {b}")
         kept.append((_num(b) or 0.0) >= 0.5 * (_num(a) or 0.0))
-    end = "几乎没变，前面的结果不是计算方式造成的。" if all(kept) else "少了一半以上：本金小、又只能买整股的时候，前面那些数字拿不到。"
+    end = "几乎没变，前面的结果不是计算方式造成的。" if all(kept) else "少了一半以上：照真实下单的方式做，前面那些数字拿不到。"
     return f"两条线是两种做法，都按整股一单一单成交，本金不大。这样算，{'；'.join(said)}。{end}"
 
 
@@ -755,7 +760,8 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
             unknown.append(f"figure {n}")
             continue
         if n == "native":
-            fig = (fig[0], _replay(report) or fig[1])
+            said = _replay(report)
+            fig = (fig[0], said + REPLAY_WHY.get(folder.name, "") if said else fig[1])
         if n == "gate":
             fig = (fig[0], GATE_HOW.get(folder.name, fig[1]))
         (raw if n.startswith("feature_") or n == "scores" else rest).append((n, fig))

@@ -103,6 +103,8 @@ class TestScreens:
         # a screen: two books, both share by share; a condition: both ways to count
         gone = front(report_of("momentum_after_gain_xs_idea070")).text
         assert "（top_25）的夏普从 0.228 变成 0.039。少了一半以上" in gone
+        # the reason is the one the card's backtest page found, not a guess
+        assert "开关关掉以后，前面的算法还留着约四分之一的仓位" in gone
         kept = front(report_of("duration_carry_ts_idea049")).text
         assert "（long_flat）的夏普从 0.365 变成 0.358。几乎没变" in kept
         assert "应该几乎重合" not in gone + kept
