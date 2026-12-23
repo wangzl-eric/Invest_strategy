@@ -62,7 +62,7 @@ html.rp body :is(td,th).rp-words{text-align:left}
  /* a short column was one character wide */
  html.rp body :is(td,th){min-width:3.2em}
  html.rp body td.rp-long{min-width:7em;white-space:normal}
- html.rp body tr>:first-child:not(.rp-num){white-space:normal;max-width:10em}
+ html.rp body tr>:first-child:not(.rp-num){white-space:normal!important;max-width:10em}
  html.rp body table.rp-stick tr>:first-child{min-width:5.5em}
  html.rp body :is(img,video){max-width:100%;height:auto}
  html.rp body pre{white-space:pre-wrap;overflow-wrap:anywhere}
