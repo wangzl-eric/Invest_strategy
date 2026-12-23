@@ -441,7 +441,9 @@ class Result:
 
 
 def _at_target(daily: pd.DataFrame) -> pd.DataFrame:
-    return daily * (bk.TARGET / (daily.std() * bk.YEAR))
+    from knowledge.shared.book_chart import to_volatility
+
+    return to_volatility(daily, bk.TARGET)[0]
 
 
 def _over(replay: Optional[pd.Series], days: pd.DatetimeIndex) -> Optional[pd.Series]:
@@ -901,9 +903,8 @@ def _why(i: Item, a: bk.Added, rest: str, method: str) -> str:
     """One version of a newcomer against its hurdle, and what a little and a lot of it do to the rest."""
     own, now, after = a.own["sharpe"], a.before["sharpe"], a.after["sharpe"]
     why = f"它自己的夏普 {_two(own)}，门槛 {_two(a.line)}，"
-    lost = (
-        now <= 0
-    )  # then the hurdle still tells what a little of it does, but not what a lot does
+    # with nothing earned so far the hurdle still tells what a little of it does, but not what a lot does
+    lost = now <= 0
     if lost:
         why = f"这段年份里{rest}自己就没赚到钱，门槛只能当参考。" + why
     stands, how = _stands(a), f"“{bk.WEIGHTINGS[method].zh}”"
@@ -911,9 +912,8 @@ def _why(i: Item, a: bk.Added, rest: str, method: str) -> str:
         why += f"没到门槛：往现在的{rest}里" + ("放一点点，夏普就会变低。" if lost else "放多少，夏普都会变低。")
         if _apart(after, now)[0] == "高":
             moved = f"那是{rest}里原来几条的比例也变了"
-            if (
-                lost and own > now
-            ):  # a large part of what lost less, or of what earned a little
+            # a large part of what lost less, or of what earned a little
+            if lost and own > now:
                 moved = f"那是因为{rest}在亏钱：放进一大份没亏那么多的，平均下来就高一些"
             why += f"按{how}重新分配以后是 {_two(after)}，更高，{moved}。"
         return why
