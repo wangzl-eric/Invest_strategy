@@ -56,7 +56,8 @@ python -m alpha_research.lineage list         # one line per model
 
 The registry check refuses: a missing field, an id used twice, a parent that does not exist, a parent chain that loops,
 a rank-only name, an unknown kind or status, a card that is not in IDEAS.md, and a study path that does not exist
-(unless `on_branch` names the PR branch it lives on).
+(unless `on_branch` names the PR branch it lives on), and a `run` with a `#` part whose bare run has no entry: the book a run
+tests carries the bare run, the line it has to beat `<run>#对照`, any further line `<run>#<name>` (G277).
 
 ## 4. The Obsidian map
 

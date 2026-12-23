@@ -1756,11 +1756,14 @@ def test_the_embed_page_has_no_title_bar_of_its_own(app):
     assert 'class="rh-brand"' in app.get("/")[2].decode()
 
 
-def test_the_topic_page_says_why_a_curve_is_not_drawn(gallery_home):
+def test_the_topic_page_draws_a_new_run_before_it_has_a_lineage_id(gallery_home):
     v = gallery_home.view(NOW)
     th = gallery_home.thread(v, "IDEA-209", False)
     text = page.topic(v, th, page.Links())
-    assert "模型谱系里还没有编号" in text  # no registry id (G146): no book chart
+    # no registry id yet (G146): the cover's own curve, drawn large, and what is missing (G277); never no curve
+    assert "模型谱系里还没有这次运行的编号" in text and "画不出来" not in text
+    big = text[text.index('class="rh-cv rh-cvbig"') :]
+    assert 'class="rh-ln" points="' in big[: big.index("</div>")]
     th = gallery_home.thread(v, "IDEA-205", False)
     assert "没有回测曲线" in page.topic(v, th, page.Links())
 

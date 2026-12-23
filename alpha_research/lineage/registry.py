@@ -201,6 +201,18 @@ def check(path: Path = REGISTRY, ideas: Path = IDEAS, root: Path = ROOT) -> List
                     problems.append(
                         f"{mid}: study {s} does not exist (on an unmerged branch? say on_branch)"
                     )
+    runs = {
+        str(r["run"]): str(r.get("id"))
+        for r in raw
+        if isinstance(r, dict) and r.get("run")
+    }
+    for run, mid in runs.items():
+        # the home page looks a card's own book up under the bare run: IDEA-070's sat under "#signal" and was not drawn
+        if "#" in run and run.split("#")[0] not in runs:
+            problems.append(
+                f"{mid}: run {run} has no entry for the run itself: the book it tests is named `{run.split('#')[0]}`, "
+                "the line it has to beat `<run>#对照`"
+            )
     parents = {str(r.get("id")): r.get("parent") for r in raw if isinstance(r, dict)}
     for start in parents:
         walk, node = [], start
