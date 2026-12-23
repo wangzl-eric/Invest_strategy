@@ -217,7 +217,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-21_eda_credit-cycle` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-111 mechanism hold up in the data, link by link: do wide Baa spreads precede higher duration-hedged credit returns, does a forced-selling trace mark the runs, and do the short and BB rungs pay more per unit of risk at tight spreads?
-- **Verdict**: narrow: the spread level points the right way but weakly at the right Newey-West lag (t 1.64 LQD, 1.15 HYG) and mostly through the rebounds of 2009-01..06 and 2020-03; tight spreads widen (t 2.37); the safe-rung tilt was refuted; the run-trace half is untested (no ICI flows or iShares NAV); in 2008 wide got wider before the worst quarter
+- **Verdict**: narrow: the spread level points the right way but weakly at the right Newey-West lag (t 1.64 LQD, 1.15 HYG) and mostly through the rebounds of 2009-01..06 and 2020-03; tight spreads widen on average but the t is 1.67 with calendar lags (corrected 2026-12-23 from 2.37), undecided; Treasuries did shelter on VIX-jump days to 2021, not in 2022-25 (corrected 2026-12-23: the first check read the VIX a day late); the safe-rung tilt was refuted; the run-trace half is untested (no ICI flows or iShares NAV); in 2008 wide got wider before the worst quarter
 - **Next step**: lead decision 2026-12-22: narrow; no trial now; next a design, not a run, of a spec for the spread level alone sizing the base book's hedged credit (pace of adding when wide fixed first); part B only after a hand download of ICI flows and iShares NAV and a sign-off
 
 | Input | From | Check |
@@ -569,7 +569,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_eda_modular-book` · complete · data to 2021-12-31
 
 - **Question**: Do the six premia modules, written in orthogonal form with TREND, STRESS and DD as overlays, rebuild the recorded base book and the G137 candidate exactly when each book's own construction and limits are applied, and what allocator ladder is then tested?
-- **Verdict**: R0 passes for both books: built from the five premia families with each book's own sizes, trend score, limits and tiers, no weight fitted, daily R² 0.992 (recorded) and 0.983 (candidate) against a pre-committed 0.95. The chain holds on train except F2 (rising rates), which 2006-2021 does not show.
+- **Verdict**: R0 passes for both books: built from the five premia families with each book's own sizes, trend score, limits and tiers, no weight fitted, daily R² 0.992 (recorded) and 0.983 (candidate) against a pre-committed 0.95. The chain holds on train except F2 (rising rates), which 2006-2021 does not show, and F4 (fast crash): on the day of a VIX jump the trend module did help (corrected 2026-12-23; the first reading took the VIX a day late).
 - **Next step**: Spec (lead decides): the ladder R1-R5 of the plan as counted trials, R1 first, walk-forward 2010-2021 inside train.
 
 | Input | From | Check |
@@ -822,7 +822,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-12_eda_skew-premium` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-058 mechanism hold up in the data, link by link, in the form the papers test: minus 252-session skewness ranked within each asset class on 38 CME roots?
-- **Verdict**: Returns link holds in training (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; power at the written prior 0.059 on the 38 CME roots (equity12, B_eq 9.66); recommendation spec, screened once breadth reaches B_eq 10.49; lead decision narrow (2026-12-12): wait for breadth
+- **Verdict**: Returns link has the right sign in training but is not significant (within-class IC +0.037, t 1.91, BH 0.254, corrected 2026-12-22 from t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; power at the written prior 0.059 on the 38 CME roots (equity12, B_eq 9.66); recommendation spec, screened once breadth reaches B_eq 10.49; lead decision narrow (2026-12-12): wait for breadth
 - **Next step**: lead decision narrow (2026-12-12, eda.md section 8): no spec and no trial now; waits for non-US equity-index and government-bond futures that lift breadth to B_eq >= 10.5; the lead's hypothesis, not verified: the pysystemtrade histories G106 is downloading (DX114) may hold them; once signed off, check the breadth first, then spec and ask for a trial; check futures_returns for the repeated zero-return sessions before any spec
 
 | Input | From | Check |
@@ -850,7 +850,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-11_eda_tail-hedge` · complete · data to 2025-09-30
 
 - **Question**: Which hedge covers which kind of crash of the 60/40 book, and at what cost in normal times: monthly ES puts for fast crashes, the trend state for slow ones?
-- **Verdict**: G93: the put is insurance sellers are paid for (payoff 0.34 of premium over 182 monthly rolls, -5.0%/yr of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95). The 60/40 tail is not the mix a blend needs: of its 28 worst months 14% fall in fast crashes, 43% in slow bears, 36% outside any SPY fall of 10% or more (first called bond-led here, corrected 2026-12-13 after IDEA-086's EDA: only 4 of 27 months are; the bond leg carried 27% of the loss when stock-bond corr was positive). The static put leg on the 60/40 was worse than de-levering at equal vol (crisis months -0.24%/mo, t -2.32; max DD -20.8% vs -18.2%). Power at the measured sample 0.194 (23 crisis months, 17 episodes); no P7 look; recommend close
+- **Verdict**: G93: the put is insurance sellers are paid for (payoff 0.34 of premium over 182 monthly rolls, -5.0%/yr of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95). The 60/40 tail is not the mix a blend needs: of its 28 worst months 14% fall in fast crashes (18% with the fall of 2010, which the list of falls misses; corrected 2026-12-23), 43% in slow bears, 36% outside any SPY fall of 10% or more (first called bond-led here, corrected 2026-12-13 after IDEA-086's EDA: only 4 of 27 months are; the bond leg carried 27% of the loss when stock-bond corr was positive). The static put leg on the 60/40 was worse than de-levering at equal vol (crisis months -0.24%/mo, t -2.32; max DD -20.8% vs -18.2%). Power at the measured sample 0.194 (23 crisis months, 17 episodes); no P7 look; recommend close
 - **Next step**: none: closed on the lead's decision (DX54, 2026-12-11, eda.md section 8), card moved to graveyard; theme closed (G107), reopen paths in alpha_research/research/themes/tail-hedge/close_memo.md
 
 | Input | From | Check |
@@ -1131,7 +1131,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_eda_etf_daily_timing` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-071 mechanism hold up in the data, link by link?
-- **Verdict**: close: input links hold, but synthetic power at the plausible timing IC 0.01 is 0/20 through the exact pipeline (theme stop 2); an oracle on the planted signal also shows no book alpha after costs; no P7 look spent
+- **Verdict**: close: input links hold, but synthetic power at the plausible timing IC 0.01 is 0/20 through the exact pipeline (theme stop 2); an oracle on the planted signal also shows no book alpha after costs; no P7 look spent at the close. Corrected 2026-12-23: one real-data look was read after it (P7-3, t -2.28, against the idea); the synthetic worlds are no evidence any more (DX155), the close stands on that look and on commissions
 - **Next step**: lead decision on close (eda.md section 8); theme etf-daily-timing stops on condition 2
 
 | Input | From | Check |
@@ -1196,8 +1196,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_screen_baseline_drift` · complete · data to 2021-12-31
 
 - **Question**: How much of each screen baseline's IC is static drift, how often does a drift-neutral spec with a true effect lose to it, and which drift-neutral comparison keeps power without letting momentum in disguise pass?
-- **Verdict**: Time-series: rule set 2 (spanning_joint) is drift-neutral (planted timing IC 0.02: power 0.72 vs 0.00 under set 1; null false pass <= 0.035). Cross-sectional: the rule in force leaves the within-class W1 power about 0.05; none of the plan's variants (VA, VB, VC) meets the pre-written conditions; VD (forward returns demeaned within the spec's groups), added after the smoke world, restores W1 power to 0.26-0.33 with the disguise check at or below 0.05, under a null-centred bar only. No recorded verdict moves to PASS under set 2 or VC (saved numbers).
-- **Next step**: owner decides: within-class momentum as a new signal or part of the baseline; whether a rule set 3 uses VD for grouped cross-sectional specs, with a drift-controlled own test (not built); IDEA-072 EDA stays held (PP-090)
+- **Verdict**: Time-series: rule set 2 (spanning_joint) is drift-neutral (planted timing IC 0.02: power 0.72 vs 0.00 under set 1; null false pass <= 0.035). Cross-sectional: the rule in force leaves the within-class W1 power about 0.05; none of the plan's variants (VA, VB, VC) meets the pre-written conditions; VD (forward returns demeaned within the spec's groups), added after the smoke world, restores W1 power to 0.26-0.33 with the disguise check at or below 0.05 at full drift under a null-centred bar only (0.07 at half and at zero drift under the nominal bar). No recorded verdict moves to PASS under set 2 or VC (saved numbers).
+- **Next step**: owner decides: within-class momentum as a new signal or part of the baseline; whether a rule set 3 uses VD for grouped cross-sectional specs, with a drift-controlled own test (not built); IDEA-072 EDA stays held (PP-090). Superseded 2026-12-23: IDEA-072 was closed on 2026-12-22, screen rule set 3 (DX95) did not take up VD, and synthetic worlds no longer decide anything (DX155, DX156); nothing is open here
 
 | Input | From | Check |
 |---|---|---|
@@ -1209,8 +1209,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_us_stocks_scoping` · complete · data to 2021-12-31
 
 - **Question**: What data, breadth, power, orders and costs would a long-only monthly cross-section of US single stocks have, and which price-only lenses come first?
-- **Verdict**: Synthetic worlds only. Price-trend lenses on 500-1000 stocks have about 22-25 effective bets a month, residual and industry momentum 49-65, low vol 10. At the halved published IC with a 30-name long-only book only residual momentum reaches 0.20 power (0.20 at 168 months; 0.28-0.38 at 264); at 32-44 months every lens is at or below 0.14.
-- **Next step**: lead and owner decide whether to buy a long-history stock price set; if yes, verify it on arrival (report section 1.5) before any card
+- **Verdict**: Note 2026-12-23: breadth and power below are no evidence any more (synthetic worlds, DX155; power line, DX165); only the vendor and cost tables remain usable. Synthetic worlds only. Price-trend lenses on 500-1000 stocks have about 22-25 effective bets a month, residual and industry momentum 49-65, low vol 10. At the halved published IC with a 30-name long-only book only residual momentum reaches 0.20 power (0.20 at 168 months; 0.28-0.38 at 264); at 32-44 months every lens is at or below 0.14.
+- **Next step**: lead and owner decide whether to buy a long-history stock price set; if yes, verify it on arrival (report section 1.5) before any card; argue the purchase on economic grounds, not on the power numbers (2026-12-23)
 
 | Input | From | Check |
 |---|---|---|
@@ -1236,7 +1236,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-02_eda_idea066_bear_gate_momentum` · complete · data to 2025-09-30
 
 - **Question**: In the theme pool's equity ETFs, does the 12-1 momentum rank carry a negative market bet in the bear state of Daniel & Moskowitz (SPY's two-year total return below zero), does it predict next-month returns with the wrong sign there and the right sign outside, link by link of the IDEA-066 chain?
-- **Verdict**: Mechanism neither supported nor refuted by the plan's reading: who holds weakly (momentum top-third beta 0.12 below the bottom third in the bear state), pressure undecided (inside minus outside -0.13, NW t -1.66). Returns turn as the card said: P7-1 rank IC -0.0529 (t -2.15, 46 bear-state month-ends), P7-2 +0.0430 (t 2.26, 193 others), train to 2021-12-31; implied delta IC about 0.010. Evidence is two bear spells. Recommendation: conditioner.
+- **Verdict**: Mechanism neither supported nor refuted by the plan's reading: who holds weakly (momentum top-third beta 0.12 below the bottom third in the bear state), pressure undecided (inside minus outside -0.13, NW t -1.66). Returns turn as the card said: P7-1 rank IC -0.0529 (t -1.12, corrected 2026-12-22 from -2.15; 46 bear-state month-ends), P7-2 +0.0430 (t 1.78, corrected from 2.26; 193 others), train to 2021-12-31; implied delta IC about 0.010. Evidence is two bear spells. Recommendation: conditioner.
 - **Next step**: research lead decides: conditional test of the bear-state gate on the 12-1 momentum rank (recommended, on a trial slot, lead prior with n_trials 5) or close
 
 | Input | From | Check |
@@ -1395,5 +1395,5 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Input | From | Check |
 |---|---|---|
-| VIX, OIS (SOFR, EFFR), ON RRP | FRED (VIXCLS, SOFR, EFFR, RRPONTSYD) via vol_data.py, cached in data/ | unverified |
+| VIX, OIS (SOFR, EFFR), ON RRP | Yahoo (^VIX, with FRED VIXCLS only as a fallback), FRED (SOFR, EFFR, RRPONTSYD) via vol_data.py, cached in data/ | unverified |
 | US dollar index, gold spot and futures, S&P 500 | akshare (EastMoney, Sina) with yfinance fallbacks via vol_data.py, cached in data/ | unverified |

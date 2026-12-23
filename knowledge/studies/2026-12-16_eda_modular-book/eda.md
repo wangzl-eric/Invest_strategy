@@ -105,7 +105,7 @@ a guard that stops on empty targets. Nothing else changed. Both runs and a note 
 | F1 stocks and bonds together | on `stock_bond_corr_positive` days (403): average premia correlation 0.31 vs 0.17; bundle Sharpe 0.38 vs 0.77 | supported: the failure is visible |
 | F2 rates rise | on `rates_rising` days (346), a year: TERM +12.3%, TIPS +18.1%, CREDIT +14.2%, all above the other days | **refuted on train**: the proxy marks a rise already done (10-year yield up 0.5 point over 63 days), after which bonds rebounded in 2006-2021; the failure condition is real but not visible in these years |
 | F3 bear rebound | TREND on `bear_rebound` days (129): −22.4% a year (t −2.6) vs −1.7% on other days | supported: the failure is visible |
-| F4 fast crash | TREND on `vol_spike` days (308): +9.7% a year (t 1.2), not significant | supported as written (no protection that clears t 2) |
+| F4 fast crash | TREND on the days the VIX itself jumps (308): +23.6% a year (t 3.0). First written as +9.7% (t 1.2): that read the VIX a day late, so it measured the day after (`f4_own_date.py`, corrected 2026-12-23) | **not supported** (corrected 2026-12-23): on the day of a jump the trend module did help |
 | F5 too few crises | 8 spells of `equity_drawdown` at least 63 sessions apart (2008-01, 2010-05, 2011-08, 2015-08, 2016-01, 2018-02, 2018-12, 2020-02) | as expected (≤ 10): timing rungs have about eight episodes to learn from |
 
 ## 6. What this means for the ladder
@@ -122,7 +122,8 @@ a guard that stops on empty targets. Nothing else changed. Both runs and a note 
 ## 7. Other patterns (observed, not tested)
 
 - **TREND in slow drawdowns.** TREND as G141 wrote it (gated minus ungated) has a negative mean on slow drawdown days
-  without a volatility spike (−6.5% a year, t −1.4), and a positive one on spike days. This is the opposite of the
+  without a volatility spike (−9.6% a year, t −2.0; −6.5%, t −1.4 with the VIX read a day late), and a positive one on
+  spike days (+23.6%, t 3.0). This is the opposite of the
   textbook picture; it may be the rebound days inside long drawdowns.
 - **TIP in 2008.** TIP lost 17.6% in the 2008 crash months while nominal Treasuries gained 18.8%. Merging TERM and TIPS
   into one family keeps them at equal risk inside it, so this does not double the duration bet; it does make DURATION a

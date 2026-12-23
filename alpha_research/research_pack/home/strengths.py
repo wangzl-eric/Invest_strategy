@@ -259,7 +259,7 @@ def attach(
             raw["ret_total"].astype(float).to_numpy(),
             index=pd.to_datetime(raw["session_date"]),
         ).sort_index()
-        bills = reader._lake_bills(spy.index)
+        bills = reader.bills(spy.index)
         if bills is None:
             return
         spy = spy - bills
@@ -270,7 +270,7 @@ def attach(
         if c.daily is None or c.problem or c.sandbox:  # a sandbox run is not a result
             continue
         try:
-            facts = measure(_above_cash(c, c.daily, reader._lake_bills), spy)
+            facts = measure(_above_cash(c, c.daily, reader.bills), spy)
             if facts is None:
                 continue
             if (

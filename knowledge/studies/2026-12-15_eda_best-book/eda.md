@@ -165,6 +165,9 @@ Reason: The returns link is refuted: none of the three larger stock sizes beats 
 Concluded: 2026-12-15
 Lead decision: pending
 
+Remark, 2026-12-23 (G280): the one holdout run of this book (2022-01 to 2025-09, G138) did not clear its line: Sharpe 0.15 for
+the candidate, 0.23 for 60/40, 0.19 for the recorded book. It is not an open candidate.
+
 ## 9. Failure review
 
 ### Where it failed

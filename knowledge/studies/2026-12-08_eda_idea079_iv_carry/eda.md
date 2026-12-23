@@ -8,6 +8,9 @@ panels: `run_panels.py` → `data/panels.json`; looks: `run_looks.py` → `p7_lo
 only by the power check (link to the score broken) and by the three looks, on training months to
 2021-12-31.*
 
+> **Note, 2026-12-23 (G280).** The recorded trailing-volatility column this study reads is wrong on many dates (known data
+> issue IV-KI-1). The timing score (P7-2, P7-3) uses it; the recorded looks stay as they are, and they were against the idea.
+
 **The answer in one paragraph.** On E-mini S&P options from 2010-07 to 2021-12, selling a one-month
 at-the-money straddle every month and hedging its delta daily earned **+17.8 bp of notional a month
 before costs** ($t$ 1.87). After costs of 1 tick per option and half a tick per future, that falls to

@@ -5,11 +5,22 @@ any counted run. -->
 
 *2026-12-22 · written from the EDA's saved outputs only; nothing new was computed*
 
+> **Correction, 2026-12-23 (G280), before any run.** Three things changed; the rule and its pace are untouched.
+> 1. *Treasuries did shelter on spike days.* The EDA read the VIX a day late. On the day of the jump IEF rose on 59.8% of
+>    386 days against 51.0% of other days (to 2021 61.8%, 2022-01 to 2025-09 50.7%; IEF still lost 3.8% in the cash rush of
+>    9 to 18 March 2020). The exit to bills stays, for another reason: this test is about credit only, and a move into
+>    longer Treasuries would be a second bet, on rates. They sheltered up to 2021 and did not in 2022-25.
+> 2. *Tight spreads are followed by widening, but not reliably:* t 1.67 with lags counted in calendar months, not 2.37.
+>    Below 2, so undecided. The cutting half of the rule rests on the economic argument, not on this number.
+> 3. *Benchmark A and criterion 3 now compare like with like.* The percentile's average differs by window, so the rule
+>    holds more or less credit than "always 1" for a whole window, and that alone would win or lose. The comparison is now
+>    made window by window with a constant holding of the rule's own average weight in that window, or at equal volatility.
+
 **What the EDA leaves.** The 10-year percentile of the Baa-Treasury spread points the right way for next-quarter
 duration-hedged credit, but weakly: t 1.64 for LQD and 1.15 for HYG at the right Newey-West lag (training years). The
 result comes mostly from the rebounds after 2008-09 and 2020-03; without the seven signal months 2009-01 to 06 and
 2020-03, t is 1.21 and 0.35. It is credit's own return, because it survives holding the same quarter's SPY fixed. Tight
-spreads are followed by widening (t 2.37). In 2008 the spread was already wide in every month of the year, and HYG
+spreads are followed by widening on average, but undecided (t 1.67 with calendar lags). In 2008 the spread was already wide in every month of the year, and HYG
 still lost 10-27% in the quarter after June to August. So the honest description of the rule is "hold more credit
 after a crash while spreads are still wide, and less when they are tight". It has two independent cases, 2009 and
 2020.
@@ -20,9 +31,9 @@ after a crash while spreads are still wide, and less when they are tight". It ha
 |---|---|---|
 | State | $p_t$ = BAA10Y at month-end $t$, as a percentile among its previous 120 month-ends (at least 60), read from 1993 | the EDA's state, unchanged; not re-chosen |
 | What is sized | the base book's US credit, LQD and HYG. EMB keeps its base-book weight | the EDA tested LQD and HYG only; a US spread says nothing about EM sovereigns |
-| Weight | the credit sleeve's risk budget inside the book's equal-risk allocation is $m_t = 0.5 + p_t$, so 0.5 at the tightest month of the decade and 1.5 at the widest. The book's volatility target and per-ETF cap then apply as usual | linear in the percentile is the simplest monotone map, and its average is about 1 because a percentile is about uniform on its own past, so on average the book holds what it holds today. The ±50% range is a round half of the sleeve, not tuned |
+| Weight | the credit sleeve's risk budget inside the book's equal-risk allocation is $m_t = 0.5 + p_t$, so 0.5 at the tightest month of the decade and 1.5 at the widest. The book's volatility target and per-ETF cap then apply as usual | linear in the percentile is the simplest monotone map, and its average is about 1 because a percentile is about uniform on its own past, so over the full history the book holds about what it holds today, though not in each window (section 2). The ±50% range is a round half of the sleeve, not tuned |
 | Duration hedge | a change of $\Delta$ in credit weight comes with $-\beta\Delta$ in IEF, with $\beta$ the EDA's training fit (LQD 0.66; HYG -0.18, set to 0 because it is not different from zero, t -1.07). Long-only: if IEF would go below zero, the hedge stops at zero and the run reports how often | the rule bets on the spread, not on rates. ETFs are long only, so the hedge is a smaller Treasury holding, not a short |
-| Exit | weight taken out of credit goes to bills (SGOV, BIL before it), apart from the IEF part above; never to longer Treasuries | on the spread-spike days of the training years IEF rose on 48% of days against 52% on other days (EDA): Treasuries were no shelter |
+| Exit | weight taken out of credit goes to bills (SGOV, BIL before it), apart from the IEF part above; never to longer Treasuries | the test is about credit only: a move into longer Treasuries would be a second bet, on rates. They sheltered on VIX-jump days up to 2021 and did not in 2022-25 (EDA, corrected 2026-12-23) |
 | Pace of cuts | at once, at the next rebalance | cutting too early costs only the carry of a month |
 | Pace of adds | an increase of $m_t$ above its current level is made in **three equal monthly steps**, and a step is taken only in a month when BAA10Y is **not above its highest of the three previous month-ends** (the spread has stopped making new highs). Otherwise the step waits | see below |
 
@@ -42,10 +53,14 @@ run of this rule exists.
 
 ## 2. What it is compared with
 
-- **A. Constant credit at the same average weight:** the same book with $m_t = 1$ every month, the same hedge and
-  funding rules (none act, since $\Delta = 0$).
-- **B. Constant credit at the same volatility:** A scaled so that its book volatility over the test window equals the
-  rule book's.
+- **A. Constant credit at the same average weight, window by window** (corrected 2026-12-23): the same book with
+  $m_t = \bar m_w$ every month, where $\bar m_w$ is the rule's own average $m_t$ in the window $w$ that is being read, the
+  same hedge and funding rules. Each window of section 3 has its own $\bar m_w$: from the saved percentile it is about 0.98
+  over 2002-08 to 2021-12, 1.29 over 2008-07 to 2010-06, 0.82 over 2020-01 to 2021-12 and 0.66 over 2022-01 to 2025-09.
+  Against a fixed $m_t = 1$ the comparison would partly measure how much credit was held, not when. $\bar m_w$ is known only afterwards: A is a yardstick,
+  not a rule anybody could have followed.
+- **B. Constant credit at the same volatility:** A scaled so that its book volatility over the window being read equals
+  the rule book's in that window.
 - Both are plain holdings: no rule-based gate on either benchmark (DX162). Both are reported beside the rule on Sharpe,
   max drawdown, Calmar, worst month and skew, not on Sharpe alone. The 60/40 is shown as the owner's usual reference.
 
@@ -64,7 +79,8 @@ run of this rule exists.
   1. against B, the rule's Sharpe is higher and its max drawdown no deeper;
   2. the gain is positive in each of the two independent cases, read separately as 2008-07 to 2010-06 and 2020-01 to
      2021-12, with the cost of 2008 inside the first;
-  3. in 2022-25 the tight-spread cuts do not lose against A by more than one standard error.
+  3. in 2022-25 the rule does not lose by more than one standard error against A built with the rule's own average weight
+     in 2022-25, or against B at equal volatility in that window (corrected 2026-12-23; first written against $m_t = 1$).
 - **Closes it** (any one):
   1. Sharpe against B not higher, or max drawdown deeper;
   2. the gain comes from one of the two cases only;

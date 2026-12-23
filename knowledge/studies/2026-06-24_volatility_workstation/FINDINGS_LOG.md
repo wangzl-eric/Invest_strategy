@@ -11,7 +11,8 @@ Lightweight running log (playground style). One dated entry per session.
 - **akshare coverage reality** (verified live):
   - Gold is fully covered and reliable from any network — spot (`XAU` USD, `Au99.99` CNY), futures
     (`GC` COMEX USD, `AU0` SHFE CNY), and **1-minute SHFE** intraday (`futures_zh_minute_sina`).
-  - akshare has **no CBOE VIX** → using FRED `VIXCLS`.
+  - akshare has **no CBOE VIX** → using FRED `VIXCLS`. (Corrected 2026-12-23: the saved file comes from
+    Yahoo `^VIX`; FRED is only the fallback.)
   - US Dollar Index via akshare EastMoney (`index_global_hist_em('美元指数')`) is region-gated and
     hangs from this network → falls back to ICE DXY (`DX-Y.NYB`).
 - Notebook executes clean end-to-end (0 errors, 4 plots, 4 tables).

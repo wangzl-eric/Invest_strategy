@@ -81,7 +81,7 @@
     },
     "note": "loss: hedged LQD or HYG down 5% or more over three months; 'after': same month or the 12 before",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "run_trace_flows",
@@ -175,7 +175,7 @@
     },
     "note": "looks P7-1/P7-2 as recorded; the next-quarter hedged return by fifth and the slope without Lehman are a description of the looks, training months only, not counted",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.02
   },
   {
     "check": "run_exit_then_reentry",
@@ -197,10 +197,11 @@
     "refuted_if": "narrowing or no change after tight months",
     "tier": "descriptive",
     "post_hoc": false,
-    "status": "holds",
+    "status": "undecided",
     "numbers": {
       "tight_mean_change_pp": 0.911,
       "tight_t_nw24": 2.37,
+      "tight_t_calendar24": 1.67,
       "tight_n": 38,
       "all_mean_change_pp": 0.021,
       "all_n": 264,
@@ -211,9 +212,9 @@
       ],
       "last_start_month": "2019-12"
     },
-    "note": "BAA10Y change from month t to t+24, t from 1998-01 to 2019-12 (ends by 2021-12); NW lag 24",
+    "note": "BAA10Y change from month t to t+24, t from 1998-01 to 2019-12 (ends by 2021-12); NW lag 24 calendar months (corrected 2026-12-23: the lag of 24 rows first used, t 2.37, ignores the gaps between tight months)",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "safe_rungs_at_tight",
@@ -256,7 +257,7 @@
     },
     "note": "annualised excess return over volatility, same-month returns grouped by the month-end state (contemporaneous, not a forecast), each pair from its first common full month to 2025-09",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "failure_default_wave",
@@ -308,7 +309,7 @@
     },
     "note": "next three months' hedged return after wide month-ends, inside and outside equity_bear; training months only",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "failure_backstop",
@@ -373,23 +374,52 @@
     "refuted_if": "IEF positive on vol_spike days as reliably as on other days",
     "tier": "descriptive",
     "post_hoc": false,
-    "status": "holds",
+    "status": "refuted",
     "numbers": {
-      "spike_days": 384,
-      "IEF_share_up_on_spike": 0.482,
-      "IEF_share_up_other": 0.518,
-      "IEF_mean_bp_on_spike": -0.8,
-      "IEF_mean_bp_other": 0.95,
-      "IEF_down_when_LQD_down_on_spike": 0.372,
+      "spike_days": 386,
+      "IEF_share_up_on_spike": 0.598,
+      "IEF_share_up_other": 0.51,
+      "IEF_mean_bp_on_spike": 12.84,
+      "IEF_mean_bp_other": 0.02,
+      "IEF_down_when_LQD_down_on_spike": 0.306,
+      "first_day_of_a_jump": {
+        "days": 104,
+        "share_up": 0.798,
+        "mean_bp": 38.0
+      },
+      "to_2021": {
+        "spike": {
+          "days": 319,
+          "share_up": 0.618,
+          "mean_bp": 16.1
+        },
+        "other": {
+          "days": 4571,
+          "share_up": 0.515,
+          "mean_bp": 0.4
+        }
+      },
+      "2022_to_2025-09": {
+        "spike": {
+          "days": 67,
+          "share_up": 0.507,
+          "mean_bp": -2.7
+        },
+        "other": {
+          "days": 871,
+          "share_up": 0.481,
+          "mean_bp": -2.1
+        }
+      },
       "2020-03-09_to_18": {
         "IEF": -0.038,
         "LQD": -0.1894,
         "HYG": -0.1478
       }
     },
-    "note": "daily excess returns over bills, 2002-08 to 2025-09; vol_spike = VIX at least 1.5x its 21-day low",
+    "note": "daily excess returns over bills, 2002-08 to 2025-09; a spike day = the day's own VIX close at least 1.5x its 21-day low (corrected 2026-12-23: the first version read the VIX a day late, so it measured the day after: 48.2% up, -0.8 bp, holds)",
     "error": null,
-    "seconds": 2.03
+    "seconds": 6.97
   },
   {
     "check": "failure_slow_outflows",
