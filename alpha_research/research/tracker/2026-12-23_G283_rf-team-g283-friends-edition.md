@@ -17,4 +17,8 @@
 - The upload script the same evening (lead): `research_pack home publish` exports, checks, asks the login page from outside,
   tries the door with an empty page, uploads and asks again (`home/friends_publish.py`, tests in
   `tests/unit/test_home_friends_publish.py`). Nothing is uploaded before the owner's yes (`--release`). No trial, no backtest.
+- First upload: 2026-12-23 22:18, after the owner's click 做完就上传 at about 21:50. 128 files (70 cards, 53 report pages) made from
+  origin/main 05836eed. Asked from outside without a login, the main address, the trial address and both uploads' own addresses
+  answer eleven paths each with the login page only. What the site looks like after the login was not seen by the lead: only the
+  account's owner can enter.
 - Status: COMPLETE
