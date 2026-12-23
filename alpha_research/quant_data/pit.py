@@ -3,6 +3,9 @@
 # core PCE 60 -> 63, INDPRO 45 -> 48, RSAFS 45 -> 48, HOUST 48 -> 51, PAYEMS and UNRATE 38 -> 40, GDP and GDPC1
 # 120 -> 121, Z.1 equities 170 -> 177. Owner by voice 2026-12-21: the lead decides. Shutdown months stay early (see the
 # note above PUBLICATION_LAG_DAYS); recorded runs are not re-run.
+# 2026-12-23, G286 (audit finding A09-6): the Fed's two weekly releases are release rules, not a number of days. H.10
+# (DTWEX*, DEX*) was shown one day after its date; a whole week comes out the next Monday after the close. H.4.1 (WALCL,
+# WTREGEN, WRESBAL, TREAS*) was one session early after a Thursday holiday. Recorded runs are not re-run.
 """Point-in-time (PIT) discipline for macro/FRED series.
 
 FRED timestamps observations by **reference period**, not by publication
@@ -11,8 +14,12 @@ until mid-February. Any backtest that joins raw FRED data on its reference
 date is look-ahead biased.
 
 This module shifts each observation's date to a conservative estimate of
-its **availability date** (reference date + publication lag), so that a
-standard as-of/ffill join only ever sees published values.
+its **availability date** (reference date + publication lag, or the day a
+weekly release rule gives, :class:`WeeklyRelease`), so that a standard
+as-of/ffill join only ever sees published values.
+
+Several observations can share an availability date (a whole H.10 week does):
+the latest reference date wins in :func:`as_of_series`.
 
 The shifted frame keeps the original reference date in a
 ``reference_date`` column for transparency.
@@ -29,14 +36,79 @@ Usage::
 from __future__ import annotations
 
 import logging
-from typing import Dict, Optional
+import re
+from dataclasses import dataclass
+from typing import Dict, Iterable, Optional, Union
 
 import pandas as pd
+from pandas.tseries.holiday import USFederalHolidayCalendar
 
 logger = logging.getLogger(__name__)
 
+
 # ---------------------------------------------------------------------------
-# Publication lags (calendar days, conservative)
+# Weekly releases on a fixed weekday (a rule, not a number of days)
+# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class WeeklyRelease:
+    """A release on a fixed weekday, after the New York close, that carries a whole week.
+
+    The release day is ``weekday`` (Monday = 0) of the week ``weeks_ahead`` after the reference
+    date's week, moved to the next business day when it is a federal holiday. It comes out after
+    16:00 New York, so the first close that can use it is the next day's: :meth:`available` is the
+    release day plus one calendar day. ``max_days`` is the longest wait from reference date to
+    availability (for staleness limits and the ingest manifest).
+
+    Not covered: one-off closures of the government (Christmas Eve 2018, 2025-01-09) and FRED
+    posting a release late.
+    """
+
+    name: str
+    weekday: int
+    weeks_ahead: int
+    max_days: int
+
+    def release_dates(self, reference: Iterable) -> pd.DatetimeIndex:
+        ref = pd.DatetimeIndex(pd.to_datetime(reference)).normalize()
+        if not len(ref):
+            return ref
+        out = (
+            ref
+            - pd.to_timedelta(ref.day_of_week, unit="D")
+            + pd.Timedelta(days=self.weekday + 7 * self.weeks_ahead)
+        )
+        holidays = USFederalHolidayCalendar().holidays(
+            out.min(), out.max() + pd.Timedelta(days=14)
+        )
+        closed = out.isin(holidays) | (out.day_of_week > 4)
+        while closed.any():
+            out = out.where(~closed, out + pd.Timedelta(days=1))
+            closed = out.isin(holidays) | (out.day_of_week > 4)
+        return out
+
+    def available(self, reference: Iterable) -> pd.DatetimeIndex:
+        return self.release_dates(reference) + pd.Timedelta(days=1)
+
+
+# H.10 Foreign Exchange Rates: "On Mondays at 4:15 p.m." with the daily rates of "the previous business week"; "If Monday
+# falls on a Federal Holiday, the data will be released on the following business day"
+# (https://www.federalreserve.gov/releases/h10/default.htm, read 2026-12-23). A week's Monday to Friday values are first
+# usable at the next Tuesday's close (8, 7, 6, 5, 4 days later), Wednesday's after a Monday holiday. ALFRED's first
+# publication days agree on 99.95% of days for DTWEXBGS (2019-02 on) and 98.8% for DEXUSEU and DEXJPUS (2014-03 on);
+# the rest were posted later (one day earlier). From 2006-05-22 to 2008-12 the Board posted a daily web update instead
+# of the weekly release (https://www.federalreserve.gov/releases/H10/Update/): the rule is a few sessions late there.
+H10 = WeeklyRelease("H.10", weekday=0, weeks_ahead=1, max_days=9)
+# H.4.1 Factors Affecting Reserve Balances: "each Thursday, generally at 4:30 p.m.", with the levels of the day before;
+# the next business day "when the regular publication date falls on a federal holiday"
+# (https://www.federalreserve.gov/releases/h41/, read 2026-12-23). Usable on Friday (2 days, as before), one day later in
+# a Thursday-holiday week. ALFRED agrees on 99.2% to 99.4% of weeks since 2010; the rest were posted later.
+H41 = WeeklyRelease("H.4.1", weekday=3, weeks_ahead=0, max_days=3)
+
+# Every daily exchange rate (DEXxxxx) and dollar index (DTWEXxxx) on FRED is H.10, registered below or not.
+_H10_ID = re.compile(r"(DEX[A-Z]{4}|DTWEX[A-Z]+)")
+
+# ---------------------------------------------------------------------------
+# Publication lags (calendar days, conservative; or a weekly release rule)
 # ---------------------------------------------------------------------------
 # Monthly macro releases: CPI is published ~2 weeks after month *end*, i.e.
 # ~45 days after the reference date FRED uses (month *start*). Employment
@@ -50,7 +122,7 @@ logger = logging.getLogger(__name__)
 # months are NOT covered: under the new lags a value published late by a shutdown is still shown before
 # it was public (CPI of 2013-09, published 2013-10-30, shows on 2013-10-27). Only the real first-print
 # date fixes those, and revisions are a separate look-ahead: ``get_data`` serves today's revised values.
-PUBLICATION_LAG_DAYS: Dict[str, int] = {
+PUBLICATION_LAG_DAYS: Dict[str, Union[int, WeeklyRelease]] = {
     # Monthly, released mid-following-month (reference date = month start)
     "CPIAUCSL": 56,
     "CPILFESL": 56,
@@ -69,26 +141,28 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     # reference date = quarter start; Z.1 lands ~10-11 weeks after quarter end, so ~170 days
     # was assumed; measured 177 in 2013-Q2, G209); 2026-11-09, IDEA-017 equity valuation leg (market value / GDP)
     "NCBEILQ027S": 177,
-    # Weekly balance-sheet style (published within days of reference)
-    "WALCL": 2,
-    "WTREGEN": 2,
+    # Weekly balance sheet, H.4.1 (the rule above; G286, was 2 days)
+    "WALCL": H41,
+    "WTREGEN": H41,
     # H.4.1 Treasuries held outright by remaining maturity (Wednesday level, released
     # Thursday 16:30 ET); 2026-11-04, IDEA-005 Fed purchase share by sector
-    "TREAST": 2,
-    "TREAS15": 2,
-    "TREAS1590": 2,
-    "TREAS911Y": 2,
-    "TREAS1T5": 2,
-    "TREAS5T10": 2,
-    "TREAS10Y": 2,
+    "TREAST": H41,
+    "TREAS15": H41,
+    "TREAS1590": H41,
+    "TREAS911Y": H41,
+    "TREAS1T5": H41,
+    "TREAS5T10": H41,
+    "TREAS10Y": H41,
     "RRPONTSYD": 1,
     # H.4.1 reserve balances (week average, released Thursday) and H.8 total assets of
     # all commercial banks (Wednesday level, released the second Friday after);
     # 2026-11-06, IDEA-016 reserve drain in units of bank assets
-    "WRESBAL": 2,
+    "WRESBAL": H41,
     "TLAACBW027SBOG": 10,
     "ICSA": 5,
-    # Daily market-derived series (published next business day)
+    # Daily market-derived series (known by the next morning). For the Treasury yields and DTB3 the 1 day rests on
+    # the Treasury's own posting, usually by 6 p.m. New York the same day; the Fed's H.15 (and FRED's copy of it) comes
+    # at 4:15 p.m. on the next business day, so a live rule that reads FRED trades one session later (G286)
     "DGS2": 1,
     "DGS5": 1,
     "DGS10": 1,
@@ -110,9 +184,10 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     "BAA10Y": 1,
     "VIXCLS": 1,
     "VXVCLS": 1,  # CBOE 3-month VIX (VIX3M); 2026-10-25, IDEA-047 term-structure gate
-    "DTWEXBGS": 1,
-    "DEXUSEU": 1,
-    "DEXJPUS": 1,
+    # Exchange rates and the dollar index, H.10: daily values, published once a week (the rule above; G286, was 1 day)
+    "DTWEXBGS": H10,
+    "DEXUSEU": H10,
+    "DEXJPUS": H10,
     # OECD MEI, monthly, published with the aggregation lag typical of the
     # monthly bucket above
     "IRLTLT01JPM156N": 45,
@@ -179,6 +254,51 @@ _FALLBACK_BY_SPACING = [
 _DEFAULT_LAG = 45
 
 
+def release_rule(series_id: str) -> Optional[WeeklyRelease]:
+    """The weekly release that publishes ``series_id``, or None when it has a fixed lag."""
+    entry = PUBLICATION_LAG_DAYS.get(series_id)
+    if isinstance(entry, WeeklyRelease):
+        return entry
+    if entry is None and _H10_ID.fullmatch(series_id):
+        return H10
+    return None
+
+
+def available_dates(series_id: str, reference_dates: Iterable) -> pd.DatetimeIndex:
+    """The first day whose New York close can use each observation, in the order given.
+
+    The one place that turns a reference date into an availability date: the
+    series' release rule, or its registered (else inferred) lag in calendar days.
+    """
+    ref = pd.DatetimeIndex(pd.to_datetime(reference_dates))
+    rule = release_rule(series_id)
+    if rule is not None:
+        return rule.available(ref)
+    return ref + pd.Timedelta(days=get_publication_lag(series_id, ref.to_series()))
+
+
+def hold_until_release(df: pd.DataFrame, id_col: str = "series_id") -> pd.DataFrame:
+    """Move ``date`` to the later of itself and the series' weekly release.
+
+    For frames already dated by a stored availability (the lake's
+    ``value_available_at``), which can predate the rule. Series with a fixed lag
+    keep their stored date. Rows are sorted by (date, id, reference_date).
+    """
+    if df.empty:
+        return df
+    out = df.copy()
+    for sid in out[id_col].unique():
+        rule = release_rule(str(sid))
+        if rule is None:
+            continue
+        rows = out[id_col] == sid
+        stored = pd.DatetimeIndex(out.loc[rows, "date"])
+        released = rule.available(out.loc[rows, "reference_date"])
+        released = released.as_unit(stored.unit)  # pandas 2.1 refuses mixed units
+        out.loc[rows, "date"] = stored.where(stored >= released, released)
+    return out.sort_values(["date", id_col, "reference_date"]).reset_index(drop=True)
+
+
 def get_publication_lag(
     series_id: str,
     dates: Optional[pd.Series] = None,
@@ -189,7 +309,16 @@ def get_publication_lag(
     to a conservative lag inferred from the spacing of ``dates`` (daily ->
     1d, weekly -> 7d, monthly -> 45d, quarterly -> 120d) and log a warning
     so the table can be extended deliberately.
+
+    A series published by a weekly release rule has no single lag and raises
+    ``ValueError``: use :func:`available_dates`.
     """
+    rule = release_rule(series_id)
+    if rule is not None:
+        raise ValueError(
+            f"{series_id} is published by the weekly {rule.name} release: its lag depends on the "
+            "day; use pit.available_dates(series_id, reference_dates)"
+        )
     if series_id in PUBLICATION_LAG_DAYS:
         return PUBLICATION_LAG_DAYS[series_id]
 
@@ -226,12 +355,12 @@ def apply_publication_lag(
         df: Long-format macro frame with columns ``(date, series_id, value)``
             (the ``get_data`` macro schema).
         lag_days: Override lag for *all* rows. When None (default), each
-            series uses its registered/inferred lag.
+            series uses its release rule or registered/inferred lag.
 
     Returns:
         A copy with ``date`` moved forward to the availability date and the
         original reference date preserved in ``reference_date``. Rows are
-        re-sorted by (series_id, date).
+        re-sorted by (series_id, date, reference_date).
     """
     if df is None or df.empty:
         return df
@@ -251,13 +380,13 @@ def apply_publication_lag(
     else:
         shifted = []
         for sid, grp in out.groupby("series_id"):
-            lag = get_publication_lag(str(sid), grp["reference_date"])
             grp = grp.copy()
-            grp["date"] = grp["reference_date"] + pd.to_timedelta(lag, unit="D")
+            grp["date"] = available_dates(str(sid), grp["reference_date"])
             shifted.append(grp)
         out = pd.concat(shifted, ignore_index=True)
 
-    return out.sort_values(["series_id", "date"]).reset_index(drop=True)
+    by = ["series_id", "date", "reference_date"]
+    return out.sort_values(by).reset_index(drop=True)
 
 
 def as_of_series(
@@ -274,8 +403,11 @@ def as_of_series(
     sub = df[df["series_id"].str.upper() == series_id.upper()]
     if sub.empty:
         return pd.Series(index=index, dtype=float, name=series_id)
-    s = sub.set_index(pd.to_datetime(sub["date"]))["value"].sort_index().astype(float)
-    # Collapse duplicate availability dates (revisions): keep the latest.
+    if "reference_date" in sub.columns:
+        sub = sub.sort_values("reference_date", kind="stable")
+    s = sub.set_index(pd.to_datetime(sub["date"]))["value"].astype(float)
+    # Observations published together share a date: keep the latest reference date.
+    s = s.sort_index(kind="stable")
     s = s[~s.index.duplicated(keep="last")]
     return s.reindex(index.union(s.index)).ffill().reindex(index).rename(series_id)
 
@@ -295,14 +427,20 @@ def as_of(
       series is blank on a date only another series has. ``.fillna(0)`` then made the bill
       rate zero: no interest on 126 sessions of one EDA (G129).
     """
-    out = values.sort_index()
+    out = values.sort_index(kind="stable")
     out = out[~out.index.duplicated(keep="last")]
     sessions = pd.DatetimeIndex(days)
     return out.reindex(sessions.union(out.index)).ffill().reindex(sessions)
 
 
 __all__ = [
+    "H10",
+    "H41",
     "PUBLICATION_LAG_DAYS",
+    "WeeklyRelease",
+    "available_dates",
+    "hold_until_release",
+    "release_rule",
     "get_publication_lag",
     "apply_publication_lag",
     "as_of",

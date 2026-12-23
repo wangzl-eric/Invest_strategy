@@ -3,10 +3,15 @@ import pandas as pd
 import pytest
 
 from alpha_research.quant_data.pit import (
+    H10,
+    H41,
     PUBLICATION_LAG_DAYS,
+    WeeklyRelease,
     apply_publication_lag,
     as_of_series,
+    available_dates,
     get_publication_lag,
+    hold_until_release,
 )
 
 
@@ -197,3 +202,125 @@ def test_get_data_applies_pit_by_default(monkeypatch):
 
     out_raw = api.get_data("CPIAUCSL", start="2024-01-01", end="2024-12-31", pit=False)
     assert out_raw.loc[0, "date"] == pd.Timestamp("2024-01-01")
+
+
+@pytest.mark.unit
+class TestWeeklyReleases:
+    """G286: H.10 and H.4.1 are dated by the Fed's release calendar. The expected days are ALFRED's first-publication
+    days plus one, because both releases come out after the New York close."""
+
+    @pytest.mark.parametrize(
+        "week,published",
+        [
+            # an ordinary week: Monday to Friday come out together on the next Monday
+            (("2026-12-14", "2026-12-18"), "2026-12-21"),
+            # Columbus Day on the release Monday: Tuesday
+            (("2026-10-05", "2026-10-09"), "2026-10-13"),
+            # year end: the week of Christmas on Monday 2025-12-29, the week of New Year on Monday 2026-01-05
+            (("2025-12-22", "2025-12-26"), "2025-12-29"),
+            (("2025-12-29", "2026-01-02"), "2026-01-05"),
+            # year end with New Year's Day observed on the release Monday (2023-01-02)
+            (("2022-12-26", "2022-12-30"), "2023-01-03"),
+        ],
+    )
+    @pytest.mark.parametrize("series_id", ["DTWEXBGS", "DEXUSEU", "DEXJPUS", "DEXUSUK"])
+    def test_h10_week_is_usable_the_day_after_its_release(
+        self, series_id, week, published
+    ):
+        days = pd.bdate_range(*week)
+        shown = apply_publication_lag(_macro_frame(series_id, days))
+        assert (
+            shown["date"] == pd.Timestamp(published) + pd.Timedelta(days=1)
+        ).all(), shown
+        assert shown["reference_date"].tolist() == list(days)
+
+    @pytest.mark.parametrize(
+        "wednesday,published",
+        [
+            ("2026-12-16", "2026-12-17"),  # an ordinary Thursday
+            ("2026-11-25", "2026-11-27"),  # Thanksgiving: Friday
+            ("2025-12-31", "2026-01-02"),  # New Year's Day on the Thursday
+        ],
+    )
+    @pytest.mark.parametrize("series_id", ["WALCL", "WRESBAL", "TREAS5T10"])
+    def test_h41_level_is_usable_the_day_after_its_release(
+        self, series_id, wednesday, published
+    ):
+        shown = apply_publication_lag(_macro_frame(series_id, [wednesday]))
+        assert shown.loc[0, "date"] == pd.Timestamp(published) + pd.Timedelta(days=1)
+
+    def test_a_reader_sees_last_week_until_tuesdays_close_then_fridays_value(self):
+        """The week's five values share one availability date: the latest day wins, whatever the row order."""
+        days = pd.bdate_range("2026-12-07", "2026-12-18")
+        raw = _macro_frame("DTWEXBGS", days).sample(frac=1, random_state=3)
+        s = as_of_series(
+            apply_publication_lag(raw),
+            "DTWEXBGS",
+            pd.bdate_range("2026-12-15", "2026-12-23"),
+        )
+        assert s.loc["2026-12-15":"2026-12-21"].eq(5.0).all()  # Friday 12-11
+        assert s.loc["2026-12-22":].eq(10.0).all()  # Friday 12-18
+        shuffled = apply_publication_lag(raw).sample(frac=1, random_state=5)
+        pd.testing.assert_series_equal(s, as_of_series(shuffled, "DTWEXBGS", s.index))
+
+    def test_never_early_and_never_later_than_the_stated_wait(self):
+        days = pd.bdate_range("1971-01-04", "2029-12-31")
+        for rule, ref in ((H10, days), (H41, days[days.day_of_week == 2])):
+            released = rule.release_dates(ref)
+            assert (released > ref).all() and (released.day_of_week < 5).all()
+            assert (released.day_of_week >= rule.weekday).all()
+            assert (rule.available(ref) - ref).days.max() == rule.max_days
+
+    @pytest.mark.parametrize(
+        "series_id,lag",
+        [
+            ("DGS10", 1),
+            ("DTB3", 1),
+            ("DFF", 1),
+            ("VIXCLS", 1),
+            ("T10Y2Y", 1),
+            ("ICSA", 5),
+            ("TLAACBW027SBOG", 10),
+            ("CPIAUCSL", 56),
+        ],
+    )
+    def test_other_series_do_not_move(self, series_id, lag):
+        """Also over the holiday weeks in which the weekly releases move."""
+        ref = pd.to_datetime(["2026-10-09", "2026-11-25", "2025-12-31"])
+        assert get_publication_lag(series_id) == lag
+        assert list(available_dates(series_id, ref)) == list(
+            ref + pd.Timedelta(lag, "D")
+        )
+
+    def test_an_unregistered_daily_series_keeps_the_fallback(self):
+        days = pd.bdate_range("2024-01-01", periods=30)
+        assert list(available_dates("MYSTERY_DAILY", days)) == list(
+            days + pd.Timedelta(days=1)
+        )
+
+    def test_a_release_rule_has_no_single_lag(self):
+        for sid in ("DTWEXBGS", "WALCL", "DTWEXAFEGS"):
+            with pytest.raises(ValueError, match="available_dates"):
+                get_publication_lag(sid)
+        rules = {
+            k for k, v in PUBLICATION_LAG_DAYS.items() if isinstance(v, WeeklyRelease)
+        }
+        assert {"DTWEXBGS", "DEXUSEU", "DEXJPUS", "WALCL", "TREAST"} <= rules
+
+    def test_hold_until_release_takes_the_later_date_and_leaves_fixed_lags_alone(self):
+        df = pd.DataFrame(
+            {
+                "date": pd.to_datetime(["2026-12-18", "2026-12-31", "2026-12-18"]),
+                "reference_date": pd.to_datetime(
+                    ["2026-12-17", "2026-12-18", "2026-12-17"]
+                ),
+                "series_id": ["DTWEXBGS", "DTWEXBGS", "DGS10"],
+                "value": [1.0, 2.0, 3.0],
+            }
+        )
+        out = hold_until_release(df).set_index("value")["date"]
+        assert out[1.0] == pd.Timestamp("2026-12-22")  # stored a day after: held
+        assert out[2.0] == pd.Timestamp(
+            "2026-12-31"
+        )  # stored later than the rule: kept
+        assert out[3.0] == pd.Timestamp("2026-12-18")  # fixed lag: as stored

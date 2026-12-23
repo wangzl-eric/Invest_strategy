@@ -107,6 +107,10 @@ class SignalBundle:
         ``m.reindex(cal.union(m.index)).ffill().reindex(cal)``. With the sessions first,
         ``m.reindex(cal).ffill()``, Friday's value is lost and Monday shows Thursday's
         (G123). :meth:`curve` and :meth:`options` date a Friday settlement Sunday.
+
+        An H.10 series (``DTWEXBGS``, ``DEX*``) steps once a week here: never take daily
+        changes, volatility or beta of it by availability date (G286). Compute them on
+        ``reference_date``, then date the result with ``pit.available_dates``.
         """
         return self.get("fred", "value")
 
