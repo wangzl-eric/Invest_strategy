@@ -1574,6 +1574,22 @@ def test_a_card_cover_is_the_saved_curve_of_its_recorded_run(gallery_home):
     assert "IDEA-205" not in v.covers  # an EDA look is not a run
 
 
+@pytest.mark.parametrize(
+    "recommended, decided, under",
+    [("spec", "close", "decision"), ("close", "close", "eda"), ("close", "", "eda")],
+)
+def test_a_reason_stands_under_the_decision_it_explains(recommended, decided, under):
+    """IDEA-100: the exploration said go, the lead closed; the reason of the close stood under the go (G284)."""
+    entries = [
+        threads.Entry("2026-12-19", "summary", w, w) for w in ("eda", "decision")
+    ]
+    eda = SimpleNamespace(recommendation=recommended, decision=decided)
+    threads._tell(
+        SimpleNamespace(reason_from="探索分析", reason_zh="关闭。", edas=[eda]), entries
+    )
+    assert [e.what for e in entries if e.lines] == [under]
+
+
 def test_a_new_card_reaches_the_page_by_itself(home, tmp_path):
     """The owner's rule (G277, DX188): the card, its exploration and its test are committed, and nobody touches the page."""
     import re

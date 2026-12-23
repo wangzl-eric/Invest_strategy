@@ -391,6 +391,10 @@ _REASON_OF = {
 def _tell(row: pipeline.Row, entries: Sequence[Entry]) -> None:
     """Put the card's Chinese reason under the newest entry it was written for."""
     what = _REASON_OF.get(row.reason_from)
+    if what == "eda" and any(
+        e.decision and e.decision != e.recommendation for e in row.edas[-1:]
+    ):
+        what = "decision"  # the lead decided otherwise: the reason is theirs, not the recommendation's
     e = next((e for e in entries if e.what == what), None)
     if e and row.reason_zh:
         e.lines = [row.reason_zh]

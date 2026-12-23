@@ -79,8 +79,8 @@ CANDIDATE = ("screened-pass", "proposal", "formal-review", "pooled")
 _PICK = re.compile(r"^\*pool pick:\*[ ]*(20\d\d-\d\d-\d\d)[ ]*·[ ]*(\S.*)$", re.M)
 DECISION_ZH = {
     "close": "关闭",
-    "spec": "写设定",
-    "screen": "做检验",
+    "spec": "去做检验",
+    "screen": "去做检验",
     "narrow": "缩小范围",
     "conditioner": "留作条件因子",
     "parked": "暂存",
