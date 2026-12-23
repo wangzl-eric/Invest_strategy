@@ -1,0 +1,33 @@
+id: 2026-12-24_eda_profitable-companies
+date: 2026-12-24
+title: "EDA: profitable companies instead of the whole market"
+question: "Do profitable companies earn more than the market for the same stock-market risk, and does a fund that can only buy them hold that gain?"
+status: active
+kind: eda
+card: IDEA-115
+data_cutoff: 2025-09-30
+inputs:
+  - name: "US factors of the Ken French library (market, cash, size, value, profitability, investment, momentum)"
+    dataset: ken_french/factors/us/native
+    series: [Mkt-RF, RF, SMB, HML, RMW, CMA, Mom]
+    read_from: 1993-01-01
+    read_to: 2025-07-31
+    frequency: [daily, monthly]
+    check: signed-off
+    note: "read from 1993-01 only (RES-001 holds the US stock return before 1993)"
+  - name: "US stock ETFs and IEF, daily total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [QUAL, SPY, USMV, SCHD, XLK, IWO, IWN, IEF, TLT, GLD, GSG, XLP]
+    read_from: 1993-01-29
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "Inflation, federal funds, bill rate, real and nominal yields, corporate spread, dollar"
+    dataset: fred/macro/global/native
+    series: [CPIAUCSL, FEDFUNDS, DTB3, DGS10, DFII10, AAA, BAA, DTWEXBGS]
+    read_from: 1993-01-01
+    frequency: [daily, monthly]
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-115]
+verdict: ""
+next_step: "fill eda_plan.md and commit it before any data run"
