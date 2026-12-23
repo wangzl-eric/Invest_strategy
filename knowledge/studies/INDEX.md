@@ -670,7 +670,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does IDEA-101's bond trend score, as a long/flat (A) or long/short (B) overlay on a 10-year constant-maturity Treasury sleeve, pay out in persistent bond bears more than it costs in bulls, from more than the 1965-81 regime, and does it cut a 60/40 proxy's drawdowns over 1963-2021 (nothing after 2021-12-31)?
 - **Verdict**: recommend spec (insurance module candidate), a thin pass of the fixed rule: real insurance on the 10-year sleeve (looks IC 0.10-0.12, t 2.1-3.2; payouts in 9 of 9 bear groups, which says little because the bears were dated afterwards by their losses); 60/40 proxy A Calmar 0.114 vs 0.112 from the 1968-74 drawdown alone, only at the planned lookback, worse over 1982-2021; corrected after a holiday-join bug flipped condition 1 (first report said close); lead decision (DX54): parked as the baseline for G160, not spec — the 2022+ holdout cannot inform an insurance claim, and the owner wants the insurance bought only on a state signal fixed from the literature before data
-- **Next step**: G160: a state signal for when a bond bear is likely, defined from the economic literature and fixed before data, tested on the US and on other countries' FRED long yields; this EDA is its baseline
+- **Next step**: none here: the state signal this EDA was the baseline for was tested as IDEA-104 (G160, G165, G168) and stopped on 2026-12-19; IDEA-103 stays parked and the 12-month vote alone stays the descriptive baseline
 
 | Input | From | Check |
 |---|---|---|

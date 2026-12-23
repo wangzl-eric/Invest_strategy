@@ -8,5 +8,11 @@
 - A card that the lead closes again, or closes without an exploration, now shows that sentence as its reason; before, the page kept the older triage line (IDEA-044, IDEA-107).
 - IDEA-058 and IDEA-061 no longer say they wait for paid futures data: the joint question reads returns that are already in the lake.
 - 2026-12-24: thirteen study records that still said "the lead decides" carry the decision; no new test follows from any of them. The seven audit lines settled by these decisions and by G286 are marked done (69 of 76; 6 wait for the owner, 1 page is still to be rebuilt).
+- 2026-12-24: the lead's note on top of 31 pages is written anew: it opens with today's conclusion, says what the decision is now,
+  what not to read into the page and what the lead checked. The old notes argued with the pass-chance line abolished on 2026-12-21
+  (DX165) or announced next steps that have since been done. Every number in them was recomputed or read again; the pages below
+  the notes did not change. Three more pages keep their old note until their charts are redrawn (IDEA-095 backtest,
+  IDEA-101, commodity curves). The Chinese reasons of IDEA-097, 100, 105 and 106 and the English decisions of 100 and 105 are more exact: which
+  crash window, which book, a fall of what.
 - Files: `knowledge/reports/IDEAS.md`, 33 study folders, `alpha_research/research/{card_reasons_zh.yaml,lineage/models.yaml,themes/}`, `alpha_research/research_pack/home/{page,pipeline}.py`, `tests/unit/test_research_home.py`
 - Status: COMPLETE
