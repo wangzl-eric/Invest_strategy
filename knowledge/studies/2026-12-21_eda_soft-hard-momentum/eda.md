@@ -136,7 +136,7 @@ Reason: the survey lead over activity holds in real time (links who and trace), 
 still says hold (P7-3 t 1.97, BH 0.11), so the narrower test is the gap as a cut inside uptrends, as a new card in the
 same family, not the card's spec as written.
 Concluded: 2026-12-21
-Lead decision: narrow, accepted as a derived card only (lead, 2026-12-21). IDEA-106 stops at the EDA and gets no spec as carded. The derived card, IDEA-107, takes the split section 9 found: surveys below their own average and below activity ($S < 0$ and $G < 0$; 5 of 6 large-fall spells against 7 of 15 soft patches). It was chosen after these looks, counts as a new trial in family macro_regime, can only be judged once on 2022 onward and joins the queue behind the cards already there. No EDA plan or data run for it now.
+Lead decision: narrow, accepted as a derived card only (lead, 2026-12-21). IDEA-106 stops at the EDA and gets no spec as carded. The derived card, IDEA-107, takes the split section 9 found: surveys below their own average and below activity ($S < 0$ and $G < 0$; 5 of 6 large-fall spells against 7 of 15 soft patches). It was chosen after these looks, counts as a new trial in family macro_regime, can only be judged once on 2022 onward and joined the queue then. IDEA-107 was closed on 2026-12-23 without an EDA plan or a data run: it would be one more switch for the base book, resting on 45 months without a recession.
 
 ## 9. Failure review
 

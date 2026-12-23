@@ -771,6 +771,27 @@ def test_the_static_copy_points_at_the_server(app):
     )
 
 
+def test_the_basket_stands_beside_the_cards_in_the_menu_of_every_page(app):
+    """The strategy basket (G278) has an address of its own; its place in the menu is the same everywhere."""
+    basket = '<a href="/basket">策略篮子</a>'
+    here = basket.replace("<a ", '<a aria-current="page" ')  # as on 发现库 (G284)
+    assert "策略卡片</label>" + basket in app.get("/")[2].decode()
+    for path in ("/topic/IDEA-205", "/findings", "/basket"):
+        link = here if path == "/basket" else basket
+        assert '<a href="/#gal">策略卡片</a>' + link in app.get(path)[2].decode()
+    for path in ("/", "/topic/IDEA-205", "/basket"):
+        assert '<a href="/findings">发现库</a>' in app.get(path)[2].decode()
+    static = page.home(app.home.view(NOW), app.links(page.BASE), live=False)
+    assert f'href="{page.BASE}/basket"' in static and 'href="/' not in static
+
+
+def test_a_card_that_failed_has_no_link_into_the_basket(app):
+    rows = {r.id: r for r in app.home.view(NOW).rows}
+    assert rows["IDEA-208"].outcome == "fail" and rows["IDEA-209"].outcome == ""
+    for card in ("IDEA-208", "IDEA-209"):
+        assert "放进篮子看" not in app.get(f"/topic/{card}")[2].decode(), card
+
+
 # ------------------------------------------------------------------ the repository's own files
 def read(rel):
     return (ROOT / rel).read_text(encoding="utf-8")
@@ -2104,6 +2125,11 @@ def test_series_reads_a_column_a_difference_and_a_window(tmp_path):
     assert len(raw) == 60 and abs(raw.iloc[0] - d["book"].iloc[0]) < 1e-6
     excess = curves.series(blob, f"{rel}#book-cash")
     assert abs(excess.iloc[0] - (d["book"].iloc[0] - 0.0001)) < 1e-6
+    assert excess.attrs["above_cash"] and not raw.attrs["above_cash"]
+    # a file that holds the return above cash already: the same column, marked
+    told = curves.series(blob, f"{rel}#book:excess@2022-01-10:2022-01-14")
+    assert told.attrs["above_cash"] and told.equals(raw.loc[told.index])
+    assert len(told) == 5
     cut = curves.series(blob, f"{rel}#60/40@2022-01-10:2022-01-14")
     assert (
         len(cut) == 5
@@ -2134,7 +2160,7 @@ def test_a_late_run_with_a_registered_curve_draws_it_raw_and_says_so(tmp_path):
 
 
 def test_a_late_run_is_drawn_above_the_lakes_bill_rate(tmp_path):
-    """G275: IDEA-096's recorded Sharpe was not net of cash; the cover gives the drawn line's. No lake: as saved."""
+    """A saved total return gives up the lake's bill rate (G275). No lake: as saved."""
     import pandas as pd
 
     d, rel = _daily(tmp_path)
@@ -2154,6 +2180,40 @@ def test_a_late_run_is_drawn_above_the_lakes_bill_rate(tmp_path):
     assert c.same_vol and c.drawn_sharpe == pytest.approx(
         net.mean() / net.std() * 252**0.5, abs=1e-3
     )
+
+
+def test_a_late_run_saved_above_cash_does_not_give_up_the_bill_rate_twice(tmp_path):
+    """G278: IDEA-096's file holds returns above cash; taking the bill rate off again made its Sharpe 0.38, not 0.55."""
+    import pandas as pd
+
+    d, rel = _daily(tmp_path)
+    lake = tmp_path / curves.LAKE_BILLS
+    lake.parent.mkdir(parents=True)
+    pd.DataFrame({"date": d.index[:1], "value": [5.04]}).to_parquet(lake)
+
+    def late(book, line):
+        spec = {"late:T1": f"{rel}#{book}", "late:T1#对照": f"{rel}#{line}"}
+        reader = curves.Reader(tmp_path / "data")
+        return reader.late_run(
+            _late_run(),
+            "IDEA-9",
+            lambda p: "",
+            spec,
+            lambda p: (tmp_path / p).read_bytes(),
+        )
+
+    c = late("book:excess", "60/40:excess")
+    assert c.above_cash and c.cash is None and c.same_vol
+    assert c.bench_zh == "对照：60/40"  # the mark in the registry is no part of its name
+    for got, name in ((c.drawn_sharpe, "book"), (c.bench_sharpe, "60/40")):
+        own = d[name].mean() / d[name].std() * 252**0.5
+        assert got == pytest.approx(own, abs=1e-3), name
+    assert "已经减掉现金" in c.note and "没有减现金" not in c.note
+    assert "记录里的 0.15 对不上" in c.note and "超额夏普" not in c.note
+    # one line above cash beside one that is not would be no comparison: nothing is drawn, and the cover says why
+    for book, line in (("book:excess", "60/40"), ("book", "60/40:excess")):
+        mixed = late(book, line)
+        assert "another basis" in mixed.problem and not mixed.curve, (book, line)
 
 
 def test_a_recorded_drawdown_is_kept_and_a_matching_sharpe_needs_no_basis_note(
@@ -2233,6 +2293,10 @@ def test_the_two_registered_late_curves_read_from_the_committed_files():
         round(float(r5.mean() / r5.std() * 252**0.5), 4) == 0.5453
         and round(curves._max_drawdown(r5), 4) == -0.0679
     )
+    # the ladder study saved its books less the bill rate, so the recorded 0.5453 is above cash; the holdout did not
+    assert r5.attrs["above_cash"] and not holdout.attrs["above_cash"]
+    assert curves.series(blob, cf["late:G144:R5#对照"]).attrs["above_cash"]
+    assert not curves.series(blob, cf["late:G138#对照"]).attrs["above_cash"]
     assert len(curves.series(blob, cf["late:G138#对照"])) == len(holdout)
 
 

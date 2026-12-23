@@ -362,6 +362,7 @@ def page_html(v: "state.View", links: "page.Links") -> str:
             tabs=False,
             findings=links.base + "/findings",
             on_findings=True,
+            basket=links.base + "/basket",
         )
         + f'<div class="rh-panes"><div class="rh-pane rh-solo">{page.scope(body)}</div></div>',
         SCRIPT,

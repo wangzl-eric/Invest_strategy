@@ -54,6 +54,7 @@ RANK_ONLY = re.compile(
 )
 RANK_WORDS = re.compile(r"第[一二三四五六七八九十\d]+名|候选主角|主角|冠军|亚军")
 CJK = re.compile(r"[一-鿿]")
+EXCESS = ":excess"  # ends a ``curve``'s column when the file holds its return above cash already
 
 
 @dataclass
@@ -119,14 +120,15 @@ def name_problem(name: str) -> Optional[str]:
 
 
 def curve_problems(spec: str, root: Path, has_run: bool) -> List[str]:
-    """Why a ``curve`` (``<repo path>#<column>[-<column>][@<from>:<to>]``, G237) is refused: no run, no file, no column."""
+    """Why a ``curve`` (``<repo path>#<column>[-<column>][:excess][@<from>:<to>]``, G237) is refused: no run, no file, no
+    column."""
     import gzip
 
     out = []
     if not has_run:
         out.append("needs the entry's run")
     path, _, expr = spec.partition("#")
-    expr = expr.partition("@")[0]
+    expr = expr.partition("@")[0].removesuffix(EXCESS)
     f = root / path
     if not expr or not f.is_file() or not path.endswith((".csv", ".csv.gz")):
         return out + [

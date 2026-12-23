@@ -1,11 +1,17 @@
 """G145 page: commodity_curves.html from the saved results only (curves.py writes them).
 
     python knowledge/studies/2026-12-16_commodity-curves/build_page.py
+
+2026-12-24 (G280): the four charts are on today's shared book chart, drawn from the same parts_daily.csv.gz. Their lines
+are one return and its parts, so they are marked as no contest and not brought to one volatility; the table has a Sharpe
+for the fund's own total return only (the parts cannot be held, and most come from exchange settlements). The lead's box
+of the saved page is carried over.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -16,9 +22,11 @@ from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
 HERE = Path(__file__).resolve().parent
 
 # 2026-12-21 (G197): what on the page rests on data outside the pysystemtrade sign-off; kept here so a rebuild keeps it
-SIGNOFF_NOTE = """<section id="signoff-note" style="border:1px solid #d4a72c;border-left:4px solid #bf8700;background:#fff8c5;padding:10px 14px;margin:14px 0;border-radius:6px;line-height:1.6"><b>2026-12-21 补注（研究员，<a href="../2026-12-19_eda_commodity-trend-carry/signoff_reread.md">G197</a>）</b><br><b>用了签收范围之外数据的：</b>原糖、咖啡、可可、棉花的曲线（pysystemtrade，2010-06 以后的每日价格），还有 DBA 拆成价格 +2.8% 和换月 −4.0% 的这一步，这四个品种占它拟合权重的 41%。<br><b>不靠这些数据的：</b>USO、CPER、GSG 的拆解，DBA 每年 −1.1% 的总数（基金自己的收益），和“升水加上接近零的利率”这个总结论。下面的数字都没有改。</section>"""
+SIGNOFF_NOTE = """<section id="signoff-note" style="border:1px solid #d4a72c;border-left:4px solid #bf8700;background:#fff8c5;padding:10px 14px;margin:14px 0;border-radius:6px;line-height:1.6"><b>2026-12-21 补注（<a href="../2026-12-19_eda_commodity-trend-carry/signoff_reread.md">重读记录</a>）</b><br><b>用了签收范围之外数据的：</b>原糖、咖啡、可可、棉花的曲线（pysystemtrade，2010-06 以后的每日价格），还有 DBA 拆成价格 +2.8% 和换月 −4.0% 的这一步，这四个品种占它拟合权重的 41%。<br><b>不靠这些数据的：</b>USO、CPER、GSG 的拆解，DBA 每年 −1.1% 的总数（基金自己的收益），和“升水加上接近零的利率”这个总结论。下面的数字都没有改。</section>"""
 
 OUT = HERE / "results"
+MODEL = {"USO": "M-090", "CPER": "M-091", "DBA": "M-092", "GSG": "M-093"}  # lineage ids
+NOT_A_CONTEST = "红线是基金的实际总回报，另外四条是它拆出来的部分，取对数后加起来正好是红线，所以没有调到同样波动。"
 ETF_NAME = {
     "USO": "USO 美国原油基金（WTI 近月期货）",
     "CPER": "CPER 铜基金（COMEX 铜期货）",
@@ -39,6 +47,37 @@ PART_DESC = {
     "bill": "三个月国库券利率（DTB3）÷ 252，每个交易日一份；期货只要交保证金，其余的钱放在短债上",
     "other": "实际总回报减去上面三项：管理费、基金自己的换月日子和持仓（和近月不同）、拟合权重的误差",
 }
+
+
+def fund_chart(growth: pd.DataFrame, specs: dict, **kw) -> str:
+    """The shared book chart of one fund and its parts, with a Sharpe for the fund itself only."""
+    part = book_chart(
+        growth, specs, kind="growth", same_vol="not-a-contest", not_a_contest=NOT_A_CONTEST, **kw
+    )  # fmt: skip
+    for a, b in (
+        ("(isFinite(q.sharpe)?", "(b.key==='total'&&isFinite(q.sharpe)?"),
+        ("(isFinite(q.sharpe_t)?", "(b.key==='total'&&isFinite(q.sharpe_t)?"),
+    ):
+        assert part.count(a) == 1, a
+        part = part.replace(a, b)
+    part, n = re.subn(
+        r"；夏普 = .*?；t = ",
+        "；夏普 = 每日收益减去三个月国库券利息，平均 × 252，除以它的标准差 × √252，只算基金的实际总回报，另外四条不能单独拿着，不算（记 —）；t = ",
+        part,
+    )
+    assert n == 1
+    part = part.replace(
+        "l:NARROW?(K?38:46):62", "l:NARROW?58:62"
+    )  # room for the axis name on a phone
+    return re.sub(r"(图 \d) 里每本账", r"\1 里每条线", part)
+
+
+def lead_box(page: Path) -> str:
+    """The lead's note on the saved page, so that a rebuild keeps it."""
+    m = page.is_file() and re.search(
+        r'<section id="lead-note".*?</section>', page.read_text(encoding="utf-8"), re.S
+    )
+    return m[0] if m else ""
 
 
 def s(x: float, d: int = 1) -> str:
@@ -95,20 +134,21 @@ def main() -> None:
         growth = np.exp(d.cumsum())
         specs = {
             k: BookSpec(
-                f"{t} {v[0]}",
+                f"{MODEL[t]} {t} {v[0]}",
                 PART_DESC[k],
                 v[1],
                 dash=v[2],
                 main=v[3],
+                excess=k != "total",
             )
             for k, v in PART.items()
         }
         start = str(d.index[0].date())
         charts.append(
-            book_chart(
+            fund_chart(
                 growth,
                 specs,
-                kind="growth",
+                cash=growth["bill"].pct_change().fillna(0.0),
                 presets=[
                     ("全程", start),
                     ("从 2015 年起", "2015-01-01"),
@@ -257,9 +297,10 @@ h1{{font-size:24px;margin:6px 0 4px}} h2{{font-size:19px;margin:34px 0 8px;borde
 th,td{{border-bottom:1px solid #e4e4e4;padding:5px 9px;text-align:left;vertical-align:top}} th{{background:#f6f6f4}}
 table.num td:nth-child(n+3){{text-align:right;font-variant-numeric:tabular-nums}}
 code{{background:#f0f0ee;padding:1px 4px;border-radius:3px}}
+@media(max-width:700px){{.bc-table th:first-child,.bc-table td:first-child{{min-width:130px}}}}
 @media(max-width:520px){{body{{padding:14px 10px 40px}}h1{{font-size:20px}}}}
 </style></head><body>
-<h1>商品期货的曲线：训练期里商品基金为什么几乎没赚钱</h1>{SIGNOFF_NOTE}
+<h1>商品期货的曲线：训练期里商品基金为什么几乎没赚钱</h1>{lead_box(HERE / "commodity_curves.html")}{SIGNOFF_NOTE}
 <!-- 这里留给主管的读法 -->
 <p class="note">研究员 base-book-components，主管目标 G145，2026-12-16。描述性研究（不是试验），数据到 2021-12-31。方案 <code>plan.md</code> 在算任何拆解之前提交（4ffecaed）。所有数字是这次新算的（curves.py，2026-12-16 11:26）。</p>
 <p class="quote">你的问题（语音，主管转述）：“你能帮我看一下商品期货的这个 curve…从零八年到二零二零年几乎就没怎么赚钱…是因为这个商品期货的 curve 是 backwardation。”</p>
@@ -282,7 +323,9 @@ code{{background:#f0f0ee;padding:1px 4px;border-radius:3px}}
 {t2}
 
 <h2>4. 每只基金：四块各自的 1 元增长</h2>
-<p class="note">每张图把四块当成四本“账”：只拿价格那一块、只拿换月那一块……各自 1 元变成多少。红线是基金的实际总回报。起点可以调，下面的表跟着变。看法：紫线（换月）在 USO、GSG、DBA 里几乎一路往下走，2015-2016 和 2020 年走得最陡；蓝线（价格）上下大起大落，十一年半下来是涨的（USO 几乎持平，CPER 涨得最多）。USO 的灰线在 2020 年 4 月先跳后落：那几天 USO 自己的换月和持仓和“拿近月”的模型不同步。</p>
+<p class="note">每张图把四块当成四本“账”：只拿价格那一块、只拿换月那一块……各自 1 元变成多少。红线是基金的实际总回报。起点可以调，下面的表跟着变。这五条线是同一份回报和它的四块，不比谁好，所以没有调到同样波动；表里只给实际总回报算夏普。看法：紫线（换月）在 USO、GSG、DBA 里几乎一路往下走，2015-2016 和 2020 年走得最陡；蓝线（价格）上下大起大落，十一年半下来是涨的（USO 几乎持平，CPER 涨得最多）。USO 的灰线在 2020 年 4 月先跳后落：那几天 USO 自己的换月和持仓和“拿近月”的模型不同步。</p>
+<p class="note">图和图下面的表从第一天收盘算起，不含第一天当天的涨跌。所以 DBA 在这里是 −11.3%，按全部日子算是 −12.1%；另外三只差不到 0.1 个百分点。</p>
+<p class="note">2026-12-24：图 2 到图 5 用同一份存下的每日收益重画，只多算了四只基金的夏普和 t，其他数字没有变。</p>
 {''.join(charts)}
 
 <h2>5. 曲线随时间怎么变</h2>

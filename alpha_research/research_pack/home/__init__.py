@@ -11,5 +11,6 @@ database; the team's queue from two small files the lead writes. Guide: ``docs/g
 * :mod:`.bridge`  — ``queue.json`` and ``topic_notes.json``: schema, check, writer.
 * :mod:`.threads` — one dated thread per card.
 * :mod:`.state`   — everything above, cached by source, each with its read time.
+* :mod:`.basket` — the 策略篮子 page: saved strategies held together, and the owner's list of baskets (G278).
 * :mod:`.page`, :mod:`.server` — the HTML and the local server.
 """

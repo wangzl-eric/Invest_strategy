@@ -108,6 +108,14 @@ def test_the_repo_registry_and_cards_pass():
             [model("M-001", run="late:G1", curve="daily.csv#zzz")],
             "column 'zzz' is not in daily.csv",
         ),
+        (
+            [model("M-001", run="late:G1", curve="daily.csv#zzz:excess")],
+            "column 'zzz' is not in daily.csv",
+        ),
+        (
+            [model("M-001", run="late:G1", curve="daily.csv#a:exces")],
+            "column 'a:exces' is not in daily.csv",
+        ),
     ],
 )
 def test_registry_check_refuses(tmp_path, rows, says):
@@ -136,7 +144,9 @@ def test_a_curve_with_its_run_file_and_columns_passes(tmp_path):
     for spec in (
         "daily.csv.gz#60/40",
         "daily.csv.gz#60/40-cash",
+        "daily.csv.gz#60/40:excess",
         "daily.csv.gz#cash@2020-01-01:2020-12-31",
+        "daily.csv.gz#60/40:excess@2020-01-01:2020-12-31",
     ):
         reg, ide = write(tmp_path, [model("M-001", run="late:G1", curve=spec)])
         assert registry.check(reg, ide, root=tmp_path) == [], spec
