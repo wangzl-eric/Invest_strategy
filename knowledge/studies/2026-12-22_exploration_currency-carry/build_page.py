@@ -15,6 +15,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from knowledge.shared.book_chart import plotly_script
+from knowledge.shared.table_fold import short
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -104,39 +105,28 @@ def one_scale(fig, lo, hi) -> None:
 def head_box() -> str:
     a, b, c = J["link_a"], J["link_b"], J["link_c"]
     assert a["holds"] and b["holds"] and c["holds"], "the box says all three links hold"
-    return (
-        "<div class='box'><b>结论（先看这里）</b><ol>"
-        "<li><b>钱是有的。</b>利率最高的三个货币和最低的三个之间，年化利差到 2021 年底的每个月末都不低于 2%（中位数 "
-        f"{P('link_a.train.median_gap')}，2022 年以后 {P('link_a.later.median_gap')}）。</li>"
-        "<li><b>能看到对手方。</b>杠杆基金多数周里持有高利率货币那一头（利差排序和持仓排序的相关系数中位数 "
-        f"{N('link_b.all.lev.median', '+.2f')}），做市商在另一头（{N('link_b.all.dealer.median', '+.2f')}）。"
-        "去掉比索后两边仍然相对，做市商弱一些。但期货只是外汇市场的一小块，真正付钱的套保者在这里看不见。</li>"
-        "<li><b>风险也是真的。</b>股市最差的 5% 交易日里，高利率三个货币当天平均涨跌 "
-        f"{P('link_c.all.top', '+.2f')}，低利率三个平均 {P('link_c.all.bottom', '+.2f')}；前后两半样本都是如此。</li>"
-        "<li><b>要小心：这几乎是一个固定仓位。</b>利差排名一年后的相关仍有 "
-        f"{N('persistence.rank_autocorrelation.12', '.2f')}：墨西哥比索、新西兰元几乎总在高的一头，日元、瑞士法郎、欧元几乎总在低的一头。"
-        "以后做检验，读到的主要是这六个货币这些年走得怎样。</li>"
-        "<li><b>拿到的利差可能被汇率吃掉。</b>到 2021 年底，墨西哥比索每年收到利差 "
-        f"{P('split.train.6M.received')}，汇率走掉 {P('split.train.6M.move')}，合计 {P('split.train.6M.total')}。</li>"
-        "<li>这是描述：没有试验，任何记录的结论不变。第 8 节按货币拆开的收益算用掉一次“看”。</li>"
-        "</ol></div>"
-    )
+    return f"""<div class='box'><b>先看这里</b><ol>
+<li><b>利差是真的。</b>利率最高的三个货币和最低的三个，每年相差的利息到 2021 年底一般是 {P('link_a.train.median_gap')}，2022 年以后是 {P('link_a.later.median_gap')}；每个月末都不低于 2%。</li>
+<li><b>能看到谁在另一头。</b>多数星期里，对冲基金确实站在高利率货币那一边，做市商站在另一边（表 0）。真正付钱的是怕汇率变动、要锁价的公司，这里看不见。</li>
+<li><b>风险也是真的。</b>股市最差的那 5% 的日子里，高利率的三个货币当天平均 {P('link_c.all.top', '+.2f')}，低利率的三个 {P('link_c.all.bottom', '+.2f')}；前后两半时间都是这样。</li>
+<li><b>要小心：这几乎是一个不动的仓位。</b>墨西哥比索、新西兰元几乎总在高的一头，日元、瑞士法郎、欧元几乎总在低的一头。所以检验读到的，主要是这几个货币这些年走得怎样。<a href='2026-12-23_IDEA-067_货币利差_回测.html'>后来的检验</a>证实了这一点。</li>
+<li><b>收到的利差可能被汇率吃掉。</b>到 2021 年底，墨西哥比索每年收到利差 {P('split.train.6M.received')}，汇率这头是 {P('split.train.6M.move', '+.1f')}，合计 {P('split.train.6M.total')}。</li>
+</ol></div>"""
 
 
 def section_intro() -> str:
     return (
-        "<h2>1 怎么读这页</h2><p><b>货币利差交易</b>：持有利率高的货币、卖出利率低的货币。汇率不动时，赚的就是两国短期利率之差（下面叫"
-        "<b>利差</b>）。这里用八个 CME 货币期货：对美元的利差从期货曲线读出（近月和下一季月的价差，折成年化），正数表示该国利率高于美国。"
-        "</p><p>故事要成立，需要三条链：<b>(a) 有钱可赚</b>（利差够大）；<b>(b) 有人在另一头</b>（能看到谁拿哪一头）；"
-        "<b>(c) 这是风险的报酬</b>（股市最差的日子里，高利率货币跌得更多）。规则在读数据之前写好并提交。</p>"
+        "<h2>1 这笔交易在做什么</h2><p><b>货币利差交易</b>：持有利率高的货币、卖出利率低的货币。汇率不动时，赚的就是两国短期利率之差（下面叫"
+        "<b>利差</b>）。这里用八个货币的期货。从近月和下一季合约的价差，可以读出那个国家的利率比美国高多少；正数就是比美国高。"
+        "</p><p>故事要成立，得有三个前提：<b>有钱可赚</b>（利差够大）；<b>有人在另一头</b>（看得到谁拿哪一头）；<b>这是担风险的报酬</b>（股市最差的日子里，高利率货币跌得更多）。怎么算成立，在看数据之前就写好了。</p>"
         + table(
             0,
-            "三条链的结果",
-            ["链", "问题", "事先写的通过条件", "结果"],
+            "这个故事要成立的三个前提",
+            ["前提", "问题", "事先写的条件", "结果"],
             [
-                ["a 有钱", "高三减低三的利差", "到 2021 年底，至少一半的月末不低于每年 2%", "通过"],
-                ["b 对手", "杠杆基金和做市商谁拿哪头", "周秩相关中位数：杠杆基金大于 0，做市商小于 0", "通过"],
-                ["c 风险", "股市最差 5% 的日子", "高三的当日平均跌幅大于低三，前后两半都是", "通过"],
+                ["有钱可赚", "利率最高三个和最低三个差多少", "到 2021 年底，至少一半的月末不低于每年 2%", "成立"],
+                ["有人在另一头", "对冲基金和做市商各拿哪一头", "多数星期里，对冲基金拿高利率那头，做市商拿另一头", "成立"],
+                ["这是担风险的报酬", "股市最差 5% 的日子", "高利率三个跌得更多，前后两半都是", "成立"],
             ],
             "",
             "",
@@ -152,7 +142,7 @@ def section_gaps() -> str:
         rows=4,
         cols=2,
         subplot_titles=[CN[r] for r in ROOTS],
-        vertical_spacing=0.055,
+        vertical_spacing=0.075,
         horizontal_spacing=0.09,
     )
     for i, r in enumerate(ROOTS):
@@ -174,7 +164,7 @@ def section_gaps() -> str:
                 go.Scatter(
                     x=other.index,
                     y=other[r],
-                    name="OECD 三个月利率减美国国库券",
+                    name="两国三个月利率相减",
                     line=dict(color=AMBER, width=1.1, dash="dot"),
                     showlegend=i == 0,
                     legendgroup="o",
@@ -182,29 +172,43 @@ def section_gaps() -> str:
                 row,
                 col,
             )
+        else:
+            fig.add_annotation(
+                text="没有对照数据",
+                x=0.98,
+                y=0.06,
+                xref="x domain",
+                yref="y domain",
+                xanchor="right",
+                showarrow=False,
+                font=dict(color=AMBER),
+                row=row,
+                col=col,
+            )
         fig.add_hline(y=0, line=dict(color=GREY, width=0.8), row=row, col=col)
+    for i, name in enumerate(fig.layout.annotations[: len(ROOTS)]):
+        name.update(
+            x=[0, 0.545][i % 2] + 0.006, xanchor="left", yanchor="top", align="left"
+        )
     lo, hi = np.floor(min(g.min().min(), other.min().min())), np.ceil(
         max(g.max().max(), other.max().max())
     )
     one_scale(fig, lo, hi)
     rc = J["rates_check"]
     means = (
-        "两种量法几乎同步（相关系数在 "
-        f"{N('rates_check.6B.correlation', '.2f')}（英镑）到 {N('rates_check.6A.correlation', '.2f')}（澳元）之间）。期货读出的利差系统性更低："
-        f"日元平均差 {P('rates_check.6J.mean_difference', '+.2f')}，瑞士法郎 {P('rates_check.6S.mean_difference', '+.2f')}，欧元 "
-        f"{P('rates_check.6E.mean_difference', '+.2f')}，加元只有 {P('rates_check.6C.mean_difference', '+.2f')}。一个原因：期货定价里的美元利率是银行间借款利率，高于黄线减掉的国库券利率，所以黄线偏高。"
-        "日元、瑞郎、欧元差得更多，常见的解释是外汇互换基差（在外汇市场借美元更贵），这里没有单独核对。墨西哥和新西兰没有可用的 OECD 序列。"
+        f"两条线几乎一起动（相关在 {N('rates_check.6B.correlation', '.2f')} 到 {N('rates_check.6A.correlation', '.2f')} 之间，1 是完全同步）。从期货读出的总是低一点：日元平均差 {P('rates_check.6J.mean_difference', '+.2f')}，瑞士法郎 {P('rates_check.6S.mean_difference', '+.2f')}，欧元 "
+        f"{P('rates_check.6E.mean_difference', '+.2f')}，加元只有 {P('rates_check.6C.mean_difference', '+.2f')}。一个原因是两条线用的美元利率不同。日元、瑞郎、欧元差得更多，常见的解释是在外汇市场借美元更贵，这里没有核对。墨西哥和新西兰没有对照数据。"
     )
     assert all(
         v["mean_difference"] < 0 for v in rc.values()
     ), "futures gap below the rates gap"
     return "<h2>2 每个货币的利差，和另一种量法对照</h2>" + chart(
         1,
-        "各货币对美元的年化利差（%），月末",
+        "每个货币的利率比美国高多少（每年，%）",
         fig,
-        "蓝线是期货曲线读出的，黄点线是两国三个月利率相减。同一纵轴。线在 0 以上，持有这个货币能收利差；以下要倒贴。",
+        "蓝线是从期货读出的，黄点线是两国三个月利率直接相减，用来核对。线在 0 以上，拿着这个货币能收利差；在 0 以下要倒贴。",
         means,
-        820,
+        980,
         top=92,
         legend_y=1.045,
     )
@@ -215,7 +219,10 @@ def section_link_a() -> str:
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(
-            x=t.index, y=t.gap * 100, name="高三减低三的利差", line=dict(color=BLUE, width=1.8)
+            x=t.index,
+            y=t.gap * 100,
+            name="最高三个减最低三个的利差",
+            line=dict(color=BLUE, width=1.8),
         )
     )
     fig.add_hline(
@@ -245,18 +252,17 @@ def section_link_a() -> str:
             [y, f"{v['median_gap'] * 100:.1f}%", names(v["top"]), names(v["bottom"])]
         )
     means = (
-        f"利差一直在：最低的月末 {P('link_a.train.min_gap', '.1f')}，2021 年以前的中位数 {P('link_a.train.median_gap', '.1f')}。"
-        f"美联储 2022-03 到 2023-07 加息期间的月末中位数是 {N('macro.phases.2.median_gap', '.1f', 1, '%')}，2022-01 到 2025-09 全部月份的中位数是 "
-        f"{P('link_a.later.median_gap', '.1f')}。如果汇率完全不动，按波动率配好的仓位每承担一个单位的"
-        f"事前波动能拿 {N('link_a.train.median_ratio', '.2f')} 个单位（2022 年以后 {N('link_a.later.median_ratio', '.2f')}）：这是这笔交易的“标价”大小，不是赚到的钱。"
+        f"利差一直在：最低的月末 {P('link_a.train.min_gap', '.1f')}，2021 年以前一般是 {P('link_a.train.median_gap', '.1f')}。"
+        f"2022 年 3 月到 2023 年 7 月美联储加息时，一般是 {N('macro.phases.2.median_gap', '.1f', 1, '%')}；2022 年 1 月到 2025 年 9 月是 "
+        f"{P('link_a.later.median_gap', '.1f')}。如果汇率完全不动，这笔交易每冒一份险能拿 {N('link_a.train.median_ratio', '.2f')} 份钱（2022 年以后 {N('link_a.later.median_ratio', '.2f')}）：这是理想情况，不是赚到的钱。"
     )
     return (
-        "<h2>3 链 (a)：有多少钱可赚</h2>"
+        "<h2>3 前提一：有多少钱可赚</h2>"
         + chart(
             2,
             "利率最高三个与最低三个货币的利差（月末）",
             fig,
-            "蓝线高于红虚线就算通过那个月。阴影是美联储加息（黄）和降息（蓝）的阶段。",
+            "蓝线在红虚线上面，那个月就够格。阴影是美联储加息（黄）和降息（蓝）的阶段。",
             means,
             360,
             legend=False,
@@ -264,7 +270,7 @@ def section_link_a() -> str:
         + table(
             1,
             "每年利差最高和最低的常客",
-            ["年", "利差中位数", "高的一头（最常见三个）", "低的一头"],
+            ["年", "利差中位数", "利率高的一头", "利率低的一头"],
             rows,
             "一行一年。名字按出现月数从多到少。",
             "名单很少换：高的一头是墨西哥比索、新西兰元、澳元（2019 年以后加元、英镑先后换进过），低的一头主要是瑞士法郎、日元、欧元。",
@@ -292,7 +298,7 @@ def section_link_b() -> str:
     )
     for i, r in enumerate(["6J", "6M"]):
         x = d[d.root == r]
-        for key, label, color in (("lev", "杠杆基金", RED), ("dealer", "做市商", BLUE)):
+        for key, label, color in (("lev", "对冲基金", RED), ("dealer", "做市商", BLUE)):
             fig.add_trace(
                 go.Scatter(
                     x=x.date,
@@ -312,32 +318,59 @@ def section_link_b() -> str:
     )
     one_scale(fig, np.floor(lo / 10) * 10, np.ceil(hi / 10) * 10)
     fig.update_yaxes(title_text="净头寸/持仓量，%")
-    means = (
-        f"共 {N('link_b.weeks', '.0f')} 周。杠杆基金的周相关中位数 {N('link_b.all.lev.median', '+.2f')}，"
-        f"{P('link_b.all.lev.share_above_0', '.0f')} 的周为正；做市商 {N('link_b.all.dealer.median', '+.2f')}。"
-        f"资产管理机构的正相关（{N('link_b.all.am.median', '+.2f')}）只来自比索。去掉比索、只算其余七个货币：杠杆基金 "
-        f"{N('link_b.without_peso.lev.median', '+.2f')}（{P('link_b.without_peso.lev.share_above_0', '.0f')} 的周为正），做市商 "
-        f"{N('link_b.without_peso.dealer.median', '+.2f')}（{P('link_b.without_peso.dealer.share_above_0', '.0f')} 的周为正），两边仍然相对，做市商弱了一些；"
-        f"资管变成 {N('link_b.without_peso.am.median', '+.2f')}（{P('link_b.without_peso.am.share_above_0', '.0f')} 的周为正），没有固定偏向。"
-        f"比索上最清楚：杠杆基金平均净多 "
-        f"{P('link_b.mean_net.6M.lev', '+.0f')}、资管净多 {P('link_b.mean_net.6M.am', '+.0f')}，做市商净头寸 {P('link_b.mean_net.6M.dealer', '+.0f')}（净空）。"
+    means = f"""共 {N('link_b.weeks', '.0f')} 周。多数星期里，对冲基金确实站在高利率货币那一边，做市商站在另一边。数字在表 2b：它把每周的利差名次和持仓名次对一遍，1 是完全同向，-1 是完全反向。比索上最清楚：对冲基金平均净多 {P('link_b.mean_net.6M.lev', '+.0f')}，资产管理机构净多 {P('link_b.mean_net.6M.am', '+.0f')}，做市商 {P('link_b.mean_net.6M.dealer', '+.0f')}，也就是净空。"""
+    who = table(
+        "2b",
+        "谁站在高利率那一头（每周利差名次和持仓名次的相关）",
+        ["谁", "一般的一周", "同向的星期占几成"],
+        [
+            [
+                "八种货币，对冲基金",
+                N("link_b.all.lev.median", "+.2f"),
+                P("link_b.all.lev.share_above_0", ".0f"),
+            ],
+            ["八种货币，做市商", N("link_b.all.dealer.median", "+.2f"), "—"],
+            ["八种货币，资产管理机构", N("link_b.all.am.median", "+.2f"), "—"],
+            [
+                "去掉比索，对冲基金",
+                N("link_b.without_peso.lev.median", "+.2f"),
+                P("link_b.without_peso.lev.share_above_0", ".0f"),
+            ],
+            [
+                "去掉比索，做市商",
+                N("link_b.without_peso.dealer.median", "+.2f"),
+                P("link_b.without_peso.dealer.share_above_0", ".0f"),
+            ],
+            [
+                "去掉比索，资产管理机构",
+                N("link_b.without_peso.am.median", "+.2f"),
+                P("link_b.without_peso.am.share_above_0", ".0f"),
+            ],
+        ],
+        "正数是站在高利率那一边，负数是站在另一边。",
+        "对冲基金和做市商一正一负；去掉比索以后还是相对，做市商那边弱一些。资产管理机构的正数只来自比索。",
     )
-    return "<h2>4 链 (b)：谁拿哪一头</h2><p>CFTC 每周公布期货持仓，分成做市商、资管机构、杠杆基金（对冲基金、CTA）。同一个周二的持仓和利差配对，" "只是描述“谁拿着什么”，实际要晚一周才能知道。</p>" + table(
-        2,
-        "各货币的平均净头寸（占持仓量，2010-06 到 2025-09）",
-        ["货币", "杠杆基金", "做市商", "资管机构", "杠杆基金净多的周占比"],
-        rows,
-        "正数是净多（押该货币涨或收它的利差），负数是净空。",
-        "杠杆基金在新西兰元、比索、澳元、英镑上平均净多，在日元、加元、欧元、瑞郎上平均净空，和利差高低大体一致。",
-    ) + chart(
-        3,
-        "日元和比索：持仓随时间",
-        fig,
-        "两个小图同一纵轴。红线是杠杆基金，蓝线是做市商；两条几乎总是对着走（日元、比索上两条线的相关约 −0.8），说明做市商接了另一头。",
-        means,
-        520,
-        top=72,
-        legend_y=1.07,
+    return (
+        "<h2>4 前提二：谁拿哪一头</h2><p>美国监管机构 CFTC 每周公布期货持仓，分成做市商、资产管理机构和对冲基金这几类。这里只看谁拿着什么；当时要晚一周才能知道。</p>"
+        + table(
+            2,
+            "各货币的平均净头寸（占持仓量，2010-06 到 2025-09）",
+            ["货币", "对冲基金", "做市商", "资产管理机构", "对冲基金净多的周占比"],
+            rows,
+            "正数是净多（押该货币涨或收它的利差），负数是净空。",
+            "对冲基金在新西兰元、比索、澳元、英镑上平均净多，在日元、加元、欧元、瑞郎上平均净空，和利差高低大体一致。",
+        )
+        + chart(
+            3,
+            "日元和比索：持仓随时间",
+            fig,
+            "两个小图用同一个刻度。红线是对冲基金，蓝线是做市商；两条几乎总是反着走，说明做市商接了另一头。",
+            means,
+            520,
+            top=72,
+            legend_y=1.07,
+        )
+        + who
     )
 
 
@@ -432,19 +465,21 @@ def section_distribution() -> str:
         f"{N('distribution.currencies.6M.skew_monthly')}。日元反过来，日偏度为正（{N('distribution.currencies.6J.skew_daily')}）。"
     )
     return (
-        "<h2>5 收益分布和尾部</h2><p>每个货币单独看（不按利差组合）。收益是持有期货合约的收益，对美元。<b>偏度</b>为负表示大跌比大涨多；"
-        "<b>超额峰度</b>高表示极端日子远多于正态分布。</p>"
-        + table(
-            3,
-            "各货币的波动、偏度、超额峰度（2010-06 到 2025-09）",
-            ["货币", "年化波动", "日偏度", "日超额峰度", "月偏度", "月超额峰度", "超过 4 个标准差的天数"],
-            rows,
-            "正态分布的偏度和超额峰度都是 0，超过 4 个标准差大约 60 年才轮到一天。",
-            "八个货币的日收益尾部都比正态厚；瑞郎的超额峰度大部分来自 2015-01-15 那一天，去掉它仍远高于正态。",
+        "<h2>5 收益分布和尾部</h2><p>每个货币单独看，收益是拿着期货合约、对美元的收益。<b>偏度</b>为负，是大跌比大涨多；<b>峰度</b>越高，极端的日子越多，0 是普通的钟形分布。</p>"
+        + short(
+            table(
+                3,
+                "各货币的波动、偏度、峰度（2010-06 到 2025-09）",
+                ["货币", "年化波动", "日偏度", "日峰度", "月偏度", "月峰度", "超过 4 个标准差的天数"],
+                rows,
+                "钟形分布的偏度和峰度都是 0，超过 4 个标准差大约 60 年才轮到一天。",
+                "八个货币的极端日子都比钟形分布多。瑞郎的极端日子主要就是央行放弃汇率下限那一天，2015 年 1 月 15 日；去掉它，仍然比钟形分布多得多。",
+            ),
+            keep=[0, 1, 2, 3, 6],
         )
         + chart(
             4,
-            "日收益分布（以各自的标准差为单位）与正态曲线",
+            "每天的涨跌怎么分布（和钟形曲线比）",
             fig,
             "纵轴是对数：每往下一格少十倍，这样尾部看得见。蓝柱高出红线的地方，是正态分布低估的极端日子；两端的柱子收纳 6 个标准差以外的日子。",
             "两端蓝柱都明显高于红线，尤其是日元、比索、英镑。",
@@ -501,20 +536,20 @@ def section_link_c() -> str:
         f"高利率三个在 {P('link_c.all.share_top_below', '.0f')} 的坏日子里跌得比低利率三个多。单看货币：比索平均 {P('link_c.per_currency.6M.mean_worst_days', '+.2f')}，"
         f"澳元 {P('link_c.per_currency.6A.mean_worst_days', '+.2f')}，日元 {P('link_c.per_currency.6J.mean_worst_days', '+.2f')}（"
         f"{P('link_c.per_currency.6J.share_up_worst_days', '.0f')} 的坏日子上涨），瑞郎 {P('link_c.per_currency.6S.mean_worst_days', '+.2f')}。"
-        "这是卖保险的风险形状：股市出事时赔。平时收的利差能不能留下来，这一节不回答。"
+        "这像卖保险：平时收钱，股市出事时赔。"
     )
-    return "<h2>6 链 (c)：股市最差的日子</h2><p>取标普 500 ETF（SPY）当日跌幅最大的 5% 交易日，看上个月末利差最高和最低的三个货币当天怎样。" "这是全页唯一把两组放在一起比的地方，只比坏日子。期货结算比股市收盘早约一小时，同一天比较。</p>" + table(
+    return "<h2>6 前提三：股市最差的日子</h2><p>取标普 500 ETF（SPY）当日跌幅最大的 5% 交易日，看上个月末利差最高和最低的三个货币当天怎样。" "期货结算比股市收盘早约一小时。</p>" + table(
         5,
-        "股市最差 5% 的日子：高三对低三的当日平均涨跌",
-        ["样本", "天数", "SPY 平均", "利差高三", "利差低三", "高三跌得更多的天数占比"],
+        "股市最差 5% 的日子：高利率三个和低利率三个当天平均涨跌",
+        ["样本", "天数", "SPY 平均", "利率高的三个", "利率低的三个", "高利率跌得更多的天数"],
         rows,
         f"负数是跌。门槛：SPY 当天跌超过 {abs(c['cut']) * 100:.1f}%。前后两半在 {c['middle_date']} 分开。",
-        "两半结果一致。",
+        "前后两半一样：高利率货币跟着股市跌，低利率货币基本不动。",
     ) + chart(
         5,
         "各货币在股市坏日子里的当日平均涨跌",
         fig,
-        "向左是跟着股市跌，向右是逆着涨。按代码字母顺序排，不按利差排。",
+        "向左是跟着股市跌，向右是逆着涨。排列和利差高低无关。",
         means,
         340,
         legend=False,
@@ -640,30 +675,35 @@ def section_split() -> str:
         f"2021 年以前，八个里多数合计为负或接近零，汇率那一块多数是负的（美元走强）。比索收到 {P('split.train.6M.received')}、汇率 {P('split.train.6M.move')}。"
         f"2022 年以后比索合计 {P('split.later.6M.total')}，日元 {P('split.later.6J.total')}（其中利差 {P('split.later.6J.received')}，其余是贬值）。"
     )
-    return "<h2>8 每个货币实际拿到了什么</h2><p>把单个货币的总收益拆成两块：收到的利差，和其余部分（汇率变动，里面还含曲线移动的小影响）。" "按字母顺序，不按利差排序，不拟合任何线。这张表已经“看过”，写在卡片上：高低三个几乎不换，所以把它加起来就等于看到了这笔交易 2010 年以来赚没赚，按用掉一次“看”算。</p>" + table(
-        7,
-        "每年平均（%），对美元",
-        [
-            "货币",
-            "收利差 10–21",
-            "汇率 10–21",
-            "合计 10–21",
-            "收利差 22–25",
-            "汇率 22–25",
-            "合计 22–25",
-        ],
-        rows,
-        "收利差 + 汇率 = 合计。用对数收益，除以年数。",
-        "训练期里比索的利差几乎全部、澳元的不少被贬值抵消，新西兰元没有。",
-    ) + chart(
-        7,
-        "拆开看",
-        fig,
-        "黄柱是收到的利差，灰柱是汇率，蓝柱是合计。上下两个小图同一纵轴。",
-        means,
-        600,
-        top=72,
-        legend_y=1.06,
+    return (
+        "<h2>8 每个货币实际拿到了什么</h2><p>把单个货币的总收益拆成两块：收到的利差，和其余部分（汇率变动，里面还含曲线移动的小影响）。"
+        "</p>"
+        + table(
+            7,
+            "每年平均（%），对美元",
+            [
+                "货币",
+                "收利差 10–21",
+                "汇率 10–21",
+                "合计 10–21",
+                "收利差 22–25",
+                "汇率 22–25",
+                "合计 22–25",
+            ],
+            rows,
+            "收利差 + 汇率 = 合计。用对数收益，除以年数。",
+            "2021 年以前，比索的利差几乎全部、澳元的不少被贬值抵消，新西兰元没有。",
+        )
+        + chart(
+            7,
+            "拆开看",
+            fig,
+            "黄柱是收到的利差，灰柱是汇率，蓝柱是合计。上下两个小图同一纵轴。",
+            means,
+            600,
+            top=72,
+            legend_y=1.06,
+        )
     )
 
 
@@ -693,11 +733,7 @@ def section_persistence() -> str:
         ]
         for r in ROOTS
     ]
-    means = (
-        f"名次极少变：平均每年只有 {N('persistence.new_in_top3_per_year', '.1f')} 个货币新进高三。和 12 个月动量排名的平均相关 "
-        f"{N('persistence.momentum_rank_correlation', '+.2f')}（{P('persistence.momentum_share_positive', '.0f')} 的月份为正）：两个信号大部分不同。"
-        "但因为利差名次几乎固定，这个数也部分反映了“高利率货币过去涨得怎样”，当作已经看过。"
-    )
+    means = f"名次极少变：平均每年只有 {N('persistence.new_in_top3_per_year', '.1f')} 个货币新进前三。拿它和“过去 12 个月谁涨得多”的名次比，相关只有 {N('persistence.momentum_rank_correlation', '+.2f')}（{P('persistence.momentum_share_positive', '.0f')} 的月份为正），两个信号大部分不同。"
     return (
         "<h2>9 名次能保持多久，和动量有多像</h2>"
         + chart(
@@ -712,11 +748,11 @@ def section_persistence() -> str:
         + table(8, "利差名次与若干个月后名次的相关", ["相隔", "相关"], rows, "1 表示名次完全没变。", "一年后名次几乎还是原样。")
         + table(
             9,
-            "在高三、低三里的月份占比",
-            ["货币", "高三", "低三"],
+            "有几成月份排在最高三个、最低三个",
+            ["货币", "最高三个", "最低三个"],
             rows2,
             "按月末。",
-            "比索、新西兰元几乎一直在高三；日元、瑞郎一直在低三。",
+            "比索、新西兰元几乎一直在最高三个里；日元、瑞郎一直在最低三个里。",
         )
     )
 
@@ -727,7 +763,7 @@ def section_macro() -> str:
     fig = make_subplots(
         rows=3,
         cols=1,
-        subplot_titles=["高三减低三的利差（%）", "美国两年期收益率（%）", "美国通胀，同比（%）"],
+        subplot_titles=["最高三个减最低三个的利差（%）", "美国两年期收益率（%）", "美国通胀，同比（%）"],
         vertical_spacing=0.09,
     )
     for i, col in enumerate(["gap", "DGS2", "inflation"]):
@@ -748,8 +784,8 @@ def section_macro() -> str:
             col=1,
         )
     means = (
-        f"利差的宽窄跟着美国两年期收益率走：按水平算相关 {N('macro.corr_gap_dgs2', '+.2f')}，按每月的变化算只有 "
-        f"{N('macro.corr_gap_dgs2_changes', '+.2f')}（两条都是走得很慢的线，水平相关容易偏高）。跟通胀的水平相关弱一些（{N('macro.corr_gap_inflation', '+.2f')}）。"
+        f"利差的宽窄跟着美国两年期收益率走：两条线的高低相关 {N('macro.corr_gap_dgs2', '+.2f')}，每月的变化相关只有 "
+        f"{N('macro.corr_gap_dgs2_changes', '+.2f')}（两条线都走得很慢，高低的相关容易偏大）。跟通胀的相关弱一些（{N('macro.corr_gap_inflation', '+.2f')}）。"
         "样本里只有一次 NBER 衰退（2020-02 到 2020-04，宣布于 2020-06），不够讲“衰退里会怎样”。"
     )
     return "<h2>10 宏观：利差跟着什么走</h2>" + chart(
@@ -766,14 +802,14 @@ def section_macro() -> str:
 def section_end() -> str:
     return (
         "<h2>11 站得住的、站不住的</h2><ul>"
-        "<li><b>站得住：</b>利差长期存在；杠杆基金拿高利率一头；高利率货币在股市坏日子里跌得多，低利率货币反而稳或涨。故事的三个前提在数据里都看得到；这份风险有没有给报酬，要等检验。</li>"
+        "<li><b>站得住：</b>利差长期存在；对冲基金拿高利率一头；高利率货币在股市坏日子里跌得多，低利率货币反而稳或涨。故事的三个前提在数据里都看得到；这份风险给的报酬够不够，看<a href='2026-12-23_IDEA-067_货币利差_回测.html'>后来的检验</a>：没过。</li>"
         "<li><b>站不住或没证实：</b>谁在付钱（套保者）在期货持仓里看不到；排名几乎固定，样本实际上是六个货币的一段历史；"
-        "到 2021 年底，比索收到的利差被汇率全部抵消。这些都不是结论“没有溢价”，只说明检验要能区分“固定仓位的运气”和“利差本身”。</li></ul>"
-        "<h2>12 给别的卡片的想法（只记下，不检验）</h2><ol>"
-        "<li><b>日元、瑞郎当股票仓位的保护。</b>坏日子里日元多数上涨。代价是平时利差为负（日元训练期每年 "
+        "到 2021 年底，比索收到的利差被汇率全部抵消。</li></ul>"
+        "<h2>12 给别的想法（只记下，没有检验）</h2><ol>"
+        "<li><b>日元、瑞郎当股票仓位的保护。</b>坏日子里日元多数上涨。代价是平时利差为负（日元 2021 年以前每年 "
         f"{P('split.train.6J.received')}，2022 年以后 {P('split.later.6J.received')}），要把这个代价算进去。</li>"
-        "<li><b>看利差的变化，不看水平。</b>水平几乎不动；两国利差扩大或收窄的方向是另一个、会动的信号（和“固定偏向还是变化”那页是同一个问题）。</li>"
-        "<li><b>波动突升时减高利率货币。</b>三次挤兑里比索、新西兰元都跌过；能不能事先看出来是另一张条件卡的题目。</li></ol>"
+        "<li><b>看利差的变化，不看水平。</b>水平几乎不动；两国利差在扩大还是收窄，是另一个会动的信号。</li>"
+        "<li><b>波动突升时减高利率货币。</b>三次挤兑里比索、新西兰元都跌过；能不能事先看出来是另一个题目。</li></ol>"
     )
 
 
@@ -783,13 +819,13 @@ def section_method() -> str:
         {"date": "2013-12-31", "root": "6M"}
     ], "the text names the one filled month-end"
     return (
-        "<h2>13 数据、方法、做不到的</h2><ul>"
-        "<li>期货：CME 货币期货（Databento，已签收），2010-06 到 2025-09；2010 年以前的汇率留作以后检验，2025-09 以后是留出段。</li>"
-        "<li>利率：FRED 上的 OECD 三个月利率（六国，已签收）、美国国库券、两年期、通胀、联邦基金利率。持仓：CFTC 金融期货持仓（已签收）。股市：SPY（yfinance，已签收）。</li>"
+        "<h2>13 数据和出处</h2><details><summary>点开看</summary><ul>"
+        "<li>期货：CME 货币期货（Databento，核对过），2010-06 到 2025-09；2010 年以前和 2025 年 9 月以后的没有看，留着以后检验。</li>"
+        "<li>利率：FRED 上的 OECD 三个月利率（六国，核对过）、美国国库券、两年期、通胀、联邦基金利率。持仓：CFTC 金融期货持仓（核对过）。股市：SPY（Yahoo，核对过）。</li>"
         "<li>利差=近月与下一季月期货价差的年化对数，记在结算价所属的交易日上。比索在 2013-12-31 没有结算价（供应商缺口），"
         "这个月末用它此前最近一个结算价（最多回看 5 个交易日）。</li>"
-        "<li>没做：没有按利差排序去算策略收益、相关或回归。例外三处：链 (c) 的坏日子比较、第 8 节的单货币拆分、第 9 节和动量排名的接近程度；没有扣交易成本；没看 2010 年以前和 2025-09 以后。</li>"
-        "<li>事件说明按日期对照，没有逐条查新闻原文；外汇互换基差的解释没有用数据核对。</li></ul>"
+        "<li>这一页没有算这笔交易赚多少，也没有扣成本。第 8 节按货币拆开的收益，已经算作看过一次收益，如实记下。</li>"
+        "<li>事件说明按日期对照，没有逐条查新闻原文；“在外汇市场借美元更贵”这个解释没有用数据核对。</li><li>卡片 IDEA-067；研究员会话 rf-team-g160-bond-state，任务 G244；含期货结算价算出的数，所以只留在本机。</li></ul></details>"
     )
 
 
@@ -818,12 +854,13 @@ def main() -> None:
         section_end(),
         section_method(),
     ]
-    title = "货币利差赚的是什么钱"
+    title = "买高利率货币、卖低利率货币，赚的是什么钱？利差是真的，风险也是真的"
     html = (
         '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{title}</title><style>{css}</style>{plotly_script()}</head><body><h1>{title}</h1>"
-        "<p class='kind'>探索分析报告 · 卡片 IDEA-067 · 研究员会话 rf-team-g160-bond-state，任务 G244 · 2026-12-22 · 数据到 2025-09 · "
-        "含 CME 结算价算出的数，只留在本机。</p>" + "\n".join(parts) + "</body></html>"
+        "<p class='kind'>探索 · 2026-12-22 · 数据到 2025-09 · 只在本机看</p>"
+        + "\n".join(parts)
+        + "</body></html>"
     )
     for path in (OUT, COPY):
         path.parent.mkdir(exist_ok=True)
