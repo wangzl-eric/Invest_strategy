@@ -1873,6 +1873,7 @@ CSS = """
 .rh .rh-bknew table { margin-top: 8px; }
 .rh .rh-bkm { width: auto; }
 .rh .rh-bkm th { white-space: normal; text-transform: none; font-size: 12px; min-width: 86px; vertical-align: bottom; }
+.rh .rh-bkm th, .rh .rh-bkm td:first-child { word-break: keep-all; }
 .rh .rh-bkm tr:hover td { background: none; }
 .rh .rh-bkm td { border: 1px solid var(--card); }
 .rh .rh-bkci { display: block; font-size: 11px; color: #c8ccd4; }

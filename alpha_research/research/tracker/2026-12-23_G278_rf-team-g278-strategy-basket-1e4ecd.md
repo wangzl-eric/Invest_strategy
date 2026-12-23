@@ -64,6 +64,7 @@
   放进篮子看, `same_vol="only"`, `vol_times`, `excess_name` and the `:excess` mark sit on top. One break without a conflict mark: the compact chart's own table did not know
   `vol_times`; it does now, with a test.
 - The basket's chart uses that compact form, as the cards do: the Sharpe ratio comes first, the definitions are folded, and on a phone its table no longer has to be pushed sideways.
+  In the table of pairs a strategy's name breaks only at its space.
 - What a formal review came to is said once on the page, under the card's title (IDEA-037: 在策略池, 候选，正式评审还没过).
 - Two gaps for a formal review of futures are closed. A RESEARCH_ONLY verdict is a pass that may not be traded yet and no longer reads 还没过; such a book is said to
   need margin, not a loan. Found on the way: a reviewed futures book with shorts would have been called for comparison only, which is the rule for ETFs. None of the nine saved

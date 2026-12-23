@@ -1141,6 +1141,9 @@ def test_the_wide_tables_keep_their_columns_open_on_every_screen():
     ):
         rule = re.escape(f".rh-{cell}") + r" \{[^}]*min-width"
         assert re.search(rule, everywhere), cell
+    # and between the pairs, "IDEA-070 只做多" breaks at its space, not as 只做 / 多
+    names = ".rh .rh-bkm th, .rh .rh-bkm td:first-child { word-break: keep-all; }"
+    assert names in everywhere
 
 
 def test_a_phone_is_told_to_slide_the_wide_table_and_a_desktop_is_not(world):
