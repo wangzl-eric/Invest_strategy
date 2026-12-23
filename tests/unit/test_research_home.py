@@ -212,9 +212,86 @@ def test_a_stopped_card_says_why(home):
 
 def test_a_failed_trial_is_done_and_a_pass_is_not_called_failed(home):
     rows = by_id(home.view(NOW))
-    assert rows["208"].verdict == "试验 1 次失败"
+    assert rows["208"].verdict == "试验 1 次没过线"
     assert rows["208"].report.endswith("sig_208/report.md")
-    assert "失败" not in rows["209"].verdict
+    assert (rows["208"].outcome, rows["208"].bucket) == ("fail", "done")
+    # a PASS nobody has read yet is not 通过, and not "not started" either
+    assert rows["209"].verdict == "检验过线，等主管决定能不能入池"
+    assert (rows["209"].outcome, page.card_state(rows["209"])) == ("", "lead")
+
+
+def test_passed_means_the_card_may_go_into_the_pool():
+    """DX186 (owner, 2026-12-23): 通过 is said of the card, by a dated word of the owner or the pool, never by a test."""
+
+    def run(day, verdict="PASS", n=1):
+        at = datetime.fromisoformat(f"{day}T10:00:00+08:00")
+        return {
+            "signal_id": f"sig_{n}",
+            "verdict": verdict,
+            "at": at,
+            "id": n,
+            "trial": True,
+            "ideas": ["IDEA-208"],
+        }
+
+    def at(*lines, status="screened-pass", ledger=(run("2026-12-16"),), more=None):
+        files = with_card_line(FILES, "208", "\n".join(lines))
+        head = "card-208 — title\n**status: "
+        files[pipeline.IDEAS] = files[pipeline.IDEAS].replace(
+            head + "unvalidated", head + status
+        )
+        assert head + status in files[pipeline.IDEAS]
+        return rebuilt({**files, **(more or {})}, ledger=list(ledger))["208"]
+
+    def says(row):
+        return row.outcome, row.bucket
+
+    pick = "*pool pick:* 2026-12-19 · the owner counts it as passed; alone it is weak."
+    shut = "*closed:* {} (lead): closed. The gate adds nothing to plain momentum, whatever the day it is read on."
+    assert says(at()) == ("", "active")  # the test alone
+    row = at(pick)
+    assert says(row) == ("pass", "active") and row.verdict == "通过：可以放进策略池"
+    assert row.reason == "the owner counts it as passed; alone it is weak."
+    assert page.card_state(row) == "pick" and "通过" in page._outcome_pill(row)
+    # it stands over a close of the same day, not over a later one, a later failed run or a card without a PASS
+    assert says(at(shut.format("2026-12-19"), pick)) == ("pass", "active")
+    row = at(shut.format("2026-12-20"), pick)
+    assert says(row) == ("fail", "done") and "adds nothing" in row.reason
+    late = (run("2026-12-16"), run("2026-12-20", "FAIL", 2))
+    row = at(pick, ledger=late)
+    assert says(row) == ("fail", "done")
+    assert row.verdict == "试验 1 次过线，1 次没过线"
+    assert at(pick, ledger=[run("2026-12-16", "FAIL")]).outcome == "fail"
+    assert at(pick, status="graveyard").outcome == "fail"
+    # a no-go review after the pick takes it back, a pick after the review stands
+    review = {
+        "alpha_research/research/strategies/x/proposal.md": "# {} IDEA-208\n**Recommendation: NO-GO.** Too thin.\n"
+    }
+    for day, out in (("2026-12-18", "pass"), ("2026-12-20", "fail")):
+        more = {k: t.format(day) for k, t in review.items()}
+        assert at(pick, more=more).outcome == out
+
+
+def test_a_run_clears_the_line_and_only_a_card_passes(home):
+    """The word 通过 on the page is the card's outcome (DX186); what one run's test said is 过线 or 没过线."""
+    v = home.view(NOW)
+    text = page.fragment(v, page.Links())
+    assert "检验过线，等主管决定能不能入池" in text and "次通过" not in text
+    assert 'data-out="pass"' not in text and "rh-pill rh-pass" not in text
+    row = by_id(v)["208"]
+    for verdict, word in (("PASS", "过线"), ("FAIL", "没过线")):
+        led = {
+            "ideas": ["IDEA-208"],
+            "look": False,
+            "trial": True,
+            "at": NOW,
+            "verdict": verdict,
+            "signal_id": "s",
+            "id": 1,
+            "family": "f",
+        }
+        line = threads.build(row, [], {}, [led], {}, [], [])[0]
+        assert f"试验：{word}（s）" in line.title
 
 
 def test_an_old_open_card_is_held_not_in_progress(home):
@@ -818,7 +895,7 @@ def test_a_reopened_card_is_not_shown_as_closed():
         ]
 
     row = at("208", again, ledger=failed("2026-12-16"))
-    assert (row.verdict, row.bucket) == ("试验 1 次失败，之后重新打开", "active")
+    assert (row.verdict, row.bucket) == ("试验 1 次没过线，之后重新打开", "active")
     assert at("208", again, ledger=failed("2026-12-20")).bucket == "done"
     # a spec written since then is what the card shows
     spec = "alpha_research/research/signals/sig_206"
@@ -941,7 +1018,7 @@ def test_the_tables_say_which_trials_the_ledger_does_not_hold(home):
     v = home.view(NOW)
     text = page.fragment(v, page.Links())
     assert "只记在卡片上、账本里没有的试验" in text, (v.card_runs, text[text.find("表 1") :][:500])
-    assert "IDEA-205 12-18 失败" in text, text[text.find("表里还算上") :][:200]
+    assert "IDEA-205 12-18 没过线" in text, text[text.find("表里还算上") :][:200]
     assert v.ledger_weeks[0]["trials"] == 3 and v.ledger_weeks[0]["off"] == 1
 
 
@@ -1164,7 +1241,7 @@ def test_the_done_list_says_which_passed_cards_it_holds(home):
     v = home.view(NOW)
     rows = [r for r in v.rows if r.bucket == "done"]
     text = page._card_means("done", rows, len(rows))
-    assert "通过过试验的不在这里" in text
+    assert "通过的卡不在这里" in text and "检验过了线" not in text
     passed = pipeline.Row(
         "IDEA-999",
         "x",
@@ -1377,7 +1454,7 @@ def test_a_book_trial_is_named_after_its_own_ledger_and_its_verdict_is_in_chines
     ]
     assert len(ledger) == 1
     assert ledger[0].lines == ["策略试验账本第 1 行，家族 f"]
-    assert "未提升" in ledger[0].title and "NOT_PROMOTED" not in ledger[0].title
+    assert "没晋级" in ledger[0].title and "NOT_PROMOTED" not in ledger[0].title
 
 
 # ------------------------------------------------------------------ the strategy gallery (G213)
@@ -1526,7 +1603,8 @@ def test_the_gallery_draws_one_scale_and_says_why_a_card_has_no_curve(gallery_ho
     assert (
         sum(1 for x in cards if "<svg" in x) == 1 and "IDEA-209" in cards[0]
     )  # the pass first
-    assert 'data-curve="1"' in cards[0] and "通过" in cards[0] and "1.23" in cards[0]
+    assert 'data-curve="1"' in cards[0] and "过线" in cards[0] and "1.23" in cards[0]
+    assert "通过" not in cards[0]  # a cleared test is not a passed card (DX186)
     assert any("曲线文件缺失" in x and "IDEA-208" in x for x in cards)
     assert any(
         "rh-neutral" in x and "IDEA-205" in x for x in cards

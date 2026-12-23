@@ -128,7 +128,7 @@ CSS = """
   padding: 4px 8px; border-radius: 999px; white-space: nowrap; color: var(--tx2); background: rgba(144,148,161,.12); }
 .rh .rh-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .rh .rh-pill.rh-owner, .rh .rh-pill.rh-blocked { color: var(--amber); background: rgba(251,191,36,.13); }
-.rh .rh-pill.rh-lead, .rh .rh-pill.rh-review { color: var(--blue); background: rgba(77,166,255,.13); }
+.rh .rh-pill.rh-lead, .rh .rh-pill.rh-review, .rh .rh-pill.rh-pick, .rh .rh-pill.rh-pool { color: var(--blue); background: rgba(77,166,255,.13); }
 .rh .rh-pill.rh-run, .rh .rh-pill.rh-running, .rh .rh-pill.rh-pass { color: var(--green); background: rgba(52,211,153,.13); }
 .rh .rh-pill.rh-queue, .rh .rh-pill.rh-queued { color: var(--purple); background: rgba(167,139,250,.13); }
 .rh .rh-pill.rh-stop { color: var(--tx2); }
@@ -348,7 +348,7 @@ SCRIPT = """
       var hay = (c.getAttribute('data-q') || '').toLowerCase(), d = c.dataset;
       var ok = words.every(function (w) { return hay.indexOf(w) >= 0; })
         && (!fam || d.fam === fam)
-        && (!st || (st === 'top' ? +d.rank <= 1 : st === 'curve' ? d.curve === '1' : d.st === st));
+        && (!st || (st === 'top' ? d.out === 'pass' : st === 'failed' ? d.out === 'fail' : st === 'curve' ? d.curve === '1' : d.st === st));
       c.classList.toggle('rh-hide', !ok); if (ok) shown++;
     });
     var by = val('rh-fsort') || 'rank';
@@ -626,7 +626,7 @@ def _off_ledger(v: "state.View") -> str:
     parts = []
     if v.card_runs:
         each = "；".join(
-            f"{t.card} {t.date[5:]} {'失败' if t.verdict == 'FAIL' else '通过'}"
+            f"{t.card} {t.date[5:]} {pipeline.RUN_ZH.get(t.verdict, t.verdict)}"
             for t in sorted(v.card_runs, key=lambda t: t.date)
         )
         parts.append(f"表里算上了 {len(v.card_runs)} 次只记在卡片上、账本里没有的试验（研究文件夹里的一次性检验）：{each}。")
@@ -648,8 +648,10 @@ def _now(v: state.View, links: Links) -> str:
     """The first row: five numbers, each with its label and one line under it."""
     active = v.bucket("active")
     lead, unrun = waits(active), [r for r in active if "没跑" in r.verdict]
-    passed = [r for r in v.rows if any(t.verdict == "PASS" for t in r.trials)]
+    passed = [r for r in v.rows if r.outcome == "pass"]
+    picks = sum(r.outcome == "pass" for r in active)
     trials = sum(len(r.trials) for r in v.rows)
+    cleared = sum(t.verdict == "PASS" for r in v.rows for t in r.trials)
     week, led = v.pr_weeks[0], v.ledger_weeks[0]
     done = sum(week[k] for k in effort.KINDS[:4])
     share = f"（已分类的 {week['research'] / done:.0%}）" if done else ""
@@ -672,12 +674,13 @@ def _now(v: state.View, links: Links) -> str:
             "推进中的卡",
             str(len(active)),
             f"{len(lead)} 张报告写完，等主管决定；{len(unrun)} 张计划写好，还没跑；"
-            f"其余 {len(active) - len(lead) - len(unrun)} 张在按主管的决定改，或者正在做",
+            + (f"{picks} 张通过了，在看能不能进策略池；" if picks else "")
+            + f"其余 {len(active) - len(lead) - len(unrun) - picks} 张在按主管的决定改，或者正在做",
         ),
         _tile(
-            "通过过试验的卡",
+            "通过的卡",
             str(len(passed)),
-            f"全部卡一共记了 {trials} 次试验；"
+            f"通过就是可以放进策略池，或者已经在池里。全部卡一共记了 {trials} 次试验，{cleared} 次过线；"
             + (
                 "、".join(
                     f"{a(links.topic(r.id), r.id)} 现在是“{esc(r.verdict)}”"
@@ -851,18 +854,23 @@ def _card_means(name: str, all_rows: Sequence[pipeline.Row], shown: int) -> str:
     if name == "active":
         waits_ = sum("等主管决定" in x for x in verdicts)
         unrun = sum("没跑" in x for x in verdicts)
-        return f"{n} 张里，{waits_} 张报告写完在等主管决定，{unrun} 张计划写好还没跑，其余在按决定改或正在做。"
+        picks = sum(r.outcome == "pass" for r in all_rows)
+        return (
+            f"{n} 张里，{waits_} 张报告写完在等主管决定，{unrun} 张计划写好还没跑，"
+            + (f"{picks} 张通过了、在看能不能进策略池，" if picks else "")
+            + "其余在按决定改或正在做。"
+        )
     if name == "queued":
         return f"{n} 张已经能检验，还没有人开始；它们是下一批研究的来源。"
     if name == "done":
         failed = sum(x.startswith("试验") for x in verdicts)
         closed = sum(x in ("已关闭", "初筛时关闭") for x in verdicts)
-        passed = [r.id for r in all_rows if any(t.verdict == "PASS" for t in r.trials)]
+        cleared = [r.id for r in all_rows if any(t.verdict == "PASS" for t in r.trials)]
         later = (
-            f"通过过试验的有 {len(passed)} 张也在这里（{'、'.join(passed)}），通过之后被审查或评审挡下了；其余通过的在“推进中”或“暂缓”。"
-            if passed
-            else "通过过试验的不在这里，它们在“推进中”或“暂缓”。"
-        )
+            f"检验过了线、后来被别的条件或审查挡下的有 {len(cleared)} 张（{'、'.join(cleared)}），也算没通过；"
+            if cleared
+            else ""
+        ) + "通过的卡不在这里，它们在“推进中”或“暂缓”。"
         return f"{n} 张里，{failed} 张是试验没过，{closed} 张是探索后或初筛时关闭；{later}"
     if name == "held":
         return f"{n} 张暂时不能往前走；每行的原因就是它在等什么。"
@@ -953,6 +961,8 @@ LANES = (
 STATE_ZH = {
     "owner": "等你决定",
     "lead": "等主管决定",
+    "pick": "入池备选",
+    "pool": "在策略池",
     "run": "在做",
     "stop": "停住",
     "queue": "排队",
@@ -966,6 +976,8 @@ def card_state(r: pipeline.Row, owners: FrozenSet[str] = frozenset()) -> str:
         return "end"
     if r.id in owners:
         return "owner"
+    if r.outcome == "pass":
+        return "pool" if r.stage == "pool" else "pick"
     if "等主管决定" in r.verdict:
         return "lead"
     if r.bucket == "active":
@@ -1026,6 +1038,7 @@ def _board(v: state.View, links: Links) -> str:
             "每一列是一个阶段，卡片放在它走到的最远一步（筛选含预检，评审含对抗性审查）；小标签是它现在的状态，"
             "等你决定的排在最上面；列头的数字是这一列还没结束的卡（含停住的），停住的和已结束的折在列底。点卡片看它的全部往来。",
             f"{len(live)} 张卡还在管线里：{count['owner']} 张等你决定，{count['lead']} 张等主管决定，"
+            f"{count['pick']} 张是入池备选，{count['pool']} 张在策略池，"
             f"{count['run']} 张在做，{count['stop']} 张停住（缺数据、缺工具或在等一个决定），{count['queue']} 张排队；"
             f"另有 {ended_n} 张已结束，{methods} 张方法卡不走管线。完整清单、表 4 和表 2 在“管线清单”一页。",
         )
@@ -1171,7 +1184,7 @@ def _effort(v: state.View, links: Links) -> str:
     l_all = sum(w["looks"] for w in v.ledger_weeks)
     busiest = max(v.ledger_weeks, key=lambda w: w["trials"] + w["looks"])
     led = _table(
-        ["周一是", "试验", "其中通过", "预测性查看"],
+        ["周一是", "试验", "其中过线", "预测性查看"],
         [
             [f"{w['week']:%m-%d}", str(w["trials"]), str(w["passes"]), str(w["looks"])]
             for w in v.ledger_weeks
@@ -1220,7 +1233,7 @@ def _effort(v: state.View, links: Links) -> str:
         + _read(
             "每组两根柱是一周（周一起算，最右是本周）：蓝色是试验，即新设定的第一次运行，重跑不算；绿色是探索分析里计数的预测性查看。"
             "两种柱用同一个刻度，柱顶是次数，指上去看那一周的数。",
-            f"六周里试验 {t_all} 次，通过 {p_all} 次，预测性查看 {l_all} 次；最忙的是 {busiest['week']:%m-%d} 那一周"
+            f"六周里试验 {t_all} 次，过线 {p_all} 次，预测性查看 {l_all} 次；最忙的是 {busiest['week']:%m-%d} 那一周"
             f"（试验 {busiest['trials']} 次，查看 {busiest['looks']} 次）。{budget}",
         )
         + _fold(
@@ -1229,8 +1242,8 @@ def _effort(v: state.View, links: Links) -> str:
             f'<p class="mute small">{_off_ledger(v) or "表里的试验都来自账本。"}</p>'
             + led
             + _read(
-                "每行一周：试验是新设定的第一次运行，其中通过的单列，预测性查看是探索分析里计数的那种检验。",
-                f"六周里试验 {t_all} 次，通过 {p_all} 次，预测性查看 {l_all} 次。{budget}",
+                "每行一周：试验是新设定的第一次运行，其中统计检验过线的单列（过线不等于通过），预测性查看是探索分析里计数的那种检验。",
+                f"六周里试验 {t_all} 次，过线 {p_all} 次，预测性查看 {l_all} 次。{budget}",
             ),
         )
         + "</div>"
@@ -1710,7 +1723,6 @@ EARNS_ZH = {
     "mispricing": "赚的是定价错误：有人系统性地出错价",
     "both": "风险溢价和定价错误都有",
 }
-VERDICT_PILL = {"PASS": ("pass", "通过"), "FAIL": ("fail", "没过")}
 _FAMILY = re.compile(r"family `(\w+)`")
 _EARNS = re.compile(r"\*What it earns:\*\s*\**\s*(risk premium|mispricing|both)", re.I)
 
@@ -1797,9 +1809,14 @@ def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) ->
     )
 
 
-def _vpill(verdict: str) -> str:
-    key, word = VERDICT_PILL.get(verdict, ("other", verdict))
-    return _pill(key, word)
+def _outcome_pill(r: pipeline.Row) -> str:
+    """通过 or 没通过, for the card as a whole (DX186); nothing while it is untested or still open."""
+    return _pill(r.outcome, pipeline.OUTCOME_ZH[r.outcome]) if r.outcome else ""
+
+
+def _run_word(verdict: str) -> str:
+    """What one recorded run's own test said: 过线, 没过线 … never 通过."""
+    return pipeline.RUN_ZH.get(verdict, verdict)
 
 
 def _scard(
@@ -1836,7 +1853,7 @@ def _scard(
             '<div class="nums">'
             f'<div><b>{"—" if ratio is None else f"{ratio:.2f}"}</b>夏普{rival[0]}</div>'
             f'<div><b class="{"neg" if dd is not None and dd < 0 else ""}">{_pct(dd)}</b>最大回撤{rival[1]}</div>'
-            f"<div><b>{esc(VERDICT_PILL.get(c.verdict, ('', c.verdict))[1])}</b>结论</div></div>"
+            f"<div><b>{esc(_run_word(c.verdict))}</b>检验</div></div>"
             f'<div class="prov">{c.date} · {c.kind_zh}'
             + (" · 训练沙盒" if c.sandbox else "")
             + (
@@ -1854,7 +1871,7 @@ def _scard(
         0
         if r.stage == "pool"
         else 1
-        if any(t.verdict == "PASS" for t in r.trials)
+        if r.outcome == "pass"
         else 2
         if c and c.curve
         else 3
@@ -1869,14 +1886,15 @@ def _scard(
             r.verdict,
             r.theme,
             STATE_ZH[st],
+            pipeline.OUTCOME_ZH.get(r.outcome, ""),
             FAMILY_ZH.get(fam, fam),
             c.run if c else "",
         )
     )
-    pills = _pill(st) + (_vpill(c.verdict) if c else "")
+    pills = _pill(st) + _outcome_pill(r)
     return (
         f'<div class="sc{" sandbox" if c and c.sandbox else ""}" data-q="{esc(hay)}" '
-        f'data-st="{st}" data-fam="{esc(fam)}" data-date="{esc(r.date)}" data-rank="{rank}" data-curve="{int(bool(c and c.curve))}">'
+        f'data-st="{st}" data-fam="{esc(fam)}" data-date="{esc(r.date)}" data-out="{r.outcome}" data-rank="{rank}" data-curve="{int(bool(c and c.curve))}">'
         f'<a class="go" href="{esc(links.topic(r.id))}"><div class="cv">{cover}</div><div class="in2">'
         f'<div class="top2"><span class="id">{r.id}</span><span>{pills}</span></div>'
         f'<div class="nm">{esc(r.zh or r.slug)}</div>'
@@ -1914,7 +1932,7 @@ def gallery_rows(v: state.View) -> List[pipeline.Row]:
         c = v.covers.get(r.id)
         if r.stage == "pool":
             return 0
-        if any(t.verdict == "PASS" for t in r.trials):
+        if r.outcome == "pass":
             return 1
         return 2 if c and c.curve else 3 if c else 4
 
@@ -1938,7 +1956,8 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
         '<div class="gtools">'
         + (
             '<input id="rh-q" type="search" placeholder="搜索：卡号、名字、主题、状态或运行" aria-label="搜索策略卡片">'
-            '<label>状态 <select id="rh-fst"><option value="">全部</option><option value="top">通过或在策略池</option>'
+            '<label>状态 <select id="rh-fst"><option value="">全部</option><option value="top">通过（能进或已在策略池）</option>'
+            '<option value="failed">没通过</option>'
             '<option value="curve">有回测曲线</option>'
             + "".join(f'<option value="{k}">{t}</option>' for k, t in STATE_ZH.items())
             + "</select></label>"
@@ -1948,7 +1967,7 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
                 for f in fams
             )
             + "</select></label>"
-            '<label>排序 <select id="rh-fsort"><option value="rank">通过和策略池在前</option>'
+            '<label>排序 <select id="rh-fsort"><option value="rank">通过的在前</option>'
             '<option value="date">最近有动静的在前</option></select></label>'
             if live
             else ""
@@ -1966,11 +1985,13 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
         + _read(
             "每张卡一个策略想法；封面是它在账本里记录的那次运行保存下来的收益曲线（超过现金的部分，1 元长成多少，对数刻度，所有卡同一把尺子："
             f"纵轴从 {lo:g} 到 {hi:g}），蓝线是这本账，灰线是它要打败的比较对象，两条线都调到每年 10% 波动：冒的险一样大，线越陡夏普越高。横轴是那次运行自己的起止年份。"
-            "下面三个数来自同一次运行：夏普、最大回撤（也是 10% 波动下的）、结论，小字是比较对象的；最小的一行是运行的日期、种类和编号。没有运行的卡，封面写它走到哪一步、为什么没有曲线。"
-            "通过的和在策略池的排在最前，然后是有曲线的。"
+            "右上的“通过”只给可以放进策略池、或已经在池里的策略；检验过了线、但被别的条件或审查挡下的，也写“没通过”。"
+            "下面三个数来自同一次运行：夏普、最大回撤（也是 10% 波动下的）、统计检验过没过线，小字是比较对象的；最小的一行是运行的日期、种类和编号。没有运行的卡，封面写它走到哪一步、为什么没有曲线。"
+            "已在策略池的和通过的排在最前，然后是有曲线的。"
             + ("可以按状态、类别筛，按最近动静排；" if live else "静态副本不能筛选和搜索；")
             + "右上的开关隐藏训练沙盒的曲线（报告章程草稿的问题 Q8 还没定）。",
-            f"{len(rows)} 张卡（方法卡不算）里，{len(with_run)} 张在账本里有运行，其中 {len(cvs)} 张画出了曲线，"
+            f"{len(rows)} 张卡（方法卡不算）里，{sum(r.outcome == 'pass' for r in rows)} 张通过，"
+            f"{sum(r.outcome == 'fail' for r in rows)} 张没通过，其余没检验过或还没做完。{len(with_run)} 张在账本里有运行，其中 {len(cvs)} 张画出了曲线，"
             f"{len(missing)} 张的运行没有保存每天的收益（封面写“曲线文件缺失”）；训练沙盒的曲线现在有 {len(sandbox)} 条。"
             f"其余 {len(rows) - len(with_run)} 张还没有回测。",
         )
@@ -2158,7 +2179,7 @@ def topic(
         + (f"　主题 {esc(row.theme)}" if row.theme else "")
         + f"</div><h1>{esc(row.zh or row.slug)}</h1>"
         f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}'
-        + (_vpill(cover.verdict) if cover else "")
+        + _outcome_pill(row)
         + "</div>"
         f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>'
         f'<div class="verdict"><b>{esc(row.verdict)}</b>'
@@ -2245,7 +2266,7 @@ def _topic_curve(row: pipeline.Row, c: Optional["curves.Cover"]) -> Tuple[str, s
     if not c.curve or c.daily is None:
         return (
             f'<p class="warn small">{where}：{esc(c.problem)}。夏普 {sharpe}，最大回撤 {_pct(c.max_dd)}，'
-            f"结论 {esc(c.verdict)}。</p>",
+            f"检验{esc(_run_word(c.verdict))}（{esc(c.verdict)}）。</p>",
             "",
         )
     try:
@@ -2300,7 +2321,7 @@ def _topic_curve(row: pipeline.Row, c: Optional["curves.Cover"]) -> Tuple[str, s
         + ("，灰虚线是它要打败的比较对象" if "bench" in cols else "")
         + "；日期框和按钮改起点，下面的表跟着重算。"
         + ("两条线先调到每年 10% 波动，冒的险一样大，线越陡夏普越高。" if same else ""),
-        f"这次运行的结论是 {esc(c.verdict)}：夏普 {sharpe}（{esc(c.sharpe_basis)}），最大回撤 {_pct(c.max_dd)}（记录里的原样数）。"
+        f"这次运行的统计检验{esc(_run_word(c.verdict))}（记录里写 {esc(c.verdict)}）：夏普 {sharpe}（{esc(c.sharpe_basis)}），最大回撤 {_pct(c.max_dd)}（记录里的原样数）。"
         + (
             f"记录里的夏普没有扣现金，扣掉以后是 {c.drawn_sharpe:.2f}。"
             if c.same_vol
