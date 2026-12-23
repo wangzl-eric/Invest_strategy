@@ -56,10 +56,18 @@ _VIX_DRAWN = re.compile(
     r'alt="[^"]*vix[^"]*level|alt="feature_vix|V?VIX(3M)?[^<。]{0,80}(daily close|日收盘|逐日收盘)',
     re.I,
 )
-#: words that address the owner or repeat what they said: a page or a sentence with one is not shown to others
-OWNER_WORDS = re.compile(r"你说|你定|你要|你问|你决定|你的原话|所有者")
-#: left out of a card's reason: the words above, and remarks that only make sense on the owner's computer
-_PRIVATE = re.compile(OWNER_WORDS.pattern + r"|等你|拍板|这台电脑")
+#: words that ask or address the owner, repeat what they said or say that something waits for them: a page with one is
+#: not shown to others. A sign-off that was given (所有者 <day> 签收) is not one of them.
+OWNER_WORDS = re.compile(
+    r"你说|你定|你要|你问|你决定|要你|问你|你的决定|你的原话|所有者[^。；<]{0,16}(口头|决定|先签收|签收后)"
+)
+#: left out of a card's reason: the words above, any sentence about the owner, and remarks that only make sense on the
+#: owner's computer
+_PRIVATE = re.compile(OWNER_WORDS.pattern + r"|所有者|等你|拍板|这台电脑")
+#: plotly's own library, written once beside the pages instead of into each. Its text holds the words "token" and e-mail
+#: addresses of its authors: a file that is exactly the installed library is excused from those two, nothing else is.
+PLOTLY = "assets/plotly.min.js"
+PLOTLY_WORDS = frozenset({"token", "e-mail"})
 
 # ------------------------------------------------------------------ the check over the written files
 MAX_BYTES, MAX_FILES = 25 * 1024 * 1024, 20000
@@ -79,6 +87,7 @@ PATTERNS = {
 #: that none of these names fails the export. Never a whole pattern or a whole file.
 ALLOWED: Tuple[Tuple[str, str, str], ...] = ()
 _BLOB = re.compile(r"(base64,|\"bdata\":\s*\")[A-Za-z0-9+/=\\]+")
+_INLINE = re.compile(r"<script\b[^>]*>(.*?)</script>", re.S)
 _SCRIPTS = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>)", re.S)
 _HREF = re.compile(r"""\b(?:href|src)=(?:"([^"]*)"|'([^']*)')""")
 _ANCHOR = re.compile(
@@ -593,6 +602,28 @@ def report_page(
 
 
 # ------------------------------------------------------------------ writing and checking
+def plotly_library() -> str:
+    from plotly.offline import get_plotlyjs
+
+    return get_plotlyjs()
+
+
+def _bare(script: str) -> str:
+    """A script without its outer and trailing blanks: the page writers strip them from the library they copy."""
+    return re.sub(r"[ \t]+(?=\r?\n)", "", script).strip()
+
+
+def shared_library(text: str, library: str, up: str) -> str:
+    """``text`` with each inline copy of plotly's library replaced by a link to the one file of the export."""
+    tag, want = f'<script charset="utf-8" src="{up}{PLOTLY}"></script>', _bare(library)
+
+    def swap(match: "re.Match[str]") -> str:
+        body = match[1]
+        return tag if len(body) >= len(want) and _bare(body) == want else match[0]
+
+    return _INLINE.sub(swap, text)
+
+
 def _pages_of(v: state.View, s: Selection) -> FrozenSet[Tuple[str, str]]:
     """(card, kind) of every page a card has that was left out."""
     out = set()
@@ -631,6 +662,11 @@ def export(home: state.Home, out: Path, now: datetime) -> Tuple[Selection, List[
             report_page(blobs[f"{v.repo.sha}:{path}"], path, v, down, by_hand)
         )
     pages = len(written)
+    library = plotly_library()
+    for rel, text in list(written.items()):
+        shared = shared_library(text, library, "../" if "/" in rel else "")
+        if shared != text:
+            written[rel], written[PLOTLY] = shared, library
     written["robots.txt"] = "User-agent: *\nDisallow: /\n"
     written["_headers"] = HEADERS
     written["made.json"] = (
@@ -660,6 +696,7 @@ def leaks(root: Path, cards_out: FrozenSet[str] = frozenset()) -> List[str]:
     root = Path(root)
     files = sorted(p for p in root.rglob("*") if p.is_file() or p.is_symlink())
     bad = [f"{MAX_FILES}+ files"] if len(files) > MAX_FILES else []
+    library = plotly_library()
     for path in files:
         rel = path.relative_to(root).as_posix()
         if path.is_symlink():
@@ -668,7 +705,14 @@ def leaks(root: Path, cards_out: FrozenSet[str] = frozenset()) -> List[str]:
         if path.stat().st_size > MAX_BYTES:
             bad.append(f"{rel}: over 25 MiB")
         text = _BLOB.sub(r"\1", path.read_text(encoding="utf-8", errors="replace"))
+        excused = (
+            PLOTLY_WORDS
+            if rel == PLOTLY and text == _BLOB.sub(r"\1", library)
+            else frozenset()
+        )
         for what, pattern in PATTERNS.items():
+            if what in excused:
+                continue
             for m in re.finditer(pattern, text):
                 around = text[max(0, m.start() - 80) : m.end() + 80]
                 if any(kind == what and words in around for kind, words, _ in ALLOWED):

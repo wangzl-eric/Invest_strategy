@@ -570,3 +570,45 @@ the whole folder, the account reports included.
 
 `python -m alpha_research.research_pack home build [--out FILE]` writes one self-contained file, by default
 `研究主页.html` in the reports folder. It does not update, and its links to threads need the server.
+
+## Friends' edition (G283)
+
+A static copy the owner may show to friends: strategy cards, their exploration and backtest pages, the findings and the
+principles. Owner by voice, 2026-12-23. **The command uploads nothing and creates nothing online**, and nothing leaves
+this computer before the owner has seen the folder and said yes.
+
+```bash
+python -m alpha_research.research_pack home export <folder>          # <folder>: empty, or not there yet
+python -m alpha_research.research_pack home export <folder> --ref HEAD   # default ref: origin/main
+```
+
+It writes `index.html` (tabs 策略卡片, 发现库, 原则), `card/IDEA-NNN.html`, `reports/<page>.html`, `robots.txt`
+(`Disallow: /`), `_headers` (Cloudflare Pages: `X-Robots-Tag: noindex`, `nosniff`, `Referrer-Policy: same-origin`) and
+`made.json` (commit, time, pages, cards in, cards out with the reason). Every link is relative, so the folder works from
+any address and from disk. It never writes into a folder that holds something and never deletes. Exit 1: the check found
+something; the files are then not to be shown.
+
+**What goes in** is an allow-list (`home/friends.py`, `select`): the cards that are not method cards and are not left out
+below; the exploration and backtest page of each, only when committed on the ref (a page kept only in the reports folder
+never goes in); the market explorations; the findings of the studies that go in; the principles P1 to P10.
+
+**What stays out**
+
+- Everything that waits for the owner, the team, the queue, effort, themes, threads, pull requests, sources,
+  intermediate files, JupyterLab, notebooks and repository links.
+- A study that names a Databento, CME, Cboe or ICE dataset in its `study.yaml` (the dataset slug decides, not the
+  words), and the studies listed in `ALSO_OUT` that say there that they read such data. A run whose spec reads futures
+  chains. A card whose run is out, whose curve comes from such a study, or whose every own study is out (a card with no
+  study of its own: every study that lists it). A fixed list, `ALWAYS_OUT`.
+- A page that draws VIX, VIX3M or VVIX day by day (`VIX_PAGES`, and captions that say so) and a page with 你说, 你定,
+  你要, 你问, 你决定 or 所有者 in it. The command prints each as `refused`; the lead decides whether the page is changed.
+- In a card's Chinese reason, the sentences that address the owner or point at this computer. Card text quoted in
+  English (原文) is not shown.
+
+**The check** reads every written file again and fails on: a local path, `localhost` or a local port, `token`,
+`api_key`, an e-mail address, `Databento`, `CME`, `Cboe`, words that address the owner, JupyterLab, a repository link,
+a link to a card that is left out, a link that leads nowhere in the folder, a file over 25 MiB, more than 20,000 files.
+A harmless hit goes into `ALLOWED`, one entry with the words around it and why; no rule is ever switched off.
+
+**When a page or a card is added:** nothing to do; the next export takes it, and the check reads it. When a study reads
+licensed data without naming it as a dataset, add it to `ALSO_OUT`.

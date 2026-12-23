@@ -249,3 +249,21 @@ def test_the_command_exports_and_uploads_nothing(site, tmp_path, monkeypatch, ca
     (out / "x").write_text("x", encoding="utf-8")
     assert cli(["home", "export", str(out)]) == 1
     assert "not an empty folder" in capsys.readouterr().err
+
+
+def test_plotly_is_written_once_and_only_the_library_itself_is_excused(tmp_path):
+    library = friends.plotly_library()
+    page_text = f'<head><script type="text/javascript">{library}</script></head><script>var a=1</script>'
+    got = friends.shared_library(page_text, library, "../")
+    assert f'src="../{friends.PLOTLY}"' in got and len(got) < 200 and "var a=1" in got
+    (tmp_path / "assets").mkdir()
+    (tmp_path / friends.PLOTLY).write_text(library, encoding="utf-8")
+    assert friends.leaks(tmp_path) == []
+    (tmp_path / friends.PLOTLY).write_text(library + "token", encoding="utf-8")
+    assert friends.leaks(tmp_path)
+
+
+def test_a_sign_off_that_was_given_is_not_the_owners_word_but_a_waiting_one_is():
+    assert friends.page_refusal("x/y.html", "<p>所有者 2026-12-23 签收</p>") == ""
+    assert friends.page_refusal("x/y.html", "<p>下载价格，所有者先签收</p>")
+    assert friends.page_refusal("x/y.html", "<p>所有者 09:27 口头同意开跑</p>")
