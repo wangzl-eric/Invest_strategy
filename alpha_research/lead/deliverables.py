@@ -178,6 +178,19 @@ def _field(body: str, name: str) -> str:
     return m.group(1).strip() if m else ""
 
 
+_FIELDS = "First decision|Recommendation|Reason|Concluded|Lead decision"
+
+
+def _paragraph(body: str, name: str) -> str:
+    """A field's whole text: a value that wraps runs on to the next blank line or the next field."""
+    m = re.search(
+        rf"^{name}:[ \t]*(.*(?:\n(?![ \t]*$)(?!(?:{_FIELDS})\b[^:\n]*:).*)*)",
+        body,
+        re.M,
+    )
+    return " ".join(m.group(1).split()) if m else ""
+
+
 def _word(value: str) -> str:
     """The value of a one-word field, or '' when it is not exactly one word."""
     v = value.strip().strip("*`").strip().lower()
@@ -193,7 +206,7 @@ def conclusion(md_text: str) -> Optional[Dict[str, str]]:
     decision = _field(body, "Lead decision")
     return {
         "recommendation": _word(_field(body, "Recommendation")),
-        "reason": _field(body, "Reason"),
+        "reason": _paragraph(body, "Reason"),
         "concluded": _field(body, "Concluded"),
         "lead_decision": _word(decision.split("(")[0]) if decision else "",
     }
