@@ -2306,3 +2306,26 @@
   status: benchmark
   first_seen: 2026-12-23
   run: momentum_after_gain_xs_idea070@5841d4e5e602#对照
+
+# ---- G281: a tenth of the risk in IDEA-070 beside the old base book (saved series only, display, no trial) ------------------
+- id: M-230
+  name: 旧底仓九成风险 + 开关动量只做多一成（纸面序列）
+  kind: candidate
+  parent: M-010
+  change: 一成风险换成 M-226 的纸面日收益，两边先放到同样 10% 波动；底仓用整股回放（10 万美元）
+  card: IDEA-070
+  studies: [knowledge/studies/2026-12-23_combination_and_optimizers]
+  prs: []
+  status: tested
+  first_seen: 2026-12-23
+
+- id: M-231
+  name: 旧底仓九成风险 + 开关动量只做多一成（整股回放）
+  kind: candidate
+  parent: M-010
+  change: 同 M-230，但开关动量用整股回放（开关关掉时全部卖出，纸面那本会留约四分之一）的日收益
+  card: IDEA-070
+  studies: [knowledge/studies/2026-12-23_combination_and_optimizers]
+  prs: []
+  status: tested
+  first_seen: 2026-12-23

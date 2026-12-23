@@ -1,0 +1,35 @@
+study: 2026-12-23_combination_and_optimizers
+card: market
+findings:
+  - zh: "底仓拿出一成风险给 070（ETF 动量只做多），夏普从 0.591 变成 0.594（纸面）或 0.574（整股回放）：没有好处；它和标普 500 的相关是 0.76。"
+    where: "参考资料页 图 1、表 3"
+    product: [multi_asset, equity]
+    driver: [other]
+    who_pays: "没有新的付钱的人：拿到的主要是股票本来的报酬"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "过去三年的波动能预告后三年（排名相关 0.85），同涨同跌留下一半多（0.60），谁赚得多留下很少（0.26，换起始月在 0.10 到 0.40）。"
+    where: "参考资料页 图 6"
+    product: [multi_asset]
+    driver: [volatility]
+    who_pays: "按过去收益分配权重的人"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "七种别的分法和“同样波动”比了 430 次，明显更好 6 次，明显更差 50 次，多是看相关性的几种；按过去收益优化的，事后看夏普 0.81，真能用时 0.34。"
+    where: "参考资料页 图 5、表 7、表 8"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "相信过去收益会重复的人"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "新成员占四分之一风险，要把底仓的夏普抬高 0.05，相关 0 时自己要有 0.25，相关 0.2 时 0.37，相关 0.5 时 0.54。"
+    where: "参考资料页 图 4、表 5"
+    product: [multi_asset]
+    driver: [other]
+    who_pays: "这是公式，没有付钱的人"
+    when: always
+    evidence: also_2022_2025
+    use: none
