@@ -15,11 +15,13 @@ and everything after 2000 (it overlaps the sample that suggested the card) were 
 The card says that savers judge funds by the calendar month, so money chases last month's winners in the month after, and the last completed
 month should say more about what comes next than the most recent days. The data say the reverse. In mid-month the completed month says
 nothing about the rest of the month (slope −0.02), the running month does (+0.12), and the gap between them is −0.15 with t −2.25.
-What little carries over from a month-end reading comes in the first four sessions after it and is gone later. That is how a short-lived continuation of the
-last days looks, not money that arrives through a whole month after a statement.
+What little carries over from a month-end reading comes in the first four sessions after it and is gone later. That split separates nothing: the plan
+(section 4) had named those four sessions as the place where new money buying winners would show, and a short-lived continuation of the last days looks the same.
+A client who acts at once would also leave the completed month silent by mid-month, as it is. What he does not explain is the running month's +0.12, and that is
+what meets the plan's rule for a close.
 
 The payer is not shown to be absent: the lake has no fund flows, so whether money moves after a completed month is **untested**.
-What is shown is that such money, if it moves, left no trace of the calendar month in this factor's returns.
+What is shown is that this factor's returns hold no evidence for the calendar month over plain recency.
 
 ## 2. Implications: results
 
@@ -67,7 +69,9 @@ What is shown is that such money, if it moves, left no trace of the calendar mon
   real, enough not to go on".
 - **Quarter-ends and the turn of the year** hold what small gap there is: without them the difference is negative.
 - **The second look decides.** Both of its slopes are measured on the same days with the same yardstick.
-- **The second look gave no support.** Its silence was allowed for only if both slopes were near zero; the running month's is not.
+- **The second look gave no support.** Its silence was allowed for only if both slopes were near zero; the running month's is not. The completed month alone (t −0.81, with an early
+  response in the split) would have been the silent case: the close rests on the running month's slope.
+- **Not known:** whether the second look's result stands in both halves. The plan declared the split by halves for the first look only, so it was not computed.
 - **Ranks say the same:** month-end 0.083 (t 1.71), mid-month 0.054 (t 1.14), difference 0.029 (t 0.62).
 - **The pressure link is untested.** `overlap_with_month` holds on the calendar alone: 0.98 of the window lies in the completed month at month-end, 0.74 with 15 and 16
   left, 0.48 in mid-month. No fund flow is read anywhere.
@@ -166,6 +170,10 @@ Both run once, on 2026-12-24, on commit b03cdb7e, clock 2000-12-29, family `xs_m
 | P7-1 | slope of the next 21 sessions on the past 21: month-end minus mid-month | +0.009 | 0.15 | 0.44 | 0.59 | 2,724 readings, 454 months | 109 |
 | P7-2 | rest of the month on the completed month minus on the running month, read in mid-month | −0.148 | −2.25 | 0.99 | 0.99 | 2,275 readings, 455 months | 110 |
 
+**Second reading (2026-12-24, after the result).** A second agent recomputed both looks from the raw zip file with its own code, 1963-2000 only: both looks, the halves of the first, the two
+sets of left-out months, the first session left out, ranks, the days with 15 and 16 left and the neighbours agree with the ledger and the saved detail to every digit printed (six decimals for
+slopes and errors). It is a check of the arithmetic, not a new look; no ledger row was added.
+
 A third look was allowed and is not used. The split by stretch, the halves, the volatility split and the months left out are secondary numbers inside P7-1. They were declared, they
 carry no count of their own, and none is a finding to build on.
 
@@ -188,7 +196,8 @@ Lead decision: pending
 ### Why, in the data
 
 - **What carries over is young.** From month-end the slope is +0.058 over the first four sessions (t 2.07) and −0.018 over the other seventeen. In mid-month the running month, usually its last 9 to 13
-  sessions, carries +0.124; the completed month, over for that long, −0.024. Both say that the response is over within days or a week or two.
+  sessions, carries +0.124; the completed month, over for that long, −0.024. Both say that the response is over within days or a week or two. The first of the two also fits a client who acts
+  at once after month-end; the second does not.
 - **At month-end the two stories cannot be told apart.** There the completed month *is* the most recent month. The month-end reading looks best for either reason, which is why IDEA-070's
   reading at the last session could not separate them and why the second look was needed.
 - **It is a state of calm markets** (secondary, sized only): +0.170 in the 361 calmer months, −0.086 in the 90 wildest. One would expect a payer who follows statements to go on in wild months; that is a judgement, not a result.

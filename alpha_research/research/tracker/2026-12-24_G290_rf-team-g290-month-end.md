@@ -29,3 +29,12 @@
 - Files: `knowledge/studies/2026-12-23_eda_month-end-chasing/` (eda.md, page, notebook, findings.yaml, study.yaml, saved looks),
   `knowledge/reports/IDEAS.md` (IDEA-114, one dated note at IDEA-070), `alpha_research/research/card_reasons_zh.yaml`
 - Status: COMPLETE
+
+### 2026-12-24 — G290: IDEA-114 second reading of the result: numbers agree, one reading corrected (reviewer agent)
+- Both looks, the halves of the first and its declared cuts recomputed from the raw file with separate code: the same as ledger rows 109 and
+  110 and `p7_detail.json`. No ledger row added. The plan's rule gives close, by one condition only (running month clearly better, t -2.25).
+- Corrected in `eda.md` and on the page: the carry-over in the first four sessions was read as speaking against the client story. The plan had
+  named those sessions as where client money would show, so it separates nothing. The verdict does not change.
+- Page: the two reading days are defined before they are used, the first chart no longer claims to rule out the story's curve, wording simpler.
+- Files: `knowledge/studies/2026-12-23_eda_month-end-chasing/{eda.md,build_page.py,page,eda.ipynb}`
+- Status: COMPLETE
