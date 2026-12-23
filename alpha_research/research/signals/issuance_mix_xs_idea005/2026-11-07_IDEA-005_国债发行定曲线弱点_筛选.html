@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="a736f47fb093561616bd781ddb2d79809159179f42d3191ff2f0a27aa09ed1fe">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="933a9e66e11541f45c4683cfbecc6f10f40227ec93d4f579503a4be2eca9fc9c">
+<meta name="front-sha256" content="342105932bf92210b11512a0cc952b4251a2dd92027916366e0366ec8d96115c">
 <title>IDEA-005 国债发行定曲线弱点：一条规则过一遍门槛</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -62,7 +62,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-005-国债发行定曲线弱点一条规则过一遍门槛">IDEA-005 国债发行定曲线弱点：一条规则过一遍门槛</h1>
-<p class="answer">结论：没过。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；一开始就没有猜对的本事。</p>
+<p class="answer">结论：没过。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；信号还没等到下次调仓就不灵了。</p>
 <p>想法：国债发行结构加上央行缩减购买，决定曲线上哪一段最弱。</p>
 <p>照着做的规则：国债发行里要靠私人买家接的那一份，哪一段期限比自己的历史高得最多，就少拿那一段。每月调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -101,7 +101,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   门槛">够耐用</td>
   <td data-th="问的是什么">信号的本事过几天会掉到一半？要撑得到下一次调仓。</td>
   <td class="short" data-th="要求">至少 21 个交易日</td>
-  <td data-th="实际">一开始就没有猜对的本事，谈不上能用几天</td>
+  <td class="short" data-th="实际">not 个交易日</td>
   <td class="no" data-th="过没过">没过</td>
 </tr>
 </tbody>

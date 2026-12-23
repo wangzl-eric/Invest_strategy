@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="b62bbbc823745b4254e0554c58c8d09cab0ce79abbe204ee69b4dca1307d798d">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="121ee3bc47df6a288358e900cb1fb15cc9d5468a9253dd3e1bfaad52f6d3c1cf">
+<meta name="front-sha256" content="49afe2b4f5a118d0b9a03ba7595f2478639966ea6eb13b4f82da745497b9a891">
 <title>IDEA-017 利差窄时弃信用选股：一条规则过一遍门槛</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -62,7 +62,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-017-利差窄时弃信用选股一条规则过一遍门槛">IDEA-017 利差窄时弃信用选股：一条规则过一遍门槛</h1>
-<p class="answer">结论：没过。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；一开始就没有猜对的本事。</p>
+<p class="answer">结论：没过。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；信号还没等到下次调仓就不灵了。</p>
 <p>想法：信用利差很窄而股票估值一般时，企业风险放在股票而不是信用。</p>
 <p>照着做的规则：信用利差很窄、股票估值却不高时，多拿股票、少拿公司债；反过来就相反。每月调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -101,7 +101,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   门槛">够耐用</td>
   <td data-th="问的是什么">信号的本事过几天会掉到一半？要撑得到下一次调仓。</td>
   <td class="short" data-th="要求">至少 21 个交易日</td>
-  <td data-th="实际">一开始就没有猜对的本事，谈不上能用几天</td>
+  <td class="short" data-th="实际">not 个交易日</td>
   <td class="no" data-th="过没过">没过</td>
 </tr>
 </tbody>

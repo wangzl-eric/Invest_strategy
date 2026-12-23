@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="9d9516506bf7e7ac218a4a72f95d9747b245ea4d9f4c9390a00d3f0ac79542ee">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="382958dcf7427f39699e0b9d1522aaecda217497de8c805423de4a37d90ade92">
+<meta name="front-sha256" content="af1655ecfc17a033dbac1caac76051f0ff8e7751ef2cc502cb4a10214aee48fc">
 <title>IDEA-008 低波高夏普加杠杆：一条规则过一遍门槛</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -62,7 +62,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-008-低波高夏普加杠杆一条规则过一遍门槛">IDEA-008 低波高夏普加杠杆：一条规则过一遍门槛</h1>
-<p class="answer">结论：没过。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；一开始就没有猜对的本事。</p>
+<p class="answer">结论：没过。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；信号还没等到下次调仓就不灵了。</p>
 <p>想法：给低波动高夏普的资产加杠杆，好过直接拿高波动资产。</p>
 <p>照着做的规则：给股票 ETF 排名，越不跟着大盘走的分数越高：买分数高的，卖空分数低的。每月调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -101,7 +101,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   门槛">够耐用</td>
   <td data-th="问的是什么">信号的本事过几天会掉到一半？要撑得到下一次调仓。</td>
   <td class="short" data-th="要求">至少 21 个交易日</td>
-  <td data-th="实际">一开始就没有猜对的本事，谈不上能用几天</td>
+  <td class="short" data-th="实际">not 个交易日</td>
   <td class="no" data-th="过没过">没过</td>
 </tr>
 </tbody>
