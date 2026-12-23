@@ -467,6 +467,16 @@ class Links:
         got = got.get(kind) if got else None
         return self.page(got.versions.get("zh") or got.page) if got else ""
 
+    def no_page(
+        self,
+        row: pipeline.Row,
+        got: Optional["reports_mod.Reports"],
+        kind: str,
+        v: Optional["state.View"] = None,
+    ) -> str:
+        """The words that stand where the card has no page of one kind; the friends' edition changes them (G283)."""
+        return _no_page(row, got, kind, v)
+
     def report_link(self, row: pipeline.Row, kind: str, title: str) -> str:
         """The titled link to that page, '' when there is none; a page kept only on this computer says so beside it."""
         href = self.report(row, kind)
@@ -509,7 +519,7 @@ def _notebook(row: pipeline.Row, v: Optional["state.View"], links: Links) -> str
     for folder, items in reversed(v.outputs.get(row.id, []) if v else []):
         nb = out_mod.notebook(folder, [i.path for i in items])
         if nb:
-            return a(links.lab(nb), "看笔记本")
+            return a(links.lab(nb), "看笔记本") if links.lab(nb) else ""
     return ""
 
 
@@ -2292,7 +2302,7 @@ def _tile_reports(
         return ""
     parts = [
         links.report_link(row, kind, title)
-        or f'<span class="mute">{_no_page(row, got, kind, v)}</span>'
+        or f'<span class="mute">{links.no_page(row, got, kind, v)}</span>'
         + (
             f"<span>{_notebook(row, v, links)}</span>"
             if kind == reports_mod.EXPLORATION
