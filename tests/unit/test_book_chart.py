@@ -488,7 +488,8 @@ def test_the_switch_says_where_it_opens_and_refuses_without_cash():
     def chart(**kw):
         return bc.book_chart(g, specs(), kind="growth", **kw)
 
-    both = chart(cash=cash)
+    assert 'data-same-vol="open"' in chart(cash=cash)  # what a reader sees first
+    both = chart(cash=cash, same_vol="switch")
     assert (
         "showSendToCloud:false" in both
     )  # plotly.js 4 offers to upload the chart's data by default
@@ -499,8 +500,13 @@ def test_the_switch_says_where_it_opens_and_refuses_without_cash():
     assert "怎么比" not in chart(cash=cash, same_vol="off")
     with pytest.raises(ValueError, match="cash="):
         chart(same_vol="open")
-    with pytest.raises(ValueError, match="'switch', 'open' or 'off'"):
+    with pytest.raises(ValueError, match="'open', 'switch', 'off' or 'not-a-contest'"):
         chart(cash=cash, same_vol="always")
+    why = "三条线是同一份收益的三个部分"
+    parts = chart(cash=cash, same_vol="not-a-contest", not_a_contest=why)
+    assert 'data-same-vol="not-a-contest"' in parts and why in parts
+    with pytest.raises(ValueError, match="says why"):
+        chart(cash=cash, same_vol="not-a-contest")
 
 
 @pytest.mark.parametrize(
@@ -509,7 +515,8 @@ def test_the_switch_says_where_it_opens_and_refuses_without_cash():
         ("2026-12-24_IDEA-900_示例_回测.html", "open", True),
         ("2026-12-24_IDEA-900_示例_回测.html", "switch", False),
         ("2026-12-24_IDEA-900_示例_筛选.html", "off", False),
-        ("2026-12-24_IDEA-900_示例_数据探索.html", "switch", True),
+        ("2026-12-24_IDEA-900_示例_数据探索.html", "switch", False),
+        ("2026-12-24_IDEA-900_示例_数据探索.html", "open", True),
         ("2026-12-20_IDEA-900_示例_回测.html", "switch", True),  # older than the rule
     ],
 )
@@ -524,3 +531,46 @@ def test_a_new_backtest_page_must_open_at_the_same_volatility(
     )
     why = bc.check_page(page)
     assert (why is None) == fine and (fine or "same volatility" in why)
+
+
+def test_every_chart_of_a_new_page_counts_and_an_exception_gives_its_reason(tmp_path):
+    g, cash = uneven()
+    good = bc.book_chart(g, specs(), kind="growth", cash=cash, element_id="c1")
+    bad = bc.book_chart(
+        g, specs(), kind="growth", cash=cash, element_id="c2", same_vol="switch"
+    )
+    folder = tmp_path / "2026-12-24_eda_example"  # the page's date is its folder's
+    folder.mkdir()
+    page = folder / "page.html"
+    page.write_text(good + bad, encoding="utf-8")
+    assert "chart 2 (c2" in bc.check_page(page)
+    mark = 'data-same-vol="switch"'
+    page.write_text(
+        good + bad.replace(mark, 'data-same-vol="not-a-contest"'), encoding="utf-8"
+    )
+    assert "has no reason" in bc.check_page(page)
+    page.write_text(
+        good + bad.replace(mark, bc.not_a_contest_attr("两条线是同一份收益的两个部分")),
+        encoding="utf-8",
+    )
+    assert bc.check_page(page) is None
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+@pytest.mark.parametrize("still, late", [(60, 59), (10, 0)])
+def test_a_fund_launched_later_is_measured_from_its_launch(still, late):
+    g, cash = uneven()
+    y = g["b"] / g["b"].iloc[still - 1]
+    y.iloc[:still] = 1.0
+    level = (1 + cash).cumprod()
+    assert bc.not_started(y) == (late if late else 0)
+    out = json.loads(
+        node(
+            f"console.log(JSON.stringify(BookChartCore.atVol({json.dumps(y.tolist())},"
+            f"{json.dumps(level.tolist())},0,'cash',{bc.TARGET_VOL})))"
+        )
+    )
+    data = {"cash": level.tolist(), "books": [{"name": "b", "y": y.tolist()}]}
+    assert out["k"] == pytest.approx(bc.book_multiples(data)["b"], rel=1e-9)
+    r = np.diff(out["y"]) / np.array(out["y"][:-1])
+    assert np.std(r[late:], ddof=1) * np.sqrt(252) == pytest.approx(0.10, rel=1e-6)

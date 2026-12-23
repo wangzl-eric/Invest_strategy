@@ -192,7 +192,11 @@ def _charts(text: str) -> List[Tuple[int, Any]]:
 
 
 def _book(d: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-    """The growth lines of a shared chart as traces."""
+    """The growth lines of a shared chart as traces, as the page opens: at the same 10% volatility when it does (G276)."""
+    if (d.get("same_vol") or {}).get("open"):
+        from knowledge.shared.same_vol import opened_lines
+
+        d = {**d, "books": opened_lines(d)}
     traces = [
         {
             "type": "scatter",

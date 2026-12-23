@@ -162,3 +162,25 @@ def test_the_drawing_keeps_the_extremes_and_escapes_names():
     )
     assert 28 < top < 40  # the one high day is still there, below the label
     assert "<b>" not in small and figures.LABEL in small
+
+
+def test_a_cover_shows_the_lines_the_page_opens_with():
+    """A chart that opens at the same 10% volatility gives the cover those lines, not the saved ones (G276)."""
+    days = [f"2010-01-{n:02d}" for n in range(1, 31)]
+    y = [1.0, 1.02] * 15
+    d = {
+        "dates": days,
+        "books": [{"name": "M-001 甲", "y": y, "sharpe": "excess"}],
+        "same_vol": {"target": 0.10, "open": True},
+    }
+
+    def cover():
+        script = f'<script>var D={json.dumps(d)},ID="c1"</script>'
+        return figures.read(
+            f'<div id="c1" class="book-chart"><p class="bc-cap">图 1</p>{script}</div>',
+            "p.html",
+        )
+
+    assert max(cover().series[0].y) < 1.01  # 2% a day is about 32% a year
+    d["same_vol"]["open"] = False
+    assert max(cover().series[0].y) == 1.02
