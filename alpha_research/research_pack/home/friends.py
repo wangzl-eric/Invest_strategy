@@ -31,6 +31,7 @@ from alpha_research.research_pack.home import (
     reports,
     state,
 )
+from alpha_research.research_pack.home.friends_trim import OWNER_WORDS, trim
 
 # ------------------------------------------------------------------ what stays out
 #: cards whose numbers come from exchange data, whatever the rules below find (plan of G283)
@@ -56,13 +57,6 @@ _VIX_DRAWN = re.compile(
     r'alt="[^"]*vix[^"]*level|alt="feature_vix|V?VIX(3M)?[^<。]{0,80}(daily close|日收盘|逐日收盘)',
     re.I,
 )
-#: words that ask or address the owner, repeat what they said or say that something waits for them: a page with one is
-#: not shown to others. A sign-off that was given (所有者 <day> 签收) is not one of them.
-OWNER_WORDS = re.compile(
-    r"你说|你定|你要|你问|你决定|要你|问你|你的决定|你的原话|所有者[^。；<]{0,16}(口头|决定|先签收|签收后)"
-    # their words in quotation marks
-    r"""|主人[^。；<]{0,20}[“「]|[Oo]wner,? (?:&quot;|["“「])"""
-)
 #: left out of a card's reason: the words above, any sentence about the owner, and remarks that only make sense on the
 #: owner's computer
 _PRIVATE = re.compile(OWNER_WORDS.pattern + r"|所有者|等你|拍板|这台电脑")
@@ -82,12 +76,31 @@ PATTERNS = {
     "e-mail": r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}",
     "vendor": r"(?i:databento)|\bCME\b|\b(Cboe|CBOE)\b",
     "owner": r"等你|拍板|" + OWNER_WORDS.pattern,
-    "this computer": r"这台电脑|动手版|JupyterLab",
+    "this computer": r"这台电脑|动手版|(?i:jupyter)",
+    "signature": r"研究主管写于|研究员会话",
+    "pull request": r"\bPRs? ?#\d+",
     "repository link": re.escape(page.GITHUB.split("//")[1]),
 }
 #: (pattern, words that must stand within 80 characters of the hit, why it is harmless). Reviewed one by one; a hit
 #: that none of these names fails the export. Never a whole pattern or a whole file.
-ALLOWED: Tuple[Tuple[str, str, str], ...] = ()
+ALLOWED: Tuple[Tuple[str, str, str], ...] = tuple(
+    (
+        "vendor",
+        words,
+        "the Treasuries page says where the futures history ends and that it reads no CME data",
+    )
+    for words in (
+        "不读 CME",
+        "没有读 CME",
+        "CME 美国国债期货合约规格",
+        "CME 数据，这一页不用",
+        "CME 期权数据，这一页不读",
+        "来自 CME",
+        "CME 数据，同上",
+        ">CME</a>、各发行人产品页",
+        "CME 行情和期权不读",
+    )
+)
 _BLOB = re.compile(r"(base64,|\"bdata\":\s*\")[A-Za-z0-9+/=\\]+")
 _CARD_ID = re.compile(r"IDEA-\d{3}")
 _INLINE = re.compile(r"<script\b[^>]*>(.*?)</script>", re.S)
@@ -240,7 +253,7 @@ def select(v: state.View, src) -> Selection:
             why = (
                 "not on this commit"
                 if blob is None
-                else page_refusal(path, blob.decode("utf-8", "replace"))
+                else page_refusal(path, trim(blob.decode("utf-8", "replace"))[0])
             )
         if why:
             out.refused[path] = why
@@ -676,6 +689,9 @@ def export(home: state.Home, out: Path, now: datetime) -> Tuple[Selection, List[
     top = FriendLinks(picks=v.picks, **shared)
     down = FriendLinks(picks=v.picks, up="../", **shared)
 
+    listed = out.with_name(out.name + ".cuts.txt")
+    if listed.exists():
+        raise ValueError(f"{listed} is there already; give a fresh folder name")
     written: Dict[str, str] = {"index.html": _noindex(index_page(v, top))}
     for row in v.rows:
         if row.bucket != "method":
@@ -688,6 +704,11 @@ def export(home: state.Home, out: Path, now: datetime) -> Tuple[Selection, List[
             report_page(blobs[f"{v.repo.sha}:{path}"], path, v, down, by_hand)
         )
     pages = len(written)
+    cuts: List[str] = []
+    for rel, text in list(written.items()):
+        card = _CARD_ID.search(rel)
+        written[rel], got = trim(text, card[0] if card else "")
+        cuts += [f"{rel}\t{line}" for line in got]
     library = plotly_library()
     for rel, text in list(written.items()):
         shared = shared_library(text, library, "../" if "/" in rel else "")
@@ -714,6 +735,8 @@ def export(home: state.Home, out: Path, now: datetime) -> Tuple[Selection, List[
         target.parent.mkdir(parents=True, exist_ok=True)
         with open(target, "x", encoding="utf-8") as fh:
             fh.write(text)
+    with open(listed, "x", encoding="utf-8") as fh:
+        fh.write("".join(f"{line}\n" for line in cuts))
     return s, leaks(out, frozenset(s.cards_out))
 
 

@@ -600,10 +600,21 @@ never goes in); the market explorations; the findings of the studies that go in;
   words), and the studies listed in `ALSO_OUT` that say there that they read such data. A run whose spec reads futures
   chains. A card whose run is out, whose curve comes from such a study, or whose every own study is out (a card with no
   study of its own: every study that lists it). A fixed list, `ALWAYS_OUT`.
-- A page that draws VIX, VIX3M or VVIX day by day (`VIX_PAGES`, and captions that say so) and a page with 你说, 你定,
-  你要, 你问, 你决定 or 所有者 in it. The command prints each as `refused`; the lead decides whether the page is changed.
+- A page that draws VIX, VIX3M or VVIX day by day (`VIX_PAGES`, and captions that say so), and a page where a word for
+  the owner is left after the trimming below (for example in a chart's own text). The command prints each as `refused`.
 - In a card's Chinese reason, the sentences that address the owner or point at this computer. Card text quoted in
   English (原文) is not shown.
+
+**Trimmed in the copy only** (`home/friends_trim.py`; the repository's pages are never changed):
+
+- A sentence that addresses or quotes the owner is dropped, not the page; where a bracket or a phrase holds the words,
+  only that goes. A sign-off that was given (所有者 and a day, 签收) stays.
+- The lead box's closing line is dropped, and signature lines say the day and the card only.
+- Working labels (goal and decision numbers, pull requests) go where they stand in brackets, after a comma or in a
+  chart line's name. In running prose they stay. The Reproduce sections go.
+
+Every dropped or changed piece is written to `<folder>.cuts.txt`, beside the folder and not in it. Read it before the
+upload. The command refuses a folder whose cuts file is already there.
 
 A finding that names a card left out for its data is dropped, and so is a principle's 案例 when it is taken from a card
 that is not there or from a futures history; the principle and its reason stay. plotly's library is written once, as
@@ -611,7 +622,8 @@ that is not there or from a futures history; the principle and its reason stay. 
 rules (its own source holds both). Older report pages still load MathJax from `cdn.jsdelivr.net`, as they did before.
 
 **The check** reads every written file again and fails on: a local path, `localhost` or a local port, `token`,
-`api_key`, an e-mail address, `Databento`, `CME`, `Cboe`, words that address the owner, JupyterLab, a repository link,
+`api_key`, an e-mail address, `Databento`, `CME`, `Cboe`, words that address the owner, the lead's or a researcher's
+signature line, a pull request number, JupyterLab, a repository link,
 a link to a card that is left out, a link that leads nowhere in the folder, a file over 25 MiB, more than 20,000 files.
 A harmless hit goes into `ALLOWED`, one entry with the words around it and why; no rule is ever switched off.
 

@@ -289,7 +289,53 @@ def test_a_card_page_hides_the_upload_button(site, tmp_path):
         assert 'data-title^="Share chart"' in path.read_text(encoding="utf-8")
 
 
-def test_a_page_that_quotes_the_owner_is_refused():
-    for quoted in ("主人 2026-12-17：“先做日频”", "G242, owner &quot;按建议&quot;"):
-        assert friends.page_refusal("x/y.html", f"<p>{quoted}</p>"), quoted
-    assert friends.page_refusal("x/y.html", "<p>主人已签收 (owner, 2026-12-03)</p>") == ""
+def test_the_copy_loses_the_owners_sentences_labels_and_signatures_not_the_page():
+    text = (
+        "<style>a{color:#222}</style><div>研究主管写于 2026-01-01 10:00。下面是研究员的原页面，没有改动。</div>"
+        "<p class='note'>2026-01-02 · 研究员会话 rf-team-x · 目标 G164（主人 2026-01-02：“先做日频”）· 卡 IDEA-103</p>"
+        "<p><em>2026-01-03 (researcher etf-x, plan goal G3) · data</em></p>"
+        "<p><b>结论在前。</b>真要改，先问你。模型 M-119 不变（DX142）。</p><p>要你一句话。</p><p>通过（你 1 月 2 日定的）。我审过；你看过以后再说。</p>"
+        "<p>月度（G157 原样），PR #175。Addendum (G242, owner &quot;按建议&quot;; kept).</p>"
+        '<h2 id="reproduce">Reproduce</h2><pre>jupyter lab x</pre><h2>end</h2>'
+        '<script>var n={"desc":"A（G144）","cap":"图 G242 训练期"}</script>'
+    )
+    out, cuts = friends.trim(text, "IDEA-103")
+    for gone in (
+        "主人",
+        "研究主管写于",
+        "研究员",
+        "G164",
+        "G3)",
+        "DX142",
+        "PR #",
+        "按建议",
+        "jupyter",
+        "先问你",
+        "要你",
+        "你 1 月",
+        "你看过",
+        "G144",
+        "G242",
+    ):
+        assert gone not in out, gone
+    for stays in (
+        "color:#222",
+        "卡 IDEA-103",
+        "2026-01-03 · IDEA-103 · data",
+        "结论在前。",
+        "通过。我审过；",
+        "模型 M-119 不变。",
+    ):
+        assert stays in out, stays
+    assert (
+        "（原样）" in out
+        and "Addendum (kept)" in out
+        and "<h2>end</h2>" in out
+        and '"图 训练期"' in out
+    )
+    assert (
+        any("要你一句话" in c for c in cuts) and friends.page_refusal("x/y.html", out) == ""
+    )
+    assert friends.page_refusal(
+        "x/y.html", friends.trim('<script>var a="主人"</script>')[0]
+    )
