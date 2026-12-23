@@ -1,0 +1,30 @@
+id: 2026-12-23_exploration_credit-funding-vs-stocks
+date: 2026-12-23
+title: "Exploration: credit spreads and funding readings, are they the same thing as stocks (IDEA-016, IDEA-017)"
+question: "Do the credit spread, the bank lending survey and funding readings turn before stocks around recessions and falls of 20% or more, how often do they alarm without a fall, how much of their movement is the stock market of the same month, and what does high yield earn after stocks and Treasuries are taken out?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: "SPY, IEF, HYG, LQD, BKLN, SHYG, GLD, GSG, daily total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY, IEF, HYG, LQD, BKLN, SHYG, GLD, GSG]
+    read_from: 1993-01-29
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "Moody's Baa spread over the 10-year Treasury, Baa minus Aaa, bank lending survey, reserves, bank assets, Fed assets, overnight and bill rates, yields, CPI, dollar, output (1993 on: RES-001)"
+    dataset: fred/macro/global/native
+    series: [BAA10Y, BAA, AAA, DRTSCILM, WRESBAL, TLAACBW027SBOG, WALCL, WTREGEN, RRPONTSYD, DFF, DTB3, DGS10, DGS30, DFII10, CPIAUCSL, DTWEXBGS, INDPRO]
+    read_from: 1993-01-01
+    frequency: [daily, monthly]
+    check: signed-off
+    note: "Moody's yields shown as spreads only; latest vintages on reference dates, for description. WALCL, WTREGEN, RRPONTSYD describe what moves reserves. DGS30 of 2002-02 to 2006-02 is not official (FRED-KI-3) and left out"
+  - name: "saved features and scores of the two recorded screens (IDEA-016 spec 260533001efe, IDEA-017 spec 6b4613fc0728), read and redrawn"
+    source: data/signal_runs/reserve_drain_idea016, data/signal_runs/credit_equity_wedge_idea017
+    series: [reserve_ratio, credit_spread, equity_valuation, wedge, scores]
+    read_from: 2003-01-01
+    check: unverified
+report: 2026-12-23_信用利差和资金面_数据探索.html
+ideas: []
+reviews: [IDEA-016, IDEA-017]
+verdict: "Description only, no look spent. Four falls of 20% or more in SPY since 1993: the Baa spread alarm (0.80 points above its one-year low) met three of them, 11, 42 and 19 days after the stock high, missed 2022, and rang four more times without such a fall. The lending survey was never public before a stock high; the overnight-minus-bill alarm came before one of the four (2007). Same-month stock returns explain 22% of the monthly spread change (48% in the 15 crisis months, 17% without them), 41% with the 10-year yield, 30% with last month's stocks, 45% with both; 46% by quarter. HYG is about 0.50 SPY plus 0.21 IEF; what is left is -1.5% a year (t -1.1, 221 months), -2.4% without 2009. Reserves over bank assets rose after the falls of 2008 and 2020, not before."
+next_step: "None planned. Three ideas are written on it, untested. Missing series: Chicago Fed financial conditions index, JNK, a long secured overnight rate history."

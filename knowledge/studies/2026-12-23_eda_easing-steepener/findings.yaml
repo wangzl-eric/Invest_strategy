@@ -1,0 +1,43 @@
+study: 2026-12-23_eda_easing-steepener
+card: IDEA-099
+findings:
+  - zh: "曲线变陡不等于做陡赚钱：1993–2021 年五轮降息，3 个月对 10 年的斜率从最平到最陡合计升 13.4 个百分点，按联邦基金利率融资的仓位只赚 1.1 个点，三轮亏钱（两头日期都是事后挑的）。"
+    where: "§9 Failure review"
+    product: [rates]
+    driver: [rates, carry]
+    who_pays: "借隔夜的钱买国库券的人，付钱给把国库券当现金持有的货币基金和央行"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "看不到 3 个月国库券低估降息：在真的降了息的 19 个季度里，季初买的国库券有 11 个季度跑不赢隔夜利率，中位数少 0.11 个百分点（折成年利率）。但这主要靠 1995–98 年（5 个季度全亏）；2001 年以后 14 个季度里 8 个赚，中位数 +0.09。"
+    where: "§2 Implications: results"
+    product: [rates]
+    driver: [rates]
+    who_pays: "看不出有人稳定付钱：1995–98 年市场猜多了降息，2001 年以后有赚有亏"
+    when: before_stress
+    evidence: training_only
+    use: none
+  - zh: "同样五段时间、同样 10% 波动，短端用 2 年期平均一年赚 11.8%，用 3 个月只有 1.3%；借钱要便宜 0.3 个百分点左右才打平。同样的融资差距，摊到 3 个月那条腿上约重八倍。日期是事后挑的，只能比高低。"
+    where: "§9 Failure review"
+    product: [rates]
+    driver: [rates, carry]
+    who_pays: "按公布的路径把钱借出一两年的人"
+    when: during_stress
+    evidence: training_only
+    use: condition
+  - zh: "比较国债仓位时，融资利率能改掉结论：便宜 0.10 个百分点，五轮合计从 1.1 变 4.6，便宜 0.25 变 9.9；直接用国库券利率当融资成本，变成 11.5。2018 年以前没有免费的回购利率可核对。"
+    where: "§6 Economic case"
+    product: [rates]
+    driver: [carry]
+    who_pays: "用国库券利率当融资成本、因此高估收益的人"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "等敏感度的 3 个月对 10 年做陡不是避险仓位：信用利差扩大最多的 36 个月里平均每月亏 1.8%（10% 波动），和只卖空 10 年国债的相关是 0.77。"
+    where: "§3 Standard panels"
+    product: [rates, credit]
+    driver: [rates]
+    who_pays: "把做陡当成危机保险的人"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning

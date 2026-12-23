@@ -1,0 +1,172 @@
+[
+  {
+    "check": "long_shares_at_the_high",
+    "link": "who",
+    "implication": "Both trend books own shares on the day of the high",
+    "refuted_if": "net stock weight above zero in 5 of 9 falls or fewer, in either book",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "falls": 9,
+      "slow": 9,
+      "faster": 8
+    },
+    "note": "slow book 9 of 9, faster book 8 of 9",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "turns_only_in_slow_falls",
+    "link": "pressure",
+    "implication": "Only long falls outlast the delay: the slow book turns before the low in slow falls, not in fast ones",
+    "refuted_if": "turned before the low in 2 or more fast falls, or in 1 or fewer slow ones",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "slow_falls": 3,
+      "fast_falls": 0,
+      "sessions": "2007-10 103, 2015-07 78, 2018-09 55, 2022-01 47",
+      "faster_slow_falls": 3,
+      "faster_fast_falls": 2
+    },
+    "note": "slow book 3 of 3 slow and 0 of 4 fast falls, after 47 to 103 sessions; faster book 3 of 3 and 2 of 4",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "stock_part_changes_sign",
+    "link": "trace",
+    "implication": "The stock part of the slow book loses in fast falls and gains in slow ones",
+    "refuted_if": "the slow mean at or below the fast mean",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "slow": 2.9876950904229544,
+      "fast": -4.963365747173275,
+      "each": "2007-10 5.7, 2010-04 -5.25, 2011-04 -5.33, 2015-07 -0.87, 2018-01 -4.12, 2018-09 -2.92, 2020-02 -7.29, 2022-01 4.13, 2025-02 -3.19"
+    },
+    "note": "+3.0 points of the book in slow falls, -5.0 in fast ones (weights as saved)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "trend_pays_more_in_long_falls",
+    "link": "returns",
+    "implication": "The pay of the slow trend book rises with the length of the fall",
+    "refuted_if": "slow minus fast mean, or the rank correlation with length, at or below zero",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "falls": 9,
+      "slow": 12.82411915214773,
+      "fast": -7.903402424121095,
+      "middle": -12.793335257440631,
+      "slow_median": 14.847261576065263,
+      "fast_median": -6.9641603361009325,
+      "gap": 20.727521576268828,
+      "rank": 0.4666666666666666,
+      "gap_min": 16.80432235701936,
+      "gap_min_without": "2022-01-03",
+      "gap_max": 25.662292007477056,
+      "gap_max_without": "2007-10-09",
+      "rank_min": 0.28571428571428575,
+      "rank_min_without": "2015-07-20",
+      "rank_max": 0.5952380952380953,
+      "rank_max_without": "2011-04-29"
+    },
+    "note": "slow +12.8%, fast -7.9% at 10% volatility; gap 20.7 (16.8 to 25.7 with one fall left out), rank 0.47 (0.29 to 0.60)",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "faster_rule_pays_in_faster_falls",
+    "link": "returns",
+    "implication": "The faster trend book does better than the slow one in fast falls",
+    "refuted_if": "faster minus slow at or below zero over the fast falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "mean": 4.202413966321886,
+      "without_largest": 1.4631281998592314,
+      "each": "2010-04 1.42, 2018-01 0.61, 2020-02 12.42, 2025-02 2.36",
+      "faster_pay": -3.700988457799209
+    },
+    "note": "+4.2 points, better in 4 of 4; +1.5 without the largest (2020); the faster book itself still made -3.7%",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "length_ranks_every_hedge",
+    "link": "returns",
+    "implication": "Length also ranks the pay of Treasuries, gold and the dollar",
+    "refuted_if": "gap and rank both above zero for 1 of the 4 or none",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "IEF_gap_range": "-11.3 to 13.0",
+      "TLT_gap_range": "-9.6 to 8.4",
+      "GLD_gap_range": "1.2 to 10.2",
+      "USD_gap_range": "9.5 to 20.6"
+    },
+    "note": "2 of 4, GLD and USD (gap / rank): IEF -0.7 / 0.43, TLT -2.7 / 0.35, GLD +5.3 / 0.50, USD +15.0 / 0.75",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "cause_decides_treasuries",
+    "link": "trace",
+    "implication": "For Treasuries the cause decides: yields fall when inflation is 4% or lower, rise when it is higher",
+    "refuted_if": "yields down in fewer than 60% of the falls with inflation at 4% or lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "low_inflation": 13,
+      "down": 10,
+      "high_inflation": 1,
+      "up": 1,
+      "each_bp": "1997-02 70, 1997-10 -3, 1998-07 -46, 1999-07 41, 2000-03 -259, 2007-10 -178, 2010-04 -84, 2011-04 -152, 2015-07 -75, 2018-01 19, 2018-09 -33, 2020-02 -80, 2022-01 228, 2025-02 -27"
+    },
+    "note": "down in 10 of 13 (77%); inflation above 4% in one fall only (2022), yields up",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "inside_a_month_no_help",
+    "link": "failure:vol_spike",
+    "implication": "A crash that ends within 25 sessions is over before the slow book has turned",
+    "refuted_if": "pay above zero in each of them",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "weight_low": "2018-01 0.44, 2020-02 0.17",
+      "vix_share_of_days": "fast 0.4, middle 0.19, slow 0.1"
+    },
+    "note": "2018-01 -5.4%, still long shares; 2020-02 -12.3%, still long shares; days with the VIX 1.5 times its 21-day low: fast 40%, slow 10%",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "rebound_takes_it_back",
+    "link": "failure:bear_rebound",
+    "implication": "After the low of a slow fall the turned book loses on the way up",
+    "refuted_if": "pay above zero after 2 or more of the 3 slow falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "faster_book": "2007-10 -14.02, 2015-07 -5.1, 2022-01 -10.36",
+      "bear_rebound_days": "2008 20, 2009 73, 2016 11, 2019 11, 2020 14, 2022 42, 2023 20"
+    },
+    "note": "slow book 2007 -23.6%, 2015 -3.2%, 2022 -11.7%; -20 bp a day on 191 bear_rebound days against +2 on the others",
+    "error": null,
+    "seconds": 0.0
+  }
+]

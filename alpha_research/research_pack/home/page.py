@@ -494,6 +494,16 @@ class Links:
         got = got.get(kind) if got else None
         return self.page(got.versions.get("zh") or got.page) if got else ""
 
+    def no_page(
+        self,
+        row: pipeline.Row,
+        got: Optional["reports_mod.Reports"],
+        kind: str,
+        v: Optional["state.View"] = None,
+    ) -> str:
+        """The words that stand where the card has no page of one kind; the friends' edition changes them (G283)."""
+        return _no_page(row, got, kind, v)
+
     def report_link(self, row: pipeline.Row, kind: str, title: str) -> str:
         """The titled link to that page, '' when there is none; a page kept only on this computer says so beside it."""
         href = self.report(row, kind)
@@ -536,7 +546,7 @@ def _notebook(row: pipeline.Row, v: Optional["state.View"], links: Links) -> str
     for folder, items in reversed(v.outputs.get(row.id, []) if v else []):
         nb = out_mod.notebook(folder, [i.path for i in items])
         if nb:
-            return a(links.lab(nb), "看笔记本")
+            return a(links.lab(nb), "看笔记本") if links.lab(nb) else ""
     return ""
 
 
@@ -607,7 +617,11 @@ def _report_block(
             out.append(line + "</p>")
             continue
         page = pk.versions.get("zh") or pk.page
-        notes = [pk.page.day, KEPT_HERE if page.where == "reports" else ""]
+        notes = [
+            reports_mod.SHARED_ZH if pk.declared and not pk.page.card else "",
+            pk.page.day,
+            KEPT_HERE if page.where == "reports" else "",
+        ]
         said = "，".join(filter(None, notes))
         out.append(
             f"<p><b>{a(links.page(page), _page_title(row, pk, kind))}</b>"
@@ -2247,6 +2261,7 @@ def _figure_block(
         if f.picture
         else _both_widths(lambda w, h: figures.svg(f, w, h))
     )
+    shared = figures.shared(f, card)
     return (
         drawn
         + _keys(keys[:8])
@@ -2254,6 +2269,8 @@ def _figure_block(
         + (
             f"图来自上一张卡 {other} 的{figures.where(f)}，画的不一定是这张卡的品种"
             if other
+            else f"图来自{shared}的{figures.where(f)}，画的不一定是这张卡的品种"
+            if shared
             else f"图来自这张卡的{figures.where(f)}"
         )
         + ("，每日收益就是那一页的，只调了波动。</p>" if f.mults else "，数字没有重算。</p>"),
@@ -2556,7 +2573,9 @@ def _tile_reports(
         if link:
             parts.append(link)
         elif due:
-            parts.append(f'<span class="mute">{_no_page(row, got, kind, v)}</span>')
+            parts.append(
+                f'<span class="mute">{links.no_page(row, got, kind, v)}</span>'
+            )
             if kind == reports_mod.EXPLORATION and _notebook(row, v, links):
                 parts.append(f"<span>{_notebook(row, v, links)}</span>")
     return f'<div class="rpts">{"".join(parts)}</div>' if parts else ""

@@ -199,7 +199,9 @@ address with the new page. The frozen strategy tracker and earlier tracker entri
 
 **Which page a card shows** (`home/reports.py`): a page whose name carries the card, in a study or spec folder or
 committed elsewhere; a copy in the owner's reports folder only when nothing is committed. Another card's page counts
-only when `alpha_research/research/card_reports.yaml` names it for this card. The same file decides when a card has two
+only when `alpha_research/research/card_reports.yaml` names it for this card. So does the page of a whole market, whose
+name has no card number (`日期_短名_数据探索.html`, G279): one page can be the exploration of several cards, a line for
+each; without a line it is only a related page. The same file decides when a card has two
 pages of one kind:
 
 ```yaml
@@ -714,3 +716,103 @@ the whole folder, the account reports included.
 
 `python -m alpha_research.research_pack home build [--out FILE]` writes one self-contained file, by default
 `研究主页.html` in the reports folder. It does not update, and its links to threads need the server.
+
+## Friends' edition (G283)
+
+A static copy the owner may show to friends: strategy cards, their exploration and backtest pages, the findings and the
+principles. Owner by voice, 2026-12-23. **The command uploads nothing and creates nothing online**, and nothing leaves
+this computer before the owner has seen the folder and said yes.
+
+```bash
+python -m alpha_research.research_pack home export <folder>          # <folder>: empty, or not there yet
+python -m alpha_research.research_pack home export <folder> --ref HEAD   # default ref: origin/main
+```
+
+It writes `index.html` (tabs 策略卡片, 发现库, 原则), `card/IDEA-NNN.html`, `reports/<page>.html`, `robots.txt`
+(`Disallow: /`), `_headers` (Cloudflare Pages: `X-Robots-Tag: noindex`, `nosniff`, `Referrer-Policy: same-origin`) and
+`made.json` (commit, time, pages, cards in, cards out with the reason). Every link is relative, so the folder works from
+any address and from disk. It never writes into a folder that holds something and never deletes. Exit 1: the check found
+something; the files are then not to be shown.
+
+**What goes in** is an allow-list (`home/friends.py`, `select`): the cards that are not method cards and are not left out
+below; the exploration and backtest page of each, only when committed on the ref (a page kept only in the reports folder
+never goes in); the market explorations; the findings of the studies that go in; the principles P1 to P10.
+
+**What stays out**
+
+- The pages and findings of a study that reads the EIA's energy futures (`HELD`), until it is decided whether those
+  numbers may be passed on. The card stays; `made.json` lists the pages under `pages_held`.
+- Everything that waits for the owner, the team, the queue, effort, themes, threads, pull requests, sources,
+  intermediate files, JupyterLab, notebooks and repository links.
+- A study that names a Databento, CME, Cboe or ICE dataset in its `study.yaml` (the dataset slug decides, not the
+  words), and the studies listed in `ALSO_OUT` that say there that they read such data. A run whose spec reads futures
+  chains. A card whose run is out, whose curve comes from such a study, or whose every own study is out (a card with no
+  study of its own: every study that lists it). A fixed list, `ALWAYS_OUT`.
+- A page that draws VIX, VIX3M or VVIX day by day (`VIX_PAGES`, and captions that say so), and a page where a word for
+  the owner is left after the trimming below (for example in a chart's own text). The command prints each as `refused`.
+- In a card's Chinese reason, the sentences that address the owner or point at this computer. Card text quoted in
+  English (原文) is not shown.
+
+**Trimmed in the copy only** (`home/friends_trim.py` and `home/friends_edits.yaml`; the repository's pages are never
+changed):
+
+- A sentence that addresses or quotes the owner is dropped, not the page; where a bracket or a phrase holds the words,
+  only that goes.
+- The words that say who did or decides something go, in Chinese and English: 研究主管, 主管, 研究员, 负责人, "the lead",
+  "Lead decision", "(lead, <day>)". A decision stays, as 决定 / Decision with its day; 等主管决定 becomes 待定.
+- A sign-off goes (所有者 <day> 签收, 已签收); the fact about the data stays.
+- Working labels (goal, decision, pull request and process numbers) go where they stand in brackets, after a comma or
+  in a chart line's name; the lead box's closing line, HTML comments and the Reproduce sections go.
+- The lead's box on a report page (`id="lead-note"`) is dropped whole on every page, with the half sentence that points
+  at it; the page's own conclusion stays.
+- The broker is not named ("券商分级佣金", "tiered broker commission"); the capital of the first live replay is said
+  without its amount (a backtest's design amount stays as an assumption); our own book is "分散组合".
+- Repeated patterns are rules in the code. A single sentence, a table row or a chart panel is an entry of
+  `friends_edits.yaml` under the page's file name. **An entry that is no longer found fails the export**: the page
+  changed, so somebody reads it again and updates the entry. A panel entry (`{figure: VIX}`) takes one trace and its
+  panel out of a Plotly chart (values of the volatility index by date are never shown).
+
+Every dropped or changed piece is written to `<folder>.cuts.txt`, beside the folder and not in it. Read it before the
+upload. The command refuses a folder whose cuts file is already there.
+
+A finding that names a card left out for its data is dropped, and so is a principle's 案例 when it is taken from a card
+that is not there or from a futures history; the principle and its reason stay. plotly's library is written once, as
+`assets/plotly.min.js`; only that file, byte for byte the installed library, is excused from the `token` and e-mail
+rules (its own source holds both). Older report pages still load MathJax from `cdn.jsdelivr.net`, as they did before.
+
+**The check** reads every written file again and fails on: a local path, `localhost` or a local port, `token`,
+`api_key`, an e-mail address, JupyterLab, a repository link, a link to a card that is left out, a link that leads
+nowhere in the folder, a file over 25 MiB, more than 20,000 files. In what a reader can see (text, tooltips, chart
+text; not class names or packed bytes) it also fails on: words that address the owner, 所有者, 主人, 签收, 负责人, 主管,
+研究员, "owner", "the lead", "Lead decision", "researcher", goal / DX / UP / PP numbers and pull request numbers (G10 and
+G20 are country groups), `Databento`, `CME`, `Cboe`, and a chart trace named VIX. A harmless hit goes into `ALLOWED`
+(empty today), one entry with the words around it and why; no rule is ever switched off.
+
+`404.html` is one line and a link to the start page: without it Cloudflare Pages answers every unknown address with
+`index.html`.
+
+**Going online** (`home/friends_publish.py`; owner by voice, 2026-12-23: a script keeps it up to date, first upload only
+after their yes):
+
+```bash
+python -m alpha_research.research_pack home publish --dry-run   # export, check, look at the login page; uploads nothing
+python -m alpha_research.research_pack home publish --release   # once, after the owner has seen it and said yes
+python -m alpha_research.research_pack home publish             # after every merge that went live
+```
+
+One round exports `origin/main` into a fresh folder, runs the check above, and compares the files with what is online:
+nothing new, nothing uploaded. Before an upload it asks the main address from outside, without a login: every answer
+must send the visitor to the Cloudflare login page. Then a page with nothing on it goes to a trial address and is asked
+the same way, so that no page of ours is ever the first thing behind an untested door. After the upload the main address
+and the upload's own address are asked again; if one hands out a page, the empty page replaces the main address at once
+and the command says which upload has to be removed by hand. A refusal keeps the old version online, prints why and ends
+with exit code 1. Until `--release` was given once the command only says "not released yet".
+
+The project name, the address, the path of the upload tool, the release mark, the log and the last two exported folders
+are kept outside the repo in `~/.claude/research-lead/cloudflare/` (`friends.json`, `friends_state.json`,
+`friends_publish.log`, `sites/`). The token and the account number are read from `.env` of the main checkout, go to the
+upload tool's environment only and are never printed. Who may read the site is decided in Cloudflare (Zero Trust →
+Access → Applications), by the owner; friends' e-mail addresses are never written into this repo.
+
+**When a page or a card is added:** nothing to do; the next export takes it, and the check reads it. When a study reads
+licensed data without naming it as a dataset, add it to `ALSO_OUT`.

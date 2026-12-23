@@ -1,0 +1,35 @@
+id: 2026-12-23_exploration_treasury-maturity
+date: 2026-12-23
+title: "Exploration (G279): US Treasuries, how long to hold (cards IDEA-005, 049, 050)"
+question: "What does duration earn and when, by maturity, and what did the signals of the three duration cards look like?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: "Treasury yields, TIPS yield, bill rate, Fed funds, Baa spread (Treasury-based series from 1993: RES-001), CPI, broad dollar"
+    dataset: fred/macro/global/native
+    series: [DGS2, DGS5, DGS10, DGS30, DFII10, DTB3, DFF, BAA10Y, DTWEXBGS]
+    read_from: 1993-01-01
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "CPI, one year earlier only to form the 12-month change of 1993"
+    dataset: fred/macro/global/native
+    series: [CPIAUCSL]
+    read_from: 1992-01-01
+    frequency: monthly
+    check: signed-off
+  - name: "Treasury, TIPS, stock, commodity and gold funds, daily total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SHY, IEF, TLT, TIP, SPY, GSG, GLD]
+    read_from: 1993-01-29
+    frequency: [daily, weekly, monthly]
+    check: signed-off
+  - name: "Treasury auctions behind the saved features of the recorded screen of IDEA-005 (read from its saved files)"
+    dataset: official/auctions/us_treasury/native
+    series: all
+    read_from: 2003-01-01
+    frequency: daily
+    check: signed-off
+report: 2026-12-23_美债拿多长_数据探索.html
+ideas: [IDEA-005, IDEA-049, IDEA-050]
+verdict: "Description only, no look spent, no recorded screen run again. 1993-02 to 2025-09, over cash: 2-year 0.9% a year (Sharpe 0.57), 10-year 2.9% (0.39), 30-year 4.0% (0.29); at the same 10% volatility the largest drawdowns are alike (-38% to -44%). The order is not stable: since 2020 every maturity lost and the 2-year lost most (Sharpe -0.45), two easings (2001-03 and 2007-08, 46 of 392 months) gave 61% of the 2-year's excess return and about half of the others', and without them the Sharpe is 0.28 against 0.17 for 30 years; the fund SHY had 0.14 since 2004, the computed 2-year 0.30 over the same months. About three quarters of the 10-year's return was coupon and roll-down, visible on the day of purchase; 41% of the 30-year's was falling yields. The cards' readings all said long in 15 of 251 month ends and never all said short (IDEA-050 through a stand-in). Yearly stock-bond correlation was not above zero in 9 of 10 years with inflation below 2%, and in 12 of 23 years above."
+next_step: "None planned. Three ideas are written on the page, none tested. The page is the exploration of its three cards (card_reports.yaml)."
