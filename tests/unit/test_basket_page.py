@@ -376,6 +376,9 @@ def test_what_a_formal_review_came_to_is_said_once_a_page(world, verdict, said):
     line = shelved(world)["pool", "IDEA-901"]
     assert line.pill == ("pool", page.STATE_ZH["pool"])
     assert line.stage == "候选" + (f"，{said}" if said else "")
+    # the card's own page says the same of it, and why (G287)
+    if said == basket.NOT_CLEARED:
+        assert said in pipeline.pass_note([{"state": "candidate", "verdict": verdict}])
     assert line.items[0].what == "正式评审的账，只做多"
     text = seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
     assert f" 在策略池 池子里的那一条 {line.stage} " in text
