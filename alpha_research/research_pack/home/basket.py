@@ -563,7 +563,7 @@ def _newcomer(i: Item, a: bk.Added, rest: str) -> str:
         )
     return (
         f'<div class="bknew"><h3>{esc(i.name)}</h3><p><b>{answer}。</b>{why}{bad}</p>'
-        + page._table(["", rest, "放一成", "等权放进去", "它自己"], rows, 1)
+        + page._table(["", rest, "放一成", "等权放", "它自己"], rows, 1)
         + page._table([f"和{rest}的相关", "相关", "95% 范围", "用了"], seen, 1)
         + "</div>"
     )
@@ -688,11 +688,13 @@ def _weights(r: Result) -> str:
     return _panel(
         "每条放多少",
         f"{esc(way.zh)}：{esc(way.how)}{aim}",
-        page._table(
+        '<div class="bksize">'
+        + page._table(
             ["表 3", "哪一本账", "占比", "占多少风险", "放大", "自己的夏普", "自己的最大回撤", "存下来的年份"],
             rows,
             2,
         )
+        + "</div>"
         + page._read(
             "占比是分到的份额，占多少风险是它给篮子的波动出了几成。放大：和存下来的那本账比，要拿几倍的仓位；超过 1 倍就是加杠杆，要借钱。"
             "自己的夏普和回撤，是它单独调到 10% 波动、在同一段年份里的数。占比和放大都是看着这段年份算的，当年并不知道（样本内）。",
@@ -916,6 +918,16 @@ class Desk:
         )
 
     # ------------------------------------------------------------------ the one write
+    def _append(self, line: dict) -> None:
+        folder = self.file.parent
+        if not folder.exists():
+            # git must not see it: the list can hold numbers of licensed data, the repository is public, and the checkout
+            # the data live in can be older than the line about this folder in its .gitignore
+            folder.mkdir(parents=True)
+            (folder / ".gitignore").write_text("*\n", encoding="utf-8")
+        with open(self.file, "a", encoding="utf-8") as f:
+            f.write(json.dumps(line, ensure_ascii=False) + "\n")
+
     def post(self, v: state.View, what: str, body: bytes) -> Tuple[int, Dict[str, Any]]:
         """Add one line to the file: ``{"s": [keys], "w": weighting}`` and nothing else. The numbers are computed here,
         never taken from the page. A line that would change nothing is not written."""
@@ -967,9 +979,7 @@ class Desk:
                     line["looked"] = (
                         len(seen | {basket}) if len(keys) > 1 else len(seen)
                     )
-                self.file.parent.mkdir(parents=True, exist_ok=True)
-                with open(self.file, "a", encoding="utf-8") as f:
-                    f.write(json.dumps(line, ensure_ascii=False) + "\n")
+                self._append(line)
         return 200, {"ok": True, "new": new}
 
 
@@ -1089,6 +1099,9 @@ CSS = """
   .rh .rh-bki { padding: 8px 0; }
   .rh .rh-bkout .bc-table td:first-child { min-width: 132px; }
   .rh .rh-bcw { padding: 10px 8px; }
+  .rh .rh-bknew td, .rh .rh-bknew th { padding-left: 4px; padding-right: 4px; }
+  .rh .rh-bksize td:first-child { min-width: 84px; }
+  .rh .rh-bksize td:nth-child(2) { min-width: 168px; }
 }
 """
 

@@ -7,6 +7,7 @@ import gzip
 import json
 import re
 import shutil
+import subprocess
 import threading
 import urllib.error
 import urllib.request
@@ -629,6 +630,24 @@ def test_the_list_file_is_not_served_and_can_be_put_elsewhere(world, monkeypatch
     elsewhere = world.root / "mine.jsonl"
     monkeypatch.setenv("RESEARCH_BASKETS_FILE", str(elsewhere))
     assert basket.Desk(world.home, world.data).file == elsewhere
+
+
+def test_git_never_sees_the_list_even_where_nothing_ignores_it(world, monkeypatch):
+    """The repository is public and the list can hold licensed numbers; the checkout the data live in can be an old one."""
+    pages.git(world.root, "init", "-q")
+    send(world, "keep", [POOL, LONG])
+    status = ["git", "status", "--porcelain", "--untracked-files=all"]
+    told = subprocess.run(
+        status, cwd=world.root, capture_output=True, text=True, check=True
+    ).stdout
+    assert world.desk.file.exists() and "strategy_baskets" not in told
+    assert "signal_runs" in told  # git does look into data/
+    # a folder that was there before is somebody's: no .gitignore is put into it
+    there = world.root / "notes"
+    there.mkdir()
+    monkeypatch.setenv("RESEARCH_BASKETS_FILE", str(there / "mine.jsonl"))
+    basket.Desk(world.home, world.data)._append({"do": "look"})
+    assert [f.name for f in there.iterdir()] == ["mine.jsonl"]
 
 
 # ---------------------------------------------------------------- with the real home page behind it
