@@ -42,8 +42,10 @@ python knowledge/studies/2026-12-23_combination_and_optimizers/build_page.py
 
 ## How the numbers are made
 
-- Two windows. 233 months: M-010 as its review saved it, full months both series share. 229 months (2006-09 to 2025-09):
-  M-010 carried on to 2025-09-30 by `2026-12-12_base_book_components`, sizes from the volatility known a month earlier.
+- Two windows. 233 months: M-010's whole-share replay at $100,000, as its
+  review saved it, full months both series share. 229 months (2006-09 to 2025-09): M-010's paper series,
+  carried on to 2025-09-30 by `2026-12-12_base_book_components`, sizes from the volatility known a month earlier.
+- With M-010's paper series over the same 233 months: alone 0.56, plus a tenth of IDEA-070 0.56 (paper), 0.54 (replay).
 - Every member at 10% volatility, then risk shares. The 233-month table scales with the whole window (display only);
   with the past 36 months instead (197 months) M-010 is 0.485, plus a tenth 0.491 (paper), 0.476 (replay), 0.539 (SPY).
 - Month-end drawdowns flatter: M-010 sized to 10% daily volatility is −28.4% on days (2020-03-18) and −14.0% on the month
@@ -51,7 +53,9 @@ python knowledge/studies/2026-12-23_combination_and_optimizers/build_page.py
   lists every version of the base book's Sharpe ratio and drawdown.
 - Rank persistence: every one of the 36 start months once, so that the arbitrary start does not choose the number; the
   start months share most of their data and are no independent evidence.
-- The replay: $50,000, whole shares, next open, commissions with their minimum, 5 bp slippage.
+- The replay of IDEA-070: $50,000, whole shares, next open, commissions with their minimum, 5 bp slippage. It also sells
+  everything when the switch goes off; the paper book sells only to the edge of its no-trade band and keeps about a quarter
+  of the position. The gap between the two series is part trading cost, part this unsold quarter.
 - Optimizers: past 1, 3 or 5 years, monthly or quarterly, 5 bp of what is traded.
 - t of a gap between two Sharpe ratios: Ledoit and Wolf (2008), dependent months allowed; optimizers: Newey-West.
 
@@ -74,4 +78,7 @@ near 0.14 once multiplied by 45, and it failed its own screen.
   from 2010, t 2.2).
 - "No equal-risk mix with 070 beats M-010" holds with sizes from all past years or fixed ones, not with 3 years (0.51
   against 0.49 long only, 0.55 long-short, 0.58 both) or 1 year. No gap is clear either way.
-- The replay was made at one starting capital only.
+- The replay of IDEA-070 was made at one starting capital only.
+- The paper series of IDEA-070 and the saved screen books take off only about 70% of the bill rate (rate / 360, trading
+  days only). With all of it (the check rebuilt the paper book's daily holdings) IDEA-070 on paper is 0.22, not 0.24, and
+  the mix with a tenth of it 0.592: no conclusion changes.

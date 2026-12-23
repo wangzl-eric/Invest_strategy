@@ -2260,7 +2260,7 @@
   name: 旧底仓九成风险 + 开关动量只做多一成（纸面序列）
   kind: candidate
   parent: M-010
-  change: 一成风险换成 M-226 的纸面日收益，两边先放到同样 10% 波动
+  change: 一成风险换成 M-226 的纸面日收益，两边先放到同样 10% 波动；底仓用整股回放（10 万美元）
   card: IDEA-070
   studies: [knowledge/studies/2026-12-23_combination_and_optimizers]
   prs: []
@@ -2271,7 +2271,7 @@
   name: 旧底仓九成风险 + 开关动量只做多一成（整股回放）
   kind: candidate
   parent: M-010
-  change: 同 M-230，但开关动量用按整股成交重放一遍的日收益
+  change: 同 M-230，但开关动量用整股回放（开关关掉时全部卖出，纸面那本会留约四分之一）的日收益
   card: IDEA-070
   studies: [knowledge/studies/2026-12-23_combination_and_optimizers]
   prs: []

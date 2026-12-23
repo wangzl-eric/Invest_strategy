@@ -212,12 +212,13 @@ def months(s: pd.Series) -> pd.Series:
 
 
 def series() -> Dict[str, pd.Series]:
-    """Daily, above cash, cut at 2025-09-30. ``recorded`` is M-010 as its review saved it (it stops on 2025-03-25);
-    ``M-010`` is the same book carried on to 2025-09-30 by the base-book study."""
+    """Daily, above cash, cut at 2025-09-30. ``recorded`` is M-010's whole-share replay at $100,000, as its review saved it
+    (it stops on 2025-03-25); ``recorded paper`` is the paper series of the same review; ``M-010`` is the paper book
+    carried on to 2025-09-30 by the base-book study."""
     f = op.folder(SHARED, *op.SCREENS["IDEA-070"][:2])
-    rec = pd.read_parquet(SHARED / "data/backtest_runs/d8cba4eb/daily_returns.parquet")[
-        "returns"
-    ]
+    run = SHARED / "data/backtest_runs/d8cba4eb"
+    rec = pd.read_parquet(run / "daily_returns.parquet")["returns"]
+    on_paper = pd.read_parquet(run / "stages/05_portfolio/vectorized_returns.parquet")
     rep = pd.read_parquet(f / "stages/05b_native/native_returns_top_25.parquet")["net"]
     spy = pd.read_parquet(
         SHARED / "data_lake/clean/yfinance/bars/etf_us/1d/symbol=SPY/part-000.parquet"
@@ -230,6 +231,7 @@ def series() -> Dict[str, pd.Series]:
     base = pd.read_csv(op.BASE, index_col=0, parse_dates=True)
     out = {
         "recorded": above_cash(rec),
+        "recorded paper": above_cash(on_paper["net"]),
         "paper": op.screened(f, "top_25"),
         "replay": above_cash(rep),
         "SPY": above_cash(spy[spy.index <= END]),
@@ -296,6 +298,12 @@ def beside(S: Dict[str, pd.Series]) -> dict:
         )
         out["past36"][c] = [sharpe((1 - w) * Y["M-010"] + w * Y[c]) for w in SHARES]
     out["past36"]["dd"] = drawdown(ten(Y["M-010"]))
+    # the same months with M-010's paper series in place of its whole-share replay
+    q = months(S["recorded paper"]).loc[D.index]
+    q = q / q.std() * 0.10 / 12**0.5
+    out["paper_base"] = dict(alone=sharpe(q)) | {
+        c: sharpe(0.9 * q + 0.1 * Z[c]) for c in ("paper", "replay")
+    }
     # the same mixes day by day, for the growth chart: the monthly multiples, held constant
     k = 0.10 / 12**0.5 / D.std()
     d = pd.concat(
@@ -478,6 +486,11 @@ def known_before(S: Dict[str, pd.Series]) -> dict:
         mean={k: float(x[worst].mean()) for k, x in one.items()},
         median={k: float(x[worst].median()) for k, x in one.items()},
         best3={k: float(x[worst].nlargest(3).sum()) for k, x in one.items()},
+    )
+    # the same months in the whole-share replay, at 10% by its own volatility over the 229 months
+    rep = ten(months(S["replay"]).loc[M.index])
+    out["stock"]["replay"] = dict(
+        lost=int((rep[worst] < 0).sum()), mean=float(rep[worst].mean())
     )
     # M-010 on days, with the sizes known at each month start
     s = P.S["M-010"].loc["2006-09":"2025-09"]

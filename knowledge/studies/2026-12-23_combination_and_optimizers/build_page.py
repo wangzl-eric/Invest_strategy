@@ -240,7 +240,7 @@ def conclusion() -> str:
         "<div class='box'><h3>先看结论</h3><ul>"
         f"<li><b>手上还没有哪个策略，加进底仓后能明显变好。</b>底仓（M-010，五类资产按风险平分、跌了就减）单独的夏普比率是 {nu(a['M-010']['sharpe'])}"
         "（夏普比率：比现金多赚的钱除以波动，越高越划算）。拿出一成风险给 070（ETF 动量只做多），纸面上（假设金额能任意拆）是 "
-        f"{nu(at('paper', 0.1))}，等于没变；按整股成交重放一遍是 {nu(at('replay', 0.1))}，给得越多越低，给一半时只剩 {nu(at('replay', 0.5))}"
+        f"{nu(at('paper', 0.1))}，等于没变；按整股回放（只买整股、扣佣金，开关关掉时全部卖掉）是 {nu(at('replay', 0.1))}，给得越多越低，给一半时只剩 {nu(at('replay', 0.5))}"
         f"（{FULL}）。另外读了 {N['count']} 个存下来的组合，{N['above_lift_line']} 个看上去够用；扣掉底仓和标普 500 的涨跌以后，"
         f"只剩 {N['t2_with_spy']} 个还明显，而它是 {N['count']} 个里挑出来最好的，不能当真（第 4 节）。</li>"
         "<li><b>权重照旧用“同样波动”：每个成员先放到一样的波动，再平分。</b>"
@@ -256,7 +256,8 @@ def conclusion() -> str:
 
 
 def sec_beside() -> str:
-    a, y = B["alone"], B["past36"]
+    a, y, o = B["alone"], B["past36"], B["paper_base"]
+    assert nu(o["alone"]) == nu(o["paper"])
     x = [100 * s for s in B["shares"]]
     fig = go.Figure()
     for k, name, color, dash in (
@@ -313,9 +314,15 @@ def sec_beside() -> str:
         h2("把 070 加进底仓，值不值")
         + p(
             "070 是“上个月动量亏了钱，这个月就先停用”的 ETF 动量，只做多。它有两条收益：<b>纸面序列</b>假设金额可以任意拆，成本按每只 ETF 量出来的比例扣；"
-            "<b>整股回放</b>把同样的交易重做一遍：5 万美元起步，只买整股，每笔扣佣金（有最低收费）和万分之五的滑点，更接近真买。下面每个成员都先放到每年 10% 的波动，"
-            "再按风险分份额；放大缩小用的是整段的波动，只为了看，不是当时能知道的数。"
+            "<b>整股回放</b>按同样的信号重做一遍：5 万美元起步，只买整股，每笔扣佣金（有最低收费）和万分之五的滑点。"
+            "还有一处不同：开关关掉时，纸面那本只卖到“不交易带”的边缘（离目标不远就不动），还留着约四分之一的仓位；回放会全部卖掉。"
+            "所以两条线的差，一部分是交易成本，一部分是这些没卖掉的仓位。"
         )
+        + p(
+            "底仓在图 1 到图 3、表 1、表 2 和这一节最后一段里，用的也是整股回放（10 万美元起步）。"
+            f"换成底仓的纸面序列，单独是 {nu(o['alone'])}，加一成 070 纸面还是 {nu(o['paper'])}，加一成 070 回放是 {nu(o['replay'])}，结论一样。"
+        )
+        + p("下面每个成员都先放到每年 10% 的波动，" "再按风险分份额；放大缩小用的是整段的波动，只为了看，不是当时能知道的数。")
         + chart(
             "加 070 几乎不变或变差，加标普 500 反而变好",
             fig,
@@ -333,7 +340,7 @@ def sec_beside() -> str:
         )
         + p(
             f"只看月末，回撤会显得浅。同一本底仓、同一个放大倍数，每天看，2020 年 3 月最深跌到 {pc(K['daily_dd']['dd'])}（{K['daily_dd']['trough']}）；"
-            f"只看月末是 {pc(K['daily_dd']['month_end'])}（{LATE}，每月按当时已知的波动定大小）。"
+            f"只看月末是 {pc(K['daily_dd']['month_end'])}（{LATE}，底仓的纸面序列，每月按当时已知的波动定大小）。"
         )
         + p(
             f"如果每个月只用前 36 个月的波动来定大小（2008-10 到 2025-02，{y['months']} 个月），底仓夏普是 {nu(y['paper'][0], 3)}；"
@@ -432,6 +439,7 @@ def sec_growth() -> str:
 
 def sec_what_070_is() -> str:
     s = K["stock"]
+    assert s["lost"]["paper"] == s["worst"]
     y = K["by_period"]
     rows = [
         [
@@ -456,7 +464,8 @@ def sec_what_070_is() -> str:
         )
         + read(
             f"第一列数字是 {s['worst']} 个最差的月里亏了几个月，后两列是这些月的平均数和中位数（排在正中间的那个月）。",
-            f"070 只做多在 {s['worst']} 个月里一次都没躲开。它和标普 500 的相关是 {nu(s['corr_spy'])}，和“同一个开关下，把它能买的 ETF 全部等额买下”的相关是 {nu(s['corr_all_equal'])}，"
+            f"纸面上，070 只做多在 {s['worst']} 个月里每个月都亏。整股回放里开关躲开了几次（2008 年 9 月和 10 月、2018 年 12 月、2022 年 12 月几乎没亏），"
+            f"但平均每月仍亏 {pc(-s['replay']['mean'])}（同样 10% 波动）。它和标普 500 的相关是 {nu(s['corr_spy'])}，和“同一个开关下，把它能买的 ETF 全部等额买下”的相关是 {nu(s['corr_all_equal'])}，"
             f"挑选的作用很小。多空版本平均没亏，但 {s['worst']} 个月里仍有 {s['lost']['ls']} 个月亏钱，是最好的三个月（加起来 {pc(s['best3']['ls'], 0, True)}）撑起来的。它的好处也集中在一段："
             f"给四分之一风险时，多空比只做多的整体夏普，2011 到 2015 年高 {nu(y['2011–2015']['ls_less_paper'])}；"
             f"2006-09 到 2010 年是 {nu(y['2006-09–2010']['ls_less_paper'])}，2016 到 2020 年 {nu(y['2016–2020']['ls_less_paper'])}，2021 到 2025-09 {nu(y['2021–2025-09']['ls_less_paper'])}。",
@@ -578,8 +587,11 @@ def sec_needed() -> str:
     left = N["count"] - len(N["books"])
     over = [r for r in N["books"] if r["sharpe"] > r["corr"] * r["pool"]]
     like = sum(r["corr_spy"] > 0.4 for r in over)
+    own = sum(r["corr_spy"] > 0.4 and group(r) == "own" for r in over)
     strong = [r for r in enough if r["t"] >= 2]
     assert len(strong) == N["t2"] and N["t2_with_spy"] == 1
+    near = next(r for r in enough if (r["card"], r["form"]) == (b["card"], b["form"]))
+    assert b["form"] == "多空" and nu(near["t"], 1) == "2.0" and near["t"] < 2
     failed = sum(r["verdict"] == "FAIL" for r in enough)
     m = K["over_m020"]
     return (
@@ -595,7 +607,7 @@ def sec_needed() -> str:
             "每个点是一个存下来的组合，越靠左越不像底仓，越靠上自己越赚。点一下看名字和年份（多数是 2005 或 2006 到 2025 年）；高过够用线的标了卡号。"
             f"一共读了 {N['count']} 个，来自 {N['cards']} 张卡，画出 {len(N['books'])} 个；另外 {left} 个拿 VIX 当输入，只计数不画。070 的三个点另算，不在 {N['count']} 个里。"
             "数的时候，每个组合按它自己的月份和底仓比；图上的线用 233 个月的 0.59，所以自己数点会差一个。",
-            f"高过最低线的不等于有用：画出来的 {len(over)} 个里，{like} 个和标普 500 的相关超过 0.4（浅色方块），拿的多半是股票。"
+            f"高过最低线的不等于有用：画出来的 {len(over)} 个里，{like} 个和标普 500 的相关超过 0.4（{like - own} 个浅色方块，另 {own} 个是底仓自己那张卡的空心圆），拿的多半是股票。"
             f"高过够用线的 {len(enough)} 个，在下面的表里一个一个扣掉重复的部分。",
             470,
         )
@@ -616,7 +628,7 @@ def sec_needed() -> str:
         )
         + read(
             "t 值是剩下的平均收益除以它的误差，2 以上算明显。“带开关”是条件不好时离场。年份：2005-09 或 2006-04 起，到 2025 年。",
-            f"只扣掉底仓，有 {len(strong)} 个在 2 以上；再扣掉标普 500，它们全掉到 2 以下。再扣以后唯一在 2 以上的是美元趋势（{b['card'][5:]}）多空，{nu(b['t'], 1)}。"
+            f"只扣掉底仓，有 {len(strong)} 个在 2 以上（{b['card'][5:]} 多空是 {nu(near['t'])}，差一点，不算）；再扣掉标普 500，它们全掉到 2 以下。再扣以后唯一在 2 以上的是美元趋势（{b['card'][5:]}）多空，{nu(b['t'], 1)}。"
             f"它是 {N['count']} 个里最好的一个：把“挑了 {N['count']} 次”算进去，纯靠运气也有约 {100 * b['p_times']:.0f}% 的机会见到，不能当真。"
             f"这 {len(enough)} 个里有 {failed} 个自己的统计检验没过线，它也在内。",
         )
@@ -916,9 +928,11 @@ def sec_checked() -> str:
     L = OPT["from_2011"]["ERC"]
 
     d, y36, whole = K["daily_dd"], B["past36"], B["alone"]["M-010"]
+    share = "整股回放（10 万美元）"
     base = [
         [
             f"<b>第 1 节，图 1</b>（{FULL}）",
+            share,
             "按月",
             "整段的波动",
             f"<b>{nu(whole['sharpe'])}</b>",
@@ -926,6 +940,7 @@ def sec_checked() -> str:
         ],
         [
             "第 2 节，图 2（同样的月份）",
+            share,
             "按天",
             "整段的波动",
             nu(B["days"]["M-010"]["sharpe"]),
@@ -933,6 +948,7 @@ def sec_checked() -> str:
         ],
         [
             f"第 1 节最后一段（{y36['first']} 到 {y36['last']}，{y36['months']} 个月）",
+            share,
             "按月",
             "前 36 个月的波动",
             nu(y36["paper"][0]),
@@ -940,6 +956,7 @@ def sec_checked() -> str:
         ],
         [
             f"第 3 节（{LATE}）",
+            "纸面",
             "按月",
             "以前全部历史的波动",
             nu(d["monthly_sharpe"]),
@@ -947,6 +964,7 @@ def sec_checked() -> str:
         ],
         [
             "<b>同上，每天看</b>",
+            "纸面",
             "按天",
             "以前全部历史的波动",
             nu(d["sharpe"]),
@@ -1021,8 +1039,8 @@ def sec_checked() -> str:
     return (
         h2("底仓的数字为什么有好几个，一共试了多少")
         + table(
-            "同一本底仓，算法不同，数字就不同（都放到 10% 波动，已扣掉现金利息）",
-            ["用在哪里", "收益按什么算", "放大缩小用什么", "夏普", "最大回撤"],
+            "同一本底仓，序列和算法不同，数字就不同（都放到 10% 波动，已扣掉现金利息）",
+            ["用在哪里", "序列", "收益按什么算", "放大缩小用什么", "夏普", "最大回撤"],
             base,
             num=False,
         )
@@ -1058,8 +1076,8 @@ def sec_unknown() -> str:
     return (
         h2("还不知道的")
         + "<ul><li>这些组合大多只有二十年记录，还都在同一段美股牛市里。两个夏普差 0.1 或 0.2，在这么短的时间里多半分不出来。"
-        f"有一个例外：2010 年以后，加标普 500 比底仓单独高 {nu(K['chosen']['all past']['sharpe'] - K['chosen']['all past']['alone'])}（t 值 {nu(K['chosen']['all past']['t'], 1)}），靠的是那些年美股特别好。</li>"
-        "<li>整股回放只做了 5 万美元起步这一种。本金更大时，每笔最低佣金的影响应该会小一些，小多少没有算。</li>"
+        f"有一个例外：2010 年以后，加标普 500（份额每年一月只用以前的数据选，在 0 到一半之间）比底仓单独高 {nu(K['chosen']['all past']['sharpe'] - K['chosen']['all past']['alone'])}（t 值 {nu(K['chosen']['all past']['t'], 1)}），靠的是那些年美股特别好。</li>"
+        "<li>070 的整股回放只做了 5 万美元起步这一种。本金更大时，每笔最低佣金的影响应该会小一些，小多少没有算。</li>"
         "<li>这里没有新的检验，也没有动任何卡片的结论。把存下来的收益混在一起看，只能帮着决定下一步找什么。</li></ul>"
     )
 
@@ -1067,11 +1085,13 @@ def sec_unknown() -> str:
 def researchers() -> str:
     return (
         "<details><summary>给研究者：数据、算法和文件</summary>"
-        "<p class='small'>底仓的 233 个月用 <code>data/backtest_runs/d8cba4eb</code> 的日收益（到 2025-03-25），"
-        "229 个月用底仓研究延长到 2025-09-30 的日收益（<code>knowledge/studies/2026-12-12_base_book_components</code>）。"
+        "<p class='small'>底仓的 233 个月用 <code>data/backtest_runs/d8cba4eb</code> 的整股回放日收益（10 万美元起步，到 2025-03-25），"
+        "229 个月、第 4 节的 45 个组合和第 5 节用底仓研究的纸面日收益，到 2025-09-30（<code>knowledge/studies/2026-12-12_base_book_components</code>）。"
         "070 用 <code>momentum_after_gain_xs_idea070@5841d4e5</code> 的 <code>portfolio_top_25</code>（纸面，M-226）、"
         "<code>native_returns_top_25</code>（整股回放）和 <code>portfolio_signal</code>（多空，M-222）。现金是 3 个月国库券利率（DTB3）。"
         "月收益由日收益连乘；夏普 = 月均超额 ÷ 标准差 × √12。</p>"
+        "<p class='small'>070 纸面和筛选存下来的组合，扣的现金利息只有国库券利率的约七成（利率除以 360，只算交易日）；"
+        "按全额扣，070 纸面的夏普是 0.22，不是 0.24，加一成后的整体是 0.592，结论不变。</p>"
         "<p class='small'>两个夏普之差的 t 值按 Ledoit、Wolf（2008）的办法，允许相邻月份有关；优化器的 t 值是月度差的均值除以 Newey-West 误差（6 个月）。"
         "协方差用 Ledoit-Wolf 收缩；按收益优化的一种先用 Bayes-Stein 把过去的夏普拉向平均，权重不为负。“最分散”和“只求在同样波动下波动最低”是同一个解，不重复计数。</p>"
         "<p class='small'>重做：<code>study.py</code> 算数，写 <code>results.json</code>；<code>optimizers.py</code> 是八种分法；"
