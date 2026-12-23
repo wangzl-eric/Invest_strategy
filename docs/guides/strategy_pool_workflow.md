@@ -402,7 +402,10 @@ refuses an `eda.md` that recommends `close` without it (`knowledge/shared/eda/fa
 
 | strategy_id | track | state | note |
 |---|---|---|---|
-| `sector_rotation_v1` | etf_rotation | candidate | Phase 1 reference strategy. First review (run `ee3a7b06`, 2026-06-12): net Sharpe 0.84 vs EW baseline 0.83, PSR 0.999, DSR 0.912 (< 0.95 gate), MinBTL 4095d > 3485d available → verdict REVISE. Honest marginal result — exactly what the gates are for. |
+| `sector_rotation_v1` | etf_rotation | retired (2026-10-02) | Phase 1 reference strategy. First review (run `ee3a7b06`, 2026-06-12): net Sharpe 0.84, cash included, vs EW baseline 0.83 → REVISE. Re-test over cash (run `dbc75d7c`): Sharpe 0.747 vs 0.707, DSR 0.813 (< 0.95 gate), too short a history, no alpha over the benchmarks (t 0.85). Its high-yield spread rule had no data before November 2023, so no run tests that rule. |
+| `rp_trend_book_v1` | etf_rotation | candidate | Risk-parity book with a trend gate. Review run `d8cba4eb` (2026-11-04): Sharpe over cash 0.52. Not promoted. |
+
+The live list is `python -m alpha_research.pool list`; this table was checked against it on 2026-12-23.
 
 ## 6. Troubleshooting
 

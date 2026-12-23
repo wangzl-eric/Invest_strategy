@@ -458,7 +458,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_cta_start` · complete · data to 2025-09-30
 
 - **Question**: Which signed-off futures data can a managed-futures (trend plus carry) book use, and what is missing?
-- **Verdict**: 45 CME roots 2010-2021 and 252 pysystemtrade instruments to 2024-03; no live futures source after 2026-10; no pysystemtrade reader; costs known for CME only
+- **Verdict**: 43 CME roots (44 with SDA) 2010-2021 and 252 pysystemtrade instruments to 2024-03; no live futures source after 2026-10; no pysystemtrade reader; costs known for CME only
 - **Next step**: IDEA-102 EDA plan committed; the run waits for the lead
 
 | Input | From | Check |
@@ -761,7 +761,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-12_base_book_components` · complete · data to 2025-09-30
 
 - **Question**: What does each component of the base book earn and when does it hurt, over all 16 on/off combinations?
-- **Verdict**: Exploration, 16 looks, no trial. No combination reaches the 10% pre-trial line (DX130) for passing the formal review (best, trend plus stress, about 7% at 29 trials). Trend changes the shape of losses (2008, 2022) without proven Sharpe (+0.11, SE 0.17); target volatility is a sizing tool; the drawdown tiers are neutral; the VIX over VIX3M stress gate is paid for by February-March 2020 and the other 40 episodes sum to a loss, mostly switching cost.
+- **Verdict**: Exploration, 16 looks, no trial. No combination has a higher Sharpe than the 60/40 (best, trend plus stress, 0.58 against 0.63), and its smaller drawdown rests on March 2020. Trend changes the shape of losses (2008, 2022) without proven Sharpe (+0.11, SE 0.17), and mostly by holding fewer stocks: at the same stock beta the average loss in the seven SPY falls is about equal (-0.4% against -0.2%). The five sleeves are not equal in risk after the 25% cap per ETF (stocks 30%, credit 25%, commodities 22%, inflation 14%, Treasuries 9%). target volatility is a sizing tool; the drawdown tiers are neutral; the VIX over VIX3M stress gate is paid for by February-March 2020 and the other 40 episodes sum to a loss, mostly switching cost. (History: the page also gives a computed pass chance against a 10% line, abolished on 2026-12-21, DX165.)
 - **Next step**: decided by the lead 2026-12-13 - the stress gate stays out of base_book_v1 (IDEA-089 closed) and a citation of this page counts 29 trials; no more permutations of these four switches
 
 | Input | From | Check |
