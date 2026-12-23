@@ -18,3 +18,14 @@
 - Files: `knowledge/studies/2026-12-23_eda_month-end-chasing/{eda_plan.md,checks.py,run_looks.py}`, `tests/unit/test_eda_idea114_checks.py`,
   `knowledge/reports/IDEAS.md` (*eda:* line), `alpha_research/research/card_reasons_zh.yaml`
 - Status: COMPLETE
+
+### 2026-12-24 — G290: IDEA-114 EDA run, both looks taken once, recommendation close (researcher agent)
+- The lead released the plan's two looks; each was run once as written on `Mom` 1963-01 to 2000-12. Row 109: month-end slope minus
+  mid-month slope +0.009 (t 0.15). Row 110: read in mid-month, completed month minus running month -0.148 (t -2.25; -0.02 and +0.12).
+- By the plan's rule ("running month clearly better") the recommendation is close; the lead decides. For IDEA-070: "Carry-over follows
+  recency." Its month-end gap has no support on independent years; its recorded result is unchanged and was not re-run.
+- Untested: fund clients' flows after a completed month (no data in the lake); the market's part of the factor (reserved years).
+- Post hoc, marked so in `eda.md`: distribution, decades, calendar months, same-month macro groups.
+- Files: `knowledge/studies/2026-12-23_eda_month-end-chasing/` (eda.md, page, notebook, findings.yaml, study.yaml, saved looks),
+  `knowledge/reports/IDEAS.md` (IDEA-114, one dated note at IDEA-070), `alpha_research/research/card_reasons_zh.yaml`
+- Status: COMPLETE

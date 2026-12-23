@@ -1,0 +1,35 @@
+study: 2026-12-23_eda_month-end-chasing
+card: IDEA-114
+findings:
+  - zh: "能延续的是最近的走势，不是上个整月：1963–2000 年站在月中往月底看，美国个股动量因子这个月到今天多赚 1%，剩下的日子平均多赚 0.12%；上个整月多赚 1%，剩下的日子是 −0.02%，差距是误差的 2.3 倍（没扣成本）。"
+    where: "§7 Predictive looks"
+    product: [equity]
+    driver: [flows, calendar]
+    who_pays: "没有查明：原来说是看月报追涨的基金客户，数据不支持，资金流也没有"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "动量的延续从月末看并不更准：前后各 21 个交易日的跟随度，月末是 0.040，月中是 0.030，差 0.009，只有误差的 0.15 倍；只挑一个读数日的月末结果不能当规则（1963–2000 年，美国个股）。"
+    where: "§2 Implications: results"
+    product: [equity]
+    driver: [calendar]
+    who_pays: "看不出有人付钱"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "低评级比最高评级公司债多付的利率扩得最多的 46 个月里，动量因子当月平均亏 0.58%，其余月份赚 0.85%（10% 波动，没扣成本）；但中位数还是 +0.33%，是少数几次大亏拉下来的，一共比了 13 组才看到这一组。"
+    where: "§3 Standard panels"
+    product: [equity, credit]
+    driver: [business_cycle]
+    who_pays: "卖空输家、碰上输家反弹的人"
+    when: during_stress
+    evidence: training_only
+    use: risk_warning
+  - zh: "一月是动量因子唯一平均亏钱的月份：1963–2000 年平均 −0.9%，38 年里亏了 23 年；十二月平均 +1.8%（10% 波动，没扣成本）。比较月末和月中时要把年末年初去掉再看一次。"
+    where: "§3 Standard panels"
+    product: [equity]
+    driver: [calendar]
+    who_pays: "年底为抵税卖掉输家的人，这是常见的说法，没有核对"
+    when: always
+    evidence: training_only
+    use: risk_warning
