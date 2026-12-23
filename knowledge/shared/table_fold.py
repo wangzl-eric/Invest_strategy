@@ -18,6 +18,7 @@ from typing import Sequence
 _TABLE = re.compile(r"<table\b[^>]*>.*?</table>", re.S)
 _ROW = re.compile(r"(<tr\b[^>]*>)(.*?)(</tr>)", re.S)
 _CELL = re.compile(r"<t([hd])\b[^>]*>.*?</t\1>", re.S)
+_BOX = re.compile(r"<div\b[^>]*>$")
 _SPAN = re.compile(r"\b(?:col|row)span\s*=", re.I)
 
 
@@ -27,7 +28,9 @@ def fold(html: str, label: str = "点开看全部数字") -> str:
 
 
 def short(html: str, keep: Sequence[int], label: str = "点开看全部各列") -> str:
-    """The first table of ``html`` with the columns ``keep`` only, then the same HTML whole behind a fold.
+    """The first table of ``html`` with the columns ``keep`` only, its note, then the whole table behind a fold.
+
+    The caption and the note around the table are said once, outside the fold.
 
     A table with merged cells, or a row with fewer cells than ``keep`` needs, is refused: a cut there would put numbers
     under the wrong heading.
@@ -46,4 +49,8 @@ def short(html: str, keep: Sequence[int], label: str = "点开看全部各列") 
         return row.group(1) + "".join(cells[k] for k in keep) + row.group(3)
 
     few = _ROW.sub(cut, whole)
-    return html[: found.start()] + few + html[found.end() :] + fold(html, label)
+    before, after = html[: found.start()], html[found.end() :]
+    box = _BOX.search(before)
+    if box and after.startswith("</div>"):  # a scroll box around the table stays on it
+        whole = f"{box.group(0)}{whole}</div>"
+    return before + few + after + fold(whole, label)

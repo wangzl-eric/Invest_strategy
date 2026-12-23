@@ -19,6 +19,13 @@ def test_short_keeps_the_columns_asked_and_the_whole_table_behind_a_fold():
     assert TABLE in rest and rest.endswith("</details>")
 
 
+def test_the_caption_and_the_note_are_said_once():
+    page = f'<p class="cap">表 1</p>{TABLE}<p class="note">怎么看</p>'
+    out = short(page, [0, 1])
+    assert out.count("表 1") == out.count("怎么看") == 1
+    assert out.endswith(f"{TABLE}</details>")
+
+
 def test_a_table_that_cannot_be_cut_safely_is_refused():
     with pytest.raises(ValueError):
         short(
