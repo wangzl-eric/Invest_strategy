@@ -170,9 +170,10 @@ def test_windows_and_calendar_by_hand(business):
     assert row["R"] == pytest.approx(m.iloc[t + 1 : t + 11].sum())
     assert row["B"] == pytest.approx(m.loc["1970-03-01":"1970-03-17"].sum())
     assert row["C"] == pytest.approx(m.loc["1970-02"].sum())
-    assert row["completed"] == row["C"]
+    assert row["shared"] == 9 / 21  # 12 of the 21 sessions are in March, 9 in February
     end = d.loc["1970-03-31"]
-    assert end["k"] == 0 and end["completed"] == pytest.approx(m.loc["1970-03"].sum())
+    assert end["k"] == 0 and end["shared"] == 1  # 22 sessions in March
+    assert d.loc["1970-02-27", "shared"] == 20 / 21  # February has 20
     # the edges: 21 sessions back from the start, 21 ahead before the end
     assert d["P"].first_valid_index() == d.index[20]
     assert d["N"].last_valid_index() == d.index[-22]
@@ -227,6 +228,7 @@ def good():
         "neighbours_mean": 0.17,
         "early": _gap(0.05),
         "late": _gap(0.15),
+        "late_minus_early": _e(0.10),
         "no_quarter_ends": _gap(0.05),
         "no_year_turn": _gap(0.05),
         "skip_first": _gap(0.05),
@@ -271,13 +273,65 @@ def test_silent_second_look_needs_the_first_four_sessions(good):
     assert C.decide(one, two)["verdict"] == "narrow"
     one["first4_share"] = 0.6
     assert C.decide(one, two)["verdict"] == "go on"
+    assert C.second_look(one, two)[0] == "silent"
+    row = C.completed_against_running(_ctx(one, two))
+    assert row.status == "undecided" and "no support" in row.note
     two["running"] = _e(0.06)  # no longer within one standard error
     assert C.decide(one, two)["verdict"] == "narrow"
 
 
+def _ctx(one, two):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(looks={"P7-1": one, "P7-2": two})
+
+
+def test_each_verdict_has_its_sentence_for_idea070(good):
+    one, two = copy.deepcopy(good)
+    plan = (FOLDER / "eda_plan.md").read_text()
+    assert all(text in plan for text in C.RECORD.values())
+    assert C.decide(one, two)["record"] == C.RECORD["go on"]
+    one["k15_16"] = _e(-0.01)
+    assert C.decide(one, two)["record"] == C.RECORD["narrow"]
+    one["diff"] = _e(-0.01)
+    assert C.decide(one, two)["record"] == C.RECORD["no support"]
+    one["end"], two["diff"] = _e(-0.01), _e(-0.09)
+    both = f"{C.RECORD['no carry-over']} {C.RECORD['recency']}"
+    assert C.decide(one, two)["record"] == both
+
+
+@pytest.mark.parametrize(
+    "gap, late, status",
+    [
+        (0.09, 0.15, "holds"),
+        (0.09, -0.01, "undecided"),
+        (0.08, 0.15, "undecided"),
+        (-0.08, 0.15, "undecided"),
+        (-0.09, 0.15, "refuted"),
+    ],
+)
+def test_halves_need_a_clear_gap(good, gap, late, status):
+    one, two = good
+    one.update(late_minus_early=_e(gap), late=_gap(late))
+    assert C.flow_data(_ctx(one, two)).status == status
+
+
+def test_gap_between_the_halves_adds_the_squared_errors():
+    gap = C.halves_gap(_e(0.1, 0.03), _e(0.2, 0.04))
+    assert gap == pytest.approx({"b": 0.1, "se": 0.05, "t": 2.0})
+
+
+def test_restless_factor_is_never_more_than_a_size(good):
+    one, two = good
+    for wild, calm in ((0.0, 0.5), (0.5, 0.0)):
+        one["by_volatility"] = {"wild": _e(wild), "calm": _e(calm)}
+        assert C.restless_factor(_ctx(one, two)).status == "undecided"
+
+
 def test_reading_of_the_dip(good):
     one, _ = good
-    assert C.read_dip(one).startswith("above zero")
+    assert C.read_dip(one).startswith("clearly above")
+    assert C.read_dip({"k15_16": _e(0.08)}).endswith("not clearly above zero")
     assert C.read_dip({"k15_16": _e(-0.10)}).startswith("clearly below")
     assert C.read_dip({"k15_16": _e(-0.02)}).startswith("zero or below")
 
@@ -319,9 +373,10 @@ def test_descriptive_checks_need_only_the_past_and_looks_wait(business):
     ctx = SimpleNamespace(past=C.past_table(business), looks=None)
     res = {r.check.name: r for r in run_checks(C, ctx)}
     assert not [r.error for r in res.values() if r.error]
-    assert res["overlap_with_month"].outcome.numbers["mid"] == pytest.approx(
-        10 / 21, abs=0.15
-    )
+    got = res["overlap_with_month"].outcome.numbers
+    assert got["month_end"] == pytest.approx(1, abs=0.02)
+    assert got["k15_16"] == pytest.approx(0.74, abs=0.05)
+    assert got["mid"] == pytest.approx(0.48, abs=0.05)
     waiting = [r for r in res.values() if r.check.tier == "predictive"]
     assert len(waiting) == 6
     assert all(r.outcome.numbers == {} for r in waiting)
@@ -329,6 +384,39 @@ def test_descriptive_checks_need_only_the_past_and_looks_wait(business):
     assert C.panel_p1(ctx)["readings"] == {"month_end": 456, "k15_16": 910, "mid": 2275}
     assert C.panel_p4(ctx)["months"].sum() == 456
     assert 0 <= C.panel_p8(ctx)["same_sign"] <= 1
+
+
+def test_no_descriptive_panel_pairs_one_month_end_with_the_next(business):
+    """Shuffling the month-end readings inside each decade breaks every pair of neighbours and must change nothing.
+
+    P8 is left out: it compares one reading with the year that holds it, and runs after both looks only.
+    """
+    from types import SimpleNamespace
+
+    past, rng = C.past_table(business), np.random.default_rng(3)
+    ends = past.index[(past["k"] == 0) & past["P"].notna()]
+    mixed = past.copy()
+    for _, days in pd.Series(ends, index=ends).groupby(ends.year // 10):
+        mixed.loc[days, "P"] = rng.permutation(past.loc[days, "P"].to_numpy())
+    assert not mixed["P"].equals(past["P"])
+    a, b = (SimpleNamespace(ret=business, past=p, looks=None) for p in (past, mixed))
+    pd.testing.assert_frame_equal(C.panel_p4(a), C.panel_p4(b))
+    assert C.panel_p1(a)["readings"] == C.panel_p1(b)["readings"]
+    for check in (C.overlap_with_month, C.equal_ruler):
+        x, y = check(a).numbers, check(b).numbers
+        for key in x:
+            np.testing.assert_allclose(x[key], y[key], rtol=1e-9)
+
+
+def test_overlap_reads_dates_and_no_return(business):
+    from types import SimpleNamespace
+
+    other = pd.Series(0.001, index=business.index, name="Mom")
+    a, b = (
+        C.overlap_with_month(SimpleNamespace(past=C.past_table(r))).numbers
+        for r in (business, other)
+    )
+    assert a == b
 
 
 def test_every_plan_row_has_its_check():
@@ -354,6 +442,51 @@ def test_looks_refuse_before_the_descriptive_checks(tmp_path):
     assert RUN.before_any_look(path) is False
     write("holds", "refuted")
     assert RUN.before_any_look(path) is True
+
+
+def test_a_look_needs_plan_code_and_results_committed(tmp_path):
+    import subprocess
+
+    def git(*args):
+        who = ("-c", "user.name=t", "-c", "user.email=t@example.invalid")
+        subprocess.run(["git", *who, *args], cwd=tmp_path, check=True)
+
+    git("init", "-q")
+    for name in RUN.FROZEN:
+        (tmp_path / name).write_text("a\n")
+    git("add", *RUN.FROZEN[:-1])
+    git("commit", "-qm", "all but the results", "--no-verify")
+    with pytest.raises(RUN.LookRefused, match="eda_results.json"):
+        RUN.frozen_commit(tmp_path)
+    git("add", ".")
+    git("commit", "-qm", "all", "--no-verify")
+    assert len(RUN.frozen_commit(tmp_path)) == 40
+    for name in RUN.FROZEN:
+        (tmp_path / name).write_text("b\n")
+        with pytest.raises(RUN.LookRefused, match=name):
+            RUN.frozen_commit(tmp_path)
+        (tmp_path / name).write_text("a\n")
+
+
+def test_a_recorded_look_must_agree_when_computed_again(business, tmp_path, test_db):
+    """Made-up returns, an in-memory ledger and a copy of the plan: the real ledger is never touched."""
+    from alpha_research.signals.ledger import SignalLedger
+
+    plan = tmp_path / "eda_plan.md"
+    plan.write_text((FOLDER / "eda_plan.md").read_text())
+    ledger = SignalLedger(session=test_db)
+    kw = dict(record=True, ledger=ledger, committed=False, plan=plan)
+    first = RUN.run_both(business, False, **kw)
+    assert RUN.run_both(business, False, **kw) == first  # nothing new is recorded
+    looks = tmp_path / "p7_looks.json"
+    rows = json.loads(looks.read_text())
+    assert [r["look_id"] for r in rows] == ["P7-1", "P7-2"]
+    for key in ("difference", "t", "n"):
+        bad = copy.deepcopy(rows)
+        bad[1][key] += 1
+        looks.write_text(json.dumps(bad))
+        with pytest.raises(RUN.LookRefused, match=f"P7-2: {key}"):
+            RUN.run_both(business, False, **kw)
 
 
 @pytest.mark.parametrize("ranks", [False, True])

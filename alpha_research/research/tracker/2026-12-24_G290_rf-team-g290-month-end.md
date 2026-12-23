@@ -8,3 +8,13 @@
 - No return of the factor was opened, no look run, the signal ledger is unchanged.
 - Files: `knowledge/studies/2026-12-23_eda_month-end-chasing/`, `tests/unit/test_eda_idea114_checks.py`, `knowledge/reports/IDEAS.md` (*eda:* line)
 - Status: COMPLETE
+
+### 2026-12-24 — G290: IDEA-114 plan changed after an independent check held it, still before any data (researcher agent)
+- Two panels read the card's own question without a count: P4's run length (a month against the next) is gone, and the overlap row now
+  counts sessions from the dates. A test shuffles the months and asks that no descriptive panel moves.
+- Each verdict has one fixed sentence for IDEA-070; the gap between the halves has its own t; a silent second look is no support; the
+  pressure link is named as untested; two failure rows claim less; the looks refuse uncommitted code and check a recorded row.
+- 68 tests on made-up series pass. No return of the factor was opened for this change.
+- Files: `knowledge/studies/2026-12-23_eda_month-end-chasing/{eda_plan.md,checks.py,run_looks.py}`, `tests/unit/test_eda_idea114_checks.py`,
+  `knowledge/reports/IDEAS.md` (*eda:* line), `alpha_research/research/card_reasons_zh.yaml`
+- Status: COMPLETE

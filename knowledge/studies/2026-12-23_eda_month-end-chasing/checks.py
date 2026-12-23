@@ -1,7 +1,7 @@
 """IDEA-114 EDA: the card's own analyses, as eda_plan.md fixes them (goal G290, 2026-12-24). Nothing has been run.
 
-The descriptive checks read the past window only (``ctx.past``). Everything that pairs the past with what comes next is
-one of the two counted looks: its arithmetic is here (``look_one``, ``look_two``, ``decide``), ``run_looks.py`` runs it
+The descriptive checks read the past window (``ctx.past``) or dates only, and none pairs one month-end reading with the next.
+Everything that pairs the past with what comes next is one of the two counted looks: its arithmetic is here (``look_one``, ``look_two``, ``decide``), ``run_looks.py`` runs it
 on the lead's release, and the predictive checks below only read what that run saved.
 The arithmetic is tested on made-up series in ``tests/unit/test_eda_idea114_checks.py``; no made-up number is a result.
 """
@@ -64,14 +64,18 @@ def past_table(ret: pd.Series) -> pd.DataFrame:
     before = (month - 1).map(by_month)
     running = m.groupby(month).cumsum()
     k = size - 1 - place
+    # sessions of the 21-session window inside the last completed month, from the dates alone: the running month is
+    # complete on its last session, before that it is the month before
+    size_before = (month - 1).map(m.groupby(month).size())
+    shared = (W - 1 - place).clip(lower=0).clip(upper=size_before)
+    shared = shared.where(k > 0, (place + 1).clip(upper=W))
     return pd.DataFrame(
         {
             "month": month,
             "k": k,
             "place": place + 1,
             "P": m.rolling(W).sum(),
-            # the last completed calendar month: the running one on its last session, else the one before
-            "completed": running.where(k == 0, before),
+            "shared": shared / W,
             "C": before,
             "B": running,
             "vol63": m.rolling(63).std(),
@@ -207,6 +211,8 @@ def look_one(ret: pd.Series, ranks: bool = False) -> Dict[str, Any]:
         }.items()
     }
     pay = np.log1p(clip(ret)).groupby(stretch_of(d)).mean()
+    early = slope_gap(d, _years(year, EARLY, d.index), ranks=ranks)
+    late = slope_gap(d, _years(year, LATE, d.index), ranks=ranks)
     return {
         "ranks_lead": bool(ranks),
         **d_all,
@@ -223,8 +229,9 @@ def look_one(ret: pd.Series, ranks: bool = False) -> Dict[str, Any]:
         "neighbours": neighbours,
         "neighbours_mean": float(np.mean([v["b"] for v in neighbours.values()])),
         "other_ruler": slope_gap(d, ranks=not ranks),
-        "early": slope_gap(d, _years(year, EARLY, d.index), ranks=ranks),
-        "late": slope_gap(d, _years(year, LATE, d.index), ranks=ranks),
+        "early": early,
+        "late": late,
+        "late_minus_early": halves_gap(early["diff"], late["diff"]),
         "no_quarter_ends": slope_gap(d, ~cal.isin(QUARTER_ENDS), ranks=ranks),
         "no_year_turn": slope_gap(d, ~cal.isin(YEAR_TURN), ranks=ranks),
         "skip_first": slope_gap(d, y="N_skip", ranks=ranks),
@@ -238,6 +245,12 @@ def look_one(ret: pd.Series, ranks: bool = False) -> Dict[str, Any]:
         },
         "by_volatility": calm_wild,
     }
+
+
+def halves_gap(early: Dict[str, float], late: Dict[str, float]) -> Dict[str, float]:
+    """The later half's difference minus the earlier half's; the two squared standard errors are added."""
+    b, se = late["b"] - early["b"], float(np.hypot(early["se"], late["se"]))
+    return {"b": b, "se": se, "t": b / se if se > 0 else np.nan}
 
 
 def _years(year: Iterable[int], span: Tuple[int, int], index) -> pd.Series:
@@ -260,8 +273,10 @@ def look_two(ret: pd.Series) -> Dict[str, Any]:
 def read_dip(one: Dict[str, Any]) -> str:
     """What the days with 15 and 16 sessions left say (plan section 5)."""
     b, t = one["k15_16"]["b"], one["k15_16"]["t"]
+    if b > 0 and t >= T_LINE:
+        return "clearly above zero: the story's sign; IDEA-070's dip is not seen here"
     if b > 0:
-        return "above zero: the story's sign; IDEA-070's dip is not in single stocks"
+        return "the story's sign, not clearly above zero"
     if t <= -T_LINE:
         return (
             "clearly below zero: the dip repeats on other data and this payer does "
@@ -270,15 +285,31 @@ def read_dip(one: Dict[str, Any]) -> str:
     return "zero or below, not clearly: the story's curve is not there"
 
 
-def second_look_supports(one: Dict[str, Any], two: Dict[str, Any]) -> Tuple[bool, str]:
+def second_look(one: Dict[str, Any], two: Dict[str, Any]) -> Tuple[str, str]:
+    """``support``, ``silent`` (no support, but the response was over by mid-month) or ``none``."""
     c, r = two["completed"], two["running"]
     if c["b"] > 0 and c["b"] > r["b"]:
-        return True, "completed month above zero and above the running month"
+        return "support", "completed month above zero and above the running month"
     silent = abs(c["b"]) <= c["se"] and abs(r["b"]) <= r["se"]
     share = one["first4_share"]
     if silent and share is not None and share > 0.5:
-        return True, "both slopes silent; most of the month-end slope in four sessions"
-    return False, "no support from the second look"
+        return (
+            "silent",
+            "no support: both slopes silent, most of the month-end slope in the first four "
+            "sessions; a yes rests on P7-1 alone",
+        )
+    return "none", "no support from the second look"
+
+
+# the fixed sentences for IDEA-070 (plan section 5)
+RECORD = {
+    "no carry-over": "No month-end carry-over in this factor, so the reading-day question is not answered here.",
+    "no support": "No support for a month-end effect on independent years (single stocks, 1963-2000).",
+    "recency": "Carry-over follows recency.",
+    "narrow": "Not supported; the month-end gap stays unexplained and no rule may rest on it.",
+    "go on": "The calendar reading has support on independent years (single stocks, 1963-2000); "
+    "this is no trade and changes no rule.",
+}
 
 
 def decide(one: Dict[str, Any], two: Dict[str, Any]) -> Dict[str, Any]:
@@ -292,13 +323,14 @@ def decide(one: Dict[str, Any], two: Dict[str, Any]) -> Dict[str, Any]:
         "running month clearly better": two["diff"]["b"] < 0
         and two["diff"]["t"] <= -T_LINE,
     }
-    support, how = second_look_supports(one, two)
+    state, _ = second_look(one, two)
     go = {
         "difference above zero, t 1.65 or more": d1["b"] > 0 and d1["t"] >= T_LINE,
         "month-end slope above zero": end["b"] > 0,
         "slope at 15 and 16 left above zero": one["k15_16"]["b"] > 0,
         "mid-month slope not negative": mid["b"] >= 0,
-        f"second look: {how}": support,
+        "second look supports it, or is silent with an early response": state
+        in ("support", "silent"),
         "above zero in 1982-2000": late["diff"]["b"] > 0 and late["end"]["b"] > 0,
         "larger in 1982-2000 than in 1963-1981": late["diff"]["b"] > early["diff"]["b"],
         "neighbour days above mid-month": neighbours,
@@ -308,10 +340,19 @@ def decide(one: Dict[str, Any], two: Dict[str, Any]) -> Dict[str, Any]:
         > 0,
     }
     if any(close.values()):
-        return {"verdict": "close", "why": [k for k, v in close.items() if v]}
+        say = []
+        if end["b"] <= 0:
+            say.append(RECORD["no carry-over"])
+        elif d1["b"] <= 0 or not neighbours:
+            say.append(RECORD["no support"])
+        if close["running month clearly better"]:
+            say.append(RECORD["recency"])
+        why = [k for k, v in close.items() if v]
+        return {"verdict": "close", "why": why, "record": " ".join(say)}
     if all(go.values()):
-        return {"verdict": "go on", "why": list(go)}
-    return {"verdict": "narrow", "why": [k for k, v in go.items() if not v]}
+        return {"verdict": "go on", "why": list(go), "record": RECORD["go on"]}
+    why = [k for k, v in go.items() if not v]
+    return {"verdict": "narrow", "why": why, "record": RECORD["narrow"]}
 
 
 # ---------------------------------------------------------------- context, standard panels
@@ -345,18 +386,15 @@ def panel_p1(ctx) -> Dict[str, Any]:
 
 
 def panel_p4(ctx) -> pd.DataFrame:
-    """By decade, month-end readings: past-month return, share of winning months, mean run length."""
+    """By decade, month-end readings: past-month return and share of winning months. No month meets the next one."""
     g = _group(ctx.past, MONTH_END)
     win = g["P"] > 0
-    run = (win != win.shift()).cumsum()
-    first = ~run.duplicated()
     decade = g.index.year // 10 * 10
     return pd.DataFrame(
         {
             "months": g.groupby(decade).size(),
             "mean_past_month": g["P"].groupby(decade).mean(),
             "winning_share": win.groupby(decade).mean(),
-            "mean_run_months": g.groupby(decade).size() / first.groupby(decade).sum(),
         }
     )
 
@@ -388,16 +426,19 @@ def fund_share(ctx):
 
 @eda_check(
     link="pressure",
-    implication="the groups of days see the completed month to different degrees",
-    refuted_if="mid-month correlation above 0.8: the groups do not differ and no look is run",
+    implication="the groups of days see the completed month to different degrees (calendar only)",
+    refuted_if="more than 0.8 of the mid-month window in the completed month: the groups do not differ, no look is run",
 )
 def overlap_with_month(ctx):
-    def corr(ks):
-        g = _group(ctx.past, ks).dropna(subset=["completed"])
-        return float(g["P"].corr(g["completed"]))
-
-    r = {"month_end": corr(MONTH_END), "k15_16": corr(DIP), "mid": corr(MID)}
-    return Outcome("refuted" if r["mid"] > 0.8 else "holds", r)
+    r = {
+        name: float(_group(ctx.past, ks)["shared"].mean())
+        for name, ks in {"month_end": MONTH_END, "k15_16": DIP, "mid": MID}.items()
+    }
+    return Outcome(
+        "refuted" if r["mid"] > 0.8 else "holds",
+        r,
+        "sessions counted from the dates; no fund flow is read, so the pressure itself is untested",
+    )
 
 
 @eda_check(
@@ -476,10 +517,10 @@ def completed_against_running(ctx):
     one, two = _saved(ctx, "P7-1"), _saved(ctx, "P7-2")
     if one is None or two is None:
         return NOT_RUN
-    ok, how = second_look_supports(one, two)
-    against = two["diff"]["b"] <= 0 and not ok
+    state, how = second_look(one, two)
+    against = two["diff"]["b"] <= 0 and state == "none"
     return Outcome(
-        "holds" if ok else "refuted" if against else "undecided",
+        "holds" if state == "support" else "refuted" if against else "undecided",
         {
             "completed": two["completed"]["b"],
             "running": two["running"]["b"],
@@ -493,18 +534,30 @@ def completed_against_running(ctx):
 @eda_check(
     link="failure:not measurable (clients stop acting by the month)",
     implication="fund clients pay, so the difference is larger in 1982-2000 than in 1963-1981 (inside P7-1)",
-    refuted_if="as strong or stronger in 1963-1981: the payer named is wrong",
+    refuted_if="clearly stronger in 1963-1981 (gap between the halves at t -1.65 or lower): the payer named is wrong",
     tier="predictive",
 )
 def flow_data(ctx):
     one = _saved(ctx, "P7-1")
     if one is None:
         return NOT_RUN
-    a, b = one["early"]["diff"], one["late"]["diff"]
+    a, b, gap = one["early"]["diff"], one["late"]["diff"], one["late_minus_early"]
+    status = "undecided"
+    if gap["t"] <= -T_LINE:
+        status = "refuted"
+    elif gap["t"] >= T_LINE and b["b"] > 0:
+        status = "holds"
     return Outcome(
-        "holds" if b["b"] > max(a["b"], 0) else "refuted",
-        {"early": a["b"], "t_early": a["t"], "late": b["b"], "t_late": b["t"]},
-        "no daily fund flows in the lake; the halves are the only trace",
+        status,
+        {
+            "early": a["b"],
+            "t_early": a["t"],
+            "late": b["b"],
+            "t_late": b["t"],
+            "late_minus_early": gap["b"],
+            "t_gap": gap["t"],
+        },
+        "no daily fund flows in the lake; the halves are the only trace and do not identify the payer",
     )
 
 
@@ -539,9 +592,15 @@ def restless_factor(ctx):
         return NOT_RUN
     v = one["by_volatility"]
     return Outcome(
-        "holds" if v["wild"]["b"] < v["calm"]["b"] else "undecided",
-        {"wild": v["wild"]["b"], "calm": v["calm"]["b"], "n_wild": v["wild"]["n"]},
-        "the factor's own 63-session volatility, top fifth of month-ends; not the VIX",
+        "undecided",
+        {
+            "wild": v["wild"]["b"],
+            "t_wild": v["wild"]["t"],
+            "calm": v["calm"]["b"],
+            "t_calm": v["calm"]["t"],
+            "n_wild": v["wild"]["n"],
+        },
+        "a size only, nothing refutes or confirms it; the factor's own 63-session volatility, top fifth of month-ends; not the VIX",
     )
 
 
