@@ -1437,8 +1437,9 @@ def test_the_real_marks_are_the_known_cards_with_a_reason_each():
     marked = {k: v["rule"] for k, v in data.items() if v.get("rule")}
     # G280 (2026-12-23): 076, 084, 087, 088 no longer mention the abolished line, so they carry no mark
     # and 083 only mentions it: the evidence (in 50 of 94 funds high yield is the defensive side) carries its close
-    stopped = {f"IDEA-{n}" for n in ("057", "058", "061", "066", "075")}
-    mentions = {f"IDEA-{n}" for n in ("059", "065", "083", "100")}
+    # G279 (2026-12-24): 058, 061, 065, 075 and 100 were decided again on their evidence, so they lost the mark too
+    stopped = {f"IDEA-{n}" for n in ("057", "066")}
+    mentions = {f"IDEA-{n}" for n in ("059", "083")}
     assert marked == {
         **dict.fromkeys(stopped, "stopped"),
         **dict.fromkeys(mentions, "mentions"),
