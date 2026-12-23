@@ -222,6 +222,8 @@ CSS = """
 .rh .rh-f0 { color: var(--tx3); } .rh .rh-f1 { color: var(--blue); } .rh .rh-f2 { color: var(--amber); }
 .rh .rh-f3 { color: var(--green); } .rh .rh-f4 { color: var(--purple); }
 .rh .rh-cv .rh-shot { display: block; width: 100%; height: 100%; object-fit: contain; filter: invert(.92) hue-rotate(180deg); }
+.rh .rh-cvbig > div { height: 100%; }
+.rh .rh-atnarrow { display: none; }
 .rh .rh-cvpic { height: auto; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
 .rh .rh-cvpic .rh-shot { height: auto; max-height: 460px; }
 .rh .rh-flg { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--tx2); margin: 0 0 4px; }
@@ -311,6 +313,8 @@ CSS = """
   .rh .rh-charts, .rh .rh-tcols { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
+  .rh .rh-atwide { display: none; }
+  .rh .rh-atnarrow { display: block; }
   .rh .rh-top .rh-in, .rh .rh-panes { padding-left: 12px; padding-right: 12px; }
   .rh .rh-tiles { grid-template-columns: 1fr 1fr; }
   .rh .rh-board { grid-template-columns: 1fr; min-height: 0; }
@@ -1799,13 +1803,21 @@ def _figure_cover(f: figures.Figure) -> str:
     return drawn + f'<span class="sbl xpl">{figures.LABEL}</span>'
 
 
+def _both_widths(draw) -> str:
+    """One drawing for a wide screen and one for a phone: a single one would be squeezed there, its labels with it."""
+    return (
+        f'<div class="cv cvbig"><div class="atwide">{draw(920, 220)}</div>'
+        f'<div class="atnarrow">{draw(330, 220)}</div></div>'
+    )
+
+
 def _figure_block(f: figures.Figure) -> str:
     """The cover's figure on the card's own page: larger, with its caption and what each colour stands for."""
     said = figures.caption(f.title)
     drawn = (
         f'<div class="cv cvpic"><img class="shot" src="{f.picture}" alt="{figures.LABEL}"></div>'
         if f.picture
-        else f'<div class="cv cvbig">{figures.svg(f, 720, 220)}</div>'
+        else _both_widths(lambda w, h: figures.svg(f, w, h))
     )
     named = [(i, s) for i, s in enumerate(f.series) if s.name]
     keys = "".join(
@@ -2336,8 +2348,8 @@ def _topic_curve(
     if not c.model:
         # the shared chart refuses a curve without a lineage id; a new run is drawn as its cover until it has one (G277)
         return (
-            f'<div class="cv cvbig">{_svg(c, *curves.scale([c]), w=720, h=220)}</div>'
-            f'<p class="mute small">{where}：夏普 {sharpe}，最大回撤 {_pct(c.max_dd)}（记录里的原样数）。蓝线是这本账'
+            _both_widths(lambda w, h: _svg(c, *curves.scale([c]), w=w, h=h))
+            + f'<p class="mute small">{where}：夏普 {sharpe}，最大回撤 {_pct(c.max_dd)}（记录里的原样数）。蓝线是这本账'
             + ("，灰线是它要打败的比较对象" if c.bench else "")
             + ("，都调到每年 10% 波动" if c.same_vol else "")
             + "。模型谱系里还没有这次运行的编号，先画静态的小图；编号补上后，这里自动换成能改起点的图。</p>",

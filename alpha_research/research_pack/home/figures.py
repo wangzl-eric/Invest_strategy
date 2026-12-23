@@ -42,8 +42,8 @@ _OTHER = re.compile(
     r"<(?:table|svg|img|h[2-4])\b|</table>|Plotly\."
 )  # something else stands between
 _LOOKS = re.compile(
-    "[红蓝绿黄橙紫灰黑白青粉棕]色?(?:线|带|点|柱|区|虚|实|是|为|=|＝|：|）|\\)|/| )|[虚实点]线|[左右]轴|颜色|阴影"
-)  # words about how the original looks
+    "[红蓝绿黄橙紫灰黑白青粉棕]色?(?:线|带|点|柱|区|虚|实|是|为|=|＝|：|）|\\)|/| )|[虚实点]线|[左右]轴|颜色|阴影|持仓是"
+)  # words about how the original looks, or about a part of it that is not drawn here
 _FILE = re.compile(r"[\w./-]+\.(?:json|csv|parquet)\b")
 _IMG = re.compile(
     r"<img\b[^>]*?\bsrc=[\"'](data:image/(?:png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+)[\"'][^>]*>"
@@ -94,7 +94,10 @@ def caption(text: str) -> str:
     style or a side axis; '' when no Chinese is left (a file name, a template's heading).
     """
     kept: List[str] = []
-    for part in re.split(r"(?<=[，；。：,;:])", plain(text)):
+    text = re.sub(
+        r"（[^（）]*）", lambda m: "" if _LOOKS.search(m[0]) else m[0], plain(text)
+    )
+    for part in re.split(r"(?<=[，；。：,;:])", text):
         if _LOOKS.search(part):
             break
         kept.append(part)
@@ -685,7 +688,8 @@ def _words(
     if f.lying:
         return ""
     if f.x_kind == "date":
-        ends = [str(date.fromordinal(int(v)).year) for v in (a, b)]
+        days = [date.fromordinal(int(v)).isoformat() for v in (a, b)]
+        ends = [d[: 7 if days[0][:4] == days[1][:4] else 4] for d in days]
     else:
         ends = [_say(v, f.x_log, f.x_percent) for v in (a, b)]
     return (

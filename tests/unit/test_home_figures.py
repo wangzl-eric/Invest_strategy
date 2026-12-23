@@ -47,6 +47,13 @@ def test_the_first_chart_that_can_be_drawn_is_the_cover():
     assert figures.read("<p>words only</p>", "p.html") is None
 
 
+def test_the_ends_of_a_short_stretch_say_the_month():
+    assert ">2010-01<" in figures.svg(figures.read(chart("a"), "p.html"))
+    years = LINE.replace("2010-03-31", "2012-03-31")
+    drawing = figures.svg(figures.read(chart("a", years), "p.html"))
+    assert ">2010<" in drawing and ">2012<" in drawing
+
+
 def test_a_page_can_name_another_figure_as_the_main_one():
     text = f'<p class="cap">图 1 甲</p>{chart("a")}<p class="cap">图 2 乙</p>{chart("b", tag=" data-cover")}'
     assert figures.read(text, "p.html").title == "图 2 乙"
@@ -133,6 +140,8 @@ def test_a_caption_loses_the_colours_of_the_original():
     say = figures.caption
     assert say("图 1 三条利率（月末），灰色是衰退") == "图 1 三条利率（月末）"
     assert say("图 1 <b>利差</b>状态，黄带 = 宽") == "图 1 利差状态"
+    assert say("图 1 斜率（黑线，月末）和利率（月末）") == "图 1 斜率和利率（月末）"
+    assert say("图 1 日度，扣成本。持仓是每周五的名义仓位") == "图 1 日度，扣成本"
     assert say("3. Standard panels") == ""
     f = figures.Figure("图 12a · 斜率（黑线）", "p.html")
     assert figures.short(f) == "斜率"
@@ -151,5 +160,5 @@ def test_the_drawing_keeps_the_extremes_and_escapes_names():
     top = min(
         float(p.split(",")[1]) for p in small.split('points="')[1].split('"')[0].split()
     )
-    assert top < 20  # the one high day is still there
+    assert 28 < top < 40  # the one high day is still there, below the label
     assert "<b>" not in small and figures.LABEL in small
