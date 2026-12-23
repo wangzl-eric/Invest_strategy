@@ -1018,7 +1018,7 @@ def test_the_tables_say_which_trials_the_ledger_does_not_hold(home):
     v = home.view(NOW)
     text = page.fragment(v, page.Links())
     assert "只记在卡片上、账本里没有的试验" in text, (v.card_runs, text[text.find("表 1") :][:500])
-    assert "IDEA-205 12-18 失败" in text, text[text.find("表里还算上") :][:200]
+    assert "IDEA-205 12-18 没过线" in text, text[text.find("表里还算上") :][:200]
     assert v.ledger_weeks[0]["trials"] == 3 and v.ledger_weeks[0]["off"] == 1
 
 
@@ -1454,7 +1454,7 @@ def test_a_book_trial_is_named_after_its_own_ledger_and_its_verdict_is_in_chines
     ]
     assert len(ledger) == 1
     assert ledger[0].lines == ["策略试验账本第 1 行，家族 f"]
-    assert "未提升" in ledger[0].title and "NOT_PROMOTED" not in ledger[0].title
+    assert "没晋级" in ledger[0].title and "NOT_PROMOTED" not in ledger[0].title
 
 
 # ------------------------------------------------------------------ the strategy gallery (G213)
