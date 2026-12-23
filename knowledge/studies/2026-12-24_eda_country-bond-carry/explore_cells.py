@@ -1,0 +1,139 @@
+# flake8: noqa: E402
+"""IDEA-098: bonds of different countries against each other, computed again cell by cell (G288, 2026-12-24).
+
+``python -m knowledge.shared.eda notebook knowledge/studies/2026-12-24_eda_country-bond-carry`` builds ``eda.ipynb`` from
+these cells and runs them. No return after a month is sorted by that month's slope, no look is run, nothing is written.
+"""
+
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(HERE))
+
+# %% [markdown]
+# # 各国国债互比：自己动手看
+#
+# 页面是结论，这一本让你换国家、换年份、换口径，看数字怎么变。改了参数那一格，从那里往下按 Shift+Enter。
+#
+# 不看“陡的国家后来赚不赚”：那是正式检验，这里没有做。请不要在这里算它。
+
+# %% [markdown]
+# ## 1. 参数
+# `COUNTRIES` 是排队的国家，`US_OFF` 是给美国斜率扣掉的口径差（百分点），`END` 是收益和名次的截止月。
+
+# %%
+import pandas as pd
+
+from knowledge.shared.eda import explore_nb as nb
+
+import checks as C  # isort: skip
+
+COUNTRIES = C.ALL
+US_OFF = 0.5
+END = "2021-12"
+CN = {
+    "AU": "澳大利亚", "CA": "加拿大", "CH": "瑞士", "DE": "德国", "FR": "法国",
+    "GB": "英国", "JP": "日本", "SE": "瑞典", "US": "美国",
+}  # fmt: skip
+
+ctx = C.build_context()
+nb.names(
+    {
+        **CN,
+        "gap": "最陡减最平",
+        "steep": "在最陡一头",
+        "flat": "在最平一头",
+        "own_lag": "和自己上个月",
+        "us_average": "和美国月平均",
+        "us_month_end": "和美国月末",
+        "gross": "本金的倍数",
+    }
+)
+
+
+def by_date(f):
+    f = f.copy()
+    f.index = f.index.to_timestamp("M")
+    return f
+
+
+# %% [markdown]
+# ## 2. 四条曲线的斜率
+# 10 年期利率减 3 个月利率。零以下是倒挂：拿着长债倒贴。换成别的国家，改下面那一行的四个代码。
+
+# %%
+show = ["US", "JP", "DE", "GB"]
+nb.lines(by_date(ctx.sl[show]), "名次会换：英国从最平走到不平，美国长期偏陡", "百分点")
+print(ctx.sl.loc["2025-08", COUNTRIES].T.round(2).to_string())
+
+# %% [markdown]
+# ## 3. 最陡和最平差多少
+# 到 2021 年的中位数是 1.63 个百分点。给美国扣掉 0.5 以后是 1.62，几乎不变：差距不靠美国的口径。
+
+# %%
+g = C.gap(ctx.sl[COUNTRIES])
+adj = ctx.sl[COUNTRIES].copy()
+adj["US"] = adj["US"] - US_OFF
+print("中位数", round(g.loc[:END].median(), 2))
+print("美国扣掉", US_OFF, "以后", round(C.gap(adj).loc[:END].median(), 2))
+nb.lines(by_date(g.to_frame("gap")), "差距一段比一段窄", "百分点")
+
+# %% [markdown]
+# ## 4. 名次能维持多久，谁老在两头
+# 一个月后名次的相关是 0.95，十二个月后 0.63。美国 0.62 的月份在最陡一头，日本 0.77 在最平一头。
+# 给美国扣掉 0.5，它在最陡一头的时间掉到 0.49：名次比差距更怕口径变化。
+
+# %%
+s = ctx.sl.loc[:END, COUNTRIES]
+print(C.rank_persistence(s, lags=(1, 3, 6, 12, 24, 36))["mean_rank_corr"])
+st = C.stays(ctx)[["steep", "flat"]].astype(float)
+nb.table(st, 2, "占月份的比例")
+hi, lo = C.ends(adj.loc[:END])
+seen = adj.loc[:END, "US"].notna()
+print("扣掉以后，美国在最陡一头", round(hi.loc[seen, "US"].mean(), 2))
+nb.bars(100 * st, "美国常在最陡，日本常在最平", "%")
+
+# %% [markdown]
+# ## 5. 哪些收益率是月平均，哪些是月末读数
+# 月平均的变动会带着上个月的影子（七国平均 0.31），月末读数不会。瑞士是 -0.03，日本是 0，而且它们跟美国的月末更近（0.67 和 0.53）。其余七国相反。
+# 所以算收益只用另外七国。
+
+# %%
+m = C.month_end_test(ctx)
+t = pd.DataFrame({c: m[c] for c in C.ALL}).T[["own_lag", "us_average", "us_month_end"]]
+print((t.astype(float) + 0.0).round(2).to_string())
+print("七国平均", round(t.loc[C.AVG, "own_lag"].astype(float).mean(), 2))
+nb.bars(t.astype(float), "瑞士和日本跟着美国的月末走，其余跟着月平均走", "相关")
+
+# %% [markdown]
+# ## 6. 久期抵消以后还剩多少
+# 七国里共同的部分占 0.82，要约 7.9 倍的国债才有一年 10% 的波动。九国一起算是 8.2 倍，但里面有上一节说的假差异。
+
+# %%
+rows = {}
+for name, cols in {
+    "七国": C.AVG,
+    "九国": C.ALL,
+    "七国去掉美国": [c for c in C.AVG if c != "US"],
+}.items():
+    z = C.neutral_size(ctx, cols)
+    rows[name] = {"common": z["common"], "vol": z["vol"], "gross": z["gross"]}
+z = pd.DataFrame(rows).T
+print(z.round(2).to_string())
+nb.bars(z[["gross"]], "做到 10% 波动要几倍的国债", "倍")
+
+# %% [markdown]
+# ## 7. 坏月份里，各国国债谁多赚谁少赚
+# 同一个月的数，只按股票和美国国债的涨跌分组。股市最差的十分之一月份里，美国国债比七国平均多赚 0.59%；股票和美国国债都跌的月份，少赚 0.48%。
+
+# %%
+x, stock, us = C.stock_frames(ctx, C.TRAIN, ctx.x7)
+worst = stock <= stock.quantile(0.10)
+both = (stock < 0) & (us < 0)
+w = pd.DataFrame({"股市最差的月份": x[worst].mean(), "股债都跌的月份": x[both].mean()})
+print(int(worst.sum()), int(both.sum()))
+nb.table(w, 2, "比七国平均多赚多少（%，8 年久期）")
+nb.bars(w, "美国国债在两种坏月份里站在相反的两头", "当月，%")

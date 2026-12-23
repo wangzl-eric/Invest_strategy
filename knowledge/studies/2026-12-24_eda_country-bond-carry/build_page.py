@@ -1,0 +1,784 @@
+"""The Chinese exploration page of IDEA-098 (G288, 2026-12-24), from results.json (survey.py) and eda_results.json.
+
+Nothing is computed here but rounding and the normal curve. No growth curve: neither the always-held mix nor a neutral book has a model id.
+Run: PYTHONPATH=. python knowledge/studies/2026-12-24_eda_country-bond-carry/build_page.py
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+
+from knowledge.shared.book_chart import plotly_script
+from knowledge.shared.eda.explore import nber_cycles, page_head
+from knowledge.shared.page_look import INK, LOOKS
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "2026-12-24_IDEA-098_各国国债互比_数据探索.html"
+R = json.loads((HERE / "results.json").read_text())
+E = {
+    r["check"]: r["numbers"]
+    for r in json.loads((HERE / "eda_results.json").read_text())
+}
+BLUE, ORANGE, GREEN, GREY = (
+    LOOKS["explore"].sign,
+    LOOKS["event"].sign,
+    LOOKS["data"].sign,
+    LOOKS["note"].sign,
+)
+CN = {
+    "AU": "澳大利亚",
+    "CA": "加拿大",
+    "CH": "瑞士",
+    "DE": "德国",
+    "FR": "法国",
+    "GB": "英国",
+    "JP": "日本",
+    "SE": "瑞典",
+    "US": "美国",
+}
+AVG = ["AU", "CA", "DE", "FR", "GB", "SE", "US"]
+CONFIG = {
+    "displaylogo": False,
+    "responsive": True,
+    "plotlyServerURL": "",
+    "displayModeBar": False,
+}
+_n = {"图": 0, "表": 0}
+
+
+def sg(x, k=2):
+    """A signed number with a true minus sign; zero carries no sign."""
+    if x is not None and round(x, k) == 0:
+        return f"{0:.{k}f}"
+    return (
+        "—"
+        if x is None
+        else f"{round(x + math.copysign(1e-9, x), k) + 0.0:+.{k}f}".replace("-", "−")
+    )
+
+
+def nm(x, k=2):
+    if x is not None and round(x, k) == 0:
+        x = 0.0
+    return "—" if x is None else f"{x + math.copysign(1e-9, x):.{k}f}".replace("-", "−")
+
+
+def pc(x, k=1):
+    if round(100 * x, k) == 0:
+        return f"{0:.{k}f}%"
+    return f"{100 * x:+.{k}f}%".replace("-", "−")
+
+
+def two(how, means):
+    return (
+        f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>"
+    )
+
+
+def table(title, head, rows, how, means):
+    _n["表"] += 1
+    h = "".join(f"<th>{x}</th>" for x in head)
+    b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    return (
+        f"<p class='cap'>表 {_n['表']}　{title}</p><div class='tw'><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>"
+        + two(how, means)
+    )
+
+
+def chart(title, fig, how, means, height=340, legend=True, x="", y=""):
+    _n["图"] += 1
+    fig.update_layout(
+        template="plotly_white",
+        height=height,
+        showlegend=legend,
+        hovermode="closest",
+        font=dict(family="PingFang SC, sans-serif", size=12, color=INK),
+        margin=dict(l=8, r=10, t=46 if legend else 16, b=36),
+        legend=dict(
+            orientation="h", x=0, y=1.02, yanchor="bottom", traceorder="normal"
+        ),
+        bargap=0.28,
+    )
+    fig.update_xaxes(automargin=True, title=x or None, title_font_size=12)
+    fig.update_yaxes(
+        automargin=True,
+        title=y or None,
+        title_font_size=12,
+        zeroline=True,
+        zerolinecolor="#777",
+        zerolinewidth=1,
+    )
+    div = fig.to_html(full_html=False, include_plotlyjs=False, config=CONFIG)
+    return f"<p class='cap'>图 {_n['图']}　{title}</p>{div}" + two(how, means)
+
+
+def bar(x, y, name, color, unit="个百分点", text=True, k=2, **kw):
+    return go.Bar(
+        x=x,
+        y=y,
+        name=name,
+        marker_color=color,
+        text=[sg(v, k) for v in y] if text else None,
+        textposition="outside" if text else None,
+        cliponaxis=False,
+        textfont_size=11,
+        constraintext="none",
+        hovertemplate="%{x}<br>" + name + "：%{y:+.2f} " + unit + "<extra></extra>",
+        **kw,
+    )
+
+
+# ------------------------------------------------------------------------------------------------------------ sections
+X, H, S7, C7 = R["example"], R["hold_all"], R["size_seven"], R["cost_seven"]
+ST, PL, SETS, M = R["stress"], R["places"], R["sets"], R["macro"]
+RC = E["ranks_last_and_turn"]["rank_corr"]
+GAP = E["slopes_differ"]
+
+
+def conclusion():
+    u, f = ST["worst"]["mean"]["US"], ST["both"]["mean"]["US"]
+    return (
+        "<h2 id='s1'>1. 先看结论</h2><div class='box'><ul>"
+        "<li><b>想法是什么。</b>买利率曲线陡的国家的国债期货，卖曲线平的国家的，两边对利率的敏感度一样大，所以全球利率一起涨跌不影响它。付钱的是只买本国国债的养老金、保险公司和银行：外国的债给得再多，他们也不换。</li>"
+        f"<li><b>差距是真的，而且会换人。</b>1986 年底到 2021 年，最陡三分之一和最平三分之一的国家，10 年减 3 个月的利差中位数差 {nm(GAP['median_to_2021'])} 个百分点。名次一个月后几乎不变（相关 {nm(RC['1m'])}），一年后剩 {nm(RC['12m'])}，三年后剩 {nm(RC['36m'])}。</li>"
+        f"<li><b>但危机之后的十年它几乎是一个固定仓位。</b>2009–2018 年有九成的月份，美国在最陡一头、日本在最平一头。按名次排队，那十年等于一直买美国、卖日本。</li>"
+        f"<li><b>要很大的杠杆。</b>各国利率的变动有七到八成是一起动的。抵消掉以后剩下的很小，要做到一年 10% 的波动，两边的国债加起来约是本金的 {nm(S7['gross'], 0)} 倍；1987–92 年只要 {nm(R['size']['periods']['1987–1992']['gross'], 1)} 倍。</li>"
+        f"<li><b>建议：缩小范围再检验，不是照原样做。</b>九国里瑞士和日本的收益率是月末读数，其余七国是整月平均，混在一起会造出假的国家差异；日本的期货也对不上十年期利率。先只用口径一致的七国。"
+        f"对底仓的意义：股市最差的月份，美国国债比七国平均多赚 {nm(u)}%；股债一起跌的月份，它少赚 {nm(-f)}%。所以这个仓位做空美国时，补的正是底仓最怕的股债齐跌，代价是普通股灾里会亏。</li></ul></div>"
+        "<p class='kind'>这一页是数据探索，不是回测：没有看“陡的国家后来是不是赚得更多”，那是唯一一次正式检验要回答的，还没有做。</p>"
+    )
+
+
+def what():
+    f, u = X["FR"], X["US"]
+    p = R["roll"]
+    ex = (
+        "<p><b>一个真实的例子：2025 年 8 月，法国。</b></p>"
+        f"<ul><li>法国 10 年期国债收益率 {nm(f['ten'])}%，欧元 3 个月利率 {nm(f['three'])}%。差 {nm(f['slope'])} 个百分点，这就是<b>斜率</b>。</li>"
+        f"<li>一张法国 10 年期国债期货对应 10 万欧元。利率什么都不变，拿一年赚约 {f['slope'] * 1000:,.0f} 欧元，一个月约 {f['slope'] * 1000 / 12:.0f} 欧元。期货不用先付本金，所以赚的是债券利息<b>减去</b>短期借钱的成本。</li>"
+        f"<li>10 年期利率每涨 0.1 个百分点，亏约 {f['loss_10bp'] * 1000:.0f} 欧元。涨 {f['cushion_bp'] / 100:.2f} 个百分点，一年的利差就亏光了。</li>"
+        f"<li>同一个月，美国的斜率只有 {nm(u['slope'])}，持有美国国债期货几乎什么也拿不到。</li>"
+        f"<li>还有一项叫<b>滚动收益</b>：债券一年后变短一年，利率通常沿曲线往下滑一点，价格就涨一点。按一条直线算，法国一年约多 {nm(f['roll_year_line'])}%。这是高估：用美国 5 年到 10 年那一段核对，真实的只有直线的六成左右（{nm(p['piece_mean'])} 对 {nm(p['line_mean'])}）。后面的数字都没有算它，所以陡的国家被低估了一点。</li>"
+        "<li><b>汇率几乎不在里面。</b>期货只有保证金和盈亏是外币，十万欧元的本金并没有换成欧元。</li></ul>"
+    )
+    rows = [
+        [
+            CN[c],
+            nm(v["ten"]),
+            nm(v["three"]),
+            nm(v["slope"]),
+            nm(v["loss_10bp"]),
+            nm(v["cushion_bp"] / 100),
+        ]
+        for c, v in sorted(X.items(), key=lambda t: -t[1]["slope"])
+    ]
+    t = table(
+        "九个国家，2025 年 8 月：拿着各国的 10 年期国债，一年赚什么",
+        ["国家", "10 年期利率", "3 个月利率", "斜率 = 一年的利差（%）", "利率涨 0.1，亏（%）", "涨多少就亏光（百分点）"],
+        rows,
+        "按斜率从大到小排。最后一列是安全垫：10 年期利率一年里涨过这个数，利差就不够赔。",
+        f"法国最陡，和德国用同一个短期利率，长期利率却高 {nm(X['FR']['ten'] - X['DE']['ten'])} 个百分点。多出来的不是央行周期，主要是市场担心法国的财政。所以“陡”有两种来源，第二种是承担了违约风险。",
+    )
+    fig = go.Figure()
+    cs = list(CN)
+    fig.add_trace(
+        bar(
+            [CN[c] for c in cs],
+            [R["example_low"][c]["slope"] for c in cs],
+            "2006 年 12 月",
+            GREY,
+            text=False,
+        )
+    )
+    fig.add_trace(
+        bar(
+            [CN[c] for c in cs],
+            [X[c]["slope"] for c in cs],
+            "2025 年 8 月",
+            BLUE,
+            text=False,
+        )
+    )
+    c = chart(
+        "同一批国家，两个时点的斜率：名次大半换了",
+        fig,
+        "柱子是 10 年期利率减 3 个月利率。零以下叫倒挂：拿着长债反而倒贴。",
+        "2006 年底日本最陡、澳大利亚和英国倒挂；2025 年法国最陡、美国最平。名次靠各国央行走到哪一步，不是国家的固定特征。",
+        y="百分点",
+    )
+    return (
+        "<h2 id='s2'>2. 这是什么东西</h2>"
+        "<p>两边都是十年期国债期货。买的一边挑<b>斜率</b>（10 年期利率减 3 个月利率）大的国家，卖的一边挑斜率小的国家。两边的久期（利率涨 1 个百分点亏百分之几）做成一样大。"
+        "赚的是两边利差的差，亏在买的国家利率涨得比卖的国家多。</p>" + ex + t + c
+    )
+
+
+def dist():
+    s = pd.Series(list(H["monthly"].values())) * H["scale"]
+    edges = np.arange(-11, 11.01, 1.0)
+    n, _ = np.histogram(s, edges)
+    mid = (edges[:-1] + edges[1:]) / 2
+
+    def cdf(v):
+        return 0.5 * (1 + math.erf((v - s.mean()) / s.std() / math.sqrt(2)))
+
+    fig = go.Figure(
+        go.Bar(
+            x=mid,
+            y=n,
+            name="实际的月数",
+            marker_color=BLUE,
+            hovertemplate="%{x:+.1f}% 附近：%{y} 个月<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=mid,
+            y=[len(s) * (cdf(b) - cdf(a)) for a, b in zip(edges[:-1], edges[1:])],
+            name="同样宽的正态分布",
+            mode="lines",
+            line=dict(color=ORANGE, width=2, shape="spline"),
+            hovertemplate="正态应有 %{y:.1f} 个月<extra></extra>",
+        )
+    )
+    d = H["dist"]
+
+    def ms(x):
+        return "、".join(
+            f"{k[:4]} 年 {int(k[5:])} 月（{sg(v * H['scale'], 1)}%）"
+            for k, v in list(x.items())[:3]
+        )
+
+    c = chart(
+        "七国国债一直全拿着，每月赚亏的分布：接近正态",
+        fig,
+        f"{d['n']:.0f} 个月（1987–2021 年），七国各拿一样大的久期，已扣短期利率，放大到一年波动 10%。美国从 1993 年算起。",
+        f"偏度 {sg(d['skew'])}，超额峰度 {nm(d['excess_kurtosis'])}，尾巴只厚一点。最差三个月：{ms(H['worst'])}；最好三个月：{ms(H['best'])}。这是“资产本身”，还不是这张卡的做法。",
+        x="月收益（%）",
+        y="月数",
+    )
+    P = H["periods"]
+    rows = [
+        [
+            k,
+            nm(v["ret"], 1) + "%",
+            nm(v["sharpe"]),
+            nm(v["max_dd"], 0) + "%",
+            sg(v["worst_stock_mean"], 1) + f"%（{v['worst_stock_n']} 个月）",
+        ]
+        for k, v in P.items()
+    ]
+    t = table(
+        "七国国债全拿着，分年代",
+        ["年代", "一年平均", "夏普比率", "最大跌幅", "股市最差的月份，平均每月"],
+        rows,
+        "已扣短期利率，没扣交易成本，整段波动调到 10%（用整段历史算，只为好比较）。夏普比率是每担一份波动一年赚多少。股市最差的月份是八国股指平均跌得最多的十分之一。",
+        f"夏普 {nm(P['全部']['sharpe'])}，t 值 {nm(H['t_mean'])}。这个 t 值按独立的月份算，而月平均数据相邻月会连着动（相关 {nm(H['acf1'])}），所以夏普高估了，约高估一到两成。这 35 年利率一路往下，利差只占一年 {nm(P['全部']['ret'], 1)}% 里的 {nm(P['全部']['carry_part'], 1)}%，其余来自利率下降，不能指望再来一次。"
+        "公开论文里，这种全拿着的国债（夏普 0.74）也比只按利差做国家之间互比（0.52）好；那两个数是别人算的，没有扣成本，这里没有重做。",
+    )
+    rows = []
+    for c0, v in R["stays"].items():
+        q = R["panels"]["P1"]["slope_dist"][c0]
+        rows.append(
+            [
+                CN[c0],
+                nm(v["mean_slope"]),
+                f"{v['inverted']:.0%}",
+                f"{nm(q['min'], 1)} 到 {nm(q['max'], 1)}",
+            ]
+        )
+    t2 = table(
+        "九条曲线各自平均有多陡",
+        ["国家", "平均斜率（到 2021 年）", "倒挂的月份", "最低到最高（到 2025 年 8 月）"],
+        rows,
+        "单位百分点。各国起点不同：美国 1993 年，瑞士 1999 年，日本 2002 年，其余 1986 年底，所以平均数不能直接排名次。",
+        "英国有近四成的月份倒挂，瑞士几乎从不。瑞典最低的 −8.9 是 1992 年 9 月保卫汇率时短期利率冲高造成的。美国偏高有一部分是口径：它的短端是国库券，别国是银行间利率，后者多含一点银行的信用风险。",
+    )
+    return "<h2 id='s3'>3. 分布</h2>" + c + t + t2
+
+
+def shade(fig, first):
+    for _, r in nber_cycles().iterrows():
+        a = pd.Period(str(r["peak"])[:7], "M") + 1
+        b = pd.Period(str(r["trough"])[:7], "M")
+        if b.to_timestamp() > pd.Timestamp(first):
+            fig.add_vrect(
+                x0=a.to_timestamp(),
+                x1=b.to_timestamp(how="end"),
+                fillcolor=GREY,
+                opacity=0.22,
+                line_width=0,
+            )
+
+
+def line(s, color, name, unit="个百分点"):
+    return go.Scatter(
+        x=[k + "-01" for k in s],
+        y=list(s.values()),
+        mode="lines",
+        name=name,
+        line=dict(color=color, width=2),
+        hovertemplate="%{x|%Y-%m} " + name + "：%{y:.2f} " + unit + "<extra></extra>",
+    )
+
+
+def macro():
+    seven = M["own_rate"]
+    fig = go.Figure()
+    cs = [c for c in CN]
+    for (k, lab), col in zip(
+        {"降了 0.5 点以上": "央行在降", "变动不到 0.5 点": "没怎么动", "升了 0.5 点以上": "央行在升"}.items(),
+        (BLUE, GREY, ORANGE),
+    ):
+        fig.add_trace(
+            bar(
+                [CN[c] for c in cs],
+                [seven[k]["by_country"][c] for c in cs],
+                lab,
+                col,
+                text=False,
+            )
+        )
+    pa = R["parts"]["all"]
+    a, b, c_ = (seven[k] for k in seven)
+    c1 = chart(
+        "曲线陡，是因为本国央行刚降过息",
+        fig,
+        "每国按“自己的 3 个月利率过去一年动了多少”分三种月份，柱子是那些月份斜率的中位数。日本没有降过 0.5 以上，所以缺一根。",
+        f"九国合起来，降息之后斜率中位数 {nm(a['median'])}，没动 {nm(b['median'])}，加息之后 {nm(c_['median'])}；英国是例外，降息之后并不更陡。一个国家在队伍里往上走，几乎全是短期利率的功劳：相对斜率和相对短期利率一年的变动，相关是 {nm(pa['corr_short'])}；10 年期利率只往回拉了一点。",
+        y="斜率（百分点）",
+    )
+    fig = go.Figure(line(R["gap"], BLUE, "差距"))
+    shade(fig, "1986-12-01")
+    fig.update_yaxes(range=[0, 9])
+    n = M["nber"]
+    p = M["cpi"]
+    c2 = chart(
+        "最陡和最平的差距：一段比一段窄",
+        fig,
+        "青线是最陡三分之一国家的平均斜率减最平三分之一的。灰带是美国的经济衰退。1992 年 9 月的尖峰是瑞典保卫汇率。",
+        f"平均 3.2 个百分点（1994 年 5 月以前）、1.7（到 2014 年）、0.8（2015–2021 年）。各国通胀和央行越来越像，能赚的差距就越来越小。2022–25 年回到中位数 {nm(GAP['median_2022_25'])}。",
+        legend=False,
+        y="百分点",
+    )
+    rows = [
+        [
+            "美国经济衰退",
+            f"{n['months_us']} / {n['months']}",
+            nm(n["us_slope_recession"]),
+            nm(n["us_slope_other"]),
+            nm(n["gap_recession"]),
+            nm(n["gap_other"]),
+        ],
+        [
+            "美国通胀高于 3%",
+            f"{p['high_n']}",
+            nm(p["us_slope_high"]),
+            nm(p["us_slope_low"]),
+            nm(p["gap_high"]),
+            nm(p["gap_low"]),
+        ],
+    ]
+    t = table(
+        "衰退和通胀时，曲线什么样",
+        ["什么时候", "月数", "美国斜率：当时", "其余月份", "各国差距：当时", "其余月份"],
+        rows,
+        "单位百分点，月平均，到 2021 年。衰退那行的两个月数分别属于美国斜率（1993 年起）和各国差距（1986 年底起）。",
+        "衰退时美联储降息，美国曲线更陡；通胀高时加息，曲线更平。各国之间的差距只变了一点点：衰退和通胀是大家一起经历的，拉开差距的是谁先动、动多少。别国的通胀和政策利率手里没有，所以别国的实际利率算不出来。",
+    )
+    r = M["recessions"]
+    rows = []
+    for k, lab in (
+        ("1990-07", "1990"),
+        ("2001-03", "2001"),
+        ("2007-12", "2008"),
+        ("2020-02", "2020"),
+    ):
+        for w, wl in (("before12", "前一年"), ("trough", "衰退结束")):
+            v = r[k][w]
+            rows.append(
+                [f"{lab}，{wl}"]
+                + [nm(v[c], 1) for c in ("US", "CA", "GB", "DE", "FR", "AU")]
+            )
+    t2 = table(
+        "四次美国衰退：各国的曲线不是同时变陡",
+        ["", "美国", "加拿大", "英国", "德国", "法国", "澳大利亚"],
+        rows,
+        "数字是斜率（百分点）。每次衰退看两个月：开始前一年，和结束的那个月。1990 年没有打开美国的数据。",
+        "2008 年大家一起从平变陡。2001 年北美和英国变陡，德国、法国反而平了一点。1990 年德国刚统一、正在加息，曲线越来越平，英国、加拿大、澳大利亚的倒挂却在缓解。2020 年短期利率已经很低，谁的曲线都没动多少。各国不同步，才有东西可以互比。",
+    )
+    k = M["credit"]
+    fig = go.Figure(
+        bar(
+            [CN[c] for c in AVG],
+            [k["mean_by_country"][c] for c in AVG],
+            "当月多赚或少赚",
+            BLUE,
+            "%",
+            k=1,
+        )
+    )
+    c3 = chart(
+        "信用紧张的月份：钱往美国国债跑，法国最吃亏",
+        fig,
+        f"信用利差（低评级公司债比国债多付的利率）扩大最多的 {k['months']} 个月，1993–2021 年，每国国债当月比七国平均多赚多少。都按 8 年久期算，没有放大。",
+        "美国是唯一明显多赚的。各国之间拉开的幅度只比平时大一成多，所以信用紧张不会让这个仓位整体失控，问题在于手里有没有做空美国。数据：穆迪 Baa、Aaa 收益率，经 FRED（圣路易斯联储）；版权归穆迪。",
+        legend=False,
+        y="当月，%",
+    )
+    return "<h2 id='s4'>4. 和宏观的关系</h2>" + c1 + c2 + t + t2 + c3
+
+
+def rank():
+    Y = PL["year"]
+    ys = [y for y in Y if int(y) >= 1987]
+    cs = list(CN)[::-1]
+    z = [[None if Y[y][c] is None else 100 * Y[y][c] for y in ys] for c in cs]
+    fig = go.Figure(
+        go.Heatmap(
+            x=ys,
+            y=[CN[c] for c in cs],
+            z=z,
+            zmin=0,
+            zmax=100,
+            xgap=1,
+            ygap=1,
+            colorscale=[[0, BLUE], [0.5, "#f6f4ef"], [1, ORANGE]],
+            colorbar=dict(
+                orientation="h",
+                y=1.02,
+                yanchor="bottom",
+                thickness=10,
+                len=0.7,
+                x=0.4,
+                tickvals=[0, 50, 100],
+                ticktext=["最陡", "中间", "最平"],
+            ),
+            hovertemplate="%{y} %{x}：%{z:.0f}（0 最陡，100 最平）<extra></extra>",
+        )
+    )
+    fig.update_xaxes(type="category", nticks=10, tickangle=0)
+    s = R["stays"]
+    c1 = chart(
+        "每年各国站在队伍的哪一头",
+        fig,
+        "青色是曲线最陡，紫红色是最平，浅色在中间，空白是没有数据。每格是一年 12 个月的平均名次。",
+        f"颜色大多几年一换：德国从 1980 年代末的最陡走到九十年代初的最平，英国最平了整整 {s['GB']['longest_flat']} 个月（到 2008 年 11 月），之后翻到另一头。例外是 2009–2018 年：美国一直青，日本一直紫红。",
+        height=360,
+        legend=False,
+    )
+    fig = go.Figure()
+    xs = [int(k) for k in R["ranks"]]
+    fig.add_trace(
+        go.Scatter(
+            x=xs,
+            y=list(R["ranks"].values()),
+            mode="lines",
+            line=dict(color=BLUE, width=2),
+            name="名次的相关",
+            hovertemplate="%{x} 个月后：%{y:.2f}<extra></extra>",
+        )
+    )
+    fig.update_yaxes(range=[0, 1.02])
+    c2 = chart(
+        "名次能用几个月，三年后基本忘光",
+        fig,
+        "横轴是隔了几个月，纵轴是前后两次名次的相关：1 是完全没变，0 是毫无关系。1986 年底到 2021 年。",
+        f"数据要晚一个多月才知道，一个月后名次还有 {nm(RC['1m'])} 的相关，所以晚一点不要紧。每个国家自己的长期平均只解释名次变化的 {E['ranks_last_and_turn']['fixed_average_share']:.0%}；但 2002 年以后凑齐九国的这一段，这个比例升到 {PL['fixed_share_nine']:.0%}。",
+        legend=False,
+        x="相隔的月数",
+        y="相关",
+    )
+    fig = go.Figure()
+    cc = list(CN)
+    fig.add_trace(
+        go.Bar(
+            x=[CN[c] for c in cc],
+            y=[100 * s[c]["steep"] for c in cc],
+            name="在最陡一头",
+            marker_color=BLUE,
+            hovertemplate="%{x} 在最陡一头：%{y:.0f}% 的月份<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            x=[CN[c] for c in cc],
+            y=[100 * s[c]["flat"] for c in cc],
+            name="在最平一头",
+            marker_color=ORANGE,
+            hovertemplate="%{x} 在最平一头：%{y:.0f}% 的月份<extra></extra>",
+        )
+    )
+    c3 = chart(
+        "两头的常客：美国在最陡，日本在最平",
+        fig,
+        "每个国家有数据的月份里（到 2021 年），有百分之几落在最陡或最平的三分之一。",
+        f"美国 {s['US']['steep']:.0%} 的月份在最陡一头，最长连续 {s['US']['longest_steep']} 个月（到 2018 年 3 月）；日本 {s['JP']['flat']:.0%} 在最平一头。去掉这两国，剩下七国的差距从 {nm(PL['gap_nine'])} 降到 {nm(PL['gap_without_us_jp'])} 个百分点，想法还在。"
+        f"但如果给美国扣掉 0.5 个百分点的口径差，它在最陡一头的时间就从 {PL['us_steep_share']:.0%} 掉到 {PL['us_steep_share_minus_half']:.0%}，在最平一头的升到 {PL['us_flat_share_minus_half']:.0%}：美国的名次经不起口径变化。",
+        y="占月份的 %",
+    )
+    return "<h2 id='s5'>5. 谁陡谁平，能维持多久</h2>" + c1 + c2 + c3
+
+
+def eras():
+    P = R["size"]["periods"]
+    ks = list(P)
+    fig = go.Figure(
+        bar(ks, [P[k]["gross"] for k in ks], "要几倍的国债", BLUE, "倍", text=False)
+    )
+    fig.data[0].text = [nm(P[k]["gross"], 1) for k in ks]
+    fig.data[0].textposition = "outside"
+    c = chart(
+        "同样 10% 的波动，需要的国债从本金的两倍涨到九倍",
+        fig,
+        f"七国里三分之一对三分之一，把每一种分法都算一遍再平均（七国时 {S7['splits']:.0f} 种），看久期抵消后还剩多少波动。柱子是两边国债合起来是本金的几倍。月平均数据偏平滑，已按美国日数据修正（乘 {nm(R['size']['smoothing']['ratio'])}）。",
+        "各国利率越走越像，剩下的波动越小，要的杠杆就越大。2013–2021 年最难做：要近九倍，能赚的差距却最小。2022 年以后略有好转。",
+        legend=False,
+        y="本金的倍数",
+    )
+    rows = [
+        [
+            k,
+            f"{v['countries']}",
+            f"{v['common']:.0%}",
+            nm(v["gap"]),
+            nm(v["gross"], 1),
+            nm(v["carry_at_10"], 1) + "%",
+        ]
+        for k, v in P.items()
+    ]
+    t = table(
+        "分时期：共同的部分、差距、杠杆",
+        ["时期", "国家数", "利率变动里共同的部分", "陡减平（百分点）", "本金的倍数", "利率不动时一年拿到"],
+        rows,
+        "都是口径一致的七国（1987–92 年没有美国，六国）。最后一列是 10% 波动下，只要相对利率不动一年能收到的利差；它不是预期收益，陡的国家利率可能涨得更多。",
+        "共同的部分从四成升到八成。最后一列从四到七个点降到三个点左右：差距小了，杠杆补不回来。",
+    )
+    e = E["euro_split_uncovered"]
+    g = {k: v for k, v in R["euro"]["yield_gap"].items() if k >= "1999-01"}
+    fig = go.Figure(line(g, ORANGE, "法国减德国"))
+    fig.update_yaxes(rangemode="tozero")
+    w = e["worst3_2011_12"]
+    c2 = chart(
+        "2011–12 年：同一种货币，法国和德国的国债也会分家",
+        fig,
+        "10 年期国债收益率，法国减德国。两国用同一个央行、同一个短期利率。",
+        f"1999–2007 年只差 {nm(e['yield_gap_median_1999_2007'])}，2011 年 11 月到 {nm(e['yield_gap_high'])}。那个月买法国、卖德国亏 {nm(-w['2011-11'])}%（8 年久期，没有放大），平常一个月上下只有 {nm(e['usual_month_sd'])}%。法国在 2012 年曲线是九国最陡，陡里有一部分是违约风险：把久期抵消掉，这种亏损不会消失。"
+        f"整个想法不靠这两年：2011–12 年的差距中位数 {nm(E['not_2011_12']['in_2011_12'])}，其余年份 {nm(E['not_2011_12']['outside'])}。意大利和西班牙手里没有数据，那里的裂口更大。",
+        legend=False,
+        y="百分点",
+    )
+    return "<h2 id='s6'>6. 不同时期</h2>" + c + t + c2
+
+
+def others():
+    fig = go.Figure()
+    fig.add_trace(
+        bar(
+            [CN[c] for c in AVG],
+            [ST["worst"]["mean"][c] for c in AVG],
+            f"股市最差的 {ST['worst']['n']} 个月",
+            BLUE,
+            "%",
+            k=1,
+        )
+    )
+    fig.add_trace(
+        bar(
+            [CN[c] for c in AVG],
+            [ST["both"]["mean"][c] for c in AVG],
+            f"股票和美国国债都跌的 {ST['both']['n']} 个月",
+            ORANGE,
+            "%",
+            k=1,
+        )
+    )
+    r2 = E["seven_comparable"]["stock_r2"]
+    p = ST["spread"]
+    c1 = chart(
+        "两种坏月份，美国国债站在相反的两头",
+        fig,
+        "每国国债当月比七国平均多赚或少赚多少（8 年久期，没有放大，到 2021 年）。只按股票和美国国债当月的涨跌分组，没有按斜率分。股市最差指八国股指平均跌超 3.8% 的月份。",
+        f"普通股灾里钱往美国国债跑，它多赚 {nm(ST['worst']['mean']['US'])}%（中位数 {nm(ST['worst']['median']['US'])}%）；股债一起跌时它少赚 {nm(-ST['both']['mean']['US'])}%。其余六国都不到 0.4%。股票只能解释美国这一块波动的 {r2['US']:.0%}，别国不到 5%，所以这不是换了名字的股票仓位。",
+        y="当月，%",
+    )
+    rows = [
+        ["股市最差的月份", nm(p["worst_to_2021"]), "拉得更开"],
+        ["股债都跌，到 2021 年", nm(p["both_to_2021"]), "略开"],
+        [f"股债都跌，2022–25 年（{p['both_2022_25_n']} 个月）", nm(p["both_2022_25"]), "拉得更开"],
+        ["其余月份，到 2021 年", nm(p["other_to_2021"]), "平常"],
+    ]
+    t0 = table(
+        "坏月份里，各国之间拉开多大",
+        ["什么月份", "各国当月收益的分散程度（%）", ""],
+        rows,
+        "分散程度是七国当月收益之间的标准差，8 年久期。越大，这个仓位赚亏的幅度越大，不说明方向。",
+        f"越是坏月份，各国走得越散，这时八倍杠杆最难受。全球利率涨得最猛的 {ST['rate_shock']['months']} 个月也一样，分散从 {nm(ST['rate_shock']['spread_other'])} 升到 {nm(ST['rate_shock']['spread_in'])}。原来担心“波动一高，各国就同涨同跌，没得赚”，数据里没有看到。美元大涨时外国国债会不会一起输给美国，也没有看到。",
+    )
+    k = R["panels"]["P8"]["rank_corr"]
+    rows = [
+        ["短期利率低的国家排前面", sg(k["短期利率低"]), "有一半像：陡的国家多半是低利率国家"],
+        ["过去一年短期利率降得多的排前面", sg(k["短期利率 12 个月降得多"]), "只有一点像"],
+        ["10 年期利率高的排前面", sg(k["十年期收益率高"]), "不是一回事"],
+        ["过去一年 10 年期利率降得多的排前面（趋势）", sg(k["十年期收益率 12 个月降得多"]), "不是一回事"],
+    ]
+    t = table(
+        "按斜率排队，和别的排法像不像",
+        ["别的排法", "两种名次的相关", "意思"],
+        rows,
+        "每个月把九国按两种办法各排一次，看名次的相关，再取平均。1 是一样，0 是没关系。到 2021 年，只比名次，没有比收益。",
+        "斜率不是换个说法的“买高利率”，也不是趋势。但它和“短期利率低”有一半重合，而货币的利差交易正好相反，做空的就是低利率的货币。两种仓位一起拿，会有一部分抵消，这一点没有验证。",
+    )
+    return "<h2 id='s7'>7. 和别的东西的关系</h2>" + c1 + t0 + t
+
+
+CONTRACTS = [
+    ["美国", "芝加哥商品交易所", "10 万美元", "1/64 点 = 15.6 美元", "对得上"],
+    ["德国", "欧洲期货交易所", "10 万欧元", "0.01 = 10 欧元", "对得上，只有 40 个月"],
+    ["法国", "欧洲期货交易所（2012 年起）", "10 万欧元", "0.01 = 10 欧元", "没有核对"],
+    ["英国", "洲际交易所（伦敦）", "10 万英镑", "0.01 = 10 英镑", "对得上"],
+    ["加拿大", "蒙特利尔交易所", "10 万加元", "0.01 = 10 加元", "对得上"],
+    ["澳大利亚", "澳大利亚证券交易所", "10 万澳元", "0.005 个百分点，约 40 澳元", "没有核对"],
+    ["日本", "大阪交易所", "1 亿日元", "0.01 = 1 万日元", "对不上：跟着 7 年期走"],
+    ["瑞士", "欧洲期货交易所", "10 万瑞士法郎", "0.01 = 10 法郎", "没有核对，成交清淡"],
+    ["瑞典", "没有活跃的 10 年期期货", "—", "—", "不能直接做"],
+]
+
+
+def cost():
+    t = table(
+        "在哪里交易，多大一张",
+        ["国家", "交易所", "一张对应", "最小跳动", "我们的算法和期货对得上吗"],
+        CONTRACTS,
+        "交易所和合约大小是公开规格，2026 年 12 月 24 日凭所知写下，没有联网核对，下单前要再查。最后一列是用收益率推出来的月收益，和 2010 年 5 月以前真实期货的比较。",
+        "九国里能直接做、又核对过的只有美国、德国、英国、加拿大。日本一张约合六十多万美元（按 1 美元 150 日元），是别国的六七倍，小账户配不平。",
+    )
+    k, lo, hi = C7, C7["cost_low"], C7["cost_high"]
+    rows = [
+        ["利差，利率不动时（中位数）", nm(k["carry_median_pct"], 1) + "%"],
+        [
+            "利差，四分之一到四分之三的月份",
+            f"{nm(k['carry_q25'], 1)}% 到 {nm(k['carry_q75'], 1)}%",
+        ],
+        ["换国家的成本", f"{nm(k['trade_low'], 1)}% 到 {nm(k['trade_high'], 1)}%"],
+        [
+            "一年四次换到下一张合约的成本",
+            f"{nm(k['roll_low'], 1)}% 到 {nm(k['roll_high'], 1)}%",
+        ],
+        ["成本合计", f"{nm(lo, 1)}% 到 {nm(hi, 1)}%"],
+    ]
+    t2 = table(
+        "七国、10% 波动、约八倍杠杆，一年收多少、付多少",
+        ["项目", "占本金"],
+        rows,
+        "2002 年 4 月到 2021 年。成本按一个最小跳动算：低的一头是美国那样（约 0.015%），高的一头是澳大利亚那样（约 0.04%）。",
+        f"成本占利差的一成到三成，大头不是换国家（{k['months_no_change']:.0%} 的月份一个国家都不用换），而是杠杆大、每季度要全部换一次合约。没算保证金占用、冲击成本，也没算外币盈亏换汇。",
+    )
+    return "<h2 id='s8'>8. 在哪里做，要花多少</h2>" + t + t2
+
+
+def data():
+    A = R["approx_single"]
+    pr = R["approx_pairs"]
+    me = R["month_end"]
+    rows = [
+        [
+            CN[c],
+            A[c]["from"][:4],
+            f"{A[c]['months']}",
+            nm(A[c]["corr"]),
+            nm(A[c]["duration_fut"], 1),
+            nm(A[c]["duration_par"], 1),
+        ]
+        for c in A
+    ]
+    t = table(
+        "用收益率推出来的收益，和真实期货比",
+        ["国家", "从哪年", "月数", "月收益的相关", "期货实际的久期", "十年期国债的久期"],
+        rows,
+        "期货取每周最后一个价格，在月里平均，再和月平均收益率推出来的同一个月比，到 2010 年 5 月为止。相关 1 是完全一致。",
+        f"美国、英国、加拿大、德国都在 {nm(min(A[c]['corr'] for c in ('US', 'GB', 'CA', 'DE')))} 以上，两国之差也有 {nm(pr['GB-DE']['corr'])} 到 {nm(pr['GB-CA']['corr'])}。日本只有 {nm(A['JP']['corr'])}，原因有两个：期货跟着约 7 年的债走，而且日本这条收益率是月末读数。",
+    )
+    fc = E["slope_is_futures_carry"]
+    return (
+        "<h2 id='s9'>9. 数据从哪来、哪里有问题</h2><ul>"
+        "<li><b>收益率：</b>经合组织的 10 年期国债收益率和 3 个月银行间利率，经圣路易斯联储的公开数据库（FRED）；美国用 10 年期国债和 3 个月国库券，1993 年起。都到 2025 年 8 月。六国从 1986 年 12 月凑齐，美国 1993 年 1 月、瑞士 1999 年 7 月、日本 2002 年 4 月加入。中间没有缺月。</li>"
+        f"<li><b>新发现的问题：瑞士和日本的 10 年期收益率不是月平均，是月末读数。</b>月平均的数据，这个月的变动和上个月有约 0.3 的相关，这两国是 {nm(me['CH']['own_lag'])} 和 {nm(me['JP']['own_lag'])}；它们和美国<b>月末</b>利率的关系（{nm(me['CH']['us_month_end'])}、{nm(me['JP']['us_month_end'])}）也比和美国月平均的（{nm(me['CH']['us_average'])}、{nm(me['JP']['us_average'])}）近，其余七国正相反。日本期货也说同一件事：和期货的月末价相关 {nm(me['JP']['future_last_week'])}，和月平均价只有 {nm(me['JP']['future_average'])}。"
+        f"后果很大：同一个国家，用月末减去用月平均，凭空就有一年 {nm(me['false_spread_vol_pct'], 1)}% 的“差异”（8 年久期），和两国之间真实的差异（一年 4% 到 5%）一样大。所以本页凡是用到收益的地方只用其余七国，斜率和名次仍用九国。</li>"
+        f"<li><b>月平均还有一个毛病：</b>数字被抹平了，波动低估约 {R['size']['smoothing']['ratio'] - 1:.0%}，相邻月会连着动。所以从知道名次到开始算收益，中间要空一个月。八个外国没有日数据，月末和月中的差别看不到；美国的斜率，第十个交易日和月末读，一般差 {nm(R['panels']['P1']['us_tenth_session_minus_month_end']['sd'])}，最多差过 {nm(R['panels']['P1']['us_tenth_session_minus_month_end']['max_abs'])}。</li>"
+        "<li><b>口径不一：</b>美国短端是国库券，别国是银行间利率，2007–08 年差得最多，美国看上去比实际陡。</li>"
+        "<li><b>国家不一样：</b>原来的想法里有意大利、西班牙和韩国，手里没有；多了澳大利亚、瑞典和瑞士。没有用别的数据去补。</li>"
+        f"<li><b>期货价格：</b>公开的 pysystemtrade 数据，只核对过 2010 年 5 月以前的每周和每月收益，之后没有用。本来还想用近月和远月的价差直接核对斜率，按月对不上：日本第二张合约的价格 {fc['JP']['weeks_second_price_unchanged_post_hoc']:.0%} 的星期没变过，是旧价；其余国家的价格在动，对不上的原因没有查清。美国和英国按年取中位数，两者的相关有 {nm(fc['US']['corr_year_medians_post_hoc'])} 和 {nm(fc['GB']['corr_year_medians_post_hoc'])}，加拿大只有 {nm(fc['CA']['corr_year_medians_post_hoc'])}。</li>"
+        "<li><b>股票和衰退：</b>八国股指（经合组织，月平均，不含分红）；衰退日期来自美国国家经济研究局。数据：穆迪 Baa、Aaa 收益率，经 FRED（圣路易斯联储）；版权归穆迪。</li>"
+        "<li><b>以前看过什么：</b>加拿大、澳大利亚、法国、瑞典国债的 12 个月趋势和后来三个月的收益，看过两次，到 2021 年，都看不出关系。德国、英国、日本看过同样算法的国债收益、股债相关、12 个月和 1 个月趋势，到 2021 年 11 月。那些都是一个国家和自己比，没有一次把国家放在一起按斜率排。</li></ul>"
+        + t
+    )
+
+
+def ideas():
+    a, b = SETS["七国：同一口径"], SETS["六国：有十年期期货"]
+    return (
+        "<h2 id='s10'>10. 能衍生的想法</h2><p>都没有检验过。</p><ol>"
+        f"<li><b>和自己的过去比，而不是国家之间比高低。</b>每国的斜率减去自己过去十年（至少五年）的平均，再排队。这样就没有“永远买美国”：固定平均只剩 {PL['fixed_share_own_history']:.0%}，一年后名次的相关仍有 {nm(PL['rank_corr_own_history_12'])}。谁付钱：同样是只买本国债的机构，在本国央行刚降过息、长债最没人要的时候。推翻它的结果：比原始排队还差，或者只在一个国家有用。</li>"
+        f"<li><b>给股债底仓配一条做空美国、买别国的腿。</b>只在美国曲线是最平的一头时才拿。谁付钱：不管贵贱都要买美债避险的人。推翻它的结果：2022 年以后股债齐跌的月份里没有帮上忙，或者普通股灾里亏的比帮的多。</li>"
+        "<li><b>欧元区内部的利差单独做。</b>法国、意大利、西班牙对德国，用同一个短期利率，差的全是财政风险。谁付钱：不许持有低评级国债的银行和保险公司。推翻它的结果：收益全来自 2012 年央行出手以后的几个月。意大利和西班牙的数据要先补。</li></ol>"
+        f"<p class='kind'>为什么不直接只留能交易的六国（澳、加、德、法、英、美）：2002–2021 年里美国 {b['most_steep'][1]:.0%} 的月份最陡、澳大利亚 {b['most_flat'][1]:.0%} 最平，排队又变回固定仓位。加上瑞典的七国也好不了多少（{a['most_steep'][1]:.0%} 和 {a['most_flat'][1]:.0%}），所以检验时一定要看去掉美国以后还剩什么。</p>"
+    )
+
+
+def unknown():
+    return (
+        "<h2 id='s11'>11. 还不知道的</h2><ul>"
+        "<li><b>陡的国家后来是不是真的赚得更多。</b>这是唯一一次正式检验要回答的，办法已经事先写死，没有做。去掉美国、去掉 2011–12 年、或者利率变动把利差全部吐回去，任何一条成立就算推翻。</li>"
+        "<li>瑞士和日本的月平均收益率是什么样。手里只有月末读数，要换一个来源。</li>"
+        "<li>法国、澳大利亚的期货和收益率对不对得上：没有核对过的期货历史。</li>"
+        "<li>2010 年以后真实期货的收益、现在的买卖价差和保证金：没有数据。</li>"
+        "<li>别国的滚动收益到底有多大：每国只有两个期限，画不出曲线。</li></ul>"
+    )
+
+
+def main():
+    secs = [
+        ("先看结论", conclusion),
+        ("这是什么东西", what),
+        ("分布", dist),
+        ("和宏观的关系", macro),
+        ("谁陡谁平，能维持多久", rank),
+        ("不同时期", eras),
+        ("和别的东西的关系", others),
+        ("在哪里做，要花多少", cost),
+        ("数据从哪来、哪里有问题", data),
+        ("能衍生的想法", ideas),
+        ("还不知道的", unknown),
+    ]
+    parts = [f() for _, f in secs]
+    toc = (
+        "<div class='toc'><b>目录</b>　"
+        + "　".join(f"<a href='#s{i}'>{i} {h}</a>" for i, (h, _) in enumerate(secs, 1))
+        + "</div>"
+    )
+    css = (
+        ".tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.how{color:#57606a}.box li{margin:7px 0}.toc a{white-space:nowrap}"
+        "@media (max-width:760px){.tw table{display:table;width:max-content;max-width:none}.tw td,.tw th{max-width:9em}}"
+    )
+    html = (
+        page_head("IDEA-098 各国国债互比 · 数据探索", plotly_script(), css)
+        + "<h1>买曲线陡的国家、卖曲线平的国家，值不值得做（IDEA-098）· 数据探索</h1>"
+        + "<p class='kind'>2026-12-24 · 九个国家的十年期国债，只看利差，不看趋势 · 1986 年 12 月到 2025 年 8 月（收益只看到 2021 年）</p>"
+        + parts[0]
+        + toc
+        + "".join(parts[1:])
+        + "</body></html>"
+    )
+    OUT.write_text(html + "\n")
+    print(OUT.name, f"{OUT.stat().st_size / 1e6:.1f} MB", _n)
+
+
+if __name__ == "__main__":
+    main()

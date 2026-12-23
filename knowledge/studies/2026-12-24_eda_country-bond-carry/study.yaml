@@ -2,12 +2,12 @@ id: 2026-12-24_eda_country-bond-carry
 date: 2026-12-24
 title: "EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration"
 question: "When the level of world rates is taken out, do countries differ enough in the slope of their curves, for long enough and in turns, to make a carry position worth its leverage and its cost, and can the return be built from the monthly yields in the lake?"
-status: active
+status: complete
 kind: eda
 card: IDEA-098
 data_cutoff: 2025-09-30
 inputs:
-  - name: 10-year government bond yields of eight countries, monthly averages (OECD through FRED)
+  - name: 10-year government bond yields of eight countries (OECD through FRED); monthly averages except Switzerland and Japan, which are month-end readings (found here)
     dataset: fred/macro/global/native
     series: [IRLTLT01AUM156N, IRLTLT01CAM156N, IRLTLT01CHM156N, IRLTLT01DEM156N, IRLTLT01FRM156N, IRLTLT01GBM156N, IRLTLT01JPM156N, IRLTLT01SEM156N]
     read_from: 1955-01-01
@@ -25,9 +25,9 @@ inputs:
     read_from: 1986-11-01
     frequency: monthly
     check: signed-off
-  - name: US 3-month bill, 7-year and 10-year Treasury yields (1970 to 1992 are reserved and not read), Baa spread, volatility index as a monthly state
+  - name: US 3-month bill, 5-year and 10-year Treasury yields (1970 to 1992 are reserved and not read), Baa spread, volatility index as a monthly state
     dataset: fred/macro/global/native
-    series: [DTB3, DGS7, DGS10, BAA10Y, VIXCLS]
+    series: [DTB3, DGS5, DGS10, BAA10Y, VIXCLS]
     read_from: 1993-01-01
     frequency: daily
     check: signed-off
@@ -55,7 +55,7 @@ inputs:
     series: [NBER]
     read_from: 1953-07-01
     check: spot-checked
-report: eda_plan.md
+report: 2026-12-24_IDEA-098_各国国债互比_数据探索.html
 ideas: [IDEA-098]
-verdict: ""
-next_step: "run the checks of the plan"
+verdict: "Narrow (exploration agent, 2026-12-24; no decision yet): gaps between curves are real (median 1.63 points, 1986-2021), set by each country's own short rate, and ranks last months and turn over, but US steep and Japan flat held in 90% of months in 2009-2018. A neutral book needs about 7.9 times capital in bonds for 10% volatility. The Swiss and Japanese yields turned out to be month-end readings, not averages, so the declared look should use the seven comparable countries. No predictive look run."
+next_step: "lead: release P7-1 once on AU CA DE FR GB SE US, or stop here"

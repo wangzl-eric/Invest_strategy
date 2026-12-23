@@ -1,0 +1,35 @@
+study: 2026-12-24_eda_country-bond-carry
+card: IDEA-098
+findings:
+  - zh: "经合组织（经 FRED）的瑞士和日本 10 年期收益率是月末读数，不是月平均：2008–2021 年和上个月变动的相关是 −0.03 和 0，其余七国 0.26 到 0.38。和月平均的国家相减，凭空就有一年约 5% 的假差异（8 年久期）。"
+    where: "§2 Implications: results"
+    product: [rates]
+    driver: [rates]
+    who_pays: "没有人付钱：这是数据口径，不是收益"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "各国曲线谁陡谁平，由本国短期利率决定：相对斜率和相对短期利率一年的变动，相关 −0.89（1987–2021 年）。名次一个月后相关 0.95，一年后 0.63；但 2009–2018 年九成的月份是美国最陡、日本最平。"
+    where: "§1 Economic logic"
+    product: [rates]
+    driver: [rates, carry]
+    who_pays: "只买本国国债的养老金、保险公司和银行"
+    when: always
+    evidence: training_only
+    use: condition
+  - zh: "把久期抵消掉的各国国债仓位要很大的杠杆：七国利率变动有八成是共同的（2002–2021 年），做到 10% 波动要约 7.9 倍国债；1987–92 年只要 2.3 倍。最陡和最平的差距同时从 3.2 缩到 0.8 个百分点。"
+    where: "§3 Standard panels"
+    product: [rates]
+    driver: [rates, carry]
+    who_pays: "只买本国国债的机构；能借到便宜杠杆的人收钱"
+    when: always
+    evidence: training_only
+    use: risk_warning
+  - zh: "美国国债在两种坏月份里站在相反的两头：股市最差的月份比七国平均多赚 0.59%，股票和美国国债都跌的 35 个月少赚 0.48%（8 年久期，同月，1993–2021 年）。做空美国、买别国，补的是股债齐跌，不是普通股灾。"
+    where: "§4 Failure conditions"
+    product: [rates, equity]
+    driver: [rates, business_cycle]
+    who_pays: "股灾里不管贵贱都要买美债的人"
+    when: during_stress
+    evidence: training_only
+    use: condition

@@ -1,0 +1,632 @@
+[
+  {
+    "check": "slopes_differ",
+    "link": "who",
+    "implication": "local money does not close the gaps between the curves",
+    "refuted_if": "the median gap between the steepest and the flattest third is below 0.75 points",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_to_2021": 1.63,
+      "mean_to_2021": 1.83,
+      "months": 421,
+      "share_above_1": 0.86,
+      "low": 0.35,
+      "low_month": "2020-02",
+      "high": 8.34,
+      "high_month": "1992-09",
+      "median_2022_25": 1.24
+    },
+    "note": "points of yield",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "own_central_bank",
+    "link": "pressure",
+    "implication": "a country moves up the ranking because its own short rate fell",
+    "refuted_if": "the short rate explains less than half of the 12-month change in relative slopes",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_short_rate": 1.11,
+      "share_ten_year": -0.11,
+      "corr_slope_own_short_rate": -0.89,
+      "by_country": {
+        "AU": 1.26,
+        "CA": 1.08,
+        "CH": 0.8,
+        "DE": 1.26,
+        "FR": 1.12,
+        "GB": 1.07,
+        "JP": 0.81,
+        "SE": 0.98,
+        "US": 1.19
+      },
+      "country_months": 3333
+    },
+    "note": "relative to the mean of the countries",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "ranks_last_and_turn",
+    "link": "trace",
+    "implication": "a ranking lasts for months and still turns over",
+    "refuted_if": "rank correlation below 0.8 after 1 month or above 0.8 after 12, or fixed averages explain over half",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rank_corr": {
+        "1m": 0.95,
+        "3m": 0.87,
+        "6m": 0.78,
+        "12m": 0.63,
+        "24m": 0.37,
+        "36m": 0.23
+      },
+      "fixed_average_share": 0.24
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "not_one_country",
+    "link": "trace",
+    "implication": "the steep end is not one or two countries",
+    "refuted_if": "two or more countries spend over 70% of their months at the same end",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_steep": {
+        "AU": 0.16,
+        "CA": 0.44,
+        "CH": 0.34,
+        "DE": 0.2,
+        "FR": 0.31,
+        "GB": 0.19,
+        "JP": 0.14,
+        "SE": 0.46,
+        "US": 0.62
+      },
+      "share_flat": {
+        "AU": 0.52,
+        "CA": 0.12,
+        "CH": 0.26,
+        "DE": 0.34,
+        "FR": 0.08,
+        "GB": 0.52,
+        "JP": 0.77,
+        "SE": 0.19,
+        "US": 0.23
+      },
+      "longest_steep_months": {
+        "AU": 30,
+        "CA": 33,
+        "CH": 40,
+        "DE": 37,
+        "FR": 33,
+        "GB": 44,
+        "JP": 31,
+        "SE": 51,
+        "US": 126
+      }
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "not_2011_12",
+    "link": "trace",
+    "implication": "the gap is not a euro-crisis event",
+    "refuted_if": "median gap outside 2011-12 below 0.75, or the 2011-12 gap more than twice the rest",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_by_period": {
+        "1986-12..1992": 3.12,
+        "1993..1998": 1.94,
+        "1999..2007": 1.63,
+        "2008..2010": 1.92,
+        "2011..2012": 1.59,
+        "2013..2021": 1.0,
+        "2022..2025-08": 1.24
+      },
+      "outside": 1.63,
+      "in_2011_12": 1.59,
+      "france_place_of_nine": [
+        1.0,
+        4.0
+      ]
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "remainder_is_big_enough",
+    "link": "returns",
+    "implication": "after duration is out enough is left for a position",
+    "refuted_if": "a neutral book needs a gross size above 10 times capital for 10% volatility",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "common_share_nine_2002_21": 0.7,
+      "common_share_six_1987_2021": 0.65,
+      "splits": 1680,
+      "vol_pct_averages": 2.08,
+      "smoothing_ratio": 1.18,
+      "vol_pct_corrected": 2.44,
+      "vol_pct_six_1987_2021": 4.72,
+      "gross_for_10pct": 8.2,
+      "gross_range": [
+        5.0,
+        12.2
+      ]
+    },
+    "note": "bond notional of 8 years' duration, both sides",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "approximation_matches_futures",
+    "link": "returns",
+    "implication": "the return built from yields is the return of the futures",
+    "refuted_if": "correlation of the country differences below 0.7, or size off by more than 30%",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "corr_single": {
+        "US": 0.96,
+        "GB": 0.97,
+        "CA": 0.98,
+        "JP": 0.68,
+        "DE": 0.96
+      },
+      "us_corr_same_week_ends": 0.98,
+      "corr_differences": {
+        "US-GB": 0.94,
+        "US-CA": 0.93,
+        "US-JP": 0.76,
+        "US-DE": 0.92,
+        "GB-CA": 0.95,
+        "GB-JP": 0.68,
+        "GB-DE": 0.87,
+        "CA-JP": 0.68,
+        "CA-DE": 0.9,
+        "JP-DE": 0.53
+      },
+      "months": {
+        "US-GB": 207,
+        "US-CA": 203,
+        "US-JP": 97,
+        "US-DE": 40,
+        "GB-CA": 203,
+        "GB-JP": 97,
+        "GB-DE": 40,
+        "CA-JP": 97,
+        "CA-DE": 40,
+        "JP-DE": 40
+      },
+      "size_ratio_single": {
+        "US": 0.84,
+        "GB": 1.01,
+        "CA": 0.91,
+        "JP": 0.7,
+        "DE": 0.97
+      },
+      "size_ratio_differences": {
+        "US-GB": 1.05,
+        "US-CA": 1.06,
+        "US-JP": 1.09,
+        "US-DE": 1.25,
+        "GB-CA": 0.99,
+        "GB-JP": 1.04,
+        "GB-DE": 1.15,
+        "CA-JP": 1.19,
+        "CA-DE": 1.13,
+        "JP-DE": 0.95
+      }
+    },
+    "note": "verdict on pairs with 60 months or more, each future per unit of its own duration",
+    "error": null,
+    "seconds": 0.03
+  },
+  {
+    "check": "slope_is_futures_carry",
+    "link": "returns",
+    "implication": "the slope says what the futures curve says",
+    "refuted_if": "correlation below 0.6 in two or more countries with five years of data",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "US": {
+        "corr": 0.29,
+        "months": 209,
+        "median_futures": 2.34,
+        "median_slope": 1.53,
+        "corr_year_medians_post_hoc": 0.96,
+        "weeks_second_price_unchanged_post_hoc": 0.01
+      },
+      "GB": {
+        "corr": 0.11,
+        "months": 209,
+        "median_futures": 1.24,
+        "median_slope": 0.4,
+        "corr_year_medians_post_hoc": 0.92,
+        "weeks_second_price_unchanged_post_hoc": 0.0
+      },
+      "CA": {
+        "corr": 0.1,
+        "months": 165,
+        "median_futures": 1.98,
+        "median_slope": 1.47,
+        "corr_year_medians_post_hoc": 0.46,
+        "weeks_second_price_unchanged_post_hoc": 0.01
+      },
+      "JP": {
+        "corr": -0.2,
+        "months": 98,
+        "median_futures": 1.22,
+        "median_slope": 1.05,
+        "corr_year_medians_post_hoc": -0.03,
+        "weeks_second_price_unchanged_post_hoc": 0.99
+      },
+      "DE": {
+        "corr": 0.72,
+        "months": 42,
+        "median_futures": 1.46,
+        "median_slope": 0.22,
+        "corr_year_medians_post_hoc": 0.89,
+        "weeks_second_price_unchanged_post_hoc": 0.0
+      }
+    },
+    "note": "below 0.6: US, GB, CA, JP",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "carry_above_cost",
+    "link": "returns",
+    "implication": "carry collected at 10% volatility is well above what trading costs",
+    "refuted_if": "cost above half of the carry",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "gross": 8.2,
+      "carry_median_pct": 5.31,
+      "carry_q25": 3.83,
+      "carry_q75": 6.71,
+      "one_way_a_year": 3.59,
+      "places_changed_a_month": 0.45,
+      "months_no_change": 0.62,
+      "cost_low": 0.6,
+      "trade_low": 0.11,
+      "roll_low": 0.49,
+      "cost_high": 1.61,
+      "trade_high": 0.29,
+      "roll_high": 1.31
+    },
+    "note": "percent of capital a year at 10% volatility, 2002-04 to 2021-12; the carry is what is collected if no yield moves",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "not_stocks_in_disguise",
+    "link": "returns",
+    "implication": "the remainder does not lose when stocks lose",
+    "refuted_if": "stocks explain more than a quarter of the remainder's variance in most countries",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "beta": {
+        "AU": -0.009,
+        "CA": -0.029,
+        "CH": 0.048,
+        "DE": -0.01,
+        "FR": 0.04,
+        "GB": -0.012,
+        "JP": 0.055,
+        "SE": 0.029,
+        "US": -0.094
+      },
+      "t": {
+        "AU": -0.3,
+        "CA": -1.4,
+        "CH": 2.1,
+        "DE": -1.2,
+        "FR": 3.6,
+        "GB": -0.7,
+        "JP": 3.1,
+        "SE": 1.6,
+        "US": -4.5
+      },
+      "r2": {
+        "AU": 0.001,
+        "CA": 0.011,
+        "CH": 0.036,
+        "DE": 0.003,
+        "FR": 0.028,
+        "GB": 0.002,
+        "JP": 0.051,
+        "SE": 0.008,
+        "US": 0.143
+      },
+      "worst_tenth_months": 43,
+      "mean_in_worst_tenth_pct": {
+        "AU": -0.13,
+        "CA": 0.26,
+        "CH": -0.16,
+        "DE": 0.06,
+        "FR": -0.28,
+        "GB": 0.23,
+        "JP": -0.39,
+        "SE": -0.31,
+        "US": 0.65
+      },
+      "both_fell_months": 35,
+      "mean_when_both_fell_pct": {
+        "AU": -0.34,
+        "CA": -0.2,
+        "CH": 0.38,
+        "DE": 0.19,
+        "FR": 0.04,
+        "GB": 0.07,
+        "JP": 0.92,
+        "SE": 0.04,
+        "US": -0.6
+      }
+    },
+    "note": "same month, no slope used",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "rate_shock_splits",
+    "link": "failure:rates_rising",
+    "implication": "a world rate shock moves the countries apart",
+    "refuted_if": "the spread across countries is not wider in the worst tenth of rate months",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "spread_in_worst_tenth": 1.34,
+      "spread_other_months": 0.94,
+      "spread_in_best_tenth": 1.19,
+      "months": 42,
+      "spread_in_state": 0.95,
+      "spread_out_of_state": 0.77,
+      "beta_on_the_others": {
+        "AU": 1.11,
+        "CA": 1.02,
+        "CH": 0.51,
+        "DE": 0.87,
+        "FR": 0.93,
+        "GB": 1.06,
+        "JP": 0.4,
+        "SE": 1.02,
+        "US": 1.18
+      }
+    },
+    "note": "percent a month at 8 years",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "dollar_rally_hits_foreign",
+    "link": "failure:dollar_rally",
+    "implication": "in dollar rallies foreign bonds fall against Treasuries together",
+    "refuted_if": "foreign minus US is not lower than in other months",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "in_state": 0.06,
+      "months": 26,
+      "other": -0.09,
+      "share_negative_in_state": 0.42,
+      "share_negative_other": 0.54
+    },
+    "note": "percent a month at 8 years, same month, local currency",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "vol_spike_synchronises",
+    "link": "failure:vol_spike",
+    "implication": "in volatility spikes the bond markets move as one",
+    "refuted_if": "mean correlation across pairs not higher in the state",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "vol_spike": {
+        "in_state": 0.48,
+        "other": 0.59,
+        "months": 13
+      },
+      "high_vol": {
+        "in_state": 0.53,
+        "other": 0.61,
+        "months": 58
+      }
+    },
+    "note": "a month counts when more than half of its sessions are in the state",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "euro_split_uncovered",
+    "link": "failure:euro default risk",
+    "implication": "taking duration out does not cover default risk inside the euro",
+    "refuted_if": "France's worst three months against Germany in 2011-12 no larger than those of other years",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "worst3_2011_12": {
+        "2011-11": -4.26,
+        "2012-04": -1.91,
+        "2011-10": -1.38
+      },
+      "worst3_other": {
+        "2020-03": -1.6,
+        "2010-06": -1.46,
+        "2017-02": -1.23
+      },
+      "usual_month_sd": 0.38,
+      "yield_gap_median_1999_2007": 0.08,
+      "yield_gap_high": 1.54,
+      "high_month": "2011-11"
+    },
+    "note": "percent a month at 8 years; Italy and Spain are not in the lake",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "all_series_are_averages",
+    "link": "returns",
+    "implication": "the nine yield series are all averages of the month, as the data notes say",
+    "refuted_if": "a series moves with the US month-end and not with its own last month",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "refuted",
+    "numbers": {
+      "AU": {
+        "own_lag": 0.38,
+        "us_average": 0.8,
+        "us_month_end": 0.56,
+        "us_next_minus_previous": 0.08
+      },
+      "CA": {
+        "own_lag": 0.26,
+        "us_average": 0.88,
+        "us_month_end": 0.61,
+        "us_next_minus_previous": -0.02,
+        "future_average": 0.98,
+        "future_last_week": 0.71
+      },
+      "CH": {
+        "own_lag": -0.03,
+        "us_average": 0.46,
+        "us_month_end": 0.67,
+        "us_next_minus_previous": 0.4
+      },
+      "DE": {
+        "own_lag": 0.32,
+        "us_average": 0.79,
+        "us_month_end": 0.62,
+        "us_next_minus_previous": 0.12,
+        "future_average": 0.96,
+        "future_last_week": 0.64
+      },
+      "FR": {
+        "own_lag": 0.31,
+        "us_average": 0.66,
+        "us_month_end": 0.51,
+        "us_next_minus_previous": 0.02
+      },
+      "GB": {
+        "own_lag": 0.34,
+        "us_average": 0.83,
+        "us_month_end": 0.69,
+        "us_next_minus_previous": 0.14,
+        "future_average": 0.97,
+        "future_last_week": 0.71
+      },
+      "JP": {
+        "own_lag": -0.0,
+        "us_average": 0.37,
+        "us_month_end": 0.53,
+        "us_next_minus_previous": 0.47,
+        "future_average": 0.68,
+        "future_last_week": 0.84
+      },
+      "SE": {
+        "own_lag": 0.31,
+        "us_average": 0.79,
+        "us_month_end": 0.6,
+        "us_next_minus_previous": 0.14
+      },
+      "US": {
+        "own_lag": 0.26,
+        "us_average": 1.0,
+        "us_month_end": 0.72,
+        "us_next_minus_previous": -0.01,
+        "future_average": 0.96,
+        "future_last_week": 0.71
+      },
+      "false_spread_vol_pct": 5.08
+    },
+    "note": "month-end readings: CH, JP",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "seven_comparable",
+    "link": "returns",
+    "implication": "enough is left on the seven comparable series, at a cost well below the carry",
+    "refuted_if": "gross size above 10 times capital, or cost above half of the carry",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "holds",
+    "numbers": {
+      "common": 0.82,
+      "vol": 2.54,
+      "gross": 7.89,
+      "gross_low": 5.64,
+      "gross_high": 10.31,
+      "splits": 210.0,
+      "months": 236.0,
+      "carry_median_pct": 4.79,
+      "carry_q25": 3.51,
+      "carry_q75": 7.14,
+      "one_way_a_year": 3.1,
+      "places_changed_a_month": 0.26,
+      "months_no_change": 0.77,
+      "cost_low": 0.56,
+      "trade_low": 0.09,
+      "roll_low": 0.47,
+      "cost_high": 1.51,
+      "trade_high": 0.24,
+      "roll_high": 1.26,
+      "stock_r2": {
+        "AU": 0.0,
+        "CA": 0.006,
+        "DE": 0.0,
+        "FR": 0.041,
+        "GB": 0.0,
+        "SE": 0.014,
+        "US": 0.127
+      }
+    },
+    "note": "AU CA DE FR GB SE US, 2002-05 to 2021-12",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "p7_carry_rank",
+    "link": "returns",
+    "implication": "steep countries earn more than flat ones, duration out",
+    "refuted_if": "section 4 of the plan (P7-1)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "P7-1 is declared and was not run in this EDA",
+    "error": null,
+    "seconds": 0.0
+  }
+]

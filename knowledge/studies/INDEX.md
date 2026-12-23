@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | active | 2025-09-30 | [eda_plan.md](2026-12-24_eda_country-bond-carry/eda_plan.md) | [IDEA-098](../reports/IDEAS.md#idea-098) |
+| [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
 | [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
 | [G281: does a second strategy help the base book, and does an optimizer beat equal volatility?](2026-12-23_combination_and_optimizers/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_组合和优化器_参考资料.html](2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html) | — |
 | [EDA: IDEA-009, does a hedge pay better the longer the crash lasts](2026-12-23_eda_crash-length/) | 2026-12-23 | complete | 2025-09-30 | [eda.md](2026-12-23_eda_crash-length/eda.md) | [IDEA-009](../reports/IDEAS.md#idea-009) |
@@ -110,18 +110,18 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration
 
-`2026-12-24_eda_country-bond-carry` · active · data to 2025-09-30
+`2026-12-24_eda_country-bond-carry` · complete · data to 2025-09-30
 
 - **Question**: When the level of world rates is taken out, do countries differ enough in the slope of their curves, for long enough and in turns, to make a carry position worth its leverage and its cost, and can the return be built from the monthly yields in the lake?
-- **Verdict**: —
-- **Next step**: run the checks of the plan
+- **Verdict**: Narrow (exploration agent, 2026-12-24; no decision yet): gaps between curves are real (median 1.63 points, 1986-2021), set by each country's own short rate, and ranks last months and turn over, but US steep and Japan flat held in 90% of months in 2009-2018. A neutral book needs about 7.9 times capital in bonds for 10% volatility. The Swiss and Japanese yields turned out to be month-end readings, not averages, so the declared look should use the seven comparable countries. No predictive look run.
+- **Next step**: lead: release P7-1 once on AU CA DE FR GB SE US, or stop here
 
 | Input | From | Check |
 |---|---|---|
-| 10-year government bond yields of eight countries, monthly averages (OECD through FRED) | lake `fred/macro/global/native` | signed-off |
+| 10-year government bond yields of eight countries (OECD through FRED); monthly averages except Switzerland and Japan, which are month-end readings (found here) | lake `fred/macro/global/native` | signed-off |
 | 3-month interbank rates of the same eight countries, monthly averages (Australia 1969-11 treated as missing) | lake `fred/macro/global/native` | signed-off |
 | share price indices of the same eight countries, monthly averages, without dividends | lake `fred/macro/global/native` | signed-off |
-| US 3-month bill, 7-year and 10-year Treasury yields (1970 to 1992 are reserved and not read), Baa spread, volatility index as a monthly state | lake `fred/macro/global/native` | signed-off |
+| US 3-month bill, 5-year and 10-year Treasury yields (1970 to 1992 are reserved and not read), Baa spread, volatility index as a monthly state | lake `fred/macro/global/native` | signed-off |
 | Fed funds rate, US CPI, dollar index, as states | lake `fred/macro/global/native` | signed-off |
 | SPY, its trading days only (the calendar of regimes.py) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | 10-year bond futures of the US, UK, Canada, Japan and Germany, last price of each week | lake `pysystemtrade/futures_chain/pst/native` | signed-off — signed off for weekly and monthly returns and for the years before 2010-06 (SL-001) |
