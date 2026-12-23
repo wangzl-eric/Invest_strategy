@@ -54,6 +54,58 @@
 .vx [data-tex]:not(.ready) { font-family: ui-monospace, monospace; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: pre-wrap; }
 </style>
 
+<section id="zh-front" lang="zh-CN" data-front="56ad475cabb0d9c2e2cb2b70385fd1802c912948e3fa88e8eec29cc5a5501de7"><style>
+#zh-front{line-height:1.75;font-size:16px;max-width:940px;margin:0 auto}
+#zh-front h1{font-size:26px;line-height:1.35;margin:0 0 10px}
+#zh-front h2{font-size:20px;margin:26px 0 8px}
+#zh-front h3{font-size:17px;margin:20px 0 6px}
+#zh-front p{margin:8px 0}
+#zh-front .answer{font-size:18px;font-weight:600;background:#eef4fd;border-left:4px solid #1553a8;padding:10px 14px;margin:12px 0}
+#zh-front table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}
+#zh-front th,#zh-front td{border:1px solid #e7e7e7;padding:5px 9px;text-align:left;vertical-align:top;font-size:15px}
+#zh-front th{background:#f6f7f9;white-space:nowrap}
+#zh-front td.yes{color:#1a7f37;font-weight:600;white-space:nowrap}
+#zh-front td.no{color:#b42318;font-weight:600;white-space:nowrap}
+#zh-front img{max-width:100%;height:auto}
+#zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
+details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
+details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
+@media(max-width:600px){
+#zh-front h1{font-size:22px}
+#zh-front table.stack,#zh-front table.stack tbody{display:block;overflow:visible}
+#zh-front table.stack thead{display:none}
+#zh-front table.stack tr{display:flex;flex-wrap:wrap;gap:2px 10px;border:1px solid #e7e7e7;border-radius:6px;padding:8px 10px;margin:0 0 8px}
+#zh-front table.stack td{border:0;padding:0;font-size:15px;flex:1 1 100%}
+#zh-front table.stack td.short{flex:0 1 auto}
+#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%}
+#zh-front table.stack td.yes,#zh-front table.stack td.no{order:-1;flex:0 0 auto;margin-left:auto}
+#zh-front table.stack td:first-child{order:-2}
+#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no)::before{content:attr(data-th) "：";color:#666}
+}
+</style>
+<h1 id="zh-股市恐慌的时候国债和黄金还能护住组合吗">股市恐慌的时候，国债和黄金还能护住组合吗？</h1>
+<p class="answer">结论：2021 年以后，长期国债护不住了：它和美股每天涨跌的相关从 -0.42 变成 +0.05，股市最差的那些月份里，它从平均涨 4.1% 变成平均跌 5.2%。</p>
+<p>这是一页较早的研究，只描述过去，没有检验过任何做法。下面的英文原页是为另一个网页平台做的，在本站上图是空的，数字显示成横线，所以要紧的数字都写在这里。</p>
+<h2 id="zh-想法">想法</h2>
+<p>VIX 是市场给未来一个月美股波动开的价，大家越怕，它越高，所以叫恐慌指数。很多组合拿国债和黄金来防股市大跌，想的是大家一怕就去买国债，国债上涨，正好补上股票的亏损。这一页想弄清楚三件事：恐慌来了多久会退，恐慌时国债和黄金到底怎么走，从 VIX 的样子能不能看出后面会怎样。</p>
+<h2 id="zh-用了什么数据">用了什么数据</h2>
+<p>VIX 每天的收盘，从 1990 年到 2025 年 3 月 25 日；美股、长期国债和黄金各用一只 ETF 代表，三样都齐的日子从 2004 年 11 月 19 日开始。ETF 和国债利率的数据核对过，VIX 这一类指数来自雅虎，没有核对过。</p>
+<h2 id="zh-数据里看到了什么">数据里看到了什么</h2>
+<h3 id="zh-1-2021-年以前国债能挡之后挡不住">1. 2021 年以前国债能挡，之后挡不住</h3>
+<p>相关是说两样东西每天的涨跌有多同步，1 是完全同步，负数是反着走。2003 到 2020 年，美股和长期国债是 -0.42，股票跌，国债往往涨。2021 年到 2025 年 3 月是 +0.05，这层保护没有了。</p>
+<p>把 VIX 涨得最猛的 5% 的日子挑出来看：以前那天国债平均涨 1.0%，后来只涨 0.2%。再看美股最差的 10% 的月份：以前国债平均涨 4.1%，后来平均跌 5.2%。不过后一段只有 7 个这样的月份，只能算一次大的变化，不能当成规律。2021 年这条分界也是看着图选的，会让前后对比显得更大。</p>
+<h3 id="zh-2-黄金在恐慌当天几乎不动">2. 黄金在恐慌当天几乎不动</h3>
+<p>VIX 猛涨的日子，黄金前后两段都平均跌 0.1%，等于没有反应。美股最差的月份里，它以前平均涨 2.3%，2021 年以后平均跌 1.9%。所以黄金也不是随时能用的保护。</p>
+<h3 id="zh-3-恐慌的尖来得快退得快但紧张的气氛会拖很久">3. 恐慌的尖来得快退得快，但紧张的气氛会拖很久</h3>
+<p>最大的几次恐慌，涨上去的那一段，多数 2 到 6 个交易日就退掉一半，2020 年 3 月那次用了 14 个。可是把时间拉长看，退得就慢得多。用一天的变化推算，退一半要 36 个交易日；用一个月推算是 67 个；用一年推算是 170 个。如果 VIX 只有一种回落的速度，这三个数应该一样。</p>
+<p>更像是两种速度叠在一起：快的一半多个月就淡掉（17 个交易日），慢的要一年上下（270 个交易日）。所以拿&quot;36 天退一半&quot;去估计持有多久，会估得太乐观。</p>
+<h3 id="zh-4-短期比长期更怕是压力的记号">4. 短期比长期更怕，是压力的记号</h3>
+<p>平时，一个月的恐慌指数低于三个月的。反过来的日子只占 11%，那就是市场真的紧张了。反得不多时，之后 21 个交易日美股平均涨 2.7%，比平静时的 0.6% 还高；反得很厉害时，平均跌 1.8%。最后这一组只有 127 天，而且日子互相重叠，其实只有几次独立的事件，不能照着做。</p>
+<h3 id="zh-5-市场开的价通常比后来真实的波动高">5. 市场开的价，通常比后来真实的波动高</h3>
+<p>83% 的日子里，VIX 高过之后一个月美股真实的波动，平均高 3.6 个点。这可以看成买保险的人付的保费。但在大跌之前的那个月，它会突然反过来，2008 年 9 到 10 月和 2020 年 2 月都是这样：保费收得太少，赔得很多。</p>
+<h2 id="zh-当时的建议">当时的建议</h2>
+<p>当时没有提出要做哪个策略，只留下几条线索，后来写成了卡片：股债相关的正负号（IDEA-001）、恐慌指数短期高过长期（IDEA-047）、波动的记忆有快慢两种（IDEA-048）、长期国债的持有收益（IDEA-049）。它们都做过检验，都没有成为可用的策略。现在的决定和理由写在各自的卡片页。</p>
+</section><!-- /zh-front -->
 <div class="vx">
   <header class="head" id="top">
     <h1>VIX and cross-asset volatility</h1>

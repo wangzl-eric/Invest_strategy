@@ -35,6 +35,7 @@ ROWS = 200
 KNOWN = {
     "eda_plan.md": "计划：先写好、先提交，再跑数据",
     "eda.md": "探索的正文：经济逻辑、每条推论的结果、结论",
+    "eda_zh.md": "探索的中文正文：结论、数据里看到了什么、每一环查得怎么样",
     "eda_results.json": "每条推论检查保存下来的结果",
     "p7_looks.json": "每一次记账的预测性查看（账本里也有一行）",
     "study.yaml": "这项研究的登记信息",
@@ -99,11 +100,17 @@ def notebook(folder: str, paths: Collection[str]) -> str:
     return next((f"{folder}/{n}" for n in order if f"{folder}/{n}" in paths), "")
 
 
+def is_template(path: str) -> bool:
+    """A page's empty mould (``template.html``, ``page_template.html``): the build script's input, never a page to read, so
+    it is not offered (G284)."""
+    return path.endswith(".html") and "template" in path.rsplit("/", 1)[-1].lower()
+
+
 def listing(folder: str, paths: Sequence[str], sizes: Mapping[str, int]) -> List[Item]:
     """The folder's committed files, the ones to read first on top (plan, write-up, notebook, results), then the rest."""
     from knowledge.shared.eda import withheld
 
-    mine = [p for p in paths if p.startswith(folder + "/")]
+    mine = [p for p in paths if p.startswith(folder + "/") and not is_template(p)]
     order = list(KNOWN)
     items = [Item(p, sizes.get(p, 0), _note(p[len(folder) + 1 :])) for p in mine]
     if computes(items):

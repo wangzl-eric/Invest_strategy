@@ -52,12 +52,34 @@ next_step: ""                 # required unless archived; write "none" if there 
 **Two pages per card (G246, DX178; before it G224, DX173).** A card has an exploration page and a backtest page, and they
 are different reports. A study of `kind: eda` that concludes (its `eda.md` states a recommendation) must leave the card's
 **exploration page** (`日期_IDEA-编号_短名_数据探索.html`): a page of its own, or the page made from `eda.md` by
-`python -m alpha_research.research_pack home pages --convert` (same content, English). It is broader than the card: the
+`python -m alpha_research.research_pack home pages --convert` (a Chinese front, then the English original in a fold). It is broader than the card: the
 product and who is on the other side, the data, the return distribution and tails, the relation to stocks and rates, the
 macro picture (NBER start, end and announcement dates), the checks tied to the card, what we learned. A recorded test
 leaves the **backtest page** (`…_回测.html` or `…_筛选.html`): exactly the card's rule. Two pages of one kind need a
 line in `alpha_research/research/card_reports.yaml`. The pre-commit hook `check-card-reports` (`home check --reports`)
 refuses a commit without them. Guide: `docs/guides/research_home_page.md`.
+
+**Chinese front (G284, 2026-12-23).** The owner reads Chinese, so a concluded exploration whose `eda.md` is in English
+leaves `eda_zh.md` beside it. The page opens with it; the English follows in a fold, unchanged. Format:
+
+```markdown
+<!-- of: <first 12 hex of the SHA-256 of eda.md> -->
+# IDEA-0NN 这张卡问的问题，写成一句话
+
+结论：先说答案，一两句，带最要紧的那个数字和它的意思。
+
+## 想法            who is on the other side, why it pays, when it fails
+## 用了什么数据      what, from when to when, what was kept unseen
+## 数据里看到了什么   one numbered finding per heading, the heading is the finding; a picture has 怎么看 and 说明什么 under it
+## 每一环查得怎么样   the implication table in plain words
+## 当时的建议       what the exploration recommended; the card's page has today's decision
+```
+
+Short sentences and ordinary words; every technical word gets its meaning where it first appears; no ticket numbers, no
+row of bold labels. Every number is copied from `eda.md` or `eda_results.json` (rounding and % or 基点 are fine): the check
+refuses one it cannot find there. A study with exchange data (`inputs` in `study.yaml`) writes words only, no measured
+number. When `eda.md` changes, read the front again and set `of:` to the hash the check prints. The pre-commit hook
+`check-card-reports` refuses a concluded English exploration dated 2026-12-24 or later without it.
 
 **Findings (G247, DX179).** A concluded exploration also leaves `findings.yaml` beside `eda.md`: 2 to 5 findings, each
 one plain Chinese sentence with a number copied from `eda.md` (`zh`), plus `where` (the section), `product`, `driver`,

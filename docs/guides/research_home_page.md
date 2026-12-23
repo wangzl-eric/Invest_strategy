@@ -165,20 +165,48 @@ both versions of that page exist, and a small 试验明细 link to the research 
 
 **A card that has only Markdown** gets its page made from it: `python -m alpha_research.research_pack home pages
 --convert` writes `eda.md` as `…_数据探索.html` and a spec's `report.md` as `…_筛选.html` (a pool spec's as `…_回测.html`)
-beside it. Same content, format only: no number or sentence is changed (the converter checks that every word and number
-of the Markdown is on the page and fails loudly if not), figures are embedded, formulas are drawn by MathJax, links to
-files go to GitHub. English stays English; a Chinese version is a later item and joins it as `<name>.zh.html`. The page
-carries the Markdown's file name and SHA-256, so a changed Markdown makes it stale; the command refreshes it, and never
-overwrites a page without that mark. `research_pack build`, `research_pack sync` and `knowledge.shared.eda` (when it
+beside it. The page opens with a **Chinese front** (next section) and keeps the English original word for word in a fold
+below it: no number or sentence is changed (the converter checks that every word and number of the Markdown is on the page
+and fails loudly if not), figures are embedded, formulas are drawn by MathJax, links to files go to GitHub. A bare `|`
+inside a table cell is escaped on the way, so the table keeps its columns; the Markdown stays as it is. The page carries
+the Markdown's file name, its SHA-256 and the SHA-256 of its front, so a change of either makes it stale; the command
+refreshes it, and never overwrites a page without that mark. `research_pack build`, `research_pack sync` and `knowledge.shared.eda` (when it
 writes a concluded `eda.md`) make or refresh the page themselves. A hand-written conclusion in `eda.md` is the one case a
 tool cannot see: the check below names it.
+
+#### The Chinese front of a page (G284, 2026-12-23)
+
+The owner reads Chinese pages. English that a tool wrote or that was committed before stays as the record, under
+`英文原文（<day> 写的，一个数字、一句话都没改）`. What stands above it comes from one of these:
+
+| page | where its front comes from |
+|---|---|
+| a screen or condition test (`report.md`) | written by `alpha_research/research_pack/home/zh_front.py` from the saved report: the answer (没过 with the reason, or 统计检验过线, never 通过), the rule, a table of the gates with what each one asks, the main result, the books, the pictures with 怎么看. Nothing is computed |
+| an exploration (`eda.md`) | `eda_zh.md` in the same folder, written by hand (format in `knowledge/studies/TEMPLATE.md`) |
+| a page a script or a person built (it has no `source-sha256`) | its `eda_zh.md`, or for an old `index.html` a `zh_front.md` beside it. It goes in as one marked section, `<section id="zh-front">`, replaced on the next run; nothing else of the page changes, the lead's box included. Where the page was built from `eda.md` its English part is folded too |
+| a tear sheet in an exploration folder (`tearsheet*.html`) | one fixed Chinese line on top; the rest stays English |
+
+- **A spec that reads exchange data gets words only**, no number and no picture of its results. The tool finds these from
+  the spec's `inputs` (a kind that is not on its open list, itself or through a signal a condition uses), so a new kind of
+  input is closed until someone adds it to `OPEN_KINDS`. For an exploration it reads `inputs` in `study.yaml`.
+- **A new gate, book, baseline or picture name** has to get its Chinese words in `zh_front.py`. The unit test
+  `tests/unit/test_home_zh_front.py` goes over every saved report and names the ones that are missing. A new
+  `signal_fn` also gets its line in `RULES`, a new condition folder in `GATES_OF`: what the rule does, in one or two
+  sentences.
+- **An old page that may not be edited** (`unchanged` in `report_names.yaml`: its growth chart is older than the shared
+  book chart, G139) keeps its bytes. Its front waits in `eda_zh.md` and the check names it as a warning until the chart is
+  redrawn.
+- Files whose name contains `template` are moulds of a build script. They are never listed as a page to read.
 
 **Checks** (a new card or test cannot land without its pages): `python -m alpha_research.research_pack home check
 --reports` fails when a card with a concluded EDA (`eda.md` states its recommendation) has no exploration page, when a
 card with a recorded test (a spec folder with `report.md`) has no backtest or screen page, when a card has two pages of
 one kind and `card_reports.yaml` does not choose, when a committed page of a card has a name outside the pattern, when a
-converted page is older than its Markdown, or when any card has no Chinese line in
-`alpha_research/research/cards_zh.yaml`. It runs as the pre-commit hook `check-card-reports` and as check 8 of the
+converted page is older than its Markdown or its Chinese front, or when any card has no Chinese line in
+`alpha_research/research/cards_zh.yaml`. Since G284 it also fails when an `eda_zh.md` was written for an older `eda.md`
+(its first line carries the hash), when a front has a number that neither `eda.md` nor `eda_results.json` has (rounding,
+percent and basis points are understood), when the front of an exploration on exchange data has a measured number, and when
+a concluded English `eda.md` in a folder dated 2026-12-24 or later has no `eda_zh.md`; older ones are printed as `WARN`. It runs as the pre-commit hook `check-card-reports` and as check 8 of the
 process audit (`python -m alpha_research.audit`). It reads the working tree, never the owner's reports folder. It does
 not yet check what an exploration page contains: that list becomes a check after the owner has seen the model page
 (G245). The two credit folders are named by G245 and are exempt from the name pattern until then.
@@ -555,6 +583,9 @@ the committed page.
 | when | do |
 |---|---|
 | a card is added | add its Chinese line to `alpha_research/research/cards_zh.yaml` with `of:` set by `home stamp IDEA-NNN` (without one the page shows the slug) |
+| a new exploration concludes in English | write `eda_zh.md` beside `eda.md`, then `home pages --convert` |
+| an `eda.md` changes | read its `eda_zh.md` again, set the `of:` line to the hash the check prints, then `home pages --convert` |
+| a screen brings a new signal, gate, book or picture | give it its Chinese words in `home/zh_front.py`, then `home pages --convert` |
 | a card's statement (its slug) changes | translate it again in `cards_zh.yaml`, then `home stamp IDEA-NNN`; until then the page shows the slug and `home check` fails |
 | a saved page's name does not end in a kind (`_回测.html`) | add a fragment of its path to `alpha_research/research/page_kinds.yaml`, else its band is grey 「没写种类」 |
 | a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (`home check --reports` refuses the commit without it) |

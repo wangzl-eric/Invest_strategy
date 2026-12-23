@@ -25,11 +25,11 @@ def add_parser(sub) -> None:
     c.add_argument(
         "--reports",
         action="store_true",
-        help="also: every card with a concluded EDA or a recorded test has its one HTML report, every card a Chinese line (G224), every concluded EDA a fresh walkthrough notebook (G232)",
+        help="also: every card with a concluded EDA or a recorded test has its one HTML report, every card a Chinese line (G224), every concluded EDA a fresh walkthrough notebook (G232), every Chinese front fits its English (G284)",
     )
     pg = s.add_parser(
         "pages",
-        help="make the HTML report of each tested card that has none, from its Markdown (same content, English stays English)",
+        help="make the HTML report of each tested card that has none, from its Markdown: a Chinese front, then the English original word for word",
     )
     pg.add_argument(
         "--convert",
@@ -111,16 +111,21 @@ def _report_problems(root: Path) -> list:
     """The one-report rule on the working tree (committed and new pages; copies in the owner's folder do not count)."""
     import yaml
 
-    from alpha_research.research_pack.home import mdhtml, reports
+    from alpha_research.research_pack.home import mdhtml, reports, zh_front
 
     paths, files = reports.working_tree(root)
     zh = yaml.safe_load(files.get("alpha_research/research/cards_zh.yaml", "")) or {}
     bad = reports.problems(files, paths, [], set(zh))
     bad += [
-        f"{c}: {m} changed since its page was made (re-run: home pages --convert)"
+        f"{c}: {m} or its Chinese front changed since its page was made (re-run: home pages --convert)"
         for c, m, why in mdhtml.plan(root, paths, files)
         if why == "stale"
     ]
+    # the Chinese front of an English exploration: written for today's eda.md, no number of its own (G284)
+    wrong, late = zh_front.exploration_problems(root)
+    bad += wrong
+    for w in late:
+        print("WARN", w)
     from knowledge.shared.eda import notebook
 
     bad += _reason_problems(root, files)
@@ -169,7 +174,7 @@ def _pages(convert: bool, only: list) -> int:
         page = (root / made).read_text(encoding="utf-8") if state == "written" else ""
         lost = (
             mdhtml.lost_words((root / md).read_text(encoding="utf-8"), page)
-            if page
+            if page and not (mdhtml.is_front(md) or md.endswith(".html"))
             else {}
         )
         if lost or missing:
