@@ -291,7 +291,23 @@ up when it is next run after the reading clone has synced.
 ### Strategy cards
 
 The cover of a card is the return curve of one recorded run, read from the files that run saved. No run is computed
-again, and a card with no recorded run gets no curve.
+again. A card with no recorded run gets no curve: its cover is the main figure of its own exploration (below).
+
+**A new card reaches the page by script (owner, DX188, 2026-12-23).** Nobody edits the page, a list of covers or a list of
+pages. What is written once, in its normal place, and what the page takes from it:
+
+| committed or recorded | on the page |
+|---|---|
+| the card in `knowledge/reports/IDEAS.md` and its Chinese line in `cards_zh.yaml` | the card, its stage, its colour; the cover says the stage in words |
+| the study folder (`study.yaml` with the card, then `eda.md`, the page, `eda.ipynb`) | the stage, the exploration button, the notebook, the cover figure |
+| a row of `signal_ledger` and the files the run saved | the curve, Sharpe and drawdown, 过线 or 没过线 |
+| `report.md` of the spec folder and its backtest page | the backtest button |
+| the decision on the card and its Chinese reason in `card_reasons_zh.yaml` | the reason, 已结束 / 没通过 / 入池备选 |
+
+The server fetches `origin/main` every 10 minutes and reads the ledger at each request, so no restart is needed.
+`home check --reports` (pre-commit) refuses a missing page, Chinese line or notebook. What the hook cannot see, a Chinese
+reason that no longer fits because the ledger moved, stands in red in the table of 来源 with the card's id, and so does a
+page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_itself` walks a made-up card through all stages.
 
 - **At the same volatility (G275, 2026-12-23; DX160, DX162).** Both lines are the daily return above cash, each times one
   number that brings it to 10% volatility a year, so the two carry the same risk and the steeper line has the higher
@@ -327,13 +343,19 @@ again, and a card with no recorded run gets no curve.
   recorded number is on another basis it says so with the raw line's own number: IDEA-095's holdout Sharpe 0.15 is above
   cash (the raw line reads 0.68) while its recorded maximum drawdown −9.63% is on the raw line. Chart fragments for the
   option-structure EDAs (IDEA-079 to 082) are not drawn: those curves are held for the data terms.
-- **No curve.** A run whose files are missing or unreadable shows 曲线文件缺失 and why (a late row with no registered `curve`). A card with no run says its stage in words, for example
-  探索分析已完成 / 未回测.
+- **No curve.** A run whose files are missing or unreadable shows 曲线文件缺失 and why (a late row with no registered `curve`). A card with no run
+  shows the main figure of its exploration (`home/figures.py`, G277): the first Plotly chart of its exploration page that can
+  be drawn, else that page's first saved picture, else the same two from its studies' notebooks, newest study first. A page
+  names another chart as its main one with `data-cover` on the chart's element. The figure keeps its own scale, says
+  探索图，不是检验结果, and is redrawn from the page's own numbers; a notebook template's bars of a saved table do not
+  count. With no figure at all the cover says the stage in words, for example 探索分析已完成 / 未回测. On 2026-12-23: 66
+  cards without a run, 38 with a figure, 28 with words (23 of them ideas nobody has explored). A page that is only in the
+  reports folder is drawn on the local page and never written into the repository.
 - **Training sandbox.** A run that is a sandbox fit and not a trial carries the label 训练沙盒，不是检验结果 on its
   cover, and the switch 显示训练沙盒的曲线 hides those curves. No such cover exists on 2026-12-21: every late row is
   a trial. Whether sandbox curves are shown at all is open question Q8 of the reporting charter draft.
-- **Order and filters.** Pool first, then cards that passed, then cards with a curve, then the rest, newest first in
-  each. In the live page, a search box and filters for status (通过, 没通过 and
+- **Order and filters.** Pool first, then cards that passed, then cards with a curve, then a run without one, then an exploration's
+  figure, then words, newest first in each. In the live page, a search box and filters for status (通过, 没通过 and
   the pills), family and order run in the page. The static copy
   has no script.
 - **Model ids.** Every curve on the page is a model in the lineage registry (G146). The covers' screens and condition
@@ -427,6 +449,7 @@ Each request reads the sources again. Nothing is built beforehand.
 | `signal_ledger` and `strategy_pool`, opened read-only | trials, looks, the pool | now |
 | `signal_ledger` and `experiment_ledger` (read-only), with the files each run saved under `data/signal_runs/` and `data/backtest_runs/` | the strategy cards' covers and the topic page's curve | when the ledger or `main` moves |
 | the same files, with SPY's and the Treasury bill's saved prices, cut at 2025-09-30 | the strategy basket | now; a basket is worked out again when a record or a file changes |
+| exploration pages (in `main`, or only in the reports folder) and the studies' notebooks | the covers of cards without a run | a file is read again when its content changes |
 | `gh pr list --state merged` (read, never written) | the merged PRs that have no merge commit of their own on `main` (they came in through another PR) | the last read; the server reads it every 10 minutes, and says so when `gh` is missing or signed out |
 | the lead's `queue.json`, `topic_notes.json`, `plan/current.json` | team, waiting on the owner, discussions, the weekly trial cap | when the lead last wrote them |
 
