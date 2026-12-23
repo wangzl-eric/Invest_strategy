@@ -7,6 +7,12 @@ Rows that group credit returns by the spread state (``wide_spreads_pay``, ``fail
 Rows marked blocked need ICI flows and iShares NAV, not in the lake. Reading rules, written with this file before its
 first run: "holds" needs the stated sign with a NW t of 2 or more where a t is given; listed in eda.md §5.
 
+Two rows corrected on 2026-12-23 (page and record audit, G280), same data, rule and period; no look was re-run:
+``failure_treasuries_sold`` read the VIX one trading day late (the publication lag) while describing the same day's
+return, so it measured the day after a jump; it now reads the VIX on its own date and applies the plan's rule as
+written. ``tight_spreads_widen`` counted its Newey-West lags in rows although the tight months have gaps of years; the
+status now uses calendar months.
+
     PYTHONPATH=. python -m knowledge.shared.eda run knowledge/studies/2026-12-21_eda_credit-cycle
 """
 
@@ -52,6 +58,29 @@ def _f(x, k=4):
 
 def _p(s):
     return pd.Period(s, "M")
+
+
+def mean_t_calendar(x: pd.Series, lags: int) -> float:
+    """t of the mean of a monthly series with gaps: Bartlett weights by months apart, not by rows apart."""
+    e = (x - x.mean()).to_numpy()
+    at = np.array([p.ordinal for p in x.index])
+    w = np.clip(1 - np.abs(at[:, None] - at[None, :]) / (lags + 1), 0, None)
+    return float(x.mean() / (np.sqrt(e @ w @ e) / len(x)))
+
+
+def vix_jump_days(days: pd.DatetimeIndex) -> pd.Series:
+    """1 on the days whose own VIX close is at least 1.5x its 21-day low (``vol_spike``'s rule on the VIX's own date).
+
+    For a description of the same day only. ``vol_spike`` itself carries the VIX from its publication date, the next
+    trading day: right for a decision, a day late for "what did the fund do on the day of the jump".
+    """
+    from alpha_research.quant_data.pit import get_publication_lag
+    from knowledge.shared.eda.data import load_fred
+
+    v = load_fred(["VIXCLS"], start="2002-01-01")["VIXCLS"].dropna()
+    v.index = v.index - pd.Timedelta(days=get_publication_lag("VIXCLS"))
+    ratio = v / v.rolling(21, min_periods=15).min()
+    return (ratio > 1.5).astype(float).where(ratio.notna()).reindex(days)
 
 
 def fwd3(h: pd.Series) -> pd.Series:
@@ -235,6 +264,7 @@ def tight_spreads_widen(ctx):
     n = {
         "tight_mean_change_pp": _f(rt["mean"], 3),
         "tight_t_nw24": _f(rt["t"], 2),
+        "tight_t_calendar24": _f(mean_t_calendar(tight, 24), 2),
         "tight_n": int(len(tight)),
         "all_mean_change_pp": _f(allm.mean(), 3),
         "all_n": int(len(allm)),
@@ -246,14 +276,15 @@ def tight_spreads_widen(ctx):
     }
     if rt["mean"] <= 0:
         status = "refuted"
-    elif rt["mean"] > allm.mean() and rt["t"] >= 2:
+    elif rt["mean"] > allm.mean() and n["tight_t_calendar24"] >= 2:
         status = "holds"
     else:
         status = "undecided"
     return Outcome(
         status,
         n,
-        "BAA10Y change from month t to t+24, t from 1998-01 to 2019-12 (ends by 2021-12); NW lag 24",
+        "BAA10Y change from month t to t+24, t from 1998-01 to 2019-12 (ends by 2021-12); NW lag 24 calendar months "
+        "(corrected 2026-12-23: the lag of 24 rows first used, t 2.37, ignores the gaps between tight months)",
     )
 
 
@@ -382,14 +413,25 @@ def failure_backstop(ctx):
     refuted_if="IEF positive on vol_spike days as reliably as on other days",
 )
 def failure_treasuries_sold(ctx):
-    from knowledge.shared.eda.data import load_cash, load_etf_panel, load_regimes
+    from knowledge.shared.eda.data import load_cash, load_etf_panel
 
     p = load_etf_panel(["IEF", "LQD", "HYG"], start="2002-08-01")
     days = p["ret"].index
     cash = load_cash(days)
     x = p["ret"].sub(cash, axis=0)
-    spike = load_regimes(["vol_spike"], start="2002-08-01").reindex(days)["vol_spike"]
+    spike = vix_jump_days(days)
     on, off = x[spike == 1], x[spike == 0]
+    first = x[(spike == 1) & (spike.shift(1) != 1)]
+    to21, late = x.index <= "2021-12-31", x.index > "2021-12-31"
+
+    def ief(sel):
+        r = x.loc[sel, "IEF"]
+        return {
+            "days": int(len(r)),
+            "share_up": _f((r > 0).mean(), 3),
+            "mean_bp": _f(r.mean() * 1e4, 1),
+        }
+
     mar = x.loc["2020-03-09":"2020-03-18"]
     n = {
         "spike_days": int(len(on)),
@@ -400,6 +442,19 @@ def failure_treasuries_sold(ctx):
         "IEF_down_when_LQD_down_on_spike": _f(
             ((on["IEF"] < 0) & (on["LQD"] < 0)).mean(), 3
         ),
+        "first_day_of_a_jump": {
+            "days": int(len(first)),
+            "share_up": _f((first["IEF"] > 0).mean(), 3),
+            "mean_bp": _f(first["IEF"].mean() * 1e4, 1),
+        },
+        "to_2021": {
+            "spike": ief((spike == 1) & to21),
+            "other": ief((spike == 0) & to21),
+        },
+        "2022_to_2025-09": {
+            "spike": ief((spike == 1) & late),
+            "other": ief((spike == 0) & late),
+        },
         "2020-03-09_to_18": {
             "IEF": _f(mar["IEF"].sum()),
             "LQD": _f(mar["LQD"].sum()),
@@ -407,11 +462,14 @@ def failure_treasuries_sold(ctx):
         },
     }
     up_on, up_off = n["IEF_share_up_on_spike"], n["IEF_share_up_other"]
-    status = "refuted" if up_on >= up_off and mar["IEF"].sum() > 0 else "holds"
+    # the plan's rule: refuted when IEF is positive on spikes as reliably as on other days; March 2020 is shown beside it
+    status = "refuted" if up_on >= up_off else "holds"
     return Outcome(
         status,
         n,
-        "daily excess returns over bills, 2002-08 to 2025-09; vol_spike = VIX at least 1.5x its 21-day low",
+        "daily excess returns over bills, 2002-08 to 2025-09; a spike day = the day's own VIX close at least 1.5x its "
+        "21-day low (corrected 2026-12-23: the first version read the VIX a day late, so it measured the day after: "
+        "48.2% up, -0.8 bp, holds)",
     )
 
 
