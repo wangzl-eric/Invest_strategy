@@ -1,0 +1,170 @@
+[
+  {
+    "check": "fund_share",
+    "link": "who",
+    "implication": "fund clients became large holders within the sample",
+    "refuted_if": "already known from a published table; it fixes the halves and decides nothing",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_1980": 0.046,
+      "share_1982": 0.05,
+      "share_2000": 0.244
+    },
+    "note": "published (French 2008, Table I), not computed here",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "overlap_with_month",
+    "link": "pressure",
+    "implication": "the groups of days see the completed month to different degrees (calendar only)",
+    "refuted_if": "more than 0.8 of the mid-month window in the completed month: the groups do not differ, no look is run",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "month_end": 0.9772347535505432,
+      "k15_16": 0.7378859236002092,
+      "mid": 0.4770277341705913
+    },
+    "note": "sessions counted from the dates; no fund flow is read, so the pressure itself is untested",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "equal_ruler",
+    "link": "trace",
+    "implication": "the past 21 sessions are equally spread out at month-end and in mid-month",
+    "refuted_if": "standard deviations more than 25% apart: the rank version is then the statistic",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "sd_month_end": 0.03586802595789762,
+      "sd_mid": 0.03636887014238619,
+      "gap": 0.013771232994803984,
+      "skew_month_end": -0.1997673635910245,
+      "skew_mid": -0.6975610605358773,
+      "largest_month_end": [
+        0.1702,
+        0.1425,
+        0.1385,
+        0.135,
+        0.1167,
+        0.1127,
+        0.1114,
+        0.1082,
+        0.1074,
+        0.1001
+      ],
+      "largest_mid": [
+        0.2396,
+        0.2084,
+        0.2074,
+        0.2024,
+        0.2017,
+        0.1452,
+        0.143,
+        0.139,
+        0.133,
+        0.1319
+      ]
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "month_end_against_mid",
+    "link": "returns",
+    "implication": "carry-over is stronger read at month-end than in mid-month (P7-1)",
+    "refuted_if": "difference zero or negative",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "the counted look has not been run",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "dip_15_16",
+    "link": "trace",
+    "implication": "with 15 and 16 sessions left the slope is above zero, about 0.6 of the month-end one (P7-1)",
+    "refuted_if": "zero or negative, as IDEA-070's dip",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "the counted look has not been run",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "completed_against_running",
+    "link": "trace",
+    "implication": "the completed month matters, the running month less (P7-2)",
+    "refuted_if": "the running month's slope at least as large",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "the counted look has not been run",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "flow_data",
+    "link": "failure:not measurable (clients stop acting by the month)",
+    "implication": "fund clients pay, so the difference is larger in 1982-2000 than in 1963-1981 (inside P7-1)",
+    "refuted_if": "clearly stronger in 1963-1981 (gap between the halves at t -1.65 or lower): the payer named is wrong",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "the counted look has not been run",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "loser_rebound",
+    "link": "failure:bear_rebound",
+    "implication": "the worst next months do not gather after winning months (inside P7-1)",
+    "refuted_if": "more of the ten worst follow a winning month than winning months occur",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "the counted look has not been run",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "restless_factor",
+    "link": "failure:high_vol",
+    "implication": "carry-over is weaker when the factor itself is wild (inside P7-1)",
+    "refuted_if": "nothing: it sizes the failure",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "the counted look has not been run",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "after_publication",
+    "link": "failure:post_2021",
+    "implication": "known and traded, the effect fades",
+    "refuted_if": "cannot be seen here: nothing after 2000 is read",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "outside the window, not read",
+    "error": null,
+    "seconds": 0.0
+  }
+]
