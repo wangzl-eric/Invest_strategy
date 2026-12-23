@@ -510,19 +510,32 @@ def _chart(r: Result) -> str:
     )
 
 
+def _too_much(a: bk.Added) -> bool:
+    """Holding it at equal weight lowers the Sharpe ratio, in the two decimals the page shows."""
+    return _apart(a.after["sharpe"], a.before["sharpe"])[0] == "低"
+
+
 def _verdict(i: Item, a: bk.Added, rest: str) -> Tuple[str, str]:
-    """(the answer, why) for one newcomer."""
+    """(the answer, why) for one newcomer. Only a strategy that passed and can be held is ever told it is worth adding."""
     own, now, after = a.own["sharpe"], a.before["sharpe"], a.after["sharpe"]
     why = f"它自己的夏普 {_two(own)}，门槛 {_two(a.line)}，"
     if not a.clears:
         return "不值得加", why + f"没到门槛：放多少进去，{rest}的夏普都会变低。"
     lucky = a.t < 2
     why += f"高出 {_two(a.gap)}（t {a.t:.1f}" + ("，到 2 左右才不像运气）。" if lucky else "，不太像运气）。")
-    why += (
-        f"放一成进去，{rest}的夏普从 {_two(now)} 到 {_two(a.little['sharpe'])}；等权放进去（占 {a.share:.0%}）"
-        + (f"到 {_two(after)}。" if after >= now else f"反而是 {_two(after)}：放多了。")
-    )
-    return ("过了门槛，但高出的部分可能只是运气" if lucky else "过了门槛，值得加一点"), why
+    why += f"放一成进去，{rest}的夏普从 {_two(now)} 到 {_two(a.little['sharpe'])}；等权放进去（占 {a.share:.0%}）"
+    if _too_much(a):
+        why += f"反而是 {_two(after)}：放多了。"
+    else:
+        same = _apart(after, now) == "一样"
+        why += f"{'还是' if same else '到'} {_two(after)}。"
+    if lucky:
+        return "过了门槛，但高出的部分可能只是运气", why
+    if i.tier == "rest":
+        return "过了门槛，可是它的检验没通过或还没定论，先不能加", why
+    if not i.held:
+        return "过了门槛，可是按 DX163 不能照着持有，只作比较", why
+    return "过了门槛，值得加一点", why
 
 
 def _newcomer(i: Item, a: bk.Added, rest: str) -> str:
@@ -562,11 +575,7 @@ def _worth(r: Result) -> str:
         why = "现有池子是空的，没有可以比的。" if not r.pool else "勾一条池子以外的策略，这里就会算它值不值得加进去。"
         return _panel("值不值得加进池子", "", f'<p class="mute">{why}</p>')
     over = [i.name for i, a in r.added if a.clears]
-    much = [
-        i.name
-        for i, a in r.added
-        if a.clears and a.after["sharpe"] < a.before["sharpe"]
-    ]
+    much = [i.name for i, a in r.added if a.clears and _too_much(a)]
     means = f"过门槛的：{_names(over)}。" if over else "没有一条过门槛。"
     if much:
         means += f"{_names(much)}等权放进去反而拉低夏普：过门槛只说明放一点点有用，不说明能和池子平分。"
@@ -675,9 +684,10 @@ def _weights(r: Result) -> str:
     ]
     big = h.times.idxmax()
     way = bk.WEIGHTINGS[r.method]
+    aim = "；相关先往 0 收一点再求比例，免得太信这一段历史，所以只是接近这个目标" if way.shrunk else ""
     return _panel(
         "每条放多少",
-        f"{esc(way.zh)}：{esc(way.how)}",
+        f"{esc(way.zh)}：{esc(way.how)}{aim}",
         page._table(
             ["表 3", "哪一本账", "占比", "占多少风险", "放大", "自己的夏普", "自己的最大回撤", "存下来的年份"],
             rows,
@@ -685,7 +695,7 @@ def _weights(r: Result) -> str:
         )
         + page._read(
             "占比是分到的份额，占多少风险是它给篮子的波动出了几成。放大：和存下来的那本账比，要拿几倍的仓位；超过 1 倍就是加杠杆，要借钱。"
-            "自己的夏普和回撤，是它单独调到 10% 波动、在同一段年份里的数。",
+            "自己的夏普和回撤，是它单独调到 10% 波动、在同一段年份里的数。占比和放大都是看着这段年份算的，当年并不知道（样本内）。",
             f"放得最大的是 {esc(big)}，{h.times[big]:.2f} 倍"
             + ("，是加了杠杆的；借钱只按国库券利率算，实际会更贵。" if h.times[big] > 1 else "，没有加杠杆。"),
         ),
@@ -698,6 +708,7 @@ def _method_notes(r: Result) -> str:
         "只用跑完时存下来的每日收益，没有重跑，也没有接长。2025-09-30 以后的数一律不用。",
         f"所有的数都用同一段共同的年份：{first[0]} 到 {first[1]}。",
         "每条自己的交易成本已经扣掉。比例固定，每天调回去；几条策略之间调仓的成本没有算。",
+        "等风险贡献和最小波动：相关用 Ledoit-Wolf 往 0 收过再求比例，和仓库里的分配器一样；表里的波动和风险占比用没收过的。",
         "相关按月算。筛选的账从开盘记到开盘，评审的账从收盘记到收盘，同一天只重叠一部分，按天算会偏低。",
         "95% 的范围和 t 都用公式算（Fisher z），没有模拟，也没有重抽。",
         "门槛的来源：Benhamou 和 Guez（2018，arXiv:1807.09864）命题 3，只做多、不加杠杆时该不该放进一个资产。",

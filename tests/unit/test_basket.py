@@ -112,8 +112,12 @@ def test_weights_add_up_and_are_never_short(four, method):
 
 def test_the_two_optimizers_do_what_they_say(four):
     f = bk.align({k: v for k, v in four.items() if k != "market"})
-    assert np.allclose(bk.basket(f, "equal_risk").risk, 1 / 3, atol=1e-6)
     corr = f.corr().to_numpy()  # each is at the same volatility before it is weighted
+    even = bk.basket(f, "equal_risk")
+    assert np.allclose(even.risk, 1 / 3, atol=0.01)
+    # the shares are those of the basket shown, not of the pulled-in correlations the weights were fitted on
+    w = even.weights.to_numpy()
+    assert np.allclose(even.risk, w * (corr @ w) / (w @ corr @ w), atol=1e-12)
 
     def variance(w) -> float:
         return float(np.asarray(w) @ corr @ np.asarray(w))

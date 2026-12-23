@@ -9,6 +9,8 @@ that way and takes the bill rate off the others). Nothing after :data:`END` is u
 * **Same size first.** Each strategy is brought to 10% volatility a year (DX160, DX162), then weighted, then the whole
   basket is brought to 10% again, so a basket, the pool and SPY are read at the same risk. :data:`WEIGHTINGS` is the one
   place a new method goes. None of them looks at average returns: on the years a strategy was picked on, those mislead most.
+  The fitted ones see correlations pulled a little towards 0 (Ledoit-Wolf, as :mod:`allocator` does), so that one stretch
+  of history is trusted less; everything read off a basket afterwards uses the plain ones.
 * **Two clocks.** A screen's day runs from open to open, a review's from close to close, so on one date the two share only
   part of a day: IDEA-070's long-only book and SPY correlate 0.30 on the same date, 0.47 with SPY's day before and 0.76
   over months. Added up day by day, two books that move together look calmer than they are, and the basket's Sharpe
@@ -119,6 +121,7 @@ class Weighting:
     how: str
     same_vol: bool  # each strategy is brought to 10% volatility before it is weighted
     fit: Callable[[pd.DataFrame], np.ndarray]  # returns at one volatility -> weights
+    shrunk: bool = False  # fitted on correlations pulled towards 0, so it meets its aim only nearly
 
 
 #: A new method is one more line here: it gets the strategies' returns (a row a day, or a month when they keep different
@@ -126,9 +129,11 @@ class Weighting:
 WEIGHTINGS: Dict[str, Weighting] = {
     "equal_vol": Weighting("等波动等权", "每条先调到一年 10% 波动，再每条 1/N", True, _equal),
     "equal_money": Weighting("等本金", "每条按原来的大小，各拿 1/N 的钱", False, _equal),
-    "equal_risk": Weighting("等风险贡献", "每条先调到 10% 波动，再让每条对总波动的贡献一样大", True, _equal_risk),
+    "equal_risk": Weighting(
+        "等风险贡献", "每条先调到 10% 波动，再让每条对总波动的贡献一样大", True, _equal_risk, True
+    ),
     "least_vol": Weighting(
-        "最小波动", "每条先调到 10% 波动，再找总波动最小的比例（只做多）", True, _least_volatility
+        "最小波动", "每条先调到 10% 波动，再找总波动最小的比例（只做多）", True, _least_volatility, True
     ),
 }
 DEFAULT = "equal_vol"
@@ -180,7 +185,7 @@ def basket(frame: pd.DataFrame, method: str = DEFAULT, clocks: Clocks = None) ->
     w = pd.Series(way.fit(unit), index=frame.columns)
     part = w if way.same_vol else w * size / TARGET  # in units of 10% volatility
     daily, vol, times = _together(own, part, clocks)
-    risk = risk_contributions(part.to_numpy(), ledoit_wolf(unit.to_numpy()))
+    risk = risk_contributions(part.to_numpy(), unit.corr().to_numpy())
     return Basket(
         daily=daily * (TARGET / vol),
         weights=w,

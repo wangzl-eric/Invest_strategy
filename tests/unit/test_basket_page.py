@@ -423,13 +423,22 @@ def added(own, line, gap_t, before=0.5, after=0.52):
 
 
 def test_the_answer_in_words():
-    new = basket.Item("k", "n", "", pd.Series(dtype=float), "close")
-    answer, why = basket._verdict(new, added(0.2, 0.3, -0.5), "池子")
+    def said(tier="pass", held=True, **numbers):
+        item = basket.Item("X", "X", "", BOTH, "open", held, tier)
+        return basket._verdict(item, added(**numbers), "池子")
+
+    answer, why = said(own=0.1, line=0.2, gap_t=-0.4)
     assert answer == "不值得加" and "没到门槛" in why
-    answer, why = basket._verdict(new, added(0.3, 0.1, 0.8, after=0.45), "池子")
-    assert answer == "过了门槛，但高出的部分可能只是运气" and "反而是 0.45" in why
-    answer, why = basket._verdict(new, added(0.9, 0.1, 2.6), "池子")
-    assert answer == "过了门槛，值得加一点" and "不太像运气" in why
+    answer, why = said(own=0.3, line=0.2, gap_t=0.4, after=0.45)
+    assert answer == "过了门槛，但高出的部分可能只是运气" and "反而是 0.45：放多了" in why
+    answer, why = said(own=0.9, line=0.2, gap_t=2.6, after=0.7)
+    assert answer == "过了门槛，值得加一点" and "不太像运气" in why and "到 0.70。" in why
+    # the words go by the two decimals the page shows: 0.499 after 0.501 is no loss anyone can see
+    why = said(own=0.3, line=0.2, gap_t=0.4, before=0.501, after=0.499)[1]
+    assert "还是 0.50。" in why and "反而" not in why
+    # however large the margin, what did not pass or cannot be held is never told to go in
+    assert said("rest", own=0.9, line=0.2, gap_t=2.6)[0].endswith("检验没通过或还没定论，先不能加")
+    assert said(held=False, own=0.9, line=0.2, gap_t=2.6)[0].endswith("不能照着持有，只作比较")
 
 
 def test_the_chart_is_the_shared_one_with_registered_names(world, tmp_path):
