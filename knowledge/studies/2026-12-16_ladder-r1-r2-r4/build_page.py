@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
+from knowledge.shared.notation import notation_table
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
@@ -67,6 +68,91 @@ def table(rows, head, label, note=""):
     return f'<p class="cap">{label}</p><div class="tw"><table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>{nt}'
 
 
+#: every symbol of the page: how to read it, what it means, a real number
+NOTATION = [
+    (
+        "w_j",
+        "w 下标 j",
+        "第 j 族（股票、久期、信用债、商品、黄金白银）拿多少",
+        "比例，五族加起来是 1",
+        "R1 里 2020 年久期 0.20",
+    ),
+    ("w^{(2)}_j", "w 上标 2", "R2 给第 j 族的权重，R3 从它出发", "比例", "2020 年久期 0.24"),
+    (
+        "\\hat\\sigma_j",
+        "西格玛帽 下标 j",
+        "第 j 族过去 252 天的波动",
+        "年化 %",
+        "波动大的少拿：信用债平均 0.19，黄金白银 0.21",
+    ),
+    ("\\hat\\Sigma", "西格玛帽（大写）", "五族一起涨跌的表（协方差），往“相关都一样”收缩", "无", "五族就是 5 × 5 的表"),
+    (
+        "\\widehat{SR}_j",
+        "SR 帽 下标 j",
+        "第 j 族到上一年底为止的夏普；上面一横是五族平均",
+        "无",
+        "R3 只听一成，和 R2 每日相关约 1.000",
+    ),
+    (
+        "m_t",
+        "m 下标 t",
+        "R4 每天的仓位系数：在高点是 1，跌 10% 是 0",
+        "0 到 1",
+        "跌 1% 时 (0.99 − 0.9) ÷ 0.099 = 0.91；平均 0.81",
+    ),
+    ("W_t", "W 下标 t", "账户现在的净值", "元", "上一行里 0.99"),
+    ("M_t", "M 下标 t", "净值的历史高点", "元", "上一行里 1"),
+    (
+        "g_j(z_t;\\theta_j)",
+        "g 下标 j",
+        "R5 按市场状态给第 j 族加减仓的系数；z 是当天的市场状态",
+        "0 到 2 倍",
+        "信用债平均 0.93",
+    ),
+    (
+        "\\theta_{j1}",
+        "西塔 下标 j1",
+        "遇到第一个状态时加减几成；j2 是第二个状态",
+        "−0.5、0 或 0.5",
+        "信用债每年都选 −0.5 / −0.5",
+    ),
+    ("d_{a(j)}", "d 下标 a(j)", "第 j 族的第一个市场状态出现没有；b(j) 是第二个", "1 或 0", "信用债看股票回撤和波动跳升"),
+    ("\\rho", "柔", "两本账每日收益的相关", "−1 到 1", "R1 对 R0：0.891"),
+    ("T", "T", "测试期有几年", "年", "12；R1 对 R0 的标准误是 0.135"),
+    (
+        "\\hat\\sigma^{\\text{IV}}_{j,t}",
+        "西格玛帽 上标 IV",
+        "用期权价格（VIX）推出来的波动；IV 是隐含波动的缩写",
+        "年化 %",
+        "提议，没有运行",
+    ),
+    (
+        "\\hat\\sigma^{63}_{j,t}",
+        "西格玛帽 上标 63",
+        "过去 63 天的波动",
+        "年化 %",
+        "信用债很平静时，仓位曾放大到 4.2 倍",
+    ),
+    ("k_{j,t}", "k 下标 j、t", "这一族放大几倍：10% 除以两种波动里大的那个", "倍", "提议，没有运行"),
+    ("\\beta_j", "贝塔 下标 j", "把 VIX 换成这一族波动的比例", "倍", "提议，没有运行"),
+    ("\\kappa", "卡帕", "VIX 比三个月 VIX 高时，再多加几分", "无", "事先定为 1"),
+    (
+        "\\text{VIX3M}_t",
+        "三个月 VIX",
+        "三个月期权推出来的波动；VIX 是一个月的",
+        "点",
+        "VIX 比它高 10% 时，信用债换成国债",
+    ),
+    (
+        "\\mathrm{clip}(z,0,2)",
+        "clip",
+        "截住：低于下限算下限，高于上限算上限",
+        "无",
+        "z = 2.6 算 2，z = −1 算 0",
+    ),
+]
+
+
 def main() -> None:
     r = json.loads((RES / "ladder.json").read_text())
     d = pd.read_csv(RES / "ladder_daily.csv.gz", index_col=0, parse_dates=True)
@@ -104,7 +190,7 @@ def main() -> None:
 
     specs = {
         "R0": BookSpec(
-            RUNG["R0"],
+            f"M-050 {RUNG['R0']}",
             "G142 的 R0：今天底仓的规则按模块重写，不加 VIX 线",
             "#000000",
             dash="dot",
@@ -112,7 +198,7 @@ def main() -> None:
             differs="参照",
         ),
         "R1": BookSpec(
-            RUNG["R1"],
+            f"M-070 {RUNG['R1']}",
             "五族各按过去 252 天波动倒数分钱，每年初定一次",
             "#2f6fd0",
             main=chosen == "R1",
@@ -120,7 +206,7 @@ def main() -> None:
             differs="配置规则",
         ),
         "R2": BookSpec(
-            RUNG["R2"],
+            f"M-071 {RUNG['R2']}",
             "五族等风险贡献（收缩到常数相关的协方差），每年初定一次",
             "#2a9d8f",
             main=chosen == "R2",
@@ -128,7 +214,7 @@ def main() -> None:
             differs="配置规则",
         ),
         "R4": BookSpec(
-            RUNG["R4"],
+            f"M-073 {RUNG['R4']}",
             "R2 加连续回撤底线（离高点 −10% 时仓位为 0），代替阶梯回撤规则",
             "#d62728",
             main=chosen == "R4",
@@ -136,7 +222,7 @@ def main() -> None:
             differs="配置规则＋回撤底线",
         ),
         "R3": BookSpec(
-            RUNG["R3"],
+            f"M-072 {RUNG['R3']}",
             "R2 的权重按各族过去（扩展窗口）的夏普倾斜一成（九成收缩回 R2）",
             "#8e6bbf",
             main=chosen == "R3",
@@ -144,7 +230,7 @@ def main() -> None:
             differs="配置规则",
         ),
         "R5": BookSpec(
-            RUNG["R5"],
+            f"M-074 {RUNG['R5']}",
             "R2 的权重乘按两个市场状态择时的系数（每族 2 个参数，每年用以前的数据选）",
             "#ff7f0e",
             main=chosen == "R5",
@@ -152,7 +238,7 @@ def main() -> None:
             differs="配置规则＋择时",
         ),
         "60/40": BookSpec(
-            RUNG["60/40"],
+            f"M-001 {RUNG['60/40']}",
             "SPY 60%、IEF 40%，月末再平衡",
             "#8c8c8c",
             dash="dash",
@@ -160,6 +246,8 @@ def main() -> None:
             differs="参照",
         ),
     }
+    for s in specs.values():
+        s.excess = True  # returns above cash already
     hold = cap.loc[chosen][FAM] * 100.0
     chart = book_chart(
         d[["R0", "R1", "R2", "R3", "R4", "R5", "60/40"]],
@@ -355,8 +443,10 @@ def main() -> None:
 <p>三级都用同样的五个模块（股票、久期、信用、商品、黄金白银），同样的趋势分、VIX 线和总仓位上限；只换五族之间怎么分钱（R4 还换了回撤规则）。走步检验：每年最后一个交易日用过去 252 天定下一年的权重，测试年 2010 到 2021，共 12 年。</p>
 {table(method_rows, ["级", "公式", "从数据估计的参数", "直觉"], "表 1　每一级的规则")}
 {table(common, ["步骤", "阶梯的每一级", "今天的两本账"], "表 2　和今天两本账的规则比，改了什么")}
+{notation_table(NOTATION, delim=("$", "$"))}
 <h2>2. 走势和持仓</h2>
 {chart}
+<p><b>同样波动下：</b>原样看，60/40 比每一级都高出很多（1 元变 3.34 元，各级 1.14 到 1.22 元），主要因为各级只有 2% 到 3% 的波动。调到同样 10% 波动后差距小了一半多，但 60/40 还是最好（3.61 元，各级 1.66 到 1.85 元）。</p>
 {table(stat_rows, ["账本", "夏普", "每年超额", "波动", "最深回撤", "卡玛"], "表 3　测试年 2010-2021 的读数")}
 <h2>3. 升级表</h2>
 {table(prom_rows, ["比较", "夏普差", "每日相关 ρ", "标准误", "差÷标准误", "回撤不更差", "卡玛不更差", "结果"], "表 4　升级规则：夏普差至少 2 个标准误，且最深回撤和卡玛不更差", prom_note)}

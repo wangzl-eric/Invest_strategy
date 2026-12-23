@@ -23,9 +23,11 @@ from typing import Callable, Dict, List, Tuple
 
 import pandas as pd
 
+from alpha_research.backtests.reporting.raw_sharpe import cash_per_session
 from alpha_research.research_pack.home import mdhtml
 from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
 from knowledge.shared.notation import notation_table
+from knowledge.shared.same_vol import bills
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILT = '<meta name="built-by" content="scripts/g234_add_curves.py (G234): eda.md as converted, plus the saved curve">'
@@ -91,11 +93,11 @@ CARDS: Dict[str, Card] = {
             ),
         },
         window="2012-01-04 到 2021-12-31，训练期内的样本外（逐年扩展窗口重训）；2022 年以后没有画",
-        basis="蓝线和灰线扣 IBKR Tiered 佣金（10 万美元本金），橙线不计成本；收益不减现金（无风险利率按 0）",
+        basis="蓝线和灰线扣 IBKR Tiered 佣金（10 万美元本金），橙线不计成本；保存的收益不减现金（点“原样”看）；“同样 10% 波动”先减掉三个月国库券的利息",
         verdict="EDA 关闭（主管 2026-12-03）；这条曲线是 G41 记录的一次 P7-3 看数（t −2.28），研究自己写明“这不是证据”。",
         source="real_curve/daily_returns.csv（G41，提交于 c61a401e）",
         how="蓝线和灰线比：同样的 ETF、同样的成本，择时有没有比一直拿着多赚。橙线和蓝线之差就是佣金。",
-        means="不计成本时择时和一直拿着差不多（夏普都是 0.67），扣真实佣金后落在后面：每天约 21 笔小单，几乎都碰到最低收费。",
+        means="减掉国库券利息、调到同样波动后，不计成本的择时和一直拿着差不多（夏普 0.61 对 0.62，1 元变 1.75 元对 1.77 元），扣真实佣金后落在后面（夏普 0.43，1.47 元）：每天约 21 笔小单，几乎都碰到最低收费。",
         extra=[
             "<b>关闭的理由要重查：</b>这张卡当时关闭，依据是在合成（模拟）世界里检验力为 0/20，也就是“检验看不见这么小的效应”。"
             "按 DX155/156，模拟数据不能用来做决定，所以这条理由正在重查（G234 审计，见 "
@@ -124,6 +126,9 @@ def section(card_id: str, card: Card, folder: Path) -> str:
     chart = book_chart(
         df,
         card.specs,
+        cash=cash_per_session(
+            bills(), df.index
+        ),  # DTB3: the chart opens at the same 10% volatility, bill interest taken off
         marks=card.marks,
         element_id="g234-bc",
         fig_label="图 G1",

@@ -287,6 +287,7 @@ def main() -> None:
         fut,
         specs2,
         element_id="c2",
+        same_vol="off",  # futures built from exchange files: no new numbers from them on the page
         fig_label="图 2",
         table_label="表 4",
         include_style=False,
@@ -433,6 +434,7 @@ $$r^{{\\text{{陡}}}}_t = \\frac{{r^2_t}}{{D_2}} - \\frac{{r^{{10}}_t}}{{D_{{10}
 
 <h2>3. 收益曲线</h2>
 {c1}
+<p><b>同样波动下：</b>原样看红线涨得最多，因为它一直有仓位，波动大。调到同样 10% 波动后，只在降息时做陡的蓝线最好（1 元变 10.70 元，红线 5.93 元，一直做陡 1.52 元）。这里没有扣交易成本。</p>
 {c2}
 
 <h2>4. 三次计数查看（P7，训练期，已记入 signal ledger）</h2>

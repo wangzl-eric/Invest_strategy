@@ -37,7 +37,7 @@ def main() -> None:
     )
     ref = {
         "SPY": BookSpec(
-            "标普500 买入持有",
+            "M-002 标普500 买入持有",
             "SPY 买入持有，不调波动",
             "#8c8c8c",
             dash="dash",
@@ -45,7 +45,7 @@ def main() -> None:
             differs="参照",
         ),
         "6040": BookSpec(
-            "60/40 股债",
+            "M-001 60/40 股债",
             "SPY 60%、IEF 40%，月末再平衡",
             "#555555",
             dash="dot",
@@ -64,7 +64,7 @@ def main() -> None:
     for i, b in enumerate(("recorded", "candidate")):
         specs = {
             b: BookSpec(
-                names[b][0],
+                f"{'M-010' if b == 'recorded' else 'M-030'} {names[b][0]}",
                 names[b][1],
                 "#000000" if b == "recorded" else "#d62728",
                 main=True,
@@ -72,7 +72,7 @@ def main() -> None:
                 differs="主账",
             ),
             "R0": BookSpec(
-                "模块精确重建（R0）",
+                f"{'M-050' if b == 'recorded' else 'M-051'} 模块精确重建（R0）",
                 "五个溢价族×账本自己的仓位，加趋势、限额、压力切换、回撤规则；不拟合任何权重",
                 "#1f77b4",
                 dash="dot",
@@ -80,7 +80,7 @@ def main() -> None:
                 differs="重建，不是账本",
             ),
             "A1": BookSpec(
-                "溢价族按平均趋势分持有（不择时）",
+                "M-055 溢价族按平均趋势分持有（不择时）",
                 "同 R0 的仓位，但每只 ETF 一直按训练期平均趋势分持有",
                 "#2ca02c",
                 dash="dash",
@@ -89,6 +89,8 @@ def main() -> None:
             ),
             **ref,
         }
+        for s in specs.values():
+            s.excess = True  # returns above cash already
         rets = pd.DataFrame(
             {
                 b: d[b],
@@ -290,6 +292,7 @@ def main() -> None:
 <p class="note">残差是什么：已记录底仓一部分是“管道”（账本自己的目标仓位过这个引擎就有 0.29% 跟踪误差：现金放在 BIL 基金而不是按现金利率、成交细节），一部分是“模块写法”（每组写成波动倒数单位×组仓位，而不是账本组内带上限的分配）。候选的管道是精确的（R² 1.000），残差全是模块写法，我读作组内分配的差别经由限额和警报放大，没有单独验证。</p>
 {figs[0]}
 {figs[1]}
+<p><b>同样波动下：</b>原样看标普涨得最多，那是因为它波动大。调到同样 10% 波动后，图 1、图 2 里都是 60/40 最好（1 元变 3.01 元，标普 2.25 元）；底仓是 2.32 元，候选是 2.54 元，都比不上 60/40。</p>
 {books_table(specs_all, "表 3　图里每条线是什么")}
 {table(attr, ["环节（依次加上）", "底仓：每年贡献", "底仓：加到这步的 R²", "候选：每年贡献", "候选：加到这步的 R²"], "表 4　归因：每加一个模块多出来的收益（按固定顺序，每步一次引擎运行）")}
 <h2>4. 经济链条和失败条件（训练期，同日描述，不是预测）</h2>
