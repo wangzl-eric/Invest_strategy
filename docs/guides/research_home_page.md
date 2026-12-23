@@ -314,6 +314,11 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   rate its run saved; a review and a late run use DTB3 from the lake, and without a lake they are drawn as saved, with
   nothing saying 10%. The line under the cover gives both multiples. The chart on a card's own page opens the same way and
   has the button 原样 for the saved returns.
+- **Every page, not only the cover (G276, 2026-12-23).** A growth or drawdown chart that compares lines opens with every line at
+  the same 10% volatility a year, says each line's multiple under it and keeps the saved lines behind the button 原样:
+  `book_chart` does it by itself, `python -m knowledge.shared.same_vol apply <page> --chart N [--cash | --excess]` does it to a saved page
+  (its builder makes the same call), and `book_chart check` refuses a page dated 2026-12-23 or later without it. Lines that are
+  no contest (parts of one return, two rules on two books) are marked with the reason: `same_vol leave <page> --chart N --why "..."`.
 
 - **Which run.** `curves.choose` picks, among the runs that name the card in `signal_ledger` (screens and condition
   tests, never looks or clock re-runs) and `experiment_ledger`: the run in the strategy pool first, then a formal

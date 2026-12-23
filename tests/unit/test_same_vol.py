@@ -170,3 +170,24 @@ def test_the_command_line(tmp_path: Path, capsys):
     assert "20.0%  猛的" in capsys.readouterr().out
     assert sv.main(["apply", str(p), "--chart", "1", "--excess"]) == 0
     assert sv.main(["check", str(p)]) == 0
+
+
+def test_a_test_report_draws_its_books_at_ten_percent_with_the_original_folded():
+    from alpha_research.research_pack import iplots, plots
+
+    rate = pd.Series([5.0], index=[pd.Timestamp("2019-12-01")])
+    cash = np.asarray(sv.cash_growth(DATES, rate))
+    held = pd.Series(0.0002 + 0.05 * WAVE + cash[1:] / cash[:-1] - 1, index=DAYS[1:])
+    same, k = iplots.funded_at_same_volatility({"gated": held}, rate)
+    assert k["gated"] == pytest.approx(2.0, abs=0.01)
+    assert (1 + same["gated"]).prod() == pytest.approx(
+        answer(0.05, 0.0002)[1], abs=2e-3
+    )
+    books = {"signal": pd.DataFrame({"net": 0.20 * WAVE}, index=DAYS[1:])}
+    assert plots.multiples(books) == {"signal": pytest.approx(0.5)}
+    text = "\n".join(
+        plots.same_volatility_block({"cumulative": "cumulative"}, {"signal": 0.5})
+    )
+    shown, folded = text.split("<details>")
+    assert "](report_assets/cumulative.png)" in shown and "signal ×0.50" in shown
+    assert "](report_assets/cumulative_raw.png)" in folded and "原样" in folded

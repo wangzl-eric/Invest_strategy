@@ -30,7 +30,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from alpha_research.research_pack import plots
+from alpha_research.research_pack import iplots, plots
 from alpha_research.research_pack.native import native_book
 from alpha_research.research_pack.stages import StageStore, code_commit
 from alpha_research.signals import condition as C
@@ -392,6 +392,14 @@ def condition_notebook(spec_rel: str, spec: C.ConditionSpec, recorded: Dict[str,
 # ---------------------------------------------------------------------------
 
 
+def _same_volatility(store: StageStore):
+    """The two books above cash at 10% volatility a year, and the multiple of each (G276)."""
+    return iplots.funded_at_same_volatility(
+        {b: store.get("05_portfolio", f"returns_{b}") for b in BOOKS},
+        store.get("01_data", "fred.value")["DTB3"],
+    )
+
+
 def condition_figures(store: StageStore) -> Dict[str, Any]:
     gate = store.get("02_features", "gate")
     w = store.get("03_scores", "weights_gated")
@@ -410,8 +418,11 @@ def condition_figures(store: StageStore) -> Dict[str, Any]:
     figs["gate"] = plots.fig_lines(
         gate.loc[start:], "Gate by instrument (1 = fully invested)"
     )
-    figs["books"] = plots.fig_books(rets)
-    figs["drawdown"] = plots.fig_drawdowns(rets)
+    same, _ = _same_volatility(store)
+    figs["books"] = plots.fig_books(same, iplots.SAME_BOOKS)
+    figs["books_raw"] = plots.fig_books(rets)
+    figs["drawdown"] = plots.fig_drawdowns(same, iplots.SAME_DRAWDOWN)
+    figs["drawdown_raw"] = plots.fig_drawdowns(rets)
     battery = store.get("04_eval", "battery")
     figs["crisis"] = plots.fig_crisis(battery["crisis_months"]["worst_5"])
     native = {b: store.get("05b_native", f"native_returns_{b}") for b in BOOKS}
@@ -576,10 +587,9 @@ def condition_report(
         ],
         "![gate](report_assets/gate.png)",
         "",
-        "![books](report_assets/books.png)",
-        "",
-        "![drawdown](report_assets/drawdown.png)",
-        "",
+        *plots.same_volatility_block(
+            {"books": "books", "drawdown": "drawdown"}, _same_volatility(store)[1]
+        ),
         "## Crisis months",
         "",
         f"{cm['n_months']} months in {cm['n_episodes']} episodes. Mean return in them: ungated "

@@ -48,6 +48,9 @@ trail), `02_BACKTEST_REPORT.md` (**auto-generated**, charts embedded), `03_PM_RE
 (challenges + verdict). The runner, manifest, and machine bundle live in their own homes
 (below) and are linked from `00`. Full convention: `docs/templates/strategy/README.md`.
 
+**Growth and drawdown charts on every page the owner reads compare books at the same 10% volatility a year**, with the books as
+run behind the switch 原样 (owner, 2026-12-23; G276): `knowledge.shared.book_chart` for a new page, `knowledge.shared.same_vol` for a saved one.
+
 ## The output bundle (`data/backtest_runs/<run_id>/`)
 
 Every run emits the same comprehensive set:

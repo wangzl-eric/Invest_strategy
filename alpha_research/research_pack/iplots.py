@@ -9,13 +9,16 @@ the browser show interactive versions of exactly what ``report.md`` shows as a s
 
 from __future__ import annotations
 
-from typing import Any, Dict, Mapping, Optional
+from typing import Any, Dict, Mapping, Optional, Tuple
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
 TRADING_DAYS = 252
+SAME_BOOKS = "Growth of $1 above cash, every book at 10% volatility a year"
+SAME_DRAWDOWN = "Drawdown above cash, every book at 10% volatility a year"
+RAW_TITLE = "Cumulative {column} excess return as run (sum of daily returns)"
 CUMULATIVE_TITLE = "Cumulative {column} excess return, every book at 10% volatility a year (sum of daily returns)"
 COLORS = (
     "#2F5D8A",
@@ -182,6 +185,18 @@ def at_same_volatility(
     return {f"{n} (x{k[n]:.2f})": drawn[n].dropna() for n in drawn}
 
 
+def funded_at_same_volatility(
+    returns: Mapping[str, pd.Series], dtb3: pd.Series
+) -> Tuple[Dict[str, pd.Series], Dict[str, float]]:
+    """Books whose returns include cash, less the bill rate, at 10% volatility a year; and the multiple of each (G276)."""
+    from alpha_research.backtests.reporting.raw_sharpe import cash_per_session
+    from knowledge.shared.book_chart import to_volatility
+
+    r = pd.DataFrame({n: s for n, s in returns.items()})
+    drawn, k = to_volatility(r.sub(cash_per_session(dtb3, r.index), axis=0))
+    return {n: drawn[n].dropna() for n in drawn}, {n: float(k[n]) for n in drawn}
+
+
 def cumulative(
     portfolios: Mapping[str, pd.DataFrame], column: str = "net"
 ) -> go.Figure:
@@ -190,6 +205,18 @@ def cumulative(
         s = r.cumsum()
         fig.add_trace(_scatter(s.index, s.values, name, i))
     return _layout(fig, CUMULATIVE_TITLE.format(column=column))
+
+
+def cumulative_raw(
+    portfolios: Mapping[str, pd.DataFrame], column: str = "net"
+) -> go.Figure:
+    """The same books as they were run, each at its own volatility: behind the report's 原样 fold."""
+    fig = go.Figure()
+    for i, (name, pf) in enumerate(portfolios.items()):
+        if column in pf:
+            s = pf[column].dropna().cumsum()
+            fig.add_trace(_scatter(s.index, s.values, name, i))
+    return _layout(fig, RAW_TITLE.format(column=column))
 
 
 def books(returns: Mapping[str, pd.Series], title: str = "Growth of $1") -> go.Figure:
@@ -203,7 +230,7 @@ def books(returns: Mapping[str, pd.Series], title: str = "Growth of $1") -> go.F
     return fig
 
 
-def drawdowns(returns: Mapping[str, pd.Series]) -> go.Figure:
+def drawdowns(returns: Mapping[str, pd.Series], title: str = "Drawdown") -> go.Figure:
     fig = go.Figure()
     for i, (name, r) in enumerate(returns.items()):
         eq = (1 + r.dropna()).cumprod()
@@ -211,7 +238,7 @@ def drawdowns(returns: Mapping[str, pd.Series]) -> go.Figure:
         fig.add_trace(
             _scatter(dd.index, dd.values, name, i, fill="tozeroy" if i == 0 else None)
         )
-    fig = _layout(fig, "Drawdown", 280)
+    fig = _layout(fig, title, 280)
     fig.update_yaxes(tickformat=".0%")
     return fig
 
@@ -260,13 +287,13 @@ def screen_figures(
     figs["folds"] = folds(battery["fold_ic"])
     figs["decay"] = decay(battery["decay"])
     figs["baselines"] = baselines(battery)
-    figs["cumulative"] = cumulative(
-        {
-            k.replace("portfolio_", ""): v
-            for k, v in eval_frames.items()
-            if k.startswith("portfolio_")
-        }
-    )
+    portfolios = {
+        k.replace("portfolio_", ""): v
+        for k, v in eval_frames.items()
+        if k.startswith("portfolio_")
+    }
+    figs["cumulative"] = cumulative(portfolios)
+    figs["cumulative_raw"] = cumulative_raw(portfolios)
     return figs
 
 
@@ -312,8 +339,13 @@ def condition_figures_from(store) -> Dict[str, go.Figure]:
                 frame.loc[start:], f"Conditioner: {e['name']}"
             )
     figs["gate"] = lines(gate.loc[start:], "Gate by instrument (1 = fully invested)")
-    figs["books"] = books(rets)
-    figs["drawdown"] = drawdowns(rets)
+    same, _ = funded_at_same_volatility(
+        rets, store.get("01_data", "fred.value")["DTB3"]
+    )
+    figs["books"] = books(same, SAME_BOOKS)
+    figs["books_raw"] = books(rets)
+    figs["drawdown"] = drawdowns(same, SAME_DRAWDOWN)
+    figs["drawdown_raw"] = drawdowns(rets)
     figs["crisis"] = crisis(store.get("04_eval", "battery")["crisis_months"]["worst_5"])
     nat = store.get("05b_native", "native")
     figs["native"] = books(
@@ -374,10 +406,12 @@ __all__ = [
     "condition_figures_from",
     "crisis",
     "cumulative",
+    "cumulative_raw",
     "decay",
     "drawdowns",
     "figures_from",
     "folds",
+    "funded_at_same_volatility",
     "ic",
     "lines",
     "preview",
