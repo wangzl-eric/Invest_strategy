@@ -127,22 +127,7 @@ ES5 = C("5%", "the 5% shortfall: the worst 5% of months (a chosen level)")
 CLAIMS = {
     # ------------------------------------------------------------------------------------------------- top box
     "top 2": [K("50", "s3.covid_window.days")],
-    "top 4": [
-        K("48", f"{KU}.ANGL.all"),
-        K("7.0", f"{KU}.ANGL.ex_covid"),
-        VOL10,
-        ES5,
-        K("6.6%", f"{LM}.HYG.all.es5", 100),
-        K("6.2%", f"{LM}.HYG.all.es5_spy", 100),
-        K("6.0%", f"{LM}.ANGL.all.es5", 100),
-        K("5.9%", f"{LM}.ANGL.all.es5_spy", 100),
-    ],
-    "top 5": [
-        K("61%", f"{FA}.all.r2", 100),
-        K("0.58", f"{FA}.stress.coef.SPY"),
-        K("0.34", f"{FA}.calm.coef.SPY"),
-    ],
-    "top 6": [
+    "top 3": [
         F(
             "8",
             "fewest months from the low to the recession start",
@@ -153,25 +138,22 @@ CLAIMS = {
             "most months from the low to the recession start",
             lambda d, h: max(r["low_months_before_peak"] for r in get(d, RLB)),
         ),
-        F(
-            "1",
-            "k of the strongest BAA10Y-IP correlation without 2007-10",
-            lambda d, h: ll_peak(d, "lead_lag_ex_2007_2010", "baa10y__ip_yoy")[0],
-        ),
-        F("6", "BAA10Y widenings", lambda d, h: sum(widen_counts(d, "baa10y"))),
-        F(
-            "2",
-            "BAA10Y widenings without a recession",
-            lambda d, h: widen_counts(d, "baa10y")[2],
-        ),
-        F("6", "Baa-Aaa widenings", lambda d, h: sum(widen_counts(d, "baa_aaa"))),
-        F(
-            "3",
-            "Baa-Aaa widenings without a recession",
-            lambda d, h: widen_counts(d, "baa_aaa")[2],
-        ),
     ],
-    "top 7": [
+    "top 4": [
+        ES5,
+        K("6.6%", f"{LM}.HYG.all.es5", 100),
+        K("6.2%", f"{LM}.HYG.all.es5_spy", 100),
+        K("6.0%", f"{LM}.ANGL.all.es5", 100),
+        K("5.9%", f"{LM}.ANGL.all.es5_spy", 100),
+        VOL10,
+    ],
+    "top 5": [
+        K("61%", f"{FA}.all.r2", 100),
+        C("1%", "a stock fall of 1%, the unit in which the beta is said in words"),
+        K("0.34%", f"{FA}.calm.coef.SPY"),
+        K("0.58%", f"{FA}.stress.coef.SPY"),
+    ],
+    "top 6": [
         F("9%", "highest CPI inflation 2021-23", lambda d, h: case(d)["cpi_yoy"].max()),
         F(
             "0.5",

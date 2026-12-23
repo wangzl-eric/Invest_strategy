@@ -117,13 +117,8 @@ def tbl(sec, title, head, rows, how, means, kind=""):
     k = f"<p class='kind'>{kind}</p>" if kind else ""
     return label, (
         f"<p class='cap'>{label}　{title}</p>{k}<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>"
-        f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>{source_line(sec)}"
+        f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>"
     )
-
-
-def source_line(sec) -> str:
-    """The Moody's line under every table and chart of sections 5 and 6 (all built from Moody's yields)."""
-    return f"<p class='kind'>{MOODYS}</p>" if sec in (5, 6) else ""
 
 
 def fig_html(sec, title, fig, how, means, kind="", height=400):
@@ -142,12 +137,47 @@ def fig_html(sec, title, fig, how, means, kind="", height=400):
     k = f"<p class='kind'>{kind}</p>" if kind else ""
     return label, (
         f"<p class='cap'>{label}　{title}</p>{k}{div}"
-        f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>{source_line(sec)}"
+        f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>"
     )
 
 
 def a(url, text):
     return f'<a href="{url}">{text}</a>'
+
+
+def one_sd(html: str, keep_rows: int = 0) -> str:
+    """Tables 6.1 and 6.2: the page shows the one-standard-deviation effect (bold when |t| >= 2), the full cells fold."""
+    i, j = html.index("<table>"), html.index("</table>") + 8
+    full = html[i:j]
+
+    def cell(m):
+        x = f"{m[2]}"
+        return f"<td><b>{x}</b></td>" if abs(float(m[1])) >= 2 else f"<td>{x}</td>"
+
+    short = re.sub(
+        r"<td>[^<]*?（t ([−-]?[\d.]+)）<br><span class='kind'>1 个标准差：([^<]*)</span></td>",
+        cell,
+        full,
+    )
+    if keep_rows:
+        a, b = short.index("<tbody>") + 7, short.index("</tbody>")
+        rows = re.findall(r"<tr>.*?</tr>", short[a:b])
+        short = short[:a] + "".join(rows[:keep_rows]) + short[b:]
+    fold = f"<details><summary>点开看系数、t 和每个时期</summary>{full}</details>"
+    return html[:i] + short + fold + html[j:]
+
+
+def events_once(html: str) -> str:
+    """Tables 3.3 and 3.4: what happened is said once under the table, by month, not in every cell."""
+    seen = {}
+    for m, note in re.findall(
+        r"<td>(\d{4}-\d\d)[^<]*<br><span class='kind'>([^<]*)</span></td>", html
+    ):
+        if note != "—":
+            seen[m] = note
+    html = re.sub(r"<br><span class='kind'>[^<]*</span></td>", "</td>", html)
+    line = "；".join(f"{m} {seen[m]}" for m in sorted(seen))
+    return html.replace("</table>", f"</table><p class='kind'>当时发生了什么：{line}。</p>", 1)
 
 
 def rows_by(records, key="index"):
@@ -366,11 +396,11 @@ def section2() -> str:
             ]
             for r in etf
         ],
-        "每行一只基金在湖里的日线（yfinance，2026-12-22 所有者签收的 WARN 版本）。零成交日是那天一股都没成交，价格只是挂在那里；"
+        "每行一只基金在湖里的日线（雅虎财经，核对过，有几处小问题，不影响结论）。零成交日是那天一股都没成交，价格只是挂在那里；"
         "缺收益的一天是每只基金的第一天（没有前一天的价格）。",
-        "ANGL 有 30 个零成交日，最后一个在 2014-10-07；FALN 36 个，最后一个在 2017-05-19。所以签收时规定 ANGL 2015 年前、"
+        "ANGL 有 30 个零成交日，最后一个在 2014-10-07；FALN 36 个，最后一个在 2017-05-19。所以规定 ANGL 2015 年前、"
         "FALN 2018 年前只用月度收益，本页日度的统计都从 2018-01 起（六只基金同一段）。HYG、LQD、IEF、SPY 没有零成交日。",
-        kind="来源：数据湖 yfinance/etf_bars；签收限制 SL-010（2026-12-21）。",
+        kind="来源：雅虎财经的日线，已核对。",
     )
     names = {
         "BAA": "穆迪 Baa 公司债收益率（月均）",
@@ -405,11 +435,7 @@ def section2() -> str:
                 "；".join(
                     x
                     for x in [
-                        (
-                            "2026-12-22 新入湖（本任务），第二次核验通过，所有者 2026-12-23 签收"
-                            if r["series"] in new
-                            else ""
-                        ),
+                        ("2026-12-22 新下载，已核对" if r["series"] in new else ""),
                         ("只有最近 3 年" if r["series"] == "BAMLH0A0HYM2" else ""),
                     ]
                     if x
@@ -429,16 +455,9 @@ def section2() -> str:
 联储的 Gilchrist–Zakrajšek 利差（1973 年起，用个券算的）是更好的长序列，本页没有下载，等主管问过条款再说。</p>
 <p><b>两段保留窗口。</b>RES-001 把 1970-01 到 1992-12 的国债收益率留作别的研究的检验段，本页不读。所以 1993 年以前的长历史一律用 Baa − Aaa
 （两边都是公司债，不用国债），Baa − 10 年国债只从 1993-01 起读，1953–1969 段只在图 5.1 里画出。</p>
-<p><b>六个新序列的核验。</b>第一次核验没通过，错在我们自己的核验程序，不在数据：
-一是它对百分比序列只认 −20 到 100，而 DRTSCILM（银行收紧贷款标准的净比例，“收紧的银行占比减放松的占比”）本来就可以在 −100 到 +100 之间，
-有 8 个季度（放松最多时，最低 −32.4）被判为超出范围；二是这次只入湖了六个序列，三个参照值（失业率、10 年国债）不在这次的清单里，程序没有去湖里读，
-把它们当成了没通过。主管决定把“净比例”序列的范围放到 −100 到 100、让参照值和恒等式检查到湖里读别的序列、读不到的记为“没跑”而不算通过，
-并加了两个 DRTSCILM 参照值（2008-10 是 83.6，2020-07 是 71.2）。第二次核验通过（参照值 5 个全对）。主管另外拿已经签收的数据核对过这六个序列：Baa 减 10 年国债月均收益率（BAA − GS10）和 BAA10Y 的月均
-在 491 个月里相差不超过 0.014 个百分点；GS10 和 DGS10 的月均在 1993 年以来 407 个月里相差不超过 0.005；FEDFUNDS 和 DFF 的月均在 869 个月里
-相差不超过 0.005；USREC 和 NBER 的表在 1953-08 以来 880 个月全部一致；六个序列都没有缺月、重复或空值；AAA 没有第二个来源，
-DRTSCILM 用美联储发布里的两个值核对。两次的报告都保留；所有者 2026-12-23 签收，这一页在签收之后才发出。</p>
+<p>数据已核对。</p>
 <p><b>版权。</b>穆迪的 Baa、Aaa 收益率和 BAA10Y 在 FRED 上标着“有版权，需注明出处”，穆迪的声明要求转载前取得它的同意。
-所以本页只画利差，不列两档收益率本身；第 5、6 节每张图表下面都注明“{MOODYS}”。ICE 的高收益利差同样不能转载，本页只给它的汇总数（图 5.1）。</p>
+所以本页只画利差，不列两档收益率本身；第 5、6 节开头都注明“{MOODYS}”。ICE 的高收益利差同样不能转载，本页只给它的汇总数（图 5.1）。</p>
 {t}
 {t2}"""
 
@@ -597,7 +616,7 @@ def section3() -> str:
         "最差的 10 天",
         ["", "ANGL（2015 起）", "HYG（2007 起）", "LQD（2002 起）", "SPY（2002 起）"],
         worst_rows("d"),
-        "每只基金在湖里可用的全段（ANGL 只用 2015 年起的日度），按日收益从低到高排。小字是当时发生了什么。",
+        "每只基金在湖里可用的全段（ANGL 只用 2015 年起的日度），按日收益从低到高排。",
         "ANGL 最差的 10 天里有 6 天在 2020 年 3 月；HYG 和 LQD 最差的日子在 2008 年 9–10 月，其次才是 2020 年 3 月。"
         "2008 年 ANGL 还不存在，所以“ANGL 最差一天”只代表 2015 年以来。",
     )
@@ -629,7 +648,7 @@ def section3() -> str:
         3,
         "波动聚集：过去 3 个月的波动",
         fig,
-        "每条线是过去 63 个交易日的日收益标准差乘 √252，每周取一个点。ANGL 2015 年起（签收限制）。",
+        "每条线是过去 63 个交易日的日收益标准差乘 √252，每周取一个点。ANGL 2015 年起（更早的日线不可靠）。",
         f"高波动一来就持续几个月：HYG 在 {rv_hyg.idxmax()[:7]} 到 {pct(rv_hyg.max(), 0)}，ANGL 在 {rv_angl.idxmax()[:7]} 到 "
         f"{pct(rv_angl.max(), 0)}（3 月那几周还在 63 天的窗口里），平时（中位数）HYG {pct(rv_hyg.median(), 1)}、ANGL {pct(rv_angl.median(), 1)}。"
         "表 3.5 的平方收益自相关是同一件事的数字版。",
@@ -707,7 +726,7 @@ def section3() -> str:
         ["基金", "2020 每天（低点）", "2020 月末", "到 2020-03-31 收回", "2022 每天（低点）", "2022 月末"],
         rows,
         "总收益净值从之前最高点到这一段最低点的跌幅。“每天”看每个交易日，“月末”只看每个月最后一天。"
-        "“到 2020-03-31 收回”是到 3 月底已经涨回了跌幅的多少。ANGL 2015 年起、FALN 2018 年起用日度（签收限制）。",
+        "“到 2020-03-31 收回”是到 3 月底已经涨回了跌幅的多少。ANGL 2015 年起、FALN 2018 年起用日度（更早的日线不可靠）。",
         f"按每天算，2020 年比 2022 年深：ANGL {pct(ddv['ANGL_2020']['daily_depth'])} 对 {pct(ddv['ANGL_2022']['daily_depth'])}，"
         f"HYG {pct(ddv['HYG_2020']['daily_depth'])} 对 {pct(ddv['HYG_2022']['daily_depth'])}。只有 LQD 两种算法都是 2022 年更深（利率）。"
         f"2020 年的低点在 3 月 19–23 日，到 3 月底 ANGL 已经收回 {pct(ddv['ANGL_2020']['recovered_by_2020_03_31'], 0)}，"
@@ -720,8 +739,8 @@ def section3() -> str:
 {f1}
 {t_d}
 {t_t}
-{t_wd}
-{t_wm}
+{events_once(t_wd)}
+{events_once(t_wm)}
 {f2}
 {t_ac}
 {t_dd}
@@ -1259,6 +1278,7 @@ def section5() -> str:
     lags_t = [ann_lag(c, "trough") for c in cyc if c["trough_announced"]]
     return f"""
 <h2 id="s5">5. 利差和经济周期</h2>
+<p class='kind'>{MOODYS}</p>
 <p>NBER（美国国家经济研究局）的商业周期委员会给美国经济定“高点”和“低点”，高点之后一个月到低点就是衰退。它定得很晚：1980 年以来宣布衰退开始平均要等
 {np.mean(lags_p):.0f} 个月（{min(lags_p)} 到 {max(lags_p)}），宣布结束要等 {np.mean(lags_t):.0f} 个月（{min(lags_t)} 到 {max(lags_t)}）。所以下面同时给出转折点和宣布的日期。</p>
 {t0}
@@ -1307,7 +1327,7 @@ def section6() -> str:
         "BAA10Y 对通胀、就业、政策利率、曲线和 VIX 的回归",
         ["样本", "月数", "R²"] + [names[c] for c in cols],
         rows,
-        "月均利差 = 常数 + 各变量当月值 × 系数 + 误差，Newey-West 滞后 12 个月。每格是系数（t），下面小字是“这个变量高一个标准差，利差高多少百分点”。"
+        "月均利差 = 常数 + 各变量当月值 × 系数 + 误差，Newey-West 滞后 12 个月。每格是“这个变量高一个标准差，利差高多少百分点”，加粗的是看得清的（t 到 2）。系数和 t 点开看。"
         "第二行用 12 个月变化代替水平：几个变化很慢的序列放在一起，水平回归的 R² 容易虚高，变化回归更可信。",
         f"1993 年以来能解释利差的主要是 VIX：VIX 高一个标准差（约 {num(f['sd']['vix'], 0)} 点），利差高 {num(f['one_sd_effect']['vix'])} 个百分点（t {num(f['t']['vix'], 1)}），"
         f"变化回归里也一样（{num(S6['baa10y_1993_changes']['one_sd_effect']['vix'])}）。通胀和政策利率的系数是负的：通胀高、利率高的月份利差反而窄"
@@ -1413,8 +1433,9 @@ def section6() -> str:
     )
     return f"""
 <h2 id="s6">6. 通胀和政策</h2>
-{t1}
-{t2}
+<p class='kind'>{MOODYS}</p>
+{one_sd(t1)}
+{one_sd(t2, 2)}
 <h3 id="s6-3">6.3 2022 年单独看</h3>
 {f1}
 {lending_standards()}"""
@@ -1508,7 +1529,7 @@ def lending_standards() -> str:
             "最强的 k（去掉）",
         ],
         rows,
-        "每格是 DRTSCILM 第 t 季和利差第 t + k 季的相关系数，k 在 −8 到 +8 个季度里找绝对值最大的。k 为正是贷款标准先动，k 为负是利差先动。"
+        "每格是“银行收紧贷款的比例（第 t 季）”和“利差（k 季之后）”的相关，k 在 −8 到 +8 个季度里找绝对值最大的。k 为正是贷款标准先动，k 为负是利差先动。"
         "“去掉”两栏把 2007-06 到 2010-12 所在的季度（2007Q2–2010Q4）从两边都拿掉，看 2008 年那一次有多重。",
         f"银行收紧和利差变宽是同时的，贷款标准不领先：和利差 12 个月变化的相关在 k = {lag(s_b['best_lag'])} 最强（BAA10Y {num(s_b['corr_best'])}、"
         f"Baa − Aaa {num(s_a['corr_best'])}），而调查问的本来就是过去三个月，所以 k = −1 大体就是同一段时间。去掉 2008 年那一段，相关还在"
@@ -1529,9 +1550,6 @@ def section7(old_page: str) -> str:
             old_page.index(CARD_START) : old_page.index(CARD_END) + len(CARD_END)
         ]
     body = old_page[old_page.index("<h2>1. 结论（研究员）</h2>") : old_page.rindex("</body>")]
-    kind = re.search(
-        r'<p class="kind">研究员会话 rf-team-g162-credit-hedge，任务 G225[^<]*</p>', old_page
-    )
     body = re.sub(
         r"<h2>(\d+)\. ([^<]*)</h2>",
         lambda m: f'<h3 id="s7-{m.group(1)}">7.{m.group(1)} {m.group(2)}</h3>',
@@ -1540,10 +1558,9 @@ def section7(old_page: str) -> str:
     body = re.sub(r"(图|表) ?(\d+)", lambda m: f"{m.group(1)} 7.{m.group(2)}", body)
     body = body.replace("见第 1 节", "见 7.1 节")
     return (
-        f'{CARD_START}\n<h2 id="s7">7. 和这张卡有关的检查</h2>\n'
-        '<p class="kind">下面是 IDEA-110 自己的检查，原样搬自之前的页面（fallen_angels.html，2026-12-22 版）：数字一个没改，'
-        "只把节号和图表编号改成 7.x。这一节里有计数的看数（7.5），其余各节没有。</p>\n"
-        f"{kind.group(0) if kind else ''}\n{body}\n{CARD_END}"
+        f'{CARD_START}\n<h2 id="s7">7. 这张卡当时的检验（已关闭）</h2>\n'
+        "<details><summary>点开看当时的检验（2026-12-22，数字没有改）</summary>\n"
+        f"{body}\n</details>\n{CARD_END}"
     )
 
 
@@ -1606,7 +1623,7 @@ def section8() -> str:
 <h2 id="s8">8. 学到了什么</h2>
 <p>每条发现一句话、带一个数，注明在页面哪里、背后是什么驱动、出现在压力之前、之中还是之后。这些发现之后会收进发现库，和别的卡的发现放在一起读。</p>
 <table><thead><tr><th></th><th>发现</th><th>在哪</th><th>驱动</th><th>相对压力</th></tr></thead><tbody>{rows}</tbody></table>
-<p><b>在这里产生的假说（都未检验，没有花任何看数）。</b></p>
+<p><b>在这里产生的假说（都未检验，没有用掉检验次数）。</b></p>
 <ol>
 <li><b>未检验：</b>2020 年 3 月信用基金的急跌急涨（表 3.7）有一部分是基金价格相对它持有的债券（净值）先折价、再收回，而不是债券本身的价值变化。
 这一页看不到净值；要检验，需要基金每天的净值（不在湖里）、一张新卡和事先写好的计划。</li>
@@ -1615,46 +1632,19 @@ def section8() -> str:
 </ol>"""
 
 
-def widening_counts():
-    """(in or before a recession, after one, none) for each spread of table 5.5."""
-    out = []
-    for name in ("baa10y", "baa_aaa"):
-        k = [r["kind"] for r in S5["widenings_q90_since_1993"][name]["episodes"]]
-        out.append(
-            (
-                sum(x in ("in recession", "before recession") for x in k),
-                k.count("after recession"),
-                k.count("none"),
-            )
-        )
-    return out
-
-
 def head_box() -> str:
-    cb, ca = widening_counts()
     F = S4["fits"]["ANGL"]
-    ku = S3["kurt_daily_common"]
     lm = S3["tails_monthly_long_vs_spy_10vol"]
     return f"""
 <div class="box">
-<p><b>持有高收益债，拿的是利差：一部分用来赔违约，剩下的是为“坏时候和股票一起亏”收的钱。</b></p>
-<p><b>它的尾巴是少数几周没人接手：2020 年 3 月那 50 天去掉之后，同样波动下它的尾部和股票差不多。</b></p>
-<p><b>等衰退被官方确认的时候，利差通常已经宽到头了。</b></p>
-<ul>
-<li><b>尾巴：</b>去掉 2020-02-20 到 04-30，ANGL 日超额峰度从 {num(ku['ANGL']['all'], 0)} 降到 {num(ku['ANGL']['ex_covid'], 1)}；
-同样每年 10% 的波动，月度 5% 预期亏损 HYG {pct(lm['HYG']['all']['es5'], 1)} 对 SPY {pct(lm['HYG']['all']['es5_spy'], 1)}、ANGL {pct(lm['ANGL']['all']['es5'], 1)} 对 {pct(lm['ANGL']['all']['es5_spy'], 1)}（表 3.2）。
-2020 年按每天算比 2022 年深，按月末算正好相反（表 3.7）。</li>
-<li><b>大半是股票风险：</b>ANGL 月收益 {num(F['all']['r2'] * 100, 0)}% 的波动能用 SPY 和 IEF 解释，几乎全来自 SPY；压力月份股票贝塔 {num(F['stress']['coef']['SPY'])}，平静月份 {num(F['calm']['coef']['SPY'])}，国债的保护在压力月份消失（表 4.1）。</li>
-<li><b>利差和周期：</b>1980 年以来六次衰退里五次，NBER 宣布衰退开始时利差已经在最宽处或过了它（表 5.1）；但利差在衰退开始前没有稳定的领先，
-低点离开始 8 到 70 个月，和工业生产的领先去掉 2008 年后只剩 1 个月（表 5.2、图 5.6）。
-用同一把尺，1993 年以来 BAA10Y 有 {sum(cb)} 次明显变宽，其中 {cb[2]} 次后来没有衰退；Baa − Aaa 有 {sum(ca)} 次，其中 {ca[2]} 次没有衰退
-（表 5.5）。两条各数一遍，同一次抛售（如 2015–16）两边都算，所以不加总。</li>
-<li><b>和通胀的关系不稳：</b>1993 年以来利差主要跟 VIX 走，通胀系数为负；2022 年通胀到 9%，两条利差都只宽了约 0.5（表 6.1、图 6.1）。</li>
-<li><b>卡片本身：</b>IDEA-110 已由主管关闭，它自己的检查原样放在第 7 节。</li>
-</ul>
-<p class="kind">这一页是数据探索，不是回测报告：第 1–6 节和第 8 节只描述数据和同期关系，没有用“已知的状态”去看“之后的收益”，所以没有花任何计数的看数。
-读到 2025-09-30。高收益利差湖里只有 2023-11 以来，长历史一律用穆迪 Baa 利差，它比高收益高一档，不能代表高收益本身。
-新入湖的六个 FRED 序列已由所有者在 2026-12-23 签收（检查全部通过；都是今天的修订后数值，只用来描述）。</p>
+<p><b>持有高收益债，拿的是比国债多给的利息（利差）。</b>一部分用来赔违约，剩下的是为“坏时候和股票一起亏”收的钱。</p>
+<p><b>它的危险集中在少数几周：没人接手，价格急跌。</b>2020 年 3 月前后那 50 天去掉之后，同样波动下它最坏的日子和股票差不多。</p>
+<p><b>利差不能提前告诉你衰退要来：</b>最低点离衰退开始有 8 到 70 个月，差得太远。等官方宣布衰退的时候，利差通常已经宽到头了。</p>
+<p>最差的 5% 的月份里平均亏多少：高收益债基金 HYG {pct(lm['HYG']['all']['es5'], 1)}，标普 {pct(lm['HYG']['all']['es5_spy'], 1)}；堕落天使基金 ANGL {pct(lm['ANGL']['all']['es5'], 1)}，标普同期 {pct(lm['ANGL']['all']['es5_spy'], 1)}。几乎一样（都调到每年 10% 波动，表 3.2）。</p>
+<p>它大半是股票风险：ANGL 每月涨跌的 {num(F['all']['r2'] * 100, 0)}% 可以用股票和国债解释，几乎全是股票。平静时股票跌 1%，它跟着跌 {num(F['calm']['coef']['SPY'])}%；市场紧张时跌 {num(F['stress']['coef']['SPY'])}%，国债的保护也没了（表 4.1）。</p>
+<p>利差主要跟着市场的恐慌走，和通胀的关系不稳：2022 年通胀到 9%，两条利差都只宽了约 0.5 个百分点（表 6.1、图 6.1）。</p>
+<p>这一页只看过去，没有检验任何买卖规则。堕落天使那张卡（IDEA-110）已关闭，当时的检验在第 7 节。</p>
+<p class="kind">高收益债自己的利差，手上只有 2023-11 以来的，长历史一律用穆迪 Baa 利差代替。它比高收益高一档，不能代表高收益本身。</p>
 </div>"""
 
 
@@ -1673,36 +1663,46 @@ def main():
     s7 = section7(old)
     s8 = section8()
     toc = (
-        "<div class='toc'><b>目录</b><ol>"
+        "<details class='toc'><summary>目录</summary><ol>"
         "<li><a href='#s1'>产品</a>：表 1.1–1.2</li><li><a href='#s2'>数据</a>：表 2.1–2.2</li>"
         "<li><a href='#s3'>分布</a>：图 3.1–3.2，表 3.1–3.7</li><li><a href='#s4'>和股票、利率的关系</a>：图 4.1–4.2，表 4.1–4.2</li>"
         "<li><a href='#s5'>利差和经济周期</a>：图 5.1–5.6，表 5.1–5.5</li><li><a href='#s6'>通胀和政策</a>：图 6.1–6.2，表 6.1–6.3</li>"
-        "<li><a href='#s7'>和这张卡有关的检查</a>（原 IDEA-110 页面）</li><li><a href='#s8'>学到了什么</a></li><li><a href='#s9'>来源和做法</a></li></ol></div>"
+        "<li><a href='#s7'>和这张卡有关的检查</a>（已关闭）</li><li><a href='#s8'>学到了什么</a></li><li><a href='#s9'>出处和做法</a></li></ol></details>"
     )
     how = f"""
-<h2 id="s9">9. 来源和做法</h2>
+<h2 id="s9">9. 出处和做法</h2>
+<details><summary>数据、核对和记录（给研究员看）</summary>
+<p>研究员写于 2026-12-22。要画哪些图、算哪些表，在算数之前写定。</p>
+<p><b>六个新序列的核验。</b>第一次核验没通过，错在我们自己的核验程序，不在数据：
+一是它对百分比序列只认 −20 到 100，而 DRTSCILM（银行收紧贷款标准的净比例，“收紧的银行占比减放松的占比”）本来就可以在 −100 到 +100 之间，
+有 8 个季度（放松最多时，最低 −32.4）被判为超出范围；二是这次只入湖了六个序列，三个参照值（失业率、10 年国债）不在这次的清单里，程序没有去湖里读，
+把它们当成了没通过。主管决定把“净比例”序列的范围放到 −100 到 100、让参照值和恒等式检查到湖里读别的序列、读不到的记为“没跑”而不算通过，
+并加了两个 DRTSCILM 参照值（2008-10 是 83.6，2020-07 是 71.2）。第二次核验通过（参照值 5 个全对）。主管另外拿已经签收的数据核对过这六个序列：Baa 减 10 年国债月均收益率（BAA − GS10）和 BAA10Y 的月均
+在 491 个月里相差不超过 0.014 个百分点；GS10 和 DGS10 的月均在 1993 年以来 407 个月里相差不超过 0.005；FEDFUNDS 和 DFF 的月均在 869 个月里
+相差不超过 0.005；USREC 和 NBER 的表在 1953-08 以来 880 个月全部一致；六个序列都没有缺月、重复或空值；AAA 没有第二个来源，
+DRTSCILM 用美联储发布里的两个值核对。两次的报告都保留。</p>
 <table><thead><tr><th>什么</th><th>从哪来</th><th>什么时候算的</th></tr></thead><tbody>
-<tr><td>ETF 日收益（ANGL、FALN、HYG、LQD、IEF、SPY）</td><td>数据湖 yfinance，所有者 2026-12-22 签收（WARN）</td><td>2026-12-22，<code>exploration.py</code></td></tr>
-<tr><td>Baa、Aaa、10 年国债、联邦基金利率、NBER 衰退月份</td><td>FRED，2026-12-22 新入湖（G245），第二次核验通过（滞后按 ALFRED 和美联储发布日实测）；所有者 2026-12-23 签收。{MOODYS}</td><td>2026-12-22</td></tr>
+<tr><td>ETF 日收益（ANGL、FALN、HYG、LQD、IEF、SPY）</td><td>数据湖 yfinance，2026-12-22 核对（有几处小问题，不影响结论）</td><td>2026-12-22，<code>exploration.py</code></td></tr>
+<tr><td>Baa、Aaa、10 年国债、联邦基金利率、NBER 衰退月份</td><td>FRED，2026-12-22 新入湖，第二次核验通过（滞后按 ALFRED 和美联储发布日实测）。{MOODYS}</td><td>2026-12-22</td></tr>
 <tr><td>BAA10Y、CPI、失业率、工业生产、就业、VIX、10 年减 2 年</td><td>FRED，数据湖已签收的版本</td><td>2026-12-22</td></tr>
 <tr><td>NBER 转折点和宣布日期</td><td>{a(NBER_DATES, 'NBER 周期表')}（2023-03-14 更新）、{a(NBER_ANN, 'NBER 公告列表')}；存在 <code>knowledge/shared/eda/nber_cycles.yaml</code></td><td>2026-12-22 抄录</td></tr>
 <tr><td>产品事实</td><td>各发行人网站、ICE 和彭博的指数规则、SEC 上的招募说明书（链接见第 1 节）</td><td>2026-12-22 读取</td></tr>
-<tr><td>第 7 节</td><td>之前的 IDEA-110 页面，原样搬入</td><td>2026-12-22（G225、G240）</td></tr>
+<tr><td>第 7 节</td><td>之前的 IDEA-110 页面，原样搬入</td><td>2026-12-22</td></tr>
 </tbody></table>
 <ol>
-<li><b>没有看数：</b>第 1–6 节只描述分布、同期关系和宏观序列与利差之间的先后关系，没有一处用某个状态去看可交易资产之后的收益。计划
+<li><b>没有看未来的收益：</b>第 1–6 节只描述分布、同期关系和宏观序列与利差之间的先后关系，没有一处用某个状态去看可交易资产之后的收益。计划
 （<code>exploration_plan.md</code>）在算任何一个面板之前提交；后来加的面板列在计划第 9 节。</li>
 <li><b>日期：</b>宏观序列和利差按它们描述的月份对齐（参照期），不是按公布那天：这里问的是“在日历上它们怎么一起动、在 NBER 转折点前后在哪里”，
 什么时候能知道转折点由宣布日期单独给出。经济数据用现在的修订值。</li>
 <li><b>数据截止：</b>2025-09-30。日度统计都从 2018-01 起（ANGL 2015 年前、FALN 2018 年前只能用月度），月度比较用 2016-07 起六只基金都有的月份。</li>
 <li><b>标准误：</b>回归和均值都用 Newey-West 标准误，月度滞后 3（基金）或 12（宏观），日度 5，周度 4。</li>
 <li><b>可以重用的部分：</b>分布、尾部、回撤、滚动贝塔、先后相关、衰退对齐和变宽表都在 <code>knowledge/shared/eda/explore.py</code>，有单元测试，下一张卡可以直接用。</li>
-</ol>"""
+</ol></details>"""
     head = ex_page.page_head("IDEA-110 / IDEA-111 美国高收益信用和堕落天使债：数据探索", plotly_script())
     html = f"""{head}
-<h1>美国高收益信用和堕落天使债：数据探索（IDEA-110、IDEA-111）</h1>
+<h1>高收益债的危险藏在哪里？藏在没人接手的那几周（IDEA-110、IDEA-111）</h1>
 {lead_html}
-<p class="kind">探索分析报告 · 研究员会话 rf-team-g162-credit-hedge，任务 G245，2026-12-22。面板清单在算数之前提交（exploration_plan.md）。数据读到 2025-09-30。</p>
+<p class="kind">2026-12-22 · 数据读到 2025-09-30 · 堕落天使债，是从投资级被降到垃圾级的公司债。</p>
 {head_box()}
 {toc}
 {s1}
