@@ -2254,3 +2254,26 @@
   status: benchmark
   first_seen: 2026-12-23
   run: momentum_after_gain_xs_idea070@5841d4e5e602#equal_weight
+
+# ---- The strategy basket on the research home page (G278): what is in it changes, so no run and no study -----------
+- id: M-228
+  name: 策略篮子：勾选的几条策略放在一起
+  kind: book
+  parent: null
+  change: 研究主页「策略篮子」里当时勾选的几条，用跑完时存下来的每日收益，按选的方法分配；内容随勾选变，样本内，不是固定的模型
+  card: null
+  studies: []
+  prs: []
+  status: tested
+  first_seen: 2026-12-23
+
+- id: M-229
+  name: 现有池子：策略池里的几条放在一起
+  kind: benchmark
+  parent: null
+  change: 策略池里还没退役的策略（候选也算），和篮子用同一种分配方法放在一起；策略篮子的比较对象，内容随策略池变
+  card: null
+  studies: []
+  prs: []
+  status: benchmark
+  first_seen: 2026-12-23
