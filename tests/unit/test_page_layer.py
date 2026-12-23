@@ -2,6 +2,7 @@
 
 import json
 import re
+import shutil
 import subprocess
 import time
 
@@ -291,6 +292,65 @@ def test_no_page_the_server_sends_shows_plotly_s_upload_button(app):
 def test_the_live_pages_of_the_home_have_no_band(app):
     for path in ("/", "/embed", "/home/state", "/findings"):
         assert "<rp-band" not in get(app, path)[1], path
+
+
+# ------------------------------------------------------------------ where the card stands (G284)
+IDEAS = "knowledge/reports/IDEAS.md"
+CARD = "# Ideas\n\n### {card} · a-made-up-card\n\n`signal` · **status: {status}** · **10/15**\n\n"
+
+
+def _with_cards(app, status):
+    path = app.home.src.repo / IDEAS
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(CARD.format(card="IDEA-301", status=status), encoding="utf-8")
+    git(app.home.src.repo, "add", "-A")
+    git(app.home.src.repo, "commit", "-q", "--no-verify", "-m", "cards")
+
+
+def test_the_band_says_where_the_card_stands_today_as_its_own_page_does(app):
+    _with_cards(app, "graveyard")
+    v = app.home.view()
+    row = next(r for r in v.rows if r.id == "IDEA-301")
+    said = server.page.STATE_ZH[server.page.card_state(row)]
+    _, page = get(app, "/repo/" + quoted(EXPLORE))
+    assert f"这张卡现在：{said}" in page and row.verdict in page
+    assert '<a href="/topic/IDEA-301">看原因和后来的事</a>' in page
+
+
+def test_no_card_or_no_records_leaves_the_line_out_and_keeps_the_band(app, monkeypatch):
+    _, page = get(app, "/reports/" + quoted("一页老名字.html"))  # no card in its name
+    assert "<rp-band" in page and "这张卡现在" not in page
+    _, page = get(app, "/repo/" + quoted(EXPLORE))  # main knows no such card
+    assert "<rp-band" in page and "这张卡现在" not in page
+
+    def boom(*a, **k):
+        raise RuntimeError("no records")
+
+    monkeypatch.setattr(app.home, "view", boom)
+    _, page = get(app, "/repo/" + quoted(EXPLORE))
+    assert 'data-kind="explore"' in page and "这张卡现在" not in page
+
+
+# ------------------------------------------------------------------ tables on a small screen (G284)
+def test_the_page_s_script_is_whole_and_reads_numbers_and_words_apart(tmp_path):
+    """The script runs as it is sent; what it does to a table is looked at in a browser, not here."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    found = re.search(r"NUM=(/.*?/);", layer._SCRIPT)[1]
+    probe = (
+        f"new Function({json.dumps(layer._SCRIPT)});const N={found};"
+        "const yes=['0.42','−14.3%','2008','1,204','0.3 ~ 0.5','+2.1%/−3.0%'],no=['共 8 次','—','R1','夏普 0.4'];"
+        "if(!yes.every(x=>N.test(x))||no.some(x=>N.test(x)))process.exit(1)"
+    )
+    (tmp_path / "probe.js").write_text(probe, encoding="utf-8")
+    subprocess.run([node, str(tmp_path / "probe.js")], check=True)
+
+
+def test_a_notation_table_saved_before_gets_the_phone_blocks_too():
+    out = layer.dressed(made().encode(), "a_回测.html", "backtest").decode()
+    assert "html.rp body .notation td:nth-child(2)::before" in out
+    assert "左右滑动看全表" in out
 
 
 # ------------------------------------------------------------------ the look

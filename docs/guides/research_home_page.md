@@ -54,6 +54,8 @@ The band shows:
 - one line on what that kind is and is not;
 - the way back to 研究主页, and to the card when the file or a folder above it names one;
 - a door to the card's other page (exploration and backtest), when there is one;
+- where the card stands today (「这张卡现在：已结束（已关闭）」), with the link to the card's page: a page keeps the words of
+  the day it was made, the band says what came after (G284). It is read from the same card list as the home page;
 - on a notebook page, that it only shows, with the link to run it in JupyterLab.
 
 The kind of a page comes from the suffix of its name (`…_回测.html`, DX177), then from `eda.ipynb`, then from a fragment
@@ -64,6 +66,17 @@ The style sets one font, one scale of headings and one text and link colour. On 
 the left for the coloured edge, lets long words break, and gives a table, code block or formula wider than the screen a
 scroll of its own, so a page is not wider than the phone. It is in the page before the charts draw: `book_chart` takes
 its phone form from `window.innerWidth` at that moment.
+
+**Tables, symbols and charts (G284, 2026-12-23).** A script of the band works on the shown page only, never on the file:
+
+- a table wider than its box gets the line 「← 左右滑动看全表 →」 above it, and its first column stays in place;
+- a column of words stands on the left, a number does not break over two lines;
+- a chart's box is as tall as the chart, so a chart never lies over the 怎么看 line under it;
+- on a phone the symbol table of `knowledge/shared/notation.py` is one block per symbol. A page built from today on has
+  this in its own style; an older one gets it from the band.
+
+A new page cuts a wide table itself: `knowledge/shared/table_fold.py` (`short`) shows the columns that carry the answer
+and folds the whole table under them.
 
 The band changes no number, verdict or word of a page, and no box 主管的读法. What it sets in the head is the title
 (`<kind> <card>`), the favicon and, where a page had none, the phone viewport. A page that carries a band of its own, or
