@@ -670,6 +670,10 @@ decision and no name from the code stands on the page.
   all stand on one footing. A screen's Sharpe is therefore a little lower here than in its own report: IDEA-070 long only is 0.22
   over the pool's years, 0.02 lower than with the saved rate. No recorded number changes. When the saved scores do not give the
   saved book back, the result says so by name.
+- **Days here, months in the study of the weightings.** The page 「组合和优化器」 (G281) mixes the same saved books the same way, and
+  the Sharpe ratios it compares are by months; this page counts days, as a card's cover does. Neither is wrong: the ratio by months is the
+  higher one where days take each other back, the lower one where they run on. The paragraph under the first lines says so in one
+  sentence, with the pool's ratio over the same years both ways (`sharpe_by_months`, full months only), and links to that page.
 - Intervals and t by formula, nothing simulated (DX155, DX156). Nothing after 2025-09-30, no strategy run again or extended.
 
 **存下的篮子.** 「存下这个篮子」 adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name
