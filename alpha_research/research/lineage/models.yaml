@@ -586,7 +586,7 @@
   status: tested
   first_seen: 2026-12-16
   run: late:G144:R5
-  curve: knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz#R5
+  curve: knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz#R5:excess
 
 # ---- Other pool books ---------------------------------------------------------------------------------------------------
 - id: M-080
@@ -2037,7 +2037,7 @@
   status: benchmark
   first_seen: 2026-12-16
   run: late:G144:R5#对照
-  curve: knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz#60/40
+  curve: knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz#60/40:excess
 
 # ---- G242: the two training-only illustration books of IDEA-076 and IDEA-077 (a counted P7-1 look each, no trial) -----------
 - id: M-209
@@ -2306,6 +2306,29 @@
   status: benchmark
   first_seen: 2026-12-23
   run: momentum_after_gain_xs_idea070@5841d4e5e602#对照
+
+# ---- The strategy basket on the research home page (G278): what is in it changes, so no run and no study -----------
+- id: M-228
+  name: 策略篮子：勾选的几条策略放在一起
+  kind: book
+  parent: null
+  change: 研究主页「策略篮子」里当时勾选的几条，用跑完时存下来的每日收益，按选的方法分配；内容随勾选变，样本内，不是固定的模型
+  card: null
+  studies: []
+  prs: [464]
+  status: tested
+  first_seen: 2026-12-23
+
+- id: M-229
+  name: 现有池子：策略池里的几条放在一起
+  kind: benchmark
+  parent: null
+  change: 策略池里还没退役的策略（候选也算），和篮子用同一种分配方法放在一起；策略篮子的比较对象，内容随策略池变
+  card: null
+  studies: []
+  prs: [464]
+  status: benchmark
+  first_seen: 2026-12-23
 
 # ---- G281: a tenth of the risk in IDEA-070 beside the old base book (saved series only, display, no trial) ------------------
 - id: M-230

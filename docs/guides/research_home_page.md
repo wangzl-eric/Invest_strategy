@@ -37,6 +37,8 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/embed` | the same page without its title bar, for a frame in the IBKR Analytics app (G213) |
 | `/topic/IDEA-105` | one card's thread: its exploration and backtest pages, then every record about it, newest first |
 | `/topic/IDEA-105/family` | the threads of all cards it grew from, or that grew from it, merged |
+| `/findings` | the findings library (G247) |
+| `/basket` | 策略篮子: tick saved strategies and see them held together (G278, below) |
 | `/research_browser/index.html` | the research browser, at its old address |
 | `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below); a page left out of git for its size (an episode page) comes from the folder of the same name in the reports folder, so a committed page links to it with a relative link (G274) |
 | `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`), sub-folders too, with the band |
@@ -424,7 +426,9 @@ pages. What is written once, in its normal place, and what the page takes from i
 | `report.md` of the spec folder and its backtest page | the backtest button |
 | the decision on the card and its Chinese reason in `card_reasons_zh.yaml` | the reason, 已结束 / 没通过 / 入池备选 |
 
-The server fetches `origin/main` every 10 minutes and reads the ledger at each request, so no restart is needed.
+The server fetches `origin/main` every 10 minutes and reads the ledger at each request, so no restart is needed. One exception: a
+registry entry in a form that only newer code reads (`:excess`, G278) shows 曲线文件缺失 until the server runs that code. After such a merge update
+and restart at once (the commands above).
 `home check --reports` (pre-commit) refuses a missing page, Chinese line or notebook. What the hook cannot see, a Chinese
 reason that no longer fits because the ledger moved, stands in red in the table of 来源 with the card's id, and so does a
 page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_itself` walks a made-up card through all stages.
@@ -434,13 +438,16 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   Sharpe. Until then the covers drew the saved returns as they were: 14 of the 24 with a line to beat compared two books at
   different volatility, up to 3.5 times apart. A screen's saved series are above cash already; a condition test uses the bill
   rate its run saved; a review and a late run use DTB3 from the lake, and without a lake they are drawn as saved, with
-  nothing saying 10%. The line under the cover gives both multiples. The chart on a card's own page opens the same way and
+  nothing saying 10%. A late run whose curve the registry marks `:excess` is above cash already and needs no lake (G278).
+  The line under the cover gives both multiples. The chart on a card's own page opens the same way and
   has the button 原样 for the saved returns.
 - **Every page, not only the cover (G276, 2026-12-23).** A growth or drawdown chart that compares lines opens with every line at
   the same 10% volatility a year, says each line's multiple under it and keeps the saved lines behind the button 原样:
   `book_chart` does it by itself, `python -m knowledge.shared.same_vol apply <page> --chart N [--cash | --excess]` does it to a saved page
   (its builder makes the same call), and `book_chart check` refuses a page dated 2026-12-23 or later without it. Lines that are
   no contest (parts of one return, two rules on two books) are marked with the reason: `same_vol leave <page> --chart N --why "..."`.
+  The strategy basket's chart has neither the button nor the multiples (`same_vol="only"`, G278): its curves come in at 10%
+  volatility already, and table 3 of the basket gives each strategy's multiple.
 
 - **Which run.** `curves.choose` picks, among the runs that name the card in `signal_ledger` (screens and condition
   tests, never looks or clock re-runs) and `experiment_ledger`: the run in the strategy pool first, then a formal
@@ -475,11 +482,12 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   test; a sandbox run gets no sentence, and without SPY's file in the lake the page only lacks the sentence.
 - **The numbers.** Under the cover: Sharpe and maximum drawdown of the drawn line, the comparison line's below them (对照),
   and what the run's own test said (过线 or 没过线), then its date and kind. The recorded numbers are on the card's own page, in 出处; where a recorded
-  Sharpe was not net of cash (IDEA-096), the page gives both.
+  Sharpe was not net of cash, the page gives both.
 - **A late run's curve (G237).** A row recorded late keeps only numbers in its study's `sandbox_log.jsonl`. When its
-  lineage entry (`models.yaml`) has a `curve` (`<committed .csv/.csv.gz>#<column>[@<from>:<to>]`, see
+  lineage entry (`models.yaml`) has a `curve` (`<committed .csv/.csv.gz>#<column>[:excess][@<from>:<to>]`, see
   `docs/guides/model_lineage.md`), the cover reads that saved column, with the line to beat from
-  the same file (the entry whose `run` is `<run>#对照`). The note under the chart says the line is not net of cash, and when a
+  the same file (the entry whose `run` is `<run>#对照`). `:excess` says that the file holds returns above cash already (IDEA-096), so the bill
+  rate is not taken off again (G278). The note under the chart says whether the line is net of cash, and when a
   recorded number is on another basis it says so with the raw line's own number: IDEA-095's holdout Sharpe 0.15 is above
   cash (the raw line reads 0.68) while its recorded maximum drawdown −9.63% is on the raw line. Chart fragments for the
   option-structure EDAs (IDEA-079 to 082) are not drawn: those curves are held for the data terms.
@@ -551,6 +559,110 @@ tell what had passed. `pipeline.Row.outcome` holds it:
   card's page and in the friends' edition. A verdict FORCED reads 正式评审没过关, no longer 评审没做完: the run was made, its
   pre-conditions were not met.
 
+### The strategy basket (G278, owner by voice, 2026-12-23)
+
+`/basket` (「策略篮子」 in the menu, right after 「策略卡片」) is for one question: which strategies belong in the pool together? The owner ticks
+strategies like a cart, picks how to weight them, and sees the curve and the numbers at once. Everything on it is in sample.
+Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-23_strategy_basket.md).
+
+| On the shelf | From |
+|---|---|
+| 池子里的 | `strategy_pool`, everything not retired, each read by its own run; its line says how far it has come (候选, 模拟盘, 实盘) and what the ledger's verdict leaves to say of its formal review (M-010: 在策略池, 候选，正式评审还没过关) |
+| 通过的，还没进池子 | the cards the page calls 通过 (`Row.outcome`, above); there is no second rule |
+| 现有底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate. Its line says what it is, the old base book without its trend gate and its drawdown tiers, then the aim and what came of it, as the lineage registry does: equal risk was the aim, stocks take 30% of the risk and Treasuries 9% |
+| 没通过或还没定论的 | every other card whose recorded run saved its daily returns, by the one run that stands on its cover, behind a switch that is off, each marked. A card's other runs are not on the shelf; never a sandbox curve |
+
+A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the covers do,
+and its labels are this page's own (在策略池, 入池备选). Each line says in words which saved book it is (long only, long and short,
+gated, futures). What a formal review came to is said once, under the card's title; a member of the pool has its stage in front of it
+(候选，正式评审还没过关). That one sentence, the card page's own words, serves every review that is not cleared, whether it was run past its checks, is
+provisional, asks for changes or was never made: which of these, the card's own page says. A review that gives the strategy up reads 正式评审的结论是放弃, one that found something the account may not trade, or an ETF sold short,
+正式评审的结论是不能交易, and PASS says nothing.
+RESEARCH_ONLY is the pass of a book of futures, which the pool refuses to promote: 正式评审过了，但只供研究，还不能上模拟盘. A long-short ETF
+book is there for comparison: 多空的版本只作比较；真要放进去的是只做多的那一版 (the second half where that run saved a long-only book too).
+So is a review's or a gated one whose saved weights are lost, since nobody can tell whether it sold short. A run recorded late (IDEA-095, IDEA-096) is read from the daily returns that the
+registry names, so its line says 只有每日收益, nothing about long or short, and it carries no such mark. The first visit has the pool and the passed cards ticked, each in the form that can be held. A passed
+card's own page has the link 「放进篮子看」 (`/basket?card=IDEA-0NN#rh-bkout`): it opens at the result, with that card and the pool ticked.
+A card that is in the pool has no such link: the pool beside itself answers nothing. A book that cannot be
+read stays on the shelf and says why; when the ledger itself cannot be read, the shelf says 这里不全 and why.
+
+**A run that may not leave this computer.** When the folder of its spec holds `WITHHELD.md`, its line on the shelf, every panel of
+a result that uses it and its line on the kept list say 「只在本机看，不要外传（交易所授权）」. That is read from the folder, there is no
+list to keep. The picture that the chart's own camera button saves does not carry the words. A line without the mark is not free to leave
+for that reason, and the shelf says so.
+
+**What it says first.** The bold line of a result is the answer, 值不值得加进池子, strategies from outside the pool with the same answer in one clause; the
+basket's numbers stand under it. With nothing from outside there is no answer to give, and the numbers are the bold line. How a card
+stands (卡片没通过, 还没有定论) is said there, or in a line of its own where the answer is another one, not in both. No number of a
+decision and no name from the code stands on the page.
+
+**What it computes** (`alpha_research/portfolio/basket.py`, pure functions):
+
+- **Weights,** in the menu's order: 同样波动 (default: each strategy to 10% volatility, then 1/N), 每个策略贡献一样多的风险, 最分散 (more of what
+  moves least with the rest), 等本金 as the plain reference. None uses average returns, and the menu says that none of the methods
+  tried beat the default reliably out of sample. A new method is one line in `WEIGHTINGS`; the menu follows. A key that is renamed
+  goes into `RENAMED`, so that a kept basket and a bookmark still open. When both books of one card are ticked, the page warns
+  that one idea then gets about twice the weight, and names the one that can be held. Under the table of weights the page judges
+  the **sum** of the multiples, not the largest one: two books at 0.60 times their saved size each are 1.20 in all, which takes
+  borrowed money although neither is above 1. Only books that tie up money are added up for that sentence: a cross-sectional
+  long-short book and a book of futures need more margin, not a loan. A screen says so by its `asset_class`, a formal review by the
+  `futures_roots` of its `manifest_snapshot.yaml`; such a review may be short as well, since only ETFs are held long only. A book that already holds bills or cash (M-010: about half its
+  money) needs less borrowed than the sum says, and the sentence says that too.
+- **The basket, the pool and SPY at 10% volatility** (DX160, DX162) over the years that the ticked strategies and the pool all
+  share, each book from the first day it holds something, as on its cover (`curves.held`, G277): Sharpe, return a year above cash,
+  drawdown, Calmar, worst month, beta, the average month when SPY falls hardest. The curves are the shared book chart in the
+  compact form of a card's page (`compact=True`) with `same_vol="only"`: above cash, at 10% volatility from whatever start is picked, no
+  switch to another size.
+- **Worth adding?** A small position raises the pool's Sharpe only if the strategy's own Sharpe is above *its correlation with the
+  pool x the pool's Sharpe*. Example: a pool at 0.5 and a correlation of 0.3 ask for 0.15. Beside that hurdle stand four columns:
+  池子, 放一小份 (one part of it to nine of the pool, each at the same volatility), 按所选办法放 (its share by the weighting picked), 它自己.
+  The second and third are the pool plus this one strategy, whatever else is ticked, and the sentence above them gives both its
+  shares there, of the money and of the risk. The small part is less than a tenth of the risk: with $w = 0.1$ and the monthly correlation
+  $r$ it is $w(w + (1-w)r) / (w^2 + (1-w)^2 + 2w(1-w)r)$ (`Added.little_risk`), 4% for IDEA-070 long only, and below 0 for a book whose
+  correlation with the pool is under about -0.11 (还抵掉一点风险). Clearing the hurdle and still doing worse in the third column is normal: half is
+  too much. When its own Sharpe and the hurdle are 0.00 apart,
+  the answer is 和门槛一样高，加不加差不多. A strategy that has not passed is told 卡片没通过，先不能加 or 还没有定论，先不能加, by its card's own
+  pill, even above its hurdle, and a long-short one 只作比较.
+- **On paper and share by share.** Where the run has a saved replay (`stages/05b_native/native_returns_<book>.parquet`; whole
+  shares, the next open, IBKR's commissions, slippage), its Sharpe stands beside the saved book's, both above cash. More than 0.10
+  lower (`PAPER_BETTER`), and the page says that the saved curve is better than what can be held. The basket's Sharpe is worked out once
+  more with every usable replay in place of its book; where that is lower, it is the number that is said first, and the one on paper
+  stands behind it (放在一起，篮子的夏普按逐股回放是 0.38，比池子（0.52）低 0.14；纸面是 0.46). The hurdle is asked of both and **the worse
+  one is the answer**: it leads the strategy's own paragraph and fills its two small tables, whose corner names it. A book without
+  a replay says 没有回放; a replay with more than ten days missing, at either end or in between, or one that hardly moves, is not
+  used, and the page says so. What comes off a replay is the interest its idle money was credited, plus what the bullet on the
+  bill rate below takes off the saved book. The replay of a screen or a condition test is a diagnostic: it changes no
+  verdict. A formal review is judged by its replay (D7). The curves, tables 1 and 2 and the
+  correlations between pairs use the saved returns. What a review of today saves as its curve is its replay: the run's own
+  `replay.json` says so and from what capital, and there is one number, 存下来的就是它. A reviewed book of futures trades whole
+  contracts, and the page says that beside whole shares. A review without that file is older and has no replay.
+- **Correlations** by month: all months, SPY's worst tenth, and after the part that moves with SPY is taken out; by day too, for
+  reference. A screen's day runs open to open and a review's close to close, so daily correlations between the two are too low. In
+  SPY's worst months the page counts first in how many of them both lost money, with one strategy ticked too: the correlation
+  there can be negative for two books that lose in every one.
+- **All of the bill rate.** A screen takes only 70% of it (DTB3 / 360 a session; known issue G6, PR #199 is with the owner) off
+  the books that owe it, which are all but the long-short one of a cross-sectional signal and the books of a futures run; reviews
+  (of futures too: the account earns the bill rate on its cash), conditions, M-020 and SPY give up all of it. The page takes the rest off, worked out from the run's own saved scores, so that
+  all stand on one footing. A screen's Sharpe is therefore a little lower here than in its own report: IDEA-070 long only is 0.22
+  over the pool's years, 0.02 lower than with the saved rate. No recorded number changes. When the saved scores do not give the
+  saved book back, the result says so by name.
+- Intervals and t by formula, nothing simulated (DX155, DX156). Nothing after 2025-09-30, no strategy run again or extended.
+
+**存下的篮子.** 「存下这个篮子」 adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name
+opens it again. The list has the Sharpe on paper and the one by the replays side by side; a dash means that no book of it had a replay, or
+that the line was kept before the second number was. It registers nothing and promotes nothing: a candidate goes through the review, paper and live take the owner's
+word. The list is one file, `data/strategy_baskets/baskets.jsonl` (`RESEARCH_BASKETS_FILE` puts it elsewhere), only ever appended
+to. Its own folder, or one it has to create, carries a `.gitignore`, since a line can hold numbers of data whose licence is open; a
+folder that is there already gets none, so name one outside the repository. The same file
+counts the different baskets that were looked at, and the page shows the count: the best of many looks good by luck, so the count
+goes into the trial count of a card that is written from a basket. One strategy ticked by itself counts too, as the pool with that
+strategy, and the same strategies under another weighting are another basket. Of two strategies the first three weightings are one and
+the same, half of the risk each, so they count once. Only the pool itself is not counted. The address holds the ticks, so
+a bookmark opens the same basket.
+
+**Taking a picture of it.** Pictures of `/basket` are taken from a server of one's own with `RESEARCH_BASKETS_FILE` set to a scratch file,
+never from the live page: opening that one counts as a look of the owner's.
+
 ### Mounting it in the IBKR Analytics app
 
 The page is one fragment that can sit inside another page. Every class starts with `rh-` (`page.scope` adds it), the
@@ -573,6 +685,7 @@ Each request reads the sources again. Nothing is built beforehand.
 | git objects of `origin/main` (cards, EDAs, specs, pre-checks, themes, tracker, charter, merged PRs) | pipeline, PR chart, threads, principles | the last `git fetch`; the server fetches every 10 minutes |
 | `signal_ledger` and `strategy_pool`, opened read-only | trials, looks, the pool | now |
 | `signal_ledger` and `experiment_ledger` (read-only), with the files each run saved under `data/signal_runs/` and `data/backtest_runs/` | the strategy cards' covers and the topic page's curve | when the ledger or `main` moves |
+| the same files, with SPY's and the Treasury bill's saved prices, cut at 2025-09-30 | the strategy basket | a screen's book, SPY and the bill rate: when the file changes; the book of a review, a condition test or a late run: when the ledger or `main` moves |
 | exploration pages (in `main`, or only in the reports folder) and the studies' notebooks | the covers of cards without a run | a file is read again when its content changes |
 | `gh pr list --state merged` (read, never written) | the merged PRs that have no merge commit of their own on `main` (they came in through another PR) | the last read; the server reads it every 10 minutes (the list without files, then once the files of the PRs `main` does not show), and says so when `gh` is missing or signed out |
 | the lead's `queue.json`, `topic_notes.json`, `plan/current.json` | team, waiting on the owner, discussions, the weekly trial cap | when the lead last wrote them |
@@ -688,6 +801,7 @@ the committed page.
 | a card's statement (its slug) changes | translate it again in `cards_zh.yaml`, then `home stamp IDEA-NNN`; until then the page shows the slug and `home check` fails |
 | a saved page's name does not end in a kind (`_回测.html`) | add a fragment of its path to `alpha_research/research/page_kinds.yaml`, else its band is grey 「没写种类」 |
 | a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (`home check --reports` refuses the commit without it) |
+| the team works from another base book | change `BASE` in `home/basket.py`; the owner says which |
 | a mistake is found that changed a number, a comparison or a conclusion | update its kind in `alpha_research/research/lessons.yaml` (`last_seen`, the example; a new kind only when none fits), then the two steps under "The record of mistakes" below |
 | a line of `METHODOLOGY.md` changes | translate it in `methodology_zh.yaml`, then `python -m alpha_research.research_pack home stamp <ID>` |
 
@@ -752,9 +866,17 @@ discussion shows only once someone writes a note.
 
 ## Safety
 
-The server listens on 127.0.0.1, answers only requests addressed to localhost, and has no write route. Of `data/` it serves
+The server listens on 127.0.0.1 and answers only requests addressed to localhost. Of `data/` it serves
 `research_browser/`, `backtest_runs/` and `signal_runs/` only. The earlier `python -m http.server --directory data` served
 the whole folder, the account reports included.
+
+**One write route (G278).** A POST to `/basket/look`, `/basket/keep` or `/basket/drop` appends at most two lines to the strategy basket's
+file (keeping a basket counts as a look too; a repeat adds none); it is the first thing that a page can make the server write. It is taken only from a page of this server: the `Origin` must be the server's own
+address and the header `X-Research-Home: basket` must be there, which another site cannot send without asking first, and that
+question gets no answer. The body is JSON of at most 2 KB with exactly two entries, the strategies and the weighting; for
+a look and for keeping, each strategy must be on the shelf. The numbers written are worked out by the server, never taken from the page. No shell, no other
+file but that folder's own `.gitignore`, no change to `strategy_pool` or the ledgers. The page records a look when it is opened, so `/basket` tells the browser not to
+show it inside another site's frame (`frame-ancestors`: this computer only).
 
 ## Static copy
 

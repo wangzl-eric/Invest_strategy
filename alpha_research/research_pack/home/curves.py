@@ -30,9 +30,10 @@ late run   a daily series the registry names (G237), else none  the registry's `
 ========== ============================================== =============================================================
 
 A late run's study logs numbers only. When the lineage registry (``models.yaml``) gives the run a ``curve``
-(``<repo path>#<column>[@<from>:<to>]``, a committed CSV or CSV.gz of daily returns), the cover reads that saved column as
-the file holds it (returns before cash, as its note says). Where a recorded number is on another basis (the holdout Sharpe is on returns above
-cash) the cover says that too, with the raw line's own number beside it.
+(``<repo path>#<column>[:excess][@<from>:<to>]``, a committed CSV or CSV.gz of daily returns), the cover reads that saved
+column as the file holds it: a total return, or with ``:excess`` a return above cash already; its note says which. Where a
+recorded number is on another basis (the holdout Sharpe is on returns above cash) the cover says that too, with the raw
+line's own number beside it.
 
 Sharpe, max drawdown and the verdict come from the same run: the files the run wrote (``signal_eval.json``,
 ``condition_eval.json``, ``metrics.json``, the study's log line). A screen's max drawdown is read off its saved daily
@@ -46,6 +47,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
+
+from alpha_research.lineage.registry import EXCESS
 
 KIND_ZH = {
     "review": "正式评审",
@@ -376,10 +379,13 @@ class Reader:
             c.path = spec.split("#", 1)[0]
             book = series(blob, spec)
             bench_spec = (curves or {}).get(f"{c.run}#对照")
+            c.above_cash = bool(book.attrs.get("above_cash"))
             if bench_spec:
                 c.bench_daily = series(blob, bench_spec)
-                c.bench_zh = f"对照：{bench_spec.partition('#')[2].partition('@')[0]}"
-            c.above_cash = bool(book.attrs.get("above_cash"))
+                if bool(c.bench_daily.attrs.get("above_cash")) != c.above_cash:
+                    raise ValueError("the line to beat is on another basis")
+                name = bench_spec.partition("#")[2].partition("@")[0]
+                c.bench_zh = f"对照：{name.removesuffix(EXCESS)}"
             if not c.above_cash:
                 c.cash = self.bills(book.index)
             c.note = _late_note(c, book, bool(bench_spec))
@@ -444,10 +450,12 @@ def _sharpe(above_cash) -> Optional[float]:
 
 
 def series(blob: Callable[[str], bytes], spec: str):
-    """``path#col``, ``path#col-col2`` or ``path#col@from:to``: a daily-return column of a committed CSV (or CSV.gz).
+    """``path#col``, ``path#col-col2``, ``path#col:excess`` or ``path#col@from:to``: a daily-return column of a committed CSV
+    (or CSV.gz).
 
-    The second form subtracts a column (cash). A column name that holds ``-`` is matched whole first. ``@from:to`` keeps
-    one window of the file, ISO dates, both ends included. Raises ``ValueError`` for a missing file or column.
+    The second form subtracts a column (cash); the third says that the file's column is above cash already, so nobody takes
+    the bill rate off it again. A column name that holds ``-`` is matched whole first. ``@from:to`` keeps one window of the
+    file, ISO dates, both ends included. Raises ``ValueError`` for a missing file or column.
     """
     import gzip
     import io
@@ -456,6 +464,7 @@ def series(blob: Callable[[str], bytes], spec: str):
 
     path, _, expr = spec.partition("#")
     expr, _, window = expr.partition("@")
+    excess, expr = expr.endswith(EXCESS), expr.removesuffix(EXCESS)
     raw = blob(path)
     if not raw:
         raise ValueError(f"{path.rsplit('/', 1)[-1]} is not on main")
@@ -473,7 +482,7 @@ def series(blob: Callable[[str], bytes], spec: str):
     if window:
         lo, _, hi = window.partition(":")
         out = out.loc[lo or None : hi or None]
-    out.attrs["above_cash"] = bool(minus)
+    out.attrs["above_cash"] = excess or bool(minus)
     return out
 
 
@@ -485,13 +494,15 @@ def _max_drawdown(book) -> float:
 def _late_note(c: Cover, book, has_bench: bool) -> str:
     """What the drawn line is, in one or two sentences: raw as saved, and where a recorded number is on another basis."""
     b = book.dropna()
-    note = "文件里保存的每日收益没有减现金，“原样”那一档画的就是它。"
+    cash = "已经减掉现金" if c.above_cash else "没有减现金"
+    note = f"文件里保存的每日收益{cash}，“原样”那一档画的就是它。"
     if has_bench:
         note += "灰线是同一个文件里的 60/40，同一个口径。"
     if c.sharpe is not None and len(b) > 1 and float(b.std()) > 0:
         own = float(b.mean() / b.std() * 252**0.5)
         if abs(own - c.sharpe) > 0.01:
-            note += f"这条原始线的夏普是 {own:.2f}；记录里的 {c.sharpe:.2f} 是减掉现金之后的超额夏普，所以两个数不同。"
+            why = "对不上" if c.above_cash else "是减掉现金之后的超额夏普，所以两个数不同"
+            note += f"这条原始线的夏普是 {own:.2f}；记录里的 {c.sharpe:.2f} {why}。"
     return note
 
 

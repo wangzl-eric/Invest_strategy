@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -270,6 +272,12 @@ def test_excess_books_subtract_no_cash_in_python_and_browser():
     assert over_cash < known  # cash earned something, so the Sharpe over cash is lower
 
 
+def test_the_default_words_hold_for_a_long_only_book_saved_above_cash():
+    """G278: the file of IDEA-096 holds a 60/40 above cash. It is neither a long-short book nor one of futures."""
+    said = bc.sharpe_words([("60/40", "excess")], "3 个月国库券")
+    assert "（所有账：本身就是超额收益（多空或期货，资金成本已在里面；或者存之前已经减掉现金），不扣现金）" in said
+
+
 def test_every_table_has_sharpe_and_the_method_line_names_the_basis():
     s = {
         "a": bc.BookSpec("示例账甲 总收益", "测试用", "#123456", main=True),
@@ -408,6 +416,7 @@ def test_one_layer_holdings_open_by_etf_without_the_view_switch():
     data = bc.payload(returns, specs, holdings=w, holdings_book="main")
     assert len(data["holdings"]["layers"]) == 1 and data["holdings"]["view"] == "ticker"
     frag = bc.book_chart(returns, specs, holdings=w, holdings_book="main")
+    assert "三块图和下面的表" in frag and "；中：从最高点跌下来多少；下：" in frag
     assert 'data-hv="sleeve"' not in frag and 'data-hv="ticker"' not in frag
     assert '"view":"ticker"' in frag
     two = w.assign(IEF=10.0)
@@ -482,6 +491,45 @@ def test_browser_scales_like_python_from_the_chosen_start(basis):
     assert out["y"][:41] == [1] * 41 and np.allclose(out["y"][40:], drawn["a"])
 
 
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_a_mix_booked_at_different_hours_carries_its_own_volatility():
+    """``vol_times`` (G278): python and browser scale by it and read the Sharpe ratio at it; other books carry nothing."""
+    g, _ = uneven()
+    ys, dates = json.dumps(g["a"].tolist()), json.dumps(
+        [f"{d:%Y-%m-%d}" for d in g.index]
+    )
+    out = json.loads(
+        node(
+            f"const y={ys},s=BookChartCore.stats({dates},y,null,0,'excess',1.25);"
+            f"console.log(JSON.stringify([BookChartCore.atVol(y,null,0,'excess',{bc.TARGET_VOL},1.25).k,s.vol,s.sharpe]))"
+        )
+    )
+    plain, right = (bc.stats(g, vol_times=v).loc["a"] for v in (None, {"a": 1.25}))
+    assert right["vol"] == pytest.approx(1.25 * plain["vol"])
+    assert right["sharpe"] == pytest.approx(plain["sharpe"] / 1.25)
+    k = bc.at_volatility(g, vol_times={"a": 1.25})[1]["a"]
+    assert k == pytest.approx(bc.at_volatility(g)[1]["a"] / 1.25)
+    assert out == pytest.approx([k, right["vol"], right["sharpe"]], rel=1e-9)
+    two = specs()
+    two["a"].vol_times = 1.25
+    books = bc.payload(g.pct_change(fill_method=None).iloc[1:], two)["books"]
+    assert books[0]["vt"] == 1.25 and "vt" not in books[1]
+
+
+def test_the_notes_name_the_panels_there_are_and_a_mix_of_hours():
+    g, cash = uneven()
+    two = specs()
+    plain = bc.book_chart(g, two, kind="growth", cash=cash)
+    assert "两块图和下面的表都从所选起点重算" in plain
+    assert "；下：从最高点跌下来多少。" in plain and "中：" not in plain
+    assert "不同的时刻" not in plain
+    two["a"].vol_times = 1.25
+    mixed = bc.book_chart(g, two, kind="growth", cash=cash)
+    short = two["a"].name.split("：")[0]
+    assert f"没有计自相关；{short}里的几本账每天收在不同的时刻，它的年波动改按每月的相关算" in mixed
+    assert "折算的倍数取自整段，改了起点就是近似" in mixed
+
+
 def test_the_switch_says_where_it_opens_and_refuses_without_cash():
     g, cash = uneven()
 
@@ -500,13 +548,53 @@ def test_the_switch_says_where_it_opens_and_refuses_without_cash():
     assert "怎么比" not in chart(cash=cash, same_vol="off")
     with pytest.raises(ValueError, match="cash="):
         chart(same_vol="open")
-    with pytest.raises(ValueError, match="'open', 'switch', 'off' or 'not-a-contest'"):
+    with pytest.raises(ValueError, match="'only', 'switch', 'off' or 'not-a-contest'"):
         chart(cash=cash, same_vol="always")
     why = "三条线是同一份收益的三个部分"
     parts = chart(cash=cash, same_vol="not-a-contest", not_a_contest=why)
     assert 'data-same-vol="not-a-contest"' in parts and why in parts
     with pytest.raises(ValueError, match="says why"):
         chart(cash=cash, same_vol="not-a-contest")
+
+
+def drawn_table(html: str) -> str:
+    """The table the page's own script writes, with just enough of a browser around it."""
+    stub = (
+        "const cells={},el=id=>cells[id]||(cells[id]={addEventListener(){},getAttribute:()=>'',data:[]});"
+        "globalThis.window={innerWidth:1200};globalThis.Plotly={react(){}};"
+        "globalThis.document={getElementById:el,querySelectorAll:()=>[]};"
+    )
+    code = ";".join(re.findall(r"<script>(.*?)</script>", html, re.S))
+    end = ";console.log(Object.keys(cells).filter(k=>k.endsWith('_tab')).map(k=>cells[k].innerHTML)[0])"
+    return subprocess.run(
+        ["node", "-e", stub + code + end], capture_output=True, text=True, check=True
+    ).stdout
+
+
+def test_curves_handed_in_at_one_volatility_offer_no_way_back():
+    """``same_vol="only"`` (G278): no button to a saved return the page does not have and no multiples, for one book too."""
+    g, cash = uneven()
+    own = {k: replace(s, excess=True) for k, s in specs().items()}
+    why = "已经减掉现金"
+
+    def chart(books=("a", "b"), **kw):
+        some = {k: own[k] for k in books}
+        return bc.book_chart(g[list(books)], some, kind="growth", **kw)
+
+    for books in (("a", "b"), ("a",)):
+        html = chart(books, same_vol="only", excess_name=why)
+        assert 'data-same-vol="open"' in html and '"only":true' in html.replace(" ", "")
+        read = re.sub(r"<script>.*?</script>", "", html, flags=re.S)
+        assert "原样" not in read and "怎么比" not in read and "倍数" not in read
+        assert f"所有账：{why}" in read and bc.EXCESS_WORDS not in read
+    usual = chart(same_vol="open")
+    assert '"only"' not in usual and "原样" in usual and bc.EXCESS_WORDS in usual
+    if HAS_NODE:
+        assert "放大倍数" in drawn_table(usual)
+        table = drawn_table(chart(same_vol="only"))
+        assert "放大倍数" not in table and table.count("<td>10.0%</td>") == 2
+    with pytest.raises(ValueError, match="cash="):
+        bc.book_chart(g, specs(), kind="growth", same_vol="only")
 
 
 @pytest.mark.parametrize(
@@ -586,3 +674,50 @@ def test_the_compact_chart_keeps_the_controls_and_folds_the_method():
     assert "怎么比" in small and "起点" in small
     assert "<summary>这些数怎么算的</summary>" in small
     assert "<summary>这些数怎么算的</summary>" not in full
+
+
+def told(table: str) -> list:
+    """The rows of a drawn table, each cell under the name of its column."""
+    head, *rows = [
+        re.findall(r"<t[dh]>(.*?)</t[dh]>", row) for row in table.split("</tr>")[:-1]
+    ]
+    return [dict(zip(head, row)) for row in rows]
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_the_compact_table_says_what_the_full_one_says():
+    """The two forms have a table each. A mix booked at different hours is read at its own volatility in both (G278)."""
+    g, cash = uneven()
+    sharpe = {}
+    for times in (1.0, 1.25):
+        two = specs()
+        two["b"].vol_times = times
+        full, small = (
+            told(
+                drawn_table(bc.book_chart(g, two, kind="growth", cash=cash, compact=c))
+            )
+            for c in (False, True)
+        )
+        assert len(small) == 2 and list(small[0])[:3] == ["账本", "夏普", "最大回撤"]
+        assert small == [{k: row[k] for k in small[0]} for row in full]
+        assert {row["每年波动"] for row in small} == {"10.0%"}  # the line itself too
+        sharpe[times] = float(small[1]["夏普"])
+    assert sharpe[1.25] == pytest.approx(sharpe[1.0] / 1.25, abs=0.01)
+    assert abs(sharpe[1.25] - sharpe[1.0]) > 0.1  # a table that forgot it would show
+
+
+def test_a_compact_chart_of_curves_at_one_volatility_has_no_switch_and_no_words_about_one():
+    g, cash = uneven()
+    own = {k: replace(s, excess=True) for k, s in specs().items()}
+
+    def read(mode):
+        html = bc.book_chart(g, own, kind="growth", same_vol=mode, compact=True)
+        return re.sub(r"<script>.*?</script>", "", html, flags=re.S)
+
+    at_ten = "两条线都放大或缩小到一年 10% 波动，冒的险一样，越陡越好。"
+    for mode, switch in (("open", True), ("only", False)):
+        text = read(mode)
+        for word in ("怎么比", "原样", "倍数"):
+            assert (word in text) is switch, (mode, word)
+        assert at_ten in text  # it is true of both
+        assert "<summary>这些数怎么算的</summary>" in text
