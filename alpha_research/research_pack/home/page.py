@@ -16,6 +16,7 @@ from alpha_research.research_pack.home import (
     bridge,
     curves,
     effort,
+    figures,
     findings_view,
     pipeline,
 )
@@ -215,12 +216,23 @@ CSS = """
 .rh .rh-cv .rh-one { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
 .rh .rh-cv .rh-bl { fill: none; stroke: var(--tx3); stroke-width: 1; }
 .rh .rh-cv .rh-ln { fill: none; stroke: var(--blue); stroke-width: 1.7; stroke-linejoin: round; }
+.rh .rh-cv .rh-fl { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.rh .rh-cv .rh-fb { fill: currentColor; }
+.rh .rh-cv .rh-fband { fill: var(--line2); opacity: .6; }
+.rh .rh-f0 { color: var(--tx3); } .rh .rh-f1 { color: var(--blue); } .rh .rh-f2 { color: var(--amber); }
+.rh .rh-f3 { color: var(--green); } .rh .rh-f4 { color: var(--purple); }
+.rh .rh-cv .rh-shot { display: block; width: 100%; height: 100%; object-fit: contain; filter: invert(.92) hue-rotate(180deg); }
+.rh .rh-cvpic { height: auto; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
+.rh .rh-cvpic .rh-shot { height: auto; max-height: 460px; }
+.rh .rh-flg { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--tx2); margin: 0 0 4px; }
+.rh .rh-flg i { font-style: normal; margin-right: 4px; }
 .rh .rh-cv .rh-neutral, .rh .rh-cv .rh-hid { position: absolute; inset: 0; display: flex; align-items: center;
   justify-content: center; text-align: center; padding: 12px 18px; font-size: 12px; color: var(--tx3); }
 .rh .rh-cv .rh-hid { display: none; background: var(--bg2); }
 .rh .rh-cv .rh-neutral b { display: block; color: var(--tx2); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
 .rh .rh-cv .rh-sbl { position: absolute; left: 8px; top: 6px; font-size: 10px; font-weight: 600; color: var(--amber);
   background: rgba(15,17,21,.85); border: 1px solid rgba(251,191,36,.4); border-radius: 4px; padding: 1px 6px; }
+.rh .rh-cv .rh-sbl.rh-xpl { color: var(--tx2); border-color: var(--line); }
 .rh .rh-cv .rh-miss { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 12px; color: var(--amber); padding: 12px; text-align: center; }
 .rh .rh-sc .rh-in2 { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1 1 auto; }
@@ -1761,6 +1773,54 @@ def _neutral(r: pipeline.Row) -> Tuple[str, str]:
     return (pipeline.STAGE_ZH.get(r.stage, r.stage), "账本里没有它的运行，所以没有曲线")
 
 
+def _rank(
+    r: pipeline.Row, c: Optional["curves.Cover"], f: Optional[figures.Figure]
+) -> int:
+    """The gallery's default order: in the pool, passed, a run with its curve, a run without, an exploration's figure,
+    words only."""
+    if r.stage == "pool":
+        return 0
+    if r.outcome == "pass":
+        return 1
+    if c:
+        return 2 if c.curve else 3
+    return 4 if f else 5
+
+
+def _figure_cover(f: figures.Figure) -> str:
+    """The main figure of a card's exploration as its cover (G277)."""
+    said = esc(f"{figures.LABEL}：{figures.caption(f.title) or '探索页里的图'}")
+    drawn = (
+        f'<img class="shot" src="{f.thumb}" alt="{said}" title="{said}">'
+        if f.thumb
+        else figures.svg(f)
+    )
+    return drawn + f'<span class="sbl xpl">{figures.LABEL}</span>'
+
+
+def _figure_block(f: figures.Figure) -> str:
+    """The cover's figure on the card's own page: larger, with its caption and what each colour stands for."""
+    said = figures.caption(f.title)
+    drawn = (
+        f'<div class="cv cvpic"><img class="shot" src="{f.picture}" alt="{figures.LABEL}"></div>'
+        if f.picture
+        else f'<div class="cv cvbig">{figures.svg(f, 720, 220)}</div>'
+    )
+    named = [(i, s) for i, s in enumerate(f.series) if s.name]
+    keys = "".join(
+        f'<span><i class="f{i + 1 if i < figures.COLOURS else 0}">■</i>{esc(s.name)}</span>'
+        for i, s in named[:8]
+    )
+    where = "笔记本" if f.source.endswith(".ipynb") else "探索页"
+    return (
+        drawn
+        + (f'<div class="flg">{keys}</div>' if len(named) > 1 else "")
+        + f'<p class="mute small">{figures.LABEL}。'
+        + (f"{esc(said)}。" if said else "")
+        + f"取自这张卡的{where}，数字没有重算。</p>"
+    )
+
+
 def _pct(x: Optional[float]) -> str:
     return "—" if x is None else f"{x * 100:.1f}%"
 
@@ -1823,6 +1883,7 @@ def _run_word(verdict: str) -> str:
 def _scard(
     r: pipeline.Row,
     c: Optional["curves.Cover"],
+    f: Optional[figures.Figure],
     links: Links,
     owners: FrozenSet[str],
     facts,
@@ -1839,6 +1900,8 @@ def _scard(
             )
     elif c:
         cover = f'<div class="miss">{esc(c.problem)}</div>'
+    elif f:
+        cover = _figure_cover(f)
     else:
         head, why = _neutral(r)
         cover = f'<div class="neutral"><div><b>{esc(head)}</b>{esc(why)}</div></div>'
@@ -1867,18 +1930,11 @@ def _scard(
             + f" · {esc(c.run)}</div>"
         )
     else:
-        nums = f'<div class="prov">{esc(pipeline.STAGE_ZH.get(r.stage, r.stage))} · 最近 {esc(r.date or "—")}</div>'
-    rank = (
-        0
-        if r.stage == "pool"
-        else 1
-        if r.outcome == "pass"
-        else 2
-        if c and c.curve
-        else 3
-        if c
-        else 4
-    )
+        # a picture took the place of the words on the cover: they move down here
+        stage = (
+            _neutral(r)[0] + " · 没有回测" if f else pipeline.STAGE_ZH.get(r.stage, r.stage)
+        )
+        nums = f'<div class="prov">{esc(stage)} · 最近 {esc(r.date or "—")}</div>'
     hay = " ".join(
         (
             r.id,
@@ -1895,7 +1951,7 @@ def _scard(
     pills = _pill(st) + _outcome_pill(r)
     return (
         f'<div class="sc{" sandbox" if c and c.sandbox else ""}" data-q="{esc(hay)}" '
-        f'data-st="{st}" data-fam="{esc(fam)}" data-date="{esc(r.date)}" data-out="{r.outcome}" data-rank="{rank}" data-curve="{int(bool(c and c.curve))}">'
+        f'data-st="{st}" data-fam="{esc(fam)}" data-date="{esc(r.date)}" data-out="{r.outcome}" data-rank="{_rank(r, c, f)}" data-curve="{int(bool(c and c.curve))}">'
         f'<a class="go" href="{esc(links.topic(r.id))}"><div class="cv">{cover}</div><div class="in2">'
         f'<div class="top2"><span class="id">{r.id}</span><span>{pills}</span></div>'
         f'<div class="nm">{esc(r.zh or r.slug)}</div>'
@@ -1926,19 +1982,11 @@ def _tile_reports(row: pipeline.Row, links: Links) -> str:
 
 
 def gallery_rows(v: state.View) -> List[pipeline.Row]:
-    """Every card but the method cards, in the default order: pool, then passed, then the ones with a curve, newest first."""
+    """Every card but the method cards, in the default order (:func:`_rank`), newest first within each."""
     rows = [r for r in v.rows if r.bucket != "method"]
 
-    def rank(r: pipeline.Row) -> int:
-        c = v.covers.get(r.id)
-        if r.stage == "pool":
-            return 0
-        if r.outcome == "pass":
-            return 1
-        return 2 if c and c.curve else 3 if c else 4
-
     rows.sort(key=lambda r: r.date or "", reverse=True)
-    rows.sort(key=rank)
+    rows.sort(key=lambda r: _rank(r, v.covers.get(r.id), v.figures.get(r.id)))
     return rows
 
 
@@ -1981,20 +2029,23 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
         + '<input type="checkbox" class="sbx" id="rh-sbx" checked>'
         + tools
         + '<div class="gal" data-drawn>'
-        + "".join(_scard(r, cov.get(r.id), links, owners, facts, lo, hi) for r in rows)
+        + "".join(
+            _scard(r, cov.get(r.id), v.figures.get(r.id), links, owners, facts, lo, hi)
+            for r in rows
+        )
         + "</div>"
         + _read(
             "每张卡一个策略想法；封面是它在账本里记录的那次运行保存下来的收益曲线（超过现金的部分，1 元长成多少，对数刻度，所有卡同一把尺子："
             f"纵轴从 {lo:g} 到 {hi:g}），蓝线是这本账，灰线是它要打败的比较对象，两条线都调到每年 10% 波动：冒的险一样大，线越陡夏普越高。横轴是那次运行自己的起止年份。"
             "右上的“通过”只给可以放进策略池、或已经在池里的策略；检验过了线、但被别的条件或审查挡下的，也写“没通过”。"
-            "下面三个数来自同一次运行：夏普、最大回撤（也是 10% 波动下的）、统计检验过没过线，小字是比较对象的；最小的一行是运行的日期、种类和编号。没有运行的卡，封面写它走到哪一步、为什么没有曲线。"
-            "已在策略池的和通过的排在最前，然后是有曲线的。"
+            "下面三个数来自同一次运行：夏普、最大回撤（也是 10% 波动下的）、统计检验过没过线，小字是比较对象的；最小的一行是运行的日期、种类和编号。没有回测的卡，封面是它探索页里的第一张图（左上角写着“探索图，不是检验结果”，尺子是那张图自己的），连图也没有的写它走到哪一步。"
+            "已在策略池的和通过的排在最前，然后是有曲线的，再是有探索图的。"
             + ("可以按状态、类别筛，按最近动静排；" if live else "静态副本不能筛选和搜索；")
             + "右上的开关隐藏训练沙盒的曲线（报告章程草稿的问题 Q8 还没定）。",
             f"{len(rows)} 张卡（方法卡不算）里，{sum(r.outcome == 'pass' for r in rows)} 张通过，"
             f"{sum(r.outcome == 'fail' for r in rows)} 张没通过，其余没检验过或还没做完。{len(with_run)} 张在账本里有运行，其中 {len(cvs)} 张画出了曲线，"
             f"{len(missing)} 张的运行没有保存每天的收益（封面写“曲线文件缺失”）；训练沙盒的曲线现在有 {len(sandbox)} 条。"
-            f"其余 {len(rows) - len(with_run)} 张还没有回测。",
+            f"其余 {len(rows) - len(with_run)} 张还没有回测，其中 {len(v.figures)} 张的封面是探索图。",
         )
     )
 
@@ -2187,7 +2238,7 @@ def topic(
         + (f"。{_why(row)}" if row.reason else "")
         + "</div>"
     )
-    chart, plotly = _topic_curve(row, cover)
+    chart, plotly = _topic_curve(row, cover, v.figures.get(row.id))
     head += chart
     if row.reason and row.reason_zh:
         head += _fold("why", f"原文（{esc(row.reason_from)}）", f"<p>{esc(row.reason)}</p>")
@@ -2257,11 +2308,20 @@ def topic(
     )
 
 
-def _topic_curve(row: pipeline.Row, c: Optional["curves.Cover"]) -> Tuple[str, str]:
-    """The topic page's curve: the shared book chart (G139) of the same recorded run as the card's cover, or why none."""
+def _topic_curve(
+    row: pipeline.Row,
+    c: Optional["curves.Cover"],
+    f: Optional[figures.Figure] = None,
+) -> Tuple[str, str]:
+    """The topic page's curve: the shared book chart (G139) of the same recorded run as the card's cover; for a card
+    without a run its exploration's main figure and why there is no curve."""
     if c is None:
         head, why = _neutral(row)
-        return f'<p class="mute small">没有回测曲线：{esc(head)}，{esc(why)}。</p>', ""
+        return (
+            (_figure_block(f) if f else "")
+            + f'<p class="mute small">没有回测曲线：{esc(head)}，{esc(why)}。</p>',
+            "",
+        )
     where = f"{c.date} 的{c.kind_zh}（{esc(c.run)}）"
     sharpe = "—" if c.sharpe is None else f"{c.sharpe:.2f}"
     if not c.curve or c.daily is None:

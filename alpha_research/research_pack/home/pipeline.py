@@ -166,6 +166,7 @@ class Row:
     verdict: str = ""
     reason: str = ""  # why it stands there; always set for held and done
     reason_zh: str = ""  # its Chinese summary, '' when none is on file or the record has changed since
+    zh_gap: str = ""  # why the reason shows in English: "旧" (the Chinese is of an earlier reason) or "没写"
     reason_from: str = ""  # the record the reason is quoted from
     blocked: str = ""  # what the card still lacks: its own last `blocked by:` line, unless that says none
     rule_why: str = ""  # the written reason a card is marked in card_reasons_zh.yaml
@@ -548,6 +549,8 @@ def build(
         told = (reasons_zh or {}).get(cid) or {}
         if told.get("of") == fingerprint(row.reason):
             row.reason_zh = str(told.get("zh", ""))
+        elif row.reason:
+            row.zh_gap = "旧" if told.get("zh") else "没写"
         if row.goals and row.bucket != "active":
             row.reason_zh = ""
             row.reason = f"队列里正在做（{'、'.join(row.goals)}）；此前：{row.verdict}"

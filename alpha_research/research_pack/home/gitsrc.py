@@ -11,7 +11,7 @@ import subprocess
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 SGT = timezone(timedelta(hours=8))
 _MERGE = re.compile(r"^Merge pull request #(\d+) from \S+?/(\S+)")
@@ -79,6 +79,18 @@ class GitSource:
             parts = meta.split()
             if path and len(parts) >= 4 and parts[3].isdigit():
                 got[path] = int(parts[3])
+        return got
+
+    def blobs(self, sha: str, paths: Sequence[str]) -> Dict[str, str]:
+        """The content id of every given file that exists: it changes only when the file does."""
+        if not paths:
+            return {}
+        out = self._git("ls-tree", "-r", "-z", sha, "--", *paths)
+        got = {}
+        for rec in out.decode("utf-8", "replace").split("\0"):
+            meta, _, path = rec.partition("\t")
+            if path:
+                got[path] = meta.split()[2]
         return got
 
     def read(self, specs: Iterable[str]) -> Dict[str, bytes]:
