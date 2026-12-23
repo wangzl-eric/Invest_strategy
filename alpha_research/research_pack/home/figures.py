@@ -205,6 +205,16 @@ def lender(f: "Figure", card: str) -> str:
     return ids[0] if ids and card not in ids else ""
 
 
+def shared(f: "Figure", card: str) -> str:
+    """Who else is told on the page this figure stands on, in words; empty when the page is the card's own. A market's
+    exploration carries no card in its name: several cards open it (card_reports.yaml).
+    """
+    other, name = lender(f, card), f.source.rsplit("/", 1)[-1]
+    if other:
+        return f"和 {other} 共用"
+    return "和别的卡共用" if name.endswith("_数据探索.html") and "IDEA-" not in name else ""
+
+
 def remarks(f: "Figure") -> str:
     """What the drawing leaves out of its page's figure, and what its dashed line is."""
     said = ""

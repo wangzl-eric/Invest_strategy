@@ -1,0 +1,8 @@
+### 2026-12-23 — G279: exploration page of commodity funds, serves IDEA-053 (researcher session explore-commodity)
+- One page on why commodity funds lose while the price does not, with a section on IDEA-053 (recorded FAIL of 2026-11-08, quoted, not run again). The plan was committed before any data was read. No look spent, no trial.
+- 2007 to 2023: nearest crude contract +17%, USO -84%; UNG's yearly shortfall of 28.1 log points is 26.6 points of contract slope. USL (12 months) -3% against USO -73% from 2010-07 to 2025-09. GSG follows CPI (+0.79) and still falls in the worst stock months; gold does the reverse.
+- Not possible: distance from spot (no spot series in the lake; the EIA's nearest contract stands in, to 2024-04-05), DBC and UGA (not in the lake). No CME, ICE or Cboe file was read and no local page was made.
+- Open: `card_reports.yaml` cannot make this page the 数据探索 of IDEA-053, because `reports.py` takes a page's kind from a name that carries an IDEA number. The page is linked through `reviews:` in `study.yaml` and shows as a related page.
+- Second reading the same day by another agent: 40 numbers counted again from the raw files, all agree. Corrected on the page: the recorded IDEA-053 run's gain is the long and short book's, its long-only book lost (words only: the curve behind it is exchange data); the Treasury's -0.55 with CPI comes from 2021 on (-0.06 to 2020); gas is 2008 to 2023, not 2007; "commodities fell in both easing cycles" left out that gold rose. Titles and unclear sentences rewritten.
+- Files: `knowledge/studies/2026-12-23_exploration_commodity-funds/`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE

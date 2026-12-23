@@ -1,0 +1,35 @@
+id: 2026-12-23_exploration_when-to-hold-less-stock
+date: 2026-12-23
+title: "Exploration: US stocks, when to hold less"
+question: "What do the gauges of eight cards (trend, volatility, VIX curve, sentiment, stock-bond correlation, trigger crowding) look at, when were they on, how far do they agree and where did they stand in the falls of the S&P 500; and what do US stocks themselves look like?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: ETF bars (daily total return), SPY and seven others
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY, IWM, EFA, EEM, IEF, TLT, GLD, GSG]
+    read_from: 1993-01-29
+    frequency: daily
+    check: signed-off
+  - name: bills, VIX and VIX3M as FRED carries them, CPI, yields, credit spread, dollar index, policy rate
+    dataset: fred/macro/global/native
+    series: [DTB3, VIXCLS, VXVCLS, CPIAUCSL, DGS10, DFII10, BAA10Y, DTWEXBGS, DFF]
+    read_from: 1993-01-01
+    frequency: daily
+    check: signed-off
+    note: "CPI is read from 1992-01 only to form the twelve-month change of 1993"
+  - name: saved signals, weights and book returns of the recorded runs of the eight cards
+    source: data/signal_runs/ (local, git-ignored)
+    series: [stock_bond_corr_regime_idea001, cond_sbcorr_gate_6040_bond_leg, bab_equity_xs_idea008, cond_thresh_disp_gate_track_a_rp, tsmom_12_1_track_a, cond_trend_gate_equity_rp, trend_saturation_track_a_idea040, cond_vix_term_gate_equity_rp, cond_rv_stress_gate_equity_rp, cond_vol_blend_track_a_rp, vol_spike_idea052]
+    read_from: 2003-01-01
+    frequency: daily
+    check: spot-checked
+  - name: NBER recession dates
+    source: knowledge/shared/eda/nber_cycles.yaml
+    read_from: none
+    frequency: monthly
+    check: spot-checked
+report: 2026-12-23_美股什么时候少拿一点_数据探索.html
+ideas: [IDEA-001, IDEA-008, IDEA-036, IDEA-037, IDEA-040, IDEA-047, IDEA-048, IDEA-052]
+verdict: "Description only, no look spent. In the 14 falls of 10% or more since 1993 no gauge was early: the VIX spike came on a median 9 sessions after the high with 3.8% already lost (13 of 14), the one-year trend with 11.5% lost (8 of 14). Trend and 'already 10% down' are nearly one gauge (on together 78% of trend days); five stress gauges were all on in 56 of 4,484 days. In the recorded test the trend gate cut average stock from 63% to 27%; at the same 10% volatility both hold about the same stock on average (58% against 56%) but 26% against 50% in the worst tenth of stock months, which lose 1.7% against 3.8% a month; the Sharpe is 0.27 against 0.28 and the drawdown 28.9% against 27.2%, so it is insurance and no extra return. The VIX curve was inverted on 118 days in 20 months and still at only 5 month ends. 3 of the 14 falls had a recession. In the worst tenth of stock months IEF made +2.0% before 2020 and -1.1% since (9 months); all of the fall is 2022, the other 4 months average +1.0%."
+next_step: "None planned. Three ideas are written on the page, none tested. The page is the exploration of its eight cards (card_reports.yaml)."

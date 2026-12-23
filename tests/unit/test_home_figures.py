@@ -294,6 +294,10 @@ def test_what_the_small_drawing_leaves_out_is_said():
     f = figures.Figure("斜率", page)
     assert figures.lender(f, "IDEA-099") == "IDEA-097"
     assert figures.lender(f, "IDEA-097") == ""
+    assert figures.shared(f, "IDEA-099") == "和 IDEA-097 共用"
+    assert figures.shared(f, "IDEA-097") == ""
+    f.source = "knowledge/studies/s/2026-12-23_商品基金_数据探索.html"  # a market's page: several cards open it
+    assert figures.shared(f, "IDEA-053") == "和别的卡共用"
 
 
 def test_lying_bars_keep_their_names_and_their_reference_line_when_small():

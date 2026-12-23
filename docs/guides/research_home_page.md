@@ -154,7 +154,9 @@ address with the new page. The frozen strategy tracker and earlier tracker entri
 
 **Which page a card shows** (`home/reports.py`): a page whose name carries the card, in a study or spec folder or
 committed elsewhere; a copy in the owner's reports folder only when nothing is committed. Another card's page counts
-only when `alpha_research/research/card_reports.yaml` names it for this card. The same file decides when a card has two
+only when `alpha_research/research/card_reports.yaml` names it for this card. So does the page of a whole market, whose
+name has no card number (`日期_短名_数据探索.html`, G279): one page can be the exploration of several cards, a line for
+each; without a line it is only a related page. The same file decides when a card has two
 pages of one kind:
 
 ```yaml
