@@ -34,7 +34,7 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | address | shows |
 |---|---|
 | `/` | the home page; an open page asks for changes every minute |
-| `/embed` | the same page without its title bar, for a frame in the IBKR Analytics app (G213) |
+| `/embed` | the same page without its title bar, dark, for a frame in the IBKR Analytics app (G213, G272) |
 | `/topic/IDEA-105` | one card's thread: its exploration and backtest pages, then every record about it, newest first |
 | `/topic/IDEA-105/family` | the threads of all cards it grew from, or that grew from it, merged |
 | `/findings` | the findings library (G247) |
@@ -121,12 +121,36 @@ What a person writes once, all optional, in `card_reasons_zh.yaml` beside `zh` a
 
 A theme's Chinese name is `zh:` in its `theme.yaml`; a model's short name is `short:` in the lineage registry (at most 12 characters).
 
+## The look (G272 step 2, 2026-12-24, DX183)
+
+The home page, card pages, 发现库 and 策略篮子 are light: white paper, thin rules, the system font with PingFang SC,
+numbers in DIN Alternate. The page a reader comes from is white too (reports keep their own white pages). The colours are
+tokens at the top of `page.CSS`; change a colour there, not in a rule.
+
+Colour says three things only:
+
+- **amber**: it waits on the owner (the mark 等你决定, the question cards, the tile that counts them);
+- **green**: a passed gate (the word 通过 on a card);
+- **red**: a failed gate (the word 没通过).
+
+Every other status is plain words in a thin frame; 卡住 has a stronger frame. Charts keep their own colours, which the
+text under them names (blue the book, grey the baseline, orange the pool).
+
+**Dark is for the dashboard's frame.** `/embed` sits in the dark IBKR Analytics app, so it is served with the dark set
+(`.rh.rh-dark`, the same tokens, the dashboard's grounds). A page opened by a click inside that frame (a card, 发现库,
+策略篮子) turns dark by a small script (`page._FRAMED`); the static copy and the friends' edition have none.
+
+**Nothing is cut.** No `line-clamp`, no `…`, no scrolling inside a panel: a long name wraps and the page scrolls. A test
+holds it (`test_no_sentence_is_cut`).
+
+**The verdict stands once.** A card page whose verdict sentence opens with 通过 or 没通过 shows no pill with the same word
+above it, and the note on what a pass does not mean follows the sentence.
+
 ## Layout (G213)
 
 *2026-12-21, goal G213: the rendering was redrawn; every number and every source stayed as in G191.*
 
-The page is a dark dashboard in the look of the IBKR Analytics app (`dashboard/frontend`, its CYBORG colours, Inter,
-11 px upper-case labels, thin borders, one blue accent). It fills the window. A fixed top bar holds the title, the read
+It fills the window. A fixed top bar holds the title, the read
 time, a mark (实时 on the server, 静态副本 in the static copy) and the tabs. The tabs are radio buttons and CSS, so they
 work in the static copy too, and the live refresh keeps the chosen tab. A link such as `/#gal` opens a tab.
 
@@ -140,10 +164,10 @@ work in the static copy too, and the live refresh keeps the chosen tab. A link s
   - **研究管线**, a board with one column per stage: idea, EDA, screen (with pre-check), review (with adversarial
     review), pool. Every card that is not a method card sits in exactly one column. Its pill says where it stands:
     等你决定 (an open question names it, or its own reason waits for the owner), 等主管决定, 在做, 入池备选 (passed, not in the pool yet), 在策略池, 停住,
-    排队 or 已结束. Each pill is a dot and a word, so
-    colour never carries the meaning alone. Stopped and finished cards fold under their column.
+    排队 or 已结束. Each pill is a word in a thin
+    frame, so colour never carries the meaning alone. Stopped and finished cards fold under their column.
 
-  The question panel and each column scroll inside themselves.
+  The question panel and the board grow with their contents; the page scrolls, not the panels.
 - **策略卡片**, the gallery: one card per IDEAS card, method cards left out. See "Strategy cards" below.
 - **精力分布** has two column charts for the last six weeks, each with its numbers table folded under it:
   - figure 1, trials and predictive looks (table 1);

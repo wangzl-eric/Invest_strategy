@@ -464,7 +464,7 @@ _FIND_TAB = (
 
 def _shell(title: str, inner: str, script: str = "", head: str = "") -> str:
     """The live page's shell without the notes written inside its style sheet."""
-    text = page._shell(title, inner, script, head)
+    text = page._shell(title, inner, script, head, framed=False)
     end = text.index("</style>")
     return re.sub(r"/\*.*?\*/", "", text[:end], flags=re.S) + text[end:]
 

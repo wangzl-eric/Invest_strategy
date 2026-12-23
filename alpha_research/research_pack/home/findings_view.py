@@ -252,23 +252,24 @@ def card_block(card: str, v: "state.View", links: "page.Links") -> str:
 MARKET_CSS = (
     ".rh-mhead{margin:0 0 8px}"
     ".rh-market{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}"
-    ".rh-market a{display:block;padding:7px 12px;border:1px solid #2a2e35;border-radius:6px;background:#14171c}"
-    ".rh-market b{display:block;font-size:13px;font-weight:600}.rh-market span{font-size:11px;color:#9094a1}"
+    ".rh-market a{display:block;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg2)}"
+    ".rh-market b{display:block;font-size:13px;font-weight:600}.rh-market span{font-size:11px;color:var(--tx3)}"
 )
 
 CSS = (
     "ul.rh-flist{list-style:none;margin:0;padding:0}"
-    ".rh-fitem{padding:10px 0;border-bottom:1px solid #2a2f3a}"
+    ".rh-fitem{padding:10px 0;border-bottom:1px solid var(--line2)}"
     ".rh-fzh{font-size:15px;line-height:1.6}"
     ".rh-fmeta{margin:4px 0}"
     ".rh-fchip{display:inline-block;margin:0 6px 4px 0;padding:1px 8px;border-radius:10px;font-size:12px;"
-    "background:#222833;color:#b8c0cc}"
-    ".rh-fchip.rh-use{background:#1d3550;color:#cfe3ff}.rh-fchip.rh-evidence{background:#3a3220;color:#f1dfae}"
-    ".rh-fsub{font-size:12px;color:#8b94a3}.rh-fcard{font-weight:600}"
+    "background:var(--bg2);color:var(--tx2)}"
+    ".rh-fchip.rh-use{background:var(--say);color:var(--blue)}"
+    ".rh-fchip.rh-evidence{background:transparent;color:var(--tx);border:1px solid var(--line)}"
+    ".rh-fsub{font-size:12px;color:var(--tx3)}.rh-fcard{font-weight:600}"
     ".rh-ffilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}"
-    ".rh-ffilters fieldset{border:1px solid #2a2f3a;border-radius:8px;padding:6px 10px}"
-    ".rh-ffilters legend{font-size:13px;color:#b8c0cc}.rh-ffilters label{display:block;font-size:13px;line-height:1.7}"
-    ".rh-ffilters .rh-n{color:#8b94a3}"
+    ".rh-ffilters fieldset{border:1px solid var(--line);border-radius:4px;padding:6px 10px}"
+    ".rh-ffilters legend{font-size:13px;color:var(--tx2)}.rh-ffilters label{display:block;font-size:13px;line-height:1.7}"
+    ".rh-ffilters .rh-n{color:var(--tx3)}"
 )
 
 SCRIPT = """
