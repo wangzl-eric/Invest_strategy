@@ -162,8 +162,10 @@ entry has one Chinese title made from what happened (建卡, 写好探索计划,
 has a curve with a lineage id, the shared book chart (`knowledge.shared.book_chart`, G139) of the same saved run follows, on a light
 panel, with 怎么看 and 说明什么 under it. Then comes the thread as a vertical timeline, by date from new to old; within
 a day the entries without a time come first, and the owner's own decision (`*pool pick:*`) before all of them. A lead's close
-that the owner's later pick overrules says so. A filled dot is a record and a hollow dot is a summary. The report, family and decisions sit in a side column, which moves under the timeline on a
-phone.
+that the owner's later pick overrules says so. A filled dot is a record and a hollow dot is a summary. The card's reason
+stands once, at the head of the page; on the family page another card's reason stands under the event it was written for,
+and under none when it names a later day or the event said something else (G284). The report, family and decisions sit in a
+side column, which moves under the timeline on a phone.
 
 ### Two pages per card (G246, owner decision DX178; before it: one report per card, G224, DX173)
 
@@ -248,11 +250,13 @@ one kind and `card_reports.yaml` does not choose, when a committed page of a car
 converted page is older than its Markdown or its Chinese front, or when any card has no Chinese line in
 `alpha_research/research/cards_zh.yaml`. Since G284 it also fails when an `eda_zh.md` was written for an older `eda.md`
 (its first line carries the hash), when a front has a number that neither `eda.md` nor `eda_results.json` has (rounding,
-percent and basis points are understood), when the front of an exploration on exchange data has a measured number, and when
-a concluded English `eda.md` in a folder dated 2026-12-24 or later has no `eda_zh.md`; older ones are printed as `WARN`. It runs as the pre-commit hook `check-card-reports` and as check 8 of the
-process audit (`python -m alpha_research.audit`). It reads the working tree, never the owner's reports folder. It does
-not yet check what an exploration page contains: that list becomes a check after the owner has seen the model page
-(G245). The two credit folders are named by G245 and are exempt from the name pattern until then.
+percent and basis points are understood), when the front of an exploration on exchange data has a measured number, when the
+结果 column of its table says anything but 成立, 不成立 or 说不清, and when a concluded English `eda.md` in a folder dated
+2026-12-24 or later has no `eda_zh.md`; older ones are printed as `WARN`. It runs as the pre-commit hook
+`check-card-reports` and as check 8 of the process audit (`python -m alpha_research.audit`). It reads the working tree,
+never the owner's reports folder. It does not yet check what an exploration page contains: that list becomes a check after
+the owner has seen the model page (G245). The two credit folders are named by G245 and are exempt from the name pattern
+until then.
 
 **The research browser's test pages** (`data/research_browser/tests/`, git-ignored) are built from the saved stages,
 with no backtest, no trial and no re-run: `python -m alpha_research.research_pack index --browser-only` writes only that
@@ -264,7 +268,7 @@ build leaves the old pages and is shown in the 来源 table.
 
 *2026-12-22, owner request.* Every concluded EDA has a **walkthrough notebook** and its saved files reachable from its
 card's page, block 「数据探索的中间结果」. Where a study keeps both notebooks and has `explore_cells.py`, the button there opens
-the computed one, `eda_walkthrough.ipynb` (G271).
+the computed one, `eda_walkthrough.ipynb` (G271). The files are folded, and the folder's name with them (G284).
 
 - **The notebook** (`eda.ipynb`, or `eda_walkthrough.ipynb` beside a notebook someone worked in): one section per `eda.md`
   section with the text as written, and under it the saved outputs of that step as tables and Plotly charts

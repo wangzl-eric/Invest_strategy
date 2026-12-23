@@ -190,7 +190,8 @@ def test_the_findings_page_lists_each_finding_with_filters_and_links():
     assert 'href="/topic/IDEA-120"' in html
     assert 'data-product="rates"' in html
     assert 'name="when" value="after_stress"' in html
-    assert "发现库" in html
+    # the tab bar is the one of every other page, with this page marked
+    assert '<a aria-current="page" href="/findings">发现库</a>' in html
 
 
 def test_the_page_sorts_by_use_newest_first_and_names_a_payer_only_when_there_is_one():

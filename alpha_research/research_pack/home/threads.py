@@ -389,15 +389,26 @@ _REASON_OF = {
 
 
 def _tell(row: pipeline.Row, entries: Sequence[Entry]) -> None:
-    """Put the card's Chinese reason under the newest entry it was written for."""
+    """Put the card's Chinese reason under the newest entry it was written for. The head of the page shows it in any case,
+    so an entry it does not fit stays without: a card closed after "go and test it", or a reason that names a later day.
+    """
     what = _REASON_OF.get(row.reason_from)
-    if what == "eda" and any(
-        e.decision and e.decision != e.recommendation for e in row.edas[-1:]
-    ):
+    last = row.edas[-1] if row.edas else None
+    if what == "eda" and last and last.decision not in ("", last.recommendation):
         what = "decision"  # the lead decided otherwise: the reason is theirs, not the recommendation's
     e = next((e for e in entries if e.what == what), None)
-    if e and row.reason_zh:
-        e.lines = [row.reason_zh]
+    if not e or not row.reason_zh:
+        return
+    if any(d > e.at[:10] for d in re.findall(r"20\d\d-\d\d-\d\d", row.reason_zh)):
+        return
+    if (
+        what == "eda"
+        and last
+        and row.bucket == "done"
+        and last.recommendation in ("spec", "screen")
+    ):
+        return
+    e.lines = [row.reason_zh]
 
 
 def order(e: Entry) -> str:

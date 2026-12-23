@@ -1584,10 +1584,28 @@ def test_a_reason_stands_under_the_decision_it_explains(recommended, decided, un
         threads.Entry("2026-12-19", "summary", w, w) for w in ("eda", "decision")
     ]
     eda = SimpleNamespace(recommendation=recommended, decision=decided)
-    threads._tell(
-        SimpleNamespace(reason_from="探索分析", reason_zh="关闭。", edas=[eda]), entries
+    row = SimpleNamespace(
+        reason_from="探索分析", reason_zh="关闭。", edas=[eda], bucket="done"
     )
+    threads._tell(row, entries)
     assert [e.what for e in entries if e.lines] == [under]
+
+
+@pytest.mark.parametrize(
+    "recommended, said",
+    [
+        # IDEA-075: "建议去做检验" had "关闭，设定写了没有跑" under it
+        ("spec", "关闭，设定写了没有跑。"),
+        # IDEA-076: what was found on 22 December stood under 7 December
+        ("close", "关闭。2026-12-22 看过一次收益：没有效果。"),
+    ],
+)
+def test_a_reason_does_not_stand_under_an_event_it_does_not_fit(recommended, said):
+    entries = [threads.Entry("2026-12-07", "summary", "eda", "探索做完")]
+    eda = SimpleNamespace(recommendation=recommended, decision="")
+    row = SimpleNamespace(reason_from="探索分析", reason_zh=said, edas=[eda], bucket="done")
+    threads._tell(row, entries)
+    assert not entries[0].lines
 
 
 def test_a_new_card_reaches_the_page_by_itself(home, tmp_path):

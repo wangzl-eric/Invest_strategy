@@ -98,6 +98,9 @@ CSS = """
 .rh .rh-tabs label, .rh .rh-tabs a { display: inline-block; padding: 8px 12px 9px; font-size: 13px; font-weight: 500;
   color: var(--tx2); cursor: pointer; white-space: nowrap; border-radius: 6px 6px 0 0; position: relative; }
 .rh .rh-tabs label:hover, .rh .rh-tabs a:hover { color: var(--tx); background: var(--hover); text-decoration: none; }
+.rh .rh-tabs a[aria-current] { color: var(--blue); }
+.rh .rh-tabs a[aria-current]::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px;
+  background: var(--blue); border-radius: 2px 2px 0 0; }
 .rh .rh-tabs .rh-cnt { color: var(--tx3); font-weight: 400; margin-left: 4px; }
 .rh-tab-css
 .rh .rh-panes { max-width: 1440px; margin: 0 auto; padding: 14px 20px 28px; }
@@ -355,6 +358,9 @@ CSS = """
   .rh table.rh-stack td { display: block; padding: 2px 0; border: 0; text-align: left; white-space: normal; }
   .rh table.rh-stack td:empty { display: none; }
   .rh table.rh-stack td[data-h]::before { content: attr(data-h) "："; color: var(--tx3); font-size: 12px; }
+  .rh table.rh-fit th { white-space: normal; vertical-align: bottom; }
+  .rh table.rh-fit th, .rh table.rh-fit td { padding-left: 5px; padding-right: 5px; }
+  .rh table.rh-fit td:first-child { min-width: 8em; }
 }
 """
 
@@ -664,7 +670,7 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
             + "、".join(a(links.lab(m), m.rsplit("/", 1)[-1]) for m in mine)
             + "</p>"
         )
-    for folder, items in found:
+    for nth, (folder, items) in enumerate(found, start=1):
         rows = []
         for it in items:
             if not out_mod.openable(it.path) and not it.path.endswith(
@@ -689,13 +695,15 @@ def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
                 f'<p><b>{a(links.lab(nb), "在 JupyterLab 里打开笔记本")}</b>'
                 '<span class="mute small">（点开就登录好了；要全部重跑，点菜单 Run → Run All Cells）</span></p>'
             )
+        name = folder.rsplit("/", 1)[-1]
+        which = f"<p><b>第 {nth} 份，{esc(name[:10])}</b></p>" if len(found) > 1 else ""
         parts.append(
-            f'<p class="small mute">{esc(folder.rsplit("/", 1)[-1])}</p>{lab}'
+            which
+            + lab
             + _fold(
                 "out-" + folder,
                 f"这个文件夹里的 {len(rows)} 个文件",
-                "<ul>" + "".join(rows) + "</ul>",
-                len(found) == 1 and len(rows) <= 12,
+                f'<p class="small mute">{esc(name)}</p><ul>{"".join(rows)}</ul>',
             )
         )
     return head + "".join(parts) + "</section>"
@@ -706,9 +714,11 @@ def _table(
     rows: Sequence[Sequence[str]],
     nums: int = 99,
     stack: bool = False,
+    fit: bool = False,
 ) -> str:
     """Cells are HTML already. Columns from ``nums`` on are numbers. ``stack``: on a phone each row becomes a block, its
-    cells under each other with the column's name in front, so that a column of sentences keeps its width.
+    cells under each other with the column's name in front, so that a column of sentences keeps its width. ``fit``: a few
+    columns of numbers with long names; on a phone the names wrap and no column stands outside the page.
     """
 
     def line(cells: Sequence[str], tag: str) -> str:
@@ -725,7 +735,8 @@ def _table(
 
     body = "".join(f"<tr>{line(r, 'td')}</tr>" for r in rows)
     return (
-        f'<div class="scroll"><table{" class=stack" if stack else ""}><tr class="h">{line(head, "th")}</tr>'
+        f'<div class="scroll"><table{" class=stack" if stack else " class=fit" if fit else ""}>'
+        f'<tr class="h">{line(head, "th")}</tr>'
         f"{body}</table></div>"
     )
 
@@ -2358,7 +2369,7 @@ def _edge_block(c: Optional["curves.Cover"]) -> str:
     return (
         '<h2 class="gap">和标普 500 比，强在哪、弱在哪</h2>'
         + _edge_line(c, lead=False)
-        + _table(["", *[name for name, _ in books], "标普 500"], rows, 1)
+        + _table(["", *[name for name, _ in books], "标普 500"], rows, 1, fit=True)
         + _read(
             "前三行看赚得多不多、跌得深不深、和标普 500 同不同步"
             + ("，后两行看标普大跌时它跟不跟着跌" if f.n else "")
@@ -2728,6 +2739,7 @@ def _top(
     tabs: bool = True,
     embed: bool = False,
     findings: str = "",
+    on_findings: bool = False,
 ) -> str:
     mark = (
         '<span class="live"><i></i>实时</span>'
@@ -2739,8 +2751,12 @@ def _top(
         nav = "".join(f'<label for="rh-t-{k}">{t}</label>' for k, t in TABS)
     else:
         nav = "".join(a(f"{home_url}#{k}", t) for k, t in TABS)
-    if findings:  # the findings library (G247): its own page, one link
-        nav += a(findings, "发现库")
+    if findings:
+        # the findings library (G247): its own page, one link, marked when it is the page being read
+        link = a(findings, "发现库")
+        nav += (
+            link.replace("<a ", '<a aria-current="page" ', 1) if on_findings else link
+        )
     return scope(
         '<header class="top"><div class="in">'
         + ("" if embed else f'<span class="brand">{brand}</span>')
@@ -2795,14 +2811,17 @@ def _english(text: str) -> bool:
     return not re.search(r"[\u4e00-\u9fff]", text)
 
 
-def _entry(e: Entry, links: Links, n: int, card: str = "", year: str = "") -> str:
+def _entry(
+    e: Entry, links: Links, n: int, card: str = "", year: str = "", said: str = ""
+) -> str:
+    """One event of the history. ``said``: what the head of the page has told already, it does not stand here again."""
     link = ""
     if e.link.startswith("pr:"):
         link = a(links.pr(int(e.link[3:])), "看改动")
     elif e.link:
         url = e.link if e.link.startswith("http") else links.repo(e.link)
         link = a(url, "看出处")
-    lines = [x for x in e.lines if x and not _english(x)]
+    lines = [x for x in e.lines if x and x != said and not _english(x)]
     body = (
         "<ul>" + "".join(f"<li>{esc(x)}</li>" for x in lines) + "</ul>" if lines else ""
     )
@@ -2969,7 +2988,7 @@ def topic(
     tl.append(
         '<ol class="tl">'
         + "".join(
-            _entry(e, links, n, c if family else "", str(v.now.year))
+            _entry(e, links, n, c if family else "", str(v.now.year), row.reason_zh)
             for n, (c, e) in enumerate(listed_)
         )
         + "</ol>"
