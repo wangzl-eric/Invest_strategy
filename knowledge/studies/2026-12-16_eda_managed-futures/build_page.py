@@ -1,5 +1,5 @@
-"""IDEA-102 EDA page in Chinese (G161): 2026-12-17_IDEA-102_管理期货趋势展期_数据探索.html from the saved results (no look, no new statistic on returns).
 # flake8: noqa: E121, E122, E128 (the tables inside the page template follow the page, not the code)
+"""IDEA-102 EDA page in Chinese (G161): 2026-12-17_IDEA-102_管理期货趋势展期_数据探索.html from the saved results (no look, no new statistic on returns).
 
 Run: ``PYTHONPATH=. python knowledge/studies/2026-12-16_eda_managed-futures/build_page.py``.
 Reads eda_results.json, results/{rest,failure_review}.json, results/daily.csv.gz and results/positions_weekly.csv.gz;
