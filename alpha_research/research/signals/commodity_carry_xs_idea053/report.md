@@ -54,6 +54,8 @@ Checked against the data: [failtest.md](failtest.md).
 
 Incremental rank_ic after removing the baselines: -0.052 (t -1.78). Joint spanning α of the signal book vs the baselines: 2.70% per year, t 0.47.
 
+Note, 2026-12-23: silver and copper have no carry value for most of September and December, so the daily ranking then covers three funds, not five. Every month-end has all five, so the book is not affected.
+
 ![daily IC](report_assets/ic.png)
 
 ### By horizon

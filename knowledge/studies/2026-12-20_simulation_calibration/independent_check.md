@@ -23,7 +23,7 @@
 
 **The two cards with positive real looks, read from the cards, the EDA report and the ledger:**
 - **IDEA-075:** looks on 2026-12-07, t 2.36, 2.86 and 1.87 (rows 35 to 37). Lead decision "spec" the same day, then "close" on 2026-12-08 on a simulated 0.00. The page is right.
-- **IDEA-058:** looks on 2026-12-11, t 2.97, 1.32 and 1.71 (rows 49 to 51), all positive. Held for breadth on 2026-12-12, at 0.059. The page shows only the 2.97; the 1.32 is the look *beyond carry and momentum*.
+- **IDEA-058:** looks on 2026-12-11, t 2.97 (corrected to 1.91 on 2026-12-22, not significant), 1.32 and 1.71 (rows 49 to 51), all positive. Held for breadth on 2026-12-12, at 0.059. The page shows only the 2.97; the 1.32 is the look *beyond carry and momentum*.
 - The other eleven have no row in the ledger.
 
 *Small, not a condition:* table 6 gives IDEA-069 as 0.151, which is above the 10% line. The card closed it at about 0.04, under the screen's actual rule.
@@ -168,7 +168,7 @@ G177 lists IDEA-071, 076, 077, 081, 058 and 061. My G180 text listed only 071, 0
 | IDEA-071 | 0 of 20 made-up worlds | no | yes |
 | IDEA-076, 077, 081 | 13%, 18.5%, 0% (resampled, effect planted) | no | yes |
 | IDEA-061 | 0.059 and 0.125, planted tables; kept as a conditioner | no | yes |
-| IDEA-058 | 0.059, planted table; waits for breadth | **yes, positive: IC +0.037, t 2.97** | yes, but the positive look is not mentioned |
+| IDEA-058 | 0.059, planted table; waits for breadth | **yes, positive: IC +0.037, t 2.97** (corrected to 1.91 on 2026-12-22) | yes, but the positive look is not mentioned |
 | **IDEA-075** | **0.00, simulated markets; closed 2026-12-08** | **yes, positive: t 2.36, 2.86, 1.87** | **no** (only its priors, in A8) |
 | **IDEA-083** | 0.099, adjusted by hand from the planted table's 0.245 | no; the line held the looks | **no** |
 | **IDEA-084** | 0.175, planted table (7 of 40 histories) | no; the line held the look | **no** |

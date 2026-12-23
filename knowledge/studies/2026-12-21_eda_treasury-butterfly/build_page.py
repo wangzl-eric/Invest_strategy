@@ -113,7 +113,7 @@ def main() -> None:
     )
     cur.columns = ["net", "gross", "fly"]
     specs = {
-        "net": BookSpec("M-192 IDEA-109 国债期货蝶式回归账（扣 1 倍成本）", "按蝶式 252 天 z 分数反向持有，5% 波动，每天调整，扣半个最小变动价位加每张 1.5 美元",
+        "net": BookSpec("M-192 IDEA-109 国债期货蝶式回归账（扣 1 倍成本）", "按蝶式 252 天 z 分数反向持有，5% 波动，每天调整，扣一个最小变动价位加每张 1.5 美元",
                         "#1f5fbf", main=True, holds="ZT、ZF、ZN 三条腿", differs="主账", excess=True),
         "gross": BookSpec("M-193 IDEA-109 同一本账不扣成本", "同 M-192，不扣交易成本", "#e07b39", holds="同主账", differs="不扣成本", excess=True),
         "fly": BookSpec("M-194 IDEA-109 对照：一直做多蝶式腹部", "仓位固定为 1，不看 z，5% 波动，不扣成本", "#888888", dash="dash",
@@ -533,14 +533,14 @@ td,th{border:1px solid #ddd;padding:4px 7px;text-align:left;vertical-align:top}t
     body = f"""
 <h1>IDEA-109 EDA：国债期货 2s5s10s 蝶式，按偏离反向持有，能赚钱吗？（G228）</h1>
 <p class='note'>研究员 bond-state，2026-12-21。数据：CME ZT/ZF/ZN 期货（Databento，签收），pysystemtrade 每周 US2/US5/US10（到 2010-05），美国财政部拍卖，FRED 收益率。蝶式本身的结构读到 2025-09-30；账户收益和回归强度只读训练期到 2021-12-31，2022-01 到 2024-01 留给最终运行的结论（计划第 9 节）。</p>
-<div class='disc'><b>前提：</b>收益是期货的超额收益，占账户的比例；蝶式调到 5% 年化波动；仓位每天按前一天的信息调整；成本每条腿半个最小变动价位加每张 1.5 美元，日常调整和换月都算。</div>
+<div class='disc'><b>前提：</b>收益是期货的超额收益，占账户的比例；蝶式调到 5% 年化波动；仓位每天按前一天的信息调整；成本每条腿一个最小变动价位（原以为是半个，价差多算了一倍）加每张 1.5 美元，日常调整和换月都算。</div>
 <div class='toc'><b>目录：</b>结论 · 1. 怎么做的（公式、符号说明、成本算例）· 2. 账户走势（图 1，表 1）· 3. 链条逐环（图 2，表 2）· 4. 收益：三次看数（图 3，表 3）·
 5. 失败复盘（图 4、图 5，表 4–7）· 6. 标准面板（表 8–9）· 7. 观察 · 8. 接下来 · 9. 数字从哪里来</div>
 
 <h2>结论</h2>
 <div class='verdict'>
 <p><b>建议关闭（close）。</b>蝶式确实有一点均值回归（60 天方差比 0.75），但按 252 天 z 分数反向持有，不扣成本几乎不赚（每月 {pc(100 * g['mean'], 3)}，t {g['t']:.2f}；P7-1 t {l1['t']:.2f}；更早的每周数据 P7-2 t {l2['t']:.2f}），
-扣成本后每月亏 <b>{pc(-100 * l3['mean'])}</b>（t {l3['t']:.2f}，112 个月）。成本每年 {ce['cost_year_pct']:.1f}%：蝶式只是三条腿收益方差的 0.14%，要调到 5% 波动得放大约 13 倍，每半个价位都要付 13 遍。
+扣成本后每月亏 <b>{pc(-100 * l3['mean'])}</b>（t {l3['t']:.2f}，112 个月）。成本每年 {ce['cost_year_pct']:.1f}%：蝶式只是三条腿收益方差的 0.14%，要调到 5% 波动得放大约 13 倍，每一个价位都要付 13 遍。
 期货蝶式和现券曲线的弯曲度也只相关 0.24：它更多是交割和基差的噪声，不是卡片说的期限偏好压力。五次大事件都没超过 10% 线，问题出在平常的日子。</p>
 <p><b>更正（2026-12-23）：</b>本页的成本算多了。程序里写的“半个价位”其实是一整个价位，买卖价差被多算了一倍。改正以后成本大约少三分之一，和这本账自己的波动差不多大，扣完成本仍然亏钱。结论不变：不算成本它就几乎不赚。</p>
 <p>看到结果之后的一个方向：不扣成本的账户在高波动日子里每年赚约 10%，平常接近 0。危机里偏离会收回来，这是第 5 节的新假设，没有检验。</p>
@@ -556,7 +556,7 @@ td,th{border:1px solid #ddd;padding:4px 7px;text-align:left;vertical-align:top}t
 <div class='formula'>蝶式 $r^{{\\text{{fly}}}}_t=r^{{ZF}}_t+a_{{t-1}}r^{{ZT}}_t+b_{{t-1}}r^{{ZN}}_t$；5% 波动 $\\tilde r_t=k_{{t-1}}r^{{\\text{{fly}}}}_t$；标准分 $z_t=(P_t-\\bar P)/\\sigma_P$，$P_t=\\sum_{{s\\le t}}\\tilde r_s$；仓位 $q_t=-\\text{{clip}}(z_{{t-1}},-2,2)/2$；账户 $q_{{t-1}}\\tilde r_t$ 减成本。</div>
 <section class='notation'>{notation}</section>
 <p><b>成本算一遍（训练期平均，真实数字）：</b>仓位每变动“1 份 ZF 名义”的蝶式，要同时交易 1 份 ZF、约 {ce['mean_abs_a']:.2f} 份 ZT、约 {ce['mean_abs_b']:.2f} 份 ZN（按名义）。
-每 1 元名义的成本：ZF {ce['ZF']['half_tick_bp'] + ce['ZF']['fee_bp']:.2f} bp（半个价位 1/128 点除以价格 {ce['ZF']['mean_px']:.0f}，加手续费），ZT {ce['ZT']['half_tick_bp'] + ce['ZT']['fee_bp']:.2f} bp，ZN {ce['ZN']['half_tick_bp'] + ce['ZN']['fee_bp']:.2f} bp。
+每 1 元名义的成本：ZF {ce['ZF']['half_tick_bp'] + ce['ZF']['fee_bp']:.2f} bp（一个价位 1/128 点除以价格 {ce['ZF']['mean_px']:.0f}，加手续费），ZT {ce['ZT']['half_tick_bp'] + ce['ZT']['fee_bp']:.2f} bp，ZN {ce['ZN']['half_tick_bp'] + ce['ZN']['fee_bp']:.2f} bp。
 合起来每 1 份蝶式约 {cost_per:.1f} bp。因为 k 约 {ce['mean_k']:.0f}，又每天随 z 和波动调整，一年换手约 {ce['turnover_year_zf_units']:.0f} 份（以 ZF 名义、占账户计），
 {ce['turnover_year_zf_units']:.0f} × {cost_per:.1f} bp ≈ {ce['turnover_year_zf_units'] * cost_per / 100:.1f}%；再加上一年四次三条腿都要换月，合计约 {ce['cost_year_pct']:.1f}%/年。而信号本身不扣成本每年只有约 {12 * 100 * g['mean']:.2f}%。</p>
 

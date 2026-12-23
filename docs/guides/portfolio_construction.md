@@ -139,14 +139,16 @@ The gated book holds $g_{i,t}\, w_{i,t}$. The gated-out weight is parked in SGOV
 | Test | Base book | Gate | Δ crisis-month mean, vol-matched | Verdict | Where |
 |---|---|---|---|---|---|
 | Trend overlay (IDEA-037) | multi-asset risk parity (core) | trend, `scale` 0–2 per ETF | −0.17% vs −0.75% | PASS 3/3 pre-registered; insurance (Sharpe 0.33 vs 0.37) | `strategies/track_a_trend_overlay_2026-10-24/` |
-| Trend gate (IDEA-037) | equity RP (SPY/EFA/EEM/EWJ/IWM) | same | −0.89% vs −1.59%, t 2.53, BH p 0.027 | PASS; Sharpe unchanged 0.28 | `conditions/cond_trend_gate_equity_rp/` |
-| VIX/VIX3M > 1.10 (IDEA-047) | equity RP | `threshold` → whole book to cash | +0.27%, t 0.48 | FAIL (gate off ~2% of days) | `conditions/cond_vix_term_gate_equity_rp/` |
+| Trend gate (IDEA-037) | equity RP (SPY/EFA/EEM/EWJ/IWM) | same | −0.89% vs −1.59%, t 2.53, BH p 0.027 | PASS; Sharpe unchanged 0.28; at equal stock exposure the gain is about zero (see below) | `conditions/cond_trend_gate_equity_rp/` |
+| VIX/VIX3M > 1.10 (IDEA-047) | equity RP | `threshold` → whole book to cash | +0.27%, t 0.48 | FAIL (month-end read: 5 of 209 month-ends off) | `conditions/cond_vix_term_gate_equity_rp/` |
 | SPY RV21 > 97.5th pct (comparator) | equity RP | `threshold` → cash | +0.11%, t 0.40 | FAIL | `conditions/cond_rv_stress_gate_equity_rp/` |
 | Stock–bond ρ > 0 (IDEA-001) | 60/40, bond leg only | `threshold` on the bond leg | +0.15%, BH p 0.80 | FAIL; kept as a WP-5.1 input | `conditions/cond_sbcorr_gate_6040_bond_leg/` |
 
 Paths are under `alpha_research/research/`. The reading so far: **gates give crisis insurance, not
 return.** At equal risk, Sharpe stays the same or slightly lower, and the worst months get much
-better.
+better. Note, 2026-12-23: matching volatility does not match stock exposure. In the trend gate's test on the equity book the
+gated book has a beta of 0.19 to the 60/40 against 0.32, and at equal beta its crisis-month gain is about zero (−0.04% a month,
+$t$ −0.2): the gate cuts stock exposure in downtrends.
 
 ---
 

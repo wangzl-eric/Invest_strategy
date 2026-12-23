@@ -4,7 +4,7 @@
     python knowledge/studies/2026-12-23_audit_all_experiments/build_page.py --refresh DIR   # read the audit results again
 
 Inputs: ``audit.json`` (counts and the level of each finding), ``findings_zh.yaml`` (one Chinese line each), ``fixes.yaml``
-(what is corrected; the research lead fills it), ``alpha_research/research/lessons.yaml`` and the card names. Every count
+(the state of each correction, by its first words), ``alpha_research/research/lessons.yaml`` and the card names. Every count
 on the page is computed here; a sentence that would no longer hold stops the build. ``audit.json`` carries no numbers of
 the findings: the raw results hold values derived from exchange files and stay outside the repo.
 """
@@ -42,6 +42,10 @@ LEVELS = {
     "text": "文字要改",
 }
 WAITING = "正在改"
+#: the first words of a line in fixes.yaml; the page counts the findings by them
+STATES = ("已改", "要请示", "不用改", "还没改")
+#: an owner decision that is not about the screen rules: the equal-weight baseline of a formal review
+BASELINE = ("A07-8",)
 KEYS = {"cards", "place", "lesson", "zh", "decide"}
 
 
@@ -89,6 +93,11 @@ def problems(audit: dict, zh: dict, fixes: dict, data: dict) -> list[str]:
             out.append(f"{i}: no lesson {f['lesson']}")
         if len(f["zh"]) > 110:
             out.append(f"{i}: {len(f['zh'])} characters, at most 110")
+    out += [
+        f"{i}: starts with none of {', '.join(STATES)}"
+        for i, text in fixes.items()
+        if not text.startswith(tuple(f"{s}：" for s in STATES))
+    ]
     for i, text in [(i, f["zh"]) for i, f in zh.items()] + list(fixes.items()):
         out += [f"{i}: holds {n}" for n, rx in L.REFUSED.items() if rx.search(text)]
     return out
@@ -102,7 +111,7 @@ def need(holds: bool, words: str) -> None:
 def state(i: str, f: dict, fixes: dict) -> str:
     if i in fixes:
         return L.esc(fixes[i])
-    return "要先请示" if f.get("decide") else WAITING
+    return "要请示" if f.get("decide") else WAITING
 
 
 def answer(audit: dict, zh: dict, fixes: dict, data: dict) -> str:
@@ -122,9 +131,17 @@ def answer(audit: dict, zh: dict, fixes: dict, data: dict) -> str:
         "the two most common kinds (also lessons.yaml, E-14 and E-19)",
     )
     guards = Counter(m["covers"] if m["guard"] else "none" for m in data["mistakes"])
-    decide = [i for i, f in zh.items() if f.get("decide")]
-    open_ = sum(1 for i in found if i not in fixes and i not in decide)
-    asked = sum(1 for i in decide if i not in fixes)
+    now = Counter(fixes[i].split("：")[0] if i in fixes else WAITING for i in found)
+    base = sum(1 for i in BASELINE if fixes.get(i, "").startswith("要请示"))
+    done = [f"已改 {now['已改']} 处。"]
+    if now["要请示"]:
+        done.append(
+            f"{now['要请示']} 处要你同意才能改：{now['要请示'] - base} 处写在筛选规则里，建议合成一套新规则，一次改完"
+            + (f"；{base} 处是正式评审里等权基准的算法。" if base else "。")
+        )
+    if now["还没改"]:
+        done.append(f"还没改 {now['还没改']} 处，大多在等主管重新做决定，第五部分逐条写了原因。")
+    done += [f"{k} {now[k]} 处。" for k in ("不用改", WAITING) if now[k]]
     share = sum(n for _, n in top)
     return (
         '<div class="box"><ol>'
@@ -137,8 +154,7 @@ def answer(audit: dict, zh: dict, fixes: dict, data: dict) -> str:
         f"一种是“{title['E-14']}”（{kinds['E-14']} 处）。算错本身不多，多的是改了没改全，还有规矩变了旧结论没跟着重读。</li>"
         f"<li><b>错误归成 {len(data['mistakes'])} 种。</b>{guards['all']} 种已经有检查拦着，{guards['part']} 种只防住一部分，"
         f"{guards['none']} 种还没有检查，表里逐条写明。</li>"
-        f"<li><b>改到哪里了：</b>已改 {len(fixes)} 处，正在改 {open_} 处。另有 {asked} 处要换一套筛选规则才能改，"
-        "建议合成一次，先请示再动。旧的运行记录一律不动，只在旁边加说明。</li>"
+        f"<li><b>改到哪里了：</b>{''.join(done)}旧的运行记录一律不动，只在旁边加说明。</li>"
         "</ol></div>"
         + (need(0.355 <= share / len(found) < 0.4, "nearly four in ten") or "")
     )
@@ -185,8 +201,8 @@ def full_list(audit: dict, zh: dict, fixes: dict) -> str:
             )
         out.append(
             f'<details><summary>{L.esc(g["name"])}：查了 {g["checked"]} 项，{len(ids)} 处</summary><div class="wide">'
-            '<table class="stack"><thead><tr><th style="width:30%">哪张卡或哪里</th><th style="width:46%">问题</th>'
-            '<th style="width:13%">属于哪一类</th><th style="width:11%">改了吗</th></tr></thead>'
+            '<table class="stack"><thead><tr><th style="width:22%">哪张卡或哪里</th><th style="width:36%">问题</th>'
+            '<th style="width:11%">属于哪一类</th><th style="width:31%">改了吗</th></tr></thead>'
             f"<tbody>{''.join(rows)}</tbody></table></div></details>"
         )
     return "".join(out)
@@ -229,7 +245,7 @@ def build() -> str:
         "<li>复核中有两次多印了一个事先没有登记的分段（IDEA-066 和 IDEA-104）。都没有拿来下结论，这里记下来，以后不能当成新的证据。</li>"
         "<li>有几张卡用到交易所的数据，数字不能公开，这里只用文字说。完整数字在这台电脑的复核记录里。</li>"
         "<li>复核由程序和多个独立的检查员完成，每处都要附上依据才算数，但它只能找到有人去问的问题。</li>"
-        "<li>“正在改”的地方，在改完并合并之前，原来的卡片和报告上还是旧的写法。</li></ul>"
+        "<li>有几处只改了说法，没有改算法，例如下行波动比率怎么扣利息。已经存下的旧评审报告也没有重印。</li></ul>"
     )
     return L.document("全部实验复核：犯过的错误，学到的东西", body, CSS)
 

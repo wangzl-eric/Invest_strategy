@@ -651,8 +651,8 @@ def _statistics_formula_section(perf: Dict[str, Any]) -> List[str]:
         "",
         "| moment / ratio | formula | value |",
         "|---|---|---|",
-        f"| Annualized Sharpe | $\\sqrt{{252}}\\,\\bar r / \\sigma_r$ | {_num(ra.get('sharpe'))} |",
-        f"| Sortino | $\\sqrt{{252}}\\,\\bar r / \\sigma_{{\\text{{down}}}}$ | {_num(ra.get('sortino'))} |",
+        f"| Annualized Sharpe (raw, cash included) | $\\sqrt{{252}}\\,\\bar r / \\sigma_r$ | {_num(ra.get('sharpe'))} |",
+        f"| Sortino (raw, cash included) | $\\sqrt{{252}}\\,\\bar r / \\sigma_{{\\text{{down}}}}$ | {_num(ra.get('sortino'))} |",
         f"| Calmar | $\\text{{CAGR}} / |\\text{{MaxDD}}|$ | {_num(ra.get('calmar'))} |",
         f"| Skewness | $\\mathbb{{E}}[(r-\\bar r)^3]/\\sigma_r^3$ | {_num(risk.get('skew'), 2)} |",
         f"| Excess kurtosis | $\\mathbb{{E}}[(r-\\bar r)^4]/\\sigma_r^4 - 3$ | {_num(risk.get('kurtosis'), 2)} |",
@@ -732,12 +732,12 @@ def _methodology_section(
         f"- **Window:** {win.get('start', '?')} → {win.get('end', '?')}",
         f"- **Length:** {win.get('n_days', '?')} trading days "
         f"(~{_num(win.get('years'), 1)} years)",
-        f"- **Walk-forward:** {len(battery.get('walkforward_segments', []))} expanding-window "
-        f"out-of-sample windows ({battery.get('walkforward_oos_start', '?')} → "
+        f"- **Walk-forward:** {len(battery.get('walkforward_segments', []))} later "
+        f"sub-periods ({battery.get('walkforward_oos_start', '?')} → "
         f"{battery.get('walkforward_oos_end', '?')}), "
-        f"{battery.get('walkforward_positive_segments', '?')} positive; mean OOS Sharpe "
-        f"{_num(battery.get('walkforward_oos_sharpe_mean'), 2)} — consistency is judged across "
-        "OOS windows after an in-sample anchor, not on the full-sample number alone.",
+        f"{battery.get('walkforward_positive_segments', '?')} positive; mean Sharpe "
+        f"{_num(battery.get('walkforward_oos_sharpe_mean'), 2)} — consistency of a fixed rule "
+        "across later sub-periods. Nothing was chosen on the earlier data, so this is not an out-of-sample test.",
         "",
         "### Win probability",
         "",
@@ -788,7 +788,7 @@ def _methodology_section(
         "manufacture a pass.",
         "6. **Robustness sweeps** — parameters are perturbed ±20/40% and Sharpe dispersion is "
         "reported; a result that only works at one setting is treated as fragile.",
-        "7. **Out-of-sample consistency** — walk-forward folds and regime-conditional Sharpe "
+        "7. **Consistency by later sub-period (fixed rule)** — walk-forward folds and regime-conditional Sharpe "
         "check that the edge is not concentrated in a single period or volatility regime.",
         "8. **Independent reconciliation** — a reference-loop replay must reproduce the "
         "vectorized engine's daily returns before the run is trusted.",
@@ -825,7 +825,7 @@ def _pm_review_section(
         obs.append(
             f"**Risk-adjusted return.** Net Sharpe of **{_num(sharpe)}** is a {verdict_word} "
             f"result; Sortino {_num(ra.get('sortino'))} and Calmar {_num(ra.get('calmar'))} "
-            "corroborate the downside-aware picture."
+            "are computed from the same return series, so they are not separate evidence."
         )
     if isinstance(edge, (int, float)):
         verdict = (
@@ -891,7 +891,7 @@ def _pm_review_section(
             f"(n_trials={battery.get('n_trials_effective', '?')}), MinBTL "
             f"{'satisfied' if battery.get('minbtl_satisfied') else 'NOT satisfied'}"
             f"{min_length_at(battery)}; "
-            f"walk-forward positive in {wf} OOS windows — consistency across the sample, "
+            f"walk-forward positive in {wf} later sub-periods (fixed rule) — consistency across the sample, "
             "not a single lucky regime."
         )
 
@@ -1156,7 +1156,7 @@ def render_professional_report(
         "|---|---:|---|---|---:|",
         f"| Net Sharpe | **{_num(metrics.get('sharpe_ratio'))}** | | Max drawdown | {_pct(risk_g.get('max_drawdown'))} |",
         f"| CAGR | {_pct(ret_g.get('cagr'))} | | Max DD duration | {risk_g.get('max_drawdown_days', 'n/a')}d |",
-        f"| Annualized return | {_pct(ret_g.get('annualized_return'))} | | Sortino | {_num(ra_g.get('sortino'))} |",
+        f"| Annualized return | {_pct(ret_g.get('annualized_return'))} | | Sortino (raw) | {_num(ra_g.get('sortino'))} |",
         f"| Annualized vol | {_pct(risk_g.get('annual_volatility'))} | | Calmar | {_num(ra_g.get('calmar'))} |",
         f"| Skewness | {_num(risk_g.get('skew'), 2)} | | Excess kurtosis | {_num(risk_g.get('kurtosis'), 2)} |",
         f"| Win rate | {_pct(ret_g.get('win_rate'), 1)} | | Edge vs baseline | {_num(metrics.get('sharpe_vs_baseline'))} |",
@@ -1301,7 +1301,8 @@ def render_professional_report(
     L += [
         "---",
         "",
-        "_Definitions: Sharpe/Sortino annualized with 252 trading days; VaR/CVaR at the 5% "
+        "_Definitions: Sharpe/Sortino annualized with 252 trading days, returns include cash and no "
+        "cash rate is subtracted (the raw Sharpe over cash is at the top); VaR/CVaR at the 5% "
         "daily quantile; beta via OLS covariance; volatility-adjusted Sharpe targets 10% "
         "annualized vol using trailing 21-day realized vol (lagged). This report reads the "
         "existing run bundle and does not alter the backtest engine or `02_BACKTEST_REPORT.md`._",

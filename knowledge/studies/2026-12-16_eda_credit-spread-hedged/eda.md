@@ -17,6 +17,9 @@ What the data said (2003-08 to 2021-12):
 
 ## 2. Implications: results
 
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `level_leaks_when_rising` was refuted because the gap did pass the line, but the gap is spread tightening and not a rate leak (reading notes under the table). `book_crash_windows` is a real no: the swapped book kept its crash hedge in 4 of 5 windows.*
+
 <!-- eda-checks:start -->
 > **Failure conditions not found in the data:** level_leaks_when_rising (rates_rising), book_crash_windows (book_crash_hedge).
 

@@ -16,7 +16,7 @@ inputs:
   - name: Sugar, coffee, cocoa, cotton (held and next contract)
     dataset: pysystemtrade/futures_chain/pst/native
     check: signed-off
-    note: "softs are not in the CME chains; the ICE pull starts 2018-12 with closes only"
+    note: "softs are not in the CME chains; the ICE pull starts 2018-12 with closes only; daily prices after 2010-06 are outside the sign-off (G197)"
   - name: USO, CPER, DBA, GSG daily total returns
     dataset: yfinance/bars/etf_us/1d
     check: signed-off

@@ -121,7 +121,7 @@ decision rests on it.
 
 **CPER not masked (review F3, PP-082).** The copper ETF's bad prints (2014-12-04/05, ETF-KI-2;
 2015-02-02/03, ETF-KI-1) were not masked: `load_etf_panel` applies no known-issue mask. P1 shows them as
-−33.2% and +49.9%. No number behind the stop depends on them (synthetic power check, no P7 look, CPER is 1
+−33.2% and +49.9%. No number behind the stop depends on them (synthetic power check, no P7 look at the close, CPER is 1
 of 104 in the medians). Both round trips must be masked before any real look on the ETF panel.
 
 **Costs: a deviation from the plan.** Plan section 9 (`eda_plan.md`, Costs) named the factory default

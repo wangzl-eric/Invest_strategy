@@ -39,6 +39,7 @@ STATUS_CN = {
     "benchmark": "基准",
     "superseded": "被取代",
     "running": "在跑",
+    "not_run": "只有设计，没有跑过",
 }
 # Graph colours by tag (RGB as Obsidian stores it: one integer).
 COLOURS = {

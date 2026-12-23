@@ -35,6 +35,8 @@ Sharpe-difference test at matched vol: t −0.05 (no difference).
 - **At matched vol the crisis benefit survives on an all-equity book**, so the multi-asset overlay's
   crisis result was not only the bond legs being cut. Here it costs nothing in Sharpe (the overlay
   paid ~0.04).
+- *Note, 2026-12-23: matching volatility does not match stock exposure (beta 0.19 against 0.32); at equal beta the
+  crisis-month gain is about zero (−0.04% a month, t −0.2). Read the next line with that.*
 - **The benefit is insurance, not return:** equal Sharpe, slightly better drawdown, much better
   crisis months. Its value is as a crisis-convex conditioner inside a larger allocation — the Phase 5
   allocator question the owner already parked the overlay for.

@@ -15,7 +15,15 @@ REGISTRY = ROOT / "alpha_research/research/lineage/models.yaml"
 IDEAS = ROOT / "knowledge/reports/IDEAS.md"
 
 KINDS = ("book", "candidate", "rung", "module", "signal", "overlay", "benchmark")
-STATUSES = ("recorded", "tested", "rejected", "benchmark", "superseded", "running")
+STATUSES = (
+    "recorded",
+    "tested",
+    "rejected",
+    "benchmark",
+    "superseded",
+    "running",
+    "not_run",
+)
 FIELDS = (
     "id",
     "name",

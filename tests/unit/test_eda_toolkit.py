@@ -272,7 +272,10 @@ def test_run_checks_and_table(tmp_path):
     results = C.run_checks(_module(), ctx=None)
     assert [r.status for r in results] == ["holds", "refuted", "error"]
     table = R.implication_table(results)
-    assert "**Failure conditions not found in the data:** stress (vix_high)" in table
+    assert (
+        "**Failure rows refuted by their own line (read each row for which way it was asked):** stress (vix_high)"
+        in table
+    )
     assert "Post hoc" in table and "`persist`" in table
     (tmp_path / "eda.md").write_text(f"x\n{R.START}\nPLACEHOLDER\n{R.END}\ny\n")
     R.write_results(results, tmp_path)

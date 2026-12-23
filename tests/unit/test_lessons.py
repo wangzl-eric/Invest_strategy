@@ -118,11 +118,15 @@ def test_the_page_counts_come_from_the_files(builder):
 
 def test_a_correction_is_shown_and_an_unknown_one_refused(builder):
     audit, zh, _, data = builder.load()
-    assert "已改 1 处" in builder.answer(audit, zh, {"A03-3": "已改"}, data)
+    said = builder.answer(audit, zh, {"A03-3": "已改：卡片"}, data)
+    assert "已改 1 处" in said and f"正在改 {len(zh) - 1} 处" in said
     assert "已改：卡片" in builder.full_list(audit, zh, {"A03-3": "已改：卡片"})
-    assert builder.problems(audit, zh, {"A99-1": "已改"}, data) == [
+    assert builder.problems(audit, zh, {"A99-1": "已改：卡片"}, data) == [
         "A99-1: not a finding"
     ]
+    assert (
+        "starts with none of" in builder.problems(audit, zh, {"A03-3": "改了"}, data)[0]
+    )
     fewer = {k: v for k, v in zh.items() if k != "A01-1"}
     assert "A01-1: no Chinese line" in builder.problems(audit, fewer, {}, data)
 

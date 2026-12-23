@@ -14,8 +14,10 @@ trade.
     row 46): IC 0.016, $t$ 2.07, BH $p$ 0.035. It lost on the baselines gate (joint alpha $t$ 0.46) and on the IC
     half-life gate (0.7 sessions).
   - IDEA-075 (macro announcement days) had three positive training looks but a cost-aware pass probability of
-    0.00 at its prior, under both set 2 and set 3.
-  - IDEA-076 (option-expiry week) and IDEA-077 (turn of the month) were not powered. Neither spent a look.
+    0.00 at its prior, under both set 2 and set 3 (history: that line was abolished on 2026-12-21, DX165). What
+    stands: the look says it earns 8.3 bp before costs on a day, and a round trip costs about 9.5 bp.
+  - IDEA-076 (option-expiry week) and IDEA-077 (turn of the month) were not powered. Each spent one look later, on
+    2026-12-22: IDEA-076 $t$ −0.49, IDEA-077 $t$ 1.82; neither is significant.
 - **Options cards (IDEA-079 to 082).**
   - Four cards on E-mini and Treasury option chains found the implied-vol premium at the money. It was too small
     to clear costs after the equity beta, and none of it survived after 2016.
@@ -51,11 +53,11 @@ The cards share failure conditions:
 |---|---|---|---|---|---|---|
 | IDEA-074 | G62, G65, G81, G84 | Treasury ETFs (IEI, IEF, TLT, TIP) long after an auction, flat before | spec | spec; screened under set 3: **FAIL** | EDA: P7-1 $t$ 6.71, P7-2 $t$ 6.14, P7-3 (2015-2021) $t$ 2.57. Power at the prior IC 0.03: 0.01 under set 2 at 5 bp, **0.37** under set 3. Screen: IC 0.0162 ($t$ 2.07), BH $p$ 0.035 pass, joint alpha $t$ 0.46 fail, half-life 0.7 fail, non-overlap $t$ 2.10 pass | looks 32-34; trial: ledger 46 |
 | IDEA-075 | G67, G69, G83 | the 87 equity and commodity core ETFs (30 of them hold-free) on FOMC, CPI and payroll days | spec | spec, then **close** after G83's power read | EDA: P7-1 $t$ 2.36, P7-2 FOMC 0.18 sd ($t$ 2.86), P7-3 $t$ 1.87. Pass probability at the prior 0.04 sd: 0.00 under set 2 at 5 bp, 0.065 at 1 bp; 0.00 under set 3 (measured cost, median 4.83 bp) | looks 35-37; no trial |
-| IDEA-076 | G72 | equity ETFs in option-expiry week | close | close | volume +6% in the week, but VIX $t$ −0.66 and vol ratio 1.02. Detection at the prior 0.13; quarterly design 0.12 (0.17 at the high end) | none |
-| IDEA-077 | G73 | equity ETFs over the turn of the month | close | close | funding +1.5 bp ($t$ 1.09), yields $t$ 1.16, VIX $t$ −0.19, volume 0.998. Detection at the prior 0.185; turn window alone 0.17 | none |
+| IDEA-076 | G72 | equity ETFs in option-expiry week | close | close | volume +5% in the week, but VIX $t$ −0.66 and vol ratio 1.02. Detection at the prior 0.13; quarterly design 0.12 (0.17 at the high end) | one look, 2026-12-22 |
+| IDEA-077 | G73 | equity ETFs over the turn of the month | close | close | funding +1.5 bp ($t$ 1.09), yields $t$ 1.16, VIX $t$ −0.19, volume 0.998. Detection at the prior 0.185; turn window alone 0.17 | one look, 2026-12-22 |
 | IDEA-079 | G76 | one-month ATM E-mini straddle, sold and delta-hedged | close | close | +10.9 bp a month net 1x ($t$ 1.15), +17.7 in 2010-2016, +0.2 in 2017-2021. Alpha after the ES return −0.4 bp gross; skew −2.1; March 2020 = 55 months of carry; timing refuted (−7.7 bp, $t$ −1.45) | looks 38-40 |
 | IDEA-080 | G78 | one-month ATM 30-year Treasury (OZB) straddle, delta-hedged | close | close | +5.4 bp a cycle gross ($t$ 1.24), −2.3 net 1x ($t$ −0.51); out-of-sample net −7.6; COVID = 58 cycles of gross carry; monthly P&L correlation 0.47 with IDEA-079 | looks 41-43 |
-| IDEA-081 | G79 | front-against-back E-mini implied-vol calendar | close | close | front IV +0.9 vol points over realised (−0.3 since 2022); cost 10.2 bp a month against a best-case gross alpha of +5 bp; detection at the prior 0.000, at the high end 0.116 | none |
+| IDEA-081 | G79 | front-against-back E-mini implied-vol calendar | close | close | front IV +0.9 vol points over realised (−0.3 since 2022; the realised-vol column has a known error, IV-KI-1, and the true gap is smaller); cost 10.2 bp a month against a best-case gross alpha of +5 bp; detection at the prior 0.000, at the high end 0.116 (history, DX165) | none: the trade itself was not tested |
 | IDEA-082 | G80 | the E-mini straddle that expires on an NFP, CPI or FOMC day | close | close | release day priced +5.8 vol points over ordinary expiry days (82% of events). Alpha net 1x +3.56 bp ($t$ 0.96); versus ordinary days +6.57 bp ($t$ 1.45); 2017-2021 −0.6 bp; 2x costs +0.6 bp | looks 44-45 |
 
 Notes on the table:

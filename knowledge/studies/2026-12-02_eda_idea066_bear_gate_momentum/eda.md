@@ -191,8 +191,8 @@ evidence tier `novel`. Records are in [p7_looks.json](p7_looks.json).
 
 | look | question | clock | statistic | ledger row |
 |---|---|---|---|---|
-| P7-1 | does the month-end 12-1 momentum rank across the theme pool's equity ETFs predict the next month's total return with a negative sign inside the bear state (SPY's 504-session total return below zero), mean rank IC on bear-state month-ends only, horizon 21 sessions, cross_sectional | 2021-12-31 | mean rank IC −0.0529, $t$ −2.15, 46 month-ends. The ledger's one-sided $p$ (for a positive IC) is 0.984, so the one-sided $p$ for the negative sign the look asks about is 0.016. BH $p$ 0.984 (3 family specs) | 30 |
-| P7-2 | does the same rank predict the next month's total return outside the bear state, mean rank IC on the other month-ends only, horizon 21 sessions, cross_sectional | 2021-12-31 | mean rank IC +0.0430, $t$ 2.26, $p$ 0.012, BH $p$ 0.047 (4 family specs), 193 month-ends (the last training month-end has no full 21 sessions before the cut) | 31 |
+| P7-1 | does the month-end 12-1 momentum rank across the theme pool's equity ETFs predict the next month's total return with a negative sign inside the bear state (SPY's 504-session total return below zero), mean rank IC on bear-state month-ends only, horizon 21 sessions, cross_sectional | 2021-12-31 | mean rank IC −0.0529, $t$ −2.15 (corrected −1.12), 46 month-ends. The ledger's one-sided $p$ (for a positive IC) is 0.984, so the one-sided $p$ for the negative sign the look asks about is 0.016. BH $p$ 0.984 (3 family specs) | 30 |
+| P7-2 | does the same rank predict the next month's total return outside the bear state, mean rank IC on the other month-ends only, horizon 21 sessions, cross_sectional | 2021-12-31 | mean rank IC +0.0430, $t$ 2.26, $p$ 0.012, BH $p$ 0.047 (corrected $t$ 1.78, BH $p$ 0.149; 4 family specs), 193 month-ends (the last training month-end has no full 21 sessions before the cut) | 31 |
 
 ## 8. Conclusion
 

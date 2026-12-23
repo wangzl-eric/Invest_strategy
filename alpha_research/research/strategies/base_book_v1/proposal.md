@@ -14,8 +14,8 @@ one, and points to the plan for those years (base_book_1970_1992/plan.md). No co
 <!-- 2026-12-13 (DX135): rule A is withdrawn; on 1970 to 1992 the count starts at 1 with one run only (section 8). -->
 # base_book_v1 — documented premia in one book (proposal)
 
-**Status: proposal, draft manifest and runner; this spec has not been run, and as drafted it should not be.** Its written
-chance to pass the review is under 0.1%; the line is 10% (DX126, DX130, section 8). Lead goal G101, theme base-book (DX107),
+**Status: proposal, draft manifest and runner; this spec has not been run.** Its written
+chance to pass the review is under 0.1%; the line was 10% (DX126, DX130, section 8). Lead goal G101, theme base-book (DX107),
 owner's drawdown line 10% (DX108). **Since 2026-12-21 (DX165) no computed pass chance decides whether a test is run, so
 that reason is history: this book has not been tested, and nothing measured speaks for or against it.** Draft manifest: [`pool/base_book_v1/manifest.yaml`](../../pool/base_book_v1/manifest.yaml).
 Runner: `alpha_research/backtests/runners/base_book.py` (tests on synthetic data: `tests/unit/test_base_book_runner.py`).
@@ -216,12 +216,13 @@ To that I will add the four measures, read from the run's daily returns exactly 
 
 Under rule set 2 the likely verdict is a gate failure on DSR or minimum backtest length, for the reason in section 2.
 That is why the owner note proposed a book-level rule. The owner chose one (rule A, DX117) and withdrew it on 2026-12-13
-(DX135). The review is a counted trial and is not run here. It waits for a written pass probability of at least 10% under the rule that will judge it (DX126; 20% until DX130, 2026-12-13). Section 8
+(DX135). The review is a counted trial and is not run here. It waits for a written pass probability of at least 10% under the rule that will judge it (DX126; 20% until DX130, 2026-12-13; history since 2026-12-21, DX165). Section 8
 is that calculation, and the answer is no.
 
 ## 8. The pass probability, written before any run (DX126)
 
-**Under 0.1% as drafted; at most 0.4% if the book earned the documented tier. The line is 10%, so the review is not run.**
+**Under 0.1% as drafted; at most 0.4% if the book earned the documented tier. The line is 10%, so the review is not run.** (History since
+2026-12-21, DX165: no computed pass chance decides a run.)
 The review would read the same years our recorded tests already cover, and each part of this book has a recorded return
 there. Added at the book's risk shares they give a Sharpe of about 0.44, give or take 0.10. The review asks 0.88. Changing
 the design does not help on these years: the best of the 16 variants of study G120 has 0.55.

@@ -2,7 +2,7 @@
 
 *2026-12-07, researcher event-flows, plan goal G72. Plan: `eda_plan.md` (committed and pushed before
 any data run, 8679591). Checks: `checks.py` → `eda_results.json`; panels: `run_panels.py` →
-`data/panels.json`, `eda_assets/`. Descriptive data to 2025-09-30; no P7 look was run (§7).*
+`data/panels.json`, `eda_assets/`. Descriptive data to 2025-09-30; no P7 look was run in this EDA (§7); one was run on 2026-12-22 (ledger row 97).*
 
 ## 1. Economic logic
 

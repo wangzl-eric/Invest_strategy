@@ -25,7 +25,7 @@ Resolution available per instrument via akshare:
   - GOLD_SPOT : daily (intl `XAU` USD via `futures_foreign_hist`; or SGE `Au99.99` CNY).
   - SP500     : daily (`index_us_stock_sina('.INX')`, Sina — reliable, back to 2004).
   - USDX      : daily (`index_global_hist_em('美元指数')`, EastMoney — region-gated).
-  - VIX       : akshare carries **no CBOE VIX**. Use FRED `VIXCLS`.
+  - VIX       : akshare carries **no CBOE VIX**. Yahoo `^VIX` first; FRED `VIXCLS` only as a fallback.
   - OIS       : FRED only (SOFR from 2018-04, EFFR from 2000-07).
   - ON_RRP    : FRED only (RRPONTSYD from 2003-02).
 
@@ -189,7 +189,7 @@ def _window(df: pd.DataFrame, start: Optional[str], end: Optional[str]) -> pd.Da
 
 
 # ---------------------------------------------------------------------------
-# 1) CBOE VIX  — akshare has none; FRED VIXCLS is the real thing
+# 1) CBOE VIX  — akshare has none; Yahoo ^VIX first, FRED VIXCLS is the fallback
 # ---------------------------------------------------------------------------
 
 

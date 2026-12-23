@@ -31,6 +31,9 @@ within-class rank, and no signal-ledger row holds it.
 
 ## 2. Implications: results
 
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `fail_measurement` and `split_check` were refuted because specials and jumps at splits passed the line: both measurement problems are in the data.*
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** who_downside_beta (who), power_measured (returns).
 > **Failure conditions not found in the data:** fail_dollar_rally (dollar_rally), fail_curve_inverted (curve_inverted), fail_measurement (measurement), split_check (measurement).
