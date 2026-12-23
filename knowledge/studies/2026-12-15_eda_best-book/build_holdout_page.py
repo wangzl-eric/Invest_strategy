@@ -271,6 +271,26 @@ def swatch(c: str) -> str:
     )
 
 
+def phone_legends(chart: str) -> str:
+    """Nine curves and six kinds of holdings: on a phone the two legends covered each other, so the figure gets taller,
+    a holding goes by its short name (a fund by its ticker) in the legend, and the axis name has room beside the percentages.
+    """
+    for old_text, new_text in (
+        ("NARROW?1000:840", "NARROW?(HV==='sleeve'?1040:1140):840"),
+        ("H&&NARROW?-0.24:-0.06", "H&&NARROW?(HV==='sleeve'?-0.17:-0.40):-0.06"),
+        ("yanchor:'top',maxheight:0.16", "yanchor:'top',maxheight:0.3"),
+        (
+            "var base={x:x,name:it.name,",
+            "var base={x:x,name:NARROW?it.name.split(HV==='sleeve'?'（':' ')[0]:it.name,",
+        ),
+        ("l:NARROW?(K?38:46):62", "l:NARROW?58:62"),
+    ):
+        if chart.count(old_text) != 1:
+            raise SystemExit(f"book_chart no longer writes {old_text}")
+        chart = chart.replace(old_text, new_text)
+    return chart
+
+
 def pc(x: float, d: int = 1, sign: bool = False) -> str:
     return (s(100 * x, d) if sign else n(100 * x, d)) + "%"
 
@@ -317,7 +337,7 @@ def main() -> None:
         cash_name="国库券",
         fig_label="图 1",
         table_label="表 1b",
-        caption="九条线，2005-09 到 2025-09，竖线右边是没看过的年份。“原样”是表 1 的倍数（训练期定死）；“同样 10% 波动”从你选的起点重新算倍数，所以和表 1 会差一点",
+        caption="九条线，2005-09 到 2025-09，竖线右边是没看过的年份。“原样”是表 1 的倍数（训练期定死）；“同样 10% 波动”从你选的起点重新算倍数，只画超过现金的部分，所以和表 1 会有差别",
     )
 
     head = ["账本", "倍数", "夏普 样本内", "夏普 样本外", "变化", "每年多赚 样本外", "最深跌 样本外", "1 元到 2025-09"]
@@ -471,7 +491,7 @@ def main() -> None:
         "T6": t6,
         **texts(res, se, se_in, yrs, f),
         "PANELS": panels,
-        "CHART": chart,
+        "CHART": phone_legends(chart),
     }
     html = TEMPLATE
     for key, val in fill.items():

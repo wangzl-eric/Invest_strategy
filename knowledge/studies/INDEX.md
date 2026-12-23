@@ -11,6 +11,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: IDEA-009, does a hedge pay better the longer the crash lasts](2026-12-23_eda_crash-length/) | 2026-12-23 | complete | 2025-09-30 | [eda.md](2026-12-23_eda_crash-length/eda.md) | [IDEA-009](../reports/IDEAS.md#idea-009) |
 | [EDA: in contango the crude holder pays](2026-12-23_eda_crude-curve-holder/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_IDEA-060_原油基金换月_数据探索.html](2026-12-23_eda_crude-curve-holder/2026-12-23_IDEA-060_原油基金换月_数据探索.html) | [IDEA-060](../reports/IDEAS.md#idea-060) |
 | [EDA: IDEA-099, easing-state steepener, 3 months against 10 years](2026-12-23_eda_easing-steepener/) | 2026-12-23 | complete | 2021-12-31 | [2026-12-23_IDEA-099_降息做陡曲线_数据探索.html](2026-12-23_eda_easing-steepener/2026-12-23_IDEA-099_降息做陡曲线_数据探索.html) | [IDEA-099](../reports/IDEAS.md#idea-099) |
+| [EDA: IDEA-114, does chasing money follow the calendar month?](2026-12-23_eda_month-end-chasing/) | 2026-12-23 | complete | 2000-12-29 | [2026-12-24_IDEA-114_追涨看不看月末_数据探索.html](2026-12-23_eda_month-end-chasing/2026-12-24_IDEA-114_追涨看不看月末_数据探索.html) | [IDEA-114](../reports/IDEAS.md#idea-114) |
 | [Exploration: commodity funds, why holding them loses (serves IDEA-053)](2026-12-23_exploration_commodity-funds/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_商品基金_数据探索.html](2026-12-23_exploration_commodity-funds/2026-12-23_商品基金_数据探索.html) | — |
 | [Exploration: credit spreads and funding readings, are they the same thing as stocks (IDEA-016, IDEA-017)](2026-12-23_exploration_credit-funding-vs-stocks/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_信用利差和资金面_数据探索.html](2026-12-23_exploration_credit-funding-vs-stocks/2026-12-23_信用利差和资金面_数据探索.html) | — |
 | [Exploration: the pool of US-listed equity ETFs that six screened cards rank or time (G279)](2026-12-23_exploration_equity-funds-ranked/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_股票基金互比_数据探索.html](2026-12-23_exploration_equity-funds-ranked/2026-12-23_股票基金互比_数据探索.html) | — |
@@ -180,6 +181,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Moody's Baa yield minus the 10-year Treasury, for months of credit stress | lake `fred/macro/global/native` | signed-off |
 | SPY, its trading days only (the calendar of regimes.py) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | NBER business cycle dates and announcement dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
+
+## EDA: IDEA-114, does chasing money follow the calendar month?
+
+`2026-12-23_eda_month-end-chasing` · complete · data to 2000-12-29
+
+- **Question**: Does the US momentum factor's return carry over into the next 21 sessions more strongly when read at a month's last session than in mid-month, 1963 to 2000?
+- **Verdict**: Closed (lead, 2026-12-24): read in mid-month, the last completed month says less about the rest of the month than the running one (slopes -0.02 and +0.12, difference -0.15, t -2.25), and the month-end reading is no stronger than the mid-month one (+0.009, t 0.15), US single stocks 1963-2000, before costs. Carry-over follows recency. Fund flows were not tested. Ledger rows 109 and 110.
+- **Next step**: none; no rule may rest on IDEA-070's month-end gap; the series and years are used up for this question; three ideas in eda.md section 9, all needing data the lake does not have
+
+| Input | From | Check |
+|---|---|---|
+| Ken French daily US momentum factor (Mom) | lake `ken_french/factors/us/native` | signed-off — signed off WARN 2026-12-13; its average pay was read for 1926-11 to 2021-12 by 2026-12-20_simulation_calibration, never by day of the month |
+| CPI, for inflation over 12 months (same-month description, post hoc) | lake `fred/macro/global/native` | signed-off |
+| Fed funds rate and 3-month bill rate, monthly averages (same-month description, post hoc) | lake `fred/macro/global/native` | signed-off |
+| Moody's Baa and Aaa yields, used only as Baa minus Aaa (same-month description, post hoc) | lake `fred/macro/global/native` | signed-off |
+| NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
 
 ## Exploration: commodity funds, why holding them loses (serves IDEA-053)
 
@@ -422,7 +439,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-106 mechanism hold up in the data, link by link: do surveys lead activity in real time, and do stocks and credit earn less after the state?
 - **Verdict**: narrow: surveys lead activity in real time (t 4.85 / 6.18 at 3 / 6 months) but stocks were not paid for the cut (P7-1 t -0.26), credit weakly (P7-2 t 0.41); only inside 10-month uptrends (P7-3 t 1.97, BH 0.11); no spec as carded
-- **Next step**: lead decision 2026-12-21: stop at the EDA, no spec as carded; narrow accepted as a derived card only (IDEA-107: surveys below their own average and below activity), queued behind the existing cards, judged once on 2022 onward
+- **Next step**: lead decision 2026-12-21: stop at the EDA, no spec as carded; narrow accepted as a derived card only (IDEA-107: surveys below their own average and below activity), queued behind the existing cards, judged once on 2022 onward; IDEA-107 closed on 2026-12-23 without a data run
 
 | Input | From | Check |
 |---|---|---|

@@ -1,5 +1,12 @@
 # 2026-12-13: written by researcher etf-pairs-rv (goal G131), after steps 1 to 3 of eda_plan.md and before any look.
 # 2026-12-13, evening: the page is in Chinese (the owner reads it) and opens with the failure review.
+# 2026-12-24: the shared book chart gets the recorded returns (it had been given returns already scaled to 10%, so every
+#   multiple read 1.00), each window's chart has its own number, and the second growth chart, at a 10% drawdown, is
+#   gone; its table stays.
+# 2026-12-24: a rebuild today does not give the page's daily readings (`DAYS`): since G286 the lake dates the weekly dollar
+#   index by its release day, 3 to 8 days later than on 13 December (with that rule off, every day of the dollar reading is
+#   the old one), and with it the days out. The page keeps the DAYS of 13 December, which its text and its saved results
+#   describe; everything else is this script's output. Do not overwrite the page with a plain rebuild.
 """The interactive page of IDEA-093 in Chinese, and the baseline numbers its tables quote.
 
     PYTHONPATH=. python knowledge/studies/2026-12-13_eda_liquidity_gate/liq_page.py            # report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html
@@ -269,9 +276,9 @@ def baseline(ctx) -> tuple[dict, dict]:
         raw.update({"60/40": mix.loc[idx], "SPY": ret["SPY"].loc[idx]})
         r = {"window": [str(idx[0].date()), str(idx[-1].date())], "days": len(idx)}
         r["recorded"] = {k: old.stats_of(v, rf, raw["SPY"]) for k, v in raw.items()}
-        c = {}
+        curves[name] = {"recorded": raw, "cash": rf}
         for scale in ("vol10", "dd10"):
-            r[scale], c[scale] = {}, {}
+            r[scale] = {}
             for k, v in raw.items():
                 ex = v - rf
                 mult = (
@@ -281,7 +288,6 @@ def baseline(ctx) -> tuple[dict, dict]:
                 )
                 s = rf + mult * ex
                 r[scale][k] = {"k": round(mult, 2), **old.stats_of(s, rf, raw["SPY"])}
-                c[scale][k] = s
         r["crash_legs"] = [
             {
                 "peak": str(a.date()),
@@ -293,72 +299,42 @@ def baseline(ctx) -> tuple[dict, dict]:
             }
             for a, b in old.crash_legs(raw["SPY"])
         ]
-        res[name], curves[name] = r, c
+        res[name] = r
     return res, curves
 
 
-def fig_curves(curves: dict, res: dict, scale: str) -> dict:
-    """Growth of 1 on a log axis with the fall from the peak under it."""
-    color = {"Plain core": BLUE, "Trend book": AQUA, "60/40": ORANGE, "SPY": INK2}
-    data = []
-    dates = [day(d) for d in next(iter(curves.values())).index]
-    for k, r in curves.items():
-        eq, dd = (1 + r).cumprod(), old.drawdown(r)
-        name = f"{BOOK[k]}（×{res[scale][k]['k']:.2f}）"
-        data.append(
-            dict(
-                type="scatter", mode="lines", x=dates, y=[round(float(v), 4) for v in eq], name=name, legendgroup=k,
-                line=dict(color=color[k], width=2), hovertemplate="%{y:.2f}",
-            )
-        )  # fmt: skip
-        data.append(
-            dict(
-                type="scatter", mode="lines", x=dates, y=[round(100 * float(v), 2) for v in dd], name=name,
-                legendgroup=k, showlegend=False, yaxis="y2", line=dict(color=color[k], width=1.5),
-                hovertemplate="回撤 %{y:.1f}%",
-            )
-        )  # fmt: skip
-    return {
-        "data": data,
-        "layout": layout(
-            460,
-            showlegend=True,
-            hovermode="x unified",
-            hoversubplots="axis",
-            margin=dict(l=58, r=18, t=34, b=36),
-            xaxis=axis(type="date", showgrid=False, anchor="y2", hoverformat="%Y-%m-%d"),
-            yaxis=axis("起点为 1 的净值，对数刻度", type="log", domain=[0.40, 1.0], tickvals=[0.8, 1, 1.5, 2, 3, 4, 5], fixedrange=True),
-            yaxis2=axis("离前高的回撤", ticksuffix="%", domain=[0.0, 0.34], fixedrange=True),
-        ),
-    }  # fmt: skip
-
-
 MODEL = {
-    "Plain core": ("M-163", "股、债、商品按风险平价，没有趋势闸门"),
+    "Plain core": ("M-163", "股、债、商品按风险平价，没有趋势闸门；画的是 11 月 7 日那次测试乘倍数以前的收益"),
     "Trend book": ("M-010", "股、债、商品按风险平价，再乘趋势闸门"),
     "60/40": ("M-001", "SPY 60%、IEF 40%，每月再平衡"),
     "SPY": ("M-002", "只拿 SPY，买入持有"),
 }
 
 
-def book_curves(curves: dict, cash: pd.Series, name: str, label: str) -> str:
-    """The books at 10% volatility on the shared book chart. Its scripts wait until page.js has unpacked Plotly."""
+def book_curves(raw: dict, cash: pd.Series, name: str, label: str, under: str) -> str:
+    """The recorded books on the shared book chart, opened at 10% volatility. Its scripts wait until page.js has unpacked
+    Plotly. ``under``: the page's own table of the same books, which keeps the interest on cash.
+    """
     color = {"Plain core": BLUE, "Trend book": AQUA, "60/40": ORANGE, "SPY": INK2}
     words = {"60/40": "60/40 股债", "SPY": "一直拿标普 500（SPY）"}
-    frame = pd.DataFrame(curves)
+    frame = pd.DataFrame(raw)
     html = book_chart(
         frame,
         {
             k: BookSpec(f"{MODEL[k][0]} {words.get(k, BOOK[k])}", MODEL[k][1], color[k], main=k == "Trend book")
             for k in frame
         },
-        cash=cash.reindex(frame.index).fillna(0.0),
+        cash=cash,
         cash_name="国库券",
+        same_vol="open",
         element_id=name,
         fig_label=label,
         table_label="数字表",
-        caption="倍数从你选的起点重新算，所以会和下面的表差一点",
+        caption=f"“同样 10% 波动”这一档减掉了现金利息，{under}没有减，所以最大回撤和卡玛会差一些；换起点时倍数重新算",
     )  # fmt: skip
+    room = "l:NARROW?(K?38:46):62"  # more of it for the axis name on a phone
+    assert html.count(room) == 1
+    html = html.replace(room, "l:NARROW?58:62")
     return html.replace("<script>", '<script type="text/plain" class="late">')
 
 
@@ -1432,10 +1408,7 @@ def build() -> None:
     sets = {}
     for w in res:
         for scale in ("vol10", "dd10"):
-            sets[f"{scale}|{w}"] = {
-                "figure": fig_curves(curves[w][scale], res[w], scale),
-                "table": scale_table(res[w], scale),
-            }
+            sets[f"{scale}|{w}"] = {"table": scale_table(res[w], scale)}
     r05, r12 = res["since 2005"], res["since 2012"]
     what, sleeves = squeeze_tables(squeezes, panels["post_hoc"]["what_the_books_lost"])
     fill = {
@@ -1485,17 +1458,22 @@ def build() -> None:
     body = re.sub(r"{{(\w+)}}", lambda m: fill.get(m[1], m[0]), body)
     body, numbers = numbered(body)
     # every chart and table has its number; the small table under the day-by-day chart belongs to that chart, the
-    # folded rows of the scope table to the table above them; the books at 10% volatility are book_chart's, filled in below
+    # folded rows of the scope table to the table above them; the books at 10% volatility are book_chart's, one
+    # chart per window, filled in below
     assert (
-        len(re.findall(r'class="plot"|<table|id="\w+-table"', body)) == len(numbers) + 1
+        len(re.findall(r'class="plot"|<table|id="\w+-table"|{{CHART_', body))
+        == len(numbers) + 2
     )
     fill["VIEW"] = str(numbers["day_by_day"])
     for w, key, since in (
         ("since 2012", "CHART_12", "2012 年 3 月起"),
         ("since 2005", "CHART_05", "2005 年 9 月起"),
     ):
-        label = f"图 {numbers['vol10']}（{since}）"
-        chart = book_curves(curves[w]["vol10"], ctx.bars.cash, key.lower(), label)
+        label = f"图 {numbers['vol10_' + key[-2:]]}（{since}）"
+        under = f"表 {numbers['vol10_table']} "
+        chart = book_curves(
+            curves[w]["recorded"], curves[w]["cash"], key.lower(), label, under
+        )
         body = body.replace("{{" + key + "}}", chart)
     page = body + "<script>" + re.sub(r"{{(\w+)}}", lambda m: fill[m[1]], script)
     (OUT / "2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html").write_text(page)
