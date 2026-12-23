@@ -1,0 +1,5 @@
+### 2026-12-24 — G279: the direction memo becomes a page; IDEA-111's page names its source (research lead)
+- `docs/plans/2026-12-24_research_direction/`: what comes first in the next two weeks (government bonds of different countries against each other, IDEA-098; profitable companies, IDEA-115; whether money that chases winners follows the calendar month, IDEA-114), what waits, and four kinds of work that stop. The base-book numbers are recounted from the saved sleeve contributions of `knowledge/studies/2026-12-12_base_book_components/` (241 months, 2005-09 to 2025-09): in the worst 24 months Treasuries helped in 4 and lost in 20. No new backtest, no look at any return after 2021.
+- The IDEA-111 exploration: figures 1 and 2 are drawn from the Moody's Baa spread on FRED, so both captions now carry the source and copyright line (page and `build_page.py`). No number changed.
+- Files: `docs/plans/2026-12-24_research_direction/`, `knowledge/studies/2026-12-21_eda_credit-cycle/{build_page.py,2026-12-22_IDEA-111_信用周期定信用仓位_数据探索.html}`
+- Status: COMPLETE
