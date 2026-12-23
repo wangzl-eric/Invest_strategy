@@ -2096,3 +2096,469 @@ def test_the_two_registered_late_curves_read_from_the_committed_files():
         and round(curves._max_drawdown(r5), 4) == -0.0679
     )
     assert len(curves.series(blob, cf["late:G138#对照"])) == len(holdout)
+
+
+# ---- G277, second part: what the page check of 2026-12-23 found ------------------------------------------------------
+SIG = "alpha_research/research/signals"
+
+
+def ledger_row(n, verdict="PASS", day="2026-12-16", signal=None, rid=1):
+    return {
+        "signal_id": signal or f"sig_{n}",
+        "verdict": verdict,
+        "at": datetime.fromisoformat(f"{day}T10:00:00+08:00"),
+        "id": rid,
+        "trial": True,
+        "look": False,
+        "family": "f",
+        "ideas": [f"IDEA-{n}"],
+    }
+
+
+def words(html_text):
+    """What a reader sees: the text without tags."""
+    return re.sub(r"<[^>]+>", "", html_text)
+
+
+def tile(v, n, links=None):
+    """One card's tile in the gallery."""
+    links = links or page.Links(picks=v.picks)
+    row = by_id(v)[n]
+    return page._tile_of(
+        row,
+        v.covers.get(row.id),
+        v.figures.get(row.id),
+        links,
+        page.owner_cards(v),
+        {},
+        0.5,
+        2,
+        v=v,
+    )
+
+
+def topic_of(home, v, n):
+    th = home.thread(v, f"IDEA-{n}", False)
+    return page.topic(v, th, page.Links(picks=v.picks))
+
+
+def test_a_card_closed_at_triage_is_over_whatever_its_first_bold_word_says():
+    """cards-1: IDEA-014 and 015 stood under 等条件 with a close on the same line."""
+    shut = "**waiting on dataset** · blocked by: dataset: x · the calendar is all there is. Closed at triage, no trial."
+    ideas = "# Ideas\n\n" + card("201", shut)
+    row = rebuilt({pipeline.IDEAS: ideas})["201"]
+    assert (row.bucket, row.verdict) == ("done", "初筛时关闭")
+    assert "the calendar is all there is" in row.reason
+    waits = shut.replace("no trial.", "no trial, until the data is here.")
+    row = rebuilt({pipeline.IDEAS: "# Ideas\n\n" + card("201", waits)})["201"]
+    assert row.bucket == "held"
+
+
+def test_a_narrowed_card_nobody_works_on_has_stopped():
+    """cards-3: 在做 needs a running goal or a spec that waits for its run."""
+    narrow = eda_files("205", "narrow", "r", "narrow (lead, 2026-12-18): one use left")
+    files = {**FILES, **narrow}
+    row = rebuilt(files)["205"]
+    assert (row.bucket, page.card_state(row)) == ("held", "stop")
+    spec = {f"{SIG}/sig_205/signal.yaml": "signal_id: sig_205\nidea_ids: [IDEA-205]\n"}
+    assert rebuilt({**files, **spec})["205"].bucket == "active"
+    running = pipeline.build(
+        files, [], [], [], {}, NOW.date(), {"IDEA-205": ["G9"]}, None
+    )
+    assert next(r for r in running if r.id == "IDEA-205").bucket == "active"
+
+
+def test_a_reason_is_read_to_the_end_of_its_paragraph():
+    """cards-4 and cards-7: a wrapped reason was cut after its first line."""
+    long = "the first line of the reason\nruns on to a second line\nand a third."
+    row = rebuilt({**FILES, **eda_files("205", "close", long)})["205"]
+    assert row.reason.endswith("runs on to a second line and a third.")
+    decided = eda_files("205", "close", "r", f"narrow (lead, 2026-12-18): {long}")
+    row = rebuilt({**FILES, **decided})["205"]
+    assert "and a third." in row.reason and "Recommendation" not in row.reason
+
+    from alpha_research.lead import deliverables
+
+    got = deliverables.conclusion(
+        EDA.format(rec="close", reason=long, lead="close (lead, 2026-12-18): x")
+    )
+    assert got["reason"] == " ".join(long.split())
+    assert (got["concluded"], got["lead_decision"]) == ("2026-12-18", "close")
+
+
+def test_the_newest_close_is_the_reason_and_the_chinese_must_follow_it():
+    """cards-6: IDEA-067 showed the English of an older record beside the Chinese of the newest decision."""
+    files = with_card_line(
+        FILES,
+        "206",
+        "*closed:* 2026-12-19 (lead): closed, counted as a FAIL. The one complete test left nothing over the market.",
+    )
+    row = rebuilt(files)["206"]
+    assert "left nothing over the market" in row.reason
+    assert row.reason_from == "卡片（主管的决定）"
+    older = rebuilt(FILES)["206"].reason
+    told = {
+        "IDEA-206": {"zh": "旧的那句。", "of": pipeline.fingerprint(older)},
+    }
+    row = rebuilt(files, told=told)["206"]
+    assert (row.reason_zh, row.zh_gap) == ("", "旧")
+    told["IDEA-206"]["of"] = pipeline.fingerprint(row.reason)
+    assert rebuilt(files, told=told)["206"].reason_zh == "旧的那句。"
+
+
+def test_a_card_whose_reason_waits_for_the_owner_says_so(home):
+    """cards-9: IDEA-096 stood under 在做 while its own reason waited for the owner."""
+    lead = "narrow (lead, 2026-12-18): no further rung until the owner settles two definitions."
+    commit(home.src.repo, eda_files("205", "spec", "r", lead), "IDEA-205: narrow (#3)")
+    v = home.view(NOW)
+    row = by_id(v)["205"]
+    assert row.owner_waits and page.card_state(row) == "owner"
+    assert page.group(row) == "active" and "1 张等你决定" in page._now(v, page.Links())
+    assert "等你决定" in topic_of(home, v, "205")
+    # the lead's queue has no question for it: the table of sources says that too
+    from alpha_research.research_pack.home import bridge as b
+
+    b.queue_path().parent.mkdir(parents=True, exist_ok=True)
+    b.queue_path().write_text(
+        json.dumps(
+            {
+                "updated_at": NOW.isoformat(),
+                "goals": [],
+                "waiting_on_owner": [],
+            }
+        )
+    )
+    v = home.view(NOW)
+    assert v.queue, v.queue_problem
+    assert any("IDEA-205" in s.problem and "等你决定" in s.name for s in v.sources)
+
+
+def test_the_stage_bar_marks_only_the_stages_with_a_record(home):
+    """cards-10: a card screened without an exploration did not pass through one."""
+    text = topic_of(home, home.view(NOW), "208")
+    bar = text[text.index('class="rh-steps"') :]
+    bar = bar[: bar.index("</div>")]
+    assert '<span class="rh-skip" title="没有做这一步">探索分析</span>' in bar
+    assert '<span class="rh-here">筛选</span>' in bar
+    assert '<span class="rh-past">想法</span>' in bar
+
+
+BAD = "card: IDEA-205\ntitle: [never closed\n"
+
+
+def test_one_broken_file_costs_its_own_card_a_line_and_nothing_else(home):
+    """newcard-1, 2, 4 and 5: any YAML file with a slip in it took the whole page down."""
+    study_ = "knowledge/studies/2026-12-10_eda_205"
+    before = {k: r.bucket for k, r in by_id(home.view(NOW)).items()}
+    commit(
+        home.src.repo,
+        {
+            f"{study_}/study.yaml": BAD,
+            f"{study_}/findings.yaml": "findings: 7\n",
+            f"{SIG}/sig_208/signal.yaml": "idea_ids: [IDEA-208]\nsignal_id: : x\n",
+            reports.OVERRIDES: "IDEA-201: {exploration: [\n",
+            threads.MODELS: "id: M-1\n",
+            "alpha_research/research/themes/t/theme.yaml": "theme: [\n",
+            state.CARD_REASONS_ZH: "IDEA-201: {zh: x\n",
+        },
+        "slips (#4)",
+    )
+    v = home.view(NOW)
+    rows = by_id(v)
+    assert len(rows) == 9
+    assert any("study.yaml 读不出来" in x for x in rows["205"].unread)
+    assert any("signal.yaml 读不出来" in x for x in rows["208"].unread)
+    assert not rows["201"].unread and rows["206"].bucket == before["206"]
+    text = page.fragment(v, page.Links(picks=v.picks))
+    assert "显示不出来" not in text and "study.yaml 读不出来" in tile(v, "205")
+    assert "study.yaml 读不出来" in topic_of(home, v, "205")
+    src = page._sources(v, page.Links())
+    for name in (
+        "study.yaml",
+        "findings.yaml",
+        "signal.yaml",
+        "card_reports.yaml",
+        "models.yaml",
+        "theme.yaml",
+        "card_reasons_zh.yaml",
+    ):
+        assert f"读不出来的文件：{name}" in src, name
+
+
+def test_a_card_that_cannot_be_placed_or_drawn_keeps_the_others(home, monkeypatch):
+    """newcard-1: whatever breaks on one card, the page stands."""
+    real = pipeline._place
+
+    def place(row, *a):
+        if row.id == "IDEA-205":
+            raise KeyError("odd")
+        return real(row, *a)
+
+    monkeypatch.setattr(pipeline, "_place", place)
+    v = home.view(NOW)
+    row = by_id(v)["205"]
+    assert (row.bucket, row.verdict) == ("held", pipeline.UNREAD)
+    assert by_id(v)["206"].bucket == "done"
+    assert any("IDEA-205" in s.problem for s in v.sources)
+    whole = page._scard
+    monkeypatch.setattr(
+        page,
+        "_scard",
+        lambda r, *a, **k: 1 / 0 if r.id == "IDEA-206" else whole(r, *a, **k),
+    )
+    text = page._gallery(v, page.Links())
+    assert "这张卡显示不出来（ZeroDivisionError）" in text and "IDEA-208" in text
+    monkeypatch.setattr(page, "_team", lambda *a: 1 / 0)
+    text = page.fragment(v, page.Links())
+    assert "团队显示不出来" in text and "IDEA-208" in text
+
+
+def test_a_lost_ledger_shows_no_zeros(home, tmp_path):
+    """newcard-3: 0 次试验 and 没有回测 were printed for tested cards."""
+    v = state.Home(home.src.repo, tmp_path / "none.db", ref="main").view(NOW)
+    assert v.db_problem
+    top = words(page._now(v, page.Links()))
+    assert "0 次" not in top and "账本读不到，数不出来" in top and "通过的卡—" in top
+    text = page.fragment(v, page.Links())
+    assert "账本读不到：</b>试验次数、过线、通过和卡片状态现在都不准，先别看" in text
+    assert "这张图和表 1 现在画不出来" in text and "策略池是空的" not in text
+    assert page.UNKNOWN in tile(v, "208") and "没有回测" not in tile(v, "208")
+    assert "账本读不到" in topic_of(home, v, "208")
+
+
+def test_a_ledger_that_comes_back_is_read_again(gallery_home, monkeypatch):
+    """The covers were kept empty after one failed read, until the ledger or main moved."""
+    real = state.records.runs
+
+    def fail(db):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(state.records, "runs", fail)
+    v = gallery_home.view(NOW)
+    assert v.covers == {} and "database is locked" in v.covers_problem
+    monkeypatch.setattr(state.records, "runs", real)
+    assert "IDEA-209" in gallery_home.view(NOW).covers
+
+
+def test_one_broken_run_costs_one_card_its_curve(gallery_home, monkeypatch):
+    """newcard-8: one odd eval file took every cover away."""
+    real = curves.Reader.signal_run
+
+    def read_(self, run, card):
+        if card == "IDEA-208":
+            raise AttributeError("'list' object has no attribute 'get'")
+        return real(self, run, card)
+
+    monkeypatch.setattr(curves.Reader, "signal_run", read_)
+    v = gallery_home.view(NOW)
+    assert v.covers["IDEA-209"].curve and not v.covers["IDEA-208"].curve
+    assert v.covers["IDEA-208"].verdict == "FAIL"
+    assert "IDEA-208（AttributeError）" in v.covers_problem
+    assert "这次运行的文件读不出来" in tile(v, "208")
+    monkeypatch.setattr(curves.Reader, "signal_run", real)
+    assert gallery_home.view(NOW).covers["IDEA-208"].problem.startswith(curves.MISSING)
+
+
+def test_a_run_recorded_just_now_waits_for_its_files(gallery_home, tmp_path):
+    """newcard-9: the row comes before the files; nothing re-read them until main moved."""
+    con = sqlite3.connect(gallery_home.db)
+    con.execute(
+        "INSERT INTO signal_ledger VALUES (4,'sig_201','f','h4','PASS','IDEA-201','2026-12-20 11:00:00')"
+    )
+    con.commit()
+    con.close()
+    v = gallery_home.view(NOW)
+    assert v.covers["IDEA-201"].problem == "曲线文件还没写好，稍后自动再读"
+    saved_screen(tmp_path / "data", "sig_201", "h4")
+    assert gallery_home.view(NOW).covers["IDEA-201"].curve
+
+
+def test_the_newest_ledger_row_is_named_whatever_row_comes_last(home):
+    """newcard-11 and words-12: a run entered late stands last with an older date."""
+    v = home.view(NOW)
+    assert any("最新一行 12-17 11:00" in s.as_of for s in v.sources)
+    v.ledger.append({**v.ledger[0], "at": v.ledger[0]["at"] - timedelta(days=5)})
+    assert any("最新一行 12-17 11:00" in s.as_of for s in home._sources(v, ""))
+
+
+def test_a_page_whose_chart_is_cut_off_is_said(home):
+    """newcard-6: a half-written page lost its picture without a word."""
+    folder = "knowledge/studies/2026-12-10_eda_205"
+    name = f"{folder}/2026-12-10_IDEA-205_第二张_数据探索.html"
+    half = '<h2>图 1</h2><div id="c"></div><script>Plotly.newPlot("c", [{"x": [1, 2'
+    commit(home.src.repo, {name: half}, "half a page (#5)")
+    v = home.view(NOW)
+    assert "IDEA-205 的探索页里有图，但读不出来" in v.figures_problem
+    commit(home.src.repo, {name: "<p>words only</p>"}, "no chart at all (#6)")
+    assert home.view(NOW).figures_problem == ""
+
+
+def test_a_page_named_against_the_rule_is_said(home):
+    """newcard-10: a page no button leads to."""
+    commit(home.src.repo, {f"{SIG}/sig_208/report.html": "<p>r</p>"}, "a page (#7)")
+    v = home.view(NOW)
+    assert any(
+        "IDEA-208 有页面但名字不合规则" in s.problem and "report.html" in s.problem
+        for s in v.sources
+    )
+
+
+def test_a_missing_reports_folder_is_said(home, tmp_path):
+    gone = state.Home(home.src.repo, home.db, ref="main", reports_dir=tmp_path / "gone")
+    v = gone.view(NOW)
+    assert any(s.problem == "找不到这个文件夹" for s in v.sources)
+    text = topic_of(gone, v, "208")
+    assert "找不到研究报告文件夹，不知道有没有回测报告" in text
+
+
+def test_a_finished_exploration_without_a_page_is_not_called_missing(home):
+    """newcard-7: 探索分析已完成 stood beside 还没有探索分析."""
+    folder = "knowledge/studies/2026-12-10_eda_205"
+    book = json.dumps({"cells": [], "metadata": {}, "nbformat": 4, "nbformat_minor": 5})
+    commit(home.src.repo, {f"{folder}/eda.ipynb": book}, "a notebook (#8)")
+    v = home.view(NOW)
+    for text in (topic_of(home, v, "205"), tile(v, "205")):
+        assert "探索已做完，还没做成报告页" in text and "看笔记本" in text
+        assert "还没有探索分析" not in text
+    assert "还没做成报告页" not in tile(v, "207")  # not run yet
+
+
+def test_a_forced_review_is_said_as_not_passed_yet(gallery_home):
+    """covers-3: 强制跑的 alone does not say whether it passed."""
+    v = gallery_home.view(NOW)
+    v.covers["IDEA-209"].verdict = "FORCED"
+    got = tile(v, "209")
+    assert "<b>还没过</b>评审（强制跑的）" in got
+    assert "正式评审是强制跑的，还没过" in topic_of(gallery_home, v, "209")
+    assert "评审还没过" in pipeline.RUN_ZH["FORCED"]
+
+
+def test_a_training_trial_is_not_called_no_backtest(home):
+    """covers-9 and words-6: 没有回测 stood above a 回测报告 button."""
+    folder = "knowledge/studies/2026-12-10_eda_205"
+    name = f"{folder}/2026-12-10_IDEA-205_第二张_回测.html"
+    commit(home.src.repo, {name: "<p>b</p>"}, "a training run (#9)")
+    v = home.view(NOW)
+    got = tile(v, "205")
+    assert page.TRIED in got and "回测报告</a>" in got
+    assert "没有回测" not in got and "未回测" not in got
+    text = topic_of(home, v, "205")
+    assert "没有正式检验，所以这里没有曲线" in text and "没有回测曲线" not in text
+    assert "没有回测" in tile(v, "207") or page.TRIED not in tile(v, "207")
+
+
+def test_the_gallery_says_what_a_cover_is(gallery_home):
+    """covers-12."""
+    v = gallery_home.view(NOW)
+    text = page.fragment(v, page.Links())
+    assert "没有的，封面是探索图或文字，不是检验结果" in text
+    c = v.covers["IDEA-209"]
+    c.kind = "late"
+    assert "的补记的运行 sig_209" in page._svg(c, 0.5, 2) and "运行运行" not in page._svg(
+        c, 0.5, 2
+    )
+
+
+PICK = "*pool pick:* 2026-12-19 · the owner counts it as passed; alone it is weak."
+SHUT = "*closed:* 2026-12-19 (lead): closed. The gate adds nothing."
+
+
+def test_the_owner_s_pick_has_its_own_line_on_top(home):
+    """words-3: under a green 通过 the timeline said the lead closed the card."""
+    text = with_card_line(FILES, "209", f"{SHUT}\n{PICK}")[pipeline.IDEAS]
+    text = text.replace(
+        "card-209 — title\n**status: unvalidated",
+        "card-209 — title\n**status: screened-pass",
+    )
+    commit(home.src.repo, {pipeline.IDEAS: text}, "IDEA-209: picked (#10)")
+    v = home.view(NOW)
+    assert by_id(v)["209"].outcome == "pass"
+    titles = [e.title for _, e in home.thread(v, "IDEA-209", False)["entries"]]
+    assert titles[0] == "你的决定：通过，可以放进策略池"
+    assert "主管的决定：关闭（后来被你的决定取代）" in titles
+    assert "按日期从新到旧" in topic_of(home, v, "209")
+    # words-1: what a passed card still has to do, in one wording
+    assert page.PICKED in page._now(v, page.Links())
+    assert page.PICKED in page._lists(v, page.Links())
+    assert "在看能不能" not in page.fragment(v, page.Links())
+
+
+def test_one_name_and_one_count_per_state_on_every_tab(home):
+    """words-7: 搁置, 暂缓 and 停住 were one state with two counts."""
+    con = sqlite3.connect(home.db)
+    con.execute(
+        "INSERT INTO strategy_pool VALUES (1,'s','candidate','r','PASS','[]','2026-12-17','2026-12-17')"
+    )
+    con.commit()
+    con.close()
+    commit(
+        home.src.repo,
+        {
+            "alpha_research/research/pool/s/manifest.yaml": "strategy_id: s\nidea_ids: [IDEA-209]\n"
+        },
+        "a pool entry (#11)",
+    )
+    v = home.view(NOW)
+    owners = page.owner_cards(v)
+    n = {g: sum(page.group(r, owners) == g for r in v.rows) for g in pipeline.GROUPS}
+    assert sum(n.values()) == len(v.rows) and n["pool"] == 1
+    lists = page._lists(v, page.Links())
+    for g in pipeline.GROUPS:
+        assert f"{pipeline.LIST_ZH[g]}（{n[g]}）" in lists, g
+    board = words(page._board(v, page.Links()))
+    assert f"推进中 {n['active']} 张" in board and f"{n['held']} 张停住" in board
+    assert f"{n['pool']} 张在策略池" in board and f"{n['done']} 张已结束" in board
+    whole = page.fragment(v, page.Links())
+    assert not re.search("搁置|暂缓|已完成（", whole)
+    assert "它们在“推进中”或“在策略池”" in lists
+
+
+def test_a_closed_theme_with_a_card_in_hand_says_so(home):
+    """words-12."""
+    folder = "alpha_research/research/themes/t"
+    text = "theme: t\nstatus: closed\nopened: 2026-12-01\ncards: [{}]\n"
+    commit(home.src.repo, {f"{folder}/theme.yaml": text.format("IDEA-205")}, "t (#12)")
+    got = words(page._themes(home.view(NOW), page.Links()))
+    assert "不再开新卡；其中 1 张卡还在推进（IDEA-205）。" in got and "已结束" in got
+    commit(home.src.repo, {f"{folder}/theme.yaml": text.format("IDEA-206")}, "t (#13)")
+    got = words(page._themes(home.view(NOW), page.Links()))
+    assert "不再开新卡。" in got and "还在推进" not in got
+
+
+def test_what_a_card_lacks_is_chinese_or_folded_and_never_on_a_closed_card():
+    """words-11."""
+    row = pipeline.Row("IDEA-201", "x", "", "unvalidated", bucket="held")
+    row.blocked = "dataset: bond settles before 2000"
+    row.reason_zh, row.reason = "等数据。", "waits"
+    got = page._why(row)
+    assert "<summary>还缺什么（英文原文）</summary>" in got
+    row.reason_zh = ""
+    assert "还缺数据或工具，见英文原文" in page._why(row)
+    row.blocked = "国债期货 2000 年以前的结算价"
+    assert "还缺：国债期货" in page._why(row) and "<details" not in page._why(row)
+    row.bucket = "done"
+    assert "还缺" not in page._why(row)
+
+
+def test_a_condition_test_on_the_sharpe_is_written_as_a_plain_number():
+    from alpha_research.signals.condition import condition_summary
+
+    def said(metric, delta):
+        return condition_summary(
+            {
+                "primary": {"metric": metric, "delta": delta, "p": 0.2},
+                "fdr": {"bh_adjusted_p": 0.3},
+                "base": {"signal_id": "b"},
+                "family": "f",
+                "verdict": "FAIL",
+                "ledger": {"recorded": True},
+                "condition_id": "c",
+            }
+        )
+
+    try:
+        text = said("sharpe", 0.08)
+    except KeyError as exc:
+        pytest.fail(f"the made-up result lacks {exc}")
+    assert "0.08" in text and "8.00%" not in text
+    assert "8.00%" in said("ret", 0.08)
