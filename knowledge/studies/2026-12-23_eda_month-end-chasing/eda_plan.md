@@ -4,6 +4,9 @@
 data are read. Anything added after the first data run goes into `eda.md` marked post hoc, never back into this plan.*
 *Data: lake only. One series: the daily US momentum factor `Mom` of the Ken French library, 1963-01-02 to 2000-12-29.
 Nothing before 1963 and nothing after 2000 is read. No check of this plan has been run.*
+*Repaired 2026-12-24 (G290) on the research lead's review, still before any data were read. Changed: the story now predicts a
+whole curve and the days with 15 and 16 sessions left are a declared group (§1, §2, §5); the rule for going on is stricter (§5);
+the later half must be the stronger one (§5); what a yes is for (§5, §6). The arithmetic is in `checks.py`, tested on made-up series.*
 
 ## 0. Known before any run, disclosed
 
@@ -12,6 +15,11 @@ won. Momentum's rank IC was about 0.09 higher with the gate on than off when bot
 about 0.07 lower when read in mid-month (2001-02 to 2025-09, same shape in both halves). That was seen after the run, on 21 reading days.
 It may be a real calendar effect or the luck of one reading day. Those years suggested the question, so they cannot
 answer it.
+
+**Where exactly the dip was** (saved figure 3 of IDEA-070's backtest page). The gap between gate on and gate off was +0.09 at the
+month's last session, about zero with 11 or 12 sessions left, and lowest, −0.07, with 15 and 16 sessions left, in both halves
+(−0.08 and −0.10 in 2001–2012, −0.06 and −0.04 in 2013–2025). §2 shows that the story predicts the opposite there. The two
+measures differ (a gap in rank IC by the sign of the past month there, a slope here), so only the sign is compared.
 
 **Who has read this factor here** (searched 2026-12-23: main, the unmerged branches, and the git history of
 `mom_daily`):
@@ -54,6 +62,8 @@ answer it.
 - **Month-end reading day:** $k = 0$, one a month. It is the first moment at which the calendar month's result is
   complete, and the day IDEA-070 used.
 - **Mid-month reading days:** $k = 8, 9, 10, 11, 12$, five a month. Five days, so that the comparison does not hang on one.
+- **The dip days:** $k = 15$ and $16$, two a month, about a week into the month. Declared because IDEA-070 was lowest exactly
+  there. One pooled slope, own intercept; it is a condition of §5, not the statistic.
 - **Neighbours:** the two sessions before and the two after the month's last ($k = 2, 1$ and the first two sessions of the
   next month). They are reported and used in the rules of §5, never in the statistic.
 - **All other days** are drawn in the picture of slope by $k$ and decide nothing.
@@ -76,30 +86,45 @@ next; $k$ is how many sessions the month still has.
 - **Returns:** the momentum factor's return over the next 21 sessions follows its past 21 more closely when read at
   month-end than in mid-month.
 
-**How large the gap should be if the story is the whole truth.** Suppose each day of month $M+1$ responds only to the
-return of month $M$, with total slope $b$.
-- At month-end the past 21 sessions are month $M$ itself, so the slope is $b$.
-- In mid-month half of the past window belongs to the month already completed and half to the one still running. The rest
-  of this month responds to the first half, the start of the next month to the second. The slope is about $b/2$,
-  wherever in the month the response falls.
-- So the calendar story predicts a mid-month slope that is **positive and about half** of the month-end one. It does
-  **not** predict a reversal in mid-month. IDEA-070's −0.07 would need a second cause even if this card is right.
+**The story predicts a whole curve, not one gap.** Suppose each day of month $M+1$ answers only the return of month $M$, with total
+slope $b$ spread evenly over the month. Take a month of 21 sessions with $k$ of them left.
+- The past 21 sessions are $k$ sessions of the last completed month and $21-k$ of the running one.
+- The next 21 are the $k$ sessions left, which answer the completed month, and $21-k$ of the next month, which answer the running
+  one. The two parts add up to
+
+$$b(k) = b\,\frac{k^2 + (21-k)^2}{441}$$
+
+| sessions left $k$ | 0 (month-end) | 1, 2 | 8 to 12 (mid-month) | 15, 16 (dip days) | 19, 20 |
+|---|---|---|---|---|---|
+| slope as a share of $b$ | 1.00 | 0.91, 0.83 | 0.51 | 0.59, 0.64 | 0.83, 0.91 |
+
+**符号说明:** $b(k)$ is the slope of the next 21 sessions on the past 21 when $k$ sessions of the month are left; $b$ is the
+month-end slope; 441 is 21 times 21.
+
+- **So nothing in the story is ever negative.** Mid-month is about half of month-end; the dip days are a little above mid-month.
+- **This does not hang on the even spread.** If all the money came in the first four sessions of a month, or all in the last four,
+  mid-month would still be one half, and the dip days would lie at about 0.26 or 0.74 instead of 0.62.
+- **Months are not all 21 sessions long.** With months of real length (19 to 23, counted on a holiday calendar, no return read) the
+  same algebra gives 0.96 at month-end, 0.52 in mid-month and 0.62 on the dip days.
+- **The rival, carry-over from the recent past whatever the date, predicts a flat curve:** the same slope on every day.
+- IDEA-070's −0.07 is therefore outside this story. It would need a second cause even if this card is right.
 
 ## 3. Implications
 
-`expected` is what each row shows if the idea is right, `refuted if` what it shows if it is wrong. Any number that pairs the past with what comes next is a counted look, so those rows are P7. The descriptive rows look at
-the past window only.
+`expected` is what each row shows if the idea is right, `refuted if` what it shows if it is wrong. Any number that pairs the past
+with what comes next is a counted look, so those rows are predictive and only read what P7-1 and P7-2 saved. The descriptive rows look at the past window only and run first.
 
 | check | link | implication | data and method | expected | refuted if | tier |
 |---|---|---|---|---|---|---|
 | `fund_share` | who | Fund clients became large holders within the sample | Published table only (French 2008, Table I); no run | share rises: 4.6% (1980) to 24.4% (2000) | already known; it fixes the halves and decides nothing | descriptive |
 | `overlap_with_month` | pressure | The two groups of days see the completed month to different degrees | Correlation of $P_t$ with the last completed calendar month's return, by $k$; past only | 1 at $k=0$ up to the month's length, about 0.5 in mid-month (half the days are shared) | mid-month above 0.8: the groups do not differ and the looks are not run | descriptive |
-| `equal_ruler` | trace | The slopes are measured with the same ruler | Standard deviation, skew and ten largest values of $P_t$, month-end against mid-month; past only | within 10% of each other | a gap above 25%: rank version leads, stated in `eda.md` | descriptive |
-| P7-1 | returns | Carry-over is stronger read at month-end | §4 | slope at month-end positive and above mid-month | difference zero or negative | predictive |
-| P7-2 | trace | The completed month matters, the running month less | §4 | completed month's slope above the running month's | running month's slope at least as large: carry-over follows recency, not the calendar | predictive |
-| `flow_data` | failure: not measurable (clients stop acting by the month) | If clients act daily, the month loses its meaning | No daily fund flows in the lake. Only trace: the two halves inside P7-1 | stronger in 1982–2000 | as strong or stronger in 1963–1981: funds are not the payer | descriptive |
-| `loser_rebound` | failure: `bear_rebound` | After a long market fall losers jump at the start of a month and a winning month is followed by a loss | The proxy needs SPY (from 1993) and the market of 1970–1992 is reserved (RES-001), so it is not computed. Trace inside P7-1: the ten worst next-21 windows, and how many were read after a winning month | few of them after winning months read at month-end | most of them at month-end after winning months: the gate would buy the crash | descriptive |
-| `restless_factor` | failure: `high_vol` | When returns are wild the past month is noise | VIX starts in 1990, so the factor's own 63-session volatility stands in, and is called that: its top fifth against the rest, inside P7-1 | carry-over weaker in the top fifth | — (it sizes the failure) | descriptive |
+| `equal_ruler` | trace | The slopes are measured with the same ruler | Standard deviation, skew and ten largest values of $P_t$, month-end against mid-month; past only | within 10% of each other | a gap above 25%: the rank version of P7-1 is then its statistic, settled before the look | descriptive |
+| `month_end_against_mid` | returns | Carry-over is stronger read at month-end | P7-1, §4 | slope at month-end positive and above mid-month | difference zero or negative | predictive |
+| `dip_15_16` | trace | The curve holds where IDEA-070 dipped | slope on the days with 15 and 16 sessions left, inside P7-1 | above zero, about 0.6 of month-end | zero or negative: the story's curve is not there | predictive |
+| `completed_against_running` | trace | The completed month matters, the running month less | P7-2, §4 | completed month's slope above zero and above the running month's | running month's slope at least as large: carry-over follows recency, not the calendar | predictive |
+| `flow_data` | failure: not measurable (clients stop acting by the month) | If clients act daily, the month loses its meaning | No daily fund flows in the lake. Only trace: the two halves inside P7-1 | difference above zero in 1982–2000 and larger than in 1963–1981 | as strong or stronger in 1963–1981: the payer named is wrong | predictive |
+| `loser_rebound` | failure: `bear_rebound` | After a long market fall losers jump at the start of a month and a winning month is followed by a loss | The proxy needs SPY (from 1993) and the market of 1970–1992 is reserved (RES-001), so it is not computed. Trace inside P7-1: the ten worst next-21 windows, and how many were read after a winning month | no more of them after winning months than winning months occur | a larger share than that: the gate would buy the crash | predictive |
+| `restless_factor` | failure: `high_vol` | When returns are wild the past month is noise | VIX starts in 1990, so the factor's own 63-session volatility stands in, and is called that: its top fifth against the rest, inside P7-1 | carry-over weaker in the top fifth | — (it sizes the failure) | predictive |
 | `after_publication` | failure: `post_2021` | Known and traded, the effect fades | Outside the window. Nothing is read; the final run on ETFs is the first place it can show | — | — | descriptive |
 
 ## 4. P7 predictive looks (counted; two of at most three)
@@ -118,14 +143,17 @@ average pay between days does not enter.
 
 It also reports, under the same count:
 - $b_E$ and $b_M$ themselves, and $b_M / b_E$ beside the predicted half;
-- the picture of the slope by $k$, with the neighbours marked;
-- the same with ranks (Spearman);
-- the two halves;
-- without quarter-end months (March, June, September, December read at their end), and without readings at the end of
+- $b_D$, the slope on the dip days ($k = 15, 16$), with its $t$ and beside the predicted 0.62;
+- the picture of the slope by $k$ with the predicted curve on it, the neighbours and the dip days marked;
+- the same with ranks (Spearman). If `equal_ruler` finds the two spreads more than 25% apart, ranks are the statistic and every
+  slope named in §5 is the rank one; the split by stretch stays in returns;
+- the two halves, by the month of the reading;
+- without the readings, month-end and mid-month alike, of March, June, September and December, and again without those of
   November, December and January (Sias: December, January and quarter-ends);
 - with the first next session left out ($t+2$ to $t+21$), because a fund can only be bought at the next open;
 - **where in the next month the carry-over falls**, for month-end readings: the first four sessions, the middle, the six
-  sessions $k = 9$ to $4$, and the last four ($k = 3$ to $0$). New money buying winners points to the first; cash raised by
+  sessions $k = 9$ to $4$, the last four ($k = 3$ to $0$), and what of the 21 sessions runs into the month after. The five slopes
+  add up to $b_E$, so each is a share of it. New money buying winners points to the first; cash raised by
   selling losers before month-end (Nathan, Suominen & Tasa) points to the third;
 - the average factor return on the same four stretches, as the control for that paper's result;
 - the two failure rows of §3 that read next returns (`loser_rebound`, `restless_factor`).
@@ -137,8 +165,8 @@ $t$.
 - If money follows the calendar, $C_t$ is what clients have been shown and $b_C > b_B$.
 - If returns simply carry over from the recent past, $B_t$ is nearer and $b_B \ge b_C$.
 - A weak spot, stated now: if all the response comes in the first days of a month, it is over by mid-month and both slopes
-  are near zero. P7-1's split by stretch shows whether that is the case. For this reason P7-2 can count against the idea
-  but is not needed for it.
+  are near zero. P7-1's split by stretch shows whether that is the case. So silence here is accepted only when the split shows
+  the early response (§5); silence without it is no support.
 
 - P7-1: is the slope of the momentum factor's next 21 sessions on its past 21 larger when read at a month's last session than when read with 8 to 12 sessions left, 1963-01 to 2000-12, horizon 21 sessions, time_series
 - P7-2: read with 8 to 12 sessions left in the month, does the last completed calendar month predict the rest of the month better than the running month so far, 1963-01 to 2000-12, horizon 10 sessions, time_series
@@ -147,27 +175,51 @@ $t$.
 
 ## 5. What the EDA will recommend (fixed now; the lead decides)
 
-**Go on to an ETF rule** when all hold:
-- $d_1 > 0$ with $t \ge 1.65$, and $b_E > 0$;
-- $d_1 > 0$ in both halves;
-- the average slope of the four neighbour days is above $b_M$ (not one lucky day);
-- $d_1 > 0$ without quarter-ends, and without the readings at the end of November, December and January;
-- $b_E > 0$ with the first next session left out;
-- P7-2 is not against it: not ($d_2 < 0$ with $t \le -1.65$).
+The rules are read in this order: close, then go on, and narrow is everything else. They are written as code (`decide` in
+`checks.py`), so the result cannot be read two ways.
 
 **Close** when any of:
-- $d_1 \le 0$ or $b_E \le 0$. IDEA-070's month-end result is then recorded as the luck of the reading day;
-- $d_1 > 0$ but the neighbour days do not support it. The same record is made;
+- $d_1 \le 0$ or $b_E \le 0$. IDEA-070's month-end gap is then recorded as the luck of the reading day;
+- the average slope of the four neighbour days is not above $b_M$ (one lucky day). The same record is made;
 - $d_2 < 0$ with $t \le -1.65$: carry-over is about recency.
+
+**Go on** when all hold:
+1. $d_1 > 0$ with $t \ge 1.65$, and $b_E > 0$;
+2. $b_D > 0$: the slope with 15 and 16 sessions left is above zero;
+3. $b_M \ge 0$: the mid-month slope is not negative;
+4. the second look supports it: $b_C > 0$ and $b_C > b_B$. If instead both $b_C$ and $b_B$ lie within one standard error of zero,
+   more than half of $b_E$ must fall in the first four sessions of the next month;
+5. the later half carries it: in 1982–2000 $d_1 > 0$ and $b_E > 0$, and $d_1$ is larger there than in 1963–1981;
+6. $d_1 > 0$ without quarter-end months, and without November, December and January;
+7. $b_E > 0$ with the first next session left out.
+
+**What the dip days say** (condition 2), whatever the rest shows:
+
+| slope with 15 and 16 sessions left | reading |
+|---|---|
+| above zero | the story's sign. IDEA-070's dip is not in single stocks before 2001. Near 0.6 of $b_E$ fits the curve; as large as $b_E$ looks like the flat curve of plain recency |
+| zero or below, $t$ above −1.65 | the curve is not there. Not enough to call the dip real, enough not to go on |
+| below zero, $t \le -1.65$ | the dip repeats on data that did not suggest it. It is then a real pattern that this payer does not explain: a new card |
+
+**Why the later half must be stronger** (condition 5). Fund clients held about 5% of US shares until 1982 and 24% in 2000. If they
+pay, the effect is small before 1982 and grows with them. As strong or stronger in 1963–1981 means that the payer named here is
+wrong: narrow, not go on, whatever $t$ the whole sample shows. A half has 19 years and no $t$ line of its own; its $t$ is printed.
 
 **Narrow** in every other case. In particular:
 - only quarter-ends carry it: the idea becomes quarterly window dressing, a new card;
-- only 1963–1981 carries it: the payer named here is wrong, whatever the slope;
+- the early half carries it: look for another payer;
 - $0 < t < 1.65$: a failure review (`/failure-review`) comes before any close.
+
+**What a yes is for.** One question: was IDEA-070's gap at month-end the luck of the reading day? Its gate helped only when it
+was read in the last ten or so sessions of a month, most on the last two. A yes says that the calendar reading has support on
+years that did not suggest it, and that is written on IDEA-070. **A yes is not a trade:** no spec, no fund rule and no change to
+IDEA-070 follows from it. IDEA-070's recorded screen read its gate every five sessions, not at month-end; it stays as it is either way. In `eda.md` a yes is written `Recommendation: conditioner`.
 
 A close or narrow needs the failure review of G132 in `eda.md`.
 
-## 6. How a fund that can be held would use it (the next stage; nothing of it is run here)
+## 6. If a fund rule were ever tried (background; a yes here does not start it)
+
+A fund rule would need the lead's decision, its own spec and its own counted trial.
 
 - **The factor cannot be held.** It is long and short single stocks, before costs, and the library publishes it weeks after
   the month. It tests the mechanism, not a trade.
@@ -201,6 +253,9 @@ A close or narrow needs the failure review of G132 in `eda.md`.
 ## 8. Not done here
 
 - No check, panel or look has been run, and no return was opened to write this plan.
+- `run_looks.py` holds the two looks and refuses to run without the saved descriptive checks; it records only with `--record`, on the lead's release.
+- Made-up series were used once, to test that the code returns the curve of §2 when the story is true. They say nothing about the
+  market and enter no decision.
 - No other month-end window, look-back, horizon or group of days will be tried. A different choice is a new card.
 - No market, size or value return is read; no year before 1963 or after 2000.
 - No simulated or resampled number and no pass chance enters any decision (DX155, DX156, DX165).

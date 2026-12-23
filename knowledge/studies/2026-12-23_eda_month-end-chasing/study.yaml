@@ -18,4 +18,4 @@ inputs:
 report: eda_plan.md
 ideas: [IDEA-114]
 verdict: ""
-next_step: "plan written, nothing run; the research lead decides whether the two looks run"
+next_step: "plan repaired 2026-12-24 (G290) and its code tested on made-up series, nothing run; the research lead releases the descriptive checks and then the two looks"

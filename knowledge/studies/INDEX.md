@@ -188,7 +188,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the US momentum factor's return carry over into the next 21 sessions more strongly when read at a month's last session than in mid-month, 1963 to 2000?
 - **Verdict**: —
-- **Next step**: plan written, nothing run; the research lead decides whether the two looks run
+- **Next step**: plan repaired 2026-12-24 (G290) and its code tested on made-up series, nothing run; the research lead releases the descriptive checks and then the two looks
 
 | Input | From | Check |
 |---|---|---|
