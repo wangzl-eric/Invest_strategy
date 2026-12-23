@@ -476,6 +476,31 @@ def test_browser_scales_like_python_from_the_chosen_start(basis):
     assert out["y"][:41] == [1] * 41 and np.allclose(out["y"][40:], drawn["a"])
 
 
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_a_mix_booked_at_different_hours_carries_its_own_volatility():
+    """``vol_times`` (G278): python and browser scale by it and read the Sharpe ratio at it; other books carry nothing."""
+    g, _ = uneven()
+    ys, dates = json.dumps(g["a"].tolist()), json.dumps(
+        [f"{d:%Y-%m-%d}" for d in g.index]
+    )
+    out = json.loads(
+        node(
+            f"const y={ys},s=BookChartCore.stats({dates},y,null,0,'excess',1.25);"
+            f"console.log(JSON.stringify([BookChartCore.atVol(y,null,0,'excess',{bc.TARGET_VOL},1.25).k,s.vol,s.sharpe]))"
+        )
+    )
+    plain, right = (bc.stats(g, vol_times=v).loc["a"] for v in (None, {"a": 1.25}))
+    assert right["vol"] == pytest.approx(1.25 * plain["vol"])
+    assert right["sharpe"] == pytest.approx(plain["sharpe"] / 1.25)
+    k = bc.at_volatility(g, vol_times={"a": 1.25})[1]["a"]
+    assert k == pytest.approx(bc.at_volatility(g)[1]["a"] / 1.25)
+    assert out == pytest.approx([k, right["vol"], right["sharpe"]], rel=1e-9)
+    two = specs()
+    two["a"].vol_times = 1.25
+    books = bc.payload(g.pct_change(fill_method=None).iloc[1:], two)["books"]
+    assert books[0]["vt"] == 1.25 and "vt" not in books[1]
+
+
 def test_the_switch_says_where_it_opens_and_refuses_without_cash():
     g, cash = uneven()
 
