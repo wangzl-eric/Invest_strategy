@@ -321,15 +321,15 @@ what is there. Read three things, in this order:
    strategy, and with the share the chosen weighting gives it. The page says both shares, of the money and of the risk: half
    the money can be nearly all the risk.
 
-A saved book is worked out on paper. Where the run also has a share-by-share replay, the page asks the hurdle of both and answers with
-the worse one. IDEA-070 long only is the example: on paper 0.22 against a hurdle of 0.16, bought and sold in whole shares 0.07, so the
-answer is no for now: 检验通过了，纸面也过了门槛，但逐股回放没过，先不加. The line under the headline gives the whole basket's Sharpe by the replays.
+A saved book is worked out on paper, except a review of today, which saves its share-by-share replay as its curve. Where another run has
+a replay beside its book, the page asks the hurdle of both and answers with the worse one. IDEA-070 long only is the example: on paper 0.22 against a hurdle of 0.16, bought and sold in whole shares 0.07, so the
+answer is no for now: 卡片通过了，纸面也过了门槛，但逐股回放没过，先不加. A replay more than 0.10 below paper, as here, puts the whole basket's Sharpe by the replays under the headline too.
 
 What it is not: a test, a gate or a registration. Every number is in sample, from the returns the recorded runs saved; nothing
 is run again and nothing is written to `strategy_pool`. 存下这个篮子 only keeps a basket on the owner's own list. A strategy
 still enters as a candidate through `review run`, and `pool promote` still takes the owner's word. The page counts the
-different baskets that were looked at; one strategy read beside the pool is one of them. If one becomes a card, that count
-goes into its `n_trials`: the best of many looks good by luck. A run whose spec folder holds `WITHHELD.md` is marked
+different baskets that were looked at; one strategy read beside the pool is one of them, and so are the same strategies under
+another weighting. If one becomes a card, that count goes into its `n_trials`: the best of many looks good by luck. A run whose spec folder holds `WITHHELD.md` is marked
 只在本机看，不要外传: its numbers stay out of git, PRs and messages. The calculation is `alpha_research/portfolio/basket.py`; how the page works is in
 [research_home_page.md](research_home_page.md#the-strategy-basket-g278-owner-by-voice-2026-12-23).
 

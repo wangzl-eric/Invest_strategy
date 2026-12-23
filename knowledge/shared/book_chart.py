@@ -336,7 +336,7 @@ def sharpe_basis(spec: BookSpec, has_cash: bool) -> str:
 
 
 #: What the method line says of a book that is an excess return already, unless the page has its own words for it.
-EXCESS_WORDS = "本身就是超额收益（多空或期货，资金成本已在里面），不扣现金"
+EXCESS_WORDS = "本身就是超额收益（多空或期货，资金成本已在里面；或者存之前已经减掉现金），不扣现金"
 
 
 def sharpe_note(

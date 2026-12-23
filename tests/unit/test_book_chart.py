@@ -272,6 +272,12 @@ def test_excess_books_subtract_no_cash_in_python_and_browser():
     assert over_cash < known  # cash earned something, so the Sharpe over cash is lower
 
 
+def test_the_default_words_hold_for_a_long_only_book_saved_above_cash():
+    """G278: the file of IDEA-096 holds a 60/40 above cash. It is neither a long-short book nor one of futures."""
+    said = bc.sharpe_words([("60/40", "excess")], "3 个月国库券")
+    assert "（所有账：本身就是超额收益（多空或期货，资金成本已在里面；或者存之前已经减掉现金），不扣现金）" in said
+
+
 def test_every_table_has_sharpe_and_the_method_line_names_the_basis():
     s = {
         "a": bc.BookSpec("示例账甲 总收益", "测试用", "#123456", main=True),

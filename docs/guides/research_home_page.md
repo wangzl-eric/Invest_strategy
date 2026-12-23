@@ -322,13 +322,16 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   Sharpe. Until then the covers drew the saved returns as they were: 14 of the 24 with a line to beat compared two books at
   different volatility, up to 3.5 times apart. A screen's saved series are above cash already; a condition test uses the bill
   rate its run saved; a review and a late run use DTB3 from the lake, and without a lake they are drawn as saved, with
-  nothing saying 10%. The line under the cover gives both multiples. The chart on a card's own page opens the same way and
+  nothing saying 10%. A late run whose curve the registry marks `:excess` is above cash already and needs no lake (G278).
+  The line under the cover gives both multiples. The chart on a card's own page opens the same way and
   has the button 原样 for the saved returns.
 - **Every page, not only the cover (G276, 2026-12-23).** A growth or drawdown chart that compares lines opens with every line at
   the same 10% volatility a year, says each line's multiple under it and keeps the saved lines behind the button 原样:
   `book_chart` does it by itself, `python -m knowledge.shared.same_vol apply <page> --chart N [--cash | --excess]` does it to a saved page
   (its builder makes the same call), and `book_chart check` refuses a page dated 2026-12-23 or later without it. Lines that are
   no contest (parts of one return, two rules on two books) are marked with the reason: `same_vol leave <page> --chart N --why "..."`.
+  The strategy basket's chart has neither the button nor the multiples (`same_vol="only"`, G278): its curves come in at 10%
+  volatility already, and table 3 of the basket gives each strategy's multiple.
 
 - **Which run.** `curves.choose` picks, among the runs that name the card in `signal_ledger` (screens and condition
   tests, never looks or clock re-runs) and `experiment_ledger`: the run in the strategy pool first, then a formal
@@ -446,8 +449,9 @@ Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-
 
 A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the covers do,
 and its labels are this page's own (在策略池, 入池备选). Each line says in words which saved book it is (long only, long and short,
-gated); a book that DX163 does not allow to be held is marked 只作比较, and so is one whose saved weights are lost, since nobody can
-tell whether it sold short. The first visit has the pool and the passed cards ticked, each in the form that can be held. A passed
+gated); a book that DX163 does not allow to be held is marked 只作比较, and so is a review's or a gated one whose saved weights are
+lost, since nobody can tell whether it sold short. A run recorded late (IDEA-095, IDEA-096) is read from the daily returns that the
+registry names, so its line says 只有每日收益, nothing about long or short, and it carries no such mark. The first visit has the pool and the passed cards ticked, each in the form that can be held. A passed
 card's own page has the link 「放进篮子看」 (`/basket?card=IDEA-0NN`): it opens with that card and the pool ticked. A book that cannot be
 read stays on the shelf and says why; when the ledger itself cannot be read, the shelf says 这里不全 and why.
 
@@ -472,8 +476,9 @@ list to keep. The picture that the chart's own camera button saves does not carr
 - **Worth adding?** A small position raises the pool's Sharpe only if the strategy's own Sharpe is above *its correlation with the
   pool x the pool's Sharpe*. Example: a pool at 0.5 and a correlation of 0.3 ask for 0.15. Beside that hurdle stand four columns:
   池子, 放一成风险 (one part of it to nine of the pool, each at the same volatility), 按所选办法放 (its share by the weighting picked), 它自己.
-  For a strategy that reaches its hurdle the sentence above them gives both shares, of the money and of the risk. Clearing the
-  hurdle and still doing worse in the third column is normal: half is too much. When its own Sharpe and the hurdle are 0.00 apart,
+  The second and third are the pool plus this one strategy, whatever else is ticked, and the sentence above them gives both its
+  shares there, of the money and of the risk. Clearing the hurdle and still doing worse in the third column is normal: half is
+  too much. When its own Sharpe and the hurdle are 0.00 apart,
   the answer is 和门槛一样高，加不加差不多. A strategy that has not passed is told 先不能加 even above its hurdle, and one that cannot be held
   只作比较.
 - **On paper and share by share.** Where the run has a saved replay (`stages/05b_native/native_returns_<book>.parquet`; whole
@@ -501,10 +506,12 @@ list to keep. The picture that the chart's own camera button saves does not carr
 **存下的篮子.** 「存下这个篮子」 adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name
 opens it again. It registers nothing and promotes nothing: a candidate goes through the review, paper and live take the owner's
 word. The list is one file, `data/strategy_baskets/baskets.jsonl` (`RESEARCH_BASKETS_FILE` puts it elsewhere), only ever appended
-to; its folder carries a `.gitignore` of its own, since a line can hold numbers of data whose licence is open. The same file
+to. Its own folder, or one it has to create, carries a `.gitignore`, since a line can hold numbers of data whose licence is open; a
+folder that is there already gets none, so name one outside the repository. The same file
 counts the different baskets that were looked at, and the page shows the count: the best of many looks good by luck, so the count
-goes into `n_trials` if a basket ever becomes a card. One strategy ticked by itself counts too, as the pool with that strategy;
-only the pool itself is not counted. The address holds the ticks, so a bookmark opens the same basket.
+goes into `n_trials` if a basket ever becomes a card. One strategy ticked by itself counts too, as the pool with that strategy, and
+the same strategies under another weighting are another basket; only the pool itself is not counted. The address holds the ticks, so
+a bookmark opens the same basket.
 
 ### Mounting it in the IBKR Analytics app
 
@@ -709,7 +716,7 @@ The server listens on 127.0.0.1 and answers only requests addressed to localhost
 the whole folder, the account reports included.
 
 **One write route (G278).** A POST to `/basket/look`, `/basket/keep` or `/basket/drop` appends at most two lines to the strategy basket's
-file (keeping a basket counts as a look too; a repeat adds none); before it the server wrote nothing. It is taken only from a page of this server: the `Origin` must be the server's own
+file (keeping a basket counts as a look too; a repeat adds none); it is the first thing that a page can make the server write. It is taken only from a page of this server: the `Origin` must be the server's own
 address and the header `X-Research-Home: basket` must be there, which another site cannot send without asking first, and that
 question gets no answer. The body is JSON of at most 2 KB with exactly two entries, the strategies and the weighting; for
 a look and for keeping, each strategy must be on the shelf. The numbers written are worked out by the server, never taken from the page. No shell, no other

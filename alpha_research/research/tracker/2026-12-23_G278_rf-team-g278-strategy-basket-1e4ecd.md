@@ -3,7 +3,7 @@
   tab，然后那里边儿可以像购物车一样就挑选不同的策略在一起". "这种策略" is one like IDEA-070: its test passed, alone it is weak, it may still earn a place if it moves differently.
 - New page `/basket` (策略篮子), in the menu of every page right after 策略卡片; a passed card's own page opens it with that card and the pool ticked (放进篮子看). On the
   shelf: the pool, the cards the page calls 通过, the base book M-020, and behind a switch every other card whose recorded run saved its daily returns (the run on its cover). Four weightings, equal
-  risk per strategy first; none looks at average returns. Shown at 10% volatility over the common years: the basket, the pool and SPY; per strategy the hurdle *own
+  volatility per strategy first (the default); none looks at average returns. Shown at 10% volatility over the common years: the basket, the pool and SPY; per strategy the hurdle *own
   Sharpe > correlation with the pool x the pool's Sharpe* (arXiv:1807.09864, proposition 3), its t, and the pool with a tenth and with an equal share of it;
   correlations by month, in SPY's worst months and beyond the market, with intervals by formula.
 - 存下这个篮子 keeps a basket on the owner's own list, a file outside git, and the page counts the baskets looked at. Nothing is registered, promoted or run again; no gate, config
@@ -15,7 +15,7 @@
   -27.6%; in SPY's worst months it loses 4.5% a month against the pool's 0.4%, and in 15 of those 24 months both lose. **Long and short, for comparison:** 0.22
   on paper, correlation +0.07, hurdle 0.04, t 0.8, 0.54 with a tenth and 0.50 at an equal share; by its replay 0.06, level with its hurdle. Reading: what makes
   070 move differently is its short side, which cannot be held. The form that can be held clears the hurdle on paper only, so the page answers
-  检验通过了，纸面也过了门槛，但逐股回放没过，先不加.
+  卡片通过了，纸面也过了门槛，但逐股回放没过，先不加.
 - **The bill rate, corrected on the page.** A screen takes only 70% of it (DTB3 / 360 a session, known issue G6, PR #199 with the owner) off its long-only book; a review
   and SPY give up all of it. The page takes the rest off first, from the run's own saved scores: 070 long only is 0.02 lower for it. No run was repeated and no recorded
   number changed.
@@ -35,8 +35,12 @@
   idle days that made them look calmer; whether a book clears its hurdle does not change for any of them.
 - Second look, four read-only checks and one that checked them (numbers, words, code, the merge): the basket's Sharpe with every usable replay in place of its
   book stands under the headline (pool plus 070 long only 0.46 on paper, 0.38 by the replay, the pool alone 0.52); each strategy's paragraph and its two small
-  tables speak for the version that decides; M-010's saved curve is its replay and is no longer told as two; a book that sold short or lost its weights is for
+  tables speak for the version that decides; M-010's saved curve is its replay and is no longer told as two; a review's or a gated book that sold short or lost its weights is for
   comparison only; a replay with more than ten days missing, or one that hardly moves, is not used and the page says so. No recorded number changed.
+- After PR #466 and #467 were merged in, a second round of the same checks (page wording, code and merge, documents, the lead's points). Corrected: the verdict lines speak
+  of the card, never of its test (IDEA-049's test cleared, the card did not pass; DX186); the shares of money and risk are said below the hurdle too; the first two columns of table 3 no longer
+  break into single characters on a wide screen; the chart's line on why no cash comes off now also names a book saved above cash, since IDEA-096's 60/40 is neither
+  long-short nor futures; the page says that the same strategies under another weighting count as another basket.
 - Two things worth knowing for later work. A screen's day runs open to open and a review's close to close, so a mix of the two added up day by day looks too calm and
   its Sharpe up to 0.05 too high; the basket's volatility then comes from monthly correlations (`book_chart` got `vol_times` for it, off by default, and
   `same_vol="only"` for curves that come in at 10% volatility already). Screens save returns above cash (above 70% of it for a long-only book, see the bill rate),

@@ -224,7 +224,8 @@ def saved_books(
         daily = c.daily
         if not c.above_cash:
             daily = daily - c.cash.reindex(daily.index).fillna(0.0)
-        what, weights, replay = "研究里存下来的账", None, {}
+        # a late run: the registry names its returns, no positions, so the line cannot say whether it sold short
+        what, weights, replay = "研究里存下来的账，只有每日收益", None, {}
         if c.kind == "review":
             what, weights = "正式评审的账", run / "weights.parquet"
             replay = _replayed(reader, run / "stages", "design", lambda: c.cash)
@@ -674,7 +675,10 @@ def _by_replay(r: Result) -> str:
     """The basket's Sharpe ratio with every replay in place of its book, said under the headline when one of its books is
     better on paper."""
     paper = r.table.at["basket", "sharpe"]
-    text = f"把有回放的换成逐股回放，篮子的夏普是 {_two(r.sold)}，不是 {_two(paper)}"
+    now = f"还是 {_two(r.sold)}"
+    if _apart(r.sold, paper) != "一样":
+        now = f"是 {_two(r.sold)}，不是 {_two(paper)}"
+    text = f"把有回放的换成逐股回放，篮子的夏普{now}"
     if r.pool and set(r.chosen) != set(r.pool):
         gap = _apart(r.sold, r.table.at["pool", "sharpe"])
         text += "，和池子一样" if gap == "一样" else f"，比池子{gap}"
@@ -702,7 +706,7 @@ def _count_said(r: Result, looked: int) -> str:
         return "只有一条策略，也没有池子可以比，看了不计数。"
     one = "只勾一条，也等于看了它和池子放在一起的结果，算看过一个篮子。" if len(r.chosen) == 1 else ""
     return (
-        f"{one}到现在看过 {looked} 个不同的篮子。看得越多，最好的那个越可能只是运气；"
+        f"{one}到现在看过 {looked} 个不同的篮子（同样几条换一种分配，也算另一个）。看得越多，最好的那个越可能只是运气；"
         "哪个篮子要写成卡片，这个数要算进试验次数（n_trials）。"
     )
 
@@ -725,7 +729,7 @@ def _summary(r: Result, looked: int, button: str) -> str:
         warns.append(f"共同的年份只有 {r.months} 个月，下面的数都很不准。")
     failed = [i.name for i in r.chosen if i.tier == "rest"]
     if failed:
-        warns.append(f"{_names(failed)}：检验没通过或还没定论，只供比较。")
+        warns.append(f"{_names(failed)}：没通过或还没定论，只供比较。")
     unheld: Dict[str, List[str]] = {}
     for i in r.chosen:
         if not i.held:
@@ -881,9 +885,9 @@ def _answer(i: Item, a: bk.Added, real: Optional[bk.Added]) -> str:
     if not i.held:
         return COMPARE
     if i.tier == "rest":
-        return "检验没通过或还没定论，先不能加" + "（过了门槛也不算）" * (stands > 0)
+        return "没通过或还没定论，先不能加" + "（过了门槛也不算）" * (stands > 0)
     if stands < 0:
-        so_far = "检验通过了，纸面也" if i.tier == "pass" else "纸面"
+        so_far = "卡片通过了，纸面也" if i.tier == "pass" else "纸面"
         return f"{so_far}过了门槛，但逐股回放没过，先不加"
     how = "过了门槛" if stands > 0 else "和门槛一样高"
     if stands < paper:
@@ -907,16 +911,19 @@ def _why(i: Item, a: bk.Added, rest: str, method: str) -> str:
     lost = now <= 0
     if lost:
         why = f"这段年份里{rest}自己就没赚到钱，门槛只能当参考。" + why
-    stands, how = _stands(a), f"“{bk.WEIGHTINGS[method].zh}”"
+    stands, turn = _stands(a), _apart(after, now)
+    much = f"按“{bk.WEIGHTINGS[method].zh}”放进去（占 {a.money:.0%} 的钱，{a.risk:.0%} 的风险）"
     if stands < 0:
         why += f"没到门槛：往现在的{rest}里" + ("放一点点，夏普就会变低。" if lost else "放多少，夏普都会变低。")
-        if _apart(after, now)[0] == "高":
-            moved = f"那是{rest}里原来几条的比例也变了"
+        why += f"{much}是 {_two(after)}"
+        if turn == "一样":
+            why += "，两位小数上看不出来"
+        elif turn[0] == "高" and lost and own > now:
             # a large part of what lost less, or of what earned a little
-            if lost and own > now:
-                moved = f"那是因为{rest}在亏钱：放进一大份没亏那么多的，平均下来就高一些"
-            why += f"按{how}重新分配以后是 {_two(after)}，更高，{moved}。"
-        return why
+            why += f"，更高，那是因为{rest}在亏钱：放进一大份没亏那么多的，平均下来就高一些"
+        elif turn[0] == "高":
+            why += f"，更高，那是{rest}里原来几条的比例也变了"
+        return why + "。"
     if stands == 0:
         why += f"相差不到 0.01：放一点点进去，{rest}的夏普几乎不动。"
     else:
@@ -932,15 +939,11 @@ def _why(i: Item, a: bk.Added, rest: str, method: str) -> str:
         if _apart(little, now) == "一样"
         else f"从 {_two(now)} 到 {_two(little)}"
     )
-    why += (
-        f"放一成风险进去（占 {a.little_money:.1%} 的钱），{rest}的夏普{step}；按{how}放进去"
-        f"（占 {a.money:.0%} 的钱，{a.risk:.0%} 的风险）"
-    )
+    why += f"放一成风险进去（占 {a.little_money:.1%} 的钱），{rest}的夏普{step}；{much}"
     if _too_much(a):
         why += f"反而是 {_two(after)}：放多了。"
     else:
-        same = _apart(after, now) == "一样"
-        why += f"{'还是' if same else '到'} {_two(after)}。"
+        why += f"{'还是' if turn == '一样' else '到'} {_two(after)}。"
     if round(own, 2) <= 0:  # it only fell less than the pool, or moved against it
         insured = f"，过门槛只因为它和{rest}的相关是负的，像花钱买保险。"
         why += "它自己没赚到钱" + (insured if stands > 0 and not lost else "。")
@@ -1014,8 +1017,10 @@ def _newcomer(
     return (
         f'<div class="bknew"><h3>{esc(i.name)}</h3><p><b>{_answer(i, a, real)}。</b>{lead}{said}</p>'
         + f"<p>{other}</p>" * bool(other)
-        + page._table([by, rest, "放一成<wbr>风险", "按所选<wbr>办法放", "它自己"], rows, 1)
-        + page._table([f"和{rest}的相关", "相关", "95% 范围", "用了"], seen, 1)
+        + page._table(
+            [f"它按<wbr>{by}", rest, "放一成<wbr>风险", "按所选<wbr>办法放", "它自己"], rows, 1
+        )
+        + page._table([f"{by}<wbr>和{rest}的相关", "相关", "95% 范围", "用了"], seen, 1)
         + "</div>"
     )
 
@@ -1073,8 +1078,9 @@ def _worth(r: Result) -> str:
         f'<div class="bkgrid">{blocks}</div>'
         + page._read(
             "一条策略自己不强，也可能值得放：相关越低，门槛越低。所以光过门槛不难，还要看高出的部分像不像运气（t）。"
-            "有逐股回放的，门槛用纸面和回放各算一次，按差的那个回答；小表用的也是它，左上角写着是哪个。"
-            "放一成风险：两边先调到一样的波动，再放一成它、九成池子；两边会互相抵掉一些，所以篮子的波动里它出的不到一成。"
+            "有逐股回放的，门槛用纸面和回放各算一次，按差的那个回答；小表里它用的也是那一个，左上角写着是哪个，池子和底仓用的是存下来的收益。"
+            "放一成风险：两边先调到一样的波动，再放一成它、九成池子；两边会互相抵掉一些，所以合起来的波动里它出的不到一成。"
+            "按所选办法放：也只是池子加上它这一条，不是上面勾的整个篮子；所以勾了几条的时候，或者作答的是逐股回放的时候，它占的钱和风险会和表 3 里的不一样。"
             "标普大跌的月份单看一次：平时各走各的、大跌时一起亏，等于没有分散。",
             means,
         )
@@ -1146,7 +1152,7 @@ def _together(r: Result) -> str:
     )
     return _panel(
         "两两之间一起动吗",
-        f"每月收益的相关，{month.n} 个月，样本内",
+        f"每月收益的相关，{month.n} 个月，样本内，用存下来的收益，没有换成逐股回放",
         _matrix(month, r.names)
         + page._read(
             "+1 是同涨同跌，0 是各走各的，-1 是正好相反。红色一起动，蓝色反着动，颜色越深越强。小字是 95% 的范围。",
@@ -1179,7 +1185,7 @@ def _weights(r: Result) -> str:
         if i.name not in r.real.index:
             return _no_replay(i)
         real = _two(r.real.at[i.name, "sharpe"])
-        same = "，存下来的就是它" if i.traded else ""
+        same = '，<span class="nw">存下来的就是它</span>' if i.traded else ""
         return f'{real}<br><span class="mute">{_dollars(i)}{same}</span>'
 
     rows = [
@@ -1218,12 +1224,12 @@ def _weights(r: Result) -> str:
             [
                 "表 3",
                 "哪一本账",
-                "占多少钱",
-                "占多少风险",
+                "占多少<wbr>钱",
+                "占多少<wbr>风险",
                 "放大",
-                "自己的夏普",
-                "逐股回放的夏普",
-                "自己的最大回撤",
+                "自己的<wbr>夏普",
+                "逐股回放<wbr>的夏普",
+                "自己的<wbr>最大回撤",
                 "存下来的年份",
             ],
             rows,
@@ -1233,7 +1239,7 @@ def _weights(r: Result) -> str:
         + page._read(
             "放大：和存下来的那本账比，要拿几倍的仓位；占本金的账加起来超过 1 倍就是加杠杆，要借钱。"
             "占多少钱：放大以后，它的仓位占全部的几成。占多少风险：篮子的波动里，它出了几成。"
-            "自己的夏普和回撤，是它单独调到 10% 波动、在同一段年份里的数，用的是存下来的收益（纸面）。"
+            "自己的夏普和回撤，是它单独调到 10% 波动、在同一段年份里的数，用的是存下来的收益：右边写着“存下来的就是它”的，本来就是逐股回放，别的是纸面。"
             "逐股回放的夏普：同一本账从一个小账户起，按整股再买卖一遍，每单的手续费和滑点都付；两个夏普都减掉一样的现金。"
             "放多少是看着这段年份算的，当年并不知道（样本内）。",
             means,
@@ -1246,9 +1252,10 @@ def _method_notes(r: Result) -> str:
     lines = [
         "只用跑完时存下来的每日收益，没有重跑，也没有接长。2025-09-30 以后的数一律不用。",
         "占本金的账都减掉全部的国库券利率；横截面多空和期货的账不占本金，不用减。筛选当年一年只扣了七成（每个交易日按 360 天算），"
-        "剩下的三成这里补扣掉，所以只做多的账夏普比筛选报告里的低一点，按时间序列做多空的差别很小；补不上的，结果最上面会点名。"
+        "剩下的三成这里补扣掉；单看这一条，只做多的账夏普比筛选报告里的低一点，按时间序列做多空的差别很小；补不上的，结果最上面会点名。"
         "评审的账本来就扣的是十成。",
-        f"所有的数都用同一段共同的年份：{first[0]} 到 {first[1]}。每本账从第一次有持仓的那天算起，前面空着的日子不算。",
+        f"所有的数都用同一段共同的年份：{first[0]} 到 {first[1]}。每本账从第一次有持仓的那天算起，前面空着的日子不算。"
+        "卡片自己的页面和报告用的是那本账自己的全部年份（表 3 最后一列），所以同一个夏普两边会不一样，可能高也可能低。",
         "每条自己的交易成本已经扣掉。比例固定，每天调回去；几条策略之间调仓的成本没有算。",
         "和".join(f"“{w.zh}”" for w in bk.WEIGHTINGS.values() if w.shrunk)
         + "：相关用 Ledoit-Wolf 往 0 收过再求比例，和仓库里的分配器一样；表里的波动和风险占比用没收过的。",
@@ -1257,8 +1264,9 @@ def _method_notes(r: Result) -> str:
         "值不值得加的那几张卡片，用两个里差的那个。现在的评审，存下来的本来就是逐股回放。",
         "第 3 套筛选规则的纸面账有不交易区间，只调到区间边上：目标已经是 0 的基金也各留一点，每只很少，几十只加起来可以占到持仓的四分之一，"
         "照样赚赔。逐股回放会卖干净，所以两个夏普的差别不只来自手续费和整股。",
-        "相关按月算：筛选的账从开盘记到开盘，评审的账从收盘记到收盘，两种放在一起时同一天只重叠一部分，按天算会偏向 0。",
-        "95% 的范围和 t 都用公式算（Fisher z），没有模拟，也没有重抽。",
+        "相关按月算：筛选的账从开盘记到开盘，评审的账从收盘记到收盘，两种放在一起时同一天只重叠一部分，按天算会偏向 0。"
+        "逐股回放按收盘记，和按收盘记的账比没有这个偏差。",
+        "95% 的范围用 Fisher z 的公式算；t 是高出的部分 ÷ √(1 − 相关²) × √年数，也就是拿它对池子做回归时截距的 t。没有模拟，也没有重抽。",
         "门槛的来源：Benhamou 和 Guez（2018，arXiv:1807.09864）命题 3，只做多、不加杠杆时该不该放进一个资产。",
         "“去掉大盘以后”：两边都先减去跟着标普动的那部分，再算相关。",
         "每个数各自四舍五入，所以两个数相减，末位可能差 1。",
@@ -1350,13 +1358,14 @@ def _list_html(
     for x in reversed(list(kept.values())):
         mine, pool = x.get("basket") or {}, x.get("pool") or {}
         held_back = x.get("private") or private & set(x["s"])
+        years = "–".join(str(x.get(k, ""))[:4] for k in ("first", "last"))
         rows.append(
             [
-                esc(str(x.get("at", ""))[:10]),
+                f'<span class="nw">{esc(str(x.get("at", ""))[:10])}</span>',
                 f'<a href="{esc(base + _address(x["s"], x["w"], bool(x.get("all"))))}">{_names(x.get("names") or x["s"])}</a>'
                 + (f' <span class="tag bkpv">{PRIVATE}</span>' if held_back else ""),
                 esc(bk.WEIGHTINGS[x["w"]].zh if x["w"] in bk.WEIGHTINGS else x["w"]),
-                esc("–".join(str(x.get(k, ""))[:4] for k in ("first", "last"))),
+                f'<span class="nw">{esc(years)}</span>',
                 _two(mine.get("sharpe")),
                 _two(pool.get("sharpe")),
                 _pct(mine.get("max_dd")),
@@ -1747,6 +1756,10 @@ CSS = """
 .rh .rh-bkm tr:hover td { background: none; }
 .rh .rh-bkm td { border: 1px solid var(--card); }
 .rh .rh-bkci { display: block; font-size: 11px; color: #c8ccd4; }
+.rh .rh-bksize th { white-space: normal; word-break: keep-all; vertical-align: bottom; }
+.rh .rh-bksize td:first-child { min-width: 84px; word-break: keep-all; }
+.rh .rh-bksize td:nth-child(2) { min-width: 168px; }
+.rh .rh-bksize td:nth-child(7) { min-width: 92px; white-space: normal; }
 @media (max-width: 1100px) {
   .rh .rh-bkcols { grid-template-columns: minmax(0, 1fr); }
   .rh .rh-bkshelf { position: static; max-height: none; }
@@ -1760,10 +1773,8 @@ CSS = """
   .rh .rh-bcw { padding: 10px 8px; }
   .rh .rh-bknew td, .rh .rh-bknew th { padding-left: 4px; padding-right: 4px; }
   .rh .rh-bknew th { white-space: normal; word-break: keep-all; vertical-align: bottom; }
-  .rh .rh-bknew td:first-child { min-width: 74px; }
+  .rh .rh-bknew td:first-child { min-width: 66px; }
   .rh .rh-bkout details .rh-bknew { background: none; border: 0; padding: 0; }
-  .rh .rh-bksize td:first-child { min-width: 84px; }
-  .rh .rh-bksize td:nth-child(2) { min-width: 168px; }
 }
 """
 
