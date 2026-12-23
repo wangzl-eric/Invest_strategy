@@ -363,6 +363,8 @@ def render_front(
     front: "Front", folder: str, root: Optional[Path]
 ) -> Tuple[str, List[str], Dict[str, str]]:
     """``(html, missing figures, figures shown)`` of a Chinese front."""
+    from alpha_research.research_pack.home import zh_front
+
     renderer = _FrontRenderer(folder, root)
     body = mistune.create_markdown(renderer=renderer, plugins=_PLUGINS)(
         _safe_tables(front.text)
@@ -370,7 +372,13 @@ def render_front(
     body = re.sub(
         r"<p>(结论[：:].*?)</p>", r'<p class="answer">\1</p>', body, count=1, flags=re.S
     )
-    return _label_tables(body), renderer.missing, renderer.above
+    body = _label_tables(body)
+    if front.draw:  # a formal review: the chart of the card's cover (G287)
+        drawn = f'<div class="bcw">{front.draw()}</div>'
+        body = re.sub(
+            re.escape(zh_front.CHART) + '[^"]*"></div>', lambda m: drawn, body, count=1
+        )
+    return body, renderer.missing, renderer.above
 
 
 def render(
@@ -405,7 +413,11 @@ def render(
         f'<meta name="{MARK}" content="{digest(markdown)}">\n'
         f'<meta name="{SOURCE}" content="{html.escape(repo_path.rsplit("/", 1)[-1])}">\n'
     )
-    css, lang = CSS, "en" if english else "zh-CN"
+    css, lang, script = CSS, "en" if english else "zh-CN", ""
+    if front and front.draw:
+        from knowledge.shared.book_chart import plotly_script
+
+        script = plotly_script() + "\n"
     if front:
         title, lang, css = front.title, "zh-CN", CSS + FRONT_CSS
         marks += f'<meta name="{FRONT}" content="{digest(front.text)}">\n'
@@ -420,7 +432,7 @@ def render(
         f'<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
         f"{marks}<title>{html.escape(title)}</title>\n"
-        f"<style>{css}</style>\n{_MATHJAX}\n</head>\n<body>\n<main>\n{body}\n</main>\n</body>\n</html>\n"
+        f"<style>{css}</style>\n{script}{_MATHJAX}\n</head>\n<body>\n<main>\n{body}\n</main>\n</body>\n</html>\n"
     )
     return page, missing + renderer.missing
 
@@ -579,7 +591,13 @@ def _card_of(folder: str, root: Path) -> str:
     """The card a study or spec folder belongs to, '' when its yaml names none."""
     from alpha_research.research_pack.home import reports
 
-    for name in ("study.yaml", "signal.yaml", "condition.yaml", "manifest.yaml"):
+    for name in (
+        "study.yaml",
+        "signal.yaml",
+        "condition.yaml",
+        "manifest.yaml",
+        "manifest_snapshot.yaml",  # the folder of one review of a pool strategy
+    ):
         file = root / folder / name
         if file.is_file():
             data = reports._yaml(file.read_text(encoding="utf-8"))
@@ -590,6 +608,24 @@ def _card_of(folder: str, root: Path) -> str:
             if got:
                 return got
     return ""
+
+
+def review_short(folder: Path, root: Path) -> str:
+    """The short name of the page of a formal review: the book's short name in the lineage registry (the card's Chinese
+    line while it has none), and what was done with it."""
+    from alpha_research.research_pack.home import curves, reports, review_data
+
+    models = review_data.named_runs(review_data.registry(root))
+    entry = models.get(folder.name)
+    if entry:
+        book = curves.short_model(entry)
+    else:
+        zh = root / "alpha_research/research/cards_zh.yaml"
+        lines = reports._yaml(zh.read_text(encoding="utf-8")) if zh.is_file() else {}
+        card = _card_of(folder.relative_to(root).as_posix(), root)
+        line = lines.get(card)
+        book = short_name(str(line.get("zh", ""))) if isinstance(line, dict) else ""
+    return f"{short_name(book) or folder.parent.parent.name}正式评审"
 
 
 def _first_day(root: Path, path: str) -> str:
@@ -606,7 +642,7 @@ def target(md_path: str, root: Path) -> str:
     """Where the page of this Markdown goes: the page already made from it; else a standard name beside it
     (``日期_IDEA-编号_短名_类型.html``); else, where the folder names no card, the same name with ``.html``.
     """
-    from alpha_research.research_pack.home import pipeline, reports
+    from alpha_research.research_pack.home import pipeline, reports, review_data
 
     if is_front(md_path):
         own = page_of_front(root / md_path, root)
@@ -629,6 +665,10 @@ def target(md_path: str, root: Path) -> str:
     card = _card_of(folder, root) if folder else ""
     if not kind or not card or (root / plain).is_file():
         return plain
+    if review_data.RUN.match(folder + "/"):
+        # one page a review: the day of the review, and the book it reviewed
+        day = review_data.load(here).get("reviewed") or _first_day(root, md_path)
+        return f"{folder}/{day}_{card}_{review_short(here, root)}_{kind}.html"
     zh = root / "alpha_research/research/cards_zh.yaml"
     lines = reports._yaml(zh.read_text(encoding="utf-8")) if zh.is_file() else {}
     entry = lines.get(card)
@@ -645,9 +685,12 @@ def convert(md_path: str, root: Path, force: bool = False) -> Tuple[str, List[st
     ``fresh`` (already made from this very Markdown and this very front), or ``kept`` (a page of somebody's own stands
     there and has no front to put in). An ``eda_zh.md`` or ``zh_front.md`` is the front of the page it stands beside.
     """
-    from alpha_research.research_pack.home import zh_front
+    from alpha_research.research_pack.home import review_data, zh_front
 
     src = root / md_path
+    if src.name == "report.md" and review_data.RUN.match(md_path):
+        # the saved numbers of the review first; without them (another computer) the files already there stand
+        review_data.collect(src.parent, root)
     if _is_tearsheet(md_path):
         return _front_into(src, _tearsheet_front(), root)
     if is_front(md_path):
@@ -815,6 +858,12 @@ def plan(
             md = _stale_source(page, root)
             if md:
                 out.append((card, md, "stale"))
+    # a formal review has a page of its own, whichever page the card shows (G287)
+    for md in reports.reviews(files, paths):
+        folder = md.rpartition("/")[0]
+        if not list((root / folder).glob("*.html")):
+            card = _card_of(folder, root) or "-"
+            out = [t for t in out if t[1] != md] + [(card, md, "missing")]
     # the pages no card shows first (a second EDA, an old study page) go stale like the others
     for path in paths:
         shown = reports._usable(path) or _is_tearsheet(path)

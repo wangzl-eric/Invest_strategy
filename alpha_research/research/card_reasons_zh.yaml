@@ -3,7 +3,8 @@
 # screen line or the triage line). When that record changes, the page drops the Chinese line and shows the record itself.
 # `rule: mentions` marks a card whose reason only mentions the abolished pass-chance line (DX165) so the page says so; `why` is
 # the written reason that card is on the list. Cards the text rule marks alone need no entry.
-# `short` (at most 12 characters) says what stopped a card whose own test cleared; `lacks` says what it still needs; `ask`
+# `short` (at most 12 characters) says what stopped a card whose own test cleared; `how` (at most 14) what a pass turned out
+# to rest on, once that was measured; `lacks` says what it still needs; `ask`
 # (`title`, `question`, `default`) is the question its reason leaves with the owner: the page lists it until the queue does.
 # The record is the authority. `python -m alpha_research.research_pack home check --reports` (pre-commit) refuses a line that no
 # longer matches a record kept in a file, and a stopped or narrowed card without a line (G265).
@@ -116,8 +117,9 @@ IDEA-036:
   zh: '没过。作为多资产组合的门控，夏普几乎没变（0.135 到 0.132，差 -0.003，t -0.04）。'
   of: '9b490f515c'
 IDEA-037:
-  zh: '在策略池里，是候选，还不能上模拟盘。那次正式评审越过了前置检查，还要按规矩补一次。这张卡的检验 1 次过线，3 次没过线。'
-  of: 'cc111b5ca7'
+  zh: '在策略池里，是候选，还不能上模拟盘。那次正式评审有三处没达到要求：前后试了十种做法，扣掉挑选的运气，把握不够；历史不够长；后来的几段日子明显变差。这张卡的检验 1 次过线，3 次没过线。'
+  of: '035c666790'
+  how: '主要因为股票拿得少'
 IDEA-038:
   zh: '方法卡：美元版本用联邦基金期货加有效联邦基金利率就能做；日元版本没有隔夜互换数据，做不了。'
   of: '32afe32013'

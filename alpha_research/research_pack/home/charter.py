@@ -277,8 +277,9 @@ def _stamp_charter(root: Path, ids: List[str]) -> List[str]:
 def reason_problems(text: str) -> List[str]:
     """``card_reasons_zh.yaml``: each entry has ``zh`` and ``of``; ``rule`` (stopped | mentions) needs a written ``why``.
 
-    Three more may stand there: ``short`` (at most 12 characters: what stopped a card whose test cleared), ``lacks`` (what
-    it still needs) and ``ask`` (``title``, ``question``, ``default``: what its reason leaves with the owner).
+    Four more may stand there: ``short`` (at most 12 characters: what stopped a card whose test cleared), ``how`` (at most 14:
+    what a pass turned out to rest on), ``lacks`` (what it still needs) and ``ask`` (``title``, ``question``, ``default``:
+    what its reason leaves with the owner).
     """
     from alpha_research.research_pack.home import pipeline
 
@@ -288,13 +289,15 @@ def reason_problems(text: str) -> List[str]:
         if (
             not isinstance(e, dict)
             or not {"zh", "of"} <= set(e)
-            or set(e) - {"zh", "of", "rule", "why", "short", "lacks", "ask"}
+            or set(e) - {"zh", "of", "rule", "why", "short", "how", "lacks", "ask"}
         ):
             out.append(
-                f"{cid}: needs zh and of, and optionally rule, why, short, lacks and ask"
+                f"{cid}: needs zh and of, and optionally rule, why, short, how, lacks and ask"
             )
         elif len(str(e.get("short") or "")) > 12:
             out.append(f"{cid}: short is longer than 12 characters")
+        elif len(str(e.get("how") or "")) > 14:
+            out.append(f"{cid}: how is longer than 14 characters")
         elif "ask" in e and (
             not isinstance(e["ask"], dict)
             or not all(e["ask"].get(k) for k in ("title", "question"))
