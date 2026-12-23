@@ -101,12 +101,13 @@
 {{RECORDED_TABLE}}
 <p class="note">{{window}}. Sharpe has no unit, so it is the same on both scales below. To the end of 2021 the Sharpe was {{sh_book_21}} for the base book and {{sh_mix_21}} for the 60/40; from 2022 it was {{sh_book_22}} and {{sh_mix_22}}.</p>
 <h3>Scaled to 10% volatility a year</h3>
-<figure><div class="plot" id="vol10"></div></figure>
+{{BOOK_CHART}}
+<p class="note" lang="zh-CN">怎么看：三条线冒的险一样大，线越高越好。说明什么：旧底仓平时跌得少，主要是因为下注小；放到同样的波动，它没有比 60/40 多赚，只是最深的那次跌得浅一些。“同样 10% 波动”这一档，图和收益表减掉了现金利息，下面的英文表没有减，所以最大回撤和卡玛会差一些，倍数和夏普一样。点“原样”看的是存下的收益，现金利息在里面。</p>
 {{VOL_TABLE}}
 <h3>Scaled to a 10% maximum drawdown</h3>
-<figure><div class="plot" id="dd10"></div></figure>
+<p class="note" lang="zh-CN">这里不再另画一张图：还是上面那三条线，只是倍数小一些，让每条线最深都跌 10%。数字在下面的表里。</p>
 {{DD_TABLE}}
-<p class="note">Each line is cash plus a fixed multiple of its return over cash, set after the fact so the three can be compared. It is not a sizing rule. At 10% volatility the base book needs {{k_book}} times its recorded size: {{gross_mean}} gross on average and {{gross_max}} at its peak, against the 200% a standard margin account allows in ETFs. Base book: net of commission and 5 bp slippage, monthly, next open. 60/40: reset monthly, 5 bp on what it trades. SPY: buy and hold, no cost.</p>
+<p class="note">In the two tables each book is cash plus a fixed multiple of its return over cash, set after the fact so the three can be compared. It is not a sizing rule. At 10% volatility the base book needs {{k_book}} times its recorded size: {{gross_mean}} gross on average and {{gross_max}} at its peak, against the 200% a standard margin account allows in ETFs. Base book: net of commission and 5 bp slippage, monthly, next open. 60/40: reset monthly, 5 bp on what it trades. SPY: buy and hold, no cost.</p>
 {{LEGS_TABLE}}
 
 <h2>A recorded test could not settle this</h2>
@@ -156,7 +157,6 @@
 <footer>Plan, code and data: <code>knowledge/studies/2026-12-13_eda_stress_gate/</code>. The plan was committed before any data was read (a2e5ed21), the three looks once each (cb6dbc96). Researcher etf-pairs-rv.</footer>
 </main>
 <script>
-const SHARED={{SHARED}};
 const FIGS={{FIGS}};
 const EP={{EPISODES}};
 const PLOTLY="{{PLOTLY}}";

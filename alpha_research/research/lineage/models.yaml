@@ -2352,3 +2352,66 @@
   prs: []
   status: tested
   first_seen: 2026-12-23
+
+# ---- G280: the books of the old charts of IDEA-093 and IDEA-094 (saved series only, display, no trial) ------------------
+- id: M-240
+  name: 替身组合：17 只 ETF、五类资产等风险、一年 10% 波动（IDEA-093、094 用来代替底仓的组合）
+  short: 替身组合
+  kind: book
+  parent: M-020
+  change: 不用底仓本身，用 17 只 ETF 的五类资产等风险组合代替它，按一年 10% 波动定仓
+  card: IDEA-093
+  studies:
+  - knowledge/studies/2026-12-13_eda_liquidity_gate
+  - knowledge/studies/2026-12-14_false_alarm_model
+  prs: []
+  status: tested
+  first_seen: 2026-12-13
+
+- id: M-241
+  name: 替身组合 + 每次 VIX 曲线报警都把信用债换成国债 20 天
+  short: 每次报警都动
+  kind: overlay
+  parent: M-240
+  change: VIX 收盘到 VIX3M 的 1 倍就卖掉 LQD、HYG、EMB，换成波动相同的 IEF，20 个交易日后换回
+  card: IDEA-094
+  studies: [knowledge/studies/2026-12-14_false_alarm_model]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14
+
+- id: M-242
+  name: 替身组合 + VIX 曲线报警后 10 天内到 1.10 倍才换国债
+  short: 1.10 倍才动
+  kind: overlay
+  parent: M-241
+  change: 报警后 10 个交易日内 VIX 到 VIX3M 的 1.10 倍才动
+  card: IDEA-094
+  studies: [knowledge/studies/2026-12-14_false_alarm_model]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14
+
+- id: M-243
+  name: 替身组合 + 线性模型第一关说报警像真的才换国债
+  short: 模型第一关
+  kind: overlay
+  parent: M-241
+  change: 逻辑回归用报警当天三个特征打分，高过平均才动；每年的打分来自没见过那一年的模型
+  card: IDEA-094
+  studies: [knowledge/studies/2026-12-14_false_alarm_model]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14
+
+- id: M-244
+  name: 替身组合 + 线性模型两关都用
+  short: 模型两关
+  kind: overlay
+  parent: M-243
+  change: 第一关之外，第 5 个交易日再打一次分，说安全就提前换回
+  card: IDEA-094
+  studies: [knowledge/studies/2026-12-14_false_alarm_model]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14

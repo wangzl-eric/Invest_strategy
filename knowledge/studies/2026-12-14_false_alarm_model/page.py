@@ -1,4 +1,5 @@
 # 2026-12-14: written by researcher etf-pairs-rv (goal G131/G134, IDEA-094). The owner's page, in Chinese.
+# 2026-12-24 (G280): the growth chart is the shared book chart, every line at the same 10% volatility, from the same curves.csv.
 """The page of the false-alarm model: every chart and table numbered, the model on its own label first, the trade second.
 
     python page.py                 # report/2026-12-14_IDEA-094_VIX警报换国债_数据探索.html from data/model.json and data/curves.csv; nothing is recomputed"""
@@ -19,6 +20,14 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "2026-12-13_eda_liquidity_gate")]
 import liq_page as lp  # noqa: E402
 
+from knowledge.shared.book_chart import (  # noqa: E402
+    EXCESS_WORDS,
+    BookSpec,
+    at_volatility,
+    book_chart,
+    to_growth,
+)
+
 INK, GREY, RED, BLUE, ORANGE, GREEN = (
     "#191919",
     "#8d8d8d",
@@ -28,7 +37,7 @@ INK, GREY, RED, BLUE, ORANGE, GREEN = (
     "#008a17",
 )
 FONT = {"family": 'system-ui,"PingFang SC",sans-serif', "size": 12, "color": "#666"}
-STEP = 5  # sessions between two points of the curves
+STEP = 5  # sessions between two points of the lower chart
 VERSIONS = [
     ("every alarm", "每次报警都动", "—"),
     ("at 1.10", "10 天内到 1.10 倍才动", "—"),
@@ -40,11 +49,21 @@ VERSIONS = [
     ("both, out of sample", "两关都用", "没见过的年份"),
 ]
 LINES = [
-    ("every alarm", "每次报警都动", GREY),
+    ("every alarm", "每次报警都动", "#b08a5b"),
     ("at 1.10", "到 1.10 倍才动", BLUE),
     ("stage 1, out of sample", "模型第一关", ORANGE),
     ("both, out of sample", "模型两关都用", RED),
 ]
+# The books of the growth chart, by their ids in the lineage registry. Every return is above cash already.
+BOOKS = {
+    "mix": BookSpec("M-240 替身组合，不动", "17 只 ETF、五类资产等风险，按一年 10% 波动定仓", INK, main=True, excess=True),
+    "every alarm": BookSpec("M-241 每次报警都动", "一报警就把信用债换成国债，20 个交易日", "#b08a5b", excess=True),
+    "at 1.10": BookSpec("M-242 到 1.10 倍才动", "报警后 10 天内到 1.10 倍才换", BLUE, excess=True),
+    "stage 1, out of sample": BookSpec("M-243 模型第一关", "模型说像真的才换，打分来自没见过那一年的模型", ORANGE, excess=True),
+    "both, out of sample": BookSpec("M-244 模型两关都用", "第一关同上，第 5 天模型说安全就提前换回来", RED, excess=True),
+    "b6040": BookSpec("M-001 60/40 股债", "SPY 60%、IEF 40%", GREY, dash="dash", excess=True),
+    "spy": BookSpec("M-002 SPY 买入持有", "标普 500", "#bdbdbd", dash="dash", excess=True),
+}  # fmt: skip
 
 
 def pct(x: float, n: int = 1) -> str:
@@ -192,30 +211,48 @@ def figures(
                          shapes=[line(yref="paper", y0=0, y1=1, x0=24, x1=24)], annotations=[words(24, 0, "平均 24%：右边动，左边不动", yref="paper", xanchor="left", yanchor="bottom")],
                          margin={"l": 80, "r": 14, "t": 62, "b": 34}, legend={"orientation": "h", "x": 0, "y": -0.01, "yanchor": "top", "font": {"size": 12, "color": INK}}),
     }  # fmt: skip
-    grown = (1 + curves).cumprod()
-    at = np.r_[np.arange(0, len(grown) - 1, STEP), len(grown) - 1]
-    x = [str(t.date()) for t in grown.index[at]]
-    flat = lambda v, n: [round(float(q), n) for q in v.to_numpy()[at]]  # noqa: E731
-    top = [
-        ("mix", "替身组合，不动", INK, 2.2),
-        ("at 1.10", "加 1.10 倍一条线", BLUE, 1.6),
-        ("stage 1, out of sample", "加模型第一关", ORANGE, 1.6),
-        ("b6040", "60/40", GREY, 1.3),
-        ("spy", "SPY", "#bdbdbd", 1.3),
-    ]
-    figs["curve"] = {
+    even, _ = at_volatility(to_growth(curves), excess=curves.columns)
+    even = even.iloc[1:]
+    at = np.r_[np.arange(0, len(even) - 1, STEP), len(even) - 1]
+    x = [str(t.date()) for t in even.index[at]]
+    more = lambda k: 100 * (even[k] / even["mix"] - 1).to_numpy()[at]  # noqa: E731
+    figs["gain"] = {
         "data": [
-            {"type": "scatter", "mode": "lines", "name": name, "x": x, "y": flat(grown[k], 4), "line": {"color": color, "width": w}, "hovertemplate": "%{y:.2f}", "legend": "legend"}
-            for k, name, color, w in top
-        ] + [
-            {"type": "scatter", "mode": "lines", "name": name, "x": x, "y": flat(100 * (grown[k] / grown["mix"] - 1), 2), "line": {"color": color, "width": 1.8}, "hovertemplate": "%{y:.1f}%", "yaxis": "y2", "legend": "legend2"}
+            {"type": "scatter", "mode": "lines", "name": name, "x": x, "y": [round(float(q), 2) for q in more(k)], "line": {"color": color, "width": 1.8}, "hovertemplate": "%{y:.1f}%"}
             for k, name, color in LINES
         ],
-        "layout": layout(660, axis("", type="date", anchor="y2", tickformat="%Y", hoverformat="%Y-%m-%d"), axis("1 元变成多少（对数刻度）", type="log", domain=[0.47, 0.93], tickvals=[0.7, 1, 1.5, 2, 3, 4, 5]),
-                         yaxis2=axis("比不动多赚或少赚（%）", domain=[0, 0.33], ticksuffix="%"), hovermode="x unified", legend={"orientation": "h", "x": 0, "y": 0.94, "yanchor": "bottom", "font": {"size": 12, "color": INK}},
-                         legend2={"orientation": "h", "x": 0, "y": 0.34, "yanchor": "bottom", "font": {"size": 12, "color": INK}}, shapes=[line(xref="paper", x0=0, x1=1, yref="y2", y0=0, y1=0, line={"color": "#666", "width": 1})]),
+        "layout": layout(300, axis("", type="date", tickformat="%Y", hoverformat="%Y-%m-%d"), axis("比不动多赚或少赚（%）", ticksuffix="%"), hovermode="x unified",
+                         shapes=[line(xref="paper", x0=0, x1=1, y0=0, y1=0, line={"color": "#666", "width": 1})]),
     }  # fmt: skip
     return figs
+
+
+def growth_chart(curves: pd.DataFrame) -> str:
+    """The books on the shared chart, opened at the same 10% volatility. Its script waits until the page has unpacked Plotly."""
+    part = book_chart(
+        curves[list(BOOKS)],
+        BOOKS,
+        same_vol="open",
+        presets=[("全程", "2008-06-05"), ("从 2010 年起", "2010-01-01"), ("从 2015 年起", "2015-01-01"), ("从 2020 年起", "2020-01-01")],
+        element_id="bc1",
+        fig_label="上图",
+        table_label="附表",
+        caption="七本账都调到一年 10% 波动，都是超过现金的部分",
+    )  # fmt: skip
+    for a, b in (
+        ("上图 里", "上图里"),
+        (EXCESS_WORDS, "存下来的就是扣掉现金利率以后的收益，不再扣"),
+        (
+            "l:NARROW?(K?38:46):62",
+            "l:NARROW?58:62",
+        ),  # room for the axis name on a phone
+    ):
+        part = part.replace(a, b)
+    assert part.count("<script>") == 1 and part.endswith("</script></div>")
+    part = part.replace(
+        "<script>", "<script>addEventListener('plotly-ready',function(){"
+    )
+    return part[: -len("</script></div>")] + "});</script></div>"
 
 
 # --------------------------------------------------------------------------------- tables
@@ -455,7 +492,7 @@ def source_table() -> str:
         ["[[labels]]、[[sample]]、[[depth]]、[[cool]]、[[slopes]]、[[auc]]、[[scores]]、[[catch]]", "沙盒新算，按事先写好的计划", "2026-12-14 01:21", "data/model.json"],
         ["[[by_depth]]、[[by_cooling]]，还有第 6、7 节里 1.10 倍的运气和标签全知道的上限", "看完结果以后补的核对，不改判定", "2026-12-14 01:22 到 01:42", "data/model.json，afterwards"],
         ["[[exits]]、[[exits_all]]", "模型是沙盒新算的；28 次退出是信号账本第 57 行记下的", "2026-12-14；退出是 2026-12-13 16:47", "IDEA-093 的 data/scopes.json"],
-        ["[[trade]]、[[curve]]、[[book]]", "沙盒新算，不是正式回测", "2026-12-14 01:21", "data/curves.csv"],
+        ["[[trade]]、[[curve]]、[[book]]", "沙盒新算，不是正式回测。[[curve]] 12 月 24 日用同一份存下的每日收益重画，没有重算", "2026-12-14 01:21", "data/curves.csv"],
         ["2022 年以后", "没有读", "—", "—"],
     ]  # fmt: skip
     return lp.table(["哪里", "是什么", "什么时候", "在哪个文件"], rows, left=4, cls="source")
@@ -493,17 +530,19 @@ def build() -> None:
         "runs": str(len((HERE / "sandbox_log.jsonl").read_text().splitlines())), "SAMPLE": sample_table(r), **{f"{a}_{c}": lp.pc(after["fall_by_class_pct"][k][c] / 100) for a, k in (("two", "two biggest"), ("rest", "other real ones")) for c in after["fall_by_class_pct"][k]},
         "DEPTH": group_table(after["by_depth"], {"under 0.03": "高不到 3%（轻轻碰一下）", "0.03 to 0.10": "高 3% 到 10%", "0.10 or more": "高 10% 以上"}, "报警那天 VIX 比 VIX3M", "真的"),
         "COOL": group_table(after["by_cooling"] + after["by_level"] + after["by_new_low"], {"fell by 0.05 or more": "比值降了 0.05 以上（冷下来了）", "did not": "没有降这么多", "under 1 again": "第 5 天比值回到 1 以下", "still at 1 or above": "第 5 天比值还在 1 或以上", "new low": "组合创了 21 天新低", "none": "没有创新低"}, "报警后五天里", "之后还有大跌"),
-        "SLOPES": slope_table(r), "AUC": auc_table(r), "CATCH": catch_table(r), "TRADE": trade_table(r), "BOOK": book_table(curves), "EXITS_TABLE": exits_table(e), "SOURCE": source_table(),
+        "SLOPES": slope_table(r), "AUC": auc_table(r), "CATCH": catch_table(r), "TRADE": trade_table(r), "BOOK": book_table(curves), "times_mix": f"{at_volatility(to_growth(curves), excess=curves.columns)[1]['mix']:.2f}", "EXITS_TABLE": exits_table(e), "SOURCE": source_table(),
         "times_spy": f"{r['times']['spy']:.2f}", "times_6040": f"{r['times']['b6040']:.2f}", "CSS": (HERE.parent / "2026-12-13_eda_liquidity_gate" / "report" / "page.css").read_text(),
         "JS": (HERE / "report" / "page.js").read_text(), "FIGS": json.dumps(figures(r, d, e, curves), ensure_ascii=False, separators=(",", ":")),
         "PLOTLY": base64.b64encode(gzip.compress(get_plotlyjs().encode(), 9, mtime=0)).decode(),
     }  # fmt: skip
     assert (known["exits"], len(d), one["real"]) == (13, 53, 13)
     body, script = (HERE / "report" / "template.html").read_text().split("<script>")
-    used = set(re.findall(r"{{(\w+)}}", body + script)) - {"TOC"}
+    used = set(re.findall(r"{{(\w+)}}", body + script)) - {"TOC", "GROWTH"}
     assert used <= set(fill), used - set(fill)
     body = re.sub(r"{{(\w+)}}", lambda m: fill.get(m[1], m[0]), body)
     body, numbers = lp.numbered(body)
+    # after the numbering: the chart's data holds "[[", which is a mark of the template
+    body = body.replace("{{GROWTH}}", growth_chart(curves))
     page = body + "<script>" + re.sub(r"{{(\w+)}}", lambda m: fill[m[1]], script)
     (HERE / "report" / "2026-12-14_IDEA-094_VIX警报换国债_数据探索.html").write_text(page)
     print(
