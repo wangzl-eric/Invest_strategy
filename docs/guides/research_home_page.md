@@ -605,6 +605,11 @@ never goes in); the market explorations; the findings of the studies that go in;
 - In a card's Chinese reason, the sentences that address the owner or point at this computer. Card text quoted in
   English (原文) is not shown.
 
+A finding that names a card left out for its data is dropped, and so is a principle's 案例 when it is taken from a card
+that is not there or from a futures history; the principle and its reason stay. plotly's library is written once, as
+`assets/plotly.min.js`; only that file, byte for byte the installed library, is excused from the `token` and e-mail
+rules (its own source holds both). Older report pages still load MathJax from `cdn.jsdelivr.net`, as they did before.
+
 **The check** reads every written file again and fails on: a local path, `localhost` or a local port, `token`,
 `api_key`, an e-mail address, `Databento`, `CME`, `Cboe`, words that address the owner, JupyterLab, a repository link,
 a link to a card that is left out, a link that leads nowhere in the folder, a file over 25 MiB, more than 20,000 files.
