@@ -1,7 +1,7 @@
 study: 2026-12-16_eda_credit-spread-hedged
 card: IDEA-100
 findings:
-  - zh: "对冲掉水平风险后，信用溢价每年 +2.5%（t 0.65），对冲后 beta −0.07，与 CREDIT 模块重叠 0.86。"
+  - zh: "对冲掉水平风险后，信用溢价每年 +2.5%（t 0.65），对冲后 beta −0.07，与信用模块重叠 0.86。"
     where: "§8 Conclusion"
     product: [credit]
     driver: [carry]

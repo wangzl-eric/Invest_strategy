@@ -5,6 +5,7 @@
 # 'theme record' item reads red, which the lead accepts (PP-067).
 # Check: python -m alpha_research.lead deliverable --theme etf-macro-vol-ts --level final
 theme: etf-macro-vol-ts
+zh: 用宏观和波动择时
 researcher: etf-macro-vol-ts
 opened: 2026-12-02
 status: closed  # open | closed

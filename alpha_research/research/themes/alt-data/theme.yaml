@@ -11,6 +11,7 @@
 #   memo). The theme stays open for card 2 (G91), which waits for its data; its own close_memo.md comes when it stops.
 # Check: python -m alpha_research.lead deliverable --theme alt-data --level final
 theme: alt-data
+zh: 另类数据
 researcher: event-flows
 opened: 2026-12-09
 status: open  # open | closed

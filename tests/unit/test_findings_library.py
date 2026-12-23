@@ -254,7 +254,7 @@ def test_market_explorations_are_listed_although_no_card_leads_to_them():
     line = findings_view.market_line(v, links)
     assert line.count("<a ") == 2 and line.count("只在这台电脑上") == 1
     html = findings_view.page_html(v, links)
-    assert "整块市场的探索" in html
+    assert "整个市场的探索" in html
     n = len(findings_view.rows(v.repo.files))
     assert f"{n} 条发现" in html and "来自 0 张卡和 1 个市场探索" in html
 
@@ -273,9 +273,8 @@ def test_a_page_kept_on_the_owners_computer_is_tied_to_its_study_by_its_findings
     html = findings_view.page_html(v, here)
     n = len(findings_view.rows(v.repo.files))
     assert f"{n} 条发现　·　只在这台电脑上" in html
-    assert (
-        html.count('href="/reports/2020-01-02_') == n + 1
-    )  # each finding and the list
+    # each finding (its exploration's name and its 出处) and the list
+    assert html.count('href="/reports/2020-01-02_') == 2 * n + 1
     # another computer has no such page: the study's text on GitHub instead of a dead link
     assert f"{STUDY}/README.md" in findings_view.page_html(v, page.Links(""))
 
@@ -291,7 +290,7 @@ def test_no_market_exploration_no_block():
     v = view(files_for((STUDY, "IDEA-120")))
     assert findings_view.market_line(v, page.Links("")) == ""
     html = findings_view.page_html(v, page.Links(""))
-    assert "整块市场的探索" not in html and "来自 1 张卡。" in html
+    assert "整个市场的探索" not in html and "来自 1 张卡。" in html
 
 
 def test_the_server_answers_findings(tmp_path):
@@ -312,8 +311,10 @@ def test_a_market_exploration_with_a_notebook_links_it_in_jupyterlab():
     committed = f"{STUDY[:10]}_美债_数据探索.html"
     v.repo.paths += [f"knowledge/studies/{STUDY}/{committed}"]
     links = page.Links("")
-    assert "动手版" not in findings_view.market_line(v, links)
+    assert "笔记本</a>" not in findings_view.page_html(v, links)
     v.repo.paths += [f"knowledge/studies/{STUDY}/eda.ipynb"]
-    line = findings_view.market_line(v, links)
-    assert line.count("动手版") == 1 and "/lab?open=knowledge/studies/" in line
-    assert "动手版" in findings_view.page_html(v, links)
+    text = findings_view.page_html(v, links)
+    n = len(findings_view.rows(v.repo.files))
+    assert text.count("笔记本</a>") == n + 1 and "/lab?open=knowledge/studies/" in text
+    # the strip above the cards holds the pages only (G284)
+    assert "/lab?open=" not in findings_view.market_line(v, links)

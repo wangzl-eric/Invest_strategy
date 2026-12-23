@@ -51,7 +51,7 @@ KIND_ZH = {
     "review": "正式评审",
     "screen": "筛选",
     "condition": "条件检验",
-    "late": "补记的运行",
+    "late": "研究里的一次检验",  # entered in the ledger afterwards (G200)
 }
 MISSING = "曲线文件缺失"
 LAKE_BILLS = "data_lake/clean/fred/macro/global/native/series_id=DTB3/part-000.parquet"
@@ -71,6 +71,7 @@ class Cover:
     verdict: str
     sharpe: Optional[float] = None
     max_dd: Optional[float] = None
+    dd_read: bool = False  # read off the saved daily returns: the record gives none
     sharpe_basis: str = ""  # what the Sharpe is of
     path: str = ""  # the curve file, relative to data/
     problem: str = ""  # '' or why there is no curve
@@ -87,6 +88,8 @@ class Cover:
     bench_model: str = ""
     model_name: str = ""  # the registry's name of the model, read with the registry of the same commit
     bench_name: str = ""
+    model_short: str = ""  # what the legend and the table write after the id
+    bench_short: str = ""
     span: Tuple[str, str] = ("", "")
     curve: List[Tuple[str, float]] = field(
         default_factory=list
@@ -114,6 +117,30 @@ class Cover:
     @property
     def kind_zh(self) -> str:
         return KIND_ZH.get(self.kind, self.kind)
+
+
+#: how a legend names a run whose registry entry gives no ``short``: by what its full name says it is
+_SHORT = (
+    ("不加门控", "不加门控"),
+    ("加门控", "加门控"),
+    ("：信号组合", "信号组合"),
+    ("等额", "同一批等额做多"),
+    ("60/40", "60/40 股债"),
+)
+
+
+def short_model(m: Dict) -> str:
+    """The short name of one entry of the lineage registry: its own ``short``, else read off its name, so that a new
+    screen's two lines are named without anyone writing them down."""
+    if m.get("short"):
+        return str(m["short"])
+    name = str(m.get("name", ""))
+    for said, short in _SHORT:
+        if said in name:
+            return short
+    from alpha_research.research_pack.home.figures import brief
+
+    return brief(name).split("：")[0]
 
 
 def held(above_cash):
@@ -358,7 +385,7 @@ class Reader:
             c.note = _late_note(c, book, bool(bench_spec))
             if c.max_dd is None:
                 c.max_dd = _max_drawdown(book)
-                c.note += "最大回撤是这条原始线上读出来的，记录里没有。"
+                c.dd_read = True
         except (
             Exception
         ) as exc:  # noqa: BLE001 (the cover says why, as the other readers do)

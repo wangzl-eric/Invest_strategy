@@ -4,6 +4,7 @@
 # researcher adds each new card here in the card's PR.
 # Check: python -m alpha_research.lead deliverable IDEA-110 --level card
 theme: credit-sleeve
+zh: 信用仓位
 researcher: rf-team-g162-credit-hedge
 opened: 2026-12-21
 status: open  # open | closed

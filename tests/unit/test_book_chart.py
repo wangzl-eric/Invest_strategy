@@ -574,3 +574,15 @@ def test_a_fund_launched_later_is_measured_from_its_launch(still, late):
     assert out["k"] == pytest.approx(bc.book_multiples(data)["b"], rel=1e-9)
     r = np.diff(out["y"]) / np.array(out["y"][:-1])
     assert np.std(r[late:], ddof=1) * np.sqrt(252) == pytest.approx(0.10, rel=1e-6)
+
+
+def test_the_compact_chart_keeps_the_controls_and_folds_the_method():
+    """The card page of the research home page (G284): start and volatility above, the method under one fold."""
+    g = growth()
+    cash = pd.Series(0.0, index=g.index)
+    kw = dict(kind="growth", cash=cash, same_vol="open")
+    full = bc.book_chart(g, specs(), **kw)
+    small = bc.book_chart(g, specs(), compact=True, **kw)
+    assert "怎么比" in small and "起点" in small
+    assert "<summary>这些数怎么算的</summary>" in small
+    assert "<summary>这些数怎么算的</summary>" not in full

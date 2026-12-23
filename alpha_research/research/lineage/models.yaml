@@ -8,11 +8,13 @@
 #   kind book | candidate | rung | module | signal | overlay | benchmark · parent (an id or null) ·
 #   change (one line: what differs from the parent) · card (IDEA-NNN or null) · studies (repo paths) · prs ·
 #   status recorded | tested | rejected | benchmark | superseded | running · first_seen (date).
-#   Optional: strategy_id, runner, run, on_branch (studies that live on an unmerged PR branch), uncertain.
+#   Optional: strategy_id, runner, run, on_branch (studies that live on an unmerged PR branch), uncertain, short (at most
+#   12 characters: what the home page's legends and tables write after the id; without it the name is cut by rule).
 
 # ---- Benchmarks -------------------------------------------------------------------------------------------------
 - id: M-001
   name: 60/40 股债（SPY 60% + IEF 40%）
+  short: 60/40 股债
   kind: benchmark
   parent: null
   change: 60% SPY 加 40% IEF 的股债组合，所有底仓的比较基准
@@ -25,6 +27,7 @@
 
 - id: M-002
   name: SPY 买入持有（标普 500）
+  short: 一直拿标普 500
   kind: benchmark
   parent: null
   change: 只拿 SPY，不调仓
@@ -48,6 +51,7 @@
 # ---- The base-book family ------------------------------------------------------------------------------------------
 - id: M-010
   name: 旧底仓：风险平价＋趋势门控（rp_trend_book_v1）
+  short: 旧底仓
   kind: book
   parent: null
   change: 目标是五个资产袋等风险（袋内按波动倒数），单只 ETF 上限生效后实际不相等；12 个月趋势为负的减持，目标波动，回撤档位；WP-5.1 的配置器
@@ -144,6 +148,7 @@
 # ---- G137 / G138: more stocks in the book (IDEA-095), and the one holdout run ------------------------------------------
 - id: M-030
   name: 候选底仓：股票约 10%、上限放在趋势分之后、加 VIX 线（G137）
+  short: 底仓加 VIX 线
   kind: candidate
   parent: M-010
   change: 股票按 10% 配方并限 40% 风险，整本乘 3.66 到 10% 波动，上限在趋势分之后，加 VIX 线；G138 样本外 2022-01 到 2025-09 夏普 0.15，FAIL
@@ -424,6 +429,7 @@
 
 - id: M-061
   name: 久期模块：期限溢价＋实际利率（G143）
+  short: 久期模块
   kind: module
   parent: M-041
   change: 国债和通胀保值国债合成一个模块（两者相关 0.70）
@@ -435,6 +441,7 @@
 
 - id: M-062
   name: 信用模块（G143）
+  short: 信用模块
   kind: module
   parent: M-043
   change: 信用信号按模块的正交写法
@@ -524,6 +531,7 @@
 # ---- G144: the allocator ladder R1-R5 (training years, walk-forward, counted trials) --------------------------------------
 - id: M-070
   name: 配置梯子 R1：五个模块按波动倒数配（G144）
+  short: 底仓
   kind: rung
   parent: M-050
   change: 每年按过去 252 天把模块权重定为波动倒数，代替旧底仓的固定配法
@@ -568,6 +576,7 @@
 
 - id: M-074
   name: 配置梯子 R5：等风险贡献＋按市场状态择时（G144）
+  short: 等风险加择时
   kind: rung
   parent: M-071
   change: R2 的权重乘以按两个市场状态（regimes.py）拟合的择时系数，限在 0 到 2 倍
@@ -704,6 +713,7 @@
 # ---- G156: IDEA-101 direction overlay on R1's duration module (sandbox, training years 2010-2021) --------------------------
 - id: M-098
   name: 久期方向叠加 A：做多或空仓（R1 久期模块，IDEA-101 综合分，G156）
+  short: 底仓＋久期只多不空
   kind: signal
   parent: M-061
   change: R1 久期模块（SHY、IEF、TLT、TIP）的趋势闸门换成 IDEA-101 综合分 D 的方向：D > 0 照常持有，否则清零；其余模块不变
@@ -716,6 +726,7 @@
 
 - id: M-099
   name: 久期方向叠加 B：做多或做空（R1 久期模块，合成 -1 倍基金，G156）
+  short: 底仓＋久期可多可空
   kind: signal
   parent: M-061
   change: 同 A，但 D < 0 时把 IEF、TLT 换成同一数据源合成的 -1 倍基金（费率 0.95%），SHY、TIP 清零
@@ -728,6 +739,7 @@
 
 - id: M-100
   name: 十年期国债常数久期一直做多（FRED 构造，10% 波动，1963–2021，G157）
+  short: 一直做多
   kind: module
   parent: M-061
   change: 久期模块的长历史替身：FRED DGS10 按平价债券久期算超额收益（对 DTB3），事前 10% 波动；只是一只债，不含 SHY、TIP
@@ -740,6 +752,7 @@
 
 - id: M-101
   name: 久期保险 A：趋势向下就空仓（十年期，IDEA-101 趋势分，G157）
+  short: 趋势向下就空仓
   kind: overlay
   parent: M-061
   change: 在 M-100 上：趋势分 > 0 持有，否则清零（和 M-098 同一规则，换成 1963–2021 的单只十年期）
@@ -752,6 +765,7 @@
 
 - id: M-102
   name: 久期保险 B：趋势向下就做空（十年期，IDEA-101 趋势分，G157）
+  short: 趋势向下就做空
   kind: overlay
   parent: M-061
   change: 同 M-101，趋势分为 −1 时做空（每年 0.50% 费用），为 0 时空仓
@@ -764,6 +778,7 @@
 
 - id: M-103
   name: 60/40 代理（Ken French 股票 60% + FRED 十年期 40%，1963–2021，G157）
+  short: 60/40，不加保险
   kind: benchmark
   parent: M-001
   change: 长历史 60/40：股票用 Ken French 市场超额收益，债券用 M-100 不加杠杆，每月初回到 60/40
@@ -776,6 +791,7 @@
 
 - id: M-104
   name: 60/40 代理 + 债券一侧加久期保险 A（G157）
+  short: 加保险：转空仓
   kind: overlay
   parent: M-103
   change: 40% 债券乘以 M-101 的仓位（0 或 1），不重新加杠杆
@@ -788,6 +804,7 @@
 
 - id: M-105
   name: 60/40 代理 + 债券一侧加久期保险 B（G157）
+  short: 加保险：转做空
   kind: overlay
   parent: M-103
   change: 40% 债券乘以 M-102 的仓位（−1、0 或 1），不重新加杠杆
@@ -801,6 +818,7 @@
 # ---- G161: IDEA-102 managed-futures EDA (CME settles only, 41 roots, training years 2011-2021) ---------------------------
 - id: M-106
   name: CTA 趋势加 carry 期货账（41 个 CME 品种，G161）
+  short: 趋势加套息
   kind: book
   parent: null
   change: 每个品种按 EWMAC 三档速度的趋势分和期限结构 carry 分（0.6 / 0.4）做多或做空，按波动倒数配，六类等风险，调到 10% 波动
@@ -813,6 +831,7 @@
 
 - id: M-107
   name: CTA 只用趋势（G161）
+  short: 只用趋势
   kind: book
   parent: M-106
   change: 去掉 carry 分，只留三档 EWMAC 趋势分
@@ -825,6 +844,7 @@
 
 - id: M-108
   name: CTA 只用 carry（G161）
+  short: 只用套息
   kind: book
   parent: M-106
   change: 去掉趋势分，只留期限结构 carry 分
@@ -898,6 +918,7 @@
 
 - id: M-114
   name: 60/40 代理 + 只在股债正相关时开的久期保险 A（G160 事后 H1）
+  short: 同向才保险，两个窗口
   kind: overlay
   parent: M-112
   change: 看过 M-112 的结果之后写的：股债相关 ≤ 0 时债券一直持有（不保险），> 0 时用 M-110 的两票
@@ -922,6 +943,7 @@
 
 - id: M-116
   name: 久期对冲信用模块 HC：LQD、HYG 做多，按利率贝塔做空 IEF（G162）
+  short: 信用减掉利率
   kind: module
   parent: M-062
   change: 每只信用基金按过去 252 天对 IEF 的贝塔做空 IEF，只留利差；两条腿等风险，整对事前 10% 波动
@@ -948,6 +970,7 @@
 # ids M-118, M-119 fill the gap before G165's M-120
 - id: M-118
   name: 60/40 代理 + 只用 12 个月那票的每日久期保险 A（G164 变体）
+  short: 一直保险，看 12 个月
   kind: overlay
   parent: M-110
   change: 去掉 M-110 的一个月那票，只看过去 252 个交易日的债券超额收益符号；G164 算过，G168 第一次画曲线
@@ -960,6 +983,7 @@
 
 - id: M-119
   name: 60/40 代理 + 只在股债正相关时开、只用 12 个月那票的久期保险 A（G168 H1-12）
+  short: 同向才保险，12 个月
   kind: overlay
   parent: M-114
   change: 状态 1（过去 252 个交易日股债相关 > 0）里只用 12 个月那票，M-114 用两票；状态 0 一直持有债券，和 M-114 相同
@@ -1036,6 +1060,7 @@
 # ---- G163: commodity sleeve, trend plus carry against long-only (pysystemtrade 1993-01..2011-05) ------------------
 - id: M-125
   name: 商品只做多（期货，pysystemtrade，G163 LO 臂）
+  short: 商品只做多
   kind: module
   parent: M-063
   change: 底仓商品模块的只做多思路换成 19 个商品期货，三类等风险，预测值固定 +10，调到 10% 波动
@@ -1048,6 +1073,7 @@
 
 - id: M-126
   name: 商品趋势+展期（pysystemtrade，G163 TC 臂）
+  short: 商品趋势加展期
   kind: candidate
   parent: M-109
   change: M-109 的趋势加展期规则搬到 pysystemtrade 的 19 个商品期货，1993-01..2011-05，持仓品种与 M-125 相同
@@ -1060,6 +1086,7 @@
 
 - id: M-127
   name: 商品只做趋势（G163 参考臂）
+  short: 商品只做趋势
   kind: signal
   parent: M-126
   change: M-126 只保留趋势预测值
@@ -1072,6 +1099,7 @@
 
 - id: M-128
   name: 商品只做展期（G163 参考臂）
+  short: 商品只做展期
   kind: signal
   parent: M-126
   change: M-126 只保留展期预测值（没有展期价时持平）
@@ -1084,6 +1112,7 @@
 
 - id: M-129
   name: 60/40 期货代理（pysystemtrade 标普 500 60% + 美国 10 年国债 40%，G163 压力月标签）
+  short: 60/40 期货版
   kind: benchmark
   parent: null
   change: 同一供应商的股债 60/40，每日组合，按月复利；它亏钱的月份就是规则里的压力月
@@ -1778,6 +1807,7 @@
 
 - id: M-190
   name: IDEA-086 60/40 只给股票腿装趋势门控（债券固定不动）：加门控的账（条件检验 cond_trend_gate_6040_equity_leg）
+  short: 股票加趋势门控
   kind: overlay
   parent: null
   change: 条件检验记录的加门控的账，扣成本后的每日收益；研究主页策略卡片的封面（G213）
@@ -1792,6 +1822,7 @@
 
 - id: M-191
   name: IDEA-086 的比较对象：不加门控的同一本账，按记录的系数调到同样波动（条件检验 cond_trend_gate_6040_equity_leg）
+  short: 不加门控
   kind: benchmark
   parent: null
   change: 条件检验记录的比较对象：不加门控的同一本账，按记录的系数调到同样波动
@@ -1806,6 +1837,7 @@
 
 - id: M-192
   name: IDEA-109 国债期货 2s5s10s 蝶式回归账（ZT/ZF/ZN，水平和斜率中性，5% 波动，扣 1 倍成本）
+  short: 蝶式回归
   kind: candidate
   parent: null
   change: 每天按蝶式过去 252 天的 z 分数反向持有（仓位 = −z 截在 ±2 再除以 2），扣一个最小变动价位（原以为是半个，价差多算了一倍）加 1.5 美元每张的成本
@@ -1817,6 +1849,7 @@
 
 - id: M-193
   name: IDEA-109 蝶式回归账不扣成本（M-192 同一本账的毛收益）
+  short: 蝶式回归，不扣成本
   kind: candidate
   parent: M-192
   change: 同 M-192，不扣交易成本，看成本之前有没有收益
@@ -1828,6 +1861,7 @@
 
 - id: M-194
   name: IDEA-109 的对照：一直做多蝶式的腹部（5 年期），5% 波动，不择时、不扣成本
+  short: 一直做多腹部
   kind: benchmark
   parent: M-192
   change: 仓位固定为 1，不看 z：蝶式本身的走势，用来看择时有没有加东西
@@ -1839,6 +1873,7 @@
 
 - id: M-195
   name: IDEA-112 内部人买入广度倾斜：SPY 仓位 1+s/4（0.5 到 1.5），每月调整，扣 1 倍成本
+  short: 按内部人买入调仓
   kind: candidate
   parent: null
   change: 全市场高管和董事公开市场买入的公司占比，按过去 36 个月做 z 分数并截在 ±2，月末定仓位，跳过一个交易日持有到下个月末
@@ -1850,6 +1885,7 @@
 
 - id: M-196
   name: IDEA-112 的对照：一直持有 SPY（仓位 1，不倾斜）
+  short: 一直持有 SPY
   kind: benchmark
   parent: M-195
   change: 仓位固定为 1，不看内部人买入：用来看倾斜有没有加东西
@@ -1860,6 +1896,7 @@
   first_seen: 2026-12-21
 - id: M-197
   name: IDEA-113 隔夜持有 SPY：收盘买、开盘卖，按全天持有的波动放大（最多 2 倍），扣每边 0.5 bp
+  short: 只持有隔夜
   kind: candidate
   parent: null
   change: 只持有从收盘到第二天开盘这一段，仓位 = 全天收益波动 ÷ 隔夜收益波动（过去 63 天，截在 2），每天两次竞价成交
@@ -1871,6 +1908,7 @@
 
 - id: M-198
   name: IDEA-113 隔夜账按筛选规则 3 的成本下限（每边 2 bp）
+  short: 只持有隔夜，成本高
   kind: candidate
   parent: M-197
   change: 同 M-197，每边成本 2 bp：筛选规则 3 的下限
@@ -1882,6 +1920,7 @@
 
 - id: M-199
   name: IDEA-113 的对照：全天持有 SPY（仓位 1，收盘到收盘）
+  short: 全天持有 SPY
   kind: benchmark
   parent: M-197
   change: 仓位固定为 1，全天持有，不交易：卡片要打败的对象
@@ -1893,6 +1932,7 @@
 
 - id: M-200
   name: IDEA-071 机器学习日频择时：样本外（逐年重训），扣 IBKR Tiered 佣金，10 万美元整数股
+  short: 机器学习择时
   kind: candidate
   parent: null
   change: 方向和大小两个模型每天给核心 ETF 仓位，第二天开盘成交；每年用到上一年底的数据重训（G41 的回放）
@@ -1904,6 +1944,7 @@
 
 - id: M-201
   name: IDEA-071 同一本账，不计成本
+  short: 同一本账，不计成本
   kind: candidate
   parent: M-200
   change: 佣金为 0，其余同 M-200
@@ -1915,6 +1956,7 @@
 
 - id: M-202
   name: IDEA-071 对照 B1：同一批 ETF 按主账样本外的平均仓位一直持有，扣 IBKR Tiered
+  short: 按平均仓位一直持有
   kind: benchmark
   parent: null
   change: 不择时，每只 ETF 一直拿着 M-200 的平均仓位
@@ -1971,6 +2013,7 @@
 # ---- G237: the lines to beat of two late runs, so their covers show the saved curves --------------------------------------
 - id: M-207
   name: 60/40 股债，G138 样本外跑的同一个文件里的那一列（2022-01 到 2025-09）
+  short: 60/40 股债
   kind: benchmark
   parent: M-001
   change: 同一个文件 holdout_daily.csv.gz 里的 60/40 列，原样的每日收益，没有减现金；候选底仓的封面拿它当灰线
@@ -1984,6 +2027,7 @@
 
 - id: M-208
   name: 60/40 股债，配置梯子 R5 跑的同一个文件里的那一列（2010 到 2021 训练年）
+  short: 60/40 股债
   kind: benchmark
   parent: M-001
   change: 同一个文件 ladder_daily.csv.gz 里的 60/40 列，原样的每日收益；R5 的封面拿它当灰线
@@ -1998,6 +2042,7 @@
 # ---- G242: the two training-only illustration books of IDEA-076 and IDEA-077 (a counted P7-1 look each, no trial) -----------
 - id: M-209
   name: IDEA-076 探索里的示意组合：期权到期周做多，77 只权益 ETF 等权，8% 波动目标
+  short: 到期周做多
   kind: book
   parent: null
   change: 只在到期周持有、其余时间空仓；每只 ETF 按前 63 日波动调到 8% 年化，次日开盘成交，扣 G70 实测成本，无免交易带；只用训练期（到 2021-12-31）
@@ -2010,6 +2055,7 @@
 
 - id: M-210
   name: IDEA-077 探索里的示意组合：月初月末窗口做多，77 只权益 ETF 等权，8% 波动目标
+  short: 月末月初做多
   kind: book
   parent: null
   change: 只在月末最后 4 个交易日加下月头 3 个交易日持有、其余时间空仓；每只 ETF 按前 63 日波动调到 8% 年化，次日开盘成交，扣 G70 实测成本，无免交易带；只用训练期（到 2021-12-31）
@@ -2022,6 +2068,7 @@
 
 - id: M-211
   name: IDEA-076 的对照：同样 77 只 ETF 每天按同一平均仓位持有
+  short: 天天持有
   kind: benchmark
   parent: null
   change: 同样的 77 只 ETF、同样的 8% 波动目标，每个交易日都持有平均仓位（等于示意组合的平均持仓天数占比），不看日历，不扣成本
@@ -2034,6 +2081,7 @@
 
 - id: M-212
   name: IDEA-077 的对照：同样 77 只 ETF 每天按同一平均仓位持有
+  short: 天天持有
   kind: benchmark
   parent: null
   change: 同样的 77 只 ETF、同样的 8% 波动目标，每个交易日都持有平均仓位（等于示意组合的平均持仓天数占比），不看日历，不扣成本
@@ -2104,6 +2152,7 @@
 
 - id: M-217
   name: 货币利差组合：八种货币按 3 个月利差排名，利率高的多、低的空，按波动缩放（IDEA-067）
+  short: 货币利差多空
   kind: signal
   parent: null
   change: IDEA-067 事先写好的规则，完整检验一次
@@ -2160,6 +2209,7 @@
 
 - id: M-221
   name: IDEA-067 的比较对象：同样八种货币等额做多（筛选 currency_carry_xs_idea067）
+  short: 八种货币等额做多
   kind: benchmark
   parent: null
   change: 筛选记录的比较对象：有打分的货币等额做多，不按波动分风险（那是 M-220）
@@ -2173,6 +2223,7 @@
 
 - id: M-222
   name: 开关动量多空组合：赢家刚赢过才按 12-1 动量做多做空（IDEA-070）
+  short: 动量停一停
   kind: signal
   parent: null
   change: IDEA-070 事先写好的规则，完整检验一次：最近 21 天赢家跑赢输家才持有排名
@@ -2243,6 +2294,7 @@
 
 - id: M-227
   name: 全部股票 ETF 等额持有（IDEA-070 的比较对象）
+  short: 全部股票 ETF 等额
   kind: benchmark
   parent: null
   change: 当天有动量值的基金全部等额持有

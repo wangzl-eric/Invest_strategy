@@ -4,6 +4,7 @@
 # 2026-12-15: the EDA of IDEA-095 (goal G137) recommends close; the theme stays open until the lead decides.
 # Check: python -m alpha_research.lead deliverable IDEA-095 --level card
 theme: equity-beta-stop
+zh: 多放股票加止损
 researcher: base-book-components
 opened: 2026-12-14
 status: open  # open | closed

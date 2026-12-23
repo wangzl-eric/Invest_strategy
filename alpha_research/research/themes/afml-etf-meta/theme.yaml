@@ -9,6 +9,7 @@
 # G48 (the foundation build) still runs (DX67).
 # Check: python -m alpha_research.lead deliverable --theme afml-etf-meta --level final
 theme: afml-etf-meta
+zh: 机器学习挑交易
 researcher: afml-etf-meta
 opened: 2026-12-03
 status: closed  # open | closed

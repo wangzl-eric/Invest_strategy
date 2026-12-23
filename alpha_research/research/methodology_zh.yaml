@@ -260,7 +260,7 @@ questions:
     status: open
   O8:
     question: '可交易范围是什么？'
-    today: '按 DX144 之后定下的范围，只对新设定生效；改配置和检查代码另开 PR。'
+    today: '所有品种都能交易，包括杠杆和反向 ETF，但要先有签收过的数据，还要写明摩擦怎么算。ETF 只做多。只对新设定生效。'
     status: settled
     decision: 'DX159（2026-12-20）'
   O9:

@@ -268,8 +268,9 @@ def test_the_abolished_chance_to_pass_is_never_a_cover():
         "outputs": [shown],
     }
     assert figures.read(notebook(cell), "eda.ipynb") is None
+    # nor any saved picture of a notebook: small, English, unreadable at the size of a cover (G284)
     cell["source"] = ["W.image(HERE / 'figures/yield.png')"]
-    assert figures.read(notebook(cell), "eda.ipynb").picture
+    assert figures.read(notebook(cell), "eda.ipynb") is None
 
 
 def test_a_page_can_ask_for_words_and_can_word_its_cover():
@@ -311,7 +312,7 @@ def test_lying_bars_keep_their_names_and_their_reference_line_when_small():
     small = figures.svg(f)
     assert ">2005–2012<" in small and ">全部<" in small
     assert small.count('class="fref"') == 1  # the zero line is not a reference
-    assert figures.short(f) == "预测力；虚线：12-1 动量 0.024"
+    assert figures.short(f) == "预测力；虚线：普通动量 0.024"
     assert small.count('"fb f0"') == 1 and small.count('"fb f1"') == 1
 
 
@@ -335,3 +336,29 @@ def test_a_cover_shows_the_lines_the_page_opens_with():
     assert max(cover().series[0].y) < 1.01  # 2% a day is about 32% a year
     d["same_vol"]["open"] = False  # a page may still open as run: its cover does not
     assert max(cover().series[0].y) < 1.01
+
+
+def _classes(names):
+    return figures.Figure(
+        "x",
+        "p.html",
+        series=[
+            figures.Series(name=n, x=[0, 1, 2, 3, 4, 5], y=[0.1] * 6, kind="bars")
+            for n in ("甲", "乙", "丙")
+        ],
+        x_kind="words",
+        x_words=names,
+        lying=True,
+    )
+
+
+def test_many_lying_bars_have_their_short_names_beside_them():
+    """IDEA-072's cover: six classes with three bars each left no room for a name above each bar (G284)."""
+    small = figures.svg(_classes(["美国行业", "国家和地区", "美国大盘", "商品", "利率", "信用"]))
+    assert small.count('text-anchor="end">') >= 6 and ">国家和地区<" in small
+    long = figures.svg(_classes(["一个很长很长的类别名字"] + ["商品"] * 5))
+    assert ">一个很长很长的类别名字<" in long  # no room beside: above the bar, in full
+
+
+def test_a_colour_key_takes_the_registry_s_short_name():
+    assert figures.brief("M-010 旧底仓：很长的说明", {"M-010": "旧底仓"}) == "旧底仓"

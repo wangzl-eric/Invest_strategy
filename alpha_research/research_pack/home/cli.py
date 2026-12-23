@@ -71,6 +71,7 @@ def add_parser(sub) -> None:
     k = s.add_parser("ask", help="set or drop one question waiting on the owner")
     k.add_argument("id")
     k.add_argument("--question")
+    k.add_argument("--title", help="a few Chinese words over the question")
     k.add_argument("--since", type=date.fromisoformat, default=None)
     k.add_argument("--default", help="what happens without an answer")
     k.add_argument("--link")
@@ -249,6 +250,7 @@ def run(args) -> int:
             else:
                 ask = bridge.Ask(
                     id=args.id,
+                    title=args.title,
                     question=args.question,
                     since=args.since or today,
                     default=args.default,

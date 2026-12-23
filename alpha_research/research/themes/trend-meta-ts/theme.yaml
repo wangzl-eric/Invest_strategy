@@ -7,6 +7,7 @@
 # check's 'theme record' item reads red, which the lead accepts (PP-067). See close_memo.md.
 # Check: python -m alpha_research.lead deliverable --theme trend-meta-ts --level final
 theme: trend-meta-ts
+zh: 机器学习过滤趋势
 researcher: trend-meta-ts
 opened: 2026-12-03
 status: closed  # open | closed

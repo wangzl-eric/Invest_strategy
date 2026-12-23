@@ -5,6 +5,7 @@
 # deliverables, close_memo.md (结题书) and share_report.md (研究过程分享报告), sit beside this file.
 # Check: python -m alpha_research.lead deliverable --theme option-structure --level final
 theme: option-structure
+zh: 期权结构
 researcher: afml-etf-meta
 opened: 2026-12-12
 status: open  # open | closed

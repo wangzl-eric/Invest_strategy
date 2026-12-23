@@ -292,7 +292,7 @@ def test_a_run_clears_the_line_and_only_a_card_passes(home):
             "family": "f",
         }
         line = threads.build(row, [], {}, [led], {}, [], [])[0]
-        assert f"试验：{word}（s）" in line.title
+        assert line.title == f"检验一次：{word}" and "s，" in line.source
 
 
 def test_an_old_open_card_is_held_not_in_progress(home):
@@ -485,7 +485,8 @@ def test_the_status_line_is_in_chinese():
 
 
 def test_the_reporting_charter_is_marked_draft_and_shown_as_written(home):
-    assert "汇报章程还没有合并进主分支" in page.fragment(home.view(NOW), page.Links())
+    # not on main yet: no block, and no sentence about a file that is not there (G284)
+    assert "汇报章程" not in page.fragment(home.view(NOW), page.Links())
     commit(home.src.repo, {charter.REPORTING: REPORTING}, "G194: the draft (#6)")
     text = page.fragment(home.view(NOW), page.Links())
     assert "草稿，还没有生效" in text and "Give the reader the answer first." in text
@@ -511,7 +512,9 @@ def test_every_chart_and_table_has_its_two_reading_lines(home):
         text.count(" data-drawn") >= 6
     )  # two charts, the board, the questions, the topics grid
     assert drawn >= 16
-    assert text.count("怎么看：") == text.count("说明什么：") == drawn
+    # each says what it shows; how to read it stands once where several tables of one kind follow each other (G284)
+    assert text.count("说明什么：") == drawn
+    assert drawn - 6 <= text.count("怎么看：") <= drawn
 
 
 # ------------------------------------------------------------------ the layout (G213)
@@ -602,7 +605,7 @@ def test_a_thread_is_dated_newest_first_and_marks_its_source(home):
     assert entries[0].what == "note" and entries[0].kind == "summary"
     kinds = {e.what: e.kind for e in entries}
     assert kinds["pr"] == kinds["ledger"] == "record" and kinds["eda"] == "summary"
-    made = [e for e in entries if "建卡" in e.lines]
+    made = [e for e in entries if "建卡" in e.title]
     assert [e.link for e in made] == ["pr:1"]
     assert [r.id for r in th["family"]] == ["IDEA-206"]
     assert {c for c, _ in home.thread(v, "IDEA-205", True)["entries"]} == {
@@ -1058,7 +1061,10 @@ def test_a_pass_chance_is_history_and_a_parenthesis_with_only_the_number_is_drop
     row = rebuilt(files)["204"]
     assert row.old_rule == "stopped"
     v_text = page._why(row)
-    assert "曾因事前通过率被停" in v_text and "2026-12-21" in v_text and "DX165" in v_text
+    assert "以前还因为“事前通过率”停过" in v_text and "12 月 21 日取消" in v_text
+    assert (
+        "历史</span>" in v_text and "DX165" not in v_text
+    )  # no decision number on the page (G284)
     assert rebuilt(FILES)["204"].old_rule == ""
 
 
@@ -1231,7 +1237,9 @@ def test_prs_that_only_github_lists_are_counted_and_the_page_says_where_they_cam
     assert v.github_problem == "" and sum(w["total"] for w in v.pr_weeks) == len(
         [p for p in v.prs if p.at.date() >= v.pr_weeks[-1]["week"]]
     )
-    assert "GitHub 的列表补上 1 个" in page.fragment(v, page.Links())
+    assert "GitHub 的列表没读到" not in page.fragment(v, page.Links())
+    v.github_problem = "断网"
+    assert "GitHub 的列表没读到（断网）" in page.fragment(v, page.Links())
 
 
 def test_when_github_cannot_be_read_the_page_says_what_it_leaves_out(home, monkeypatch):
@@ -1310,12 +1318,10 @@ def test_a_rule_without_a_program_check_is_marked():
     block = charter.Block(
         "TR-4", "x", source="D17", check="**no check**".replace("**", "")
     )
-    assert "没有程序检查" in page._check_zh(block)
+    assert page._check_zh(block) == '<span class="warn">没有</span>'
     assert (
-        page._check_zh(
-            charter.Block("TR-1", "x", source="s", check="check: `a check`")
-        ).count("a check")
-        == 1
+        page._check_zh(charter.Block("TR-1", "x", source="s", check="check: `a check`"))
+        == "有"
     )
     assert page._check_zh(charter.Block("X-1", "x")) == ""
 
@@ -1327,14 +1333,12 @@ def test_a_pr_for_another_card_that_edited_this_one_says_so(home):
         "RF-TEAM G5: IDEA-202 card, EDA plan (#9)",
     )
     th = home.thread(home.view(NOW), "IDEA-201")
-    notes = [
-        x
-        for _, e in th["entries"]
-        if e.what == "pr"
-        for x in e.lines
-        if "IDEA-202 的工作" in x
-    ]
-    assert notes
+    made = [e for _, e in th["entries"] if e.what == "pr" and "IDEA-202" in e.source]
+    # it changed nothing about this card: counted in one line, its title in the fold for researchers (G284)
+    assert made and all(e.tidy for e in made)
+    text = topic_of(home, home.view(NOW), "201")
+    assert "次整理（不影响结论）" in text
+    assert text.index("出处（给研究员看）") < text.index("RF-TEAM G5: IDEA-202 card")
 
 
 # ------------------------------------------------------------------ G198 follow-up: written marks, unrecorded runs
@@ -1356,7 +1360,7 @@ def test_a_written_mark_wins_over_the_text_and_goes_stale_with_the_record():
         marked.old_rule == "mentions" and marked.rule_why == "it failed on the evidence"
     )
     shown = page._why(marked)
-    assert "下面提到的事前通过率线已于 2026-12-21 取消" in shown and "曾因事前通过率被停" not in shown
+    assert "提到的事前通过率已经作废" in shown and "停过" not in shown
     assert 'title="it failed on the evidence"' in shown
     stale = {"IDEA-204": {**told["IDEA-204"], "of": "0000000000"}}
     assert (
@@ -1511,11 +1515,11 @@ def test_a_book_trial_is_named_after_its_own_ledger_and_its_verdict_is_in_chines
     home.db = db
     th = home.thread(home.view(NOW), "IDEA-205")
     ledger = [
-        e for _, e in th["entries"] if e.what == "ledger" and "late:G144:R1" in e.title
+        e for _, e in th["entries"] if e.what == "ledger" and "late:G144:R1" in e.source
     ]
     assert len(ledger) == 1
-    assert ledger[0].lines == ["策略试验账本第 1 行，家族 f"]
-    assert "没晋级" in ledger[0].title and "NOT_PROMOTED" not in ledger[0].title
+    assert "策略试验账本第 1 行，家族 f" in ledger[0].source
+    assert "没采用" in ledger[0].title and "NOT_PROMOTED" not in ledger[0].title
 
 
 # ------------------------------------------------------------------ the strategy gallery (G213)
@@ -1608,7 +1612,7 @@ def test_a_new_card_reaches_the_page_by_itself(home, tmp_path):
     plan = eda_files("210", "", "", run=False)
     del plan[f"{folder}/page.html"]
     commit(repo, plan, "RF-TEAM G9: IDEA-210 EDA plan (#10)")
-    assert "探索分析在做" in tile()
+    assert "正在做探索" in tile()
 
     # 3. the exploration: its page's first figure is the cover, on the card's own page too
     name = f"{folder}/2026-12-10_IDEA-210_新来的_数据探索.html"
@@ -1627,7 +1631,10 @@ def test_a_new_card_reaches_the_page_by_itself(home, tmp_path):
     )
     got = tile()
     assert "探索图，不是检验结果" in got and "<polyline" in got and 'data-rank="4"' in got
-    assert "探索分析已完成 · 没有回测" in got and quote(name) in got
+    assert "还没做过正式检验 · 最近 2026-12-18" in got and quote(name) in got
+    assert (
+        "建议screen" not in got
+    )  # a decision word never reaches the page in English (G284)
     own = app.get("/topic/IDEA-210")[2].decode()
     assert "图 1 每月多少" in own and "没有回测曲线" in own and "eda.ipynb" in own
 
@@ -1833,10 +1840,10 @@ def test_the_gallery_draws_one_scale_and_says_why_a_card_has_no_curve(gallery_ho
     assert any(
         "rh-neutral" in x and "IDEA-205" in x for x in cards
     )  # stage in words, no box, no curve
-    assert "训练沙盒，不是检验结果" not in gal
+    assert "试算，不是检验结果" not in gal
     v.covers["IDEA-209"].sandbox = True
     text = page.fragment(v, page.Links())
-    assert "训练沙盒，不是检验结果" in text and 'class="rh-sc rh-sandbox"' in text
+    assert "试算，不是检验结果" in text and 'class="rh-sc rh-sandbox"' in text
     assert 'id="rh-sbx" checked' in text  # one switch hides them
 
 
@@ -1985,7 +1992,7 @@ def test_the_topic_page_draws_a_new_run_before_it_has_a_lineage_id(gallery_home)
     th = gallery_home.thread(v, "IDEA-209", False)
     text = page.topic(v, th, page.Links())
     # no registry id yet (G146): the cover's own curve, drawn large, and what is missing (G277); never no curve
-    assert "模型谱系里还没有这次运行的编号" in text and "画不出来" not in text
+    assert "这次运行还没登记编号" in text and "画不出来" not in text
     big = text[text.index('class="rh-cv rh-cvbig"') :]
     assert 'class="rh-ln" points="' in big[: big.index("</div>")]
     th = gallery_home.thread(v, "IDEA-205", False)
@@ -2069,7 +2076,7 @@ def test_a_late_run_with_a_registered_curve_draws_it_raw_and_says_so(tmp_path):
         "超额夏普" in c.note
     )  # the recorded 0.15 is not the raw line's Sharpe, and the cover says so
     assert (
-        c.max_dd is not None and c.max_dd < 0 and "原始线上读出来" in c.note
+        c.max_dd is not None and c.max_dd < 0 and c.dd_read
     )  # none recorded: read off the shown series
 
 
@@ -2308,7 +2315,16 @@ def test_a_card_whose_reason_waits_for_the_owner_says_so(home):
     )
     v = home.view(NOW)
     assert v.queue, v.queue_problem
-    assert any("IDEA-205" in s.problem and "等你决定" in s.name for s in v.sources)
+    # so the page asks it from the card's own record: the count and the list cannot disagree (G284)
+    asks = page.ordered_asks(v)
+    assert [x.id for x in asks] == ["card-IDEA-205"]
+    text = page.fragment(v, page.Links())
+    assert "这张卡在等你决定，要定什么写在卡片页上。" in text
+    assert "card-IDEA-205" not in text  # an id of ours is never shown
+    row = by_id(v)["205"]
+    row.ask = {"title": "两个算法", "question": "先量还是后量？", "default": "照旧"}
+    text = page.fragment(v, page.Links())
+    assert "两个算法" in text and "先量还是后量？" in text and "照旧" in text
 
 
 def test_the_stage_bar_marks_only_the_stages_with_a_record(home):
@@ -2506,9 +2522,8 @@ def test_a_forced_review_is_said_as_not_passed_yet(gallery_home):
     v = gallery_home.view(NOW)
     v.covers["IDEA-209"].verdict = "FORCED"
     got = tile(v, "209")
-    assert "<b>还没过</b>评审（强制跑的）" in got
-    assert "正式评审是强制跑的，还没过" in topic_of(gallery_home, v, "209")
-    assert "评审还没过" in pipeline.RUN_ZH["FORCED"]
+    assert ">评审没做完</b>" in got and "强制" not in got
+    assert "评审还没做完" in topic_of(gallery_home, v, "209")
 
 
 def test_a_training_trial_is_not_called_no_backtest(home):
@@ -2521,20 +2536,19 @@ def test_a_training_trial_is_not_called_no_backtest(home):
     assert page.TRIED in got and "回测报告</a>" in got
     assert "没有回测" not in got and "未回测" not in got
     text = topic_of(home, v, "205")
-    assert "没有正式检验，所以这里没有曲线" in text and "没有回测曲线" not in text
-    assert "没有回测" in tile(v, "207") or page.TRIED not in tile(v, "207")
+    assert page.TRIED_LONG in text and "没有回测曲线" not in text
+    assert page.TRIED not in tile(v, "207")
 
 
 def test_the_gallery_says_what_a_cover_is(gallery_home):
     """covers-12."""
     v = gallery_home.view(NOW)
     text = page.fragment(v, page.Links())
-    assert "没有的，封面是探索图或文字，不是检验结果" in text
+    assert "左上角写着“探索图”的不是检验结果" in text
     c = v.covers["IDEA-209"]
     c.kind = "late"
-    assert "的补记的运行 sig_209" in page._svg(c, 0.5, 2) and "运行运行" not in page._svg(
-        c, 0.5, 2
-    )
+    drawn = page._svg(c, 0.5, 2)
+    assert "的研究里的一次检验：" in drawn and "sig_209" not in drawn
 
 
 PICK = "*pool pick:* 2026-12-19 · the owner counts it as passed; alone it is weak."
@@ -2553,10 +2567,10 @@ def test_the_owner_s_pick_has_its_own_line_on_top(home):
     assert by_id(v)["209"].outcome == "pass"
     titles = [e.title for _, e in home.thread(v, "IDEA-209", False)["entries"]]
     assert titles[0] == "你的决定：通过，可以放进策略池"
-    assert "主管的决定：关闭（后来被你的决定取代）" in titles
-    assert "按日期从新到旧" in topic_of(home, v, "209")
+    assert "主管决定：关闭（后来被你的决定取代）" in titles
+    assert "从新到旧" in topic_of(home, v, "209")
     # words-1: what a passed card still has to do, in one wording
-    assert page.PICKED in page._now(v, page.Links())
+    assert "1 张等进池" in page._now(v, page.Links())
     assert page.PICKED in page._lists(v, page.Links())
     assert "在看能不能" not in page.fragment(v, page.Links())
 
@@ -2609,11 +2623,17 @@ def test_what_a_card_lacks_is_chinese_or_folded_and_never_on_a_closed_card():
     row.blocked = "dataset: bond settles before 2000"
     row.reason_zh, row.reason = "等数据。", "waits"
     got = page._why(row)
-    assert "<summary>还缺什么（英文原文）</summary>" in got
+    assert "<summary>还缺数据或工具，见英文原文</summary>" in got
+    row.lacks = (
+        "2000 年以前的债券结算价"  # written beside the reason: shown, nothing folded (G284)
+    )
+    assert "还缺：2000 年以前的债券结算价" in page._why(row)
+    assert "<details" not in page._why(row)
+    row.lacks = ""
     row.reason_zh = ""
     assert "还缺数据或工具，见英文原文" in page._why(row)
     row.blocked = "国债期货 2000 年以前的结算价"
-    assert "还缺：国债期货" in page._why(row) and "<details" not in page._why(row)
+    assert "还缺：国债期货" in page._why(row) and "lack-" not in page._why(row)
     row.bucket = "done"
     assert "还缺" not in page._why(row)
 
@@ -2640,3 +2660,61 @@ def test_a_condition_test_on_the_sharpe_is_written_as_a_plain_number():
         pytest.fail(f"the made-up result lacks {exc}")
     assert "0.08" in text and "8.00%" not in text
     assert "8.00%" in said("ret", 0.08)
+
+
+def test_a_rule_is_shown_without_its_code_names_and_speaks_to_the_reader():
+    """The charter's text stays as written; what the page shows of it is ordinary words (G284)."""
+    said, codes = page._plain_rule(
+        "负责人签收后才算数（`gate_rules.review.current`），用 `python -m x.y run` 检查 `signal.yaml`（DX95）"
+    )
+    assert said == "你签收后才算数，用程序检查筛选的设定"
+    assert "gate_rules.review.current" in codes and "signal.yaml" in codes
+
+
+def test_a_run_that_cleared_on_a_card_that_did_not_pass_says_both(gallery_home):
+    v = gallery_home.view(NOW)
+    row, c = by_id(v)["209"], v.covers["IDEA-209"]
+    assert page._result(row, c)[0] == "过线"
+    row.outcome = "fail"
+    assert page._result(row, c) == ("过线，但没通过", "被别的条件挡下")
+    row.short = "附加条件没过"
+    assert page._result(row, c)[1] == "附加条件没过"
+    row.stage, c.verdict = "pool", "FORCED"
+    assert page._result(row, c)[0] == "评审没做完"
+
+
+def test_a_table_of_sentences_can_stack_on_a_phone():
+    got = page._table(["卡", "为什么"], [["a", "b"]], stack=True)
+    assert "class=stack" in got and 'data-h="为什么"' in got
+    assert "data-h" not in page._table(["卡", "为什么"], [["a", "b"]])
+
+
+def test_a_theme_is_named_in_chinese_and_its_folder_name_is_folded(home):
+    folder = "alpha_research/research/themes/t-9"
+    text = "theme: t-9\nzh: 底仓\nstatus: open\ncards: [IDEA-205]\n"
+    commit(home.src.repo, {f"{folder}/theme.yaml": text}, "t (#13)")
+    got = page._themes(home.view(NOW), page.Links())
+    assert "底仓" in got and got.index("出处（给研究员看）") < got.index("t-9")
+
+
+def test_a_page_block_has_at_most_one_fold_for_researchers():
+    assert page._origin("k", ["", ""]) == ""
+    got = page._origin("k", ["a", "b"], "英文记录")
+    assert got.count("<details") == 1 and "出处（给研究员看）：英文记录" in got
+
+
+def test_the_new_keys_of_a_reason_are_checked():
+    good = "IDEA-1:\n  zh: x\n  of: '1'\n  short: 附加条件没过\n  lacks: 数据\n  ask: {title: 甲, question: 乙}\n"
+    assert charter.reason_problems(good) == []
+    assert charter.reason_problems(good.replace("附加条件没过", "长" * 13))
+    assert charter.reason_problems(good.replace(", question: 乙", ""))
+
+
+def test_a_lead_question_can_have_a_title(home):
+    bridge.set_ask(
+        bridge.queue_path(),
+        bridge.Ask(id="Q1", title="买数据", question="问", since=date(2026, 12, 19)),
+        now=NOW,
+    )
+    text = page.fragment(home.view(NOW), page.Links())
+    assert "买数据" in text and ">Q1<" not in text

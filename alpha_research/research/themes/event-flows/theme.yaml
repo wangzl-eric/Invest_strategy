@@ -13,6 +13,7 @@
 # 2026-12-08: theme closed by researcher event-flows (plan goal G85, the lead's stop): close_memo.md and share_report.md; IDEA-075 closed by the lead after G83.
 # Check: python -m alpha_research.lead deliverable --theme event-flows --level final
 theme: event-flows
+zh: 事件和被动资金流
 researcher: event-flows
 opened: 2026-12-07
 status: closed  # open | closed
