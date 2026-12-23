@@ -665,3 +665,90 @@ class TestPageKeptOnTheMac:
             block = page._report_block(row, links)
             assert (page.KEPT_HERE in tile) is kept
             assert (page.KEPT_HERE in block) is kept
+
+
+POOL = "alpha_research/research/pool/book_v1"
+RUN = f"{POOL}/runs/aa11"
+SCREEN = "alpha_research/research/signals/s1"
+
+
+class TestOneRunForCoverAndButton:
+    """G287: IDEA-037's cover drew its formal review, its button opened a screen that had failed."""
+
+    REVIEWED = f"{RUN}/{named(short='正式评审', kind='回测', day='2026-11-04')}"
+    FAILED = f"{SCREEN}/{named(kind='筛选', day='2026-11-07')}"
+
+    def tree(self, *pages, **files):
+        f = {
+            f"{POOL}/manifest.yaml": "strategy_id: book_v1\nidea_ids: [IDEA-001]\n",
+            f"{RUN}/manifest_snapshot.yaml": "strategy_id: book_v1\nidea_ids: [IDEA-001]\n",
+            f"{SCREEN}/signal.yaml": "signal_id: s1\nidea_ids: [IDEA-001]\n",
+            reports.MODELS: "- {id: M-901, name: 'M-901 a book', run: aa11}\n",
+            **files,
+        }
+        return repo([f"{RUN}/report.md", f"{SCREEN}/report.md", *pages], f)
+
+    def test_the_page_of_a_review_comes_first_and_the_screen_stays_related(self):
+        paths, files = self.tree(self.REVIEWED, self.FAILED)
+        got = found("IDEA-001", paths, files)
+        assert got.backtest.page.path == self.REVIEWED and not got.backtest.ambiguous
+        assert [p.path for p in got.related] == [self.FAILED]
+        assert reports.run_of(got.backtest.page) == "aa11"
+        assert reports.run_of(got.related[0]) == "s1"
+
+    def test_the_button_follows_the_cover_and_hides_nothing(self):
+        paths, files = self.tree(self.REVIEWED, self.FAILED)
+        got = reports.follow(found("IDEA-001", paths, files), "s1@abc")
+        assert got.backtest.page.path == self.FAILED
+        assert [p.path for p in got.related] == [self.REVIEWED]
+        assert reports.follow(got, "") is got
+        assert (
+            reports.follow(got, "late:G1") is got
+        )  # that run has no page: nothing moves
+
+    def test_a_declared_page_of_a_study_stays(self):
+        page_ = reports.Page(f"{S1}/{named(kind='回测')}", "repo", 0, S1, "2026-12-10")
+        other = reports.Page(self.FAILED, "repo", 0, SCREEN, "2026-11-07")
+        got = reports.Reports(None, reports.Pick(page_, declared=True), [other])
+        assert reports.follow(got, "s1@abc") is got
+
+    def test_a_cover_and_a_button_of_two_runs_is_a_problem_in_one_sentence(self):
+        paths, files = self.tree(self.FAILED)  # the review has no page yet
+        picked = {"IDEA-001": found("IDEA-001", paths, files)}
+        bad = reports.mismatched(picked, {"IDEA-001": "aa11"}, paths)
+        assert len(bad) == 1 and bad[0].startswith("IDEA-001: the cover draws run aa11")
+        assert self.FAILED in bad[0] and f"{RUN}/report.md" in bad[0]
+        assert reports.mismatched(picked, {"IDEA-001": "s1@abc"}, paths) == []
+        # recorded on another branch: this tree cannot have its page
+        assert reports.mismatched(picked, {"IDEA-001": "zz99"}, paths) == []
+        paths, files = self.tree(self.REVIEWED, self.FAILED)
+        picked = {"IDEA-001": found("IDEA-001", paths, files)}
+        assert reports.mismatched(picked, {"IDEA-001": "aa11"}, paths) == []
+
+    def test_a_registered_review_without_its_page_is_a_problem(self):
+        paths, files = self.tree(self.FAILED)
+        zh = {"IDEA-001", "IDEA-002"}
+        bad = [p for p in reports.problems(files, paths, [], zh) if RUN in p]
+        assert len(bad) == 1 and "without its page" in bad[0]
+        paths, files = self.tree(self.REVIEWED, self.FAILED)
+        assert not [p for p in reports.problems(files, paths, [], zh) if RUN in p]
+
+    def test_the_command_skips_it_without_a_ledger_and_names_it_with_one(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        from alpha_research.research_pack.home import cli, records
+
+        paths, files = self.tree(self.FAILED)
+        monkeypatch.setattr("core.paths.shared_path", lambda *x: tmp_path.joinpath(*x))
+        assert cli._cover_problems(paths, files) == []
+        assert "not compared" in capsys.readouterr().out
+        (tmp_path / "ibkr_analytics.db").write_bytes(b"no database")
+        assert cli._cover_problems(paths, files) == []
+        assert "not compared" in capsys.readouterr().out
+        at = datetime(2026, 11, 4, tzinfo=SGT)
+        run = {"run": "aa11", "ideas": ["IDEA-001"], "verdict": "FORCED", "id": 1}
+        run |= {"table": "experiment_ledger", "at": at}
+        monkeypatch.setattr(records, "runs", lambda db: [run])
+        monkeypatch.setattr(records, "read", lambda db: ([], []))
+        bad = cli._cover_problems(paths, files)
+        assert len(bad) == 1 and "the cover draws run aa11" in bad[0]

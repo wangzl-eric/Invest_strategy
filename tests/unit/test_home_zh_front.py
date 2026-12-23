@@ -3,13 +3,21 @@ page with its folded original, the marked section in a page of somebody's own, a
 
 from __future__ import annotations
 
+import json
 import re
 import struct
 from pathlib import Path
 
 import pytest
 
-from alpha_research.research_pack.home import mdhtml, outputs, reports, zh_front
+from alpha_research.research_pack.home import (
+    curves,
+    mdhtml,
+    outputs,
+    reports,
+    review_data,
+    zh_front,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -414,3 +422,100 @@ def test_a_template_is_never_offered_as_a_page():
     shown = [i.path for i in outputs.listing(STUDY, paths, {})]
     assert f"{STUDY}/page.html" in shown and f"{STUDY}/eda.md" in shown
     assert not [p for p in shown if "template" in p]
+
+
+class TestFormalReview:
+    """G287: the page of a formal review is written by code from the numbers the review saved."""
+
+    FOLDER = RESEARCH / "pool/rp_trend_book_v1/runs/d8cba4eb"
+
+    def made(self) -> zh_front.Front:
+        got = zh_front.review_front(self.FOLDER, ROOT)
+        assert got is not None
+        return got
+
+    def test_it_opens_with_the_answer_and_never_says_that_the_review_passed(self):
+        text = self.made().text
+        first = next(x for x in text.splitlines() if x and not x.startswith("#"))
+        assert first.startswith("结论：") and "没过" in first and "不能上模拟盘" in first
+        assert first.count("。") <= 5
+        heads = re.findall(r"^## (.+)$", text, re.M)
+        assert heads == ["一路赚了多少", "每道门槛问什么", "换个条件还成不成立", "现在怎么定的"]
+
+    def test_every_gate_of_the_record_is_a_row_with_the_records_answer(self):
+        said = review_data.load(self.FOLDER)
+        rows, unknown, kills = zh_front.review_gates(said)
+        assert unknown == [] and kills == len(said["kills"])
+        assert len(rows) == len(said["gates"]) + kills
+        passed = [g["passed"] for g in said["gates"].values()]
+        passed += [not k["breached"] for k in said["kills"].values()]
+        assert [g.ok for g in rows] == passed
+        assert all(g.asks and g.needs and g.got for g in rows)
+
+    def test_a_gate_without_chinese_words_is_named(self):
+        said = json.loads(json.dumps(review_data.load(self.FOLDER)))
+        said["gates"]["brand_new"] = {"value": 1, "threshold": 2, "passed": False}
+        assert any("brand_new" in u for u in zh_front.review_gates(said)[1])
+
+    def test_no_word_is_missing_and_codes_stand_in_the_fold_only(self):
+        got = self.made()
+        assert got.unknown == () and not got.words_only
+        read = got.text.partition("<details><summary>出处")[0]
+        read = re.sub(r"<div class=\"chart\"[^>]*></div>", "", read)
+        for code in ("d8cba4eb", "FORCED", "KILL", "dsr", "rp_trend", "G287", "——"):
+            assert code not in read, code
+
+    def test_the_chart_is_the_cards_own(self):
+        """One Cover, one drawing function: the card's page and this page cannot differ."""
+        c = review_data.cover(self.FOLDER, ROOT)
+        assert c.run == "d8cba4eb" and c.model == "M-010" and c.bench_model == "M-001"
+        assert self.made().draw() == curves.chart(c)[0]
+        assert c.same_vol and c.daily.index[-1].date().isoformat() <= "2025-09-30"
+
+    def test_the_committed_page_is_up_to_date_and_keeps_the_original(self):
+        page_, md = next(self.FOLDER.glob("*_回测.html")), self.FOLDER / "report.md"
+        rel = md.relative_to(ROOT).as_posix()
+        got = page_.read_text(encoding="utf-8")
+        assert reports.NAME.match(page_.name) and "IDEA-037" in page_.name
+        assert mdhtml._stale_source(page_, ROOT) is None
+        assert mdhtml.target(rel, ROOT) == page_.relative_to(ROOT).as_posix()
+        assert mdhtml.lost_words(md.read_text(encoding="utf-8"), got) == {}
+
+    def test_every_review_with_saved_numbers_has_all_its_words(self):
+        for f in RESEARCH.glob(f"pool/*/runs/*/{review_data.NUMBERS}"):
+            got = zh_front.review_front(f.parent, ROOT)
+            assert got and got.unknown == (), f
+
+    def test_a_cleared_review_is_said_as_cleared(self):
+        said = json.loads(json.dumps(review_data.load(self.FOLDER)))
+        said.update(verdict="PASS", gate_verdict="PASS", forced_reasons=[])
+        said["failed_checks"] = []
+        for g in said["gates"].values():
+            g["passed"] = True
+        for k in said["kills"].values():
+            k["breached"] = False
+        gates_, _, _ = zh_front.review_gates(said)
+        text = zh_front._review_answer(
+            said, gates_, "一本账", ("2005-01-03", "2025-01-03")
+        )
+        assert text.startswith("结论：") and "结果过了" in text
+        assert "没过" not in text and "没达到" not in text
+
+    def test_a_review_on_exchange_data_gets_words_only(self, tmp_path):
+        folder = tmp_path / "alpha_research/research/pool/fut/runs/r1"
+        folder.mkdir(parents=True)
+        (folder / "manifest_snapshot.yaml").write_text(
+            "strategy_id: fut\nidea_ids: [IDEA-001]\n"
+            "data_requirements: [{dataset: x, source: databento}]\n",
+            encoding="utf-8",
+        )
+        assert review_data.reads_exchange_data(folder, tmp_path)
+        assert "exchange data" in review_data.collect(folder, tmp_path)
+        assert not list(folder.glob("review_page*"))
+        got = zh_front.review_front(folder, tmp_path)
+        assert got.words_only and got.draw is None and "| 门槛 |" not in got.text
+
+    def test_without_the_saved_run_the_files_in_the_repo_stand(self, tmp_path):
+        before = (self.FOLDER / review_data.NUMBERS).read_bytes()
+        assert "no saved run" in review_data.collect(self.FOLDER, ROOT, tmp_path)
+        assert (self.FOLDER / review_data.NUMBERS).read_bytes() == before

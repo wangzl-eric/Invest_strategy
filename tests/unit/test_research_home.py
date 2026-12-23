@@ -2570,8 +2570,8 @@ def test_a_forced_review_is_said_as_not_passed_yet(gallery_home):
     v = gallery_home.view(NOW)
     v.covers["IDEA-209"].verdict = "FORCED"
     got = tile(v, "209")
-    assert ">评审没做完</b>" in got and "强制" not in got
-    assert "评审还没做完" in topic_of(gallery_home, v, "209")
+    assert ">评审没过关</b>" in got and "强制" not in got
+    assert "正式评审还没过关" in topic_of(gallery_home, v, "209")
 
 
 def test_a_training_trial_is_not_called_no_backtest(home):
@@ -2728,7 +2728,7 @@ def test_a_run_that_cleared_on_a_card_that_did_not_pass_says_both(gallery_home):
     row.short = "附加条件没过"
     assert page._result(row, c)[1] == "附加条件没过"
     row.stage, c.verdict = "pool", "FORCED"
-    assert page._result(row, c)[0] == "评审没做完"
+    assert page._result(row, c)[0] == "评审没过关"
 
 
 def test_a_table_of_sentences_can_stack_on_a_phone():
@@ -2766,3 +2766,106 @@ def test_a_lead_question_can_have_a_title(home):
     )
     text = page.fragment(home.view(NOW), page.Links())
     assert "买数据" in text and ">Q1<" not in text
+
+
+# ---- G287: a cover and its button are one run, and what 通过 does not say ---------------------------------------------
+@pytest.mark.parametrize("verdict", ["", *pipeline.NOT_CLEARED, "SOMETHING_NEW"])
+def test_a_candidate_whose_review_is_not_cleared_says_what_passed_means(verdict):
+    said = pipeline.pass_note([{"state": "candidate", "verdict": verdict}])
+    assert said.startswith("“通过”只表示能进策略池；") and "正式评审还没过关：" in said
+    assert said.count("。") == 1 and "SOMETHING_NEW" not in said
+
+
+@pytest.mark.parametrize(
+    "live",
+    [
+        [{"state": "candidate", "verdict": "PASS"}],
+        [{"state": "paper", "verdict": "FORCED"}],
+        [{"state": "live", "verdict": ""}],
+        [],
+    ],
+)
+def test_a_cleared_or_later_or_untested_card_gets_no_such_sentence(live):
+    assert pipeline.pass_note(live) == ""
+
+
+def _pooled(home, verdict, state_="candidate"):
+    """IDEA-209 in the pool with this verdict; run ``r`` of strategy ``s``."""
+    con = sqlite3.connect(home.db)
+    con.execute("DELETE FROM strategy_pool")
+    con.execute(
+        "INSERT INTO strategy_pool VALUES (1,'s',?,'r',?,'[]','2026-12-17','2026-12-17')",
+        (state_, verdict),
+    )
+    con.commit()
+    con.close()
+    where = "alpha_research/research/pool/s/manifest.yaml"
+    if not (home.src.repo / where).exists():
+        commit(
+            home.src.repo,
+            {where: "strategy_id: s\nidea_ids: [IDEA-209]\n"},
+            "a pool entry (#14)",
+        )
+    return home.view(NOW)
+
+
+def test_the_tile_and_the_card_page_say_it_beside_the_label(home):
+    v = _pooled(home, "FORCED")
+    note = by_id(v)["209"].pass_zh
+    assert "跳过了没过的前置检查" in note
+    for text in (tile(v, "209"), topic_of(home, v, "209")):
+        assert text.count(note) == 1 and "通过" in text
+        # right after the label, before anything else is read
+        assert text.index("通过") < text.index(note)
+    assert "在池里，评审没过关" in page.fragment(v, page.Links())
+    assert not any(r.pass_zh for r in v.rows if r.id != "IDEA-209")
+
+
+def test_a_cleared_review_takes_the_sentence_away(home):
+    v = _pooled(home, "PASS")
+    assert by_id(v)["209"].outcome == "pass" and by_id(v)["209"].pass_zh == ""
+    for text in (tile(v, "209"), topic_of(home, v, "209")):
+        assert "只表示能进策略池" not in text and 'class="passn"' not in text
+
+
+def test_a_card_picked_for_the_pool_has_its_own_sentence():
+    said = pipeline.pass_note([], True)
+    assert "还没进池" in said and "正式评审也还没做" in said and "没过关" not in said
+
+
+def test_the_button_opens_the_page_of_the_run_on_the_cover(gallery_home):
+    """IDEA-037: the cover drew one run of the card, the button opened the page of another that had failed."""
+    v = gallery_home.view(NOW)
+    assert v.covers["IDEA-209"].run == "sig_209@h3"
+    own = f"{SIG}/sig_209/2026-12-17_IDEA-209_自己的_筛选.html"
+    other = f"{SIG}/other/2026-12-20_IDEA-209_别的_筛选.html"
+    commit(
+        gallery_home.src.repo,
+        {
+            own: "<p>own</p>",
+            other: "<p>other</p>",
+            f"{SIG}/other/signal.yaml": "signal_id: other\nidea_ids: [IDEA-209]\n",
+        },
+        "two pages (#15)",
+    )
+    v = gallery_home.view(NOW)
+    got = v.picks["IDEA-209"]
+    assert got.backtest.page.path == own
+    assert [p.path for p in got.related] == [other]
+    # the band of a served page and the card use the same rule
+    served = gallery_home.card_pages("IDEA-209", gallery_home.src.sha())
+    assert served.backtest.page.path == own
+
+
+def test_a_failed_screen_stays_in_the_related_pages_with_its_day_and_result(home):
+    row = by_id(home.view(NOW))["208"]
+    old = f"{SIG}/sig_208/2026-12-16_IDEA-208_旧_筛选.html"
+    noise = [
+        reports.Page(f"knowledge/studies/x/n{i}.html", "repo", 1, "", "")
+        for i in range(12)
+    ]
+    failed = reports.Page(old, "repo", 0, f"{SIG}/sig_208", "2026-12-18")
+    links = page.Links(picks={"IDEA-208": reports.Reports(related=[*noise, failed])})
+    block = page._report_block(row, links)
+    assert "旧" in block and "（2026-12-16 检验，没过线）" in block
+    assert "还有 4 页" in block  # the limit cuts the others, never a recorded run

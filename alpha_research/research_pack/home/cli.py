@@ -155,9 +155,34 @@ def _report_problems(root: Path) -> list:
     from knowledge.shared.eda import notebook
 
     bad += _reason_problems(root, files)
+    bad += _cover_problems(paths, files)
     return bad + notebook.problems(
         root
     )  # a concluded EDA has its walkthrough notebook (G232)
+
+
+def _cover_problems(paths: list, files: dict) -> list:
+    """A card whose cover draws one run while its button opens the page of another (G287). Needs the shared ledger, which
+    names the runs; without it the check is skipped with a note."""
+    from alpha_research.research_pack.home import curves, pipeline, records, reports
+    from core.paths import shared_path
+
+    db = shared_path("ibkr_analytics.db")
+    if not db.exists():
+        print("not compared: each card's cover with its report button (no ledger here)")
+        return []
+    try:
+        runs, (_, pool) = records.runs(db), records.read(db)
+    except records.sqlite3.Error as err:
+        print(f"not compared: each card's cover with its report button (ledger: {err})")
+        return []
+    cards = sorted(pipeline.cards(files.get(pipeline.IDEAS, "")))
+    picked = reports.picks(paths, files, cards)
+    own = reports.spec_folders(picked)
+    drawn = {c: curves.choose(runs, pool, c, own.get(c, "")) for c in cards}
+    return reports.mismatched(
+        picked, {c: r["run"] for c, r in drawn.items() if r}, paths
+    )
 
 
 def _reason_problems(root: Path, files: dict) -> list:

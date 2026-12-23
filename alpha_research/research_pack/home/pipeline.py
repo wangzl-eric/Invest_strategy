@@ -53,7 +53,7 @@ POOL_ZH = {
     "retired": "已退役",
 }
 REVIEW_ZH = {
-    "FORCED": "评审没做完，要补一次",  # it was run past its checks (--force)
+    "FORCED": "正式评审没过关，要补一次",  # it was run past its checks (--force)
     "PROVISIONAL": "评审只有暂定的结论，还没过",
     "REVISE": "评审要求修改",
     "KILL": "评审结论是放弃",
@@ -63,10 +63,18 @@ REVIEW_ZH = {
 # it. What one recorded run's own test said is worded 过线 or 没过线 and never 通过: a condition written before the run, a
 # review or a close can still stop a card whose test cleared its gates.
 OUTCOME_ZH = {"pass": "通过", "fail": "没通过"}
+#: why the formal review of a pool candidate has not been cleared, by its recorded verdict (G287)
+NOT_CLEARED = {
+    "": "还没有评审过",
+    "FORCED": "上次评审跳过了没过的前置检查，按规矩要补一次",
+    "PROVISIONAL": "上次评审只有暂定的结论",
+    "REVISE": "上次评审要求先修改",
+    "KILL": "上次评审的结论是放弃",
+}
 RUN_ZH = {
     "PASS": "过线",
     "FAIL": "没过线",
-    "FORCED": "评审没做完",
+    "FORCED": "评审没过关",
     "PROVISIONAL": "暂定",
     "REVISE": "要修改",
     "KILL": "放弃",
@@ -197,6 +205,7 @@ class Row:
     trials: List[Trial] = field(default_factory=list)
     goals: List[str] = field(default_factory=list)  # running goals that name it
     outcome: str = ""  # OUTCOME_ZH's key; '' = never tested, or tested and still open
+    pass_zh: str = ""  # beside 通过 while the formal review is not cleared: what 通过 means and what is missing
     steps: List[str] = field(default_factory=list)  # the stages a record exists for
     owner_waits: bool = False  # its record says the next word is the owner's
     unread: List[str] = field(
@@ -624,7 +633,7 @@ def build(
         except Exception as exc:  # one card's record never takes the other cards down
             LOG.exception("%s could not be placed", cid)
             _set(row, "held", UNREAD, "", "")
-            row.outcome, row.reason_zh, row.zh_gap = "", "", ""
+            row.outcome, row.reason_zh, row.zh_gap, row.pass_zh = "", "", "", ""
             row.unread.append(f"这张卡的记录读不出来（{type(exc).__name__}），状态不可信")
         row.goals = running.get(cid, [])
         if row.goals and row.bucket != "active":
@@ -927,9 +936,28 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
         if row.trials and row.bucket == "done"
         else ""
     )
+    row.pass_zh = pass_note(live, bool(pick))
     if off:
         said = "、".join(f"{t.date} {RUN_ZH.get(t.verdict, t.verdict)}" for t in off)
         row.verdict += f"；另有 {len(off)} 次试验只记在卡片上，不在账本里（{said}）"
+
+
+def pass_note(live: Sequence[Dict], picked: bool = False) -> str:
+    """One sentence for the reader of 通过 (G287): it only says that the card may go into the strategy pool. The formal
+    review before paper trading is another step, so a card can have 通过 and an uncleared review at once. '' for a card
+    without 通过, for one whose review is cleared, and for one that is past the review (paper or live).
+
+    ``live``: the card's pool entries that are not retired; ``picked``: chosen for the pool and not in it yet.
+    """
+    if live:
+        entry = live[0]
+        if entry["state"] != "candidate" or entry["verdict"] == "PASS":
+            return ""
+        why = NOT_CLEARED.get(entry["verdict"] or "", "上次评审没有写下过关的结论")
+        return f"“通过”只表示能进策略池；上模拟盘之前的正式评审还没过关：{why}。"
+    if picked:
+        return "“通过”只表示能进策略池；现在还没进池，上模拟盘之前的正式评审也还没做。"
+    return ""
 
 
 def _eda_open(row: Row, eda: Eda, unrun: List[Spec], active: bool) -> None:

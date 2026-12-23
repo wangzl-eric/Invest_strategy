@@ -1,0 +1,309 @@
+{
+ "run": "d8cba4eb",
+ "strategy": "rp_trend_book_v1",
+ "cards": [
+  "IDEA-037"
+ ],
+ "reviewed": "2026-11-04",
+ "verdict": "FORCED",
+ "gate_verdict": "KILL",
+ "forced_reasons": [
+  "data QC FAIL overridden: CPER:extreme_returns"
+ ],
+ "failed_checks": [
+  {
+   "ticker": "CPER",
+   "check": "extreme_returns",
+   "severity": "fail",
+   "message": "4 daily returns beyond ±25% (possible bad split/dividend adjustment)",
+   "value": 4.0
+  }
+ ],
+ "gates": {
+  "psr": {
+   "value": 0.9885110263664822,
+   "threshold": 0.9,
+   "passed": true
+  },
+  "dsr": {
+   "value": 0.70729196769389,
+   "threshold": 0.95,
+   "evidence_tier": "novel",
+   "passed": false
+  },
+  "minbtl": {
+   "value": 4921,
+   "threshold": 10732,
+   "passed": false
+  },
+  "cost_survival": {
+   "value": 0.3783268286845747,
+   "at_multiplier": 2.0,
+   "threshold": 0.0,
+   "passed": true
+  },
+  "correlation": {
+   "value": null,
+   "threshold": 0.4,
+   "passed": true,
+   "note": "no active pool strategies to compare"
+  },
+  "spanning_alpha": {
+   "value": 2.6555480244818037,
+   "threshold": 1.96,
+   "alpha_annual": 0.012491906050003559,
+   "regressors": [
+    "ew_baseline",
+    "benchmark"
+   ],
+   "passed": true,
+   "note": ""
+  }
+ },
+ "kills": {
+  "standalone_sharpe": {
+   "value": 0.5194985591390312,
+   "threshold": 0.3,
+   "breached": false
+  },
+  "max_drawdown": {
+   "value": -0.07027789829868182,
+   "threshold": -0.3,
+   "breached": false
+  },
+  "cost_3x_sharpe": {
+   "value": 0.26203237678187713,
+   "threshold": 0.0,
+   "breached": false
+  },
+  "is_oos_ratio": {
+   "value": 0.4798034448842257,
+   "threshold": 0.5,
+   "breached": true
+  }
+ },
+ "metrics": {
+  "sharpe_ratio": 0.5194985591390312,
+  "annualized_return": 0.02877534190320752,
+  "volatility": 0.024848829119499757,
+  "max_drawdown": -0.07027789829868182,
+  "annual_turnover": 4.083268660182808,
+  "cost_bps": 5.0,
+  "vectorized_sharpe_ratio": 0.4943674292641096
+ },
+ "cost": [
+  {
+   "cost_multiplier": 1.0,
+   "cost_bps": 5.0,
+   "sharpe_ratio": 0.4943674292641096,
+   "annualized_return": 0.028547884668867596
+  },
+  {
+   "cost_multiplier": 2.0,
+   "cost_bps": 10.0,
+   "sharpe_ratio": 0.3783268286845747,
+   "annualized_return": 0.025492604274532482
+  },
+  {
+   "cost_multiplier": 3.0,
+   "cost_bps": 15.0,
+   "sharpe_ratio": 0.26203237678187713,
+   "annualized_return": 0.022445376731691002
+  }
+ ],
+ "params": [
+  {
+   "param": "vol_target",
+   "scale": 0.6,
+   "value": 0.06,
+   "sharpe_ratio": 0.4727364725231945
+  },
+  {
+   "param": "vol_target",
+   "scale": 0.8,
+   "value": 0.08000000000000002,
+   "sharpe_ratio": 0.48340309974783735
+  },
+  {
+   "param": "vol_target",
+   "scale": 1.2,
+   "value": 0.12,
+   "sharpe_ratio": 0.4943674292641096
+  },
+  {
+   "param": "vol_target",
+   "scale": 1.4,
+   "value": 0.13999999999999999,
+   "sharpe_ratio": 0.4943674292641096
+  },
+  {
+   "param": "gross_max",
+   "scale": 0.6,
+   "value": 0.8999999999999999,
+   "sharpe_ratio": 0.4520073463693274
+  },
+  {
+   "param": "gross_max",
+   "scale": 0.8,
+   "value": 1.2000000000000002,
+   "sharpe_ratio": 0.4768923893495547
+  },
+  {
+   "param": "gross_max",
+   "scale": 1.2,
+   "value": 1.7999999999999998,
+   "sharpe_ratio": 0.4943674292641096
+  },
+  {
+   "param": "gross_max",
+   "scale": 1.4,
+   "value": 2.0999999999999996,
+   "sharpe_ratio": 0.4943674292641096
+  },
+  {
+   "param": "vol_window",
+   "scale": 0.6,
+   "value": 37,
+   "sharpe_ratio": 0.4769323399062198
+  },
+  {
+   "param": "vol_window",
+   "scale": 0.8,
+   "value": 50,
+   "sharpe_ratio": 0.5000513372168346
+  },
+  {
+   "param": "vol_window",
+   "scale": 1.2,
+   "value": 75,
+   "sharpe_ratio": 0.4631681902624378
+  },
+  {
+   "param": "vol_window",
+   "scale": 1.4,
+   "value": 88,
+   "sharpe_ratio": 0.4611408304485535
+  },
+  {
+   "param": "cov_window",
+   "scale": 0.6,
+   "value": 151,
+   "sharpe_ratio": 0.49050686572938
+  },
+  {
+   "param": "cov_window",
+   "scale": 0.8,
+   "value": 201,
+   "sharpe_ratio": 0.491722843528558
+  },
+  {
+   "param": "cov_window",
+   "scale": 1.2,
+   "value": 302,
+   "sharpe_ratio": 0.5054434214064155
+  },
+  {
+   "param": "cov_window",
+   "scale": 1.4,
+   "value": 352,
+   "sharpe_ratio": 0.5136365366958516
+  },
+  {
+   "param": "max_weight",
+   "scale": 0.6,
+   "value": 0.15,
+   "sharpe_ratio": 0.49859005686288455
+  },
+  {
+   "param": "max_weight",
+   "scale": 0.8,
+   "value": 0.2,
+   "sharpe_ratio": 0.4981868063051298
+  },
+  {
+   "param": "max_weight",
+   "scale": 1.2,
+   "value": 0.3,
+   "sharpe_ratio": 0.4904223662004806
+  },
+  {
+   "param": "max_weight",
+   "scale": 1.4,
+   "value": 0.35,
+   "sharpe_ratio": 0.48911464247202746
+  }
+ ],
+ "battery": {
+  "n_trials_declared": 10,
+  "n_days": 4921,
+  "sharpe_ci_95": [
+   0.11149388685334259,
+   0.9395792953317738
+  ],
+  "walkforward_segments": [
+   {
+    "segment": 1,
+    "start": "2013-06-28",
+    "end": "2015-06-11",
+    "sharpe": 0.02328976498801289,
+    "n_days": 492,
+    "train_days": 1968
+   },
+   {
+    "segment": 2,
+    "start": "2015-06-12",
+    "end": "2017-05-24",
+    "sharpe": 0.3204405612189821,
+    "n_days": 492,
+    "train_days": 2460
+   },
+   {
+    "segment": 3,
+    "start": "2017-05-25",
+    "end": "2019-05-09",
+    "sharpe": 0.2195746416652288,
+    "n_days": 492,
+    "train_days": 2952
+   },
+   {
+    "segment": 4,
+    "start": "2019-05-10",
+    "end": "2021-04-22",
+    "sharpe": 0.952585013702525,
+    "n_days": 492,
+    "train_days": 3444
+   },
+   {
+    "segment": 5,
+    "start": "2021-04-23",
+    "end": "2023-04-05",
+    "sharpe": -0.1374822755121669,
+    "n_days": 492,
+    "train_days": 3936
+   },
+   {
+    "segment": 6,
+    "start": "2023-04-06",
+    "end": "2025-03-24",
+    "sharpe": 0.11713548366121114,
+    "n_days": 492,
+    "train_days": 4428
+   }
+  ],
+  "walkforward_positive_segments": 5,
+  "walkforward_oos_sharpe_mean": 0.24925719828729884
+ },
+ "worst_months": {
+  "n": 24,
+  "book": -0.002154120034222639,
+  "mix": -0.009291162269363357
+ },
+ "cover": {
+  "problem": "",
+  "note": "灰线：60/40（SPY 60%、IEF 40%），按这次运行自己存的收盘价每天配平；评审只存了它的汇总数，记录的夏普 0.61，这条线也是 0.61",
+  "told": "",
+  "traded_from": "",
+  "bench_zh": "对照：60/40",
+  "bench_model": "M-001"
+ }
+}
