@@ -313,3 +313,25 @@ def test_lying_bars_keep_their_names_and_their_reference_line_when_small():
     assert small.count('class="fref"') == 1  # the zero line is not a reference
     assert figures.short(f) == "预测力；虚线：12-1 动量 0.024"
     assert small.count('"fb f0"') == 1 and small.count('"fb f1"') == 1
+
+
+def test_a_cover_shows_the_lines_the_page_opens_with():
+    """A chart that opens at the same 10% volatility gives the cover those lines, not the saved ones (G276)."""
+    days = [f"2010-01-{n:02d}" for n in range(1, 31)]
+    y = [1.0, 1.02] * 15
+    d = {
+        "dates": days,
+        "books": [{"name": "M-001 甲", "y": y, "sharpe": "excess"}],
+        "same_vol": {"target": 0.10, "open": True},
+    }
+
+    def cover():
+        script = f'<script>var D={json.dumps(d)},ID="c1"</script>'
+        return figures.read(
+            f'<div id="c1" class="book-chart"><p class="bc-cap">图 1</p>{script}</div>',
+            "p.html",
+        )
+
+    assert max(cover().series[0].y) < 1.01  # 2% a day is about 32% a year
+    d["same_vol"]["open"] = False  # a page may still open as run: its cover does not
+    assert max(cover().series[0].y) < 1.01

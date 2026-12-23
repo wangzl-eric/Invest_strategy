@@ -255,8 +255,16 @@ def screen_report(
         *_book_rows(battery["portfolios"]),
         "",
         *rule_set_3_cost_lines(battery),
-        "![cumulative](report_assets/cumulative.png)",
-        "",
+        *plots.same_volatility_block(
+            {"cumulative": "cumulative"},
+            plots.multiples(
+                {
+                    n.replace("portfolio_", ""): f
+                    for n, f in eval_frames.items()
+                    if n.startswith("portfolio_")
+                }
+            ),
+        ),
         *native_section(store, assets),
         "## Signal construction",
         "",

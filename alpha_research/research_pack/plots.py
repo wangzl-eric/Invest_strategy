@@ -146,6 +146,51 @@ def fig_cumulative(portfolios: Mapping[str, pd.DataFrame], column: str = "net"):
     return fig
 
 
+def fig_cumulative_raw(portfolios: Mapping[str, pd.DataFrame], column: str = "net"):
+    """The same books as they were run, each at its own volatility: behind the report's 原样 fold."""
+    from alpha_research.research_pack.iplots import RAW_TITLE
+
+    fig, ax = _fig()
+    for i, (name, pf) in enumerate(portfolios.items()):
+        if column in pf:
+            r = pf[column].dropna()
+            ax.plot(
+                r.index, r.cumsum(), lw=1.1, color=COLORS[i % len(COLORS)], label=name
+            )
+    ax.axhline(0, color="black", lw=0.8)
+    ax.set_title(RAW_TITLE.format(column=column))
+    ax.legend(fontsize=8, frameon=False)
+    fig.tight_layout()
+    return fig
+
+
+def multiples(portfolios: Mapping[str, pd.DataFrame], column: str = "net"):
+    """The number each book's returns are multiplied by to reach 10% volatility a year."""
+    from knowledge.shared.book_chart import to_volatility
+
+    _, k = to_volatility(
+        pd.DataFrame({n: pf[column] for n, pf in portfolios.items() if column in pf})
+    )
+    return {n: float(v) for n, v in k.items()}
+
+
+def same_volatility_block(charts: Mapping[str, str], k: Mapping[str, float]):
+    """Report lines (G276): the charts at the same volatility, what each line was multiplied by, and the originals folded.
+
+    ``charts``: file stem -> alt text; the original of ``<stem>.png`` is ``<stem>_raw.png``.
+    """
+    from knowledge.shared.book_chart import multiples_line
+
+    out = []
+    for stem, alt in charts.items():
+        out += [f"![{alt}](report_assets/{stem}.png)", ""]
+    out += [multiples_line(k), ""]
+    out += ["<details><summary>原样：每条线冒的险不一样大，线高不等于更好</summary>", ""]
+    for stem, alt in charts.items():
+        out += [f"![{alt}, as run](report_assets/{stem}_raw.png)", ""]
+    return out + ["</details>", ""]
+
+
 def fig_books(returns: Mapping[str, pd.Series], title: str = "Growth of $1"):
     """Compounded growth of each book's daily returns (log scale)."""
     fig, ax = _fig()
@@ -171,7 +216,7 @@ def fig_books(returns: Mapping[str, pd.Series], title: str = "Growth of $1"):
     return fig
 
 
-def fig_drawdowns(returns: Mapping[str, pd.Series]):
+def fig_drawdowns(returns: Mapping[str, pd.Series], title: str = "Drawdown"):
     """Drawdown from the running peak of each book."""
     fig, ax = _fig(2.8)
     for i, (name, r) in enumerate(returns.items()):
@@ -184,7 +229,7 @@ def fig_drawdowns(returns: Mapping[str, pd.Series]):
             label=name,
         )
     ax.axhline(0, color="black", lw=0.8)
-    ax.set_title("Drawdown")
+    ax.set_title(title)
     ax.legend(fontsize=8, frameon=False)
     fig.tight_layout()
     return fig
@@ -247,6 +292,7 @@ def screen_figures(
         if name.startswith("portfolio_")
     }
     figs["cumulative"] = fig_cumulative(books)
+    figs["cumulative_raw"] = fig_cumulative_raw(books)
     return figs
 
 
@@ -256,6 +302,9 @@ __all__ = [
     "fig_drawdowns",
     "fig_baselines",
     "fig_cumulative",
+    "fig_cumulative_raw",
+    "multiples",
+    "same_volatility_block",
     "fig_decay",
     "fig_folds",
     "fig_ic",

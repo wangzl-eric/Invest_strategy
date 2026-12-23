@@ -98,6 +98,16 @@ Annual turnover: ungated 0.00, gated 2.93.
 
 ![drawdown](report_assets/drawdown.png)
 
+每条线都调到一年 10% 波动，好坏才比得了。倍数：ungated ×0.93；gated ×2.04。
+
+<details><summary>原样：每条线冒的险不一样大，线高不等于更好</summary>
+
+![books, as run](report_assets/books_raw.png)
+
+![drawdown, as run](report_assets/drawdown_raw.png)
+
+</details>
+
 ## Crisis months
 
 27 months in 19 episodes. Mean return in them: ungated -4.46% vs gated -1.45% raw; -1.95% vs -1.45% at matched vol (paired t 1.47).

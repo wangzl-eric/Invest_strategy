@@ -96,6 +96,8 @@ def main() -> None:
             "M-102 保险 B：趋势向下就做空", "趋势分 −1 做空（年费 0.50%），0 空仓，+1 做多", "#d62728", main=True
         ),
     }
+    for s in s_specs.values():
+        s.excess = True  # returns above cash already
     c1 = book_chart(
         sd[["L", "A", "B"]],
         s_specs,
@@ -121,6 +123,8 @@ def main() -> None:
             "M-105 60/40 + 债券一侧保险 B", "40% 债券乘以 B 的仓位（−1、0 或 1）", "#d62728", main=True
         ),
     }
+    for s in p_specs.values():
+        s.excess = True
     c2 = book_chart(
         px[["plain", "A", "B"]],
         p_specs,
