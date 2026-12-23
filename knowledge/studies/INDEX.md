@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: profitable companies instead of the whole market](2026-12-24_eda_profitable-companies/) | 2026-12-24 | active | 2025-09-30 | [eda_plan.md](2026-12-24_eda_profitable-companies/eda_plan.md) | [IDEA-115](../reports/IDEAS.md#idea-115) |
+| [EDA: profitable companies instead of the whole market](2026-12-24_eda_profitable-companies/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-115_高盈利公司_数据探索.html](2026-12-24_eda_profitable-companies/2026-12-24_IDEA-115_高盈利公司_数据探索.html) | [IDEA-115](../reports/IDEAS.md#idea-115) |
 | [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
 | [G281: does a second strategy help the base book, and does an optimizer beat equal volatility?](2026-12-23_combination_and_optimizers/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_组合和优化器_参考资料.html](2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html) | — |
 | [EDA: IDEA-009, does a hedge pay better the longer the crash lasts](2026-12-23_eda_crash-length/) | 2026-12-23 | complete | 2025-09-30 | [eda.md](2026-12-23_eda_crash-length/eda.md) | [IDEA-009](../reports/IDEAS.md#idea-009) |
@@ -110,17 +110,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: profitable companies instead of the whole market
 
-`2026-12-24_eda_profitable-companies` · active · data to 2025-09-30
+`2026-12-24_eda_profitable-companies` · complete · data to 2025-09-30
 
 - **Question**: Do profitable companies earn more than the market for the same stock-market risk, and does a fund that can only buy them hold that gain?
-- **Verdict**: —
-- **Next step**: fill eda_plan.md and commit it before any data run
+- **Verdict**: Recommend close (agent, 2026-12-24; the lead decides): the profitability factor pays after the market is taken out (5.8% a year 1993-2025, 3.6% without 2000-2002, before costs), but the long-only fund QUAL is 97% market and holds 0.125 of it, worth about 0.5 points a year on the stock money and about 0.01 in the base book; in the book's 14 worst months since 2014 it did better in 7. The one declared look was not run.
+- **Next step**: lead: decide the close and whether the declared look (run_looks.py, not run) is still wanted; two ideas in eda.md section 9
 
 | Input | From | Check |
 |---|---|---|
 | US factors of the Ken French library (market, cash, size, value, profitability, investment, momentum) | lake `ken_french/factors/us/native` | signed-off — read from 1993-01 only (RES-001 holds the US stock return before 1993) |
 | US stock ETFs and IEF, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
 | Inflation, federal funds, bill rate, real and nominal yields, corporate spread, dollar | lake `fred/macro/global/native` | signed-off |
+| NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
+| Weights and daily value of the recorded base book M-010 (read from its saved files, not run again) | saved run of the base book | spot-checked |
 
 ## G280: every experiment checked again, the mistakes made and what was learned
 

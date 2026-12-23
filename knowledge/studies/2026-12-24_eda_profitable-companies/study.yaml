@@ -2,7 +2,7 @@ id: 2026-12-24_eda_profitable-companies
 date: 2026-12-24
 title: "EDA: profitable companies instead of the whole market"
 question: "Do profitable companies earn more than the market for the same stock-market risk, and does a fund that can only buy them hold that gain?"
-status: active
+status: complete
 kind: eda
 card: IDEA-115
 data_cutoff: 2025-09-30
@@ -27,7 +27,17 @@ inputs:
     read_from: 1993-01-01
     frequency: [daily, monthly]
     check: signed-off
-report: eda_plan.md
+  - name: "NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml)"
+    source: NBER Business Cycle Dating Committee
+    series: [NBER]
+    read_from: 1993-01-01
+    check: spot-checked
+  - name: "Weights and daily value of the recorded base book M-010 (read from its saved files, not run again)"
+    source: saved run of the base book
+    series: [M-010]
+    read_from: 2005-09-01
+    check: spot-checked
+report: 2026-12-24_IDEA-115_高盈利公司_数据探索.html
 ideas: [IDEA-115]
-verdict: ""
-next_step: "fill eda_plan.md and commit it before any data run"
+verdict: "Recommend close (agent, 2026-12-24; the lead decides): the profitability factor pays after the market is taken out (5.8% a year 1993-2025, 3.6% without 2000-2002, before costs), but the long-only fund QUAL is 97% market and holds 0.125 of it, worth about 0.5 points a year on the stock money and about 0.01 in the base book; in the book's 14 worst months since 2014 it did better in 7. The one declared look was not run."
+next_step: "lead: decide the close and whether the declared look (run_looks.py, not run) is still wanted; two ideas in eda.md section 9"

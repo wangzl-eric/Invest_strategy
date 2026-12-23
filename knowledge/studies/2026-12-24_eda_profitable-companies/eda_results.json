@@ -1,0 +1,231 @@
+[
+  {
+    "check": "short_side_is_story",
+    "link": "who",
+    "implication": "The unprofitable side behaves like lottery stocks: it swings more than the market and moves with small growth firms",
+    "refuted_if": "factor's market beta zero or above, or correlation with small growth minus small value zero or above",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "beta": -0.2104,
+      "corr_story": -0.5561,
+      "months": 300,
+      "corr_story_from_2003": -0.3025
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "gains_in_a_panic",
+    "link": "pressure",
+    "implication": "Money goes to earning firms when the market falls",
+    "refuted_if": "mean or median of the factor after its beta at or below zero in the market's worst tenth of months",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "months": 39,
+      "raw_mean": 2.6954,
+      "raw_median": 2.23,
+      "raw_above": 0.8462,
+      "after_beta_mean": 0.9795,
+      "after_beta_median": 0.7684,
+      "after_beta_above": 0.6154
+    },
+    "note": "percent a month",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fund_holds_the_factor",
+    "link": "trace",
+    "implication": "QUAL is on the other side of the overpriced firms: its return over the market moves with the factor",
+    "refuted_if": "loading below 0.15, or the factor adds less than 5 points to the R2 of the active return",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "months": 144,
+      "loading": 0.1251,
+      "t": 3.493,
+      "factor_adds_r2": 0.0847,
+      "factor_alone_r2": 0.0736,
+      "market_r2": 0.9689,
+      "beta": 1.0061
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "not_just_technology",
+    "link": "trace",
+    "implication": "What moves QUAL against the market is profitability, not large technology firms",
+    "refuted_if": "technology explains more of the active return than the factor and the factor adds less than 5 points to it",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "tech_alone_r2": 0.01,
+      "factor_alone_r2": 0.0736,
+      "both_r2": 0.0829,
+      "factor_adds": 0.0729,
+      "tech_loading_before_2015_09": 0.0319,
+      "tech_loading_after": 0.0333
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "pays_beyond_2000_02",
+    "link": "returns",
+    "implication": "The factor pays after the market is taken out, across decades",
+    "refuted_if": "without 2000-01 to 2002-12 the mean is at or below 1% a year",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "whole": 5.7579,
+      "whole_t": 3.7785,
+      "without_2000_02": 3.5988,
+      "without_t": 3.0687,
+      "mean_1993-99": 2.2855,
+      "mean_2000-09": 7.5821,
+      "mean_2010-19": 2.9866,
+      "mean_2020-25": 5.2711
+    },
+    "note": "percent a year",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "softens_the_base_book",
+    "link": "returns",
+    "implication": "It changes what the base book fears: QUAL loses less than SPY of the same beta in the book's worst months",
+    "refuted_if": "QUAL loses as much or more in at least half of them",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "worst_months": 14,
+      "share_QUAL_better": 0.5,
+      "QUAL": -2.9977,
+      "SPY_same_beta": -3.1131,
+      "both_fell_months": 25,
+      "both_fell_share_QUAL_better": 0.36,
+      "both_fell_QUAL": -4.3304,
+      "both_fell_SPY": -4.0227
+    },
+    "note": "percent a month",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "qual_against_same_beta",
+    "link": "returns",
+    "implication": "QUAL earns more than SPY of the same beta (P7-1)",
+    "refuted_if": "mean at or below zero",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "the declared look was not run (run_looks.py waits)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "junk_rally",
+    "link": "failure:bear_rebound",
+    "implication": "After a deep fall the weakest firms jump most, so the factor loses in a junk rally",
+    "refuted_if": "mean of the factor in junk-rally months zero or above",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "months": 16,
+      "mean": -1.6462,
+      "median": -2.035,
+      "after_beta_mean": 0.1034,
+      "spring_2009_sum": -2.19,
+      "proxy_months": 16,
+      "proxy_mean": -1.6206
+    },
+    "note": "percent a month; months: 1998-09, 2001-04, 2001-11, 2002-10, 2002-11, 2003-04, 2009-03, 2009-04, 2009-05, 2009-07, 2011-10, 2019-01, 2020-04, 2022-07, 2022-10, 2023-01",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "mania",
+    "link": "failure:mania (not measurable)",
+    "implication": "Firms without profits lead for a year or more",
+    "refuted_if": "factor above zero over both fixed stretches",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "1998-10..2000-02": -40.7083,
+      "2020-04..2021-01": -1.8322
+    },
+    "note": "cumulated percent",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "dear_quality",
+    "link": "failure:dear quality (not measurable)",
+    "implication": "The holder pays for quality in advance",
+    "refuted_if": "nothing refutes it here: no valuation in the lake",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "QUAL_value_loading": -0.0636,
+      "t": -3.8209
+    },
+    "note": "no valuation of the fund or of the factor's two sides in the lake",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "rates_up",
+    "link": "failure:rates_rising",
+    "implication": "Dear, large, profitable firms are marked down when long rates jump",
+    "refuted_if": "QUAL above SPY of its beta in the same months",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "months": 18,
+      "QUAL_less_SPY": -0.0096,
+      "median": -0.1689,
+      "factor_months": 51,
+      "factor": 0.5918
+    },
+    "note": "percent a month",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "after_publication",
+    "link": "failure:post_2021",
+    "implication": "Known and bought, the gap closes: the factor pays less after 2013",
+    "refuted_if": "larger after 2013-07 than before",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "before": 6.3594,
+      "before_t": 3.1863,
+      "after": 3.5009,
+      "after_t": 1.7104,
+      "from_2021": 7.5073,
+      "from_2021_t": 1.7291
+    },
+    "note": "percent a year",
+    "error": null,
+    "seconds": 0.0
+  }
+]
