@@ -2263,7 +2263,7 @@
   change: 研究主页「策略篮子」里当时勾选的几条，用跑完时存下来的每日收益，按选的方法分配；内容随勾选变，样本内，不是固定的模型
   card: null
   studies: []
-  prs: []
+  prs: [464]
   status: tested
   first_seen: 2026-12-23
 
@@ -2274,6 +2274,6 @@
   change: 策略池里还没退役的策略（候选也算），和篮子用同一种分配方法放在一起；策略篮子的比较对象，内容随策略池变
   card: null
   studies: []
-  prs: []
+  prs: [464]
   status: benchmark
   first_seen: 2026-12-23
