@@ -586,6 +586,8 @@ def _report_block(
         where = reports_mod.TIER_ZH.get(9 if pk.declared else pk.page.tier, "")
         if pk.page.card and pk.page.card != row.id:
             where = f"与 {pk.page.card} 共用"
+        elif pk.declared and not pk.page.card:
+            where = reports_mod.SHARED_ZH
         day = f"，{pk.page.day}" if pk.page.day else ""
         if page.where == "reports":
             day += f"，{KEPT_HERE}"
@@ -2007,14 +2009,14 @@ def _figure_block(f: figures.Figure, card: str) -> str:
         (tone, sign, s.name)
         for (tone, sign, _), s in zip(figures.keys(f), [q for q in f.series if q.name])
     ]
-    other = figures.lender(f, card)
+    shared = figures.shared(f, card)
     return (
         drawn
         + _keys(keys[:8])
         + f'<p class="mute small">{figures.LABEL}。{esc(said)}。'
         + (
-            f"取自和 {other} 共用的{figures.where(f)}，画的不一定是这张卡的品种"
-            if other
+            f"取自{shared}的{figures.where(f)}，画的不一定是这张卡的品种"
+            if shared
             else f"取自这张卡的{figures.where(f)}"
         )
         + ("，每日收益就是那一页的，只调了波动。</p>" if f.mults else "，数字没有重算。</p>")
@@ -2247,8 +2249,8 @@ def _scard(
             stage = f"{head} · 没有回测" if f else pipeline.STAGE_ZH.get(r.stage, r.stage)
         nums = f'<div class="prov">{esc(stage)} · 最近 {esc(r.date or "—")}</div>'
         if f:
-            other = figures.lender(f, r.id)
-            said = figures.short(f) + (f"。这张图来自和 {other} 共用的页" if other else "")
+            shared = figures.shared(f, r.id)
+            said = figures.short(f) + (f"。这张图来自{shared}的页" if shared else "")
             nums = (
                 _keys(figures.keys(f))
                 + f'<div class="prov cap1" title="{esc(said)}">图：{esc(said)}</div>'

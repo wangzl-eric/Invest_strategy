@@ -1,0 +1,741 @@
+{
+ "cells": [
+  {
+   "a": "trend",
+   "b": "rv_high",
+   "common": 7448,
+   "a_on": 1596,
+   "b_given_a": 0.103383,
+   "b_share": 0.046053,
+   "phi": 0.142844,
+   "from": "1996-02-26"
+  },
+  {
+   "a": "trend",
+   "b": "rv_above",
+   "common": 7406,
+   "a_on": 1596,
+   "b_given_a": 0.921679,
+   "b_share": 0.466514,
+   "phi": 0.478194,
+   "from": "1996-04-25"
+  },
+  {
+   "a": "trend",
+   "b": "term",
+   "common": 4484,
+   "a_on": 899,
+   "b_given_a": 0.083426,
+   "b_share": 0.026316,
+   "phi": 0.178662,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "trend",
+   "b": "spike",
+   "common": 7972,
+   "a_on": 1721,
+   "b_given_a": 0.349216,
+   "b_share": 0.208856,
+   "phi": 0.181178,
+   "from": "1994-01-27"
+  },
+  {
+   "a": "trend",
+   "b": "drawdown",
+   "common": 7972,
+   "a_on": 1721,
+   "b_given_a": 0.784428,
+   "b_share": 0.193051,
+   "phi": 0.786179,
+   "from": "1994-01-27"
+  },
+  {
+   "a": "trend",
+   "b": "sbcorr",
+   "common": 5705,
+   "a_on": 1020,
+   "b_given_a": 0.188235,
+   "b_share": 0.198773,
+   "phi": -0.012321,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "trend",
+   "b": "near_high",
+   "common": 7972,
+   "a_on": 1721,
+   "b_given_a": 0.011621,
+   "b_share": 0.471651,
+   "phi": -0.483538,
+   "from": "1994-01-27"
+  },
+  {
+   "a": "trend",
+   "b": "crowded",
+   "common": 4200,
+   "a_on": 754,
+   "b_given_a": 0.338196,
+   "b_share": 0.231667,
+   "phi": 0.118111,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "rv_high",
+   "b": "trend",
+   "common": 7448,
+   "a_on": 343,
+   "b_given_a": 0.48105,
+   "b_share": 0.214286,
+   "phi": 0.142844,
+   "from": "1996-02-26"
+  },
+  {
+   "a": "rv_high",
+   "b": "rv_above",
+   "common": 7406,
+   "a_on": 321,
+   "b_given_a": 1.0,
+   "b_share": 0.466514,
+   "phi": 0.227621,
+   "from": "1996-04-25"
+  },
+  {
+   "a": "rv_high",
+   "b": "term",
+   "common": 4484,
+   "a_on": 160,
+   "b_given_a": 0.3875,
+   "b_share": 0.026316,
+   "phi": 0.434039,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "rv_high",
+   "b": "spike",
+   "common": 7448,
+   "a_on": 343,
+   "b_given_a": 0.845481,
+   "b_share": 0.216837,
+   "phi": 0.335179,
+   "from": "1996-02-26"
+  },
+  {
+   "a": "rv_high",
+   "b": "drawdown",
+   "common": 7448,
+   "a_on": 343,
+   "b_given_a": 0.620991,
+   "b_share": 0.206633,
+   "phi": 0.224856,
+   "from": "1996-02-26"
+  },
+  {
+   "a": "rv_high",
+   "b": "sbcorr",
+   "common": 5705,
+   "a_on": 160,
+   "b_given_a": 0.13125,
+   "b_share": 0.198773,
+   "phi": -0.028741,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "rv_high",
+   "b": "near_high",
+   "common": 7448,
+   "a_on": 343,
+   "b_given_a": 0.131195,
+   "b_share": 0.4663,
+   "phi": -0.147592,
+   "from": "1996-02-26"
+  },
+  {
+   "a": "rv_high",
+   "b": "crowded",
+   "common": 4200,
+   "a_on": 139,
+   "b_given_a": 0.093525,
+   "b_share": 0.231667,
+   "phi": -0.060577,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "rv_above",
+   "b": "trend",
+   "common": 7406,
+   "a_on": 3455,
+   "b_given_a": 0.42576,
+   "b_share": 0.215501,
+   "phi": 0.478194,
+   "from": "1996-04-25"
+  },
+  {
+   "a": "rv_above",
+   "b": "rv_high",
+   "common": 7406,
+   "a_on": 3455,
+   "b_given_a": 0.092909,
+   "b_share": 0.043343,
+   "phi": 0.227621,
+   "from": "1996-04-25"
+  },
+  {
+   "a": "rv_above",
+   "b": "term",
+   "common": 4484,
+   "a_on": 1662,
+   "b_given_a": 0.054753,
+   "b_share": 0.026316,
+   "phi": 0.136336,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "rv_above",
+   "b": "spike",
+   "common": 7406,
+   "a_on": 3455,
+   "b_given_a": 0.346454,
+   "b_share": 0.212935,
+   "phi": 0.304989,
+   "from": "1996-04-25"
+  },
+  {
+   "a": "rv_above",
+   "b": "drawdown",
+   "common": 7406,
+   "a_on": 3455,
+   "b_given_a": 0.426918,
+   "b_share": 0.207804,
+   "phi": 0.505004,
+   "from": "1996-04-25"
+  },
+  {
+   "a": "rv_above",
+   "b": "sbcorr",
+   "common": 5705,
+   "a_on": 1826,
+   "b_given_a": 0.153341,
+   "b_share": 0.198773,
+   "phi": -0.078109,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "rv_above",
+   "b": "near_high",
+   "common": 7406,
+   "a_on": 3455,
+   "b_given_a": 0.241968,
+   "b_share": 0.465163,
+   "phi": -0.418449,
+   "from": "1996-04-25"
+  },
+  {
+   "a": "rv_above",
+   "b": "crowded",
+   "common": 4200,
+   "a_on": 1450,
+   "b_given_a": 0.284138,
+   "b_share": 0.231667,
+   "phi": 0.090309,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "term",
+   "b": "trend",
+   "common": 4484,
+   "a_on": 118,
+   "b_given_a": 0.635593,
+   "b_share": 0.200491,
+   "phi": 0.178662,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "term",
+   "b": "rv_high",
+   "common": 4484,
+   "a_on": 118,
+   "b_given_a": 0.525424,
+   "b_share": 0.035682,
+   "phi": 0.434039,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "term",
+   "b": "rv_above",
+   "common": 4484,
+   "a_on": 118,
+   "b_given_a": 0.771186,
+   "b_share": 0.370651,
+   "phi": 0.136336,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "term",
+   "b": "spike",
+   "common": 4484,
+   "a_on": 118,
+   "b_given_a": 1.0,
+   "b_share": 0.229929,
+   "phi": 0.300863,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "term",
+   "b": "drawdown",
+   "common": 4484,
+   "a_on": 118,
+   "b_given_a": 0.788136,
+   "b_share": 0.191793,
+   "phi": 0.24901,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "term",
+   "b": "sbcorr",
+   "common": 4484,
+   "a_on": 118,
+   "b_given_a": 0.033898,
+   "b_share": 0.159902,
+   "phi": -0.056518,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "term",
+   "b": "near_high",
+   "common": 4484,
+   "a_on": 118,
+   "b_given_a": 0.0,
+   "b_share": 0.496878,
+   "phi": -0.163376,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "term",
+   "b": "crowded",
+   "common": 4200,
+   "a_on": 109,
+   "b_given_a": 0.211009,
+   "b_share": 0.231667,
+   "phi": -0.007992,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "spike",
+   "b": "trend",
+   "common": 7972,
+   "a_on": 1665,
+   "b_given_a": 0.360961,
+   "b_share": 0.215881,
+   "phi": 0.181178,
+   "from": "1994-01-27"
+  },
+  {
+   "a": "spike",
+   "b": "rv_high",
+   "common": 7448,
+   "a_on": 1615,
+   "b_given_a": 0.179567,
+   "b_share": 0.046053,
+   "phi": 0.335179,
+   "from": "1996-02-26"
+  },
+  {
+   "a": "spike",
+   "b": "rv_above",
+   "common": 7406,
+   "a_on": 1577,
+   "b_given_a": 0.759036,
+   "b_share": 0.466514,
+   "phi": 0.304989,
+   "from": "1996-04-25"
+  },
+  {
+   "a": "spike",
+   "b": "term",
+   "common": 4484,
+   "a_on": 1031,
+   "b_given_a": 0.114452,
+   "b_share": 0.026316,
+   "phi": 0.300863,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "spike",
+   "b": "drawdown",
+   "common": 7973,
+   "a_on": 1665,
+   "b_given_a": 0.387387,
+   "b_share": 0.193026,
+   "phi": 0.253007,
+   "from": "1994-01-26"
+  },
+  {
+   "a": "spike",
+   "b": "sbcorr",
+   "common": 5705,
+   "a_on": 1202,
+   "b_given_a": 0.111481,
+   "b_share": 0.198773,
+   "phi": -0.113011,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "spike",
+   "b": "near_high",
+   "common": 7973,
+   "a_on": 1665,
+   "b_given_a": 0.101502,
+   "b_share": 0.471717,
+   "phi": -0.381015,
+   "from": "1994-01-26"
+  },
+  {
+   "a": "spike",
+   "b": "crowded",
+   "common": 4200,
+   "a_on": 930,
+   "b_given_a": 0.28172,
+   "b_share": 0.231667,
+   "phi": 0.06327,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "drawdown",
+   "b": "trend",
+   "common": 7972,
+   "a_on": 1539,
+   "b_given_a": 0.877193,
+   "b_share": 0.215881,
+   "phi": 0.786179,
+   "from": "1994-01-27"
+  },
+  {
+   "a": "drawdown",
+   "b": "rv_high",
+   "common": 7448,
+   "a_on": 1539,
+   "b_given_a": 0.138402,
+   "b_share": 0.046053,
+   "phi": 0.224856,
+   "from": "1996-02-26"
+  },
+  {
+   "a": "drawdown",
+   "b": "rv_above",
+   "common": 7406,
+   "a_on": 1539,
+   "b_given_a": 0.958415,
+   "b_share": 0.466514,
+   "phi": 0.505004,
+   "from": "1996-04-25"
+  },
+  {
+   "a": "drawdown",
+   "b": "term",
+   "common": 4484,
+   "a_on": 860,
+   "b_given_a": 0.10814,
+   "b_share": 0.026316,
+   "phi": 0.24901,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "drawdown",
+   "b": "spike",
+   "common": 7973,
+   "a_on": 1539,
+   "b_given_a": 0.419103,
+   "b_share": 0.20883,
+   "phi": 0.253007,
+   "from": "1994-01-26"
+  },
+  {
+   "a": "drawdown",
+   "b": "sbcorr",
+   "common": 5705,
+   "a_on": 942,
+   "b_given_a": 0.16242,
+   "b_share": 0.198773,
+   "phi": -0.04051,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "drawdown",
+   "b": "near_high",
+   "common": 7973,
+   "a_on": 1539,
+   "b_given_a": 0.0,
+   "b_share": 0.471717,
+   "phi": -0.462154,
+   "from": "1994-01-26"
+  },
+  {
+   "a": "drawdown",
+   "b": "crowded",
+   "common": 4200,
+   "a_on": 737,
+   "b_given_a": 0.291723,
+   "b_share": 0.231667,
+   "phi": 0.065669,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "sbcorr",
+   "b": "trend",
+   "common": 5705,
+   "a_on": 1134,
+   "b_given_a": 0.169312,
+   "b_share": 0.178791,
+   "phi": -0.012321,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "sbcorr",
+   "b": "rv_high",
+   "common": 5705,
+   "a_on": 1134,
+   "b_given_a": 0.018519,
+   "b_share": 0.028046,
+   "phi": -0.028741,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "sbcorr",
+   "b": "rv_above",
+   "common": 5705,
+   "a_on": 1134,
+   "b_given_a": 0.246914,
+   "b_share": 0.32007,
+   "phi": -0.078109,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "sbcorr",
+   "b": "term",
+   "common": 4484,
+   "a_on": 717,
+   "b_given_a": 0.005579,
+   "b_share": 0.026316,
+   "phi": -0.056518,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "sbcorr",
+   "b": "spike",
+   "common": 5705,
+   "a_on": 1134,
+   "b_given_a": 0.118166,
+   "b_share": 0.210692,
+   "phi": -0.113011,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "sbcorr",
+   "b": "drawdown",
+   "common": 5705,
+   "a_on": 1134,
+   "b_given_a": 0.134921,
+   "b_share": 0.165118,
+   "phi": -0.04051,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "sbcorr",
+   "b": "near_high",
+   "common": 5705,
+   "a_on": 1134,
+   "b_given_a": 0.502646,
+   "b_share": 0.499562,
+   "phi": 0.003072,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "sbcorr",
+   "b": "crowded",
+   "common": 4200,
+   "a_on": 595,
+   "b_given_a": 0.32437,
+   "b_share": 0.231667,
+   "phi": 0.089268,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "near_high",
+   "b": "trend",
+   "common": 7972,
+   "a_on": 3760,
+   "b_given_a": 0.005319,
+   "b_share": 0.215881,
+   "phi": -0.483538,
+   "from": "1994-01-27"
+  },
+  {
+   "a": "near_high",
+   "b": "rv_high",
+   "common": 7448,
+   "a_on": 3473,
+   "b_given_a": 0.012957,
+   "b_share": 0.046053,
+   "phi": -0.147592,
+   "from": "1996-02-26"
+  },
+  {
+   "a": "near_high",
+   "b": "rv_above",
+   "common": 7406,
+   "a_on": 3445,
+   "b_given_a": 0.242671,
+   "b_share": 0.466514,
+   "phi": -0.418449,
+   "from": "1996-04-25"
+  },
+  {
+   "a": "near_high",
+   "b": "term",
+   "common": 4484,
+   "a_on": 2228,
+   "b_given_a": 0.0,
+   "b_share": 0.026316,
+   "phi": -0.163376,
+   "from": "2007-12-04"
+  },
+  {
+   "a": "near_high",
+   "b": "spike",
+   "common": 7973,
+   "a_on": 3761,
+   "b_given_a": 0.044935,
+   "b_share": 0.20883,
+   "phi": -0.381015,
+   "from": "1994-01-26"
+  },
+  {
+   "a": "near_high",
+   "b": "drawdown",
+   "common": 7973,
+   "a_on": 3761,
+   "b_given_a": 0.0,
+   "b_share": 0.193026,
+   "phi": -0.462154,
+   "from": "1994-01-26"
+  },
+  {
+   "a": "near_high",
+   "b": "sbcorr",
+   "common": 5705,
+   "a_on": 2850,
+   "b_given_a": 0.2,
+   "b_share": 0.198773,
+   "phi": 0.003072,
+   "from": "2003-01-29"
+  },
+  {
+   "a": "near_high",
+   "b": "crowded",
+   "common": 4200,
+   "a_on": 2154,
+   "b_given_a": 0.139276,
+   "b_share": 0.231667,
+   "phi": -0.224695,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "crowded",
+   "b": "trend",
+   "common": 4200,
+   "a_on": 973,
+   "b_given_a": 0.262076,
+   "b_share": 0.179524,
+   "phi": 0.118111,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "crowded",
+   "b": "rv_high",
+   "common": 4200,
+   "a_on": 973,
+   "b_given_a": 0.013361,
+   "b_share": 0.033095,
+   "phi": -0.060577,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "crowded",
+   "b": "rv_above",
+   "common": 4200,
+   "a_on": 973,
+   "b_given_a": 0.423433,
+   "b_share": 0.345238,
+   "phi": 0.090309,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "crowded",
+   "b": "term",
+   "common": 4200,
+   "a_on": 973,
+   "b_given_a": 0.023638,
+   "b_share": 0.025952,
+   "phi": -0.007992,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "crowded",
+   "b": "spike",
+   "common": 4200,
+   "a_on": 973,
+   "b_given_a": 0.26927,
+   "b_share": 0.221429,
+   "phi": 0.06327,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "crowded",
+   "b": "drawdown",
+   "common": 4200,
+   "a_on": 973,
+   "b_given_a": 0.220966,
+   "b_share": 0.175476,
+   "phi": 0.065669,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "crowded",
+   "b": "sbcorr",
+   "common": 4200,
+   "a_on": 973,
+   "b_given_a": 0.198356,
+   "b_share": 0.141667,
+   "phi": 0.089268,
+   "from": "2008-07-16"
+  },
+  {
+   "a": "crowded",
+   "b": "near_high",
+   "common": 4200,
+   "a_on": 973,
+   "b_given_a": 0.308325,
+   "b_share": 0.512857,
+   "phi": -0.224695,
+   "from": "2008-07-16"
+  }
+ ],
+ "count_from": "2007-12-04",
+ "count_sessions": 4484,
+ "count_share": {
+  "0": 0.651204,
+  "1": 0.139607,
+  "2": 0.127119,
+  "3": 0.050401,
+  "4": 0.019179,
+  "5": 0.012489
+ },
+ "any": 0.348796,
+ "all": 56,
+ "all_years": [
+  2008,
+  2020,
+  2025
+ ]
+}

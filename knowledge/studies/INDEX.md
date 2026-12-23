@@ -7,6 +7,14 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
+| [EDA: IDEA-009, does a hedge pay better the longer the crash lasts](2026-12-23_eda_crash-length/) | 2026-12-23 | complete | 2025-09-30 | [eda.md](2026-12-23_eda_crash-length/eda.md) | [IDEA-009](../reports/IDEAS.md#idea-009) |
+| [EDA: in contango the crude holder pays](2026-12-23_eda_crude-curve-holder/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_IDEA-060_原油基金换月_数据探索.html](2026-12-23_eda_crude-curve-holder/2026-12-23_IDEA-060_原油基金换月_数据探索.html) | [IDEA-060](../reports/IDEAS.md#idea-060) |
+| [EDA: IDEA-099, easing-state steepener, 3 months against 10 years](2026-12-23_eda_easing-steepener/) | 2026-12-23 | complete | 2021-12-31 | [2026-12-23_IDEA-099_降息做陡曲线_数据探索.html](2026-12-23_eda_easing-steepener/2026-12-23_IDEA-099_降息做陡曲线_数据探索.html) | [IDEA-099](../reports/IDEAS.md#idea-099) |
+| [Exploration: commodity funds, why holding them loses (serves IDEA-053)](2026-12-23_exploration_commodity-funds/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_商品基金_数据探索.html](2026-12-23_exploration_commodity-funds/2026-12-23_商品基金_数据探索.html) | — |
+| [Exploration: credit spreads and funding readings, are they the same thing as stocks (IDEA-016, IDEA-017)](2026-12-23_exploration_credit-funding-vs-stocks/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_信用利差和资金面_数据探索.html](2026-12-23_exploration_credit-funding-vs-stocks/2026-12-23_信用利差和资金面_数据探索.html) | — |
+| [Exploration: the pool of US-listed equity ETFs that six screened cards rank or time (G279)](2026-12-23_exploration_equity-funds-ranked/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_股票基金互比_数据探索.html](2026-12-23_exploration_equity-funds-ranked/2026-12-23_股票基金互比_数据探索.html) | — |
+| [Exploration (G279): US Treasuries, how long to hold (cards IDEA-005, 049, 050)](2026-12-23_exploration_treasury-maturity/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_美债拿多长_数据探索.html](2026-12-23_exploration_treasury-maturity/2026-12-23_美债拿多长_数据探索.html) | [IDEA-005](../reports/IDEAS.md#idea-005), [IDEA-049](../reports/IDEAS.md#idea-049), [IDEA-050](../reports/IDEAS.md#idea-050) |
+| [Exploration: US stocks, when to hold less](2026-12-23_exploration_when-to-hold-less-stock/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_美股什么时候少拿一点_数据探索.html](2026-12-23_exploration_when-to-hold-less-stock/2026-12-23_美股什么时候少拿一点_数据探索.html) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-008](../reports/IDEAS.md#idea-008), [IDEA-036](../reports/IDEAS.md#idea-036), [IDEA-037](../reports/IDEAS.md#idea-037), [IDEA-040](../reports/IDEAS.md#idea-040), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-052](../reports/IDEAS.md#idea-052) |
 | [Exploration (G251): how implied and realized volatility of the S&P 500 move together](2026-12-22_eda_spx-vol-dynamics/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_eda_spx-vol-dynamics/README.md) | — |
 | [Exploration (G250): do recorded books earn from what they always hold, or from what they change?](2026-12-22_exploration_change-not-level/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_change-not-level/README.md) | — |
 | [Exploration (G244): what does currency carry pay for?](2026-12-22_exploration_currency-carry/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_currency-carry/README.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
@@ -110,6 +118,127 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | the ten audit results of 2026-12-23 (counts, and the level of each finding; the raw texts hold exchange-derived values and stay outside the repo) | research lead's folder team/plans/2026-12-23_agents/audit/all_01.json to all_10.json | spot-checked — audit.json is written from them by build_page.py --refresh |
 | the check of the research home page of the same day (its count of confirmed points) | research lead's folder team/plans/2026-12-23_agents/page/result.json | spot-checked |
+
+## EDA: IDEA-009, does a hedge pay better the longer the crash lasts
+
+`2026-12-23_eda_crash-length` · complete · data to 2025-09-30
+
+- **Question**: Over the falls of the S&P 500 since 1993, did cash, Treasuries, gold, the dollar and two recorded trend books pay more in the long falls than in the short ones, and how much does one fall move the answer?
+- **Verdict**: The delay belongs to trend rules: at 10% volatility the slow trend book lost 7.9% in fast falls and made 12.8% in slow ones (nine falls since 2006), but turning paid in only two of the three slow falls. Treasuries show no pattern with length; the dollar paid in 8 of 9 falls, from the first day. A design rule, not a trade.
+- **Next step**: narrow the card to trend rules; compare the base book with and without the long shares of its trend part, against simply holding fewer shares
+
+| Input | From | Check |
+|---|---|---|
+| ETF bars of SPY, SHY, IEF, TLT, GLD (daily total return and close), read through the research loader | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED daily series DTB3, DGS2, DGS5, DGS10, DFF, DFII10, DTWEXBGS, VIXCLS (group averages only) and monthly CPIAUCSL, on the day they describe | lake `fred/macro/global/native` | signed-off |
+| saved daily returns, positions and open-to-open returns of the recorded runs tsmom_12_1_track_a, ewmac_multi_track_a, breakout_multi_track_a and cond_trend_gate_6040_equity_leg (read, not run again) | data/signal_runs | unverified |
+| NBER business cycle dates | knowledge/shared/eda/nber_cycles.yaml | unverified |
+
+## EDA: in contango the crude holder pays
+
+`2026-12-23_eda_crude-curve-holder` · complete · data to 2025-09-30
+
+- **Question**: When the crude curve is in contango the holder of an oil fund pays, in backwardation the holder is paid: how much of that is arithmetic, how long does the sign last, and what does it go with?
+- **Verdict**: Closed (lead, 2026-12-23): that the holder pays in contango is an identity (USO 2006-05 to 2020-03: roll -11.8 of -20.2 points a year); what is left is a storage-cost read, net of bill interest, for a book that already holds a crude fund, not for gasoline or natural gas; no predictive look run
+- **Next step**: none: too small for our book (USO 0.34% and GSG 0.55% of its money on average); again only with a book that holds several percent in a crude fund and a live crude curve
+
+| Input | From | Check |
+|---|---|---|
+| NYMEX crude oil, contracts 1 to 4 (EIA) | lake `eia/futures_chain/nymex_energy_nearby/1d` | signed-off — history only, ends 2024-04-05; 1970 to 1992 reserved by RES-001 |
+| NYMEX heating oil, gasoline and natural gas, contracts 1 to 4 (EIA) | lake `eia/futures_chain/nymex_energy_nearby/1d` | signed-off — curve shape only, no return computed; no second source for HO and RB |
+| energy and other ETF daily bars | lake `yfinance/bars/etf_us/1d` | signed-off |
+| NBER recession dates (knowledge/shared/eda/nber_cycles.yaml), consumer prices, bill rate, Fed funds, dollar, real yield, production | lake `fred/macro/global/native` | signed-off |
+| Moody's Baa and Aaa yields (spread only) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: IDEA-099, easing-state steepener, 3 months against 10 years
+
+`2026-12-23_eda_easing-steepener` · complete · data to 2021-12-31
+
+- **Question**: Once the Fed has eased by 0.75 points, is there still a steepening of the 3-month to 10-year curve left, does it come from the short leg, and is it larger than what a DV01-neutral steepener costs to hold?
+- **Verdict**: Closed (lead, 2026-12-23): the curve steepens in easing cycles, but the 3-month bill shows no underpriced cuts by the plan's line (19 cut quarters, median -0.11 points against overnight money; 0 of 5 positive in 1995-98, 8 of 14 since 2001), the funded steepener kept 1.1 of 13.4 points between hindsight dates over five cycles, 1993-2021, and at equal volatility a 2-year front leg did better unless funding was about 0.3 points cheaper. Bill form only. No predictive look run.
+- **Next step**: none on this card; a 2-year front leg has no unread history left before 2022 (FRED's 2-year yield starts in 1976-06 and IDEA-097 read it to 2021)
+
+| Input | From | Check |
+|---|---|---|
+| Fed funds effective rate, to date the easing state and count cycles | lake `fred/macro/global/native` | signed-off |
+| 3-month bill, 2-year and 10-year Treasury yields (1970 to 1992 are reserved and not read) | lake `fred/macro/global/native` | signed-off |
+| CPI, for inflation over 12 months | lake `fred/macro/global/native` | signed-off |
+| Moody's Baa yield minus the 10-year Treasury, for months of credit stress | lake `fred/macro/global/native` | signed-off |
+| SPY, its trading days only (the calendar of regimes.py) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| NBER business cycle dates and announcement dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
+
+## Exploration: commodity funds, why holding them loses (serves IDEA-053)
+
+`2026-12-23_exploration_commodity-funds` · complete · data to 2025-09-30
+
+- **Question**: How far do futures-based commodity funds fall behind the price they are named after and in which years, what does rolling cost, and how do they sit beside inflation, the dollar, recessions, stocks and Treasuries?
+- **Verdict**: Description only, no look spent, nothing screened again. From 2007 to 2023 the nearest crude contract rose 17% and USO lost 84%; natural gas fell 66% and UNG 99.6% (2008-2023). UNG's yearly shortfall of 28.1 log points is 26.6 points of contract slope (correlation 0.998 in the same year); USO's 12.8 is 8.3 of slope plus 2020, and three years (2009, 2016, 2020) are 75% of it. USL, spread over 12 months, lost 3% against USO's 73% from 2010-07 to 2025-09. GSG's 12-month return moves with CPI (+0.79; +0.85 to 2020), gold's hardly does (+0.03; +0.30 to 2020), and the Treasury's -0.55 is the inflation from 2021 on (-0.06 to 2020). But GSG falls in the worst stock months (-3.1% at 10% volatility; gold +0.9%). The dollar link of commodities (-0.63) is gone from 2022 (-0.01). Crude is backwardated at 41% of month-ends, in runs of years; natural gas at 20%, mostly season.
+- **Next step**: None planned. Missing: a spot price series (EIA or FRED spot), DBC and UGA, and energy contracts after 2024-04-05.
+
+| Input | From | Check |
+|---|---|---|
+| Commodity funds, stock and Treasury ETFs, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off — CPER prints of 2014-12-04 and 2015-02-02 have no volume and are wrong (ETF-KI-2, ETF-KI-7): a session without volume is joined to the next traded one. DBC and UGA are not in the lake |
+| Nearest four NYMEX energy contracts as published by the EIA | lake `eia/futures_chain/nymex_energy_nearby/1d` | signed-off — history only, the source stopped on 2024-04-05; gasoline has no second source. The nearest contract stands in for the price; it is not a spot price, and no spot series is in the lake. RES-001 holds crude and heating oil of 1970-1992: read from 1993 |
+| CPI, dollar index, 10-year real yield and breakeven, fed funds, bills, Baa spread | lake `fred/macro/global/native` | signed-off — latest vintages on reference dates, for description only |
+
+## Exploration: credit spreads and funding readings, are they the same thing as stocks (IDEA-016, IDEA-017)
+
+`2026-12-23_exploration_credit-funding-vs-stocks` · complete · data to 2025-09-30
+
+- **Question**: Do the credit spread, the bank lending survey and funding readings turn before stocks around recessions and falls of 20% or more, how often do they alarm without a fall, how much of their movement is the stock market of the same month, and what does high yield earn after stocks and Treasuries are taken out?
+- **Verdict**: Description only, no look spent. Four falls of 20% or more in SPY since 1993: the Baa spread alarm (0.80 points above its one-year low) met three of them, 11, 42 and 19 days after the stock high, missed 2022, and rang four more times without such a fall. The lending survey was never public before a stock high; the overnight-minus-bill alarm came before one of the four (2007). Same-month stock returns explain 22% of the monthly spread change (48% in the 15 crisis months, 17% without them), 41% with the 10-year yield, 30% with last month's stocks, 45% with both; 46% by quarter. HYG is about 0.50 SPY plus 0.21 IEF; what is left is -1.5% a year (t -1.1, 221 months), -2.4% without 2009. Reserves over bank assets rose after the falls of 2008 and 2020, not before.
+- **Next step**: None planned. Three ideas are written on it, untested. Missing series: Chicago Fed financial conditions index, JNK, a long secured overnight rate history.
+
+| Input | From | Check |
+|---|---|---|
+| SPY, IEF, HYG, LQD, BKLN, SHYG, GLD, GSG, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| Moody's Baa spread over the 10-year Treasury, Baa minus Aaa, bank lending survey, reserves, bank assets, Fed assets, overnight and bill rates, yields, CPI, dollar, output (1993 on: RES-001) | lake `fred/macro/global/native` | signed-off — Moody's yields shown as spreads only; latest vintages on reference dates, for description. WALCL, WTREGEN, RRPONTSYD describe what moves reserves. DGS30 of 2002-02 to 2006-02 is not official (FRED-KI-3) and left out |
+| saved features and scores of the two recorded screens (IDEA-016 spec 260533001efe, IDEA-017 spec 6b4613fc0728), read and redrawn | data/signal_runs/reserve_drain_idea016, data/signal_runs/credit_equity_wedge_idea017 | unverified |
+
+## Exploration: the pool of US-listed equity ETFs that six screened cards rank or time (G279)
+
+`2026-12-23_exploration_equity-funds-ranked` · complete · data to 2025-09-30
+
+- **Question**: How alike are the 31 equity funds, when do best and worst drift apart, what did the six cards' signals look like and do they agree, and which groups move with the economy?
+- **Verdict**: Description only, no look spent, no recorded spec run again. The 13 oldest country funds share 72% of their monthly moves (1996-04 to 2025-09, 354 months); best third minus worst third of the same month fell from 10.4 points (1996-2000) to 6.1 (2010 on) and is wider when the VIX is high (7.5 against 5.4, since 2001); Brazil is in the top third in 40% and in the bottom third in 41% of months, 36% and 36% after dividing by its own swing. The dollar sorts the groups (US large minus pool +0.67, 236 months; +0.43 once the pool's own move is taken out of both), the Philadelphia Fed survey does not (at most 0.09). Only three of the six cards rank funds (IDEA-055, 056, 062); their rankings agree 49% to 53% of the time; IDEA-062 is close to a standing position, IDEA-056 is the same calendar every year, IDEA-055 turns over with the sign of the oil move. All six recorded screens were FAIL.
+- **Next step**: None planned. Three ideas are written down, untested: split the dollar relation into currency translation and local shares; resource-country shares against inflation surprises; rank after dividing by each fund's own volatility.
+
+| Input | From | Check |
+|---|---|---|
+| Equity ETFs of the six cards, plus TLT, IEF, EMB, GLD, USO: daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| Bill rate, Treasury yields, credit yields, CPI, broad dollar, VIX | lake `fred/macro/global/native` | signed-off — today's values on their reference dates, for description; Baa and Aaa only as their difference; VIX only as averages by group of months |
+| Philadelphia Fed manufacturing survey, general activity, seasonally adjusted (the lake has no ISM) | lake `fred/macro/alfred_us/native` | signed-off |
+| Saved scores, results and daily books of the six recorded runs (to 2025-03-25) | data/signal_runs/<signal id>/ on the owner's computer | spot-checked — read and redrawn only; no spec is evaluated again |
+
+## Exploration (G279): US Treasuries, how long to hold (cards IDEA-005, 049, 050)
+
+`2026-12-23_exploration_treasury-maturity` · complete · data to 2025-09-30
+
+- **Question**: What does duration earn and when, by maturity, and what did the signals of the three duration cards look like?
+- **Verdict**: Description only, no look spent, no recorded screen run again. 1993-02 to 2025-09, over cash: 2-year 0.9% a year (Sharpe 0.57), 10-year 2.9% (0.39), 30-year 4.0% (0.29); at the same 10% volatility the largest drawdowns are alike (-38% to -44%). The order is not stable: since 2020 every maturity lost and the 2-year lost most (Sharpe -0.45), two easings (2001-03 and 2007-08, 46 of 392 months) gave 61% of the 2-year's excess return and about half of the others', and without them the Sharpe is 0.28 against 0.17 for 30 years; the fund SHY had 0.14 since 2004, the computed 2-year 0.30 over the same months. About three quarters of the 10-year's return was coupon and roll-down, visible on the day of purchase; 41% of the 30-year's was falling yields. The cards' readings all said long in 15 of 251 month ends and never all said short (IDEA-050 through a stand-in). Yearly stock-bond correlation was not above zero in 9 of 10 years with inflation below 2%, and in 12 of 23 years above.
+- **Next step**: None planned. Three ideas are written on the page, none tested. The page is the exploration of its three cards (card_reports.yaml).
+
+| Input | From | Check |
+|---|---|---|
+| Treasury yields, TIPS yield, bill rate, Fed funds, Baa spread (Treasury-based series from 1993: RES-001), CPI, broad dollar | lake `fred/macro/global/native` | signed-off |
+| CPI, one year earlier only to form the 12-month change of 1993 | lake `fred/macro/global/native` | signed-off |
+| Treasury, TIPS, stock, commodity and gold funds, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| Treasury auctions behind the saved features of the recorded screen of IDEA-005 (read from its saved files) | lake `official/auctions/us_treasury/native` | signed-off |
+
+## Exploration: US stocks, when to hold less
+
+`2026-12-23_exploration_when-to-hold-less-stock` · complete · data to 2025-09-30
+
+- **Question**: What do the gauges of eight cards (trend, volatility, VIX curve, sentiment, stock-bond correlation, trigger crowding) look at, when were they on, how far do they agree and where did they stand in the falls of the S&P 500; and what do US stocks themselves look like?
+- **Verdict**: Description only, no look spent. In the 14 falls of 10% or more since 1993 no gauge was early: the VIX spike came on a median 9 sessions after the high with 3.8% already lost (13 of 14), the one-year trend with 11.5% lost (8 of 14). Trend and 'already 10% down' are nearly one gauge (on together 78% of trend days); five stress gauges were all on in 56 of 4,484 days. In the recorded test the trend gate cut average stock from 63% to 27%; at the same 10% volatility both hold about the same stock on average (58% against 56%) but 26% against 50% in the worst tenth of stock months, which lose 1.7% against 3.8% a month; the Sharpe is 0.27 against 0.28 and the drawdown 28.9% against 27.2%, so it is insurance and no extra return. The VIX curve was inverted on 118 days in 20 months and still at only 5 month ends. 3 of the 14 falls had a recession. In the worst tenth of stock months IEF made +2.0% before 2020 and -1.1% since (9 months); all of the fall is 2022, the other 4 months average +1.0%.
+- **Next step**: None planned. Three ideas are written on the page, none tested. The page is the exploration of its eight cards (card_reports.yaml).
+
+| Input | From | Check |
+|---|---|---|
+| ETF bars (daily total return), SPY and seven others | lake `yfinance/bars/etf_us/1d` | signed-off |
+| bills, VIX and VIX3M as FRED carries them, CPI, yields, credit spread, dollar index, policy rate | lake `fred/macro/global/native` | signed-off — CPI is read from 1992-01 only to form the twelve-month change of 1993 |
+| saved signals, weights and book returns of the recorded runs of the eight cards | data/signal_runs/ (local, git-ignored) | spot-checked |
+| NBER recession dates | knowledge/shared/eda/nber_cycles.yaml | spot-checked |
 
 ## Exploration (G251): how implied and realized volatility of the S&P 500 move together
 

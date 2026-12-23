@@ -114,6 +114,8 @@ TIER_ZH = {
     3: "主管放在报告文件夹的副本",
     9: "主管指定的页面",
 }
+#: the small print under a declared page that carries no card number
+SHARED_ZH = "一个市场的探索，几张卡共用"
 
 
 @dataclass(frozen=True)
@@ -150,9 +152,14 @@ class Page:
 
     @property
     def type_zh(self) -> str:
-        """The type word of a standard name, else ''."""
+        """The type word that ends the name. A page of a market, without a card number (日期_短名_数据探索.html), has one too:
+        ``card`` stays '' for it, so it is a card's exploration only when ``card_reports.yaml`` names it (G279).
+        """
         m = NAME.match(self.name)
-        return m["type"] if m else ""
+        if m:
+            return m["type"]
+        m = _ENDS.search(self.name)
+        return m[1] if m else ""
 
     @property
     def kind(self) -> str:

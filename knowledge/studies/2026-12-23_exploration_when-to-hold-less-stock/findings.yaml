@@ -1,0 +1,43 @@
+study: 2026-12-23_exploration_when-to-hold-less-stock
+card: market
+findings:
+  - zh: "1993 年以来标普 500 十四次一成以上的下跌里，恐慌突然升高亮过 13 次，中位数在高点后 9 个交易日、已经跌了 3.8% 时亮；一年期趋势只亮过 8 次，亮时已跌 11.5%。没有开关能躲开下跌的开头。"
+    where: "第 4 节 图 3、表 5"
+    product: [equity]
+    driver: [volatility]
+    who_pays: "无：这是描述，没有人在付钱"
+    when: during_stress
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "给五只股票基金加上趋势规则，股票平均从 63% 降到 27%；都调到一年 10% 波动后，夏普比率 0.28 对 0.27，最大回撤 27.2% 对 28.9%。这时两边平均拿的股票差不多（58% 对 56%），但股市最差的十分之一月份里只拿 26% 对 50%，每月平均亏 1.7% 对 3.8%。像保险，不多赚钱。"
+    where: "第 5 节 图 5、表 6"
+    product: [equity]
+    driver: [other]
+    who_pays: "反应慢的人和被迫对冲的人（卡片的说法，检验没有分出来）"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "恐慌曲线倒挂从 2007 年底以来有 118 天，平均每次约 5 天，散在 20 个月里，月末那天还亮着的只有 5 次；按月调仓的检验几乎没有看到这个信号。"
+    where: "第 2 节 表 4"
+    product: [equity, volatility]
+    driver: [volatility, flows]
+    who_pays: "急着买短期保护、不计代价的人"
+    when: during_stress
+    evidence: also_2022_2025
+    use: condition
+  - zh: "十四次一成以上的下跌里只有 3 次碰上衰退；三次里股市高点比衰退开始早 12、2、0 个月，等衰退确认再减仓会错过大多数下跌。"
+    where: "第 7 节 图 10"
+    product: [equity]
+    driver: [business_cycle]
+    who_pays: "无"
+    when: before_stress
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "股票最差的十分之一月份里，七到十年期国债 2020 年以前平均涨 2.0%（19 个月），以后平均跌 1.1%（9 个月）；这个下跌全来自 2022 年，去掉它，剩下 4 个月平均还是涨 1.0%。美元两段平均都涨，2.4% 和 1.6%，但 2025 年 3 月和股票一起跌。"
+    where: "第 9 节 图 12"
+    product: [equity, rates, fx]
+    driver: [inflation, rates]
+    who_pays: "2020 年以后仍指望国债保护股票的人"
+    when: during_stress
+    evidence: also_2022_2025
+    use: risk_warning

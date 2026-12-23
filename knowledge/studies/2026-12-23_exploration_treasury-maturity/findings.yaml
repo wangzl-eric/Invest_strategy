@@ -1,0 +1,35 @@
+study: 2026-12-23_exploration_treasury-maturity
+card: market
+findings:
+  - zh: "1993-02 到 2025-09，2 年期国债每冒一份险赚得最多（夏普 0.57，30 年期 0.29）；但两轮降息（2001–2003、2007–2008）给了它 61% 的钱，去掉后是 0.28 对 0.17；2020 年以后按同样波动它亏得最多。"
+    where: "§4"
+    product: [rates]
+    driver: [rates, carry]
+    who_pays: "不能或不愿借钱的人，为了多要收益去买长债，把长债买贵"
+    when: always
+    evidence: contradicted_later
+    use: none
+  - zh: "10 年期国债比现金每年多赚 2.9%，约四分之三是票息和滚动，买入那天就看得见；30 年期多赚的 4.0% 里有 41% 来自利率一路下行，以后不能指望再来一次。"
+    where: "§4"
+    product: [rates]
+    driver: [carry, rates]
+    who_pays: "想把利率锁定很多年的借款人，首先是财政部"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "换期限躲不开短端带头的大跌：放到同样 10% 波动，2021 年底到 2022-10，2、5、10、30 年期分别亏 29%、26%、25%、28%；2013 年短端没动，2 年期没有亏。"
+    where: "§5"
+    product: [rates]
+    driver: [rates, inflation]
+    who_pays: "加息时持有国债的人，不分长短"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "年通胀低于 2% 的 10 年里，9 年股票和长债反向；2% 以上的 23 年里 12 年反向、11 年同向。通胀低时长债能对冲股票，通胀不低就分不清。2% 这条线是看过图才划的。"
+    where: "§6"
+    product: [rates, equity, multi_asset]
+    driver: [inflation]
+    who_pays: "通胀不低时还把长债当股票保险的人"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning

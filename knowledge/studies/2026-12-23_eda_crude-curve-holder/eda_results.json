@@ -1,0 +1,244 @@
+[
+  {
+    "check": "holders_stay_in_contango",
+    "link": "who",
+    "implication": "Trading in USO does not dry up in contango months",
+    "refuted_if": "median contango-month volume under half the backwardated one",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "contango_musd_day": 319.0,
+      "backward_musd_day": 258.0,
+      "ratio": 1.24,
+      "same_year_contango": 1.0,
+      "same_year_backward": 1.01,
+      "months": 216
+    },
+    "note": "Median dollar volume a day, month by month; the count of fund shares is not in the lake.",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "contango_is_capped",
+    "link": "pressure",
+    "implication": "The slope has its longer tail on the backwardated side; extreme contango sits in gluts",
+    "refuted_if": "skew below 0 without 2008-12 to 2009-03 and 2020-03 to 2020-05",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "skew_all": -47.6,
+      "skew_without_gluts": 1.0,
+      "p01_pct": -7.1,
+      "p99_pct": 5.8,
+      "p01_calm_pct": -4.4,
+      "p99_calm_pct": 5.9,
+      "deepest_1pct_in_gluts": 0.85,
+      "days": 7572
+    },
+    "note": "The cap broke when tanks filled: outside two episodes the backwardated tail is the longer one.",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "interest_is_part_of_contango",
+    "link": "pressure",
+    "implication": "Bill interest is part of contango, so the slope plus interest is above zero more often",
+    "refuted_if": "the correction changes the sign on under 5% of days",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_sign_changed": 0.062,
+      "contango_share": 0.605,
+      "contango_share_after_interest": 0.543,
+      "median_slope_ann_bill_ge4": 0.9,
+      "median_slope_ann_bill_lt1": -5.8,
+      "contango_share_bill_ge4": 0.48,
+      "contango_share_bill_lt1": 0.73
+    },
+    "note": "High bills went with less contango, not more: scarcity moves the curve far more than interest.",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "sign_persists",
+    "link": "trace",
+    "implication": "The sign lasts for months",
+    "refuted_if": "month-end sign unchanged under 65% of the time",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "unchanged": 0.86,
+      "unchanged_c1c4": 0.91,
+      "spells": 52,
+      "median_spell_months": 3.0,
+      "longest_contango": 38,
+      "longest_backward": 29,
+      "acf1": 0.56,
+      "acf12": 0.08,
+      "months": 374
+    },
+    "note": "Few long spells and many short flips around zero.",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "month_end_is_typical",
+    "link": "trace",
+    "implication": "The month-end read agrees with the rest of the month and with other contract pairs",
+    "refuted_if": "agreement under 75%",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "month_end": 0.91,
+      "day_5": 0.94,
+      "day_10": 0.94,
+      "day_15": 0.91,
+      "c1c4": 0.91,
+      "c2c4": 0.89
+    },
+    "note": "Agreement with the majority sign of the month; pairs are compared at month-end.",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "lag_is_the_roll",
+    "link": "returns",
+    "implication": "USO minus the front price change equals the roll plus bill interest minus fees, same month",
+    "refuted_if": "slope outside 0.8 to 1.2 or R2 under 0.5",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "beta": 1.14,
+      "se": 0.07,
+      "r2": 0.86,
+      "beta_without_2020_04": 1.24,
+      "r2_without_2020_04": 0.69,
+      "lag_pct_year": -11.7,
+      "roll_plus_bills_pct_year": -7.4,
+      "months": 215
+    },
+    "note": "An accounting identity up to roll dates, fees and the clock of the close; not a finding.",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "spot_is_the_noise",
+    "link": "returns",
+    "implication": "Most monthly movement is front price; the roll adds up over years",
+    "refuted_if": "roll above 40% of monthly variance",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "roll_share_of_variance": 0.032,
+      "sd_front_month_pct": 10.5,
+      "sd_roll_month_pct": 3.1,
+      "years_roll_sign_is_slope_sign": 0.84,
+      "corr_front_roll": -0.19,
+      "front_pct_year": 4.5,
+      "roll_pct_year": -2.5
+    },
+    "note": "Same-month split of the contract-2 holder's log return, 1993-02 to 2024-03.",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "holder_paid_after_the_sign",
+    "link": "returns",
+    "implication": "Crude held after a backwardated month-end beats crude held after contango",
+    "refuted_if": "not run: no predictive look is released",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "Declared, not released, not run. The recorded replication holds.",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "equity_bear_hits_while_paid",
+    "link": "failure:equity_bear",
+    "implication": "The curve is still backwardated when a bear market starts; the front falls more than roll pays",
+    "refuted_if": "front price up on average inside bear markets",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "months": 29,
+      "front_pct_month": -4.89,
+      "roll_pct_month": -0.11,
+      "front_median": 0.59,
+      "contango_share": 0.59,
+      "entries": 4,
+      "entries_backwardated": 1,
+      "first_entries": "2001-03-12, 2008-07-14, 2020-03-12, 2022-06-13"
+    },
+    "note": "Same months only.",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "dollar_rally_hits_while_paid",
+    "link": "failure:dollar_rally",
+    "implication": "The front price falls in dollar rallies whatever the curve says",
+    "refuted_if": "front price up in dollar rallies",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "months": 29,
+      "front_pct_month": -3.37,
+      "in_contango": -3.3,
+      "in_backwardation": -3.6,
+      "n_contango": 22,
+      "n_backwardation": 7,
+      "roll_pct_month": -3.23
+    },
+    "note": "Dollar index from 2006 only.",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "supply_shock_in_contango",
+    "link": "failure:supply_shock",
+    "implication": "Large price jumps also happen in contango months",
+    "refuted_if": "no month with the front price up 10% or more in contango",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "jump_months": 48,
+      "in_contango": 22,
+      "share": 0.46,
+      "base_share": 0.59
+    },
+    "note": "Counts jumps, not their cause: no supply series in the lake.",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "contango_as_a_forecast",
+    "link": "failure:contango_forecast",
+    "implication": "Steep contango comes after large price falls, so the sign alone cannot tell cost from forecast",
+    "refuted_if": "slope unrelated to the past 12-month price change",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rank_corr_slope_past12m": 0.44,
+      "deepest_tenth_past12m_pct": -30.0,
+      "rest_past12m_pct": 8.0,
+      "front_same_month_contango": -0.26,
+      "front_same_month_backward": 1.3
+    },
+    "note": "Describes; it does not decide between storage cost and forecast: no inventories in the lake.",
+    "error": null,
+    "seconds": 0.0
+  }
+]

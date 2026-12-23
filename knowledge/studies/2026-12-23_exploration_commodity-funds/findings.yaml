@@ -1,0 +1,43 @@
+study: 2026-12-23_exploration_commodity-funds
+card: IDEA-053
+findings:
+  - zh: "商品基金亏掉的几乎就是换月价差：UNG 每年落后近月期货价 28.1 个百分点，同一年“下个月比这个月贵多少”占 26.6 个（16 年，相关 0.998）；USO 每年落后 12.8 个，价差占 8.3 个，三个年份占全部的 75%。这是算账，不是预测。"
+    where: "§2 图 1、图 2、表 2"
+    product: [commodity]
+    driver: [carry]
+    who_pays: "一直拿着近月期货基金的人，付给有仓库、能把货存到下个月的人"
+    when: always
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "同样是美国原油，把钱分在 12 个月份的 USL 在 2010-07 到 2025-09 是 −3%，只拿近月的 USO 是 −73%；2008 年起每年差 8.9 个百分点，去掉 2009、2016、2020 三年差 3.8 个。股票最差的月份里两只跌得差不多。"
+    where: "§2 图 3、表 3，§3 图 5"
+    product: [commodity]
+    driver: [carry]
+    who_pays: "只认近月、每月同一时间换月的基金的持有人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: none
+  - zh: "一篮子商品的十二个月收益和同期物价涨幅相关 +0.79（到 2020 年 +0.85），黄金 +0.03；国债 −0.55 几乎全来自 2021 年以后。但股票最差的 23 个月里一篮子平均 −3.1%（10% 波动），黄金 +0.9%：通胀保护和股灾保护不是一样东西。物价涨超 4% 的只有两段。"
+    where: "§4 图 6、图 7，§6 图 10"
+    product: [commodity, equity, multi_asset]
+    driver: [inflation]
+    who_pays: "怕物价、一直拿着长期国债的人"
+    when: during_stress
+    evidence: also_2022_2025
+    use: condition
+  - zh: "美元涨、商品跌的同月关系到 2021 年很清楚（一篮子 −0.63，176 个月），2022 年以后没有了（−0.01，45 个月）；黄金和美元的反向关系还在（−0.43 和 −0.51）。"
+    where: "§4 表 7"
+    product: [commodity, fx]
+    driver: [other]
+    who_pays: "无：这是描述，没有人在付钱"
+    when: always
+    evidence: contradicted_later
+    use: none
+  - zh: "近月比下个月贵的状态，原油成片出现（1993 年以来 41% 的月底），天然气只有 20%，集中在 11 月到 1 月和 6 月，2010 年后来回翻了 40 次：天然气的这个信号大半是季节，不是缺货。"
+    where: "§7 图 11，§8 图 12"
+    product: [commodity]
+    driver: [carry, calendar]
+    who_pays: "急着要货的买家"
+    when: always
+    evidence: also_2022_2025
+    use: none
