@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
+| [G281: does a second strategy help the base book, and does an optimizer beat equal volatility?](2026-12-23_combination_and_optimizers/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_组合和优化器_参考资料.html](2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html) | — |
 | [EDA: IDEA-009, does a hedge pay better the longer the crash lasts](2026-12-23_eda_crash-length/) | 2026-12-23 | complete | 2025-09-30 | [eda.md](2026-12-23_eda_crash-length/eda.md) | [IDEA-009](../reports/IDEAS.md#idea-009) |
 | [EDA: in contango the crude holder pays](2026-12-23_eda_crude-curve-holder/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_IDEA-060_原油基金换月_数据探索.html](2026-12-23_eda_crude-curve-holder/2026-12-23_IDEA-060_原油基金换月_数据探索.html) | [IDEA-060](../reports/IDEAS.md#idea-060) |
 | [EDA: IDEA-099, easing-state steepener, 3 months against 10 years](2026-12-23_eda_easing-steepener/) | 2026-12-23 | complete | 2021-12-31 | [2026-12-23_IDEA-099_降息做陡曲线_数据探索.html](2026-12-23_eda_easing-steepener/2026-12-23_IDEA-099_降息做陡曲线_数据探索.html) | [IDEA-099](../reports/IDEAS.md#idea-099) |
@@ -118,6 +119,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | the ten audit results of 2026-12-23 (counts, and the level of each finding; the raw texts hold exchange-derived values and stay outside the repo) | research lead's folder team/plans/2026-12-23_agents/audit/all_01.json to all_10.json | spot-checked — audit.json is written from them by build_page.py --refresh |
 | the check of the research home page of the same day (its count of confirmed points) | research lead's folder team/plans/2026-12-23_agents/page/result.json | spot-checked |
+
+## G281: does a second strategy help the base book, and does an optimizer beat equal volatility?
+
+`2026-12-23_combination_and_optimizers` · complete · data to 2025-09-30
+
+- **Question**: Does any saved strategy improve M-010 when it gets part of the risk, and is there a way of setting weights that beats equal volatility out of sample?
+- **Verdict**: Descriptive, no verdict changes: no second strategy at hand clearly improves M-010 (0.59; a tenth of IDEA-070 gives 0.594 on paper, 0.574 replayed); no optimizer beats equal volatility reliably (430 comparisons: 6 better, 50 worse); past returns say little about who earns next (rank correlation 0.26, 0.10 to 0.40 by start month).
+- **Next step**: look for a member that earns after the S&P 500 is taken out, correlation with M-010 below 0.2, own Sharpe near 0.4
+
+| Input | From | Check |
+|---|---|---|
+| saved daily returns of recorded runs (M-010's review, IDEA-070 paper and whole-share replay, the saved books of 20 other cards), of the base-book study and of the allocator ladder; SPY and the base book's ETFs | lake `yfinance/bars/etf_us/1d` | signed-off — the recorded runs are read, nothing is rerun; books on exchange data are left out; only aggregates and four of our own books are written |
+| 3-month bill rate DTB3 (cash) | lake `fred/macro/global/native` | signed-off — the rate of the day before, over the calendar days in between |
 
 ## EDA: IDEA-009, does a hedge pay better the longer the crash lasts
 

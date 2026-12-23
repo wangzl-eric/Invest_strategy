@@ -1,0 +1,77 @@
+# G281: does a second strategy help the base book, and does an optimizer beat equal volatility? (2026-12-23)
+
+Saved daily series only, to 2025-09-30: no strategy run, no recorded screen read again, no card changed. Page (Chinese):
+`2026-12-23_组合和优化器_参考资料.html`.
+
+## Answer
+
+1. **No second strategy at hand clearly improves the base book.** M-010 alone has Sharpe 0.59 (monthly, above cash,
+   2005-10 to 2025-02, 233 months). A tenth of the risk in IDEA-070 long only gives 0.594 with its paper series and 0.574
+   with its whole-share replay; at half, 0.51 and 0.40. SPY as a control gives 0.64 and 0.77: M-010 holds little stock
+   risk in twenty strong US stock years. That is no advice to add SPY.
+   Of 45 other saved books 8 clear the bar for a useful newcomer; after M-010 and SPY are taken out one still has t above
+   2, the best of the 45 and a failed screen of its own.
+2. **The default stays equal volatility.** Seven other ways of setting weights, 430 comparisons out of sample on five
+   member sets (2004-03 to 2025-09 at most): 6 clearly better (t above 2), 50 clearly worse (t below −2). 44 of the 50 are
+   the five methods that use correlations, nearly all on the set of 37 saved books, most of which failed their own tests.
+   (Figure 5 counts 460 and 51: it adds 30 comparisons of equal volatility with itself, sized as a whole or not.)
+3. **Past returns say little about the next years.** From one block of three years to the next, 2001-03 to 2025-02, the
+   ranking by volatility holds (rank correlation 0.85), by correlation about half (0.60), by Sharpe ratio little: 0.26 on
+   average over all 36 months the blocks can start in, 0.10 to 0.40. The optimizer that uses past returns looks best in
+   hindsight and shrinks most (0.81 to 0.34 on the four members with IDEA-070). It is not the one that loses clearly:
+   better than equal volatility on two of the five sets, worse on three, none of it clear.
+4. **The next member** must earn something after the S&P 500 is taken out, have a correlation with M-010 below about 0.2
+   and a Sharpe ratio of its own near 0.4 (0.37 at correlation 0.2 for +0.05 at a quarter of the risk).
+
+## Files
+
+| File | What it is |
+|---|---|
+| `study.py` | the mixes, the saved books, the bar for a newcomer; writes `results.json` |
+| `optimizers.py` | eight ways of setting weights, walked forward (called by `study.py`, about 20 s) |
+| `results.json` | aggregates, and the daily returns above cash of M-010, M-230, M-231 and M-001 at 10% volatility; no vendor price |
+| `build_page.py` | the page; reads only `results.json` |
+| `explore_cells.py`, `eda.ipynb` | the notebook: other members, shares and ways of sizing |
+| `findings.yaml` | what is kept for later ideas |
+
+```bash
+export IBKR_SHARED_ROOT=<main checkout with data/ and data_lake/>
+python knowledge/studies/2026-12-23_combination_and_optimizers/study.py
+python knowledge/studies/2026-12-23_combination_and_optimizers/build_page.py
+```
+
+## How the numbers are made
+
+- Two windows. 233 months: M-010 as its review saved it, full months both series share. 229 months (2006-09 to 2025-09):
+  M-010 carried on to 2025-09-30 by `2026-12-12_base_book_components`, sizes from the volatility known a month earlier.
+- Every member at 10% volatility, then risk shares. The 233-month table scales with the whole window (display only);
+  with the past 36 months instead (197 months) M-010 is 0.485, plus a tenth 0.491 (paper), 0.476 (replay), 0.539 (SPY).
+- Month-end drawdowns flatter: M-010 sized to 10% daily volatility is −28.4% on days (2020-03-18) and −14.0% on the month
+  ends of the same series (229 months). Sized to 10% monthly volatility it is −16.4% on month ends. The page's table 11
+  lists every version of the base book's Sharpe ratio and drawdown.
+- Rank persistence: every one of the 36 start months once, so that the arbitrary start does not choose the number; the
+  start months share most of their data and are no independent evidence.
+- The replay: $50,000, whole shares, next open, commissions with their minimum, 5 bp slippage.
+- Optimizers: past 1, 3 or 5 years, monthly or quarterly, 5 bp of what is traded.
+- t of a gap between two Sharpe ratios: Ledoit and Wolf (2008), dependent months allowed; optimizers: Newey-West.
+
+## What was tried
+
+751 combinations and 1,005 optimizer variants in the first pass, about 375 more in the check (nearly all repeats). The
+best of so many is partly luck: the best of 45 saved books (IDEA-051 long-short, t 2.9 after M-010 and SPY) has a p-value
+near 0.14 once multiplied by 45, and it failed its own screen.
+
+## Left out
+
+- Every book on exchange data (licence): in no number, chart, table or count here.
+- Three of the 45 saved books read the VIX (IDEA-047 and both of IDEA-052): counted, not drawn. The 37-book set has these
+  three and IDEA-096 as members.
+- IDEA-074 (reading restriction): only in the total of 751.
+
+## Limits
+
+- Twenty years, one US bull market: gaps of 0.1 to 0.2 in Sharpe can mostly not be told apart (the exception: SPY beside M-010
+  from 2010, t 2.2).
+- "No equal-risk mix with 070 beats M-010" holds with sizes from all past years or fixed ones, not with 3 years (0.51
+  against 0.49 long only, 0.55 long-short, 0.58 both) or 1 year. No gap is clear either way.
+- The replay was made at one starting capital only.
