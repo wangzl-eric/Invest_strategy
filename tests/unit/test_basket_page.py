@@ -390,6 +390,7 @@ def test_a_book_starts_on_the_first_day_it_holds_something(world):
     world.v.covers["IDEA-902"] = cover
     text = seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
     assert "2014-07-01 到 2019-12-31，共 66 个月" in text
+    assert "每本账从第一次有持仓的那天算起，前面空着的日子不算。" in text
 
 
 @pytest.mark.parametrize("scope", ["cross_sectional", "time_series"])
@@ -1000,6 +1001,10 @@ def test_the_question_is_asked_of_the_replay_too(world):
     both = {"pool": HELD, "new": traded}
     again = bk.against_pool("new", both, basket.market(world.desk.reader))
     assert (real.gap, real.t) == pytest.approx((again.gap, again.t), abs=1e-12)
+    # on the screen's own clock a mix with the pool would get another volatility
+    for mix in ("little", "after"):
+        there, here = (getattr(a, mix)["sharpe"] for a in (real, again))
+        assert there == pytest.approx(here, abs=1e-12), mix
     same = traded[FIRST:]
     own = same.mean() / same.std() * np.sqrt(252)
     assert r.real.at[TRADED, "sharpe"] == pytest.approx(own, abs=1e-12)
