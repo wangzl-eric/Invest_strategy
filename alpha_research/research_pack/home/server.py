@@ -4,6 +4,9 @@
 addresses under ``/research_browser/``. It listens on this machine only, answers only requests addressed to localhost (so
 another web page cannot read it through a renamed host), and serves only the folders named here. ``/lab`` sends a click on
 to the same file in JupyterLab (G256, :mod:`lab`).
+
+It writes one thing: a line of the strategy basket's own file (G278, :mod:`basket`), on a POST that only a page of this
+server can send.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ from typing import Dict, Optional, Tuple
 from urllib.parse import unquote, urlsplit
 
 from alpha_research.research_pack.home import (
+    basket,
     browser,
     findings_view,
     lab,
@@ -43,6 +47,9 @@ DATA_DIRS = (
 )  # what browser pages load
 REPO_PAGES = reports.REPO_PAGES
 _TOPIC = re.compile(r"^/topic/(IDEA-\d{3})(/family)?/?$")
+_BASKET = re.compile(r"^/basket/(look|keep|drop)$")
+FRAMES = "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*"
+MOST_BYTES = 2048  # of a POST's body
 Reply = Tuple[int, str, bytes]
 #: a saved copy of the home page sends the reader to the live one
 _TO_HOME = (
@@ -82,6 +89,7 @@ class App:
         from alpha_research.research_pack.index import CSS
 
         self.home, self.data, self.reports, self.css = home, data, reports, CSS
+        self.basket = basket.Desk(home, data)
 
     def links(self, base: str = "", view: Optional[state.View] = None) -> page.Links:
         tests = self.data / "research_browser/tests"
@@ -113,6 +121,10 @@ class App:
         if path in ("/findings", "/findings/"):  # the findings library (G247)
             v = self.home.view()
             return self._html(findings_view.page_html(v, self.links("", v)))
+        if path in ("/basket", "/basket/"):  # the strategy basket (G278)
+            v = self.home.view()
+            query = urlsplit(raw).query
+            return self._html(self.basket.page(v, self.links("", v), query))
         if topic:
             v = self.home.view()
             th = self.home.thread(v, topic[1], bool(topic[2]))
@@ -140,6 +152,15 @@ class App:
                     body = layer.no_upload(body)
                 return status, kind, body
         return self._none()
+
+    def post(self, raw: str, body: bytes) -> Reply:
+        """The one write: a line of the strategy basket's file (G278). The handler has checked who sends it."""
+        what = _BASKET.match(urlsplit(raw).path)
+        if not what:
+            return self._none()
+        status, told = self.basket.post(self.home.view(), what[1], body)
+        said = json.dumps(told, ensure_ascii=False).encode()
+        return status, "application/json; charset=utf-8", said
 
     @staticmethod
     def _html(text: str) -> Reply:
@@ -294,12 +315,48 @@ def _handler(app: App, port: int):
                         reply = (head[0], head[1], head[2])
                     else:
                         reply = app.get(self.path)
+                        asked = unquote(urlsplit(self.path).path)  # as App.get reads it
+                        if asked.rstrip("/") == "/basket":
+                            # its script records what was looked at, so no other site may load it in a frame
+                            extra = {"Content-Security-Policy": FRAMES}
                 except (
                     Exception
                 ) as exc:  # noqa: BLE001 — one bad request must not end the server
                     self.log_error("%s: %r", self.path, exc)
                     told = f"页面生成失败：{type(exc).__name__}: {exc}"
                     reply = (500, "text/plain; charset=utf-8", told.encode())
+            self._send(reply, extra)
+
+        def do_POST(self) -> None:  # noqa: N802
+            """Only from a page of this server: another site can send neither this Origin nor, without asking first
+            (and nothing here answers that question), this header."""
+            host, size = self.headers.get("Host", ""), -1
+            told = self.headers.get("Content-Length", "")
+            if told.isdecimal() and len(told) < 7:
+                size = int(told)
+            body = self.rfile.read(max(0, min(size, 16 * MOST_BYTES)))
+            plain = "text/plain; charset=utf-8"
+            if (
+                host not in hosts
+                or self.headers.get("Origin") != f"http://{host}"
+                or self.headers.get("X-Research-Home") != "basket"
+                or self.headers.get_content_type() != "application/json"
+            ):
+                reply: Reply = (403, plain, b"only from the page itself")
+            elif not 0 < size <= MOST_BYTES:
+                reply = (413, plain, b"too long")
+            else:
+                try:
+                    reply = app.post(self.path, body)
+                except (
+                    Exception
+                ) as exc:  # noqa: BLE001 — one bad request must not end the server
+                    self.log_error("%s: %r", self.path, exc)
+                    why = json.dumps({"why": type(exc).__name__}).encode()
+                    reply = (500, "application/json; charset=utf-8", why)
+            self._send(reply, {})
+
+        def _send(self, reply: Reply, extra: Dict[str, str]) -> None:
             status, kind, body = reply
             self.send_response(status)
             self.send_header("Content-Type", kind)

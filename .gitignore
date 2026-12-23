@@ -119,6 +119,8 @@ data/signal_runs/
 .ipynb_checkpoints/
 data/research_browser/
 data/research_tracker/
+# the owner's list of strategy baskets and which ones were looked at (G278), written by the home page
+data/strategy_baskets/
 
 # UP-8 planted-signal harness: simulated runs (never research results)
 data/planted_runs/

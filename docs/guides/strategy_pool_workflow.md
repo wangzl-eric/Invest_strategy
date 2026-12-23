@@ -308,6 +308,36 @@ are allowed; `retired` is terminal. Every transition is appended to `state_histo
 timestamp and reason. State lives in the `strategy_pool` table (`core/models.py`); the
 manifest in git remains the canonical spec.
 
+### Before a strategy enters: look at it beside the pool (G278, 2026-12-23)
+
+`http://localhost:8765/basket` (策略篮子 on the research home page) puts saved strategies together like a shopping cart and
+shows what one more would do to the pool. A strategy that is weak alone can still earn a place if it moves differently from
+what is there. Read three things, in this order:
+
+1. **The hurdle.** A small position raises the pool's Sharpe only if the strategy's own Sharpe is above *its correlation with
+   the pool x the pool's Sharpe* (Benhamou & Guez 2018, arXiv:1807.09864, proposition 3). A pool at 0.5 and a correlation of
+   0.3 ask for 0.15. The page also gives the t of the gap: well below 2, the gap can be luck. Level with the hurdle (0.00
+   apart) it makes no difference whether the strategy goes in.
+2. **The bad months.** What each earned in SPY's worst tenth of months, and in how many of them both lost money. Two
+   strategies that part company in calm years and fall together in a crash do not diversify. The correlation inside those
+   months stands beside it, but does not decide: two books that lose in every one of them can still show a negative number.
+3. **Before and after,** at 10% volatility: Sharpe, drawdown and Calmar of the pool, with a small part of the new strategy (one to
+   nine of the pool, both at the same volatility), and with the share the chosen weighting gives it. The page says both shares,
+   of the money and of the risk: half the money can be nearly all the risk, and the small part is often 4% of it, not a tenth.
+
+A saved book is worked out on paper, except a review of today, which saves its share-by-share replay as its curve. Where another run has
+a replay beside its book, the page asks the hurdle of both and answers with the worse one. IDEA-070 long only is the example: on paper 0.22 against a hurdle of 0.16, bought and sold in whole shares 0.07, so the
+answer is no for now: 卡片通过了，纸面也过了门槛，但逐股回放没过，先不加. That answer is the first line of the result. The basket's Sharpe stands under it, and where the replays make it lower, that number comes
+first: 0.38 for the pool with this one, 0.46 on paper, 0.52 for the pool alone.
+
+What it is not: a test, a gate or a registration. Every number is in sample, from the returns the recorded runs saved; nothing
+is run again and nothing is written to `strategy_pool`. 存下这个篮子 only keeps a basket on the owner's own list. A strategy
+still enters as a candidate through `review run`, and `pool promote` still takes the owner's word. The page counts the
+different baskets that were looked at; one strategy read beside the pool is one of them, and so are the same strategies under
+another weighting (of two strategies the first three weightings are the same basket and count once). If one becomes a card, that count goes into its `n_trials`: the best of many looks good by luck. A run whose spec folder holds `WITHHELD.md` is marked
+只在本机看，不要外传: its numbers stay out of git, PRs and messages. A book without the mark is not cleared by that. The calculation is `alpha_research/portfolio/basket.py`; how the page works is in
+[research_home_page.md](research_home_page.md#the-strategy-basket-g278-owner-by-voice-2026-12-23).
+
 ### Research-only futures books (UP-6, DX40)
 
 Futures are research-only until Phase 6. A manifest that trades futures names them in
@@ -321,7 +351,8 @@ an ETF (`SIL`).
   micros) and `signal_only` (the rest) are both fine for research.
 - **Verdict:** a research-only book that passes its gates is labelled `RESEARCH_ONLY`; the gate
   verdict stays in `gates.json` as `gate_verdict`.
-- **Pool:** the book registers at `candidate` and `promote --to paper|live` refuses it.
+- **Pool:** the book registers at `candidate` and `promote --to paper|live` refuses it. The strategy basket (above) reads
+  `RESEARCH_ONLY` as a pass that may not be traded yet (正式评审过了，但只供研究，还不能上模拟盘) and asks for margin, not a loan.
 - **Spec hash:** `futures_roots` enters the hash only when set, and `research_only` never does,
   so every ETF manifest keeps its hash.
 - **Review run:** `python -m alpha_research.review run <manifest>` runs the full battery on a
@@ -435,9 +466,10 @@ refuses an `eda.md` that recommends `close` without it (`knowledge/shared/eda/fa
 | strategy_id | track | state | note |
 |---|---|---|---|
 | `sector_rotation_v1` | etf_rotation | retired (2026-10-02) | Phase 1 reference strategy. First review (run `ee3a7b06`, 2026-06-12): net Sharpe 0.84, cash included, vs EW baseline 0.83 → REVISE. Re-test over cash (run `dbc75d7c`): Sharpe 0.747 vs 0.707, DSR 0.813 (< 0.95 gate), too short a history, no alpha over the benchmarks (t 0.85). Its high-yield spread rule had no data before November 2023, so no run tests that rule. |
-| `rp_trend_book_v1` | etf_rotation | candidate | Risk-parity book with a trend gate. Review run `d8cba4eb` (2026-11-04): Sharpe over cash 0.52. Not promoted. |
+| `rp_trend_book_v1` | etf_rotation | candidate | Risk-parity book with a trend gate. Review run `d8cba4eb` (2026-11-04): Sharpe over cash 0.52, verdict FORCED: finished with `--force` after the data check had failed on CPER's extreme returns. Not promoted. |
 
-The live list is `python -m alpha_research.pool list`; this table was checked against it on 2026-12-23.
+The live list is `python -m alpha_research.pool list`, and the 策略篮子 page of the home page names its members; this table was
+checked against it on 2026-12-23.
 
 ## 6. Troubleshooting
 
