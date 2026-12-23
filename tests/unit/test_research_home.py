@@ -2142,6 +2142,7 @@ def test_a_late_run_saved_above_cash_does_not_give_up_the_bill_rate_twice(tmp_pa
 
     c = late("book:excess", "60/40:excess")
     assert c.above_cash and c.cash is None and c.same_vol
+    assert c.bench_zh == "对照：60/40"  # the mark in the registry is no part of its name
     for got, name in ((c.drawn_sharpe, "book"), (c.bench_sharpe, "60/40")):
         own = d[name].mean() / d[name].std() * 252**0.5
         assert got == pytest.approx(own, abs=1e-3), name

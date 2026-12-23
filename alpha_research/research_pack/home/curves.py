@@ -357,7 +357,8 @@ class Reader:
                 c.bench_daily = series(blob, bench_spec)
                 if bool(c.bench_daily.attrs.get("above_cash")) != c.above_cash:
                     raise ValueError("the line to beat is on another basis")
-                c.bench_zh = f"对照：{bench_spec.partition('#')[2].partition('@')[0]}"
+                name = bench_spec.partition("#")[2].partition("@")[0]
+                c.bench_zh = f"对照：{name.removesuffix(EXCESS)}"
             if not c.above_cash:
                 c.cash = self.bills(book.index)
             c.note = _late_note(c, book, bool(bench_spec))

@@ -350,10 +350,6 @@ class Added:
     little: pd.Series  # nine parts of the pool and one of the newcomer (LITTLE),
     after: pd.Series  # the pool and the newcomer, weighted by the method
 
-    @property
-    def clears(self) -> bool:
-        return self.gap > 0
-
 
 def against_pool(
     new: str,

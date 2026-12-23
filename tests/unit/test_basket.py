@@ -297,7 +297,7 @@ def test_against_the_pool_before_and_after(four):
         sharpe(0.9 * own["a"] + 0.1 * own["b"])
     )
     assert out.line == pytest.approx(out.corr["month"].value * out.before["sharpe"])
-    assert out.clears == (out.own["sharpe"] > out.line)
+    assert (out.gap > 0) == (out.own["sharpe"] > out.line)
     lost = bk.monthly(own * 0.10 / np.sqrt(252)) < 0  # each at 10% volatility
     month = bk.monthly(f.join(four["market"].rename("m")))["m"]
     bad = month <= month.quantile(0.10)

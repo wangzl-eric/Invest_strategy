@@ -442,12 +442,12 @@ Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-
 | 现有底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate |
 | 没通过或还没定论的 | every other card whose recorded run saved its daily returns, by the one run that stands on its cover, behind a switch that is off, each marked. A card's other runs are not on the shelf; never a sandbox curve |
 
-A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the
-covers do, and its labels are this page's own (在策略池, 入池备选). Each line says in words which saved book it is (long only, long
-and short, gated); a book that DX163 does not allow to be held is marked 只作比较. The first visit has the pool and the passed cards
-ticked, each in the form that can be held. A passed card's own page has the link 「放进篮子看」 (`/basket?card=IDEA-0NN`): it opens
-with that card and the pool ticked. A book that cannot be read stays on the shelf and says why; when the ledger itself cannot be
-read, the shelf says 这里不全 and why.
+A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the covers do,
+and its labels are this page's own (在策略池, 入池备选). Each line says in words which saved book it is (long only, long and short,
+gated); a book that DX163 does not allow to be held is marked 只作比较, and so is one whose saved weights are lost, since nobody can
+tell whether it sold short. The first visit has the pool and the passed cards ticked, each in the form that can be held. A passed
+card's own page has the link 「放进篮子看」 (`/basket?card=IDEA-0NN`): it opens with that card and the pool ticked. A book that cannot be
+read stays on the shelf and says why; when the ledger itself cannot be read, the shelf says 这里不全 and why.
 
 **A run that may not leave this computer.** When the folder of its spec holds `WITHHELD.md`, its line on the shelf, every panel of
 a result that uses it and its line on the kept list say 「只在本机看，不要外传（交易所授权）」. That is read from the folder, there is no
@@ -455,28 +455,45 @@ list to keep. The picture that the chart's own camera button saves does not carr
 
 **What it computes** (`alpha_research/portfolio/basket.py`, pure functions):
 
-- **Weights.** 等波动等权 (default: each strategy to 10% volatility, then 1/N), 等本金, 等风险贡献, 最小波动. None uses average
-  returns. A new method is one line in `WEIGHTINGS`; the page's menu follows. Under the table of weights the page judges the
-  **sum** of the multiples, not the largest one: two books at 0.60 times their saved size each are 1.20 in all, which takes
+- **Weights,** in the menu's order: 同样波动 (default: each strategy to 10% volatility, then 1/N), 每个策略贡献一样多的风险, 最分散 (more of what
+  moves least with the rest), 等本金 as the plain reference. None uses average returns, and the menu says that none of the methods
+  tried beat the default reliably out of sample. A new method is one line in `WEIGHTINGS`; the menu follows. A key that is renamed
+  goes into `RENAMED`, so that a kept basket and a bookmark still open. When both books of one card are ticked, the page warns
+  that one idea then gets about twice the weight, and names the one that can be held. Under the table of weights the page judges
+  the **sum** of the multiples, not the largest one: two books at 0.60 times their saved size each are 1.20 in all, which takes
   borrowed money although neither is above 1. Only books that tie up money are added up for that sentence: a cross-sectional
   long-short book and a futures book need more margin, not a loan.
-- **The basket, the pool and SPY at 10% volatility** (DX160, DX162) over the years that the ticked strategies and the pool all share: Sharpe, return
-  a year above cash, drawdown, Calmar, worst month, beta, the average month when SPY falls hardest. The curves are the shared
-  book chart with `same_vol="only"`: above cash, at 10% volatility from whatever start is picked, no switch to another size.
-- **Worth adding?** A small position raises the pool's Sharpe only if the strategy's own Sharpe is above *its correlation with
-  the pool x the pool's Sharpe*. Example: a pool at 0.5 and a correlation of 0.3 ask for 0.15. Beside that hurdle stand four
-  columns: 池子, 放一成风险 (one part of it to nine of the pool, each at the same volatility), 按所选办法放 (its share by the weighting picked), 它自己. The
-  sentence above them gives both shares, of the money and of the risk. Clearing the hurdle and still doing worse in the third
-  column is normal: half is too much. When its own Sharpe and the hurdle are 0.00 apart, the answer is 和门槛一样高，加不加差不多.
+- **The basket, the pool and SPY at 10% volatility** (DX160, DX162) over the years that the ticked strategies and the pool all
+  share, each book from the first day it holds something, as on its cover (`curves.held`, G277): Sharpe, return a year above cash,
+  drawdown, Calmar, worst month, beta, the average month when SPY falls hardest. The curves are the shared book chart with
+  `same_vol="only"`: above cash, at 10% volatility from whatever start is picked, no switch to another size.
+- **Worth adding?** A small position raises the pool's Sharpe only if the strategy's own Sharpe is above *its correlation with the
+  pool x the pool's Sharpe*. Example: a pool at 0.5 and a correlation of 0.3 ask for 0.15. Beside that hurdle stand four columns:
+  池子, 放一成风险 (one part of it to nine of the pool, each at the same volatility), 按所选办法放 (its share by the weighting picked), 它自己.
+  For a strategy that reaches its hurdle the sentence above them gives both shares, of the money and of the risk. Clearing the
+  hurdle and still doing worse in the third column is normal: half is too much. When its own Sharpe and the hurdle are 0.00 apart,
+  the answer is 和门槛一样高，加不加差不多. A strategy that has not passed is told 先不能加 even above its hurdle, and one that cannot be held
+  只作比较.
+- **On paper and share by share.** Where the run has a saved replay (`stages/05b_native/native_returns_<book>.parquet`; whole
+  shares, the next open, IBKR's commissions, slippage), its Sharpe stands beside the saved book's, both above cash. More than 0.10
+  lower (`PAPER_BETTER`), and the page says that the saved curve is better than what can be held; the line under the headline then
+  gives the basket's Sharpe once more, with every usable replay in place of its book. The hurdle is asked of both and **the worse
+  one is the answer**: it leads the strategy's own paragraph and fills its two small tables, whose corner names it. A book without
+  a replay says 没有回放; a replay with more than ten days missing, at either end or in between, or one that hardly moves, is not
+  used, and the page says so. What comes off a replay is the interest its idle money was credited, plus what the bullet on the
+  bill rate below takes off the saved book. A replay is a diagnostic: it changes no verdict. The curves, tables 1 and 2 and the
+  correlations between pairs use the saved returns. A review of today saves its replay as its curve, so there is one number,
+  存下来的就是它.
 - **Correlations** by month: all months, SPY's worst tenth, and after the part that moves with SPY is taken out; by day too, for
-  reference. A screen's day runs open to open and a review's close to close, so daily correlations between the two are too low.
-  In SPY's worst months the page counts first in how many of them both lost money, with one strategy ticked too: the correlation there can be negative for two
-  books that lose in every one.
+  reference. A screen's day runs open to open and a review's close to close, so daily correlations between the two are too low. In
+  SPY's worst months the page counts first in how many of them both lost money, with one strategy ticked too: the correlation
+  there can be negative for two books that lose in every one.
 - **All of the bill rate.** A screen takes only 70% of it (DTB3 / 360 a session; known issue G6, PR #199 is with the owner) off
-  the books that owe it, which are all but the long-short one of a cross-sectional signal and the books of a futures run; reviews, conditions, M-020 and SPY give
-  up all of it. The page takes the rest off, worked out from the run's own saved scores, so that all stand on one footing. A
-  screen's Sharpe is therefore a little lower here than in its own report: IDEA-070 long only is 0.23 over the pool's years, 0.25
-  as saved. No recorded number changes. When the saved scores do not give the saved book back, the result says so by name.
+  the books that owe it, which are all but the long-short one of a cross-sectional signal and the books of a futures run; reviews,
+  conditions, M-020 and SPY give up all of it. The page takes the rest off, worked out from the run's own saved scores, so that
+  all stand on one footing. A screen's Sharpe is therefore a little lower here than in its own report: IDEA-070 long only is 0.22
+  over the pool's years, 0.02 lower than with the saved rate. No recorded number changes. When the saved scores do not give the
+  saved book back, the result says so by name.
 - Intervals and t by formula, nothing simulated (DX155, DX156). Nothing after 2025-09-30, no strategy run again or extended.
 
 **存下的篮子.** 「存下这个篮子」 adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name

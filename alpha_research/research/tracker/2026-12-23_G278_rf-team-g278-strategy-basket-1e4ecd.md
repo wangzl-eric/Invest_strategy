@@ -8,19 +8,35 @@
   correlations by month, in SPY's worst months and beyond the market, with intervals by formula.
 - 存下这个篮子 keeps a basket on the owner's own list, a file outside git, and the page counts the baskets looked at. Nothing is registered, promoted or run again; no gate, config
   value or ledger row changed. It is the home server's first write route: one file, a page of this server only, 2 KB, a fixed shape.
-- First use, IDEA-070 beside the pool (one member: M-010, a candidate), 235 common months 2005-09 to 2025-03, above cash, in sample. The pool's Sharpe is 0.52, its
-  drawdown -25.9%. **Long only, the form that can be held:** Sharpe 0.23; correlation +0.31 by month (95% +0.19 to +0.42); hurdle 0.16, cleared by 0.06 with t 0.3;
-  the pool stays at 0.52 with a tenth of the risk in it (1.7% of the money) and goes to 0.46 at an equal share (14% of the money), drawdown -27.6%; in SPY's worst
-  months it loses 4.5% a month against the pool's 0.4%, and in 15 of those 24 months both lose. **Long and short, for comparison:** Sharpe 0.23, correlation +0.07,
-  hurdle 0.04, t 0.8; 0.54 with a tenth, 0.51 at an equal share. Reading: what makes 070 move differently is its short side. The form that can be held clears the
-  hurdle by an amount that can be luck, and an equal share is too much.
+- First use, IDEA-070 beside the pool (one member: M-010, a candidate), 235 common months 2005-09 to 2025-03, above cash, in sample. The pool's Sharpe is 0.52,
+  its drawdown -25.9%. **Long only, the form that can be held:** Sharpe 0.22 on paper, 0.07 when the same targets are bought and sold in whole shares with
+  IBKR's costs. The hurdle is 0.16 for both (correlation +0.32 by month, 95% +0.20 to +0.43): paper clears it by 0.05 with t 0.3, the replay does not. With a
+  tenth of the risk in it (1.7% of the money) the pool stays at 0.52 (0.51 by the replay); at an equal share (14% of the money) it goes to 0.46 (0.38), drawdown
+  -27.6%; in SPY's worst months it loses 4.5% a month against the pool's 0.4%, and in 15 of those 24 months both lose. **Long and short, for comparison:** 0.22
+  on paper, correlation +0.07, hurdle 0.04, t 0.8, 0.54 with a tenth and 0.50 at an equal share; by its replay 0.06, level with its hurdle. Reading: what makes
+  070 move differently is its short side, which cannot be held. The form that can be held clears the hurdle on paper only, so the page answers
+  纸面过了门槛，但逐股回放没过，先不加.
 - **The bill rate, corrected on the page.** A screen takes only 70% of it (DTB3 / 360 a session, known issue G6, PR #199 with the owner) off its long-only book; a review
-  and SPY give up all of it. The page takes the rest off first, from the run's own saved scores. Before that, 070 long only read 0.25 and its margin 0.08 (t 0.4); the
-  answer is the same. No run was repeated and no recorded number changed.
+  and SPY give up all of it. The page takes the rest off first, from the run's own saved scores: 070 long only is 0.02 lower for it. No run was repeated and no recorded
+  number changed.
 - After the lead's decisions and an independent reader's check (10:45): borrowed money is judged by the sum of the multiples; the chart shows only curves at 10%
   volatility; one strategy ticked by itself counts as a look, only the pool itself does not; the shares of money and of risk are both said; a run whose spec folder
   holds `WITHHELD.md` carries 只在本机看，不要外传; a margin of 0.00 reads 和门槛一样高; labels as on the home page. My own second look added the count of bad months both
   lost, a pool member read by its own run, and plain words where a ledger or a file cannot be read.
+- After the lead's messages of 11:12 and of the optimizer study: each strategy's replay stands beside its paper Sharpe, and the hurdle is asked of both (nine of
+  the 46 saved books have a replay; only the two of IDEA-070 differ by more than 0.10). For the long-only one most of it (about 0.09 of 0.15) comes from screen
+  rule set 3's no-trade band, found by the lead: on paper a fund whose target is 0 keeps a rest, the replay sells it. About 53 such funds at 0.35% each hold 19%
+  of the money; before costs the Sharpe is 0.26 with them and 0.16 without (2005-09 to 2025-03). What a $50,000 account pays per order, and whole shares, are
+  the other part. 最小波动 is now 最分散 (`most_diversified`; `least_vol` still opens), the menu's order and its one sentence are the lead's, and two books of one card
+  ticked together get a warning.
+- **What comes off a replay.** Its idle money was credited the run's own rate, 70% of the bill rate for a screen. The page takes that off, and then the same rest as on
+  paper. Taking off the whole bill rate would charge interest that nobody was paid: 0.01 of Sharpe for 070 long only, 0.10 for long and short.
+- PR #466 (G277) merged in: every book starts on the first day it holds something, here as on the covers. The pool starts on 2005-09-02 instead of 09-01; seven cards lose
+  idle days that made them look calmer; whether a book clears its hurdle does not change for any of them.
+- Second look, four read-only checks and one that checked them (numbers, words, code, the merge): the basket's Sharpe with every usable replay in place of its
+  book stands under the headline (pool plus 070 long only 0.46 on paper, 0.38 by the replay, the pool alone 0.52); each strategy's paragraph and its two small
+  tables speak for the version that decides; M-010's saved curve is its replay and is no longer told as two; a book that sold short or lost its weights is for
+  comparison only; a replay with more than ten days missing, or one that hardly moves, is not used and the page says so. No recorded number changed.
 - Two things worth knowing for later work. A screen's day runs open to open and a review's close to close, so a mix of the two added up day by day looks too calm and
   its Sharpe up to 0.05 too high; the basket's volatility then comes from monthly correlations (`book_chart` got `vol_times` for it, off by default, and
   `same_vol="only"` for curves that come in at 10% volatility already). Screens save returns above cash (above 70% of it for a long-only book, see the bill rate),
