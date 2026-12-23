@@ -218,7 +218,9 @@ class TestHoldout:
             assert f"{v:.2f}" in line
         html = (HERE / "2026-12-16_IDEA-095_多放股票急跌止损_回测.html").read_text()
         assert "<!-- 这里留给主管的读法 -->" in html and "[[" not in html.split("<script>")[0]
-        assert "x0:'2022-01-01'" in html
+        # the shared chart (G139) draws the line where the unseen years begin, and a button starts the chart there
+        assert '"marks":[["2022-01-01","样本外 →"]]' in html
+        assert 'data-s="2022-01-01">从 2022 年初起（只看样本外）<' in html
 
     def test_the_pick_follows_from_the_saved_ranks(self):
         grid = _json("grid")
