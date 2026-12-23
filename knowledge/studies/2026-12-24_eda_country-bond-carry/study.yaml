@@ -1,0 +1,61 @@
+id: 2026-12-24_eda_country-bond-carry
+date: 2026-12-24
+title: "EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration"
+question: "When the level of world rates is taken out, do countries differ enough in the slope of their curves, for long enough and in turns, to make a carry position worth its leverage and its cost, and can the return be built from the monthly yields in the lake?"
+status: active
+kind: eda
+card: IDEA-098
+data_cutoff: 2025-09-30
+inputs:
+  - name: 10-year government bond yields of eight countries, monthly averages (OECD through FRED)
+    dataset: fred/macro/global/native
+    series: [IRLTLT01AUM156N, IRLTLT01CAM156N, IRLTLT01CHM156N, IRLTLT01DEM156N, IRLTLT01FRM156N, IRLTLT01GBM156N, IRLTLT01JPM156N, IRLTLT01SEM156N]
+    read_from: 1955-01-01
+    frequency: monthly
+    check: signed-off
+  - name: 3-month interbank rates of the same eight countries, monthly averages (Australia 1969-11 treated as missing)
+    dataset: fred/macro/global/native
+    series: [IR3TIB01AUM156N, IR3TIB01CAM156N, IR3TIB01CHM156N, IR3TIB01DEM156N, IR3TIB01FRM156N, IR3TIB01GBM156N, IR3TIB01JPM156N, IR3TIB01SEM156N]
+    read_from: 1956-01-01
+    frequency: monthly
+    check: signed-off
+  - name: share price indices of the same eight countries, monthly averages, without dividends
+    dataset: fred/macro/global/native
+    series: [SPASTT01AUM661N, SPASTT01CAM661N, SPASTT01CHM661N, SPASTT01DEM661N, SPASTT01FRM661N, SPASTT01GBM661N, SPASTT01JPM661N, SPASTT01SEM661N]
+    read_from: 1986-11-01
+    frequency: monthly
+    check: signed-off
+  - name: US 3-month bill, 7-year and 10-year Treasury yields (1970 to 1992 are reserved and not read), Baa spread, volatility index as a monthly state
+    dataset: fred/macro/global/native
+    series: [DTB3, DGS7, DGS10, BAA10Y, VIXCLS]
+    read_from: 1993-01-01
+    frequency: daily
+    check: signed-off
+  - name: Fed funds rate, US CPI, dollar index, as states
+    dataset: fred/macro/global/native
+    series: [DFF, CPIAUCSL, DTWEXBGS]
+    read_from: 1992-01-01
+    check: signed-off
+  - name: SPY, its trading days only (the calendar of regimes.py)
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY]
+    read_from: 1993-01-29
+    frequency: daily
+    check: signed-off
+  - name: 10-year bond futures of the US, UK, Canada, Japan and Germany, last price of each week
+    dataset: pysystemtrade/futures_chain/pst/native
+    series: [US10, GILT, CAD10, JGB, BUND]
+    read_from: 1993-01-01
+    read_to: 2010-05-31
+    frequency: weekly
+    check: signed-off
+    note: "signed off for weekly and monthly returns and for the years before 2010-06 (SL-001)"
+  - name: NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml)
+    source: NBER Business Cycle Dating Committee
+    series: [NBER]
+    read_from: 1953-07-01
+    check: spot-checked
+report: eda_plan.md
+ideas: [IDEA-098]
+verdict: ""
+next_step: "run the checks of the plan"
