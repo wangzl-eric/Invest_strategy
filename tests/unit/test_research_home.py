@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -1215,23 +1216,30 @@ def test_prs_that_only_github_lists_are_counted_and_the_page_says_where_they_cam
             "number": 1,
             "title": "IDEA-205: the card",
             "mergedAt": "2026-12-18T01:00:00Z",
-            "files": [],
             "mergeCommit": {"oid": "a"},
         },
         {
             "number": 77,
             "title": "RF-TEAM G9: IDEA-777 EDA, closed",
             "mergedAt": "2026-12-19T01:00:00Z",
-            "files": [
-                {"path": "knowledge/studies/2026-12-19_eda_777/eda.md"},
-                {"path": "knowledge/reports/IDEAS.md"},
-            ],
             "mergeCommit": {"oid": "b"},
         },
         {"number": "bad", "title": "x"},
     ]
+    asked = []
+
+    def files(repo, numbers):
+        asked.append(list(numbers))
+        paths = [
+            "knowledge/studies/2026-12-19_eda_777/eda.md",
+            "knowledge/reports/IDEAS.md",
+        ]
+        return {n: [{"path": p} for p in paths] for n in numbers}, ""
+
     monkeypatch.setattr(state.github, "read", lambda repo: (listed, ""))
-    assert home.fetch_github() == ""
+    monkeypatch.setattr(state.github, "files", files)
+    assert home.fetch_github() == "" and home.fetch_github() == ""
+    assert asked == [[77]]  # only the PR main's history cannot show, and only once
     v = home.view(NOW)
     extra = [p for p in v.prs if p.source == "github"]
     assert (
@@ -1254,10 +1262,51 @@ def test_when_github_cannot_be_read_the_page_says_what_it_leaves_out(home, monke
         "subprocess",
         SimpleNamespace(run=boom, TimeoutExpired=subprocess.TimeoutExpired),
     )
-    assert state.github.read(home.src.repo) == ([], "没有安装 gh")
-    assert home.fetch_github() == "没有安装 gh"
+    assert state.github.read(home.src.repo) == ([], "找不到 gh")
+    assert home.fetch_github() == "找不到 gh"
     text = page.fragment(home.view(NOW), page.Links())
     assert "GitHub 的列表没读到" in text and "数会偏少" in text
+
+
+def test_gh_is_found_from_a_service_that_has_no_homebrew_on_its_path(
+    tmp_path, monkeypatch
+):
+    """The live page runs under launchd: for weeks it said gh was not installed and left 35 merged PRs out (G277)."""
+    gh = tmp_path / "gh"
+    gh.write_text("#!/bin/sh\n")
+    monkeypatch.setattr(state.github.shutil, "which", lambda name: None)
+    monkeypatch.setattr(state.github, "PLACES", (str(tmp_path / "none"), str(gh)))
+    assert state.github.program() == str(gh)
+    monkeypatch.setattr(state.github, "PLACES", ())
+    assert state.github.program() == "gh"  # then the call itself says 找不到 gh
+
+
+def test_the_files_of_prs_are_read_in_batches_and_a_broken_answer_is_said(
+    tmp_path, monkeypatch
+):
+    calls = []
+
+    def ask(repo, args, timeout):
+        query = args[-1]
+        numbers = [int(n) for n in re.findall(r"pullRequest\(number: (\d+)\)", query)]
+        calls.append(len(numbers))
+        nodes = {f"p{n}": {"files": {"nodes": [{"path": f"{n}.py"}]}} for n in numbers}
+        if 999 in numbers:
+            nodes["p999"] = None
+        return {"data": {"repository": nodes}}, ""
+
+    monkeypatch.setattr(state.github, "_ask", ask)
+    got, why = state.github.files(tmp_path, list(range(1, 51)))
+    assert why == "" and calls == [40, 10] and got[50] == [{"path": "50.py"}]
+    assert state.github.files(tmp_path, [999]) == ({}, "gh 的输出读不出来")
+    assert state.github.files(tmp_path, []) == ({}, "")
+
+
+def test_a_notes_file_nobody_has_written_is_not_a_fault(home):
+    v = home.view(NOW)
+    row = next(s for s in v.sources if s.name == "讨论记录文件")
+    assert v.notes_problem == "missing"
+    assert row.problem == "" and row.as_of == "还没有人写过"
 
 
 # ------------------------------------------------------------------ the smaller points

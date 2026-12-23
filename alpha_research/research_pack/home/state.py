@@ -160,6 +160,9 @@ class Home:
         self._records: Tuple[Any, Tuple[List[Dict], List[Dict]]] = (None, ([], []))
         self._changes: Tuple[str, Dict] = ("", {})
         self._github: Tuple[List[Dict], str, Optional[datetime]] = ([], "还没读过", None)
+        self._pr_files: Dict[
+            int, List[Dict]
+        ] = {}  # PR -> its files; a merged PR's never change
         self._rows: Tuple[Any, List[pipeline.Row]] = (None, [])
         self._pick_cache: Tuple[Any, Dict[str, reports.Reports]] = (None, {})
         self._kinds: Tuple[str, Dict[str, List[str]]] = ("", {})
@@ -216,8 +219,25 @@ class Home:
         return self._changes[1]
 
     def fetch_github(self) -> str:
-        """Read GitHub's list of merged PRs (``gh``); returns why it failed, or ''."""
+        """Read GitHub's list of merged PRs (``gh``); returns why it failed, or ''.
+
+        The files, which say what kind of work a PR was, are asked for once and only for the PRs that have no merge
+        commit of their own on main (G277)."""
         listed, why = github.read(self.src.repo)
+        if listed:
+            with self._lock:
+                known = {p.pr for p in self.repo().prs}
+            numbers = [p["number"] for p in listed if isinstance(p.get("number"), int)]
+            want = [n for n in numbers if n not in known and n not in self._pr_files]
+            if want:
+                got, why = github.files(self.src.repo, want)
+                self._pr_files.update(got)
+            listed = [
+                {**p, "files": self._pr_files[p["number"]]}
+                if p.get("number") in self._pr_files
+                else p
+                for p in listed
+            ]
         with self._lock:
             self._github = (listed, why, datetime.now(SGT))
         return why
@@ -544,9 +564,11 @@ class Home:
             Source(
                 "讨论记录文件",
                 v.now,
-                f"{len(v.notes)} 条",
+                f"{len(v.notes)} 条"
+                if v.notes_problem != "missing"
+                else "还没有人写过",  # an optional file: nobody has used it yet, nothing is broken
                 "实时",
-                missing.get(v.notes_problem, v.notes_problem),
+                v.notes_problem if v.notes_problem != "missing" else "",
             ),
             Source(
                 "保存的运行（策略卡片封面的收益曲线）",

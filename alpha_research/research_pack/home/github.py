@@ -3,54 +3,102 @@
 A PR that reached ``main`` through another PR has no merge commit of its own on ``main``'s first-parent line, so the
 merge records miss it. ``gh pr list`` names them all. The page reads it on the same schedule as ``git fetch`` (never per
 request), and when ``gh`` is missing, signed out or offline the page says so and counts only the merge records.
+
+The list is asked for without the files: with them GitHub gave up on 442 PRs (HTTP 502 after 18 s, 2026-12-23), without
+them it answers in 4 s. The files are read once, and only for the few PRs the merge records miss (``files``).
 """
 
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
-from typing import AbstractSet, Dict, List, Tuple
+from typing import AbstractSet, Any, Dict, List, Sequence, Tuple
 
 from alpha_research.research_pack.home import effort
 from alpha_research.research_pack.home.gitsrc import Commit, when
 
 LIMIT = 500
+BATCH = 40  # PRs per request for their files
+# The page runs as a launchd service, whose PATH has none of these folders: ``gh`` looked "not installed" there.
+PLACES = ("/opt/homebrew/bin/gh", "/usr/local/bin/gh")
 
 
-def read(repo: Path, timeout: int = 90) -> Tuple[List[Dict], str]:
-    """(PRs, '') or ([], why it could not be read). Reads only; changes nothing on GitHub."""
+def program() -> str:
+    return (
+        shutil.which("gh") or next((p for p in PLACES if Path(p).is_file()), "") or "gh"
+    )
+
+
+def _ask(repo: Path, args: Sequence[str], timeout: int) -> Tuple[Any, str]:
+    """(what ``gh`` answered, '') or (None, why not)."""
     try:
         done = subprocess.run(
-            [
-                "gh",
-                "pr",
-                "list",
-                "--state",
-                "merged",
-                "--limit",
-                str(LIMIT),
-                "--json",
-                "number,title,mergedAt,files,mergeCommit",
-            ],
+            [program(), *args],
             cwd=repo,
             capture_output=True,
             text=True,
             timeout=timeout,
         )
     except FileNotFoundError:
-        return [], "没有安装 gh"
+        return None, "找不到 gh"
     except subprocess.TimeoutExpired:
-        return [], "gh 超时"
+        return None, "gh 超时"
     except OSError as exc:
-        return [], f"gh 起不来（{type(exc).__name__}）"
+        return None, f"gh 起不来（{type(exc).__name__}）"
     if done.returncode != 0:
-        return [], "gh 报错：" + (done.stderr.strip().splitlines() or ["没有说明"])[-1][:120]
+        said = done.stderr.strip().splitlines() or ["没有说明"]
+        return None, "gh 报错：" + said[-1][:120]
     try:
-        data = json.loads(done.stdout)
+        return json.loads(done.stdout), ""
     except ValueError:
-        return [], "gh 的输出读不出来"
+        return None, "gh 的输出读不出来"
+
+
+def read(repo: Path, timeout: int = 60) -> Tuple[List[Dict], str]:
+    """(PRs without their files, '') or ([], why it could not be read). Reads only; changes nothing on GitHub."""
+    data, why = _ask(
+        repo,
+        ["pr", "list", "--state", "merged", "--limit", str(LIMIT)]
+        + ["--json", "number,title,mergedAt,mergeCommit"],
+        timeout,
+    )
+    if why:
+        return [], why
     return (data, "") if isinstance(data, list) else ([], "gh 的输出不是列表")
+
+
+def files(
+    repo: Path, numbers: Sequence[int], timeout: int = 60
+) -> Tuple[Dict[int, List[Dict]], str]:
+    """The files each PR changed (the first 100), and why some are missing, or ''."""
+    out: Dict[int, List[Dict]] = {}
+    for k in range(0, len(numbers), BATCH):
+        some = numbers[k : k + BATCH]
+        each = " ".join(
+            f"p{int(n)}: pullRequest(number: {int(n)}) {{ files(first: 100) {{ nodes {{ path }} }} }}"
+            for n in some
+        )
+        query = (
+            "query($owner: String!, $name: String!) "
+            f"{{ repository(owner: $owner, name: $name) {{ {each} }} }}"
+        )
+        data, why = _ask(
+            repo,
+            ["api", "graphql", "-F", "owner={owner}", "-F", "name={repo}"]
+            + ["-f", f"query={query}"],
+            timeout,
+        )
+        if why:
+            return out, why
+        try:
+            found = data["data"]["repository"]
+            for n in some:
+                out[int(n)] = list(found[f"p{int(n)}"]["files"]["nodes"])
+        except (KeyError, TypeError):
+            return out, "gh 的输出读不出来"
+    return out, ""
 
 
 def extra(listed: List[Dict], known: AbstractSet[int]) -> List[effort.MergedPR]:

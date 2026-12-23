@@ -451,7 +451,7 @@ Each request reads the sources again. Nothing is built beforehand.
 | `signal_ledger` and `experiment_ledger` (read-only), with the files each run saved under `data/signal_runs/` and `data/backtest_runs/` | the strategy cards' covers and the topic page's curve | when the ledger or `main` moves |
 | the same files, with SPY's and the Treasury bill's saved prices, cut at 2025-09-30 | the strategy basket | now; a basket is worked out again when a record or a file changes |
 | exploration pages (in `main`, or only in the reports folder) and the studies' notebooks | the covers of cards without a run | a file is read again when its content changes |
-| `gh pr list --state merged` (read, never written) | the merged PRs that have no merge commit of their own on `main` (they came in through another PR) | the last read; the server reads it every 10 minutes, and says so when `gh` is missing or signed out |
+| `gh pr list --state merged` (read, never written) | the merged PRs that have no merge commit of their own on `main` (they came in through another PR) | the last read; the server reads it every 10 minutes (the list without files, then once the files of the PRs `main` does not show), and says so when `gh` is missing or signed out |
 | the lead's `queue.json`, `topic_notes.json`, `plan/current.json` | team, waiting on the owner, discussions, the weekly trial cap | when the lead last wrote them |
 
 The page reads commits, not the working tree, because the main checkout can be weeks behind and hold someone's

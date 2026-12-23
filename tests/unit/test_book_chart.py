@@ -200,6 +200,12 @@ def test_tickers_carry_labels_and_sleeves_name_their_contents():
     assert bc.sleeve_name("商品", ["黄金", "黄金"]) == "商品（黄金）"
 
 
+def test_a_long_run_id_in_the_title_breaks_instead_of_widening_a_phone_page():
+    """A run id is one long word: at 375 px it made 19 card pages up to 90 px too wide (G277)."""
+    style = next(line for line in bc._STYLE.splitlines() if ".bc-cap{" in line)
+    assert "overflow-wrap:break-word" in style.split(".bc-cap{")[1].split("}")[0]
+
+
 def test_ticker_colours_are_shades_of_their_sleeve():
     base = bc.SLEEVES["equity"][1]
     shades = [bc.shade(base, n, 8) for n in range(8)]
