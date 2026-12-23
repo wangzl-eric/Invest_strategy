@@ -168,7 +168,7 @@ _WORDS = _rules(
     (r"G\d+ (?=修订|记录的)", ""),
     (r"\b[Oo]wner (?=events?\b|anchors?\b)", "listed "),
     (r"(?:[，,] ?|· ?)?任务 G\d+[a-z]?(?=[，,·。 <])", ""),
-    (r" ?[（(]?late:G\d+:R\d+[）)]?", ""),
+    (r"(?: ?· ?| ?)[（(]?late:G\d+:R\d+[）)]?", ""),
     (r"（G\d+）", ""),
     (r"扣 ?G\d+ 实测", "扣实测"),
     (r"G\d+ 的 (?=R0)", ""),
@@ -268,6 +268,10 @@ def _without_panel(script: str, name: str) -> Tuple[str, int]:
                 round(max(0.0, 1 - (1 - a) * scale), 4),
                 round(1 - (1 - b) * scale, 4),
             ]
+        # the panel titles sit in paper coordinates and move with their panels
+        for note in layout["annotations"]:
+            if note.get("yref") == "paper" and "y" in note:
+                note["y"] = round(max(0.0, 1 - (1 - note["y"]) * scale), 4)
         shared = "x" + xname[5:]
         xs = sorted({t.get("xaxis", "x") for t in left}, key=lambda x: int(x[1:] or 1))
         bottom = xs[-1]

@@ -440,7 +440,10 @@ def test_a_figure_loses_the_named_panel_and_the_rest_share_the_height(monkeypatc
         "xaxis2": {},
         "yaxis": {"domain": [0.6, 1.0]},
         "yaxis2": {"domain": [0.0, 0.4]},
-        "annotations": [{"text": "VIX"}],
+        "annotations": [
+            {"text": "VIX"},
+            {"text": "a title", "y": 0.8, "yref": "paper"},
+        ],
         "height": 500,
     }
     script = f'<script>Plotly.newPlot("i", {json.dumps(data)}, {json.dumps(layout)}, {{}})</script>'
@@ -448,3 +451,4 @@ def test_a_figure_loses_the_named_panel_and_the_rest_share_the_height(monkeypatc
     out, done, missing = friends_trim.apply_edits(script, "p.html")
     assert "VIX" not in out and "yaxis2" not in out and done and not missing
     assert '"domain":[0.0,1.0]' in out and '"showticklabels":true' in out
+    assert '"y":0.5' in out  # the title moved with its panel
