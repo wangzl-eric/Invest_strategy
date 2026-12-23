@@ -49,6 +49,9 @@ What the data say, link by link:
 
 ## 2. Implications: results
 
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `crash_size` was refuted because the loss did pass the line: this failure is in the data.*
+
 <!-- eda-checks:start -->
 > **Failure conditions not found in the data:** crash_size (vol_spike).
 
@@ -129,8 +132,8 @@ positive.
 
 ## 6. Economic case
 
-Who, pressure and trace held: hedgers are long, leveraged funds short, the curve is in contango 84% of the time and
-steepest at the front. Returns did not: what the short earns is less than an ES position with the same beta earns, in
+Who, pressure and trace held: hedgers are long, leveraged funds short, the 30-day future is above the VIX 84% of the time and the
+curve is steepest at the front. Returns did not: what the short earns is less than an ES position with the same beta earns, in
 both halves of the training period (−0.77% and −2.39% a month) and outside the crash months (−0.68%). An informed
 sceptic would say the "VIX roll premium" is the equity premium seen through a beta of four, and the data agree. The
 sign the thesis predicts, a positive residual, is the opposite of what was found.
@@ -158,7 +161,7 @@ Clock: each look reads months that ended by 2021-12-31 (DX52).
 ## 8. Conclusion
 
 Recommendation: close
-Reason: The payer and the curve hold (hedgers long in 92% of weeks, contango on 84% of sessions), but the short's return is equity beta: after the same-beta ES hold the residual is −1.72% a month (t −1.27) and negative under every hedge window, tenor and SVXY. At the plan's stress weight 2018-02-05 and 2020-03 each cost more than 10% of the book, and at the weight that survives the sleeve would lose 1.27% a year.
+Reason: The payer and the curve hold (hedgers long in 92% of weeks, the 30-day future above the VIX on 84% of sessions), but the short's return is equity beta: after the same-beta ES hold the residual is −1.72% a month (t −1.27) and negative under every hedge window, tenor and SVXY. At the plan's stress weight 2018-02-05 and 2020-03 each cost more than 10% of the book, and at the weight that survives the sleeve would lose 1.27% a year.
 Concluded: 2026-12-21
 Lead decision: close (lead, 2026-12-21). Checked by an independent recomputation from the lake (own CM30 and ES front-by-open-interest series, 252-session two-session beta): unhedged short +3.18% a month (t 1.60), residual −1.29% a month (NW t −0.94), 102 months, 2018-02-05 CM30 +99.6%; the same sign and the same verdict as P7-1. The derived card of section 9 (long VX as an equity-beta reducer) is not carded now: the residual's mirror is not significant (t 1.27) and 2022–23 point the other way; it goes to the base book's tail-hedge design list (DX105) beside the other hedge candidates.
 

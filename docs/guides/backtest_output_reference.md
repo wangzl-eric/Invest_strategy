@@ -58,7 +58,7 @@ Every run emits the same comprehensive set:
 | Artifact | Contents |
 |---|---|
 | `raw_sharpe.json` | **raw Sharpe against cash** (owner decision DX93): the primary stream's Sharpe of daily returns over cash (DTB3 / 252 per session), return per year and max drawdown, beside a simple SPY hold with the same beta (`cash + β × (SPY − cash)`). Every report opens with it: `02`, `03` and the review pack here, and the quick screen's `verdict.md`, the conditional screen's `verdict.md`, their research-pack `report.md` and the ML results page (`ml_deliverable`) build the same block from their own books. Display only: no gate reads it |
-| `metrics.json` | headline: Sharpe, ann. return/vol, max DD, turnover, **+ CAGR, Sortino, Calmar, tail ratio, win rate, profit factor, max-DD duration** |
+| `metrics.json` | headline: Sharpe, ann. return/vol, max DD, turnover, **+ CAGR, Sortino, Calmar, tail ratio, win rate, profit factor, max-DD duration**. Sharpe and Sortino here include cash: no cash rate is subtracted; the Sharpe over cash is in `raw_sharpe.json` |
 | `performance.json` | **comprehensive return/risk suite** (see groups below) |
 | `replay.json` | **executable replay** (WP-3.2): whole shares, IBKR per-order commissions, next-open fills, cash and financing, at design and first-live capital; the gap vs the vectorized run, the no-trade band and its source, the granularity report at $25k / $50k / $100k, and `min_hold` — how many traded ETFs carry the DX38 30-day minimum hold (a count only; which ones is never written). `metrics.json`, `daily_returns.parquet` and the battery all read the design-capital replay |
 | `replay_trades.parquet` / `replay_positions.parquet` | every fill, and daily share holdings, at design capital |
@@ -84,7 +84,7 @@ Every run emits the same comprehensive set:
 - **risk** — annual vol, downside deviation, skew, (excess) kurtosis, 95% VaR/CVaR, tail
   ratio, max drawdown (depth + duration days + current + avg + episode count +
   time-in-drawdown), Ulcer index.
-- **risk_adjusted** — Sharpe, Sortino, Calmar, common-sense ratio.
+- **risk_adjusted** — Sharpe, Sortino, Calmar, common-sense ratio (Sharpe and Sortino on returns with cash included).
 - **periodic** — monthly & yearly return tables, positive-period %, best/worst month/year.
 - **vs_benchmark** (when a `benchmark` is set) — beta, annualized alpha, correlation, R²,
   tracking error, information ratio, up/down capture, benchmark Sharpe.

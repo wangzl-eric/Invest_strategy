@@ -50,7 +50,7 @@
   name: 旧底仓：风险平价＋趋势门控（rp_trend_book_v1）
   kind: book
   parent: null
-  change: 五个资产袋等风险（袋内按波动倒数），12 个月趋势为负的减持，目标波动，回撤档位；WP-5.1 的配置器
+  change: 目标是五个资产袋等风险（袋内按波动倒数），单只 ETF 上限生效后实际不相等；12 个月趋势为负的减持，目标波动，回撤档位；WP-5.1 的配置器
   card: IDEA-037
   studies: [alpha_research/research/pool/rp_trend_book_v1, knowledge/studies/2026-12-12_base_book_components]
   prs: [93]
@@ -68,7 +68,7 @@
   card: IDEA-049
   studies: [alpha_research/research/pool/base_book_v1, alpha_research/research/strategies/base_book_v1]
   prs: [272, 296]
-  status: rejected
+  status: not_run
   first_seen: 2026-12-12
   strategy_id: base_book_v1
   runner: alpha_research.backtests.runners.base_book:build_weights
@@ -90,7 +90,7 @@
   name: 趋势门控开关（12 个月趋势为负时减持，G120）
   kind: overlay
   parent: null
-  change: 加在风险平价核心上；夏普变化 +0.11（t 0.7），主要改变 2008、2022 年的亏损形状
+  change: 加在风险平价核心上；夏普变化 +0.11（t 0.7），主要改变 2008、2022 年的亏损形状，主要因为少拿股票
   card: IDEA-037
   studies: [knowledge/studies/2026-12-12_base_book_components]
   prs: [282]
@@ -1808,7 +1808,7 @@
   name: IDEA-109 国债期货 2s5s10s 蝶式回归账（ZT/ZF/ZN，水平和斜率中性，5% 波动，扣 1 倍成本）
   kind: candidate
   parent: null
-  change: 每天按蝶式过去 252 天的 z 分数反向持有（仓位 = −z 截在 ±2 再除以 2），扣半个最小变动价位加 1.5 美元每张的成本
+  change: 每天按蝶式过去 252 天的 z 分数反向持有（仓位 = −z 截在 ±2 再除以 2），扣一个最小变动价位（原以为是半个，价差多算了一倍）加 1.5 美元每张的成本
   card: IDEA-109
   studies: [knowledge/studies/2026-12-21_eda_treasury-butterfly]
   prs: []

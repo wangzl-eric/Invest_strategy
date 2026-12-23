@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="454c5d6bedb2c6ff3e1e146d8f911e419903b459ab35a4d6d8277edf29673adc">
+<meta name="source-sha256" content="7a3173642348291d6f66e1a53610f64f6e85731e58fe305fd12b6362ef18abe9">
 <meta name="source-file" content="eda.md">
 <title>EDA — IDEA-083 ETF distribution-yield carry within asset class</title>
 <style>
@@ -60,6 +60,8 @@ the written prior is 0.10 against the screen's baselines. Earlier use of the sam
 ML timing model; its carry-and-value family sat near the noise band. That was a time-series feature, not this
 within-class rank, and no signal-ledger row holds it.</p>
 <h2 id="2-implications-results">2. Implications: results</h2>
+<p><em>How to read the line on failure conditions below (note, 2026-12-23): &quot;refuted&quot; means the row's own line was crossed, and
+some rows were asked the other way round. <code>fail_measurement</code> and <code>split_check</code> were refuted because specials and jumps at splits passed the line: both measurement problems are in the data.</em></p>
 <!-- eda-checks:start -->
 
 <blockquote>

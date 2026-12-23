@@ -549,7 +549,12 @@ def main(reports: Path = REPORTS) -> Path:
     mom_t = base["momentum_12_1"]["spanning"]["alpha_tstat"]
     iv = base["inverse_vol"]
     gate_rows = [
-        ["多重检验（BH 调整后 p，家族 14 次）", f"{fdr['bh_adjusted_p']:.4f}", "≤ 0.067", "过"],
+        [
+            "多重检验（BH 调整后 p，家族 14 次）",
+            f"{fdr['bh_adjusted_p']:.4f}",
+            "≤ 0.067",
+            "过（把这张卡自己先前看过的那几次按 p = 1 计，是 0.0518，仍低于 0.067）",
+        ],
         ["排名准确度高于普通 12-1 动量", f"{ic_on_mean:.4f} 对 {ic_plain_mean:.4f}", "更高", "过"],
         [
             "对普通动量的超额（spanning α）",

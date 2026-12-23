@@ -286,7 +286,7 @@ def render_backtest_report(
         "|---|---|---|---|---|",
         f"| Net Sharpe | **{_num(metrics.get('sharpe_ratio'))}** | | Max drawdown | {_pct(risk_g.get('max_drawdown'))} |",
         f"| CAGR | {_pct(ret_g.get('cagr'))} | | Max DD duration | {risk_g.get('max_drawdown_days', 'n/a')}d |",
-        f"| Ann. return | {_pct(ret_g.get('annualized_return'))} | | Sortino | {_num(ra_g.get('sortino'))} |",
+        f"| Ann. return | {_pct(ret_g.get('annualized_return'))} | | Sortino (raw, cash included) | {_num(ra_g.get('sortino'))} |",
         f"| Ann. vol | {_pct(risk_g.get('annual_volatility'))} | | Calmar | {_num(ra_g.get('calmar'))} |",
         f"| Annual turnover | {_pct(metrics.get('annual_turnover'), 0)} | | Win rate | {_pct(ret_g.get('win_rate'), 1)} |",
         f"| vs EW baseline | {_num(metrics.get('sharpe_vs_baseline'))} | | Profit factor | {_num(ret_g.get('profit_factor'), 2)} |",
@@ -328,7 +328,7 @@ def render_backtest_report(
         f"(have {battery.get('n_days', '?')}, "
         f"{'OK' if battery.get('minbtl_satisfied') else 'FAIL'}) |",
         f"| Sharpe 95% CI | {battery.get('sharpe_ci_95', 'n/a')} |",
-        f"| Walk-forward +windows (OOS) | {battery.get('walkforward_positive_segments', '?')}/"
+        f"| Later sub-periods with a positive Sharpe (fixed rule) | {battery.get('walkforward_positive_segments', '?')}/"
         f"{len(battery.get('walkforward_segments', []))} |",
         "",
     ]

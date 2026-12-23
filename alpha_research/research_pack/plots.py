@@ -110,7 +110,9 @@ def fig_decay(decay: Mapping[str, Any]):
     ax.plot(list(by_lag), list(by_lag.values()), marker="o", color=COLORS[0])
     ax.axhline(0, color="black", lw=0.8)
     hl = decay.get("half_life_days")
-    ax.set_title(f"IC decay (half-life {'n/a' if hl is None else f'{hl:.1f} days'})")
+    ax.set_title(
+        f"IC decay (half-life {'n/a' if hl is None else 'not defined: IC not positive' if hl == 0 else f'{hl:.1f} days'})"
+    )
     ax.set_xlabel("lag (sessions)")
     fig.tight_layout()
     return fig

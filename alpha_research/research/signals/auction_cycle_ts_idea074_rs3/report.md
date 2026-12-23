@@ -131,7 +131,7 @@ Traded at the next open, per ETF, 2-2 bp per unit of turnover.
 | equal_weight_long | 1.10% | 4.66% | 0.24 |
 | long_flat (net) | 1.51% | 6.12% | 0.25 |
 
-- **No-trade band**: 0.25 of an equal slot (median 6.25% of the book over 4 instruments), on every costed book; a holding outside it trades to the band's edge; books start flat. Annual one-way turnover of the signal book 87.3× banded against 98.2× at the target.
+- **No-trade band**: 0.25 of an equal slot (median 6.25% of the book over 4 instruments), on every costed book; a holding outside it trades to the band's edge; books start flat. Annual one-way turnover of the signal book 87.3× banded against 98.2× at the target. On days when the signal is flat the band still held part of the old position: 0.22 of the book gross on average, on the 39.7% of days with a zero target (audit, 2026-12-23).
 - **Cost**: each ETF's measured one-way cost, per ETF, 2-2 bp (half the spread + IBKR tiered fees at 25,000 USD an order: design capital 100,000 over the spec's 4 instruments (G70's order size rule); floor 2 bp, 4 ETFs on it; table `etf_screen_costs_20261207.csv`). Every ETF is in the table.
 
 **Net at 2× the charged cost (per ETF, 4-4 bp), shown, not gated**

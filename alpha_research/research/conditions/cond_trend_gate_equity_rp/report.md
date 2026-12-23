@@ -53,6 +53,8 @@ Checked against the data: [failtest.md](failtest.md).
 
 Vol matching de-levered the **ungated** book (k = 0.410); mean gate 0.390.
 
+Note, 2026-12-23: matching volatility does not match stock exposure (beta 0.19 against 0.32). At equal beta the crisis-month gain is about zero (−0.04% a month, t −0.2), so read the gate as cutting stock exposure in downtrends.
+
 ## Books
 
 | | ungated (raw) | gated (raw) | ungated (vol-matched) | gated (vol-matched) |

@@ -24,7 +24,12 @@ def looks():
         "IDEA-066 P7-2\n12-1 momentum, other months",
     ]
     ic = [0.0228, 0.0041, -0.0529, 0.0430]
-    t = [1.23, 0.24, -2.15, 2.26]
+    t = [
+        1.23,
+        0.24,
+        -1.12,
+        1.78,
+    ]  # IDEA-066 corrected 2026-12-22 (G238); the ledger rows hold -2.15 and 2.26
     fig, ax = plt.subplots(figsize=(8, 4.2))
     colors = ["#4C78A8" if v >= 0 else "#E45756" for v in ic]
     ax.barh(labels[::-1], ic[::-1], color=colors[::-1])

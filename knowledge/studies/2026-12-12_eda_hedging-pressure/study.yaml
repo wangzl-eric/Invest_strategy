@@ -31,5 +31,5 @@ inputs:
     check: signed-off
 report: eda.md
 ideas: [IDEA-061]
-verdict: "chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435) and 7.96 effective bets give a screen pass probability of 0.059 (rule set 3); researcher recommends conditioner"
+verdict: "chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435); the premium itself is untested, not refuted (the pass probability of 0.059 is an abolished line, DX165); kept as a conditioner"
 next_step: "lead decided conditioner (2026-12-12 01:10 SGT): a research input to the base book's commodity sleeve, no spec, no trial; blocked by daily chains for 25+ commodities from about 1990"

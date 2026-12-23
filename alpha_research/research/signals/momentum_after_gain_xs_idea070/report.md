@@ -120,9 +120,11 @@ Traded at the next open, per ETF, 3-14 bp per unit of turnover.
 | book | ann. return | ann. vol | Sharpe |
 |---|---|---|---|
 | signal (net) | 0.89% | 4.40% | 0.20 |
-| equal_weight_long | 2.24% | 11.53% | 0.19 |
+| equal weight, same gate | 2.24% | 11.53% | 0.19 |
 | top_25 (net) | 3.44% | 15.11% | 0.23 |
-| top_minus_ew_net | 1.21% | 4.80% | 0.25 |
+| top_25 minus equal weight, same gate | 1.21% | 4.80% | 0.25 |
+
+The equal weight above is switched off by the same gate. The 77 funds held at equal weight all the time have a Sharpe of 0.46 above cash (backtest page); top_25 has 0.23.
 
 - **No-trade band**: 0.25 of an equal slot (median 0.35% of the book over 72 instruments), on every costed book; a holding outside it trades to the band's edge; books start flat. Annual one-way turnover of the signal book 9.1× banded against 15.7× at the target.
 - **Cost**: each ETF's measured one-way cost, per ETF, 3-14 bp (half the spread + IBKR tiered fees at 1,299 USD an order: design capital 100,000 over the spec's 77 instruments (G70's order size rule); floor 2 bp, 0 ETFs on it; table `etf_screen_costs_20261207.csv`). Every ETF is in the table.
@@ -150,7 +152,8 @@ The PASS replayed on the native event-driven engine at $50,000: whole shares, IB
 | commission, bps of NAV per year | 49.1 | 44.4 |
 | mean cash weight | 99.70% | 46.05% |
 | mean short weight (not tradable in ETFs) | 25.11% | 0.00% |
-| max drawdown | -18.72% | -50.12% |
+| max drawdown (above cash) | -19.65% | -56.84% |
+| max drawdown (total return, cash included) | -18.72% | -50.12% |
 
 ![native](report_assets/native.png)
 

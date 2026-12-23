@@ -19,7 +19,8 @@ fund has fallen. But two problems stop it.
   are in the top third in every month; chip makers are in the bottom third in 86% of months. In most months a book on
   this score would hold banks, insurers and real estate rather than chip makers and tech.
 - **The test would usually miss a real effect.** If the idea were true at the size the card assumed, our screen would
-  pass it only 17.5% of the time, under the 20% we require, so a fail would say little. As the plan says, no
+  pass it only 17.5% of the time, under the 20% we require, so a fail would say little (history since 2026-12-21, DX165: no such line decides a test now;
+  the return link was never measured). As the plan says, no
   predictive look was run and no return was compared with the score.
 
 ### When each number was made

@@ -142,6 +142,9 @@ rose 4.3% on 13 March 2020, in the middle of the run. I see no case for a separa
 
 ## 2. Implications: results
 
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `power_measured` was refuted because the power was under 0.20 (history: that line was abolished on 2026-12-21, DX165); it says nothing about the market.*
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** pressure_vol_rises (pressure), p7_in_minus_out (returns).
 > **Failure conditions not found in the data:** power_measured (power_measured).
