@@ -89,7 +89,7 @@ def test_the_sentence_follows_the_numbers(given, strong, weak):
 
 def test_a_book_that_earns_nothing_is_not_praised_for_standing_still():
     e = strengths.judge(facts(sharpe=0.0, worst=0.0, dd=-0.1, corr=0.0))
-    assert e.strong == [] and e.text == "四样都不突出，长期和放现金差不多"
+    assert e.strong == [] and e.text == "没有明显的强项，长期和放现金差不多"
 
 
 def test_a_long_short_strength_that_the_long_only_book_lacks_is_said():
@@ -101,7 +101,8 @@ def test_a_long_short_strength_that_the_long_only_book_lacks_is_said():
 
 def test_the_line_to_beat_is_named_when_the_book_does_not_beat_it():
     f = facts(sharpe=0.6, worst=-0.018)
-    assert strengths.judge(f, rival=0.58).weak == ["没比自己的对照多赚"]
+    assert strengths.judge(f, rival=0.58).weak == ["没比自己的对照赚得多"]
+    assert strengths.judge(f, rival=0.58, rival_zh="60/40").weak == ["没比60/40赚得多"]
     assert strengths.judge(f, rival=0.3).weak == []
 
 

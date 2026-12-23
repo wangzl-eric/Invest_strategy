@@ -68,7 +68,7 @@ def tbl(head, rows, label, how, means, kind):
     )
 
 
-def fig_html(fig, label, how, means, kind, height=360):
+def fig_html(fig, label, how, means, kind, height=360, cover=""):
     fig.update_layout(
         template="plotly_white",
         font=dict(family="PingFang SC, sans-serif", size=12),
@@ -79,6 +79,8 @@ def fig_html(fig, label, how, means, kind, height=360):
     div = fig.to_html(
         full_html=False, include_plotlyjs=False, config={"displaylogo": False}
     )
+    if cover:  # the picture the card shows on the home page, with its caption
+        div = div.replace('<div id="', f'<div data-cover="{cover}" id="', 1)
     return (
         f"<p class='cap'>{label}</p><p class='kind'>{kind}</p>{div}"
         f"<p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>"
@@ -512,6 +514,7 @@ def main():
         "线越高，利差在它自己过去 10 年里越宽。",
         "“宽”集中在 1998–2003、2008–09、2011–12、2015–16、2020 几段。2008 和 2015 年事件前利差已宽，之后还在跌；2011 和 2020 年事件前不宽，分位在下跌中才冲上去。",
         K_DESC,
+        cover="信用利差（穆迪 Baa 公司债减 10 年期国债）在它自己过去 10 年里排在哪：0 是最窄，1 是最宽",
     )
     f2 = go.Figure()
     for k, col in (("LQD", "#0969da"), ("HYG", "#bf8700")):

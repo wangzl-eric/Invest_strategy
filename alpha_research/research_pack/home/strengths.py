@@ -79,7 +79,7 @@ class Edge:
             if self.weak:
                 out.append(("弱在", "，".join(self.weak)))
         else:
-            out.append(("", "，".join(["四样都不突出", *self.weak])))
+            out.append(("", "，".join(["没有明显的强项", *self.weak])))
         return out
 
     @property
@@ -152,8 +152,9 @@ def judge(
     rival: Optional[float] = None,
     long_only: Optional[Facts] = None,
     why: str = "",
+    rival_zh: str = "自己的对照",
 ) -> Edge:
-    """The sentence. ``rival`` is the Sharpe ratio of the line the card has to beat, when it has one."""
+    """The sentence. ``rival`` is the Sharpe ratio of the line the card has to beat, when it has one, ``rival_zh`` its name."""
     e = Edge(why=why, facts=f, long_only=long_only)
     own, spy = f.sharpe or 0.0, f.mkt_sharpe or 0.0
     earns = own >= EARNS
@@ -179,7 +180,7 @@ def judge(
     elif own < spy - GAP:
         e.weak.append("赚得比大盘少")
     elif rival is not None and own < rival + 0.05:
-        e.weak.append("没比自己的对照多赚")
+        e.weak.append(f"没比{rival_zh}赚得多")
     elif own < spy + 0.05:
         e.weak.append("没比大盘多赚")
     if falls in ("gains", "flat") and e.strong and long_only is not None:
@@ -283,7 +284,11 @@ def attach(
                 else ""
             )
             c.edge = judge(
-                facts, c.bench_sharpe, _long_only(c, Path(reader.data), spy), why
+                facts,
+                c.bench_sharpe,
+                _long_only(c, Path(reader.data), spy),
+                why,
+                c.bench_zh.partition("：")[2] or "自己的对照",
             )
         except (OSError, KeyError, ValueError, TypeError):
             continue
