@@ -53,7 +53,12 @@ BOOKS = {
     "equal_weight_long": "对照：等权一直拿着",
     "long_flat (net)": "只买不卖空，看跌就拿现金",
     "top_minus_ew_net": "买最高分的，减去等权一直拿着",
+    "equal weight, same gate": "对照：等权拿着，也跟着同一个开关停",
 }
+#: the books of a screen's replay
+REPLAYED = {"signal": "按信号买卖", "long_flat": "只买不卖空"}
+#: screens whose return chart was drawn at one risk (10% a year) before the as-run chart was kept beside it (G275, G276)
+ONE_RISK = ("momentum_after_gain_xs_idea070",)
 MEASURES = {
     "Sharpe": "夏普（每冒一份风险赚多少）",
     "CAGR": "年化收益（含现金利息）",
@@ -113,7 +118,7 @@ FIGURES = {
     ),
     "decay": (
         "信号放几天就不灵了",
-        "横轴是信号出来以后隔了几个交易日才用。线掉得越快，越要赶着交易。",
+        "横轴是信号出来以后隔了几个交易日才用。线在 0 以上才有用，掉得越快，越要赶着交易。",
     ),
     "cumulative": (
         "照着做，一路赚了多少",
@@ -125,7 +130,7 @@ FIGURES = {
     ),
     "gate": (
         "开关什么时候关",
-        "1 是照常拿满，0 是全换成现金。看它关得多不多、是不是关在该关的时候。",
+        "1 是照常拿满，0 是全换成现金，中间是只拿一部分。看它关得多不多、是不是关在该关的时候。",
     ),
     "books": (
         "加不加开关，一块钱变成多少",
@@ -137,9 +142,14 @@ FIGURES = {
         "每组三根，从左到右：股债六四、没加开关的、加了开关的。加了开关的那根越短越好。",
     ),
     "native": (
-        "换一个一股一股成交的引擎再算一遍",
-        "两种算法的线应该几乎重合。重合说明结果不是计算方式造成的。",
+        "按整股成交、每单收手续费，再算一遍",
+        "review engine 是快的算法，native 是按整股一单一单成交的算法。同一种做法的两条线应该几乎重合，" "重合说明结果不是计算方式造成的。",
     ),
+}
+#: a condition whose switch is no switch: how to read its picture (key: the spec's folder)
+GATE_HOW = {
+    "cond_vol_blend_track_a_rp": "这里不是一开一关，而是一直在调。0.5 是和原来拿得一样多，高过 0.5 是多拿，低过是少拿。"
+    "2020 年春天大多冲到 1 附近，等于多拿一倍。",
 }
 #: the raw inputs of a signal (``feature_*``), folded: name -> (title, how to read it)
 FEATURES = {
@@ -458,14 +468,26 @@ def _main_sentence(report: str, first_gate_ok: bool = False) -> str:
     )
 
 
+#: a report's own note on a control that the same gate switches off
+_ALWAYS_HELD = re.compile(
+    r"The (\d+) funds held at equal weight all the time have a Sharpe of ([\d.]+) above cash \(backtest page\); "
+    r"top_(\d+) has ([\d.]+)\.(?!\d)"
+)
+
+
 def _books(report: str, unknown: List[str]) -> List[str]:
     head, rows = _table(report, "Books", "book")
     out: List[str] = []
     if rows:
         out += ["| 做法 | 年化收益 | 波动 | 夏普 |", "|---|---|---|---|"]
         for name, ret, vol, sharpe in (r[:4] for r in rows):
-            top = re.fullmatch(r"top_(\d+) \(net\)", name)
-            zh = f"只买分数最高的 {top[1]} 只" if top else BOOKS.get(name)
+            top = re.fullmatch(
+                r"top_(\d+)( \(net\)| minus equal weight, same gate)", name
+            )
+            zh = BOOKS.get(name)
+            if top:
+                zh = f"只买分数最高的 {top[1]} 只"
+                zh += "，减去上面那个对照" if "minus" in top[2] else ""
             if zh is None:
                 unknown.append(name)
             out.append(f"| {zh or name} | {ret} | {vol} | {sharpe} |")
@@ -473,6 +495,14 @@ def _books(report: str, unknown: List[str]) -> List[str]:
             "",
             "收益都已减掉现金利息和交易成本，所以 0 就等于只拿现金。夏普是每冒一份风险赚多少，越高越好。",
         ]
+        always = _ALWAYS_HELD.search(report)
+        if always:
+            n, ew, k, own = always.groups()
+            word = "高" if _num(ew) > _num(own) else "低"
+            out += [
+                "",
+                f"表里的等权也会跟着开关停。{n} 只基金一直等权拿着、从不停，夏普是 {ew}（数字来自回测页），比只买 {k} 只的 {own} {word}。",
+            ]
     head, rows = _table(report, "Books", "")
     if rows and "gated (vol-matched)" in head:
         a, b = head.index("ungated (vol-matched)"), head.index("gated (vol-matched)")
@@ -515,15 +545,42 @@ def _legend(report: str, name: str) -> str:
     """What the English names in the legend of the cumulative picture stand for."""
     if name != "cumulative":
         return ""
-    words = ["signal 是按信号买卖", "equal_weight 是等权一直拿着"]
-    for row in _table(report, "Books", "book")[1]:
+    rows = _table(report, "Books", "book")[1]
+    gated = any(row[0] == "equal weight, same gate" for row in rows)
+    words = [
+        "signal 是按信号买卖",
+        "equal_weight 是等权拿着，也跟着同一个开关停" if gated else "equal_weight 是等权一直拿着",
+    ]
+    for row in rows:
         book = row[0].replace(" (net)", "")
         top = re.fullmatch(r"top_(\d+)", book)
         if top:
             words.append(f"{book} 是只买分数最高的 {top[1]} 只")
         elif book == "long_flat":
             words.append("long_flat 是只买不卖空，看跌就拿现金")
-    return f"图里的英文：{'，'.join(words)}。"
+    return f"图里的英文：{'；'.join(words)}。"
+
+
+def _replay(report: str) -> str:
+    """How to read the replay picture of a screen: its lines are two books, both share by share, not two ways to count;
+    empty for a condition, whose picture has both."""
+    head, rows = _table(
+        report, "Native replay (diagnostic, not part of the verdict)", ""
+    )
+    by = {r[0]: r[1:] for r in rows}
+    fast, slow = by.get("Sharpe, vectorized (excess)"), by.get(
+        "Sharpe, native (excess)"
+    )
+    if not fast or not slow:
+        return ""
+    said, kept = [], []
+    for book, a, b in zip(head[1:], fast, slow):
+        top = re.fullmatch(r"top_(\d+)", book)
+        zh = f"只买分数最高的 {top[1]} 只" if top else REPLAYED.get(book, book)
+        said.append(f"{zh}（{book}）的夏普从 {a} 变成 {b}")
+        kept.append((_num(b) or 0.0) >= 0.5 * (_num(a) or 0.0))
+    end = "几乎没变，前面的结果不是计算方式造成的。" if all(kept) else "少了一半以上：本金小、又只能买整股的时候，前面那些数字拿不到。"
+    return f"两条线是两种做法，都按整股一单一单成交，本金不大。这样算，{'；'.join(said)}。{end}"
 
 
 def _figure(name: str) -> Optional[Tuple[str, str]]:
@@ -678,9 +735,8 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
     first = next((n for n in ("cumulative", "books") if n in have), None)
     if first:
         title_of, how = FIGURES[first]
-        if (
-            f"{first}_raw" not in have
-        ):  # an older picture: its lines are not at one risk
+        if f"{first}_raw" not in have and folder.name not in ONE_RISK:
+            # an older picture: its lines are not at one risk
             how = "每条线冒的险不一样大，线高不等于更好，要连下面表里的波动和夏普一起看。"
         out += _picture(first, (title_of, how + _legend(report, first)))
     books = _books(report, unknown)
@@ -698,6 +754,10 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
         if fig is None:
             unknown.append(f"figure {n}")
             continue
+        if n == "native":
+            fig = (fig[0], _replay(report) or fig[1])
+        if n == "gate":
+            fig = (fig[0], GATE_HOW.get(folder.name, fig[1]))
         (raw if n.startswith("feature_") or n == "scores" else rest).append((n, fig))
     if rest:
         out += ["## 其他几张图", ""]
@@ -840,9 +900,24 @@ def mostly_english(text: str) -> bool:
 FRONT_FROM = "2026-12-24"
 
 
+#: what a row of an exploration's link table may say: is the sentence under 应该看到 true in the data
+RESULTS = ("成立", "不成立", "说不清")
+
+
+def result_words(front: str) -> List[str]:
+    """What the 结果 column of a hand-written front says beside the three words."""
+    odd = []
+    for _, (head, rows) in tables(front):
+        if "结果" in head:
+            k = head.index("结果")
+            odd += [r[k] if k < len(r) else "" for r in rows]
+    return [w or "(empty)" for w in odd if w not in RESULTS]
+
+
 def exploration_problems(root: Path) -> Tuple[List[str], List[str]]:
     """``(problems, warnings)`` over every ``eda.md`` / ``eda_zh.md`` of the studies: a front whose English changed since,
-    a number its sources do not have, a number of an exchange study, and an English exploration with no front.
+    a result that is none of the three words, a number its sources do not have, a number of an exchange study, and an
+    English exploration with no front.
     """
     from alpha_research.research_pack.home import mdhtml, reports
 
@@ -870,6 +945,11 @@ def exploration_problems(root: Path) -> Tuple[List[str], List[str]]:
             bad.append(
                 f"{name}: eda.md changed since it was written (or no `<!-- of: ... -->` line); read it again and set "
                 f"of: {mdhtml.digest(text)[:12]}"
+            )
+        odd = result_words(front)
+        if odd:
+            bad.append(
+                f"{name}: the 结果 column says {', '.join(RESULTS)} and nothing else, not {', '.join(odd[:4])}"
             )
         study = eda.parent / "study.yaml"
         meta = (

@@ -90,6 +90,24 @@ class TestScreens:
                 # the rule line says how often the book trades (from the spec), not a result
                 assert lost == [], (p.parent.name, lost)
 
+    def test_a_control_behind_the_same_gate_is_called_that(self):
+        text = front(report_of("momentum_after_gain_xs_idea070")).text
+        assert "| 对照：等权拿着，也跟着同一个开关停 | 2.24% |" in text
+        assert "equal_weight 是等权一直拿着" not in text
+        # what the fund list earns without any gate stands under the table, as in the report
+        assert "从不停，夏普是 0.46（数字来自回测页），比只买 25 只的 0.23 高" in text
+        # this chart was drawn at one risk before the as-run chart was kept beside it
+        assert "每条线都调到一年 10% 的波动" in text
+
+    def test_the_replay_chart_is_read_as_what_it_shows(self):
+        # a screen: two books, both share by share; a condition: both ways to count
+        gone = front(report_of("momentum_after_gain_xs_idea070")).text
+        assert "（top_25）的夏普从 0.228 变成 0.039。少了一半以上" in gone
+        kept = front(report_of("duration_carry_ts_idea049")).text
+        assert "（long_flat）的夏普从 0.365 变成 0.358。几乎没变" in kept
+        assert "应该几乎重合" not in gone + kept
+        assert "应该几乎重合" in front(report_of("cond_vix_term_gate_equity_rp")).text
+
     def test_a_label_nobody_translated_is_named(self):
         p = report_of("tsmom_12_1_track_a")
         text = p.read_text(encoding="utf-8")
@@ -298,6 +316,13 @@ class TestChecks:
         meta = "inputs:\n  - {name: x, dataset: databento/futures_chain/cme/1d}\n"
         bad, _ = self.study(tmp_path, zh="结论：每月赚 0.21%。", meta=meta)
         assert len(bad) == 1 and "words only" in bad[0]
+
+    def test_a_result_is_one_of_three_words(self, tmp_path):
+        head = "| 环节 | 应该看到 | 结果 | 关键数字 |\n|---|---|---|---|\n"
+        good = head + "| 压力 | 成交变多 | 成立 | 没有数字 |\n| 收益 | 涨 | 说不清 | 没有看 |"
+        assert self.study(tmp_path / "a", zh=good) == ([], [])
+        bad, _ = self.study(tmp_path / "b", zh=good.replace("| 说不清 |", "| 没有看 |"))
+        assert len(bad) == 1 and "结果" in bad[0] and "没有看" in bad[0]
 
     def test_an_exploration_without_a_front_fails_from_the_24th_and_warns_before(
         self, tmp_path

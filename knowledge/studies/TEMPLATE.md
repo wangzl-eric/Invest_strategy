@@ -71,15 +71,18 @@ leaves `eda_zh.md` beside it. The page opens with it; the English follows in a f
 ## 想法            who is on the other side, why it pays, when it fails
 ## 用了什么数据      what, from when to when, what was kept unseen
 ## 数据里看到了什么   one numbered finding per heading, the heading is the finding; a picture has 怎么看 and 说明什么 under it
-## 每一环查得怎么样   the implication table in plain words
+## 每一环查得怎么样   the implication table in plain words, every row: 环节 | 应该看到 | 结果 | 关键数字
 ## 当时的建议       what the exploration recommended; the card's page has today's decision
 ```
 
 Short sentences and ordinary words; every technical word gets its meaning where it first appears; no ticket numbers, no
-row of bold labels. Every number is copied from `eda.md` or `eda_results.json` (rounding and % or 基点 are fine): the check
-refuses one it cannot find there. A study with exchange data (`inputs` in `study.yaml`) writes words only, no measured
-number. When `eda.md` changes, read the front again and set `of:` to the hash the check prints. The pre-commit hook
-`check-card-reports` refuses a concluded English exploration dated 2026-12-24 or later without it.
+row of bold labels. The 结果 column says 成立, 不成立 or 说不清 and nothing else: whether the sentence under 应该看到 is true in the
+data. For a failure condition 成立 therefore means that the failure shows. What was not looked at is 说不清, with 没有看 in the
+last column. One line above the table says this to the reader. Every number is copied from `eda.md` or
+`eda_results.json` (rounding and % or 基点 are fine): the check refuses one it cannot find there. A study with exchange
+data (`inputs` in `study.yaml`) writes words only, no measured number. When `eda.md` changes, read the front again and
+set `of:` to the hash the check prints. The pre-commit hook `check-card-reports` refuses a concluded English
+exploration dated 2026-12-24 or later without it.
 
 **Findings (G247, DX179).** A concluded exploration also leaves `findings.yaml` beside `eda.md`: 2 to 5 findings, each
 one plain Chinese sentence with a number copied from `eda.md` (`zh`), plus `where` (the section), `product`, `driver`,
