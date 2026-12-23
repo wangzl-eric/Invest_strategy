@@ -125,6 +125,7 @@ def ingest_fred(
                         "first": str(clean["date"].iloc[0].date()),
                         "last": str(clean["date"].iloc[-1].date()),
                         "lag_days": fs.lag_days(sid),
+                        "release_rule": fs.release_name(sid),
                         "previous_snapshot": prev.parent.name if prev else "",
                         "revisions": rev,
                         **info,

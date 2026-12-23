@@ -2019,7 +2019,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 |---|:--:|---|
 | Economic rationale | **4/5** | A named constrained party (dollar borrowers and dollar-funded banks) and a published risk-taking channel. Not 5: the same dollar move is also an outcome of global growth news, so cause and effect are mixed. |
 | Durability | **3/5** | Dollar dominance in debt and funding is decade-scale, but the link weakens when EM borrowers shift to local-currency debt, and a well-known factor can be priced in quickly. |
-| Testability | **4/5** | DTWEXBGS is in the lake from 2006-01 (verified FRED ingest, PIT lag 1 day) and all six ETFs are in the core pool, giving about 19 years to the embargo clock. Not 5: one broad index, no EM-only dollar series. |
+| Testability | **4/5** | DTWEXBGS is in the lake from 2006-01 (verified FRED ingest; the screen used a lag of 1 day, and since 2026-12-23, G286, a week is dated by its release on the next Monday) and all six ETFs are in the core pool, giving about 19 years to the embargo clock. Not 5: one broad index, no EM-only dollar series. |
 
 **Evidence so far.** Published, not ours: the BIS line of work on the dollar as a global risk factor — Bruno & Shin (2015) on the risk-taking channel of currency appreciation, and Avdjiev, Du, Koch & Shin (2019) on dollar strength, bank leverage and cross-border lending. The recent brief notes only pair a flat dollar index with calls for EM currency strength; anecdotal. Ours: the quick screen of 2026-11-08 (FAIL, SCREEN-051), see the `*screen:*` line. The obvious risk is that the score is EM price momentum under another name; the 12-1 momentum baseline in the screen checks that.
 

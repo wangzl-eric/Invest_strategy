@@ -374,11 +374,36 @@ shortfall). `replay.json` `min_hold` gives the count of such ETFs, never the nam
 For ad-hoc work outside reviews,
 `quant_data.api.get_data` (local first, network fallback) ships macro/FRED series **availability-dated by default**
 (`pit=True`): each observation's date is shifted by a conservative publication lag
-(`quant_data/pit.py`, e.g. CPI +45d, employment +38d, market-derived series +1d; unknown
+(`quant_data/pit.py`, e.g. CPI +56d, employment +40d, market-derived series +1d; unknown
 series get a spacing-based conservative fallback + warning). The original reference date is
 kept in a `reference_date` column. The review pipeline's macro loader additionally as-of
 aligns series to the price calendar (`pit.as_of_series`) so a strategy can never see an
 unpublished print. `pit=False` is for display/debugging only and logs a warning.
+
+Two weekly Fed releases are dated by a release rule and not by a number of days (G286, 2026-12-23;
+`pit.WeeklyRelease`). Both come out after the New York close, so the first close that can use a value is the
+next day's; a federal holiday on the release day moves it to the next business day.
+
+| Release | Series | Comes out | First usable close |
+|---|---|---|---|
+| H.10, exchange rates and dollar index | `DTWEXBGS`, `DEXUSEU`, `DEXJPUS`; any other `DEX*` or `DTWEX*` id | Monday 16:15 New York, with the whole week before | Tuesday (Wednesday after a Monday holiday): 4 to 9 days after the value's own date |
+| H.4.1, the Fed's balance sheet | `WALCL`, `WTREGEN`, `WRESBAL`, `TREAS*` | Thursday 16:30, with Wednesday's level | Friday, 2 days later (3 after a Thursday holiday) |
+
+- `pit.available_dates(series_id, reference_dates)` turns reference dates into availability dates for every
+  series. `get_publication_lag` refuses these two groups, because they have no single lag.
+- A whole H.10 week shares one availability date. Keyed by availability (`bundle.macro()`, `load_fred`,
+  `as_of_series`), such a series has one value a week, the latest day's. For a daily path, as description only,
+  read it on `reference_date`.
+- An H.10 series steps once a week there: never take daily changes, volatility or beta of it by availability date
+  (`.diff()`, `.pct_change()`, a rolling std give one jump and four zeros a week, without an error). Compute them on
+  `reference_date`, then date the finished number by its release with `pit.available_dates`.
+- The lake stores `value_available_at`. Files ingested before the rule still carry the old, earlier day, so
+  `lake.scan` returns the later of the stored date and the rule's (`pit.hold_until_release`). Code that reads
+  `value_available_at` straight from the Parquet file does not get this. `verify_fred` checks only
+  the series listed in the last ingest manifest, so a PASS says nothing about the stored dates of these older files;
+  it reports L4 `availability` FAIL only when the manifest lists one of them.
+- A new weekly release: one `WeeklyRelease` in `pit.py` with its source, the ids in `PUBLICATION_LAG_DAYS`, and a
+  test for an ordinary week, a holiday and a year end (`tests/unit/test_pit.py`).
 
 A shifted date can be a day the market is closed: a Friday VIX close is dated Saturday, a Friday
 futures settlement Sunday. Put such a series on trading days with `pit.as_of_series` (the long
