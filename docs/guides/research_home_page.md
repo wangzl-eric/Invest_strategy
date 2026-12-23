@@ -72,6 +72,8 @@ its phone form from `window.innerWidth` at that moment.
 - a table wider than its box gets the line 「← 左右滑动看全表 →」 above it, and its first column stays in place;
 - a column of words stands on the left, a number does not break over two lines;
 - a chart's box is as tall as the chart, so a chart never lies over the 怎么看 line under it;
+- on a phone the names of the curves go below the names of the holdings where the two legends lay over each other, and
+  the chart grows by as much;
 - on a phone the symbol table of `knowledge/shared/notation.py` is one block per symbol. A page built from today on has
   this in its own style; an older one gets it from the band.
 
@@ -228,7 +230,7 @@ The owner reads Chinese pages. English that a tool wrote or that was committed b
 |---|---|
 | a screen or condition test (`report.md`) | written by `alpha_research/research_pack/home/zh_front.py` from the saved report: the answer (没过 with the reason, or 统计检验过线, never 通过), the rule, a table of the gates with what each one asks, the main result, the books, the pictures with 怎么看. Nothing is computed |
 | an exploration (`eda.md`) | `eda_zh.md` in the same folder, written by hand (format in `knowledge/studies/TEMPLATE.md`) |
-| a page a script or a person built (it has no `source-sha256`) | its `eda_zh.md`, or for an old `index.html` a `zh_front.md` beside it. It goes in as one marked section, `<section id="zh-front">`, replaced on the next run; nothing else of the page changes, the lead's box included. Where the page was built from `eda.md` its English part is folded too |
+| a page a script or a person built (it has no `source-sha256`) | its `eda_zh.md`, or for an old `index.html` a `zh_front.md` beside it. It goes in as one marked section, `<section id="zh-front">`, replaced on the next run; nothing else of the page changes, the lead's box included. Its English part is folded too: on a page built from `eda.md` what follows the first heading, on any other page all of it, unless the page holds a lead's box |
 | a tear sheet in an exploration folder (`tearsheet*.html`) | one fixed Chinese line on top; the rest stays English |
 
 - **A spec that reads exchange data gets words only**, no number and no picture of its results. The tool finds these from
@@ -239,8 +241,11 @@ The owner reads Chinese pages. English that a tool wrote or that was committed b
   `signal_fn` also gets its line in `RULES`, a new condition folder in `GATES_OF`: what the rule does, in one or two
   sentences.
 - **An old page that may not be edited** (`unchanged` in `report_names.yaml`: its growth chart is older than the shared
-  book chart, G139) keeps its bytes. Its front waits in `eda_zh.md` and the check names it as a warning until the chart is
-  redrawn.
+  book chart, G139) keeps its bytes. Its front stays in `eda_zh.md`; the home server puts it over the page as it sends the
+  page out (`mdhtml.over_closed`, like the band), so a copy opened from the folder has no front. The check names it as a
+  warning until the chart is redrawn.
+- **A picture more than five times as wide as it is high** (a row of small charts) keeps its height in the front and slides
+  sideways. Better is a picture of ordinary shape.
 - Files whose name contains `template` are moulds of a build script. They are never listed as a page to read.
 
 **Checks** (a new card or test cannot land without its pages): `python -m alpha_research.research_pack home check

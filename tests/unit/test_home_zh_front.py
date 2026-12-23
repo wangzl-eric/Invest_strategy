@@ -4,6 +4,7 @@ page with its folded original, the marked section in a page of somebody's own, a
 from __future__ import annotations
 
 import re
+import struct
 from pathlib import Path
 
 import pytest
@@ -109,6 +110,19 @@ class TestScreens:
         assert "（long_flat）的夏普从 0.365 变成 0.358。几乎没变" in kept
         assert "应该几乎重合" not in gone + kept
         assert "应该几乎重合" in front(report_of("cond_vix_term_gate_equity_rp")).text
+
+    def test_a_negative_share_of_the_index_is_a_short_sale(self):
+        text = front(report_of("auction_cycle_ts_idea074_rs3")).text
+        assert "| 对照：卖空 0.06 份标普，拿 1.06 份现金 | -0.57 |" in text
+        assert "-0.06 份" not in text
+
+    def test_the_book_of_a_signal_is_called_what_it_does(self):
+        # each fund judged by itself has no high and low scores to choose between, a ranking has
+        alone = front(report_of("auction_cycle_ts_idea074_rs3")).text
+        ranked = front(report_of("bab_equity_xs_idea008")).text
+        assert "| 按信号买卖：看涨就买，看跌就卖空 | 0.98% |" in alone
+        assert "买高分" not in alone
+        assert "| 按信号买高分、卖空低分 |" in ranked
 
     def test_a_label_nobody_translated_is_named(self):
         p = report_of("tsmom_12_1_track_a")
@@ -223,6 +237,17 @@ class TestPage:
         assert got == [("yes", "成立"), ("no", "不成立"), ("unsure", "说不清")]
         assert all(f"td.{c}" in mdhtml.FRONT_CSS for c, _ in got)
 
+    def test_a_very_wide_picture_slides_and_every_other_one_shrinks(self, tmp_path):
+        for name, wide, high in (("row", 3024, 384), ("one", 1500, 700)):
+            size = b"\x00\x00\x00\rIHDR" + struct.pack(">II", wide, high)
+            (tmp_path / f"{name}.png").write_bytes(b"\x89PNG\r\n\x1a\n" + size)
+        text = "# 题\n\n![十二格](row.png)\n\n![一张](one.png)\n"
+        page, missing, _ = mdhtml.render_front(zh_front.Front("题", text), "", tmp_path)
+        assert missing == [] and page.count("<img ") == 2
+        assert page.count('<span class="wide"><img ') == 1
+        assert page.index('class="wide"') < page.index('alt="十二格"') < page.index("一张")
+        assert "#zh-front .wide{display:block;overflow-x:auto" in mdhtml.FRONT_CSS
+
 
 class TestMarkedSection:
     FRONT = zh_front.Front("标题", "# 标题\n\n结论：没有。\n")
@@ -253,6 +278,31 @@ class TestMarkedSection:
         assert page.count("这一页是") == 1
         again, _ = mdhtml.put_front(page, self.FRONT, "x", None, "2026-12-07")
         assert again == page
+
+    def test_the_english_of_a_page_somebody_made_is_folded_once(self):
+        words = "word another thing " * 40
+        style, script = "<style>.vx { color: red }</style>\n", "<script>draw()</script>"
+        own = f"{style}<div class='vx'><h1>Mine</h1><p>{words}</p></div>\n{script}\n"
+        page, _ = mdhtml.put_front(own, self.FRONT, "x", None, "2026-10-18")
+        fold = page.index('<details class="original"')
+        assert page.startswith(style) and page.index("结论：没有") < fold
+        assert fold < page.index("Mine") < page.index(script) < page.index("</details>")
+        assert "英文原文（2026-10-18 写的" in page
+        inside = page[page.index("</summary>\n", fold) + 11 : page.index("</details>")]
+        assert style + inside == own  # what was there is there, word for word
+        again, _ = mdhtml.put_front(page, self.FRONT, "x", None, "2026-10-18")
+        assert again == page
+
+    def test_the_fold_ends_with_the_text_and_spares_a_lead_box_and_a_tear_sheet(self):
+        words = "word another thing " * 40
+        own = f"<html><body><main><h1>Mine</h1><p>{words}</p></main><script>draw()</script></body></html>"
+        page, _ = mdhtml.put_front(own, self.FRONT, "x", None)
+        assert page.index("</details>") < page.index("</main>") < page.index("draw()")
+        assert "resize" in re.search(r'<details class="original"[^>]*>', page)[0]
+        boxed = own.replace("<h1>", '<section id="lead-note">主管的话</section><h1>')
+        for text, fold in ((boxed, True), (own, False)):
+            page, _ = mdhtml.put_front(text, self.FRONT, "x", None, fold=fold)
+            assert '<details class="original"' not in page and "结论：没有" in page
 
     def test_zh_front_belongs_to_the_index_page_beside_it(self, tmp_path):
         folder = tmp_path / "knowledge/studies/2026-10-18_old/report"

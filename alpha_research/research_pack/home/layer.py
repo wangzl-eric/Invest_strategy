@@ -78,7 +78,9 @@ html.rp body :is(td,th).rp-words{text-align:left}
 # It takes the band out of the page's own column, and gives a table, picture or formula wider than the window a scroll of
 # its own: when the page is there, when its formulas are set, when a fold opens and when the window changes. A table that
 # scrolls says so in one line over it and keeps its first column in sight (G284: cut tables looked complete). A number
-# never breaks over two lines, a column of words stands left, and a chart's box is as tall as its chart.
+# never breaks over two lines, a column of words stands left, and a chart's box is as tall as its chart. On a phone the
+# names of the curves go below the names of the holdings where the two legends lay over each other (nine older pages);
+# the page's own buttons draw the chart again, so this is done after every drawing, twice at most.
 _SCRIPT = """(function(){
 var b=document.querySelector('rp-band'),t;
 if(b&&b.parentNode===document.body)document.documentElement.insertBefore(b,document.body);
@@ -120,14 +122,21 @@ function hint(){document.querySelectorAll('body table').forEach(function(e){
   if(x&&/, 0\\)$|^transparent$/.test(getComputedStyle(x).backgroundColor))x.classList.add('rp-white')}
  e.classList.add('rp-stick')})}
 function charts(){document.querySelectorAll('.js-plotly-plot').forEach(function(e){
- var g=e.querySelector('.main-svg'),h=g?g.getBoundingClientRect().height:0;
- p=e.parentElement;
+ var g=e.querySelector('.main-svg'),h=g?g.getBoundingClientRect().height:0,p=e.parentElement;
  if(!h||(h<=e.clientHeight+2&&p.scrollHeight<=p.clientHeight+2))return;
  e.style.minHeight=h+'px';if(/px$/.test(p.style.height))p.style.height='auto'})}
-addEventListener('load',function(){cells();fit();charts();setTimeout(charts,1500);var m=window.MathJax;
- if(m&&m.startup&&m.startup.promise)m.startup.promise.then(fit)});
-document.addEventListener('toggle',function(){fit();charts()},true);
-addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){fit();charts()},200)})})()"""
+function names(e){var P=window.Plotly,F=e._fullLayout,a=e.querySelector('.infolayer .legend .bg'),b=e.querySelector('.infolayer .legend2 .bg');
+ if(!P||!P.relayout||!e.on||!F||!F._size||!a||!b||innerWidth>760)return;
+ if(!e.rpNames){e.rpNames=1;e.on('plotly_afterplot',function(){setTimeout(function(){names(e)},0)})}
+ a=a.getBoundingClientRect();b=b.getBoundingClientRect();var o=b.bottom-a.top;
+ if(!a.height||!b.height||a.top<b.top||o<=2){e.rpTries=0;return}
+ e.rpTries=(e.rpTries||0)+1;if(e.rpTries>2)return;
+ o=Math.ceil(o*1.2)+8;P.relayout(e,{height:F.height+o,'legend.y':F.legend.y-o/F._size.h}).then(charts)}
+function legends(){document.querySelectorAll('.js-plotly-plot').forEach(names)}
+addEventListener('load',function(){cells();fit();charts();legends();setTimeout(function(){charts();legends()},1500);
+ var m=window.MathJax;if(m&&m.startup&&m.startup.promise)m.startup.promise.then(fit)});
+document.addEventListener('toggle',function(){fit();charts();legends()},true);
+addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){fit();charts();legends()},200)})})()"""
 
 
 def no_upload(blob: bytes) -> bytes:

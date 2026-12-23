@@ -32,9 +32,13 @@
 #zh-front td.no{color:#b42318}
 #zh-front td.unsure{color:#5f5f5f}
 #zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
+#zh-front .wide{display:block;overflow-x:auto;margin:10px 0}
+#zh-front .wide img{max-width:none;height:280px;margin:0}
 #zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
 details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
 details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
+#zh-front+details.original>summary{max-width:940px;margin:0 auto}
+body>#zh-front{padding-top:20px}
 @media(max-width:600px){
 #zh-front h1{font-size:22px}
 #zh-front table.stack,#zh-front table.stack tbody{display:block;overflow:visible}

@@ -232,6 +232,33 @@ def test_a_card_page_has_a_door_to_the_other_page_only(app):
     assert doors == ["/repo/" + quoted(EXPLORE)]
 
 
+def test_an_exploration_that_keeps_its_bytes_opens_with_the_front_that_waits(app):
+    study = "knowledge/studies/2026-12-13_eda_y"
+    page = f"{study}/report/2026-12-14_IDEA-302_旧图_数据探索.html"
+    own = made(f"<main><h1>An old page</h1><p>{'word another thing ' * 40}</p></main>")
+    front = "<!-- of: 0123456789ab -->\n# 中文标题\n\n结论：没有。\n\n![线](figures/a.png)\n"
+    for rel, text in {page: own, f"{study}/eda_zh.md": front}.items():
+        (app.home.src.repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (app.home.src.repo / rel).write_text(text, encoding="utf-8")
+    git(app.home.src.repo, "add", "-A")
+    git(app.home.src.repo, "commit", "-q", "--no-verify", "-m", "an old page")
+    _, got = get(app, "/repo/" + quoted(page))
+    fold = got.index('<details class="original"')
+    assert 'data-kind="explore"' in got
+    assert (
+        got.index("</rp-band>") < got.index("结论：没有") < fold < got.index("An old page")
+    )
+    assert f'src="/repo/{study}/figures/a.png"' in got
+    assert "英文原文（2026-12-14 写的" in got  # the day in the page's name, not its folder's
+    assert get(app, "/repo/" + quoted(page) + "?raw=1")[1] == own
+    # a second exploration page beside it: nobody can tell which one the front is about
+    second = page.replace("旧图", "另一页")
+    (app.home.src.repo / second).write_text(own, encoding="utf-8")
+    git(app.home.src.repo, "add", "-A")
+    git(app.home.src.repo, "commit", "-q", "--no-verify", "-m", "a second page")
+    assert "结论：没有" not in get(app, "/repo/" + quoted(page))[1]
+
+
 def test_a_notebook_says_it_only_shows_and_leads_to_the_one_that_runs(app):
     _, page = get(app, "/repo/" + quoted(BOOK))
     assert 'data-kind="explore"' in page
@@ -344,6 +371,30 @@ def test_the_page_s_script_is_whole_and_reads_numbers_and_words_apart(tmp_path):
         "if(!yes.every(x=>N.test(x))||no.some(x=>N.test(x)))process.exit(1)"
     )
     (tmp_path / "probe.js").write_text(probe, encoding="utf-8")
+    subprocess.run([node, str(tmp_path / "probe.js")], check=True)
+
+
+def test_two_legends_that_lie_over_each_other_are_parted_on_a_phone(tmp_path):
+    """The books' names go below the holdings' names, the chart grows by as much, and a chart that will not part is left."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    names = re.search(
+        r"function names\(e\).*?(?=\nfunction legends)", layer._SCRIPT, re.S
+    )
+    probe = """
+    let calls=[],innerWidth=375;const window={Plotly:{relayout:(e,u)=>{calls.push(u);return {then(){}}}}},charts=()=>{};
+    %s
+    const box=(top,height)=>({getBoundingClientRect:()=>({top,height,bottom:top+height})});
+    const chart=(books,held)=>({_fullLayout:{height:1000,legend:{y:-0.24},_size:{h:600}},on(){},
+      querySelector:s=>s.includes('legend2')?box(...held):box(...books)});
+    const over=chart([800,120],[700,150]),apart=chart([900,120],[700,150]);
+    names(apart);if(calls.length)process.exit(1);
+    names(over);if(calls.length!==1||calls[0].height!==1068||Math.abs(calls[0]['legend.y']+0.24+68/600)>1e-9)process.exit(2);
+    names(over);names(over);names(over);if(calls.length!==2)process.exit(3);
+    innerWidth=1280;names(chart([800,120],[700,150]));if(calls.length!==2)process.exit(4);
+    """
+    (tmp_path / "probe.js").write_text(probe % names[0], encoding="utf-8")
     subprocess.run([node, str(tmp_path / "probe.js")], check=True)
 
 

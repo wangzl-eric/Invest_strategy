@@ -55,6 +55,8 @@ BOOKS = {
     "top_minus_ew_net": "买最高分的，减去等权一直拿着",
     "equal weight, same gate": "对照：等权拿着，也跟着同一个开关停",
 }
+#: the signal's own book where each fund is judged by itself: there are no high and low scores to choose between
+EACH_ITSELF = "按信号买卖：看涨就买，看跌就卖空"
 #: the books of a screen's replay
 REPLAYED = {"signal": "按信号买卖", "long_flat": "只买不卖空"}
 #: why the replay earns less than the books above it, where the card's backtest page has found it out
@@ -483,6 +485,7 @@ _ALWAYS_HELD = re.compile(
 def _books(report: str, unknown: List[str]) -> List[str]:
     head, rows = _table(report, "Books", "book")
     out: List[str] = []
+    alone = "time_series" in _spec_row(report, "scope / kind")
     if rows:
         out += ["| 做法 | 年化收益 | 波动 | 夏普 |", "|---|---|---|---|"]
         for name, ret, vol, sharpe in (r[:4] for r in rows):
@@ -490,6 +493,8 @@ def _books(report: str, unknown: List[str]) -> List[str]:
                 r"top_(\d+)( \(net\)| minus equal weight, same gate)", name
             )
             zh = BOOKS.get(name)
+            if alone and name == "signal (net)":
+                zh = EACH_ITSELF
             if top:
                 zh = f"只买分数最高的 {top[1]} 只"
                 zh += "，减去上面那个对照" if "minus" in top[2] else ""
@@ -531,8 +536,11 @@ def _against_cash(report: str) -> List[str]:
         ]
         for r in rows:
             m = re.match(r"Same-beta hold: (.+) × SPY \+ (.+) × cash", r[0])
+            short = m is not None and m[1].startswith("-")
             name = (
-                f"对照：{m[1]} 份标普加 {m[2]} 份现金"
+                f"对照：卖空 {m[1][1:]} 份标普，拿 {m[2]} 份现金"
+                if short
+                else f"对照：{m[1]} 份标普加 {m[2]} 份现金"
                 if m
                 else "加了开关的组合，扣掉成本"
                 if "conditional screen" in report[:400]
@@ -803,9 +811,14 @@ def zh_beside(md: Path) -> Path:
 
 
 def written_front(zh_file: Path) -> Front:
-    text = _OF.sub("", zh_file.read_text(encoding="utf-8"), count=1)
+    return front_of_text(zh_file.read_text(encoding="utf-8"), zh_file.stem)
+
+
+def front_of_text(written: str, name: str) -> Front:
+    """A hand-written front from its text; ``name`` is its title when it has no heading."""
+    text = _OF.sub("", written, count=1)
     head = re.search(r"^#\s+(.+)$", text, re.M)
-    return Front(head[1].strip() if head else zh_file.stem, text.strip() + "\n")
+    return Front(head[1].strip() if head else name, text.strip() + "\n")
 
 
 def of_stamp(zh_file: Path) -> str:
@@ -944,7 +957,7 @@ def exploration_problems(root: Path) -> Tuple[List[str], List[str]]:
         if page and not mdhtml.converted_from(mdhtml._top(page)):
             if mdhtml.closed_to_edits(page, root):
                 warn.append(
-                    f"{name}: not on its page yet; {page.name} may not be edited until its growth chart is redrawn (G139)"
+                    f"{name}: only the home server shows it; {page.name} may not be edited until its growth chart is redrawn (G139)"
                 )
         front, stamp = zh.read_text(encoding="utf-8"), of_stamp(zh)
         if not stamp or not mdhtml.digest(text).startswith(stamp):

@@ -24,10 +24,11 @@ import html
 import mimetypes
 import posixpath
 import re
+import struct
 import subprocess
 from datetime import date
 from pathlib import Path
-from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Callable, Dict, List, Optional, Sequence, Tuple
 from urllib.parse import quote
 
 import mistune
@@ -153,6 +154,16 @@ class _Renderer(HTMLRenderer):
         return f'<a href="{html.escape(url)}"{cap}>{text}</a>'
 
 
+def _strip(file: Path) -> bool:
+    """A picture over five times as wide as it is high: a row of small charts nobody can read at the width of a page."""
+    with file.open("rb") as f:
+        head = f.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return False
+    wide, high = struct.unpack(">II", head[16:24])
+    return wide > 5 * high
+
+
 class _FrontRenderer(_Renderer):
     """The Chinese front: its own anchors, a mark on every figure, and links to the home page left alone."""
 
@@ -165,7 +176,9 @@ class _FrontRenderer(_Renderer):
         if path is None or len(self.missing) > n:
             return img
         self.above.setdefault(path, f"zh-fig-{len(self.above) + 1}")
-        return img.replace("<img ", f'<img id="{self.above[path]}" ', 1)
+        img = img.replace("<img ", f'<img id="{self.above[path]}" ', 1)
+        file = self.root / path if self.root else None
+        return f'<span class="wide">{img}</span>' if file and _strip(file) else img
 
     def link(self, text: str, url: str, title: Optional[str] = None) -> str:
         if url.startswith("/topic/"):
@@ -211,9 +224,13 @@ FRONT_CSS = """
 #zh-front td.no{color:#b42318}
 #zh-front td.unsure{color:#5f5f5f}
 #zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
+#zh-front .wide{display:block;overflow-x:auto;margin:10px 0}
+#zh-front .wide img{max-width:none;height:280px;margin:0}
 #zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
 details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
 details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
+#zh-front+details.original>summary{max-width:940px;margin:0 auto}
+body>#zh-front{padding-top:20px}
 @media(max-width:600px){
 #zh-front h1{font-size:22px}
 #zh-front table.stack,#zh-front table.stack tbody{display:block;overflow:visible}
@@ -425,11 +442,18 @@ TEARSHEET_LINE = "这是程序自动出的英文成绩单，只列一个组合�
 
 
 def put_front(
-    page: str, front: "Front", folder: str, root: Optional[Path], day: str = ""
+    page: str,
+    front: "Front",
+    folder: str,
+    root: Optional[Path],
+    day: str = "",
+    fold: bool = True,
 ) -> Tuple[str, List[str]]:
     """``page`` with its Chinese front as one marked section at the top, in the place of an earlier one. Nothing else of the
-    page changes, but for one thing: where a script built the page from an ``eda.md`` (``built-by``), the English part is
-    folded as on a converted page, once."""
+    page changes, but for one thing: its English part is folded as on a converted page, once. Where a script built the
+    page from an ``eda.md`` (``built-by``) that is what follows the first heading, so the lead's box stays open; on a page
+    somebody made it is all of it, unless it holds a lead's box. ``fold=False`` leaves it open (a tear sheet).
+    """
     body, missing, _ = render_front(front, folder, root)
     section = (
         f'<section id="zh-front" lang="zh-CN" data-front="{digest(front.text)}">'
@@ -457,13 +481,55 @@ def put_front(
             re.S | re.I,
         )
         cut = head.end() if head else 0
+    if fold and '<details class="original"' not in page and "lead-note" not in page:
+        ends = [n for n in (page.rfind(x) for x in ("</main>", "</body>")) if n > cut]
+        end = ends[0] if ends else len(page)
+        if zh_words_low(page[cut:end]):
+            page = (
+                f'{page[:cut]}<details class="original" lang="en" ontoggle="{_REDRAW}">'
+                f"<summary>{_original(True, day)}</summary>\n{page[cut:end]}</details>\n{page[end:]}"
+            )
     return page[:cut] + section + page[cut:], missing
+
+
+#: a chart drawn while its fold was shut has no width: opening the fold tells the page to fit its charts again
+_REDRAW = "window.dispatchEvent(new Event('resize'))"
+_NOT_TEXT = re.compile(r"<(script|style)\b.*?</\1>|<!--.*?-->|<[^>]+>", re.S | re.I)
 
 
 def zh_words_low(page_part: str) -> bool:
     from alpha_research.research_pack.home import zh_front
 
-    return zh_front.mostly_english(re.sub(r"<[^>]+>", " ", page_part))
+    return zh_front.mostly_english(_NOT_TEXT.sub(" ", page_part))
+
+
+def over_closed(
+    rel: str, page: str, paths: Sequence[str], read: Callable[[str], str]
+) -> str:
+    """An exploration page as the home server sends it out. One that has to keep its bytes (:func:`closed_to_edits`) cannot
+    carry its front, so the server puts the ``eda_zh.md`` that waits in the study's folder over it, as it does with the
+    band; the file is not changed. Every other page comes back as it is: it carries its front itself, there is none, or
+    the study has more than one exploration page."""
+    from alpha_research.research_pack.home import reports, zh_front
+
+    if not rel.endswith("_数据探索.html") or front_of(page) or converted_from(page):
+        return page
+    here = posixpath.dirname(rel)
+    for study in (here, posixpath.dirname(here)):
+        if f"{study}/eda_zh.md" not in paths:
+            continue
+        near = (study, f"{study}/report")
+        pages = [
+            p
+            for p in paths
+            if p.endswith("_数据探索.html") and posixpath.dirname(p) in near
+        ]
+        if pages != [rel]:
+            return page
+        front = zh_front.front_of_text(read(f"{study}/eda_zh.md"), "eda_zh")
+        day = reports._day(posixpath.basename(rel)) or reports._day(rel)
+        return put_front(page, front, study, None, day)[0]
+    return page
 
 
 def _tokens(text: str) -> "collections.Counter[str]":
@@ -646,7 +712,12 @@ def _front_into(page: Path, front: "Front", root: Path) -> Tuple[str, List[str]]
     if not (folder / "eda.md").is_file() and (folder.parent / "eda.md").is_file():
         folder = folder.parent
     new, missing = put_front(
-        text, front, folder.relative_to(root).as_posix(), root, _written(page, root)
+        text,
+        front,
+        folder.relative_to(root).as_posix(),
+        root,
+        _written(page, root),
+        fold=not _is_tearsheet(page.relative_to(root).as_posix()),
     )
     page.write_text(new, encoding="utf-8")
     return "written", missing

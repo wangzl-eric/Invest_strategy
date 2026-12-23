@@ -249,8 +249,29 @@ class App:
                 body = self._dressed(body, rel, "repo", sha)
             return 200, kind, body
         if rel.endswith(".html") and not raw:
-            blob = self._dressed(blob, rel, "repo", sha)
+            blob = self._dressed(self._with_front(blob, rel, sha), rel, "repo", sha)
         return 200, _type(rel), blob
+
+    def _with_front(self, blob: bytes, rel: str, sha: str) -> bytes:
+        """An exploration that may not be edited (its growth chart is older than the shared one, G139) with the Chinese
+        front that waits in its study's folder (G284). The file is not changed; without the front the page still opens.
+        """
+        if not rel.endswith("_数据探索.html"):
+            return blob
+        try:
+            from alpha_research.research_pack.home import mdhtml
+
+            repo = self.home.repo(sha)
+            text = mdhtml.over_closed(
+                rel,
+                blob.decode("utf-8"),
+                repo.paths,
+                lambda p: self.home._text(repo, p),
+            )
+            return text.encode("utf-8")
+        except Exception as exc:  # noqa: BLE001 - the page matters more than its front
+            print(f"no front on {rel}: {exc!r}", file=sys.stderr)
+            return blob
 
 
 def _handler(app: App, port: int):

@@ -69,9 +69,13 @@
 #zh-front td.no{color:#b42318}
 #zh-front td.unsure{color:#5f5f5f}
 #zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
+#zh-front .wide{display:block;overflow-x:auto;margin:10px 0}
+#zh-front .wide img{max-width:none;height:280px;margin:0}
 #zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
 details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
 details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
+#zh-front+details.original>summary{max-width:940px;margin:0 auto}
+body>#zh-front{padding-top:20px}
 @media(max-width:600px){
 #zh-front h1{font-size:22px}
 #zh-front table.stack,#zh-front table.stack tbody{display:block;overflow:visible}
@@ -107,6 +111,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>当时没有提出要做哪个策略，只留下几条线索，后来写成了卡片：股债相关的正负号（IDEA-001）、恐慌指数短期高过长期（IDEA-047）、波动的记忆有快慢两种（IDEA-048）、长期国债的持有收益（IDEA-049）。四张都做过检验，都没有成为可用的策略：前三张没有过线；最后一张统计上过了线，但靠的主要是债券长期上涨，胜不过一直拿着中长期国债。现在的决定和理由写在各自的卡片页。</p>
 </section><!-- /zh-front -->
+<details class="original" lang="en" ontoggle="window.dispatchEvent(new Event('resize'))"><summary>英文原文（2026-10-18 写的，一个数字、一句话都没改）</summary>
 <div class="vx">
   <header class="head" id="top">
     <h1>VIX and cross-asset volatility</h1>
@@ -676,3 +681,4 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   });
 })();
 </script>
+</details>
