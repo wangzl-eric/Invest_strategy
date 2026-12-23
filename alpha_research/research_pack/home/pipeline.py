@@ -193,6 +193,7 @@ class Row:
     blocked: str = ""  # what the card still lacks: its own last `blocked by:` line, unless that says none
     rule_why: str = ""  # the written reason a card is marked in card_reasons_zh.yaml
     short: str = ""  # card_reasons_zh.yaml ``short``: what stopped a card whose own test cleared, in a few words
+    how: str = ""  # card_reasons_zh.yaml ``how``: what its pass turned out to rest on, in a few words
     lacks: str = ""  # card_reasons_zh.yaml ``lacks``: what it still needs, in Chinese
     ask: Dict[str, str] = field(
         default_factory=dict
@@ -655,6 +656,7 @@ def build(
         row.rule_why = str(told.get("why", "")) if written else ""
         if same:  # written for this record; a newer record needs new words
             row.short = str(told.get("short") or "")
+            row.how = str(told.get("how") or "")
             row.lacks = str(told.get("lacks") or "")
             row.ask = told["ask"] if isinstance(told.get("ask"), dict) else {}
         row.blocked = (

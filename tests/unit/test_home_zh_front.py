@@ -571,3 +571,11 @@ class TestFormalReview:
         before = (self.FOLDER / review_data.NUMBERS).read_bytes()
         assert "no saved run" in review_data.collect(self.FOLDER, ROOT, tmp_path)
         assert (self.FOLDER / review_data.NUMBERS).read_bytes() == before
+
+
+def test_the_width_of_a_sharpe_ratio_comes_from_a_formula():
+    """4,921 days, Sharpe 0.53: about 0.44 either way (Lo 2002); the resampled interval of the record is not shown (DX156)."""
+    assert round(zh_front._sharpe_width(0.53, 4921), 2) == 0.44
+    assert zh_front._sharpe_width(0.53, 1230) == pytest.approx(
+        2 * zh_front._sharpe_width(0.53, 4920), rel=0.01
+    )

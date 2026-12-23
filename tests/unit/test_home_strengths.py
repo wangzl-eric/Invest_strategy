@@ -233,3 +233,22 @@ def test_the_passed_condition_test_says_what_it_compared(lake):
         covers, [Row("IDEA-201", "pass")], [run], curves.Reader(lake / "data")
     )
     assert covers["IDEA-201"].edge.why == strengths.WHY_GATE_IC
+
+
+def test_what_a_pass_rests_on_follows_the_reason_it_passed(lake):
+    """IDEA-037's switch lost less in bad months by holding fewer shares: measured later, so a person writes it (G287)."""
+    folder = lake / "data/signal_runs/cond_gate_x/h2"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "condition_eval.json").write_text(
+        json.dumps({"primary": {"metric": "crisis_month_mean"}})
+    )
+    run = {"signal_id": "cond_gate_x", "spec_hash": "h2", "ideas": ["IDEA-201"]}
+    row = Row("IDEA-201", "pass")
+    row.how = "主要因为股票拿得少"
+    reader = curves.Reader(lake / "data")
+    covers = {"IDEA-201": cover()}
+    strengths.attach(covers, [row], [{**run, "verdict": "PASS"}], reader)
+    assert covers["IDEA-201"].edge.why == strengths.WHY_GATE + "，主要因为股票拿得少"
+    covers = {"IDEA-201": cover()}  # no passed test, nothing to explain
+    strengths.attach(covers, [row], [{**run, "verdict": "FAIL"}], reader)
+    assert covers["IDEA-201"].edge.why == ""

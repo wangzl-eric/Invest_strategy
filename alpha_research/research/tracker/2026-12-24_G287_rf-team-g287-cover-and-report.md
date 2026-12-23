@@ -25,6 +25,9 @@
 - Left for another item: the 往来 list of a card shows no formal review (its source reads the signal ledger and the trackers).
 - Not done: three recorded reviews have no page because their runs are not in the lineage registry (rp_trend_book_v1 cc1feaca,
   sector_rotation_v1 dbc75d7c, vol_conditioned_reversal_v1 20d2ae78). None is on a card's cover.
+- The lead's own look (2026-12-24): the review page gives the width of the Sharpe ratio by formula, no longer the record's resampled
+  interval (DX156); 为什么过 on card 037 says that the switch lost less in bad months mostly by holding fewer shares, as its
+  report found. The words come from a new optional key `how` in `card_reasons_zh.yaml` (at most 14 characters).
 - Files: `alpha_research/research_pack/home/{cli,curves,friends,mdhtml,page,pipeline,records,reports,review_data,state,zh_front}.py`, the four
   new pages, three older screen pages (IDEA-048, 051, 053: one line each), `card_reasons_zh.yaml`, tests `test_card_reports.py`, `test_home_zh_front.py`, `test_research_home.py`. Docs updated:
   `docs/guides/research_home_page.md`, `docs/guides/strategy_pool_workflow.md`.

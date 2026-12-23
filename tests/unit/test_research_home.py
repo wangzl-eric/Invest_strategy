@@ -1386,6 +1386,10 @@ def test_the_card_reasons_file_is_checked_for_its_marks():
     assert charter.reason_problems(ok.replace("because", "''"))
     assert charter.reason_problems(ok.replace("mentions", "gone"))
     assert charter.reason_problems("IDEA-1:\n  zh: a\n  of: b\n  why: orphan\n")
+    assert (
+        charter.reason_problems("IDEA-1:\n  zh: a\n  of: b\n  how: 主要因为股票拿得少\n") == []
+    )
+    assert charter.reason_problems(f"IDEA-1:\n  zh: a\n  of: b\n  how: {'长' * 15}\n")
     assert charter.reason_problems("IDEA-1:\n  zh: a\n")
     assert charter.reason_problems("IDEA-1: [unclosed")
 

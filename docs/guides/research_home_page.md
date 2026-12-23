@@ -113,6 +113,7 @@ What a person writes once, all optional, in `card_reasons_zh.yaml` beside `zh` a
 | key | says | shown |
 |---|---|---|
 | `short` | at most 12 characters: what stopped a card whose test cleared | under 过线，但没通过 |
+| `how` | at most 14 characters: what a pass turned out to rest on, once that was measured | after 为什么过 on the card's small picture |
 | `lacks` | in Chinese, what an open card still needs | 还缺：… in place of the English `blocked by:` line |
 | `ask` | `title`, `question`, `default`: what the reason leaves with the owner | the question on the overview; without it a plain one |
 

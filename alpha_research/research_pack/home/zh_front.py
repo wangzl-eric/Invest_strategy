@@ -1164,6 +1164,12 @@ def _part_table(said: dict) -> List[str]:
     return [*out, "", told + "。规则没有重新调过，只是分开来数。", ""]
 
 
+def _sharpe_width(sharpe: float, days: int) -> float:
+    """How far luck alone moves a yearly Sharpe ratio measured on ``days`` days: 1.96 standard errors (Lo 2002)."""
+    daily = sharpe / 252**0.5
+    return 1.96 * ((1 + daily**2 / 2) / days) ** 0.5 * 252**0.5
+
+
 def review_front(folder: Path, root: Path) -> Optional[Front]:
     """The front of one formal review; None while its saved numbers have not been copied beside its report
     (:func:`review_data.collect`), unless it reads exchange data: then words only."""
@@ -1267,12 +1273,13 @@ def review_front(folder: Path, root: Path) -> Optional[Front]:
             f"表里最后 {kills} 道是放弃线，碰到一道，照规矩就该放弃或者重做。{told}",
             "",
         ]
-    low_high = said["battery"].get("sharpe_ci_95") or []
+    days = said["battery"].get("n_days")
     whole = said["metrics"].get("sharpe_ratio")
-    if len(low_high) == 2 and whole is not None:
+    if days and whole is not None:
+        # the width comes from the length of the history by formula; the record's own interval is resampled (DX156)
         out += [
-            f"夏普 {whole:.2f} 是按整股一单一单成交算的。换一段类似的历史，它多半会落在 {low_high[0]:.2f} 到 "
-            f"{low_high[1]:.2f} 之间，范围很宽，所以不能只看这一个数。",
+            f"夏普 {whole:.2f} 是按整股一单一单成交算的。历史有 {days:,} 个交易日，这么长的历史，光凭运气它就能上下差 "
+            f"{_sharpe_width(whole, days):.2f}（按公式算，95% 的把握），所以不能只看这一个数。",
             "",
         ]
     more = _cost_table(said) + _knob_table(said, unknown) + _part_table(said)
