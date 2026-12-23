@@ -311,6 +311,11 @@ def test_a_chinese_reason_is_dropped_when_its_record_changes(home):
     assert again(files).reason_zh == "缺债券数据"
     files[pipeline.IDEAS] = files[pipeline.IDEAS].replace("before 2000", "before 1990")
     assert again(files).reason_zh == "" and "1990" in again(files).reason
+    # the page's list of sources names the card, also when only the trial ledger moved (G277)
+    late = again(files)
+    assert late.zh_gap == "旧" and "旧的：IDEA-202" in state._zh_gaps([late])
+    late.zh_gap = "没写"
+    assert state._zh_gaps([late]) == "还没有中文：IDEA-202"
 
 
 # ------------------------------------------------------------------ the lead's files
@@ -1507,6 +1512,98 @@ def test_a_card_cover_is_the_saved_curve_of_its_recorded_run(gallery_home):
     miss = v.covers["IDEA-208"]
     assert not miss.curve and miss.problem.startswith("曲线文件缺失")
     assert "IDEA-205" not in v.covers  # an EDA look is not a run
+
+
+def test_a_new_card_reaches_the_page_by_itself(home, tmp_path):
+    """The owner's rule (G277, DX188): the card, its exploration and its test are committed, and nobody touches the page."""
+    import re
+    from urllib.parse import quote
+
+    data, kept = tmp_path / "data", tmp_path / "reports"
+    kept.mkdir()
+    repo = home.src.repo
+    app = server.App(
+        state.Home(repo, home.db, ref="main", data=data, reports_dir=kept), data, kept
+    )
+
+    def tile():
+        text = app.get("/")[2].decode()
+        return re.search(
+            r'<div class="rh-sc[^>]*data-q="IDEA-210 .*?(?=<div class="rh-sc[" ]|<p class="rh-read)',
+            text,
+            re.S,
+        )[0]
+
+    # 1. the card and its Chinese line
+    zh = f"IDEA-210:\n  zh: 新来的\n  of: '{charter.slug_hash('card-210')}'\n"
+    commit(
+        repo,
+        {
+            pipeline.IDEAS: IDEAS + "\n" + card("210"),
+            charter.CARDS_ZH: FILES[charter.CARDS_ZH] + zh,
+        },
+        "IDEA-210: the card (#9)",
+    )
+    got = tile()
+    assert "新来的" in got and "还只是想法" in got and 'data-rank="5"' in got
+
+    # 2. the plan of its exploration
+    folder = "knowledge/studies/2026-12-10_eda_210"
+    plan = eda_files("210", "", "", run=False)
+    del plan[f"{folder}/page.html"]
+    commit(repo, plan, "RF-TEAM G9: IDEA-210 EDA plan (#10)")
+    assert "探索分析在做" in tile()
+
+    # 3. the exploration: its page's first figure is the cover, on the card's own page too
+    name = f"{folder}/2026-12-10_IDEA-210_新来的_数据探索.html"
+    drawing = (
+        '<p class="cap">图 1 每月多少（蓝线）</p><div id="a"></div><script>Plotly.newPlot("a", '
+        '[{"type":"scatter","x":["2010-01-29","2010-02-26","2010-03-31"],"y":[1,3,2]}], {})</script>'
+    )
+    commit(
+        repo,
+        {
+            name: drawing,
+            f"{folder}/eda.md": EDA.format(rec="screen", reason="r", lead="pending"),
+            f"{folder}/eda.ipynb": "{}",
+        },
+        "RF-TEAM G9: IDEA-210 EDA (#11)",
+    )
+    got = tile()
+    assert "探索图，不是检验结果" in got and "<polyline" in got and 'data-rank="4"' in got
+    assert "探索分析已完成 · 没有回测" in got and quote(name) in got
+    own = app.get("/topic/IDEA-210")[2].decode()
+    assert "图 1 每月多少" in own and "没有回测曲线" in own and "eda.ipynb" in own
+
+    # 4. the recorded test: the saved curve takes the figure's place, with the result and the backtest page
+    saved_screen(data, "sig_210", "h9")
+    con = sqlite3.connect(home.db)
+    row = (4, "sig_210", "f", "h9", "FAIL", "IDEA-210", "2026-12-18 03:00:00")
+    con.execute("INSERT INTO signal_ledger VALUES (?,?,?,?,?,?,?)", row)
+    con.commit()
+    con.close()
+    spec = "alpha_research/research/signals/sig_210"
+    back = f"{spec}/2026-12-18_IDEA-210_新来的_回测.html"
+    commit(
+        repo,
+        {
+            f"{spec}/signal.yaml": "signal_id: sig_210\nidea_ids: [IDEA-210]\n",
+            f"{spec}/report.md": "# report\n",
+            back: "<p>back</p>",
+        },
+        "RF-TEAM G9: IDEA-210 screen (#12)",
+    )
+    got = tile()
+    assert 'data-curve="1"' in got and "探索图" not in got and "没通过" in got
+    assert quote(back) in got and quote(name) in got
+
+
+def test_an_unreadable_page_is_named_and_the_card_keeps_its_words(home):
+    folder = "knowledge/studies/2026-12-10_eda_205"
+    commit(home.src.repo, {f"{folder}/eda.ipynb": "not a notebook"}, "break it (#3)")
+    v = home.view(NOW)
+    assert "IDEA-205" not in v.figures and "eda.ipynb" in v.figures_problem
+    assert any(v.figures_problem == s.problem for s in v.sources)
 
 
 def saved_condition(data, k, de_levered, bills=True):

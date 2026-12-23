@@ -18,6 +18,7 @@ from alpha_research.research_pack.home import (
     charter,
     curves,
     effort,
+    figures,
     findings_view,
     github,
     outputs,
@@ -99,6 +100,10 @@ class View:
         None  # readclone.Status of the reading clone JupyterLab serves, or None
     )
     covers_problem: str = ""  # '' or why the saved runs could not be read
+    figures: Dict[str, Any] = field(
+        default_factory=dict
+    )  # card without a recorded run -> figures.Figure, its cover (G277)
+    figures_problem: str = ""  # '' or the pages and notebooks that could not be read
 
     def bucket(self, name: str) -> List[pipeline.Row]:
         return sorted(
@@ -106,6 +111,19 @@ class View:
             key=lambda r: (r.date, r.id),
             reverse=True,
         )
+
+
+def _zh_gaps(rows: List[pipeline.Row]) -> str:
+    """Cards whose reason shows in English: the record moved on after its Chinese was written, or it has none. The
+    commit hook sees only the first of the two in the repository; a new row of the trial ledger shows up here.
+    """
+    said = {"旧": "理由变了，中文还是旧的", "没写": "还没有中文"}
+    parts = [
+        f"{words}：{'、'.join(r.id for r in rows if r.zh_gap == gap and r.bucket != 'method')}"
+        for gap, words in said.items()
+        if any(r.zh_gap == gap and r.bucket != "method" for r in rows)
+    ]
+    return "；".join(parts)
 
 
 def _dict(text: str) -> dict:
@@ -146,6 +164,11 @@ class Home:
         self._pick_cache: Tuple[Any, Dict[str, reports.Reports]] = (None, {})
         self._kinds: Tuple[str, Dict[str, List[str]]] = ("", {})
         self._band_picks: Tuple[Any, Dict[str, Optional[reports.Reports]]] = (None, {})
+        self._figures_read: Dict[
+            Any, Tuple[Any, str]
+        ] = (
+            {}
+        )  # a page's or notebook's content id -> its main figure, or why it could not be read (G277)
 
     # ------------------------------------------------------------------ sources
     def repo(self, sha: str = "") -> Repo:
@@ -339,6 +362,7 @@ class Home:
         out.outputs = self._eda_outputs(repo, rows)
         out.reading = self.reading() if self.reading else None
         out.covers, out.covers_problem = self._cover_runs(repo, pool, rows, out.picks)
+        out.figures, out.figures_problem = self._figures(out)
         out.sources = self._sources(out, db_problem)
         return out
 
@@ -438,6 +462,49 @@ class Home:
             return repo.files[path]
         return self.src.texts(repo.sha, [path]).get(path, "")
 
+    def _figures(self, v: View) -> Tuple[Dict[str, Any], str]:
+        """The cover of every card without a recorded run: the main figure of its own exploration (G277, DX188).
+
+        Its exploration page first, then its studies' notebooks, the newest study first. A file is read once and kept
+        by its content id: a new page costs one read, an unchanged one none.
+        """
+        want: Dict[str, List[Tuple[str, str]]] = {}
+        for r in v.rows:
+            if r.id in v.covers or r.bucket == "method":
+                continue
+            got = v.picks.get(r.id)
+            page = got.exploration.page if got and got.exploration else None
+            books = [
+                outputs.notebook(folder, v.repo.paths)
+                for folder, _ in reversed(v.outputs.get(r.id, []))
+            ]
+            want[r.id] = [(page.where, page.path)] if page else []
+            want[r.id] += [("repo", b) for b in books if b]
+        sha = v.repo.sha
+        ids = self.src.blobs(
+            sha, sorted({p for q in want.values() for where, p in q if where == "repo"})
+        )
+        found: Dict[str, Any] = {}
+        kept: Dict[Any, Tuple[Any, str]] = {}
+        for card, places in want.items():
+            for where, path in places:
+                file = self.reports_dir / path if where == "reports" else None
+                try:
+                    key = (path, file.stat().st_mtime_ns) if file else ids.get(path)
+                    if key not in self._figures_read:
+                        text = (
+                            file.read_bytes() if file else self._blob(v.repo, path)
+                        ).decode("utf-8", "replace")
+                        self._figures_read[key] = (figures.read(text, path), "")
+                except (OSError, ValueError, KeyError, TypeError) as exc:
+                    self._figures_read[key] = (None, f"{path}：{type(exc).__name__}")
+                kept[key] = self._figures_read[key]
+                if kept[key][0]:
+                    found[card] = kept[key][0]
+                    break
+        self._figures_read = kept
+        return found, "；".join(sorted({why for _, why in kept.values() if why}))
+
     def _blob(self, repo: Repo, path: str) -> bytes:
         """A committed file of main as bytes (a saved CSV.gz), or b''."""
         return self.src.read([f"{repo.sha}:{path}"]).get(f"{repo.sha}:{path}", b"")
@@ -487,6 +554,20 @@ class Home:
                 f"{len(v.covers)} 张卡有记录的运行，{sum(1 for c in v.covers.values() if c.curve)} 条曲线",
                 "账本或 main 变了才重读",
                 v.covers_problem,
+            ),
+            Source(
+                "探索页和笔记本（没有回测的卡，封面用里面的第一张图）",
+                v.now,
+                f"{len(v.figures)} 张卡有图",
+                "上次抓取为止",
+                v.figures_problem,
+            ),
+            Source(
+                "卡片理由的中文",
+                v.now,
+                f"{sum(bool(r.reason_zh) for r in v.rows)} 张卡的理由有中文",
+                "理由一变，旧的中文就不再显示",
+                _zh_gaps(v.rows),
             ),
         ]
         b = self.browser() if self.browser else None
