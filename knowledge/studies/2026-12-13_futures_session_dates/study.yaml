@@ -23,4 +23,4 @@ inputs:
 report: README.md
 ideas: []
 verdict: "Cause: build_continuous writes one row per publication day and continuous_returns kept that index; shared code, fixed with tests. No return changes its size, only its date; an independent series (IDEA-065) now agrees on all 22,359 comparable days, against 192 days apart before. No recorded screen, review or trial reads these returns. In the studies 0 of 126 checked numbers move for IDEA-058, 43 of 214 for IDEA-061, 65 of 340 for IDEA-067 and 86 of 769 for G56, by 1% at the median; two check statuses flip and no recommendation or power read changes. The ES realised volatility stored with the option features is wrong on 37% of dates; IDEA-079's looks 2 and 3 used it and were not run again."
-next_step: "the lead decides whether to rebuild the stored ES option features (one build, no download)"
+next_step: "the stored ES option features are not rebuilt now (lead, 2026-12-24): no open card reads them. Rebuild them once, keeping a copy of the old file, before the next study that uses rv_21 or vrp (issue IV-KI-1)"

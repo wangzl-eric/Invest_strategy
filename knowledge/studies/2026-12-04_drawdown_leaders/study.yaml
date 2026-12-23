@@ -15,4 +15,4 @@ inputs:
 report: report.md
 ideas: []
 verdict: "Not found: 1 of 174 candidates passed discovery (2.5 expected by luck) and it failed confirmation (p 0.148); low power for the cost rule and for leads over a month."
-next_step: lead decides on a new pre-registered study of early-drawdown classification; nothing to rerun here
+next_step: "none; the follow-up question, telling early which alarms become real falls, was asked in 2026-12-14_false_alarm_model (IDEA-094) and the answer was no"

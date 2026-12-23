@@ -2,6 +2,8 @@
 # idea: more stocks in the base book, with a stop a few days into a sharp fall). The researcher adds each new card here in
 # the card's PR.
 # 2026-12-15: the EDA of IDEA-095 (goal G137) recommends close; the theme stays open until the lead decides.
+# 2026-12-23: the lead closed IDEA-095, the only card. The theme's own closing papers (close memo, share report) are not
+# written; the home page counts the theme as over by itself, because every card in it has ended.
 # Check: python -m alpha_research.lead deliverable IDEA-095 --level card
 theme: equity-beta-stop
 zh: 多放股票加止损

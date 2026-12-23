@@ -3624,19 +3624,15 @@ return Plotly;
 }));</script>
 <script>window.MathJax={tex:{inlineMath:[['$','$']]}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
 </head><body>
-<h1>赌长短利率之差继续拉大：看过去 6 个月的方向行不行（IDEA-097）</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>补记（研究主管，2026-12-16 21:15；重读已保存的日收益 daily.csv.gz，不是新检验，不计数）：</b>页面的表里少了夏普，这里补上。全部是超额收益、10% 目标波动、<b>无交易成本</b>、FRED 恒定期限构造。</p>
-<table style="border-collapse:collapse;font-size:13.5px;margin:6px 0"><tr style="background:#eaeef2"><th style="padding:3px 8px;text-align:left">曲线</th><th style="padding:3px 8px">夏普 1977–2021</th><th style="padding:3px 8px">最大回撤</th><th style="padding:3px 8px">卡玛</th><th style="padding:3px 8px">夏普 2010–2021</th></tr>
-<tr><td style="padding:3px 8px">M-094 一直做陡</td><td style="padding:3px 8px;text-align:center">0.14</td><td style="padding:3px 8px;text-align:center">−51.0%</td><td style="padding:3px 8px;text-align:center">0.02</td><td style="padding:3px 8px;text-align:center">−0.32</td></tr>
-<tr><td style="padding:3px 8px">M-095 6 个月动量方向</td><td style="padding:3px 8px;text-align:center">0.45（t 3.0）</td><td style="padding:3px 8px;text-align:center">−32.8%</td><td style="padding:3px 8px;text-align:center">0.13</td><td style="padding:3px 8px;text-align:center">0.27</td></tr>
-<tr><td style="padding:3px 8px">M-096 只在降息状态做陡</td><td style="padding:3px 8px;text-align:center">0.58（t 3.9）</td><td style="padding:3px 8px;text-align:center">−13.3%</td><td style="padding:3px 8px;text-align:center">0.20</td><td style="padding:3px 8px;text-align:center">0.15</td></tr></table>
-<p>期货版本（M-097，ZT 多 / ZN 空，一直做陡，2010-10 起）夏普 0.03。按我们的标准，动量那条线 10% 波动下回撤三成多、卡玛 0.13，并不算好；而且 2010 年以后明显变弱。</p>
-<p><b>更正：</b>下面说"钱来自政策周期"说得太满。按 P7-2 的状态把动量的日收益拆开：降息状态的日子（占 21%）夏普 0.67，其余日子（占 79%）夏普 0.39，总收益大约三分之二来自降息状态之外。其中一部分可能是降息开始前、状态还没亮起时曲线已经在变陡（文献说降息临近时就开始变陡），但这只是猜测，没有检验。关卡仍按计划预设的规则（方差比、FRED 与期货的相关、对 IEF 的 β 三条没过）；"状态从什么时候算起"要在 IDEA-099 的计划里先写好，再看数据。</p>
-<b>主管的读法</b>（研究主管，2026-12-16 13:35）
-<p><b>一句话：</b>你的经济故事对了一半。<b>"降息周期里曲线会变陡"成立</b>：美联储开始降息时，2 年期在 7 次里有 6 次低估了后来的降幅，而且 7 次首降后的 12 个月里曲线都变陡了。<b>但"斜率有 6 个月的动量"不成立</b>：斜率在 6 个月尺度上没有趋势（方差比 0.93），加息周期里一个月的变化还会反转（自相关 −0.25）。所以这张卡按原样关掉，改成一张更贴近你原话的新卡：<b>只在降息周期里持有做陡</b>（IDEA-099，看过结果之后才提出，单独计数）。</p>
-<p><b>三次计数检验（只用 1976–2021 训练期）：</b>6 个月斜率动量 IC 0.118（t 3.22）；降息周期状态 IC 0.135（t 3.43）；斜率 carry IC −0.015。t 值看着大，但背后只有约 7 个降息周期，真实样本远比 540 个月小；（更正，21:35：这里原先说动量那一项有一部分在押利率水平、对 IEF 的 β −0.65，是错的。−0.65 是一直做陡 M-094 的数；同一回归下 M-094 是 −0.80，动量方向 M-095 只有 +0.08，见 G155 的窗口扫描。）</p>
-<p><b>其他发现：</b>2010–2021 一直持有做陡亏了 44%（2 年期贴在零利率，短端动不了）；倒挂时做陡并没有付 carry（按计划的口径，滚降未计入），文献综述那句不成立。</p>
-<p><b>主管核对了什么：</b>计划（4fc9307d，11:46:39）早于数据运行（93b406a0，13:19:55）；保存的日数据止于 2021-12-31；FRED 重建的做陡收益与 ZT/ZN 期货错开一天后相关 0.85（研究员报 0.876，低于计划的 0.90），原因是 FRED 收益率按可得日期记（晚一天），已让研究员在 eda.md 注明；三次检验的 IC 我没有重算。</p>
-<p><b>下一步：</b>IDEA-099 的最终检验只能在 2022 年以后跑一次，而那段只有 2024–25 一个降息周期，样本很薄，卡片会写明怎么判。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-16 22:49。下面是研究员的原页面，没有改动。</div></section>
+<h1>赌长短利率之差继续拉大：看过去 6 个月的方向行不行（IDEA-097）</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>一句话：关闭。降息以后曲线确实会变陡，但“过去半年往哪走，接着还往哪走”不成立。</b></p>
+<ul>
+<li><b>问的是什么。</b>能不能用“买 2 年期、卖 10 年期国债”代替单纯拿长期国债。利率升 1 个百分点，2 年期大约跌 2%，10 年期大约跌 9%，这个幅度叫久期。按它配好比例，利率整体升降不赚不亏，只有长短利差拉大才赚（叫“做陡”），缩小才赚的反过来叫“做平”。做哪边，看利差过去 6 个月的方向。</li>
+<li><b>对的一半。</b>1984 到 2019 年美联储七次开始降息，之后 12 个月曲线都变陡了；其中六次，市场事先把降息估少了。</li>
+<li><b>不对的一半。</b>利差在 6 个月里没有惯性：有惯性的话，方差比应该大于 1，这里是 0.93。加息的时候，这个月变陡，下个月还常常变回去。</li>
+<li><b>赚钱的样子不够好。</b>1977 到 2021 年，调到一年 10% 的波动、不算成本，按 6 个月方向做每年赚 4.0%，中间最深跌 30.7%，夏普（每冒一份风险赚多少）0.45。全程看和零分得开（t 值 3.0），但约三分之二的钱是在不降息的日子赚的，和“降息后变陡”对不上。2010 年 6 月以后夏普只有 0.27，和零分不开（t 值 0.9）。</li>
+<li><b>后来。</b>“只在降息时做陡”另开了一张卡（IDEA-099），12 月 23 日也关了：曲线是变陡了，借钱拿着这个仓位却几乎不赚。那里只测了短端用国库券的做法。用利率期货或换别的国家都没测，要做得另开新卡，先讲清楚市场为什么总把降息估少。</li>
+<li><b>我核对了什么。</b>12 月 24 日用存下的每日收益和利差，重算了上面的收益、回撤、夏普和七次变陡，对得上。页面里三次预测检验的数我没有重算；和降息有关的 t 值看着大，背后只有七次降息。</li>
+</ul><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-24 02:53。下面是原来的页面，正文没有跟着上面的决定改。</div></section>
 <p class='note'>2026-12-16 · 数据只读到 2021 年底 · 计划写在读数据之前</p>
 <div class='verdict'><b>结论：不行，按计划里写好的规则关掉这张卡。</b>卡片假设长短利率之差有惯性，过去 6 个月往哪走，接着还往哪走。这一环在数据里不成立：
 看 6 个月，长短利差的变化没有延续（延续的话这个数应大于 1，这里是 0.93）。另外，用公开利率算出来的收益和期货的日度相关是 0.876，也没到计划要求的 0.90。

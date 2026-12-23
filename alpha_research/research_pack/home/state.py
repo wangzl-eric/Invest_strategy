@@ -365,11 +365,7 @@ class Home:
         return why
 
     def _ledger(self) -> Tuple[List[Dict], List[Dict]]:
-        key = tuple(
-            (p.stat().st_mtime_ns, p.stat().st_size)
-            for p in (self.db, Path(f"{self.db}-wal"))
-            if p.exists()
-        )
+        key = records.stamp(self.db)
         if not key or key != self._records[0]:
             self._records = (key, records.read(self.db))
         return self._records[1]
@@ -411,7 +407,8 @@ class Home:
     def card_pages(self, card: str, sha: str) -> Optional[reports.Reports]:
         """One card's two pages and its related ones, at ``sha``, without building the whole view."""
         names = reports.names_in(self.reports_dir) if self.reports_dir else []
-        key = (sha, names)  # as _picks: good while main and the folder stay as they are
+        # as _picks: good while main and the folder stay as they are, and the ledger, which names the run on the cover
+        key = (sha, names, records.stamp(self.db))
         with self._lock:
             if self._band_picks[0] != key:
                 self._band_picks = (key, {})
@@ -419,10 +416,22 @@ class Home:
             if card not in found:
                 repo = self.repo(sha)
                 moved = pipeline.moved_dates(repo.history)
-                found[card] = reports.picks(
-                    repo.paths, repo.files, [card], names, moved
-                ).get(card)
+                got = reports.picks(repo.paths, repo.files, [card], names, moved)
+                found[card] = got.get(card) and reports.follow(
+                    got[card], self._drawn(card, reports.spec_folders(got))
+                )
             return found[card]
+
+    def _drawn(self, card: str, own: Dict[str, str]) -> str:
+        """The run on the card's cover, '' when it has none or the ledger cannot be read."""
+        if self._reader is None:
+            return ""  # no saved runs: no cover to follow
+        try:
+            runs, pool = records.runs(self.db), self._ledger()[1]
+        except (OSError, records.sqlite3.Error, ValueError, KeyError, TypeError):
+            return ""
+        run = curves.choose(runs, pool, card, own.get(card, ""))
+        return run["run"] if run else ""
 
     # ------------------------------------------------------------------ the view
     def view(self, now: Optional[datetime] = None) -> View:
@@ -518,6 +527,13 @@ class Home:
         out.covers, out.covers_problem = self._cover_runs(
             repo, pool, rows, out.picks, now
         )
+        # the button opens the page of the run on the cover: one choice of run for both (G287)
+        out.picks = {
+            card: reports.follow(got, out.covers[card].run)
+            if card in out.covers
+            else got
+            for card, got in out.picks.items()
+        }
         out.figures, out.figures_problem = self._figures(out)
         out.sources = self._sources(out, db_problem)
         return out
@@ -607,11 +623,7 @@ class Home:
         }
         names = {str(m["id"]): str(m.get("name", "")) for m in reg if m.get("id")}
         shorts = {k: curves.short_model(m) for k, m in _by_id(reg).items()}
-        own = {
-            card: got.backtest.page.root.rsplit("/", 1)[-1]
-            for card, got in picks.items()
-            if got.backtest and got.backtest.page.where == "repo"
-        }
+        own = reports.spec_folders(picks)
 
         def read(cards: List[str]) -> Dict[str, Any]:
             return curves.covers(

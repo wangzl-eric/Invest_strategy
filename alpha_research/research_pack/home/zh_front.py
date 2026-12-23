@@ -1,10 +1,12 @@
 """The Chinese front of a report whose own text is English (G284).
 
 Every page the owner opens starts in Chinese: the answer, then what was asked and what came out. The English original
-stands below it, folded, with no number and no sentence changed. A front comes from one of two places:
+stands below it, folded, with no number and no sentence changed. A front comes from one of three places:
 
 * **a screen** (``report.md`` of a spec): written here by script, from the report's own tables, the dictionaries below
   and the card's Chinese line. Nothing is computed anew: a figure in the front is a figure of the report;
+* **a formal review** (``report.md`` of a pool run, G287): written here by script too, from the run's own saved numbers
+  beside it (``review_data.py``), with the return chart the card's cover shows;
 * **an exploration** (``eda.md``): written by hand in ``eda_zh.md`` beside it (format: ``knowledge/studies/TEMPLATE.md``).
   :func:`number_problems` holds every number of it against ``eda.md`` and ``eda_results.json``.
 
@@ -21,8 +23,9 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
-from typing import Iterable, List, Optional, Sequence, Tuple
+from typing import Callable, Iterable, List, Optional, Sequence, Tuple
 
 CARDS_ZH = "alpha_research/research/cards_zh.yaml"
 LUCK_T = 1.65  # a one-sided 5% test, the reading rule the pages use
@@ -36,6 +39,12 @@ class Front:
     text: str  # Markdown, first line "# title"
     words_only: bool = False  # exchange data: no number, no picture
     unknown: Tuple[str, ...] = field(default=())  # labels without a Chinese name
+    #: draws what stands where the text has a line that starts with CHART; the line names the data, so a page whose data
+    #: changed is seen as old
+    draw: Optional[Callable[[], str]] = field(default=None, compare=False)
+
+
+CHART = '<div class="chart" data-of="'
 
 
 # ---------------------------------------------------------------- dictionaries
@@ -108,6 +117,28 @@ GATES_OF = {
     "cond_vix_term_gate_equity_rp": "五只股票 ETF 按风险均分着拿。一个月期的 VIX 比三个月期的高出一成以上时，全部换成现金。",
     "cond_vol_blend_track_a_rp": "十八只 ETF 按风险均分着拿。换一种量波动的办法来定仓位：七成看最近，三成看过去十年的平均。",
 }
+#: a dated note a report carries under its main result ("Note, 2026-12-23: …"), in Chinese: a correction of how the result
+#: is read must stand in the part the owner reads. Key: (the spec's folder, the day of the note)
+NOTES = {
+    (
+        "cond_trend_gate_equity_rp",
+        "2026-12-23",
+    ): "波动一样大，不等于股票拿得一样多。跟着大盘动的程度，加了开关的是 0.19，没加的是 0.32。"
+    "调到一样多以后，大跌月份的好处几乎是零（每月 -0.04 个百分点，t 是 -0.2）。所以这个开关的作用主要是下跌时少拿股票。",
+    (
+        "cond_vol_blend_track_a_rp",
+        "2026-12-23",
+    ): "变差的那一点里，大约三分之一来自比较的方法，不是来自这种做法：它把闲钱放在现金基金里，收的利息比对照那本算的国库券利率略低。方向不变。",
+    (
+        "dollar_trend_idea051",
+        "2026-12-23",
+    ): "美元指数一周才公布一次，检验却当成第二天就知道，所以多数日子用早了。结果照样是负的，没过的结论不变。",
+    (
+        "commodity_carry_xs_idea053",
+        "2026-12-23",
+    ): "白银和铜在九月和十二月的大部分日子没有读数，那些天的排名里就没有它们。每个月底都有，所以按月调仓的账不受影响。",
+}
+_NOTE = re.compile(r"^Note, (20\d\d-\d\d-\d\d): ", re.M)
 
 #: figures: file name (without .png) -> (title, how to read it)
 FIGURES = {
@@ -631,6 +662,18 @@ def _picture(name: str, got: Tuple[str, str], level: str = "###") -> List[str]:
 # ---------------------------------------------------------------- the front of a screen
 
 
+def _notes(report: str, folder: str, unknown: List[str]) -> List[str]:
+    """The dated notes of a report in Chinese; one without its Chinese line is named in ``unknown``."""
+    out: List[str] = []
+    for day in _NOTE.findall(report):
+        words = NOTES.get((folder, day))
+        if words is None:
+            unknown.append(f"note {day}")
+            words = "报告在这一天加了一条说明，还没有中文，见下面的原文。"
+        out += [f"{day} 补充：{words}", ""]
+    return out
+
+
 def spec_of(folder: Path) -> Tuple[Optional[Path], dict]:
     from alpha_research.research_pack.home import reports
 
@@ -731,6 +774,7 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
             "",
             "这条规则用了交易所的期货数据，授权不许再写出来，所以这里只写文字。数字见下面的原文。",
             "",
+            *_notes(report, folder.name, unknown),
         ]
         text = "\n".join(out) + _card_link(card, ok)
         return Front(title, text, True, tuple(unknown))
@@ -741,8 +785,9 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
     ]
     out.append("")
     main = _main_sentence(report, bool(got) and got[0].ok)
-    if main:
-        out += ["## 主要结果", "", main, ""]
+    notes = _notes(report, folder.name, unknown)
+    if main or notes:
+        out += ["## 主要结果", "", *([main, ""] if main else []), *notes]
 
     have = figures(report)
     first = next((n for n in ("cumulative", "books") if n in have), None)
@@ -800,6 +845,492 @@ def unknown_labels(report: str, folder: Path, root: Path) -> Tuple[str, ...]:
     return front.unknown if front else ()
 
 
+# ---------------------------------------------------------------- the front of a formal review
+
+#: what a reviewed book does: (in a few words, the rule in full, how it relates to the card it sits on); key: strategy id
+REVIEWED = {
+    "rp_trend_book_v1": (
+        "旧底仓把股票、国债、公司债、抗通胀债和商品尽量按风险均分着拿，趋势弱的少拿",
+        "十八只 ETF 分成五类：股票、国债、公司债、抗通胀债、商品。先让五类担的风险尽量一样大，每只最多占四分之一。"
+        "再看每只自己的趋势：不向上就不拿，越强拿得越多，没拿的那部分放短期国库券。"
+        "每月调一次。从最高点跌一成先减半，跌两成先全部卖掉。",
+        "这本账是把这张卡的趋势开关装到一个股票、债券、商品的组合上。单独检验时过线的，是装在五只股票 ETF 上的那一版。",
+    ),
+}
+#: the parameters a review turns up and down
+KNOBS = {
+    "vol_target": "目标波动",
+    "gross_max": "总仓位上限",
+    "vol_window": "量波动看几天",
+    "cov_window": "量各类怎么一起动看几天",
+    "max_weight": "单只 ETF 上限",
+}
+#: why the check of the prices stopped a review
+DATA_FAULTS = {
+    "extreme_returns": "有 {n:.0f} 天的涨跌大得不像真的（超过 25%），可能是拆股或分红没调好",
+    "missing_bars": "缺了 {n:.0f} 天的价格",
+    "stale_prices": "有 {n:.0f} 天价格一动不动",
+}
+#: a fault whose cause the data tracker has on record: (instrument, check, how many days) -> its words. Any other fault
+#: gets the words above and the advice to look into it. CPER: issues ETF-KI-2 and ETF-KI-7 of docs/data/DATA_TRACKER.md
+KNOWN_FAULTS = {
+    ("CPER", "extreme_returns", 4): "有两天的报价是错的（2014-12-04 和 2015-02-02，当天没有成交），各造成一跌一涨，"
+    "所以有 4 天的涨跌大得不像真的（超过 25%）。{held}到 2026-12-24 价格还没改好，改好之前，新的评审也会被这道检查挡住",
+}
+
+
+def _years(days: float) -> str:
+    return f"约 {days / 252:.0f} 年"
+
+
+def _month(day: str) -> str:
+    return f"{day[:4]} 年 {int(day[5:7])} 月"
+
+
+def _review_gate(name: str, g: dict, tried: int) -> Optional[Gate]:
+    """One gate or kill line of a review in plain words; None for a name this module does not know."""
+    ok = bool(g["passed"]) if "passed" in g else not g.get("breached")
+    v, need = g.get("value"), g.get("threshold")
+
+    def pct(x, digits: int = 0) -> str:
+        return "没算出来" if x is None else f"{x * 100:.{digits}f}%"
+
+    def num(x, digits: int = 2) -> str:
+        return "没算出来" if x is None else f"{x:.{digits}f}"
+
+    if name == "psr":
+        return Gate(
+            "不像碰巧",
+            "真实的夏普大于 0，有多大把握",
+            f"至少 {pct(need)}",
+            pct(v, 1),
+            ok,
+            f"夏普真的大于 0 的把握只有 {pct(v)}，要 {pct(need)}",
+        )
+    if name == "dsr":
+        return Gate(
+            "不是挑出来的",
+            f"前后试了 {tried} 种做法，试得多总会碰上一个好看的。扣掉这份运气，还有多大把握",
+            f"至少 {pct(need)}",
+            pct(v, 1),
+            ok,
+            f"试了 {tried} 种做法，扣掉挑选的运气，把握只有 {pct(v)}，要 {pct(need)}",
+        )
+    if name == "minbtl":
+        return Gate(
+            "日子够长",
+            f"试了 {tried} 种做法，要多长的历史才排得掉运气",
+            f"至少 {need:,.0f} 个交易日（{_years(need)}）",
+            f"{v:,.0f} 个（{_years(v)}）",
+            ok,
+            f"历史不够长：试了 {tried} 种做法，要{_years(need)}才排得掉运气，只有{_years(v)}",
+        )
+    if name == "cost_survival":
+        k = g.get("at_multiplier") or 2
+        return Gate(
+            "成本翻倍还赚",
+            f"交易成本涨到 {k:g} 倍，还赚不赚得过现金",
+            "夏普大于 0",
+            f"夏普 {num(v)}",
+            ok,
+            f"成本涨到 {k:g} 倍就不赚了",
+        )
+    if name == "correlation":
+        return Gate(
+            "和池里的不重样",
+            "和池里在用的策略，每天的涨跌像不像",
+            f"相关不超过 {num(need, 1)}",
+            "池里没有在用的策略可比，算过" if v is None else num(v),
+            ok,
+            f"和池里的策略太像，相关 {num(v)}",
+        )
+    if name == "spanning_alpha":
+        more = g.get("alpha_annual")
+        return Gate(
+            "有自己的本事",
+            "扣掉“等权拿同一批 ETF”和标普能解释的部分，还剩不剩收益（t 值越大，越不像碰巧）",
+            f"t 值至少 {num(need)}",
+            f"t 值 {num(v)}" + (f"，每年多赚 {pct(more, 1)}" if more is not None else ""),
+            ok,
+            "扣掉简单做法能解释的部分，剩下的收益分不清是不是碰巧",
+        )
+    if name == "standalone_sharpe":
+        return Gate(
+            "单独拿着也值",
+            "每冒一份风险赚多少（夏普）",
+            f"至少 {num(need, 1)}",
+            num(v),
+            ok,
+            f"夏普只有 {num(v)}，要 {num(need, 1)}",
+        )
+    if name == "max_drawdown":
+        asks = "从最高点最多跌多少"
+        if g.get("rule") == "relative_long_only":
+            asks += "（只做多的账，要比参照多跌很多才算没过）"
+        return Gate(
+            "跌得不太深",
+            asks,
+            f"不超过 {pct(abs(need))}",
+            pct(abs(v), 1),
+            ok,
+            f"最多跌了 {pct(abs(v), 1)}，线是 {pct(abs(need))}",
+        )
+    if name == "cost_3x_sharpe":
+        return Gate(
+            "成本三倍也不亏",
+            "交易成本涨到 3 倍，还赚不赚得过现金",
+            f"夏普不低于 {need:g}",
+            f"夏普 {num(v)}",
+            ok,
+            "成本涨到 3 倍就亏了",
+        )
+    if name == "is_oos_ratio":
+        later = "留着没看的那段日子" if g.get("input") else "后来的几段日子"
+        whole = "用来定规则的那段" if g.get("input") else "全程"
+        return Gate(
+            "后来没变差",
+            f"{later}的夏普，是{whole}的百分之几",
+            f"至少 {pct(need)}",
+            pct(v),
+            ok,
+            f"{later}变差了，夏普只有{whole}的 {pct(v)}，要 {pct(need)}",
+        )
+    return None
+
+
+def review_gates(said: dict) -> Tuple[List[Gate], List[str], int]:
+    """(every gate and kill line of a review, the names this module does not know, how many of them are kill lines)."""
+    tried = said["battery"].get("n_trials_declared") or 1
+    out: List[Gate] = []
+    unknown: List[str] = []
+    kills = 0
+    for name, g in [*said["gates"].items(), *said["kills"].items()]:
+        got = _review_gate(name, g, tried)
+        if got is None:
+            unknown.append(f"gate {name}")
+            ok = bool(g["passed"]) if "passed" in g else not g.get("breached")
+            told = [str(g.get("threshold")), str(g.get("value"))]
+            got = Gate(name, name, *told, ok, f"{name} 没过")
+        kills += "breached" in g
+        out.append(got)
+    return out, unknown, kills
+
+
+def _data_faults(said: dict, unknown: List[str]) -> Tuple[List[str], bool]:
+    """(What the check of the prices found wrong, one phrase an instrument; whether a cause is still to be found)."""
+    from knowledge.shared.book_chart import etf_labels
+
+    labels, out, open_ = etf_labels(), [], False
+    for f in said.get("failed_checks") or []:
+        ticker, check, n = (
+            str(f.get("ticker")),
+            str(f.get("check")),
+            float(f.get("value") or 0),
+        )
+        name = labels.get(ticker, {}).get("label", "")
+        known = KNOWN_FAULTS.get((ticker, check, int(n)))
+        if known:
+            share = (said.get("mean_weights") or {}).get(ticker)
+            held = "" if share is None else f"这本账平均只拿 {share * 100:.1f}% 的{name}，影响很小。"
+            out.append(f"{name}（{ticker}）{known.format(held=held)}")
+            continue
+        open_, words = True, DATA_FAULTS.get(check)
+        if words is None:
+            unknown.append(f"data check {check}")
+            words = str(f.get("message")).replace("{", "{{").replace("}", "}}")
+        out.append(f"{name}（{ticker}）{words.format(n=n)}")
+    return out, open_
+
+
+def _rule_at_work(said: dict, made: dict, c) -> str:
+    """What the limits of the rule came to in this run: the volatility asked for and reached, and whether the drawdown rule
+    ever acted. The chart is at 10% volatility, so its falls are deeper than the ones the rule looks at.
+    """
+    from alpha_research.research_pack.home import page
+
+    limits, got = made.get("params") or {}, said["metrics"]
+    drawn = c.same_vol and c.mult is not None and c.drawn_dd is not None
+    out = ""
+    if limits.get("vol_target") and limits.get("gross_max") and got.get("volatility"):
+        out += f"目标是一年波动 {limits['vol_target'] * 100:.0f}%，总仓位最多 {limits['gross_max']:g} 倍。"
+        out += f"实际波动只有 {got['volatility'] * 100:.1f}%"
+        out += f"，所以图里放大了 {c.mult:.2f} 倍才好比。" if drawn and c.mult > 1 else "。"
+    days = said.get("drawdown_rule_days") or {}
+    if days and not days.get("half") and not days.get("flat"):
+        out += f"这本账自己最多只跌过 {abs(got['max_drawdown']) * 100:.1f}%，跌了就减仓的规则一次也没用上"
+        out += f"；图里的 {page._pct(c.drawn_dd)} 是放大以后的数。" if drawn else "。"
+    return out
+
+
+def _review_answer(said: dict, gates: Sequence[Gate], brief: str, span) -> str:
+    """The answer in three sentences: what the book is, what the review measured, and what is missing before paper."""
+    lost = sum(not g.ok for g in gates)
+    asked = (
+        f"正式评审用 {_month(span[0])}到 {_month(span[1])}的行情从头算了一遍，看它能不能上模拟盘"
+        if span[0]
+        else "正式评审把它从头算了一遍，看它能不能上模拟盘"
+    )
+    forced = said["verdict"] == "FORCED"
+    if lost:
+        end = f"结果没过，{len(gates)} 道门槛里有 {lost} 道没达到"
+    elif forced:
+        end = "门槛都达到了，但这次结论不算数"
+    elif said["verdict"] == "PASS":
+        end = f"结果过了，{len(gates)} 道门槛都达到"
+    else:
+        end = "结果还没过，原因见下面的原文"
+    if forced:
+        end += "，数据检查也是跳过去的" if said.get("failed_checks") else "，前置检查也是跳过去的"
+    if said["verdict"] == "PASS":
+        then = "下一步是决定要不要上模拟盘"
+    elif "KILL" in (said["verdict"], said.get("gate_verdict")):
+        then = "碰到了放弃线，照规矩这本账该放弃或者重做，现在不能上模拟盘"
+    else:
+        then = "补齐这些、再评审一次之前，不能上模拟盘"
+    return f"结论：{brief}。{asked}。{end}。{then}。"
+
+
+def _cost_table(said: dict) -> List[str]:
+    rows = said.get("cost") or []
+    if not rows:
+        return []
+    out = [
+        "### 成本再高一些会怎样",
+        "",
+        "| 成本 | 每次买卖付多少 | 夏普 | 一年赚多少 |",
+        "|---|---|---|---|",
+    ]
+    out += [
+        f"| {r['cost_multiplier']:g} 倍 | {r['cost_bps'] / 100:.2f}% | {r['sharpe_ratio']:.2f} | "
+        f"{r['annualized_return'] * 100:.1f}% |"
+        for r in rows
+    ]
+    first, last = rows[0], rows[-1]
+    return [
+        *out,
+        "",
+        f"怎么看：成本从 {first['cost_multiplier']:g} 倍涨到 {last['cost_multiplier']:g} 倍，夏普从 "
+        f"{first['sharpe_ratio']:.2f} 降到 {last['sharpe_ratio']:.2f}。",
+        "",
+    ]
+
+
+def _knob_table(said: dict, unknown: List[str]) -> List[str]:
+    rows = said.get("params") or []
+    base = said["metrics"].get("vectorized_sharpe_ratio")
+    if not rows or base is None:
+        return []
+    scales = sorted({r["scale"] for r in rows})
+    below, above = [x for x in scales if x < 1], [x for x in scales if x > 1]
+    names = list(dict.fromkeys(r["param"] for r in rows))
+    at = {(r["param"], r["scale"]): r["sharpe_ratio"] for r in rows}
+
+    def cells(name: str, group: Sequence[float]) -> List[str]:
+        got = [at.get((name, x)) for x in group]
+        return ["—" if v is None else f"{v:.2f}" for v in got]
+
+    head = ["改哪个数", *[f"调到 {x * 100:.0f}%" for x in below], "不改"]
+    head += [f"调到 {x * 100:.0f}%" for x in above]
+    out = ["### 参数改一改会怎样", "", f"| {' | '.join(head)} |", "|---" * len(head) + "|"]
+    for name in names:
+        if name not in KNOBS:
+            unknown.append(f"parameter {name}")
+        row = [KNOBS.get(name, name), *cells(name, below), f"{base:.2f}"]
+        out.append(f"| {' | '.join(row + cells(name, above))} |")
+    low, high = min(at.values()), max(at.values())
+    steady = "没有哪一个数一改就垮。" if low > 0.5 * base else "有的数一改就明显变差，结果靠参数撑着。"
+    return [
+        *out,
+        "",
+        f"怎么看：表里都是夏普。一次只改一个数，最低 {low:.2f}，最高 {high:.2f}，不改是 {base:.2f}。{steady}",
+        "",
+    ]
+
+
+def _part_table(said: dict) -> List[str]:
+    battery = said["battery"]
+    parts = battery.get("walkforward_segments") or []
+    if not parts:
+        return []
+    out = ["### 分段看，后来有没有变差", "", "| 哪段日子 | 夏普 |", "|---|---|"]
+    out += [f"| {p['start']} 到 {p['end']} | {p['sharpe']:.2f} |" for p in parts]
+    good, mean = battery.get("walkforward_positive_segments"), battery.get(
+        "walkforward_oos_sharpe_mean"
+    )
+    told = f"怎么看：{len(parts)} 段里 {good} 段是正的"
+    whole = said["metrics"].get("sharpe_ratio")
+    if mean is not None and whole is not None:
+        told += f"，平均 {mean:.2f}，全程是 {whole:.2f}"
+    return [*out, "", told + "。规则没有重新调过，只是分开来数。", ""]
+
+
+def _sharpe_width(sharpe: float, days: int) -> float:
+    """How far luck alone moves a yearly Sharpe ratio measured on ``days`` days: 1.96 standard errors (Lo 2002)."""
+    daily = sharpe / 252**0.5
+    return 1.96 * ((1 + daily**2 / 2) / days) ** 0.5 * 252**0.5
+
+
+def review_front(folder: Path, root: Path) -> Optional[Front]:
+    """The front of one formal review; None while its saved numbers have not been copied beside its report
+    (:func:`review_data.collect`), unless it reads exchange data: then words only."""
+    from alpha_research.research_pack.home import mdhtml, page, review_data
+
+    made, said = review_data.snapshot(folder), review_data.load(folder)
+    cards = [str(i) for i in made.get("idea_ids") or []]
+    card = cards[0] if cards else ""
+    strategy = folder.parent.parent.name
+    brief, rule, kin = REVIEWED.get(strategy, ("", "", ""))
+    unknown: List[str] = [] if brief else [f"strategy {strategy}"]
+    if not brief:
+        brief = _card_words(card, root)[1].rstrip("。") or f"这本账是 {strategy}"
+    entry = review_data.named_runs(review_data.registry(root)).get(folder.name)
+    short = mdhtml.review_short(folder, root)
+    title = " ".join(x for x in (card, short) if x)
+    link = f"[{card} 的卡片页](/topic/{card})" if card else "策略池里的记录"
+    end = [
+        "## 现在怎么定的",
+        "",
+        f"这一页只说这一次评审，这本账现在走到哪一步，以 {link} 为准。卡片上写的“通过”是说能进策略池，" "和正式评审过没过是两件事。",
+        "",
+    ]
+    if not said:
+        if not review_data.reads_exchange_data(folder, root):
+            return None
+        out = [f"# {title}", "", f"{brief}。", ""]
+        out += ["这本账用了交易所的期货数据，授权不许再写出来，所以这里没有数字。数字见下面的原文。", "", *end]
+        return Front(title, "\n".join(out), True, tuple(unknown))
+
+    c = review_data.cover(folder, root)
+    gates, odd, kills = review_gates(said)
+    unknown += odd
+    lost = [g for g in gates if not g.ok]
+    out = [f"# {title}", "", _review_answer(said, gates, brief, c.span), ""]
+    if kin:
+        out += [kin, ""]
+    if lost:
+        out += ["没达到的：", "", *[f"- {g.why_not}。" for g in lost], ""]
+    faults, open_ = _data_faults(said, unknown)
+    if faults:
+        told = "要先把这几天的价格查清、改好，再评审一次。" if open_ else ""
+        out += [f"跳过的数据检查：{'；'.join(faults)}。{told}", ""]
+    if rule:
+        out += [f"规则：{rule}", ""]
+        at_work = _rule_at_work(said, made, c)
+        out += [at_work, ""] if at_work else []
+
+    draw = None
+    out += ["## 一路赚了多少", ""]
+    if c.daily is not None and c.model:
+        stamp = mdhtml.digest((folder / review_data.DAILY).read_bytes().hex())[:16]
+        out += [
+            f'{CHART}{stamp} {c.model} {c.model_short} {c.bench_model} {c.bench_short}"></div>',
+            "",
+        ]
+        rival = f"，灰虚线是对照（{page._rival(c)}）" if c.bench_model else ""
+        out += [
+            f"怎么看：上图是 1 元长成多少，下图是从最高点跌了多少。蓝线是这本账{rival}。改起点，下面的表跟着重算。",
+            "",
+        ]
+        draw = partial(_own_chart, c)
+
+    elif c.problem:
+        out += [f"{c.problem}，所以没有图。", ""]
+    else:
+        out += ["这次评审还没在模型谱系里登记编号，登记以后这里会自动画出曲线。", ""]
+    ours = f"说明什么：{page._numbers_said(c)}"
+    if c.same_vol and c.bench_sharpe is not None and c.drawn_sharpe is not None:
+        ours += f"对照夏普 {c.bench_sharpe:.2f}，最大回撤 {page._pct(c.bench_dd)}。"
+        gap = c.drawn_sharpe - c.bench_sharpe
+        ours += (
+            "冒一样的险，两边赚得差不多。"
+            if abs(gap) < 0.05
+            else f"冒一样的险，这本账赚得更{'多' if gap > 0 else '少'}。"
+        )
+    worst = said.get("worst_months") or {}
+    if worst.get("mix") is not None:
+        ours += (
+            f"对照最糟的 {worst['n']} 个月里，这本账平均每月{_gain(worst['book'])}，"
+            f"缩到同样波动的对照{_gain(worst['mix'])}。"
+        )
+    out += [ours, ""]
+
+    out += [
+        "## 每道门槛问什么",
+        "",
+        "| 门槛 | 问的是什么 | 要求 | 实际 | 过没过 |",
+        "|---|---|---|---|---|",
+    ]
+    out += [
+        f"| {g.name} | {g.asks} | {g.needs} | {g.got} | {'过' if g.ok else '没过'} |"
+        for g in gates
+    ]
+    out.append("")
+    if kills:
+        # a gate's name is its good outcome, so what was hit is told in the words of its failure
+        hit = [g.why_not for g in gates[-kills:] if not g.ok]
+        told = f"这次碰到了 {len(hit)} 道：{'；'.join(hit)}。" if hit else "这次一道也没碰到。"
+        out += [
+            f"表里最后 {kills} 道是放弃线，碰到一道，照规矩就该放弃或者重做。{told}",
+            "",
+        ]
+    days = said["battery"].get("n_days")
+    whole = said["metrics"].get("sharpe_ratio")
+    if days and whole is not None:
+        # the width comes from the length of the history by formula; the record's own interval is resampled (DX156)
+        out += [
+            f"夏普 {whole:.2f} 是按整股一单一单成交算的。历史有 {days:,} 个交易日，这么长的历史，光凭运气它就能上下差 "
+            f"{_sharpe_width(whole, days):.2f}（按公式算，95% 的把握），所以不能只看这一个数。",
+            "",
+        ]
+    more = _cost_table(said) + _knob_table(said, unknown) + _part_table(said)
+    if more:
+        fast = said["metrics"].get("vectorized_sharpe_ratio")
+        told = (
+            f"前两张表用快的算法算，不管整股，所以“不改”的夏普是 {fast:.2f}，不是上面的 {whole:.2f}。"
+            if fast is not None
+            and whole is not None
+            and f"{fast:.2f}" != f"{whole:.2f}"
+            else ""
+        )
+        out += ["## 换个条件还成不成立", "", *([told, ""] if told else []), *more]
+    out += end
+    out += ["<details><summary>出处</summary>", ""]
+    out += [f"- {x}" for x in page._run_origin(c)]
+    out += [
+        f"- 策略池编号 {said['strategy']}。记录的结论 {said['verdict']}"
+        + (f"，只看门槛是 {said['gate_verdict']}" if said.get("gate_verdict") else "")
+        + "。"
+    ]
+    if said.get("forced_reasons"):
+        out.append(f"- 跳过检查的记录原文：{'；'.join(said['forced_reasons'])}。")
+    if c.note:
+        out.append(f"- {c.note.replace('灰线', '灰虚线')}。")
+    if entry is None:
+        out.append("- 模型谱系里还没有这次运行。")
+    for run, differs in review_data.other_runs(folder):
+        changed = "、".join(
+            f"{KNOBS.get(k, k)} {v}（这一次是 {(made.get('params') or {}).get(k)}）"
+            for k, v in differs.items()
+        )
+        out.append(f"- 同一个策略还有一次评审：运行 {run}" + (f"，{changed}" if changed else "") + "。")
+    out.append(
+        f"- 数字来自评审保存的文件，抄在 {review_data.NUMBERS} 和 {review_data.DAILY} 里，和报告原文放在一起。"
+    )
+    out += ["", "</details>", ""]
+    return Front(title, "\n".join(out), False, tuple(unknown), draw)
+
+
+def _own_chart(c) -> str:
+    """The chart the card's own page draws for the same run."""
+    from alpha_research.research_pack.home import curves
+
+    return curves.chart(c)[0]
+
+
+def _gain(x: float) -> str:
+    return f"{'赚' if x > 0 else '亏'} {abs(x) * 100:.1f}%"
+
+
 # ---------------------------------------------------------------- the front of an exploration
 
 _OF = re.compile(r"^\s*<!--\s*of:\s*([0-9a-f]{6,64})\s*-->\s*\n?")
@@ -833,6 +1364,8 @@ def front_for(md_path: str, root: Path) -> Optional[Front]:
         r"/research/(signals|conditions)/", md_path
     ):
         return screen_front(md.read_text(encoding="utf-8"), md.parent, root)
+    if md.name == "report.md" and re.search(r"/research/pool/[^/]+/runs/", md_path):
+        return review_front(md.parent, root)
     zh = zh_beside(md)
     return written_front(zh) if zh.is_file() else None
 

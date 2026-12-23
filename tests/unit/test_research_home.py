@@ -1386,6 +1386,10 @@ def test_the_card_reasons_file_is_checked_for_its_marks():
     assert charter.reason_problems(ok.replace("because", "''"))
     assert charter.reason_problems(ok.replace("mentions", "gone"))
     assert charter.reason_problems("IDEA-1:\n  zh: a\n  of: b\n  why: orphan\n")
+    assert (
+        charter.reason_problems("IDEA-1:\n  zh: a\n  of: b\n  how: 主要因为股票拿得少\n") == []
+    )
+    assert charter.reason_problems(f"IDEA-1:\n  zh: a\n  of: b\n  how: {'长' * 15}\n")
     assert charter.reason_problems("IDEA-1:\n  zh: a\n")
     assert charter.reason_problems("IDEA-1: [unclosed")
 
@@ -1433,8 +1437,9 @@ def test_the_real_marks_are_the_known_cards_with_a_reason_each():
     marked = {k: v["rule"] for k, v in data.items() if v.get("rule")}
     # G280 (2026-12-23): 076, 084, 087, 088 no longer mention the abolished line, so they carry no mark
     # and 083 only mentions it: the evidence (in 50 of 94 funds high yield is the defensive side) carries its close
-    stopped = {f"IDEA-{n}" for n in ("057", "058", "061", "066", "075")}
-    mentions = {f"IDEA-{n}" for n in ("059", "065", "083", "100")}
+    # G279 (2026-12-24): 058, 061, 065, 075 and 100 were decided again on their evidence, so they lost the mark too
+    stopped = {f"IDEA-{n}" for n in ("057", "066")}
+    mentions = {f"IDEA-{n}" for n in ("059", "083")}
     assert marked == {
         **dict.fromkeys(stopped, "stopped"),
         **dict.fromkeys(mentions, "mentions"),
@@ -2339,6 +2344,20 @@ def test_the_newest_close_is_the_reason_and_the_chinese_must_follow_it():
     assert rebuilt(files, told=told)["206"].reason_zh == "旧的那句。"
 
 
+def test_a_card_closed_without_an_eda_gives_the_leads_reason():
+    """G279: IDEA-107 was closed on 2026-12-23 and still showed its triage line, which had put it in the queue."""
+    line = (
+        "not selected; it joins the queue · blocked by: none"
+        " · 2026-12-23 (lead): close. One more switch on how much stock to hold, and nobody who must trade is named."
+    )
+    shut = card("201", line, status="graveyard")
+    row = rebuilt({pipeline.IDEAS: "# Ideas\n\n" + shut})["201"]
+    assert (row.bucket, row.verdict) == ("done", "已关闭")
+    assert "nobody who must trade is named" in row.reason
+    assert "joins the queue" not in row.reason
+    assert row.reason_from == "卡片（主管的决定）"
+
+
 def test_a_card_whose_reason_waits_for_the_owner_says_so(home):
     """cards-9: IDEA-096 stood under 在做 while its own reason waited for the owner."""
     lead = "narrow (lead, 2026-12-18): no further rung until the owner settles two definitions."
@@ -2570,8 +2589,8 @@ def test_a_forced_review_is_said_as_not_passed_yet(gallery_home):
     v = gallery_home.view(NOW)
     v.covers["IDEA-209"].verdict = "FORCED"
     got = tile(v, "209")
-    assert ">评审没做完</b>" in got and "强制" not in got
-    assert "评审还没做完" in topic_of(gallery_home, v, "209")
+    assert ">评审没过关</b>" in got and "强制" not in got
+    assert "正式评审还没过关" in topic_of(gallery_home, v, "209")
 
 
 def test_a_training_trial_is_not_called_no_backtest(home):
@@ -2665,6 +2684,18 @@ def test_a_closed_theme_with_a_card_in_hand_says_so(home):
     assert "不再开新卡。" in got and "还在推进" not in got
 
 
+def test_a_theme_is_over_when_every_card_in_it_has_ended(home):
+    """Nobody has to edit theme.yaml: a theme still open on file leaves the list of open ones with its last card."""
+    folder = "alpha_research/research/themes/t"
+    text = "theme: t\nstatus: open\nopened: 2026-12-01\ncards: [{}]\n"
+    commit(home.src.repo, {f"{folder}/theme.yaml": text.format("IDEA-206")}, "t (#12)")
+    got = words(page._themes(home.view(NOW), page.Links()))
+    assert "其中 1 个的卡都关了，结题的总结还没写。" in got and "0 个主题开着" in got
+    commit(home.src.repo, {f"{folder}/theme.yaml": text.format("IDEA-205")}, "t (#13)")
+    got = words(page._themes(home.view(NOW), page.Links()))
+    assert "1 个主题开着" in got and "结题的总结还没写" not in got
+
+
 def test_what_a_card_lacks_is_chinese_or_folded_and_never_on_a_closed_card():
     """words-11."""
     row = pipeline.Row("IDEA-201", "x", "", "unvalidated", bucket="held")
@@ -2728,7 +2759,7 @@ def test_a_run_that_cleared_on_a_card_that_did_not_pass_says_both(gallery_home):
     row.short = "附加条件没过"
     assert page._result(row, c)[1] == "附加条件没过"
     row.stage, c.verdict = "pool", "FORCED"
-    assert page._result(row, c)[0] == "评审没做完"
+    assert page._result(row, c)[0] == "评审没过关"
 
 
 def test_a_table_of_sentences_can_stack_on_a_phone():
@@ -2766,3 +2797,134 @@ def test_a_lead_question_can_have_a_title(home):
     )
     text = page.fragment(home.view(NOW), page.Links())
     assert "买数据" in text and ">Q1<" not in text
+
+
+# ---- G287: a cover and its button are one run, and what 通过 does not say ---------------------------------------------
+@pytest.mark.parametrize("verdict", ["", *pipeline.NOT_CLEARED, "SOMETHING_NEW"])
+def test_a_candidate_whose_review_is_not_cleared_says_what_passed_means(verdict):
+    said = pipeline.pass_note([{"state": "candidate", "verdict": verdict}])
+    assert said.startswith("“通过”只表示能进策略池；") and "正式评审还没过关：" in said
+    assert said.count("。") == 1 and "SOMETHING_NEW" not in said
+
+
+@pytest.mark.parametrize(
+    "live",
+    [
+        [{"state": "candidate", "verdict": "PASS"}],
+        [{"state": "paper", "verdict": "FORCED"}],
+        [{"state": "live", "verdict": ""}],
+        [],
+    ],
+)
+def test_a_cleared_or_later_or_untested_card_gets_no_such_sentence(live):
+    assert pipeline.pass_note(live) == ""
+
+
+def _pooled(home, verdict, state_="candidate"):
+    """IDEA-209 in the pool with this verdict; run ``r`` of strategy ``s``."""
+    con = sqlite3.connect(home.db)
+    con.execute("DELETE FROM strategy_pool")
+    con.execute(
+        "INSERT INTO strategy_pool VALUES (1,'s',?,'r',?,'[]','2026-12-17','2026-12-17')",
+        (state_, verdict),
+    )
+    con.commit()
+    con.close()
+    where = "alpha_research/research/pool/s/manifest.yaml"
+    if not (home.src.repo / where).exists():
+        commit(
+            home.src.repo,
+            {where: "strategy_id: s\nidea_ids: [IDEA-209]\n"},
+            "a pool entry (#14)",
+        )
+    return home.view(NOW)
+
+
+def test_the_tile_and_the_card_page_say_it_beside_the_label(home):
+    v = _pooled(home, "FORCED")
+    note = by_id(v)["209"].pass_zh
+    assert "跳过了没过的前置检查" in note
+    for text in (tile(v, "209"), topic_of(home, v, "209")):
+        assert text.count(note) == 1 and "通过" in text
+        # right after the label, before anything else is read
+        assert text.index("通过") < text.index(note)
+    assert "在池里，评审没过关" in page.fragment(v, page.Links())
+    assert "评审过关才能上模拟盘" in page._result(by_id(v)["209"], _forced())[1]
+    assert not any(r.pass_zh for r in v.rows if r.id != "IDEA-209")
+
+
+def _forced():
+    return curves.Cover(
+        "IDEA-209", "r", "review", "experiment_ledger", "2026-12-17", "FORCED"
+    )
+
+
+def test_a_candidate_never_reviewed_is_not_called_a_failed_review(home):
+    v = _pooled(home, "")
+    text = page.fragment(v, page.Links())
+    assert "在池里，还没有过关的评审" in text and "评审没过关" not in text
+
+
+def test_the_sentence_counts_the_gates_the_review_missed(home):
+    """The skipped check alone reads as a formality; the numbers beside the report say what else was missed."""
+    gates = {"a": {"passed": True}, "b": {"passed": False}}
+    said = {"gates": gates, "kills": {"c": {"breached": True}}, "failed_checks": [{}]}
+    where = "alpha_research/research/pool/s/runs/r/review_page.json"
+    commit(home.src.repo, {where: json.dumps(said)}, "its numbers (#16)")
+    note = by_id(_pooled(home, "FORCED"))["209"].pass_zh
+    assert note.endswith("还没过关：上次评审 3 道门槛有 2 道没达到，数据检查也是跳过去的。")
+    missed = pipeline.review_missed({where: json.dumps(said)})
+    assert missed == {"r": "3 道门槛有 2 道没达到，数据检查也是跳过去的"}
+    entry = {"state": "candidate", "verdict": "KILL", "missed": missed["r"]}
+    assert "结论是放弃，3 道门槛有 2 道没达到" in pipeline.pass_note([entry])
+    assert pipeline.review_missed({where: "{}", "x/review_page.json": "no"}) == {}
+
+
+def test_a_cleared_review_takes_the_sentence_away(home):
+    v = _pooled(home, "PASS")
+    assert by_id(v)["209"].outcome == "pass" and by_id(v)["209"].pass_zh == ""
+    for text in (tile(v, "209"), topic_of(home, v, "209")):
+        assert "只表示能进策略池" not in text and 'class="passn"' not in text
+
+
+def test_a_card_picked_for_the_pool_has_its_own_sentence():
+    said = pipeline.pass_note([], True)
+    assert "还没进池" in said and "正式评审也还没做" in said and "没过关" not in said
+
+
+def test_the_button_opens_the_page_of_the_run_on_the_cover(gallery_home):
+    """IDEA-037: the cover drew one run of the card, the button opened the page of another that had failed."""
+    v = gallery_home.view(NOW)
+    assert v.covers["IDEA-209"].run == "sig_209@h3"
+    own = f"{SIG}/sig_209/2026-12-17_IDEA-209_自己的_筛选.html"
+    other = f"{SIG}/other/2026-12-20_IDEA-209_别的_筛选.html"
+    commit(
+        gallery_home.src.repo,
+        {
+            own: "<p>own</p>",
+            other: "<p>other</p>",
+            f"{SIG}/other/signal.yaml": "signal_id: other\nidea_ids: [IDEA-209]\n",
+        },
+        "two pages (#15)",
+    )
+    v = gallery_home.view(NOW)
+    got = v.picks["IDEA-209"]
+    assert got.backtest.page.path == own
+    assert [p.path for p in got.related] == [other]
+    # the band of a served page and the card use the same rule
+    served = gallery_home.card_pages("IDEA-209", gallery_home.src.sha())
+    assert served.backtest.page.path == own
+
+
+def test_a_failed_screen_stays_in_the_related_pages_with_its_day_and_result(home):
+    row = by_id(home.view(NOW))["208"]
+    old = f"{SIG}/sig_208/2026-12-16_IDEA-208_旧_筛选.html"
+    noise = [
+        reports.Page(f"knowledge/studies/x/n{i}.html", "repo", 1, "", "")
+        for i in range(12)
+    ]
+    failed = reports.Page(old, "repo", 0, f"{SIG}/sig_208", "2026-12-18")
+    links = page.Links(picks={"IDEA-208": reports.Reports(related=[*noise, failed])})
+    block = page._report_block(row, links)
+    assert "旧" in block and "（2026-12-16 检验，没过线）" in block
+    assert "还有 4 页" in block  # the limit cuts the others, never a recorded run

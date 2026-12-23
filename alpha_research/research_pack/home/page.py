@@ -253,6 +253,7 @@ CSS = """
 .rh .rh-sc .rh-nm { font-size: 13px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2;
   -webkit-box-orient: vertical; overflow: hidden; }
 .rh .rh-sc .rh-earn { font-size: 12px; color: var(--tx2); }
+.rh .rh-passn { font-size: 12px; line-height: 1.5; color: var(--tx2); margin: 4px 0; }
 .rh .rh-edge { font-size: 12px; line-height: 1.5; color: var(--tx); border-left: 2px solid var(--line); padding-left: 8px; }
 .rh .rh-edge span { display: block; }
 .rh .rh-edge b { font-weight: 600; margin-right: 6px; }
@@ -592,6 +593,17 @@ def _page_label(card: str, p: "reports_mod.Page") -> str:
     return re.sub(r"\.html$", "", p.name).replace("_", " ")
 
 
+def _page_said(row: pipeline.Row, p: "reports_mod.Page") -> str:
+    """Beside a related page of a recorded test: the day of the test and what it said; the page's own day when the ledger
+    has no such test (a review)."""
+    run = reports_mod.run_of(p)
+    if not run or not p.kind:
+        return ""
+    t = next((t for t in row.trials if t.signal_id == run), None)
+    said = f"{t.date} 检验，{_run_word(t.verdict)}" if t else p.day
+    return f"（{said}）" if said else ""
+
+
 #: beside a link to a page from the owner's reports folder: it opens on this computer and nowhere else (G244)
 KEPT_HERE = "只在这台电脑上"
 
@@ -633,15 +645,14 @@ def _report_block(
                 f"<p>{a(links.page(pk.versions['zh']), '中文')} · {a(links.page(pk.versions['en']), 'English')}</p>"
             )
     if got and got.related:
+        # the pages of recorded runs are never cut off by the limit: a failed screen stays in sight (G287)
+        shown = [p for n, p in enumerate(got.related) if n < 8 or reports_mod.run_of(p)]
+        cut = len(got.related) - len(shown)
         items = "".join(
-            f"<li>{a(links.page(p), _page_label(row.id, p))}{_kept_here(p)}</li>"
-            for p in got.related[:8]
+            f"<li>{a(links.page(p), _page_label(row.id, p))}{_page_said(row, p)}{_kept_here(p)}</li>"
+            for p in shown
         )
-        more = (
-            f"<li class='mute'>还有 {len(got.related) - 8} 页</li>"
-            if len(got.related) > 8
-            else ""
-        )
+        more = f"<li class='mute'>还有 {cut} 页</li>" if cut else ""
         out.append(
             f"<p class='small mute'>相关页面</p><ul class='small'>{items}{more}</ul>"
         )
@@ -857,7 +868,14 @@ def _passed(rows: Sequence[pipeline.Row], links: Links) -> str:
         n = sum(r.stage == "pool" for r in rows)
         return f"{len(rows) - n} 张等进池，{n} 张在池里"
     return "，".join(
-        f"{a(links.topic(r.id), r.id[5:])} {'在池里' if r.stage == 'pool' else '等进池'}"
+        f"{a(links.topic(r.id), r.id[5:])} "
+        + (
+            "等进池"
+            if r.stage != "pool"
+            else f"在池里，{r.review_zh}"
+            if r.review_zh
+            else "在池里"
+        )
         for r in rows
     )
 
@@ -1650,8 +1668,15 @@ def _themes(v: state.View, links: Links) -> str:
         ]
 
     head = ["主题", "卡片（IDEA-）", "还开着", "已结束", "试验", "最近"]
-    live = [t for t in v.themes if t["open"]]
-    shut = [t for t in v.themes if not t["open"]]
+    # A theme is over when it is closed on file or when every card in it has ended; nobody has to edit it by hand.
+    ended = {
+        t["theme"]
+        for t in v.themes
+        if t["cards"] and all(lists[c] == "done" for c in t["cards"])
+    }
+    live = [t for t in v.themes if t["open"] and t["theme"] not in ended]
+    shut = [t for t in v.themes if not t["open"] or t["theme"] in ended]
+    due = sum(t["open"] for t in shut)
     loose = sum(not r.theme for r in v.rows if r.bucket != "method")
     how = (
         "每行一个研究主题。“还开着”是在做、停住和排队的卡，加上“已结束”就是这个主题的全部卡；"
@@ -1662,8 +1687,10 @@ def _themes(v: state.View, links: Links) -> str:
         "账本读不到，不知道各用了几次试验。" if v.db_problem else f"{no_trial} 个到现在一次试验也没有用；卡片多半停在探索分析。"
     )
     still = [c for t in shut for c in t["cards"] if lists[c] == "active"]
-    closed = f"这 {len(shut)} 个主题已经关闭，不再开新卡" + (
-        f"；其中 {len(still)} 张卡还在推进（{'、'.join(still)}）。" if still else "。"
+    closed = (
+        f"这 {len(shut)} 个主题已经结束"
+        + (f"，其中 {due} 个的卡都关了，结题的总结还没写" if due else "，不再开新卡")
+        + (f"；其中 {len(still)} 张卡还在推进（{'、'.join(still)}）。" if still else "。")
     )
     return (
         _table(head, [row(t) for t in live], 2, stack=True)
@@ -1673,7 +1700,7 @@ def _themes(v: state.View, links: Links) -> str:
         )
         + _fold(
             "themes",
-            f"已关的 {len(shut)} 个主题",
+            f"已结束的 {len(shut)} 个主题",
             _table(head, [row(t) for t in shut], 2, stack=True) + _read("", closed),
         )
         + f'<p class="mute small">另有 {loose} 张卡没有归入主题（方法卡不算）。</p>'
@@ -2332,6 +2359,11 @@ def _outcome_pill(r: pipeline.Row) -> str:
     return _pill(r.outcome, pipeline.OUTCOME_ZH[r.outcome]) if r.outcome else ""
 
 
+def _pass_note(r: pipeline.Row) -> str:
+    """What 通过 means and that the formal review is still to clear, right under the pill it explains (G287)."""
+    return f'<div class="passn">{esc(r.pass_zh)}</div>' if r.pass_zh else ""
+
+
 def _run_word(verdict: str) -> str:
     """What one recorded run's own test said: 过线, 没过线 … never 通过."""
     return pipeline.RUN_ZH.get(verdict, verdict)
@@ -2399,7 +2431,7 @@ def _edge_block(c: Optional["curves.Cover"]) -> str:
 def _said(verdict: str) -> str:
     """The same as a sentence. A forced run was reviewed without having cleared its gates."""
     if verdict == "FORCED":
-        return "评审还没做完"
+        return "正式评审还没过关"
     if verdict == "NOT_PROMOTED":
         return "这次试的做法不比更简单的好，所以没采用"
     return f"统计检验{_run_word(verdict)}"
@@ -2411,7 +2443,7 @@ def _result(r: pipeline.Row, c: "curves.Cover") -> Tuple[str, str]:
     """
     if c.verdict == "FORCED":
         in_pool = r.stage == "pool"
-        return "评审没做完", "在策略池候选，补过评审才能上模拟盘" if in_pool else "要补一次评审"
+        return "评审没过关", "在策略池候选，评审过关才能上模拟盘" if in_pool else "要补一次评审"
     if c.verdict == "NOT_PROMOTED":
         return "没采用", "不比更简单的做法好"
     if c.verdict == "PASS" and r.outcome == "fail":
@@ -2535,7 +2567,8 @@ def _scard(
         f'data-st="{st}" data-fam="{esc(fam)}" data-date="{esc(r.date)}" data-out="{r.outcome}" data-rank="{_rank(r, c, f)}" data-curve="{int(bool(c and c.curve))}">'
         f'<a class="go" href="{esc(links.topic(r.id))}"><div class="cv">{cover}</div><div class="in2">'
         f'<div class="top2"><span class="id">{r.id}</span><span>{pills}</span></div>'
-        f'<div class="nm">{esc(r.zh or r.slug)}</div>'
+        + _pass_note(r)
+        + f'<div class="nm">{esc(r.zh or r.slug)}</div>'
         + _edge_line(c)
         + (f'<div class="earn">{esc(earn)}</div>' if earn else "")
         + (
@@ -2932,7 +2965,8 @@ def topic(
         f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}'
         + _outcome_pill(row)
         + "</div>"
-        f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>'
+        + _pass_note(row)
+        + f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>'
         f'<div class="verdict"><b>{esc(row.verdict)}</b>'
         + (f"。{why}" if why else "")
         + "</div>"
@@ -3127,44 +3161,13 @@ def _topic_curve(
             [*origin, esc(c.note)],
         )
     try:
-        import pandas as pd
+        from knowledge.shared.book_chart import plotly_script
 
-        from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
-
-        specs = {
-            "book": BookSpec(
-                f"{c.model} {c.model_short or c.model_name}",
-                f"{c.kind_zh}记录的这本账",
-                "#1f5fbf",
-                main=True,
-                excess=c.above_cash,
-            )
-        }
-        cols = {"book": c.daily}
-        if c.bench_daily is not None and c.bench_model:
-            specs["bench"] = BookSpec(
-                f"{c.bench_model} {c.bench_short or c.bench_name}",
-                c.note.removeprefix("灰线："),
-                "#8c8c8c",
-                dash="dash",
-                excess=c.above_cash,
-            )
-            cols["bench"] = c.bench_daily
-        same = c.same_vol and "bench" in cols
+        frag, beside = curves.chart(c)
         gone = (
             ""
-            if c.bench_daily is None or c.bench_model
+            if c.bench_daily is None or beside
             else '<p class="warn small">这次运行有对照，但它还没登记编号，所以这里没画。</p>'
-        )
-        frag = book_chart(
-            pd.DataFrame(cols).fillna(0.0),
-            specs,
-            fig_label="图 1",
-            table_label="表 1",
-            cash=c.cash,
-            same_vol="open" if same else "switch",
-            caption="这本账和对照，1 元长成多少（同样 10% 波动）" if same else "这本账，1 元长成多少",
-            compact=True,
         )
     except (KeyError, ValueError, ImportError) as exc:
         return (
@@ -3175,10 +3178,10 @@ def _topic_curve(
     if c.note:
         origin.append(esc(c.note.replace("灰线", "灰虚线")))
     # what the grey line is, in a few words; how it was made and its recorded numbers are in the page's 出处
-    note = f"灰虚线是对照：{_rival(c)}。" if "bench" in cols else c.note
+    note = f"灰虚线是对照：{_rival(c)}。" if beside else c.note
     read = _read(
         "上图是 1 元长成多少，下图是从最高点跌了多少。蓝线是这本账"
-        + ("，灰虚线是对照" if "bench" in cols else "")
+        + ("，灰虚线是对照" if beside else "")
         + "。改起点，下面的表跟着重算。",
         f"{esc(result)}。{_numbers_said(c)}{late}",
     )

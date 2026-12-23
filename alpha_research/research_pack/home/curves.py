@@ -578,6 +578,48 @@ def covers(
     return out
 
 
+def chart(c: Cover) -> Tuple[str, bool]:
+    """``(the shared book chart of a cover's run, whether its comparison is in it)``: growth, drawdown and the table that
+    follows the start date. The card's page and the page of the review itself both call this, so the two show one chart.
+    Raises ``ValueError`` for a run without a lineage id (the shared chart refuses it).
+    """
+    import pandas as pd
+
+    from knowledge.shared.book_chart import BookSpec, book_chart
+
+    specs = {
+        "book": BookSpec(
+            f"{c.model} {c.model_short or c.model_name}",
+            f"{c.kind_zh}记录的这本账",
+            "#1f5fbf",
+            main=True,
+            excess=c.above_cash,
+        )
+    }
+    cols = {"book": c.daily}
+    if c.bench_daily is not None and c.bench_model:
+        specs["bench"] = BookSpec(
+            f"{c.bench_model} {c.bench_short or c.bench_name}",
+            c.note.removeprefix("灰线："),
+            "#8c8c8c",
+            dash="dash",
+            excess=c.above_cash,
+        )
+        cols["bench"] = c.bench_daily
+    same = c.same_vol and "bench" in cols
+    frag = book_chart(
+        pd.DataFrame(cols).fillna(0.0),
+        specs,
+        fig_label="图 1",
+        table_label="表 1",
+        cash=c.cash,
+        same_vol="open" if same else "switch",
+        caption="这本账和对照，1 元长成多少（同样 10% 波动）" if same else "这本账，1 元长成多少",
+        compact=True,
+    )
+    return frag, "bench" in cols
+
+
 def scale(all_covers: Sequence[Cover]) -> Tuple[float, float]:
     """One log scale for every cover: the lowest and highest growth any curve reaches, widened to round steps."""
     import math

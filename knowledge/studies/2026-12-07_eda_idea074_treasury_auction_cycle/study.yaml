@@ -22,4 +22,4 @@ inputs:
 report: eda.md
 ideas: [IDEA-074]
 verdict: "Mechanism supported: every chain link held and the three training-period looks read P7-1 t 6.71, P7-2 t 6.14, P7-3 (2015-2021) t 2.57; recommendation spec, with month-end and payroll overlaps and SHY costs as design questions"
-next_step: "the lead decides on eda.md section 8; a spec would need n_trials 8, a prior.json, a clear pre-check and a trial slot"
+next_step: "none; the spec ran once as a recorded screen on 2026-12-08 (rule set 3) and failed (the *screen:* line of the card)"

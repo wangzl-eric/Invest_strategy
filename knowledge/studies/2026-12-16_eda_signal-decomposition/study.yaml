@@ -22,6 +22,6 @@ verdict: >-
   trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90; the candidate is 0.98 before its limits and
   0.68 with them.
 next_step: >-
-  Narrow (recommended; the lead decides): the same rebuild test on training years with the modules in an orthogonal form
+  Narrow (lead, 2026-12-22, with IDEA-096): the same rebuild test on training years with the modules in an orthogonal form
   (premia at their average trend score, TREND as timing only, STRESS on scored credit, TERM and TIPS merged, VOLT at zero) and
   the limits as constraints; then G140's allocator design.
