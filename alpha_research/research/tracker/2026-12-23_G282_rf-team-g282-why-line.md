@@ -1,0 +1,6 @@
+### 2026-12-23 — G282: one sentence on every card with a curve: what is strong and what is weak (research lead)
+- The owner asked, on each card, why it passes: a smaller drawdown, a higher Sharpe ratio, a low correlation with the market, or a return that does not fall when the market does. Every card with a saved curve now carries one sentence under its name (强在 / 弱在, and 为什么过 on a card that is 通过), and its own page shows the numbers behind it.
+- `home/strengths.py` writes the sentence from the saved daily returns: Sharpe ratio, maximum drawdown, monthly correlation and the average month in SPY's worst tenth of months, each beside SPY over the same days, above cash and at 10% volatility. A new run gets its sentence without anyone typing it (DX188).
+- It does not oversell: a book that earns no more than cash is not praised for standing still, and when a screen's long-only book falls with the market although its long-short book does not, the sentence says so. It is a description of one history, no test; no recorded verdict changes and nothing was run again.
+- Files: `alpha_research/research_pack/home/{strengths,state,page,curves}.py`, `tests/unit/test_home_strengths.py`, `docs/guides/research_home_page.md`
+- Status: COMPLETE

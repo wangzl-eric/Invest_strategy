@@ -242,6 +242,11 @@ CSS = """
 .rh .rh-sc .rh-nm { font-size: 13px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2;
   -webkit-box-orient: vertical; overflow: hidden; }
 .rh .rh-sc .rh-earn { font-size: 12px; color: var(--tx2); }
+.rh .rh-edge { font-size: 12px; line-height: 1.5; color: var(--tx); border-left: 2px solid var(--line); padding-left: 8px; }
+.rh .rh-edge span { display: block; }
+.rh .rh-edge b { font-weight: 600; margin-right: 6px; }
+.rh .rh-edge .rh-eg b { color: var(--green); } .rh .rh-edge .rh-ew b { color: var(--amber); } .rh .rh-edge .rh-ep b { color: var(--blue); }
+.rh .rh-edge .rh-en { color: var(--tx2); }
 .rh .rh-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 2px; }
 .rh .rh-nums div { font-size: 11px; color: var(--tx3); }
 .rh .rh-nums b { display: block; font-size: 15px; color: var(--tx); font-weight: 600; }
@@ -1893,6 +1898,61 @@ def _run_word(verdict: str) -> str:
     return pipeline.RUN_ZH.get(verdict, verdict)
 
 
+_EDGE_CLASS = {"为什么过": "ep", "强在": "eg", "弱在": "ew"}
+
+
+def _edge_line(c: Optional["curves.Cover"]) -> str:
+    """What is strong and what is weak about the card's own run, in one sentence written by a script (G282)."""
+    if c is None or c.edge is None:
+        return ""
+    said = "".join(
+        f'<span class="{_EDGE_CLASS.get(label, "en")}">'
+        + (f"<b>{label}</b>" if label else "")
+        + f"{esc(words)}</span>"
+        for label, words in c.edge.parts
+    )
+    return f'<div class="edge">{said}</div>'
+
+
+def _edge_block(c: Optional["curves.Cover"]) -> str:
+    """The same sentence on the card's own page, with the numbers it was read from."""
+    if c is None or c.edge is None:
+        return ""
+    f, also = c.edge.facts, c.edge.long_only
+
+    def ratio(x):
+        return "—" if x is None else f"{x:.2f}"
+
+    def month(x):
+        return "—" if x is None else f"{x * 100:+.1f}%"
+
+    def up(b):
+        return f"{b.up} / {b.n}" if b.n else "—"
+
+    books = [("这本账", f)] + ([("同一次运行的只做多版本", also)] if also else [])
+    rows = [
+        ["夏普"] + [ratio(b.sharpe) for _, b in books] + [ratio(f.mkt_sharpe)],
+        ["最大回撤"] + [_pct(b.dd) for _, b in books] + [_pct(f.mkt_dd)],
+        ["和标普 500 的月度相关"] + [ratio(b.corr) for _, b in books] + ["—"],
+    ]
+    if f.n:
+        rows += [
+            [f"标普 500 最差的 {f.n} 个月，平均一个月"]
+            + [month(b.worst) for _, b in books]
+            + [month(f.mkt_worst)],
+            ["那些月份里有几个月是涨的"] + [up(b) for _, b in books] + ["—"],
+        ]
+    return (
+        "<h2>强在哪</h2>"
+        + _edge_line(c)
+        + _table(["", *[name for name, _ in books], "标普 500"], rows, 1)
+        + _read(
+            "前三行看赚得多不多、跌得深不深、和大盘同不同步，后两行看大盘大跌时它跟不跟着跌。每一列都扣掉现金、调到每年 10% 波动，用同一段日子，所以能直接比。",
+            "上面那句话由脚本按这张表写，新的运行会自动有。它只描述这一段历史，不是检验；过没过线以这次运行自己的统计检验为准。",
+        )
+    )
+
+
 def _scard(
     r: pipeline.Row,
     c: Optional["curves.Cover"],
@@ -1961,6 +2021,7 @@ def _scard(
             pipeline.OUTCOME_ZH.get(r.outcome, ""),
             FAMILY_ZH.get(fam, fam),
             c.run if c else "",
+            c.edge.text if c and c.edge else "",
         )
     )
     pills = _pill(st) + _outcome_pill(r)
@@ -1970,6 +2031,7 @@ def _scard(
         f'<a class="go" href="{esc(links.topic(r.id))}"><div class="cv">{cover}</div><div class="in2">'
         f'<div class="top2"><span class="id">{r.id}</span><span>{pills}</span></div>'
         f'<div class="nm">{esc(r.zh or r.slug)}</div>'
+        + _edge_line(c)
         + (f'<div class="earn">{esc(earn)}</div>' if earn else "")
         + (
             f'<div class="earn">{esc(FAMILY_ZH.get(fam, fam))}</div>'
@@ -2053,6 +2115,7 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
             "每张卡一个策略想法；封面是它在账本里记录的那次运行保存下来的收益曲线（超过现金的部分，1 元长成多少，对数刻度，所有卡同一把尺子："
             f"纵轴从 {lo:g} 到 {hi:g}），蓝线是这本账，灰线是它要打败的比较对象，两条线都调到每年 10% 波动：冒的险一样大，线越陡夏普越高。横轴是那次运行自己的起止年份。"
             "右上的“通过”只给可以放进策略池、或已经在池里的策略；检验过了线、但被别的条件或审查挡下的，也写“没通过”。"
+            "名字下面那句“强在”“弱在”由脚本从每日收益算：和标普 500 比赚得多少、回撤、同不同步、大盘最差的那十分之一月份跟不跟着跌，两边都扣掉现金、调到 10% 波动；它描述历史，不是检验。"
             "下面三个数来自同一次运行：夏普、最大回撤（也是 10% 波动下的）、统计检验过没过线，小字是比较对象的；最小的一行是运行的日期、种类和编号。没有回测的卡，封面是它探索页里的第一张图（左上角写着“探索图，不是检验结果”，尺子是那张图自己的），连图也没有的写它走到哪一步。"
             "已在策略池的和通过的排在最前，然后是有曲线的，再是有探索图的。"
             + ("可以按状态、类别筛，按最近动静排；" if live else "静态副本不能筛选和搜索；")
@@ -2254,7 +2317,7 @@ def topic(
         + "</div>"
     )
     chart, plotly = _topic_curve(row, cover, v.figures.get(row.id))
-    head += chart
+    head += chart + _edge_block(cover)
     if row.reason and row.reason_zh:
         head += _fold("why", f"原文（{esc(row.reason_from)}）", f"<p>{esc(row.reason)}</p>")
     head += "</div>"

@@ -25,6 +25,7 @@ from alpha_research.research_pack.home import (
     pipeline,
     records,
     reports,
+    strengths,
     threads,
 )
 from alpha_research.research_pack.home.gitsrc import SGT, Commit, GitSource
@@ -471,6 +472,7 @@ class Home:
                 c.model_name, c.bench_name = names.get(c.model, ""), names.get(
                     c.bench_model, ""
                 )
+            strengths.attach(found, rows, runs, self._reader)
         except (OSError, records.sqlite3.Error, ValueError) as exc:
             found, problem = {}, f"读不到保存的运行：{exc}"
         self._covers = (key, found, problem)

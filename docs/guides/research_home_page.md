@@ -331,6 +331,15 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
     saved: the pair the test itself compared. Until 2026-12-22 (G233) the line left out that interest and stood too
     low, most of all on IDEA-086 (`k` 0.46: 22 log points of lead drawn, 1.9 recorded);
   - a review draws `equity_curve.parquet`; reviews saved no comparison series, and the card says so.
+- **强在 / 弱在 (owner, 2026-12-23, G282).** Under a card's name one sentence says what is strong and what is weak about the
+  run on its cover. `home/strengths.py` writes it from the saved daily returns, so a new run gets it without anyone typing.
+  It reads four numbers against the S&P 500 (SPY) over the run's own days, both above cash and both at 10% volatility: the
+  Sharpe ratio (0.15 apart counts as different), the maximum drawdown (at most 80% of SPY's counts as smaller), the
+  correlation of the monthly returns, and the average month in SPY's worst tenth of months (gains, flat, about half, falls).
+  A book that earns no more than cash is not praised for standing still. A screen's cover is its long-short book: when the
+  long-only book of the same run still falls with the market, the sentence says so. A card that is 通过 also gets 为什么过,
+  what its own passed test found. The card's page shows the numbers behind the sentence. It describes one history and is no
+  test; a sandbox run gets no sentence, and without SPY's file in the lake the page only lacks the sentence.
 - **The numbers.** Under the cover: Sharpe and maximum drawdown of the drawn line, the comparison line's below them (对照),
   and what the run's own test said (过线 or 没过线), then its date, kind and id. The recorded numbers are on the card's own page; where a recorded
   Sharpe was not net of cash (IDEA-096), the page gives both.
