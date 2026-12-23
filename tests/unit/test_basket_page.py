@@ -44,6 +44,7 @@ NOW = datetime(2026, 12, 23, 10, 0, tzinfo=SGT)
 DAYS = pd.bdate_range("2013-01-01", "2019-12-31")
 BILL = 0.0002  # a day: 5.04% a year
 POOL, LONG, SHORT = "M-900", "IDEA-902.long", "IDEA-902.ls"
+TRADED = "IDEA-902 只做多"  # the name of LONG
 
 
 def made_up(seed: int, sharpe: float, vol: float, days=DAYS) -> pd.Series:
@@ -164,6 +165,19 @@ def review(data, run, daily):
     write(pd.DataFrame({"date": DAYS, "AAA": 0.3}), folder / "weights.parquet")
     (folder / "metrics.json").write_text(json.dumps({"sharpe_ratio": 0.6}))
     return {"run": run, "at": NOW, "verdict": "REVISE"}
+
+
+def replayed(data, run, capital=50_000.0, **books):
+    """A run's saved replay, as ``research_pack/native.py`` and the review write it: what a small account earned a day, the
+    interest on its idle money included."""
+    folder = data / run / "stages/05b_native"
+    for book, net in books.items():
+        write(net.to_frame("net"), folder / f"native_returns_{book}.parquet")
+    if "design" in books:
+        (folder / "replay.json").write_text(json.dumps({"design_capital": capital}))
+    else:
+        told = {book: {"capital": capital} for book in books}
+        (folder / "native.json").write_text(json.dumps(told))
 
 
 def lake(root):
@@ -496,12 +510,28 @@ def test_the_first_open_ticks_the_pool_and_what_passed(world):
     assert ticked(html) == [POOL, LONG]
     text = seen(html)
     assert text.count("样本内") >= 4 and "2013-01-01 到 2019-12-31，共 84 个月" in text
-    assert "等波动等权（默认）" in text
+    assert "同样波动（默认）" in text
     assert "样本内 · 2013-01-01 到 2019-12-31 · 每条都和整个池子比" in text
     assert "池子 放一成风险 按所选办法放 它自己" in seen(html.replace("<wbr>", ""))
     # the switch starts off: what did not pass is in the page, and not shown
     assert 'id="rh-bkall" name="all" value="1">' in html
     assert ".rh-sbx:not(:checked) ~ .rh-bkt-rest { display: none; }" in html
+
+
+def test_the_menu_says_what_each_way_does_and_that_none_beat_the_default(world):
+    html = ask(world)
+    found = re.findall(r'<option value="(\w+)" data-how="([^"]+)"[^>]*>([^<]+)<', html)
+    assert [zh for _, _, zh in found] == [
+        "同样波动（默认）",
+        "每个策略贡献一样多的风险",
+        "最分散",
+        "等本金",
+    ]
+    hows = {key: how for key, how, _ in found}
+    assert hows["most_diversified"] == "哪几个最不同步，就多放哪几个；不看谁赚得多。"
+    assert f'id="rh-bkhow">{hows["equal_vol"]}</p>' in html
+    assert "试过的办法里，没有一个在样本外稳定地好过同样波动。" in seen(html)
+    assert bk.WEIGHTINGS[bk.DEFAULT].zh in basket.TRIED
 
 
 def test_a_cards_own_page_opens_the_basket_with_that_card_and_the_pool(world):
@@ -521,10 +551,9 @@ def test_a_cards_own_page_opens_the_basket_with_that_card_and_the_pool(world):
 
 
 def test_an_address_opens_the_basket_it_names(world):
-    html = ask(world, f"go=1&w=least_vol&s={SHORT}&s={POOL}")
+    html = ask(world, f"go=1&w=most_diversified&s={SHORT}&s={POOL}")
     assert sorted(ticked(html)) == sorted([POOL, SHORT])
-    assert '<option value="least_vol"' in html
-    assert re.search(r'value="least_vol"[^>]* selected', html)
+    assert re.search(r'value="most_diversified"[^>]* selected', html)
     assert "IDEA-902 多空：ETF 只能做多（DX163），不能照着持有，只作比较。" in seen(html)
     assert "勾一条或几条策略，马上算出放在一起的结果" in seen(ask(world, "go=1"))
 
@@ -585,12 +614,12 @@ def test_the_pool_table_and_the_pair_table_give_one_correlation(world):
     by = {i.key: i for i in items}
     mkt = basket.market(world.desk.reader)
     r = basket.work([by[POOL], by[LONG]], [by[POOL]], by["M-020"], mkt, "equal_vol")
-    ((new, against),) = r.added
+    ((new, against, _),) = r.added
     assert new.key == LONG
     for kind in bk.KINDS:
         pair = r.corr[kind].of(by[POOL].name, by[LONG].name)
         assert pair.value == pytest.approx(against.corr[kind].value, abs=1e-12), kind
-    assert [i.key for i, _ in r.beside] == [POOL, LONG]
+    assert [i.key for i, _, _ in r.beside] == [POOL, LONG]
 
 
 @pytest.mark.parametrize("method", ["equal_vol", "equal_money"])
@@ -615,7 +644,7 @@ def test_everything_compared_stands_at_ten_percent_by_the_chosen_method(world, m
             x[i.name] for x in (r.held.weights, r.held.risk, r.held.times)
         )
         assert f" {share:.0%} {risk:.0%} {times:.2f} 倍 " in cells
-    over = "、".join(i.name for i, a in r.added if a.clears)
+    over = "、".join(i.name for i, a, _ in r.added if a.clears)
     assert over and f"过门槛的：{over}。" in seen(basket._worth(r))
 
 
@@ -769,9 +798,9 @@ def test_the_answer_in_words():
     why = said(own=0.3, line=0.2, gap_t=0.4, little=0.503)[1]
     assert "放一成风险进去（占 1.7% 的钱），池子的夏普还是 0.50；" in why
     # half the money can be nearly all the risk: the sentence gives both, under the weighting that was chosen
-    assert "；按等波动等权放进去（占 50% 的钱，93% 的风险）" in why
+    assert "；按“同样波动”放进去（占 50% 的钱，93% 的风险）" in why
     why = said(own=0.3, line=0.2, gap_t=0.4, method="equal_money")[1]
-    assert "；按等本金放进去（占 50% 的钱，93% 的风险）" in why
+    assert "；按“等本金”放进去（占 50% 的钱，93% 的风险）" in why
     # however large the margin, what did not pass or cannot be held is never told to go in
     answer, why = said("rest", own=0.9, line=0.2, gap_t=2.6)
     assert answer.endswith("检验没通过或还没定论，先不能加")
@@ -788,12 +817,12 @@ def test_the_answer_in_words():
     answer, why = said(own=-0.05, line=-0.2, gap_t=0.6)
     assert answer == no and why.endswith("过门槛只因为它和池子的相关是负的，像花钱买保险。")
     # a method that also moves the pool's own shares can still end higher: that is not the newcomer's doing
-    moved = "按最小波动重新分配以后是 {}，更高，那是池子里原来几条的比例也变了。"
-    low = {"own": 0.1, "line": 0.2, "gap_t": -0.4, "method": "least_vol"}
+    moved = "按“最分散”重新分配以后是 {}，更高，那是池子里原来几条的比例也变了。"
+    low = {"own": 0.1, "line": 0.2, "gap_t": -0.4, "method": "most_diversified"}
     assert moved.format("0.49") in said(before=0.47, after=0.49, **low)[1]
     assert "重新分配" not in said(before=0.47, after=0.44, **low)[1]
     # a pool that lost money can be lifted by a large part of what lost less; one that lost more never does that
-    low = {"line": -0.1, "gap_t": -0.4, "method": "least_vol", "before": -0.5}
+    low = {"line": -0.1, "gap_t": -0.4, "method": "most_diversified", "before": -0.5}
     why = said(own=-0.3, after=-0.35, **low)[1]
     assert "是 -0.35，更高，那是因为池子在亏钱：放进一大份没亏那么多的，平均下来就高一些。" in why
     assert "比例也变了" not in why
@@ -819,8 +848,8 @@ def test_level_with_the_hurdle_is_neither_worth_it_nor_a_loss(world):
     items = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
     mkt = basket.market(world.desk.reader)
     r = basket.work([items[LONG]], [items[POOL]], None, mkt, "equal_vol")
-    ((new, a),) = r.added
-    r.added = [(new, replace(a, line=a.own["sharpe"] - 0.004, gap=0.004))]
+    ((new, a, _),) = r.added
+    r.added = [(new, replace(a, line=a.own["sharpe"] - 0.004, gap=0.004), None)]
     text = seen(basket._worth(r))
     assert "没有一条过门槛。和门槛一样高的：IDEA-902 只做多。" in text
     assert "IDEA-902 只做多，和门槛一样高，加不加差不多。" in seen(basket._answers(r))
@@ -894,6 +923,180 @@ def test_below_the_hurdle_any_amount_lowers_the_sharpe_ratio():
                 assert (((1 - part) * pool + part * own) / risk < pool + 1e-12).all()
     # and why the words change when the pool lost money: 0.02 is under a hurdle of 0.03, yet all of it beats a pool at -0.1
     assert 0.02 < -0.3 * -0.1 and 0.02 > -0.1
+
+
+# ---------------------------------------------------------------- the same book, share by share
+def test_a_replay_stands_above_the_same_cash_as_its_book(world):
+    """The account's idle money got the bill rate its own run used, so that rate comes off and no more: the lake's whole
+    rate off a screen's replay would charge it for interest it was never paid."""
+    run, saved, whole = screened(world.data, "sig_907")
+    folder = world.data / "signal_runs/sig_907/h1"
+    (top,) = (folder / "stages/05_portfolio").glob("portfolio_top_*.parquet")
+    paid = pd.Series(np.linspace(0.01, 0.05, len(DAYS)), DAYS) / 360
+    books = {top.stem[len("portfolio_") :]: saved["long"], "signal": saved["ls"]}
+    nets = {name: daily + paid for name, daily in books.items()}
+    replayed(world.data, "signal_runs/sig_907/h1", **nets)
+    condition(world.data, "cond_907", FIXED)
+    replayed(world.data, "signal_runs/cond_907/h1", gated=TOP + BILL)
+    review(world.data, "run7", FIXED)
+    replayed(world.data, "backtest_runs/run7", 100_000.0, design=TOP + BILL)
+    reader = world.desk.reader
+    gated = {**run, "signal_id": "cond_907", "run": "cond_907@h1"}
+    got = {
+        i.key: (i.replay, i.capital)
+        for key, cover in (
+            ("screen", reader.signal_run(run, "screen")),
+            ("gate", reader.signal_run(gated, "gate")),
+            ("review", reader.review_run({**run, "run": "run7"}, "review")),
+        )
+        for i in basket.saved_books(cover, reader, key, key, "pass")
+    }
+    want = {
+        "screen.long": (whole["long"], 50_000),
+        "screen.ls": (whole["ls"], 50_000),
+        "gate": (TOP, 50_000),
+        "review": (TOP, 100_000),
+    }
+    assert set(got) == set(want)
+    for key, (daily, capital) in want.items():
+        assert got[key][1] == capital, key
+        assert np.allclose(got[key][0], daily, atol=1e-12), key
+
+
+def test_the_question_is_asked_of_the_replay_too(world):
+    """On paper the book clears its hurdle. Bought and sold in whole shares it does not, and that is the answer."""
+    traded = TOP - 0.10 / 252
+    replayed(world.data, "signal_runs/sig_902/h1", top_25=traded)
+    r = worked(world, POOL, LONG)
+    ((new, paper, real),) = r.added
+    assert (basket._stands(paper), basket._stands(real)) == (1, -1)
+    # worked out by itself: an account is valued at the close, as the pool is, so the two are on one clock
+    both = {"pool": FIXED, "new": traded}
+    again = bk.against_pool("new", both, basket.market(world.desk.reader))
+    assert (real.gap, real.t) == pytest.approx((again.gap, again.t), abs=1e-12)
+    own = traded.mean() / traded.std() * np.sqrt(252)
+    assert r.real.at[TRADED, "sharpe"] == pytest.approx(own, abs=1e-12)
+    no = "纸面过了门槛，逐股回放没过，先不能加"
+    assert f"值不值得加进池子：{TRADED}，{no}。" in seen(basket._answers(r))
+    text = seen(basket._worth(r))
+    assert f"{no}。 纸面：它自己的夏普 {paper.own['sharpe']:.2f}，门槛" in text
+    how = "逐股回放（从 5 万美元起，按整股买卖，付 IBKR 的手续费和滑点）"
+    assert f"{how}：它自己的夏普 {own:.2f}，门槛 {real.line:.2f}，没到门槛。" in text
+    assert f"按“同样波动”放进去是 {real.after['sharpe']:.2f}。" in text
+    assert f"没有一条过门槛。只有纸面过了、逐股回放没过的：{TRADED}。" in text
+
+
+def test_a_curve_better_than_its_replay_is_said_to_be(world):
+    """Beside the strategy, and at the top: with the two numbers, how the replay was made, and what else is too high."""
+    replayed(
+        world.data,
+        "signal_runs/sig_902/h1",
+        top_25=TOP - 0.10 / 252,
+        signal=BOTH - 0.05 / 252,
+    )
+    r = worked(world, POOL, LONG, SHORT)
+    table, top = basket._weights(r), seen(basket._summary(r, 1, ""))
+    for name, version in ((TRADED, "真正能持有"), ("IDEA-902 多空", "逐股买卖")):
+        line = f"纸面曲线比{version}的版本好，按后者看。"  # a long-short book of ETFs is never one that can be held
+        paper, real = (f"{x.at[name, 'sharpe']:.2f}" for x in (r.own, r.real))
+        row = seen(table.split(f">{name}<")[1].split("</tr>")[0])
+        assert line in row and f" {paper} {real} 5 万美元 " in row
+        assert f"{name}：纸面的夏普 {paper}，逐股回放（从 5 万美元起，" in top
+        assert f"只有 {real}。{line}这一页的曲线和别的数用的是纸面的" in top
+    # the pool's member has none here, and a replay close to its book changes no word
+    assert " 没有回放 " in seen(table.split(f">{POOL} 示例旧账<")[1].split("</tr>")[0])
+    replayed(world.data, "signal_runs/sig_902/h1", top_25=TOP - 0.005 / 252)
+    r = worked(world, POOL, LONG)
+    text = seen(basket._summary(r, 1, "") + basket._weights(r) + basket._worth(r))
+    assert "纸面曲线比" not in text and "只有纸面过了" not in text
+    assert f"过门槛的：{TRADED}。" in text
+
+
+@pytest.mark.parametrize(
+    "paper, real, told",
+    [(0.334, 0.226, False), (0.334, 0.224, True), (0.1, 0.9, False)],
+)
+def test_more_than_a_tenth_apart_goes_by_the_decimals_shown(paper, real, told):
+    item = basket.Item("X", "X", "", BOTH, "open")
+    own, again = (pd.DataFrame({"sharpe": [x]}, index=["X"]) for x in (paper, real))
+    r = SimpleNamespace(own=own, real=again)
+    assert bool(basket._better_on_paper(r, item)) is told
+
+
+def test_a_run_without_a_usable_replay_says_so(world):
+    """None saved, one that stops before the page's years do, one that cannot be read: the saved book counts all the same."""
+    run = "signal_runs/sig_902/h1"
+    file = world.data / run / "stages/05b_native/native_returns_top_25.parquet"
+    before = worked(world, LONG).added[0][1].gap
+    for make, why in (
+        (lambda: None, "没有回放"),
+        (lambda: replayed(world.data, run, top_25=TOP[:"2019-11-29"]), "回放盖不住这些年份"),
+        (lambda: replayed(world.data, run, top_25=0 * TOP), "回放盖不住这些年份"),
+        (lambda: file.write_bytes(b"half a file"), "回放读不出来"),
+    ):
+        make()
+        r = worked(world, LONG)
+        ((_, paper, real),) = r.added
+        assert real is None and paper.gap == before
+        assert f" {why} " in seen(basket._weights(r)), why
+        assert f"{why}，上面只是纸面的数：小账户真去买卖会差多少，看不出来。" in seen(basket._worth(r))
+
+
+def test_the_pools_member_and_the_base_book_are_read_the_same_way(world):
+    replayed(world.data, "backtest_runs/run1", 100_000.0, design=FIXED + BILL)
+    replayed(world.data, "signal_runs/sig_902/h1", top_25=TOP - 0.10 / 252)
+    by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
+    mkt = basket.market(world.desk.reader)
+    r = basket.work([by[POOL], by[LONG]], [by[POOL]], by["M-020"], mkt, "equal_vol")
+    assert [(i.key, bool(real)) for i, _, real in r.beside] == [
+        (POOL, True),
+        (LONG, True),
+    ]
+    own = f"{r.own.at[by[POOL].name, 'sharpe']:.2f}"  # a review saves its replay as its curve
+    row = basket._weights(r).split(f">{by[POOL].name}<")[1].split("</tr>")[0]
+    assert f" {own} {own} 10 万美元 " in seen(row)
+    assert (
+        seen(basket._worth(r)).count("逐股回放（从 ") == 3
+    )  # the pool's one newcomer, the base's two
+
+
+def test_the_worse_of_paper_and_replay_decides():
+    item = basket.Item("X", "X", "", BOTH, "open", True, "pass")
+    over = added(own=0.9, line=0.2, gap_t=2.6)
+    level, under = added(own=0.2, line=0.2), added(own=0.1, line=0.2, gap_t=-0.4)
+    lucky = added(own=0.3, line=0.2, gap_t=0.4)
+    lost = added(own=-0.05, line=-0.2, gap_t=2.6)
+    for paper, real, answer in (
+        (over, over, "过了门槛，值得加一点"),
+        (over, None, "过了门槛，值得加一点，不过只有纸面的数"),
+        (over, under, "纸面过了门槛，逐股回放没过，先不能加"),
+        (lucky, under, "纸面过了门槛，逐股回放没过，先不能加"),
+        (over, level, "纸面过了门槛，逐股回放只和门槛一样高，加不加差不多"),
+        (level, under, "纸面和门槛一样高，逐股回放没到，不值得加"),
+        (level, None, "和门槛一样高，加不加差不多"),
+        (level, over, "和门槛一样高，加不加差不多"),
+        (under, None, "不值得加"),
+        (under, over, "不值得加"),
+        (over, lucky, "过了门槛，但高出的部分可能只是运气"),
+        (lucky, over, "过了门槛，但高出的部分可能只是运气"),
+        (lucky, None, "过了门槛，但高出的部分可能只是运气"),
+        (over, lost, "过了门槛，可是它自己没赚到钱，先不能加"),
+        (lost, lucky, "过了门槛，可是它自己没赚到钱，先不能加"),
+    ):
+        assert basket._answer(item, paper, real) == answer
+    item = replace(item, capital=50_000.0, replay=BOTH)
+    better = basket._by_replay(item, under, over, "池子", "equal_vol")
+    assert better.endswith("比纸面好，可是两个数里按差的那个看。")
+    assert "，高出 0.70（t 2.6）。" in better
+    same = basket._by_replay(item, over, level, "池子", "equal_vol")
+    assert "，和门槛一样高。" in same and "比纸面好" not in same
+
+
+def test_two_books_of_one_card_are_said_to_be_one_idea(world):
+    said = f"{TRADED}、IDEA-902 多空是同一个想法的两本账：一起勾，平分的办法会给这个想法双份的分量。"
+    assert said in seen(ask(world, f"go=1&s={POOL}&s={LONG}&s={SHORT}"))
+    for one in (LONG, SHORT):
+        assert "同一个想法" not in seen(ask(world, f"go=1&s={POOL}&s={one}"))
 
 
 def test_the_chart_is_the_shared_one_with_registered_names(world, tmp_path):
@@ -1004,7 +1207,7 @@ def test_a_basket_is_kept_with_what_the_page_showed_and_can_be_taken_off(world):
         assert keep[line]["sharpe"] == pytest.approx(t.at[line, "sharpe"], abs=1e-4)
     text = seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
     shown = f"篮子的夏普 {keep['basket']['sharpe']:.2f}，最大回撤 {100 * keep['basket']['max_dd']:.1f}%"
-    assert shown in text and "已存下，拿掉" in text and "等波动等权 2013–2019" in text
+    assert shown in text and "已存下，拿掉" in text and "同样波动 2013–2019" in text
     # it is on the list whatever is ticked, and its name leads back to it
     other = ask(world, "go=1")
     again = f"/basket?go=1&amp;w=equal_vol&amp;s={POOL}&amp;s={LONG}"
@@ -1013,6 +1216,27 @@ def test_a_basket_is_kept_with_what_the_page_showed_and_can_be_taken_off(world):
     assert send(world, "drop", keys) == (200, {"ok": True, "new": False})
     assert "还没有存过" in seen(ask(world))
     assert len(world.desk.file.read_text("utf-8").splitlines()) == 3  # only added to
+
+
+def test_a_weighting_under_its_old_name_is_still_found(world):
+    """最分散 was called least_vol first. An address or a line of the file with that word is the same basket; the file stays
+    as it was written."""
+    old, new = "least_vol", "most_diversified"
+    line = {"at": "2026-12-23T10:00:00+0800", "s": [LONG, POOL], "w": old}
+    file = world.desk.file
+    file.parent.mkdir(parents=True)
+    kept = [{**line, "do": "look"}, {**line, "do": "keep", "names": ["甲", "乙"]}]
+    file.write_text("".join(json.dumps(x) + "\n" for x in kept), "utf-8")
+    html = ask(world, f"go=1&w={old}&s={POOL}&s={LONG}")
+    assert re.search(rf'value="{new}"[^>]* selected', html)
+    text = seen(html)
+    assert "已存下，拿掉" in text and "到现在看过 1 个不同的篮子" in text
+    assert "甲、乙 最分散 " in text and f"/basket?go=1&amp;w={new}&amp;s={LONG}" in html
+    assert send(world, "look", [POOL, LONG], new)[1]["new"] is False
+    assert send(world, "drop", [POOL, LONG], new)[1]["new"] is True
+    assert "还没有存过" in seen(ask(world))
+    words = [json.loads(x)["w"] for x in file.read_text("utf-8").splitlines()]
+    assert words == [old, old, new]
 
 
 def test_a_kept_basket_can_go_after_its_strategy_has_left_the_shelf(world):

@@ -125,10 +125,43 @@ def test_the_two_optimizers_do_what_they_say(four):
     def variance(w) -> float:
         return float(np.asarray(w) @ corr @ np.asarray(w))
 
-    least = variance(bk.basket(f, "least_vol").weights)
+    least = variance(bk.basket(f, "most_diversified").weights)
     rng = np.random.default_rng(0)
     others = [np.full(3, 1 / 3), *np.eye(3), *rng.dirichlet(np.ones(3), 500)]
     assert least <= min(variance(w) for w in others) + 1e-4
+
+
+def test_the_most_diversified_mix_has_the_highest_diversification_ratio(four):
+    """Its other name: weighted volatilities over the mix's own, in the sizes the books were saved in. No other split has
+    a higher one (Choueifaty and Coignard, 2008), and what a book earned has no say in it.
+    """
+    f = bk.align({k: v for k, v in four.items() if k != "market"})
+    size = f.std().to_numpy()
+    cov = bk.ledoit_wolf((f / size).to_numpy()) * np.outer(size, size)
+
+    def ratio(w) -> float:
+        return float(w @ size / np.sqrt(w @ cov @ w))
+
+    weights = bk.basket(f, "most_diversified").weights
+    held = weights.to_numpy() / size  # the shares are of books at one volatility
+    rng = np.random.default_rng(1)
+    others = [np.full(3, 1 / 3), *np.eye(3), *rng.dirichlet(np.ones(3), 2000)]
+    assert ratio(held) >= max(ratio(w) for w in others) - 1e-4
+    richer = f + pd.Series([0.002, 0.0, -0.002], index=f.columns)
+    again = bk.basket(richer, "most_diversified").weights
+    assert np.allclose(again, weights, atol=1e-6)
+
+
+def test_the_menu_starts_with_the_default_and_an_old_name_leads_to_the_new():
+    assert list(bk.WEIGHTINGS) == [
+        "equal_vol",
+        "equal_risk",
+        "most_diversified",
+        "equal_money",
+    ]
+    assert bk.DEFAULT == "equal_vol"
+    assert bk.RENAMED == {"least_vol": "most_diversified"}
+    assert not set(bk.RENAMED) & set(bk.WEIGHTINGS)
 
 
 @pytest.mark.parametrize("clocks", [None, {"a": "open", "b": "close"}])

@@ -103,7 +103,10 @@ def _equal_risk(unit: pd.DataFrame) -> np.ndarray:
     return erc_weights(ledoit_wolf(unit.to_numpy()))
 
 
-def _least_volatility(unit: pd.DataFrame) -> np.ndarray:
+def _most_diversified(unit: pd.DataFrame) -> np.ndarray:
+    """The mix that moves least. With every strategy at one volatility, that is the mix whose parts offset the most: the
+    highest ratio of their average volatility to the basket's (maximum diversification, Choueifaty & Coignard 2008).
+    """
     from alpha_research.portfolio.optimizer import (
         OptimizationConfig,
         mean_variance_optimize,
@@ -128,18 +131,20 @@ class Weighting:
 
 
 #: A new method is one more line here: it gets the strategies' returns (a row a day, or a month when they keep different
-#: clocks), all at the same volatility, and gives weights that are never negative and sum to 1.
+#: clocks), all at the same volatility, and gives weights that are never negative and sum to 1. The order is the menu's.
 WEIGHTINGS: Dict[str, Weighting] = {
-    "equal_vol": Weighting("等波动等权", "每条先调到一年 10% 波动，再每条 1/N", True, _equal),
-    "equal_money": Weighting("等本金", "每条按原来的大小，各拿 1/N 的钱", False, _equal),
+    "equal_vol": Weighting("同样波动", "每条先调到一年 10% 波动，再每条 1/N", True, _equal),
     "equal_risk": Weighting(
-        "等风险贡献", "每条先调到 10% 波动，再让每条对总波动的贡献一样大", True, _equal_risk, True
+        "每个策略贡献一样多的风险", "每条先调到 10% 波动，再让每条对总波动的贡献一样大", True, _equal_risk, True
     ),
-    "least_vol": Weighting(
-        "最小波动", "每条先调到 10% 波动，再找总波动最小的比例（只做多）", True, _least_volatility, True
+    "most_diversified": Weighting(
+        "最分散", "哪几个最不同步，就多放哪几个；不看谁赚得多", True, _most_diversified, True
     ),
+    "equal_money": Weighting("等本金", "每条按原来的大小，各拿 1/N 的钱", False, _equal),
 }
 DEFAULT = "equal_vol"
+#: keys that got a better name: a saved basket or an address that still has the old one is read as the new one
+RENAMED = {"least_vol": "most_diversified"}
 
 
 @dataclass(frozen=True)
