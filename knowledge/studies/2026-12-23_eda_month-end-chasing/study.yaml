@@ -1,0 +1,21 @@
+id: 2026-12-23_eda_month-end-chasing
+date: 2026-12-23
+title: "EDA: IDEA-114, does chasing money follow the calendar month?"
+question: "Does the US momentum factor's return carry over into the next 21 sessions more strongly when read at a month's last session than in mid-month, 1963 to 2000?"
+status: active
+kind: eda
+card: IDEA-114
+data_cutoff: 2000-12-29
+inputs:
+  - name: Ken French daily US momentum factor (Mom)
+    dataset: ken_french/factors/us/native
+    series: [Mom]
+    read_from: 1963-01-02
+    read_to: 2000-12-29
+    frequency: daily
+    check: signed-off
+    note: "signed off WARN 2026-12-13; its average pay was read for 1926-11 to 2021-12 by 2026-12-20_simulation_calibration, never by day of the month"
+report: eda_plan.md
+ideas: [IDEA-114]
+verdict: ""
+next_step: "plan written, nothing run; the research lead decides whether the two looks run"

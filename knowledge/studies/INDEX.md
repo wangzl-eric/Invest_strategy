@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-114, does chasing money follow the calendar month?](2026-12-23_eda_month-end-chasing/) | 2026-12-23 | active | 2000-12-29 | [eda_plan.md](2026-12-23_eda_month-end-chasing/eda_plan.md) | [IDEA-114](../reports/IDEAS.md#idea-114) |
 | [Exploration (G251): how implied and realized volatility of the S&P 500 move together](2026-12-22_eda_spx-vol-dynamics/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_eda_spx-vol-dynamics/README.md) | — |
 | [Exploration (G250): do recorded books earn from what they always hold, or from what they change?](2026-12-22_exploration_change-not-level/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_change-not-level/README.md) | — |
 | [Exploration (G244): what does currency carry pay for?](2026-12-22_exploration_currency-carry/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_currency-carry/README.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
@@ -96,6 +97,18 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-114, does chasing money follow the calendar month?
+
+`2026-12-23_eda_month-end-chasing` · active · data to 2000-12-29
+
+- **Question**: Does the US momentum factor's return carry over into the next 21 sessions more strongly when read at a month's last session than in mid-month, 1963 to 2000?
+- **Verdict**: —
+- **Next step**: plan written, nothing run; the research lead decides whether the two looks run
+
+| Input | From | Check |
+|---|---|---|
+| Ken French daily US momentum factor (Mom) | lake `ken_french/factors/us/native` | signed-off — signed off WARN 2026-12-13; its average pay was read for 1926-11 to 2021-12 by 2026-12-20_simulation_calibration, never by day of the month |
 
 ## Exploration (G251): how implied and realized volatility of the S&P 500 move together
 
