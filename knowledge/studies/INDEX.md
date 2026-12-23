@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
 | [Exploration (G251): how implied and realized volatility of the S&P 500 move together](2026-12-22_eda_spx-vol-dynamics/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_eda_spx-vol-dynamics/README.md) | — |
 | [Exploration (G250): do recorded books earn from what they always hold, or from what they change?](2026-12-22_exploration_change-not-level/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_change-not-level/README.md) | — |
 | [Exploration (G244): what does currency carry pay for?](2026-12-22_exploration_currency-carry/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_currency-carry/README.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
@@ -96,6 +97,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## G280: every experiment checked again, the mistakes made and what was learned
+
+`2026-12-23_audit_all_experiments` · complete · data to 2025-09-30
+
+- **Question**: Are the recorded results of every card, study and shared calculation right, and which kinds of mistake keep coming back?
+- **Verdict**: No card's recorded pass or fail changes. 121 items checked, 109 recomputed, 76 findings; one reason is refuted (IDEA-111's rule to leave Treasuries in a run used the day after). The commonest kinds: a correction that did not reach every place, and reasons that outlived an abolished rule. The record is alpha_research/research/lessons.yaml.
+- **Next step**: the research lead fills fixes.yaml as corrections merge and rebuilds the page; four findings need a new set of screen rules, an owner decision
+
+| Input | From | Check |
+|---|---|---|
+| the ten audit results of 2026-12-23 (counts, and the level of each finding; the raw texts hold exchange-derived values and stay outside the repo) | research lead's folder team/plans/2026-12-23_agents/audit/all_01.json to all_10.json | spot-checked — audit.json is written from them by build_page.py --refresh |
+| the check of the research home page of the same day (its count of confirmed points) | research lead's folder team/plans/2026-12-23_agents/page/result.json | spot-checked |
 
 ## Exploration (G251): how implied and realized volatility of the S&P 500 move together
 

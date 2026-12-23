@@ -499,6 +499,7 @@ the committed page.
 | a card's statement (its slug) changes | translate it again in `cards_zh.yaml`, then `home stamp IDEA-NNN`; until then the page shows the slug and `home check` fails |
 | a saved page's name does not end in a kind (`_回测.html`) | add a fragment of its path to `alpha_research/research/page_kinds.yaml`, else its band is grey 「没写种类」 |
 | a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (`home check --reports` refuses the commit without it) |
+| a mistake is found that changed a number, a comparison or a conclusion | update its kind in `alpha_research/research/lessons.yaml` (`last_seen`, the example; a new kind only when none fits), then the two steps under "The record of mistakes" below |
 | a line of `METHODOLOGY.md` changes | translate it in `methodology_zh.yaml`, then `python -m alpha_research.research_pack home stamp <ID>` |
 
 `python -m alpha_research.research_pack home check` fails when a charter id has no Chinese entry, when the English
@@ -508,6 +509,15 @@ card that does not exist. A unit test runs the same check in CI. `METHODOLOGY.md
 **Merge order.** Two open PRs edit `METHODOLOGY.md`: #376 (GL-10, GL-13, SP-1) and #368 (GL-18). Whichever of them merges,
 `home check` fails on the lines it changed until they are translated again and stamped, so the PR that merges second must
 bring the new Chinese with it, or the unit suite on `main` goes red.
+
+### The record of mistakes (G280, 2026-12-23)
+
+`alpha_research/research/lessons.yaml` holds one entry per kind of mistake (at most 20), what was learned about markets and
+how to work because of it. `python -m knowledge.shared.lessons check` refuses a wrong date, a repeated id, a text over its
+limit, an example that is no card or study, and a guard whose file or command does not exist. The page the owner reads is
+built from it and from the check of every experiment: `python knowledge/studies/2026-12-23_audit_all_experiments/build_page.py`.
+What is corrected goes into `fixes.yaml` in that folder, one line per finding id. `tests/unit/test_lessons.py` fails when
+the page is older than its files. The check is not in pre-commit yet.
 
 ## Charters and reading lines
 
