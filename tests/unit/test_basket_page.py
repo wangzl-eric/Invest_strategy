@@ -542,7 +542,8 @@ def test_the_count_is_of_different_baskets(world):
     assert len(world.desk.file.read_text("utf-8").splitlines()) == 2
     third = seen(ask(world, f"go=1&s={POOL}&s={SHORT}"))
     assert "到现在看过 3 个不同的篮子" in third
-    assert "只有一条策略，不算一个篮子" in seen(ask(world, f"go=1&s={POOL}"))
+    alone = seen(ask(world, f"go=1&s={POOL}"))
+    assert "只有一条策略，不算一个篮子，看了不计数" in alone and "这个数" not in alone
 
 
 def test_a_line_that_cannot_be_read_is_counted_not_hidden(world):

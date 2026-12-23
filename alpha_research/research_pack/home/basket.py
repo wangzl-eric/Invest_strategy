@@ -444,9 +444,12 @@ def _summary(r: Result, looked: int, button: str) -> str:
             f"大跌的时候{_in_a_fall(mine_bad, pool_bad, words)}。"
         )
     first_day, last_day = r.span
-    count = (
-        f"到现在看过 {looked} 个不同的篮子。" if looked else "只有一条策略，不算一个篮子。"
-    ) + "看得越多，最好的那个越可能只是运气；哪个篮子要写成卡片，这个数要算进试验次数（n_trials）。"
+    count = "只有一条策略，不算一个篮子，看了不计数。"
+    if looked:
+        count = (
+            f"到现在看过 {looked} 个不同的篮子。看得越多，最好的那个越可能只是运气；"
+            "哪个篮子要写成卡片，这个数要算进试验次数（n_trials）。"
+        )
     return _panel(
         "结果",
         f"样本内 · {first_day} 到 {last_day}，共 {r.months} 个月 · 都调到一年 10% 波动 · {esc(bk.WEIGHTINGS[r.method].zh)}",
@@ -931,7 +934,13 @@ class Desk:
         stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
         return page._shell(
             "策略篮子",
-            page._top(stamp, True, links.base + "/", tabs=False)
+            page._top(
+                stamp,
+                True,
+                links.base + "/",
+                tabs=False,
+                findings=links.base + "/findings",
+            )
             + f'<div class="rh-panes"><div class="rh-pane rh-solo">{page.scope(body)}</div></div>',
             SCRIPT,
             head=plotly_script(),
@@ -1120,6 +1129,7 @@ CSS = """
   .rh .rh-bkout .bc-table td:first-child { min-width: 132px; }
   .rh .rh-bcw { padding: 10px 8px; }
   .rh .rh-bknew td, .rh .rh-bknew th { padding-left: 4px; padding-right: 4px; }
+  .rh .rh-bkout details .rh-bknew { background: none; border: 0; padding: 0; }
   .rh .rh-bksize td:first-child { min-width: 84px; }
   .rh .rh-bksize td:nth-child(2) { min-width: 168px; }
 }
