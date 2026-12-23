@@ -182,7 +182,7 @@ carry no count of their own, and none is a finding to build on.
 Recommendation: close
 Reason: The card needs the last completed month to say more about what comes next than the running one, and it says less: read with 8 to 12 sessions left, 1% earned in the completed month goes with −0.02% over the rest of the month and 1% earned in the running month with +0.12% (difference −0.15, t −2.25, 1963-2000, before costs), so by the plan's rule carry-over follows recency and not the statement date. Reading at month-end adds nothing measurable (+0.009, t 0.15), and whether fund clients' money moves at all after a completed month was not tested, because the lake has no fund flows.
 Concluded: 2026-12-24
-Lead decision: pending
+Lead decision: close (lead, 2026-12-24). By the plan's own rule: read in mid-month, the running month says more about the rest of the month than the last completed one. That is recency, and this factor gives no evidence for the calendar month beyond it. A client who moves everything within days of month-end is not ruled out. For [IDEA-070] this changes one sentence and no number: its month-end reading may not be called a finding, and its recorded PASS stays. None of the three ideas in section 9 is carded: the first trades every week and guesses its payer, the second rests on 90 wild months seen after the fact, and all three need data the lake does not have.
 
 ## 9. Failure review
 

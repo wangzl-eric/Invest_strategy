@@ -187,8 +187,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-23_eda_month-end-chasing` · complete · data to 2000-12-29
 
 - **Question**: Does the US momentum factor's return carry over into the next 21 sessions more strongly when read at a month's last session than in mid-month, 1963 to 2000?
-- **Verdict**: Recommended close, the lead decides (2026-12-24): read in mid-month, the last completed month says less about the rest of the month than the running one (slopes -0.02 and +0.12, difference -0.15, t -2.25), and the month-end reading is no stronger than the mid-month one (+0.009, t 0.15), US single stocks 1963-2000, before costs. Carry-over follows recency. Fund flows were not tested. Ledger rows 109 and 110.
-- **Next step**: lead decision; no rule may rest on IDEA-070's month-end gap; the series and years are used up for this question; three ideas in eda.md section 9, all needing data the lake does not have
+- **Verdict**: Closed (lead, 2026-12-24): read in mid-month, the last completed month says less about the rest of the month than the running one (slopes -0.02 and +0.12, difference -0.15, t -2.25), and the month-end reading is no stronger than the mid-month one (+0.009, t 0.15), US single stocks 1963-2000, before costs. Carry-over follows recency. Fund flows were not tested. Ledger rows 109 and 110.
+- **Next step**: none; no rule may rest on IDEA-070's month-end gap; the series and years are used up for this question; three ideas in eda.md section 9, all needing data the lake does not have
 
 | Input | From | Check |
 |---|---|---|

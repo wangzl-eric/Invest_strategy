@@ -38,3 +38,15 @@
 - Page: the two reading days are defined before they are used, the first chart no longer claims to rule out the story's curve, wording simpler.
 - Files: `knowledge/studies/2026-12-23_eda_month-end-chasing/{eda.md,build_page.py,page,eda.ipynb}`
 - Status: COMPLETE
+
+### 2026-12-24 — G290: IDEA-114 closed by the lead (research lead)
+
+- Decision: close, by the plan's own rule. In mid-month the running month carries over to the rest of the month and the last completed one does not (difference −0.15, t −2.25,
+  ledger row 110). That is recency; the calendar month adds nothing measurable (+0.009, t 0.15, row 109).
+- Not settled: whether clients' money moves in the first days after a statement (no fund flows in the lake), and whether the second look holds in both halves (not declared, not computed).
+- IDEA-070 keeps its recorded result and stays a pool candidate. Its month-end reading may no longer be called a finding.
+- The three ideas of the failure review are not carded: weekly trading with a guessed payer, 90 wild months seen after the fact, and data the lake does not have.
+- The direction page of the same day named this question third; it now says how it ended.
+- Files: `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`, the study folder (eda.md, study.yaml, page with the lead's box, notebook),
+  `docs/plans/2026-12-24_research_direction/`
+- Status: COMPLETE
