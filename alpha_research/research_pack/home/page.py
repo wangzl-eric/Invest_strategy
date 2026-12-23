@@ -209,6 +209,7 @@ CSS = """
   font-size: 12px; }
 .rh .rh-cv { position: relative; height: 128px; background: var(--bg2); border-bottom: 1px solid var(--line2); }
 .rh .rh-cv svg { display: block; width: 100%; height: 100%; }
+.rh .rh-cvbig { height: 220px; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
 .rh .rh-cv .rh-ax { fill: var(--tx3); font: 9px var(--sans); }
 .rh .rh-cv .rh-gl { stroke: var(--line2); stroke-width: 1; }
 .rh .rh-cv .rh-one { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -2269,13 +2270,21 @@ def _topic_curve(row: pipeline.Row, c: Optional["curves.Cover"]) -> Tuple[str, s
             f"检验{esc(_run_word(c.verdict))}（{esc(c.verdict)}）。</p>",
             "",
         )
+    if not c.model:
+        # the shared chart refuses a curve without a lineage id; a new run is drawn as its cover until it has one (G277)
+        return (
+            f'<div class="cv cvbig">{_svg(c, *curves.scale([c]), w=720, h=220)}</div>'
+            f'<p class="mute small">{where}：夏普 {sharpe}，最大回撤 {_pct(c.max_dd)}（记录里的原样数）。蓝线是这本账'
+            + ("，灰线是它要打败的比较对象" if c.bench else "")
+            + ("，都调到每年 10% 波动" if c.same_vol else "")
+            + "。模型谱系里还没有这次运行的编号，先画静态的小图；编号补上后，这里自动换成能改起点的图。</p>",
+            "",
+        )
     try:
         import pandas as pd
 
         from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
 
-        if not c.model:
-            raise KeyError("这条曲线在模型谱系里还没有编号（G146），所以不画")
         specs = {
             "book": BookSpec(
                 f"{c.model} {c.model_name}",
