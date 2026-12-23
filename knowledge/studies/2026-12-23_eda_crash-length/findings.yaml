@@ -1,0 +1,43 @@
+study: 2026-12-23_eda_crash-length
+card: IDEA-009
+findings:
+  - zh: "趋势规则只保护拖得久的下跌：2006 年以来九次大跌里（都按一年 10% 的波动看），过去 12 个月涨跌定方向的慢趋势组合，在三个月内跌完的四次平均亏 7.9%，在两次三到五个月的下跌里平均亏 12.8%，在半年以上的三次平均赚 12.8%。"
+    where: "§2 Implications: results"
+    product: [multi_asset]
+    driver: [business_cycle, volatility]
+    who_pays: "把趋势策略当成万能保险的人：短的下跌里它不赚反亏"
+    when: during_stress
+    evidence: also_2022_2025
+    use: risk_warning
+  - zh: "趋势规则在长跌里赚的钱，不全是“等得久、转过了身”换来的：和从见顶那天起一动不动相比，转身在 2007–09 年值 22 个百分点、2022 年值 25 个，2015–16 年是 −1；那次的收益来自见顶以前就在做空的油、铜和农产品。"
+    where: "§3 Standard panels"
+    product: [multi_asset, commodity]
+    driver: [inflation, business_cycle]
+    who_pays: "没有及时减产或减仓的商品多头"
+    when: during_stress
+    evidence: also_2022_2025
+    use: condition
+  - zh: "国债在股市大跌时赚不赚，和跌多久看不出关系，更像是看下跌的原因：1993 年以来通胀不高于 4% 的 13 次大跌里，10 年期利率有 10 次下降（随便挑一段同样长的日子，只有五成多）；唯一一次高通胀的 2022 年上升 2.28 个百分点，7–10 年国债（按 10% 波动）亏 22.9%。"
+    where: "§4 Failure conditions"
+    product: [rates]
+    driver: [inflation, rates]
+    who_pays: "通胀高的时候仍靠国债对冲股票的人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: condition
+  - zh: "美元指数在九次大跌里有八次上涨，一开始跌就涨，所以跌得越久赚得越多（长跌平均 20.6%，短跌 5.6%）；代价是大跌以外的日子，按 10% 波动每年平均亏 3.6%。"
+    where: "§3 Standard panels"
+    product: [fx]
+    driver: [other]
+    who_pays: "平时借美元、出事时要买回美元的人"
+    when: during_stress
+    evidence: also_2022_2025
+    use: condition
+  - zh: "长跌见底后的反弹会拿走慢趋势组合的收益：从最低点到收回一半跌幅，2009、2016、2022 年三次都亏，按 10% 波动分别亏 23.6%、3.2% 和 11.7%。"
+    where: "§4 Failure conditions"
+    product: [multi_asset]
+    driver: [volatility]
+    who_pays: "见底时仍做空股票的趋势规则"
+    when: after_stress
+    evidence: also_2022_2025
+    use: risk_warning

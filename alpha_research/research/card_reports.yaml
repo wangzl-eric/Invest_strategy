@@ -1,6 +1,6 @@
 # A card's two pages (DX178) are found by their names, 日期_IDEA-编号_短名_类型.html (数据探索 = exploration; 回测 / 筛选 =
 # backtest). A line here is needed only where the names cannot say: two pages of one kind under one card, or a card that
-# shares another card's page. `home check --reports` fails a card that lacks a needed line and a line that names a page
+# shares another card's page or the page of a whole market, whose name has no card number. `home check --reports` fails a card that lacks a needed line and a line that names a page
 # of the wrong kind. Every other page of a card is listed on the card as a related page.
 # A line may also name a page that exists only in the owner's reports folder (a page with exchange numbers is never
 # committed): give its file name alone. A study of the card must name the same file in its findings.yaml (`page:`). Where
@@ -12,9 +12,6 @@
 IDEA-096:
   # also: the signal decomposition page (signals), listed as related
   exploration: knowledge/studies/2026-12-16_eda_modular-book/2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html
-IDEA-099:
-  # shares IDEA-097's study
-  exploration: knowledge/studies/2026-12-16_eda_curve-steepener/2026-12-16_IDEA-097_做陡动量替代久期_数据探索.html
 IDEA-103:
   # the card's own rule. Related: bond_state is a state gate (its follow-up is card IDEA-104), triple_barrier a
   # meta-labelling model on the same trend
@@ -29,3 +26,49 @@ IDEA-067:
 IDEA-070:
   # the study's page with the books and the read-day chart; the screen's research-pack page is listed as related
   backtest: knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate/2026-12-23_IDEA-070_动量停一停_回测.html
+# Five pages about a market, each the exploration of several cards screened before the EDA step existed (G279, 2026-12-23).
+# when to hold fewer US shares
+IDEA-001:
+  exploration: knowledge/studies/2026-12-23_exploration_when-to-hold-less-stock/2026-12-23_美股什么时候少拿一点_数据探索.html
+IDEA-008:
+  exploration: knowledge/studies/2026-12-23_exploration_when-to-hold-less-stock/2026-12-23_美股什么时候少拿一点_数据探索.html
+IDEA-036:
+  exploration: knowledge/studies/2026-12-23_exploration_when-to-hold-less-stock/2026-12-23_美股什么时候少拿一点_数据探索.html
+IDEA-037:
+  exploration: knowledge/studies/2026-12-23_exploration_when-to-hold-less-stock/2026-12-23_美股什么时候少拿一点_数据探索.html
+IDEA-040:
+  exploration: knowledge/studies/2026-12-23_exploration_when-to-hold-less-stock/2026-12-23_美股什么时候少拿一点_数据探索.html
+IDEA-047:
+  exploration: knowledge/studies/2026-12-23_exploration_when-to-hold-less-stock/2026-12-23_美股什么时候少拿一点_数据探索.html
+IDEA-048:
+  exploration: knowledge/studies/2026-12-23_exploration_when-to-hold-less-stock/2026-12-23_美股什么时候少拿一点_数据探索.html
+IDEA-052:
+  exploration: knowledge/studies/2026-12-23_exploration_when-to-hold-less-stock/2026-12-23_美股什么时候少拿一点_数据探索.html
+# which Treasury maturity to hold
+IDEA-005:
+  exploration: knowledge/studies/2026-12-23_exploration_treasury-maturity/2026-12-23_美债拿多长_数据探索.html
+IDEA-049:
+  exploration: knowledge/studies/2026-12-23_exploration_treasury-maturity/2026-12-23_美债拿多长_数据探索.html
+IDEA-050:
+  exploration: knowledge/studies/2026-12-23_exploration_treasury-maturity/2026-12-23_美债拿多长_数据探索.html
+# equity funds ranked against each other
+IDEA-006:
+  exploration: knowledge/studies/2026-12-23_exploration_equity-funds-ranked/2026-12-23_股票基金互比_数据探索.html
+IDEA-051:
+  exploration: knowledge/studies/2026-12-23_exploration_equity-funds-ranked/2026-12-23_股票基金互比_数据探索.html
+IDEA-054:
+  exploration: knowledge/studies/2026-12-23_exploration_equity-funds-ranked/2026-12-23_股票基金互比_数据探索.html
+IDEA-055:
+  exploration: knowledge/studies/2026-12-23_exploration_equity-funds-ranked/2026-12-23_股票基金互比_数据探索.html
+IDEA-056:
+  exploration: knowledge/studies/2026-12-23_exploration_equity-funds-ranked/2026-12-23_股票基金互比_数据探索.html
+IDEA-062:
+  exploration: knowledge/studies/2026-12-23_exploration_equity-funds-ranked/2026-12-23_股票基金互比_数据探索.html
+# commodity funds
+IDEA-053:
+  exploration: knowledge/studies/2026-12-23_exploration_commodity-funds/2026-12-23_商品基金_数据探索.html
+# credit spreads and funding against stocks
+IDEA-016:
+  exploration: knowledge/studies/2026-12-23_exploration_credit-funding-vs-stocks/2026-12-23_信用利差和资金面_数据探索.html
+IDEA-017:
+  exploration: knowledge/studies/2026-12-23_exploration_credit-funding-vs-stocks/2026-12-23_信用利差和资金面_数据探索.html

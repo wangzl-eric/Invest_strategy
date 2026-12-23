@@ -105,6 +105,38 @@ class TestPick:
         got = found("IDEA-001", paths, files)
         assert got.exploration.declared and got.exploration.page.card == "IDEA-002"
 
+    def test_a_market_page_without_a_card_number_is_an_exploration_only_when_declared(
+        self,
+    ):
+        """G279: one page about a market serves several cards; the name says the kind, the file says for whom."""
+        market = "2026-12-10_美债拿多长_数据探索.html"
+        f = {
+            f"{S1}/study.yaml": study(None, ["IDEA-001", "IDEA-002"], kind="study"),
+            f"{S2}/study.yaml": study("IDEA-001"),
+        }
+        paths, files = repo([f"{S1}/{market}"], f)
+        for card in ("IDEA-001", "IDEA-002"):
+            got = found(card, paths, files)
+            assert got.exploration is None
+            assert [p.name for p in got.related] == [market]
+            assert got.related[0].card == ""
+        f[reports.OVERRIDES] = "".join(
+            f"{c}:\n  exploration: {S1}/{market}\n" for c in ("IDEA-001", "IDEA-002")
+        )
+        paths, files = repo([f"{S1}/{market}"], f)
+        for card in ("IDEA-001", "IDEA-002"):
+            got = found(card, paths, files)
+            assert got.exploration.page.name == market and got.exploration.declared
+            assert not got.exploration.ambiguous and got.related == []
+        assert not [p for p in reports.problems(files, paths) if market in p]
+
+    def test_a_market_page_cannot_be_declared_as_the_other_kind(self):
+        market = "2026-12-10_美债拿多长_数据探索.html"
+        f = {f"{S1}/study.yaml": study(None, ["IDEA-001"], kind="study")}
+        f[reports.OVERRIDES] = f"IDEA-001:\n  backtest: {S1}/{market}\n"
+        paths, files = repo([f"{S1}/{market}"], f)
+        assert [p for p in reports.problems(files, paths) if "IDEA-001" in p]
+
     def test_two_pages_of_one_kind_are_a_choice_nobody_made_until_it_is_declared(self):
         a, b = named(kind="回测", short="甲"), named(kind="回测", short="乙")
         f = {f"{S1}/study.yaml": study("IDEA-001")}

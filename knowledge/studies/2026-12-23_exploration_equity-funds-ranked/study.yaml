@@ -1,0 +1,37 @@
+id: 2026-12-23_exploration_equity-funds-ranked
+date: 2026-12-23
+title: "Exploration: the pool of US-listed equity ETFs that six screened cards rank or time (G279)"
+question: "How alike are the 31 equity funds, when do best and worst drift apart, what did the six cards' signals look like and do they agree, and which groups move with the economy?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: "Equity ETFs of the six cards, plus TLT, IEF, EMB, GLD, USO: daily total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY, IWM, QUAL, USMV, IWD, IWN, IWO, EFA, EEM, VGK, EWU, EWG, EWQ, EWL, EWI, EWP, EWJ, EWA, EWC, EWH, EWS, FXI, EWT, EWY, INDA, VNM, EIDO, EWZ, EWW, EZA, KSA, TLT, IEF, EMB, GLD, USO]
+    read_from: 1993-01-29
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "Bill rate, Treasury yields, credit yields, CPI, broad dollar, VIX"
+    dataset: fred/macro/global/native
+    series: [DTB3, DGS10, DFII10, BAA, AAA, CPIAUCSL, DTWEXBGS, VIXCLS]
+    read_from: 1995-01-01
+    frequency: [daily, monthly]
+    check: signed-off
+    note: "today's values on their reference dates, for description; Baa and Aaa only as their difference; VIX only as averages by group of months"
+  - name: "Philadelphia Fed manufacturing survey, general activity, seasonally adjusted (the lake has no ISM)"
+    dataset: fred/macro/alfred_us/native
+    series: [GACDFSA066MSFRBPHI]
+    read_from: 1995-01-01
+    frequency: monthly
+    check: signed-off
+  - name: "Saved scores, results and daily books of the six recorded runs (to 2025-03-25)"
+    source: "data/signal_runs/<signal id>/ on the owner's computer"
+    series: [rebalance_flow_6040_idea006, dollar_trend_idea051, oil_shock_idea054, oil_beta_diffusion_idea055, seasonality_xs_idea056, lt_reversal_country_idea062]
+    read_from: 1993-01-29
+    check: spot-checked
+    note: "read and redrawn only; no spec is evaluated again"
+report: 2026-12-23_股票基金互比_数据探索.html
+ideas: []
+reviews: [IDEA-006, IDEA-051, IDEA-054, IDEA-055, IDEA-056, IDEA-062]
+verdict: "Description only, no look spent, no recorded spec run again. The 13 oldest country funds share 72% of their monthly moves (1996-04 to 2025-09, 354 months); best third minus worst third of the same month fell from 10.4 points (1996-2000) to 6.1 (2010 on) and is wider when the VIX is high (7.5 against 5.4, since 2001); Brazil is in the top third in 40% and in the bottom third in 41% of months, 36% and 36% after dividing by its own swing. The dollar sorts the groups (US large minus pool +0.67, 236 months; +0.43 once the pool's own move is taken out of both), the Philadelphia Fed survey does not (at most 0.09). Only three of the six cards rank funds (IDEA-055, 056, 062); their rankings agree 49% to 53% of the time; IDEA-062 is close to a standing position, IDEA-056 is the same calendar every year, IDEA-055 turns over with the sign of the oil move. All six recorded screens were FAIL."
+next_step: "None planned. Three ideas are written down, untested: split the dollar relation into currency translation and local shares; resource-country shares against inflation surprises; rank after dividing by each fund's own volatility."

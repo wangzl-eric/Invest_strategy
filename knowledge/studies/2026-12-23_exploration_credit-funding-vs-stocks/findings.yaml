@@ -1,0 +1,35 @@
+study: 2026-12-23_exploration_credit-funding-vs-stocks
+card: market
+findings:
+  - zh: "信用利差比一年低点高出 0.80 个百分点的警报，1993 年以来响了 7 次；4 次 20% 以上的大跌里碰上 3 次，都晚于股市最高点（11、42、19 天），另外 4 次没有碰上大跌。2022 年那次没有响。"
+    where: "第 3 节，图 3、图 4，表 3"
+    product: [credit, equity]
+    driver: [business_cycle]
+    who_pays: "无：这是对日期，没有人在付钱"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: none
+  - zh: "利差的月变化只有 22% 能由同月的标普 500 解释（两次危机的 15 个月里 48%，其余 17%），按季度看是 46%。股票先动，利差当月（相关 −0.47）和下个月（−0.29）跟上。再算上上个月的股票和国债收益率，到 45%。"
+    where: "第 5 节，图 6、图 8、表 5"
+    product: [credit, equity, rates]
+    driver: [business_cycle, rates]
+    who_pays: "无：这是描述；慢一个月来自公司债成交少、报价慢"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "高收益债基金约等于 0.50 份标普 500 加 0.21 份中期国债；扣掉以后每年 −1.5%（t 值 −1.1，221 个月），19 年里 12 年为负，好年份主要是 2009 年（+15.4%），去掉这一年是每年 −2.4%。同样的 143 个月里，四只信用基金剩下的都是负的，t 值都没有超过正负 2。"
+    where: "第 6 节，图 9、表 6"
+    product: [credit, equity, rates]
+    driver: [carry, business_cycle]
+    who_pays: "想要高票息、不能直接多买股票的持有人，可能为利息这个形式多付了价"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "准备金占银行资产的比例，记录的是央行有没有大举买债，2008 年和 2020 年都是股市先跌、它才猛升：三次股市最高点的一年变化是 +0.0、−0.3、+2.9 个百分点，方向不一；2009 年 3 月最低点已经升到 +5.3。"
+    where: "第 9 节，图 11"
+    product: [equity]
+    driver: [flows]
+    who_pays: "无：记录央行的动作，不是报酬"
+    when: after_stress
+    evidence: one_or_two_cases
+    use: none
