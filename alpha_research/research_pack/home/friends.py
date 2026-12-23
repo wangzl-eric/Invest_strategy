@@ -60,6 +60,8 @@ _VIX_DRAWN = re.compile(
 #: not shown to others. A sign-off that was given (所有者 <day> 签收) is not one of them.
 OWNER_WORDS = re.compile(
     r"你说|你定|你要|你问|你决定|要你|问你|你的决定|你的原话|所有者[^。；<]{0,16}(口头|决定|先签收|签收后)"
+    # their words in quotation marks
+    r"""|主人[^。；<]{0,20}[“「]|[Oo]wner,? (?:&quot;|["“「])"""
 )
 #: left out of a card's reason: the words above, any sentence about the owner, and remarks that only make sense on the
 #: owner's computer

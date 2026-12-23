@@ -287,3 +287,9 @@ def test_a_card_page_hides_the_upload_button(site, tmp_path):
     assert cards
     for path in cards:
         assert 'data-title^="Share chart"' in path.read_text(encoding="utf-8")
+
+
+def test_a_page_that_quotes_the_owner_is_refused():
+    for quoted in ("主人 2026-12-17：“先做日频”", "G242, owner &quot;按建议&quot;"):
+        assert friends.page_refusal("x/y.html", f"<p>{quoted}</p>"), quoted
+    assert friends.page_refusal("x/y.html", "<p>主人已签收 (owner, 2026-12-03)</p>") == ""
