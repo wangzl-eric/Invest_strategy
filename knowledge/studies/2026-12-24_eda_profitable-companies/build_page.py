@@ -222,7 +222,7 @@ def fund():
     }
     v = [fs[k]["coef"]["RMW"] for k in nms]
     c2 = chart(
-        "名字里没有“盈利”的基金，含的盈利因子反而更多",
+        "低波动、红利、日用品基金，含的盈利因子反而更多",
         bars(
             list(nms.values()),
             v,
