@@ -127,7 +127,7 @@ class Figure:
 # words, so a rebuilt page brings them itself and the entry here goes.
 WORDED = {
     "IDEA-089_VIX倒挂撤信用基金_数据探索.html": "每次报警撤出信用基金，比不撤多赚多少（%，扣成本前）。最高的灰柱是 2020 年 3 月，"
-    "想法来自它，不算数；其余 33 次平均 −0.32%，24 次亏钱",
+    "不算数；其余 33 次平均 −0.32%，24 次亏钱",
 }
 WORDS = Figure("", "")  # what a page that asks for words is read as
 
@@ -914,9 +914,10 @@ def svg(f: Figure, w: int = 300, h: int = 128) -> str:
         a, b = a - (gap or 1.0) / 2, b + (gap or 1.0) / 2
     if a == b:
         a, b = a - 1, b + 1
-    long, tall = w - pl - pr, h - pt - pb
     # bars on their side in a narrow drawing: each name stands above its bar, which takes the lower half of its place
     named = f.lying and not big and f.x_kind == "words" and len(f.x_words) <= 6
+    pt += 8 if named else 0  # the first name stands clear of the label in the corner
+    long, tall = w - pl - pr, h - pt - pb
 
     def across(
         p: float,
@@ -1022,7 +1023,7 @@ def _words(
             return ""
         if f.lying and not big:
             return "".join(
-                f'<text class="ax" x="{pl}" y="{across(i) - 1:.1f}">{html.escape(_cut(t, 24))}</text>'
+                f'<text class="ax" x="{pl}" y="{across(i) - 3:.1f}">{html.escape(_cut(t, 24))}</text>'
                 for i, t in enumerate(f.x_words)
             )
         size = max(3, int((w - pl - pr) / max(len(f.x_words), 1) / 9))
