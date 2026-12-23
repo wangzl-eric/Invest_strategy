@@ -206,6 +206,28 @@ def test_a_market_that_does_not_cover_the_years_is_refused(four):
         bk.numbers(four["a"].to_frame("a"), four["market"]["2015-01-01":])
 
 
+def test_a_sharpe_ratio_by_months_counts_the_full_months_only(four):
+    a = four["a"]  # ten years of months, the first and the last in full
+    full = (1 + a).groupby([a.index.year, a.index.month]).prod().iloc[1:-1] - 1
+    by_hand = full.mean() / full.std() * np.sqrt(12)
+    assert len(full) == 118 and bk.sharpe_by_months(a) == pytest.approx(by_hand)
+    # those two may be cut short, so what they hold does not count
+    cut = a["2010-01-20":"2019-12-10"].copy()
+    cut[:"2010-01"] = cut["2019-12":] = 0.05
+    assert bk.sharpe_by_months(cut) == pytest.approx(by_hand)
+
+
+def test_which_way_the_months_differ_from_the_days():
+    """Days that take each other back make the ratio by months the higher one, days that run on the lower one."""
+    x = np.random.default_rng(11).normal(size=len(DAYS) + 1)
+    for days, higher in ((x[1:] - x[:-1], True), (x[1:] + x[:-1], False)):
+        days = pd.Series((days - days.mean()) / days.std() * 0.006, index=DAYS)
+        days += 0.6 / np.sqrt(252) * days.std()
+        assert sharpe(days) == pytest.approx(0.6)
+        assert abs(bk.sharpe_by_months(days) - 0.6) > 0.1
+        assert (bk.sharpe_by_months(days) > 0.6) is higher
+
+
 # ---------------------------------------------------------------- correlations
 def test_correlations_agree_with_the_existing_helper(four):
     from alpha_research.backtests.stats import correlation_with_existing

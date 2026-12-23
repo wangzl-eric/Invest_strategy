@@ -680,6 +680,11 @@ BY_CONTRACT = "期货按整张合约，第二天的结算价成交，付每张�
 NO_WEIGHTS = "持仓没存下来"
 #: what the lead's study of the weightings found (2026-12-23)
 TRIED = "试过的办法里，没有一个在样本外稳定地好过同样波动。"
+#: that study's page (G281). It mixes the same saved books the same way; the Sharpe ratios it compares are by months
+STUDY = (
+    "knowledge/studies/2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html",
+    "组合和优化器",
+)
 #: the lines of the chart that are there, in words
 SEEN = {"basket": "蓝线是篮子", "pool": "橙线是现有池子", "market": "灰虚线是标普 500"}
 
@@ -794,7 +799,19 @@ def _count_said(r: Result, looked: int) -> str:
     )
 
 
-def _summary(r: Result, looked: int, button: str) -> str:
+def _by_months(r: Result, base: str) -> str:
+    """Why :data:`STUDY` has another Sharpe ratio for the same books, with the pool's over the same years both ways."""
+    key, zh = ("pool", "池子") if "pool" in r.lines else ("basket", "篮子")
+    month = _two(bk.sharpe_by_months(r.lines[key]))
+    here = _two(r.table.at[key, "sharpe"])
+    both = f"同一个{zh}、同样的年份，按月是 {month}，这里是 {here}"
+    if month == here:
+        both = f"这个{zh}两种算法都是 {here}"
+    link = page.a(page.Links(base).repo(STUDY[0]), f"“{STUDY[1]}”")
+    return f"{link}那页比较用的夏普按月算，这里按天算：{both}。"
+
+
+def _summary(r: Result, looked: int, button: str, base: str = "") -> str:
     """The first thing read: the answer, the basket in one sentence, then the key numbers side by side."""
     t = r.table
     mine = t.loc["basket"]
@@ -863,7 +880,8 @@ def _summary(r: Result, looked: int, button: str) -> str:
         + f"<p>{numbers}。</p>" * bool(answer)
         + f'<p class="small">{left}</p>' * bool(left)
         + f'<p class="small">篮子里：{_names(r.names)}。'
-        "下面的数只算共同的年份，也把现金利率扣足了，所以和卡片页上的可能不一样。</p>"
+        "下面的数只算共同的年份，也把现金利率扣足了，所以和卡片页上的可能不一样。"
+        f"{_by_months(r, base)}</p>"
         + "".join(f'<p class="warn small">{w}</p>' for w in warns)
         + page._table(["表 1", *(SHORT[k] for k in cols)], body, 1)
         + page._read(
@@ -1344,6 +1362,8 @@ def _method_notes(r: Result) -> str:
         f"所有的数都用同一段共同的年份：{first[0]} 到 {first[1]}。每本账从第一次有持仓的那天算起，前面空着的日子不算。"
         "卡片自己的页面和报告用的是那本账自己的全部年份（表 3 最后一列），所以同一个夏普两边会不一样，可能高也可能低。",
         "每条自己的交易成本已经扣掉。比例固定，每天调回去；几条策略之间调仓的成本没有算。",
+        f"每本账的夏普按每天的收益算（× √252）。“{STUDY[1]}”那页比较用的，按每月的收益算（× √12）：涨跌隔几天就互相抵消的，按月看更稳，"
+        "夏普高一些；一连几天同方向的，正好相反。" + "那页的“底仓”是 M-010，它说的“一成风险”就是这里的“放一小份”。" * bool(r.added),
         "和".join(f"“{w.zh}”" for w in bk.WEIGHTINGS.values() if w.shrunk)
         + "：相关用 Ledoit-Wolf 往 0 收过再求比例；表里的波动和风险占比用没收过的。",
         "纸面和逐股回放：纸面是目标比例乘每日收益，按成交多少扣成本。逐股回放是跑完以后把同一套目标交给一个小账户再走一遍："
@@ -1633,7 +1653,7 @@ class Desk:
                 look = _counted(r.chosen, r.pool)
                 looked = len(seen | {_same(look, method)}) if look else 0
                 shown = (
-                    _summary(r, looked, button)
+                    _summary(r, looked, button, base)
                     + _chart(r)
                     + _worth(r)
                     + _together(r)
