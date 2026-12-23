@@ -978,14 +978,18 @@ def test_borrowing_is_read_off_the_sum_of_the_multiples(world):
     assert "占多少钱：放大以后，它的仓位占全部的几成。" in text
 
 
-def test_table_3_keeps_its_first_columns_open_on_every_screen():
+def test_the_wide_tables_keep_their_columns_open_on_every_screen():
     """Nine columns stand beside the shelf. With the widths only in the rules for a phone, a strategy's name broke after every
     few letters on a desktop, and a row was 350 pixels high."""
     everywhere = re.sub(r"@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", "", basket.CSS)
     assert "@media" in basket.CSS and "@media" not in everywhere
-    for column in ("first-child", "nth-child(2)"):
-        rule = re.escape(f".rh-bksize td:{column}") + r" \{[^}]*min-width"
-        assert re.search(rule, everywhere), column
+    for cell in (
+        "bksize td:first-child",
+        "bksize td:nth-child(2)",
+        "bkkept td:nth-child(3)",
+    ):
+        rule = re.escape(f".rh-{cell}") + r" \{[^}]*min-width"
+        assert re.search(rule, everywhere), cell
 
 
 def test_a_book_that_finances_itself_is_not_said_to_need_a_loan(world):
@@ -1453,10 +1457,12 @@ def test_a_basket_is_kept_with_what_the_page_showed_and_can_be_taken_off(world):
     assert shown in text and "已存下，拿掉" in text and "同样波动 2013–2019" in text
     # it is on the list whatever is ticked, and its name leads back to it
     other = ask(world, "go=1")
-    for whole in (keep["at"][:10], "2013–2019"):  # never broken over two lines
+    # never broken over two lines
+    for whole in (keep["at"][:10], "2013–2019", *keep["names"]):
         assert f'<span class="rh-nw">{whole}</span>' in other
     again = f"/basket?go=1&amp;w=equal_vol&amp;s={POOL}&amp;s={LONG}"
     assert f'href="{again}"' in other
+    assert '<div class="rh-bkkept">' in other  # with widths of its own
     assert send(world, "drop", keys) == (200, {"ok": True, "new": True})
     assert send(world, "drop", keys) == (200, {"ok": True, "new": False})
     assert "还没有存过" in seen(ask(world))
@@ -1476,7 +1482,7 @@ def test_a_weighting_under_its_old_name_is_still_found(world):
     assert re.search(rf'value="{new}"[^>]* selected', html)
     text = seen(html)
     assert "已存下，拿掉" in text and "到现在看过 1 个不同的篮子" in text
-    assert "甲、乙 最分散 " in text and f"/basket?go=1&amp;w={new}&amp;s={LONG}" in html
+    assert "甲 、 乙 最分散 " in text and f"/basket?go=1&amp;w={new}&amp;s={LONG}" in html
     assert send(world, "look", [POOL, LONG], new)[1]["new"] is False
     assert send(world, "drop", [POOL, LONG], new)[1]["new"] is True
     assert "还没有存过" in seen(ask(world))

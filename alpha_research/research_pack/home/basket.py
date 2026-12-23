@@ -1359,10 +1359,11 @@ def _list_html(
         mine, pool = x.get("basket") or {}, x.get("pool") or {}
         held_back = x.get("private") or private & set(x["s"])
         years = "–".join(str(x.get(k, ""))[:4] for k in ("first", "last"))
+        names = [f'<span class="nw">{esc(n)}</span>' for n in x.get("names") or x["s"]]
         rows.append(
             [
                 f'<span class="nw">{esc(str(x.get("at", ""))[:10])}</span>',
-                f'<a href="{esc(base + _address(x["s"], x["w"], bool(x.get("all"))))}">{_names(x.get("names") or x["s"])}</a>'
+                f'<a href="{esc(base + _address(x["s"], x["w"], bool(x.get("all"))))}">{"、".join(names)}</a>'
                 + (f' <span class="tag bkpv">{PRIVATE}</span>' if held_back else ""),
                 esc(bk.WEIGHTINGS[x["w"]].zh if x["w"] in bk.WEIGHTINGS else x["w"]),
                 f'<span class="nw">{esc(years)}</span>',
@@ -1373,7 +1374,9 @@ def _list_html(
             ]
         )
     body = (
-        page._table(["存的日子", "策略", "怎么分配", "年份", "夏普", "当时的池子", "最大回撤", ""], rows, 4)
+        '<div class="bkkept">'
+        + page._table(["存的日子", "策略", "怎么分配", "年份", "夏普", "当时的池子", "最大回撤", ""], rows, 4)
+        + "</div>"
         if rows
         else '<p class="mute">还没有存过。</p>'
     )
@@ -1760,6 +1763,7 @@ CSS = """
 .rh .rh-bksize td:first-child { min-width: 84px; word-break: keep-all; }
 .rh .rh-bksize td:nth-child(2) { min-width: 168px; }
 .rh .rh-bksize td:nth-child(7) { min-width: 92px; white-space: normal; }
+.rh .rh-bkkept td:nth-child(3) { min-width: 84px; }
 @media (max-width: 1100px) {
   .rh .rh-bkcols { grid-template-columns: minmax(0, 1fr); }
   .rh .rh-bkshelf { position: static; max-height: none; }
