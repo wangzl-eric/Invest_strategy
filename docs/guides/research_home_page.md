@@ -92,7 +92,7 @@ work in the static copy too, and the live refresh keeps the chosen tab. A link s
     follow as smaller cards;
   - **研究管线**, a board with one column per stage: idea, EDA, screen (with pre-check), review (with adversarial
     review), pool. Every card that is not a method card sits in exactly one column. Its pill says where it stands:
-    等你决定 (an open question names it), 等主管决定, 在做, 入池备选 (passed, not in the pool yet), 在策略池, 停住,
+    等你决定 (an open question names it, or its own reason waits for the owner), 等主管决定, 在做, 入池备选 (passed, not in the pool yet), 在策略池, 停住,
     排队 or 已结束. Each pill is a dot and a word, so
     colour never carries the meaning alone. Stopped and finished cards fold under their column.
 
@@ -105,15 +105,21 @@ work in the static copy too, and the live refresh keeps the chosen tab. A link s
   Hover or keyboard focus on a bar gives its week, kind and value. The two shares of research and the PR lists are in
   a fold.
 - **团队** is the queue's table, with the status as a pill.
-- **管线清单** has the lists with each card's reason and date, the stage counts (table 4) and the pool (table 2).
+- **管线清单** has the lists with each card's reason and date, the stage counts (table 4) and the pool (table 2). A state
+  has one name and one count on every tab (`page.group`, read off the card's pill): 推进中 (等你决定, 等主管决定, 入池备选
+  and 在做), 在策略池, 排队, 停住, 已结束, 方法卡.
 - **研究主题** is the themes table (table 3).
-- **原则** and **来源** are as before. 来源 has one more line: the saved runs the covers come from.
+- **原则** and **来源** are as before. 来源 also names the saved runs the covers come from, the reports folder, every file
+  the page could not read, report pages whose name no button can find, and cards that wait for the owner while the lead's
+  queue holds no question for them.
 
 A topic page uses the same top bar, with the tabs as links back to the home page. It shows the card's pill, the
-verdict pill of its cover run, the seven stages with the one reached marked, and the verdict. Where the card's cover
+verdict pill of its cover run, the seven stages with the one reached marked (an earlier stage without a record has a dashed
+border and says 没有做这一步), and the verdict. Where the card's cover
 has a curve with a lineage id, the shared book chart (`knowledge.shared.book_chart`, G139) of the same saved run follows, on a light
-panel, with 怎么看 and 说明什么 under it. Then comes the thread as a vertical timeline. A filled dot is a record and a
-hollow dot is a summary. The report, family and decisions sit in a side column, which moves under the timeline on a
+panel, with 怎么看 and 说明什么 under it. Then comes the thread as a vertical timeline, by date from new to old; within
+a day the entries without a time come first, and the owner's own decision (`*pool pick:*`) before all of them. A lead's close
+that the owner's later pick overrules says so. A filled dot is a record and a hollow dot is a summary. The report, family and decisions sit in a side column, which moves under the timeline on a
 phone.
 
 ### Two pages per card (G246, owner decision DX178; before it: one report per card, G224, DX173)
@@ -363,7 +369,8 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   `data-cover="一句中文"` also gives the cover its caption, and `data-cover="none"` leaves the card its words. A figure that is
   not a growth curve keeps its own scale. Every cover says
   探索图，不是检验结果, and is redrawn from the page's own numbers; a notebook template's bars of a saved table do not
-  count. With no figure at all the cover says the stage in words, for example 探索分析已完成 / 未回测. On 2026-12-23: 66
+  count. With no figure at all the cover says the stage in words, for example 探索分析已完成 / 还没做过正式检验. A card without a recorded
+  run that has a backtest page (a trial run on the training period) says 没有正式检验 · 有训练期试算 and keeps the link. On 2026-12-23: 66
   cards without a run, 38 with a figure, 28 with words (23 of them ideas nobody has explored). A page that is only in the
   reports folder is drawn on the local page and never written into the repository.
 - **An exploration's growth curve is drawn like a run's cover (owner, 2026-12-23).** Each line is its return above cash times
@@ -450,9 +457,9 @@ pre-check, screen, adversarial review, formal review, pool. The list comes from 
 
 | list | holds |
 |---|---|
-| in progress | a running goal names the card, or an EDA, spec or go from the last 14 days still leads somewhere |
+| in progress | a running goal names the card, or an EDA, spec or go from the last 14 days still leads somewhere; a card the lead narrowed needs a running goal or a spec that waits for its run |
 | queued | testable, nobody has started |
-| done | trial failed, closed, refused by the review, or closed at triage |
+| done | trial failed, closed, refused by the review, or closed at triage (also when the triage line's first bold words say something else) |
 | held | waits for data, an instrument or a decision, or is open and has not moved for 14 days |
 | method cards | used inside other work, never tested alone |
 
@@ -482,8 +489,10 @@ look, `experiment_ledger` with `recorded_late = 1` for a book trial; other `expe
 each by `ran_at`, the day the run was made, not by `created_at`, the day it was written. A late book trial counts as one
 trial; a run a card also records (IDEA-095's holdout) is counted once. A database without the late columns still reads.
 
-Every held or done card shows its reason. The reason is quoted from a record. A card that still lacks an input (its last
-`blocked by:` line, unless that line says none or names a gate) shows it under the reason. `card_reasons_zh.yaml` holds a Chinese line
+Every held or done card shows its reason. The reason is quoted from a record, to the end of its paragraph, and a closed card
+quotes the newest close: a dated `*closed:*` line on the card wins over an older EDA. An open card that still lacks an input
+(its last `blocked by:` line, unless that line says none or names a gate) has a fold under the reason with that line; a
+closed card has none. `card_reasons_zh.yaml` holds a Chinese line
 for it with the fingerprint of the record it sums up. When the record changes, the page drops the Chinese line and shows
 the record. The pre-commit check (`home check --reports`) refuses a commit that leaves a stopped, narrowed or open card without a
 Chinese line, or with one that sums up an older record, and prints the fingerprint to set (G265). Reasons read from the shared
@@ -494,6 +503,23 @@ prints the rule and lists what it could not classify. It counts PRs, not hours. 
 side: the broad one (title and files point to research) and the strict one (the PR writes a new card, or adds or changes
 an EDA, a screen spec or report, a pool manifest or an adversarial-review proposal; checks, charters, re-renders and lead
 boxes never count). The page prints both rules and lists what the strict share leaves out.
+
+### When something cannot be read (2026-12-23)
+
+One broken file never takes the page down.
+
+- **A YAML file with a slip** (`study.yaml`, `signal.yaml`, `condition.yaml`, a pool manifest, `theme.yaml`, `findings.yaml`,
+  the lineage registry, `card_reports.yaml`, `report_names.yaml`, the Chinese files) reads as empty. Its card says in red what
+  could not be read, 来源 lists the file with the line and what the page lacks without it, and every other card stays.
+  `pipeline.read_yaml` is the one reader.
+- **A card whose record breaks its placing** stands under 停住 with 记录读不出来. A tile, a table or a pane that cannot be
+  drawn is one red line; the log has the full error.
+- **The ledger.** While it cannot be read, a red line stands on top of every tab that counts, the counts read “—”, and no
+  card is called untested.
+- **A saved run.** One odd file costs its own card the curve. A run recorded within the last day whose files are not all
+  there yet says 曲线文件还没写好，稍后自动再读 and is read again on the next view.
+- **A page with a chart that cannot be read** (cut off while it was written) is named in 来源, also when a notebook's figure
+  took its place.
 
 ### The findings library (G247, owner decision DX179)
 

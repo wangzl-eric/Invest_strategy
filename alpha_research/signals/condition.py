@@ -1079,7 +1079,8 @@ def condition_summary(result: Dict[str, Any]) -> str:
     p = result["primary"]
     bh = result["fdr"].get("bh_adjusted_p")
     base = result["base"].get("signal_id") or result["family"]
-    unit = ".4f" if p["metric"] == "delta_ic" else ".2%"
+    # a mean return reads as a percent; an IC and a Sharpe are plain numbers
+    unit = {"delta_ic": ".4f", "sharpe": ".2f"}.get(p["metric"], ".2%")
     return (
         f"conditional {result['verdict'] if result['ledger']['recorded'] else 'PROVISIONAL'} "
         f"as gate on `{base}` ({result['condition_id']}): Δ{p['metric']} "
