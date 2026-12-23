@@ -267,3 +267,23 @@ def test_a_sign_off_that_was_given_is_not_the_owners_word_but_a_waiting_one_is()
     assert friends.page_refusal("x/y.html", "<p>所有者 2026-12-23 签收</p>") == ""
     assert friends.page_refusal("x/y.html", "<p>下载价格，所有者先签收</p>")
     assert friends.page_refusal("x/y.html", "<p>所有者 09:27 口头同意开跑</p>")
+
+
+def test_a_principle_loses_the_case_of_a_card_that_is_not_here():
+    from types import SimpleNamespace
+
+    entry = {"en_hash": "h", "text": "先说清谁付钱。", "why": "理由。", "case": "IDEA-097 的数。"}
+    view = SimpleNamespace(
+        zh={"entries": {"P1": entry}}, blocks={"P1": SimpleNamespace(hash="h")}
+    )
+    out = friends._principles(view, {"IDEA-001"})
+    assert "先说清谁付钱" in out and "理由" in out and "IDEA-097" not in out and "案例" not in out
+    assert "IDEA-097" in friends._principles(view, {"IDEA-097"})
+
+
+def test_a_card_page_hides_the_upload_button(site, tmp_path):
+    friends.export(site, tmp_path / "out", NOW)
+    cards = sorted((tmp_path / "out" / "card").glob("*.html"))
+    assert cards
+    for path in cards:
+        assert 'data-title^="Share chart"' in path.read_text(encoding="utf-8")

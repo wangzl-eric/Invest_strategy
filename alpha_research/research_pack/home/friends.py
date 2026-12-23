@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, FrozenSet, List, Set, Tuple
+from typing import Any, Collection, Dict, FrozenSet, List, Set, Tuple
 from urllib.parse import quote, unquote
 
 import yaml
@@ -87,6 +87,7 @@ PATTERNS = {
 #: that none of these names fails the export. Never a whole pattern or a whole file.
 ALLOWED: Tuple[Tuple[str, str, str], ...] = ()
 _BLOB = re.compile(r"(base64,|\"bdata\":\s*\")[A-Za-z0-9+/=\\]+")
+_CARD_ID = re.compile(r"IDEA-\d{3}")
 _INLINE = re.compile(r"<script\b[^>]*>(.*?)</script>", re.S)
 _SCRIPTS = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>)", re.S)
 _HREF = re.compile(r"""\b(?:href|src)=(?:"([^"]*)"|'([^']*)')""")
@@ -250,6 +251,10 @@ def select(v: state.View, src) -> Selection:
             out.markets.append(path)
 
     gone = set(out.cards_out)
+    # a finding or a principle's case that names a card left out for its data carries that card's result
+    unnamed = {
+        i for i, why in out.cards_out.items() if not why.startswith("method card")
+    }
     for path in sorted(p for p in files if findings_view.PATH.match(p)):
         study = path.split("/")[2]
         data = _yaml(files[path])
@@ -257,10 +262,17 @@ def select(v: state.View, src) -> Selection:
             continue
         kept = []
         for n, f in enumerate(data.get("findings") or [], 1):
-            if isinstance(f, dict) and OWNER_WORDS.search(
+            said = (
                 f"{f.get('zh', '')}{f.get('who_pays', '')}"
-            ):
+                if isinstance(f, dict)
+                else ""
+            )
+            if OWNER_WORDS.search(said):
                 out.findings_dropped.append(f"{study} #{n}: addresses the owner")
+            elif unnamed & set(_CARD_ID.findall(said)):
+                out.findings_dropped.append(
+                    f"{study} #{n}: names a card that is left out"
+                )
             else:
                 kept.append(f)
         if kept:
@@ -391,6 +403,11 @@ def _unlinked(text: str) -> str:
     return re.sub(r'<a\b[^>]*\bhref=""[^>]*>(.*?)</a>', r"\1", text, flags=re.S)
 
 
+def _no_share(text: str) -> str:
+    """Without plotly's "Share chart..." button, which uploads the chart and its data."""
+    return layer.no_upload(text.encode()).decode()
+
+
 def _noindex(text: str) -> str:
     for mark in (r"<head\b[^>]*>", r"<meta charset=[^>]*>", r"<!doctype[^>]*>"):
         m = re.search(mark, text, re.I)
@@ -436,16 +453,21 @@ def _intro() -> str:
     )
 
 
-def _principles(v: state.View) -> str:
+def _principles(v: state.View, cards: Collection[str]) -> str:
     entries = v.zh.get("entries") or {}
     out = []
     for i in [k for k in v.blocks if re.fullmatch(r"P\d+", k)]:
         e = entries.get(i) or {}
         if not e or e.get("en_hash") != v.blocks[i].hash:
             continue
+        case = str(e.get("case", ""))
+        # a case taken from a card that is not here, or from a futures history, stays out; the principle stays
+        if set(_CARD_ID.findall(case)) - set(cards) or "期货上" in case:
+            e = {**e, "case": ""}
         rows = "".join(
             f'<p><span class="mute">{label}</span>　{html.escape(clean_zh(str(e.get(key, ""))))}</p>'
             for key, label in (("why", "为什么"), ("case", "案例"))
+            if e.get(key)
         )
         out.append(
             f'<div class="rule"><b>{i[1:]}．{html.escape(str(e.get("text", "")))}</b>{rows}</div>'
@@ -484,7 +506,7 @@ def index_page(v: state.View, links: FriendLinks) -> str:
     panes = page.scope(
         page._pane("gal", gallery, "策略卡片", "每个想法一张卡，封面是它记录过的那次运行的收益曲线")
         + page._pane("find", _findings_pane(v, links), "发现库", "各张卡探索出来的东西放在一起")
-        + page._pane("rules", _principles(v), "原则", "怎么才算得到一个结果")
+        + page._pane("rules", _principles(v, links.cards), "原则", "怎么才算得到一个结果")
     )
     radios = "".join(
         f'<input type="radio" class="rh-tabin" name="rh-tab" id="rh-t-{k}"{" checked" if n == 0 else ""} aria-label="{t}">'
@@ -655,7 +677,9 @@ def export(home: state.Home, out: Path, now: datetime) -> Tuple[Selection, List[
     written: Dict[str, str] = {"index.html": _noindex(index_page(v, top))}
     for row in v.rows:
         if row.bucket != "method":
-            written[f"card/{row.id}.html"] = _noindex(card_page(v, row, down))
+            written[f"card/{row.id}.html"] = _no_share(
+                _noindex(card_page(v, row, down))
+            )
     blobs = home.src.read(f"{v.repo.sha}:{p}" for p in s.pages)
     for path, name in s.pages.items():
         written[f"reports/{name}"] = _noindex(
