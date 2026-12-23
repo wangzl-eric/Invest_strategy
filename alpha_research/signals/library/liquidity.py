@@ -12,8 +12,9 @@ points of bank assets per year.
   balance sheets (easing), negative = drain. Broadcast as the same score on every target ETF
   (a single liquidity regime for equity and duration sizing).
 
-Each series is forward-filled on its own availability dates (WRESBAL Thursday, H.8 the second
-Friday after), so every row t uses only values published by t. Scores are unshifted.
+Each series is forward-filled on its own availability dates (``pit.available_dates``: WRESBAL
+Friday, Saturday after a Thursday holiday; H.8 the second Saturday after), so every row t uses
+only values published by t. Scores are unshifted.
 """
 
 from __future__ import annotations

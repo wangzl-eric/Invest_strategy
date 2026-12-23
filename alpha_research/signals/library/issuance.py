@@ -20,8 +20,9 @@ curve, independent of the level view. US transposition, one duration ETF per sec
   most abnormal private supply scores lowest.
 
 PIT: auction amounts are keyed by the results date (16:00 ET), H.4.1 levels by their
-availability date (Wednesday + 2 days); a non-trading-day value lands on the next
-session. Every row t uses rows <= t only. Scores are unshifted.
+availability date (``pit.available_dates``: Friday, Saturday after a Thursday holiday); a
+non-trading-day value lands on the next session. Every row t uses rows <= t only. Scores
+are unshifted.
 """
 
 from __future__ import annotations

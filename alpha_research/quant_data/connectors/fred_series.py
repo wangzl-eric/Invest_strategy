@@ -2,9 +2,9 @@
 
 FRED dates each observation by its reference period (CPI for January is dated
 01-01). The lake keeps that date and adds ``value_available_at``: the reference
-date plus the series' publication lag from ``quant_data.pit``
-(``PUBLICATION_LAG_DAYS``), at 09:00 ET. A series without a registered lag is
-refused — the lake never falls back to a guessed lag.
+date moved by ``quant_data.pit.available_dates`` (the series' publication lag, or
+its weekly release rule for H.10 and H.4.1), at 09:00 ET. A series that is not in
+``PUBLICATION_LAG_DAYS`` is refused — the lake never falls back to a guessed lag.
 
 Values are FRED's latest vintage: later revisions of monthly / quarterly data
 are visible on the original availability date (the residual look-ahead of a
@@ -19,7 +19,11 @@ from typing import Any, Optional
 import numpy as np
 import pandas as pd
 
-from alpha_research.quant_data.pit import PUBLICATION_LAG_DAYS
+from alpha_research.quant_data.pit import (
+    PUBLICATION_LAG_DAYS,
+    available_dates,
+    release_rule,
+)
 
 ET = "America/New_York"
 AVAIL_TIME = "09:00"
@@ -28,12 +32,19 @@ _INFO_FIELDS = ("title", "frequency", "units", "seasonal_adjustment", "last_upda
 
 
 def lag_days(series_id: str) -> int:
-    try:
-        return PUBLICATION_LAG_DAYS[series_id]
-    except KeyError:
+    """The registered lag; for a weekly release rule, its longest wait."""
+    if series_id not in PUBLICATION_LAG_DAYS:
         raise KeyError(
             f"{series_id}: no publication lag in quant_data.pit.PUBLICATION_LAG_DAYS"
-        ) from None
+        )
+    rule = release_rule(series_id)
+    return rule.max_days if rule else PUBLICATION_LAG_DAYS[series_id]
+
+
+def release_name(series_id: str) -> str:
+    """Name of the weekly release that dates the series ("" for a fixed lag)."""
+    rule = release_rule(series_id)
+    return rule.name if rule else ""
 
 
 def fetch_series(
@@ -59,11 +70,11 @@ def fetch_series(
 
 def with_availability(obs: pd.DataFrame, series_id: str) -> pd.DataFrame:
     """Observations + ``value_available_at`` (UTC)."""
-    lag = lag_days(series_id)
+    lag_days(series_id)  # refuse an unregistered series
     out = obs[["date", "value"]].sort_values("date").reset_index(drop=True)
-    local = (out["date"] + pd.Timedelta(days=lag)).dt.strftime("%Y-%m-%d")
+    local = available_dates(series_id, out["date"]).strftime("%Y-%m-%d")
     out["value_available_at"] = (
-        pd.to_datetime(local + f" {AVAIL_TIME}").dt.tz_localize(ET).dt.tz_convert("UTC")
+        pd.to_datetime(local + f" {AVAIL_TIME}").tz_localize(ET).tz_convert("UTC")
     )
     return out
 
