@@ -353,6 +353,12 @@ def _apart(new: float, old: float) -> str:
     return "一样" if abs(d) < 0.005 else f"{'高' if d > 0 else '低'} {abs(d):.2f}"
 
 
+def _in_a_fall(new: float, old: float, words: Tuple[str, str, str]) -> str:
+    """The word for worse, the same or better in the market's bad months, by the one decimal of a percent the page shows."""
+    a, b = round(100 * new, 1), round(100 * old, 1)
+    return words[1 + (a > b) - (a < b)]
+
+
 def _moves(r: float) -> str:
     """A correlation in words. Words only: no rule hangs on these cuts."""
     if r <= -0.2:
@@ -432,15 +438,10 @@ def _summary(r: Result, looked: int, button: str) -> str:
         )
     if r.pool and r.bad_months:
         mine_bad, pool_bad = mine["bad"], t.at["pool", "bad"]
+        words = ("篮子不如池子扛跌", "两边差不多", "篮子更扛跌")
         means += (
             f"标普最差的 {r.bad_months} 个月里，篮子平均每月 {_pct(mine_bad)}，池子 {_pct(pool_bad)}："
-            + (
-                "大跌的时候篮子跌得更多。"
-                if mine_bad < pool_bad - 0.0005
-                else "大跌的时候篮子更扛跌。"
-                if mine_bad > pool_bad + 0.0005
-                else "大跌的时候两边差不多。"
-            )
+            f"大跌的时候{_in_a_fall(mine_bad, pool_bad, words)}。"
         )
     first_day, last_day = r.span
     count = (
@@ -520,11 +521,23 @@ def _verdict(i: Item, a: bk.Added, rest: str) -> Tuple[str, str]:
     """(the answer, why) for one newcomer. Only a strategy that passed and can be held is ever told it is worth adding."""
     own, now, after = a.own["sharpe"], a.before["sharpe"], a.after["sharpe"]
     why = f"它自己的夏普 {_two(own)}，门槛 {_two(a.line)}，"
+    lost = (
+        now <= 0
+    )  # then the hurdle still tells what a little of it does, but not what a lot does
+    if lost:
+        why = f"这段年份里{rest}自己就没赚到钱，门槛只能当参考。" + why
     if not a.clears:
-        return "不值得加", why + f"没到门槛：放多少进去，{rest}的夏普都会变低。"
+        much = f"放一点点进去，{rest}的夏普就会变低。" if lost else f"放多少进去，{rest}的夏普都会变低。"
+        return "不值得加", why + "没到门槛：" + much
     lucky = a.t < 2
     why += f"高出 {_two(a.gap)}（t {a.t:.1f}" + ("，到 2 左右才不像运气）。" if lucky else "，不太像运气）。")
-    why += f"放一成进去，{rest}的夏普从 {_two(now)} 到 {_two(a.little['sharpe'])}；等权放进去（占 {a.share:.0%}）"
+    little = a.little["sharpe"]
+    step = (
+        f"还是 {_two(now)}"
+        if _apart(little, now) == "一样"
+        else f"从 {_two(now)} 到 {_two(little)}"
+    )
+    why += f"放一成进去，{rest}的夏普{step}；等权放进去（占 {a.share:.0%}）"
     if _too_much(a):
         why += f"反而是 {_two(after)}：放多了。"
     else:
@@ -559,8 +572,10 @@ def _newcomer(i: Item, a: bk.Added, rest: str) -> str:
     ]
     bad = ""
     if not _no(a.own["bad"]):
-        bad = f"标普大跌的月份，它平均每月 {_pct(a.own['bad'])}，{rest} {_pct(a.before['bad'])}：" + (
-            "那时候它更扛跌。" if a.own["bad"] > a.before["bad"] else "那时候它帮不上忙。"
+        words = ("它帮不上忙", "两边差不多", "它更扛跌")
+        bad = (
+            f"标普大跌的月份，它平均每月 {_pct(a.own['bad'])}，{rest} {_pct(a.before['bad'])}："
+            f"那时候{_in_a_fall(a.own['bad'], a.before['bad'], words)}。"
         )
     return (
         f'<div class="bknew"><h3>{esc(i.name)}</h3><p><b>{answer}。</b>{why}{bad}</p>'
@@ -573,7 +588,11 @@ def _newcomer(i: Item, a: bk.Added, rest: str) -> str:
 def _worth(r: Result) -> str:
     inside = "、".join(esc(i.name) for i in r.pool)
     if not r.added:
-        why = "现有池子是空的，没有可以比的。" if not r.pool else "勾一条池子以外的策略，这里就会算它值不值得加进去。"
+        why = (
+            "勾一条池子以外的策略，这里就会算它值不值得加进去。"
+            if r.pool
+            else "没有现有池子可以比：池子是空的，或者和勾选的几条没有足够的共同年份。"
+        )
         return _panel("值不值得加进池子", "", f'<p class="mute">{why}</p>')
     over = [i.name for i, a in r.added if a.clears]
     much = [i.name for i, a in r.added if a.clears and _too_much(a)]

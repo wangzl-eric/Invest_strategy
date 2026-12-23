@@ -293,7 +293,7 @@ def test_a_computer_without_the_lake_still_opens_the_page(world):
     text = seen(ask(world))
     assert "没有国库券利率，算不出超过现金的收益" in text
     assert "这台电脑上没有标普 500 的数据" in text
-    assert "现有池子是空的，没有可以比的" in text
+    assert "没有现有池子可以比：池子是空的" in text
     shutil.rmtree(world.data)
     world.v.covers, world.v.pool, world.v.repo.sha = {}, [], "other"
     world.home._blob = None
@@ -408,8 +408,8 @@ def test_a_pool_from_other_years_is_left_out_and_said(world):
         basket.work([new] * 13, [], None, None, "equal_vol")
 
 
-def added(own, line, gap_t, before=0.5, after=0.52):
-    books = [{"sharpe": x} for x in (own, before, 0.51, after)]
+def added(own, line, gap_t, before=0.5, after=0.52, little=0.51):
+    books = [{"sharpe": x} for x in (own, before, little, after)]
     return SimpleNamespace(
         own=books[0],
         before=books[1],
@@ -437,9 +437,36 @@ def test_the_answer_in_words():
     # the words go by the two decimals the page shows: 0.499 after 0.501 is no loss anyone can see
     why = said(own=0.3, line=0.2, gap_t=0.4, before=0.501, after=0.499)[1]
     assert "还是 0.50。" in why and "反而" not in why
+    assert "夏普从 0.50 到 0.51；" in why
+    why = said(own=0.3, line=0.2, gap_t=0.4, little=0.503)[1]
+    assert "放一成进去，池子的夏普还是 0.50；" in why
     # however large the margin, what did not pass or cannot be held is never told to go in
     assert said("rest", own=0.9, line=0.2, gap_t=2.6)[0].endswith("检验没通过或还没定论，先不能加")
     assert said(held=False, own=0.9, line=0.2, gap_t=2.6)[0].endswith("不能照着持有，只作比较")
+    # below the hurdle, any amount lowers the pool's Sharpe; where the pool itself lost money only a little of it surely does
+    assert "放多少进去" in said(own=0.1, line=0.2, gap_t=-0.4)[1]
+    why = said(own=-0.3, line=-0.1, gap_t=-0.4, before=-0.2)[1]
+    assert "池子自己就没赚到钱，门槛只能当参考" in why
+    assert "放一点点进去，池子的夏普就会变低" in why and "放多少进去" not in why
+    # in the market's bad months: by the one decimal shown, and true whether the two lost or earned
+    words = ("worse", "same", "better")
+    assert basket._in_a_fall(-0.0044, -0.0041, words) == "same"
+    assert basket._in_a_fall(-0.045, -0.004, words) == "worse"
+    assert basket._in_a_fall(0.007, -0.004, words) == "better"
+
+
+def test_below_the_hurdle_any_amount_lowers_the_sharpe_ratio():
+    """What the page says of a strategy that does not clear, checked on every weight from a little to all of it."""
+    part = np.linspace(0.001, 1, 400)
+    for corr in (-0.9, -0.4, 0.0, 0.3, 0.8):
+        for pool in (0.1, 0.5, 1.2):
+            for own in (corr * pool, corr * pool - 0.01, corr * pool - 2.0):
+                risk = np.sqrt(
+                    (1 - part) ** 2 + part**2 + 2 * corr * part * (1 - part)
+                )
+                assert (((1 - part) * pool + part * own) / risk < pool + 1e-12).all()
+    # and why the words change when the pool lost money: 0.02 is under a hurdle of 0.03, yet all of it beats a pool at -0.1
+    assert 0.02 < -0.3 * -0.1 and 0.02 > -0.1
 
 
 def test_the_chart_is_the_shared_one_with_registered_names(world, tmp_path):
