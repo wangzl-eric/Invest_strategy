@@ -73,6 +73,9 @@ class Goal(_Strict):
 
 class Ask(_Strict):
     id: str
+    title: Optional[
+        str
+    ] = None  # a few Chinese words the page shows over the question (G284); the id is never shown
     question: str  # one Chinese question
     since: date
     default: Optional[str] = None  # what happens without an answer; None = nothing does

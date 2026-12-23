@@ -16,6 +16,13 @@ def _pct(x: Optional[float]) -> str:
     return "—" if x is None else f"{x:.1%}"
 
 
+def _half_life(v: Optional[float]) -> str:
+    if v is None:
+        return "> 126"
+    # evaluate writes 0 when the IC at lag 0 is not positive: there is nothing to halve
+    return "not defined (IC not positive)" if v == 0 else _f(v, ".1f")
+
+
 def baseline_rule_cells(r: Dict[str, Any]) -> Optional[List[str]]:
     """``[value, threshold]`` describing how a later rule set judged the baselines
     (the battery's ``baseline_rule``, UP-26); None under rule set 1."""
@@ -152,7 +159,7 @@ def render_verdict(
         f"{_f(c['fdr']['value'], '.4f')} | ≤ {c['fdr']['threshold']} | {mark[c['fdr']['passed']]} |",
         f"| Beats baselines | failed: {', '.join(c['baselines']['failed']) or 'none'} | "
         f"all of {', '.join(c['baselines']['required'])} | {mark[c['baselines']['passed']]} |",
-        f"| IC half-life (days) | {_f(c['half_life']['value'], '.1f') if c['half_life']['value'] is not None else '> 126'} | "
+        f"| IC half-life (days) | {_half_life(c['half_life']['value'])} | "
         f"≥ {c['half_life']['threshold']} | {mark[c['half_life']['passed']]} |",
         *rule_set_lines(r, mark),
         "",

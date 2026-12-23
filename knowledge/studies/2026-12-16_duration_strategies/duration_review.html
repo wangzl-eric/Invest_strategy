@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>久期以外的国债策略：文献综述（G147）</title>
+<title>久期以外的国债策略：文献综述</title>
 <script>window.MathJax={tex:{inlineMath:[['$','$']]}};</script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
@@ -17,69 +17,86 @@ th{background:#f4f6f8}.cap{font-size:13px;color:#555;margin:2px 0 14px}.box{back
 </head>
 <body>
 <h1>久期以外的国债策略：文献综述</h1>
-<p class="small">目标 G147 · 研究员会话 spare-4 · 2026-12-16 · 只读文献，没有读任何市场数据 · 英文全文：<a href="review.md">review.md</a>，打分清单：<a href="reading_list.md">reading_list.md</a></p>
+<p class="small">2026-12-16 · 只读文献，没有读市场数据 · <a href="review.md">英文全文</a> · <a href="reading_list.md">打分清单</a></p>
 
-<div class="box"><b>一句话结论。</b>国债的动量确实存在，但主要在<b>利率水平</b>上（上个月涨，下个月接着涨），而不是在曲线斜率上；“降息让倒挂曲线变陡”是市场常识，但没有人把它做成过经过检验的交易规则。所以主人的想法——用久期中性的陡峭化动量代替直接持有久期——值得一试，但要当作新想法（novel）去检验，不能当作已被证明的溢价。我写了卡片 IDEA-097（陡峭化动量），另加一张 IDEA-098（多国国债的利差与动量，久期中性），EDA 计划在数据之前提交。</div>
+<div class="box"><b>一句话结论。</b>赌长短利率之差会不会继续拉大，而不是赌利率本身往哪走，值得一试。（后来试了：IDEA-097 已关闭。）</div>
+<p>国债的动量确实存在，但主要在<b>利率水平</b>上：上个月涨，下个月接着涨。长短利率之差有没有动量，证据薄得多。“降息让倒挂的曲线变陡”是市场常识，但没有人把它做成过经过检验的交易规则。所以你的想法要当作新想法去检验，不能当作已经被证明的收益。当时建了两张卡：IDEA-097（长短利率之差的动量）和 IDEA-098（多国国债的利差与动量）。</p>
+<details><summary>几个词的意思</summary><ul>
+<li>久期：利率变 1 个百分点，债券价格大约变百分之几。久期中性：两条腿配好，利率整体涨跌不赚不亏。</li>
+<li>陡峭化：买短期国债、卖长期国债，长短利率之差变大就赚钱。</li>
+<li>持有收益（carry）：价格不动，光拿着就能赚到的钱。</li>
+<li>顺着曲线变短赚的钱（roll-down）：债券一天天变短，收益率跟着变低，价格就涨一点。</li>
+<li>IC：预测和结果的一致程度，0 是瞎猜，1 是全对。</li>
+</ul></details>
 
 <h2>1. 方法：怎么读、怎么打分</h2>
 <ul>
-<li>范围：不持有利率水平的国债策略——斜率动量（陡峭化/平坦化择时）、曲线 carry 与 roll-down、蝶式（对水平和斜率中性的曲率交易）、期限溢价预测（Cochrane-Piazzesi、Ludvigson-Ng、ACM）、多国国债的动量与价值、FOMC 周期与政策路径、远期利率偏差。</li>
-<li>每篇来源按 CLAUDE.md 打三个分（1-5）：<b>可信度</b>（作者、期刊、方法）、<b>相关性</b>（对“替换底仓久期模块”这件事）、<b>可操作性</b>（我们现有数据能不能测）。三项都 ≥ 3 才值得深读或建卡。</li>
-<li>每篇注明怎么核对的：全文读过 / 只读了摘要或作者的专栏 / 读过的本仓库笔记 / 没打开（只有二手摘要）。付费期刊的全文没有打开，NBER 会议 PDF 超时，芬兰央行网站有机器人验证，没有绕过。</li>
+<li>范围：不持有利率水平的国债策略——斜率动量（陡峭化/平坦化择时）、曲线的持有收益（carry）和顺着曲线变短赚的钱（roll-down）、蝶式（对水平和斜率中性的曲率交易）、期限溢价预测（Cochrane-Piazzesi、Ludvigson-Ng、ACM）、多国国债的动量与价值、FOMC 周期与政策路径、远期利率偏差。</li>
+<li>每篇来源打三个分（1 到 5）：<b>可信度</b>（作者、期刊、方法）、<b>相关性</b>（对“替换底仓久期模块”这件事）、<b>可操作性</b>（我们现有数据能不能测）。三项都 ≥ 3 才值得深读或建卡。</li>
+<li>每篇注明怎么核对的：全文读过 / 只读了摘要或作者的专栏 / 读过的本仓库笔记 / 没打开（只有二手摘要）。付费的几篇只读了摘要。</li>
 </ul>
 
 <h2>2. 最重要的五个发现</h2>
-<table>
-<tr><th>#</th><th>发现</th><th>证据</th><th>对我们的意思</th></tr>
-<tr><td>1</td><td><b>国债动量主要在“水平”上，不在“斜率”上</b></td><td>Sihvonen（2024，<i>Review of Finance</i>）：上月收益预测下月，一个月就消失，扣成本后仍在，来自水平因子。斜率动量的证据薄一些：Durham（2013，纽约联储）久期中性的曲线动量 1996-2013，只做多每年最多 120 bp，信息比 0.79；Newfound（2019）未扣成本、扫描了 14 个回看期，4-8 个月最好</td><td>陡峭化动量合理但没有被证明：卡片证据等级写 <code>novel</code>，要自己的一次试验来定</td></tr>
-<tr><td>2</td><td><b>“降息让倒挂曲线回到正常”是常识，不是检验过的规则</b></td><td>业界：过去 35 年每个降息周期曲线都在某个时点变陡（WisdomTree）；ING 看 1994-2015 四个周期：变陡从<b>降息临近时</b>开始，不是最后一次加息时。机制：Cieslak（2018，<i>RFS</i>）——短端利率预期在宽松周期里错得最多，市场把利率想得太高，所以前端涨得比定价多</td><td>我们自己的 IDEA-050（用 ZQ 定价的政策路径择时久期）失败了，IC 0.069；陡峭化把长端期限溢价拿掉，只留下前端这部分预期误差，是更干净的表达</td></tr>
-<tr><td>3</td><td><b>期限溢价预测：样本内强，样本外对投资者无用</b></td><td>Cochrane-Piazzesi $R^2$ 最高 44%（只有样本内）；Thornton-Valente（2012）：样本外打不过“不可预测”的基准，而且越来越差；Bauer-Hamilton（2018）：小样本修正后宏观变量的预测力大幅缩水</td><td>不建卡。我们的 IDEA-049（久期 carry）PASS 时 IC 0.223，一直持有也有 0.180，最后 no-go，正是同一个结论</td></tr>
-<tr><td>4</td><td><b>carry 是最稳的一块，但对陡峭化交易是双刃</b></td><td>Koijen 等（2018，<i>JFE</i>）：carry 在全球国债的水平和斜率（10 年减 2 年）上都有预测力，斜率 carry 的利润 99% 来自择时部分</td><td>久期中性的陡峭化（多 2 年、空 10 年）在正常曲线上赚 carry，在倒挂曲线上付 carry。主人设想的入场点——降息前的倒挂——正是 carry 为负的时候，动量和 carry 在那里互相拉扯，EDA 里专门量这一项</td></tr>
-<tr><td>5</td><td><b>底仓久期模块吃的是政策顺风</b></td><td>Hillenbrand（2025，<i>RFS</i>）：1989 年以来长端收益率的下降全部发生在 FOMC 会议前后 3 天的窗口里</td><td>我们训练期久期模块的夏普（TERM 0.72）和 45% 的风险份额，主要来自这一次三十年的利率下行，没有理由重复——这证实了主人的担心。久期中性的曲线交易把这股顺风也一起去掉了，单独夏普应低于 TERM，好处在于不怕整体加息（2022）、和股票信用相关性低</td></tr>
-</table>
+<h3>1. 国债的动量主要在利率水平上，不在长短利率之差上</h3>
+<p><b>证据：</b>Sihvonen（2024，<i>Review of Finance</i>）发现上个月的收益能预测下个月，一个月就消失，扣掉成本后还在，来自利率水平。长短利率之差的证据薄一些：Durham（2013，纽约联储）看 1996 到 2013 年，只做多每年最多多赚 1.2%，每冒 1 份波动赚 0.79 份。Newfound（2019）没有扣成本，还试了 14 种回看长度，4 到 8 个月最好。</p>
+<p><b>对我们的意思：</b>说得通，但没有被证明，要自己检验一次才知道。</p>
+<h3>2. “降息让倒挂曲线回到正常”是常识，不是检验过的规则</h3>
+<p><b>证据：</b>过去 35 年每个降息周期，曲线都在某个时点变陡（WisdomTree）。ING 看 1994 到 2015 年的四个周期，变陡从<b>降息临近时</b>开始，不是最后一次加息时。原因是市场在降息周期里总把短期利率想得太高（Cieslak 2018，<i>RFS</i>），所以短债涨得比定价多。</p>
+<p><b>对我们的意思：</b>我们的 IDEA-050 用利率期货的定价来择时持有长债，没过线，预测和结果的一致程度只有 0.069（0 是瞎猜，1 是全对）。买短卖长把长债自己的那部分去掉，只留下市场对降息想得太少的部分，更干净。</p>
+<h3>3. 预测长债能多赚多少：回头看很准，往前看没用</h3>
+<p><b>证据：</b>Cochrane-Piazzesi 能解释最多 44% 的变化，但只在样本内。Thornton-Valente（2012）拿到没看过的年份，打不过“不可预测”这个最笨的猜法，而且越来越差。Bauer-Hamilton（2018）修正小样本以后，宏观变量的预测力大幅缩水。</p>
+<p><b>对我们的意思：</b>不建卡。我们的 IDEA-049（按持有收益择时长债）统计检验过线时一致程度 0.223，可是一直拿着也有 0.180，最后没有往下做，正是同一个结论。</p>
+<h3>4. 持有收益是最稳的一块，但对买短卖长是双刃</h3>
+<p><b>证据：</b>Koijen 等（2018，<i>JFE</i>）发现，持有收益在全球国债的水平和长短之差（10 年减 2 年）上都有预测力，长短之差那部分的利润 99% 来自择时。</p>
+<p><b>对我们的意思：</b>买 2 年、卖 10 年，正常时拿着有收益，曲线倒挂时拿着要倒贴。你设想的入场点是降息前的倒挂，正好是要倒贴的时候，动量和持有收益在那里互相拉扯。</p>
+<h3>5. 底仓的长债吃的是政策顺风</h3>
+<p><b>证据：</b>Hillenbrand（2025，<i>RFS</i>）发现，1989 年以来长期利率的下降，全部发生在美联储会议前后 3 天的窗口里。</p>
+<p><b>对我们的意思：</b>训练期里长债这一块的夏普（0.72）和 45% 的风险份额，主要来自这一次三十年的利率下行，没有理由重复。这证实了你的担心。买短卖长把这股顺风也一起去掉了，单独的夏普应该更低，好处是不怕整体加息（2022 年），也和股票、信用债不太一起动。</p>
 <p class="cap">表 1　五个发现。数字都是文献里报告的，不是我们的运行。</p>
 
 <h2>3. 逐类策略</h2>
 <table>
 <tr><th>策略</th><th>论点</th><th>证据（样本 / 样本外？/ 扣成本？）</th><th class="sc">可信</th><th class="sc">相关</th><th class="sc">可操作</th><th>对我们</th></tr>
-<tr><td>斜率动量（陡峭化/平坦化择时）</td><td>2s10s 斜率的变化会延续几个月</td><td>Durham 1996-2013，样本内，低成本；Newfound 期货，未扣成本，回看期挖过；Sihvonen 扣成本后成立但在水平因子</td><td class="sc">3-4</td><td class="sc">5</td><td class="sc">4-5</td><td><span class="tag ok">IDEA-097</span> 数据：CME ZT/ZF/ZN/ZB/UB（2010-06 起，已签收 WARN），pysystemtrade US2/US5/US10/US20（已签收 WARN），FRED DGS2/5/10/30、DTB3（已签收 WARN）</td></tr>
-<tr><td>曲线 carry 与 roll-down</td><td>曲线不动时能赚到的钱预测收益</td><td>Koijen 等多国长样本、发表后仍在；期货成本低</td><td class="sc">5</td><td class="sc">4</td><td class="sc">4</td><td>作为 IDEA-097 的 carry 腿和失效条件（<code>curve_inverted</code>）；跨国版本是 IDEA-098</td></tr>
+<tr><td>斜率动量（陡峭化/平坦化择时）</td><td>2s10s 斜率的变化会延续几个月</td><td>Durham 1996-2013，样本内，低成本；Newfound 期货，未扣成本，回看期挖过；Sihvonen 扣成本后成立但在水平因子</td><td class="sc">3-4</td><td class="sc">5</td><td class="sc">4-5</td><td><span class="tag ok">IDEA-097</span> 数据：CME ZT/ZF/ZN/ZB/UB（2010-06 起），pysystemtrade US2/US5/US10/US20，FRED DGS2/5/10/30、DTB3；都核对过，有几处小问题，不影响结论</td></tr>
+<tr><td>曲线的持有收益（carry）与 roll-down</td><td>曲线不动时能赚到的钱预测收益</td><td>Koijen 等多国长样本、发表后仍在；期货成本低</td><td class="sc">5</td><td class="sc">4</td><td class="sc">4</td><td>作为 IDEA-097 的 carry 腿和失效条件（曲线倒挂时）；跨国版本是 IDEA-098</td></tr>
 <tr><td>蝶式（曲率）</td><td>2s5s10s 曲率均值回复</td><td>只有一篇未发表的工作论文（扣成本前）；Newfound：曲率没有动量</td><td class="sc">2</td><td class="sc">3</td><td class="sc">3</td><td><span class="tag no">不建卡</span> 三条腿的成本、证据弱</td></tr>
 <tr><td>期限溢价预测（CP、LN、ACM）</td><td>远期利率/宏观因子预测一年期超额收益</td><td>样本内强；样本外对投资者无价值（Thornton-Valente），小样本修正后缩水（Bauer-Hamilton）</td><td class="sc">5</td><td class="sc">3</td><td class="sc">2-3</td><td><span class="tag no">不建卡</span> ACM 期限溢价以后可当描述性状态</td></tr>
-<tr><td>多国国债动量与价值</td><td>各国国债也有时间序列/横截面动量和价值（实际收益率）</td><td>Moskowitz-Ooi-Pedersen 2012；Asness 等 2013（10 国，1982-2011）；Brooks-Moskowitz 2017（未发表）</td><td class="sc">3-5</td><td class="sc">3-4</td><td class="sc">3-4</td><td><span class="tag ok">IDEA-098</span> 非美国国债期货可以交易（主人，DX143）；剩下一个卡点：pysystemtrade 数据止于 2024-03，需要每日实时来源（Eurex、OSE、蒙特利尔、KRX；已签收的 ICE 数据只有英国长期国债）</td></tr>
+<tr><td>多国国债动量与价值</td><td>各国国债也有时间序列/横截面动量和价值（实际收益率）</td><td>Moskowitz-Ooi-Pedersen 2012；Asness 等 2013（10 国，1982-2011）；Brooks-Moskowitz 2017（未发表）</td><td class="sc">3-5</td><td class="sc">3-4</td><td class="sc">3-4</td><td><span class="tag ok">IDEA-098</span> 卡在数据：手上的多国期货数据止于 2024-03，还缺每天更新的来源</td></tr>
 <tr><td>FOMC 周期与政策路径</td><td>政策路径在 FOMC 窗口里推动收益率；市场低估宽松</td><td>Hillenbrand 2025；Cieslak 2018；Lucca-Moench 2015：国债没有 FOMC 前漂移</td><td class="sc">5</td><td class="sc">4-5</td><td class="sc">2-3</td><td>是 IDEA-097 的经济链条：斜率之所以有趋势，是因为前端跟随一个被低估的政策周期</td></tr>
 <tr><td>远期利率偏差</td><td>曲线陡时长端收益率不会如预期假说那样上升，长债超额收益</td><td>Fama-Bliss 1987；Campbell-Shiller 1991</td><td class="sc">5</td><td class="sc">3</td><td class="sc">3</td><td>与 carry 同一机制（IDEA-049）</td></tr>
 </table>
-<p class="cap">表 2　七类策略。分数是来源的分数（同一类多篇时给范围），逐篇见 reading_list.md。</p>
+<p class="cap">表 2　七类策略。分数是来源的分数（同一类多篇时给范围），逐篇见打分清单。</p>
 
 <h2>4. 对底仓久期模块：证实还是否定</h2>
 <table>
-<tr><th>关于久期模块的说法（45% 风险在久期，G141/G143）</th><th>文献</th><th>结论</th></tr>
+<tr><th>关于久期模块的说法（45% 风险在长债）</th><th>文献</th><th>结论</th></tr>
 <tr><td>2006-2021 是期限溢价在付钱</td><td>Hillenbrand：1989 年以来的下行全在 FOMC 窗口；ACM 期限溢价在 2012-2021 多数时候接近零或为负</td><td><span class="tag no">否定</span> 是政策路径在下行，不是溢价</td></tr>
-<tr><td>carry 高时持有久期有回报</td><td>Koijen 等；Fama-Bliss；IDEA-049 PASS</td><td><span class="tag mid">部分证实</span> 但样本外择时比一直持有好不了多少（Thornton-Valente；IDEA-049 的 0.180 基准）</td></tr>
+<tr><td>持有收益高的时候，拿着长债有回报</td><td>Koijen 等；Fama-Bliss；IDEA-049 统计检验过线</td><td><span class="tag mid">部分证实</span> 但样本外择时比一直持有好不了多少（Thornton-Valente；IDEA-049 的 0.180 基准）</td></tr>
 <tr><td>债券趋势能保护</td><td>Sihvonen：动量很短（一个月）；MOP：12 个月动量</td><td><span class="tag mid">部分</span> 底仓趋势分用的是长回看，文献里国债的动量很短</td></tr>
 </table>
 <p class="cap">表 3　久期模块的三个隐含假设对照文献。</p>
 
 <h2>5. 建了哪些卡</h2>
 <ul>
-<li><b>IDEA-097 国债曲线陡峭化动量，DV01 中性</b>（按要求）：用途是替换底仓里的直接久期。证据等级 <code>novel</code>。EDA 计划先提交、推送，再碰数据：<a href="../2026-12-16_eda_curve-steepener/eda_plan.md">eda_plan.md</a>。</li>
-<li><b>IDEA-098 多国国债的 carry 与动量，久期中性</b>：综述里唯一三项都 ≥ 3 的其他想法（Koijen 等 C5 R4 A4）。可以交易（DX143），只差每日实时数据来源，见表 2。</li>
-<li>没有建卡：Sihvonen 的一个月动量（它择时的是直接久期，主人不想要；如果久期模块保留，可以回来当它的开关）；蝶式；期限溢价预测。</li>
+<li><b>IDEA-097 长短利率之差的动量</b>（现在：已关闭）：想用它替换底仓里直接拿着的长债。当时是新想法，没有现成的证据。</li>
+<li><b>IDEA-098 多国国债的持有收益与动量</b>（现在的状态以卡片页为准）：综述里另外唯一一个三项都在 3 分以上的想法。只差每天更新的数据来源，见表 2。</li>
+<li>没有建卡：Sihvonen 的一个月动量（它择时的是直接拿长债，你不想要；如果久期模块保留，可以回来当它的开关）；蝶式；期限溢价预测。</li>
 </ul>
 
 <div class="warn"><b>要注意的。</b>（1）文献里斜率动量最好的回看期（4-8 个月）是在样本里挑出来的，我们预先固定 6 个月，不再搜索。（2）2010 年以后的期货只覆盖一次完整的“加息结束→降息”（2018-12 到 2019-07），更早的周期要用 FRED 收益率构造常数期限的陡峭化收益，那是近似，不是可交易的价格。（3）陡峭化在衰退里赚钱（牛陡），本身更像保险，不一定有正溢价；它要靠择时赚钱。</div>
 
 <h2>6. 来源与核对</h2>
+<details><summary>出处（给研究员看）</summary>
 <table>
 <tr><th>项目</th><th>内容</th></tr>
 <tr><td>做了什么</td><td>文献阅读，2026-12-16。没有读任何市场数据，没有运行，没有试验</td></tr>
 <tr><td>全文读过</td><td>Newfound（2019）博客全文；Sihvonen 的 VoxEU 专栏全文；Durham 的纽约联储摘要页</td></tr>
 <tr><td>只读摘要</td><td>Koijen 等、Cieslak、Hillenbrand、Bauer-Hamilton、Adrian-Crump-Moench、Cieslak-Povala、Gargano 等、Lucca-Moench、Brooks-Moskowitz</td></tr>
-<tr><td>本仓库笔记</td><td>Cochrane-Piazzesi、Thornton-Valente、Fama（1984）、Gliner 第 9 章、Darbyshire 地图</td></tr>
+<tr><td>我们自己的旧笔记</td><td>Cochrane-Piazzesi、Thornton-Valente、Fama（1984）、Gliner 第 9 章、Darbyshire 地图</td></tr>
 <tr><td>没打开</td><td>Asness 等 2013（CFA 摘要）、ING 2023、WisdomTree、SMU 工作论文、Pan-Peng 草稿：数字按二手来源写</td></tr>
-<tr><td>打分规则</td><td>CLAUDE.md：可信、相关、可操作各 1-5，三项都 ≥ 3 才深读或建卡</td></tr>
+<tr><td>打分规则</td><td>可信、相关、可操作各 1 到 5，三项都 ≥ 3 才深读或建卡</td></tr>
 </table>
 <p class="cap">表 4　出处。</p>
+</details>
 </body>
 </html>

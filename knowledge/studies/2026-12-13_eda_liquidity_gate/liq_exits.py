@@ -181,15 +181,12 @@ def cards(rows: list[dict]) -> str:
     """One block per exit. The chart itself is drawn in the browser."""
     res = []
     for x in rows:
-        n, dots = len(x["open"]), sum(x["open"])
+        n = len(x["open"])
         end = pd.Timestamp(x["start"]) + pd.Timedelta(days=n - 1)
-        lines = [*x["path"].values(), x["curve"], x["dollar"], x["reading"], x["both"]]
-        gone = sum(v is None and o for s in lines for v, o in zip(s, x["open"]))
         res.append(
             f'<figure class="exit" id="e{x["no"]}" data-no="{x["no"]}" data-kind="{x["kind"]}">'
             f'<h3>图 [[#day_by_day]]-{x["no"]}　{x["on"]}　{lp.KIND[x["kind"]][0]}　{x["news"]}</h3>'
-            f'<p class="span">{x["start"]} 到 {end:%Y-%m-%d}，{n} 个日历日，{dots} 个交易日，每条线 {dots} 个点，'
-            f'交易日缺 {gone} 个值。</p><div class="plot" id="p{x["no"]}"></div>{told(x)}</figure>'
+            f'<p class="span">{x["start"]} 到 {end:%Y-%m-%d}</p><div class="plot" id="p{x["no"]}"></div>{told(x)}</figure>'
         )  # fmt: skip
     return "\n".join(res)
 

@@ -56,6 +56,8 @@ The band shows:
 - one line on what that kind is and is not;
 - the way back to 研究主页, and to the card when the file or a folder above it names one;
 - a door to the card's other page (exploration and backtest), when there is one;
+- where the card stands today (「这张卡现在：已结束（已关闭）」), with the link to the card's page: a page keeps the words of
+  the day it was made, the band says what came after (G284). It is read from the same card list as the home page;
 - on a notebook page, that it only shows, with the link to run it in JupyterLab.
 
 The kind of a page comes from the suffix of its name (`…_回测.html`, DX177), then from `eda.ipynb`, then from a fragment
@@ -67,6 +69,19 @@ the left for the coloured edge, lets long words break, and gives a table, code b
 scroll of its own, so a page is not wider than the phone. It is in the page before the charts draw: `book_chart` takes
 its phone form from `window.innerWidth` at that moment.
 
+**Tables, symbols and charts (G284, 2026-12-23).** A script of the band works on the shown page only, never on the file:
+
+- a table wider than its box gets the line 「← 左右滑动看全表 →」 above it, and its first column stays in place;
+- a column of words stands on the left, a number does not break over two lines;
+- a chart's box is as tall as the chart, so a chart never lies over the 怎么看 line under it;
+- on a phone the names of the curves go below the names of the holdings where the two legends lay over each other, and
+  the chart grows by as much;
+- on a phone the symbol table of `knowledge/shared/notation.py` is one block per symbol. A page built from today on has
+  this in its own style; an older one gets it from the band.
+
+A new page cuts a wide table itself: `knowledge/shared/table_fold.py` (`short`) shows the columns that carry the answer
+and folds the whole table under them.
+
 The band changes no number, verdict or word of a page, and no box 主管的读法. What it sets in the head is the title
 (`<kind> <card>`), the favicon and, where a page had none, the phone viewport. A page that carries a band of its own, or
 is not UTF-8, gets no band. If adding the band fails, the page goes out without one and the server log says why.
@@ -75,6 +90,35 @@ is not UTF-8, gets no band. If adding the band fails, the page goes out without 
 to Plotly Cloud, and some pages hold licensed prices. The server hides it on every HTML page it sends from the reports
 folder, main and the data folders (`research_browser`, `backtest_runs`, `signal_runs`), with one CSS rule. `?raw=1` and
 a page opened straight from disk still show it. New charts from `book_chart` have it switched off (`showSendToCloud`).
+
+## What the page may say (G284, 2026-12-23)
+
+The page is read by one person who does not work in the code. The rules below are in the code, so a new card follows them
+without anyone touching the page:
+
+- **One folded line for researchers.** Run ids, model and row numbers, file and code names, PR titles and every English original
+  go into one fold per block, 出处（给研究员看） (`page._origin`). Nothing of that kind stands in the open text.
+- **One name per thing.** A card is 通过 or 没通过; a test is 过线 or 没过线; a card without one says 还没做过正式检验. A run that cleared its own
+  test on a card that did not pass says both: 过线，但没通过, with the reason in at most 12 characters (`page._result`).
+- **The numbers belong to the picture.** Sharpe and drawdown under a chart are those of the lines drawn, at 10% volatility. The number
+  before the scaling is said once, with the multiple that explains the difference.
+- **怎么看 stands once** where several tables of one kind follow each other; 说明什么 stands under each.
+- **A question for the owner is on the overview.** A card whose reason waits for the owner and has no question in the lead's file
+  gets one from its own record (`page.ordered_asks`), so the count on top and the list always agree. An id of ours is never the title.
+- **A phone shows every word.** A table of sentences becomes one block per row (`_table(..., stack=True)`), the tabs wrap,
+  nothing is cut off.
+- **The charters stay as written.** `page._plain_rule` changes only what is shown of a rule: 负责人 becomes 你, a command or a file name
+  becomes the word for what it is, a decision number goes to the fold.
+
+What a person writes once, all optional, in `card_reasons_zh.yaml` beside `zh` and `of` (checked by `charter.reason_problems`):
+
+| key | says | shown |
+|---|---|---|
+| `short` | at most 12 characters: what stopped a card whose test cleared | under 过线，但没通过 |
+| `lacks` | in Chinese, what an open card still needs | 还缺：… in place of the English `blocked by:` line |
+| `ask` | `title`, `question`, `default`: what the reason leaves with the owner | the question on the overview; without it a plain one |
+
+A theme's Chinese name is `zh:` in its `theme.yaml`; a model's short name is `short:` in the lineage registry (at most 12 characters).
 
 ## Layout (G213)
 
@@ -90,8 +134,8 @@ work in the static copy too, and the live refresh keeps the chosen tab. A link s
     below), this week's trials (with the weekly cap when the lead's plan file gives one), PRs merged this week, and questions
     waiting on the owner;
   - **等你决定**, one card per question, the most useful first: the lead's `rank` where it gave one, then the longest
-    waiting. The lead's `reply` is highlighted as a phrase the owner can say back. The charter's open questions
-    follow as smaller cards;
+    waiting. The lead's `reply` is highlighted as a phrase the owner can say back. A card that waits for the owner without
+    a question in the lead's file is listed too (above). The charter's open questions follow as smaller cards;
   - **研究管线**, a board with one column per stage: idea, EDA, screen (with pre-check), review (with adversarial
     review), pool. Every card that is not a method card sits in exactly one column. Its pill says where it stands:
     等你决定 (an open question names it, or its own reason waits for the owner), 等主管决定, 在做, 入池备选 (passed, not in the pool yet), 在策略池, 停住,
@@ -112,17 +156,20 @@ work in the static copy too, and the live refresh keeps the chosen tab. A link s
   and 在做), 在策略池, 排队, 停住, 已结束, 方法卡.
 - **研究主题** is the themes table (table 3).
 - **原则** and **来源** are as before. 来源 also names the saved runs the covers come from, the reports folder, every file
-  the page could not read, report pages whose name no button can find, and cards that wait for the owner while the lead's
-  queue holds no question for them.
+  the page could not read, and report pages whose name no button can find.
 
 A topic page uses the same top bar, with the tabs as links back to the home page. It shows the card's pill, the
 verdict pill of its cover run, the seven stages with the one reached marked (an earlier stage without a record has a dashed
-border and says 没有做这一步), and the verdict. Where the card's cover
+border and says 没有做这一步), and the verdict.
+Merges that changed nothing about the card's state or results are counted in one line, 另有 N 次整理 (`Entry.tidy`); every other
+entry has one Chinese title made from what happened (建卡, 写好探索计划, 检验一次：没过线), and the record as it was written is in the fold. Where the card's cover
 has a curve with a lineage id, the shared book chart (`knowledge.shared.book_chart`, G139) of the same saved run follows, on a light
 panel, with 怎么看 and 说明什么 under it. Then comes the thread as a vertical timeline, by date from new to old; within
-a day the entries without a time come first, and the owner's own decision (`*pool pick:*`) before all of them. A lead's close
-that the owner's later pick overrules says so. A filled dot is a record and a hollow dot is a summary. The report, family and decisions sit in a side column, which moves under the timeline on a
-phone.
+a day the entries without a time come first: the owner's own decision (`*pool pick:*`), the lead's, the rest, and last the
+exploration they were made on. A lead's close that the owner's later pick overrules says so. A filled dot is a record and a hollow dot is a summary. The card's reason
+stands once, at the head of the page; on the family page another card's reason stands under the event it was written for,
+and under none when it names a later day or the event said something else (G284). The report, family and decisions sit in a
+side column, which moves under the timeline on a phone.
 
 ### Two pages per card (G246, owner decision DX178; before it: one report per card, G224, DX173)
 
@@ -169,23 +216,56 @@ both versions of that page exist, and a small 试验明细 link to the research 
 
 **A card that has only Markdown** gets its page made from it: `python -m alpha_research.research_pack home pages
 --convert` writes `eda.md` as `…_数据探索.html` and a spec's `report.md` as `…_筛选.html` (a pool spec's as `…_回测.html`)
-beside it. Same content, format only: no number or sentence is changed (the converter checks that every word and number
-of the Markdown is on the page and fails loudly if not), figures are embedded, formulas are drawn by MathJax, links to
-files go to GitHub. English stays English; a Chinese version is a later item and joins it as `<name>.zh.html`. The page
-carries the Markdown's file name and SHA-256, so a changed Markdown makes it stale; the command refreshes it, and never
-overwrites a page without that mark. `research_pack build`, `research_pack sync` and `knowledge.shared.eda` (when it
+beside it. The page opens with a **Chinese front** (next section) and keeps the English original word for word in a fold
+below it: no number or sentence is changed (the converter checks that every word and number of the Markdown is on the page
+and fails loudly if not), figures are embedded, formulas are drawn by MathJax, links to files go to GitHub. A bare `|`
+inside a table cell is escaped on the way, so the table keeps its columns; the Markdown stays as it is. The page carries
+the Markdown's file name, its SHA-256 and the SHA-256 of its front, so a change of either makes it stale; the command
+refreshes it, and never overwrites a page without that mark. `research_pack build`, `research_pack sync` and `knowledge.shared.eda` (when it
 writes a concluded `eda.md`) make or refresh the page themselves. A hand-written conclusion in `eda.md` is the one case a
 tool cannot see: the check below names it.
+
+#### The Chinese front of a page (G284, 2026-12-23)
+
+The owner reads Chinese pages. English that a tool wrote or that was committed before stays as the record, under
+`英文原文（<day> 写的，一个数字、一句话都没改）`. What stands above it comes from one of these:
+
+| page | where its front comes from |
+|---|---|
+| a screen or condition test (`report.md`) | written by `alpha_research/research_pack/home/zh_front.py` from the saved report: the answer (没过 with the reason, or 统计检验过线, never 通过), the rule, a table of the gates with what each one asks, the main result, the books, the pictures with 怎么看. Nothing is computed |
+| an exploration (`eda.md`) | `eda_zh.md` in the same folder, written by hand (format in `knowledge/studies/TEMPLATE.md`) |
+| a page a script or a person built (it has no `source-sha256`) | its `eda_zh.md`, or for an old `index.html` a `zh_front.md` beside it. It goes in as one marked section, `<section id="zh-front">`, replaced on the next run; nothing else of the page changes, the lead's box included. Its English part is folded too: on a page built from `eda.md` what follows the first heading, on any other page all of it, unless the page holds a lead's box |
+| a tear sheet in an exploration folder (`tearsheet*.html`) | one fixed Chinese line on top; the rest stays English |
+
+- **A spec that reads exchange data gets words only**, no number and no picture of its results. The tool finds these from
+  the spec's `inputs` (a kind that is not on its open list, itself or through a signal a condition uses), so a new kind of
+  input is closed until someone adds it to `OPEN_KINDS`. For an exploration it reads `inputs` in `study.yaml`.
+- **A new gate, book, baseline or picture name** has to get its Chinese words in `zh_front.py`. The unit test
+  `tests/unit/test_home_zh_front.py` goes over every saved report and names the ones that are missing. A new
+  `signal_fn` also gets its line in `RULES`, a new condition folder in `GATES_OF`: what the rule does, in one or two
+  sentences.
+- **An old page that may not be edited** (`unchanged` in `report_names.yaml`: its growth chart is older than the shared
+  book chart, G139) keeps its bytes. Its front stays in `eda_zh.md`; the home server puts it over the page as it sends the
+  page out (`mdhtml.over_closed`, like the band), so a copy opened from the folder has no front. The check names it as a
+  warning until the chart is redrawn.
+- **A picture more than five times as wide as it is high** (a row of small charts) keeps its height in the front and slides
+  sideways. Better is a picture of ordinary shape.
+- Files whose name contains `template` are moulds of a build script. They are never listed as a page to read.
 
 **Checks** (a new card or test cannot land without its pages): `python -m alpha_research.research_pack home check
 --reports` fails when a card with a concluded EDA (`eda.md` states its recommendation) has no exploration page, when a
 card with a recorded test (a spec folder with `report.md`) has no backtest or screen page, when a card has two pages of
 one kind and `card_reports.yaml` does not choose, when a committed page of a card has a name outside the pattern, when a
-converted page is older than its Markdown, or when any card has no Chinese line in
-`alpha_research/research/cards_zh.yaml`. It runs as the pre-commit hook `check-card-reports` and as check 8 of the
-process audit (`python -m alpha_research.audit`). It reads the working tree, never the owner's reports folder. It does
-not yet check what an exploration page contains: that list becomes a check after the owner has seen the model page
-(G245). The two credit folders are named by G245 and are exempt from the name pattern until then.
+converted page is older than its Markdown or its Chinese front, or when any card has no Chinese line in
+`alpha_research/research/cards_zh.yaml`. Since G284 it also fails when an `eda_zh.md` was written for an older `eda.md`
+(its first line carries the hash), when a front has a number that neither `eda.md` nor `eda_results.json` has (rounding,
+percent and basis points are understood), when the front of an exploration on exchange data has a measured number, when the
+结果 column of its table says anything but 成立, 不成立 or 说不清, and when a concluded English `eda.md` in a folder dated
+2026-12-24 or later has no `eda_zh.md`; older ones are printed as `WARN`. It runs as the pre-commit hook
+`check-card-reports` and as check 8 of the process audit (`python -m alpha_research.audit`). It reads the working tree,
+never the owner's reports folder. It does not yet check what an exploration page contains: that list becomes a check after
+the owner has seen the model page (G245). The two credit folders are named by G245 and are exempt from the name pattern
+until then.
 
 **The research browser's test pages** (`data/research_browser/tests/`, git-ignored) are built from the saved stages,
 with no backtest, no trial and no re-run: `python -m alpha_research.research_pack index --browser-only` writes only that
@@ -197,7 +277,7 @@ build leaves the old pages and is shown in the 来源 table.
 
 *2026-12-22, owner request.* Every concluded EDA has a **walkthrough notebook** and its saved files reachable from its
 card's page, block 「数据探索的中间结果」. Where a study keeps both notebooks and has `explore_cells.py`, the button there opens
-the computed one, `eda_walkthrough.ipynb` (G271).
+the computed one, `eda_walkthrough.ipynb` (G271). The files are folded, and the folder's name with them (G284).
 
 - **The notebook** (`eda.ipynb`, or `eda_walkthrough.ipynb` beside a notebook someone worked in): one section per `eda.md`
   section with the text as written, and under it the saved outputs of that step as tables and Plotly charts
@@ -365,7 +445,7 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   what its own passed test found. The card's page shows the numbers behind the sentence. It describes one history and is no
   test; a sandbox run gets no sentence, and without SPY's file in the lake the page only lacks the sentence.
 - **The numbers.** Under the cover: Sharpe and maximum drawdown of the drawn line, the comparison line's below them (对照),
-  and what the run's own test said (过线 or 没过线), then its date, kind and id. The recorded numbers are on the card's own page; where a recorded
+  and what the run's own test said (过线 or 没过线), then its date and kind. The recorded numbers are on the card's own page, in 出处; where a recorded
   Sharpe was not net of cash, the page gives both.
 - **A late run's curve (G237).** A row recorded late keeps only numbers in its study's `sandbox_log.jsonl`. When its
   lineage entry (`models.yaml`) has a `curve` (`<committed .csv/.csv.gz>#<column>[:excess][@<from>:<to>]`, see
@@ -377,13 +457,14 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   option-structure EDAs (IDEA-079 to 082) are not drawn: those curves are held for the data terms.
 - **No curve.** A run whose files are missing or unreadable shows 曲线文件缺失 and why (a late row with no registered `curve`). A card with no run
   shows the main figure of its exploration (`home/figures.py`, G277): the first Plotly chart of its exploration page that can
-  be drawn, else that page's first saved picture, else the same two from its studies' notebooks, newest study first. A page
+  be drawn, else that page's first saved picture, else the first chart of its studies' notebooks, newest study first (never a
+  notebook's saved picture: small and in English, G284). A page
   names another chart as its main one with `data-cover` on the chart's element or on a saved picture's `<img>`;
   `data-cover="一句中文"` also gives the cover its caption, and `data-cover="none"` leaves the card its words. A figure that is
   not a growth curve keeps its own scale. Every cover says
   探索图，不是检验结果, and is redrawn from the page's own numbers; a notebook template's bars of a saved table do not
-  count. With no figure at all the cover says the stage in words, for example 探索分析已完成 / 还没做过正式检验. A card without a recorded
-  run that has a backtest page (a trial run on the training period) says 没有正式检验 · 有训练期试算 and keeps the link. On 2026-12-23: 66
+  count. With no figure at all the cover says the stage in words, for example 探索做完了 / 还没做过正式检验. A card without a recorded
+  run that has a backtest page (a trial run on the training period) says 没做过正式检验，探索时试算过 and keeps the link. On 2026-12-23: 66
   cards without a run, 38 with a figure, 28 with words (23 of them ideas nobody has explored). A page that is only in the
   reports folder is drawn on the local page and never written into the repository.
 - **An exploration's growth curve is drawn like a run's cover (owner, 2026-12-23).** Each line is its return above cash times
@@ -397,8 +478,8 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   taller than 0.8 of its width, a thin strip. The next one takes its place, else words.
 - **Words under every cover.** A colour key when there are two or more lines; a caption always, and when the small drawing
   leaves out a line of its figure, which ones it kept. A card that borrows another card's page (IDEA-099, 107) says so.
-- **Training sandbox.** A run that is a sandbox fit and not a trial carries the label 训练沙盒，不是检验结果 on its
-  cover, and the switch 显示训练沙盒的曲线 hides those curves. No such cover exists on 2026-12-21: every late row is
+- **Training sandbox.** A run that is a sandbox fit and not a trial carries the label 试算，不是检验结果 on its
+  cover, and the switch 显示试算的曲线 hides those curves. No such cover exists on 2026-12-21: every late row is
   a trial. Whether sandbox curves are shown at all is open question Q8 of the reporting charter draft.
 - **Order and filters.** Pool first, then cards that passed, then cards with a curve, then a run without one, then an exploration's
   figure, then words, newest first in each. In the live page, a search box and filters for status (通过, 没通过 and
@@ -442,14 +523,16 @@ Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-
 
 | On the shelf | From |
 |---|---|
-| 池子里的 | `strategy_pool`, everything not retired, each read by its own run; the result says which stage it is at (候选, 模拟盘, 实盘) and, by the ledger's verdict, whether its formal review was cleared (M-010: 候选，正式评审还没过) |
+| 池子里的 | `strategy_pool`, everything not retired, each read by its own run; its line says how far it has come (候选, 模拟盘, 实盘) and what the ledger's verdict leaves to say of its formal review (M-010: 在策略池, 候选，正式评审还没过) |
 | 通过的，还没进池子 | the cards the page calls 通过 (`Row.outcome`, above); there is no second rule |
 | 现有底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate |
 | 没通过或还没定论的 | every other card whose recorded run saved its daily returns, by the one run that stands on its cover, behind a switch that is off, each marked. A card's other runs are not on the shelf; never a sandbox curve |
 
 A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the covers do,
 and its labels are this page's own (在策略池, 入池备选). Each line says in words which saved book it is (long only, long and short,
-gated) and, for a review that did not end in PASS, that it was not cleared (评审还没过; 强制跑的 when it was forced). A long-short ETF
+gated, futures). What a formal review came to is said once: on a pool member's line beside its stage, and nowhere else on the page; for a
+review out of the pool behind the book's name (评审还没过). PASS says nothing. RESEARCH_ONLY is the pass of a book of futures, which the
+pool refuses to promote: 评审过了，但只供研究，还不能上模拟盘. A long-short ETF
 book is there for comparison: 多空的版本只作比较；真要放进去的是只做多的那一版 (the second half where that run saved a long-only book too).
 So is a review's or a gated one whose saved weights are lost, since nobody can tell whether it sold short. A run recorded late (IDEA-095, IDEA-096) is read from the daily returns that the
 registry names, so its line says 只有每日收益, nothing about long or short, and it carries no such mark. The first visit has the pool and the passed cards ticked, each in the form that can be held. A passed
@@ -475,12 +558,14 @@ decision and no name from the code stands on the page.
   that one idea then gets about twice the weight, and names the one that can be held. Under the table of weights the page judges
   the **sum** of the multiples, not the largest one: two books at 0.60 times their saved size each are 1.20 in all, which takes
   borrowed money although neither is above 1. Only books that tie up money are added up for that sentence: a cross-sectional
-  long-short book and a futures book need more margin, not a loan. A book that already holds bills or cash (M-010: about half its
+  long-short book and a book of futures need more margin, not a loan. A screen says so by its `asset_class`, a formal review by the
+  `futures_roots` of its `manifest_snapshot.yaml`; such a review may be short as well, since only ETFs are held long only. A book that already holds bills or cash (M-010: about half its
   money) needs less borrowed than the sum says, and the sentence says that too.
 - **The basket, the pool and SPY at 10% volatility** (DX160, DX162) over the years that the ticked strategies and the pool all
   share, each book from the first day it holds something, as on its cover (`curves.held`, G277): Sharpe, return a year above cash,
-  drawdown, Calmar, worst month, beta, the average month when SPY falls hardest. The curves are the shared book chart with
-  `same_vol="only"`: above cash, at 10% volatility from whatever start is picked, no switch to another size.
+  drawdown, Calmar, worst month, beta, the average month when SPY falls hardest. The curves are the shared book chart in the
+  compact form of a card's page (`compact=True`) with `same_vol="only"`: above cash, at 10% volatility from whatever start is picked, no
+  switch to another size.
 - **Worth adding?** A small position raises the pool's Sharpe only if the strategy's own Sharpe is above *its correlation with the
   pool x the pool's Sharpe*. Example: a pool at 0.5 and a correlation of 0.3 ask for 0.15. Beside that hurdle stand four columns:
   池子, 放一小份 (one part of it to nine of the pool, each at the same volatility), 按所选办法放 (its share by the weighting picked), 它自己.
@@ -507,8 +592,8 @@ decision and no name from the code stands on the page.
   SPY's worst months the page counts first in how many of them both lost money, with one strategy ticked too: the correlation
   there can be negative for two books that lose in every one.
 - **All of the bill rate.** A screen takes only 70% of it (DTB3 / 360 a session; known issue G6, PR #199 is with the owner) off
-  the books that owe it, which are all but the long-short one of a cross-sectional signal and the books of a futures run; reviews,
-  conditions, M-020 and SPY give up all of it. The page takes the rest off, worked out from the run's own saved scores, so that
+  the books that owe it, which are all but the long-short one of a cross-sectional signal and the books of a futures run; reviews
+  (of futures too: the account earns the bill rate on its cash), conditions, M-020 and SPY give up all of it. The page takes the rest off, worked out from the run's own saved scores, so that
   all stand on one footing. A screen's Sharpe is therefore a little lower here than in its own report: IDEA-070 long only is 0.22
   over the pool's years, 0.02 lower than with the saved rate. No recorded number changes. When the saved scores do not give the
   saved book back, the result says so by name.
@@ -586,10 +671,10 @@ until something newer closes the card: an EDA's conclusion, the lead's dated `cl
 close stands. Change the card's entry in `card_reasons_zh.yaml` with it.
 
 **The pass-chance line is abolished (DX165, 2026-12-21).** A reason that quotes a pass or detection chance and its line is
-marked as history ("曾因事前通过率被停，该规则已于 2026-12-21 取消"), and the card's current state is the one its other
+marked as history ("以前还因为“事前通过率”停过，那条规则已在 12 月 21 日取消"), and the card's current state is the one its other
 records give. A parenthesis that only carries the number is dropped. The text cannot tell a card stopped by the chance
 from one that failed on the evidence and only mentions it, so a card marks itself in `card_reasons_zh.yaml`
-(`rule: mentions` and a written `why`); the page then says "下面提到的事前通过率线已取消" and drops the mark when the English
+(`rule: mentions` and a written `why`); the page then says "提到的事前通过率已经作废" and drops the mark when the English
 record changes. `home check` validates the keys.
 
 **Runs entered late.** A run that counted as a trial or a look and has no ledger row is entered afterwards by
@@ -643,7 +728,7 @@ concluded by 2026-12-22 were filled in once, from their conclusions, chain table
 and nothing recomputed.
 
 **Market explorations (G259, 2026-12-22).** An exploration of a whole market belongs to no card, so no card page leads to it.
-The page lists them itself, in one line above the strategy cards and in the block 「整块市场的探索」 at the top of `/findings`:
+The page lists them itself, in one line above the strategy cards and in the block 「整个市场的探索」 at the top of `/findings`:
 every `日期_短名_数据探索.html` without a card number under `knowledge/studies/`, then those that exist only in the owner's reports
 folder, marked 「只在这台电脑上」 (a page with exchange numbers is never committed). The file name is all that puts a page there.
 The study of such a page names it in its `findings.yaml` (`page: <file name>`), so its findings open the page; it also keeps a
@@ -659,6 +744,9 @@ the committed page.
 | when | do |
 |---|---|
 | a card is added | add its Chinese line to `alpha_research/research/cards_zh.yaml` with `of:` set by `home stamp IDEA-NNN` (without one the page shows the slug) |
+| a new exploration concludes in English | write `eda_zh.md` beside `eda.md`, then `home pages --convert` |
+| an `eda.md` changes | read its `eda_zh.md` again, set the `of:` line to the hash the check prints, then `home pages --convert` |
+| a screen brings a new signal, gate, book or picture | give it its Chinese words in `home/zh_front.py`, then `home pages --convert` |
 | a card's statement (its slug) changes | translate it again in `cards_zh.yaml`, then `home stamp IDEA-NNN`; until then the page shows the slug and `home check` fails |
 | a saved page's name does not end in a kind (`_回测.html`) | add a fragment of its path to `alpha_research/research/page_kinds.yaml`, else its band is grey 「没写种类」 |
 | a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (`home check --reports` refuses the commit without it) |
@@ -687,11 +775,11 @@ the page is older than its files. The check is not in pre-commit yet.
 
 The 原则 section shows both charters. The research charter (`METHODOLOGY.md`) is in Chinese from `methodology_zh.yaml`. The
 reporting charter (`alpha_research/research/REPORTING.md`) is shown as written, in English, with its status line in
-Chinese (草稿 while it is a draft); until the file is on `main` the page says so. A Chinese version of it needs its own
+Chinese (草稿 while it is a draft); until the file is on `main` the page does not mention it. A Chinese version of it needs its own
 file and check, and is not built yet.
 
 Under every chart, table, board and card grid stand two lines (reporting charter OP-8): 怎么看 (how to read it) and 说明什么
-(what it says, with the numbers of that moment). A drawn element other than a table carries `data-drawn`;
+(what it says, with the numbers of that moment). 怎么看 is left out where the table just above has the same columns. A drawn element other than a table carries `data-drawn`;
 `tests/unit/test_research_home.py` counts the lines against the tables and those elements, so a new one without its two
 lines fails CI.
 
@@ -704,7 +792,7 @@ data and nothing personal goes in either.
 ```bash
 H="python -m alpha_research.research_pack home"
 $H queue G191 --who spare-1 --status running --kind tooling --line "研究主页" --pr 373 --card IDEA-105
-$H ask DX-170 --question "..." --default "五小时后按建议做" --reply "同意" --rank 1 --link https://...
+$H ask DX-170 --title "买个股数据" --question "..." --default "五小时后按建议做" --reply "同意" --rank 1 --link https://...
 $H ask DX-170 --drop                     # answered
 $H note IDEA-105 --who 主管 --text "..."  # append one discussion note to the card's thread
 $H check-bridge
@@ -716,12 +804,12 @@ $H check-bridge
  "waiting_on_owner": [{"id": "DX-170", "question": "...", "since": "2026-12-21", "default": "...", "reply": "同意", "rank": 1, "link": "https://..."}]}
 ```
 
-`reply` (optional) is the answer the lead recommends, in words the owner can say back; the page highlights it. `rank` (optional)
+`title` (optional, a few Chinese words) stands over the question. `reply` (optional) is the answer the lead recommends, in words the owner can say back; the page highlights it. `rank` (optional)
 orders the questions, 1 first; unranked ones follow, the longest waiting first.
 
 `status` is `running`, `queued`, `review`, `blocked` or `done`; `kind` is `research`, `process`, `data` or `tooling`.
 
-In a thread, **记录** marks what a system left behind (ledger row, pre-check, merged PR) and **摘要** marks what a person
+In a thread, a filled dot marks what a system left behind (ledger row, pre-check, merged PR) and a hollow dot what a person
 or an agent wrote (an EDA's conclusion, a tracker entry, a discussion note). Chat and Notion are not scraped, so a
 discussion shows only once someone writes a note.
 

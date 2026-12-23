@@ -34,6 +34,8 @@ import liq_inputs as li  # noqa: E402
 import liq_rules as sq  # noqa: E402
 import liq_scopes as sc  # noqa: E402
 
+from knowledge.shared.book_chart import BookSpec, book_chart  # noqa: E402
+
 _spec = importlib.util.spec_from_file_location(
     "stress_gate_figures", HERE.parent / "2026-12-13_eda_stress_gate" / "figures.py"
 )
@@ -329,6 +331,35 @@ def fig_curves(curves: dict, res: dict, scale: str) -> dict:
             yaxis2=axis("离前高的回撤", ticksuffix="%", domain=[0.0, 0.34], fixedrange=True),
         ),
     }  # fmt: skip
+
+
+MODEL = {
+    "Plain core": ("M-163", "股、债、商品按风险平价，没有趋势闸门"),
+    "Trend book": ("M-010", "股、债、商品按风险平价，再乘趋势闸门"),
+    "60/40": ("M-001", "SPY 60%、IEF 40%，每月再平衡"),
+    "SPY": ("M-002", "只拿 SPY，买入持有"),
+}
+
+
+def book_curves(curves: dict, cash: pd.Series, name: str, label: str) -> str:
+    """The books at 10% volatility on the shared book chart. Its scripts wait until page.js has unpacked Plotly."""
+    color = {"Plain core": BLUE, "Trend book": AQUA, "60/40": ORANGE, "SPY": INK2}
+    words = {"60/40": "60/40 股债", "SPY": "一直拿标普 500（SPY）"}
+    frame = pd.DataFrame(curves)
+    html = book_chart(
+        frame,
+        {
+            k: BookSpec(f"{MODEL[k][0]} {words.get(k, BOOK[k])}", MODEL[k][1], color[k], main=k == "Trend book")
+            for k in frame
+        },
+        cash=cash.reindex(frame.index).fillna(0.0),
+        cash_name="国库券",
+        element_id=name,
+        fig_label=label,
+        table_label="数字表",
+        caption="倍数从你选的起点重新算，所以会和下面的表差一点",
+    )  # fmt: skip
+    return html.replace("<script>", '<script type="text/plain" class="late">')
 
 
 # --------------------------------------------------------------------------------- charts: the failure review
@@ -823,7 +854,16 @@ def scope_table(scopes: dict) -> str:
             ["隔几年来一次才回本", *[apart(c["pays_with_one_run_every_years"], True) for c in m]],
             ["全部退出加起来", *[pc(c["all_exits"]) for c in m]],
         ]  # fmt: skip
-    return table(["占整本的百分比，三倍成本", *SCOPE.values()], rows, cls="scopes")
+    short = [
+        [rows[i][0], *rows[i + 1][1:]]
+        for i in range(0, len(rows), len(rows) // len(GATES))
+    ]
+    return (
+        table(["平均每次退出，占整本的百分比，三倍成本", *SCOPE.values()], short, cls="scopes")
+        + "\n<details><summary>每条规则的其余各行（点开）</summary>"
+        + table(["占整本的百分比，三倍成本", *SCOPE.values()], rows, cls="scopes")
+        + "</details>"
+    )
 
 
 def books_table(scopes: dict) -> str:
@@ -1040,7 +1080,7 @@ def recorded_table(r: dict) -> str:
         ]
         for k, s in r["recorded"].items()
     ]  # fmt: skip
-    head = ["按记录的原样", "夏普", "年化增长", "波动", "最大回撤", "Calmar", "对 SPY 的 beta", "月度偏度"]  # fmt: skip
+    head = ["按记录的原样", "夏普", "年化增长", "波动", "最大回撤", "卡玛", "对 SPY 的 beta", "月度偏度"]  # fmt: skip
     return table(head, rows)
 
 
@@ -1052,7 +1092,7 @@ def scale_table(res: dict, scale: str) -> str:
         ]
         for k, s in res[scale].items()
     ]  # fmt: skip
-    return table(["", "放大倍数", "一年超过现金", "波动", "最大回撤", "Calmar", "最差一天"], rows)  # fmt: skip
+    return table(["", "放大倍数", "一年超过现金", "波动", "最大回撤", "卡玛", "最差一天"], rows)  # fmt: skip
 
 
 def legs_table(r: dict) -> str:
@@ -1068,7 +1108,7 @@ def redundancy_table(panels: dict) -> str:
     other = {
         "VIX curve alone (IDEA-089)": "只看 VIX（IDEA-089）",
         "VIX above 30": "VIX 高于 30",
-        "vol_spike": "波动突升（vol_spike）",
+        "vol_spike": "波动突升",
         "real-yield gate (IDEA-092)": "实际利率闸门（IDEA-092）",
         "more than half of the trend gates shut": "一半以上的趋势闸门关着",
         "five signs": "五个信号",
@@ -1433,17 +1473,30 @@ def build() -> None:
         "PLOTLY": base64.b64encode(gzip.compress(get_plotlyjs().encode(), 9, mtime=0)).decode(),
     }  # fmt: skip
     template = (OUT / "template.html").read_text()
-    used = set(re.findall(r"{{(\w+)}}", template)) - {"TOC", "VIEW"}
+    used = set(re.findall(r"{{(\w+)}}", template)) - {
+        "TOC",
+        "VIEW",
+        "CHART_12",
+        "CHART_05",
+    }
     assert used <= set(fill), used - set(fill)
     print("not used by the template:", sorted(set(fill) - used))
     body, script = template.split("<script>")
     body = re.sub(r"{{(\w+)}}", lambda m: fill.get(m[1], m[0]), body)
     body, numbers = numbered(body)
-    # every chart and table has its number; the small table under the day-by-day chart belongs to that chart
+    # every chart and table has its number; the small table under the day-by-day chart belongs to that chart, the
+    # folded rows of the scope table to the table above them; the books at 10% volatility are book_chart's, filled in below
     assert (
         len(re.findall(r'class="plot"|<table|id="\w+-table"', body)) == len(numbers) + 1
     )
     fill["VIEW"] = str(numbers["day_by_day"])
+    for w, key, since in (
+        ("since 2012", "CHART_12", "2012 年 3 月起"),
+        ("since 2005", "CHART_05", "2005 年 9 月起"),
+    ):
+        label = f"图 {numbers['vol10']}（{since}）"
+        chart = book_curves(curves[w]["vol10"], ctx.bars.cash, key.lower(), label)
+        body = body.replace("{{" + key + "}}", chart)
     page = body + "<script>" + re.sub(r"{{(\w+)}}", lambda m: fill[m[1]], script)
     (OUT / "2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html").write_text(page)
     print(

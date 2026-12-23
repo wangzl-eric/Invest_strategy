@@ -112,7 +112,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Are the recorded results of every card, study and shared calculation right, and which kinds of mistake keep coming back?
 - **Verdict**: No card's recorded pass or fail changes. 121 items checked, 109 recomputed, 76 findings; one reason is refuted (IDEA-111's rule to leave Treasuries in a run used the day after). The commonest kinds: a correction that did not reach every place, and reasons that outlived an abolished rule. The record is alpha_research/research/lessons.yaml.
-- **Next step**: the research lead fills fixes.yaml as corrections merge and rebuilds the page; four findings need a new set of screen rules, an owner decision
+- **Next step**: corrections are in fixes.yaml: 62 done, 6 wait for the owner (5 a new set of screen rules, 1 the equal-weight baseline of every review), 8 open (6 a new decision of the lead, 1 the release dates of the weekly currency series, 1 a page of the old chart format that has to be rebuilt)
 
 | Input | From | Check |
 |---|---|---|
@@ -393,7 +393,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-21_eda_overnight-sp` · complete · data to 2025-09-30
 
 - **Question**: Does SPY held only from the close to the next open, at the volatility of SPY held all day, beat the all-day hold after two auction fills a day, in 1993 to 2009 (not read here) and in 2010 to 2021 (seen)?
-- **Verdict**: narrow by the plan's rule (lead decision pending; my reading close): the overnight book at equal vol beat the all-day hold by +3.7% a year net 0.5 bp in 1993-2009 (t 0.91) and lost 3.7% in 2010-2021 (t -1.05); the edge is a 1990s fact, the named payers leave no trace, and two fills a day at 1.8x leverage cost more than the edge after 1999
+- **Verdict**: narrow by the plan's rule (lead decision pending; my reading close): the overnight book at equal vol beat the all-day hold by +3.7% a year net 0.5 bp in 1993-2009 (t 0.91) and lost 3.7% in 2010-2021 (t -1.05); the edge is a 1990s fact, the named payers leave no trace, and two fills a day at 1.8x leverage leave about +0.8% a year in 2000-2009 and less than zero from 2010
 - **Next step**: closed by the lead 2026-12-22 (DX54): the one unseen look is +3.7% a year at t 0.91 and the edge is the 1990s; no fill or cost ruling could rescue it. No spec, no owner questions
 
 | Input | From | Check |
@@ -438,7 +438,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-21_eda_vix-term-premium` · complete · data to 2025-09-30
 
 - **Question**: Does a short constant-30-day VIX futures position earn more than an ES position with the same market exposure, and how large is its failure at a size the 10% drawdown line allows (2018-02-05, 2020-03)?
-- **Verdict**: close recommended: hedgers long (92% of training weeks) and contango (84% of sessions) hold, but the residual after the same-beta ES hold is -1.72% a month (P7-1 t -1.27, 102 months), negative under every hedge window, tenor and SVXY; 2018-02 and 2020-03 break the 10% line at w* 0.10, and the surviving weight loses 1.27% a year
+- **Verdict**: close recommended: hedgers long (92% of training weeks) and the 30-day future above the VIX (84% of sessions) hold, but the residual after the same-beta ES hold is -1.72% a month (P7-1 t -1.27, 102 months), negative under every hedge window, tenor and SVXY; 2018-02 and 2020-03 break the 10% line at w* 0.10, and the surviving weight loses 1.27% a year
 - **Next step**: EDA run 2026-12-21 (G227); lead decision pending (DX54); proposed derived card: long VIX futures as the cheaper equity-beta reducer (role risk, family defensive_vol), tested on its own windows
 
 | Input | From | Check |
@@ -457,7 +457,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-20_simulation_calibration` · complete · data to 2025-03-25
 
 - **Question**: How wide is the honest range around each simulated pass chance we read against the 10% line, which assumption moves it most, and when our method says 10%, does the test pass about 10% of the time?
-- **Verdict**: No recorded screen, look or review was decided by made-up or resampled data (29 tests, 49 looks, 5 reviews). The 10% pre-trial line was, and 13 cards were stopped or held with it: 11 before any real return was read, IDEA-075 and IDEA-058 after positive real looks. Simulated pass chances cannot tell which side of 10% they are on (G127 5-41% over 300 sets of assumptions), and neither can the one real count we have (2 of 23 windows, 90% range 2-25%). On fake copies of its own markets a 12-month trend keeps 58% of its Sharpe, always-long keeps all. Nothing today tests overfitting as dependence on tuning in and out of sample. On our one recorded book with tuned lookbacks (rp_trend_book_v1, 2005-2021) 17 near-identical settings give Sharpe 0.52-0.66 and no flag: the choice among them did not matter. All fall together in the second half (0.76 to 0.44, 0.6 standard errors); the table does not say why. A formula-only rule would loosen the line for some cards: IDEA-105 at most 9.7% against 5.8%, and IDEA-075 39% against 0.00 if costs are left out (0.1% with them). Five choices for the owner; the first, what feeds the line, is asked alone.
+- **Verdict**: No recorded screen, look or review was decided by made-up or resampled data (29 tests, 49 looks, 5 reviews). The 10% pre-trial line was, and 13 cards were stopped or held with it: 11 before any real return was read, IDEA-075 and IDEA-058 after positive real looks. Simulated pass chances cannot tell which side of 10% they are on (G127 5-41% over 300 sets of assumptions), and neither can the one real count we have (2 of 23 windows, 90% range 2-25%). On fake copies of its own markets a 12-month trend keeps 58% of its Sharpe, always-long keeps all. Nothing today tests overfitting as dependence on tuning in and out of sample. On our one recorded book with tuned lookbacks (rp_trend_book_v1, 2005-2021) 17 near-identical settings give Sharpe 0.52-0.66 and no flag: the choice among them did not matter. All fall together in the second half (0.76 to 0.44, 0.6 standard errors); the table does not say why. A formula-only rule would loosen the line for some cards: IDEA-105 at most 9.7% against 5.8%, and IDEA-075 39% against 0.00 if costs are left out (0.1% with them). The choices put to the owner were settled by DX165 on 2026-12-21.
 - **Next step**: the pre-trial question is settled: DX165 (2026-12-21) abolished the computed pass chance and its 10% line, so G127's formula prior is dropped; still open: the check of tuned settings on the other recorded books (overfitting.md section 6), as a goal of its own
 
 | Input | From | Check |
@@ -592,7 +592,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | CME daily settlements, energy, metals, grains | lake `databento/futures_chain/cme/1d` | signed-off |
 | CME daily settlements, Brent, heating oil, gasoline, KC wheat, livestock | lake `databento/futures_chain/cme_ext/1d` | signed-off |
-| Sugar, coffee, cocoa, cotton (held and next contract) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — softs are not in the CME chains; the ICE pull starts 2018-12 with closes only |
+| Sugar, coffee, cocoa, cotton (held and next contract) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — softs are not in the CME chains; the ICE pull starts 2018-12 with closes only; daily prices after 2010-06 are outside the sign-off (G197) |
 | USO, CPER, DBA, GSG daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
 | 3-month bill rate (DTB3) | lake `fred/macro/global/native` | signed-off |
 
@@ -917,7 +917,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-12_eda_hedging-pressure` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-061 chain (producers and merchants net short, speculators and swap dealers paid to hold the long, a lean that is not carry or momentum read again) hold across the 20 CME commodity roots, and is the cross-section broad enough for a ranked test?
-- **Verdict**: chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435) and 7.96 effective bets give a screen pass probability of 0.059 (rule set 3); researcher recommends conditioner
+- **Verdict**: chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435); the premium itself is untested, not refuted (the pass probability of 0.059 is an abolished line, DX165); kept as a conditioner
 - **Next step**: lead decided conditioner (2026-12-12 01:10 SGT): a research input to the base book's commodity sleeve, no spec, no trial; blocked by daily chains for 25+ commodities from about 1990
 
 | Input | From | Check |
@@ -935,7 +935,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-12_eda_option_structure` · complete · data to 2025-09-30
 
 - **Question**: Do the ES and OZB option chains (skew, put/call open interest and volume, out-of-the-money put share, the 30/90 vol ratio) alarm before the spot fall and before VIX, fall by fall since 2010, and is that more than VIX and realized vol already say?
-- **Verdict**: close: no ES or OZB chain measure (skew, put/call open interest and volume, OTM put share, 30/90 vol ratio) alarms before both the spot fall and the vol alarm in most of the 10 SPY falls since 2010 (best 4) or 10 IEF falls (best 5), about where randomly shifted alarms land; the VIX alarm itself precedes a 5% SPY fall in 10 of 10; power 0.023 at the prior
+- **Verdict**: close: no ES or OZB chain measure (skew, put/call open interest and volume, OTM put share, 30/90 vol ratio) alarms before both the spot fall and the vol alarm in most of the 10 SPY falls since 2010 (best 4) or 10 IEF falls (best 5), about where randomly shifted alarms land; the VIX alarm itself precedes a 5% SPY fall in 10 of 10; power 0.023 at the prior (history: the line was abolished on 2026-12-21, DX165)
 - **Next step**: closed by the lead on 2026-12-12 (lead decision close, eda.md section 8); no spec and no trial
 
 | Input | From | Check |
@@ -1080,7 +1080,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-08_eda_idea081_iv_calendar` · complete · data to 2025-09-30
 
 - **Question**: Does a vega-neutral calendar (short this month's ATM E-mini straddle, long next month's at the same strike, both delta-hedged) earn the front month's variance premium after the ES return and after costs, with the tail shown beside Sharpe?
-- **Verdict**: Not powered: who holds (front puts 2.2 times next month's open interest) but the front implied stands +0.9 vol points above trailing realised (-0.3 since 2022) and one calendar costs 10.2 bp a month at 1x over training; at the prior (alpha after the ES return -3 bp net) the look detects 0.000 of the time, 0.116 at the high end (+2 bp), below the 0.20 line; recommendation close; no look spent
+- **Verdict**: Not powered: who holds (front puts 2.2 times next month's open interest) but the front implied stands +0.9 vol points above trailing realised (-0.3 since 2022) and one calendar costs 10.2 bp a month at 1x over training; at the prior (alpha after the ES return -3 bp net) the look detects 0.000 of the time, 0.116 at the high end (+2 bp), below the 0.20 line (history: abolished 2026-12-21, DX165); recommendation close; no look spent, so the trade itself was not tested
 - **Next step**: none: closed on the lead's decision (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G80); the declared look stays unspent; the event-conditional form went on as IDEA-082
 
 | Input | From | Check |
@@ -1173,8 +1173,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-07_eda_idea076_option_expiry_week` · complete · data to 2025-09-30
 
 - **Question**: Do option market makers' hedges around the monthly expiration leave a higher expiration-week and lower following-week return in equity ETFs, link by link, and does it survive the screen's next-open fill?
-- **Verdict**: Not powered: expiration-week volume 1.06 times the week after, but VIX falls only 0.75% more (t -0.66) and the week is not calmer (1.02); P7-1 power 0.13 at the prior and 0.12 for the quarterly design, below the 0.20 stop line after two attempts; costs exceed the prior gap at 5 bp and at measured costs; recommendation close; one look spent 2026-12-22 (G242, ledger row 97): P7-1 slope -8.3e-05, t -1.00; on the corrected third-Friday calendar -4.1e-05, t -0.49 (same look, not recorded), illustration book net gap -57 bp a year (t -0.98), recommendation unchanged
-- **Next step**: the lead decides on eda.md section 8 (recommendation close); the three declared looks stay unspent
+- **Verdict**: Not powered: expiration-week volume 1.05 times the week after, but VIX falls only 0.75% more (t -0.66) and the week is not calmer (1.02); P7-1 power 0.13 at the prior and 0.12 for the quarterly design, below the 0.20 stop line after two attempts; costs exceed the prior gap at 5 bp and at measured costs; recommendation close; one look spent 2026-12-22 (G242, ledger row 97): P7-1 slope -8.3e-05, t -1.00; on the corrected third-Friday calendar -4.1e-05, t -0.49 (same look, not recorded), illustration book net gap -57 bp a year (t -0.98), recommendation unchanged
+- **Next step**: the lead decides on eda.md section 8 (recommendation close); one of the three declared looks was spent on 2026-12-22 (t -0.49), two stay unspent
 
 | Input | From | Check |
 |---|---|---|
@@ -1189,7 +1189,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do month-end cash needs and turn-of-month inflows leave a lower pre-turn and higher turn-window return in equity ETFs, link by link, and does it survive the screen's next-open fill?
 - **Verdict**: Not powered: no chain link holds (month-end funding +1.5 bp t 1.09; equity turn volume 0.998; 10-year yield up before the turn by 0.2 bp a session t 1.16; VIX t -0.19); P7-1 power 0.185 at the prior and P7-3 0.17, below the plan's 0.20 line; the score covers its costs at 5 bp, at measured costs and at set 3's 2 bp-floor cost; recommendation close; one look spent 2026-12-22 (G242, ledger row 98): P7-1 slope 1.47e-04, t 1.82 one-sided p 0.035 (BH 0.065), illustration book net gap +88 bp a year (t 1.35; +210 in 2000-2010, -37 in 2011-2021), recommendation unchanged
-- **Next step**: none: closed on the lead's decision (DX54, 2026-12-07, eda.md section 8), card moved to graveyard (G75); the three declared looks stay unspent
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-07, eda.md section 8), card moved to graveyard (G75); one of the three declared looks was spent on 2026-12-22 (t 1.82), two stay unspent
 
 | Input | From | Check |
 |---|---|---|
@@ -1326,7 +1326,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: How much of each screen baseline's IC is static drift, how often does a drift-neutral spec with a true effect lose to it, and which drift-neutral comparison keeps power without letting momentum in disguise pass?
 - **Verdict**: Time-series: rule set 2 (spanning_joint) is drift-neutral (planted timing IC 0.02: power 0.72 vs 0.00 under set 1; null false pass <= 0.035). Cross-sectional: the rule in force leaves the within-class W1 power about 0.05; none of the plan's variants (VA, VB, VC) meets the pre-written conditions; VD (forward returns demeaned within the spec's groups), added after the smoke world, restores W1 power to 0.26-0.33 with the disguise check at or below 0.05 at full drift under a null-centred bar only (0.07 at half and at zero drift under the nominal bar). No recorded verdict moves to PASS under set 2 or VC (saved numbers).
-- **Next step**: owner decides: within-class momentum as a new signal or part of the baseline; whether a rule set 3 uses VD for grouped cross-sectional specs, with a drift-controlled own test (not built); IDEA-072 EDA stays held (PP-090). Superseded 2026-12-23: IDEA-072 was closed on 2026-12-22, screen rule set 3 (DX95) did not take up VD, and synthetic worlds no longer decide anything (DX155, DX156); nothing is open here
+- **Next step**: Superseded 2026-12-23: IDEA-072 was closed on 2026-12-22, screen rule set 3 (DX95) did not take up VD, and synthetic worlds no longer decide anything (DX155, DX156); nothing is open here. As written then: owner decides: within-class momentum as a new signal or part of the baseline; whether a rule set 3 uses VD for grouped cross-sectional specs, with a drift-controlled own test (not built); IDEA-072 EDA stays held (PP-090).
 
 | Input | From | Check |
 |---|---|---|

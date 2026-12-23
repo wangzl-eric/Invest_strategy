@@ -230,7 +230,7 @@ Lead decision: parked as the baseline for G160, not spec (lead, 2026-12-16, DX54
 
 - **Condition 1 (the 60/40 proxy).** It passes by a Calmar margin of 0.002 (A) and 0.003 (B), from one drawdown (1968-11..1974-10), and only at the 12-month lookback.
 - **Over 1982-2021** the overlay is worse on every 60/40 measure.
-- **The sleeve-level links hold:** trace VR12 1.60 in bears, looks t 3.2 / 2.7 / 2.1, payouts in all 9 groups.
+- **The sleeve-level links hold:** looks t 3.2 / 2.7 / 2.1. VR12 over all months is 1.12 (z 0.67); the 1.60 inside bears and the payouts in all 9 groups follow from picking the bears by their falls.
 
 ### Why, in the data
 

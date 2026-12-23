@@ -560,7 +560,7 @@ def test_the_switch_says_where_it_opens_and_refuses_without_cash():
 def drawn_table(html: str) -> str:
     """The table the page's own script writes, with just enough of a browser around it."""
     stub = (
-        "const cells={},el=id=>cells[id]||(cells[id]={addEventListener(){},data:[]});"
+        "const cells={},el=id=>cells[id]||(cells[id]={addEventListener(){},getAttribute:()=>'',data:[]});"
         "globalThis.window={innerWidth:1200};globalThis.Plotly={react(){}};"
         "globalThis.document={getElementById:el,querySelectorAll:()=>[]};"
     )
@@ -662,3 +662,62 @@ def test_a_fund_launched_later_is_measured_from_its_launch(still, late):
     assert out["k"] == pytest.approx(bc.book_multiples(data)["b"], rel=1e-9)
     r = np.diff(out["y"]) / np.array(out["y"][:-1])
     assert np.std(r[late:], ddof=1) * np.sqrt(252) == pytest.approx(0.10, rel=1e-6)
+
+
+def test_the_compact_chart_keeps_the_controls_and_folds_the_method():
+    """The card page of the research home page (G284): start and volatility above, the method under one fold."""
+    g = growth()
+    cash = pd.Series(0.0, index=g.index)
+    kw = dict(kind="growth", cash=cash, same_vol="open")
+    full = bc.book_chart(g, specs(), **kw)
+    small = bc.book_chart(g, specs(), compact=True, **kw)
+    assert "怎么比" in small and "起点" in small
+    assert "<summary>这些数怎么算的</summary>" in small
+    assert "<summary>这些数怎么算的</summary>" not in full
+
+
+def told(table: str) -> list:
+    """The rows of a drawn table, each cell under the name of its column."""
+    head, *rows = [
+        re.findall(r"<t[dh]>(.*?)</t[dh]>", row) for row in table.split("</tr>")[:-1]
+    ]
+    return [dict(zip(head, row)) for row in rows]
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_the_compact_table_says_what_the_full_one_says():
+    """The two forms have a table each. A mix booked at different hours is read at its own volatility in both (G278)."""
+    g, cash = uneven()
+    sharpe = {}
+    for times in (1.0, 1.25):
+        two = specs()
+        two["b"].vol_times = times
+        full, small = (
+            told(
+                drawn_table(bc.book_chart(g, two, kind="growth", cash=cash, compact=c))
+            )
+            for c in (False, True)
+        )
+        assert len(small) == 2 and list(small[0])[:3] == ["账本", "夏普", "最大回撤"]
+        assert small == [{k: row[k] for k in small[0]} for row in full]
+        assert {row["每年波动"] for row in small} == {"10.0%"}  # the line itself too
+        sharpe[times] = float(small[1]["夏普"])
+    assert sharpe[1.25] == pytest.approx(sharpe[1.0] / 1.25, abs=0.01)
+    assert abs(sharpe[1.25] - sharpe[1.0]) > 0.1  # a table that forgot it would show
+
+
+def test_a_compact_chart_of_curves_at_one_volatility_has_no_switch_and_no_words_about_one():
+    g, cash = uneven()
+    own = {k: replace(s, excess=True) for k, s in specs().items()}
+
+    def read(mode):
+        html = bc.book_chart(g, own, kind="growth", same_vol=mode, compact=True)
+        return re.sub(r"<script>.*?</script>", "", html, flags=re.S)
+
+    at_ten = "两条线都放大或缩小到一年 10% 波动，冒的险一样，越陡越好。"
+    for mode, switch in (("open", True), ("only", False)):
+        text = read(mode)
+        for word in ("怎么比", "原样", "倍数"):
+            assert (word in text) is switch, (mode, word)
+        assert at_ten in text  # it is true of both
+        assert "<summary>这些数怎么算的</summary>" in text

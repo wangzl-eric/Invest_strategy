@@ -3,8 +3,8 @@
 # IDEA-047 — VIX/VIX3M inversion as a gate on equity risk parity: FAIL (with its comparator)
 
 Both pre-registered conditional tests **FAIL** the primary metric. Y = risk parity over
-SPY/EFA/EEM/EWJ/IWM (as in `cond_trend_gate_equity_rp`); the gate sends the whole book to cash
-on gated days. IBKR Tiered + 5 bps; vol-matched comparison; family `equity_risk_parity` (3 specs).
+SPY/EFA/EEM/EWJ/IWM (as in `cond_trend_gate_equity_rp`); the gate is read at the
+month-end rebalance only and sends the whole book to cash for the next month (5 of 209 month-ends for the VIX gate). IBKR Tiered + 5 bps; vol-matched comparison; family `equity_risk_parity` (3 specs).
 
 | | Gate rule | Window | Off days | Δ crisis-month mean (vol-matched) | t | BH p | Verdict |
 |---|---|---|---|---|---|---|---|
@@ -21,9 +21,9 @@ on gated days. IBKR Tiered + 5 bps; vol-matched comparison; family `equity_risk_
 ## Reading
 
 - **The pre-registered test fails**: 21 crisis months in 14 episodes is a small sample, and a gate
-  that is off ~2% of days moves few of them.
+  that is off at 5 of 209 month-ends moves few of them.
 - **Correction, 2026-12-23 (G280).** The next point is withdrawn. The gate's average gain over the 21 crisis months comes from two of
-  them, October 2008 (+5.3%) and March 2020 (+9.9%). In the other 19 it lost every time, 0.48% a month on average. The gate
+  them, October 2008 (+5.2%) and March 2020 (+9.8%). In the other 19 it lost every time, 0.50% a month on average. The gate
   was also read only at month-end, so this test says nothing for or against a daily gate.
 - **(Withdrawn) Directionally, the term structure beats trailing realised vol on every number** (drawdown −18.5%
   vs −27.6%, Sharpe 0.28 vs 0.24, crisis months −3.56% vs −4.10%) — the opposite of VERDICT-002's

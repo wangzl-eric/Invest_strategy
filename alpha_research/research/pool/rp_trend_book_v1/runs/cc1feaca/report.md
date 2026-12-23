@@ -79,7 +79,7 @@ Primary stream = the native replay at design capital (D7).
 
 ## Rigor battery
 
-| PSR | DSR | Sharpe 95% CI | MinBTL (days) | days | walk-forward OOS Sharpe (mean) | positive segments |
+| PSR | DSR | Sharpe 95% CI | MinBTL (days) | days | Sharpe by later sub-period, fixed rule (mean) | positive segments |
 |---|---|---|---|---|---|---|
 | 0.982 | 0.638 | 0.078 – 0.884 | 12814 | 4921 | 0.153 | 3/6 |
 

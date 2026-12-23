@@ -578,7 +578,7 @@ def card_page(v: state.View, row: pipeline.Row, links: FriendLinks) -> str:
         for n, s in enumerate(pipeline.STAGES)
     )
     cover = v.covers.get(row.id)
-    chart, plotly = page._topic_curve(row, cover, v.figures.get(row.id))
+    chart, plotly, _ = page._topic_curve(row, cover, v.figures.get(row.id))
     head = (
         f'<div class="thead"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　{row.id}</div>'
         f"<h1>{html.escape(row.zh or row.slug)}</h1>"

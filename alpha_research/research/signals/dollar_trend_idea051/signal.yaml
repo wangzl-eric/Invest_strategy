@@ -15,7 +15,8 @@
 #   state), raw log change (no z-score), the broad index rather than an EM-only basket (the only
 #   one in the lake). EWJ kept although the yen is itself a funding currency — dropping it after
 #   thinking about it would be a choice made on a guess about the result.
-# - Data: DTWEXBGS (FRED, in the lake since 2006-01, PIT lag 1 day, signed-off FRED ingest).
+# - Data: DTWEXBGS (FRED, in the lake since 2006-01, PIT lag 1 day as run, signed-off FRED ingest).
+#   2026-12-23: the H.10 release is weekly, so most days were read too early.
 # - n_trials = 12: window 63 vs 21 vs 126 (3) x universe all non-US vs EM only (2) x horizon
 #   21 vs 63 (2). Only this one spec is run.
 schema_version: 1

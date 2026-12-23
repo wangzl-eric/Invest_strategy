@@ -727,7 +727,7 @@ def review_report(manifest, run_id: str, store: StageStore, *, out_dir: Path) ->
         "",
         "## Rigor battery",
         "",
-        "| PSR | DSR | Sharpe 95% CI | MinBTL (days) | days | walk-forward OOS Sharpe (mean) | positive segments |",
+        "| PSR | DSR | Sharpe 95% CI | MinBTL (days) | days | Sharpe by later sub-period, fixed rule (mean) | positive segments |",
         "|---|---|---|---|---|---|---|",
         f"| {_f(b['psr'])} | {_f(b['dsr'])} | {_f(b['sharpe_ci_95'][0])} – {_f(b['sharpe_ci_95'][1])} | "
         f"{b['min_backtest_length_days']}{min_length_at(b)} | {b['n_days']} | "

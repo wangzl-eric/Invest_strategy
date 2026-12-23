@@ -4,6 +4,7 @@
 # BEFORE the first run — pre-registration. Nothing here may change after the run.
 # X = VIX/VIX3M (FRED VIXCLS/VXVCLS, availability-dated, VIX3M from 2007-12); the whole equity
 # book goes to cash (SGOV/BIL) on days the ratio closes above 1.10, else unchanged.
+# (2026-12-23: the engine reads this at month-end rebalances only.)
 # CAVEAT, stated up front: the 1.10 level comes from the 2026-10-18 VIX study (IDEA-047's card),
 # whose sample overlaps this window — an in-sample threshold that biases the test in X's favour.
 # Y = the same equity risk-parity book as cond_trend_gate_equity_rp (SPY/EFA/EEM/EWJ/IWM).

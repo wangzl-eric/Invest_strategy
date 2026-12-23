@@ -11,7 +11,7 @@ Checks (thresholds fixed before the first run, 2026-10-18)
   L3  Percent units within [-20, 100], other units >= 0 FAIL; a series whose FRED title starts with
       "Net Percentage" (share tightening minus share easing) within [-100, 100] (G245, lead 2026-12-22:
       DRTSCILM's net easing of -32.4 is a real value)
-  L4  value_available_at = date + registered lag at 09:00 ET FAIL
+  L4  value_available_at = date + registered lag (or the weekly release rule, G286) at 09:00 ET FAIL
   L5  T10Y2Y = DGS10 - DGS2 within 0.011 on >= 99% of common dates FAIL;
       ZQ expiry settle = 100 - mean daily DFF of the month (CME, lake futures chain):
       share within 0.5 bp < 95% WARN, < 80% FAIL;

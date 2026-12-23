@@ -4,6 +4,7 @@
 # 2026-12-02: closed by researcher etf-theme-xs, plan G23 (stop condition 2, reviewer theme_stop-2 clear).
 # Check: python -m alpha_research.lead deliverable --theme etf-theme-xs --level final
 theme: etf-theme-xs
+zh: 行业和主题轮动
 researcher: etf-theme-xs
 opened: 2026-12-01
 status: closed  # open | closed

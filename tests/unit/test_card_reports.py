@@ -478,9 +478,9 @@ class TestPage:
         links = self.links(reports.Reports(reports.Pick(self.one())))
         row = self.row(bucket="done", verdict="关闭：没有边际")
         block = page._report_block(row, links)
-        assert "没有回测：停在探索分析" in block and "关闭：没有边际" in block
-        assert "没有回测：停在探索分析" in page._tile_reports(row, links)
-        assert "没有回测：停在探索分析" in page._report_block(self.row(bucket="active"), links)
+        assert "还没做过正式检验" in block  # one wording for every card without a test (G284)
+        assert "回测报告" not in page._tile_reports(row, links)
+        assert "还没做过正式检验" in page._report_block(self.row(bucket="active"), links)
 
     def test_a_tested_card_without_exploration_says_so(self):
         links = self.links(reports.Reports(None, reports.Pick(self.one("筛选"))))
@@ -500,7 +500,7 @@ class TestPage:
     def test_a_card_without_a_page_says_so_and_its_tile_stays_clean(self):
         links = self.links(None)
         block = page._report_block(self.row(), links)
-        assert "还没有探索分析" in block and "还没有回测" in block
+        assert "还没有探索分析" in block and "还没做过正式检验" in block
         assert (
             links.report(self.row(), EXP) == ""
             and page._tile_reports(self.row(), links) == ""

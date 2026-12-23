@@ -31,6 +31,10 @@ A caller may tighten a limit, never loosen it.
 
 Integer sizing is not done here: the review's native replay sizes the netted targets in
 whole shares with ``sizing.ShareSizer`` and the no-trade band.
+
+The risk contributions in the result are measured on the sleeves *before* the per-instrument cap (step 6). When the
+cap binds, the book's real shares differ (the five-sleeve core: equity 30%, credit 25%, commodities 22%,
+inflation-linked 14%, Treasuries 9%, not 20% each; note of 2026-12-23).
 """
 
 from __future__ import annotations

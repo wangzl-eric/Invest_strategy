@@ -72,7 +72,7 @@ TITLE_KINDS: Sequence[Tuple[str, re.Pattern]] = (
 RULE_ZH = (
     "先看标题：UP- 开头，或写明是独立核对、方法论、规则草稿的，算流程与规则；DATA 开头算数据；"
     "TOOL-、DASH-、FLEX-、WP- 开头算工具与代码；写了卡号（IDEA-NNN）、主题关闭或主题筛查，而且确实改了研究文件的，算研究产出。"
-    "标题定不了，再数改动的文件：哪一类超过一半就算哪一类。每个 PR 都会改的文件（研究日志、目录、指南、测试）不数。"
+    "标题定不了，再数改动的文件：哪一类超过一半就算哪一类。每次改动都会碰的文件（研究日志、目录、指南、测试）不数。"
     "两步都定不了的列为未分类。"
 )
 
@@ -90,7 +90,7 @@ STRICT_NOT = re.compile(
     re.I,
 )
 STRICT_RULE_ZH = (
-    "严格口径只算做出了卡片、探索分析、试验或评审的 PR：在宽口径算研究产出的 PR 里，新写了一张卡片，"
+    "严格口径只算做出了卡片、探索分析、试验或评审的改动：在宽口径算研究产出的改动里，新写了一张卡片，"
     "或新增、改动了探索分析（eda.md、eda_plan.md）、筛选的设定或报告、策略池的清单、对抗性审查的提案，才算；"
     "标题写着独立核对、章程、重新生成、重新渲染、主管读法的不算。"
 )
@@ -133,7 +133,7 @@ def classify(commit: Commit) -> Tuple[str, str]:
         if 2 * n > total:
             return kind, f"文件：{n}/{total}"
         return "unclassified", "文件：没有哪一类超过一半"
-    return "unclassified", "只改了每个 PR 都会改的文件"
+    return "unclassified", "只改了每次改动都会碰的文件"
 
 
 def monday(day: date) -> date:

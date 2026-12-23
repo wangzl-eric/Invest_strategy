@@ -107,6 +107,10 @@ def load_fred(
     blank where it has none. Putting that on trading days by hand loses values: see
     ``pit.as_of`` for the two ways (G123, G129). ``eda run`` refuses the second one
     (:mod:`knowledge.shared.eda.blank_rows`).
+
+    An H.10 series (``DTWEXBGS``, ``DEX*``) steps once a week here: never take daily changes,
+    volatility or beta of it by availability date, with or without ``on`` (G286). Compute them
+    on ``reference_date``, then date the result with ``pit.available_dates``.
     """
     from alpha_research.quant_data.pit import as_of
     from alpha_research.signals.bundle import load_bundle

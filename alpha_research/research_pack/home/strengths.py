@@ -160,37 +160,38 @@ def judge(
     earns = own >= EARNS
     falls = _in_falls(f)
     if falls == "gains":
-        e.strong.append("大盘大跌时反而赚")
+        e.strong.append("标普大跌时反而赚")
     elif falls == "flat" and earns:
-        e.strong.append("大盘大跌时几乎不跟着跌")
+        e.strong.append("标普大跌时几乎不跟着跌")
     elif falls == "half" and earns:
-        e.strong.append("大盘大跌时只跌一半左右")
+        e.strong.append("标普大跌时只跌一半左右")
     deep = f.dd / f.mkt_dd if f.dd is not None and f.mkt_dd else None
     if deep is not None and deep <= SMALLER and earns:
-        e.strong.append("回撤也小" if e.strong else "回撤比大盘小")
+        e.strong.append("回撤也小" if e.strong else "回撤比标普小")
     if own >= spy + GAP:
-        e.strong.append("赚得也比大盘多" if e.strong else "同样波动下赚得比大盘多")
+        e.strong.append("赚得也比标普多" if e.strong else "同样波动下赚得比标普多")
     if not e.strong and earns and f.corr is not None and abs(f.corr) < 0.2:
-        e.strong.append("和大盘不同步")
+        e.strong.append("和标普不同步")
 
     if own < -0.05:
         e.weak.append("长期还不如放现金")
     elif not earns:
         e.weak.append("长期和放现金差不多")
     elif own < spy - GAP:
-        e.weak.append("赚得比大盘少")
+        e.weak.append("赚得比标普少")
     elif rival is not None and own < rival + 0.05:
-        e.weak.append(f"没比{rival_zh}赚得多")
+        gap = [" " if t.isascii() else "" for t in (rival_zh[:1], rival_zh[-1:])]
+        e.weak.append(f"没比{gap[0]}{rival_zh}{gap[1]}赚得多")
     elif own < spy + 0.05:
-        e.weak.append("没比大盘多赚")
+        e.weak.append("没比标普多赚")
     if falls in ("gains", "flat") and e.strong and long_only is not None:
         also = _in_falls(long_only)
         if also in ("half", "falls"):
             e.weak.append("只做多的版本照样跟着跌" if also == "falls" else "只做多的版本还是会跌一些")
     if len(e.weak) < 2 and falls == "falls":
-        e.weak.append("大盘大跌时照样跌")
+        e.weak.append("标普大跌时照样跌")
     if len(e.weak) < 2 and earns and deep is not None and deep >= DEEPER:
-        e.weak.append("回撤比大盘深")
+        e.weak.append("回撤比标普深")
     return e
 
 

@@ -11,6 +11,7 @@ server can send.
 
 from __future__ import annotations
 
+import html
 import json
 import mimetypes
 import os
@@ -186,11 +187,35 @@ class App:
             if kind == reports.HOME_COPY:
                 return _TO_HOME
             doors = self._doors(rel, where, kind, by_hand, sha)
-            blob = layer.dressed(blob, rel, kind, doors, outputs.page_note(rel))
+            note = outputs.page_note(rel) or self._stands(layer.about(rel)[1])
+            blob = layer.dressed(blob, rel, kind, doors, note)
         # the band is never a reason to lose the page
         except Exception as exc:  # noqa: BLE001
             print(f"no band on {rel}: {exc!r}", file=sys.stderr)
         return layer.no_upload(blob)
+
+    def _stands(self, card: str) -> str:
+        """Where the page's card stands today, for its band: a saved page still says "建议关闭" long after the decision
+        (G284). The state and the verdict are those of the card's own page, read from the records; '' if they cannot be.
+        """
+        if not card:
+            return ""
+        try:
+            v = self.home.view()
+            row = next((r for r in v.rows if r.id == card), None)
+            if row is None:
+                return ""
+            now = page.STATE_ZH[page.card_state(row, page.owner_cards(v))]
+            said = f"（{row.verdict}）" if row.verdict and row.verdict != now else ""
+            return (
+                f"这张卡现在：{html.escape(now + said)}。"
+                f'<a href="/topic/{card}">看原因和后来的事</a>'
+            )
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001 - the page and its band matter more than this line
+            print(f"no state on a page of {card}: {exc!r}", file=sys.stderr)
+            return ""
 
     def _doors(self, rel: str, where: str, kind: str, by_hand, sha: str) -> list:
         """The card's exploration and backtest pages other than this one, as (kind, its name, address)."""
@@ -245,8 +270,29 @@ class App:
                 body = self._dressed(body, rel, "repo", sha)
             return 200, kind, body
         if rel.endswith(".html") and not raw:
-            blob = self._dressed(blob, rel, "repo", sha)
+            blob = self._dressed(self._with_front(blob, rel, sha), rel, "repo", sha)
         return 200, _type(rel), blob
+
+    def _with_front(self, blob: bytes, rel: str, sha: str) -> bytes:
+        """An exploration that may not be edited (its growth chart is older than the shared one, G139) with the Chinese
+        front that waits in its study's folder (G284). The file is not changed; without the front the page still opens.
+        """
+        if not rel.endswith("_数据探索.html"):
+            return blob
+        try:
+            from alpha_research.research_pack.home import mdhtml
+
+            repo = self.home.repo(sha)
+            text = mdhtml.over_closed(
+                rel,
+                blob.decode("utf-8"),
+                repo.paths,
+                lambda p: self.home._text(repo, p),
+            )
+            return text.encode("utf-8")
+        except Exception as exc:  # noqa: BLE001 - the page matters more than its front
+            print(f"no front on {rel}: {exc!r}", file=sys.stderr)
+            return blob
 
 
 def _handler(app: App, port: int):

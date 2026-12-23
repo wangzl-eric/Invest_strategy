@@ -1,0 +1,416 @@
+"""The Chinese front of the pages made from English Markdown (G284): the words of a gate, the exchange-data rule, the
+page with its folded original, the marked section in a page of somebody's own, and the checks."""
+
+from __future__ import annotations
+
+import re
+import struct
+from pathlib import Path
+
+import pytest
+
+from alpha_research.research_pack.home import mdhtml, outputs, reports, zh_front
+
+pytestmark = pytest.mark.unit
+
+ROOT = Path(__file__).resolve().parents[2]
+RESEARCH = ROOT / "alpha_research/research"
+REPORTS = sorted(
+    p
+    for kind in ("signals", "conditions")
+    for p in RESEARCH.glob(f"{kind}/*/report.md")
+)
+STUDY = "knowledge/studies/2026-12-10_eda_one"
+
+
+def front(report: Path) -> zh_front.Front:
+    got = zh_front.screen_front(report.read_text(encoding="utf-8"), report.parent, ROOT)
+    assert got is not None, report
+    return got
+
+
+def report_of(folder: str) -> Path:
+    return next(p for p in REPORTS if p.parent.name == folder)
+
+
+class TestScreens:
+    def test_every_word_of_every_saved_report_is_in_the_dictionary(self):
+        assert len(REPORTS) >= 23
+        unknown = {p.parent.name: front(p).unknown for p in REPORTS if front(p).unknown}
+        assert unknown == {}
+
+    def test_the_conclusion_is_the_recorded_one_in_the_owners_words(self):
+        for p in REPORTS:
+            text = front(p).text
+            said = re.search(r"^结论：(没过|统计检验过线)。", text, re.M)
+            assert said, p
+            assert (said[1] == "统计检验过线") == zh_front.passed(
+                p.read_text(encoding="utf-8")
+            )
+            # 通过 is kept for what can go into the pool, and no page is a slogan or a ticket number
+            assert "通过" not in text and "——" not in text and "G2" not in text, p
+
+    def test_a_spec_on_exchange_data_is_found_from_its_inputs(self):
+        closed = {
+            p.parent.name for p in REPORTS if zh_front.reads_exchange_data(p.parent)
+        }
+        assert {"commodity_carry_xs_idea053", "policy_path_zq_idea050"} <= closed
+        assert not {"tsmom_12_1_track_a", "auction_cycle_ts_idea074_rs3"} & closed
+
+    def test_a_front_on_exchange_data_holds_no_measured_number_and_no_picture(self):
+        closed = [p for p in REPORTS if zh_front.reads_exchange_data(p.parent)]
+        assert closed
+        for p in closed:
+            got = front(p)
+            assert got.words_only and "![" not in got.text, p
+            assert zh_front._measured(got.text) == [], p
+            assert "只写文字" in got.text
+
+    def test_a_spec_that_uses_a_closed_signal_or_has_no_file_is_closed(self, tmp_path):
+        sig = tmp_path / "signals/a"
+        cond = tmp_path / "conditions/b"
+        sig.mkdir(parents=True)
+        cond.mkdir(parents=True)
+        assert zh_front.reads_exchange_data(sig)  # nothing known about it
+        (sig / "signal.yaml").write_text(
+            "signal_fn: mod:f\ninputs: [{kind: something_new}]\n"
+        )
+        (cond / "condition.yaml").write_text(
+            "conditioner: {fn: g, signals: [{signal: 'mod:f'}]}\n"
+        )
+        assert zh_front.reads_exchange_data(sig)
+        assert zh_front.reads_exchange_data(cond)
+
+    def test_a_front_has_no_number_its_report_does_not_have(self):
+        for p in REPORTS:
+            got = front(p)
+            if not got.words_only:
+                lost = zh_front.number_problems(
+                    got.text, [p.read_text(encoding="utf-8")]
+                )
+                # the rule line says how often the book trades (from the spec), not a result
+                assert lost == [], (p.parent.name, lost)
+
+    def test_a_control_behind_the_same_gate_is_called_that(self):
+        text = front(report_of("momentum_after_gain_xs_idea070")).text
+        assert "| 对照：等权拿着，也跟着同一个开关停 | 2.24% |" in text
+        assert "equal_weight 是等权一直拿着" not in text
+        # what the fund list earns without any gate stands under the table, as in the report
+        assert "从不停，夏普是 0.46（数字来自回测页），比只买 25 只的 0.23 高" in text
+        # this chart was drawn at one risk before the as-run chart was kept beside it
+        assert "每条线都调到一年 10% 的波动" in text
+
+    def test_the_replay_chart_is_read_as_what_it_shows(self):
+        # a screen: two books, both share by share; a condition: both ways to count
+        gone = front(report_of("momentum_after_gain_xs_idea070")).text
+        assert "（top_25）的夏普从 0.228 变成 0.039。少了一半以上" in gone
+        # the reason is the one the card's backtest page found, not a guess
+        assert "开关关掉以后，前面的算法还留着约四分之一的仓位" in gone
+        kept = front(report_of("duration_carry_ts_idea049")).text
+        assert "（long_flat）的夏普从 0.365 变成 0.358。几乎没变" in kept
+        assert "应该几乎重合" not in gone + kept
+        assert "应该几乎重合" in front(report_of("cond_vix_term_gate_equity_rp")).text
+
+    def test_a_negative_share_of_the_index_is_a_short_sale(self):
+        text = front(report_of("auction_cycle_ts_idea074_rs3")).text
+        assert "| 对照：卖空 0.06 份标普，拿 1.06 份现金 | -0.57 |" in text
+        assert "-0.06 份" not in text
+
+    def test_the_book_of_a_signal_is_called_what_it_does(self):
+        # each fund judged by itself has no high and low scores to choose between, a ranking has
+        alone = front(report_of("auction_cycle_ts_idea074_rs3")).text
+        ranked = front(report_of("bab_equity_xs_idea008")).text
+        assert "| 按信号买卖：看涨就买，看跌就卖空 | 0.98% |" in alone
+        assert "买高分" not in alone
+        assert "| 按信号买高分、卖空低分 |" in ranked
+
+    def test_a_label_nobody_translated_is_named(self):
+        p = report_of("tsmom_12_1_track_a")
+        text = p.read_text(encoding="utf-8")
+        got = zh_front.screen_front(
+            text.replace(
+                "![cumulative](",
+                "![strange_figure](report_assets/strange_figure.png)\n\n![cumulative](",
+            ),
+            p.parent,
+            ROOT,
+        )
+        assert "figure strange_figure" in got.unknown
+
+    def test_a_file_that_is_no_recorded_screen_has_no_front(self, tmp_path):
+        assert (
+            zh_front.screen_front("# Some other report\n\nText.\n", tmp_path, ROOT)
+            is None
+        )
+
+
+class TestSavedPages:
+    def test_every_screening_page_opens_with_its_front_and_keeps_every_word(self):
+        pages = [
+            p
+            for k in ("signals", "conditions")
+            for p in RESEARCH.glob(f"{k}/*/*_筛选.html")
+        ]
+        assert len(pages) >= 23
+        for page in pages:
+            text = page.read_text(encoding="utf-8")
+            md = page.with_name("report.md").read_text(encoding="utf-8")
+            assert 'lang="zh-CN"' in text[:300], page
+            title = re.search(r"<title>(.*?)</title>", text)[1]
+            assert re.search(r"[\u4e00-\u9fff]", title), page
+            assert text.index("结论：") < text.index('<details class="original"'), page
+            assert mdhtml.lost_words(md, text) == {}, page
+
+
+class TestPage:
+    MD = (
+        "# An English title\n\nThe rate is 4.25 percent.\n\n"
+        + "Some more words of plain English here. " * 12
+        + "\n\n![curve](figs/a.png)\n\n![other](figs/b.png)\n\n"
+        "| check | link | reads |\n|---|---|---|\n| `x` | t < 1, after the |r| control | holds |\n"
+    )
+    ZH = "<!-- of: {} -->\n# 中文标题\n\n结论：没有用。\n\n利率是 4.25%。\n\n![线](figs/a.png)\n\n怎么看：往上是涨。\n"
+
+    def tree(self, tmp_path):
+        folder = tmp_path / STUDY
+        (folder / "figs").mkdir(parents=True)
+        for name in "ab":
+            (folder / f"figs/{name}.png").write_bytes(b"\x89PNG-" + name.encode())
+        (folder / "eda.md").write_text(self.MD)
+        (folder / "eda_zh.md").write_text(self.ZH.format(mdhtml.digest(self.MD)[:12]))
+        return folder
+
+    def test_front_first_then_the_folded_original_and_a_figure_only_once(
+        self, tmp_path
+    ):
+        folder = self.tree(tmp_path)
+        assert mdhtml.convert(f"{STUDY}/eda.md", tmp_path) == ("written", [])
+        page = (folder / "eda.html").read_text()
+        assert "<title>中文标题</title>" in page and 'lang="zh-CN"' in page[:300]
+        fold = page.index('<details class="original"')
+        assert page.index("结论：没有用") < fold < page.index("An English title")
+        assert "英文原文（2026-12-10 写的" in page
+        assert page.count("data:image/png") == 2  # a.png above, b.png below
+        assert "见上面" in page[fold:]
+        assert mdhtml.lost_words(self.MD, page) == {}
+        assert mdhtml.is_copy_of_sibling(folder / "eda.html")
+
+    def test_the_page_is_made_again_when_only_the_front_moves(self, tmp_path):
+        folder = self.tree(tmp_path)
+        mdhtml.convert(f"{STUDY}/eda.md", tmp_path)
+        assert mdhtml.convert(f"{STUDY}/eda.md", tmp_path)[0] == "fresh"
+        page = folder / "eda.html"
+        assert mdhtml._stale_source(page, tmp_path) is None
+        zh = folder / "eda_zh.md"
+        zh.write_text(zh.read_text() + "\n还有一句。\n")
+        assert mdhtml._stale_source(page, tmp_path) == f"{STUDY}/eda.md"
+        assert mdhtml.convert(f"{STUDY}/eda.md", tmp_path)[0] == "written"
+        assert "还有一句" in page.read_text()
+
+    def test_a_bare_pipe_in_a_cell_does_not_break_the_table(self, tmp_path):
+        folder = self.tree(tmp_path)
+        page, _ = mdhtml.render(self.MD, f"{STUDY}/eda.md", tmp_path)
+        rows = re.findall(r"<tr>(.*?)</tr>", page, re.S)
+        assert [r.count("<td") for r in rows if "<td" in r] == [3]
+        assert "after the |r| control" in page
+        assert (folder / "eda.md").read_text() == self.MD  # the source stays
+
+    def test_the_row_of_idea_064_that_broke(self):
+        rel = "knowledge/studies/2026-12-01_eda_idea064_52w_high/eda.md"
+        md = (ROOT / rel).read_text(encoding="utf-8")
+        assert "after the |r| control" in md
+        page, _ = mdhtml.render(md, rel, None)
+        table = next(
+            t
+            for t in re.findall(r"<table.*?</table>", page, re.S)
+            if "volume_jumps_at_the_high" in t
+        )
+        rows = re.findall(r"<tr>(.*?)</tr>", table, re.S)
+        assert len({len(re.findall(r"<t[hd]", r)) for r in rows}) == 1
+        assert "after the |r| control" in table
+
+    def test_the_three_results_are_shown_alike(self):
+        rows = "".join(f"| 环 | 应该看到的很长很长的一句话 | {w} | 数 |\n" for w in zh_front.RESULTS)
+        text = f"# 题\n\n| 环节 | 应该看到 | 结果 | 关键数字 |\n|---|---|---|---|\n{rows}"
+        page, _, _ = mdhtml.render_front(zh_front.Front("题", text), "x", None)
+        got = re.findall(r'<td class="(\w+)" data-th="结果">(.*?)</td>', page)
+        assert got == [("yes", "成立"), ("no", "不成立"), ("unsure", "说不清")]
+        assert all(f"td.{c}" in mdhtml.FRONT_CSS for c, _ in got)
+
+    def test_a_very_wide_picture_slides_and_every_other_one_shrinks(self, tmp_path):
+        for name, wide, high in (("row", 3024, 384), ("one", 1500, 700)):
+            size = b"\x00\x00\x00\rIHDR" + struct.pack(">II", wide, high)
+            (tmp_path / f"{name}.png").write_bytes(b"\x89PNG\r\n\x1a\n" + size)
+        text = "# 题\n\n![十二格](row.png)\n\n![一张](one.png)\n"
+        page, missing, _ = mdhtml.render_front(zh_front.Front("题", text), "", tmp_path)
+        assert missing == [] and page.count("<img ") == 2
+        assert page.count('<span class="wide"><img ') == 1
+        assert page.index('class="wide"') < page.index('alt="十二格"') < page.index("一张")
+        assert "#zh-front .wide{display:block;overflow-x:auto" in mdhtml.FRONT_CSS
+
+
+class TestMarkedSection:
+    FRONT = zh_front.Front("标题", "# 标题\n\n结论：没有。\n")
+
+    def test_it_goes_on_top_once_and_changes_nothing_else(self):
+        own = "<style>.vx { color: red }</style>\n<div class='vx'><h1>Mine</h1></div>\n"
+        once, missing = mdhtml.put_front(own, self.FRONT, "x", None)
+        assert missing == [] and once.index("结论：没有") < once.index("Mine")
+        assert mdhtml._SECTION.sub("", once) == own
+        other = zh_front.Front("标题", "# 标题\n\n结论：改了。\n")
+        twice, _ = mdhtml.put_front(once, other, "x", None)
+        assert twice.count('id="zh-front"') == 1 and "结论：没有" not in twice
+        assert mdhtml._SECTION.sub("", twice) == own
+        assert mdhtml.front_of(twice) == mdhtml.digest(other.text)
+
+    def test_a_built_page_keeps_its_lead_box_and_its_english_is_folded(self):
+        words = "word another thing " * 30
+        own = (
+            '<html><head><meta name="built-by" content="build_page.py"></head><body><main>\n'
+            '<div class="note">这一页是 eda.md 原样转成的网页，仍是英文。</div>\n'
+            f'<section id="lead-note">主管的话</section>\n<h1 id="t">T</h1><p>{words}</p>\n</main></body></html>'
+        )
+        page, _ = mdhtml.put_front(own, self.FRONT, "x", None, "2026-12-07")
+        assert '<section id="lead-note">主管的话</section>' in page
+        fold = page.index('<details class="original"')
+        assert page.index("主管的话") < fold < page.index("这一页是 eda.md")
+        assert page.index("这一页是 eda.md") < page.index('<h1 id="t">')
+        assert page.count("这一页是") == 1
+        again, _ = mdhtml.put_front(page, self.FRONT, "x", None, "2026-12-07")
+        assert again == page
+
+    def test_the_english_of_a_page_somebody_made_is_folded_once(self):
+        words = "word another thing " * 40
+        style, script = "<style>.vx { color: red }</style>\n", "<script>draw()</script>"
+        own = f"{style}<div class='vx'><h1>Mine</h1><p>{words}</p></div>\n{script}\n"
+        page, _ = mdhtml.put_front(own, self.FRONT, "x", None, "2026-10-18")
+        fold = page.index('<details class="original"')
+        assert page.startswith(style) and page.index("结论：没有") < fold
+        assert fold < page.index("Mine") < page.index(script) < page.index("</details>")
+        assert "英文原文（2026-10-18 写的" in page
+        inside = page[page.index("</summary>\n", fold) + 11 : page.index("</details>")]
+        assert style + inside == own  # what was there is there, word for word
+        again, _ = mdhtml.put_front(page, self.FRONT, "x", None, "2026-10-18")
+        assert again == page
+
+    def test_the_fold_ends_with_the_text_and_spares_a_lead_box_and_a_tear_sheet(self):
+        words = "word another thing " * 40
+        own = f"<html><body><main><h1>Mine</h1><p>{words}</p></main><script>draw()</script></body></html>"
+        page, _ = mdhtml.put_front(own, self.FRONT, "x", None)
+        assert page.index("</details>") < page.index("</main>") < page.index("draw()")
+        assert "resize" in re.search(r'<details class="original"[^>]*>', page)[0]
+        boxed = own.replace("<h1>", '<section id="lead-note">主管的话</section><h1>')
+        for text, fold in ((boxed, True), (own, False)):
+            page, _ = mdhtml.put_front(text, self.FRONT, "x", None, fold=fold)
+            assert '<details class="original"' not in page and "结论：没有" in page
+
+    def test_zh_front_belongs_to_the_index_page_beside_it(self, tmp_path):
+        folder = tmp_path / "knowledge/studies/2026-10-18_old/report"
+        folder.mkdir(parents=True)
+        (folder / "index.html").write_text("<div>Mine</div>")
+        (folder / "zh_front.md").write_text("# 标题\n\n结论：没有。\n")
+        rel = "knowledge/studies/2026-10-18_old/report/zh_front.md"
+        assert mdhtml._stale_source(folder / "index.html", tmp_path) == rel
+        assert mdhtml.convert(rel, tmp_path) == ("written", [])
+        assert mdhtml._stale_source(folder / "index.html", tmp_path) is None
+        assert mdhtml.convert(rel, tmp_path) == ("fresh", [])
+
+    def test_a_tear_sheet_gets_one_chinese_line(self, tmp_path):
+        rel = f"{STUDY}/curve/tearsheet_a.html"
+        page = tmp_path / rel
+        page.parent.mkdir(parents=True)
+        page.write_text("<html><body><h1>Tear</h1></body></html>")
+        assert mdhtml._stale_source(page, tmp_path) == rel
+        assert mdhtml.convert(rel, tmp_path)[0] == "written"
+        assert "英文成绩单" in page.read_text() and "<h1>Tear</h1>" in page.read_text()
+        assert mdhtml._stale_source(page, tmp_path) is None
+
+    def test_an_old_page_that_may_not_be_edited_is_left_and_named(self, tmp_path):
+        folder = tmp_path / STUDY
+        folder.mkdir(parents=True)
+        name = "2026-12-10_IDEA-001_甲_数据探索.html"
+        (folder / name).write_text("<html><body>old chart</body></html>")
+        (folder / "eda.md").write_text("# T\n\nText.\n")
+        (folder / "eda_zh.md").write_text(
+            f"<!-- of: {mdhtml.digest('# T' + chr(10) * 2 + 'Text.' + chr(10))[:12]} -->\n# 题\n\n结论：没有。\n"
+        )
+        names = tmp_path / reports.RENAMES
+        names.parent.mkdir(parents=True)
+        names.write_text(f'unchanged:\n  "{STUDY}/{name}": abc\n')
+        assert mdhtml.convert(f"{STUDY}/eda_zh.md", tmp_path) == ("kept", [])
+        assert "old chart" in (folder / name).read_text()
+        assert mdhtml._stale_source(folder / name, tmp_path) is None
+        bad, warn = zh_front.exploration_problems(tmp_path)
+        assert bad == [] and len(warn) == 1 and "G139" in warn[0]
+
+
+class TestChecks:
+    EDA = (
+        "# EDA of something\n\n"
+        + "The basket earned 0.0021 a month over 112,340 days. " * 12
+        + "\n\n## 8. Conclusion\n\nRecommendation: close\n"
+    )
+
+    def study(self, tmp_path, day="2026-12-10", zh=None, eda=None, meta=""):
+        folder = tmp_path / f"knowledge/studies/{day}_eda_one"
+        folder.mkdir(parents=True)
+        (folder / "eda.md").write_text(eda or self.EDA)
+        (folder / "study.yaml").write_text("id: s\nkind: eda\n" + meta)
+        if zh is not None:
+            stamp = mdhtml.digest(self.EDA)[:12]
+            (folder / "eda_zh.md").write_text(f"<!-- of: {stamp} -->\n# 题\n\n{zh}\n")
+        return zh_front.exploration_problems(tmp_path)
+
+    def test_rounding_and_units_are_fine_an_invented_number_is_not(self):
+        src = ["earned 0.0021 on 120,000,000 shares, t 2.137, from 2003-05-01"]
+        ok = "赚 0.21%，也就是 21 个基点，1.2 亿股，t 是 2.14，标普 500，见 IDEA-064"
+        assert zh_front.number_problems(ok, src) == []
+        assert zh_front.number_problems("赚 0.35%，t 是 2.2", src) == ["0.35%", "2.2"]
+
+    def test_a_front_with_a_number_of_its_own_fails(self, tmp_path):
+        bad, _ = self.study(tmp_path, zh="结论：每月赚 0.21%，后来是 7.77%。")
+        assert len(bad) == 1 and "7.77%" in bad[0] and "0.21%" not in bad[0]
+
+    def test_a_front_written_for_an_older_english_text_fails(self, tmp_path):
+        bad, _ = self.study(tmp_path, zh="结论：没有。", eda=self.EDA + "\nAdded.\n")
+        assert len(bad) == 1 and "changed since" in bad[0]
+
+    def test_a_front_on_exchange_data_holds_words_only(self, tmp_path):
+        meta = "inputs:\n  - {name: x, dataset: databento/futures_chain/cme/1d}\n"
+        bad, _ = self.study(tmp_path, zh="结论：每月赚 0.21%。", meta=meta)
+        assert len(bad) == 1 and "words only" in bad[0]
+
+    def test_a_result_is_one_of_three_words(self, tmp_path):
+        head = "| 环节 | 应该看到 | 结果 | 关键数字 |\n|---|---|---|---|\n"
+        good = head + "| 压力 | 成交变多 | 成立 | 没有数字 |\n| 收益 | 涨 | 说不清 | 没有看 |"
+        assert self.study(tmp_path / "a", zh=good) == ([], [])
+        bad, _ = self.study(tmp_path / "b", zh=good.replace("| 说不清 |", "| 没有看 |"))
+        assert len(bad) == 1 and "结果" in bad[0] and "没有看" in bad[0]
+
+    def test_an_exploration_without_a_front_fails_from_the_24th_and_warns_before(
+        self, tmp_path
+    ):
+        bad, warn = self.study(tmp_path / "old", day="2026-12-23")
+        assert bad == [] and len(warn) == 1
+        bad, warn = self.study(tmp_path / "new", day="2026-12-24")
+        assert len(bad) == 1 and "no Chinese front" in bad[0] and warn == []
+
+    def test_a_running_or_a_chinese_exploration_needs_none(self, tmp_path):
+        running = self.EDA.split("## 8.")[0]
+        assert self.study(tmp_path / "a", day="2026-12-25", eda=running) == ([], [])
+        chinese = "# 探索\n\n" + "这个组合每个月都在亏钱。" * 20 + "\n\n## 8. Conclusion\n"
+        assert self.study(tmp_path / "b", day="2026-12-25", eda=chinese) == ([], [])
+
+    def test_the_repository_holds(self):
+        bad, _ = zh_front.exploration_problems(ROOT)
+        assert bad == []
+
+
+def test_a_template_is_never_offered_as_a_page():
+    paths = [
+        f"{STUDY}/{n}"
+        for n in ("eda.md", "page_template.html", "report/template.html", "page.html")
+    ]
+    shown = [i.path for i in outputs.listing(STUDY, paths, {})]
+    assert f"{STUDY}/page.html" in shown and f"{STUDY}/eda.md" in shown
+    assert not [p for p in shown if "template" in p]

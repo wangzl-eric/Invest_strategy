@@ -50,7 +50,9 @@ def signed(x, d: int = 2) -> str:
 
 
 def pct(x, d: int = 1) -> str:
-    return "—" if x is None or pd.isna(x) else f"{x * 100:.{d}f}%"
+    if x is None or pd.isna(x):
+        return "—"
+    return f"{round(x * 100, d) + 0.0:.{d}f}%"  # + 0.0: never "-0.0%"
 
 
 def h2(title: str) -> str:
@@ -363,7 +365,7 @@ def sec_dist(s) -> str:
         + chart(
             "月收益分布（2004-01 到 2025-09）",
             fig,
-            "三个小图同一个横轴。注意左边离主体很远的那几根。",
+            "三个小图同一个横轴。注意左边离主体很远的那几根。下面会用到两个数：超额峰度越大，极端日子比正态分布多得越多；偏度为负，表示大跌比大涨更大。",
             f"TIP 减 IEF（也就是买 TIPS、卖同期限国债）平时很温和，左尾几乎全来自两次抛售：去掉 2008 年 9–12 月和 2020 年 3 月，"
             f"它的日收益超额峰度从 {num(pa['kurt'], 1)} 降到 {num(pb['kurt'], 1)}，月收益偏度从 {signed(ma['skew'])} 变成 "
             f"{signed(mb['skew'])}。",
@@ -377,7 +379,6 @@ def sec_dist(s) -> str:
             ["名次", "日 TIP", "日 IEF", "日 TIP−IEF", "月 TIP", "月 IEF", "月 TIP−IEF"],
             worst,
         )
-        + "<p class='how'><b>怎么看：</b>超额峰度越大，极端日子比正态分布多得越多；偏度为负表示大跌比大涨更大。</p>"
     )
 
 
@@ -678,13 +679,18 @@ def sec_loadings(s) -> str:
         fig.add_hline(y=0, line=dict(color=GREY, width=0.8), row=i, col=1)
     fig.update_layout(barmode="group")
 
-    def cell(r):
-        return f"{r['b_real']:.1f}（t {r['t_real']:.1f}，R² {r['r2']:.2f}）"
+    def per_fund(cell):
+        return [
+            [FUND[f]] + [cell(L[f, p]) for p in PERIOD_COLOR] + [cell(L23[f])]
+            for f in funds
+        ]
 
-    rows = [
-        [FUND[f]] + [cell(L[f, p]) for p in PERIOD_COLOR] + [cell(L23[f])]
-        for f in funds
-    ]
+    head = ["基金"] + list(PERIOD_COLOR) + ["2023-01 起（稳健性）"]
+    rows = per_fund(lambda r: f"{r['b_real']:.1f}")
+    how_sure = "".join(
+        "<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>"
+        for r in per_fund(lambda r: f"t {r['t_real']:.1f}，R² {r['r2']:.2f}")
+    )
     return (
         h2("还有谁跟着实际利率走")
         + chart(
@@ -696,9 +702,11 @@ def sec_loadings(s) -> str:
             "2014–2021（−16.7）弱。",
             520,
         )
-        + table(
-            "对实际利率的敏感度（%/百分点）", ["基金"] + list(PERIOD_COLOR) + ["2023-01 起（稳健性）"], rows
-        )
+        + table("实际利率升 1 个百分点，各基金平均涨跌多少（%）", head, rows)
+        + "<details><summary>这些数有多准（t 和 R²，点开）</summary><p class='small'>t 的绝对值大约超过 2 才算和零分得开；"
+        "R² 是这只基金的涨跌里有多大一份跟着这两条利率走，1 是全部。</p><div class='wide'><table class='tight'><thead><tr>"
+        + "".join(f"<th>{x}</th>" for x in head)
+        + f"</tr></thead><tbody>{how_sure}</tbody></table></div></details>"
         + "<div class='box'><b>对一个同时拿着这些东西的底仓：</b>股票、信用债、国债看起来是三份风险，实际利率快速上升时它们一起跌："
         + "、".join(f"{n}跌 {abs(s['year_2022'][f]) * 100:.1f}%" for f, n in Y22)
         + f"，都在 2022 年。黄金那年只跌 {abs(s['year_2022']['GLD']) * 100:.1f}%：它也跟着实际利率走，但大部分涨跌来自别处（R² 0.19）。"
@@ -816,7 +824,7 @@ def build() -> Path:
         "<title>IDEA-063 通胀保值债 · 数据探索</title>"
         f"<style>{CSS}</style>{plotly_script()}</head><body>"
         "<h1>通胀保值债便宜的时候，是有人缺钱，还是市场预期通胀低了（IDEA-063）· 数据探索</h1>"
-        "<p class='sub'>2026-12-22 · 数据到 2025-09-30 · 研究目标 G268 · 这是探索页，不是回测报告</p>"
+        "<p class='sub'>2026-12-22 · 数据到 2025-09-30 · 这是探索页，不是回测报告</p>"
         + conclusion(s)
         + toc
         + "".join(body)

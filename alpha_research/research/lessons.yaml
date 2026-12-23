@@ -215,7 +215,7 @@ mistakes:
     last_seen: 2026-12-23
     zh_title: 解释说得比数据多
     zh_what: 数字没错，旁边的那句话却走远了。信用债那张卡的 0.43 是“收益率高的基金，股市跌时跌得更多”，发现库却写成“赚得更多”，而那张卡从来没有看过收益。
-    zh_touched: 六张卡的一句解释要改窄，没有结论改变。评审报告里把固定规则的后几段叫“样本外”，也是说大了。
+    zh_touched: 六张卡的一句解释已经改窄，没有结论改变。评审报告里把固定规则的后几段叫“样本外”，也是说大了。
     zh_found: 拿着每一句话，去找它依据的那个数，看数字说的是不是同一件事。
     guard: null
     zh_guard: 程序读不懂一句话有没有说过头。靠第二个人对着原数再读一遍。
@@ -234,7 +234,7 @@ mistakes:
       - python -m alpha_research.signals precheck
       - alpha_research/research_pack/home/page.py
     covers: part
-    zh_guard: 检验前的检查已经不能再用这条线；研究主页会给这类理由标上“历史”。旧报告和卡片正文还要逐处改。
+    zh_guard: 检验前的检查已经不能再用这条线；研究主页会给这类理由标上“历史”。这次查到的旧报告和卡片正文已经逐处改过。
     rule: P10
     examples: [IDEA-058, IDEA-061, IDEA-065, IDEA-075, IDEA-084, IDEA-100]
 
@@ -270,7 +270,7 @@ mistakes:
     last_seen: 2026-12-23
     zh_title: 写的规则和真正跑的不是一回事
     zh_what: VIX 开关那张卡写的是每天看，程序只在月末看一次，几天就过去的恐慌大多没看到。行业轮动策略有三条规则，其中一条在约 90% 的时间里根本没有数据。
-    zh_touched: 几张卡和底仓的说明要改。原来的“没过”仍然成立，但只对真正跑的那个版本成立，不能说没跑的版本也不行。
+    zh_touched: 几张卡和底仓的说明已经改过。原来的“没过”仍然成立，但只对真正跑的那个版本成立，不能说没跑的版本也不行。
     zh_found: 把规则的文字和程序真正产生的仓位逐日对照。
     guard:
       - python -m alpha_research.signals precheck

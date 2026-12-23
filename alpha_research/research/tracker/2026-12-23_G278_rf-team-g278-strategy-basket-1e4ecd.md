@@ -58,3 +58,16 @@
   `alpha_research/research/lineage/models.yaml` (M-228, M-229), `.gitignore`, `docs/plans/2026-12-23_strategy_basket.md`,
   `docs/guides/{research_home_page,strategy_pool_workflow}.md`, `alpha_research/portfolio/README.md`, `tests/unit/{test_basket,test_basket_page,test_book_chart,test_research_home,test_lineage}.py`
 - Status: COMPLETE
+
+### 2026-12-24 — G278: the basket with PR #469 and PR #470 merged in, and the lead's leftovers (researcher session strategy-basket)
+- `main` at 71d2478b merged in: PR #470's plain wording, compact chart, fold for long tables and three checks stay as they are on `main`; the basket's menu link, the link
+  放进篮子看, `same_vol="only"`, `vol_times`, `excess_name` and the `:excess` mark sit on top. One break without a conflict mark: the compact chart's own table did not know
+  `vol_times`; it does now, with a test.
+- The basket's chart uses that compact form, as the cards do: the Sharpe ratio comes first, the definitions are folded, and on a phone its table no longer has to be pushed sideways.
+- What a formal review came to is said once on the page, on the pool member's own line (IDEA-037: 在策略池, 候选，正式评审还没过).
+- Two gaps for a formal review of futures are closed. A RESEARCH_ONLY verdict is a pass that may not be traded yet and no longer reads 评审还没过; such a book is said to
+  need margin, not a loan. Found on the way: a reviewed futures book with shorts would have been called for comparison only, which is the rule for ETFs. None of the nine saved
+  reviews is of futures, so no number on the page changed.
+- Files: `alpha_research/research_pack/home/{basket,page,findings_view}.py`, `knowledge/shared/book_chart.py`, `docs/guides/{research_home_page,strategy_pool_workflow,model_lineage}.md`,
+  `docs/plans/2026-12-23_strategy_basket.md`, `tests/unit/{test_basket_page,test_book_chart,test_research_home}.py`
+- Status: COMPLETE

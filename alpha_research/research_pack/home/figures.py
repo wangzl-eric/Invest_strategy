@@ -122,13 +122,22 @@ class Figure:
     thumb: str = ""  # the same image, small, for the cover
 
 
-# The caption of a cover whose page cannot take ``data-cover`` yet: the page also holds a growth chart from before the
+# The caption of a cover whose page gives it none that names the picture. IDEA-089: the page also holds a growth chart from before the
 # shared book chart, and the G139 check refuses any edit until that chart is redrawn. Its template carries the same
 # words, so a rebuilt page brings them itself and the entry here goes.
 WORDED = {
     "IDEA-089_VIX倒挂撤信用基金_数据探索.html": "每次报警撤出信用基金，比不撤多赚多少（%，扣成本前）。最高的灰柱是 2020 年 3 月，"
     "不算数；其余 33 次平均 −0.32%，24 次亏钱",
+    "IDEA-093_抢美元信号转现金_数据探索.html": "两次抢现金时，各只基金跌了多少",
+    "IDEA-097_做陡动量替代久期_数据探索.html": "10 年减 2 年利率差，1976 到 2021 年",
+    "IDEA-106_问卷动能落后减仓_数据探索.html": "问卷分、实际数据分，和两者之差（2001 到 2025 年，月末）",
 }
+# Pages whose picture says nothing at the size of a cover (small English panels, drawn from exchange data that is not
+# redrawn here): the card shows its conclusion in words until its page has a chart that can be drawn (G284).
+WORDS_ONLY = (
+    "IDEA-073_套保方付钱ETF收_数据探索.html",
+    "IDEA-088_期权链先发下跌警报_数据探索.html",
+)
 WORDS = Figure("", "")  # what a page that asks for words is read as
 
 
@@ -160,17 +169,34 @@ def _zh(text: str) -> bool:
     return bool(re.search("[\u4e00-\u9fff]", text))
 
 
-def brief(name: str) -> str:
-    """A line's name for the colour key: without the ids and the remarks in brackets."""
+#: names a page wrote in its own shorthand, in words (the letters stand in the formulas of those pages)
+PLAIN = {
+    "S 问卷分": "问卷分",
+    "H 实际数据分": "实际数据分",
+    "G = S − H": "两者之差",
+}
+
+
+def brief(name: str, short: Optional[Dict[str, str]] = None) -> str:
+    """A line's name for the colour key: without the ids and the remarks in brackets. ``short``: model id -> its short
+    name in the lineage registry, which says it best."""
+    model = re.match(r"M-\d{3}\b", name)
+    if model and short and short.get(model[0]):
+        return short[model[0]]
+    for said, words in PLAIN.items():
+        if name.startswith(said):
+            return words
     said = re.sub(r"M-\d+\s*|IDEA-\d+\s*", "", name)
     return re.sub(r"（[^（）]*）|\([^()]*\)", "", said).strip() or said
 
 
-def keys(f: "Figure") -> List[Tuple[str, str, str]]:
+def keys(
+    f: "Figure", short: Optional[Dict[str, str]] = None
+) -> List[Tuple[str, str, str]]:
     """(class of its colour, sign, name) of every named line of a figure with two or more; [] for one line alone."""
     if len(f.series) < 2:
         return []
-    names = [brief(s.name) for s in f.series]
+    names = [brief(s.name, short) for s in f.series]
     if len(set(names)) < len(names):
         names = [s.name for s in f.series]
     return [
@@ -199,6 +225,13 @@ def short(f: "Figure") -> str:
     return said + remarks(f)
 
 
+def tile(f: "Figure") -> str:
+    """The caption under a cover: the picture's name and nothing else. What was left out stands on the card's page."""
+    if f.growth:
+        return short(f)
+    return f.own or re.split("[。；]", short(f).split("（这里只画了")[0])[0]
+
+
 def lender(f: "Figure", card: str) -> str:
     """The card whose page this figure stands on, when it is not ``card`` (IDEA-099 is told on IDEA-097's page)."""
     ids = re.findall(r"IDEA-\d+", f.source.rsplit("/", 1)[-1])
@@ -222,7 +255,7 @@ def remarks(f: "Figure") -> str:
         names = [s.name for s in f.series if s.name]
         few = 0 < len(names) == len(f.series) < 4
         said = f"（这里只画了：{'、'.join(names)}）" if few else "（这里只画了原图的一部分）"
-    told = "、".join(w for _, w in f.refs if w)
+    told = "、".join(w for _, w in f.refs if w).replace("12-1 动量", "普通动量")
     return said + (f"；虚线：{told}" if told else "")
 
 
@@ -503,26 +536,12 @@ def from_notebook(text: str, source: str) -> Optional[Figure]:
     return None
 
 
-def picture_of_notebook(text: str, source: str) -> Optional[Figure]:
-    for heading, data, file in _outputs(text):
-        for mime in ("image/png", "image/jpeg"):
-            body = data.get(mime)
-            if body and PLOTLY not in data:
-                body = "".join(body) if isinstance(body, list) else body
-                got = _picture(
-                    f"data:{mime};base64,{body}", heading, source, f"{heading} {file}"
-                )
-                if got:
-                    return got
-    return None
-
-
 def read(text: str, name: str, bills: Optional[Bills] = None) -> Optional[Figure]:
     """The main figure of one page or notebook: the one it names, else the first chart that can be drawn, else the first
     saved picture a tile can show. ``bills`` gives the bill rate of the days it is asked for.
     """
     if name.endswith(".ipynb"):
-        return from_notebook(text, name) or picture_of_notebook(text, name)
+        return from_notebook(text, name)  # never a saved picture: small and English
     text = _lean(text)
     return (
         picture_of_page(text, name, marked=True)
@@ -533,6 +552,8 @@ def read(text: str, name: str, bills: Optional[Bills] = None) -> Optional[Figure
 
 def wants_words(text: str, name: str) -> bool:
     """True for a page that asks for no picture (``data-cover="none"``): its study's notebooks are not tried either."""
+    if name.rsplit("/", 1)[-1][11:] in WORDS_ONLY:
+        return True
     return name.endswith(".html") and bool(
         re.search(r"<[^<>]*\bdata-cover=[\"']none[\"']", text)
     )
@@ -894,8 +915,15 @@ def svg(f: Figure, w: int = 300, h: int = 128) -> str:
             y_range=None,
         )
     big = w > 400
+    if _too_long(
+        f, w
+    ):  # bars whose names would be cut: on their side each name has a line of its own
+        f = replace(f, lying=True)
     # the small one is a cover: its label stands above the drawing, not on it
     pl, pr, pt, pb = (120 if f.lying and big else 34), 8, (12 if big else 28), 18
+    beside = _beside(f, w, h - pt - pb)
+    if beside:
+        pl = 12 + 9 * max(map(len, f.x_words))
     bars = [s for s in f.series if s.kind == "bars"]
     sizes = [q for s in f.series for q in s.y if q is not None]
     sizes += [v for v, _ in f.refs]
@@ -926,7 +954,13 @@ def svg(f: Figure, w: int = 300, h: int = 128) -> str:
     if a == b:
         a, b = a - 1, b + 1
     # bars on their side in a narrow drawing: each name stands above its bar, which takes the lower half of its place
-    named = f.lying and not big and f.x_kind == "words" and len(f.x_words) <= 6
+    named = (
+        f.lying
+        and not big
+        and not beside
+        and f.x_kind == "words"
+        and len(f.x_words) <= 6
+    )
     pt += 8 if named else 0  # the first name stands clear of the label in the corner
     long, tall = w - pl - pr, h - pt - pb
 
@@ -1012,19 +1046,57 @@ def svg(f: Figure, w: int = 300, h: int = 128) -> str:
                 *ends
             )
         )
-    out.append(_words(f, a, b, across, w, h, pl, pr))
+    out.append(_words(f, a, b, across, w, h, pl, pr, beside))
     names = "、".join(s.name for s in f.series[:COLOURS] if s.name)
     what = short(f) if f.growth or f.own else f.title or short(f)
     said = html.escape(f"{LABEL}：{what}" + (f"（{names}）" if names else ""))
     return (
-        f'<svg viewBox="0 0 {w} {h}" preserveAspectRatio="none" role="img" aria-label="{said}"><title>{said}</title>'
+        f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{said}"><title>{said}</title>'
         + "".join(out)
         + "</svg>"
     )
 
 
+def _room(w: int, n: int) -> int:
+    """How many characters fit under each of ``n`` standing bars."""
+    return max(3, int((w - 42) / max(n, 1) / 9))
+
+
+def _too_long(f: Figure, w: int) -> bool:
+    n = len(f.x_words)
+    return (
+        f.x_kind == "words"
+        and not f.lying
+        and 0 < n <= (14 if w > 400 else 6)
+        and any(s.kind == "bars" for s in f.series)
+        and all(s.kind != "line" for s in f.series)
+        and max(map(len, f.x_words)) > _room(w, n)
+    )
+
+
+def _beside(f: Figure, w: int, tall: int) -> bool:
+    """A small drawing with many lying bars has no room for a name above each: short names stand left of them."""
+    n = len(f.x_words)
+    return (
+        f.lying
+        and w <= 400
+        and f.x_kind == "words"
+        and 0 < n <= 6
+        and tall / n < 18
+        and max(map(len, f.x_words)) <= 9
+    )
+
+
 def _words(
-    f: Figure, a: float, b: float, across, w: int, h: int, pl: int, pr: int
+    f: Figure,
+    a: float,
+    b: float,
+    across,
+    w: int,
+    h: int,
+    pl: int,
+    pr: int,
+    beside: bool = False,
 ) -> str:
     """The labels of the places: the two ends of a line, or the names of a few bars."""
     big = w > 400
@@ -1032,12 +1104,12 @@ def _words(
         room = 14 if big else 6
         if len(f.x_words) > room:
             return ""
-        if f.lying and not big:
+        if f.lying and not big and not beside:
             return "".join(
                 f'<text class="ax" x="{pl}" y="{across(i) - 3:.1f}">{html.escape(_cut(t, 24))}</text>'
                 for i, t in enumerate(f.x_words)
             )
-        size = max(3, int((w - pl - pr) / max(len(f.x_words), 1) / 9))
+        size = _room(w, len(f.x_words))
         if f.lying:
             return "".join(
                 f'<text class="ax" x="{pl - 6}" y="{across(i) + 3:.1f}" text-anchor="end">{html.escape(_cut(t, 14))}</text>'

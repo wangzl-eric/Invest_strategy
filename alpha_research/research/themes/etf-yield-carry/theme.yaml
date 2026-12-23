@@ -4,6 +4,7 @@
 # 2026-12-09: IDEA-083 closed by the lead after G87's EDA (DX54); theme closed by researcher ml-lit-basis (goal G88, the theme's stop rule): close_memo.md and share_report.md.
 # Check: python -m alpha_research.lead deliverable --theme etf-yield-carry --level final
 theme: etf-yield-carry
+zh: ETF 的收益率差
 researcher: ml-lit-basis
 opened: 2026-12-09
 status: closed  # open | closed

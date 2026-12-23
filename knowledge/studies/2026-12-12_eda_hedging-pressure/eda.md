@@ -6,8 +6,8 @@ P7 look · plan: [eda_plan.md](eda_plan.md), committed and pushed before any dat
 
 ## 1. Economic logic
 
-**The payer is real and shows in the positions; whether it pays a premium, a test on 20 roots from 2010 could not
-tell (pass probability 0.059).** In 19 of the 20 CME commodity roots the producers and merchants are net short in 60% or more of report weeks
+**The payer is real and shows in the positions; whether it pays a premium has not been tested: no return was
+read.** In 19 of the 20 CME commodity roots the producers and merchants are net short in 60% or more of report weeks
 (median 98% of weeks, 2006-06 to 2025-09). The side that takes their changes is mostly managed money: managed money
 and the swap dealers together absorb a median 94% of the hedgers' weekly changes, and managed money's weekly changes
 correlate −0.76 with the hedgers' (the swap dealers' −0.14). That is the thesis read in positions: the hedger

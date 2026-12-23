@@ -16,6 +16,9 @@ option prices already hold it.
 
 ## 2. Implications: results
 
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `limits_at_size` was refuted because the book stays under 9% volatility with all limits on: this problem is there. `power` was refuted because the chance was under 0.10 (history: that line was abolished on 2026-12-21, DX165).*
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** returns_size (returns), known_vix (trace).
 > **Failure conditions not found in the data:** fail_qe (qe_expanding), limits_at_size (limits), power (power).

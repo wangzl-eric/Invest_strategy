@@ -275,7 +275,11 @@ def _stamp_charter(root: Path, ids: List[str]) -> List[str]:
 
 
 def reason_problems(text: str) -> List[str]:
-    """``card_reasons_zh.yaml``: each entry has ``zh`` and ``of``; ``rule`` (stopped | mentions) needs a written ``why``."""
+    """``card_reasons_zh.yaml``: each entry has ``zh`` and ``of``; ``rule`` (stopped | mentions) needs a written ``why``.
+
+    Three more may stand there: ``short`` (at most 12 characters: what stopped a card whose test cleared), ``lacks`` (what
+    it still needs) and ``ask`` (``title``, ``question``, ``default``: what its reason leaves with the owner).
+    """
     from alpha_research.research_pack.home import pipeline
 
     data, why = pipeline.read_yaml(text)
@@ -284,9 +288,21 @@ def reason_problems(text: str) -> List[str]:
         if (
             not isinstance(e, dict)
             or not {"zh", "of"} <= set(e)
-            or set(e) - {"zh", "of", "rule", "why"}
+            or set(e) - {"zh", "of", "rule", "why", "short", "lacks", "ask"}
         ):
-            out.append(f"{cid}: needs zh and of, and optionally rule and why")
+            out.append(
+                f"{cid}: needs zh and of, and optionally rule, why, short, lacks and ask"
+            )
+        elif len(str(e.get("short") or "")) > 12:
+            out.append(f"{cid}: short is longer than 12 characters")
+        elif "ask" in e and (
+            not isinstance(e["ask"], dict)
+            or not all(e["ask"].get(k) for k in ("title", "question"))
+            or set(e["ask"]) - {"title", "question", "default"}
+        ):
+            out.append(
+                f"{cid}: ask needs a title and a question, and may have a default"
+            )
         elif "rule" in e and (
             e["rule"] not in pipeline.RULE_MARKS or not str(e.get("why") or "").strip()
         ):

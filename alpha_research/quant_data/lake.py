@@ -55,6 +55,7 @@ import pyarrow.parquet as pq
 
 from alpha_research.quant_data.connectors.databento_futures import SETTLE_TZ
 from alpha_research.quant_data.duck import fetch_frame
+from alpha_research.quant_data.pit import hold_until_release
 from alpha_research.quant_data.qconfig import QuantDataSettings
 from alpha_research.quant_data.spec import DatasetLayer
 
@@ -469,6 +470,9 @@ def scan(
     ``filters`` maps a column to a scalar or a sequence (rendered as ``IN``).
     Prefer :func:`get_futures_chain` / :func:`get_option_chain`, which add the
     partition pruning specific to each layout.
+
+    FRED series of a weekly release (H.10, H.4.1) come back dated by the later of the
+    stored availability and the release rule (:func:`~alpha_research.quant_data.pit.hold_until_release`).
     """
     start_d = _as_date(start)
     end_d = _as_date(end) if end is not None else pd.Timestamp.today().date()
@@ -497,14 +501,26 @@ def scan(
             where.append(f'"{column}" = ?')
             params.append(value)
 
+    # A stored availability can predate a release rule in ``pit.py``: read the later of the two dates
+    # (G286). ``alfred_us`` stores real publication days and is left alone.
+    hold = (
+        pit and kind == "macro" and provider == "fred" and universe in (None, "global")
+    )
+    selected = _select_columns(names, columns, pit)
+    if hold and selected != "*":
+        selected += ', "series_id"'  # the rule goes by series
+
     df = _scan(
         [ds.glob() for ds in found],
-        columns=_select_columns(names, columns, pit),
+        columns=selected,
         where=where,
         params=params,
         partition_keys=found[0].partition_keys,
     )
-    return _finalize(df, pit=pit, time_col=time_col, anchor=pit_anchor)
+    df = _finalize(df, pit=pit, time_col=time_col, anchor=pit_anchor)
+    if hold and {"series_id", "reference_date"} <= set(df.columns):
+        df = hold_until_release(df)
+    return df
 
 
 def get_futures_chain(

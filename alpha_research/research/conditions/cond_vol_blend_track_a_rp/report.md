@@ -53,6 +53,8 @@ Checked against the data: [failtest.md](failtest.md).
 
 Vol matching de-levered the **ungated** book (k = 0.516); mean gate 0.483.
 
+Note, 2026-12-23: about a third of the loss is the comparison, not the gate. The gated book parks its money in cash funds, which paid a little less than the bill rate the plain book gets on its cash. The sign does not change.
+
 ## Books
 
 | | ungated (raw) | gated (raw) | ungated (vol-matched) | gated (vol-matched) |

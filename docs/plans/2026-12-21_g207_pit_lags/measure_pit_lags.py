@@ -1,5 +1,8 @@
 """G207: when was each FRED series in pit.py's lag table really first published? (2026-12-21, researcher session spare-4)
 
+Ran before G286 (2026-12-23). H.10 and H.4.1 are release rules in pit.py since then, so this script needs pit.py as of
+commit 05836eed.
+
 Reads ALFRED (FRED's vintage archive) for every series in ``PUBLICATION_LAG_DAYS`` and compares each observation's
 first publication day with the day ``apply_publication_lag`` makes it visible: reference date + lag. Reads no price,
 no return, no ledger; writes two CSV files beside this script.

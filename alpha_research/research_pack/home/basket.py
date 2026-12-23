@@ -63,8 +63,10 @@ TIERS = {
 ACTIONS = ("look", "keep", "drop")
 #: beside every number that rests on a run whose spec folder holds WITHHELD.md (G262)
 PRIVATE = "只在本机看，不要外传（交易所授权）"
-#: said of a review that gave no PASS, wherever its book or its pool entry stands
+#: said of a formal review by the ledger's verdict, unless it is PASS. RESEARCH_ONLY is a pass too, of a book that nobody
+#: may trade yet (futures, until Phase 6): the pool keeps it at candidate and refuses to promote it
 NOT_CLEARED = "评审还没过"
+ONLY_RESEARCH = "评审过了，但只供研究，还不能上模拟盘"
 #: the three curves: key, id in the lineage registry and name, colour, dash
 LINES = {
     "basket": ("M-228 策略篮子：勾选的几条策略放在一起", "#1f5fbf", "solid"),
@@ -90,7 +92,6 @@ class Item:
     title: str = ""  # its card's line in Chinese
     private: bool = False  # its numbers may not leave this computer (WITHHELD.md)
     state: str = ""  # its card's pill: 没通过, 还没定论, 入池备选
-    stage: str = ""  # how far a member of the pool is, and whether its review was cleared: 候选，正式评审还没过
     long_too: bool = False  # the same run saved a long-only book as well
     unpaid: bool = False  # part of the bill rate is still in it: _cash_left could not tell how much
     funded: bool = True  # it ties up money, so more than 1 time of it is borrowed; a self-financing book does not
@@ -113,6 +114,8 @@ class Card:
     card: str  # '' for the base book
     title: str
     pill: Tuple[str, str]
+    #: how far a member of the pool is and what its formal review came to: 候选，正式评审还没过
+    stage: str = ""
     items: List[Item] = field(default_factory=list)
     problem: str = ""  # why nothing can be ticked
 
@@ -123,6 +126,21 @@ def _form(reader: curves.Reader, file: Path) -> str:
         return NO_WEIGHTS
     lowest = float(reader._parquet(file).select_dtypes("number").min().min())
     return "只做多" if lowest >= -1e-9 else "多空"
+
+
+def _review_said(verdict: str) -> str:
+    """What is left to say of a formal review; '' where it passed."""
+    if verdict == "PASS":
+        return ""
+    return ONLY_RESEARCH if verdict == "RESEARCH_ONLY" else NOT_CLEARED
+
+
+def _of_futures(run: Path) -> bool:
+    """Whether a review's book is one of futures: then its manifest names the roots, and the book holds nothing else
+    (``review.pipeline.check_futures_review``). The manifest of a book of ETFs is saved without that key.
+    """
+    file = run / "manifest_snapshot.yaml"
+    return file.exists() and "\nfutures_roots:" in "\n" + file.read_text("utf-8")
 
 
 def _funded(told: Dict[str, Any], book: str) -> bool:
@@ -230,11 +248,13 @@ def saved_books(
             daily = daily - c.cash.reindex(daily.index).fillna(0.0)
         # a late run: the registry names its returns, no positions, so the line cannot say whether it sold short
         what, weights, replay = "研究里存下来的账，只有每日收益", None, {}
+        futures = c.kind == "review" and _of_futures(run)
         if c.kind == "review":
             what, weights = "正式评审的账", run / "weights.parquet"
-            if c.verdict != "PASS":
-                forced = pipeline.RUN_ZH["FORCED"]
-                what += f"（{forced if c.verdict == 'FORCED' else NOT_CLEARED}）"
+            said = _review_said(c.verdict)
+            # a member of the pool has it on its line already, once (Card.stage)
+            if said and tier != "pool":
+                what += f"（{said}）"
             replay = _replayed(reader, run / "stages", "design", lambda: c.cash)
         elif c.kind == "condition":
             what, weights = "加了门控的账", run.parent / "03_scores/weights_gated.parquet"
@@ -242,8 +262,12 @@ def saved_books(
         held = True
         if weights is not None:
             form = _form(reader, weights)
-            what, held = f"{what}，{form}", form == "只做多"
-        return [Item(key, name, what, daily, "close", held, tier, **replay)]
+            what = f"{what}，{form}" + "，期货" * futures
+            held = futures or form == "只做多"
+        ties = not futures  # futures take margin, and more of them no loan
+        return [
+            Item(key, name, what, daily, "close", held, tier, funded=ties, **replay)
+        ]
     told = reader._json(run.parents[1] / "signal_eval.json")
     futures = told.get("asset_class") == "futures"
     long, short = [], []
@@ -331,13 +355,12 @@ def shelf(
     titles = {k: r.zh or r.slug for k, r in rows.items()}
 
     def put(tier, c, card, title, pill, key, name, stage="") -> None:
-        line = Card(tier, card, title, pill)
+        line = Card(tier, card, title, pill, stage)
         try:
             books = saved_books(c, reader, key, name, tier) if c else []
             more = {
                 "title": title,
                 "state": pill[1],
-                "stage": stage,
                 "long_too": any(b.held for b in books),
                 "private": c is not None and _withheld(rows.get(card), c.run),
             }
@@ -352,6 +375,7 @@ def shelf(
     for p in members:
         c = _member(v, reader, p)
         short = re.split("[：（]", c.model_name)[0] if c and c.model else ""
+        said = _review_said(p.get("verdict") or "")
         put(
             "pool",
             c,
@@ -361,7 +385,7 @@ def shelf(
             c.model if short else p["strategy_id"],
             f"{c.model} {short}" if short else p["strategy_id"],
             pipeline.POOL_ZH.get(p["state"], p["state"])
-            + ("" if p.get("verdict") == "PASS" else f"，正式{NOT_CLEARED}"),
+            + (f"，正式{said}" if said else ""),
         )
     inside = {p["run"] for p in members}
     for r in v.rows:
@@ -859,7 +883,8 @@ def _chart(r: Result) -> str:
         element_id="bkchart",
         fig_label="图 1",
         table_label="表 2",
-        caption="样本内：篮子和它的比较对象，超过现金的部分。",
+        caption="样本内：篮子和它的比较对象，超过现金的部分",
+        compact=True,  # as on a card's own page (G284): on a phone its table has a row per number
     )
     deep = [
         f"{SHORT[k]}{' ' * SHORT[k][-1].isascii()}最深跌到 {_pct(r.table.at[k, 'max_dd'])}"
@@ -871,8 +896,7 @@ def _chart(r: Result) -> str:
         "样本内，用每条策略存下来的收益，没有重新跑",
         f'<div class="bcw">{frag}</div>'
         + page._read(
-            f"{('这条线', '两条线都', '三条线都')[len(specs) - 1]}已经减掉现金，并调到一年 10% 波动。"
-            f"{'，'.join(SEEN[k] for k in specs)}：线越陡，夏普越高。"
+            f"{'，'.join(SEEN[k] for k in specs)}，{'都' * (len(specs) > 1)}已经减掉现金。"
             "改起点，图和它下面的表 2 从那天重算，波动也重新调到 10%；页面上别的数不变。"
             + (
                 "这里的几本账收在不同的时刻，改了起点以后是近似，夏普可能差 0.05。"
@@ -1063,9 +1087,6 @@ def _newcomer(
 
 
 def _worth(r: Result) -> str:
-    inside = "、".join(
-        esc(i.name) + (f"（{esc(i.stage)}）" if i.stage else "") for i in r.pool
-    )
     if not r.added:
         why = (
             "勾一条池子以外的策略，这里就会算它值不值得加进去。"
@@ -1110,7 +1131,7 @@ def _worth(r: Result) -> str:
     )
     return _panel(
         "值不值得加进池子",
-        f"样本内 · {' 到 '.join(r.span)} · 每条都和整个池子比；池子里现在有：{inside}",
+        f"样本内 · {' 到 '.join(r.span)} · 每条都和整个池子比；池子里现在有：{'、'.join(esc(i.name) for i in r.pool)}",
         "<p>门槛 = 它和池子的相关 × 池子的夏普。它自己的夏普高过门槛，放一点点进去，池子的夏普才会变高。</p>"
         f'<div class="bkgrid">{blocks}</div>'
         + page._read(
@@ -1291,9 +1312,9 @@ def _method_notes(r: Result) -> str:
     first = r.span
     lines = [
         "只用跑完时存下来的每日收益，没有重跑，也没有接长。2025-09-30 以后的数一律不用。",
-        "占本金的账都减掉全部的国库券利率；横截面多空和期货的账不占本金，不用减。筛选当年一年只扣了七成（每个交易日按 360 天算），"
+        "占本金的账都减掉全部的国库券利率；筛选存下的横截面多空和期货的账不占本金，也没算利息，不用减。筛选当年一年只扣了七成（每个交易日按 360 天算），"
         "剩下的三成这里补扣掉；单看这一条，只做多的账夏普比筛选报告里的低一点，按时间序列做多空的差别很小；补不上的，结果最上面会点名。"
-        "评审的账本来就扣的是十成。",
+        "评审的账带着账户里现金的利息，期货的也一样，扣的本来就是十成。",
         f"所有的数都用同一段共同的年份：{first[0]} 到 {first[1]}。每本账从第一次有持仓的那天算起，前面空着的日子不算。"
         "卡片自己的页面和报告用的是那本账自己的全部年份（表 3 最后一列），所以同一个夏普两边会不一样，可能高也可能低。",
         "每条自己的交易成本已经扣掉。比例固定，每天调回去；几条策略之间调仓的成本没有算。",
@@ -1619,6 +1640,7 @@ class Desk:
                 tabs=False,
                 findings=links.base + "/findings",
                 basket=links.base + "/basket",
+                on_basket=True,
             )
             + f'<div class="rh-panes"><div class="rh-pane rh-solo">{page.scope(body)}</div></div>',
             SCRIPT,
@@ -1742,7 +1764,9 @@ def _line_html(c: Card, ticked, links: page.Links) -> str:
         boxes += f'<p class="warn small">{esc(c.problem)}</p>'
     return (
         f'<div class="bkc"><div class="top2"><span class="id">{name}</span>{page._pill(*c.pill)}</div>'
-        f'<div class="bkn">{esc("" if name == esc(c.title) else c.title)}</div>{boxes}</div>'
+        f'<div class="bkn">{esc("" if name == esc(c.title) else c.title)}</div>'
+        + (f'<div class="mute small">{esc(c.stage)}</div>' if c.stage else "")
+        + f"{boxes}</div>"
     )
 
 
@@ -1786,9 +1810,6 @@ def _shelf_html(
 
 
 CSS = """
-.rh .rh-tabs a[href$="/basket"] { color: var(--blue); }
-.rh .rh-tabs a[href$="/basket"]::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px;
-  background: var(--blue); border-radius: 2px 2px 0 0; }
 .rh .rh-bkcols { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; align-items: start; }
 .rh .rh-bkshelf { position: sticky; top: 92px; max-height: calc(100vh - 106px); overflow-y: auto; }
 .rh .rh-bkshelf, .rh .rh-bkt-rest { scrollbar-width: thin; scrollbar-color: #3a3f47 transparent; }
@@ -1843,7 +1864,6 @@ CSS = """
   .rh .rh-bkout td, .rh .rh-bkout th { padding-left: 5px; padding-right: 5px; }
   .rh .rh-bki { padding: 8px 0; }
   .rh .rh-bkslide { display: block; }
-  .rh .rh-bkout .bc-table td:first-child { min-width: 132px; }
   .rh .rh-bcw { padding: 10px 8px; }
   .rh .rh-bknew td, .rh .rh-bknew th { padding-left: 4px; padding-right: 4px; }
   .rh .rh-bknew th { white-space: normal; word-break: keep-all; vertical-align: bottom; }

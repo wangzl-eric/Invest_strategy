@@ -26,10 +26,12 @@ import pandas as pd
 import pytest
 import yaml
 
+from alpha_research.backtests.strategies.manifest import StrategyManifest
 from alpha_research.portfolio import basket as bk
 from alpha_research.research_pack.home import (
     basket,
     curves,
+    friends,
     page,
     pipeline,
     server,
@@ -38,6 +40,7 @@ from alpha_research.research_pack.home import (
 from alpha_research.research_pack.home.gitsrc import SGT
 from knowledge.shared import book_chart
 from tests.unit import test_research_home as pages
+from tests.unit.test_futures_research_only import _payload
 
 pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[2]
@@ -326,10 +329,6 @@ def test_the_shelf_stands_in_four_tiers_and_takes_the_outcome_from_the_home_page
     assert pills[1] == ("pick", page.STATE_ZH["pick"])
     assert pills[3] == ("fail", pipeline.OUTCOME_ZH["fail"])
     assert pills[4] == ("other", "还没定论")
-    # how far the pool's member has come stands where the pool is named, and whether its review was cleared
-    assert f"池子里现在有：{POOL} 示例旧账（候选，正式评审还没过）" in seen(ask(world))
-    world.v.pool[0]["verdict"] = "PASS"
-    assert f"池子里现在有：{POOL} 示例旧账（候选）" in seen(ask(world))
     world.v.rows[1].outcome = "fail"  # the word is the row's, this page has none
     assert ("rest", "IDEA-902") in shelved(world)
 
@@ -345,7 +344,7 @@ def test_each_book_says_which_saved_book_it_is_and_whether_it_can_be_held(world)
         i.key: (i.name, i.what, i.clock, i.held) for c in on.values() for i in c.items
     }
     assert told == {
-        POOL: (f"{POOL} 示例旧账", "正式评审的账（评审还没过），只做多", "close", True),
+        POOL: (f"{POOL} 示例旧账", "正式评审的账，只做多", "close", True),
         LONG: ("IDEA-902 只做多", "只做多，排在最前的 25 只", "open", True),
         SHORT: ("IDEA-902 多空", "多空", "open", False),
         "M-020": ("M-020 风险平价核心", "研究里存下来的账，只做多", "close", True),
@@ -354,16 +353,62 @@ def test_each_book_says_which_saved_book_it_is_and_whether_it_can_be_held(world)
     }
     # the form that can be held stands first, and is the one ticked for a passed card
     assert [i.key for i in on["pass", "IDEA-902"].items] == [LONG, SHORT]
-    # what a review came to is the ledger's word: only PASS clears it
-    for verdict, said in (
-        ("FORCED", f"（{pipeline.RUN_ZH['FORCED']}）"),
-        ("PROVISIONAL", "（评审还没过）"),
+
+
+@pytest.mark.parametrize(
+    "verdict, said",
+    [
         ("PASS", ""),
-    ):
-        world.v.covers["IDEA-901"].verdict = verdict
+        ("RESEARCH_ONLY", "评审过了，但只供研究，还不能上模拟盘"),
+        *((x, "评审还没过") for x in ("PROVISIONAL", "FORCED", "REVISE", "KILL", "")),
+    ],
+)
+def test_what_a_formal_review_came_to_is_said_once_a_book(world, verdict, said):
+    """By the ledger's verdict. A member of the pool stays 在策略池, and its line on the shelf adds how far it has come
+    and what is left of the review. No other place on the page says it a second time: the old book of the pool read
+    评审还没过 on its line, beside its tick box, in the result and in a table."""
+    world.v.pool[0]["verdict"] = world.v.covers["IDEA-901"].verdict = verdict
+    line = shelved(world)["pool", "IDEA-901"]
+    assert line.pill == ("pool", page.STATE_ZH["pool"])
+    assert line.stage == "候选" + (f"，正式{said}" if said else "")
+    assert line.items[0].what == "正式评审的账，只做多"
+    text = seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
+    assert f" 在策略池 池子里的那一条 {line.stage} " in text
+    assert text.count(f" {line.stage} ") == 1
+    assert text.count("评审还没过") + text.count("评审过了") == bool(said)
+    assert f"池子里现在有：{POOL} 示例旧账 门槛 = " in text
+    # out of the pool there is no such line, so the book says it itself
+    world.v.pool.clear()
+    line = shelved(world)["rest", "IDEA-901"]
+    assert line.stage == ""
+    assert line.items[0].what == f"正式评审的账{said and f'（{said}）'}，只做多"
+
+
+@pytest.mark.parametrize("weight, form", [(0.3, "只做多"), (-0.3, "多空")])
+def test_a_reviewed_book_of_futures_takes_margin_and_may_be_short(world, weight, form):
+    """A formal review saves which roots its book trades. It is a total return like every review, so all of the bill rate
+    comes off; but more of it takes margin, no loan, and what ETFs cannot do, sell short, it can.
+    """
+    run = world.data / "backtest_runs/run1"
+    write(pd.DataFrame({"date": DAYS, "AAA": weight}), run / "weights.parquet")
+
+    def told(**kind):
+        manifest = StrategyManifest.model_validate(_payload(**kind))
+        (run / "manifest_snapshot.yaml").write_text(manifest.to_yaml(), "utf-8")
         (book,) = shelved(world)["pool", "IDEA-901"].items
-        assert book.what == f"正式评审的账{said}，只做多"
-    assert pipeline.RUN_ZH["FORCED"] == "强制跑的，评审还没过"
+        assert np.allclose(book.daily.to_numpy(), HELD.to_numpy(), atol=1e-9)
+        r = worked(world, POOL)
+        assert r.held.times.sum() > 1  # it moves less than 10% a year
+        assert "带着账户里现金的利息，期货的也一样" in seen(basket._method_notes(r))
+        return book, seen(basket._weights(r))
+
+    book, text = told(futures_roots=["ES", "CL"], research_only=True)
+    assert (book.what, book.held) == (f"正式评审的账，{form}，期货", True)
+    assert f"{POOL} 示例旧账 不占本金：放大要的是更多的保证金，不是借钱" in text
+    assert "要借钱；" not in text and not book.funded
+    book, text = told(universe=["SPY", "TLT"])  # the same numbers, held in ETFs
+    assert (book.what, book.held) == (f"正式评审的账，{form}", weight > 0)
+    assert "超过 1 倍，要借钱；" in text and "保证金" not in text and book.funded
 
 
 def test_a_book_that_sold_short_or_lost_its_weights_is_for_comparison_only(world):
@@ -502,11 +547,13 @@ def test_a_member_of_the_pool_is_read_by_its_own_run(world):
     assert '<span class="rh-id">third_v1</span>' in html  # its own name heads the line
     text = seen(html)
     inside = text.split("池子里现在有：")[1].split(" 门槛 = ")[0].split("、")
-    assert sorted(inside) == [
-        f"{POOL} 示例旧账（候选，正式评审还没过）",
-        "second_v1（模拟盘，正式评审还没过）",
-        "third_v1（候选）",
-    ]
+    assert sorted(inside) == [f"{POOL} 示例旧账", "second_v1", "third_v1"]
+    stages = {i.key: c.stage for c in cards for i in c.items if i.tier == "pool"}
+    assert stages == {  # each by its own run and its own verdict
+        POOL: "候选，正式评审还没过",
+        "second_v1": "模拟盘，正式评审还没过",
+        "third_v1": "候选",
+    }
     assert "账本里没有它的运行" not in text
 
 
@@ -1496,12 +1543,16 @@ def test_the_chart_is_the_shared_one_with_registered_names(world, tmp_path):
     assert 'data-same-vol="open"' in html
     # the curves come in at 10%: there is no saved return to go back to, and nothing about futures' own cash
     text = seen(html)
-    assert "三条线都已经减掉现金，并调到一年 10% 波动。" in text
+    assert "蓝线是篮子，橙线是现有池子，灰虚线是标普 500，都已经减掉现金。" in text
     assert "原样" not in text and "所有账：已经减掉现金" in text
+    # in the compact form of a card's page: what the sentence under the figure says is said there only
+    assert '"compact":true' in html.replace(" ", "")
+    assert text.count("每条线都放大或缩小到一年 10% 波动，冒的险一样，越陡越好。") == 1
+    assert "波动都是" not in text and "并调到一年 10%" not in text
     assert book_chart.EXCESS_WORDS not in text
     alone = basket.Item("a", "a", "假数据", TOP, "close")
     r = basket.work([alone], [], None, None, "equal_vol")
-    assert "这条线已经减掉现金，并调到一年 10% 波动。蓝线是篮子：" in seen(basket._chart(r))
+    assert "蓝线是篮子，已经减掉现金。" in seen(basket._chart(r))
     models = yaml.safe_load(
         (ROOT / "alpha_research/research/lineage/models.yaml").read_text("utf-8")
     )
@@ -1515,7 +1566,8 @@ def test_the_chart_is_the_shared_one_with_registered_names(world, tmp_path):
 
 RUN_THE_CHART = """
 const html=require('fs').readFileSync(0,'utf8'),EL={};
-const mk=id=>EL[id]=EL[id]||{innerHTML:'',textContent:'',value:'',data:[],addEventListener(){}};
+const mk=id=>EL[id]=EL[id]||{innerHTML:'',textContent:'',value:'',data:[],addEventListener(){},
+  getAttribute:()=>''};
 global.window={innerWidth:1200,addEventListener(){}};
 global.document={getElementById:mk,querySelectorAll:()=>[]};
 global.Plotly={react(id,tr){mk(id).data=tr;}};
@@ -2070,3 +2122,10 @@ def test_a_card_and_the_pool_reach_the_shelf_from_the_records(tmp_path, monkeypa
     body = json.dumps({"s": ticked(text), "w": "equal_vol"}).encode()
     assert app.post("/basket/keep", body)[0] == 200
     assert db.read_bytes() == before and not page.Links().reports
+    # the friends' edition (G283) shows the card that passed and nothing of the basket: that is the owner's own tool
+    chosen, bad = friends.export(home, tmp_path / "friends", pages.NOW)
+    assert {"IDEA-208", "IDEA-209"} <= set(chosen.cards) and bad == []
+    out = [p for p in (tmp_path / "friends").rglob("*") if p.is_file()]
+    assert "IDEA-209.html" in {p.name for p in out}
+    for word in ("篮子", "/basket", "rh-bk"):
+        assert [p.name for p in out if word in p.read_text("utf-8")] == [], word

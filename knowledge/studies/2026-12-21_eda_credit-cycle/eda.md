@@ -10,7 +10,8 @@ after a jump. On the day of the jump itself IEF rose on 59.8% of 386 days, again
 against 0.0), and on 79.8% of the 104 first days of a jump (+38 bp). By the plan's own rule the failure condition is
 refuted: Treasuries did shelter on spike days. That holds to 2021-12 (61.8%, +16.1 bp) and not in 2022-01 to 2025-09
 (50.7% against 48.1%, -2.7 bp); in the cash rush of 2020-03-09 to 18 IEF lost 3.8%. (2) `tight_spreads_widen`: with
-lags counted in calendar months the t of the 24-month widening is 1.67, not 2.37, so the row is undecided. The lines
+lags counted in calendar months the t of the 24-month widening is 1.67 (its 38 months fall in two clusters nine years
+apart), not 2.37, so the row is undecided. The lines
 below are corrected where they stand.
 
 ## 1. Economic logic

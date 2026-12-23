@@ -22,4 +22,4 @@ inputs:
 report: eda.md
 ideas: [IDEA-077]
 verdict: "Not powered: no chain link holds (month-end funding +1.5 bp t 1.09; equity turn volume 0.998; 10-year yield up before the turn by 0.2 bp a session t 1.16; VIX t -0.19); P7-1 power 0.185 at the prior and P7-3 0.17, below the plan's 0.20 line; the score covers its costs at 5 bp, at measured costs and at set 3's 2 bp-floor cost; recommendation close; one look spent 2026-12-22 (G242, ledger row 98): P7-1 slope 1.47e-04, t 1.82 one-sided p 0.035 (BH 0.065), illustration book net gap +88 bp a year (t 1.35; +210 in 2000-2010, -37 in 2011-2021), recommendation unchanged"
-next_step: "none: closed on the lead's decision (DX54, 2026-12-07, eda.md section 8), card moved to graveyard (G75); the three declared looks stay unspent"
+next_step: "none: closed on the lead's decision (DX54, 2026-12-07, eda.md section 8), card moved to graveyard (G75); one of the three declared looks was spent on 2026-12-22 (t 1.82), two stay unspent"

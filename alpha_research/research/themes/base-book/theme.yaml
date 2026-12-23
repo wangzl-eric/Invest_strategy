@@ -3,6 +3,7 @@
 # close_memo.md (结题书) and share_report.md (研究过程分享报告), sit beside this file.
 # Check: python -m alpha_research.lead deliverable --theme base-book --level final
 theme: base-book
+zh: 底仓
 researcher: ml-lit-basis
 opened: 2026-12-12
 status: open  # open | closed
