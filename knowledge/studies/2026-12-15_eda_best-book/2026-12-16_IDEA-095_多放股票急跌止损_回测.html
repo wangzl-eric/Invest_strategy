@@ -3643,12 +3643,15 @@ return Plotly;
 }));</script>
 </head>
 <body>
-<h1>前五本账在没看过的年份上跑一次：2022-01 到 2025-09</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>结论：候选底仓在没见过的 2022-01 到 2025-09 夏普是 0.15，正式判定没过；但 60/40 同期也从 0.73 掉到 0.23，所以看不出它比别人"过拟合"得更厉害。</b> 这是一次正式的样本外运行（研究员 2026-12-15 21:08 跑，只跑一次，2025-09-30 以后一天也没读），按你 20:55 的语音指示做的。</p>
-<p><b>样本内和样本外对照</b>（夏普，相对现金）：候选 0.63 → 0.15；60/40 0.73 → 0.23；原来的底仓 0.60 → 0.19；SPY 0.56 → 0.45。四条线一起往下掉，候选掉得并不比 60/40 多（扣掉 60/40 的变化后差 +0.02）。这几年国库券利率在 4% 到 5%，跑赢现金本身就难，平衡型的账本都不好做。</p>
-<p><b>"过拟合的症状"为什么看不出来。</b> 样本外只有 3.7 年，夏普的标准误约 0.52：一本账要掉到接近 0 以下才算明确的"崩塌"，而挑选带来的温和缩水（比如从 0.58 掉到 0.4）在这么短的样本里和运气分不开。研究员事先写下的三个症状：候选掉得不比参照多，没有症状；五本账的名次相关 0.26（只有五个点，只描述）；0.15 高于事先定的 0.06 那条线，没有症状。所以准确的说法是"没看到过拟合的症状，但这段样本也不够长，不能证明没有"。</p>
-<p><b>它在样本外做对了什么、做错了什么。</b> 做对：2022 年股债一起跌，候选只亏 0.5%，60/40 亏 16.4%，这正是它的设计目的。做错：2022 和 2023 两年都没有跑赢现金（2023 年 -0.3%，现金 +5.2%），2023 年股票大涨它没跟上；最深的一段（2022-03 到 2023-08，跌 9.6%）亏在商品（金、银、大宗）和新兴市场股票。调到同样 10% 波动，样本外最深回撤候选 -15.6%、60/40 -19.0%，两者都在你口头说的 20% 到 25% 以内。</p>
-<p><b>我自己核对了什么</b>（主管 21:15，自己写代码从 ETF 日线重算，现金用 BIL）：同期 SPY 夏普 0.45、60/40 夏普 0.24、60/40 在 2022 年 -16.4%，和页面的 0.45、0.23、-16.4% 一致。计划在 21:01 推送，运行在 21:08；运行前有两处附注（核对精度从 1e-9 改为按存档的 8 位有效数字；放大倍数在训练期重算并核对等于 3.660399），都在运行之前提交、写明了原因，不改变五本账和衡量方法。结果文件止于 2025-09-30。候选本身的样本外数字我没有重算。</p>
-<p><b>我的决定。</b> (1) IDEA-095 记为没过并关闭。(2) 这一族账本的 2022 到 2025-09 已经用掉，以后不再用它挑东西。(3) 底仓下一版要用别的数据检验：首选 1970 到 1992 年那段没人看过的历史（G127，设计已冻结），排在周六重置后；或者等 2025-09 以后的新数据积累起来。(4) 这次运行算一次正式试验：记入 Notion 的决定和实验记录，同族的试验次数加 5。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-16 00:28。下面是研究员的原页面，没有改动。</div></section>
+<h1>前五本账在没看过的年份上跑一次：2022-01 到 2025-09</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>一句话：2022 年以后那段只跑了一次，没过，也没有比 60/40 好。这张卡 12 月 23 日关闭。</b></p>
+<ul>
+<li><b>问的是什么。</b>用 2021 年底以前的数据挑出一本底仓（多放一些股票，恐慌时把信用债换成国债），换到没看过的年份，还好不好。</li>
+<li><b>结果。</b>2022 年到 2025 年 9 月，它的夏普（每冒一份风险赚多少）是 0.15，60/40 是 0.23，旧底仓 0.19，标普 500 是 0.45。事先写好的及格线是 1.91，差得很远。2021 年底以前它是 0.63，60/40 是 0.73，那时也没有赢。</li>
+<li><b>躲过了 2022，没跟上后来。</b>按真实仓位，2022 年它只亏 0.5%，60/40 亏 16.4%。2023 年它又亏 0.3%，60/40 赚 17.0%，拿现金也有 5.2%。最深的一次跌了 9.6%，亏得最多的是商品，其次是股票。</li>
+<li><b>别读过头。</b>这段只有 3.7 年，几条线都比以前差，分不清是挑的时候挑过了头，还是这几年大家都难。图上五本挑出来的账几乎一起涨跌，不能再从里面选一本。</li>
+<li><b>现在的决定。</b>关闭，没有下一步。底仓本来就在赚股票的钱，多放只是把风险集中；急跌时减仓，是跟着被迫卖的人一起卖，没有人为此付钱。2022 年到 2025 年 9 月这段，这一类账已经用掉，不再拿来挑东西。</li>
+<li><b>核对了什么。</b>12 月 15 日我用基金日线重算过标普和 60/40，对得上。12 月 24 日用存下的每日收益重算了上面的夏普、每年的盈亏和最深的跌幅，也对得上；及格线和按品种的盈亏没有重算。页面里还写着事先估的过关机会，那种算法 12 月 21 日起不再用。</li>
+</ul><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-24 03:56。下面是原来的页面：图在 12 月 24 日用同一份存下的收益重画过，正文没有跟着上面的决定改。</div></section>
 <!-- 这里留给主管的读法 -->
 <p class="note">正式检验，只跑一次（2026-12-15 21:08），用掉了这一族账本的 2022 到 2025-09 · 方案写在读任何 2021 年以后的日期之前 · 2025-09-30 以后一天也没读 · 不进策略池，不是持仓，不是投资建议</p>
 <p>这次要回答的问题：样本里看着好的五本账，换到没看过的年份还好不好？</p>
@@ -3660,11 +3663,11 @@ return Plotly;
 .bc-ctl button{font-size:13px;margin:0 4px 0 0;padding:2px 8px;border:1px solid #c8c8c8;border-radius:4px;background:#fafafa}
 .bc-ctl button.bc-on{background:#1f5fbf;color:#fff;border-color:#1f5fbf}
 .bc-table{border-collapse:collapse;width:100%;font-size:13.5px}.bc-table th,.bc-table td{border-bottom:1px solid #e3e3e3;padding:5px 7px;text-align:right}
-.bc-table th:first-child,.bc-table td:first-child{text-align:left}.bc-sw{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+.bc-table th{white-space:normal;vertical-align:bottom}.bc-table th:first-child,.bc-table td:first-child{text-align:left}.bc-sw{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
 .bc-key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13px;margin:4px 0}.bc-how{margin:8px 0;font-size:13px}.bc-how summary{cursor:pointer;color:#5f5f5f}
 .bc-scroll{overflow-x:auto}.bc-cap{font-weight:600;margin:16px 0 4px;overflow-wrap:break-word}.bc-note{color:#5f5f5f;font-size:13px}
 </style><div id="bc1" class="book-chart" data-book-chart="v3" data-same-vol="open">
-<p class="bc-cap">图 1　九条线，2005-09 到 2025-09，竖线右边是没看过的年份。“原样”是表 1 的倍数（训练期定死）；“同样 10% 波动”从你选的起点重新算倍数，所以和表 1 会差一点</p>
+<p class="bc-cap">图 1　九条线，2005-09 到 2025-09，竖线右边是没看过的年份。“原样”是表 1 的倍数（训练期定死）；“同样 10% 波动”从你选的起点重新算倍数，只画超过现金的部分，所以和表 1 会有差别</p>
 <div class="bc-ctl">起点：<input type="date" id="bc1_start" value="2005-08-31" min="2005-08-31" max="2025-09-30"> <button type="button" data-s="2005-09-01">全程</button> <button type="button" data-s="2022-01-01">从 2022 年初起（只看样本外）</button> <button type="button" data-s="2020-01-01">从 2020 年初起</button>
 <span class="bc-note">　三块图和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。</span></div>
 <div class="bc-ctl">怎么比：<button type="button" data-v="1" class="bc-on">同样 10% 波动</button><button type="button" data-v="0">原样</button><span class="bc-note">　“同样波动”把每本账超过现金的日收益乘一个固定倍数（见表），让从起点算的年波动都是 10%：冒的险一样大，线越陡夏普越高。借钱按国库券利率，没加别的融资成本。“原样”是保存的收益本身。持仓图始终是原来的仓位。</span></div><div class="bc-ctl">持仓图：<button type="button" data-hv="sleeve" class="bc-on">按类别</button><button type="button" data-hv="ticker">按基金</button>　<button type="button" data-hm="stack" class="bc-on">叠加</button><button type="button" data-hm="lines">分开</button>　<button type="button" data-ha="show">全部显示</button><button type="button" data-ha="hide">全部隐藏</button><span class="bc-note">　点持仓图例显示或隐藏一项，双击只看这一项；“分开”把每项画成自己的线，好比较轮动（总敞口线在“分开”里默认隐藏，点图例可打开）。</span></div><div id="bc1_fig"></div>
@@ -3714,7 +3717,7 @@ function remember(){(GD.data||[]).forEach(function(t){if(t.meta)VIS[t.meta]=t.vi
 function seen(k){return VIS[k]===undefined?true:VIS[k];}
 function holdTraces(x,ks){var h=D.holdings,items=HV==='sleeve'?h.layers:h.tickers,out=[];
   items.forEach(function(it){var y=step(it.y,ks),key=HV+':'+it.name,lab=HV==='sleeve'?it.name:it.name+'（'+it.sleeve+'）';
-    var base={x:x,name:it.name,meta:key,visible:seen(key),legend:'legend2',legendgroup:key,yaxis:'y3',mode:'lines',hovertemplate:lab+'：%{y:.1f}%<extra></extra>'};
+    var base={x:x,name:NARROW?it.name.split(HV==='sleeve'?'（':' ')[0]:it.name,meta:key,visible:seen(key),legend:'legend2',legendgroup:key,yaxis:'y3',mode:'lines',hovertemplate:lab+'：%{y:.1f}%<extra></extra>'};
     if(HM==='stack'){var pos=y.map(function(v){return v==null?null:Math.max(v,0);}),neg=y.map(function(v){return v==null?null:Math.min(v,0);});
       out.push(Object.assign({},base,{y:pos,stackgroup:'pos',line:{width:0.4,color:it.color},fillcolor:it.color}));
       if(neg.some(function(v){return v<0;}))out.push(Object.assign({},base,{y:neg,stackgroup:'neg',showlegend:false,line:{width:0.4,color:it.color},fillcolor:it.color,hovertemplate:lab+' 空头：%{y:.1f}%<extra></extra>'}));}
@@ -3745,13 +3748,13 @@ function draw(s,kept){
     shapes.push({type:'line',x0:m[0],x1:m[0],xref:'x',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.4}});
     ann.push({x:m[0],xref:'x',yref:'paper',y:1.0,yanchor:'bottom',text:m[1],showarrow:false,xanchor:'left',font:{color:'#d6455d',size:12}});});
   if(H&&HM==='stack')shapes.push({type:'line',xref:'paper',x0:0,x1:1,yref:'y3',y0:100,y1:100,line:{color:'#999',dash:'dot',width:1}});
-  var L={font:FONT,height:H?(NARROW?1000:840):(NARROW?600:640),margin:{l:NARROW?(K?38:46):62,r:H&&!NARROW?240:10,t:30,b:30},hovermode:'x unified',showlegend:!K||H,
-    legend:{orientation:'h',x:0,y:H&&NARROW?-0.24:-0.06,yanchor:'top'},shapes:shapes,annotations:ann,
+  var L={font:FONT,height:H?(NARROW?(HV==='sleeve'?1040:1140):840):(NARROW?600:640),margin:{l:NARROW?58:62,r:H&&!NARROW?240:10,t:30,b:30},hovermode:'x unified',showlegend:!K||H,
+    legend:{orientation:'h',x:0,y:H&&NARROW?(HV==='sleeve'?-0.17:-0.40):-0.06,yanchor:'top'},shapes:shapes,annotations:ann,
     xaxis:{anchor:H?'y3':'y2',hoverformat:'%Y-%m-%d',gridcolor:'#eee',showspikes:true,spikemode:'across',spikethickness:1,spikecolor:'#999'},
     yaxis:{domain:H?[0.52,1]:[0.36,1],title:{text:NARROW?'增长':(V?'超过现金的增长，波动都是 '+TV:'1 元的增长（起点 = 1）')},gridcolor:'#eee'},
     yaxis2:{domain:H?[0.30,0.48]:[0,0.31],title:{text:'回撤'},tickformat:'.0%',gridcolor:'#eee',rangemode:'tozero'}};
   if(H){L.yaxis3={domain:[0,0.26],title:{text:NARROW?'持仓':'持仓（% 资本）'},ticksuffix:'%',gridcolor:'#eee'};
-    L.legend2=NARROW?{orientation:'h',x:0,y:-0.05,yanchor:'top',maxheight:0.16,title:{text:'持仓：'}}:{x:1.01,xanchor:'left',y:0.3,yanchor:'top',maxheight:0.36,title:{text:HV==='sleeve'?'持仓类别':'持仓基金'}};}
+    L.legend2=NARROW?{orientation:'h',x:0,y:-0.05,yanchor:'top',maxheight:0.3,title:{text:'持仓：'}}:{x:1.01,xanchor:'left',y:0.3,yanchor:'top',maxheight:0.36,title:{text:HV==='sleeve'?'持仓类别':'持仓基金'}};}
   if(K){ /* the page's own words name the panels and the lines, so a narrow screen keeps its width for the curves */
     [['yaxis',V?'1 元长成多少（超过现金的部分）':'1 元长成多少'],['yaxis2','从高点跌了多少']].forEach(function(p){L[p[0]].title={text:''};
       ann.push({xref:'paper',x:0,xanchor:'left',yref:'paper',y:L[p[0]].domain[1],yanchor:'bottom',text:p[1],showarrow:false,font:{size:12,color:'#5f5f5f'}});});}

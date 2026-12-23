@@ -11,7 +11,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
+from knowledge.shared.book_chart import (
+    EXCESS_WORDS,
+    BookSpec,
+    book_chart,
+    plotly_script,
+)
 from knowledge.shared.table_fold import short
 
 HERE = Path(__file__).resolve().parent
@@ -31,7 +36,7 @@ def notation(rows) -> str:
     """符号说明 table right under a formula (owner, 2026-12-16): one row per symbol, examples from saved values."""
     h = "".join(f"<th>{x}</th>" for x in NOTATION_HEAD)
     b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
-    return f"<section class='notation'><h3>符号说明</h3><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></section>"
+    return f"<section class='notation'><h3>符号说明</h3><div class='wide'><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div></section>"
 
 
 # Examples: saved scores (results/scores_monthly.csv) and IEF's monthly excess returns recomputed from the same lake data.
@@ -63,7 +68,7 @@ def tbl(head, rows, label, note=""):
     h = "".join(f"<th>{x}</th>" for x in head)
     b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
     n = f"<p class='note'>{note}</p>" if note else ""
-    return f"<p class='cap'>{label}</p><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>{n}"
+    return f"<p class='cap'>{label}</p><div class='wide'><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>{n}"
 
 
 def main() -> None:
@@ -168,13 +173,25 @@ def main() -> None:
         element_id="c1",
         fig_label="图 1",
         table_label="表 4",
-        caption="2010-01 至 2021-12（训练期），日度超额收益（相对现金），已扣基准的交易成本，含回撤档位和 VIX 警报。三条曲线的事前杠杆相同，A、B 没有重新加杠杆。",
+        caption="2010-01 至 2021-12（训练期），日度超额收益（相对现金），已扣基准的交易成本，含回撤档位和 VIX 警报。打开时三条线都放大到一年 10% 波动，所以表 4 的收益和回撤都比表 5 大，卡玛会差 0.01 左右，夏普一样。点“原样”看的是存下的收益：三条曲线的事前杠杆相同，A、B 没有重新加杠杆。",
     )
+    for a, b in (
+        (EXCESS_WORDS, "存下来的就是扣掉现金利率以后的收益，不再扣"),
+        (
+            "l:NARROW?(K?38:46):62",
+            "l:NARROW?58:62",
+        ),  # room for the axis name on a phone
+    ):
+        assert c1.count(a) == 1, a
+        c1 = c1.replace(a, b)
     css = """body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;color:#222;line-height:1.6}
 h1{font-size:24px}h2{font-size:19px;margin-top:32px;border-bottom:1px solid #ddd}table{border-collapse:collapse;font-size:13px;margin:6px 0 4px}
 td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f4}.cap{font-weight:600;margin:14px 0 2px}.note{font-size:12px;color:#666}
 .verdict{background:#fff4f0;border-left:4px solid #d62728;padding:10px 14px}.formula{background:#f8f8f8;padding:8px 12px}
-.notation h3{font-size:14px;margin:8px 0 2px}.notation table{font-size:12.5px}"""
+.notation h3{font-size:14px;margin:8px 0 2px}.notation table{font-size:12.5px}
+.wide,.formula{overflow-x:auto}
+@media(max-width:700px){.bc-table th:first-child,.bc-table td:first-child{min-width:130px}
+.wide th{white-space:nowrap}.notation td:nth-child(3),.notation td:nth-child(5){min-width:170px}}"""
     t_nb = tbl(
         ["趋势回看", "A 夏普", "A 回撤", "A 夏普增益（快速法）", "B 夏普", "B 回撤", "B 夏普增益（快速法）"],
         nb_rows,
@@ -282,7 +299,7 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 {t_src}
 <p class='note'>和计划不同的地方：“加息时长端不动”那项检查改用 2015-12 至 2018-12 的首末次加息区间（原来的加息标记在这期间没有出现过）；底仓的一致性检查按保存文件的 8 位小数比较；期货展期那项检查没跑。</p></details>
 """
-    page = f"""<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><title>IDEA-101 底仓里的国债该多还是该空：数据探索</title>
+    page = f"""<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>IDEA-101 底仓里的国债该多还是该空：数据探索</title>
 <style>{css}</style>{plotly_script()}
 <script>window.MathJax={{tex:{{inlineMath:[['$','$']]}}}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
 </head><body>{body}

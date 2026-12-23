@@ -18,7 +18,6 @@ const PHONE = {
 
 async function draw(name) {
   const el = $(name), {data, layout} = structuredClone(FIGS[name]);
-  for (const t of data) if (t.x === '@book') t.x = SHARED.book;
   if (narrow()) layout.dragmode = false;  // a finger scrolls the page instead of zooming
   await Plotly.newPlot(el, data, layout, config);
   if (narrow() && PHONE[name]) await Plotly.relayout(el, PHONE[name]);
@@ -95,6 +94,11 @@ async function start() {
   const script = document.createElement('script');
   script.textContent = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   document.head.append(script);
+  for (const s of document.querySelectorAll('script.late')) {  // book_chart's script waits for Plotly
+    const run = document.createElement('script');
+    run.textContent = s.textContent;
+    s.replaceWith(run);
+  }
   for (const name of Object.keys(FIGS)) await draw(name);
   const select = $('which');
   EP.trips.forEach((t, i) => select.add(new Option(`${word(Date.parse(t.on))}: ${t.event} (${signed(t.gross)}%)`, i)));

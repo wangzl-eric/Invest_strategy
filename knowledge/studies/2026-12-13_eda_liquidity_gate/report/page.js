@@ -26,11 +26,10 @@ function pick(group, act) {
 }
 const chosen = group => document.querySelector(`input[name=${group}]:checked`).value;
 
-// the recorded books, 60/40 and SPY on one scale and one window
+// the recorded books, 60/40 and SPY: the tables of both scales for one window; the chart is book_chart's own
 function curves() {
   for (const scale of ['vol10', 'dd10']) {
     const s = CURVES[`${scale}|${chosen('window')}`];
-    if (scale === 'dd10') plot(scale, s.figure);  // the 10% volatility charts are book_chart's own
     $(`${scale}-table`).innerHTML = s.table;
   }
   for (const el of document.querySelectorAll('[data-window]')) el.hidden = el.dataset.window !== chosen('window');
@@ -200,6 +199,11 @@ async function start() {
     const el = location.hash && $(decodeURIComponent(location.hash.slice(1)));
     if (!el) return;
     for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    const window_of = el.closest('[data-window]')?.dataset.window;  // or into the window that is not shown
+    if (window_of && window_of !== chosen('window')) {
+      document.querySelector(`input[name=window][value="${window_of}"]`).checked = true;
+      curves();
+    }
     el.scrollIntoView();
   };
   addEventListener('hashchange', unfold);

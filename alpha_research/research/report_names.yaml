@@ -71,9 +71,5 @@ renamed:
   "knowledge/studies/2026-12-21_eda_credit-cycle/credit_cycle.html": "knowledge/studies/2026-12-21_eda_credit-cycle/2026-12-22_IDEA-111_信用周期定信用仓位_数据探索.html"
 # Pages older than today's chart and notation rules that were only renamed: the chart hook (book_chart check) skips one
 # while its bytes are exactly these, as it skipped it before the rename. Any change to the page is checked like a new page.
-unchanged:
-  "knowledge/studies/2026-12-13_eda_liquidity_gate/report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html": 0580993617b9211dc35145ca52b488b773967c3d16992c3d48fd55bc1d6bed7d
-  "knowledge/studies/2026-12-13_eda_stress_gate/report/2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html": 97c174da69570be3ea4e2c1dba348b618407f18a8508d10deae267528e845b0f
-  "knowledge/studies/2026-12-14_false_alarm_model/report/2026-12-14_IDEA-094_VIX警报换国债_数据探索.html": b6e204c079c8f8d980b21725fdc5d09826dc7ac7bdbe4ddf1fe46e04476162c5
-  "knowledge/studies/2026-12-15_eda_best-book/2026-12-16_IDEA-095_多放股票急跌止损_回测.html": 4e390984f85e64d485f9b2437eb2c488ff31b1a152e267d8546eda8fa7494cde
-  "knowledge/studies/2026-12-16_eda_duration-direction/2026-12-16_IDEA-101_久期方向可多可空_数据探索.html": 9bb721cd8fce201b07de185531085054070c22e437bf33b453915d9edbff2e78
+# Empty since 2026-12-24: the last five (IDEA-089, 093, 094, 095, 101) were redrawn with the shared chart (G280).
+unchanged: {}

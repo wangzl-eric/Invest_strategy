@@ -1,9 +1,12 @@
-<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><title>IDEA-101 底仓里的国债该多还是该空：数据探索</title>
+<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>IDEA-101 底仓里的国债该多还是该空：数据探索</title>
 <style>body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;color:#222;line-height:1.6}
 h1{font-size:24px}h2{font-size:19px;margin-top:32px;border-bottom:1px solid #ddd}table{border-collapse:collapse;font-size:13px;margin:6px 0 4px}
 td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f4}.cap{font-weight:600;margin:14px 0 2px}.note{font-size:12px;color:#666}
 .verdict{background:#fff4f0;border-left:4px solid #d62728;padding:10px 14px}.formula{background:#f8f8f8;padding:8px 12px}
-.notation h3{font-size:14px;margin:8px 0 2px}.notation table{font-size:12.5px}</style><script>/**
+.notation h3{font-size:14px;margin:8px 0 2px}.notation table{font-size:12.5px}
+.wide,.formula{overflow-x:auto}
+@media(max-width:700px){.bc-table th:first-child,.bc-table td:first-child{min-width:130px}
+.wide th{white-space:nowrap}.notation td:nth-child(3),.notation td:nth-child(5){min-width:170px}}</style><script>/**
 * plotly.js v4.1.1
 * Copyright 2012-2026, Plotly, Inc.
 * All rights reserved.
@@ -3625,10 +3628,16 @@ return Plotly;
 }));</script>
 <script>window.MathJax={tex:{inlineMath:[['$','$']]}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
 </head><body>
-<h1>底仓里的国债，能不能聪明地判断该多还是该空？（IDEA-101）</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>一句话：</b>你要的是"底仓里的久期能聪明地判断该多还是该空"。在 2008–2021 年里，这个方向分做不到：三次计数检验的 IC 全是负的；放进底仓 R1 以后，不管是"只减不空"（A）还是"可以做空"（B），底仓都变差了——夏普 0.56 → 0.39 / 0.32，最大回撤 −5.8% → −7.5% / −9.0%，卡玛 0.29 → 0.16 / 0.11；趋势回看从 6 到 18 个月都一样差，三本书波动几乎一样，不是杠杆造成的。建议关掉 IDEA-101。</p>
-<p><b>为什么失败（在数据里）：</b>"压力"那一环成立：2 年期比联邦基金利率高出 0.5 个百分点以上之后，67% 的月份利率在一年内上升。断在"痕迹"：2008–2021 是长债牛，中间只有四段 6–14 个月的抛售，每段之后都完全反转。按方向做的规则，只有在利率上升持续得比回看期更长时才赚钱；2008 年以前（只描述，不计数），趋势分的钱几乎都来自 1977–81 年那一段长熊市。</p>
-<p><b>我的读法：</b>这层更像一份保险，而不是一个信号——在来回震荡的债牛里交保费（2014-01 至 2016-07，R1 赚 1.1%，B 亏 1.8%），只在持续很久的加息里赔付。训练期这 14 年里只有交保费、没有赔付。底仓现有的"趋势转弱就减到零"那层闸门，在这段时间里比它好；做空久期还会丢掉危机时的对冲：股票最差的 17 个月里，一直持有 IEF 平均每月赚 2.8%。要不要为持续加息买这份保险，这次检验回答不了，要看有长熊市的更长历史（FRED 从 1962 年起，有 1965–81 年）。</p>
-<p><b>主管核对了什么：</b>计划修订（e921648f，21:34:51）早于第一次读数据（21:36:31）和数据提交（a175c3bb，21:42:25）；R1 重建和 G144 保存的结果在 8 位小数上一致，R1 夏普 0.56 和我 G144 时的重算（0.562）一致。上行期表、"2.8%" 和随机方向的对照我没有重算。</p><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-16 22:08。下面是研究员的原页面，没有改动。</div></section>
+<h1>底仓里的国债，能不能聪明地判断该多还是该空？（IDEA-101）</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><p><b>一句话：做不到。三种看法都没看准国债的方向，放进底仓反而更差。这张卡 12 月 16 日关闭，现在也没有变。</b></p>
+<ul>
+<li><b>问的是什么。</b>底仓里的国债，能不能看过去的涨跌、看市场在等加息还是降息、看通胀，来决定拿着、空仓还是做空。</li>
+<li><b>单独看，没看准。</b>2008 到 2021 年，三种看法和下个月涨跌的关系都是反的（−0.07、−0.12、−0.04，0 是瞎猜），但都很弱，和零分不开。</li>
+<li><b>放进底仓，更差。</b>2010 到 2021 年，夏普（每冒一份风险赚多少）从 0.56 掉到 0.39（只减不空）和 0.32（可以做空）。都调到 10% 波动来比，最深的跌幅从 18.2% 变成 23.8% 和 27.5%。趋势往回看 6 到 18 个月，换哪一种都不如原来。</li>
+<li><b>为什么。</b>这些年债券是长牛市，中间四段下跌，每段 6 到 14 个月，之后都涨了回来，跟着方向走的人两头吃亏。做空还会丢掉保护：股票最差的 17 个月里，一直拿着国债平均每月赚 2.8%。</li>
+<li><b>别读过头。</b>这段时间里没有持续很多年的债券熊市，所以它答不了“那种时候管不管用”。这一问后来另做了一张卡（IDEA-103，把趋势当保险来买），勉强过线，但保险有没有用还说不清，先放着。</li>
+<li><b>现在的决定。</b>维持关闭，底仓照旧用“趋势转弱就减到零”。这条旧规则本身帮了多少，这一页没有量。</li>
+<li><b>核对了什么。</b>12 月 24 日用存下的每日收益重算了底仓三种做法的夏普、波动、最深跌幅和五种回看长度，都对得上。三种看法的那三个数、四段下跌的长度和 2.8% 没有重算。</li>
+</ul><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-24 03:56。下面是原来的页面：图在 12 月 24 日用同一份存下的收益重画过，正文没有跟着上面的决定改。</div></section>
 <p class='note'>2026-12-16 · 数据只读到 2021 年底 · 计划写在读数据之前</p>
 
 <div class='verdict'><b>结论：做不到。底仓原来那条“趋势转弱就减到零”的规则更好，建议关掉这张卡。</b><br>
@@ -3644,15 +3653,15 @@ return Plotly;
 <p>三种看法各投一票：过去的涨跌、市场在等加息还是降息、通胀高不高。票数平均起来，正的持有国债，负的空仓或做空。</p>
 <details><summary>公式和符号</summary>
 <div class='formula'>$$D_m=\tfrac13\left(S^{\text{tr}}_m+S^{\text{pp}}_m+S^{\text{inf}}_m\right),\qquad S^{\text{tr}}_m=\tfrac12\operatorname{sign}(R_{m-11:m})+\tfrac12\operatorname{sign}(R_m)$$</div>
-<section class='notation'><h3>符号说明</h3><table><thead><tr><th>符号</th><th>读法</th><th>意思（白话）</th><th>单位</th><th>例子（真实数据）</th></tr></thead><tbody><tr><td>$D_m$</td><td>D 下标 m</td><td>方向：第 m 个月月末定下、下个月照着做的债券仓位比例。三个分的平均；A 只用大于 0 的部分（否则空仓），B 小于 0 时做空</td><td>比例，−1 到 +1</td><td>2013-06：(−1 + 0 + 0) ÷ 3 = −1/3；2019-08：(+1 + 1 + 0) ÷ 3 = +2/3</td></tr><tr><td>$m$</td><td>下标 m</td><td>第 m 个月的月末（最后一个交易日），分数在这天收盘后算好</td><td>月</td><td>2013-06 指 2013-06-28；2019-08 指 2019-08-30</td></tr><tr><td>$S^{\text{tr}}_m$</td><td>S 上标 tr</td><td>趋势分（tr = trend 趋势）：12 个月和 1 个月的涨跌各投半票</td><td>−1、0、+1</td><td>2013-06：−1（两票都跌）；2019-08：+1（两票都涨）</td></tr><tr><td>$S^{\text{pp}}_m$</td><td>S 上标 pp</td><td>政策路径分（pp = policy path 政策路径）：$g_m$ 高于 0.50 记 −1（市场在等加息），低于 −0.25 记 +1（在等降息），其余记 0</td><td>−1、0、+1</td><td>2013-06：0（$g$ = 0.27）；2019-08：+1（$g$ = −0.59）</td></tr><tr><td>$g_m$</td><td>g 下标 m</td><td>2 年期国债收益率减联邦基金利率，月末值</td><td>百分点</td><td>2013-06：0.27；2019-08：−0.59</td></tr><tr><td>$S^{\text{inf}}_m$</td><td>S 上标 inf</td><td>通胀分（inf = inflation 通胀）：CPI 同比高于 4% 且比 6 个月前高记 −1，否则 0</td><td>−1、0</td><td>2013-06：0（CPI 同比 1.4%）；2019-08：0（1.8%）</td></tr><tr><td>$R_{m-11:m}$</td><td>R 下标 m−11 到 m</td><td>IEF 过去 12 个月（第 m−11 个月到第 m 个月）的超额收益，按月复利；超额 = 减去国库券收益</td><td>%</td><td>2013-06：−3.6%；2019-08：+11.3%</td></tr><tr><td>$R_m$</td><td>R 下标 m</td><td>IEF 第 m 个月当月的超额收益</td><td>%</td><td>2013-06：−2.6%；2019-08：+3.8%</td></tr><tr><td>$\operatorname{sign}(\cdot)$</td><td>取正负号</td><td>正数记 +1，负数记 −1，零记 0</td><td>—</td><td>sign(−3.6%) = −1；sign(+11.3%) = +1</td></tr><tr><td>$\tfrac12$、$\tfrac13$</td><td>二分之一、三分之一</td><td>每一票的权重：趋势分里两票各占一半，方向里三个分各占三分之一</td><td>—</td><td>2013-06 趋势分：½ × (−1) + ½ × (−1) = −1</td></tr></tbody></table></section></details>
+<section class='notation'><h3>符号说明</h3><div class='wide'><table><thead><tr><th>符号</th><th>读法</th><th>意思（白话）</th><th>单位</th><th>例子（真实数据）</th></tr></thead><tbody><tr><td>$D_m$</td><td>D 下标 m</td><td>方向：第 m 个月月末定下、下个月照着做的债券仓位比例。三个分的平均；A 只用大于 0 的部分（否则空仓），B 小于 0 时做空</td><td>比例，−1 到 +1</td><td>2013-06：(−1 + 0 + 0) ÷ 3 = −1/3；2019-08：(+1 + 1 + 0) ÷ 3 = +2/3</td></tr><tr><td>$m$</td><td>下标 m</td><td>第 m 个月的月末（最后一个交易日），分数在这天收盘后算好</td><td>月</td><td>2013-06 指 2013-06-28；2019-08 指 2019-08-30</td></tr><tr><td>$S^{\text{tr}}_m$</td><td>S 上标 tr</td><td>趋势分（tr = trend 趋势）：12 个月和 1 个月的涨跌各投半票</td><td>−1、0、+1</td><td>2013-06：−1（两票都跌）；2019-08：+1（两票都涨）</td></tr><tr><td>$S^{\text{pp}}_m$</td><td>S 上标 pp</td><td>政策路径分（pp = policy path 政策路径）：$g_m$ 高于 0.50 记 −1（市场在等加息），低于 −0.25 记 +1（在等降息），其余记 0</td><td>−1、0、+1</td><td>2013-06：0（$g$ = 0.27）；2019-08：+1（$g$ = −0.59）</td></tr><tr><td>$g_m$</td><td>g 下标 m</td><td>2 年期国债收益率减联邦基金利率，月末值</td><td>百分点</td><td>2013-06：0.27；2019-08：−0.59</td></tr><tr><td>$S^{\text{inf}}_m$</td><td>S 上标 inf</td><td>通胀分（inf = inflation 通胀）：CPI 同比高于 4% 且比 6 个月前高记 −1，否则 0</td><td>−1、0</td><td>2013-06：0（CPI 同比 1.4%）；2019-08：0（1.8%）</td></tr><tr><td>$R_{m-11:m}$</td><td>R 下标 m−11 到 m</td><td>IEF 过去 12 个月（第 m−11 个月到第 m 个月）的超额收益，按月复利；超额 = 减去国库券收益</td><td>%</td><td>2013-06：−3.6%；2019-08：+11.3%</td></tr><tr><td>$R_m$</td><td>R 下标 m</td><td>IEF 第 m 个月当月的超额收益</td><td>%</td><td>2013-06：−2.6%；2019-08：+3.8%</td></tr><tr><td>$\operatorname{sign}(\cdot)$</td><td>取正负号</td><td>正数记 +1，负数记 −1，零记 0</td><td>—</td><td>sign(−3.6%) = −1；sign(+11.3%) = +1</td></tr><tr><td>$\tfrac12$、$\tfrac13$</td><td>二分之一、三分之一</td><td>每一票的权重：趋势分里两票各占一半，方向里三个分各占三分之一</td><td>—</td><td>2013-06 趋势分：½ × (−1) + ½ × (−1) = −1</td></tr></tbody></table></div></section></details>
 <p><b>政策路径：</b>2 年期减联邦基金利率高于 0.50 记 −1（市场定价了大约两次加息），低于 −0.25 记 +1，其余记 0。<b>通胀：</b>CPI 同比高于 4% 且比 6 个月前高，记 −1。
 <b>直觉：</b>三个分各投一票，票数加起来定方向。但趋势分一半时间是 0（12 个月和 1 个月的方向不一致），政策分在零利率年代常常是 −1：2009 年 2 年期比联邦基金利率高 0.5–1.0 个百分点，而债券在涨。</p>
 <p><b>怎么放进底仓：</b>月末时，R1 久期模块四只 ETF（SHY、IEF、TLT、TIP）的趋势闸门换成方向：A 是 D &gt; 0 就照 R1 的权重持有，否则清零；B 在 D &lt; 0 时把 IEF、TLT 的仓位换成同一数据源合成的 −1 倍基金（费率 0.95%，另跑一次 +0.50%），SHY、TIP 清零。
 其他模块、杠杆、成本、回撤档位都不变。<b>为什么要换掉闸门而不是乘上去：</b>闸门在 0 到 1 之间，乘上去永远做不了空；而且闸门本身就是趋势，再乘一次趋势等于算两遍。</p>
 
 <h2>2. 三种判断准不准：三次看未来收益（2008-01 至 2021-12）</h2>
-<p class='cap'>表 1 · 下个月收益对月末分数</p><table><thead><tr><th>哪一次</th><th>看的是什么</th><th>一致程度（IC）</th><th>t</th><th>碰巧的概率</th><th>碰巧的概率（校正后）</th><th>月数</th><th>账本行</th></tr></thead><tbody><tr><td>第一次</td><td>趋势分（12 个月 + 1 个月符号）</td><td>-0.067</td><td>-0.76</td><td>0.78</td><td>0.93</td><td>167</td><td>62</td></tr><tr><td>第二次</td><td>政策路径（2 年减联邦基金利率）</td><td>-0.116</td><td>-1.19</td><td>0.88</td><td>0.98</td><td>167</td><td>63</td></tr><tr><td>第三次</td><td>通胀（CPI 同比 > 4% 且上升）</td><td>-0.042</td><td>-1.18</td><td>0.88</td><td>0.98</td><td>167</td><td>64</td></tr></tbody></table><p class='note'>一致程度是分数和下个月涨跌的排序有多像：0 是瞎猜，1 是全对，负的是反着的。三个都是反的，所以不是数据太短的问题。</p>
-<p class='cap'>表 2 · 单独做 IEF（10% 波动）：四段上行期和其余时间</p><table><thead><tr><th>分数</th><th>R-1 2009</th><th>R-2 2013</th><th>R-3 2016 下半年</th><th>R-4 2017-18</th><th>上行期以外（年化）</th><th>全程夏普</th></tr></thead><tbody><tr><td>一直做多</td><td>-7.5%</td><td>-15.1%</td><td>-14.6%</td><td>-18.6%</td><td>+12.8%</td><td>+0.51</td></tr><tr><td>趋势</td><td>-10.7%</td><td>+0.6%</td><td>-4.7%</td><td>-6.9%</td><td>+2.9%</td><td>+0.11</td></tr><tr><td>政策路径</td><td>+7.1%</td><td>+0.0%</td><td>+0.2%</td><td>+7.0%</td><td>-4.8%</td><td>-0.38</td></tr><tr><td>通胀</td><td>+0.0%</td><td>+0.0%</td><td>+0.0%</td><td>+0.0%</td><td>-1.5%</td><td>-0.31</td></tr><tr><td>综合 D</td><td>-1.3%</td><td>+0.3%</td><td>-1.5%</td><td>-0.0%</td><td>-1.0%</td><td>-0.24</td></tr></tbody></table><p class='note'>每个分在上行期里都比一直做多亏得少，因为那时它们空仓或做空。但上行期一共只有 40 个月，其余 128 个月一直做多每年赚 12.8%，这些分大多没拿到。“在上行期里赢”这条守门规则分不出好的方向和单纯空仓，所以最后由 IC 和底仓测试来判断。</p>
+<p class='cap'>表 1 · 下个月收益对月末分数</p><div class='wide'><table><thead><tr><th>哪一次</th><th>看的是什么</th><th>一致程度（IC）</th><th>t</th><th>碰巧的概率</th><th>碰巧的概率（校正后）</th><th>月数</th><th>账本行</th></tr></thead><tbody><tr><td>第一次</td><td>趋势分（12 个月 + 1 个月符号）</td><td>-0.067</td><td>-0.76</td><td>0.78</td><td>0.93</td><td>167</td><td>62</td></tr><tr><td>第二次</td><td>政策路径（2 年减联邦基金利率）</td><td>-0.116</td><td>-1.19</td><td>0.88</td><td>0.98</td><td>167</td><td>63</td></tr><tr><td>第三次</td><td>通胀（CPI 同比 > 4% 且上升）</td><td>-0.042</td><td>-1.18</td><td>0.88</td><td>0.98</td><td>167</td><td>64</td></tr></tbody></table></div><p class='note'>一致程度是分数和下个月涨跌的排序有多像：0 是瞎猜，1 是全对，负的是反着的。三个都是反的，所以不是数据太短的问题。</p>
+<p class='cap'>表 2 · 单独做 IEF（10% 波动）：四段上行期和其余时间</p><div class='wide'><table><thead><tr><th>分数</th><th>R-1 2009</th><th>R-2 2013</th><th>R-3 2016 下半年</th><th>R-4 2017-18</th><th>上行期以外（年化）</th><th>全程夏普</th></tr></thead><tbody><tr><td>一直做多</td><td>-7.5%</td><td>-15.1%</td><td>-14.6%</td><td>-18.6%</td><td>+12.8%</td><td>+0.51</td></tr><tr><td>趋势</td><td>-10.7%</td><td>+0.6%</td><td>-4.7%</td><td>-6.9%</td><td>+2.9%</td><td>+0.11</td></tr><tr><td>政策路径</td><td>+7.1%</td><td>+0.0%</td><td>+0.2%</td><td>+7.0%</td><td>-4.8%</td><td>-0.38</td></tr><tr><td>通胀</td><td>+0.0%</td><td>+0.0%</td><td>+0.0%</td><td>+0.0%</td><td>-1.5%</td><td>-0.31</td></tr><tr><td>综合 D</td><td>-1.3%</td><td>+0.3%</td><td>-1.5%</td><td>-0.0%</td><td>-1.0%</td><td>-0.24</td></tr></tbody></table></div><p class='note'>每个分在上行期里都比一直做多亏得少，因为那时它们空仓或做空。但上行期一共只有 40 个月，其余 128 个月一直做多每年赚 12.8%，这些分大多没拿到。“在上行期里赢”这条守门规则分不出好的方向和单纯空仓，所以最后由 IC 和底仓测试来判断。</p>
 
 <h2>3. 放进底仓：收益曲线</h2>
 <style>
@@ -3660,18 +3669,19 @@ return Plotly;
 .bc-ctl button{font-size:13px;margin:0 4px 0 0;padding:2px 8px;border:1px solid #c8c8c8;border-radius:4px;background:#fafafa}
 .bc-ctl button.bc-on{background:#1f5fbf;color:#fff;border-color:#1f5fbf}
 .bc-table{border-collapse:collapse;width:100%;font-size:13.5px}.bc-table th,.bc-table td{border-bottom:1px solid #e3e3e3;padding:5px 7px;text-align:right}
-.bc-table th:first-child,.bc-table td:first-child{text-align:left}.bc-sw{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+.bc-table th{white-space:normal;vertical-align:bottom}.bc-table th:first-child,.bc-table td:first-child{text-align:left}.bc-sw{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+.bc-key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13px;margin:4px 0}.bc-how{margin:8px 0;font-size:13px}.bc-how summary{cursor:pointer;color:#5f5f5f}
 .bc-scroll{overflow-x:auto}.bc-cap{font-weight:600;margin:16px 0 4px;overflow-wrap:break-word}.bc-note{color:#5f5f5f;font-size:13px}
 </style><div id="c1" class="book-chart" data-book-chart="v3" data-same-vol="open">
-<p class="bc-cap">图 1　2010-01 至 2021-12（训练期），日度超额收益（相对现金），已扣基准的交易成本，含回撤档位和 VIX 警报。三条曲线的事前杠杆相同，A、B 没有重新加杠杆。</p>
+<p class="bc-cap">图 1　2010-01 至 2021-12（训练期），日度超额收益（相对现金），已扣基准的交易成本，含回撤档位和 VIX 警报。打开时三条线都放大到一年 10% 波动，所以表 4 的收益和回撤都比表 5 大，卡玛会差 0.01 左右，夏普一样。点“原样”看的是存下的收益：三条曲线的事前杠杆相同，A、B 没有重新加杠杆。</p>
 <div class="bc-ctl">起点：<input type="date" id="c1_start" value="2010-01-01" min="2010-01-01" max="2021-12-31"> <button type="button" data-s="2010-01-04">全程</button> <button type="button" data-s="2013-01-02">2013 起</button> <button type="button" data-s="2016-01-04">2016 起</button>
-<span class="bc-note">　三块图和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。</span></div>
+<span class="bc-note">　两块图和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。</span></div>
 <div class="bc-ctl">怎么比：<button type="button" data-v="1" class="bc-on">同样 10% 波动</button><button type="button" data-v="0">原样</button><span class="bc-note">　“同样波动”把每本账超过现金的日收益乘一个固定倍数（见表），让从起点算的年波动都是 10%：冒的险一样大，线越陡夏普越高。借钱按国库券利率，没加别的融资成本。“原样”是保存的收益本身。</span></div><div id="c1_fig"></div>
 <p class="bc-note" id="c1_mult">每条线都调到一年 10% 波动，好坏才比得了。倍数：M-070 R1 底仓（久期模块带趋势闸门） ×3.27；M-098 R1 + 久期方向 A（做多/空仓） ×3.22；M-099 R1 + 久期方向 B（做多/做空） ×3.19。</p>
-<p class="bc-note">上：每本账 1 元的增长（线性刻度）；中：从最高点跌下来多少。图上每个交易日一个点；起点取所选日期之前的最后一个交易日，从它的收盘记为 1。</p>
-<p class="bc-cap">表 4　图 1里每本账的数字，从 <span id="c1_from"></span> 到 2021-12-31（跟着起点变）</p>
+<p class="bc-note">上：每本账 1 元的增长（线性刻度）；下：从最高点跌下来多少。图上每个交易日一个点；起点取所选日期之前的最后一个交易日，从它的收盘记为 1。</p>
+<p class="bc-cap">表 4　图 1 里每本账的数字，从 <span id="c1_from"></span> 到 2021-12-31（跟着起点变）</p>
 <div class="bc-scroll" id="c1_tab"></div>
-<p class="bc-note">按日算：每年 = 年化复合收益（按日历年）；每年波动 = 日收益的标准差 × √252；最大回撤按每日收盘；卡玛 = 每年收益除以最大回撤；最差月份 = 每个自然月内的日收益连乘（第一个月从起点算）；夏普 = 每日收益（减去下面说的基准）的平均 × 252，除以它的标准差 × √252（所有账：本身就是超额收益（多空或期货，资金成本已在里面），不扣现金）；t = 夏普 × √年数（从起点算），粗读 |t| ≥ 2 才算明显不是 0，没有计自相关。</p>
+<p class="bc-note">按日算：每年 = 年化复合收益（按日历年）；每年波动 = 日收益的标准差 × √252；最大回撤按每日收盘；卡玛 = 每年收益除以最大回撤；最差月份 = 每个自然月内的日收益连乘（第一个月从起点算）；夏普 = 每日收益（减去下面说的基准）的平均 × 252，除以它的标准差 × √252（所有账：存下来的就是扣掉现金利率以后的收益，不再扣）；t = 夏普 × √年数（从起点算），粗读 |t| ≥ 2 才算明显不是 0，没有计自相关。</p>
 <script>
 var BookChartCore=(function(){
 function startIndex(dates,s){var i=0;for(var j=0;j<dates.length;j++){if(dates[j]<s)i=j;else break;}return i;}
@@ -3702,7 +3712,7 @@ var D={"dates":["2010-01-01","2010-01-04","2010-01-05","2010-01-06","2010-01-07"
 var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'};
 /* no upload button: plotly.js 4 shows one by default and licensed prices stay on this machine */
 var CFG={responsive:true,displaylogo:false,showSendToCloud:false,displayModeBar:NARROW?false:'hover',modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
-var H=!!D.holdings,V=!!(D.same_vol&&D.same_vol.open),TV=D.same_vol?(100*D.same_vol.target).toFixed(0)+'%':'';
+var H=!!D.holdings,K=!!D.compact,V=!!(D.same_vol&&D.same_vol.open),TV=D.same_vol?(100*D.same_vol.target).toFixed(0)+'%':'';
 function pct(v,d){if(v==null||isNaN(v))return '—';return (v>=0?'+':'')+(100*v).toFixed(d==null?1:d)+'%';}
 var VIS={},HV=(D.holdings&&D.holdings.view)||'sleeve',HM='stack',S=D.dates[0],GD=document.getElementById(ID+'_fig'),HPOS=[];
 if(H){var a=D.holdings.at,q=0;for(var k=0;k<D.dates.length;k++){while(q+1<a.length&&a[q+1]<=k)q++;HPOS.push(q);}}
@@ -3720,6 +3730,17 @@ function holdTraces(x,ks){var h=D.holdings,items=HV==='sleeve'?h.layers:h.ticker
     else out.push(Object.assign({},base,{y:y,line:{width:1.6,color:it.color}}));});
   out.push({x:x,y:step(h.gross,ks),name:'总敞口',meta:'gross:'+HM,visible:VIS['gross:'+HM]===undefined?(HM==='stack'?true:'legendonly'):VIS['gross:'+HM],legend:'legend2',mode:'lines',line:{color:'#111',width:1.4},yaxis:'y3',customdata:step(h.top,ks),hovertemplate:'总敞口 %{y:.0f}%，最大五只 %{customdata}<extra></extra>'});
   return out;}
+/* the compact table: what is asked first stands first; on a narrow screen a row per number, a column per book */
+function shortTable(SH,i){
+  var head=['夏普','最大回撤','每年','每年波动','卡玛','最差月份','累计','t'],books=D.books.map(function(b,n){
+    var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe);
+    return {name:'<span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':''),
+      cells:[isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—',pct(q.max_dd),pct(q.cagr),(100*q.vol).toFixed(1)+'%',
+        isNaN(q.calmar)?'—':q.calmar.toFixed(2),pct(q.worst_month),pct(q.total),isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—']};});
+  var rows=NARROW?head.map(function(h,k){return [h].concat(books.map(function(b){return b.cells[k];}));}):books.map(function(b){return [b.name].concat(b.cells);});
+  var top=NARROW?[''].concat(books.map(function(b){return b.name;})):['账本'].concat(head);
+  return '<table class="bc-table"><thead><tr>'+top.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>'
+    +rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';}
 function draw(s,kept){
   S=s;if(!kept)remember();
   var i=C.startIndex(D.dates,s),ks=pick(i),x=take(D.dates,ks),tr=[];
@@ -3733,21 +3754,26 @@ function draw(s,kept){
     shapes.push({type:'line',x0:m[0],x1:m[0],xref:'x',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.4}});
     ann.push({x:m[0],xref:'x',yref:'paper',y:1.0,yanchor:'bottom',text:m[1],showarrow:false,xanchor:'left',font:{color:'#d6455d',size:12}});});
   if(H&&HM==='stack')shapes.push({type:'line',xref:'paper',x0:0,x1:1,yref:'y3',y0:100,y1:100,line:{color:'#999',dash:'dot',width:1}});
-  var L={font:FONT,height:H?(NARROW?1000:840):(NARROW?600:640),margin:{l:NARROW?46:62,r:H&&!NARROW?240:10,t:30,b:30},hovermode:'x unified',showlegend:true,
+  var L={font:FONT,height:H?(NARROW?1000:840):(NARROW?600:640),margin:{l:NARROW?58:62,r:H&&!NARROW?240:10,t:30,b:30},hovermode:'x unified',showlegend:!K||H,
     legend:{orientation:'h',x:0,y:H&&NARROW?-0.24:-0.06,yanchor:'top'},shapes:shapes,annotations:ann,
     xaxis:{anchor:H?'y3':'y2',hoverformat:'%Y-%m-%d',gridcolor:'#eee',showspikes:true,spikemode:'across',spikethickness:1,spikecolor:'#999'},
     yaxis:{domain:H?[0.52,1]:[0.36,1],title:{text:NARROW?'增长':(V?'超过现金的增长，波动都是 '+TV:'1 元的增长（起点 = 1）')},gridcolor:'#eee'},
     yaxis2:{domain:H?[0.30,0.48]:[0,0.31],title:{text:'回撤'},tickformat:'.0%',gridcolor:'#eee',rangemode:'tozero'}};
   if(H){L.yaxis3={domain:[0,0.26],title:{text:NARROW?'持仓':'持仓（% 资本）'},ticksuffix:'%',gridcolor:'#eee'};
     L.legend2=NARROW?{orientation:'h',x:0,y:-0.05,yanchor:'top',maxheight:0.16,title:{text:'持仓：'}}:{x:1.01,xanchor:'left',y:0.3,yanchor:'top',maxheight:0.36,title:{text:HV==='sleeve'?'持仓类别':'持仓基金'}};}
+  if(K){ /* the page's own words name the panels and the lines, so a narrow screen keeps its width for the curves */
+    [['yaxis',V?'1 元长成多少（超过现金的部分）':'1 元长成多少'],['yaxis2','从高点跌了多少']].forEach(function(p){L[p[0]].title={text:''};
+      ann.push({xref:'paper',x:0,xanchor:'left',yref:'paper',y:L[p[0]].domain[1],yanchor:'bottom',text:p[1],showarrow:false,font:{size:12,color:'#5f5f5f'}});});}
   Plotly.react(ID+'_fig',tr,L,CFG);
   var MU=document.getElementById(ID+'_mult');
   if(MU&&D.same_vol)MU.textContent=V?'每条线都调到一年 '+TV+' 波动，好坏才比得了。倍数：'+D.books.map(function(b,n){return b.name+' ×'+SH[n].k.toFixed(2);}).join('；')+'。'
     :'现在是原样：每条线冒的险不一样大，线高不等于更好。一年波动：'+D.books.map(function(b){return b.name+' '+(100*D.same_vol.target/C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target).k).toFixed(1)+'%';}).join('；')+'。';
+  var SY=document.getElementById(ID+'_say');if(SY)SY.textContent=V?SY.getAttribute('data-on'):'现在是原样：每条线冒的险不一样大，线高不等于更好。';
+  if(K){document.getElementById(ID+'_tab').innerHTML=shortTable(SH,i);}else{
   var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th></tr></thead><tbody>';
   D.books.forEach(function(b,n){var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe);
     t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':'')+'</td>'+(V?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td></tr>';});
-  document.getElementById(ID+'_tab').innerHTML=t+'</tbody></table>';
+  document.getElementById(ID+'_tab').innerHTML=t+'</tbody></table>';}
   document.getElementById(ID+'_from').textContent=x[0];
   document.getElementById(ID+'_start').value=s<D.dates[0]?D.dates[0]:s;}
 function press(attr,val){document.querySelectorAll('#'+ID+' button['+attr+']').forEach(function(b){b.classList.toggle('bc-on',b.getAttribute(attr)===val);});}
@@ -3760,15 +3786,15 @@ document.getElementById(ID+'_start').addEventListener('change',function(e){draw(
 document.querySelectorAll('#'+ID+' button[data-s]').forEach(function(b){b.addEventListener('click',function(){draw(b.getAttribute('data-s'));});});
 draw(D.dates[0]);})();
 </script></div>
-<p class='cap'>表 5 · 三本账的结果，2010–2021，比现金多赚的部分</p><table><thead><tr><th>底仓</th><th>夏普</th><th>最大回撤</th><th>卡玛</th></tr></thead><tbody><tr><td>R1（M-070）</td><td><b>+0.56</b></td><td>-5.78%</td><td>+0.29</td></tr><tr><td>A 做多/空仓（M-098）</td><td><b>+0.39</b></td><td>-7.49%</td><td>+0.16</td></tr><tr><td>B 做多/做空（M-099）</td><td><b>+0.32</b></td><td>-8.99%</td><td>+0.11</td></tr><tr><td>B，费率 +0.50%</td><td><b>+0.31</b></td><td>-9.10%</td><td>+0.10</td></tr></tbody></table><p class='note'>误差 = √(2(1−ρ)/12)，ρ 是和 R1 的日度相关（A 0.976，B 0.965）。最后一列把每本书按同一个常数缩放到 R1 的实际波动，只用于展示。</p><details><summary>点开看全部各列</summary><table><thead><tr><th>底仓</th><th>夏普</th><th>t</th><th>年化</th><th>波动</th><th>最大回撤</th><th>卡玛</th><th>最差月</th><th>月度偏度</th><th>最差 1% 天均值</th><th>夏普变化（误差）</th><th>按 R1 波动缩放后：回撤 / 卡玛</th></tr></thead><tbody><tr><td>R1（M-070）</td><td><b>+0.56</b></td><td>+1.94</td><td>+1.68%</td><td>+3.06%</td><td>-5.78%</td><td>+0.29</td><td>-2.73%</td><td>+0.09</td><td>-0.86%</td><td>—</td><td>—</td></tr><tr><td>A 做多/空仓（M-098）</td><td><b>+0.39</b></td><td>+1.36</td><td>+1.17%</td><td>+3.10%</td><td>-7.49%</td><td>+0.16</td><td>-2.65%</td><td>+0.04</td><td>-0.88%</td><td>-0.17（误差 0.063）</td><td>-7.38% / 0.16</td></tr><tr><td>B 做多/做空（M-099）</td><td><b>+0.32</b></td><td>+1.09</td><td>+0.95%</td><td>+3.14%</td><td>-8.99%</td><td>+0.11</td><td>-2.65%</td><td>+0.04</td><td>-0.89%</td><td>-0.25（误差 0.077）</td><td>-8.77% / 0.11</td></tr><tr><td>B，费率 +0.50%</td><td><b>+0.31</b></td><td>+1.08</td><td>+0.93%</td><td>+3.14%</td><td>-9.10%</td><td>+0.10</td><td>-2.65%</td><td>+0.04</td><td>-0.89%</td><td>-0.25（误差 0.077）</td><td>-8.87% / 0.10</td></tr></tbody></table></details>
+<p class='cap'>表 5 · 三本账的结果，2010–2021，比现金多赚的部分</p><div class='wide'><table><thead><tr><th>底仓</th><th>夏普</th><th>最大回撤</th><th>卡玛</th></tr></thead><tbody><tr><td>R1（M-070）</td><td><b>+0.56</b></td><td>-5.78%</td><td>+0.29</td></tr><tr><td>A 做多/空仓（M-098）</td><td><b>+0.39</b></td><td>-7.49%</td><td>+0.16</td></tr><tr><td>B 做多/做空（M-099）</td><td><b>+0.32</b></td><td>-8.99%</td><td>+0.11</td></tr><tr><td>B，费率 +0.50%</td><td><b>+0.31</b></td><td>-9.10%</td><td>+0.10</td></tr></tbody></table></div><p class='note'>误差 = √(2(1−ρ)/12)，ρ 是和 R1 的日度相关（A 0.976，B 0.965）。最后一列把每本书按同一个常数缩放到 R1 的实际波动，只用于展示。</p><details><summary>点开看全部各列</summary><div class='wide'><table><thead><tr><th>底仓</th><th>夏普</th><th>t</th><th>年化</th><th>波动</th><th>最大回撤</th><th>卡玛</th><th>最差月</th><th>月度偏度</th><th>最差 1% 天均值</th><th>夏普变化（误差）</th><th>按 R1 波动缩放后：回撤 / 卡玛</th></tr></thead><tbody><tr><td>R1（M-070）</td><td><b>+0.56</b></td><td>+1.94</td><td>+1.68%</td><td>+3.06%</td><td>-5.78%</td><td>+0.29</td><td>-2.73%</td><td>+0.09</td><td>-0.86%</td><td>—</td><td>—</td></tr><tr><td>A 做多/空仓（M-098）</td><td><b>+0.39</b></td><td>+1.36</td><td>+1.17%</td><td>+3.10%</td><td>-7.49%</td><td>+0.16</td><td>-2.65%</td><td>+0.04</td><td>-0.88%</td><td>-0.17（误差 0.063）</td><td>-7.38% / 0.16</td></tr><tr><td>B 做多/做空（M-099）</td><td><b>+0.32</b></td><td>+1.09</td><td>+0.95%</td><td>+3.14%</td><td>-8.99%</td><td>+0.11</td><td>-2.65%</td><td>+0.04</td><td>-0.89%</td><td>-0.25（误差 0.077）</td><td>-8.77% / 0.11</td></tr><tr><td>B，费率 +0.50%</td><td><b>+0.31</b></td><td>+1.08</td><td>+0.93%</td><td>+3.14%</td><td>-9.10%</td><td>+0.10</td><td>-2.65%</td><td>+0.04</td><td>-0.89%</td><td>-0.25（误差 0.077）</td><td>-8.87% / 0.10</td></tr></tbody></table></div></details>
 
 <h2>4. 什么时候帮了、什么时候亏了</h2>
-<p class='cap'>表 6 · 四段利率上行期，底仓收益</p><table><thead><tr><th>底仓</th><th>R-1 2009</th><th>R-2 2013 缩减恐慌</th><th>R-3 2016 下半年</th><th>R-4 2017-09 至 2018-10</th></tr></thead><tbody><tr><td>R1（M-070）</td><td>+2.11%</td><td>-1.91%</td><td>-1.07%</td><td>-0.83%</td></tr><tr><td>A 做多/空仓（M-098）</td><td>+2.47%</td><td>-2.06%</td><td>-1.57%</td><td>-0.49%</td></tr><tr><td>B 做多/做空（M-099）</td><td>+1.99%</td><td>-1.78%</td><td>-1.71%</td><td>-0.25%</td></tr><tr><td>B，费率 +0.50%</td><td>+1.95%</td><td>-1.79%</td><td>-1.71%</td><td>-0.29%</td></tr></tbody></table><p class='note'>R-1 取自同一规则的 2008–09 单独运行。事先定的规则：A 在 2/4 段好过 R1，去掉最好一段后合计 -0.30%；B 是 2/4，-0.63%。都没过线。</p>
+<p class='cap'>表 6 · 四段利率上行期，底仓收益</p><div class='wide'><table><thead><tr><th>底仓</th><th>R-1 2009</th><th>R-2 2013 缩减恐慌</th><th>R-3 2016 下半年</th><th>R-4 2017-09 至 2018-10</th></tr></thead><tbody><tr><td>R1（M-070）</td><td>+2.11%</td><td>-1.91%</td><td>-1.07%</td><td>-0.83%</td></tr><tr><td>A 做多/空仓（M-098）</td><td>+2.47%</td><td>-2.06%</td><td>-1.57%</td><td>-0.49%</td></tr><tr><td>B 做多/做空（M-099）</td><td>+1.99%</td><td>-1.78%</td><td>-1.71%</td><td>-0.25%</td></tr><tr><td>B，费率 +0.50%</td><td>+1.95%</td><td>-1.79%</td><td>-1.71%</td><td>-0.29%</td></tr></tbody></table></div><p class='note'>R-1 取自同一规则的 2008–09 单独运行。事先定的规则：A 在 2/4 段好过 R1，去掉最好一段后合计 -0.30%；B 是 2/4，-0.63%。都没过线。</p>
 <p><b>R1 久期模块亏钱的月份</b>（144 个月里 55 个，模块本身合计亏 7.3%）：R1 整本书在这些月合计 -12.3%，A -11.8%，B -10.4%。B 在这些月少亏了 1.8 个百分点，但这些不够弥补下面的牛市段。</p>
-<p class='cap'>表 7 · 债券牛市段（计划里按公开记录定好），底仓收益：叠加放弃了什么</p><table><thead><tr><th>底仓</th><th>2010-04..2010-08</th><th>2011-04..2012-07</th><th>2014-01..2016-07</th><th>2018-11..2020-07</th></tr></thead><tbody><tr><td>R1（M-070）</td><td>+3.4%</td><td>+3.2%</td><td>+1.1%</td><td>+5.7%</td></tr><tr><td>A 做多/空仓（M-098）</td><td>+3.0%</td><td>+1.8%</td><td>-0.3%</td><td>+3.5%</td></tr><tr><td>B 做多/做空（M-099）</td><td>+2.8%</td><td>+1.6%</td><td>-1.8%</td><td>+3.0%</td></tr></tbody></table>
+<p class='cap'>表 7 · 债券牛市段（计划里按公开记录定好），底仓收益：叠加放弃了什么</p><div class='wide'><table><thead><tr><th>底仓</th><th>2010-04..2010-08</th><th>2011-04..2012-07</th><th>2014-01..2016-07</th><th>2018-11..2020-07</th></tr></thead><tbody><tr><td>R1（M-070）</td><td>+3.4%</td><td>+3.2%</td><td>+1.1%</td><td>+5.7%</td></tr><tr><td>A 做多/空仓（M-098）</td><td>+3.0%</td><td>+1.8%</td><td>-0.3%</td><td>+3.5%</td></tr><tr><td>B 做多/做空（M-099）</td><td>+2.8%</td><td>+1.6%</td><td>-1.8%</td><td>+3.0%</td></tr></tbody></table></div>
 
 <h2>5. 换回看长度，再和掷硬币比</h2>
-<p class='cap'>表 8 · 趋势分的长回看换成 6–18 个月（R1 夏普 0.56，回撤 -5.8%）</p><table><thead><tr><th>趋势回看</th><th>A 夏普</th><th>A 回撤</th><th>A 夏普增益（快速法）</th><th>B 夏普</th><th>B 回撤</th><th>B 夏普增益（快速法）</th></tr></thead><tbody><tr><td>6 个月</td><td>+0.40</td><td>-7.5%</td><td>-0.10</td><td>+0.30</td><td>-9.3%</td><td>-0.18</td></tr><tr><td>9 个月</td><td>+0.40</td><td>-7.3%</td><td>-0.10</td><td>+0.33</td><td>-8.6%</td><td>-0.16</td></tr><tr><td>12 个月（计划值）</td><td>+0.39</td><td>-7.5%</td><td>-0.11</td><td>+0.32</td><td>-9.0%</td><td>-0.17</td></tr><tr><td>15 个月</td><td>+0.41</td><td>-7.3%</td><td>-0.09</td><td>+0.31</td><td>-9.0%</td><td>-0.18</td></tr><tr><td>18 个月</td><td>+0.41</td><td>-7.7%</td><td>-0.09</td><td>+0.33</td><td>-9.0%</td><td>-0.16</td></tr></tbody></table><p class='note'>运气线：方向换成随机序列（三态，翻转频率和每个回看一样），抽 500 次，记五个回看里最好的夏普增益。95% 分位 A +0.14、B +0.11，中位数 +0.05、+0.01。真实的增益全都低于中位数：没有平台，也没有尖峰，什么都没有。</p>
+<p class='cap'>表 8 · 趋势分的长回看换成 6–18 个月（R1 夏普 0.56，回撤 -5.8%）</p><div class='wide'><table><thead><tr><th>趋势回看</th><th>A 夏普</th><th>A 回撤</th><th>A 夏普增益（快速法）</th><th>B 夏普</th><th>B 回撤</th><th>B 夏普增益（快速法）</th></tr></thead><tbody><tr><td>6 个月</td><td>+0.40</td><td>-7.5%</td><td>-0.10</td><td>+0.30</td><td>-9.3%</td><td>-0.18</td></tr><tr><td>9 个月</td><td>+0.40</td><td>-7.3%</td><td>-0.10</td><td>+0.33</td><td>-8.6%</td><td>-0.16</td></tr><tr><td>12 个月（计划值）</td><td>+0.39</td><td>-7.5%</td><td>-0.11</td><td>+0.32</td><td>-9.0%</td><td>-0.17</td></tr><tr><td>15 个月</td><td>+0.41</td><td>-7.3%</td><td>-0.09</td><td>+0.31</td><td>-9.0%</td><td>-0.18</td></tr><tr><td>18 个月</td><td>+0.41</td><td>-7.7%</td><td>-0.09</td><td>+0.33</td><td>-9.0%</td><td>-0.16</td></tr></tbody></table></div><p class='note'>运气线：方向换成随机序列（三态，翻转频率和每个回看一样），抽 500 次，记五个回看里最好的夏普增益。95% 分位 A +0.14、B +0.11，中位数 +0.05、+0.01。真实的增益全都低于中位数：没有平台，也没有尖峰，什么都没有。</p>
 
 <h2>6. 失败复盘：哪一环、为什么</h2>
 <p><b>哪一环：</b>价格这一环没成立，利率压力那一环是成立的：2 年期高出联邦基金利率 0.5 以上之后，67% 的月份联邦基金利率在 12 个月内上升；10 年期也跟着 2 年期走（季度 t 2.0）。但债券的超额收益没有跟着分数的方向走。</p>
@@ -3780,7 +3806,7 @@ draw(D.dates[0]);})();
 <h2>7. 出处（给研究员看）</h2>
 <details><summary>点开看</summary>
 <p class='note'>计划 2026-12-16 13:34 提交，叠加测试的修订 21:34:51 提交，第一次读数据 21:36:31，三次看未来收益 21:37:12（记在信号账本里）；叠加测试和换参数都只用训练期数据，不计入试验次数；本页数字都是 2026-12-16 的新运行。</p>
-<p class='cap'>表 9 · 每个数字从哪来</p><table><thead><tr><th>数字</th><th>种类</th><th>生成时间</th><th>来源</th></tr></thead><tbody><tr><td>十一项检查</td><td>新运行</td><td>2026-12-16 21:36</td><td><code>eda run</code> → eda_results.json</td></tr><tr><td>三次看收益</td><td>新运行，看未来收益的检验</td><td>2026-12-16 21:37</td><td>记在信号账本里，p7_looks.json</td></tr><tr><td>上行期拆分、面板、2008 年前描述</td><td>新运行，描述</td><td>2026-12-16 21:37</td><td>run_rest.py → results/rest.json</td></tr><tr><td>R1、A、B、压力、邻域、运气线</td><td>新运行，沙盒，不计数</td><td>2026-12-16 21:39–21:40</td><td>book.py → results/book.json；R1 和 G144 保存的结果在 8 位小数上完全一致</td></tr><tr><td>ETF 日线（IEF、TLT、SHY、TIP、SPY 及底仓各 ETF）</td><td>数据</td><td>湖内，到 2021-12-31</td><td>yfinance 总收益（核对过）；合成 −1 倍基金由同一序列构造</td></tr><tr><td>FRED DGS2、DGS10、DTB3、DFF、CPIAUCSL</td><td>数据</td><td>湖内，点时</td><td>fred/macro/global/native（核对过）</td></tr><tr><td>ZN 期货</td><td>数据</td><td>湖内，2010-06 起</td><td>databento CME（核对过，有几处小问题，不影响结论），只用于 instruments_agree</td></tr></tbody></table>
+<p class='cap'>表 9 · 每个数字从哪来</p><div class='wide'><table><thead><tr><th>数字</th><th>种类</th><th>生成时间</th><th>来源</th></tr></thead><tbody><tr><td>十一项检查</td><td>新运行</td><td>2026-12-16 21:36</td><td><code>eda run</code> → eda_results.json</td></tr><tr><td>三次看收益</td><td>新运行，看未来收益的检验</td><td>2026-12-16 21:37</td><td>记在信号账本里，p7_looks.json</td></tr><tr><td>上行期拆分、面板、2008 年前描述</td><td>新运行，描述</td><td>2026-12-16 21:37</td><td>run_rest.py → results/rest.json</td></tr><tr><td>R1、A、B、压力、邻域、运气线</td><td>新运行，沙盒，不计数</td><td>2026-12-16 21:39–21:40</td><td>book.py → results/book.json；R1 和 G144 保存的结果在 8 位小数上完全一致</td></tr><tr><td>ETF 日线（IEF、TLT、SHY、TIP、SPY 及底仓各 ETF）</td><td>数据</td><td>湖内，到 2021-12-31</td><td>yfinance 总收益（核对过）；合成 −1 倍基金由同一序列构造</td></tr><tr><td>FRED DGS2、DGS10、DTB3、DFF、CPIAUCSL</td><td>数据</td><td>湖内，点时</td><td>fred/macro/global/native（核对过）</td></tr><tr><td>ZN 期货</td><td>数据</td><td>湖内，2010-06 起</td><td>databento CME（核对过，有几处小问题，不影响结论），只用于 instruments_agree</td></tr></tbody></table></div>
 <p class='note'>和计划不同的地方：“加息时长端不动”那项检查改用 2015-12 至 2018-12 的首末次加息区间（原来的加息标记在这期间没有出现过）；底仓的一致性检查按保存文件的 8 位小数比较；期货展期那项检查没跑。</p></details>
 
 </body></html>

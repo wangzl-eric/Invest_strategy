@@ -1,5 +1,7 @@
 # 2026-12-13: written by researcher etf-pairs-rv (goal G118), after the three looks of IDEA-089 were recorded.
 # 2026-12-13: goal G129, `pictures` also saves three charts the page already had, for the theme's share report.
+# 2026-12-24: the two growth charts became one, drawn by knowledge.shared.book_chart (every line at 10% volatility, above
+#   cash). figures/vol10.png is still the picture of 13 December, which eda.md describes.
 """The interactive page of the IDEA-089 EDA, and the baseline numbers its tables quote.
 
     PYTHONPATH=. python knowledge/studies/2026-12-13_eda_stress_gate/figures.py
@@ -141,6 +143,7 @@ def baseline(ctx) -> tuple[dict, dict]:
     res: dict = {"window": [str(idx[0].date()), str(idx[-1].date())], "days": len(idx)}
     curves: dict = {}
     res["recorded"] = {k: stats_of(r, rf, spy) for k, r in raw.items()}
+    curves["recorded"], curves["cash"] = raw, rf
     for name in ("vol10", "dd10"):
         res[name], curves[name] = {}, {}
         for k, r in raw.items():
@@ -537,42 +540,33 @@ def fig_weight(trips: pd.DataFrame) -> dict:
     }  # fmt: skip
 
 
-def fig_curves(curves: dict, res: dict, scale: str) -> dict:
-    """Growth of 1 on a log axis, and the drawdown under it; one scale per chart."""
-    color = {"Base book": BLUE, "60/40": ORANGE, "SPY": INK2}
-    data = []
-    for k, r in curves.items():
-        eq, dd = (1 + r).cumprod(), drawdown(r)
-        x = "@book"  # one date list for all curves (SHARED in the page)
-        label = f"{k} (×{res[scale][k]['k']:.2f})"
-        data.append(
-            dict(
-                type="scatter", mode="lines", x=x, y=[round(float(v), 4) for v in eq], name=label, legendgroup=k,
-                line=dict(color=color[k], width=2), hovertemplate="%{y:.2f}",
-            )
-        )  # fmt: skip
-        data.append(
-            dict(
-                type="scatter", mode="lines", x=x, y=[round(100 * float(v), 2) for v in dd], name=label, legendgroup=k,
-                showlegend=False, yaxis="y2", line=dict(color=color[k], width=1.5), hovertemplate="%{y:.1f}% drawdown",
-            )
-        )  # fmt: skip
-    cut_at = str(ck.TRAIN.date())
-    return {
-        "data": data,
-        "layout": layout(
-            470,
-            showlegend=True,
-            hovermode="x unified",
-            hoversubplots="axis",
-            margin=dict(l=58, r=18, t=34, b=36),
-            xaxis=axis(type="date", showgrid=False, anchor="y2", hoverformat="%a %-d %b %Y"),
-            yaxis=axis("growth of 1, log scale", type="log", domain=[0.40, 1.0], tickvals=[0.8, 1, 1.5, 2, 3, 4, 5, 7], fixedrange=True),
-            yaxis2=axis("drawdown", ticksuffix="%", domain=[0.0, 0.34], fixedrange=True),
-            shapes=[dict(type="line", x0=cut_at, x1=cut_at, yref="paper", y0=0, y1=1, line=dict(color=INK2, width=1.5, dash="6px,4px"))],
-            annotations=[dict(x=cut_at, y=1, yref="paper", text="the looks stop here", showarrow=False, xanchor="right", xshift=-4, yanchor="top", font=dict(size=11, color=INK2))],
-        ),
+def book_curves(raw: dict, cash: pd.Series) -> str:
+    """The recorded book, 60/40 and SPY on the shared book chart, opened at 10% volatility a year. Its script waits until
+    page.js has unpacked Plotly."""
+    from knowledge.shared.book_chart import BookSpec, book_chart
+
+    specs = {
+        "Base book": BookSpec("M-010 旧底仓", "股、债、商品按风险平价，再乘趋势闸门，每月调一次", BLUE, main=True),
+        "60/40": BookSpec("M-001 60/40 股债", "SPY 60%、IEF 40%，每月再平衡", ORANGE),
+        "SPY": BookSpec("M-002 一直拿标普 500（SPY）", "只拿 SPY，买入持有", INK2),
     }  # fmt: skip
+    html = book_chart(
+        pd.DataFrame(raw),
+        specs,
+        cash=cash,
+        cash_name="国库券",
+        same_vol="open",
+        marks=[(str(ck.TRAIN.date()), "检验到此为止")],
+        presets=[("全程", str(cash.index[0].date()))],
+        element_id="books",
+        fig_label="收益图",
+        table_label="收益表",
+        caption="旧底仓、60/40 和标普 500，都放到一年 10% 的波动",
+    )
+    room = "l:NARROW?(K?38:46):62"  # more of it for the axis name on a phone
+    assert html.count(room) == 1
+    html = html.replace(room, "l:NARROW?58:62")
+    return html.replace("<script>", '<script type="text/plain" class="late">')
 
 
 def fig_power(n_now: int) -> dict:
@@ -896,8 +890,6 @@ def build() -> None:
         "timeline": fig_timeline(ctx),
         "paths": fig_paths(ctx, trips),
         "weight": fig_weight(trips),
-        "vol10": fig_curves(curves["vol10"], res, "vol10"),
-        "dd10": fig_curves(curves["dd10"], res, "dd10"),
         "power": fig_power(power["crisis_months"]),
     }
     after = shown["after_gate_on"]
@@ -927,7 +919,6 @@ def build() -> None:
         ]
         for k, s in res["recorded"].items()
     ]  # fmt: skip
-    dates = [f"{d:%Y-%m-%d}" for d in curves["vol10"]["SPY"].index]
     fill = {
         **facts(ctx, shown, trips, res, power, res["worst_stretches"]),
         "payoff_note": figs["payoff"]["variants"]["gross"]["note"],
@@ -941,7 +932,7 @@ def build() -> None:
         "ALARM_TABLE": alarm_table(panels, trips),
         "CSS": (OUT / "page.css").read_text(),
         "JS": (OUT / "page.js").read_text(),
-        "SHARED": dump({"book": dates}),
+        "BOOK_CHART": book_curves(curves["recorded"], curves["cash"]),
         "FIGS": dump(figs),
         "EPISODES": dump(episode_data(ctx, trips, mix)),
         "PLOTLY": base64.b64encode(gzip.compress(get_plotlyjs().encode(), 9, mtime=0)).decode(),
@@ -976,7 +967,7 @@ def pictures() -> None:
         )
         page.goto((OUT / "2026-12-14_IDEA-089_VIX倒挂撤信用基金_数据探索.html").as_uri())
         page.wait_for_selector("body[data-ready=yes]", timeout=60_000)
-        for name in ("payoff", "vol10", "paths", "weight"):
+        for name in ("payoff", "paths", "weight"):
             page.locator(f"#{name}").screenshot(path=HERE / "figures" / f"{name}.png")
         clip = page.evaluate(
             """() => {
