@@ -42,6 +42,16 @@ def add_parser(sub) -> None:
         default=[],
         help="IDEA-NNN, repeatable; default every card that needs one",
     )
+    x = s.add_parser(
+        "export",
+        help="write the friends' edition (cards, reports, findings, principles) into an empty folder; uploads nothing (G283)",
+    )
+    x.add_argument("folder", type=Path, help="empty, or not there yet")
+    x.add_argument(
+        "--ref",
+        default="origin/main",
+        help="the commit to export (default: origin/main)",
+    )
     s.add_parser(
         "sync-reading",
         help="bring the reading clone JupyterLab serves to origin/main; your own version of a file is kept beside it (G254)",
@@ -196,6 +206,33 @@ def _check_bridge() -> int:
     return 1 if bad else 0
 
 
+def _export(folder: Path, ref: str) -> int:
+    from alpha_research.research_pack.home import friends, state
+    from alpha_research.research_pack.home.gitsrc import SGT
+    from core.paths import shared_path
+
+    root = Path(__file__).resolve().parents[3]
+    home = state.Home(
+        root, shared_path("ibkr_analytics.db"), ref=ref, data=shared_path("data")
+    )  # no reports folder: only committed pages can be chosen
+    s, bad = friends.export(home, folder.resolve(), datetime.now(SGT))
+    print(f"cards in ({len(s.cards)}): {' '.join(s.cards)}")
+    for card, why in s.cards_out.items():
+        print(f"out      {card}  {why}")
+    for path, why in s.refused.items():
+        print(f"refused  {path}  {why}")
+    for line in s.findings_dropped:
+        print(f"finding  {line}")
+    for line in bad:
+        print("FAIL", line)
+    size = sum(p.stat().st_size for p in folder.rglob("*") if p.is_file())
+    count = sum(p.is_file() for p in folder.rglob("*"))
+    print(
+        f"{'FAIL' if bad else 'OK'}: {count} files, {size / 1e6:.1f} MB in {folder}; {len(bad)} hit(s). Nothing was uploaded."
+    )
+    return 1 if bad else 0
+
+
 def run(args) -> int:
     from alpha_research.research_pack.home import bridge, charter
     from alpha_research.research_pack.home.gitsrc import SGT
@@ -210,6 +247,8 @@ def run(args) -> int:
             from alpha_research.research_pack.home import server
 
             print(server.build(args.out or server.reports_dir() / "研究主页.html"))
+        elif args.home_cmd == "export":
+            return _export(args.folder, args.ref)
         elif args.home_cmd == "check":
             return _check(args.reports)
         elif args.home_cmd == "sync-reading":

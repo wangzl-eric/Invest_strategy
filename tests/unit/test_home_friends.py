@@ -1,0 +1,251 @@
+"""The friends' edition of the research home page (G283): what goes in, what never does, and the check. Made-up data."""
+
+import json
+from datetime import datetime
+
+import pytest
+
+from alpha_research.research_pack.home import bridge, friends, page, pipeline, state
+from alpha_research.research_pack.home.gitsrc import SGT
+
+from .test_research_home import FILES, IDEAS, commit, git, make_db
+
+pytestmark = pytest.mark.unit
+NOW = datetime(2026, 12, 20, 20, 0, tzinfo=SGT)
+SECRET_ASK = "要不要买这一份数据"
+SECRET_TEAM = "研究员甲在做这件事"
+SECRET_LINE = "only the owner reads this thread"
+
+
+def study(card_id, dataset="yfinance/bars/etf_us/1d"):
+    return (
+        f"title: EDA {card_id}\nkind: eda\ncard: IDEA-{card_id}\ndate: 2026-12-10\nverdict: v\nnext_step: wait\n"
+        f"inputs:\n  - name: bars\n    dataset: {dataset}\n"
+    )
+
+
+def finding(card_id, words):
+    return (
+        f"card: IDEA-{card_id}\nfindings:\n  - zh: {words}\n    product: [equity]\n    driver: [flow]\n"
+        "    when: always\n    evidence: once\n    use: idea\n"
+    )
+
+
+def html_page(words, link=""):
+    return f'<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body><p>{words}</p>{link}</body></html>'
+
+
+A = "knowledge/studies/2026-12-10_eda_205"  # shown
+B = "knowledge/studies/2026-12-10_eda_206"  # reads exchange data
+PAGE_A = f"{A}/2026-12-10_IDEA-205_甲_数据探索.html"
+PAGE_B = f"{B}/2026-12-10_IDEA-206_乙_数据探索.html"
+SITE = {
+    **FILES,
+    pipeline.IDEAS: IDEAS,
+    f"{A}/study.yaml": study("205"),
+    f"{B}/study.yaml": study("206", "databento/futures_chain/cme/1d"),
+    f"{A}/findings.yaml": finding("205", "甲的发现"),
+    f"{B}/findings.yaml": finding("206", "乙的发现不能给人看"),
+    PAGE_A: html_page(
+        "甲页",
+        '<a href="eda.ipynb">笔记本</a> <a href="https://github.com/wangzl-eric/Invest_strategy/pull/1">PR</a> '
+        '<a href="https://example.org/paper">论文</a>',
+    ),
+    PAGE_B: html_page("乙页"),
+}
+
+
+@pytest.fixture
+def site(tmp_path, monkeypatch):
+    lead = tmp_path / "lead"
+    monkeypatch.setenv("RESEARCH_LEAD_DIR", str(lead))
+    bridge.set_ask(
+        bridge.queue_path(),
+        bridge.Ask(id="a1", question=f"IDEA-205 {SECRET_ASK}", since=NOW.date()),
+    )
+    bridge.set_goal(
+        bridge.queue_path(),
+        bridge.Goal(
+            id="G9",
+            who="r",
+            status="running",
+            line=SECRET_TEAM,
+            kind="research",
+            cards=["IDEA-205"],
+        ),
+    )
+    bridge.add_note(
+        bridge.notes_path(),
+        bridge.Note(topic="IDEA-205", date=NOW.date(), who="lead", text=SECRET_LINE),
+    )
+    repo, kept = tmp_path / "repo", tmp_path / "kept"
+    repo.mkdir()
+    kept.mkdir()
+    # a page that sits only in the reports folder, under the name a card page would have
+    (kept / "2026-12-18_IDEA-207_丙_数据探索.html").write_text(
+        html_page("只在文件夹里"), encoding="utf-8"
+    )
+    git(repo, "init", "-q", "-b", "main")
+    commit(repo, SITE, "RF-TEAM G1: the cards (#2)")
+    make_db(tmp_path / "l.db", [])
+    return state.Home(
+        repo, tmp_path / "l.db", ref="main", data=tmp_path / "data", reports_dir=kept
+    )
+
+
+def everything(root):
+    return {
+        p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
+        for p in root.rglob("*")
+        if p.is_file()
+    }
+
+
+def test_an_excluded_card_is_nowhere_but_in_the_record_of_what_was_left_out(
+    site, tmp_path
+):
+    s, bad = friends.export(site, tmp_path / "out", NOW)
+    assert bad == []
+    assert (
+        "IDEA-206" in s.cards_out
+        and "IDEA-203" in s.cards_out
+        and "IDEA-205" in s.cards
+    )
+    got = everything(tmp_path / "out")
+    made = json.loads(got.pop("made.json"))
+    assert made["cards_out"]["IDEA-206"].startswith(
+        "every study of it reads exchange data"
+    )
+    assert made["cards_in"] == s.cards and made["pages"] == sum(
+        n.endswith(".html") for n in got
+    )
+    assert not any("IDEA-206" in name for name in got)
+    for name, text in got.items():
+        assert (
+            "乙的发现" not in text and "乙页" not in text and "card/IDEA-206" not in text
+        ), name
+    assert "甲的发现" in got["index.html"] and "甲的发现" in got["card/IDEA-205.html"]
+
+
+def test_nothing_of_the_owner_or_the_team_is_written(site, tmp_path):
+    friends.export(site, tmp_path / "out", NOW)
+    got = everything(tmp_path / "out")
+    for name, text in got.items():
+        for secret in (
+            SECRET_ASK,
+            SECRET_TEAM,
+            SECRET_LINE,
+            "只在文件夹里",
+            "等你决定",
+            "来源</a>",
+            "PR</a>",
+        ):
+            assert secret not in text, (name, secret)
+    assert SECRET_ASK in page.fragment(
+        site.view(NOW), page.Links()
+    )  # the live page has it: the test can fail
+    assert not any("IDEA-207_丙" in name for name in got)
+
+
+def test_links_stay_inside_and_pages_are_marked(site, tmp_path):
+    s, bad = friends.export(site, tmp_path / "out", NOW)
+    assert bad == [] and list(s.pages) == [PAGE_A]
+    got = everything(tmp_path / "out")
+    assert set(n for n in got if not n.endswith(".html")) == {
+        "robots.txt",
+        "_headers",
+        "made.json",
+    }
+    assert (
+        "Disallow: /" in got["robots.txt"]
+        and "X-Robots-Tag: noindex" in got["_headers"]
+    )
+    assert all(friends.NOINDEX in t for n, t in got.items() if n.endswith(".html"))
+    report = got["reports/" + PAGE_A.rsplit("/", 1)[-1]]
+    assert 'href="../card/IDEA-205.html"' in report and 'href="../index.html"' in report
+    assert (
+        'href="eda.ipynb"' not in report
+        and "github.com" not in report
+        and "笔记本" in report
+    )
+    assert 'href="https://example.org/paper"' in report
+    assert "Share chart" in report  # the rule that hides plotly's upload button
+    assert "数据和结论截至 2026-12-20" in got["index.html"] and "不是投资建议" in got["index.html"]
+
+
+def test_a_folder_that_holds_something_is_refused_and_kept(site, tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "mine.txt").write_text("keep", encoding="utf-8")
+    with pytest.raises(ValueError, match="not an empty folder"):
+        friends.export(site, out, NOW)
+    assert everything(out) == {"mine.txt": "keep"}
+
+
+@pytest.mark.parametrize(
+    "planted, what",
+    [
+        ("see /Users/someone/x", "local path"),
+        ("等你回复", "owner"),
+        ("write to a.person@example.org", "e-mail"),
+        ("open http://localhost:1", "localhost"),
+        ("from Databento", "vendor"),
+        ('<a href="gone.html">x</a>', "link leading nowhere"),
+    ],
+)
+def test_the_check_fails_on_what_is_planted(tmp_path, planted, what):
+    (tmp_path / "a.html").write_text(
+        f"<p>fine</p>\n<p>{planted}</p>\n", encoding="utf-8"
+    )
+    bad = friends.leaks(tmp_path)
+    assert bad and all(b.startswith("a.html") for b in bad)
+    assert any(what in b for b in bad), bad
+
+
+def test_the_check_names_the_line_and_skips_packed_bytes(tmp_path):
+    (tmp_path / "a.html").write_text(
+        '<img src="data:image/png;base64,tokenCME">\n\n<p>token</p>\n', encoding="utf-8"
+    )
+    assert [b.split(": ")[0] for b in friends.leaks(tmp_path)] == ["a.html:3"]
+
+
+def test_a_page_that_draws_vix_or_quotes_the_owner_is_refused():
+    assert friends.page_refusal("x/2026-12-14_IDEA-089_n_数据探索.html", "")
+    assert friends.page_refusal(
+        "x/y.html", "<figcaption>VIX divided by VIX3M, daily closes</figcaption>"
+    )
+    assert "owner" in friends.page_refusal("x/y.html", "<p>你定的口径</p>")
+    assert friends.page_refusal("x/y.html", "<p>VIX 高的月份</p>") == ""
+
+
+def test_what_reads_exchange_data_by_its_slug_not_by_its_words():
+    def inputs(**kw):
+        return {"inputs": [dict(name="n", **kw)]}
+
+    assert friends.licensed_study(inputs(dataset="features/options/iv_cm/cme_es/1d"))
+    assert friends.licensed_study(inputs(dataset="cboe/futures_chain/vx/1d"))
+    assert friends.licensed_study(inputs(source="lake databento futures"))
+    assert not friends.licensed_study(
+        inputs(dataset="yfinance/bars/etf_us/1d", note="not the CME data")
+    )
+    assert not friends.licensed_study(
+        inputs(dataset="official/prices/us/1d", source="price and notice pages")
+    )
+    assert friends.licensed_spec({"inputs": [{"kind": "futures_curve", "ids": ["CL"]}]})
+    assert not friends.licensed_spec({"inputs": [{"kind": "fred", "ids": ["VIXCLS"]}]})
+
+
+def test_a_reason_loses_only_the_sentences_that_address_the_owner():
+    assert friends.clean_zh("收窄。要往下走，得先由你定两个口径。数字照记。") == "收窄。数字照记。"
+    assert friends.clean_zh("没过。") == "没过。"
+
+
+def test_the_command_exports_and_uploads_nothing(site, tmp_path, monkeypatch, capsys):
+    from alpha_research.research_pack.__main__ import main as cli
+
+    monkeypatch.setenv("IBKR_SHARED_ROOT", str(tmp_path))
+    out = tmp_path / "cli"
+    out.mkdir()
+    (out / "x").write_text("x", encoding="utf-8")
+    assert cli(["home", "export", str(out)]) == 1
+    assert "not an empty folder" in capsys.readouterr().err
