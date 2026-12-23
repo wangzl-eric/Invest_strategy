@@ -330,7 +330,13 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
     (`returns_ungated.parquet`) at the recorded `vol_match.k`, with the idle money `1 - k` at the bill rate the run
     saved: the pair the test itself compared. Until 2026-12-22 (G233) the line left out that interest and stood too
     low, most of all on IDEA-086 (`k` 0.46: 22 log points of lead drawn, 1.9 recorded);
-  - a review draws `equity_curve.parquet`; reviews saved no comparison series, and the card says so.
+  - a review draws `equity_curve.parquet`. Reviews saved only the numbers of the mix they compared with
+    (`benchmark_portfolio.json`); its line is made from the closes and the bill rate the same run saved, and drawn only when
+    its Sharpe and volatility are the recorded ones (IDEA-037, 60/40, 0.61). Else the card says the recorded Sharpe in words.
+- **First day with a position (G277, 2026-12-23).** The lines, the 10% and the numbers under the cover start on the book's
+  first return above cash that is not 0, on the tile and on the card's page. A screen saves years before its first trade; in
+  the 10% they lifted the later years above it (IDEA-017: drawdown −57.2% before, −49.5% now). More than a month of such days
+  is said on the tile: 从第一次有持仓的那天算起. The recorded Sharpe and drawdown stay as recorded.
 - **强在 / 弱在 (owner, 2026-12-23, G282).** Under a card's name one sentence says what is strong and what is weak about the
   run on its cover. `home/strengths.py` writes it from the saved daily returns, so a new run gets it without anyone typing.
   It reads four numbers against the S&P 500 (SPY) over the run's own days, both above cash and both at 10% volatility: the
@@ -353,11 +359,24 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
 - **No curve.** A run whose files are missing or unreadable shows 曲线文件缺失 and why (a late row with no registered `curve`). A card with no run
   shows the main figure of its exploration (`home/figures.py`, G277): the first Plotly chart of its exploration page that can
   be drawn, else that page's first saved picture, else the same two from its studies' notebooks, newest study first. A page
-  names another chart as its main one with `data-cover` on the chart's element. The figure keeps its own scale, says
+  names another chart as its main one with `data-cover` on the chart's element or on a saved picture's `<img>`;
+  `data-cover="一句中文"` also gives the cover its caption, and `data-cover="none"` leaves the card its words. A figure that is
+  not a growth curve keeps its own scale. Every cover says
   探索图，不是检验结果, and is redrawn from the page's own numbers; a notebook template's bars of a saved table do not
   count. With no figure at all the cover says the stage in words, for example 探索分析已完成 / 未回测. On 2026-12-23: 66
   cards without a run, 38 with a figure, 28 with words (23 of them ideas nobody has explored). A page that is only in the
   reports folder is drawn on the local page and never written into the repository.
+- **An exploration's growth curve is drawn like a run's cover (owner, 2026-12-23).** Each line is its return above cash times
+  one number that brings it to 10% volatility a year, from the strategy's first day with a position; the strategy (the line
+  its page draws thickest) is blue, a line its page draws grey stays grey, and the caption says 同样 10% 波动. Cash comes off
+  first: the cash line saved with the chart, else the lake's bill rate. A book whose idle money earned nothing (IDEA-076, 077)
+  is scaled as saved and the caption says 没有扣现金利息. A plain chart marked `data-same-vol="open"` is taken as it is; a
+  shared book chart keeps its saved values in the page and scales them in the browser, so its cover is scaled here too.
+- **What is never a cover, by rule.** A picture of the abolished chance to pass (DX165), told by the words around it or its
+  file name, marked or not. Unless the page names it: a picture that shows only the books an idea is compared with, a sheet
+  taller than 0.8 of its width, a thin strip. The next one takes its place, else words.
+- **Words under every cover.** A colour key when there are two or more lines; a caption always, and when the small drawing
+  leaves out a line of its figure, which ones it kept. A card that borrows another card's page (IDEA-099, 107) says so.
 - **Training sandbox.** A run that is a sandbox fit and not a trial carries the label 训练沙盒，不是检验结果 on its
   cover, and the switch 显示训练沙盒的曲线 hides those curves. No such cover exists on 2026-12-21: every late row is
   a trial. Whether sandbox curves are shown at all is open question Q8 of the reporting charter draft.

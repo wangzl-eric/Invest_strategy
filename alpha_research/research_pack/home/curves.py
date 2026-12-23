@@ -7,6 +7,11 @@ it to 10% volatility a year (:func:`knowledge.shared.book_chart.to_volatility`),
 those of the drawn line. The files, verdicts and recorded numbers do not change. Where the bill rate is not at hand (no data
 lake), a total-return run is drawn as saved and nothing says 10%.
 
+**Drawn from the first day with a position on (G277, 2026-12-23).** A screen saves days before its data allow a first trade;
+IDEA-017 has ten such years. Drawn, they are a flat line, and in the 10% they lift the trading years above it. So both lines,
+the 10% and the numbers under the cover start on the book's first return above cash that is not 0. The recorded Sharpe and
+drawdown stay as they are.
+
 No run is computed again. A card's cover comes from one recorded run, in this order: the pool's latest run for the
 card, a formal review that names the card, a screen or condition test that passed, the one whose folder holds the card's
 backtest page (so that cover and report show the same run, G233), the latest one, then a run entered late (G200). The
@@ -18,7 +23,9 @@ run        the curve                                      the line it has to bea
 screen     ``stages/05_portfolio/portfolio_signal`` net    ``portfolio_equal_weight`` net: the ETFs with a score, held equally
 condition  ``stages/05_portfolio/returns_gated``           ``returns_ungated`` at the recorded vol match ``k``, the rest at
                                                            the bill rate: the pair the test compared
-review     ``equity_curve.parquet`` of the run             not saved with the run; the cover says so
+review     ``equity_curve.parquet`` of the run             the fixed mix the review compared with (60/40), from the prices the
+                                                           run saved, when it gives the recorded Sharpe; else the cover says
+                                                           that no daily series of it was saved
 late run   a daily series the registry names (G237), else none  the registry's ``<run>#对照`` series of the same file
 ========== ============================================== =============================================================
 
@@ -48,6 +55,7 @@ KIND_ZH = {
 }
 MISSING = "曲线文件缺失"
 LAKE_BILLS = "data_lake/clean/fred/macro/global/native/series_id=DTB3/part-000.parquet"
+SIXTY_FORTY = "M-001"  # the 60/40 of SPY and IEF in the lineage registry
 POINTS = 160  # points kept per cover; the curve is cut to month ends first
 
 
@@ -67,6 +75,13 @@ class Cover:
     path: str = ""  # the curve file, relative to data/
     problem: str = ""  # '' or why there is no curve
     note: str = ""  # one line about the comparison line
+    bench_zh: str = "对照"  # its name in the colour key
+    told: str = (
+        ""  # the comparison's recorded Sharpe in words, when its line cannot be drawn
+    )
+    traded_from: str = (
+        ""  # the first day with a position, when the run saved days before it
+    )
     sandbox: bool = False  # a train-sandbox run: shown only with its label (Q8 of the reporting charter is open)
     model: str = ""  # the curve's id in the lineage registry
     bench_model: str = ""
@@ -99,6 +114,16 @@ class Cover:
     @property
     def kind_zh(self) -> str:
         return KIND_ZH.get(self.kind, self.kind)
+
+
+def held(above_cash):
+    """The first day a book holds something: its first return above cash that is not 0 (its first day if none is)."""
+    return (above_cash.fillna(0.0).abs() > 1e-9).idxmax()
+
+
+def waited(saved, first) -> bool:
+    """Whether the days before the first position are worth a word: more than a month of them."""
+    return (first - saved).days > 31
 
 
 def _growth(daily) -> List[Tuple[str, float]]:
@@ -139,8 +164,8 @@ class Reader:
         rate = rate.reindex(index.union(rate.index)).ffill().reindex(index)
         return (rate / 100.0 / 252).fillna(0.0)
 
-    def _lake_bills(self, index):
-        """The same rate from the lake, for a run that saved none; None where there is no lake (CI)."""
+    def bills(self, index):
+        """The same rate from the lake, for a run or a page that saved none; None where there is no lake (CI)."""
         file = self.data.parent / LAKE_BILLS
         if not file.exists():
             return None
@@ -175,6 +200,7 @@ class Reader:
                 base = self._parquet(
                     folder / "stages/05_portfolio/returns_ungated.parquet"
                 )["value"]
+                c.bench_zh = "对照：不加门控"
                 match = ev.get("vol_match") or {}
                 k = float(match.get("k") or 0)
                 if k:
@@ -193,7 +219,7 @@ class Reader:
                 try:
                     c.cash = self._bill_rate(folder, book.index)
                 except (OSError, KeyError):
-                    c.cash = self._lake_bills(book.index)
+                    c.cash = self.bills(book.index)
             else:
                 ev = self._json(folder / "signal_eval.json")
                 c.sharpe = (
@@ -206,6 +232,7 @@ class Reader:
                     folder / "stages/05_portfolio/portfolio_equal_weight.parquet"
                 )["net"]
                 c.max_dd = _max_dd(book)
+                c.bench_zh = "对照：同一批品种等额做多"
                 c.bench_daily = base
                 c.above_cash = True  # signals.evaluate takes the bill rate off every book that is not self-financing
                 c.note = "灰线：当天有打分的品种等额做多，没有打分的日子空仓；扣成本后"
@@ -242,9 +269,49 @@ class Reader:
             c.problem = f"{MISSING}（{type(exc).__name__}：{_short(exc)}）"
             return c
         c.note = "这次评审没有保存比较对象的曲线，所以只画这本账"
-        c.cash = self._lake_bills(book.index)
+        try:
+            self._mix(c, self.data / rel)
+        except (OSError, KeyError, ValueError, TypeError):
+            pass  # a review without a mix, or without its prices: the note above stands
+        c.cash = self.bills(book.index)
         self._finish(c, book)
         return c
+
+    def _mix(self, c: Cover, folder: Path) -> None:
+        """The fixed mix a review compared its book with, day by day.
+
+        The review wrote only its numbers (``benchmark_portfolio.json``). The daily line is the same weights on the
+        closes the run saved, set back to the weights every day; it is drawn only when its Sharpe is the recorded one to
+        0.01 and its volatility to 0.2 points, so the line is the comparison the review made and not a new one.
+        """
+        saved = self._json(folder / "benchmark_portfolio.json")
+        mix, told = saved["mix"], saved["streams"]["mix_raw"]
+        px = self._parquet(folder / "stages/01_data/prices.parquet")[list(mix)]
+        daily = (
+            px.ffill().pct_change(fill_method=None).mul(list(mix.values())).sum(axis=1)
+        )
+        daily = daily.loc[slice(*saved["window"])]
+        rate = self._parquet(folder / "stages/01_data/rf_daily.parquet")["rf"]
+        ours = _sharpe(daily - rate.reindex(daily.index).fillna(0.0))
+        same = (
+            ours is not None
+            and abs(ours - told["sharpe"]) < 0.01
+            and abs(float(daily.std() * 252**0.5) - told["vol"]) < 0.002
+        )
+        name = "/".join(f"{w * 100:g}" for w in mix.values())
+        parts = "、".join(f"{t} {w * 100:g}%" for t, w in mix.items())
+        if not same:
+            c.note = (
+                f"比较对象 {name}（{parts}）只存了汇总数（夏普 {told['sharpe']:.2f}），没有每日曲线，所以图上只画这本账"
+            )
+            c.told = f"对照 {told['sharpe']:.2f}（{name}，评审记录的数）"
+            return
+        c.bench_daily, c.bench_zh = daily, f"对照：{name}"
+        c.bench_model = SIXTY_FORTY if mix == {"SPY": 0.6, "IEF": 0.4} else ""
+        c.note = (
+            f"灰线：{name}（{parts}），按这次运行自己存的收盘价每天配平；评审只存了它的汇总数，"
+            f"记录的夏普 {told['sharpe']:.2f}，这条线也是 {ours:.2f}"
+        )
 
     def late_run(
         self,
@@ -284,9 +351,10 @@ class Reader:
             bench_spec = (curves or {}).get(f"{c.run}#对照")
             if bench_spec:
                 c.bench_daily = series(blob, bench_spec)
+                c.bench_zh = f"对照：{bench_spec.partition('#')[2].partition('@')[0]}"
             c.above_cash = bool(book.attrs.get("above_cash"))
             if not c.above_cash:
-                c.cash = self._lake_bills(book.index)
+                c.cash = self.bills(book.index)
             c.note = _late_note(c, book, bool(bench_spec))
             if c.max_dd is None:
                 c.max_dd = _max_drawdown(book)
@@ -304,6 +372,13 @@ class Reader:
         if book.empty:
             c.problem = f"{MISSING}（文件是空的）"
             return
+        net = book
+        if not c.above_cash and c.cash is not None:
+            net = book - c.cash.reindex(book.index).fillna(0.0)
+        first = held(net.where(book.abs() > 1e-9, 0.0))
+        if waited(book.index[0], first):
+            c.traded_from = f"{first:%Y-%m-%d}"
+        book = book.loc[first:]
         c.daily = book
         c.span = (f"{book.index[0]:%Y-%m-%d}", f"{book.index[-1]:%Y-%m-%d}")
         c.curve = _growth(book)
@@ -471,7 +546,7 @@ def covers(
         else:
             c = reader.review_run(run, card)
         c.model = models.get(c.run, "")
-        c.bench_model = models.get(f"{c.run}#对照", "")
+        c.bench_model = models.get(f"{c.run}#对照", c.bench_model)
         out[card] = c
     return out
 

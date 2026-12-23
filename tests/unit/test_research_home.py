@@ -1735,6 +1735,77 @@ def test_a_cover_draws_both_lines_at_the_same_volatility(tmp_path):
     assert c.curve[-1][1] > c.bench[-1][1] and c.drawn_dd < 0
 
 
+def test_a_cover_starts_on_the_first_day_with_a_position(tmp_path):
+    """G277: IDEA-017 saved ten years before its first trade; in the 10% they lifted every later year above it."""
+    import numpy as np
+    import pandas as pd
+
+    folder = tmp_path / "signal_runs/s/h"
+    (folder / "stages/05_portfolio").mkdir(parents=True)
+    idx = pd.bdate_range("2010-01-04", periods=800)
+    r = 0.0002 + 0.005 * np.where(np.arange(800) % 2, 1, -1)
+    book = np.where(np.arange(800) < 300, 0.0, r)
+    for name, net in (("signal", book), ("equal_weight", r)):
+        pd.DataFrame({"net": net}, index=idx).to_parquet(
+            folder / f"stages/05_portfolio/portfolio_{name}.parquet"
+        )
+    (folder / "signal_eval.json").write_text("{}")
+    run = {
+        "run": "s@h",
+        "signal_id": "s",
+        "spec_hash": "h",
+        "verdict": "PASS",
+        "at": idx[-1],
+    }
+    c = curves.Reader(tmp_path).signal_run(run, "IDEA-9")
+    assert c.traded_from == c.span[0] == f"{idx[300]:%Y-%m-%d}"
+    assert len(c.daily) == len(c.bench_daily) == 500
+    assert c.mult == pytest.approx(c.bench_mult)  # the same book from there on
+    assert float((c.daily * c.mult).std()) * 252**0.5 == pytest.approx(0.10)
+
+
+@pytest.mark.parametrize("recorded, drawn", [(None, True), (2.0, False)])
+def test_a_review_draws_the_mix_it_compared_with_only_when_the_record_agrees(
+    tmp_path, recorded, drawn
+):
+    """The pool's card stood alone on its cover: its review saved the numbers of 60/40 and no line."""
+    import numpy as np
+    import pandas as pd
+
+    folder = tmp_path / "backtest_runs/r1"
+    (folder / "stages/01_data").mkdir(parents=True)
+    idx = pd.bdate_range("2010-01-04", periods=600)
+    rng = np.random.default_rng(5)
+    r = pd.DataFrame(rng.normal(0.0004, 0.008, (600, 2)), idx, ["SPY", "IEF"])
+    r.iloc[0] = 0.0
+    (100 * (1 + r).cumprod()).to_parquet(folder / "stages/01_data/prices.parquet")
+    rf = pd.DataFrame({"rf": 0.0001}, index=idx)
+    rf.to_parquet(folder / "stages/01_data/rf_daily.parquet")
+    mix = r @ [0.6, 0.4]
+    sharpe = float((mix - 0.0001).mean() / mix.std() * 252**0.5)
+    told = {"sharpe": recorded or sharpe, "vol": float(mix.std() * 252**0.5)}
+    (folder / "benchmark_portfolio.json").write_text(
+        json.dumps(
+            {
+                "mix": {"SPY": 0.6, "IEF": 0.4},
+                "window": ["2010-01-04", "2030-01-01"],
+                "streams": {"mix_raw": told},
+            }
+        )
+    )
+    (folder / "metrics.json").write_text('{"sharpe_ratio": 0.5, "max_drawdown": -0.1}')
+    eq = (1 + pd.Series(rng.normal(0.0004, 0.004, 600), idx)).cumprod()
+    pd.DataFrame({"date": idx, "portfolio_value": eq.to_numpy()}).to_parquet(
+        folder / "equity_curve.parquet"
+    )
+    run = {"run": "r1", "verdict": "PASS", "at": idx[-1]}
+    c = curves.Reader(tmp_path).review_run(run, "IDEA-9")
+    assert not c.problem and bool(c.bench) == drawn
+    assert (c.bench_model == "M-001") == drawn
+    assert c.told == ("" if drawn else "对照 2.00（60/40，评审记录的数）")
+    assert f"{told['sharpe']:.2f}" in c.note
+
+
 def test_a_condition_cover_without_its_saved_bill_rate_says_so(tmp_path):
     run = saved_condition(tmp_path, 0.5, "ungated", bills=False)
     c = curves.Reader(tmp_path).signal_run(run, "IDEA-9")
