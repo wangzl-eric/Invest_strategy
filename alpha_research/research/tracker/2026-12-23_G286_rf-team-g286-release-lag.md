@@ -22,8 +22,9 @@
 
 - Lake files are not rewritten. Their stored `value_available_at` for these 13 series is the old, earlier day; `lake.scan` (so
   `research.load`, `bundle.macro()`, `load_fred`, the reviews and the regimes) returns the later of the stored date and the
-  rule's. The other 61 FRED series in the lake read exactly as before (all 74 compared, to 2025-09-30). Until these 13 are ingested again,
-  `verify_fred` reports L4 `availability` FAIL for them, which is correct.
+  rule's. The other 61 FRED series in the lake read exactly as before (all 74 compared, to 2025-09-30). `verify_fred`
+  does not look at these 13 today: it checks only the series of the last ingest manifest (six credit series of 2026-12-22)
+  and passes. Their stored dates stay old until they are ingested again.
 - A whole H.10 week now shares one availability date, so a frame keyed by availability has one value a week, the latest day's.
   `as_of_series` picks it whatever the row order.
 - Check of the rule against ALFRED's first-publication days: DTWEXBGS 99.95% of days (2019-02 on), DEXUSEU and DEXJPUS 98.8%
@@ -40,7 +41,8 @@
     `duration_carry_xs_idea049`, `credit_equity_wedge_idea017`, `auction_cycle_ts_idea074`, `auction_cycle_ts_idea074_rs3`,
     `stock_bond_hmm_regime_idea001`, `stock_bond_corr_regime_idea001`, `vol_spike_idea052`, `cond_sbcorr_gate_6040_bond_leg`,
     `cond_vix_term_gate_equity_rp`, `cond_rv_stress_gate_equity_rp`;
-  - studies that read these series by availability date: the liquidity gate (IDEA-093, looks 57-58, dollar over ten sessions),
+  - studies that read these series by availability date: the liquidity gate (IDEA-093, looks 57-58, dollar over ten sessions; a rerun must
+    also raise the +5 days in `liq_inputs.described()` to +9, or the last two days of the dollar are missing),
     the ETF meta-label features (`features_g63.py`, yen), the ML feature sets of 2026-12-04 (`feats.py`, `features_e.py`,
     dollar), the triple-barrier sandbox of 2026-12-19 (yen), the monthly dollar in `flat_2014_2018` and the crude-curve
     study, the tail-hedge table by crash type (IDEA-085), and the EDAs that use the two regimes above;
@@ -57,6 +59,7 @@
 - Files: `alpha_research/quant_data/pit.py`, `lake.py`, `connectors/fred_series.py`, `pipelines/ingest_fred.py`, `verify_fred.py`;
   `tests/unit/test_pit.py`, `tests/unit/test_fred_lake.py`; `docs/guides/strategy_pool_workflow.md`; the IDEA-051 card's
   Testability row; docstrings of `signals/bundle.py`, `signals/library/issuance.py`, `signals/library/liquidity.py` and
-  `knowledge/shared/eda/data.py`; dated notes in `docs/plans/2026-12-21_g207_check_g206.md` and
+  `knowledge/shared/eda/data.py`; dated notes in `docs/plans/2026-12-21_g207_check_g206.md`,
+  `docs/plans/2026-12-21_g207_pit_lags/measure_pit_lags.py` and
   `scripts/g129_blank_rate_days.py`; `docs/data/ledger.jsonl` and `DATA_TRACKER.md`
 - Status: COMPLETE

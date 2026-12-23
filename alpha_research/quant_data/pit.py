@@ -59,8 +59,8 @@ class WeeklyRelease:
     release day plus one calendar day. ``max_days`` is the longest wait from reference date to
     availability (for staleness limits and the ingest manifest).
 
-    Not covered: one-off closures of the government (Christmas Eve 2018, 2025-01-09) and FRED
-    posting a release late.
+    Not covered: one-off closures of the government (for example 2014-12-26, Christmas Eve 2018
+    and 2020, 2025-01-09) and FRED posting a release late.
     """
 
     name: str

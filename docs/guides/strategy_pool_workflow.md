@@ -399,8 +399,9 @@ next day's; a federal holiday on the release day moves it to the next business d
   `reference_date`, then date the finished number by its release with `pit.available_dates`.
 - The lake stores `value_available_at`. Files ingested before the rule still carry the old, earlier day, so
   `lake.scan` returns the later of the stored date and the rule's (`pit.hold_until_release`). Code that reads
-  `value_available_at` straight from the Parquet file does not get this. `verify_fred` reports L4
-  `availability` FAIL for such a file until the series is ingested again.
+  `value_available_at` straight from the Parquet file does not get this. `verify_fred` checks only
+  the series listed in the last ingest manifest, so a PASS says nothing about the stored dates of these older files;
+  it reports L4 `availability` FAIL only when the manifest lists one of them.
 - A new weekly release: one `WeeklyRelease` in `pit.py` with its source, the ids in `PUBLICATION_LAG_DAYS`, and a
   test for an ordinary week, a holiday and a year end (`tests/unit/test_pit.py`).
 
