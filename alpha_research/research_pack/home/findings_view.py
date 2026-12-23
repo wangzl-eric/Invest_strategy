@@ -318,7 +318,9 @@ def page_html(v: "state.View", links: "page.Links") -> str:
     stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
     return page._shell(
         "发现库",
-        page._top(stamp, True, links.base + "/", tabs=False)
+        page._top(
+            stamp, True, links.base + "/", tabs=False, basket=links.base + "/basket"
+        )
         + f'<div class="rh-panes"><div class="rh-pane rh-solo">{page.scope(body)}</div></div>',
         SCRIPT,
     )

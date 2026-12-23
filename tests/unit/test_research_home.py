@@ -767,6 +767,18 @@ def test_the_static_copy_points_at_the_server(app):
     )
 
 
+def test_the_basket_stands_beside_the_cards_in_the_menu_of_every_page(app):
+    """The strategy basket (G278) has an address of its own; its place in the menu is the same everywhere."""
+    basket = '<a href="/basket">策略篮子</a>'
+    assert "策略卡片</label>" + basket in app.get("/")[2].decode()
+    for path in ("/topic/IDEA-205", "/findings", "/basket"):
+        assert '<a href="/#gal">策略卡片</a>' + basket in app.get(path)[2].decode()
+    for path in ("/", "/topic/IDEA-205", "/basket"):
+        assert '<a href="/findings">发现库</a>' in app.get(path)[2].decode()
+    static = page.home(app.home.view(NOW), app.links(page.BASE), live=False)
+    assert f'href="{page.BASE}/basket"' in static and 'href="/' not in static
+
+
 # ------------------------------------------------------------------ the repository's own files
 def read(rel):
     return (ROOT / rel).read_text(encoding="utf-8")

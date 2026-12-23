@@ -870,10 +870,16 @@ class Desk:
         }
         if "go" in asked:
             keys = list(dict.fromkeys(asked.get("s", [])))
-        else:  # first open: the pool, and what passed, in the form that can be held
+        else:  # first open: the pool and what passed, or from a card's own page that card, in the form that can be held
+            one = asked.get("card", [""])[0]
             keys = [
-                c.items[0].key for c in cards if c.items and c.tier in ("pool", "pass")
+                c.items[0].key
+                for c in cards
+                if c.items
+                and (c.tier == "pool" or (c.card == one if one else c.tier == "pass"))
             ]
+            if one and one not in {c.card for c in cards if c.items}:
+                keys.append(one)  # nothing of it can be ticked: the page says so
         method = (asked.get("w") or [bk.DEFAULT])[0]
         if method not in bk.WEIGHTINGS:
             method = bk.DEFAULT
@@ -941,6 +947,7 @@ class Desk:
                 links.base + "/",
                 tabs=False,
                 findings=links.base + "/findings",
+                basket=links.base + "/basket",
             )
             + f'<div class="rh-panes"><div class="rh-pane rh-solo">{page.scope(body)}</div></div>',
             SCRIPT,
@@ -1083,6 +1090,9 @@ def _shelf_html(
 
 
 CSS = """
+.rh .rh-tabs a[href$="/basket"] { color: var(--blue); }
+.rh .rh-tabs a[href$="/basket"]::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px;
+  background: var(--blue); border-radius: 2px 2px 0 0; }
 .rh .rh-bkcols { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; align-items: start; }
 .rh .rh-bkshelf { position: sticky; top: 92px; max-height: calc(100vh - 106px); overflow-y: auto; }
 .rh .rh-bkshelf, .rh .rh-bkt-rest { scrollbar-width: thin; scrollbar-color: #3a3f47 transparent; }

@@ -390,7 +390,7 @@ tell what had passed. `pipeline.Row.outcome` holds it:
 
 ### The strategy basket (G278, owner by voice, 2026-12-23)
 
-`/basket` (link 「策略篮子」 in the top bar) is for one question: which strategies belong in the pool together? The owner ticks
+`/basket` (「策略篮子」 in the menu, right after 「策略卡片」) is for one question: which strategies belong in the pool together? The owner ticks
 strategies like a cart, picks how to weight them, and sees the curve and the numbers at once. Everything on it is in sample.
 Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-23_strategy_basket.md).
 
@@ -404,6 +404,7 @@ Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-
 A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the
 covers do. Each line says in words which saved book it is (long only, long and short, gated); a book that DX163 does not
 allow to be held is marked 只作比较. The first visit has the pool and the passed cards ticked, each in the form that can be held.
+A passed card's own page has the link 「放进篮子看」 (`/basket?card=IDEA-0NN`): it opens with that card and the pool ticked.
 
 **What it computes** (`alpha_research/portfolio/basket.py`, pure functions):
 

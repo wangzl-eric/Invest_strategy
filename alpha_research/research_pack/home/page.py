@@ -2129,6 +2129,7 @@ def _top(
     tabs: bool = True,
     embed: bool = False,
     findings: str = "",
+    basket: str = "",
 ) -> str:
     mark = (
         '<span class="live"><i></i>实时</span>'
@@ -2136,10 +2137,11 @@ def _top(
         else '<span class="live off"><i></i>静态副本</span>'
     )
     brand = a(home_url, "研究主页") if home_url else "研究主页"
-    if tabs:
-        nav = "".join(f'<label for="rh-t-{k}">{t}</label>' for k, t in TABS)
-    else:
-        nav = "".join(a(f"{home_url}#{k}", t) for k, t in TABS)
+    nav = ""
+    for k, t in TABS:
+        nav += f'<label for="rh-t-{k}">{t}</label>' if tabs else a(f"{home_url}#{k}", t)
+        if k == "gal" and basket:  # its own page (G278), beside the cards it takes from
+            nav += a(basket, "策略篮子")
     if findings:  # the findings library (G247): its own page, one link
         nav += a(findings, "发现库")
     return scope(
@@ -2185,7 +2187,13 @@ def home(
     return _shell(
         "研究主页",
         _radios()
-        + _top(stamp, live, embed=embed, findings=("" if live else BASE) + "/findings")
+        + _top(
+            stamp,
+            live,
+            embed=embed,
+            findings=("" if live else BASE) + "/findings",
+            basket=("" if live else BASE) + "/basket",
+        )
         + f'<div class="rh-panes" id="rh-live"{" data-live=1" if live else ""}>{fragment(v, links, live)}</div>',
         SCRIPT if live else "",
     )
@@ -2247,6 +2255,11 @@ def topic(
         + f"</div><h1>{esc(row.zh or row.slug)}</h1>"
         f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}'
         + _outcome_pill(row)
+        + (
+            a(f"{links.base}/basket?card={row.id}", "放进篮子看")
+            if row.outcome == "pass"
+            else ""
+        )
         + "</div>"
         f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>'
         f'<div class="verdict"><b>{esc(row.verdict)}</b>'
@@ -2316,7 +2329,12 @@ def topic(
     return _shell(
         f"{row.id} {row.zh}",
         _top(
-            stamp, True, links.base + "/", tabs=False, findings=links.base + "/findings"
+            stamp,
+            True,
+            links.base + "/",
+            tabs=False,
+            findings=links.base + "/findings",
+            basket=links.base + "/basket",
         )
         + f'<div class="rh-panes"><div class="rh-pane rh-solo">{body}</div></div>',
         head=plotly,

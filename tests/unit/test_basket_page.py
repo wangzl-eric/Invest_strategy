@@ -318,6 +318,22 @@ def test_the_first_open_ticks_the_pool_and_what_passed(world):
     assert ".rh-sbx:not(:checked) ~ .rh-bkt-rest { display: none; }" in html
 
 
+def test_a_cards_own_page_opens_the_basket_with_that_card_and_the_pool(world):
+    """``?card=`` is the link 放进篮子看 on a passed card's page: no other passed card comes along."""
+    next(r for r in world.v.rows if r.id == "IDEA-904").outcome = "pass"
+    other = shelved(world)["pass", "IDEA-904"].items[0].key
+    assert ticked(ask(world)) == [POOL, LONG, other]
+    assert ticked(ask(world, "card=IDEA-902")) == [POOL, LONG]
+    assert ticked(ask(world, "card=IDEA-904")) == [POOL, other]
+    assert ticked(ask(world, "card=IDEA-901")) == [POOL]
+    for card in (
+        "IDEA-903",
+        "IDEA-999",
+    ):  # not on offer, not there: named, never silent
+        html = ask(world, f"card={card}")
+        assert ticked(html) == [POOL] and f"没有算进来：{card}。" in seen(html)
+
+
 def test_an_address_opens_the_basket_it_names(world):
     html = ask(world, f"go=1&w=least_vol&s={SHORT}&s={POOL}")
     assert sorted(ticked(html)) == sorted([POOL, SHORT])
@@ -693,6 +709,9 @@ def test_a_card_and_the_pool_reach_the_shelf_from_the_records(tmp_path, monkeypa
     files[pipeline.IDEAS] = files[pipeline.IDEAS].replace(
         head + "unvalidated", head + "screened-pass"
     )
+    files[
+        "alpha_research/research/pool/book_v1/manifest.yaml"
+    ] = "strategy_id: book_v1\nidea_ids: [IDEA-208]\n"
     pages.commit(repo, files, "cards (#1)")
     pool = [
         (1, "book_v1", "candidate", "sig_208@h1", "", "[]", "2026-12-01", "2026-12-01")
@@ -711,6 +730,10 @@ def test_a_card_and_the_pool_reach_the_shelf_from_the_records(tmp_path, monkeypa
     assert on == {("pool", "IDEA-208"), ("pass", "IDEA-209"), ("base", "")}
     text = app.get("/basket")[2].decode()
     assert ticked(text) == ["book_v1.long", "IDEA-209.long"]
+    # one click from the page of a card that passed or is in the pool, and only from there
+    for card, there in (("IDEA-208", True), ("IDEA-209", True), ("IDEA-205", False)):
+        link = f'<a href="/basket?card={card}">放进篮子看</a>'
+        assert (link in app.get(f"/topic/{card}")[2].decode()) is there, card
     body = json.dumps({"s": ticked(text), "w": "equal_vol"}).encode()
     assert app.post("/basket/keep", body)[0] == 200
     assert db.read_bytes() == before and not page.Links().reports
