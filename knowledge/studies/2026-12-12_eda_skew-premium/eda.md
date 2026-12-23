@@ -2,8 +2,13 @@
 
 *2026-12-12 · researcher etf-pairs-rv, plan G104 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (amended in §8 before any check ran) · code: [checks.py](checks.py) · panels: [panels.json](panels.json) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Correction, 2026-12-23 (G280; numbers from G238).** The $t$ values of the three looks used a lag that was too long. On
+> the corrected lag: P7-1 $t$ **1.91**, BH $p$ 0.254 (was 2.97 and 0.003); P7-2 $t$ 1.27 (was 1.32); P7-3 $t$ **1.40** (was
+> 1.71). The signs hold, none of the three is significant. The table of looks and the ledger rows stay as recorded. The
+> hold in section 8 was argued from the pass chance and the breadth line, both abolished on 2026-12-21 (DX165): history.
+
 **In one paragraph.** Inside each asset class, the futures whose last year of daily returns was most negatively
-skewed did earn more over the next month in our training data: the within-class rank IC is +0.037 ($t$ 2.97,
+skewed did earn more over the next month in our training data: the within-class rank IC is +0.037 ($t$ 1.91, first stated 2.97,
 127 month-ends, 2011-05 to 2021-11), +0.026 after taking out carry and momentum, and +0.041 among the 20
 commodities alone. That is the size the papers report. But the card's story for it is wrong in our data: the
 lottery buyers are not where the thesis puts them, since small traders and speculators hold more of the
@@ -245,7 +250,7 @@ was committed before the looks (d6a16f5).
 ## 8. Conclusion
 
 Recommendation: spec
-Reason: The returns link holds in the training data (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities) and the score is its own variable (84% of it left after carry, momentum and volatility; not a fixed ordering), though the lottery "who" is refuted (speculators and small traders hold the negatively skewed commodities) and a year on, the rank keeps only 0.20 of its order. By plan rule 1 the spec stands only with the lever the card names: on the 38 CME roots the power at the written prior is 0.059 (equity12, B_eq 9.66; 0.175 even at IC 0.03), so it should be screened once breadth reaches B_eq 10.49 (theme104, 0.245 at the prior) from the papers' non-US index and bond futures — an owner data decision — and is not worth a trial on today's roots.
+Reason: The returns link holds in the training data (within-class IC +0.037, t 1.91, BH 0.254, corrected 2026-12-22 from t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities) and the score is its own variable (84% of it left after carry, momentum and volatility; not a fixed ordering), though the lottery "who" is refuted (speculators and small traders hold the negatively skewed commodities) and a year on, the rank keeps only 0.20 of its order. By plan rule 1 the spec stands only with the lever the card names: on the 38 CME roots the power at the written prior is 0.059 (equity12, B_eq 9.66; 0.175 even at IC 0.03), so it should be screened once breadth reaches B_eq 10.49 (theme104, 0.245 at the prior) from the papers' non-US index and bond futures — an owner data decision — and is not worth a trial on today's roots.
 Concluded: 2026-12-12
 Lead decision: narrow (lead, 2026-12-12)
 

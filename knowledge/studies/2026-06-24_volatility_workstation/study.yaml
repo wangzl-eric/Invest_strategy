@@ -13,7 +13,7 @@ cutoff_override: >-
   the pull date. Descriptive only. Anything carried forward must be re-run with data to the cutoff.
 inputs:
   - name: VIX, OIS (SOFR, EFFR), ON RRP
-    source: FRED (VIXCLS, SOFR, EFFR, RRPONTSYD) via vol_data.py, cached in data/
+    source: Yahoo (^VIX, with FRED VIXCLS only as a fallback), FRED (SOFR, EFFR, RRPONTSYD) via vol_data.py, cached in data/
     check: unverified
   - name: US dollar index, gold spot and futures, S&P 500
     source: akshare (EastMoney, Sina) with yfinance fallbacks via vol_data.py, cached in data/

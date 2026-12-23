@@ -6,10 +6,12 @@ The text is Chinese because the owner reads it. Quoted records stay in the langu
 from __future__ import annotations
 
 import html
+import logging
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
 from urllib.parse import quote
 
 from alpha_research.research_pack.home import (
@@ -24,6 +26,7 @@ from alpha_research.research_pack.home import reports as reports_mod
 from alpha_research.research_pack.home import state
 from alpha_research.research_pack.home.threads import Entry
 
+LOG = logging.getLogger(__name__)
 GITHUB = "https://github.com/wangzl-eric/Invest_strategy"
 BASE = "http://localhost:8765"
 SECTIONS = (
@@ -45,10 +48,11 @@ STATUS_ZH = {
     "done": "完成",
 }
 BUCKET_NOTE = {
-    "active": "正在推进，或者报告写完在等主管决定。",
+    "active": "正在做，或者在等一个决定（你的或主管的），或者已通过、等着进策略池。",
     "queued": "想法已经能检验，还没有人开始。",
     "done": "试验跑完、探索后关闭，或者初筛时关闭。最近的在上。",
-    "held": "缺数据、缺工具，或者在等一个决定。每行写了在等什么。",
+    "held": "缺数据、缺工具，或者眼下没有下一步。每行写了原因。",
+    "pool": "已经登记在策略池里。",
     "method": "讲方法的卡，用在别的研究里，本身不做试验。",
 }
 
@@ -133,7 +137,7 @@ CSS = """
 .rh .rh-pill.rh-run, .rh .rh-pill.rh-running, .rh .rh-pill.rh-pass { color: var(--green); background: rgba(52,211,153,.13); }
 .rh .rh-pill.rh-queue, .rh .rh-pill.rh-queued { color: var(--purple); background: rgba(167,139,250,.13); }
 .rh .rh-pill.rh-stop { color: var(--tx2); }
-.rh .rh-pill.rh-end, .rh .rh-pill.rh-done { color: var(--tx3); background: transparent; border: 1px solid var(--line); }
+.rh .rh-pill.rh-end, .rh .rh-pill.rh-done, .rh .rh-pill.rh-method { color: var(--tx3); background: transparent; border: 1px solid var(--line); }
 .rh .rh-pill.rh-fail { color: var(--red); background: rgba(248,113,113,.13); }
 .rh .rh-pill.rh-other { color: var(--amber); background: rgba(251,191,36,.10); }
 .rh .rh-keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
@@ -217,6 +221,8 @@ CSS = """
 .rh .rh-cv .rh-bl { fill: none; stroke: var(--tx3); stroke-width: 1; }
 .rh .rh-cv .rh-ln { fill: none; stroke: var(--blue); stroke-width: 1.7; stroke-linejoin: round; }
 .rh .rh-cv .rh-fl { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.rh .rh-cv .rh-fl.rh-fdash { stroke-dasharray: 5 3; }
+.rh .rh-cv .rh-fref { stroke: var(--tx2); stroke-width: 1; stroke-dasharray: 3 2; }
 .rh .rh-cv .rh-fb { fill: currentColor; }
 .rh .rh-cv .rh-fband { fill: var(--line2); opacity: .6; }
 .rh .rh-f0 { color: var(--tx3); } .rh .rh-f1 { color: var(--blue); } .rh .rh-f2 { color: var(--amber); }
@@ -234,7 +240,8 @@ CSS = """
 .rh .rh-cv .rh-neutral b { display: block; color: var(--tx2); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
 .rh .rh-cv .rh-sbl { position: absolute; left: 8px; top: 6px; font-size: 10px; font-weight: 600; color: var(--amber);
   background: rgba(15,17,21,.85); border: 1px solid rgba(251,191,36,.4); border-radius: 4px; padding: 1px 6px; }
-.rh .rh-cap1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rh .rh-cap1 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
+.rh .rh-sc .rh-flg { font-size: 11px; gap: 1px 10px; margin: 0; }
 .rh .rh-cv .rh-sbl.rh-xpl { color: var(--tx2); border-color: var(--line); }
 .rh .rh-cv .rh-miss { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 12px; color: var(--amber); padding: 12px; text-align: center; }
@@ -242,6 +249,11 @@ CSS = """
 .rh .rh-sc .rh-nm { font-size: 13px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2;
   -webkit-box-orient: vertical; overflow: hidden; }
 .rh .rh-sc .rh-earn { font-size: 12px; color: var(--tx2); }
+.rh .rh-edge { font-size: 12px; line-height: 1.5; color: var(--tx); border-left: 2px solid var(--line); padding-left: 8px; }
+.rh .rh-edge span { display: block; }
+.rh .rh-edge b { font-weight: 600; margin-right: 6px; }
+.rh .rh-edge .rh-eg b { color: var(--green); } .rh .rh-edge .rh-ew b { color: var(--amber); } .rh .rh-edge .rh-ep b { color: var(--blue); }
+.rh .rh-edge .rh-en { color: var(--tx2); }
 .rh .rh-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 2px; }
 .rh .rh-nums div { font-size: 11px; color: var(--tx3); }
 .rh .rh-nums b { display: block; font-size: 15px; color: var(--tx); font-weight: 600; }
@@ -285,6 +297,7 @@ CSS = """
 .rh .rh-steps span:first-child { border-radius: 6px 0 0 6px; }
 .rh .rh-steps span:last-child { border-radius: 0 6px 6px 0; }
 .rh .rh-steps .rh-past { color: var(--tx2); }
+.rh .rh-steps .rh-skip { border-style: dashed; opacity: .55; }
 .rh .rh-steps .rh-here { color: var(--bg); background: var(--blue); border-color: var(--blue); font-weight: 600; }
 .rh .rh-verdict { font-size: 13px; color: var(--tx2); }
 .rh .rh-verdict b { color: var(--tx); }
@@ -465,10 +478,56 @@ class Links:
         return f'<span>{link}<span class="mute">{note}</span></span>' if note else link
 
 
-def _no_page(row: pipeline.Row, got: Optional["reports_mod.Reports"], kind: str) -> str:
+def _safe(what: str, draw: Callable[[], str]) -> str:
+    """A piece of the page, or one red line where it should stand: a slip in one record never takes the page down."""
+    try:
+        return draw()
+    except Exception as exc:
+        LOG.exception("could not draw %s", what)
+        return f'<p class="warn">{esc(what)}显示不出来（{type(exc).__name__}），别的内容不受影响。</p>'
+
+
+def _no_ledger(v: Optional["state.View"]) -> str:
+    """The line on top of every pane that counts, while the ledger cannot be read; '' else."""
+    if v is None or not v.db_problem:
+        return ""
+    return '<p class="warn"><b>账本读不到：</b>试验次数、过线、通过和卡片状态现在都不准，先别看。</p>'
+
+
+UNKNOWN = "账本读不到，不知道有没有检验"
+
+
+def _explored(row: pipeline.Row) -> bool:
+    """Whether the card's last exploration was run."""
+    return bool(row.edas and row.edas[-1].run)
+
+
+def _notebook(row: pipeline.Row, v: Optional["state.View"], links: Links) -> str:
+    """A link to the notebook of the card's last exploration that has one, '' without."""
+    from alpha_research.research_pack.home import outputs as out_mod
+
+    for folder, items in reversed(v.outputs.get(row.id, []) if v else []):
+        nb = out_mod.notebook(folder, [i.path for i in items])
+        if nb:
+            return a(links.lab(nb), "看笔记本")
+    return ""
+
+
+def _no_page(
+    row: pipeline.Row,
+    got: Optional["reports_mod.Reports"],
+    kind: str,
+    v: Optional["state.View"] = None,
+) -> str:
     """The words that stand where a card has no page of one kind."""
     tested = bool(row.trials)
+    if v and v.reports_missing and kind == reports_mod.BACKTEST:
+        return "找不到研究报告文件夹，不知道有没有回测报告"
+    if v and v.db_problem and kind == reports_mod.BACKTEST:
+        return UNKNOWN
     if kind == reports_mod.EXPLORATION:
+        if _explored(row):
+            return "探索已做完，还没做成报告页"
         return "没有单独的探索分析" if tested or (got and got.backtest) else "还没有探索分析"
     if tested:
         return "有记录的试验，回测报告还没有生成"
@@ -495,7 +554,9 @@ def _kept_here(p: "reports_mod.Page") -> str:
     return f"（{KEPT_HERE}）" if p.where == "reports" else ""
 
 
-def _report_block(row: pipeline.Row, links: Links) -> str:
+def _report_block(
+    row: pipeline.Row, links: Links, v: Optional["state.View"] = None
+) -> str:
     """The card's two pages (DX178): the exploration report and the backtest report, each with a 中文 / English switch only
     when both versions of that page exist; then the card's other pages and the research browser's page of the test.
     Markdown is not listed."""
@@ -504,7 +565,9 @@ def _report_block(row: pipeline.Row, links: Links) -> str:
     for kind, title in reports_mod.KIND_ZH.items():
         pk = got.get(kind) if got else None
         if pk is None:
-            line = f"<p><b>{title}</b>　<span class='mute'>{_no_page(row, got, kind)}</span>"
+            line = f"<p><b>{title}</b>　<span class='mute'>{_no_page(row, got, kind, v)}</span>"
+            if kind == reports_mod.EXPLORATION and _explored(row):
+                line += f"　{_notebook(row, v, links)}"
             if kind == reports_mod.BACKTEST and row.verdict:
                 line += f"<br><span class='small'>{esc(row.verdict)}</span>"
             out.append(line + "</p>")
@@ -662,12 +725,37 @@ def _tile(label: str, value: str, note: str, hot: bool = False) -> str:
     )
 
 
+PICKED = "已通过，可以进策略池：先算它和池里策略的相关，再正式评审，最后你定"
+
+
+def _moving(rows: Sequence[pipeline.Row], owners: FrozenSet[str]) -> str:
+    """What the cards in hand are doing, each counted once by its state."""
+    n = Counter(card_state(r, owners) for r in rows)
+    unrun = sum(card_state(r, owners) == "run" and "没跑" in r.verdict for r in rows)
+    parts = [
+        f"{n[k]} 张{words}"
+        for k, words in (
+            ("owner", "等你决定"),
+            ("lead", "报告写完，等主管决定"),
+            ("pick", PICKED),
+        )
+        if n[k]
+    ]
+    if n["run"]:
+        parts.append(
+            ("其余 " if parts else "")
+            + f"{n['run']} 张正在做"
+            + (f"（{unrun} 张计划写好，还没跑）" if unrun else "")
+        )
+    return "；".join(parts) or "现在没有在推进的卡"
+
+
 def _now(v: state.View, links: Links) -> str:
     """The first row: five numbers, each with its label and one line under it."""
-    active = v.bucket("active")
-    lead, unrun = waits(active), [r for r in active if "没跑" in r.verdict]
+    owners = owner_cards(v)
+    active = [r for r in v.rows if group(r, owners) == "active"]
     passed = [r for r in v.rows if r.outcome == "pass"]
-    picks = sum(r.outcome == "pass" for r in active)
+    lost = bool(v.db_problem)
     trials = sum(len(r.trials) for r in v.rows)
     cleared = sum(t.verdict == "PASS" for r in v.rows for t in r.trials)
     week, led = v.pr_weeks[0], v.ledger_weeks[0]
@@ -690,28 +778,28 @@ def _now(v: state.View, links: Links) -> str:
     tiles = [
         _tile(
             "推进中的卡",
-            str(len(active)),
-            f"{len(lead)} 张报告写完，等主管决定；{len(unrun)} 张计划写好，还没跑；"
-            + (f"{picks} 张通过了，在看能不能进策略池；" if picks else "")
-            + f"其余 {len(active) - len(lead) - len(unrun) - picks} 张在按主管的决定改，或者正在做",
+            "—" if lost else str(len(active)),
+            "账本读不到，数不出来" if lost else _moving(active, owners),
         ),
         _tile(
             "通过的卡",
-            str(len(passed)),
-            f"通过就是可以放进策略池，或者已经在池里。全部卡一共记了 {trials} 次试验，{cleared} 次过线；"
+            "—" if lost else str(len(passed)),
+            "账本读不到，数不出来"
+            if lost
+            else f"通过就是可以放进策略池，或者已经在池里。全部卡一共记了 {trials} 次试验，{cleared} 次过线；"
             + (
                 "、".join(
                     f"{a(links.topic(r.id), r.id)} 现在是“{esc(r.verdict)}”"
                     for r in passed
                 )
                 or "还没有"
-            )
-            + "",
+            ),
         ),
         _tile(
             f"本周试验（{week['week']:%m-%d} 起）",
-            str(led["trials"]) + (f"<small>/ {cap}</small>" if cap is not None else ""),
-            f"预测性查看 {led['looks']} 次；{limit}",
+            ("—" if lost else str(led["trials"]))
+            + (f"<small>/ {cap}</small>" if cap is not None else ""),
+            f"账本读不到，数不出来；{limit}" if lost else f"预测性查看 {led['looks']} 次；{limit}",
         ),
         _tile(
             "本周合并的 PR",
@@ -742,9 +830,6 @@ def _old(v: state.View) -> str:
     return ""
 
 
-CARD_ID = re.compile(r"IDEA-\d{3}")
-
-
 def ordered_asks(v: state.View) -> List[bridge.Ask]:
     """Most useful first: the lead's rank where it gave one, then the longest waiting."""
     if not v.queue:
@@ -757,13 +842,7 @@ def ordered_asks(v: state.View) -> List[bridge.Ask]:
 
 def owner_cards(v: state.View) -> FrozenSet[str]:
     """Cards an open question for the owner names."""
-    return frozenset(
-        c
-        for x in ordered_asks(v)
-        for c in CARD_ID.findall(
-            " ".join(filter(None, (x.question, x.reply, x.default, x.link)))
-        )
-    )
+    return state.asked(v.queue)
 
 
 def _ask_card(x: bridge.Ask, v: state.View) -> str:
@@ -850,10 +929,20 @@ def _old_rule(row: pipeline.Row) -> str:
 
 
 def _missing(row: pipeline.Row) -> str:
-    """What the card still lacks, from its own last ``blocked by:`` line."""
-    if not row.blocked:
+    """What an open card still lacks, from its own last ``blocked by:`` line: Chinese words, an English line folded."""
+    if not row.blocked or row.bucket == "done":
         return ""
-    return f'<br><span class="mute small">还缺：{esc(row.blocked)} <span class="tag">原文</span></span>'
+    if not _english(row.blocked):
+        return f'<br><span class="mute small">还缺：{esc(row.blocked)}</span>'
+    title = "还缺什么（英文原文）" if row.reason_zh else "还缺数据或工具，见英文原文"
+    return _fold(f"lack-{row.id}", title, f'<p class="small">{esc(row.blocked)}</p>')
+
+
+def _unread(row: pipeline.Row) -> str:
+    """The card's own files that could not be read, in red, on every place the card shows."""
+    if not row.unread:
+        return ""
+    return f'<div class="warn small">{esc("；".join(row.unread))}</div>'
 
 
 def _why(row: pipeline.Row) -> str:
@@ -866,18 +955,18 @@ def _why(row: pipeline.Row) -> str:
     return _old_rule(row) + esc(short) + tag + _missing(row)
 
 
-def _card_means(name: str, all_rows: Sequence[pipeline.Row], shown: int) -> str:
+def _card_means(
+    name: str,
+    all_rows: Sequence[pipeline.Row],
+    shown: int,
+    owners: FrozenSet[str] = frozenset(),
+) -> str:
     n = len(all_rows)
     verdicts = [r.verdict for r in all_rows]
     if name == "active":
-        waits_ = sum("等主管决定" in x for x in verdicts)
-        unrun = sum("没跑" in x for x in verdicts)
-        picks = sum(r.outcome == "pass" for r in all_rows)
-        return (
-            f"{n} 张里，{waits_} 张报告写完在等主管决定，{unrun} 张计划写好还没跑，"
-            + (f"{picks} 张通过了、在看能不能进策略池，" if picks else "")
-            + "其余在按决定改或正在做。"
-        )
+        return f"{n} 张里，{_moving(all_rows, owners)}。"
+    if name == "pool":
+        return f"{n} 张卡的策略已经登记在策略池里；它们各自的评审结论见表 2。"
     if name == "queued":
         return f"{n} 张已经能检验，还没有人开始；它们是下一批研究的来源。"
     if name == "done":
@@ -888,7 +977,7 @@ def _card_means(name: str, all_rows: Sequence[pipeline.Row], shown: int) -> str:
             f"检验过了线、后来被别的条件或审查挡下的有 {len(cleared)} 张（{'、'.join(cleared)}），也算没通过；"
             if cleared
             else ""
-        ) + "通过的卡不在这里，它们在“推进中”或“暂缓”。"
+        ) + "通过的卡不在这里，它们在“推进中”或“在策略池”。"
         return f"{n} 张里，{failed} 张是试验没过，{closed} 张是探索后或初筛时关闭；{later}"
     if name == "held":
         return f"{n} 张暂时不能往前走；每行的原因就是它在等什么。"
@@ -902,6 +991,7 @@ def _card_rows(
     name: str = "",
     all_rows: Sequence[pipeline.Row] = (),
     rest: bool = False,
+    owners: FrozenSet[str] = frozenset(),
 ) -> str:
     out = [
         '<table class="cards"><tr class="h"><th>卡</th><th>走到哪一步</th>'
@@ -919,7 +1009,7 @@ def _card_rows(
             )
         )
         out.append(
-            f"<tr><td>{a(links.topic(r.id), r.id)}<br>{esc(r.zh or r.slug)}</td>"
+            f"<tr><td>{a(links.topic(r.id), r.id)}<br>{esc(r.zh or r.slug)}{_unread(r)}</td>"
             f"<td><b>{esc(r.verdict)}</b><br><span class='mute small'>{pipeline.STAGE_ZH[r.stage]}</span></td>"
             + (f"<td>{_why(r)}</td>" if why else "")
             + f'<td class="nw date">{esc(r.date[5:] if r.date[:4] == "2026" else r.date)}</td>'
@@ -928,7 +1018,7 @@ def _card_rows(
     means = (
         f"这 {len(rows)} 张是更早的，读法同上。"
         if rest
-        else _card_means(name, all_rows or rows, len(rows))
+        else _card_means(name, all_rows or rows, len(rows), owners)
     )
     return (
         "".join(out)
@@ -941,9 +1031,11 @@ def _card_rows(
 
 
 def _lists(v: state.View, links: Links) -> str:
+    owners = owner_cards(v)
     out = [f"<p>一共 {len(v.rows)} 张卡。点卡号看它的来龙去脉。</p>"]
-    for name in ("active", "queued", "done", "held", "method"):
-        rows = v.bucket(name)
+    for name in ("active", "pool", "queued", "done", "held", "method"):
+        rows = [r for r in v.rows if group(r, owners) == name]
+        rows.sort(key=lambda r: (r.date, r.id), reverse=True)
         head = (
             f"<h3>{pipeline.LIST_ZH[name]}（{len(rows)}）</h3>"
             f'<p class="mute small">{BUCKET_NOTE[name]}</p>'
@@ -953,10 +1045,19 @@ def _lists(v: state.View, links: Links) -> str:
         elif name in ("held", "method"):
             out.append(
                 head
-                + _fold(name, f"展开 {len(rows)} 张", _card_rows(rows, links, name=name))
+                + _fold(
+                    name,
+                    f"展开 {len(rows)} 张",
+                    _card_rows(rows, links, name=name, owners=owners),
+                )
             )
         else:
-            out.append(head + _card_rows(rows[:SHOWN], links, name=name, all_rows=rows))
+            out.append(
+                head
+                + _card_rows(
+                    rows[:SHOWN], links, name=name, all_rows=rows, owners=owners
+                )
+            )
             if len(rows) > SHOWN:
                 rest = rows[SHOWN:]
                 out.append(
@@ -985,14 +1086,19 @@ STATE_ZH = {
     "stop": "停住",
     "queue": "排队",
     "end": "已结束",
+    "method": "方法卡",
 }
+LIVE = tuple(k for k in STATE_ZH if k != "method")  # a method card is in no lane
+GROUP_OF = {"stop": "held", "queue": "queued", "pool": "pool", "end": "done"}
 
 
 def card_state(r: pipeline.Row, owners: FrozenSet[str] = frozenset()) -> str:
     """One of STATE_ZH's keys: where the card stands, for the pill."""
     if r.bucket == "done":
         return "end"
-    if r.id in owners:
+    if r.bucket == "method":
+        return "method"
+    if r.id in owners or r.owner_waits:
         return "owner"
     if r.outcome == "pass":
         return "pool" if r.stage == "pool" else "pick"
@@ -1003,6 +1109,12 @@ def card_state(r: pipeline.Row, owners: FrozenSet[str] = frozenset()) -> str:
     if r.bucket == "queued":
         return "queue"
     return "stop"
+
+
+def group(r: pipeline.Row, owners: FrozenSet[str] = frozenset()) -> str:
+    """The list a card is counted in, one of ``pipeline.GROUPS``: the same on every tab, and read off its pill."""
+    st = card_state(r, owners)
+    return "method" if st == "method" else GROUP_OF.get(st, "active")
 
 
 def _pill(key: str, text: str = "") -> str:
@@ -1043,7 +1155,7 @@ def _board(v: state.View, links: Links) -> str:
             f'<section class="lane"><header><span>{name}</span><span class="n">{len(here)}</span></header>'
             f'<div class="lbody"><div class="chips">{chips}</div>{fold}</div></section>'
         )
-    keys = '<div class="keys">' + "".join(_pill(k) for k in STATE_ZH) + "</div>"
+    keys = '<div class="keys">' + "".join(_pill(k) for k in LIVE) + "</div>"
     count = {k: states.count(k) for k in STATE_ZH}
     methods = sum(r.bucket == "method" for r in v.rows)
     ended_n = sum(r.bucket == "done" for r in v.rows)
@@ -1055,9 +1167,9 @@ def _board(v: state.View, links: Links) -> str:
         + _read(
             "每一列是一个阶段，卡片放在它走到的最远一步（筛选含预检，评审含对抗性审查）；小标签是它现在的状态，"
             "等你决定的排在最上面；列头的数字是这一列还没结束的卡（含停住的），停住的和已结束的折在列底。点卡片看它的全部往来。",
-            f"{len(live)} 张卡还在管线里：{count['owner']} 张等你决定，{count['lead']} 张等主管决定，"
-            f"{count['pick']} 张是入池备选，{count['pool']} 张在策略池，"
-            f"{count['run']} 张在做，{count['stop']} 张停住（缺数据、缺工具或在等一个决定），{count['queue']} 张排队；"
+            f"{len(live)} 张卡还在管线里。推进中 {sum(count[k] for k in ('owner', 'lead', 'pick', 'run'))} 张："
+            f"{count['owner']} 张等你决定，{count['lead']} 张等主管决定，{count['pick']} 张是入池备选，{count['run']} 张在做。"
+            f"另外 {count['pool']} 张在策略池，{count['stop']} 张停住（缺数据、缺工具，或者没有下一步），{count['queue']} 张排队；"
             f"另有 {ended_n} 张已结束，{methods} 张方法卡不走管线。完整清单、表 4 和表 2 在“管线清单”一页。",
         )
     )
@@ -1079,6 +1191,8 @@ def _stages(v: state.View) -> str:
 
 
 def _pool(v: state.View) -> str:
+    if v.db_problem:
+        return "<p>账本读不到，不知道策略池里有什么。</p>"
     if not v.pool:
         return "<p>策略池是空的。</p>"
     return _table(
@@ -1196,6 +1310,8 @@ def _effort(v: state.View, links: Links) -> str:
         if cap is not None
         else f"本周用了 {v.budget['used']} 次。上限不知道：{esc(v.budget['why'])}。"
     )
+    if v.db_problem:
+        budget = "账本读不到，不知道本周用了几次。"
     led_rows = list(reversed(v.ledger_weeks))
     t_all = sum(w["trials"] for w in v.ledger_weeks)
     p_all = sum(w["passes"] for w in v.ledger_weeks)
@@ -1266,6 +1382,11 @@ def _effort(v: state.View, links: Links) -> str:
         )
         + "</div>"
     )
+    if v.db_problem:  # zeros here would read as weeks without a trial
+        left = (
+            '<div class="cpanel"><h3>图 1　每周的试验和预测性查看</h3>'
+            '<p class="warn">账本读不到，这张图和表 1 现在画不出来。</p></div>'
+        )
     right = (
         '<div class="cpanel"><h3>图 2　每周合并的 PR，按类别</h3>'
         f'<p class="sub">{span}；来自合并记录。{gh_note}</p>'
@@ -1381,8 +1502,11 @@ def _pr_detail(v: state.View, links: Links) -> str:
 
 
 def _themes(v: state.View, links: Links) -> str:
+    owners = owner_cards(v)
+    lists = {r.id: group(r, owners) for r in v.rows}
+
     def row(t: Dict) -> List[str]:
-        n = t["lists"]
+        n = Counter(lists[c] for c in t["cards"])
         cards = "、".join(a(links.topic(c), c[5:]) for c in t["cards"]) or "—"
         return [
             esc(t["theme"]),
@@ -1390,27 +1514,33 @@ def _themes(v: state.View, links: Links) -> str:
             cards,
             str(n["active"]),
             str(n["done"]),
-            str(t["trials"]),
+            "—" if v.db_problem else str(t["trials"]),
             esc(t["moved"][5:]) or "—",
         ]
 
-    head = ["主题", "状态", "卡片（IDEA-）", "推进中", "已完成", "试验", "最近"]
+    head = ["主题", "状态", "卡片（IDEA-）", "推进中", "已结束", "试验", "最近"]
     live = [t for t in v.themes if t["open"]]
     shut = [t for t in v.themes if not t["open"]]
     loose = sum(not r.theme for r in v.rows if r.bucket != "method")
-    how = "每行一个研究主题；后四列是它的卡片里推进中、已完成的张数、一共用了几次试验，和最近一次有动静的日期。"
+    how = "每行一个研究主题；后四列是它的卡片里推进中、已结束的张数、一共用了几次试验，和最近一次有动静的日期。"
     no_trial = sum(t["trials"] == 0 for t in live)
+    used = (
+        "账本读不到，不知道各用了几次试验。" if v.db_problem else f"{no_trial} 个到现在一次试验也没有用；卡片多半停在探索分析。"
+    )
+    still = [c for t in shut for c in t["cards"] if lists[c] == "active"]
+    closed = f"这 {len(shut)} 个主题已经关闭，不再开新卡" + (
+        f"；其中 {len(still)} 张卡还在推进（{'、'.join(still)}）。" if still else "。"
+    )
     return (
         _table(head, [row(t) for t in live], 3)
         + _read(
             how,
-            f"{len(live)} 个主题开着，{no_trial} 个到现在一次试验也没有用；卡片多半停在探索分析。",
+            f"{len(live)} 个主题开着，{used}",
         )
         + _fold(
             "themes",
             f"已关的 {len(shut)} 个主题",
-            _table(head, [row(t) for t in shut], 3)
-            + _read(how, f"这 {len(shut)} 个主题已经关闭，不再有新的动作。"),
+            _table(head, [row(t) for t in shut], 3) + _read(how, closed),
         )
         + f'<p class="mute small">另有 {loose} 张卡没有归入主题（方法卡不算）。</p>'
     )
@@ -1758,8 +1888,29 @@ def card_facts(v: state.View) -> Dict[str, Tuple[str, str]]:
     return out
 
 
-def _neutral(r: pipeline.Row) -> Tuple[str, str]:
-    """The words on a cover with no recorded run: the stage and why there is no curve."""
+TRIED = "没有正式检验 · 有训练期试算"
+TRIED_LONG = "没有正式检验，所以这里没有曲线。训练期里试算过，见“回测报告”，不算检验结果。"
+
+
+def _tried(r: pipeline.Row, links: Links) -> bool:
+    """Whether a card without a recorded run has a backtest page all the same: a trial run on the training period."""
+    got = links.picks.get(r.id)
+    return bool(got and got.backtest)
+
+
+def _neutral(
+    r: pipeline.Row, tried: bool = False, lost: bool = False
+) -> Tuple[str, str]:
+    """The words on a cover with no recorded run: the stage and why there is no curve. ``tried``: a backtest page hangs
+    there; ``lost``: the ledger cannot be read, so nobody knows whether there is a run.
+    """
+    head, why = _stage_words(r)
+    if lost:
+        return head, UNKNOWN
+    return head, TRIED if tried else why
+
+
+def _stage_words(r: pipeline.Row) -> Tuple[str, str]:
     done = r.bucket == "done"
     if r.stage == "eda":
         concluded = any(e.concluded for e in r.edas) if r.edas else False
@@ -1767,7 +1918,7 @@ def _neutral(r: pipeline.Row) -> Tuple[str, str]:
             head = "探索分析做完后关闭" if concluded else "探索分析没做完就关闭"
         else:
             head = "探索分析已完成" if concluded else "探索分析在做"
-        return (head, "未回测：账本里没有它的运行")
+        return (head, "还没做过正式检验")
     if r.stage == "precheck":
         return ("预检写好了", "还没有筛选，没有回测")
     if r.stage == "idea":
@@ -1794,7 +1945,7 @@ def _rank(
 
 def _figure_cover(f: figures.Figure) -> str:
     """The main figure of a card's exploration as its cover (G277)."""
-    said = esc(f"{figures.LABEL}：{figures.short(f) or '探索页里的图'}")
+    said = esc(f"{figures.LABEL}：{figures.short(f)}")
     drawn = (
         f'<img class="shot" src="{f.thumb}" alt="{said}" title="{said}">'
         if f.thumb
@@ -1811,26 +1962,52 @@ def _both_widths(draw) -> str:
     )
 
 
-def _figure_block(f: figures.Figure) -> str:
+def _keys(keys) -> str:
+    """The colour key under a picture with two or more lines."""
+    return (
+        '<div class="flg">'
+        + "".join(
+            f'<span><i class="{tone}">{sign}</i>{esc(name)}</span>'
+            for tone, sign, name in keys
+        )
+        + "</div>"
+        if keys
+        else ""
+    )
+
+
+def _figure_block(f: figures.Figure, card: str) -> str:
     """The cover's figure on the card's own page: larger, with its caption and what each colour stands for."""
-    said = figures.caption(f.title)
+    said = (
+        figures.caption(f.title)
+        if not (f.own or f.growth) and figures.caption(f.title)
+        else ""
+    )
+    said = said + figures.remarks(f) if said else figures.short(f)
+    if f.growth and f.mults:
+        said += "；" + "，".join(
+            f"{figures.brief(s.name)} ×{k:.2f}" for s, k in zip(f.series, f.mults)
+        )
     drawn = (
         f'<div class="cv cvpic"><img class="shot" src="{f.picture}" alt="{figures.LABEL}"></div>'
         if f.picture
         else _both_widths(lambda w, h: figures.svg(f, w, h))
     )
-    named = [(i, s) for i, s in enumerate(f.series) if s.name]
-    keys = "".join(
-        f'<span><i class="f{i + 1 if i < figures.COLOURS else 0}">■</i>{esc(s.name)}</span>'
-        for i, s in named[:8]
-    )
-    where = "笔记本" if f.source.endswith(".ipynb") else "探索页"
+    keys = [
+        (tone, sign, s.name)
+        for (tone, sign, _), s in zip(figures.keys(f), [q for q in f.series if q.name])
+    ]
+    other = figures.lender(f, card)
     return (
         drawn
-        + (f'<div class="flg">{keys}</div>' if len(named) > 1 else "")
-        + f'<p class="mute small">{figures.LABEL}。'
-        + (f"{esc(said)}。" if said else "")
-        + f"取自这张卡的{where}，数字没有重算。</p>"
+        + _keys(keys[:8])
+        + f'<p class="mute small">{figures.LABEL}。{esc(said)}。'
+        + (
+            f"取自和 {other} 共用的{figures.where(f)}，画的不一定是这张卡的品种"
+            if other
+            else f"取自这张卡的{figures.where(f)}"
+        )
+        + ("，每日收益就是那一页的，只调了波动。</p>" if f.mults else "，数字没有重算。</p>")
     )
 
 
@@ -1870,7 +2047,7 @@ def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) ->
     bench = f'<polyline class="bl" points="{path(c.bench)}"/>' if c.bench else ""
     end = c.curve[-1][1]
     title = (
-        f"{c.card} 的{c.kind_zh}运行 {c.run}：{c.span[0]} 到 {c.span[1]}，1 元变成 {end:.2f} 元"
+        f"{c.card} 的{c.kind_zh.removesuffix('运行')}运行 {c.run}：{c.span[0]} 到 {c.span[1]}，1 元变成 {end:.2f} 元"
         + (f"；比较对象变成 {c.bench[-1][1]:.2f} 元" if c.bench else "")
         + ("（超过现金的部分，都调到每年 10% 波动）" if c.same_vol else "")
     )
@@ -1893,6 +2070,94 @@ def _run_word(verdict: str) -> str:
     return pipeline.RUN_ZH.get(verdict, verdict)
 
 
+_EDGE_CLASS = {"为什么过": "ep", "强在": "eg", "弱在": "ew"}
+
+
+def _edge_line(c: Optional["curves.Cover"]) -> str:
+    """What is strong and what is weak about the card's own run, in one sentence written by a script (G282)."""
+    if c is None or c.edge is None:
+        return ""
+    said = "".join(
+        f'<span class="{_EDGE_CLASS.get(label, "en")}">'
+        + (f"<b>{label}</b>" if label else "")
+        + f"{esc(words)}</span>"
+        for label, words in c.edge.parts
+    )
+    return f'<div class="edge">{said}</div>'
+
+
+def _edge_block(c: Optional["curves.Cover"]) -> str:
+    """The same sentence on the card's own page, with the numbers it was read from."""
+    if c is None or c.edge is None:
+        return ""
+    f, also = c.edge.facts, c.edge.long_only
+
+    def ratio(x):
+        return "—" if x is None else f"{x:.2f}"
+
+    def month(x):
+        return "—" if x is None else f"{x * 100:+.1f}%"
+
+    def up(b):
+        return f"{b.up} / {b.n}" if b.n else "—"
+
+    books = [("这本账", f)] + ([("同一次运行的只做多版本", also)] if also else [])
+    rows = [
+        ["夏普"] + [ratio(b.sharpe) for _, b in books] + [ratio(f.mkt_sharpe)],
+        ["最大回撤"] + [_pct(b.dd) for _, b in books] + [_pct(f.mkt_dd)],
+        ["和标普 500 的月度相关"] + [ratio(b.corr) for _, b in books] + ["—"],
+    ]
+    if f.n:
+        rows += [
+            [f"标普 500 最差的 {f.n} 个月，平均一个月"]
+            + [month(b.worst) for _, b in books]
+            + [month(f.mkt_worst)],
+            ["那些月份里有几个月是涨的"] + [up(b) for _, b in books] + ["—"],
+        ]
+    return (
+        "<h2>强在哪</h2>"
+        + _edge_line(c)
+        + _table(["", *[name for name, _ in books], "标普 500"], rows, 1)
+        + _read(
+            "前三行看赚得多不多、跌得深不深、和大盘同不同步，后两行看大盘大跌时它跟不跟着跌。每一列都扣掉现金、调到每年 10% 波动，用同一段日子，所以能直接比。",
+            "上面那句话由脚本按这张表写，新的运行会自动有。它只描述这一段历史，不是检验；过没过线以这次运行自己的统计检验为准。",
+        )
+    )
+
+
+def _said(verdict: str) -> str:
+    """The same as a sentence. A forced run was reviewed without having cleared its gates."""
+    if verdict == "FORCED":
+        return "正式评审是强制跑的，还没过"
+    return f"统计检验{_run_word(verdict)}"
+
+
+def _drawn(card: str, draw: Callable[[], str]) -> str:
+    """A cover's picture, or '' when it cannot be drawn: the card then keeps its words."""
+    try:
+        return draw()
+    except Exception:
+        LOG.exception("no picture drawn for %s", card)
+        return ""
+
+
+def _broken(r: pipeline.Row, links: Links, exc: Exception) -> str:
+    """The tile of a card whose own record broke its drawing: its number, its link and why, in place of the rest."""
+    return (
+        f'<div class="sc" data-q="{r.id}" data-st="" data-fam="" data-date="" data-out="" data-rank="9" data-curve="0">'
+        f'<a class="go" href="{esc(links.topic(r.id))}"><div class="in2"><div class="top2"><span class="id">{r.id}</span>'
+        f'</div><p class="warn small">这张卡显示不出来（{type(exc).__name__}），别的卡不受影响。</p></div></a></div>'
+    )
+
+
+def _tile_of(r: pipeline.Row, *args, **kw) -> str:
+    try:
+        return _scard(r, *args, **kw)
+    except Exception as exc:
+        LOG.exception("no tile drawn for %s", r.id)
+        return _broken(r, args[2], exc)
+
+
 def _scard(
     r: pipeline.Row,
     c: Optional["curves.Cover"],
@@ -1902,11 +2167,18 @@ def _scard(
     facts,
     lo: float,
     hi: float,
+    v: Optional["state.View"] = None,
 ) -> str:
     st = card_state(r, owners)
     fam, earn = facts.get(r.id, ("", ""))
+    tried, lost = _tried(r, links), bool(v and v.db_problem)
+    shot = _drawn(r.id, lambda: _figure_cover(f)) if f and not c else ""
+    f = f if shot else None
     if c and c.curve:
-        cover = _svg(c, lo, hi)
+        cover = (
+            _drawn(r.id, lambda: _svg(c, lo, hi))
+            or '<div class="miss">这次运行的曲线画不出来</div>'
+        )
         if c.sandbox:
             cover += (
                 '<span class="sbl">训练沙盒，不是检验结果</span><div class="hid">训练沙盒的曲线已隐藏</div>'
@@ -1914,9 +2186,9 @@ def _scard(
     elif c:
         cover = f'<div class="miss">{esc(c.problem)}</div>'
     elif f:
-        cover = _figure_cover(f)
+        cover = shot
     else:
-        head, why = _neutral(r)
+        head, why = _neutral(r, tried, lost)
         cover = f'<div class="neutral"><div><b>{esc(head)}</b>{esc(why)}</div></div>'
     if c:
         # the numbers belong to the picture: at 10% volatility, above cash; the recorded ones are on the card's page
@@ -1926,12 +2198,19 @@ def _scard(
         if c.same_vol and c.bench:
             theirs = "—" if c.bench_sharpe is None else f"{c.bench_sharpe:.2f}"
             rival = (f"<i>对照 {theirs}</i>", f"<i>对照 {_pct(c.bench_dd)}</i>")
+        elif c.told:
+            rival = (f"<i>{esc(c.told)}</i>", "")
+        pair = [("f1", "■", "这本账"), ("f0", "■", c.bench_zh)]
         nums = (
-            '<div class="nums">'
+            (_keys(pair) if c.bench else "") + '<div class="nums">'
             f'<div><b>{"—" if ratio is None else f"{ratio:.2f}"}</b>夏普{rival[0]}</div>'
             f'<div><b class="{"neg" if dd is not None and dd < 0 else ""}">{_pct(dd)}</b>最大回撤{rival[1]}</div>'
-            f"<div><b>{esc(_run_word(c.verdict))}</b>检验</div></div>"
-            f'<div class="prov">{c.date} · {c.kind_zh}'
+            + (
+                "<div><b>还没过</b>评审（强制跑的）</div></div>"
+                if c.verdict == "FORCED"
+                else f"<div><b>{esc(_run_word(c.verdict))}</b>检验</div></div>"
+            )
+            + f'<div class="prov">{c.date} · {c.kind_zh}'
             + (" · 训练沙盒" if c.sandbox else "")
             + (
                 f" · 调到 10% 波动（这本账 ×{c.mult:.2f}"
@@ -1941,15 +2220,30 @@ def _scard(
                 else ""
             )
             + f" · {esc(c.run)}</div>"
+            + (
+                f'<div class="prov cap1">从第一次有持仓的那天算起（{c.traded_from}）</div>'
+                if c.traded_from and c.curve
+                else ""
+            )
         )
     else:
         # a picture took the place of the words on the cover: they move down here
-        stage = (
-            _neutral(r)[0] + " · 没有回测" if f else pipeline.STAGE_ZH.get(r.stage, r.stage)
-        )
+        head = _neutral(r)[0]
+        if lost:
+            stage = f"{head} · {UNKNOWN}" if f else head
+        elif tried:
+            stage = TRIED
+        else:
+            stage = f"{head} · 没有回测" if f else pipeline.STAGE_ZH.get(r.stage, r.stage)
         nums = f'<div class="prov">{esc(stage)} · 最近 {esc(r.date or "—")}</div>'
-        if f and figures.short(f):
-            nums = f'<div class="prov cap1">图：{esc(figures.short(f))}</div>' + nums
+        if f:
+            other = figures.lender(f, r.id)
+            said = figures.short(f) + (f"。这张图来自和 {other} 共用的页" if other else "")
+            nums = (
+                _keys(figures.keys(f))
+                + f'<div class="prov cap1" title="{esc(said)}">图：{esc(said)}</div>'
+                + nums
+            )
     hay = " ".join(
         (
             r.id,
@@ -1961,6 +2255,7 @@ def _scard(
             pipeline.OUTCOME_ZH.get(r.outcome, ""),
             FAMILY_ZH.get(fam, fam),
             c.run if c else "",
+            c.edge.text if c and c.edge else "",
         )
     )
     pills = _pill(st) + _outcome_pill(r)
@@ -1970,6 +2265,7 @@ def _scard(
         f'<a class="go" href="{esc(links.topic(r.id))}"><div class="cv">{cover}</div><div class="in2">'
         f'<div class="top2"><span class="id">{r.id}</span><span>{pills}</span></div>'
         f'<div class="nm">{esc(r.zh or r.slug)}</div>'
+        + _edge_line(c)
         + (f'<div class="earn">{esc(earn)}</div>' if earn else "")
         + (
             f'<div class="earn">{esc(FAMILY_ZH.get(fam, fam))}</div>'
@@ -1977,20 +2273,31 @@ def _scard(
             else ""
         )
         + nums
+        + _unread(r)
         + "</div></a>"
-        + _tile_reports(r, links)
+        + _tile_reports(r, links, v)
         + "</div>"
     )
 
 
-def _tile_reports(row: pipeline.Row, links: Links) -> str:
-    """The same two entries as the card page, under the tile; a card with neither page gets no line."""
+def _tile_reports(
+    row: pipeline.Row, links: Links, v: Optional["state.View"] = None
+) -> str:
+    """The same two entries as the card page, under the tile; a card with neither page gets a line only when its
+    exploration was run."""
     got = links.picks.get(row.id)
-    if got is None or not (got.exploration or got.backtest):
+    if not (got and (got.exploration or got.backtest)) and not _explored(row):
         return ""
     parts = [
         links.report_link(row, kind, title)
-        or f'<span class="mute">{_no_page(row, got, kind)}</span>'
+        or f'<span class="mute">{_no_page(row, got, kind, v)}</span>'
+        + (
+            f"<span>{_notebook(row, v, links)}</span>"
+            if kind == reports_mod.EXPLORATION
+            and _explored(row)
+            and _notebook(row, v, links)
+            else ""
+        )
         for kind, title in reports_mod.KIND_ZH.items()
     ]
     return f'<div class="rpts">{"".join(parts)}</div>'
@@ -2023,7 +2330,7 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
             '<label>状态 <select id="rh-fst"><option value="">全部</option><option value="top">通过（能进或已在策略池）</option>'
             '<option value="failed">没通过</option>'
             '<option value="curve">有回测曲线</option>'
-            + "".join(f'<option value="{k}">{t}</option>' for k, t in STATE_ZH.items())
+            + "".join(f'<option value="{k}">{STATE_ZH[k]}</option>' for k in LIVE)
             + "</select></label>"
             '<label>类别 <select id="rh-ffam"><option value="">全部</option>'
             + "".join(
@@ -2045,7 +2352,9 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
         + tools
         + '<div class="gal" data-drawn>'
         + "".join(
-            _scard(r, cov.get(r.id), v.figures.get(r.id), links, owners, facts, lo, hi)
+            _tile_of(
+                r, cov.get(r.id), v.figures.get(r.id), links, owners, facts, lo, hi, v=v
+            )
             for r in rows
         )
         + "</div>"
@@ -2053,14 +2362,17 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
             "每张卡一个策略想法；封面是它在账本里记录的那次运行保存下来的收益曲线（超过现金的部分，1 元长成多少，对数刻度，所有卡同一把尺子："
             f"纵轴从 {lo:g} 到 {hi:g}），蓝线是这本账，灰线是它要打败的比较对象，两条线都调到每年 10% 波动：冒的险一样大，线越陡夏普越高。横轴是那次运行自己的起止年份。"
             "右上的“通过”只给可以放进策略池、或已经在池里的策略；检验过了线、但被别的条件或审查挡下的，也写“没通过”。"
-            "下面三个数来自同一次运行：夏普、最大回撤（也是 10% 波动下的）、统计检验过没过线，小字是比较对象的；最小的一行是运行的日期、种类和编号。没有回测的卡，封面是它探索页里的第一张图（左上角写着“探索图，不是检验结果”，尺子是那张图自己的），连图也没有的写它走到哪一步。"
+            "名字下面那句“强在”“弱在”由脚本从每日收益算：和标普 500 比赚得多少、回撤、同不同步、大盘最差的那十分之一月份跟不跟着跌，两边都扣掉现金、调到 10% 波动；它描述历史，不是检验。"
+            "下面三个数来自同一次运行：夏普、最大回撤（也是 10% 波动下的）、统计检验过没过线，小字是比较对象的；最小的一行是运行的日期、种类和编号。没有回测的卡，封面是它探索页里的第一张图（左上角写着“探索图，不是检验结果”，尺子是那张图自己的；画的是收益曲线时，也调到每年 10% 波动），连图也没有的写它走到哪一步。"
             "已在策略池的和通过的排在最前，然后是有曲线的，再是有探索图的。"
             + ("可以按状态、类别筛，按最近动静排；" if live else "静态副本不能筛选和搜索；")
             + "右上的开关隐藏训练沙盒的曲线（报告章程草稿的问题 Q8 还没定）。",
-            f"{len(rows)} 张卡（方法卡不算）里，{sum(r.outcome == 'pass' for r in rows)} 张通过，"
+            "账本读不到，有几张通过、几张检验过，现在说不准。"
+            if v.db_problem
+            else f"{len(rows)} 张卡（方法卡不算）里，{sum(r.outcome == 'pass' for r in rows)} 张通过，"
             f"{sum(r.outcome == 'fail' for r in rows)} 张没通过，其余没检验过或还没做完。{len(with_run)} 张在账本里有运行，其中 {len(cvs)} 张画出了曲线，"
             f"{len(missing)} 张的运行没有保存每天的收益（封面写“曲线文件缺失”）；训练沙盒的曲线现在有 {len(sandbox)} 条。"
-            f"其余 {len(rows) - len(with_run)} 张还没有回测，其中 {len(v.figures)} 张的封面是探索图。",
+            f"其余 {len(rows) - len(with_run)} 张还没做过正式检验，其中 {len(v.figures)} 张的封面是探索图。",
         )
     )
 
@@ -2091,32 +2403,60 @@ def _pane(key: str, body: str, title: str = "", sub: str = "") -> str:
 
 def fragment(v: state.View, links: Links, live: bool = True) -> str:
     """Everything that changes, one pane per tab. It holds no clock, so an unchanged page stays unchanged."""
+    lost = _no_ledger(v)
     return scope(
         "".join(
             [
-                _pane("over", _overview(v, links)),
+                _pane("over", lost + _safe("总览", lambda: _overview(v, links))),
                 _pane(
-                    "gal", _gallery(v, links, live), "策略卡片", "每个想法一张卡，封面是它记录过的那次运行的收益曲线"
+                    "gal",
+                    lost + _safe("策略卡片", lambda: _gallery(v, links, live)),
+                    "策略卡片",
+                    "每个想法一张卡。有记录的运行，封面是那次运行的收益曲线；没有的，封面是探索图或文字，不是检验结果",
                 ),
-                _pane("effort", _effort(v, links), "精力分布", "最近六周，每周一起算"),
-                _pane("team", _team(v, links), "团队在做什么", "来自主管的队列文件"),
+                _pane(
+                    "effort",
+                    lost + _safe("精力分布", lambda: _effort(v, links)),
+                    "精力分布",
+                    "最近六周，每周一起算",
+                ),
+                _pane(
+                    "team", _safe("团队", lambda: _team(v, links)), "团队在做什么", "来自主管的队列文件"
+                ),
                 _pane(
                     "pipe",
-                    _fold("pipe-lists", "按状态的完整清单（每张卡的原因和日期）", _lists(v, links), True)
-                    + _fold("pipe-stages", "表 4　卡片走到了哪一步", _stages(v), True)
-                    + _fold("pipe-pool", f"表 2　策略池（{len(v.pool)} 个）", _pool(v), True),
+                    lost
+                    + _fold(
+                        "pipe-lists",
+                        "按状态的完整清单（每张卡的原因和日期）",
+                        _safe("清单", lambda: _lists(v, links)),
+                        True,
+                    )
+                    + _fold(
+                        "pipe-stages",
+                        "表 4　卡片走到了哪一步",
+                        _safe("表 4", lambda: _stages(v)),
+                        True,
+                    )
+                    + _fold(
+                        "pipe-pool",
+                        "表 2　策略池" + ("" if lost else f"（{len(v.pool)} 个）"),
+                        _safe("表 2", lambda: _pool(v)),
+                        True,
+                    ),
                     "管线清单",
                     "每张卡在哪一步、为什么",
                 ),
                 _pane(
                     "themes",
                     '<p class="mute small">来自各主题的 theme.yaml；“最近”是它的卡片最后一次有动静的日期。没有归入主题的卡不在表里。</p>'
-                    + _themes(v, links),
+                    + lost
+                    + _safe("表 3", lambda: _themes(v, links)),
                     "表 3　按主题",
                     "每张卡一条线，像一封邮件的往来；从同一个想法长出来的几张卡，可以合在一起看",
                 ),
-                _pane("rules", _rules(v, links), "原则"),
-                _pane("src", _sources(v, links), "数据从哪来"),
+                _pane("rules", _safe("原则", lambda: _rules(v, links)), "原则"),
+                _pane("src", _safe("来源", lambda: _sources(v, links)), "数据从哪来"),
             ]
         )
     )
@@ -2236,10 +2576,19 @@ def topic(
 ) -> str:
     row: pipeline.Row = th["row"]
     reached = pipeline.STAGES.index(row.stage)
-    steps = "".join(
-        f'<span class="{"here" if n == reached else "past" if n < reached else ""}">{pipeline.STAGE_ZH[s]}</span>'
-        for n, s in enumerate(pipeline.STAGES)
-    )
+
+    def step(n: int, s: str) -> str:
+        """Only a stage with a record is marked as walked; one that was passed over says so."""
+        name = pipeline.STAGE_ZH[s]
+        if n == reached:
+            return f'<span class="here">{name}</span>'
+        if n > reached:
+            return f"<span>{name}</span>"
+        if s in row.steps:
+            return f'<span class="past">{name}</span>'
+        return f'<span class="skip" title="没有做这一步">{name}</span>'
+
+    steps = "".join(step(n, s) for n, s in enumerate(pipeline.STAGES))
     cover = v.covers.get(row.id)
     head = (
         f'<div class="thead"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　{row.id}'
@@ -2252,16 +2601,33 @@ def topic(
         f'<div class="verdict"><b>{esc(row.verdict)}</b>'
         + (f"。{_why(row)}" if row.reason else "")
         + "</div>"
+        + _unread(row)
+        + _no_ledger(v)
     )
-    chart, plotly = _topic_curve(row, cover, v.figures.get(row.id))
-    head += chart
+    try:
+        chart, plotly = _topic_curve(
+            row,
+            cover,
+            v.figures.get(row.id),
+            _tried(row, links),
+            bool(v.db_problem),
+        )
+    except Exception as exc:
+        LOG.exception("no chart drawn for %s", row.id)
+        chart, plotly = (
+            f'<p class="warn small">这张卡的图画不出来（{type(exc).__name__}），别的内容不受影响。</p>',
+            "",
+        )
+    head += chart + _drawn(row.id, lambda: _edge_block(cover))
     if row.reason and row.reason_zh:
         head += _fold("why", f"原文（{esc(row.reason_from)}）", f"<p>{esc(row.reason)}</p>")
     head += "</div>"
     side = [
-        _report_block(row, links),
-        _outputs_block(row, v, links),
-        findings_view.card_block(row.id, v, links),  # the card's own findings (G247)
+        _safe("报告", lambda: _report_block(row, links, v)),
+        _safe("数据探索的中间结果", lambda: _outputs_block(row, v, links)),
+        _safe(
+            "发现", lambda: findings_view.card_block(row.id, v, links)
+        ),  # the card's own findings (G247)
     ]
     fam = th["family"]
     if fam:
@@ -2294,7 +2660,7 @@ def topic(
     records = sum(e.kind == "record" for _, e in entries)
     tl = [
         f'<section class="blk"><div class="bhead"><h2>往来（{len(entries)} 条）</h2>'
-        f'<p class="sub">最新的在上。实心点是“记录”（账本、预检和合并留下的，{records} 条），空心点是“摘要”（有人写的，'
+        f'<p class="sub">按日期从新到旧；同一天里没写时间的排在前面。实心点是“记录”（账本、预检和合并留下的，{records} 条），空心点是“摘要”（有人写的，'
         f"{len(entries) - records} 条）。标题保留写的时候的语言。</p></div>"
     ]
     if v.notes_problem == "missing":
@@ -2327,14 +2693,17 @@ def _topic_curve(
     row: pipeline.Row,
     c: Optional["curves.Cover"],
     f: Optional[figures.Figure] = None,
+    tried: bool = False,
+    lost: bool = False,
 ) -> Tuple[str, str]:
     """The topic page's curve: the shared book chart (G139) of the same recorded run as the card's cover; for a card
     without a run its exploration's main figure and why there is no curve."""
     if c is None:
-        head, why = _neutral(row)
+        head, why = _neutral(row, lost=lost)
+        said = TRIED_LONG if tried and not lost else f"没有回测曲线：{esc(head)}，{esc(why)}。"
         return (
-            (_figure_block(f) if f else "")
-            + f'<p class="mute small">没有回测曲线：{esc(head)}，{esc(why)}。</p>',
+            (_drawn(row.id, lambda: _figure_block(f, row.id)) if f else "")
+            + f'<p class="mute small">{said}</p>',
             "",
         )
     where = f"{c.date} 的{c.kind_zh}（{esc(c.run)}）"
@@ -2342,16 +2711,17 @@ def _topic_curve(
     if not c.curve or c.daily is None:
         return (
             f'<p class="warn small">{where}：{esc(c.problem)}。夏普 {sharpe}，最大回撤 {_pct(c.max_dd)}，'
-            f"检验{esc(_run_word(c.verdict))}（{esc(c.verdict)}）。</p>",
+            f"{esc(_said(c.verdict))}（记录里写 {esc(c.verdict)}）。</p>",
             "",
         )
     if not c.model:
         # the shared chart refuses a curve without a lineage id; a new run is drawn as its cover until it has one (G277)
         return (
             _both_widths(lambda w, h: _svg(c, *curves.scale([c]), w=w, h=h))
-            + f'<p class="mute small">{where}：夏普 {sharpe}，最大回撤 {_pct(c.max_dd)}（记录里的原样数）。蓝线是这本账'
+            + f'<p class="mute small">{where}：夏普 {sharpe}，最大回撤 {_pct(c.max_dd)}（记录里的原样数），{esc(_said(c.verdict))}。蓝线是这本账'
             + ("，灰线是它要打败的比较对象" if c.bench else "")
             + ("，都调到每年 10% 波动" if c.same_vol else "")
+            + (f"，从第一次有持仓的那天算起（{c.traded_from}）" if c.traded_from else "")
             + "。模型谱系里还没有这次运行的编号，先画静态的小图；编号补上后，这里自动换成能改起点的图。</p>",
             "",
         )
@@ -2405,12 +2775,18 @@ def _topic_curve(
         + ("，灰虚线是它要打败的比较对象" if "bench" in cols else "")
         + "；日期框和按钮改起点，下面的表跟着重算。"
         + ("两条线先调到每年 10% 波动，冒的险一样大，线越陡夏普越高。" if same else ""),
-        f"这次运行的统计检验{esc(_run_word(c.verdict))}（记录里写 {esc(c.verdict)}）：夏普 {sharpe}（{esc(c.sharpe_basis)}），最大回撤 {_pct(c.max_dd)}（记录里的原样数）。"
+        f"这次运行的{esc(_said(c.verdict))}（记录里写 {esc(c.verdict)}）：夏普 {sharpe}（{esc(c.sharpe_basis)}），最大回撤 {_pct(c.max_dd)}（记录里的原样数）。"
         + (
             f"记录里的夏普没有扣现金，扣掉以后是 {c.drawn_sharpe:.2f}。"
             if c.same_vol
+            and not c.above_cash
             and None not in (c.sharpe, c.drawn_sharpe)
             and c.sharpe - c.drawn_sharpe > 0.02
+            else ""
+        )
+        + (
+            f"图、倍数和表从第一次有持仓的那天算起（{c.traded_from}），之前没有交易；记录里的数包括那段空着的日子。"
+            if c.traded_from
             else ""
         )
         + "和卡片封面是同一次运行。",

@@ -30,6 +30,7 @@ def table(rows, head, label):
 
 def main() -> None:
     r = json.loads((HERE / "results" / "r0.json").read_text())
+    f4 = json.loads((HERE / "results" / "f4_own_date.json").read_text())["own_date"]
     d = pd.read_csv(HERE / "results" / "r0_daily.csv.gz", index_col=0, parse_dates=True)
     f = pd.read_csv(G141 / "daily.csv.gz", index_col="date", parse_dates=True)
     bw = pd.read_csv(
@@ -37,7 +38,7 @@ def main() -> None:
     )
     ref = {
         "SPY": BookSpec(
-            "标普500 买入持有",
+            "M-002 SPY 买入持有",
             "SPY 买入持有，不调波动",
             "#8c8c8c",
             dash="dash",
@@ -45,7 +46,7 @@ def main() -> None:
             differs="参照",
         ),
         "6040": BookSpec(
-            "60/40 股债",
+            "M-001 60/40 股债",
             "SPY 60%、IEF 40%，月末再平衡",
             "#555555",
             dash="dot",
@@ -54,9 +55,12 @@ def main() -> None:
         ),
     }
     names = {
-        "recorded": ("已记录底仓（风险平价＋趋势）", "rp_trend_book_v1：18 只 ETF，组间等风险，趋势减仓，回撤分级"),
+        "recorded": (
+            "M-010 旧底仓：风险平价＋趋势门控",
+            "rp_trend_book_v1：18 只 ETF，组间等风险，趋势减仓，回撤分级",
+        ),
         "candidate": (
-            "股票加重的风险平价（G137 候选）",
+            "M-030 候选底仓（G137）：股票加重的风险平价",
             "其余按配置器×3.66，股票 1/σ，趋势减仓，限额在分数之后，VIX 深度倒挂线，回撤分级",
         ),
     }
@@ -64,7 +68,7 @@ def main() -> None:
     for i, b in enumerate(("recorded", "candidate")):
         specs = {
             b: BookSpec(
-                names[b][0],
+                f"{'M-010' if b == 'recorded' else 'M-030'} {names[b][0]}",
                 names[b][1],
                 "#000000" if b == "recorded" else "#d62728",
                 main=True,
@@ -72,7 +76,7 @@ def main() -> None:
                 differs="主账",
             ),
             "R0": BookSpec(
-                "模块精确重建（R0）",
+                ("M-050 模块重建的旧底仓（R0）" if b == "recorded" else "M-051 模块重建的候选底仓（R0）"),
                 "五个溢价族×账本自己的仓位，加趋势、限额、压力切换、回撤规则；不拟合任何权重",
                 "#1f77b4",
                 dash="dot",
@@ -80,7 +84,7 @@ def main() -> None:
                 differs="重建，不是账本",
             ),
             "A1": BookSpec(
-                "溢价族按平均趋势分持有（不择时）",
+                "M-055 溢价族按平均趋势分持有（不择时）",
                 "同 R0 的仓位，但每只 ETF 一直按训练期平均趋势分持有",
                 "#2ca02c",
                 dash="dash",
@@ -89,6 +93,8 @@ def main() -> None:
             ),
             **ref,
         }
+        for s in specs.values():
+            s.excess = True  # returns above cash already
         rets = pd.DataFrame(
             {
                 b: d[b],
@@ -113,6 +119,7 @@ def main() -> None:
         )
         specs_all.update({k: v for k, v in specs.items() if k not in specs_all})
     specs_all["R0"].holds = "同各自账本"
+    specs_all["R0"].differs = "重建，不是账本；图 2 里是候选底仓的重建，M-051"
     rr, rc = r["recorded"], r["candidate"]
     ev = [
         [
@@ -232,8 +239,8 @@ def main() -> None:
         [
             "F4 快速崩盘",
             "波动突升日趋势模块没有保护",
-            f"每年 {pct(c['F4']['spike_mean'])}（t {c['F4']['spike_t']:.1f}，不显著）",
-            "按写法支持",
+            f"突升当天，折成每年 {pct(f4['spike_mean'])}（t {f4['spike_t']:.1f}）",
+            f"不支持：当天趋势模块帮了忙。2026-12-23 更正：原先写 {pct(c['F4']['spike_mean'])}（t {c['F4']['spike_t']:.1f}）、“支持”，是把 VIX 晚读了一天",
         ],
         [
             "F5 危机太少",
@@ -290,11 +297,12 @@ def main() -> None:
 <p class="note">残差是什么：已记录底仓一部分是“管道”（账本自己的目标仓位过这个引擎就有 0.29% 跟踪误差：现金放在 BIL 基金而不是按现金利率、成交细节），一部分是“模块写法”（每组写成波动倒数单位×组仓位，而不是账本组内带上限的分配）。候选的管道是精确的（R² 1.000），残差全是模块写法，我读作组内分配的差别经由限额和警报放大，没有单独验证。</p>
 {figs[0]}
 {figs[1]}
+<p><b>同样波动下：</b>原样看标普涨得最多，那是因为它波动大。调到同样 10% 波动后，图 1、图 2 里都是 60/40 最好（1 元变 3.01 元，标普 2.25 元）；底仓是 2.32 元，候选是 2.54 元，都比不上 60/40。</p>
 {books_table(specs_all, "表 3　图里每条线是什么")}
 {table(attr, ["环节（依次加上）", "底仓：每年贡献", "底仓：加到这步的 R²", "候选：每年贡献", "候选：加到这步的 R²"], "表 4　归因：每加一个模块多出来的收益（按固定顺序，每步一次引擎运行）")}
 <h2>4. 经济链条和失败条件（训练期，同日描述，不是预测）</h2>
 {table(chain_rows, ["行", "推论", "训练期读数", "结论"], "表 5　链条 C1-C4 和失败条件 F1-F5")}
-<p class="note">另外看到、没有检验：按 G141 写法的趋势模块在没有波动突升的慢速回撤日均值为负（每年 {pct(c['F4']['slow_drawdown_mean'])}，t {c['F4']['slow_t']:.1f}），和教科书相反，可能是长回撤里的反弹日。</p>
+<p class="note">另外看到、没有检验：按 G141 写法的趋势模块在没有波动突升的慢速回撤日均值为负（每年 {pct(f4['slow_drawdown_mean'])}，t {f4['slow_t']:.1f}），和教科书相反，可能是长回撤里的反弹日。</p>
 <h2>5. 配置器阶梯（只跑了 R0）</h2>
 {table(ladder, ["级", "规则", "从数据估计的参数", "动态？", "状态"], "表 6　阶梯 R0-R5（G140）")}
 <p>下一步（主管定）：按计划第 5 节开始 R1，每级一次试验。</p>

@@ -1,0 +1,5 @@
+# 2026-12-23: the state of each correction, filled by the research lead when the corrections are merged.
+# finding id: one short Chinese line, for example
+#   A03-3: 已改：卡片、报告和页面
+# A finding without a line shows `正在改`. An id that is not in audit.json is refused by build_page.py.
+{}

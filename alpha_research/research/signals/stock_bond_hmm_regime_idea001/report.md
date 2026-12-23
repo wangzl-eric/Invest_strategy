@@ -100,6 +100,14 @@ Traded at the next open, 5 bp per unit of turnover.
 
 ![cumulative](report_assets/cumulative.png)
 
+每条线都调到一年 10% 波动，好坏才比得了。倍数：signal ×1.38；equal_weight ×1.32；long_flat ×1.03。
+
+<details><summary>原样：每条线冒的险不一样大，线高不等于更好</summary>
+
+![cumulative, as run](report_assets/cumulative_raw.png)
+
+</details>
+
 ## Signal construction
 
 ![scores](report_assets/scores.png)

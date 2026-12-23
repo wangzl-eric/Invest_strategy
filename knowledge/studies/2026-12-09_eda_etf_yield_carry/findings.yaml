@@ -9,14 +9,14 @@ findings:
     when: always
     evidence: training_only
     use: risk_warning
-  - zh: '“分红高的基金收益也高”只在信用债基金里成立（8 只，相关 +0.43），面太窄，做不成横向比较。'
+  - zh: '信用债基金里，分红高的几只在股市下跌时也跌得更多（8 只，相关 +0.43）；它们后来是不是赚得更多，没有检验过。'
     where: "§8 Conclusion"
     product: [credit]
     driver: [carry]
-    who_pays: "承担信用风险的基金持有人"
+    who_pays: "没有检验（只看到持有人承担了更多股市下跌的风险）"
     when: always
     evidence: training_only
-    use: none
+    use: risk_warning
   - zh: '国际股票、信用债和行业基金里，约 11% 到 12% 的基金月份混进了一次性的资本利得分红，算出来的分红率偏高。'
     where: "§8 Conclusion"
     product: [equity, credit]

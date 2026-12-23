@@ -205,12 +205,25 @@ def compute(card_id: str) -> Path:
 # ---------------------------------------------------------------------------------------------- the page
 
 
+#: Read at the same 10% volatility (G276): the sentence beside the chart, and what the books leave out.
+SAME_VOL = {
+    "IDEA-076": (
+        "调到同样 10% 波动再比，差得更远：1 元变成 1.07 元，对照是 3.05 元。",
+        "没有扣现金利息；两本账平均只用了约 10% 的资金，这部分的利息每年约 0.15%，扣掉也不改变谁高谁低",
+    ),
+    "IDEA-077": (
+        "调到同样 10% 波动后，两本账几乎一样（1 元变 3.18 元对 3.05 元，夏普 0.58 对 0.56）：原来多出来的钱，主要因为它波动更大。",
+        "没有扣现金利息；两本账平均只用了约 14% 的资金，这部分的利息每年约 0.21%，扣掉也不改变谁高谁低",
+    ),
+}
+
+
 def _fmt(x, d=1):
     return f"{x:,.{d}f}"
 
 
 def section(card_id: str) -> str:
-    from knowledge.shared.book_chart import BookSpec, book_chart
+    from knowledge.shared.book_chart import EXCESS_WORDS, BookSpec, book_chart
     from knowledge.shared.notation import notation_table
 
     c = CARDS[card_id]
@@ -228,6 +241,7 @@ def section(card_id: str) -> str:
             main=True,
             holds="77 只权益 ETF（任一天有行情的）",
             differs="只在窗口内持有",
+            excess=True,
         ),
         c.base_id: BookSpec(
             f"{c.base_id} 对照：同一平均仓位每天都持有",
@@ -236,6 +250,7 @@ def section(card_id: str) -> str:
             dash="dash",
             holds="同样 77 只权益 ETF",
             differs="不看日历",
+            excess=True,
         ),
     }
     chart = book_chart(
@@ -245,7 +260,7 @@ def section(card_id: str) -> str:
         fig_label="图 G242",
         table_label="表 G242-1",
         caption="训练期（到 2021-12-31），日度；两本账都未扣现金利息",
-    )
+    ).replace(EXCESS_WORDS, SAME_VOL[card_id][1])
     fixed = ""
     corr = folder / "correction_2026-12-22" / "correction.json"
     if corr.exists() and card_id == "IDEA-076":
@@ -314,12 +329,12 @@ def _means(card_id: str, s: dict, look: dict) -> str:
     if gap <= 0:
         return (
             f"扣成本后示意组合没有跑赢同一平均仓位的对照（每年 {gap:+.1f} 个基点，t {t:.2f}），窗口里的收益没有高到付得起进出场的成本。"
-            "这是对原结论的一个输入，是否改变由主管定。"
+            f"{SAME_VOL[card_id][0]}这是对原结论的一个输入，是否改变由主管定。"
         )
     return (
         f"扣成本后示意组合比同一平均仓位的对照每年多 {gap:.1f} 个基点（t {t:.2f}），"
         f"毛差额 {s['gross_gap_bp_a_year']:.1f} 个基点，成本吃掉 {s['cost_bp_a_year']:.1f} 个基点。"
-        "这只是训练期的一条探索曲线，不是检验结果；是否改变原结论由主管定。"
+        f"{SAME_VOL[card_id][0]}这只是训练期的一条探索曲线，不是检验结果；是否改变原结论由主管定。"
     )
 
 

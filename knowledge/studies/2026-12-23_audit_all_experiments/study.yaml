@@ -1,0 +1,23 @@
+# 2026-12-23: created by Claude (workflow agent, goal G280), on the owner's request of that day for one record of the
+# lessons and of the mistakes made so far, after the check of every experiment.
+id: 2026-12-23_audit_all_experiments
+date: 2026-12-23
+title: "G280: every experiment checked again, the mistakes made and what was learned"
+question: "Are the recorded results of every card, study and shared calculation right, and which kinds of mistake keep coming back?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: "the ten audit results of 2026-12-23 (counts, and the level of each finding; the raw texts hold exchange-derived values and stay outside the repo)"
+    source: "research lead's folder team/plans/2026-12-23_agents/audit/all_01.json to all_10.json"
+    read_from: none
+    check: spot-checked
+    note: "audit.json is written from them by build_page.py --refresh"
+  - name: "the check of the research home page of the same day (its count of confirmed points)"
+    source: "research lead's folder team/plans/2026-12-23_agents/page/result.json"
+    read_from: none
+    check: spot-checked
+report: 2026-12-23_全部实验_复核.html
+ideas: []
+reviews: []
+verdict: "No card's recorded pass or fail changes. 121 items checked, 109 recomputed, 76 findings; one reason is refuted (IDEA-111's rule to leave Treasuries in a run used the day after). The commonest kinds: a correction that did not reach every place, and reasons that outlived an abolished rule. The record is alpha_research/research/lessons.yaml."
+next_step: "the research lead fills fixes.yaml as corrections merge and rebuilds the page; four findings need a new set of screen rules, an owner decision"

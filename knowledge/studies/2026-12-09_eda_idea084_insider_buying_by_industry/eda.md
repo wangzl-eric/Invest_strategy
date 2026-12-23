@@ -298,3 +298,8 @@ Recommendation: close
 Reason: The who and trace links hold (officers and directors are on 80% of purchase filings and buy after falls, rank correlation −0.32 within each industry), but 56% of the score is each industry's fixed buying level, and a true effect at the card's prior would pass the screen only 17.5% of the time, under the 20% line, with no wider set of asset classes to rank, because insider filings exist only for US-listed firms.
 Concluded: 2026-12-12
 Lead decision: close (lead, 2026-12-12). No second attempt. 56% of the score is each industry's fixed buying level, and the pass probability, 17.5%, is under the 20% line.
+
+*Note, 2026-12-23: the link from insider buying to later returns was never measured; the three planned looks were skipped
+because of the 17.5%, a rule abolished on 2026-12-21 (DX165), so that ground is history. The 56% fixed level is a flaw of
+this score, not evidence that insider buying fails. A score of each industry against its own usual level has not been
+built or tested; whether it deserves the planned look is the lead's decision.*

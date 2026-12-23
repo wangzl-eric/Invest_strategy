@@ -32,6 +32,20 @@ ORDER = [*PREMIA, *OVER]
 TICK = {
     t: f"{t} {v['label']}" for t, v in etf_labels().items()
 }  # Chinese names from knowledge/shared/etf_labels.yaml
+#: the registry id of each signal's return stream (alpha_research/research/lineage/models.yaml)
+MODEL = {
+    "EQ": "M-040",
+    "TERM": "M-041",
+    "TIPS": "M-042",
+    "CREDIT": "M-043",
+    "COMMOD": "M-044",
+    "GOLD": "M-045",
+    "TREND": "M-046",
+    "STRESS": "M-047",
+    "VOLT": "M-048",
+    "DD": "M-049",
+}
+
 CN = {
     "EQ": "股票风险溢价（SPY、IWM、EFA、EEM、EWJ）",
     "TERM": "期限溢价（美国国债 SHY、IEF、TLT）",
@@ -122,15 +136,19 @@ def main() -> None:
     # ---------------------------------------------------------------- figure 1: growth charts (knowledge.shared.book_chart, G139)
     ref = {
         "SPY": BookSpec(
-            "标普500 买入持有", "SPY 买入持有，不调波动", "#8c8c8c", dash="dash", holds="SPY"
+            "M-002 标普500 买入持有", "SPY 买入持有，不调波动", "#8c8c8c", dash="dash", holds="SPY"
         ),
         "60/40": BookSpec(
-            "60/40 股债", "SPY 60%、IEF 40%，月末再平衡", "#555555", dash="dot", holds="SPY、IEF"
+            "M-001 60/40 股债",
+            "SPY 60%、IEF 40%，月末再平衡",
+            "#555555",
+            dash="dot",
+            holds="SPY、IEF",
         ),
     }
     book_spec = {
         "recorded": BookSpec(
-            "已记录底仓（风险平价＋趋势）",
+            "M-010 已记录底仓（风险平价＋趋势）",
             "rp_trend_book_v1：18 只 ETF 分五组，组内波动倒数、组间等风险，趋势减仓，回撤分级",
             "#000000",
             main=True,
@@ -138,7 +156,7 @@ def main() -> None:
             differs="主账",
         ),
         "candidate": BookSpec(
-            "股票加重的风险平价（G137 候选）",
+            "M-030 股票加重的风险平价（G137 候选）",
             "G137 候选：其余按配置器×3.66，股票 1/σ，趋势减仓、25% 单只和 1.5 倍总仓位上限在分数之后，VIX 深度倒挂线，回撤分级",
             "#d62728",
             main=True,
@@ -148,7 +166,7 @@ def main() -> None:
     }
     rebuilds = {
         "plan": (
-            "计划的重建（未通过）",
+            "M-052 计划的重建（未通过）",
             "十个信号乘账本规则算出的常数再相加（含波动率择时，压力切换作用在全部信用上）",
             "#1f77b4",
             "dot",
@@ -157,7 +175,11 @@ def main() -> None:
     }
 
     def book_fig(b: str, eid: str, label: str, first: bool) -> str:
-        sup_name = rebuilds["supported"][0] + ("＋压力切换" if b == "candidate" else "")
+        sup_name = (
+            ("M-054 " if b == "candidate" else "M-053 ")
+            + rebuilds["supported"][0]
+            + ("＋压力切换" if b == "candidate" else "")
+        )
         specs = {
             b: book_spec[b],
             "plan": BookSpec(
@@ -176,6 +198,8 @@ def main() -> None:
             ),
             **ref,
         }
+        for s in specs.values():
+            s.excess = True  # returns above cash already
         rets = pd.DataFrame(
             {
                 b: f[b],
@@ -199,10 +223,14 @@ def main() -> None:
 
     sig_spec = {
         k: BookSpec(
-            CN[k], ("收益来源，调到每年10%波动" if k in PREMIA else "风险覆盖，作用在10%波动的溢价上"), COLORS[k]
+            f"{MODEL[k]} {CN[k]}",
+            ("收益来源，调到每年10%波动" if k in PREMIA else "风险覆盖，作用在10%波动的溢价上"),
+            COLORS[k],
         )
         for k in ORDER
     }
+    for s in (*sig_spec.values(), *ref.values()):
+        s.excess = True  # returns above cash already
     f1 = (
         book_fig("recorded", "bc1a", "图 1a", True)
         + book_fig("candidate", "bc1b", "图 1b", False)
@@ -226,6 +254,7 @@ def main() -> None:
             include_style=False,
             caption="四个风险覆盖：“加上这条规则”减“不加”的日收益，作用在10%波动的溢价上；纯收益流，不画持仓",
         )
+        + "<p><b>同样波动下：</b>原样看标普涨得最多，那是因为它波动大。调到同样 10% 波动后，图 1a、1c 里 60/40 最好（1 元变 3.01 元，标普 2.25 元）；图 1b 里最好的是诊断后的重建（3.16 元），不过它是看过结果才定的，只能参考。</p>"
     )
 
     # ---------------------------------------------------------------- tables

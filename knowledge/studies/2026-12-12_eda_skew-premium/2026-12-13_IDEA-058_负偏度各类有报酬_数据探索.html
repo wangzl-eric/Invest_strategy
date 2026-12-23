@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="248b37f82e40d35671f19dc9dfdf715754dbf7c120ddcd0a4348aeb2da52ab01">
+<meta name="source-sha256" content="f7c02ac90ad92a6c039eabe17565fb0a5b3c220b98f85f940b85cece918cae15">
 <meta name="source-file" content="eda.md">
 <title>EDA — IDEA-058: the skewness premium within asset class on the CME futures roots (futures form)</title>
 <style>
@@ -34,8 +34,14 @@ img{max-width:100%;height:auto}
 <div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_skew-premium/eda.md">knowledge/studies/2026-12-12_eda_skew-premium/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-058-the-skewness-premium-within-asset-class-on-the-cme-futures-roots-futures-form">EDA — IDEA-058: the skewness premium within asset class on the CME futures roots (futures form)</h1>
 <p><em>2026-12-12 · researcher etf-pairs-rv, plan G104 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_skew-premium/eda_plan.md">eda_plan.md</a> (amended in §8 before any check ran) · code: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_skew-premium/checks.py">checks.py</a> · panels: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_skew-premium/panels.json">panels.json</a> · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_skew-premium/eda.ipynb">eda.ipynb</a></em></p>
+<blockquote>
+<p><strong>Correction, 2026-12-23 (G280; numbers from G238).</strong> The <span class="math">\(t\)</span> values of the three looks used a lag that was too long. On
+the corrected lag: P7-1 <span class="math">\(t\)</span> <strong>1.91</strong>, BH <span class="math">\(p\)</span> 0.254 (was 2.97 and 0.003); P7-2 <span class="math">\(t\)</span> 1.27 (was 1.32); P7-3 <span class="math">\(t\)</span> <strong>1.40</strong> (was
+1.71). The signs hold, none of the three is significant. The table of looks and the ledger rows stay as recorded. The
+hold in section 8 was argued from the pass chance and the breadth line, both abolished on 2026-12-21 (DX165): history.</p>
+</blockquote>
 <p><strong>In one paragraph.</strong> Inside each asset class, the futures whose last year of daily returns was most negatively
-skewed did earn more over the next month in our training data: the within-class rank IC is +0.037 (<span class="math">\(t\)</span> 2.97,
+skewed did earn more over the next month in our training data: the within-class rank IC is +0.037 (<span class="math">\(t\)</span> 1.91, first stated 2.97,
 127 month-ends, 2011-05 to 2021-11), +0.026 after taking out carry and momentum, and +0.041 among the 20
 commodities alone. That is the size the papers report. But the card's story for it is wrong in our data: the
 lottery buyers are not where the thesis puts them, since small traders and speculators hold more of the
@@ -438,7 +444,7 @@ means of the return, the forward window at the cut, and a shuffled placebo score
 was committed before the looks (d6a16f5).</p>
 <h2 id="8-conclusion">8. Conclusion</h2>
 <p>Recommendation: spec
-Reason: The returns link holds in the training data (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities) and the score is its own variable (84% of it left after carry, momentum and volatility; not a fixed ordering), though the lottery &quot;who&quot; is refuted (speculators and small traders hold the negatively skewed commodities) and a year on, the rank keeps only 0.20 of its order. By plan rule 1 the spec stands only with the lever the card names: on the 38 CME roots the power at the written prior is 0.059 (equity12, B_eq 9.66; 0.175 even at IC 0.03), so it should be screened once breadth reaches B_eq 10.49 (theme104, 0.245 at the prior) from the papers' non-US index and bond futures — an owner data decision — and is not worth a trial on today's roots.
+Reason: The returns link holds in the training data (within-class IC +0.037, t 1.91, BH 0.254, corrected 2026-12-22 from t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities) and the score is its own variable (84% of it left after carry, momentum and volatility; not a fixed ordering), though the lottery &quot;who&quot; is refuted (speculators and small traders hold the negatively skewed commodities) and a year on, the rank keeps only 0.20 of its order. By plan rule 1 the spec stands only with the lever the card names: on the 38 CME roots the power at the written prior is 0.059 (equity12, B_eq 9.66; 0.175 even at IC 0.03), so it should be screened once breadth reaches B_eq 10.49 (theme104, 0.245 at the prior) from the papers' non-US index and bond futures — an owner data decision — and is not worth a trial on today's roots.
 Concluded: 2026-12-12
 Lead decision: narrow (lead, 2026-12-12)</p>
 <p>The lead's decision, 2026-12-12 01:10 SGT, in the lead's words: 「IDEA-058 收窄并等待广度（narrow）：现在不写 spec、不跑试验（先验下通过概率 0.059，低于 0.20）；卡片的经济逻辑按 EDA 改为&quot;承担崩盘风险者拿补偿&quot;；blocked by 写明需要非美股指和国债期货把有效广度提到 B_eq ≥ 10.5。主管的假设（未核实）：G106 正在下载的 pysystemtrade 期货长历史（DX114，免费）可能含这些品种；验证签收后请你先核对广度，够了再写 spec 并申请试验。」</p>

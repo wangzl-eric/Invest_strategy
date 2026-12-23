@@ -11,5 +11,5 @@ inputs:
     check: unverified
 report: report.md
 ideas: [IDEA-072]
-verdict: "W1 (12-1 within six classes) calibrated power 0.205 [0.155, 0.266], at the 0.20 line, so IDEA-072 was drafted; under the screen's universe-wide momentum_12_1 baseline rule about 0.035 (simulated). W6 (52-week high within three equity classes) 0.170, below the line."
-next_step: "IDEA-072 EDA held (lead, PP-090) until the owner decides how the screen's baseline comparison treats drift; G45 writes that case"
+verdict: "W1 (12-1 within six classes) calibrated power 0.205 [0.155, 0.266], at the 0.20 line, so IDEA-072 was drafted; under the screen's universe-wide momentum_12_1 baseline rule about 0.035 (simulated). W6 (52-week high within three equity classes) 0.170, below the line. (2026-12-23 note: simulated pass chances; since DX165 of 2026-12-21 they decide nothing and say nothing about returns. History.)"
+next_step: "none: the pass-chance line is abolished (DX165, 2026-12-21); IDEA-072's EDA was run on 2026-12-22 and the lead closed the card on real data (rank inside a class beyond the one list: -0.030, t -2.37)"

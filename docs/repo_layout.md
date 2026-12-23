@@ -32,7 +32,7 @@ Imports use real, component-qualified paths (`from core.config import settings`,
 | `knowledge/{papers,reports,books}/` | Knowledge | Active | Paper notes, practitioner report library (+ `IDEAS.md`), book chapter notes |
 | `knowledge/{studies,tutorials}/` | Knowledge | Active | Dated topic investigations (+ `_legacy/`); numbered platform tutorials |
 | `knowledge/fields/` | Knowledge | Reference | Field primers — taxonomy retired 2026-08-18, see `knowledge/FIELDS.md` |
-| `knowledge/{sources,shared}/` | Knowledge | Active | Source PDFs; `viz_helpers` + notebook templates (`knowledge.shared.*`) |
+| `knowledge/{sources,shared}/` | Knowledge | Active | Source PDFs; `viz_helpers` + notebook templates + the growth chart `book_chart` and `same_vol`, which puts a saved page's charts at the same volatility (`knowledge.shared.*`) |
 | `data/` | Shared runtime data | Active | Pulled datasets, market data files, broker exports, catalogs |
 | `docs/` | Documentation | Active | Guides, specs, architecture notes |
 | `scripts/` | Tooling | Active | CLI entry points, ingestion jobs, automation |

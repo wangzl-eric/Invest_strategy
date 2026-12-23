@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: '60/40 最差的月份只有 14% 是快速崩盘，43% 是慢熊；看跌期权保护的是比较少见的那一种。'
+  - zh: '60/40 最差的月份只有约 18% 是快速崩盘（算上 2010 年那次；原先漏了，写 14%），43% 是慢熊；看跌期权保护的是比较少见的那一种。'
     where: "§8 Conclusion"
     product: [multi_asset]
     driver: [business_cycle]

@@ -9,7 +9,7 @@ findings:
     when: after_stress
     evidence: training_only
     use: condition
-  - zh: '各行业的内部人买入排名，56% 只是行业固定的高低，不是变化。'
+  - zh: '各行业的内部人买入排名，56% 只是行业固定的高低，不是变化；这是打分方法的毛病，买入和之后的涨跌有没有关系还没有测过。'
     where: "§8 Conclusion"
     product: [equity]
     driver: [other]
