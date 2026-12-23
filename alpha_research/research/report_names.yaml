@@ -71,5 +71,6 @@ renamed:
   "knowledge/studies/2026-12-21_eda_credit-cycle/credit_cycle.html": "knowledge/studies/2026-12-21_eda_credit-cycle/2026-12-22_IDEA-111_信用周期定信用仓位_数据探索.html"
 # Pages older than today's chart and notation rules that were only renamed: the chart hook (book_chart check) skips one
 # while its bytes are exactly these, as it skipped it before the rename. Any change to the page is checked like a new page.
-# Empty since 2026-12-24: the last five (IDEA-089, 093, 094, 095, 101) were redrawn with the shared chart (G280).
+# Empty since 2026-12-24 (G280): of the last five, IDEA-089, 093 and 094 were redrawn with the shared chart; IDEA-095 and
+# 101 already had it.
 unchanged: {}

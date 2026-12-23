@@ -3,9 +3,10 @@
 # 2026-12-24: the shared book chart gets the recorded returns (it had been given returns already scaled to 10%, so every
 #   multiple read 1.00), each window's chart has its own number, and the second growth chart, at a 10% drawdown, is
 #   gone; its table stays.
-# 2026-12-24: a rebuild today does not give the page's daily readings (`DAYS`): the dollar series of the data lake reads
-#   differently since 13 December, and with it the days out. The page keeps the DAYS of 13 December, which its text and its
-#   saved results describe; everything else is this script's output. Do not overwrite the page with a plain rebuild.
+# 2026-12-24: a rebuild today does not give the page's daily readings (`DAYS`): since G286 the lake dates the weekly dollar
+#   index by its release day, 3 to 8 days later than on 13 December (with that rule off, every day of the dollar reading is
+#   the old one), and with it the days out. The page keeps the DAYS of 13 December, which its text and its saved results
+#   describe; everything else is this script's output. Do not overwrite the page with a plain rebuild.
 """The interactive page of IDEA-093 in Chinese, and the baseline numbers its tables quote.
 
     PYTHONPATH=. python knowledge/studies/2026-12-13_eda_liquidity_gate/liq_page.py            # report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html
