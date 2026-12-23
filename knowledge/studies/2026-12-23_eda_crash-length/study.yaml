@@ -1,0 +1,33 @@
+id: 2026-12-23_eda_crash-length
+date: 2026-12-23
+title: "EDA: IDEA-009, does a hedge pay better the longer the crash lasts"
+question: "Over the falls of the S&P 500 since 1993, did cash, Treasuries, gold, the dollar and two recorded trend books pay more in the long falls than in the short ones, and how much does one fall move the answer?"
+status: complete
+kind: eda
+card: IDEA-009
+data_cutoff: 2025-09-30
+inputs:
+  - name: ETF bars of SPY, SHY, IEF, TLT, GLD (daily total return and close), read through the research loader
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY, SHY, IEF, TLT, GLD]
+    read_from: "1993-01-29"
+    check: signed-off
+  - name: FRED daily series DTB3, DGS2, DGS5, DGS10, DFF, DFII10, DTWEXBGS, VIXCLS (group averages only) and monthly CPIAUCSL, on the day they describe
+    dataset: fred/macro/global/native
+    series: [DTB3, DGS2, DGS5, DGS10, DFF, DFII10, DTWEXBGS, BAA10Y, VIXCLS, CPIAUCSL]
+    read_from: "1993-01-01"
+    check: signed-off
+  - name: saved daily returns, positions and open-to-open returns of the recorded runs tsmom_12_1_track_a, ewmac_multi_track_a, breakout_multi_track_a and cond_trend_gate_6040_equity_leg (read, not run again)
+    source: data/signal_runs
+    series: [tsmom_12_1_track_a, ewmac_multi_track_a, breakout_multi_track_a, cond_trend_gate_6040_equity_leg]
+    read_from: "2003-01-01"
+    check: unverified
+  - name: NBER business cycle dates
+    source: knowledge/shared/eda/nber_cycles.yaml
+    series: [peak, trough]
+    read_from: none
+    check: unverified
+report: eda.md
+ideas: [IDEA-009]
+verdict: "The delay belongs to trend rules: at 10% volatility the slow trend book lost 7.9% in fast falls and made 12.8% in slow ones (nine falls since 2006), but turning paid in only two of the three slow falls. Treasuries show no pattern with length; the dollar paid in 8 of 9 falls, from the first day. A design rule, not a trade."
+next_step: "narrow the card to trend rules; compare the base book with and without the long shares of its trend part, against simply holding fewer shares"

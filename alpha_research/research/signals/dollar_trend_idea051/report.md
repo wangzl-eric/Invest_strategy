@@ -44,7 +44,7 @@ Checked against the data: [failtest.md](failtest.md).
 |---|---|---|---|
 | BH-adjusted p (family `macro_regime`) | 1.000 | ≤ 0.067 | no |
 | beats every baseline | failed: equal_weight, inverse_vol | equal_weight, inverse_vol, momentum_12_1 | no |
-| IC half-life | 0.0 days | ≥ 21 days | no |
+| IC half-life | not defined (IC not positive) | ≥ 21 days | no |
 
 ## Primary result
 
@@ -53,6 +53,8 @@ Checked against the data: [failtest.md](failtest.md).
 | -0.038 | -0.64 | 0.739 | -0.30 | 51.91% | 4752 |
 
 Incremental ic after removing the baselines: -0.022 (t -0.38). Joint spanning α of the signal book vs the baselines: 6.58% per year, t 2.12.
+
+Note, 2026-12-23: the dollar index is released once a week, but the test took every value as known one day later, so most days used it too early. The result is negative all the same and the FAIL stands.
 
 ![daily IC](report_assets/ic.png)
 
@@ -99,6 +101,14 @@ Traded at the next open, 5 bp per unit of turnover.
 | long_flat (net) | 4.51% | 8.49% | 0.53 |
 
 ![cumulative](report_assets/cumulative.png)
+
+每条线都调到一年 10% 波动，好坏才比得了。倍数：signal ×0.63；equal_weight ×0.63；long_flat ×1.18。
+
+<details><summary>原样：每条线冒的险不一样大，线高不等于更好</summary>
+
+![cumulative, as run](report_assets/cumulative_raw.png)
+
+</details>
 
 ## Signal construction
 

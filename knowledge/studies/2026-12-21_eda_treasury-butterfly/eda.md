@@ -59,7 +59,7 @@ What the data say, link by link:
     0.14% of their variance. Most of it is not cash-curve curvature but futures-specific noise. The cheapest-to-deliver
     note is usually the shortest deliverable: about 6.5 to 7 years for ZN, about 4.2 for ZF, under 2 for ZT. So the
     futures fly is closer to a 2s4s7s fly, and each contract's basis moves on its own.
-  - At 5% volatility that component needs about 13 times the 5-year notional, so every half tick is paid 13 times.
+  - At 5% volatility that component needs about 13 times the 5-year notional, so every tick charged is paid 13 times.
   - The pressure the card describes may exist in cash bonds. This instrument measures it badly and pays too much to
     trade it.
 
@@ -181,10 +181,17 @@ Clock: each look reads data that ended by 2021-12-31 (DX52); P7-2's data end on 
 Recommendation: close
 Reason: The fly mean-reverts a little (VR(60) 0.75), but fading its z earned nothing before costs (P7-1 t 0.35, weekly P7-2 t 0.32, gross book +0.03% a month) and lost 0.47% a month after them (P7-3 t −4.51). Costs of 6% a year come from scaling a component that carries 0.14% of the legs' variance to 5% volatility, and the futures fly is mostly not the cash curve's curvature (correlation 0.24).
 Concluded: 2026-12-21
-Lead decision: close (lead, 2026-12-21). Checked from the committed book series (data/book_daily.csv.gz, 2012-08-31 to 2021-12-31): gross +0.029% a month (t 0.27), net of 1x costs −0.466% a month (t −4.65), 113 months, gross volatility 3.9% a year against costs of 6.0% a year; the same verdict as P7-3. The section 9 stress-only fade (high_vol, 218 sessions) is a post hoc reading of the same training sessions and is not carded now: it would need its own card, tested on stress episodes outside these, and the gross edge must first clear costs that are larger than the book's whole volatility.
+Lead decision: close (lead, 2026-12-21). Checked from the committed book series (data/book_daily.csv.gz, 2012-08-31 to 2021-12-31): gross +0.029% a month (t 0.27), net of 1x costs −0.466% a month (t −4.65), 113 months (one more than P7-3's 112: the first, partial month is in; that is why t is −4.65 here and −4.51 there), gross volatility 3.9% a year against costs of 6.0% a year; the same verdict as P7-3. The section 9 stress-only fade (high_vol, 218 sessions) is a post hoc reading of the same training sessions and is not carded now: it would need its own card, tested on stress episodes outside these, and the gross edge must first clear costs that are larger than the book's whole volatility.
 
 Plan §6 close triggers met: P7-1's t < 1.0; P7-3's mean ≤ 0 net of 1x costs; §4 "not worth a sleeve". `neutrality`
 was not refuted (undecided), and no episode crossed the 10% line.
+
+*Correction, 2026-12-23: the cost model charges a full tick per contract and calls it half a tick (`HALF_TICK` in
+`flydata.py` equals `tick_size` in `contracts.yaml`; for ZT it is right only before its tick was halved in 2019). Every cost
+and net figure on this page is therefore too large: with real half ticks the costs are roughly a third lower (the
+exact share depends on ZT's older, larger tick), about as large as the book's own volatility, and the book still loses. The close stands on the
+gross result, about zero before any cost. The stress-only version was set aside partly on this cost, so that sentence has to be
+read again.*
 
 ## 9. Failure review
 

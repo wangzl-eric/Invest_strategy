@@ -1,0 +1,26 @@
+id: 2026-12-23_combination_and_optimizers
+date: 2026-12-23
+title: "G281: does a second strategy help the base book, and does an optimizer beat equal volatility?"
+question: "Does any saved strategy improve M-010 when it gets part of the risk, and is there a way of setting weights that beats equal volatility out of sample?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: "saved daily returns of recorded runs (M-010's review, IDEA-070 paper and whole-share replay, the saved books of 20 other cards), of the base-book study and of the allocator ladder; SPY and the base book's ETFs"
+    dataset: yfinance/bars/etf_us/1d
+    series: all
+    read_from: 1993-01-29
+    frequency: daily
+    check: signed-off
+    note: "the recorded runs are read, nothing is rerun; books on exchange data are left out; only aggregates and four of our own books are written"
+  - name: "3-month bill rate DTB3 (cash)"
+    dataset: fred/macro/global/native
+    series: [DTB3]
+    read_from: 2000-01-01
+    frequency: daily
+    check: signed-off
+    note: "the rate of the day before, over the calendar days in between"
+report: 2026-12-23_组合和优化器_参考资料.html
+ideas: []
+reviews: [IDEA-070, IDEA-037]
+verdict: "Descriptive, no verdict changes: no second strategy at hand clearly improves M-010 (0.59; a tenth of IDEA-070 gives 0.594 on paper, 0.574 replayed); no optimizer beats equal volatility reliably (430 comparisons: 6 better, 50 worse); past returns say little about who earns next (rank correlation 0.26, 0.10 to 0.40 by start month)."
+next_step: "look for a member that earns after the S&P 500 is taken out, correlation with M-010 below 0.2, own Sharpe near 0.4"

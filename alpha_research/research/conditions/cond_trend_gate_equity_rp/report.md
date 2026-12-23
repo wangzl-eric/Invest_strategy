@@ -53,6 +53,8 @@ Checked against the data: [failtest.md](failtest.md).
 
 Vol matching de-levered the **ungated** book (k = 0.410); mean gate 0.390.
 
+Note, 2026-12-23: matching volatility does not match stock exposure (beta 0.19 against 0.32). At equal beta the crisis-month gain is about zero (−0.04% a month, t −0.2), so read the gate as cutting stock exposure in downtrends.
+
 ## Books
 
 | | ungated (raw) | gated (raw) | ungated (vol-matched) | gated (vol-matched) |
@@ -89,6 +91,16 @@ Annual turnover: ungated 0.91, gated 3.00.
 ![books](report_assets/books.png)
 
 ![drawdown](report_assets/drawdown.png)
+
+每条线都调到一年 10% 波动，好坏才比得了。倍数：ungated ×0.88；gated ×2.15。
+
+<details><summary>原样：每条线冒的险不一样大，线高不等于更好</summary>
+
+![books, as run](report_assets/books_raw.png)
+
+![drawdown, as run](report_assets/drawdown_raw.png)
+
+</details>
 
 ## Crisis months
 

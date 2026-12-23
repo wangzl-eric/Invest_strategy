@@ -25,4 +25,4 @@ inputs:
 report: eda.md
 ideas: [IDEA-073]
 verdict: "chain supported (hedgers net short in 7 of 10 commodities, speculators mirror them at -0.93, ETFs track their futures), but the 14-market ranking is nearly a fixed tilt (rank autocorrelation 0.85 at 12 months, 72% of its ranks explained by known traits) on 5.78 effective bets; recommend conditioner"
-next_step: "lead decides the recommendation (conditioner of the futures carry card IDEA-067, G64); owner sign-off of the COT dataset"
+next_step: "none: kept as a conditioner input (lead, 2026-12-08, G71) with nothing to condition, since IDEA-067 is now currencies only and closed (2026-12-23); COT signed off WARN 2026-12-07"

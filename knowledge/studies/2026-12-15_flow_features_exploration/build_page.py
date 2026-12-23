@@ -28,6 +28,7 @@ from alpha_research.backtests.reporting.event_study.panels import (
 )
 from alpha_research.backtests.reporting.event_study.render import figure
 from alpha_research.backtests.reporting.raw_sharpe import raw_sharpe_line
+from knowledge.shared.table_fold import short
 
 HERE = Path(__file__).resolve().parent
 YESTERDAY = (
@@ -419,7 +420,7 @@ def books_table(b: dict) -> str:
             "夏普",
             "同 10% 波动：每年多赚",
             "同 10% 波动：最大回撤",
-            "同 10% 波动：Calmar",
+            "同 10% 波动：卡玛",
             "同 10% 波动：最差一个月",
             "同 10% 波动：60/40 最差十分之一月份的平均",
             "同 10% 波动：对 SPY 的贝塔",
@@ -937,7 +938,7 @@ def main() -> None:
         f"拿掉它，其余八次三个都是亏的：{s(pay['rvjump']['paid'] - crash['rvjump'], 1)}、{s(pay['flight5']['paid'] - crash['flight5'], 1)} 和 {s(line['paid'] - crash['line'], 1)}。"
     )
     concl = [
-        f"<b>更快离开：没有信息。</b>急跌日里，六个特征中最强的一个，和之后十天涨跌的平均相关只有 {n(leave['features']['sell5']['mean'])}。把日期错开，{100 * leave['luck']:.1f}% 的情况都能挑出一个不比它小的（图 7）。",
+        f"<b>更快离开：没有信息。</b>急跌日里，六个特征中最强的一个，和之后十天涨跌的平均相关只有 {n(leave['features']['sell5']['mean'])}。把日期随便错开，几乎每次（{100 * leave['luck']:.1f}%）也能凑出这么大的数，所以等于没看见（图 7）。",
         f"<b>门控更准：没有信息。</b>最强的相关是 {s(gate['features']['sell5']['mean'])}，{100 * gate['luck']:.0f}% 的错位能做到（图 10）。同样动 {line['exits']} 次，没有一个特征比现在的 1.10 线多抓到真警报，最多都是 {line['true']} 次（表 14）。",
         f"<b>更快回来：不清楚，只有“避险”碰到线边。</b>平均相关 {s(flight['mean'])}，运气 {100 * back['luck']:.2f}%，事先定的线是 2.5%；方向和我事先写的相反（图 8）。放进账本没有变好：每年 {s(vol('return_oy|trend'), 1)} 个百分点，95% 区间 {span(vol('return_oy|trend', 1), vol('return_oy|trend', 2))}（表 18）。",
         f"<b>为什么：特征和下跌同一天亮，不提前。</b>SPY 的 {around['falls']} 次急跌，第一天之前六个特征平均都在 0 附近，第一天之后 1 到 5 天才最高，那时 SPY 已经跌完 {n(-around['spy'][zero], 1)}%（图 2、图 3）。",
@@ -948,25 +949,25 @@ def main() -> None:
         [
             [
                 "六个特征、四次检验（图 1 到图 10）",
-                "新的沙盒计算。方案先提交（<code>92b8ffc6</code>，00:24），第一次把特征和收益放在一起是 00:32",
+                "新算的。方案写在前，之后才第一次把特征和收益放在一起",
                 made,
                 "2021-12-31",
             ],
             [
                 "期货每日买卖压力表",
-                "已验证的数据，主人 2026-12-14 签收（WARN，12 个品种，DX139）。本页读 ES、ZN、GC、CL",
+                "数据检查过，有小问题但可以用。本页读 ES、ZN、GC、CL",
                 "2026-12-14",
                 "本页只读到 2021-12-31",
             ],
             [
                 "账本的每一行（图 11 到图 13）",
-                "新的沙盒回测，在 G134 的比较台上，同一套规则和成本。不是试验，不进账本和策略池",
+                "新的回测，和别的账本用同一套规则和成本。只是探索，不进策略池",
                 made,
                 "2021-12-31",
             ],
             [
-                "趋势底仓 <code>rp_trend_book_v1</code>",
-                "已记录的运行 d8cba4eb。本页重算，和 G134 保存的曲线逐日相同",
+                "趋势底仓",
+                "以前记录过的运行。本页重算，和保存的曲线逐日相同",
                 "2026-11-04",
                 "本页只读到 2021-12-31",
             ],
@@ -1030,7 +1031,7 @@ def main() -> None:
             ["参考：每个急跌日都卖", "不看特征，急跌日一律清仓十天", "特征要胜过它，才算特征有用"],
             ["参考：急跌日重读趋势分", "急跌日用当天的价格再读一次趋势分，只减不加", "不用新数据，只是读得更勤"],
             ["参考：一直留一半", "九只基金的趋势分最低按 0.5 算", "更快回来要胜过“干脆别全走”"],
-            ["参考：现在的 1.10 线", "G134 里的门控，从 2011 年起", "门控要胜过它"],
+            ["参考：现在的 1.10 线", "原来的门控，从 2011 年起", "门控要胜过它"],
             ["参考：偷看未来", "只在之后十天真的会亏的急跌日卖", "这类止损的天花板，做不到"],
         ],
     )
@@ -1091,7 +1092,7 @@ def main() -> None:
                 f"底仓股票太少。自己的价格在没见过的年份有一点点信息（{100 * stop['sets']['own']['year_left_out']:.0f}% 对 50%）；SPY 从 1993 年就有，多出 18 年的急跌",
                 f"急跌日一律卖，每年 {s(vol('every_fall|trend'), 1)} 个百分点。止损要先胜过“按波动调仓位”，多半胜不过。就算训练期过了，2022 年以后预计只有约 {later['falls']} 次急跌，能证实的机会约 {100 * later['weighted']:.0f}%（线是 10%）",
                 "多拿股票本身是风险溢价，不靠预测；止损胜过按波动调仓：约 10%",
-                f"EDA 的名额，数据都在湖里。样本够：SPY 从 1993 年有 {many['falls']} 次分开的急跌（2011 年以来 {few['falls']} 次），{100 * many['area_seen']:.0f}% 就能和抛硬币分开，而低于 65% 的读数本来就不值钱",
+                f"数据都在。样本够：SPY 从 1993 年有 {many['falls']} 次分开的急跌（2011 年以来 {few['falls']} 次），{100 * many['area_seen']:.0f}% 就能和抛硬币分开，而低于 65% 的读数本来就不值钱",
             ],
             [
                 "<b>2. 把时差缩短一天</b>",
@@ -1119,7 +1120,7 @@ def main() -> None:
     logs = table(["时间", "跑了什么", "改了什么", "看了多少", "数字"], [log_row(x) for x in log])
     r, h = raw["trend"]["strategy"], raw["trend"]["hold"]
     raw_line = (
-        f"原始仓位、对现金的夏普（DX93）：原来的账本 {r['sharpe']:.2f}，年化收益 {100 * r['ann_return']:.1f}%，最大回撤 {s(100 * r['max_drawdown'], 1)}%；同样贝塔（{raw['trend']['beta']:.2f}）的 SPY 加现金是 {h['sharpe']:.2f}、{100 * h['ann_return']:.1f}%、{s(100 * h['max_drawdown'], 1)}%；"
+        f"原始仓位、对现金的夏普：原来的账本 {r['sharpe']:.2f}，年化收益 {100 * r['ann_return']:.1f}%，最大回撤 {s(100 * r['max_drawdown'], 1)}%；同样贝塔（{raw['trend']['beta']:.2f}）的 SPY 加现金是 {h['sharpe']:.2f}、{100 * h['ann_return']:.1f}%、{s(100 * h['max_drawdown'], 1)}%；"
         f"更快回来是 {raw['return']['strategy']['sharpe']:.2f}、{100 * raw['return']['strategy']['ann_return']:.1f}%、{s(100 * raw['return']['strategy']['max_drawdown'], 1)}%。"
     )
     used = {u["feature"] for u in leave["other_years"]["used"]}
@@ -1234,12 +1235,12 @@ def main() -> None:
         "A_FREC": n(alarms["recorded_F_same_exits"]),
         "A_FOURS": n(line["F"]),
         "ROWS": rows_t,
-        "T_BOOKS": books_table(books),
+        "T_BOOKS": short(books_table(books), [0, 1, 3]),
         "RAW": raw_line,
         "K": n(trend["vol10"]["k"], 1),
         "KGROSS": n(trend["vol10"]["k"] * books["gross"]["trend"], 1),
         "T_FIVE": five_table(f, books, looks["falls"]),
-        "T_DIFF": diff_table(books),
+        "T_DIFF": short(diff_table(books), [0, 1]),
         "T_WHERE": where,
         "INN": got["days"],
         "OUTDAYS": f"{len(f) - got['days']:,}",

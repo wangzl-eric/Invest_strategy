@@ -17,7 +17,7 @@ inputs:
     note: "through the research facade"
 report: report.md
 ideas: []
-verdict: "walkthrough, descriptive only (no card, no trial): trend primary, the meta-models show about no skill within a side (AUC 0.50-0.52); Bollinger reversion primary, some within-side separation (AUC 0.53-0.56, gated net Sharpe 0.31/0.27 vs primary 0.00, equal-weight holding 0.39); same-close fills untested; two design flaws recorded in plan.md s.19"
+verdict: "walkthrough, descriptive only (no card, no trial): trend primary, the meta-models show about no skill within a side (AUC 0.50-0.52); Bollinger reversion primary, some within-side separation (AUC 0.53-0.56, gated net Sharpe 0.31/0.27 vs primary 0.00, equal-weight holding 0.39); same-close fills untested; two design flaws recorded in plan.md s.19; every number is out of sample, no in-sample fit was saved, so weak and overfit cannot be told apart, and the books are not shown at equal 10% volatility"
 next_step: "owner reads deliverable/deliverable.html and report.md; any card on these primaries fixes side-leak, a side-matched clustered null and next-close fills before looking"
 notes: >-
   Dry run with no card (DX68). By the owner's choice the run reads data to 2025-09-30, so for any later card on

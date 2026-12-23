@@ -5,6 +5,7 @@
 # recorded FAIL); theme closed by researcher ml-lit-basis (goal G107): close_memo.md, share_report.md, share_report.html.
 # Check: python -m alpha_research.lead deliverable --theme tail-hedge --level final
 theme: tail-hedge
+zh: 防大跌的保险
 researcher: ml-lit-basis
 opened: 2026-12-11
 status: closed  # open | closed

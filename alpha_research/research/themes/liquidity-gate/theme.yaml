@@ -3,6 +3,7 @@
 # new card here in the card's PR.
 # Check: python -m alpha_research.lead deliverable IDEA-093 --level card
 theme: liquidity-gate
+zh: 流动性警报
 researcher: etf-pairs-rv
 opened: 2026-12-13
 status: open  # open | closed

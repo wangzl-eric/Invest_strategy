@@ -186,6 +186,11 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-12-23
+
+- `note` `fred/macro/global/native` — G286 (2026-12-23, audit finding A09-6): pit.py dates the Fed's weekly releases by a release rule. H.10 (DTWEXBGS, DEXUSEU, DEXJPUS and any other DEX*/DTWEX*): the whole week comes out the next Monday 16:15 New York, usable from Tuesday's close (Wednesday after a Monday holiday); the old lag of 1 day showed every value 3 to 8 days too early. H.4.1 (WALCL, WTREGEN, WRESBAL, TREAS*): Thursday 16:30, usable Friday, one day later after a Thursday holiday; the old 2 days were 1 day early in 2.9% of weeks. Rule checked against ALFRED first-publication days: DTWEXBGS 99.95% of days since 2019-02, DEXUSEU and DEXJPUS 98.8% since 2014-03, H.4.1 99.2 to 99.4% of weeks since 2010; the exceptions were posted later, but for one day. The lake files are NOT rewritten: their stored value_available_at for these 13 series keeps the old day, lake.scan returns the later of the two dates, and verify_fred will report L4 availability FAIL for them until they are ingested again. Other series unchanged. No recorded result is re-run. ([ref](../guides/strategy_pool_workflow.md))
+- `note` `fred/macro/global/native` — Correction to the G286 note: verify_fred checks only the series in the last ingest manifest, so it passes today and does not flag the 13 old stored dates; lake.scan still returns the later date. ([ref](../guides/strategy_pool_workflow.md))
+
 ### 2026-12-22
 
 - `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))

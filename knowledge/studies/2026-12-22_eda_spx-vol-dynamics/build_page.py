@@ -20,6 +20,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from knowledge.shared.book_chart import plotly_script
+from knowledge.shared.table_fold import short
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -177,14 +178,15 @@ class Labels:
 LAB = Labels()
 
 
-def tbl(sec, title, head, rows, how, means, kind="") -> str:
+def tbl(sec, title, head, rows, how, means, kind="", keep=None) -> str:
     h = "".join(f"<th>{x}</th>" for x in head)
     b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
     k = f"<p class='kind'>{kind}</p>" if kind else ""
-    return (
+    html = (
         f"<p class='cap'>{LAB('表', sec)}　{title}</p>{k}<div class='wide'><table><thead><tr>{h}</tr></thead>"
         f"<tbody>{b}</tbody></table></div><p class='how'><b>怎么看：</b>{how}</p><p class='means'><b>说明什么：</b>{means}</p>"
     )
+    return short(html, keep) if keep else html
 
 
 def fig_html(sec, title, fig, how, means, kind="", height=360) -> str:
@@ -208,11 +210,11 @@ def fig_html(sec, title, fig, how, means, kind="", height=360) -> str:
     )
 
 
-def notation(rows) -> str:
+def notation(rows, example=True) -> str:
     b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
     return (
         "<section class='notation'><p class='cap'>符号说明</p><div class='wide'><table><thead><tr><th>符号</th><th>读法</th>"
-        f"<th>意思</th><th>单位</th><th>例子（真实数据）</th></tr></thead><tbody>{b}</tbody></table></div></section>"
+        f"<th>意思</th><th>单位</th>{'<th>例子（真实数据）</th>' if example else ''}</tr></thead><tbody>{b}</tbody></table></div></section>"
     )
 
 
@@ -289,21 +291,18 @@ def head_box() -> str:
     need(t["run_length_median"] <= 5, "倒挂多数很短")
     return f"""
 <div class="box">
-<p><b>平时隐含波动比之后一个月的实现波动高一点，卖保险的多数月份赚；亏的月份亏得很大，把 2020 年算进去，平值期权这几年累计是买方占优。</b></p>
-<p><b>出事时隐含当天就跳，中位第 {N('panel2.event_medians.first.iv_peak_k.median', '.0f')} 天见顶、半衰期 {N('panel2.event_medians.first.iv_half_life.median', '.0f')} 天；过去 21 天的实现波动慢得多，部分原因是 21 天平均本来就慢。</b></p>
+<p><b>平时保险卖得比赔付贵一点，所以卖保险的人多数月份赚；可是亏的月份亏得很大。大涨大跌算得更重一些，这几年就是买保险的人合计赚了，卖保险的人合计亏了。</b></p>
+<p>这里说的保险是标普的平值期权，也就是行权价等于现价的期权。“隐含波动”是保险的价格，“实现波动”是后来真的发生的波动，也就是赔付；两个都用波动点来量。</p>
 <ul>
-<li><b>水平：</b>ES 平值 30 天隐含减之后 21 个交易日的实现，中位 {N('panel1.es.gap_median', '+.1f')} 点、平均 {N('panel1.es.gap_mean', '+.1f')} 点；
-{N('panel1.es.months', '.0f')} 个月里买方占优 {P('panel1.es.buyer_ahead_share')}。最差 {N('panel1.es.worst5_count', '.0f')} 个月平均 {N('panel1.es.worst5_mean', '+.1f')} 点（表 3.1）。</li>
-<li><b>两把尺子：</b>VIX 包含价外期权的价格，比平值贵：同样这些月份差是 {N('panel1.vix_spy_same_months_as_es.gap_mean', '+.1f')} 点；从 1993 年起是 {N('panel1.vix_spy_1993.gap_mean', '+.1f')} 点。</li>
-<li><b>换成方差口径：</b>平值隐含的均方根 {N('panel1.es.iv_rms')}，实现 {N('panel1.es.rv_next_rms')}，买方合计赢过卖方；去掉 2020-02-20 到 04-30 后是 {N('panel1.es_without_2020.iv_rms')} 对 {N('panel1.es_without_2020.rv_next_rms')}（表 3.2）。</li>
-<li><b>谁先动：</b>ES 单日跌 3% 以上、且之前 21 天没有过的 {N('panel2.event_medians.first.days', '.0f')} 次，隐含当天中位跳 {N('panel2.event_medians.first.iv_jump_median')} 点；
-指数跌 1% 隐含升约 {N('panel2.iv_reaction.all.iv_points_per_1pct_down')} 点，涨 1% 只降约 {N('panel2.iv_reaction.all.iv_points_per_1pct_up', absolute=True)} 点（第 5 节）。</li>
-<li><b>期限和偏斜：</b>{P('panel3.all.inverted_share')} 的日子近端比远端贵，多数很短；认沽比认购贵的日子占 {P('panel4.all.put_over_call_share')}，水平越高贵得越多（按点数），按占平值的比例则基本不随水平变（第 6、7 节）。</li>
-<li><b>和国债比：</b>按比率看股指保险更贵（隐含÷实现中位 {N('panel7.es.iv_over_rv_next_median', '.2f')} 对 {N('panel7.zb.iv_over_rv_next_median', '.2f')}）；
-按每一单位风险看国债保险更贵（差的均值÷标准差 {N('panel7.zb.gap_mean_over_sd', '.2f')} 对 {N('panel7.es.gap_mean_over_sd', '.2f')}）（第 10 节）。</li>
+<li><b>多数月份赚一点：</b>价格减赔付，中间的那个月是 {N('panel1.es.gap_median', '+.1f')} 点，平均 {N('panel1.es.gap_mean', '+.1f')} 点。{N('panel1.es.months', '.0f')} 个月里，买方赢的只有 {P('panel1.es.buyer_ahead_share')}。最差的 {N('panel1.es.worst5_count', '.0f')} 个月平均 {N('panel1.es.worst5_mean', '+.1f')} 点（表 3.1）。</li>
+<li><b>换一种把大涨大跌看得更重的算法，卖方累计是亏的：</b>价格 {N('panel1.es.iv_rms')}，赔付 {N('panel1.es.rv_next_rms')}。去掉 2020 年 2 月 20 日到 4 月 30 日，就反过来：{N('panel1.es_without_2020.iv_rms')} 对 {N('panel1.es_without_2020.rv_next_rms')}（表 3.2）。</li>
+<li><b>恐慌指数 VIX 看上去更贵：</b>它把防大跌的期权也算进去。同样这些月份，它比赔付高 {N('panel1.vix_spy_same_months_as_es.gap_mean', '+.1f')} 点；从 1993 年算起是 {N('panel1.vix_spy_1993.gap_mean', '+.1f')} 点。</li>
+<li><b>出事时，保险当天就涨价：</b>标普一天跌 3% 以上、之前 21 天没有过的有 {N('panel2.event_medians.first.days', '.0f')} 次，当天多半跳 {N('panel2.event_medians.first.iv_jump_median')} 点，第 {N('panel2.event_medians.first.iv_peak_k.median', '.0f')} 天到顶，再过 {N('panel2.event_medians.first.iv_half_life.median', '.0f')} 天退掉一半（第 5 节）。</li>
+<li><b>近端比远端贵：</b>眼前一个月的保险比三个月的还贵，说明大家觉得眼前更危险。这样的日子占 {P('panel3.all.inverted_share')}，多数只有几天（第 6 节）。</li>
+<li><b>偏斜：</b>防大跌的保险比赌大涨的贵多少。{P('panel4.all.put_over_call_share')} 的日子都是防大跌的更贵（第 7 节）。</li>
+<li><b>和国债比：</b>价格比赔付高出的比例，股指更大（价格是赔付的 {N('panel7.es.iv_over_rv_next_median', '.2f')} 倍，国债 {N('panel7.zb.iv_over_rv_next_median', '.2f')} 倍）；但股指的大亏也更重，算上风险，卖国债保险更划算一些（每冒一份险赚 {N('panel7.zb.gap_mean_over_sd', '.2f')}，股指 {N('panel7.es.gap_mean_over_sd', '.2f')}）。两边都还没扣成本（第 10 节）。</li>
 </ul>
-<p class="kind">这一页是数据探索，不是回测：只描述数据本身和同期关系，没有用“当时已知的状态”去看“之后能赚多少”，所以没有花计数的看数。
-数据读到 2025-09-30。CME 期权的数字和图只留在这台电脑上。隐含波动表是我们从已签收的期权结算价算出来的，这张表本身还没有单独签收。</p>
+<p class="kind">这一页没有检验买卖规则。期权的数字和图只留在这台电脑上。隐含波动是我们用核对过的期权结算价自己算的，这张表本身还没有单独核对过。</p>
 </div>"""
 
 
@@ -312,18 +311,18 @@ def section_product() -> str:
     d = FIRSTS.loc["2011-08-01":"2011-08-31"].iloc[0]
     rows = [
         [
-            "ES 平值 30 天隐含",
+            "标普平值期权，30 天",
             "平值认购和认沽的价格反推",
-            "CME E-mini 期权结算价",
+            "标普期货期权（ES）结算价，CME",
             "2010-06 起",
-            "接近“买一个跨式”的价格",
+            "认购和认沽各买一张的价格",
         ],
         [
             "VIX",
             "一串价外认沽、认购的价格加权",
             "FRED VIXCLS（源自 Cboe）",
             "1993-01 起用",
-            "接近“买方差”的价格，含价外的贵",
+            "含防大跌的期权，所以更贵",
         ],
     ]
     block1 = notation(
@@ -349,11 +348,11 @@ def section_product() -> str:
                 "波动点",
                 f"同一天之后：{d['rv_next']:.1f}",
             ],
-            ["r", "r", "一天的对数收益（ES 持有合约）", "小数", "−0.03 就是跌约 3%"],
+            ["r", "r", "标普期货一天的收益；−0.03 就是跌约 3%", "小数", "大跌那几天见第 5 节的逐日清单"],
             [
                 "gap<sub>t</sub>",
                 "gap",
-                "隐含减之后的实现；大于 0 卖方占优",
+                "隐含减之后的实现；大于 0 是卖方赢",
                 "波动点",
                 f"同一天：{d['atm_iv_30'] - d['rv_next']:+.1f}",
             ],
@@ -364,46 +363,46 @@ def section_product() -> str:
         "两把隐含波动的尺子",
         ["尺子", "怎么来的", "数据", "起点", "读法"],
         rows,
-        "两行是两种不同的价格，不能直接相减说明谁错了。",
-        "问 SPX 期权，两把尺子都要看：平值是跨式买卖者面对的价格，VIX 是买方差者面对的价格，后者含价外期权的贵。",
+        "两行是两种不同的价格，不能相减说谁错了。",
+        "两把尺子都要看。VIX 把防大跌的期权也算进去，所以总是更高一些。",
     )
     return f"""
 <h2 id="s1">1. 产品：在比什么</h2>
-<p>指数期权是给指数价格买的保险。<b>隐含波动</b>是保险价格换算出的“市场预期今后一个月每年波动多少”；<b>实现波动</b>是事后真的发生的波动。
-卖保险的人收的是隐含，赔的是实现。买主是必须限制亏损的资金（养老金、保险、结构化产品发行方）；卖方是愿意承担尾部风险的人。
-亏钱的时候是赔案一起来的时候。</p>
-<p>同一天 t 的隐含对应的是<b>之后</b> 30 天，所以它要分开跟两个数比：过去 21 个交易日的实现（市场当时看到了什么），之后 21 个交易日的实现（卖方实际付了什么）。两个从不混在一个数里。</p>
+<p>指数期权是给指数价格买的保险。<b>隐含波动</b>是从保险价格反推出来的：大家预期今后一个月波动多大；<b>实现波动</b>是事后真的发生的波动。
+卖保险的人收的是隐含，赔的是实现。买的人是必须限制亏损的资金，比如养老金和保险公司；卖的人愿意承担大跌的风险。
+大跌一来，所有人同时来索赔，卖方就在那时亏钱。</p>
+<p>当天的价格管的是<b>之后</b> 30 天，所以要分开和两个数比：过去 21 个交易日的实现（当时看到了什么），之后 21 个交易日的实现（卖方实际赔了多少）。</p>
 <div class="formula">实现波动 RV = √(252 × 21 天里 r² 的平均) × 100　　差 gap<sub>t</sub> = IV<sub>t</sub> − RV<sub>t+1…t+21</sub></div>
 {block1}
 {block2}
-<p>这里的期权是 ES（E-mini 标普 500 期货）期权，跟 SPX 现货期权价格几乎相同但合约不同；本页说的“SPX 期权”都指它和 VIX。</p>"""
+<p>本页的“标普期权”是标普期货上的期权，和直接在指数上的期权价格几乎相同，合约不同。</p>"""
 
 
 def section_data() -> str:
     rows = [
         [
-            "ES 期权隐含波动（30/60/90 天平值、25-delta 认沽和认购）",
+            "标普期权隐含波动（30/60/90 天平值、25-delta 认沽和认购）",
             "2010-06-07 到 2025-09-30",
-            "我们从已签收的结算价算出；这张特征表没有单独签收",
+            "我们用核对过的结算价算出；这张表还没有单独核对过",
         ],
-        ["ES 期货持有合约日收益（实现波动）", "同上", "CME 数据，已签收"],
-        ["SPY 日开、收盘和分红（长历史、隔夜分解）", "1993-01-29 起", "yfinance，已签收"],
+        ["标普期货每天的收益（实现波动）", "同上", "CME，核对过"],
+        ["SPY 日开、收盘和分红（长历史、隔夜分解）", "1993-01-29 起", "Yahoo，核对过"],
         [
             "VIX、Baa − 10 年国债、10 年期国债收益率、CPI",
             "1993 年起（CPI 从 1992 起算同比）",
-            "FRED，数据湖里已签收（WARN）的序列，按观测日期对齐",
+            "美联储数据库 FRED；核对过，有几处小问题，不影响结论",
         ],
-        ["OZB 期权隐含和 ZB 实现（国债）", "2010-07 起", "IDEA-080 的日度文件，期权结算价已签收（WARN）"],
+        ["国债期权的隐含和国债期货的实现", "2010-07 起", "国债期权那张卡（IDEA-080）的文件；核对过，有几处小问题，不影响结论"],
         ["NBER 衰退日期和宣布日期", "1993 年起的三次", a(NBER_ANN, "NBER 公告")],
     ]
     miss = "、".join(J["meta"]["es_sessions_without_iv"])
     block1 = tbl(
         2,
         "用了什么",
-        ["数据", "区间", "来源和签收"],
+        ["数据", "区间", "来源"],
         rows,
-        "一行一种数据。月度数字每月取第一个交易日一次（和纽交所日历对过）。",
-        f"份量最重的是第一行：它是我们自己算的表。有 {N('meta.es_sessions_without_iv_count', '.0f')} 个交易日没有隐含（清单见表下方）；2010 年 6 月取 6 月 7 日（数据起点），2022 年 8 月取 8 月 2 日。",
+        "一行一种数据。月度的数，每月只取第一个交易日。",
+        f"最要紧的是第一行，它是我们自己算的。有 {N('meta.es_sessions_without_iv_count', '.0f')} 个交易日没有价格，日期写在下面。2010 年 6 月从 6 月 7 日开始，2022 年 8 月用的是 8 月 2 日。",
     )
     return f"""
 <h2 id="s2">2. 数据</h2>
@@ -435,7 +434,7 @@ def section_level() -> str:
     hist = stacked(
         [
             (
-                "ES 平值（2010 起）",
+                "标普平值（2010 起）",
                 [
                     go.Histogram(
                         x=gap,
@@ -460,13 +459,13 @@ def section_level() -> str:
     )
     hist.update_xaxes(title_text="隐含 − 之后实现（波动点）", row=2, col=1)
     cols = [
-        ("ES 平值", "es"),
-        ("ES 去掉 2020", "es_without_2020"),
-        ("ES，之后 30 日历天", "es_next_30_calendar_days"),
+        ("标普平值", "es"),
+        ("标普去掉 2020", "es_without_2020"),
+        ("标普，之后 30 个日历天", "es_next_30_calendar_days"),
         ("VIX 1993 起", "vix_spy_1993"),
         ("VIX 去掉 2020", "vix_spy_1993_without_2020"),
         ("VIX 去掉 2007-06…2010-12", "vix_spy_1993_without_2007_2010"),
-        ("VIX 只取 ES 那些月", "vix_spy_same_months_as_es"),
+        ("VIX 只取同样的月份", "vix_spy_same_months_as_es"),
     ]
     head = [""] + [n for n, _ in cols]
     metric = [
@@ -500,14 +499,14 @@ def section_level() -> str:
     need(p1["es"]["variance_buyer_total_over_seller_total"] > 1, "ES 方差口径买方合计更大")
     block1 = fig_html(
         3,
-        "每月第一个交易日：隐含、过去实现、之后实现（ES）",
+        "每月第一个交易日：隐含、过去实现、之后实现（标普）",
         fig,
         "蓝线是当天的价格，灰点线是当天能看到的过去，红线是之后发生的。红线在蓝线上面的月份是买方赢。",
-        "蓝线大多数时候压着红线走一点点上方；2011、2015、2018、2020、2025 出事的月份红线猛地冲到蓝线上面，蓝线事后才追上。",
+        "大多数时候蓝线比红线略高。2011、2015、2018、2020、2025 年出事的月份，红线猛地冲到蓝线上面，蓝线事后才追上。",
     )
     block2 = fig_html(
         3,
-        "差 = 隐含 − 之后 21 天实现（ES，每月一次）",
+        "差 = 隐含 − 之后 21 天实现（标普，每月一次）",
         bar,
         "蓝柱向上是卖方赢，红柱向下是买方赢，高度是波动点。",
         f"小赢多、大亏少：最差的一个月 {N('panel1.es.gap_min', '+.1f')} 点，是中位 {N('panel1.es.gap_median', '+.1f')} 点的很多倍。",
@@ -518,7 +517,7 @@ def section_level() -> str:
         "差的分布",
         hist,
         "横轴是差，竖轴是月数；每格 2 点。左边那条长尾是亏大的月份。上下两图的横轴相同，竖轴不同。",
-        f"两种尺子形状一样：中间偏右、左尾很长（偏度 ES {N('panel1.es.gap_skew', '.1f')}，VIX {N('panel1.vix_spy_1993.gap_skew', '.1f')}）。VIX 整体右移，是因为它本身含价外期权的价格。",
+        f"两种尺子形状一样：中间偏右、左尾很长（偏度：标普 {N('panel1.es.gap_skew', '.1f')}，VIX {N('panel1.vix_spy_1993.gap_skew', '.1f')}）。VIX 整体右移，是因为它本身含价外期权的价格。",
         height=420,
     )
     block4 = tbl(
@@ -526,19 +525,20 @@ def section_level() -> str:
         "差的统计，含去掉大段的版本",
         head,
         rows,
-        "一列一种样本。“去掉 2020”指拿掉 2020-02-20 到 04-30；观测不足 1,000 个，尾部取最差的 5%。",
-        f"ES 平值去掉 2020 后，差均值只从 {N('panel1.es.gap_mean', '+.2f')} 变到 {N('panel1.es_without_2020.gap_mean', '+.2f')} 点，但最差 5% 的均值从 {N('panel1.es.worst5_mean')} 变到 {N('panel1.es_without_2020.worst5_mean')}，方差口径的结论也反过来（表 3.2）。VIX 尺子上去掉任一大段，买方占优的比例都在 {P('panel1.vix_spy_1993_without_2007_2010.buyer_ahead_share')} 左右。",
+        "一列一种样本。“去掉 2020”是拿掉 2020-02-20 到 04-30。先看“买方占优占比”和“最差一个月”。",
+        f"去掉 2020 年那一段，平均差只从 {N('panel1.es.gap_mean', '+.2f')} 变到 {N('panel1.es_without_2020.gap_mean', '+.2f')} 点，最差的月份却从 {N('panel1.es.worst5_mean')} 变到 {N('panel1.es_without_2020.worst5_mean')}。用 VIX 来量，去掉哪一段，买方赢的月份都在 {P('panel1.vix_spy_1993_without_2007_2010.buyer_ahead_share')} 左右。",
+        keep=[0, 1, 2, 4, 5],
     )
     block5 = tbl(
         3,
-        "换成方差口径",
+        "把大涨大跌看得更重，再算一遍",
         ["样本", "隐含的均方根", "之后实现的均方根", "买方合计 ÷ 卖方合计"],
         var_rows,
-        "均方根是先平方、求平均、再开根。最后一列大于 1 表示按方差算买方累计赢得更多。用点数比较时，VIX 即使价格公道也会显得偏高，因为它的平方才对应未来方差。",
-        f"按方差算，平值期权这几年累计是买方占优（{N('panel1.es.variance_buyer_total_over_seller_total', '.2f')} 倍），去掉 2020 后反过来（{N('panel1.es_without_2020.variance_buyer_total_over_seller_total', '.2f')} 倍）。“卖方多数月份赚”不等于“卖方累计赚得多”。",
+        "先平方、求平均、再开根，大涨大跌的月份就更重。最后一列大于 1，是买方合计赢。",
+        f"买方合计赢的是卖方的 {N('panel1.es.variance_buyer_total_over_seller_total', '.2f')} 倍；去掉 2020 年那一段是 {N('panel1.es_without_2020.variance_buyer_total_over_seller_total', '.2f')} 倍。多数月份赚，不等于合计赚。",
     )
     return f"""
-<h2 id="s3">3. 水平和差：保险卖贵了多少</h2>
+<h2 id="s3">3. 保险卖贵了多少</h2>
 {block1}
 {block2}
 {block3}
@@ -584,14 +584,15 @@ def section_night() -> str:
     need(0.25 < b["all"]["night_share"] < 0.4, "隔夜约三分之一")
     block1 = notation(
         [
-            ["n", "n", "前收到开盘的对数收益", "小数", "2020 年隔夜跳空很大"],
-            ["d", "d", "开盘到收盘的对数收益", "小数", "开盘到收盘涨跌"],
-            ["Σ n²", "求和", "区间内 n 的平方加起来", "小数", "占比用它和 Σ d² 比"],
-        ]
+            ["n", "n", "前收到开盘的对数收益", "小数"],
+            ["d", "d", "开盘到收盘的对数收益", "小数"],
+            ["Σ n²", "求和", "区间内 n 的平方加起来", "小数"],
+        ],
+        example=False,
     )
     block2 = fig_html(
         4,
-        "每年的隔夜方差占比（SPY）",
+        "每年的波动，有几成发生在隔夜（SPY）",
         bar,
         "一根柱是一年。早年（1993–1995）有一些日子开盘价正好等于前收（1993 年最多），那几年隔夜会被低估。",
         f"隔夜大约占三分之一（{P('panel1b.all.night_share')}），2010 年后除 2018 年外每年都在三成以上；最高是 2020 年。",
@@ -674,7 +675,7 @@ def section_order() -> str:
         name="隐含当天变化中位数",
     )
     bar.update_yaxes(title_text="波动点")
-    bar.update_xaxes(title_text="当天 ES 涨跌")
+    bar.update_xaxes(title_text="当天标普涨跌")
     rows = []
     for lab, key in (
         ("全部事件日", "all"),
@@ -711,6 +712,7 @@ def section_order() -> str:
         ]
         for e in p["events"]
     ]
+    ex = next(e for e in p["events"] if e["date"] == "2011-08-08")
     ar = p["ar1_monthly"]
     r = p["iv_reaction"]
     reg_rows = [
@@ -743,22 +745,22 @@ def section_order() -> str:
     def ev_table() -> str:
         return tbl(
             5,
-            f"每一个 ES 单日跌 3% 以上的日子（{len(ev_rows)} 天）",
+            f"每一个 标普单日跌 3% 以上的日子（{len(ev_rows)} 天）",
             [
                 "日期",
-                "ES 当天 %",
+                "标普当天 %",
                 "簇首",
                 "前一天隐含",
                 "当天隐含",
                 "当天过去实现",
                 "几天后隐含低于过去实现",
                 "隐含几天见顶",
-                "隐含半衰期",
+                "隐含几天退一半",
                 "实现几天见顶",
             ],
             ev_rows,
             "簇首 = 之前 21 个交易日里没有另一个这样的日子。— 表示 60 天内没有发生（2010-06-29 之前没有数据算过去实现）。",
-            "事件很扎堆：2020、2022、2011 三年占了大部分，所以中位数只按簇首那几次看更干净。",
+            "事件很扎堆：2020、2022、2011 三年占了大部分，所以只看每簇第一次更干净。",
         )
 
     block1 = fig_html(
@@ -766,27 +768,28 @@ def section_order() -> str:
         "大跌日前后隐含和过去 21 天实现的平均路径",
         fig,
         "横轴 0 是大跌那天。上下两图同一竖轴。灰线在峰值时远高于蓝线，是因为它把前 21 天的大跌都平均在里面。",
-        f"蓝线当天就跳到高点附近，之后回落；灰线要慢慢爬，约第 {N('panel2.event_medians.first.rv_peak_k.median', '.0f')} 天见顶。这部分是 21 天平均本来就慢，不是市场“反应慢”。",
+        f"蓝线当天就跳到高点附近，之后回落；灰线慢慢爬，约第 {N('panel2.event_medians.first.rv_peak_k.median', '.0f')} 天才到顶。灰线慢，是因为它是 21 天的平均。",
         height=520,
     )
     block2 = tbl(
         5,
-        "时间点的中位数（交易日）",
+        "保险涨价多快、退得多快（取中间那一次）",
         [
             "样本",
             "次数",
-            "当天隐含跳升（点）",
+            "当天跳多少（点）",
             "当天隐含高于过去实现",
             "隐含低于过去实现",
             "隐含回到事前",
-            "隐含见顶",
-            "隐含半衰期",
+            "第几天到顶",
+            "几天退一半",
             "实现见顶",
-            "实现半衰期",
+            "实现几天退一半",
         ],
         rows,
-        "从大跌日数起的交易日数。“隐含低于过去实现”很快发生，一部分是机械的：过去实现被大跌抬高了。",
-        f"隐含当天跳约 {N('panel2.event_medians.first.iv_jump_median')} 点，中位第 {N('panel2.event_medians.first.iv_peak_k.median', '.0f')} 天见顶，半衰期 {N('panel2.event_medians.first.iv_half_life.median', '.0f')} 天；{N('panel2.event_medians.first.days', '.0f')} 次里有 {N('panel2.event_medians.first.k_iv_back_to_before.n', '.0f')} 次在 60 天内回到事前水平，这些的中位是 {N('panel2.event_medians.first.k_iv_back_to_before.median', '.1f')} 天。",
+        "从大跌那天数起。“每簇第一天”是之前 21 天没有过大跌的那几次。",
+        f"当天跳约 {N('panel2.event_medians.first.iv_jump_median')} 点，第 {N('panel2.event_medians.first.iv_peak_k.median', '.0f')} 天到顶，{N('panel2.event_medians.first.iv_half_life.median', '.0f')} 天退一半。{N('panel2.event_medians.first.days', '.0f')} 次里有 {N('panel2.event_medians.first.k_iv_back_to_before.n', '.0f')} 次在 60 天内回到事前的价格，一般要 {N('panel2.event_medians.first.k_iv_back_to_before.median', '.1f')} 天。",
+        keep=[0, 2, 6, 7],
     )
     block3 = ev_table()
     block4 = fig_html(
@@ -799,8 +802,14 @@ def section_order() -> str:
     )
     block5 = notation(
         [
-            ["ΔIV", "delta I-V", "隐含波动当天的变化", "波动点", "正数 = 隐含升了"],
-            ["ret", "ret", "ES 当天涨跌幅", "%", "−2 就是跌 2%"],
+            [
+                "ΔIV",
+                "delta I-V",
+                "隐含波动当天的变化；正数是升了",
+                "波动点",
+                f"{ex['date']}：从 {ex['iv_before']:.1f} 到 {ex['iv_day']:.1f}",
+            ],
+            ["ret", "ret", "标普当天涨跌", "%", f"同一天：{ex['es_ret_pct']:.1f}"],
             [
                 "b<sub>跌</sub>",
                 "b 跌",
@@ -819,23 +828,23 @@ def section_order() -> str:
     )
     block6 = tbl(
         5,
-        "同一天的回归（Newey-West 标准误，滞后 5）",
+        "标普跌 1%，隐含当天升多少",
         ["样本", "天数", "跌 1% 升", "涨 1% 降", "R²"],
         reg_rows,
-        "t 值越大越不像偶然；R² 是涨跌能解释隐含变化的几成。",
+        "括号里的 t 越大越不像偶然，2 以上算不太像。R² 是标普的涨跌能解释隐含变化的几成。",
         f"涨跌能解释约 {P('panel2.iv_reaction.all.r2')} 的隐含日变化，而且不对称：跌时反应比涨时大。",
     )
     block7 = tbl(
         5,
-        "月度 AR(1) 半衰期（单位：月）",
-        ["序列", "月数", "phi", "半衰期"],
+        "一次波动升高以后，要几个月才消掉一半",
+        ["序列", "月数", "记忆", "几个月消掉一半"],
         ar_rows,
-        "phi 是上个月对这个月的记忆，越接近 1 记得越久；半衰期 = ln0.5 ÷ ln phi。",
-        f"隐含的半衰期约 {N('panel2.ar1_monthly.iv.half_life_months')} 个月，实现约 {N('panel2.ar1_monthly.rv.half_life_months')} 个月；两者不是同样的量法（隐含是一个时点读数，实现是含噪声的月度值），别直接比快慢。",
+        "“记忆”是上个月的高低有多少留到这个月，越接近 1 消得越慢。",
+        f"隐含约 {N('panel2.ar1_monthly.iv.half_life_months')} 个月消掉一半，实现约 {N('panel2.ar1_monthly.rv.half_life_months')} 个月。两个数的量法不同，不要直接比快慢。",
     )
     return f"""
 <h2 id="s5">5. 出事时谁先动</h2>
-<p>大跌日 = ES 单日跌 3% 或更多。半衰期 = 从峰值回到“峰值和事发前一天水平的一半”所用的交易日数。这里只看波动率本身怎么走，<b>不看指数之后的涨跌</b>。</p>
+<p>大跌日是标普一天跌 3% 或更多。“退一半”是从最高点退回到离事发前一天还剩一半的地方，用了几个交易日。这里只看波动怎么走，<b>不看股市之后的涨跌</b>。</p>
 {block1}
 {block2}
 <details><summary>逐日清单</summary>{block3}</details>
@@ -919,6 +928,7 @@ def section_term() -> str:
         rows,
         "倒挂段 = 连续倒挂的交易日。这些都是同一天的状态，不是之后的结果。",
         f"{P('panel3.all.inverted_share')} 的日子倒挂，{N('panel3.all.runs_one_or_two_sessions', '.0f')} / {N('panel3.all.runs', '.0f')} 段只有一两天；倒挂时隐含中位 {N('panel3.all.iv30_median_inverted')}，平时 {N('panel3.all.iv30_median_not_inverted')}。2022 年以来倒挂比以前常见。",
+        keep=[0, 2, 4, 5, 7, 8],
     )
     block3 = tbl(
         6,
@@ -929,8 +939,8 @@ def section_term() -> str:
         "最长的是疫情那段。2024-10 到 2024-11 的倒挂是大选前的事件定价，期间实现波动很低：倒挂不一定等于已经出事。",
     )
     return f"""
-<h2 id="s6">6. 期限结构：近端和远端</h2>
-<p>平时远端（90 天）比近端（30 天）贵；反过来（倒挂）表示市场认为眼前比以后危险。</p>
+<h2 id="s6">6. 近端和远端，哪个贵</h2>
+<p>平时三个月的保险比一个月的贵。反过来就叫倒挂：眼前一个月更贵，说明大家觉得眼前更危险。</p>
 {block1}
 {block2}
 <details><summary>持续 5 天以上的倒挂段</summary>{block3}</details>"""
@@ -1080,11 +1090,12 @@ def section_skew() -> str:
         ],
         rows,
         "相关系数在 −1 到 1 之间，接近 0 是没关系。",
-        f"认沽在 {P('panel4.all.put_over_call_share')} 的日子都比认购贵；点数随水平涨，占平值的比例几乎不随水平（相关 {N('panel4.all.corr_level_rel', '.2f')}）。",
+        f"认沽在 {P('panel4.all.put_over_call_share')} 的日子都比认购贵；点数随价格水平一起涨，占平值的比例几乎不变（相关 {N('panel4.all.corr_level_rel', '.2f')}）。",
+        keep=[0, 2, 3, 4, 5],
     )
     return f"""
-<h2 id="s7">7. 偏斜：下跌保险贵多少</h2>
-<p>偏斜 = 25-delta 认沽的隐含减 25-delta 认购的隐含（delta 0.25 大致是离现价一段距离的价外期权）。也看它占平值的比例。</p>
+<h2 id="s7">7. 偏斜：防大跌的保险贵多少</h2>
+<p>偏斜是防大跌的保险（认沽）比赌大涨的（认购）贵多少。两边都取离现价一段距离的期权，行话叫 25-delta。也看它占平值的几成。</p>
 <div class="formula">偏斜（点）= IV<sub>认沽25</sub> − IV<sub>认购25</sub>　　偏斜（比例）= 偏斜（点）÷ IV<sub>平值</sub></div>
 {block1}
 {block2}
@@ -1133,7 +1144,7 @@ def section_worst() -> str:
     need(sum(x["k_iv_reached_rv_next"] is None for x in es) >= len(es) / 2, "一半以上没追上")
     block1 = tbl(
         8,
-        "ES 平值，2010 年起",
+        "标普平值期权，2010 年起",
         head,
         rows("es"),
         "“几天后隐含追上之后实现”：从月初起第几个交易日隐含第一次达到那个月实际发生的波动；“没有”指 21 天内都没追上。",
@@ -1339,6 +1350,7 @@ def section_cycle() -> str:
         ep_rows,
         "只有三次，一次一行，不做平均。衰退内月份指峰值次月到谷值月。",
         "三次差别很大：2001 年多数月份卖方占优，2008 年平均大致打平，2020 年两个月平均下来买方大胜。没有“衰退里卖方必亏”的规律。",
+        keep=[0, 1, 3, 4, 7],
     )
     block3 = tbl(
         9,
@@ -1357,13 +1369,14 @@ def section_cycle() -> str:
         exp_rows,
         "衰退只有几十个月，且几乎全来自两大段；去掉两大段后只剩 2001 年的 8 个月。",
         f"衰退里 VIX（{N('panel6.recession.vix')} 对 {N('panel6.expansion.vix')}）和实现波动都高得多；卖方的均值差很多（{N('panel6.recession.gap_next_mean', '+.1f')} 对 {N('panel6.expansion.gap_next_mean', '+.1f')}），中位数几乎一样（{N('panel6.recession.gap_next_median', '+.1f')} 对 {N('panel6.expansion.gap_next_median', '+.1f')}）：差别主要在尾部。",
+        keep=[0, 1, 2, 6, 7, 8],
     )
     block4 = tbl(
         9,
         "通胀高和低（只看当时的状态）",
         ["分组", "月数", "VIX", "过去实现", "VIX − 过去实现", "Baa 利差"],
         cpi_rows,
-        "CPI 是当时就知道的（晚一个月公布），所以这里只列当月的状态，不列卖方之后赚亏：那是一次要记数的检验。",
+        "这里只列当月的样子，不看卖方之后赚亏。",
         f"通胀高时 VIX 略高（{N('panel6.cpi_above_3.vix')} 对 {N('panel6.cpi_3_or_below.vix')}），差别很小。",
     )
     block5 = tbl(
@@ -1376,10 +1389,10 @@ def section_cycle() -> str:
     )
     block6 = tbl(
         9,
-        "VIX 月变化的同月回归（Newey-West，滞后 6）",
+        "VIX 每月的变化，和股市、利差、利率的关系",
         ["样本", "月数", "SPY 当月收益（1%）", "Baa 利差变化", "10 年收益率变化", "R²"],
         reg_rows,
-        "系数是解释变量变 1 个单位时 VIX 平均变多少点；同月关系，不能用来预测。",
+        "每列是那一项变 1，VIX 平均变多少点。都是同一个月里的关系，不能用来预测。",
         f"股市收益解释大头（只放 SPY 一项，R² 就有 {N('panel6.regression_monthly_change_vix.spy_only.r2', '.2f')}，SPY 当月跌 1%，VIX 约升 {N('panel6.regression_monthly_change_vix.spy_only.coef.spy_return', '.2f', absolute=True)} 点）；信用利差和收益率一起放进去，是 {N('panel6.regression_monthly_change_vix.all.coef.spy_return', '.2f', absolute=True)} 点。信用利差在含大段时显著，去掉后不显著；10 年收益率关系很弱。",
     )
     return f"""
@@ -1401,7 +1414,7 @@ def section_treasury() -> str:
     fig = stacked(
         [
             (
-                "ES：隐含 − 之后实现（点）",
+                "标普：隐含 − 之后实现（点）",
                 [
                     go.Bar(
                         x=x,
@@ -1412,7 +1425,7 @@ def section_treasury() -> str:
                 ],
             ),
             (
-                "国债（OZB 隐含 − ZB 实现，点）",
+                "国债：隐含 − 之后实现（点）",
                 [
                     go.Bar(
                         x=x,
@@ -1425,9 +1438,9 @@ def section_treasury() -> str:
         ]
     )
     cols = [
-        ("股指 ES", "es"),
-        ("国债 OZB/ZB", "zb"),
-        ("ES 去掉 2020", "es_without_2020"),
+        ("股指", "es"),
+        ("国债", "zb"),
+        ("标普去掉 2020", "es_without_2020"),
         ("国债去掉 2020", "zb_without_2020"),
     ]
     metric = [
@@ -1467,8 +1480,8 @@ def section_treasury() -> str:
         "同样的统计，同样的月份",
         [""] + [n for n, _ in cols],
         rows,
-        "“差均值 ÷ 差标准差”是每一单位差的波动换到多少平均赚头；“隐含 ÷ 实现”是价格比赔付贵多少。",
-        f"按比率股指更贵（{N('panel7.es.iv_over_rv_next_median', '.2f')} 对 {N('panel7.zb.iv_over_rv_next_median', '.2f')}）；按单位风险国债更好（{N('panel7.zb.gap_mean_over_sd', '.2f')} 对 {N('panel7.es.gap_mean_over_sd', '.2f')}，去掉 2020 后 {N('panel7.zb_without_2020.gap_mean_over_sd', '.2f')} 对 {N('panel7.es_without_2020.gap_mean_over_sd', '.2f')}）。这些是没扣任何成本的毛数；IDEA-080 记录过扣成本后国债跨式为负。",
+        "“差均值 ÷ 差标准差”是每冒一份险平均赚多少；“隐含 ÷ 实现”是价格是赔付的几倍。",
+        f"价格比赔付高出的比例，股指更大（{N('panel7.es.iv_over_rv_next_median', '.2f')} 对 {N('panel7.zb.iv_over_rv_next_median', '.2f')}）；算上风险，国债更划算（{N('panel7.zb.gap_mean_over_sd', '.2f')} 对 {N('panel7.es.gap_mean_over_sd', '.2f')}，去掉 2020 后 {N('panel7.zb_without_2020.gap_mean_over_sd', '.2f')} 对 {N('panel7.es_without_2020.gap_mean_over_sd', '.2f')}）。这些都没扣成本；国债期权那张卡（IDEA-080）记过，扣掉成本是亏的。",
     )
     block3 = tbl(
         10,
@@ -1480,7 +1493,7 @@ def section_treasury() -> str:
     )
     return f"""
 <h2 id="s10">10. 和国债放在一起：哪种保险更贵</h2>
-<p>同一套量法放到国债期权上（OZB 平值隐含对 ZB 实现，取最近、至少 7 天到期的那个到期日，中位约 {N('panel7.expiry_days_median', '.0f')} 天，和股指的 30 天不完全一样）。</p>
+<p>同一套量法放到国债期权上（取最近、至少还有 7 天的到期日，一般约 {N('panel7.expiry_days_median', '.0f')} 天，和股指的 30 天不完全一样）。</p>
 {block1}
 {block2}
 {block3}"""
@@ -1489,25 +1502,25 @@ def section_treasury() -> str:
 # ----------------------------------------------------------------------------------------------- sections 11 to 13
 def section_cards() -> str:
     rows = [
-        ["IDEA-047", "VIX 期限结构倒挂当股票开关（月末）", "条件筛选未通过（暂定）"],
-        ["IDEA-048", "波动率记忆有两种速度（混合估计）", "作风险开关未通过"],
-        ["IDEA-052", "波动尖峰后卖家过头（ETF）", "筛选未通过"],
-        ["IDEA-079", "指数对冲者买贵了：价高时卖 ES 平值跨式", "探索后关闭：扣成本后不够（2010–2021）"],
+        ["IDEA-047", "VIX 期限结构倒挂当股票开关（月末）", "当开关没过线（暂定）"],
+        ["IDEA-048", "波动率记忆有两种速度（混合估计）", "当风险开关没过线"],
+        ["IDEA-052", "波动尖峰后卖家过头（ETF）", "没过线"],
+        ["IDEA-079", "指数对冲者买贵了：价高时卖 标普平值跨式", "探索后关闭：扣成本后不够（2010–2021）"],
         ["IDEA-080", "国债期权买家给卖方付的钱", "探索后关闭：扣成本后为负"],
         ["IDEA-087", "用波动率缩放股票腿防快跌", "关闭：快跌时缩得也晚"],
         ["IDEA-088", "期权链比现货先动", "关闭为预警；偏斜和认沽认购比留作描述指标"],
         ["IDEA-089", "VIX 倒挂时退出信用", "关闭：2020-03 之外的触发多数亏钱"],
         ["IDEA-093", "多个美元挤兑信号一起转现金", "关闭：警报多数是假的"],
-        ["IDEA-094", "曲线警报为真时信用换国债", "只做过到 2021 年的沙盒；没提出试验，缺历史数据"],
+        ["IDEA-094", "曲线警报为真时信用换国债", "只用到 2021 年的数据试过；缺历史数据，没有正式检验"],
         ["IDEA-108", "做空近月 VIX 期货，吃滚动", "探索后关闭：同贝塔持股之外是亏的"],
     ]
     block1 = tbl(
         11,
-        "和波动率相关的卡片（引用记录，没有重跑）",
+        "和波动率相关的卡片（只抄结论，没有重算）",
         ["卡", "想法", "结论"],
         rows,
-        "各卡的数字见卡片记录；这里只写结论，这一页没有重新算。",
-        "直接“卖贵的保险”已经试过两次（IDEA-079、IDEA-080），扣成本后都不够；拿波动率当开关试过多次，都没通过。这一页的描述不能绕过那些结论。",
+        "一行一张卡。",
+        "直接卖贵的保险试过两次（IDEA-079、IDEA-080），扣掉成本都不够；拿波动率当开关试过多次，都没过线。这一页没有推翻那些结论。",
     )
     return f"""
 <h2 id="s11">11. 已有的卡片怎么说</h2>
@@ -1516,31 +1529,30 @@ def section_cards() -> str:
 
 def section_learned() -> str:
     return f"""
-<h2 id="s12">12. 学到了什么，和一个假设</h2>
+<h2 id="s12">12. 学到了什么，和一个猜想</h2>
 <ul>
-<li>隐含和实现的关系是“平时略贵，偶尔大亏”。判断一个卖方想法，不能只看多少月份赚，要看按方差累计和最差的月份。</li>
-<li>反应顺序：指数跌 → 隐含当天跳 → 很快开始回落；实现波动的 21 天平均后知后觉。</li>
-<li>期权价格里“价外认沽”贵得很稳定（认沽比认购贵的日子占 {P('panel4.all.put_over_call_share')}），而且随水平同步升。</li>
-<li>尺子很重要：VIX 上 {N('panel1.vix_spy_same_months_as_es.gap_mean', '+.1f')} 点、ES 平值上 {N('panel1.es.gap_mean', '+.1f')} 点，是同一市场的两种价格。</li>
+<li>保险平时略贵，偶尔大亏。看一个卖保险的想法，不能只数多少月份赚，还要看合计和最差的月份。</li>
+<li>先后顺序：股市跌，保险当天涨价，几天后开始回落。过去 21 天的实现波动总是慢一步。</li>
+<li>防大跌的保险一直更贵，{P('panel4.all.put_over_call_share')} 的日子都是这样，而且随价格水平一起升。</li>
+<li>用什么来量很要紧：VIX 高出 {N('panel1.vix_spy_same_months_as_es.gap_mean', '+.1f')} 点，平值期权高出 {N('panel1.es.gap_mean', '+.1f')} 点，是同一个市场的两种价格。</li>
 </ul>
-<h3>假设 H1：溢价主要在价外认沽，不在平值</h3>
-<p><b>谁付：</b>必须限制亏损的资金（养老金、保险、结构化产品）买价外认沽。<b>为什么能持续：</b>卖方受尾部资本约束，能卖的量有限。
-<b>什么时候失效：</b>暴跌时赔案一起来（2008、2020、2025-04）。<b>先怎么查：</b>用 2010-07 到 2021-12 的 ES 期权，每月第一个交易日卖 25-delta 认沽并做 delta 对冲，扣成本，扣掉同贝塔持有 ES 的部分，看剩下的月均值是否为正且 Newey-West t ≥ 2；同一月份和 IDEA-079 的平值跨式并排看。
-这是训练期里的一次计数的看数，现在<b>没有</b>跑。注意：本页已经看过偏斜和差的水平，假设就是从这里来的，所以最后的判定要用后面没看过的数据（2025 年 10 月以后）。</p>
-<p>一个提醒：大跌后再卖保险的想法，这个研究里已经见过一次相关数字（见 <code>exploration_plan.md</code> 的“偏离”），任何这样的新卡要从已经用掉一次看数算起。
-本页只给一个假设，没有凑第二个。</p>"""
+<h3>一个猜想：多收的钱主要在防大跌的期权上，不在平值上</h3>
+<p><b>谁付钱：</b>必须限制亏损的资金，比如养老金和保险公司，买防大跌的认沽。<b>为什么能持续：</b>卖方能承受的大亏有限，能卖的量也有限。
+<b>什么时候会输：</b>暴跌时大家同时来索赔，比如 2008、2020 和 2025 年 4 月。<b>怎么查：</b>用 2010 年 7 月到 2021 年 12 月的标普期权，每月第一个交易日卖出 25-delta 认沽，每天用期货抵掉股市涨跌，扣掉成本，再扣掉同样多股票本来就能赚的部分，看剩下的还有没有。同时和平值那张卡（IDEA-079）逐月对照。
+这个检验<b>还没有做</b>。猜想就是从这一页的数据里来的，所以最后要用没看过的数据来定，也就是 2025 年 10 月以后的。</p>
+<p>大跌以后再卖保险，这个想法以前已经看过一次数据，要如实算进去。</p>"""
 
 
 def section_method() -> str:
     rows = [
         [
-            "ES 隐含、RV、差、期限、偏斜",
-            "数据湖 <code>features/options/iv_cm/cme_es/1d</code>（只用隐含列）和 ES 期货；RV 用平台的修正算法",
+            "标普的隐含、实现、差、期限、偏斜",
+            "数据湖 <code>features/options/iv_cm/cme_es/1d</code>（只用隐含那几列）和标普期货；实现波动用平台的算法",
             "2026-12-22",
         ],
         [
             "VIX、利差、收益率、CPI",
-            "数据湖 <code>fred/macro/global/native</code> 的 VIXCLS、BAA10Y、DGS10、CPIAUCSL（已签收，WARN）",
+            "数据湖 <code>fred/macro/global/native</code> 的 VIXCLS、BAA10Y、DGS10、CPIAUCSL（核对过，有几处小问题，不影响结论）",
             "2026-12-22",
         ],
         ["国债", "IDEA-080 的 <code>daily_vol.csv</code>（2026-12-08 生成）", "2026-12-22"],
@@ -1548,14 +1560,11 @@ def section_method() -> str:
     ]
     return f"""
 <h2 id="s13">13. 怎么做的</h2>
+<p>要看哪些图，在算第一个数之前就写定了。经济数据用的是现在的修订版。数据到 2025-09-30。</p>
+<details><summary>点开看出处</summary>
 <div class="wide"><table><thead><tr><th>什么</th><th>从哪来</th><th>什么时候算的</th></tr></thead><tbody>
 {"".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)}</tbody></table></div>
-<ol>
-<li><b>没有看数：</b>面板清单在算任何一个数之前提交（<code>exploration_plan.md</code>），后来加的项目写在它的“偏离”里。没有任何一处用当时已知的状态去排序可交易资产之后的收益；期限和通胀分组只列当天状态。</li>
-<li><b>对齐：</b>FRED 序列按观测日期对齐（这里只做描述，不做决定），宏观用现在的修订值。</li>
-<li><b>数字核对：</b>结论框和“说明什么”里的数字都从保存的结果里取，<code>check_page.py</code> 再读一次对一遍。</li>
-<li><b>数据截止：</b>2025-09-30。</li>
-</ol>"""
+<p class="kind">清单写在 exploration_plan.md，后来加的项目写在它的“偏离”里。结论和“说明什么”里的数字都取自保存的结果，由 check_page.py 核对。研究员会话 rf-team-g160-bond-state，任务 G251。</p></details>"""
 
 
 def main() -> None:
@@ -1574,10 +1583,10 @@ def main() -> None:
     )
     toc = (
         "<div class='toc'><b>目录</b><ol>"
-        "<li><a href='#s1'>产品：在比什么</a></li><li><a href='#s2'>数据</a></li><li><a href='#s3'>水平和差</a></li>"
-        "<li><a href='#s4'>隔夜和日内</a></li><li><a href='#s5'>出事时谁先动</a></li><li><a href='#s6'>期限结构</a></li>"
+        "<li><a href='#s1'>产品：在比什么</a></li><li><a href='#s2'>数据</a></li><li><a href='#s3'>保险卖贵了多少</a></li>"
+        "<li><a href='#s4'>隔夜和日内</a></li><li><a href='#s5'>出事时谁先动</a></li><li><a href='#s6'>近端和远端，哪个贵</a></li>"
         "<li><a href='#s7'>偏斜</a></li><li><a href='#s8'>卖方最惨的十个月</a></li><li><a href='#s9'>经济周期</a></li>"
-        "<li><a href='#s10'>和国债比</a></li><li><a href='#s11'>已有卡片</a></li><li><a href='#s12'>学到了什么和一个假设</a></li>"
+        "<li><a href='#s10'>和国债比</a></li><li><a href='#s11'>已有卡片</a></li><li><a href='#s12'>学到了什么和一个猜想</a></li>"
         "<li><a href='#s13'>怎么做的</a></li></ol></div>"
     )
     parts = [
@@ -1600,9 +1609,9 @@ def main() -> None:
     html = (
         '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>标普 500 的隐含波动和已实现波动：数据探索</title><style>{css}</style>{plotly_script()}</head><body>"
-        "<h1>标普 500 的隐含波动和已实现波动怎么一起动：数据探索</h1>"
-        f"{lead_html}<p class='kind'>探索分析报告 · 研究员会话 rf-team-g160-bond-state，任务 G251，2026-12-22。数据读到 2025-09-30。只留在本机。</p>"
+        f"<title>卖标普的下跌保险，赚得多还是赔得多？多数月份赚一点，少数月份几乎全赔回去</title><style>{css}</style>{plotly_script()}</head><body>"
+        "<h1>卖标普的下跌保险，赚得多还是赔得多？多数月份赚一点，少数月份几乎全赔回去</h1>"
+        f"{lead_html}<p class='kind'>探索 · 2026-12-22 · 数据到 2025-09-30 · 只在本机看</p>"
         + "\n".join(parts)
         + "</body></html>"
     )

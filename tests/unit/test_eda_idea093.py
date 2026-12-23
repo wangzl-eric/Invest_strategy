@@ -981,7 +981,10 @@ def test_the_page_is_in_chinese():
     assert '<html lang="zh-CN">' in page
     script = page[page.rindex("const FIGS=") :]
     body = page[page.index("<main") : page.index("</main>")]
-    body = re.sub(r"<(code|select)\b.*?</\1>|<[^>]+>", " ", body, flags=re.S)
+    # the shared chart brings its own style and script (G139): not text on the page
+    body = re.sub(
+        r"<(code|select|style|script)\b.*?</\1>|<[^>]+>", " ", body, flags=re.S
+    )
     three_words = r"(?:\b[A-Za-z]{2,}\b[ ,]+){2,}[A-Za-z]{2,}"
     assert re.findall(three_words, body) == []
     for name in ("FIGS", "CHOICES", "CASES"):

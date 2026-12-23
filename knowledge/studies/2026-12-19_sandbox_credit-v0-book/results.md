@@ -13,6 +13,12 @@ gives 0.119, or 0.103 net of LQD's fee.
 **Lead decision, 2026-12-19 (DX54): IDEA-100 closed.** Premium real, too small for the holdout; book gain a third of the ladder line. The lead accepted the
 1988-2014 source; the second ground holds at the 1936-2014 Sharpe too.
 
+*Note, 2026-12-23: the first ground, the pass chance against a 10% line, is history; that line was abolished on 2026-12-21
+(DX165). What still speaks against the card is measured: the book's Sharpe rises by 0.10 (0.56 to 0.66) against a line of
+0.30, the module's own premium is not distinguishable from zero in our data (EDA: t 0.65), and from 19 February to 23 March
+2020 the book with V0 lost 2.3% against 0.4% for R1. "Premium real" rests on the published history, not on our sample. A
+new decision without the pass chance is the lead's.*
+
 ## 1. Book view, 2010-2021 (after R1's costs)
 
 | arm | Sharpe | gain | line 2·SE | max DD | Calmar | 2011 | 2015-16 | 2020 |

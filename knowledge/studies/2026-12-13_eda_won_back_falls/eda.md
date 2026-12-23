@@ -29,6 +29,9 @@ taking the month out makes the forecast worse in most cases.
 
 ## 2. Implications: results
 
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `realised_above_target` was refuted because volatility did pass its line of 2.3%, by a little (2.34%): the rule runs slightly more risk than meant.*
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_better_forecast (trace), returns_at_stake (returns).
 > **Failure conditions not found in the data:** realised_above_target (realised_above_target).
@@ -50,6 +53,10 @@ taking the month out makes the forecast worse in most cases.
 | `realised_above_target` | failure:realised_above_target | Does leaving months out make the book riskier than meant? | above 2.3% volatility means the rule buys its size by running more risk | **refuted** — volatility 2.34% with the rule, 2.28% without, target 2.1% | vol_with 0.0234, vol_without 0.0228, target 0.021 |
 | `limits_bind` | failure:limits_bind | Do the risk limits stop the rule? | none written; reported only | undecided — 只记录，事先没有写推翻条件。 | gross_with_only 0, cap_with_only 10, gross_without 0, cap_without 59, gross_with 0, cap_with 69, rebalances 242 |
 <!-- eda-checks:end -->
+
+*Read the second header line the other way round (note, 2026-12-23).* The header is generated and lists every refuted failure
+row as "not found". This row was phrased as a question about the good case, so refuted means the failure did occur: with the
+rule the book ran at 2.34% volatility, above the 2.3% line (2.28% without it). The close does not depend on this row.
 
 ## 3. Standard panels
 

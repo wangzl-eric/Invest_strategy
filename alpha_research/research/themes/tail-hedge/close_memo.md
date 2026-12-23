@@ -46,7 +46,7 @@ rule covers which kind of 60/40 loss, and what it costs in normal times.
 
 | card | goals | data | recommendation | lead | why |
 |---|---|---|---|---|---|
-| IDEA-085, puts for fast crashes, trend for slow ones | G92 card, G93 EDA | CME ES options and futures, yfinance, FRED | close | close (2026-12-11) | payoff 0.34 of premium; 14% of the 60/40's worst months fall in fast crashes; worse than holding less (−0.24% a month, t −2.32); pass probability 0.194 |
+| IDEA-085, puts for fast crashes, trend for slow ones | G92 card, G93 EDA | CME ES options and futures, yfinance, FRED | close | close (2026-12-11) | payoff 0.34 of premium; 14% of the 60/40's worst months fall in fast crashes (18% with the fall of 2010, corrected 2026-12-23); worse than holding less (−0.24% a month, t −2.32); pass probability 0.194 |
 | IDEA-086, a trend gate on both legs | G94 card, G95 EDA, G98 spec, G105 test (DX112) | yfinance, FRED | narrow to the stock leg | narrow (2026-12-11), then closed on the FAIL (2026-12-12), not kept as a conditioner | +0.49% a month, t 1.47, corrected p 0.154 against 0.067; at the same stock exposure −0.68% a month, t −2.34 |
 | IDEA-087, a volatility scale on the stock leg | G96 card, G97 EDA | yfinance, FRED | close | close (2026-12-11) | late in the three fast crashes the gate missed; rank correlation −0.88 with the recorded `rv_stress` input; pass probability 0.104 |
 
@@ -55,7 +55,8 @@ rule covers which kind of 60/40 loss, and what it costs in normal times.
 **The 60/40's worst months are stock months.**
 
 - 23 of the 27 are led by stocks and 4 by bonds (2004-04, 2022-08, 2023-02, 2024-04).
-- 43% of the worst months sit inside slow bears, 14% inside fast crashes, 7% in falls of middling speed, and 36% outside any
+- 43% of the worst months sit inside slow bears, 14% inside fast crashes (18% with the fall of 2010,
+  which the list of falls misses; corrected 2026-12-23), 7% in falls of middling speed, and 36% outside any
   SPY fall of 10% or more. IDEA-085's EDA first called that last group bond-led; IDEA-086's EDA corrected it. (These shares
   are over the 28 worst months of 2002-08 to 2025-09.)
 
@@ -85,8 +86,10 @@ rule covers which kind of 60/40 loss, and what it costs in normal times.
 
 - Volatility does persist: this month's ranks next month's at 0.65.
 - In the fast crashes the gate missed (1997-02, 1997-10, 2018-01) the scale reached half size 37, 18 and 24 sessions after the
-  peak, with troughs at 37, 14 and 9. At the 2018 trough it had not cut at all. A fall that starts from calm is over before
-  trailing volatility has risen.
+  peak, with troughs at 37, 14 and 9. At the 2018 trough it had not cut at all. What the three share is that they were
+  short and shallow (9 to 37 sessions, 10 to 11%). They did not all start from calm: in 1997 the scale stood at 0.65 and 0.67
+  at the peak, and the falls of 1998, 2020 and 2025 started from a scale near 1 and were still caught before the trough
+  (corrected 2026-12-23).
 
 **Why more testing on these years will not settle it.** At the effect the test measured (0.28 standard deviations a month) it
 takes about 63 worst months for an even chance of reaching the bar. At one month in ten that is some 50 years. We have 27.
@@ -120,7 +123,7 @@ Nothing from this theme is in hand. Two things could reopen it, each as a new ca
    1970 to 1992, which no study here has used; the gate's state on SPY was read from 1993 on (IDEA-086's EDA). The trend
    gate needs only stocks, a Treasury and bills. US stock returns before 1982 are not in the lake; French's free daily file
    has them (allowed by DX114).
-2. **A price that looks forward.** In a fall that starts from calm every rule that reads past prices is late. VIX futures and
+2. **A price that looks forward.** In a short, shallow fall a rule that reads past prices is late. VIX futures and
    cheaper option structures are the candidates, and the owner has confirmed they can be traded (2026-12-12). ES option
    settles in the lake end on 2026-10-23; live cover would need SPY option prices from IBKR.
 

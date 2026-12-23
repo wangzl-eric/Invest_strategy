@@ -5,6 +5,10 @@ the recorded script (``reindex(method="ffill")`` on a frame of several series) a
 the sessions where it gives a blank although a value had been published.
 
     python scripts/g129_blank_rate_days.py
+
+The recorded counts were made before G286 (2026-12-23). Since then ``DTWEXBGS`` has one
+availability date a week and not one a day, so the rows that load it (IDEA-083, IDEA-085)
+may come out different today.
 """
 
 from alpha_research.quant_data.pit import as_of

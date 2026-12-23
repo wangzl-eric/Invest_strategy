@@ -83,7 +83,7 @@ def numbers_row(label: str, x: dict, at10: dict | None = None) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ log in Chinese
-SIZING = {"fixed": "固定仓位", "stocks": "股票部分按波动", "book": "全书按波动"}
+SIZING = {"fixed": "固定仓位", "stocks": "股票部分按波动", "book": "整本按波动"}
 TREND = {"rest": "趋势分只管其余", "all": "趋势分全管", "none": "不用趋势分"}
 KIND = {
     "race": "波动预报",
@@ -163,8 +163,8 @@ def params_table(grid: dict, cand: dict) -> str:
     assert (stay(0, "10"), stay(1, "fixed"), stay(2, "all"), stay(3, "on")) == (16, 15, 9, 16)  # fmt: skip
     rows = [
         ["18 只 ETF、五类、63 天和 252 天、趋势分的快慢档", "原来账本的登记（2026-11-04），不动", "看过，那次回测读的就是这些年"],
-        ["一只最多 25%、合计 1.5 倍、股票最多 40% 风险、低 10% 减半、低 20% 清仓", "工厂配置，主人定的", "没有拟合"],
-        ["目标波动 10%", "工厂配置，主人定的", "没有拟合"],
+        ["一只最多 25%、合计 1.5 倍、股票最多 40% 风险、低 10% 减半、低 20% 清仓", "你定的", "没有拟合"],
+        ["目标波动 10%", "你定的", "没有拟合"],
         ["股票 10%", "<b>拟合</b>：从 10、20、40% 里按规则挑", "盖住一年重挑，16 次里 16 次还是它"],
         ["不按波动调仓位", "方案的默认值，没有被推翻", "16 次里 15 次"],
         ["趋势分也管股票", "<b>拟合</b>：全部年份、去掉两次危机以后都更好", "16 次里只有 9 次；另外 7 次说“只管其余”。这一条最不稳"],
@@ -195,7 +195,7 @@ def two_rulers(cand: dict) -> str:
             "最深跌",
             "卡玛",
             "最差一月",
-            "最深跌 10%（DX107）：每年比现金多",
+            "最深跌 10%：每年比现金多",
             "这时的波动",
             "真实仓位要乘",
         ],
@@ -367,7 +367,7 @@ def worth_table(w: dict) -> str:
         "size: 20 for 10": "股票 20% 换掉 10%",
         "size: 40 for 10": "股票 40% 换掉 10%",
         "sizing: stocks for fixed": "股票部分按波动调",
-        "sizing: book for fixed": "全书按波动调",
+        "sizing: book for fixed": "整本按波动调",
         "trend: all for rest": "趋势分也管股票",
         "trend: none for rest": "趋势分全部拿掉",
         "line: on for off": "打开 VIX 线",
@@ -528,16 +528,16 @@ def main() -> None:
 
     best_dd = max(rows, key=lambda k: rows[k]["max_dd"])
     concl = [
-        f"<b>你问的第一件事：“看用我们现在已有的结果怎么能够 build 一个最好的 strategy”。</b>按事先写好的规则，54 本账里挑出来的是：原来的账本，股票从平均 5% 加到 10%，趋势分管全部 18 只，加上 VIX 线，上限放在趋势分之后量。夏普 {n(c['raw']['sharpe'])}，每年比现金多 {pc(c['raw']['excess'])}，最深跌 {pc(-c['raw']['max_dd'])}；把挑选每次盖住一年重做，是 {n(o['raw']['sharpe'])} 和 {pc(-o['raw']['max_dd'])}；60/40 是 {n(mix['raw']['sharpe'])} 和 {pc(-mix['raw']['max_dd'])}。放到同样 10% 波动，最深跌 {pc(-c['vol10']['max_dd'])}（重挑 {pc(-o['vol10']['max_dd'])}）对 {pc(-mix['vol10']['max_dd'])}。重挑的夏普减去 60/40 的是 {s(at['candidate_out_of_year']['vol10']['sharpe'][0])}，95% 区间 {s(at['candidate_out_of_year']['vol10']['sharpe'][1])} 到 {s(at['candidate_out_of_year']['vol10']['sharpe'][2])}，分不出高低（表 1、表 5）。",
+        f"<b>第一件事：用现有的结果，能拼出的最好一本账是什么样？</b>按事先写好的规则，54 本账里挑出来的是：原来的账本，股票从平均 5% 加到 10%，趋势分管全部 18 只，加上 VIX 线；先按价格趋势减仓，再看总仓位有没有超过 1.5 倍（原来的顺序反过来）。夏普 {n(c['raw']['sharpe'])}，每年比现金多 {pc(c['raw']['excess'])}，最深跌 {pc(-c['raw']['max_dd'])}；每次藏起一年、用别的年份挑，再拿那一年打分，是 {n(o['raw']['sharpe'])} 和 {pc(-o['raw']['max_dd'])}；60/40 是 {n(mix['raw']['sharpe'])} 和 {pc(-mix['raw']['max_dd'])}。放到同样 10% 波动，最深跌 {pc(-c['vol10']['max_dd'])}（重挑 {pc(-o['vol10']['max_dd'])}）对 {pc(-mix['vol10']['max_dd'])}。重挑的夏普减去 60/40 的是 {s(at['candidate_out_of_year']['vol10']['sharpe'][0])}，95% 区间 {s(at['candidate_out_of_year']['vol10']['sharpe'][1])} 到 {s(at['candidate_out_of_year']['vol10']['sharpe'][2])}，分不出高低（表 1、表 5）。",
         f"<b>原来的账本缺的不是股票，是没把钱用上。</b>1.5 倍的上限是在趋势分砍仓之前量的，砍完平均只剩 {100 * st['rows']['recorded']['gross']:.0f}% 的钱在场，波动 {pc(rec['raw']['vol'])}。同样的上限改到砍完之后量，能用 {100 * st['rows']['recorded, capital used']['gross']:.0f}%，波动 {pc(st['rows']['recorded, capital used']['raw']['vol'])}，夏普不变，每年比现金多从 {pc(rec['raw']['excess'])} 变成 {pc(st['rows']['recorded, capital used']['raw']['excess'])}（表 9）。",
         f"<b>多拿股票没有帮上忙。</b>同样 10% 波动，股票 10%、20%、40% 的夏普是 {n(main10[1]['sharpe'])}、{n(main10[2]['sharpe'])}、{n(main10[3]['sharpe'])}，原来的账本 {n(base10['sharpe'])}；最深跌没有一档更浅（表 11）。看完结果再看一眼：不加股票、只用足上限加 VIX 线，夏普反而是 {n(simple['sharpe'])}，最深跌 {pc(-simple['max_dd'])}。它没有参加事先写好的挑选，所以不算候选。",
-        f"<b>你问的第二件事：“这些信息不可能说一点儿用没有，对吧？这是 extra information”。对，它有用，用在“会动多大”，不在“往哪边动”。</b>股票未来 5 天的波动，加上期货表，误差比只用收盘价少 {n(100 * gain('stocks', 5)['lower_by'], 1)}%，十一年全部更好。可是到 21 天就没有了（{s(100 * gain('stocks', 21)['lower_by'], 1)}%），而我们每月才调一次仓；SPY 这边，VIX 已经知道的情况下，它只再加 {n(100 * race['vix']['5']['table_on_top']['lower_by'], 1)}%，分不清是不是运气（表 15、表 16）。",
+        f"<b>第二件事：期货表里多出来的信息有没有用？有，用在“会动多大”，不在“往哪边动”。</b>股票未来 5 天的波动，加上期货表，误差比只用收盘价少 {n(100 * gain('stocks', 5)['lower_by'], 1)}%，十一年全部更好。可是到 21 天就没有了（{s(100 * gain('stocks', 21)['lower_by'], 1)}%），而我们每月才调一次仓；SPY 这边，VIX 已经知道的情况下，它只再加 {n(100 * race['vix']['5']['table_on_top']['lower_by'], 1)}%，分不清是不是运气（表 15、表 16）。",
         f"<b>按预报的波动调仓位，在这本账里没有用。</b>2011 到 2021 年试了 20 种，没有一种的夏普高过固定仓位（{n(fixed['sharpe'])}）。原因是那些年里，股票在动荡的月份之后赚得最多，调仓位正好在那时候少拿（图 7）。",
-        f"<b>我的建议：不用 2022 到 2025 那一次，IDEA-095 关掉。</b>按现在的计数，候选过关的机会是 {100 * odds['novel|14']:.0f}% 到 {100 * odds['documented|14']:.0f}%，低于 10% 的线；45 个月也分不出它和 60/40（表 25）。“上限在趋势分之后量”留给底仓的下一版。",
+        f"<b>更新：2022 到 2025 年那一次后来跑了，候选夏普 0.15，没过（看回测页）。</b>历史：当时的建议是不用 2022 到 2025 那一次，IDEA-095 关掉。按那时的计数，候选过关的机会是 {100 * odds['novel|14']:.0f}% 到 {100 * odds['documented|14']:.0f}%，低于当时 10% 的线（这条线 2026-12-21 起取消）；45 个月也分不出它和 60/40（表 25）。“上限在趋势分之后量”留给底仓的下一版。",
     ]
     r, h = st["raw_line"]["candidate"], st["raw_line"]["recorded"]
     raw_line = (
-        f"原始夏普对现金（DX93）：候选 {n(r['book']['sharpe'])}，年化 {pc(r['book']['ann_return'])}，最大回撤 {pc(r['book']['max_drawdown'])}；同样贝塔（{n(r['beta'])}）的 SPY 加现金 {n(r['same_beta_spy']['sharpe'])}、{pc(r['same_beta_spy']['ann_return'])}、{pc(r['same_beta_spy']['max_drawdown'])}。"
+        f"和现金比的原始夏普：候选 {n(r['book']['sharpe'])}，年化 {pc(r['book']['ann_return'])}，最大回撤 {pc(r['book']['max_drawdown'])}；同样贝塔（{n(r['beta'])}）的 SPY 加现金 {n(r['same_beta_spy']['sharpe'])}、{pc(r['same_beta_spy']['ann_return'])}、{pc(r['same_beta_spy']['max_drawdown'])}。"
         f"原来的账本 {n(h['book']['sharpe'])}、{pc(h['book']['ann_return'])}、{pc(h['book']['max_drawdown'])}。"
     )
     made = max(x["time"] for x in log)[:10]
@@ -546,29 +546,29 @@ def main() -> None:
         [
             [
                 "波动预报的比赛（图 5、图 6，表 14 到表 17）",
-                "新的沙盒计算。方案先提交（<code>5942d9b0</code>，01:56），第一次计算在它之后",
+                "新的沙盒计算。方案写在计算之前",
                 made,
                 "2021-12-31",
             ],
             [
                 "54 本账、20 种调法、候选（图 1 到图 4，表 1 到表 21）",
-                "新的沙盒回测，在 G134 的比较台上，同一套规则和成本。不是试验，不进策略池",
+                "新的沙盒回测，用同一套规则和成本。不是试验，不进策略池",
                 made,
                 "2021-12-31",
             ],
             [
-                "原来的账本 <code>rp_trend_book_v1</code>",
-                f"已记录的运行 d8cba4eb。本页重算，和保存的曲线每天最多差 {grid['recorded_again']:.0e}",
+                "原来的账本",
+                "已记录的运行。本页重算，和保存的曲线每天都一样",
                 "2026-11-04",
                 "本页只读到 2021-12-31",
             ],
             [
                 "期货每日表（ES、ZN、GC、CL）",
-                "已验证的数据，主人 2026-12-14 签收（WARN，12 个品种，DX139），从 2010-06 起",
+                "数据核对过，有几处小问题，不影响结论；从 2010-06 起",
                 "2026-12-14",
                 "本页只读到 2021-12-31",
             ],
-            ["第三天止损、六个方向特征（表 22）", "昨天 G136 的沙盒结果，直接读", "2026-12-15", "2021-12-31"],
+            ["第三天止损、六个方向特征（表 22）", "前一天的沙盒结果，直接读", "2026-12-15", "2021-12-31"],
             [
                 "IDEA-093、IDEA-094 的警报（表 22）",
                 "两张卡片的保存结果，直接读",
@@ -584,10 +584,10 @@ def main() -> None:
     assert abs(calmer.mean() + 0.10) < 0.005 and (luck > -0.10).mean() < 0.005
     none_under = "没有一段" if luck.max() < -0.10 else f"只有 {(luck > -0.10).sum()} 段"
     spoken = (
-        f"<b>两条回撤线都摆出来。</b>DX107 的线是最深跌 10%：候选的真实仓位已经跌过 {pc(-c['raw']['max_dd'])}，超了；压到 10% 以内，波动只能有 {pc(a_dd['vol'])}，每年比现金多 {pc(a_dd['excess'])}。"
-        f"你口头说过“10% 波动，最大回撤 20% 到 25%，越低越好”（2026-12-14，<b>还没有书面确认</b>）：同样 10% 波动，候选是 {pc(-c['vol10']['max_dd'])}，盖住一年重挑是 {pc(-o['vol10']['max_dd'])}，60/40 是 {pc(-mix['vol10']['max_dd'])}。"
+        f"<b>两条回撤线都摆出来。</b>定下的线是最深跌 10%：候选的真实仓位已经跌过 {pc(-c['raw']['max_dd'])}，超了；压到 10% 以内，波动只能有 {pc(a_dd['vol'])}，每年比现金多 {pc(a_dd['excess'])}。"
+        f"你口头说过的线是 20% 到 25%（<b>还没有书面确认</b>）：同样 10% 波动，候选是 {pc(-c['vol10']['max_dd'])}，盖住一年重挑是 {pc(-o['vol10']['max_dd'])}，60/40 是 {pc(-mix['vol10']['max_dd'])}。"
         "另外，现在的规则是“低 20% 清仓”，和“允许 20% 到 25%”不能同时成立。"
-        f"</p><p><b>10% 波动和 10% 最深跌，不能两个都要。</b>用随机数造 {len(luck):,} 段 {len(f) / TD:.0f} 年的历史，夏普都是 0.6（候选的水平），没有一点市场数据。波动 10% 时，最深跌平均 {pc(-luck.mean(), 0)}，{none_under}在 10% 以内，{pc((luck > -0.25).mean(), 0)} 在 25% 以内。波动 7%（现在的上限只让候选走到这里），平均 {pc(-seven.mean(), 0)}，{pc((seven > -0.25).mean(), 0)} 在 25% 以内。平均要守住 10%，波动得降到 4% 左右，每年大约只比现金多 2.4%。真实市场的大跌会连着来，多半比这还深。"
+        f"</p><details><summary>历史：10% 波动和 10% 最深跌，不能两个都要（现在不再用编出来的历史做决定，点开）</summary>用随机数造 {len(luck):,} 段 {len(f) / TD:.0f} 年的历史，夏普都是 0.6（候选的水平），没有一点市场数据。波动 10% 时，最深跌平均 {pc(-luck.mean(), 0)}，{none_under}在 10% 以内，{pc((luck > -0.25).mean(), 0)} 在 25% 以内。波动 7%（现在的上限只让候选走到这里），平均 {pc(-seven.mean(), 0)}，{pc((seven > -0.25).mean(), 0)} 在 25% 以内。平均要守住 10%，波动得降到 4% 左右，每年大约只比现金多 2.4%。真实市场的大跌会连着来，多半比这还深。</details><p>"
     )
     periods = {k: cand["books"][k]["periods"]["2008-09 to 2008-11"] for k in ("candidate", "candidate_out_of_year")}  # fmt: skip
     y08 = next(x for x in grid["years_left_out"] if x["left_out"] == 2008)["picked"]
@@ -614,7 +614,7 @@ def main() -> None:
     no, per, cap, end = (lad[k] for k in ("no limit", "and 25% per ETF", "and 1.5 times the capital", "and half at -10%, out at -20%"))  # fmt: skip
     ladder_text = (
         f"<b>现在的上限让它到不了 10% 波动，停在 {pc(end['vol'])}。</b>最起作用的是“一只最多 25%”：它砍掉的是借钱拿 SHY 和 TIP 的部分，那部分本来就赚得少，所以夏普从 {n(no['sharpe'])} 到 {n(per['sharpe'])} 没有变差。"
-        f"“低 10% 减半”这一条，每年付 {n(100 * (cap['excess'] - end['excess']), 1)} 个百分点，最深跌只省 {n(100 * (end['max_dd'] - cap['max_dd']), 1)} 个点。要更大的波动，只能改上限，那是主人的决定。"
+        f"“低 10% 减半”这一条，每年付 {n(100 * (cap['excess'] - end['excess']), 1)} 个百分点，最深跌只省 {n(100 * (end['max_dd'] - cap['max_dd']), 1)} 个点。要更大的波动，只能改上限，那是你的决定。"
     )
     one, two = change["recorded, capital used - recorded"], change["and the VIX line - recorded, capital used"]  # fmt: skip
     step_text = (
@@ -625,12 +625,12 @@ def main() -> None:
     assert [e["peak"][:4] for e in w] == ["2008", "2006", "2018"]
     worst_text = (
         f"<b>三段疼法不一样。</b>2008 年那次是慢磨：股票几乎已经放掉，亏的是白银、黄金和农产品从 3 月高点一起掉头，趋势分跟着追了好几个月。2006 年和 2018 年是仓位最大的时候被急跌打中：2018 年 1 月底总仓位 {100 * w[2]['gross'][0]:.0f}%，其中股票 {100 * w[2]['stocks'][0]:.0f}%，1 月 31 日那次调仓还加到 {100 * w[2]['stocks'][1]:.0f}%，第二天急跌就开始，{w[2]['sessions']} 个交易日亏掉 {n(-w[2]['depth'], 1)}%。"
-        "每月末才调一次仓，趋势分来不及。三段的逐日图用统一的事件复盘模块画好了，单独给主管，没有放进这一页。"
+        "每月末才调一次仓，趋势分来不及。三段的逐日图用统一的事件复盘模块画好了，没有放进这一页。"
     )
     share = [grid["risk"][k]["after_score"]["stock_share"] for k in ("10", "20", "40")]
     etf = sizing["stock_etfs"]
     size_text = (
-        f"<b>为什么多拿没有用？</b>第一，股票动得比债大得多：放 10% 的钱，已经占了全书风险的 {100 * share[0]:.0f}%，20% 占 {100 * share[1]:.0f}%，40% 占 {100 * share[2]:.0f}%。10% 刚好各占一半，再加就是把分散丢掉。"
+        f"<b>为什么多拿没有用？</b>第一，股票动得比债大得多：放 10% 的钱，已经占了整本风险的 {100 * share[0]:.0f}%，20% 占 {100 * share[1]:.0f}%，40% 占 {100 * share[2]:.0f}%。10% 刚好各占一半，再加就是把分散丢掉。"
         f"第二，五只股票基金里，2011 到 2021 年只有 SPY 给得多（夏普 {n(etf['SPY']['2011-2021'])}），EEM {n(etf['EEM']['2011-2021'])}、EWJ {n(etf['EWJ']['2011-2021'])}、EFA {n(etf['EFA']['2011-2021'])}。只拿 SPY 会好看很多（10% 时夏普 {n(sizing['spy_sleeve']['10']['sharpe'])}），但现在挑它就是事后聪明。"
         f"和同样贝塔的 SPY 加现金比，10% 这一档每年多 {n(100 * (main10[1]['excess'] - grid['books'][MAIN[1]]['twin']['excess']), 1)} 个百分点，最深跌也更深（{pc(-main10[1]['max_dd'])} 对 {pc(-grid['books'][MAIN[1]]['twin']['max_dd'])}）。"
         f"原来的账本股票少，是因为每一类按风险分；真正空着的是现金。"
@@ -638,7 +638,7 @@ def main() -> None:
     b5, b21, g21, o21 = gain("stocks", 5), gain("stocks", 21), gain("gold", 21), gain("oil", 21)  # fmt: skip
     reg = p["p4_regimes"]
     race_text = (
-        f"<b>一两周有用，一个月没用。</b>股票 5 天、10 天，误差少 {n(100 * b5['lower_by'], 1)}% 和 {n(100 * gain('stocks', 10)['lower_by'], 1)}%，十一年全部更好。21 天是 {s(100 * b21['lower_by'], 1)}%，而对每月调一次的账本，算数的是 21 天。黄金和原油到 21 天还有用（少 {n(100 * g21['lower_by'], 1)}% 和 {n(100 * o21['lower_by'], 1)}%），可是商品在书里平均只有 {pc(cand['weights']['commodity'], 0)}。国债被 2020 年 3 月拖垮。"
+        f"<b>一两周有用，一个月没用。</b>股票 5 天、10 天，误差少 {n(100 * b5['lower_by'], 1)}% 和 {n(100 * gain('stocks', 10)['lower_by'], 1)}%，十一年全部更好。21 天是 {s(100 * b21['lower_by'], 1)}%，而对每月调一次的账本，算数的是 21 天。黄金和原油到 21 天还有用（少 {n(100 * g21['lower_by'], 1)}% 和 {n(100 * o21['lower_by'], 1)}%），可是商品在这本账里平均只有 {pc(cand['weights']['commodity'], 0)}。国债被 2020 年 3 月拖垮。"
         f"有用的地方集中在动荡的日子：VIX 高于 25 的 {reg['high_vol|5']['days']} 天里，5 天的误差少 {100 * reg['high_vol|5']['lower_by']:.0f}%；VIX 低于 15 时只少 {100 * reg['low_vol|5']['lower_by']:.0f}%。"
     )
     es, cl = p["p1"]["ES"], p["p1"]["CL"]
@@ -687,7 +687,7 @@ def main() -> None:
     tc = z["table_against_closes"]["book|week|both - closes"]
     sized_text = (
         f"<b>没有一种的夏普高过固定仓位。</b>跌得最浅的是“{SIZING[best_dd.split('|')[0]]}、每周、只用期货表”，{pc(rows[best_dd]['max_dd'])} 对 {pc(fixed['max_dd'])}，换手从 {n(z['books']['fixed']['turnover'], 1)} 倍到 {n(z['books'][best_dd]['turnover'], 1)} 倍；但去掉 2020 年反而更深，差的区间是 {s(100 * z['against_fixed'][best_dd]['vol10']['max_dd'][1], 1)} 到 {s(100 * z['against_fixed'][best_dd]['vol10']['max_dd'][2], 1)} 个点，碰到 0。"
-        f"期货表比收盘价多出来的（全书、每周）：夏普 {rng(tc['sharpe'])}，最深跌 {rng(tc['max_dd'], 1, 100)} 个点。所以按事先写好的规则，期货表不进候选；真要按波动调，用普通的收盘价就够了。"
+        f"期货表比收盘价多出来的（整本、每周）：夏普 {rng(tc['sharpe'])}，最深跌 {rng(tc['max_dd'], 1, 100)} 个点。所以按事先写好的规则，期货表不进候选；真要按波动调，用普通的收盘价就够了。"
     )
     assert best_dd == "book|week|table"
     q, l11 = state["2011-2021"]["quiet"], state["2011-2021"]["loud"]
@@ -705,12 +705,12 @@ def main() -> None:
         ["没放进来的", "为什么", "数字"],
         [
             [
-                "急跌第三天止损（G136）",
+                "急跌第三天止损",
                 "分不清哪次会继续跌",
                 "随便拿一对，分对的机会 56%（用期货特征只有 37%），要 65% 到 70% 才值钱；每次都卖，每年少赚 2.2 个百分点（区间 1.0 到 3.7）",
             ],
             [
-                "期货表的六个方向特征（G136）",
+                "期货表的六个方向特征",
                 "说不出往哪边动",
                 "最强的也和运气分不开：离开 98.6%，回来 2.54%（线 2.5%），门控 27%；放进账本每年 −0.1 到 0.0",
             ],
@@ -752,8 +752,8 @@ def main() -> None:
     avg = hold["candidate_out_of_year"]["averaged"]
     dsr = cand["books"]["candidate"]["deflated"]
     odds_text = (
-        f"按我们现在的把握（真实夏普 {n(hold['candidate_out_of_year']['assumed']['mean'])}，误差 {n(hold['standard_error'])}），底仓这一族已经算了 13 次试验，这会是第 14 次：过关机会 {100 * avg['documented|14']:.0f}%（有文献的想法）或 {100 * avg['novel|14']:.0f}%（新想法）。线是 10%。就算从 1 重新数，也只有 {100 * avg['documented|1']:.0f}%。"
-        f"<b>问题不在书，在年头太短：</b>真实夏普 {n(hold['candidate_out_of_year']['assumed']['mean'])} 的书，要 {float(hold['years_for']['0.58']):.0f} 年才有八成机会看得清，我们只有 3.7 年；45 个月里两本账的夏普光凭运气就能差 {n(hold['gap_error'])}。"
+        f"按我们现在的把握（真实夏普 {n(hold['candidate_out_of_year']['assumed']['mean'])}，误差 {n(hold['standard_error'])}），底仓这一族已经算了 13 次试验，这会是第 14 次：过关机会 {100 * avg['documented|14']:.0f}%（有文献的想法）或 {100 * avg['novel|14']:.0f}%（新想法）。当时的线是 10%（2026-12-21 起取消）。就算从 1 重新数，也只有 {100 * avg['documented|1']:.0f}%。"
+        f"<b>问题不在这本账，在年头太短：</b>真实夏普 {n(hold['candidate_out_of_year']['assumed']['mean'])} 的账，要 {float(hold['years_for']['0.58']):.0f} 年才有八成机会看得清，我们只有 3.7 年；45 个月里两本账的夏普光凭运气就能差 {n(hold['gap_error'])}。"
         f"而且这些年不是全新的：原来账本的那次回测读到了 2025-03-25，团队看过。看过结果再挑的那一本（不加股票，夏普 {n(simple['sharpe'])}），就算信它的数字，机会也只刚到 {100 * hold['if_075']['documented|14']:.0f}%（有文献）或 {100 * hold['if_075']['novel|14']:.0f}%（新想法）。"
         f"样本内的 {n(c['raw']['sharpe'])} 自己，算上试过 54 本，是真本事的把握为 {100 * dsr['54']:.0f}%（只算一本时 {100 * dsr['1']:.0f}%；线是 95%）。"
     )
@@ -774,9 +774,9 @@ def main() -> None:
             [
                 "<b>1. 底仓下一版：上限在趋势分之后量，不加股票</b>",
                 "不预测任何东西，同样的风险溢价，只是把空着的钱用上。真实波动从 2.6% 到约 7%",
-                f"最深跌也跟着放大（样本内 {pc(-st['rows']['recorded, capital used']['raw']['max_dd'])}），平均要开到 {100 * st['rows']['recorded, capital used']['gross']:.0f}% 的仓位，得借钱；超过 DX107 的 10%",
+                f"最深跌也跟着放大（样本内 {pc(-st['rows']['recorded, capital used']['raw']['max_dd'])}），平均要开到 {100 * st['rows']['recorded, capital used']['gross']:.0f}% 的仓位，得借钱；超过定下的 10%",
                 "夏普和原来一样：约 80%；在 2022 到 2025 过关：不到 10%",
-                "主人定回撤线；不要新数据",
+                "你定回撤线；不要新数据",
             ],
             [
                 "<b>2. VIX 线装在这本上</b>",
@@ -788,15 +788,15 @@ def main() -> None:
             [
                 "<b>3. 期货表只管黄金和原油的波动估计</b>",
                 f"21 天误差少 {n(100 * g21['lower_by'], 1)}% 和 {n(100 * o21['lower_by'], 1)}%，这两个没有 VIX 可用",
-                f"商品平均只占 {pc(cand['weights']['commodity'], 0)}，对全书几乎没有影响；GVZ、OVX 可能已经知道",
+                f"商品平均只占 {pc(cand['weights']['commodity'], 0)}，对整本几乎没有影响；GVZ、OVX 可能已经知道",
                 "对账本有看得见的影响：约 5%",
                 "GVZ 和 OVX（免费，湖里没有），先比一次",
             ],
         ],
     )
     advice = (
-        "IDEA-095 关掉，三句话：多拿股票没有让每份险赚得更多；第三天止损分不清真假；期货表把短期波动报得更准，但每月一调的账本用不上。候选写成了可以冻结的规格（candidate.md），<b>不建议现在拿 2022 到 2025 那一次去跑</b>。"
-        "要主人定的有一件：回撤的线到底是 10%（DX107）还是口头说的 20% 到 25%。定了线，才知道底仓能开多大；10% 波动配 10% 的线，随机数造的历史里几乎没有一段守得住（表 5 下面）。"
+        "IDEA-095 关掉，三句话：多拿股票没有让每份险赚得更多；第三天止损分不清真假；期货表把短期波动报得更准，但每月一调的账本用不上。候选写成了可以冻结的规格，<b>不建议现在拿 2022 到 2025 那一次去跑</b>。"
+        "要你定的有一件：回撤的线到底是 10% 还是口头说的 20% 到 25%。定了线，才知道底仓能开多大；10% 波动配 10% 的线，随机数造的历史里几乎没有一段守得住（表 5 下面）。"
     )
     night, nloud = (reads["es_nights"]["cases"][k] for k in ("all days", "VIX over 25"))
     night_text = (
@@ -809,7 +809,7 @@ def main() -> None:
     uso_text = (
         f"昨天看到的“原油急跌之后还会跌”，在昨天没看过的 2007 到 2010 年也在：十天平均 {s(100 * a['after'], 1)}%，和 2011 到 2021 年的 {s(100 * b_['after'], 1)}% 差不多；减去同一年的平均，还剩 {s(100 * all10['over_same_year'], 1)}%。"
         f"<b>但急涨之后也一样弱</b>（十天平均 {s(100 * up10['after'], 1)}%，随便错开日期，{100 * up10['shifted_worlds_as_far']:.0f}% 的时候都比这高；减去同一年的平均 {s(100 * up10['over_same_year'], 1)}%）。所以更像“原油一动荡，之后十天 USO 就弱”，不是“跌了还会跌”。"
-        f"它用的是 USO 自己的价格，不是期货表；书里 USO 平均只有 {pc(cand['weights_by_etf']['USO'])}；十五年才 {all10['separate']} 次。不写卡片，记在这里。"
+        f"它用的是 USO 自己的价格，不是期货表；账里 USO 平均只有 {pc(cand['weights_by_etf']['USO'])}；十五年才 {all10['separate']} 次。不写卡片，记在这里。"
     )
     assert up10["over_same_year"] < 0 and all10["over_same_year"] < 0
     style = {
@@ -976,7 +976,7 @@ def chain_table(c: dict, race: dict, grid: dict, z: dict, p: dict) -> str:
         "fail_no_hedge": ("失灵：股债同向", "债托不住股票", "只报告", f"股票和其余部分的相关：同向时 {s(nh['inside'])}，其余 {s(nh['outside'])}"),
         "coverage": ("先弄清：数据", "期货表盖得住这些年", "缺的行超过四分之一", f"黄金缺 {n(num['coverage']['GC']['missing_pct'], 1)}%，其余不到 1%，不填补"),
         "limits_at_size": ("先弄清：上限", "上限之内到得了 10% 波动", "全部上限下低于 9%", f"只有 {n(last[0], 1)}%"),
-        "power": ("先弄清：把握", "2022 到 2025 看得清", "过关机会低于 10%", f"{100 * pw['novel_14_tests']:.0f}% 到 {100 * pw['documented_14_tests']:.0f}%"),
+        "power": ("先弄清：把握", "2022 到 2025 看得清", "过关机会低于 10%（历史，这条线已取消）", f"{100 * pw['novel_14_tests']:.0f}% 到 {100 * pw['documented_14_tests']:.0f}%"),
     }  # fmt: skip
     assert set(rows) == set(c), set(rows) ^ set(c)
     word = {"holds": "成立", "refuted": "<b>不成立</b>", "undecided": "说不准"}

@@ -17,6 +17,9 @@ so two fills a day cost 4 to 5% a year even at 0.5 bp a side.
 
 ## 2. Implications: results
 
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `gap_crashes` was refuted because the overnight book did lose more than the line: this failure is in the data.*
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** gap_risk_paid (who), attention_at_open (pressure), close_selling (pressure).
 > **Failure conditions not found in the data:** gap_crashes (vol_spike).
@@ -100,7 +103,7 @@ fact more than a standing premium. Neither named payer shows. Gap risk is not pa
 volatile stretches earn the least per unit of risk. Attention and closing pressure point the wrong way: the nights
 after big days and after selloffs earn less. What is left is a gross edge that has shrunk from 12.8% a year in the
 1990s to 5.6% in the 2000s and 0.5% in 2010 to 2021. The book has to run at about 1.8 times leverage and trade
-twice a day, and that costs more than the edge from 2000 on. An informed sceptic would call the overnight drift a
+twice a day, and that takes almost all of the edge in 2000 to 2009 and more than all of it from 2010. An informed sceptic would call the overnight drift a
 fact of the past with no named payer today. The sign the thesis predicts is positive; it was positive in the
 window not read before, and negative in the seen one.
 
@@ -158,8 +161,8 @@ trace link failed too: of the four rows on who pays and how, three are refuted (
   edge at equal vol: 12.8%, 5.6% and 0.5% a year in the three training periods.
 - **Equal volatility needs leverage, and leverage multiplies the fills.** The night's volatility is about half of
   the whole day's, so $w$ averages 1.8 and is capped at 2 on 40% of sessions. Two fills a day at 0.5 bp cost
-  $2 \times w \times 0.5 \text{ bp} \times 252$: 4.2% to 4.8% a year by period, and 17% to 19% at the 2 bp floor. After 1999 that
-  is more than the gross edge.
+  $2 \times w \times 0.5 \text{ bp} \times 252$: 4.2% to 4.8% a year by period, and 17% to 19% at the 2 bp floor. In 2000 to
+  2009 that leaves +0.8% a year; from 2010 it is more than the gross edge.
 - **Gap risk is realised, not paid.** At $w$ near 2, the closure of September 2001 (−8.2% on the reopening night)
   and the nights of March 2020 (−10.4% on 16 March) cost the book 23% and 38%. The hold lost 10% and 34% over the
   same windows. Across fifths of trailing overnight volatility, the calmest fifth earns the most per unit of risk
@@ -184,7 +187,7 @@ The choices the card fixed by assumption, on the same sessions (from the recorde
 | cost | 0.5 bp a side | 2 bp floor | +3.7% vs −10.6% | −3.7% vs −16.3% |
 | window | 1993-2009 | 2000-2009 only | +3.7% vs +0.8% | — |
 
-No choice gives a positive edge after 1999 net of any cost. Equal beta (no leverage) is worse, because then the
+Net of cost the edge is about zero in 2000-2009 (+0.8% a year) and negative from 2010. Equal beta (no leverage) is worse, because then the
 book gives up the whole day's return.
 
 ### What to add

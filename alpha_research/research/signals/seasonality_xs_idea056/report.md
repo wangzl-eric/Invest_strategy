@@ -85,8 +85,10 @@ Incremental rank_ic after removing the baselines: 0.006 (t 0.35). Joint spanning
 |---|---|---|---|
 | first_half | -0.016 | -0.60 | 2481 |
 | second_half | 0.047 | 1.87 | 2481 |
-| high_vol | -0.012 | -0.45 | 2124 |
-| low_vol | 0.036 | 1.52 | 2838 |
+| own volatility above its past median (high_vol) | -0.012 | -0.45 | 2124 |
+| own volatility below its past median (low_vol) | 0.036 | 1.52 | 2838 |
+
+high_vol here is the ETFs' own 63-day volatility above its past median. The fail test uses the same name for another thing: VIX above 25. The two rows are not the same days.
 
 ## Books
 
@@ -100,6 +102,14 @@ Traded at the next open, 5 bp per unit of turnover.
 | top_minus_ew_net | -1.17% | 3.73% | -0.31 |
 
 ![cumulative](report_assets/cumulative.png)
+
+每条线都调到一年 10% 波动，好坏才比得了。倍数：signal ×1.73；equal_weight ×0.55；top_4 ×0.54。
+
+<details><summary>原样：每条线冒的险不一样大，线高不等于更好</summary>
+
+![cumulative, as run](report_assets/cumulative_raw.png)
+
+</details>
 
 ## Signal construction
 

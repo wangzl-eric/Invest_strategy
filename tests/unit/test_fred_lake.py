@@ -108,6 +108,64 @@ def test_ingest_writes_pit_observations_readable_through_the_lake(settings):
     ]
 
 
+def test_weekly_release_is_written_by_the_rule_and_old_files_are_held_when_read(
+    settings,
+):
+    """G286: the ingest dates a H.10 week by its release. A file written under the old one-day lag stays as it is on
+    disk (and the verifier says so), and the reader takes the later of the two dates."""
+    fx = daily()
+    walcl = pd.DataFrame({"date": pd.date_range("2016-01-06", "2024-03-13", freq="7D")})
+    walcl["value"] = 1.0
+    frames = {
+        "DTWEXBGS": (fx, info(fx, "Daily", "Index")),
+        "WALCL": (walcl, info(walcl, "Weekly", "Millions")),
+        "DGS10": (fx, info(fx, "Daily")),
+    }
+    m = run_ingest(settings, frames)
+    entry = {f["series_id"]: f for f in m.files}
+    assert (entry["DTWEXBGS"]["lag_days"], entry["DTWEXBGS"]["release_rule"]) == (
+        9,
+        "H.10",
+    )
+    assert (entry["DGS10"]["lag_days"], entry["DGS10"]["release_rule"]) == (1, "")
+
+    def read(sid, **kw):
+        got = lake.scan(
+            kind="macro",
+            provider="fred",
+            start="2024-02-12",
+            end="2024-02-16",
+            filters={"series_id": sid},
+            settings=settings,
+            **kw,
+        )
+        return got
+
+    # the week before Presidents' Day (Monday 2024-02-19): out on Tuesday, usable on Wednesday
+    assert (read("DTWEXBGS")["date"] == pd.Timestamp("2024-02-21")).all()
+    dgs10 = read("DGS10")
+
+    part = "clean/fred/macro/global/native/series_id={}/part-000.parquet"
+    path = settings.data_lake_root / part.format("DTWEXBGS")
+    old = pd.read_parquet(path)
+    old["value_available_at"] = (
+        (old["date"] + pd.Timedelta(days=1, hours=9))
+        .dt.tz_localize(fs.ET)
+        .dt.tz_convert("UTC")
+    )
+    old.to_parquet(path, index=False)
+    before = path.read_bytes()
+
+    got = read("DTWEXBGS")
+    assert len(got) == 5 and (got["date"] == pd.Timestamp("2024-02-21")).all()
+    assert got["reference_date"].is_monotonic_increasing
+    assert (read("DTWEXBGS", columns=["value"])["date"] == got["date"]).all()
+    assert path.read_bytes() == before
+    pd.testing.assert_frame_equal(read("DGS10"), dgs10)
+    res = v.check_series(old, entry["DTWEXBGS"], series_id="DTWEXBGS", today=TODAY)
+    assert res["fail"] == {"availability": True}
+
+
 def test_ingest_refuses_unregistered_series_and_writes_nothing(settings):
     frames = series_fixture()
     frames["MYSTERY"] = frames["DGS10"]

@@ -1,0 +1,40 @@
+id: 2026-12-23_eda_crude-curve-holder
+date: 2026-12-23
+title: "EDA: in contango the crude holder pays"
+question: "When the crude curve is in contango the holder of an oil fund pays, in backwardation the holder is paid: how much of that is arithmetic, how long does the sign last, and what does it go with?"
+status: complete
+kind: eda
+card: IDEA-060
+data_cutoff: 2025-09-30
+inputs:
+  - name: NYMEX crude oil, contracts 1 to 4 (EIA)
+    dataset: eia/futures_chain/nymex_energy_nearby/1d
+    series: [CL]
+    read_from: 1993-01-01
+    check: signed-off
+    note: "history only, ends 2024-04-05; 1970 to 1992 reserved by RES-001"
+  - name: NYMEX heating oil, gasoline and natural gas, contracts 1 to 4 (EIA)
+    dataset: eia/futures_chain/nymex_energy_nearby/1d
+    series: [HO, RB, NG]
+    read_from: 1993-01-01
+    check: signed-off
+    note: "curve shape only, no return computed; no second source for HO and RB"
+  - name: energy and other ETF daily bars
+    dataset: yfinance/bars/etf_us/1d
+    series: [USO, USL, DBO, BNO, GSG, XLE, XOP, SPY, IEF, GLD]
+    read_from: 1993-01-29
+    check: signed-off
+  - name: NBER recession dates (knowledge/shared/eda/nber_cycles.yaml), consumer prices, bill rate, Fed funds, dollar, real yield, production
+    dataset: fred/macro/global/native
+    series: [CPIAUCSL, DTB3, DFF, DTWEXBGS, DFII10, INDPRO]
+    read_from: 1993-01-01
+    check: signed-off
+  - name: Moody's Baa and Aaa yields (spread only)
+    dataset: fred/macro/global/native
+    series: [BAA, AAA]
+    read_from: 1993-01-01
+    check: signed-off
+report: 2026-12-23_IDEA-060_原油基金换月_数据探索.html
+ideas: [IDEA-060]
+verdict: "Closed (lead, 2026-12-23): that the holder pays in contango is an identity (USO 2006-05 to 2020-03: roll -11.8 of -20.2 points a year); what is left is a storage-cost read, net of bill interest, for a book that already holds a crude fund, not for gasoline or natural gas; no predictive look run"
+next_step: "none: too small for our book (USO 0.34% and GSG 0.55% of its money on average); again only with a book that holds several percent in a crude fund and a live crude curve"

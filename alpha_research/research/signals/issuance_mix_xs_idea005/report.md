@@ -44,7 +44,7 @@ Checked against the data: [failtest.md](failtest.md).
 |---|---|---|---|
 | BH-adjusted p (family `rates_curve`) | 1.000 | ≤ 0.067 | no |
 | beats every baseline | failed: inverse_vol, momentum_12_1 | equal_weight, inverse_vol, momentum_12_1 | no |
-| IC half-life | 0.0 days | ≥ 21 days | no |
+| IC half-life | not defined (IC not positive) | ≥ 21 days | no |
 
 ## Primary result
 
@@ -100,6 +100,14 @@ Traded at the next open, 5 bp per unit of turnover.
 | top_minus_ew_net | -0.97% | 5.56% | -0.17 |
 
 ![cumulative](report_assets/cumulative.png)
+
+每条线都调到一年 10% 波动，好坏才比得了。倍数：signal ×2.35；equal_weight ×1.46；top_1 ×1.31。
+
+<details><summary>原样：每条线冒的险不一样大，线高不等于更好</summary>
+
+![cumulative, as run](report_assets/cumulative_raw.png)
+
+</details>
 
 ## Signal construction
 

@@ -576,7 +576,7 @@ def redundancy(d) -> pd.DataFrame:
     flags = {
         "VIX 急升（21 日低点的 1.5 倍以上）": d.states["vol_spike"],
         "VIX 期限倒挂（VIX 高于 VIX3M）": (d.curve > 1).astype(float).where(d.curve.notna()),
-        "已实现波动压力（rv_stress）": (d.rv > 1).astype(float).where(d.rv.notna()),
+        "实际波动偏高": (d.rv > 1).astype(float).where(d.rv.notna()),
     }
     rows = {}
     for name, s in flags.items():

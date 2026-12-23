@@ -10,9 +10,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Sequence
-
-import yaml
+from typing import Any, Dict, List, Sequence, Tuple
 
 CHARTER = "alpha_research/research/METHODOLOGY.md"
 ZH = "alpha_research/research/methodology_zh.yaml"
@@ -107,19 +105,55 @@ def in_force(markdown: str) -> str:
     return m.group(1).strip() if m else ""
 
 
+def _entries(text: str) -> Tuple[dict, List[str]]:
+    """(the file's entries that are mappings, what is wrong with it): one slip in a file costs that entry, not the page."""
+    from alpha_research.research_pack.home import pipeline
+
+    data, why = pipeline.read_yaml(text)
+    odd = [str(k) for k, v in data.items() if not isinstance(v, dict)]
+    bad = [why] if why else []
+    bad += [f"{'、'.join(odd)} 读不出来（要写成 名字: 内容 的格式）"] if odd else []
+    return {str(k): v for k, v in data.items() if isinstance(v, dict)}, bad
+
+
+def unread(text: str) -> str:
+    """Why a file of Chinese lines (``cards_zh.yaml``, ``card_reasons_zh.yaml``) is not read whole, in Chinese, or ''."""
+    return "；".join(_entries(text)[1])
+
+
+def _halves(text: str) -> Tuple[dict, List[str]]:
+    """The charter's Chinese file: its ``entries`` and ``questions``, and what is wrong with it."""
+    from alpha_research.research_pack.home import pipeline
+
+    data, why = pipeline.read_yaml(text)
+    out: Dict[str, dict] = {}
+    bad = [why] if why else []
+    for half in ("entries", "questions"):
+        got = data.get(half) or {}
+        if not isinstance(got, dict):
+            bad.append(f"{half} 读不出来（内容的格式不对）")
+            got = {}
+        odd = [str(k) for k, v in got.items() if not isinstance(v, dict)]
+        bad += [f"{'、'.join(odd)} 读不出来（要写成 名字: 内容 的格式）"] if odd else []
+        out[half] = {str(k): v for k, v in got.items() if isinstance(v, dict)}
+    return out, bad
+
+
 def load_zh(text: str) -> dict:
-    data = yaml.safe_load(text) or {}
-    return {
-        "entries": data.get("entries") or {},
-        "questions": data.get("questions") or {},
-    }
+    return _halves(text)[0]
+
+
+def zh_unread(text: str) -> str:
+    """Why the charter's Chinese file is not read whole, in Chinese, or ''."""
+    return "；".join(_halves(text)[1])
 
 
 def problems(markdown: str, zh_text: str) -> List[str]:
     """Why the Chinese file does not match the charter; empty when it does."""
-    blocks, zh = parse(markdown), load_zh(zh_text)
+    blocks, (zh, bad) = parse(markdown), _halves(zh_text)
     entries, questions = zh["entries"], zh["questions"]
-    out = [f"{i}: no Chinese entry" for i in blocks if i not in entries]
+    out = [f"{ZH.rsplit('/', 1)[-1]}: {b}" for b in bad]
+    out += [f"{i}: no Chinese entry" for i in blocks if i not in entries]
     out += [f"{i}: not an id of the charter" for i in entries if i not in blocks]
     for i, block in blocks.items():
         e = entries.get(i)
@@ -152,11 +186,11 @@ def slug_hash(slug: str) -> str:
 
 def card_lines(cards_zh_text: str, slugs: Dict[str, str]) -> Dict[str, str]:
     """id -> Chinese line, only where the line was written for the card's present statement."""
-    out = {}
-    for i, v in (yaml.safe_load(cards_zh_text) or {}).items():
-        if isinstance(v, dict) and i in slugs and v.get("of") == slug_hash(slugs[i]):
-            out[i] = str(v.get("zh", ""))
-    return out
+    return {
+        i: str(v.get("zh", ""))
+        for i, v in _entries(cards_zh_text)[0].items()
+        if i in slugs and v.get("of") == slug_hash(slugs[i])
+    }
 
 
 def card_problems(slugs: Dict[str, str], cards_zh_text: str) -> List[str]:
@@ -164,11 +198,12 @@ def card_problems(slugs: Dict[str, str], cards_zh_text: str) -> List[str]:
 
     A card without a line is reported by the page, not here.
     """
-    out = []
-    for i, v in (yaml.safe_load(cards_zh_text) or {}).items():
+    found, bad = _entries(cards_zh_text)
+    out = [f"{CARDS_ZH.rsplit('/', 1)[-1]}: {b}" for b in bad]
+    for i, v in found.items():
         if i not in slugs:
             out.append(f"{i}: not a card in IDEAS.md")
-        elif not isinstance(v, dict) or v.get("of") != slug_hash(slugs[i]):
+        elif v.get("of") != slug_hash(slugs[i]):
             out.append(
                 f"{i}: the card statement changed since its Chinese line was written; translate again, then stamp"
             )
@@ -240,23 +275,37 @@ def _stamp_charter(root: Path, ids: List[str]) -> List[str]:
 
 
 def reason_problems(text: str) -> List[str]:
-    """``card_reasons_zh.yaml``: each entry has ``zh`` and ``of``; ``rule`` (stopped | mentions) needs a written ``why``."""
-    import yaml
+    """``card_reasons_zh.yaml``: each entry has ``zh`` and ``of``; ``rule`` (stopped | mentions) needs a written ``why``.
 
+    Four more may stand there: ``short`` (at most 12 characters: what stopped a card whose test cleared), ``how`` (at most 14:
+    what a pass turned out to rest on), ``lacks`` (what it still needs) and ``ask`` (``title``, ``question``, ``default``:
+    what its reason leaves with the owner).
+    """
     from alpha_research.research_pack.home import pipeline
 
-    try:
-        data = yaml.safe_load(text) or {}
-    except yaml.YAMLError as e:
-        return [f"card_reasons_zh.yaml: not valid YAML ({str(e).splitlines()[0]})"]
-    out = []
+    data, why = pipeline.read_yaml(text)
+    out = [f"card_reasons_zh.yaml: {why}"] if why else []
     for cid, e in data.items():
         if (
             not isinstance(e, dict)
             or not {"zh", "of"} <= set(e)
-            or set(e) - {"zh", "of", "rule", "why"}
+            or set(e) - {"zh", "of", "rule", "why", "short", "how", "lacks", "ask"}
         ):
-            out.append(f"{cid}: needs zh and of, and optionally rule and why")
+            out.append(
+                f"{cid}: needs zh and of, and optionally rule, why, short, how, lacks and ask"
+            )
+        elif len(str(e.get("short") or "")) > 12:
+            out.append(f"{cid}: short is longer than 12 characters")
+        elif len(str(e.get("how") or "")) > 14:
+            out.append(f"{cid}: how is longer than 14 characters")
+        elif "ask" in e and (
+            not isinstance(e["ask"], dict)
+            or not all(e["ask"].get(k) for k in ("title", "question"))
+            or set(e["ask"]) - {"title", "question", "default"}
+        ):
+            out.append(
+                f"{cid}: ask needs a title and a question, and may have a default"
+            )
         elif "rule" in e and (
             e["rule"] not in pipeline.RULE_MARKS or not str(e.get("why") or "").strip()
         ):
@@ -287,8 +336,8 @@ def unmatched_reasons(rows: Sequence[Any], told: Dict[str, Any]) -> List[str]:
             or first[0] > "\u4dff"
         ):
             continue
-        of, entry = pipeline.fingerprint(r.reason), told.get(r.id) or {}
-        if not entry:
+        of, entry = pipeline.fingerprint(r.reason), told.get(r.id)
+        if not isinstance(entry, dict) or not entry:
             out.append(
                 f"{r.id}: no Chinese reason in card_reasons_zh.yaml, the page shows English (write one, of: '{of}')"
             )

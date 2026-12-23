@@ -94,6 +94,10 @@ if the API is unreachable.
 failed. Either way the run is registered and the pool entry stays `candidate` —
 **promotion is always a human decision**.
 
+**The page the owner opens (G287, 2026-12-24).** Give the run its entry in `alpha_research/research/lineage/models.yaml`, then
+`python -m alpha_research.research_pack build <manifest> --run <run_id>`: beside the notebook and `report.md` it writes the
+Chinese page of the review, which the card's 回测报告 button opens. `docs/guides/research_home_page.md`, "The page of a formal review".
+
 **Then zoom into the worst stretches (owner, 2026-12-12).** Every review owes an episode review of the book's three
 worst drawdowns: prices, positions, loss by holding, macro, liquidity, in the fixed daily format. It reads the saved
 run and is not a trial. Commands, reading order and the guard against fitting one event: `docs/guides/event_study.md`
@@ -374,11 +378,36 @@ shortfall). `replay.json` `min_hold` gives the count of such ETFs, never the nam
 For ad-hoc work outside reviews,
 `quant_data.api.get_data` (local first, network fallback) ships macro/FRED series **availability-dated by default**
 (`pit=True`): each observation's date is shifted by a conservative publication lag
-(`quant_data/pit.py`, e.g. CPI +45d, employment +38d, market-derived series +1d; unknown
+(`quant_data/pit.py`, e.g. CPI +56d, employment +40d, market-derived series +1d; unknown
 series get a spacing-based conservative fallback + warning). The original reference date is
 kept in a `reference_date` column. The review pipeline's macro loader additionally as-of
 aligns series to the price calendar (`pit.as_of_series`) so a strategy can never see an
 unpublished print. `pit=False` is for display/debugging only and logs a warning.
+
+Two weekly Fed releases are dated by a release rule and not by a number of days (G286, 2026-12-23;
+`pit.WeeklyRelease`). Both come out after the New York close, so the first close that can use a value is the
+next day's; a federal holiday on the release day moves it to the next business day.
+
+| Release | Series | Comes out | First usable close |
+|---|---|---|---|
+| H.10, exchange rates and dollar index | `DTWEXBGS`, `DEXUSEU`, `DEXJPUS`; any other `DEX*` or `DTWEX*` id | Monday 16:15 New York, with the whole week before | Tuesday (Wednesday after a Monday holiday): 4 to 9 days after the value's own date |
+| H.4.1, the Fed's balance sheet | `WALCL`, `WTREGEN`, `WRESBAL`, `TREAS*` | Thursday 16:30, with Wednesday's level | Friday, 2 days later (3 after a Thursday holiday) |
+
+- `pit.available_dates(series_id, reference_dates)` turns reference dates into availability dates for every
+  series. `get_publication_lag` refuses these two groups, because they have no single lag.
+- A whole H.10 week shares one availability date. Keyed by availability (`bundle.macro()`, `load_fred`,
+  `as_of_series`), such a series has one value a week, the latest day's. For a daily path, as description only,
+  read it on `reference_date`.
+- An H.10 series steps once a week there: never take daily changes, volatility or beta of it by availability date
+  (`.diff()`, `.pct_change()`, a rolling std give one jump and four zeros a week, without an error). Compute them on
+  `reference_date`, then date the finished number by its release with `pit.available_dates`.
+- The lake stores `value_available_at`. Files ingested before the rule still carry the old, earlier day, so
+  `lake.scan` returns the later of the stored date and the rule's (`pit.hold_until_release`). Code that reads
+  `value_available_at` straight from the Parquet file does not get this. `verify_fred` checks only
+  the series listed in the last ingest manifest, so a PASS says nothing about the stored dates of these older files;
+  it reports L4 `availability` FAIL only when the manifest lists one of them.
+- A new weekly release: one `WeeklyRelease` in `pit.py` with its source, the ids in `PUBLICATION_LAG_DAYS`, and a
+  test for an ordinary week, a holiday and a year end (`tests/unit/test_pit.py`).
 
 A shifted date can be a day the market is closed: a Friday VIX close is dated Saturday, a Friday
 futures settlement Sunday. Put such a series on trading days with `pit.as_of_series` (the long
@@ -390,6 +419,9 @@ Thursday's (found 2026-12-13, G123). The unit tests run every registered signal 
 A frame of several FRED series has a row for every date any of them has, and the others are blank
 there. `x.reindex(sessions, method="ffill")` looks rows up by date and copies the blank; with
 `.fillna(0)` after it, cash earns nothing that day (found 2026-12-13, G129: 126 sessions of IDEA-085).
+A quick screen's "above cash" charges about 70% of the bill rate: DTB3 / 360, once per trading session. A long-only
+book therefore looks slightly too good there (SPY over IDEA-070's window: Sharpe 0.47, against 0.44 with DTB3 / 252);
+the review's `raw_sharpe.json` uses DTB3 / 252. Recorded runs stay as they are (noted 2026-12-23, G280).
 In an EDA use `load_fred([...], on=sessions)` and `load_cash(sessions)`
 (`knowledge/shared/eda/data.py`). `eda run` refuses a folder with such a line, and a unit test scans
 the repo (`knowledge/shared/eda/blank_rows.py`).
@@ -402,7 +434,10 @@ refuses an `eda.md` that recommends `close` without it (`knowledge/shared/eda/fa
 
 | strategy_id | track | state | note |
 |---|---|---|---|
-| `sector_rotation_v1` | etf_rotation | candidate | Phase 1 reference strategy. First review (run `ee3a7b06`, 2026-06-12): net Sharpe 0.84 vs EW baseline 0.83, PSR 0.999, DSR 0.912 (< 0.95 gate), MinBTL 4095d > 3485d available → verdict REVISE. Honest marginal result — exactly what the gates are for. |
+| `sector_rotation_v1` | etf_rotation | retired (2026-10-02) | Phase 1 reference strategy. First review (run `ee3a7b06`, 2026-06-12): net Sharpe 0.84, cash included, vs EW baseline 0.83 → REVISE. Re-test over cash (run `dbc75d7c`): Sharpe 0.747 vs 0.707, DSR 0.813 (< 0.95 gate), too short a history, no alpha over the benchmarks (t 0.85). Its high-yield spread rule had no data before November 2023, so no run tests that rule. |
+| `rp_trend_book_v1` | etf_rotation | candidate | Risk-parity book with a trend gate. Review run `d8cba4eb` (2026-11-04): Sharpe over cash 0.52. Not promoted. |
+
+The live list is `python -m alpha_research.pool list`; this table was checked against it on 2026-12-23.
 
 ## 6. Troubleshooting
 

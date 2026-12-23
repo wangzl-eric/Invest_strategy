@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import threading
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
-
-import yaml
+from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
 
 from alpha_research.research_pack.home import (
     bridge,
@@ -25,16 +24,32 @@ from alpha_research.research_pack.home import (
     pipeline,
     records,
     reports,
+    strengths,
     threads,
 )
 from alpha_research.research_pack.home.gitsrc import SGT, Commit, GitSource
 
+LOG = logging.getLogger(__name__)
 CARD_REASONS_ZH = "alpha_research/research/card_reasons_zh.yaml"
 OURS = (charter.ZH, charter.CARDS_ZH, CARD_REASONS_ZH)
 READ_ALSO = (reports.OVERRIDES, reports.RENAMES)  # in the repo, read as it stands
 PACKAGE_ROOT = Path(__file__).resolve().parents[3]
 QUEUE_OLD = timedelta(hours=24)
 WEEKS = 6
+STILL_WRITING = timedelta(
+    hours=24
+)  # a run this new may be recorded before its files are all there
+#: what the page lacks while one of these files cannot be read, in the reader's words
+WITHOUT = {
+    "cards_zh.yaml": "部分卡片没有中文名",
+    "card_reasons_zh.yaml": "部分卡片的理由只有英文",
+    "methodology_zh.yaml": "部分原则只有英文",
+    "card_reports.yaml": "手工指定的报告没有生效，部分卡片的报告按钮可能不对",
+    "report_names.yaml": "改过名的报告页可能找不到",
+    "models.yaml": "交互曲线和同族的卡暂时不全",
+    "findings.yaml": "这个研究的发现暂时不显示",
+    "theme.yaml": "这个主题暂时不显示",
+}
 
 
 @dataclass
@@ -46,6 +61,7 @@ class Source:
     as_of: str
     live: str  # 实时 | 上次抓取为止
     problem: str = ""
+    detail: str = ""  # commit ids and paths, for the folded line of the page
 
 
 @dataclass
@@ -61,6 +77,9 @@ class Repo:
     borrowed: List[
         str
     ]  # our own Chinese files not in this commit yet, read beside the code
+    unread: Dict[str, str] = field(
+        default_factory=dict
+    )  # path -> why it cannot be read, in Chinese
 
 
 @dataclass
@@ -87,6 +106,9 @@ class View:
     card_runs: List[Any]  # trials only a card records (not in the signal ledger)
     themes: List[Dict]
     sources: List[Source] = field(default_factory=list)
+    models: Dict[str, Dict[str, str]] = field(
+        default_factory=dict
+    )  # model id -> {short, name, card, strategy} of the lineage registry
     covers: Dict[str, Any] = field(
         default_factory=dict
     )  # card -> curves.Cover of its recorded run (G213)
@@ -104,6 +126,12 @@ class View:
         default_factory=dict
     )  # card without a recorded run -> figures.Figure, its cover (G277)
     figures_problem: str = ""  # '' or the pages and notebooks that could not be read
+    db_problem: str = (
+        ""  # '' or why the ledger could not be read: no count on the page holds then
+    )
+    reports_missing: str = (
+        ""  # '' or that the owner's reports folder is not where it should be
+    )
 
     def bucket(self, name: str) -> List[pipeline.Row]:
         return sorted(
@@ -127,8 +155,98 @@ def _zh_gaps(rows: List[pipeline.Row]) -> str:
 
 
 def _dict(text: str) -> dict:
-    data = yaml.safe_load(text) if text else {}
-    return data if isinstance(data, dict) else {}
+    return pipeline.read_yaml(text or "")[0]
+
+
+def _models(files: Dict[str, str]) -> List[dict]:
+    """The entries of the lineage registry that can be read."""
+    listed = pipeline.read_yaml(files.get(threads.MODELS, ""), list)[0]
+    return [m for m in listed if isinstance(m, dict)]
+
+
+def _by_id(models: List[dict]) -> Dict[str, dict]:
+    return {str(m["id"]): m for m in models if m.get("id")}
+
+
+def _unread(files: Dict[str, str]) -> Dict[str, str]:
+    """path -> why, for every file the page reads and cannot. A findings file that cannot be read is taken out of
+    ``files``, so that its readers never meet it."""
+    out = dict(pipeline.unread_files(files))
+    for p, why in (
+        (charter.CARDS_ZH, charter.unread(files.get(charter.CARDS_ZH, ""))),
+        (CARD_REASONS_ZH, charter.unread(files.get(CARD_REASONS_ZH, ""))),
+        (charter.ZH, charter.zh_unread(files.get(charter.ZH, ""))),
+    ):
+        if why:
+            out[p] = why
+    for p in findings_view.findings_paths(list(files)):
+        listed = pipeline.read_yaml(files[p])[0].get("findings") or []
+        if p not in out and not isinstance(listed, list):
+            out[p] = "读不出来（内容的格式不对）"
+        if p in out:
+            files.pop(p)
+    return out
+
+
+def asked(queue: Optional[bridge.Queue]) -> FrozenSet[str]:
+    """Cards an open question for the owner names."""
+    return frozenset(
+        c
+        for x in (queue.waiting_on_owner if queue else [])
+        for c in pipeline.ids_in(
+            " ".join(filter(None, (x.question, x.reply, x.default, x.link)))
+        )
+    )
+
+
+def _what_is_wrong(exc: Exception) -> str:
+    """Why a page or notebook could not be read, in the reader's words."""
+    if isinstance(exc, json.JSONDecodeError):
+        return "的内容不完整"
+    if isinstance(exc, OSError):
+        return "打不开"
+    return f"的格式不对（{type(exc).__name__}）"
+
+
+def _no_figure(card: str, path: str, text: str) -> str:
+    """'' for a page without a chart or picture; a line for one that has them and none could be read."""
+    if path.endswith(".html") and any(
+        p.search(figures._lean(text))
+        for p in (figures._CALL, figures._FIGS, figures._BOOK)
+    ):
+        return f"{card} 的探索页里有图，但读不出来（文件可能不完整）：{path.rsplit('/', 1)[-1]}"
+    return ""
+
+
+def _unread_cover(
+    runs: List[Dict], pool: List[Dict], card: str, own: str, exc: Exception
+) -> Dict[str, Any]:
+    """The cover of a run whose files could not be read: its record without a curve; {} when even that fails."""
+    try:
+        run = curves.choose(runs, pool, card, own)
+        if run is None:
+            return {}
+        kind = (
+            "screen"
+            if run["table"] == "signal_ledger"
+            else "late"
+            if run.get("late")
+            else "review"
+        )
+        return {
+            card: curves.Cover(
+                card,
+                run["run"],
+                kind,
+                run["table"],
+                f"{run['at']:%Y-%m-%d}",
+                run["verdict"],
+                problem=f"这次运行的文件读不出来（{type(exc).__name__}）",
+            )
+        }
+    except Exception:
+        LOG.exception("no record read for %s", card)
+        return {}
 
 
 class Home:
@@ -147,11 +265,14 @@ class Home:
         self.data = data  # data/ of the main checkout: the saved runs the strategy cards' covers are read from (G213)
         self._reader = curves.Reader(data) if data else None
         self._covers: Tuple[Any, Dict[str, Any], str] = (None, {}, "")
+        self._covers_again: List[str] = []  # cards whose run is read again next time
         self.fetch_error = ""
         self.reading: Optional[
             Callable[[], Any]
         ] = None  # the reading clone's status (readclone.Status), set by the server
         self._outputs: Tuple[Any, Dict[str, Any]] = (None, {})
+        self._wide: Tuple[str, FrozenSet[str]] = ("", frozenset())
+        self._model_cache: Tuple[Any, Dict[str, Dict[str, str]]] = (None, {})
         self.browser: Optional[
             Callable[[], Any]
         ] = None  # the research browser's build status (browser.Status), set by the server
@@ -160,6 +281,9 @@ class Home:
         self._records: Tuple[Any, Tuple[List[Dict], List[Dict]]] = (None, ([], []))
         self._changes: Tuple[str, Dict] = ("", {})
         self._github: Tuple[List[Dict], str, Optional[datetime]] = ([], "还没读过", None)
+        self._pr_files: Dict[
+            int, List[Dict]
+        ] = {}  # PR -> its files; a merged PR's never change
         self._rows: Tuple[Any, List[pipeline.Row]] = (None, [])
         self._pick_cache: Tuple[Any, Dict[str, reports.Reports]] = (None, {})
         self._kinds: Tuple[str, Dict[str, List[str]]] = ("", {})
@@ -206,6 +330,7 @@ class Home:
             history,
             effort.merged_prs(history, new_cards),
             borrowed,
+            _unread(files),
         )
         return self._repo
 
@@ -216,18 +341,31 @@ class Home:
         return self._changes[1]
 
     def fetch_github(self) -> str:
-        """Read GitHub's list of merged PRs (``gh``); returns why it failed, or ''."""
+        """Read GitHub's list of merged PRs (``gh``); returns why it failed, or ''.
+
+        The files, which say what kind of work a PR was, are asked for once and only for the PRs that have no merge
+        commit of their own on main (G277)."""
         listed, why = github.read(self.src.repo)
+        if listed:
+            with self._lock:
+                known = {p.pr for p in self.repo().prs}
+            numbers = [p["number"] for p in listed if isinstance(p.get("number"), int)]
+            want = [n for n in numbers if n not in known and n not in self._pr_files]
+            if want:
+                got, why = github.files(self.src.repo, want)
+                self._pr_files.update(got)
+            listed = [
+                {**p, "files": self._pr_files[p["number"]]}
+                if p.get("number") in self._pr_files
+                else p
+                for p in listed
+            ]
         with self._lock:
             self._github = (listed, why, datetime.now(SGT))
         return why
 
     def _ledger(self) -> Tuple[List[Dict], List[Dict]]:
-        key = tuple(
-            (p.stat().st_mtime_ns, p.stat().st_size)
-            for p in (self.db, Path(f"{self.db}-wal"))
-            if p.exists()
-        )
+        key = records.stamp(self.db)
         if not key or key != self._records[0]:
             self._records = (key, records.read(self.db))
         return self._records[1]
@@ -269,7 +407,8 @@ class Home:
     def card_pages(self, card: str, sha: str) -> Optional[reports.Reports]:
         """One card's two pages and its related ones, at ``sha``, without building the whole view."""
         names = reports.names_in(self.reports_dir) if self.reports_dir else []
-        key = (sha, names)  # as _picks: good while main and the folder stay as they are
+        # as _picks: good while main and the folder stay as they are, and the ledger, which names the run on the cover
+        key = (sha, names, records.stamp(self.db))
         with self._lock:
             if self._band_picks[0] != key:
                 self._band_picks = (key, {})
@@ -277,10 +416,22 @@ class Home:
             if card not in found:
                 repo = self.repo(sha)
                 moved = pipeline.moved_dates(repo.history)
-                found[card] = reports.picks(
-                    repo.paths, repo.files, [card], names, moved
-                ).get(card)
+                got = reports.picks(repo.paths, repo.files, [card], names, moved)
+                found[card] = got.get(card) and reports.follow(
+                    got[card], self._drawn(card, reports.spec_folders(got))
+                )
             return found[card]
+
+    def _drawn(self, card: str, own: Dict[str, str]) -> str:
+        """The run on the card's cover, '' when it has none or the ledger cannot be read."""
+        if self._reader is None:
+            return ""  # no saved runs: no cover to follow
+        try:
+            runs, pool = records.runs(self.db), self._ledger()[1]
+        except (OSError, records.sqlite3.Error, ValueError, KeyError, TypeError):
+            return ""
+        run = curves.choose(runs, pool, card, own.get(card, ""))
+        return run["run"] if run else ""
 
     # ------------------------------------------------------------------ the view
     def view(self, now: Optional[datetime] = None) -> View:
@@ -292,7 +443,13 @@ class Home:
         db_problem = ""
         try:
             ledger, pool = self._ledger()
-        except (OSError, records.sqlite3.Error) as exc:
+        except (
+            OSError,
+            records.sqlite3.Error,
+            ValueError,
+            KeyError,
+            TypeError,
+        ) as exc:
             ledger, pool, db_problem = [], [], f"读不到账本：{exc}"
         queue, q_why = bridge.load(bridge.queue_path(), bridge.Queue)
         notes, n_why = bridge.load(bridge.notes_path(), bridge.Notes)
@@ -305,6 +462,7 @@ class Home:
         key = (
             repo.sha,
             self._records[0],
+            db_problem,
             now.date(),
             json.dumps(running, sort_keys=True),
         )
@@ -357,14 +515,45 @@ class Home:
             ledger_weeks=effort.ledger_by_week(ledger, mondays, runs),
             card_runs=runs,
             themes=_themes(f, rows),
+            models=self._model_names(repo),
+            db_problem=db_problem,
+            reports_missing="找不到这个文件夹"
+            if self.reports_dir and not self.reports_dir.is_dir()
+            else "",
         )
         out.picks = self._picks(repo, rows)
         out.outputs = self._eda_outputs(repo, rows)
         out.reading = self.reading() if self.reading else None
-        out.covers, out.covers_problem = self._cover_runs(repo, pool, rows, out.picks)
+        out.covers, out.covers_problem = self._cover_runs(
+            repo, pool, rows, out.picks, now
+        )
+        # the button opens the page of the run on the cover: one choice of run for both (G287)
+        out.picks = {
+            card: reports.follow(got, out.covers[card].run)
+            if card in out.covers
+            else got
+            for card, got in out.picks.items()
+        }
         out.figures, out.figures_problem = self._figures(out)
         out.sources = self._sources(out, db_problem)
         return out
+
+    def _model_names(self, repo: Repo) -> Dict[str, Dict[str, str]]:
+        """model id -> its short and its full name, its card and its strategy (cached while main stays as it is)."""
+        if self._model_cache[0] != repo.sha:
+            self._model_cache = (
+                repo.sha,
+                {
+                    k: {
+                        "short": curves.short_model(m),
+                        "name": str(m.get("name", "")),
+                        "card": str(m.get("card") or ""),
+                        "strategy": str(m.get("strategy_id") or ""),
+                    }
+                    for k, m in _by_id(_models(repo.files)).items()
+                },
+            )
+        return self._model_cache[1]
 
     def _eda_outputs(self, repo: Repo, rows: List[pipeline.Row]) -> Dict[str, Any]:
         """Each card's EDA folders with their committed files, sizes and one line each (cached while main stays as it is)."""
@@ -406,53 +595,89 @@ class Home:
         pool: List[Dict],
         rows: List[pipeline.Row],
         picks: Dict[str, reports.Reports],
+        now: datetime,
     ) -> Tuple[Dict[str, Any], str]:
-        """card -> the cover of its recorded run, read from the saved files; cached until the ledger or main moves."""
+        """card -> the cover of its recorded run, read from the saved files; cached until the ledger or main moves.
+
+        A run that cannot be read costs its own card its curve and nothing else; it is read again next time, and so is a
+        run recorded within the last day whose files are not all there yet.
+        """
         if self._reader is None:
             return {}, "没有给出 data 文件夹"
         key = (repo.sha, self._records[0])
-        if self._covers[0] == key:
+        same = self._covers[0] == key
+        want = self._covers_again if same else [r.id for r in rows]
+        if same and not want:
             return self._covers[1], self._covers[2]
-        problem = ""
         try:
             runs = records.runs(self.db)
-            reg = yaml.safe_load(repo.files.get(threads.MODELS, "")) or []
-            models = {
-                str(m["run"]): str(m["id"])
-                for m in reg
-                if isinstance(m, dict) and m.get("run")
-            }
-            curve_files = {
-                str(m["run"]): str(m["curve"])
-                for m in reg
-                if isinstance(m, dict) and m.get("run") and m.get("curve")
-            }
-            names = {
-                str(m["id"]): str(m.get("name", ""))
-                for m in reg
-                if isinstance(m, dict) and m.get("id")
-            }
-            found = curves.covers(
+        except (OSError, records.sqlite3.Error, ValueError) as exc:
+            self._covers = (None, {}, "")  # nothing is kept: the next view tries again
+            return {}, f"读不到保存的运行：{exc}"
+        reg = _models(repo.files)
+        models = {str(m["run"]): str(m.get("id", "")) for m in reg if m.get("run")}
+        curve_files = {
+            str(m["run"]): str(m["curve"])
+            for m in reg
+            if m.get("run") and m.get("curve")
+        }
+        names = {str(m["id"]): str(m.get("name", "")) for m in reg if m.get("id")}
+        shorts = {k: curves.short_model(m) for k, m in _by_id(reg).items()}
+        own = reports.spec_folders(picks)
+
+        def read(cards: List[str]) -> Dict[str, Any]:
+            return curves.covers(
                 runs,
                 pool,
-                [r.id for r in rows],
+                cards,
                 self._reader,
                 lambda p: self._text(repo, p),
                 models,
                 curve_files,
                 lambda p: self._blob(repo, p),
-                {
-                    card: got.backtest.page.root.rsplit("/", 1)[-1]
-                    for card, got in picks.items()
-                    if got.backtest and got.backtest.page.where == "repo"
-                },
+                own,
             )
-            for c in found.values():
-                c.model_name, c.bench_name = names.get(c.model, ""), names.get(
-                    c.bench_model, ""
-                )
-        except (OSError, records.sqlite3.Error, ValueError) as exc:
-            found, problem = {}, f"读不到保存的运行：{exc}"
+
+        bad: Dict[str, str] = {}
+        try:
+            got = read(want)
+        except (
+            Exception
+        ):  # one run's file is not what it should be: read the cards one by one
+            LOG.exception("the saved runs could not be read together")
+            got = {}
+            for card in want:
+                try:
+                    got.update(read([card]))
+                except Exception as exc:
+                    bad[card] = type(exc).__name__
+                    got.update(_unread_cover(runs, pool, card, own.get(card, ""), exc))
+        found = {**(self._covers[1] if same else {}), **got}
+        fresh = {
+            x["run"]
+            for x in runs
+            if not x.get("late") and now - x["at"] < STILL_WRITING
+        }
+        writing = []
+        for card, c in got.items():
+            c.model_name = names.get(c.model, "")
+            c.bench_name = names.get(c.bench_model, "")
+            c.model_short = shorts.get(c.model, "")
+            c.bench_short = shorts.get(c.bench_model, "")
+            if c.problem.startswith(curves.MISSING) and c.run in fresh:
+                writing.append(card)
+                c.problem = "曲线文件还没写好，稍后自动再读"
+        try:
+            strengths.attach(got, rows, runs, self._reader)
+        except Exception:  # the sentences are lost, the cards and curves stay
+            LOG.exception("no sentence written for the covers")
+        self._covers_again = sorted({*bad, *writing})
+        problem = (
+            "这几张卡的运行读不出来，别的不受影响："
+            + "；".join(f"{card}（{why}）" for card, why in bad.items())
+            if bad
+            else ""
+        )
         self._covers = (key, found, problem)
         return found, problem
 
@@ -489,16 +714,33 @@ class Home:
         for card, places in want.items():
             for where, path in places:
                 file = self.reports_dir / path if where == "reports" else None
+                key: Any = None
                 try:
                     key = (path, file.stat().st_mtime_ns) if file else ids.get(path)
                     if key not in self._figures_read:
                         text = (
                             file.read_bytes() if file else self._blob(v.repo, path)
                         ).decode("utf-8", "replace")
-                        self._figures_read[key] = (figures.read(text, path), "")
-                except (OSError, ValueError, KeyError, TypeError) as exc:
-                    self._figures_read[key] = (None, f"{path}：{type(exc).__name__}")
+                        bills = self._reader.bills if self._reader else None
+                        got_one = (
+                            figures.WORDS
+                            if figures.wants_words(text, path)
+                            else figures.read(text, path, bills)
+                        )
+                        self._figures_read[key] = (
+                            got_one,
+                            "" if got_one else _no_figure(card, path, text),
+                        )
+                except Exception as exc:  # one page's slip costs one card its picture
+                    LOG.warning("no figure read from %s", path, exc_info=True)
+                    key = key or path
+                    self._figures_read[key] = (
+                        None,
+                        f"{card} 的图读不出来：{path.rsplit('/', 1)[-1]} {_what_is_wrong(exc)}",
+                    )
                 kept[key] = self._figures_read[key]
+                if kept[key][0] is figures.WORDS:
+                    break  # its page asks for words
                 if kept[key][0]:
                     found[card] = kept[key][0]
                     break
@@ -511,24 +753,37 @@ class Home:
 
     def _sources(self, v: View, db_problem: str) -> List[Source]:
         fetched = self.src.last_fetch()
-        at = f"{fetched:%m-%d %H:%M}" if fetched else "从未"
-        git = f"{self.src.ref} 提交 {v.repo.sha[:8]}（{v.repo.at:%m-%d %H:%M}），上次抓取 {at}"
+        same_day = fetched and fetched.date() == v.repo.at.date()
+        at = (
+            (f"{fetched:%H:%M}" if same_day else f"{fetched:%m-%d %H:%M}")
+            if fetched
+            else ""
+        )
+        git = f"{v.repo.at:%m-%d %H:%M} 的版本，" + (f"{at} 抓取" if at else "还没抓取过")
         missing = {"missing": "没有这个文件"}
+        newest = max((r["at"] for r in v.ledger), default=None)
         out = [
-            Source("卡片、探索分析、设定、报告、合并记录、章程", v.now, git, "上次抓取为止", self.fetch_error),
             Source(
-                "GitHub 的已合并 PR 列表（补上没有自己合并提交的）",
+                "卡片、探索分析、设定、报告、合并记录、章程",
+                v.now,
+                git,
+                "上次抓取为止",
+                self.fetch_error,
+                f"{self.src.ref} 提交 {v.repo.sha[:8]}",
+            ),
+            Source(
+                "GitHub 上已合并改动的列表",
                 self._github[2] or v.now,
-                f"{len(v.prs) - len(v.repo.prs)} 个只在这份列表里"
+                f"补上了合并记录里没有的 {len(v.prs) - len(v.repo.prs)} 个"
                 if not v.github_problem
                 else "—",
                 "上次抓取为止",
                 v.github_problem,
             ),
             Source(
-                "信号账本、策略池",
+                "账本和策略池",
                 v.now,
-                f"最后一行 {v.ledger[-1]['at']:%m-%d %H:%M}" if v.ledger else "空",
+                f"最新一行 {newest:%m-%d %H:%M}" if newest else "—" if db_problem else "空",
                 "实时",
                 db_problem,
             ),
@@ -544,15 +799,17 @@ class Home:
             Source(
                 "讨论记录文件",
                 v.now,
-                f"{len(v.notes)} 条",
+                f"{len(v.notes)} 条"
+                if v.notes_problem != "missing"
+                else "还没有人写过",  # an optional file: nobody has used it yet, nothing is broken
                 "实时",
-                missing.get(v.notes_problem, v.notes_problem),
+                v.notes_problem if v.notes_problem != "missing" else "",
             ),
             Source(
                 "保存的运行（策略卡片封面的收益曲线）",
                 v.now,
                 f"{len(v.covers)} 张卡有记录的运行，{sum(1 for c in v.covers.values() if c.curve)} 条曲线",
-                "账本或 main 变了才重读",
+                "有新记录时重读",
                 v.covers_problem,
             ),
             Source(
@@ -570,20 +827,72 @@ class Home:
                 _zh_gaps(v.rows),
             ),
         ]
+        if self.reports_dir:
+            pages = [] if v.reports_missing else reports.names_in(self.reports_dir)
+            out.append(
+                Source(
+                    "研究报告文件夹（只在这台电脑上）",
+                    v.now,
+                    f"{len(pages)} 页" if not v.reports_missing else "—",
+                    "实时",
+                    v.reports_missing,
+                )
+            )
+        for p, why in sorted(v.repo.unread.items()):
+            name = p.rsplit("/", 1)[-1]
+            out.append(
+                Source(
+                    f"读不出来的文件：{name}",
+                    v.now,
+                    "—",
+                    "上次抓取为止",
+                    f"{name} {why}：{WITHOUT.get(name, '相关卡片的阶段可能不对')}",
+                    p,
+                )
+            )
+        broken = {r.id: r.unread for r in v.rows if r.verdict == pipeline.UNREAD}
+        if broken:
+            out.append(
+                Source(
+                    "记录读不出来的卡",
+                    v.now,
+                    f"{len(broken)} 张",
+                    "上次抓取为止",
+                    "；".join(f"{c}：{'、'.join(why)}" for c, why in broken.items()),
+                )
+            )
+        stray = {
+            r.id: [p.name for p in reports.misnamed(v.picks[r.id])]
+            for r in v.rows
+            if r.id in v.picks
+        }
+        if any(stray.values()):
+            out.append(
+                Source(
+                    "名字不合规则的报告页（卡片上没有它的按钮）",
+                    v.now,
+                    "名字要写成 日期_卡号_短名_种类.html",
+                    "上次抓取为止",
+                    "；".join(
+                        f"{c} 有页面但名字不合规则：{'、'.join(names)}"
+                        for c, names in stray.items()
+                        if names
+                    ),
+                )
+            )
         b = self.browser() if self.browser else None
         if b is not None:
             built = (
-                f"{b.tests} 个试验页，建了 {b.seconds:.0f} 秒（commit {b.sha[:8]}）"
-                if b.built_at
-                else "还没建过"
+                f"{b.built_at:%m-%d %H:%M} 建好，{b.tests} 个试验页" if b.built_at else "还没建过"
             )
             out.append(
                 Source(
                     "研究浏览器的试验页（只读保存的结果，不回测）",
                     b.built_at or v.now,
                     built,
-                    "main 变了才重建",
+                    "有新记录时重建",
                     ("上次重建失败，旧页面还在：" + b.problem) if b.problem else "",
+                    f"建了 {b.seconds:.0f} 秒，提交 {b.sha[:8]}" if b.built_at else "",
                 )
             )
         return out
@@ -618,17 +927,20 @@ class Home:
             if self._changes[0] == repo.sha
             else self.card_changes(repo.sha, repo.history)
         )
+        if self._wide[0] != repo.sha:
+            self._wide = (repo.sha, threads.spread(repo.history, changes, v.rows))
         pre = {}
         for s in row.specs:
             try:
-                pre[s.folder] = json.loads(f.get(f"{s.folder}/precheck.json", "{}"))
+                got = json.loads(f.get(f"{s.folder}/precheck.json", "{}"))
             except ValueError:
-                pre[s.folder] = {}
+                got = {}
+            pre[s.folder] = got if isinstance(got, dict) else {}
         tracker = threads.tracker_entries(f)
         texts = [("卡片", pipeline.cards(f[pipeline.IDEAS])[card][1])]
         texts += [("探索分析", f.get(f"{e.folder}/eda.md", "")) for e in row.edas]
         texts += [("研究日志", h + b) for _, h, b, _ in tracker if threads.names(card, h)]
-        models = yaml.safe_load(f.get(threads.MODELS, "")) or []
+        models = _models(f)
         family = threads.families(pipeline.cards(f[pipeline.IDEAS]), models)
         by_id = {r.id: r for r in v.rows}
         return {
@@ -641,6 +953,8 @@ class Home:
                 pre,
                 tracker,
                 v.notes,
+                texts[0][1],
+                self._wide[1],
             ),
             "family": [by_id[c] for c in family.get(card, [])],
             "decisions": threads.decisions(row, texts),
@@ -655,10 +969,13 @@ def _themes(files: Dict[str, str], rows: List[pipeline.Row]) -> List[Dict]:
         if not re.search(r"/themes/[^/]+/theme\.yaml$", p):
             continue
         t = _dict(text)
+        if not t.get("theme"):  # it cannot be read: the table of sources says so
+            continue
         mine = [r for r in rows if r.theme == t.get("theme")]
         out.append(
             {
                 "theme": str(t.get("theme")),
+                "zh": str(t.get("zh") or ""),
                 "opened": str(t.get("opened", "")),
                 "open": t.get("status") == "open",
                 "folder": p.rsplit("/", 1)[0],

@@ -12,6 +12,7 @@
 #   bottom third; at least 15 funds. The study took the thirds at the previous month-end; the signal takes them 21
 #   sessions back.
 #   Gate: F(t) > 0 gives the score; otherwise no fund has a score that day, so the book is flat and earns bills.
+#   (Note, 2026-12-23, after the run: the screen's no-trade band kept about 23% of the book invested while paused.)
 #   Horizon 21 sessions, gate and rank read every 5 sessions (a state made of one month of returns is stale a month
 #   later; fixed before the run). Screen rule set 3, universe rules 2, cross-sectional, research clock 2025-09-30.
 #

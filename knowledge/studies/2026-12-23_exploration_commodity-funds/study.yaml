@@ -1,0 +1,34 @@
+id: 2026-12-23_exploration_commodity-funds
+date: 2026-12-23
+title: "Exploration: commodity funds, why holding them loses (serves IDEA-053)"
+question: "How far do futures-based commodity funds fall behind the price they are named after and in which years, what does rolling cost, and how do they sit beside inflation, the dollar, recessions, stocks and Treasuries?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: "Commodity funds, stock and Treasury ETFs, daily total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [USO, UNG, USL, BNO, DBO, GSG, DBA, CORN, WEAT, SOYB, CPER, GLD, SLV, PPLT, PALL, SPY, IEF]
+    read_from: 2004-11-01
+    frequency: [daily, monthly]
+    check: signed-off
+    note: "CPER prints of 2014-12-04 and 2015-02-02 have no volume and are wrong (ETF-KI-2, ETF-KI-7): a session without volume is joined to the next traded one. DBC and UGA are not in the lake"
+  - name: "Nearest four NYMEX energy contracts as published by the EIA"
+    dataset: eia/futures_chain/nymex_energy_nearby/1d
+    series: [CL, NG, RB]
+    read_from: 1993-01-01
+    read_to: 2024-04-05
+    frequency: [daily, monthly]
+    check: signed-off
+    note: "history only, the source stopped on 2024-04-05; gasoline has no second source. The nearest contract stands in for the price; it is not a spot price, and no spot series is in the lake. RES-001 holds crude and heating oil of 1970-1992: read from 1993"
+  - name: "CPI, dollar index, 10-year real yield and breakeven, fed funds, bills, Baa spread"
+    dataset: fred/macro/global/native
+    series: [CPIAUCSL, DTWEXBGS, DFII10, T10YIE, DFF, DTB3, BAA10Y]
+    read_from: 1993-01-01
+    frequency: [daily, monthly]
+    check: signed-off
+    note: "latest vintages on reference dates, for description only"
+report: 2026-12-23_商品基金_数据探索.html
+ideas: []
+reviews: [IDEA-053]
+verdict: "Description only, no look spent, nothing screened again. From 2007 to 2023 the nearest crude contract rose 17% and USO lost 84%; natural gas fell 66% and UNG 99.6% (2008-2023). UNG's yearly shortfall of 28.1 log points is 26.6 points of contract slope (correlation 0.998 in the same year); USO's 12.8 is 8.3 of slope plus 2020, and three years (2009, 2016, 2020) are 75% of it. USL, spread over 12 months, lost 3% against USO's 73% from 2010-07 to 2025-09. GSG's 12-month return moves with CPI (+0.79; +0.85 to 2020), gold's hardly does (+0.03; +0.30 to 2020), and the Treasury's -0.55 is the inflation from 2021 on (-0.06 to 2020). But GSG falls in the worst stock months (-3.1% at 10% volatility; gold +0.9%). The dollar link of commodities (-0.63) is gone from 2022 (-0.01). Crude is backwardated at 41% of month-ends, in runs of years; natural gas at 20%, mostly season."
+next_step: "None planned. Missing: a spot price series (EIA or FRED spot), DBC and UGA, and energy contracts after 2024-04-05."

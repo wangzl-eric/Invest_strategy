@@ -14,7 +14,10 @@ where the gate is weak.
 - **The crashes the gate misses, the scale misses too.** The trend gate was not fully out before the trough of three
   fast crashes: 1997-02, 1997-10 and 2018-02. In all three, the held scale reached 0.5 only at or after the trough
   (37, 18 and 24 sessions after the peak, against troughs at 37, 14 and 9). In 2018-02 it was still 1.0 at the
-  trough. These are crashes that start from calm: volatility rises only once the first leg is done. That is IDEA-009's
+  trough. These falls were short and shallow (9 to 37 sessions, 10 to 11%): volatility rises only once the first leg is done.
+  Corrected 2026-12-23 (G280): the first version said all three start from calm; in 1997 volatility was already about 1.5
+  times its median and the scale stood at 0.65 and 0.67 at the peak, while 1998, 2020 and 2025 started from a scale near 1
+  and were caught. That is IDEA-009's
   latency, and here it binds exactly in the residual the card was meant to cover.
 - **Where the scale is in time, the gate is too.** In the other three fast crashes (1998, 2020, 2025) the scale was at
   ≤ 0.5 before the trough, but the gate was already at 0 by then or at the same session (2020: both at 12 sessions).
@@ -28,6 +31,9 @@ The premium Moreira and Muir describe may exist over all months. As a crash hedg
 scale buys almost no protection the gate lacks, and it costs turnover.
 
 ## 2. Implications: results
+
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `power_measured` was refuted because the power was under 0.20 (history: that line was abolished on 2026-12-21, DX165); it says nothing about the market.*
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_scale_vs_gate (trace).
@@ -123,9 +129,9 @@ declared and did not run. `power_measured` read 0.104, under the plan's 0.20 run
 ## 8. Conclusion
 
 Recommendation: close
-Reason: The who and pressure links hold: 23 of 27 crisis months are equity-led and SPY's volatility clusters (rank correlation 0.65). But the trace the card depends on is refuted. In the three fast crashes the trend gate missed (1997-02, 1997-10, 2018-02), the vol scale also reached 0.5 only at or after the trough, because those crashes start from calm. In the other three fast crashes the gate was already out. So the scale adds almost nothing to the narrowed IDEA-086 gate, it is largely the recorded rv_stress input (−0.88), and the power read is 0.104. Fast crashes from calm are not hedgeable by any backward-looking rule in this book; a hedge for them needs a forward-looking price such as options, which IDEA-085 found too expensive.
+Reason: The who and pressure links hold: 23 of 27 crisis months are equity-led and SPY's volatility clusters (rank correlation 0.65). But the trace the card depends on is refuted. In the three fast crashes the trend gate missed (1997-02, 1997-10, 2018-02), the vol scale also reached 0.5 only at or after the trough, because those falls were short and shallow (9 to 37 sessions, 10 to 11%; the first version said "start from calm", corrected 2026-12-23). In the other three fast crashes the gate was already out. So the scale adds almost nothing to the narrowed IDEA-086 gate, it is largely the recorded rv_stress input (−0.88), and the power read is 0.104. A short fall of about 10% is over before a rule that reads past prices reacts; a hedge for it needs a forward-looking price such as options, which IDEA-085 found too expensive.
 Concluded: 2026-12-11
-Lead decision: close (lead, 2026-12-11). In the three fast crashes the trend gate misses, all three starting from calm, the scale reaches 0.5 only at or after the trough; on top of the gate it removes at most 0.11 of the SPY leg at the trough, it is largely the recorded rv_stress input (−0.88), and the power read is 0.104. The fast-crash leg has now failed three ways (puts too dear in IDEA-085, trend and vol scaling too late here), so the theme carries on with the narrowed IDEA-086 spec only.
+Lead decision: close (lead, 2026-12-11). In the three fast crashes the trend gate misses, all three starting from calm (correction 2026-12-23: all three short and shallow; only 2018 started from calm), the scale reaches 0.5 only at or after the trough; on top of the gate it removes at most 0.11 of the SPY leg at the trough, it is largely the recorded rv_stress input (−0.88), and the power read is 0.104. The fast-crash leg has now failed three ways (puts too dear in IDEA-085, trend and vol scaling too late here), so the theme carries on with the narrowed IDEA-086 spec only.
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or

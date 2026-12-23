@@ -5,6 +5,8 @@ import base64
 import io
 import json
 
+import numpy as np
+import pandas as pd
 import pytest
 
 from alpha_research.research_pack.home import figures
@@ -75,7 +77,9 @@ def test_the_shared_growth_chart_and_a_table_of_figures_are_read():
     book = f'<div id="c1" class="book-chart"><p class="bc-cap">图 1 训练期</p><script>var D={json.dumps(d)},ID="c1"</script></div>'
     f = figures.read(book, "p.html")
     assert (f.title, [s.name for s in f.series]) == ("图 1 训练期", ["M-001 甲", "乙"])
-    assert figures.short(f) == "收益曲线：甲、乙"  # its caption gives dates and settings only
+    # its caption gives dates and settings only; without a bill rate the lines cannot be brought to one volatility
+    assert figures.short(f) == "收益曲线。各条线波动不同，不能直接比高低"
+    assert [q[2] for q in figures.keys(f)] == ["甲", "乙"]
     figs = f'<h2>各类</h2><div id="k"></div><script>const FIGS={{"k":{{"data":{LINE},"layout":{{}}}}}};</script>'
     assert figures.read(figs, "p.html").title == "各类"
 
@@ -100,14 +104,19 @@ def test_the_chart_library_inside_a_page_is_not_read(monkeypatch):
     assert figures.read(long_chart, "p.html").series[0].y == [5.0, 6.0]
 
 
-def test_a_tall_sheet_of_panels_shows_its_top_on_the_cover():
+def test_a_tall_sheet_of_panels_gives_way_unless_its_page_names_it():
     from PIL import Image
 
     def size(uri):
         return Image.open(io.BytesIO(base64.b64decode(uri.split(",")[1]))).size
 
     img = '<img src="data:image/png;base64,{}">'
-    f = figures.read(img.format(png(1000, 1600)), "p.html")
+    tall = img.format(png(1000, 1600))
+    assert figures.read(tall, "p.html") is None
+    assert figures.read(img.format(png(1600, 200)), "p.html") is None  # a thin strip
+    f = figures.read(tall + img.format(png(1600, 700)), "p.html")
+    assert size(f.picture) == (1100, 481)
+    f = figures.read(tall.replace("<img", "<img data-cover"), "p.html")
     assert size(f.thumb) == (560, 280) and size(f.picture) == (875, 1400)
     f = figures.read(img.format(png(1600, 700)), "p.html")
     assert size(f.thumb) == (560, 245)
@@ -162,3 +171,198 @@ def test_the_drawing_keeps_the_extremes_and_escapes_names():
     )
     assert 28 < top < 40  # the one high day is still there, below the label
     assert "<b>" not in small and figures.LABEL in small
+
+
+def growth_page(books, tag="", cash=None, cap="图 1 超额收益，日度"):
+    """A page with one shared growth chart; ``books`` is [(name, colour, width, daily returns)]."""
+    days = pd.bdate_range("2015-01-01", periods=len(books[0][3]) + 1)
+    d = {
+        "dates": [f"{q:%Y-%m-%d}" for q in days],
+        "cash": cash,
+        "books": [
+            {
+                "name": n,
+                "line": {"color": c, "width": w},
+                "y": [1.0, *np.cumprod(1 + r).tolist()],
+            }
+            for n, c, w, r in books
+        ],
+    }
+    return (
+        f'<div id="c1" class="book-chart"{tag}><p class="bc-cap">{cap}</p>'
+        f'<script>var D={json.dumps(d)},ID="c1"</script></div>'
+    )
+
+
+def moves(sd, seed, idle=0, n=756):
+    r = np.random.default_rng(seed).normal(0.0003, sd, n)
+    r[:idle] = 0.0
+    return r
+
+
+def vol(s):
+    y = pd.Series(s.y).dropna()
+    return float(y.pct_change().std() * 252**0.5)
+
+
+def test_a_growth_cover_brings_every_line_to_the_same_volatility():
+    page = growth_page(
+        [
+            ("M-9 对照", "#7f7f7f", 1.5, moves(0.012, 1)),
+            ("M-8 策略（扣成本）", "#d62728", 3.2, moves(0.003, 2, idle=60)),
+        ]
+    )
+    f = figures.read(page, "p.html")
+    assert [s.name for s in f.series] == ["M-8 策略（扣成本）", "M-9 对照"]  # the strategy first
+    assert [vol(s) for s in f.series] == pytest.approx([0.10, 0.10], abs=1e-3)
+    # the 60 days without a position are neither drawn nor counted
+    assert f.start == "2015-03-27" and len(f.series[0].x) == 756 - 60 + 1
+    assert all(s.y[0] == 1.0 for s in f.series)
+    assert figures.short(f) == "收益曲线，同样 10% 波动，从 2015-03-27 起"
+    assert figures.keys(f) == [("f1", "■", "策略"), ("f0", "■", "对照")]
+    drawing = figures.svg(f)
+    assert drawing.index('class="fl f0"') < drawing.index('class="fl f1"')  # on top
+
+
+def test_interest_on_cash_is_taken_off_before_the_lines_are_scaled():
+    books = [("策略", "#1f5fbf", 3.2, moves(0.004, 3) + 0.0001)]
+    page = growth_page(books, cap="图 1 总收益")
+    f = figures.read(page, "p.html", lambda days: pd.Series(0.0001, index=days))
+    y = pd.Series(f.series[0].y).pct_change().dropna()
+    want = pd.Series(moves(0.004, 3))
+    assert y.mean() / y.std() == pytest.approx(want.mean() / want.std(), abs=2e-3)
+    assert f.same_vol and not f.cash_in
+    # a book whose idle money earned nothing: the rate would be taken off money that is not there
+    held = np.where(np.arange(756) % 3 == 0, moves(0.004, 3), 0.0)
+    page = growth_page([("策略", "#1f5fbf", 3.2, held)], cap="图 1 总收益")
+    f = figures.read(page, "p.html", lambda days: pd.Series(0.0001, index=days))
+    assert f.cash_in and "没有扣现金利息" in figures.short(f)
+
+
+def test_a_chart_its_page_already_scaled_is_not_scaled_twice():
+    books = [("策略", "#1f5fbf", 3.2, moves(0.004, 3))]
+    f = figures.read(growth_page(books, tag=' data-same-vol="open"'), "p.html")
+    assert f.same_vol and not f.mults
+    assert vol(f.series[0]) == pytest.approx(moves(0.004, 3).std(ddof=1) * 252**0.5)
+    f = figures.read(chart("a", tag=' data-same-vol="open"'), "p.html")
+    assert f.series[0].y == [1.0, 3.0, 2.0]
+    assert figures.short(f) == "收益曲线，同样 10% 波动"
+
+
+def test_the_abolished_chance_to_pass_is_never_a_cover():
+    img = '<img alt="{}"{} src="data:image/png;base64,' + png(1600, 700) + '">'
+    old = img.format("Pass probability of the screen", " data-cover")
+    assert figures.read(old, "p.html") is None
+    assert figures.read(old + img.format("the score by class", ""), "p.html").picture
+    assert (
+        figures.read(chart("a", layout='{"title":{"text":"通过概率"}}'), "p.html") is None
+    )
+    # nor the books an idea would be judged against, unless the page says so
+    base = "The base book and 60/40"
+    assert figures.read(img.format(base, ""), "p.html") is None
+    assert figures.read(img.format(base, ' data-cover="底仓"'), "p.html").own == "底仓"
+    shown = {"data": {"image/png": png(1600, 700)}}
+    cell = {
+        "cell_type": "code",
+        "source": ["W.image(HERE / 'figures/power.png')"],
+        "outputs": [shown],
+    }
+    assert figures.read(notebook(cell), "eda.ipynb") is None
+    # nor any saved picture of a notebook: small, English, unreadable at the size of a cover (G284)
+    cell["source"] = ["W.image(HERE / 'figures/yield.png')"]
+    assert figures.read(notebook(cell), "eda.ipynb") is None
+
+
+def test_a_page_can_ask_for_words_and_can_word_its_cover():
+    assert figures.wants_words(chart("a", tag=' data-cover="none"'), "p.html")
+    assert not figures.wants_words(chart("a", tag=" data-cover"), "p.html")
+    f = figures.read(chart("a", tag=' data-cover="每次报警多赚多少"'), "p.html")
+    assert figures.short(f) == "每次报警多赚多少"
+    img = f'<img src="data:image/png;base64,{png(1600, 700)}">'
+    assert figures.short(figures.read(img, "p.html")) == "探索页里的图（英文原图，点开看大图）"
+    assert figures.short(figures.read(chart("a"), "p.html")) == "探索页里的图"
+    named = chart("a") + img.replace("<img", '<img data-cover="得分"')
+    assert figures.short(figures.read(named, "p.html")) == "得分"
+
+
+def test_what_the_small_drawing_leaves_out_is_said():
+    two = json.loads(LINE) + [
+        {"type": "scatter", "name": "利率", "x": ["2010-01-29"], "y": [5], "yaxis": "y2"}
+    ]
+    f = figures.read("<h2>斜率和利率</h2>" + chart("a", json.dumps(two)), "p.html")
+    assert figures.short(f) == "斜率和利率（这里只画了：甲）"
+    page = "studies/x/2026-12-21_IDEA-097_国债期限溢价_数据探索.html"
+    f = figures.Figure("斜率", page)
+    assert figures.lender(f, "IDEA-099") == "IDEA-097"
+    assert figures.lender(f, "IDEA-097") == ""
+    assert figures.shared(f, "IDEA-099") == "和 IDEA-097 共用"
+    assert figures.shared(f, "IDEA-097") == ""
+    f.source = "knowledge/studies/s/2026-12-23_商品基金_数据探索.html"  # a market's page: several cards open it
+    assert figures.shared(f, "IDEA-053") == "和别的卡共用"
+
+
+def test_lying_bars_keep_their_names_and_their_reference_line_when_small():
+    bars = '[{"type":"bar","orientation":"h","x":[0.01,0.03],"y":["2005–2012","全部"],"marker":{"color":["#1f5fbf","#b4b4b4"]}}]'
+    layout = json.dumps(
+        {
+            "shapes": [
+                {"type": "line", "x0": v, "x1": v, "y0": 0, "y1": 1, "yref": "y domain"}
+                for v in (0, 0.024)
+            ],
+            "annotations": [{"x": 0.024, "text": "12-1 动量 0.024"}],
+        }
+    )
+    f = figures.read("<h2>预测力</h2>" + chart("a", bars, layout), "p.html")
+    small = figures.svg(f)
+    assert ">2005–2012<" in small and ">全部<" in small
+    assert small.count('class="fref"') == 1  # the zero line is not a reference
+    assert figures.short(f) == "预测力；虚线：普通动量 0.024"
+    assert small.count('"fb f0"') == 1 and small.count('"fb f1"') == 1
+
+
+def test_a_cover_shows_the_lines_the_page_opens_with():
+    """A chart that opens at the same 10% volatility gives the cover those lines, not the saved ones (G276)."""
+    days = [f"2010-01-{n:02d}" for n in range(1, 31)]
+    y = [1.0, 1.02] * 15
+    d = {
+        "dates": days,
+        "books": [{"name": "M-001 甲", "y": y, "sharpe": "excess"}],
+        "same_vol": {"target": 0.10, "open": True},
+    }
+
+    def cover():
+        script = f'<script>var D={json.dumps(d)},ID="c1"</script>'
+        return figures.read(
+            f'<div id="c1" class="book-chart"><p class="bc-cap">图 1</p>{script}</div>',
+            "p.html",
+        )
+
+    assert max(cover().series[0].y) < 1.01  # 2% a day is about 32% a year
+    d["same_vol"]["open"] = False  # a page may still open as run: its cover does not
+    assert max(cover().series[0].y) < 1.01
+
+
+def _classes(names):
+    return figures.Figure(
+        "x",
+        "p.html",
+        series=[
+            figures.Series(name=n, x=[0, 1, 2, 3, 4, 5], y=[0.1] * 6, kind="bars")
+            for n in ("甲", "乙", "丙")
+        ],
+        x_kind="words",
+        x_words=names,
+        lying=True,
+    )
+
+
+def test_many_lying_bars_have_their_short_names_beside_them():
+    """IDEA-072's cover: six classes with three bars each left no room for a name above each bar (G284)."""
+    small = figures.svg(_classes(["美国行业", "国家和地区", "美国大盘", "商品", "利率", "信用"]))
+    assert small.count('text-anchor="end">') >= 6 and ">国家和地区<" in small
+    long = figures.svg(_classes(["一个很长很长的类别名字"] + ["商品"] * 5))
+    assert ">一个很长很长的类别名字<" in long  # no room beside: above the bar, in full
+
+
+def test_a_colour_key_takes_the_registry_s_short_name():
+    assert figures.brief("M-010 旧底仓：很长的说明", {"M-010": "旧底仓"}) == "旧底仓"

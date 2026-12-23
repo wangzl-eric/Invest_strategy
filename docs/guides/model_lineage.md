@@ -19,9 +19,9 @@ books, candidates, rungs of an allocator ladder, modules, signals, overlays and 
 | `change` | one line: what differs from the parent |
 | `card` | the IDEAS card (`IDEA-NNN`) or `null` |
 | `studies`, `prs` | repo paths and PR numbers |
-| `status` | `recorded` (formal review), `tested` (exploration or training years), `rejected`, `benchmark`, `superseded`, `running` |
+| `status` | `recorded` (formal review), `tested` (exploration or training years), `rejected`, `benchmark`, `superseded`, `running`, `not_run` (designed, never run) |
 | `first_seen` | the date the model was first drawn |
-| optional | `strategy_id`, `runner`, `run` (pool entries); `curve` (G237: `<committed .csv/.csv.gz>#<column>[-<column>][@<from>:<to>]`, the saved daily returns a late run's cover draws; needs `run`, checked for file and column; a line to beat is its own `benchmark` entry whose `run` is `<run>#对照`); `on_branch` (its study is on an unmerged PR branch); `uncertain: <reason>` |
+| optional | `short` (G284: what a legend or a colour key writes after the id, Chinese, at most 12 characters; the page shows `name` without it), `strategy_id`, `runner`, `run` (pool entries); `curve` (G237: `<committed .csv/.csv.gz>#<column>[-<column>][@<from>:<to>]`, the saved daily returns a late run's cover draws; needs `run`, checked for file and column; a line to beat is its own `benchmark` entry whose `run` is `<run>#对照`); `on_branch` (its study is on an unmerged PR branch); `uncertain: <reason>` |
 
 A fact that cannot be pinned from the repo is written as `uncertain: <reason>`, never guessed.
 
@@ -30,6 +30,8 @@ with an existing id: `BookSpec("M-010 旧底仓：风险平价＋趋势门控", 
 registry name, but it must still say what the model is. Made-up data (example pages, tests) starts with `示例` instead.
 `python -m knowledge.shared.book_chart check <page>` refuses a book_chart page whose curves lack an id, so an older page
 is migrated when it is next changed (pre-commit checks new and changed pages only).
+The chart opens with every curve at the same 10% volatility a year (G275, G276), so pass `cash=` for books that hold cash
+or `BookSpec(..., excess=True)` for returns above cash; `same_vol="not-a-contest"` with its reason is the one exception.
 
 ## 2. The inspired-by line on IDEAS cards
 

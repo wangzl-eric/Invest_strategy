@@ -12,7 +12,7 @@ Daily (CME, 2010-06 on):
   r~_t = k_{t-1} r^fly_t.
 - P_t = cumulative sum of r~; z_t = (P_t - mean) / sd over the 252 sessions through t.
 - q_t = -clip(z_{t-1}, -2, 2) / 2, held from settle t to t+1: book_{t+1} = q_t r~_{t+1}.
-- Costs (1x): half a tick (ZT 1/256, ZF 1/128, ZN 1/64 of a point) plus USD 1.50 per contract traded, on the
+- Costs (1x): meant as half a tick, charged as a full one (ZT 1/256, ZF 1/128, ZN 1/64 of a point; see HALF_TICK) plus USD 1.50 per contract traded, on the
   daily change of each leg's exposure and on both sides of each leg's roll.
 
 Weekly (pysystemtrade US2/US5/US10, to 2010-05-31, SL-001): the same with 156-week factor windows, a 104-week z and
@@ -32,6 +32,8 @@ LEGS = ("ZT", "ZF", "ZN")
 PST = {"ZT": "US2", "ZF": "US5", "ZN": "US10"}
 START = "2010-06-01"
 PST_START, PST_END = "1993-01-01", "2010-05-31"
+# Correction, 2026-12-23: these are FULL ticks for ZF and ZN (and for ZT since 2019), so the saved run charged about
+# twice the bid-ask cost. The values stay: they are what the recorded numbers were made with.
 HALF_TICK = {"ZT": 1 / 256, "ZF": 1 / 128, "ZN": 1 / 64}  # points of 100
 FACE = {"ZT": 200_000, "ZF": 100_000, "ZN": 100_000}
 FEE = 1.50  # USD per contract

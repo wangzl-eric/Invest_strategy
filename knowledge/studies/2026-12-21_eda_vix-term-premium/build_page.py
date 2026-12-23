@@ -19,27 +19,41 @@ import plotly.graph_objects as go
 
 from knowledge.shared.book_chart import plotly_script
 from knowledge.shared.notation import notation_table
+from knowledge.shared.table_fold import short
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "2026-12-21_IDEA-108_做空VIX期货_数据探索.html"
 J = lambda p: json.loads((HERE / p).read_text())  # noqa: E731
 
-K_DESC = "描述性检验 · 2026-12-21 运行 · 数据到 2025-09-30"
-K_LOOK = "记录的 P7 看数 · 2026-12-21 记录一次 · 训练期 2013-07 到 2021-12（102 个月）· 信号账本第 83、84 行"
-K_POST = "事后描述 · 看数之后算的 · 训练期 102 个月 · 不加看数，不决定任何事"
-K_EVT = "事件研究 · 2026-12-21 · 每日数据到 2025-09-30 · 页面只在本机（git 忽略）"
-STATUS = {"holds": "成立", "refuted": "<b>被否定</b>", "undecided": "未定（描述）"}
+K_DESC = "2026-12-21 算 · 数据到 2025-09-30"
+K_LOOK = "2026-12-21 记录一次 · 2013-07 到 2021-12（102 个月）"
+K_POST = "看到结果之后算的 · 2013-07 到 2021-12（102 个月）"
+STATUS = {"holds": "成立", "refuted": "<b>不成立</b>", "undecided": "说不清"}
 LINK = {"who": "谁付钱", "pressure": "压力", "trace": "痕迹", "returns": "收益"}
 CN = {
-    "who_positions": "对冲方做多、投机方做空（CFTC 持仓）", "contango_share": "期货大多时候高于 VIX（升水）",
-    "roll_down_by_tenor": "越近到期，期货往 VIX 滑得越快", "beta_and_convexity": "对冲掉线性部分后，剩下的是卖凸性",
-    "crash_size": "崩盘测算（固定权重 10%）", "premium_in_high_vol": "VIX 高于 25 的月份，溢价更小",
-    "calm_before_shock": "大亏之前市场平静（VIX 低于 15）", "hedge_in_drawdowns": "股市回撤时 ES 对冲接住多少",
-    "open_interest_around_shocks": "冲击前后的持仓量（ETP 规模不可测，只看能看到的）", "payers_leave": "付钱的人在 2018、2021 后变少了吗",
+    "who_positions": "谁在买，谁在卖", "contango_share": "期货大多时候比恐慌指数贵",
+    "roll_down_by_tenor": "越快到期，期货往指数滑得越快", "beta_and_convexity": "扣掉股票的部分，剩下的是卖保险",
+    "crash_size": "崩盘测算（拿账户的 10%）", "premium_in_high_vol": "恐慌指数高的月份，赚得更少吗",
+    "calm_before_shock": "大亏之前市场很平静", "hedge_in_drawdowns": "股市大跌时，卖标普能接住多少",
+    "open_interest_around_shocks": "冲击前后的持仓量", "payers_leave": "买保险的人后来变少了吗",
+}  # fmt: skip
+# table 1 in Chinese: implication, refutation line, what the data show (English original in eda_plan.md / eda_results.json)
+T1 = {
+    "who_positions": ("买保险的人拿多头，投机者拿空头", "2012 到 2021 年里，超过一半的周投机者是净多头",
+                      "只有 7% 的周投机者（杠杆基金）是净多头；买保险的一方（交易商和资产管理人）92% 的周是净多头，14 年年年如此"),
+    "contango_share": ("期货大多时候比恐慌指数高", "期货更贵的日子不到 55%", "84% 的交易日期货更贵"),
+    "roll_down_by_tenor": ("离到期越近，价格往指数滑得越快，钱就赚在这里", "快到期的一段是平的", "每天滑 0.34%、0.26%、0.17%、0.09%，越近越快"),
+    "beta_and_convexity": ("扣掉股票的部分以后，剩下的是“平时收一点、暴跌时大赔”", "只量大小，不判断", "标普最差的 5% 的日子里，它平均亏 11.14%，其中 10.72% 来自股票"),
+    "crash_size": ("最坏的情形：按事先定的，拿账户的 10%", "2018 年 2 月或 2020 年 3 月亏掉账户的 10% 以上", "2018 年 2 月最多亏 11.2%，2020 年 3 月最多亏 15.9%"),
+    "premium_in_high_vol": ("月初恐慌指数高于 25 的月份，剩下的部分更小或者为负", "只量大小，不判断", "这些月份平均每月 0.27%，其他月份 −0.96%，和事先想的相反"),
+    "calm_before_shock": ("大亏都从平静的时候开始（之前 21 天恐慌指数低于 15）", "不到一半的大亏从平静开始", "25 次里有 16 次"),
+    "hedge_in_drawdowns": ("股市大跌时，卖标普只能接住股票那部分，剩下的还是亏", "只量大小，不判断", "大跌的日子里它合计亏 260%，扣掉股票以后反而是 +42%"),
+    "open_interest_around_shocks": ("持仓量在冲击之前上升，之后下降", "量不了，只看能看到的部分", "3 次里只有 1 次之前上升，3 次之后都下降"),
+    "payers_leave": ("2018 和 2021 年以后，买保险的人少了", "只量大小，不判断", "持仓量和期货更贵的日子都在减少（表 6）"),
 }  # fmt: skip
 FAIL = {
-    "vol_spike": "波动骤升",
-    "high_vol": "高波动",
+    "vol_spike": "波动突然变大",
+    "high_vol": "市场动荡",
     "low_vol": "低波动、拥挤",
     "equity_drawdown": "股市回撤",
     "post_2021": "2021 年之后",
@@ -82,64 +96,47 @@ def main() -> None:
     hd = res["hedge_in_drawdowns"]["numbers"]
 
     # ---------------------------------------------------------------- tables
-    t1 = tbl(
-        ["检验", "环节", "推论", "被否定的条件", "结果", "要点"],
-        [
+    t1 = short(
+        tbl(
+            ["看什么", "哪一步", "事先的推论", "什么算推翻", "数据显示", "结果"],
             [
-                CN[c],
-                (
-                    LINK[r["link"]]
-                    if r["link"] in LINK
-                    else "失效条件：" + FAIL.get(r["link"].split(":", 1)[1], "不可测")
-                ),
-                r["implication"],
-                r["refuted_if"],
-                STATUS[r["status"]],
-                r["note"],
-            ]
-            for c, r in res.items()
-        ],
-        "表 1　经济链条逐环检验（计划第 3 节的每一行）",
-        "前四类（谁付钱、压力、痕迹、收益）是这张卡成立要靠的链条：成立越多越好；“失效条件”几行只是测算卡片自己写的失败情形有多大。",
-        "谁付钱、压力、痕迹都成立：对冲方确实在做多，期货确实贵。崩盘测算被否定：按计划固定的 10% 权重，2018-02 和 2020-03 都亏超过账户的 10%。推论和条件的原文是英文，照计划抄录。",
-        K_DESC,
+                [
+                    CN[c],
+                    LINK.get(
+                        r["link"],
+                        "什么时候会失效：" + FAIL.get(r["link"].split(":", 1)[-1], "量不了"),
+                    ),
+                    *T1[c],
+                    STATUS[r["status"]],
+                ]
+                for c, r in res.items()
+            ],
+            "表 1　这个想法的每一步，数据怎么说",
+            "前几行是这个想法要靠的几步，后面几行看它什么时候会失效。什么算推翻，在看数据之前就写好了。",
+            "愿意花钱买暴跌保险的人确实存在，期货也确实贵。崩盘测算没过：两次暴跌里都亏掉账户的 10% 以上，超过了你的回撤上限。",
+            K_DESC,
+        ),
+        [0, 4, 5],
+        "点开看当时写的推论和推翻条件",
     )
     t2 = tbl(
-        ["看数", "问题", "统计量（训练期，扣 1 倍成本）", "单边 p / 族内 BH 调整", "账本"],
+        ["检验", "看什么", "结果", "t", "碰巧的概率（单边）"],
         [
-            [
-                "P7-1",
-                "一直持有空 30 天 VIX 期货，扣掉同贝塔的 ES 之后（残差），平均每月赚钱吗",
-                f"均值 {pc(100 * l1['mean'])}/月，NW t {l1['t']:.2f}，{l1['n']} 个月",
-                f"{l1['p_value']:.2f} / {l1['bh_adjusted_p']:.2f}",
-                "第 83 行",
-            ],
-            [
-                "P7-2",
-                "月底的基差（30 天期货 / VIX − 1）能不能预测下个月的残差",
-                f"斜率 {l2['slope']:+.3f}，NW t {l2['t']:.2f}，{l2['n']} 个月",
-                f"{l2['p_value']:.2f} / {l2['bh_adjusted_p']:.2f}",
-                "第 84 行",
-            ],
-            [
-                "P7-3",
-                "只在升水月份做空，是否胜过同样平均仓位的一直做空",
-                "<b>没有跑</b>：P7-1 的均值不为正，按计划第 5 节不花这次看数",
-                "—",
-                "—",
-            ],
+            ["第一次", "一直卖恐慌指数期货，减去冒同样股票风险的标普持仓以后，每月还赚钱吗", f"每月 {pc(100 * l1['mean'])}", f"{l1['t']:.2f}", f"{l1['p_value']:.2f}"],
+            ["第二次", "月底期货比指数贵得越多，下个月剩下的部分越多吗", "方向对，但看不清", f"{l2['t']:.2f}", f"{l2['p_value']:.2f}"],
+            ["第三次", "只在期货更贵的月份卖，会不会更好", "<b>没有做</b>：第一次已经不为正，事先说好就不再看", "—", "—"],
         ],
-        "表 2　三次计数的预测看数（族 carry，证据 novel）",
-        "P7-1 要求均值为正且 t ≥ 2.0 才写规格；t &lt; 1.0 或均值 ≤ 0 就建议关闭。P7-2 要斜率为正。",
-        f"P7-1 的残差是负的（{pc(100 * l1['mean'])}/月），触发关闭。P7-2 斜率为正但不显著，而且全靠崩盘月份：去掉 2018-02、2020-02、2020-03 后斜率变成 {det['p7_2']['without_crash_months']['slope']:+.3f}（t {det['p7_2']['without_crash_months']['t']:.2f}）。",
+        "表 2　三次收益检验（扣成本）",
+        "t 是平均数相当于平常晃动的几倍，2 以上才算看得清。事先定的线：第一次要为正、t 到 2 才往下做，不为正就关闭。",
+        f"第一次是负的（每月 {pc(100 * l1['mean'])}），所以关闭。第二次全靠三个崩盘的月份：去掉 2018-02、2020-02、2020-03，方向就反过来了（t {det['p7_2']['without_crash_months']['t']:.2f}）。",
         K_LOOK,
-    )
+    )  # fmt: skip
     rows3 = []
     names = {
-        "E1": "E1 2018-02-01 到 02-09",
-        "E2": "E2 2020-02-24 到 04-30",
-        "E3": "E3 2015-08-18 到 08-31",
-        "E4": "E4 2024-08-01 到 08-09（训练期后）",
+        "E1": "2018-02-01 到 02-09",
+        "E2": "2020-02-24 到 04-30",
+        "E3": "2015-08-18 到 08-31",
+        "E4": "2024-08-01 到 08-09",
     }
     for k, lab in names.items():
         e = crash[k]
@@ -154,14 +151,12 @@ def main() -> None:
             ]
         )
     t3 = tbl(
-        ["事件", "不对冲：最低点（占账户）", "最差一天", "等于几个月的平均收益", "对冲后：最低点", "SVXY 同样敞口：最低点"],
+        ["什么时候", "最多亏多少（占账户）", "最差一天", "要几个月的平均收益才能补回来", "减去股票以后，最多亏", "换成 SVXY，最多亏"],
         rows3,
-        "表 3　崩盘测算：空头占账户 10%（计划第 4 节，在任何数据之前定的）",
-        "10% 的权重是这样定的：30 天期货一天翻倍，账户亏 10%，正好碰到所有者的回撤线（DX160）。最低点超过 −10% 就是“按这个权重活不下来”。",
-        f"2018-02-05 那一天 30 天期货涨了 {crash['E1_day']['cm30_rise_pct']:.0f}%，账户一天亏 {-crash['E1_day']['unhedged_pct']:.1f}%；2020 年那段最低亏 {-crash['E2']['unhedged']['trough_pct']:.1f}%。两次都过线。能活下来的权重约 {crash['surviving_weight_post_hoc']:.3f}（事后算），在这个权重上残差每年 {crash['sleeve_return_pct_year']:+.2f}%，低于计划的 0.5%/年，所以也“不值得做一个仓位”。",
-        K_DESC
-        + " · 2018-02-05 的两天合计（ES 结算早 15 分钟）对冲后 "
-        + pc(crash["E1_day"]["hedged_two_session_pct"], 1),
+        "表 3　拿账户的 10% 去卖，最坏会亏多少",
+        "10% 是看数据之前定的：期货一天翻倍，账户正好亏 10%，碰到你的回撤上限。跌过 −10% 就是超过上限。SVXY 是做同一件事的基金。",
+        f"2018-02-05 那一天期货涨了 {crash['E1_day']['cm30_rise_pct']:.0f}%，账户一天亏 {-crash['E1_day']['unhedged_pct']:.1f}%；2020 年那段最低亏 {-crash['E2']['unhedged']['trough_pct']:.1f}%。两次都超过上限。要不超过，最多只能拿账户的约 {crash['surviving_weight_post_hoc']:.3f}（事后算），减去股票以后每年 {crash['sleeve_return_pct_year']:+.2f}%，不值得做。",
+        K_DESC,
     )
     rows4 = []
     for i, s in enumerate(ev["stretches"], 1):
@@ -173,7 +168,6 @@ def main() -> None:
                 f"{s['vix_at_peak']} → {s['vix_max_in_window']}",
                 f"{s['window'][0]} 到 {s['window'][1]}：{pc(s['window_loss_pct_of_book'], 1)}，最差一天 {s['worst_session']}",
                 "是" if s["low_vol_21_before_peak"] else "否",
-                f"<code>{s['page']}</code>",
             ]
         )
     x = ev["extra"][0]
@@ -185,35 +179,33 @@ def main() -> None:
             f"→ {x['vix_max_in_window']}",
             f"{x['window'][0]} 到 {x['window'][1]}：{pc(x['window_loss_pct_of_book'], 1)}，最差一天 {x['worst_session']}（{pc(x['worst_session_pct_of_book'], 1)}）",
             "是",
-            f"<code>{x['page']}</code>",
         ]
     )
     t4 = tbl(
         [
             "",
-            "高点 → 低点",
-            "回撤（占账户）",
-            "VIX：高点时 → 窗口内最高",
-            "放大的窗口",
-            "之前 21 天 VIX 低于 15",
-            "事件研究页面（本机）",
+            "从哪天跌到哪天",
+            "跌了多少（占账户）",
+            "恐慌指数（VIX）：开始时 → 最高",
+            "最厉害的一段",
+            "之前是不是很平静（VIX 低于 15）",
         ],
         rows4,
-        "表 4　空头仓位（占账户 10%）最深的三段回撤，用事件研究工具放大",
-        "每一段先看 VIX 和信用利差谁先动、动多少，再看仓位亏多少。页面是交互的日线图（宏观、流动性两组面板），因为 Cboe 的条款只放在本机，不进 git。",
-        "三段都是从平静（VIX 低于 15）开始。2018-02-05 是只发生在波动率产品里的冲击：信用利差几乎没动（Baa 利差 1.56 到 1.69），仓位一天亏 10%。2020-03 是全面危机：信用利差从 2.0 涨到 4.3，失业金申请到 600 万，仓位在 2 月 10 日到 4 月 1 日亏 14%，和 60/40 差不多，SPY 亏 26%。第 1 段从 2018 年起一直没回来，2020 年把它带到最低点。",
-        K_EVT,
+        "表 4　跌得最深的三段（拿账户的 10%）",
+        "先看恐慌指数从多少涨到多少，再看账户亏多少。",
+        "三段都从平静的时候开始。2018-02-05 只有恐慌指数的产品出事，公司债几乎没动（利差 1.56 到 1.69），账户一天亏 10%。2020 年 3 月是全面危机，公司债利差从 2.0 涨到 4.3，账户亏 14%，同一段 SPY 亏 26%。第 1 段从 2018 年跌下来，2020 年到最低点，2023 年才回到高点。",
+        K_DESC,
     )
     sc = pan["scope"]["rows"]
     cn_scope = {
-        "CM30, two-session beta, 252 sessions (the plan)": ("对冲窗口", "<b>252 天、两日 β（计划）</b>"),
-        "CM30, two-session beta, 126 sessions": ("对冲窗口", "126 天"), "CM30, two-session beta, 504 sessions": ("对冲窗口", "504 天"),
-        "CM30, same-day beta, 252 sessions": ("β 怎么量", "当天 β，252 天"), "CM30, no hedge (beta 0)": ("对冲", "不对冲（β = 0）"),
-        "CM60, two-session beta, 252 sessions": ("期限", "60 天恒定期限"), "CM90, two-session beta, 252 sessions": ("期限", "90 天恒定期限"),
-        "SVXY (ETF), two-session beta, 252 sessions, gross": ("工具", "SVXY 反向 VIX ETF（不扣 VX 成本）"),
+        "CM30, two-session beta, 252 sessions (the plan)": ("用多久算股票风险", "<b>252 天（原来的）</b>"),
+        "CM30, two-session beta, 126 sessions": ("用多久算股票风险", "126 天"), "CM30, two-session beta, 504 sessions": ("用多久算股票风险", "504 天"),
+        "CM30, same-day beta, 252 sessions": ("怎么算股票风险", "用当天的涨跌，不用两天合计"), "CM30, no hedge (beta 0)": ("减不减股票", "不减"),
+        "CM60, two-session beta, 252 sessions": ("卖多远的期货", "60 天"), "CM90, two-session beta, 252 sessions": ("卖多远的期货", "90 天"),
+        "SVXY (ETF), two-session beta, 252 sessions, gross": ("用什么卖", "SVXY 基金（不扣成本）"),
     }  # fmt: skip
     t5 = tbl(
-        ["选择", "替代", "残差均值/月", "NW t", "去掉崩盘月", "最差一个月", "平均 β"],
+        ["选择", "换成", "减去股票以后，每月", "t", "去掉三个崩盘的月份", "最差一个月", "相当于几倍股票"],
         [
             [
                 *cn_scope[k],
@@ -225,9 +217,9 @@ def main() -> None:
             ]
             for k, v in sc.items()
         ],
-        "表 5　范围比较：计划靠假设定下的每个选择，换成邻近的做法",
-        "同样 102 个训练月、同样 1 倍成本，只换一个选择。要找的是：有没有哪一行的残差是正的。这不是挑最好的一行，也不算看数。",
-        "每一行对冲过的残差都是负的：换窗口、换 β 的量法、换期限、换成 ETF，都一样。唯一为正的是“不对冲”那一行，而它赚的就是股票的 β。期限越长，最差月份亏得越少（−51% 对 −73%），但残差照样为负。",
+        "表 5　换一种做法会怎样",
+        "同样的 102 个月，每行只换一个选择。看减去股票以后，有没有哪一行是正的。",
+        "只要减去股票，每一行都是负的。唯一为正的是“不减”那一行，而它赚的就是股票的钱。卖得越远，最差的月份亏得越少（−51% 对 −73%），但照样为负。",
         K_POST,
     )
     p1 = pan["P1"]
@@ -235,40 +227,38 @@ def main() -> None:
         ["项目", "结果"],
         [
             [
-                "周合约怎么分开",
-                f"按 duration_type：月合约 {p1['vx_rows_by_duration_type']['M']:,} 行，周合约 {p1['vx_rows_by_duration_type']['W']:,} 行，只用月合约",
+                "用哪些合约",
+                f"每月到期的 {p1['vx_rows_by_duration_type']['M']:,} 行；每周到期的 {p1['vx_rows_by_duration_type']['W']:,} 行，不用",
             ],
             [
                 "第一个交易日",
-                f"{p1['first_session_used']}（湖里没有 2012 年到期的合约，之前最近的合约不是近月）；共 {p1['sessions']:,} 个交易日",
-            ],
-            ["没有空头收益的交易日", f"{p1['sessions_without_short_return']}（第一天）"],
-            [
-                "没有 ES 收益的交易日",
-                f"{p1['sessions_without_es_return']}：{'、'.join(p1['sessions_without_es_return_dates'])}；这些天没有残差，不补值",
+                f"{p1['first_session_used']}；共 {p1['sessions']:,} 个交易日",
             ],
             [
-                "CFE 休市但 ES 交易的日子",
-                f"{p1['es_sessions_on_cfe_closed_days_folded_into_next']} 天，收益并到下一个 CFE 交易日",
+                "缺标普期货收益的日子",
+                f"{p1['sessions_without_es_return']}：{'、'.join(p1['sessions_without_es_return_dates'])}；这些天不算，也不补",
+            ],
+            [
+                "VIX 期货休市、标普期货开市的日子",
+                f"{p1['es_sessions_on_cfe_closed_days_folded_into_next']} 天，收益并到下一个交易日",
             ],
             [
                 "到期天数",
-                f"近月 {p1['T1_days'][0]:.0f}–{p1['T1_days'][1]:.0f} 天，次月 {p1['T2_days'][0]:.0f}–{p1['T2_days'][1]:.0f} 天；近月平均权重 {p1['w1_mean']:.2f}",
+                f"最近的一张 {p1['T1_days'][0]:.0f}–{p1['T1_days'][1]:.0f} 天，下一张 {p1['T2_days'][0]:.0f}–{p1['T2_days'][1]:.0f} 天；最近的一张平均占 {p1['w1_mean']:.2f}",
             ],
-            ["ES 换月", f"按连续合约模块的规则（下一季合约持仓量超过时换，不在最后交易日持有），{p1['es_rolls']} 次"],
+            ["标普期货换月", f"下一季合约的持仓量更大时就换，{p1['es_rolls']} 次"],
             [
-                "VIX、SVXY",
-                f"缺 {p1['vix_missing_on_vx_sessions']} 天、{p1['svxy_missing_on_vx_sessions']} 天；SVXY 2018-02-27 前 −1 倍，之后 −0.5 倍",
+                "恐慌指数和 SVXY",
+                f"各缺 {p1['vix_missing_on_vx_sessions']} 天、{p1['svxy_missing_on_vx_sessions']} 天；SVXY 2018-02-27 前 −1 倍，之后 −0.5 倍",
             ],
-            ["CFTC", f"VIX 期货代码 {p1['cftc_code']} 在湖里的金融持仓报告里"],
             [
-                "训练月份",
-                f"第一个有 β 的月份 {p1['first_month_with_beta']}，共 {p1['training_months']} 个月（计划写约 110 个月，从 2012-11；湖里没有 2012 合约，事后说明）",
+                "能用的月份",
+                f"从 {p1['first_month_with_beta']} 起，共 {p1['training_months']} 个月（原来以为有约 110 个月；2012 年的合约没有数据）",
             ],
         ],
-        "表 7　P1 输入核对",
-        "每一行是一个可能出错的地方：缺数据、日历不对齐、换月规则。数字小、并且说明了怎么处理，就是好的。",
-        "数据完整：VIX、SVXY 不缺；ES 缺 9 天，这几天不算残差。唯一和计划不同的是起点晚了 8 个月。",
+        "表 7　数据可靠吗",
+        "每一行是一个可能出错的地方。缺得少、也说清了怎么处理，就是好的。",
+        "数据完整。标普期货缺 9 天，这几天不算。起点比原来想的晚 8 个月。",
         K_DESC,
     )
     p3 = pan["P3"]
@@ -277,81 +267,76 @@ def main() -> None:
         ["项目", "结果"],
         [
             [
-                "β（两日 / 当天），平均",
+                "相当于几倍股票（按两天合计 / 按当天）",
                 f"{res['beta_and_convexity']['numbers']['mean_beta_two_session']:.2f} / {res['beta_and_convexity']['numbers']['mean_beta_same_day']:.2f}；2020-10 之前 4.59 / 4.66，之后 3.40 / 3.37",
             ],
             [
-                "日收益偏度（空头 / 残差）",
-                f"{p3['skew_daily_short_train']:.2f} / {p3['skew_daily_alpha_train']:.2f}；峰度 {p3['kurt_daily_short_train']:.0f}",
+                "偏度（负得越多，越是偶尔大亏）",
+                f"原样 {p3['skew_daily_short_train']:.2f}，减去股票以后 {p3['skew_daily_alpha_train']:.2f}",
             ],
             [
                 "最差 10 天",
-                f"{'、'.join(p3['worst10_sessions'])}；平均 {p3['worst10_sessions_mean_short_pct']:.0f}%（名义本金），合起来约等于整个训练期空头收益的总和",
+                f"{'、'.join(p3['worst10_sessions'])}；平均 {p3['worst10_sessions_mean_short_pct']:.0f}%，合起来差不多等于到 2021 年赚到的全部",
             ],
             [
-                "和 ES 的相关",
-                f"全部 {p3['corr_all_train']:.2f}；ES 最差 10% 的日子 {p3['exceedance_corr_es_down10pct']:.2f}，最好 10% 的日子 {p3['exceedance_corr_es_up10pct']:.2f}",
+                "和标普的相关",
+                f"全部 {p3['corr_all_train']:.2f}；标普最差的 10% 的日子 {p3['exceedance_corr_es_down10pct']:.2f}，最好 10% 的日子 {p3['exceedance_corr_es_up10pct']:.2f}",
             ],
             [
-                "ES 最差 5% 的日子（154 天）",
-                f"空头平均 {res['beta_and_convexity']['numbers']['worst5pct_mean_short_pct']:.2f}%，β × ES {res['beta_and_convexity']['numbers']['worst5pct_mean_beta_times_es_pct']:.2f}%，残差 {res['beta_and_convexity']['numbers']['worst5pct_mean_alpha_pct']:.2f}%",
+                "标普最差的 5% 的日子（154 天）",
+                f"平均 {res['beta_and_convexity']['numbers']['worst5pct_mean_short_pct']:.2f}%，其中股票的部分 {res['beta_and_convexity']['numbers']['worst5pct_mean_beta_times_es_pct']:.2f}%，剩下的 {res['beta_and_convexity']['numbers']['worst5pct_mean_alpha_pct']:.2f}%",
             ],
         ],
-        "表 8　P2、P3：β 和尾部（训练期）",
-        "偏度越负、最差几天占得越多，这个仓位就越像“平时捡硬币、偶尔被压路机碾”。β 是对冲比例：每 1 元空头配多少 ES。",
-        "β 大约是 4：VIX 期货在大跌日的波动约是 ES 的 4 倍。最差 10 天就吃掉了整个训练期的收益。在 ES 最差的日子里，对冲后只多亏 0.43%：凸性那一块比线性那一块小得多。",
+        "表 8　它有多像股票，最坏的日子有多坏",
+        "“相当于几倍股票”是说：卖 1 元的恐慌指数期货，涨跌像拿了几元的标普。",
+        "卖 1 元，相当于拿了约 4 元的股票。最差的 10 天就吃掉了到 2021 年的全部收益。标普最差的日子里，它的亏损几乎都来自股票，剩下的只有 0.43%。",
         K_DESC,
     )
     t8 = tbl(
-        ["和谁比", "月度相关"],
+        ["和谁比", "相关（月度）"],
         [
-            ["ES 月度超额收益", f"{p8['corr_alpha_with_es_month']:.2f}（按构造应接近 0）"],
-            ["Ken French 市场因子", f"{p8['corr_alpha_with_french_mkt_rf']:.2f}"],
+            ["标普期货", f"{p8['corr_alpha_with_es_month']:.2f}（已经减掉了，应该接近 0）"],
+            ["整个美国股市", f"{p8['corr_alpha_with_french_mkt_rf']:.2f}"],
             [
-                "IDEA-079 卖 ES 跨式（扣 1 倍成本）",
+                "卖标普期权的做法（IDEA-079）",
                 f"{p8['corr_alpha_with_idea079_straddle']:.2f}",
             ],
-            ["SVXY 的残差", f"{p8['corr_alpha_with_svxy_alpha']:.2f}"],
-            ["（对照）不对冲的空头和 ES", f"{p8['corr_short_with_es_month']:.2f}"],
+            ["SVXY 基金减去股票以后", f"{p8['corr_alpha_with_svxy_alpha']:.2f}"],
+            ["（对照）不减股票时，和标普", f"{p8['corr_short_with_es_month']:.2f}"],
         ],
-        "表 9　P8 重复度：残差（扣 1 倍成本）和已有东西的月度相关，102 个训练月",
-        "相关越高，这张卡越是已有东西的翻版。",
-        "残差和 IDEA-079（卖 ES 跨式，也是全是 β）相关 0.48，和 SVXY 相关 0.91：是同一个卖波动率的东西。不对冲的空头和 ES 相关 0.78。",
+        "表 9　减去股票以后，和已有的东西像不像",
+        "相关越高，越像已有的东西。",
+        "和卖标普期权相关 0.48，和 SVXY 相关 0.91：都是在卖暴跌保险。不减股票的话，它和标普的相关是 0.78。",
         K_POST,
     )
     t9 = tbl(
-        ["失效条件", "代理", "数据显示"],
+        ["什么时候会失效", "数据显示"],
         [
-            ["波动骤升，30 天期货翻倍", "vol_spike", "见表 3：两次都超过 10% 线"],
+            ["期货突然翻倍", "见表 3：两次都亏过 10%"],
             [
-                "高波动",
-                "high_vol",
-                f"VIX 高于 25 开始的月份残差 {pc(res['premium_in_high_vol']['numbers']['mean_alpha_month_net1_pct']['1.0'])}（20 个月），其他月份 {pc(res['premium_in_high_vol']['numbers']['mean_alpha_month_net1_pct']['0.0'])}（127 个月）：高波动时反而不更差",
+                "市场动荡",
+                f"月初 VIX 高于 25 的月份，减去股票以后每月 {pc(res['premium_in_high_vol']['numbers']['mean_alpha_month_net1_pct']['1.0'])}（20 个月），其他月份 {pc(res['premium_in_high_vol']['numbers']['mean_alpha_month_net1_pct']['0.0'])}（127 个月）：动荡的时候反而不更差",
             ],
             [
                 "低波动、拥挤",
-                "low_vol",
-                f"25 次冲击里 16 次之前 21 天 VIX 低于 15；低波动月底之后 21 天残差平均 {pc(res['calm_before_shock']['numbers']['fwd21_alpha_net1_pct_after_low_vol_month_end'])}，其他 {pc(res['calm_before_shock']['numbers']['fwd21_alpha_net1_pct_other_month_ends'])}",
+                f"25 次冲击里 16 次之前很平静；平静的月底之后 21 天，减去股票以后平均 {pc(res['calm_before_shock']['numbers']['fwd21_alpha_net1_pct_after_low_vol_month_end'])}，其他 {pc(res['calm_before_shock']['numbers']['fwd21_alpha_net1_pct_other_month_ends'])}",
             ],
             [
-                "股市回撤",
-                "equity_drawdown",
-                f"{hd['sessions']} 个回撤日里空头合计 {hd['sum_short_net1_pct']:.0f}%，ES 对冲赚 {hd['hedge_pnl_pct']:.0f}%，残差反而 {hd['sum_alpha_net1_pct']:+.0f}%；其余 {hd['outside']['sessions']:,} 天残差合计 {hd['outside']['sum_alpha_net1_pct']:+.0f}%",
+                "股市大跌",
+                f"{hd['sessions']} 个大跌的日子里它合计 {hd['sum_short_net1_pct']:.0f}%，卖标普赚 {hd['hedge_pnl_pct']:.0f}%，合起来反而 {hd['sum_alpha_net1_pct']:+.0f}%；其余 {hd['outside']['sessions']:,} 天合起来 {hd['outside']['sum_alpha_net1_pct']:+.0f}%",
             ],
             [
-                "ETP 换月相对持仓量的规模",
-                "不可测",
+                "恐慌指数基金换月推高价格（量不了，只看持仓量）",
                 "冲击之前持仓量没有上升（−1.1%、+5.3%、−1.9%），之后都下降（−34%、−35%、−8%）",
             ],
             [
-                "付钱的人变少",
-                "post_2021",
-                "CFTC 持仓量 42.4 万（2013–17）、37.9 万（2018–21）、35.9 万（2022–25）；升水比例 88%、79%、79%",
+                "买保险的人变少",
+                "持仓量 42.4 万（2013–17）、37.9 万（2018–21）、35.9 万（2022–25）；期货更贵的日子占 88%、79%、79%",
             ],
         ],
-        "表 6　卡片写下的每个失效条件",
-        "这些行不决定结论，只测算卡片自己说的失败情形有多大。",
-        "最关键的一行是“股市回撤”：亏钱不在暴跌里（暴跌时对冲接住了），而在平静上涨的日子里：对冲的空 ES 在上涨日亏得比空 VIX 期货赚得多。",
+        "表 6　它什么时候会失效",
+        "每行是事先写下的一种会失效的情形。",
+        "最要紧的是“股市大跌”那一行：减去股票以后，亏钱不在暴跌里，而在平静上涨的日子里。那些日子卖标普亏的，比卖恐慌指数期货赚的多。",
         K_DESC,
     )
 
@@ -360,8 +345,8 @@ def main() -> None:
     buckets = ["0-15", "15-30", "30-60", "60-90", "90+"]
     f1 = go.Figure()
     for lab, cn, col in (
-        ("contango", "升水的交易日", BLUE),
-        ("backwardation", "贴水的交易日", ORANGE),
+        ("contango", "期货更贵的日子", BLUE),
+        ("backwardation", "期货更便宜的日子", ORANGE),
     ):
         f1.add_trace(go.Scatter(x=[rd[lab]["mean_days"][b] for b in buckets], y=[100 * rd[lab]["mean"][b] for b in buckets],
                                 mode="lines+markers", name=cn, line=dict(color=col, width=2), marker=dict(size=9),
@@ -370,10 +355,10 @@ def main() -> None:
     f1.update_yaxes(title="期货比 VIX 高多少（%，各组平均）", zeroline=True)
     g1 = fig_html(
         f1,
-        "图 1　VIX 期货比 VIX 高多少，按距离到期天数分组（2012-12 到 2025-09）",
-        "蓝线：升水时，越远的合约越贵，而且越靠近到期，每天往 VIX 滑得越快（曲线在左边最陡）。橙线：贴水时反过来。",
-        "做空近月吃的就是这条曲线左边最陡的一段：每天约 0.34%。这一环（痕迹）成立。",
-        K_DESC + " · 每个点是一组合约-日期的平均，不是单个结算价",
+        "图 1　恐慌指数期货比指数本身贵多少（2012-12 到 2025-09）",
+        "横轴是离到期还有几天。蓝线是期货更贵的日子：越远越贵，左边最陡，快到期时往指数滑得最快。橙线是反过来的日子。",
+        "卖最近的期货，赚的就是左边最陡的一段，每天约 0.34%。",
+        K_DESC,
     )
     who = res["who_positions"]["numbers"]["share_weeks_net_long_by_year"]
     years = sorted(int(y) for y in who["dealer"])
@@ -389,18 +374,18 @@ def main() -> None:
     f2.update_yaxes(title="净多头的周数占比（%）", range=[0, 100])
     g2 = fig_html(
         f2,
-        "图 2　VIX 期货：每年有多少周是净多头（CFTC 金融持仓报告，代码 1170E1）",
-        "蓝、绿高（交易商、资产管理人多数周净多），红低（杠杆基金多数周净空），就是卡片说的“对冲方买、投机方卖”。",
-        "14 年里每一年都是这样：付钱买凸性的人确实存在（谁付钱这一环成立）。2024 年资产管理人只有 23% 的周净多，是例外。",
-        K_DESC + " · 每周一个观察，按年平均",
+        "图 2　谁在买暴跌保险：每年有多少周是净买入",
+        "柱子高，就是多数时候在买。蓝和绿（交易商、资产管理人）高，红（杠杆基金）低，说明前两类在买保险，杠杆基金在卖。",
+        "愿意花钱买暴跌保险的人确实存在，14 年年年如此。只有 2024 年资产管理人买得少（23% 的周）。",
+        K_DESC,
     )
     by = pan["by_year"]["mean_month_pct"]
     yrs = sorted(by["short_net1"], key=int)
     f3 = go.Figure()
     for k, cn, col in (
-        ("short_net1", "空 30 天 VIX 期货（不对冲）", GRAY),
-        ("alpha_net1", "残差：扣掉同贝塔 ES 之后", BLUE),
-        ("es_ret", "ES 超额收益（对照）", ORANGE),
+        ("short_net1", "一直卖恐慌指数期货", GRAY),
+        ("alpha_net1", "减去同样股票风险的标普以后", BLUE),
+        ("es_ret", "标普（对照）", ORANGE),
     ):
         f3.add_trace(go.Bar(x=yrs, y=[by[k][y] for y in yrs], name=cn, marker_color=col,
                             hovertemplate="%{x} 年：每月平均 %{y:+.2f}%<extra>" + cn + "</extra>"))  # fmt: skip
@@ -418,20 +403,20 @@ def main() -> None:
             )
         ],
     )
-    f3.update_yaxes(title="每月平均收益（%，名义本金，扣 1 倍成本）")
+    f3.update_yaxes(title="每月平均收益（%，扣成本）")
     g3 = fig_html(
         f3,
-        "图 3　每年的月平均收益：不对冲的空头、残差、ES（2013-07 到 2025-09）",
-        "灰柱高、蓝柱低：赚的钱来自股票的 β，不是额外溢价。虚线右边（2022 年起）是训练期之后的探索年份，只描述。",
-        "训练期 9 年里残差有 4 年为负、亏得大（2018 年 −8.2%/月），为正的年份小。2022–2023 残差大幅为正：股市跌了但 VIX 没怎么涨，空 ES 的对冲赚钱，这是另一个方向的提示（第 5 节第 1 条），没有检验。",
-        K_DESC + " · 每年一个均值（统计量），不是收益序列",
+        "图 3　每年平均每月赚多少（2013-07 到 2025-09）",
+        "灰柱高、蓝柱低，说明赚的是股票的钱。虚线右边（2022 年起）不在检验里，只是看看。",
+        "到 2021 年的 9 年里，蓝柱有 4 年为负，亏得大（2018 年每月 −8.2%），为正的年份都小。2022 和 2023 年蓝柱大幅为正：股市跌了，恐慌指数却没怎么涨，卖标普赚了钱。",
+        K_DESC,
     )
     f4 = go.Figure()
     ek = ["E1", "E2", "E3", "E4"]
     for k, cn, col in (
-        ("unhedged", "不对冲", GRAY),
-        ("hedged", "对冲后（残差）", BLUE),
-        ("svxy", "SVXY 同样敞口", ORANGE),
+        ("unhedged", "一直卖", GRAY),
+        ("hedged", "减去股票以后", BLUE),
+        ("svxy", "换成 SVXY", ORANGE),
     ):
         f4.add_trace(go.Bar(x=[names[e] for e in ek], y=[crash[e][k]["trough_pct"] for e in ek], name=cn, marker_color=col,
                             hovertemplate="%{x}<br>最低点 %{y:.1f}%（占账户）<extra>" + cn + "</extra>"))  # fmt: skip
@@ -448,31 +433,32 @@ def main() -> None:
             )
         ],
     )
-    f4.update_yaxes(title="事件内的最低点（占账户 %，权重 10%）")
+    f4.update_yaxes(title="最多亏多少（占账户 %）")
     g4 = fig_html(
         f4,
-        "图 4　四次冲击里，占账户 10% 的空头最多亏多少",
-        "红虚线是 −10%（所有者的回撤线）。柱子低过红线，就是按计划的权重活不下来。",
-        "不对冲的空头在 E1（2018-02）和 E2（2020-03）都过线；对冲后亏得少，但仍是亏（−7.3%、−4.9%），说明对冲接不住 2018-02-05 那种只在波动率里的冲击。",
+        "图 4　四次大跌里最多亏多少（拿账户的 10%）",
+        "红虚线是 −10%，你定的回撤上限。柱子低过红线，就是超过上限。",
+        "2018 年 2 月和 2020 年 3 月都超过了上限。减去股票以后亏得少一些，但还是亏（−7.3%、−4.9%）：2018-02-05 那种只有恐慌指数大涨的日子，卖标普接不住。",
         K_DESC,
     )
-    f5 = go.Figure(go.Bar(x=[cn_scope[k][1].replace("<b>", "").replace("</b>", "") for k in sc], y=[v["mean_pct"] for v in sc.values()],
+    f5 = go.Figure(go.Bar(orientation="h", y=[cn_scope[k][0] + "：" + cn_scope[k][1].replace("<b>", "").replace("</b>", "") for k in sc], x=[v["mean_pct"] for v in sc.values()],
                           marker_color=[BLUE if v["mean_beta"] > 0 else GRAY for v in sc.values()],
                           customdata=[[v["t"], v["without_crash_pct"]] for v in sc.values()],
-                          hovertemplate="%{x}<br>残差每月 %{y:+.2f}%<br>t %{customdata[0]:.2f}<br>去掉崩盘月 %{customdata[1]:+.2f}%<extra></extra>"))  # fmt: skip
-    f5.update_yaxes(title="残差每月均值（%，扣 1 倍成本）", zeroline=True)
+                          hovertemplate="%{y}<br>每月 %{x:+.2f}%<br>t %{customdata[0]:.2f}<br>去掉三个崩盘的月份 %{customdata[1]:+.2f}%<extra></extra>"))  # fmt: skip
+    f5.update_xaxes(title="每月平均（%，扣成本）", zeroline=True)
+    f5.update_yaxes(autorange="reversed", automargin=True)
     g5 = fig_html(
         f5,
-        "图 5　范围比较（表 5 的图）：换一个选择，残差还为负吗",
-        "蓝柱是对冲过的做法，灰柱是不对冲。蓝柱只要有一根在 0 以上，就说明计划的某个选择错过了正的东西。",
-        "所有蓝柱都在 0 以下。只有不对冲为正，而它就是股票的 β。",
+        "图 5　换一种做法，减去股票以后还是亏吗（表 5 的图）",
+        "蓝柱是减去股票以后，灰柱是不减。看蓝柱有没有一根在 0 的右边。",
+        "蓝柱全在 0 的左边。只有不减股票的为正，而它赚的就是股票的钱。",
         K_POST,
-        height=360,
+        height=420,
     )
 
     notation = notation_table(
         [
-            ["F_{i,t}", "F i t", "第 i 个月合约在第 t 天的结算价", "指数点", "只在计算里用，按 Cboe 条款不展示"],
+            ["F_{i,t}", "F i t", "第 i 个月合约在第 t 天的结算价", "指数点", "只在计算里用，不展示"],
             [
                 "T_i",
                 "T i",
@@ -492,7 +478,7 @@ def main() -> None:
                 "r short t",
                 "空头当天收益：昨天的权重乘结算价变化，除以昨天的价值，取负号",
                 "% 名义本金",
-                f"训练期每月平均 {pc(s1['mean'] * 100)}",
+                f"到 2021 年每月平均 {pc(s1['mean'] * 100)}",
             ],
             [
                 "\\hat\\beta_{t-1}",
@@ -506,14 +492,14 @@ def main() -> None:
                 "alpha",
                 "残差：空头收益减去同贝塔 ES 的收益",
                 "% 名义本金",
-                f"训练期每月 {pc(a1['mean'] * 100)}",
+                f"到 2021 年每月 {pc(a1['mean'] * 100)}",
             ],
             [
                 "b_t=\\text{CM30}_t/\\text{VIX}_t-1",
                 "b",
                 "基差：30 天期货比 VIX 高多少，正数是升水",
                 "无",
-                f"训练期中位数 {res['contango_share']['numbers']['median_basis_train']:.3f}",
+                f"到 2021 年的中位数 {res['contango_share']['numbers']['median_basis_train']:.3f}",
             ],
             ["w^*", "w star", "压力权重：30 天期货一天翻倍，账户亏 10%", "占账户", "0.10"],
         ],
@@ -527,92 +513,85 @@ td,th{border:1px solid #ddd;padding:4px 7px;text-align:left;vertical-align:top}t
 .disc{background:#fffbe6;border-left:4px solid #e0a800;padding:8px 14px}.toc{background:#f6f8fa;padding:8px 14px;font-size:13px}
 .notation h3{font-size:14px;margin:8px 0 2px}.notation table{font-size:12.5px}"""
     body = f"""
-<h1>IDEA-108 EDA：做空近月 VIX 期货，赚的是额外溢价还是股票的 β？（G227）</h1>
-<p class='note'>研究员 bond-state，2026-12-21。数据：Cboe VX 期货结算价（湖里，签收 WARN）、CME ES 期货、VIX 收盘、SVXY 日线、CFTC 持仓。描述性数据到 2025-09-30；三次看数只读训练期到 2021-12-31；2025-10 以后是留出期，一个都没读。</p>
-<div class='disc'><b>前提：</b>收益都按名义本金、扣 1 倍成本（VX 每张 0.03 指数点，ES 交易额的 1 bp），每天按结算价再平衡，权重只用前一天的信息。按 Cboe 的条款（只许个人使用，不许再分发，包括由它算出来的序列），本页只放统计量：比例、均值、相关、日期，<b>没有收益曲线</b>，所以也没有 SPY、60/40 的对比曲线；每日曲线和事件研究页面只在本机（表 4）。</div>
-<div class='toc'><b>目录：</b>结论 · 1. 怎么做的（公式和符号说明）· 2. 链条逐环（图 1–2，表 1）· 3. 收益：看数和每年（图 3，表 2）· 4. 崩盘测算和最差三段（图 4，表 3–4）·
-5. 失败复盘（图 5，表 5–6）· 6. 标准面板（表 7–9）· 7. 观察 · 8. 接下来 · 9. 数字从哪里来</div>
+<h1>卖恐慌指数期货赚的钱，其实就是多拿了股票（IDEA-108，已关闭）</h1>
+<p class='note'>2026-12-21 · 数据从 2012 年底到 2025 年 9 月；收益检验只用到 2021 年底。</p>
 
 <h2>结论</h2>
 <div class='verdict'>
-<p><b>建议关闭（close）。</b>付钱的人和期货曲线都和卡片说的一样：对冲方在 92% 的周里净多，30 天期货在 84% 的交易日高于 VIX。
-但空头赚的钱就是股票的 β：不对冲每月 {pc(100 * s1['mean'])}（t {s1['t']:.2f}），扣掉同贝塔的 ES 之后残差每月 <b>{pc(100 * l1['mean'])}</b>（t {l1['t']:.2f}，102 个月），去掉崩盘月仍是 {pc(100 * a1['without_crash_months']['mean'])}。
-换对冲窗口、换期限、换成 SVXY，残差都是负的（表 5）。按计划固定的 10% 权重，2018-02 和 2020-03 都亏超过账户的 10%（表 3）。</p>
-<p>反过来读：同样的股票 β，拿多头 VIX 期货来减，比卖 ES 便宜。这是第 5 节的第一条新假设，没有检验。</p>
+<p><b>赚的钱全部来自股票上涨，扣掉以后是亏的。这张卡已关闭。</b></p>
+<p>做法是一直卖最近到期的恐慌指数（VIX）期货。期货大多时候比指数贵（84% 的交易日），到期前会慢慢跌下来，卖的人就赚这一段，相当于收暴跌保险的保费。</p>
+<p>原样看，每月赚 {pc(100 * s1['mean'])}（t {s1['t']:.2f}，2 以上才算看得清）。但它的涨跌像拿了约 4 倍的股票。减去冒同样股票风险的标普持仓以后，每月是 <b>{pc(100 * l1['mean'])}</b>（t {l1['t']:.2f}，102 个月）；去掉三个崩盘的月份，还是 {pc(100 * a1['without_crash_months']['mean'])}。</p>
+<p>换算法、换期限、换成基金，都一样是负的（表 5）。只拿账户的 10%，2018 年 2 月和 2020 年 3 月也都亏过 10%，超过了你的回撤上限（表 3）。</p>
 </div>
+<p class='disc'>这一页没有收益曲线：每天的收益是用交易所的价格算出来的，按交易所的规定不能公开，所以只放汇总数字。</p>
 
 <h2>1. 怎么做的</h2>
 <ol>
-<li><b>样本：</b>Cboe VX 月合约（周合约按 duration_type 去掉），2012-12-19 到 2025-09-30，共 {p1['sessions']:,} 个交易日；训练期 2013-07 到 2021-12，102 个月。</li>
-<li><b>空头：</b>每天用近月和次月合成一个“30 天恒定期限”的期货（CM30），做空，按结算价算当天收益。</li>
-<li><b>对照（卡片的标尺）：</b>同贝塔的 ES 多头。β 用过去 252 天、两日收益之和回归（两日是因为 2020-10 之前 VX 比 ES 晚 15 分钟结算），只用前一天之前的数据。残差 = 空头 − β × ES。</li>
-<li><b>检验：</b>链条每一环一个描述性检验（表 1）；三次计数的看数（表 2），只读训练期；崩盘测算用在任何数据之前定好的 10% 权重（表 3）。</li>
-<li><b>看数之后：</b>范围比较（表 5）、标准面板（表 6–8）、最差三段的事件研究（表 4），都只描述，不加看数。</li>
+<li><b>卖什么：</b>用最近两张每月到期的合约，每天配成“还有 30 天到期”的期货，一直卖。每周到期的合约不用。</li>
+<li><b>和什么比：</b>冒同样股票风险的标普期货。每天用过去 252 天算它相当于几倍股票，再减掉这么多标普的收益。</li>
+<li><b>成本：</b>恐慌指数期货每张 0.03 点，标普期货按交易额的 0.01%。</li>
+<li><b>最坏的情形：</b>看数据之前先定好只拿账户的 10%，再看大跌时亏多少（表 3）。</li>
 </ol>
-<div class='formula'>近月权重 $w_1=\\min\\left(1,\\max\\left(0,\\frac{{T_2-30}}{{T_2-T_1}}\\right)\\right)$；空头收益 $r^{{short}}_t=-\\frac{{\\sum_i w_{{i,t-1}}(F_{{i,t}}-F_{{i,t-1}})}}{{\\sum_i w_{{i,t-1}}F_{{i,t-1}}}}$；残差 $\\alpha_t=r^{{short}}_t-\\hat\\beta_{{t-1}}\\,r^{{ES}}_t$；基差 $b_t=\\text{{CM30}}_t/\\text{{VIX}}_t-1$。</div>
+<details><summary>公式、符号和一个例子</summary>
+<div class='formula'>近月权重 $w_1=\\min\\left(1,\\max\\left(0,\\frac{{T_2-30}}{{T_2-T_1}}\\right)\\right)$<br>空头收益 $r^{{short}}_t=-\\frac{{\\sum_i w_{{i,t-1}}(F_{{i,t}}-F_{{i,t-1}})}}{{\\sum_i w_{{i,t-1}}F_{{i,t-1}}}}$<br>减去股票以后 $\\alpha_t=r^{{short}}_t-\\hat\\beta_{{t-1}}\\,r^{{ES}}_t$<br>期货比指数贵多少 $b_t=\\text{{CM30}}_t/\\text{{VIX}}_t-1$</div>
 <section class='notation'>{notation}</section>
-<p><b>算一个例子（训练期平均，真实数字）：</b>空头每月平均赚 {pc(100 * det['short_ret']['mean'])}（未扣成本），ES 每月平均 {pc(es_m)}，平均 β 是 {sc['CM30, two-session beta, 252 sessions (the plan)']['mean_beta']:.2f}。
-粗算残差 ≈ {100 * det['short_ret']['mean']:.2f} − {sc['CM30, two-session beta, 252 sessions (the plan)']['mean_beta']:.2f} × {es_m:.2f} ≈ {100 * det['short_ret']['mean'] - sc['CM30, two-session beta, 252 sessions (the plan)']['mean_beta'] * es_m:+.2f}%。
-逐日按当天的 β 精确算是 {pc(100 * det['alpha_gross']['mean'])}（未扣成本）：β 高的时候（例如 2018 年平均 6.8）恰好是 ES 收益低的年份（2018 年每月 −0.47%），两者负相关，所以精确值没有粗算那么负。再扣成本，得到 {pc(100 * l1['mean'])}。意思是：每 1 元空头名义本金，换成同样 β 的 ES，每月多赚 1.7% 左右。</p>
+<p>算股票风险时用两天合计的收益，因为 2020 年 10 月之前两种期货的结算时间差 15 分钟。</p>
+<p><b>算一个例子（到 2021 年的平均）：</b>卖期货每月平均赚 {pc(100 * det['short_ret']['mean'])}（未扣成本），标普每月平均 {pc(es_m)}，平均相当于 {sc['CM30, two-session beta, 252 sessions (the plan)']['mean_beta']:.2f} 倍股票。
+粗算：{100 * det['short_ret']['mean']:.2f} − {sc['CM30, two-session beta, 252 sessions (the plan)']['mean_beta']:.2f} × {es_m:.2f} ≈ {100 * det['short_ret']['mean'] - sc['CM30, two-session beta, 252 sessions (the plan)']['mean_beta'] * es_m:+.2f}%。每天按当天的倍数细算是 {pc(100 * det['alpha_gross']['mean'])}，再扣成本是 {pc(100 * l1['mean'])}。</p>
+</details>
 
-<h2>2. 链条逐环：谁付钱、压力、痕迹</h2>
+<h2>2. 钱从哪里来：谁在付保费</h2>
 {g1}
 {g2}
 {t1}
 
-<h2>3. 收益：三次看数和每年</h2>
-<p class='disc'><b>账户曲线不画（2026-12-22 复查，G234）：</b>这本账的每日收益由 Cboe VX 结算价算出，Cboe 的条款不许再分发（包括由它算出来的序列），所以本页只放汇总数字，不画曲线，序列也不进 git。</p>
+<h2>3. 扣掉股票，还赚钱吗</h2>
 {t2}
 {g3}
-<p>细节（训练期，表 2 之外）：P7-1 不扣成本 {pc(100 * det['alpha_gross']['mean'])}，扣 2 倍成本 {pc(100 * det['alpha_net2']['mean'])}；前半段（到 2016-12）{pc(100 * a1['halves']['2013-07..2016-12']['mean'])}，后半段 {pc(100 * a1['halves']['2017-01..2021-12']['mean'])}。
-P7-2 按基差分五组，下个月残差五组全为负（{', '.join(pc(v) for v in det['p7_2']['quintiles_next_month_alpha_net1_pct']['mean'].values())}）。SVXY：不对冲每月 {pc(100 * det['svxy_ret']['mean'])}，残差 {pc(100 * det['svxy_alpha']['mean'])}。<span class='kind'>（{K_LOOK}；细节只展示，不判断）</span></p>
+<p>减去股票以后，2016 年底以前每月 {pc(100 * a1['halves']['2013-07..2016-12']['mean'])}，之后 {pc(100 * a1['halves']['2017-01..2021-12']['mean'])}。换成 SVXY 基金：原样每月 {pc(100 * det['svxy_ret']['mean'])}，减去股票以后 {pc(100 * det['svxy_alpha']['mean'])}。</p>
 
-<h2>4. 崩盘测算和最差三段</h2>
+<h2>4. 最坏会亏多少</h2>
 {g4}
 {t3}
 {t4}
 
-<h2>5. 失败复盘</h2>
-<p><b>哪里断了：</b>收益这一环。P7-1 的残差每月 {pc(100 * l1['mean'])}（t {l1['t']:.2f}），计划写规格的线是“均值为正且 t ≥ 2.0”。第 4 节的两条线也没过：10% 权重活不下来；能活下来的 6.1% 权重每年 {crash['sleeve_return_pct_year']:+.2f}%，低于 0.5%。决定结果的是残差：残差为负，任何权重都不值得拿。</p>
-<p><b>数据里为什么：</b>好月份和坏月份的区别在对冲，不在崩盘（表 6 的“股市回撤”一行）。352 个回撤日里，ES 对冲赚的比空头亏的还多，残差合计 +42%；其余 2,725 个平常日子里，残差合计 −159%。
-β 大约 4 是大跌日定下来的：那几天 VIX 期货的波动是 ES 的 4 倍；平常上涨的日子里它跌得没那么多，于是对冲（空 4 倍 ES）在上涨里亏的，比空 VIX 期货赚的多。崩盘只占 102 个月里的 3 个（2018-02、2020-02、2020-03），去掉它们残差仍是 {pc(100 * a1['without_crash_months']['mean'])}。
-三段最深的回撤（表 4）都从平静开始；2018-02-05 是只在波动率产品里的冲击，2020-03 是全面危机，两种都过了 10% 线。</p>
+<h2>5. 为什么没成</h2>
+<p>断在收益这一步：买保险的人确实在付钱，但付的钱不够补偿它带来的股票风险。</p>
+<p>亏钱不在崩盘里。352 个股市大跌的日子里，减去股票以后合起来是 +42%；其余 2,725 个平常的日子里合起来是 −159%。为什么会这样还没有查清（2026-12-23 更正：原来的解释和量出来的数对不上）。</p>
 {t5}
 {g5}
 {t9}
-<p><b>该加什么（都是看到结果之后写的，没有检验）：</b></p>
+<p><b>还能怎么改（只是想法，没有检验）：</b></p>
 <ol>
-<li><b>用多头 VIX 期货来减股票 β，比卖 ES 便宜（排第一，角色 risk，族 defensive_vol，新卡）。</b>残差为负，反过来就是：同样的 β，拿多头 30 天 VIX 期货付出的，比少拿相同 β 的 ES 少，还白得一条崩盘腿。谁付钱：卖波动率的杠杆基金，他们为卖凸性收的钱少于股票溢价。数据都在湖里。证据就是同一个 t −1.27 反过来看，很弱；2022–2023（探索年份）方向相反（图 3）。要在它自己的窗口和事件上检验，不能再用这 102 个月。</li>
-<li><b>只在对冲方压力极端时做空（排第二，角色 conditioner）。</b>交易商加资产管理人的净多头占持仓量处在最高的五分之一时，才算对冲方多付了钱。数据：CFTC 每周，在湖里。先验低：压力的价格（基差）在 P7-2 里去掉崩盘月就没有择时能力了。</li>
-<li><b>一直做空这件事，没有可以再试的参数了。</b>表 5 里邻近的对冲窗口、期限和 ETF 形式残差都为负。</li>
+<li><b>反过来，用买恐慌指数期货来减股票风险。</b>减同样多的股票风险，它可能比直接卖标普便宜，暴跌时还能多赚一点。证据很弱，就是同一个 t −1.27 反过来看；2022 和 2023 年方向还相反（图 3）。</li>
+<li><b>只在买保险的人特别多的时候卖。</b>那时保费可能给得更高。但第二次检验里，去掉三个崩盘的月份就看不出这种规律，把握不大。</li>
+<li><b>照原样一直卖，没有可以再试的了。</b>表 5 里几种换法减去股票以后都是负的。</li>
 </ol>
 
-<h2>6. 标准面板</h2>
+<h2>6. 数据可靠吗，和别的东西像不像</h2>
 {t6}
 {t7}
 {t8}
-<p>P4 状态天数（到 2025-09）：vol_spike {pan['P4']['sessions_per_state']['vol_spike']['in']}、high_vol {pan['P4']['sessions_per_state']['high_vol']['in']}、low_vol {pan['P4']['sessions_per_state']['low_vol']['in']}、equity_drawdown {pan['P4']['sessions_per_state']['equity_drawdown']['in']}、post_2021 {pan['P4']['sessions_per_state']['post_2021']['in']}。贴水连续 5 天以上共 {len(pan['P4']['inversions_5_sessions_or_more'])} 次，最长 2020-02-21 到 04-23（44 天）。
-P6：近月到第四个月合约平均比 VIX 高 {', '.join(f"{100 * v['mean_over_vix']:.1f}%" for v in pan['P6']['mean_premium_over_vix_by_contract'].values())}。<span class='kind'>（{K_DESC}）</span></p>
+<p>期货比指数便宜、连续 5 天以上的情形一共 {len(pan['P4']['inversions_5_sessions_or_more'])} 次，最长一次是 2020-02-21 到 04-23（44 天）。</p>
 
-<h2>7. 观察（看到的，没有检验过）</h2>
+<h2>7. 顺便看到的（没有检验）</h2>
 <ul>
-<li>2022、2023 年残差每月 +7.05%、+6.01%：2022 年股市下跌，VIX 却没怎么涨（0DTE 期权时代？），空 ES 的对冲赚钱。如果 VIX 对股市下跌的反应变钝了，β 会被高估，多头 VIX 当对冲就变贵。这和第 5 节第 1 条方向相反，要一起检验。</li>
-<li>持仓量在冲击之后都大幅下降（2018-02 和 2020-03 后约 −34%），但冲击之前没有上升：卡片说的“ETP 换月推高价格”在持仓量里看不出来。</li>
-<li>β 从 2020-10 前的 4.6 降到之后的 3.4：VIX 期货对股市的敏感度在变小。</li>
+<li>2022、2023 年减去股票以后每月 +7.05%、+6.01%：股市跌了，恐慌指数却没怎么涨，卖标普赚了钱。如果恐慌指数对下跌的反应变钝了，上面第一条想法就不成立。</li>
+<li>冲击之后持仓量都大幅下降（2018-02 和 2020-03 后约 −34%），但冲击之前没有上升：看不出是基金换月推高了价格。</li>
+<li>它相当于几倍股票，从 2020 年 10 月前的 4.6 降到之后的 3.4：对股市的反应在变小。</li>
 </ul>
 
-<h2>8. 接下来</h2>
-<p>等研究主管决定（DX54）。我建议 close；第 5 节第 1 条可以开一张派生卡（同族要求另说：它是 risk 角色，族 defensive_vol）。没有写规格，没有花新试验，2025-10 以后的数据没读过。PR 不合并，等主管。</p>
-
-<h2>9. 数字从哪里来</h2>
+<h2>8. 出处</h2>
+<details><summary>数据、代码和记录（给研究员看）</summary>
+<p>数据：Cboe VX 期货结算价（每周合约按 duration_type 去掉）、CME ES 期货、VIX 收盘、SVXY 日线、CFTC 金融持仓报告（代码 1170E1），核对过，有几处小问题，不影响结论。英文的推论原文在 <code>eda_plan.md</code>。最差几段的每日图只在本机。</p>
 <ul>
 <li>计划：<code>eda_plan.md</code>（2026-12-21 首次提交 9f000e0c，任何数据运行之前）。</li>
 <li>代码：<code>vxdata.py</code>（序列）、<code>checks.py</code>、<code>run_looks.py</code>、<code>run_panels.py</code>、<code>run_events.py</code>，本页 <code>build_page.py</code>。</li>
 <li>结果：<code>eda_results.json</code>、<code>p7_looks.json</code>（信号账本第 83、84 行）、<code>data/p7_detail.json</code>、<code>data/panels.json</code>、<code>data/events.json</code>。每日序列在 git 忽略的 <code>data/signal_runs/_eda/IDEA-108/</code>。</li>
-<li>工作记录：<code>eda.md</code>（英文，和本页同样的内容）。</li>
-</ul>
+<li>工作记录：<code>eda.md</code>（英文）。</li>
+</ul></details>
 """
-    page = f"""<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><title>IDEA-108 EDA：做空近月 VIX 期货对照同贝塔 ES（G227）</title>
+    page = f"""<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><title>卖恐慌指数期货赚的是股票的钱（IDEA-108）</title>
 <style>{css}</style>{plotly_script()}
 <script>window.MathJax={{tex:{{inlineMath:[['$','$']]}}}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
 </head><body>{body}

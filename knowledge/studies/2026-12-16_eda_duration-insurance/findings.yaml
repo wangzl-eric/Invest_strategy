@@ -1,7 +1,7 @@
 study: 2026-12-16_eda_duration-insurance
 card: IDEA-103
 findings:
-  - zh: '债券长期下跌时，按趋势离场有用：下跌确实会延续（12 个月方差比 1.60，高于 1 说明有趋势），三次观察 t 3.1、2.7、2.3，9 段债券熊市里 9 段都有赚头。'
+  - zh: '过去 12 个月的趋势能分出债券之后的涨跌（往后看 1、3、6 个月，t 3.2、2.7、2.1）。“9 段熊市 9 段都赚”不算证据：熊市是事后按跌得久、跌得深挑出来的，在里面离场必然少亏；把所有月份放在一起，涨跌延续并不明显（12 个月方差比 1.12，1 是没有趋势）。'
     where: '§9 Weak points; §8 Conclusion; t re-read under the right lag: alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md'
     product: [rates]
     driver: [rates, inflation]

@@ -2,8 +2,13 @@
 
 *2026-12-12 · researcher etf-pairs-rv, plan G104 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (amended in §8 before any check ran) · code: [checks.py](checks.py) · panels: [panels.json](panels.json) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Correction, 2026-12-23 (G280; numbers from G238).** The $t$ values of the three looks used a lag that was too long. On
+> the corrected lag: P7-1 $t$ **1.91**, BH $p$ 0.254 (was 2.97 and 0.003); P7-2 $t$ 1.27 (was 1.32); P7-3 $t$ **1.40** (was
+> 1.71). The signs hold, none of the three is significant. The table of looks and the ledger rows stay as recorded. The
+> hold in section 8 was argued from the pass chance and the breadth line, both abolished on 2026-12-21 (DX165): history.
+
 **In one paragraph.** Inside each asset class, the futures whose last year of daily returns was most negatively
-skewed did earn more over the next month in our training data: the within-class rank IC is +0.037 ($t$ 2.97,
+skewed did earn more over the next month in our training data: the within-class rank IC is +0.037 ($t$ 1.91, first stated 2.97,
 127 month-ends, 2011-05 to 2021-11), +0.026 after taking out carry and momentum, and +0.041 among the 20
 commodities alone. That is the size the papers report. But the card's story for it is wrong in our data: the
 lottery buyers are not where the thesis puts them, since small traders and speculators hold more of the
@@ -245,9 +250,11 @@ was committed before the looks (d6a16f5).
 ## 8. Conclusion
 
 Recommendation: spec
-Reason: The returns link holds in the training data (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities) and the score is its own variable (84% of it left after carry, momentum and volatility; not a fixed ordering), though the lottery "who" is refuted (speculators and small traders hold the negatively skewed commodities) and a year on, the rank keeps only 0.20 of its order. By plan rule 1 the spec stands only with the lever the card names: on the 38 CME roots the power at the written prior is 0.059 (equity12, B_eq 9.66; 0.175 even at IC 0.03), so it should be screened once breadth reaches B_eq 10.49 (theme104, 0.245 at the prior) from the papers' non-US index and bond futures — an owner data decision — and is not worth a trial on today's roots.
+Reason: The returns link holds in the training data (within-class IC +0.037, t 1.91, BH 0.254, corrected 2026-12-22 from t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities) and the score is its own variable (84% of it left after carry, momentum and volatility; not a fixed ordering), though the lottery "who" is refuted (speculators and small traders hold the negatively skewed commodities) and a year on, the rank keeps only 0.20 of its order. By plan rule 1 the spec stands only with the lever the card names: on the 38 CME roots the power at the written prior is 0.059 (equity12, B_eq 9.66; 0.175 even at IC 0.03), so it should be screened once breadth reaches B_eq 10.49 (a line abolished on 2026-12-21, DX165; theme104, 0.245 at the prior) from the papers' non-US index and bond futures — an owner data decision — and is not worth a trial on today's roots.
 Concluded: 2026-12-12
-Lead decision: narrow (lead, 2026-12-12)
+Lead decision: narrow (lead, 2026-12-23). No test of its own: beyond carry and momentum the skew rank adds little ($t$ 1.27), and the lottery buyers who were to pay for it are not there. It stays as one measure inside the joint commodity question with IDEA-060, 061 and 105, which has no date. The ETF form stays closed.
+
+Earlier decision: narrow (lead, 2026-12-12)
 
 The lead's decision, 2026-12-12 01:10 SGT, in the lead's words: 「IDEA-058 收窄并等待广度（narrow）：现在不写 spec、不跑试验（先验下通过概率 0.059，低于 0.20）；卡片的经济逻辑按 EDA 改为"承担崩盘风险者拿补偿"；blocked by 写明需要非美股指和国债期货把有效广度提到 B_eq ≥ 10.5。主管的假设（未核实）：G106 正在下载的 pysystemtrade 期货长历史（DX114，免费）可能含这些品种；验证签收后请你先核对广度，够了再写 spec 并申请试验。」
 
@@ -257,9 +264,6 @@ risk is paid". It is blocked by non-US equity-index and government-bond futures 
 $B_{eq} \ge 10.5$. The lead's hypothesis, not verified: the pysystemtrade long futures histories that G106 is
 downloading (DX114, free) may hold these markets. Once they are verified and signed off, check the breadth first;
 only if it is enough, write the spec and ask for a trial.
-
-The research lead writes the decision at the next shift (DX54), as `Lead decision: <one of the four> (lead,
-YYYY-MM-DD)`.
 
 ## Follow-ups (outside this EDA)
 

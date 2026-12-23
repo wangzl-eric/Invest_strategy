@@ -31,6 +31,9 @@ within-class rank, and no signal-ledger row holds it.
 
 ## 2. Implications: results
 
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `fail_measurement` and `split_check` were refuted because specials and jumps at splits passed the line: both measurement problems are in the data.*
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** who_downside_beta (who), power_measured (returns).
 > **Failure conditions not found in the data:** fail_dollar_rally (dollar_rally), fail_curve_inverted (curve_inverted), fail_measurement (measurement), split_check (measurement).
@@ -204,6 +207,10 @@ measurement warning line. What could reopen it: published fund-level evidence fo
 owner's rule on the baseline comparison for within-class specs (PP-049, PP-090).
 Concluded: 2026-12-09
 Lead decision: close (lead, 2026-12-09)
+
+*Note, 2026-12-23 (G280):* the 0.20 pass-probability line in the reason is history (abolished, DX165, 2026-12-21). What carries the close is the
+second sentence: in the US equity classes (50 of 94 funds) high yield is the defensive side. No return after the score was read in any class, credit
+included, where +0.43 is the rank correlation with downside beta and not with later returns.
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or

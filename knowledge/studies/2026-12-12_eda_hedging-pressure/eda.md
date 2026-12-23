@@ -6,8 +6,8 @@ P7 look · plan: [eda_plan.md](eda_plan.md), committed and pushed before any dat
 
 ## 1. Economic logic
 
-**The payer is real and shows in the positions; whether it pays a premium, a test on 20 roots from 2010 could not
-tell (pass probability 0.059).** In 19 of the 20 CME commodity roots the producers and merchants are net short in 60% or more of report weeks
+**The payer is real and shows in the positions; whether it pays a premium has not been tested: no return was
+read.** In 19 of the 20 CME commodity roots the producers and merchants are net short in 60% or more of report weeks
 (median 98% of weeks, 2006-06 to 2025-09). The side that takes their changes is mostly managed money: managed money
 and the swap dealers together absorb a median 94% of the hedgers' weekly changes, and managed money's weekly changes
 correlate −0.76 with the hedgers' (the swap dealers' −0.14). That is the thesis read in positions: the hedger
@@ -182,7 +182,10 @@ most 0.77; a look could not tell it from zero, and it would add a row to family 
 Recommendation: conditioner
 Reason: The positions support the chain (producers and merchants net short in 19 of 20 roots, managed money and swap dealers taking a median 94% of their weekly changes) and the lean is not the carry or momentum rank (together 18% of its ranks), but at 7.96 effective bets the card's sort reads a screen pass probability of 0.059 under rule set 3 (0.175 even at the papers' IC of 0.03) and two-thirds of its rank variance is a fixed ordering of roots, so by the plan's rule it stays an input to the base book's commodity sleeve, with no test until a conditional power read reaches 0.20 (0.125 now).
 Concluded: 2026-12-12
-Lead decision: conditioner (lead, 2026-12-12 01:10 SGT). Verbatim: 「IDEA-061 留作条件因子（conditioner），作为底仓商品袖的研究输入，不写 spec、不占试验（筛选功效 0.059、条件检验 0.125，都低于 0.20）；卡片 blocked by 保留"约 1990 年起 25 个以上商品的日度链"。」
+Lead decision: narrow (lead, 2026-12-23). Only the ranking within each commodity class is left to ask, inside the joint question with IDEA-058, 060 and 105. Producers are net short in 19 of 20 markets, but two thirds of the ranking is a fixed order of markets, and no return was read. The owner's word of 2026-12-22 not to run it stands.
+
+Earlier decision: conditioner (lead, 2026-12-12 01:10 SGT). Verbatim: 「IDEA-061 留作条件因子（conditioner），作为底仓商品袖的研究输入，不写 spec、不占试验（筛选功效 0.059、条件检验 0.125，都低于 0.20）；卡片 blocked by 保留"约 1990 年起 25 个以上商品的日度链"。」
+Remark, 2026-12-23 (G280): the detection chances quoted above are an abolished line (DX165): history. No return was read, so whether hedgers pay a premium is untested, not refuted. What still holds the card back is the fixed ordering of the roots (two-thirds of the rank variance) and the missing long history.
 
 ## Post hoc (added after the data run; not in the plan, decides nothing)
 

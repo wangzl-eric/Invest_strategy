@@ -3,7 +3,7 @@
 #   slot and, for its verdict, the owner's book-level gate rule (proposal and note in
 #   alpha_research/research/strategies/base_book_v1/). Every parameter is fixed here from a cited paper or a recorded
 #   spec, before any data of this book was seen; a change is a new spec (new hash, counted in the ledger).
-# 2026-12-13 (DX126, DX130): DO NOT RUN as drafted. prior.json beside this file puts the chance to pass under 0.1%; the
+# 2026-12-13 (DX126, DX130): not run. (2026-12-23: the 10% line below was abolished on 2026-12-21, DX165; history.) prior.json beside this file puts the chance to pass under 0.1%; the
 #   line is 10%. The calculation is section 8 of the proposal. n_trials 13 -> 29 (see below). No parameter changed, and
 #   the spec hash is the same.
 # 2026-12-13 (DX135): the book-level gate rule named above (rule A, DX117) is withdrawn; it was never in force. The owner

@@ -6,7 +6,17 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
+| [G281: does a second strategy help the base book, and does an optimizer beat equal volatility?](2026-12-23_combination_and_optimizers/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_组合和优化器_参考资料.html](2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html) | — |
+| [EDA: IDEA-009, does a hedge pay better the longer the crash lasts](2026-12-23_eda_crash-length/) | 2026-12-23 | complete | 2025-09-30 | [eda.md](2026-12-23_eda_crash-length/eda.md) | [IDEA-009](../reports/IDEAS.md#idea-009) |
+| [EDA: in contango the crude holder pays](2026-12-23_eda_crude-curve-holder/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_IDEA-060_原油基金换月_数据探索.html](2026-12-23_eda_crude-curve-holder/2026-12-23_IDEA-060_原油基金换月_数据探索.html) | [IDEA-060](../reports/IDEAS.md#idea-060) |
+| [EDA: IDEA-099, easing-state steepener, 3 months against 10 years](2026-12-23_eda_easing-steepener/) | 2026-12-23 | complete | 2021-12-31 | [2026-12-23_IDEA-099_降息做陡曲线_数据探索.html](2026-12-23_eda_easing-steepener/2026-12-23_IDEA-099_降息做陡曲线_数据探索.html) | [IDEA-099](../reports/IDEAS.md#idea-099) |
 | [EDA: IDEA-114, does chasing money follow the calendar month?](2026-12-23_eda_month-end-chasing/) | 2026-12-23 | active | 2000-12-29 | [eda_plan.md](2026-12-23_eda_month-end-chasing/eda_plan.md) | [IDEA-114](../reports/IDEAS.md#idea-114) |
+| [Exploration: commodity funds, why holding them loses (serves IDEA-053)](2026-12-23_exploration_commodity-funds/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_商品基金_数据探索.html](2026-12-23_exploration_commodity-funds/2026-12-23_商品基金_数据探索.html) | — |
+| [Exploration: credit spreads and funding readings, are they the same thing as stocks (IDEA-016, IDEA-017)](2026-12-23_exploration_credit-funding-vs-stocks/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_信用利差和资金面_数据探索.html](2026-12-23_exploration_credit-funding-vs-stocks/2026-12-23_信用利差和资金面_数据探索.html) | — |
+| [Exploration: the pool of US-listed equity ETFs that six screened cards rank or time (G279)](2026-12-23_exploration_equity-funds-ranked/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_股票基金互比_数据探索.html](2026-12-23_exploration_equity-funds-ranked/2026-12-23_股票基金互比_数据探索.html) | — |
+| [Exploration (G279): US Treasuries, how long to hold (cards IDEA-005, 049, 050)](2026-12-23_exploration_treasury-maturity/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_美债拿多长_数据探索.html](2026-12-23_exploration_treasury-maturity/2026-12-23_美债拿多长_数据探索.html) | [IDEA-005](../reports/IDEAS.md#idea-005), [IDEA-049](../reports/IDEAS.md#idea-049), [IDEA-050](../reports/IDEAS.md#idea-050) |
+| [Exploration: US stocks, when to hold less](2026-12-23_exploration_when-to-hold-less-stock/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_美股什么时候少拿一点_数据探索.html](2026-12-23_exploration_when-to-hold-less-stock/2026-12-23_美股什么时候少拿一点_数据探索.html) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-008](../reports/IDEAS.md#idea-008), [IDEA-036](../reports/IDEAS.md#idea-036), [IDEA-037](../reports/IDEAS.md#idea-037), [IDEA-040](../reports/IDEAS.md#idea-040), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-052](../reports/IDEAS.md#idea-052) |
 | [Exploration (G251): how implied and realized volatility of the S&P 500 move together](2026-12-22_eda_spx-vol-dynamics/) | 2026-12-22 | active | 2025-09-30 | [README.md](2026-12-22_eda_spx-vol-dynamics/README.md) | — |
 | [Exploration (G250): do recorded books earn from what they always hold, or from what they change?](2026-12-22_exploration_change-not-level/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_change-not-level/README.md) | — |
 | [Exploration (G244): what does currency carry pay for?](2026-12-22_exploration_currency-carry/) | 2026-12-22 | complete | 2025-09-30 | [README.md](2026-12-22_exploration_currency-carry/README.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
@@ -33,7 +43,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |
 | [CTA line, step 1: futures data inventory](2026-12-16_cta_start/) | 2026-12-16 | complete | 2025-09-30 | [data_inventory.md](2026-12-16_cta_start/data_inventory.md) | [IDEA-102](../reports/IDEAS.md#idea-102) |
 | [Treasury strategies that are not outright duration: literature review](2026-12-16_duration_strategies/) | 2026-12-16 | complete | 2025-09-30 | [duration_review.html](2026-12-16_duration_strategies/duration_review.html) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-098](../reports/IDEAS.md#idea-098), [IDEA-101](../reports/IDEAS.md#idea-101) |
-| [EDA: IDEA-100 duration-hedged credit spread premium (replaces the DURATION module in R1)](2026-12-16_eda_credit-spread-hedged/) | 2026-12-16 | active | 2025-09-30 | [eda.md](2026-12-16_eda_credit-spread-hedged/eda.md) | [IDEA-100](../reports/IDEAS.md#idea-100) |
+| [EDA: IDEA-100 duration-hedged credit spread premium (replaces the DURATION module in R1)](2026-12-16_eda_credit-spread-hedged/) | 2026-12-16 | complete | 2025-09-30 | [eda.md](2026-12-16_eda_credit-spread-hedged/eda.md) | [IDEA-100](../reports/IDEAS.md#idea-100) |
 | [EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral](2026-12-16_eda_curve-steepener/) | 2026-12-16 | complete | 2021-12-31 | [eda.md](2026-12-16_eda_curve-steepener/eda.md) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-099](../reports/IDEAS.md#idea-099) |
 | [EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)](2026-12-16_eda_duration-direction/) | 2026-12-16 | complete | 2021-12-31 | [2026-12-16_IDEA-101_久期方向可多可空_数据探索.html](2026-12-16_eda_duration-direction/2026-12-16_IDEA-101_久期方向可多可空_数据探索.html) | [IDEA-101](../reports/IDEAS.md#idea-101) |
 | [EDA: IDEA-103 duration trend as insurance against persistent bond bears (FRED 10-year sleeve and a 60/40 proxy, 1963-2021)](2026-12-16_eda_duration-insurance/) | 2026-12-16 | complete | 2021-12-31 | [2026-12-17_IDEA-103_久期趋势买保险_数据探索.html](2026-12-16_eda_duration-insurance/2026-12-17_IDEA-103_久期趋势买保险_数据探索.html) | [IDEA-103](../reports/IDEAS.md#idea-103) |
@@ -74,7 +84,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: IDEA-076 option-expiration week in the core ETFs](2026-12-07_eda_idea076_option_expiry_week/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea076_option_expiry_week/eda.md) | [IDEA-076](../reports/IDEAS.md#idea-076) |
 | [EDA: IDEA-077 turn of the month in the core ETFs](2026-12-07_eda_idea077_turn_of_month/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea077_turn_of_month/eda.md) | [IDEA-077](../reports/IDEAS.md#idea-077) |
 | [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_features/report.md) | — |
-| [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | active | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
+| [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
 | [Drawdown early warning, which market information moves first](2026-12-04_drawdown_leaders/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_drawdown_leaders/report.md) | — |
 | [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
@@ -98,6 +108,80 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
 
+## G280: every experiment checked again, the mistakes made and what was learned
+
+`2026-12-23_audit_all_experiments` · complete · data to 2025-09-30
+
+- **Question**: Are the recorded results of every card, study and shared calculation right, and which kinds of mistake keep coming back?
+- **Verdict**: No card's recorded pass or fail changes. 121 items checked, 109 recomputed, 76 findings; one reason is refuted (IDEA-111's rule to leave Treasuries in a run used the day after). The commonest kinds: a correction that did not reach every place, and reasons that outlived an abolished rule. The record is alpha_research/research/lessons.yaml.
+- **Next step**: corrections are in fixes.yaml: 69 done, 6 wait for the owner (5 a new set of screen rules, 1 the equal-weight baseline of every review), 1 open (the commodity curve page must be rebuilt in the current chart format)
+
+| Input | From | Check |
+|---|---|---|
+| the ten audit results of 2026-12-23 (counts, and the level of each finding; the raw texts hold exchange-derived values and stay outside the repo) | research lead's folder team/plans/2026-12-23_agents/audit/all_01.json to all_10.json | spot-checked — audit.json is written from them by build_page.py --refresh |
+| the check of the research home page of the same day (its count of confirmed points) | research lead's folder team/plans/2026-12-23_agents/page/result.json | spot-checked |
+
+## G281: does a second strategy help the base book, and does an optimizer beat equal volatility?
+
+`2026-12-23_combination_and_optimizers` · complete · data to 2025-09-30
+
+- **Question**: Does any saved strategy improve M-010 when it gets part of the risk, and is there a way of setting weights that beats equal volatility out of sample?
+- **Verdict**: Descriptive, no verdict changes: no second strategy at hand clearly improves M-010 (0.59; a tenth of IDEA-070 gives 0.594 on paper, 0.574 replayed); no optimizer beats equal volatility reliably (430 comparisons: 6 better, 50 worse); past returns say little about who earns next (rank correlation 0.26, 0.10 to 0.40 by start month).
+- **Next step**: look for a member that earns after the S&P 500 is taken out, correlation with M-010 below 0.2, own Sharpe near 0.4
+
+| Input | From | Check |
+|---|---|---|
+| saved daily returns of recorded runs (M-010's review, IDEA-070 paper and whole-share replay, the saved books of 20 other cards), of the base-book study and of the allocator ladder; SPY and the base book's ETFs | lake `yfinance/bars/etf_us/1d` | signed-off — the recorded runs are read, nothing is rerun; books on exchange data are left out; only aggregates and four of our own books are written |
+| 3-month bill rate DTB3 (cash) | lake `fred/macro/global/native` | signed-off — the rate of the day before, over the calendar days in between |
+
+## EDA: IDEA-009, does a hedge pay better the longer the crash lasts
+
+`2026-12-23_eda_crash-length` · complete · data to 2025-09-30
+
+- **Question**: Over the falls of the S&P 500 since 1993, did cash, Treasuries, gold, the dollar and two recorded trend books pay more in the long falls than in the short ones, and how much does one fall move the answer?
+- **Verdict**: The delay belongs to trend rules: at 10% volatility the slow trend book lost 7.9% in fast falls and made 12.8% in slow ones (nine falls since 2006), but turning paid in only two of the three slow falls. Treasuries show no pattern with length; the dollar paid in 8 of 9 falls, from the first day. A design rule, not a trade.
+- **Next step**: narrow the card to trend rules; compare the base book with and without the long shares of its trend part, against simply holding fewer shares
+
+| Input | From | Check |
+|---|---|---|
+| ETF bars of SPY, SHY, IEF, TLT, GLD (daily total return and close), read through the research loader | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED daily series DTB3, DGS2, DGS5, DGS10, DFF, DFII10, DTWEXBGS, VIXCLS (group averages only) and monthly CPIAUCSL, on the day they describe | lake `fred/macro/global/native` | signed-off |
+| saved daily returns, positions and open-to-open returns of the recorded runs tsmom_12_1_track_a, ewmac_multi_track_a, breakout_multi_track_a and cond_trend_gate_6040_equity_leg (read, not run again) | data/signal_runs | unverified |
+| NBER business cycle dates | knowledge/shared/eda/nber_cycles.yaml | unverified |
+
+## EDA: in contango the crude holder pays
+
+`2026-12-23_eda_crude-curve-holder` · complete · data to 2025-09-30
+
+- **Question**: When the crude curve is in contango the holder of an oil fund pays, in backwardation the holder is paid: how much of that is arithmetic, how long does the sign last, and what does it go with?
+- **Verdict**: Closed (lead, 2026-12-23): that the holder pays in contango is an identity (USO 2006-05 to 2020-03: roll -11.8 of -20.2 points a year); what is left is a storage-cost read, net of bill interest, for a book that already holds a crude fund, not for gasoline or natural gas; no predictive look run
+- **Next step**: none: too small for our book (USO 0.34% and GSG 0.55% of its money on average); again only with a book that holds several percent in a crude fund and a live crude curve
+
+| Input | From | Check |
+|---|---|---|
+| NYMEX crude oil, contracts 1 to 4 (EIA) | lake `eia/futures_chain/nymex_energy_nearby/1d` | signed-off — history only, ends 2024-04-05; 1970 to 1992 reserved by RES-001 |
+| NYMEX heating oil, gasoline and natural gas, contracts 1 to 4 (EIA) | lake `eia/futures_chain/nymex_energy_nearby/1d` | signed-off — curve shape only, no return computed; no second source for HO and RB |
+| energy and other ETF daily bars | lake `yfinance/bars/etf_us/1d` | signed-off |
+| NBER recession dates (knowledge/shared/eda/nber_cycles.yaml), consumer prices, bill rate, Fed funds, dollar, real yield, production | lake `fred/macro/global/native` | signed-off |
+| Moody's Baa and Aaa yields (spread only) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: IDEA-099, easing-state steepener, 3 months against 10 years
+
+`2026-12-23_eda_easing-steepener` · complete · data to 2021-12-31
+
+- **Question**: Once the Fed has eased by 0.75 points, is there still a steepening of the 3-month to 10-year curve left, does it come from the short leg, and is it larger than what a DV01-neutral steepener costs to hold?
+- **Verdict**: Closed (lead, 2026-12-23): the curve steepens in easing cycles, but the 3-month bill shows no underpriced cuts by the plan's line (19 cut quarters, median -0.11 points against overnight money; 0 of 5 positive in 1995-98, 8 of 14 since 2001), the funded steepener kept 1.1 of 13.4 points between hindsight dates over five cycles, 1993-2021, and at equal volatility a 2-year front leg did better unless funding was about 0.3 points cheaper. Bill form only. No predictive look run.
+- **Next step**: none on this card; a 2-year front leg has no unread history left before 2022 (FRED's 2-year yield starts in 1976-06 and IDEA-097 read it to 2021)
+
+| Input | From | Check |
+|---|---|---|
+| Fed funds effective rate, to date the easing state and count cycles | lake `fred/macro/global/native` | signed-off |
+| 3-month bill, 2-year and 10-year Treasury yields (1970 to 1992 are reserved and not read) | lake `fred/macro/global/native` | signed-off |
+| CPI, for inflation over 12 months | lake `fred/macro/global/native` | signed-off |
+| Moody's Baa yield minus the 10-year Treasury, for months of credit stress | lake `fred/macro/global/native` | signed-off |
+| SPY, its trading days only (the calendar of regimes.py) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| NBER business cycle dates and announcement dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
+
 ## EDA: IDEA-114, does chasing money follow the calendar month?
 
 `2026-12-23_eda_month-end-chasing` · active · data to 2000-12-29
@@ -109,6 +193,79 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Input | From | Check |
 |---|---|---|
 | Ken French daily US momentum factor (Mom) | lake `ken_french/factors/us/native` | signed-off — signed off WARN 2026-12-13; its average pay was read for 1926-11 to 2021-12 by 2026-12-20_simulation_calibration, never by day of the month |
+
+## Exploration: commodity funds, why holding them loses (serves IDEA-053)
+
+`2026-12-23_exploration_commodity-funds` · complete · data to 2025-09-30
+
+- **Question**: How far do futures-based commodity funds fall behind the price they are named after and in which years, what does rolling cost, and how do they sit beside inflation, the dollar, recessions, stocks and Treasuries?
+- **Verdict**: Description only, no look spent, nothing screened again. From 2007 to 2023 the nearest crude contract rose 17% and USO lost 84%; natural gas fell 66% and UNG 99.6% (2008-2023). UNG's yearly shortfall of 28.1 log points is 26.6 points of contract slope (correlation 0.998 in the same year); USO's 12.8 is 8.3 of slope plus 2020, and three years (2009, 2016, 2020) are 75% of it. USL, spread over 12 months, lost 3% against USO's 73% from 2010-07 to 2025-09. GSG's 12-month return moves with CPI (+0.79; +0.85 to 2020), gold's hardly does (+0.03; +0.30 to 2020), and the Treasury's -0.55 is the inflation from 2021 on (-0.06 to 2020). But GSG falls in the worst stock months (-3.1% at 10% volatility; gold +0.9%). The dollar link of commodities (-0.63) is gone from 2022 (-0.01). Crude is backwardated at 41% of month-ends, in runs of years; natural gas at 20%, mostly season.
+- **Next step**: None planned. Missing: a spot price series (EIA or FRED spot), DBC and UGA, and energy contracts after 2024-04-05.
+
+| Input | From | Check |
+|---|---|---|
+| Commodity funds, stock and Treasury ETFs, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off — CPER prints of 2014-12-04 and 2015-02-02 have no volume and are wrong (ETF-KI-2, ETF-KI-7): a session without volume is joined to the next traded one. DBC and UGA are not in the lake |
+| Nearest four NYMEX energy contracts as published by the EIA | lake `eia/futures_chain/nymex_energy_nearby/1d` | signed-off — history only, the source stopped on 2024-04-05; gasoline has no second source. The nearest contract stands in for the price; it is not a spot price, and no spot series is in the lake. RES-001 holds crude and heating oil of 1970-1992: read from 1993 |
+| CPI, dollar index, 10-year real yield and breakeven, fed funds, bills, Baa spread | lake `fred/macro/global/native` | signed-off — latest vintages on reference dates, for description only |
+
+## Exploration: credit spreads and funding readings, are they the same thing as stocks (IDEA-016, IDEA-017)
+
+`2026-12-23_exploration_credit-funding-vs-stocks` · complete · data to 2025-09-30
+
+- **Question**: Do the credit spread, the bank lending survey and funding readings turn before stocks around recessions and falls of 20% or more, how often do they alarm without a fall, how much of their movement is the stock market of the same month, and what does high yield earn after stocks and Treasuries are taken out?
+- **Verdict**: Description only, no look spent. Four falls of 20% or more in SPY since 1993: the Baa spread alarm (0.80 points above its one-year low) met three of them, 11, 42 and 19 days after the stock high, missed 2022, and rang four more times without such a fall. The lending survey was never public before a stock high; the overnight-minus-bill alarm came before one of the four (2007). Same-month stock returns explain 22% of the monthly spread change (48% in the 15 crisis months, 17% without them), 41% with the 10-year yield, 30% with last month's stocks, 45% with both; 46% by quarter. HYG is about 0.50 SPY plus 0.21 IEF; what is left is -1.5% a year (t -1.1, 221 months), -2.4% without 2009. Reserves over bank assets rose after the falls of 2008 and 2020, not before.
+- **Next step**: None planned. Three ideas are written on it, untested. Missing series: Chicago Fed financial conditions index, JNK, a long secured overnight rate history.
+
+| Input | From | Check |
+|---|---|---|
+| SPY, IEF, HYG, LQD, BKLN, SHYG, GLD, GSG, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| Moody's Baa spread over the 10-year Treasury, Baa minus Aaa, bank lending survey, reserves, bank assets, Fed assets, overnight and bill rates, yields, CPI, dollar, output (1993 on: RES-001) | lake `fred/macro/global/native` | signed-off — Moody's yields shown as spreads only; latest vintages on reference dates, for description. WALCL, WTREGEN, RRPONTSYD describe what moves reserves. DGS30 of 2002-02 to 2006-02 is not official (FRED-KI-3) and left out |
+| saved features and scores of the two recorded screens (IDEA-016 spec 260533001efe, IDEA-017 spec 6b4613fc0728), read and redrawn | data/signal_runs/reserve_drain_idea016, data/signal_runs/credit_equity_wedge_idea017 | unverified |
+
+## Exploration: the pool of US-listed equity ETFs that six screened cards rank or time (G279)
+
+`2026-12-23_exploration_equity-funds-ranked` · complete · data to 2025-09-30
+
+- **Question**: How alike are the 31 equity funds, when do best and worst drift apart, what did the six cards' signals look like and do they agree, and which groups move with the economy?
+- **Verdict**: Description only, no look spent, no recorded spec run again. The 13 oldest country funds share 72% of their monthly moves (1996-04 to 2025-09, 354 months); best third minus worst third of the same month fell from 10.4 points (1996-2000) to 6.1 (2010 on) and is wider when the VIX is high (7.5 against 5.4, since 2001); Brazil is in the top third in 40% and in the bottom third in 41% of months, 36% and 36% after dividing by its own swing. The dollar sorts the groups (US large minus pool +0.67, 236 months; +0.43 once the pool's own move is taken out of both), the Philadelphia Fed survey does not (at most 0.09). Only three of the six cards rank funds (IDEA-055, 056, 062); their rankings agree 49% to 53% of the time; IDEA-062 is close to a standing position, IDEA-056 is the same calendar every year, IDEA-055 turns over with the sign of the oil move. All six recorded screens were FAIL.
+- **Next step**: None planned. Three ideas are written down, untested: split the dollar relation into currency translation and local shares; resource-country shares against inflation surprises; rank after dividing by each fund's own volatility.
+
+| Input | From | Check |
+|---|---|---|
+| Equity ETFs of the six cards, plus TLT, IEF, EMB, GLD, USO: daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| Bill rate, Treasury yields, credit yields, CPI, broad dollar, VIX | lake `fred/macro/global/native` | signed-off — today's values on their reference dates, for description; Baa and Aaa only as their difference; VIX only as averages by group of months |
+| Philadelphia Fed manufacturing survey, general activity, seasonally adjusted (the lake has no ISM) | lake `fred/macro/alfred_us/native` | signed-off |
+| Saved scores, results and daily books of the six recorded runs (to 2025-03-25) | data/signal_runs/<signal id>/ on the owner's computer | spot-checked — read and redrawn only; no spec is evaluated again |
+
+## Exploration (G279): US Treasuries, how long to hold (cards IDEA-005, 049, 050)
+
+`2026-12-23_exploration_treasury-maturity` · complete · data to 2025-09-30
+
+- **Question**: What does duration earn and when, by maturity, and what did the signals of the three duration cards look like?
+- **Verdict**: Description only, no look spent, no recorded screen run again. 1993-02 to 2025-09, over cash: 2-year 0.9% a year (Sharpe 0.57), 10-year 2.9% (0.39), 30-year 4.0% (0.29); at the same 10% volatility the largest drawdowns are alike (-38% to -44%). The order is not stable: since 2020 every maturity lost and the 2-year lost most (Sharpe -0.45), two easings (2001-03 and 2007-08, 46 of 392 months) gave 61% of the 2-year's excess return and about half of the others', and without them the Sharpe is 0.28 against 0.17 for 30 years; the fund SHY had 0.14 since 2004, the computed 2-year 0.30 over the same months. About three quarters of the 10-year's return was coupon and roll-down, visible on the day of purchase; 41% of the 30-year's was falling yields. The cards' readings all said long in 15 of 251 month ends and never all said short (IDEA-050 through a stand-in). Yearly stock-bond correlation was not above zero in 9 of 10 years with inflation below 2%, and in 12 of 23 years above.
+- **Next step**: None planned. Three ideas are written on the page, none tested. The page is the exploration of its three cards (card_reports.yaml).
+
+| Input | From | Check |
+|---|---|---|
+| Treasury yields, TIPS yield, bill rate, Fed funds, Baa spread (Treasury-based series from 1993: RES-001), CPI, broad dollar | lake `fred/macro/global/native` | signed-off |
+| CPI, one year earlier only to form the 12-month change of 1993 | lake `fred/macro/global/native` | signed-off |
+| Treasury, TIPS, stock, commodity and gold funds, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| Treasury auctions behind the saved features of the recorded screen of IDEA-005 (read from its saved files) | lake `official/auctions/us_treasury/native` | signed-off |
+
+## Exploration: US stocks, when to hold less
+
+`2026-12-23_exploration_when-to-hold-less-stock` · complete · data to 2025-09-30
+
+- **Question**: What do the gauges of eight cards (trend, volatility, VIX curve, sentiment, stock-bond correlation, trigger crowding) look at, when were they on, how far do they agree and where did they stand in the falls of the S&P 500; and what do US stocks themselves look like?
+- **Verdict**: Description only, no look spent. In the 14 falls of 10% or more since 1993 no gauge was early: the VIX spike came on a median 9 sessions after the high with 3.8% already lost (13 of 14), the one-year trend with 11.5% lost (8 of 14). Trend and 'already 10% down' are nearly one gauge (on together 78% of trend days); five stress gauges were all on in 56 of 4,484 days. In the recorded test the trend gate cut average stock from 63% to 27%; at the same 10% volatility both hold about the same stock on average (58% against 56%) but 26% against 50% in the worst tenth of stock months, which lose 1.7% against 3.8% a month; the Sharpe is 0.27 against 0.28 and the drawdown 28.9% against 27.2%, so it is insurance and no extra return. The VIX curve was inverted on 118 days in 20 months and still at only 5 month ends. 3 of the 14 falls had a recession. In the worst tenth of stock months IEF made +2.0% before 2020 and -1.1% since (9 months); all of the fall is 2022, the other 4 months average +1.0%.
+- **Next step**: None planned. Three ideas are written on the page, none tested. The page is the exploration of its eight cards (card_reports.yaml).
+
+| Input | From | Check |
+|---|---|---|
+| ETF bars (daily total return), SPY and seven others | lake `yfinance/bars/etf_us/1d` | signed-off |
+| bills, VIX and VIX3M as FRED carries them, CPI, yields, credit spread, dollar index, policy rate | lake `fred/macro/global/native` | signed-off — CPI is read from 1992-01 only to form the twelve-month change of 1993 |
+| saved signals, weights and book returns of the recorded runs of the eight cards | data/signal_runs/ (local, git-ignored) | spot-checked |
+| NBER recession dates | knowledge/shared/eda/nber_cycles.yaml | spot-checked |
 
 ## Exploration (G251): how implied and realized volatility of the S&P 500 move together
 
@@ -134,7 +291,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: For each recorded book that kept its daily positions, how much of the gross return comes from the fixed average position and how much from changing it, and when does each part pay?
 - **Verdict**: Diagnostic, no verdict changes: trend books earn their average from the fixed tilt and their crash-month gains from the changes; only the auction-cycle and dollar-trend books have changes with t near 2.
-- **Next step**: the research lead decides whether the one idea in README.md gets a card
+- **Next step**: no card of its own (lead, 2026-12-24): the idea joins the next question of IDEA-009, the base book's trend part with and without its own long shares, against simply holding fewer shares
 
 | Input | From | Check |
 |---|---|---|
@@ -163,7 +320,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: On the day itself, what says that the forced sellers are done, and how often was each sign wrong?
 - **Verdict**: Descriptive, no verdict changes: no sign told a false low from the true one on the day; fewer sectors at new lows than at the previous low marked the true low in the four falls that had false ones.
-- **Next step**: the research lead decides whether either hypothesis in README.md gets a card
+- **Next step**: no card for either hypothesis (lead, 2026-12-24): four falls are too few to judge the first, and a signal for the end of a fall would be one more switch for the base book
 
 | Input | From | Check |
 |---|---|---|
@@ -175,7 +332,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: For each premium we have studied or hold: is the pay lower than it was, is the drop larger than bad luck, and did more sellers arrive?
 - **Verdict**: Descriptive, no verdict changes: four of five stock factors earn less since 2017, none beyond luck once the months of a year may be related; selling volatility is paid as before; a 7-10 year Treasury fund earns 0.7% a year over cash when yields stand still, against 3.2% in 2010-2016, because the curve is flat.
-- **Next step**: the research lead decides whether either hypothesis in README.md gets a card
+- **Next step**: lead, 2026-12-24: the first hypothesis belongs to IDEA-098 (government bonds of several countries); the second waits for stock-factor data outside the US, which the lake does not have
 
 | Input | From | Check |
 |---|---|---|
@@ -186,7 +343,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-22_exploration_treasuries` · active · data to 2025-09-30
 
 - **Question**: How do US Treasury ETFs and futures behave: what drives their returns, how bad are the tails, how do they sit in the business cycle, inflation and policy, supply and holders, and who moves first in a stress?
-- **Verdict**: Description only, no look spent. 88% of daily yield changes is one level factor; fat tails are daily (IEF excess kurtosis 2.5) not monthly; volatility after good and bad days is the same in Treasuries (IEF 1.31 and 1.28 times) unlike SPY; TLT fell 48% from 2020-08 to 2023-10 and has not recovered; stock-bond correlation turns positive when CPI is above 3%; the three inversions before 2001, 2007 and 2020 led recession peaks by 7, 16 and 8 months; leveraged funds hold a futures short mirrored by asset managers (about 1.1 and 1.2 trillion dollars in 2025-09). Two hypotheses written down, untested.
+- **Verdict**: Description only, no look spent. 88% of daily yield changes is one level factor; fat tails are daily (IEF excess kurtosis 2.5) not monthly; volatility after good and bad days is the same in Treasuries (IEF 1.31 and 1.28 times) unlike SPY; TLT fell 48% from 2020-08 to 2023-10 and has not recovered; stock-bond correlation is positive in months with CPI above 3% (SPY-TLT +0.18, 85 months) only because of 2021-23 (+0.65, 33 months; without them -0.29, 52 months), so one episode and not a usable condition; the three inversions before 2001, 2007 and 2020 led recession peaks by 7, 16 and 8 months; leveraged funds hold a futures short mirrored by asset managers (about 1.1 and 1.2 trillion dollars in 2025-09). Two hypotheses written down, untested.
 - **Next step**: Lead reads the page; every input is signed off (see section 11 of the page); CME-derived sections (OZB implied volatility, daily futures after 2010-05) wait for the Databento terms on file.
 
 | Input | From | Check |
@@ -204,7 +361,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: If IDEA-086 and the other borderline fails came in today, would today's method judge them differently, and why?
 - **Verdict**: Descriptive, no verdict changes: the home page drew IDEA-086's comparison line too low (22 log points of lead, 1.9 in truth); what is left is 2007-10 to 2009-03 alone; IDEA-047's VIX gate leads through March 2020; only an FOMC-only IDEA-075 spec is worth a new trial.
-- **Next step**: the research lead decides on card statuses and on an FOMC-only spec for IDEA-075
+- **Next step**: none; the card statuses were set on 2026-12-22 and 2026-12-23. IDEA-075 stays closed: the Fed-days-only form was picked after three looks, and the owner said on 2026-12-22 not to run it
 
 | Input | From | Check |
 |---|---|---|
@@ -216,7 +373,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-21_eda_credit-cycle` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-111 mechanism hold up in the data, link by link: do wide Baa spreads precede higher duration-hedged credit returns, does a forced-selling trace mark the runs, and do the short and BB rungs pay more per unit of risk at tight spreads?
-- **Verdict**: narrow: the spread level points the right way but weakly at the right Newey-West lag (t 1.64 LQD, 1.15 HYG) and mostly through the rebounds of 2009-01..06 and 2020-03; tight spreads widen (t 2.37); the safe-rung tilt was refuted; the run-trace half is untested (no ICI flows or iShares NAV); in 2008 wide got wider before the worst quarter
+- **Verdict**: narrow: the spread level points the right way but weakly at the right Newey-West lag (t 1.64 LQD, 1.15 HYG) and mostly through the rebounds of 2009-01..06 and 2020-03; tight spreads widen on average but the t is 1.67 with calendar lags (corrected 2026-12-23 from 2.37), undecided; Treasuries did shelter on VIX-jump days to 2021, not in 2022-25 (corrected 2026-12-23: the first check read the VIX a day late); the safe-rung tilt was refuted; the run-trace half is untested (no ICI flows or iShares NAV); in 2008 wide got wider before the worst quarter
 - **Next step**: lead decision 2026-12-22: narrow; no trial now; next a design, not a run, of a spec for the spread level alone sizing the base book's hedged credit (pace of adding when wide fixed first); part B only after a hand download of ICI flows and iShares NAV and a sign-off
 
 | Input | From | Check |
@@ -249,7 +406,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-21_eda_insider-market-tilt` · complete · data to 2025-09-30
 
 - **Question**: When officers and directors across the market buy more broadly than over their last 36 months, does the market return more over the next quarter, and does a sleeve tilted that way beat the constant hold up to 2021-12-31?
-- **Verdict**: narrow recommended by the plan's rule (lead decision pending): insiders do buy broadly after falls (Spearman -0.68) and the score is not only price (-0.53), but P7-1 t 1.35 and P7-2 +0.13% a month net, t 1.04; three months give 95% of the training gain, two in the 2020 crash and rebound
+- **Verdict**: close (lead, 2026-12-22; the plan's rule had said narrow): insiders do buy broadly after falls (Spearman -0.68) and the score is not only price (-0.53), but P7-1 t 1.35 and P7-2 +0.13% a month net, t 1.04; three months give 95% of the training gain, two in the 2020 crash and rebound
 - **Next step**: closed by the lead 2026-12-22 (DX54): the net gain is the 2020-02 to 2020-06 months, already seen in IDEA-084's EDA; the buy-side-only narrowing would spend the holdout on a post hoc reading. The market-wide purchase breadth stays a research input (role conditioner, not traded). No spec
 
 | Input | From | Check |
@@ -263,7 +420,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-21_eda_overnight-sp` · complete · data to 2025-09-30
 
 - **Question**: Does SPY held only from the close to the next open, at the volatility of SPY held all day, beat the all-day hold after two auction fills a day, in 1993 to 2009 (not read here) and in 2010 to 2021 (seen)?
-- **Verdict**: narrow by the plan's rule (lead decision pending; my reading close): the overnight book at equal vol beat the all-day hold by +3.7% a year net 0.5 bp in 1993-2009 (t 0.91) and lost 3.7% in 2010-2021 (t -1.05); the edge is a 1990s fact, the named payers leave no trace, and two fills a day at 1.8x leverage cost more than the edge after 1999
+- **Verdict**: close (lead, 2026-12-22; the plan's rule had said narrow, the researcher's reading close): the overnight book at equal vol beat the all-day hold by +3.7% a year net 0.5 bp in 1993-2009 (t 0.91) and lost 3.7% in 2010-2021 (t -1.05); the edge is a 1990s fact, the named payers leave no trace, and two fills a day at 1.8x leverage leave about +0.8% a year in 2000-2009 and less than zero from 2010
 - **Next step**: closed by the lead 2026-12-22 (DX54): the one unseen look is +3.7% a year at t 0.91 and the edge is the 1990s; no fill or cost ruling could rescue it. No spec, no owner questions
 
 | Input | From | Check |
@@ -291,7 +448,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-21_eda_treasury-butterfly` · complete · data to 2025-09-30
 
 - **Question**: Does a level- and slope-neutral ZT/ZF/ZN butterfly revert after a rich or cheap belly, by enough to pay three legs of costs, and does the earlier weekly sample (1993 to 2010-05) agree?
-- **Verdict**: close recommended (lead decision pending): fading the level- and slope-neutral ZT/ZF/ZN fly earned nothing before costs (P7-1 t 0.35, P7-2 t 0.32) and the fixed book lost 0.47% a month after 1x costs (P7-3 t -4.51); costs 6% a year; the futures fly is not the cash curvature (correlation 0.24)
+- **Verdict**: closed by the lead 2026-12-21: fading the level- and slope-neutral ZT/ZF/ZN fly earned nothing before costs (P7-1 t 0.35, P7-2 t 0.32) and the fixed book lost 0.47% a month after 1x costs (P7-3 t -4.51); the printed costs count the spread twice (a full tick called half a tick; corrected 2026-12-23), the close rests on the gross result; the futures fly is not the cash curvature (correlation 0.24)
 - **Next step**: lead's decision on the close (DX54). If kept: a derived conditioner card for a stress-only fade (high_vol or vol_spike, weekly), tested on its own windows. The final run's window of plan section 9 (2022-01 to 2024-01, 2026-03 on) is not read
 
 | Input | From | Check |
@@ -308,8 +465,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-21_eda_vix-term-premium` · complete · data to 2025-09-30
 
 - **Question**: Does a short constant-30-day VIX futures position earn more than an ES position with the same market exposure, and how large is its failure at a size the 10% drawdown line allows (2018-02-05, 2020-03)?
-- **Verdict**: close recommended: hedgers long (92% of training weeks) and contango (84% of sessions) hold, but the residual after the same-beta ES hold is -1.72% a month (P7-1 t -1.27, 102 months), negative under every hedge window, tenor and SVXY; 2018-02 and 2020-03 break the 10% line at w* 0.10, and the surviving weight loses 1.27% a year
-- **Next step**: EDA run 2026-12-21 (G227); lead decision pending (DX54); proposed derived card: long VIX futures as the cheaper equity-beta reducer (role risk, family defensive_vol), tested on its own windows
+- **Verdict**: close recommended: hedgers long (92% of training weeks) and the 30-day future above the VIX (84% of sessions) hold, but the residual after the same-beta ES hold is -1.72% a month (P7-1 t -1.27, 102 months), negative under every hedge window, tenor and SVXY; 2018-02 and 2020-03 break the 10% line at w* 0.10, and the surviving weight loses 1.27% a year
+- **Next step**: EDA run 2026-12-21 (G227); closed by the lead 2026-12-21; proposed derived card: long VIX futures as the cheaper equity-beta reducer (role risk, family defensive_vol), tested on its own windows
 
 | Input | From | Check |
 |---|---|---|
@@ -327,8 +484,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-20_simulation_calibration` · complete · data to 2025-03-25
 
 - **Question**: How wide is the honest range around each simulated pass chance we read against the 10% line, which assumption moves it most, and when our method says 10%, does the test pass about 10% of the time?
-- **Verdict**: No recorded screen, look or review was decided by made-up or resampled data (29 tests, 49 looks, 5 reviews). The 10% pre-trial line was, and 13 cards were stopped or held with it: 11 before any real return was read, IDEA-075 and IDEA-058 after positive real looks. Simulated pass chances cannot tell which side of 10% they are on (G127 5-41% over 300 sets of assumptions), and neither can the one real count we have (2 of 23 windows, 90% range 2-25%). On fake copies of its own markets a 12-month trend keeps 58% of its Sharpe, always-long keeps all. Nothing today tests overfitting as dependence on tuning in and out of sample. On our one recorded book with tuned lookbacks (rp_trend_book_v1, 2005-2021) 17 near-identical settings give Sharpe 0.52-0.66 and no flag: the choice among them did not matter. All fall together in the second half (0.76 to 0.44, 0.6 standard errors); the table does not say why. A formula-only rule would loosen the line for some cards: IDEA-105 at most 9.7% against 5.8%, and IDEA-075 39% against 0.00 if costs are left out (0.1% with them). Five choices for the owner; the first, what feeds the line, is asked alone.
-- **Next step**: owner answers the five choices (O3 and O4 of the charter draft, PR 360); then the revised check on the other recorded books (overfitting.md section 6) as a goal of its own; G127's formula prior waits for choice 1
+- **Verdict**: No recorded screen, look or review was decided by made-up or resampled data (29 tests, 49 looks, 5 reviews). The 10% pre-trial line was, and 13 cards were stopped or held with it: 11 before any real return was read, IDEA-075 and IDEA-058 after positive real looks. Simulated pass chances cannot tell which side of 10% they are on (G127 5-41% over 300 sets of assumptions), and neither can the one real count we have (2 of 23 windows, 90% range 2-25%). On fake copies of its own markets a 12-month trend keeps 58% of its Sharpe, always-long keeps all. Nothing today tests overfitting as dependence on tuning in and out of sample. On our one recorded book with tuned lookbacks (rp_trend_book_v1, 2005-2021) 17 near-identical settings give Sharpe 0.52-0.66 and no flag: the choice among them did not matter. All fall together in the second half (0.76 to 0.44, 0.6 standard errors); the table does not say why. A formula-only rule would loosen the line for some cards: IDEA-105 at most 9.7% against 5.8%, and IDEA-075 39% against 0.00 if costs are left out (0.1% with them). The choices put to the owner were settled by DX165 on 2026-12-21.
+- **Next step**: the pre-trial question is settled: DX165 (2026-12-21) abolished the computed pass chance and its 10% line, so G127's formula prior is dropped; still open: the check of tuned settings on the other recorded books (overfitting.md section 6), as a goal of its own
 
 | Input | From | Check |
 |---|---|---|
@@ -346,8 +503,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-19_eda_commodity-trend-carry` · complete · data to 2025-09-30
 
 - **Question**: In the months a stock-bond book loses, does a commodity sleeve held by trend plus carry beat the same sleeve held long-only, on data unread for this question?
-- **Verdict**: recommend spec (pre-registered rule passes: TC - LO in the 60/40 proxy's down months +1.15%/month p 0.006, without 2008 p 0.019, 1993-2005 p 0.010); G178: the gain is TC's own return, no hedge shape seen on 1994-2011 (less_exposure.md); G197: those numbers used daily data and 12 months outside the data sign-off; inside it the rule passes with p 0.033, without 2008 p 0.061 (signoff_reread.md)
-- **Next step**: G171: the counted test on CME 2022-01..2026-09 is designed (holdout_plan.md) and not run: 5.8% chance to pass, under the 10% line; lead 2026-12-19: not run, 2022 onward stays closed; TC is not for G127; lead 2026-12-21 (G197): off the base-book v2 list, the drawdown gain mostly goes away inside the data sign-off
+- **Verdict**: Inside the data sign-off (G197, signoff_reread.md): TC - LO in the 60/40 proxy's down months +1.09%/month, p 0.033; without 2008 p 0.061, not clear of zero. The gain is TC's own return, no hedge shape seen (G178, less_exposure.md). Recommended spec; lead decision narrow (2026-12-23): first one joint commodity question with IDEA-058, 060 and 061. First version, on daily data and 12 months outside the sign-off: +1.15%, p 0.006, without 2008 p 0.019, 1993-2005 p 0.010
+- **Next step**: Narrowed 2026-12-23 (lead): first the joint commodity question with IDEA-058, 060 and 061. The window from 2022 stays closed, and the drafted rule for it must be rewritten without resampling.
 
 | Input | From | Check |
 |---|---|---|
@@ -391,7 +548,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-19_sandbox_credit-v0-book` · complete · data to 2021-12-31
 
 - **Question**: Swapped into R1 in place of DURATION on 2010-2021, what do V0 and V3 add (Sharpe, max drawdown, Calmar, crash legs) against HC's +0.11 and the ladder's 0.31; and with a documented credit-premium Sharpe, is the pass probability of one counted run on 2022-01-03..2026-11-27 at least 10%?
-- **Verdict**: sandbox, uncounted; closed by the lead 2026-12-19: premium real, too small for the holdout; book gain a third of the ladder line. In R1 (2010-2021) V0 adds +0.10 Sharpe, V3 +0.11, HC +0.11, against a line of 0.30. Central documented prior Sharpe 0.19 net of fees gives P(t>=2) 0.056 over 4.88 years (line 0.10); the 1936-2014 investment-grade Sharpe 0.37 would give 0.119, the lead accepted the 1988-2014 source
+- **Verdict**: sandbox, uncounted; closed by the lead 2026-12-19: the book gain is a third of the ladder line (the other ground, a pass chance under 10%, is history since DX165, 2026-12-21). In R1 (2010-2021) V0 adds +0.10 Sharpe, V3 +0.11, HC +0.11, against a line of 0.30, and the swapped book lost more in the Covid fall (-2.3% against -0.4%). History: central documented prior Sharpe 0.19 net of fees gives P(t>=2) 0.056 over 4.88 years (line 0.10); the 1936-2014 investment-grade Sharpe 0.37 would give 0.119, the lead accepted the 1988-2014 source
 - **Next step**: closed by the lead 2026-12-19 (DX54); no counted run
 
 | Input | From | Check |
@@ -455,14 +612,14 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_commodity-curves` · complete · data to 2021-12-31
 
 - **Question**: Over 2010-06 to 2021-12, how much of USO, CPER, DBA and GSG's return came from the front-month price, the roll (contango or backwardation), the bills behind the futures, and fees?
-- **Verdict**: Contango, not backwardation, plus near-zero bills. From 2010-06 to 2021-12 the front-month price rose in all four funds (USO +0.4% a year, GSG +1.7%, DBA +2.8%, CPER +4.7% from 2011-11); the roll took more (USO -11.6% a year, GSG -5.2%, DBA -4.0%, CPER -2.1%) and bills paid 0.5% a year against 3.3% in 2000-2007. Totals: USO -13.6% a year, GSG -3.9%, DBA -1.1%, CPER +0.8%. Contango on 72% of WTI sessions, 87% copper, 83% corn, 98% gold; the costliest stretches were 2015-2016 and 2020. Descriptive, no trial; DBA and GSG by fitted weights (R2 0.95, 0.96).
-- **Next step**: the lead decides whether a curve rule for the base book's commodity module (hold a root only when its curve is not in contango) becomes a card and an EDA; it needs a live curve source first (CME data stop in late October 2026). 2005-2010 can be added from pysystemtrade if wanted.
+- **Verdict**: Contango, not backwardation, plus near-zero bills. From 2010-06 to 2021-12 the front-month price rose in all four funds (USO +0.4% a year, GSG +1.7%, DBA +2.8%, CPER +4.7% from 2011-11); the roll took more (USO -11.6% a year, GSG -5.2%, DBA -4.0%, CPER -2.1%) and bills paid 0.5% a year against 3.3% in 2000-2007. Totals: USO -13.6% a year, GSG -3.9%, DBA -1.1%, CPER +0.8%. Contango on 72% of WTI sessions, 87% copper, 83% corn, 98% gold; the costliest stretches were 2015-2016 and 2020. Descriptive, no trial; DBA and GSG by fitted weights (R2 0.95, 0.96). The curves of sugar, coffee, cocoa and cotton, and so DBA's price and roll split, use pysystemtrade daily data after 2010-06, outside its sign-off (G197); the totals and the conclusion do not rest on it.
+- **Next step**: no card of its own (lead, 2026-12-24): IDEA-060 asked whether to hold crude only when its curve is not in contango and closed on size on 2026-12-23, because the base book holds 0.34% of USO. A live curve source is still missing
 
 | Input | From | Check |
 |---|---|---|
 | CME daily settlements, energy, metals, grains | lake `databento/futures_chain/cme/1d` | signed-off |
 | CME daily settlements, Brent, heating oil, gasoline, KC wheat, livestock | lake `databento/futures_chain/cme_ext/1d` | signed-off |
-| Sugar, coffee, cocoa, cotton (held and next contract) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — softs are not in the CME chains; the ICE pull starts 2018-12 with closes only |
+| Sugar, coffee, cocoa, cotton (held and next contract) | lake `pysystemtrade/futures_chain/pst/native` | signed-off — softs are not in the CME chains; the ICE pull starts 2018-12 with closes only; daily prices after 2010-06 are outside the sign-off (G197) |
 | USO, CPER, DBA, GSG daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
 | 3-month bill rate (DTB3) | lake `fred/macro/global/native` | signed-off |
 
@@ -471,7 +628,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_cta_start` · complete · data to 2025-09-30
 
 - **Question**: Which signed-off futures data can a managed-futures (trend plus carry) book use, and what is missing?
-- **Verdict**: 45 CME roots 2010-2021 and 252 pysystemtrade instruments to 2024-03; no live futures source after 2026-10; no pysystemtrade reader; costs known for CME only
+- **Verdict**: 43 CME roots (44 with SDA) 2010-2021 and 252 pysystemtrade instruments to 2024-03; no live futures source after 2026-10; no pysystemtrade reader; costs known for CME only
 - **Next step**: IDEA-102 EDA plan committed; the run waits for the lead
 
 | Input | From | Check |
@@ -494,11 +651,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-100 duration-hedged credit spread premium (replaces the DURATION module in R1)
 
-`2026-12-16_eda_credit-spread-hedged` · active · data to 2025-09-30
+`2026-12-16_eda_credit-spread-hedged` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-100 mechanism hold up in the data, link by link?
-- **Verdict**: EDA recommends spec (plan §5 rule); lead 2026-12-19: spec held for power (HC Sharpe 0.15, t 0.65; P(t >= 2) about 7% at the observed Sharpe, under the 10% pre-trial line, DX130; R1 swap gain 0.11 vs the ladder line 0.31)
-- **Next step**: IDEA-100 closed by the lead 2026-12-19 (DX54, G170): premium real, too small for the holdout; book gain a third of the ladder line
+- **Verdict**: Close (lead, confirmed 2026-12-23 on economic grounds): the base book already earns this premium in its credit sleeve. The EDA had recommended spec (plan §5 rule); HC Sharpe 0.15, t 0.65; R1 swap gain 0.11 vs the ladder line 0.31. The lead held the spec on 2026-12-19 for a pass chance of about 7%, a line abolished on 2026-12-21 (DX165): history
+- **Next step**: None: closed, confirmed on economic grounds 2026-12-23 (lead). Sizing credit by its spread continues on IDEA-111.
 
 | Input | From | Check |
 |---|---|---|
@@ -525,8 +682,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_eda_duration-direction` · complete · data to 2021-12-31
 
 - **Question**: Do IEF's trend, the 2-year against fed funds and the inflation regime set the sign of duration, long or short (shorts in futures or -1x inverse ETFs), across the four rising-rate periods of 2008-2021, and does a long-or-short duration family improve the R1 book (nothing after 2021-12-31)?
-- **Verdict**: Recommend close (lead decides). Looks negative (IC -0.067, -0.116, -0.042; ledger 62-64). R1 overlay: A long/flat Sharpe 0.39, B long/short 0.32 vs R1 0.56 (2.7, 3.2 SE), max DD -7.5%/-9.0% vs -5.8%; every trend lookback 6-18 worse, below the median of random directions; guard 2 of 4.
-- **Next step**: The lead decides the close. Cheap follow-up: R1 against R1 without the duration gate, to show what the existing gate earns.
+- **Verdict**: Close (lead, 2026-12-16). Looks negative (IC -0.067, -0.116, -0.042; ledger 62-64). R1 overlay: A long/flat Sharpe 0.39, B long/short 0.32 vs R1 0.56 (2.7, 3.2 SE), max DD -7.5%/-9.0% vs -5.8%; every trend lookback 6-18 worse, below the median of random directions; guard 2 of 4.
+- **Next step**: Closed by the lead 2026-12-16. Cheap follow-up: R1 against R1 without the duration gate, to show what the existing gate earns.
 
 | Input | From | Check |
 |---|---|---|
@@ -539,8 +696,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_eda_duration-insurance` · complete · data to 2021-12-31
 
 - **Question**: Does IDEA-101's bond trend score, as a long/flat (A) or long/short (B) overlay on a 10-year constant-maturity Treasury sleeve, pay out in persistent bond bears more than it costs in bulls, from more than the 1965-81 regime, and does it cut a 60/40 proxy's drawdowns over 1963-2021 (nothing after 2021-12-31)?
-- **Verdict**: recommend spec (insurance module candidate), a thin pass of the fixed rule: real insurance on the 10-year sleeve (looks IC 0.10-0.12, t 2.1-3.2; payouts in 9 of 9 bear groups); 60/40 proxy A Calmar 0.114 vs 0.112 from the 1968-74 drawdown alone, only at the planned lookback, worse over 1982-2021; corrected after a holiday-join bug flipped condition 1 (first report said close); lead decision (DX54): parked as the baseline for G160, not spec — the 2022+ holdout cannot inform an insurance claim, and the owner wants the insurance bought only on a state signal fixed from the literature before data
-- **Next step**: G160: a state signal for when a bond bear is likely, defined from the economic literature and fixed before data, tested on the US and on other countries' FRED long yields; this EDA is its baseline
+- **Verdict**: recommend spec (insurance module candidate), a thin pass of the fixed rule: real insurance on the 10-year sleeve (looks IC 0.10-0.12, t 2.1-3.2; payouts in 9 of 9 bear groups, which says little because the bears were dated afterwards by their losses); 60/40 proxy A Calmar 0.114 vs 0.112 from the 1968-74 drawdown alone, only at the planned lookback, worse over 1982-2021; corrected after a holiday-join bug flipped condition 1 (first report said close); lead decision (DX54): parked as the baseline for G160, not spec — the 2022+ holdout cannot inform an insurance claim, and the owner wants the insurance bought only on a state signal fixed from the literature before data
+- **Next step**: none here: the state signal this EDA was the baseline for was tested as IDEA-104 (G160, G165, G168) and stopped on 2026-12-19; IDEA-103 stays parked and the 12-month vote alone stays the descriptive baseline
 
 | Input | From | Check |
 |---|---|---|
@@ -568,8 +725,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_eda_modular-book` · complete · data to 2021-12-31
 
 - **Question**: Do the six premia modules, written in orthogonal form with TREND, STRESS and DD as overlays, rebuild the recorded base book and the G137 candidate exactly when each book's own construction and limits are applied, and what allocator ladder is then tested?
-- **Verdict**: R0 passes for both books: built from the five premia families with each book's own sizes, trend score, limits and tiers, no weight fitted, daily R² 0.992 (recorded) and 0.983 (candidate) against a pre-committed 0.95. The chain holds on train except F2 (rising rates), which 2006-2021 does not show.
-- **Next step**: Spec (lead decides): the ladder R1-R5 of the plan as counted trials, R1 first, walk-forward 2010-2021 inside train.
+- **Verdict**: R0 passes for both books: built from the five premia families with each book's own sizes, trend score, limits and tiers, no weight fitted, daily R² 0.992 (recorded) and 0.983 (candidate) against a pre-committed 0.95. The chain holds on train except F2 (rising rates), which 2006-2021 does not show, and F4 (fast crash): on the day of a VIX jump the trend module did help (corrected 2026-12-23; the first reading took the VIX a day late).
+- **Next step**: Lead decision narrow (2026-12-22): the ladder R1-R5 ran on 2026-12-16 and promoted no rung. The step proposed here was: the ladder R1-R5 of the plan as counted trials, R1 first, walk-forward 2010-2021 inside train.
 
 | Input | From | Check |
 |---|---|---|
@@ -582,7 +739,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Which independent signals with a clear economic meaning make up the base book and the G137 candidate, how many truly independent bets are there, and do the signals rebuild both books' returns up to 2021-12-31?
 - **Verdict**: Five to six independent bets (6.5 effective of ten signals). The pre-registered rebuild test fails for both books (daily R² 0.21 and -0.82, line 0.90): the plan put volatility timing in both books, which neither has. Post hoc, the six premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90; the candidate is 0.98 before its limits and 0.68 with them.
-- **Next step**: Narrow (recommended; the lead decides): the same rebuild test on training years with the modules in an orthogonal form (premia at their average trend score, TREND as timing only, STRESS on scored credit, TERM and TIPS merged, VOLT at zero) and the limits as constraints; then G140's allocator design.
+- **Next step**: Narrow (lead, 2026-12-22, with IDEA-096): the same rebuild test on training years with the modules in an orthogonal form (premia at their average trend score, TREND as timing only, STRESS on scored credit, TERM and TIPS merged, VOLT at zero) and the limits as constraints; then G140's allocator design.
 
 | Input | From | Check |
 |---|---|---|
@@ -621,7 +778,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the DV01-neutral steepener held in the direction of the slope's past change work at any lookback from 21 to 252 sessions, as a plateau of neighbouring windows above a best-of-seven luck line, or only at one?
 - **Verdict**: Sandbox read, not a verdict (DX136): no window works. 1977-2021 all seven positive (0.25-0.51) but only 63 and 126 clear the best-of-seven luck line 0.40, not adjacent (a spike); after 2010 none clears it (FRED line 0.72, futures 0.71). Clean negative recommended.
-- **Next step**: The lead decides; recommended: no frozen window and no 2022+ run, the slope-direction steepener stays closed.
+- **Next step**: none (lead, 2026-12-24): no window is frozen, nothing from 2022 on is run, and the slope-direction steepener stays closed
 
 | Input | From | Check |
 |---|---|---|
@@ -634,8 +791,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-15_eda_best-book` · complete · data to 2025-09-30
 
 - **Question**: How much of the base book should be in stocks, and does intraday volatility from CME futures forecast the ETFs' risk better than daily closes do, up to 2021-12-31?
-- **Verdict**: Close (recommended; the lead decides). At 10% volatility none of three larger stock sizes beats the recorded book on both Sharpe and Calmar. The futures table lowers the loss of the stocks' volatility forecast by 7.7% at five sessions (11 of 11 years), not at 21, and VIX already holds it. The candidate has Sharpe 0.63 in sample and 0.58 picked again without each year; 60/40 has 0.73. G138 holdout trial (one run, 2022-01 to 2025-09, 2026-12-16_IDEA-095_多放股票急跌止损_回测.html): the candidate 0.15, 60/40 0.23, the recorded book 0.19; FAIL (bar 1.91, novel, 18 tests; alpha t -0.08). Overfitting: cannot tell (the references fell as much; standard error 0.52).
-- **Next step**: The holdout 2022 to 2025-09 is used for this family of books (G138, FAIL). Data after 2025-09-30 is untouched. The owner settles the drawdown line (10%, or the 20 to 25% mentioned on 2026-12-14); then the base book's next version measures its limits after the trend score, without extra stocks.
+- **Verdict**: Close (lead, 2026-12-23). At 10% volatility none of three larger stock sizes beats the recorded book on both Sharpe and Calmar. The futures table lowers the loss of the stocks' volatility forecast by 7.7% at five sessions (11 of 11 years), not at 21, and VIX already holds it. The candidate has Sharpe 0.63 in sample and 0.58 picked again without each year; 60/40 has 0.73. G138 holdout trial (one run, 2022-01 to 2025-09, 2026-12-16_IDEA-095_多放股票急跌止损_回测.html): the candidate 0.15, 60/40 0.23, the recorded book 0.19; FAIL (bar 1.91, novel, 18 tests; alpha t -0.08). Overfitting: cannot tell (the references fell as much; standard error 0.52).
+- **Next step**: None: closed 2026-12-23 (lead). Limits measured after the trend score belong to the next base book's design (drawdown lines settled by DX160).
 
 | Input | From | Check |
 |---|---|---|
@@ -676,7 +833,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Which asset classes and which layer held the base book back from 2014 to 2018, and is that period different from the rest?
 - **Verdict**: The trend book earned 0.09% a year over cash in 2014-2018 against 2.20% in the other years. Commodities with gold carry 40% of the gap and inflation-linked bonds 39%; equity and credit none. The drawdown cut never fired and the trend score's timing carries 20%. Of the four claims, commodities and the dollar pass the line set before, hikes and whipsaw do not. A five-year stretch this poor somewhere in sixteen years has a chance of about 47% at the book's own Sharpe.
-- **Next step**: the lead decides; recommendation: leave the book as it is, and if one idea follows, a currency trend class goes to an EDA first
+- **Next step**: none (lead, 2026-12-24): the book stays as it is, and no card for a currency trend class is planned
 
 | Input | From | Check |
 |---|---|---|
@@ -689,7 +846,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do several signs of a run for dollars, read together, see a squeeze in time, and can the unseen years tell that from luck?
 - **Verdict**: close — after an alarm the book does not keep falling, whatever part of it is protected: outside autumn 2008 and March 2020 the average exit loses money under all three rules for the whole mix, each of its five classes and IDEA-089's four funds (21 of 21, after 3x cost; the owner's pair on the whole mix -1.49% an exit, 5 of 24 gained, 2.76% a year against 10.9% gained in a run); credit took 69% and 52% of the mix's loss in those two runs against 27% of its ordinary risk, TIP no more than its share; too few squeezes to prove any gate (4 from 2008 to 2021, 3.8 expected by accident; 3 from 2022 to 2025-09; pass probability of a final run 0.08, line 0.10); two looks spent (ledger 57 and 58: t -1.08 and -1.48), none for the comparison of scopes; the tree model failed its planted test (12 of 100, line 50)
-- **Next step**: the lead decides on eda.md section 8 (DX54): recommendation close, no trial and no final run on these rules; next the EDA of IDEA-090 (size credit and TIPS by their volatility in a run) as its plan is written; the other choice is to keep the five signs as a warning light without a trading rule
+- **Next step**: IDEA-093 closed by the lead 2026-12-22, no trial and no final run on these rules; next the EDA of IDEA-090 (size credit and TIPS by their volatility in a run) as its plan is written; the other choice is to keep the five signs as a warning light without a trading rule
 
 | Input | From | Check |
 |---|---|---|
@@ -746,7 +903,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Why do the derived daily futures returns carry Sunday dates, is the code shared, and which recorded numbers move once each return sits on its session?
 - **Verdict**: Cause: build_continuous writes one row per publication day and continuous_returns kept that index; shared code, fixed with tests. No return changes its size, only its date; an independent series (IDEA-065) now agrees on all 22,359 comparable days, against 192 days apart before. No recorded screen, review or trial reads these returns. In the studies 0 of 126 checked numbers move for IDEA-058, 43 of 214 for IDEA-061, 65 of 340 for IDEA-067 and 86 of 769 for G56, by 1% at the median; two check statuses flip and no recommendation or power read changes. The ES realised volatility stored with the option features is wrong on 37% of dates; IDEA-079's looks 2 and 3 used it and were not run again.
-- **Next step**: the lead decides whether to rebuild the stored ES option features (one build, no download)
+- **Next step**: the stored ES option features are not rebuilt now (lead, 2026-12-24): no open card reads them. Rebuild them once, keeping a copy of the old file, before the next study that uses rv_21 or vrp (issue IV-KI-1)
 
 | Input | From | Check |
 |---|---|---|
@@ -761,7 +918,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Put on the same volatility and the same deepest fall, does any alarm action improve the base book up to 2021-12-31?
 - **Verdict**: Neither candidate is shown to be better than its base book. At 10% volatility the gain is +0.57 (A) and +0.21 (B) points a year on the trend book, +1.23 and +0.19 on the untimed core; every 95% interval crosses 0, and without 2020 and autumn 2008 A is below its base book on both and B is about 0.
-- **Next step**: the lead decides; recommendation: freeze neither A nor B, leave 2022 onward unread
+- **Next step**: none (lead, 2026-12-24): neither A nor B is frozen, and 2022 onward stays unread for them
 
 | Input | From | Check |
 |---|---|---|
@@ -774,7 +931,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-12_base_book_components` · complete · data to 2025-09-30
 
 - **Question**: What does each component of the base book earn and when does it hurt, over all 16 on/off combinations?
-- **Verdict**: Exploration, 16 looks, no trial. No combination reaches the 10% pre-trial line (DX130) for passing the formal review (best, trend plus stress, about 7% at 29 trials). Trend changes the shape of losses (2008, 2022) without proven Sharpe (+0.11, SE 0.17); target volatility is a sizing tool; the drawdown tiers are neutral; the VIX over VIX3M stress gate is paid for by February-March 2020 and the other 40 episodes sum to a loss, mostly switching cost.
+- **Verdict**: Exploration, 16 looks, no trial. No combination has a higher Sharpe than the 60/40 (best, trend plus stress, 0.58 against 0.63), and its smaller drawdown rests on March 2020. Trend changes the shape of losses (2008, 2022) without proven Sharpe (+0.11, SE 0.17), and mostly by holding fewer stocks: at the same stock beta the average loss in the seven SPY falls is about equal (-0.4% against -0.2%). The five sleeves are not equal in risk after the 25% cap per ETF (stocks 30%, credit 25%, commodities 22%, inflation 14%, Treasuries 9%). target volatility is a sizing tool; the drawdown tiers are neutral; the VIX over VIX3M stress gate is paid for by February-March 2020 and the other 40 episodes sum to a loss, mostly switching cost. (History: the page also gives a computed pass chance against a 10% line, abolished on 2026-12-21, DX165.)
 - **Next step**: decided by the lead 2026-12-13 - the stress gate stays out of base_book_v1 (IDEA-089 closed) and a citation of this page counts 29 trials; no more permutations of these four switches
 
 | Input | From | Check |
@@ -787,8 +944,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-12_eda_hedging-pressure` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-061 chain (producers and merchants net short, speculators and swap dealers paid to hold the long, a lean that is not carry or momentum read again) hold across the 20 CME commodity roots, and is the cross-section broad enough for a ranked test?
-- **Verdict**: chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435) and 7.96 effective bets give a screen pass probability of 0.059 (rule set 3); researcher recommends conditioner
-- **Next step**: lead decided conditioner (2026-12-12 01:10 SGT): a research input to the base book's commodity sleeve, no spec, no trial; blocked by daily chains for 25+ commodities from about 1990
+- **Verdict**: chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435); the premium itself is untested, not refuted (the pass probability of 0.059 is an abolished line, DX165); recommendation conditioner; lead decision narrow (2026-12-23): only the within-class ranking stays open, as one measure inside the joint commodity question
+- **Next step**: Narrowed 2026-12-23 (lead): the within-class ranking is one measure inside the joint commodity question; the owner's word of 2026-12-22 not to run it stands.
 
 | Input | From | Check |
 |---|---|---|
@@ -805,7 +962,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-12_eda_option_structure` · complete · data to 2025-09-30
 
 - **Question**: Do the ES and OZB option chains (skew, put/call open interest and volume, out-of-the-money put share, the 30/90 vol ratio) alarm before the spot fall and before VIX, fall by fall since 2010, and is that more than VIX and realized vol already say?
-- **Verdict**: close: no ES or OZB chain measure (skew, put/call open interest and volume, OTM put share, 30/90 vol ratio) alarms before both the spot fall and the vol alarm in most of the 10 SPY falls since 2010 (best 4) or 10 IEF falls (best 5), about where randomly shifted alarms land; the VIX alarm itself precedes a 5% SPY fall in 10 of 10; power 0.023 at the prior
+- **Verdict**: close: no ES or OZB chain measure (skew, put/call open interest and volume, OTM put share, 30/90 vol ratio) alarms before both the spot fall and the vol alarm in most of the 10 SPY falls since 2010 (best 4) or 10 IEF falls (best 5), about where randomly shifted alarms land; the VIX alarm itself precedes a 5% SPY fall in 10 of 10; power 0.023 at the prior (history: the line was abolished on 2026-12-21, DX165)
 - **Next step**: closed by the lead on 2026-12-12 (lead decision close, eda.md section 8); no spec and no trial
 
 | Input | From | Check |
@@ -821,8 +978,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-12_eda_skew-premium` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-058 mechanism hold up in the data, link by link, in the form the papers test: minus 252-session skewness ranked within each asset class on 38 CME roots?
-- **Verdict**: Returns link holds in training (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; power at the written prior 0.059 on the 38 CME roots (equity12, B_eq 9.66); recommendation spec, screened once breadth reaches B_eq 10.49; lead decision narrow (2026-12-12): wait for breadth
-- **Next step**: lead decision narrow (2026-12-12, eda.md section 8): no spec and no trial now; waits for non-US equity-index and government-bond futures that lift breadth to B_eq >= 10.5; the lead's hypothesis, not verified: the pysystemtrade histories G106 is downloading (DX114) may hold them; once signed off, check the breadth first, then spec and ask for a trial; check futures_returns for the repeated zero-return sessions before any spec
+- **Verdict**: Returns link has the right sign in training but is not significant (within-class IC +0.037, t 1.91, BH 0.254, corrected 2026-12-22 from t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; recommendation spec; lead decision narrow (2026-12-23): no test of its own, one measure inside the joint commodity question with IDEA-060, 061 and 105 (the pass probability of 0.059 and the breadth line B_eq 10.49 are history, DX165)
+- **Next step**: Narrowed 2026-12-23 (lead): one measure inside the joint commodity question, no test of its own and no date. Before any spec check futures_returns for the repeated zero-return sessions.
 
 | Input | From | Check |
 |---|---|---|
@@ -837,7 +994,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Sized to the owner's two lines (a 10% historical max drawdown; 10% volatility), what do the recorded strategies with saved daily returns earn over T-bills, and do any beat a 60/40 or SPY on the same days?
 - **Verdict**: sized to a 10% max drawdown, none of the 36 recorded book curves (25 of them ML) earns more than the 60/40 on the same days: the closest, rp_trend_book_v1 (run d8cba4eb), makes +1.8% a year over T-bills at k 1.44 against +1.9% (a tie: Sharpe gap -0.08, 95% range -0.53 to +0.36); every ML book makes less than half of its 60/40; of 29 recorded screens and gates, one ends level with the 60/40 and one ahead of it: the trend gate on its stock part (IDEA-086), +2.8% against +2.1% at the same Sharpe (0.68 against 0.67), which failed its own test
-- **Next step**: the lead decides which books beyond the base book (G114) get an episode review; a reading over one common window (2012-08 to 2021-12) is not done
+- **Next step**: none planned (lead, 2026-12-24); each new book gets its episode review when it is run, and a reading over one common window (2012-08 to 2021-12) was not done
 
 | Input | From | Check |
 |---|---|---|
@@ -849,7 +1006,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-11_eda_tail-hedge` · complete · data to 2025-09-30
 
 - **Question**: Which hedge covers which kind of crash of the 60/40 book, and at what cost in normal times: monthly ES puts for fast crashes, the trend state for slow ones?
-- **Verdict**: G93: the put is insurance sellers are paid for (payoff 0.34 of premium over 182 monthly rolls, -5.0%/yr of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95). The 60/40 tail is not the mix a blend needs: of its 28 worst months 14% fall in fast crashes, 43% in slow bears, 36% outside any SPY fall of 10% or more (first called bond-led here, corrected 2026-12-13 after IDEA-086's EDA: only 4 of 27 months are; the bond leg carried 27% of the loss when stock-bond corr was positive). The static put leg on the 60/40 was worse than de-levering at equal vol (crisis months -0.24%/mo, t -2.32; max DD -20.8% vs -18.2%). Power at the measured sample 0.194 (23 crisis months, 17 episodes); no P7 look; recommend close
+- **Verdict**: G93: the put is insurance sellers are paid for (payoff 0.34 of premium over 182 monthly rolls, -5.0%/yr of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95). The 60/40 tail is not the mix a blend needs: of its 28 worst months 14% fall in fast crashes (18% with the fall of 2010, which the list of falls misses; corrected 2026-12-23), 43% in slow bears, 36% outside any SPY fall of 10% or more (first called bond-led here, corrected 2026-12-13 after IDEA-086's EDA: only 4 of 27 months are; the bond leg carried 27% of the loss when stock-bond corr was positive). The static put leg on the 60/40 was worse than de-levering at equal vol (crisis months -0.24%/mo, t -2.32; max DD -20.8% vs -18.2%). Power at the measured sample 0.194 (23 crisis months, 17 episodes); no P7 look; recommend close
 - **Next step**: none: closed on the lead's decision (DX54, 2026-12-11, eda.md section 8), card moved to graveyard; theme closed (G107), reopen paths in alpha_research/research/themes/tail-hedge/close_memo.md
 
 | Input | From | Check |
@@ -891,7 +1048,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-09_eda_etf_yield_carry` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-083 mechanism hold up in the data, link by link, and does the distribution data cover the theme pool?
-- **Verdict**: G87: coverage holds (104 of 104 with 12 months at 2021-12; 78 funds scored in the median training month); dates are ex-dates (close falls 0.97x the payment). Chain refuted where most names are: in US equity (50 of 94) high yield is the low-downside-beta side (-0.51, -0.30), in international no link; holds only in credit (8 funds, +0.43). Capital gains folded into dividends: specials over 10% of fund-months in three classes. Power at the prior 0.099 against the baselines (0.245 table), no P7 look spent; recommend close
+- **Verdict**: G87: coverage holds (104 of 104 with 12 months at 2021-12; 78 funds scored in the median training month); dates are ex-dates (close falls 0.97x the payment). Chain refuted where most names are: in US equity (50 of 94) high yield is the low-downside-beta side (-0.51, -0.30), in international no link; holds only in credit (8 funds, +0.43). Capital gains folded into dividends: specials over 10% of fund-months in three classes. No P7 look spent, so whether high yield earns more was not tested in any class (credit's +0.43 is with downside beta, not returns). The pass probability of 0.099 given as the first reason is history (line abolished, DX165); recommend close
 - **Next step**: none: closed on the lead's decision (DX54, 2026-12-09, eda.md section 8), card moved to graveyard (G88); reopen paths in the theme close memo (alpha_research/research/themes/etf-yield-carry/close_memo.md)
 
 | Input | From | Check |
@@ -905,8 +1062,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-09_eda_idea084_insider_buying_by_industry` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-084 mechanism hold up in the data, link by link?
-- **Verdict**: close — officers and directors are on 80% of purchase filings and buy after falls (rho -0.32 within each industry), but 56% of the score is each industry's fixed buying level (banks always top, chips mostly bottom); 23 US equity ETFs give N_eff 2.4, power 0.175 < 0.20, no look run
-- **Next step**: none: closed on the lead's decision (DX54, 2026-12-12, eda.md section 8), no second attempt; card moved to graveyard; what would reopen it is in the close memo (alpha_research/research/themes/alt-data/close_memo_IDEA-084.md)
+- **Verdict**: close — officers and directors are on 80% of purchase filings and buy after falls (rho -0.32 within each industry), but 56% of the score is each industry's fixed buying level (banks always top, chips mostly bottom); the link to later returns was not measured (the looks were skipped for a pass chance of 0.175 under 0.20, a rule abolished on 2026-12-21, DX165)
+- **Next step**: None: closed, confirmed 2026-12-23 (lead). A score of unusual buying within an industry would be a new card.
 
 | Input | From | Check |
 |---|---|---|
@@ -950,8 +1107,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-08_eda_idea081_iv_calendar` · complete · data to 2025-09-30
 
 - **Question**: Does a vega-neutral calendar (short this month's ATM E-mini straddle, long next month's at the same strike, both delta-hedged) earn the front month's variance premium after the ES return and after costs, with the tail shown beside Sharpe?
-- **Verdict**: Not powered: who holds (front puts 2.2 times next month's open interest) but the front implied stands +0.9 vol points above trailing realised (-0.3 since 2022) and one calendar costs 10.2 bp a month at 1x over training; at the prior (alpha after the ES return -3 bp net) the look detects 0.000 of the time, 0.116 at the high end (+2 bp), below the 0.20 line; recommendation close; no look spent
-- **Next step**: none: closed on the lead's decision (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G80); the declared look stays unspent; the event-conditional form went on as IDEA-082
+- **Verdict**: Close (lead, confirmed 2026-12-23): too little to sell. Who holds (front puts 2.2 times next month's open interest) but the front implied stands +0.9 vol points above trailing realised (-0.3 since 2022) and one calendar costs 10.2 bp a month at 1x over training; at the prior (alpha after the ES return -3 bp net) the look detects 0.000 of the time, 0.116 at the high end (+2 bp), below the 0.20 line (history: abolished 2026-12-21, DX165); recommendation close; no look spent, so the trade itself was not tested
+- **Next step**: None: closed, confirmed on economic grounds 2026-12-23 (lead). The one declared look at the calendar's return was not spent.
 
 | Input | From | Check |
 |---|---|---|
@@ -983,8 +1140,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-07_cme_ext_breadth` · complete · data to 2025-09-30
 
 - **Question**: Do 29 more CME roots give a cross-sectional futures card enough independent bets to reach the 0.20 power line?
-- **Verdict**: No improvement by the rule fixed before the data: 39 roots with full history hold 10.37 weekly cross-sectional bets against the 10.49 line (signed-off 12: 6.77), so the IDEA-067 power read stays 0.175; commodities 9.46, also 0.175. Data not signed off (数据未签收).
-- **Next step**: Owner signs off cme_ext and cme_fx; the futures theme stays closed unless new roots that are not copies (softs, non-US rates and indices) or a stronger prior move the read (lead decision, spending is the owner's)
+- **Verdict**: Counts: 39 roots with full history hold 10.37 independent weekly cross-sectional bets, the 12 roots signed off then 6.77, commodities 9.46. History only: the 10.49 line and the 0.175 pass chance these were held against were abolished on 2026-12-21 (DX165), so 'no improvement' is no longer a verdict on any card. Data signed off WARN 2026-12-07, after this run.
+- **Next step**: none: both datasets were signed off WARN on 2026-12-07; IDEA-067 was narrowed to currencies, tested once and closed on 2026-12-23
 
 | Input | From | Check |
 |---|---|---|
@@ -998,7 +1155,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do commercial hedgers' COT positions show the IDEA-073 chain (who, pressure, trace, breadth) across the 14 commodity and Treasury markets that have an ETF in the lake, link by link?
 - **Verdict**: chain supported (hedgers net short in 7 of 10 commodities, speculators mirror them at -0.93, ETFs track their futures), but the 14-market ranking is nearly a fixed tilt (rank autocorrelation 0.85 at 12 months, 72% of its ranks explained by known traits) on 5.78 effective bets; recommend conditioner
-- **Next step**: lead decides the recommendation (conditioner of the futures carry card IDEA-067, G64); owner sign-off of the COT dataset
+- **Next step**: none: kept as a conditioner input (lead, 2026-12-08, G71) with nothing to condition, since IDEA-067 is now currencies only and closed (2026-12-23); COT signed off WARN 2026-12-07
 
 | Input | From | Check |
 |---|---|---|
@@ -1014,7 +1171,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does Treasury auction supply leave a pre-auction cheapening and post-auction recovery in the Treasury ETF of the auctioned maturity, link by link?
 - **Verdict**: Mechanism supported: every chain link held and the three training-period looks read P7-1 t 6.71, P7-2 t 6.14, P7-3 (2015-2021) t 2.57; recommendation spec, with month-end and payroll overlaps and SHY costs as design questions
-- **Next step**: the lead decides on eda.md section 8; a spec would need n_trials 8, a prior.json, a clear pre-check and a trial slot
+- **Next step**: none; the spec ran once as a recorded screen on 2026-12-08 (rule set 3) and failed (the *screen:* line of the card)
 
 | Input | From | Check |
 |---|---|---|
@@ -1028,8 +1185,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-07_eda_idea075_macro_announcement_days` · complete · data to 2025-09-30
 
 - **Question**: Do scheduled FOMC, CPI and payroll sessions carry a risk premium in the core ETFs, link by link?
-- **Verdict**: Inconclusive by the plan's rule (pressure link +0.02 of its +0.03 line), but the trace holds (VIX falls over every kind, FOMC t -3.6) and the three training looks are positive: P7-1 t 2.36, P7-2 FOMC t 2.86, P7-3 2015-2021 t 1.87; recommendation spec
-- **Next step**: none: closed on the lead's decision after G83's set-3 power read (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G85); the set-2 and set-3 specs stay unrun; reopen paths in the theme close memo (alpha_research/research/themes/event-flows/close_memo.md)
+- **Verdict**: Inconclusive by the plan's rule (pressure link +0.02 of its +0.03 line), but the trace holds (VIX falls over every kind, FOMC t -3.6) and the three training looks are positive: P7-1 t 2.36, P7-2 FOMC t 2.86, P7-3 2015-2021 t 1.87. The EDA recommended a spec; the lead closed it, confirmed 2026-12-23: the gain per release day does not cover the cost of trading every one.
+- **Next step**: None: closed, confirmed 2026-12-23 (lead). Only Fed decision days on the years from 2022 are left to ask, and that needs the owner's word.
 
 | Input | From | Check |
 |---|---|---|
@@ -1043,8 +1200,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-07_eda_idea076_option_expiry_week` · complete · data to 2025-09-30
 
 - **Question**: Do option market makers' hedges around the monthly expiration leave a higher expiration-week and lower following-week return in equity ETFs, link by link, and does it survive the screen's next-open fill?
-- **Verdict**: Not powered: expiration-week volume 1.06 times the week after, but VIX falls only 0.75% more (t -0.66) and the week is not calmer (1.02); P7-1 power 0.13 at the prior and 0.12 for the quarterly design, below the 0.20 stop line after two attempts; costs exceed the prior gap at 5 bp and at measured costs; recommendation close; one look spent 2026-12-22 (G242, ledger row 97): P7-1 slope -8.3e-05, t -1.00; on the corrected third-Friday calendar -4.1e-05, t -0.49 (same look, not recorded), illustration book net gap -57 bp a year (t -0.98), recommendation unchanged
-- **Next step**: the lead decides on eda.md section 8 (recommendation close); the three declared looks stay unspent
+- **Verdict**: Not powered: expiration-week volume 1.05 times the week after, but VIX falls only 0.75% more (t -0.66) and the week is not calmer (1.02); P7-1 power 0.13 at the prior and 0.12 for the quarterly design, below the 0.20 stop line after two attempts; costs exceed the prior gap at 5 bp and at measured costs; recommendation close; one look spent 2026-12-22 (G242, ledger row 97): P7-1 slope -8.3e-05, t -1.00; on the corrected third-Friday calendar -4.1e-05, t -0.49 (same look, not recorded), illustration book net gap -57 bp a year (t -0.98), recommendation unchanged
+- **Next step**: closed by the lead 2026-12-07; one of the three declared looks was spent on 2026-12-22 (t -0.49), two stay unspent
 
 | Input | From | Check |
 |---|---|---|
@@ -1059,7 +1216,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do month-end cash needs and turn-of-month inflows leave a lower pre-turn and higher turn-window return in equity ETFs, link by link, and does it survive the screen's next-open fill?
 - **Verdict**: Not powered: no chain link holds (month-end funding +1.5 bp t 1.09; equity turn volume 0.998; 10-year yield up before the turn by 0.2 bp a session t 1.16; VIX t -0.19); P7-1 power 0.185 at the prior and P7-3 0.17, below the plan's 0.20 line; the score covers its costs at 5 bp, at measured costs and at set 3's 2 bp-floor cost; recommendation close; one look spent 2026-12-22 (G242, ledger row 98): P7-1 slope 1.47e-04, t 1.82 one-sided p 0.035 (BH 0.065), illustration book net gap +88 bp a year (t 1.35; +210 in 2000-2010, -37 in 2011-2021), recommendation unchanged
-- **Next step**: none: closed on the lead's decision (DX54, 2026-12-07, eda.md section 8), card moved to graveyard (G75); the three declared looks stay unspent
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-07, eda.md section 8), card moved to graveyard (G75); one of the three declared looks was spent on 2026-12-22 (t 1.82), two stay unspent
 
 | Input | From | Check |
 |---|---|---|
@@ -1073,7 +1230,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-04_afml_features` · complete · data to 2025-09-30
 
 - **Question**: Is G49's weak within-side meta-label skill caused by the features (7, all from the ETF's own total-return index) or by the trades, and do stronger primaries change the answer?
-- **Verdict**: descriptive: 3 of 15 powered ETF-level family reads passed (trend long: structural breaks and entropy; trend short and tsmom short: peer-relative strength, mostly the same trades; at most about 0.7 expected with no effect); within-side AUC stays at 0.49-0.52 and the gate with the new features does not beat the same-sample gate on G49 features (train Sharpe differences -0.04 to +0.01); date-level market-state features cannot be read on this sample; tail addendum: the gates move the primary's SPY beta from -0.12/-0.26 to +0.12..+0.25 and trail SPY plus cash at the same beta on Sharpe, max drawdown and Calmar
+- **Verdict**: descriptive: 3 of 15 powered ETF-level family reads passed (trend long: structural breaks and entropy; trend short and tsmom short: peer-relative strength, mostly the same trades; at most about 0.7 expected with no effect); within-side AUC stays at 0.49-0.52 and the gate with the new features does not beat the same-sample gate on G49 features (train Sharpe differences -0.04 to +0.01); date-level market-state features cannot be read on this sample; tail addendum: the gates move the primary's SPY beta from -0.12/-0.26 to +0.12..+0.25 and trail SPY plus cash at the same beta on Sharpe, max drawdown and Calmar; no in-sample fit is shown beside these out-of-sample numbers and the books are not shown at equal 10% volatility
 - **Next step**: none on this panel (researcher view: no card); market-state features would need more independent bets or a date-level design with a power read first; lead or owner decides
 
 | Input | From | Check |
@@ -1083,11 +1240,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Two-model ML on 104 core ETFs: direction and bet size
 
-`2026-12-04_afml_two_model` · active · data to 2025-09-30
+`2026-12-04_afml_two_model` · complete · data to 2025-09-30
 
 - **Question**: Can an ML direction model on the 104 core ETFs beat the ungated time-series momentum rule on return and on tail, and does a separate bet-size model trained on its out-of-sample calls add to it?
-- **Verdict**: —
-- **Next step**: stage C read once on 2006-2021 (look 27, report.md, DX79 page in deliverable/): the timing term is negative in all four cells (Sharpe -0.08 to -0.27) and inside the shuffled-label spread; the models forecast whether a barrier is hit (volatility), not direction; net of costs the model-one books lose (Sharpe -0.26 to -0.58) and fall with SPY in the 2008 and 2020 legs where ungated tsmom gains. The four BE item-3 items (looks 28-30, report.md section 7): model two's random bet gate failed its calibration, so it is labelled uncalibrated (PP-098) and used in no conclusion; both exposure- and beta-matched baselines beat all 8 model books on Sharpe and max drawdown; the model books' ES99 is 1.7-2.0x normal; raw-unit features do not tilt the book toward high-vol ETFs. The seen data 2022-01..2025-09 read once (looks 31-33, report.md section 8; plan BJ's bit-for-bit check failed for model two by float rounding of a whole-run weight scale, max \|dq\| 4.5e-11, and the lead amended it to a 1e-9 tolerance before any further run): the same answer: timing Sharpe -1.10 to +0.64 with three of four intervals across 0; model-one books -1.52 to +0.18 net of costs against SPY 0.43 and G52 tsmom -0.27; L-drift's gains in the three SPY falls come from its static net short, which the no-model tilt shows more cheaply; model two's Brier no better than saying 0.5. Next: the lead recounts from the saved files and merges #208
+- **Verdict**: no: on 2006-2021 the direction model did not learn to time and its books lost money. Stage C read once on 2006-2021 (look 27, report.md, DX79 page in deliverable/): the timing term is negative in all four cells (Sharpe -0.08 to -0.27) and inside the shuffled-label spread; the models forecast whether a barrier is hit (volatility), not direction; net of costs the model-one books lose (Sharpe -0.26 to -0.58) and fall with SPY in the 2008 and 2020 legs where ungated tsmom gains. The four BE item-3 items (looks 28-30, report.md section 7): model two's random bet gate failed its calibration, so it is labelled uncalibrated (PP-098) and used in no conclusion; both exposure- and beta-matched baselines beat all 8 model books on Sharpe and max drawdown; the model books' ES99 is 1.7-2.0x normal; raw-unit features do not tilt the book toward high-vol ETFs. The seen data 2022-01..2025-09 read once (looks 31-33, report.md section 8; plan BJ's bit-for-bit check failed for model two by float rounding of a whole-run weight scale, max \|dq\| 4.5e-11, and the lead amended it to a 1e-9 tolerance before any further run): the same answer: timing Sharpe -1.10 to +0.64 with three of four intervals across 0; model-one books -1.52 to +0.18 net of costs against SPY 0.43 and G52 tsmom -0.27; L-drift's gains in the three SPY falls come from its static net short, which the no-model tilt shows more cheaply; model two's Brier no better than saying 0.5.
+- **Next step**: none: PR #208 merged 2026-12-06; no card and no trial came from this study
 
 | Input | From | Check |
 |---|---|---|
@@ -1104,7 +1261,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-04_afml_walkthrough` · complete · data to 2025-09-30
 
 - **Question**: What does the whole AFML meta-label pipeline (CUSUM events, triple barrier, uniqueness weights, walk-forward meta-models, bet size, book) do step by step on real ETF daily data to 2025-09-30?
-- **Verdict**: walkthrough, descriptive only (no card, no trial): trend primary, the meta-models show about no skill within a side (AUC 0.50-0.52); Bollinger reversion primary, some within-side separation (AUC 0.53-0.56, gated net Sharpe 0.31/0.27 vs primary 0.00, equal-weight holding 0.39); same-close fills untested; two design flaws recorded in plan.md s.19
+- **Verdict**: walkthrough, descriptive only (no card, no trial): trend primary, the meta-models show about no skill within a side (AUC 0.50-0.52); Bollinger reversion primary, some within-side separation (AUC 0.53-0.56, gated net Sharpe 0.31/0.27 vs primary 0.00, equal-weight holding 0.39); same-close fills untested; two design flaws recorded in plan.md s.19; every number is out of sample, no in-sample fit was saved, so weak and overfit cannot be told apart, and the books are not shown at equal 10% volatility
 - **Next step**: owner reads deliverable/deliverable.html and report.md; any card on these primaries fixes side-leak, a side-matched clustered null and next-close fills before looking
 
 | Input | From | Check |
@@ -1118,7 +1275,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Before an asset's drawdown starts, does any free series move first, often and early enough to pay for false alarms and lost drift?
 - **Verdict**: Not found: 1 of 174 candidates passed discovery (2.5 expected by luck) and it failed confirmation (p 0.148); low power for the cost rule and for leads over a month.
-- **Next step**: lead decides on a new pre-registered study of early-drawdown classification; nothing to rerun here
+- **Next step**: none; the follow-up question, telling early which alarms become real falls, was asked in 2026-12-14_false_alarm_model (IDEA-094) and the answer was no
 
 | Input | From | Check |
 |---|---|---|
@@ -1130,7 +1287,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_eda_etf_daily_timing` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-071 mechanism hold up in the data, link by link?
-- **Verdict**: close: input links hold, but synthetic power at the plausible timing IC 0.01 is 0/20 through the exact pipeline (theme stop 2); an oracle on the planted signal also shows no book alpha after costs; no P7 look spent
+- **Verdict**: close: input links hold, but synthetic power at the plausible timing IC 0.01 is 0/20 through the exact pipeline (theme stop 2); an oracle on the planted signal also shows no book alpha after costs; no P7 look spent at the close. Corrected 2026-12-23: one real-data look was read after it (P7-3, t -2.28, against the idea); the synthetic worlds are no evidence any more (DX155), the close stands on that look and on commissions
 - **Next step**: lead decision on close (eda.md section 8); theme etf-daily-timing stops on condition 2
 
 | Input | From | Check |
@@ -1170,8 +1327,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_power_scout` · complete · data to 2021-12-31
 
 - **Question**: Which of six candidate lenses reaches a pass probability of 0.20 at its plausible IC, through its own pipeline, against a null-centred bar?
-- **Verdict**: No lens reaches power 0.20 under both reads. Calibrated read (realised IC gain = plausible IC, 200 worlds): L2 weekly reversal 0.215, L3 within-class negative skew 0.175 (0.90 at twice its IC); the plan's planted-k read (20 worlds): L1 0.35, L3 0.30, L6 0.25. Breadth limits the rest: about 14 effective bets a period across classes, 48 within class, 6-7 for 12 futures roots.
-- **Next step**: the lead decides which read counts; an IDEA number for L2 or L3 only on the lead's word, then card and EDA plan, no data run
+- **Verdict**: No lens reaches power 0.20 under both reads. Calibrated read (realised IC gain = plausible IC, 200 worlds): L2 weekly reversal 0.215, L3 within-class negative skew 0.175 (0.90 at twice its IC); the plan's planted-k read (20 worlds): L1 0.35, L3 0.30, L6 0.25. Breadth limits the rest: about 14 effective bets a period across classes, 48 within class, 6-7 for 12 futures roots. (2026-12-23 note: simulated pass chances; since DX165 of 2026-12-21 they decide nothing and say nothing about returns. History.)
+- **Next step**: none: the pass-chance line these lenses were read against is abolished (DX165, 2026-12-21); a lens becomes a card on its economic case, not on this table
 
 | Input | From | Check |
 |---|---|---|
@@ -1183,8 +1340,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_power_scout_within_class` · complete · data to 2021-12-31
 
 - **Question**: Ranked within asset class, does 12-1 momentum (104 core ETFs) or nearness to the 52-week high (77 equity ETFs) reach a calibrated power of 0.20 at its sourced IC against a null-centred bar?
-- **Verdict**: W1 (12-1 within six classes) calibrated power 0.205 [0.155, 0.266], at the 0.20 line, so IDEA-072 was drafted; under the screen's universe-wide momentum_12_1 baseline rule about 0.035 (simulated). W6 (52-week high within three equity classes) 0.170, below the line.
-- **Next step**: IDEA-072 EDA held (lead, PP-090) until the owner decides how the screen's baseline comparison treats drift; G45 writes that case
+- **Verdict**: W1 (12-1 within six classes) calibrated power 0.205 [0.155, 0.266], at the 0.20 line, so IDEA-072 was drafted; under the screen's universe-wide momentum_12_1 baseline rule about 0.035 (simulated). W6 (52-week high within three equity classes) 0.170, below the line. (2026-12-23 note: simulated pass chances; since DX165 of 2026-12-21 they decide nothing and say nothing about returns. History.)
+- **Next step**: none: the pass-chance line is abolished (DX165, 2026-12-21); IDEA-072's EDA was run on 2026-12-22 and the lead closed the card on real data (rank inside a class beyond the one list: -0.030, t -2.37)
 
 | Input | From | Check |
 |---|---|---|
@@ -1195,8 +1352,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_screen_baseline_drift` · complete · data to 2021-12-31
 
 - **Question**: How much of each screen baseline's IC is static drift, how often does a drift-neutral spec with a true effect lose to it, and which drift-neutral comparison keeps power without letting momentum in disguise pass?
-- **Verdict**: Time-series: rule set 2 (spanning_joint) is drift-neutral (planted timing IC 0.02: power 0.72 vs 0.00 under set 1; null false pass <= 0.035). Cross-sectional: the rule in force leaves the within-class W1 power about 0.05; none of the plan's variants (VA, VB, VC) meets the pre-written conditions; VD (forward returns demeaned within the spec's groups), added after the smoke world, restores W1 power to 0.26-0.33 with the disguise check at or below 0.05, under a null-centred bar only. No recorded verdict moves to PASS under set 2 or VC (saved numbers).
-- **Next step**: owner decides: within-class momentum as a new signal or part of the baseline; whether a rule set 3 uses VD for grouped cross-sectional specs, with a drift-controlled own test (not built); IDEA-072 EDA stays held (PP-090)
+- **Verdict**: Time-series: rule set 2 (spanning_joint) is drift-neutral (planted timing IC 0.02: power 0.72 vs 0.00 under set 1; null false pass <= 0.035). Cross-sectional: the rule in force leaves the within-class W1 power about 0.05; none of the plan's variants (VA, VB, VC) meets the pre-written conditions; VD (forward returns demeaned within the spec's groups), added after the smoke world, restores W1 power to 0.26-0.33 with the disguise check at or below 0.05 at full drift under a null-centred bar only (0.07 at half and at zero drift under the nominal bar). No recorded verdict moves to PASS under set 2 or VC (saved numbers).
+- **Next step**: Superseded 2026-12-23: IDEA-072 was closed on 2026-12-22, screen rule set 3 (DX95) did not take up VD, and synthetic worlds no longer decide anything (DX155, DX156); nothing is open here. As written then: owner decides: within-class momentum as a new signal or part of the baseline; whether a rule set 3 uses VD for grouped cross-sectional specs, with a drift-controlled own test (not built); IDEA-072 EDA stays held (PP-090).
 
 | Input | From | Check |
 |---|---|---|
@@ -1208,8 +1365,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_us_stocks_scoping` · complete · data to 2021-12-31
 
 - **Question**: What data, breadth, power, orders and costs would a long-only monthly cross-section of US single stocks have, and which price-only lenses come first?
-- **Verdict**: Synthetic worlds only. Price-trend lenses on 500-1000 stocks have about 22-25 effective bets a month, residual and industry momentum 49-65, low vol 10. At the halved published IC with a 30-name long-only book only residual momentum reaches 0.20 power (0.20 at 168 months; 0.28-0.38 at 264); at 32-44 months every lens is at or below 0.14.
-- **Next step**: lead and owner decide whether to buy a long-history stock price set; if yes, verify it on arrival (report section 1.5) before any card
+- **Verdict**: Note 2026-12-23: breadth and power below are no evidence any more (synthetic worlds, DX155; power line, DX165); only the vendor and cost tables remain usable. Synthetic worlds only. Price-trend lenses on 500-1000 stocks have about 22-25 effective bets a month, residual and industry momentum 49-65, low vol 10. At the halved published IC with a 30-name long-only book only residual momentum reaches 0.20 power (0.20 at 168 months; 0.28-0.38 at 264); at 32-44 months every lens is at or below 0.14.
+- **Next step**: lead and owner decide whether to buy a long-history stock price set; if yes, verify it on arrival (report section 1.5) before any card; argue the purchase on economic grounds, not on the power numbers (2026-12-23)
 
 | Input | From | Check |
 |---|---|---|
@@ -1221,7 +1378,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-067 mechanism hold up in the data, link by link?
 - **Verdict**: G64 (pooled score): chain supported on 32 of 39 roots, read 0.175, lead ruled narrow. G66 (carry ranked within asset class, addendum 2c): trace holds on 31 roots (rank autocorrelation 0.63 at 12 months, momentum overlap 0.25, 13.44 weekly within-class bets), but bets scaled to the power tables' 257 periods are 9.05, under theme104's 10.49, so the read is 0.175 (equity12), not 0.250; recommend close. G82 (ICE roots added, addendum 2d): seven ICE roots score, bets 16.73 in the 71 months from 2019-11, scaled 9.95 < 10.49, read stays 0.175 (equity12, rule set 2); recommend close (stays closed)
-- **Next step**: lead decides; the card reopens after about nine more scored months at the ICE-widened breadth (exploratory cutoff moved past 2025-09, owner call) and a free live source
+- **Next step**: closed 2026-12-23 after its one recorded run (ledger row 105); before that the plan was: the card reopens after about nine more scored months at the ICE-widened breadth (exploratory cutoff moved past 2025-09, owner call) and a free live source
 
 | Input | From | Check |
 |---|---|---|
@@ -1235,8 +1392,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-02_eda_idea066_bear_gate_momentum` · complete · data to 2025-09-30
 
 - **Question**: In the theme pool's equity ETFs, does the 12-1 momentum rank carry a negative market bet in the bear state of Daniel & Moskowitz (SPY's two-year total return below zero), does it predict next-month returns with the wrong sign there and the right sign outside, link by link of the IDEA-066 chain?
-- **Verdict**: Mechanism neither supported nor refuted by the plan's reading: who holds weakly (momentum top-third beta 0.12 below the bottom third in the bear state), pressure undecided (inside minus outside -0.13, NW t -1.66). Returns turn as the card said: P7-1 rank IC -0.0529 (t -2.15, 46 bear-state month-ends), P7-2 +0.0430 (t 2.26, 193 others), train to 2021-12-31; implied delta IC about 0.010. Evidence is two bear spells. Recommendation: conditioner.
-- **Next step**: research lead decides: conditional test of the bear-state gate on the 12-1 momentum rank (recommended, on a trial slot, lead prior with n_trials 5) or close
+- **Verdict**: Mechanism neither supported nor refuted by the plan's reading: who holds weakly (momentum top-third beta 0.12 below the bottom third in the bear state), pressure undecided (inside minus outside -0.13, NW t -1.66). Returns turn as the card said: P7-1 rank IC -0.0529 (t -1.12, corrected 2026-12-22 from -2.15; 46 bear-state month-ends), P7-2 +0.0430 (t 1.78, corrected from 2.26; 193 others), train to 2021-12-31; implied delta IC about 0.010. Evidence is two bear spells. Recommendation: conditioner.
+- **Next step**: none; closed by the lead on 2026-12-02 (two bear spells are the whole evidence), and the owner said on 2026-12-22 not to run it
 
 | Input | From | Check |
 |---|---|---|
@@ -1309,7 +1466,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do holders anchored to the 52-week high leave a trace in the theme pool's equity ETFs (volume at the high), is nearness its own trait beyond 12-1 momentum, and does it rank next-month returns, link by link of the IDEA-064 chain?
 - **Verdict**: Mechanism unclear by the plan's reading: who holds (dollar volume +15% on a fresh 52-week high, t 10.5) and pressure holds (+4.2% just below the high, t 10.0), but nearness is not its own trait (rank corr 0.49 with 12-1 momentum, 0.53 with inverse volatility; 60% explained with beta). P7-1 rank IC +0.0228 (t 1.23, train to 2021-12-31), P7-2 beyond 12-1 only +0.0041 (t 0.24). Power against the momentum baseline 0.056 (theme104) / 0.054 (track_a) at n_trials 3. Recommendation: stop the card, no spec.
-- **Next step**: research lead decides: stop IDEA-064 (recommended) or reopen as a conditional test of nearness as a crash filter on a momentum book
+- **Next step**: none; closed by the lead on 2026-12-02. A new question would need a new card: nearness as a crash filter on a momentum book, or fund share counts that show who sells at the old high
 
 | Input | From | Check |
 |---|---|---|
@@ -1321,8 +1478,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-01_eda_idea065_basis_momentum` · complete · data to 2025-09-30
 
 - **Question**: Is the 12-month return gap between a commodity's first and second futures contracts a sign of contract-month demand that speculators could not clear, link by link of the IDEA-065 chain?
-- **Verdict**: Mechanism supported on the plan's reading rule (pressure and 3 of 3 trace rows hold; descriptive, no return after the score read). 8 roots give 4.81 effective bets, but only 6 can be scored (silver and copper never reach 230 usable days in 252), 4.20 bets (post hoc). Recommendation: conditioner.
-- **Next step**: lead decision: close (lead, 2026-12-02); no spec, no screen, no predictive look. The score is kept as a conditioner candidate for the ETF commodity sleeve, blocked by a live futures source (the CME history ends at the 2026-10-23 session)
+- **Verdict**: Mechanism supported on the plan's reading rule (pressure and 3 of 3 trace rows hold; descriptive, no return after the score read). 8 roots give 4.81 effective bets, but only 6 can be scored (silver and copper never reach 230 usable days in 252), 4.20 bets (post hoc). The EDA recommended conditioner; the lead closed it, confirmed 2026-12-23: nobody is named who has to pay.
+- **Next step**: None: closed, confirmed on economic grounds 2026-12-23 (lead). It reopens if positions show who holds the strained side of the curve.
 
 | Input | From | Check |
 |---|---|---|
@@ -1394,5 +1551,5 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Input | From | Check |
 |---|---|---|
-| VIX, OIS (SOFR, EFFR), ON RRP | FRED (VIXCLS, SOFR, EFFR, RRPONTSYD) via vol_data.py, cached in data/ | unverified |
+| VIX, OIS (SOFR, EFFR), ON RRP | Yahoo (^VIX, with FRED VIXCLS only as a fallback), FRED (SOFR, EFFR, RRPONTSYD) via vol_data.py, cached in data/ | unverified |
 | US dollar index, gold spot and futures, S&P 500 | akshare (EastMoney, Sina) with yfinance fallbacks via vol_data.py, cached in data/ | unverified |

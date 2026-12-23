@@ -1,0 +1,361 @@
+{
+ "groups": [
+  {
+   "name": "最早的宏观和跨资产卡",
+   "checked": 10,
+   "recomputed": 10
+  },
+  {
+   "name": "最早的股票和因子卡",
+   "checked": 11,
+   "recomputed": 11
+  },
+  {
+   "name": "动量",
+   "checked": 10,
+   "recomputed": 6
+  },
+  {
+   "name": "对冲和波动率",
+   "checked": 14,
+   "recomputed": 14
+  },
+  {
+   "name": "事件和期权",
+   "checked": 10,
+   "recomputed": 9
+  },
+  {
+   "name": "持有收益和期货",
+   "checked": 14,
+   "recomputed": 13
+  },
+  {
+   "name": "底仓和策略池",
+   "checked": 12,
+   "recomputed": 11
+  },
+  {
+   "name": "较新的卡",
+   "checked": 12,
+   "recomputed": 12
+  },
+  {
+   "name": "共用程序和机器学习",
+   "checked": 16,
+   "recomputed": 13
+  },
+  {
+   "name": "信用债和国债",
+   "checked": 12,
+   "recomputed": 10
+  }
+ ],
+ "findings": {
+  "A01-1": {
+   "level": "method",
+   "exchange": true
+  },
+  "A01-2": {
+   "level": "method",
+   "exchange": true
+  },
+  "A01-3": {
+   "level": "number",
+   "exchange": false
+  },
+  "A01-4": {
+   "level": "method",
+   "exchange": false
+  },
+  "A01-5": {
+   "level": "text",
+   "exchange": false
+  },
+  "A01-6": {
+   "level": "text",
+   "exchange": true
+  },
+  "A01-7": {
+   "level": "text",
+   "exchange": false
+  },
+  "A01-8": {
+   "level": "text",
+   "exchange": true
+  },
+  "A02-1": {
+   "level": "number",
+   "exchange": false
+  },
+  "A02-2": {
+   "level": "number",
+   "exchange": false
+  },
+  "A02-3": {
+   "level": "method",
+   "exchange": false
+  },
+  "A02-4": {
+   "level": "text",
+   "exchange": false
+  },
+  "A02-5": {
+   "level": "text",
+   "exchange": false
+  },
+  "A02-6": {
+   "level": "text",
+   "exchange": false
+  },
+  "A03-1": {
+   "level": "number",
+   "exchange": false
+  },
+  "A03-2": {
+   "level": "method",
+   "exchange": false
+  },
+  "A03-3": {
+   "level": "number",
+   "exchange": false
+  },
+  "A03-4": {
+   "level": "method",
+   "exchange": false
+  },
+  "A03-5": {
+   "level": "method",
+   "exchange": false
+  },
+  "A03-6": {
+   "level": "text",
+   "exchange": false
+  },
+  "A03-7": {
+   "level": "text",
+   "exchange": false
+  },
+  "A04-1": {
+   "level": "method",
+   "exchange": true
+  },
+  "A04-2": {
+   "level": "number",
+   "exchange": true
+  },
+  "A04-3": {
+   "level": "number",
+   "exchange": false
+  },
+  "A04-4": {
+   "level": "method",
+   "exchange": false
+  },
+  "A04-5": {
+   "level": "text",
+   "exchange": false
+  },
+  "A04-6": {
+   "level": "text",
+   "exchange": false
+  },
+  "A04-7": {
+   "level": "text",
+   "exchange": false
+  },
+  "A04-8": {
+   "level": "text",
+   "exchange": false
+  },
+  "A05-1": {
+   "level": "method",
+   "exchange": false
+  },
+  "A05-2": {
+   "level": "method",
+   "exchange": true
+  },
+  "A05-3": {
+   "level": "text",
+   "exchange": false
+  },
+  "A05-4": {
+   "level": "text",
+   "exchange": false
+  },
+  "A05-5": {
+   "level": "number",
+   "exchange": true
+  },
+  "A05-6": {
+   "level": "text",
+   "exchange": false
+  },
+  "A06-1": {
+   "level": "method",
+   "exchange": false
+  },
+  "A06-2": {
+   "level": "number",
+   "exchange": false
+  },
+  "A06-3": {
+   "level": "text",
+   "exchange": false
+  },
+  "A06-4": {
+   "level": "number",
+   "exchange": true
+  },
+  "A06-5": {
+   "level": "method",
+   "exchange": false
+  },
+  "A06-6": {
+   "level": "method",
+   "exchange": false
+  },
+  "A06-7": {
+   "level": "text",
+   "exchange": true
+  },
+  "A06-8": {
+   "level": "text",
+   "exchange": false
+  },
+  "A07-1": {
+   "level": "method",
+   "exchange": false
+  },
+  "A07-2": {
+   "level": "method",
+   "exchange": false
+  },
+  "A07-3": {
+   "level": "method",
+   "exchange": false
+  },
+  "A07-4": {
+   "level": "method",
+   "exchange": false
+  },
+  "A07-5": {
+   "level": "method",
+   "exchange": false
+  },
+  "A07-6": {
+   "level": "text",
+   "exchange": false
+  },
+  "A07-7": {
+   "level": "number",
+   "exchange": false
+  },
+  "A07-8": {
+   "level": "number",
+   "exchange": false
+  },
+  "A07-9": {
+   "level": "text",
+   "exchange": false
+  },
+  "A07-10": {
+   "level": "text",
+   "exchange": false
+  },
+  "A08-1": {
+   "level": "method",
+   "exchange": false
+  },
+  "A08-2": {
+   "level": "method",
+   "exchange": false
+  },
+  "A08-3": {
+   "level": "number",
+   "exchange": true
+  },
+  "A08-4": {
+   "level": "method",
+   "exchange": false
+  },
+  "A08-5": {
+   "level": "text",
+   "exchange": false
+  },
+  "A08-6": {
+   "level": "text",
+   "exchange": true
+  },
+  "A08-7": {
+   "level": "text",
+   "exchange": false
+  },
+  "A09-1": {
+   "level": "method",
+   "exchange": false
+  },
+  "A09-2": {
+   "level": "number",
+   "exchange": false
+  },
+  "A09-3": {
+   "level": "method",
+   "exchange": false
+  },
+  "A09-4": {
+   "level": "method",
+   "exchange": false
+  },
+  "A09-5": {
+   "level": "method",
+   "exchange": false
+  },
+  "A09-6": {
+   "level": "method",
+   "exchange": false
+  },
+  "A09-7": {
+   "level": "method",
+   "exchange": false
+  },
+  "A09-8": {
+   "level": "text",
+   "exchange": true
+  },
+  "A09-9": {
+   "level": "text",
+   "exchange": false
+  },
+  "A10-1": {
+   "level": "flips",
+   "exchange": true
+  },
+  "A10-2": {
+   "level": "number",
+   "exchange": false
+  },
+  "A10-3": {
+   "level": "method",
+   "exchange": false
+  },
+  "A10-4": {
+   "level": "method",
+   "exchange": false
+  },
+  "A10-5": {
+   "level": "text",
+   "exchange": false
+  },
+  "A10-6": {
+   "level": "text",
+   "exchange": false
+  },
+  "A10-7": {
+   "level": "text",
+   "exchange": false
+  }
+ },
+ "home_page_points": 53
+}

@@ -16,6 +16,9 @@ option prices already hold it.
 
 ## 2. Implications: results
 
+*How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
+some rows were asked the other way round. `limits_at_size` was refuted because the book stays under 9% volatility with all limits on: this problem is there. `power` was refuted because the chance was under 0.10 (history: that line was abolished on 2026-12-21, DX165).*
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** returns_size (returns), known_vix (trace).
 > **Failure conditions not found in the data:** fail_qe (qe_expanding), limits_at_size (limits), power (power).
@@ -163,7 +166,10 @@ the candidate; the page says why, with one number each.
 Recommendation: close
 Reason: The returns link is refuted: none of the three larger stock sizes beats the recorded book on both Sharpe and Calmar, and the stop the card leans on failed in G136 (56% of pairs against the 65% where it starts to pay). The futures table does improve the volatility forecast of stocks for one to two weeks (7.7% lower loss, 11 of 11 years), but not for the month a monthly book uses, and VIX already holds it. What is worth keeping, limits measured after the trend score, is not about stocks and belongs to the base book.
 Concluded: 2026-12-15
-Lead decision: pending
+Lead decision: close (lead, 2026-12-23). The book already collects the equity premium; more stocks only concentrated its risk (Sharpe 0.61, 0.56, 0.49 at 10, 20, 40%), and the stop has no payer: it sells beside forced sellers. The one run on 2022 to 2025-09 gave Sharpe 0.15, against 0.23 for 60/40 and 0.19 for the recorded book.
+
+Remark, 2026-12-23 (G280): the one holdout run of this book (2022-01 to 2025-09, G138) did not clear its line: Sharpe 0.15 for
+the candidate, 0.23 for 60/40, 0.19 for the recorded book. It is not an open candidate.
 
 ## 9. Failure review
 

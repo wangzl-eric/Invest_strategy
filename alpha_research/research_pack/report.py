@@ -242,7 +242,7 @@ def screen_report(
         "| regime | mean | NW t | n |",
         "|---|---|---|---|",
         *[
-            f"| {k} | {_f(v.get('mean'))} | {_f(v.get('tstat'), 2)} | {v.get('n_obs')} |"
+            f"| {REGIME_LABEL.get(k, k)} | {_f(v.get('mean'))} | {_f(v.get('tstat'), 2)} | {v.get('n_obs')} |"
             for k, v in battery["regimes"].items()
         ],
         "",
@@ -255,8 +255,16 @@ def screen_report(
         *_book_rows(battery["portfolios"]),
         "",
         *rule_set_3_cost_lines(battery),
-        "![cumulative](report_assets/cumulative.png)",
-        "",
+        *plots.same_volatility_block(
+            {"cumulative": "cumulative"},
+            plots.multiples(
+                {
+                    n.replace("portfolio_", ""): f
+                    for n, f in eval_frames.items()
+                    if n.startswith("portfolio_")
+                }
+            ),
+        ),
         *native_section(store, assets),
         "## Signal construction",
         "",
@@ -285,9 +293,25 @@ def screen_report(
     return out
 
 
+# What a row of the regime and book tables is (audit of 2026-12-23): the engine's volatility split is not the thesis's
+# market regime of the same name, and its equal weight holds only the funds that have a score that day.
+REGIME_LABEL = {
+    "high_vol": "own volatility above its past median (high_vol)",
+    "low_vol": "own volatility below its past median (low_vol)",
+}
+BOOK_LABEL = {
+    "equal_weight_long": "equal_weight_long (funds with a score that day)",
+    "top_minus_ew_net": "top_minus_ew_net (against funds with a score that day)",
+}
+
+
 def _half_life(v: Optional[float]) -> str:
     if v is None:
         return "> 126 days (the IC never halves within the lag grid)"
+    if (
+        v == 0
+    ):  # evaluate writes 0 when the IC at lag 0 is not positive: nothing there to halve
+        return "not defined (IC not positive)"
     return f"{v:.1f} days"
 
 
@@ -304,7 +328,7 @@ def _book_rows(pfs: Dict[str, Any]):
             n = v["net"]
             yield f"| {name} (net) | {_pct(n.get('ann_return'))} | {_pct(n.get('ann_vol'))} | {_f(n.get('sharpe'), 2)} |"
         elif "sharpe" in v:
-            yield f"| {name} | {_pct(v.get('ann_return'))} | {_pct(v.get('ann_vol'))} | {_f(v.get('sharpe'), 2)} |"
+            yield f"| {BOOK_LABEL.get(name, name)} | {_pct(v.get('ann_return'))} | {_pct(v.get('ann_vol'))} | {_f(v.get('sharpe'), 2)} |"
 
 
 def native_section(store: StageStore, assets: Path) -> list:
@@ -341,7 +365,16 @@ def native_section(store: StageStore, assets: Path) -> list:
             lambda s: s["short_weight_mean"],
             _pct,
         ),
-        ("max drawdown", lambda s: s["net"]["max_drawdown"], _pct),
+        (
+            "max drawdown (total return, cash included)",
+            lambda s: s["net"]["max_drawdown"],
+            _pct,
+        ),
+        (
+            "max drawdown above cash",
+            lambda s: s["excess"].get("max_drawdown"),
+            _pct,
+        ),
     )
     return [
         "## Native replay (diagnostic, not part of the verdict)",

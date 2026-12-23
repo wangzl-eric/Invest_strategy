@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="248b37f82e40d35671f19dc9dfdf715754dbf7c120ddcd0a4348aeb2da52ab01">
+<meta name="source-sha256" content="b5c3be01229eab6a3c40d3ea069bf49cadae72a21183e8bfcced3ce12d791214">
 <meta name="source-file" content="eda.md">
-<title>EDA — IDEA-058: the skewness premium within asset class on the CME futures roots (futures form)</title>
+<meta name="front-sha256" content="10fe8618e232e7dbcec54f82e6a9496b06232bd7cab35e8ee4ac2b780db44008">
+<title>IDEA-058 越容易突然大跌的期货，之后赚得越多吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
 *{box-sizing:border-box}
@@ -26,16 +27,186 @@ pre{background:var(--wash);padding:12px;overflow-x:auto;border-radius:6px}pre co
 blockquote{border-left:3px solid var(--line);margin:12px 0;padding:2px 14px;color:var(--ink2)}
 img{max-width:100%;height:auto}
 .missing{color:#b42318}
+
+#zh-front{line-height:1.75;font-size:16px;max-width:940px;margin:0 auto}
+#zh-front h1{font-size:26px;line-height:1.35;margin:0 0 10px}
+#zh-front h2{font-size:20px;margin:26px 0 8px}
+#zh-front h3{font-size:17px;margin:20px 0 6px}
+#zh-front p{margin:8px 0}
+#zh-front .answer{font-size:18px;font-weight:600;background:#eef4fd;border-left:4px solid #1553a8;padding:10px 14px;margin:12px 0}
+#zh-front table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}
+#zh-front th,#zh-front td{border:1px solid #e7e7e7;padding:5px 9px;text-align:left;vertical-align:top;font-size:15px}
+#zh-front th{background:#f6f7f9;white-space:nowrap}
+#zh-front :is(td.yes,td.no,td.unsure){font-weight:600;white-space:nowrap}
+#zh-front td.yes{color:#1a7f37}
+#zh-front td.no{color:#b42318}
+#zh-front td.unsure{color:#5f5f5f}
+#zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
+#zh-front .wide{display:block;overflow-x:auto;margin:10px 0}
+#zh-front .wide img{max-width:none;height:280px;margin:0}
+#zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
+details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
+details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
+#zh-front+details.original>summary{max-width:940px;margin:0 auto}
+body>#zh-front{padding-top:20px}
+@media(max-width:600px){
+#zh-front h1{font-size:22px}
+#zh-front table.stack,#zh-front table.stack tbody{display:block;overflow:visible}
+#zh-front table.stack thead{display:none}
+#zh-front table.stack tr{display:flex;flex-wrap:wrap;gap:2px 10px;border:1px solid #e7e7e7;border-radius:6px;padding:8px 10px;margin:0 0 8px}
+#zh-front table.stack td{border:0;padding:0;font-size:15px;flex:1 1 100%}
+#zh-front table.stack td.short{flex:0 1 auto}
+#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%;max-width:none;order:-2}
+#zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
+#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
+}
 </style>
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
 </head>
 <body>
 <main>
+<section id="zh-front" lang="zh-CN">
+<h1 id="zh-idea-058-越容易突然大跌的期货之后赚得越多吗">IDEA-058 越容易突然大跌的期货，之后赚得越多吗？</h1>
+<p class="answer">结论：方向是对的，同一类期货里越容易突然大跌的，之后一个月平均赚得越多；但这个差别还不够稳，排除不了运气。</p>
+<h2 id="zh-想法">想法</h2>
+<p>有些期货平时涨得慢，偶尔突然大跌，这叫负偏度；另一些平时阴跌，偶尔暴涨，叫正偏度。原来的想法是：小散户喜欢买彩票，把容易暴涨的品种买贵了，所以拿着容易大跌的品种的人能多赚。要是大家同时逃离风险，或者这个办法已经被很多人用了，它就会失灵。</p>
+<h2 id="zh-用了什么数据">用了什么数据</h2>
+<p>美国芝加哥交易所的几十个期货，分商品、股指、国债、货币四类，从 2010 年 6 月到 2025-09-30；凡是涉及之后收益的检验只看到 2021-12-31。商品另外用了每周公布的持仓报告。这一页用到交易所数据，所以这里只写文字，数字在下面的英文原文里。</p>
+<h2 id="zh-数据里看到了什么">数据里看到了什么</h2>
+<h3 id="zh-1-越容易大跌的之后平均赚得越多但还不能算数">1. 越容易大跌的，之后平均赚得越多，但还不能算数</h3>
+<p>我们每个月在同一类资产里，按过去一年的偏度排队，再看下个月谁赚得多。三次检验的方向都对：直接排队是对的，去掉利差收益（持有期货本身的那份收益）和涨跌惯性以后变弱但还是对的，只看商品也是对的。可是 2026-12-23 更正了误差的算法以后，三次都不显著，也就是说运气也可能给出这样的结果。</p>
+<h3 id="zh-2-散户买彩票的说法站不住">2. “散户买彩票”的说法站不住</h3>
+<p>商品的持仓报告里，小户和投机资金拿得更多的，恰恰是容易大跌的品种，比如金属和原油，而不是容易暴涨的品种。所以原来说的“谁在付钱”是错的。更朴素的解释是：谁拿着会突然大跌的东西，谁就要一份补偿。这只是和数据合得上，还没有单独检验过。</p>
+<h3 id="zh-3-偏度是一个单独的特征不是换了名字的老东西">3. 偏度是一个单独的特征，不是换了名字的老东西</h3>
+<p>它和利差收益、涨跌惯性、波动大小都只有一点重合，货币里和利差的重合最多。它也不是一张固定的名单：一个月后排名基本不变，一年后大多已经重新洗牌。这是好事，说明赚的不只是长期偏爱某几个品种。</p>
+<h3 id="zh-4-能分开比较的品种其实不多">4. 能分开比较的品种其实不多</h3>
+<p>几个美国股指期货几乎一起涨跌，几个国债期货也是。品种看着多，真正给出信息的主要是商品和货币。另外，一两天的极端行情就能决定一个品种整年的偏度，2020 年 4 月的原油就是这样。</p>
+<p>这次留下的两张图都没有放进来：一张画的是已经放弃的旧尺子，另一张比较的两个组合波动不一样，都回答不了这个问题。</p>
+<h2 id="zh-每一环查得怎么样">每一环查得怎么样</h2>
+<p>“结果”只回答“应该看到”那句话对不对：看到了写成立，没看到写不成立，数据分不出来写说不清。</p>
+<table class="stack">
+<thead>
+<tr>
+  <th>环节</th>
+  <th>想法若是对的，应该看到</th>
+  <th>结果</th>
+  <th>实际看到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td class="short" data-th="
+
+  环节">谁在付钱</td>
+  <td data-th="想法若是对的，应该看到">小户更多地拿着容易暴涨的商品</td>
+  <td class="no" data-th="结果">不成立</td>
+  <td data-th="实际看到">正好相反，小户和投机资金更多地拿着容易大跌的</td>
+</tr>
+<tr>
+  <td class="short" data-th="
+
+  环节">压力从哪来</td>
+  <td data-th="想法若是对的，应该看到">暴涨之后，进场的人比暴跌之后多</td>
+  <td class="yes" data-th="结果">成立</td>
+  <td data-th="实际看到">差别存在，但两边都比平时少，暴跌后被迫离场也是原因</td>
+</tr>
+<tr>
+  <td class="short" data-th="
+
+  环节">留下的痕迹</td>
+  <td data-th="想法若是对的，应该看到">偏度是长期特征，买的人看得见</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td data-th="实际看到">几个月内稳定，一年后只剩一点</td>
+</tr>
+<tr>
+  <td class="short" data-th="
+
+  环节">留下的痕迹</td>
+  <td data-th="想法若是对的，应该看到">偏度不是利差、惯性或波动换了名字</td>
+  <td class="yes" data-th="结果">成立</td>
+  <td class="short" data-th="实际看到">大部分是它自己的信息</td>
+</tr>
+<tr>
+  <td class="short" data-th="
+
+  环节">收益</td>
+  <td data-th="想法若是对的，应该看到">同一类里有足够多各走各的品种</td>
+  <td class="yes" data-th="结果">成立</td>
+  <td data-th="实际看到">按当时的标准够用，但股指和国债几乎各算一个</td>
+</tr>
+<tr>
+  <td class="short" data-th="
+
+  环节">收益</td>
+  <td data-th="想法若是对的，应该看到">同一类里，容易大跌的下个月赚得更多</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">方向对，更正误差后不显著</td>
+</tr>
+<tr>
+  <td class="short" data-th="
+
+  环节">收益</td>
+  <td class="short" data-th="想法若是对的，应该看到">去掉利差和惯性后还有剩余</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">方向对，更弱，不显著</td>
+</tr>
+<tr>
+  <td class="short" data-th="
+
+  环节">收益</td>
+  <td class="short" data-th="想法若是对的，应该看到">只看商品也一样</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">方向对，更正误差后不显著</td>
+</tr>
+<tr>
+  <td class="short" data-th="
+
+  环节">什么时候失灵：股市大跌</td>
+  <td data-th="想法若是对的，应该看到">容易大跌的品种会跟着股市一起跌</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">有一点这个倾向，很轻</td>
+</tr>
+<tr>
+  <td data-th="
+
+  环节">什么时候失灵：波动突然放大</td>
+  <td data-th="想法若是对的，应该看到">一天的行情就决定了整年的排名</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td data-th="实际看到">单日影响确实大，但动荡月份并不更严重</td>
+</tr>
+<tr>
+  <td data-th="
+
+  环节">什么时候失灵：2021 年以后</td>
+  <td data-th="想法若是对的，应该看到">用的人多了，品种之间的差别变小</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td data-th="实际看到">几乎没有变化（原表只差一点点，写了成立）</td>
+</tr>
+<tr>
+  <td data-th="
+
+  环节">什么时候失灵：只是固定名单</td>
+  <td class="short" data-th="想法若是对的，应该看到">排名不是固定不变的</td>
+  <td class="yes" data-th="结果">成立</td>
+  <td class="short" data-th="实际看到">固定的部分只占一小块</td>
+</tr>
+</tbody>
+</table>
+<h2 id="zh-当时的建议">当时的建议</h2>
+<p>研究员当时建议：等品种范围扩大，尤其是加上外国的股指和国债期货，再写正式的检验。随后的决定是只在同一类期货里比，先等数据。当时等待的理由主要是“检验成功的机会太小”和“品种太少”这两把尺子，它们在 2026-12-21 已经放弃，属于历史。现在的理由和决定以卡片页面为准。</p>
+</section>
+<details class="original" lang="en"><summary>英文原文（2026-12-13 写的，一个数字、一句话都没改）</summary>
 <div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_skew-premium/eda.md">knowledge/studies/2026-12-12_eda_skew-premium/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-058-the-skewness-premium-within-asset-class-on-the-cme-futures-roots-futures-form">EDA — IDEA-058: the skewness premium within asset class on the CME futures roots (futures form)</h1>
 <p><em>2026-12-12 · researcher etf-pairs-rv, plan G104 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_skew-premium/eda_plan.md">eda_plan.md</a> (amended in §8 before any check ran) · code: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_skew-premium/checks.py">checks.py</a> · panels: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_skew-premium/panels.json">panels.json</a> · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_skew-premium/eda.ipynb">eda.ipynb</a></em></p>
+<blockquote>
+<p><strong>Correction, 2026-12-23 (G280; numbers from G238).</strong> The <span class="math">\(t\)</span> values of the three looks used a lag that was too long. On
+the corrected lag: P7-1 <span class="math">\(t\)</span> <strong>1.91</strong>, BH <span class="math">\(p\)</span> 0.254 (was 2.97 and 0.003); P7-2 <span class="math">\(t\)</span> 1.27 (was 1.32); P7-3 <span class="math">\(t\)</span> <strong>1.40</strong> (was
+1.71). The signs hold, none of the three is significant. The table of looks and the ledger rows stay as recorded. The
+hold in section 8 was argued from the pass chance and the breadth line, both abolished on 2026-12-21 (DX165): history.</p>
+</blockquote>
 <p><strong>In one paragraph.</strong> Inside each asset class, the futures whose last year of daily returns was most negatively
-skewed did earn more over the next month in our training data: the within-class rank IC is +0.037 (<span class="math">\(t\)</span> 2.97,
+skewed did earn more over the next month in our training data: the within-class rank IC is +0.037 (<span class="math">\(t\)</span> 1.91, first stated 2.97,
 127 month-ends, 2011-05 to 2021-11), +0.026 after taking out carry and momentum, and +0.041 among the 20
 commodities alone. That is the size the papers report. But the card's story for it is wrong in our data: the
 lottery buyers are not where the thesis puts them, since small traders and speculators hold more of the
@@ -438,9 +609,10 @@ means of the return, the forward window at the cut, and a shuffled placebo score
 was committed before the looks (d6a16f5).</p>
 <h2 id="8-conclusion">8. Conclusion</h2>
 <p>Recommendation: spec
-Reason: The returns link holds in the training data (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities) and the score is its own variable (84% of it left after carry, momentum and volatility; not a fixed ordering), though the lottery &quot;who&quot; is refuted (speculators and small traders hold the negatively skewed commodities) and a year on, the rank keeps only 0.20 of its order. By plan rule 1 the spec stands only with the lever the card names: on the 38 CME roots the power at the written prior is 0.059 (equity12, B_eq 9.66; 0.175 even at IC 0.03), so it should be screened once breadth reaches B_eq 10.49 (theme104, 0.245 at the prior) from the papers' non-US index and bond futures — an owner data decision — and is not worth a trial on today's roots.
+Reason: The returns link holds in the training data (within-class IC +0.037, t 1.91, BH 0.254, corrected 2026-12-22 from t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities) and the score is its own variable (84% of it left after carry, momentum and volatility; not a fixed ordering), though the lottery &quot;who&quot; is refuted (speculators and small traders hold the negatively skewed commodities) and a year on, the rank keeps only 0.20 of its order. By plan rule 1 the spec stands only with the lever the card names: on the 38 CME roots the power at the written prior is 0.059 (equity12, B_eq 9.66; 0.175 even at IC 0.03), so it should be screened once breadth reaches B_eq 10.49 (a line abolished on 2026-12-21, DX165; theme104, 0.245 at the prior) from the papers' non-US index and bond futures — an owner data decision — and is not worth a trial on today's roots.
 Concluded: 2026-12-12
-Lead decision: narrow (lead, 2026-12-12)</p>
+Lead decision: narrow (lead, 2026-12-23). No test of its own: beyond carry and momentum the skew rank adds little (<span class="math">\(t\)</span> 1.27), and the lottery buyers who were to pay for it are not there. It stays as one measure inside the joint commodity question with IDEA-060, 061 and 105, which has no date. The ETF form stays closed.</p>
+<p>Earlier decision: narrow (lead, 2026-12-12)</p>
 <p>The lead's decision, 2026-12-12 01:10 SGT, in the lead's words: 「IDEA-058 收窄并等待广度（narrow）：现在不写 spec、不跑试验（先验下通过概率 0.059，低于 0.20）；卡片的经济逻辑按 EDA 改为&quot;承担崩盘风险者拿补偿&quot;；blocked by 写明需要非美股指和国债期货把有效广度提到 B_eq ≥ 10.5。主管的假设（未核实）：G106 正在下载的 pysystemtrade 期货长历史（DX114，免费）可能含这些品种；验证签收后请你先核对广度，够了再写 spec 并申请试验。」</p>
 <p>In short: the card is narrowed to the within-class futures form and waits for breadth. No spec and no trial now
 (pass probability 0.059 at the prior, below 0.20). The card's economic logic now reads &quot;whoever bears the crash
@@ -448,7 +620,6 @@ risk is paid&quot;. It is blocked by non-US equity-index and government-bond fut
 <span class="math">\(B_{eq} \ge 10.5\)</span>. The lead's hypothesis, not verified: the pysystemtrade long futures histories that G106 is
 downloading (DX114, free) may hold these markets. Once they are verified and signed off, check the breadth first;
 only if it is enough, write the spec and ask for a trial.</p>
-<p>The research lead writes the decision at the next shift (DX54), as <code>Lead decision: &lt;one of the four&gt; (lead, YYYY-MM-DD)</code>.</p>
 <h2 id="follow-ups-outside-this-eda">Follow-ups (outside this EDA)</h2>
 <ul>
 <li><strong>Data layer:</strong> <code>continuous_returns</code> on the availability index repeats 1,375 sessions over the 38 roots with
@@ -458,6 +629,7 @@ a re-published session, and check what <code>futures_returns</code> (UP-6) does 
 roots). One returns-fit dataset of non-US index and bond futures would serve both.</li>
 </ul>
 
+</details>
 </main>
 </body>
 </html>

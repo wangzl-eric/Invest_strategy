@@ -34,14 +34,11 @@ working tree) give the same answer.
 
 from __future__ import annotations
 
-import functools
 import re
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
-
-import yaml
 
 from alpha_research.research_pack.home import pipeline
 
@@ -85,6 +82,7 @@ KINDS = {
 UNKNOWN = Kind("unknown", "没写种类", "文件名和清单都没说这一页是哪一类", "")
 #: the kind of the saved pages whose name does not say it (G272)
 PAGE_KINDS = "alpha_research/research/page_kinds.yaml"
+MODELS = "alpha_research/research/lineage/models.yaml"  # which run is which model
 HOME_COPY = "home"  # there: a saved copy of the home page, which sends the reader to the live one
 _KIND_OF_WORD = {k.zh: k.key for k in KINDS.values()}
 _ENDS = re.compile(r"_(" + "|".join(_KIND_OF_WORD) + r")(?:[._](?:zh|en))?\.html$")
@@ -117,6 +115,8 @@ TIER_ZH = {
     3: "主管放在报告文件夹的副本",
     9: "主管指定的页面",
 }
+#: the small print under a declared page that carries no card number
+SHARED_ZH = "一个市场的探索，几张卡共用"
 
 
 @dataclass(frozen=True)
@@ -153,9 +153,14 @@ class Page:
 
     @property
     def type_zh(self) -> str:
-        """The type word of a standard name, else ''."""
+        """The type word that ends the name. A page of a market, without a card number (日期_短名_数据探索.html), has one too:
+        ``card`` stays '' for it, so it is a card's exploration only when ``card_reports.yaml`` names it (G279).
+        """
         m = NAME.match(self.name)
-        return m["type"] if m else ""
+        if m:
+            return m["type"]
+        m = _ENDS.search(self.name)
+        return m[1] if m else ""
 
     @property
     def kind(self) -> str:
@@ -189,6 +194,103 @@ class Reports:
 
     def get(self, kind: str) -> Optional[Pick]:
         return self.exploration if kind == EXPLORATION else self.backtest
+
+
+#: the recorded run a committed page belongs to, read from its folder: a formal review's own folder, or a spec's
+_RUN = re.compile(
+    r"/research/(?:pool/[^/]+/runs|signals|conditions)/(?P<run>[^/]+)/[^/]+$"
+)
+_REVIEW = re.compile(r"/research/pool/[^/]+/runs/[^/]+/[^/]+$")
+
+
+def run_of(page: Page) -> str:
+    """The run a page reports: the run id of a formal review, the spec id of a screen or condition test; '' for a page
+    that does not say it (a study's page, a copy in the reports folder)."""
+    m = _RUN.search("/" + page.path) if page.where == "repo" else None
+    return m["run"] if m else ""
+
+
+def is_review(page: Page) -> bool:
+    """True for a page in the folder of one formal review."""
+    return page.where == "repo" and bool(_REVIEW.search("/" + page.path))
+
+
+def of_run(page: Page, run: str) -> bool:
+    """True when ``page`` reports ``run``. A screen's run is ``<spec id>@<hash>``: its page sits in the spec's folder."""
+    return bool(run) and run_of(page) in (run, run.split("@")[0])
+
+
+def spec_folders(picked: Mapping[str, "Reports"]) -> Dict[str, str]:
+    """card -> the spec folder that holds its backtest page: what ``curves.choose`` puts first among equal runs."""
+    return {
+        card: got.backtest.page.root.rsplit("/", 1)[-1]
+        for card, got in picked.items()
+        if got.backtest and got.backtest.page.where == "repo"
+    }
+
+
+def follow(got: Reports, run: str) -> Reports:
+    """The card's pages with the backtest button on the page of ``run``, the run its cover draws (G287). The page that gives
+    way goes to the related pages, so nothing is hidden. A page chosen in ``card_reports.yaml`` that names no run (a
+    study's own page of the test) stays, and so does everything when the run has no page: ``mismatched`` names that.
+    """
+    now = got.backtest
+    if not run or (now and of_run(now.page, run)):
+        return got
+    if now and now.declared and not run_of(now.page):
+        return got
+    hit = next((p for p in got.related if p.kind == BACKTEST and of_run(p, run)), None)
+    if hit is None:
+        return got
+    rest = [p for p in got.related if p.path != hit.path]
+    return Reports(
+        got.exploration, Pick(hit), _order([*rest, *([now.page] if now else [])])
+    )
+
+
+def record_of(run: str, paths: Iterable[str]) -> str:
+    """The ``report.md`` this tree holds for a recorded run, '' when it holds none (a late run, another branch's)."""
+    ends = (f"/runs/{run}/report.md", f"/{run.split('@')[0]}/report.md")
+    return next((p for p in paths if p.endswith(ends) and _RUN.search("/" + p)), "")
+
+
+def mismatched(
+    picked: Mapping[str, "Reports"], drawn: Mapping[str, str], paths: Sequence[str]
+) -> List[str]:
+    """A cover that draws one run beside a button that opens the page of another (G287), one sentence a card. ``drawn``: card
+    -> the run on its cover. Only a run whose record is in this tree counts: another branch may have recorded a later one.
+    """
+    bad = []
+    for card, run in sorted(drawn.items()):
+        got = follow(picked.get(card) or Reports(), run)
+        record = record_of(run, paths)
+        named = picked[card].backtest if card in picked else None
+        if named and named.declared and got.backtest.page.path != named.page.path:
+            bad.append(
+                f"{card}: {OVERRIDES} names {named.page.path}, the page of another run than the cover's ({run}); the button "
+                f"opens {got.backtest.page.path}. Take that line out"
+            )
+        if not (got.backtest and record):
+            continue
+        other = run_of(got.backtest.page)
+        if other and not of_run(got.backtest.page, run):
+            bad.append(
+                f"{card}: the cover draws run {run}, but its 回测报告 button opens the page of another run, {other} "
+                f"({got.backtest.page.path}). Make the page of {run} from {record}: python -m "
+                "alpha_research.research_pack home pages --convert (a formal review needs its run in "
+                f"{MODELS} first)"
+            )
+    return bad
+
+
+def misnamed(got: Reports) -> List[Page]:
+    """Committed pages of the card's own folders whose name says neither the card nor a kind, so no button leads to them:
+    the rule is ``日期_卡号_短名_种类.html``."""
+    return [
+        p
+        for p in got.related
+        if p.tier == 0 and not NAME.match(p.name) and not _ENDS.search(p.name)
+    ]
 
 
 def names_in(folder: Path) -> List[str]:
@@ -240,13 +342,9 @@ def card_reports(
     return Reports(got[EXPLORATION], got[BACKTEST], rest)
 
 
-@functools.lru_cache(maxsize=4096)
 def _yaml(text: str) -> dict:
-    try:
-        d = yaml.safe_load(text)
-    except yaml.YAMLError:
-        return {}
-    return d if isinstance(d, dict) else {}
+    """What the file holds, ``{}`` when it cannot be read (the page's list of sources names it)."""
+    return pipeline.read_yaml(text)[0]
 
 
 def _day(path: str) -> str:
@@ -277,14 +375,16 @@ def own_folders(
         meta, folder = _yaml(files[path]), path.rsplit("/", 1)[0]
         if str(meta.get("card") or "") == card:
             mine.append(folder)
-        elif card in [str(i) for k in ("ideas", "reviews") for i in meta.get(k) or []]:
+        elif card in [
+            i for k in ("ideas", "reviews") for i in pipeline.ids_in(meta.get(k))
+        ]:
             listed.append(folder)
     specs = []
     for path in sorted(files):
         manifest = path.endswith("/manifest.yaml") and "/pool/" in path
         if (
             manifest or path.endswith(("/signal.yaml", "/condition.yaml"))
-        ) and card in [str(i) for i in _yaml(files[path]).get("idea_ids") or []]:
+        ) and card in pipeline.ids_in(_yaml(files[path]).get("idea_ids")):
             specs.append(path.rsplit("/", 1)[0])
     return mine, specs, listed
 
@@ -416,10 +516,18 @@ def pick(
     ranked = _order(own)
     if not ranked:
         return None
-    top = ranked[0]
-    # two committed pages of one kind under the card's name are a choice nobody made; a version pair is one page
+    # a formal review tests the book itself, a screen one idea in it: the review's page comes first (G287)
+    top = next((p for p in ranked if is_review(p)), ranked[0])
+    # two committed pages of one kind under the card's name are a choice nobody made; a version pair is one page. Beside a
+    # formal review the pages of other recorded runs are no such choice: each belongs to a run of its own.
     others = (
-        [p for p in ranked if p.where == "repo" and p.stem != top.stem]
+        [
+            p
+            for p in ranked
+            if p.where == "repo"
+            and p.stem != top.stem
+            and not (is_review(top) and run_of(p))
+        ]
         if top.where == "repo"
         else []
     )
@@ -461,6 +569,19 @@ def required(
         if any(f"{s}/report.md" in have for s in specs):
             out.setdefault(card, {})[BACKTEST] = "有记录的试验"
     return out
+
+
+def reviews(files: Mapping[str, str], paths: Iterable[str]) -> List[str]:
+    """The ``report.md`` of every formal review whose run is in the lineage registry: each has a page of its own (G287)."""
+    listed = pipeline.read_yaml(files.get(MODELS, ""), list)[0]
+    runs = {str(m["run"]) for m in listed if isinstance(m, dict) and m.get("run")}
+    return [
+        p
+        for p in paths
+        if p.endswith("/report.md")
+        and _REVIEW.search("/" + p)
+        and p.split("/")[-2] in runs
+    ]
 
 
 def problems(
@@ -515,6 +636,13 @@ def problems(
                 bad.append(
                     f"{card}: {p.path} is not named 日期_IDEA-编号_短名_类型.html (类型: {' / '.join(TYPES)})"
                 )
+    with_page = {p.rpartition("/")[0] for p in paths if NAME.match(p.split("/")[-1])}
+    bad += [
+        f"{p}: a formal review without its page "
+        "(make it: python -m alpha_research.research_pack home pages --convert)"
+        for p in reviews(files, paths)
+        if p.rpartition("/")[0] not in with_page
+    ]
     if zh_cards is not None:
         for card in cards:
             if card not in zh_cards:
@@ -555,6 +683,7 @@ def working_tree(root: Path) -> Tuple[List[str], Dict[str, str]]:
         *pipeline.needed(paths),
         OVERRIDES,
         RENAMES,
+        MODELS,
         *[p for p in paths if p.endswith("/cards_zh.yaml")],
         *[p for p in paths if _FINDINGS.match(p)],
     ]

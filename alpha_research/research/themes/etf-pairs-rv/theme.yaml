@@ -3,6 +3,7 @@
 # 2026-12-03: G37 final: theme closed under stop condition 1 (close_memo.md, share_report.md); no card.
 # Check: python -m alpha_research.lead deliverable --theme etf-pairs-rv --level final
 theme: etf-pairs-rv
+zh: ETF 配对价差
 researcher: etf-pairs-rv
 opened: 2026-12-03
 status: closed  # open | closed

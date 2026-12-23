@@ -7,17 +7,21 @@ looked at, are in the middle of an EDA, or were closed at triage.
 
 from __future__ import annotations
 
+import functools
 import hashlib
+import json
+import logging
 import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import yaml
 
-from alpha_research.lead.deliverables import _CONCLUSION, _field, conclusion
+from alpha_research.lead.deliverables import _CONCLUSION, _paragraph, conclusion
 from alpha_research.research_pack.home.gitsrc import Commit
 
+LOG = logging.getLogger(__name__)
 IDEAS = "knowledge/reports/IDEAS.md"
 STAGES = ("idea", "eda", "precheck", "screen", "adversarial", "review", "pool")
 STAGE_ZH = {
@@ -29,12 +33,16 @@ STAGE_ZH = {
     "review": "正式评审",
     "pool": "策略池",
 }
-LISTS = ("active", "queued", "held", "done", "method")
+LISTS = ("active", "queued", "held", "done", "method")  # a row's ``bucket``
+UNREAD = "记录读不出来"  # the verdict of a card whose own records broke its reading
+# what a reader sees: one name and one count per state, the same on every tab (``page.group``)
+GROUPS = ("active", "queued", "held", "pool", "done", "method")
 LIST_ZH = {
-    "active": "进行中",
+    "active": "推进中",
     "queued": "排队",
-    "held": "搁置",
-    "done": "已完成",
+    "held": "停住",
+    "pool": "在策略池",
+    "done": "已结束",
     "method": "方法卡",
 }
 STALE_DAYS = 14
@@ -46,24 +54,32 @@ POOL_ZH = {
     "retired": "已退役",
 }
 REVIEW_ZH = {
-    "FORCED": "正式评审是越过前置检查强制跑的（FORCED），评审这一关还没过",
-    "PROVISIONAL": "正式评审的结论是暂定（PROVISIONAL），评审这一关还没过",
-    "REVISE": "评审结论是要修改（REVISE）",
-    "KILL": "评审结论是放弃（KILL）",
+    "FORCED": "正式评审没过关，要补一次",  # it was run past its checks (--force)
+    "PROVISIONAL": "评审只有暂定的结论，还没过",
+    "REVISE": "评审要求修改",
+    "KILL": "评审结论是放弃",
     "PASS": "正式评审过关",
 }
 # One outcome per card (owner decision DX186, 2026-12-23). 通过 says one thing: the strategy may go into the pool, or is in
 # it. What one recorded run's own test said is worded 过线 or 没过线 and never 通过: a condition written before the run, a
 # review or a close can still stop a card whose test cleared its gates.
 OUTCOME_ZH = {"pass": "通过", "fail": "没通过"}
+#: why the formal review of a pool candidate has not been cleared, by its recorded verdict (G287)
+NOT_CLEARED = {
+    "": "还没有评审过",
+    "FORCED": "上次评审跳过了没过的前置检查，按规矩要补一次",
+    "PROVISIONAL": "上次评审只有暂定的结论",
+    "REVISE": "上次评审要求先修改",
+    "KILL": "上次评审的结论是放弃",
+}
 RUN_ZH = {
     "PASS": "过线",
     "FAIL": "没过线",
-    "FORCED": "强制跑的",
+    "FORCED": "评审没过关",
     "PROVISIONAL": "暂定",
     "REVISE": "要修改",
     "KILL": "放弃",
-    "NOT_PROMOTED": "没晋级",
+    "NOT_PROMOTED": "没采用",  # the rung was no better than the simpler one
     "BASE": "基准（留用）",
 }
 # the card statuses that still carry a PASS; a lead who turns a passing card down sets it to graveyard
@@ -72,8 +88,9 @@ CANDIDATE = ("screened-pass", "proposal", "formal-review", "pooled")
 _PICK = re.compile(r"^\*pool pick:\*[ ]*(20\d\d-\d\d-\d\d)[ ]*·[ ]*(\S.*)$", re.M)
 DECISION_ZH = {
     "close": "关闭",
-    "spec": "写设定",
-    "narrow": "收窄",
+    "spec": "去做检验",
+    "screen": "去做检验",
+    "narrow": "缩小范围",
     "conditioner": "留作条件因子",
     "parked": "暂存",
     "not-run": "不跑",
@@ -92,6 +109,11 @@ _LEAD_AT = (
 _REOPENED = re.compile(
     r"^\*reopened:\*[ ]*(20\d\d-\d\d-\d\d)[ ]*(?:\([^)]*\))?[ ,.:;]*(.*)$", re.M
 )
+# the reason itself says the next word is the owner's: "… until the owner settles two definitions"
+_OWNER_WAITS = re.compile(
+    r"\b(?:until the owner|wait(?:s|ing)? (?:on|for) the owner)\b|(?:由|等)你(?:来)?(?:定|决定)",
+    re.I,
+)
 PRECHECK_ZH = {"clear": "预检放行", "hold": "预检拦下", "": "还没有预检"}
 
 _SPLIT = re.compile(r"^### (IDEA-\d{3}) · (\S+)", re.M)
@@ -100,7 +122,7 @@ _NEED = re.compile(
     r"|knowledge/studies/[^/]+/(study\.yaml|eda\.md|eda_plan\.md)"
     r"|alpha_research/research/(signals|conditions)/[^/]+/(signal\.yaml|condition\.yaml|precheck\.json|WITHHELD\.md)"
     r"|alpha_research/research/strategies/[^/]+/proposal\.md"
-    r"|alpha_research/research/pool/[^/]+/manifest\.yaml"
+    r"|alpha_research/research/pool/[^/]+/(manifest\.yaml|runs/[^/]+/review_page\.json)"
     r"|alpha_research/research/themes/[^/]+/(theme\.yaml|close_memo\.md))$"
 )
 
@@ -170,6 +192,12 @@ class Row:
     reason_from: str = ""  # the record the reason is quoted from
     blocked: str = ""  # what the card still lacks: its own last `blocked by:` line, unless that says none
     rule_why: str = ""  # the written reason a card is marked in card_reasons_zh.yaml
+    short: str = ""  # card_reasons_zh.yaml ``short``: what stopped a card whose own test cleared, in a few words
+    how: str = ""  # card_reasons_zh.yaml ``how``: what its pass turned out to rest on, in a few words
+    lacks: str = ""  # card_reasons_zh.yaml ``lacks``: what it still needs, in Chinese
+    ask: Dict[str, str] = field(
+        default_factory=dict
+    )  # card_reasons_zh.yaml ``ask``: the question the card's own reason leaves with the owner
     old_rule: str = ""  # DX165: "stopped" or "mentions" when the shown reason quotes the abolished pass-chance line
     date: str = ""
     theme: str = ""
@@ -179,6 +207,13 @@ class Row:
     trials: List[Trial] = field(default_factory=list)
     goals: List[str] = field(default_factory=list)  # running goals that name it
     outcome: str = ""  # OUTCOME_ZH's key; '' = never tested, or tested and still open
+    pass_zh: str = ""  # beside 通过 while the formal review is not cleared: what 通过 means and what is missing
+    review_zh: str = ""  # the same in a few words, for a card in the pool
+    steps: List[str] = field(default_factory=list)  # the stages a record exists for
+    owner_waits: bool = False  # its record says the next word is the owner's
+    unread: List[str] = field(
+        default_factory=list
+    )  # its files that could not be read, in Chinese; what stands here may be wrong then
 
 
 def cards(ideas_md: str) -> Dict[str, Tuple[str, str]]:
@@ -356,6 +391,24 @@ LEDGER_SOURCES = (
 )  # reasons read from the shared database, not from a file of the tree
 
 
+#: what a stopped, narrowed or failed card's reason opens with; the verdict beside it has said that already
+_SAID_FIRST = (
+    (re.compile(r"^(?:已关闭|初筛时关闭|试验 )"), r"(?:关闭|没过|初筛时关闭)"),
+    (re.compile(r"缩小范围"), r"(?:收窄|缩小范围)"),
+    (re.compile(r"暂存$"), r"(?:先)?暂存"),
+    (re.compile(r"^策略池："), r"(?:已)?在策略池里?，是候选"),
+)
+
+
+def after_verdict(verdict: str, reason: str) -> str:
+    """The Chinese reason without a first clause that only repeats the verdict it stands beside."""
+    for rx, opening in _SAID_FIRST:
+        if rx.search(verdict):
+            cut = re.sub(rf"^{opening}(?:，(?:已关闭|没有做试验|没有做检验))?[。，：；]\s*", "", reason)
+            return cut or reason
+    return reason
+
+
 def old_rule(row: "Row", written: str = "") -> str:
     """'' | 'stopped' (a closed or held card whose reason is the old line) | 'mentions' (it still quotes it).
 
@@ -370,17 +423,64 @@ def old_rule(row: "Row", written: str = "") -> str:
     return "stopped" if row.bucket in ("done", "held") else "mentions"
 
 
-def _yaml(text: str) -> dict:
+@functools.lru_cache(maxsize=4096)
+def read_yaml(text: str, kind: type = dict) -> Tuple[Any, str]:
+    """(what the file holds, why it cannot be read: '' or a Chinese line). An unreadable file reads as an empty one.
+
+    The one reader of the page: a file with a slip in it is named on the page and never takes the page down. The result
+    is shared between callers, so it is not to be changed.
+    """
     try:
         d = yaml.safe_load(text)
-    except yaml.YAMLError:
-        return {}
-    return d if isinstance(d, dict) else {}
+    except (yaml.YAMLError, ValueError, RecursionError) as exc:
+        mark = getattr(exc, "problem_mark", None)
+        return kind(), f"读不出来（第 {mark.line + 1} 行）" if mark else "读不出来"
+    if d is None:
+        return kind(), ""
+    return (d, "") if isinstance(d, kind) else (kind(), "读不出来（内容的格式不对）")
+
+
+def _yaml(text: str) -> dict:
+    return read_yaml(text)[0]
+
+
+def ids_in(value: Any) -> List[str]:
+    """The card ids of a field, whether it was written as a list or as one word."""
+    return re.findall(r"IDEA-\d{3,}", str(value or ""))
+
+
+def unread_files(files: Dict[str, str]) -> Dict[str, str]:
+    """path -> why, for every YAML file of the tree that cannot be read."""
+    found = {}
+    for p in sorted(files):
+        if p.endswith((".yaml", ".yml")):
+            why = read_yaml(files[p], list if p.endswith("/models.yaml") else dict)[1]
+            if why:
+                found[p] = why
+    return found
+
+
+def _unread_cards(files: Dict[str, str], known: Dict[str, Any]) -> Dict[str, List[str]]:
+    """card -> its own files that cannot be read. Whose file it is: the id the file names, else its folder's name, else the
+    card whose text names the folder."""
+    out: Dict[str, List[str]] = {}
+    for path, why in unread_files(files).items():
+        folder, name = path.rsplit("/", 1)
+        if name not in ("study.yaml", "signal.yaml", "condition.yaml", "manifest.yaml"):
+            continue
+        said = re.search(r"^(?:card|idea_ids):.*(?:\n[ \t]*-.*)*", files[path], re.M)
+        base = folder.rsplit("/", 1)[1]
+        ids = ids_in(said[0]) if said else []
+        ids = ids or [f"IDEA-{n}" for n in re.findall(r"idea[-_]?(\d{3})", base, re.I)]
+        ids = ids or [c for c, (_, text) in known.items() if base in text]
+        for c in dict.fromkeys(ids):
+            out.setdefault(c, []).append(f"{name} {why}，阶段可能不对")
+    return out
 
 
 def _decision(eda_md: str) -> Tuple[str, str]:
     m = _CONCLUSION.search(eda_md)
-    text = _field(m.group(1), "Lead decision") if m else ""
+    text = _paragraph(m.group(1), "Lead decision") if m else ""
     word = re.match(r"[*`]*([a-z-]+)", text.lower())
     if not word or word[1] == "pending":
         return "", ""
@@ -435,8 +535,8 @@ def _specs(files: Dict[str, str], moved: Dict[str, str]) -> Dict[str, List[Spec]
             moved.get(folder, ""),
             f"{folder}/WITHHELD.md" in files,
         )
-        for card in _yaml(files[path]).get("idea_ids") or []:
-            out.setdefault(str(card), []).append(spec)
+        for card in ids_in(_yaml(files[path]).get("idea_ids")):
+            out.setdefault(card, []).append(spec)
     return out
 
 
@@ -473,6 +573,11 @@ def _triage(text: str) -> Tuple[str, str]:
         return "method", plain(next(p for p in parts if "process card" in p))
     if re.search(r"closed at triage|no trial asked", verdict):
         return "closed", why
+    # a close said in plain words after the bold verdict of the same line; "…, until X" only waits for X
+    for p in parts:
+        m = re.search(r"(?:^|[.;] )(closed at triage, no trial)\b(?!, until)", p, re.I)
+        if m and p != verdict:
+            return "closed", plain(p[: m.end()] + ".", 600)
     if re.search(r"waiting on|not testable", verdict):
         return "blocked", why
     if block and not re.match(r"blocked by:\s*none", block):
@@ -496,21 +601,24 @@ def build(
     edas, specs = _edas(files, moved, added_times(history)), _specs(files, moved)
     memo = memo_decisions(files)
     theme_of = {
-        str(c): str(t.get("theme"))
+        c: str(t.get("theme"))
         for p, text in files.items()
         if p.endswith("/theme.yaml")
         for t in [_yaml(text)]
-        for c in t.get("cards") or []
+        for c in ids_in(t.get("cards"))
     }
     manifests = {
-        p.split("/")[-2]: [str(i) for i in _yaml(t).get("idea_ids") or []]
+        p.split("/")[-2]: ids_in(_yaml(t).get("idea_ids"))
         for p, t in files.items()
         if p.endswith("/manifest.yaml")
     }
     proposals = {p: text for p, text in files.items() if p.endswith("/proposal.md")}
+    missed = review_missed(files)
     cutoff = (today - timedelta(days=STALE_DAYS)).isoformat()
+    known = cards(files.get(IDEAS, ""))
+    unread = _unread_cards(files, known)
     out = []
-    for cid, (slug, text) in cards(files.get(IDEAS, "")).items():
+    for cid, (slug, text) in known.items():
         m = re.search(r"\*\*status: ([a-z_-]+)\*\*", text)
         row = Row(cid, slug, str(zh.get(cid, "")), m[1] if m else "")
         row.theme = theme_of.get(cid, "")
@@ -518,53 +626,91 @@ def build(
             edas.get(cid, []), key=_eda_order
         )  # the real sequence, not the folder name
         row.specs = specs.get(cid, [])
-        row.trials = [
-            Trial(r["signal_id"], r["verdict"], r["at"].date().isoformat(), r["id"])
-            for r in ledger
-            if r["trial"] and cid in r["ideas"]
+        row.unread = list(unread.get(cid, []))
+        books = [
+            {**p, "missed": missed.get(str(p.get("run")), "")}
+            for p in pool
+            if cid in manifests.get(p["strategy_id"], [])
         ]
-        row.trials += (
-            [  # a run only the card records, unless the ledger holds that run too
-                t
-                for t in card_runs(text, cid)
-                if not any(
-                    x.date == t.date and x.verdict == t.verdict for x in row.trials
-                )
-            ]
-        )
-        row.goals = running.get(cid, [])
-        books = [p for p in pool if cid in manifests.get(p["strategy_id"], [])]
-        head = next(
-            (
-                (p, t)
-                for p, t in sorted(proposals.items(), reverse=True)
-                if re.search(rf"\b{cid}\b", "\n".join(t.splitlines()[:15]))
-                and re.search(r"recommendation:\s*\**\s*(no-go|go)\b", t, re.I)
-            ),
-            None,
-        )
-        if row.edas:
-            _lead_decision(row.edas[-1], text, memo.get(cid))
-        _place(row, text, books, head, cutoff)
         told = (reasons_zh or {}).get(cid) or {}
-        if told.get("of") == fingerprint(row.reason):
-            row.reason_zh = str(told.get("zh", ""))
-        elif row.reason and not re.search("[\u4e00-\u9fff]", row.reason):
-            row.zh_gap = "旧" if told.get("zh") else "没写"
+        if not isinstance(told, dict):
+            told = {}
+            row.unread.append("这张卡的中文理由写错了格式，先显示英文")
+        try:
+            _fill(row, text, ledger, books, proposals, memo.get(cid), cutoff, told)
+        except Exception as exc:  # one card's record never takes the other cards down
+            LOG.exception("%s could not be placed", cid)
+            _set(row, "held", UNREAD, "", "")
+            row.outcome, row.reason_zh, row.zh_gap = "", "", ""
+            row.pass_zh, row.review_zh = "", ""
+            row.unread.append(f"这张卡的记录读不出来（{type(exc).__name__}），状态不可信")
+        row.goals = running.get(cid, [])
         if row.goals and row.bucket != "active":
             row.reason_zh = ""
             row.reason = f"队列里正在做（{'、'.join(row.goals)}）；此前：{row.verdict}"
             row.reason_from, row.bucket = "队列文件", "active"
-        written = (
-            told.get("rule", "") if told.get("of") == fingerprint(row.reason) else ""
-        )
+            row.owner_waits = False
+        same = told.get("of") == fingerprint(row.reason)
+        written = told.get("rule", "") if same else ""
         row.old_rule = old_rule(row, str(written))
         row.rule_why = str(told.get("why", "")) if written else ""
+        if same:  # written for this record; a newer record needs new words
+            row.short = str(told.get("short") or "")
+            row.how = str(told.get("how") or "")
+            row.lacks = str(told.get("lacks") or "")
+            row.ask = told["ask"] if isinstance(told.get("ask"), dict) else {}
         row.blocked = (
-            _blocked(text, row.reason) if row.bucket in ("active", "done") else ""
+            _blocked(text, row.reason)
+            if row.bucket in ("active", "held", "done")
+            else ""
         )
         out.append(row)
     return out
+
+
+def _fill(
+    row: Row,
+    text: str,
+    ledger: Sequence[Dict],
+    books: List[Dict],
+    proposals: Dict[str, str],
+    memo: Optional[Tuple[str, str]],
+    cutoff: str,
+    told: Dict[str, Any],
+) -> None:
+    """The runs of one card, where it stands and its reason in Chinese."""
+    cid = row.id
+    row.trials = [
+        Trial(r["signal_id"], r["verdict"], r["at"].date().isoformat(), r["id"])
+        for r in ledger
+        if r["trial"] and cid in r["ideas"]
+    ]
+    row.trials += [  # a run only the card records, unless the ledger holds that run too
+        t
+        for t in card_runs(text, cid)
+        if not any(x.date == t.date and x.verdict == t.verdict for x in row.trials)
+    ]
+    head = next(
+        (
+            (p, t)
+            for p, t in sorted(proposals.items(), reverse=True)
+            if re.search(rf"\b{cid}\b", "\n".join(t.splitlines()[:15]))
+            and re.search(r"recommendation:\s*\**\s*(no-go|go)\b", t, re.I)
+        ),
+        None,
+    )
+    if row.edas:
+        _lead_decision(row.edas[-1], text, memo)
+    _place(row, text, books, head, cutoff)
+    if told.get("of") == fingerprint(row.reason):
+        row.reason_zh = str(told.get("zh", ""))
+    elif row.reason and told.get("zh"):
+        row.zh_gap = "旧"
+    elif row.reason and not re.search("[\u4e00-\u9fff]", row.reason):
+        row.zh_gap = "没写"
+    row.owner_waits = row.bucket in ("active", "held") and bool(
+        _OWNER_WAITS.search(f"{row.reason}\n{row.reason_zh}")
+    )
 
 
 def _eda_order(e: Eda) -> Tuple[str, str, str]:
@@ -594,6 +740,18 @@ def _lead_decision(eda: Eda, card_text: str, memo: Optional[Tuple[str, str]]) ->
         eda.decision, eda.decision_text, eda.decision_from = memo[0], memo[1], "主题结题书"
 
 
+def _decided(eda: Eda) -> str:
+    """The day of the decision on an EDA: the date in its own words, else the day the EDA concluded."""
+    said = re.findall(r"20\d\d-\d\d-\d\d", eda.decision_text)[:1]
+    return said[0] if said else eda.concluded
+
+
+def _last_close(text: str) -> Tuple[str, str]:
+    """(date, statement) of the newest dated close the lead wrote on the card itself; ('', '') without one."""
+    shut = [(day, said) for day, word, said in lead_notes(text) if word == "close"]
+    return shut[-1] if shut else ("", "")
+
+
 def _reopened(row: Row, text: str) -> str:
     """What the card's newest dated ``*reopened:*`` line says while nothing newer closed the card again; '' else.
 
@@ -614,6 +772,11 @@ def _reopened(row: Row, text: str) -> str:
     return next(said for d, said in found if d == day)
 
 
+def picks_on(text: str) -> List[Tuple[str, str]]:
+    """The owner's dated ``*pool pick:*`` lines of a card: (date, sentence)."""
+    return _PICK.findall(text)
+
+
 def _picked(row: Row, text: str, reviewed: str) -> str:
     """The owner's ``*pool pick:*`` sentence while it stands, '' otherwise (DX186).
 
@@ -629,9 +792,9 @@ def _picked(row: Row, text: str, reviewed: str) -> str:
     if eda and eda.decision == "close":
         said = re.findall(r"20\d\d-\d\d-\d\d", eda.decision_text)[:1]
         against += said or [eda.concluded]
-    return max(
-        [(d, s) for d, s in _PICK.findall(text) if d >= max(against)] or [("", "")]
-    )[1]
+    return max([(d, s) for d, s in picks_on(text) if d >= max(against)] or [("", "")])[
+        1
+    ]
 
 
 def _last(row: Row) -> str:
@@ -663,6 +826,7 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
         "pool": any(b["state"] != "retired" for b in books),
     }
     row.stage = next((s for s in reversed(STAGES) if has.get(s)), "idea")
+    row.steps = [s for s in STAGES if s == "idea" or has.get(s)]
     row.date = (
         _last(row)
         or (re.findall(r"20\d\d-\d\d-\d\d", _line(text, "triage")) or [""])[0]
@@ -704,8 +868,10 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
     elif proposal:
         word = re.search(r"recommendation:\s*\**\s*(no-go|go)\b(.*)", proposal[1], re.I)
         go = word[1].lower() == "go"
-        first = re.search(
-            r"recommendation:[^\n]*(?:\n(?!\n)[^\n]*){0,2}", proposal[1], re.I
+        first = (
+            re.search(  # the whole paragraph: a sentence cut in the middle says nothing
+                r"recommendation:.*(?:\n(?![ \t]*$).+)*", proposal[1], re.I | re.M
+            )
         )
         _set(
             row,
@@ -743,13 +909,12 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
         )
         if len(said) < 40:  # the decision names no reason of its own
             said = eda.reason or eda.verdict if eda else (shut or [why])[-1]
-        _set(
-            row,
-            "done",
-            "已关闭",
-            said or "卡片状态为 graveyard",
-            (eda.decision_from or "探索分析") if eda else "卡片",
-        )
+        source = (eda.decision_from or "探索分析") if eda else "卡片"
+        last = _last_close(text)
+        # closed again after its EDA, or closed by the lead without one: that sentence is the reason
+        if last[0] > (_decided(eda) if eda else ""):
+            said, source = last[1], "卡片（主管的决定）"
+        _set(row, "done", "已关闭", said or "卡片状态为 graveyard", source)
     elif newest:  # a PASS nobody has read yet: the test alone does not make it 通过
         _set(
             row,
@@ -782,9 +947,59 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
         if row.trials and row.bucket == "done"
         else ""
     )
+    row.pass_zh = pass_note(live, bool(pick))
+    if live and row.pass_zh:
+        reviewed_ = live[0]["verdict"] in NOT_CLEARED and live[0]["verdict"]
+        row.review_zh = "评审没过关" if reviewed_ else "还没有过关的评审"
     if off:
         said = "、".join(f"{t.date} {RUN_ZH.get(t.verdict, t.verdict)}" for t in off)
         row.verdict += f"；另有 {len(off)} 次试验只记在卡片上，不在账本里（{said}）"
+
+
+def review_missed(files: Mapping[str, str]) -> Dict[str, str]:
+    """run -> what its formal review missed, from the numbers committed beside its report (``review_data.NUMBERS``): how
+    many of its gates, and the data check when the review was run past it. A run without that file is not in it.
+    """
+    out = {}
+    for path, text in files.items():
+        if not path.endswith("/review_page.json"):
+            continue
+        try:
+            said = json.loads(text)
+            oks = [bool(g["passed"]) for g in said["gates"].values()]
+            oks += [not k["breached"] for k in said["kills"].values()]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue  # the review's own page and its check name a broken file
+        lost = oks.count(False)
+        words = f"{len(oks)} 道门槛有 {lost} 道没达到" if lost else ""
+        if said.get("failed_checks"):
+            words += ("，数据检查也是" if lost else "数据检查是") + "跳过去的"
+        if words:
+            out[path.split("/")[-2]] = words
+    return out
+
+
+def pass_note(live: Sequence[Dict], picked: bool = False) -> str:
+    """One sentence for the reader of 通过 (G287): it only says that the card may go into the strategy pool. The formal
+    review before paper trading is another step, so a card can have 通过 and an uncleared review at once. '' for a card
+    without 通过, for one whose review is cleared, and for one that is past the review (paper or live).
+
+    ``live``: the card's pool entries that are not retired, with ``missed`` from :func:`review_missed`; ``picked``: chosen for the pool and not in it yet.
+    """
+    if live:
+        entry = live[0]
+        if entry["state"] != "candidate" or entry["verdict"] == "PASS":
+            return ""
+        why = NOT_CLEARED.get(entry["verdict"] or "", "上次评审没有写下过关的结论")
+        missed = entry.get("missed", "")
+        if missed and entry["verdict"] == "FORCED":
+            why = f"上次评审 {missed}"  # the skipped check is part of it, and not the whole of it
+        elif missed:
+            why += f"，{missed}"
+        return f"“通过”只表示能进策略池；上模拟盘之前的正式评审还没过关：{why}。"
+    if picked:
+        return "“通过”只表示能进策略池；现在还没进池，上模拟盘之前的正式评审也还没做。"
+    return ""
 
 
 def _eda_open(row: Row, eda: Eda, unrun: List[Spec], active: bool) -> None:
@@ -798,9 +1013,14 @@ def _eda_open(row: Row, eda: Eda, unrun: List[Spec], active: bool) -> None:
         zh = DECISION_ZH.get(eda.decision, eda.decision)
         why = eda.decision_text if len(eda.decision_text) > 60 else eda.reason
         said = (f"主管决定：{zh}", why)
+        if eda.decision == "narrow" and not unrun:
+            said = (f"主管决定：{zh}，先不检验", why)
         if unrun and eda.decision == "spec":
             said = (f"设定已写，{PRECHECK_ZH[unrun[-1].precheck]}", why)
-    parked = eda.decision in ("parked", "not-run")
+    # a narrowed card waits until somebody writes its next step: a spec, or a goal of the queue
+    parked = eda.decision in ("parked", "not-run") or (
+        eda.decision == "narrow" and not unrun
+    )
     _set(
         row,
         "active" if active and not parked else "held",

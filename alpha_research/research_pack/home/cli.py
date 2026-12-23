@@ -25,11 +25,11 @@ def add_parser(sub) -> None:
     c.add_argument(
         "--reports",
         action="store_true",
-        help="also: every card with a concluded EDA or a recorded test has its one HTML report, every card a Chinese line (G224), every concluded EDA a fresh walkthrough notebook (G232)",
+        help="also: every card with a concluded EDA or a recorded test has its one HTML report, every card a Chinese line (G224), every concluded EDA a fresh walkthrough notebook (G232), every Chinese front fits its English (G284)",
     )
     pg = s.add_parser(
         "pages",
-        help="make the HTML report of each tested card that has none, from its Markdown (same content, English stays English)",
+        help="make the HTML report of each tested card that has none, from its Markdown: a Chinese front, then the English original word for word",
     )
     pg.add_argument(
         "--convert",
@@ -42,6 +42,31 @@ def add_parser(sub) -> None:
         default=[],
         help="IDEA-NNN, repeatable; default every card that needs one",
     )
+    x = s.add_parser(
+        "export",
+        help="write the friends' edition (cards, reports, findings, principles) into an empty folder; uploads nothing (G283)",
+    )
+    x.add_argument("folder", type=Path, help="empty, or not there yet")
+    x.add_argument(
+        "--ref",
+        default="origin/main",
+        help="the commit to export (default: origin/main)",
+    )
+    u = s.add_parser(
+        "publish",
+        help="put the friends' edition online behind its login page, or refuse; nothing is uploaded before --release was given once, after the owner's word (G283)",
+    )
+    u.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="export, check, look at the login page from outside; upload nothing",
+    )
+    u.add_argument(
+        "--release",
+        action="store_true",
+        help="the owner has seen the edition and said yes: from now on every round uploads what changed",
+    )
+    u.add_argument("--ref", default="origin/main", help="the commit to publish")
     s.add_parser(
         "sync-reading",
         help="bring the reading clone JupyterLab serves to origin/main; your own version of a file is kept beside it (G254)",
@@ -71,6 +96,7 @@ def add_parser(sub) -> None:
     k = s.add_parser("ask", help="set or drop one question waiting on the owner")
     k.add_argument("id")
     k.add_argument("--question")
+    k.add_argument("--title", help="a few Chinese words over the question")
     k.add_argument("--since", type=date.fromisoformat, default=None)
     k.add_argument("--default", help="what happens without an answer")
     k.add_argument("--link")
@@ -111,22 +137,57 @@ def _report_problems(root: Path) -> list:
     """The one-report rule on the working tree (committed and new pages; copies in the owner's folder do not count)."""
     import yaml
 
-    from alpha_research.research_pack.home import mdhtml, reports
+    from alpha_research.research_pack.home import mdhtml, reports, zh_front
 
     paths, files = reports.working_tree(root)
     zh = yaml.safe_load(files.get("alpha_research/research/cards_zh.yaml", "")) or {}
     bad = reports.problems(files, paths, [], set(zh))
     bad += [
-        f"{c}: {m} changed since its page was made (re-run: home pages --convert)"
+        f"{c}: {m} or its Chinese front changed since its page was made (re-run: home pages --convert)"
         for c, m, why in mdhtml.plan(root, paths, files)
         if why == "stale"
     ]
+    # the Chinese front of an English exploration: written for today's eda.md, no number of its own (G284)
+    wrong, late = zh_front.exploration_problems(root)
+    bad += wrong
+    for w in late:
+        print("WARN", w)
     from knowledge.shared.eda import notebook
 
     bad += _reason_problems(root, files)
+    bad += _cover_problems(paths, files)
     return bad + notebook.problems(
         root
     )  # a concluded EDA has its walkthrough notebook (G232)
+
+
+def _cover_problems(paths: list, files: dict) -> list:
+    """A card whose cover draws one run while its button opens the page of another (G287). Needs the shared ledger, which
+    names the runs; without it the check is skipped with a note."""
+    from alpha_research.research_pack.home import curves, pipeline, records, reports
+    from core.paths import shared_path
+
+    db = shared_path("ibkr_analytics.db")
+    if not db.exists():
+        print("not compared: each card's cover with its report button (no ledger here)")
+        return []
+    try:
+        runs, (_, pool) = records.runs(db), records.read(db)
+    except records.sqlite3.Error as err:
+        print(f"not compared: each card's cover with its report button (ledger: {err})")
+        return []
+    if not runs:
+        print(
+            "not compared: each card's cover with its report button (the ledger names no run)"
+        )
+        return []
+    cards = sorted(pipeline.cards(files.get(pipeline.IDEAS, "")))
+    picked = reports.picks(paths, files, cards)
+    own = reports.spec_folders(picked)
+    drawn = {c: curves.choose(runs, pool, c, own.get(c, "")) for c in cards}
+    return reports.mismatched(
+        picked, {c: r["run"] for c, r in drawn.items() if r}, paths
+    )
 
 
 def _reason_problems(root: Path, files: dict) -> list:
@@ -140,10 +201,13 @@ def _reason_problems(root: Path, files: dict) -> list:
     if not db.exists():
         print("not compared: the Chinese reasons (no ledger here)")
         return []
+    ledger, pool = records.read(db)
+    if not ledger and not pool:
+        print("not compared: the Chinese reasons (the ledger is empty)")
+        return []
     path = root / "alpha_research/research/card_reasons_zh.yaml"
     told = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     source = gitsrc.GitSource(root, "HEAD")
-    ledger, pool = records.read(db)
     rows = pipeline.build(
         files, source.history(source.sha()), ledger, pool, {}, date.today()
     )
@@ -169,7 +233,7 @@ def _pages(convert: bool, only: list) -> int:
         page = (root / made).read_text(encoding="utf-8") if state == "written" else ""
         lost = (
             mdhtml.lost_words((root / md).read_text(encoding="utf-8"), page)
-            if page
+            if page and not (mdhtml.is_front(md) or md.endswith(".html"))
             else {}
         )
         if lost or missing:
@@ -196,6 +260,33 @@ def _check_bridge() -> int:
     return 1 if bad else 0
 
 
+def _export(folder: Path, ref: str) -> int:
+    from alpha_research.research_pack.home import friends, state
+    from alpha_research.research_pack.home.gitsrc import SGT
+    from core.paths import shared_path
+
+    root = Path(__file__).resolve().parents[3]
+    home = state.Home(
+        root, shared_path("ibkr_analytics.db"), ref=ref, data=shared_path("data")
+    )  # no reports folder: only committed pages can be chosen
+    s, bad = friends.export(home, folder.resolve(), datetime.now(SGT))
+    print(f"cards in ({len(s.cards)}): {' '.join(s.cards)}")
+    for card, why in s.cards_out.items():
+        print(f"out      {card}  {why}")
+    for path, why in s.refused.items():
+        print(f"refused  {path}  {why}")
+    for line in s.findings_dropped:
+        print(f"finding  {line}")
+    for line in bad:
+        print("FAIL", line)
+    size = sum(p.stat().st_size for p in folder.rglob("*") if p.is_file())
+    count = sum(p.is_file() for p in folder.rglob("*"))
+    print(
+        f"{'FAIL' if bad else 'OK'}: {count} files, {size / 1e6:.1f} MB in {folder}; {len(bad)} hit(s). Nothing was uploaded."
+    )
+    return 1 if bad else 0
+
+
 def run(args) -> int:
     from alpha_research.research_pack.home import bridge, charter
     from alpha_research.research_pack.home.gitsrc import SGT
@@ -210,6 +301,18 @@ def run(args) -> int:
             from alpha_research.research_pack.home import server
 
             print(server.build(args.out or server.reports_dir() / "研究主页.html"))
+        elif args.home_cmd == "export":
+            return _export(args.folder, args.ref)
+        elif args.home_cmd == "publish":
+            from alpha_research.research_pack.home import friends_publish
+
+            return friends_publish.run(
+                Path(__file__).resolve().parents[3],
+                args.ref,
+                datetime.now(SGT),
+                dry=args.dry_run,
+                release=args.release,
+            )
         elif args.home_cmd == "check":
             return _check(args.reports)
         elif args.home_cmd == "sync-reading":
@@ -244,6 +347,7 @@ def run(args) -> int:
             else:
                 ask = bridge.Ask(
                     id=args.id,
+                    title=args.title,
                     question=args.question,
                     since=args.since or today,
                     default=args.default,

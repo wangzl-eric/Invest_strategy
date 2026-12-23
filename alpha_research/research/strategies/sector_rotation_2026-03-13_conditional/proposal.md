@@ -1,6 +1,10 @@
 # Strategy: Sector Rotation via Macro-Linked Momentum
 
 > **Researcher:** Elena | **Asset Class:** Equity/Macro | **Verdict:** CONDITIONAL
+>
+> *Note, 2026-12-23: in the recorded run (`dbc75d7c`) the credit-stress rule below had no data before November 2023
+> (the series BAMLH0A0HYM2 starts there in our data), so about nine tenths of the backtest ran without it and the run says
+> nothing about that rule. The strategy was retired on 2026-10-02 on its failed gates.*
 
 ## Economic Rationale
 

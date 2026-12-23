@@ -19,7 +19,8 @@ fund has fallen. But two problems stop it.
   are in the top third in every month; chip makers are in the bottom third in 86% of months. In most months a book on
   this score would hold banks, insurers and real estate rather than chip makers and tech.
 - **The test would usually miss a real effect.** If the idea were true at the size the card assumed, our screen would
-  pass it only 17.5% of the time, under the 20% we require, so a fail would say little. As the plan says, no
+  pass it only 17.5% of the time, under the 20% we require, so a fail would say little (history since 2026-12-21, DX165: no such line decides a test now;
+  the return link was never measured). As the plan says, no
   predictive look was run and no return was compared with the score.
 
 ### When each number was made
@@ -297,4 +298,11 @@ signal ledger has no row for this card.
 Recommendation: close
 Reason: The who and trace links hold (officers and directors are on 80% of purchase filings and buy after falls, rank correlation −0.32 within each industry), but 56% of the score is each industry's fixed buying level, and a true effect at the card's prior would pass the screen only 17.5% of the time, under the 20% line, with no wider set of asset classes to rank, because insider filings exist only for US-listed firms.
 Concluded: 2026-12-12
-Lead decision: close (lead, 2026-12-12). No second attempt. 56% of the score is each industry's fixed buying level, and the pass probability, 17.5%, is under the 20% line.
+Lead decision: close (lead, 2026-12-23). Stays closed. 56% of the ranking is each industry's fixed buying habit, so the book would hold banks and insurers, not changed views. The market-wide version of the same filings (IDEA-112) earned only in early 2020. Whether unusual buying in an industry precedes its returns was never measured; that needs a new score and a new card.
+
+Earlier decision: close (lead, 2026-12-12). No second attempt. 56% of the score is each industry's fixed buying level, and the pass probability, 17.5%, is under the 20% line.
+
+*Note, 2026-12-23: the link from insider buying to later returns was never measured; the three planned looks were skipped
+because of the 17.5%, a rule abolished on 2026-12-21 (DX165), so that ground is history. The 56% fixed level is a flaw of
+this score, not evidence that insider buying fails. A score of each industry against its own usual level has not been
+built or tested; whether it deserves the planned look is the lead's decision.*

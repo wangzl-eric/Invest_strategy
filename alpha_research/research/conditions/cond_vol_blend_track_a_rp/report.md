@@ -53,6 +53,8 @@ Checked against the data: [failtest.md](failtest.md).
 
 Vol matching de-levered the **ungated** book (k = 0.516); mean gate 0.483.
 
+Note, 2026-12-23: about a third of the loss is the comparison, not the gate. The gated book parks its money in cash funds, which paid a little less than the bill rate the plain book gets on its cash. The sign does not change.
+
 ## Books
 
 | | ungated (raw) | gated (raw) | ungated (vol-matched) | gated (vol-matched) |
@@ -71,6 +73,16 @@ Annual turnover: ungated 0.85, gated 1.05.
 ![books](report_assets/books.png)
 
 ![drawdown](report_assets/drawdown.png)
+
+每条线都调到一年 10% 波动，好坏才比得了。倍数：ungated ×2.45；gated ×4.76。
+
+<details><summary>原样：每条线冒的险不一样大，线高不等于更好</summary>
+
+![books, as run](report_assets/books_raw.png)
+
+![drawdown, as run](report_assets/drawdown_raw.png)
+
+</details>
 
 ## Crisis months
 
