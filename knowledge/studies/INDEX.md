@@ -278,7 +278,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-21_eda_treasury-butterfly` · complete · data to 2025-09-30
 
 - **Question**: Does a level- and slope-neutral ZT/ZF/ZN butterfly revert after a rich or cheap belly, by enough to pay three legs of costs, and does the earlier weekly sample (1993 to 2010-05) agree?
-- **Verdict**: close recommended (lead decision pending): fading the level- and slope-neutral ZT/ZF/ZN fly earned nothing before costs (P7-1 t 0.35, P7-2 t 0.32) and the fixed book lost 0.47% a month after 1x costs (P7-3 t -4.51); costs 6% a year; the futures fly is not the cash curvature (correlation 0.24)
+- **Verdict**: closed by the lead 2026-12-21: fading the level- and slope-neutral ZT/ZF/ZN fly earned nothing before costs (P7-1 t 0.35, P7-2 t 0.32) and the fixed book lost 0.47% a month after 1x costs (P7-3 t -4.51); the printed costs count the spread twice (a full tick called half a tick; corrected 2026-12-23), the close rests on the gross result; the futures fly is not the cash curvature (correlation 0.24)
 - **Next step**: lead's decision on the close (DX54). If kept: a derived conditioner card for a stress-only fade (high_vol or vol_spike, weekly), tested on its own windows. The final run's window of plan section 9 (2022-01 to 2024-01, 2026-03 on) is not read
 
 | Input | From | Check |
@@ -378,7 +378,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-19_sandbox_credit-v0-book` · complete · data to 2021-12-31
 
 - **Question**: Swapped into R1 in place of DURATION on 2010-2021, what do V0 and V3 add (Sharpe, max drawdown, Calmar, crash legs) against HC's +0.11 and the ladder's 0.31; and with a documented credit-premium Sharpe, is the pass probability of one counted run on 2022-01-03..2026-11-27 at least 10%?
-- **Verdict**: sandbox, uncounted; closed by the lead 2026-12-19: premium real, too small for the holdout; book gain a third of the ladder line. In R1 (2010-2021) V0 adds +0.10 Sharpe, V3 +0.11, HC +0.11, against a line of 0.30. Central documented prior Sharpe 0.19 net of fees gives P(t>=2) 0.056 over 4.88 years (line 0.10); the 1936-2014 investment-grade Sharpe 0.37 would give 0.119, the lead accepted the 1988-2014 source
+- **Verdict**: sandbox, uncounted; closed by the lead 2026-12-19: the book gain is a third of the ladder line (the other ground, a pass chance under 10%, is history since DX165, 2026-12-21). In R1 (2010-2021) V0 adds +0.10 Sharpe, V3 +0.11, HC +0.11, against a line of 0.30, and the swapped book lost more in the Covid fall (-2.3% against -0.4%). History: central documented prior Sharpe 0.19 net of fees gives P(t>=2) 0.056 over 4.88 years (line 0.10); the 1936-2014 investment-grade Sharpe 0.37 would give 0.119, the lead accepted the 1988-2014 source
 - **Next step**: closed by the lead 2026-12-19 (DX54); no counted run
 
 | Input | From | Check |
@@ -484,7 +484,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_eda_credit-spread-hedged` · active · data to 2025-09-30
 
 - **Question**: Does the IDEA-100 mechanism hold up in the data, link by link?
-- **Verdict**: EDA recommends spec (plan §5 rule); lead 2026-12-19: spec held for power (HC Sharpe 0.15, t 0.65; P(t >= 2) about 7% at the observed Sharpe, under the 10% pre-trial line, DX130; R1 swap gain 0.11 vs the ladder line 0.31)
+- **Verdict**: EDA recommends spec (plan §5 rule); HC Sharpe 0.15, t 0.65; R1 swap gain 0.11 vs the ladder line 0.31. The lead held the spec on 2026-12-19 for a pass chance of about 7%, a line abolished on 2026-12-21 (DX165): history
 - **Next step**: IDEA-100 closed by the lead 2026-12-19 (DX54, G170): premium real, too small for the holdout; book gain a third of the ladder line
 
 | Input | From | Check |
@@ -526,7 +526,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_eda_duration-insurance` · complete · data to 2021-12-31
 
 - **Question**: Does IDEA-101's bond trend score, as a long/flat (A) or long/short (B) overlay on a 10-year constant-maturity Treasury sleeve, pay out in persistent bond bears more than it costs in bulls, from more than the 1965-81 regime, and does it cut a 60/40 proxy's drawdowns over 1963-2021 (nothing after 2021-12-31)?
-- **Verdict**: recommend spec (insurance module candidate), a thin pass of the fixed rule: real insurance on the 10-year sleeve (looks IC 0.10-0.12, t 2.1-3.2; payouts in 9 of 9 bear groups); 60/40 proxy A Calmar 0.114 vs 0.112 from the 1968-74 drawdown alone, only at the planned lookback, worse over 1982-2021; corrected after a holiday-join bug flipped condition 1 (first report said close); lead decision (DX54): parked as the baseline for G160, not spec — the 2022+ holdout cannot inform an insurance claim, and the owner wants the insurance bought only on a state signal fixed from the literature before data
+- **Verdict**: recommend spec (insurance module candidate), a thin pass of the fixed rule: real insurance on the 10-year sleeve (looks IC 0.10-0.12, t 2.1-3.2; payouts in 9 of 9 bear groups, which says little because the bears were dated afterwards by their losses); 60/40 proxy A Calmar 0.114 vs 0.112 from the 1968-74 drawdown alone, only at the planned lookback, worse over 1982-2021; corrected after a holiday-join bug flipped condition 1 (first report said close); lead decision (DX54): parked as the baseline for G160, not spec — the 2022+ holdout cannot inform an insurance claim, and the owner wants the insurance bought only on a state signal fixed from the literature before data
 - **Next step**: G160: a state signal for when a bond bear is likely, defined from the economic literature and fixed before data, tested on the US and on other countries' FRED long yields; this EDA is its baseline
 
 | Input | From | Check |
@@ -892,7 +892,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-09_eda_idea084_insider_buying_by_industry` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-084 mechanism hold up in the data, link by link?
-- **Verdict**: close — officers and directors are on 80% of purchase filings and buy after falls (rho -0.32 within each industry), but 56% of the score is each industry's fixed buying level (banks always top, chips mostly bottom); 23 US equity ETFs give N_eff 2.4, power 0.175 < 0.20, no look run
+- **Verdict**: close — officers and directors are on 80% of purchase filings and buy after falls (rho -0.32 within each industry), but 56% of the score is each industry's fixed buying level (banks always top, chips mostly bottom); the link to later returns was not measured (the looks were skipped for a pass chance of 0.175 under 0.20, a rule abolished on 2026-12-21, DX165)
 - **Next step**: none: closed on the lead's decision (DX54, 2026-12-12, eda.md section 8), no second attempt; card moved to graveyard; what would reopen it is in the close memo (alpha_research/research/themes/alt-data/close_memo_IDEA-084.md)
 
 | Input | From | Check |

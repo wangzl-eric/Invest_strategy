@@ -257,7 +257,7 @@ IDEA-083:
   rule: mentions
   why: 'the evidence carries the close (in 50 of 94 funds high yield is the defensive side, G234); the pass chance was the first reason written and is only mentioned'
 IDEA-084:
-  zh: '排名里 56% 只是各行业固定的买入水平，通过概率 17.5%，低于当时 20% 的线。不做第二次。'
+  zh: '关闭，但高管买入和之后的涨跌有没有关系，还没有测过。排名里 56% 只是各行业固定的买入高低，这是打分方法的毛病，不说明高管买入没有用。当时还引用了 17.5% 的通过概率，那条线已经废除，只作历史。'
   of: '354cf20a3d'
   rule: mentions
   why: 'the card failed on the evidence (56% of the rank was a fixed sector level) as well as on a pass chance; the line is only mentioned'
@@ -308,8 +308,10 @@ IDEA-099:
   zh: '还没选中：按规矩要先做探索分析；不缺数据。'
   of: '593722950b'
 IDEA-100:
-  zh: '溢价是真的，但太小，保留期里验证不出来；放进组合，夏普只多了事先那条线的三分之一。'
+  zh: '关闭。换进组合后夏普只多 0.10，是事先那条线（0.30）的三分之一；这份溢价在我们的数据里也分不清是不是运气（t 0.65）；2020 年疫情大跌时，换过的组合比不换的多亏约 2 个百分点。当时还写过“保留期里验证不出来”，那是已经废除的算法，只作历史。'
   of: '5b6bb90143'
+  rule: mentions
+  why: 'the close also rests on the book gain, a third of the ladder line; the pass chance was its first ground and is history since DX165'
 IDEA-101:
   zh: 'IEF 在 2008 到 2021 年不存在 12 个月的趋势（方差比 0.95），三次查看全是负的；叠加到组合里，夏普更低、回撤更深。'
   of: '68f31dc552'
@@ -335,7 +337,7 @@ IDEA-108:
   zh: '关闭。做空 VIX 期货看着每月赚钱，其实主要是在承担股票风险：用标普期货对冲掉以后反而亏钱，只是还不显著。2018 年 2 月 5 日一天之内，这种期货就差不多翻倍，做空的人一次几乎亏光。'
   of: '37bd354fce'
 IDEA-109:
-  zh: '关闭。不算成本也几乎不赚，扣掉成本以后显著亏钱：一年的交易成本比这本账自己一年的波动还大。只在高波动时做的版本是事后看出来的，要另立一张卡，用别的时段检验。'
+  zh: '关闭。不算成本也几乎不赚，扣掉成本以后稳定亏钱。报告里的成本把买卖价差多算了一倍，改正后没有那么大，结论不变。只在高波动时做的版本是事后看出来的，要另立一张卡，用别的时段检验。'
   of: '415df58698'
 IDEA-110:
   zh: '关闭。ANGL 多赚的部分主要出现在一大批公司债被降级之后（每年 +5.1%，平时 +1.1%），可是找不到一个免费、当时就能看到、又不只是看利差或 VIX 高低的降级潮信号；效果也只靠两次降级潮，按正确的算法 t 都不到 2（1.69、1.81、1.10），所以也不为它买 ICE 的历史数据。'

@@ -15,6 +15,6 @@ inputs:
     check: signed-off
 report: 2026-12-19_IDEA-100_久期对冲信用利差_回测.html
 ideas: [IDEA-100]
-verdict: "sandbox, uncounted; closed by the lead 2026-12-19: premium real, too small for the holdout; book gain a third of the ladder line. In R1 (2010-2021) V0 adds +0.10 Sharpe, V3 +0.11, HC +0.11, against a line of 0.30. Central documented prior Sharpe 0.19 net of fees gives P(t>=2) 0.056 over 4.88 years (line 0.10); the 1936-2014 investment-grade Sharpe 0.37 would give 0.119, the lead accepted the 1988-2014 source"
+verdict: "sandbox, uncounted; closed by the lead 2026-12-19: the book gain is a third of the ladder line (the other ground, a pass chance under 10%, is history since DX165, 2026-12-21). In R1 (2010-2021) V0 adds +0.10 Sharpe, V3 +0.11, HC +0.11, against a line of 0.30, and the swapped book lost more in the Covid fall (-2.3% against -0.4%). History: central documented prior Sharpe 0.19 net of fees gives P(t>=2) 0.056 over 4.88 years (line 0.10); the 1936-2014 investment-grade Sharpe 0.37 would give 0.119, the lead accepted the 1988-2014 source"
 next_step: "closed by the lead 2026-12-19 (DX54); no counted run"
 notes: "Uncounted train sandbox (DX136). Only the holdout's session count was read past 2021 (for power), no prices."

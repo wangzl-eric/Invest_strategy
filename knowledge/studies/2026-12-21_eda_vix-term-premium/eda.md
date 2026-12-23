@@ -192,9 +192,9 @@ All three started with the VIX below 15 in the 21 sessions before (`calm_before_
 What tells the good months from the bad is the hedge, not the shocks:
 - In the 352 equity-drawdown sessions the ES hedge earned more than the short lost, so the residual **gained** 42%
   (summed).
-- In the 2,725 other sessions the residual **lost** 159%. A beta of about 4 is set by the big down days, where VIX
-  futures move four times ES. On ordinary up days they fall by less, so the hedge loses more on the rise than the short
-  earns.
+- In the 2,725 other sessions the residual **lost** 159%. Why is not settled. *(Corrected 2026-12-23: the first version
+  said that the beta of about 4 is set by the big down days. Section 3 shows the opposite, the tail beta is below the
+  average, so that explanation was a guess the study's own numbers do not support.)*
 - Shocks: only 3 of the 102 training months (2018-02, 2020-02, 2020-03) are crash months. Without them the residual is
   still −0.68% a month.
 
