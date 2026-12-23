@@ -92,6 +92,9 @@ class Cover:
     drawn_dd: Optional[float] = None  # its max drawdown
     bench_dd: Optional[float] = None
     bench_sharpe: Optional[float] = None
+    edge: Optional[
+        object
+    ] = None  # what is strong and weak about it (strengths.Edge, G282)
 
     @property
     def kind_zh(self) -> str:
