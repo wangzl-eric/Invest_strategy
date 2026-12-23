@@ -25,6 +25,7 @@ from alpha_research.research_pack.home import (
     curves,
     effort,
     findings_view,
+    friends,
     page,
     pipeline,
     reports,
@@ -3087,7 +3088,10 @@ def test_a_passed_card_states_it_once_under_its_name(home):
     v = home.view(NOW)
     assert by_id(v)["209"].verdict == "通过：可以放进策略池"
     card = topic_of(home, v, "209")
-    head = card[: card.index('class="rh-steps"')]
-    assert "rh-pill rh-pass" not in head  # the sentence below says it
     note = by_id(v)["209"].pass_zh
-    assert note and card.index("通过：可以放进策略池") < card.index(note)
+    assert note
+    shown = friends.card_page(v, by_id(v)["209"], friends.FriendLinks(picks=v.picks))
+    for text in (card, shown):  # the live page and the friends' edition
+        head = text[: text.index('class="rh-steps"')]
+        assert "rh-pill rh-pass" not in head  # the sentence below says it
+        assert text.index("通过：可以放进策略池") < text.index(note)

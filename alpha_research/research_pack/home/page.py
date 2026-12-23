@@ -2358,6 +2358,12 @@ def _outcome_pill(r: pipeline.Row) -> str:
     return _pill(r.outcome, pipeline.OUTCOME_ZH[r.outcome]) if r.outcome else ""
 
 
+def said_by_verdict(r: pipeline.Row) -> bool:
+    """The verdict sentence opens with the outcome's word, so no pill above it repeats the word (G272)."""
+    word = pipeline.OUTCOME_ZH.get(r.outcome, "")
+    return bool(word) and bool(re.match(rf"{word}(?:：|$)", r.verdict))
+
+
 def _pass_note(r: pipeline.Row) -> str:
     """What 通过 means and that the formal review is still to clear, right under the pill it explains (G287)."""
     return f'<div class="passn">{esc(r.pass_zh)}</div>' if r.pass_zh else ""
@@ -2992,9 +2998,7 @@ def topic(
     cover = v.covers.get(row.id)
     theme = next((t["zh"] or t["theme"] for t in v.themes if row.id in t["cards"]), "")
     why = _why(row, fold=False)
-    # the verdict stands once: when the sentence below opens with the outcome word, no pill repeats it (G272)
-    word = pipeline.OUTCOME_ZH.get(row.outcome, "")
-    told = bool(word) and bool(re.match(rf"{word}(?:：|$)", row.verdict))
+    told = said_by_verdict(row)
     head = (
         f'<div class="thead"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　{row.id}'
         + (f"　主题：{esc(theme)}" if theme else "")
