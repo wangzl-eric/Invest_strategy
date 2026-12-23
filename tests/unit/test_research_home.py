@@ -779,6 +779,13 @@ def test_the_basket_stands_beside_the_cards_in_the_menu_of_every_page(app):
     assert f'href="{page.BASE}/basket"' in static and 'href="/' not in static
 
 
+def test_a_card_that_failed_has_no_link_into_the_basket(app):
+    rows = {r.id: r for r in app.home.view(NOW).rows}
+    assert rows["IDEA-208"].outcome == "fail" and rows["IDEA-209"].outcome == ""
+    for card in ("IDEA-208", "IDEA-209"):
+        assert "放进篮子看" not in app.get(f"/topic/{card}")[2].decode(), card
+
+
 # ------------------------------------------------------------------ the repository's own files
 def read(rel):
     return (ROOT / rel).read_text(encoding="utf-8")

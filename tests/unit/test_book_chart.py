@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -402,6 +404,7 @@ def test_one_layer_holdings_open_by_etf_without_the_view_switch():
     data = bc.payload(returns, specs, holdings=w, holdings_book="main")
     assert len(data["holdings"]["layers"]) == 1 and data["holdings"]["view"] == "ticker"
     frag = bc.book_chart(returns, specs, holdings=w, holdings_book="main")
+    assert "三块图和下面的表" in frag and "；中：从最高点跌下来多少；下：" in frag
     assert 'data-hv="sleeve"' not in frag and 'data-hv="ticker"' not in frag
     assert '"view":"ticker"' in frag
     two = w.assign(IEF=10.0)
@@ -501,6 +504,20 @@ def test_a_mix_booked_at_different_hours_carries_its_own_volatility():
     assert books[0]["vt"] == 1.25 and "vt" not in books[1]
 
 
+def test_the_notes_name_the_panels_there_are_and_a_mix_of_hours():
+    g, cash = uneven()
+    two = specs()
+    plain = bc.book_chart(g, two, kind="growth", cash=cash)
+    assert "两块图和下面的表都从所选起点重算" in plain
+    assert "；下：从最高点跌下来多少。" in plain and "中：" not in plain
+    assert "不同的时刻" not in plain
+    two["a"].vol_times = 1.25
+    mixed = bc.book_chart(g, two, kind="growth", cash=cash)
+    short = two["a"].name.split("：")[0]
+    assert f"没有计自相关；{short}里的几本账每天收在不同的时刻，它的年波动改按每月的相关算" in mixed
+    assert "折算的倍数取自整段，改了起点就是近似" in mixed
+
+
 def test_the_switch_says_where_it_opens_and_refuses_without_cash():
     g, cash = uneven()
 
@@ -518,8 +535,47 @@ def test_the_switch_says_where_it_opens_and_refuses_without_cash():
     assert "怎么比" not in chart(cash=cash, same_vol="off")
     with pytest.raises(ValueError, match="cash="):
         chart(same_vol="open")
-    with pytest.raises(ValueError, match="'switch', 'open' or 'off'"):
+    with pytest.raises(ValueError, match="'switch', 'open', 'only' or 'off'"):
         chart(cash=cash, same_vol="always")
+
+
+def drawn_table(html: str) -> str:
+    """The table the page's own script writes, with just enough of a browser around it."""
+    stub = (
+        "const cells={},el=id=>cells[id]||(cells[id]={addEventListener(){},data:[]});"
+        "globalThis.window={innerWidth:1200};globalThis.Plotly={react(){}};"
+        "globalThis.document={getElementById:el,querySelectorAll:()=>[]};"
+    )
+    code = ";".join(re.findall(r"<script>(.*?)</script>", html, re.S))
+    end = ";console.log(Object.keys(cells).filter(k=>k.endsWith('_tab')).map(k=>cells[k].innerHTML)[0])"
+    return subprocess.run(
+        ["node", "-e", stub + code + end], capture_output=True, text=True, check=True
+    ).stdout
+
+
+def test_curves_handed_in_at_one_volatility_offer_no_way_back():
+    """``same_vol="only"`` (G278): no button to a saved return the page does not have and no multiples, for one book too."""
+    g, cash = uneven()
+    own = {k: replace(s, excess=True) for k, s in specs().items()}
+    why = "已经减掉现金"
+
+    def chart(books=("a", "b"), **kw):
+        some = {k: own[k] for k in books}
+        return bc.book_chart(g[list(books)], some, kind="growth", **kw)
+
+    for books in (("a", "b"), ("a",)):
+        html = chart(books, same_vol="only", excess_name=why)
+        assert 'data-same-vol="open"' in html and '"only":true' in html.replace(" ", "")
+        assert "原样" not in html and "怎么比" not in html
+        assert f"所有账：{why}" in html and bc.EXCESS_NAME not in html
+    usual = chart(same_vol="open")
+    assert '"only"' not in usual and "原样" in usual and bc.EXCESS_NAME in usual
+    if HAS_NODE:
+        assert "放大倍数" in drawn_table(usual)
+        table = drawn_table(chart(same_vol="only"))
+        assert "放大倍数" not in table and table.count("<td>10.0%</td>") == 2
+    with pytest.raises(ValueError, match="cash="):
+        bc.book_chart(g, specs(), kind="growth", same_vol="only")
 
 
 @pytest.mark.parametrize(

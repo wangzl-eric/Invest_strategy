@@ -66,6 +66,9 @@ def test_a_long_hole_and_too_few_common_years_are_refused():
     a = pd.Series(0.001, index=DAYS)
     with pytest.raises(bk.BasketError, match="天没有收益"):
         bk.align({"a": a, "b": a.drop(DAYS[100:115])})
+    for part in (a[DAYS[1005] :], a[: DAYS[1005]]):  # nor one across either end
+        with pytest.raises(bk.BasketError, match="b：中间有 2[0-9] 天没有收益"):
+            bk.align({"a": part, "b": a.drop(DAYS[990:1020])})
     early, late = a[:"2012-06-30"], a["2012-01-01":]
     with pytest.raises(bk.BasketError, match="共同的年份"):
         bk.align({"a": early, "b": late})
@@ -128,6 +131,13 @@ def test_the_two_optimizers_do_what_they_say(four):
     assert least <= min(variance(w) for w in others) + 1e-4
 
 
+@pytest.mark.parametrize("clocks", [None, {"a": "open", "b": "close"}])
+def test_a_book_and_its_mirror_leave_nothing_to_bring_to_ten_percent(clocks):
+    x = made_up(5, 0.6, 0.10)
+    with pytest.raises(bk.BasketError, match="互相抵消"):
+        bk.basket(pd.DataFrame({"a": x, "b": -x}), "equal_vol", clocks)
+
+
 def test_one_strategy_is_itself_and_a_flat_one_is_refused():
     a = made_up(5, 0.6, 0.03)
     for method in bk.WEIGHTINGS:
@@ -180,6 +190,16 @@ def test_correlations_agree_with_the_existing_helper(four):
     )
     assert mine["month"].n == 120 and mine["worst"].n == 12
     assert set(bk.correlations(f)) == {"month", "day"}
+
+
+def test_the_markets_worst_months_by_hand(four):
+    f = bk.align({"a": four["a"], "c": four["c"]})
+    months, m = bk.monthly(f), bk.monthly(four["market"].to_frame("m"))["m"]
+    worst = months.loc[m.sort_values().index[:12]]  # a tenth of ten years
+    out = bk.numbers(f, four["market"])
+    assert out.at["c", "bad"] == pytest.approx(worst["c"].mean())
+    mine = bk.correlations(f, four["market"])["worst"].values.at["a", "c"]
+    assert mine == pytest.approx(worst.corr().at["a", "c"])
 
 
 def test_what_is_left_beyond_the_market_is_the_partial_correlation(four):
@@ -236,7 +256,9 @@ def test_against_the_pool_before_and_after(four):
     assert out.before["sharpe"] == pytest.approx(sharpe(four["a"]))
     f = bk.align(both)
     assert out.after["sharpe"] == pytest.approx(sharpe(bk.basket(f).daily))
-    assert out.share == 0.5
+    assert (out.money, out.risk) == pytest.approx(
+        (four["a"].std() / (four["a"].std() + four["b"].std()), 0.5)
+    )
     own = f / f.std()
     assert out.little["sharpe"] == pytest.approx(
         sharpe(0.9 * own["a"] + 0.1 * own["b"])
@@ -246,6 +268,62 @@ def test_against_the_pool_before_and_after(four):
     assert set(out.corr) == set(bk.KINDS)
     with pytest.raises(bk.BasketError, match="池子是空的"):
         bk.against_pool("b", {"b": four["b"]})
+
+
+@pytest.mark.parametrize("method", list(bk.WEIGHTINGS))
+def test_a_pool_of_two_is_weighted_as_the_method_says(four, method):
+    f = bk.align({k: four[k] for k in "abc"})
+    out = bk.against_pool("c", dict(f.items()), method=method)
+    after, before = bk.basket(f, method), bk.basket(f[["a", "b"]], method)
+    assert out.after["sharpe"] == pytest.approx(sharpe(after.daily))
+    assert out.before["sharpe"] == pytest.approx(sharpe(before.daily))
+    assert out.money == pytest.approx(after.times["c"] / after.times.sum())
+    assert out.risk == pytest.approx(after.risk["c"])
+    known = out.own["sharpe"], out.before["sharpe"], out.corr["month"].value
+    assert out.t == pytest.approx(bk.hurdle(*known, 10.0)[2], rel=0.01)  # ten years
+
+
+def test_a_pool_whose_members_end_their_day_at_different_hours():
+    """Its own Sharpe ratio, and that of a tenth of a newcomer beside it, take the volatility the months show."""
+    f = two_clocks().assign(new=made_up(9, 0.3, 0.2))
+    clocks = {"close": "close", "open": "open", "new": "close"}
+    out = bk.against_pool("new", dict(f.items()), clocks=clocks)
+    pool = bk.basket(f[["close", "open"]], clocks=clocks)
+    assert pool.vol_times > 1.1
+    assert out.before["sharpe"] == pytest.approx(sharpe(pool.daily) / pool.vol_times)
+    ten = pd.DataFrame({"pool": pool.daily, "new": f["new"] / 2})  # both at 10%
+    r = bk.monthly(ten).corr().at["pool", "new"]
+    mean = (0.9 * ten["pool"] + 0.1 * ten["new"]).mean() * 252
+    vol = 0.10 * np.sqrt(0.81 + 0.01 + 2 * 0.09 * r)
+    assert out.little["sharpe"] == pytest.approx(mean / vol)
+
+
+def test_half_the_money_is_not_half_the_risk(four):
+    """At equal money the newcomer gets half of it, and nearly all the risk when it moves four times as much."""
+    both = {"a": four["a"] / four["a"].std(), "b": 4 * four["b"] / four["b"].std()}
+    both = {k: v / 1000 for k, v in both.items()}
+    out = bk.against_pool("b", both, method="equal_money")
+    r = float(both["a"].corr(both["b"]))
+    assert out.money == pytest.approx(0.5)
+    assert out.risk == pytest.approx((16 + 4 * r) / (17 + 8 * r))
+    # and a tenth of the risk is a fortieth of the money beside nine tenths
+    assert out.little_money == pytest.approx(0.025 / 0.925)
+
+
+def test_losing_together_is_counted_since_the_correlation_there_cannot_say_it():
+    """The market's four worst months: both lose in every one, each more where the other loses less, so the correlation
+    is -1."""
+    days = pd.date_range("2012-01-01", periods=40, freq="MS")
+    market = pd.Series([-0.10] * 4 + [0.01] * 36, index=days)
+    a = [-0.01, -0.02, -0.03, -0.04] + [-0.01] * 9 + [0.01] * 27
+    b = [-0.04, -0.03, -0.02, -0.01] + [-0.01, 0.01] * 18
+    frame = pd.DataFrame({"a": a, "b": b}, index=days)
+    worst = bk.correlations(frame, market)["worst"].of("a", "b")
+    assert worst.value == pytest.approx(-1) and worst.n == 4
+    bad, others = bk.down_together(frame, market)
+    assert bad.at["a", "b"] == bad.at["a", "a"] == 4
+    assert others.at["a", "b"] == pytest.approx(5 / 36)
+    assert others.at["a", "a"] == pytest.approx(9 / 36)
 
 
 # ---------------------------------------------------------------- strategies whose day ends at different hours

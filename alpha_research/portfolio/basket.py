@@ -80,7 +80,8 @@ def align(series: Mapping[str, pd.Series], end: pd.Timestamp = END) -> pd.DataFr
         raise BasketError(f"共同的年份不到 {MIN_MONTHS} 个月，没法放在一起（{spans}）")
     clean = {k: s[start:stop] for k, s in clean.items()}
     for key, s in clean.items():
-        hole = s.index.to_series().diff().dt.days.max()
+        days = s.index.union([start, stop])  # a hole can also lie across either end
+        hole = days.to_series().diff().dt.days.max()
         if hole > LONGEST_HOLE:
             raise BasketError(f"{key}：中间有 {hole:.0f} 天没有收益，不能当成 0 补上")
     return pd.DataFrame(clean).fillna(0.0)
@@ -161,10 +162,11 @@ def _together(
     On one clock the volatility is the one the days show; else it is put together from the monthly correlations.
     """
     daily = own @ part
-    seen = float(daily.std() * YEAR)
-    if _one_clock(own.columns, clocks):
-        return daily, seen, 1.0
-    vol = TARGET * float(np.sqrt(part @ monthly(own).corr() @ part))
+    seen = vol = float(daily.std() * YEAR)
+    if not _one_clock(own.columns, clocks):
+        vol = TARGET * float(np.sqrt(max(part @ monthly(own).corr() @ part, 0.0)))
+    if not min(seen, vol) > 1e-6:
+        raise BasketError("这几条正好互相抵消，合起来没有波动，没法调到 10%")
     return daily, vol, vol / seen
 
 
@@ -294,6 +296,19 @@ def correlations(
     return out
 
 
+def down_together(
+    frame: pd.DataFrame, market: pd.Series
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """Every pair: in how many of the market's bad months both lost money, and in what share of the other months.
+
+    The correlation inside the bad months does not say it: it is taken around each one's own average there, so two books
+    that lose in every one of them can still show a negative number.
+    """
+    lost = (monthly(frame) < 0).astype(float)
+    bad = _bad(_market_months(market, frame.index))
+    return lost[bad].T @ lost[bad], lost[~bad].T @ lost[~bad] / (~bad).sum()
+
+
 # ----------------------------------------------------------------------------- is one more worth it?
 def hurdle(
     own: float, pool: float, corr: float, years: float
@@ -319,7 +334,9 @@ class Added:
     line: float  # the Sharpe ratio it must beat
     gap: float
     t: float
-    share: float  # its weight in `after`
+    money: float  # its share of `after`'s money, every strategy counted at its own saved size,
+    risk: float  # and of its risk: half the money can be nearly all the risk
+    little_money: float  # its share of `little`'s money: a tenth of the risk can be a fiftieth of the money
     own: pd.Series  # rows of `numbers`, all at 10% volatility: the newcomer,
     before: pd.Series  # the pool,
     little: pd.Series  # the pool with a tenth of its risk moved to the newcomer,
@@ -345,10 +362,9 @@ def against_pool(
         raise BasketError("池子是空的，没有可以比的")
     before = basket(frame[rest], method, clocks)
     after = basket(frame, method, clocks)
+    alone = basket(frame[[new]], DEFAULT, clocks)
     # the pool and the newcomer as two books of 10% volatility each
-    pair = pd.DataFrame(
-        {"before": before.daily, "own": basket(frame[[new]], DEFAULT, clocks).daily}
-    )
+    pair = pd.DataFrame({"before": before.daily, "own": alone.daily})
     told = clocks or {}
     hours = {"own": told.get(new, "")}
     hours["before"] = (
@@ -365,6 +381,7 @@ def against_pool(
     )
     corr = {k: t.of("own", "before") for k, t in correlations(pair, market).items()}
     years = (frame.index[-1] - frame.index[0]).days / 365.25
+    tenth = LITTLE * alone.times[new]
     line, gap, t = hurdle(
         float(table.at["own", "sharpe"]),
         float(table.at["before", "sharpe"]),
@@ -379,6 +396,8 @@ def against_pool(
         line=line,
         gap=gap,
         t=t,
-        share=float(after.weights[new]),
+        money=float(after.times[new] / after.times.sum()),
+        risk=float(after.risk[new]),
+        little_money=float(tenth / (tenth + (1 - LITTLE) * before.times.sum())),
         **{k: table.loc[k] for k in ("own", "before", "little", "after")},
     )

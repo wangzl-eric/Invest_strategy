@@ -28,15 +28,17 @@ import re
 import threading
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from functools import lru_cache
 from itertools import combinations
 from pathlib import Path
-from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
 from urllib.parse import parse_qs, urlencode
 
 import pandas as pd
+import yaml
 
 from alpha_research.portfolio import basket as bk
-from alpha_research.research_pack.home import curves, page, pipeline, state
+from alpha_research.research_pack.home import curves, page, pipeline, state, threads
 from alpha_research.research_pack.home.gitsrc import SGT
 
 #: the book the team works from: five asset groups at equal risk, no gate (DX162). Id, name, its saved daily returns
@@ -54,6 +56,8 @@ TIERS = {
     "rest": "没通过或还没定论的",
 }
 ACTIONS = ("look", "keep", "drop")
+#: beside every number that rests on a run whose spec folder holds WITHHELD.md (G262)
+PRIVATE = "只在本机看，不要外传（交易所授权）"
 #: the three curves: key, id in the lineage registry and name, colour, dash
 LINES = {
     "basket": ("M-228 策略篮子：勾选的几条策略放在一起", "#1f5fbf", "solid"),
@@ -77,6 +81,9 @@ class Item:
     held: bool = True  # it can be held as it stands (DX163)
     tier: str = ""
     title: str = ""  # its card's line in Chinese
+    private: bool = False  # its numbers may not leave this computer (WITHHELD.md)
+    stage: str = ""  # how far a member of the pool is: 候选, 模拟盘, 实盘
+    unpaid: bool = False  # part of the bill rate is still in it: _cash_left could not tell how much
 
 
 @dataclass
@@ -96,6 +103,65 @@ def _long_only(reader: curves.Reader, file: Path) -> bool:
         file.exists()
         and float(reader._parquet(file).select_dtypes("number").min().min()) >= -1e-9
     )
+
+
+def _cash_left(reader: curves.Reader, file: Path) -> Optional[pd.Series]:
+    """What a screen's saved book still holds of the bill rate, a day at a time; None when it cannot be told.
+
+    A screen takes DTB3 / 360 a session off a book that is not self-financing: over a year's 252 sessions, 70% of the
+    rate. A review, a condition test and SPY here give up all of it (DTB3 / 252), and ``reporting/raw_sharpe.py`` reads
+    every screen that way too, so a screen left as saved looks better than it is beside them. What the book held is
+    built again from the run's own saved scores by the screen's own functions, and is believed only when it gives the
+    saved ``gross`` back. A screen that took the whole rate off (PR #199) gets 0 here.
+    """
+    key = (f"{file} cash left", file.stat().st_mtime_ns)
+    if key not in reader._cache:
+        try:
+            left = _cash_left_in(reader, file)
+        except (OSError, KeyError, ValueError):
+            left = None
+        reader._cache[key] = left
+    return reader._cache[key]
+
+
+def _cash_left_in(reader: curves.Reader, file: Path) -> Optional[pd.Series]:
+    stages, book = file.parents[1], file.stem[len("portfolio_") :]
+    saved = reader._parquet(file)["gross"]
+    told = reader._json(stages.parent / "signal_eval.json")
+    # read once and not kept: these are the big files of a run
+    taken = pd.read_parquet(stages / "04_eval/risk_free_daily.parquet").iloc[:, 0]
+    pays = book != "signal" or told["scope"] == "time_series"  # else self-financing
+    if not pays or not taken.any():  # a futures return is above cash as it comes
+        return pd.Series(0.0, index=saved.index)
+    from alpha_research.signals import evaluate as ev
+
+    label = pd.read_parquet(stages / "04_eval/open_to_open.parquet")
+    scores = pd.read_parquet(stages / "03_scores/scores.parquet")
+    scores = scores.reindex(index=label.index, columns=label.columns)
+    name, held = "signal", None
+    if book == "signal":
+        held = ev.positions(scores, told["scope"], told["kind"])
+    else:
+        name, held = ev.long_only_book(scores, told["scope"], len(label.columns))
+    slot = (told.get("no_trade_band") or {}).get("fraction_of_equal_slot")
+
+    def gross(rate: pd.Series) -> pd.Series:
+        return ev.portfolio_returns(
+            held,
+            label,
+            rate,
+            rebalance_days=told["rebalance_days"],
+            cost_bps=0.0,
+            self_financing=False,
+            band=ev.band_width(label, slot) if slot else None,
+        )["gross"]
+
+    again = gross(taken)
+    if name != book or not again.index.equals(saved.index):
+        return None
+    if not (again - saved).abs().max() < 1e-9:
+        return None
+    return again - gross(reader._bill_rate(stages.parent, taken.index))
 
 
 def saved_books(
@@ -127,18 +193,63 @@ def saved_books(
         top = re.fullmatch(r"top_(\d+)", book)
         if book not in ("signal", "long_flat") and not top:
             continue  # portfolio_equal_weight is what the screen compared with
-        daily = reader._parquet(file)["net"].dropna()
+        daily, left = reader._parquet(file)["net"].dropna(), _cash_left(reader, file)
+        if left is not None:
+            daily = daily - left.reindex(daily.index).fillna(0.0)
         if book == "signal":
             what = "多空" + ("，期货" if futures else "")
-            short.append(
-                Item(f"{key}.ls", f"{name} 多空", what, daily, "open", futures, tier)
-            )
+            form, zh, held, books = "ls", "多空", futures, short
         else:
             what = f"只做多，排在最前的 {top[1]} 只" if top else "只做多，有信号才买"
-            long.append(
-                Item(f"{key}.long", f"{name} 只做多", what, daily, "open", True, tier)
+            form, zh, held, books = "long", "只做多", True, long
+        books.append(
+            Item(
+                f"{key}.{form}",
+                f"{name} {zh}",
+                what,
+                daily,
+                "open",
+                held,
+                tier,
+                unpaid=left is None,
             )
+        )
     return long + short
+
+
+def _withheld(row: Optional[pipeline.Row], run: str) -> bool:
+    """The spec folder of this run holds WITHHELD.md. A run that names none of its card's specs counts as withheld when
+    any of them is."""
+    specs = row.specs if row else []
+    own = [s for s in specs if s.id == run.split("@")[0]]
+    return any(s.withheld for s in own or specs)
+
+
+@lru_cache(maxsize=2)
+def _models(registry: str) -> Dict[str, Tuple[str, str]]:
+    """run -> (id, name) of the models the lineage registry ties to a run."""
+    rows = yaml.safe_load(registry) or []
+    return {
+        str(m["run"]): (str(m["id"]), str(m.get("name", "")))
+        for m in rows
+        if isinstance(m, dict) and m.get("run") and m.get("id")
+    }
+
+
+def _member(
+    v: state.View, reader: curves.Reader, entry: Dict[str, Any]
+) -> Optional[curves.Cover]:
+    """The review a member of the pool stands for. A card's cover is one run only and two members can name one card, so a
+    member that is on no cover is read by its own run."""
+    c = next((x for x in v.covers.values() if x.run == entry["run"]), None)
+    if c is not None or not entry["run"]:
+        return c
+    files = v.repo.files
+    manifest = f"alpha_research/research/pool/{entry['strategy_id']}/manifest.yaml"
+    cards = (yaml.safe_load(files.get(manifest, "")) or {}).get("idea_ids") or [""]
+    c = reader.review_run(entry, str(cards[0]))
+    c.model, c.model_name = _models(files.get(threads.MODELS, "")).get(c.run, ("", ""))
+    return c
 
 
 def shelf(
@@ -146,69 +257,72 @@ def shelf(
 ) -> List[Card]:
     """Everything that can be ticked, tier by tier."""
     out: List[Card] = []
-    pooled = set()
-    titles = {r.id: r.zh or r.slug for r in v.rows}
+    rows = {r.id: r for r in v.rows}
+    titles = {k: r.zh or r.slug for k, r in rows.items()}
 
-    def put(tier, c, card, title, pill, key, name) -> None:
+    def put(tier, c, card, title, pill, key, name, stage="") -> None:
         line = Card(tier, card, title, pill)
         try:
             books = saved_books(c, reader, key, name, tier) if c else []
-            line.items = [replace(b, title=title) for b in books]
+            more = {
+                "title": title,
+                "stage": stage,
+                "private": c is not None and _withheld(rows.get(card), c.run),
+            }
+            line.items = [replace(b, **more) for b in books]
         except (OSError, KeyError, ValueError) as exc:
             line.problem = c.problem or f"读不出来：{type(exc).__name__}"
         if not line.items and not line.problem:
             line.problem = (c.problem if c else "账本里没有它的运行") or "没有国库券利率，算不出超过现金的收益"
         out.append(line)
 
-    for p in v.pool:
-        if p["state"] == "retired":
-            continue
-        c = next((x for x in v.covers.values() if x.run == p["run"]), None)
-        pooled.add(c.card if c else "")
+    members = [p for p in v.pool if p["state"] != "retired"]
+    for p in members:
+        c = _member(v, reader, p)
         short = re.split("[：（]", c.model_name)[0] if c and c.model else ""
         put(
             "pool",
             c,
             c.card if c else "",
-            titles.get(c.card, "") if c else p["strategy_id"],
-            ("blocked", "策略池：" + pipeline.POOL_ZH.get(p["state"], p["state"])),
+            (titles.get(c.card) if c else "") or p["strategy_id"],
+            ("pool", page.STATE_ZH["pool"]),  # the home page's own word for it
             c.model if short else p["strategy_id"],
             f"{c.model} {short}" if short else p["strategy_id"],
+            pipeline.POOL_ZH.get(p["state"], p["state"]),
         )
+    inside = {p["run"] for p in members}
     for r in v.rows:
         c = v.covers.get(r.id)
-        if c is None or c.sandbox or r.id in pooled:
+        if c is None or c.sandbox or c.run in inside:  # one book stands here once
             continue
-        done = pipeline.OUTCOME_ZH.get(r.outcome)  # '' = tested, and still open
-        put(
-            "pass" if r.outcome == "pass" else "rest",
-            c,
-            r.id,
-            titles[r.id],
-            (r.outcome, done) if done else ("other", "还没定论"),
-            r.id,
-            r.id,
-        )
+        tier, pill = "rest", ("other", "还没定论")  # tested, and still open
+        if r.outcome == "pass":
+            key = "pool" if r.stage == "pool" else "pick"
+            tier, pill = "pass", (key, page.STATE_ZH[key])
+        elif r.outcome:
+            pill = (r.outcome, pipeline.OUTCOME_ZH[r.outcome])
+        put(tier, c, r.id, titles[r.id], pill, r.id, r.id)
     line = Card("base", "", "五个资产袋等风险，不带门控（旧底仓去掉四个开关）", ("lead", "底仓"))
     if base is None:
         line.problem = "存下来的每日收益读不到"
     else:
         name = f"{BASE[0]} {BASE[1]}"
         line.items = [Item(BASE[0], name, "研究里存下来的账，只做多", base, "close", True, "base")]
-    out.append(line)
+    if BASE[0] not in {i.key for x in out for i in x.items}:  # else the pool holds it
+        out.append(line)
     return sorted(out, key=lambda x: (list(TIERS).index(x.tier), x.card))
 
 
 def market(reader: curves.Reader) -> Optional[pd.Series]:
-    """SPY's daily return above cash, or None where there is no lake."""
-    file = reader.data.parent / SPY
-    if not file.exists():
+    """SPY's daily return above cash, or None where there is no lake or its file cannot be read."""
+    try:
+        d = reader._parquet(reader.data.parent / SPY)
+        r = pd.Series(
+            d["ret_total"].astype(float).to_numpy(), pd.to_datetime(d["session_date"])
+        )
+        bills = reader._lake_bills(r.index)
+    except (OSError, KeyError, ValueError):
         return None
-    d = reader._parquet(file)
-    r = pd.Series(
-        d["ret_total"].astype(float).to_numpy(), pd.to_datetime(d["session_date"])
-    )
-    bills = reader._lake_bills(r.index)
     return None if bills is None else (r - bills).dropna()
 
 
@@ -230,12 +344,24 @@ class Result:
     corr: Dict[str, bk.CorrTable]
     added: List[Tuple[Item, bk.Added]]  # each newcomer against the pool
     beside: List[Tuple[Item, bk.Added]]  # and against the base book
+    down: Optional[Tuple[pd.DataFrame, pd.DataFrame]]  # bk.down_together of each pair
     bad_months: int
     notes: List[str]
 
     @property
     def names(self) -> List[str]:
         return [i.name for i in self.chosen]
+
+    @property
+    def mixed(self) -> bool:
+        """The ticked strategies end their day at different hours."""
+        return len({i.clock for i in self.chosen}) > 1
+
+    @property
+    def private(self) -> List[str]:
+        """The strategies whose numbers may not leave this computer: ticked, or in the pool every result stands beside."""
+        both = [*self.chosen, *self.pool]
+        return list(dict.fromkeys(i.name for i in both if i.private))
 
     @property
     def span(self) -> Tuple[str, str]:
@@ -279,7 +405,7 @@ def work(
         before = bk.basket(frame[[p.name for p in pool]], method, clocks)
         lines["pool"], times["pool"] = before.daily, before.vol_times
     if mkt is None:
-        notes.append("这台电脑上没有标普 500 的数据，和它有关的几格是空的")
+        notes.append("读不到标普 500 的数据，和它有关的几格是空的")
     elif mkt.reindex(frame.index).isna().mean() > bk.MARKET_MISSING:
         mkt = None
         notes.append("标普 500 的数据盖不住这些年份，和它有关的几格是空的")
@@ -290,7 +416,7 @@ def work(
     def against(rest: Sequence[Item]) -> List[Tuple[Item, bk.Added]]:
         out = []
         for i in chosen:
-            if not rest or i in rest:
+            if not rest or i.key in {r.key for r in rest}:
                 continue
             series = {r.name: frame.get(r.name, r.daily) for r in rest}
             series[i.name] = frame[i.name]
@@ -320,7 +446,8 @@ def work(
         own=bk.numbers(each, mkt),
         corr=corr,
         added=against(pool),
-        beside=against([base] if base else []),
+        beside=against([base]) if base and [i.key for i in pool] != [base.key] else [],
+        down=None if mkt is None else bk.down_together(each, mkt),
         bad_months=corr["worst"].n if "worst" in corr else 0,
         notes=notes,
     )
@@ -385,6 +512,11 @@ ROWS = (
 )
 
 
+SHORTS = "ETF 只能做多（DX163），不能照着持有"
+#: the lines of the chart that are there, in words
+SEEN = {"basket": "蓝线是篮子", "pool": "橙线是现有池子", "market": "灰虚线是标普 500"}
+
+
 def _panel(title: str, sub: str, body: str) -> str:
     return f'<section class="panel"><div class="phead"><h2>{title}</h2><p class="sub">{sub}</p></div>{body}</section>'
 
@@ -393,11 +525,33 @@ def _answers(r: Result) -> str:
     """The question the page is for, answered in one line."""
     said: Dict[str, List[str]] = {}
     for i, a in r.added:
-        said.setdefault(_verdict(i, a, "池子")[0], []).append(i.name)
+        said.setdefault(_verdict(i, a, "池子", r.method)[0], []).append(i.name)
     if not said:
         return ""
     line = "；".join(f"{_names(names)}，{answer}" for answer, names in said.items())
     return f"<p>值不值得加进池子：{line}。</p>"
+
+
+def _counted(asked: Sequence[Item], pool: Sequence[Item]) -> FrozenSet[str]:
+    """The basket that ticking these is a look at; empty when it is no new one. One strategy by itself is read against the
+    pool, so it is a look at the pool with that strategy in it; only the pool itself is not counted.
+    """
+    keys, inside = {i.key for i in asked}, {i.key for i in pool}
+    if len(keys) == 1:
+        keys |= inside
+    return frozenset(keys) if len(keys) > 1 and keys != inside else frozenset()
+
+
+def _count_said(r: Result, looked: int) -> str:
+    if not looked:
+        if r.pool:
+            return "勾的都在现有池子里，不算新的篮子，看了不计数。"
+        return "只有一条策略，也没有池子可以比，看了不计数。"
+    one = "只勾一条，也等于看了它和池子放在一起的结果，算看过一个篮子。" if len(r.chosen) == 1 else ""
+    return (
+        f"{one}到现在看过 {looked} 个不同的篮子。看得越多，最好的那个越可能只是运气；"
+        "哪个篮子要写成卡片，这个数要算进试验次数（n_trials）。"
+    )
 
 
 def _summary(r: Result, looked: int, button: str) -> str:
@@ -421,7 +575,9 @@ def _summary(r: Result, looked: int, button: str) -> str:
         warns.append(f"{_names(failed)}：检验没通过或还没定论，只供比较。")
     unheld = [i.name for i in r.chosen if not i.held]
     if unheld:
-        warns.append(f"{_names(unheld)}：按 DX163 不能照着持有，只作比较。")
+        warns.append(f"{_names(unheld)}：{SHORTS}，只作比较。")
+    if r.private:
+        warns.append(f"{_names(r.private)}：{PRIVATE}。")
     warns += [esc(n) + "。" for n in r.notes]
     cols = [k for k in SHORT if k in t.index]
     body = [[zh, *(show(t.at[k, key]) for k in cols)] for zh, key, show in ROWS]
@@ -444,12 +600,6 @@ def _summary(r: Result, looked: int, button: str) -> str:
             f"大跌的时候{_in_a_fall(mine_bad, pool_bad, words)}。"
         )
     first_day, last_day = r.span
-    count = "只有一条策略，不算一个篮子，看了不计数。"
-    if looked:
-        count = (
-            f"到现在看过 {looked} 个不同的篮子。看得越多，最好的那个越可能只是运气；"
-            "哪个篮子要写成卡片，这个数要算进试验次数（n_trials）。"
-        )
     return _panel(
         "结果",
         f"样本内 · {first_day} 到 {last_day}，共 {r.months} 个月 · 都调到一年 10% 波动 · {esc(bk.WEIGHTINGS[r.method].zh)}",
@@ -459,12 +609,12 @@ def _summary(r: Result, looked: int, button: str) -> str:
         + "".join(f'<p class="warn small">{w}</p>' for w in warns)
         + page._table(["表 1", *(SHORT[k] for k in cols)], body, 1)
         + page._read(
-            "三列冒的险一样大，可以直接比。夏普：每冒一份险，比现金多赚几份。卡玛：每年多赚的除以最大回撤。"
-            "标普大跌时，月均：标普最差的十分之一个月里，平均每月赚赔多少。贝塔：标普动 1%，它平均跟着动百分之几"
+            "每一列冒的险一样大，可以直接比。夏普：每冒一份险，比现金多赚几份。卡玛：每年多赚的除以最大回撤。"
+            "标普大跌时，月均：标普跌得最多的那十分之一月份里，平均每月赚赔多少。贝塔：标普动 1%，它平均跟着动百分之几"
             "（标普自己调到 10% 波动后仓位不满，所以不是 1）。",
             means,
         )
-        + f'<p class="mute small">{count}</p>',
+        + f'<p class="mute small bkcount">{_count_said(r, looked)}</p>',
     )
 
 
@@ -492,7 +642,8 @@ def _chart(r: Result) -> str:
     frag = book_chart(
         r.lines,
         specs,
-        same_vol="open" if len(specs) > 1 else "off",
+        same_vol="only",  # the lines come in at 10% volatility: no saved return to show, no multiple to name
+        excess_name="已经减掉现金",
         element_id="bkchart",
         fig_label="图 1",
         table_label="表 2",
@@ -508,19 +659,32 @@ def _chart(r: Result) -> str:
         "样本内，没有重新跑任何策略",
         f'<div class="bcw">{frag}</div>'
         + page._read(
-            "蓝线是篮子，橙线是现有池子，灰虚线是标普 500，都调到一年 10% 波动：线越陡，夏普越高。"
-            "改起点，图和它下面的表 2 会重算，页面上别的数不变。",
+            f"{('这条线', '两条线都', '三条线都')[len(specs) - 1]}已经减掉现金，并调到一年 10% 波动。"
+            f"{'，'.join(SEEN[k] for k in specs)}：线越陡，夏普越高。"
+            "改起点，图和它下面的表 2 从那天重算，波动也重新调到 10%；页面上别的数不变。"
+            + (
+                "这里的几本账收在不同的时刻，改了起点以后是近似，夏普可能差 0.05。"
+                if any(b.vol_times != 1 for b in specs.values())
+                else ""
+            ),
             "；".join(deep) + "。",
         ),
     )
 
 
 def _too_much(a: bk.Added) -> bool:
-    """Holding it at equal weight lowers the Sharpe ratio, in the two decimals the page shows."""
+    """Holding as much of it as the weighting says lowers the Sharpe ratio, in the two decimals the page shows."""
     return _apart(a.after["sharpe"], a.before["sharpe"])[0] == "低"
 
 
-def _verdict(i: Item, a: bk.Added, rest: str) -> Tuple[str, str]:
+def _stands(a: bk.Added) -> int:
+    """Against its hurdle: 1 above, -1 below, 0 level with it as far as the page's two decimals show."""
+    if round(a.gap, 2) == 0 or _apart(a.own["sharpe"], a.line) == "一样":
+        return 0
+    return 1 if a.gap > 0 else -1
+
+
+def _verdict(i: Item, a: bk.Added, rest: str, method: str) -> Tuple[str, str]:
     """(the answer, why) for one newcomer. Only a strategy that passed and can be held is ever told it is worth adding."""
     own, now, after = a.own["sharpe"], a.before["sharpe"], a.after["sharpe"]
     why = f"它自己的夏普 {_two(own)}，门槛 {_two(a.line)}，"
@@ -529,34 +693,55 @@ def _verdict(i: Item, a: bk.Added, rest: str) -> Tuple[str, str]:
     )  # then the hurdle still tells what a little of it does, but not what a lot does
     if lost:
         why = f"这段年份里{rest}自己就没赚到钱，门槛只能当参考。" + why
-    if not a.clears:
-        much = f"放一点点进去，{rest}的夏普就会变低。" if lost else f"放多少进去，{rest}的夏普都会变低。"
-        return "不值得加", why + "没到门槛：" + much
-    lucky = a.t < 2
-    why += f"高出 {_two(a.gap)}（t {a.t:.1f}" + ("，到 2 左右才不像运气）。" if lucky else "，不太像运气）。")
+    stands, lucky = _stands(a), a.t < 2
+    how = bk.WEIGHTINGS[method].zh
+    if stands < 0:
+        why += f"没到门槛：往现在的{rest}里" + ("放一点点，夏普就会变低。" if lost else "放多少，夏普都会变低。")
+        if _apart(after, now)[0] == "高":
+            why += f"按{how}重新分配以后是 {_two(after)}，更高，那是{rest}里原来几条的比例也变了。"
+        return "不值得加", why
+    if stands == 0:
+        why += f"相差不到 0.01：放一点点进去，{rest}的夏普几乎不动。"
+    else:
+        luck = "不太像运气"
+        if lucky:
+            luck = "到 2 左右才不像运气"
+        elif i.tier == "rest":
+            luck = "可它是从许多条没通过的里挑出来的，光靠运气也可能有这么高"
+        why += f"高出 {_two(a.gap)}（t {a.t:.1f}，{luck}）。"
     little = a.little["sharpe"]
     step = (
         f"还是 {_two(now)}"
         if _apart(little, now) == "一样"
         else f"从 {_two(now)} 到 {_two(little)}"
     )
-    why += f"放一成进去，{rest}的夏普{step}；等权放进去（占 {a.share:.0%}）"
+    why += (
+        f"放一成风险进去（占 {a.little_money:.1%} 的钱），{rest}的夏普{step}；按{how}放进去"
+        f"（占 {a.money:.0%} 的钱，{a.risk:.0%} 的风险）"
+    )
     if _too_much(a):
         why += f"反而是 {_two(after)}：放多了。"
     else:
         same = _apart(after, now) == "一样"
         why += f"{'还是' if same else '到'} {_two(after)}。"
+    if stands == 0:
+        return "和门槛一样高，加不加差不多", why
+    if round(own, 2) <= 0:  # it only fell less than the pool, or moved against it
+        why += "它自己没赚到钱" + ("。" if lost else f"，过门槛只因为它和{rest}的相关是负的，像花钱买保险。")
+        return "过了门槛，可是它自己没赚到钱，先不能加", why
     if lucky:
         return "过了门槛，但高出的部分可能只是运气", why
     if i.tier == "rest":
         return "过了门槛，可是它的检验没通过或还没定论，先不能加", why
     if not i.held:
-        return "过了门槛，可是按 DX163 不能照着持有，只作比较", why
+        return f"过了门槛，可是 {SHORTS}，只作比较", why
     return "过了门槛，值得加一点", why
 
 
-def _newcomer(i: Item, a: bk.Added, rest: str) -> str:
-    answer, why = _verdict(i, a, rest)
+def _newcomer(
+    i: Item, a: bk.Added, rest: str, method: str, span: Tuple[str, str]
+) -> str:
+    answer, why = _verdict(i, a, rest, method)
     books = (a.before, a.little, a.after, a.own)
     rows = [
         [zh, *(show(b[key]) for b in books)]
@@ -580,35 +765,42 @@ def _newcomer(i: Item, a: bk.Added, rest: str) -> str:
             f"标普大跌的月份，它平均每月 {_pct(a.own['bad'])}，{rest} {_pct(a.before['bad'])}："
             f"那时候{_in_a_fall(a.own['bad'], a.before['bad'], words)}。"
         )
+    if (a.first, a.last) != span:  # the base book can start later than the pool
+        bad += f"这里只用两边都有的年份：{a.first} 到 {a.last}。"
     return (
         f'<div class="bknew"><h3>{esc(i.name)}</h3><p><b>{answer}。</b>{why}{bad}</p>'
-        + page._table(["", rest, "放一成", "等权放", "它自己"], rows, 1)
+        + page._table(["", rest, "放一成<wbr>风险", "按所选<wbr>办法放", "它自己"], rows, 1)
         + page._table([f"和{rest}的相关", "相关", "95% 范围", "用了"], seen, 1)
         + "</div>"
     )
 
 
 def _worth(r: Result) -> str:
-    inside = "、".join(esc(i.name) for i in r.pool)
+    inside = "、".join(
+        esc(i.name) + (f"（{esc(i.stage)}）" if i.stage else "") for i in r.pool
+    )
     if not r.added:
         why = (
             "勾一条池子以外的策略，这里就会算它值不值得加进去。"
             if r.pool
-            else "没有现有池子可以比：池子是空的，或者和勾选的几条没有足够的共同年份。"
+            else "没有现有池子可以比：池子是空的、读不出它的曲线，或者和勾选的几条没有足够的共同年份。"
         )
         return _panel("值不值得加进池子", "", f'<p class="mute">{why}</p>')
-    over = [i.name for i, a in r.added if a.clears]
-    much = [i.name for i, a in r.added if a.clears and _too_much(a)]
+    over = [i.name for i, a in r.added if _stands(a) > 0]
+    level = [i.name for i, a in r.added if _stands(a) == 0]
+    much = [i.name for i, a in r.added if _stands(a) > 0 and _too_much(a)]
     means = f"过门槛的：{_names(over)}。" if over else "没有一条过门槛。"
+    if level:
+        means += f"和门槛一样高的：{_names(level)}。"
     if much:
-        means += f"{_names(much)}等权放进去反而拉低夏普：过门槛只说明放一点点有用，不说明能和池子平分。"
-    blocks = "".join(_newcomer(i, a, "池子") for i, a in r.added)
+        means += f"{_names(much)}按{bk.WEIGHTINGS[r.method].zh}放进去反而拉低夏普：过门槛只说明放一点点有用，不说明放这么多也有用。"
+    blocks = "".join(_newcomer(i, a, "池子", r.method, r.span) for i, a in r.added)
     beside = (
         page._fold(
             "bk-base",
             f"不和池子比，改和现有底仓（{BASE[0]} {BASE[1]}）比",
             '<div class="bkgrid">'
-            + "".join(_newcomer(i, a, "底仓") for i, a in r.beside)
+            + "".join(_newcomer(i, a, "底仓", r.method, r.span) for i, a in r.beside)
             + "</div>",
         )
         if r.beside
@@ -616,19 +808,22 @@ def _worth(r: Result) -> str:
     )
     return _panel(
         "值不值得加进池子",
-        f"每条都和整个池子比；池子里现在有：{inside}",
+        f"样本内 · {' 到 '.join(r.span)} · 每条都和整个池子比；池子里现在有：{inside}",
         f'<div class="bkgrid">{blocks}</div>'
         + page._read(
             "一条策略自己不强，也可能值得放。门槛 = 它和池子的相关 × 池子的夏普；它自己的夏普高过门槛，放一点点进去，"
             "池子的夏普就会变高。相关越低，门槛越低，所以光过门槛不难，还要看高出的部分像不像运气（t）。"
-            "大跌的月份单看一次：平时各走各的、大跌时一起跌，等于没有分散。",
+            "放一成风险：两边先调到一样的波动，再放一成它、九成池子。"
+            "标普大跌的月份单看一次：平时各走各的、大跌时一起亏，等于没有分散。",
             means,
         )
         + beside,
     )
 
 
-def _matrix(t: bk.CorrTable, names: Sequence[str]) -> str:
+def _matrix(
+    t: bk.CorrTable, names: Sequence[str], lost: Optional[pd.DataFrame] = None
+) -> str:
     def cell(a: str, b: str) -> str:
         if a == b:
             return '<td class="n mute">—</td>'
@@ -638,7 +833,13 @@ def _matrix(t: bk.CorrTable, names: Sequence[str]) -> str:
         tone = "248,113,113" if c.value > 0 else "77,166,255"
         return (
             f'<td class="n" style="background:rgba({tone},{0.42 * abs(c.value):.2f})">{_signed(c.value)}'
-            f'<span class="bkci">{_signed(c.low)} 到 {_signed(c.high)}</span></td>'
+            f'<span class="bkci">{_signed(c.low)} 到 {_signed(c.high)}</span>'
+            + (
+                ""
+                if lost is None
+                else f'<span class="bkci">一起亏 {lost.at[a, b]:.0f} 个月</span>'
+            )
+            + "</td>"
         )
 
     head = "".join(f'<th class="n">{esc(n)}</th>' for n in names)
@@ -659,22 +860,29 @@ def _together(r: Result) -> str:
     (low, a, b), (high, c, d) = pairs[0], pairs[-1]
     if len(pairs) == 1:
         means = f"{esc(a)} 和 {esc(b)} 的每月相关是 {_signed(low.value)}（{_moves(low.value)}）。"
-        if "worst" in r.corr:
-            bad = r.corr["worst"].of(a, b)
-            means += (
-                f"标普最差的 {bad.n} 个月里是 {_signed(bad.value)}，可是月份少，范围宽"
-                f"（{_signed(bad.low)} 到 {_signed(bad.high)}），只能当参考。"
-            )
     else:
         means = (
             f"最不像的是 {esc(a)} 和 {esc(b)}（{_signed(low.value)}，{_moves(low.value)}），"
             f"最像的是 {esc(c)} 和 {esc(d)}（{_signed(high.value)}，{_moves(high.value)}）。"
         )
+    both = None
+    if r.down is not None:
+        both, usual = r.down
+        a, b = max(combinations(r.names, 2), key=lambda p: both.at[p])
+        who = "两条" if len(pairs) == 1 else f"最常一起亏的是 {esc(a)} 和 {esc(b)}，"
+        means += (
+            f"标普最差的 {r.bad_months} 个月里，{who}一起亏了 {both.at[a, b]:.0f} 个月"
+            f"（{both.at[a, b] / r.bad_months:.0%}）；别的月份是 {usual.at[a, b]:.0%}。"
+        )
     more = {
         "worst": f"只看标普最差的 {r.bad_months} 个月",
         "beyond_market": "去掉跟着大盘动的部分以后",
-        "day": "按每天算（会偏低：有的账按开盘记，有的按收盘记，同一天只重叠一部分）",
+        "day": "按每天算" + ("（会偏向 0：有的账按开盘记，有的按收盘记，同一天只重叠一部分）" if r.mixed else ""),
     }
+    note = (
+        '<p class="mute small">相关只看各自离自己的平均多远，两条月月都亏，相关也可以是负的；'
+        "而且只挑标普跌得最多的月份，相关本来就会变小。所以这里先看一起亏了几个月。</p>"
+    )
     return _panel(
         "两两之间一起动吗",
         f"每月收益的相关，{month.n} 个月，样本内",
@@ -684,7 +892,12 @@ def _together(r: Result) -> str:
             means,
         )
         + "".join(
-            page._fold(f"bk-{k}", zh, _matrix(r.corr[k], r.names))
+            page._fold(
+                f"bk-{k}",
+                zh,
+                _matrix(r.corr[k], r.names, both if k == "worst" else None)
+                + (note if k == "worst" else ""),
+            )
             for k, zh in more.items()
             if k in r.corr
         ),
@@ -706,8 +919,13 @@ def _weights(r: Result) -> str:
         ]
         for i in r.chosen
     ]
-    big = h.times.idxmax()
+    total = round(float(h.times.sum()), 2)
+    all_of = "几条加起来" if len(r.chosen) > 1 else "这一条"
+    means = f"{all_of}是 {total:.2f} 倍的仓位（每本账按存下来的大小算 1 倍，它自己里面用的杠杆没算进来），" + (
+        "超过 1 倍，要借钱；借钱只按国库券利率算，实际会更贵。" if total > 1 else "不用另外借钱。"
+    )
     way = bk.WEIGHTINGS[r.method]
+    share = "每条先调到一样的波动，再按这个份额放" if way.same_vol else "每条分到几成的钱"
     aim = "；相关先往 0 收一点再求比例，免得太信这一段历史，所以只是接近这个目标" if way.shrunk else ""
     return _panel(
         "每条放多少",
@@ -720,10 +938,10 @@ def _weights(r: Result) -> str:
         )
         + "</div>"
         + page._read(
-            "占比是分到的份额，占多少风险是它给篮子的波动出了几成。放大：和存下来的那本账比，要拿几倍的仓位；超过 1 倍就是加杠杆，要借钱。"
+            f"占比：{share}。占多少风险：篮子的波动里，它出了几成。"
+            "放大：和存下来的那本账比，要拿几倍的仓位；加起来超过 1 倍就是加杠杆，要借钱。"
             "自己的夏普和回撤，是它单独调到 10% 波动、在同一段年份里的数。占比和放大都是看着这段年份算的，当年并不知道（样本内）。",
-            f"放得最大的是 {esc(big)}，{h.times[big]:.2f} 倍"
-            + ("，是加了杠杆的；借钱只按国库券利率算，实际会更贵。" if h.times[big] > 1 else "，没有加杠杆。"),
+            means,
         ),
     )
 
@@ -732,19 +950,23 @@ def _method_notes(r: Result) -> str:
     first = r.span
     lines = [
         "只用跑完时存下来的每日收益，没有重跑，也没有接长。2025-09-30 以后的数一律不用。",
+        "每本账都减掉全部的国库券利率。筛选的账当年一年只扣了七成（每个交易日按 360 天算），剩下的三成这里补扣掉，"
+        "所以它们的夏普比筛选报告里的低一点；评审的账本来就扣的是十成。",
         f"所有的数都用同一段共同的年份：{first[0]} 到 {first[1]}。",
         "每条自己的交易成本已经扣掉。比例固定，每天调回去；几条策略之间调仓的成本没有算。",
         "等风险贡献和最小波动：相关用 Ledoit-Wolf 往 0 收过再求比例，和仓库里的分配器一样；表里的波动和风险占比用没收过的。",
-        "相关按月算。筛选的账从开盘记到开盘，评审的账从收盘记到收盘，同一天只重叠一部分，按天算会偏低。",
+        "相关按月算：筛选的账从开盘记到开盘，评审的账从收盘记到收盘，两种放在一起时同一天只重叠一部分，按天算会偏向 0。",
         "95% 的范围和 t 都用公式算（Fisher z），没有模拟，也没有重抽。",
         "门槛的来源：Benhamou 和 Guez（2018，arXiv:1807.09864）命题 3，只做多、不加杠杆时该不该放进一个资产。",
         "“去掉大盘以后”：两边都先减去跟着标普动的那部分，再算相关。",
+        "每个数各自四舍五入，所以两个数相减，末位可能差 1。",
     ]
     if abs(r.held.vol_times - 1) > 0.001:
         extra = r.table.at["basket", "sharpe"] * (r.held.vol_times - 1)
-        lines.append(
-            "这个篮子里有的账按开盘记、有的按收盘记，所以合起来的波动用每月的相关算。" f"要是按天算，夏普会被抬高 {abs(extra):.2f}。"
-        )
+        by_day = "几乎一样"
+        if round(abs(extra), 2):
+            by_day = f"会算{'高' if extra > 0 else '低'} {abs(extra):.2f}"
+        lines.append(f"这个篮子里有的账按开盘记、有的按收盘记，所以合起来的波动用每月的相关算。要是按天算，夏普{by_day}。")
     return page._fold(
         "bk-how", "怎么算的", "<ul>" + "".join(f"<li>{x}</li>" for x in lines) + "</ul>"
     )
@@ -755,15 +977,15 @@ Basket = Tuple[FrozenSet[str], str]  # the strategies' keys and the weighting
 
 
 def _told(lines: Sequence[dict]) -> Tuple[set, Dict[Basket, dict]]:
-    """(the different baskets looked at, the ones on the list now with the line that put them there)."""
+    """(the different baskets looked at, the ones kept now with the line that kept them)."""
     seen, kept = set(), {}
     for x in lines:
         basket = (frozenset(x["s"]), x["w"])
-        if len(basket[0]) > 1:
+        if x["do"] == "look":
             seen.add(basket)
-        if x["do"] == "keep":
+        elif x["do"] == "keep":
             kept[basket] = x
-        elif x["do"] == "drop":
+        else:
             kept.pop(basket, None)
     return seen, kept
 
@@ -778,15 +1000,58 @@ def _button(do: str, words: str, keys: Sequence[str], method: str) -> str:
     return f'<button type="button" class="bkb" data-do="{do}" data-basket="{esc(said)}">{words}</button>'
 
 
-def _list_html(kept: Dict[Basket, dict], lost: int, base: str) -> str:
+def _gone_html(gone: Sequence[str], cards: Sequence[Card], everything: bool) -> str:
+    """The strategies an address names and the result leaves out, each with the reason and the way back."""
+    there = {c.card: c for c in cards if c.card}
+    said = []
+    for key in gone:
+        card, _, form = key.partition(".")
+        c = there.get(card)
+        why = "不在货架上"
+        if c and c.tier == "rest" and not everything:
+            why = "没通过或还没定论，要先打开挑策略下面的开关"
+        elif c:  # a card that became a candidate shows the book of its review
+            why = c.problem or f"现在用的是另一本账，请在“{TIERS[c.tier]}”里重新勾"
+        name = card + {"long": " 只做多", "ls": " 多空"}.get(form, form and f".{form}")
+        said.append(f"{esc(name)}（{esc(why)}）")
+    return f'<p class="warn small">没有算进来：{"；".join(said)}。</p>'
+
+
+def _readable(x: Any) -> bool:
+    """Whether a line of the file holds what the page reads from it: a hand edit must not take the page down."""
+    if not isinstance(x, dict) or x.get("do") not in ACTIONS:
+        return False
+    keys, names = x.get("s"), x.get("names") or []
+    books = [x.get(k) or {} for k in ("basket", "pool")]
+    return (
+        isinstance(x.get("w"), str)
+        and isinstance(keys, list)
+        and isinstance(names, list)
+        and bool(keys)
+        and all(isinstance(k, str) for k in [*keys, *names])
+        and all(isinstance(b, dict) for b in books)
+        and all(
+            isinstance(b.get(k) or 0, (int, float))
+            for b in books
+            for k in ("sharpe", "max_dd")
+        )
+    )
+
+
+def _list_html(
+    kept: Dict[Basket, dict], lost: int, base: str, private: Set[str]
+) -> str:
     rows = []
     for x in reversed(list(kept.values())):
         mine, pool = x.get("basket") or {}, x.get("pool") or {}
+        held_back = x.get("private") or private & set(x["s"])
         rows.append(
             [
                 esc(str(x.get("at", ""))[:10]),
-                f'<a href="{esc(base + _address(x["s"], x["w"], bool(x.get("all"))))}">{_names(x.get("names") or x["s"])}</a>',
+                f'<a href="{esc(base + _address(x["s"], x["w"], bool(x.get("all"))))}">{_names(x.get("names") or x["s"])}</a>'
+                + (f' <span class="tag bkpv">{PRIVATE}</span>' if held_back else ""),
                 esc(bk.WEIGHTINGS[x["w"]].zh if x["w"] in bk.WEIGHTINGS else x["w"]),
+                esc("–".join(str(x.get(k, ""))[:4] for k in ("first", "last"))),
                 _two(mine.get("sharpe")),
                 _two(pool.get("sharpe")),
                 _pct(mine.get("max_dd")),
@@ -794,16 +1059,28 @@ def _list_html(kept: Dict[Basket, dict], lost: int, base: str) -> str:
             ]
         )
     body = (
-        page._table(["记的日子", "策略", "怎么分配", "夏普", "当时的池子", "最大回撤", ""], rows, 3)
+        page._table(["存的日子", "策略", "怎么分配", "年份", "夏普", "当时的池子", "最大回撤", ""], rows, 4)
         if rows
-        else '<p class="mute">还没有记过。</p>'
+        else '<p class="mute">还没有存过。</p>'
     )
     if lost:
-        body += f'<p class="warn small">备选单文件里有 {lost} 行读不出来，没有算进来。</p>'
+        body += f'<p class="warn small">存篮子的文件里有 {lost} 行读不出来，没有算进来。</p>'
     return _panel(
-        "备选单",
-        "你记下来、以后再看的篮子；点名字重新打开",
-        body + '<p class="mute small">这里只是记下来，不会改策略池。要成候选，先走正式评审；要上模拟盘或实盘，要你在对话里说。</p>',
+        "存下的篮子",
+        "你存下来、以后再看的篮子；点名字重新打开。表里是存的那天算的数，样本内；年份不一样的不能直接比",
+        body + '<p class="mute small">这里只是存下来，不会改策略池。要成候选，先走正式评审；要上模拟盘或实盘，要你在对话里说。</p>',
+    )
+
+
+def _marked(shown: str, look: FrozenSet[str], method: str, private: bool) -> str:
+    """The results, with the basket the browser reports as looked at, and :data:`PRIVATE` in the head of every panel."""
+    said = json.dumps({"s": sorted(look), "w": method}) if look else ""
+    return (
+        '<div class="bkres'
+        + (f' bkpriv" style="--private: \'{PRIVATE}\'"' if private else '"')
+        + (f' data-look="{esc(said)}">' if look else ">")
+        + shown
+        + "</div>"
     )
 
 
@@ -813,10 +1090,9 @@ class Desk:
     def __init__(self, home: Any, data: Path):
         self.reader = curves.Reader(data)
         self.blob: Callable[[state.Repo, str], bytes] = home._blob
-        self.file = Path(
-            os.getenv("RESEARCH_BASKETS_FILE")
-            or data / "strategy_baskets/baskets.jsonl"
-        )
+        named = os.getenv("RESEARCH_BASKETS_FILE")
+        self.file = Path(named or data / "strategy_baskets/baskets.jsonl")
+        self.own_folder = not named
         self._lock = threading.Lock()
         self._base: Tuple[str, Optional[pd.Series]] = ("", None)
 
@@ -835,15 +1111,13 @@ class Desk:
         if not self.file.exists():
             return [], 0
         out, lost = [], 0
-        for raw in self.file.read_text(encoding="utf-8").splitlines():
+        text = self.file.read_text(encoding="utf-8", errors="replace")
+        for raw in filter(None, text.split("\n")):
             try:
                 x = json.loads(raw)
-                ok = x["do"] in ACTIONS and isinstance(x["w"], str)
-                ok = ok and isinstance(x["s"], list) and x["s"]
-                ok = ok and all(isinstance(k, str) for k in x["s"])
-            except (ValueError, KeyError, TypeError):
-                ok = False
-            if ok:
+            except ValueError:
+                x = None
+            if _readable(x):
                 out.append(x)
             else:
                 lost += 1
@@ -851,13 +1125,26 @@ class Desk:
 
     def _work(self, cards: Sequence[Card], chosen: Sequence[Item], method: str):
         items = [i for c in cards for i in c.items]
-        return work(
+        r = work(
             chosen,
             [i for i in items if i.tier == "pool"],
-            next((i for i in items if i.tier == "base"), None),
+            next((i for i in items if i.key == BASE[0]), None),
             market(self.reader),
             method,
         )
+        lost = [c.card or c.title for c in cards if c.tier == "pool" and not c.items]
+        if lost:
+            r.notes.append(f"池子里还有 {'、'.join(lost)}，读不出它的曲线，没有算进池子")
+        unpaid = [
+            i.name
+            for i in {i.key: i for i in [*r.chosen, *r.pool]}.values()
+            if i.unpaid
+        ]
+        if unpaid:
+            r.notes.append(
+                f"{'、'.join(unpaid)}：筛选时只扣了七成的国库券利率，剩下的三成补不上（中间文件不全），它的夏普会偏高一点"
+            )
+        return r
 
     # ------------------------------------------------------------------ the page
     def page(self, v: state.View, links: page.Links, query: str) -> str:
@@ -897,24 +1184,21 @@ class Desk:
         seen, kept = _told(lines)
         out = ""
         if gone:
-            out += (
-                f'<p class="warn small">这几条现在不在货架上，没有算进来：{_names(gone)}。'
-                "没通过、还没定论的，要先打开挑策略下面的开关。</p>"
-            )
+            out += _gone_html(gone, cards, everything)
         if not chosen:
             out += _panel("结果", "", "<p>勾一条或几条策略，马上算出放在一起的结果。</p>")
         else:
             keys = [i.key for i in chosen]
-            basket = (frozenset(keys), method)
-            looked = len(seen | {basket}) if len(keys) > 1 else 0
             button = (
-                _button("drop", "已在备选单，拿掉", keys, method)
-                if basket in kept
-                else _button("keep", "记进备选单", keys, method)
+                _button("drop", "已存下，拿掉", keys, method)
+                if (frozenset(keys), method) in kept
+                else _button("keep", "存下这个篮子", keys, method)
             )
             try:
                 r = self._work(cards, chosen, method)
-                out += (
+                look = _counted(r.chosen, r.pool)
+                looked = len(seen | {(look, method)}) if look else 0
+                shown = (
                     _summary(r, looked, button)
                     + _chart(r)
                     + _worth(r)
@@ -922,20 +1206,23 @@ class Desk:
                     + _weights(r)
                     + _method_notes(r)
                 )
+                out += _marked(shown, look, method, bool(r.private))
             except bk.BasketError as exc:
                 out += _panel("结果", "", f'<p class="warn">算不了：{esc(exc)}</p>')
-        return out + _list_html(kept, lost, base)
+        private = {i.key for c in cards for i in c.items if i.private}
+        return out + _list_html(kept, lost, base, private)
 
     def _whole(self, v, links, cards, ticked, method, everything, results) -> str:
         from knowledge.shared.book_chart import plotly_script
 
+        why = v.covers_problem or ("" if v.ledger else "账本读不到，或者里面是空的")
         body = (
             f'<div class="thead"><div class="idl"><a href="{esc(links.base + "/#gal")}">← 研究主页</a>　策略篮子</div>'
             "<h1>策略篮子：挑几条策略，看放在一起怎么样</h1>"
             '<p class="small">一条策略自己不强，也可能值得放进池子，前提是它和池子不一起动。勾选几条，结果马上重算。'
             "全部是样本内的数，用来挑和比，不能证明以后也这样。</p></div>"
             f'<style>{CSS}</style><div class="bkcols">'
-            + _shelf_html(cards, ticked, method, everything, links)
+            + _shelf_html(cards, ticked, method, everything, links, why)
             + f'<div class="bkout" id="rh-bkout">{results}</div></div>'
         )
         stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
@@ -957,13 +1244,22 @@ class Desk:
     # ------------------------------------------------------------------ the one write
     def _append(self, line: dict) -> None:
         folder = self.file.parent
-        if not folder.exists():
+        hide = folder / ".gitignore"
+        if not folder.exists() or (
+            self.own_folder and not (hide.exists() and hide.stat().st_size)
+        ):
             # git must not see it: the list can hold numbers of licensed data, the repository is public, and the checkout
             # the data live in can be older than the line about this folder in its .gitignore
-            folder.mkdir(parents=True)
-            (folder / ".gitignore").write_text("*\n", encoding="utf-8")
-        with open(self.file, "a", encoding="utf-8") as f:
-            f.write(json.dumps(line, ensure_ascii=False) + "\n")
+            folder.mkdir(parents=True, exist_ok=True)
+            hide.write_text("*\n", encoding="utf-8")
+        with open(self.file, "a+b") as f:
+            if f.seek(
+                0, os.SEEK_END
+            ):  # a last line cut short must not swallow this one
+                f.seek(-1, os.SEEK_END)
+                if f.read(1) != b"\n":
+                    f.write(b"\n")
+            f.write((json.dumps(line, ensure_ascii=False) + "\n").encode())
 
     def post(self, v: state.View, what: str, body: bytes) -> Tuple[int, Dict[str, Any]]:
         """Add one line to the file: ``{"s": [keys], "w": weighting}`` and nothing else. The numbers are computed here,
@@ -990,6 +1286,7 @@ class Desk:
             "s": keys,
             "w": method,
         }
+        look: FrozenSet[str] = frozenset()
         if (
             what != "drop"
         ):  # a basket can be taken off after one of its strategies has left the shelf
@@ -997,25 +1294,27 @@ class Desk:
             there = {i.key: i for c in cards for i in c.items}
             if not set(keys) <= set(there):
                 return 400, {"why": "有的策略不在货架上"}
+            chosen = [there[k] for k in keys]
+            pool = [i for i in there.values() if i.tier == "pool"]
             if what == "keep":
                 try:
-                    r = self._work(cards, [there[k] for k in keys], method)
+                    r = self._work(cards, chosen, method)
                 except bk.BasketError as exc:
                     return 400, {"why": str(exc)}
+                pool = r.pool
                 line.update(_record(r, v.repo.sha))
-        basket = (frozenset(keys), method)
+            look = _counted(chosen, pool)
         with self._lock:
             seen, kept = _told(self.lines()[0])
-            new = {
-                "look": len(keys) > 1 and basket not in seen,
-                "keep": basket not in kept,
-                "drop": basket in kept,
-            }[what]
-            if new:
+            fresh = bool(look) and (look, method) not in seen
+            if fresh:  # keeping a basket is a look at it too
+                at = {"at": line["at"], "do": "look", "s": sorted(look), "w": method}
+                self._append(at)
+            there_now = (frozenset(keys), method) in kept
+            new = {"look": fresh, "keep": not there_now, "drop": there_now}[what]
+            if new and what != "look":
                 if what == "keep":
-                    line["looked"] = (
-                        len(seen | {basket}) if len(keys) > 1 else len(seen)
-                    )
+                    line["looked"] = len(seen) + fresh
                 self._append(line)
         return 200, {"ok": True, "new": new}
 
@@ -1030,6 +1329,7 @@ def _record(r: Result, sha: str) -> Dict[str, Any]:
     return {
         "names": r.names,
         "all": any(i.tier == "rest" for i in r.chosen),
+        "private": bool(r.private),
         "first": r.span[0],
         "last": r.span[1],
         "months": r.months,
@@ -1042,7 +1342,8 @@ def _record(r: Result, sha: str) -> Dict[str, Any]:
 
 # ----------------------------------------------------------------------------- the shelf, drawn
 def _line_html(c: Card, ticked, links: page.Links) -> str:
-    name = page.a(links.topic(c.card), c.card) if c.card else esc(BASE[0])
+    own = BASE[0] if c.tier == "base" else c.title  # a pool entry without a card
+    name = page.a(links.topic(c.card), c.card) if c.card else esc(own)
     boxes = "".join(
         f'<label class="bki"><input type="checkbox" name="s" value="{esc(i.key)}"{" checked" if i.key in ticked else ""}>'
         f'<span>{"" if c.card and c.card in i.name else esc(i.name) + "："}{esc(i.what)}'
@@ -1050,16 +1351,23 @@ def _line_html(c: Card, ticked, links: page.Links) -> str:
         + f' <span class="bky">{i.daily.index[0]:%Y}–{i.daily.index[-1]:%Y}</span></span></label>'
         for i in c.items
     )
+    if any(i.private for i in c.items):
+        boxes += f'<span class="tag bkpv">{PRIVATE}</span>'
     if c.problem:
         boxes += f'<p class="warn small">{esc(c.problem)}</p>'
     return (
         f'<div class="bkc"><div class="top2"><span class="id">{name}</span>{page._pill(*c.pill)}</div>'
-        f'<div class="bkn">{esc(c.title)}</div>{boxes}</div>'
+        f'<div class="bkn">{esc("" if name == esc(c.title) else c.title)}</div>{boxes}</div>'
     )
 
 
 def _shelf_html(
-    cards: Sequence[Card], ticked, method: str, everything: bool, links: page.Links
+    cards: Sequence[Card],
+    ticked,
+    method: str,
+    everything: bool,
+    links: page.Links,
+    why: str,
 ) -> str:
     def tier(key: str) -> str:
         mine = [c for c in cards if c.tier == key]
@@ -1078,7 +1386,8 @@ def _shelf_html(
     return (
         '<form class="panel bkshelf" id="rh-bk" action="/basket" method="get" autocomplete="off"><input type="hidden" name="go" value="1">'
         '<div class="phead"><h2>挑策略</h2></div>'
-        f'<label class="bkw">怎么分配<select name="w">{options}</select></label>'
+        + (f'<p class="warn small">这里不全：{esc(why)}。</p>' if why else "")
+        + f'<label class="bkw">怎么分配<select name="w">{options}</select></label>'
         f'<p class="mute small" id="rh-bkhow">{esc(bk.WEIGHTINGS[method].how)}</p>'
         f'<input type="checkbox" class="sbx" id="rh-bkall" name="all" value="1"{" checked" if everything else ""}>'
         + "".join(tier(k) for k in ("pool", "pass", "base"))
@@ -1106,6 +1415,9 @@ CSS = """
 .rh .rh-bki { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; padding: 5px 0; cursor: pointer; }
 .rh .rh-bki input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--blue); flex: none; }
 .rh .rh-bki .rh-tag { margin: 0 2px; }
+.rh .rh-tag.rh-bkpv { color: var(--amber); border-color: rgba(251,191,36,.45); }
+.rh .rh-bkpriv .rh-phead::after { content: var(--private); color: var(--amber); border: 1px solid rgba(251,191,36,.45);
+  border-radius: 4px; padding: 1px 7px; font-size: 11px; }
 .rh .rh-bky { color: var(--tx2); white-space: nowrap; }
 .rh .rh-bkshelf .rh-gtools { margin: 14px 0 0; }
 .rh .rh-bkshelf .rh-sbx:not(:checked) ~ .rh-bkt-rest { display: none; }
@@ -1140,6 +1452,8 @@ CSS = """
   .rh .rh-bkout .bc-table td:first-child { min-width: 132px; }
   .rh .rh-bcw { padding: 10px 8px; }
   .rh .rh-bknew td, .rh .rh-bknew th { padding-left: 4px; padding-right: 4px; }
+  .rh .rh-bknew th { white-space: normal; word-break: keep-all; vertical-align: bottom; }
+  .rh .rh-bknew td:first-child { min-width: 74px; }
   .rh .rh-bkout details .rh-bknew { background: none; border: 0; padding: 0; }
   .rh .rh-bksize td:first-child { min-width: 84px; }
   .rh .rh-bksize td:nth-child(2) { min-width: 168px; }
@@ -1156,12 +1470,16 @@ SCRIPT = """
   function send(what, basket){
     return fetch("/basket/" + what, {method: "POST", body: basket,
       headers: {"Content-Type": "application/json", "X-Research-Home": "basket"}})
-      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.why); return j; }); });
+      .catch(function(){ throw new Error("主页服务器没有回应"); })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
+        if (!r.ok) throw new Error(j.why || "主页服务器没收下（" + r.status + "）"); return j; }); });
   }
   // the page counts the different baskets looked at; the server writes one only once
   function look(){
-    var b = out.querySelector(".rh-bkhead [data-basket]");
-    if (b) send("look", b.getAttribute("data-basket")).catch(function(){});
+    var b = out.querySelector("[data-look]");
+    if (b) send("look", b.getAttribute("data-look")).catch(function(err){
+      b.querySelector(".rh-bkcount").append("这一次没记进去：" + err.message + "。");
+    });
   }
   function load(){
     var q = query(), mine = ++turn, at = window.scrollY;
@@ -1192,7 +1510,7 @@ SCRIPT = """
     if (!b) return;
     b.disabled = true;
     send(b.getAttribute("data-do"), b.getAttribute("data-basket")).then(load).catch(function(err){
-      b.disabled = false; b.textContent = "没记上：" + err.message;
+      b.disabled = false; b.textContent = (b.getAttribute("data-do") === "drop" ? "没拿掉：" : "没存上：") + err.message;
     });
   });
   look();

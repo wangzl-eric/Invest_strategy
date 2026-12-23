@@ -47,6 +47,7 @@ DATA_DIRS = (
 REPO_PAGES = reports.REPO_PAGES
 _TOPIC = re.compile(r"^/topic/(IDEA-\d{3})(/family)?/?$")
 _BASKET = re.compile(r"^/basket/(look|keep|drop)$")
+FRAMES = "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*"
 MOST_BYTES = 2048  # of a POST's body
 Reply = Tuple[int, str, bytes]
 #: a saved copy of the home page sends the reader to the live one
@@ -268,6 +269,9 @@ def _handler(app: App, port: int):
                         reply = (head[0], head[1], head[2])
                     else:
                         reply = app.get(self.path)
+                        if urlsplit(self.path).path.rstrip("/") == "/basket":
+                            # its script records what was looked at, so no other site may load it in a frame
+                            extra = {"Content-Security-Policy": FRAMES}
                 except (
                     Exception
                 ) as exc:  # noqa: BLE001 — one bad request must not end the server

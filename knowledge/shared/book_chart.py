@@ -74,6 +74,8 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 VERSION = "v3"  # v2 (G154): Sharpe and t in every table; v3 (G275): the same-volatility switch
 TARGET_VOL = 0.10  # books are compared at 10% volatility a year (DX160, DX162)
+#: why nothing is subtracted from a book marked ``excess``, unless the page has its own words for it
+EXCESS_NAME = "本身就是超额收益（多空或期货，资金成本已在里面），不扣现金"
 SAME_VOL_FROM = "2026-12-23"  # a backtest page dated from here on opens at the same volatility (G275)
 MARKER = f'data-book-chart="{VERSION}"'
 MARKER_RE = re.compile(r"data-book-chart=[\"']v(\d+)[\"']")
@@ -333,14 +335,18 @@ def sharpe_basis(spec: BookSpec, has_cash: bool) -> str:
 
 
 def sharpe_note(
-    specs: Mapping[str, BookSpec], keys: Sequence[str], has_cash: bool, cash_name: str
+    specs: Mapping[str, BookSpec],
+    keys: Sequence[str],
+    has_cash: bool,
+    cash_name: str,
+    excess_name: str = EXCESS_NAME,
 ) -> str:
     """The method line's Sharpe part, naming which books use which basis."""
     groups: Dict[str, List[str]] = {"excess": [], "cash": [], "raw": []}
     for k in keys:
         groups[sharpe_basis(specs[k], has_cash)].append(specs[k].name)
     words = {
-        "excess": "本身就是超额收益（多空或期货，资金成本已在里面），不扣现金",
+        "excess": excess_name,
         "cash": f"扣{cash_name}",
         "raw": "没给现金收益，未扣现金，所以偏高（约高 现金利率 ÷ 波动）",
     }
@@ -573,7 +579,7 @@ var D=__DATA__,ID='__ID__',C=BookChartCore,NARROW=window.innerWidth<700;
 var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'};
 /* no upload button: plotly.js 4 shows one by default and licensed prices stay on this machine */
 var CFG={responsive:true,displaylogo:false,showSendToCloud:false,displayModeBar:NARROW?false:'hover',modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
-var H=!!D.holdings,V=!!(D.same_vol&&D.same_vol.open),TV=D.same_vol?(100*D.same_vol.target).toFixed(0)+'%':'';
+var H=!!D.holdings,V=!!(D.same_vol&&D.same_vol.open),ONLY=!!(D.same_vol&&D.same_vol.only),TV=D.same_vol?(100*D.same_vol.target).toFixed(0)+'%':'';
 function pct(v,d){if(v==null||isNaN(v))return '—';return (v>=0?'+':'')+(100*v).toFixed(d==null?1:d)+'%';}
 var VIS={},HV=(D.holdings&&D.holdings.view)||'sleeve',HM='stack',S=D.dates[0],GD=document.getElementById(ID+'_fig'),HPOS=[];
 if(H){var a=D.holdings.at,q=0;for(var k=0;k<D.dates.length;k++){while(q+1<a.length&&a[q+1]<=k)q++;HPOS.push(q);}}
@@ -612,9 +618,9 @@ function draw(s,kept){
   if(H){L.yaxis3={domain:[0,0.26],title:{text:NARROW?'持仓':'持仓（% 资本）'},ticksuffix:'%',gridcolor:'#eee'};
     L.legend2=NARROW?{orientation:'h',x:0,y:-0.05,yanchor:'top',maxheight:0.16,title:{text:'持仓：'}}:{x:1.01,xanchor:'left',y:0.3,yanchor:'top',maxheight:0.36,title:{text:HV==='sleeve'?'持仓类别':'持仓基金'}};}
   Plotly.react(ID+'_fig',tr,L,CFG);
-  var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th></tr></thead><tbody>';
+  var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V&&!ONLY?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th></tr></thead><tbody>';
   D.books.forEach(function(b,n){var q=C.stats(D.dates,SH[n].y,V?null:D.cash,i,V?'excess':b.sharpe,b.vt);
-    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+'</td>'+(V?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td></tr>';});
+    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+'</td>'+(V&&!ONLY?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td></tr>';});
   document.getElementById(ID+'_tab').innerHTML=t+'</tbody></table>';
   document.getElementById(ID+'_from').textContent=x[0];
   document.getElementById(ID+'_start').value=s<D.dates[0]?D.dates[0]:s;}
@@ -659,6 +665,7 @@ def book_chart(
     presets: Optional[Sequence[Tuple[str, str]]] = None,
     cash=None,
     cash_name: str = "3 个月国库券（DTB3，按发布日）",
+    excess_name: str = EXCESS_NAME,
     freq: Optional[str] = None,
     holdings_view: Optional[str] = None,
     same_vol: str = "switch",
@@ -683,10 +690,13 @@ def book_chart(
     按类别, or 按基金 when the holdings fill one sleeve only (then the switch is hidden: one block says nothing).
     ``same_vol`` (G275): "switch" offers 同样 10% 波动 beside 原样 and opens on 原样, "open" opens at the same volatility (every
     backtest page), "off" leaves the switch out. It needs two books or more, and ``cash`` unless all are ``excess=True``.
+    "only" (G278) is "open" without 原样 and without the multiples, for curves handed in at that volatility already: there is
+    no saved return to go back to, and every line is still brought to it again from the start date chosen.
+    ``excess_name``: why nothing is subtracted from the ``excess=True`` books, in the method line.
     Plotly.js is not included: put :func:`plotly_script` once in the page.
     """
-    if same_vol not in ("switch", "open", "off"):
-        raise ValueError("same_vol is 'switch', 'open' or 'off'")
+    if same_vol not in ("switch", "open", "only", "off"):
+        raise ValueError("same_vol is 'switch', 'open', 'only' or 'off'")
     if holdings_view not in (None, "sleeve", "ticker"):
         raise ValueError("holdings_view is 'sleeve' (按类别) or 'ticker' (按基金)")
     if not re.fullmatch(r"[A-Za-z][\w-]*", element_id):
@@ -705,13 +715,18 @@ def book_chart(
     )
     data["marks"] = [[str(d)[:10], label] for d, label in marks]
     bare = [b["name"] for b in data["books"] if b["sharpe"] == "raw"]
-    can = same_vol != "off" and len(data["books"]) > 1 and not bare
-    opened = can and same_vol == "open"
-    if same_vol == "open" and not can:
+    only = same_vol == "only"
+    can = same_vol != "off" and (only or len(data["books"]) > 1) and not bare
+    opened = can and same_vol in ("open", "only")
+    if same_vol in ("open", "only") and not can:
         raise ValueError(
-            "same_vol='open' needs two books or more, and cash= unless every book is excess=True"
+            f"same_vol={same_vol!r} needs {'' if only else 'two books or more, and '}cash= unless every book is excess=True"
         )
-    data["same_vol"] = {"target": TARGET_VOL, "open": opened} if can else None
+    data["same_vol"] = (
+        {"target": TARGET_VOL, "open": opened, **({"only": True} if only else {})}
+        if can
+        else None
+    )
     first, last = data["dates"][0], data["dates"][-1]
     if presets is None:
         presets = [("全程", first)] + [
@@ -749,7 +764,7 @@ def book_chart(
             '<span class="bc-note">　点持仓图例显示或隐藏一项，双击只看这一项；“分开”把每项画成自己的线，好比较轮动（总敞口线在“分开”里默认隐藏，点图例可打开）。</span></div>'
         )
     vol_ctl = ""
-    if can:
+    if can and not only:
         vol_ctl = (
             f'<div class="bc-ctl">怎么比：<button type="button" data-v="1"{on if opened else off}>同样 {TARGET_VOL:.0%} 波动</button>'
             f'<button type="button" data-v="0"{off if opened else on}>原样</button><span class="bc-note">　'
@@ -758,21 +773,31 @@ def book_chart(
             + ("持仓图始终是原来的仓位。" if holdings is not None else "")
             + "</span></div>"
         )
-    elif same_vol != "off" and len(data["books"]) > 1:
+    elif not can and same_vol != "off" and len(data["books"]) > 1:
         vol_ctl = '<p class="bc-note">没给现金利率，所以这张图不能换成同样波动来比。</p>'
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
         "</", "<\\/"
     )
     script = _DRAW_JS.replace("__DATA__", blob).replace("__ID__", element_id)
+    mixed = [
+        specs[k].name.split("：")[0] for k in returns.columns if specs[k].vol_times != 1
+    ]
+    clocks = (
+        f"；{'、'.join(mixed)}里的几本账每天收在不同的时刻，它的年波动改按每月的相关算（折算的倍数取自整段，改了起点就是近似），"
+        "夏普和 t 也用这个波动"
+        if mixed
+        else ""
+    )
+    panels, second = ("三", "中") if holdings is not None else ("两", "下")
     return f"""{_STYLE if include_style else ''}<div id="{element_id}" class="book-chart" {MARKER} data-same-vol="{'open' if opened else 'switch' if can else 'none'}">
 <p class="bc-cap">{_html.escape(fig_label)}　{_html.escape(caption)}</p>
 <div class="bc-ctl">起点：<input type="date" id="{element_id}_start" value="{first}" min="{first}" max="{last}"> {buttons}
-<span class="bc-note">　三块图和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。</span></div>
+<span class="bc-note">　{panels}块图和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。</span></div>
 {vol_ctl}{hold_ctl}<div id="{element_id}_fig"></div>
-<p class="bc-note">上：每本账 1 元的增长（线性刻度）；中：从最高点跌下来多少{hold}。{when}；起点取所选日期之前的最后一个交易日，从它的收盘记为 1。</p>
+<p class="bc-note">上：每本账 1 元的增长（线性刻度）；{second}：从最高点跌下来多少{hold}。{when}；起点取所选日期之前的最后一个交易日，从它的收盘记为 1。</p>
 <p class="bc-cap">{_html.escape(table_label)}　{_html.escape(fig_label)}里每本账的数字，从 <span id="{element_id}_from"></span> 到 {last}（跟着起点变）</p>
 <div class="bc-scroll" id="{element_id}_tab"></div>
-<p class="bc-note">按日算：每年 = 年化复合收益（按日历年）；每年波动 = 日收益的标准差 × √252；最大回撤按每日收盘；卡玛 = 每年收益除以最大回撤；最差月份 = 每个自然月内的日收益连乘（第一个月从起点算）{_html.escape(sharpe_note(specs, list(returns.columns), cash is not None, cash_name))}{'；带 * 的夏普未扣现金' if any(b["sharpe"] == "raw" for b in data["books"]) else ''}。</p>
+<p class="bc-note">按日算：每年 = 年化复合收益（按日历年）；每年波动 = 日收益的标准差 × √252；最大回撤按每日收盘；卡玛 = 每年收益除以最大回撤；最差月份 = 每个自然月内的日收益连乘（第一个月从起点算）{_html.escape(sharpe_note(specs, list(returns.columns), cash is not None, cash_name, excess_name))}{_html.escape(clocks)}{'；带 * 的夏普未扣现金' if any(b["sharpe"] == "raw" for b in data["books"]) else ''}。</p>
 <script>{_CORE_JS}{script}</script></div>"""
 
 
