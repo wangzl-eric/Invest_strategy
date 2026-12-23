@@ -84,8 +84,13 @@
     "tier": "predictive",
     "post_hoc": false,
     "status": "undecided",
-    "numbers": {},
-    "note": "the counted look has not been run",
+    "numbers": {
+      "b_end": 0.0398830184805178,
+      "b_mid": 0.030435023191630387,
+      "diff": 0.009447995288887411,
+      "t": 0.1492016653539999
+    },
+    "note": "",
     "error": null,
     "seconds": 0.0
   },
@@ -96,9 +101,13 @@
     "refuted_if": "zero or negative, as IDEA-070's dip",
     "tier": "predictive",
     "post_hoc": false,
-    "status": "undecided",
-    "numbers": {},
-    "note": "the counted look has not been run",
+    "status": "refuted",
+    "numbers": {
+      "b": -0.010592796124105096,
+      "t": -0.18603701731228667,
+      "n": 908
+    },
+    "note": "zero or below, not clearly: the story's curve is not there",
     "error": null,
     "seconds": 0.0
   },
@@ -109,9 +118,14 @@
     "refuted_if": "the running month's slope at least as large",
     "tier": "predictive",
     "post_hoc": false,
-    "status": "undecided",
-    "numbers": {},
-    "note": "the counted look has not been run",
+    "status": "refuted",
+    "numbers": {
+      "completed": -0.024408129395706073,
+      "running": 0.12352195837098154,
+      "t_diff": -2.2516295388285,
+      "first4_share": 1.4592256144042914
+    },
+    "note": "no support from the second look",
     "error": null,
     "seconds": 0.0
   },
@@ -123,8 +137,15 @@
     "tier": "predictive",
     "post_hoc": false,
     "status": "undecided",
-    "numbers": {},
-    "note": "the counted look has not been run",
+    "numbers": {
+      "early": -0.011420389549394979,
+      "t_early": -0.12081145883989307,
+      "late": 0.03289225644077106,
+      "t_late": 0.3768735528363043,
+      "late_minus_early": 0.04431264599016604,
+      "t_gap": 0.3444180465380331
+    },
+    "note": "no daily fund flows in the lake; the halves are the only trace and do not identify the payer",
     "error": null,
     "seconds": 0.0
   },
@@ -135,9 +156,12 @@
     "refuted_if": "more of the ten worst follow a winning month than winning months occur",
     "tier": "predictive",
     "post_hoc": false,
-    "status": "undecided",
-    "numbers": {},
-    "note": "the counted look has not been run",
+    "status": "holds",
+    "numbers": {
+      "after_winning": 6,
+      "winning_share": 0.6013215859030837
+    },
+    "note": "1974-12-31, 1973-06-29, 1980-02-29, 1978-09-29, 2000-03-31, 1999-03-31, 1987-09-30, 1973-12-31, 1973-08-31, 1970-08-31",
     "error": null,
     "seconds": 0.0
   },
@@ -149,8 +173,14 @@
     "tier": "predictive",
     "post_hoc": false,
     "status": "undecided",
-    "numbers": {},
-    "note": "the counted look has not been run",
+    "numbers": {
+      "wild": -0.08573191233743324,
+      "t_wild": -1.3563378481873576,
+      "calm": 0.17010382713450684,
+      "t_calm": 2.2338057048915316,
+      "n_wild": 90
+    },
+    "note": "a size only, nothing refutes or confirms it; the factor's own 63-session volatility, top fifth of month-ends; not the VIX",
     "error": null,
     "seconds": 0.0
   },
