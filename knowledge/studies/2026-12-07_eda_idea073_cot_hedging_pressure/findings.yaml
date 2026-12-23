@@ -17,8 +17,8 @@ findings:
     when: always
     evidence: training_only
     use: risk_warning
-  - zh: "套保压力相对各市场自己过去的变化，与持有收益排名的相关只有 0.12，适合作为期货持有收益卡 IDEA-067 的状态输入。"
-    where: "§8 Conclusion (G64)"
+  - zh: "套保压力的高低和持有收益的排名只有 0.12 的相关；换成“比这个市场自己的过去高多少”，相关约 0.22。两种都不是持有收益的翻版，可以留作状态输入，但现在没有能配它的组合。"
+    where: "§1 (level, 0.12) and §3 P8 (against its own past, 0.22)"
     product: [commodity]
     driver: [carry, flows]
     who_pays: "无"

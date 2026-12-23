@@ -333,8 +333,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-19_eda_commodity-trend-carry` · complete · data to 2025-09-30
 
 - **Question**: In the months a stock-bond book loses, does a commodity sleeve held by trend plus carry beat the same sleeve held long-only, on data unread for this question?
-- **Verdict**: recommend spec (pre-registered rule passes: TC - LO in the 60/40 proxy's down months +1.15%/month p 0.006, without 2008 p 0.019, 1993-2005 p 0.010); G178: the gain is TC's own return, no hedge shape seen on 1994-2011 (less_exposure.md); G197: those numbers used daily data and 12 months outside the data sign-off; inside it the rule passes with p 0.033, without 2008 p 0.061 (signoff_reread.md)
-- **Next step**: G171: the counted test on CME 2022-01..2026-09 is designed (holdout_plan.md) and not run: 5.8% chance to pass, under the 10% line; lead 2026-12-19: not run, 2022 onward stays closed; TC is not for G127; lead 2026-12-21 (G197): off the base-book v2 list, the drawdown gain mostly goes away inside the data sign-off
+- **Verdict**: Inside the data sign-off (G197, signoff_reread.md): TC - LO in the 60/40 proxy's down months +1.09%/month, p 0.033; without 2008 p 0.061, not clear of zero. The gain is TC's own return, no hedge shape seen (G178, less_exposure.md). Recommended spec, parked by the lead. First version, on daily data and 12 months outside the sign-off: +1.15%, p 0.006, without 2008 p 0.019, 1993-2005 p 0.010
+- **Next step**: G171: the counted test on CME 2022-01..2026-09 is designed (holdout_plan.md) and not run; the reason given then, a 5.8% chance to pass under the 10% line, is history (abolished 2026-12-21, DX165), so the lead restates it on economic grounds; lead 2026-12-19: not run, 2022 onward stays closed; TC is not for G127; lead 2026-12-21 (G197): off the base-book v2 list, the drawdown gain mostly goes away inside the data sign-off
 
 | Input | From | Check |
 |---|---|---|
@@ -442,7 +442,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-16_commodity-curves` · complete · data to 2021-12-31
 
 - **Question**: Over 2010-06 to 2021-12, how much of USO, CPER, DBA and GSG's return came from the front-month price, the roll (contango or backwardation), the bills behind the futures, and fees?
-- **Verdict**: Contango, not backwardation, plus near-zero bills. From 2010-06 to 2021-12 the front-month price rose in all four funds (USO +0.4% a year, GSG +1.7%, DBA +2.8%, CPER +4.7% from 2011-11); the roll took more (USO -11.6% a year, GSG -5.2%, DBA -4.0%, CPER -2.1%) and bills paid 0.5% a year against 3.3% in 2000-2007. Totals: USO -13.6% a year, GSG -3.9%, DBA -1.1%, CPER +0.8%. Contango on 72% of WTI sessions, 87% copper, 83% corn, 98% gold; the costliest stretches were 2015-2016 and 2020. Descriptive, no trial; DBA and GSG by fitted weights (R2 0.95, 0.96).
+- **Verdict**: Contango, not backwardation, plus near-zero bills. From 2010-06 to 2021-12 the front-month price rose in all four funds (USO +0.4% a year, GSG +1.7%, DBA +2.8%, CPER +4.7% from 2011-11); the roll took more (USO -11.6% a year, GSG -5.2%, DBA -4.0%, CPER -2.1%) and bills paid 0.5% a year against 3.3% in 2000-2007. Totals: USO -13.6% a year, GSG -3.9%, DBA -1.1%, CPER +0.8%. Contango on 72% of WTI sessions, 87% copper, 83% corn, 98% gold; the costliest stretches were 2015-2016 and 2020. Descriptive, no trial; DBA and GSG by fitted weights (R2 0.95, 0.96). The curves of sugar, coffee, cocoa and cotton, and so DBA's price and roll split, use pysystemtrade daily data after 2010-06, outside its sign-off (G197); the totals and the conclusion do not rest on it.
 - **Next step**: the lead decides whether a curve rule for the base book's commodity module (hold a root only when its curve is not in contango) becomes a card and an EDA; it needs a live curve source first (CME data stop in late October 2026). 2005-2010 can be added from pysystemtrade if wanted.
 
 | Input | From | Check |
@@ -878,7 +878,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-09_eda_etf_yield_carry` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-083 mechanism hold up in the data, link by link, and does the distribution data cover the theme pool?
-- **Verdict**: G87: coverage holds (104 of 104 with 12 months at 2021-12; 78 funds scored in the median training month); dates are ex-dates (close falls 0.97x the payment). Chain refuted where most names are: in US equity (50 of 94) high yield is the low-downside-beta side (-0.51, -0.30), in international no link; holds only in credit (8 funds, +0.43). Capital gains folded into dividends: specials over 10% of fund-months in three classes. Power at the prior 0.099 against the baselines (0.245 table), no P7 look spent; recommend close
+- **Verdict**: G87: coverage holds (104 of 104 with 12 months at 2021-12; 78 funds scored in the median training month); dates are ex-dates (close falls 0.97x the payment). Chain refuted where most names are: in US equity (50 of 94) high yield is the low-downside-beta side (-0.51, -0.30), in international no link; holds only in credit (8 funds, +0.43). Capital gains folded into dividends: specials over 10% of fund-months in three classes. No P7 look spent, so whether high yield earns more was not tested in any class (credit's +0.43 is with downside beta, not returns). The pass probability of 0.099 given as the first reason is history (line abolished, DX165); recommend close
 - **Next step**: none: closed on the lead's decision (DX54, 2026-12-09, eda.md section 8), card moved to graveyard (G88); reopen paths in the theme close memo (alpha_research/research/themes/etf-yield-carry/close_memo.md)
 
 | Input | From | Check |
@@ -970,8 +970,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-07_cme_ext_breadth` · complete · data to 2025-09-30
 
 - **Question**: Do 29 more CME roots give a cross-sectional futures card enough independent bets to reach the 0.20 power line?
-- **Verdict**: No improvement by the rule fixed before the data: 39 roots with full history hold 10.37 weekly cross-sectional bets against the 10.49 line (signed-off 12: 6.77), so the IDEA-067 power read stays 0.175; commodities 9.46, also 0.175. Data not signed off (数据未签收).
-- **Next step**: Owner signs off cme_ext and cme_fx; the futures theme stays closed unless new roots that are not copies (softs, non-US rates and indices) or a stronger prior move the read (lead decision, spending is the owner's)
+- **Verdict**: Counts: 39 roots with full history hold 10.37 independent weekly cross-sectional bets, the 12 roots signed off then 6.77, commodities 9.46. History only: the 10.49 line and the 0.175 pass chance these were held against were abolished on 2026-12-21 (DX165), so 'no improvement' is no longer a verdict on any card. Data signed off WARN 2026-12-07, after this run.
+- **Next step**: none: both datasets were signed off WARN on 2026-12-07; IDEA-067 was narrowed to currencies, tested once and closed on 2026-12-23
 
 | Input | From | Check |
 |---|---|---|
@@ -985,7 +985,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do commercial hedgers' COT positions show the IDEA-073 chain (who, pressure, trace, breadth) across the 14 commodity and Treasury markets that have an ETF in the lake, link by link?
 - **Verdict**: chain supported (hedgers net short in 7 of 10 commodities, speculators mirror them at -0.93, ETFs track their futures), but the 14-market ranking is nearly a fixed tilt (rank autocorrelation 0.85 at 12 months, 72% of its ranks explained by known traits) on 5.78 effective bets; recommend conditioner
-- **Next step**: lead decides the recommendation (conditioner of the futures carry card IDEA-067, G64); owner sign-off of the COT dataset
+- **Next step**: none: kept as a conditioner input (lead, 2026-12-08, G71) with nothing to condition, since IDEA-067 is now currencies only and closed (2026-12-23); COT signed off WARN 2026-12-07
 
 | Input | From | Check |
 |---|---|---|

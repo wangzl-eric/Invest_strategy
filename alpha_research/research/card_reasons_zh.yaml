@@ -195,7 +195,7 @@ IDEA-064:
   zh: '成交量的痕迹在，但“离高点近”和普通动量大半重合；去掉动量之后什么也预测不了（排序相关 +0.0041，p 0.41）。'
   of: '10acb0be2a'
 IDEA-065:
-  zh: '描述性的几环都成立，但 8 个品种里只有 6 个能打分，检出概率低于 0.20 的线；只适合作研究输入。'
+  zh: '关闭，没有拿之后的收益检验过。描述性的几环都成立，但 8 个品种里只有 6 个有足够的合约数据能打分（白银和铜不够），横向比较的面太窄，只留作商品部分的研究输入。当时还写了“检出概率低于 0.20 的线”，那条线已经作废，只算历史。'
   of: 'cba2548bbc'
   rule: mentions
   why: 'the card was stopped by the pass-chance line and by a second reason (only 6 of 8 markets can be scored)'
@@ -252,8 +252,10 @@ IDEA-082:
   zh: '公布日的期权确实贵 5.8 个波动点，但卖出后每次只剩 3.6 个基点（t 0.96），全部来自 2010 到 2011 年，之后为负。'
   of: 'c7a1c09b2c'
 IDEA-083:
-  zh: '链条只在信用债里成立，通过概率 0.099，太低。'
+  zh: '关闭，没有拿之后的收益检验过。94 只基金里有 50 只是美国股票类，在它们中间，分红高的反而是跌得少的防御型基金，不是多担风险换来的报酬；国际股票基金里看不出关系。只有 8 只信用债基金符合想法（分红高的跌得更多），面太窄。当时写的第一条理由是通过概率太低，那条线已经作废，只算历史。'
   of: '9665bbf175'
+  rule: mentions
+  why: 'the evidence carries the close (in 50 of 94 funds high yield is the defensive side, G234); the pass chance was the first reason written and is only mentioned'
 IDEA-084:
   zh: '排名里 56% 只是各行业固定的买入水平，通过概率 17.5%，低于当时 20% 的线。不做第二次。'
   of: '354cf20a3d'
