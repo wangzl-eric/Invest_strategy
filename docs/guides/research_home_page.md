@@ -111,7 +111,7 @@ work in the static copy too, and the live refresh keeps the chosen tab. A link s
 
 A topic page uses the same top bar, with the tabs as links back to the home page. It shows the card's pill, the
 verdict pill of its cover run, the seven stages with the one reached marked, and the verdict. Where the card's cover
-has a curve, the shared book chart (`knowledge.shared.book_chart`, G139) of the same saved run follows, on a light
+has a curve with a lineage id, the shared book chart (`knowledge.shared.book_chart`, G139) of the same saved run follows, on a light
 panel, with 怎么看 and 说明什么 under it. Then comes the thread as a vertical timeline. A filled dot is a record and a
 hollow dot is a summary. The report, family and decisions sit in a side column, which moves under the timeline on a
 phone.
@@ -337,8 +337,9 @@ again, and a card with no recorded run gets no curve.
 - **Model ids.** Every curve on the page is a model in the lineage registry (G146). The covers' screens and condition
   tests were entered by G213 as M-150 to M-191, two more by G233 (M-213 to M-216), each with its `run`, and its
   comparison as `run: <run>#对照`
-  (`docs/plans/2026-12-21_g213_home_redesign/register_cover_models.py`). A curve without an id is not drawn on the
-  topic page, and the page says so.
+  (`docs/plans/2026-12-21_g213_home_redesign/register_cover_models.py`). A run that has no id yet is drawn on the
+  topic page as the cover's curve in large, with a line that says so (G277); the shared chart takes over once the
+  bare run has its entry. `lineage check` refuses an entry `<run>#…` whose bare run has none.
 
 ### 通过: the card, not the test (owner, DX186, 2026-12-23)
 
