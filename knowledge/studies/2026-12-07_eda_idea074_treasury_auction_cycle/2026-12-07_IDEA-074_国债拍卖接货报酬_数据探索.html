@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="e3c0fb26eb653c1d9ed52bcf1be655ad1e624ab489f91113967214bc5430cf9c">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="93c1d9eb8d4195e2cc9ef2d4b6aed32d9c530e47dee923cfc39fe15c001e26e7">
+<meta name="front-sha256" content="4c4bbbc97fe6ccf223520d9c6c70d3a336ed7905cf4b72416776ad7ad13e0555">
 <title>IDEA-074 国债拍卖前后，接货的人有报酬吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -37,9 +37,11 @@ img{max-width:100%;height:auto}
 #zh-front table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}
 #zh-front th,#zh-front td{border:1px solid #e7e7e7;padding:5px 9px;text-align:left;vertical-align:top;font-size:15px}
 #zh-front th{background:#f6f7f9;white-space:nowrap}
-#zh-front td.yes{color:#1a7f37;font-weight:600;white-space:nowrap}
-#zh-front td.no{color:#b42318;font-weight:600;white-space:nowrap}
-#zh-front img{max-width:100%;height:auto}
+#zh-front :is(td.yes,td.no,td.unsure){font-weight:600;white-space:nowrap}
+#zh-front td.yes{color:#1a7f37}
+#zh-front td.no{color:#b42318}
+#zh-front td.unsure{color:#5f5f5f}
+#zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
 #zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
 details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
 details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
@@ -50,10 +52,9 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 #zh-front table.stack tr{display:flex;flex-wrap:wrap;gap:2px 10px;border:1px solid #e7e7e7;border-radius:6px;padding:8px 10px;margin:0 0 8px}
 #zh-front table.stack td{border:0;padding:0;font-size:15px;flex:1 1 100%}
 #zh-front table.stack td.short{flex:0 1 auto}
-#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%}
-#zh-front table.stack td.yes,#zh-front table.stack td.no{order:-1;flex:0 0 auto;margin-left:auto}
-#zh-front table.stack td:first-child{order:-2}
-#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no)::before{content:attr(data-th) "：";color:#666}
+#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%;max-width:none;order:-2}
+#zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
+#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
 </style>
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
@@ -88,7 +89,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 <p>2 年、5 年、7 年期的拍卖常在月底，发非农数据的日子又常落在拍卖前几天。所以短债基金的好处里，可能掺了月底效应。</p>
 <p>这个做法隔几天就要换一次仓。按单边 1 个基点算，短债 SHY 一年的成本约 43 个基点，高过事先估计的 32 个基点收益。其他四只的成本是 20 到 24 个基点，事先估计的收益都比它高。</p>
 <h2 id="zh-每一环查得怎么样">每一环查得怎么样</h2>
-<p>&quot;结果&quot;只回答&quot;应该看到&quot;那句话对不对：看到了写成立，没看到写不成立，数据分不出来写说不清。</p>
+<p>“结果”只回答“应该看到”那句话对不对：看到了写成立，没看到写不成立，数据分不出来写说不清。</p>
 <table class="stack">
 <thead>
 <tr>
@@ -160,7 +161,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">扣得起成本吗</td>
   <td class="short" data-th="想法若是对的，应该看到">成本远低于收益</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td data-th="关键数字">SHY 不够，其他四只够（单边 1 个基点）</td>
 </tr>
 <tr>
@@ -192,7 +193,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">失效：利率大幅波动</td>
   <td class="short" data-th="想法若是对的，应该看到">高波动时噪声盖过效果</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td data-th="关键数字">每天的波动是平时的 1.5 到 2.0 倍</td>
 </tr>
 <tr>
@@ -200,7 +201,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">失效：零利率</td>
   <td class="short" data-th="想法若是对的，应该看到">短债几乎不动</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td data-th="关键数字">SHY 每天波动 6.6 个基点，平时 11.1 个</td>
 </tr>
 <tr>
@@ -208,14 +209,14 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">失效：基金摊薄</td>
   <td class="short" data-th="想法若是对的，应该看到">让利只在新发的那一只债上</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td class="short" data-th="关键数字">用每天收盘价量不出来</td>
 </tr>
 </tbody>
 </table>
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>2026-12-07 的建议是写一份正式检验，并且事先定好两件事：怎么排除月底和非农日的影响，短债 SHY 留不留。当天同意。</p>
-<p>写好以后，先算了一遍扣成本后过线的机会，算出来很低，就先放下了。这把&quot;先算过线机会&quot;的尺子已在 2026-12-21 停用。后来做了正式检验，没有过线，原因和现在的决定在卡片页上。</p>
+<p>写好以后，先算了一遍扣成本后过线的机会，算出来很低，就先放下了。这把“先算过线机会”的尺子已在 2026-12-21 停用。后来做了正式检验，没有过线，原因和现在的决定在卡片页上。</p>
 </section>
 <details class="original" lang="en"><summary>英文原文（2026-12-07 写的，一个数字、一句话都没改）</summary>
 <div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/eda.md">knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>

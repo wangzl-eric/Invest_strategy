@@ -76,13 +76,13 @@ leaves `eda_zh.md` beside it. The page opens with it; the English follows in a f
 ```
 
 Short sentences and ordinary words; every technical word gets its meaning where it first appears; no ticket numbers, no
-row of bold labels. The 结果 column says 成立, 不成立 or 说不清 and nothing else: whether the sentence under 应该看到 is true in the
-data. For a failure condition 成立 therefore means that the failure shows. What was not looked at is 说不清, with 没有看 in the
-last column. One line above the table says this to the reader. Every number is copied from `eda.md` or
-`eda_results.json` (rounding and % or 基点 are fine): the check refuses one it cannot find there. A study with exchange
-data (`inputs` in `study.yaml`) writes words only, no measured number. When `eda.md` changes, read the front again and
-set `of:` to the hash the check prints. The pre-commit hook `check-card-reports` refuses a concluded English
-exploration dated 2026-12-24 or later without it.
+row of bold labels, Chinese quotes (“ ”). The 结果 column says 成立, 不成立 or 说不清 and nothing else: whether the sentence
+under 应该看到 is true in the data. For a failure condition 成立 therefore means that the failure shows. What was not looked
+at is 说不清, with 没有看 in the last column. One line above the table says this to the reader. Every number is copied from
+`eda.md` or `eda_results.json` (rounding and % or 基点 are fine): the check refuses one it cannot find there. A study with
+exchange data (`inputs` in `study.yaml`) writes words only, no measured number, and calls the last column 实际看到. When
+`eda.md` changes, read the front again and set `of:` to the hash the check prints. The pre-commit hook
+`check-card-reports` refuses a concluded English exploration dated 2026-12-24 or later without it.
 
 **Findings (G247, DX179).** A concluded exploration also leaves `findings.yaml` beside `eda.md`: 2 to 5 findings, each
 one plain Chinese sentence with a number copied from `eda.md` (`zh`), plus `where` (the section), `product`, `driver`,

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="b5993a395e9bf1c84e27199524340bb8e1aae7537e72d5cd6e138935683557f5">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="024e9dc7607c26202c63b516e90bb394e3553a07e15b02cb8e48eb3eefebb8ce">
+<meta name="front-sha256" content="4fdb881d42f94c205d0522a8a1d4626b815c676dc9e4d431cafcf5ba9a1ec0f8">
 <title>IDEA-087 按波动缩放 60/40 的股票仓位，能应付快速下跌吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -37,9 +37,11 @@ img{max-width:100%;height:auto}
 #zh-front table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}
 #zh-front th,#zh-front td{border:1px solid #e7e7e7;padding:5px 9px;text-align:left;vertical-align:top;font-size:15px}
 #zh-front th{background:#f6f7f9;white-space:nowrap}
-#zh-front td.yes{color:#1a7f37;font-weight:600;white-space:nowrap}
-#zh-front td.no{color:#b42318;font-weight:600;white-space:nowrap}
-#zh-front img{max-width:100%;height:auto}
+#zh-front :is(td.yes,td.no,td.unsure){font-weight:600;white-space:nowrap}
+#zh-front td.yes{color:#1a7f37}
+#zh-front td.no{color:#b42318}
+#zh-front td.unsure{color:#5f5f5f}
+#zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
 #zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
 details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
 details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
@@ -50,10 +52,9 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 #zh-front table.stack tr{display:flex;flex-wrap:wrap;gap:2px 10px;border:1px solid #e7e7e7;border-radius:6px;padding:8px 10px;margin:0 0 8px}
 #zh-front table.stack td{border:0;padding:0;font-size:15px;flex:1 1 100%}
 #zh-front table.stack td.short{flex:0 1 auto}
-#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%}
-#zh-front table.stack td.yes,#zh-front table.stack td.no{order:-1;flex:0 0 auto;margin-left:auto}
-#zh-front table.stack td:first-child{order:-2}
-#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no)::before{content:attr(data-th) "：";color:#666}
+#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%;max-width:none;order:-2}
+#zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
+#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
 </style>
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
@@ -83,9 +84,9 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 <p>另外三次急跌（1998、2020、2025 年），按波动减仓都赶在见底之前。可是趋势门控那时要么更早就清空了，要么在同一天清空（2020 年两者都是第 12 天）。</p>
 <p>把两条规则乘在一起用，只有漏掉的那三次会不一样，而且差得很少：最低点的股票仓位从 0.04 变成 0.02，从 0.31 变成 0.20，还有一次是 0.35，没有变。</p>
 <h3 id="zh-4-它不是新东西还要多花交易">4. 它不是新东西，还要多花交易</h3>
-<p>它和已经试过的&quot;波动太高就减仓&quot;信号几乎是同一回事，相关 -0.88，方向相反只是因为一个量风险、一个量仓位。它一年要多换手约 1.26 倍的组合，而且大部分换手发生在市场不平静的时候。</p>
+<p>它和已经试过的“波动太高就减仓”信号几乎是同一回事，相关 -0.88，方向相反只是因为一个量风险、一个量仓位。它一年要多换手约 1.26 倍的组合，而且大部分换手发生在市场不平静的时候。</p>
 <h2 id="zh-每一环查得怎么样">每一环查得怎么样</h2>
-<p>&quot;结果&quot;只回答&quot;应该看到&quot;那句话对不对：看到了写成立，没看到写不成立，数据分不出来写说不清。</p>
+<p>“结果”只回答“应该看到”那句话对不对：看到了写成立，没看到写不成立，数据分不出来写说不清。</p>
 <table class="stack">
 <thead>
 <tr>
@@ -117,7 +118,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">急跌时来得及吗</td>
   <td data-th="想法若是对的，应该看到">急跌里要到底部附近才减下来</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td data-th="关键数字">6 次里 3 次赶上，3 次没赶上</td>
 </tr>
 <tr>
@@ -133,7 +134,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">平时安静吗</td>
   <td class="short" data-th="想法若是对的，应该看到">经常满仓，很少交易</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td data-th="关键数字">平常时期 47% 的周满仓</td>
 </tr>
 <tr>
@@ -141,7 +142,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">失效：从平静里跌下来</td>
   <td class="short" data-th="想法若是对的，应该看到">最高点那天还是满仓</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td class="short" data-th="关键数字">6 次急跌里有 3 次</td>
 </tr>
 <tr>
@@ -173,7 +174,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">失效：太多人用同一招</td>
   <td class="short" data-th="想法若是对的，应该看到">需要这类资金的进出数据</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td class="short" data-th="关键数字">没有数据</td>
 </tr>
 <tr>
@@ -204,7 +205,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 </table>
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>2026-12-11 的建议是关闭，当天同意。主要理由是：漏掉的三次它也漏掉，赶上的三次用不着它，和旧信号又几乎一样。</p>
-<p>原文还有一条是&quot;检验多半看不出效果&quot;，事先定好的那次收益也因此没有看。这把尺子已在 2026-12-21 停用，前面三条理由不靠它。</p>
+<p>原文还有一条是“检验多半看不出效果”，事先定好的那次收益也因此没有看。这把尺子已在 2026-12-21 停用，前面三条理由不靠它。</p>
 <p>更早的文字说这三次急跌都是从平静里开始的，2026-12-23 已改正：1997 年那两次，波动在下跌前就已经偏高。现在的决定以卡片页为准。</p>
 </section>
 <details class="original" lang="en"><summary>英文原文（2026-12-11 写的，一个数字、一句话都没改）</summary>

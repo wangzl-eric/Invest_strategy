@@ -54,7 +54,7 @@
 .vx [data-tex]:not(.ready) { font-family: ui-monospace, monospace; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: pre-wrap; }
 </style>
 
-<section id="zh-front" lang="zh-CN" data-front="b88357338de75d899ba70535a2e968d83e90a639b9a6885159a1f4a6e00f6fff"><style>
+<section id="zh-front" lang="zh-CN" data-front="5e3f0a9b2d433ddb202f5bcce4e4b3926b6840464e833729da294fe43482dbbf"><style>
 #zh-front{line-height:1.75;font-size:16px;max-width:940px;margin:0 auto}
 #zh-front h1{font-size:26px;line-height:1.35;margin:0 0 10px}
 #zh-front h2{font-size:20px;margin:26px 0 8px}
@@ -64,9 +64,11 @@
 #zh-front table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}
 #zh-front th,#zh-front td{border:1px solid #e7e7e7;padding:5px 9px;text-align:left;vertical-align:top;font-size:15px}
 #zh-front th{background:#f6f7f9;white-space:nowrap}
-#zh-front td.yes{color:#1a7f37;font-weight:600;white-space:nowrap}
-#zh-front td.no{color:#b42318;font-weight:600;white-space:nowrap}
-#zh-front img{max-width:100%;height:auto}
+#zh-front :is(td.yes,td.no,td.unsure){font-weight:600;white-space:nowrap}
+#zh-front td.yes{color:#1a7f37}
+#zh-front td.no{color:#b42318}
+#zh-front td.unsure{color:#5f5f5f}
+#zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
 #zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
 details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
 details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
@@ -77,10 +79,9 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 #zh-front table.stack tr{display:flex;flex-wrap:wrap;gap:2px 10px;border:1px solid #e7e7e7;border-radius:6px;padding:8px 10px;margin:0 0 8px}
 #zh-front table.stack td{border:0;padding:0;font-size:15px;flex:1 1 100%}
 #zh-front table.stack td.short{flex:0 1 auto}
-#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%}
-#zh-front table.stack td.yes,#zh-front table.stack td.no{order:-1;flex:0 0 auto;margin-left:auto}
-#zh-front table.stack td:first-child{order:-2}
-#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no)::before{content:attr(data-th) "：";color:#666}
+#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%;max-width:none;order:-2}
+#zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
+#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
 </style>
 <h1 id="zh-股市恐慌的时候国债和黄金还能护住组合吗">股市恐慌的时候，国债和黄金还能护住组合吗？</h1>
@@ -98,7 +99,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 <p>VIX 猛涨的日子，黄金前后两段都平均跌 0.1%，等于没有反应。美股最差的月份里，它以前平均涨 2.3%，2021 年以后平均跌 1.9%。所以黄金也不是随时能用的保护。</p>
 <h3 id="zh-3-恐慌的尖来得快退得快但紧张的气氛会拖很久">3. 恐慌的尖来得快退得快，但紧张的气氛会拖很久</h3>
 <p>最大的几次恐慌，涨上去的那一段，多数 2 到 6 个交易日就退掉一半，2020 年 3 月那次用了 14 个。可是把时间拉长看，退得就慢得多。用一天的变化推算，退一半要 36 个交易日；用一个月推算是 67 个；用一年推算是 170 个。如果 VIX 只有一种回落的速度，这三个数应该一样。</p>
-<p>更像是两种速度叠在一起：快的那部分 17 个交易日就退掉一半，慢的那部分要 270 个交易日，大约一年。所以拿&quot;36 天退一半&quot;去估计持有多久，会估得太乐观。</p>
+<p>更像是两种速度叠在一起：快的那部分 17 个交易日就退掉一半，慢的那部分要 270 个交易日，大约一年。所以拿“36 天退一半”去估计持有多久，会估得太乐观。</p>
 <h3 id="zh-4-短期比长期更怕是压力的记号">4. 短期比长期更怕，是压力的记号</h3>
 <p>平时，一个月的恐慌指数低于三个月的。反过来的日子只占 11%，那就是市场真的紧张了。反得不多时，之后 21 个交易日美股平均涨 2.7%，比平静时的 0.6% 还高；反得很厉害时，平均跌 1.8%。最后这一组只有 127 天，而且日子互相重叠，其实只有几次独立的事件，不能照着做。</p>
 <h3 id="zh-5-市场开的价通常比后来真实的波动高">5. 市场开的价，通常比后来真实的波动高</h3>

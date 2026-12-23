@@ -206,9 +206,11 @@ FRONT_CSS = """
 #zh-front table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}
 #zh-front th,#zh-front td{border:1px solid #e7e7e7;padding:5px 9px;text-align:left;vertical-align:top;font-size:15px}
 #zh-front th{background:#f6f7f9;white-space:nowrap}
-#zh-front td.yes{color:#1a7f37;font-weight:600;white-space:nowrap}
-#zh-front td.no{color:#b42318;font-weight:600;white-space:nowrap}
-#zh-front img{max-width:100%;height:auto}
+#zh-front :is(td.yes,td.no,td.unsure){font-weight:600;white-space:nowrap}
+#zh-front td.yes{color:#1a7f37}
+#zh-front td.no{color:#b42318}
+#zh-front td.unsure{color:#5f5f5f}
+#zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
 #zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
 details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
 details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
@@ -219,10 +221,9 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 #zh-front table.stack tr{display:flex;flex-wrap:wrap;gap:2px 10px;border:1px solid #e7e7e7;border-radius:6px;padding:8px 10px;margin:0 0 8px}
 #zh-front table.stack td{border:0;padding:0;font-size:15px;flex:1 1 100%}
 #zh-front table.stack td.short{flex:0 1 auto}
-#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%}
-#zh-front table.stack td.yes,#zh-front table.stack td.no{order:-1;flex:0 0 auto;margin-left:auto}
-#zh-front table.stack td:first-child{order:-2}
-#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no)::before{content:attr(data-th) "：";color:#666}
+#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%;max-width:none;order:-2}
+#zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
+#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
 """
 
@@ -292,9 +293,19 @@ def _safe_tables(markdown: str) -> str:
     return "\n".join(lines)
 
 
+#: the words of a 结果 column, each with its colour
+_STATE = {
+    "过": "yes",
+    "没过": "no",
+    "成立": "yes",
+    "不成立": "no",
+    "说不清": "unsure",
+}
+
+
 def _label_tables(body: str) -> str:
-    """In the front: each cell knows its column's name, a table of words may become cards on a phone, and 过 / 没过 get
-    their colour."""
+    """In the front: each cell knows its column's name, a table of words may become cards on a phone, and the word of a
+    result gets its colour."""
 
     def table(m: "re.Match[str]") -> str:
         t = m[0]
@@ -314,7 +325,7 @@ def _label_tables(body: str) -> str:
                 word = re.sub(r"<[^>]+>", "", c[2]).strip()
                 longest = max(longest, len(word))
                 name = names[k] if k < len(names) else ""
-                state = {"过": "yes", "没过": "no", "成立": "yes", "不成立": "no"}.get(word)
+                state = _STATE.get(word)
                 state = state or ("short" if len(word) <= 12 else None)
                 cls = f' class="{state}"' if state else ""
                 return f'<td{c[1]}{cls} data-th="{html.escape(name)}">{c[2]}</td>'
@@ -409,6 +420,7 @@ _SECTION = re.compile(
     re.S,
 )
 _BUILT = re.compile(r'<meta name="built-by"[^>]*>')
+_NOTE = re.compile(r'<div class="note">这一页是.*?</div>\n?', re.S)
 TEARSHEET_LINE = "这是程序自动出的英文成绩单，只列一个组合的收益、回撤和波动，不下结论。它属于哪张卡、说明什么，看那张卡的报告。"
 
 
@@ -427,9 +439,12 @@ def put_front(
     if _BUILT.search(page[:4000]) and '<details class="original"' not in page:
         start, end = page.find('<h1 id="'), page.rfind("</main>")
         if 0 < start < end and zh_words_low(page[start:end]):
+            # the line that says what the English text is stands with it
+            note = _NOTE.search(page[:start])
+            said = note[0] if note else ""
             page = (
-                f'{page[:start]}<details class="original" lang="en"><summary>{_original(True, day)}</summary>\n'
-                f"{page[start:end]}</details>\n{page[end:]}"
+                f'{page[:start].replace(said, "", 1)}<details class="original" lang="en">'
+                f"<summary>{_original(True, day)}</summary>\n{said}{page[start:end]}</details>\n{page[end:]}"
             )
     at = re.search(r"<main[^>]*>\n?", page) or re.search(r"<body[^>]*>\n?", page)
     if at:

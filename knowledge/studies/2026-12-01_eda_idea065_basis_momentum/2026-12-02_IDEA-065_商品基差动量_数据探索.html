@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="92afc3e5bf2e2538e10757d6fdeda3bbfdb5b50a8fbdacda743520df229c1d43">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="3375f12aea87d800aa05dff76dd5e50f7a9b4f7e4049a57c064f7fa8fd3e2360">
+<meta name="front-sha256" content="71bdc99264be1d7ece08ee5dde9ed568a1cd3391b77c28842157cf71def28a37">
 <title>IDEA-065 商品近月合约一直跑赢次月，能说明之后还会涨吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -37,9 +37,11 @@ img{max-width:100%;height:auto}
 #zh-front table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}
 #zh-front th,#zh-front td{border:1px solid #e7e7e7;padding:5px 9px;text-align:left;vertical-align:top;font-size:15px}
 #zh-front th{background:#f6f7f9;white-space:nowrap}
-#zh-front td.yes{color:#1a7f37;font-weight:600;white-space:nowrap}
-#zh-front td.no{color:#b42318;font-weight:600;white-space:nowrap}
-#zh-front img{max-width:100%;height:auto}
+#zh-front :is(td.yes,td.no,td.unsure){font-weight:600;white-space:nowrap}
+#zh-front td.yes{color:#1a7f37}
+#zh-front td.no{color:#b42318}
+#zh-front td.unsure{color:#5f5f5f}
+#zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
 #zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
 details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
 details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
@@ -50,10 +52,9 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 #zh-front table.stack tr{display:flex;flex-wrap:wrap;gap:2px 10px;border:1px solid #e7e7e7;border-radius:6px;padding:8px 10px;margin:0 0 8px}
 #zh-front table.stack td{border:0;padding:0;font-size:15px;flex:1 1 100%}
 #zh-front table.stack td.short{flex:0 1 auto}
-#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%}
-#zh-front table.stack td.yes,#zh-front table.stack td.no{order:-1;flex:0 0 auto;margin-left:auto}
-#zh-front table.stack td:first-child{order:-2}
-#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no)::before{content:attr(data-th) "：";color:#666}
+#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%;max-width:none;order:-2}
+#zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
+#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
 </style>
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
@@ -62,7 +63,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-065-商品近月合约一直跑赢次月能说明之后还会涨吗">IDEA-065 商品近月合约一直跑赢次月，能说明之后还会涨吗？</h1>
-<p class="answer">结论：还没有答案。想法里能描述的几环大多看得到，但从来没有拿它去比过之后的收益，所以是&quot;没检验&quot;，不是&quot;被推翻&quot;；而且能打分的商品太少，单独做站不住。</p>
+<p class="answer">结论：还没有答案。想法里能描述的几环大多看得到，但从来没有拿它去比过之后的收益，所以是“没检验”，不是“被推翻”；而且能打分的商品太少，单独做站不住。</p>
 <p>这一页的数据来自期货交易所，交易所不许公开转载，所以这里只写文字，数字见下面的原文。</p>
 <h2 id="zh-想法">想法</h2>
 <p>商品期货有好几个到期月。做套期保值的人和指数基金多半挤在最近的一个月，快到期时又一起搬到下一个月。接他们单子的人本钱有限，两个月份的价格就会被挤歪。如果过去一年近月一直跑赢次月，说明挤得厉害，接单的人应该拿到更多报酬。付钱的是非要在近月持仓的人。它怕三件事：市场大乱时价格乱跳，股市长期下跌时商品一起跌，做的人太多之后报酬变薄。</p>
@@ -91,7 +92,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   <th>环节</th>
   <th>想法若是对的，应该看到</th>
   <th>结果</th>
-  <th>关键数字</th>
+  <th>实际看到</th>
 </tr>
 </thead>
 <tbody>
@@ -101,7 +102,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">谁在付钱</td>
   <td data-th="想法若是对的，应该看到">快到期时，持仓集中从近月搬走</td>
   <td class="yes" data-th="结果">成立</td>
-  <td data-th="关键数字">八种都是；但到期本身就会这样</td>
+  <td data-th="实际看到">八种都是；但到期本身就会这样</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -109,7 +110,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">压力</td>
   <td data-th="想法若是对的，应该看到">市场越乱，两个月份的差价动得越大</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">多数商品是，铜和大豆不是</td>
+  <td class="short" data-th="实际看到">多数商品是，铜和大豆不是</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -117,7 +118,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">痕迹</td>
   <td data-th="想法若是对的，应该看到">差价大动的月份，持仓也在搬</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">天然气例外</td>
+  <td class="short" data-th="实际看到">天然气例外</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -125,7 +126,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">痕迹</td>
   <td data-th="想法若是对的，应该看到">打分不是动量或持有收益换个名字</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">和两者都只有一点像</td>
+  <td class="short" data-th="实际看到">和两者都只有一点像</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -133,7 +134,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">痕迹</td>
   <td class="short" data-th="想法若是对的，应该看到">排在两头的商品会换</td>
   <td class="yes" data-th="结果">成立</td>
-  <td data-th="关键数字">商品太少，这一条几乎自动成立</td>
+  <td data-th="实际看到">商品太少，这一条几乎自动成立</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -141,7 +142,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">收益</td>
   <td data-th="想法若是对的，应该看到">八种商品有足够多互不相干的机会</td>
   <td class="yes" data-th="结果">成立</td>
-  <td data-th="关键数字">过线不多；只算能打分的就更勉强</td>
+  <td data-th="实际看到">过线不多；只算能打分的就更勉强</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -149,15 +150,15 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">收益</td>
   <td class="short" data-th="想法若是对的，应该看到">排名能维持一个月</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">每月变得很少</td>
+  <td class="short" data-th="实际看到">每月变得很少</td>
 </tr>
 <tr>
   <td class="short" data-th="
 
   环节">失效：波动突然变大</td>
   <td class="short" data-th="想法若是对的，应该看到">排名被打乱</td>
-  <td class="short" data-th="结果">说不清</td>
-  <td class="short" data-th="关键数字">几乎没有差别</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">几乎没有差别</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -165,7 +166,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">失效：股市长期下跌</td>
   <td class="short" data-th="想法若是对的，应该看到">商品一起跌</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">看得到，但只有很少几天</td>
+  <td class="short" data-th="实际看到">看得到，但只有很少几天</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -173,7 +174,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">失效：2021 年之后</td>
   <td class="short" data-th="想法若是对的，应该看到">做的人多了，差别缩小</td>
   <td class="no" data-th="结果">不成立</td>
-  <td class="short" data-th="关键数字">差别反而变大</td>
+  <td class="short" data-th="实际看到">差别反而变大</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -181,11 +182,11 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">失效：少数几天说了算</td>
   <td data-th="想法若是对的，应该看到">打分不是由几天的暴涨暴跌决定的</td>
   <td class="yes" data-th="结果">成立</td>
-  <td data-th="关键数字">平常不是；原油在 2021 年春天是例外</td>
+  <td data-th="实际看到">平常不是；原油在 2021 年春天是例外</td>
 </tr>
 </tbody>
 </table>
-<p>&quot;失效&quot;里，股市下跌那一行成立，说明毛病确实在；最后一行成立，说明毛病不在。</p>
+<p>“失效”里，股市下跌那一行成立，说明毛病确实在；最后一行成立，说明毛病不在。</p>
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员建议不单独检验，只把打分留着，以后做商品组合时当一个参考。理由有两条。一是八种商品只有六种能打分，这条今天还算数。二是当时算下来，检验很难看出这么小的效果；这把尺子在 2026-12-21 已经废掉，只当历史看。现在的决定和理由写在卡片页。</p>
 </section>

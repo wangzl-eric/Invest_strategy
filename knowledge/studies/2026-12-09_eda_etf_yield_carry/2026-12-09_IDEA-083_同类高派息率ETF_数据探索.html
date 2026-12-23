@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="7a3173642348291d6f66e1a53610f64f6e85731e58fe305fd12b6362ef18abe9">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="735e7325e16092f4ef1af27e2e3044653941875b542b6c32d6d7f0dcc06da738">
+<meta name="front-sha256" content="dae530638bc3d194aa7a92f62efdaf3b3103fc02907e2bbe455153bbbb3f424d">
 <title>IDEA-083 同一类 ETF 里，派息率高的会跑赢吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -37,9 +37,11 @@ img{max-width:100%;height:auto}
 #zh-front table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}
 #zh-front th,#zh-front td{border:1px solid #e7e7e7;padding:5px 9px;text-align:left;vertical-align:top;font-size:15px}
 #zh-front th{background:#f6f7f9;white-space:nowrap}
-#zh-front td.yes{color:#1a7f37;font-weight:600;white-space:nowrap}
-#zh-front td.no{color:#b42318;font-weight:600;white-space:nowrap}
-#zh-front img{max-width:100%;height:auto}
+#zh-front :is(td.yes,td.no,td.unsure){font-weight:600;white-space:nowrap}
+#zh-front td.yes{color:#1a7f37}
+#zh-front td.no{color:#b42318}
+#zh-front td.unsure{color:#5f5f5f}
+#zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
 #zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
 details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
 details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
@@ -50,10 +52,9 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 #zh-front table.stack tr{display:flex;flex-wrap:wrap;gap:2px 10px;border:1px solid #e7e7e7;border-radius:6px;padding:8px 10px;margin:0 0 8px}
 #zh-front table.stack td{border:0;padding:0;font-size:15px;flex:1 1 100%}
 #zh-front table.stack td.short{flex:0 1 auto}
-#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%}
-#zh-front table.stack td.yes,#zh-front table.stack td.no{order:-1;flex:0 0 auto;margin-left:auto}
-#zh-front table.stack td:first-child{order:-2}
-#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no)::before{content:attr(data-th) "：";color:#666}
+#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%;max-width:none;order:-2}
+#zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
+#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
 </style>
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
@@ -114,7 +115,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">痕迹</td>
   <td class="short" data-th="想法若是对的，应该看到">恐慌时，派息的差距变大</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td data-th="关键数字">熊市里宽 38%，波动突然变大时 -2%</td>
 </tr>
 <tr>
@@ -122,7 +123,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">收益</td>
   <td class="short" data-th="想法若是对的，应该看到">派息高的下个月涨得多</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td class="short" data-th="关键数字">没有做</td>
 </tr>
 <tr>
@@ -130,7 +131,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">收益</td>
   <td class="short" data-th="想法若是对的，应该看到">比动量更好用</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td class="short" data-th="关键数字">没有做</td>
 </tr>
 <tr>
@@ -146,7 +147,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">失效：长熊市</td>
   <td class="short" data-th="想法若是对的，应该看到">派息高的正是跌得最惨的</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td data-th="关键数字">信用债是（-0.73），美国股票相反</td>
 </tr>
 <tr>
@@ -178,7 +179,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">失效：2021 年之后</td>
   <td class="short" data-th="想法若是对的，应该看到">做的人多了，效果变弱</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td class="short" data-th="关键数字">只数了月份，57 个</td>
 </tr>
 <tr>
@@ -210,7 +211,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">尺子：资本利得分红</td>
   <td class="short" data-th="想法若是对的，应该看到">占比很小</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td data-th="关键数字">供应商没有单独标出，查不了</td>
 </tr>
 <tr>
@@ -218,7 +219,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">尺子：特别分红有几笔</td>
   <td class="short" data-th="想法若是对的，应该看到">只记录，不判断</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td class="short" data-th="关键数字">一共 249 笔</td>
 </tr>
 <tr>
@@ -226,7 +227,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">尺子：多久分一次</td>
   <td class="short" data-th="想法若是对的，应该看到">只记录，不判断</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td data-th="关键数字">债券按月，美国股票多数按季</td>
 </tr>
 <tr>
@@ -234,7 +235,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">尺子：抗通胀国债</td>
   <td class="short" data-th="想法若是对的，应该看到">派息随通胀大起大落</td>
-  <td class="short" data-th="结果">说不清</td>
+  <td class="unsure" data-th="结果">说不清</td>
   <td data-th="关键数字">2022 年 6.96%，同类 2.31%</td>
 </tr>
 <tr>
@@ -271,7 +272,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 </tr>
 </tbody>
 </table>
-<p>&quot;失效&quot;几行写&quot;成立&quot;，意思是这个毛病在数据里看得到。</p>
+<p>“失效”几行写“成立”，意思是这个毛病在数据里看得到。</p>
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员建议关闭。主要理由今天还算数：基金最多的美国股票里，派息高的是防守型，和想法讲的风险补偿是两回事。当时另一个理由是算下来检验很难看出效果，这把尺子在 2026-12-21 已经废掉，只当历史看。信用债那 8 只，之后的收益也一直没有比过。现在的决定和理由写在卡片页。</p>
 </section>

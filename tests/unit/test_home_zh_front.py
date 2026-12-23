@@ -215,6 +215,14 @@ class TestPage:
         assert len({len(re.findall(r"<t[hd]", r)) for r in rows}) == 1
         assert "after the |r| control" in table
 
+    def test_the_three_results_are_shown_alike(self):
+        rows = "".join(f"| 环 | 应该看到的很长很长的一句话 | {w} | 数 |\n" for w in zh_front.RESULTS)
+        text = f"# 题\n\n| 环节 | 应该看到 | 结果 | 关键数字 |\n|---|---|---|---|\n{rows}"
+        page, _, _ = mdhtml.render_front(zh_front.Front("题", text), "x", None)
+        got = re.findall(r'<td class="(\w+)" data-th="结果">(.*?)</td>', page)
+        assert got == [("yes", "成立"), ("no", "不成立"), ("unsure", "说不清")]
+        assert all(f"td.{c}" in mdhtml.FRONT_CSS for c, _ in got)
+
 
 class TestMarkedSection:
     FRONT = zh_front.Front("标题", "# 标题\n\n结论：没有。\n")
@@ -234,12 +242,15 @@ class TestMarkedSection:
         words = "word another thing " * 30
         own = (
             '<html><head><meta name="built-by" content="build_page.py"></head><body><main>\n'
+            '<div class="note">这一页是 eda.md 原样转成的网页，仍是英文。</div>\n'
             f'<section id="lead-note">主管的话</section>\n<h1 id="t">T</h1><p>{words}</p>\n</main></body></html>'
         )
         page, _ = mdhtml.put_front(own, self.FRONT, "x", None, "2026-12-07")
         assert '<section id="lead-note">主管的话</section>' in page
         fold = page.index('<details class="original"')
-        assert page.index("主管的话") < fold < page.index('<h1 id="t">')
+        assert page.index("主管的话") < fold < page.index("这一页是 eda.md")
+        assert page.index("这一页是 eda.md") < page.index('<h1 id="t">')
+        assert page.count("这一页是") == 1
         again, _ = mdhtml.put_front(page, self.FRONT, "x", None, "2026-12-07")
         assert again == page
 

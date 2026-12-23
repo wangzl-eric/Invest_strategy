@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="ea786fea7632eeda9c108a84c45b1ee907565a22ebf3f067a1c7c11ab56c0fec">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="797710f3702d7239e030a61ef99e873ea1e857a39606a5e7664470b1aa9a0e03">
+<meta name="front-sha256" content="b56a3a2d592160ce9acc5cee7ebfa39f23956bb5d223ed01abd723b8ce61936e">
 <title>IDEA-061 商品期货里，怕跌的生产商真的在付钱给投机者吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -37,9 +37,11 @@ img{max-width:100%;height:auto}
 #zh-front table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}
 #zh-front th,#zh-front td{border:1px solid #e7e7e7;padding:5px 9px;text-align:left;vertical-align:top;font-size:15px}
 #zh-front th{background:#f6f7f9;white-space:nowrap}
-#zh-front td.yes{color:#1a7f37;font-weight:600;white-space:nowrap}
-#zh-front td.no{color:#b42318;font-weight:600;white-space:nowrap}
-#zh-front img{max-width:100%;height:auto}
+#zh-front :is(td.yes,td.no,td.unsure){font-weight:600;white-space:nowrap}
+#zh-front td.yes{color:#1a7f37}
+#zh-front td.no{color:#b42318}
+#zh-front td.unsure{color:#5f5f5f}
+#zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
 #zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
 details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
 details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
@@ -50,10 +52,9 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 #zh-front table.stack tr{display:flex;flex-wrap:wrap;gap:2px 10px;border:1px solid #e7e7e7;border-radius:6px;padding:8px 10px;margin:0 0 8px}
 #zh-front table.stack td{border:0;padding:0;font-size:15px;flex:1 1 100%}
 #zh-front table.stack td.short{flex:0 1 auto}
-#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%}
-#zh-front table.stack td.yes,#zh-front table.stack td.no{order:-1;flex:0 0 auto;margin-left:auto}
-#zh-front table.stack td:first-child{order:-2}
-#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no)::before{content:attr(data-th) "：";color:#666}
+#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%;max-width:none;order:-2}
+#zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
+#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
 </style>
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
@@ -94,7 +95,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   <th>环节</th>
   <th>想法若是对的，应该看到</th>
   <th>结果</th>
-  <th>关键数字</th>
+  <th>实际看到</th>
 </tr>
 </thead>
 <tbody>
@@ -104,7 +105,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">谁在付钱</td>
   <td data-th="想法若是对的，应该看到">多数商品的生产商大多数时间净卖出</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">只有布伦特原油例外</td>
+  <td class="short" data-th="实际看到">只有布伦特原油例外</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -112,23 +113,23 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">压力从哪来</td>
   <td data-th="想法若是对的，应该看到">生产商卖的由投机基金和银行接走</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">几乎全部接走</td>
+  <td class="short" data-th="实际看到">几乎全部接走</td>
 </tr>
 <tr>
   <td class="short" data-th="
 
   环节">压力从哪来</td>
   <td class="short" data-th="想法若是对的，应该看到">市场动荡时投机资金会撤</td>
-  <td class="short" data-th="结果">说不清</td>
-  <td class="short" data-th="关键数字">只在少数几次大事件后明显</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">只在少数几次大事件后明显</td>
 </tr>
 <tr>
   <td class="short" data-th="
 
   环节">压力从哪来</td>
   <td data-th="想法若是对的，应该看到">卖压的排名会变，不是固定名单</td>
-  <td class="short" data-th="结果">说不清</td>
-  <td class="short" data-th="关键数字">一年后大半不变，偏固定</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">一年后大半不变，偏固定</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -136,7 +137,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">留下的痕迹</td>
   <td class="short" data-th="想法若是对的，应该看到">卖压重的商品近月更贵</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">方向对，但很弱</td>
+  <td class="short" data-th="实际看到">方向对，但很弱</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -144,7 +145,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">留下的痕迹</td>
   <td class="short" data-th="想法若是对的，应该看到">卖压不只是去年涨跌的影子</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">重合不多</td>
+  <td class="short" data-th="实际看到">重合不多</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -152,15 +153,15 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">留下的痕迹</td>
   <td data-th="想法若是对的，应该看到">卖压不是利差或惯性换了名字</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">大部分是它自己的信息</td>
+  <td class="short" data-th="实际看到">大部分是它自己的信息</td>
 </tr>
 <tr>
   <td class="short" data-th="
 
   环节">收益</td>
   <td data-th="想法若是对的，应该看到">二十种商品里有足够多各走各的</td>
-  <td class="short" data-th="结果">说不清</td>
-  <td class="short" data-th="关键数字">刚好在当时的界线附近</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">刚好在当时的界线附近</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -168,15 +169,15 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">收益</td>
   <td data-th="想法若是对的，应该看到">排的是商品，不只是四个大类</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">大类只能解释一部分</td>
+  <td class="short" data-th="实际看到">大类只能解释一部分</td>
 </tr>
 <tr>
   <td class="short" data-th="
 
   环节">什么时候失灵：口径不同</td>
   <td data-th="想法若是对的，应该看到">论文用的旧分类和这里的生产商一致</td>
-  <td class="short" data-th="结果">说不清</td>
-  <td data-th="关键数字">多数一致，原油和天然气不一致</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td data-th="实际看到">多数一致，原油和天然气不一致</td>
 </tr>
 <tr>
   <td data-th="
@@ -184,7 +185,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">什么时候失灵：2021 年以后</td>
   <td data-th="想法若是对的，应该看到">接手的钱多了，卖压的差距变窄</td>
   <td class="no" data-th="结果">不成立</td>
-  <td data-th="关键数字">没有变窄，这个担心没有出现</td>
+  <td data-th="实际看到">没有变窄，这个担心没有出现</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -192,15 +193,15 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">什么时候失灵：股市大跌</td>
   <td class="short" data-th="想法若是对的，应该看到">商品一起跌，排队没有用</td>
   <td class="yes" data-th="结果">成立</td>
-  <td data-th="关键数字">会更同步，但样本里只有很短的一段</td>
+  <td data-th="实际看到">会更同步，但样本里只有很短的一段</td>
 </tr>
 <tr>
   <td class="short" data-th="
 
   环节">什么时候失灵：美元大涨</td>
   <td class="short" data-th="想法若是对的，应该看到">商品被美元带着一起动</td>
-  <td class="short" data-th="结果">说不清</td>
-  <td class="short" data-th="关键数字">几乎看不出差别</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">几乎看不出差别</td>
 </tr>
 </tbody>
 </table>

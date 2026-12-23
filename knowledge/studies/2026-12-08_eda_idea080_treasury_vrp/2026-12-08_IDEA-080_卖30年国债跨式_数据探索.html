@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="e353b0b319decba038aefddd0be9f2c74469234ab32bbd3c383b8af4cdec7ca4">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="d9b55fc38831643090c7c367698a0b18437626b48834a55774679317a495a7cd">
+<meta name="front-sha256" content="d9d050d8413492cceb5f1b73892d4100e2cf3e5716c8a45decfb36ecfbf37412">
 <title>IDEA-080 每月卖三十年期国债期货的期权，能收到保险费吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -37,9 +37,11 @@ img{max-width:100%;height:auto}
 #zh-front table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}
 #zh-front th,#zh-front td{border:1px solid #e7e7e7;padding:5px 9px;text-align:left;vertical-align:top;font-size:15px}
 #zh-front th{background:#f6f7f9;white-space:nowrap}
-#zh-front td.yes{color:#1a7f37;font-weight:600;white-space:nowrap}
-#zh-front td.no{color:#b42318;font-weight:600;white-space:nowrap}
-#zh-front img{max-width:100%;height:auto}
+#zh-front :is(td.yes,td.no,td.unsure){font-weight:600;white-space:nowrap}
+#zh-front td.yes{color:#1a7f37}
+#zh-front td.no{color:#b42318}
+#zh-front td.unsure{color:#5f5f5f}
+#zh-front img{display:block;max-width:100%;height:auto;margin:10px 0}
 #zh-front summary,details.original>summary{cursor:pointer;color:#1553a8}
 details.original{border-top:1px solid #e7e7e7;margin-top:32px;padding-top:14px}
 details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
@@ -50,10 +52,9 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 #zh-front table.stack tr{display:flex;flex-wrap:wrap;gap:2px 10px;border:1px solid #e7e7e7;border-radius:6px;padding:8px 10px;margin:0 0 8px}
 #zh-front table.stack td{border:0;padding:0;font-size:15px;flex:1 1 100%}
 #zh-front table.stack td.short{flex:0 1 auto}
-#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%}
-#zh-front table.stack td.yes,#zh-front table.stack td.no{order:-1;flex:0 0 auto;margin-left:auto}
-#zh-front table.stack td:first-child{order:-2}
-#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no)::before{content:attr(data-th) "：";color:#666}
+#zh-front table.stack td:first-child{font-weight:600;flex:1 1 60%;max-width:none;order:-2}
+#zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
+#zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
 </style>
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
@@ -94,7 +95,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   <th>环节</th>
   <th>想法若是对的，应该看到</th>
   <th>结果</th>
-  <th>关键数字</th>
+  <th>实际看到</th>
 </tr>
 </thead>
 <tbody>
@@ -104,31 +105,31 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">谁在付钱</td>
   <td class="short" data-th="想法若是对的，应该看到">市场上长期有大量国债期权</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">每一年都有不小的规模</td>
+  <td class="short" data-th="实际看到">每一年都有不小的规模</td>
 </tr>
 <tr>
   <td class="short" data-th="
 
   环节">压力从哪来</td>
   <td data-th="想法若是对的，应该看到">股债反着走时，看涨期权更抢手</td>
-  <td class="short" data-th="结果">说不清</td>
-  <td class="short" data-th="关键数字">多数时候反而是看跌的更贵</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">多数时候反而是看跌的更贵</td>
 </tr>
 <tr>
   <td class="short" data-th="
 
   环节">留下的痕迹</td>
   <td class="short" data-th="想法若是对的，应该看到">期权比刚发生的波动贵</td>
-  <td class="short" data-th="结果">说不清</td>
-  <td class="short" data-th="关键数字">几乎一样，接近不成立</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">几乎一样，接近不成立</td>
 </tr>
 <tr>
   <td data-th="
 
   环节">什么时候失灵：公布数据的日子</td>
   <td data-th="想法若是对的，应该看到">波动集中在公布数据和议息的日子</td>
-  <td class="short" data-th="结果">说不清</td>
-  <td data-th="关键数字">就业数据日波动大，议息日反而比平常安静</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td data-th="实际看到">就业数据日波动大，议息日反而比平常安静</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -136,7 +137,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">收益</td>
   <td class="short" data-th="想法若是对的，应该看到">每月都卖，扣成本后能赚</td>
   <td class="no" data-th="结果">不成立</td>
-  <td class="short" data-th="关键数字">扣成本后是亏的</td>
+  <td class="short" data-th="实际看到">扣成本后是亏的</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -144,7 +145,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">收益</td>
   <td class="short" data-th="想法若是对的，应该看到">入场时越贵，赚得越多</td>
   <td class="no" data-th="结果">不成立</td>
-  <td class="short" data-th="关键数字">看不出关系</td>
+  <td class="short" data-th="实际看到">看不出关系</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -152,7 +153,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">收益</td>
   <td data-th="想法若是对的，应该看到">只挑贵的时候卖，胜过每月都卖</td>
   <td class="no" data-th="结果">不成立</td>
-  <td class="short" data-th="关键数字">没有差别</td>
+  <td class="short" data-th="实际看到">没有差别</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -160,7 +161,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">收益</td>
   <td class="short" data-th="想法若是对的，应该看到">成本只占收入的一小部分</td>
   <td class="yes" data-th="结果">成立</td>
-  <td data-th="关键数字">占得不多，但比能赚到的还多</td>
+  <td data-th="实际看到">占得不多，但比能赚到的还多</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -168,15 +169,15 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">收益</td>
   <td data-th="想法若是对的，应该看到">检验足以看出预想大小的收益</td>
   <td class="yes" data-th="结果">成立</td>
-  <td data-th="关键数字">旧尺子，2026-12-21 已放弃，属于历史</td>
+  <td data-th="实际看到">旧尺子，2026-12-21 已放弃，属于历史</td>
 </tr>
 <tr>
   <td data-th="
 
   环节">什么时候失灵：资金涌向国债</td>
   <td class="short" data-th="想法若是对的，应该看到">冲击前信号会让人停手</td>
-  <td class="short" data-th="结果">说不清</td>
-  <td class="short" data-th="关键数字">查到的两次都没有停手</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">查到的两次都没有停手</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -184,15 +185,15 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">什么时候失灵：债券大跌</td>
   <td class="short" data-th="想法若是对的，应该看到">利率上升时期权不再偏贵</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">差价变成略低于零</td>
+  <td class="short" data-th="实际看到">差价变成略低于零</td>
 </tr>
 <tr>
   <td class="short" data-th="
 
   环节">什么时候失灵：加息周期</td>
   <td class="short" data-th="想法若是对的，应该看到">加息时差价消失</td>
-  <td class="short" data-th="结果">说不清</td>
-  <td class="short" data-th="关键数字">样本太少，看不出</td>
+  <td class="unsure" data-th="结果">说不清</td>
+  <td class="short" data-th="实际看到">样本太少，看不出</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -200,7 +201,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">什么时候失灵：股市动荡</td>
   <td class="short" data-th="想法若是对的，应该看到">和股指期权一起变动</td>
   <td class="yes" data-th="结果">成立</td>
-  <td data-th="关键数字">动荡时更同步；股指那一边用到有错的数据，只看方向</td>
+  <td data-th="实际看到">动荡时更同步；股指那一边用到有错的数据，只看方向</td>
 </tr>
 <tr>
   <td data-th="
@@ -208,7 +209,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">什么时候失灵：股债同涨同跌</td>
   <td data-th="想法若是对的，应该看到">波动更大，但期权并不更划算</td>
   <td class="yes" data-th="结果">成立</td>
-  <td data-th="关键数字">价格和实际波动一起变高，差价没变</td>
+  <td data-th="实际看到">价格和实际波动一起变高，差价没变</td>
 </tr>
 <tr>
   <td data-th="
@@ -216,7 +217,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">什么时候失灵：房贷再融资潮</td>
   <td class="short" data-th="想法若是对的，应该看到">实际波动变大，差价变薄</td>
   <td class="yes" data-th="结果">成立</td>
-  <td data-th="关键数字">用利率下降代替，没有直接的再融资数据</td>
+  <td data-th="实际看到">用利率下降代替，没有直接的再融资数据</td>
 </tr>
 </tbody>
 </table>

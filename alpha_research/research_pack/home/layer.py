@@ -64,6 +64,8 @@ html.rp body :is(td,th).rp-words{text-align:left}
  html.rp body td.rp-long{min-width:7em;white-space:normal}
  html.rp body tr>:first-child:not(.rp-num){white-space:normal!important;max-width:10em}
  html.rp body table.rp-stick tr>:first-child{min-width:5.5em}
+ html.rp body table.rp-stick tr>.rp-long:first-child{min-width:8.5em}
+ html.rp body .bc-table th{white-space:normal;vertical-align:bottom}
  html.rp body :is(img,video){max-width:100%;height:auto}
  html.rp body pre{white-space:pre-wrap;overflow-wrap:anywhere}
  html.rp body :is(p,li,h1,h2,h3,code,a){overflow-wrap:anywhere}
