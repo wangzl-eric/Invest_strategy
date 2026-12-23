@@ -2617,8 +2617,8 @@ def topic(
         f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}'
         + _outcome_pill(row)
         + (
-            a(f"{links.base}/basket?card={row.id}", "放进篮子看")
-            if row.outcome == "pass"
+            a(f"{links.base}/basket?card={row.id}#rh-bkout", "放进篮子看")
+            if row.outcome == "pass" and row.stage != "pool"
             else ""
         )
         + "</div>"

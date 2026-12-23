@@ -343,7 +343,8 @@ class Added:
     t: float
     money: float  # its share of `after`'s money, every strategy counted at its own saved size,
     risk: float  # and of its risk: half the money can be nearly all the risk
-    little_money: float  # its share of `little`'s money: one part in ten can be a fiftieth of the money
+    little_money: float  # its share of `little`'s money: one part in ten can be a fiftieth of the money,
+    little_risk: float  # and of its risk: under a tenth (LITTLE), and below 0 where it takes risk off the pool
     both_lost: float  # in how many of the market's bad months it and the pool both lost; NaN without a market
     own: pd.Series  # rows of `numbers`, all at 10% volatility: the newcomer,
     before: pd.Series  # the pool,
@@ -389,10 +390,14 @@ def against_pool(
         both_lost = float(down_together(pair, market)[0].at["own", "before"])
     years = (frame.index[-1] - frame.index[0]).days / 365.25
     tenth = LITTLE * alone.times[new]
+    r = corr["month"].value
+    step = risk_contributions(
+        np.array([1 - LITTLE, LITTLE]), np.array([[1, r], [r, 1]])
+    )
     line, gap, t = hurdle(
         float(table.at["own", "sharpe"]),
         float(table.at["before", "sharpe"]),
-        corr["month"].value,
+        r,
         years,
     )
     return Added(
@@ -406,6 +411,7 @@ def against_pool(
         money=float(after.times[new] / after.times.sum()),
         risk=float(after.risk[new]),
         little_money=float(tenth / (tenth + (1 - LITTLE) * before.times.sum())),
+        little_risk=float(step[1]),
         both_lost=both_lost,
         **{k: table.loc[k] for k in ("own", "before", "little", "after")},
     )

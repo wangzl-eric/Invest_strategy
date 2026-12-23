@@ -317,20 +317,21 @@ what is there. Read three things, in this order:
 2. **The bad months.** What each earned in SPY's worst tenth of months, and in how many of them both lost money. Two
    strategies that part company in calm years and fall together in a crash do not diversify. The correlation inside those
    months stands beside it, but does not decide: two books that lose in every one of them can still show a negative number.
-3. **Before and after,** at 10% volatility: Sharpe, drawdown and Calmar of the pool, with a tenth of the risk in the new
-   strategy, and with the share the chosen weighting gives it. The page says both shares, of the money and of the risk: half
-   the money can be nearly all the risk.
+3. **Before and after,** at 10% volatility: Sharpe, drawdown and Calmar of the pool, with a small part of the new strategy (one to
+   nine of the pool, both at the same volatility), and with the share the chosen weighting gives it. The page says both shares,
+   of the money and of the risk: half the money can be nearly all the risk, and the small part is often 4% of it, not a tenth.
 
 A saved book is worked out on paper, except a review of today, which saves its share-by-share replay as its curve. Where another run has
 a replay beside its book, the page asks the hurdle of both and answers with the worse one. IDEA-070 long only is the example: on paper 0.22 against a hurdle of 0.16, bought and sold in whole shares 0.07, so the
-answer is no for now: 卡片通过了，纸面也过了门槛，但逐股回放没过，先不加. A replay more than 0.10 below paper, as here, puts the whole basket's Sharpe by the replays under the headline too.
+answer is no for now: 卡片通过了，纸面也过了门槛，但逐股回放没过，先不加. That answer is the first line of the result. The basket's Sharpe stands under it, and where the replays make it lower, that number comes
+first: 0.38 for the pool with this one, 0.46 on paper, 0.52 for the pool alone.
 
 What it is not: a test, a gate or a registration. Every number is in sample, from the returns the recorded runs saved; nothing
 is run again and nothing is written to `strategy_pool`. 存下这个篮子 only keeps a basket on the owner's own list. A strategy
 still enters as a candidate through `review run`, and `pool promote` still takes the owner's word. The page counts the
 different baskets that were looked at; one strategy read beside the pool is one of them, and so are the same strategies under
-another weighting. If one becomes a card, that count goes into its `n_trials`: the best of many looks good by luck. A run whose spec folder holds `WITHHELD.md` is marked
-只在本机看，不要外传: its numbers stay out of git, PRs and messages. The calculation is `alpha_research/portfolio/basket.py`; how the page works is in
+another weighting (of two strategies the first three weightings are the same basket and count once). If one becomes a card, that count goes into its `n_trials`: the best of many looks good by luck. A run whose spec folder holds `WITHHELD.md` is marked
+只在本机看，不要外传: its numbers stay out of git, PRs and messages. A book without the mark is not cleared by that. The calculation is `alpha_research/portfolio/basket.py`; how the page works is in
 [research_home_page.md](research_home_page.md#the-strategy-basket-g278-owner-by-voice-2026-12-23).
 
 ### Research-only futures books (UP-6, DX40)

@@ -293,9 +293,12 @@ def test_against_the_pool_before_and_after(four):
         (four["a"].std() / (four["a"].std() + four["b"].std()), 0.5)
     )
     own = f / f.std()
-    assert out.little["sharpe"] == pytest.approx(
-        sharpe(0.9 * own["a"] + 0.1 * own["b"])
-    )
+    small = 0.9 * own["a"] + 0.1 * own["b"]
+    assert out.little["sharpe"] == pytest.approx(sharpe(small))
+    # what the small step takes of the risk: its part of the months' variance, with both at one volatility
+    r = out.corr["month"].value
+    part = 0.1 * (0.1 + 0.9 * r) / (0.1**2 + 0.9**2 + 2 * 0.1 * 0.9 * r)
+    assert out.little_risk == pytest.approx(part) and 0 < part < 0.1
     assert out.line == pytest.approx(out.corr["month"].value * out.before["sharpe"])
     assert (out.gap > 0) == (out.own["sharpe"] > out.line)
     lost = bk.monthly(own * 0.10 / np.sqrt(252)) < 0  # each at 10% volatility
@@ -347,6 +350,19 @@ def test_half_the_money_is_not_half_the_risk(four):
     assert out.risk == pytest.approx((16 + 4 * r) / (17 + 8 * r))
     # and one part of it to nine of the pool, both at 10% volatility, is a fortieth of the money beside nine tenths
     assert out.little_money == pytest.approx(0.025 / 0.925)
+
+
+def test_a_small_step_of_the_pool_itself_is_a_tenth_and_one_against_it_less_than_none(
+    four,
+):
+    same = bk.against_pool("b", {"a": four["a"], "b": four["a"]})
+    assert same.little_risk == pytest.approx(0.1)
+    against = bk.against_pool("b", {"a": four["a"], "b": four["c"] / 90 - four["a"]})
+    r = against.corr["month"].value
+    assert r < -0.9 and against.little_risk == pytest.approx(
+        0.1 * (0.1 + 0.9 * r) / (0.82 + 0.18 * r)
+    )
+    assert against.little_risk < -0.05
 
 
 def test_losing_together_is_counted_since_the_correlation_there_cannot_say_it():

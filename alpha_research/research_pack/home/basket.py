@@ -63,6 +63,8 @@ TIERS = {
 ACTIONS = ("look", "keep", "drop")
 #: beside every number that rests on a run whose spec folder holds WITHHELD.md (G262)
 PRIVATE = "只在本机看，不要外传（交易所授权）"
+#: said of a review that gave no PASS, wherever its book or its pool entry stands
+NOT_CLEARED = "评审还没过"
 #: the three curves: key, id in the lineage registry and name, colour, dash
 LINES = {
     "basket": ("M-228 策略篮子：勾选的几条策略放在一起", "#1f5fbf", "solid"),
@@ -87,7 +89,9 @@ class Item:
     tier: str = ""
     title: str = ""  # its card's line in Chinese
     private: bool = False  # its numbers may not leave this computer (WITHHELD.md)
-    stage: str = ""  # how far a member of the pool is: 候选, 模拟盘, 实盘
+    state: str = ""  # its card's pill: 没通过, 还没定论, 入池备选
+    stage: str = ""  # how far a member of the pool is, and whether its review was cleared: 候选，正式评审还没过
+    long_too: bool = False  # the same run saved a long-only book as well
     unpaid: bool = False  # part of the bill rate is still in it: _cash_left could not tell how much
     funded: bool = True  # it ties up money, so more than 1 time of it is borrowed; a self-financing book does not
     #: the same book bought and sold in whole shares (_replayed): its daily return above cash
@@ -228,6 +232,9 @@ def saved_books(
         what, weights, replay = "研究里存下来的账，只有每日收益", None, {}
         if c.kind == "review":
             what, weights = "正式评审的账", run / "weights.parquet"
+            if c.verdict != "PASS":
+                forced = pipeline.RUN_ZH["FORCED"]
+                what += f"（{forced if c.verdict == 'FORCED' else NOT_CLEARED}）"
             replay = _replayed(reader, run / "stages", "design", lambda: c.cash)
         elif c.kind == "condition":
             what, weights = "加了门控的账", run.parent / "03_scores/weights_gated.parquet"
@@ -329,7 +336,9 @@ def shelf(
             books = saved_books(c, reader, key, name, tier) if c else []
             more = {
                 "title": title,
+                "state": pill[1],
                 "stage": stage,
+                "long_too": any(b.held for b in books),
                 "private": c is not None and _withheld(rows.get(card), c.run),
             }
             line.items = [replace(b, **more) for b in books]
@@ -351,7 +360,8 @@ def shelf(
             ("pool", page.STATE_ZH["pool"]),  # the home page's own word for it
             c.model if short else p["strategy_id"],
             f"{c.model} {short}" if short else p["strategy_id"],
-            pipeline.POOL_ZH.get(p["state"], p["state"]),
+            pipeline.POOL_ZH.get(p["state"], p["state"])
+            + ("" if p.get("verdict") == "PASS" else f"，正式{NOT_CLEARED}"),
         )
     inside = {p["run"] for p in members}
     for r in v.rows:
@@ -623,7 +633,6 @@ ROWS = (
 
 #: a saved book whose Sharpe ratio is more than this above its replay's is called better on paper
 PAPER_BETTER = 0.10
-COMPARE = "不能照着持有，只作比较"
 NO_WEIGHTS = "持仓没存下来"
 #: what the lead's study of the weightings found (2026-12-23)
 TRIED = "试过的办法里，没有一个在样本外稳定地好过同样波动。"
@@ -656,37 +665,67 @@ def _better_on_paper(r: Result, i: Item) -> str:
     return f"纸面曲线比{'真正能持有' if i.held else '逐股买卖'}的版本好，按后者看。"
 
 
+def _compare(i: Item) -> str:
+    """What a book that cannot be held as it stands is here for, and which one can."""
+    if NO_WEIGHTS in i.what:
+        return f"{NO_WEIGHTS}，看不出做没做空，只作比较"
+    return "多空的版本只作比较" + ("；真要放进去的是只做多的那一版" if i.long_too else "，因为 ETF 只能做多")
+
+
+def _unsettled(state: str) -> str:
+    """How a card that did not pass stands, by the word of its pill."""
+    return "卡片没通过" if state == pipeline.OUTCOME_ZH["fail"] else "还没有定论"
+
+
 def _panel(title: str, sub: str, body: str) -> str:
     return f'<section class="panel"><div class="phead"><h2>{title}</h2><p class="sub">{sub}</p></div>{body}</section>'
 
 
 def _answers(r: Result) -> str:
-    """The question the page is for, answered in one line."""
+    """The question the page is for, answered in one line; '' when nothing ticked stands outside the pool."""
     said: Dict[str, List[str]] = {}
     for i, a, real in r.added:
         said.setdefault(_answer(i, a, real), []).append(i.name)
-    if not said:
-        return ""
-    line = "；".join(f"{_names(names)}，{answer}" for answer, names in said.items())
-    return f"<p>值不值得加进池子：{line}。</p>"
+    line = "。".join(f"{_names(names)}，{answer}" for answer, names in said.items())
+    return f"值不值得加进池子：{line}" if line else ""
 
 
-def _by_replay(r: Result) -> str:
-    """The basket's Sharpe ratio with every replay in place of its book, said under the headline when one of its books is
-    better on paper."""
-    paper = r.table.at["basket", "sharpe"]
-    now = f"还是 {_two(r.sold)}"
-    if _apart(r.sold, paper) != "一样":
-        now = f"是 {_two(r.sold)}，不是 {_two(paper)}"
-    text = f"把有回放的换成逐股回放，篮子的夏普{now}"
-    if r.pool and set(r.chosen) != set(r.pool):
-        gap = _apart(r.sold, r.table.at["pool", "sharpe"])
-        text += "，和池子一样" if gap == "一样" else f"，比池子{gap}"
+def _in_numbers(r: Result) -> Tuple[str, str]:
+    """(the basket beside the pool in one sentence, what that sentence leaves out).
+
+    The worse of paper and replay speaks first, as it decides in :func:`_weaker`: the basket's Sharpe ratio with every
+    replay in place of its book, where that is lower. So it does where the two are level and one of the books is better on
+    paper."""
+    mine = r.table.loc["basket"]
+    paper, fell = _two(mine["sharpe"]), _pct(mine["max_dd"])
+    itself = set(r.chosen) == set(r.pool)
+    pool = r.table.loc["pool"] if r.pool and not itself else None
+    said = "篮子就是现有池子：夏普" if itself else "篮子的夏普"
+
+    def beside(sharpe: float, theirs: str = "") -> str:
+        gap = _apart(sharpe, pool["sharpe"])
+        return f"和池子{theirs}一样" if gap == "一样" else f"比池子{theirs}{gap}"
+
+    turn = "" if _no(r.sold) else _apart(r.sold, mine["sharpe"])
+    level = turn == "一样" and any(_better_on_paper(r, i) for i in r.chosen)
+    if not (level or turn[:1] == "低"):
+        said += f" {paper}，最大回撤 {fell}"
+        if pool is not None:
+            said += f"；现有池子 {_two(pool['sharpe'])}，{_pct(pool['max_dd'])}。篮子的夏普{beside(mine['sharpe'])}"
+        return said, ""
+    if len(r.chosen) > 1 and not itself:
+        said = f"放在一起，{said}"
+    said += f"按逐股回放是 {_two(r.sold)}"
+    if pool is not None:
+        said += "，" + beside(r.sold, f"（{_two(pool['sharpe'])}）")
+    said += f"；纸面{'也' * level}是 {paper}。纸面的最大回撤 {fell}"
+    if pool is not None:
+        said += f"，池子 {_pct(pool['max_dd'])}"
     kept = "曲线、表 1、表 2 和两两相关" if len(r.chosen) > 1 else "曲线和表 1、表 2 "
-    text += f"。{kept}没有换。"
-    if left := [i.name for i in r.chosen if i.name not in r.real.index]:
-        text += f"{_names(left)}没有能用的回放，仍用纸面。"
-    return f'<p class="warn small">{text}</p>'
+    left = f"{kept}没有换成回放。"
+    if none := [i.name for i in r.chosen if i.name not in r.real.index]:
+        left += f"{_names(none)}没有能用的回放，仍用纸面。"
+    return said, left
 
 
 def _counted(asked: Sequence[Item], pool: Sequence[Item]) -> FrozenSet[str]:
@@ -706,45 +745,34 @@ def _count_said(r: Result, looked: int) -> str:
         return "只有一条策略，也没有池子可以比，看了不计数。"
     one = "只勾一条，也等于看了它和池子放在一起的结果，算看过一个篮子。" if len(r.chosen) == 1 else ""
     return (
-        f"{one}到现在看过 {looked} 个不同的篮子（同样几条换一种分配，也算另一个）。看得越多，最好的那个越可能只是运气；"
-        "哪个篮子要写成卡片，这个数要算进试验次数（n_trials）。"
+        f"{one}到现在看过 {looked} 个不同的篮子（同样几条换一种分配，也算另一个；只有两条时，前三种办法结果一样，只算一个）。"
+        "看得越多，最好的那个越可能只是运气；哪个篮子要写成卡片，这个数要算进它的试验次数。"
     )
 
 
 def _summary(r: Result, looked: int, button: str) -> str:
-    """The first thing read: one sentence, then the key numbers side by side."""
+    """The first thing read: the answer, the basket in one sentence, then the key numbers side by side."""
     t = r.table
     mine = t.loc["basket"]
-    head = f"篮子的夏普 {_two(mine['sharpe'])}，最大回撤 {_pct(mine['max_dd'])}"
-    if set(r.chosen) == set(r.pool):
-        head = f"篮子就是现有池子：夏普 {_two(mine['sharpe'])}，最大回撤 {_pct(mine['max_dd'])}"
-    elif r.pool:
-        p = t.loc["pool"]
-        gap = _apart(mine["sharpe"], p["sharpe"])
-        head += f"；现有池子 {_two(p['sharpe'])}，{_pct(p['max_dd'])}。篮子的夏普" + (
-            "和池子一样" if gap == "一样" else f"比池子{gap}"
-        )
+    answer, (numbers, left) = _answers(r), _in_numbers(r)
     warns = []
     if r.months < bk.SHORT_MONTHS:
         warns.append(f"共同的年份只有 {r.months} 个月，下面的数都很不准。")
-    failed = [i.name for i in r.chosen if i.tier == "rest"]
-    if failed:
-        warns.append(f"{_names(failed)}：没通过或还没定论，只供比较。")
-    unheld: Dict[str, List[str]] = {}
+    about: Dict[str, List[str]] = {}
     for i in r.chosen:
-        if not i.held:
-            lost = NO_WEIGHTS in i.what
-            why = f"{NO_WEIGHTS}，看不出做没做空" if lost else "ETF 只能做多（DX163）"
-            unheld.setdefault(why, []).append(i.name)
-    warns += [f"{_names(names)}：{why}，{COMPARE}。" for why, names in unheld.items()]
-    again = ""
+        if i.tier == "rest":
+            about.setdefault(f"{_unsettled(i.state)}，只供比较", []).append(i.name)
+    told = {i.key for i, a, real in r.added if _answer(i, a, real) == _compare(i)}
+    for i in r.chosen:
+        if not i.held and i.key not in told:  # else the first line says it
+            about.setdefault(_compare(i), []).append(i.name)
+    warns += [f"{_names(names)}：{said}。" for said, names in about.items()]
     for i in r.chosen:
         if said := _better_on_paper(r, i):
             paper, real = (_two(x.at[i.name, "sharpe"]) for x in (r.own, r.real))
             warns.append(
                 f"{esc(i.name)}：纸面的夏普 {paper}，逐股回放（{_account(i)}）只有 {real}。{said}"
             )
-            again = _by_replay(r)
     ideas: Dict[str, List[Item]] = {}
     for i in r.chosen:
         ideas.setdefault(i.key.partition(".")[0], []).append(i)
@@ -780,20 +808,22 @@ def _summary(r: Result, looked: int, button: str) -> str:
             f"标普最差的 {r.bad_months} 个月里，篮子平均每月 {_pct(mine_bad)}，池子 {_pct(pool_bad)}："
             f"大跌的时候{_in_a_fall(mine_bad, pool_bad, words)}。"
         )
+    beta = "" if _no(mine["beta"]) else "，{0} 就是 {0}%".format(_two(mine["beta"]))
     first_day, last_day = r.span
     return _panel(
         "结果",
         f"样本内 · {first_day} 到 {last_day}，共 {r.months} 个月 · 都调到一年 10% 波动 · 怎么分配：{esc(bk.WEIGHTINGS[r.method].zh)}",
-        f'<div class="bkhead"><p class="bksay">{head}。</p>{button}</div>'
-        + again
-        + _answers(r)
-        + f'<p class="small">篮子里：{_names(r.names)}</p>'
+        f'<div class="bkhead"><p class="bksay">{answer or numbers}。</p>{button}</div>'
+        + f"<p>{numbers}。</p>" * bool(answer)
+        + f'<p class="small">{left}</p>' * bool(left)
+        + f'<p class="small">篮子里：{_names(r.names)}。'
+        "下面的数只算共同的年份，也把现金利率扣足了，所以和卡片页上的可能不一样。</p>"
         + "".join(f'<p class="warn small">{w}</p>' for w in warns)
         + page._table(["表 1", *(SHORT[k] for k in cols)], body, 1)
         + page._read(
             "每一列冒的险一样大，可以直接比。夏普：每冒一份险，比现金多赚几份。卡玛：每年多赚的除以最大回撤。"
-            "标普大跌时，月均：标普跌得最多的那十分之一月份里，平均每月赚赔多少。贝塔：标普动 1%，它平均跟着动百分之几"
-            "（标普自己调到 10% 波动后仓位不满，所以不是 1）。",
+            "标普大跌时，月均：标普跌得最多的那十分之一月份里，平均每月赚赔多少。"
+            f"贝塔：标普涨跌 1%，它平均跟着涨跌百分之几{beta}（标普自己调到 10% 波动后仓位不满，所以不是 1）。",
             means,
         )
         + f'<p class="mute small bkcount">{_count_said(r, looked)}</p>',
@@ -883,9 +913,9 @@ def _answer(i: Item, a: bk.Added, real: Optional[bk.Added]) -> str:
     if stands < 0 and paper <= 0:
         return "不值得加"
     if not i.held:
-        return COMPARE
+        return _compare(i)
     if i.tier == "rest":
-        return "没通过或还没定论，先不能加" + "（过了门槛也不算）" * (stands > 0)
+        return f"{_unsettled(i.state)}，先不能加" + "（过了门槛也不算）" * (stands > 0)
     if stands < 0:
         so_far = "卡片通过了，纸面也" if i.tier == "pass" else "纸面"
         return f"{so_far}过了门槛，但逐股回放没过，先不加"
@@ -903,6 +933,16 @@ def _answer(i: Item, a: bk.Added, real: Optional[bk.Added]) -> str:
     return f"{how}，{then}" + "（只有纸面的数）" * (real is None)
 
 
+def _small(a: bk.Added, rest: str) -> str:
+    """The small step, with what it takes of the money and of the risk: far less than the tenth it is made with."""
+    took = f"占 {a.little_money:.1%} 的钱"
+    if round(a.little_risk, 3) < 0:
+        took += "，还抵掉一点风险"
+    else:
+        took += f"、{_plain(f'{a.little_risk:.1%}')} 的风险"
+    return f"只放一小份（一成它、九成{rest}，{took}）"
+
+
 def _why(i: Item, a: bk.Added, rest: str, method: str) -> str:
     """One version of a newcomer against its hurdle, and what a little and a lot of it do to the rest."""
     own, now, after = a.own["sharpe"], a.before["sharpe"], a.after["sharpe"]
@@ -912,10 +952,12 @@ def _why(i: Item, a: bk.Added, rest: str, method: str) -> str:
     if lost:
         why = f"这段年份里{rest}自己就没赚到钱，门槛只能当参考。" + why
     stands, turn = _stands(a), _apart(after, now)
+    little, small = a.little["sharpe"], _small(a, rest)
+    still = _apart(little, now) == "一样"
     much = f"按“{bk.WEIGHTINGS[method].zh}”放进去（占 {a.money:.0%} 的钱，{a.risk:.0%} 的风险）"
     if stands < 0:
         why += f"没到门槛：往现在的{rest}里" + ("放一点点，夏普就会变低。" if lost else "放多少，夏普都会变低。")
-        why += f"{much}是 {_two(after)}"
+        why += f"{small}{f'还是 {_two(now)}，差不到 0.01' if still else f'是 {_two(little)}'}；{much}是 {_two(after)}"
         if turn == "一样":
             why += "，两位小数上看不出来"
         elif turn[0] == "高" and lost and own > now:
@@ -933,13 +975,8 @@ def _why(i: Item, a: bk.Added, rest: str, method: str) -> str:
         elif i.tier == "rest":
             luck = "可它是从许多条没通过的里挑出来的，光靠运气也可能有这么高"
         why += f"高出 {_two(a.gap)}（t {a.t:.1f}，{luck}）。"
-    little = a.little["sharpe"]
-    step = (
-        f"还是 {_two(now)}"
-        if _apart(little, now) == "一样"
-        else f"从 {_two(now)} 到 {_two(little)}"
-    )
-    why += f"放一成风险进去（占 {a.little_money:.1%} 的钱），{rest}的夏普{step}；{much}"
+    step = f"还是 {_two(now)}" if still else f"从 {_two(now)} 到 {_two(little)}"
+    why += f"{small}，{rest}的夏普{step}；{much}"
     if _too_much(a):
         why += f"反而是 {_two(after)}：放多了。"
     else:
@@ -953,7 +990,7 @@ def _why(i: Item, a: bk.Added, rest: str, method: str) -> str:
 def _in_brief(a: bk.Added) -> str:
     """The other version of a newcomer against its hurdle, in one line."""
     told = {
-        1: f"高出 {_two(a.gap)}（t {a.t:.1f}）",
+        1: f"高出 {_two(a.gap)}（t {a.t:.1f}，到 2 左右才不像运气）",
         0: "和门槛一样高",
         -1: "没到门槛",
     }[_stands(a)]
@@ -968,7 +1005,7 @@ def _in_the_falls(a: bk.Added, rest: str) -> str:
     turn = _in_a_fall(little, now, ("更不扛跌", "", "更扛跌"))
     step = f"从 {_pct(now)} 到 {_pct(little)}，{turn}" if turn else f"还是 {_pct(now)}"
     return (
-        f"标普大跌的月份，它平均每月 {_pct(a.own['bad'])}；放一成风险进去，{rest}{step}。"
+        f"标普大跌的月份，它平均每月 {_pct(a.own['bad'])}；只放一小份进去，{rest}{step}。"
         f"这 {a.corr['worst'].n} 个月里，它和{rest}一起亏了 {a.both_lost:.0f} 个月。"
     )
 
@@ -1018,7 +1055,7 @@ def _newcomer(
         f'<div class="bknew"><h3>{esc(i.name)}</h3><p><b>{_answer(i, a, real)}。</b>{lead}{said}</p>'
         + f"<p>{other}</p>" * bool(other)
         + page._table(
-            [f"它按<wbr>{by}", rest, "放一成<wbr>风险", "按所选<wbr>办法放", "它自己"], rows, 1
+            [f"它按<wbr>{by}", rest, "放<wbr>一小份", "按所选<wbr>办法放", "它自己"], rows, 1
         )
         + page._table([f"{by}<wbr>和{rest}的相关", "相关", "95% 范围", "用了"], seen, 1)
         + "</div>"
@@ -1077,9 +1114,9 @@ def _worth(r: Result) -> str:
         "<p>门槛 = 它和池子的相关 × 池子的夏普。它自己的夏普高过门槛，放一点点进去，池子的夏普才会变高。</p>"
         f'<div class="bkgrid">{blocks}</div>'
         + page._read(
-            "一条策略自己不强，也可能值得放：相关越低，门槛越低。所以光过门槛不难，还要看高出的部分像不像运气（t）。"
+            "一条策略自己不强，也可能值得放：相关越低，门槛越低。所以光过门槛不难，还要看高出的部分像不像运气：t 到 2 左右才不像。"
             "有逐股回放的，门槛用纸面和回放各算一次，按差的那个回答；小表里它用的也是那一个，左上角写着是哪个，池子和底仓用的是存下来的收益。"
-            "放一成风险：两边先调到一样的波动，再放一成它、九成池子；两边会互相抵掉一些，所以合起来的波动里它出的不到一成。"
+            "放一小份：两边先调到一样的波动，再放一成它、九成池子；它实际出的风险写在上面那段里。"
             "按所选办法放：也只是池子加上它这一条，不是上面勾的整个篮子；所以勾了几条的时候，或者作答的是逐股回放的时候，它占的钱和风险会和表 3 里的不一样。"
             "标普大跌的月份单看一次：平时各走各的、大跌时一起亏，等于没有分散。",
             means,
@@ -1207,7 +1244,10 @@ def _weights(r: Result) -> str:
     means = f"{all_of}是 {total:.2f} 倍的仓位（每本账按存下来的大小算 1 倍，它自己里面用的杠杆没算进来）"
     free = [i.name for i in r.chosen if not i.funded]
     tied = round(float(h.times.drop(free).sum()), 2)
-    need = "超过 1 倍，要借钱；借钱只按国库券利率算，实际会更贵" if tied > 1 else "不用另外借钱"
+    need = "不用另外借钱"
+    if tied > 1:
+        half = "（比如 M-010，平均约一半）" * any(i.key == "M-010" for i in r.chosen)
+        need = f"超过 1 倍，要借钱；不过账里本来就放着国库券或现金的{half}，真正要借的没有这么多。借钱只按国库券利率算，实际会更贵"
     if free:
         means += f"。{_names(free)} 不占本金：放大要的是更多的保证金，不是借钱"
         need = f"占本金的共 {tied:.2f} 倍，{need}"
@@ -1219,7 +1259,7 @@ def _weights(r: Result) -> str:
     return _panel(
         "每条放多少",
         f"{esc(way.zh)}：{esc(way.how)}{aim}",
-        '<div class="bksize">'
+        '<p class="mute small bkslide">往左滑，看放大几倍和两个夏普。</p><div class="bksize">'
         + page._table(
             [
                 "表 3",
@@ -1289,13 +1329,20 @@ def _method_notes(r: Result) -> str:
 Basket = Tuple[FrozenSet[str], str]  # the strategies' keys and the weighting
 
 
-def _told(lines: Sequence[dict]) -> Tuple[set, Dict[Basket, dict]]:
+def _same(look: FrozenSet[str], method: str) -> Basket:
+    """The basket a look counts as. Two strategies at one volatility get half each under the first three weightings,
+    however they move together, so those are one basket."""
+    halves = len(look) == 2 and method in ("equal_risk", "most_diversified")
+    return look, "equal_vol" if halves else method
+
+
+def _told(lines: Sequence[dict]) -> Tuple[Set[Basket], Dict[Basket, dict]]:
     """(the different baskets looked at, the ones kept now with the line that kept them)."""
     seen, kept = set(), {}
     for x in lines:
         basket = (frozenset(x["s"]), x["w"])
         if x["do"] == "look":
-            seen.add(basket)
+            seen.add(_same(*basket))
         elif x["do"] == "keep":
             kept[basket] = x
         else:
@@ -1322,12 +1369,17 @@ def _gone_html(gone: Sequence[str], cards: Sequence[Card], everything: bool) -> 
         c = there.get(card)
         why = "不在货架上"
         if c and c.tier == "rest" and not everything:
-            why = "没通过或还没定论，要先打开挑策略下面的开关"
+            why = f"{_unsettled(c.pill[1])}，要先打开挑策略下面的开关"
         elif c:  # a card that became a candidate shows the book of its review
             why = c.problem or f"现在用的是另一本账，请在“{TIERS[c.tier]}”里重新勾"
         name = card + {"long": " 只做多", "ls": " 多空"}.get(form, form and f".{form}")
         said.append(f"{esc(name)}（{esc(why)}）")
     return f'<p class="warn small">没有算进来：{"；".join(said)}。</p>'
+
+
+def _figure(x: Any) -> bool:
+    """A number, or nothing. An empty word is neither, and the table could not print it."""
+    return x is None or (isinstance(x, (int, float)) and not isinstance(x, bool))
 
 
 def _readable(x: Any) -> bool:
@@ -1336,6 +1388,8 @@ def _readable(x: Any) -> bool:
         return False
     keys, names = x.get("s"), x.get("names") or []
     books = [x.get(k) or {} for k in ("basket", "pool")]
+    if not _figure(x.get("sold")):
+        return False
     return (
         isinstance(x.get("w"), str)
         and isinstance(keys, list)
@@ -1343,11 +1397,7 @@ def _readable(x: Any) -> bool:
         and bool(keys)
         and all(isinstance(k, str) for k in [*keys, *names])
         and all(isinstance(b, dict) for b in books)
-        and all(
-            isinstance(b.get(k) or 0, (int, float))
-            for b in books
-            for k in ("sharpe", "max_dd")
-        )
+        and all(_figure(b.get(k)) for b in books for k in ("sharpe", "max_dd"))
     )
 
 
@@ -1368,6 +1418,7 @@ def _list_html(
                 esc(bk.WEIGHTINGS[x["w"]].zh if x["w"] in bk.WEIGHTINGS else x["w"]),
                 f'<span class="nw">{esc(years)}</span>',
                 _two(mine.get("sharpe")),
+                _two(x.get("sold")),
                 _two(pool.get("sharpe")),
                 _pct(mine.get("max_dd")),
                 _button("drop", "拿掉", x["s"], x["w"]),
@@ -1375,7 +1426,21 @@ def _list_html(
         )
     body = (
         '<div class="bkkept">'
-        + page._table(["存的日子", "策略", "怎么分配", "年份", "夏普", "当时的池子", "最大回撤", ""], rows, 4)
+        + page._table(
+            [
+                "存的日子",
+                "策略",
+                "怎么分配",
+                "年份",
+                "夏普<wbr>（纸面）",
+                "按逐股<wbr>回放",
+                "当时的<wbr>池子",
+                "最大<wbr>回撤",
+                "",
+            ],
+            rows,
+            4,
+        )
         + "</div>"
         if rows
         else '<p class="mute">还没有存过。</p>'
@@ -1384,7 +1449,8 @@ def _list_html(
         body += f'<p class="warn small">存篮子的文件里有 {lost} 行读不出来，没有算进来。</p>'
     return _panel(
         "存下的篮子",
-        "你存下来、以后再看的篮子；点名字重新打开。表里是存的那天用存下来的收益算的数，样本内；年份不一样的不能直接比",
+        "你存下来、以后再看的篮子；点名字重新打开。表里是存的那天算的数，样本内：按逐股回放的，是把有回放的换进去再算一次；"
+        "别的都用存下来的收益。年份不一样的不能直接比",
         body + '<p class="mute small">这里只是存下来，不会改策略池。要成候选，先走正式评审；要上模拟盘或实盘，要你在对话里说。</p>',
     )
 
@@ -1515,7 +1581,7 @@ class Desk:
             try:
                 r = self._work(cards, chosen, method)
                 look = _counted(r.chosen, r.pool)
-                looked = len(seen | {(look, method)}) if look else 0
+                looked = len(seen | {_same(look, method)}) if look else 0
                 shown = (
                     _summary(r, looked, button)
                     + _chart(r)
@@ -1624,7 +1690,7 @@ class Desk:
             look = _counted(chosen, pool)
         with self._lock:
             seen, kept = _told(self.lines()[0])
-            fresh = bool(look) and (look, method) not in seen
+            fresh = bool(look) and _same(look, method) not in seen
             if fresh:  # keeping a basket is a look at it too
                 at = {"at": line["at"], "do": "look", "s": sorted(look), "w": method}
                 self._append(at)
@@ -1653,6 +1719,7 @@ def _record(r: Result, sha: str) -> Dict[str, Any]:
         "months": r.months,
         "weights": {n: round(float(w), 4) for n, w in r.held.weights.items()},
         "basket": {**book("basket"), "vol_before": round(r.held.vol_before, 4)},
+        "sold": None if _no(r.sold) else round(float(r.sold), 4),
         "pool": book("pool") if r.pool else None,
         "commit": sha[:12],
     }
@@ -1703,7 +1770,8 @@ def _shelf_html(
     rest = sum(c.tier == "rest" for c in cards)
     return (
         '<form class="panel bkshelf" id="rh-bk" action="/basket" method="get" autocomplete="off"><input type="hidden" name="go" value="1">'
-        '<div class="phead"><h2>挑策略</h2></div><p class="mute small">每张卡片只摆它封面上那次运行存下来的账。</p>'
+        '<div class="phead"><h2>挑策略</h2></div><p class="mute small">每张卡片只摆它封面上那次运行存下来的账。'
+        "标了“只在本机看”的不能外传；没标的，也不等于可以外传。</p>"
         + (f'<p class="warn small">这里不全：{esc(why)}。</p>' if why else "")
         + f'<label class="bkw">怎么分配<select name="w">{options}</select></label>'
         f'<p class="mute small" id="rh-bkhow">{esc(bk.WEIGHTINGS[method].how)}。</p>'
@@ -1764,6 +1832,7 @@ CSS = """
 .rh .rh-bksize td:nth-child(2) { min-width: 168px; }
 .rh .rh-bksize td:nth-child(7) { min-width: 92px; white-space: normal; }
 .rh .rh-bkkept td:nth-child(3) { min-width: 84px; }
+.rh .rh-bkslide { display: none; }
 @media (max-width: 1100px) {
   .rh .rh-bkcols { grid-template-columns: minmax(0, 1fr); }
   .rh .rh-bkshelf { position: static; max-height: none; }
@@ -1773,6 +1842,7 @@ CSS = """
 @media (max-width: 760px) {
   .rh .rh-bkout td, .rh .rh-bkout th { padding-left: 5px; padding-right: 5px; }
   .rh .rh-bki { padding: 8px 0; }
+  .rh .rh-bkslide { display: block; }
   .rh .rh-bkout .bc-table td:first-child { min-width: 132px; }
   .rh .rh-bcw { padding: 10px 8px; }
   .rh .rh-bknew td, .rh .rh-bknew th { padding-left: 4px; padding-right: 4px; }
