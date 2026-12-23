@@ -217,6 +217,8 @@ CSS = """
 .rh .rh-cv .rh-bl { fill: none; stroke: var(--tx3); stroke-width: 1; }
 .rh .rh-cv .rh-ln { fill: none; stroke: var(--blue); stroke-width: 1.7; stroke-linejoin: round; }
 .rh .rh-cv .rh-fl { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.rh .rh-cv .rh-fl.rh-fdash { stroke-dasharray: 5 3; }
+.rh .rh-cv .rh-fref { stroke: var(--tx2); stroke-width: 1; stroke-dasharray: 3 2; }
 .rh .rh-cv .rh-fb { fill: currentColor; }
 .rh .rh-cv .rh-fband { fill: var(--line2); opacity: .6; }
 .rh .rh-f0 { color: var(--tx3); } .rh .rh-f1 { color: var(--blue); } .rh .rh-f2 { color: var(--amber); }
@@ -234,7 +236,8 @@ CSS = """
 .rh .rh-cv .rh-neutral b { display: block; color: var(--tx2); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
 .rh .rh-cv .rh-sbl { position: absolute; left: 8px; top: 6px; font-size: 10px; font-weight: 600; color: var(--amber);
   background: rgba(15,17,21,.85); border: 1px solid rgba(251,191,36,.4); border-radius: 4px; padding: 1px 6px; }
-.rh .rh-cap1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rh .rh-cap1 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
+.rh .rh-sc .rh-flg { font-size: 11px; gap: 1px 10px; margin: 0; }
 .rh .rh-cv .rh-sbl.rh-xpl { color: var(--tx2); border-color: var(--line); }
 .rh .rh-cv .rh-miss { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 12px; color: var(--amber); padding: 12px; text-align: center; }
@@ -1794,7 +1797,7 @@ def _rank(
 
 def _figure_cover(f: figures.Figure) -> str:
     """The main figure of a card's exploration as its cover (G277)."""
-    said = esc(f"{figures.LABEL}：{figures.short(f) or '探索页里的图'}")
+    said = esc(f"{figures.LABEL}：{figures.short(f)}")
     drawn = (
         f'<img class="shot" src="{f.thumb}" alt="{said}" title="{said}">'
         if f.thumb
@@ -1811,26 +1814,52 @@ def _both_widths(draw) -> str:
     )
 
 
-def _figure_block(f: figures.Figure) -> str:
+def _keys(keys) -> str:
+    """The colour key under a picture with two or more lines."""
+    return (
+        '<div class="flg">'
+        + "".join(
+            f'<span><i class="{tone}">{sign}</i>{esc(name)}</span>'
+            for tone, sign, name in keys
+        )
+        + "</div>"
+        if keys
+        else ""
+    )
+
+
+def _figure_block(f: figures.Figure, card: str) -> str:
     """The cover's figure on the card's own page: larger, with its caption and what each colour stands for."""
-    said = figures.caption(f.title)
+    said = (
+        figures.caption(f.title)
+        if not (f.own or f.growth) and figures.caption(f.title)
+        else ""
+    )
+    said = said + figures.remarks(f) if said else figures.short(f)
+    if f.growth and f.mults:
+        said += "；" + "，".join(
+            f"{figures.brief(s.name)} ×{k:.2f}" for s, k in zip(f.series, f.mults)
+        )
     drawn = (
         f'<div class="cv cvpic"><img class="shot" src="{f.picture}" alt="{figures.LABEL}"></div>'
         if f.picture
         else _both_widths(lambda w, h: figures.svg(f, w, h))
     )
-    named = [(i, s) for i, s in enumerate(f.series) if s.name]
-    keys = "".join(
-        f'<span><i class="f{i + 1 if i < figures.COLOURS else 0}">■</i>{esc(s.name)}</span>'
-        for i, s in named[:8]
-    )
-    where = "笔记本" if f.source.endswith(".ipynb") else "探索页"
+    keys = [
+        (tone, sign, s.name)
+        for (tone, sign, _), s in zip(figures.keys(f), [q for q in f.series if q.name])
+    ]
+    other = figures.lender(f, card)
     return (
         drawn
-        + (f'<div class="flg">{keys}</div>' if len(named) > 1 else "")
-        + f'<p class="mute small">{figures.LABEL}。'
-        + (f"{esc(said)}。" if said else "")
-        + f"取自这张卡的{where}，数字没有重算。</p>"
+        + _keys(keys[:8])
+        + f'<p class="mute small">{figures.LABEL}。{esc(said)}。'
+        + (
+            f"取自和 {other} 共用的{figures.where(f)}，画的不一定是这张卡的品种"
+            if other
+            else f"取自这张卡的{figures.where(f)}"
+        )
+        + ("，每日收益就是那一页的，只调了波动。</p>" if f.mults else "，数字没有重算。</p>")
     )
 
 
@@ -1870,7 +1899,7 @@ def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) ->
     bench = f'<polyline class="bl" points="{path(c.bench)}"/>' if c.bench else ""
     end = c.curve[-1][1]
     title = (
-        f"{c.card} 的{c.kind_zh}运行 {c.run}：{c.span[0]} 到 {c.span[1]}，1 元变成 {end:.2f} 元"
+        f"{c.card} 的{c.kind_zh.removesuffix('运行')}运行 {c.run}：{c.span[0]} 到 {c.span[1]}，1 元变成 {end:.2f} 元"
         + (f"；比较对象变成 {c.bench[-1][1]:.2f} 元" if c.bench else "")
         + ("（超过现金的部分，都调到每年 10% 波动）" if c.same_vol else "")
     )
@@ -1926,8 +1955,11 @@ def _scard(
         if c.same_vol and c.bench:
             theirs = "—" if c.bench_sharpe is None else f"{c.bench_sharpe:.2f}"
             rival = (f"<i>对照 {theirs}</i>", f"<i>对照 {_pct(c.bench_dd)}</i>")
+        elif c.told:
+            rival = (f"<i>{esc(c.told)}</i>", "")
+        pair = [("f1", "■", "这本账"), ("f0", "■", c.bench_zh)]
         nums = (
-            '<div class="nums">'
+            (_keys(pair) if c.bench else "") + '<div class="nums">'
             f'<div><b>{"—" if ratio is None else f"{ratio:.2f}"}</b>夏普{rival[0]}</div>'
             f'<div><b class="{"neg" if dd is not None and dd < 0 else ""}">{_pct(dd)}</b>最大回撤{rival[1]}</div>'
             f"<div><b>{esc(_run_word(c.verdict))}</b>检验</div></div>"
@@ -1941,6 +1973,11 @@ def _scard(
                 else ""
             )
             + f" · {esc(c.run)}</div>"
+            + (
+                f'<div class="prov cap1">从第一次有持仓的那天算起（{c.traded_from}）</div>'
+                if c.traded_from and c.curve
+                else ""
+            )
         )
     else:
         # a picture took the place of the words on the cover: they move down here
@@ -1948,8 +1985,14 @@ def _scard(
             _neutral(r)[0] + " · 没有回测" if f else pipeline.STAGE_ZH.get(r.stage, r.stage)
         )
         nums = f'<div class="prov">{esc(stage)} · 最近 {esc(r.date or "—")}</div>'
-        if f and figures.short(f):
-            nums = f'<div class="prov cap1">图：{esc(figures.short(f))}</div>' + nums
+        if f:
+            other = figures.lender(f, r.id)
+            said = figures.short(f) + (f"。这张图来自和 {other} 共用的页" if other else "")
+            nums = (
+                _keys(figures.keys(f))
+                + f'<div class="prov cap1" title="{esc(said)}">图：{esc(said)}</div>'
+                + nums
+            )
     hay = " ".join(
         (
             r.id,
@@ -2333,7 +2376,7 @@ def _topic_curve(
     if c is None:
         head, why = _neutral(row)
         return (
-            (_figure_block(f) if f else "")
+            (_figure_block(f, row.id) if f else "")
             + f'<p class="mute small">没有回测曲线：{esc(head)}，{esc(why)}。</p>',
             "",
         )
@@ -2352,6 +2395,7 @@ def _topic_curve(
             + f'<p class="mute small">{where}：夏普 {sharpe}，最大回撤 {_pct(c.max_dd)}（记录里的原样数）。蓝线是这本账'
             + ("，灰线是它要打败的比较对象" if c.bench else "")
             + ("，都调到每年 10% 波动" if c.same_vol else "")
+            + (f"，从第一次有持仓的那天算起（{c.traded_from}）" if c.traded_from else "")
             + "。模型谱系里还没有这次运行的编号，先画静态的小图；编号补上后，这里自动换成能改起点的图。</p>",
             "",
         )
@@ -2409,8 +2453,14 @@ def _topic_curve(
         + (
             f"记录里的夏普没有扣现金，扣掉以后是 {c.drawn_sharpe:.2f}。"
             if c.same_vol
+            and not c.above_cash
             and None not in (c.sharpe, c.drawn_sharpe)
             and c.sharpe - c.drawn_sharpe > 0.02
+            else ""
+        )
+        + (
+            f"图、倍数和表从第一次有持仓的那天算起（{c.traded_from}），之前没有交易；记录里的数包括那段空着的日子。"
+            if c.traded_from
             else ""
         )
         + "和卡片封面是同一次运行。",

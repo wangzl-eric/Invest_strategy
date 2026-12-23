@@ -515,10 +515,18 @@ class Home:
                         text = (
                             file.read_bytes() if file else self._blob(v.repo, path)
                         ).decode("utf-8", "replace")
-                        self._figures_read[key] = (figures.read(text, path), "")
+                        bills = self._reader.bills if self._reader else None
+                        got = (
+                            figures.WORDS
+                            if figures.wants_words(text, path)
+                            else figures.read(text, path, bills)
+                        )
+                        self._figures_read[key] = (got, "")
                 except (OSError, ValueError, KeyError, TypeError) as exc:
                     self._figures_read[key] = (None, f"{path}：{type(exc).__name__}")
                 kept[key] = self._figures_read[key]
+                if kept[key][0] is figures.WORDS:
+                    break  # its page asks for words
                 if kept[key][0]:
                     found[card] = kept[key][0]
                     break
