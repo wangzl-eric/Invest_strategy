@@ -110,7 +110,9 @@ None is distinguishable from noise. The value look's IC of 0.15 has the publishe
 Recommendation: spec
 Reason: every condition of plan §5 holds: the premium is positive (+2.5% a year, though t 0.65), the hedge removes the level (beta -0.07), the overlap with CREDIT is 0.86 (< 0.9), arm B's max drawdown 2008-2021 is -6.3% (within 10%), and B's worst crash-window drawdown (-3.7%) is shallower than A's (-5.1%). The power note in §6 says a recorded R1-with-HC run would most likely not clear the ladder's paired-Sharpe line.
 Concluded: 2026-12-19
-Lead decision: close (lead, 2026-12-19, G170, DX54) — premium real, too small for the holdout; book gain a third of the ladder line. Failure review: [G170 results](../2026-12-19_sandbox_credit-v0-book/results.md) section 5
+Lead decision: close (lead, 2026-12-23). Stays closed. Issuers do pay for crash risk, but the book already holds that risk in its credit sleeve (daily correlation 0.86), and much of the pay is handed back in crashes: in the 2020 fall the swapped book lost 2.35%, against 0.42% unswapped. Sizing credit by its spread continues on IDEA-111.
+
+Earlier decision: close (lead, 2026-12-19, G170, DX54) — premium real, too small for the holdout; book gain a third of the ladder line. Failure review: [G170 results](../2026-12-19_sandbox_credit-v0-book/results.md) section 5
 
 *Note, 2026-12-23: "too small for the holdout" was a computed pass chance against a 10% line, abolished on 2026-12-21
 (DX165); it is history. What is measured still speaks against it: the Sharpe gain in the book is 0.10 to 0.11 against a

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="9e1543d56c5d8e0dd72b72e0dd9a3afebdffe09b7042e43bf8f0f5c07b1df3b3">
+<meta name="source-sha256" content="b885d9d33d87a590faae6651c3adfe11d89c8c5380720c669d50ac283abf1db7">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="ef5c308a2a6bf32c1c6087219c38cffb7bf079016b2b8f658994be8ec28ff8be">
 <title>IDEA-081 卖近月、买次月的指数期权，能只收近月多出来的那点溢价吗？</title>
@@ -465,12 +465,8 @@ minus 30-day slope. The one-month gap here is noisier and catches event months.<
 <p>Recommendation: close
 Reason: The who link holds (front puts carry 2.2 times next month's open interest) but the premium the calendar sells is thin: the front implied vol stands +0.9 vol points above the vol just realised, falling to −0.3 since 2022, and one calendar costs 10.2 bp a month at 1x over training, more than the literature's best-case gross alpha (+5 bp). At the card's prior (−3 bp net) the look detects 0 times in 500 and at its high end 0.12, below the plan's 0.20 line, so no look was spent.
 Concluded: 2026-12-08
-Lead decision: close (lead, 2026-12-08)</p>
-<p>The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
-card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
-two sentences of reason, and the date. The research lead writes the decision at the next shift
-(owner decision DX54), as <code>Lead decision: &lt;one of the four&gt; (lead, YYYY-MM-DD)</code>; a <code>close</code> or
-<code>conditioner</code> decision goes in the daily digest, and the owner can overrule it.</p>
+Lead decision: close (lead, 2026-12-23). Stays closed, and its one look is not spent. Hedgers do crowd into the front month, but it is priced less than one vol point above the volatility just realised, and below it since 2022, so there is too little to sell. The calendar's own return was never read. It reopens if the gap returns to about two points with a reason.</p>
+<p>Earlier decision: close (lead, 2026-12-08)</p>
 <p><strong>Close memo.</strong> IDEA-081 closes on its prior, not on its design. The calendar builds cleanly every
 month, and the protection demand at the front is there. But on E-mini options since 2010 the front
 premium is under a vol point above realised vol on average. Seven options and two hedges a month
@@ -481,7 +477,8 @@ after the equity beta:</p>
 <li>the outright straddle: alpha −0.4 bp gross;</li>
 <li>the calendar: prior −3 bp net.</li>
 </ul>
-<p>What would reopen it:</p>
+<p>What would reopen it (as written on 2026-12-08; the detection shares are history since DX165, the condition in force is in
+the decision above):</p>
 <ul>
 <li><strong>A cheaper fill.</strong> An alpha of +8 bp a month net is detected 0.70 of the time. Costs near today's
 4 bp with a front gap back above 2 vol points (as in 2010–2016) would put the prior there. That

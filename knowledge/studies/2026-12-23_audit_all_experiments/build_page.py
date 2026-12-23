@@ -140,7 +140,7 @@ def answer(audit: dict, zh: dict, fixes: dict, data: dict) -> str:
             + (f"；{base} 处是正式评审里等权基准的算法。" if base else "。")
         )
     if now["还没改"]:
-        done.append(f"还没改 {now['还没改']} 处，大多在等主管重新做决定，第五部分逐条写了原因。")
+        done.append(f"还没改 {now['还没改']} 处，第五部分写了原因。")
     done += [f"{k} {now[k]} 处。" for k in ("不用改", WAITING) if now[k]]
     share = sum(n for _, n in top)
     return (

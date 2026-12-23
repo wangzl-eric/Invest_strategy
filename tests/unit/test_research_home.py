@@ -2339,6 +2339,20 @@ def test_the_newest_close_is_the_reason_and_the_chinese_must_follow_it():
     assert rebuilt(files, told=told)["206"].reason_zh == "旧的那句。"
 
 
+def test_a_card_closed_without_an_eda_gives_the_leads_reason():
+    """G279: IDEA-107 was closed on 2026-12-23 and still showed its triage line, which had put it in the queue."""
+    line = (
+        "not selected; it joins the queue · blocked by: none"
+        " · 2026-12-23 (lead): close. One more switch on how much stock to hold, and nobody who must trade is named."
+    )
+    shut = card("201", line, status="graveyard")
+    row = rebuilt({pipeline.IDEAS: "# Ideas\n\n" + shut})["201"]
+    assert (row.bucket, row.verdict) == ("done", "已关闭")
+    assert "nobody who must trade is named" in row.reason
+    assert "joins the queue" not in row.reason
+    assert row.reason_from == "卡片（主管的决定）"
+
+
 def test_a_card_whose_reason_waits_for_the_owner_says_so(home):
     """cards-9: IDEA-096 stood under 在做 while its own reason waited for the owner."""
     lead = "narrow (lead, 2026-12-18): no further rung until the owner settles two definitions."
@@ -2663,6 +2677,18 @@ def test_a_closed_theme_with_a_card_in_hand_says_so(home):
     commit(home.src.repo, {f"{folder}/theme.yaml": text.format("IDEA-206")}, "t (#13)")
     got = words(page._themes(home.view(NOW), page.Links()))
     assert "不再开新卡。" in got and "还在推进" not in got
+
+
+def test_a_theme_is_over_when_every_card_in_it_has_ended(home):
+    """Nobody has to edit theme.yaml: a theme still open on file leaves the list of open ones with its last card."""
+    folder = "alpha_research/research/themes/t"
+    text = "theme: t\nstatus: open\nopened: 2026-12-01\ncards: [{}]\n"
+    commit(home.src.repo, {f"{folder}/theme.yaml": text.format("IDEA-206")}, "t (#12)")
+    got = words(page._themes(home.view(NOW), page.Links()))
+    assert "其中 1 个的卡都关了，结题的总结还没写。" in got and "0 个主题开着" in got
+    commit(home.src.repo, {f"{folder}/theme.yaml": text.format("IDEA-205")}, "t (#13)")
+    got = words(page._themes(home.view(NOW), page.Links()))
+    assert "1 个主题开着" in got and "结题的总结还没写" not in got
 
 
 def test_what_a_card_lacks_is_chinese_or_folded_and_never_on_a_closed_card():

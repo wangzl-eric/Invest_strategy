@@ -103,6 +103,8 @@ Predictive looks: 0
 Recommendation: conditioner
 Reason: the chain's descriptive links held (calendar demand, a wider spread in high volatility, open interest moving with it, no overlap with momentum or carry), but the signed chain scores only 6 of 8 roots and a six-name sort reads below the 0.20 power line the card already misses at eight, so the score is better kept as a research input for a commodity book than screened on its own.
 Concluded: 2026-12-02
-Lead decision: close (lead, 2026-12-02)
+Lead decision: close (lead, 2026-12-23). Stays closed. The curve effects are there, but nobody can be named who pays for them, and silver and copper cannot be scored, so six markets are too few to rank. It reopens if positions show who holds the strained side of the curve.
+
+Earlier decision: close (lead, 2026-12-02)
 
 *Note, 2026-12-23 (G280):* the 0.20 power line is history (abolished, DX165). What remains is the data limit, 6 of 8 roots scored; no return after the score was read, so the idea is untested, not refuted.

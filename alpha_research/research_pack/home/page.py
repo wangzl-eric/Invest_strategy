@@ -1650,8 +1650,15 @@ def _themes(v: state.View, links: Links) -> str:
         ]
 
     head = ["主题", "卡片（IDEA-）", "还开着", "已结束", "试验", "最近"]
-    live = [t for t in v.themes if t["open"]]
-    shut = [t for t in v.themes if not t["open"]]
+    # A theme is over when it is closed on file or when every card in it has ended; nobody has to edit it by hand.
+    ended = {
+        t["theme"]
+        for t in v.themes
+        if t["cards"] and all(lists[c] == "done" for c in t["cards"])
+    }
+    live = [t for t in v.themes if t["open"] and t["theme"] not in ended]
+    shut = [t for t in v.themes if not t["open"] or t["theme"] in ended]
+    due = sum(t["open"] for t in shut)
     loose = sum(not r.theme for r in v.rows if r.bucket != "method")
     how = (
         "每行一个研究主题。“还开着”是在做、停住和排队的卡，加上“已结束”就是这个主题的全部卡；"
@@ -1662,8 +1669,10 @@ def _themes(v: state.View, links: Links) -> str:
         "账本读不到，不知道各用了几次试验。" if v.db_problem else f"{no_trial} 个到现在一次试验也没有用；卡片多半停在探索分析。"
     )
     still = [c for t in shut for c in t["cards"] if lists[c] == "active"]
-    closed = f"这 {len(shut)} 个主题已经关闭，不再开新卡" + (
-        f"；其中 {len(still)} 张卡还在推进（{'、'.join(still)}）。" if still else "。"
+    closed = (
+        f"这 {len(shut)} 个主题已经结束"
+        + (f"，其中 {due} 个的卡都关了，结题的总结还没写" if due else "，不再开新卡")
+        + (f"；其中 {len(still)} 张卡还在推进（{'、'.join(still)}）。" if still else "。")
     )
     return (
         _table(head, [row(t) for t in live], 2, stack=True)
@@ -1673,7 +1682,7 @@ def _themes(v: state.View, links: Links) -> str:
         )
         + _fold(
             "themes",
-            f"已关的 {len(shut)} 个主题",
+            f"已结束的 {len(shut)} 个主题",
             _table(head, [row(t) for t in shut], 2, stack=True) + _read("", closed),
         )
         + f'<p class="mute small">另有 {loose} 张卡没有归入主题（方法卡不算）。</p>'

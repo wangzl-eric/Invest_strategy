@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="0d434ee56915e286d897da8805316d3283365897e7bceea2500bc5951fc90e63">
+<meta name="source-sha256" content="b5c3be01229eab6a3c40d3ea069bf49cadae72a21183e8bfcced3ce12d791214">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="10fe8618e232e7dbcec54f82e6a9496b06232bd7cab35e8ee4ac2b780db44008">
 <title>IDEA-058 越容易突然大跌的期货，之后赚得越多吗？</title>
@@ -611,7 +611,8 @@ was committed before the looks (d6a16f5).</p>
 <p>Recommendation: spec
 Reason: The returns link holds in the training data (within-class IC +0.037, t 1.91, BH 0.254, corrected 2026-12-22 from t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities) and the score is its own variable (84% of it left after carry, momentum and volatility; not a fixed ordering), though the lottery &quot;who&quot; is refuted (speculators and small traders hold the negatively skewed commodities) and a year on, the rank keeps only 0.20 of its order. By plan rule 1 the spec stands only with the lever the card names: on the 38 CME roots the power at the written prior is 0.059 (equity12, B_eq 9.66; 0.175 even at IC 0.03), so it should be screened once breadth reaches B_eq 10.49 (a line abolished on 2026-12-21, DX165; theme104, 0.245 at the prior) from the papers' non-US index and bond futures — an owner data decision — and is not worth a trial on today's roots.
 Concluded: 2026-12-12
-Lead decision: narrow (lead, 2026-12-12)</p>
+Lead decision: narrow (lead, 2026-12-23). No test of its own: beyond carry and momentum the skew rank adds little (<span class="math">\(t\)</span> 1.27), and the lottery buyers who were to pay for it are not there. It stays as one measure inside the joint commodity question with IDEA-060, 061 and 105, which has no date. The ETF form stays closed.</p>
+<p>Earlier decision: narrow (lead, 2026-12-12)</p>
 <p>The lead's decision, 2026-12-12 01:10 SGT, in the lead's words: 「IDEA-058 收窄并等待广度（narrow）：现在不写 spec、不跑试验（先验下通过概率 0.059，低于 0.20）；卡片的经济逻辑按 EDA 改为&quot;承担崩盘风险者拿补偿&quot;；blocked by 写明需要非美股指和国债期货把有效广度提到 B_eq ≥ 10.5。主管的假设（未核实）：G106 正在下载的 pysystemtrade 期货长历史（DX114，免费）可能含这些品种；验证签收后请你先核对广度，够了再写 spec 并申请试验。」</p>
 <p>In short: the card is narrowed to the within-class futures form and waits for breadth. No spec and no trial now
 (pass probability 0.059 at the prior, below 0.20). The card's economic logic now reads &quot;whoever bears the crash
@@ -619,7 +620,6 @@ risk is paid&quot;. It is blocked by non-US equity-index and government-bond fut
 <span class="math">\(B_{eq} \ge 10.5\)</span>. The lead's hypothesis, not verified: the pysystemtrade long futures histories that G106 is
 downloading (DX114, free) may hold these markets. Once they are verified and signed off, check the breadth first;
 only if it is enough, write the spec and ask for a trial.</p>
-<p>The research lead writes the decision at the next shift (DX54), as <code>Lead decision: &lt;one of the four&gt; (lead, YYYY-MM-DD)</code>.</p>
 <h2 id="follow-ups-outside-this-eda">Follow-ups (outside this EDA)</h2>
 <ul>
 <li><strong>Data layer:</strong> <code>continuous_returns</code> on the availability index repeats 1,375 sessions over the 38 roots with

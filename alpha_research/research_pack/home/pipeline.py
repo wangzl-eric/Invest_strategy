@@ -892,7 +892,8 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
             said = eda.reason or eda.verdict if eda else (shut or [why])[-1]
         source = (eda.decision_from or "探索分析") if eda else "卡片"
         last = _last_close(text)
-        if eda and last[0] > _decided(eda):  # the card was closed again after its EDA
+        # closed again after its EDA, or closed by the lead without one: that sentence is the reason
+        if last[0] > (_decided(eda) if eda else ""):
             said, source = last[1], "卡片（主管的决定）"
         _set(row, "done", "已关闭", said or "卡片状态为 graveyard", source)
     elif newest:  # a PASS nobody has read yet: the test alone does not make it 通过
