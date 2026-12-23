@@ -869,7 +869,13 @@ def _passed(rows: Sequence[pipeline.Row], links: Links) -> str:
         return f"{len(rows) - n} 张等进池，{n} 张在池里"
     return "，".join(
         f"{a(links.topic(r.id), r.id[5:])} "
-        + ("等进池" if r.stage != "pool" else "在池里，评审没过关" if r.pass_zh else "在池里")
+        + (
+            "等进池"
+            if r.stage != "pool"
+            else f"在池里，{r.review_zh}"
+            if r.review_zh
+            else "在池里"
+        )
         for r in rows
     )
 
@@ -2428,7 +2434,7 @@ def _result(r: pipeline.Row, c: "curves.Cover") -> Tuple[str, str]:
     """
     if c.verdict == "FORCED":
         in_pool = r.stage == "pool"
-        return "评审没过关", "在策略池候选，补过评审才能上模拟盘" if in_pool else "要补一次评审"
+        return "评审没过关", "在策略池候选，评审过关才能上模拟盘" if in_pool else "要补一次评审"
     if c.verdict == "NOT_PROMOTED":
         return "没采用", "不比更简单的做法好"
     if c.verdict == "PASS" and r.outcome == "fail":

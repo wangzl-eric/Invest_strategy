@@ -725,6 +725,20 @@ class TestOneRunForCoverAndButton:
         picked = {"IDEA-001": found("IDEA-001", paths, files)}
         assert reports.mismatched(picked, {"IDEA-001": "aa11"}, paths) == []
 
+    def test_a_declared_page_of_another_run_is_named_not_passed_over(self):
+        """The button follows the cover; a line of card_reports.yaml that says otherwise is dead and must go."""
+        paths, files = self.tree(self.REVIEWED, self.FAILED)
+        got = found("IDEA-001", paths, files)
+        review, failed = got.backtest.page, got.related[0]
+        picked = {
+            "IDEA-001": reports.Reports(
+                None, reports.Pick(failed, declared=True), [review]
+            )
+        }
+        bad = reports.mismatched(picked, {"IDEA-001": "aa11"}, paths)
+        assert len(bad) == 1 and reports.OVERRIDES in bad[0] and self.FAILED in bad[0]
+        assert reports.mismatched(picked, {"IDEA-001": "s1@abc"}, paths) == []
+
     def test_a_registered_review_without_its_page_is_a_problem(self):
         paths, files = self.tree(self.FAILED)
         zh = {"IDEA-001", "IDEA-002"}
@@ -745,10 +759,15 @@ class TestOneRunForCoverAndButton:
         (tmp_path / "ibkr_analytics.db").write_bytes(b"no database")
         assert cli._cover_problems(paths, files) == []
         assert "not compared" in capsys.readouterr().out
+        monkeypatch.setattr(records, "read", lambda db: ([], []))
+        monkeypatch.setattr(records, "runs", lambda db: [])
+        assert cli._cover_problems(paths, files) == []
+        assert "the ledger names no run" in capsys.readouterr().out
+        assert cli._reason_problems(tmp_path, files) == []
+        assert "the ledger is empty" in capsys.readouterr().out
         at = datetime(2026, 11, 4, tzinfo=SGT)
         run = {"run": "aa11", "ideas": ["IDEA-001"], "verdict": "FORCED", "id": 1}
         run |= {"table": "experiment_ledger", "at": at}
         monkeypatch.setattr(records, "runs", lambda db: [run])
-        monkeypatch.setattr(records, "read", lambda db: ([], []))
         bad = cli._cover_problems(paths, files)
         assert len(bad) == 1 and "the cover draws run aa11" in bad[0]

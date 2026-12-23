@@ -176,6 +176,11 @@ def _cover_problems(paths: list, files: dict) -> list:
     except records.sqlite3.Error as err:
         print(f"not compared: each card's cover with its report button (ledger: {err})")
         return []
+    if not runs:
+        print(
+            "not compared: each card's cover with its report button (the ledger names no run)"
+        )
+        return []
     cards = sorted(pipeline.cards(files.get(pipeline.IDEAS, "")))
     picked = reports.picks(paths, files, cards)
     own = reports.spec_folders(picked)
@@ -196,10 +201,13 @@ def _reason_problems(root: Path, files: dict) -> list:
     if not db.exists():
         print("not compared: the Chinese reasons (no ledger here)")
         return []
+    ledger, pool = records.read(db)
+    if not ledger and not pool:
+        print("not compared: the Chinese reasons (the ledger is empty)")
+        return []
     path = root / "alpha_research/research/card_reasons_zh.yaml"
     told = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     source = gitsrc.GitSource(root, "HEAD")
-    ledger, pool = records.read(db)
     rows = pipeline.build(
         files, source.history(source.sha()), ledger, pool, {}, date.today()
     )

@@ -414,6 +414,19 @@ class TestChecks:
         assert bad == []
 
 
+def test_a_dated_note_of_a_report_stands_in_its_chinese_front():
+    """A correction of how a result is read may not stay in the English original alone."""
+    dated = [p for p in REPORTS if zh_front._NOTE.search(p.read_text(encoding="utf-8"))]
+    assert dated
+    for p in dated:
+        text = front(p).text
+        for day in zh_front._NOTE.findall(p.read_text(encoding="utf-8")):
+            assert f"{day} 补充：" in text and "还没有中文" not in text, p
+    unknown = []
+    assert zh_front._notes("Note, 2026-12-30: x\n", "a_spec", unknown)
+    assert unknown == ["note 2026-12-30"]
+
+
 def test_a_template_is_never_offered_as_a_page():
     paths = [
         f"{STUDY}/{n}"
@@ -441,6 +454,45 @@ class TestFormalReview:
         assert first.count("。") <= 5
         heads = re.findall(r"^## (.+)$", text, re.M)
         assert heads == ["一路赚了多少", "每道门槛问什么", "换个条件还成不成立", "现在怎么定的"]
+
+    def answer(self, **changed) -> str:
+        said = json.loads(json.dumps(review_data.load(self.FOLDER)))
+        said.update(changed)
+        rows = zh_front.review_gates(said)[0]
+        return zh_front._review_answer(said, rows, "一本账", ("2005-01-03", "2025-01-03"))
+
+    def test_a_stop_line_that_was_hit_is_in_the_answer(self):
+        """The record's gates say KILL: the reader may not be told that filling the gaps is enough."""
+        assert review_data.load(self.FOLDER)["gate_verdict"] == "KILL"
+        assert "该放弃或者重做" in self.answer() and "补齐" not in self.answer()
+        assert "该放弃或者重做" in self.answer(verdict="KILL", gate_verdict="")
+        other = self.answer(gate_verdict="REVISE")
+        assert "补齐这些、再评审一次之前，不能上模拟盘" in other and "放弃" not in other
+
+    def test_a_stop_line_is_never_hit_under_the_name_of_its_good_outcome(self):
+        rows, _, kills = zh_front.review_gates(review_data.load(self.FOLDER))
+        line = next(x for x in self.made().text.splitlines() if "道是放弃线" in x)
+        hit = [g for g in rows[-kills:] if not g.ok]
+        assert hit and all(g.why_not in line and g.name not in line for g in hit)
+
+    def test_a_fault_on_record_is_told_with_its_cause_and_another_one_is_open(self):
+        said, unknown = review_data.load(self.FOLDER), []
+        (told,), open_ = zh_front._data_faults(said, unknown)
+        assert "2014-12-04 和 2015-02-02" in told and "可能" not in told and not open_
+        assert f"{said['mean_weights']['CPER'] * 100:.1f}% 的铜" in told
+        fault = {"ticker": "SPY", "check": "extreme_returns", "value": 2.0}
+        (told,), open_ = zh_front._data_faults({"failed_checks": [fault]}, unknown)
+        assert "可能是拆股或分红没调好" in told and open_ and unknown == []
+
+    def test_the_rule_says_whether_it_ever_acted(self):
+        """The rule halves the book at a 10% fall and the chart shows a deeper one: the page says why that is no failure."""
+        said, made = review_data.load(self.FOLDER), review_data.snapshot(self.FOLDER)
+        c = review_data.cover(self.FOLDER, ROOT)
+        told = zh_front._rule_at_work(said, made, c)
+        assert told in self.made().text and "一次也没用上" in told
+        assert f"{c.drawn_dd * 100:.1f}%" in told and f"{c.mult:.2f} 倍" in told
+        said = {**said, "drawdown_rule_days": {"full": 9, "half": 1, "flat": 0}}
+        assert "没用上" not in zh_front._rule_at_work(said, made, c)
 
     def test_every_gate_of_the_record_is_a_row_with_the_records_answer(self):
         said = review_data.load(self.FOLDER)

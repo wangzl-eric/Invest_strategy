@@ -145,6 +145,8 @@ def collect(folder: Path, root: Path, data: Optional[Path] = None) -> str:
             )
         },
         "worst_months": _worst_months(mix),
+        "drawdown_rule_days": _json(saved / "allocator.json").get("tier_days") or {},
+        "mean_weights": _mean_weights(saved, checks),
         "cover": {
             k: getattr(c, k)
             for k in (
@@ -169,6 +171,18 @@ def _here(at: datetime) -> datetime:
     from alpha_research.research_pack.home.gitsrc import SGT
 
     return at.astimezone(SGT)
+
+
+def _mean_weights(saved: Path, checks: Sequence[Mapping]) -> Dict[str, float]:
+    """The average target weight of each instrument whose prices failed the data check: how much the fault can matter."""
+    import pandas as pd
+
+    file = saved / "weights.parquet"
+    names = {str(f.get("ticker")) for f in checks if f.get("severity") == "fail"}
+    if not names or not file.is_file():
+        return {}
+    held = pd.read_parquet(file)
+    return {t: round(float(held[t].mean()), 6) for t in sorted(names & {*held})}
 
 
 def _worst_months(mix: dict) -> dict:

@@ -264,6 +264,12 @@ def mismatched(
     for card, run in sorted(drawn.items()):
         got = follow(picked.get(card) or Reports(), run)
         record = record_of(run, paths)
+        named = picked[card].backtest if card in picked else None
+        if named and named.declared and got.backtest.page.path != named.page.path:
+            bad.append(
+                f"{card}: {OVERRIDES} names {named.page.path}, the page of another run than the cover's ({run}); the button "
+                f"opens {got.backtest.page.path}. Take that line out"
+            )
         if not (got.backtest and record):
             continue
         other = run_of(got.backtest.page)

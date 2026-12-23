@@ -2818,7 +2818,35 @@ def test_the_tile_and_the_card_page_say_it_beside_the_label(home):
         # right after the label, before anything else is read
         assert text.index("通过") < text.index(note)
     assert "在池里，评审没过关" in page.fragment(v, page.Links())
+    assert "评审过关才能上模拟盘" in page._result(by_id(v)["209"], _forced())[1]
     assert not any(r.pass_zh for r in v.rows if r.id != "IDEA-209")
+
+
+def _forced():
+    return curves.Cover(
+        "IDEA-209", "r", "review", "experiment_ledger", "2026-12-17", "FORCED"
+    )
+
+
+def test_a_candidate_never_reviewed_is_not_called_a_failed_review(home):
+    v = _pooled(home, "")
+    text = page.fragment(v, page.Links())
+    assert "在池里，还没有过关的评审" in text and "评审没过关" not in text
+
+
+def test_the_sentence_counts_the_gates_the_review_missed(home):
+    """The skipped check alone reads as a formality; the numbers beside the report say what else was missed."""
+    gates = {"a": {"passed": True}, "b": {"passed": False}}
+    said = {"gates": gates, "kills": {"c": {"breached": True}}, "failed_checks": [{}]}
+    where = "alpha_research/research/pool/s/runs/r/review_page.json"
+    commit(home.src.repo, {where: json.dumps(said)}, "its numbers (#16)")
+    note = by_id(_pooled(home, "FORCED"))["209"].pass_zh
+    assert note.endswith("还没过关：上次评审 3 道门槛有 2 道没达到，数据检查也是跳过去的。")
+    missed = pipeline.review_missed({where: json.dumps(said)})
+    assert missed == {"r": "3 道门槛有 2 道没达到，数据检查也是跳过去的"}
+    entry = {"state": "candidate", "verdict": "KILL", "missed": missed["r"]}
+    assert "结论是放弃，3 道门槛有 2 道没达到" in pipeline.pass_note([entry])
+    assert pipeline.review_missed({where: "{}", "x/review_page.json": "no"}) == {}
 
 
 def test_a_cleared_review_takes_the_sentence_away(home):

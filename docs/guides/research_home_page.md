@@ -215,7 +215,7 @@ folder (`pool/<strategy>/runs/<run>/`), or the spec's. The page of a formal revi
 tests one idea in the book. Every other page stays under 相关页面, with the day of its test and 过线 or 没过线; the limit of eight
 lines never cuts a recorded test. Two exceptions: a page chosen in `card_reports.yaml` that names no run (a study's own page of
 the test) stays on the button, and when the run on the cover has no page the button keeps the old one and the check below
-names it. Until that day IDEA-037 showed the curve of its formal review and opened a screen of another book, which had failed.
+names it. The check also names a line of `card_reports.yaml` that chooses the page of another run: the button passes it over. Until that day IDEA-037 showed the curve of its formal review and opened a screen of another book, which had failed.
 
 The card tile, the pipeline table and the thread show the two links; the thread adds a 中文 / English switch only when
 both versions of that page exist, and a small 试验明细 link to the research browser's page of the test.
@@ -271,8 +271,13 @@ an entry in the lineage registry (`run:` in `alpha_research/research/lineage/mod
   computer without the saved run the committed files stand, so the check that a page is up to date works in CI.
 - **One chart.** `curves.chart` draws the card's own page and this page from the same `Cover`, so they cannot differ.
 - **Exchange data.** A review with a futures input gets words only and neither file.
-- **New words.** A new strategy needs a line in `REVIEWED`, a new parameter one in `KNOBS`, a failed data check one in
-  `DATA_FAULTS`, a new gate its case in `_review_gate` (all in `home/zh_front.py`). The unit test names what is missing.
+- **A stop line is said first.** When the gates alone say KILL, whatever the recorded verdict (FORCED), the answer reads
+  该放弃或者重做 and not "fill the gaps and review again". What was hit is told in the words of its failure, never by the name of
+  the gate, which is its good outcome.
+- **The rule beside what it did.** The page says the volatility asked for and reached, and whether the drawdown rule ever acted:
+  the chart is at 10% volatility, so its falls are deeper than the ones the rule looks at.
+- **New words.** A new strategy needs an entry in `REVIEWED` (what it is, its rule, how it relates to the card), a new parameter one
+  in `KNOBS`, a failed data check one in `DATA_FAULTS` (or in `KNOWN_FAULTS`, when the data tracker has the cause), a new gate its case in `_review_gate` (all in `home/zh_front.py`). The unit test names what is missing.
 - The notebook and `report.md` of the pack stay as they are; the report is the fold at the end of the page.
 
 **Checks** (a new card or test cannot land without its pages): `python -m alpha_research.research_pack home check
@@ -288,7 +293,8 @@ percent and basis points are understood), when the front of an exploration on ex
 `check-card-reports` and as check 8 of the process audit (`python -m alpha_research.audit`). It reads the working tree,
 never the owner's reports folder. Since G287 it also fails when a
 registered formal review has no page, and when a card's cover draws one run while its button opens the page of another. The
-second needs the shared ledger; without one (CI) it is skipped with the line `not compared`. It does not yet check what an exploration page contains: that list becomes a check after
+second needs the shared ledger; without one (CI), or with an empty one, it is skipped with the line `not compared`, and so are
+the Chinese reasons. It does not yet check what an exploration page contains: that list becomes a check after
 the owner has seen the model page (G245). The two credit folders are named by G245 and are exempt from the name pattern
 until then.
 
@@ -538,7 +544,8 @@ tell what had passed. `pipeline.Row.outcome` holds it:
 - **What 通过 does not say stands beside it (G287, 2026-12-24).** 通过 only says that the card may go into the pool. The formal
   review before paper trading is another step, and a card can have the one without the other. `pipeline.pass_note` writes one
   sentence from the pool entry's state and verdict, never by card number: for a candidate whose verdict is not PASS it says that
-  the review is not cleared and why (`NOT_CLEARED`), for a card picked for the pool that it is not in it and has not been
+  the review is not cleared and why (`NOT_CLEARED`; with the numbers of the review beside its report, `review_page.json`, how many
+  of its gates were missed), for a card picked for the pool that it is not in it and has not been
   reviewed. A cleared review, and an entry on paper or live, gets none. It stands right under the label on the tile, on the
   card's page and in the friends' edition. A verdict FORCED reads 正式评审没过关, no longer 评审没做完: the run was made, its
   pre-conditions were not met.
@@ -674,6 +681,7 @@ the committed page.
 | a card is added | add its Chinese line to `alpha_research/research/cards_zh.yaml` with `of:` set by `home stamp IDEA-NNN` (without one the page shows the slug) |
 | a new exploration concludes in English | write `eda_zh.md` beside `eda.md`, then `home pages --convert` |
 | an `eda.md` changes | read its `eda_zh.md` again, set the `of:` line to the hash the check prints, then `home pages --convert` |
+| a dated line `Note, YYYY-MM-DD: …` is added to a screen's `report.md` | give it its Chinese words in `NOTES` of `home/zh_front.py`, then `home pages --convert` (a unit test names a missing one) |
 | a screen brings a new signal, gate, book or picture | give it its Chinese words in `home/zh_front.py`, then `home pages --convert` |
 | a formal review was recorded | give its run an entry in the lineage registry, then `research_pack build <manifest> --run <run>` (or `home pages --convert`): it makes the page the card opens |
 | a card's statement (its slug) changes | translate it again in `cards_zh.yaml`, then `home stamp IDEA-NNN`; until then the page shows the slug and `home check` fails |

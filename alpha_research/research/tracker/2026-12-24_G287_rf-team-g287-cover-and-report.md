@@ -15,9 +15,17 @@
   problems. The first needs the shared ledger and is skipped with a note without one.
 - **The wording** (`pipeline.pass_note`): under 通过, one sentence from the pool state and the verdict, on the tile, the card's page and the
   friends' edition. FORCED reads 正式评审没过关 instead of 评审没做完. IDEA-037's Chinese reason names what was missed.
+- **After an independent check, the same day.** The review page's answer now says that a stop line was hit and that the rule then is to
+  give up or redo (the record's gates alone say KILL); before, it read as if the gaps could be filled. It names the cause of CPER's
+  four odd days (two bad prints, data tracker ETF-KI-2 and ETF-KI-7), says that the drawdown rule never acted and why the chart falls
+  deeper, and how the book relates to the card. The sentence under 通过 counts the gates missed (3 of 10) and not only the skipped
+  check. The dated notes of four screen reports (IDEA-037, 048, 051, 053) stand in their Chinese part now, with a test: on IDEA-037's
+  switch the gain in the worst months is about zero at equal stock exposure. `home check --reports` says when a ledger is empty and
+  names a `card_reports.yaml` line the button passes over.
+- Left for another item: the 往来 list of a card shows no formal review (its source reads the signal ledger and the trackers).
 - Not done: three recorded reviews have no page because their runs are not in the lineage registry (rp_trend_book_v1 cc1feaca,
   sector_rotation_v1 dbc75d7c, vol_conditioned_reversal_v1 20d2ae78). None is on a card's cover.
 - Files: `alpha_research/research_pack/home/{cli,curves,friends,mdhtml,page,pipeline,records,reports,review_data,state,zh_front}.py`, the four
-  new pages, `card_reasons_zh.yaml`, tests `test_card_reports.py`, `test_home_zh_front.py`, `test_research_home.py`. Docs updated:
+  new pages, three older screen pages (IDEA-048, 051, 053: one line each), `card_reasons_zh.yaml`, tests `test_card_reports.py`, `test_home_zh_front.py`, `test_research_home.py`. Docs updated:
   `docs/guides/research_home_page.md`, `docs/guides/strategy_pool_workflow.md`.
 - Status: COMPLETE

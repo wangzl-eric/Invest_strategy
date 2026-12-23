@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import json
 import logging
 import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import yaml
 
@@ -121,7 +122,7 @@ _NEED = re.compile(
     r"|knowledge/studies/[^/]+/(study\.yaml|eda\.md|eda_plan\.md)"
     r"|alpha_research/research/(signals|conditions)/[^/]+/(signal\.yaml|condition\.yaml|precheck\.json|WITHHELD\.md)"
     r"|alpha_research/research/strategies/[^/]+/proposal\.md"
-    r"|alpha_research/research/pool/[^/]+/manifest\.yaml"
+    r"|alpha_research/research/pool/[^/]+/(manifest\.yaml|runs/[^/]+/review_page\.json)"
     r"|alpha_research/research/themes/[^/]+/(theme\.yaml|close_memo\.md))$"
 )
 
@@ -206,6 +207,7 @@ class Row:
     goals: List[str] = field(default_factory=list)  # running goals that name it
     outcome: str = ""  # OUTCOME_ZH's key; '' = never tested, or tested and still open
     pass_zh: str = ""  # beside 通过 while the formal review is not cleared: what 通过 means and what is missing
+    review_zh: str = ""  # the same in a few words, for a card in the pool
     steps: List[str] = field(default_factory=list)  # the stages a record exists for
     owner_waits: bool = False  # its record says the next word is the owner's
     unread: List[str] = field(
@@ -610,6 +612,7 @@ def build(
         if p.endswith("/manifest.yaml")
     }
     proposals = {p: text for p, text in files.items() if p.endswith("/proposal.md")}
+    missed = review_missed(files)
     cutoff = (today - timedelta(days=STALE_DAYS)).isoformat()
     known = cards(files.get(IDEAS, ""))
     unread = _unread_cards(files, known)
@@ -623,7 +626,11 @@ def build(
         )  # the real sequence, not the folder name
         row.specs = specs.get(cid, [])
         row.unread = list(unread.get(cid, []))
-        books = [p for p in pool if cid in manifests.get(p["strategy_id"], [])]
+        books = [
+            {**p, "missed": missed.get(str(p.get("run")), "")}
+            for p in pool
+            if cid in manifests.get(p["strategy_id"], [])
+        ]
         told = (reasons_zh or {}).get(cid) or {}
         if not isinstance(told, dict):
             told = {}
@@ -633,7 +640,8 @@ def build(
         except Exception as exc:  # one card's record never takes the other cards down
             LOG.exception("%s could not be placed", cid)
             _set(row, "held", UNREAD, "", "")
-            row.outcome, row.reason_zh, row.zh_gap, row.pass_zh = "", "", "", ""
+            row.outcome, row.reason_zh, row.zh_gap = "", "", ""
+            row.pass_zh, row.review_zh = "", ""
             row.unread.append(f"这张卡的记录读不出来（{type(exc).__name__}），状态不可信")
         row.goals = running.get(cid, [])
         if row.goals and row.bucket != "active":
@@ -937,9 +945,35 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
         else ""
     )
     row.pass_zh = pass_note(live, bool(pick))
+    if live and row.pass_zh:
+        reviewed_ = live[0]["verdict"] in NOT_CLEARED and live[0]["verdict"]
+        row.review_zh = "评审没过关" if reviewed_ else "还没有过关的评审"
     if off:
         said = "、".join(f"{t.date} {RUN_ZH.get(t.verdict, t.verdict)}" for t in off)
         row.verdict += f"；另有 {len(off)} 次试验只记在卡片上，不在账本里（{said}）"
+
+
+def review_missed(files: Mapping[str, str]) -> Dict[str, str]:
+    """run -> what its formal review missed, from the numbers committed beside its report (``review_data.NUMBERS``): how
+    many of its gates, and the data check when the review was run past it. A run without that file is not in it.
+    """
+    out = {}
+    for path, text in files.items():
+        if not path.endswith("/review_page.json"):
+            continue
+        try:
+            said = json.loads(text)
+            oks = [bool(g["passed"]) for g in said["gates"].values()]
+            oks += [not k["breached"] for k in said["kills"].values()]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue  # the review's own page and its check name a broken file
+        lost = oks.count(False)
+        words = f"{len(oks)} 道门槛有 {lost} 道没达到" if lost else ""
+        if said.get("failed_checks"):
+            words += ("，数据检查也是" if lost else "数据检查是") + "跳过去的"
+        if words:
+            out[path.split("/")[-2]] = words
+    return out
 
 
 def pass_note(live: Sequence[Dict], picked: bool = False) -> str:
@@ -947,13 +981,18 @@ def pass_note(live: Sequence[Dict], picked: bool = False) -> str:
     review before paper trading is another step, so a card can have 通过 and an uncleared review at once. '' for a card
     without 通过, for one whose review is cleared, and for one that is past the review (paper or live).
 
-    ``live``: the card's pool entries that are not retired; ``picked``: chosen for the pool and not in it yet.
+    ``live``: the card's pool entries that are not retired, with ``missed`` from :func:`review_missed`; ``picked``: chosen for the pool and not in it yet.
     """
     if live:
         entry = live[0]
         if entry["state"] != "candidate" or entry["verdict"] == "PASS":
             return ""
         why = NOT_CLEARED.get(entry["verdict"] or "", "上次评审没有写下过关的结论")
+        missed = entry.get("missed", "")
+        if missed and entry["verdict"] == "FORCED":
+            why = f"上次评审 {missed}"  # the skipped check is part of it, and not the whole of it
+        elif missed:
+            why += f"，{missed}"
         return f"“通过”只表示能进策略池；上模拟盘之前的正式评审还没过关：{why}。"
     if picked:
         return "“通过”只表示能进策略池；现在还没进池，上模拟盘之前的正式评审也还没做。"
