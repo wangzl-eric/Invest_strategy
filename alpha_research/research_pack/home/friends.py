@@ -31,7 +31,11 @@ from alpha_research.research_pack.home import (
     reports,
     state,
 )
-from alpha_research.research_pack.home.friends_trim import OWNER_WORDS, trim
+from alpha_research.research_pack.home.friends_trim import (
+    OWNER_WORDS,
+    apply_edits,
+    trim,
+)
 
 # ------------------------------------------------------------------ what stays out
 #: cards whose numbers come from exchange data, whatever the rules below find (plan of G283)
@@ -83,24 +87,16 @@ PATTERNS = {
 }
 #: (pattern, words that must stand within 80 characters of the hit, why it is harmless). Reviewed one by one; a hit
 #: that none of these names fails the export. Never a whole pattern or a whole file.
-ALLOWED: Tuple[Tuple[str, str, str], ...] = tuple(
-    (
-        "vendor",
-        words,
-        "the Treasuries page says where the futures history ends and that it reads no CME data",
-    )
-    for words in (
-        "不读 CME",
-        "没有读 CME",
-        "CME 美国国债期货合约规格",
-        "CME 数据，这一页不用",
-        "CME 期权数据，这一页不读",
-        "来自 CME",
-        "CME 数据，同上",
-        ">CME</a>、各发行人产品页",
-        "CME 行情和期权不读",
-    )
-)
+ALLOWED: Tuple[Tuple[str, str, str], ...] = ()
+#: the team and its working labels, searched in what a reader can see: text, tooltips and chart text of every page
+TEAM = {
+    "team": r"签收|负责人|主管|研究员|所有者|主人|独立会话",
+    "team (english)": r"(?<![-\w.])[Oo]wner(?![-\w=:])|\b[Tt]he lead\b|\bLead decision\b|\b[Rr]esearcher\b|\(lead\b",
+    "working label": r"(?<![A-Za-z0-9#\-+/=._])(?:G(?!(?:10|20)(?![0-9]))\d{2,3}|DX\d+|UP-\d+|PP-\d+)(?![A-Za-z0-9])"
+    r"|\bPRs? ?#\d+",
+    "exchange data": r"(?i:databento)|\bCME\b|\bC[Bb][Oo][Ee]\b",
+    "vix by date": r'"name": ?"(?:VIX|VIXCLS|VIX3M|VVIX)"',
+}
 _BLOB = re.compile(r"(base64,|\"bdata\":\s*\")[A-Za-z0-9+/=\\]+")
 _CARD_ID = re.compile(r"IDEA-\d{3}")
 _INLINE = re.compile(r"<script\b[^>]*>(.*?)</script>", re.S)
@@ -641,6 +637,15 @@ def report_page(
 
 
 # ------------------------------------------------------------------ writing and checking
+def missing_page() -> str:
+    """Shown for every unknown address (without it Cloudflare Pages answers with the start page). The link starts at
+    the root, because the page stands in for any path."""
+    return _shell(
+        "没有这一页",
+        page.scope('<main class="wrap"><p>没有这一页。<a href="/">回到首页</a></p></main>'),
+    )
+
+
 def plotly_library() -> str:
     from plotly.offline import get_plotlyjs
 
@@ -705,12 +710,16 @@ def export(home: state.Home, out: Path, now: datetime) -> Tuple[Selection, List[
         written[f"reports/{name}"] = _noindex(
             report_page(blobs[f"{v.repo.sha}:{path}"], path, v, down, by_hand)
         )
+    written["404.html"] = _noindex(missing_page())
     pages = len(written)
     cuts: List[str] = []
+    missing: List[str] = []
     for rel, text in list(written.items()):
         card = _CARD_ID.search(rel)
+        text, done, lost = apply_edits(text, rel.rsplit("/", 1)[-1])
         written[rel], got = trim(text, card[0] if card else "")
-        cuts += [f"{rel}\t{line}" for line in got]
+        cuts += [f"{rel}\t{line}" for line in done + got]
+        missing += [f"{rel}: edit not found: {line}" for line in lost]
     library = plotly_library()
     for rel, text in list(written.items()):
         shared = shared_library(text, library, "../" if "/" in rel else "")
@@ -739,7 +748,15 @@ def export(home: state.Home, out: Path, now: datetime) -> Tuple[Selection, List[
             fh.write(text)
     with open(listed, "x", encoding="utf-8") as fh:
         fh.write("".join(f"{line}\n" for line in cuts))
-    return s, leaks(out, frozenset(s.cards_out))
+    return s, missing + leaks(out, frozenset(s.cards_out))
+
+
+def _shown(text: str) -> str:
+    """What a reader can see of a page, line for line: style sheets, class names and state keys out, and the \\uXXXX
+    of chart text written out."""
+    text = re.sub(r"(?s)<style\b.*?</style>", lambda m: "\n" * m[0].count("\n"), text)
+    text = re.sub(r"""\s(?:class|data-st)=(?:"[^"\n]*"|'[^'\n]*')""", "", text)
+    return re.sub(r"(?<!\\)\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), text)
 
 
 def leaks(root: Path, cards_out: FrozenSet[str] = frozenset()) -> List[str]:
@@ -772,6 +789,14 @@ def leaks(root: Path, cards_out: FrozenSet[str] = frozenset()) -> List[str]:
                 shown = " ".join(around.split())
                 bad.append(f"{rel}:{line}: {what}: …{shown}…")
         if rel.endswith(".html"):
+            seen = _shown(text)
+            for what, pattern in TEAM.items():
+                for m in re.finditer(pattern, seen):
+                    line = seen.count("\n", 0, m.start()) + 1
+                    around = " ".join(
+                        seen[max(0, m.start() - 60) : m.end() + 60].split()
+                    )
+                    bad.append(f"{rel}:{line}: {what}: …{around}…")
             bad += _links(root, path, rel, text, cards_out)
     return bad
 
@@ -789,6 +814,8 @@ def _links(
             named = [c for c in cards_out if c in unquote(href)]
             if named and not re.match(r"(?i)https?://", href):
                 bad.append(f"{rel}: link to a card that is not shown: {href}")
+                continue
+            if rel == "404.html" and href == "/":
                 continue
             if not href or re.match(r"(?i)(https?:)?//|#|data:|mailto:", href):
                 continue

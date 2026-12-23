@@ -1,14 +1,19 @@
 """What the friends' edition takes out of its own copies of the pages (G283). The repository's files are never changed.
 
 A sentence that addresses or quotes the owner is dropped, not the page. Signature lines say the day and the card only,
-working labels in brackets or after a comma go, and the "Reproduce" commands go. Every piece that is dropped or changed
-is returned, so the lead can read the list before anything is shown.
+the words that say who did or decides something go, working labels go, and the "Reproduce" commands go. Patterns that
+repeat are the rules here; single sentences are in ``friends_edits.yaml``, and one that is no longer found fails the
+export. Every piece that is dropped or changed is returned, so the list can be read before anything is shown.
 """
 
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 from typing import List, Pattern, Tuple
+
+import yaml
 
 #: words that ask or address the owner, repeat what they said or say that something waits for them. A sign-off that was
 #: given (所有者 <day> 签收) is not one of them.
@@ -31,7 +36,7 @@ _TAG = re.compile(r"(<[^>]*>)")
 _END = re.compile(r"[。；！？]|\.(?=\s|$)")
 
 _DAY = r"(?P<day>\d{4}-\d\d-\d\d)"
-_LABEL = r"(?:(?:plan )?goal )?(?:G\d{2,3}[a-z]?|DX\d+(?:/\d+)?|PRs? ?#\d+)(?![\w-])"
+_LABEL = r"(?:(?:plan )?goal )?(?:G\d{2,3}[a-z]?|DX\d+(?:/\d+)?|UP-\d+|PP-\d+|PRs? ?#\d+)(?![\w-])"
 _OPEN, _SEP, _CLOSE = r"[（(]", r"[，,;；:：]", r"[)）]"
 
 Rule = Tuple[Pattern[str], str]
@@ -43,6 +48,7 @@ def _rules(*pairs: Tuple[str, str]) -> Tuple[Rule, ...]:
 
 #: whole parts, and the lead's line under their note
 _PARTS = _rules(
+    (r"<!--.*?-->", ""),
     (
         r'<h2 id="reproduce">.*?(?=<h[12]\b|</main>|</article>|</div>|</body>|<script\b|\Z)',
         "",
@@ -96,6 +102,247 @@ _LABELS = _rules(
     (r" ?PRs? ?#\d+(?: 分支上)?", ""),
     (r"mean short weight \(not tradable in ETFs\)", "mean short weight"),
 )
+
+_WHO = r"(?:研究主管|主管|负责人)"
+#: who did or decides something, in card lines, report pages, tooltips and chart text
+_WORDS = _rules(
+    (r"The researcher writes the first three lines.*?owner can overrule it\.", ""),
+    (r"\bLead decision\b", "Decision"),
+    (
+        r"\(lead, (\d{4}-\d\d-\d\d)(?:, DX\d+)?(?:; recorded by the researcher[^()]*)?\)",
+        r"(\1)",
+    ),
+    (r"\b([Tt])he (?:lead|owner)(?:'|’|&#x27;|&#39;)s ", r"\1he "),
+    (r" by DX\d+", ""),
+    (r"python -m alpha_research\.lead power", "power"),
+    (r"\blead power\b", "power"),
+    (r"\bLead power\b", "Power"),
+    (r'<option value="lead">\s*等(?:研究)?主管决定\s*</option>', ""),
+    (r"等(?:研究)?主管决定", "待定"),
+    (r"等你决定", "待定"),
+    (r"(?:研究)?主管决定(?=：)", "决定"),
+    (r"(?:研究)?主管的读法", "读法"),
+    (r"主管核对了什么", "核对了什么"),
+    (r"主管(?:复算|重算)", "复算"),
+    (r"主管先收窄", "先收窄"),
+    (rf"（{_WHO}[，,] ?(?=\d{{4}})", "（"),
+    (rf"决定（{_WHO}(?:[，,] ?DX\d+)?）", "决定"),
+    (rf"{_WHO} (?=\d{{4}}-\d\d-\d\d(?: \d\d:\d\d)? ?(?:定|决定))", ""),
+    (r"研究员也这样建议。", ""),
+    (r"（研究员）", ""),
+    (r"（研究员[，,] ?(?=\d{4})", "（"),
+    (r"研究员 [\w/-]+(?: 会话)?，(?=\d{4})", ""),
+    (r"研究员：(?=每一票)", "原算："),
+    (r"研究员原建议", "原建议"),
+    (r"研究员的建议原是", "原建议是"),
+    (r"研究员建议", "建议"),
+    (r"研究员的(?=推断|读法)", ""),
+    (r"研究员子任务，", ""),
+    (r"研究员查到", "另查到"),
+    (r"研究员说", "原文说"),
+    (r"与研究员一致", "与原结果一致"),
+    (r"从研究员保存的", "从保存的"),
+    (r"研究员(?=补|用|没能|都附)", ""),
+    # sign-offs: the word goes, the fact about the data stays
+    (r"[，,]\s*(?:已)?签收(?:，带警告)?(?=[）；])", ""),
+    (r"（已签收）", ""),
+    (r" 已签收(?=，)", ""),
+    (r"(?<=<td>)已签收(?=</td>)", "有"),
+    (
+        r"[，,] ?(?:所有者|负责人|主管) ?\d{4}-\d\d-\d\d ?(?:签收|签字)(?:（[^（）<]*(?:（[^（）<]*）)?[^（）<]*）)?",
+        "",
+    ),
+    (r"已经签收，工具有了", "数据和工具都有了"),
+    (r"(?<=期货)已经签收", "已经有了"),
+    (r"历史版本已经签收", "历史版本已经有了"),
+    (r"数据在检验之后签收", "数据在检验之后才核对"),
+    (r"要手工下载并签收", "要手工下载并核对"),
+    (r"负责人签收了 \d+ 个，代码拒绝另外 \d+ 个。", ""),
+    (r"会亏钱、会改变结果含义、不能撤回的事由负责人定；其余团队定，并且汇报。", "会亏钱、会改变结果含义、不能撤回的事，要先单独批准。"),
+    # our working labels
+    (r"UP-\d+ (?=rule set|condition table)", ""),
+    (r"UP-\d+'s (?=power table)", "the "),
+    (r"numbers\s+from\s+G\d+", "numbers from a later check"),
+    (r"按 DX[\d/]+，", ""),
+    (r"\bDX\d+ (?=hold)", ""),
+    (r"G\d+ (?=修订|记录的)", ""),
+    (r"\b[Oo]wner (?=events?\b|anchors?\b)", "listed "),
+    (r"(?:[，,] ?|· ?)?任务 G\d+[a-z]?(?=[，,·。 <])", ""),
+    (r" ?[（(]?late:G\d+:R\d+[）)]?", ""),
+    (r"（G\d+）", ""),
+    (r"扣 ?G\d+ 实测", "扣实测"),
+    (r"G\d+ 的 (?=R0)", ""),
+    (r"(?<=before any data), G\d+", ""),
+    (r"\(G\d+, before any data\)", "(before any data)"),
+    (r"\(before any data, G\d+\)", "(before any data)"),
+    (r"\(researcher [a-z0-9-]+,\s*(?:plan )?goal G\d+\) ", ""),
+)
+
+
+#: one JavaScript string literal
+_LITERAL = re.compile(r'"(?:[^"\\\n]|\\.)*"')
+EDITS = Path(__file__).with_name("friends_edits.yaml")
+
+
+def edits() -> dict:
+    return yaml.safe_load(EDITS.read_text(encoding="utf-8")) or {}
+
+
+def _wanted(old: str) -> Pattern[str]:
+    out = re.escape(old).replace("…", ".*?")
+    out = out.replace("'", "(?:'|’|&#x27;|&#39;)").replace('"', '(?:"|&quot;|“|”)')
+    return re.compile(re.sub(r"(?:\\\ )+", r"\\s*", out), re.S)
+
+
+def _splice(block: str, rx: Pattern[str], new: str) -> Tuple[str, int]:
+    """``block`` with every match of ``rx`` in its visible text replaced by ``new``; inline tags stay."""
+    pieces = _TAG.split(block)
+    plain = "".join(pieces[::2])
+    spans = [m.span() for m in rx.finditer(plain)]
+    if not spans:
+        return block, 0
+    at = 0
+    for n in range(0, len(pieces), 2):
+        out = []
+        for k, c in enumerate(pieces[n], at):
+            hit = next((s for s in spans if s[0] <= k < s[1]), None)
+            if hit is None:
+                out.append(c)
+            elif k == hit[0]:
+                out.append(new)
+        at += len(pieces[n])
+        pieces[n] = "".join(out)
+    out = "".join(pieces)
+    return re.sub(r"<(b|i|em|strong|span|code|a)\b[^>]*>\s*</\1>", "", out), len(spans)
+
+
+def _drop(part: str, rx: Pattern[str]) -> Tuple[str, int]:
+    """``part`` without the rows, list items or paragraphs whose visible text holds ``rx``."""
+    found = 0
+    for tag in ("tr", "li", "p"):
+        element = re.compile(rf"<{tag}\b[^>]*>(?:(?!<{tag}\b).)*?</{tag}>", re.S)
+
+        def swap(m: "re.Match[str]") -> str:
+            nonlocal found
+            if rx.search(_TAG.sub("", m[0])):
+                found += 1
+                return ""
+            return m[0]
+
+        part = element.sub(swap, part)
+        if found:
+            break
+    return part, found
+
+
+def _without_panel(script: str, name: str) -> Tuple[str, int]:
+    """One Plotly call without the trace ``name`` and, when that trace had a panel of its own in a column of panels,
+    without the panel; the panels left share the height."""
+    at = script.find("Plotly.newPlot(")
+    if at < 0:
+        return script, 0
+    read = json.JSONDecoder().raw_decode
+    start = script.index("[", at)
+    data, end = read(script, start)
+    gone = [t for t in data if t.get("name") == name]
+    if not gone:
+        return script, 0
+    left = [t for t in data if t.get("name") != name]
+    lay_at = script.index("{", end)
+    layout, lay_end = read(script, lay_at)
+    ref = gone[0].get("yaxis", "y")
+    if ref != "y" and not any(t.get("yaxis", "y") == ref for t in left):
+        yname, xname = "yaxis" + ref[1:], "xaxis" + gone[0].get("xaxis", "x")[1:]
+        low, high = layout.pop(yname)["domain"]
+        dead = layout.pop(xname, {})
+        layout["annotations"] = [
+            a for a in layout.get("annotations", []) if a.get("text") != name
+        ]
+        axes = [k for k in layout if k.startswith("yaxis")]
+        floor = min(layout[k]["domain"][0] for k in axes)
+        # the panels left stretch down to where the gone one began, then the chart loses the same share of height
+        scale = (1 - low) / (1 - floor) if floor > low else 1.0
+        for k in axes:
+            a, b = layout[k]["domain"]
+            layout[k]["domain"] = [
+                round(max(0.0, 1 - (1 - a) * scale), 4),
+                round(1 - (1 - b) * scale, 4),
+            ]
+        shared = "x" + xname[5:]
+        xs = sorted({t.get("xaxis", "x") for t in left}, key=lambda x: int(x[1:] or 1))
+        bottom = xs[-1]
+        for x in xs:
+            axis = layout.setdefault("xaxis" + x[1:], {})
+            if x != bottom and axis.get("matches") == shared:
+                axis["matches"] = bottom
+        last = layout["xaxis" + bottom[1:]]
+        last.pop("matches", None)
+        last["showticklabels"] = dead.get("showticklabels", True)
+        if "height" in layout:
+            layout["height"] = round(layout["height"] / scale)
+    out = (
+        lambda x: json.dumps(x, ensure_ascii=True, separators=(",", ":"))
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+    )
+    return script[:start] + out(left) + script[end:lay_at] + out(layout) + script[
+        lay_end:
+    ], len(gone)
+
+
+def apply_edits(text: str, page: str) -> Tuple[str, List[str], List[str]]:
+    """The page's own sentences of ``friends_edits.yaml``: the text, what was done, and what was not found."""
+    cuts: List[str] = []
+    missing: List[str] = []
+    for edit in edits().get(page, []):
+        if isinstance(edit, dict):
+            parts = _SCRIPT.split(text)
+            done = 0
+            for n in range(1, len(parts), 2):
+                parts[n], got = _without_panel(parts[n], edit["figure"])
+                done += got
+            text = "".join(parts)
+            what = f"chart trace and its panel taken out: {edit['figure']}"
+        else:
+            old, new = edit
+            rx = _wanted(old)
+            parts = _SCRIPT.split(text)
+            done = 0
+            for n in range(0, len(parts), 2):
+                if new is None:
+                    parts[n], got = _drop(parts[n], rx)
+                    done += got
+                else:
+                    blocks = _BLOCK.split(parts[n])
+                    for k in range(0, len(blocks), 2):
+                        blocks[k], got = _splice(blocks[k], rx, new)
+                        done += got
+                    parts[n] = "".join(blocks)
+            text = "".join(parts)
+            what = f"[{old}] -> [{'(row dropped)' if new is None else new}]"
+        (cuts if done else missing).append(what if done else str(edit))
+    return text, cuts, missing
+
+
+def _escaped(script: str, cuts: List[str]) -> str:
+    """The rules for words and labels inside string literals written as ``\\uXXXX``."""
+
+    def swap(m: "re.Match[str]") -> str:
+        if "\\u" not in m[0]:
+            return m[0]
+        try:
+            said = json.loads(m[0])
+        except ValueError:
+            return m[0]
+        new = said
+        for pattern, to in _WORDS + _LABELS:
+            new = pattern.sub(to, new)
+        if new == said:
+            return m[0]
+        cuts.append(f"chart text: [{said}] -> [{new}]")
+        return json.dumps(new).replace("<", "\\u003c").replace(">", "\\u003e")
+
+    return _LITERAL.sub(swap, script)
 
 
 def _seen(text: str) -> str:
@@ -155,10 +402,13 @@ def trim(text: str, card: str = "") -> Tuple[str, List[str]]:
             part = _apply(parts[j], _PARTS, cuts, card)
             part = _apply(part, _BYLINES, cuts, card)
             part = _apply(part, _PHRASES, cuts, card)
+            part = _apply(part, _WORDS, cuts, card)
             blocks = _BLOCK.split(part)
             for n in range(0, len(blocks), 2):
                 blocks[n] = _drop_sentences(blocks[n], cuts)
             part = "".join(blocks)
             parts[j] = re.sub(r"<(p|li|h[1-6])\b[^>]*>\s*</\1>", "", part)
+        for j in range(1, len(parts), 2):
+            parts[j] = _apply(_escaped(parts[j], cuts), _WORDS, cuts, card)
         kept[i] = _apply("".join(parts), _LABELS, cuts, card)
     return "".join(kept), cuts

@@ -665,13 +665,20 @@ never goes in); the market explorations; the findings of the studies that go in;
 - In a card's Chinese reason, the sentences that address the owner or point at this computer. Card text quoted in
   English (原文) is not shown.
 
-**Trimmed in the copy only** (`home/friends_trim.py`; the repository's pages are never changed):
+**Trimmed in the copy only** (`home/friends_trim.py` and `home/friends_edits.yaml`; the repository's pages are never
+changed):
 
 - A sentence that addresses or quotes the owner is dropped, not the page; where a bracket or a phrase holds the words,
-  only that goes. A sign-off that was given (所有者 and a day, 签收) stays.
-- The lead box's closing line is dropped, and signature lines say the day and the card only.
-- Working labels (goal and decision numbers, pull requests) go where they stand in brackets, after a comma or in a
-  chart line's name. In running prose they stay. The Reproduce sections go.
+  only that goes.
+- The words that say who did or decides something go, in Chinese and English: 研究主管, 主管, 研究员, 负责人, "the lead",
+  "Lead decision", "(lead, <day>)". A decision stays, as 决定 / Decision with its day; 等主管决定 becomes 待定.
+- A sign-off goes (所有者 <day> 签收, 已签收); the fact about the data stays.
+- Working labels (goal, decision, pull request and process numbers) go where they stand in brackets, after a comma or
+  in a chart line's name; the lead box's closing line, HTML comments and the Reproduce sections go.
+- Repeated patterns are rules in the code. A single sentence, a table row or a chart panel is an entry of
+  `friends_edits.yaml` under the page's file name. **An entry that is no longer found fails the export**: the page
+  changed, so somebody reads it again and updates the entry. A panel entry (`{figure: VIX}`) takes one trace and its
+  panel out of a Plotly chart (values of the volatility index by date are never shown).
 
 Every dropped or changed piece is written to `<folder>.cuts.txt`, beside the folder and not in it. Read it before the
 upload. The command refuses a folder whose cuts file is already there.
@@ -682,10 +689,15 @@ that is not there or from a futures history; the principle and its reason stay. 
 rules (its own source holds both). Older report pages still load MathJax from `cdn.jsdelivr.net`, as they did before.
 
 **The check** reads every written file again and fails on: a local path, `localhost` or a local port, `token`,
-`api_key`, an e-mail address, `Databento`, `CME`, `Cboe`, words that address the owner, the lead's or a researcher's
-signature line, a pull request number, JupyterLab, a repository link,
-a link to a card that is left out, a link that leads nowhere in the folder, a file over 25 MiB, more than 20,000 files.
-A harmless hit goes into `ALLOWED`, one entry with the words around it and why; no rule is ever switched off.
+`api_key`, an e-mail address, JupyterLab, a repository link, a link to a card that is left out, a link that leads
+nowhere in the folder, a file over 25 MiB, more than 20,000 files. In what a reader can see (text, tooltips, chart
+text; not class names or packed bytes) it also fails on: words that address the owner, 所有者, 主人, 签收, 负责人, 主管,
+研究员, "owner", "the lead", "Lead decision", "researcher", goal / DX / UP / PP numbers and pull request numbers (G10 and
+G20 are country groups), `Databento`, `CME`, `Cboe`, and a chart trace named VIX. A harmless hit goes into `ALLOWED`
+(empty today), one entry with the words around it and why; no rule is ever switched off.
+
+`404.html` is one line and a link to the start page: without it Cloudflare Pages answers every unknown address with
+`index.html`.
 
 **When a page or a card is added:** nothing to do; the next export takes it, and the check reads it. When a study reads
 licensed data without naming it as a dataset, add it to `ALSO_OUT`.

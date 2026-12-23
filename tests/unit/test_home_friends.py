@@ -5,7 +5,14 @@ from datetime import datetime
 
 import pytest
 
-from alpha_research.research_pack.home import bridge, friends, page, pipeline, state
+from alpha_research.research_pack.home import (
+    bridge,
+    friends,
+    friends_trim,
+    page,
+    pipeline,
+    state,
+)
 from alpha_research.research_pack.home.gitsrc import SGT
 
 from .test_research_home import FILES, IDEAS, commit, git, make_db
@@ -339,3 +346,105 @@ def test_the_copy_loses_the_owners_sentences_labels_and_signatures_not_the_page(
     assert friends.page_refusal(
         "x/y.html", friends.trim('<script>var a="主人"</script>')[0]
     )
+
+
+@pytest.mark.parametrize(
+    "planted, what",
+    [
+        ("这件事由主管决定", "team"),
+        ("研究员看过了", "team"),
+        ("数据已经签收", "team"),
+        ("Ask the owner first.", "team (english)"),
+        ("Lead decision: close.", "team (english)"),
+        ("The researcher ran it.", "team (english)"),
+        ("做完 G170 再说", "working label"),
+        ("see DX12 and UP-3 and PP-044", "working label"),
+        ("merged as PR #12", "working label"),
+        ("来自 CME 的数字", "exchange data"),
+        ('<p title="the lead said so">x</p>', "team (english)"),
+        ('<script>var a="\\u7814\\u7a76\\u5458"</script>', "team"),
+        ('<script>var t={"name":"VIX","x":[]}</script>', "vix by date"),
+    ],
+)
+def test_the_check_refuses_each_family_of_team_words(tmp_path, planted, what):
+    (tmp_path / "a.html").write_text(f"<p>{planted}</p>\n", encoding="utf-8")
+    assert any(f": {what}: " in b for b in friends.leaks(tmp_path))
+
+
+def test_class_names_and_country_groups_are_not_team_words(tmp_path):
+    (tmp_path / "a.html").write_text(
+        '<style>.owner{}</style><p class="owner" data-st="owner">G10 货币，G20 国家，VIX 高于 25</p>',
+        encoding="utf-8",
+    )
+    assert friends.leaks(tmp_path) == []
+
+
+def test_words_that_say_who_decides_go_and_the_fact_stays():
+    out, _ = friends.trim(
+        "<p>主管决定：收窄。</p><p>Lead decision: close (lead, 2026-01-02)</p><p>（yfinance，已签收，带警告）</p>"
+        '<p title="the lead&#x27;s close stands">等你决定</p><p>研究主管 2026-01-02 定：关闭。</p>'
+        '<script>var n={"d":"\\u6263 G70 \\u5b9e\\u6d4b"}</script>'
+    )
+    for stays in (
+        "决定：收窄",
+        "Decision: close (2026-01-02)",
+        "（yfinance）",
+        "the close stands",
+        "待定",
+        "2026-01-02 定：关闭",
+        "\\u6263\\u5b9e\\u6d4b",
+    ):
+        assert stays in out, stays
+
+
+def test_a_page_edit_rewrites_drops_and_reports_what_it_cannot_find(monkeypatch):
+    listed = {
+        "p.html": [
+            ["前半句<不在>", "x"],
+            ["由主管定…算。", "到此为止。"],
+            ["卡 甲", None],
+        ]
+    }
+    monkeypatch.setattr(friends_trim, "edits", lambda: listed)
+    out, done, missing = friends_trim.apply_edits(
+        "<p>结论由<b>主管</b>定，别人不算。</p><table><tr><td>卡 甲</td><td>1</td></tr><tr><td>卡 乙</td></tr></table>",
+        "p.html",
+    )
+    assert out == "<p>结论到此为止。</p><table><tr><td>卡 乙</td></tr></table>"
+    assert len(done) == 2 and len(missing) == 1 and "不在" in missing[0]
+
+
+def test_an_edit_that_is_no_longer_found_fails_the_export(site, tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        friends_trim, "edits", lambda: {"index.html": [["从来没有的一句", ""]]}
+    )
+    _, bad = friends.export(site, tmp_path / "out", NOW)
+    assert any("edit not found" in b for b in bad)
+
+
+def test_an_unknown_address_has_its_own_page(site, tmp_path):
+    out = tmp_path / "out"
+    _, bad = friends.export(site, out, NOW)
+    assert bad == []
+    text = (out / "404.html").read_text(encoding="utf-8")
+    assert 'href="/"' in text and "noindex" in text
+
+
+def test_a_figure_loses_the_named_panel_and_the_rest_share_the_height(monkeypatch):
+    data = [
+        {"name": "a", "x": [1], "y": [1], "xaxis": "x", "yaxis": "y"},
+        {"name": "VIX", "x": [1], "y": [9], "xaxis": "x2", "yaxis": "y2"},
+    ]
+    layout = {
+        "xaxis": {"matches": "x2", "showticklabels": False},
+        "xaxis2": {},
+        "yaxis": {"domain": [0.6, 1.0]},
+        "yaxis2": {"domain": [0.0, 0.4]},
+        "annotations": [{"text": "VIX"}],
+        "height": 500,
+    }
+    script = f'<script>Plotly.newPlot("i", {json.dumps(data)}, {json.dumps(layout)}, {{}})</script>'
+    monkeypatch.setattr(friends_trim, "edits", lambda: {"p.html": [{"figure": "VIX"}]})
+    out, done, missing = friends_trim.apply_edits(script, "p.html")
+    assert "VIX" not in out and "yaxis2" not in out and done and not missing
+    assert '"domain":[0.0,1.0]' in out and '"showticklabels":true' in out

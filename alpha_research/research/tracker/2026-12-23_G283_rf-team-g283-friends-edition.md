@@ -7,4 +7,8 @@
   `home/cli.py` (`export`), `tests/unit/test_home_friends.py`, `docs/guides/research_home_page.md`.
 - Later the same day (lead): a page that addresses or quotes the owner is trimmed in the copy instead of refused; labels,
   signature lines and Reproduce sections are left out; the cuts are listed beside the folder (`home/friends_trim.py`).
+- Again the same day, after PR #466 was merged into the branch (lead): the words for the team and for sign-offs, the
+  working labels, the exchange-data remarks of the Treasuries page and the volatility panel of one chart are left out of
+  the copy (rules in `friends_trim.py`, single sentences in the new `home/friends_edits.yaml`; a sentence no longer found
+  fails the export); the check refuses each of these families; `404.html` added. No trial, no backtest.
 - Status: COMPLETE
