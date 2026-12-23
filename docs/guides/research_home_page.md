@@ -37,6 +37,8 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/embed` | the same page without its title bar, for a frame in the IBKR Analytics app (G213) |
 | `/topic/IDEA-105` | one card's thread: its exploration and backtest pages, then every record about it, newest first |
 | `/topic/IDEA-105/family` | the threads of all cards it grew from, or that grew from it, merged |
+| `/findings` | the findings library (G247) |
+| `/basket` | 策略篮子: tick saved strategies and see them held together (G278, below) |
 | `/research_browser/index.html` | the research browser, at its old address |
 | `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below); a page left out of git for its size (an episode page) comes from the folder of the same name in the reports folder, so a committed page links to it with a relative link (G274) |
 | `/reports/<name>` | a page of the owner's reports folder (`RESEARCH_REPORTS_DIR`), sub-folders too, with the band |
@@ -364,6 +366,44 @@ tell what had passed. `pipeline.Row.outcome` holds it:
   on a card that has been turned down, or twice on one card.
 - **It is not a promotion.** The formal review and `pool promote` stay as they are; the owner decides both.
 
+### The strategy basket (G278, owner by voice, 2026-12-23)
+
+`/basket` (link 「策略篮子」 in the top bar) is for one question: which strategies belong in the pool together? The owner ticks
+strategies like a cart, picks how to weight them, and sees the curve and the numbers at once. Everything on it is in sample.
+Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-23_strategy_basket.md).
+
+| On the shelf | From |
+|---|---|
+| 池子里的 | `strategy_pool`, everything not retired, with its state (a candidate says so) |
+| 通过的，还没进池子 | the cards the page calls 通过 (`Row.outcome`, above); there is no second rule |
+| 现有底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate |
+| 没通过或还没定论的 | every other recorded run that saved its daily returns, behind a switch that is off, each marked. Never a sandbox curve |
+
+A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the
+covers do. Each line says in words which saved book it is (long only, long and short, gated); a book that DX163 does not
+allow to be held is marked 只作比较. The first visit has the pool and the passed cards ticked, each in the form that can be held.
+
+**What it computes** (`alpha_research/portfolio/basket.py`, pure functions):
+
+- **Weights.** 等波动等权 (default: each strategy to 10% volatility, then 1/N), 等本金, 等风险贡献, 最小波动. None uses average
+  returns. A new method is one line in `WEIGHTINGS`; the page's menu follows.
+- **The basket, the pool and SPY at 10% volatility** (DX160, DX162) over the years all ticked strategies share: Sharpe, return
+  a year above cash, drawdown, Calmar, worst month, beta, the average month when SPY falls hardest.
+- **Worth adding?** A small position raises the pool's Sharpe only if the strategy's own Sharpe is above *its correlation with
+  the pool x the pool's Sharpe*. Example: a pool at 0.5 and a correlation of 0.3 ask for 0.15. Beside that hurdle stand four
+  columns: the pool, with a tenth of the risk in the new one, with an equal share, the new one alone. Clearing the hurdle and
+  still doing worse at an equal share is normal: half is too much.
+- **Correlations** by month: all months, SPY's worst tenth, and after the part that moves with SPY is taken out; by day too, for
+  reference. A screen's day runs open to open and a review's close to close, so daily correlations between the two are too low.
+- Intervals and t by formula, nothing simulated (DX155, DX156). Nothing after 2025-09-30, no strategy run again or extended.
+
+**记进备选单** adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name opens it
+again. It registers nothing and promotes nothing: a candidate goes through the review, paper and live take the owner's word.
+The list is one file, `data/strategy_baskets/baskets.jsonl` (`RESEARCH_BASKETS_FILE` puts it elsewhere), only ever appended to;
+its folder carries a `.gitignore` of its own, since a line can hold numbers of data whose licence is open. The same file counts
+the different baskets that were looked at, and the page shows the count: the best of many looks good by luck, so the count
+goes into `n_trials` if a basket ever becomes a card. The address holds the ticks, so a bookmark opens the same basket.
+
 ### Mounting it in the IBKR Analytics app
 
 The page is one fragment that can sit inside another page. Every class starts with `rh-` (`page.scope` adds it), the
@@ -386,6 +426,7 @@ Each request reads the sources again. Nothing is built beforehand.
 | git objects of `origin/main` (cards, EDAs, specs, pre-checks, themes, tracker, charter, merged PRs) | pipeline, PR chart, threads, principles | the last `git fetch`; the server fetches every 10 minutes |
 | `signal_ledger` and `strategy_pool`, opened read-only | trials, looks, the pool | now |
 | `signal_ledger` and `experiment_ledger` (read-only), with the files each run saved under `data/signal_runs/` and `data/backtest_runs/` | the strategy cards' covers and the topic page's curve | when the ledger or `main` moves |
+| the same files, with SPY's and the Treasury bill's saved prices, cut at 2025-09-30 | the strategy basket | now; a basket is worked out again when a record or a file changes |
 | `gh pr list --state merged` (read, never written) | the merged PRs that have no merge commit of their own on `main` (they came in through another PR) | the last read; the server reads it every 10 minutes, and says so when `gh` is missing or signed out |
 | the lead's `queue.json`, `topic_notes.json`, `plan/current.json` | team, waiting on the owner, discussions, the weekly trial cap | when the lead last wrote them |
 
@@ -476,6 +517,7 @@ the committed page.
 | a card's statement (its slug) changes | translate it again in `cards_zh.yaml`, then `home stamp IDEA-NNN`; until then the page shows the slug and `home check` fails |
 | a saved page's name does not end in a kind (`_回测.html`) | add a fragment of its path to `alpha_research/research/page_kinds.yaml`, else its band is grey 「没写种类」 |
 | a card stops or its reason changes | add or update its entry in `card_reasons_zh.yaml` (`home check --reports` refuses the commit without it) |
+| the team works from another base book | change `BASE` in `home/basket.py`; the owner says which |
 | a line of `METHODOLOGY.md` changes | translate it in `methodology_zh.yaml`, then `python -m alpha_research.research_pack home stamp <ID>` |
 
 `python -m alpha_research.research_pack home check` fails when a charter id has no Chinese entry, when the English
@@ -530,9 +572,16 @@ discussion shows only once someone writes a note.
 
 ## Safety
 
-The server listens on 127.0.0.1, answers only requests addressed to localhost, and has no write route. Of `data/` it serves
+The server listens on 127.0.0.1 and answers only requests addressed to localhost. Of `data/` it serves
 `research_browser/`, `backtest_runs/` and `signal_runs/` only. The earlier `python -m http.server --directory data` served
 the whole folder, the account reports included.
+
+**One write route (G278).** A POST to `/basket/look`, `/basket/keep` or `/basket/drop` appends one line to the strategy basket's
+file; before it the server wrote nothing. It is taken only from a page of this server: the `Origin` must be the server's own
+address and the header `X-Research-Home: basket` must be there, which another site cannot send without asking first, and that
+question gets no answer. The body is JSON of at most 2 KB with exactly two entries, the strategies and the weighting; each
+strategy must be on the shelf. The numbers written are worked out by the server, never taken from the page. No shell, no other
+file, no change to `strategy_pool` or the ledgers.
 
 ## Static copy
 

@@ -304,6 +304,27 @@ are allowed; `retired` is terminal. Every transition is appended to `state_histo
 timestamp and reason. State lives in the `strategy_pool` table (`core/models.py`); the
 manifest in git remains the canonical spec.
 
+### Before a strategy enters: look at it beside the pool (G278, 2026-12-23)
+
+`http://localhost:8765/basket` (策略篮子 on the research home page) puts saved strategies together like a shopping cart and
+shows what one more would do to the pool. A strategy that is weak alone can still earn a place if it moves differently from
+what is there. Read three things, in this order:
+
+1. **The hurdle.** A small position raises the pool's Sharpe only if the strategy's own Sharpe is above *its correlation with
+   the pool x the pool's Sharpe* (Benhamou & Guez 2018, arXiv:1807.09864, proposition 3). A pool at 0.5 and a correlation of
+   0.3 ask for 0.15. The page also gives the t of the gap: well below 2, the gap can be luck.
+2. **The bad months.** Its correlation with the pool in SPY's worst tenth of months, and what each earned in them. Two
+   strategies that part company in calm years and fall together in a crash do not diversify.
+3. **Before and after,** at 10% volatility: Sharpe, drawdown and Calmar of the pool, with a tenth of the risk in the new
+   strategy, and with an equal share.
+
+What it is not: a test, a gate or a registration. Every number is in sample, from the returns the recorded runs saved; nothing
+is run again and nothing is written to `strategy_pool`. 记进备选单 only keeps a basket on the owner's own list. A strategy
+still enters as a candidate through `review run`, and `pool promote` still takes the owner's word. The page counts the
+different baskets that were looked at. If one of them becomes a card, that count goes into its `n_trials`: the best of many
+looks good by luck. The calculation is `alpha_research/portfolio/basket.py`; how the page works is in
+[research_home_page.md](research_home_page.md#the-strategy-basket-g278-owner-by-voice-2026-12-23).
+
 ### Research-only futures books (UP-6, DX40)
 
 Futures are research-only until Phase 6. A manifest that trades futures names them in
@@ -400,9 +421,12 @@ refuses an `eda.md` that recommends `close` without it (`knowledge/shared/eda/fa
 
 ## 5. Current pool
 
+As of 2026-12-23, from the registry. `python -m alpha_research.pool list` and the 策略篮子 page always show today's state.
+
 | strategy_id | track | state | note |
 |---|---|---|---|
-| `sector_rotation_v1` | etf_rotation | candidate | Phase 1 reference strategy. First review (run `ee3a7b06`, 2026-06-12): net Sharpe 0.84 vs EW baseline 0.83, PSR 0.999, DSR 0.912 (< 0.95 gate), MinBTL 4095d > 3485d available → verdict REVISE. Honest marginal result — exactly what the gates are for. |
+| `rp_trend_book_v1` | etf_rotation | candidate since 2026-11-04 | M-010, IDEA-037: risk-parity book with a trend gate (run `d8cba4eb`). Verdict FORCED: the review was finished with `--force` after the data check had failed on CPER's extreme returns. |
+| `sector_rotation_v1` | etf_rotation | retired on 2026-10-02 | Phase 1 reference strategy. First review (run `ee3a7b06`, 2026-06-12): net Sharpe 0.84 vs EW baseline 0.83, PSR 0.999, DSR 0.912 (< 0.95 gate), MinBTL 4095d > 3485d available → verdict REVISE. Honest marginal result — exactly what the gates are for. |
 
 ## 6. Troubleshooting
 

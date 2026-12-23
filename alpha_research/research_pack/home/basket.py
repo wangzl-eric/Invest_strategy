@@ -495,7 +495,8 @@ def _chart(r: Result) -> str:
         caption="样本内：篮子和它的比较对象，超过现金的部分。",
     )
     deep = [
-        f"{SHORT[k]}最深跌到 {_pct(r.table.at[k, 'max_dd'])}（{_trough(r.lines[k])} 见底）"
+        f"{SHORT[k]}{' ' * SHORT[k][-1].isascii()}最深跌到 {_pct(r.table.at[k, 'max_dd'])}"
+        f"（{_trough(r.lines[k])} 见底）"
         for k in r.lines
     ]
     return _panel(
