@@ -1074,7 +1074,7 @@ def build() -> Path:
         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
         "<title>IDEA-090 慢债券按压力期波动定仓 · 数据探索</title>"
         f"<style>{CSS}</style>{plotly_script()}</head><body>"
-        "<h1>慢债券按压力期波动定仓（IDEA-090）· 数据探索</h1>"
+        "<h1>四只流动性差的债券基金，该不该按最坏时候的波动少买（IDEA-090）· 数据探索</h1>"
         "<p class='sub'>2026-12-22 · 数据到 2025-09-30 · 这是探索页，不是回测报告</p>"
         + head
         + prov
