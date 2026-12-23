@@ -312,6 +312,10 @@ def test_the_shelf_stands_in_four_tiers_and_takes_the_outcome_from_the_home_page
     assert ("rest", "IDEA-902") in shelved(world)
 
 
+def test_the_shelf_says_that_a_card_stands_there_by_one_run(world):
+    assert "每张卡片只摆它封面上那次运行存下来的账。" in seen(ask(world))
+
+
 def test_each_book_says_which_saved_book_it_is_and_whether_it_can_be_held(world):
     on = shelved(world)
     told = {
@@ -363,6 +367,7 @@ def test_a_screen_gives_up_the_whole_bill_rate(world, scope):
         for i in books:
             form = i.key[2:]
             assert np.allclose(i.daily, whole[form], atol=1e-15) and not i.unpaid
+            assert i.funded == (form in owes)
             paid = saved[form].mean() - i.daily.mean() > 1e-7
             assert paid == (form in owes and a_year == 360), (form, a_year)
 
@@ -641,6 +646,8 @@ def test_a_pair_that_loses_together_when_the_market_falls_is_counted(world):
     assert 0 < n < bad.sum() == 9
     assert f"标普最差的 9 个月里，两条一起亏了 {n} 个月（{n / 9:.0%}）；别的月份是 {usual:.0%}。" in text
     assert text.count(f"一起亏 {n} 个月") == 2  # both ways round, in that one table
+    # and with one strategy ticked, where that panel has nothing to pair
+    assert f"这 9 个月里，它和池子一起亏了 {n} 个月。" in seen(basket._worth(worked(world, LONG)))
     three = worked(world, POOL, LONG, SHORT)
     lost = three.down[0]
     a, b = max(combinations(three.names, 2), key=lambda p: lost.at[p])
@@ -781,10 +788,16 @@ def test_the_answer_in_words():
     answer, why = said(own=-0.05, line=-0.2, gap_t=0.6)
     assert answer == no and why.endswith("过门槛只因为它和池子的相关是负的，像花钱买保险。")
     # a method that also moves the pool's own shares can still end higher: that is not the newcomer's doing
-    moved = "按最小波动重新分配以后是 0.49，更高，那是池子里原来几条的比例也变了。"
+    moved = "按最小波动重新分配以后是 {}，更高，那是池子里原来几条的比例也变了。"
     low = {"own": 0.1, "line": 0.2, "gap_t": -0.4, "method": "least_vol"}
-    assert moved in said(before=0.47, after=0.49, **low)[1]
+    assert moved.format("0.49") in said(before=0.47, after=0.49, **low)[1]
     assert "重新分配" not in said(before=0.47, after=0.44, **low)[1]
+    # a pool that lost money can be lifted by a large part of what lost less; one that lost more never does that
+    low = {"line": -0.1, "gap_t": -0.4, "method": "least_vol", "before": -0.5}
+    why = said(own=-0.3, after=-0.35, **low)[1]
+    assert "是 -0.35，更高，那是因为池子在亏钱：放进一大份没亏那么多的，平均下来就高一些。" in why
+    assert "比例也变了" not in why
+    assert moved.format("-0.45") in said(own=-0.9, after=-0.45, **low)[1]
     # in the market's bad months: by the one decimal shown, and true whether the two lost or earned
     words = ("worse", "same", "better")
     assert basket._in_a_fall(-0.0044, -0.0041, words) == "same"
@@ -816,8 +829,9 @@ def test_level_with_the_hurdle_is_neither_worth_it_nor_a_loss(world):
 def test_borrowing_is_read_off_the_sum_of_the_multiples(world):
     """Two books at 0.93 and 0.93 of their saved size are 1.86 times the money, though neither is above 1."""
 
-    def item(key, seed, vol):
-        return basket.Item(key, key, "假数据", made_up(seed, 0.5, vol), "close")
+    def item(key, seed, vol, funded=True):
+        daily = made_up(seed, 0.5, vol)
+        return basket.Item(key, key, "假数据", daily, "close", funded=funded)
 
     def told(items, method="equal_vol"):
         r = basket.work(items, [], None, None, method)
@@ -836,6 +850,36 @@ def test_borrowing_is_read_off_the_sum_of_the_multiples(world):
     assert right and "这一条是 2.00 倍的仓位" in text and "要借钱；" in text
     assert "占比：每条先调到一样的波动" in text
     assert "占比：每条分到几成的钱" in told([item("a", 11, 0.3)], "equal_money")[2]
+
+
+def test_a_book_that_finances_itself_is_not_said_to_need_a_loan(world):
+    """Shorts that pay for the longs, or futures: more of it takes more margin. Only the rest is added up for the loan."""
+    by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
+    futures = [i.funded for k, i in by.items() if k.startswith("IDEA-904")]
+    assert by[LONG].funded and by[POOL].funded
+    assert not by[SHORT].funded and futures == [False]
+
+    def told(*sizes):
+        items = [
+            basket.Item(
+                k, k, "假数据", made_up(11 + n, 0.5, vol), "close", funded=k[0] != "x"
+            )
+            for n, (k, vol) in enumerate(sizes)
+        ]
+        r = basket.work(items, [], None, None, "equal_vol")
+        text = seen(basket._weights(r))
+        return r.held.times.round(4), text[text.index("说明什么") :]
+
+    margin = "不占本金：放大要的是更多的保证金，不是借钱"
+    times, text = told(("x1", 0.05))  # twice its size, and no loan
+    assert times["x1"] == 2 and f"。x1 {margin}。" in text and "占本金的共" not in text
+    times, text = told(("a", 0.075), ("x1", 0.05), ("x2", 0.04))
+    assert f"。x1、x2 {margin}；占本金的共 {times['a']:.2f} 倍，" in text
+    assert times["a"] < 1 < times.sum() and text.count("借钱") == 2
+    assert text.rstrip(" 。").endswith("不用另外借钱")
+    times, text = told(("a", 0.04), ("b", 0.04), ("x1", 0.05))
+    tied = round(times["a"] + times["b"], 2)
+    assert tied > 1 and f"占本金的共 {tied:.2f} 倍，超过 1 倍，要借钱；借钱只按国库券利率算" in text
 
 
 def test_below_the_hurdle_any_amount_lowers_the_sharpe_ratio():
@@ -1043,6 +1087,7 @@ def test_a_run_with_a_withheld_mark_says_so_wherever_its_numbers_stand(world):
     """The mark is WITHHELD.md in the run's spec folder, as the home page's own reader found it: no list of cards here."""
     query = f"go=1&all=1&s={POOL}&s=IDEA-903"
     assert basket.PRIVATE not in ask(world, query)
+    fold = f"怎么算的 · {basket.PRIVATE}"  # it gives numbers too, and stands outside the panels
     spec = pipeline.Spec("cond_903", "signals/cond_903", "clear", "", True)
     world.v.rows[2].specs = [spec, pipeline.Spec("other", "signals/other", "", "")]
     on = shelved(world)
@@ -1051,12 +1096,12 @@ def test_a_run_with_a_withheld_mark_says_so_wherever_its_numbers_stand(world):
     drawn = basket._line_html(shelf_line, set(), page.Links())
     assert drawn.count(basket.PRIVATE) == 1
     html = ask(world, query)
-    assert f"IDEA-903：{basket.PRIVATE}。" in seen(html)
+    assert f"IDEA-903：{basket.PRIVATE}。" in seen(html) and fold in seen(html)
     assert (
         f"--private: '{basket.PRIVATE}'" in html
     )  # and on every panel's head, for a picture of one
     without = ask(world, f"go=1&all=1&s={POOL}&s={LONG}")
-    assert "--private:" not in without
+    assert "--private:" not in without and fold not in seen(without)
     # the kept list goes by the mark of the day, and keeps it when the strategy has left the shelf
     send(world, "keep", [POOL, "IDEA-903"])
     send(world, "keep", [POOL, LONG])
@@ -1251,10 +1296,12 @@ def test_only_a_page_of_this_server_can_write(world):
         assert told() == 200
         assert [json.loads(x)["do"] for x in world.desk.file.open()] == ["look", "keep"]
         # the page's own script records a look, so another site may not load the page in a frame
-        with urllib.request.urlopen(
-            f"http://127.0.0.1:{port}/basket?part=1", timeout=60
-        ) as r:
-            assert r.headers["Content-Security-Policy"] == server.FRAMES
+        for path in ("/basket", "/%62asket", "/basket/"):  # one page, however written
+            with urllib.request.urlopen(
+                f"http://127.0.0.1:{port}{path}?part=1", timeout=60
+            ) as r:
+                assert r.status == 200
+                assert r.headers["Content-Security-Policy"] == server.FRAMES, path
     finally:
         httpd.shutdown()
         httpd.server_close()

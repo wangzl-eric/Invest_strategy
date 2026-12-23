@@ -6,16 +6,25 @@
   risk per strategy first; none looks at average returns. Shown at 10% volatility over the common years: the basket, the pool and SPY; per strategy the hurdle *own
   Sharpe > correlation with the pool x the pool's Sharpe* (arXiv:1807.09864, proposition 3), its t, and the pool with a tenth and with an equal share of it;
   correlations by month, in SPY's worst months and beyond the market, with intervals by formula.
-- 记进备选单 keeps a basket on the owner's own list, a file outside git, and counts the baskets looked at. Nothing is registered, promoted or run again; no gate, config
+- 存下这个篮子 keeps a basket on the owner's own list, a file outside git, and the page counts the baskets looked at. Nothing is registered, promoted or run again; no gate, config
   value or ledger row changed. It is the home server's first write route: one file, a page of this server only, 2 KB, a fixed shape.
 - First use, IDEA-070 beside the pool (one member: M-010, a candidate), 235 common months 2005-09 to 2025-03, above cash, in sample. The pool's Sharpe is 0.52, its
-  drawdown -25.9%. **Long only, the form that can be held:** Sharpe 0.25; correlation +0.31 by month (95% +0.19 to +0.43); hurdle 0.16, cleared by 0.08 with t 0.4;
-  the pool goes to 0.53 with a tenth of the risk in it and to 0.47 at an equal share, drawdown -27.6%; in SPY's worst months it loses 4.5% a month against the
-  pool's 0.4%. **Long and short, for comparison:** Sharpe 0.23, correlation +0.07, hurdle 0.04, t 0.8; 0.54 with a tenth, 0.51 at an equal share. Reading: what makes
-  070 move differently is its short side. The form that can be held clears the hurdle by an amount that can be luck, and an equal share is too much.
+  drawdown -25.9%. **Long only, the form that can be held:** Sharpe 0.23; correlation +0.31 by month (95% +0.19 to +0.42); hurdle 0.16, cleared by 0.06 with t 0.3;
+  the pool stays at 0.52 with a tenth of the risk in it (1.7% of the money) and goes to 0.46 at an equal share (14% of the money), drawdown -27.6%; in SPY's worst
+  months it loses 4.5% a month against the pool's 0.4%, and in 15 of those 24 months both lose. **Long and short, for comparison:** Sharpe 0.23, correlation +0.07,
+  hurdle 0.04, t 0.8; 0.54 with a tenth, 0.51 at an equal share. Reading: what makes 070 move differently is its short side. The form that can be held clears the
+  hurdle by an amount that can be luck, and an equal share is too much.
+- **The bill rate, corrected on the page.** A screen takes only 70% of it (DTB3 / 360 a session, known issue G6, PR #199 with the owner) off its long-only book; a review
+  and SPY give up all of it. The page takes the rest off first, from the run's own saved scores. Before that, 070 long only read 0.25 and its margin 0.08 (t 0.4); the
+  answer is the same. No run was repeated and no recorded number changed.
+- After the lead's decisions and an independent reader's check (10:45): borrowed money is judged by the sum of the multiples; the chart shows only curves at 10%
+  volatility; one strategy ticked by itself counts as a look, only the pool itself does not; the shares of money and of risk are both said; a run whose spec folder
+  holds `WITHHELD.md` carries 只在本机看，不要外传; a margin of 0.00 reads 和门槛一样高; labels as on the home page. My own second look added the count of bad months both
+  lost, a pool member read by its own run, and plain words where a ledger or a file cannot be read.
 - Two things worth knowing for later work. A screen's day runs open to open and a review's close to close, so a mix of the two added up day by day looks too calm and
-  its Sharpe up to 0.05 too high; the basket's volatility then comes from monthly correlations (`book_chart` got `vol_times` for it, off by default). Screens save returns
-  already above cash, reviews and condition runs do not.
+  its Sharpe up to 0.05 too high; the basket's volatility then comes from monthly correlations (`book_chart` got `vol_times` for it, off by default, and
+  `same_vol="only"` for curves that come in at 10% volatility already). Screens save returns above cash (above 70% of it for a long-only book, see the bill rate),
+  reviews and condition runs save total returns.
 - Defaults, kept by the research lead on 2026-12-23: 现有底仓 is M-020 without a gate; the pool includes candidates and says so; IDEA-070 long only is the saved top-25
   book (M-226). The lead tells the owner about the first two.
 - Files: `alpha_research/portfolio/basket.py`, `alpha_research/research_pack/home/{basket,server,page,findings_view,__init__}.py`, `knowledge/shared/book_chart.py`,

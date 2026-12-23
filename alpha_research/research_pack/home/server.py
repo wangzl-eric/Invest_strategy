@@ -269,7 +269,8 @@ def _handler(app: App, port: int):
                         reply = (head[0], head[1], head[2])
                     else:
                         reply = app.get(self.path)
-                        if urlsplit(self.path).path.rstrip("/") == "/basket":
+                        asked = unquote(urlsplit(self.path).path)  # as App.get reads it
+                        if asked.rstrip("/") == "/basket":
                             # its script records what was looked at, so no other site may load it in a frame
                             extra = {"Content-Security-Policy": FRAMES}
                 except (

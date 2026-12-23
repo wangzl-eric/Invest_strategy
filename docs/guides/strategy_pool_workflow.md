@@ -312,17 +312,21 @@ what is there. Read three things, in this order:
 
 1. **The hurdle.** A small position raises the pool's Sharpe only if the strategy's own Sharpe is above *its correlation with
    the pool x the pool's Sharpe* (Benhamou & Guez 2018, arXiv:1807.09864, proposition 3). A pool at 0.5 and a correlation of
-   0.3 ask for 0.15. The page also gives the t of the gap: well below 2, the gap can be luck.
-2. **The bad months.** Its correlation with the pool in SPY's worst tenth of months, and what each earned in them. Two
-   strategies that part company in calm years and fall together in a crash do not diversify.
+   0.3 ask for 0.15. The page also gives the t of the gap: well below 2, the gap can be luck. Level with the hurdle (0.00
+   apart) it makes no difference whether the strategy goes in.
+2. **The bad months.** What each earned in SPY's worst tenth of months, and in how many of them both lost money. Two
+   strategies that part company in calm years and fall together in a crash do not diversify. The correlation inside those
+   months stands beside it, but does not decide: two books that lose in every one of them can still show a negative number.
 3. **Before and after,** at 10% volatility: Sharpe, drawdown and Calmar of the pool, with a tenth of the risk in the new
-   strategy, and with an equal share.
+   strategy, and with the share the chosen weighting gives it. The page says both shares, of the money and of the risk: half
+   the money can be nearly all the risk.
 
 What it is not: a test, a gate or a registration. Every number is in sample, from the returns the recorded runs saved; nothing
-is run again and nothing is written to `strategy_pool`. 记进备选单 only keeps a basket on the owner's own list. A strategy
+is run again and nothing is written to `strategy_pool`. 存下这个篮子 only keeps a basket on the owner's own list. A strategy
 still enters as a candidate through `review run`, and `pool promote` still takes the owner's word. The page counts the
-different baskets that were looked at. If one of them becomes a card, that count goes into its `n_trials`: the best of many
-looks good by luck. The calculation is `alpha_research/portfolio/basket.py`; how the page works is in
+different baskets that were looked at; one strategy read beside the pool is one of them. If one becomes a card, that count
+goes into its `n_trials`: the best of many looks good by luck. A run whose spec folder holds `WITHHELD.md` is marked
+只在本机看，不要外传: its numbers stay out of git, PRs and messages. The calculation is `alpha_research/portfolio/basket.py`; how the page works is in
 [research_home_page.md](research_home_page.md#the-strategy-basket-g278-owner-by-voice-2026-12-23).
 
 ### Research-only futures books (UP-6, DX40)

@@ -396,36 +396,54 @@ Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-
 
 | On the shelf | From |
 |---|---|
-| 池子里的 | `strategy_pool`, everything not retired, with its state (a candidate says so) |
+| 池子里的 | `strategy_pool`, everything not retired, each read by its own run; the result says which stage it is at (候选, 模拟盘, 实盘) |
 | 通过的，还没进池子 | the cards the page calls 通过 (`Row.outcome`, above); there is no second rule |
 | 现有底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate |
 | 没通过或还没定论的 | every other recorded run that saved its daily returns, behind a switch that is off, each marked. Never a sandbox curve |
 
 A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the
-covers do. Each line says in words which saved book it is (long only, long and short, gated); a book that DX163 does not
-allow to be held is marked 只作比较. The first visit has the pool and the passed cards ticked, each in the form that can be held.
-A passed card's own page has the link 「放进篮子看」 (`/basket?card=IDEA-0NN`): it opens with that card and the pool ticked.
+covers do, and its labels are this page's own (在策略池, 入池备选). Each line says in words which saved book it is (long only, long
+and short, gated); a book that DX163 does not allow to be held is marked 只作比较. The first visit has the pool and the passed cards
+ticked, each in the form that can be held. A passed card's own page has the link 「放进篮子看」 (`/basket?card=IDEA-0NN`): it opens
+with that card and the pool ticked. A book that cannot be read stays on the shelf and says why; when the ledger itself cannot be
+read, the shelf says 这里不全 and why.
+
+**A run that may not leave this computer.** When the folder of its spec holds `WITHHELD.md`, its line on the shelf, every panel of
+a result that uses it and its line on the kept list say 「只在本机看，不要外传（交易所授权）」. That is read from the folder, there is no
+list to keep. The picture that the chart's own camera button saves does not carry the words.
 
 **What it computes** (`alpha_research/portfolio/basket.py`, pure functions):
 
 - **Weights.** 等波动等权 (default: each strategy to 10% volatility, then 1/N), 等本金, 等风险贡献, 最小波动. None uses average
-  returns. A new method is one line in `WEIGHTINGS`; the page's menu follows.
+  returns. A new method is one line in `WEIGHTINGS`; the page's menu follows. Under the table of weights the page judges the
+  **sum** of the multiples, not the largest one: two books at 0.60 times their saved size each are 1.20 in all, which takes
+  borrowed money although neither is above 1.
 - **The basket, the pool and SPY at 10% volatility** (DX160, DX162) over the years all ticked strategies share: Sharpe, return
-  a year above cash, drawdown, Calmar, worst month, beta, the average month when SPY falls hardest.
+  a year above cash, drawdown, Calmar, worst month, beta, the average month when SPY falls hardest. The curves are the shared
+  book chart with `same_vol="only"`: above cash, at 10% volatility from whatever start is picked, no switch to another size.
 - **Worth adding?** A small position raises the pool's Sharpe only if the strategy's own Sharpe is above *its correlation with
   the pool x the pool's Sharpe*. Example: a pool at 0.5 and a correlation of 0.3 ask for 0.15. Beside that hurdle stand four
-  columns: the pool, with a tenth of the risk in the new one, with an equal share, the new one alone. Clearing the hurdle and
-  still doing worse at an equal share is normal: half is too much.
+  columns: 池子, 放一成风险 (a tenth of the risk in the new one), 按所选办法放 (its share by the weighting picked), 它自己. The
+  sentence above them gives both shares, of the money and of the risk. Clearing the hurdle and still doing worse in the third
+  column is normal: half is too much. When its own Sharpe and the hurdle are 0.00 apart, the answer is 和门槛一样高，加不加差不多.
 - **Correlations** by month: all months, SPY's worst tenth, and after the part that moves with SPY is taken out; by day too, for
   reference. A screen's day runs open to open and a review's close to close, so daily correlations between the two are too low.
+  In SPY's worst months the page counts first in how many of them both lost money: the correlation there can be negative for two
+  books that lose in every one.
+- **All of the bill rate.** A screen takes only 70% of it (DTB3 / 360 a session; known issue G6, PR #199 is with the owner) off
+  the books that owe it, which are all but the long-short one of a cross-sectional signal; reviews, conditions, M-020 and SPY give
+  up all of it. The page takes the rest off, worked out from the run's own saved scores, so that all stand on one footing. A
+  screen's Sharpe is therefore a little lower here than in its own report: IDEA-070 long only is 0.23 over the pool's years, 0.25
+  as saved. No recorded number changes. When the saved scores do not give the saved book back, the result says so by name.
 - Intervals and t by formula, nothing simulated (DX155, DX156). Nothing after 2025-09-30, no strategy run again or extended.
 
-**记进备选单** adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name opens it
-again. It registers nothing and promotes nothing: a candidate goes through the review, paper and live take the owner's word.
-The list is one file, `data/strategy_baskets/baskets.jsonl` (`RESEARCH_BASKETS_FILE` puts it elsewhere), only ever appended to;
-its folder carries a `.gitignore` of its own, since a line can hold numbers of data whose licence is open. The same file counts
-the different baskets that were looked at, and the page shows the count: the best of many looks good by luck, so the count
-goes into `n_trials` if a basket ever becomes a card. The address holds the ticks, so a bookmark opens the same basket.
+**存下的篮子.** 「存下这个篮子」 adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name
+opens it again. It registers nothing and promotes nothing: a candidate goes through the review, paper and live take the owner's
+word. The list is one file, `data/strategy_baskets/baskets.jsonl` (`RESEARCH_BASKETS_FILE` puts it elsewhere), only ever appended
+to; its folder carries a `.gitignore` of its own, since a line can hold numbers of data whose licence is open. The same file
+counts the different baskets that were looked at, and the page shows the count: the best of many looks good by luck, so the count
+goes into `n_trials` if a basket ever becomes a card. One strategy ticked by itself counts too, as the pool with that strategy;
+only the pool itself is not counted. The address holds the ticks, so a bookmark opens the same basket.
 
 ### Mounting it in the IBKR Analytics app
 
@@ -449,7 +467,7 @@ Each request reads the sources again. Nothing is built beforehand.
 | git objects of `origin/main` (cards, EDAs, specs, pre-checks, themes, tracker, charter, merged PRs) | pipeline, PR chart, threads, principles | the last `git fetch`; the server fetches every 10 minutes |
 | `signal_ledger` and `strategy_pool`, opened read-only | trials, looks, the pool | now |
 | `signal_ledger` and `experiment_ledger` (read-only), with the files each run saved under `data/signal_runs/` and `data/backtest_runs/` | the strategy cards' covers and the topic page's curve | when the ledger or `main` moves |
-| the same files, with SPY's and the Treasury bill's saved prices, cut at 2025-09-30 | the strategy basket | now; a basket is worked out again when a record or a file changes |
+| the same files, with SPY's and the Treasury bill's saved prices, cut at 2025-09-30 | the strategy basket | a screen's book, SPY and the bill rate: when the file changes; the book of a review, a condition test or a late run: when the ledger or `main` moves |
 | exploration pages (in `main`, or only in the reports folder) and the studies' notebooks | the covers of cards without a run | a file is read again when its content changes |
 | `gh pr list --state merged` (read, never written) | the merged PRs that have no merge commit of their own on `main` (they came in through another PR) | the last read; the server reads it every 10 minutes (the list without files, then once the files of the PRs `main` does not show), and says so when `gh` is missing or signed out |
 | the lead's `queue.json`, `topic_notes.json`, `plan/current.json` | team, waiting on the owner, discussions, the weekly trial cap | when the lead last wrote them |
@@ -605,7 +623,8 @@ file; before it the server wrote nothing. It is taken only from a page of this s
 address and the header `X-Research-Home: basket` must be there, which another site cannot send without asking first, and that
 question gets no answer. The body is JSON of at most 2 KB with exactly two entries, the strategies and the weighting; each
 strategy must be on the shelf. The numbers written are worked out by the server, never taken from the page. No shell, no other
-file, no change to `strategy_pool` or the ledgers.
+file, no change to `strategy_pool` or the ledgers. The page records a look when it is opened, so `/basket` tells the browser not to
+show it inside another site's frame (`frame-ancestors`: this computer only).
 
 ## Static copy
 

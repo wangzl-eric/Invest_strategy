@@ -577,7 +577,7 @@
   status: tested
   first_seen: 2026-12-16
   run: late:G144:R5
-  curve: knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz#R5
+  curve: knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz#R5:excess
 
 # ---- Other pool books ---------------------------------------------------------------------------------------------------
 - id: M-080
@@ -1993,7 +1993,7 @@
   status: benchmark
   first_seen: 2026-12-16
   run: late:G144:R5#对照
-  curve: knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz#60/40
+  curve: knowledge/studies/2026-12-16_ladder-r1-r2-r4/results/ladder_daily.csv.gz#60/40:excess
 
 # ---- G242: the two training-only illustration books of IDEA-076 and IDEA-077 (a counted P7-1 look each, no trial) -----------
 - id: M-209

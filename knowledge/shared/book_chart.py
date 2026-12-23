@@ -639,7 +639,7 @@ _STYLE = """<style>
 .bc-ctl{margin:6px 0 4px;font-size:13.5px;line-height:2}.bc-ctl input{font-size:13.5px}
 .bc-ctl button{font-size:13px;margin:0 4px 0 0;padding:2px 8px;border:1px solid #c8c8c8;border-radius:4px;background:#fafafa}
 .bc-ctl button.bc-on{background:#1f5fbf;color:#fff;border-color:#1f5fbf}
-.bc-table{border-collapse:collapse;width:100%;font-size:13.5px}.bc-table th,.bc-table td{border-bottom:1px solid #e3e3e3;padding:5px 7px;text-align:right}
+.bc-table{border-collapse:collapse;width:100%;font-size:13.5px}.bc-table th,.bc-table td{border-bottom:1px solid #e3e3e3;padding:5px 7px;text-align:right;text-transform:none}
 .bc-table th:first-child,.bc-table td:first-child{text-align:left}.bc-sw{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
 .bc-scroll{overflow-x:auto}.bc-cap{font-weight:600;margin:16px 0 4px;overflow-wrap:break-word}.bc-note{color:#5f5f5f;font-size:13px}
 </style>"""

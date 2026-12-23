@@ -40,7 +40,9 @@ from alpha_research.portfolio.allocator import (
 
 END = pd.Timestamp("2025-09-30")  # exploratory data stop here (DX42)
 TARGET = 0.10  # volatility a year everything is compared at
-LITTLE = 0.10  # the share of the risk a newcomer gets in the "only a little of it" comparison
+#: "only a little of it": one part of the newcomer to nine of the pool, each at 10% volatility. Its share of the variance
+#: is smaller than a tenth unless the two are the same book: 0.1 (0.1 + 0.9 r) / (0.82 + 0.18 r) at a correlation r
+LITTLE = 0.10
 LONGEST_HOLE = 10  # calendar days between two saved returns; the longest market closure in the data is 7 (2001-09)
 MIN_MONTHS = 12  # below it nothing is computed
 SHORT_MONTHS = 60  # below it the page says the common years are few
@@ -336,10 +338,11 @@ class Added:
     t: float
     money: float  # its share of `after`'s money, every strategy counted at its own saved size,
     risk: float  # and of its risk: half the money can be nearly all the risk
-    little_money: float  # its share of `little`'s money: a tenth of the risk can be a fiftieth of the money
+    little_money: float  # its share of `little`'s money: one part in ten can be a fiftieth of the money
+    both_lost: float  # in how many of the market's bad months it and the pool both lost; NaN without a market
     own: pd.Series  # rows of `numbers`, all at 10% volatility: the newcomer,
     before: pd.Series  # the pool,
-    little: pd.Series  # the pool with a tenth of its risk moved to the newcomer,
+    little: pd.Series  # nine parts of the pool and one of the newcomer (LITTLE),
     after: pd.Series  # the pool and the newcomer, weighted by the method
 
     @property
@@ -380,6 +383,9 @@ def against_pool(
         {"before": before.vol_times, "little": times, "after": after.vol_times},
     )
     corr = {k: t.of("own", "before") for k, t in correlations(pair, market).items()}
+    both_lost = float("nan")
+    if market is not None:
+        both_lost = float(down_together(pair, market)[0].at["own", "before"])
     years = (frame.index[-1] - frame.index[0]).days / 365.25
     tenth = LITTLE * alone.times[new]
     line, gap, t = hurdle(
@@ -399,5 +405,6 @@ def against_pool(
         money=float(after.times[new] / after.times.sum()),
         risk=float(after.risk[new]),
         little_money=float(tenth / (tenth + (1 - LITTLE) * before.times.sum())),
+        both_lost=both_lost,
         **{k: table.loc[k] for k in ("own", "before", "little", "after")},
     )

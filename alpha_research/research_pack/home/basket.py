@@ -1,12 +1,13 @@
 """策略篮子: tick saved strategies like a cart, see them held together (G278, 2026-12-23).
 
-``/basket`` on the research home page. On the shelf stands every strategy whose recorded run saved its daily returns:
+``/basket`` on the research home page. On the shelf stands one recorded run a card, the one on the card's cover, when it
+saved its daily returns:
 
 =====  ===============================================================================================================
 pool   the entries of ``strategy_pool`` that are not retired, each with the book of its run
 pass   the cards the home page calls 通过 (``pipeline.Row.outcome``, DX186); this module has no rule of its own
 base   the book the team works from (:data:`BASE`)
-rest   every other recorded run, each marked, behind a switch that starts off; never a train-sandbox curve
+rest   every other card with such a run, each marked, behind a switch that starts off; never a train-sandbox curve
 =====  ===============================================================================================================
 
 The numbers are :mod:`alpha_research.portfolio.basket`'s; this module finds the saved series, words the results and keeps
@@ -84,6 +85,7 @@ class Item:
     private: bool = False  # its numbers may not leave this computer (WITHHELD.md)
     stage: str = ""  # how far a member of the pool is: 候选, 模拟盘, 实盘
     unpaid: bool = False  # part of the bill rate is still in it: _cash_left could not tell how much
+    funded: bool = True  # it ties up money, so more than 1 time of it is borrowed; a self-financing book does not
 
 
 @dataclass
@@ -103,6 +105,14 @@ def _long_only(reader: curves.Reader, file: Path) -> bool:
         file.exists()
         and float(reader._parquet(file).select_dtypes("number").min().min()) >= -1e-9
     )
+
+
+def _funded(told: Dict[str, Any], book: str) -> bool:
+    """Whether a screen's saved book ties up money: not the long-short one of a cross-sectional signal (its shorts pay for
+    its longs), and no book of futures."""
+    if told.get("asset_class") == "futures":
+        return False
+    return book != "signal" or told["scope"] == "time_series"
 
 
 def _cash_left(reader: curves.Reader, file: Path) -> Optional[pd.Series]:
@@ -130,8 +140,7 @@ def _cash_left_in(reader: curves.Reader, file: Path) -> Optional[pd.Series]:
     told = reader._json(stages.parent / "signal_eval.json")
     # read once and not kept: these are the big files of a run
     taken = pd.read_parquet(stages / "04_eval/risk_free_daily.parquet").iloc[:, 0]
-    pays = book != "signal" or told["scope"] == "time_series"  # else self-financing
-    if not pays or not taken.any():  # a futures return is above cash as it comes
+    if not _funded(told, book) or not taken.any():  # above cash as it comes
         return pd.Series(0.0, index=saved.index)
     from alpha_research.signals import evaluate as ev
 
@@ -183,10 +192,8 @@ def saved_books(
         if weights is not None and _long_only(reader, weights):
             what += "，只做多"
         return [Item(key, name, what, daily, "close", True, tier)]
-    futures = (
-        reader._json(run.parents[1] / "signal_eval.json").get("asset_class")
-        == "futures"
-    )
+    told = reader._json(run.parents[1] / "signal_eval.json")
+    futures = told.get("asset_class") == "futures"
     long, short = [], []
     for file in sorted(run.glob("portfolio_*.parquet")):
         book = file.stem[len("portfolio_") :]
@@ -212,6 +219,7 @@ def saved_books(
                 held,
                 tier,
                 unpaid=left is None,
+                funded=_funded(told, book),
             )
         )
     return long + short
@@ -698,7 +706,12 @@ def _verdict(i: Item, a: bk.Added, rest: str, method: str) -> Tuple[str, str]:
     if stands < 0:
         why += f"没到门槛：往现在的{rest}里" + ("放一点点，夏普就会变低。" if lost else "放多少，夏普都会变低。")
         if _apart(after, now)[0] == "高":
-            why += f"按{how}重新分配以后是 {_two(after)}，更高，那是{rest}里原来几条的比例也变了。"
+            moved = f"那是{rest}里原来几条的比例也变了"
+            if (
+                lost and own > now
+            ):  # a large part of what lost less, or of what earned a little
+                moved = f"那是因为{rest}在亏钱：放进一大份没亏那么多的，平均下来就高一些"
+            why += f"按{how}重新分配以后是 {_two(after)}，更高，{moved}。"
         return "不值得加", why
     if stands == 0:
         why += f"相差不到 0.01：放一点点进去，{rest}的夏普几乎不动。"
@@ -764,6 +777,7 @@ def _newcomer(
         bad = (
             f"标普大跌的月份，它平均每月 {_pct(a.own['bad'])}，{rest} {_pct(a.before['bad'])}："
             f"那时候{_in_a_fall(a.own['bad'], a.before['bad'], words)}。"
+            f"这 {a.corr['worst'].n} 个月里，它和{rest}一起亏了 {a.both_lost:.0f} 个月。"
         )
     if (a.first, a.last) != span:  # the base book can start later than the pool
         bad += f"这里只用两边都有的年份：{a.first} 到 {a.last}。"
@@ -813,7 +827,7 @@ def _worth(r: Result) -> str:
         + page._read(
             "一条策略自己不强，也可能值得放。门槛 = 它和池子的相关 × 池子的夏普；它自己的夏普高过门槛，放一点点进去，"
             "池子的夏普就会变高。相关越低，门槛越低，所以光过门槛不难，还要看高出的部分像不像运气（t）。"
-            "放一成风险：两边先调到一样的波动，再放一成它、九成池子。"
+            "放一成风险：两边先调到一样的波动，再放一成它、九成池子；两边会互相抵掉一些，所以篮子的波动里它出的不到一成。"
             "标普大跌的月份单看一次：平时各走各的、大跌时一起亏，等于没有分散。",
             means,
         )
@@ -921,9 +935,16 @@ def _weights(r: Result) -> str:
     ]
     total = round(float(h.times.sum()), 2)
     all_of = "几条加起来" if len(r.chosen) > 1 else "这一条"
-    means = f"{all_of}是 {total:.2f} 倍的仓位（每本账按存下来的大小算 1 倍，它自己里面用的杠杆没算进来），" + (
-        "超过 1 倍，要借钱；借钱只按国库券利率算，实际会更贵。" if total > 1 else "不用另外借钱。"
-    )
+    means = f"{all_of}是 {total:.2f} 倍的仓位（每本账按存下来的大小算 1 倍，它自己里面用的杠杆没算进来）"
+    free = [i.name for i in r.chosen if not i.funded]
+    tied = round(float(h.times.drop(free).sum()), 2)
+    need = "超过 1 倍，要借钱；借钱只按国库券利率算，实际会更贵" if tied > 1 else "不用另外借钱"
+    if free:
+        means += f"。{_names(free)} 不占本金：放大要的是更多的保证金，不是借钱"
+        need = f"占本金的共 {tied:.2f} 倍，{need}"
+    if len(free) < len(r.chosen):
+        means += f"{'；' if free else '，'}{need}"
+    means += "。"
     way = bk.WEIGHTINGS[r.method]
     share = "每条先调到一样的波动，再按这个份额放" if way.same_vol else "每条分到几成的钱"
     aim = "；相关先往 0 收一点再求比例，免得太信这一段历史，所以只是接近这个目标" if way.shrunk else ""
@@ -939,7 +960,7 @@ def _weights(r: Result) -> str:
         + "</div>"
         + page._read(
             f"占比：{share}。占多少风险：篮子的波动里，它出了几成。"
-            "放大：和存下来的那本账比，要拿几倍的仓位；加起来超过 1 倍就是加杠杆，要借钱。"
+            "放大：和存下来的那本账比，要拿几倍的仓位；占本金的账加起来超过 1 倍就是加杠杆，要借钱。"
             "自己的夏普和回撤，是它单独调到 10% 波动、在同一段年份里的数。占比和放大都是看着这段年份算的，当年并不知道（样本内）。",
             means,
         ),
@@ -950,8 +971,9 @@ def _method_notes(r: Result) -> str:
     first = r.span
     lines = [
         "只用跑完时存下来的每日收益，没有重跑，也没有接长。2025-09-30 以后的数一律不用。",
-        "每本账都减掉全部的国库券利率。筛选的账当年一年只扣了七成（每个交易日按 360 天算），剩下的三成这里补扣掉，"
-        "所以它们的夏普比筛选报告里的低一点；评审的账本来就扣的是十成。",
+        "占本金的账都减掉全部的国库券利率；横截面多空和期货的账不占本金，不用减。筛选当年一年只扣了七成（每个交易日按 360 天算），"
+        "剩下的三成这里补扣掉，所以只做多的账夏普比筛选报告里的低一点，按时间序列做多空的差别很小；补不上的，结果最上面会点名。"
+        "评审的账本来就扣的是十成。",
         f"所有的数都用同一段共同的年份：{first[0]} 到 {first[1]}。",
         "每条自己的交易成本已经扣掉。比例固定，每天调回去；几条策略之间调仓的成本没有算。",
         "等风险贡献和最小波动：相关用 Ledoit-Wolf 往 0 收过再求比例，和仓库里的分配器一样；表里的波动和风险占比用没收过的。",
@@ -967,8 +989,11 @@ def _method_notes(r: Result) -> str:
         if round(abs(extra), 2):
             by_day = f"会算{'高' if extra > 0 else '低'} {abs(extra):.2f}"
         lines.append(f"这个篮子里有的账按开盘记、有的按收盘记，所以合起来的波动用每月的相关算。要是按天算，夏普{by_day}。")
+    title = "怎么算的" + (
+        f" · {PRIVATE}" if r.private else ""
+    )  # it stands outside the panels
     return page._fold(
-        "bk-how", "怎么算的", "<ul>" + "".join(f"<li>{x}</li>" for x in lines) + "</ul>"
+        "bk-how", title, "<ul>" + "".join(f"<li>{x}</li>" for x in lines) + "</ul>"
     )
 
 
@@ -1385,7 +1410,7 @@ def _shelf_html(
     rest = sum(c.tier == "rest" for c in cards)
     return (
         '<form class="panel bkshelf" id="rh-bk" action="/basket" method="get" autocomplete="off"><input type="hidden" name="go" value="1">'
-        '<div class="phead"><h2>挑策略</h2></div>'
+        '<div class="phead"><h2>挑策略</h2></div><p class="mute small">每张卡片只摆它封面上那次运行存下来的账。</p>'
         + (f'<p class="warn small">这里不全：{esc(why)}。</p>' if why else "")
         + f'<label class="bkw">怎么分配<select name="w">{options}</select></label>'
         f'<p class="mute small" id="rh-bkhow">{esc(bk.WEIGHTINGS[method].how)}</p>'

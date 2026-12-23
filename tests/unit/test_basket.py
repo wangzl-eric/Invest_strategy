@@ -265,6 +265,11 @@ def test_against_the_pool_before_and_after(four):
     )
     assert out.line == pytest.approx(out.corr["month"].value * out.before["sharpe"])
     assert out.clears == (out.own["sharpe"] > out.line)
+    lost = bk.monthly(own * 0.10 / np.sqrt(252)) < 0  # each at 10% volatility
+    month = bk.monthly(f.join(four["market"].rename("m")))["m"]
+    bad = month <= month.quantile(0.10)
+    assert bad.sum() == 12  # the market's worst tenth of 120 months
+    assert out.both_lost == lost[bad].all(axis=1).sum() > 0
     assert set(out.corr) == set(bk.KINDS)
     with pytest.raises(bk.BasketError, match="池子是空的"):
         bk.against_pool("b", {"b": four["b"]})
@@ -281,10 +286,11 @@ def test_a_pool_of_two_is_weighted_as_the_method_says(four, method):
     assert out.risk == pytest.approx(after.risk["c"])
     known = out.own["sharpe"], out.before["sharpe"], out.corr["month"].value
     assert out.t == pytest.approx(bk.hurdle(*known, 10.0)[2], rel=0.01)  # ten years
+    assert np.isnan(out.both_lost)  # no market, no bad months to count in
 
 
 def test_a_pool_whose_members_end_their_day_at_different_hours():
-    """Its own Sharpe ratio, and that of a tenth of a newcomer beside it, take the volatility the months show."""
+    """Its own Sharpe ratio, and that of the pool with a little of a newcomer, take the volatility the months show."""
     f = two_clocks().assign(new=made_up(9, 0.3, 0.2))
     clocks = {"close": "close", "open": "open", "new": "close"}
     out = bk.against_pool("new", dict(f.items()), clocks=clocks)
@@ -306,7 +312,7 @@ def test_half_the_money_is_not_half_the_risk(four):
     r = float(both["a"].corr(both["b"]))
     assert out.money == pytest.approx(0.5)
     assert out.risk == pytest.approx((16 + 4 * r) / (17 + 8 * r))
-    # and a tenth of the risk is a fortieth of the money beside nine tenths
+    # and one part of it to nine of the pool, both at 10% volatility, is a fortieth of the money beside nine tenths
     assert out.little_money == pytest.approx(0.025 / 0.925)
 
 
