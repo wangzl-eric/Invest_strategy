@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="3ef752ed054d2f8b6f49e1b978e796214c939c2d5d3d12addc72f5403ae0bf64">
+<meta name="source-sha256" content="10c57cf57cb57d27eec5bfbc68c182f31b7a324f226b345893a9e8a2d6d0629e">
 <meta name="source-file" content="eda.md">
 <title>EDA — IDEA-066 Basket momentum goes flat after a two-year loss</title>
 <style>
@@ -38,9 +38,14 @@ img{max-width:100%;height:auto}
 month-ends from 2002-01, 240 of them in training; regime states from <code>regimes.py</code>) · plan:
 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/eda_plan.md">eda_plan.md</a>, committed and pushed before any data run (G11, PR #175) · notebook:
 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/eda.ipynb">eda.ipynb</a> · two counted P7 looks (ledger rows 30 and 31).</em></p>
+<blockquote>
+<p><strong>Correction, 2026-12-23 (G280; numbers from G238).</strong> The two <span class="math">\(t\)</span> values of this EDA used a 21-month lag for the error
+of monthly means. On the corrected lag they are <strong>−1.12</strong> (was −2.15) and <strong>+1.78</strong> (was +2.26): the signs are as the
+card said, but neither side is significant. The table of looks and the ledger rows below stay as recorded.</p>
+</blockquote>
 <p><strong>In one line.</strong> After a two-year loss in SPY, 12-1 momentum across these ETFs turned: in the
-training period its rank IC over the next month was −0.053 (<span class="math">\(t\)</span> −2.15, 46 month-ends) inside the
-bear state and +0.043 (<span class="math">\(t\)</span> 2.26, 193 month-ends) outside. Switching the rank off in the bear state
+training period its rank IC over the next month was −0.053 (<span class="math">\(t\)</span> −1.12, first stated −2.15, 46 month-ends) inside the
+bear state and +0.043 (<span class="math">\(t\)</span> 1.78, first stated 2.26, 193 month-ends) outside. Switching the rank off in the bear state
 adds about 0.010 of rank IC (prior 0.008). The beta channel the card names is there, but it is weak:
 the winners' beta sits 0.12 below the losers', not the large gap the stock-level story needs. And
 all of it rests on two bear spells, 2002–03 and 2008–10. <strong>Recommendation: conditioner</strong> (a
@@ -68,9 +73,9 @@ and the state changes at 2.1% of month-ends. 2023-10 is the only off month after
 82% of the top third is still there a month later.</li>
 </ul>
 </li>
-<li><strong>Returns: holds on both sides.</strong><ul>
-<li>P7-1: inside the bear state the rank IC over the next 21 sessions is −0.053 (<span class="math">\(t\)</span> −2.15).</li>
-<li>P7-2: outside it the rank IC is +0.043 (<span class="math">\(t\)</span> 2.26, BH <span class="math">\(p\)</span> 0.047 with the family's four looks).</li>
+<li><strong>Returns: the sign holds on both sides, neither is significant (corrected 2026-12-23).</strong><ul>
+<li>P7-1: inside the bear state the rank IC over the next 21 sessions is −0.053 (<span class="math">\(t\)</span> −1.12, first stated −2.15).</li>
+<li>P7-2: outside it the rank IC is +0.043 (<span class="math">\(t\)</span> 1.78, first stated 2.26 with BH <span class="math">\(p\)</span> 0.047; no longer significant).</li>
 </ul>
 </li>
 </ul>
@@ -363,7 +368,7 @@ evidence tier <code>novel</code>. Records are in <a href="https://github.com/wan
 </table>
 <h2 id="8-conclusion">8. Conclusion</h2>
 <p>Recommendation: conditioner
-Reason: The rank turns where the card said: in training, 12-1 momentum across the 77 equity ETFs had a rank IC of −0.053 (<span class="math">\(t\)</span> −2.15) on the 46 bear-state month-ends and +0.043 (<span class="math">\(t\)</span> 2.26) on the rest. That implies a delta IC of about 0.010 for the gate (prior 0.008), with power about 0.2 to 0.45 (<code>lead power --test condition</code> 0.475 <code>theme104</code> / 0.200 <code>track_a</code> at in-regime IC 0.02, both overstated at n_trials 5). The who row holds weakly (beta gap −0.12) and the pressure row is undecided (−0.13, <span class="math">\(t\)</span> −1.66). Two cautions go with the recommendation. First, the evidence is two bear spells (2002–03, 2008–10), and a conditional test would read the same two. Second, the holdout after the cutoff has no bear state unless a two-year loss comes, so the final run cannot confirm the gate soon. If the lead weighs those as fatal, the alternative is close; not narrow, since the one variant is already the narrowest.
+Reason: The rank turns where the card said: in training, 12-1 momentum across the 77 equity ETFs had a rank IC of −0.053 (<span class="math">\(t\)</span> −1.12, corrected 2026-12-22 from −2.15) on the 46 bear-state month-ends and +0.043 (<span class="math">\(t\)</span> 1.78, from 2.26) on the rest. That implies a delta IC of about 0.010 for the gate (prior 0.008), with power about 0.2 to 0.45 (<code>lead power --test condition</code> 0.475 <code>theme104</code> / 0.200 <code>track_a</code> at in-regime IC 0.02, both overstated at n_trials 5). The who row holds weakly (beta gap −0.12) and the pressure row is undecided (−0.13, <span class="math">\(t\)</span> −1.66). Two cautions go with the recommendation. First, the evidence is two bear spells (2002–03, 2008–10), and a conditional test would read the same two. Second, the holdout after the cutoff has no bear state unless a two-year loss comes, so the final run cannot confirm the gate soon. If the lead weighs those as fatal, the alternative is close; not narrow, since the one variant is already the narrowest.
 Concluded: 2026-12-02
 Lead decision: close (lead, 2026-12-02)</p>
 

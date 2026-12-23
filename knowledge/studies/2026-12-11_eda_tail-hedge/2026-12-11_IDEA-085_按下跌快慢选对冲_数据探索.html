@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="b48c2d44f9405ce407de35ee03ba9cc9e7394bd88d6bcb70429c0a2ca41945dd">
+<meta name="source-sha256" content="f1f2d19a387a45040e7e12a85688f93d59072a8495cfde5d09ecfdea77062612">
 <meta name="source-file" content="eda.md">
 <title>EDA — IDEA-085 the crash speed picks the hedge (tail-hedge)</title>
 <style>
@@ -36,6 +36,13 @@ img{max-width:100%;height:auto}
 <p><em>2026-12-11 · researcher ml-lit-basis, goal G93 · descriptive data to 2025-09-30, no P7 look (lake only) · plan:
 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_tail-hedge/eda_plan.md">eda_plan.md</a>, committed and pushed in f36d25c (goal G92) before any data run · checks:
 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_tail-hedge/checks.py">checks.py</a> · results: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_tail-hedge/eda_results.json">eda_results.json</a>, <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_tail-hedge/data/panels.json">data/panels.json</a></em></p>
+<blockquote>
+<p><strong>Correction, 2026-12-23 (G280).</strong> The share of the worst months in fast crashes is too low as written. The list of
+falls starts only from all-time highs, so SPY's fall of 2010 (−15.7% in 49 sessions, 23 April to 2 July) is missing: May
+2010 is one of the 28 worst months. With it <strong>18%</strong> (5 of 28) sit in fast crashes, and 21% (6 of 28) if the fall of 2011 is
+counted from its July high. The rows below keep the first count. The close rests on the cost: the put returned 0.34 of
+its premium and did worse than holding less at the same volatility.</p>
+</blockquote>
 <h2 id="1-economic-logic">1. Economic logic</h2>
 <p>The card has two parts. The first is that index puts are crash insurance that sellers get paid for. The data agree
 strongly. A monthly 95% ES put, bought at the CME settle and held to expiry, returned 0.34 of its premium over 182
@@ -45,7 +52,7 @@ crash it lost 97% of the time, and its price tracks VIX at the roll (rank correl
 covers both. The data do not agree:</p>
 <ul>
 <li><strong>Where the 60/40's worst months fall.</strong> Of its 28 worst months (2002-08 to 2025-09), 43% fall inside slow equity
-bears and 36% inside no equity episode at all. Only 14% fall in fast crashes. The months outside any equity
+bears and 36% inside no equity episode at all. Only 14% fall in fast crashes (18% with the fall of 2010, see the correction above). The months outside any equity
 episode are mostly 2022–2025, after the stock-bond correlation turned positive, and there the bond leg carries
 27% of the month's loss.</li>
 <li><strong>What the puts are worth on the owner's yardstick.</strong> On the 60/40 the put leg alone (no signal, so descriptive)
@@ -339,7 +346,7 @@ trend half, so it does not test the blend.</li>
 <code>cond_trend_gate_equity_rp</code>), and every row here reads fixed positions or the session the trend state turns.</p>
 <h2 id="8-conclusion">8. Conclusion</h2>
 <p>Recommendation: close
-Reason: The who and pressure links hold strongly: the monthly 95% put returned 0.34 of its premium and lost in 97% of normal rolls. But the book's own tail refutes the trace that a blend needs: only 14% of the 60/40's worst months fall in fast crashes, 43% in slow bears and 36% in bond-led months the equity puts do not touch. On the owner's yardstick the put leg alone was worse than de-levering (crisis months −0.24% a month, t −2.32; drawdown −20.8% vs −18.2%), and the power at the measured sample is 0.194, under 0.20. A hedge for this book's crash months is a different card (slow bears and bond-led months), not a narrower one.
+Reason: The who and pressure links hold strongly: the monthly 95% put returned 0.34 of its premium and lost in 97% of normal rolls. But the book's own tail refutes the trace that a blend needs: only 14% of the 60/40's worst months fall in fast crashes (18% with the fall of 2010, corrected 2026-12-23), 43% in slow bears and 36% outside any listed SPY fall (first called bond-led here, superseded: only 4 of 27 months are bond-led, the rest are mostly equity losses). On the owner's yardstick the put leg alone was worse than de-levering (crisis months −0.24% a month, t −2.32; drawdown −20.8% vs −18.2%), and the power at the measured sample is 0.194, under 0.20. A hedge for this book's crash months is a different card (slow bears and bond-led months), not a narrower one.
 Concluded: 2026-12-11
 Lead decision: close (lead, 2026-12-11). Only 14% of the book's worst months fall in fast crashes and 43% in slow bears, so a put leg answers the wrong crash, and on the owner's yardstick it lost to plain de-levering at the same volatility (crisis months −0.24% a month, t −2.32; max drawdown −20.8% against −18.2%). The follow-up is a new card, not a narrower one: a trend gate on both legs of the 60/40 (IDEA-086, goal G94). Correction (lead, 2026-12-11, from G95): the first version of this line called the other 36% bond-led; they are months outside any SPY drawdown of 10% or more, mostly still equity losses, and only 4 of 27 crisis months are bond-led. The decision stands.</p>
 

@@ -9,11 +9,11 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: '趋势规则漏掉的 3 次快速崩盘（1997-02、1997-10、2018-02）都从平静中开始；按波动减仓也要到谷底或之后才减到一半。'
+  - zh: '趋势规则漏掉的 3 次快速崩盘（1997-02、1997-10、2018-02）都又短又浅（9 到 37 个交易日，跌 10% 到 11%）；按波动减仓也要到谷底或之后才减到一半。'
     where: "§8 Conclusion"
     product: [equity]
     driver: [volatility]
-    who_pays: "在平静中满仓的股票持有人"
+    who_pays: "股票持有人"
     when: during_stress
     evidence: one_or_two_cases
     use: risk_warning
@@ -25,7 +25,7 @@ findings:
     when: during_stress
     evidence: training_only
     use: none
-  - zh: "从平静中起步的快速崩盘，任何向后看的规则都救不了，要靠期权这类向前看的价格，而 IDEA-085 发现期权太贵。"
+  - zh: "又短又浅的急跌，看过去价格的规则反应不过来；向前看的价格（期权）能保，但 IDEA-085 发现太贵。更深的 1998、2020、2025 年三次，规则在到底之前减了仓。"
     where: "§8 Conclusion"
     product: [equity, volatility]
     driver: [volatility]
