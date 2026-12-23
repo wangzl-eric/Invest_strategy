@@ -35,6 +35,7 @@ from alpha_research.research_pack.home.friends_trim import (
     OWNER_WORDS,
     apply_edits,
     trim,
+    without_note,
 )
 
 # ------------------------------------------------------------------ what stays out
@@ -51,6 +52,10 @@ ALSO_OUT = {
     "2026-12-22_exploration_change-not-level": "two of its books take their signal from exchange futures curves",
     "2026-12-22_exploration_selloff-end": "it also reads the exchange's daily volatility index",
 }
+#: a data source whose numbers are held out of the pages until it is decided whether they may be passed on (the EIA's
+#: energy futures: a US government source, but exchange settlement prices). The card stays; the study's pages do not go.
+HELD = re.compile(r"eia/futures")
+HELD_WHY = "reads the EIA futures history: held out until decided"
 #: pages that draw VIX, VIX3M or VVIX day by day, found by looking at them
 VIX_PAGES = (
     "*IDEA-047_*_筛选*.html",
@@ -95,6 +100,9 @@ TEAM = {
     "working label": r"(?<![A-Za-z0-9#\-+/=._])(?:G(?!(?:10|20)(?![0-9]))\d{2,3}|DX\d+|UP-\d+|PP-\d+)(?![A-Za-z0-9])"
     r"|\bPRs? ?#\d+",
     "exchange data": r"(?i:databento)|\bCME\b|\bC[Bb][Oo][Ee]\b",
+    "broker or real account": r"(?<![A-Za-z_])IBKR(?![A-Za-z_])|ibkr_tiered(?![A-Za-z_\"])|Interactive Brokers|盈透|实盘资金|小账户"
+    r"|(?i:first[- ]live)|\$50,000|(?<![\d.,])5 ?万美元",
+    "our own book": r"底仓|我的决定",
     "vix by date": r'"name": ?"(?:VIX|VIXCLS|VIX3M|VVIX)"',
 }
 _BLOB = re.compile(r"(base64,|\"bdata\":\s*\")[A-Za-z0-9+/=\\]+")
@@ -117,6 +125,8 @@ class Selection:
     cards: List[str] = field(default_factory=list)
     cards_out: Dict[str, str] = field(default_factory=dict)
     studies_out: Dict[str, str] = field(default_factory=dict)
+    held: Set[str] = field(default_factory=set)  # studies whose pages are held out
+    pages_held: Dict[str, str] = field(default_factory=dict)  # repo path -> why
     pages: Dict[str, str] = field(default_factory=dict)  # repo path -> file name
     markets: List[str] = field(default_factory=list)  # repo paths among `pages`
     refused: Dict[str, str] = field(default_factory=dict)  # repo path -> why
@@ -194,7 +204,14 @@ def select(v: state.View, src) -> Selection:
     files, paths, out = v.repo.files, set(v.repo.paths), Selection()
     for path in sorted(p for p in files if p.endswith("/study.yaml")):
         name = path.split("/")[-2]
-        why = licensed_study(_yaml(files[path]))
+        meta = _yaml(files[path])
+        why = licensed_study(meta)
+        if any(
+            HELD.search(str(i.get("dataset") or ""))
+            for i in meta.get("inputs") or []
+            if isinstance(i, dict)
+        ):
+            out.held.add(name)
         if why or name in ALSO_OUT:
             out.studies_out[name] = ALSO_OUT.get(name) or f"input {why}"
     runs: Set[str] = set()
@@ -245,6 +262,9 @@ def select(v: state.View, src) -> Selection:
     for path, market in sorted(wanted.items()):
         blob = blobs.get(f"{v.repo.sha}:{path}")
         why = _folder_out(path, out.studies_out, runs)
+        parts = path.split("/")
+        if not why and path.startswith("knowledge/studies/") and parts[2] in out.held:
+            why = out.pages_held[path] = HELD_WHY
         if not why:
             why = (
                 "not on this commit"
@@ -254,7 +274,7 @@ def select(v: state.View, src) -> Selection:
         if why:
             out.refused[path] = why
             continue
-        name = path.rsplit("/", 1)[-1]
+        name = path.rsplit("/", 1)[-1].replace("底仓", "分散组合")
         if name in out.pages.values():
             name = f"{path.split('/')[-2]}_{name}"
         out.pages[path] = name
@@ -270,6 +290,9 @@ def select(v: state.View, src) -> Selection:
         study = path.split("/")[2]
         data = _yaml(files[path])
         if study in out.studies_out or str(data.get("card", "")) in gone:
+            continue
+        if study in out.held:
+            out.findings_dropped.append(f"{study}: {HELD_WHY}")
             continue
         kept = []
         for n, f in enumerate(data.get("findings") or [], 1):
@@ -535,6 +558,19 @@ def index_page(v: state.View, links: FriendLinks) -> str:
     )
 
 
+def _whose(links: FriendLinks, card: str, kind: str) -> str:
+    """The home page's small print under a page that is not the card's alone."""
+    got = links.picks.get(card)
+    pick = got.get(kind) if got else None
+    if pick and pick.page.card and pick.page.card != card:
+        said = f"与 {pick.page.card} 共用"
+    elif pick and pick.declared and not pick.page.card:
+        said = reports.SHARED_ZH
+    else:
+        return ""
+    return f'<br><span class="mute small">{said}</span>'
+
+
 def card_page(v: state.View, row: pipeline.Row, links: FriendLinks) -> str:
     reached = pipeline.STAGES.index(row.stage)
     steps = "".join(
@@ -559,7 +595,7 @@ def card_page(v: state.View, row: pipeline.Row, links: FriendLinks) -> str:
     for kind, title in reports.KIND_ZH.items():
         link = links.report_link(row, kind, title)
         if link:
-            buttons.append(f"<p><b>{link}</b></p>")
+            buttons.append(f"<p><b>{link}</b>{_whose(links, row.id, kind)}</p>")
     side = (
         f'<section class="blk"><div class="bhead"><h2>报告</h2></div>{"".join(buttons)}</section>'
         if buttons
@@ -716,9 +752,10 @@ def export(home: state.Home, out: Path, now: datetime) -> Tuple[Selection, List[
     missing: List[str] = []
     for rel, text in list(written.items()):
         card = _CARD_ID.search(rel)
+        text, note = without_note(text)
         text, done, lost = apply_edits(text, rel.rsplit("/", 1)[-1])
         written[rel], got = trim(text, card[0] if card else "")
-        cuts += [f"{rel}\t{line}" for line in done + got]
+        cuts += [f"{rel}\t{line}" for line in note + done + got]
         missing += [f"{rel}: edit not found: {line}" for line in lost]
     library = plotly_library()
     for rel, text in list(written.items()):
@@ -735,6 +772,9 @@ def export(home: state.Home, out: Path, now: datetime) -> Tuple[Selection, List[
                 "pages": pages,
                 "cards_in": s.cards,
                 "cards_out": s.cards_out,
+                "pages_held": {
+                    p.rsplit("/", 1)[-1]: w for p, w in s.pages_held.items()
+                },
             },
             ensure_ascii=False,
             indent=1,

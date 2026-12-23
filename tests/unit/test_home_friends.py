@@ -1,6 +1,7 @@
 """The friends' edition of the research home page (G283): what goes in, what never does, and the check. Made-up data."""
 
 import json
+import re
 from datetime import datetime
 
 import pytest
@@ -11,6 +12,7 @@ from alpha_research.research_pack.home import (
     friends_trim,
     page,
     pipeline,
+    reports,
     state,
 )
 from alpha_research.research_pack.home.gitsrc import SGT
@@ -452,3 +454,58 @@ def test_a_figure_loses_the_named_panel_and_the_rest_share_the_height(monkeypatc
     assert "VIX" not in out and "yaxis2" not in out and done and not missing
     assert '"domain":[0.0,1.0]' in out and '"showticklabels":true' in out
     assert '"y":0.5' in out  # the title moved with its panel
+
+
+def test_the_leads_box_goes_whole_and_so_does_the_half_sentence_pointing_at_it():
+    page = (
+        '<section id="lead-note" class="x"><h2>内部</h2><p>我的决定</p></section>'
+        "<p>办法换掉，见最上面的框。</p><p>检验要做。理由和做法写在最上面的框里。</p>"
+    )
+    out, cuts = friends_trim.trim(page)
+    assert "lead-note" not in out and "内部" not in out and "框" not in out
+    assert "办法换掉。" in out and "<p>检验要做。</p>" in out and cuts
+    # a page without the box keeps its own words about other boxes
+    assert friends_trim.trim("<p>见上面的框。</p>")[0] == "<p>见上面的框。</p>"
+
+
+def test_broker_capital_and_our_book_are_said_in_neutral_words():
+    said = (
+        "<p>扣 IBKR Tiered 佣金（10 万美元本金）。引擎回放（本金 5 万美元），小账户逐笔回放。旧底仓和底仓。</p>"
+        "<p>replayed at $50,000 with IBKR per-order fees, IBKR tiered fees apply.</p><td>ibkr_tiered + 5 bps</td>"
+    )
+    out = friends_trim.trim(said)[0]
+    assert "券商分级佣金（10 万美元本金）" in out and "按较小本金逐笔回放" in out
+    assert "分散组合（旧版）和分散组合。" in out
+    assert "tiered broker commission + 5 bps" in out
+    assert (
+        "at a smaller capital with broker per-order fees, tiered broker commission apply"
+        in out
+    )
+    assert not any(re.search(rx, out) for rx in friends.TEAM.values())
+
+
+def test_a_study_on_the_eia_futures_keeps_its_pages_home():
+    assert friends.HELD.search("eia/futures_chain/nymex_energy_nearby/1d")
+    assert not friends.HELD.search("fred/macro/global/native")
+
+
+def test_a_script_with_packed_bytes_still_has_its_escaped_words_rewritten():
+    name = json.dumps("底仓核心")
+    page = f'<script>Plotly.newPlot("i", [{{"y":{{"bdata":"AAAA"}},"name":{name}}}])</script>'
+    out = friends_trim.trim(page)[0]
+    assert '"bdata":"AAAA"' in out and json.dumps("分散组合核心") in out
+
+
+def test_a_page_that_several_cards_open_says_so_on_the_card():
+    class Pick:
+        declared = True
+
+        class page:
+            card = ""
+
+    class Got(dict):
+        pass
+
+    links = friends.FriendLinks(picks={"IDEA-001": Got({reports.EXPLORATION: Pick})})
+    assert reports.SHARED_ZH in friends._whose(links, "IDEA-001", reports.EXPLORATION)
+    assert friends._whose(links, "IDEA-001", reports.BACKTEST) == ""

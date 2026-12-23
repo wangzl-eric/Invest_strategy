@@ -23,9 +23,10 @@ OWNER_WORDS = re.compile(
     r"""|[Oo]wner,? (?:&quot;|["“「])"""
 )
 
-#: parts that are not prose: a style sheet, packed bytes. Nothing is ever changed in them.
+#: parts that are not prose: a style sheet, packed bytes (after their opening). Nothing is ever changed in them.
 _KEEP = re.compile(
-    r"(<style\b.*?</style>|(?:base64,|\"bdata\":\s*\")[A-Za-z0-9+/=\\]+)", re.S
+    r"(?P<style><style\b.*?</style>)|(?P<head>base64,|\"bdata\":\s*\")(?P<packed>[A-Za-z0-9+/=\\]+)",
+    re.S,
 )
 _SCRIPT = re.compile(r"(<script\b.*?</script>)", re.S)
 _BLOCK = re.compile(
@@ -55,6 +56,14 @@ _PARTS = _rules(
     ),
     (r"<div[^>]*>\s*研究主管写于[^<]*</div>", ""),
     (r"研究主管写于[^<]*?下面是研究员的原页面[^<]*", ""),
+)
+#: the lead's box on a report page: an internal note (our own book, decisions, what was checked). It is dropped whole on
+#: every page; the page's own conclusion stays.
+_NOTE = re.compile(r'<section id="lead-note"[^>]*>.*?</section>', re.S)
+#: what still points at the box once it is gone (only on a page that had one, so another box is never meant)
+_POINTERS = _rules(
+    (r"(?<=[。；>])[^，。；<>]{0,24}(?:最上面|上面|页首|页顶)的(?:那个)?框[^，。；<>]{0,10}[。；]", ""),
+    (r"[，,]\s*[^，。；<>]{0,16}(?:最上面|上面|页首|页顶)的(?:那个)?框(?:里)?", ""),
 )
 #: signature lines; ``{card}`` is the page's card
 _BYLINES = _rules(
@@ -106,6 +115,23 @@ _LABELS = _rules(
 _WHO = r"(?:研究主管|主管|负责人)"
 #: who did or decides something, in card lines, report pages, tooltips and chart text
 _WORDS = _rules(
+    # the broker and the capital of a real account are not named; a backtest's design amount stays as an assumption
+    (r"IBKR tiered fees", "tiered broker commission"),
+    (r"(?<![A-Za-z_])ibkr_tiered(?![A-Za-z_\"])", "tiered broker commission"),
+    (r"IBKR per-order", "broker per-order"),
+    (r"IBKR Tiered(?: ?佣金)?", "券商分级佣金"),
+    (r"(?<![A-Za-z_])IBKR(?![A-Za-z_])|Interactive Brokers|盈透(?:证券)?", "券商"),
+    (r"首次实盘资金", "较小本金"),
+    (r"first[- ]live capital", "a smaller capital"),
+    (r"小账户逐笔回放", "按较小本金逐笔回放"),
+    (r"小账户的交易成本", "本金较小时的交易成本"),
+    (r"本金 ?5 ?万美元", "按较小本金重放"),
+    (r"(?<=at )\$50,000", "a smaller capital"),
+    (r"\$50,000", "smaller"),
+    # our own book has no name of its own here
+    (r"旧底仓", "分散组合（旧版）"),
+    (r"底仓", "分散组合"),
+    (r"(?:研究)?主管的决定", "决定"),
     (r"The researcher writes the first three lines.*?owner can overrule it\.", ""),
     (r"\bLead decision\b", "Decision"),
     (
@@ -153,6 +179,7 @@ _WORDS = _rules(
         "",
     ),
     (r"已经签收，工具有了", "数据和工具都有了"),
+    (r"数据检查已签收", "做过数据检查"),
     (r"(?<=期货)已经签收", "已经有了"),
     (r"历史版本已经签收", "历史版本已经有了"),
     (r"数据在检验之后签收", "数据在检验之后才核对"),
@@ -395,24 +422,41 @@ def _drop_sentences(block: str, cuts: List[str]) -> str:
     return out if _seen(out) else ""
 
 
+def without_note(text: str) -> Tuple[str, List[str]]:
+    """``text`` without the lead's box and without the half sentences that point at it."""
+    text, found = _NOTE.subn("", text)
+    if not found:
+        return text, []
+    cuts = ["the lead's box dropped whole"]
+    parts = _SCRIPT.split(text)
+    for n in range(0, len(parts), 2):
+        parts[n] = _apply(parts[n], _POINTERS, cuts)
+    return "".join(parts), cuts
+
+
 def trim(text: str, card: str = "") -> Tuple[str, List[str]]:
     """``text`` without what this edition leaves out, and the list of what was dropped or changed. A word of the owner
     that sits in a script (a chart's own text) stays, and the page is then refused."""
-    cuts: List[str] = []
-    kept = _KEEP.split(text)
-    for i in range(0, len(kept), 2):
-        parts = _SCRIPT.split(kept[i])
-        for j in range(0, len(parts), 2):
-            part = _apply(parts[j], _PARTS, cuts, card)
-            part = _apply(part, _BYLINES, cuts, card)
-            part = _apply(part, _PHRASES, cuts, card)
-            part = _apply(part, _WORDS, cuts, card)
-            blocks = _BLOCK.split(part)
-            for n in range(0, len(blocks), 2):
-                blocks[n] = _drop_sentences(blocks[n], cuts)
-            part = "".join(blocks)
-            parts[j] = re.sub(r"<(p|li|h[1-6])\b[^>]*>\s*</\1>", "", part)
-        for j in range(1, len(parts), 2):
-            parts[j] = _apply(_escaped(parts[j], cuts), _WORDS, cuts, card)
-        kept[i] = _apply("".join(parts), _LABELS, cuts, card)
-    return "".join(kept), cuts
+    text, cuts = without_note(text)
+    blobs: List[str] = []
+
+    def hide(m: "re.Match[str]") -> str:
+        blobs.append(m["style"] or m["packed"])
+        return (m["head"] or "") + f"\x00{len(blobs) - 1}\x00"
+
+    # packed bytes and style sheets are set aside, so a script that holds them is still read as one script
+    parts = _SCRIPT.split(_KEEP.sub(hide, text))
+    for j in range(0, len(parts), 2):
+        part = _apply(parts[j], _PARTS, cuts, card)
+        part = _apply(part, _BYLINES, cuts, card)
+        part = _apply(part, _PHRASES, cuts, card)
+        part = _apply(part, _WORDS, cuts, card)
+        blocks = _BLOCK.split(part)
+        for n in range(0, len(blocks), 2):
+            blocks[n] = _drop_sentences(blocks[n], cuts)
+        part = "".join(blocks)
+        parts[j] = re.sub(r"<(p|li|h[1-6])\b[^>]*>\s*</\1>", "", part)
+    for j in range(1, len(parts), 2):
+        parts[j] = _apply(_escaped(parts[j], cuts), _WORDS, cuts, card)
+    out = _apply("".join(parts), _LABELS, cuts, card)
+    return re.sub("\x00(\\d+)\x00", lambda m: blobs[int(m[1])], out), cuts

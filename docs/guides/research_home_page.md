@@ -656,6 +656,8 @@ never goes in); the market explorations; the findings of the studies that go in;
 
 **What stays out**
 
+- The pages and findings of a study that reads the EIA's energy futures (`HELD`), until it is decided whether those
+  numbers may be passed on. The card stays; `made.json` lists the pages under `pages_held`.
 - Everything that waits for the owner, the team, the queue, effort, themes, threads, pull requests, sources,
   intermediate files, JupyterLab, notebooks and repository links.
 - A study that names a Databento, CME, Cboe or ICE dataset in its `study.yaml` (the dataset slug decides, not the
@@ -677,6 +679,10 @@ changed):
 - A sign-off goes (所有者 <day> 签收, 已签收); the fact about the data stays.
 - Working labels (goal, decision, pull request and process numbers) go where they stand in brackets, after a comma or
   in a chart line's name; the lead box's closing line, HTML comments and the Reproduce sections go.
+- The lead's box on a report page (`id="lead-note"`) is dropped whole on every page, with the half sentence that points
+  at it; the page's own conclusion stays.
+- The broker is not named ("券商分级佣金", "tiered broker commission"); the capital of the first live replay is said
+  without its amount (a backtest's design amount stays as an assumption); our own book is "分散组合".
 - Repeated patterns are rules in the code. A single sentence, a table row or a chart panel is an entry of
   `friends_edits.yaml` under the page's file name. **An entry that is no longer found fails the export**: the page
   changed, so somebody reads it again and updates the entry. A panel entry (`{figure: VIX}`) takes one trace and its

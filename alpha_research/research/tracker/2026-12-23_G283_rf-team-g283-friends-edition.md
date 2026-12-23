@@ -11,4 +11,7 @@
   working labels, the exchange-data remarks of the Treasuries page and the volatility panel of one chart are left out of
   the copy (rules in `friends_trim.py`, single sentences in the new `home/friends_edits.yaml`; a sentence no longer found
   fails the export); the check refuses each of these families; `404.html` added. No trial, no backtest.
+- Second round the same day (lead), after the eight new exploration pages were merged in: shared market pages go in
+  once; the lead's box is dropped from every page; broker, live capital and our own book are said in neutral words; the
+  two pages that read the EIA energy futures are held out. No trial, no backtest.
 - Status: COMPLETE
