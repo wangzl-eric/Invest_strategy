@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="13f8d99353dbe34d1b217b176a9b079e12ae412a9d5c2a95db0abdbc80761d19">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="d888da16d32acc683b3270200e9951f911623ffa986fb0fc3f68de6c67c00693">
+<meta name="front-sha256" content="b0ad4afd05835582a8efed531d9a5307583f720a47f64e48150c91bcbbbba3be">
 <title>IDEA-086 60/40 的股、债两边都装上趋势门控，能躲开最差的月份吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -87,6 +87,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 <h3 id="zh-4-两边都装手里只剩四成多仓位">4. 两边都装，手里只剩四成多仓位</h3>
 <p>两个门控都装上以后，平均只拿着原来 42% 的仓位。所以它亏得少，多半只是因为拿得少。要判断它是不是真的会挑时候，得和波动一样大的组合比，这一步留给正式检验。</p>
 <h2 id="zh-每一环查得怎么样">每一环查得怎么样</h2>
+<p>&quot;结果&quot;只回答&quot;应该看到&quot;那句话对不对：看到了写成立，没看到写不成立，数据分不出来写说不清。</p>
 <table class="stack">
 <thead>
 <tr>
@@ -102,8 +103,8 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">谁在亏</td>
   <td data-th="想法若是对的，应该看到">最差月份里既有股票带头，也有债券带头</td>
-  <td class="short" data-th="结果">成立（债券很少）</td>
-  <td class="short" data-th="关键数字">23 个和 4 个</td>
+  <td class="yes" data-th="结果">成立</td>
+  <td data-th="关键数字">23 个和 4 个，债券很少</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -126,8 +127,8 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 
   环节">门控退得及时吗</td>
   <td class="short" data-th="想法若是对的，应该看到">慢跌赶得上，急跌赶不上</td>
-  <td class="short" data-th="结果">不成立（问题在债券）</td>
-  <td data-th="关键数字">债券急跌也赶上 4 次里的 3 次，快慢分不开</td>
+  <td class="no" data-th="结果">不成立</td>
+  <td data-th="关键数字">问题在债券：急跌也赶上 4 次里的 3 次，快慢分不开</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -199,7 +200,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   环节">检验看得见吗</td>
   <td data-th="想法若是对的，应该看到">真有预期大小的效果时能查出来</td>
   <td class="yes" data-th="结果">成立</td>
-  <td class="short" data-th="关键数字">约 0.398 的机会</td>
+  <td data-th="关键数字">约 40% 的机会；旧尺子，已停用</td>
 </tr>
 </tbody>
 </table>

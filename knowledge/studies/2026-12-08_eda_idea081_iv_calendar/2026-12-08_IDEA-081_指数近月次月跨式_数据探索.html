@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="9e1543d56c5d8e0dd72b72e0dd9a3afebdffe09b7042e43bf8f0f5c07b1df3b3">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="531fc65e4aec5a0688199f333435111abfe23a4bf8fed737564b54ef99cc9685">
-<title>IDEA-081 卖近月、买次月的指数跨式，只收近月的波动溢价</title>
+<meta name="front-sha256" content="569fc99a8b7ec2c6b12f1e8b77be4d45450742538ad3b24bda95ee26e64a0525">
+<title>IDEA-081 卖近月、买次月的指数期权，能只收近月多出来的那点溢价吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
 *{box-sizing:border-box}
@@ -61,7 +61,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 <body>
 <main>
 <section id="zh-front" lang="zh-CN">
-<h1 id="zh-idea-081-卖近月买次月的指数跨式只收近月的波动溢价">IDEA-081 卖近月、买次月的指数跨式，只收近月的波动溢价</h1>
+<h1 id="zh-idea-081-卖近月买次月的指数期权能只收近月多出来的那点溢价吗">IDEA-081 卖近月、买次月的指数期权，能只收近月多出来的那点溢价吗？</h1>
 <p class="answer">结论：近月期权贵出来的那一点太薄，2022 年以后平均已经没有了，还不够付成本；这笔交易本身没有检验过。</p>
 <h2 id="zh-想法">想法</h2>
 <p>想给股票买一个月保险的人，会挤着买最近到期的指数期权，所以近月最贵。做法是每月卖出这个月到期的跨式（同时卖看涨和看跌），再买进下个月到期、行权价相同的跨式。这样整体波动涨跌的影响大致抵消，只留下近月贵出来的那一点。市场突然跳空、近月比次月还贵、或者卖的人太多时，它会失灵。</p>
@@ -81,6 +81,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
 <h3 id="zh-5-最关键的一步没有做">5. 最关键的一步没有做</h3>
 <p>按事先写好的规则，只有检验看得出预想的收益才去看盈亏；当时算出来不够，所以盈亏一直没有看。因此这里只能说“看起来不划算”，不能说“试过，亏了”。这条规则在 2026-12-21 已经放弃，属于历史。</p>
 <h2 id="zh-每一环查得怎么样">每一环查得怎么样</h2>
+<p>“结果”只回答“应该看到”那句话对不对：看到了写成立，没看到写不成立，数据分不出来写说不清。</p>
 <table class="stack">
 <thead>
 <tr>
@@ -119,7 +120,7 @@ details.original>summary{font-size:16px;font-weight:600;padding:8px 0}
   <td class="short" data-th="
 
   环节">留下的痕迹</td>
-  <td class="short" data-th="想法若是对的，应该看到">能配平，成本占比小</td>
+  <td class="short" data-th="想法若是对的，应该看到">两边配得平，成本占比小</td>
   <td class="yes" data-th="结果">成立</td>
   <td data-th="关键数字">配得平；成本占卖出金额很少，但比假设的毛收益高</td>
 </tr>
