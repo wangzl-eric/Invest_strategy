@@ -26,3 +26,18 @@
   `tests/unit/test_basket_page.py`, `alpha_research/research/lineage/models.yaml`, `docs/guides/research_home_page.md`, this file.
 - Not a trial: no run, no ledger row, no gate, no config value; every number is a description computed from saved daily series.
 - Status: IN PROGRESS
+
+### 2026-12-25 — G293: the lead's eight points and a usability test (researcher session strategy-basket)
+- The lead's look at the first pictures: the chart says every line stands at 10% volatility; the basket's and the pool's
+  number on a rail stand apart; a card opens by a labelled 说明 button; numbers carry a true minus sign; the list shows that
+  it goes on; each comparison says from which month to which; a book held larger says what for.
+- A fresh agent used the page without help. Repaired: a ticked book under 说明 is shown open; no advice to hold a book that
+  cannot be held, and the long-only reason stays when two strategies are added at once; the Sharpe ratio on top says when it
+  is the whole-share one; a knob off its rail carries an arrow; 恢复成现有池子 restores the way of sharing; saved baskets are
+  linked; tables fit and keep their row names while numbers scroll; the small print defines 最多跌多少, t and 一份账.
+- Left open, for the lead: 可以入池 beside 看不出有帮助 reads as a conflict to a new reader (kept, DX186); the long-short book
+  sits under 说明; the shared chart's toolbar is in English and its curve names carry model ids (G146).
+- Files: `alpha_research/research_pack/home/basket.py`, `alpha_research/portfolio/basket.py` (one help line),
+  `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`, this file. No run, trial, ledger row, gate or config
+  value. Pictures with the books on exchange data covered are in the lead's plan folder, not in git.
+- Status: IN PROGRESS (draft PR; the lead's look and a second person's recomputation remain)
