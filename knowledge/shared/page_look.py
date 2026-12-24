@@ -151,6 +151,8 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .head{grid-column:1/3;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 30px;font-size:14px;line-height:1.5}
 .way{display:flex;flex-wrap:wrap;gap:0 18px}
 .way a{text-decoration-thickness:1px;padding:2px 0;margin:-2px 0}
+.way form{margin:-3px 0}
+.way input{font:13px %(font)s;color:#18202c;background:#fff;border:1px solid #d5dbe4;border-radius:4px;padding:1px 8px;width:13em;min-height:24px}
 .kind{grid-column:1;grid-row:2;font-size:32px;line-height:1.3;font-weight:700;white-space:nowrap}
 .is{grid-column:2;grid-row:2;font-size:15px;line-height:1.6;align-self:end;padding-bottom:4px}
 .pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;line-height:1.4}
@@ -195,12 +197,14 @@ def band(
     day: str = "",
     doors: Sequence[Tuple[str, str, str]] = (),
     note: str = "",
+    find: str = "",
 ) -> str:
     """The band, as HTML for the top of the body.
 
     ``name`` and ``about`` are the kind's words; ``card`` and ``card_label`` make the way to the card's thread; ``doors``
-    are the card's other pages as (kind key, kind name, address); ``note`` is one more line of trusted HTML. It sits in a
-    shadow root: no rule of the page reaches it and none of its own leaks out.
+    are the card's other pages as (kind key, kind name, address); ``note`` is one more line of trusted HTML; ``find`` is
+    the address of the server's search for a card, '' for a page no server answers (G272). It sits in a shadow root: no
+    rule of the page reaches it and none of its own leaks out.
     """
     look = LOOKS[kind]
     way = '<a href="/">研究主页</a>'
@@ -208,6 +212,11 @@ def band(
         way += f'<a href="/topic/{html.escape(card)}">{html.escape(card_label or card)}</a>'
     if day:
         way += f"<span>{html.escape(day)} 做的</span>"
+    if find:
+        way += (
+            f'<form role="search" action="{html.escape(find)}" method="get">'
+            '<input type="search" name="q" placeholder="找卡：编号或名字" aria-label="找卡：编号或名字"></form>'
+        )
     pair = "".join(_door(*d) for d in doors)
     if pair:
         pair = f'<span class="here">同一张卡的另一页：</span>{pair}'

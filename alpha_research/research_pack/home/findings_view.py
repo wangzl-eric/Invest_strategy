@@ -14,12 +14,13 @@ from __future__ import annotations
 import html
 import re
 from typing import TYPE_CHECKING, Any, Dict, List, Sequence
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 import yaml
 
 from alpha_research.research_pack.home import outputs
 from knowledge.shared import findings as lib
+from knowledge.shared import page_look
 
 if TYPE_CHECKING:  # pragma: no cover
     from alpha_research.research_pack.home import page, state
@@ -146,9 +147,10 @@ def _market_block(
     if not items:
         return ""
     return (
-        '<section class="blk"><div class="bhead"><h2>整个市场的探索</h2>'
-        '<p class="sub">不属于哪张卡：单看一个市场，它的收益怎么分布、跌得最狠时什么样、跟着经济和别的市场怎么动</p></div>'
-        f'<ul class="rh-mlist">{"".join(items)}</ul></section>'
+        '<section class="blk"><details data-k="markets">'
+        f"<summary>整个市场的探索（{len(items)} 个）：不属于哪张卡</summary>"
+        '<div class="rh-body"><p class="small">单看一个市场，它的收益怎么分布、跌得最狠时什么样、跟着经济和别的市场怎么动。</p>'
+        f'<ul class="rh-mlist">{"".join(items)}</ul></div></details></section>'
     )
 
 
@@ -176,7 +178,9 @@ def _source(f: Dict[str, Any], v: "state.View", links: "page.Links") -> str:
         href = links.repo(next((t for t in texts if t in v.repo.paths), texts[0]))
     sec = re.search(r"§\s*(\d+[a-z]?)", str(f.get("where", "")))
     label = f"探索报告 §{sec.group(1)}" if sec else "探索报告"
-    return f'<a href="{html.escape(href)}">{label}</a>'
+    page = unquote(href).split("?")[0]
+    kind = "explore" if page.endswith("_数据探索.html") else "note"
+    return f'<a href="{html.escape(href)}">{page_look.swatch(kind)}{label}</a>'
 
 
 def _chips(f: Dict[str, Any]) -> str:
@@ -266,21 +270,53 @@ CSS = (
     ".rh-fchip.rh-use{background:var(--say);color:var(--blue)}"
     ".rh-fchip.rh-evidence{background:transparent;color:var(--tx);border:1px solid var(--line)}"
     ".rh-fsub{font-size:12px;color:var(--tx3)}.rh-fcard{font-weight:600}"
-    ".rh-ffilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}"
-    ".rh-ffilters fieldset{border:1px solid var(--line);border-radius:4px;padding:6px 10px}"
-    ".rh-ffilters legend{font-size:13px;color:var(--tx2)}.rh-ffilters label{display:block;font-size:13px;line-height:1.7}"
-    ".rh-ffilters .rh-n{color:var(--tx3)}"
+    ".rh-fsub svg{vertical-align:-6px;margin:0 4px 0 2px}"
+    # the filters stay on screen while the list scrolls
+    ".rh .rh-fbar{position:sticky;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--line);"
+    "padding:8px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}"
+    ".rh .rh-fdds{display:flex;flex-wrap:wrap;gap:6px}"
+    ".rh details.rh-fdd{position:relative;margin:0;border:0;background:transparent}"
+    ".rh details.rh-fdd>summary{border:1px solid var(--line);border-radius:var(--r);padding:3px 10px;min-height:28px;"
+    "background:var(--bg);color:var(--tx)}"
+    ".rh details.rh-fdd>summary::before{content:none}"
+    '.rh details.rh-fdd>summary::after{content:"▾";margin-left:5px;color:var(--tx3)}'
+    ".rh details.rh-fdd[open]>summary{border-color:var(--tx)}"
+    ".rh details.rh-fdd>summary:focus-visible{outline:3px solid var(--blue);outline-offset:1px}"
+    ".rh .rh-fpick:not(:empty){display:inline-block;margin-left:5px;padding:0 6px;border-radius:8px;font-size:11px;"
+    "background:var(--blue);color:var(--bg)}"
+    ".rh .rh-fpanel{position:absolute;left:0;top:calc(100% + 4px);z-index:30;min-width:230px;max-height:60vh;"
+    "overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);"
+    "box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px 12px}"
+    ".rh .rh-fpanel fieldset{border:0;margin:0;padding:0}"
+    ".rh .rh-fpanel label{display:flex;align-items:center;gap:7px;min-height:28px;font-size:13px;white-space:nowrap}"
+    ".rh .rh-fpanel .rh-n{color:var(--tx3);margin-left:auto;padding-left:12px}"
+    ".rh .rh-fsum{font-size:13px;color:var(--tx2)}"
+    ".rh button#fclear{font:13px var(--sans);border:1px solid var(--line);border-radius:var(--r);background:var(--bg);"
+    "color:var(--tx);padding:3px 10px;min-height:28px;cursor:pointer}"
+    ".rh button#fclear:hover{border-color:var(--tx)}"
+    ".rh button#fclear:focus-visible{outline:3px solid var(--blue);outline-offset:1px}"
+    ".rh .rh-fgroup>h2{font-size:15px;margin:20px 0 2px}"
+    ".rh .rh-fgn{color:var(--tx3);font-weight:400;margin-left:8px;font-size:13px}"
+    ".rh details.rh-fmore{margin:6px 0}"
+    "@media (max-width:760px){.rh .rh-fwho{display:none}.rh .rh-fdds{position:relative;width:100%}"
+    ".rh details.rh-fdd{position:static}.rh .rh-fpanel{right:0;min-width:0}"
+    ".rh .rh-fdds{gap:4px}.rh details.rh-fdd>summary{padding:3px 7px}.rh .rh-fpick:not(:empty){margin-left:3px;"
+    "padding:0 5px}.rh .rh-fbar{padding:6px 0;gap:4px 12px}}"
 )
 
 SCRIPT = """
 (function(){
-  var boxes=[].slice.call(document.querySelectorAll('.rh-ffilters input'));
-  var items=[].slice.call(document.querySelectorAll('.rh-fitem'));
-  var count=document.getElementById('fcount');
+  var root=document.querySelector('.rh-flib'); if(!root) return;
+  var boxes=[].slice.call(root.querySelectorAll('.rh-fdd input'));
+  var items=[].slice.call(root.querySelectorAll('.rh-fitem'));
+  var groups=[].slice.call(root.querySelectorAll('.rh-fgroup'));
+  var drops=[].slice.call(root.querySelectorAll('details.rh-fdd'));
+  var bar=root.querySelector('.rh-fbar'), count=document.getElementById('fcount');
+  function seen(box){ return [].filter.call(box.querySelectorAll('.rh-fitem'),function(it){return it.style.display!=='none';}).length; }
   function apply(){
     var want={};
     boxes.forEach(function(b){ if(b.checked){ (want[b.name]=want[b.name]||[]).push(b.value); } });
-    var shown=0;
+    var on=Object.keys(want).length>0, shown=0;
     items.forEach(function(it){
       var ok=Object.keys(want).every(function(g){
         var have=(it.getAttribute('data-'+g)||'').split(' ');
@@ -288,20 +324,46 @@ SCRIPT = """
       });
       it.style.display=ok?'':'none'; if(ok) shown++;
     });
+    groups.forEach(function(g){
+      var n=seen(g), all=g.querySelectorAll('.rh-fitem').length, more=g.querySelector('details.rh-fmore');
+      g.style.display=n?'':'none';
+      g.querySelector('.rh-fgn').textContent=on?n+' / '+all+' 条':all+' 条';
+      if(!more) return;
+      var left=seen(more);
+      more.style.display=left?'':'none';
+      more.querySelector('.rh-fleft').textContent=left;
+      // a filter opens the folds; taking it off puts them back as they were
+      if(on){ if(!more.hasAttribute('data-was')) more.setAttribute('data-was',more.open?'1':''); more.open=true; }
+      else if(more.hasAttribute('data-was')){ more.open=more.getAttribute('data-was')==='1'; more.removeAttribute('data-was'); }
+    });
+    drops.forEach(function(d){
+      var n=d.querySelectorAll('input:checked').length;
+      d.querySelector('.rh-fpick').textContent=n?n:'';
+    });
     count.textContent=shown;
   }
   boxes.forEach(function(b){ b.addEventListener('change',apply); });
-  var fold=document.getElementById('ffold');
-  if(fold&&window.innerWidth>760){ fold.open=true; }
+  drops.forEach(function(d){
+    d.addEventListener('toggle',function(){ if(d.open) drops.forEach(function(o){ if(o!==d) o.open=false; }); });
+    d.addEventListener('keydown',function(e){ if(e.key==='Escape'){ d.open=false; d.querySelector('summary').focus(); } });
+  });
+  document.addEventListener('click',function(e){ drops.forEach(function(d){ if(d.open&&!d.contains(e.target)) d.open=false; }); });
   var clear=document.getElementById('fclear');
   if(clear){ clear.addEventListener('click',function(){ boxes.forEach(function(b){b.checked=false;}); apply(); }); }
+  // the bar stays under the page's own top bar
+  function place(){ var top=document.querySelector('.rh-top'); if(bar) bar.style.top=(top?top.offsetHeight:0)+'px'; }
+  place(); window.addEventListener('resize',place);
 })();
 """
 
 
-def _filters(found: List[Dict[str, Any]]) -> str:
-    """The five groups, in one fold: open on a wide screen (the script opens it), closed on a phone."""
-    out = []
+#: findings of each use that stand open; the rest of a use folds (none of 没有用处 stands open)
+FIRST_OF_A_USE = 3
+
+
+def _bar(found: List[Dict[str, Any]], came: str) -> str:
+    """The five filters and the count, on one line that stays on screen; each filter opens under its own name."""
+    drops = []
     for g, title, vocab in GROUPS:
         counts: Dict[str, int] = {}
         for f in found:
@@ -309,16 +371,62 @@ def _filters(found: List[Dict[str, Any]]) -> str:
                 counts[k] = counts.get(k, 0) + 1
         boxes = "".join(
             f'<label><input type="checkbox" name="{g}" value="{k}"> {html.escape(label)} '
-            f'<span class="n">{counts.get(k, 0)}</span></label>'
+            f'<span class="rh-n">{counts.get(k, 0)}</span></label>'
             for k, label in vocab.items()
             if counts.get(k)
         )
-        out.append(f"<fieldset><legend>{title}</legend>{boxes}</fieldset>")
-    names = "、".join(title for _, title, _ in GROUPS)
+        drops.append(
+            f'<details class="rh-fdd"><summary>{title}<span class="rh-fpick"></span></summary>'
+            f'<div class="rh-fpanel"><fieldset aria-label="{title}">{boxes}</fieldset></div></details>'
+        )
     return (
-        f'<details id="ffold"><summary>筛选（{names}）</summary>'
-        f'<div class="rh-ffilters">{"".join(out)}</div></details>'
+        f'<div class="rh-fbar"><div class="rh-fdds">{"".join(drops)}</div>'
+        f'<span class="rh-fsum">显示 <b id="fcount">{len(found)}</b> 条，共 {len(found)} 条'
+        f'<span class="rh-fwho">，来自 {came}。</span></span>'
+        '<button type="button" id="fclear">清除筛选</button></div>'
     )
+
+
+def library(
+    found: List[Dict[str, Any]],
+    came: str,
+    v: "state.View",
+    links: "page.Links",
+    market: Dict[str, Dict[str, Any]] = {},
+) -> str:
+    """The list of /findings and of the friends' edition: the filters, then the findings under what they can be used
+    for, the newest first; the first few of each use stand open (G272 step 4)."""
+    ordered = by_use(found)
+
+    def listed(some: List[Dict[str, Any]]) -> str:
+        return (
+            '<ul class="rh-flist">'
+            + "".join(_item(f, v, links, False, market) for f in some)
+            + "</ul>"
+        )
+
+    uses = list(lib.USE) + sorted({f.get("use") for f in found} - set(lib.USE), key=str)
+    groups = []
+    for use in uses:
+        mine = [f for f in ordered if f.get("use") == use]
+        if not mine:
+            continue
+        first = 0 if use == "none" else FIRST_OF_A_USE
+        head, rest = mine[:first], mine[first:]
+        groups.append(
+            f'<div class="rh-fgroup"><h2>{html.escape(_label("use", str(use)))}'
+            f'<span class="rh-fgn">{len(mine)} 条</span></h2>'
+            + (listed(head) if head else "")
+            + (
+                f'<details class="rh-fmore" data-k="f-{use}"><summary>{"其余" if head else "全部"} '
+                f'<span class="rh-fleft">{len(rest)}</span> 条</summary>'
+                f'<div class="rh-body">{listed(rest)}</div></details>'
+                if rest
+                else ""
+            )
+            + "</div>"
+        )
+    return f'<section class="blk rh-flib">{_bar(found, came)}<style>{CSS}</style>{"".join(groups)}</section>'
 
 
 def page_html(v: "state.View", links: "page.Links") -> str:
@@ -345,13 +453,7 @@ def page_html(v: "state.View", links: "page.Links") -> str:
         '<p class="small">怎么看数字：t 大约超过 2（p 低于 0.05）才算和运气分得开；t 0.65 就是分不开。'
         "方差比大于 1 是涨跌爱接着走，小于 1 是爱反过来。峰度越大，暴涨暴跌的日子越多。"
         "数字都抄自各自的探索报告，没有重新计算。</p></div>"
-        f"{_market_block(v, links, found)}"
-        f'<section class="blk"><p>显示 <b id="fcount">{len(found)}</b> 条，共 {len(found)} 条，来自 {came}。'
-        ' <button type="button" id="fclear">清除筛选</button></p>'
-        f"{_filters(found)}"
-        f'<style>{CSS}</style><ul class="rh-flist">'
-        + "".join(_item(f, v, links, False, market) for f in by_use(found))
-        + "</ul></section>"
+        f"{_market_block(v, links, found)}" + library(found, came, v, links, market)
     )
     stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
     return page._shell(
@@ -364,6 +466,7 @@ def page_html(v: "state.View", links: "page.Links") -> str:
             findings=links.base + "/findings",
             on_findings=True,
             basket=links.base + "/basket",
+            find=links.base + "/find",
         )
         + f'<div class="rh-panes"><div class="rh-pane rh-solo">{page.scope(body)}</div></div>',
         SCRIPT,

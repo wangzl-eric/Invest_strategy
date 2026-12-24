@@ -1690,6 +1690,7 @@ class Desk:
                 findings=links.base + "/findings",
                 basket=links.base + "/basket",
                 on_basket=True,
+                find=links.base + "/find",
             )
             + f'<div class="rh-panes"><div class="rh-pane rh-solo">{page.scope(body)}</div></div>',
             SCRIPT,

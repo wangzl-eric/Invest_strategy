@@ -1,0 +1,7 @@
+### 2026-12-24 — G272: step 4: a first page of what waits, what is new and what runs; five entries; a search for a card (researcher session page-design)
+- Why: the owner finds the pages hard to read and to get around (DX183). The old first screen had tiles, a board with a column per stage and no list of new pages, and nine tabs.
+- What changed: the nine tabs became 今天, 卡片, 团队, 规则, with 策略篮子 and 发现 beside 卡片. 今天 has one row per question with a button that copies the lead's recommended reply (it records nothing), the report pages of the last 7 days from git and the reports folder, and the cards in hand with their two report doors. 卡片 shows the same cards as 封面, 清单 or 主题; 团队 holds the week's trial and PR counts, effort and sources. A search takes a card's number or name (`/find`), on every page the server draws and on saved report pages. 发现 has drop-down filters that stay on screen and groups by use. Old tab addresses still open where their content went. No number, verdict or lead's box changed.
+- Friends' edition: its findings list is the same new view; it has no copy buttons and no copy script.
+- Files: `alpha_research/research_pack/home/{page,state,reports,server,findings_view,friends,layer,basket}.py`, `knowledge/shared/page_look.py`, `docs/guides/research_home_page.md`, `tests/unit/test_research_home.py`, `tests/unit/test_findings_library.py`
+- Not done: a real phone, Safari, and the friends' site as published online.
+- Status: COMPLETE (step 4; not yet merged)

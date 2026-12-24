@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
 import threading
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
 
 from alpha_research.research_pack.home import (
     bridge,
@@ -20,6 +21,7 @@ from alpha_research.research_pack.home import (
     figures,
     findings_view,
     github,
+    layer,
     outputs,
     pipeline,
     records,
@@ -132,6 +134,9 @@ class View:
     reports_missing: str = (
         ""  # '' or that the owner's reports folder is not where it should be
     )
+    arrived: Optional[List[reports.Arrived]] = field(
+        default_factory=list
+    )  # the report pages of the last week (G272); None when they could not be listed
 
     def bucket(self, name: str) -> List[pipeline.Row]:
         return sorted(
@@ -286,6 +291,7 @@ class Home:
         ] = {}  # PR -> its files; a merged PR's never change
         self._rows: Tuple[Any, List[pipeline.Row]] = (None, [])
         self._pick_cache: Tuple[Any, Dict[str, reports.Reports]] = (None, {})
+        self._arrivals: Tuple[Any, List[reports.Arrived]] = (None, [])
         self._kinds: Tuple[str, Dict[str, List[str]]] = ("", {})
         self._band_picks: Tuple[Any, Dict[str, Optional[reports.Reports]]] = (None, {})
         self._figures_read: Dict[
@@ -535,6 +541,7 @@ class Home:
             for card, got in out.picks.items()
         }
         out.figures, out.figures_problem = self._figures(out)
+        out.arrived = self._arrived(repo, now)
         out.sources = self._sources(out, db_problem)
         return out
 
@@ -588,6 +595,86 @@ class Home:
                 reports.picks(repo.paths, repo.files, have, names, moved),
             )
         return self._pick_cache[1]
+
+    def _arrived(self, repo: Repo, now: datetime) -> Optional[List[reports.Arrived]]:
+        """新到的页 (G272): the report pages of the last week, with their kind, card and name. Cached while main, the
+        reports folder and the day stay as they are; None when they could not be listed, tried again next time.
+        """
+        names = reports.names_in(self.reports_dir) if self.reports_dir else []
+        key = (repo.sha, tuple(names), now.date())
+        if self._arrivals[0] != key:
+            try:
+                got = self._named_arrivals(repo, names, now)
+            except Exception:  # the list is lost, the page stays
+                LOG.exception("the new pages could not be listed")
+                return None
+            self._arrivals = (key, got)
+        return self._arrivals[1]
+
+    def _named_arrivals(
+        self, repo: Repo, names: List[str], now: datetime
+    ) -> List[reports.Arrived]:
+        moved = reports.renames(repo.files.get(reports.RENAMES, ""))
+        items = reports.arrived(repo.history, repo.paths, moved, names, now.date())
+        by_hand = self.page_kinds(repo.sha)
+        copies = self._copies(repo, [x for x in items if x.where == "reports"])
+        items = [x for x in items if x.where == "repo" or x.path not in copies]
+        # one read for the committed pages whose file name has no Chinese: their <title> names them
+        unnamed = [
+            x.path
+            for x in items
+            if x.where == "repo" and not reports.name_title(x.path)
+        ]
+        markup = self.src.read([f"{repo.sha}:{p}" for p in unnamed])
+        out, seen = [], {}
+        for x in items:
+            title = reports.name_title(x.path)
+            if not title:
+                if x.where == "repo":
+                    head = markup.get(f"{repo.sha}:{x.path}", b"")[:65536]
+                else:
+                    with open(self.reports_dir / x.path, "rb") as f:
+                        head = f.read(65536)
+                title = reports.markup_title(head.decode("utf-8", "replace"))
+            title = title or x.path.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+            kind = reports.page_kind(x.path, by_hand)
+            if kind == reports.HOME_COPY:
+                continue
+            if kind == reports.UNKNOWN.key:
+                kind = reports.said_kind(x.path) or kind
+            card = layer.about(x.path)[1]
+            key = reports.same_page_key(card, title)
+            if x.where == "reports" and seen.get(key, set()) & {
+                kind,
+                reports.UNKNOWN.key,
+            }:
+                continue  # the committed page again, under another file name
+            if x.where == "repo":
+                seen.setdefault(key, set()).add(kind)
+            out.append(replace(x, kind=kind, card=card, title=title))
+        return out
+
+    def _copies(self, repo: Repo, local: List[reports.Arrived]) -> Set[str]:
+        """The files of the reports folder that are a committed file again, byte for byte."""
+        if not local:
+            return set()
+        by_size: Dict[int, List[str]] = {}
+        for path, size in self.src.sizes(repo.sha, ".").items():
+            by_size.setdefault(size, []).append(path)
+        data: Dict[str, bytes] = {}
+        for x in local:
+            file = self.reports_dir / x.path
+            if file.stat().st_size in by_size:
+                data[x.path] = file.read_bytes()
+        same = self.src.blobs(
+            repo.sha, sorted({p for d in data.values() for p in by_size[len(d)]})
+        )
+        return {
+            name
+            for name, d in data.items()
+            if hashlib.sha1(b"blob %d\0" % len(d) + d).hexdigest()
+            in {same[p] for p in by_size[len(d)] if p in same}
+        }
 
     def _cover_runs(
         self,

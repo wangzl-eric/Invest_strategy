@@ -520,14 +520,7 @@ def _findings_pane(v: state.View, links: FriendLinks) -> str:
         '<section class="blk"><p class="small">每条是一次已经做完的探索留下的一句话，数字抄自它自己的报告，没有重新计算。'
         "一个发现不等于证据，也不等于一个检验。</p></section>"
         + findings_view._market_block(v, links, found)
-        + f'<section class="blk"><p>显示 <b id="fcount">{len(found)}</b> 条，共 {len(found)} 条，来自 {came}。'
-        ' <button type="button" id="fclear">清除筛选</button></p>'
-        + findings_view._filters(found)
-        + f'<style>{findings_view.CSS}</style><ul class="rh-flist">'
-        + "".join(
-            findings_view._item(f, v, links, False) for f in findings_view.by_use(found)
-        )
-        + "</ul></section>"
+        + findings_view.library(found, came, v, links)
     )
 
 
