@@ -314,6 +314,8 @@ def _safe_tables(markdown: str) -> str:
 
 #: the words of a 结果 column, each with its colour
 _STATE = {
+    "达标": "yes",
+    "不达标": "no",
     "过": "yes",
     "没过": "no",
     "成立": "yes",
@@ -627,7 +629,7 @@ def review_short(folder: Path, root: Path) -> str:
         card = _card_of(folder.relative_to(root).as_posix(), root)
         line = lines.get(card)
         book = short_name(str(line.get("zh", ""))) if isinstance(line, dict) else ""
-    return f"{short_name(book) or folder.parent.parent.name}正式评审"
+    return f"{short_name(book) or folder.parent.parent.name}总评审"
 
 
 def _first_day(root: Path, path: str) -> str:

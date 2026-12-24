@@ -11,7 +11,7 @@ takes more or less risk:
 - the average month in the tenth of the months in which SPY did worst.
 
 Everything comes from the saved daily returns, so a new run gets its sentence without anyone writing it. The sentence
-describes one recorded history. It is not a test, and the card's 过线 / 没过线 stays what its own test said.
+describes one recorded history. It is not a test, and the card's 达标 / 不达标 stays what its own test said.
 
 A screen draws its long-short book. The same run also saved a long-only book; when the strength in falling markets
 is not in that one, the sentence says so.

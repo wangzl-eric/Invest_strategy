@@ -188,14 +188,19 @@ def _unread(files: Dict[str, str]) -> Dict[str, str]:
     return out
 
 
+def named(x: bridge.Ask) -> FrozenSet[str]:
+    """The cards one question names."""
+    return frozenset(
+        pipeline.ids_in(
+            " ".join(filter(None, (x.question, x.reply, x.default, x.link)))
+        )
+    )
+
+
 def asked(queue: Optional[bridge.Queue]) -> FrozenSet[str]:
     """Cards an open question for the owner names."""
     return frozenset(
-        c
-        for x in (queue.waiting_on_owner if queue else [])
-        for c in pipeline.ids_in(
-            " ".join(filter(None, (x.question, x.reply, x.default, x.link)))
-        )
+        c for x in (queue.waiting_on_owner if queue else []) for c in named(x)
     )
 
 
