@@ -14,4 +14,7 @@
   1991 and 1992, one value entered one change, none was printed).
 - Slip, corrected before any commit: a first run of the rising-rates check printed one calendar-year sum of QUAL over the market (2022), which
   the plan withholds; the number was removed from code and results.
+- Lead decision, 2026-12-24: close. The fund that can be bought holds about an eighth of the factor (0.125), worth about 0.01 points a year
+  in the base book; the one declared look (ledger row 111) supports nothing. No change to the base book, neither follow-up idea is carded.
+- The lead's box stands on the page; a plain rebuild with `build_page.py` drops it.
 - Status: [COMPLETE]

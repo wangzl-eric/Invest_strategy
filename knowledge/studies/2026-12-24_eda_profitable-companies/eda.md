@@ -142,6 +142,8 @@ Recommendation: close
 Reason: 买不赚钱公司的人确实付了钱（因子扣掉大盘 1993 年以来一年 5.8%，去掉 2000–2002 年还有 3.6%），但只能买的 QUAL 有 97% 是大盘，含量 0.125，一年约值 0.5 到 0.7 个百分点，放进底仓约 0.01；底仓最差的 14 个月里它好一半、差一半；那一次检验（2014-08 到 2021-12）一年 +0.44，t 0.50，去掉 2015 年就是负的。
 Concluded: 2026-12-24
 
+Lead decision: close (lead, 2026-12-24). The buyers of unprofitable companies do pay, but a fund that can only buy collects little of it: QUAL holds about an eighth of the factor, worth 0.5 to 0.7 points a year on the stock money and about 0.01 in the base book, and it fell a little more than SPY in spring 2020 and in 2022. The one declared look supports nothing (+0.44 points a year, t 0.50, negative without 2015). The base book does not change. The loading of 0.125 is less than one standard error below the line of 0.15 that the plan drew, so the close does not rest on that line: at 0.2 the swap would still be worth under 0.02 points in the book. Neither idea in section 9 is carded now: the second needs data the lake does not have, the first has the same weakness until someone shows that the S&P 600 fund holds more of the factor than QUAL does.
+
 **什么时候重开：** 拿到“大公司里赚钱的那一边”单独的收益（French 库的大小×盈利组合，免费，库里还没有），而且它扣掉大盘以后在 2000–2002 年以外也赚钱；
 或者底仓将来放很多股票，半个百分点变得值得。
 
@@ -176,7 +178,7 @@ Concluded: 2026-12-24
 | 日用品 XLP | 0.379（3.8） | 0.59 | 48% | +0.77% / +1.08% | 64% |
 | 科技 XLK | 0.037（0.4） | 1.13 | 82% | +0.17% / −0.53% | 43% |
 
-别的基金含量更高，但它们首先是跟大盘动得少的股票，那是低风险股票的想法（IDEA-008，已经检验、没有过线），不是这张卡的理由。14 个月也太少，不能拿来挑基金。
+别的基金含量更高，但它们首先是跟大盘动得少的股票，那是低风险股票的想法（IDEA-008，已经检验、不达标），不是这张卡的理由。14 个月也太少，不能拿来挑基金。
 换尺子也一样：指数换规则以前 0.206，以后 0.118；到 2019 年 0.190，2020 年起 0.093。
 
 ### What to add

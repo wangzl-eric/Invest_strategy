@@ -113,8 +113,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-24_eda_profitable-companies` · complete · data to 2025-09-30
 
 - **Question**: Do profitable companies earn more than the market for the same stock-market risk, and does a fund that can only buy them hold that gain?
-- **Verdict**: Recommend close (agent, 2026-12-24; the lead decides): the profitability factor pays after the market is taken out (5.8% a year 1993-2025, 3.6% without 2000-2002, before costs), but the long-only fund QUAL is 97% market and holds 0.125 of it, worth about 0.5 to 0.7 points a year on the stock money and about 0.01 in the base book; in the book's 14 worst months since 2014 it did better in 7. The one declared look was run once (ledger row 111): QUAL less SPY of the same beta, 2014-08 to 2021-12, +0.44 points a year before costs, t 0.50, negative without 2015: it supports nothing.
-- **Next step**: lead: decide the close; two ideas in eda.md section 9
+- **Verdict**: Closed (lead, 2026-12-24): the profitability factor pays after the market is taken out (5.8% a year 1993-2025, 3.6% without 2000-2002, before costs), but the long-only fund QUAL is 97% market and holds 0.125 of it, worth about 0.5 to 0.7 points a year on the stock money and about 0.01 in the base book; in the book's 14 worst months since 2014 it did better in 7. The one declared look was run once (ledger row 111): QUAL less SPY of the same beta, 2014-08 to 2021-12, +0.44 points a year before costs, t 0.50, negative without 2015: it supports nothing.
+- **Next step**: none; the two ideas in eda.md section 9 wait for data, or for a fund that holds more of the factor
 
 | Input | From | Check |
 |---|---|---|
