@@ -31,6 +31,18 @@
   IDEA-061, 075, 081, 083, 087 and 088. IDEA-070's backtest page now also says that the whole-share replay trails SPY at the
   same beta by about 4 points a year. The G234 audit says where the reasons in force are.
 - Left open by that check: the thinning-premia page itself is kept outside git and must be built again from its corrected builder.
+- Second check of the findings A06 to A10 by another agent that had repaired nothing (same day). Still wrong, now corrected:
+  IDEA-103's `findings.yaml` (finding A08-5 itself was wrong: t 3.1 / 2.7 / 2.3 is the right-lag reading, 3.2 / 2.7 / 2.1 the recorded
+  one; both now stand, on the audit page too); IDEA-070's `study.yaml` ("works only when read at month-end" without IDEA-114);
+  IDEA-109's `run_events.py` (half a tick, a full tick is charged); IDEA-105's page (the gain also rests on 1998) and drafted
+  `holdout_spec.yaml` comment; two lines of the qualitative-gate plan on IDEA-105; IDEA-106's page (t 2.92 / 3.30 once activity's own
+  reversion is taken out); the inverted failure heading in the saved outputs of six notebooks; comments in `review/pipeline.py` that
+  called the later segments out-of-sample (no code changed). The abolished pass chance got its history note in IDEA-067 and IDEA-074's
+  `eda.md` with their pages, IDEA-089's `study.yaml`, the allocator review, the 1970 to 1992 independent check and the theme files of
+  futures-premia, futures-roots-xs, multi-asset-ts, etf-theme-xs, tail-hedge, stress-gate, afml-etf-meta and event-flows.
+- Left open by that check: the training-bench page and its template still show the old reason (the page check asks for the growth
+  charts to be redrawn first; only the conclusion in `build_page.py` is corrected); the same history
+  note is missing in the theme files of trend-meta-ts, etf-pairs-rv and etf-macro-vol-ts, whose status waits for the lead.
 - Docs updated: `docs/guides/portfolio_construction.md`, `docs/guides/research_home_page.md`.
 - Files: 230 files under `alpha_research/research/`, `knowledge/studies/`, `knowledge/reports/IDEAS.md`,
   `knowledge/brain/VERDICTS.md`; `alpha_research/research_pack/home/{mdhtml,zh_front}.py`,

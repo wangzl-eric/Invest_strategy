@@ -4,6 +4,9 @@
 "期货持仓 → ETF", "39 个 CME 品种期限结构"). Check: `python -m alpha_research.lead deliverable --theme futures-premia
 --level final`.*
 
+*Note, 2026-12-24: the 0.20 pass-chance line that closed IDEA-067 here is history (abolished 2026-12-21, DX165). The card was
+reopened on 2026-12-22, narrowed to currencies, and closed on 2026-12-23 after its one recorded run.*
+
 **In one paragraph.** Both cards found their mechanism in the data and neither reached a powered test.
 
 - IDEA-073 (hedging pressure from the COT): the chain holds, but the ranking is nearly a fixed tilt on 5.78 bets.

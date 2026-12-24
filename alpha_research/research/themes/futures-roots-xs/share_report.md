@@ -2,6 +2,8 @@
 
 <!-- 2026-12-02: written by researcher futures-roots-xs, plan G16 (RF-TEAM). Figures are the ones the IDEA-065 EDA saved; IDEA-067 has no EDA figures yet. -->
 
+*补记（2026-12-24）：下面的功效数和 0.20 的线只作历史，这条线 2026-12-21 已废除。IDEA-067 后来重开，收窄到只看货币，做了一次正式检验，2026-12-23 关闭。*
+
 ## 问题
 
 CME 期货的品种之间能不能做横截面排序，得到 ETF 账本里没有的东西？我们试了两条路：IDEA-065 的曲线压力（基差动量：谁被绑在某个合约月上、谁在付钱）和 IDEA-067 的跨资产 carry（Koijen 等人 2018）。两条都是风险补偿，不是错误定价：有人为了对冲或融资必须拿着曲线的一侧，另一侧的风险承担者收钱。

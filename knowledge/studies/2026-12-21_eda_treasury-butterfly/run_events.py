@@ -50,7 +50,7 @@ def main() -> None:
     book = es.Book(
         name="IDEA-109 Treasury futures 2s5s10s fly book (5% vol, net of 1x costs)",
         net=net,
-        costs="half a tick plus USD 1.50 per contract, each leg, on every change and on rolls",
+        costs="a full tick (twice the half tick the plan named) plus USD 1.50 per contract, each leg, on every change and on rolls",
         about="fade the level- and slope-neutral ZT/ZF/ZN fly's 252-session z, rebalanced daily (EDA series, not a backtest run)",
         run="idea109",
     )

@@ -425,7 +425,8 @@ Carver's simulation says the same (Systematic Trading, Table 6, p. 64): telling 
 takes 45 years if they are uncorrelated and 10 years at correlation 0.95. A dynamic allocator usually holds a book
 correlated about 0.9 or more with its static parent, so in train it must beat it by about 0.2 Sharpe to clear two
 standard errors; the literature's best real-time timing gain (0.03, Ilmanen et al. 2021) is far below that. **The
-holdout cannot confirm a timing gain at all**; it can only catch a disaster.
+holdout cannot confirm a timing gain at all**; it can only catch a disaster. *(History, 2026-12-24: how large a gain our
+sample could show is no reason since DX165, 2026-12-21. The reasons in force are the cited out-of-sample results.)*
 
 **7.2 The design.**
 

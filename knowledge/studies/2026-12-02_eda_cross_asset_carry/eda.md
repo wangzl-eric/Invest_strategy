@@ -2,6 +2,10 @@
 
 *2026-12-07 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (none used) (lake only) · plan: [eda_plan.md](eda_plan.md) (written 2026-12-02, amended 2026-12-07 to the 39 roots, pushed in d939070 before any data run) · notebook: [eda.ipynb](eda.ipynb) · levers: [levers.json](levers.json) · G66 addendum: plan §2c pushed in 44c46f3, results in [wc_report.json](wc_report.json) and section 7b*
 
+*Note, 2026-12-24: the pass-chance reads below (0.175, the 0.20 line) are history: that line was abolished on 2026-12-21
+(DX165) and is no reason in force. The card was reopened on 2026-12-22, narrowed to currencies, and closed on 2026-12-23
+after its one recorded run (ledger row 105): the condition written before the run did not hold.*
+
 **G82 in one paragraph (the power read again, with the ICE roots; section 7c).**
 
 - **What changed.** The owner signed off the ICE daily bars on 2026-12-08 (DX96). The plan addendum §2d fixed the

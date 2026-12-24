@@ -6,6 +6,9 @@ Outcome: **closed**. No card, no spec, no screen, no counted predictive look and
 spent in this theme. One triage (G28) measured four timing chains on scores, score moments and return
 moments only, never a score against a forward return. The reserved card number IDEA-072 was not used.
 
+*Note, 2026-12-24: the only ground for this close was the pass chance under 0.20. That line is history (abolished 2026-12-21,
+DX165), so the four chains count as not tested, not as refuted. The theme stays closed until the lead decides otherwise.*
+
 ## Question and thesis
 
 Can one state variable time six long-only ETFs (SPY, TLT, IEF, GLD, COPX, CPER) well enough to pass the

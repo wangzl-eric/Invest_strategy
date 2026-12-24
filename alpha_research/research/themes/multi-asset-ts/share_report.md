@@ -2,6 +2,8 @@
 
 <!-- 2026-12-03: written by researcher multi-asset-ts, plan G30 (RF-TEAM). The four figures are drawn by triage_g28.py from scores, score moments, return moments and breadth only; no score is paired with a forward return (not a P7 look, DX52). -->
 
+*补记（2026-12-24）：当时关掉这个主题，只因为算出来的通过概率低于 0.20。这条线 2026-12-21 已废除，只作历史。所以这四条想法是没有检验过，不是被数据否定。*
+
 ## 问题
 
 能不能用一个状态变量，给六只 ETF（SPY 股票、TLT 和 IEF 国债、GLD 黄金、COPX 和 CPER 铜）择时？什么时候多拿，什么时候少拿？VIX 可以当辅助。screen 的时间序列规则（rule set 2）要求三件事：在家族内过 BH；对等权、逆波动、12-1 动量三个基准的 spanning alpha $t > 0$；再过一个非重叠检查。

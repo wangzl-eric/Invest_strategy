@@ -7,6 +7,9 @@ screen, no trial. Scores only: no score was paired with a forward return (not a 
 Numbers come from [`triage_g28.py`](triage_g28.py) and its output
 [`triage_g28_output.json`](triage_g28_output.json) (lake through the PIT facade, clock 2025-09-30).
 
+*Note, 2026-12-24: every pass-chance figure below is history (the line was abolished on 2026-12-21, DX165). The chains are not
+tested, not refuted.*
+
 **Result.** No chain reaches a joint pass probability of 0.20. The best, the equity variance risk
 premium (C2), reaches about 0.06 at its central prior IC of 0.05 and 0.13 at the top of its range
 (0.07); it would need an IC of about 0.085 in its family. It is also not new: its SPY leg is

@@ -884,7 +884,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-13_eda_stress_gate` · complete · data to 2025-09-30
 
 - **Question**: Does the VIX closing above the three-month VIX for two sessions come early enough, and rarely enough, to step out of LQD, HYG, EMB and TIP before a run for cash, outside March 2020 where the idea was found?
-- **Verdict**: close — right about March 2020 (stepping out gained 5.0%), but the other 33 alarms of 2008 to 2021 lost 0.32% each (SE 0.16%, 24 of 33 lost money): the four funds earn 2.35 bp a day while the gate is out against 2.11 while it is in; three looks spent (ledger 52 to 54: t 0.79, −0.07, 0.90); pass probability 0.108 at 22 crisis months
+- **Verdict**: close — right about March 2020 (stepping out gained 5.0%), but the other 33 alarms of 2008 to 2021 lost 0.32% each (SE 0.16%, 24 of 33 lost money): the four funds earn 2.35 bp a day while the gate is out against 2.11 while it is in; three looks spent (ledger 52 to 54: t 0.79, −0.07, 0.90); the pass probability of 0.108 at 22 crisis months is history (DX165)
 - **Next step**: none: closed on the lead's decision (DX54, 2026-12-13, eda.md section 8), no trial and no second try at another threshold; card moved to graveyard; two directions left for later, not tested and with no card (a limit on the four funds' combined weight, one VIX hedge), are in the close memo (alpha_research/research/themes/stress-gate/close_memo.md)
 
 | Input | From | Check |
@@ -1455,7 +1455,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-02_eda_idea070_factor_momentum_gate` · complete · data to 2025-09-30
 
 - **Question**: Across the theme pool's 77 equity ETFs, is the 12-1 momentum rank's next-month IC lower after a month in which the momentum spread lost, and is that gate its own state rather than the bear state, link by link of the IDEA-070 chain?
-- **Verdict**: Explored; lead decision: spec, one counted screen of the ranking itself while the spread is positive, not a condition test. Over 77 equity ETFs the 12-1 rank's rank IC is +0.075 after a month the momentum spread gained and -0.027 after a month it lost (training, difference 0.102, t 2.52); the gate is not the bear state or simply a market turn; the winners' volume did not fall. Closed by the lead after the one recorded screen (PASS by the rules): the gate adds nothing to plain momentum and works only when read at month-end. The same day the owner counted it as passed: a candidate for the strategy pool (DX186).
+- **Verdict**: Explored; lead decision: spec, one counted screen of the ranking itself while the spread is positive, not a condition test. Over 77 equity ETFs the 12-1 rank's rank IC is +0.075 after a month the momentum spread gained and -0.027 after a month it lost (training, difference 0.102, t 2.52); the gate is not the bear state or simply a market turn; the winners' volume did not fall. Closed by the lead after the one recorded screen (PASS by the rules): the gate adds nothing to plain momentum; it looked useful only when read near month-end, which was noticed after the results and found no support in US stock momentum 1963 to 2000 (IDEA-114). The same day the owner counted it as passed: a candidate for the strategy pool (DX186).
 - **Next step**: correlation with the strategies in the pool and the base book (goal G278), then a formal review and the owner's word; nothing is run again before that
 
 | Input | From | Check |

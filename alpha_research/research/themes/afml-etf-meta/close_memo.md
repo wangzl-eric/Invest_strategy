@@ -2,6 +2,10 @@
 
 <!-- 2026-12-07: written by researcher afml-etf-meta, plan G57 (RF-TEAM, level final). The strategy track stopped at G46 under stop condition 1 for both primaries (lead's close, 2026-12-07 04:58 SGT; DX54). G48, the foundation build, still runs (DX67). No new run, look or trial for this memo; every number is quoted from the committed file named beside it. -->
 
+*Note, 2026-12-24: the 0.20 line and the made-up markets behind G46 are history (DX165, DX155, both 2026-12-21). They say that a
+screen could hardly have seen the skill, not that the skill is absent. The runs on real data (G49, G52) were descriptive; no counted
+test was made.*
+
 Outcome: **closed** (the strategy track). The theme wrote no card. Its five goals were a real-data walkthrough and its deliverable pack (G49, G50), a feature study (G52), a two-model ML study (G55) and the triage (G46). None was a trial and none wrote a ledger row. G46 (PR #219) asked, on synthetic worlds, whether a screen could see the meta-label's skill at a believable size. At half of G49's measured lift it would see it 0-2.5% of the time on trend and 7.5% on the Bollinger fade, under the 0.20 line fixed before the runs. Both primaries met stop condition 1, so G47 was dropped and IDEA-073 and IDEA-074 were released.
 
 **The economic reading.**

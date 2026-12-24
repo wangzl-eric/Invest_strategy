@@ -133,7 +133,8 @@ IDEA-091, leaving a fall that has been won back out of the risk window
 
 **Two notes on the record.**
 
-- *The line.* All three cards were judged at a pass probability of 20%. For new ideas it has been 10% since 2026-12-13 (DX130).
+- *The line.* All three cards were judged at a pass probability of 20%. (History: the line became 10% on 2026-12-13, DX130, and was
+  abolished on 2026-12-21, DX165.)
   That does not reopen IDEA-085 (0.194) or IDEA-087 (0.104). Both were closed on what the data showed, the wrong kind of
   month and the same lateness, and not on the line alone.
 - *Missing interest.* Two studies read several FRED series at once, and days on which the bill rate was missing were counted
