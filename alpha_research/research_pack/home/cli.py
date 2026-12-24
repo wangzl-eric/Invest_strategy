@@ -28,6 +28,15 @@ def add_parser(sub) -> None:
         action="store_true",
         help="also: every card with a concluded EDA or a recorded test has its one HTML report, every card a Chinese line (G224), every concluded EDA a fresh walkthrough notebook (G232), every Chinese front fits its English (G284)",
     )
+    rd = s.add_parser(
+        "reading",
+        help="the column 研报探索: counts, broken notes and lessons whose file is gone (files on this computer only)",
+    )
+    rd.add_argument(
+        "--check",
+        action="store_true",
+        help="exit 1 on a broken note or a gone file, 2 when this computer has no folder",
+    )
     pg = s.add_parser(
         "pages",
         help="make the HTML report of each tested card that has none, from its Markdown: a Chinese front, then the English original word for word",
@@ -403,6 +412,12 @@ def run(args) -> int:
             )
         elif args.home_cmd == "check":
             return _check(args.reports)
+        elif args.home_cmd == "reading":
+            from alpha_research.research_pack.home import reading
+            from core.paths import shared_path
+
+            root = Path(__file__).resolve().parents[3]
+            return reading.report(shared_path("data"), root, args.check)
         elif args.home_cmd == "sync-reading":
             from alpha_research.research_pack.home import readclone
 

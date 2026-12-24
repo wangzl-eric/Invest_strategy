@@ -587,15 +587,14 @@ def card_page(v: state.View, row: pipeline.Row, links: FriendLinks) -> str:
         page._why(row) if row.reason_zh else ""
     )
     head = (
-        f'<div class="thead"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　{row.id}</div>'
+        f'<div class="thead tmain"><div class="ttext"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　{row.id}</div>'
         f"<h1>{html.escape(row.zh or row.slug)}</h1>"
         f'<div class="keys">{page._pill(page.card_state(row))}{page._outcome_pill(row)}</div>'
         f"{page._pass_note(row)}"
         f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>'
         + (f'<div class="verdict">{why}</div>' if why else "")
-        + chart
-        + page._edge_block(cover)
-        + "</div>"
+        + f"</div>{page._beside(chart)}"
+        + f'<div class="tmore">{page._edge_block(cover)}</div></div>'
     )
     buttons = []
     for kind, title in reports.KIND_ZH.items():

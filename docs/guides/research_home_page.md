@@ -38,6 +38,8 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/topic/IDEA-105` | one card's thread: its exploration and backtest pages, then every record about it, newest first |
 | `/topic/IDEA-105/family` | the threads of all cards it grew from, or that grew from it, merged |
 | `/findings` | the findings library (G247) |
+| `/reading` | 研报探索: what was learned from research reports, from files kept on this computer only (G298, below) |
+| `/reading/file/<path>` | the original PDF of one note's report (G298) |
 | `/basket` | 策略篮子: tick saved strategies and see them held together (G278, below) |
 | `/research_browser/index.html` | the research browser, at its old address |
 | `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below); a page left out of git for its size (an episode page) comes from the folder of the same name in the reports folder, so a committed page links to it with a relative link (G274) |
@@ -68,6 +70,23 @@ The style sets one font, one scale of headings and one text and link colour. On 
 the left for the coloured edge, lets long words break, and gives a table, code block or formula wider than the screen a
 scroll of its own, so a page is not wider than the phone. It is in the page before the charts draw: `book_chart` takes
 its phone form from `window.innerWidth` at that moment.
+
+**Width on a computer (G294, 2026-12-24).** From 1,101 px of window on, every page fills it, with 24 to 56 px of quiet
+margin at each side: more room means more columns, and a line of running text stays at most 48 characters of its own size
+long. The numbers and the rule stand once, in `knowledge/shared/page_look.py` (`WIDE_FROM`, `MOST`, `LINE`, `wide_css`).
+
+- A report's main column grows to 1,760 px, then stands in the middle; charts, tables and rows of charts take all of it, and
+  paragraphs, lists and the lead's box start at the same left edge. The band adds the rule when it serves the page, so old
+  files need no edit; `home/mdhtml.py` writes it into a page it converts.
+- The band's script draws each Plotly chart again at the new width, also one with a width in its layout and one in a fold
+  when it opens. A saved picture grows to 1.25 times its own size at most.
+- Words use the right half too: a box of words fills the column, five lines of running text or more stand in two columns
+  (a few short paragraphs, up to nine lines together, stay whole),
+  and the words under a small picture stand beside it (function `cols` in `home/layer.py`; the order of the page stays).
+- The home page and the card pages have their columns in `home/wide.py`: the card page puts the curve beside the two
+  reports, what the curve says and the comparison.
+- A page the rule would harm goes into `NOT_WIDE` in `home/layer.py` with its reason. A new page wraps its content in one of
+  `page_look.COLUMNS` or in the body itself; `tests/unit/test_page_width.py` fails on a committed page with another cap.
 
 **Tables, symbols and charts (G284, 2026-12-23).** A script of the band works on the shown page only, never on the file:
 
@@ -853,6 +872,56 @@ study of the card names the same file in its `findings.yaml` (`page:`); the card
 folder, marked 「只在这台电脑上」, and lists the committed page as related. Where the file is not in the folder, the card shows
 the committed page.
 
+### 研报探索: notes on research reports (G298)
+
+*2026-12-24, owner by voice.* A column of the live page, right after 发现库 (top bar of the home page, the card pages,
+`/findings` and `/basket`). It keeps two things from research reports, ways of working (做法) and ideas (想法), with one
+note for each report read in full. The reports are licensed, so this column is the one part of the home page whose words
+are **not** in the repository.
+
+**Code.** `alpha_research/research_pack/home/reading.py` reads the files and makes the page; `server.py` only routes to
+it, `cli.py` adds the command and `page.py` only adds the menu entry.
+
+**The files.** All under `data/research_feed/private/reading/` of the main checkout (git-ignored, read at every page load,
+never built, committed or exported). Without that folder there is no menu entry and `/reading` answers 404.
+
+| file | holds |
+|---|---|
+| `reports/R-NNNN.yaml` | one report read in full. `id` (the file's name), `library`, `file`, `text` (both relative to `data/research_feed/private/`, or empty), `title`, `house`, `date`, `read`, `pages`, `kind` (系统策略, 方法, 市场机制, 市场观点), `topic` (one or two), `title_zh`, `asks`, `how` and `found` (lists of `zh`, `p`), `trust` (`zh`, `good`), `use` (`zh`, `lesson`, `idea`), `verdict` (有做法, 有想法, 两样都有, 没有可用的), `why` |
+| `lessons.yaml` | the ways of working: `id`, `topic`, `zh`, `they`, `why`, `ours`, `where` (repository files looked at), `next` (不用改, 值得试, 已经在改, 要你定), `next_zh`, `doubts`, `seen` (report ids) |
+| `ideas.yaml` | the ideas: `id`, `zh`, `who_pays`, `stops`, `state` (草稿, 检查中, 已成卡, 不做), `card` (`IDEA-NNN` or empty), `why`, `seen` |
+| `skipped.yaml` | library id to `zh` (why a report was looked at and not read in full), `by`, `on` |
+
+The topics are 趋势, 持有收益, 波动率, 跨资产, 组合和仓位, 检验方法, 资金流和日历, 宏观, 机器学习, 成本和执行, 市场机制 and 股票选择. The
+words are fixed in `home/reading.py` (`NOTE`, `LESSON`, `IDEA`). The daily feed's machine notes
+(`data/research_feed/private/ideas/`) are listed beside the notes as 机器初读, title and date only, without a verdict.
+
+**The page.** The head says what the column is and how it differs from 数据探索. 学到的做法: one row per lesson with its sentence
+and its next step; it opens to 他们怎么做, 为什么有道理 and 我们现在怎么做 side by side (stacked on a phone) and the reports it came
+from; 要你定 first and open from the start, then 值得试. 留下的想法: state, who pays, when it stops, card and reports, in the order
+of the file (the most promising first); those with the state 不做 are folded. 每份研报: newest read first; filters by topic,
+只看有用的 and 包括机器初读; a row opens to the note, 打开原文, and a page number that opens the original at that page (so `p` is the
+page of the PDF file, not the printed one). It carries no chart and no number of ours: what a note says is the report's claim.
+
+**What must never leave the computer:** every word of a report and of these notes. No title, house name, sentence, number
+or picture of a report goes into the repository (code, tests, guide, commit message), Notion, an e-mail or a web search.
+The menu entry is offered only while the live server makes a page, so the static copy (`home build`) and the friends'
+edition hold neither the page nor a link to it. `/reading/file/<path>` serves a file only when it is a PDF, lies inside
+`data/research_feed/private/` and a note names it; anything else is 404. Tests use made-up notes only
+(`tests/unit/test_home_reading.py`).
+
+**A broken note never takes the page down.** A file or an entry that is not in the form (a missing field, an unknown
+word, a file that cannot be parsed) is left out and named in one line at the top of the page.
+
+```bash
+python -m alpha_research.research_pack home reading --check
+```
+
+It prints the counts, every broken note, and every lesson whose `where` names a file the checkout no longer has, with ids
+and field names only, never the words of a note. Exit 0: nothing wrong; 1: a broken note or a gone file; 2: there is no
+folder to check. Without `--check` it prints the same and exits 0 (2 without the folder). It is a local command: CI has no
+notes to check.
+
 ## Files to keep up
 
 | when | do |
@@ -932,7 +1001,8 @@ discussion shows only once someone writes a note.
 ## Safety
 
 The server listens on 127.0.0.1 and answers only requests addressed to localhost. Of `data/` it serves
-`research_browser/`, `backtest_runs/` and `signal_runs/` only. The earlier `python -m http.server --directory data` served
+`research_browser/`, `backtest_runs/` and `signal_runs/`, and of `research_feed/private/` only a PDF that a 研报探索 note
+names (above). The earlier `python -m http.server --directory data` served
 the whole folder, the account reports included.
 
 **One write route (G278).** A POST to `/basket/look`, `/basket/keep` or `/basket/drop` appends at most two lines to the strategy basket's
@@ -973,6 +1043,8 @@ never goes in); the market explorations; the findings of the studies that go in;
 
 - The pages and findings of a study that reads the EIA's energy futures (`HELD`), until it is decided whether those
   numbers may be passed on. The card stays; `made.json` lists the pages under `pages_held`.
+- 研报探索 (G298): the page, its link and every word of its notes. The export has its own header and reads nothing of
+  `data/research_feed/`.
 - Everything that waits for the owner, the team, the queue, effort, themes, threads, pull requests, sources,
   intermediate files, JupyterLab, notebooks and repository links.
 - A study that names a Databento, CME, Cboe or ICE dataset in its `study.yaml` (the dataset slug decides, not the
