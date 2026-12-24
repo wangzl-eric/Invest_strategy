@@ -39,7 +39,7 @@ The failure condition that the premium is competed away after 2021 does not show
 ## 2. Implications: results
 
 <!-- eda-checks:start -->
-> **Failure conditions not found in the data:** lean_shrinks_after_2021 (post_2021).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** lean_shrinks_after_2021 (post_2021).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|
@@ -148,8 +148,9 @@ explain 12% of it); month-end values; the 20 roots; and as host, the base book's
 
 ### Baselines the idea would be judged against (DX113)
 
-Not the idea's return curve: that comes only with a recorded test, and the lead's decision plans none (screen 0.059,
-conditional test 0.125, both under 0.20). Two baselines, no score used ([baseline.py](baseline.py) →
+Not the idea's return curve: that comes only with a recorded test, and the lead's decision plans none (first argued
+from pass chances of 0.059 and 0.125 under a 0.20 line, history since 2026-12-21, DX165; the reason in force is in section
+8). Two baselines, no score used ([baseline.py](baseline.py) →
 [baseline.json](baseline.json)): the 20 roots held at a fixed 1/20 each with collateral at the T-bill, standing in for
 the base book's commodity sleeve (no recorded run yet), and 60/40 SPY/IEF (DX107's benchmark). Validation is shaded.
 
@@ -175,12 +176,13 @@ Predictive looks: 0
 
 None was run. Plan §4, fixed before any data: across 20 names over the 138 training month ends the mean rank
 correlation has a standard error of at least 0.0195, so the card's expected IC of 0.015 gives an expected $t$ of at
-most 0.77; a look could not tell it from zero, and it would add a row to family `carry`.
+most 0.77; a look could not tell it from zero, and it would add a row to family `carry`. (History: since 2026-12-21, DX165,
+such a chance is no reason to skip a look.)
 
 ## 8. Conclusion
 
 Recommendation: conditioner
-Reason: The positions support the chain (producers and merchants net short in 19 of 20 roots, managed money and swap dealers taking a median 94% of their weekly changes) and the lean is not the carry or momentum rank (together 18% of its ranks), but at 7.96 effective bets the card's sort reads a screen pass probability of 0.059 under rule set 3 (0.175 even at the papers' IC of 0.03) and two-thirds of its rank variance is a fixed ordering of roots, so by the plan's rule it stays an input to the base book's commodity sleeve, with no test until a conditional power read reaches 0.20 (0.125 now).
+Reason: The positions support the chain (producers and merchants net short in 19 of 20 roots, managed money and swap dealers taking a median 94% of their weekly changes) and the lean is not the carry or momentum rank (together 18% of its ranks), but two-thirds of its rank variance is a fixed ordering of roots, so it stays an input to the base book's commodity sleeve. (History, abolished 2026-12-21, DX165: at 7.96 effective bets the card's sort read a screen pass probability of 0.059 under rule set 3, 0.175 even at the papers' IC of 0.03, and the plan's rule allowed no test until a conditional power read reached 0.20, 0.125 then.)
 Concluded: 2026-12-12
 Lead decision: narrow (lead, 2026-12-23). Only the ranking within each commodity class is left to ask, inside the joint question with IDEA-058, 060 and 105. Producers are net short in 19 of 20 markets, but two thirds of the ranking is a fixed order of markets, and no return was read. The owner's word of 2026-12-22 not to run it stands.
 

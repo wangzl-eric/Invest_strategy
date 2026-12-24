@@ -21,8 +21,8 @@ findings:
   - business_cycle
   who_pays: 无
   when: before_stress
-  evidence: training_only
-  use: condition
+  evidence: one_or_two_cases
+  use: none
 - zh: 2008 年利差从 6 月起就已经很宽，最糟的一个季度在那之后：宽了还会更宽，所以逢宽加仓的速度必须事先定好。
   where: §8 Conclusion; §9
   product:

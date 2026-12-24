@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="b885d9d33d87a590faae6651c3adfe11d89c8c5380720c669d50ac283abf1db7">
+<meta name="source-sha256" content="86c8f719977bc827f461994d38b60e55da06aa31e65e5df3706bee3e1578b747">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="ef5c308a2a6bf32c1c6087219c38cffb7bf079016b2b8f658994be8ec28ff8be">
 <title>IDEA-081 卖近月、买次月的指数期权，能只收近月多出来的那点溢价吗？</title>
@@ -190,8 +190,8 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员当时建议关掉：近月的差价太薄，成本又比预想的毛收益高。当时还引用了“检验很难看出这么小的收益”，这是已经放弃的旧尺子，属于历史。要重开，需要近月的差价重新变厚，并且说得出为什么会变厚。现在的理由和决定以卡片页面为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-08 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-08_eda_idea081_iv_calendar/eda.md">knowledge/studies/2026-12-08_eda_idea081_iv_calendar/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-08 写的，后来加过带日期的更正，最近一次 2026-12-23）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-08_eda_idea081_iv_calendar/eda.md">knowledge/studies/2026-12-08_eda_idea081_iv_calendar/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-081-front-against-back-implied-vol-calendar-on-e-mini-sp-options">EDA — IDEA-081 front-against-back implied-vol calendar on E-mini S&amp;P options</h1>
 <p><em>2026-12-08, researcher event-flows, plan goal G79. Source: the owner's ask &quot;看看有没有 IV carry trade&quot;
 and IDEA-079's close. Plan: <code>eda_plan.md</code>, committed and pushed before any data run (06daa55).</em></p>
@@ -463,7 +463,7 @@ minus 30-day slope. The one-month gap here is noisier and catches event months.<
 </ol>
 <h2 id="8-conclusion">8. Conclusion</h2>
 <p>Recommendation: close
-Reason: The who link holds (front puts carry 2.2 times next month's open interest) but the premium the calendar sells is thin: the front implied vol stands +0.9 vol points above the vol just realised, falling to −0.3 since 2022, and one calendar costs 10.2 bp a month at 1x over training, more than the literature's best-case gross alpha (+5 bp). At the card's prior (−3 bp net) the look detects 0 times in 500 and at its high end 0.12, below the plan's 0.20 line, so no look was spent.
+Reason: The who link holds (front puts carry 2.2 times next month's open interest) but the premium the calendar sells is thin: the front implied vol stands +0.9 vol points above the vol just realised, falling to −0.3 since 2022, and one calendar costs 10.2 bp a month at 1x over training, above our own assumed gross alpha (about +5 bp, range 0 to +10). At the card's prior (−3 bp net) the look detects 0 times in 500 and at its high end 0.12, below the plan's 0.20 line (history since 2026-12-21, DX165), so no look was spent.
 Concluded: 2026-12-08
 Lead decision: close (lead, 2026-12-23). Stays closed, and its one look is not spent. Hedgers do crowd into the front month, but it is priced less than one vol point above the volatility just realised, and below it since 2022, so there is too little to sell. The calendar's own return was never read. It reopens if the gap returns to about two points with a reason.</p>
 <p>Earlier decision: close (lead, 2026-12-08)</p>

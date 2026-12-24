@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="7a3173642348291d6f66e1a53610f64f6e85731e58fe305fd12b6362ef18abe9">
+<meta name="source-sha256" content="e4248ed3885c5c9cd70473b3513bb1e6f5ba1fc32cf31a198b057ed165944917">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="dae530638bc3d194aa7a92f62efdaf3b3103fc02907e2bbe455153bbbb3f424d">
 <title>IDEA-083 同一类 ETF 里，派息率高的会跑赢吗？</title>
@@ -280,8 +280,8 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员建议关闭。主要理由今天还算数：基金最多的美国股票里，派息高的是防守型，和想法讲的风险补偿是两回事。当时另一个理由是算下来检验很难看出效果，这把尺子在 2026-12-21 已经废掉，只当历史看。信用债那 8 只，之后的收益也一直没有比过。现在的决定和理由写在卡片页。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-09 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-09_eda_etf_yield_carry/eda.md">knowledge/studies/2026-12-09_eda_etf_yield_carry/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-09 写的，后来加过带日期的更正，最近一次 2026-12-23）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-09_eda_etf_yield_carry/eda.md">knowledge/studies/2026-12-09_eda_etf_yield_carry/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-083-etf-distribution-yield-carry-within-asset-class">EDA — IDEA-083 ETF distribution-yield carry within asset class</h1>
 <p><em>2026-12-09 (researcher ml-lit-basis, goal G87; plan c514174, amended 9a93852 before any data; two runs of <code>eda run</code>, the second adding two post-hoc checks) · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-09_eda_etf_yield_carry/eda_plan.md">eda_plan.md</a> · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-09_eda_etf_yield_carry/eda.ipynb">eda.ipynb</a></em></p>
 <h2 id="1-economic-logic">1. Economic logic</h2>
@@ -289,9 +289,9 @@ body>#zh-front{padding-top:20px}
 bearing a risk the low-yield side sheds (Koijen, Moskowitz, Pedersen &amp; Vrugt 2018). The data split the 94 ranked
 funds in two:</p>
 <ul>
-<li><strong>Credit (8 funds): the chain holds.</strong> The high-yield side (PFF, HYG, EMLC) has more downside beta to SPY (within-
+<li><strong>Credit (8 funds): the risk side of the chain holds.</strong> The high-yield side (PFF, HYG, EMLC) has more downside beta to SPY (within-
 class rank correlation +0.43, NW <span class="math">\(t\)</span> 5.6) and is the fallen side in equity bear markets (yield against drawdown
-−0.73 in <code>equity_bear</code> month-ends, −0.19 otherwise). This is the credit premium the paper describes.</li>
+−0.73 in <code>equity_bear</code> month-ends, −0.19 otherwise). This is the kind of risk the paper's premium is paid for; whether it was paid here was not read.</li>
 <li><strong>US equity (50 funds): the chain is refuted.</strong> The high-yield side is the <em>defensive</em> side: utilities, real
 estate, staples, value and dividend funds against software, internet, biotech, growth and momentum (P5). Its
 downside beta is lower, not higher (−0.51 in broad and style, <span class="math">\(t\)</span> −9.8; −0.30 in sectors and themes, <span class="math">\(t\)</span> −5.3),
@@ -304,8 +304,8 @@ dollar beta (+0.06, <span class="math">\(t\)</span> 1.6): the high-yield countri
 volatility 0.48 normally), the term premium that IDEA-049's cross-sectional screen already found ranked the wrong
 way. The card set this class's expected effect to zero.</li>
 </ul>
-<p>So the score earns the carry premium only in 8 of 94 names, too few to power a screen, and the pass probability at
-the written prior is 0.10 against the screen's baselines. Earlier use of the same input: G55 (2026-12-04,
+<p>So the risk side of the chain holds in only 8 of 94 names. Whether those funds also earn more was not tested: no look
+was spent. Earlier use of the same input: G55 (2026-12-04,
 <code>knowledge/studies/2026-12-04_afml_two_model/</code>) used a dividend yield per unit of volatility as one feature of an
 ML timing model; its carry-and-value family sat near the noise band. That was a time-series feature, not this
 within-class rank, and no signal-ledger row holds it.</p>
@@ -316,7 +316,7 @@ some rows were asked the other way round. <code>fail_measurement</code> and <cod
 
 <blockquote>
 <p><strong>Chain links refuted:</strong> who_downside_beta (who), power_measured (returns).
-<strong>Failure conditions not found in the data:</strong> fail_dollar_rally (dollar_rally), fail_curve_inverted (curve_inverted), fail_measurement (measurement), split_check (measurement).</p>
+<strong>Failure rows refuted by their own line (read each row for which way it was asked):</strong> fail_dollar_rally (dollar_rally), fail_curve_inverted (curve_inverted), fail_measurement (measurement), split_check (measurement).</p>
 </blockquote>
 <table>
 <thead>

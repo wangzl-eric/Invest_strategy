@@ -39,7 +39,7 @@ data (UP-6).
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** volume_after_jumps (pressure), same_window_skew_vs_sharpe (returns).
-> **Failure conditions not found in the data:** single_day_dominance (vol_spike).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** single_day_dominance (vol_spike).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

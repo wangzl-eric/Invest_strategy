@@ -213,7 +213,10 @@ ledger cannot hold a non-trial look (PP-077) and `eda check` compares the two. P
 within-ETF t = −2.28 (104 ETFs, 2,507 dates), below the one-sided bar 1.78, so it does not pass; the
 negative side was not planned and is not read as a result. Record, curve and costs:
 [real_curve/report.md](real_curve/report.md), [real_curve/look.json](real_curve/look.json). The
-numbers and the recommendation above stay; the curve is not evidence (power 0/20 at IC 0.01).
+numbers and the recommendation above stay. *Corrected 2026-12-24:* this line first called the curve no evidence, because the
+method found nothing in made-up worlds (0/20); made-up worlds no longer count (DX155). The curve is the real-data evidence,
+2012 to 2021 after IBKR's tiered commissions: the timing book earned 4.2% a year against 7.3% for simply holding the same
+ETFs, and per unit of volatility 0.50 against 0.67.
 
 **2026-12-21 addendum (G200).** The look above is now in the signal ledger as a late row, `eda:IDEA-071:P7-3`
 (`EDA_LOOK`, family `ts_momentum`, one-sided p 0.99), and in [p7_looks.json](p7_looks.json). The reason given above for
@@ -223,7 +226,7 @@ row has no family-adjusted p, because none was computed at the time.
 ## 8. Conclusion
 
 Recommendation: close
-Reason: The input links hold (trend states agree 62% of days, vol clusters at 0.60, VIX bursts are short), but the test cannot see the edge the card expects. At the plausible timing IC of 0.01 the pass rule fires in 0/20 synthetic worlds through the exact pipeline, below the 0.20 stop line (theme stop condition 2). Even an oracle that trades the planted signal shows no book alpha after costs at daily turnover. So no real look was spent, and three P7 looks remain unused.
+Reason: The input links hold (trend states agree 62% of days, vol clusters at 0.60, VIX bursts are short), but on real data the timing does not pay: the one look, read after the close (P7-3, $t$ -2.28), points against the idea, and in 2012-2021 the timing book earned 4.2% a year after commissions against 7.3% for holding the same ETFs (0.50 against 0.67 per unit of volatility; both added 2026-12-24). History, the reason of 2026-12-03: at the plausible timing IC of 0.01 the pass rule fired in 0/20 synthetic worlds, below the 0.20 stop line, and even an oracle on the planted signal showed no book alpha after costs, so no real look was spent before the close; made-up worlds and that line no longer count (DX155, DX165).
 Concluded: 2026-12-03
 Lead decision: close (lead, 2026-12-03)
 

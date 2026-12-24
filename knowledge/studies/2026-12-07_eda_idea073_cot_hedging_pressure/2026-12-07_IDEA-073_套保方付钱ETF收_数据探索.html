@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="0eb1f720c369bcbbc9163b78ee0c69fe418b18fd37bdc15304af1505e7f25cfc">
+<meta name="source-sha256" content="9cd51d54dfc08e8f4c674d75d332d328cc35db5b7eeef15ff446d2ce12daff06">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="9decd22f20ea150c82776769d394d23bc2c75700919bb807ecaa4f3e1f7331d7">
 <title>IDEA-073 套保方付的钱，能用对应的 ETF 收到吗？</title>
@@ -197,8 +197,8 @@ body>#zh-front{padding-top:20px}
 <p>原文里有一条理由是“样本太窄，检验多半看不出效果”。这把尺子已在 2026-12-21 停用。名次几乎不动、大部分能用已知特征解释，这两条仍然成立。</p>
 <p>IDEA-067 后来只做货币，并且已经关闭，所以现在没有东西可配。现在的决定以卡片页为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-07 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda.md">knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-07 写的，后来加过带日期的更正，最近一次 2026-12-23）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda.md">knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-073-hedging-pressure-from-the-cot-across-commodity-and-treasury-etfs">EDA — IDEA-073 hedging pressure from the COT across commodity and Treasury ETFs</h1>
 <p><em>2026-12-07 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (none used) (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda_plan.md">eda_plan.md</a> (committed and pushed before the COT reports were downloaded) · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda.ipynb">eda.ipynb</a></em></p>
 <p><strong>In one paragraph.</strong> The data support the chain. Commercials are net short in 7 of 10 commodity markets in 60% or
@@ -235,7 +235,7 @@ market's own past mean (post hoc) leaves a ranking that still has 12-month autoc
 <!-- eda-checks:start -->
 
 <blockquote>
-<p><strong>Failure conditions not found in the data:</strong> markets_fall_together_in_bear (equity_bear), speculators_cut_after_vol_spike (vol_spike).</p>
+<p><strong>Failure rows refuted by their own line (read each row for which way it was asked):</strong> markets_fall_together_in_bear (equity_bear), speculators_cut_after_vol_spike (vol_spike).</p>
 </blockquote>
 <table>
 <thead>

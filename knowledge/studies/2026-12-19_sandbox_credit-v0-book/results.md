@@ -15,9 +15,11 @@ gives 0.119, or 0.103 net of LQD's fee.
 
 *Note, 2026-12-23: the first ground, the pass chance against a 10% line, is history; that line was abolished on 2026-12-21
 (DX165). What still speaks against the card is measured: the book's Sharpe rises by 0.10 (0.56 to 0.66) against a line of
-0.30, the module's own premium is not distinguishable from zero in our data (EDA: t 0.65), and from 19 February to 23 March
-2020 the book with V0 lost 2.3% against 0.4% for R1. "Premium real" rests on the published history, not on our sample. A
-new decision without the pass chance is the lead's.*
+0.30, and the base book already earns this risk in its credit sleeve. The module alone reads differently by form: levered toward
+a 10% volatility target it cannot be told from zero (EDA: t 0.65), while the plain pair V0 can (Sharpe 0.45, t 2.19 from 2003-08; 0.55,
+t 2.31 from 2008-05), before counting that this form was picked after the fact. In the Covid fall of 2020 the end date decides:
+from 19 February to 23 March the book with V0 lost 2.3% against 0.4% for R1, to 18 March 3.7% against 4.3%. The lead
+confirmed the close on 2026-12-23 without the pass chance.*
 
 ## 1. Book view, 2010-2021 (after R1's costs)
 

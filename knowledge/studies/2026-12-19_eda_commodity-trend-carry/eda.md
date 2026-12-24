@@ -19,7 +19,7 @@ year gives p ≤ 0.037. Recommendation: **spec**.
 > have lost. TC won through its own return; no extra protection beyond its beta was seen, which is not proof that there is none.
 > The recorded numbers stand.
 
-The gain is a **hedge shape, not a premium**:
+*First reading, superseded on 2026-12-20 (G178, the note above): in the down months TC won through its own return.* The gain was first read as a **hedge shape, not a premium**:
 - In the other months TC trails LO by 0.50% a month, and over the whole window D averages only +0.15% a month.
 - LO carries equity beta (correlation with SP500 +0.24); TC does not (−0.13). D's monthly beta on SP500 is −0.27
   (t −3.2).
@@ -38,14 +38,14 @@ The chain held where it could be measured:
 What the data corrects in the thesis:
 - **Trend is the reliable leg in stress months.** Trend alone against LO gains +1.03% a month (p 0.0075; page, table
   6a). Carry alone gains +0.81% but is too noisy to pass (p 0.137); its counted look is positive (P7-2, t 2.14).
-- **The hedge is mostly the removal of LO's equity beta** (corrected by G178, see the note at the top) in months when stocks and commodities fall together
-  (1997-98, 2000-02, 2008 H2). It is not a separate premium: the up-months give part of it back, most visibly in the
-  2003-07 boom (LO +145%, TC +75%).
+- **TC's gain in the down months is its own return** (corrected by G178, see the note at the top; this line first said it was
+  mostly the removal of LO's equity beta). The down months sit where stocks and commodities fell together (1997-98, 2000-02,
+  2008 H2), and the up-months give part of the gain back, most visibly in the 2003-07 boom (LO +145%, TC +75%).
 
 ## 2. Implications: results
 
 <!-- eda-checks:start -->
-> **Failure conditions not found in the data:** reversals (vol_spike), inflation_boom (high_inflation), risk_off_crash (equity_drawdown), dollar_rally (dollar_rally).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** reversals (vol_spike), inflation_boom (high_inflation), risk_off_crash (equity_drawdown), dollar_rally (dollar_rally).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

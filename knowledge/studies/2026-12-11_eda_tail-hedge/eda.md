@@ -39,7 +39,7 @@ some rows were asked the other way round. `put_pricing` was refuted because too 
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_crash_mix (trace).
-> **Failure conditions not found in the data:** fail_middle_speed (equity_drawdown), fail_low_vol_bleed (low_vol), put_pricing (put_pricing), power_measured (power_measured).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** fail_middle_speed (equity_drawdown), fail_low_vol_bleed (low_vol), put_pricing (put_pricing), power_measured (power_measured).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

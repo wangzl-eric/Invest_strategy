@@ -38,7 +38,7 @@ What the data add:
 ## 2. Implications: results
 
 <!-- eda-checks:start -->
-> **Failure conditions not found in the data:** markets_fall_together_in_bear (equity_bear), speculators_cut_after_vol_spike (vol_spike).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** markets_fall_together_in_bear (equity_bear), speculators_cut_after_vol_spike (vol_spike).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

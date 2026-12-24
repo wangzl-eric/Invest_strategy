@@ -23,6 +23,10 @@ static equal-risk mix out of sample after costs; the gains reported are small, r
 assets, and shrink or vanish in real-time tests. The one dynamic step with solid support is **risk-based**: scale
 each signal by its own recent volatility, which equal-risk weighting on a rolling covariance already does.
 
+*Note, 2026-12-24: the arguments below, in row 5 of section 2 and in section 7 from the size of gain our sample could show,
+and the shuffled placebo of section 7, are history. Since 2026-12-21 neither a detection chance nor resampled data is a
+ground for or against a test (DX155, DX165). The conclusion above rests on the papers.*
+
 How sure: our own data cannot settle it either way. With 16.3 years, the standard error of a Sharpe ratio is about
 $1/\sqrt{16.3} = 0.25$; even for two books that move together with correlation 0.9, the standard error of their
 Sharpe difference is about 0.11, so a dynamic allocator would need a gain near 0.2 in Sharpe to stand out in the

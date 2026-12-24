@@ -98,6 +98,8 @@ Traded at the next open, 5 bp per unit of turnover.
 | equal_weight_long | 2.24% | 4.31% | 0.52 |
 | long_flat (net) | 2.71% | 8.14% | 0.33 |
 
+Correction, 2026-12-24: equal_weight_long in this table is held only on the days the signal has a score, 27% of the sample. The same funds held at equal weight all the time earn 7.14% a year at 9.54% volatility, Sharpe 0.75. The gates do not use either row, so the verdict is unchanged.
+
 ![cumulative](report_assets/cumulative.png)
 
 每条线都调到一年 10% 波动，好坏才比得了。倍数：signal ×1.68；equal_weight ×2.32；long_flat ×1.23。

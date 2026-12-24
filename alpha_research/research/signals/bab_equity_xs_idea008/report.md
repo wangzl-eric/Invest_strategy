@@ -99,6 +99,8 @@ Traded at the next open, 5 bp per unit of turnover.
 | top_4 (net) | 5.76% | 16.67% | 0.35 |
 | top_minus_ew_net | -0.25% | 4.72% | -0.05 |
 
+Correction, 2026-12-24: the rows above count the days before the first trade (2001-01-04; 11% of the sample) as days with zero return, which makes returns and volatility too small. From the first trade: equal_weight_long 6.76% a year, volatility 19.48%, Sharpe 0.35; signal -1.66%, 7.27%, -0.23; top_4 6.48%, 17.68%, 0.37. The gates do not use this table, so the verdict is unchanged.
+
 ![cumulative](report_assets/cumulative.png)
 
 每条线都调到一年 10% 波动，好坏才比得了。倍数：signal ×1.46；equal_weight ×0.54；top_4 ×0.60。

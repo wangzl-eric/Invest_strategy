@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="b5993a395e9bf1c84e27199524340bb8e1aae7537e72d5cd6e138935683557f5">
+<meta name="source-sha256" content="8fce76c291cdf11fac634a9ee6afaaa0e5e59c5ec28f376360c05f280191b90a">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="2ab245bff5eb79d4824735bafe74d73eaefa57ecd9ad1a088b33047596a7d72a">
 <title>IDEA-087 按波动缩放 60/40 的股票仓位，能应付快速下跌吗？</title>
@@ -212,8 +212,8 @@ body>#zh-front{padding-top:20px}
 <p>原文还有一条是“检验多半看不出效果”，事先定好的那次收益也因此没有看。这把尺子已在 2026-12-21 停用，前面三条理由不靠它。</p>
 <p>更早的文字说这三次急跌都是从平静里开始的，2026-12-23 已改正：1997 年那两次，波动在下跌前就已经偏高。现在的决定以卡片页为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-11 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_vol_scale_6040/eda.md">knowledge/studies/2026-12-11_eda_vol_scale_6040/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-11 写的，后来加过带日期的更正，最近一次 2026-12-23）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_vol_scale_6040/eda.md">knowledge/studies/2026-12-11_eda_vol_scale_6040/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-087-vol-scaling-of-the-6040s-equity-leg-for-fast-crashes">EDA — IDEA-087 vol scaling of the 60/40's equity leg for fast crashes</h1>
 <p><em>2026-12-11 · researcher ml-lit-basis, goal G97, theme tail-hedge · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_vol_scale_6040/eda_plan.md">eda_plan.md</a> · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_vol_scale_6040/eda.ipynb">eda.ipynb</a></em></p>
 <h2 id="1-economic-logic">1. Economic logic</h2>
@@ -249,7 +249,7 @@ some rows were asked the other way round. <code>power_measured</code> was refute
 
 <blockquote>
 <p><strong>Chain links refuted:</strong> trace_scale_vs_gate (trace).
-<strong>Failure conditions not found in the data:</strong> power_measured (power_measured).</p>
+<strong>Failure rows refuted by their own line (read each row for which way it was asked):</strong> power_measured (power_measured).</p>
 </blockquote>
 <table>
 <thead>
@@ -439,8 +439,8 @@ signals by z-score, not by product.</li>
 missed crashes is at most 0.11 of the SPY leg at the trough.</li>
 <li><strong>Power.</strong> 0.104 at the unit of analysis (27 crisis months, <code>n_trials</code> 3); 0.066 for the combined variant.</li>
 <li><strong>Under the theme rule</strong> (two attempts under 0.20 by definition, crash rule or horizon), a second attempt would change
-the window or the target. Neither addresses why the scale is late: in a crash that starts from calm, any
-backward-looking volatility estimate rises only after the first leg.</li>
+the window or the target. Neither addresses why the scale is late: the three missed falls were over in 9 to 37
+sessions, before a rule that reads past prices reacts.</li>
 </ul>
 <h2 id="7-predictive-looks">7. Predictive looks</h2>
 <p>Predictive looks: 0</p>

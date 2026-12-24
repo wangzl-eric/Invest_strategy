@@ -59,7 +59,7 @@ such as the beaten-down countries and sectors rebounding together. With two look
 ## 2. Implications: results
 
 <!-- eda-checks:start -->
-> **Failure conditions not found in the data:** losers_beta_balloons (not measurable).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** losers_beta_balloons (not measurable).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

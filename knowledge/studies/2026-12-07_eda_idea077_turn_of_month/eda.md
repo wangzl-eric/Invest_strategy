@@ -211,7 +211,7 @@ The December text above and the addendum stand as written; this section records 
 | gross gap a year | +127.9 bp ($t$ 1.97) | +127.9 bp ($t$ 1.97) |
 | years with a positive gap (of 23) | 11 | 11 |
 
-**By half (a description after the fact, not a look, not counted).** 2000 to 2010: +209.9 bp a year ($t$ 2.39); 2011 to 2021: -37.1 bp a year ($t$ -0.39). The turn-of-month gain was real money in the first half and is gone in the second. That is one of the card's own failure conditions (the settlement and era row, `settlement_and_era`), and the owner should see it next to the full-period +87.6 bp.
+**By half (a description after the fact, not a look, not counted).** 2000 to 2010: +209.9 bp a year ($t$ 2.39); 2011 to 2021: -37.1 bp a year ($t$ -0.39). These gaps compare two books of unequal volatility (3.57% a year against 2.12%), so part of them is only the larger risk. *Added 2026-12-24, from the same saved daily returns (`curve/daily_returns.csv.gz`), each book scaled to 10% volatility inside the window read:* over the whole period the window book earns 0.19% a year more than the baseline ($t$ 0.10), in 2000 to 2010 3.8% more ($t$ 1.39), in 2011 to 2021 3.2% less ($t$ -1.14). At equal risk there is no gain over the whole period, and neither half is clear of zero; the first half was better than the second. A fading effect is one of the card's own failure conditions (the settlement and era row, `settlement_and_era`), and the owner should see this next to the full-period +87.6 bp.
 
 **Error 2, IDEA-076's calendar, in this card's P8.** The P8 rows "IDEA-076 expiration week" and "IDEA-076 week after" borrow IDEA-076's expiration calendar, which was wrong in 45 of 309 months (see IDEA-076 §7a). Re-run on the right calendar:
 
@@ -229,7 +229,7 @@ Status: `redundancy` (P8) is a panel, not an implication row, so no status chang
 ## 8. Conclusion
 
 Recommendation: close
-Reason: No link of the chain holds on free data: the month-end funding rate is 1.5 bp higher ($t$ 1.09), equity ETFs trade no more in the turn window (0.998), the 10-year yield rises before the turn and falls in it by only 0.2 bp a session ($t$ 1.16), and VIX does not move ($t$ −0.19). At the card's decayed prior the P7-1 statistic detects the effect 18.5 times in 100 and the turn window alone 17, below the plan's 0.20 line, so no look was spent; the score covers its costs at both the flat 5 bp and G70's measured costs, and at rule set 3's measured cost with a 2 bp floor, so it is the effect's size, not cost, that stops it.
+Reason: No link of the chain holds on free data: the month-end funding rate is 1.5 bp higher ($t$ 1.09), equity ETFs trade no more in the turn window (0.998), the 10-year yield rises before the turn and falls in it by only 0.2 bp a session ($t$ 1.16), and VIX does not move ($t$ −0.19). At the card's decayed prior the P7-1 statistic detects the effect 18.5 times in 100 and the turn window alone 17, below the plan's 0.20 line, so no look was spent then (history: that line was abolished on 2026-12-21, DX165; the look was run on 2026-12-22, $t$ 1.82, below 2, section 7a); the score covers its costs at both the flat 5 bp and G70's measured costs, and at rule set 3's measured cost with a 2 bp floor, so it is the effect's size, not cost, that stops it.
 Concluded: 2026-12-07
 Lead decision: close (lead, 2026-12-07)
 

@@ -11,7 +11,7 @@ Spec `992ae1dec907`, pre-registered in commit d0be74c. Research clock 2025-03-25
 |---|---|---|---|
 | BH-adjusted p (rates_curve, family of 6) | 1.0 | ≤ 0.067 | fail |
 | Beats baselines | loses to inverse_vol (IC −0.104), momentum_12_1 (−0.077) | all three | fail |
-| IC half-life | 0 days | ≥ 21 | fail |
+| IC half-life | not defined (IC not positive) | ≥ 21 | fail |
 
 Primary rank IC −0.073 (NW t −1.51; non-overlapping t −0.46, n = 83). Joint spanning α −0.6%/yr
 (t −0.67). Purged folds positive 1/5. Signal book net Sharpe −0.16; equal-weight long 0.28.

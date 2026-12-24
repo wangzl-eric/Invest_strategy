@@ -8,7 +8,7 @@
 - Alarms that fire as often, shifted at random, are first about as often: 3.5 to 5.2 of 10 (a baseline added after the plan).
 - The premise that VIX is late does not hold on these definitions either. By the same rule, the VIX alarm (VIX or the ES 30-day at-the-money vol) came before the −5% spot alarm in 10 of 10 falls, by a median of 43.5 sessions (`data/leads.csv`). The rule's 63-session window flatters any alarm that fires a few times a year. So this says VIX is no later than the chain, not that VIX predicts falls.
 
-The chain does carry hedging demand that VIX does not: ES skew correlates −0.04 with VIX. That demand moves skew (correlation 0.23, Newey-West $t$ 5.8). But it is not early. Around the falls, normalized skew and put/call open interest fall after the peak rather than rise before it. Power at the written prior is 0.023, the CME history is frozen, and a live run would need a paid feed.
+The chain does carry hedging demand that VIX does not: ES skew correlates −0.04 with VIX. That demand moves skew (correlation 0.23, Newey-West $t$ 5.8). But it is not early. Around the falls, normalized skew and put/call open interest fall after the peak rather than rise before it. The CME history is frozen, and a live run would need a paid feed. (Power at the written prior was 0.023: history only, that line was abolished on 2026-12-21, DX165.)
 
 ## 1. Economic logic
 
@@ -191,4 +191,4 @@ How to read it:
   stress switch built on index options speaks to the first kind at best.
 - **Since 2010 the base book was the weaker of the two,** with a Sharpe of 0.50 against 0.86. From 2005, with 2008 in the
   window, the gap is 0.52 against 0.60 (two-scales page, G109). The window decides much of this comparison.
-- **The power stays as in section 6:** 0.023 at the written prior. The curves add no evidence about the idea.
+- **The curves add no evidence about the idea.** (The power number of section 6 is history, DX165.)

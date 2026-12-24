@@ -22,7 +22,7 @@ some rows were asked the other way round. `gap_crashes` was refuted because the 
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** gap_risk_paid (who), attention_at_open (pressure), close_selling (pressure).
-> **Failure conditions not found in the data:** gap_crashes (vol_spike).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** gap_crashes (vol_spike).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

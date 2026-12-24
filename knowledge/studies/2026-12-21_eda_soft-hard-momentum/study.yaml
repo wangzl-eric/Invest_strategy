@@ -29,5 +29,5 @@ inputs:
     note: "DTB3, T10Y2Y, VIXCLS, VXVCLS daily (VXVCLS from 2007-12), CPIAUCSL monthly, WALCL weekly, each read at its own frequency"
 report: 2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html
 ideas: [IDEA-106, IDEA-107]
-verdict: "narrow: surveys lead activity in real time (t 4.85 / 6.18 at 3 / 6 months) but stocks were not paid for the cut (P7-1 t -0.26), credit weakly (P7-2 t 0.41); only inside 10-month uptrends (P7-3 t 1.97, BH 0.11); no spec as carded"
+verdict: "narrow: surveys lead activity in real time (t 2.92 / 3.30 at 3 / 6 months with activity's own level held fixed; 4.85 / 6.18 without that) but stocks were not paid for the cut (P7-1 t -0.17), nor credit (P7-2 t 0.33); the only positive hint is inside 10-month uptrends (P7-3 t 1.64, below 2; the three t re-read under the right lag, G238, first -0.26, 0.41 and 1.97); no spec as carded"
 next_step: "lead decision 2026-12-21: stop at the EDA, no spec as carded; narrow accepted as a derived card only (IDEA-107: surveys below their own average and below activity), queued behind the existing cards, judged once on 2022 onward; IDEA-107 closed on 2026-12-23 without a data run"

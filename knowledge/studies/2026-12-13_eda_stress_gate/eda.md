@@ -147,7 +147,7 @@ some rows were asked the other way round. `power_measured` was refuted because t
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** pressure_vol_rises (pressure), p7_in_minus_out (returns).
-> **Failure conditions not found in the data:** power_measured (power_measured).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** power_measured (power_measured).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

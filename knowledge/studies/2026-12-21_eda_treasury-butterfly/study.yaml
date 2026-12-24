@@ -48,4 +48,4 @@ inputs:
 report: 2026-12-21_IDEA-109_国债期货蝶式_数据探索.html
 ideas: [IDEA-109]
 verdict: "closed by the lead 2026-12-21: fading the level- and slope-neutral ZT/ZF/ZN fly earned nothing before costs (P7-1 t 0.35, P7-2 t 0.32) and the fixed book lost 0.47% a month after 1x costs (P7-3 t -4.51); the printed costs count the spread twice (a full tick called half a tick; corrected 2026-12-23), the close rests on the gross result; the futures fly is not the cash curvature (correlation 0.24)"
-next_step: "lead's decision on the close (DX54). If kept: a derived conditioner card for a stress-only fade (high_vol or vol_spike, weekly), tested on its own windows. The final run's window of plan section 9 (2022-01 to 2024-01, 2026-03 on) is not read"
+next_step: "none: closed by the lead 2026-12-21. The stress-only fade was seen after the fact and has no card; it was set aside partly on costs that were printed too high, so that reason has to be read again before it is used. The window from 2022 is not read"

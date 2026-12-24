@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="09d12236f5e9dce23eee626623b5e380c1739e6fc6f68d5b10632eff00e32d6e">
+<meta name="source-sha256" content="b15ac52996cfce4014744bc4a880d08b0d9562f1a088ae70f61b3546c884f704">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="b4f4132407e659d71a695f68d8e3eefc7ed46faa49559f06aa2675a10f7cbbcb">
 <title>IDEA-067 在同一类期货里，持有收益高的会跑赢吗？</title>
@@ -256,8 +256,8 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>第一次把所有期货混在一起排，研究员建议收窄，改成只在同一类里面排。之后两次都建议关闭，主要理由相同：算下来月份太短、互不相干的机会太少，检验多半看不出效果。这把“先算能不能达标”的尺子在 2026-12-21 已经废掉，所以这个理由只当历史看。另外，当时也没有免费的实时期货行情可用。之后这个想法收窄成只看货币，重新做了一遍。现在的决定和理由写在卡片页。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-07 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_cross_asset_carry/eda.md">knowledge/studies/2026-12-02_eda_cross_asset_carry/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-07 写的，后来加过带日期的更正，最近一次 2026-12-22）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_cross_asset_carry/eda.md">knowledge/studies/2026-12-02_eda_cross_asset_carry/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-067-carry-across-futures-classes-39-cme-roots">EDA — IDEA-067 carry across futures classes (39 CME roots)</h1>
 <p><em>2026-12-07 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (none used) (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_cross_asset_carry/eda_plan.md">eda_plan.md</a> (written 2026-12-02, amended 2026-12-07 to the 39 roots, pushed in d939070 before any data run) · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_cross_asset_carry/eda.ipynb">eda.ipynb</a> · levers: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_cross_asset_carry/levers.json">levers.json</a> · G66 addendum: plan §2c pushed in 44c46f3, results in <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_cross_asset_carry/wc_report.json">wc_report.json</a> and section 7b</em></p>
 <p><strong>G82 in one paragraph (the power read again, with the ICE roots; section 7c).</strong></p>
@@ -338,7 +338,7 @@ could, for the commodity roots.</li>
 <!-- eda-checks:start -->
 
 <blockquote>
-<p><strong>Failure conditions not found in the data:</strong> equity_bear_joins_the_roots (equity_bear), dispersion_shrinks_after_2021 (post_2021).</p>
+<p><strong>Failure rows refuted by their own line (read each row for which way it was asked):</strong> equity_bear_joins_the_roots (equity_bear), dispersion_shrinks_after_2021 (post_2021).</p>
 </blockquote>
 <table>
 <thead>

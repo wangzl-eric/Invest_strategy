@@ -98,6 +98,8 @@ Traded at the next open, 5 bp per unit of turnover.
 | equal_weight_long | 2.42% | 7.56% | 0.32 |
 | long_flat (net) | 1.34% | 9.75% | 0.14 |
 
+Correction, 2026-12-24: the rows above count the days before the first trade (2006-05-08; 15% of the sample) as days with zero return, which makes returns and volatility too small. From the first trade: equal_weight_long 2.84% a year, volatility 8.20%, Sharpe 0.35; signal -1.87%, 7.87%, -0.24; long_flat 1.57%, 10.58%, 0.15. The gates do not use this table, so the verdict is unchanged.
+
 ![cumulative](report_assets/cumulative.png)
 
 每条线都调到一年 10% 波动，好坏才比得了。倍数：signal ×1.38；equal_weight ×1.32；long_flat ×1.03。

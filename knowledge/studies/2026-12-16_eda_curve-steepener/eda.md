@@ -26,7 +26,7 @@ The card's chain, as the data left it:
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** slope_trend_persistence (trace), level_neutral (returns).
-> **Failure conditions not found in the data:** carry_when_inverted (curve_inverted).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** carry_when_inverted (curve_inverted).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

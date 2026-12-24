@@ -270,7 +270,8 @@ tool cannot see: the check below names it.
 #### The Chinese front of a page (G284, 2026-12-23)
 
 The owner reads Chinese pages. English that a tool wrote or that was committed before stays as the record, under
-`英文原文（<day> 写的，一个数字、一句话都没改）`. What stands above it comes from one of these:
+`英文原文（<day> 写的，原样放在这里）`, or, when the file holds a dated correction from after that day (G291),
+`英文原文（<day> 写的，后来加过带日期的更正，最近一次 <day>）`. What stands above it comes from one of these:
 
 | page | where its front comes from |
 |---|---|

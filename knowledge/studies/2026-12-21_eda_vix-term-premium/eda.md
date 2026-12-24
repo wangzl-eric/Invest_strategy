@@ -53,7 +53,7 @@ What the data say, link by link:
 some rows were asked the other way round. `crash_size` was refuted because the loss did pass the line: this failure is in the data.*
 
 <!-- eda-checks:start -->
-> **Failure conditions not found in the data:** crash_size (vol_spike).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** crash_size (vol_spike).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

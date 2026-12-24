@@ -68,7 +68,7 @@
   name: 新底仓草案：风险平价核心＋趋势袋＋久期利差袋（base_book_v1，未运行）
   kind: book
   parent: M-010
-  change: 去掉旧底仓的趋势门控，加入趋势（1/3/12 个月，多空）和久期利差两个溢价袋，七个袋等风险，目标波动 2.1%
+  change: 去掉旧底仓的趋势门控，加入趋势（1/3/12 个月，多空）和久期利差两个溢价袋，目标是七个袋等风险（单只 ETF 上限生效后实际不会相等，没有跑过），目标波动 2.1%
   card: IDEA-049
   studies: [alpha_research/research/pool/base_book_v1, alpha_research/research/strategies/base_book_v1]
   prs: [272, 296]

@@ -2,9 +2,15 @@
 
 <!-- 2026-12-03: written by researcher ml-signal-demo, plan G40 (RF-TEAM). The theme met its stop condition 2 after G39 (wangzl-eric/Invest_strategy#195, merged as a0a90e7); the reviewer cleared the stop (theme_stop-7, advice F1-F7; F1-F4 and F7 are carried here). -->
 
-Outcome: **closed**. One card (IDEA-071), one EDA, no spec, no screen, no counted predictive look and no
-recorded trial. The EDA stopped on its synthetic power check before the first P7 look, so all three P7
-looks stayed unspent. G40 added two synthetic runs (`g40_synthetic.py`): one to find the cause of the
+Outcome: **closed**. One card (IDEA-071), one EDA, no spec, no screen and no recorded trial. The EDA stopped
+on its synthetic power check before the first P7 look, so at the close all three P7 looks were unspent.
+
+**Correction, 2026-12-23.** One look was read after the close (P7-3, training data to 2021-12-31, $t$ −2.28, against the
+idea). Synthetic runs no longer count as evidence (DX155, DX156), so the power numbers below are history. The close rests on
+real data: that look, and the timed book earning 4.2% a year against 7.3% for the same ETFs held at its average weights
+(2012 to 2021, after IBKR Tiered commissions; alpha $t$ −1.13, so the shortfall itself is not significant).
+
+G40 added two synthetic runs (`g40_synthetic.py`): one to find the cause of the
 off-centre null, one to set the re-open bar. Neither reads a real forward return or any data after
 2025-09-30.
 
@@ -48,7 +54,8 @@ VERDICT-017.
 
 ## What the data said
 
-Nothing about real returns: no score was paired with a real forward return. What was measured is that
+At the close, nothing about real returns: no score had been paired with a real forward return (the look read later is in the
+correction at the top). What was measured is that
 the input links hold, and whether the pipeline can tell a real edge from noise.
 
 **Inputs** (eda.md section 4, `data/panels.json`, `eda_results.json`; to 2025-09-30). Fast and slow

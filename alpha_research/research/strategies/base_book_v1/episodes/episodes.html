@@ -57,7 +57,7 @@ a{color:#1d4ed8}
 <div class="scroll"><table><tr><th>哪一段（只看最差的持仓月）</th><th>底仓亏了几个正常波动</th><th>每只平均跌了几个自己的正常波动</th><th>互相抵消后预计剩多少风险</th><th>波动率变成之前的几倍</th><th>下跌的持仓</th></tr><tr><td class=d><span class="nb">2020-03</span></td><td class=n>18.0</td><td class=n>12.6</td><td class=n>70%</td><td class=n>6.2</td><td>10 只里 10 只</td></tr><tr><td class=d><span class="nb">2006-05</span></td><td class=n>2.3</td><td class=n>1.7</td><td class=n>76%</td><td class=n>1.4</td><td>7 只里 6 只</td></tr><tr><td class=d><span class="nb">2018-02</span></td><td class=n>6.7</td><td class=n>4.4</td><td class=n>65%</td><td class=n>3.0</td><td>14 只里 14 只</td></tr><tr><td class=d><span class="nb">2013-05</span></td><td class=n>4.9</td><td class=n>2.3</td><td class=n>47%</td><td class=n>1.3</td><td>12 只里 10 只</td></tr><tr><td class=d><span class="nb">2010-11</span></td><td class=n>4.3</td><td class=n>2.3</td><td class=n>54%</td><td class=n>1.3</td><td>16 只里 16 只</td></tr><tr><td class=d><span class="nb">2019-09</span></td><td class=n>3.8</td><td class=n>2.8</td><td class=n>73%</td><td class=n>1.2</td><td>10 只里 8 只</td></tr><tr><td class=d><span class="nb">2024-10</span></td><td class=n>1.1</td><td class=n>0.7</td><td class=n>64%</td><td class=n>0.8</td><td>16 只里 14 只</td></tr><tr><td class=d><span class="nb">2008-09</span></td><td class=n>1.9</td><td class=n>1.5</td><td class=n>77%</td><td class=n>3.1</td><td>7 只里 5 只</td></tr><tr><td class=d><span class="nb">2018-10</span></td><td class=n>3.5</td><td class=n>2.4</td><td class=n>71%</td><td class=n>2.0</td><td>9 只里 8 只</td></tr><tr><td class=d><span class="nb">2022-01</span></td><td class=n>1.6</td><td class=n>0.9</td><td class=n>60%</td><td class=n>1.2</td><td>13 只里 10 只</td></tr><tr><td class=d><span class="nb">2015-08</span></td><td class=n>4.4</td><td class=n>2.8</td><td class=n>63%</td><td class=n>1.5</td><td>7 只里 4 只</td></tr></table></div>
 <h2>观察（都没有检验）</h2>
 <ul>
-<li><b>TIPS 一只 ETF 扛了一整类的风险。</b>各类风险相等，是按名字相等，不是按敞口相等：TIP 就是实际利率的久期，国债那一类里已经有了。要不要把 TIPS 并进国债类，该在跑 base_book_v1 之前按经济道理定，不能看着这十一段定。来源：十一段的亏损拆分。</li>
+<li><b>TIPS 一只 ETF 扛了一整类的风险。</b>各类风险只是目标相等，而且是按名字，不是按敞口：TIP 就是实际利率的久期，国债那一类里已经有了。要不要把 TIPS 并进国债类，该在跑 base_book_v1 之前按经济道理定，不能看着这十一段定。来源：十一段的亏损拆分。</li>
 <li><b>闸门在一段长涨的末尾开得最大</b>（跌前现金：2010 年 17%，2019 年 8%，2020 年 21%，2024 年还借了 2%）。底仓是带着最大的仓位走到转折点的。来源：跌前仓位表。</li>
 <li><b>十一段里有 9 段，爬回原高点用的时间至少是下跌的两倍</b>：61 到 280 个交易日，2013 年那次 1,026 个。例外是 2008 和 2022 年那两段，闸门早就减过仓。来源：底仓净值。</li>
 <li><b>有数据的十段里，只有 2020 年在上一次调仓时 VIX 就已经高过 VIX3M</b>；2008、2015 和 2018 年两次在开始跌的前后七个交易日内翻过去；2013、2022 和 2024 年下跌期间只有 1 到 4 天，2010 和 2019 年一天也没有。来源：FRED 的 VIX 和 VIX3M 收盘。</li>
@@ -74,7 +74,7 @@ a{color:#1d4ed8}
 <p>五类资产、18 只 ETF：股票（SPY、IWM、EFA、EEM、EWJ），国债（SHY、IEF、TLT），TIPS（TIP），信用债和新兴债（LQD、HYG、EMB），商品（GLD、SLV、USO、CPER、DBA、GSG）。闲钱放短期国债 ETF。</p>
 <ul>
 <li><b>一类之内</b>：每只的权重和它的波动率成反比，w<sub>i</sub> ∝ 1/σ<sub>i</sub>，σ<sub>i</sub> 用最近 63 个交易日算。波动率低一半的拿两倍的钱，让每只带来一样的风险。</li>
-<li><b>五类之间</b>：每类占全仓风险的份额相同，用 252 个交易日的波动和相关性算。不让哪一种危机说了算。</li>
+<li><b>五类之间</b>：目标是每类占全仓风险的份额相同，用 252 个交易日的波动和相关性算，不让哪一种危机说了算。但单只最多 25% 这条上限会把它改掉：不加趋势闸门时，实际是股票 30%、信用债和新兴债 25%、商品 22%、TIPS 14%、国债 9%。</li>
 <li><b>大小</b>：目标是 10% 年化波动率，但最多投入 1.5 倍资金，单只最多 25%。实际先碰到的是 1.5 倍这条线。</li>
 <li><b>趋势闸门</b>：每只再乘 clip(z<sub>i</sub>, 0, 2)/2。z<sub>i</sub> 是 8 到 320 个交易日的均线和突破信号的平均。跌势里的 ETF 归零，钱换成短期国债。平均只有 48% 的资金投在短期国债以外，所以它一年只波动 2.5%，不是 10%。</li>
 <li><b>交易</b>：一个月一次，用到当天收盘为止的数据定仓，下一个交易日开盘成交。</li>

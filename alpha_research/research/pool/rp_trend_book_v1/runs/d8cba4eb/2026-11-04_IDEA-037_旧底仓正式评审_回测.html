@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="1824fdbe865aa371968df5c015ad47ead0bb7d4739d3c6989acee443aafe7921">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="c70c14d7fa5458ac55cd22c09b00dae13633b811d946ddb6aeacf3d4719ed312">
+<meta name="front-sha256" content="12ff8d877dfd328d306d957e7d6dccd5e5170da5bf59d853fe7b900829536ab8">
 <title>IDEA-037 旧底仓正式评审</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -3727,18 +3727,19 @@ function mean(a){return a.reduce(function(s,v){return s+v;},0)/a.length;}
 function sd(a){var m=mean(a);return Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m);},0)/(a.length-1));}
 /* a funded book that has not earned even cash for over 20 sessions has not started: its numbers begin where it does */
 function born(y,cash,i,basis){var s=0;if(cash&&basis!=='excess')while(i+s+1<y.length&&y[i+s+1]===y[i])s++;return s>20&&i+s+2<y.length?s:0;}
-function atVol(y,cash,i,basis,target){var ex=[],g=[],j,c=cash&&basis!=='excess',s=born(y,cash,i,basis),i0=i+s;
+function atVol(y,cash,i,basis,target,vt){var ex=[],g=[],j,c=cash&&basis!=='excess',s=born(y,cash,i,basis),i0=i+s;
   for(j=i0+1;j<y.length;j++)ex.push(y[j]/y[j-1]-1-(c?cash[j]/cash[j-1]-1:0));
-  var v=sd(ex)*Math.sqrt(252),k=v>1e-6?target/v:1;for(j=0;j<=i0;j++)g.push(1);
+  var v=sd(ex)*Math.sqrt(252)*(vt||1),k=v>1e-6?target/v:1;for(j=0;j<=i0;j++)g.push(1);
   for(j=i0+1;j<y.length;j++)g.push(g[j-1]*(1+k*ex[j-i0-1]));return {y:g,k:k,s:s};}
-function stats(dates,y,cash,i,basis){
+function stats(dates,y,cash,i,basis,vt){
+  vt=vt||1;
   var x=dates.slice(i),g=y.slice(i).map(function(v){return v/y[i];}),n=g.length,yrs=days(x[0],x[n-1])/365.25,ppy=252;
   var r=[],pk=g[0],dd=0,j;for(j=1;j<n;j++){r.push(g[j]/g[j-1]-1);pk=Math.max(pk,g[j]);dd=Math.min(dd,g[j]/pk-1);}
   var cagr=Math.pow(g[n-1],1/yrs)-1,worst=Infinity,prev=g[0];
   for(j=0;j<n;j++){if(j===n-1||x[j+1].slice(0,7)!==x[j].slice(0,7)){worst=Math.min(worst,g[j]/prev-1);prev=g[j];}}
-  var out={total:g[n-1]-1,cagr:cagr,vol:sd(r)*Math.sqrt(ppy),max_dd:dd,calmar:dd<0?cagr/-dd:NaN,worst_month:worst,ppy:ppy};
+  var out={total:g[n-1]-1,cagr:cagr,vol:sd(r)*Math.sqrt(ppy)*vt,max_dd:dd,calmar:dd<0?cagr/-dd:NaN,worst_month:worst,ppy:ppy};
   var ex=r;if(cash&&basis!=='excess'){var c=cash.slice(i);ex=[];for(j=1;j<n;j++)ex.push(r[j-1]-(c[j]/c[j-1]-1));}
-  out.sharpe=mean(ex)*ppy/(sd(ex)*Math.sqrt(ppy));out.sharpe_t=out.sharpe*Math.sqrt(yrs);
+  out.sharpe=mean(ex)*ppy/(sd(ex)*Math.sqrt(ppy)*vt);out.sharpe_t=out.sharpe*Math.sqrt(yrs);
   return out;}
 function rebased(y,i){return y.slice(i).map(function(v){return v==null?null:v/y[i];});}
 function drawdown(g){var pk=-Infinity;return g.map(function(v){pk=Math.max(pk,v);return v/pk-1;});}
@@ -3749,7 +3750,7 @@ var D={"dates":["2005-09-01","2005-09-02","2005-09-06","2005-09-07","2005-09-08"
 var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'};
 /* no upload button: plotly.js 4 shows one by default and licensed prices stay on this machine */
 var CFG={responsive:true,displaylogo:false,showSendToCloud:false,displayModeBar:NARROW?false:'hover',modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
-var H=!!D.holdings,K=!!D.compact,V=!!(D.same_vol&&D.same_vol.open),TV=D.same_vol?(100*D.same_vol.target).toFixed(0)+'%':'';
+var H=!!D.holdings,K=!!D.compact,V=!!(D.same_vol&&D.same_vol.open),ONLY=!!(D.same_vol&&D.same_vol.only),TV=D.same_vol?(100*D.same_vol.target).toFixed(0)+'%':'';
 function pct(v,d){if(v==null||isNaN(v))return '—';return (v>=0?'+':'')+(100*v).toFixed(d==null?1:d)+'%';}
 var VIS={},HV=(D.holdings&&D.holdings.view)||'sleeve',HM='stack',S=D.dates[0],GD=document.getElementById(ID+'_fig'),HPOS=[];
 if(H){var a=D.holdings.at,q=0;for(var k=0;k<D.dates.length;k++){while(q+1<a.length&&a[q+1]<=k)q++;HPOS.push(q);}}
@@ -3770,7 +3771,7 @@ function holdTraces(x,ks){var h=D.holdings,items=HV==='sleeve'?h.layers:h.ticker
 /* the compact table: what is asked first stands first; on a narrow screen a row per number, a column per book */
 function shortTable(SH,i){
   var head=['夏普','最大回撤','每年','每年波动','卡玛','最差月份','累计','t'],books=D.books.map(function(b,n){
-    var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe);
+    var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
     return {name:'<span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':''),
       cells:[isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—',pct(q.max_dd),pct(q.cagr),(100*q.vol).toFixed(1)+'%',
         isNaN(q.calmar)?'—':q.calmar.toFixed(2),pct(q.worst_month),pct(q.total),isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—']};});
@@ -3781,7 +3782,7 @@ function shortTable(SH,i){
 function draw(s,kept){
   S=s;if(!kept)remember();
   var i=C.startIndex(D.dates,s),ks=pick(i),x=take(D.dates,ks),tr=[];
-  var SH=D.books.map(function(b){return V?C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target):{y:b.y,k:1};});
+  var SH=D.books.map(function(b){return V?C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt):{y:b.y,k:1};});
   D.books.forEach(function(b,n){var gd=C.rebased(SH[n].y,i),ddd=C.drawdown(gd),k0=ks.map(function(k){return k-i;}),g=take(gd,k0),dd=take(ddd,k0),v=seen('b:'+b.key);
     tr.push({x:x,y:g,customdata:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
     tr.push({x:x,y:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,showlegend:false,mode:'lines',line:{color:b.line.color,dash:b.line.dash,width:Math.min(b.line.width,2)},yaxis:'y2',hoverinfo:'skip'});});
@@ -3804,12 +3805,12 @@ function draw(s,kept){
   Plotly.react(ID+'_fig',tr,L,CFG);
   var MU=document.getElementById(ID+'_mult');
   if(MU&&D.same_vol)MU.textContent=V?'每条线都调到一年 '+TV+' 波动，好坏才比得了。倍数：'+D.books.map(function(b,n){return b.name+' ×'+SH[n].k.toFixed(2);}).join('；')+'。'
-    :'现在是原样：每条线冒的险不一样大，线高不等于更好。一年波动：'+D.books.map(function(b){return b.name+' '+(100*D.same_vol.target/C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target).k).toFixed(1)+'%';}).join('；')+'。';
+    :'现在是原样：每条线冒的险不一样大，线高不等于更好。一年波动：'+D.books.map(function(b){return b.name+' '+(100*D.same_vol.target/C.atVol(b.y,D.cash,i,b.sharpe,D.same_vol.target,b.vt).k).toFixed(1)+'%';}).join('；')+'。';
   var SY=document.getElementById(ID+'_say');if(SY)SY.textContent=V?SY.getAttribute('data-on'):'现在是原样：每条线冒的险不一样大，线高不等于更好。';
   if(K){document.getElementById(ID+'_tab').innerHTML=shortTable(SH,i);}else{
-  var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th></tr></thead><tbody>';
-  D.books.forEach(function(b,n){var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe);
-    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':'')+'</td>'+(V?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td></tr>';});
+  var t='<table class="bc-table"><thead><tr><th>账本</th>'+(V&&!ONLY?'<th>放大倍数</th>':'')+'<th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th><th>夏普</th><th>t</th></tr></thead><tbody>';
+  D.books.forEach(function(b,n){var s0=C.born(b.y,D.cash,i,b.sharpe),q=C.stats(D.dates,SH[n].y,V?null:D.cash,i+s0,V?'excess':b.sharpe,b.vt);
+    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+(s0?'（'+D.dates[i+s0+1]+' 才开始，数字从那天算）':'')+'</td>'+(V&&!ONLY?'<td>×'+SH[n].k.toFixed(2)+'</td>':'')+'<td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td><td>'+(isFinite(q.sharpe)?q.sharpe.toFixed(2)+(b.sharpe==='raw'?'*':''):'—')+'</td><td>'+(isFinite(q.sharpe_t)?q.sharpe_t.toFixed(1):'—')+'</td></tr>';});
   document.getElementById(ID+'_tab').innerHTML=t+'</tbody></table>';}
   document.getElementById(ID+'_from').textContent=x[0];
   document.getElementById(ID+'_start').value=s<D.dates[0]?D.dates[0]:s;}
@@ -3825,7 +3826,7 @@ draw(D.dates[0]);})();
 </script></div></div>
 
 <p>怎么看：上图是 1 元长成多少，下图是从最高点跌了多少。蓝线是这本账，灰虚线是对照（60/40）。改起点，下面的表跟着重算。</p>
-<p>说明什么：按 10% 波动算，夏普 0.52，最大回撤 -25.9%；放大之前是 -7.0%，差别来自扣掉现金和放大 4.03 倍。对照夏普 0.61，最大回撤 -30.1%。冒一样的险，这本账赚得更少。对照最糟的 24 个月里，这本账平均每月亏 0.2%，缩到同样波动的对照亏 0.9%。</p>
+<p>说明什么：按 10% 波动算，夏普 0.52，最大回撤 -25.9%；放大之前是 -7.0%，差别来自扣掉现金和放大 4.03 倍。对照夏普 0.61，最大回撤 -30.1%。冒一样的险，这本账赚得更少。对照最糟的 24 个月里，这本账平均每月亏 0.2%，缩到同样波动的对照亏 0.9%。但这本账本来就不太跟着对照动：对照一天涨跌 1%，它平均只跟着动 0.05%。把对照缩到只动这么多再比，这些月份里这本账每月少赚 0.13 个百分点，t 是 -1.0，分不出高低。所以前面的差别主要是它跟着市场动得少，不是它在大跌里另有本事。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
 <table class="stack">
 <thead>

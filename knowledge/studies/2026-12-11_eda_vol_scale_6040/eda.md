@@ -37,7 +37,7 @@ some rows were asked the other way round. `power_measured` was refuted because t
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_scale_vs_gate (trace).
-> **Failure conditions not found in the data:** power_measured (power_measured).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** power_measured (power_measured).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|
@@ -116,8 +116,8 @@ None recommended. If the lead nonetheless wanted a spec, it would need two chang
   missed crashes is at most 0.11 of the SPY leg at the trough.
 - **Power.** 0.104 at the unit of analysis (27 crisis months, `n_trials` 3); 0.066 for the combined variant.
 - **Under the theme rule** (two attempts under 0.20 by definition, crash rule or horizon), a second attempt would change
-  the window or the target. Neither addresses why the scale is late: in a crash that starts from calm, any
-  backward-looking volatility estimate rises only after the first leg.
+  the window or the target. Neither addresses why the scale is late: the three missed falls were over in 9 to 37
+  sessions, before a rule that reads past prices reacts.
 
 ## 7. Predictive looks
 

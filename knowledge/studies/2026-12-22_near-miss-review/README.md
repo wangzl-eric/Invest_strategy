@@ -20,7 +20,8 @@ new spec, no counted look, no card edited. Lead's plan: `~/.claude/research-lead
    0.67.
 4. **No other recorded book is better today.** Ten other runs trail their plain alternative at the same volatility:
    IDEA-001 by 3.8 log points, the others by more than 20. The one idea worth a new spec is IDEA-075 narrowed to FOMC
-   days: it was stopped by the pass-chance line that DX165 abolished. That is a counted trial and is not started here.
+   days: it was stopped by the pass-chance line that DX165 abolished. That would be a counted trial. *Decided the same day
+   (2026-12-22, the owner; kept by the lead on 2026-12-23): it is not run, and IDEA-075 stays closed.*
 5. **One fail far from the line also ends ahead: IDEA-047's VIX gate, +15.9.** March 2020 alone gave +10.3; its other
    four months in cash cancel out (+0.1), the months in the market gave +5.5. The book reads the alarm at month-ends
    only, and an alarm lasts six sessions on average (21 alarms, 121 sessions), so it was out after 5 of 209 month-ends
@@ -59,9 +60,9 @@ without IDEA-050 and IDEA-053, whose inputs are CME settles.
 1. A rule that sells after a fall should report the fall and the re-entry separately. IDEA-086 wins the first and
    loses more in the second. G248 found no sign that dates a low on the day, so there is no ground yet for a faster
    re-entry.
-2. An FOMC-only announcement-day spec (IDEA-075), with the month-end flag as a control. The narrowing was chosen after
+2. An FOMC-only announcement-day spec (IDEA-075), with the month-end flag as a control. Considered and not run (decided 2026-12-22); it stays closed. The narrowing was chosen after
    three looks (two of them clear 5%). After costs it would earn about 1% a year on a full position (eight meetings at
-   21.4 bp less 9.5 bp), and published work finds the premium weaker since 2015.
+   21.4 bp less 9.5 bp, the cost of the median equity ETF at a small order; one large S&P 500 fund costs less), and published work finds the premium weaker since 2015.
 
 ## Limits
 

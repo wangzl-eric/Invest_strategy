@@ -172,7 +172,7 @@ The December text above and the addendum stand as written; this section records 
 | gross gap a year | -28.3 bp ($t$ -0.49) | -17.4 bp ($t$ -0.3) |
 | years with a positive gap (of 23) | 7 | 10 |
 
-By half (a description after the fact, not a look): 2000 to 2010 -21.1 bp a year ($t$ -0.26), 2011 to 2021 -93.0 bp ($t$ -1.1). Still nothing to earn from holding the expiration week; the statement of the addendum (no gap that pays for the trades) holds, with smaller numbers.
+By half (a description after the fact, not a look): 2000 to 2010 -21.1 bp a year ($t$ -0.26), 2011 to 2021 -93.0 bp ($t$ -1.1). Still nothing to earn from holding the expiration week; the statement of the addendum (no gap that pays for the trades) holds, with smaller numbers. *Added 2026-12-24:* the two books run at unequal volatility (3.20% a year against 1.49%). With each scaled to 10% volatility, from the same saved daily returns (`curve/daily_returns.csv.gz`), the window book earns 4.8% a year less than the baseline ($t$ -2.21): 3.8% less in 2000 to 2010 ($t$ -1.28), 5.8% less in 2011 to 2021 ($t$ -1.82).
 
 **Every descriptive row that uses the weeks, old against new.** Statuses do not change. The three `p7_*` rows read the recorded look, not the calendar: `p7_1_cycle_open_to_open` shows "refuted" (slope at or below 0) since the look was recorded on 2026-12-22, and stays refuted on the right calendar; it was "undecided" only because `eda_results.json` is from before the look. No trace row changed status, so nothing for the card's reading is reopened by the calendar.
 
@@ -193,12 +193,12 @@ By half (a description after the fact, not a look): 2000 to 2010 -21.1 bp a year
 | `power_quarterly_post_hoc` (returns) | refuted / refuted | detection at the prior 0.12 → 0.095, at 0.05 0.17 → 0.185 |
 | panels P1, P4, P8 | — | A-week with 4 sessions 38 → 31 months; expiration on the 16th to 22nd → 14th to 21st; one moved-off-Friday date changes (2011-04-21 gone, 2022-04-14 in); the by-year volume ratios and the figures in `correction_2026-12-22/eda_assets/` change in the second decimal |
 
-Which sentences of the December text move: §3 "A always 5, W 4 in 38 weeks" becomes 31; §8 "the expiration week trades 6% more than the week after" becomes 5% (1.052), "VIX falls only 0.75% more over the expiration week" becomes 0.77% ($t$ -0.67). None changes a conclusion or a status; the recommendation in §8 is the lead's and is not touched here.
+Which sentences of the December text move: §3 "A always 5, W 4 in 38 weeks" becomes 31; §8 "the expiration week trades 6% more than the week after" becomes 5% (1.052), "VIX falls only 0.75% more over the expiration week" becomes 0.77% ($t$ -0.67). None changes a conclusion or a status. On 2026-12-24 the reason in §8 was brought in step with these numbers; the recommendation and the lead's decision there are unchanged.
 
 ## 8. Conclusion
 
 Recommendation: close
-Reason: The pressure link holds (the expiration week trades 6% more than the week after) but neither trace link does (VIX falls only 0.75% more over the expiration week, $t$ −0.66, and the week is not calmer, ratio 1.02), and the read cannot be powered: at the card's prior the P7-1 statistic detects the effect 13 times in 100 and the narrower quarterly design 12 (17 at the high end), below the theme's 0.20 stop line after two attempts, while the score's own trading costs more than its prior gap at both the flat 5 bp and the G70 measured costs; no look was spent.
+Reason: The pressure link holds (the expiration week trades 5% more than the week after, 1.052 on the corrected calendar) but neither trace link does (on the same calendar VIX falls only 0.77% more over the expiration week, $t$ −0.67, and the week is not calmer, ratio 1.01), and the read could not be powered by the rule of the day: at the card's prior the P7-1 statistic detected the effect 13 times in 100 and the narrower quarterly design 12 (17 at the high end), below the theme's 0.20 stop line after two attempts (history: that line was abolished on 2026-12-21, DX165), while the score's own trading costs more than its prior gap at both the flat 5 bp and the G70 measured costs; no look was spent then (the look was run on 2026-12-22, $t$ -1.00 as recorded and -0.49 on the corrected calendar, section 7a).
 Concluded: 2026-12-07
 Lead decision: close (lead, 2026-12-07)
 

@@ -19,7 +19,7 @@ What the data adds:
 ## 2. Implications: results
 
 <!-- eda-checks:start -->
-> **Failure conditions not found in the data:** imbalance_shrinks_after_2021 (post_2021).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** imbalance_shrinks_after_2021 (post_2021).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

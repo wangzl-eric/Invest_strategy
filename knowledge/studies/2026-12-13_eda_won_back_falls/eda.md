@@ -34,7 +34,7 @@ some rows were asked the other way round. `realised_above_target` was refuted be
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_better_forecast (trace), returns_at_stake (returns).
-> **Failure conditions not found in the data:** realised_above_target (realised_above_target).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** realised_above_target (realised_above_target).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

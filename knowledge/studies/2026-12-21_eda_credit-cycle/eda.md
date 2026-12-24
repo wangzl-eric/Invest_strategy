@@ -31,7 +31,7 @@ the worst quarter.
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** safe_rungs_at_tight (returns).
-> **Failure conditions not found in the data:** failure_treasuries_sold (vol_spike).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** failure_treasuries_sold (vol_spike).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|
@@ -153,7 +153,7 @@ The six wide months 2003-01 to 06 already have the full ten years.
 ## 8. Conclusion
 
 Recommendation: narrow
-Reason: the spread level points the thesis's way but weakly at the right Newey-West lag (P7-1 t 1.64, P7-2 t 1.15) and mostly through the rebound months 2009-01..06 and 2020-03 (without them LQD t 1.21, HYG t 0.35), though it is credit's own (it survives holding SPY fixed); tight spreads widen on average but the t is 1.67 with calendar lags (first written as 2.37), so that link is undecided; the safe-rung tilt was refuted and the run-trace half is untested; so the card narrows to the spread level alone, sizing the base book's duration-hedged credit and exiting to bills, written as what it is (adding credit while spreads stay wide after a crash, with two independent cases) and with the pace of adding when wide fixed in advance because in 2008 wide got wider.
+Reason: the spread level points the thesis's way but weakly at the right Newey-West lag (P7-1 t 1.64, P7-2 t 1.15) and mostly through the rebound months 2009-01..06 and 2020-03 (without them LQD t 1.21, HYG t 0.35), though it is credit's own (it survives holding SPY fixed); tight spreads widen on average but the t is 1.67 with calendar lags (first written as 2.37), so that link is undecided; the safe-rung tilt was refuted and the run-trace half is untested; so the card narrows to the spread level alone, sizing the base book's duration-hedged credit and exiting to bills, written as what it is (adding credit while spreads stay wide after a crash; LQD has seen five wide stretches to 2021, 2002-03, 2008-09, 2010-12, 2015-16 and 2020, and most of the gain comes from two of them, the rebounds of 2009 and 2020) and with the pace of adding when wide fixed in advance because in 2008 wide got wider.
 Concluded: 2026-12-22
 Lead decision: narrow (lead, 2026-12-22). The card keeps the spread level alone, as a sizing input for the base book's duration-hedged credit with the exit to bills. The safe-rung tilt is dropped. No trial now: the pace of adding when spreads are wide is fixed first, because in 2008 wide got wider. The run-trace half stays untested until ICI weekly flows and iShares NAV are downloaded by hand and signed off. Checked: `right_lag.py` re-run from the lake gives t 1.64 and 1.15; the few-months and SPY-held-fixed rows agree with the lead's own recomputation from monthly data.
 

@@ -8,9 +8,9 @@ The card says a fund's distribution yield is its carry, and that inside one clas
 bearing a risk the low-yield side sheds (Koijen, Moskowitz, Pedersen & Vrugt 2018). The data split the 94 ranked
 funds in two:
 
-- **Credit (8 funds): the chain holds.** The high-yield side (PFF, HYG, EMLC) has more downside beta to SPY (within-
+- **Credit (8 funds): the risk side of the chain holds.** The high-yield side (PFF, HYG, EMLC) has more downside beta to SPY (within-
   class rank correlation +0.43, NW $t$ 5.6) and is the fallen side in equity bear markets (yield against drawdown
-  −0.73 in `equity_bear` month-ends, −0.19 otherwise). This is the credit premium the paper describes.
+  −0.73 in `equity_bear` month-ends, −0.19 otherwise). This is the kind of risk the paper's premium is paid for; whether it was paid here was not read.
 - **US equity (50 funds): the chain is refuted.** The high-yield side is the *defensive* side: utilities, real
   estate, staples, value and dividend funds against software, internet, biotech, growth and momentum (P5). Its
   downside beta is lower, not higher (−0.51 in broad and style, $t$ −9.8; −0.30 in sectors and themes, $t$ −5.3),
@@ -23,8 +23,8 @@ funds in two:
   volatility 0.48 normally), the term premium that IDEA-049's cross-sectional screen already found ranked the wrong
   way. The card set this class's expected effect to zero.
 
-So the score earns the carry premium only in 8 of 94 names, too few to power a screen, and the pass probability at
-the written prior is 0.10 against the screen's baselines. Earlier use of the same input: G55 (2026-12-04,
+So the risk side of the chain holds in only 8 of 94 names. Whether those funds also earn more was not tested: no look
+was spent. Earlier use of the same input: G55 (2026-12-04,
 `knowledge/studies/2026-12-04_afml_two_model/`) used a dividend yield per unit of volatility as one feature of an
 ML timing model; its carry-and-value family sat near the noise band. That was a time-series feature, not this
 within-class rank, and no signal-ledger row holds it.
@@ -36,7 +36,7 @@ some rows were asked the other way round. `fail_measurement` and `split_check` w
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** who_downside_beta (who), power_measured (returns).
-> **Failure conditions not found in the data:** fail_dollar_rally (dollar_rally), fail_curve_inverted (curve_inverted), fail_measurement (measurement), split_check (measurement).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** fail_dollar_rally (dollar_rally), fail_curve_inverted (curve_inverted), fail_measurement (measurement), split_check (measurement).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

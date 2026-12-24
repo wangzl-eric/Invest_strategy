@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="978c9dbf99bb7b877e00297f49564c3f5173402b3b9fd6b480b927fbeaab20ad">
+<meta name="source-sha256" content="f4398c7fd5ea3e097abc866befaee25209ddd629e60f2b912702d0650ed68ad5">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="7662db89c7623913661db9b44a538930183373a83a843c1fdd85c3539fc07253">
 <title>IDEA-088 期权链能比股价更早发出下跌警报吗？</title>
@@ -258,8 +258,8 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员当时建议关掉：八个指标都没有稳定提前，和随机挪动的警报没有差别。这些指标可以留着，用来描述大家买了多少保险。当时还引用了“检验成功的机会太小”，这把尺子在 2026-12-21 已经放弃，属于历史。现在的理由和决定以卡片页面为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-13 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_option_structure/eda.md">knowledge/studies/2026-12-12_eda_option_structure/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-13 写的，原样放在这里）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_option_structure/eda.md">knowledge/studies/2026-12-12_eda_option_structure/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-088-option-structure">EDA — IDEA-088 option structure</h1>
 <p><em>2026-12-12 · researcher afml-etf-meta, goal G102, theme option-structure · descriptive data to 2025-09-30, no P7 look (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_option_structure/eda_plan.md">eda_plan.md</a> · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_option_structure/eda.ipynb">eda.ipynb</a></em></p>
 <p><strong>Verdict: close.</strong> The option chain does not move before the spot fall and before VIX.</p>
@@ -269,7 +269,7 @@ body>#zh-front{padding-top:20px}
 <li>Alarms that fire as often, shifted at random, are first about as often: 3.5 to 5.2 of 10 (a baseline added after the plan).</li>
 <li>The premise that VIX is late does not hold on these definitions either. By the same rule, the VIX alarm (VIX or the ES 30-day at-the-money vol) came before the −5% spot alarm in 10 of 10 falls, by a median of 43.5 sessions (<code>data/leads.csv</code>). The rule's 63-session window flatters any alarm that fires a few times a year. So this says VIX is no later than the chain, not that VIX predicts falls.</li>
 </ul>
-<p>The chain does carry hedging demand that VIX does not: ES skew correlates −0.04 with VIX. That demand moves skew (correlation 0.23, Newey-West <span class="math">\(t\)</span> 5.8). But it is not early. Around the falls, normalized skew and put/call open interest fall after the peak rather than rise before it. Power at the written prior is 0.023, the CME history is frozen, and a live run would need a paid feed.</p>
+<p>The chain does carry hedging demand that VIX does not: ES skew correlates −0.04 with VIX. That demand moves skew (correlation 0.23, Newey-West <span class="math">\(t\)</span> 5.8). But it is not early. Around the falls, normalized skew and put/call open interest fall after the peak rather than rise before it. The CME history is frozen, and a live run would need a paid feed. (Power at the written prior was 0.023: history only, that line was abolished on 2026-12-21, DX165.)</p>
 <h2 id="1-economic-logic">1. Economic logic</h2>
 <p>The card's chain: hedgers who see a fall coming buy puts first, dealers mark puts up, the chain moves before spot and VIX, and a conditioner sells equity in that window. Link by link:</p>
 <ul>
@@ -713,7 +713,7 @@ of the training period.</p>
 stress switch built on index options speaks to the first kind at best.</li>
 <li><strong>Since 2010 the base book was the weaker of the two,</strong> with a Sharpe of 0.50 against 0.86. From 2005, with 2008 in the
 window, the gap is 0.52 against 0.60 (two-scales page, G109). The window decides much of this comparison.</li>
-<li><strong>The power stays as in section 6:</strong> 0.023 at the written prior. The curves add no evidence about the idea.</li>
+<li><strong>The curves add no evidence about the idea.</strong> (The power number of section 6 is history, DX165.)</li>
 </ul>
 
 </details>

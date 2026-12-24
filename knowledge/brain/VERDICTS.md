@@ -391,9 +391,9 @@ $(2q-1)(\mu_A-\mu_B)/2$ (about −0.02% a year for credit under the priors); its
 ---
 
 <a id="verdict-019"></a>
-### VERDICT-019 · daily ML timing per core ETF — REJECTED at EDA (synthetic power 0/20)
+### VERDICT-019 · daily ML timing per core ETF — REJECTED at EDA (real data: the timed book trails holding the same ETFs)
 
-`macro` · 2026-12-03 · **REJECTED at EDA** (card IDEA-071, no trial, synthetic power 0/20 against 0.20; one real-data look after the close)
+`macro` · 2026-12-03 · **REJECTED at EDA** (card IDEA-071, no trial; one real-data look, read after the close, $t$ −2.28 against the idea)
 
 **Which IDEA-071.** The number was reserved and released three times before: by G21/G22 (theme
 etf-theme-xs), by G25/G26 (theme etf-macro-vol-ts) and by G31/G32/G35 (theme trend-meta-ts, the skip
@@ -416,7 +416,8 @@ theme_stop-7 cleared the stop. Record: `alpha_research/research/themes/etf-daily
 **Correction, 2026-12-23 (G280).** One real-data look was read after the close, on 2026-12-03: P7-3, training data to
 2021-12-31, $t$ −2.28, against the idea. The synthetic worlds are no longer evidence for a decision (DX155, DX156). What
 the verdict rests on now is real data: that look, and the book trailing the same ETFs held at its own average weights once
-order commissions are paid.
+order commissions are paid (2012 to 2021, IBKR Tiered: 4.2% a year against 7.3%; alpha $t$ −1.13, so the shortfall itself is not significant). The 0/20 above and the power numbers in the
+lessons below are history.
 
 **Transferable lessons.**
 

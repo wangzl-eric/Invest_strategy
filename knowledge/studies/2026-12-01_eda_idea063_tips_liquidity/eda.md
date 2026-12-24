@@ -61,7 +61,7 @@ undecided) nor refuted.
 ## 2. Implications: results
 
 <!-- eda-checks:start -->
-> **Failure conditions not found in the data:** cheap_months_mostly_oil (inflation_news), fed_buying_removes_the_discount (qe_expanding).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** cheap_months_mostly_oil (inflation_news), fed_buying_removes_the_discount (qe_expanding).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

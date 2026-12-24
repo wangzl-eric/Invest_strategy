@@ -326,7 +326,7 @@ td,th{border:1px solid #ddd;padding:4px 7px;text-align:left;vertical-align:top}t
 .disc{background:#fffbe6;border-left:4px solid #e0a800;padding:8px 14px}.toc{background:#f6f8fa;padding:8px 14px;font-size:13px}
 .notation h3{font-size:14px;margin:8px 0 2px}.notation table{font-size:12.5px}"""
     body = f"""
-<h1>标普只在夜里拿，能多赚吗？1990 年代能，2000 年以后扣掉成本就不能（IDEA-113）</h1>
+<h1>标普只在夜里拿，能多赚吗？1990 年代多一些，2000 年代扣掉成本差不多打平，2010 年起更少，都和运气分不开（IDEA-113）</h1>
 <p class='note'>2026-12-22 · SPY 1993 年到 2025 年 9 月；两次检验只用到 2021 年底。</p>
 
 <h2>结论</h2>

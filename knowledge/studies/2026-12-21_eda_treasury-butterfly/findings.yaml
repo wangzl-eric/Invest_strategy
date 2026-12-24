@@ -13,7 +13,7 @@ findings:
     where: "§8 Lead decision; §9 Why"
     product: [rates]
     driver: [rates]
-    who_pays: '每天重新调整四条腿的人'
+    who_pays: '每天重新调整三条腿的人'
     when: always
     evidence: training_only
     use: risk_warning

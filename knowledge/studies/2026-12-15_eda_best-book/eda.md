@@ -21,7 +21,7 @@ some rows were asked the other way round. `limits_at_size` was refuted because t
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** returns_size (returns), known_vix (trace).
-> **Failure conditions not found in the data:** fail_qe (qe_expanding), limits_at_size (limits), power (power).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** fail_qe (qe_expanding), limits_at_size (limits), power (power).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

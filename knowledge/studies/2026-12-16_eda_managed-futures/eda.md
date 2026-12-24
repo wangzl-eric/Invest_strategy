@@ -29,7 +29,7 @@ Those are the two years trend followers are best known for.
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** slow_reaction (who).
-> **Failure conditions not found in the data:** reversals (vol_spike), carry_crash (high_vol).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** reversals (vol_spike), carry_crash (high_vol).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

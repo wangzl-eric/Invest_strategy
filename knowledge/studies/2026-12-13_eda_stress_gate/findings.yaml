@@ -9,7 +9,7 @@ findings:
     when: before_stress
     evidence: training_only
     use: condition
-  - zh: "报警之后 LQD、HYG、EMB、TIP 的波动没有上升（只有前一季度的 0.91 倍），说明没有人还在被迫卖出。"
+  - zh: "报警之后 LQD、HYG、EMB、TIP 的波动没有上升（只有前一季度的 0.91 倍），从波动里看不到还有人被迫卖出的迹象；这不能证明没有人在卖，因为没有看过资金流和持仓。"
     where: "§9 failure review table, pressure row"
     product: [credit, rates]
     driver: [flows]

@@ -11,7 +11,7 @@
 A long bond holder fears a persistent bear: yields rising for a year or more as inflation and the policy rate surprise upward. The card says the bond's own trend turns down early in such a bear and stays down, so cutting (A) or shorting (B) duration on a negative trend pays out there, at the cost of whipsaw and lost term premium in bulls.
 
 What the data said:
-- **The trace holds over 59 years.** Monthly excess returns trend inside persistent bears: VR12 1.60, z 2.36. Outside them VR12 is 1.11 (z 0.49).
+- **The trace is weak over 59 years.** Over all 708 months VR12 is 1.12 (z 0.67), not clear of 1. Inside persistent bears it is 1.60 (z 2.36), but that follows from how the bears were picked: by their later losses. Outside them it is 1.11 (z 0.49).
 - **The counted looks are positive at every horizon:** P7-1 IC 0.104 (t 3.2), P7-2 0.108 (t 2.7), P7-3 0.119 (t 2.1).
 - **As insurance on the sleeve, both overlays paid out in all 9 independent bear groups.** Outside the 1965-81 regime they won back 60% of the premium they paid.
 - **Two of these numbers are close to true by construction** *(note, 2026-12-23)*. The bears were dated afterwards as long, large rises in yields, so inside them always-long loses and any rule that is sometimes flat gains, and returns look persistent. "9 of 9" and VR12 1.60 are therefore no evidence of a usable trend. Over all 708 months VR12 is 1.12 (z 0.67). The evidence is the three looks.
