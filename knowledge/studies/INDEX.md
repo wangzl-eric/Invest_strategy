@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
 | [EDA: profitable companies instead of the whole market](2026-12-24_eda_profitable-companies/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-115_高盈利公司_数据探索.html](2026-12-24_eda_profitable-companies/2026-12-24_IDEA-115_高盈利公司_数据探索.html) | [IDEA-115](../reports/IDEAS.md#idea-115) |
 | [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
 | [G281: does a second strategy help the base book, and does an optimizer beat equal volatility?](2026-12-23_combination_and_optimizers/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_组合和优化器_参考资料.html](2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html) | — |
@@ -108,6 +109,26 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration
+
+`2026-12-24_eda_country-bond-carry` · complete · data to 2025-09-30
+
+- **Question**: When the level of world rates is taken out, do countries differ enough in the slope of their curves, for long enough and in turns, to make a carry position worth its leverage and its cost, and can the return be built from the monthly yields in the lake?
+- **Verdict**: Parked (lead, 2026-12-24). The one declared look, seven countries with comparable yields, returns 1987-02 to 2021-12: rank correlation 0.067, t 2.82, one-sided p 0.0024 (ledger 112); 0.076, t 3.05 without the US; no refutation rule fired. Every declared line was recomputed by a second reader with separate code. The positive number is the carry itself: the rank correlation with the later yield change alone is -0.004, so the look shows only that yields did not take the whole carry back, not that steepness predicts bonds. Steepest two minus flattest two earned 0.206 points of yield a year per year of duration before costs (Sharpe 0.39, t 2.0): carry 0.246, later yield changes -0.040 with an error of 0.10. In the 13 years when yields rose it earned 0.077. The carry shrank from 0.48 (1987-1992) to 0.10 (2013-2021) and those last nine years lost 0.07 a year before costs. For 10% volatility the position needs 4.7 times capital in bonds, long plus short, over 1987-2021 and 9.0 times over 2013-2021, with US steep and Australia flat in 61% of months in 2002-2021. Nothing enters a book.
+- **Next step**: one last step, when the data are in the lake for another reason: a pre-committed test on real futures prices of six countries (AU CA DE FR GB US), after costs, carry and yield change apart, with the unseen returns of 2022-01 to 2025-08 once; futures prices are missing (none verified for AU and FR, the others only to 2010-05) and are not bought for this card alone; closed if not positive after costs
+
+| Input | From | Check |
+|---|---|---|
+| 10-year government bond yields of eight countries (OECD through FRED); monthly averages except Switzerland and Japan, which are month-end readings (found here) | lake `fred/macro/global/native` | signed-off |
+| 3-month interbank rates of the same eight countries, monthly averages (Australia 1969-11 treated as missing) | lake `fred/macro/global/native` | signed-off |
+| share price indices of the same eight countries, monthly averages, without dividends | lake `fred/macro/global/native` | signed-off |
+| US 3-month bill, 5-year and 10-year Treasury yields (1970 to 1992 are reserved and not read), Baa spread, volatility index as a monthly state | lake `fred/macro/global/native` | signed-off |
+| Moody's Baa and Aaa yields, used only as the spread between the two (added by the second reader; it holds no Treasury) | lake `fred/macro/global/native` | signed-off |
+| Fed funds rate, US CPI, dollar index, as states | lake `fred/macro/global/native` | signed-off |
+| SPY, its trading days only (the calendar of regimes.py) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| 10-year bond futures of the US, UK, Canada, Japan and Germany, last price of each week | lake `pysystemtrade/futures_chain/pst/native` | signed-off — signed off for weekly and monthly returns and for the years before 2010-06 (SL-001) |
+| NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
 
 ## EDA: profitable companies instead of the whole market
 
