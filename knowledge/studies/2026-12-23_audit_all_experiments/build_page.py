@@ -145,7 +145,7 @@ def answer(audit: dict, zh: dict, fixes: dict, data: dict) -> str:
     share = sum(n for _, n in top)
     return (
         '<div class="box"><ol>'
-        f"<li><b>没有一张卡的“过线”或“没过线”因此改变。</b>一共查了 {checked} 项：做过的卡、各项研究，还有共用的计算程序。"
+        f"<li><b>没有一张卡的“达标”或“不达标”因此改变。</b>一共查了 {checked} 项：做过的卡、各项研究，还有共用的计算程序。"
         f"其中 {again} 项从存下的文件重新算了一遍，其余 {checked - again} 项没有重算，只和存下的记录对了一遍。</li>"
         f"<li><b>找到 {len(found)} 处要改的地方。</b>{level['number']} 处是数字，{level['method']} 处是比法或依据，"
         f"{level['text']} 处是文字，还有 {level['flips']} 处推翻了一条理由：{L.card_link('IDEA-111')} 说“恐慌时国债不是避风港”，"

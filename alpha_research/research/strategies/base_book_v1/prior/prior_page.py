@@ -274,7 +274,7 @@ def as_if_new(d: Dict[str, Any], checks: str) -> go.Figure:
                     name=f"{word}，{n} 次试验",
                     line={"color": color, "dash": dash, "width": 2},
                     marker={"size": 7},
-                    hovertemplate=f"{word}，{n} 次<br>真实夏普 %{{x:.2f}}<br>过关 %{{y:.1f}}%<extra></extra>",
+                    hovertemplate=f"{word}，{n} 次<br>真实夏普 %{{x:.2f}}<br>达标 %{{y:.1f}}%<extra></extra>",
                 )
             )
     fig.add_hline(y=10, line={"color": INK, "width": 1.5, "dash": "dash"})
@@ -297,7 +297,7 @@ def as_if_new(d: Dict[str, Any], checks: str) -> go.Figure:
         gridcolor=GRID,
         range=[0, 68],
         ticksuffix="%",
-        title={"text": "过关的机会（普通刻度）", "font": {"size": 11}},
+        title={"text": "达标的机会（普通刻度）", "font": {"size": 11}},
     )
     return fig
 
@@ -319,7 +319,7 @@ def older(d: Dict[str, Any]) -> go.Figure:
                 text=[pc(r[key]) for r in o["rows"]],
                 textposition="outside",
                 cliponaxis=False,
-                hovertemplate=f"{word}<br>真实夏普 %{{x}}<br>过关 %{{y:.0f}}%<extra></extra>",
+                hovertemplate=f"{word}<br>真实夏普 %{{x}}<br>达标 %{{y:.0f}}%<extra></extra>",
             )
         )
     fig.add_hline(
@@ -339,7 +339,7 @@ def older(d: Dict[str, Any]) -> go.Figure:
         gridcolor=GRID,
         range=[0, 105],
         ticksuffix="%",
-        title={"text": "过关的机会", "font": {"size": 11}},
+        title={"text": "达标的机会", "font": {"size": 11}},
     )
     return fig
 
@@ -592,11 +592,11 @@ def build() -> str:
                 "趋势 2026-10-24，利差 2026-11-01（存下的每日收益是 11-30 重跑的），重读 2026-12-13",
                 "2025-03-25",
             ],
-            ["过关机会", "用上面这些收益算的，没有新回测", "2026-12-13", "2025-03-25"],
+            ["达标机会", "用上面这些收益算的，没有新回测", "2026-12-13", "2025-03-25"],
         ],
     )
     verdicts = table(
-        ["按哪套规则", "要求", "底仓的各部分给出", "过关机会"],
+        ["按哪套规则", "要求", "底仓的各部分给出", "达标机会"],
         [
             [
                 "现行规则，新想法档，29 次试验（<b>草案就是这一行</b>）",
@@ -648,11 +648,11 @@ def build() -> str:
         ],
     )
     body = f"""
-<h1>新版底仓先不跑：这二十年里，它过关的机会不到 1%</h1>
+<h1>新版底仓先不跑：这二十年里，它达标的机会不到 1%</h1>
 <p class="lead">新版底仓（base_book_v1）只有设计，没有跑过。下面的数字都从已经跑过的旧记录算出来，没有新回测。</p>
 <p class="hint">2026-12-13 下午只更新了文字：规则 A 已撤回，1970 到 1992 年的试验从 1 算、只许一次（DX135），长度检查和配仓的修复都已合并。数字没有变。</p>
 <h2>结论</h2>
-<p>新版底仓的每个部分，在这二十年里都有现成的记录。按它的配比加起来，夏普大约 <b>{num(now["expected_sharpe"])}</b>，上下 {num(now["error"], 1)}。按草案的规则要测出 <b>{num(ask["novel", 29]["sharpe_needed"])}</b> 才过关，拿到“文献档”也要 {num(ask["documented", 29]["sharpe_needed"])}。过关机会不到 1%，主人定的线是 10%。<b>建议不跑。</b></p>
+<p>新版底仓的每个部分，在这二十年里都有现成的记录。按它的配比加起来，夏普大约 <b>{num(now["expected_sharpe"])}</b>，上下 {num(now["error"], 1)}。按草案的规则要测出 <b>{num(ask["novel", 29]["sharpe_needed"])}</b> 才达标，拿到“文献档”也要 {num(ask["documented", 29]["sharpe_needed"])}。达标机会不到 1%，主人定的线是 10%。<b>建议不跑。</b></p>
 <p>在这二十年上再改设计也救不了它：看过的 16 种开关组合里，最好的是 {num(rec["best_of_16"]["all"])}，也不够。能改变答案的，是我们还没看过的年份。</p>
 {provenance}
 <h2>底仓是什么</h2>
@@ -664,7 +664,7 @@ def build() -> str:
 </ul>
 <h2>关键证据</h2>
 <figure><figcaption>测出来会落在哪里（黑菱形），和要过的线（竖线）</figcaption><div class="plot" data-fig="landing"></div></figure>
-<p class="hint">看黑菱形离竖线有多远。竖线是过关要测出的夏普：绿的是“文献档”（有两篇以上独立研究支持的想法，标准松一些），紫的是“新想法档”。试验算得越多，线越靠右，因为试得越多，越容易碰到一个靠运气好看的结果。</p>
+<p class="hint">看黑菱形离竖线有多远。竖线是达标要测出的夏普：绿的是“文献档”（有两篇以上独立研究支持的想法，标准松一些），紫的是“新想法档”。试验算得越多，线越靠右，因为试得越多，越容易碰到一个靠运气好看的结果。</p>
 {verdicts}
 <ul>
 <li><b>问题出在主体。</b>五类资产承担七分之五的风险，这二十年夏普只有 {num(rec["core"]["all"])}，比把同样 18 只 ETF 平均拿着（{num(rec["equal_weight"]["all"])}）还低。</li>
@@ -675,10 +675,10 @@ def build() -> str:
 <p class="hint">看红点在不在零线右边。现行规则要求 2022 年以后的夏普至少是之前的一半；底仓是 {num(s["to_2021"])} 变成 {num(s["from_2022"])}。</p>
 <p>2022 年利率急升，七个分仓里有四个直接拿着债券：国债、通胀债、信用债、利差。它们一起亏。要把底仓拉回合格，趋势分仓 2022 年以后的夏普得有 {num(now["trend_sleeve_needed_from_2022"], 1)}，指望不上。</p>
 <h2>为什么之前算出来是 30.8%</h2>
-<p>之前的算法（主管、G121、G124）问的是：如果把这二十年重抽一遍，真实夏普 0.5 的底仓有多大机会过关。我重做了一遍，同样的底仓日子、文献档、13 次试验，我得 {pc(old[0.5, "documented", 13]["luck"], 1)}，主管 30.8%，G124 28.9%，对得上。</p>
+<p>之前的算法（主管、G121、G124）问的是：如果把这二十年重抽一遍，真实夏普 0.5 的底仓有多大机会达标。我重做了一遍，同样的底仓日子、文献档、13 次试验，我得 {pc(old[0.5, "documented", 13]["luck"], 1)}，主管 30.8%，G124 28.9%，对得上。</p>
 <p>这个算法当这些年份从来没人看过。可是评审要跑的正是这二十年，各个部分在里面赚了多少，我们已经知道。知道了还按没看过来算，会高估机会。G121 说“够得上文献档就过 10% 线”，只在年份是新的时候成立。</p>
 <div class="tabs" id="checks"><button type="button" data-fig2="new_all">过现行的全部检查</button><button type="button" data-fig2="new_luck">只看是不是运气</button></div>
-<figure><figcaption>如果这些年份是新的：过关机会和真实夏普</figcaption><div class="plot" id="new"></div></figure>
+<figure><figcaption>如果这些年份是新的：达标机会和真实夏普</figcaption><div class="plot" id="new"></div></figure>
 <p class="hint">看线什么时候升过 10%。横轴是底仓真实的本事，没人知道是多少；论文里类似的组合大约 0.5。按 0.5 上下 0.1 平均下来，文献档 29 次试验有 {pc(new["documented", 29]["all"])}，新想法档 {pc(new["novel", 29]["all"])}。这是“没看过”时的上限，不是这次该用的数。</p>
 <h2>学到什么</h2>
 <ol>
@@ -690,7 +690,7 @@ def build() -> str:
 </ol>
 <h2>下一步</h2>
 <p><b>先写计划，去没看过的年份里检验同一个想法：1970 到 1992 年，{o["extra_years"]:.0f} 年。</b>查过信号账本、各次探索分析和研究，没有一次用到 1993 年以前的股票或国债收益。里面有 1970 年代的高通胀和加息，正好是底仓最怕的日子。</p>
-<figure><figcaption>用这 {o["extra_years"]:.0f} 年老数据，过关机会有多大（文献档）</figcaption><div class="plot" data-fig="older"></div></figure>
+<figure><figcaption>用这 {o["extra_years"]:.0f} 年老数据，达标机会有多大（文献档）</figcaption><div class="plot" data-fig="older"></div></figure>
 <p class="hint">看试验怎么算数差多少：真实夏普 0.4 时，算 1 次是 {pc(o["rows"][1]["alone_1"])}，算 29 次是 {pc(o["rows"][1]["alone_29"])}。没看过的年份怎么数，主人 12 月 13 日定了：从 1 算，只许跑一次（DX135）。这里只算了“是不是运气”，没有算别的检查。</p>
 <ul>
 <li><b>1993 到 2005 年不能说没看过。</b>几个测试从 1993 年起读过 SPY，从 1996 年起读过各国股票 ETF，从 2002 年起读过国债 ETF。底仓这种搭法没在那里测过，所以可以摆在旁边看。把它们也算进来是 {wide["extra_years"]:.0f} 年，真实夏普 0.4、算 1 次，机会是 {pc(wide["rows"][1]["alone_1"])}。</li>
@@ -718,7 +718,7 @@ def build() -> str:
 <ul>
 <li><b>成本和成交：</b>旧版底仓扣了 IBKR 阶梯佣金和 5 个基点滑点，收盘定仓、次日开盘成交，每月调仓。五类资产和 16 种组合用同样的成本。三个趋势和利差的测试每边扣 5 个基点。60/40 每月底调回，SPY 一次买入，都含分红、没扣成本（扣的话 60/40 每年少 2 个基点）。</li>
 <li><b>估计是怎么加的：</b>三部分按风险份额 5:1:1，换成波动权重是 {num(w["core"])}、{num(w["trend"])}、{num(w["carry"])}，乘各自的夏普再相加；相关性用五日收益算。旧版底仓整数股重放的夏普比向量化的高 {num(now["replay_gap"]["sharpe_gap"])}，也加上了。</li>
-<li><b>误差 {num(now["error"], 1)} 从哪来：</b>假设真底仓和这个加总有九成的涨跌是共同的。同一个设计的两种做法，我们有一对记录，共同的部分是 {num(now["replay_gap"]["weekly_correlation"])}。就算只有七成半，每一档的过关机会也不到 {pc(0.05)}。</li>
+<li><b>误差 {num(now["error"], 1)} 从哪来：</b>假设真底仓和这个加总有九成的涨跌是共同的。同一个设计的两种做法，我们有一对记录，共同的部分是 {num(now["replay_gap"]["weekly_correlation"])}。就算只有七成半，每一档的达标机会也不到 {pc(0.05)}。</li>
 <li><b>趋势分仓是最不像的一块：</b>旧测试没有按波动率给每只定仓，真底仓会定。</li>
 <li><b>看过就是看过：</b>这次重读也用掉了同一段年份。因为它去改设计，每改一版都要多算一次试验。</li>
 <li><b>截止日：</b>这里都截到 2025-03-25，和主管、G121、G124 的数一致。现在跑的话数据会到 2025-09-30：线低 0.01，主体的夏普高 0.02，结论不变。G120 页面上“16 种里最好的”是 0.58，就是因为它截到 2025-09-30。</li>
@@ -731,7 +731,7 @@ def build() -> str:
     return (
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        f"<title>{html.escape('新版底仓：跑之前的过关机会')}</title><style>{CSS}</style></head><body><main>{body}</main>"
+        f"<title>{html.escape('新版底仓：跑之前的达标机会')}</title><style>{CSS}</style></head><body><main>{body}</main>"
         f'<script>const PLOTLY="{packed(get_plotlyjs())}",DATA="{packed(json.dumps(data, ensure_ascii=False))}";{JS}</script>'
         "</body></html>\n"
     )
