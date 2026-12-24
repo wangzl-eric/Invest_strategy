@@ -8,3 +8,18 @@
   `connectors/ken_french.py` (licence note), `tests/unit/{test_ken_french_countries.py,test_pit.py}`,
   `docs/guides/local_file_ingest.md`. CLAUDE.md was not changed (not allowed in this task).
 - Status: COMPLETE (code); waiting for the owner's yes on the download
+
+### 2026-12-24 — G297: IDEA-116 written before its first look: card, plan, code and reserved years (research-lead)
+- What changed: the owner asked for one test of the dollar trend after the lead had advised against it. New card IDEA-116 (hold
+  shares of five rich countries instead of US shares after a 13-week dollar fall), its two Chinese lines, and the dated
+  correction on IDEA-051's screen line. The plan fixes one rule and at most two counted looks: look 1 on seen years (2006-05 to
+  2021-12, 188 months) can only stop the work; look 2 (1979-01 to 1996-03, 207 months) counts. A look refuses to run without the
+  lead's release line in the pushed plan. No return was computed, printed or plotted; the code ran on made-up numbers only.
+- Two dates differ from the lead's note: look 1's first return month is 2006-05, not 2006-04 (the broad dollar index starts on
+  2006-01-02), and the equation with controls has 195 months, not 207 (its twelve-month control starts in 1980-01).
+- Reserved years: the older dollar indices are named in RES-003; EXC-001 (RES-003) and EXC-002 (RES-001) assign 1978-09 to 1996-03
+  and the US stock return of 1979 to 1992 to this one test. Both notes say what later tests can no longer claim.
+- Files: `knowledge/studies/2026-12-24_eda_dollar-fall-foreign-stocks/`, `knowledge/studies/RESERVATIONS.yaml`,
+  `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md`, `alpha_research/research/{cards_zh,card_reasons_zh}.yaml`,
+  `tests/unit/test_eda_idea116.py`
+- Status: BLOCKED (waits for the lead's release of look 1, after the branch is pushed)

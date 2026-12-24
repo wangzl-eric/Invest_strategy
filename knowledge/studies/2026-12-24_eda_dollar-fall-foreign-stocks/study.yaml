@@ -1,0 +1,57 @@
+id: 2026-12-24_eda_dollar-fall-foreign-stocks
+date: 2026-12-24
+title: "EDA: foreign instead of US shares after a dollar fall"
+question: "After the dollar has fallen for 13 weeks, do shares of five rich countries beat US shares over the next month?"
+status: active
+kind: eda
+card: IDEA-116
+data_cutoff: 2021-12-31
+reservation_exception: [EXC-001, EXC-002]
+inputs:
+  - name: "Look 1: five country funds and SPY, total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [EWA, EWC, EWG, EWQ, EWU, SPY]
+    read_from: 2005-12-01
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "Look 1: broad dollar index (H.10, by its release), three-month bill rate"
+    dataset: fred/macro/global/native
+    series: [DTWEXBGS, DTB3]
+    read_from: 2005-12-01
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "Look 2: country market returns in local money, five countries (Ken French, F-F_International_Countries.zip)"
+    source: Ken French Data Library
+    series: [AUS, CAN, DEU, FRA, GBR]
+    read_from: 1979-01-01
+    read_to: 1996-03-31
+    frequency: [monthly]
+    check: unverified
+    note: "not in the lake: waits for look 1, then the owner's yes to the download and his sign-off"
+  - name: "Look 2: US stock market above bills, and the bill return"
+    dataset: ken_french/factors/us/native
+    series: [Mkt-RF, RF]
+    read_from: 1979-01-01
+    read_to: 1996-03-31
+    frequency: [monthly]
+    check: signed-off
+    note: "RES-001 to 1992-12: EXC-002, one leg of a difference; no US mean and no US trend is printed"
+  - name: "Look 2: the Fed's ten-currency dollar index, weekly, and its monthly average as a check"
+    dataset: fred/macro/global/native
+    series: [TWEX, TWEXMTHY]
+    read_from: 1978-09-01
+    read_to: 1996-03-31
+    frequency: [weekly, monthly]
+    check: unverified
+    note: "RES-003: EXC-001, one switch a month; not in the lake: waits as the country file does"
+  - name: "Look 2: three-month interbank rates of the five countries"
+    dataset: fred/macro/global/native
+    series: [IR3TIB01AUM156N, IR3TIB01CAM156N, IR3TIB01DEM156N, IR3TIB01FRM156N, IR3TIB01GBM156N]
+    read_from: 1978-12-01
+    read_to: 1996-03-31
+    frequency: [monthly]
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-116]
+verdict: ""
+next_step: "the lead's release of look 1, after the plan is pushed; look 2 stays shut until look 1 says go on"

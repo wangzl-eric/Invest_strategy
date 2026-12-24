@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
+| [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | active | 2021-12-31 | [eda_plan.md](2026-12-24_eda_dollar-fall-foreign-stocks/eda_plan.md) | [IDEA-116](../reports/IDEAS.md#idea-116) |
 | [EDA: profitable companies instead of the whole market](2026-12-24_eda_profitable-companies/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-115_高盈利公司_数据探索.html](2026-12-24_eda_profitable-companies/2026-12-24_IDEA-115_高盈利公司_数据探索.html) | [IDEA-115](../reports/IDEAS.md#idea-115) |
 | [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
 | [G281: does a second strategy help the base book, and does an optimizer beat equal volatility?](2026-12-23_combination_and_optimizers/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_组合和优化器_参考资料.html](2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html) | — |
@@ -129,6 +130,23 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | SPY, its trading days only (the calendar of regimes.py) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | 10-year bond futures of the US, UK, Canada, Japan and Germany, last price of each week | lake `pysystemtrade/futures_chain/pst/native` | signed-off — signed off for weekly and monthly returns and for the years before 2010-06 (SL-001) |
 | NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
+
+## EDA: foreign instead of US shares after a dollar fall
+
+`2026-12-24_eda_dollar-fall-foreign-stocks` · active · data to 2021-12-31
+
+- **Question**: After the dollar has fallen for 13 weeks, do shares of five rich countries beat US shares over the next month?
+- **Verdict**: —
+- **Next step**: the lead's release of look 1, after the plan is pushed; look 2 stays shut until look 1 says go on
+
+| Input | From | Check |
+|---|---|---|
+| Look 1: five country funds and SPY, total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| Look 1: broad dollar index (H.10, by its release), three-month bill rate | lake `fred/macro/global/native` | signed-off |
+| Look 2: country market returns in local money, five countries (Ken French, F-F_International_Countries.zip) | Ken French Data Library | unverified — not in the lake: waits for look 1, then the owner's yes to the download and his sign-off |
+| Look 2: US stock market above bills, and the bill return | lake `ken_french/factors/us/native` | signed-off — RES-001 to 1992-12: EXC-002, one leg of a difference; no US mean and no US trend is printed |
+| Look 2: the Fed's ten-currency dollar index, weekly, and its monthly average as a check | lake `fred/macro/global/native` | unverified — RES-003: EXC-001, one switch a month; not in the lake: waits as the country file does |
+| Look 2: three-month interbank rates of the five countries | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: profitable companies instead of the whole market
 

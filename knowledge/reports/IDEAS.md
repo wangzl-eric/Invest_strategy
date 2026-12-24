@@ -223,6 +223,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [043](#idea-043) | `method` | **publisher-credibility-ledger** | 2 | 3 | 3 | **8** |
 | [044](#idea-044) | `regime` | **sentiment-extreme-needs-driver-check** | 2 | 3 | 3 | **8** |
 | [106](#idea-106) | `regime` | **cut-risk-when-surveys-weaken-before-activity** | 3 | 2 | 3 | **8** |
+| [116](#idea-116) | `signal` | **hold-foreign-instead-of-us-shares-after-a-dollar-fall** | 2 | 2 | 3 | **7** |
 | [045](#idea-045) | `regime` | **premium-scales-with-priced-dispersion** | 2 | 1 | 3 | **6** |
 | [046](#idea-046) | `structure` | **calendar-clustered-trigger-resolution** | 1 | 2 | 2 | **5** |
 
@@ -2001,10 +2002,10 @@ The source note evidences the second half without stating it: in its 1-month gri
 *inspired by:* 来源：研究简报 （补记）
 *applies to:* Non-US equity and EM debt held through US-listed ETFs — EFA, VGK, EWJ, EEM, INDA, EMB here; the same read for any asset whose issuers or local banks fund in dollars.
 <!-- edges -->
-*related:* [IDEA-023](#idea-023) the construction view of the same dollar factor · [IDEA-054](#idea-054) another slow macro state for non-US equities
+*related:* [IDEA-023](#idea-023) the construction view of the same dollar factor · [IDEA-054](#idea-054) another slow macro state for non-US equities · [IDEA-116](#idea-116) the same dollar trend choosing between foreign and US shares, never cash
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
 *sketch:* minus the 63-session log change of the broad trade-weighted dollar (FRED DTWEXBGS, PIT) → the same score on EFA, VGK, EWJ, EEM, INDA, EMB; 21-session horizon, monthly rebalance
-*screen:* 2026-11-08 · **FAIL** · [`dollar_trend_idea051`](../../alpha_research/research/signals/dollar_trend_idea051/signal.yaml) · spec `7c5b5f792e13` · IC -0.038 (NW t -0.64, BH p 1.0); loses to equal_weight, inverse_vol; half-life below the rebalance period · **2026-12-23 (G280):** the dollar index is released once a week, but the test took every value as known one day later, so most days used it too early; the result is negative all the same and the FAIL stands; "half-life below the rebalance period" is not a measurement here: with a correlation at or below zero there is no edge whose life could be measured; the FAIL rests on the other lines
+*screen:* 2026-11-08 · **FAIL** · [`dollar_trend_idea051`](../../alpha_research/research/signals/dollar_trend_idea051/signal.yaml) · spec `7c5b5f792e13` · IC -0.038 (NW t -0.64, BH p 1.0); loses to equal_weight, inverse_vol; half-life below the rebalance period · **2026-12-23 (G280):** the dollar index is released once a week, but the test took every value as known one day later, so most days used it too early; the result is negative all the same and the FAIL stands; "half-life below the rebalance period" is not a measurement here: with a correlation at or below zero there is no edge whose life could be measured; the FAIL rests on the other lines · **2026-12-24:** the saved long-only book was rebuilt with the true release dates (a correction, not a trial): at 10% volatility and with the full bill rate its Sharpe goes from 0.58 to 0.45, and what is left after the base book, SPY and IEF from +2.5% (t 1.5) to +1.1% a year (t 0.5); 10 of 227 rebalance days change sign. The FAIL stands
 
 **Statement.** A falling dollar loosens financial conditions everywhere outside the US, and the loosening is slow, so the dollar's recent trend is a state variable for non-US assets: after the broad dollar has weakened over a quarter, non-US equities and EM debt earn more over the next month than after it has strengthened.
 **Thesis.**
@@ -3584,7 +3585,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 *inspired by:* 来源：论文、负责人的方向、平台研究、研究计划 （补记）
 *applies to:* The whole base book (owner decision 2026-12-13: "门控保护整本底仓"). When the gate turns on, every sleeve goes to T-bills at the next open; it comes back when the same signs have returned to an ordinary day. Three gates fixed in the plan: VIX curve inverted with the dollar in its top fifth; the average of five signs at 0.80 or above; a small tree model.
 <!-- edges -->
-*related:* [IDEA-089](#idea-089) the same question with the VIX curve alone, on four funds, closed · [IDEA-090](#idea-090) the same loss met by a smaller size every day, without an alarm · [IDEA-047](#idea-047) the curve as a stress state for an equity book, recorded FAIL · [IDEA-022](#idea-022) the forced sellers whose need for cash the signs try to see · [IDEA-094](#idea-094) derived after this one's results: credit into Treasuries only, and only when the alarm looks real
+*related:* [IDEA-089](#idea-089) the same question with the VIX curve alone, on four funds, closed · [IDEA-090](#idea-090) the same loss met by a smaller size every day, without an alarm · [IDEA-047](#idea-047) the curve as a stress state for an equity book, recorded FAIL · [IDEA-022](#idea-022) the forced sellers whose need for cash the signs try to see · [IDEA-094](#idea-094) derived after this one's results: credit into Treasuries only, and only when the alarm looks real · [IDEA-116](#idea-116) the dollar choosing which shares to hold, not whether to hold any
 *card:* tradable via `etf` · evidence `novel` · family `defensive_vol` · data `reachable` · role `conditioner`
 *sketch:* five signs (VIX over VIX3M; dollar and bills; credit; the bond funds' own liquidity; safe assets falling too), each as a percentile of its own past → average at or above 0.80: whole book to T-bills at the next open, back below 0.50 → squeezes caught in time against the same alarms at random dates, then the payoff after cost. Nothing is searched.
 *eda:* 2026-12-13 · [plan](../studies/2026-12-13_eda_liquidity_gate/eda_plan.md) committed before any data run (goal G131) · [EDA](../studies/2026-12-13_eda_liquidity_gate/eda.md): **recommend `close`** · **lead decision: close** (lead, 2026-12-22) — too few squeezes to prove any gate: 4 from 2008 to 2021 (calm made-up markets give 3.8 by accident; only autumn 2008 and March 2020 lasted long enough to be a run) and 3 from 2022 to 2025-09, so a final run of the pair would pass with probability **0.08** (line 0.10) · the pair's 28 alarms to 2021: 3 in time, all in those two known runs, 1 late, 24 false; outside the two runs an exit lost 1.49% of the mix after three times the cost (5 of 24 gained), 2.76% a year against 10.9% gained in a run · the five signs: 4 alarms, 2 in time, both in the known runs, no hit outside them · two looks spent (ledger 57 and 58: $t$ −1.08 and −1.48, the wrong sign for a gate) · a strong dollar cuts the VIX curve's alarms from 65 to 28 with nothing else changed, but against the two-close rule of IDEA-089 the pair rings as often (28 and 31) and costs as much a year (2.76% and 2.42%) · the tree model found a planted pattern in 12 of 100 made-up worlds (line 50) and stopped ([controls](../studies/2026-12-13_eda_liquidity_gate/controls.md)) · **scope comparison and failure review**, added the same evening at the owner's request ([record](../studies/2026-12-13_eda_liquidity_gate/eda.md#scope-comparison)): the same exits protecting the whole mix, one of its five classes or IDEA-089's four funds lose on average outside the two runs in 21 of 21 cases; with the pair the four funds lose 0.70% an exit and end at +2.6% over 13.6 years with both runs known beforehand; the data back the choice of LQD, HYG and EMB (69% and 52% of the mix's loss in the two runs, 27% of its ordinary risk) and not of TIP; a split of recorded exits, no ledger row
@@ -4936,3 +4937,50 @@ The harvest's claim that volatility targeting cuts credit when its premium is hi
 **A sceptic's objection, already raised.** Without a short side QUAL is mostly the market again. The exploration therefore reads QUAL against the factor first, and stops there if the fund barely holds it.
 
 **Before any run (the plan, committed with this card).** One counted look was declared: QUAL against a SPY position of the same beta, monthly, to 2021-12. It was run once, on 2026-12-24 (signal ledger row 111), and supports nothing.
+
+<a id="idea-116"></a>
+### IDEA-116 · hold-foreign-instead-of-us-shares-after-a-dollar-fall
+
+`signal` · **status: unvalidated** · **7/15**
+*source:* the owner picked the dollar trend for more thought in a talk about the strategy pool on 2026-12-24. **The lead advised against a test; the owner asked for it to be done once** (goal G297). Written that day by a workflow agent, after three independent reads (an economist, a designer, a statistician), before any older dollar index and any fund return was read for this card.
+*inspired by:* [IDEA-051](#idea-051) · 来源：论文 · 负责人的方向
+*applies to:* the choice between US shares and shares of five rich countries inside a stock position that is always fully held; meant as a tilt of the base book's stock sleeve, not as a new source of return.
+<!-- edges -->
+*related:* [IDEA-051](#idea-051) the same dollar trend, but holding cash when the dollar rises; screened FAIL, and what looked useful there was being out of the market · [IDEA-093](#idea-093) the dollar read as a danger sign for the whole book, closed
+*card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `reachable` · role `alpha`
+*sketch:* at each month-end compare the dollar index (last Wednesday value at least ten days old) with its value 13 weeks before; if it fell, hold five rich countries' shares (EWA, EWC, EWG, EWQ, EWU) in equal parts for the next month, otherwise SPY → against a fixed mix with the same average foreign share. One construction, not searched.
+*eda:* 2026-12-24 (goal G297) · plan committed before any data run (DX42) · [EDA folder](../studies/2026-12-24_eda_dollar-fall-foreign-stocks/) · [plan](../studies/2026-12-24_eda_dollar-fall-foreign-stocks/eda_plan.md) · two counted looks at most, neither run
+*triage:* 2026-12-24 (goal G297) · **carded; waits for the lead's release of look 1** (the five funds against SPY, 2006-05 to 2021-12, seen years: it can stop the work and cannot support the idea) · blocked by: look 2 (1979-01 to 1996-03) needs a "go on" from look 1, then the owner's yes to three free downloads (Ken French's country file, `TWEX`, `TWEXMTHY`) and his sign-off · **No steady payer was found** in the years and countries that can still be read: only Germany from 1985 to early 1986 is documented. A yes would not say who pays; a no would say nothing about emerging markets · **Not a repeat:** IDEA-051 chose between foreign funds and cash, this chooses between two kinds of shares.
+
+**Statement.** After the dollar has fallen over a quarter, shares of rich countries outside the US earn more over the next month, in their own money and above their own short rate, than US shares do.
+
+**Thesis.**
+- *Economic rationale:* when the dollar has fallen, shares outside the US have shown US and other foreign funds a good return in dollars, and some central banks ease to slow the rise of their currency. If funds and easier money arrive over months and not at once, local prices keep rising for a while. The years 1979 to 1996 give one documented episode (Germany, 1985 to early 1986) and no steady payer.
+- *What it earns:* **mispricing** — shares of five rich countries would be too cheap against US shares just after a dollar fall, because the buying comes in steps. On the other side are local holders who sell to the first foreign buyers too early, and funds that buy last. Nobody is known to be forced, so nothing shows why others would not remove it.
+- *When it fails:*
+  - the dollar has fallen so far that exporters' profits suffer, as in Germany from spring 1986 · not measurable: `dollar_rally` marks only rises, and the lake has no profit forecasts by country
+  - foreign funds take their currency gains and sell, as US investors did after mid-1986 · not measurable: no monthly flows by country in the lake
+  - a fast dollar rise helps foreign exporters while the rule holds US shares · proxy `dollar_rally`
+  - a bear market moves all shares together and leaves nothing to choose · proxy `equity_bear`
+  - rates near zero leave no room for easier money (the proxy sees the US rate only) · proxy `zero_rates`
+  - a country's money does not follow the fall of the dollar index (Canada, Australia in 1985 and 1986) · not measurable: no regime proxy
+  - it is the markets' own price trend under another name · not measurable: no regime proxy; the second equation of the plan controls for it
+
+**Mechanism — who pays, why it persists.** The better known story is another one: companies that borrowed in dollars must cut back when the dollar rises. Its evidence comes from emerging markets after 2000, and the years nobody here has read hold rich countries only. What is left for rich countries is slow buying by foreign funds and slow easing by central banks. Both are choices, not duties, so the gain could disappear as soon as enough others buy early.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **2/5** | A story for a few months of buying, with one documented episode and no payer who must act. |
+| Durability | **2/5** | Published currency rules earned after costs until about 1990 and nothing from 1991 to 2005; the link between dollar and shares has changed size and sign over the decades. |
+| Testability | **3/5** | Look 1 needs nothing new. Look 2 needs two free public sources not in the lake, holds rich countries only, and overlaps two reserved windows (exceptions EXC-001 and EXC-002). |
+
+**Evidence so far.**
+| Source | What it says about this idea | What was read |
+|---|---|---|
+| Avdjiev, Bruno, Koch & Shin, BIS Working Paper 695, 2018 (*IMF Economic Review*, 2019) | **For a payer, elsewhere.** A stronger dollar cuts investment in 34 emerging economies (2001 to 2016); firms in tradable sectors invest more. The broad dollar matters most, not a rich-country index | full text, searched |
+| Froot, O'Connell & Seasholes, NBER Working Paper 6687, 1998 (*Journal of Financial Economics*, 2001) | **Against, for rich countries.** Flows of 1994 to 1998 forecast returns in emerging markets and not in developed ones | abstract |
+| Neely, Weller & Ulrich, *Journal of Financial and Quantitative Analysis*, 2009 | **Against durability.** Published currency rules after costs: average Sharpe 0.63 in 1976 to 1990, -0.01 from 1991 to mid-2005 | working paper |
+| Rapach, Strauss & Zhou, *Journal of Finance*, 2013 | **A rival.** Last month's US return forecasts 9 of 10 other rich markets, 1980 to 2010; the second equation controls for it | a digest page |
+| Ours: IDEA-051 with true release dates, 2006-01 to 2025-03, 10% volatility (a correction, not a trial) | **Not evidence for this rule.** Sharpe 0.45; 1.1% a year left after the base book, SPY and IEF (t 0.5). Its timing gain sat in the worst tenth of SPY's months, and this rule never leaves the market | rebuilt three times |
+
+**To test later.** Look 1, then at most look 2, then on a yes one screen on the funds and one final run after 2025-09-30. If it goes that far, the count is at least 16: the 12 versions declared by IDEA-051, its corrected re-read, two looks and one screen. Any later spec says that IDEA-051's book was picked out of 20 and later 45 saved books. Emerging markets need local-money returns from before 2000 with dated dollar debt or flows beside them; that is a new rule and a new count.
