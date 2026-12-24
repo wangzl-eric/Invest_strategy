@@ -57,6 +57,9 @@
 |---|---|---|---|---|---|
 | `all_series_are_averages` | returns | the nine yield series are all averages of the month, as the data notes say | a series moves with the US month-end and not with its own last month | **refuted** — month-end readings: CH, JP | AU {'own_lag': 0.38, 'us_average': 0.8, 'us_month_end': 0.56, 'us_next_minus_previous': 0.08}, CA {'own_lag': 0.26, 'us_average': 0.88, 'us_month_end': 0.61, 'us_next_minus_previous': -0.02, 'future_average': 0.98, 'future_last_week': 0.71}, CH {'own_lag': -0.03, 'us_average': 0.46, 'us_month_end': 0.67, 'us_next_minus_previous': 0.4}, DE {'own_lag': 0.32, 'us_average': 0.79, 'us_month_end': 0.62, 'us_next_minus_previous': 0.12, 'future_average': 0.96, 'future_last_week': 0.64}, FR {'own_lag': 0.31, 'us_average': 0.66, 'us_month_end': 0.51, 'us_next_minus_previous': 0.02}, GB {'own_lag': 0.34, 'us_average': 0.83, 'us_month_end': 0.69, 'us_next_minus_previous': 0.14, 'future_average': 0.97, 'future_last_week': 0.71}, JP {'own_lag': -0.0, 'us_average': 0.37, 'us_month_end': 0.53, 'us_next_minus_previous': 0.47, 'future_average': 0.68, 'future_last_week': 0.84}, SE {'own_lag': 0.31, 'us_average': 0.79, 'us_month_end': 0.6, 'us_next_minus_previous': 0.14}, US {'own_lag': 0.26, 'us_average': 1.0, 'us_month_end': 0.72, 'us_next_minus_previous': -0.01, 'future_average': 0.96, 'future_last_week': 0.71}, false_spread_vol_pct 5.08 |
 | `seven_comparable` | returns | enough is left on the seven comparable series, at a cost well below the carry | gross size above 10 times capital, or cost above half of the carry | holds — AU CA DE FR GB SE US, 2002-05 to 2021-12 | common 0.82, vol 2.54, gross 7.89, gross_low 5.64, gross_high 10.3, splits 210, months 236, carry_median_pct 4.79, carry_q25 3.51, carry_q75 7.14, one_way_a_year 3.1, places_changed_a_month 0.26, months_no_change 0.77, cost_low 0.56, trade_low 0.09, roll_low 0.47, cost_high 1.51, trade_high 0.24, roll_high 1.26, stock_r2 {'AU': 0.0, 'CA': 0.006, 'DE': 0.0, 'FR': 0.041, 'GB': 0.0, 'SE': 0.014, 'US': 0.127} |
+| `us_loss_is_about_both` | returns | the US loses against the others because stocks AND bonds fall, not only because Treasuries fall | the US does no worse when Treasuries and stocks fell than when Treasuries fell and stocks rose | **refuted** — percent a month at 8 years; a difference inside 0.1 counts as none | treasuries_and_stocks_fell {'months': 35, 'us': -0.48, 'us_median': -0.41}, treasuries_fell_stocks_rose {'months': 106, 'us': -0.45, 'us_median': -0.3}, mean_of_seven_and_stocks_fell {'months': 39, 'us': -0.07, 'us_median': -0.13}, mean_of_seven_fell_stocks_rose {'months': 98, 'us': -0.14, 'us_median': -0.03}, other_six_and_stocks_fell {'months': 38, 'us': 0.03, 'us_median': 0.05} |
+| `seven_is_not_one_position` | trace | with the seven countries the ranking is no longer one standing position | the US steep and one same country flat, together, in over half of the months of 2002-2021 | **refuted** — states only, no return | seven_2002_21 {'us_steep': 0.76, 'us_flat': 0.04, 'most_flat': 'AU', 'most_flat_share': 0.77, 'both': 0.61}, seven_2009_18 {'us_steep': 0.9, 'us_flat': 0.0, 'most_flat': 'AU', 'most_flat_share': 0.85, 'both': 0.8}, seven_2022_25 {'us_steep': 0.16, 'us_flat': 0.41, 'most_flat': 'SE', 'most_flat_share': 0.52, 'both': 0.09}, seven_us_minus_half_2002_21 {'us_steep': 0.46, 'us_flat': 0.22, 'most_flat': 'AU', 'most_flat_share': 0.71, 'both': 0.43}, nine_2002_21 {'us_steep': 0.79, 'us_flat': 0.14, 'most_flat': 'JP', 'most_flat_share': 0.77, 'both': 0.68}, nine_australia_flat_2002_21 0.7, gap_2002_21 1.32, gap_2002_21_without_us 1.09, fixed_average_share_2002_21 0.38 |
+| `failures_on_seven` | returns | the two failure rows that went the good way also do so without the month-end series | on the seven, pairs move closer in volatility spikes, or foreign bonds lose to the US in dollar rallies | holds — same month | vol_spike {'in_state': 0.66, 'other': 0.74, 'months': 13}, dollar_rally {'in_state': 0.09, 'other': -0.07, 'months': 26} |
 <!-- eda-checks:end -->
 
 **怎么读这张表。** “refuted” 有两种，要分开看。
@@ -64,7 +67,15 @@
 - **两条链条上的否定都是数据和算法的问题，不是经济逻辑的。** `approximation_matches_futures` 只在日本失败（单国相关 0.68，日本与英国、加拿大之差 0.68）；美国、英国、加拿大两两之差 0.93 至 0.95，德国 40 个月 0.87 至 0.92。`slope_is_futures_carry` 失败，月度相关只有美国 0.29、英国 0.11、加拿大 0.10。日本的原因清楚：第二张合约的价格 99% 的星期没有变过，是旧价；其余国家的价格在动（不变的星期不到 2%），对不上的原因没有查清。按年取中位数（事后加的），美国 0.96、英国 0.92，加拿大只有 0.46。所以“斜率就是期货的展期收益”在美国和英国大致成立，别国没有证实。
 - **两条失败情形的否定是好消息。** 美元大涨时外国国债没有一起输给美国（当月 +0.06% 对其余月份 −0.09%，26 个月）；波动率冲高时各国国债没有更同步（相关 0.48 对 0.59，13 个月）。月数都少。
 - `not_one_country` 按计划的线成立，但差一点：日本 77% 的月份在最平一头，美国 62% 在最陡一头。2009–2018 年两者同时成立的月份占 90%。那十年，按名次排队等于一直买美国、卖日本。
-- `not_stocks_in_disguise` 和 `rate_shock_splits` 的表里含瑞士和日本，口径不一致（见下）；页面用的是七国的数。
+- `not_one_country` 从 1986-12 算起，那时没有日本。九国凑齐以后（2002-04 至 2021-12），日本 77%、澳大利亚 70.5% 的月份都在最平一头：同一条线在这一段是越过的。结论“holds”靠的是前 15 年。
+- `not_stocks_in_disguise` 和 `rate_shock_splits` 的表里含瑞士和日本，口径不一致（见下）；页面用的是七国的数。`vol_spike_synchronises` 和 `dollar_rally_hits_foreign` 也含这两国，用七国重算（`failures_on_seven`）方向不变：0.66 对 0.74，+0.09% 对 −0.07%。
+- `own_central_bank` 的 −0.89 有一部分是恒等式：斜率里本来就减去了短期利率。有内容的是 10 年期利率跟得少：短期利率相对降 1 个百分点，10 年期利率只降约 0.29 个。
+
+**第二位执行者复核后加的三条（事后，2026-12-24），改了结论里的一句话。**
+
+- `us_loss_is_about_both`：第一版说“股票和美国国债都跌的月份，美国比七国平均少赚 0.48%，所以做空美国补的是股债齐跌”。这句话不成立。美国国债跌、股票涨的 106 个月，美国也少赚 0.45%：挑美国跌的月份，美国当然落后。改成按七国平均挑股债齐跌的 39 个月，美国是 −0.07%（中位数 −0.13%），没有差别。
+- `seven_is_not_one_position`：缩到七国，去掉了买美国、卖日本，换来买美国、卖澳大利亚：2002–2021 年同时成立的月份 61%，2009–2018 年 80%。美国 76% 的月份在最陡一头，只有 4% 在最平一头。去掉美国，差距的中位数从 1.32 降到 1.09，还有东西可看。美国斜率扣 0.5 个百分点，76% 变成 46%。
+- 信用利差也有同样的毛病：BAA10Y 是 Baa 减美国 10 年期，美国国债一涨它自己就变宽。这种月份美国多赚 0.85%；换成 Baa 减 Aaa（里面没有国债），只有 0.26%（中位数 0.18%）。
 
 **事后发现，影响最大的一条。** 瑞士和日本的 10 年期收益率不是月平均，是月末读数。证据有三：（1）2008–2021 年，这个月变动和上个月变动的相关，瑞士 −0.03、日本 0.00，其余七国 0.26 至 0.38；（2）它们和美国月末利率的相关（0.67、0.53）高于和美国月平均的（0.46、0.37），其余七国正相反；（3）日本期货和这条序列，按月末价算 0.84，按月平均价算 0.68，美国、英国、加拿大、德国正相反。同一个国家用月末减月平均，就有一年 5.1% 的假差异（用美国日数据算），和两国之间真实的差异一样大。所以凡是用到收益的地方改用七国（澳大利亚、加拿大、德国、法国、英国、瑞典、美国），斜率和名次仍用九国：斜率之差以百分点计，月末和月平均的差别（美国，标准差 0.14）比国家之间的差距小得多；对名次的影响没有单独算过。
 
@@ -87,7 +98,7 @@
 
 **P5 轮动。** 九国利率变动的第一个共同因子占 71%，第二个 10%，主要是日本和瑞士，上面那条口径问题能解释一部分。每次站在最陡位置平均 11.6 个月，中位数 3 个月：多数很短，少数很长。
 
-**P8 是不是换了名字的别的东西。** 名次相关：短期利率低 0.49，过去一年短期利率下降 0.17，10 年期利率水平 −0.07，过去一年 10 年期利率下降 −0.01。剩下的部分和股票同月的相关：美国 −0.36，法国 0.21，其余在 ±0.12 以内。和信用利差变动：美国 0.38，法国 −0.34。
+**P8 是不是换了名字的别的东西。** 名次相关：短期利率低 0.49，过去一年短期利率下降 0.17，10 年期利率水平 −0.07，过去一年 10 年期利率下降 −0.01。剩下的部分和股票同月的相关：美国 −0.36，法国 0.21，其余在 ±0.12 以内。和信用利差（BAA10Y）变动：美国 0.38，法国 −0.34；美国那个数含恒等式，见第 2 节。
 
 **资产本身（不是这张卡的做法）。** 七国各拿 8 年久期，1987–2021 年 420 个月，调到 10% 波动：一年 5.8%（扣短期利率，不扣成本），夏普 0.58（月平均使它高估一到两成），最大跌幅 −34%，股市最差的 42 个月平均 +1.2%。其中利差只占 1.6 个点，其余来自利率下降。
 
@@ -100,7 +111,7 @@
 | 波动率冲高、各国同步 | `vol_spike` | 没有找到，13 个月 |
 | 欧元区违约风险 | 没有现成代理；用法国减德国的收益率 | 找到：2011-11 单月 −4.26%，平常一个月 0.38%。意大利、西班牙没有数据 |
 | 股市最差的十分之一，43 个月（美国 36 个） | 八国股指平均 | 美国 +0.59%，瑞典 −0.36%，法国 −0.33%：做空美国会亏 |
-| 股票和美国国债都跌，35 个月 | 同上加美国 10 年期 | 美国 −0.48%，德国 +0.30%：做空美国会赚 |
+| 股票和七国国债平均都跌，39 个月 | 同上加七国平均 | 美国 −0.07%，德国 +0.30%，澳大利亚 −0.45%：美国没有特别。按美国国债自己挑月份得 −0.48%，那是恒等式 |
 
 ## 5. Spec choices
 
@@ -108,27 +119,31 @@
 
 - **国家：** 用口径一致的七国，去掉瑞士和日本。起点不变，仍是 1986-12（六国齐），美国 1993-01 加入。
 - **不改：** 用原始斜率排名，空一个月，不算滚动收益，同样的统计量，一次。
-- **一定要并列给出（计划已写）：** 逐个去掉国家，尤其是美国；去掉 2011–12 年；分年代；把收到的利差和随后的利率变动分开。七国里 2002–2021 年美国 76% 的月份最陡、澳大利亚 77% 最平，去掉美国以后还剩什么，比总数更要紧。
+- **一定要并列给出（计划已写）：** 逐个去掉国家，尤其是美国；去掉 2011–12 年；分年代；把收到的利差和随后的利率变动分开。七国里 2002–2021 年美国 76% 的月份最陡、澳大利亚 77% 最平，同时成立 61%；去掉美国以后还剩什么，比总数更要紧。
 - **交易：** 瑞典没有活跃的 10 年期期货，只作证据，不作仓位。法国（2012 年起）和澳大利亚的期货没有核对过的历史。
 
 ## 6. Economic case
 
 能做的理由：付钱的人和原因清楚，名次慢、晚知道一个多月也不要紧，换国家少（77% 的月份不用换）。按 10% 波动、约 7.9 倍国债算，七国利差中位数一年 4.8%，成本 0.6% 至 1.5%，大头是每季换合约。和股票基本无关。
 
-怀疑者会说四点。（1）2009–2018 年这是一个固定仓位，一次押注不是几十次。（2）美国的名次靠口径：扣掉 0.5 个百分点，它在最陡一头的时间从 62% 掉到 49%，在最平一头升到 41%。（3）近十年差距只剩一半，杠杆却更大。（4）公开论文里，把所有国债一直拿着（夏普 0.74）比按利差互比（0.52）更好（Koijen 等 2018，未扣成本，没有重做）。
+怀疑者会说四点。（1）2009–2018 年这是一个固定仓位，一次押注不是几十次；换成七国也一样（买美国、卖澳大利亚，80% 的月份）。（2）美国的名次靠口径：扣掉 0.5 个百分点，它在最陡一头的时间从 62% 掉到 49%，在最平一头升到 41%。（3）近十年差距只剩一半，杠杆却更大。（4）公开论文里，把所有国债一直拿着（夏普 0.74）比按利差互比（0.52）更好（Koijen 等 2018，未扣成本，没有重做）。
 
-对底仓的意义：它不替代久期。美国处在最平一头时，仓位做空美国国债，正好补股债齐跌的月份，代价是普通股灾里会亏。
+对底仓的意义：它不替代久期，也不是保险。七国里 2002–2021 年 76% 的月份它买美国国债，和底仓已有的久期同向；只有 4% 做空美国。股灾里买美国的一边会帮忙，股债齐跌时看不出美国和别国有差别。
 
 ## 7. Predictive looks
 
 Predictive looks: 0
 
-计划声明了一次（P7-1），没有运行。
+计划声明了一次（P7-1），没有运行。第二位执行者有权运行一次，条件是：计划先于数据提交、定义没有变、近似和期货的月相关在 0.9 以上、检验公平。第一条满足，后三条不满足，所以没有运行：
+
+- **定义要变。** 计划写的是从六国到九国的全部国家；建议是七国。改国家是看过数据（没有看过后来的收益）以后做的，要先把新写法定下来。
+- **照原样的九国不公平。** 日本的近似和期货只有 0.68；瑞士、日本是月末读数，和月平均相减，一年有约 5% 的假差异，而且月末读数比月平均晚半个月左右，“空一个月”对它们的意思也不同。
+- **七国里只有四国核对过。** 美国、英国、加拿大、德国 0.96 至 0.98（德国 40 个月）；澳大利亚、法国、瑞典没有核对过的期货。
 
 ## 8. Conclusion
 
 Recommendation: narrow
-Reason: 付钱的人、压力和痕迹三环都成立，规模和成本没有推翻它；失败的是这张卡的国家选择。瑞士和日本的收益率是月末读数，和其余七国的月平均混在一起，会造出一年约 5% 的假差异，日本期货也对不上 10 年期利率。缩小到口径一致的七国（澳大利亚、加拿大、德国、法国、英国、瑞典、美国），声明的那一次检验才有意义；去掉美国后如果归零，这个想法就只是一个固定仓位。
+Reason: 付钱的人、压力和痕迹三环都成立，规模和成本没有推翻它；失败的是这张卡的国家选择。瑞士和日本的收益率是月末读数，和其余七国的月平均混在一起，会造出一年约 5% 的假差异，日本期货也对不上 10 年期利率。缩小到口径一致的七国（澳大利亚、加拿大、德国、法国、英国、瑞典、美国），声明的那一次检验才有意义，但国家变了，要先改写再运行。缩小范围没有解决固定仓位：七国里 2002–2021 年六成的月份是买美国、卖澳大利亚；去掉美国后如果归零，就关闭。
 Concluded: 2026-12-24
 
 **计划之外的改动和失误。**
@@ -138,3 +153,4 @@ Concluded: 2026-12-24
 - `slope_is_futures_carry` 的按年中位数、`all_series_are_averages`、`seven_comparable` 都是事后加的，不算主要证据。
 - `carry_above_cost` 第一次运行时，规模取自 2002–2021 年，利差取自 1986–2021 年，口径不一，得 6.8%；改成同一段以后九国是 5.3%，七国 4.8%。结论不变。
 - 合约大小和最小跳动凭所知写下，没有联网核对。
+- 复核时改正：股债齐跌那句话（恒等式）、信用紧张的图（同样的毛病）、页面上 t 值的说明（它已经考虑相邻月连着动，第一版说没有）、两条失败情形改用七国、七国的固定仓位写进结论。复核用自己写的程序从原始文件重算，先看结论里的数字全部对上。

@@ -275,6 +275,7 @@ def slope_parts(ctx, last=TRAIN, k=12) -> pd.DataFrame:
             "short_rate": (a[:, 0] * a[:, 2]).mean() / v,
             "ten_year": (a[:, 0] * a[:, 1]).mean() / v,
             "corr_short": np.corrcoef(a[:, 0], -a[:, 2])[0, 1],
+            "ten_per_short": (a[:, 1] * -a[:, 2]).mean() / (a[:, 2] ** 2).mean(),
             "sd_change": np.sqrt(v),
             "n": len(a),
         }
@@ -850,6 +851,105 @@ def seven_comparable(ctx):
     return Outcome(
         "refuted" if bad else "holds", n, "AU CA DE FR GB SE US, 2002-05 to 2021-12"
     )
+
+
+# ------------------------------------------------------------------------ added by the second reader (post hoc, 2026-12-24)
+def bad_months(ctx) -> dict:
+    """The US against the seven in months when stocks and bonds fell, by WHOSE bonds are used to pick the months.
+
+    Months picked because Treasuries fell show a US loss against the others whatever stocks did: the state is made of the
+    return it is meant to explain. The mean of the seven leans to no country."""
+    x, st, us = stock_frames(ctx, TRAIN, ctx.x7)
+    q7 = ctx.q[AVG].reindex(x.index)
+    six, seven = q7[[c for c in AVG if c != "US"]].mean(axis=1), q7.mean(axis=1)
+    on = x["US"].notna()
+    pick = {
+        "treasuries_and_stocks_fell": (us < 0) & (st < 0),
+        "treasuries_fell_stocks_rose": (us < 0) & (st >= 0),
+        "mean_of_seven_and_stocks_fell": (seven < 0) & (st < 0),
+        "mean_of_seven_fell_stocks_rose": (seven < 0) & (st >= 0),
+        "other_six_and_stocks_fell": (six < 0) & (st < 0),
+    }
+    return {k: {"months": int((m & on).sum()), "us": x["US"][m & on].mean(), "us_median": x["US"][m & on].median(),
+                "by_country": x[m & on].mean()} for k, m in pick.items()}  # fmt: skip
+
+
+@eda_check(
+    link="returns",
+    implication="the US loses against the others because stocks AND bonds fall, not only because Treasuries fall",
+    refuted_if="the US does no worse when Treasuries and stocks fell than when Treasuries fell and stocks rose",
+    post_hoc=True,
+)
+def us_loss_is_about_both(ctx):
+    b = bad_months(ctx)
+    n = {k: {"months": v["months"], "us": _f(v["us"]), "us_median": _f(v["us_median"])} for k, v in b.items()}  # fmt: skip
+    gap_ = (
+        b["treasuries_and_stocks_fell"]["us"] - b["treasuries_fell_stocks_rose"]["us"]
+    )
+    return Outcome("holds" if gap_ < -0.1 else "refuted", n, "percent a month at 8 years; a difference inside 0.1 counts as none")  # fmt: skip
+
+
+def standing(ctx, cols, a, b, off=0.0) -> dict:
+    """Who sits at the two ends, on the same months for every country."""
+    s = ctx.sl.loc[a:b, cols].copy()
+    s["US"] = s["US"] - off
+    hi, lo = ends(s)
+    flat = lo.mean().idxmax()
+    return {
+        "us_steep": _f(hi["US"].mean()),
+        "us_flat": _f(lo["US"].mean()),
+        "most_flat": flat,
+        "most_flat_share": _f(lo[flat].mean()),
+        "both": _f((hi["US"] & lo[flat]).mean()),
+    }
+
+
+@eda_check(
+    link="trace",
+    implication="with the seven countries the ranking is no longer one standing position",
+    refuted_if="the US steep and one same country flat, together, in over half of the months of 2002-2021",
+    post_hoc=True,
+)
+def seven_is_not_one_position(ctx):
+    n = {
+        "seven_2002_21": standing(ctx, AVG, SAME, TRAIN),
+        "seven_2009_18": standing(ctx, AVG, "2009-01", "2018-12"),
+        "seven_2022_25": standing(ctx, AVG, "2022-01", LAST),
+        "seven_us_minus_half_2002_21": standing(ctx, AVG, SAME, TRAIN, 0.5),
+        "nine_2002_21": standing(ctx, ALL, SAME, TRAIN),
+        "nine_australia_flat_2002_21": _f(ends(ctx.sl.loc[SAME:TRAIN])[1]["AU"].mean()),
+        "gap_2002_21": _f(gap(ctx.sl.loc[SAME:TRAIN, AVG]).median()),
+        "gap_2002_21_without_us": _f(gap(ctx.sl.loc[SAME:TRAIN, [c for c in AVG if c != "US"]]).median()),
+        "fixed_average_share_2002_21": _f(fixed_share(ctx.sl.loc[SAME:TRAIN, AVG])),
+    }  # fmt: skip
+    return Outcome(
+        "refuted" if n["seven_2002_21"]["both"] > 0.5 else "holds",
+        n,
+        "states only, no return",
+    )
+
+
+@eda_check(
+    link="returns",
+    implication="the two failure rows that went the good way also do so without the month-end series",
+    refuted_if="on the seven, pairs move closer in volatility spikes, or foreign bonds lose to the US in dollar rallies",
+    post_hoc=True,
+)
+def failures_on_seven(ctx):
+    d = ctx.dy.loc["1993-02":TRAIN, AVG]
+    st = ctx.states["vol_spike"].reindex(d.index).dropna().astype(bool)
+    e = d.loc[st.index]
+    q = ctx.q.loc["2006-07":TRAIN, AVG] * BOOK_D
+    f = q[[c for c in AVG if c != "US"]].mean(axis=1) - q["US"]
+    dr = ctx.states["dollar_rally"].reindex(f.index).dropna().astype(bool)
+    f = f[dr.index]
+    n = {
+        "vol_spike": {"in_state": _f(mean_pair_corr(e[st])), "other": _f(mean_pair_corr(e[~st])), "months": int(st.sum())},
+        "dollar_rally": {"in_state": _f(f[dr].mean()), "other": _f(f[~dr].mean()), "months": int(dr.sum())},
+    }  # fmt: skip
+    v, w = n["vol_spike"], n["dollar_rally"]
+    bad = v["in_state"] > v["other"] or w["in_state"] < w["other"]
+    return Outcome("refuted" if bad else "holds", n, "same month")
 
 
 @eda_check(

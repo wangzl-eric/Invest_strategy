@@ -113,8 +113,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-24_eda_country-bond-carry` · complete · data to 2025-09-30
 
 - **Question**: When the level of world rates is taken out, do countries differ enough in the slope of their curves, for long enough and in turns, to make a carry position worth its leverage and its cost, and can the return be built from the monthly yields in the lake?
-- **Verdict**: Narrow (exploration agent, 2026-12-24; no decision yet): gaps between curves are real (median 1.63 points, 1986-2021), set by each country's own short rate, and ranks last months and turn over, but US steep and Japan flat held in 90% of months in 2009-2018. A neutral book needs about 7.9 times capital in bonds for 10% volatility. The Swiss and Japanese yields turned out to be month-end readings, not averages, so the declared look should use the seven comparable countries. No predictive look run.
-- **Next step**: lead: release P7-1 once on AU CA DE FR GB SE US, or stop here
+- **Verdict**: Narrow (exploration agent, 2026-12-24; no decision yet): gaps between curves are real (median 1.63 points, 1986-2021), set by each country's own short rate, and ranks last months and turn over, but US steep and Japan flat held in 90% of months in 2009-2018. A neutral book needs about 7.9 times capital in bonds for 10% volatility. The Swiss and Japanese yields turned out to be month-end readings, not averages, so the declared look should use the seven comparable countries. That does not remove the standing position: US steep and Australia flat together in 61% of months in 2002-2021. No predictive look run: the country set changed after the data, and the nine-country version is not a fair test.
+- **Next step**: lead: write the seven-country look (AU CA DE FR GB SE US) into the plan record as an amendment made before any forward return was seen, then release it once, with the US left out beside it; or stop here
 
 | Input | From | Check |
 |---|---|---|
@@ -122,6 +122,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | 3-month interbank rates of the same eight countries, monthly averages (Australia 1969-11 treated as missing) | lake `fred/macro/global/native` | signed-off |
 | share price indices of the same eight countries, monthly averages, without dividends | lake `fred/macro/global/native` | signed-off |
 | US 3-month bill, 5-year and 10-year Treasury yields (1970 to 1992 are reserved and not read), Baa spread, volatility index as a monthly state | lake `fred/macro/global/native` | signed-off |
+| Moody's Baa and Aaa yields, used only as the spread between the two (added by the second reader; it holds no Treasury) | lake `fred/macro/global/native` | signed-off |
 | Fed funds rate, US CPI, dollar index, as states | lake `fred/macro/global/native` | signed-off |
 | SPY, its trading days only (the calendar of regimes.py) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | 10-year bond futures of the US, UK, Canada, Japan and Germany, last price of each week | lake `pysystemtrade/futures_chain/pst/native` | signed-off — signed off for weekly and monthly returns and for the years before 2010-06 (SL-001) |

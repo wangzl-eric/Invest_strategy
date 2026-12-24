@@ -239,7 +239,7 @@
     },
     "note": "verdict on pairs with 60 months or more, each future per unit of its own duration",
     "error": null,
-    "seconds": 0.03
+    "seconds": 0.04
   },
   {
     "check": "slope_is_futures_carry",
@@ -320,7 +320,7 @@
     },
     "note": "percent of capital a year at 10% volatility, 2002-04 to 2021-12; the carry is what is collected if no yield moves",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.03
   },
   {
     "check": "not_stocks_in_disguise",
@@ -422,7 +422,7 @@
     },
     "note": "percent a month at 8 years",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.02
   },
   {
     "check": "dollar_rally_hits_foreign",
@@ -572,7 +572,7 @@
     },
     "note": "month-end readings: CH, JP",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.02
   },
   {
     "check": "seven_comparable",
@@ -614,7 +614,123 @@
     },
     "note": "AU CA DE FR GB SE US, 2002-05 to 2021-12",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.02
+  },
+  {
+    "check": "us_loss_is_about_both",
+    "link": "returns",
+    "implication": "the US loses against the others because stocks AND bonds fall, not only because Treasuries fall",
+    "refuted_if": "the US does no worse when Treasuries and stocks fell than when Treasuries fell and stocks rose",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "refuted",
+    "numbers": {
+      "treasuries_and_stocks_fell": {
+        "months": 35,
+        "us": -0.48,
+        "us_median": -0.41
+      },
+      "treasuries_fell_stocks_rose": {
+        "months": 106,
+        "us": -0.45,
+        "us_median": -0.3
+      },
+      "mean_of_seven_and_stocks_fell": {
+        "months": 39,
+        "us": -0.07,
+        "us_median": -0.13
+      },
+      "mean_of_seven_fell_stocks_rose": {
+        "months": 98,
+        "us": -0.14,
+        "us_median": -0.03
+      },
+      "other_six_and_stocks_fell": {
+        "months": 38,
+        "us": 0.03,
+        "us_median": 0.05
+      }
+    },
+    "note": "percent a month at 8 years; a difference inside 0.1 counts as none",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "seven_is_not_one_position",
+    "link": "trace",
+    "implication": "with the seven countries the ranking is no longer one standing position",
+    "refuted_if": "the US steep and one same country flat, together, in over half of the months of 2002-2021",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "refuted",
+    "numbers": {
+      "seven_2002_21": {
+        "us_steep": 0.76,
+        "us_flat": 0.04,
+        "most_flat": "AU",
+        "most_flat_share": 0.77,
+        "both": 0.61
+      },
+      "seven_2009_18": {
+        "us_steep": 0.9,
+        "us_flat": 0.0,
+        "most_flat": "AU",
+        "most_flat_share": 0.85,
+        "both": 0.8
+      },
+      "seven_2022_25": {
+        "us_steep": 0.16,
+        "us_flat": 0.41,
+        "most_flat": "SE",
+        "most_flat_share": 0.52,
+        "both": 0.09
+      },
+      "seven_us_minus_half_2002_21": {
+        "us_steep": 0.46,
+        "us_flat": 0.22,
+        "most_flat": "AU",
+        "most_flat_share": 0.71,
+        "both": 0.43
+      },
+      "nine_2002_21": {
+        "us_steep": 0.79,
+        "us_flat": 0.14,
+        "most_flat": "JP",
+        "most_flat_share": 0.77,
+        "both": 0.68
+      },
+      "nine_australia_flat_2002_21": 0.7,
+      "gap_2002_21": 1.32,
+      "gap_2002_21_without_us": 1.09,
+      "fixed_average_share_2002_21": 0.38
+    },
+    "note": "states only, no return",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "failures_on_seven",
+    "link": "returns",
+    "implication": "the two failure rows that went the good way also do so without the month-end series",
+    "refuted_if": "on the seven, pairs move closer in volatility spikes, or foreign bonds lose to the US in dollar rallies",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "holds",
+    "numbers": {
+      "vol_spike": {
+        "in_state": 0.66,
+        "other": 0.74,
+        "months": 13
+      },
+      "dollar_rally": {
+        "in_state": 0.09,
+        "other": -0.07,
+        "months": 26
+      }
+    },
+    "note": "same month",
+    "error": null,
+    "seconds": 0.0
   },
   {
     "check": "p7_carry_rank",

@@ -274,6 +274,17 @@ def macro(ctx) -> dict:
         "spread_wide": C.spread_x(ctx, ctx.x7).reindex(b.index)[wide].mean(),
         "spread_other": C.spread_x(ctx, ctx.x7).reindex(b.index)[~wide].mean(),
     }
+    # second reader: Baa minus the US ten-year widens by itself when Treasuries rally; Baa minus Aaa holds no Treasury
+    m = {k: C.nb.fred(k, "1993-01-01", str(ctx.clock.date())) for k in ("BAA", "AAA")}
+    e = m["BAA"] - m["AAA"]
+    e.index = e.index.to_period("M")
+    e = e.diff().dropna().loc[: C.TRAIN]
+    w2, x2 = e >= e.quantile(0.9), (ctx.x7 * C.BOOK_D).reindex(e.index)
+    out["credit_no_treasury"] = {
+        "months": int(w2.sum()),
+        "mean_by_country": x2[w2].mean(),
+        "median_us": x2["US"][w2].median(),
+    }
     return out
 
 
@@ -574,6 +585,7 @@ def main():
         "size": size(ctx),
         "sets": sets(ctx),
         "stress": stress(ctx),
+        "bad_months": C.bad_months(ctx),
         "cost": C.cost_table(ctx),
         "cost_seven": C.cost_table(ctx, C.AVG),
         "size_seven": C.neutral_size(ctx, C.AVG),

@@ -4,4 +4,6 @@
 - Data finding: the Swiss and Japanese 10-year series (OECD through FRED) behave as month-end readings, not monthly averages. The data tracker calls them averages; a data note is proposed to the lead, none written here.
 - Recommendation: narrow to AU CA DE FR GB SE US. The declared look (P7-1) was not run; no ledger row. Card status unchanged.
 - Files: `knowledge/studies/2026-12-24_eda_country-bond-carry/`, `knowledge/reports/IDEAS.md` (eda line), `alpha_research/research/card_reasons_zh.yaml`, `knowledge/studies/INDEX.md`
+- Second reader (same day): recomputed the page's conclusion numbers from the raw files with separate code, all match. Three post-hoc checks added. Corrected: the US loss in months when stocks and Treasuries both fell (-0.48%) is an identity (-0.45% when stocks rose; -0.07% when the mean of the seven picks the months); same fault in the credit-spread chart (BAA10Y holds the US ten-year; Baa minus Aaa gives 0.26% instead of 0.85%). The seven countries still make a standing US-against-Australia position in 61% of months in 2002-2021.
+- P7-1 left unrun on purpose: the country set changed after the data, and the nine-country version fails its own approximation test (Japan 0.68).
 - Status: COMPLETE

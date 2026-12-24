@@ -127,13 +127,27 @@ nb.bars(z[["gross"]], "做到 10% 波动要几倍的国债", "倍")
 
 # %% [markdown]
 # ## 7. 坏月份里，各国国债谁多赚谁少赚
-# 同一个月的数，只按股票和美国国债的涨跌分组。股市最差的十分之一月份里，美国国债比七国平均多赚 0.59%；股票和美国国债都跌的月份，少赚 0.48%。
+# 同一个月的数。股票和国债一起跌的月份，要看用谁的国债来挑：
+# 用美国自己的，美国少赚 0.48%，可是股票涨、美国国债跌的月份也少赚 0.45%，所以那是挑法造成的；用七国平均来挑，只有 -0.07%。
 
 # %%
-x, stock, us = C.stock_frames(ctx, C.TRAIN, ctx.x7)
-worst = stock <= stock.quantile(0.10)
-both = (stock < 0) & (us < 0)
-w = pd.DataFrame({"股市最差的月份": x[worst].mean(), "股债都跌的月份": x[both].mean()})
-print(int(worst.sum()), int(both.sum()))
+b = C.bad_months(ctx)
+lab = {
+    "treasuries_and_stocks_fell": "股票跌、美国国债跌",
+    "treasuries_fell_stocks_rose": "股票涨、美国国债跌",
+    "mean_of_seven_and_stocks_fell": "股票跌、七国平均跌",
+    "other_six_and_stocks_fell": "股票跌、其余六国跌",
+}
+w = pd.DataFrame({v: b[k]["by_country"] for k, v in lab.items()})
+print({v: b[k]["months"] for k, v in lab.items()})
 nb.table(w, 2, "比七国平均多赚多少（%，8 年久期）")
-nb.bars(w, "美国国债在两种坏月份里站在相反的两头", "当月，%")
+nb.bars(w.loc[["US"]].T, "美国落后，只在用美国国债来挑月份的时候", "当月，%")
+
+# %% [markdown]
+# ## 8. 只留七国，还是不是一个固定仓位
+# 美国最陡、澳大利亚最平同时成立的月份：2002 年 4 月到 2021 年占 0.61，2009 年到 2018 年占 0.80。改 `cols` 试别的国家。
+
+# %%
+cols = C.AVG
+for a, z in (("2002-04", "2021-12"), ("2009-01", "2018-12"), ("2022-01", "2025-08")):
+    print(a, z, C.standing(ctx, cols, a, z))
