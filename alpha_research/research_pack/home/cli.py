@@ -187,6 +187,8 @@ def _word_problems(root: Path, paths: list) -> list:
             reports.lines_of(text) if page else text.splitlines(), 1
         ):
             for old, new in words.found(line):
+                if page and old in words.NOT_YET_IN_PAGES:
+                    continue
                 if old not in said:
                     said.add(old)
                     where = f"{path}: 「{line.strip()[:40]}」" if page else f"{path}:{n}:"
@@ -252,7 +254,29 @@ def _reason_problems(root: Path, files: dict) -> list:
         date.today(),
         reasons_zh=told,  # as the page builds them: a Chinese reason can say that a card waits, and carries its ask
     )
-    return charter.unmatched_reasons(rows, told) + _choice_problems(rows)
+    return (
+        charter.unmatched_reasons(rows, told)
+        + _choice_problems(rows)
+        + _result_problems(rows)
+    )
+
+
+def _result_problems(rows: list) -> list:
+    """Every card but a method card says one result (G292). 还没检验 means that no recorded test exists, so the reason
+    beside it may not say 达标 or 不达标, the words for what a recorded test said.
+    """
+    from alpha_research.research_pack.home import page, words
+
+    bad = []
+    for r in rows:
+        key = page.result_key(r)
+        if r.bucket != "method" and key not in words.RESULT:
+            bad.append(f"{r.id}: the page shows no result, its records cannot be read")
+        elif key == "open" and not r.trials and "达标" in r.reason_zh:
+            bad.append(
+                f"{r.id}: 还没检验, but its reason says 达标 (card_reasons_zh.yaml: say it without the word)"
+            )
+    return bad
 
 
 def _choice_problems(rows: list) -> list:

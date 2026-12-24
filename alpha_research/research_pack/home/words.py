@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Dict, Iterable, List, Tuple
+from typing import Dict, FrozenSet, Iterable, List, Tuple
 
 import yaml
 
@@ -32,8 +32,15 @@ OLD: Dict[str, str] = {
     old: v["word"]
     for part in ("result", "state", "test")
     for v in TABLE[part].values()
-    for old in v.get("not", [])
+    for old in [*v.get("not", []), *v.get("not_in_texts", [])]
 }
+#: the old words a study page may still hold; a page of the home shows them as the new word all the same
+NOT_YET_IN_PAGES: FrozenSet[str] = frozenset(
+    old
+    for part in ("result", "state", "test")
+    for v in TABLE[part].values()
+    for old in v.get("not_in_texts", [])
+)
 #: a phrase that only looks like an old word is matched whole, and left as it is
 KEPT: Dict[str, str] = {p: p for p in TABLE["allowed"]}
 SHOWN: Dict[str, str] = {**TABLE["shown"], **OLD, **KEPT}

@@ -56,7 +56,7 @@ The band shows:
 - one line on what that kind is and is not;
 - the way back to 研究主页, and to the card when the file or a folder above it names one;
 - a door to the card's other page (exploration and backtest), when there is one;
-- where the card stands today (「这张卡现在：已结束（已关闭）」), with the link to the card's page: a page keeps the words of
+- where the card stands today (「这张卡现在：已结束，没通过。」, the card page's two labels), with the link to the card's page: a page keeps the words of
   the day it was made, the band says what came after (G284). It is read from the same card list as the home page;
 - on a notebook page, that it only shows, with the link to run it in JupyterLab.
 
@@ -116,12 +116,23 @@ without anyone touching the page:
 - **One folded line for researchers.** Run ids, model and row numbers, file and code names, PR titles and every English original
   go into one fold per block, 出处（给研究员看） (`page._origin`). Nothing of that kind stands in the open text.
 - **One word for one thing (G292, 2026-12-24).** The words are data in `alpha_research/research/words_zh.yaml` (word,
-  meaning, `not:` the old words it replaces); the pages read their labels and the key on the board from it, so a word is
-  changed there and nowhere else. A card carries at most two labels: one **result** (通过, 没通过, 还没检验) and one **state**
-  (等你决定, 在做, 排队, 停着, 可以入池, 已在策略池, 已结束, 方法卡). What one test said is 达标 or 不达标, in a sentence or a
-  table cell, never a label. A run that cleared its own test on a card that did not pass says 检验达标 with 但… under it
-  (`page._result`, the reason in at most 12 characters). The key stands under the board's heading with a fold that says what
-  each word means (`page._labels`).
+  meaning, `not:` the old words it replaces; `not_in_texts:` the same for a word that study pages written earlier still
+  hold, which `home check` does not refuse there yet). The pages read their labels and the key on the board from it, so a
+  word is changed there and nowhere else.
+- **Every card but a method card says exactly one result** (通过, 没通过, 还没检验; `page.result_key`), beside one **state**
+  (等你决定, 在做, 排队, 停着, 可以入池, 已在策略池, 已结束, 方法卡). The tile, the card's page, the pipeline list, the basket
+  and the filters all read it from that one function. No result is shown only where the ledger or the card's own records
+  cannot be read, and `home check --reports` names such a card.
+- **The recorded verdict is not a third label** (`page.verdict_said`). What the two labels already say (已关闭, 等条件,
+  先放着, 可以放进策略池, …) is left out; the rest (the lead's narrowing, how many trials missed) is a plain sentence before
+  the reason, on the card's page and in the pipeline list, where the step the card reached stands small under the labels.
+- **达标 and 不达标 are what one recorded test said,** in a sentence or a table cell, never a label. A card with no
+  recorded test may not use them in its reason (refused by `home check --reports`). A run that cleared its own test on a
+  card that did not pass is never only 检验达标: the tile says 检验达标 with 但… under it (`page._result`), and the caption
+  under the chart and the backtest door say 检验达标，但…，所以没通过 (`page._blocked_pass`; the reason in at most 12
+  characters).
+- The key stands under the board's heading, and again on 策略卡片, with a fold that says what each word means
+  (`page._labels`).
 - **等你决定 never stands alone.** Beside it: one sentence on what is to be chosen and the reply that settles it, on the
   tile and on the card page (`page._choice`), from the question in the lead's file that names the card, else from the card's
   `ask:` with its `reply:`. The card's page also shows the whole question under the reason (`page._whole_question`), which
@@ -174,8 +185,8 @@ text under them names (blue the book, grey the baseline, orange the pool).
 **Nothing is cut.** No `line-clamp`, no `…`, no scrolling inside a panel: a long name wraps and the page scrolls. A test
 holds it (`test_no_sentence_is_cut`).
 
-**The verdict stands once.** A card page whose verdict sentence opens with 通过 or 没通过 shows no pill with the same word
-above it, and the note on what a pass does not mean follows the sentence.
+**The result is always a label.** A card page draws the state and the result under its title, with the note on what a
+pass does not mean right below, and then the reason.
 
 ## Layout (G213)
 
@@ -583,8 +594,8 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   cover, and the switch 显示试算的曲线 hides those curves. No such cover exists on 2026-12-21: every late row is
   a trial. Whether sandbox curves are shown at all is open question Q8 of the reporting charter draft.
 - **Order and filters.** Pool first, then cards that passed, then cards with a curve, then a run without one, then an exploration's
-  figure, then words, newest first in each. In the live page, a search box and filters for status (通过, 没通过 and
-  the pills), family and order run in the page. The static copy
+  figure, then words, newest first in each. In the live page, a search box, a filter for the result (通过, 没通过,
+  还没检验), one for the state, one for the family, a tick box for 有回测曲线 and the order run in the page. The static copy
   has no script.
 - **Model ids.** Every curve on the page is a model in the lineage registry (G146). The covers' screens and condition
   tests were entered by G213 as M-150 to M-191, two more by G233 (M-213 to M-216), each with its `run`, and its
@@ -603,10 +614,11 @@ tell what had passed. `pipeline.Row.outcome` holds it:
 |---|---|---|
 | A book of the card is in the pool (not retired) | 通过 · 已在策略池 | the `strategy_pool` table |
 | The owner said so | 通过 · 可以入池 | the card's line `*pool pick:* YYYY-MM-DD · <one sentence>` |
-| Tested, and finished without either | 没通过 · 已结束 | the ledger, the lead's close, a no-go review |
-| The newest run cleared its test, nobody has decided | 在做 · 检验达标，主管在复核能不能入池 | the ledger |
-| Not tested | 还没检验 | |
-| Tested and still open | no result label | |
+| Ended without either, with or without a formal test | 没通过 · 已结束 | the ledger, the lead's close, a no-go review |
+| Open, and every recorded run missed its test | 没通过 · its state | the ledger |
+| The newest run cleared its test, nobody has decided | 还没检验 · 在做, the sentence 检验达标，主管在复核能不能入池 | the ledger |
+| Open, never tested | 还没检验 · its state | |
+| The ledger or the card's records cannot be read | no result label | |
 
 - **The test's own words.** What one run's test said is 达标 or 不达标 (`pipeline.RUN_ZH`), on the cover, in the timeline
   and in the weekly table. A cleared test is not enough: IDEA-049 and IDEA-067 cleared theirs and are 没通过, because a
@@ -636,7 +648,7 @@ Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-
 | 池子里的 | `strategy_pool`, everything not retired, each read by its own run; its line says how far it has come (候选, 模拟盘, 实盘) and what the ledger's verdict leaves to say of its formal review (M-010: 已在策略池, 候选，总评审还没达标) |
 | 通过的，还没进池子 | the cards the page calls 通过 (`Row.outcome`, above); there is no second rule |
 | 现有底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate. Its line says what it is, the old base book without its trend gate and its drawdown tiers, then the aim and what came of it, as the lineage registry does: equal risk was the aim, stocks take 30% of the risk and Treasuries 9% |
-| 没通过或还没定论的 | every other card whose recorded run saved its daily returns, by the one run that stands on its cover, behind a switch that is off, each marked. A card's other runs are not on the shelf; never a sandbox curve |
+| 没通过或还没检验的 | every other card whose recorded run saved its daily returns, by the one run that stands on its cover, behind a switch that is off, each marked. A card's other runs are not on the shelf; never a sandbox curve |
 
 A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the covers do,
 and its labels are this page's own (已在策略池, 可以入池). Each line says in words which saved book it is (long only, long and short,
@@ -659,7 +671,7 @@ for that reason, and the shelf says so.
 
 **What it says first.** The bold line of a result is the answer, 值不值得加进池子, strategies from outside the pool with the same answer in one clause; the
 basket's numbers stand under it. With nothing from outside there is no answer to give, and the numbers are the bold line. How a card
-stands (卡片没通过, 还没有定论) is said there, or in a line of its own where the answer is another one, not in both. No number of a
+stands (卡片没通过, 卡片还没检验) is said there, or in a line of its own where the answer is another one, not in both. No number of a
 decision and no name from the code stands on the page.
 
 **What it computes** (`alpha_research/portfolio/basket.py`, pure functions):
@@ -687,7 +699,7 @@ decision and no name from the code stands on the page.
   $r$ it is $w(w + (1-w)r) / (w^2 + (1-w)^2 + 2w(1-w)r)$ (`Added.little_risk`), 4% for IDEA-070 long only, and below 0 for a book whose
   correlation with the pool is under about -0.11 (还抵掉一点风险). Clearing the hurdle and still doing worse in the third column is normal: half is
   too much. When its own Sharpe and the hurdle are 0.00 apart,
-  the answer is 和门槛一样高，加不加差不多. A strategy that has not passed is told 卡片没通过，先不能加 or 还没有定论，先不能加, by its card's own
+  the answer is 和门槛一样高，加不加差不多. A strategy that has not passed is told 卡片没通过，先不能加 or 卡片还没检验，先不能加, by its card's own
   pill, even above its hurdle, and a long-short one 只作比较.
 - **On paper and share by share.** Where the run has a saved replay (`stages/05b_native/native_returns_<book>.parquet`; whole
   shares, the next open, IBKR's commissions, slippage), its Sharpe stands beside the saved book's, both above cash. More than 0.10

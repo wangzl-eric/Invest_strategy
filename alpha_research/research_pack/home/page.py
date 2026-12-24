@@ -403,14 +403,16 @@ SCRIPT = """
   function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
   function keep() {
     var open = {}; box.querySelectorAll('details[data-k]').forEach(function (d) { open[d.dataset.k] = d.open; });
-    var f = { q: val('rh-q'), st: val('rh-fst'), fam: val('rh-ffam'), sort: val('rh-fsort') };
+    var f = { q: val('rh-q'), res: val('rh-fres'), st: val('rh-fst'), fam: val('rh-ffam'), sort: val('rh-fsort') };
+    var cv = document.getElementById('rh-fcurve'), curve = !!(cv && cv.checked);
     var sbx = document.getElementById('rh-sbx'), shown = sbx ? sbx.checked : true;
     return function () {
       box.querySelectorAll('details[data-k]').forEach(function (d) { if (d.dataset.k in open) d.open = open[d.dataset.k]; });
-      [['rh-q', f.q], ['rh-fst', f.st], ['rh-ffam', f.fam], ['rh-fsort', f.sort]].forEach(function (p) {
+      [['rh-q', f.q], ['rh-fres', f.res], ['rh-fst', f.st], ['rh-ffam', f.fam], ['rh-fsort', f.sort]].forEach(function (p) {
         var e = document.getElementById(p[0]); if (e && p[1]) e.value = p[1];
       });
       var s2 = document.getElementById('rh-sbx'); if (s2) s2.checked = shown;
+      var c2 = document.getElementById('rh-fcurve'); if (c2) c2.checked = curve;
       filter();
     };
   }
@@ -427,12 +429,13 @@ SCRIPT = """
   function filter() {
     var gal = box.querySelector('.rh-gal'); if (!gal) return;
     var words = val('rh-q').toLowerCase().split(/\\s+/).filter(Boolean), st = val('rh-fst'), fam = val('rh-ffam');
+    var res = val('rh-fres'), cv = document.getElementById('rh-fcurve'), curve = !!(cv && cv.checked);
     var cards = Array.prototype.slice.call(gal.querySelectorAll('.rh-sc')), shown = 0;
     cards.forEach(function (c) {
       var hay = (c.getAttribute('data-q') || '').toLowerCase(), d = c.dataset;
       var ok = words.every(function (w) { return hay.indexOf(w) >= 0; })
         && (!fam || d.fam === fam)
-        && (!st || (st === 'top' ? d.out === 'pass' : st === 'failed' ? d.out === 'fail' : st === 'curve' ? d.curve === '1' : d.st === st));
+        && (!res || d.out === res) && (!st || d.st === st) && (!curve || d.curve === '1');
       c.classList.toggle('rh-hide', !ok); if (ok) shown++;
     });
     var by = val('rh-fsort') || 'rank';
@@ -443,8 +446,8 @@ SCRIPT = """
     }).forEach(function (c) { gal.appendChild(c); });
     var cnt = document.getElementById('rh-gcnt'); if (cnt) cnt.textContent = shown + ' / ' + cards.length + ' 张卡';
   }
-  root.addEventListener('input', function (e) { if (e.target && /^rh-(q|fst|ffam|fsort)$/.test(e.target.id)) filter(); });
-  root.addEventListener('change', function (e) { if (e.target && /^rh-(fst|ffam|fsort)$/.test(e.target.id)) filter(); });
+  root.addEventListener('input', function (e) { if (e.target && /^rh-(q|fres|fst|ffam|fsort|fcurve)$/.test(e.target.id)) filter(); });
+  root.addEventListener('change', function (e) { if (e.target && /^rh-(fres|fst|ffam|fsort|fcurve)$/.test(e.target.id)) filter(); });
   var tip = document.createElement('div'); tip.id = 'rh-tip'; root.appendChild(tip);
   function show(e) {
     var t = e.target.closest && e.target.closest('[data-tip]'); if (!t) return;
@@ -599,7 +602,16 @@ def _no_page(
         if _explored(row):
             return "探索已做完，还没做成报告页"
         return "没有单独的探索分析" if tested or (got and got.backtest) else "还没有探索分析"
-    return "检验做过了，回测报告还没有生成" if tested else "还没做过正式检验"
+    return "检验做过了，回测报告还没有生成" if tested else _untested(row)
+
+
+def _untested(r: pipeline.Row) -> str:
+    """That a card has no formal test, said as it is: one that has ended will not get one (G292)."""
+    if r.bucket != "done":
+        return "还没做过正式检验"
+    if r.stage == "idea":
+        return "想法阶段就关闭了，没做检验"
+    return f"{'探索后就' if r.edas else ''}关闭了，没做正式检验"
 
 
 def _borrowed(row: pipeline.Row, pk: Any) -> str:
@@ -683,6 +695,12 @@ def _doors(row: pipeline.Row, links: Links, v: Optional["state.View"] = None) ->
         ]
         meta = "，".join(filter(None, notes))
         told = links.said(page)
+        if (
+            kind == reports_mod.BACKTEST
+            and told.rstrip("。") == "检验达标"
+            and result_key(row) == "fail"
+        ):
+            told = f"{_blocked_pass(row)}。"
         switch = (
             f'<p class="dver">{a(links.page(pk.versions["zh"]), "中文")} · {a(links.page(pk.versions["en"]), "English")}</p>'
             if pk.versions
@@ -1223,7 +1241,6 @@ def _card_means(
     owners: FrozenSet[str] = frozenset(),
 ) -> str:
     n = len(all_rows)
-    verdicts = [r.verdict for r in all_rows]
     if name == "active":
         return f"{n} 张里，{_moving(all_rows, owners)}。"
     if name == "pool":
@@ -1231,15 +1248,19 @@ def _card_means(
     if name == "queued":
         return f"{n} 张已经能检验，还没有人开始；它们是下一批研究的来源。"
     if name == "done":
-        failed = sum(x.startswith("试验") for x in verdicts)
-        closed = sum(x in ("已关闭", "初筛时关闭") for x in verdicts)
+        tested = sum(bool(x.trials) for x in all_rows)
+        said = (
+            "有几张的记录读不出来，结果现在说不准；"
+            if any(x.unsure for x in all_rows)
+            else f"都标“没通过”：{tested} 张做过正式检验，{n - tested} 张没做就关闭了；"
+        )
         cleared = [r.id for r in all_rows if any(t.verdict == "PASS" for t in r.trials)]
         later = (
             f"检验达标、后来被别的条件或复查挡下的有 {len(cleared)} 张（{'、'.join(cleared)}），也算没通过；"
             if cleared
             else ""
         ) + f"通过的卡不在这里，它们在“推进中”或“{pipeline.LIST_ZH['pool']}”。"
-        return f"{n} 张里，{failed} 张是试验不达标，{closed} 张是探索后或初筛时关闭；{later}"
+        return f"{n} 张{said}{later}"
     if name == "held":
         return f"{n} 张暂时不能往前走；每行的原因就是它在等什么。"
     return f"{n} 张是方法卡，不单独做试验，它们的结论用在别的研究里。"
@@ -1272,8 +1293,8 @@ def _card_rows(
         out.append(
             [
                 f"{a(links.topic(r.id), r.id)}<br>{esc(r.zh or r.slug)}{_unread(r)}",
-                f"<b>{esc(r.verdict)}</b><br><span class='mute small'>{pipeline.STAGE_ZH[r.stage]}</span>",
-                *([_why(r)] if why else []),
+                f"{_pill(card_state(r, owners))}{_outcome_pill(r)}<br><span class='mute small'>{pipeline.STAGE_ZH[r.stage]}</span>",
+                *([esc(verdict_said(r)) + _why(r)] if why else []),
                 f'<span class="date">{esc(r.date[5:] if r.date[:4] == "2026" else r.date)}</span>',
                 both,
             ]
@@ -1287,7 +1308,7 @@ def _card_rows(
     return _table(head, out, stack=True).replace(
         "<table class=stack>", '<table class="cards stack">'
     ) + _read(
-        "每行一张卡：先是它现在的结论和走到哪一步，再是原因、最近一次有动静的日期和报告。点卡号看它的来龙去脉。" if how else "",
+        "每行一张卡：先是它的状态和结果，下面一行小字是走到哪一步；再是原因、最近一次有动静的日期和报告。点卡号看它的来龙去脉。" if how else "",
         means,
     )
 
@@ -1370,18 +1391,18 @@ def _pill(key: str, text: str = "") -> str:
 def _chip(r: pipeline.Row, links: Links, owners: FrozenSet[str]) -> str:
     st = card_state(r, owners)
     return (
-        f'<a class="chip" href="{esc(links.topic(r.id))}" title="{esc(r.zh or r.slug)} · {esc(r.verdict)}">'
+        f'<a class="chip" href="{esc(links.topic(r.id))}" title="{esc(r.zh or r.slug)} · {stands(r, owners)}">'
         f'<div class="top2"><span class="id">{r.id}</span>{_pill(st)}</div>'
         f'<div class="nm">{esc(r.zh or r.slug)}</div></a>'
     )
 
 
-def _labels() -> str:
+def _labels(fold: str = "labels") -> str:
     """The two labels a card can carry, every word of them, with a fold that says what each means (G292)."""
     states = "".join(_pill(k) for k in LIVE)
     results = "".join(_pill(k, words.RESULT[k]) for k in words.RESULT)
     return f'<div class="keys">状态 {states}　结果 {results}</div>' + _fold(
-        "labels",
+        fold,  # its own on each tab, so that opening one leaves the other as it was
         "一张卡最多两个标签：状态和结果。每个词是什么意思",
         '<dl class="words">'
         + "".join(f"<dt>{esc(w)}</dt><dd>{esc(m)}</dd>" for w, m in words.MEANS.items())
@@ -1845,7 +1866,7 @@ def _team(v: state.View, links: Links) -> str:
             ["做什么", "状态", "种类"],
             [
                 [
-                    esc(g.line) + note(g),
+                    esc(words.plain(g.line)) + note(g),
                     _pill(g.status, STATUS_ZH[g.status]),
                     effort.KIND_ZH[g.kind],
                 ]
@@ -2291,9 +2312,10 @@ def _stage_words(r: pipeline.Row) -> Tuple[str, str]:
             head = "探索做完，先缩小范围"
         else:
             head = "探索做完了" if concluded else "正在做探索"
-        return (head, "还没做过正式检验")
+        return (head, "没做正式检验" if done else "还没做过正式检验")
     if r.stage == "precheck":
-        return (f"{pipeline.STAGE_ZH['precheck']}写好了", "还没做过正式检验")
+        why = "关闭了，没做正式检验" if done else "还没做过正式检验"
+        return (f"{pipeline.STAGE_ZH['precheck']}写好了", why)
     if r.stage == "idea":
         if done:
             return ("想法阶段就关闭了", "没有做检验")
@@ -2315,8 +2337,9 @@ def _foot(r: pipeline.Row, f: Optional[figures.Figure], tried: bool, lost: bool)
     if r.stage == "idea" and r.bucket != "done":
         return "还没开始"
     if f.growth or tried:
-        return "没做过正式检验；图是探索时的试算"
-    return "还没做过正式检验"
+        said = _untested(r) if r.bucket == "done" else "没做过正式检验"
+        return f"{said}；图是探索时的试算"
+    return _untested(r)
 
 
 def _rank(
@@ -2459,12 +2482,19 @@ def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) ->
 
 
 def result_key(r: pipeline.Row) -> str:
-    """The card's one result, of words.RESULT's keys (DX186, G292): 通过, 没通过, or 还没检验 for an open card with no
-    recorded run. '' where none of them is true: a tested card still open, one closed without a test, a method card.
+    """The card's one result, of words.RESULT's keys (DX186, G292). Every card but a method card has exactly one: 通过 by
+    its outcome; 没通过 once it has ended, with or without a formal test, or while every recorded run of an open one
+    missed; 还没检验 (还没有结论) for the other open cards. '' for a method card, and where the records could not be
+    read: nothing is claimed then.
     """
     if r.outcome:
         return r.outcome
-    return "open" if r.bucket not in ("done", "method") and not r.trials else ""
+    if r.bucket == "method" or r.unsure:
+        return ""
+    if r.bucket == "done":
+        return "fail"
+    ran = [t.verdict for t in r.trials]
+    return "fail" if ran and "PASS" not in ran else "open"
 
 
 def _outcome_pill(r: pipeline.Row) -> str:
@@ -2472,10 +2502,50 @@ def _outcome_pill(r: pipeline.Row) -> str:
     return _pill(key, words.RESULT[key]) if key else ""
 
 
-def said_by_verdict(r: pipeline.Row) -> bool:
-    """The verdict sentence opens with the outcome's word, so no pill above it repeats the word (G272)."""
-    word = pipeline.OUTCOME_ZH.get(r.outcome, "")
-    return bool(word) and bool(re.match(rf"{word}(?:：|$)", r.verdict))
+#: recorded verdicts that say no more than the card's two labels do (G292); a page leaves them out
+_SAID_BY_LABELS = frozenset(
+    ("已关闭", "初筛时关闭", "等条件", "还没开始", "不做试验", "主管决定：先放着", "通过：可以放进策略池", "策略池：候选")
+)
+#: the others, where the record's short form reads better as a sentence
+_AS_SAID = {
+    "设定已写，没跑": "检验设定写好了，还没跑",
+    "计划已写，没跑": "探索计划写好了，还没跑",
+    "重新打开，还没检验": "重新打开了",
+}
+
+
+def verdict_said(r: pipeline.Row) -> str:
+    """What the card's recorded verdict adds to its two labels, as plain sentences before its reason; often nothing.
+    ``r.verdict`` itself keeps its words.
+    """
+    head, _, off = r.verdict.partition("；另有 ")
+    if head in _SAID_BY_LABELS:
+        head = ""
+    elif head.startswith(
+        "主管决定："
+    ):  # the colon stays: the friends' edition drops the lead by it
+        if r.trials:  # it was tested: what is put off is another test
+            head = head.replace("先不检验", "先不做新的检验")
+    elif head.startswith("挑错复查："):
+        head = head.replace("：", "的结论是", 1)
+    elif head.startswith("策略池："):
+        head = head.replace("策略池：", "在策略池里是", 1) + "阶段"
+    elif head.startswith("建议"):
+        head = f"探索{head}"
+    head = _AS_SAID.get(head, head)
+    return "".join(f"{x}。" for x in (head, off and f"另有 {off}") if x)
+
+
+def stands(r: pipeline.Row, owners: FrozenSet[str] = frozenset()) -> str:
+    """The card's two labels in words, for a place that takes no pills (a hover line, the family list, a page's band)."""
+    state_zh = STATE_ZH[card_state(r, owners)]
+    key = result_key(r)
+    return f"{state_zh}，{words.RESULT[key]}" if key else state_zh
+
+
+def _blocked_pass(r: pipeline.Row) -> str:
+    """The whole of it for a card that did not pass although a run of it cleared its own test: never only 检验达标."""
+    return f"检验达标，但{words.plain(r.short or '被别的条件挡下')}，所以没通过"
 
 
 def _pass_note(r: pipeline.Row) -> str:
@@ -2686,7 +2756,7 @@ def _scard(
     pills = _pill(st) + _outcome_pill(r)
     return (
         f'<div class="sc{" sandbox" if c and c.sandbox else ""}" data-q="{esc(hay)}" '
-        f'data-st="{st}" data-fam="{esc(fam)}" data-date="{esc(r.date)}" data-out="{r.outcome}" data-rank="{_rank(r, c, f)}" data-curve="{int(bool(c and c.curve))}">'
+        f'data-st="{st}" data-fam="{esc(fam)}" data-date="{esc(r.date)}" data-out="{result_key(r)}" data-rank="{_rank(r, c, f)}" data-curve="{int(bool(c and c.curve))}">'
         f'<a class="go" href="{esc(links.topic(r.id))}"><div class="cv">{cover}</div><div class="in2">'
         f'<div class="top2"><span class="id">{r.id}</span><span>{pills}</span></div>'
         + _pass_note(r)
@@ -2762,11 +2832,16 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
         '<div class="gtools">'
         + (
             '<input id="rh-q" type="search" placeholder="搜索：卡号、名字、主题、状态或运行" aria-label="搜索策略卡片">'
-            '<label>状态 <select id="rh-fst"><option value="">全部</option><option value="top">通过（能进或已在策略池）</option>'
-            '<option value="failed">没通过</option>'
-            '<option value="curve">有回测曲线</option>'
+            '<label>结果 <select id="rh-fres"><option value="">全部</option>'
+            + "".join(
+                f'<option value="{k}">{esc(w)}</option>'
+                for k, w in words.RESULT.items()
+            )
+            + "</select></label>"
+            '<label>状态 <select id="rh-fst"><option value="">全部</option>'
             + "".join(f'<option value="{k}">{STATE_ZH[k]}</option>' for k in LIVE)
             + "</select></label>"
+            '<label><input type="checkbox" id="rh-fcurve"> 有回测曲线</label>'
             '<label>类别 <select id="rh-ffam"><option value="">全部</option>'
             + "".join(
                 f'<option value="{esc(f)}">{esc(FAMILY_ZH.get(f, f))}</option>'
@@ -2783,7 +2858,9 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
     )
     return findings_view.market_line(
         v, links
-    ) + '<p class="read"><b>怎么看：</b>蓝线是这本账，灰线是对照，都按 10% 波动画，越陡越好。' "左上角写着“探索图”的不是检验结果。“通过”只给能进策略池的。</p>" + (
+    ) + '<p class="read"><b>怎么看：</b>蓝线是这本账，灰线是对照，都按 10% 波动画，越陡越好。' "左上角写着“探索图”的不是检验结果。“通过”只给能进策略池的。</p>" + _labels(
+        "labels-gal"
+    ) + (
         '<input type="checkbox" class="sbx" id="rh-sbx" checked>' if sandbox else ""
     ) + tools + '<div class="gal" data-drawn>' + "".join(
         _tile_of(
@@ -2813,19 +2890,23 @@ def _gallery_notes(
         "“强在”“弱在”由脚本从每日收益算：和标普 500 比赚得多少、跌得多深、同不同步，标普最差的那十分之一月份里跟不跟着跌。它说的是历史，不是检验。"
         "检验达标、但被别的条件或复查挡下的，也写“没通过”。"
         f"{STATE_ZH['pool']}的和通过的排在最前，然后是有曲线的，再是有探索图的。"
-        + ("可以按状态、类别筛，按最近动静排。" if live else "静态副本不能筛选和搜索。")
+        + ("可以按结果、状态、类别和有没有回测曲线筛，按最近动静排。" if live else "静态副本不能筛选和搜索。")
         + ("右上的开关隐藏试算的曲线。" if sandbox else ""),
         "账本读不到，有几张通过、几张检验过，现在说不准。"
         if v.db_problem
-        else f"{len(rows)} 张卡（方法卡不算）里，{sum(r.outcome == 'pass' for r in rows)} 张通过，"
-        f"{sum(r.outcome == 'fail' for r in rows)} 张没通过，其余没检验过或还没做完。{len(run)} 张有正式检验，其中 {len(drawn)} 张画出了曲线"
+        else f"{len(rows)} 张卡（方法卡不算）里，"
+        + "，".join(
+            f"{sum(result_key(r) == k for r in rows)} 张{w}"
+            for k, w in words.RESULT.items()
+        )
+        + f"。{len(run)} 张有正式检验，其中 {len(drawn)} 张画出了曲线"
         + (
             f"，{len(run) - len(drawn)} 张没有保存每天的收益（封面写“{curves.MISSING}”）"
             if len(run) > len(drawn)
             else ""
         )
         + (f"；试算的曲线有 {len(sandbox)} 条" if sandbox else "")
-        + f"。其余 {len(rows) - len(run)} 张还没做过正式检验，其中 {len(v.figures)} 张的封面是探索图。",
+        + f"。其余 {len(rows) - len(run)} 张没有正式检验，其中 {len(v.figures)} 张的封面是探索图。",
     )
 
 
@@ -3122,26 +3203,23 @@ def topic(
     steps = "".join(step(n, s) for n, s in enumerate(pipeline.STAGES))
     cover = v.covers.get(row.id)
     theme = next((t["zh"] or t["theme"] for t in v.themes if row.id in t["cards"]), "")
-    why = _why(row, fold=False)
-    told = said_by_verdict(row)
+    why = esc(verdict_said(row)) + _why(row, fold=False)
     head = f'<div class="thead tmain"><div class="ttext"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　{row.id}' + (
         f"　主题：{esc(theme)}" if theme else ""
-    ) + f"</div><h1>{esc(row.zh or row.slug)}</h1>" f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}' + (
-        "" if told else _outcome_pill(row)
+    ) + f"</div><h1>{esc(row.zh or row.slug)}</h1>" f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}' + _outcome_pill(
+        row
     ) + (
         a(f"{links.base}/basket?card={row.id}#rh-bkout", "放进篮子看")
         if row.outcome == "pass" and row.stage != "pool"
         else ""
-    ) + "</div>" + (
-        "" if told else _pass_note(row)
+    ) + "</div>" + _pass_note(
+        row
     ) + _choice(
         row, v
-    ) + f'<div class="verdict"><b>{esc(row.verdict)}</b>' + (
-        f"。{why}" if why else ""
-    ) + "</div>" + _whole_question(
-        row, v
     ) + (
-        _pass_note(row) if told else ""
+        f'<div class="verdict">{why}</div>' if why else ""
+    ) + _whole_question(
+        row, v
     ) + '</div><div class="tfacts">' + _safe(
         "报告", lambda: _doors(row, links, v)
     ) + f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>' + _unread(
@@ -3167,9 +3245,9 @@ def topic(
         )
     head += f"</div>{_beside(chart)}" + '<div class="tmore">'
     head += _drawn(row.id, lambda: _edge_block(cover))
-    first = f"结论出自：{esc(row.reason_from)}。" if row.reason_from else ""
+    first = f"结论出自：{esc(words.plain(row.reason_from))}。" if row.reason_from else ""
     record = [
-        first + esc(row.reason) if row.reason else first,
+        first + esc(words.plain(row.reason)) if row.reason else first,
         f"还缺的东西，英文原文：{esc(row.blocked)}"
         if row.blocked and row.bucket != "done"
         else "",
@@ -3190,7 +3268,7 @@ def topic(
         listed = (
             "<ul>"
             + "".join(
-                f"<li>{a(links.topic(r.id), r.id)} {esc(r.zh or r.slug)} <span class=mute>· {esc(r.verdict)}</span></li>"
+                f"<li>{a(links.topic(r.id), r.id)} {esc(r.zh or r.slug)} <span class=mute>· {stands(r, owner_cards(v))}</span></li>"
                 for r in fam
             )
             + "</ul>"
@@ -3334,7 +3412,8 @@ def _topic_curve(
         )
     origin = _run_origin(c)
     when_ = f"{c.date} 的{c.kind_zh}"
-    result = _said(c.verdict)
+    passed_run = c.verdict == "PASS" and result_key(row) == "fail"
+    result = _blocked_pass(row) if passed_run else _said(c.verdict)
     if not c.curve or c.daily is None:
         return (
             f'<p class="warn small">{when_}：{esc(c.problem)}。{_numbers_said(c)}{esc(result)}。</p>',
