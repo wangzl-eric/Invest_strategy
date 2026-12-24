@@ -723,7 +723,8 @@ free to leave for that reason, and the shelf says so.
   words say so (夏普，按整股买卖), as the tables below start from paper; a knob off the end of its rail carries an arrow;
 - up to a few short remarks: few months to compare, a book that can only be compared (with its reason when the headline
   speaks of more than one newcomer), paper much better than the replay, two books of one idea ticked together;
-- the chart, with its own start-month control (its caption says that every line stands at 10% volatility), and two thin
+- the chart, with its own start-month control (its caption says that every line stands at 10% volatility; the names
+  over it are buttons at every width, and the labels at the lines' ends and the fill follow the lines shown), and two thin
   bars, 钱怎么分 and 风险怎么分; the switch 算上相关性 from three strategies on; 恢复成现有池子, which restores the way of
   sharing too, and 存下这个篮子, with a link to the baskets saved before;
 - two closed blocks at the end. 全部数字 holds every table and the list of kept baskets. 这些数怎么来的 holds the simple

@@ -2976,7 +2976,9 @@ html, body { background: var(--desk-ground); }
 .rh .rh-bkpic.rh-bcw { margin: var(--desk-gap-5) 0 0; padding: 0; border: 0; background: none; }
 .rh.rh-dark .rh-bkpic.rh-bcw { padding: 12px 14px; border-radius: 12px; background: #fff; }
 .rh .rh-bkpic .bc-cap { margin: 0 0 6px; font-size: var(--desk-size-head); font-weight: 600; color: #18202c; }
-.rh .rh-bkpic .bc-key { font-size: var(--desk-size-small); }
+/* each name is a button that hides its line and brings it back (G301): shown at every width, dark ink on white */
+.rh .rh-bkpic .bc-key { font-size: var(--desk-size-small); color: #18202c; }
+.rh .rh-bkpic .bc-key button.bc-line { margin-right: -5px; max-width: calc(100% + 5px); }  /* the colon stays by the name */
 /* what the chart's note says stands in the closed block, with the rest of the small print */
 .rh .rh-bkpic #bkchart_say { display: none; }
 .rh .rh-bkpic .rh-bkstart ~ .book-chart .bc-ctl { display: none; }
@@ -3087,9 +3089,6 @@ html, body { background: var(--desk-ground); }
   background: radial-gradient(circle at 10px 10px, var(--desk-ink2) 6px, transparent 7px) var(--desk-sheet); }
 .rh .rh-bkpick .rh-sbx:checked ~ .rh-gtools .rh-swt::before { border-color: var(--desk-accent); box-shadow: none;
   background: radial-gradient(circle at 24px 10px, #fff 6px, transparent 7px) var(--desk-accent); }
-@media (min-width: 761px) {
-  .rh .rh-bkpic .bc-key { display: none; }  /* each line is named where it ends */
-}
 @media (min-width: 1101px) {
   .rh .rh-panes, .rh .rh-top .rh-in { padding-left: var(--desk-side); padding-right: var(--desk-side); }
 }
@@ -3184,7 +3183,8 @@ SCRIPT = """
       live.textContent = "看过几个篮子，这一次没记进去：" + err.message + "。";
     });
   }
-  // the shared chart draws itself. On top of it: the basket's line softly filled, and each line named where it ends
+  // the shared chart draws itself. On top of it: the basket's line softly filled, and each shown line named where
+  // it ends. A name clicked or another start date draws it anew, and it is dressed again
   function dress(){
     var box = out.querySelector(".rh-bkpic"), gd = document.getElementById("bkchart_fig");
     if (!box || !gd || !gd.on || !window.Plotly || gd.rhDressed) return;
@@ -3192,18 +3192,18 @@ SCRIPT = """
     var names = JSON.parse(box.getAttribute("data-short") || "{}");
     function go(){
       var data = gd.data || [], at = -1, lo = Infinity, hi = -Infinity, ends = [];
+      if (data.rhDone) return;  // a new drawing brings a new list of lines
       data.forEach(function(t, n){
         if (t.yaxis !== "y" || t.visible === "legendonly" || t.visible === false) return;
         t.y.forEach(function(v){ if (v !== null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
         var key = String(t.meta).slice(2);
         if (key === "basket" || (key === "pool" && at < 0)) at = n;
-        ends.push({key: key, x: t.x[t.x.length - 1], y: t.y[t.y.length - 1], color: t.line.color});
+        ends.push({key: key, line: t, x: t.x[t.x.length - 1], y: t.y[t.y.length - 1], color: t.line.color});
       });
-      if (at < 0 || data[at].fill === "tozeroy") return;
+      if (!ends.length) return;
+      data.rhDone = true;
       var pad = (hi - lo) * 0.07, range = [lo - pad, hi + pad], wide = gd.clientWidth > 640;
-      var first = data[at].x[0], last = data[at].x[data[at].x.length - 1];
-      var c = String(data[at].line.color), tint = /^#[0-9a-fA-F]{6}$/.test(c) ?
-        "rgba(" + [1, 3, 5].map(function(n){ return parseInt(c.substr(n, 2), 16); }).join(",") + ",0.08)" : "rgba(31,95,191,0.07)";
+      var line = at < 0 ? ends[0].line : data[at], first = line.x[0], last = line.x[line.x.length - 1];
       // the chart's own caption names the first panel, so the panel's label goes
       var notes = (gd.layout.annotations || []).filter(function(a){ return !a.rhEnd && String(a.text).indexOf("1 元长成") !== 0; });
       if (wide) {
@@ -3216,8 +3216,11 @@ SCRIPT = """
             text: '<span style="color:' + e.color + '">●</span> ' + (names[e.key] || e.key), font: {size: 13, color: "#18202c"}});
         });
       }
-      Plotly.update(gd, {fill: "tozeroy", fillcolor: tint},
-        {"yaxis.range": range, "xaxis.range": [first, last], "margin.r": wide ? 104 : 10, annotations: notes}, [at]);
+      var lay = {"yaxis.range": range, "xaxis.range": [first, last], "margin.r": wide ? 104 : 10, annotations: notes};
+      if (at < 0) { Plotly.relayout(gd, lay); return; }  // the market's line alone is not filled
+      var c = String(line.line.color), tint = /^#[0-9a-fA-F]{6}$/.test(c) ?
+        "rgba(" + [1, 3, 5].map(function(n){ return parseInt(c.substr(n, 2), 16); }).join(",") + ",0.08)" : "rgba(31,95,191,0.07)";
+      Plotly.update(gd, {fill: "tozeroy", fillcolor: tint}, lay, [at]);
     }
     gd.on("plotly_afterplot", go);
     go();

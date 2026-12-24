@@ -48,3 +48,12 @@
   config value. Pictures with the books on exchange data covered are in the lead's plan folder, not in git.
 - Not started, a follow-up after the merge: one row per ticked strategy, with the basket's numbers when it is taken out.
 - Status: IN PROGRESS (draft PR; the lead's look and a second person's recomputation remain)
+
+### 2026-12-25 — RF-TEAM G293: every line of the chart can be hidden (strategy-basket)
+- Lead's message of 25 December, from the owner's use: a line of the chart could not be hidden. The shared chart makes the
+  names of a compact chart into buttons (G301, PR 489); look B kept the names off wide screens, so it now shows them at
+  every width, in dark ink on its white card too, with the colon beside the name.
+- The page's own dressing of the chart (the end labels, the fill, the range) runs again after a name is clicked or another
+  start month is picked, also when the market's line is the only one shown.
+- Files: `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`.
+- Status: [IN PROGRESS] until PR 489 is on main and merged into this branch.
