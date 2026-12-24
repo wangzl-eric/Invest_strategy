@@ -244,3 +244,5 @@ cards:
     P7-2: {"ic": -0.1479, "t": -2.25, "p": [0.988, 0.991], "from": "knowledge/studies/2026-12-23_eda_month-end-chasing/p7_looks.json"}
   IDEA-115:
     P7-1: {"ic": 0.0004, "t": 0.5, "p": [0.308, 0.513], "from": "knowledge/studies/2026-12-24_eda_profitable-companies/p7_looks.json"}
+  IDEA-116:
+    P7-1: {"ic": 0.0051, "t": 1.42, "p": [0.077, 0.258], "from": "knowledge/studies/2026-12-24_eda_dollar-fall-foreign-stocks/p7_looks.json"}

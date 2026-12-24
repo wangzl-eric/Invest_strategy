@@ -31,3 +31,35 @@ readings:
       question: Which sentence explains instead of measuring, and which data would show it?
       quote: 谁付钱可能是必须拿本国国债的银行、保险和养老金。
       answer: 这是解释，页面自己也这么标。要查清得有各类机构持有各国国债的数据，或价格和他们买卖的对应关系。
+- author: researcher G296, row of IDEA-116 by G297
+  read_by: G291 final check agent
+  'on': '2026-12-24'
+  words:
+    knowledge/studies/2026-12-24_what_gets_in/2026-12-24_全部策略_哪类更容易进_复核.html:
+    - 657223637b
+    - 814e5bf9be
+    - d387b818aa
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 美元没有比价格多说什么，两个数也都和运气分不清。
+      answer: 新换的这一行：两条规则同样月份、同样成本，各和自己平均比例相同的固定搭配比。它的 1.41 和同页 IDEA-051 的 +1.4 不是一回事：后者是 10% 波动、扣掉三样以后，时段也不同，不能互相印证。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 剩下的可能只是海外股票刚好涨了。
+      answer: 1.41 里有汇率：基金用美元计价，美元接着跌就会是正数，和当地股票好坏无关。这一行没有写这一点，IDEA-116 自己的页面写了。最高五本的正数是挑出来的，页面写明了。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 去掉最好 5 个月
+      answer: 表里五本去掉最好 5 个月后每年是 +2.0、−0.4、+0.8、+0.9、+0.2 个点。新换的那一行没有给去掉最好一年剩多少，因为计划不许拆开；两个 t 是 1.42 和 1.56，本来就没过线。037
+        和 070 的也没给，仍是缺口。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 事先写好：扣掉成本不赚，或者不比看价格的规则好，就停。
+      answer: 这两个条件确实在运行前提交了，和计划对过。但“再做一次”本身是看了 051 改正后的结果才定的，页面写了。收入来源的分类也是看结果以后定的，写了。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 借了美元的海外公司和银行，美元涨时被迫收缩。
+      answer: 这是说法，不是量到的，页面写明自己的测试没有支持它。要查得有新兴市场用本国货币算的长期股票收益，和各国美元债的数额与公布日，手里都没有。

@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
+| [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | complete | 2021-12-31 | [2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html](2026-12-24_eda_dollar-fall-foreign-stocks/2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html) | [IDEA-116](../reports/IDEAS.md#idea-116) |
 | [EDA: profitable companies instead of the whole market](2026-12-24_eda_profitable-companies/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-115_高盈利公司_数据探索.html](2026-12-24_eda_profitable-companies/2026-12-24_IDEA-115_高盈利公司_数据探索.html) | [IDEA-115](../reports/IDEAS.md#idea-115) |
 | [G296: what got into the strategy basket, what did not, and what each really earns](2026-12-24_what_gets_in/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_全部策略_哪类更容易进_复核.html](2026-12-24_what_gets_in/2026-12-24_全部策略_哪类更容易进_复核.html) | — |
 | [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
@@ -131,6 +132,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | 10-year bond futures of the US, UK, Canada, Japan and Germany, last price of each week | lake `pysystemtrade/futures_chain/pst/native` | signed-off — signed off for weekly and monthly returns and for the years before 2010-06 (SL-001) |
 | NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
 
+## EDA: foreign instead of US shares after a dollar fall
+
+`2026-12-24_eda_dollar-fall-foreign-stocks` · complete · data to 2021-12-31
+
+- **Question**: After the dollar has fallen for 13 weeks, do shares of five rich countries beat US shares over the next month?
+- **Verdict**: Closed (lead, 2026-12-24) by the plan's own rule: 2006-05 to 2021-12, five country funds against SPY, holding abroad after a 13-week dollar fall gained 1.41 points a year after costs over a fixed mix (t 1.42), a three-month price rule 1.57 (t 1.56). The dollar told nothing that prices did not. Not proof of no effect. The second look (1979 to 1996) was not opened: no file downloaded, the reserved years unread. Ledger row 113.
+- **Next step**: none; the reserved years stay reserved; another try needs a payer who must act (firms with dollar debt in emerging markets), long local-money share returns and dated dollar debt that the lake does not have, a new card that counts this look
+
+| Input | From | Check |
+|---|---|---|
+| five country funds and SPY, total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| broad dollar index (H.10, by its release), three-month bill rate | lake `fred/macro/global/native` | signed-off |
+| short rates of the five countries: the window the second look would have read; it was never opened, nothing was read | lake `fred/macro/global/native` | unverified |
+
 ## EDA: profitable companies instead of the whole market
 
 `2026-12-24_eda_profitable-companies` · complete · data to 2025-09-30
@@ -154,7 +169,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Which kind of strategy gets into the basket more easily, and what does each saved long-only book earn once the base book, stocks and Treasuries are taken out?
 - **Verdict**: Descriptive, no card's state changes. 31 recorded tests, 4 met; in the grouping made after the results all four are trend or carry (9 tests, the other groups 22 tests and none), by the ledger families written before the tests they sit in four families, so which kind gets in more easily is not shown. Of 20 saved books not in, 15 move at least 0.6 with the S&P 500 or 7-10 year Treasuries; after the base book, stocks and Treasuries none of the 17 drawn (one book per card, long only) has a gain surely above zero (highest t 1.6, 2005-09 to 2025-03). IDEA-051's run had read the dollar index before it was published; the page uses the corrected books (long only: Sharpe 0.45 where 0.58 was recorded, 1.4 points a year left, t 0.7, 2006-05 to 2025-03; long and short: t 1.97, no longer above 2). Its recorded FAIL is unchanged.
-- **Next step**: talk through the two open directions on the page with the owner: trading against commodity funds that must roll (a near relative of IDEA-061, which the owner put off, so ask first) and currencies whose short rate is catching up. Country bonds (IDEA-098, parked) and the dollar trend (the lead advised against it, the owner wants it done once, it is being prepared as G297) were looked at on 2026-12-24.
+- **Next step**: talk through the two open directions on the page with the owner: trading against commodity funds that must roll (a near relative of IDEA-061, which the owner put off, so ask first) and currencies whose short rate is catching up. Country bonds (IDEA-098, parked) and the dollar trend (IDEA-116, tested once and closed: 1.41 points a year after costs, t 1.42, a price rule without the dollar 1.57) were looked at on 2026-12-24.
 
 | Input | From | Check |
 |---|---|---|

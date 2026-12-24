@@ -117,3 +117,13 @@
 - Prevention page: one sentence says what "yes" means for the five test rules, so the owner's question can be answered; no rule changed.
   The page was read again, and the earlier small edits on it were read by a second person.
 - Status: COMPLETE
+
+### 2026-12-24 — G291: joined with main again (PR 485, G297) and its places brought under the checks (final check agent)
+- PR 485 was merged while this branch was being checked. The files merged without a conflict, but the new checks found eight
+  places in it, so main would have turned red on the day this branch goes in. Generated index and the what-gets-in page rebuilt.
+- IDEA-116: its page, findings list and decision read by a second person, and the changed row on the what-gets-in page read
+  again; `eda.md` now says which day its states use; its recorded look is on the list of recorded numbers.
+- The study's code built the names of five short rates that only its second look would read. The names are written out (same
+  list) and `study.yaml` declares the window that look would have read, as never opened. The known lists did not grow; its notebook was rebuilt by its own tool.
+- No verdict, gate, p-value or trial count changed; the page of IDEA-116 itself was not edited.
+- Status: COMPLETE
