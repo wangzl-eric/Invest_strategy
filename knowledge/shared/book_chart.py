@@ -668,7 +668,18 @@ document.querySelectorAll('#'+ID+' button[data-v]').forEach(function(b){b.addEve
 document.getElementById(ID+'_start').addEventListener('change',function(e){var t=e.target.value.trim(),s=t?C.day(t,D.dates[0],D.dates[D.dates.length-1]):D.dates[0];
   if(s===null)e.target.value=S;else draw(s);});
 document.querySelectorAll('#'+ID+' button[data-s]').forEach(function(b){b.addEventListener('click',function(){draw(b.getAttribute('data-s'));});});
-draw(D.dates[0]);})();
+draw(D.dates[0]);__LINES__})();
+"""
+
+#: The names over a compact chart without holdings are its legend: a click hides a book in both panels, another brings it
+#: back, and hiding the last one shows all. ``draw(S,true)`` keeps ``VIS``, which the other controls read from the figure.
+_LINES_JS = r"""
+var KEYS=Array.prototype.slice.call(document.querySelectorAll('#'+ID+' button[data-line]'));
+function lineOf(b){return b.getAttribute('data-line');}
+KEYS.forEach(function(b){b.addEventListener('click',function(){var k=lineOf(b);VIS[k]=seen(k)===true?'legendonly':true;
+  if(KEYS.every(function(o){return seen(lineOf(o))!==true;}))KEYS.forEach(function(o){VIS[lineOf(o)]=true;});
+  draw(S,true);
+  KEYS.forEach(function(o){var on=seen(lineOf(o))===true;o.setAttribute('aria-pressed',on?'true':'false');o.classList.toggle('bc-off',!on);});});});
 """
 
 _STYLE = """<style>
@@ -679,6 +690,16 @@ _STYLE = """<style>
 .bc-table th{white-space:normal;vertical-align:bottom}.bc-table th:first-child,.bc-table td:first-child{text-align:left}.bc-sw{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
 .bc-key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13px;margin:4px 0}.bc-how{margin:8px 0;font-size:13px}.bc-how summary{cursor:pointer;color:#5f5f5f}
 .bc-scroll{overflow-x:auto}.bc-cap{font-weight:600;margin:16px 0 4px;overflow-wrap:break-word}.bc-note{color:#5f5f5f;font-size:13px}
+</style>"""
+
+#: Only for a chart whose names are buttons (:func:`_names_hide`), so every other chart keeps its bytes.
+_LINE_STYLE = """<style>
+.bc-key .bc-item{min-width:0;overflow-wrap:anywhere}
+.bc-key button.bc-line{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:4px;margin:0;padding:2px 6px;min-height:28px;max-width:100%;text-align:left;cursor:pointer}
+.bc-key button.bc-line:hover{border-color:#8c8c8c}
+.bc-key button.bc-line:focus-visible{outline:2px solid #1f5fbf;outline-offset:1px}
+.bc-key button.bc-line.bc-off{opacity:.45;text-decoration:line-through}
+.bc-key>.bc-note{align-self:center}
 </style>"""
 
 _FREQ_WORDS = {
@@ -773,12 +794,42 @@ def method_line(
     )
 
 
+def _names_hide(data: Mapping[str, Any]) -> bool:
+    """A compact chart without holdings has no Plotly legend; with two books or more its names hide and show them."""
+    return bool(
+        data.get("compact") and not data.get("holdings") and len(data["books"]) > 1
+    )
+
+
+def _line_key(data: Mapping[str, Any]) -> str:
+    """The lines of a compact chart, named in ordinary text. Where the names hide lines, the part before 「：」 is a button."""
+    hide, out = _names_hide(data), []
+    for b in data["books"]:
+        dash = "dashed" if b["line"]["dash"] != "solid" else "solid"
+        swatch = (
+            '<i style="display:inline-block;width:18px;vertical-align:4px;margin-right:6px;border-top:2px '
+            f'{dash} {_html.escape(b["line"]["color"])}"></i>'
+        )
+        if not hide:
+            out.append(f"<span>{swatch}{_html.escape(b['name'])}</span>")
+            continue
+        name, colon, rest = b["name"].partition("：")
+        out.append(
+            f'<span class="bc-item"><button type="button" class="bc-line" data-line="b:{_html.escape(b["key"])}" '
+            f'aria-pressed="true">{swatch}{_html.escape(name)}</button>{_html.escape(colon + rest)}</span>'
+        )
+    if hide:
+        out.append('<span class="bc-note">点名字可以藏起一条线，再点一下放回来。</span>')
+    return "".join(out)
+
+
 def chart_script(data: Mapping[str, Any], element_id: str) -> str:
     """The fragment's script: the numbers and the drawing code."""
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
         "</", "<\\/"
     )
-    draw = _DRAW_JS.replace("__DATA__", blob).replace("__ID__", element_id)
+    draw = _DRAW_JS.replace("__LINES__", _LINES_JS if _names_hide(data) else "")
+    draw = draw.replace("__DATA__", blob).replace("__ID__", element_id)
     return f"<script>{_CORE_JS}{draw}</script>"
 
 
@@ -840,7 +891,8 @@ def book_chart(
     ``excess_name``: why nothing is subtracted from the ``excess=True`` books, in the method line.
     ``compact`` (G284, the card page of the research home page): above the figure only the start and the volatility buttons,
     under it one sentence; the multiples and the definitions fold under 「这些数怎么算的」; the lines are named in ordinary
-    text, the panels in a heading each, and on a phone the table has a row per number.
+    text, the panels in a heading each, and on a phone the table has a row per number. With two books or more and no
+    holdings each name is a button that hides its line in both panels and brings it back.
     Plotly.js is not included: put :func:`plotly_script` once in the page.
     """
     if same_vol not in (None, "switch", "open", "only", "off", "not-a-contest"):
@@ -958,11 +1010,6 @@ def book_chart(
             if can
             else ""
         )
-        key = "".join(
-            f'<span><i style="display:inline-block;width:18px;vertical-align:4px;margin-right:6px;border-top:2px '
-            f'{"dashed" if b["line"]["dash"] != "solid" else "solid"} {_html.escape(b["line"]["color"])}"></i>{_html.escape(b["name"])}</span>'
-            for b in data["books"]
-        )
         how = (
             volatility_control(opened, holdings is not None)
             .split('<span class="bc-note">　', 1)[1]
@@ -970,10 +1017,11 @@ def book_chart(
             if can and not only
             else ""
         )
-        return f"""{_STYLE if include_style else ''}<div id="{element_id}" class="book-chart" {MARKER} {state}>
+        line_style = _LINE_STYLE if _names_hide(data) else ""
+        return f"""{_STYLE if include_style else ''}{line_style}<div id="{element_id}" class="book-chart" {MARKER} {state}>
 <p class="bc-cap">{_html.escape(fig_label)}　{_html.escape(caption)}</p>
 <div class="bc-ctl">起点：{start_box} {buttons}</div>
-{vol_ctl}{hold_ctl}<div class="bc-key">{key}</div><div id="{element_id}_fig"></div>
+{vol_ctl}{hold_ctl}<div class="bc-key">{_line_key(data)}</div><div id="{element_id}_fig"></div>
 {f'<p class="bc-note" id="{element_id}_say" data-on="{said}">{said}</p>' if said else ''}
 <p class="bc-cap">{_html.escape(table_label)}　{_html.escape(fig_label)} 里每本账的数字，从 <span id="{element_id}_from"></span> 到 {last}（跟着起点变）</p>
 <div class="bc-scroll" id="{element_id}_tab"></div>

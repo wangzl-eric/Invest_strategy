@@ -1,0 +1,10 @@
+### 2026-12-24 — RF-TEAM: G300: three sentences of the research charter made more exact, on the owner's word (research lead)
+- The owner answered "按建议改" (typed, 2026-12-24, about 23:37; decision DX195) to the question whether the five test rules and the three charter sentences should be changed as recommended in section 4 of the prevention page (`knowledge/studies/2026-12-23_audit_all_experiments/2026-12-24_全部实验_防错方案.html`). This entry covers the three sentences. The five test rules follow as a new numbered rule set in a PR of their own; their wording goes to the owner before the merge.
+- P5 (evidence): a decision uses what could be known that day, a description the day it happened, and a wrong idea must be able to fail. The audit had found both kinds of dating mistake and tests that could not have come out against the idea.
+- P6 (comparison): both sides at the same volatility and above the cash rate, the stock-market risk of each stated. The audit had found comparisons in which only one side had cash taken off.
+- P10 (one source): when a number or a rule changes, every place that rests on it is corrected or read again the same day. The audit had found 35 of 76 corrections that had been made in one place only.
+- The reasons and cases under the three principles are shorter, with the same meaning, so that the charter stays under its 3,800-word limit. Recorded results, gates and rule sets are unchanged.
+- The two audit pages no longer ask for the decision; both have a second reader's record for the change.
+- Friends' edition: the upload for PR 486 was refused by its own check, because three old pages (IDEA-074, 076, 077) had new wording under five listed edits. The edits now fit, and a new unit test reads every listed page, so that this shows before a merge.
+- Files: `alpha_research/research/METHODOLOGY.md`, `alpha_research/research/methodology_zh.yaml`, `alpha_research/research_pack/home/friends_edits.yaml`, `knowledge/studies/2026-12-23_audit_all_experiments/`, `tests/unit/test_home_friends.py`
+- Status: COMPLETE for the charter; the five test rules IN PROGRESS

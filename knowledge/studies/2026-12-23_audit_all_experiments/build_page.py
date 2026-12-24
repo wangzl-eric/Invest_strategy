@@ -179,7 +179,7 @@ def again(audit: dict, fixes: dict) -> str:
     return (
         f"<p><b>12 月 24 日又查了一遍第一次的改法。</b>{len(audit['findings'])} 处里，当时改全了的 {how['fully']} 处，"
         f"只改了一部分的 {how['partly']} 处（当天补齐，清单最后一栏标了出来），要请示的 {how['owner']} 处。"
-        f"连漏掉的在内一共列出 {places['listed']} 个地方：当天改了 {places['done']} 个，{places['owner']} 个等你定，"
+        f"连漏掉的在内一共列出 {places['listed']} 个地方：当天改了 {places['done']} 个，{places['owner']} 个等新的检验规则写好再改（你定的），"
         f"{places['listed'] - places['done'] - places['owner']} 个有意保留（一处是计算方法本身，一处是决定不再检验的卡）。"
         "怎么让同样的错以后进不来，写在<a href='2026-12-24_全部实验_防错方案.html'>防错方案</a>。</p>"
     )
