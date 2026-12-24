@@ -7,6 +7,10 @@
   drawn again at the new width, pictures grow to 1.25 times their own size at most.
 - Left out, with the reason in `home/layer.py`: the redesign plan of 2026-12-23, laid out for 1,144 px.
 - The card page puts the curve beside the two reports and the comparison. Below 1,101 px the pages are as they were.
+- Second look, with pictures of ten tabs, four card pages and 16 reports at 1440, 1920 and 2560: the column was wide but the
+  words still filled only its left half. Now a box of words fills the column, long text stands in two columns, and the words
+  under a small picture stand beside it (function `cols` in `home/layer.py`, page order kept). On a card page what the curve
+  says stands at its right. The pipeline list, the ask cards and the effort charts share their row better.
 - The friends' edition takes the same width and the same card page.
 - `home/basket.py` was not touched (being rebuilt in another session): its page only gets the wider frame.
 - No result, card or number changed.

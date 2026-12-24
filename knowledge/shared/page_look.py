@@ -68,8 +68,8 @@ def wide_css(root: str = "html") -> str:
         f"{root} body li:not(:has(div,section,table,img,{_SVG},canvas,figure,iframe,pre)){{max-width:{LINE}}}"
         f"{root} body p[style*='max-width']{{max-width:{LINE}!important}}"
         f"{root} body :is({','.join(box)}){{max-width:calc({LINE} + 40px)}}"
-        # a list set in two columns is two lines wide
-        f"{root} body .toc{{max-width:calc(2*{LINE})}}"
+        # a table of contents: its links stand in as many columns as fit
+        f"{root} body .toc{{max-width:none}}{root} body .toc:not(ol,ul)>:is(ol,ul){{max-width:none;columns:20em}}"
         "}"
     )
 

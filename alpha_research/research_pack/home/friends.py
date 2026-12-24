@@ -590,7 +590,7 @@ def card_page(v: state.View, row: pipeline.Row, links: FriendLinks) -> str:
         + (f"。{page._why(row)}" if row.reason_zh else "")
         + "</div>"
         + (page._pass_note(row) if told else "")
-        + f'</div><div class="tfig">{chart}</div>'
+        + f"</div>{page._beside(chart)}"
         + f'<div class="tmore">{page._edge_block(cover)}</div></div>'
     )
     buttons = []

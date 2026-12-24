@@ -3107,7 +3107,7 @@ def topic(
             "",
             [],
         )
-    head += f'</div><div class="tfig">{chart}</div><div class="tmore">'
+    head += f"</div>{_beside(chart)}" + '<div class="tmore">'
     head += _drawn(row.id, lambda: _edge_block(cover))
     first = f"结论出自：{esc(row.reason_from)}。" if row.reason_from else ""
     record = [
@@ -3238,6 +3238,13 @@ def _run_origin(c: "curves.Cover") -> List[str]:
     if names:
         out.append("图上的线：" + "；".join(names) + "。")
     return out
+
+
+def _beside(chart: str) -> str:
+    """The curve, and apart from it what is said under it: a wide window shows the words beside the curve (G294)."""
+    cut = re.search(r'<p class="(?:read|mute small)">', chart)
+    at = cut.start() if cut else len(chart)
+    return f'<div class="tfig">{chart[:at]}</div><div class="tnote">{chart[at:]}</div>'
 
 
 def _topic_curve(

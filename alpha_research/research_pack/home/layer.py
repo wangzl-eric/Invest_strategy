@@ -65,6 +65,19 @@ html.rp body :is(td,th).rp-words{text-align:left}
  html.rp body table.rp-text :is(td,th){max-width:%LINE%}
  /* the words at the head of an item that also holds a table or a chart */
  html.rp body .rp-say{display:block;max-width:%LINE%}
+ /* the right half of the window (G294): a box of words fills the column, long text stands in two columns, and the words
+    under a small picture stand beside it. The script says which (function cols) */
+ html.rp body .rp-box{max-width:none!important}
+ html.rp body .rp-cols{columns:2;column-gap:40px;max-width:calc(2*%LINE% + 40px)!important}
+ html.rp body .rp-cols :is(ul,ol,dl,li){max-width:none!important}
+ html.rp body .rp-cols :is(p,blockquote){max-width:%LINE%!important}
+ html.rp body .rp-cols>:first-child{margin-top:0}
+ html.rp body .rp-cols>:last-child{margin-bottom:0}
+ html.rp body .rp-cols>:is(p,blockquote),html.rp body .rp-cols li{break-inside:avoid}
+ html.rp body .rp-cols.rp-loose>:is(p,blockquote),html.rp body .rp-cols.rp-loose li{break-inside:auto;orphans:2;widows:2}
+ html.rp body .rp-side{display:grid;column-gap:32px;align-items:center}
+ html.rp body .rp-in{margin:0}
+ html.rp body :is(p,li,figcaption){text-wrap:pretty}
  /* QuantStats sheets: the charts in rows beside their column of numbers */
  html.rp body .container>#left{width:calc(100% - 370px);margin-right:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(600px,1fr));gap:0 18px;align-items:start}
 }
@@ -152,12 +165,59 @@ function wide(){if(innerWidth<%WIDE%)return;var P=window.Plotly;
    n=/^[\\d.]+(px|pt)?$/.test(a)?parseFloat(a)*(/pt$/.test(a)?4/3:1):+v[2]||0}
   if(!n||!r.width)return;e.rpSeen=1;if(r.width>n*1.25+1)e.style.maxWidth=Math.round(n*1.25)+'px'});
  document.querySelectorAll('body li,body p').forEach(function(e){var b=/^(DIV|SECTION|TABLE|IMG|FIGURE|PRE|UL|OL|DETAILS|P|BR|H\\d)$/,s=0;
-  if(!own(e)||e.rpSeen||e.clientWidth<=52*parseFloat(getComputedStyle(e).fontSize))return;e.rpSeen=1;
+  if(!own(e)||e.rpSeen||e.clientWidth<=(e.closest('.rp-cols')?56:52)*parseFloat(getComputedStyle(e).fontSize))return;e.rpSeen=1;
   [].slice.call(e.childNodes).forEach(function(n){if(b.test(n.nodeName)){s=0;return}
    if(!s){s=document.createElement('span');s.className='rp-say';e.insertBefore(s,n)}s.appendChild(n)})});
  document.querySelectorAll('body table').forEach(function(e){if(!own(e)||e.rpSeen||!e.offsetParent)return;e.rpSeen=1;
   for(var i=0,k=e.querySelectorAll('td');i<k.length;i++){var x=k[i],f=parseFloat(getComputedStyle(x).fontSize);
    if(x.clientWidth>50*f&&x.textContent.trim().length>50&&!x.querySelector('table,img,svg,canvas,div')){e.classList.add('rp-text');return}}})}
+var BUSY='div,section,table,img,canvas,figure,video,iframe,pre,details,input,select,button,script,svg:not(mjx-container svg)';
+function px(v){return parseFloat(v)||0}
+function room(e){var s=getComputedStyle(e);return /^(block|flow-root|list-item)$/.test(s.display)&&s.columnCount==='auto'?
+ e.clientWidth-px(s.paddingLeft)-px(s.paddingRight):0}
+function prose(e){if(!/^(P|UL|OL|DL|BLOCKQUOTE)$/.test(e.nodeName)||!e.offsetHeight||e.querySelector(BUSY))return false;
+ var s=getComputedStyle(e),x=e.textContent.trim(),b=e.firstElementChild;
+ if(s.display!=='block'||s.float!=='none'||s.position!=='static'||s.columnCount!=='auto'||s.columnWidth!=='auto'||
+  px(s.borderLeftWidth)||!/, 0\\)$|^transparent$/.test(s.backgroundColor))return false;
+ if(/\\$\\$|\\\\\\[/.test(x)||e.querySelector('mjx-container[display]')||/(^|[\\s-])(cap|caption|title|toc|legend)/.test(e.className))return false;
+ return !(e.localName==='p'&&e.offsetHeight<2*px(s.lineHeight)&&(/^(图|表|Fig|Table)/.test(x)||(b&&/^(B|STRONG)$/.test(b.nodeName)&&b.textContent.trim()===x)))}
+function height(k){return k[k.length-1].getBoundingClientRect().bottom-k[0].getBoundingClientRect().top}
+function wrap(k,c){var d=document.createElement('div');d.className=c;k[0].parentNode.insertBefore(d,k[0]);
+ k.forEach(function(e){d.appendChild(e)});return d}
+function columns(k){var h=height(k),l=px(getComputedStyle(k[0]).lineHeight)||24,a,z,d;
+ k.forEach(function(e){e.rpCols=1});
+ if(h<(k.length>1||k[0].localName!=='p'?4.5:7)*l||(k.length===1&&h>2200))return;
+ a=getComputedStyle(k[0]).marginTop;z=getComputedStyle(k[k.length-1]).marginBottom;
+ d=wrap(k,'rp-cols');d.style.marginTop=a;d.style.marginBottom=z;if(d.offsetHeight>.62*h)d.classList.add('rp-loose')}
+function picture(e){var i=e.localName==='img'?e:e.querySelector('img');
+ return i&&own(i)&&/^(P|FIGURE|IMG)$/.test(e.nodeName)&&e.querySelectorAll('img').length<2&&!(e.localName==='p'&&e.textContent.trim())?i:null}
+function beside(s){if(!s||s.k.length<2)return;var w=s.i.offsetWidth,d=wrap(s.k.slice(1),'rp-by');d=wrap([s.k[0],d],'rp-side');
+ d.style.gridTemplateColumns='minmax(0,'+w+'px) minmax(20em,1fr)'}
+function cols(late){if(innerWidth<%WIDE%)return;var seen=new Set();
+ document.querySelectorAll('body :is(div,section):not(:has(div,section,'+BUSY+')),body :is(div,section):has(>div[style*="font-weight:600;font-size:16px"])').forEach(function(e){
+  if(e.rpBox||!own(e)||!e.offsetHeight||e.closest('.toc'))return;e.rpBox=1;var s=getComputedStyle(e),w=room(e.parentElement);
+  if(w<900||s.maxWidth==='none'||s.display!=='block'||s.float!=='none'||e.offsetWidth>.8*w)return;
+  if(!px(s.borderLeftWidth)&&/, 0\\)$|^transparent$/.test(s.backgroundColor))return;
+  if([].some.call(e.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})){
+   if(e.querySelector('p,ul,ol,dl,blockquote'))return;
+   var p=document.createElement('p');p.className='rp-in';while(e.firstChild)p.appendChild(e.firstChild);e.appendChild(p)}
+  e.classList.add('rp-box')});
+ document.querySelectorAll('body :is(p,ul,ol,dl,blockquote)').forEach(function(e){
+  if(!e.rpCols&&own(e)&&e.offsetHeight&&!e.closest('li,td,th,nav,.toc,.rp-cols,.rp-side'))seen.add(e.parentElement)});
+ seen.forEach(function(p){if(room(p)<900)return;var run=[],all=0,shot=null;
+  function end(){if(run.length)columns(run);run=[];all=0}
+  [].slice.call(p.childNodes).forEach(function(n){
+   if(n.nodeType===8||(n.nodeType===3&&!n.textContent.trim()))return;
+   var ok=n.nodeType===1&&!n.rpCols&&prose(n),i=n.nodeType===1&&picture(n);
+   if(shot&&ok){var w=shot.i.offsetWidth,left=room(p)-w-32,f=px(getComputedStyle(n).fontSize);
+    if(!late)return;
+    if(w>300&&left>20*f&&(shot.h+=n.offsetHeight*n.offsetWidth/Math.min(left,48*f)+16)<shot.i.offsetHeight){shot.k.push(n);n.rpCols=1;return}}
+   beside(shot);
+   shot=i?{i:i,k:[n],h:0}:null;
+   if(!ok){end();return}
+   if(run.length&&all+n.offsetHeight>1500)end();run.push(n);all+=n.offsetHeight});
+  beside(shot);
+  end()})}
 function names(e){var P=window.Plotly,F=e._fullLayout,a=e.querySelector('.infolayer .legend .bg'),b=e.querySelector('.infolayer .legend2 .bg');
  if(!P||!P.relayout||!e.on||!F||!F._size||!a||!b||innerWidth>760)return;
  if(!e.rpNames){e.rpNames=1;e.on('plotly_afterplot',function(){setTimeout(function(){names(e)},0)})}
@@ -166,10 +226,11 @@ function names(e){var P=window.Plotly,F=e._fullLayout,a=e.querySelector('.infola
  e.rpTries=(e.rpTries||0)+1;if(e.rpTries>2)return;
  o=Math.ceil(o*1.2)+8;P.relayout(e,{height:F.height+o,'legend.y':F.legend.y-o/F._size.h}).then(charts)}
 function legends(){document.querySelectorAll('.js-plotly-plot').forEach(names)}
-addEventListener('load',function(){cells();wide();fit();charts();legends();setTimeout(function(){wide();charts();legends()},1500);
+document.addEventListener('DOMContentLoaded',function(){cols()});
+addEventListener('load',function(){cells();wide();cols(1);fit();charts();legends();setTimeout(function(){wide();charts();legends()},1500);
  var m=window.MathJax;if(m&&m.startup&&m.startup.promise)m.startup.promise.then(fit)});
-document.addEventListener('toggle',function(){wide();fit();charts();legends()},true);
-addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){wide();fit();charts();legends()},200)})})()""".replace(
+document.addEventListener('toggle',function(){wide();cols(1);fit();charts();legends()},true);
+addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){wide();cols(1);fit();charts();legends()},200)})})()""".replace(
     "%WIDE%", str(page_look.WIDE_FROM)
 )
 

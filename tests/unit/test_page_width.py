@@ -100,3 +100,27 @@ def test_a_dressed_report_gets_the_shared_rule_unless_it_is_left_out(rel, wants)
 def test_a_page_converted_from_now_on_is_wide_by_itself():
     assert page_look.wide_css() in mdhtml.render("# 标题\n\n正文", "a/b.md", None)[0]
     assert all(reason for reason in layer.NOT_WIDE.values())
+
+
+def test_the_words_of_a_report_use_the_right_half_too():
+    """A line stays short, so the words of a wide report stand in two columns and beside their picture (G294)."""
+    blob = b"<!doctype html><html><head><title>t</title></head><body><main><p>x</p></main></body></html>"
+    got = layer.dressed(blob, "a/2026-12-24_IDEA-301_x_backtest.html", "backtest")
+    left = layer.dressed(blob, "a/研究页面重做_方案.html", "backtest")
+    wants = f"function cols(late){{if(innerWidth<{page_look.WIDE_FROM})return;"
+    assert wants.encode() in got and wants.encode() not in left
+    outside = " ".join(names for names, _ in rules(layer._STYLE))
+    assert not re.search(r"rp-(cols|box|side|in)\b", outside), "a phone keeps its page"
+
+
+def test_what_is_said_under_a_curve_stands_apart_from_it():
+    got = page._beside(
+        '<div class="bcw">c</div><p class="read">r</p><p class="mute small">m</p>'
+    )
+    assert got == (
+        '<div class="tfig"><div class="bcw">c</div></div>'
+        '<div class="tnote"><p class="read">r</p><p class="mute small">m</p></div>'
+    )
+    assert (
+        page._beside("only") == '<div class="tfig">only</div><div class="tnote"></div>'
+    )

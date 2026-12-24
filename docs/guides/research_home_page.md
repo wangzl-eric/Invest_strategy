@@ -78,8 +78,10 @@ long. The numbers and the rule stand once, in `knowledge/shared/page_look.py` (`
   files need no edit; `home/mdhtml.py` writes it into a page it converts.
 - The band's script draws each Plotly chart again at the new width, also one with a width in its layout and one in a fold
   when it opens. A saved picture grows to 1.25 times its own size at most.
+- Words use the right half too: a box of words fills the column, five lines of running text or more stand in two columns,
+  and the words under a small picture stand beside it (function `cols` in `home/layer.py`; the order of the page stays).
 - The home page and the card pages have their columns in `home/wide.py`: the card page puts the curve beside the two
-  reports and the comparison.
+  reports, what the curve says and the comparison.
 - A page the rule would harm goes into `NOT_WIDE` in `home/layer.py` with its reason. A new page wraps its content in one of
   `page_look.COLUMNS` or in the body itself; `tests/unit/test_page_width.py` fails on a committed page with another cap.
 

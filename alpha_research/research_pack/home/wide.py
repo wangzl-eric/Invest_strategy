@@ -14,17 +14,19 @@ MORE = 1600  # px of the window: room for one more column of cards
 CSS = f"""
 @media (min-width: {WIDE_FROM}px) {{
   .rh .rh-top .rh-in, .rh .rh-panes {{ max-width: none; padding-left: {SIDE}; padding-right: {SIDE}; }}
-  .rh .rh-panes :is(p, li, .rh-verdict, .rh-edge, .rh-dflt, .rh-fzh, .rh-fsub) {{ max-width: {LINE}; }}
+  .rh .rh-panes :is(p, li, .rh-verdict, .rh-passn, .rh-edge, .rh-dflt, .rh-fzh, .rh-fsub) {{ max-width: {LINE}; }}
   .rh .rh-panes li:is(.rh-ev, .rh-fitem) {{ max-width: none; }}
-  /* a card's page: its words and its curve on the left, the two reports, the steps and the comparison on the right */
+  /* a card's page: its words and its curve on the left; the two reports, the steps, what the curve says and the
+     comparison on the right */
   .rh .rh-tmain {{ display: flow-root; }}
   .rh .rh-tmain > :is(.rh-ttext, .rh-tfig) {{ float: left; clear: left; width: calc(61% - 12px); }}
-  .rh .rh-tmain > :is(.rh-tfacts, .rh-tmore) {{ float: right; clear: right; width: calc(39% - 12px); }}
+  .rh .rh-tmain > :is(.rh-tfacts, .rh-tnote, .rh-tmore) {{ float: right; clear: right; width: calc(39% - 12px); }}
   .rh .rh-tfacts .rh-doors {{ grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 0; }}
   .rh .rh-tcols {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }}
   /* what waits on the owner stands side by side, the most urgent at the left; the pipeline follows under it */
   .rh .rh-ov {{ grid-template-columns: minmax(0, 1fr); }}
   .rh .rh-asks, .rh .rh-qs {{ grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }}
+  .rh .rh-asks {{ grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }}
   /* a table of sentences: its rows stand side by side as blocks, each cell in the place it has in the row. The names of
      the columns go: the cells say what they are (a card and its name, a state, a day, a link). */
   .rh :is(.rh-p-team, .rh-p-pipe) table.rh-stack {{ display: block; }}
@@ -34,8 +36,8 @@ CSS = f"""
     grid-template-columns: minmax(0, 1fr) 76px 7em; }}
   .rh :is(.rh-p-team, .rh-p-pipe) table.rh-stack tr.rh-h {{ display: none; }}
   .rh :is(.rh-p-team, .rh-p-pipe) table.rh-stack td {{ border: 0; max-width: {LINE}; }}
-  .rh .rh-p-pipe table.rh-cards > tbody {{ grid-template-columns: repeat(auto-fill, minmax(660px, 1fr)); }}
-  .rh .rh-p-pipe table.rh-cards tr {{ grid-template-columns: 11em 9em minmax(0, 1fr) 4.6em 8.4em; }}
+  .rh .rh-p-pipe table.rh-cards > tbody {{ grid-template-columns: repeat(auto-fill, minmax(820px, 1fr)); }}
+  .rh .rh-p-pipe table.rh-cards tr {{ grid-template-columns: minmax(13em, 1fr) 9em minmax(0, {LINE}) 4.6em 8.4em; }}
   .rh .rh-p-pipe table.rh-cards td {{ min-width: 0; }}
   .rh .rh-p-pipe details[data-k="pipe-pool"] table.rh-stack tr {{ grid-template-columns: minmax(0, 1fr) 7em 12em; }}
   /* blocks that follow each other stand in columns */
@@ -51,6 +53,7 @@ CSS = f"""
   .rh .rh-side ul.rh-flist {{ display: block; }}
 }}
 @media (min-width: {MORE}px) {{
+  .rh .rh-asks {{ grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }}
   .rh .rh-tcols {{ grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }}
   .rh .rh-side {{ columns: 400px; column-gap: 24px; }}
   .rh .rh-side h2 {{ break-after: avoid; }}
@@ -60,7 +63,7 @@ CSS = f"""
   /* what a chart says stands beside it */
   .rh .rh-cpanel {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 24em); gap: 0 20px; align-content: start; }}
   .rh .rh-cpanel > * {{ grid-column: 1; }}
-  .rh .rh-cpanel > .rh-read {{ grid-column: 2; grid-row: 1 / span 4; align-self: center; }}
-  .rh .rh-cpanel > details {{ grid-column: 1 / -1; }}
+  .rh .rh-cpanel > :is(h3, p, details) {{ grid-column: 1 / -1; }}
+  .rh .rh-cpanel > .rh-read {{ grid-column: 2; grid-row: 3 / span 3; align-self: center; }}
 }}
 """
