@@ -2114,6 +2114,76 @@ def test_years_that_do_not_meet_are_refused_with_the_reason(world):
     assert "算不了" in seen(ask(world, f"go=1&all=1&s={POOL}&s=IDEA-907.ls"))
 
 
+def test_every_line_of_the_chart_can_be_hidden(world):
+    """G301, the owner's use: a click on a name hides that line. The names stand at every width of screen."""
+    html = ask(world, f"go=1&s={POOL}&s={LONG}")
+    named = re.findall(r'data-line="b:(\w+)" aria-pressed="true"', html)
+    assert named == ["basket", "pool", "market"]
+    # the page before kept the names off a wide screen, where the labels at the lines' ends stood for them
+    assert not re.search(r"\.bc-key[^{}]*\{[^{}]*display: none", html)
+
+
+RUN_THE_DRESSING = """
+const html=require('fs').readFileSync(0,'utf8');
+const short_=html.match(/data-short="([^"]*)"/)[1].replace(/&quot;/g,'"');
+const el={style:{},addEventListener(){},querySelectorAll:()=>[],getBoundingClientRect:()=>({top:0}),
+  querySelector:q=>q==='.rh-bkpic'?{getAttribute:()=>short_}:null};
+const line=(meta,yaxis,y,color)=>({meta,yaxis,x:['2016-01-01','2016-02-01','2016-03-01'],y,line:{color}});
+const made=()=>[line('b:basket','y',[1,1.1,1.2],'#1f5fbf'),line('b:basket','y2',[0,-0.02,0],'#1f5fbf'),
+  line('b:pool','y',[1,1.3,1.4],'#d97706'),line('b:market','y',[1,0.8,0.9],'#8c8c8c')];
+const own=()=>({annotations:[{text:'1 元长成多少'},{text:'从高点跌了多少'}],yaxis:{domain:[0.35,1]}});
+let drawn;
+const gd={data:made(),layout:own(),_fullLayout:{_size:{h:300}},clientWidth:900,on:(n,f)=>{drawn=f;}};
+const set=lay=>{gd.layout.annotations=lay.annotations; gd.layout.yaxis.range=lay['yaxis.range'];};
+global.Plotly={update(g,tr,lay,at){at.forEach(n=>Object.assign(g.data[n],tr)); set(lay); drawn();},
+  relayout(g,lay){set(lay); drawn();}};
+global.window={fetch:1,innerHeight:900,addEventListener(){},Plotly:global.Plotly};
+global.document={getElementById:id=>id==='bkchart_fig'?gd:el,querySelector:()=>null};
+global.fetch=()=>new Promise(()=>{});
+(0,eval)(process.argv[1]);
+const state=()=>({labels:gd.layout.annotations.map(a=>a.text.replace(/<[^>]+>/g,'').replace('\u25cf ','')),
+  filled:gd.data.filter(t=>t.fill).map(t=>t.meta+'/'+t.yaxis),
+  range:(gd.layout.yaxis.range||[]).map(v=>Math.round(v*1000)/1000)});
+// a name clicked: the shared chart draws a new list of lines on its own layout
+const redraw=hidden=>{gd.data=made().map(t=>hidden.includes(t.meta)?{...t,visible:'legendonly'}:t);
+  gd.layout=own(); drawn(); return state();};
+const out={all:state(),noBasket:redraw(['b:basket']),marketOnly:redraw(['b:basket','b:pool'])};
+drawn(); out.again=state();
+console.log(JSON.stringify(out));
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_the_labels_and_the_fill_follow_the_lines_that_are_shown(world):
+    told = subprocess.run(
+        ["node", "-e", RUN_THE_DRESSING, basket.SCRIPT],
+        input=ask(world, f"go=1&s={POOL}&s={LONG}"),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    out = json.loads(told.stdout)
+    this, pool, market = (basket.SHORT[k] for k in ("basket", "pool", "market"))
+    fall = "从高点跌了多少"  # the lower panel keeps its label; the upper one's stands in the caption
+    assert out["all"] == {
+        "labels": [fall, market, this, pool],  # from the lowest end to the highest
+        "filled": ["b:basket/y"],
+        "range": [0.758, 1.442],
+    }
+    assert out["noBasket"] == {
+        "labels": [fall, market, pool],
+        "filled": ["b:pool/y"],
+        "range": [0.758, 1.442],
+    }
+    # the market's line alone: named at its end, on its own range, and not filled
+    assert out["marketOnly"] == {
+        "labels": [fall, market],
+        "filled": [],
+        "range": [0.786, 1.014],
+    }
+    assert out["again"] == out["marketOnly"]
+
+
 RUN_THE_SCRIPT = """
 const html=require('fs').readFileSync(0,'utf8');
 const look=html.match(/data-look="([^"]*)"/)[1].replace(/&quot;/g,'"');
