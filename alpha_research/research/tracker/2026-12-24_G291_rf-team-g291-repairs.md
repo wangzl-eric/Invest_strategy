@@ -95,3 +95,18 @@
 - No verdict, gate, p-value or trial count changed; no recorded result edited.
 - Docs updated: `docs/guides/mistake_guards.md`, `docs/guides/research_home_page.md`. CLAUDE.md, skills and pre-commit not touched.
 - Status: COMPLETE
+
+### 2026-12-24 — G291: joined with main, last corrections and second readings (landing agent)
+- Merged main (PR 480, 482, 483, 484). Main's word table applied to the new Chinese sentences; built pages rebuilt from
+  their merged sources, never merged by hand.
+- Prevention page: the three charter sentences now stand under what waits for the owner (one question with the five test
+  rules). IDEA-114 lead box: says what prices show, not who buys, and names the missing figure without the best year.
+  IDEA-115 page: dropping 2021 is said to have been chosen after the result.
+- Second readings recorded for the two audit pages, the page on which kind of strategy gets in, IDEA-114 and IDEA-115.
+  The reader also made the last small edits named above, so those sentences have no separate reader.
+- `guards/reading.py`: the latest reading of the words as they stand is the one checked (a page read again left the older
+  reading failing on a findings file that had not changed); test added.
+- Known lists: E-10 holds the same 187 older pages (28 keys follow main's word changes); E-07 gains the tracker entry of
+  G296, which a later PR does not edit (its Sharpe is above cash).
+- No verdict, gate, p-value or trial count changed; factory_config, gate rule files, CLAUDE.md, skills and pre-commit untouched.
+- Status: COMPLETE

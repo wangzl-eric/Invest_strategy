@@ -1,5 +1,6 @@
 # {kind: {key: why it may stay}}: places that were wrong before their check existed. This list may only get shorter.
 E-07:
+  alpha_research/research/tracker/2026-12-24_G296_rf-team-g296-what-gets-in.md#6ccc9e96c0: "the tracker entry of the merged G296 work, which a later PR does not edit (CLAUDE.md); its Sharpe is above cash: build_page.py takes the bill rate off both sides of a comparison and the review engine takes it off the recorded 0.52"
   alpha_research/research/tracker/2026-12-24_G288_rf-team-g288-country-bonds.md#11fd1cc64f: "the tracker entry of the merged G288 work, which a later PR does not edit (CLAUDE.md); its Sharpe is above cash: the return is the slope over the three-month rate minus the yield change (q in the study's checks.py)"
   alpha_research/research/STRATEGY_TRACKER.md#04a7cb4940: "the frozen tracker up to 2026-12-21 is never edited"
   alpha_research/research/STRATEGY_TRACKER.md#6815f41108: "the frozen tracker up to 2026-12-21 is never edited"

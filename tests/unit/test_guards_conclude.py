@@ -257,6 +257,25 @@ def test_a_page_changed_after_the_reading_is_read_again(repo, after):
     assert one[0] == "E-10" and "changed after it was read" in one[1]
 
 
+def test_a_second_reading_takes_over_from_the_older_one(repo):
+    # the page changed, its findings file did not: the older reading must not be held against the new quotes
+    found = f"{NEW}/findings.yaml"
+    r = repo(
+        **{PAGE: page(), found: "findings:\n  - {zh: 2020 年以后没有再看, evidence: stat}\n"}
+    )
+
+    def both(**change):
+        said = yaml.safe_load(record(r, **change))
+        said["readings"][0]["words"][found] = reading._targets(r)[found][3]
+        return said["readings"][0]
+
+    first = both()
+    r = repo(**{PAGE: page(lead="今年赚 6.0%。")})
+    second = both(e12="今年赚 6.0%")
+    said = yaml.safe_dump({"schema": reading.SCHEMA, "readings": [first, second]})
+    assert told(repo(**{f"{NEW}/{reading.RECORD}": said})) == []
+
+
 def test_style_scripts_and_the_build_time_do_not_matter(repo):
     r = repo(**{PAGE: page(lead="今年赚 5.0%。生成于 2026-12-26 09:00")})
     repo(**{f"{NEW}/{reading.RECORD}": record(r)})
@@ -318,7 +337,7 @@ def test_the_start_list_takes_older_pages_only_and_keeps_the_other_kinds(repo):
 
 # The known list may only get shorter: lower a number here when a place leaves it, never raise one.
 # E-10: 124 older pages, and since the attack of 2026-12-24 64 older findings.yaml that never had a second reader
-MOST_KNOWN = {"E-10": 188, "E-14": 2, "E-15": 3}
+MOST_KNOWN = {"E-10": 187, "E-14": 2, "E-15": 3}
 LIST = "knowledge/shared/guards/known/conclude.yaml"
 
 

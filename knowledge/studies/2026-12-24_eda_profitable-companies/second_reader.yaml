@@ -14,7 +14,8 @@ readings:
     - da39a3ee5e
   answers:
     E-09:
-      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if it is not?'
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
       quote: QUAL 平均每年比同样风险的标普 500 多赚 0.4 个百分点，误差却有 0.9。
       answer: 检验的对手公平：同样 89 个月，仓位只用过去 252 天的数算，都含分红。表 2 的盈利因子不公平地占了便宜，它没扣卖空成本，夏普 0.66 对 0.59 不能当成换掉大盘的理由，表下面也说了买不到。
     E-10:
@@ -24,12 +25,49 @@ readings:
     E-11:
       question: What is left of the main result without its best year or episode? Give the number.
       quote: 2015 年一年就多 4.1 个百分点，比八年加起来的 3.3 个还多。
-      answer: 我用存下的分年数重算：八年加起来 3.29 个点，去掉 2015 年是 −0.79，平均一年 −0.12。盈利因子本身去掉 2000 到 2002 年从 5.8% 到 3.6%，再去掉 2021 年剩 2.9%。
+      answer: 我用存下的分年数重算：八年加起来 3.29 个点，去掉 2015 年是 −0.79，平均一年 −0.12。盈利因子本身去掉 2000 到 2002 年从 5.8% 到 3.6%，再去掉 2021
+        年剩 2.9%。
     E-12:
-      question: Which choice (period, group, version, line) was made after seeing the result, and does the page say so?
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
       quote: 看数据前定的线是 0.15。
       answer: 0.15 这条线和只看一次的检验是先写的。再去掉 2021 年、把“大盘最差的月份”换一种扣法，是看了结果以后加的，页面没有写明 2021 年是后选的；它只让结果更弱，不影响关闭。
     E-13:
       question: Which sentence explains instead of measuring, and which data would show it?
       quote: 多付的钱看起来主要在小公司、在要卖空的那一边，大公司基金够不着。
       answer: 这是推测。量到的只有因子和小公司因子的相关 −0.55，以及基金的含量 0.125。要按公司大小和盈利分开的公开数据才能查，第 9 节写了手里没有。发现清单第二条也用了“看起来”。
+- author: researcher IDEA-115
+  read_by: G291 landing agent
+  'on': '2026-12-24'
+  words:
+    knowledge/studies/2026-12-24_eda_profitable-companies/2026-12-24_IDEA-115_高盈利公司_数据探索.html:
+    - ed3577ce59
+    - 915c68205c
+    - b1cd6c926d
+    knowledge/studies/2026-12-24_eda_profitable-companies/findings.yaml:
+    - 86905633fb
+    - 8530bc488a
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 盈利因子买不到现成的，它的数不能当成能赚到的钱
+      answer: 基金那次检验公平：同样 89 个月，配同样股市风险的标普 500 加现金，费用都在价格里。表 2 的盈利因子没扣卖空成本，占了便宜，页面说不能当成能赚到的钱。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 这个算法没有用到 QUAL 自己赚了多少。
+      answer: 一年 0.5 到 0.7 个点是含量乘因子过去的平均算出来的，只要含量和因子平均为正就一定是正数，和 QUAL 实际多赚没多赚无关；实际那次是 0.44，误差 0.88。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 2015 年一年就多 4.1 个百分点，比八年加起来的 3.3 个还多。
+      answer: 去掉 2015 年，QUAL 平均每年是 −0.1 个点。盈利因子去掉 2000 到 2002 年从 5.8% 到 3.6%，再去掉 2021 年剩 2.9%。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 再去掉 2021 年这一步，是看了结果以后才加的；它只让这个规律显得更弱。
+      answer: 0.15 的线和那一次检验是先写的。去掉 2021 年是后加的，页面现在写明了；去掉 2000 到 2002 年虽在计划里，计划也写着这段行情是早就知道的。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 大公司基金拿不到多少，这应该是一个原因。
+      answer: 基金跟到的少是量到的，说成因为被卖空一边像小公司是解释。要查得把因子拆成买的一边和卖的一边、再分大小公司看。

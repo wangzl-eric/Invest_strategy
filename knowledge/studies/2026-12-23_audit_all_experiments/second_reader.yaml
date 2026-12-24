@@ -1,0 +1,64 @@
+schema: second_reader/1
+readings:
+- author: G291 audit session
+  read_by: G291 landing agent
+  'on': '2026-12-24'
+  words:
+    knowledge/studies/2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html:
+    - 2d2c6ec161
+    - dae8a08372
+    - cf1c1b533e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 把不加开关的缩到同样波动，它平均亏 3.1%；缩到同样的股市风险，只亏 0.4%。
+      answer: 页里唯一拿两本账比的是开关那一例，它把同样波动和同样股市风险两种算法都给了，并说原来 8.4% 对 0.2% 不公平。其余是数毛病，没有对手。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 没有一张卡的“达标”或“不达标”因此改变。
+      answer: 这一句有一部分是做法决定的：旧运行记录不改，6 处规则问题也没有套用。页上两件事都写了，109 项重算是真查过的，不能当成规则改了以后也不变。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 合起来 29 处，快到四成。
+      answer: 主结果是计数，不靠某一年。去掉最多的一种（改了一处别处还是旧的，16 处），76 处还剩 60 处，其中 13 处是理由作废。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 它们说的是过去发生了什么，不是预测，也不是可以直接做的策略。
+      answer: 20 种错的分法和 9 条市场心得都是看完结果以后归纳的。页面说心得只是过去发生的事，没有当成检验过的结论。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 按平时的波动定仓位，会把信用债拿得太多。
+      answer: 这是从两次危机推出来的做法，页上量到的是波动放大 7 到 13 倍；仓位是否真的过大，要拿带这条限制的底仓逐日重算才知道。页面写了只有两次。
+- author: G291 repair session
+  read_by: G291 landing agent
+  'on': '2026-12-24'
+  words:
+    knowledge/studies/2026-12-23_audit_all_experiments/2026-12-24_全部实验_防错方案.html:
+    - 57cb2cf05e
+    - 582fb76dea
+    - b3bcec1693
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 本页不比高低，因为页里的数只是当年犯错的例子。
+      answer: 这一页没有两本账在比收益或风险，数字都是毛病和检查的个数，例子里的夏普按原文引用，页首写明了。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 14 种第一次漏过，补好才拦住
+      answer: “原来的错和换样子的错都拦住了”是补到拦住为止才成立的，不说明新写法拦得住。页面写了先漏过的种数，也写了全新的错法拦不住。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 合起来 29 处
+      answer: 计数不靠某一段行情。去掉最多的两种合起来的 29 处，76 处还剩 47 处，结论仍是每种有检查但只认得见过的写法。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 但检查只认得见过的写法，全新的错法拦不住
+      answer: 20 种错和每个检查都是看到错以后才定的，换样子的试法也是看着检查挑的。页面在结论里直接写了检查只认得见过的写法。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 对手被画低了，自己就显得强。
+      answer: 这是说明道理的话，不是量出来的；页上两个例子（22 个点补上利息剩 1.9，夏普 0.19 对 0.46）是它的数据，别的卡要重搭对手才知道。

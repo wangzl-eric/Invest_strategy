@@ -48,6 +48,14 @@ RULES = (
     (("A09-4",), "一个想法在探索里多看几眼，后面检验的门槛反而变松。"),
     (("A07-8",), "总评审的等权对照，给还没上市的基金也留了空仓位，对照被压低。"),
 )
+#: the research charter and its Chinese lines; the sentences that stand there now are read from the Chinese file
+CHARTER = "alpha_research/research/methodology_zh.yaml"
+#: the three sentences proposed to the owner in place of the ones of the charter (the research lead, 2026-12-24)
+PROPOSED = (
+    ("P10", "每个数字、每条规则只有一个出处；它一变，靠它的地方当天全部改掉或重读；要紧的事要有程序检查。"),
+    ("P6", "看一个结果比最简单的做法多了什么：两边调到同样波动，都扣掉现金利息，写明各有多少股市风险，收益、回撤、尾部一起看。"),
+    ("P5", "证据是市场里真实发生过的事：做决定按能知道的那天算，描述当天按发生的那天算；而且想法若是错的，它要有可能给出相反的结果。"),
+)
 #: what stands in a guard list -> the step at which it stops the mistake
 BEFORE, COMMIT, ONLINE = "检验之前", "存进仓库时", "上线之前"
 STEPS = {
@@ -330,9 +338,16 @@ def waiting_html(n: dict, state: dict) -> str:
         for d in state["documents"]
     )
     other = state["places"]["owner"] - len(state["documents"])
+    now = yaml.safe_load((L.ROOT / CHARTER).read_text(encoding="utf-8"))["entries"]
+    charter = "".join(
+        f"<li>{key}：<b>{L.esc(new)}</b><span class='ex'>现在写的是：{L.esc(now[key]['text'])}</span></li>"
+        for key, new in PROPOSED
+    )
     return (
-        f"<p>{len(RULES)} 条检验规则（对应 {n['waiting']} 处毛病）。这一项已经在等你决定的事里，这里只是列出来，不另外提问。"
-        f"改了只管以后的检验，过去的结论不动。</p><ol>{rules}</ol>"
+        f"<p>两样东西，只问一次：回“按建议改”或“先不改”。一是 {len(RULES)} 条检验规则（对应 {n['waiting']} 处毛病），"
+        f"二是研究章程里的 {len(PROPOSED)} 句话。改了只管以后的研究，过去的结论不动。</p>"
+        f"<p>{len(RULES)} 条检验规则：</p><ol>{rules}</ol>"
+        f"<p>章程里的 {len(PROPOSED)} 句话，建议换成：</p><ul>{charter}</ul>"
         f"<p>{len(state['documents'])} 份规则文件里的话：</p><ul>{docs}</ul>"
         f"<p>另外还有 {other} 个页面和程序里的地方，跟着第一到第三条一起改。</p>"
     )

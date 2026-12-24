@@ -28,7 +28,7 @@ import html
 import re
 import sys
 from pathlib import Path
-from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple
+from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
 
 import yaml
 
@@ -301,15 +301,19 @@ def _readings(repo: g.Repo) -> List[g.Hit]:
     if kept is not None:
         return kept
     hits: List[g.Hit] = []
-    targets, read, seen = _targets(repo), set(), {}
-    for n, (where, reading) in enumerate(_records(repo)):
-        mine: Set[str] = set(reading.get("words") or {})
-        here = [t for t in mine if t in targets]
-        for t in here:
-            if _now(reading, t) == targets[t][3]:
-                read.add(t)
-        fresh = [t for t in here if _now(reading, t) == targets[t][3]]
-        if not here or not fresh:
+    targets, seen = _targets(repo), {}
+    records = list(_records(repo))
+    # the last reading of the words as they stand speaks for them; a page read again after a change leaves the older
+    # reading true of a findings file that did not change, with quotes from a page that is no longer there
+    read = {
+        t: n
+        for n, (_, reading) in enumerate(records)
+        for t in (reading.get("words") or {})
+        if t in targets and _now(reading, t) == targets[t][3]
+    }
+    for n, (where, reading) in enumerate(records):
+        fresh = [t for t in (reading.get("words") or {}) if read.get(t) == n]
+        if not fresh:
             continue  # about an older state of the page: a newer reading, or the missing one, speaks for it
         names = ", ".join(sorted(fresh))
         for wrong in {
@@ -326,7 +330,7 @@ def _readings(repo: g.Repo) -> List[g.Hit]:
         for kind, wrong in _answers(f"{where} no. {n}", reading, said, seen):
             under = "E-10" if kind == "E-09" else kind
             hits.append(g.Hit(under, where, 0, f"{names}, {kind}: {wrong}", _ANSWER))
-    once = {t for _, r in _records(repo) for t in (r.get("words") or {})}
+    once = {t for _, r in records for t in (r.get("words") or {})}
     for target, (path, line, _, marks) in targets.items():
         if target in read:
             continue

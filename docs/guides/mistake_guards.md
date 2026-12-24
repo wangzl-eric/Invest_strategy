@@ -48,6 +48,9 @@ guard has no step or two files disagree.
   sentence quoted from the page, by somebody who did not write it. `findings.yaml` needs one too.
 - A decision written on a card from that day on needs a record in `alpha_research/research/second_reader/`.
 
+A page that changes after its reading is read again with the same command: the new record is added below the old one, and
+the latest reading of the words as they stand is the one checked.
+
 ## Places that were wrong before their check existed
 
 They stand in `knowledge/shared/guards/known/`, each with a reason, keyed by the words themselves: change the words and

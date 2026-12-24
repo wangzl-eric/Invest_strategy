@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: researcher G296
+  read_by: G291 landing agent
+  'on': '2026-12-24'
+  words:
+    knowledge/studies/2026-12-24_what_gets_in/2026-12-24_全部策略_哪类更容易进_复核.html:
+    - 705f6613ae
+    - 814e5bf9be
+    - ff593ca618
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 两边都扣掉全部现金利息（3 个月国库券），各自调到每年 10% 波动。
+      answer: 比法对两边一样：同样扣现金利息、同样波动。不一样的是底仓用整股评审，其他账用纸面版本，纸面版偏有利，页面写明了，结论是没进的多数跟股债走，不靠这点差别。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 这张表偏好看：是从画出的 17 本没进的里，事后挑出最高的五本。
+      answer: 最高五本的正数是挑出来的，随便什么行情都会有五本排在前面；五本没有一本 t 到 2，页面照实写了。“进来的都用到趋势”也只有两个。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 去掉最好 5 个月
+      answer: 表里五本去掉最好 5 个月后每年是 +2.0、−0.4、+0.8、+0.9、+0.2 个点。主结论是 31 次里 4 次的计数；进了的 037 和 070 去掉最好一年剩多少，页面没有给，是个缺口。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 分类是看到结果以后做的，是线索，不是证明。
+      answer: 收入来源的分类、挑出来的五本账都是看结果以后定的，页面两处都写了，并给出换成任意两类时约 12% 的机会。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 谁付钱可能是必须拿本国国债的银行、保险和养老金。
+      answer: 这是解释，页面自己也这么标。要查清得有各类机构持有各国国债的数据，或价格和他们买卖的对应关系。

@@ -1,31 +1,31 @@
 E-10:
-  alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/2026-11-07_IDEA-036_市场离触发点差距_筛选.html#8636cd772c: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/2026-12-13_IDEA-086_股债两边趋势门控_筛选.html#128ba382e5: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/conditions/cond_trend_gate_equity_rp/2026-11-07_IDEA-037_给股票加趋势开关_筛选.html#8e175fbe4c: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/conditions/cond_vix_term_gate_equity_rp/2026-11-07_IDEA-047_VIX期限结构倒挂的深度_筛选.html#31ea97a4fb: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/conditions/cond_vol_blend_track_a_rp/2026-11-08_IDEA-048_波动的记忆有快慢两种速度_筛选.html#a212c2dbdb: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/pool/rp_trend_book_v1/runs/d8cba4eb/2026-11-04_IDEA-037_旧底仓正式评审_回测.html#4365308a5d: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/auction_cycle_ts_idea074_rs3/2026-12-08_IDEA-074_国债拍卖接货报酬_筛选.html#00c73c6ad2: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/bab_equity_xs_idea008/2026-11-07_IDEA-008_低波高夏普加杠杆_筛选.html#13be44f330: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/breakout_multi_track_a/2026-11-07_IDEA-037_高低区间突破_筛选.html#89bf5bdb1c: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/commodity_carry_xs_idea053/2026-11-12_IDEA-053_商品贴水持有报酬_筛选.html#83d9147d6c: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/credit_equity_wedge_idea017/2026-11-12_IDEA-017_利差窄时弃信用选股_筛选.html#cd38e69367: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/dollar_trend_idea051/2026-11-12_IDEA-051_美元走弱非美跑赢_筛选.html#2a6115036a: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/2026-11-07_IDEA-036_市场离触发点差距_筛选.html#0c869e9216: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/2026-12-13_IDEA-086_股债两边趋势门控_筛选.html#9a147b7088: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/conditions/cond_trend_gate_equity_rp/2026-11-07_IDEA-037_给股票加趋势开关_筛选.html#d8b996cee4: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/conditions/cond_vix_term_gate_equity_rp/2026-11-07_IDEA-047_VIX期限结构倒挂的深度_筛选.html#b84d0b1fed: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/conditions/cond_vol_blend_track_a_rp/2026-11-08_IDEA-048_波动的记忆有快慢两种速度_筛选.html#ad8e31544c: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/pool/rp_trend_book_v1/runs/d8cba4eb/2026-11-04_IDEA-037_旧底仓正式评审_回测.html#315dc31f57: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/auction_cycle_ts_idea074_rs3/2026-12-08_IDEA-074_国债拍卖接货报酬_筛选.html#a89add6396: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/bab_equity_xs_idea008/2026-11-07_IDEA-008_低波高夏普加杠杆_筛选.html#50f73f380e: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/breakout_multi_track_a/2026-11-07_IDEA-037_高低区间突破_筛选.html#bfc290e40b: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/commodity_carry_xs_idea053/2026-11-12_IDEA-053_商品贴水持有报酬_筛选.html#5ed76e5713: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/credit_equity_wedge_idea017/2026-11-12_IDEA-017_利差窄时弃信用选股_筛选.html#0fe6b7ba09: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/dollar_trend_idea051/2026-11-12_IDEA-051_美元走弱非美跑赢_筛选.html#1ea241f27f: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   alpha_research/research/signals/duration_carry_ts_idea049/2026-11-07_IDEA-049_久期的持有收益_筛选.html#69136a0bc5: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/ewmac_multi_track_a/2026-11-07_IDEA-037_快慢均线趋势_筛选.html#bb4358b8a6: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/issuance_mix_xs_idea005/2026-11-07_IDEA-005_国债发行定曲线弱点_筛选.html#bd51de9851: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/lt_reversal_country_idea062/2026-11-19_IDEA-062_跌最多国家股市反转_筛选.html#ecb503d1cc: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/momentum_after_gain_xs_idea070/2026-12-23_IDEA-070_ETF动量上个月亏了钱_筛选.html#7ed4e4a051: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/oil_beta_diffusion_idea055/2026-11-12_IDEA-055_油价敞口跨市扩散_筛选.html#ed189a6614: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/oil_shock_idea054/2026-11-12_IDEA-054_油价冲击传股市滞后_筛选.html#46e315d67c: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/policy_path_zq_idea050/2026-11-07_IDEA-050_利率路径低估周期_筛选.html#fd87613373: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/rebalance_flow_6040_idea006/2026-11-07_IDEA-006_机构再平衡反向流_筛选.html#196ee8d570: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/reserve_drain_idea016/2026-11-07_IDEA-016_缩表停滞即收紧_筛选.html#4092fa3420: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/seasonality_xs_idea056/2026-11-12_IDEA-056_同段日历收益重复_筛选.html#d9aa07789c: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/stock_bond_corr_regime_idea001/2026-11-07_IDEA-001_股债相关性的正负号_筛选.html#0f96b1e7fd: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/trend_saturation_track_a_idea040/2026-11-07_IDEA-040_趋势仓位到极端_筛选.html#dfdb7abdf6: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/tsmom_12_1_track_a/2026-11-07_IDEA-037_跨资产十二月趋势_筛选.html#cd7c111614: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/vol_spike_idea052/2026-11-12_IDEA-052_波动飙升卖过头_筛选.html#c50606537e: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/ewmac_multi_track_a/2026-11-07_IDEA-037_快慢均线趋势_筛选.html#40e753745e: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/issuance_mix_xs_idea005/2026-11-07_IDEA-005_国债发行定曲线弱点_筛选.html#d339ff01e1: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/lt_reversal_country_idea062/2026-11-19_IDEA-062_跌最多国家股市反转_筛选.html#f178cf223f: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/momentum_after_gain_xs_idea070/2026-12-23_IDEA-070_ETF动量上个月亏了钱_筛选.html#5edb3e1e42: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/oil_beta_diffusion_idea055/2026-11-12_IDEA-055_油价敞口跨市扩散_筛选.html#66399513d5: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/oil_shock_idea054/2026-11-12_IDEA-054_油价冲击传股市滞后_筛选.html#6478eee11d: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/policy_path_zq_idea050/2026-11-07_IDEA-050_利率路径低估周期_筛选.html#3f18e780d7: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/rebalance_flow_6040_idea006/2026-11-07_IDEA-006_机构再平衡反向流_筛选.html#848b2a06ef: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/reserve_drain_idea016/2026-11-07_IDEA-016_缩表停滞即收紧_筛选.html#95c1eddc1c: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/seasonality_xs_idea056/2026-11-12_IDEA-056_同段日历收益重复_筛选.html#0aeeaeffca: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/stock_bond_corr_regime_idea001/2026-11-07_IDEA-001_股债相关性的正负号_筛选.html#f9ef9612e7: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/trend_saturation_track_a_idea040/2026-11-07_IDEA-040_趋势仓位到极端_筛选.html#df37ee4ce6: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/tsmom_12_1_track_a/2026-11-07_IDEA-037_跨资产十二月趋势_筛选.html#e1016167f1: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  alpha_research/research/signals/vol_spike_idea052/2026-11-12_IDEA-052_波动飙升卖过头_筛选.html#fd455be2dd: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   alpha_research/research/strategies/base_book_v1/episodes/episodes.html#f7f53369c2: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   alpha_research/research/strategies/base_book_v1/prior/prior.html#615c55a147: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   alpha_research/research/themes/afml-etf-meta/features_g63.html#27825d5017: dated before 2026-12-24, when the second reader's rule began; read it when its words change
@@ -75,8 +75,8 @@ E-10:
   knowledge/studies/2026-12-13_train_bench/bench.html#b337c1d865: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-14_false_alarm_model/report/2026-12-14_IDEA-094_VIX警报换国债_数据探索.html#57e1f7f446: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-14_flat_2014_2018/flat.html#91aa19cf86: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  knowledge/studies/2026-12-15_eda_best-book/2026-12-15_IDEA-095_多放股票急跌止损_数据探索.html#690fa3dc6e: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  knowledge/studies/2026-12-15_eda_best-book/2026-12-16_IDEA-095_多放股票急跌止损_回测.html#d71348dcee: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  knowledge/studies/2026-12-15_eda_best-book/2026-12-15_IDEA-095_多放股票急跌止损_数据探索.html#57016d8882: dated before 2026-12-24, when the second reader's rule began; read it when its words change
+  knowledge/studies/2026-12-15_eda_best-book/2026-12-16_IDEA-095_多放股票急跌止损_回测.html#6e7a6cf036: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-15_flow_features_exploration/flow.html#6283c45253: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-16_allocator_literature/allocator_review.html#f8b866d93a: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-16_commodity-curves/commodity_curves.html#6bf2a2f3f4: dated before 2026-12-24, when the second reader's rule began; read it when its words change

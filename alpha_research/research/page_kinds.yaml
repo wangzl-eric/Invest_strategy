@@ -58,6 +58,7 @@ event:
   - knowledge/studies/2026-12-14_flat_2014_2018/flat.html
   - 旧文件名/2026-12-13_“VIX 加美元”
 review:
+  - knowledge/studies/2026-12-24_what_gets_in/   # the review of which kind of strategy gets in (G296): its short name has an underscore
   - alpha_research/research/themes/afml-etf-meta/features_g63.html
   - alpha_research/research/themes/afml-etf-meta/insample_g59.html
   - alpha_research/research/themes/tail-hedge/share_report.html
