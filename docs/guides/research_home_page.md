@@ -710,7 +710,9 @@ decision and no name from the code stands on the page.
   share, each book from the first day it holds something, as on its cover (`curves.held`, G277): Sharpe, return a year above cash,
   drawdown, Calmar, worst month, beta, the average month when SPY falls hardest. The curves are the shared book chart in the
   compact form of a card's page (`compact=True`) with `same_vol="only"`: above cash, at 10% volatility from whatever start is picked, no
-  switch to another size.
+  switch to another size. In the compact form, with two lines or more
+  and no holdings, each name over the chart is a button: a click hides its line in both panels, a second brings it back, and
+  hiding the last one shows all (G301).
 - **Worth adding?** A small position raises the pool's Sharpe only if the strategy's own Sharpe is above *its correlation with the
   pool x the pool's Sharpe*. Example: a pool at 0.5 and a correlation of 0.3 ask for 0.15. Beside that hurdle stand four columns:
   池子, 放一小份 (one part of it to nine of the pool, each at the same volatility), 按所选办法放 (its share by the weighting picked), 它自己.

@@ -745,3 +745,81 @@ def test_a_compact_chart_of_curves_at_one_volatility_has_no_switch_and_no_words_
             assert (word in text) is switch, (mode, word)
         assert at_ten in text  # it is true of both
         assert "<summary>这些数怎么算的</summary>" in text
+
+
+# ------------------------------------------------- the names of a compact chart hide and show their lines (G301)
+def named(keys=("a", "b", "c"), **kw):
+    """A compact chart of made-up books whose names have words behind a 「：」."""
+    g, cash = uneven()
+    g["c"] = g["a"] ** 0.5
+    two = {
+        k: bc.BookSpec(f"示例账{k}：说明{k}", "测试用", "#123456", main=(k == "a")) for k in keys
+    }
+    kw.setdefault("compact", True)
+    return bc.book_chart(g[list(keys)], two, kind="growth", cash=cash, **kw)
+
+
+def clicked(html: str, steps: list) -> list:
+    """The page's own script, its name buttons clicked (a number) or the start typed (a date), and what each step leaves."""
+    lines = re.findall(r'data-line="([^"]+)"', html)
+    stub = (
+        "const cells={},el=id=>cells[id]||(cells[id]={on:{},addEventListener(t,f){this.on[t]=f},getAttribute:()=>'',data:[]});"
+        "globalThis.window={innerWidth:375};globalThis.Plotly={react(id,tr){el(id).data=tr}};"
+        f"const B={json.dumps(lines)}.map(k=>({{at:{{'data-line':k,'aria-pressed':'true'}},off:false,"
+        "getAttribute(n){return this.at[n]},setAttribute(n,v){this.at[n]=v},addEventListener(t,f){this.click=f},"
+        "classList:{toggle(c,on){if(c==='bc-off')this.b.off=on}}}));B.forEach(b=>b.classList.b=b);"
+        "globalThis.document={getElementById:el,querySelectorAll:s=>s.includes('[data-line]')?B:[]};"
+    )
+    code = ";".join(re.findall(r"<script>(.*?)</script>", html, re.S))
+    end = (
+        f";console.log(JSON.stringify({json.dumps(steps)}.map(s=>{{"
+        "if(typeof s==='number')B[s].click();else el('bc1_start').on.change({target:{value:s}});"
+        "return {hidden:el('bc1_fig').data.filter(t=>t.visible==='legendonly').map(t=>t.meta+' '+t.yaxis),"
+        "pressed:B.map(b=>b.at['aria-pressed']),off:B.map(b=>b.off),from:el('bc1_from').textContent,"
+        "rows:el('bc1_tab').innerHTML}})));"
+    )
+    out = subprocess.run(
+        ["node", "-e", stub + code + end], capture_output=True, text=True, check=True
+    )
+    return json.loads(out.stdout)
+
+
+def test_each_name_of_a_compact_chart_is_a_button_and_the_hint_needs_two_lines():
+    html = named()
+    buttons = re.findall(
+        r'<button type="button" class="bc-line" data-line="b:(\w)" aria-pressed="true"><i [^>]*></i>([^<]*)</button>'
+        r"([^<]*)</span>",
+        html,
+    )
+    assert buttons == [(k, f"示例账{k}", f"：说明{k}") for k in "abc"]
+    hint = '<span class="bc-note">点名字可以藏起一条线，再点一下放回来。</span></div>'
+    assert html.count(hint) == 1 and "button.bc-line.bc-off" in html
+    # a second chart on the page brings the look of its buttons itself
+    assert "button.bc-line" in named(include_style=False)
+    held = pd.DataFrame({"SPY": 100.0}, index=uneven()[0].index)
+    for plain in (
+        named(("a",)),
+        named(compact=False),
+        named(holdings=held, holdings_book="a"),
+        named(compact=False, holdings=held, holdings_book="a"),
+    ):
+        for trace in ("data-line", "bc-line", "bc-off", "点名字"):
+            assert trace not in plain
+    assert "></i>示例账a：说明a</span>" in named(("a",))  # one line: the text it was
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_a_click_on_a_name_hides_its_line_in_both_panels_until_clicked_again():
+    one, later, back, *rest = clicked(named(), [1, "2020-06-01", 1, 0, 1, 2])
+    assert one["hidden"] == ["b:b y", "b:b y2"]
+    assert one["pressed"] == ["true", "false", "true"]
+    assert one["off"] == [False, True, False]
+    assert all(f"示例账{k}" in one["rows"] for k in "abc")  # the table keeps every book
+    # a new start date redraws, and the choice stays
+    assert later["from"] > one["from"] and later["hidden"] == one["hidden"]
+    assert back["hidden"] == [] and back["off"] == [False] * 3
+    assert back["pressed"] == ["true"] * 3
+    # hiding the last line that shows brings all of them back
+    two, last = rest[1], rest[2]
+    assert two["pressed"] == ["false", "false", "true"]
+    assert last["hidden"] == [] and last["pressed"] == ["true"] * 3
