@@ -146,11 +146,11 @@ holds it (`test_no_sentence_is_cut`).
 **The verdict stands once.** A card page whose verdict sentence opens with 通过 or 没通过 shows no pill with the same word
 above it, and the note on what a pass does not mean follows the sentence.
 
-## Layout (G213; five entries since G272 step 4, 2026-12-24)
+## Layout (G213; six entries since G272 step 4, 2026-12-24)
 
 *2026-12-21, goal G213: the rendering was redrawn; every number and every source stayed as in G191. 2026-12-24, G272 step 4
-(DX183): the nine tabs became five entries, and the first page answers what waits, what is new and what runs. No number or
-verdict changed.*
+(DX183): the nine tabs became six entries (the plan's five and 策略篮子, which came to main after the plan), and the first
+page answers what waits, what is new and what runs. No number or verdict changed.*
 
 It fills the window. A fixed top bar holds the title, the read time, a mark (实时 on the server, 静态副本 in the static
 copy), the search for a card (live pages only) and the entries. 今天, 卡片, 团队 and 规则 are tabs: radio buttons and CSS,

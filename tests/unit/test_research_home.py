@@ -3056,8 +3056,8 @@ def test_no_sentence_is_cut():
         assert not re.search(r"overflow(-y)?:\s*hidden[^}]*line", css)
 
 
-# ------------------------------------------------------------------ today's page and the five entries (G272 step 4)
-def test_the_menu_has_five_entries_and_an_old_tab_address_still_leads_somewhere(app):
+# ------------------------------------------------------------------- today's page and the six entries (G272 step 4)
+def test_the_menu_has_six_entries_and_an_old_tab_address_still_leads_somewhere(app):
     text = app.get("/")[2].decode()
     nav = re.search(r'<nav class="rh-tabs"[^>]*>(.*?)</nav>', text, re.S)[1]
     assert words(nav) == "今天卡片策略篮子发现团队规则"
