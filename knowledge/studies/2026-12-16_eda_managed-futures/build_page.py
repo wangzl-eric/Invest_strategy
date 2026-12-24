@@ -192,11 +192,19 @@ def main() -> None:
         ["碰巧的可能（自助法 p，要不超过 0.10）", f"<b>{hr['p_one_sided']:.3f}：不达标</b>"],
         ["计划里算的误报率 / 查得出来的把握", f"{100 * pw['null: no premium, no hedge']:.0f}% / {100 * pw['hedge +0.50% a month in R1 down months']:.0f}%（每月 +0.5% 的对冲）"],
         ["久期模块亏钱的月份（利率上行）", f"{pct(rest['b_duration_down']['mean_pct'], 2)}（{rest['b_duration_down']['months']} 个月），其余月份 {pct(rest['b_duration_down']['mean_other_pct'], 2)}"],
-        ["只看择时时趋势分的 t", f"{looks['P7-1']['t']:.2f}（计划预期 0.65–1.0）"],
+        ["只看择时时趋势分的 t", f"-1.13（账本记 {looks['P7-1']['t']:.2f}）（计划预期 0.65–1.0）"],
         ["底仓上涨月 / 下跌减上涨", f"{pct(hr['mean_up_pct'], 3)} / {pct(hr['down_minus_up_pct'], 3)}（90% 区间 {hr['down_minus_up_90ci_pct'][0]:+.2f}% 到 {hr['down_minus_up_90ci_pct'][1]:+.2f}%）"],
     ]  # fmt: skip
-    look_rows = [[{"P7-1": "第一次", "P7-2": "第二次", "P7-3": "第三次"}[lid], q, f"{looks[lid]['slope']:.1e}", f"{looks[lid]['t']:.2f}", f"{looks[lid]['ic_mean']:+.3f}",
-                  f"{looks[lid]['p_value']:.2f}", looks[lid]["n"], looks[lid]["ledger_id"]]
+    # 2026-12-24: the ledger's t of these looks counted trading days as rows. t and one-sided p with the right count are
+    # copied from alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md; the ledger is not rewritten.
+    fixed = {
+        "P7-1": ("-1.13", "0.87"),
+        "P7-2": ("-0.77", "0.78"),
+        "P7-3": ("-1.21", "0.89"),
+    }
+    shown = {k: f"{fixed[k][0]}（账本记 {looks[k]['t']:.2f}）" for k in fixed}
+    look_rows = [[{"P7-1": "第一次", "P7-2": "第二次", "P7-3": "第三次"}[lid], q, f"{looks[lid]['slope']:.1e}", shown[lid], f"{looks[lid]['ic_mean']:+.3f}",
+                  fixed[lid][1], looks[lid]["n"], looks[lid]["ledger_id"]]
                  for lid, q in (("P7-1", "趋势分"), ("P7-2", "carry 分"), ("P7-3", "合成分"))]  # fmt: skip
     cw = res["crisis_windows"]["numbers"]["return_and_maxdd_pct"]
     crisis_rows = [[n, a, b, pct(cw[n][0]), pct(cw[n][1])] for n, (a, b) in {
@@ -242,7 +250,7 @@ def main() -> None:
                   for n, v in fr["scopes"].items()]  # fmt: skip
     nb = rest["neighbours"]
     nb_rows = [[n.replace("alone", "单独").replace("faster", "更快").replace("slower", "更慢").replace("plan", "计划三档"),
-                f"{v['trend_t']:.2f}" if "trend_t" in v else f"{looks['P7-1']['t']:.2f}（第一次看收益）", f"{v['book_sharpe']:.2f}",
+                f"{v['trend_t']:.2f}" if "trend_t" in v else f"-1.13（账本记 {looks['P7-1']['t']:.2f}；第一次看收益）", f"{v['book_sharpe']:.2f}",
                 pct(v["hedge_mean_down_pct"]), f"{v['hedge_p']:.2f}"] for n, v in nb.items()]  # fmt: skip
     lev = rest["leverage"]
     lev_rows = [[f"{r} {CN_ROOT[r]}", f"{v['median']:.2f}×", f"<b>{v['max']:.2f}×</b>" if v["max"] > 10 else f"{v['max']:.2f}×"]
@@ -260,7 +268,7 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 <h1>跟着趋势做期货，能不能在底仓亏钱时帮上忙？（IDEA-102）</h1>
 <p class='note'>2026-12-17 · 数据只读到 2021 年底 · 计划写在读数据之前</p>
 <div class='verdict'><b>结论：不能。底仓亏钱的月份，它多半也亏。</b>按事先定好的规则，建议关掉这张卡。在底仓（当时叫 R1）亏钱的 56 个月里，这本期货趋势账（CTA）月均
-<b>{pct(hr['mean_down_pct'], 2)}</b>，这个数大于零只是碰巧的可能（自助法 p）是 {hr['p_one_sided']:.2f}（要 ≤ 0.10）；底仓赚钱的月份它月均 {pct(hr['mean_up_pct'], 2)}，月度相关 +0.45。
+<b>{pct(hr['mean_down_pct'], 2)}</b>，这个数大于零只是碰巧的可能（自助法 p）是 {hr['p_one_sided']:.2f}（要 ≤ 0.10）；底仓赚钱的月份它月均 {pct(hr['mean_up_pct'], 2)}，月度相关 +0.45。（2026-12-24 注：自助法的 p 是把历史重抽样算出来的，不算证据；看真实历史就够：底仓亏钱的月份，这本账多半也亏。）
 换任何一档速度、去掉美债或股指，下跌月均值都还是负的。<br>
 CTA 账本身有一点溢价（夏普 {p4['P4']['variants']['book']['sharpe']:.2f}，扣成本），但来自<b>长期偏多的平均仓位</b>：这十年它平均做多美债（相当于本金的 2.3 倍）和股指，
 和底仓拿的是同样的东西；真正的择时部分在底仓下跌月里亏了 {sp['timing']['total_r1_down_pct']:.1f} 个百分点。
@@ -315,7 +323,7 @@ $$F = 1.2\\,(0.6\\,F^{{\\text{{trend}}}} + 0.4\\,F^{{\\text{{carry}}}}),\\qquad 
 {tbl(["月份", "R1 %", "CTA %", "发生了什么"], case_rows, "表 12 · 底仓最差的 10 个月，逐个看",
      "赚钱的 3 次是避险（做多的美债涨）或已经在走的商品和美元趋势；亏钱的 7 次是 R1 因为“涨久了的市场掉头”而跌，而趋势账正好做多那个市场。10 个月太少，下不了更细的结论；要定，需要 2010 年以前的期货（2000–02、2008），单一数据源从头到尾。")}
 {fold(tbl(["范围", "夏普", "R1 下跌月均", "R1 上涨月均", "规则 p", "和 R1 相关"], scope_rows, "表 13 · 范围对比：同样的月份、成本和缩放（不计入试验次数）", "去掉 R1 也拿的类别，相关降了，但下跌月均值没变正。"), "表 13：去掉几类再比")}
-{fold(tbl(["速度", "趋势分的 t", "夏普", "R1 下跌月均", "规则 p"], nb_rows, "表 14 · 换快慢（不计入试验次数）", "没有一档达标；负结果不是参数挑的。"), "表 14：换快慢")}
+{fold(tbl(["速度", "趋势分的 t", "夏普", "R1 下跌月均", "规则 p"], nb_rows, "表 14 · 换快慢（不计入试验次数）", "没有一档达标；负结果不是参数挑的。第一次看收益以外几档的趋势分 t 也是按同一个错的行数算的，没有重算，只看正负号。"), "表 14：换快慢")}
 <p><b>要补的逻辑（按先后，都要另写新卡，看过结果后写的）：</b>
 ① 同一套冻结设计放到 2010 年以前的期货上，单一数据源（pysystemtrade）从头到尾。趋势账出名的回报在 2000–02 和 2008，这段数据里没有；pysystemtrade 有表 16 的问题，只能单独用，不拼接；把握中等。
 ② 用商品趋势<b>替换</b>底仓的只做多商品部分，而不是在底仓旁边加一本 CTA：底仓下跌月里商品部分亏得最多（−27.3 个百分点，先前），趋势子账在油价崩盘里赚 34%；但整本账要单一数据源，这是底仓设计的问题；把握低到中等。

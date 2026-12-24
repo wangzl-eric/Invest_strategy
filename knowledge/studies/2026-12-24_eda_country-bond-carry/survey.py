@@ -140,6 +140,7 @@ def hold_all(ctx) -> dict:
         "dist": dist, "raw_vol": q.std() * 12**0.5, "scale": f, "periods": rows, "acf1": q.autocorr(1),
         "drawdowns": dd.assign(**{c: dd[c].astype(str) for c in ("peak", "trough", "recovery")}).to_dict("records"),
         "worst": {str(k): v for k, v in lo.items()}, "best": {str(k): v for k, v in hi.items()},
+        # no overlap: each row of q is one calendar month's own return, so no two rows share a period
         "t_mean": mean_nw(q)["t"], "beyond_2sd_down": int((z < -2).sum()), "beyond_2sd_up": int((z > 2).sum()), "n": len(q),
         "monthly": {str(k): v for k, v in q.items()},
     }  # fmt: skip

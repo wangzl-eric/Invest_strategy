@@ -2,9 +2,9 @@
 
 # Track A re-scoped — trend overlay on a risk-parity core: results
 
-**Pre-registered verdict: PASS (3/3).** **Risk-matched reading: insurance, not a better portfolio** —
-the crisis-month benefit is real, the drawdown benefit is an exposure artefact, and the cost is a
-small loss of Sharpe. Produced by `scripts/track_a_overlay_study.py`; numbers in `results.json` and
+**Pre-registered verdict: PASS (3/3).** **Reading at equal volatility: less stock exposure in
+downtrends, not a better portfolio** — the crisis-month benefit is there at equal volatility and was not read at
+equal stock exposure, the drawdown benefit is an exposure artefact, and the cost is a small loss of Sharpe. Produced by `scripts/track_a_overlay_study.py`; numbers in `results.json` and
 `diagnostic_vol_matched.json`. Window 2005-03-01 → 2025-04-24 (embargo cutoff), verified ETF lake,
 t+1 open fills, IBKR Tiered with pass-through fees + 5 bps slippage, cash at DTB3.
 
@@ -43,18 +43,19 @@ the core de-levered into cash to the overlay's volatility (k = 0.45):
 | 2009-02 | −6.7% | −0.9% | −0.2% |
 | 2009-01 | −6.4% | −0.9% | −1.0% |
 
-- **C2 is an exposure artefact:** at equal risk the drawdowns are the same.
-- **C1 survives risk-matching:** in the months that hurt a balanced portfolio, the overlay loses about a
-  quarter of what an equally risky core loses (−0.17% vs −0.75%), including the 2022 stock–bond crash,
+- **C2 is an exposure artefact:** at equal volatility the drawdowns are the same.
+- **C1 survives matching volatility (not read at equal stock exposure; in the equity-book test the gain is about
+  zero at equal beta):** in the months that hurt a balanced portfolio, the overlay loses about a
+  quarter of what the core at the same volatility loses (−0.17% vs −0.75%), including the 2022 stock–bond crash,
   where de-risking bonds *and* equities mattered (IDEA-001's regime).
-- **The price is ~0.04 of Sharpe** and 4× the turnover. That is the IDEA-009 trade: trend hedges long
-  drawdowns, and pays for it in choppy markets.
+- **The price is ~0.04 of Sharpe** and 4× the turnover. The gate steps out of assets in a long fall, and pays
+  for it in choppy markets.
 
 ## Adversarial notes (for the proposal step)
 
 - The book is tiny-risk: 1.8% vol, 2.2% CAGR — as a standalone allocation it is a cash-plus product.
-  Its value, if any, is as a **crisis-convex sleeve combined with other risk**, which needs a
-  portfolio-level test (Phase 5), not a standalone Sharpe.
+  Its value, if any, is as **one part of a larger book**, which needs a portfolio-level test (Phase 5),
+  not a standalone Sharpe.
 - 25 crisis months, heavily clustered in 2008–09 and 2022: effectively three episodes. No
   significance test is possible at that count.
 - The core's 10% vol target is never reached (gross ≤ 1 binds; realised 4.1%), so "risk parity" here

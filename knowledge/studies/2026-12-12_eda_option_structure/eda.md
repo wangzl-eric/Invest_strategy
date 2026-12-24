@@ -2,13 +2,15 @@
 
 *2026-12-12 · researcher afml-etf-meta, goal G102, theme option-structure · descriptive data to 2025-09-30, no P7 look (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-088, reason in force: the best measure led 4 of 10 falls, and alarms on shifted dates led 3.5 to 5.2.
+
 **Verdict: close.** The option chain does not move before the spot fall and before VIX.
 - In the ten SPY falls of 10% or more since 2010 (six independent clusters), no chain measure alarmed before both the −5% spot alarm and the VIX alarm in most falls.
 - The best were the ES skew and the 30/90-day vol ratio, each first on both in 4 of 10. On IEF's ten falls, OZB put/call volume was first in 5 of 10, a tie, which is not "most".
 - Alarms that fire as often, shifted at random, are first about as often: 3.5 to 5.2 of 10 (a baseline added after the plan).
 - The premise that VIX is late does not hold on these definitions either. By the same rule, the VIX alarm (VIX or the ES 30-day at-the-money vol) came before the −5% spot alarm in 10 of 10 falls, by a median of 43.5 sessions (`data/leads.csv`). The rule's 63-session window flatters any alarm that fires a few times a year. So this says VIX is no later than the chain, not that VIX predicts falls.
 
-The chain does carry hedging demand that VIX does not: ES skew correlates −0.04 with VIX. That demand moves skew (correlation 0.23, Newey-West $t$ 5.8). But it is not early. Around the falls, normalized skew and put/call open interest fall after the peak rather than rise before it. Power at the written prior is 0.023, the CME history is frozen, and a live run would need a paid feed.
+The chain does carry hedging demand that VIX does not: ES skew correlates −0.04 with VIX. That demand moves skew (correlation 0.23, Newey-West $t$ 5.8). But it is not early. Around the falls, normalized skew and put/call open interest fall after the peak rather than rise before it. The CME history is frozen, and a live run would need a paid feed. (Corrected 2026-12-24: the power at the written prior, 0.023, is history only and no reason; that line was abolished with DX165.)
 
 ## 1. Economic logic
 
@@ -30,6 +32,8 @@ The shifted baseline is post hoc: it was added after the plan, and the plan's ru
 ![Sessions each measure's alarm came before the VIX alarm (bond vol alarm for OZB), fall by fall](eda_assets/leads.png)
 
 ## 2. Implications: results
+
+> Which day: `high_vol`, `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** lead_es_skew (trace), lead_es_term (trace), lead_es_pc_oi (trace), lead_es_pc_vol (trace), lead_es_otm_put (trace), lead_ozb_pc_oi (trace), lead_ozb_pc_vol (trace), lead_ozb_skew (trace).
@@ -191,4 +195,4 @@ How to read it:
   stress switch built on index options speaks to the first kind at best.
 - **Since 2010 the base book was the weaker of the two,** with a Sharpe of 0.50 against 0.86. From 2005, with 2008 in the
   window, the gap is 0.52 against 0.60 (two-scales page, G109). The window decides much of this comparison.
-- **The power stays as in section 6:** 0.023 at the written prior. The curves add no evidence about the idea.
+- **The curves add no evidence about the idea.** (The power number of section 6 is history, DX165.)

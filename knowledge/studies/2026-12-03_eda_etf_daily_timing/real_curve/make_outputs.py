@@ -43,9 +43,10 @@ plt.rcParams.update(
     }
 )
 OOS = "样本外（逐年滚动训练）"
+# 2026-12-24: the saved pictures of 2026-12-03 say "Not evidence ... 0/20"; made-up worlds no longer count (DX155)
 NOTE = (
     "Out-of-sample only (first fit 2008-2011, then yearly expanding refits; dotted lines = refit dates).\n"
-    "Not evidence: this pipeline's synthetic power was 0/20 at IC 0.01. One counted look (P7-3), data to 2021-12-31."
+    "Real data, one counted look (P7-3), data to 2021-12-31. The timing book earned less than holding the same ETFs."
 )
 
 
@@ -159,7 +160,7 @@ def main():
         R["book_ibkr_tiered"],
         benchmark=R["b1_ibkr_tiered"],
         output=str(HERE / "tearsheet_tiered.html"),
-        title="样本外（逐年滚动训练）IDEA-071 daily ML timing, 2012-2021 out-of-sample only, IBKR Tiered, $100k, vs B1 (power about 0: not evidence)",
+        title="样本外（逐年滚动训练）IDEA-071 daily ML timing, 2012-2021 out-of-sample only, IBKR Tiered, $100k, vs B1 (one counted look on real data)",
         benchmark_title="B1: same ETFs at the book's average weight",
         download_filename="tearsheet_tiered.html",
     )

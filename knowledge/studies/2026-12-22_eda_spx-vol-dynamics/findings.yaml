@@ -18,7 +18,7 @@ findings:
     when: during_stress
     evidence: also_2022_2025
     use: risk_warning
-  - zh: "按 VIX 算，衰退月份里卖方赚头的中位数和扩张月几乎一样（4.4 点），平均却只有 0.8 对 4.0 点：差别主要在尾部，而衰退要事后很久才公布。"
+  - zh: "按 VIX 算，衰退月份里卖方赚头的中位数和扩张月几乎一样（4.4 点），平均却只有 0.8 对 4.0 点：差别主要在尾部（1993 年以来只有三次衰退），而衰退要事后很久才公布。"
     where: "数据探索页 表 9.1、9.2"
     product: [volatility]
     driver: [business_cycle]

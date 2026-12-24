@@ -2,6 +2,10 @@
 
 *2026-12-07 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (none used) (lake only) · plan: [eda_plan.md](eda_plan.md) (written 2026-12-02, amended 2026-12-07 to the 39 roots, pushed in d939070 before any data run) · notebook: [eda.ipynb](eda.ipynb) · levers: [levers.json](levers.json) · G66 addendum: plan §2c pushed in 44c46f3, results in [wc_report.json](wc_report.json) and section 7b*
 
+*Note, 2026-12-24: the pass-chance reads below (0.175, the 0.20 line) are history: that line was abolished on 2026-12-21
+(DX165) and is no reason in force. The card was reopened on 2026-12-22, narrowed to currencies, and closed on 2026-12-23
+after its one recorded run (ledger row 105): the condition written before the run did not hold.*
+
 **G82 in one paragraph (the power read again, with the ICE roots; section 7c).**
 
 - **What changed.** The owner signed off the ICE daily bars on 2026-12-08 (DX96). The plan addendum §2d fixed the
@@ -76,8 +80,10 @@ What the data add:
 
 ## 2. Implications: results
 
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
-> **Failure conditions not found in the data:** equity_bear_joins_the_roots (equity_bear), dispersion_shrinks_after_2021 (post_2021).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** equity_bear_joins_the_roots (equity_bear), dispersion_shrinks_after_2021 (post_2021).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

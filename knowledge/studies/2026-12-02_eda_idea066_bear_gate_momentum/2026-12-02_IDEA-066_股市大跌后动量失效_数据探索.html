@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="4e9718cf405478af0aed7f292688097924bf6e2552a9a538cc5feb22944d02dc">
+<meta name="source-sha256" content="55102f90ae118f88fddac29f9b71bbb4b94f263e94987cf62d5a0d29f84ab112">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="74d55330c311bbe9e985f55d92c29c01d2ea6efc9f6974cab389a8362c6188b9">
+<meta name="front-sha256" content="633ba5732c10807a56b80ac83a8f52e93581e9f144f8614f5863d94a6ed68343">
 <title>IDEA-066 股市跌了两年之后，ETF 的动量还管用吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -68,6 +68,7 @@ body>#zh-front{padding-top:20px}
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-066-股市跌了两年之后etf-的动量还管用吗">IDEA-066 股市跌了两年之后，ETF 的动量还管用吗？</h1>
 <p class="answer">结论：看起来会反过来，但证据不够：熊市月份里动量排名和下个月收益的排序相关是 -0.053，方向和想法一致，却不显著，而且全部来自两段熊市。</p>
+<p>下面英文原文里拿“通过概率”“检验力”当理由的地方是历史：这条规矩 2026-12-21 已废除（DX165），不是现在的理由。</p>
 <h2 id="zh-想法">想法</h2>
 <p>动量就是买过去一年涨得最多的，避开涨得最少的。股市跌了很久之后，涨得最多的其实是跌得最少的防守型基金，涨得最少的是跌得最惨、弹性最大的基金。这时照着动量买，等于押大盘继续跌；大盘一反弹，就吃亏。所以想法是：大盘过去两年总收益为负时，先把动量关掉。付钱的是在恐慌时低价卖掉高弹性资产的人。它怕的是跌得很快的行情，两年收益还没变负，跌势就已经结束了。</p>
 <h2 id="zh-用了什么数据">用了什么数据</h2>
@@ -182,14 +183,17 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员当时建议把它留作动量的开关，正式测一次，因为两边的方向都和想法一致。同一天的决定是关闭。那时还要先算“检验有多大机会看得出来”，这把尺子在 2026-12-21 已经废掉，只当历史看。今天还算数的是：两边都不显著，熊市也只有两段。现在的决定和理由写在卡片页。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-02 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/eda.md">knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-02 写的，后来加过带日期的更正，最近一次 2026-12-24）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/eda.md">knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-066-basket-momentum-goes-flat-after-a-two-year-loss">EDA — IDEA-066 Basket momentum goes flat after a two-year loss</h1>
 <p><em>2026-12-02 (researcher etf-theme-xs, plan goal G12) · descriptive data to 2025-09-30, P7 looks to
 2021-12-31 (lake only; ETF bars of the theme pool's 77 equity picks, 2000-01 →; gate sample 285
 month-ends from 2002-01, 240 of them in training; regime states from <code>regimes.py</code>) · plan:
 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/eda_plan.md">eda_plan.md</a>, committed and pushed before any data run (G11, PR #175) · notebook:
 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/eda.ipynb">eda.ipynb</a> · two counted P7 looks (ledger rows 30 and 31).</em></p>
+<blockquote>
+<p><strong>Note 2026-12-24:</strong> the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-066, reason in force: the reversal in a bear market is weak (t -1.12 at the right lag) and rests on two bear spells, 2002-03 and 2008-10.</p>
+</blockquote>
 <blockquote>
 <p><strong>Correction, 2026-12-23 (G280; numbers from G238).</strong> The two <span class="math">\(t\)</span> values of this EDA used a 21-month lag for the error
 of monthly means. On the corrected lag they are <strong>−1.12</strong> (was −2.15) and <strong>+1.78</strong> (was +2.26): the signs are as the
@@ -241,10 +245,13 @@ beta gap would produce through the market alone. So part of the turn is probably
 such as the beaten-down countries and sectors rebounding together. With two looks it cannot be split
 (plan §5).</p>
 <h2 id="2-implications-results">2. Implications: results</h2>
+<blockquote>
+<p>Which day: <code>high_vol</code>, <code>low_vol</code>, <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. By the own day the gate is on at 18 of 20 <code>vol_spike</code> month-ends instead of 15 of 17. (Line added 2026-12-24.)</p>
+</blockquote>
 <!-- eda-checks:start -->
 
 <blockquote>
-<p><strong>Failure conditions not found in the data:</strong> losers_beta_balloons (not measurable).</p>
+<p><strong>Failure rows refuted by their own line (read each row for which way it was asked):</strong> losers_beta_balloons (not measurable).</p>
 </blockquote>
 <table>
 <thead>

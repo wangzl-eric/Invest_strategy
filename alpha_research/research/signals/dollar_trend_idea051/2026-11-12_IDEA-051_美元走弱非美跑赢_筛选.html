@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="f7198f9ea0b0fe33775859e1630d83ea7fe6e217c66c9b9efe46e5f0d2c5d137">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="def47faca0a8a118b1696f4cedc2c32b0c1ce5fa866acc623366e4b40576f12f">
+<meta name="front-sha256" content="bb7bb8cf8daefe1d694f7cd5cf6db64d4d06b813a5007002adb54696e91f8613">
 <title>IDEA-051 美元走弱非美跑赢：一条规则过一遍门槛</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -60,14 +60,14 @@ body>#zh-front{padding-top:20px}
 #zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
 #zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
-</style>
+@media (min-width:1101px){html body{box-sizing:border-box;width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important;padding-right:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important}html body :is(main,.container,.wrap,.page,#zh-front,details,details.original>summary){width:auto;max-width:none!important;margin-left:0!important;margin-right:0!important}html body>:is(main,.container,.wrap,.page,#zh-front){padding-left:0!important;padding-right:0!important}html body :is(p,ul,ol,dl,blockquote,figcaption):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)){max-width:48em}html body li:not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,iframe,pre)){max-width:48em}html body p[style*='max-width']{max-width:48em!important}html body :is(div:not(:empty,.toc,.js-plotly-plot *,.plotly-graph-div,mjx-container *):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)),:is(div,section):has(>div[style*="font-weight:600;font-size:16px"]):not(:has(table,img,svg,canvas))){max-width:calc(48em + 40px)}html body .toc{max-width:none}html body .toc:not(ol,ul)>:is(ol,ul){max-width:none;columns:20em}}</style>
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
 </head>
 <body>
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-051-美元走弱非美跑赢一条规则过一遍门槛">IDEA-051 美元走弱非美跑赢：一条规则过一遍门槛</h1>
-<p class="answer">结论：检验不达标。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；信号还没等到下次调仓就不灵了。</p>
+<p class="answer">结论：检验不达标。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；一开始就没有猜对的本事。</p>
 <p>想法：美元走弱之后，美国以外的资产跑赢。</p>
 <p>照着做的规则：美元最近三个月走弱，就多拿美国以外的股票和新兴市场债；走强就相反。每月调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -106,7 +106,7 @@ body>#zh-front{padding-top:20px}
   门槛">够耐用</td>
   <td data-th="问的是什么">信号的本事过几天会掉到一半？要撑得到下一次调仓。</td>
   <td class="short" data-th="要求">至少 21 个交易日</td>
-  <td class="short" data-th="实际">not 个交易日</td>
+  <td data-th="实际">一开始就没有猜对的本事，谈不上能用几天</td>
   <td class="no" data-th="达不达标">不达标</td>
 </tr>
 </tbody>
@@ -181,8 +181,8 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-现在怎么定的">现在怎么定的</h2>
 <p>这一页是当时那一次检验。这张卡现在的决定以<a href="/topic/IDEA-051">IDEA-051 的卡片页</a>为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-11-12 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/signals/dollar_trend_idea051/report.md">alpha_research/research/signals/dollar_trend_idea051/report.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-11-12 写的，后来加过带日期的更正，最近一次 2026-12-23）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/signals/dollar_trend_idea051/report.md">alpha_research/research/signals/dollar_trend_idea051/report.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <!-- research-pack fingerprint: 52979ab01f905f0b spec: 7c5b5f792e13 clock: 2025-03-25 -->
 
 <h1 id="dollar_trend_idea051--quick-screen-fail">dollar_trend_idea051 — quick screen: <strong>FAIL</strong></h1>

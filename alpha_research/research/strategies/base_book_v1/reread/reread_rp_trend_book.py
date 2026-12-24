@@ -528,8 +528,10 @@ def render(o: dict) -> str:
         "",
         "- **Inside a sleeve**, each ETF's weight is one over its volatility: $w_i \\propto 1/\\sigma_i$, with "
         "$\\sigma_i$ from the last 63 sessions. A calm ETF gets more money, so each brings the same risk.",
-        "- **Across sleeves**, weights are set so each sleeve brings the same share of the book's risk, measured on "
-        "252 sessions. No single kind of crisis should dominate.",
+        "- **Across sleeves**, weights aim at the same share of the book's risk per sleeve, measured on 252 sessions. "
+        "The 25% cap per ETF acts after that step, so the real shares are not equal. In the same five sleeves without "
+        "the trend gate and the other switches (M-020) they are stocks 30%, credit 25%, commodities 22%, inflation "
+        "bonds 14%, Treasuries 9%.",
         "- **Size.** The target is 10% volatility, with at most 1.5 times the money invested and 25% in one ETF. The "
         "1.5 limit binds.",
         "- **Trend gate.** Each ETF's weight is then multiplied by $\\mathrm{clip}(z_i, 0, 2)/2$, where $z_i$ averages "
@@ -677,9 +679,9 @@ def render(o: dict) -> str:
     wf = a.get("walkforward")
     if wf:
         L += [
-            "## 9. The recorded review's walk-forward split",
+            "## 9. The recorded review's later sub-periods",
             "",
-            f"The review read the book in {len(wf['segment_sharpes'])} out-of-sample segments from {wf['oos_start']} to "
+            f"The review read the book in {len(wf['segment_sharpes'])} later sub-periods from {wf['oos_start']} to "
             f"{wf['oos_end']}. Their Sharpes: "
             + ", ".join(f"{x:.2f}" for x in wf["segment_sharpes"])
             + f"; mean {wf['oos_sharpe_mean']:.2f}. The book has no fitted parameters, so the training block is only "
@@ -690,7 +692,7 @@ def render(o: dict) -> str:
         ]
         for part, name in (
             ("first_train_block", "first training block"),
-            ("out_of_sample", "walk-forward, out of sample"),
+            ("out_of_sample", "later sub-periods, fixed rule"),
         ):
             x = wf[part]
             L.append(

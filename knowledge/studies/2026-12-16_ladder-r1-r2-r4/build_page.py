@@ -36,6 +36,7 @@ PLAIN = {
     "R5": "在 R2 上，按市场状态给每块加减仓，状态规则每年重选",
 }
 STATES = {
+    # Which day: vol_spike by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
     "EQ": ("equity_drawdown", "vol_spike"),
     "DURATION": ("rates_rising", "stock_bond_corr_positive"),
     "CREDIT": ("equity_drawdown", "vol_spike"),
@@ -50,7 +51,7 @@ STATES_CN = {
     "bear_rebound": "熊市反弹",
 }
 RUNG = {
-    "R0": "R0 今天底仓的写法（参照）",
+    "R0": "R0 旧底仓的写法（参照）",
     "R1": "R1 五族按波动倒数",
     "R2": "R2 五族等风险贡献",
     "R3": "R3 等风险贡献按收缩夏普倾斜",
@@ -205,7 +206,7 @@ def main() -> None:
     specs = {
         "R0": BookSpec(
             f"M-050 {RUNG['R0']}",
-            "今天底仓的规则按模块重写，不加 VIX 线",
+            "旧底仓的规则按模块重写，不加 VIX 线",
             "#000000",
             dash="dot",
             holds="18 只 ETF",
@@ -355,7 +356,7 @@ def main() -> None:
     method_rows = [
         [
             "R0（参照）",
-            "今天底仓的规则：五组等风险（旧的五组，黄金在商品里），放大后单只 25%、总仓位 1.5 倍，趋势分，回撤分级",
+            "旧底仓的规则：五组等风险（旧的五组，黄金在商品里），放大后单只 25%、总仓位 1.5 倍，趋势分，回撤分级",
             "—",
             "参照：拼得像不像已经达标，不算一级",
         ],
@@ -422,7 +423,7 @@ def main() -> None:
         "原因：总仓位最多 1.5 倍，这条上限几乎月月碰到"
         f"（最简单的那种 {p(GB['R1'], 0, False)} 的月份碰到），分法怎么变，拼出来都差不多。"
         f"所以下面用最简单的 R1 当底子：测试年里夏普 {n(S['R1']['sharpe'])}，每年比现金多赚 {p(S['R1']['excess'])}，最深跌 {p(-S['R1']['max_dd'], 1, False)}；"
-        f"比今天底仓的写法（R0）夏普只高 {g('R1', 'R0')['gain']:.3f}，分不出来。"
+        f"比旧底仓的写法（R0）夏普只高 {g('R1', 'R0')['gain']:.3f}，分不出来。"
     )
     details = [
         f"四种更复杂的办法，每一种和前一种比：R2 {g('R2', 'R1')['gain']:+.3f}，R3 {g('R3', 'R2')['gain']:+.3f}，R4 {g('R4', 'R3')['gain']:+.3f}，R5 {g('R5', 'R4')['gain']:+.3f}（夏普的差）。都在碰巧的范围里，见表 4。",

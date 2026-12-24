@@ -4,6 +4,9 @@
 86e0398e. No frozen file was changed. The numbers are in independent_check.json.
 2026-12-20, second version: item 6 is now the full record of who read these years and what it changes (lead's request). -->
 
+*Note, 2026-12-24: the pass chance and its 10% line in this check are history (abolished 2026-12-21, DX165). They are no reason
+for or against running the test.*
+
 **Verdict: `hold`.** The frozen code is sound and nothing in it has to change. Two things outside it are not in place:
 
 1. **The stock data are not signed off on `main`.** The owner signed them off as WARN on 2026-12-13 (DX135), but the record

@@ -2,10 +2,18 @@
 
 <!-- 2026-12-03: written by researcher etf-pairs-rv, plan G37 (RF-TEAM). The theme met its stop condition 1 after G36 (wangzl-eric/Invest_strategy#192); the reviewer cleared the stop (theme_stop-6, advice F1-F4; F1-F3 are carried here and in triage_g36.md). -->
 
+**2026-12-24.** This theme was closed on 2026-12-03 on a computed detection chance: a joint pass rate of 0.025 to 0.085
+on made-up paths, against 0.20. That rule was abolished on 2026-12-21 (DX165), and made-up markets are no evidence
+(DX155). So nothing was refuted: no score was paired with a later return on real data, and the switch is simply not
+tested. The research lead (24 December 2026) does not reopen it now, because other directions come first. Reopening means
+a new card with its own look. The pass rates, the re-open bar and the conditions under "Next" below are history. What was
+read on real data still stands: at the close only HYG–BKLN was a pair nobody had compared, and the moments of the
+discovery pairs.
+
 Outcome: **closed**. No card, no spec, no screen, no counted predictive look and no recorded trial was
 spent in this theme. One triage (G36) fixed the groups and the split before any data read, read
 unconditional moments of the discovery pairs only, and measured the power of the screen form on
-synthetic paths run through the screen's own code. G37 corrected the split and re-ran the power read on
+synthetic paths run through the screen's own code (history: made-up paths are no evidence, DX155). G37 corrected the split and re-ran the power read on
 the one clean held-back pair.
 
 ## Question and thesis

@@ -4,15 +4,21 @@
 "期货持仓 → ETF", "39 个 CME 品种期限结构"). Check: `python -m alpha_research.lead deliverable --theme futures-premia
 --level final`.*
 
-**In one paragraph.** Both cards found their mechanism in the data and neither reached a powered test.
+*Note, 2026-12-24: the 0.20 pass-chance line that closed IDEA-067 here is history (abolished 2026-12-21, DX165). The card was
+reopened on 2026-12-22, narrowed to currencies, and closed on 2026-12-23 after its one recorded run.*
+
+**In one paragraph** (the close of 2026-12-08; its rule is history, abolished 2026-12-21, DX165). Both cards found
+their mechanism in the data, and neither had a recorded test by then.
 
 - IDEA-073 (hedging pressure from the COT): the chain holds, but the ranking is nearly a fixed tilt on 5.78 bets.
   The lead accepted "conditioner".
-- IDEA-067 (carry on the CME roots): the carry ranking within asset class shows the chain's trace. But the data
-  in hand give 9.05 bets once scaled to the power tables' history, so the read is 0.175, under the 0.20 line
-  fixed before any value. The lead closed it.
-- No trial was spent, and nothing was screened.
-- The theme closes on its stop rule: a card closes when its EDA shows no powered read in reach.
+- IDEA-067 (carry on the CME roots): the carry ranking within asset class shows the chain's trace. The lead closed
+  it on a computed pass chance (history: not a reason any more, DX165). It was reopened on 2026-12-22, narrowed to
+  currencies, and closed on 2026-12-23 after its one recorded run: the screen's gates passed, but the condition
+  written before the run did not (after costs it left less than a share position of the same beta).
+- At this close no trial had been spent and nothing had been screened.
+- The theme closed on its stop rule of that day, a card closes when its EDA shows no powered read in reach
+  (history, DX165).
 - What stays: the COT dataset, the within-class carry score, the ICE bars (pending sign-off), and two reopen
   paths.
 

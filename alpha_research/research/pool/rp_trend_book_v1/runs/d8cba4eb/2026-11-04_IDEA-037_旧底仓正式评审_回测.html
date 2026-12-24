@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="1824fdbe865aa371968df5c015ad47ead0bb7d4739d3c6989acee443aafe7921">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="0ca0d872e32bce37d9a02f8feb8360735078db4e61cd9ef2c9a22160a41f6665">
+<meta name="front-sha256" content="379d47aefda4b8baa10c61cc40245e56324c34a7ae273af3b439fe2263be4e1b">
 <title>IDEA-037 旧底仓总评审</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -60,7 +60,7 @@ body>#zh-front{padding-top:20px}
 #zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
 #zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
-</style>
+@media (min-width:1101px){html body{box-sizing:border-box;width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important;padding-right:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important}html body :is(main,.container,.wrap,.page,#zh-front,details,details.original>summary){width:auto;max-width:none!important;margin-left:0!important;margin-right:0!important}html body>:is(main,.container,.wrap,.page,#zh-front){padding-left:0!important;padding-right:0!important}html body :is(p,ul,ol,dl,blockquote,figcaption):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)){max-width:48em}html body li:not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,iframe,pre)){max-width:48em}html body p[style*='max-width']{max-width:48em!important}html body :is(div:not(:empty,.toc,.js-plotly-plot *,.plotly-graph-div,mjx-container *):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)),:is(div,section):has(>div[style*="font-weight:600;font-size:16px"]):not(:has(table,img,svg,canvas))){max-width:calc(48em + 40px)}html body .toc{max-width:none}html body .toc:not(ol,ul)>:is(ol,ul){max-width:none;columns:20em}}</style>
 <script>/**
 * plotly.js v4.1.1
 * Copyright 2012-2026, Plotly, Inc.
@@ -3826,7 +3826,7 @@ draw(D.dates[0]);})();
 </script></div></div>
 
 <p>怎么看：上图是 1 元长成多少，下图是从最高点跌了多少。蓝线是这本账，灰虚线是对照（60/40）。改起点，下面的表跟着重算。</p>
-<p>说明什么：按 10% 波动算，夏普 0.52，最大回撤 -25.9%；放大之前是 -7.0%，差别来自扣掉现金和放大 4.03 倍。对照夏普 0.61，最大回撤 -30.1%。冒一样的险，这本账赚得更少。对照最糟的 24 个月里，这本账平均每月亏 0.2%，缩到同样波动的对照亏 0.9%。</p>
+<p>说明什么：按 10% 波动算，夏普 0.52，最大回撤 -25.9%；放大之前是 -7.0%，差别来自扣掉现金和放大 4.03 倍。对照夏普 0.61，最大回撤 -30.1%。冒一样的险，这本账赚得更少。对照最糟的 24 个月里，这本账平均每月亏 0.2%，缩到同样波动的对照亏 0.9%。但这本账本来就不太跟着对照动：对照一天涨跌 1%，它平均只跟着动 0.05%。把对照缩到只动这么多再比，这些月份里这本账每月少赚 0.13 个百分点，t 是 -1.0，分不出高低。所以前面的差别主要是它跟着市场动得少，不是它在大跌里另有本事。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
 <table class="stack">
 <thead>
@@ -4103,8 +4103,8 @@ draw(D.dates[0]);})();
 </details>
 
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-11-04 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/pool/rp_trend_book_v1/runs/d8cba4eb/report.md">alpha_research/research/pool/rp_trend_book_v1/runs/d8cba4eb/report.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-11-04 写的，原样放在这里）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/pool/rp_trend_book_v1/runs/d8cba4eb/report.md">alpha_research/research/pool/rp_trend_book_v1/runs/d8cba4eb/report.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <!-- research-pack fingerprint: 6b8cb94d6e511a24 spec: d56c1900579c clock: 2025-03-25 -->
 
 <h1 id="rp_trend_book_v1--formal-review-d8cba4eb-forced">rp_trend_book_v1 — formal review <code>d8cba4eb</code>: <strong>FORCED</strong></h1>

@@ -32,6 +32,7 @@ import pandas as pd
 
 from alpha_research.research_pack import iplots, plots
 from alpha_research.research_pack.native import native_book
+from alpha_research.research_pack.report import BOOKS_COUNT_FROM
 from alpha_research.research_pack.stages import StageStore, code_commit
 from alpha_research.signals import condition as C
 from alpha_research.signals import trace
@@ -55,6 +56,13 @@ _OWN = (
     {f"weights_{b}" for b in BOOKS}
     | {f"returns_{b}" for b in BOOKS}
     | {"crisis_benchmark"}
+)
+
+
+#: on reports of conditional screens recorded from 2026-12-24 on (guard E-09); the Chinese front says it in Chinese
+RIVAL_EN = (
+    "The rival is the same book without the gate: same days, same cost table, both Sharpes above cash. The two "
+    "vol-matched columns are at the same volatility, and they are the comparison that counts."
 )
 
 
@@ -577,6 +585,7 @@ def condition_report(
         row("volatility", "vol", _pct),
         row("max drawdown", "max_drawdown", _pct),
         "",
+        *([RIVAL_EN, ""] if str(rec.get("written_at", "")) >= BOOKS_COUNT_FROM else []),
         f"Annual turnover: ungated {_f(b['turnover_annual']['ungated'], 2)}, gated "
         f"{_f(b['turnover_annual']['gated'], 2)}.",
         "",

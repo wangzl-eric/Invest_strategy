@@ -1,7 +1,7 @@
 study: 2026-12-07_eda_idea076_option_expiry_week
 card: IDEA-076
 findings:
-  - zh: "到期周的成交量比下一周多 5%（改正第三个周五的日历后 1.052，12 月文本写 6%）。"
+  - zh: "到期周的成交量比下一周多 5%（1.052 倍）。"
     where: "§8 Conclusion; pressure row"
     product: [equity]
     driver: [flows, calendar]
@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: '到期周 VIX 只比平时多跌 0.77%（t −0.67，改正日历后），那一周的波动也没有更小（是平时的 1.01 倍）：看不到做市商对冲压住波动的迹象。'
+  - zh: '到期周 VIX 只比后一周多跌 0.77%（t −0.67），那一周的波动也没有更小（是后一周的 1.01 倍）：看不到做市商对冲压住波动的迹象。'
     where: "§8 Conclusion; trace rows"
     product: [equity]
     driver: [volatility, calendar]

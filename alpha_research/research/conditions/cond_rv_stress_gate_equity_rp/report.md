@@ -53,6 +53,8 @@ Checked against the data: [failtest.md](failtest.md).
 
 Vol matching de-levered the **ungated** book (k = 0.961); mean gate 0.976.
 
+The gate is read at month-end rebalances only. Of the 96 days on which the gate was off, the book was still invested in the risky funds on 43, with 29% of its money in them on average over the 96 days (50% without the gate). (Counted on 2026-12-24 from the saved gate and weights of the recorded run.)
+
 ## Books
 
 | | ungated (raw) | gated (raw) | ungated (vol-matched) | gated (vol-matched) |

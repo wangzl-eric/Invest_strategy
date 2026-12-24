@@ -2,6 +2,12 @@
 
 <!-- 2026-12-03: written by researcher etf-pairs-rv, plan G37 (RF-TEAM). The three figures are drawn by triage_g36.py from synthetic paths and discovery-pair moments only; no score is paired with a forward return on real data (not a P7 look, DX52), and no held-back leg is read. -->
 
+**补记（2026-12-24）：** 这个主题 2026-12-03 是按算出来的通过率关掉的：在编出来的行情上，四道门槛同时过的比例是
+0.025 到 0.085，低于当时的线 0.20。这条规矩 2026-12-21 已经废除，编出来的行情也不算证据。所以什么都没有被否定：
+在真实数据上从来没有把分数和之后的收益放在一起看过，这个切换只是没有检验过。研究主管 2026-12-24 决定现在不重开，
+因为别的方向排在前面。要重开，就写一张新卡，用它自己的那一次检查。下面的通过率和重开门槛只作历史。真实数据上读过
+的东西仍然有用：关题时只剩 HYG–BKLN 这一对没人互相比过，还有发现组各对的波动和相关。
+
 ## 问题
 
 两只很像的 ETF（比如高收益债 HYG 和浮动利率贷款 BKLN），价格比偶尔会被一方的资金流压歪。思路是只做多、

@@ -1,11 +1,13 @@
 # EDA — IDEA-093 gate the whole base book when everyone needs dollars at once
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. Made-up markets are no evidence (DX155). IDEA-093, reason in force: 24 of 28 alarms were false, those exits lost 1.49% each, and both looks had the wrong sign (t -1.08, -1.48).
+
 > **Note, 2026-12-21 ([G197](../2026-12-19_eda_commodity-trend-carry/signoff_reread.md)).** Three things here use daily pysystemtrade prices, which are outside that data's sign-off: the one squeeze counted
 > in 1993-2007, the check that the older signs match the full ones, and the chances to pass with 1993-2007 added.
 > The `close`, the squeezes from 2008 on, both looks and the alarm and scope tables do not: they use ETFs, VIX and FRED. No number below was changed.
 
 *2026-12-13 · researcher etf-pairs-rv, goal G131, theme liquidity-gate · all four steps done; scope comparison and
-failure review added the same evening, at the owner's request; my recommendation is `close` and the lead decides
+failure review added the same evening, at the owner's request; my recommendation was `close`; the lead closed the card on 2026-12-22
 (section 8) · data of the seen years, 2008 to 2021; from 2022 to 2025-09-30 and from 1993 to 2007 only the number of
 squeezes was read · plan: [eda_plan.md](eda_plan.md), committed before any data (2db358b8, changed
 once before the data in 3711ce4f) · interactive page, in Chinese: [report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html](report/2026-12-14_IDEA-093_抢美元信号转现金_数据探索.html) (download it to open) · tree
@@ -32,7 +34,7 @@ squeezes to prove any gate: 4 from 2008 to 2021 and 3 from 2022 to 2025. A final
 the line is 10%.
 
 **I recommend `close`, and a next step that needs no alarm:** size the quiet bond funds by what they do in a run. That is
-IDEA-090, whose plan is already written. The lead decides.
+IDEA-090, whose plan is already written. (My recommendation was to close; the lead closed the card on 2026-12-22.)
 
 How sure: counts and payoffs are exact for this definition. The verdict on the pair rests on 24 exits, the one on the five
 signs on only 2, and the finding about credit on two runs. Two runs show where the loss was, not where the next one will
@@ -324,7 +326,7 @@ twice, wrongly both times, and stayed silent in the other two squeezes. On the p
 
 ### What happens next
 
-1. **The lead decides on the card** (section 8). I recommend closing it: no scope and no action on the recorded alarms
+1. **The card** (section 8; the lead closed it on 2026-12-22). My recommendation was to close it: no scope and no action on the recorded alarms
    changes the result. The other choice is the five signs as a warning light. It would have rung four times in 13.6 years,
    needs the dollar index built from same-day exchange rates, which the lake does not hold, and a written rule for what to
    do when it rings. If nobody acts on a light it changes nothing; if somebody does, it is the gate measured here.
@@ -353,6 +355,8 @@ options and currencies and within days in the bond funds (trace), and all sleeve
 sessions in three of the four squeezes. What fell together was everything that carries credit, inflation or growth risk.
 
 ## 2. Implications: results
+
+> Which day: `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** older_years_usable (trace), who_funds_cut (who), dollar_as_traded (trace).

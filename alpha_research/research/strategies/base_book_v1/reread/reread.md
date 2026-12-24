@@ -22,7 +22,7 @@ What the book did better is when it lost. On the same scale it made 7.7% in SPY'
 Five sleeves (stocks, Treasuries, TIPS, credit with EM debt, commodities) hold 18 ETFs.
 
 - **Inside a sleeve**, each ETF's weight is one over its volatility: $w_i \propto 1/\sigma_i$, with $\sigma_i$ from the last 63 sessions. A calm ETF gets more money, so each brings the same risk.
-- **Across sleeves**, weights are set so each sleeve brings the same share of the book's risk, measured on 252 sessions. No single kind of crisis should dominate.
+- **Across sleeves**, weights aim at the same share of the book's risk per sleeve, measured on 252 sessions. The 25% cap per ETF acts after that step, so the real shares are not equal. In the same five sleeves without the trend gate and the other switches (M-020) they are stocks 30%, credit 25%, commodities 22%, inflation bonds 14%, Treasuries 9%.
 - **Size.** The target is 10% volatility, with at most 1.5 times the money invested and 25% in one ETF. The 1.5 limit binds.
 - **Trend gate.** Each ETF's weight is then multiplied by $\mathrm{clip}(z_i, 0, 2)/2$, where $z_i$ averages moving-average and breakout signals over 8 to 320 sessions. A falling ETF goes to zero and its money to T-bills. On average 48% of the capital was invested, at most 106%, which is why the book ran at 2.5% volatility instead of 10%.
 
@@ -126,13 +126,13 @@ How much volatility can a book run before a 10% drawdown becomes likely? The rul
 
 The random walk's rho at 50 / 80 / 95% over the same length of history: Sharpe 0.3: 3.25 / 4.39 / 5.87; Sharpe 0.5: 2.69 / 3.53 / 4.63; Sharpe 0.7: 2.33 / 2.97 / 3.82; Sharpe 1.0: 1.94 / 2.41 / 3.04.
 
-## 9. The recorded review's walk-forward split
+## 9. The recorded review's later sub-periods
 
-The review read the book in 6 out-of-sample segments from 2013-06-28 to 2025-03-24. Their Sharpes: 0.02, 0.32, 0.22, 0.95, -0.14, 0.12; mean 0.25. The book has no fitted parameters, so the training block is only where the review's window starts, not a period the rule was tuned on.
+The review read the book in 6 later sub-periods from 2013-06-28 to 2025-03-24. Their Sharpes: 0.02, 0.32, 0.22, 0.95, -0.14, 0.12; mean 0.25. The book has no fitted parameters, so the training block is only where the review's window starts, not a period the rule was tuned on.
 
 | as run | book Sharpe | 60/40 Sharpe | book volatility | book max drawdown | 60/40 max drawdown |
 |---|---|---|---|---|---|
 | first training block | 0.75 | 0.43 | 2.7% | -2.7% | -32.6% |
-| walk-forward, out of sample | 0.34 | 0.74 | 2.3% | -7.0% | -21.3% |
+| later sub-periods, fixed rule | 0.34 | 0.74 | 2.3% | -7.0% | -21.3% |
 
 Replay: `python reread_rp_trend_book.py --runs-dir <data/backtest_runs>` in this folder, from the repo root with `PYTHONPATH=.`.

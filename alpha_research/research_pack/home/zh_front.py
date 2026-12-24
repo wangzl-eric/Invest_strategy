@@ -64,6 +64,8 @@ BOOKS = {
     "top_minus_ew_net": "买最高分的，减去等权一直拿着",
     "equal weight, same gate": "对照：等权拿着，也跟着同一个开关停",
 }
+#: screens whose signal has a score on part of the days only: the report's equal-weight book is held on those days alone
+PART_OF_DAYS = {"rebalance_flow_6040_idea006": "只在每月最后五个交易日"}
 #: the signal's own book where each fund is judged by itself: there are no high and low scores to choose between
 EACH_ITSELF = "按信号买卖：看涨就买，看跌就卖空"
 #: the books of a screen's replay
@@ -139,6 +141,50 @@ NOTES = {
     ): "白银和铜在九月和十二月的大部分日子没有读数，那些天的排名里就没有它们。每个月底都有，所以按月调仓的账不受影响。",
 }
 _NOTE = re.compile(r"^Note, (20\d\d-\d\d-\d\d): ", re.M)
+#: a line ``Correction, <day>: ...`` that a report carries under its table of books, in Chinese; the numbers are the report's
+CORRECTIONS = {
+    (
+        "rebalance_flow_6040_idea006",
+        "2026-12-24",
+    ): "原来的表里，等权那一行只在有分数的那几天拿着，占全部日子的 27%。一直拿着的那一行是这次补上的，夏普是 0.75。"
+    "门槛没有用到这两行，不达标的结论不变。",
+    (
+        "credit_equity_wedge_idea017",
+        "2026-12-24",
+    ): "表里把第一次买入以前的日子都当成零收益，占全部日子的 33%，所以收益和波动都偏小。"
+    "从 2003 年 10 月第一次买入算起，等权一年赚 5.79%，夏普 0.60；按信号买卖一年亏 0.24%，夏普 -0.03。"
+    "只买分数最高的那只，从 2004 年 2 月第一次买入算起，一年赚 5.28%，夏普 0.63。门槛没有用到这张表，不达标的结论不变。",
+    (
+        "lt_reversal_country_idea062",
+        "2026-12-24",
+    ): "表里把第一次买入以前的日子都当成零收益，占全部日子的 17%，所以收益和波动都偏小。"
+    "从 2001 年 3 月第一次买入算起，等权一年赚 7.73%，夏普 0.38；按信号买卖一年亏 2.35%，夏普 -0.33；"
+    "只买分数最高的 7 只一年赚 5.48%，夏普 0.27。门槛没有用到这张表，不达标的结论不变。",
+    (
+        "seasonality_xs_idea056",
+        "2026-12-24",
+    ): "表里把每种做法第一次买入以前的日子都当成零收益，等权那行占 16%，按信号买卖那行占 25%，所以收益和波动都偏小。"
+    "各自从第一次买入算起，等权（1998 年 1 月起）一年赚 6.62%，夏普 0.34；按信号买卖（2001 年 3 月起）一年亏 1.59%，夏普 -0.24；"
+    "只买分数最高的 4 只一年赚 5.23%，夏普 0.26。门槛没有用到这张表，不达标的结论不变。",
+    (
+        "bab_equity_xs_idea008",
+        "2026-12-24",
+    ): "表里把第一次买入以前的日子都当成零收益，占全部日子的 11%，所以收益和波动都偏小。"
+    "从 2001 年 1 月第一次买入算起，等权一年赚 6.76%，夏普 0.35；按信号买卖一年亏 1.66%，夏普 -0.23；"
+    "只买分数最高的 4 只一年赚 6.48%，夏普 0.37。门槛没有用到这张表，不达标的结论不变。",
+    (
+        "stock_bond_hmm_regime_idea001",
+        "2026-12-24",
+    ): "表里把第一次买入以前的日子都当成零收益，占全部日子的 15%，所以收益和波动都偏小。"
+    "从 2006 年 5 月第一次买入算起，等权一年赚 2.84%，夏普 0.35；按信号买卖一年亏 1.87%，夏普 -0.24；"
+    "只买不卖空一年赚 1.57%，夏普 0.15。门槛没有用到这张表，不达标的结论不变。",
+}
+_CORRECTION = re.compile(r"^Correction, (20\d\d-\d\d-\d\d): ", re.M)
+#: where the gain of a condition test comes from, told with its main result (numbers: ``results.md`` of the folder)
+GAIN_FROM = {
+    "cond_vix_term_gate_equity_rp": "这点好处全部来自两个月，2008 年 10 月和 2020 年 3 月。另外 19 个月开关没有动，两边拿的一样。"
+    "209 个月末里它一共只关过 5 次，所以这个平均数靠不住。",
+}
 
 #: figures: file name (without .png) -> (title, how to read it)
 FIGURES = {
@@ -390,9 +436,11 @@ def gates(report: str) -> Tuple[List[Gate], List[str]]:
             )
         elif label == "IC half-life":
             days = _num(need)
+            # "not defined (IC not positive)": it never guessed right, so there is nothing that could fade
+            never = value.startswith("not defined") or _num(value) == 0
             if value.startswith(">"):
                 got = "看了 126 个交易日，还没掉到一半"
-            elif _num(value) == 0:
+            elif never:
                 got = "一开始就没有猜对的本事，谈不上能用几天"
             else:
                 got = f"{value.split()[0]} 个交易日"
@@ -403,7 +451,7 @@ def gates(report: str) -> Tuple[List[Gate], List[str]]:
                     f"至少 {days:.0f} 个交易日" if days is not None else need,
                     got,
                     good,
-                    "一开始就没有猜对的本事" if _num(value) == 0 else "信号还没等到下次调仓就不灵了",
+                    "一开始就没有猜对的本事" if never else "信号还没等到下次调仓就不灵了",
                 )
             )
         elif label == "non-overlapping t":
@@ -454,7 +502,8 @@ def _span(days: Optional[float]) -> str:
     }.get(int(days or 0), f"之后 {int(days or 0)} 个交易日")
 
 
-def _luck(t: Optional[float], first_gate_ok: bool = False) -> str:
+def _luck(t: Optional[float], first_gate_ok: bool = False, chance: str = "") -> str:
+    """How a t reads. ``chance`` is the first gate's own answer, counted over every similar idea that was tried."""
     if t is None:
         return ""
     if t <= -LUCK_T:
@@ -465,6 +514,11 @@ def _luck(t: Optional[float], first_gate_ok: bool = False) -> str:
         return f"t 比常用的 {LUCK_T} 低一点，刚够过第一道门槛，不算强"
     if t < LUCK_T:
         return f"t 低于大约 {LUCK_T}，跟碰运气分不开"
+    if not first_gate_ok and chance:
+        return (
+            f"单看这一次，t 高过大约 {LUCK_T}；但同类想法试过不止一种，都算上以后，"
+            f"碰巧做到这么好的机会是 {chance}，还是分不清是不是碰运气"
+        )
     return f"t 高过大约 {LUCK_T}，不太像碰运气"
 
 
@@ -472,7 +526,7 @@ def _spec_row(report: str, name: str) -> str:
     return next((r[1] for r in _table(report, "Spec")[1] if r[0] == name), "")
 
 
-def _main_sentence(report: str, first_gate_ok: bool = False) -> str:
+def _main_sentence(report: str, first_gate_ok: bool = False, chance: str = "") -> str:
     head, rows = _table(report, "Primary result")
     if not rows:
         return ""
@@ -490,7 +544,7 @@ def _main_sentence(report: str, first_gate_ok: bool = False) -> str:
             )
         else:
             text = f"加了开关，夏普{'高' if more == '多' else '低'} {abs(value)}，t 是 {row['t']}"
-        return f"{text}。{_luck(t, first_gate_ok)}。两边的波动已经调到一样大。"
+        return f"{text}。{_luck(t, first_gate_ok, chance)}。两边的波动已经调到一样大。"
     mean, t = rows[0][0], _num(row["NW t"])
     days = [
         _num(x) for x in _spec_row(report, "primary horizon / rebalance").split("/")
@@ -502,7 +556,7 @@ def _main_sentence(report: str, first_gate_ok: bool = False) -> str:
     scale = "1 是全对，0 是没关系" if ranked else "0 是没关系，正数是说对的时候多"
     return (
         f"{what}和{_span(days[0])}真实{against}的吻合度平均是 {mean}（{scale}），"
-        f"t 是 {row['NW t']}。{_luck(t, first_gate_ok)}。"
+        f"t 是 {row['NW t']}。{_luck(t, first_gate_ok, chance)}。"
     )
 
 
@@ -513,7 +567,13 @@ _ALWAYS_HELD = re.compile(
 )
 
 
-def _books(report: str, unknown: List[str]) -> List[str]:
+#: the correction of a report whose equal-weight row is held on part of the days: the same funds held all the time
+_HELD_ALL = re.compile(
+    r"held at equal weight all the time earn (\S+%) a year at (\S+%) volatility, Sharpe ([\d.]+)\.(?!\d)"
+)
+
+
+def _books(report: str, unknown: List[str], folder: str = "") -> List[str]:
     head, rows = _table(report, "Books", "book")
     out: List[str] = []
     alone = "time_series" in _spec_row(report, "scope / kind")
@@ -526,12 +586,17 @@ def _books(report: str, unknown: List[str]) -> List[str]:
             zh = BOOKS.get(name)
             if alone and name == "signal (net)":
                 zh = EACH_ITSELF
+            if name == "equal_weight_long" and folder in PART_OF_DAYS:
+                zh = f"对照：等权拿着，但{PART_OF_DAYS[folder]}"
             if top:
                 zh = f"只买分数最高的 {top[1]} 只"
                 zh += "，减去上面那个对照" if "minus" in top[2] else ""
             if zh is None:
                 unknown.append(name)
             out.append(f"| {zh or name} | {ret} | {vol} | {sharpe} |")
+            whole = _HELD_ALL.search(report) if name == "equal_weight_long" else None
+            if whole:
+                out.append(f"| {BOOKS[name]} | {' | '.join(whole.groups())} |")
         out += [
             "",
             "收益都已减掉现金利息和交易成本，所以 0 就等于只拿现金。夏普是每冒一份风险赚多少，越高越好。",
@@ -585,16 +650,18 @@ def _against_cash(report: str) -> List[str]:
     return []
 
 
-def _legend(report: str, name: str) -> str:
+def _legend(report: str, name: str, folder: str = "") -> str:
     """What the English names in the legend of the cumulative picture stand for."""
     if name != "cumulative":
         return ""
     rows = _table(report, "Books", "book")[1]
     gated = any(row[0] == "equal weight, same gate" for row in rows)
-    words = [
-        "signal 是按信号买卖",
-        "equal_weight 是等权拿着，也跟着同一个开关停" if gated else "equal_weight 是等权一直拿着",
-    ]
+    held = "equal_weight 是等权一直拿着"
+    if gated:
+        held = "equal_weight 是等权拿着，也跟着同一个开关停"
+    elif folder in PART_OF_DAYS:
+        held = f"equal_weight 是等权拿着，但{PART_OF_DAYS[folder]}"
+    words = ["signal 是按信号买卖", held]
     for row in rows:
         book = row[0].replace(" (net)", "")
         top = re.fullmatch(r"top_(\d+)", book)
@@ -662,13 +729,17 @@ def _picture(name: str, got: Tuple[str, str], level: str = "###") -> List[str]:
 # ---------------------------------------------------------------- the front of a screen
 
 
-def _notes(report: str, folder: str, unknown: List[str]) -> List[str]:
-    """The dated notes of a report in Chinese; one without its Chinese line is named in ``unknown``."""
+def _notes(
+    report: str, folder: str, unknown: List[str], corrections: bool = False
+) -> List[str]:
+    """The dated notes of a report in Chinese, or its dated corrections of the table of books; one without its Chinese
+    line is named in ``unknown``."""
     out: List[str] = []
-    for day in _NOTE.findall(report):
-        words = NOTES.get((folder, day))
+    line, said = (_CORRECTION, CORRECTIONS) if corrections else (_NOTE, NOTES)
+    for day in line.findall(report):
+        words = said.get((folder, day))
         if words is None:
-            unknown.append(f"note {day}")
+            unknown.append(f"{'correction' if corrections else 'note'} {day}")
             words = "报告在这一天加了一条说明，还没有中文，见下面的原文。"
         out += [f"{day} 补充：{words}", ""]
     return out
@@ -729,6 +800,35 @@ def _card_words(card: str, root: Path) -> Tuple[str, str]:
     return (mdhtml.short_name(line) if line else ""), line
 
 
+#: what the returns of the books are measured against, for the screens whose front shows words only (the books table
+#: of those pages stays in the English text, which says nothing about cash). No number.
+BASIS_SAID = {
+    "commodity_carry_xs_idea053": "下面原文里账本的几行：只做多的几行，收益和夏普是扣掉现金利息以后的；多空的信号账本不占本金。",
+    "policy_path_zq_idea050": "下面原文里账本的几行，收益和夏普都是扣掉现金利息以后的。",
+}
+
+
+#: the Chinese twin of research_pack/report.py BOOKS_COUNT; on the front of every report that carries that sentence
+_BOOKS_COUNT_EN = "are no rival to beat"
+BOOKS_COUNT_ZH = "收益和夏普都先扣掉现金利息。几种做法冒的险不一样大，比好坏只看夏普。" "这里不比高低，因为对照没有扣成本，只用来看收益从哪里来。"
+
+
+#: the sentence of research_pack/condition_pack.py; the front then declares the rival (guard E-09)
+RIVAL_EN = "The rival is the same book without the gate"
+
+
+def _condition_rival(report: str) -> str:
+    """The rival of a conditional screen in Chinese, with the days of the report; empty on reports before 2026-12-24."""
+    days = re.search(r"^\| window \| (\S+) → (\S+)", report, re.M)
+    if RIVAL_EN not in report or not days:
+        return ""
+    return (
+        f"对手：不加开关的同一本账；同样的日子：{days[1]} 到 {days[2]}；同样的成本：两本用同一张成本表；"
+        "同样的现金利息：两本的夏普都先扣掉现金利息；同样的波动：波动大的那本换一部分成现金，调到一样；"
+        "为什么拿它来比：两本只差这个开关。调到同样波动的两列才是比高低用的。"
+    )
+
+
 def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
     """The front of one ``report.md``; None when the file is not a recorded screen (no verdict in its title)."""
     from alpha_research.research_pack.home import mdhtml, reports
@@ -774,7 +874,10 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
             "",
             "这条规则用了交易所的期货数据，授权不许再写出来，所以这里只写文字。数字见下面的原文。",
             "",
+            *([BASIS_SAID[folder.name], ""] if folder.name in BASIS_SAID else []),
+            *([BOOKS_COUNT_ZH, ""] if _BOOKS_COUNT_EN in report else []),
             *_notes(report, folder.name, unknown),
+            *_notes(report, folder.name, unknown, corrections=True),
         ]
         text = "\n".join(out) + _card_link(card, ok)
         return Front(title, text, True, tuple(unknown))
@@ -784,7 +887,9 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
         for g in got
     ]
     out.append("")
-    main = _main_sentence(report, bool(got) and got[0].ok)
+    main = _main_sentence(
+        report, bool(got) and got[0].ok, got[0].got if got else ""
+    ) + GAIN_FROM.get(folder.name, "")
     notes = _notes(report, folder.name, unknown)
     if main or notes:
         out += ["## 主要结果", "", *([main, ""] if main else []), *notes]
@@ -796,10 +901,15 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
         if f"{first}_raw" not in have and folder.name not in ONE_RISK:
             # an older picture: its lines are not at one risk
             how = "每条线冒的险不一样大，线高不等于更好，要连下面表里的波动和夏普一起看。"
-        out += _picture(first, (title_of, how + _legend(report, first)))
-    books = _books(report, unknown)
-    if books:
+        out += _picture(first, (title_of, how + _legend(report, first, folder.name)))
+    books = _books(report, unknown, folder.name)
+    fixed = _notes(report, folder.name, unknown, corrections=True)
+    if books or fixed:
         out += ["### 几种做法各赚多少", "", *books, ""]
+        out += [BOOKS_COUNT_ZH, ""] if _BOOKS_COUNT_EN in report else []
+        rival = _condition_rival(report)
+        out += [rival, ""] if rival else []
+        out += fixed
     cash = _against_cash(report)
     if cash:
         out += ["### 和一直拿标普加现金比", "", *cash, ""]
@@ -1250,7 +1360,7 @@ def review_front(folder: Path, root: Path) -> Optional[Front]:
     if worst.get("mix") is not None:
         ours += (
             f"对照最糟的 {worst['n']} 个月里，这本账平均每月{_gain(worst['book'])}，"
-            f"缩到同样波动的对照{_gain(worst['mix'])}。"
+            f"缩到同样波动的对照{_gain(worst['mix'])}。{_same_pull(c, worst['n'])}"
         )
     out += [ours, ""]
 
@@ -1325,6 +1435,30 @@ def _own_chart(c) -> str:
     from alpha_research.research_pack.home import curves
 
     return curves.chart(c)[0]
+
+
+def _same_pull(c, n: int) -> str:
+    """The rival's ``n`` worst months again, with the rival scaled to move the book as much as it does (its daily beta over
+    cash) and not to the same volatility: what is left is not a matter of holding less of the market. '' without cash.
+    """
+    if c.daily is None or c.bench_daily is None or c.cash is None or not n:
+        return ""
+    book, rival = c.daily - c.cash, c.bench_daily - c.cash
+    beta = float(book.cov(rival) / rival.var())
+
+    def months(daily):
+        return (1 + daily).groupby(daily.index.to_period("M")).prod() - 1
+
+    worst = (months(c.bench_daily) - months(c.cash)).nsmallest(int(n)).index
+    gap = (months(c.daily) - months(c.cash + beta * rival))[worst] * 100
+    mean, t = float(gap.mean()), float(gap.mean() / gap.std() * len(gap) ** 0.5)
+    told = (
+        f"但这本账本来就不太跟着对照动：对照一天涨跌 1%，它平均只跟着动 {beta:.2f}%。把对照缩到只动这么多再比，"
+        f"这些月份里这本账每月{'多' if mean > 0 else '少'}赚 {abs(mean):.2f} 个百分点，t 是 {t:.1f}"
+    )
+    if abs(t) < LUCK_T:
+        return f"{told}，分不出高低。所以前面的差别主要是它跟着市场动得少，不是它在大跌里另有本事。"
+    return f"{told}。"
 
 
 def _gain(x: float) -> str:

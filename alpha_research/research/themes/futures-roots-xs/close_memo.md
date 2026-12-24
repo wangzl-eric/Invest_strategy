@@ -4,6 +4,9 @@
 
 Outcome: **closed**. No spec, no screen, no recorded trial was spent in this theme. Two cards were written, one EDA was run.
 
+*Note, 2026-12-24: the 0.20 pass-chance line used below is history (abolished 2026-12-21, DX165), so the theme was stopped by a rule no
+longer in force. IDEA-067 was reopened on 2026-12-22, narrowed to currencies, and closed on 2026-12-23 after its one recorded run.*
+
 ## Question and thesis
 
 Can the CME futures roots, ranked against each other, give a score that earns something the ETF books do not already have? Two routes were tried:

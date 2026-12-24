@@ -19,6 +19,13 @@ inputs:
     read_from: 2005-12-01
     frequency: [daily, monthly]
     check: signed-off
+  - name: "short rates of the five countries: the window the second look would have read; it was never opened, nothing was read"
+    dataset: fred/macro/global/native
+    series: [IR3TIB01AUM156N, IR3TIB01CAM156N, IR3TIB01DEM156N, IR3TIB01FRM156N, IR3TIB01GBM156N]
+    read_from: 1978-12-01
+    read_to: 1996-03-31
+    frequency: monthly
+    check: unverified
 report: 2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html
 ideas: [IDEA-116]
 verdict: "Closed (lead, 2026-12-24) by the plan's own rule: 2006-05 to 2021-12, five country funds against SPY, holding abroad after a 13-week dollar fall gained 1.41 points a year after costs over a fixed mix (t 1.42), a three-month price rule 1.57 (t 1.56). The dollar told nothing that prices did not. Not proof of no effect. The second look (1979 to 1996) was not opened: no file downloaded, the reserved years unread. Ledger row 113."

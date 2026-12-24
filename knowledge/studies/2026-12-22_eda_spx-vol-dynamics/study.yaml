@@ -48,7 +48,7 @@ inputs:
     read_from: 2010-07-01
     frequency: daily
     check: signed-off
-    note: "read through knowledge/studies/2026-12-08_eda_treasury_vrp/data/daily_vol.csv (git-ignored); signed off WARN 2026-12-08"
+    note: "read through knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/data/daily_vol.csv (git-ignored); signed off WARN 2026-12-08"
 report: README.md
 ideas: []
 verdict: ""

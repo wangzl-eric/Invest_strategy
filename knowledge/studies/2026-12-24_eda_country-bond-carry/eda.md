@@ -29,6 +29,10 @@
 
 ## 2. Implications: results
 
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it, and a month counts when more than half of its sessions are in the state. The FRED yields and rates are set by the month they are about (same-month description).
+
+本页的夏普比率都是先扣掉现金利息以后算的（每个国家扣自己的短期利率）。
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** approximation_matches_futures (returns), slope_is_futures_carry (returns).
 > **Failure rows refuted by their own line (read each row for which way it was asked):** dollar_rally_hits_foreign (dollar_rally), vol_spike_synchronises (vol_spike).

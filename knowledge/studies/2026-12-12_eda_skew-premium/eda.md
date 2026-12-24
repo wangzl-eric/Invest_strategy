@@ -14,16 +14,17 @@ commodities alone. That is the size the papers report. But the card's story for 
 lottery buyers are not where the thesis puts them, since small traders and speculators hold more of the
 *negatively* skewed commodities, not the positively skewed ones. The data fit a plainer story better (observed,
 not tested): whoever is long the crash-prone futures is paid for carrying that risk. On the 38 CME roots the
-test that would decide it has a pass probability of only 0.059 at the prior written before any data. The
-reason is breadth: the five US equity-index and five Treasury futures move almost as one. The lever is a wider
+test that would decide it has a pass probability of only 0.059 at the prior written before any data (history:
+that line was abolished on 2026-12-21, DX165). The reason is breadth: the five US equity-index and five Treasury futures move almost as one. The lever is a wider
 universe, as in the papers (an owner data decision). Recommendation: **spec**, screened once the universe is
 wide enough; not worth a trial on today's 38 roots.
 
-![Pass probability of the screen against the true within-class IC: on today's 38 roots 0.059 at the written prior 0.015, with the breadth lever 0.245; the P7-1 training look's 95% interval runs from 0.013 to 0.062](figures/power.png)
+![Pass probability of the screen against the true within-class IC: on today's 38 roots 0.059 at the written prior 0.015, with the breadth lever 0.245 (history, DX165)](figures/power.png)
 
 *The screen's pass probability (rule set 3, $n$ = 4) against the true IC. Filled dots are the studied ICs of the power
-table, lines and open dots are the tool's linear reading between them. The P7-1 estimate's interval covers the written
-prior, so the training data do not contradict it. Code: [figures.py](figures.py); numbers: [figures.json](figures.json).*
+table, lines and open dots are the tool's linear reading between them. The first picture also drew the P7-1 look's 95%
+interval, with an error that was too small; it was taken out on 2026-12-24. With the corrected, larger error the interval
+covers the written prior and zero, so the training data neither contradict the prior nor support it. The pass chances are history (DX165). Code: [figures.py](figures.py); numbers: [figures.json](figures.json).*
 
 ## 1. Economic logic
 
@@ -53,6 +54,8 @@ The card's thesis, corrected by what the data showed.
   after publication: no sign of it, the spread is unchanged (ratio 0.98) and persistence rose from 0.16 to 0.27.
 
 ## 2. Implications: results
+
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. By the own day the ratio of shares is 1.02 instead of 1.05. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** small_traders_hold_positive_skew (who).
@@ -184,7 +187,8 @@ Numbers in [panels.json](panels.json) (written by `python checks.py`).
     the card's triage line reports from secondary summaries (the paper itself was not read here), against our
     5, 5, 8 and 20. That needs a futures dataset with settlement prices fit for returns. The ICE bars in the lake are last trades, signed off for carry only. This is an
     owner data decision (DX30).
-- **Second read, from P7-1's own standard error** (0.0125). At the written prior the expected $t$ is 1.20 over
+- **Second read, from P7-1's own standard error** (0.0125; history: this is the error of the old lag, the corrected one is
+  larger, so the chances below are too high, and pass chances were abolished on 2026-12-21, DX165). At the written prior the expected $t$ is 1.20 over
   the 127 training months, 1.40 over the screen's 172. A one-sided 5% test would pass about 0.33 and 0.40 of the
   time, before costs and the screen's other gates. The table read includes those gates and is the plan's rule.
 - **One-sign check:** within-class ranks cancel each class's shared drift. The looks' forward return is taken

@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -149,8 +150,14 @@ def test_every_logged_run_has_a_curve_a_score_and_a_place_on_the_page():
     assert {x["run"] for x in runs} == {
         f"{r.key}|{b}" for r in bench.ROWS for b in bench.BOOKS
     }
+    # figures 1 to 4 are the shared book chart (G139): each carries its own dates and curves
+    charts = [
+        json.JSONDecoder().raw_decode(page, at)[0]
+        for at in (m.start() for m in re.finditer(r'\{"dates":\[', page))
+    ]
+    drawn = {b["key"] for c in charts for b in c["books"]}
     for x in runs:
-        assert x["run"] in data["ret"]
+        assert x["run"] in drawn and x["run"] in data["name"]
         for sample in score.SAMPLES:
             assert x["run"] in res["samples"][sample]["minus_baseline"]
-    assert max(data["dates"]) <= "2021-12-31"
+    assert len(charts) == 4 and all(max(c["dates"]) <= "2021-12-31" for c in charts)

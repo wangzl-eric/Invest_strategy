@@ -317,8 +317,8 @@ def build() -> str:
         [
             ["趋势闸门（IDEA-086）", "正式测试，跑过一次", "2026-12-12", "2025-09-30"],
             ["这一页的收益图和逐月对比", "重读那次测试存下的每日收益，没有新回测", "2026-12-13", "2025-09-30"],
-            ["看跌期权（IDEA-085）", "探索分析，只描述，没有检验", "2026-12-11", "2025-09-30"],
-            ["波动率缩放（IDEA-087）", "探索分析，只描述，没有检验", "2026-12-11", "2025-09-30"],
+            ["看跌期权（IDEA-085）", "数据探索，只描述，没有检验", "2026-12-11", "2025-09-30"],
+            ["波动率缩放（IDEA-087）", "数据探索，只描述，没有检验", "2026-12-11", "2025-09-30"],
         ],
     )
     verdict = table(
@@ -410,7 +410,7 @@ def build() -> str:
 <div class="tabs" id="scales"><button type="button" data-scale="maxdd">最大回撤都是 10%</button><button type="button" data-scale="vol">波动率都是 10%</button></div>
 <p class="hint" id="scale-note"></p>
 <figure><figcaption>1 元变成多少（对数刻度），下面是离前高跌了多少</figcaption><div class="plot" id="history"></div></figure>
-<p class="hint">竖线左边是训练期（到 2021 年底），右边是之后。夏普差不多（{num(books["gated"]["sharpe"])} 和 {num(books["ungated_6040"]["sharpe"])}），闸门的好处只在回撤上。</p>
+<p class="hint">竖线左边是训练期（到 2021 年底），右边是之后。夏普差不多（{num(books["gated"]["sharpe"])} 和 {num(books["ungated_6040"]["sharpe"])}，都先扣掉现金利息），闸门的好处只在回撤上。</p>
 <div id="scale-table"></div>
 <h2>波动率缩放：该来的时候没来</h2>
 {quick}

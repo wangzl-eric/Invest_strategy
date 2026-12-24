@@ -59,17 +59,17 @@ table td{vertical-align:top}table.t td{white-space:normal}.txt table th{text-ali
 
 <h2 id="s3">3. 同样 10% 波动</h2>
 <p>把每条曲线比现金多赚的部分乘一个固定倍数，让波动率都是每年 10%。这样比的是“担同样的日常起伏，谁赚得多、谁跌得深”。</p>
-<p class="cap">图 1　趋势底仓加动作，同样 10% 波动（上：1 元的增长，线性刻度；下：距离高点）</p><div id="f1" style="height:620px"></div>
+[[F1]]
 <p class="cap">表 3　图 1 的数字，[[MADE]] 跑的沙盒回测</p>[[T_VT]]
-<p class="cap">图 2　朴素核心加动作，同样 10% 波动</p><div id="f2" style="height:620px"></div>
+[[F2]]
 <p class="cap">表 4　图 2 的数字，[[MADE]] 跑的沙盒回测</p>[[T_VC]]
 <p class="note">放大倍数是事后算的，只用来比较，不是仓位建议。“超限”表示放大后的最高总仓位超过规定的 1.5 倍，实际做不到。没有计放大部分的额外融资利差。危机月 = 60/40 最差的十分之一月份，共 20 个：[[CRISIS]]。卡玛 = 每年比现金多赚 ÷ 最大回撤。偏度为负，表示大亏的月份比大赚的多。</p>
 
 <h2 id="s4">4. 同样 10% 最大回撤</h2>
 <p>同样的做法，但让每条曲线历史上最深的一次回撤正好 10%。这样比的是“跌到主人的底线为止，谁赚得多”。</p>
-<p class="cap">图 3　趋势底仓加动作，同样 10% 最大回撤</p><div id="f3" style="height:620px"></div>
+[[F3]]
 <p class="cap">表 5　图 3 的数字，[[MADE]] 跑的沙盒回测</p>[[T_DT]]
-<p class="cap">图 4　朴素核心加动作，同样 10% 最大回撤</p><div id="f4" style="height:620px"></div>
+[[F4]]
 <p class="cap">表 6　图 4 的数字，[[MADE]] 跑的沙盒回测</p>[[T_DC]]
 <p class="note">这把尺子只由一次最深的回撤决定。躲过 2020 年 3 月的那一行，倍数立刻变大，所以看起来差距大得多。</p>
 
@@ -101,6 +101,7 @@ table td{vertical-align:top}table.t td{white-space:normal}.txt table th{text-ali
 <h3>加什么可能更好（看到的，没有检验）</h3><ul>[[OBS]]</ul>
 <h3>为什么现在不打开 2022 到 2025 年</h3>
 <p>下表假设训练期看到的好处全是真的，问 2022 年 1 月到 2025 年 9 月这 3 年 9 个月能看出来的机会（单边 5%）。这是粗算，不是正式的检验力估计。真实机会更低，因为训练期的数字是挑过的。</p>
+<p>表 14 是历史：按“看得出来的机会”决定做不做，这个办法 2026-12-21 已废除（DX165），不是现在的理由。不往下做的理由是：两个候选都没有显示出比底仓好，看得见的好处只来自一两次大跌。</p>
 <p class="cap">表 14　打开样本外能看出来的机会（粗算，[[MADE]]）</p>[[POWER]]
 <p><b>建议：</b>A 和 B 都不冻结，2022 年以后的数据留着。缺的是更多次危机，不是更多规则。VIX3M 从 2007 年 12 月才有，同一条规则也没法原样往前放。比起继续调警报，底仓自己的夏普低于 60/40（表 3、表 4）更值得先解决。</p>
 
@@ -114,13 +115,6 @@ const COL={A:'#2a78d6',B:'#eb6834',two_steps:'#1baf7a',deep:'#8a63d2'},DASH={two
 const FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'};
 const CFG={responsive:true,displayModeBar:innerWidth<700?false:undefined,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
 const style=c=>c==='60/40'?{color:'#777',width:1.3}:c==='SPY'?{color:'#bbb',width:1.3}:c.includes('|')?{color:COL[c.split('|')[0]],dash:DASH[c.split('|')[0]]||'solid',width:1.8}:{color:'#111',width:2.4};
-const cash=D.cash.map(x=>x/1e8);
-function curve(c,s){const k=D.k[c][s],g=[],dd=[];let v=1,p=1;D.ret[c].forEach((r,i)=>{v*=1+cash[i]+k*(r/1e7-cash[i]);if(v>p)p=v;g.push(+v.toFixed(4));dd.push(+(100*(v/p-1)).toFixed(2))});return[g,dd]}
-function both(id,book,s){const tr=[];for(const c of [book,'A|'+book,'B|'+book,'two_steps|'+book,'deep|'+book,'60/40','SPY']){const [g,dd]=curve(c,s),o={x:D.dates,name:D.name[c],legendgroup:c,mode:'lines',line:style(c)};
- tr.push({...o,y:g,hovertemplate:'%{y:.2f}'},{...o,y:dd,yaxis:'y2',showlegend:false,hovertemplate:'距高点 %{y:.1f}%'})}
- Plotly.newPlot(id,tr,{font:FONT,margin:{l:58,r:12,t:10,b:30},hovermode:'x unified',legend:{orientation:'h',y:-0.06},xaxis:{anchor:'y2',hoverformat:'%Y-%m-%d',gridcolor:'#eee'},
- yaxis:{domain:[.4,1],title:{text:'1 元的增长（线性）'},gridcolor:'#eee'},yaxis2:{domain:[0,.34],title:{text:'距离高点（%）'},gridcolor:'#eee'}},CFG)}
-both('f1','trend','vol10');both('f2','core','vol10');both('f3','trend','dd10');both('f4','core','dd10');
 function inter(id,book){const rows=['A','B','two_steps','deep'],S=Object.keys(D.cut),sc=['#111','#2a78d6','#eb6834','#999'];
  const tr=S.map((s,j)=>{const v=rows.map(r=>D.inter[s][r+'|'+book]);return{type:'scatter',mode:'markers',name:D.cut[s],x:v.map(a=>100*a[0]),y:rows.map((r,i)=>3-i+.27-.18*j),customdata:v.map((a,i)=>[D.name[rows[i]+'|'+book],100*a[1],100*a[2]]),
   error_x:{type:'data',symmetric:false,array:v.map(a=>100*(a[2]-a[0])),arrayminus:v.map(a=>100*(a[0]-a[1])),color:sc[j],thickness:1.5,width:4},marker:{size:9,color:sc[j]},hovertemplate:'%{customdata[0]}：%{x:+.2f}，区间 %{customdata[1]:+.2f} 到 %{customdata[2]:+.2f}'}});

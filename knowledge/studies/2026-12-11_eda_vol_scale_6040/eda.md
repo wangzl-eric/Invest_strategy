@@ -2,6 +2,8 @@
 
 *2026-12-11 · researcher ml-lit-basis, goal G97, theme tail-hedge · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-087, reason in force: in the fast crashes that the trend gate misses, the scale is late too, and it is nearly an input already recorded.
+
 ## 1. Economic logic
 
 The card's question was whether a vol scale on the SPY leg, $s=\min(1,\sigma^*/\hat\sigma_{21})$ held weekly, covers
@@ -35,9 +37,11 @@ scale buys almost no protection the gate lacks, and it costs turnover.
 *How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
 some rows were asked the other way round. `power_measured` was refuted because the power was under 0.20 (history: that line was abolished on 2026-12-21, DX165); it says nothing about the market.*
 
+> Which day: `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. That is the right day here, because the size is set after it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_scale_vs_gate (trace).
-> **Failure conditions not found in the data:** power_measured (power_measured).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** power_measured (power_measured).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|
@@ -116,8 +120,8 @@ None recommended. If the lead nonetheless wanted a spec, it would need two chang
   missed crashes is at most 0.11 of the SPY leg at the trough.
 - **Power.** 0.104 at the unit of analysis (27 crisis months, `n_trials` 3); 0.066 for the combined variant.
 - **Under the theme rule** (two attempts under 0.20 by definition, crash rule or horizon), a second attempt would change
-  the window or the target. Neither addresses why the scale is late: in a crash that starts from calm, any
-  backward-looking volatility estimate rises only after the first leg.
+  the window or the target. Neither addresses why the scale is late: the three missed falls were over in 9 to 37
+  sessions, before a rule that reads past prices reacts (corrected 2026-12-24).
 
 ## 7. Predictive looks
 

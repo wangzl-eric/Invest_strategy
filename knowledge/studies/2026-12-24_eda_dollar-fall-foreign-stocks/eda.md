@@ -6,6 +6,8 @@
 
 单位：**每年几个百分点**，是比“国外平均比例相同、但从不换来换去”的固定搭配多赚的，已经去掉同一个月美国股市的影响。1.41 就是一年多赚本金的 1.41%。
 
+> Which day: every state and the rule by the known day. The dollar index is the last Wednesday value at least ten days old; `dollar_rally`, `zero_rates` and the bill rate use the last value already published at the month-end.
+
 **看了哪些年。** 只看了 2006 到 2021 年。这些年 IDEA-051 和别的研究早就看过，所以这次检验只能叫停这个想法，不能支持它。
 留给第二次检验的年份（1978-09 到 1996-03）没有打开，也没有为它下载任何文件，继续保留。
 

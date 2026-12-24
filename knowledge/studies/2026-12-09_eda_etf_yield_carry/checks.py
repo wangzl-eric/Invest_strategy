@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from knowledge.shared.eda import explore_nb as nb
 from knowledge.shared.eda.checks import Outcome, eda_check
 from knowledge.shared.eda.data import load_etf_panel, load_fred, load_regimes
 from knowledge.shared.eda.stats import mean_nw, norm_sf, row_spearman
@@ -509,6 +510,16 @@ def fail_equity_bear(ctx):
     )
 
 
+def _own_days(series: str, days: pd.DatetimeIndex) -> pd.Series:
+    """A FRED level on its own dates, put on the sessions of the returns: what happened that day.
+
+    The saved eda_results.json of 2026-12-09 took these changes from ``ctx.fred``, which is dated by the day a
+    value was known: one day late beside that day's returns. Corrected here on 2026-12-24.
+    """
+    own = nb.fred(series, "2000-01-01", str(days[-1].date()))
+    return own.reindex(own.index.union(days)).ffill().reindex(days)
+
+
 def _beta_to(ctx, x: pd.Series) -> pd.DataFrame:
     def b(w):
         xx = x.reindex(w.index)
@@ -524,7 +535,7 @@ def _beta_to(ctx, x: pd.Series) -> pd.DataFrame:
     refuted_if="rank correlation >= 0 in the international class",
 )
 def fail_dollar_rally(ctx):
-    dx = ctx.fred["DTWEXBGS"].pct_change()
+    dx = _own_days("DTWEXBGS", ctx.ret.index).pct_change()
     beta = _beta_to(ctx, dx)
     rh = class_rhos(ctx.y, beta, ctx.groups, names=("equity_international", "credit"))
     intl = _nw(rh["equity_international"])
@@ -553,7 +564,7 @@ def fail_dollar_rally(ctx):
     refuted_if="rank correlation >= 0 in the US equity classes",
 )
 def fail_rates_rising(ctx):
-    dy = ctx.fred["DGS10"].diff()
+    dy = _own_days("DGS10", ctx.ret.index).diff()
     beta = _beta_to(ctx, dy)
     rh = {
         c: _nw(s)
