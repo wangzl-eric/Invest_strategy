@@ -69,6 +69,20 @@ the left for the coloured edge, lets long words break, and gives a table, code b
 scroll of its own, so a page is not wider than the phone. It is in the page before the charts draw: `book_chart` takes
 its phone form from `window.innerWidth` at that moment.
 
+**Width on a computer (G294, 2026-12-24).** From 1,101 px of window on, every page fills it, with 24 to 56 px of quiet
+margin at each side: more room means more columns, and a line of running text stays at most 48 characters of its own size
+long. The numbers and the rule stand once, in `knowledge/shared/page_look.py` (`WIDE_FROM`, `MOST`, `LINE`, `wide_css`).
+
+- A report's main column grows to 1,760 px, then stands in the middle; charts, tables and rows of charts take all of it, and
+  paragraphs, lists and the lead's box start at the same left edge. The band adds the rule when it serves the page, so old
+  files need no edit; `home/mdhtml.py` writes it into a page it converts.
+- The band's script draws each Plotly chart again at the new width, also one with a width in its layout and one in a fold
+  when it opens. A saved picture grows to 1.25 times its own size at most.
+- The home page and the card pages have their columns in `home/wide.py`: the card page puts the curve beside the two
+  reports and the comparison.
+- A page the rule would harm goes into `NOT_WIDE` in `home/layer.py` with its reason. A new page wraps its content in one of
+  `page_look.COLUMNS` or in the body itself; `tests/unit/test_page_width.py` fails on a committed page with another cap.
+
 **Tables, symbols and charts (G284, 2026-12-23).** A script of the band works on the shown page only, never on the file:
 
 - a table wider than its box gets the line 「← 左右滑动看全表 →」 above it, and its first column stays in place;

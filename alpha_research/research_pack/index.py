@@ -363,7 +363,8 @@ nav { width: 280px; flex: none; border-right:1px solid var(--line); padding:16px
 nav h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); margin:18px 0 6px; }
 nav a { display:block; padding:3px 6px; border-radius:6px; font-size:13px; }
 nav a.cur { background: var(--line); }
-main { flex:1; padding: 24px 32px; max-width: 1200px; min-width: 0; }
+main { flex:1; padding: 24px 32px; min-width: 0; }
+main :is(p, li, .hint) { max-width: 48em; } /* G294: the page fills the window, a line of text stays readable */
 h1 { font-size: 22px; margin: 0 0 4px; } .sub { color: var(--mute); margin-bottom: 16px; }
 .badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid currentColor; }
 .PASS { color: var(--pass); } .FAIL, .KILL { color: var(--fail); } .other { color: var(--other); }

@@ -24,7 +24,7 @@ from alpha_research.research_pack.home import (
     pipeline,
 )
 from alpha_research.research_pack.home import reports as reports_mod
-from alpha_research.research_pack.home import state
+from alpha_research.research_pack.home import state, wide
 from alpha_research.research_pack.home.threads import Entry
 from knowledge.shared import page_look
 
@@ -2164,6 +2164,7 @@ CSS = CSS.replace(
         for k, _ in TABS
     ),
 )
+CSS += wide.CSS  # on a computer the page fills the window (G294)
 _OWN = ("rh-", "bc-", "book-chart")
 _CLASS = re.compile(r"""\bclass=(?:"([^"]*)"|'([^']*)'|([\w-]+))""")
 
@@ -3069,7 +3070,7 @@ def topic(
     theme = next((t["zh"] or t["theme"] for t in v.themes if row.id in t["cards"]), "")
     why = _why(row, fold=False)
     told = said_by_verdict(row)
-    head = f'<div class="thead"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　{row.id}' + (
+    head = f'<div class="thead tmain"><div class="ttext"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　{row.id}' + (
         f"　主题：{esc(theme)}" if theme else ""
     ) + f"</div><h1>{esc(row.zh or row.slug)}</h1>" f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}' + (
         "" if told else _outcome_pill(row)
@@ -3083,7 +3084,7 @@ def topic(
         f"。{why}" if why else ""
     ) + "</div>" + (
         _pass_note(row) if told else ""
-    ) + _safe(
+    ) + '</div><div class="tfacts">' + _safe(
         "报告", lambda: _doors(row, links, v)
     ) + f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>' + _unread(
         row
@@ -3106,7 +3107,8 @@ def topic(
             "",
             [],
         )
-    head += chart + _drawn(row.id, lambda: _edge_block(cover))
+    head += f'</div><div class="tfig">{chart}</div><div class="tmore">'
+    head += _drawn(row.id, lambda: _edge_block(cover))
     first = f"结论出自：{esc(row.reason_from)}。" if row.reason_from else ""
     record = [
         first + esc(row.reason) if row.reason else first,
@@ -3117,7 +3119,7 @@ def topic(
         *more,
     ]
     head += _origin("head", record, "英文记录、运行编号、放大倍数" if more else "英文记录")
-    head += "</div>"
+    head += "</div></div>"
     side = [
         _safe("相关页面", lambda: _report_block(row, links, v)),
         _safe("数据探索的中间结果", lambda: _outputs_block(row, v, links)),
