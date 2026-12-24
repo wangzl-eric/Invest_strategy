@@ -110,3 +110,10 @@
   G296, which a later PR does not edit (its Sharpe is above cash).
 - No verdict, gate, p-value or trial count changed; factory_config, gate rule files, CLAUDE.md, skills and pre-commit untouched.
 - Status: COMPLETE
+
+### 2026-12-24 — G291: check before going live (final check agent)
+- `knowledge/shared/lessons.py`: on a phone the page host squeezed the first cell of a stacked table to a third of the screen; fixed
+  in the shared style, and the three pages that use it were rebuilt (one style line each).
+- Prevention page: one sentence says what "yes" means for the five test rules, so the owner's question can be answered; no rule changed.
+  The page was read again, and the earlier small edits on it were read by a second person.
+- Status: COMPLETE

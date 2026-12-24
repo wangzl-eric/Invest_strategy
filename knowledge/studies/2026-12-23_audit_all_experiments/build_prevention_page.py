@@ -48,6 +48,8 @@ RULES = (
     (("A09-4",), "一个想法在探索里多看几眼，后面检验的门槛反而变松。"),
     (("A07-8",), "总评审的等权对照，给还没上市的基金也留了空仓位，对照被压低。"),
 )
+#: what "yes" means for the rules: the direction of each change, the numbers of the new set come with the set itself
+MEANS = "“按建议改”是把这几条合成一套新规则，一次改完：利息扣足；加开关要证明开关本身有用；开关关掉就真的清仓；" "多看几眼不能让门槛变松；没上市的基金不占仓位。"
 #: the research charter and its Chinese lines; the sentences that stand there now are read from the Chinese file
 CHARTER = "alpha_research/research/methodology_zh.yaml"
 #: the three sentences proposed to the owner in place of the ones of the charter (the research lead, 2026-12-24)
@@ -347,6 +349,7 @@ def waiting_html(n: dict, state: dict) -> str:
         f"<p>两样东西，只问一次：回“按建议改”或“先不改”。一是 {len(RULES)} 条检验规则（对应 {n['waiting']} 处毛病），"
         f"二是研究章程里的 {len(PROPOSED)} 句话。改了只管以后的研究，过去的结论不动。</p>"
         f"<p>{len(RULES)} 条检验规则：</p><ol>{rules}</ol>"
+        f"<p>{MEANS}</p>"
         f"<p>章程里的 {len(PROPOSED)} 句话，建议换成：</p><ul>{charter}</ul>"
         f"<p>{len(state['documents'])} 份规则文件里的话：</p><ul>{docs}</ul>"
         f"<p>另外还有 {other} 个页面和程序里的地方，跟着第一到第三条一起改。</p>"

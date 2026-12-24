@@ -62,3 +62,34 @@ readings:
       question: Which sentence explains instead of measuring, and which data would show it?
       quote: 对手被画低了，自己就显得强。
       answer: 这是说明道理的话，不是量出来的；页上两个例子（22 个点补上利息剩 1.9，夏普 0.19 对 0.46）是它的数据，别的卡要重搭对手才知道。
+- author: G291 repair session
+  read_by: G291 final check agent
+  'on': '2026-12-24'
+  words:
+    knowledge/studies/2026-12-23_audit_all_experiments/2026-12-24_全部实验_防错方案.html:
+    - 57cb2cf05e
+    - 582fb76dea
+    - b3bcec1693
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 看着领先 22 个点，补上以后只有 1.9
+      answer: 这一例是两种累计收益的差，页面没有写两边波动是不是一样大。它只用来说明漏算利息能差多少，不用来说哪种做法更好，所以没有误导；别处没有比高低。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 拦下的原因是“没人读过”，不是程序看出了错。
+      answer: 靠第二个人的那 4 种，任何没人读过的草稿都会被拦下，不管里面有没有错，所以这 4 个“拦住”必然成立。页面每一行都照实写了这个原因。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 其中 35 处第一次只改了一部分
+      answer: 这页的主结果是计数，没有最好的年份。去掉当天才补齐的 35 处，第一次就改全的只有 35 处，不到 76 处的一半，说明光靠改一遍不够。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 改了只管以后的研究，过去的结论不动。
+      answer: 五条规则怎么改、三句章程怎么写，都是看到这些错以后才提的，还没有人定。页面放在“等你定的”下面，也写了不回头套用到旧结论。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 其实开关同时把风险砍掉一大半，差别大部分来自这里。
+      answer: 这句在本页没有配数字，读者要到复核页去看：原来 8.4% 对 0.2%，缩到同样波动是 3.1%，缩到同样股市风险是 0.4%。数字支持这句话，但只有那一本账。
