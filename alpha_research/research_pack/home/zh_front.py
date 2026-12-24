@@ -13,7 +13,7 @@ stands below it, folded, with no number and no sentence changed. A front comes f
 A spec that reads exchange data (a futures curve, a futures return: found from its inputs, never from a list of cards)
 gets a front in words only: such numbers are not written again anywhere.
 
-Words: 通过 is kept for what may enter the pool (DX186), so a test 过线 or 没过. A gate says what it asks in one plain
+Words: 通过 is kept for what may enter the pool (DX186), so a test is 达标 or 不达标. A gate says what it asks in one plain
 sentence. A label that is not in a dictionary is shown as it is and named by :func:`unknown_labels`, which a test runs
 over every saved report.
 """
@@ -132,7 +132,7 @@ NOTES = {
     (
         "dollar_trend_idea051",
         "2026-12-23",
-    ): "美元指数一周才公布一次，检验却当成第二天就知道，所以多数日子用早了。结果照样是负的，没过的结论不变。",
+    ): "美元指数一周才公布一次，检验却当成第二天就知道，所以多数日子用早了。结果照样是负的，不达标的结论不变。",
     (
         "commodity_carry_xs_idea053",
         "2026-12-23",
@@ -751,9 +751,9 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
     title = f"{name}：{asked}"
     out = [f"# {title}", ""]
     if ok:
-        out.append("结论：统计检验过线。")
+        out.append("结论：检验达标。")
     else:
-        out.append(f"结论：没过。{'；'.join(g.why_not for g in failed)}。")
+        out.append(f"结论：检验不达标。{'；'.join(g.why_not for g in failed)}。")
     out.append("")
     if line:
         out += [f"想法：{line.rstrip('。')}。", ""]
@@ -768,8 +768,8 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
 
     out += ["## 每道门槛问什么", ""]
     if words_only:
-        out += ["| 门槛 | 问的是什么 | 过没过 |", "|---|---|---|"]
-        out += [f"| {g.name} | {g.asks} | {'过' if g.ok else '没过'} |" for g in got]
+        out += ["| 门槛 | 问的是什么 | 达不达标 |", "|---|---|---|"]
+        out += [f"| {g.name} | {g.asks} | {'达标' if g.ok else '不达标'} |" for g in got]
         out += [
             "",
             "这条规则用了交易所的期货数据，授权不许再写出来，所以这里只写文字。数字见下面的原文。",
@@ -778,9 +778,9 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
         ]
         text = "\n".join(out) + _card_link(card, ok)
         return Front(title, text, True, tuple(unknown))
-    out += ["| 门槛 | 问的是什么 | 要求 | 实际 | 过没过 |", "|---|---|---|---|---|"]
+    out += ["| 门槛 | 问的是什么 | 要求 | 实际 | 达不达标 |", "|---|---|---|---|---|"]
     out += [
-        f"| {g.name} | {g.asks} | {g.needs} | {g.got} | {'过' if g.ok else '没过'} |"
+        f"| {g.name} | {g.asks} | {g.needs} | {g.got} | {'达标' if g.ok else '不达标'} |"
         for g in got
     ]
     out.append("")
@@ -831,7 +831,7 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
 
 
 def _card_link(card: str, ok: bool) -> str:
-    note = "过线只说明这一次统计检验没被挡下，不等于可以进策略池。" if ok else ""
+    note = "达标只说明这一次统计检验没被挡下，不等于可以进策略池。" if ok else ""
     if not card:
         return f"\n{note}\n" if note else ""
     return (
@@ -854,7 +854,7 @@ REVIEWED = {
         "十八只 ETF 分成五类：股票、国债、公司债、抗通胀债、商品。先让五类担的风险尽量一样大，每只最多占四分之一。"
         "再看每只自己的趋势：不向上就不拿，越强拿得越多，没拿的那部分放短期国库券。"
         "每月调一次。从最高点跌一成先减半，跌两成先全部卖掉。",
-        "这本账是把这张卡的趋势开关装到一个股票、债券、商品的组合上。单独检验时过线的，是装在五只股票 ETF 上的那一版。",
+        "这本账是把这张卡的趋势开关装到一个股票、债券、商品的组合上。单独检验时达标的，是装在五只股票 ETF 上的那一版。",
     ),
 }
 #: the parameters a review turns up and down
@@ -940,7 +940,7 @@ def _review_gate(name: str, g: dict, tried: int) -> Optional[Gate]:
             "和池里的不重样",
             "和池里在用的策略，每天的涨跌像不像",
             f"相关不超过 {num(need, 1)}",
-            "池里没有在用的策略可比，算过" if v is None else num(v),
+            "池里没有在用的策略可比，算达标" if v is None else num(v),
             ok,
             f"和池里的策略太像，相关 {num(v)}",
         )
@@ -966,7 +966,7 @@ def _review_gate(name: str, g: dict, tried: int) -> Optional[Gate]:
     if name == "max_drawdown":
         asks = "从最高点最多跌多少"
         if g.get("rule") == "relative_long_only":
-            asks += "（只做多的账，要比参照多跌很多才算没过）"
+            asks += "（只做多的账，要比参照多跌很多才算不达标）"
         return Gate(
             "跌得不太深",
             asks,
@@ -1010,7 +1010,7 @@ def review_gates(said: dict) -> Tuple[List[Gate], List[str], int]:
             unknown.append(f"gate {name}")
             ok = bool(g["passed"]) if "passed" in g else not g.get("breached")
             told = [str(g.get("threshold")), str(g.get("value"))]
-            got = Gate(name, name, *told, ok, f"{name} 没过")
+            got = Gate(name, name, *told, ok, f"{name} 不达标")
         kills += "breached" in g
         out.append(got)
     return out, unknown, kills
@@ -1066,19 +1066,19 @@ def _review_answer(said: dict, gates: Sequence[Gate], brief: str, span) -> str:
     """The answer in three sentences: what the book is, what the review measured, and what is missing before paper."""
     lost = sum(not g.ok for g in gates)
     asked = (
-        f"正式评审用 {_month(span[0])}到 {_month(span[1])}的行情从头算了一遍，看它能不能上模拟盘"
+        f"总评审用 {_month(span[0])}到 {_month(span[1])}的行情从头算了一遍，看它能不能上模拟盘"
         if span[0]
-        else "正式评审把它从头算了一遍，看它能不能上模拟盘"
+        else "总评审把它从头算了一遍，看它能不能上模拟盘"
     )
     forced = said["verdict"] == "FORCED"
     if lost:
-        end = f"结果没过，{len(gates)} 道门槛里有 {lost} 道没达到"
+        end = f"结果不达标，{len(gates)} 道门槛里有 {lost} 道没达到"
     elif forced:
         end = "门槛都达到了，但这次结论不算数"
     elif said["verdict"] == "PASS":
-        end = f"结果过了，{len(gates)} 道门槛都达到"
+        end = f"结果达标，{len(gates)} 道门槛都达到"
     else:
-        end = "结果还没过，原因见下面的原文"
+        end = "结果还没达标，原因见下面的原文"
     if forced:
         end += "，数据检查也是跳过去的" if said.get("failed_checks") else "，前置检查也是跳过去的"
     if said["verdict"] == "PASS":
@@ -1190,7 +1190,7 @@ def review_front(folder: Path, root: Path) -> Optional[Front]:
     end = [
         "## 现在怎么定的",
         "",
-        f"这一页只说这一次评审，这本账现在走到哪一步，以 {link} 为准。卡片上写的“通过”是说能进策略池，" "和正式评审过没过是两件事。",
+        f"这一页只说这一次评审，这本账现在走到哪一步，以 {link} 为准。卡片上写的“通过”是说能进策略池，" "和总评审达不达标是两件事。",
         "",
     ]
     if not said:
@@ -1257,11 +1257,11 @@ def review_front(folder: Path, root: Path) -> Optional[Front]:
     out += [
         "## 每道门槛问什么",
         "",
-        "| 门槛 | 问的是什么 | 要求 | 实际 | 过没过 |",
+        "| 门槛 | 问的是什么 | 要求 | 实际 | 达不达标 |",
         "|---|---|---|---|---|",
     ]
     out += [
-        f"| {g.name} | {g.asks} | {g.needs} | {g.got} | {'过' if g.ok else '没过'} |"
+        f"| {g.name} | {g.asks} | {g.needs} | {g.got} | {'达标' if g.ok else '不达标'} |"
         for g in gates
     ]
     out.append("")

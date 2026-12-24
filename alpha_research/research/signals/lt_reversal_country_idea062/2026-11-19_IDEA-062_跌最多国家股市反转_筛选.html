@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="2e87a15b3405d081369a646df38565e5c471573de7fac27f1d1aa6d7e1e99cb5">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="65fb87e0fd38e8edcac5f26696a5a37c498d98e2b7a7aee700f508bdbc5235cc">
+<meta name="front-sha256" content="cfe74a82d1d4aa898f7f706c1f2ab84a68c0f39b39d0b85f294513d0705fb62c">
 <title>IDEA-062 跌最多国家股市反转：一条规则过一遍门槛</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -67,7 +67,7 @@ body>#zh-front{padding-top:20px}
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-062-跌最多国家股市反转一条规则过一遍门槛">IDEA-062 跌最多国家股市反转：一条规则过一遍门槛</h1>
-<p class="answer">结论：没过。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；信号还没等到下次调仓就不灵了。</p>
+<p class="answer">结论：检验不达标。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；信号还没等到下次调仓就不灵了。</p>
 <p>想法：多年来跌得最多的国家股市，之后会恢复。</p>
 <p>照着做的规则：给各国股票 ETF 排名：过去五年里（不算最近一年）跌得越多，分数越高。每月调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -78,7 +78,7 @@ body>#zh-front{padding-top:20px}
   <th>问的是什么</th>
   <th>要求</th>
   <th>实际</th>
-  <th>过没过</th>
+  <th>达不达标</th>
 </tr>
 </thead>
 <tbody>
@@ -89,7 +89,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">规则若其实没用，光靠运气也能做到这么好的机会有多大？同类想法试得越多，这里算得越严。</td>
   <td class="short" data-th="要求">不超过 6.7%</td>
   <td class="short" data-th="实际">100.0%</td>
-  <td class="no" data-th="过没过">没过</td>
+  <td class="no" data-th="达不达标">不达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -98,7 +98,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">不用动脑筋的做法有三种：等权一直拿着、波动小的多拿、追过去一年涨得多的。它比这些强吗？</td>
   <td class="short" data-th="要求">三种都要赢</td>
   <td data-th="实际">没赢过：波动小的多拿、追过去一年涨得多的</td>
-  <td class="no" data-th="过没过">没过</td>
+  <td class="no" data-th="达不达标">不达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -107,7 +107,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">信号的本事过几天会掉到一半？要撑得到下一次调仓。</td>
   <td class="short" data-th="要求">至少 21 个交易日</td>
   <td class="short" data-th="实际">not 个交易日</td>
-  <td class="no" data-th="过没过">没过</td>
+  <td class="no" data-th="达不达标">不达标</td>
 </tr>
 </tbody>
 </table>

@@ -98,8 +98,20 @@ without anyone touching the page:
 
 - **One folded line for researchers.** Run ids, model and row numbers, file and code names, PR titles and every English original
   go into one fold per block, 出处（给研究员看） (`page._origin`). Nothing of that kind stands in the open text.
-- **One name per thing.** A card is 通过 or 没通过; a test is 过线 or 没过线; a card without one says 还没做过正式检验. A run that cleared its own
-  test on a card that did not pass says both: 过线，但没通过, with the reason in at most 12 characters (`page._result`).
+- **One word for one thing (G292, 2026-12-24).** The words are data in `alpha_research/research/words_zh.yaml` (word,
+  meaning, `not:` the old words it replaces); the pages read their labels and the key on the board from it, so a word is
+  changed there and nowhere else. A card carries at most two labels: one **result** (通过, 没通过, 还没检验) and one **state**
+  (等你决定, 在做, 排队, 停着, 可以入池, 已在策略池, 已结束, 方法卡). What one test said is 达标 or 不达标, in a sentence or a
+  table cell, never a label. A run that cleared its own test on a card that did not pass says 检验达标 with 但… under it
+  (`page._result`, the reason in at most 12 characters). The key stands under the board's heading with a fold that says what
+  each word means (`page._labels`).
+- **等你决定 never stands alone.** Beside it: one sentence on what is to be chosen and the reply that settles it, on the
+  tile and on the card page (`page._choice`), from the question in the lead's file that names the card, else from the card's
+  `ask:` with its `reply:`. `home check --reports` refuses a waiting card that has neither.
+- **The old words are refused.** `home check --reports` (pre-commit) reads `cards_zh.yaml`, `card_reasons_zh.yaml`, the
+  studies' `findings.yaml` and `eda_zh.md`, and the visible text of every study page, and names the place and the word to
+  write. A phrase that only looks like one (越过线) stands under `allowed:`. A record string (an English file, a fingerprint's
+  source) keeps its words; the page shows the new ones (`words.plain`).
 - **The numbers belong to the picture.** Sharpe and drawdown under a chart are those of the lines drawn, at 10% volatility. The number
   before the scaling is said once, with the multiple that explains the difference.
 - **怎么看 stands once** where several tables of one kind follow each other; 说明什么 stands under each.
@@ -114,10 +126,10 @@ What a person writes once, all optional, in `card_reasons_zh.yaml` beside `zh` a
 
 | key | says | shown |
 |---|---|---|
-| `short` | at most 12 characters: what stopped a card whose test cleared | under 过线，但没通过 |
+| `short` | at most 12 characters: what stopped a card whose test cleared | under 检验达标, as 但… |
 | `how` | at most 14 characters: what a pass turned out to rest on, once that was measured | after 为什么过 on the card's small picture |
 | `lacks` | in Chinese, what an open card still needs | 还缺：… in place of the English `blocked by:` line |
-| `ask` | `title`, `question`, `default`: what the reason leaves with the owner | the question on the overview; without it a plain one |
+| `ask` | `title`, `question`, `default`, `reply`: what the reason leaves with the owner and the words that settle it | the question on the overview, without it a plain one; `title` and `reply` beside 等你决定 |
 
 A theme's Chinese name is `zh:` in its `theme.yaml`; a model's short name is `short:` in the lineage registry (at most 12 characters).
 
@@ -161,11 +173,11 @@ work in the static copy too, and the live refresh keeps the chosen tab. A link s
   - **等你决定**, one card per question, the most useful first: the lead's `rank` where it gave one, then the longest
     waiting. The lead's `reply` is highlighted as a phrase the owner can say back. A card that waits for the owner without
     a question in the lead's file is listed too (above). The charter's open questions follow as smaller cards;
-  - **研究管线**, a board with one column per stage: idea, EDA, screen (with pre-check), review (with adversarial
-    review), pool. Every card that is not a method card sits in exactly one column. Its pill says where it stands:
-    等你决定 (an open question names it, or its own reason waits for the owner), 等主管决定, 在做, 入池备选 (passed, not in the pool yet), 在策略池, 停住,
-    排队 or 已结束. Each pill is a word in a thin
-    frame, so colour never carries the meaning alone. Stopped and finished cards fold under their column.
+  - **研究管线**, a board with one column per stage: 想法, 探索, 检验 (with 检验前检查), 总评审 (with 挑错复查), 策略池.
+    Every card that is not a method card sits in exactly one column. Its pill says where it stands: 等你决定 (an open question
+    names it, or its own reason waits for the owner), 在做 (someone works on it, or the lead is checking it), 可以入池 (passed,
+    not in the pool yet), 已在策略池, 停着, 排队 or 已结束. Each pill is a word in a thin frame, so colour never carries the
+    meaning alone. Stopped and finished cards fold under their column.
 
   The question panel and the board grow with their contents; the page scrolls, not the panels.
 - **策略卡片**, the gallery: one card per IDEAS card, method cards left out. See "Strategy cards" below.
@@ -177,8 +189,8 @@ work in the static copy too, and the live refresh keeps the chosen tab. A link s
   a fold.
 - **团队** is the queue's table, with the status as a pill.
 - **管线清单** has the lists with each card's reason and date, the stage counts (table 4) and the pool (table 2). A state
-  has one name and one count on every tab (`page.group`, read off the card's pill): 推进中 (等你决定, 等主管决定, 入池备选
-  and 在做), 在策略池, 排队, 停住, 已结束, 方法卡.
+  has one name and one count on every tab (`page.group`, read off the card's pill): 推进中 (等你决定, 可以入池 and 在做),
+  已在策略池, 排队, 停着, 已结束, 方法卡.
 - **研究主题** is the themes table (table 3).
 - **原则** and **来源** are as before. 来源 also names the saved runs the covers come from, the reports folder, every file
   the page could not read, and report pages whose name no button can find.
@@ -187,7 +199,7 @@ A topic page uses the same top bar, with the tabs as links back to the home page
 verdict pill of its cover run, the seven stages with the one reached marked (an earlier stage without a record has a dashed
 border and says 没有做这一步), and the verdict.
 Merges that changed nothing about the card's state or results are counted in one line, 另有 N 次整理 (`Entry.tidy`); every other
-entry has one Chinese title made from what happened (建卡, 写好探索计划, 检验一次：没过线), and the record as it was written is in the fold. Where the card's cover
+entry has one Chinese title made from what happened (建卡, 写好探索计划, 检验一次：不达标), and the record as it was written is in the fold. Where the card's cover
 has a curve with a lineage id, the shared book chart (`knowledge.shared.book_chart`, G139) of the same saved run follows, on a light
 panel, with 怎么看 and 说明什么 under it. Then comes the thread as a vertical timeline, by date from new to old; within
 a day the entries without a time come first: the owner's own decision (`*pool pick:*`), the lead's, the rest, and last the
@@ -239,7 +251,7 @@ IDEA-103:
 **The button opens the run on the cover (G287, 2026-12-24).** `curves.choose` names one recorded run for a card's cover, and
 `reports.follow` puts the 回测报告 button on the page of that same run. A page says its run by its folder: a formal review's own
 folder (`pool/<strategy>/runs/<run>/`), or the spec's. The page of a formal review comes before the page of a screen, which
-tests one idea in the book. Every other page stays under 相关页面, with the day of its test and 过线 or 没过线; the limit of eight
+tests one idea in the book. Every other page stays under 相关页面, with the day of its test and 达标 or 不达标; the limit of eight
 lines never cuts a recorded test. Two exceptions: a page chosen in `card_reports.yaml` that names no run (a study's own page of
 the test) stays on the button, and when the run on the cover has no page the button keeps the old one and the check below
 names it. The check also names a line of `card_reports.yaml` that chooses the page of another run: the button passes it over. Until that day IDEA-037 showed the curve of its formal review and opened a screen of another book, which had failed.
@@ -274,7 +286,7 @@ The owner reads Chinese pages. English that a tool wrote or that was committed b
 
 | page | where its front comes from |
 |---|---|
-| a screen or condition test (`report.md`) | written by `alpha_research/research_pack/home/zh_front.py` from the saved report: the answer (没过 with the reason, or 统计检验过线, never 通过), the rule, a table of the gates with what each one asks, the main result, the books, the pictures with 怎么看. Nothing is computed |
+| a screen or condition test (`report.md`) | written by `alpha_research/research_pack/home/zh_front.py` from the saved report: the answer (检验不达标 with the reason, or 检验达标, never 通过), the rule, a table of the gates with what each one asks, the main result, the books, the pictures with 怎么看. Nothing is computed |
 | a formal review (`pool/<strategy>/runs/<run>/report.md`) | written by the same module (`review_front`, G287) from the numbers the review saved: the answer, what was missed, the chart of the card's cover, a table of every gate and stop line (问的是什么, 要求, 实际, 过没过), costs, parameters, sub-periods, and codes in the fold 出处. See "The page of a formal review" below |
 | an exploration (`eda.md`) | `eda_zh.md` in the same folder, written by hand (format in `knowledge/studies/TEMPLATE.md`) |
 | a page a script or a person built (it has no `source-sha256`) | its `eda_zh.md`, or for an old `index.html` a `zh_front.md` beside it. It goes in as one marked section, `<section id="zh-front">`, replaced on the next run; nothing else of the page changes, the lead's box included. Its English part is folded too: on a page built from `eda.md` what follows the first heading, on any other page all of it, unless the page holds a lead's box |
@@ -299,7 +311,8 @@ The owner reads Chinese pages. English that a tool wrote or that was committed b
 
 `research_pack build <manifest> --run <run>` and `home pages --convert` make it, with no hand work, for a review whose run has
 an entry in the lineage registry (`run:` in `alpha_research/research/lineage/models.yaml`). It goes beside the review's
-`report.md` as `<day of the review>_IDEA-NNN_<short name of the book>正式评审_回测.html`.
+`report.md` as `<day of the review>_IDEA-NNN_<short name of the book>总评审_回测.html` (a page written before 2026-12-24
+keeps its name, 正式评审).
 
 - **Two small files hold its numbers.** The review saves its results under `data/backtest_runs/<run>/`, which is not in git.
   `home/review_data.py` copies what the page shows into `review_page.json` (gates, costs, parameters, sub-periods) and
@@ -455,9 +468,9 @@ pages. What is written once, in its normal place, and what the page takes from i
 |---|---|
 | the card in `knowledge/reports/IDEAS.md` and its Chinese line in `cards_zh.yaml` | the card, its stage, its colour; the cover says the stage in words |
 | the study folder (`study.yaml` with the card, then `eda.md`, the page, `eda.ipynb`) | the stage, the exploration button, the notebook, the cover figure |
-| a row of `signal_ledger` and the files the run saved | the curve, Sharpe and drawdown, 过线 or 没过线 |
+| a row of `signal_ledger` and the files the run saved | the curve, Sharpe and drawdown, 达标 or 不达标 |
 | `report.md` of the spec folder and its backtest page | the backtest button |
-| the decision on the card and its Chinese reason in `card_reasons_zh.yaml` | the reason, 已结束 / 没通过 / 入池备选 |
+| the decision on the card and its Chinese reason in `card_reasons_zh.yaml` | the reason, 已结束 / 没通过 / 可以入池 |
 
 The server fetches `origin/main` every 10 minutes and reads the ledger at each request, so no restart is needed. One exception: a
 registry entry in a form that only newer code reads (`:excess`, G278) shows 曲线文件缺失 until the server runs that code. After such a merge update
@@ -514,7 +527,7 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   what its own passed test found. The card's page shows the numbers behind the sentence. It describes one history and is no
   test; a sandbox run gets no sentence, and without SPY's file in the lake the page only lacks the sentence.
 - **The numbers.** Under the cover: Sharpe and maximum drawdown of the drawn line, the comparison line's below them (对照),
-  and what the run's own test said (过线 or 没过线), then its date and kind. The recorded numbers are on the card's own page, in 出处; where a recorded
+  and what the run's own test said (达标 or 不达标), then its date and kind. The recorded numbers are on the card's own page, in 出处; where a recorded
   Sharpe was not net of cash, the page gives both.
 - **A late run's curve (G237).** A row recorded late keeps only numbers in its study's `sandbox_log.jsonl`. When its
   lineage entry (`models.yaml`) has a `curve` (`<committed .csv/.csv.gz>#<column>[:excess][@<from>:<to>]`, see
@@ -569,13 +582,14 @@ tell what had passed. `pipeline.Row.outcome` holds it:
 
 | Card | On the page | From |
 |---|---|---|
-| A book of the card is in the pool (not retired) | 通过 · 在策略池 | the `strategy_pool` table |
-| The owner said so | 通过 · 入池备选 | the card's line `*pool pick:* YYYY-MM-DD · <one sentence>` |
+| A book of the card is in the pool (not retired) | 通过 · 已在策略池 | the `strategy_pool` table |
+| The owner said so | 通过 · 可以入池 | the card's line `*pool pick:* YYYY-MM-DD · <one sentence>` |
 | Tested, and finished without either | 没通过 · 已结束 | the ledger, the lead's close, a no-go review |
-| The newest run cleared its test, nobody has decided | 检验过线，等主管决定能不能入池 | the ledger |
-| Not tested, or tested and still open | neither word | |
+| The newest run cleared its test, nobody has decided | 在做 · 检验达标，主管在复核能不能入池 | the ledger |
+| Not tested | 还没检验 | |
+| Tested and still open | no result label | |
 
-- **The test's own words.** What one run's test said is 过线 or 没过线 (`pipeline.RUN_ZH`), on the cover, in the timeline
+- **The test's own words.** What one run's test said is 达标 or 不达标 (`pipeline.RUN_ZH`), on the cover, in the timeline
   and in the weekly table. A cleared test is not enough: IDEA-049 and IDEA-067 cleared theirs and are 没通过, because a
   review and a condition written before the run turned them down. The ledger, `signal_eval.json` and the gates are untouched.
 - **The line stands until something later speaks against it:** a failed run, a lead's close, a no-go review or the status
@@ -589,7 +603,7 @@ tell what had passed. `pipeline.Row.outcome` holds it:
   the review is not cleared and why (`NOT_CLEARED`; with the numbers of the review beside its report, `review_page.json`, how many
   of its gates were missed), for a card picked for the pool that it is not in it and has not been
   reviewed. A cleared review, and an entry on paper or live, gets none. It stands right under the label on the tile, on the
-  card's page and in the friends' edition. A verdict FORCED reads 正式评审没过关, no longer 评审没做完: the run was made, its
+  card's page and in the friends' edition. A verdict FORCED reads 总评审不达标, no longer 评审没做完: the run was made, its
   pre-conditions were not met.
 
 ### The strategy basket (G278, owner by voice, 2026-12-23)
@@ -600,18 +614,18 @@ Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-
 
 | On the shelf | From |
 |---|---|
-| 池子里的 | `strategy_pool`, everything not retired, each read by its own run; its line says how far it has come (候选, 模拟盘, 实盘) and what the ledger's verdict leaves to say of its formal review (M-010: 在策略池, 候选，正式评审还没过关) |
+| 池子里的 | `strategy_pool`, everything not retired, each read by its own run; its line says how far it has come (候选, 模拟盘, 实盘) and what the ledger's verdict leaves to say of its formal review (M-010: 已在策略池, 候选，总评审还没达标) |
 | 通过的，还没进池子 | the cards the page calls 通过 (`Row.outcome`, above); there is no second rule |
 | 现有底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate. Its line says what it is, the old base book without its trend gate and its drawdown tiers, then the aim and what came of it, as the lineage registry does: equal risk was the aim, stocks take 30% of the risk and Treasuries 9% |
 | 没通过或还没定论的 | every other card whose recorded run saved its daily returns, by the one run that stands on its cover, behind a switch that is off, each marked. A card's other runs are not on the shelf; never a sandbox curve |
 
 A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the covers do,
-and its labels are this page's own (在策略池, 入池备选). Each line says in words which saved book it is (long only, long and short,
+and its labels are this page's own (已在策略池, 可以入池). Each line says in words which saved book it is (long only, long and short,
 gated, futures). What a formal review came to is said once, under the card's title; a member of the pool has its stage in front of it
-(候选，正式评审还没过关). That one sentence, the card page's own words, serves every review that is not cleared, whether it was run past its checks, is
-provisional, asks for changes or was never made: which of these, the card's own page says. A review that gives the strategy up reads 正式评审的结论是放弃, one that found something the account may not trade, or an ETF sold short,
-正式评审的结论是不能交易, and PASS says nothing.
-RESEARCH_ONLY is the pass of a book of futures, which the pool refuses to promote: 正式评审过了，但只供研究，还不能上模拟盘. A long-short ETF
+(候选，总评审还没达标). That one sentence, the card page's own words, serves every review that is not cleared, whether it was run past its checks, is
+provisional, asks for changes or was never made: which of these, the card's own page says. A review that gives the strategy up reads 总评审的结论是放弃, one that found something the account may not trade, or an ETF sold short,
+总评审的结论是不能交易, and PASS says nothing.
+RESEARCH_ONLY is the pass of a book of futures, which the pool refuses to promote: 总评审达标，但只供研究，还不能上模拟盘. A long-short ETF
 book is there for comparison: 多空的版本只作比较；真要放进去的是只做多的那一版 (the second half where that run saved a long-only book too).
 So is a review's or a gated one whose saved weights are lost, since nobody can tell whether it sold short. A run recorded late (IDEA-095, IDEA-096) is read from the daily returns that the
 registry names, so its line says 只有每日收益, nothing about long or short, and it carries no such mark. The first visit has the pool and the passed cards ticked, each in the form that can be held. A passed
@@ -792,7 +806,7 @@ One broken file never takes the page down.
   the lineage registry, `card_reports.yaml`, `report_names.yaml`, the Chinese files) reads as empty. Its card says in red what
   could not be read, 来源 lists the file with the line and what the page lacks without it, and every other card stays.
   `pipeline.read_yaml` is the one reader.
-- **A card whose record breaks its placing** stands under 停住 with 记录读不出来. A tile, a table or a pane that cannot be
+- **A card whose record breaks its placing** stands under 停着 with 记录读不出来. A tile, a table or a pane that cannot be
   drawn is one red line; the log has the full error.
 - **The ledger.** While it cannot be read, a red line stands on top of every tab that counts, the counts read “—”, and no
   card is called untested.
@@ -962,7 +976,7 @@ changed):
 - A sentence that addresses or quotes the owner is dropped, not the page; where a bracket or a phrase holds the words,
   only that goes.
 - The words that say who did or decides something go, in Chinese and English: 研究主管, 主管, 研究员, 负责人, "the lead",
-  "Lead decision", "(lead, <day>)". A decision stays, as 决定 / Decision with its day; 等主管决定 becomes 待定.
+  "Lead decision", "(lead, <day>)". A decision stays, as 决定 / Decision with its day; 主管在复核 becomes 还没定.
 - A sign-off goes (所有者 <day> 签收, 已签收); the fact about the data stays.
 - Working labels (goal, decision, pull request and process numbers) go where they stand in brackets, after a comma or
   in a chart line's name; the lead box's closing line, HTML comments and the Reproduce sections go.

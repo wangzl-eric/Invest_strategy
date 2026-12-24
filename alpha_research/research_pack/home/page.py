@@ -24,7 +24,7 @@ from alpha_research.research_pack.home import (
     pipeline,
 )
 from alpha_research.research_pack.home import reports as reports_mod
-from alpha_research.research_pack.home import state
+from alpha_research.research_pack.home import state, words
 from alpha_research.research_pack.home.threads import Entry
 from knowledge.shared import page_look
 
@@ -152,7 +152,11 @@ CSS = """
 .rh .rh-pill.rh-owner { color: var(--amber); background: var(--you); border-color: var(--you); }
 .rh .rh-pill.rh-pass { color: var(--green); border-color: var(--green); }
 .rh .rh-pill.rh-fail { color: var(--red); border-color: var(--red); }
+.rh .rh-pill.rh-open { border-style: dashed; }
 .rh .rh-keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.rh .rh-words { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: 13px; }
+.rh .rh-words dt { font-weight: 600; }
+.rh .rh-words dd { margin: 0; color: var(--tx2); }
 
 /* overview: tiles, then the questions and the board side by side, all on the first screen */
 .rh .rh-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
@@ -261,6 +265,7 @@ CSS = """
 .rh .rh-sc .rh-nm { font-size: 14px; font-weight: 600; line-height: 1.45; }
 .rh .rh-sc .rh-earn { font-size: 12px; color: var(--tx2); }
 .rh .rh-passn { font-size: 12px; line-height: 1.5; color: var(--tx2); margin: 4px 0; }
+.rh .rh-passn.rh-wait { color: var(--tx); }
 .rh .rh-edge { font-size: 12px; line-height: 1.5; color: var(--tx); border-left: 2px solid var(--line); padding-left: 8px; }
 .rh .rh-edge span { display: block; }
 .rh .rh-edge b { font-weight: 600; margin-right: 6px; }
@@ -556,7 +561,7 @@ def _no_ledger(v: Optional["state.View"]) -> str:
     """The line on top of every pane that counts, while the ledger cannot be read; '' else."""
     if v is None or not v.db_problem:
         return ""
-    return '<p class="warn"><b>账本读不到：</b>试验次数、过线、通过和卡片状态现在都不准，先别看。</p>'
+    return '<p class="warn"><b>账本读不到：</b>试验次数、达标、通过和卡片状态现在都不准，先别看。</p>'
 
 
 UNKNOWN = "账本读不到，不知道有没有检验"
@@ -867,7 +872,7 @@ def _off_ledger(v: "state.View") -> str:
 
 
 def waits(rows: Sequence[pipeline.Row]) -> List[pipeline.Row]:
-    return [r for r in rows if "等主管决定" in r.verdict]
+    return [r for r in rows if pipeline.LEAD_REVIEWS in r.verdict]
 
 
 def _tile(label: str, value: str, note: str, hot: bool = False) -> str:
@@ -877,27 +882,31 @@ def _tile(label: str, value: str, note: str, hot: bool = False) -> str:
     )
 
 
-PICKED = "已通过，可以进策略池：先算它和池里策略的相关，再正式评审，最后你定"
+PICKED = "已通过，可以进策略池：先算它和池里策略的相关，再总评审，最后你定"
 
 
 def _moving(rows: Sequence[pipeline.Row], owners: FrozenSet[str]) -> str:
     """What the cards in hand are doing, each counted once by its state."""
     n = Counter(card_state(r, owners) for r in rows)
-    unrun = sum(card_state(r, owners) == "run" and "没跑" in r.verdict for r in rows)
-    parts = [
-        f"{n[k]} 张{words}"
-        for k, words in (
-            ("owner", "等你决定"),
-            ("lead", "报告写完，等主管决定"),
-            ("pick", PICKED),
+    doing = [r for r in rows if card_state(r, owners) == "run"]
+    notes = [
+        said.format(k)
+        for k, said in (
+            (sum("没跑" in r.verdict for r in doing), "{} 张计划写好，还没跑"),
+            (len(waits(doing)), "{} 张" + pipeline.LEAD_REVIEWS),
         )
+        if k
+    ]
+    parts = [
+        f"{n[k]} 张{text}"
+        for k, text in (("owner", STATE_ZH["owner"]), ("pick", PICKED))
         if n[k]
     ]
     if n["run"]:
         parts.append(
             ("其余 " if parts else "")
-            + f"{n['run']} 张正在做"
-            + (f"（{unrun} 张计划写好，还没跑）" if unrun else "")
+            + f"{n['run']} 张{STATE_ZH['run']}"
+            + (f"（{'；'.join(notes)}）" if notes else "")
         )
     return "；".join(parts) or "现在没有在推进的卡"
 
@@ -906,16 +915,7 @@ def _in_hand(rows: Sequence[pipeline.Row], owners: FrozenSet[str]) -> str:
     """The same as :func:`_moving` in a few words, for the tile."""
     n = Counter(card_state(r, owners) for r in rows)
     return (
-        "，".join(
-            f"{n[k]} 张{words}"
-            for k, words in (
-                ("owner", "等你决定"),
-                ("lead", "等主管"),
-                ("pick", "等进池"),
-                ("run", "在做"),
-            )
-            if n[k]
-        )
+        "，".join(f"{n[k]} 张{STATE_ZH[k]}" for k in ("owner", "pick", "run") if n[k])
         or "现在没有在推进的卡"
     )
 
@@ -926,15 +926,15 @@ def _passed(rows: Sequence[pipeline.Row], links: Links) -> str:
         return "还没有"
     if len(rows) > 3:
         n = sum(r.stage == "pool" for r in rows)
-        return f"{len(rows) - n} 张等进池，{n} 张在池里"
+        return f"{len(rows) - n} 张{STATE_ZH['pick']}，{n} 张{STATE_ZH['pool']}"
     return "，".join(
         f"{a(links.topic(r.id), r.id[5:])} "
         + (
-            "等进池"
+            STATE_ZH["pick"]
             if r.stage != "pool"
-            else f"在池里，{r.review_zh}"
+            else f"{STATE_ZH['pool']}，{r.review_zh}"
             if r.review_zh
-            else "在池里"
+            else STATE_ZH["pool"]
         )
         for r in rows
     )
@@ -1030,7 +1030,26 @@ def _own_ask(r: pipeline.Row, v: state.View) -> bridge.Ask:
         question=str(said.get("question") or "这张卡在等你决定，要定什么写在卡片页上。"),
         since=since,
         default=said.get("default"),
+        reply=said.get("reply"),
     )
+
+
+def _choice(r: pipeline.Row, v: Optional[state.View]) -> str:
+    """Under 等你决定: what is to be chosen and the reply that settles it (G292), from the question of the lead's file
+    that names the card, else from the one written beside its reason; nothing for a card that does not wait.
+    """
+    if v is None or card_state(r, owner_cards(v)) != "owner":
+        return ""
+    queued = v.queue.waiting_on_owner if v.queue else []
+    named = sorted(
+        (x for x in queued if r.id in state.named(x)),
+        key=lambda x: (x.rank is None, x.rank or 0, x.since),
+    )
+    x = named[0] if named else (_own_ask(r, v) if r.ask else None)
+    if x is None:
+        return ""
+    reply = f"　回复“{esc(x.reply)}”" if x.reply else ""
+    return f'<div class="passn wait">{esc(x.title or x.question)}{reply}</div>'
 
 
 def owner_cards(v: state.View) -> FrozenSet[str]:
@@ -1147,7 +1166,7 @@ def _missing(row: pipeline.Row, fold: bool = True) -> str:
         return ""
     said = row.lacks or ("" if _english(row.blocked) else row.blocked)
     if said:
-        return f'<br><span class="mute small">还缺：{esc(said)}</span>'
+        return f'<br><span class="mute small">还缺：{esc(words.plain(said))}</span>'
     if not fold:
         return '<br><span class="mute small">还缺数据或工具，见出处里的英文记录</span>'
     return _fold(
@@ -1172,8 +1191,8 @@ def _why(row: pipeline.Row, fold: bool = True) -> str:
         )
     if not row.reason:
         return _missing(row, fold)
-    short = pipeline.plain(
-        pipeline.strip_chance(row.reason), 1200
+    short = words.plain(
+        pipeline.plain(pipeline.strip_chance(row.reason), 1200)
     )  # whole: nothing is cut with "…"
     if not _english(short):
         said = esc(short)
@@ -1203,11 +1222,11 @@ def _card_means(
         closed = sum(x in ("已关闭", "初筛时关闭") for x in verdicts)
         cleared = [r.id for r in all_rows if any(t.verdict == "PASS" for t in r.trials)]
         later = (
-            f"检验过了线、后来被别的条件或审查挡下的有 {len(cleared)} 张（{'、'.join(cleared)}），也算没通过；"
+            f"检验达标、后来被别的条件或复查挡下的有 {len(cleared)} 张（{'、'.join(cleared)}），也算没通过；"
             if cleared
             else ""
-        ) + "通过的卡不在这里，它们在“推进中”或“在策略池”。"
-        return f"{n} 张里，{failed} 张是试验没过，{closed} 张是探索后或初筛时关闭；{later}"
+        ) + f"通过的卡不在这里，它们在“推进中”或“{pipeline.LIST_ZH['pool']}”。"
+        return f"{n} 张里，{failed} 张是试验不达标，{closed} 张是探索后或初筛时关闭；{later}"
     if name == "held":
         return f"{n} 张暂时不能往前走；每行的原因就是它在等什么。"
     return f"{n} 张是方法卡，不单独做试验，它们的结论用在别的研究里。"
@@ -1295,21 +1314,14 @@ def _lists(v: state.View, links: Links) -> str:
 
 LANES = (
     ("想法", ("idea",)),
-    ("探索分析", ("eda",)),
-    ("筛选", ("precheck", "screen")),
-    ("评审", ("adversarial", "review")),
+    ("探索", ("eda",)),
+    ("检验", ("precheck", "screen")),
+    ("总评审", ("adversarial", "review")),
     ("策略池", ("pool",)),
 )
-STATE_ZH = {
-    "owner": "等你决定",
-    "lead": "等主管决定",
-    "pick": "入池备选",
-    "pool": "在策略池",
-    "run": "在做",
-    "stop": "停住",
-    "queue": "排队",
-    "end": "已结束",
-    "method": "方法卡",
+STATE_ZH = {  # the order a board lists them in
+    k: words.STATE[k]
+    for k in ("owner", "pick", "pool", "run", "stop", "queue", "end", "method")
 }
 LIVE = tuple(k for k in STATE_ZH if k != "method")  # a method card is in no lane
 GROUP_OF = {"stop": "held", "queue": "queued", "pool": "pool", "end": "done"}
@@ -1325,9 +1337,7 @@ def card_state(r: pipeline.Row, owners: FrozenSet[str] = frozenset()) -> str:
         return "owner"
     if r.outcome == "pass":
         return "pool" if r.stage == "pool" else "pick"
-    if "等主管决定" in r.verdict:
-        return "lead"
-    if r.bucket == "active":
+    if pipeline.LEAD_REVIEWS in r.verdict or r.bucket == "active":
         return "run"
     if r.bucket == "queued":
         return "queue"
@@ -1353,6 +1363,19 @@ def _chip(r: pipeline.Row, links: Links, owners: FrozenSet[str]) -> str:
     )
 
 
+def _labels() -> str:
+    """The two labels a card can carry, every word of them, with a fold that says what each means (G292)."""
+    states = "".join(_pill(k) for k in LIVE)
+    results = "".join(_pill(k, words.RESULT[k]) for k in words.RESULT)
+    return f'<div class="keys">状态 {states}　结果 {results}</div>' + _fold(
+        "labels",
+        "一张卡最多两个标签：状态和结果。每个词是什么意思",
+        '<dl class="words">'
+        + "".join(f"<dt>{esc(w)}</dt><dd>{esc(m)}</dd>" for w, m in words.MEANS.items())
+        + "</dl>",
+    )
+
+
 def _board(v: state.View, links: Links) -> str:
     owners = owner_cards(v)
     live = [r for r in v.rows if r.bucket not in ("method", "done")]
@@ -1371,29 +1394,32 @@ def _board(v: state.View, links: Links) -> str:
         fold = "".join(
             f'<details data-k="lane-{stages[0]}-{key}"><summary>{label} {len(rs)} 张</summary>'
             f'<div class="chips">{"".join(_chip(r, links, owners) for r in rs)}</div></details>'
-            for key, label, rs in (("stop", "停住的", stopped), ("end", "已结束的", ended))
+            for key, label, rs in (
+                ("stop", STATE_ZH["stop"] + "的", stopped),
+                ("end", STATE_ZH["end"] + "的", ended),
+            )
             if rs
         )
         lanes.append(
             f'<section class="lane"><header><span>{name}</span><span class="n">{len(here)}</span></header>'
             f'<div class="lbody"><div class="chips">{chips}</div>{fold}</div></section>'
         )
-    keys = '<div class="keys">' + "".join(_pill(k) for k in LIVE) + "</div>"
     count = {k: states.count(k) for k in STATE_ZH}
     methods = sum(r.bucket == "method" for r in v.rows)
     ended_n = sum(r.bucket == "done" for r in v.rows)
     return (
-        keys
+        _labels()
         + '<div class="board" data-drawn>'
         + "".join(lanes)
         + "</div>"
         + _read(
-            "每一列是一个阶段，卡片放在它走到的最远一步（筛选含预检，评审含对抗性审查）；小标签是它现在的状态，"
-            "等你决定的排在最上面；列头的数字是这一列还没结束的卡（含停住的），停住的和已结束的折在列底。点卡片看它的全部往来。",
-            f"{len(live)} 张卡还在管线里。推进中 {sum(count[k] for k in ('owner', 'lead', 'pick', 'run'))} 张："
-            f"{count['owner']} 张等你决定，{count['lead']} 张等主管决定，{count['pick']} 张是入池备选，{count['run']} 张在做。"
-            f"另外 {count['pool']} 张在策略池，{count['stop']} 张停住（缺数据、缺工具，或者没有下一步），{count['queue']} 张排队；"
-            f"另有 {ended_n} 张已结束，{methods} 张方法卡不走管线。完整清单在“管线清单”一页。",
+            "每一列是一个阶段，卡片放在它走到的最远一步（检验含检验前检查，总评审含挑错复查）；小标签是它现在的状态，"
+            "等你决定的排在最上面；列头的数字是这一列还没结束的卡（含停着的），停着的和已结束的折在列底。点卡片看它的全部往来。",
+            f"{len(live)} 张卡还在管线里。推进中 {sum(count[k] for k in ('owner', 'pick', 'run'))} 张："
+            f"{count['owner']} 张{STATE_ZH['owner']}，{count['pick']} 张{STATE_ZH['pick']}，{count['run']} 张{STATE_ZH['run']}。"
+            f"另外 {count['pool']} 张{STATE_ZH['pool']}，{count['stop']} 张{STATE_ZH['stop']}（缺数据、缺工具，或者没有下一步），"
+            f"{count['queue']} 张{STATE_ZH['queue']}；另有 {ended_n} 张{STATE_ZH['end']}，{methods} 张{STATE_ZH['method']}不走管线。"
+            "完整清单在“管线清单”一页。",
         )
     )
 
@@ -1404,8 +1430,8 @@ def _stages(v: state.View) -> str:
     ideas = Counter(card_state(r, owners) for r in v.rows if r.stage == "idea")
     waiting = ideas.pop("queue", 0)
     said = [
-        f"{ideas.pop(k)} 张{words}"
-        for k, words in (("method", "方法卡"), ("stop", "停住"), ("end", "已结束"))
+        f"{ideas.pop(k)} 张{text}"
+        for k, text in ((k, STATE_ZH[k]) for k in ("method", "stop", "end"))
         if ideas.get(k)
     ]
     said += [f"{n} 张{STATE_ZH[k]}" for k, n in ideas.items() if n]
@@ -1414,11 +1440,11 @@ def _stages(v: state.View) -> str:
         [[pipeline.STAGE_ZH[s], str(by_stage[s])] for s in pipeline.STAGES],
         1,
     ) + _read(
-        "每行是一个阶段，数的是走到这一步、没有更远的卡。“正式评审”为 0，是因为评审过的都已登记进策略池。",
+        "每行是一个阶段，数的是走到这一步、没有更远的卡。“总评审”为 0，是因为评审过的都已登记进策略池。",
         f"{by_stage['idea']} 张停在想法："
         + "，".join([*said, f"真正排队等开始的 {waiting} 张"])
-        + f"。{by_stage['eda']} 张做到了探索分析，"
-        f"{by_stage['screen']} 张做到了筛选，进到策略池的只有 {by_stage['pool']} 张。",
+        + f"。{by_stage['eda']} 张做到了{pipeline.STAGE_ZH['eda']}，"
+        f"{by_stage['screen']} 张做到了{pipeline.STAGE_ZH['screen']}，进到策略池的只有 {by_stage['pool']} 张。",
     )
 
 
@@ -1575,7 +1601,7 @@ def _effort(v: state.View, links: Links) -> str:
     l_all = sum(w["looks"] for w in v.ledger_weeks)
     busiest = max(v.ledger_weeks, key=lambda w: w["trials"] + w["looks"])
     led = _table(
-        ["周一是", "试验", "其中过线", "预测性查看"],
+        ["周一是", "试验", "其中达标", "预测性查看"],
         [
             [f"{w['week']:%m-%d}", str(w["trials"]), str(w["passes"]), str(w["looks"])]
             for w in v.ledger_weeks
@@ -1621,9 +1647,9 @@ def _effort(v: state.View, links: Links) -> str:
             "次",
         )
         + _read(
-            "每组两根柱是一周（周一起算，最右是本周）：蓝色是试验，即新设定的第一次运行，重跑不算；绿色是探索分析里计数的预测性查看。"
+            "每组两根柱是一周（周一起算，最右是本周）：蓝色是试验，即新设定的第一次运行，重跑不算；绿色是探索里计数的预测性查看。"
             "两种柱用同一个刻度，柱顶是次数，指上去看那一周的数。",
-            f"六周里试验 {t_all} 次，过线 {p_all} 次，预测性查看 {l_all} 次；最忙的是 {busiest['week']:%m-%d} 那一周"
+            f"六周里试验 {t_all} 次，达标 {p_all} 次，预测性查看 {l_all} 次；最忙的是 {busiest['week']:%m-%d} 那一周"
             f"（试验 {busiest['trials']} 次，查看 {busiest['looks']} 次）。{budget}",
         )
         + _fold(
@@ -1632,8 +1658,8 @@ def _effort(v: state.View, links: Links) -> str:
             f'<p class="mute small">{_off_ledger(v) or "表里的试验都来自账本。"}</p>'
             + led
             + _read(
-                "每行一周：试验是新设定的第一次运行，其中统计检验过线的单列（过线不等于通过），预测性查看是探索分析里计数的那种检验。",
-                f"六周里试验 {t_all} 次，过线 {p_all} 次，预测性查看 {l_all} 次。{budget}",
+                "每行一周：试验是新设定的第一次运行，其中检验达标的单列（达标不等于通过），预测性查看是探索里计数的那种检验。",
+                f"六周里试验 {t_all} 次，达标 {p_all} 次，预测性查看 {l_all} 次。{budget}",
             ),
         )
         + "</div>"
@@ -1696,13 +1722,13 @@ def _pr_detail(v: state.View, links: Links) -> str:
             ["口径", "六周里的改动", "占已分类的", "算进来的是"],
             [
                 ["宽口径：研究产出", str(done_["research"]), wide, "标题和改动的文件都指向研究"],
-                ["严格口径", str(strict_), narrow, "新写了卡片、探索分析、试验或评审"],
+                ["严格口径", str(strict_), narrow, "新写了卡片、探索、试验或评审"],
             ],
             1,
             stack=True,
         )
         + _read(
-            "宽口径看标题和文件指向哪一类；严格口径只数做出了卡片、探索分析、试验或评审的改动。两个口径用的是同一批。",
+            "宽口径看标题和文件指向哪一类；严格口径只数做出了卡片、探索、试验或评审的改动。两个口径用的是同一批。",
             f"同样的 {classified} 个已分类的改动，宽口径说研究占 {wide}，严格口径说 {narrow}。严格口径是下限：有些没算进去的也是真研究，"
             "比如没有卡片的研究、结题书。",
         )
@@ -1741,13 +1767,11 @@ def _themes(v: state.View, links: Links) -> str:
     due = sum(t["open"] for t in shut)
     loose = sum(not r.theme for r in v.rows if r.bucket != "method")
     how = (
-        "每行一个研究主题。“还开着”是在做、停住和排队的卡，加上“已结束”就是这个主题的全部卡；"
+        "每行一个研究主题。“还开着”是在做、停着和排队的卡，加上“已结束”就是这个主题的全部卡；"
         "“试验”是一共用了几次；“最近”是这个主题里最后一次有动静的日期。"
     )
     no_trial = sum(t["trials"] == 0 for t in live)
-    used = (
-        "账本读不到，不知道各用了几次试验。" if v.db_problem else f"{no_trial} 个到现在一次试验也没有用；卡片多半停在探索分析。"
-    )
+    used = "账本读不到，不知道各用了几次试验。" if v.db_problem else f"{no_trial} 个到现在一次试验也没有用；卡片多半停在探索。"
     still = [c for t in shut for c in t["cards"] if lists[c] == "active"]
     closed = (
         f"这 {len(shut)} 个主题已经结束"
@@ -1861,7 +1885,7 @@ _CODE_NOTE = re.compile(
 
 #: what a file or a setting named inside a rule is, in ordinary words
 _WORDS = {
-    "signal.yaml": "筛选的设定",
+    "signal.yaml": "检验的设定",
     "condition.yaml": "条件检验的设定",
     "manifest.yaml": "策略清单",
     "split.train_end": "2021 年底",
@@ -2255,11 +2279,15 @@ def _stage_words(r: pipeline.Row) -> Tuple[str, str]:
             head = "探索做完了" if concluded else "正在做探索"
         return (head, "还没做过正式检验")
     if r.stage == "precheck":
-        return ("预检写好了", "还没做过正式检验")
+        return (f"{pipeline.STAGE_ZH['precheck']}写好了", "还没做过正式检验")
     if r.stage == "idea":
         if done:
             return ("想法阶段就关闭了", "没有做检验")
-        word = {"queued": "排队", "held": "停住", "active": "在做"}.get(r.bucket, "")
+        word = {
+            "queued": STATE_ZH["queue"],
+            "held": STATE_ZH["stop"],
+            "active": STATE_ZH["run"],
+        }.get(r.bucket, "")
         return ("还只是想法" + (f"（{word}）" if word else ""), "还没开始")
     return (pipeline.STAGE_ZH.get(r.stage, r.stage), "账本里没有它的运行，所以没有曲线")
 
@@ -2416,9 +2444,18 @@ def _svg(c: "curves.Cover", lo: float, hi: float, w: int = 300, h: int = 128) ->
     )
 
 
+def result_key(r: pipeline.Row) -> str:
+    """The card's one result, of words.RESULT's keys (DX186, G292): 通过, 没通过, or 还没检验 for an open card with no
+    recorded run. '' where none of them is true: a tested card still open, one closed without a test, a method card.
+    """
+    if r.outcome:
+        return r.outcome
+    return "open" if r.bucket not in ("done", "method") and not r.trials else ""
+
+
 def _outcome_pill(r: pipeline.Row) -> str:
-    """通过 or 没通过, for the card as a whole (DX186); nothing while it is untested or still open."""
-    return _pill(r.outcome, pipeline.OUTCOME_ZH[r.outcome]) if r.outcome else ""
+    key = result_key(r)
+    return _pill(key, words.RESULT[key]) if key else ""
 
 
 def said_by_verdict(r: pipeline.Row) -> bool:
@@ -2433,7 +2470,7 @@ def _pass_note(r: pipeline.Row) -> str:
 
 
 def _run_word(verdict: str) -> str:
-    """What one recorded run's own test said: 过线, 没过线 … never 通过."""
+    """What one recorded run's own test said: 达标, 不达标 … never 通过."""
     return pipeline.RUN_ZH.get(verdict, verdict)
 
 
@@ -2491,7 +2528,7 @@ def _edge_block(c: Optional["curves.Cover"]) -> str:
             "前三行看赚得多不多、跌得深不深、和标普 500 同不同步"
             + ("，后两行看标普大跌时它跟不跟着跌" if f.n else "")
             + "。每一列都扣掉现金、调到每年 10% 波动，用同一段日子，所以能直接比。",
-            "这是历史表现，不是检验；过没过线看上面的检验结果。",
+            "这是历史表现，不是检验；达不达标看上面的检验结果。",
         )
     )
 
@@ -2499,23 +2536,26 @@ def _edge_block(c: Optional["curves.Cover"]) -> str:
 def _said(verdict: str) -> str:
     """The same as a sentence. A forced run was reviewed without having cleared its gates."""
     if verdict == "FORCED":
-        return "正式评审还没过关"
+        return "总评审还没达标"
     if verdict == "NOT_PROMOTED":
-        return "这次试的做法不比更简单的好，所以没采用"
-    return f"统计检验{_run_word(verdict)}"
+        return f"这次试的做法不比更简单的好，所以{_run_word(verdict)}"
+    return f"检验{_run_word(verdict)}"
 
 
 def _result(r: pipeline.Row, c: "curves.Cover") -> Tuple[str, str]:
     """(the run's result in a word or two, one small line under it), the third number of a tile. It never contradicts
-    the pill above it: a run that cleared its own test on a card that did not pass says both (DX186).
+    the pill above it: a run that cleared its own test on a card that did not pass says so under it (DX186).
     """
     if c.verdict == "FORCED":
         in_pool = r.stage == "pool"
-        return "评审没过关", "在策略池候选，评审过关才能上模拟盘" if in_pool else "要补一次评审"
+        return (
+            _run_word(c.verdict),
+            f"{STATE_ZH['pool']}，但还不能上模拟盘" if in_pool else "要补一次总评审",
+        )
     if c.verdict == "NOT_PROMOTED":
-        return "没采用", "不比更简单的做法好"
+        return _run_word(c.verdict), "不比更简单的做法好"
     if c.verdict == "PASS" and r.outcome == "fail":
-        return "过线，但没通过", r.short or "被别的条件挡下"
+        return "检验达标", "但" + (r.short or "被别的条件挡下")
     return _run_word(c.verdict), "检验"
 
 
@@ -2623,7 +2663,7 @@ def _scard(
             r.verdict,
             r.theme,
             STATE_ZH[st],
-            pipeline.OUTCOME_ZH.get(r.outcome, ""),
+            words.RESULT.get(result_key(r), ""),
             FAMILY_ZH.get(fam, fam),
             c.run if c else "",
             c.edge.text if c and c.edge else "",
@@ -2636,6 +2676,7 @@ def _scard(
         f'<a class="go" href="{esc(links.topic(r.id))}"><div class="cv">{cover}</div><div class="in2">'
         f'<div class="top2"><span class="id">{r.id}</span><span>{pills}</span></div>'
         + _pass_note(r)
+        + _choice(r, v)
         + f'<div class="nm">{esc(r.zh or r.slug)}</div>'
         + _edge_line(c)
         + (f'<div class="earn">{esc(earn)}</div>' if earn else "")
@@ -2756,8 +2797,8 @@ def _gallery_notes(
         f"纵轴从 {lo:g} 到 {hi:g}，越往上刻度越密；横轴是那次运行自己的起止年份。"
         "两条线冒的险一样大，所以越陡夏普越高。没有检验过的卡，封面是探索页里的图，尺子是那张图自己的；连图也没有的，写它走到哪一步。"
         "“强在”“弱在”由脚本从每日收益算：和标普 500 比赚得多少、跌得多深、同不同步，标普最差的那十分之一月份里跟不跟着跌。它说的是历史，不是检验。"
-        "检验过了线、但被别的条件或审查挡下的，也写“没通过”。"
-        "在策略池的和通过的排在最前，然后是有曲线的，再是有探索图的。"
+        "检验达标、但被别的条件或复查挡下的，也写“没通过”。"
+        f"{STATE_ZH['pool']}的和通过的排在最前，然后是有曲线的，再是有探索图的。"
         + ("可以按状态、类别筛，按最近动静排。" if live else "静态副本不能筛选和搜索。")
         + ("右上的开关隐藏试算的曲线。" if sandbox else ""),
         "账本读不到，有几张通过、几张检验过，现在说不准。"
@@ -3079,6 +3120,8 @@ def topic(
         else ""
     ) + "</div>" + (
         "" if told else _pass_note(row)
+    ) + _choice(
+        row, v
     ) + f'<div class="verdict"><b>{esc(row.verdict)}</b>' + (
         f"。{why}" if why else ""
     ) + "</div>" + (

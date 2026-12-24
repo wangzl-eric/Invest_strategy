@@ -45,8 +45,8 @@ class Entry:
 WIDE = 5  # a merge that touched this many cards is housekeeping for each card its title does not name
 STATUS_ZH = {
     "unvalidated": "还没检验",
-    "screened-fail": "检验没过线",
-    "screened-pass": "检验过了线",
+    "screened-fail": "检验不达标",
+    "screened-pass": "检验达标",
     "graveyard": "已结束",
     "proposal": "写了评审提案",
     "pool": "进了策略池",

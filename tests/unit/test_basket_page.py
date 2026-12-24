@@ -348,7 +348,7 @@ def test_each_book_says_which_saved_book_it_is_and_whether_it_can_be_held(world)
         i.key: (i.name, i.what, i.clock, i.held) for c in on.values() for i in c.items
     }
     assert told == {
-        POOL: (f"{POOL} 示例旧账", "正式评审的账，只做多", "close", True),
+        POOL: (f"{POOL} 示例旧账", "总评审的账，只做多", "close", True),
         LONG: ("IDEA-902 只做多", "只做多，排在最前的 25 只", "open", True),
         SHORT: ("IDEA-902 多空", "多空", "open", False),
         "M-020": ("M-020 风险平价核心", "研究里存下来的账，只做多", "close", True),
@@ -363,15 +363,15 @@ def test_each_book_says_which_saved_book_it_is_and_whether_it_can_be_held(world)
     "verdict, said",
     [
         ("PASS", ""),
-        ("RESEARCH_ONLY", "正式评审过了，但只供研究，还不能上模拟盘"),
-        ("KILL", "正式评审的结论是放弃"),
-        ("NON_TRADABLE", "正式评审的结论是不能交易"),
-        *((x, "正式评审还没过关") for x in ("PROVISIONAL", "FORCED", "REVISE", "")),
+        ("RESEARCH_ONLY", "总评审达标，但只供研究，还不能上模拟盘"),
+        ("KILL", "总评审的结论是放弃"),
+        ("NON_TRADABLE", "总评审的结论是不能交易"),
+        *((x, "总评审还没达标") for x in ("PROVISIONAL", "FORCED", "REVISE", "")),
     ],
 )
 def test_what_a_formal_review_came_to_is_said_once_a_page(world, verdict, said):
     """By the ledger's verdict, on the card's line of the shelf. A member of the pool stays 在策略池, and its line begins with
-    how far it has come. No other place on the page says it a second time: the old book of the pool read 评审还没过 on its
+    how far it has come. No other place on the page says it a second time: the old book of the pool read 评审还没达标 on its
     line, beside its tick box, in the result and in a table."""
     world.v.pool[0]["verdict"] = world.v.covers["IDEA-901"].verdict = verdict
     line = shelved(world)["pool", "IDEA-901"]
@@ -380,19 +380,19 @@ def test_what_a_formal_review_came_to_is_said_once_a_page(world, verdict, said):
     # the card's own page says the same of it, and why (G287)
     if said == basket.NOT_CLEARED:
         assert said in pipeline.pass_note([{"state": "candidate", "verdict": verdict}])
-    assert line.items[0].what == "正式评审的账，只做多"
+    assert line.items[0].what == "总评审的账，只做多"
     text = seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
-    assert f" 在策略池 池子里的那一条 {line.stage} " in text
+    assert f" 已在策略池 池子里的那一条 {line.stage} " in text
     assert text.count(f" {line.stage} ") == 1
-    assert len(re.findall("正式评审(过|还|的结论)", text)) == bool(said)
+    assert len(re.findall("总评审(达|还|的结论)", text)) == bool(said)
     assert f"池子里现在有：{POOL} 示例旧账 门槛 = " in text
     # out of the pool, ticked, so that it stands in the result and in the tables too
     world.v.pool.clear()
     line = shelved(world)["rest", "IDEA-901"]
-    assert (line.stage, line.items[0].what) == (said, "正式评审的账，只做多")
+    assert (line.stage, line.items[0].what) == (said, "总评审的账，只做多")
     text = seen(ask(world, f"go=1&all=1&s=IDEA-901&s={LONG}"))
-    assert " IDEA-901 正式评审的账，只做多 " in text  # table 3
-    assert len(re.findall("正式评审(过|还|的结论)", text)) == bool(said) and said in text
+    assert " IDEA-901 总评审的账，只做多 " in text  # table 3
+    assert len(re.findall("总评审(达|还|的结论)", text)) == bool(said) and said in text
 
 
 @pytest.mark.parametrize("weight, form", [(0.3, "只做多"), (-0.3, "多空")])
@@ -414,11 +414,11 @@ def test_a_reviewed_book_of_futures_takes_margin_and_may_be_short(world, weight,
         return book, seen(basket._weights(r))
 
     book, text = told(futures_roots=["ES", "CL"], research_only=True)
-    assert (book.what, book.held) == (f"正式评审的账，{form}，期货", True)
+    assert (book.what, book.held) == (f"总评审的账，{form}，期货", True)
     assert f"{POOL} 示例旧账 不占本金：放大要的是更多的保证金，不是借钱" in text
     assert "要借钱；" not in text and not book.funded
     book, text = told(universe=["SPY", "TLT"])  # the same numbers, held in ETFs
-    assert (book.what, book.held) == (f"正式评审的账，{form}", weight > 0)
+    assert (book.what, book.held) == (f"总评审的账，{form}", weight > 0)
     assert "超过 1 倍，要借钱；" in text and "保证金" not in text and book.funded
 
 
@@ -527,7 +527,7 @@ def test_a_screen_whose_missing_bills_cannot_be_told_says_so(world, broken):
     book = shelved(world)["pass", "IDEA-902"].items[0]
     assert book.key == LONG and book.unpaid
     assert np.allclose(book.daily, saved["long"] * (1 if broken == "gone" else 1.01))
-    said = "IDEA-902 只做多：筛选时只扣了七成的国库券利率，剩下的三成补不上"
+    said = "IDEA-902 只做多：检验时只扣了七成的国库券利率，剩下的三成补不上"
     assert said in seen(ask(world))
     assert said not in seen(ask(world, f"go=1&s={POOL}&s=M-020"))
 
@@ -561,8 +561,8 @@ def test_a_member_of_the_pool_is_read_by_its_own_run(world):
     assert sorted(inside) == [f"{POOL} 示例旧账", "second_v1", "third_v1"]
     stages = {i.key: c.stage for c in cards for i in c.items if i.tier == "pool"}
     assert stages == {  # each by its own run and its own verdict
-        POOL: "候选，正式评审还没过关",
-        "second_v1": "模拟盘，正式评审还没过关",
+        POOL: "候选，总评审还没达标",
+        "second_v1": "模拟盘，总评审还没达标",
         "third_v1": "候选",
     }
     assert "账本里没有它的运行" not in text
