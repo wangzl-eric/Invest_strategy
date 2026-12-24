@@ -22,6 +22,7 @@ from alpha_research.research_pack.home import (
     figures,
     findings_view,
     pipeline,
+    reading,
 )
 from alpha_research.research_pack.home import reports as reports_mod
 from alpha_research.research_pack.home import state
@@ -2865,6 +2866,7 @@ def _top(
     on_findings: bool = False,
     basket: str = "",
     on_basket: bool = False,
+    on_reading: bool = False,
 ) -> str:
     mark = (
         '<span class="live"><i></i>实时</span>'
@@ -2886,6 +2888,7 @@ def _top(
             nav += own(basket, "策略篮子", on_basket)
     if findings:  # the findings library (G247)
         nav += own(findings, "发现库", on_findings)
+    nav += reading.nav(findings, on_reading)  # 研报探索 (G298): this computer only
     return scope(
         '<header class="top"><div class="in">'
         + ("" if embed else f'<span class="brand">{brand}</span>')
