@@ -19,31 +19,24 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 import yaml
 
 from alpha_research.lead.deliverables import _CONCLUSION, _paragraph, conclusion
+from alpha_research.research_pack.home import words
 from alpha_research.research_pack.home.gitsrc import Commit
 
 LOG = logging.getLogger(__name__)
 IDEAS = "knowledge/reports/IDEAS.md"
 STAGES = ("idea", "eda", "precheck", "screen", "adversarial", "review", "pool")
-STAGE_ZH = {
-    "idea": "想法",
-    "eda": "探索分析",
-    "precheck": "预检",
-    "screen": "筛选",
-    "adversarial": "对抗性审查",
-    "review": "正式评审",
-    "pool": "策略池",
-}
+STAGE_ZH = {s: words.STEP[s] for s in STAGES}
 LISTS = ("active", "queued", "held", "done", "method")  # a row's ``bucket``
 UNREAD = "记录读不出来"  # the verdict of a card whose own records broke its reading
 # what a reader sees: one name and one count per state, the same on every tab (``page.group``)
 GROUPS = ("active", "queued", "held", "pool", "done", "method")
 LIST_ZH = {
     "active": "推进中",
-    "queued": "排队",
-    "held": "停住",
-    "pool": "在策略池",
-    "done": "已结束",
-    "method": "方法卡",
+    "queued": words.STATE["queue"],
+    "held": words.STATE["stop"],
+    "pool": words.STATE["pool"],
+    "done": words.STATE["end"],
+    "method": words.STATE["method"],
 }
 STALE_DAYS = 14
 SWEEP = 6  # a commit that touches more study folders than this moved no single study
@@ -54,47 +47,30 @@ POOL_ZH = {
     "retired": "已退役",
 }
 REVIEW_ZH = {
-    "FORCED": "正式评审没过关，要补一次",  # it was run past its checks (--force)
-    "PROVISIONAL": "评审只有暂定的结论，还没过",
-    "REVISE": "评审要求修改",
-    "KILL": "评审结论是放弃",
-    "PASS": "正式评审过关",
+    "FORCED": "总评审不达标，要补一次",  # it was run past its checks (--force)
+    "PROVISIONAL": "总评审还没定论",
+    "REVISE": "总评审要求修改",
+    "KILL": "总评审结论是放弃",
+    "PASS": "总评审达标",
 }
 # One outcome per card (owner decision DX186, 2026-12-23). 通过 says one thing: the strategy may go into the pool, or is in
-# it. What one recorded run's own test said is worded 过线 or 没过线 and never 通过: a condition written before the run, a
-# review or a close can still stop a card whose test cleared its gates.
-OUTCOME_ZH = {"pass": "通过", "fail": "没通过"}
+# it. What one recorded run's own test said is worded 达标 or 不达标 and never 通过: a condition written before the run, a
+# review or a close can still stop a card whose test cleared its gates. The words are in research/words_zh.yaml (G292).
+OUTCOME_ZH = {k: words.RESULT[k] for k in ("pass", "fail")}
 #: why the formal review of a pool candidate has not been cleared, by its recorded verdict (G287)
 NOT_CLEARED = {
     "": "还没有评审过",
-    "FORCED": "上次评审跳过了没过的前置检查，按规矩要补一次",
-    "PROVISIONAL": "上次评审只有暂定的结论",
+    "FORCED": "上次评审跳过了不达标的前置检查，按规矩要补一次",
+    "PROVISIONAL": "上次评审还没定论",
     "REVISE": "上次评审要求先修改",
     "KILL": "上次评审的结论是放弃",
 }
-RUN_ZH = {
-    "PASS": "过线",
-    "FAIL": "没过线",
-    "FORCED": "评审没过关",
-    "PROVISIONAL": "暂定",
-    "REVISE": "要修改",
-    "KILL": "放弃",
-    "NOT_PROMOTED": "没采用",  # the rung was no better than the simpler one
-    "BASE": "基准（留用）",
-}
+RUN_ZH = words.TEST  # NOT_PROMOTED: the rung was no better than the simpler one
 # the card statuses that still carry a PASS; a lead who turns a passing card down sets it to graveyard
 CANDIDATE = ("screened-pass", "proposal", "formal-review", "pooled")
 # *pool pick:* 2026-12-23 · the owner counts it as passed: it may go into the strategy pool …
 _PICK = re.compile(r"^\*pool pick:\*[ ]*(20\d\d-\d\d-\d\d)[ ]*·[ ]*(\S.*)$", re.M)
-DECISION_ZH = {
-    "close": "关闭",
-    "spec": "去做检验",
-    "screen": "去做检验",
-    "narrow": "缩小范围",
-    "conditioner": "留作条件因子",
-    "parked": "暂存",
-    "not-run": "不跑",
-}
+DECISION_ZH = words.DECISION
 # a lead decision stands as written, in one of these words, at the start of the statement
 _LEAD_WORD = re.compile(
     r"^[*`]*(closed?|not run|spec|narrow|conditioner|parked?)\b", re.I
@@ -114,7 +90,31 @@ _OWNER_WAITS = re.compile(
     r"\b(?:until the owner|wait(?:s|ing)? (?:on|for) the owner)\b|(?:由|等)你(?:来)?(?:定|决定)",
     re.I,
 )
-PRECHECK_ZH = {"clear": "预检放行", "hold": "预检拦下", "": "还没有预检"}
+PRECHECK_ZH = {
+    "clear": words.PRECHECK["clear"],
+    "hold": words.PRECHECK["hold"],
+    "": words.PRECHECK["none"],
+}
+# The words inside a record string (``row.reason``). A Chinese reason is written against that string
+# (card_reasons_zh.yaml, ``of:``), so these never change; a page shows them through ``words.plain``.
+_RECORD_RUN = {
+    **RUN_ZH,
+    "PASS": "过线",
+    "FAIL": "没过线",
+    "FORCED": "评审没过关",
+    "PROVISIONAL": "暂定",
+    "NOT_PROMOTED": "没采用",
+}
+_RECORD_REVIEW = {
+    "FORCED": "正式评审没过关，要补一次",
+    "PROVISIONAL": "评审只有暂定的结论，还没过",
+    "REVISE": "评审要求修改",
+    "KILL": "评审结论是放弃",
+    "PASS": "正式评审过关",
+}
+_RECORD_PRECHECK = {"clear": "预检放行", "hold": "预检拦下", "": "还没有预检"}
+#: a verdict that says the lead is reading a finished report: the card is still 在做
+LEAD_REVIEWS = "主管在复核"
 
 _SPLIT = re.compile(r"^### (IDEA-\d{3}) · (\S+)", re.M)
 _NEED = re.compile(
@@ -393,9 +393,9 @@ LEDGER_SOURCES = (
 
 #: what a stopped, narrowed or failed card's reason opens with; the verdict beside it has said that already
 _SAID_FIRST = (
-    (re.compile(r"^(?:已关闭|初筛时关闭|试验 )"), r"(?:关闭|没过|初筛时关闭)"),
-    (re.compile(r"缩小范围"), r"(?:收窄|缩小范围)"),
-    (re.compile(r"暂存$"), r"(?:先)?暂存"),
+    (re.compile(r"^(?:已关闭|初筛时关闭|试验 )"), r"(?:关闭|没过|没通过|不达标|初筛时关闭)"),
+    (re.compile(r"缩小范围"), r"(?:收窄|缩小范围(?:再看)?)"),
+    (re.compile(r"(?:暂存|先放着)$"), r"(?:(?:先)?暂存|先放着)"),
     (re.compile(r"^策略池："), r"(?:已)?在策略池里?，是候选"),
 )
 
@@ -838,8 +838,14 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
     off = [t for t in row.trials if t.source != "ledger"]
     passes = [t for t in kept if t.verdict == "PASS"]
     fails = [t for t in kept if t.verdict == "FAIL"]
-    tally = "，".join(
-        f"{len(x)} 次{RUN_ZH[k]}" for x, k in ((passes, "PASS"), (fails, "FAIL")) if x
+    tally, recorded = (
+        "，".join(
+            f"{len(x)} 次{said[k]}" for x, k in ((passes, "PASS"), (fails, "FAIL")) if x
+        )
+        for said in (
+            RUN_ZH,
+            _RECORD_RUN,
+        )  # the verdict beside the card, and the record's own words
     )
 
     again = _reopened(row, text)
@@ -860,7 +866,7 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
             row,
             "held",
             f"策略池：{POOL_ZH.get(b['state'], b['state'])}",
-            f"{b['strategy_id']}：{REVIEW_ZH.get(b['verdict'], '评审结论 ' + b['verdict'])}；这张卡的试验 {tally or '没有'}",
+            f"{b['strategy_id']}：{_RECORD_REVIEW.get(b['verdict'], '评审结论 ' + b['verdict'])}；这张卡的试验 {recorded or '没有'}",
             "策略池",
         )
     elif pick:
@@ -876,12 +882,12 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
         _set(
             row,
             "active" if go and active else "held" if go else "done",
-            "审查：继续" if go else "审查：不继续",
-            f"试验 {tally}；" + (first[0] if first else ""),
+            "挑错复查：继续" if go else "挑错复查：不继续",
+            f"试验 {recorded}；" + (first[0] if first else ""),
             "对抗性审查",
         )
     elif again and unrun:
-        state = PRECHECK_ZH[unrun[-1].precheck]
+        state = _RECORD_PRECHECK[unrun[-1].precheck]
         _set(row, "active" if active else "held", "设定已写，没跑", state, "设定文件")
     elif again:
         said = f"试验 {tally}，之后重新打开" if tally else "重新打开，还没检验"
@@ -919,18 +925,18 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
         _set(
             row,
             "active" if active else "held",
-            "检验过线，等主管决定能不能入池",
+            f"检验达标，{LEAD_REVIEWS}能不能入池",
             screen or newest.signal_id,
             "卡片的筛选记录" if screen else "账本",
         )
     elif eda and not eda.run and triage == "closed":
         _set(row, "done", "初筛时关闭", eda.verdict or why, "探索分析" if eda.verdict else "初筛")
     elif eda and eda.decision == "conditioner":
-        _set(row, "done", "留作条件因子", eda.decision_text, eda.decision_from or "主管的决定")
+        _set(row, "done", "留作辅助条件", eda.decision_text, eda.decision_from or "主管的决定")
     elif eda:
         _eda_open(row, eda, unrun, active)
     elif unrun:
-        state = PRECHECK_ZH[unrun[-1].precheck]
+        state = _RECORD_PRECHECK[unrun[-1].precheck]
         _set(row, "active" if active else "held", "设定已写，没跑", state, "设定文件")
     elif triage == "method":
         _set(row, "method", "不做试验", why, "初筛")
@@ -950,7 +956,7 @@ def _place(row: Row, text: str, books, proposal, cutoff: str) -> None:
     row.pass_zh = pass_note(live, bool(pick))
     if live and row.pass_zh:
         reviewed_ = live[0]["verdict"] in NOT_CLEARED and live[0]["verdict"]
-        row.review_zh = "评审没过关" if reviewed_ else "还没有过关的评审"
+        row.review_zh = "总评审不达标" if reviewed_ else "总评审还没达标"
     if off:
         said = "、".join(f"{t.date} {RUN_ZH.get(t.verdict, t.verdict)}" for t in off)
         row.verdict += f"；另有 {len(off)} 次试验只记在卡片上，不在账本里（{said}）"
@@ -990,15 +996,15 @@ def pass_note(live: Sequence[Dict], picked: bool = False) -> str:
         entry = live[0]
         if entry["state"] != "candidate" or entry["verdict"] == "PASS":
             return ""
-        why = NOT_CLEARED.get(entry["verdict"] or "", "上次评审没有写下过关的结论")
+        why = NOT_CLEARED.get(entry["verdict"] or "", "上次评审没有写下达标的结论")
         missed = entry.get("missed", "")
         if missed and entry["verdict"] == "FORCED":
             why = f"上次评审 {missed}"  # the skipped check is part of it, and not the whole of it
         elif missed:
             why += f"，{missed}"
-        return f"“通过”只表示能进策略池；上模拟盘之前的正式评审还没过关：{why}。"
+        return f"“通过”只表示能进策略池；上模拟盘之前的总评审还没达标：{why}。"
     if picked:
-        return "“通过”只表示能进策略池；现在还没进池，上模拟盘之前的正式评审也还没做。"
+        return "“通过”只表示能进策略池；现在还没进池，上模拟盘之前的总评审也还没做。"
     return ""
 
 
@@ -1008,7 +1014,7 @@ def _eda_open(row: Row, eda: Eda, unrun: List[Spec], active: bool) -> None:
         said = ("计划已写，没跑", eda.next_step or "探索分析的计划已提交，还没有结果")
     elif not eda.decision:
         zh = DECISION_ZH.get(eda.recommendation, eda.recommendation)
-        said = (f"建议{zh}，等主管决定", eda.reason)
+        said = (f"建议{zh}，{LEAD_REVIEWS}", eda.reason)
     else:
         zh = DECISION_ZH.get(eda.decision, eda.decision)
         why = eda.decision_text if len(eda.decision_text) > 60 else eda.reason

@@ -1,0 +1,30 @@
+[
+  {
+    "card": "IDEA-098",
+    "look_id": "P7-1",
+    "family": "carry",
+    "evidence_tier": "novel",
+    "horizon": 1,
+    "question": "among AU CA DE FR GB SE US, does a country's carry rank (10-year minus 3-month, known one full month earlier) relate to its duration-neutral return in the next month, horizon 1 sessions, cross_sectional",
+    "scope": "cross_sectional",
+    "pooling": "single",
+    "signal_id": "eda:IDEA-098:P7-1",
+    "spec_hash": "e68d81a92a348d17ba70ffb84b964989f586c3fcb750729f9c77e7a44b90811e",
+    "research_clock": "2021-12-31",
+    "sample": "train",
+    "train_end": "2021-12-31",
+    "ic_mean": 0.06653596999659052,
+    "t": 2.8237159681649753,
+    "n": 419,
+    "nw_lag": 1,
+    "plan_and_code_commit": "f28269407a8eed261605d9038df892bb9c0aef27",
+    "nw_lag_rule": "rows: max(1, ceil(horizon / median gap in sessions between scored dates)), the gap counted on the returns index",
+    "p_value": 0.002373521604590257,
+    "recorded": true,
+    "ledger_id": 112,
+    "bh_adjusted_p": 0.015427890429836671,
+    "n_family_specs": 13,
+    "n_ledger_specs": 13,
+    "n_declared_padding": 0
+  }
+]

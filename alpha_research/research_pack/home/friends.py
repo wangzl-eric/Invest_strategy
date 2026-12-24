@@ -328,6 +328,7 @@ def narrowed(v: state.View, s: Selection) -> state.View:
             blocked="",
             theme="",
             goals=[],
+            ask={},
         )
         for r in v.rows
         if r.id in cards

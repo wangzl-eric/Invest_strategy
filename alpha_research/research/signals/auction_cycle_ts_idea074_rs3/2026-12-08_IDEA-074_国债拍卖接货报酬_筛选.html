@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="b2dbb6d4f30be9dd74f7610706f1662c42969fea56be21529781ab4f8ef841a6">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="d17c14344c7eb573374f90cad1421c1cb2b3a3e5f63a59f7fcf44411021903b1">
+<meta name="front-sha256" content="281edea3994ad7525efb4372d620b1535eaec81865fde74f73c3b7ba0499a817">
 <title>IDEA-074 国债拍卖接货报酬：一条规则过一遍门槛</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -67,7 +67,7 @@ body>#zh-front{padding-top:20px}
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-074-国债拍卖接货报酬一条规则过一遍门槛">IDEA-074 国债拍卖接货报酬：一条规则过一遍门槛</h1>
-<p class="answer">结论：没过。没赢过不用动脑筋的简单做法；信号还没等到下次调仓就不灵了。</p>
+<p class="answer">结论：检验不达标。没赢过不用动脑筋的简单做法；信号还没等到下次调仓就不灵了。</p>
 <p>想法：国债拍卖前后，接货的人有报酬。</p>
 <p>照着做的规则：每只国债 ETF 只看自己期限的拍卖：拍卖前五个交易日看跌，拍卖当天和之后四天看涨；月底和非农公布前的日子不算。每天调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -78,7 +78,7 @@ body>#zh-front{padding-top:20px}
   <th>问的是什么</th>
   <th>要求</th>
   <th>实际</th>
-  <th>过没过</th>
+  <th>达不达标</th>
 </tr>
 </thead>
 <tbody>
@@ -89,7 +89,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">规则若其实没用，光靠运气也能做到这么好的机会有多大？同类想法试得越多，这里算得越严。</td>
   <td class="short" data-th="要求">不超过 6.7%</td>
   <td class="short" data-th="实际">3.5%</td>
-  <td class="yes" data-th="过没过">过</td>
+  <td class="yes" data-th="达不达标">达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -98,7 +98,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">不用动脑筋的做法有三种：等权一直拿着、波动小的多拿、追过去一年涨得多的。它比这些强吗？</td>
   <td data-th="要求">扣掉三种做法能解释的，剩下的收益还要站得住（t 大于 1.645）</td>
   <td data-th="实际">剩下的收益 t 只有 0.46</td>
-  <td class="no" data-th="过没过">没过</td>
+  <td class="no" data-th="达不达标">不达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -107,7 +107,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">信号的本事过几天会掉到一半？要撑得到下一次调仓。</td>
   <td class="short" data-th="要求">至少 1 个交易日</td>
   <td class="short" data-th="实际">0.7 个交易日</td>
-  <td class="no" data-th="过没过">没过</td>
+  <td class="no" data-th="达不达标">不达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -116,7 +116,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">只挑互不重叠的日子再算一遍，效果还看得出来吗？</td>
   <td class="short" data-th="要求">t 至少 1.282</td>
   <td class="short" data-th="实际">t 是 2.10</td>
-  <td class="yes" data-th="过没过">过</td>
+  <td class="yes" data-th="达不达标">达标</td>
 </tr>
 </tbody>
 </table>

@@ -72,12 +72,12 @@ PRIVATE = "只在本机看，不要外传（交易所授权）"
 #: trade yet (futures, until Phase 6): the pool keeps it at candidate and refuses to promote it
 REVIEWED = {
     "PASS": "",
-    "RESEARCH_ONLY": "正式评审过了，但只供研究，还不能上模拟盘",
-    "KILL": "正式评审的结论是放弃",
-    "NON_TRADABLE": "正式评审的结论是不能交易",  # something the account may not hold, or an ETF sold short
+    "RESEARCH_ONLY": "总评审达标，但只供研究，还不能上模拟盘",
+    "KILL": "总评审的结论是放弃",
+    "NON_TRADABLE": "总评审的结论是不能交易",  # something the account may not hold, or an ETF sold short
 }
-#: any other: run past its checks, provisional, to be revised, never made. The card's own page says 还没过关 too, and why
-NOT_CLEARED = "正式评审还没过关"
+#: any other: run past its checks, provisional, to be revised, never made. The card's own page says 还没达标 too, and why
+NOT_CLEARED = "总评审还没达标"
 #: the three curves: key, id in the lineage registry and name, colour, dash
 LINES = {
     "basket": ("M-228 策略篮子：勾选的几条策略放在一起", "#1f5fbf", "solid"),
@@ -102,7 +102,7 @@ class Item:
     tier: str = ""
     title: str = ""  # its card's line in Chinese
     private: bool = False  # its numbers may not leave this computer (WITHHELD.md)
-    state: str = ""  # its card's pill: 没通过, 还没定论, 入池备选
+    state: str = ""  # its card's pill: 没通过, 还没定论, 可以入池
     long_too: bool = False  # the same run saved a long-only book as well
     unpaid: bool = False  # part of the bill rate is still in it: _cash_left could not tell how much
     funded: bool = True  # it ties up money, so more than 1 time of it is borrowed; a self-financing book does not
@@ -127,7 +127,7 @@ class Card:
     card: str  # '' for the base book
     title: str
     pill: Tuple[str, str]
-    #: how far a member of the pool is, and what is left to say of a formal review: 候选，正式评审还没过关
+    #: how far a member of the pool is, and what is left to say of a formal review: 候选，总评审还没达标
     stage: str = ""
     items: List[Item] = field(default_factory=list)
     problem: str = ""  # why nothing can be ticked
@@ -271,7 +271,7 @@ def saved_books(
         what, weights, replay = "研究里存下来的账，只有每日收益", None, {}
         futures = c.kind == "review" and _of_futures(run)
         if c.kind == "review":
-            what, weights = "正式评审的账", run / "weights.parquet"
+            what, weights = "总评审的账", run / "weights.parquet"
             replay = _review_replay(reader, run, daily)
         elif c.kind == "condition":
             what, weights = "加了门控的账", run.parent / "03_scores/weights_gated.parquet"
@@ -1356,8 +1356,8 @@ def _method_notes(r: Result) -> str:
     banded = [i.name for i in r.chosen if i.banded and i.name in r.real.index]
     lines = [
         "只用跑完时存下来的每日收益，没有重跑，也没有接长。2025-09-30 以后的数一律不用。",
-        "占本金的账都减掉全部的国库券利率；筛选存下的横截面多空和期货的账不占本金，也没算利息，不用减。筛选当年一年只扣了七成（每个交易日按 360 天算），"
-        "剩下的三成这里补扣掉；单看这一条，只做多的账夏普比筛选报告里的低一点，按时间序列做多空的差别很小；补不上的，结果最上面会点名。"
+        "占本金的账都减掉全部的国库券利率；检验存下的横截面多空和期货的账不占本金，也没算利息，不用减。检验当年一年只扣了七成（每个交易日按 360 天算），"
+        "剩下的三成这里补扣掉；单看这一条，只做多的账夏普比检验报告里的低一点，按时间序列做多空的差别很小；补不上的，结果最上面会点名。"
         "评审的账带着账户里现金的利息，期货的也一样，扣的本来就是十成。",
         f"所有的数都用同一段共同的年份：{first[0]} 到 {first[1]}。每本账从第一次有持仓的那天算起，前面空着的日子不算。"
         "卡片自己的页面和报告用的是那本账自己的全部年份（表 3 最后一列），所以同一个夏普两边会不一样，可能高也可能低。",
@@ -1374,7 +1374,7 @@ def _method_notes(r: Result) -> str:
             "照样赚赔。逐股回放会卖干净，所以两个夏普的差别不只来自手续费和整股。"
         )
         * bool(banded),
-        "相关按月算：筛选的账从开盘记到开盘，评审的账从收盘记到收盘，两种放在一起时同一天只重叠一部分，按天算会偏向 0。"
+        "相关按月算：检验的账从开盘记到开盘，总评审的账从收盘记到收盘，两种放在一起时同一天只重叠一部分，按天算会偏向 0。"
         "逐股回放按收盘记，和按收盘记的账比没有这个偏差。",
         "95% 的范围用 Fisher z 的公式算；t 是高出的部分 ÷ √(1 − 相关²) × √年数，也就是拿它对池子做回归时截距的 t。没有模拟，也没有重抽。",
         "门槛的来源：Benhamou 和 Guez（2018，arXiv:1807.09864）命题 3，只做多、不加杠杆时该不该放进一个资产。",
@@ -1521,7 +1521,7 @@ def _list_html(
         "存下的篮子",
         "你存下来、以后再看的篮子；点名字重新打开。表里是存的那天算的数，样本内：按逐股回放的，是把有回放的换进去再算一次；"
         "别的都用存下来的收益。年份不一样的不能直接比",
-        body + '<p class="mute small">这里只是存下来，不会改策略池。要成候选，先走正式评审；要上模拟盘或实盘，要你在对话里说。</p>',
+        body + '<p class="mute small">这里只是存下来，不会改策略池。要成候选，先走总评审；要上模拟盘或实盘，要你在对话里说。</p>',
     )
 
 
@@ -1595,7 +1595,7 @@ class Desk:
         ]
         if unpaid:
             r.notes.append(
-                f"{'、'.join(unpaid)}：筛选时只扣了七成的国库券利率，剩下的三成补不上（中间文件不全），它的夏普会偏高一点"
+                f"{'、'.join(unpaid)}：检验时只扣了七成的国库券利率，剩下的三成补不上（中间文件不全），它的夏普会偏高一点"
             )
         return r
 
