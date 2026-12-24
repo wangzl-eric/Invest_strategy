@@ -14,3 +14,18 @@
 - Files: knowledge/studies/2026-12-24_what_gets_in/ (study.yaml, build_page.py, cards.json, numbers.json, the Chinese
   page), knowledge/studies/INDEX.md, this entry.
 - Status: COMPLETE
+
+### 2026-12-24 — G296: IDEA-051 shown with the right release dates, two open directions (workflow agent)
+- The page had shown IDEA-051's saved books, whose dollar index was read days before it was published. New
+  `correct_051.py` rebuilds both books from the run's saved rules; with the old dates it gets back the saved scores and
+  net series exactly (ledger row 20, 2026-11-08, FAIL; an accounting correction, not a new trial; verdict unchanged).
+- Long only, at the full bill rate and 10% volatility: Sharpe 0.45 where 0.58 stood; left after the base book, S&P 500
+  and Treasuries 1.4 points a year, t 0.7 (2006-05 to 2025-03; counted from 2006-01 it is 1.1, t 0.5). Long and short:
+  4.3 points, t 1.97, so it left the sentence of books with t above 2. The four that keep the most are now IDEA-017,
+  006, 049, 086 (highest t still 1.6).
+- The conclusion names two open directions (the commodity-fund roll, a near relative of IDEA-061, to be asked first;
+  currencies whose short rate is catching up). Country bonds (IDEA-098, parked) and the dollar trend (recommended not to
+  do, not yet answered by the owner) stand under their own heading in section 7.
+- Files: knowledge/studies/2026-12-24_what_gets_in/ (correct_051.py, results/, build_page.py, numbers.json, study.yaml,
+  the page), knowledge/studies/INDEX.md, this entry.
+- Status: COMPLETE

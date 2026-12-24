@@ -21,8 +21,15 @@ inputs:
     frequency: daily
     check: signed-off
     note: "the rate of the day over 252 sessions"
+  - name: "broad dollar index DTWEXBGS, for the accounting correction of IDEA-051's recorded books"
+    dataset: fred/macro/global/native
+    series: [DTWEXBGS]
+    read_from: 2006-01-01
+    frequency: daily
+    check: signed-off
+    note: "each value usable from its weekly release, not the day after its date; correct_051.py rebuilds the run's two books from its saved rules and gets the saved series back exactly with the old dates; not a new trial"
 report: 2026-12-24_全部策略_哪类更容易进_复核.html
 ideas: []
 reviews: []
-verdict: "Descriptive, no card's state changes. 31 recorded tests, 4 met; in the grouping made after the results all four are trend or carry (9 tests), by the ledger families written before the tests they sit in four families, so which kind gets in more easily is not shown. Of 20 saved books not in, 15 move at least 0.6 with the S&P 500 or 7-10 year Treasuries; after the base book, stocks and Treasuries none of the 17 drawn (one book per card, long only) has a gain surely above zero (highest t 1.6, 2005-09 to 2025-03)."
-next_step: "talk through the directions on the page with the owner; first the commodity-fund roll question (a new card draft), then the currency and country-bond questions as study books"
+verdict: "Descriptive, no card's state changes. 31 recorded tests, 4 met; in the grouping made after the results all four are trend or carry (9 tests, the other groups 22 tests and none), by the ledger families written before the tests they sit in four families, so which kind gets in more easily is not shown. Of 20 saved books not in, 15 move at least 0.6 with the S&P 500 or 7-10 year Treasuries; after the base book, stocks and Treasuries none of the 17 drawn (one book per card, long only) has a gain surely above zero (highest t 1.6, 2005-09 to 2025-03). IDEA-051's run had read the dollar index before it was published; the page uses the corrected books (long only: Sharpe 0.45 where 0.58 was recorded, 1.4 points a year left, t 0.7, 2006-05 to 2025-03; long and short: t 1.97, no longer above 2). Its recorded FAIL is unchanged."
+next_step: "talk through the two open directions on the page with the owner: trading against commodity funds that must roll (a near relative of IDEA-061, which the owner put off, so ask first) and currencies whose short rate is catching up. Country bonds (IDEA-098, parked) and the dollar trend (recommended not to do, no answer from the owner yet) were looked at on 2026-12-24."
