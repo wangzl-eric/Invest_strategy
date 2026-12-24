@@ -1,7 +1,7 @@
 """IDEA-116 EDA: the checks of eda_plan.md section 3. None of them reads a return (goal G297, 2026-12-24).
 
 The two looks are in ``run_looks.py``; checks marked predictive only repeat what a finished look wrote. The reserved years
-(before 1996-04) are not opened before look 1 has run and said go on; until then their checks are undecided.
+(before 1996-04) are not opened before look 1 has run and said go on. It said stop (2026-12-24), so their checks stay undecided.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ FIRST, LAST = pd.Period("1979-01", "M"), pd.Period(
     "1996-03", "M"
 )  # return months of look 2
 SHUT = "early years: shut until look 1 says go on, or a file is not in the lake"
+STOPPED = "not run: look 1 stopped the work"
 PROXIES = ["dollar_rally", "equity_bear", "zero_rates"]
 
 
@@ -84,6 +85,11 @@ def _look(name: str) -> dict:
     return json.loads(p.read_text()) if p.exists() else {}
 
 
+def _why_shut() -> str:
+    """Why a check of the early years has no answer: look 1 said stop, or it has not opened them yet."""
+    return STOPPED if _look("P7-1").get("go_on") is False else SHUT
+
+
 @eda_check(
     link="who",
     implication="Foreign funds are net buyers of the five markets after a dollar fall",
@@ -99,7 +105,7 @@ def foreign_buyers(ctx):
     refuted_if="the gap does not move or widens",
 )
 def money_eases(ctx):
-    return Outcome("undecided", {}, "not among the outputs the lead allows in the reserved years; not computed")  # fmt: skip
+    return Outcome("undecided", {}, "not computed: outside the outputs the plan allowed in the reserved years, which stay unread")  # fmt: skip
 
 
 @eda_check(
@@ -118,7 +124,7 @@ def buying_lasts(ctx):
 )
 def history_complete(ctx):
     if ctx.there is None or ctx.early is None:
-        return Outcome("undecided", {}, SHUT)
+        return Outcome("undecided", {}, _why_shut())
     n = {f"{k}_missing_months": sum(v.values()) for k, v in ctx.there.items()}
     used = ctx.early.loc[FIRST - 1 : LAST - 1]
     n["months_without_fresh_switch"] = int((~used["fresh"]).sum())
@@ -134,7 +140,7 @@ def index_matches_monthly(ctx):
     from alpha_research.quant_data.verify_ken_french_countries import month_average_gaps
 
     if ctx.week.empty or ctx.month.empty:
-        return Outcome("undecided", {}, SHUT)
+        return Outcome("undecided", {}, _why_shut())
     g = month_average_gaps(ctx.week, ctx.month)
     n = {k: g[k] for k in ("months_compared", "months_beyond_1pct")}
     ok = n["months_beyond_1pct"] == 0 and n["months_compared"] == len(pd.period_range("1978-09", LAST, freq="M"))  # fmt: skip
@@ -154,7 +160,7 @@ def direction_counts(ctx):
         n.update({"early_" + k: v for k, v in old.items()})
         shares.append(old["share_foreign"])
     ok = all(0.1 <= s <= 0.9 for s in shares)
-    return Outcome("holds" if ok else "refuted", n, "" if ctx.early is not None else SHUT)  # fmt: skip
+    return Outcome("holds" if ok else "refuted", n, "" if ctx.early is not None else f"look 1's months; early years {_why_shut()}")  # fmt: skip
 
 
 @eda_check(
@@ -180,7 +186,7 @@ def seen_years(ctx):
 def early_years(ctx):
     x = _look("P7-2")
     if not x:
-        return Outcome("undecided", {}, "look 2 not run")
+        return Outcome("undecided", {}, _why_shut())
     n = {"b": x["equation_1"]["b"], "t": x["equation_1"]["t"], "gain_net": x["gain_net"], **x["conditions"]}  # fmt: skip
     return Outcome("holds" if x["yes"] else "refuted", n)
 
@@ -190,7 +196,7 @@ def _states(ctx, proxy: str) -> Outcome:
     s = ctx.seen["S"].loc["2006-04":"2021-11"]
     on = ctx.proxies[proxy].reindex(s.index).eq(1)
     n = {"months_on": int(on.sum()), "of": len(s), "holding_the_five": int(s[on].sum())}
-    return Outcome("undecided", n, "states only; the loss in them is not read before a look is released")  # fmt: skip
+    return Outcome("undecided", n, "states only; no return in them was read")  # fmt: skip
 
 
 @eda_check(
@@ -226,7 +232,7 @@ def no_room_to_ease(ctx):
     refuted_if="b is clearly above zero in look 2",
 )
 def exporters_profits(ctx):
-    return Outcome("undecided", {}, "no profit forecasts by country in the lake; the sign of b in look 2 is all there will be")  # fmt: skip
+    return Outcome("undecided", {}, f"no profit forecasts by country in the lake; look 2 {_why_shut()}")  # fmt: skip
 
 
 @eda_check(
@@ -244,7 +250,7 @@ def funds_take_gains(ctx):
     refuted_if="its short rate falls after every fall of the index",
 )
 def money_does_not_follow(ctx):
-    return Outcome("undecided", {}, "not among the outputs the lead allows in the reserved years; not computed")  # fmt: skip
+    return Outcome("undecided", {}, "not computed: outside the outputs the plan allowed in the reserved years, which stay unread")  # fmt: skip
 
 
 @eda_check(
@@ -255,7 +261,7 @@ def money_does_not_follow(ctx):
 def own_price_trend(ctx):
     a, z = _look("P7-1"), _look("P7-2")
     if not z:
-        note = "look 2 not run" if a else "no look run"
+        note = f"look 2 {_why_shut()}" if a else "no look run"
         return Outcome("undecided", dict(a.get("conditions", {})), note)
     ok = a["conditions"]["better_than_price_rule"] and z["conditions"]["4_not_price_trend_or_rates"]  # fmt: skip
     return Outcome("refuted" if ok else "holds", {"b_1": z["equation_1"]["b"], "b_2": z["equation_2"]["b"]})  # fmt: skip

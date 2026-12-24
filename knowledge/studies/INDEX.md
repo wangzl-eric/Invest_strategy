@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
-| [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | active | 2021-12-31 | [eda_plan.md](2026-12-24_eda_dollar-fall-foreign-stocks/eda_plan.md) | [IDEA-116](../reports/IDEAS.md#idea-116) |
+| [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | complete | 2021-12-31 | [2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html](2026-12-24_eda_dollar-fall-foreign-stocks/2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html) | [IDEA-116](../reports/IDEAS.md#idea-116) |
 | [EDA: profitable companies instead of the whole market](2026-12-24_eda_profitable-companies/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-115_高盈利公司_数据探索.html](2026-12-24_eda_profitable-companies/2026-12-24_IDEA-115_高盈利公司_数据探索.html) | [IDEA-115](../reports/IDEAS.md#idea-115) |
 | [G296: what got into the strategy basket, what did not, and what each really earns](2026-12-24_what_gets_in/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_全部策略_哪类更容易进_复核.html](2026-12-24_what_gets_in/2026-12-24_全部策略_哪类更容易进_复核.html) | — |
 | [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
@@ -134,20 +134,16 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: foreign instead of US shares after a dollar fall
 
-`2026-12-24_eda_dollar-fall-foreign-stocks` · active · data to 2021-12-31
+`2026-12-24_eda_dollar-fall-foreign-stocks` · complete · data to 2021-12-31
 
 - **Question**: After the dollar has fallen for 13 weeks, do shares of five rich countries beat US shares over the next month?
-- **Verdict**: —
-- **Next step**: the lead's release of look 1, after the plan is pushed; look 2 stays shut until look 1 says go on
+- **Verdict**: Closed (lead, 2026-12-24) by the plan's own rule: 2006-05 to 2021-12, five country funds against SPY, holding abroad after a 13-week dollar fall gained 1.41 points a year after costs over a fixed mix (t 1.42), a three-month price rule 1.57 (t 1.56). The dollar told nothing that prices did not. Not proof of no effect. The second look (1979 to 1996) was not opened: no file downloaded, the reserved years unread. Ledger row 113.
+- **Next step**: none; the reserved years stay reserved; another try needs a payer who must act (firms with dollar debt in emerging markets), long local-money share returns and dated dollar debt that the lake does not have, a new card that counts this look
 
 | Input | From | Check |
 |---|---|---|
-| Look 1: five country funds and SPY, total return | lake `yfinance/bars/etf_us/1d` | signed-off |
-| Look 1: broad dollar index (H.10, by its release), three-month bill rate | lake `fred/macro/global/native` | signed-off |
-| Look 2: country market returns in local money, five countries (Ken French, F-F_International_Countries.zip) | Ken French Data Library | unverified — not in the lake: waits for look 1, then the owner's yes to the download and his sign-off |
-| Look 2: US stock market above bills, and the bill return | lake `ken_french/factors/us/native` | signed-off — RES-001 to 1992-12: EXC-002, one leg of a difference; no US mean and no US trend is printed |
-| Look 2: the Fed's ten-currency dollar index, weekly, and its monthly average as a check | lake `fred/macro/global/native` | unverified — RES-003: EXC-001, one switch a month; not in the lake: waits as the country file does |
-| Look 2: three-month interbank rates of the five countries | lake `fred/macro/global/native` | signed-off |
+| five country funds and SPY, total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| broad dollar index (H.10, by its release), three-month bill rate | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: profitable companies instead of the whole market
 

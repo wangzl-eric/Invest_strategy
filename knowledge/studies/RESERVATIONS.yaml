@@ -55,10 +55,6 @@ reservations:
       BAA10Y (Baa minus DGS10) and GS10 (the monthly DGS10) are on the list by name since 2026-12-22 (G253): beside the Baa
       yield, BAA10Y gives DGS10 back. The lead read BAA10Y's monthly means around the 1990-91 recession that morning for
       G245's brief: the months of the low and the high of a spread, no Treasury return and no trend.
-      Since 2026-12-24 IDEA-116 may read the US stock return of 1979 to 1992 as one leg of a difference (EXC-002). Once
-      that is used, G127's run can no longer say that nobody had used these years: it must state that the stock return of
-      1979 to 1992 went into one other test, that no mean, trend or curve of it was shown, and that Treasuries and
-      commodities were not read there.
     markets:
       us_stocks:
         ken_french/factors/us/native: [Mkt-RF]
@@ -70,18 +66,8 @@ reservations:
       commodity_futures:
         pysystemtrade/futures_chain/pst/native: *pst_commodities
         eia/futures_chain/nymex_energy_nearby/1d: [HO, CL]
-    exceptions:
-      - id: EXC-002
-        study: 2026-12-24_eda_dollar-fall-foreign-stocks
-        date: 2026-12-24
-        from: 1979-01-01
-        to: 1992-12-31
-        reason: >-
-          Assigned by the research lead to IDEA-116's one test (G297), although G127's run has not happened (on hold).
-          Mkt-RF may be read as one leg of a difference (five countries minus the US) and as a control. Printed and saved:
-          coefficients, t values, counts and the yearly gain of the written rule. Not allowed: a mean US return, a US
-          stock trend, the constant of the regression, a curve. It opens only after look 1 of the plan says go on; if look
-          1 says stop, it ends unused.
+    # 2026-12-24 (G297): EXC-001 and EXC-002, written the same day for IDEA-116 only, were taken out unused: its first look said stop.
+    exceptions: []
 
   - id: RES-002
     goal: null
@@ -115,8 +101,7 @@ reservations:
       it feeds the `dollar_rally` proxy that any thesis fail test or EDA may use.
       The Fed's older dollar indices are on the list by name since 2026-12-24: each is an average of the reserved
       currencies, so its trend shows most of what a currency-trend test would ask. On that day none was in the lake and no
-      study had read one. Once EXC-001 has been used, a later test of a dollar or currency trend can no longer call
-      1978-09 to 1996-03 unseen.
+      study had read one; IDEA-116 was to read TWEX, and stopped before it did (G297).
     markets:
       fx_futures:
         pysystemtrade/futures_chain/pst/native: *pst_fx_futures
@@ -124,17 +109,7 @@ reservations:
         pysystemtrade/futures_chain/pst/native: *pst_fx_spot
         fred/macro/global/native: [
           DEXJPUS, DEXUSEU, TWEX, TWEXMTHY, DTWEXM, TWEXM, TWEXMMTH, TWEXMPA, DTWEXB, TWEXB, TWEXBMTH, TWEXBPA]
-    exceptions:
-      - id: EXC-001
-        study: 2026-12-24_eda_dollar-fall-foreign-stocks
-        date: 2026-12-24
-        from: 1978-09-01
-        to: 1996-03-31
-        reason: >-
-          Assigned by the research lead to IDEA-116's one test (G297), because the owner asked for it to be done once.
-          TWEX may be read as one monthly switch (13-week change, up or down) and TWEXMTHY only to check TWEX. Not
-          allowed: a single currency, a country's dollar return minus its local-money return, any return or level of the
-          dollar. It opens only after look 1 of the plan says go on; if look 1 says stop, it ends unused.
+    exceptions: []
 
   - id: RES-004
     goal: IDEA-105
