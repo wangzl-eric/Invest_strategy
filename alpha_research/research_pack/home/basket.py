@@ -2976,6 +2976,9 @@ html, body { background: var(--desk-ground); }
 .rh .rh-bkkeptlink { font-size: var(--desk-size-small); color: var(--desk-accent-dark); }
 .rh .rh-bkkept { scroll-margin-top: 96px; }
 .rh .rh-bkeach small { white-space: normal; min-width: 7em; }
+.rh .rh-bkbody .rh-scroll { background:  /* a shadow at the edge while there is more to the right, at any width */
+  linear-gradient(to left, var(--desk-sheet) 40%, transparent) right / 40px 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%, rgba(16, 24, 40, 0.22), transparent) right / 14px 100% no-repeat scroll; }
 .rh .rh-bkeach td:last-child { white-space: normal; }
 .rh .rh-bkpick .rh-gtools .rh-swt { color: var(--desk-ink); }
 .rh .rh-bkpick .rh-gtools .rh-swt::before { width: 34px; height: 20px; flex: none; border: 1px solid var(--desk-ink2);
@@ -3034,9 +3037,6 @@ html, body { background: var(--desk-ground); }
   .rh .rh-bkbody td:first-child, .rh .rh-bkbody th:first-child { position: sticky; left: 0; z-index: 1; min-width: 6.5em;
     white-space: normal; background: var(--desk-sheet); }  /* the row's name stays while the numbers scroll */
   .rh .rh-bkbody th:first-child { background: var(--bg2); }
-  .rh .rh-bkbody .rh-scroll { background:
-    linear-gradient(to left, var(--desk-sheet) 40%, transparent) right / 40px 100% no-repeat local,
-    radial-gradient(farthest-side at 100% 50%, rgba(16, 24, 40, 0.22), transparent) right / 14px 100% no-repeat scroll; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rh .rh-bkres { transition: none; }
