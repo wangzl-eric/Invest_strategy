@@ -1,5 +1,8 @@
 # 2026-12-03: created by researcher ml-signal-demo, plan G41 (RF-TEAM, owner request DX62).
-"""G41: the real-data curve of G39's book (IDEA-071), for viewing only. Power was 0/20 at IC 0.01.
+"""G41: the real-data curve of G39's book (IDEA-071), for viewing only.
+
+Note, 2026-12-24: the texts below and in look.json call the curve "not evidence" because the pipeline found nothing in
+made-up worlds (0/20 at IC 0.01). That reason no longer counts (DX155): the curve is the real-data evidence, see report.md.
 
 One counted look, the plan's P7-3 (eda_plan.md §7), on data to 2021-12-31 only (DX52). The panel is
 loaded with clock 2021-12-31, so nothing later is read. P7-1 and P7-2 are not computed.

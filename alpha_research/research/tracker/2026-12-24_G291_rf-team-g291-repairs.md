@@ -21,6 +21,16 @@
   as its reason not to open 2022 onward; the page check asks for its four growth charts to be redrawn first, and their models are
   not in the lineage registry. Its `study.yaml` states the decision in force. Ten places wait for the owner (IDEA-070's
   screen wording, how the cash interest is told, one sentence each in the research philosophy, VERDICTS and the workflow guide).
+- Second check of the findings A01 to A05 by an agent that had repaired nothing (same day). Still wrong, now corrected:
+  IDEA-071's page (its English part and fold line), `scripts/g234_add_curves.py`, the `real_curve/` files and `reread_g123.md`
+  (the real-data look was called "not evidence"); IDEA-079's study files, page, card line, both event-flows theme files and the
+  thinning-premia builder ("all of the gain before 2017", which is mostly the one month of March 2020); IDEA-081 in the same
+  theme files, its study and the qualitative-gate plan (our own assumed 5 basis points were called the literature's best case);
+  the simulation page's "no return seen" for IDEA-071; the look t's of IDEA-105 in `eda.md` and on its page (right lag 2.07 /
+  1.61 / 2.36, recorded 2.48 / 2.14 / 3.15); IDEA-061's `baseline.py`; the date of the last correction on the pages of
+  IDEA-061, 075, 081, 083, 087 and 088. IDEA-070's backtest page now also says that the whole-share replay trails SPY at the
+  same beta by about 4 points a year. The G234 audit says where the reasons in force are.
+- Left open by that check: the thinning-premia page itself is kept outside git and must be built again from its corrected builder.
 - Docs updated: `docs/guides/portfolio_construction.md`, `docs/guides/research_home_page.md`.
 - Files: 230 files under `alpha_research/research/`, `knowledge/studies/`, `knowledge/reports/IDEAS.md`,
   `knowledge/brain/VERDICTS.md`; `alpha_research/research_pack/home/{mdhtml,zh_front}.py`,

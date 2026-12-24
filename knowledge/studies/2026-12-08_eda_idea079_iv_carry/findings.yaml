@@ -1,7 +1,7 @@
 study: 2026-12-08_eda_idea079_iv_carry
 card: IDEA-079
 findings:
-  - zh: "一个月平值 E-mini 跨式每月卖出并 delta 对冲，2010–2021 年每月净赚名义的 +10.9 个基点（t 1.15），全部来自 2010–2016 年。"
+  - zh: "一个月平值 E-mini 跨式每月卖出并 delta 对冲，2010–2021 年每月净赚名义的 +10.9 个基点（t 1.15），和运气分不开。2017 年以后看着几乎没赚，主要是 2020 年 3 月一个月亏掉的。"
     where: "§8 Conclusion"
     product: [volatility, equity]
     driver: [volatility, carry]

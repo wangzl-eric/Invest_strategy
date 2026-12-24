@@ -149,7 +149,7 @@ explain 12% of it); month-end values; the 20 roots; and as host, the base book's
 ### Baselines the idea would be judged against (DX113)
 
 Not the idea's return curve: that comes only with a recorded test, and the lead's decision plans none (first argued
-from pass chances of 0.059 and 0.125 under a 0.20 line, history since 2026-12-21, DX165; the reason in force is in section
+from pass chances of 0.059 and 0.125 under a 0.20 line, which are history, DX165, corrected 2026-12-24; the reason in force is in section
 8). Two baselines, no score used ([baseline.py](baseline.py) →
 [baseline.json](baseline.json)): the 20 roots held at a fixed 1/20 each with collateral at the T-bill, standing in for
 the base book's commodity sleeve (no recorded run yet), and 60/40 SPY/IEF (DX107's benchmark). Validation is shaded.

@@ -10,7 +10,7 @@ funds in two:
 
 - **Credit (8 funds): the risk side of the chain holds.** The high-yield side (PFF, HYG, EMLC) has more downside beta to SPY (within-
   class rank correlation +0.43, NW $t$ 5.6) and is the fallen side in equity bear markets (yield against drawdown
-  −0.73 in `equity_bear` month-ends, −0.19 otherwise). This is the kind of risk the paper's premium is paid for; whether it was paid here was not read.
+  −0.73 in `equity_bear` month-ends, −0.19 otherwise). This is the kind of risk the paper's premium is paid for; whether it was paid here was not read (corrected 2026-12-24).
 - **US equity (50 funds): the chain is refuted.** The high-yield side is the *defensive* side: utilities, real
   estate, staples, value and dividend funds against software, internet, biotech, growth and momentum (P5). Its
   downside beta is lower, not higher (−0.51 in broad and style, $t$ −9.8; −0.30 in sectors and themes, $t$ −5.3),

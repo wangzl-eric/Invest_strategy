@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="86c8f719977bc827f461994d38b60e55da06aa31e65e5df3706bee3e1578b747">
+<meta name="source-sha256" content="90010e9c2f9ef1b5e476bd29020643410467c3db87ac6ffd04c914263ca2a80e">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="ef5c308a2a6bf32c1c6087219c38cffb7bf079016b2b8f658994be8ec28ff8be">
 <title>IDEA-081 卖近月、买次月的指数期权，能只收近月多出来的那点溢价吗？</title>
@@ -190,7 +190,7 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员当时建议关掉：近月的差价太薄，成本又比预想的毛收益高。当时还引用了“检验很难看出这么小的收益”，这是已经放弃的旧尺子，属于历史。要重开，需要近月的差价重新变厚，并且说得出为什么会变厚。现在的理由和决定以卡片页面为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-08 写的，后来加过带日期的更正，最近一次 2026-12-23）</summary>
+<details class="original" lang="en"><summary>英文原文（2026-12-08 写的，后来加过带日期的更正，最近一次 2026-12-24）</summary>
 <div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-08_eda_idea081_iv_calendar/eda.md">knowledge/studies/2026-12-08_eda_idea081_iv_calendar/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-081-front-against-back-implied-vol-calendar-on-e-mini-sp-options">EDA — IDEA-081 front-against-back implied-vol calendar on E-mini S&amp;P options</h1>
 <p><em>2026-12-08, researcher event-flows, plan goal G79. Source: the owner's ask &quot;看看有没有 IV carry trade&quot;
@@ -431,8 +431,9 @@ fitted intercept removed (never printed) and an alpha planted; 500 draws, seed 2
 <li>The test is fair: with nothing planted it fires 7% of the time.</li>
 <li>It can see a large effect: +8 bp a month net, about 1% a year of notional, is caught 70 times in
 100.</li>
-<li>But the card's own arithmetic puts the net alpha below zero. The literature's best case for the
-calendar is the front premium kept and the vol level hedged, which gives about +5 bp gross. The
+<li>But the card's own arithmetic puts the net alpha below zero. Our own middle guess for the
+calendar, the front premium kept and the vol level hedged, is about +5 bp gross (range 0 to +10).
+This is our own assumption, not a published figure (corrected 2026-12-24). The
 costs of 6.8 option trades and two hedges a month are about 10 bp over training.</li>
 <li>So the prior fails on its sign, not on the sample size.</li>
 </ul>
@@ -470,7 +471,7 @@ Lead decision: close (lead, 2026-12-23). Stays closed, and its one look is not s
 <p><strong>Close memo.</strong> IDEA-081 closes on its prior, not on its design. The calendar builds cleanly every
 month, and the protection demand at the front is there. But on E-mini options since 2010 the front
 premium is under a vol point above realised vol on average. Seven options and two hedges a month
-cost more than the literature's best case says the vega-neutral form keeps.</p>
+cost more than we assumed, before any data, that the vega-neutral form keeps.</p>
 <p>Together with IDEA-079, the E-mini options chain from 2010 gives no carry form that clears costs
 after the equity beta:</p>
 <ul>

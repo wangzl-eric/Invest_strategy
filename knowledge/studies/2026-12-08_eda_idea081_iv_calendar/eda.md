@@ -159,8 +159,9 @@ fitted intercept removed (never printed) and an alpha planted; 500 draws, seed 2
 - The test is fair: with nothing planted it fires 7% of the time.
 - It can see a large effect: +8 bp a month net, about 1% a year of notional, is caught 70 times in
   100.
-- But the card's own arithmetic puts the net alpha below zero. The literature's best case for the
-  calendar is the front premium kept and the vol level hedged, which gives about +5 bp gross. The
+- But the card's own arithmetic puts the net alpha below zero. Our own middle guess for the
+  calendar, the front premium kept and the vol level hedged, is about +5 bp gross (range 0 to +10).
+  This is our own assumption, not a published figure (corrected 2026-12-24). The
   costs of 6.8 option trades and two hedges a month are about 10 bp over training.
 - So the prior fails on its sign, not on the sample size.
 
@@ -202,7 +203,7 @@ Earlier decision: close (lead, 2026-12-08)
 **Close memo.** IDEA-081 closes on its prior, not on its design. The calendar builds cleanly every
 month, and the protection demand at the front is there. But on E-mini options since 2010 the front
 premium is under a vol point above realised vol on average. Seven options and two hedges a month
-cost more than the literature's best case says the vega-neutral form keeps.
+cost more than we assumed, before any data, that the vega-neutral form keeps.
 
 Together with IDEA-079, the E-mini options chain from 2010 gives no carry form that clears costs
 after the equity beta:

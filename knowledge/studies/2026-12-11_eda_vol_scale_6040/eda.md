@@ -117,7 +117,7 @@ None recommended. If the lead nonetheless wanted a spec, it would need two chang
 - **Power.** 0.104 at the unit of analysis (27 crisis months, `n_trials` 3); 0.066 for the combined variant.
 - **Under the theme rule** (two attempts under 0.20 by definition, crash rule or horizon), a second attempt would change
   the window or the target. Neither addresses why the scale is late: the three missed falls were over in 9 to 37
-  sessions, before a rule that reads past prices reacts.
+  sessions, before a rule that reads past prices reacts (corrected 2026-12-24).
 
 ## 7. Predictive looks
 

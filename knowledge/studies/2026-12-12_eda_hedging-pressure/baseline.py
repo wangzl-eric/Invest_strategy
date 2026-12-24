@@ -1,7 +1,8 @@
 """Baselines IDEA-061 would be judged against (DX113), not the idea's own return curve.
 
 The idea's own curve comes with its recorded test, and none is planned: the lead kept the card as a conditioner
-(2026-12-12 01:10 SGT; screen pass probability 0.059, conditional test 0.125, both under 0.20). No score enters here.
+(2026-12-12 01:10 SGT). The reason in force is in eda.md section 8. The pass chances the decision first quoted (0.059 and
+0.125 against a 0.20 line) are history since 2026-12-21 (DX165). No score enters here.
 
 - ``basket``: the 20 CME commodity roots held equal-weight, re-weighted every session over the roots that have a
   held-contract return that day, collateral earning the 3-month T-bill. It stands in for the base book's commodity
@@ -122,6 +123,7 @@ def build() -> dict:
     series = {"basket": basket, "sixty_forty": sf}
     out = {
         "note": "baselines only (DX113): the idea's own curve comes with its recorded test; none is planned",
+        # history (DX165): a pass chance decides nothing; kept so that baseline.json rebuilds as recorded
         "power": {"screen_rule_set_3": 0.059, "conditional_test": 0.125, "line": 0.20},
         "roots_per_session": {
             "median": float(fut.notna().sum(axis=1).median()),

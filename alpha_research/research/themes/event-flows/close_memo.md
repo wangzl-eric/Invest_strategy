@@ -22,7 +22,8 @@ trade.
     2026-12-22: IDEA-076 $t$ −0.49, IDEA-077 $t$ 1.82; neither is significant.
 - **Options cards (IDEA-079 to 082).**
   - Four cards on E-mini and Treasury option chains found the implied-vol premium at the money. It was too small
-    to clear costs after the equity beta, and none of it survived after 2016.
+    to clear costs after the equity beta. (Corrected 2026-12-24: IDEA-079's near-zero years after 2016 are mostly the one
+    month of March 2020, not a premium that disappeared.)
 - **Two structural findings.**
   - A premium that lives one session meets the IC half-life gate (≥ 1 session), and the larger the premium, the
     more surely it fails.
@@ -57,7 +58,7 @@ The cards share failure conditions:
 | IDEA-075 | G67, G69, G83 | the 87 equity and commodity core ETFs (30 of them hold-free) on FOMC, CPI and payroll days | spec | spec, then **close** after G83's power read | EDA: P7-1 $t$ 2.36, P7-2 FOMC 0.18 sd ($t$ 2.86), P7-3 $t$ 1.87. Pass probability at the prior 0.04 sd: 0.00 under set 2 at 5 bp, 0.065 at 1 bp; 0.00 under set 3 (measured cost, median 4.83 bp) | looks 35-37; no trial |
 | IDEA-076 | G72 | equity ETFs in option-expiry week | close | close | volume +5% in the week, but VIX $t$ −0.66 and vol ratio 1.02. Detection at the prior 0.13; quarterly design 0.12 (0.17 at the high end) | one look, 2026-12-22 |
 | IDEA-077 | G73 | equity ETFs over the turn of the month | close | close | funding +1.5 bp ($t$ 1.09), yields $t$ 1.16, VIX $t$ −0.19, volume 0.998. Detection at the prior 0.185; turn window alone 0.17 | one look, 2026-12-22 |
-| IDEA-079 | G76 | one-month ATM E-mini straddle, sold and delta-hedged | close | close | +10.9 bp a month net 1x ($t$ 1.15), +17.7 in 2010-2016, +0.2 in 2017-2021. Alpha after the ES return −0.4 bp gross; skew −2.1; March 2020 = 55 months of carry; timing refuted (−7.7 bp, $t$ −1.45) | looks 38-40 |
+| IDEA-079 | G76 | one-month ATM E-mini straddle, sold and delta-hedged | close | close | +10.9 bp a month net 1x ($t$ 1.15), +17.7 in 2010-2016, +0.2 in 2017-2021 (that gap is mostly March 2020). Alpha after the ES return −0.4 bp gross; skew −2.1; March 2020 = 55 months of carry; timing refuted (−7.7 bp, $t$ −1.45) | looks 38-40 |
 | IDEA-080 | G78 | one-month ATM 30-year Treasury (OZB) straddle, delta-hedged | close | close | +5.4 bp a cycle gross ($t$ 1.24), −2.3 net 1x ($t$ −0.51); out-of-sample net −7.6; COVID = 58 cycles of gross carry; monthly P&L correlation 0.47 with IDEA-079 | looks 41-43 |
 | IDEA-081 | G79 | front-against-back E-mini implied-vol calendar | close | close | front IV +0.9 vol points over realised (−0.3 since 2022; the realised-vol column has a known error, IV-KI-1, and the true gap is smaller); cost 10.2 bp a month against our own assumed gross alpha of about +5 bp (range 0 to +10); detection at the prior 0.000, at the high end 0.116 (history, DX165) | none: the trade itself was not tested |
 | IDEA-082 | G80 | the E-mini straddle that expires on an NFP, CPI or FOMC day | close | close | release day priced +5.8 vol points over ordinary expiry days (82% of events). Alpha net 1x +3.56 bp ($t$ 0.96); versus ordinary days +6.57 bp ($t$ 1.45); 2017-2021 −0.6 bp; 2x costs +0.6 bp | looks 44-45 |
@@ -105,7 +106,8 @@ Notes on the table:
   - IDEA-075's 87 ETFs measure a median 4.83 bp, none at the floor. The book pays 125 bp a year under set 3
     (250 bp on the 2x line), against 237 bp at a flat 5 bp without the band. The band halves the turnover and the
     timing bet together, so the pass probability stays 0.00 at the prior.
-  - The option cards pay the same toll. IDEA-081's calendar costs 10.2 bp a month against at most +5 bp gross.
+  - The option cards pay the same toll. IDEA-081's calendar costs 10.2 bp a month against our own assumed gross
+    alpha of about +5 bp (range 0 to +10).
     IDEA-080 keeps 2.6% of the premium before costs and pays about 3.6% in costs. IDEA-082 keeps +6.4 bp gross
     and +3.5 bp net per event.
   - IDEA-077 is the exception: its score covers costs, and the effect's size stops it.
@@ -145,7 +147,7 @@ Notes on the table:
   | IDEA-077 | A dataset that measures month-end cash needs directly. None of the chain's links held on free data; cost is not the obstacle. |
   | IDEA-079 | A new card on the 25-delta put wing, where the risk-reversal premium sits. Or ES against ZB implied vol, now that OZB is signed off. Both need an options P&L model in the native engine. |
   | IDEA-080 | The OZB put wing (2022 and 2023-03 are its out-of-training test), or a ZB-against-ES implied-vol spread (score correlation 0.53). Both need the options P&L model. |
-  | IDEA-081 | Lower costs alone do not reopen it. At the post-2021 cost (4.3 bp a month) detection is 0.12. |
+  | IDEA-081 | Lower costs alone do not reopen it. Since 2022 the cost is lower (4.3 bp a month), but the front month is no longer priced above the volatility just realised. It reopens if that gap returns to about two points with a reason. |
   | IDEA-082 | The options P&L model and a different half-life rule for a one-session premium. The lead named both blockers before the EDA. Its third look stays unspent. |
 
 - **What the theme learned about one-session premia and daily switching.**

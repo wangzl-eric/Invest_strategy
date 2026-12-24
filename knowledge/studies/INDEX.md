@@ -1097,7 +1097,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-08_eda_idea079_iv_carry` · complete · data to 2025-09-30
 
 - **Question**: Does a delta-hedged short one-month ATM E-mini straddle earn the variance risk premium after costs, and does implied-over-realised vol at entry time it, with the tail shown beside Sharpe?
-- **Verdict**: Carry small and gone: the hedged short one-month ATM E-mini straddle earns +17.8 bp of notional a month gross, +10.9 net of 1x costs (t 1.15) over 2010-07 to 2021-12, all in 2010-2016; March 2020 = 55 months of carry; post hoc alpha after the ES return -0.4 bp gross (beta 0.145); timing by implied minus realised refuted (t -1.29, -1.45); recommendation close; 3 looks spent (ledger 38-40)
+- **Verdict**: Carry small and equity beta: the hedged short one-month ATM E-mini straddle earns +17.8 bp of notional a month gross, +10.9 net of 1x costs (t 1.15) over 2010-07 to 2021-12; 2017-2021 shows almost nothing mostly because of March 2020 = 55 months of carry (corrected 2026-12-24: not a premium gone after 2016); post hoc alpha after the ES return -0.4 bp gross (beta 0.145); timing by implied minus realised refuted (t -1.29, -1.45); recommendation close; 3 looks spent (ledger 38-40)
 - **Next step**: none: closed on the lead's decision (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G79); the form-(b1) calendar went on as IDEA-081
 
 | Input | From | Check |

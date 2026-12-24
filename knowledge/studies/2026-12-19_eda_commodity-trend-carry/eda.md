@@ -37,7 +37,8 @@ The chain held where it could be measured:
 
 What the data corrects in the thesis:
 - **Trend is the reliable leg in stress months.** Trend alone against LO gains +1.03% a month (p 0.0075; page, table
-  6a). Carry alone gains +0.81% but is too noisy to pass (p 0.137); its counted look is positive (P7-2, t 2.14).
+  6a). Carry alone gains +0.81% but is too noisy to pass (p 0.137); its counted look is positive but, with the right error lag,
+  not clear of zero (P7-2, t 1.61; recorded as 2.14).
 - **TC's gain in the down months is its own return** (corrected by G178, see the note at the top; this line first said it was
   mostly the removal of LO's equity beta). The down months sit where stocks and commodities fell together (1997-98, 2000-02,
   2008 H2), and the up-months give part of the gain back, most visibly in the 2003-07 boom (LO +145%, TC +75%).
@@ -162,6 +163,10 @@ month-end, pooled within roots. Family `ts_momentum`, evidence `documented`.
 | P7-3 | combined forecast | 2.0e-4 | 3.15 | +0.079 | 0.001 | 1,881 | 76 |
 
 BH-adjusted p within the family: 0.021, 0.040, 0.005.
+
+*Correction, 2026-12-24: the table keeps the recorded values. Their error used 21 lags on monthly data; with the right lag
+of 1 (G238, `alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md`) the t are 2.07, 1.61 and 2.36, p 0.019,
+0.053 and 0.009, BH 0.051, 0.124 and 0.038. The slopes do not change. Carry alone is no longer significant at 5%.*
 
 **Sample caveat, found after recording.** `forward_returns` needs 21 consecutive non-missing daily returns. On some
 sessions a root has no pysystemtrade snapshot, so the looks used 1,881 of the 3,939 scored root-months. With a

@@ -8,7 +8,7 @@
 - Alarms that fire as often, shifted at random, are first about as often: 3.5 to 5.2 of 10 (a baseline added after the plan).
 - The premise that VIX is late does not hold on these definitions either. By the same rule, the VIX alarm (VIX or the ES 30-day at-the-money vol) came before the −5% spot alarm in 10 of 10 falls, by a median of 43.5 sessions (`data/leads.csv`). The rule's 63-session window flatters any alarm that fires a few times a year. So this says VIX is no later than the chain, not that VIX predicts falls.
 
-The chain does carry hedging demand that VIX does not: ES skew correlates −0.04 with VIX. That demand moves skew (correlation 0.23, Newey-West $t$ 5.8). But it is not early. Around the falls, normalized skew and put/call open interest fall after the peak rather than rise before it. The CME history is frozen, and a live run would need a paid feed. (Power at the written prior was 0.023: history only, that line was abolished on 2026-12-21, DX165.)
+The chain does carry hedging demand that VIX does not: ES skew correlates −0.04 with VIX. That demand moves skew (correlation 0.23, Newey-West $t$ 5.8). But it is not early. Around the falls, normalized skew and put/call open interest fall after the peak rather than rise before it. The CME history is frozen, and a live run would need a paid feed. (Corrected 2026-12-24: the power at the written prior, 0.023, is history only and no reason; that line was abolished with DX165.)
 
 ## 1. Economic logic
 

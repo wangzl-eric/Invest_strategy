@@ -14,9 +14,10 @@ only by the power check (link to the score broken) and by the three looks, on tr
 **The answer in one paragraph.** On E-mini S&P options from 2010-07 to 2021-12, selling a one-month
 at-the-money straddle every month and hedging its delta daily earned **+17.8 bp of notional a month
 before costs** ($t$ 1.87). After costs of 1 tick per option and half a tick per future, that falls to
-**+10.9 bp** ($t$ 1.15, $p$ 0.13), and at double costs to +3.9 bp. All of it came in 2010–2016 (+17.7
-bp net, $t$ 1.84); 2017–2021 earned +0.2 bp a month. March 2020 alone lost 600 bp, **55 months of
-average carry**, and February 2018 lost 273 bp. The book moves with the S&P (correlation 0.59): read
+**+10.9 bp** ($t$ 1.15, $p$ 0.13), and at double costs to +3.9 bp. By halves it
+reads +17.7 bp net ($t$ 1.84) in 2010–2016 and +0.2 bp a month in 2017–2021, and most of that gap is one
+month, not a premium that faded (corrected 2026-12-24): March 2020 alone lost 600 bp, **55 months of
+average carry**. February 2018 lost 273 bp. The book moves with the S&P (correlation 0.59): read
 against the ES future's own return over each month (post hoc), its alpha is −0.4 bp a month gross
 ($t$ −0.04). The timing score, implied minus trailing realised vol, points the wrong way: the richest
 fifth of months earned −2.9 bp, the cheapest fifth +35.7 bp. So in this sample the "IV carry" is
@@ -117,7 +118,7 @@ construction; neither card had an option P&L.
 - **Bear market (`equity_bear`).** Too few months (3) start in a bear market to read apart.
 - **Crowding (`post_2021`).** The trailing premium fell from 1.6 to 0.5 to 0.1 vol points across
   the three periods at the same entry vol. The book's net carry went from +17.7 bp (2010–2016) to
-  +0.2 bp (2017–2021).
+  +0.2 bp (2017–2021); most of that fall is March 2020, not crowding.
 - **Inverted IV curve.** 20 of the 138 training months start inverted. Their net P&L is mixed,
   −600 to +179 bp; not read as a look.
 
@@ -181,8 +182,8 @@ P7-2 by fifths of the score (net 1x, bp a month, about 27 months each):
 | worst month | −142 | −143 | −273 | −289 | −600 |
 
 *Intuition.*
-- The carry exists before costs but is small (about 3% of the premium net) and lives in 2010–2016.
-  The second half earned nothing.
+- The carry exists before costs but is small (about 3% of the premium net) and it cannot be told from luck.
+  The second half shows almost nothing because of March 2020; without that month it was positive on average too.
 - Its tail is the trade: skew −2.1, a 15% drawdown of notional, a Calmar of 0.09.
 - Timing by richness is backwards. High implied-over-realised comes when realised vol has dropped
   in a calm market, and that is where the crash months were sold. Low or negative scores come right
@@ -211,7 +212,7 @@ P7-2 by fifths of the score (net 1x, bp a month, about 27 months each):
 ## 8. Conclusion
 
 Recommendation: close
-Reason: The one-month at-the-money E-mini straddle, sold every month and delta-hedged, earns +10.9 bp of notional a month net of 1x costs over 2010–2021 ($t$ 1.15), all of it in 2010–2016, and it is equity beta (post hoc alpha after the ES return −0.4 bp gross) with a worse tail (March 2020 = 55 months of carry). The timing score is refuted twice (slope $t$ −1.29; timed minus scaled always-on −7.7 bp, $t$ −1.45), so no engine build for an options P&L model is justified by this card.
+Reason: The one-month at-the-money E-mini straddle, sold every month and delta-hedged, earns +10.9 bp of notional a month net of 1x costs over 2010–2021 ($t$ 1.15), which cannot be told from luck (the second half's near zero is mostly March 2020), and it is equity beta (post hoc alpha after the ES return −0.4 bp gross) with a worse tail (March 2020 = 55 months of carry). The timing score is refuted twice (slope $t$ −1.29; timed minus scaled always-on −7.7 bp, $t$ −1.45), so no engine build for an options P&L model is justified by this card.
 Concluded: 2026-12-08
 Lead decision: close (lead, 2026-12-08)
 
@@ -223,8 +224,8 @@ two sentences of reason, and the date. The research lead writes the decision at 
 
 **Close memo.** The owner asked whether there is an IV carry trade in the option chains we hold. In
 the form the literature measures, a delta-hedged at-the-money S&P straddle, the answer from
-2010–2021 is: a small one before costs, none after 2016, and none at all once the S&P's own return
-is taken out.
+2010–2021 is: a small one before costs, one that a single crash month wiped out in the second half, and none at all
+once the S&P's own return is taken out.
 
 What the chain shows:
 - The protection bid is real: puts outnumber calls about two to one, and the skew is negative every
