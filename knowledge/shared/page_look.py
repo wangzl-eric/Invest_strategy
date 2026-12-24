@@ -74,6 +74,74 @@ def wide_css(root: str = "html") -> str:
     )
 
 
+# The look of the strategy basket page (G293, look B, the owner's choice on 2026-12-24): a white sheet on a tinted desk,
+# with round slots cut through it. Its colours, corners, type sizes and spacing stand here once, as CSS variables. Text
+# has a contrast of at least 4.5 to 1 against what it stands on, and nothing is smaller than 13 px.
+DESK = {
+    "--desk-ground": "#dbe4ee",
+    "--desk-sheet": "#ffffff",
+    "--desk-ink": INK,
+    "--desk-ink2": "#4f5b6d",
+    "--desk-accent": LINK,
+    "--desk-accent-dark": "#0c3a75",
+    "--desk-accent-soft": "#eef4fc",
+    "--desk-well": "#c4d0de",  # a slot's edge and a key that is not pressed
+    "--desk-edge": "#b0c0d2",  # the dots of a scale
+    "--desk-slot": "#dbe4ee",  # a slot has the desk's colour: it is cut through the sheet
+    "--desk-warn": "#7a4100",
+    "--desk-basket": "#1f5fbf",
+    "--desk-basket-trail": "#a6c1e8",
+    "--desk-pool": "#d97706",
+    "--desk-corner-sheet": "36px",
+    "--desk-corner-key": "12px",
+    "--desk-corner-round": "999px",
+    "--desk-size-answer": "34px",
+    "--desk-size-title": "30px",
+    "--desk-size-head": "20px",
+    "--desk-size-name": "17px",
+    "--desk-size-text": "16px",
+    "--desk-size-small": "14px",
+    "--desk-size-figure": "32px",
+    "--desk-gap-1": "4px",
+    "--desk-gap-2": "8px",
+    "--desk-gap-3": "14px",
+    "--desk-gap-4": "20px",
+    "--desk-gap-5": "28px",
+    "--desk-gap-6": "36px",
+    "--desk-list": "324px",  # the column of strategies on a computer
+    "--desk-slot-height": "48px",
+    "--desk-figure-font": "'Avenir Next',ui-rounded,-apple-system,'PingFang SC',sans-serif",
+    "--desk-most": f"{MOST}px",
+    "--desk-side": SIDE,
+}
+#: the colours that change on a dark ground (the dashboard's frame); every other variable stays
+DESK_DARK = {
+    "--desk-ground": "#0f1115",
+    "--desk-sheet": "#181b1f",
+    "--desk-ink": "#e6eaf0",
+    "--desk-ink2": "#9aa6b6",
+    "--desk-accent": "#7db4ff",
+    "--desk-accent-dark": "#a9ccff",
+    "--desk-accent-soft": "rgba(125,180,255,.12)",
+    "--desk-well": "#2a2e35",
+    "--desk-edge": "#3a404a",
+    "--desk-slot": "#101216",
+    "--desk-warn": "#ffc46b",
+    "--desk-basket": "#7db4ff",
+    "--desk-basket-trail": "#34507a",
+    "--desk-pool": "#f59e0b",
+}
+
+
+def desk_css(root: str = ":root", dark: str = ".rh.rh-dark") -> str:
+    """The variables of :data:`DESK` on ``root`` and those of :data:`DESK_DARK` on ``dark``, two CSS selectors."""
+    rules = ((root, DESK), (dark, DESK_DARK))
+    return "".join(
+        f"{at} {{ " + " ".join(f"{k}: {v};" for k, v in said.items()) + " }\n"
+        for at, said in rules
+    )
+
+
 class Look(NamedTuple):
     ground: str  # the band's background
     words: str  # its text

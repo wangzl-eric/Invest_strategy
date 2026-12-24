@@ -1,12 +1,18 @@
-"""The strategy basket's calculation (G278). Every series here is made up: random or typed by hand, no market data."""
+"""The strategy basket's calculation (G278, G293). Every series here is made up: random or typed by hand, no market data."""
+
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 import pytest
+import statsmodels.api as sm
+from sklearn.covariance import ledoit_wolf as sklearn_shrunk
 
 from alpha_research.portfolio import basket as bk
+from alpha_research.portfolio.allocator import erc_weights
 
 DAYS = pd.bdate_range("2010-01-01", "2019-12-31")
+MONTHS = DAYS.to_period("M").unique()  # 120 of them: 36 to size by, 84 shown
 
 
 def made_up(seed: int, sharpe: float, vol: float, days=DAYS) -> pd.Series:
@@ -27,8 +33,18 @@ def four():
     }
 
 
+@pytest.fixture
+def three(four):
+    return bk.align({k: v for k, v in four.items() if k != "market"})
+
+
 def sharpe(x: pd.Series) -> float:
     return float(x.mean() / x.std() * np.sqrt(252))
+
+
+def shown(x: pd.Series) -> pd.Series:
+    """The months a basket of these days can show: after the first 36."""
+    return x[x.index.to_period("M") >= MONTHS[36]]
 
 
 # ---------------------------------------------------------------- the common years
@@ -78,90 +94,137 @@ def test_a_long_hole_and_too_few_common_years_are_refused():
         bk.align({})
 
 
-# ---------------------------------------------------------------- the weights
-def test_two_strategies_by_hand():
-    """Equal volatility: with correlation r the two halves together move 10% x sqrt((1 + r) / 2), and the Sharpe ratio is
-    (S1 + S2) / sqrt(2 (1 + r))."""
-    f = pd.DataFrame({"a": made_up(5, 0.6, 0.03), "b": made_up(6, 0.2, 0.24)})
-    r = f["a"].corr(f["b"])
-    out = bk.basket(f, "equal_vol")
-    assert out.weights.tolist() == [0.5, 0.5]
-    assert out.vol_before == pytest.approx(0.10 * np.sqrt((1 + r) / 2))
-    assert sharpe(out.daily) == pytest.approx((0.6 + 0.2) / np.sqrt(2 * (1 + r)))
-    assert out.daily.std() * np.sqrt(252) == pytest.approx(0.10)
-    # 3% volatility taken to 10% is x 3.33, half of it, then up again to a 10% basket
-    assert out.times["a"] == pytest.approx(0.5 * 0.10 / 0.03 * 0.10 / out.vol_before)
-    assert out.times["a"] / out.times["b"] == pytest.approx(0.24 / 0.03)
-    assert np.allclose(out.daily, f["a"] * out.times["a"] + f["b"] * out.times["b"])
-
-
-def test_equal_money_keeps_the_saved_sizes():
-    f = pd.DataFrame({"a": made_up(5, 0.6, 0.03), "b": made_up(6, 0.2, 0.24)})
-    out = bk.basket(f, "equal_money")
-    assert out.vol_before == pytest.approx(f.mean(axis=1).std() * np.sqrt(252))
-    assert out.times["a"] == pytest.approx(out.times["b"])
-    assert out.risk["b"] > 0.9  # the wild one is nearly all of the risk
+# ---------------------------------------------------------------- the rule, month by month
+def by_hand(f: pd.DataFrame, month: pd.Period, method: str) -> np.ndarray:
+    """What is held in ``month``, told only what was known when it began. Written apart from the module."""
+    per = f.index.to_period("M")
+    months = per.unique()
+    k = months.get_loc(month)
+    size = f[(per >= months[k - 36]) & (per < month)].std().to_numpy() * np.sqrt(252)
+    past = (1 + f[per < month]).groupby(per[per < month]).prod() - 1
+    cov = sklearn_shrunk((past / past.std()).to_numpy())[0]
+    spread = np.sqrt(np.diag(cov))
+    corr = cov / np.outer(spread, spread)
+    n = f.shape[1]
+    w = np.full(n, 1 / n) if method == "equal_vol" else erc_weights(corr)
+    return w * 0.10 / size / np.sqrt(w @ corr @ w)
 
 
 @pytest.mark.parametrize("method", list(bk.WEIGHTINGS))
-def test_weights_add_up_and_are_never_short(four, method):
-    f = bk.align({k: v for k, v in four.items() if k != "market"})
-    out = bk.basket(f, method)
-    assert out.weights.sum() == pytest.approx(1.0)
-    assert (out.weights >= 0).all()
-    assert out.risk.sum() == pytest.approx(1.0)
+def test_each_months_sizes_are_those_worked_by_hand(three, method):
+    out = bk.basket(three, method)
+    assert list(out.path.index) == list(MONTHS[36:])
+    for month in (MONTHS[36], MONTHS[77], MONTHS[-1]):
+        assert np.allclose(out.path.loc[month], by_hand(three, month, method))
+    held = out.path.reindex(three.index.to_period("M")).set_axis(three.index)
+    raw = (three * held).sum(axis=1)[out.daily.index]
+    assert np.allclose(out.daily, raw * 0.10 / out.vol_before)  # one clock
+    assert out.vol_before == pytest.approx(raw.std() * np.sqrt(252))
     assert out.daily.std() * np.sqrt(252) == pytest.approx(0.10)
+    assert out.times.equals(out.path.iloc[-1]) and out.most.equals(out.path.max())
 
 
-def test_the_two_optimizers_do_what_they_say(four):
-    f = bk.align({k: v for k, v in four.items() if k != "market"})
-    corr = f.corr().to_numpy()  # each is at the same volatility before it is weighted
-    even = bk.basket(f, "equal_risk")
-    assert np.allclose(even.risk, 1 / 3, atol=0.01)
-    # the shares are those of the basket shown, not of the pulled-in correlations the weights were fitted on
-    w = even.weights.to_numpy()
-    assert np.allclose(even.risk, w * (corr @ w) / (w @ corr @ w), atol=1e-12)
-
-    def variance(w) -> float:
-        return float(np.asarray(w) @ corr @ np.asarray(w))
-
-    least = variance(bk.basket(f, "most_diversified").weights)
-    rng = np.random.default_rng(0)
-    others = [np.full(3, 1 / 3), *np.eye(3), *rng.dirichlet(np.ones(3), 500)]
-    assert least <= min(variance(w) for w in others) + 1e-4
-
-
-def test_the_most_diversified_mix_has_the_highest_diversification_ratio(four):
-    """Its other name: weighted volatilities over the mix's own, in the sizes the books were saved in. No other split has
-    a higher one (Choueifaty and Coignard, 2008), and what a book earned has no say in it.
-    """
-    f = bk.align({k: v for k, v in four.items() if k != "market"})
-    size = f.std().to_numpy()
-    cov = bk.ledoit_wolf((f / size).to_numpy()) * np.outer(size, size)
-
-    def ratio(w) -> float:
-        return float(w @ size / np.sqrt(w @ cov @ w))
-
-    weights = bk.basket(f, "most_diversified").weights
-    held = weights.to_numpy() / size  # the shares are of books at one volatility
-    rng = np.random.default_rng(1)
-    others = [np.full(3, 1 / 3), *np.eye(3), *rng.dirichlet(np.ones(3), 2000)]
-    assert ratio(held) >= max(ratio(w) for w in others) - 1e-4
-    richer = f + pd.Series([0.002, 0.0, -0.002], index=f.columns)
-    again = bk.basket(richer, "most_diversified").weights
-    assert np.allclose(again, weights, atol=1e-6)
+def test_the_correlations_are_read_from_every_month_before_not_only_the_months_that_size():
+    """Two that moved as one for five years and apart for the next five: the last months still know the first ones."""
+    early = made_up(21, 0.2, 0.16) * (DAYS < "2015-01-01")
+    f = bk.align(
+        {"x": made_up(22, 0.3, 0.05) + early, "y": made_up(23, 0.3, 0.05) + early}
+    )
+    month = MONTHS[-1]
+    assert np.allclose(bk.basket(f).path.loc[month], by_hand(f, month, bk.DEFAULT))
+    per = f.index.to_period("M")
+    before = (1 + f[per < month]).groupby(per[per < month]).prod() - 1
+    # the two windows would say different things: all the months before, high; the last three years alone, about none
+    assert (
+        before.corr().iloc[0, 1] > 0.6
+        and abs(before.iloc[-36:].corr().iloc[0, 1]) < 0.4
+    )
 
 
-def test_the_menu_starts_with_the_default_and_an_old_name_leads_to_the_new():
-    assert list(bk.WEIGHTINGS) == [
-        "equal_vol",
-        "equal_risk",
-        "most_diversified",
-        "equal_money",
-    ]
+@pytest.mark.parametrize("method", list(bk.WEIGHTINGS))
+@pytest.mark.parametrize("cut", ["2014-02-01", "2016-07-01", "2019-12-01"])
+def test_what_happens_later_moves_no_earlier_weight(three, method, cut):
+    later = three.copy()
+    rng = np.random.default_rng(12)
+    later.loc[cut:] = rng.normal(0.001, 0.03, size=later.loc[cut:].shape)
+    a, b = bk.basket(three, method), bk.basket(later, method)
+    month = pd.Period(cut, "M")
+    pd.testing.assert_frame_equal(a.path.loc[:month], b.path.loc[:month])
+    if month < MONTHS[-1]:
+        assert not np.allclose(a.path.iloc[-1], b.path.iloc[-1])
+    before = a.daily[: pd.Timestamp(cut) - pd.Timedelta(days=1)]
+    assert np.allclose(
+        before * a.vol_before,
+        b.daily.loc[before.index] * b.vol_before,  # the same raw returns until then
+    )
+
+
+def test_with_two_strategies_both_ways_are_the_same(four):
+    f = bk.align({"a": four["a"], "c": four["c"]})
+    halves, by_risk = bk.basket(f, "equal_vol"), bk.basket(f, "equal_risk")
+    assert np.allclose(halves.path, by_risk.path)
+    assert np.allclose(halves.daily, by_risk.daily)
+    assert halves.weights.tolist() == [0.5, 0.5]
+    assert np.allclose(halves.risk, 0.5)
+
+
+def test_from_three_on_those_that_move_together_share_one_place():
+    """Two books that are nearly one and a third of its own: equal halves give the pair two thirds of the risk, the other
+    way gives it about half."""
+    core, own = made_up(21, 0.5, 0.10), made_up(22, 0.5, 0.10)
+    f = pd.DataFrame(
+        {"a": core, "again": core + 0.2 * made_up(23, 0.0, 0.10), "alone": own}
+    )
+    even, shared = bk.basket(f, "equal_vol"), bk.basket(f, "equal_risk")
+    assert np.allclose(shared.risk, 1 / 3, atol=1e-6)
+    assert even.risk[["a", "again"]].sum() > 0.75
+    assert shared.weights["alone"] > 0.40 > even.weights["alone"]
+
+
+@pytest.mark.parametrize("method", list(bk.WEIGHTINGS))
+def test_the_volatility_it_really_had_is_near_the_one_aimed_at(three, method):
+    out = bk.basket(three, method)
+    assert 0.08 <= out.vol_before <= 0.12
+    assert (out.weights >= 0).all() and out.weights.sum() == pytest.approx(1.0)
+    assert out.risk.sum() == pytest.approx(1.0)
+    assert (out.path >= 0).all().all() and not out.idle.any()
+
+
+def test_a_strategy_that_only_held_cash_is_held_at_nothing_until_it_moves(four):
+    """``b`` holds cash for its first 40 months: in the five months whose 36 before were all cash it is left out."""
+    f = bk.align({"a": four["a"], "b": four["b"]})
+    f.loc[f.index.to_period("M") < MONTHS[40], "b"] = 0.0
+    out = bk.basket(f)
+    assert out.idle.tolist() == [0, 5]
+    assert (out.path["b"].iloc[:5] == 0).all() and (out.path["b"].iloc[5:] > 0).all()
+    assert (out.path["a"] > 0).all()
+    # alone in such a month the other one is the whole basket, at 10% by itself
+    month = MONTHS[38]
+    size = f["a"][f.index.to_period("M").isin(MONTHS[2:38])].std() * np.sqrt(252)
+    assert out.path.at[month, "a"] == pytest.approx(0.10 / size)
+
+
+def test_cash_in_every_window_and_too_few_months_are_refused():
+    x = pd.Series(0.0, index=DAYS)
+    x.iloc[-1] = 0.01  # it moves only on the very last day
+    with pytest.raises(bk.BasketError, match="只有现金"):
+        bk.basket(x.to_frame("a"))
+    short = made_up(5, 0.5, 0.1)
+    with pytest.raises(bk.BasketError, match="至少要有 48 个月"):
+        bk.basket(short[: MONTHS[46].end_time].to_frame("a"))
+    assert len(bk.basket(short[: MONTHS[47].end_time].to_frame("a")).path) == 12
+
+
+def test_the_menu_starts_with_the_default_and_an_old_name_leads_to_it():
+    assert list(bk.WEIGHTINGS) == ["equal_vol", "equal_risk"]
+    assert [w.zh for w in bk.WEIGHTINGS.values()] == ["风险平分", "算上相关性"]
     assert bk.DEFAULT == "equal_vol"
-    assert bk.RENAMED == {"least_vol": "most_diversified"}
-    assert not set(bk.RENAMED) & set(bk.WEIGHTINGS)
+    assert bk.RENAMED == {
+        "most_diversified": "equal_vol",
+        "equal_money": "equal_vol",
+        "least_vol": "equal_vol",
+    }
+    assert set(bk.RENAMED) == set(bk.OLD) and not set(bk.OLD) & set(bk.WEIGHTINGS)
 
 
 @pytest.mark.parametrize("clocks", [None, {"a": "open", "b": "close"}])
@@ -171,16 +234,41 @@ def test_a_book_and_its_mirror_leave_nothing_to_bring_to_ten_percent(clocks):
         bk.basket(pd.DataFrame({"a": x, "b": -x}), "equal_vol", clocks)
 
 
-def test_one_strategy_is_itself_and_a_flat_one_is_refused():
+def test_one_strategy_is_sized_by_its_own_past_and_a_flat_one_is_refused():
     a = made_up(5, 0.6, 0.03)
     for method in bk.WEIGHTINGS:
         out = bk.basket(a.to_frame("a"), method)
         assert out.weights["a"] == pytest.approx(1.0)
-        assert sharpe(out.daily) == pytest.approx(0.6)
+        size = [
+            a[a.index.to_period("M").isin(MONTHS[k - 36 : k])].std() * np.sqrt(252)
+            for k in range(36, 120)
+        ]
+        assert np.allclose(out.path["a"], 0.10 / np.array(size))
     with pytest.raises(bk.BasketError, match="没有动过"):
         bk.basket(bk.align({"a": a, "b": 0.0 * a}))
     with pytest.raises(bk.BasketError, match="没有这种加权办法"):
         bk.basket(a.to_frame("a"), "best_past_return")
+
+
+def test_hindsight_is_one_size_for_all_years_read_from_those_years(four):
+    f = bk.align({"a": four["a"], "c": four["c"]})
+    f = f[f.index.to_period("M") >= MONTHS[36]]
+    out = bk.hindsight(f)
+    r = f["a"].corr(f["c"])
+    assert out.weights.tolist() == [0.5, 0.5]
+    assert out.path.nunique().tolist() == [1, 1] and len(out.path) == 84
+    assert out.times["a"] / out.times["c"] == pytest.approx(f["c"].std() / f["a"].std())
+    # at one volatility the two halves make (S1 + S2) / sqrt(2 (1 + r))
+    by_hand_ = (sharpe(f["a"]) + sharpe(f["c"])) / np.sqrt(2 * (1 + r))
+    assert sharpe(out.daily) == pytest.approx(by_hand_)
+    assert out.daily.std() * np.sqrt(252) == pytest.approx(0.10)
+
+
+def test_shrunk_is_the_same_estimator_as_scikit_learns():
+    rng = np.random.default_rng(0)
+    for n, p in ((2, 2), (3, 6), (12, 3), (36, 12), (200, 4)):
+        x = rng.normal(size=(n, p)) @ rng.normal(size=(p, p))
+        assert np.allclose(bk._shrunk(x), sklearn_shrunk(x)[0], rtol=1e-10)
 
 
 # ---------------------------------------------------------------- the numbers
@@ -209,12 +297,12 @@ def test_a_market_that_does_not_cover_the_years_is_refused(four):
 def test_a_sharpe_ratio_by_months_counts_the_full_months_only(four):
     a = four["a"]  # ten years of months, the first and the last in full
     full = (1 + a).groupby([a.index.year, a.index.month]).prod().iloc[1:-1] - 1
-    by_hand = full.mean() / full.std() * np.sqrt(12)
-    assert len(full) == 118 and bk.sharpe_by_months(a) == pytest.approx(by_hand)
+    by_hand_ = full.mean() / full.std() * np.sqrt(12)
+    assert len(full) == 118 and bk.sharpe_by_months(a) == pytest.approx(by_hand_)
     # those two may be cut short, so what they hold does not count
     cut = a["2010-01-20":"2019-12-10"].copy()
     cut[:"2010-01"] = cut["2019-12":] = 0.05
-    assert bk.sharpe_by_months(cut) == pytest.approx(by_hand)
+    assert bk.sharpe_by_months(cut) == pytest.approx(by_hand_)
 
 
 def test_which_way_the_months_differ_from_the_days():
@@ -293,8 +381,6 @@ def test_a_little_helps_exactly_when_the_hurdle_is_cleared(own):
 
 
 def test_the_gaps_t_is_the_t_of_the_return_beyond_the_pool():
-    import statsmodels.api as sm
-
     pool, new = made_up(7, 0.5, 0.10), made_up(9, 0.9, 0.12)
     new = new + 0.6 * pool
     fit = sm.OLS(new, sm.add_constant(pool)).fit()
@@ -303,30 +389,69 @@ def test_the_gaps_t_is_the_t_of_the_return_beyond_the_pool():
     assert t == pytest.approx(fit.tvalues.iloc[0], rel=0.01)
 
 
+def test_beyond_the_pool_is_the_monthly_regression_with_newey_west(four):
+    own, pool = four["a"] + 0.3 * four["c"], four["c"]
+    months = bk.monthly(pd.DataFrame({"own": own, "pool": pool}))
+    fit = sm.OLS(months["own"], sm.add_constant(months["pool"])).fit(
+        cov_type="HAC", cov_kwds={"maxlags": 4, "use_correction": False}
+    )
+    extra, error, lags = bk.beyond_pool(own, pool)
+    assert lags == 4  # floor(4 x (120 / 100) ^ (2 / 9))
+    assert extra == pytest.approx(fit.params["const"] * 12)
+    assert error == pytest.approx(fit.bse["const"] * 12)
+
+
+def test_the_pool_over_again_has_nothing_left_to_tell_from_luck(four):
+    extra, error, _ = bk.beyond_pool(four["a"], four["a"])
+    assert extra == pytest.approx(0.0, abs=1e-12) and error == 0.0
+
+
+def test_seen_reads_the_t_against_one_point_six_five():
+    assert [bk.seen(t) for t in (1.66, 1.65, 0.0, -1.65, -1.66, np.nan)] == [
+        1,
+        0,
+        0,
+        0,
+        -1,
+        0,
+    ]
+
+
 def test_against_the_pool_before_and_after(four):
     both = {"a": four["a"], "b": four["b"]}
     out = bk.against_pool("b", both, four["market"])
-    assert (out.first, out.last, out.months) == ("2010-01-01", "2019-12-31", 120)
-    assert out.own["sharpe"] == pytest.approx(sharpe(four["b"]))
-    assert out.before["sharpe"] == pytest.approx(sharpe(four["a"]))
     f = bk.align(both)
-    assert out.after["sharpe"] == pytest.approx(sharpe(bk.basket(f).daily))
-    assert (out.money, out.risk) == pytest.approx(
-        (four["a"].std() / (four["a"].std() + four["b"].std()), 0.5)
-    )
-    own = f / f.std()
-    small = 0.9 * own["a"] + 0.1 * own["b"]
+    after, before, alone = bk.basket(f), bk.basket(f[["a"]]), bk.basket(f[["b"]])
+    days = after.daily.index
+    assert (out.first, out.last) == (f"{days[0]:%Y-%m-%d}", f"{days[-1]:%Y-%m-%d}")
+    assert (out.first, out.months) == ("2013-01-01", 84)
+    assert out.own["sharpe"] == pytest.approx(sharpe(alone.daily))
+    assert out.before["sharpe"] == pytest.approx(sharpe(before.daily))
+    assert out.after["sharpe"] == pytest.approx(sharpe(after.daily))
+    assert out.money == pytest.approx(after.times["b"] / after.times.sum())
+    assert out.risk == pytest.approx(0.5)
+    small = 0.9 * before.daily + 0.1 * alone.daily
     assert out.little["sharpe"] == pytest.approx(sharpe(small))
     # what the small step takes of the risk: its part of the months' variance, with both at one volatility
     r = out.corr["month"].value
     part = 0.1 * (0.1 + 0.9 * r) / (0.1**2 + 0.9**2 + 2 * 0.1 * 0.9 * r)
-    assert out.little_risk == pytest.approx(part) and 0 < part < 0.1
-    assert out.line == pytest.approx(out.corr["month"].value * out.before["sharpe"])
+    assert out.little_risk == pytest.approx(part) and 0 < abs(part) < 0.1
+    money = 0.1 * alone.times["b"] / alone.vol_before
+    rest = 0.9 * before.times["a"] / before.vol_before
+    assert out.little_money == pytest.approx(money / (money + rest))
+    assert out.line == pytest.approx(r * out.before["sharpe"])
     assert (out.gap > 0) == (out.own["sharpe"] > out.line)
-    lost = bk.monthly(own * 0.10 / np.sqrt(252)) < 0  # each at 10% volatility
-    month = bk.monthly(f.join(four["market"].rename("m")))["m"]
-    bad = month <= month.quantile(0.10)
-    assert bad.sum() == 12  # the market's worst tenth of 120 months
+    # the answer: what b's months earn beyond the part that moves with the pool's
+    pair = bk.monthly(pd.DataFrame({"own": alone.daily, "pool": before.daily}))
+    fit = sm.OLS(pair["own"], sm.add_constant(pair["pool"])).fit(
+        cov_type="HAC", cov_kwds={"maxlags": 3, "use_correction": False}
+    )
+    assert out.extra == pytest.approx(fit.params["const"] * 12)
+    assert out.error == pytest.approx(fit.bse["const"] * 12)
+    assert out.t == pytest.approx(fit.tvalues["const"])
+    lost = pair < 0
+    m = bk.monthly(four["market"][days].to_frame("m"))["m"]
+    bad = m <= m.quantile(0.10)
     assert out.both_lost == lost[bad].all(axis=1).sum() > 0
     assert set(out.corr) == set(bk.KINDS)
     with pytest.raises(bk.BasketError, match="池子是空的"):
@@ -342,43 +467,19 @@ def test_a_pool_of_two_is_weighted_as_the_method_says(four, method):
     assert out.before["sharpe"] == pytest.approx(sharpe(before.daily))
     assert out.money == pytest.approx(after.times["c"] / after.times.sum())
     assert out.risk == pytest.approx(after.risk["c"])
-    known = out.own["sharpe"], out.before["sharpe"], out.corr["month"].value
-    assert out.t == pytest.approx(bk.hurdle(*known, 10.0)[2], rel=0.01)  # ten years
     assert np.isnan(out.both_lost)  # no market, no bad months to count in
 
 
-def test_a_pool_whose_members_end_their_day_at_different_hours():
-    """Its own Sharpe ratio, and that of the pool with a little of a newcomer, take the volatility the months show."""
-    f = two_clocks().assign(new=made_up(9, 0.3, 0.2))
-    clocks = {"close": "close", "open": "open", "new": "close"}
-    out = bk.against_pool("new", dict(f.items()), clocks=clocks)
-    pool = bk.basket(f[["close", "open"]], clocks=clocks)
-    assert pool.vol_times > 1.1
-    assert out.before["sharpe"] == pytest.approx(sharpe(pool.daily) / pool.vol_times)
-    ten = pd.DataFrame({"pool": pool.daily, "new": f["new"] / 2})  # both at 10%
-    r = bk.monthly(ten).corr().at["pool", "new"]
-    mean = (0.9 * ten["pool"] + 0.1 * ten["new"]).mean() * 252
-    vol = 0.10 * np.sqrt(0.81 + 0.01 + 2 * 0.09 * r)
-    assert out.little["sharpe"] == pytest.approx(mean / vol)
+def test_half_the_risk_of_a_wild_one_is_little_of_the_money(four):
+    out = bk.against_pool("c", {"a": four["a"], "c": four["c"]})
+    assert out.risk == pytest.approx(0.5)
+    assert out.money < 0.2 and out.little_money < 0.02
 
 
-def test_half_the_money_is_not_half_the_risk(four):
-    """At equal money the newcomer gets half of it, and nearly all the risk when it moves four times as much."""
-    both = {"a": four["a"] / four["a"].std(), "b": 4 * four["b"] / four["b"].std()}
-    both = {k: v / 1000 for k, v in both.items()}
-    out = bk.against_pool("b", both, method="equal_money")
-    r = float(both["a"].corr(both["b"]))
-    assert out.money == pytest.approx(0.5)
-    assert out.risk == pytest.approx((16 + 4 * r) / (17 + 8 * r))
-    # and one part of it to nine of the pool, both at 10% volatility, is a fortieth of the money beside nine tenths
-    assert out.little_money == pytest.approx(0.025 / 0.925)
-
-
-def test_a_small_step_of_the_pool_itself_is_a_tenth_and_one_against_it_less_than_none(
-    four,
-):
+def test_a_copy_of_the_pool_adds_nothing_and_a_mirror_takes_risk_off(four):
     same = bk.against_pool("b", {"a": four["a"], "b": four["a"]})
     assert same.little_risk == pytest.approx(0.1)
+    assert bk.seen(same.t) == 0 and np.isnan(same.t)
     against = bk.against_pool("b", {"a": four["a"], "b": four["c"] / 90 - four["a"]})
     r = against.corr["month"].value
     assert r < -0.9 and against.little_risk == pytest.approx(
@@ -426,14 +527,124 @@ def test_a_basket_on_two_clocks_is_not_made_to_look_calm():
     clocks = {"close": "close", "open": "open"}
     fooled, right = bk.basket(f), bk.basket(f, clocks=clocks)
     assert fooled.vol_before < 0.09 and fooled.vol_times == 1.0
-    assert right.vol_before == pytest.approx(0.10, rel=0.03)
+    assert right.vol_before == pytest.approx(0.10, rel=0.08)
     assert right.vol_times == pytest.approx(right.vol_before / fooled.vol_before)
+    told = bk.hindsight(f, clocks=clocks)
     r = bk.correlations(f)["month"].values.at["close", "open"]
-    by_hand = (sharpe(f["close"]) + sharpe(f["open"])) / np.sqrt(2 * (1 + r))
-    out = bk.numbers(right.daily.to_frame("b"), vol_times={"b": right.vol_times})
-    assert out.at["b", "sharpe"] == pytest.approx(by_hand, rel=0.01)
+    by_hand_ = (sharpe(f["close"]) + sharpe(f["open"])) / np.sqrt(2 * (1 + r))
+    out = bk.numbers(told.daily.to_frame("b"), vol_times={"b": told.vol_times})
+    assert out.at["b", "sharpe"] == pytest.approx(by_hand_, rel=0.01)
     assert out.at["b", "vol"] == pytest.approx(0.10)
     assert bk.basket(f, clocks=dict.fromkeys(f, "open")).vol_times == 1.0
     added = bk.against_pool("open", dict(f.items()), clocks=clocks)
-    assert added.after["sharpe"] == pytest.approx(out.at["b", "sharpe"])
+    assert added.after["sharpe"] == pytest.approx(sharpe(right.daily) / right.vol_times)
     assert added.little["vol"] == pytest.approx(0.10)
+
+
+def test_a_pool_whose_members_end_their_day_at_different_hours():
+    """Its own Sharpe ratio, and that of the pool with a little of a newcomer, take the volatility the months show."""
+    f = two_clocks().assign(new=made_up(9, 0.3, 0.2))
+    clocks = {"close": "close", "open": "open", "new": "close"}
+    out = bk.against_pool("new", dict(f.items()), clocks=clocks)
+    pool = bk.basket(f[["close", "open"]], clocks=clocks)
+    alone = bk.basket(f[["new"]])
+    assert pool.vol_times > 1.1
+    assert out.before["sharpe"] == pytest.approx(sharpe(pool.daily) / pool.vol_times)
+    ten = pd.DataFrame({"pool": pool.daily, "new": alone.daily})  # both at 10%
+    r = bk.monthly(ten).corr().at["pool", "new"]
+    mean = (0.9 * ten["pool"] + 0.1 * ten["new"]).mean() * 252
+    vol = 0.10 * np.sqrt(0.81 + 0.01 + 2 * 0.09 * r)
+    assert out.little["sharpe"] == pytest.approx(mean / vol)
+
+
+# ---------------------------------------------------------------- the three ticks (G293 section F)
+def told(
+    moves=0.2,
+    fall=(-0.27, -0.20),
+    halves=((-0.2, -0.2), (-0.27, -0.2)),
+    share=(0.5, 0.6),
+):
+    """What :func:`bk.three_ticks` reads of a comparison, typed by hand: (pool alone, pool with the newcomer)."""
+    before, after = ({"max_dd": fall[i], "sharpe": share[i]} for i in (0, 1))
+    return SimpleNamespace(moves=moves, halves=halves, before=before, after=after)
+
+
+@pytest.mark.parametrize(
+    "moves, yes",
+    [(0.39, True), (-0.39, True), (0.4, False), (0.93, False), (-0.93, False)],
+)
+def test_tick_one_is_how_closely_it_moves_with_a_member_either_way(moves, yes):
+    assert bk.three_ticks(told(moves=moves), 0.4)[0] is yes
+
+
+@pytest.mark.parametrize(
+    "fall, halves, yes",
+    [
+        ((-0.27, -0.27), ((-0.2, -0.2), (-0.27, -0.27)), True),  # no deeper at all
+        (
+            (-0.27, -0.2701),
+            ((-0.2, -0.2), (-0.27, -0.27)),
+            False,
+        ),  # deeper over all the years
+        (
+            (-0.27, -0.2),
+            ((-0.2, -0.209), (-0.27, -0.2)),
+            True,
+        ),  # one half deeper by under a point
+        ((-0.27, -0.2), ((-0.2, -0.212), (-0.27, -0.2)), False),  # by over a point
+        (
+            (-0.27, -0.2),
+            ((-0.2, -0.2), (-0.27, -0.282)),
+            False,
+        ),  # the later half counts too
+    ],
+)
+def test_tick_two_is_the_deepest_fall_over_all_years_and_in_each_half(
+    fall, halves, yes
+):
+    assert bk.three_ticks(told(fall=fall, halves=halves), 0.4)[1] is yes
+
+
+@pytest.mark.parametrize(
+    "share, yes", [((0.5, 0.5), True), ((0.5, 0.501), True), ((0.5, 0.499), False)]
+)
+def test_tick_three_is_what_a_unit_of_risk_earns(share, yes):
+    assert bk.three_ticks(told(share=share), 0.4)[2] is yes
+
+
+def test_the_deepest_fall_is_also_told_for_each_half_of_the_days(four):
+    out = bk.against_pool("c", {k: four[k] for k in "abc"})
+    held = bk.basket(bk.align({k: four[k] for k in "abc"})).daily
+    without = bk.basket(bk.align({k: four[k] for k in "ab"})).daily
+    half = len(held) // 2
+
+    def deepest(
+        x,
+    ):  # that stretch at 10% volatility on its own, from 1 on the day before
+        x = x * 0.10 / (x.std() * np.sqrt(252))
+        grown = np.concatenate([[1.0], np.cumprod(1 + x.to_numpy())])
+        return float((grown / np.maximum.accumulate(grown) - 1).min())
+
+    for days, pair in zip((slice(None, half), slice(half, None)), out.halves):
+        assert pair == pytest.approx(
+            (deepest(without.iloc[days]), deepest(held.iloc[days]))
+        )
+
+
+def test_moves_is_with_the_member_it_moves_most_with_over_every_common_year(four):
+    a, b = four["a"], four["b"]
+    new = made_up(9, 0.1, 0.01) - a  # nearly the mirror of the first member
+    out = bk.against_pool("new", {"a": a, "b": b, "new": new})
+    by_month = [(1 + x).groupby(x.index.to_period("M")).prod() - 1 for x in (new, a, b)]
+    with_a, with_b = by_month[0].corr(by_month[1]), by_month[0].corr(by_month[2])
+    assert with_a < 0 and abs(with_a) > abs(with_b)
+    assert out.moves == pytest.approx(
+        with_a
+    )  # all 120 months, the 36 the first sizes are read from too
+
+
+def test_the_months_a_newcomer_had_nothing_to_be_sized_by_are_counted(four):
+    late = four["b"].copy()
+    late[late.index.to_period("M") < MONTHS[40]] = 0.0
+    assert bk.against_pool("b", {"a": four["a"], "b": late}).idle == 5
+    assert bk.against_pool("b", {"a": four["a"], "b": four["b"]}).idle == 0

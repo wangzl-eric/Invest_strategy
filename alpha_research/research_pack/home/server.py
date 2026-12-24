@@ -50,6 +50,8 @@ _TOPIC = re.compile(r"^/topic/(IDEA-\d{3})(/family)?/?$")
 _BASKET = re.compile(r"^/basket/(look|keep|drop)$")
 FRAMES = "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*"
 MOST_BYTES = 2048  # of a POST's body
+#: for the one file whose name holds its version; every other answer is read again each time
+KEPT = "public, max-age=31536000, immutable"
 Reply = Tuple[int, str, bytes]
 #: a saved copy of the home page sends the reader to the live one
 _TO_HOME = (
@@ -167,6 +169,9 @@ class App:
         if path in ("/findings", "/findings/"):  # the findings library (G247)
             v = self.home.view()
             return self._html(findings_view.page_html(v, self.links("", v)))
+        # the chart library as a file of its own, which the browser keeps (G293)
+        if path == basket.PLOTLY_URL:
+            return 200, "text/javascript; charset=utf-8", basket.plotly_library()
         if path in ("/reading", "/reading/") and column.folder(self.data).is_dir():
             now = datetime.now(SGT)  # notes on research reports (G298), read live
             return self._html(column.page_html(self.data, self.links(), now))
@@ -390,6 +395,8 @@ def _handler(app: App, port: int):
                         if asked.rstrip("/") == "/basket":
                             # its script records what was looked at, so no other site may load it in a frame
                             extra = {"Content-Security-Policy": FRAMES}
+                        elif asked == basket.PLOTLY_URL:
+                            extra = {"Cache-Control": KEPT}
                 except (
                     Exception
                 ) as exc:  # noqa: BLE001 — one bad request must not end the server
@@ -432,7 +439,7 @@ def _handler(app: App, port: int):
             self.send_response(status)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", extra.pop("Cache-Control", "no-store"))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "same-origin")
             for name, value in extra.items():
@@ -474,8 +481,26 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
     reading = [readclone.Status()]
     app.home.reading = lambda: reading[0]
 
+    warmed = [""]
+
+    def warm() -> None:
+        """The pages' view and the basket's curves, made before anyone asks: after a restart, and when main moved on
+        (G293). Nothing is written; a look at a basket is recorded by the page's own script.
+        """
+        try:
+            sha = app.home.src.sha()
+            if sha != warmed[0]:
+                v = app.home.view()
+                app.basket.page(v, app.links("", v), "")
+                warmed[0] = sha
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001 — what cannot be made now is made when it is asked for
+            print(f"预热失败：{type(exc).__name__}: {exc}", flush=True)
+
     def fetching() -> None:
         while not stop.is_set():
+            warm()  # before the fetch, which can be slow: a restart is paid for here, not by the first request
             app.home.fetch_error = app.home.src.fetch()
             app.home.fetch_github()
             reading[
@@ -492,6 +517,7 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
                 OSError,
             ) as exc:  # a git failure is shown by the fetch line, never fatal
                 rebuilder.status.problem = str(exc)[:200]
+            warm()  # again, where the fetch brought new commits
             stop.wait(FETCH_EVERY)
 
     if fetch:
