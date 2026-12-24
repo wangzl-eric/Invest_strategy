@@ -2,6 +2,8 @@
 
 *2026-12-07 · researcher afml-etf-meta, plan goal G67 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 91d13a6 before any data run) · checks: [checks.py](checks.py) (committed 11d3674 before the looks) · looks: [run_looks.py](run_looks.py), [p7_looks.json](p7_looks.json) · panels: [run_panels.py](run_panels.py), [data/panels.json](data/panels.json) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. Made-up markets are no evidence (DX155). IDEA-075, reason in force: trading every release earns about 8.3 bp a session; cost alone does not decide it (about 4 bp a round trip in one liquid fund); Fed decision days earn more, but that form was picked after three looks and only the years from 2022 are unseen; the owner's word of 2026-12-22 not to run it stands (lead, 2026-12-23).
+
 ## 1. Economic logic
 
 A scheduled FOMC decision, CPI release or payroll report resolves a block of macro uncertainty in
@@ -23,6 +25,8 @@ So the return is paid on days that are not much riskier for equities, which read
 uncertainty-resolution account (Hu, Pan, Wang & Zhu 2022) than like a premium for a larger jump.
 
 ## 2. Implications: results
+
+> Which day: `high_vol` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 | check | link | implication | refuted if | result | key numbers |
@@ -167,7 +171,7 @@ the plan's one-session pre window, which is why `pre_t` is near zero; read as de
 Recommendation: spec
 Reason: The trace holds (VIX falls over every kind of announcement session, FOMC $t$ −3.6) and all three training-period looks are positive, two of the three significant (P7-1 $t$ 2.36, P7-2 FOMC $t$ 2.86, P7-3 2015–2021 $t$ 1.87), while the pressure link only reached two thirds of its line (first-component share +0.02 against +0.03) and equity announcement days are barely riskier than other days, so by the plan's rule the chain is inconclusive but the premium itself is there; one pre-registered spec on the 30 hold-free equity and commodity ETFs, with the month-end flag as a control and FOMC sessions as its own variant, is the test that settles it.
 Concluded: 2026-12-07
-Lead decision: close (lead, 2026-12-23). Stays closed. Trading every release earns about 8.3 bp a session and costs 9.5 bp. Only Fed decision days are left, about 21 bp, but that form was picked after three looks and only the years from 2022 are unseen. The owner's word of 2026-12-22 not to run it stands.
+Lead decision: close (lead, 2026-12-23). Stays closed. Trading every release earns about 8.3 bp a session. A round trip costs 9.5 bp in the median equity ETF at a 1,149 dollar order, but about 4 bp in one liquid S&P 500 fund at 10,000 dollars or more, so cost alone does not decide it (corrected 2026-12-24). Fed decision days earn more, about 21 bp, but that form was picked after three looks and only the years from 2022 are unseen. The owner's word of 2026-12-22 not to run it stands.
 
 Earlier decision: spec (lead, 2026-12-07)
-Earlier decision after the spec's power read (G83): close (lead, 2026-12-08). The cost-aware pass probability is 0.00 at the prior under screen rule sets 2 and 3 (0 of 200 paths; at most 0.025 at any premium tried), so the spec stays unrun.
+Earlier decision after the spec's power read (G83): close (lead, 2026-12-08). The cost-aware pass probability is 0.00 at the prior under screen rule sets 2 and 3 (0 of 200 paths; at most 0.025 at any premium tried), so the spec stays unrun. (History: made-up paths are no evidence, DX155, and the pass chance was abolished on 2026-12-21, DX165.)

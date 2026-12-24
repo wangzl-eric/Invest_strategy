@@ -61,6 +61,8 @@ Checked against the data: [failtest.md](failtest.md).
 
 Vol matching de-levered the **ungated** book (k = 0.456); mean gate 0.753.
 
+The gate is read at month-end rebalances only. Of the 961 days on which the SPY gate was off, the book still held SPY (over 1% of its money) on 275, with 4% of its money in it on average over the 961 days (60% without the gate). (Counted on 2026-12-24 from the saved gate and weights of the recorded run.)
+
 ## Books
 
 | | ungated (raw) | gated (raw) | ungated (vol-matched) | gated (vol-matched) |

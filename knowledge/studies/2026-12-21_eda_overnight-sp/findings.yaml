@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: risk_warning
-  - zh: '隔夜跳空的风险是真的，却没人为它付钱：2001 年 9 月休市后开盘 −8.2%，2020-03-16 开盘 −10.4%，隔夜组合亏 23% 和 38%，全天持有只亏 10% 和 34%。'
+  - zh: '隔夜跳空的风险是真的，但看不到越危险给得越多：2001 年 9 月休市后开盘 −8.2%，2020-03-16 开盘 −10.4%，隔夜组合亏 23% 和 38%，全天持有只亏 10% 和 34%。'
     where: "§9 Why, in the data"
     product: [equity]
     driver: [other]

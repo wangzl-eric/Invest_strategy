@@ -37,8 +37,8 @@ gate rule: [`gate_rule_note.md`](gate_rule_note.md).
 
 - *Economic rationale:* equity, duration, credit, inflation-linked and commodity holders each earn a premium for a
   different bad time; trend and carry are two more premia from the literature whose bad times differ again (carry, as
-  built, is contested). Seven sleeves at
-  equal risk keep any one premium from dominating, so the loss in any single kind of crisis is a fraction of the
+  built, is contested). Seven sleeves that
+  aim at equal risk are meant to keep any one premium from dominating, so the loss in any single kind of crisis is a fraction of the
   60/40's, whose risk is about nine-tenths equity. Trend earns in slow bear markets, when the core loses.
 - *What it earns:* **both**. Risk premia for the core and the carry sleeve: equity holders bear recession risk,
   duration holders inflation and rate risk (more of it, and better paid, when the curve is steep), credit holders
@@ -98,8 +98,9 @@ one study for it and one against.
 factory drawdown tiers (-10% halve, -20% flatten) with the owner's re-entry rules of 2026-11-04; idle money in
 SGOV (BIL before SGOV traded). Monthly, executed at the next open, IBKR Tiered plus 5 bps.
 
-**Equal risk per sleeve, not per component.** ERC across the seven sleeves gives each premium one vote, about a
-seventh of the risk each; it is the allocator's default and adds no parameter. The alternative, a third each to core,
+**Equal risk per sleeve, not per component.** ERC across the seven sleeves aims at one vote for each premium, about a
+seventh of the risk each; it is the allocator's default and adds no parameter. The 25% cap per ETF acts after that step, so
+the real shares would not be equal. They are not known, because the book has not been run. The alternative, a third each to core,
 trend and carry, would put a third of the book's risk on one duration-timing signal across five highly correlated
 bond ETFs.
 
@@ -107,8 +108,8 @@ bond ETFs.
 1. The trend *gate* is gone. It scaled the core by $\mathrm{clip}(z, 0, 2)/2$, so the book held about half its
    target in cash and realised 2.5% volatility against a 10% target, and it could only cut, never earn from a
    downtrend. Trend is now its own sleeve that can be short, as in the published rule. The recorded book's edge was
-   the 2008 crash: before the recorded review's walk-forward out-of-sample span its Sharpe was 0.75 against 0.43 for
-   60/40, inside the span (2013-06-28 to 2025-03-24) 0.34 against 0.74 (re-read of a recorded run,
+   the 2008 crash: before the later sub-periods of the recorded review its Sharpe was 0.75 against 0.43 for
+   60/40, inside them (2013-06-28 to 2025-03-24) 0.34 against 0.74 (re-read of a recorded run,
    [`reread/reread.md`](reread/reread.md)). A cash-heavy gate earns little in calm markets; the trend and carry
    sleeves are there to earn in them. **What this costs on our own years (2026-12-13):** in study G120's
    rebuild (2005-09 to 2025-03) the old book has a Sharpe of 0.49. Taking the gate out leaves 0.34. Keeping the gate and
@@ -158,7 +159,8 @@ the risk; and the factory's -10% halve tier remains a backstop live.
   costs (Asness et al. 2012) and 0.50 after trading costs, without borrowing (Anderson et al. 2012), both 1926-2010. The
   first version quoted "0.7-1.0" from memory; no study we have read since reports that for a held, diversified book. It gives
   $\rho_{95} = 4.63$ and a target of 2.16%, rounded down to **2.1%, the manifest's `vol_target`**. It is fixed
-  before any return of this book was computed.
+  before any return of this book was computed. *Note, 2026-12-24:* this size comes from simulated paths at an assumed
+  Sharpe of 0.5. Since DX155 made-up paths no longer decide, so it must be set again from real history before any run.
 - *After the review:* the rule is re-applied to the review's daily returns, up to the research clock. If it gives less
   than 2.1%, the paper size scales down. If more, the size stays: no leverage on a backtest result. Either way the
   manifest does not change; this is sizing, not a new spec.

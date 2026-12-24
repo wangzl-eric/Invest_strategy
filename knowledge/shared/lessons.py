@@ -49,11 +49,19 @@ LIMITS = {
     "zh_touched": 110,
     "zh_found": 70,
     "zh_guard": 90,
+    "zh_blind": 60,
     "zh_use": 90,
     "evidence": 40,
 }
 TEXTS = {
-    "mistakes": ("zh_title", "zh_what", "zh_touched", "zh_found", "zh_guard"),
+    "mistakes": (
+        "zh_title",
+        "zh_what",
+        "zh_touched",
+        "zh_found",
+        "zh_guard",
+        "zh_blind",
+    ),
     "markets": ("zh_title", "zh_what", "zh_use", "evidence"),
     "work": ("zh_title", "zh_what"),
 }
@@ -236,7 +244,7 @@ th{{font-size:13.5px;color:#4b5764;border-bottom:2px solid #c9d2dc}}
 .item{{border-bottom:1px solid #d5dce3;padding:12px 0}} .item p{{margin:3px 0}}
 @media(max-width:700px){{
  body{{padding:14px 14px 50px}} h1{{font-size:22px}} h2{{font-size:19px}} .box{{padding:12px 14px}}
- table.stack thead{{display:none}} table.stack,table.stack tbody,table.stack tr,table.stack td{{display:block;width:auto!important}}
+ table.stack thead{{display:none}} table.stack,table.stack tbody,table.stack tr,table.stack td{{display:block;width:auto!important;max-width:none!important}}
  table.stack tr{{border-bottom:2px solid #c9d2dc;padding:10px 0}} table.stack td{{border:0;padding:3px 0}}
  table.stack td[data-h]::before{{content:attr(data-h);display:block;font-size:13px;font-weight:650;color:#4b5764}}
 }}

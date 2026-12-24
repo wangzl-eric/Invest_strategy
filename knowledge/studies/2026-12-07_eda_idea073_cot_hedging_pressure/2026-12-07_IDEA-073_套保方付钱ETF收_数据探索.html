@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="0eb1f720c369bcbbc9163b78ee0c69fe418b18fd37bdc15304af1505e7f25cfc">
+<meta name="source-sha256" content="b71bfa84efd8c03f8dd398a0c5e6b8ea9101295b7b691679e06225b35e0b346f">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="9decd22f20ea150c82776769d394d23bc2c75700919bb807ecaa4f3e1f7331d7">
+<meta name="front-sha256" content="8be2f894161fcdb39c148ca1b94ed63a5dbf710c2fca882790497235dae628c9">
 <title>IDEA-073 套保方付的钱，能用对应的 ETF 收到吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -69,6 +69,7 @@ body>#zh-front{padding-top:20px}
 <h1 id="zh-idea-073-套保方付的钱能用对应的-etf-收到吗">IDEA-073 套保方付的钱，能用对应的 ETF 收到吗？</h1>
 <p class="answer">结论：付钱的人确实看得见，ETF 也跟得上期货，但按“谁套保最急”给市场排名次，名次常年几乎不变，等于一直押同几个市场，所以没有单独拿去检验。</p>
 <p>这一页只写文字，不写数字；数字在下面的英文原文里。这次也没有看过这个排名之后赚不赚钱。</p>
+<p>下面英文原文里拿“通过概率”“检验力”当理由的地方是历史：这条规矩 2026-12-21 已废除（DX165），不是现在的理由。</p>
 <h2 id="zh-想法">想法</h2>
 <p>矿商、农场主、炼油厂要提前锁定价格，不管期货便宜还是贵都得卖。愿意接过这份价格风险的人，应该拿到一点报酬。套保越急、越一边倒，报酬就该越高。</p>
 <p>这份报酬能长期存在，因为套保是生意上的需要，不是对行情的判断。如果指数基金和趋势资金抢着来接，报酬就会变薄；遇到熊市、美元大涨或波动突然放大，接货的人也可能一起亏。</p>
@@ -197,10 +198,13 @@ body>#zh-front{padding-top:20px}
 <p>原文里有一条理由是“样本太窄，检验多半看不出效果”。这把尺子已在 2026-12-21 停用。名次几乎不动、大部分能用已知特征解释，这两条仍然成立。</p>
 <p>IDEA-067 后来只做货币，并且已经关闭，所以现在没有东西可配。现在的决定以卡片页为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-07 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda.md">knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-07 写的，后来加过带日期的更正，最近一次 2026-12-24）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda.md">knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-073-hedging-pressure-from-the-cot-across-commodity-and-treasury-etfs">EDA — IDEA-073 hedging pressure from the COT across commodity and Treasury ETFs</h1>
 <p><em>2026-12-07 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (none used) (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda_plan.md">eda_plan.md</a> (committed and pushed before the COT reports were downloaded) · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/eda.ipynb">eda.ipynb</a></em></p>
+<blockquote>
+<p><strong>Note 2026-12-24:</strong> the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-073, reason in force: kept as an input only: known fixed traits explain 72% of its ranking, so it is nearly a fixed tilt.</p>
+</blockquote>
 <p><strong>In one paragraph.</strong> The data support the chain. Commercials are net short in 7 of 10 commodity markets in 60% or
 more of weeks. Their weekly changes are mirrored by speculators (median correlation <strong>−0.93</strong> over the 14 markets).
 The 14 ETFs track their CME front legs (monthly correlation 0.90 to 0.99). By the plan's reading rule the mechanism
@@ -232,10 +236,13 @@ months positive). It is linked to the curve but carries mostly its own informati
 market's own past mean (post hoc) leaves a ranking that still has 12-month autocorrelation 0.68.</li>
 </ul>
 <h2 id="2-implications-results">2. Implications: results</h2>
+<blockquote>
+<p>Which day: <code>high_vol</code>, <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. By the own day the gap inside <code>vol_spike</code> is +0.0006 instead of +0.0012. (Line added 2026-12-24.)</p>
+</blockquote>
 <!-- eda-checks:start -->
 
 <blockquote>
-<p><strong>Failure conditions not found in the data:</strong> markets_fall_together_in_bear (equity_bear), speculators_cut_after_vol_spike (vol_spike).</p>
+<p><strong>Failure rows refuted by their own line (read each row for which way it was asked):</strong> markets_fall_together_in_bear (equity_bear), speculators_cut_after_vol_spike (vol_spike).</p>
 </blockquote>
 <table>
 <thead>

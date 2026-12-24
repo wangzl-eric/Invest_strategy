@@ -15,5 +15,5 @@ inputs:
     check: signed-off
 report: eda.md
 ideas: [IDEA-086]
-verdict: "narrow — the equity half holds (23 of 27 crisis months equity-led; the recorded gate off before the trough in every slow and middle SPY bear); the bond half does not (4 bond-led months; P7-1 IC -0.07, t -0.82; the bond gate removed the cushion in 2015 and 2018-Q4); power 0.350 at n_trials 4"
+verdict: "narrow — the equity half holds (23 of 27 crisis months equity-led; the recorded gate off before the trough in every slow and middle SPY bear); the bond half does not (4 bond-led months; P7-1 IC -0.07, t -0.87 at the right lag, recorded -0.82; the bond gate removed the cushion in 2015 and 2018-Q4); power 0.350 at n_trials 4 Note 2026-12-24: the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-086, reason in force: the narrowed form was tested and did not meet the test (t 1.47, adjusted p 0.154)."
 next_step: "none: narrowed by the lead (2026-12-11), tested once on 2026-12-12 (G105, cond_trend_gate_6040_equity_leg, FAIL), closed and not kept as a conditioner; theme closed (G107), see alpha_research/research/themes/tail-hedge/close_memo.md"

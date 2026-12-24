@@ -2,6 +2,8 @@
 
 *2026-12-03 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. Made-up markets are no evidence (DX155). IDEA-071, reason in force: the one look, read after the close, had the wrong sign (t -2.28), and after commissions the timing book earned 4.2% a year against 7.3% for holding the same ETFs.
+
 ## 1. Economic logic
 
 The card's thesis, in short. Slow reaction to news makes prices keep drifting for weeks in the
@@ -27,6 +29,8 @@ What the inputs showed (no forward return read):
 
 ## 2. Implications: results
 
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|
@@ -46,6 +50,8 @@ What the inputs showed (no forward return read):
 |---|---|---|---|---|---|
 | `failure_costs` | failure:costs | daily turnover costs and the hold eat a plausible timing edge | an oracle trading the planted signal at IC 0.01 keeps alpha t >= 1.645 after 1x costs | holds — post-hoc; synthetic worlds at planted IC 0.01 (5 bp, the hold) and the plain fast rule's flips | fast_rule_flips_per_year 4.29, ml_turnover_per_year 18.1, ml_alpha_pct_per_year_net -0.75, oracle_alpha_pct_per_year_gross -0.03, oracle_alpha_pct_per_year_net -0.25, oracle_pass_share_net 0.05 |
 <!-- eda-checks:end -->
+
+> **Note 2026-12-24 on `vix_term_bursts`:** VIX and VIX3M carried an older value than the one then known on about a fifth of the sessions (rows lost when the series were joined). Read without that gap: share inverted 0.104, 123 bursts, 90th percentile length 7.0 sessions, correlation 0.809. "Short bursts" stands.
 
 ## 3. Standard panels
 
@@ -213,7 +219,10 @@ ledger cannot hold a non-trial look (PP-077) and `eda check` compares the two. P
 within-ETF t = −2.28 (104 ETFs, 2,507 dates), below the one-sided bar 1.78, so it does not pass; the
 negative side was not planned and is not read as a result. Record, curve and costs:
 [real_curve/report.md](real_curve/report.md), [real_curve/look.json](real_curve/look.json). The
-numbers and the recommendation above stay; the curve is not evidence (power 0/20 at IC 0.01).
+numbers and the recommendation above stay. *Corrected 2026-12-24:* this line first called the curve no evidence, because the
+method found nothing in made-up worlds (0/20); made-up worlds no longer count (DX155). The curve is the real-data evidence,
+2012 to 2021 after IBKR's tiered commissions: the timing book earned 4.2% a year against 7.3% for simply holding the same
+ETFs, and per unit of volatility 0.50 against 0.67.
 
 **2026-12-21 addendum (G200).** The look above is now in the signal ledger as a late row, `eda:IDEA-071:P7-3`
 (`EDA_LOOK`, family `ts_momentum`, one-sided p 0.99), and in [p7_looks.json](p7_looks.json). The reason given above for
@@ -223,7 +232,7 @@ row has no family-adjusted p, because none was computed at the time.
 ## 8. Conclusion
 
 Recommendation: close
-Reason: The input links hold (trend states agree 62% of days, vol clusters at 0.60, VIX bursts are short), but the test cannot see the edge the card expects. At the plausible timing IC of 0.01 the pass rule fires in 0/20 synthetic worlds through the exact pipeline, below the 0.20 stop line (theme stop condition 2). Even an oracle that trades the planted signal shows no book alpha after costs at daily turnover. So no real look was spent, and three P7 looks remain unused.
+Reason: The input links hold (trend states agree 62% of days, vol clusters at 0.60, VIX bursts are short), but on real data the timing does not pay: the one look, read after the close (P7-3, $t$ -2.28), points against the idea, and in 2012-2021 the timing book earned 4.2% a year after commissions against 7.3% for holding the same ETFs (0.50 against 0.67 per unit of volatility; both added 2026-12-24). History, the reason of 2026-12-03: at the plausible timing IC of 0.01 the pass rule fired in 0/20 synthetic worlds, below the 0.20 stop line, and even an oracle on the planted signal showed no book alpha after costs, so no real look was spent before the close; made-up worlds and that line no longer count (DX155, DX165).
 Concluded: 2026-12-03
 Lead decision: close (lead, 2026-12-03)
 

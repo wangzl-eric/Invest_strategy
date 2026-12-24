@@ -126,23 +126,12 @@ def members(shared: Path) -> Dict[str, pd.Series]:
     for card, (sig, short) in GATES.items():
         out[card] = gated(folder(shared, sig, short))
     lad = pd.read_csv(LADDER, index_col=0, parse_dates=True)["R5"].dropna()
-    out["IDEA-096"] = lad - bills(shared, lad.index)
+    out["IDEA-096"] = lad  # ladder.py saved it above cash already
     order = A + sorted(
         k for k in out if k not in A
     )  # a fixed order: the tree method depends on it where distances tie
     out = {k: out[k][out[k].index <= END].astype(float) for k in order}
     return {k: v.loc[v[v.abs() > 1e-9].index[0] :] for k, v in out.items()}
-
-
-def bills(shared: Path, index) -> pd.Series:
-    f = (
-        shared
-        / "data_lake/clean/fred/macro/global/native/series_id=DTB3/part-000.parquet"
-    )
-    r = pd.read_parquet(f).set_index("date")["value"].astype(float)
-    return (r.reindex(index.union(r.index)).ffill().reindex(index) / 100 / 252).fillna(
-        0.0
-    )
 
 
 def sleeves(shared: Path) -> Dict[str, pd.Series]:

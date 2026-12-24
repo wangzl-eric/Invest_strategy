@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="8220c80c332994637584300de04d6f2de204bc2fba67f6b5fd2258401f03310c">
+<meta name="source-sha256" content="08b273194762d5f24b34896c717daa56412189ef1b5859acb8c1c3d7c59addda">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="a7328ddb995340f4f15f8267da3aaab424139aaa2bc58a3ba75f28b3e5aca4be">
 <title>IDEA-065 商品近月合约一直跑赢次月，能说明之后还会涨吗？</title>
@@ -194,10 +194,13 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员建议不单独检验，只把打分留着，以后做商品组合时当一个参考。理由有两条。一是八种商品只有六种能打分，这条今天还算数。二是当时算下来，检验很难看出这么小的效果；这把尺子在 2026-12-21 已经废掉，只当历史看。现在的决定和理由写在卡片页。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-02 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-01_eda_idea065_basis_momentum/eda.md">knowledge/studies/2026-12-01_eda_idea065_basis_momentum/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-02 写的，后来加过带日期的更正，最近一次 2026-12-24）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-01_eda_idea065_basis_momentum/eda.md">knowledge/studies/2026-12-01_eda_idea065_basis_momentum/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-065-basis-momentum-across-commodity-curves">EDA — IDEA-065 basis momentum across commodity curves</h1>
 <p><em>2026-12-02 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (none used) (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-01_eda_idea065_basis_momentum/eda_plan.md">eda_plan.md</a> (amended 2026-12-02, committed before any data run) · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-01_eda_idea065_basis_momentum/eda.ipynb">eda.ipynb</a></em></p>
+<blockquote>
+<p><strong>Note 2026-12-24:</strong> the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-065, reason in force: the curve effects are there, but nobody can be named who pays for them, and silver and copper cannot be scored, so six markets are too few to rank (lead, 2026-12-23).</p>
+</blockquote>
 <p><strong>In one paragraph.</strong> The 8 roots give <strong>4.81 effective independent bets</strong> (monthly first-leg returns, 184 months, 2010-06 to 2025-09). The score the card ranks can be computed for only <strong>6 of them</strong>: silver and copper never reach 230 usable days in 252, and those six give 4.20 bets (post hoc). By the plan's reading rule the mechanism is <strong>supported</strong> and the cross-section is not &quot;too thin&quot;; no row here says the score predicts returns.</p>
 <h2 id="1-economic-logic">1. Economic logic</h2>
 <p>The card's thesis: traders tied to a contract month (hedgers with delivery dates, index rolls) pay the speculators and intermediaries who clear that demand when their capacity is short. The payment is for a risk, and it should fail when capacity is pulled, when all commodities move together, when more capital learns the trade, or when one delivery squeeze fills the window.</p>
@@ -210,10 +213,13 @@ body>#zh-front{padding-top:20px}
 <li><strong>Weakest link, unchanged.</strong> No data here identifies the payer.</li>
 </ul>
 <h2 id="2-implications-results">2. Implications: results</h2>
+<blockquote>
+<p>Which day: <code>high_vol</code>, <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. By the own day the reading is the same. (Line added 2026-12-24.)</p>
+</blockquote>
 <!-- eda-checks:start -->
 
 <blockquote>
-<p><strong>Failure conditions not found in the data:</strong> imbalance_shrinks_after_2021 (post_2021).</p>
+<p><strong>Failure rows refuted by their own line (read each row for which way it was asked):</strong> imbalance_shrinks_after_2021 (post_2021).</p>
 </blockquote>
 <table>
 <thead>

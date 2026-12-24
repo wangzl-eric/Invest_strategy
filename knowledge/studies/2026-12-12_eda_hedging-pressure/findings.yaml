@@ -5,7 +5,7 @@ findings:
     where: "§8 Conclusion; who row"
     product: [commodity]
     driver: [flows]
-    who_pays: "需要对冲的生产商与商家，让溢价给管理基金和互换交易商"
+    who_pays: "设想是需要对冲的生产商与商家付溢价；有没有溢价没有检验。两边仓位相加必为零，也看不出是谁先动"
     when: always
     evidence: training_only
     use: condition

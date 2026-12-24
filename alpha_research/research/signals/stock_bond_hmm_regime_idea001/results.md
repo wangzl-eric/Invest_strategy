@@ -7,11 +7,12 @@ the research clock 2025-04-26. Verdicts: `data/signal_runs/<signal_id>/<spec_has
 | Spec | Primary IC (21d) | NW t | BH p | Beats baselines | Half-life | Verdict |
 |---|---|---|---|---|---|---|
 | `stock_bond_corr_regime_idea001` (rolling 126d $\rho$), spec `def9b1063282` | 0.0023 | 0.08 | 1.0 | no (EW IC 0.093) | > 126d | **FAIL** |
-| `stock_bond_hmm_regime_idea001` (2-state HMM), spec `db0b9ffbc9de` | −0.0007 | −0.02 | 1.0 | no (EW IC 0.093) | 0 | **FAIL** |
+| `stock_bond_hmm_regime_idea001` (2-state HMM), spec `db0b9ffbc9de` | −0.0007 | −0.02 | 1.0 | no (EW IC 0.093) | not defined (IC not positive) | **FAIL** |
 
 - **Not timing, not drift:** rank IC is also ~0 (rolling 0.003, HMM 0.018, t 0.78); spanning
   $\alpha$ is negative against all three baselines (joint −2.1%/yr rolling, −1.5%/yr HMM). The long
-  books lose to equal weight (Sharpe −0.21 / −0.22 net vs 0.37 / 0.32).
+  books lose to equal weight (Sharpe −0.21 / −0.22 net vs 0.37 / 0.32). *Correction, 2026-12-24:* the HMM pair counts
+  the days before the first trade (2006-05-08) as zero return; from the first trade it is −0.24 against 0.35.
 - **Stability:** rolling — folds −0.05, −0.00, +0.14, −0.01, −0.06; halves −0.001 / +0.005.
   HMM — first half +0.073 (t 1.9), second half −0.075 (t −2.0): the sign flips, no edge.
 

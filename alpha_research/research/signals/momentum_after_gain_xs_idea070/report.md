@@ -126,6 +126,8 @@ Traded at the next open, per ETF, 3-14 bp per unit of turnover.
 
 The equal weight above is switched off by the same gate. The 77 funds held at equal weight all the time have a Sharpe of 0.46 above cash (backtest page); top_25 has 0.23.
 
+While the gate is off, the books are not empty, because the no-trade band sells each fund only to the edge of the band. The backtest page of this card (2026-12-23) found that on the days the gate is off the long-short book and the long-only top-third book are still invested, each with 23% of gross on average.
+
 - **No-trade band**: 0.25 of an equal slot (median 0.35% of the book over 72 instruments), on every costed book; a holding outside it trades to the band's edge; books start flat. Annual one-way turnover of the signal book 9.1× banded against 15.7× at the target.
 - **Cost**: each ETF's measured one-way cost, per ETF, 3-14 bp (half the spread + IBKR tiered fees at 1,299 USD an order: design capital 100,000 over the spec's 77 instruments (G70's order size rule); floor 2 bp, 0 ETFs on it; table `etf_screen_costs_20261207.csv`). Every ETF is in the table.
 

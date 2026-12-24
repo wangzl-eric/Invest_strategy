@@ -59,12 +59,8 @@
   },
   "p7_1": {
    "ic": 0.037137088247615704,
-   "t": 2.9674890905268496,
-   "se": 0.012514650303574449,
-   "ci95": [
-    0.012608373652609785,
-    0.061665802842621624
-   ]
+   "t_recorded": 2.9674890905268496,
+   "note": "the recorded t uses an error that is too small; with the corrected one the interval includes zero"
   }
  },
  "baseline": {

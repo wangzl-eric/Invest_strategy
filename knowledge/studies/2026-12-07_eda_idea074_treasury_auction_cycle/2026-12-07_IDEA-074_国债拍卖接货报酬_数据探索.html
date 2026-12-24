@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="e3c0fb26eb653c1d9ed52bcf1be655ad1e624ab489f91113967214bc5430cf9c">
+<meta name="source-sha256" content="46dda60481ed0d341a7ccda0eb2629f3acd7772e8fac0e027db73d28857b8153">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="6b34a9b9763121f3e492052ff6de8ca72f0908f6b417d1cffee713217d261b36">
 <title>IDEA-074 国债拍卖前后，接货的人有报酬吗？</title>
@@ -222,10 +222,13 @@ body>#zh-front{padding-top:20px}
 <p>2026-12-07 的建议是写一份正式检验，并且事先定好两件事：怎么排除月底和非农日的影响，短债 SHY 留不留。当天同意。</p>
 <p>写好以后，先算了一遍扣成本后达标的机会，算出来很低，就先放下了。这把“先算达标机会”的尺子已在 2026-12-21 停用。后来做了正式检验，不达标，原因和现在的决定在卡片页上。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-07 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/eda.md">knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-07 写的，后来加过带日期的更正，最近一次 2026-12-24）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/eda.md">knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-074-treasury-auction-cycle-in-treasury-etfs">EDA — IDEA-074 Treasury auction cycle in Treasury ETFs</h1>
 <p><em>2026-12-07 · researcher event-flows, plan goal G62 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/eda_plan.md">eda_plan.md</a> (committed 9117306 before any data run) · checks: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/checks.py">checks.py</a> · looks: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/run_looks.py">run_looks.py</a>, <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/p7_looks.json">p7_looks.json</a> · panels: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/run_panels.py">run_panels.py</a>, <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/data/panels.json">data/panels.json</a> · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/eda.ipynb">eda.ipynb</a></em></p>
+<blockquote>
+<p><strong>Note 2026-12-24:</strong> the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-074, reason in force: the recorded screen was not met: rank IC 0.016, half of what was expected, a gain that does not last one session, and the wrong sign from 2022 to 2025.</p>
+</blockquote>
 <h2 id="1-economic-logic">1. Economic logic</h2>
 <p>The Treasury sells a fixed amount of each note and bond on a date it announces a few days ahead,
 whatever the price. Primary dealers bid for what end investors do not take at once and carry it
@@ -243,6 +246,9 @@ yet complete. Two overlaps qualify the reading: the 2-, 5- and 7-year auctions s
 the SHY and IEI scores move with the turn of the month (correlation 0.36 and 0.50), and payroll days
 fall more often in the pre-auction window of SHY, IEF and TLT (correlation −0.22 to −0.26).</p>
 <h2 id="2-implications-results">2. Implications: results</h2>
+<blockquote>
+<p>Which day: <code>high_vol</code> by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)</p>
+</blockquote>
 <!-- eda-checks:start -->
 
 <table>
@@ -451,7 +457,7 @@ auctioned maturity's yield move reaches each ETF is its <span class="math">\(R^2
 ETFs and 0.53 for TIP.</li>
 </ul>
 <h2 id="5-spec-choices">5. Spec choices</h2>
-<p>What a spec would take from this EDA (the lead decides whether there is one):</p>
+<p>What the spec of 2026-12-07 took from this EDA:</p>
 <ul>
 <li><em>Scope and horizon:</em> time series within each ETF, one-session horizon, daily rebalance, the score
 as defined in the plan (unchanged: it is what the looks read).</li>
@@ -551,7 +557,7 @@ card kept as a conditioner of a book; a narrower scope or universe; or close the
 two sentences of reason, and the date. The research lead writes the decision at the next shift
 (owner decision DX54), as <code>Lead decision: &lt;one of the four&gt; (lead, YYYY-MM-DD)</code>; a <code>close</code> or
 <code>conditioner</code> decision goes in the daily digest, and the owner can overrule it.</p>
-<p>Spec decision: no trial slot for <code>auction_cycle_ts_idea074</code> as written (lead, 2026-12-07, DX54; recorded by the researcher from the lead's G70 message). Its cost-aware pass probability is 0.01 at the screen's flat 5 bp one way (G65 <code>power_check.json</code>). The one variant above 0.20 (TLT alone without controls, 0.30) was simulated on the screen's open-to-open label, while the evidence sits on close-to-close vol-scaled returns, and a fourth look is not allowed. The spec stays on file and comes back first if the screen's cost model changes; the measured costs are G70 (<code>alpha_research/research/themes/event-flows/g70_costs/</code>).</p>
+<p>Spec decision: no trial slot for <code>auction_cycle_ts_idea074</code> as written (lead, 2026-12-07, DX54; recorded by the researcher from the lead's G70 message). Its cost-aware pass probability is 0.01 at the screen's flat 5 bp one way (G65 <code>power_check.json</code>). The one variant above 0.20 (TLT alone without controls, 0.30) was simulated on the screen's open-to-open label, while the evidence sits on close-to-close vol-scaled returns, and a fourth look is not allowed. The spec stays on file and comes back first if the screen's cost model changes; the measured costs are G70 (<code>alpha_research/research/themes/event-flows/g70_costs/</code>). (Note, 2026-12-24: the pass chance is history, DX165. The spec was screened on real data at the measured costs on 2026-12-08 and failed; that result decides.)</p>
 
 </details>
 </main>

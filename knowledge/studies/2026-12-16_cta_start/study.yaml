@@ -18,4 +18,4 @@ inputs:
 report: data_inventory.md
 ideas: [IDEA-102]
 verdict: "43 CME roots (44 with SDA) 2010-2021 and 252 pysystemtrade instruments to 2024-03; no live futures source after 2026-10; no pysystemtrade reader; costs known for CME only"
-next_step: "IDEA-102 EDA plan committed; the run waits for the lead"
+next_step: "none: the IDEA-102 EDA ran and the lead closed the card on 2026-12-22"

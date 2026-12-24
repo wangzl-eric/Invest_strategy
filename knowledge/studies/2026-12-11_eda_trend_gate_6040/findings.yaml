@@ -1,22 +1,22 @@
 study: 2026-12-11_eda_trend_gate_6040
 card: IDEA-086
 findings:
-  - zh: "60/40 的 27 个危机月里，23 个由股票主导，只有 4 个由债券主导。"
+  - zh: "60/40 的 27 个危机月里，23 个由股票主导，只有 4 个由债券主导。60/40 的波动几乎全部来自股票，本来就会这样，只当描述。"
     where: "§8 Conclusion; lead decision (G95 correction)"
     product: [multi_asset]
     driver: [business_cycle]
     who_pays: "无"
     when: during_stress
     evidence: training_only
-    use: condition
-  - zh: '趋势规则在每一次慢熊和中等熊市见底之前都已经离场；27 个危机月里有 23 个由股票主导，所以只管股票那一半就够。'
+    use: none
+  - zh: '趋势规则在每一次慢熊和中等熊市见底之前都已经离场（快慢是按跌了多久分的，跌得久趋势规则多半已经离场，这一条不算证据）。可是正式检验没有达标：只给股票那一半用它，和同样波动的 60/40 比，最差的 27 个月里每月只多 0.49%（t 1.47），分不清是不是运气。'
     where: "§8 Conclusion; lead decision"
     product: [equity]
     driver: [business_cycle]
     who_pays: "没有离场的股票持有人（慢熊里）"
     when: before_stress
     evidence: training_only
-    use: stand_alone
+    use: none
   - zh: '同样的规则用在债券上没有择时能力（排名和之后收益的相关 −0.07，t −0.87），还在 2 次股票下跌之前（2015 年、2018 年第四季度）先卖掉了起缓冲作用的债券。'
     where: '§8 Conclusion; lead decision; t re-read under the right lag: alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md'
     product: [rates]

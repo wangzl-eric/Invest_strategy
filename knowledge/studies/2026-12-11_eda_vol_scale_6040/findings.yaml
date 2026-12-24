@@ -1,7 +1,7 @@
 study: 2026-12-11_eda_vol_scale_6040
 card: IDEA-087
 findings:
-  - zh: "SPY 的波动有聚集（排名相关 0.65），60/40 的 27 个危机月里有 23 个由股票主导。"
+  - zh: "SPY 的波动有聚集（排名相关 0.65），60/40 的 27 个危机月里有 23 个由股票主导（60/40 的波动几乎全部来自股票，本来就会这样，只当描述）。"
     where: "§8 Conclusion; who and pressure rows"
     product: [equity]
     driver: [volatility]

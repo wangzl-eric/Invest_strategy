@@ -410,8 +410,8 @@ def render(
     src = f"{GITHUB}/blob/main/{quote(repo_path)}"
     english = zh_front.mostly_english(markdown)
     note = (
-        f'<div class="note">这一页是 <a href="{src}">{html.escape(repo_path)}</a> 原样转成的网页：格式变了，'
-        f"一个数字、一句话都没改，图已嵌进来{'，仍是英文' if english else ''}。</div>"
+        f'<div class="note">这一页是 <a href="{src}">{html.escape(repo_path)}</a> 转成的网页。转的时候只变了格式，'
+        f"数字和句子照抄，图已嵌进来{'，仍是英文' if english else ''}。</div>"
     )
     marks = (
         f'<meta name="{MARK}" content="{digest(markdown)}">\n'
@@ -428,7 +428,7 @@ def render(
         body = (
             f'<section id="zh-front" lang="zh-CN">\n{top}</section>\n'
             f'<details class="original" lang="{"en" if english else "zh-CN"}">'
-            f"<summary>{_original(english, day)}</summary>\n{note}\n{body}\n</details>"
+            f"<summary>{_original(english, day, markdown)}</summary>\n{note}\n{body}\n</details>"
         )
     else:
         body = f"{note}\n{body}"
@@ -441,9 +441,26 @@ def render(
     return page, missing + renderer.missing
 
 
-def _original(english: bool, day: str) -> str:
+#: a dated note put into a report after it was written: "Correction, 2026-12-23", "(note, 2026-12-23)", "2026-12-23 补记"
+_LATER = re.compile(
+    r"(?:correct(?:ion|ed)|note|updated?|added|re-?read|更正|改正|补记|补充)[^\n]{0,40}?(20\d\d-\d\d-\d\d)"
+    r"|(20\d\d-\d\d-\d\d)[^\n]{0,12}?(?:correct(?:ion|ed)|note|update|更正|改正|补记|补充)",
+    re.I,
+)
+
+
+def later_note(markdown: str, day: str) -> str:
+    """The day of the last dated note that came into ``markdown`` after ``day``, or an empty string."""
+    days = [a or b for a, b in _LATER.findall(markdown)]
+    return max((d for d in days if day and d > day), default="")
+
+
+def _original(english: bool, day: str, markdown: str = "") -> str:
+    """The line of the folded original. It must not say "nothing changed" of a text that got a dated note later."""
     when = f"{day} 写的，" if day else ""
-    return f"{'英文原文' if english else '原文'}（{when}一个数字、一句话都没改）"
+    note = later_note(markdown, day)
+    kept = f"后来加过带日期的更正，最近一次 {note}" if note else "原样放在这里"
+    return f"{'英文原文' if english else '原文'}（{when}{kept}）"
 
 
 # ------------------------------------------------- the front of a page this module did not make

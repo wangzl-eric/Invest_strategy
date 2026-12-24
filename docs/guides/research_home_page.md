@@ -328,7 +328,8 @@ tool cannot see: the check below names it.
 #### The Chinese front of a page (G284, 2026-12-23)
 
 The owner reads Chinese pages. English that a tool wrote or that was committed before stays as the record, under
-`英文原文（<day> 写的，一个数字、一句话都没改）`. What stands above it comes from one of these:
+`英文原文（<day> 写的，原样放在这里）`, or, when the file holds a dated correction from after that day (G291),
+`英文原文（<day> 写的，后来加过带日期的更正，最近一次 <day>）`. What stands above it comes from one of these:
 
 | page | where its front comes from |
 |---|---|
@@ -1029,7 +1030,8 @@ bring the new Chinese with it, or the unit suite on `main` goes red.
 how to work because of it. `python -m knowledge.shared.lessons check` refuses a wrong date, a repeated id, a text over its
 limit, an example that is no card or study, and a guard whose file or command does not exist. The page the owner reads is
 built from it and from the check of every experiment: `python knowledge/studies/2026-12-23_audit_all_experiments/build_page.py`.
-What is corrected goes into `fixes.yaml` in that folder, one line per finding id. `tests/unit/test_lessons.py` fails when
+How each kind is stopped from now on is the owner's page 防错方案, built by `build_prevention_page.py` in the same
+folder (`docs/guides/mistake_guards.md`). What is corrected goes into `fixes.yaml` in that folder, one line per finding id. `tests/unit/test_lessons.py` fails when
 the page is older than its files. The check is not in pre-commit yet.
 
 ## Charters and reading lines

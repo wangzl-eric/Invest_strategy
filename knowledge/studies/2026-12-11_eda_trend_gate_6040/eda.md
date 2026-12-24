@@ -2,6 +2,10 @@
 
 *2026-12-11 · researcher ml-lit-basis, goal G95, theme tail-hedge · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Corrected 2026-12-24:** the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1 reads t −0.87 (recorded −0.82). The recorded tables keep the values as first read.
+
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-086, reason in force: the narrowed form was tested and did not meet the test (t 1.47, adjusted p 0.154).
+
 ## 1. Economic logic
 
 The card said the 60/40's worst months come from two kinds of persistent decline, slow equity bears and months when
@@ -19,8 +23,8 @@ the second.
   number.
 - **The equity gate sees the slow bears.** The SPY gate was fully off before the trough in all 4 slow and both middle
   equity bears (median 24.5 and 21.5 sessions after the peak), and in 3 of 6 fast ones. This is the recorded IDEA-037
-  result, now shown on the 60/40's own crash catalogue.
-- **The bond gate does not time bonds.** P7-1, on training data to 2021-12-31, reads IC −0.07 with $t$ −0.82 over 232
+  result, now shown on the 60/40's own crash catalogue. (Slow and middle are defined by how long the fall lasted, so a trend rule is mostly out by construction; this is no evidence that the gate works.)
+- **The bond gate does not time bonds.** P7-1, on training data to 2021-12-31, reads IC −0.07 with $t$ −0.87 (recorded −0.82; G238) over 232
   month-ends. The gate also cut IEF at 4 of 7 SPY peaks: in 2015 and 2018-Q4 IEF then rallied (+7.4%, +3.4%), so the
   cushion was gone when it would have paid; in 2022 IEF fell 15.4%, so the cut helped. In 2007–09 and 2020, the two
   largest cushions (+20.1%, +6.4%), the gate stayed mostly on (0.56, 0.75).
@@ -29,6 +33,8 @@ The equity half earns the trend premium in this book's crash months; the bond ha
 distinguish from noise, and it costs the flight-to-quality cushion.
 
 ## 2. Implications: results
+
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_gate_latency (trace).

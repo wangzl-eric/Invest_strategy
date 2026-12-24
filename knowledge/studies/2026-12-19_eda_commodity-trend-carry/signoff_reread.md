@@ -104,7 +104,7 @@ TC against LO and its two comparisons. The first three rows use the saved daily 
 
 These claims rest only on data outside the sign-off:
 - D in the 10 sessions after a volatility spike (+0.54%), the share of days TC is net short (52%), turnover and cost of daily trading (1.32% a year);
-- the counted looks P7-1 to P7-3 (t 2.48, 2.14, 3.15). An uncounted monthly version gives t 2.50, 1.53 and 2.58;
+- the counted looks P7-1 to P7-3 (t 2.07, 1.61, 2.36 at the right lag; 2.48, 2.14, 3.15 as first recorded; G238). An uncounted monthly version gives t 2.50, 1.53 and 2.58;
 - anything from 2010-06 to 2011-05, including the "2010-01 to 2011-05 rebound" episode;
 - the recorded bootstrap p's and shifted-signal shares, which are no basis since DX155 anyway.
 

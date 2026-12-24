@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="bd9887ef07bd26cff983e4b2c97ddaee2a86f01dc230cb1920b54e0068fa6dc3">
+<meta name="source-sha256" content="b1d6506c9cddca70f46086ca01a186c29c41d67a45fc9f9d7e78059128709352">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="346bba7e1da6fab8b22eba836a9e73489b89ea2cc7f2c6fd337eef14b759edf2">
 <title>IDEA-085 慢跌靠趋势减仓，快跌靠买认沽，这样分工行得通吗？</title>
@@ -234,8 +234,8 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员当时建议关掉：保险太贵，和直接少拿一点相比没有好处，而且它挡的不是我们最常遇到的下跌。接着另开了一张卡片 IDEA-086，研究用趋势信号同时管股票和债券两边。现在的决定以卡片页面为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-11 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_tail-hedge/eda.md">knowledge/studies/2026-12-11_eda_tail-hedge/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-11 写的，后来加过带日期的更正，最近一次 2026-12-24）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_tail-hedge/eda.md">knowledge/studies/2026-12-11_eda_tail-hedge/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-085-the-crash-speed-picks-the-hedge-tail-hedge">EDA — IDEA-085 the crash speed picks the hedge (tail-hedge)</h1>
 <p><em>2026-12-11 · researcher ml-lit-basis, goal G93 · descriptive data to 2025-09-30, no P7 look (lake only) · plan:
 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_tail-hedge/eda_plan.md">eda_plan.md</a>, committed and pushed in f36d25c (goal G92) before any data run · checks:
@@ -269,11 +269,14 @@ needs cover for slow bears and for months when bonds fall with stocks.</p>
 <h2 id="2-implications-results">2. Implications: results</h2>
 <p><em>How to read the line on failure conditions below (note, 2026-12-23): &quot;refuted&quot; means the row's own line was crossed, and
 some rows were asked the other way round. <code>put_pricing</code> was refuted because too many settles were off: this problem is in the data. <code>power_measured</code> was refuted because the power was under 0.20 (history: that line was abolished on 2026-12-21, DX165).</em></p>
+<blockquote>
+<p>Which day: <code>low_vol</code>, <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. That is the right day here, because the option is bought after it. (Line added 2026-12-24.)</p>
+</blockquote>
 <!-- eda-checks:start -->
 
 <blockquote>
 <p><strong>Chain links refuted:</strong> trace_crash_mix (trace).
-<strong>Failure conditions not found in the data:</strong> fail_middle_speed (equity_drawdown), fail_low_vol_bleed (low_vol), put_pricing (put_pricing), power_measured (power_measured).</p>
+<strong>Failure rows refuted by their own line (read each row for which way it was asked):</strong> fail_middle_speed (equity_drawdown), fail_low_vol_bleed (low_vol), put_pricing (put_pricing), power_measured (power_measured).</p>
 </blockquote>
 <table>
 <thead>

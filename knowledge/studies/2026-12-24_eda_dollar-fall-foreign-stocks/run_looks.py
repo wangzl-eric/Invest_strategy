@@ -44,7 +44,13 @@ MONTHS_EQ2 = 195  # 1980-01 on: the twelve-month control needs D of 1979
 FUNDS = ["EWA", "EWC", "EWG", "EWQ", "EWU"]
 COUNTRIES = ["AUS", "CAN", "DEU", "FRA", "GBR"]
 FUND_OF = dict(zip(COUNTRIES, FUNDS))
-RATES = [f"IR3TIB01{c}M156N" for c in ("AU", "CA", "DE", "FR", "GB")]
+RATES = [
+    "IR3TIB01AUM156N",
+    "IR3TIB01CAM156N",
+    "IR3TIB01DEM156N",
+    "IR3TIB01FRM156N",
+    "IR3TIB01GBM156N",
+]
 RESERVED_FROM, STOCKS_FROM = "1978-09-01", "1979-01-01"  # EXC-001 and EXC-002
 COUNTRY_SLUG = "ken_french/factors/countries/native"
 FREE_CHECKS = ("history_complete", "index_matches_monthly")  # must hold before look 2

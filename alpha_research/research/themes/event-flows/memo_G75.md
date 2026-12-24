@@ -3,6 +3,9 @@
 
 **In one line:** the theme has two cards with specs waiting for screen rule set 3. Two cards were closed at the EDA. None of the three untested candidates is worth a card now: one is blocked by data, and two have too few events for a powered read. IDEA-078 is released unused.
 
+*Note, 2026-12-24: the pass chances and the 0.20 line below are history (abolished 2026-12-21, DX165). IDEA-074 was screened at measured
+costs on 2026-12-08 and failed; IDEA-075 to 077 are closed. The reasons in force stand on the cards.*
+
 ## 1. What the four cards found
 
 | Card | Event | Where it stands | Key number, in plain words |

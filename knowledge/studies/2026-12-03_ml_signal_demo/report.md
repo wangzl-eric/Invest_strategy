@@ -1,5 +1,7 @@
 # 机器学习做出来的信号是什么样：104 只 ETF 上的一次演示
 
+> **2026-12-24 注：** 和合成世界的比较不是证据（DX155）。站得住的是真实数据：不用模型的 12-1 动量 IC 0.040，最好的模型只多 0.009。
+
 <!-- 2026-12-03: written by researcher ml-signal-demo, plan G38 (owner decision DX60), block 3. Knowledge study: no card, no trial. -->
 
 ## 先说结论

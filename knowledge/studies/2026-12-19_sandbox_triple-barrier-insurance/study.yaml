@@ -16,5 +16,5 @@ inputs:
 report: 2026-12-19_IDEA-103_三重障碍判持有_回测.html
 ideas: [IDEA-103]
 verdict: "sandbox, uncounted, design after G157/G164 were seen: meta-labelling the hold side does not solve the question. Model layer barely above noise (out-of-sample AUC 0.561 logistic / 0.570 trees vs shuffled 95% 0.557 / 0.562, random-price 0.50, in-sample 0.62 / 0.73; skill from yield level and slope, not crisis features; USDJPY and JGB add nothing 1990+). Strategy: filters keep 1968-74 (-37.0%) but 2000-09 stays -37.0% to -38.6% (M-110 -37.3%, plain -33.6%) and 2008 -21.9% to -22.8% (plain -18.6%); Calmar 0.112-0.122 vs M-110 0.121, at the random-filter luck line. Why: M-110 lost in 2000-09 and 2008 on days it was flat while bonds rallied (+25.6% and +10.9%), which a hold-side filter cannot touch"
-next_step: "stop hold-side meta-labelling; either meta-label the flat decisions (does going flat avoid a loss? flight-to-safety features veto it) in the same sandbox with a plan first, or wait for G160's state gate"
+next_step: "none: IDEA-103 is parked (lead, 2026-12-24). Hold-side meta-labelling stopped; meta-labelling the flat decisions was not done and is not planned; the state gate was tried (G160, then IDEA-104) and was no better"
 notes: "Plan committed before any model run. Ken French: signed off WARN by the owner (DX135)."
