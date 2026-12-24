@@ -279,7 +279,7 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 {short(tbl(["底仓", "夏普", "t", "年化", "波动", "最大回撤", "卡玛", "最差月", "月度偏度", "最差 1% 天均值", "夏普变化（误差）", "按 R1 波动缩放后：回撤 / 卡玛"], stat_rows, "表 5 · 三本账的结果，2010–2021，比现金多赚的部分", "误差 = √(2(1−ρ)/12)，ρ 是和 R1 的日度相关（A 0.976，B 0.965）。最后一列把每本书按同一个常数缩放到 R1 的实际波动，只用于展示。"), [0, 1, 5, 6])}
 
 <h2>4. 什么时候帮了、什么时候亏了</h2>
-{tbl(["底仓"] + list(PERIOD_CN.values()), rise_rows, "表 6 · 四段利率上行期，底仓收益", f"R-1 取自同一规则的 2008–09 单独运行。事先定的规则：A 在 {g['A']['beats_in']}/4 段好过 R1，去掉最好一段后合计 {g['A']['sum_without_best'] * 100:+.2f}%；B 是 {g['B']['beats_in']}/4，{g['B']['sum_without_best'] * 100:+.2f}%。都没过线。")}
+{tbl(["底仓"] + list(PERIOD_CN.values()), rise_rows, "表 6 · 四段利率上行期，底仓收益", f"R-1 取自同一规则的 2008–09 单独运行。事先定的规则：A 在 {g['A']['beats_in']}/4 段好过 R1，去掉最好一段后合计 {g['A']['sum_without_best'] * 100:+.2f}%；B 是 {g['B']['beats_in']}/4，{g['B']['sum_without_best'] * 100:+.2f}%。都不达标。")}
 <p><b>R1 久期模块亏钱的月份</b>（144 个月里 {lose['months']} 个，模块本身合计亏 {-lose['dur_module_sum'] * 100:.1f}%）：R1 整本书在这些月合计 {pc(lose['R1'])}，A {pc(lose['A'])}，B {pc(lose['B'])}。B 在这些月少亏了 1.8 个百分点，但这些不够弥补下面的牛市段。</p>
 {tbl(["底仓"] + list(bull.keys()), bull_rows, "表 7 · 债券牛市段（计划里按公开记录定好），底仓收益：叠加放弃了什么")}
 

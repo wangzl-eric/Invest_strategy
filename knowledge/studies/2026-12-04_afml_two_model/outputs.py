@@ -115,7 +115,7 @@ COMPARE_STATS = (  # compare.csv rows the builder fills from each run's own stat
 )
 # the caveats of the reference values sit beside them on the page (references.csv note; lead 2026-12-06 04:05)
 NOTE_CONTROL = (
-    "DX82 第三版控制模型（不含 etf_effect），线 {:g}–{:g} 查泄漏，不是真实 AUC 的零点（DX87）；过线与否见对照表".format(
+    "DX82 第三版控制模型（不含 etf_effect），线 {:g}–{:g} 查泄漏，不是真实 AUC 的零点（DX87）；达标与否见对照表".format(
         *items.AUC_BAND
     )
 )
