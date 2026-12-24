@@ -3136,3 +3136,27 @@ def test_a_card_page_opens_with_two_doors_and_each_quotes_its_page(home, tmp_pat
     # a card with no page: both doors are dashed, and each says why in the card's own words
     bare = app.get("/topic/IDEA-201")[2].decode()
     assert bare.count('<div class="rh-door rh-none">') == 2 and "还没有探索分析" in bare
+
+
+def test_a_cards_history_shows_its_latest_three_and_folds_the_rest(home, tmp_path):
+    repo = home.src.repo
+    for n in range(4):
+        commit(
+            repo,
+            {f"knowledge/studies/2026-12-10_eda_205y/{n}.md": str(n)},
+            f"IDEA-205: step {n} (#{20 + n})",
+        )
+    app = server.App(
+        state.Home(repo, home.db, ref="main"), tmp_path / "data", tmp_path / "reports"
+    )
+    seen = []
+    for card_id in ("201", "205"):
+        text = app.get(f"/topic/IDEA-{card_id}")[2].decode()
+        count = int(re.search(r"<h2>往来（(\d+) 条）</h2>", text)[1])
+        shown, _, folded = text.partition('<details data-k="older">')
+        assert shown.count('<li class="rh-ev') == min(count, page.RECENT_EVENTS)
+        assert folded.count('<li class="rh-ev') == max(count - page.RECENT_EVENTS, 0)
+        if count > page.RECENT_EVENTS:
+            assert f"<summary>更早的 {count - page.RECENT_EVENTS} 条</summary>" in text
+        seen.append(count)
+    assert max(seen) > page.RECENT_EVENTS  # the fold was there to be tried

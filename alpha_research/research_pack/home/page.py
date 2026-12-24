@@ -2969,6 +2969,10 @@ def _english(text: str) -> bool:
     return not re.search(r"[\u4e00-\u9fff]", text)
 
 
+#: how many events of a card's history stand open; the older ones fold (G272 step 3, plan section 5)
+RECENT_EVENTS = 3
+
+
 def _entry(
     e: Entry, links: Links, n: int, card: str = "", year: str = "", said: str = ""
 ) -> str:
@@ -3151,13 +3155,20 @@ def topic(
     ]
     if v.notes_problem and v.notes_problem != "missing":
         tl.append(f'<p class="warn">讨论记录文件读不出来：{esc(v.notes_problem)}</p>')
+    events = [
+        _entry(e, links, n, c if family else "", str(v.now.year), row.reason_zh)
+        for n, (c, e) in enumerate(listed_)
+    ]
+    older = events[RECENT_EVENTS:]
     tl.append(
-        '<ol class="tl">'
-        + "".join(
-            _entry(e, links, n, c if family else "", str(v.now.year), row.reason_zh)
-            for n, (c, e) in enumerate(listed_)
+        f'<ol class="tl">{"".join(events[:RECENT_EVENTS])}</ol>'
+        + (
+            _fold(
+                "older", f"更早的 {len(older)} 条", f'<ol class="tl">{"".join(older)}</ol>'
+            )
+            if older
+            else ""
         )
-        + "</ol>"
         + (f'<p class="mute small">另有 {kept} 次整理（不影响结论）。</p>' if kept else "")
         + _thread_origin(
             entries, links, (row.reason, row.blocked), th["decisions"], family
