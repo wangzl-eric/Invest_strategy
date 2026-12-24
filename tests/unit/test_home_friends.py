@@ -3,6 +3,7 @@
 import json
 import re
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 
@@ -432,6 +433,27 @@ def test_an_edit_that_is_no_longer_found_fails_the_export(site, tmp_path, monkey
     )
     _, bad = friends.export(site, tmp_path / "out", NOW)
     assert any("edit not found" in b for b in bad)
+
+
+def test_every_listed_edit_still_fits_its_page():
+    """A page of the repo whose wording changed under a listed edit used to stop the upload only after the merge
+    (2026-12-24, eight places); this says so before the merge. Pages made at export time are not files: not seen here.
+    """
+    root = Path(__file__).resolve().parents[2]
+    files = {
+        p.name.replace("底仓", "分散组合"): p
+        for top in ("alpha_research", "docs", "knowledge")
+        for p in (root / top).glob("**/20*.html")
+    }
+    listed = friends_trim.edits()
+    here = sorted(set(listed) & set(files))
+    assert set(listed) - set(here) <= {"IDEA-060.html"}
+    lost = []
+    for name in here:
+        text, _ = friends_trim.without_note(files[name].read_text(encoding="utf-8"))
+        _, _, missing = friends_trim.apply_edits(text, name)
+        lost += [f"{name}: {line}" for line in missing]
+    assert not lost, "\n".join(lost)
 
 
 def test_an_unknown_address_has_its_own_page(site, tmp_path):

@@ -48,15 +48,27 @@ RULES = (
     (("A09-4",), "一个想法在探索里多看几眼，后面检验的门槛反而变松。"),
     (("A07-8",), "总评审的等权对照，给还没上市的基金也留了空仓位，对照被压低。"),
 )
-#: what "yes" means for the rules: the direction of each change, the numbers of the new set come with the set itself
-MEANS = "“按建议改”是把这几条合成一套新规则，一次改完：利息扣足；加开关要证明开关本身有用；开关关掉就真的清仓；" "多看几眼不能让门槛变松；没上市的基金不占仓位。"
-#: the research charter and its Chinese lines; the sentences that stand there now are read from the Chinese file
+#: the direction of each change, as the owner took it on 2026-12-24 (DX195); the numbers come with the new set itself
+MEANS = "改的方向：利息扣足；加开关要证明开关本身有用；开关关掉就真的清仓；多看几眼不能让门槛变松；没上市的基金不占仓位。"
+#: the research charter and its Chinese lines; the page is built only while the three new sentences stand there
 CHARTER = "alpha_research/research/methodology_zh.yaml"
-#: the three sentences proposed to the owner in place of the ones of the charter (the research lead, 2026-12-24)
-PROPOSED = (
-    ("P10", "每个数字、每条规则只有一个出处；它一变，靠它的地方当天全部改掉或重读；要紧的事要有程序检查。"),
-    ("P6", "看一个结果比最简单的做法多了什么：两边调到同样波动，都扣掉现金利息，写明各有多少股市风险，收益、回撤、尾部一起看。"),
-    ("P5", "证据是市场里真实发生过的事：做决定按能知道的那天算，描述当天按发生的那天算；而且想法若是错的，它要有可能给出相反的结果。"),
+#: the three sentences of the charter since 2026-12-24 (owner decision DX195) and what stood there before
+CHANGED = (
+    (
+        "P10",
+        "每个数字、每条规则只有一个出处；它一变，靠它的地方当天全部改掉或重读；要紧的事要有程序检查。",
+        "每个数字、每条规则只有一个出处；要紧的事要有程序检查。",
+    ),
+    (
+        "P6",
+        "看一个结果比最简单的做法多了什么：两边调到同样波动，都扣掉现金利息，写明各有多少股市风险，收益、回撤、尾部一起看。",
+        "看一个结果比同样风险下最简单的做法多了什么，收益、回撤、尾部一起看。",
+    ),
+    (
+        "P5",
+        "证据是市场里真实发生过的事：做决定按能知道的那天算，描述当天按发生的那天算；而且想法若是错的，它要有可能给出相反的结果。",
+        "证据是市场里真实发生过的事，并且按当天能知道的样子算。",
+    ),
 )
 #: what stands in a guard list -> the step at which it stops the mistake
 BEFORE, COMMIT, ONLINE = "检验之前", "存进仓库时", "上线之前"
@@ -268,7 +280,7 @@ def conclusion(n: dict, data: dict) -> str:
         f"<li><b>错在哪：</b>复查 {n['checked']} 项，找到 {n['found']} 处毛病，最多的是“{title['E-19']}”和"
         f"“{title['E-14']}”（合起来 {n['top']} 处），没有一张卡的达标或不达标因此改变。</li>"
         f"<li><b>现在改到哪：</b>{n['corrected']} 处已改（其中 {n['partly']} 处第一次只改了一部分，12 月 24 日补齐），"
-        f"{n['waiting']} 处是检验规则本身的问题，规则没动，等你定。</li>"
+        f"{n['waiting']} 处是检验规则本身的问题：你 12 月 24 日定了改，新规则还在写，没上线。</li>"
         f"<li><b>以后：</b>{n['kinds']} 种错每种都有检查，原来的错和换了样子的错放回去都拦住了"
         f"（{n['leaked']} 种第一次漏过，补好才拦住）；但检查只认得见过的写法，全新的错法拦不住，"
         f"“话说得对不对”这类 {n['reader_only']} 种只能靠第二个人，所以不能保证永远不再错。</li>"
@@ -333,7 +345,7 @@ HOW = (
 )
 
 
-def waiting_html(n: dict, state: dict) -> str:
+def decided_html(n: dict, state: dict) -> str:
     rules = "".join(f"<li>{L.esc(text)}</li>" for _, text in RULES)
     docs = "".join(
         f"<li>{L.esc(RULE_DOCS[d])}：引的等权对照数是按现在的算法得到的，跟第五条一起改。</li>"
@@ -341,16 +353,22 @@ def waiting_html(n: dict, state: dict) -> str:
     )
     other = state["places"]["owner"] - len(state["documents"])
     now = yaml.safe_load((L.ROOT / CHARTER).read_text(encoding="utf-8"))["entries"]
+    for key, new, _ in CHANGED:
+        if now[key]["text"] != new:
+            raise SystemExit(
+                f"{CHARTER}: {key} does not say what this page says it does"
+            )
     charter = "".join(
-        f"<li>{key}：<b>{L.esc(new)}</b><span class='ex'>现在写的是：{L.esc(now[key]['text'])}</span></li>"
-        for key, new in PROPOSED
+        f"<li>{key}：<b>{L.esc(new)}</b><span class='ex'>原来写的是：{L.esc(old)}</span></li>"
+        for key, new, old in CHANGED
     )
     return (
-        f"<p>两样东西，只问一次：回“按建议改”或“先不改”。一是 {len(RULES)} 条检验规则（对应 {n['waiting']} 处毛病），"
-        f"二是研究章程里的 {len(PROPOSED)} 句话。改了只管以后的研究，过去的结论不动。</p>"
-        f"<p>{len(RULES)} 条检验规则：</p><ol>{rules}</ol>"
+        "<p>两样东西，你 12 月 24 日都定了“按建议改”。改了只管以后的研究，过去的结论不动。</p>"
+        f"<p><b>研究章程里的 {len(CHANGED)} 句话，已经换成：</b></p><ul>{charter}</ul>"
+        f"<p><b>{len(RULES)} 条检验规则（对应 {n['waiting']} 处毛病），还没换。</b>要合成一套新规则，一次换完；"
+        "条文写好先给你看，你点头才上线，在那之前照旧规则检验。要补的是：</p>"
+        f"<ol>{rules}</ol>"
         f"<p>{MEANS}</p>"
-        f"<p>章程里的 {len(PROPOSED)} 句话，建议换成：</p><ul>{charter}</ul>"
         f"<p>{len(state['documents'])} 份规则文件里的话：</p><ul>{docs}</ul>"
         f"<p>另外还有 {other} 个页面和程序里的地方，跟着第一到第三条一起改。</p>"
     )
@@ -399,7 +417,7 @@ def build() -> str:
         "最后一列是明知道拦不住的情况。</p>"
         f"{table(state, data)}"
         f"<h2>三、一项新研究怎么走</h2>{HOW}"
-        f"<h2>四、等你定的</h2>{waiting_html(n, state)}"
+        f"<h2>四、你定了要改的</h2>{decided_html(n, state)}"
         f"<h2>五、老实说的限制</h2>{limits(n, state)}"
     )
     return L.document("全部实验：防错方案", body, CSS)
