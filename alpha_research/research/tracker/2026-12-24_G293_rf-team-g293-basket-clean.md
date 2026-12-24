@@ -58,3 +58,17 @@
 - Files: `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`.
 - PR 489 is on main and merged into this branch.
 - Status: [COMPLETE]
+
+### 2026-12-25 — RF-TEAM G293: the lead's look, three repairs and a second person's recomputation (research lead)
+- Recomputed with code of my own (month-end sizes from the 36 months before, equal risk contribution, the two clocks, the
+  fall and the regression against the pool): nine baskets, among them the old base book alone and with IDEA-001, 017, 049,
+  070 and 086, and the owner's two kept baskets. Every Sharpe ratio, deepest fall, yearly gain beyond the pool and own
+  Sharpe ratio agrees with the page to the digit shown; the t values differ by 0.01 at most.
+- The saved books are the runs' files with the bill rate taken off at 1/252 a session (the runs took 1/360), so the page's
+  daily lines differ from the files by at most 0.7 basis points a day.
+- Repaired: with several newcomers the large sentence now answers for the basket as a whole; it used to list each one, over
+  eight lines on a phone. An address that names a book of the closed list opens with that list open: the owner's basket of
+  00:08 opened from its old address had lost two of its seven strategies. The words for a book that sells short speak of
+  the book only.
+- Files: `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`.
+- Status: [COMPLETE]

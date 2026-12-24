@@ -723,6 +723,9 @@ class Result:
     own: pd.DataFrame  # and of each strategy by itself, over the months shown
     real: pd.DataFrame  # and of each replay that covers these years
     sold: float  # the basket's Sharpe ratio with those replays in place of their books; NaN without any
+    #: what the whole basket earns a year beyond the part that moves with the pool, and one error of it: the worse of
+    #: paper and whole shares, as for a single newcomer; None without a pool
+    whole: Optional[Tuple[float, float]]
     corr: Dict[str, bk.CorrTable]
     added: List[Against]  # each newcomer against the pool
     beside: List[Against]  # and against the base book
@@ -967,6 +970,11 @@ def work(
         again = bk.basket(frame[names].assign(**replays), method, hours)
         row = bk.numbers(again.daily.to_frame("it"), None, {"it": again.vol_times})
         sold = float(row.at["it", "sharpe"])
+    whole = None
+    if "pool" in lines:
+        books = [lines["basket"]] + ([again.daily] if replays else [])
+        told = [bk.beyond_pool(b, lines["pool"])[:2] for b in books]
+        whole = min(told, key=lambda x: x[0] / x[1] if x[1] > 0 else 0.0)
 
     def against(rest: Sequence[Item]) -> List[Against]:
         out: List[Against] = []
@@ -1005,6 +1013,7 @@ def work(
         if replays
         else pd.DataFrame(),
         sold=sold,
+        whole=whole,
         corr=corr,
         added=against(pool),
         beside=against([base]) if base and [i.key for i in pool] != [base.key] else [],
@@ -1132,7 +1141,7 @@ def _compare(i: Item) -> str:
     """Why a book cannot be held as it stands, and which one can."""
     if NO_WEIGHTS in i.what:
         return f"{NO_WEIGHTS}，看不出做没做空"
-    return "要做空 ETF，账户只能做多" + "；账户里放得进的是只做多的那本" * i.long_too
+    return "它要卖空 ETF" + "；能放的是只买不卖空的那本" * i.long_too
 
 
 def _unsettled(state: str) -> str:
@@ -1223,30 +1232,34 @@ def _headline(r: Result) -> Tuple[str, str]:
                 '<p class="bkproof">点一条策略，看它值不值得加进来。</p>',
             )
         return "勾上的都在现有池子里。", '<p class="bkproof">点一条池子外的，看它值不值得加进来。</p>'
-    n = len(r.added)
-    told: Dict[Tuple[str, str], List[Item]] = {}
-    for i, a, real in r.added:
-        told.setdefault(_verdict(i, a, real), []).append(i)
-    if len(told) == 1:
-        (((verdict, why), items),) = told.items()
-        if verdict in ADDS.values():
-            each = "各自加进来，都" if n > 1 else "加进来，"
-            who = _call(*items) if n <= 2 else f"新勾的 {n} 条"
-            said = f"{who}{each}{verdict}。"
-        else:
-            said = f"{_who(items, n)}{verdict}：{why}。"
+    if len(r.added) > 1:
+        return _whole_answer(r)
+    i, a, real = r.added[0]
+    verdict, why = _verdict(i, a, real)
+    if verdict in ADDS.values():
+        said = f"{_call(i)}加进来，{verdict}。"
     else:
-        short: Dict[str, List[Item]] = {}
-        for (verdict, _), items in told.items():
-            short.setdefault(verdict, []).extend(items)
-        said = "分开看：" + "，".join(f"{_who(x, n)}{v}" for v, x in short.items()) + "。"
-    if n == 1:
-        i, a, real = r.added[0]
-        note = _verdict(i, a, real)[1] if i.held and i.tier != "rest" else ""
-        under = _earns(i, a, real) + (f"{note}。" if note else "")
-    else:
-        under = "每条扣掉跟着池子动的部分以后每年多给多少，在下面“全部数字”里。"
+        said = f"{_who([i], 1)}{verdict}：{why}。"
+    note = why if i.held and i.tier != "rest" else ""
+    under = _earns(i, a, real) + (f"{note}。" if note else "")
     return said, f'<p class="bkproof">{under}</p>'
+
+
+def _whole_answer(r: Result) -> Tuple[str, str]:
+    """Several newcomers: one answer for the basket as a whole, read like a single newcomer's (:attr:`Result.whole`), and
+    how many of them could not be held today. Each one's own figures stand in the closed block.
+    """
+    extra, error = r.whole or (0.0, 0.0)
+    sign = bk.seen(extra / error) if error > 0 else 0
+    under = "扣掉跟着池子动的部分，什么也没有剩下。"
+    if error > 0:
+        under = f"扣掉跟着池子动的部分，整篮每年 {_plain(f'{extra:+.1%}')}，误差 ±{2 * error:.1%}；挑出来的组合，历史数字会偏好看。"
+    failed = sum(i.held and i.tier == "rest" for i, _, _ in r.added)
+    short = sum(not i.held for i, _, _ in r.added)
+    parts = [f"{failed} 条卡片还没通过"] * bool(failed) + [f"{short} 条只能拿来比较"] * bool(short)
+    if parts:
+        under += f"新勾的 {len(r.added)} 条里，{'，'.join(parts)}。"
+    return f"整个篮子合起来，{ADDS[sign]}。", f'<p class="bkproof">{under}</p>'
 
 
 def _speaks(r: Result) -> Tuple[float, Optional[float]]:
@@ -1980,7 +1993,7 @@ def _button(do: str, words: str, keys: Sequence[str], method: str) -> str:
     return f'<button type="button" class="bkb" data-do="{do}" data-basket="{esc(said)}">{words}</button>'
 
 
-def _gone_html(gone: Sequence[str], cards: Sequence[Card], everything: bool) -> str:
+def _gone_html(gone: Sequence[str], cards: Sequence[Card]) -> str:
     """The strategies an address names and the result leaves out, each with the reason and the way back."""
     there = {c.card: c for c in cards if c.card}
     said = []
@@ -1990,8 +2003,6 @@ def _gone_html(gone: Sequence[str], cards: Sequence[Card], everything: bool) -> 
         why = "不在货架上"
         if c and c.fault:
             why = c.fault
-        elif c and c.tier == "rest" and not everything:
-            why = f"{_unsettled(c.pill[1])}，要先打开“没通过、还没检验的也摆出来”"
         elif c:  # a card that became a candidate shows the book of its review
             why = c.problem or f"现在用的是另一本账，请在“{TIERS[c.tier]}”里重新勾"
         name = card + {"long": " 只做多", "ls": " 多空"}.get(form, form and f".{form}")
@@ -2240,7 +2251,11 @@ class Desk:
         """The page, or with ``part=1`` only its results. A read: opening an address never writes."""
         asked = parse_qs(query)
         cards = self.cards(v)
-        everything = "all" in asked
+        named = set(asked.get("s", [])) if "go" in asked else set()
+        # an address that names a book of the closed list opens with that list open: a kept address stays whole
+        everything = "all" in asked or any(
+            i.key in named for c in cards if c.tier == "rest" for i in c.items
+        )
         mkt = market(self.reader)
         limit = self.limit(v)
         # without the fault table no group is named: it could hold a run that is known to be wrong
@@ -2306,7 +2321,7 @@ class Desk:
         memo = self._answers(cards, mkt)
         every = {i.key: i for c in cards for i in c.items}
         looks = looks | self._beside_baskets(every, fits)
-        said = _gone_html(gone, cards, everything) if gone else ""
+        said = _gone_html(gone, cards) if gone else ""
         keys = [i.key for i in chosen]
         script, look, private = "", frozenset(), False
         numbers = how = button = ""

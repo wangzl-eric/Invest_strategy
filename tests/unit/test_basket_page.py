@@ -461,7 +461,7 @@ def test_a_book_that_sold_short_or_lost_its_weights_is_for_comparison_only(world
 
     what, held, text = told()
     assert (what, held) == ("加了门控的账，多空", False)
-    assert "「n」只能拿来比较：要做空 ETF，账户只能做多。" in text
+    assert "「n」只能拿来比较：它要卖空 ETF。" in text
     weights = "signal_runs/cond_906/h1/stages/03_scores/weights_gated.parquet"
     (world.data / weights).unlink()
     what, held, text = told()
@@ -791,7 +791,7 @@ def test_an_address_opens_the_basket_it_names(world):
     assert (
         '<input type="hidden" name="w" value="equal_vol" form="rh-bk">' in html
     )  # an old way
-    assert "只能比较，不能加：要做空 ETF，账户只能做多；账户里放得进的是只做多的那本。" in seen(html)
+    assert "只能比较，不能加：它要卖空 ETF；能放的是只买不卖空的那本。" in seen(html)
     assert "点一条策略，马上看它值不值得加进现有池子。" in seen(ask(world, "go=1"))
 
 
@@ -799,32 +799,48 @@ def test_a_long_short_book_is_told_once_what_it_is_for(world):
     """By the large sentence; no line under it says it again."""
     r = worked(world, POOL, SHORT)
     sentence, _ = basket._headline(r)
-    assert "只能比较，不能加：要做空 ETF，账户只能做多" in seen(sentence)
+    assert "只能比较，不能加：它要卖空 ETF" in seen(sentence)
     both = seen(sentence + " ".join(basket._remarks(r)))
-    assert both.count("要做空 ETF") == 1
+    assert both.count("要卖空 ETF") == 1
     two = worked(
         world, POOL, SHORT, LONG
     )  # with a second newcomer the headline gives no reason: the remark does
     sentence, _ = basket._headline(two)
-    assert seen(sentence + " ".join(basket._remarks(two))).count("要做空 ETF") == 1
+    assert seen(sentence + " ".join(basket._remarks(two))).count("要卖空 ETF") == 1
     # nothing on the page is a number of our decisions or a name from the code
     html = seen(ask(world, f"go=1&all=1&s={POOL}&s={SHORT}&s={LONG}&s=IDEA-903"))
     assert not re.search(r"DX\d|n_trials|没通过或还没检验[，。]", html)
 
 
-def test_what_did_not_pass_counts_only_with_the_switch_on(world):
-    """Said by the word of the card's own label: one failed, the other is still open."""
+def test_an_address_that_names_a_closed_book_opens_whole(world):
+    """A kept address stays whole: a book of the closed list opens that list, and nothing of the basket is left out."""
     keys = f"s={POOL}&s=IDEA-903&s=IDEA-904.ls"
-    off = seen(ask(world, f"go=1&{keys}"))
-    switch = "要先打开“没通过、还没检验的也摆出来”"
-    assert f"没有算进来：IDEA-903（卡片没通过，{switch}）；IDEA-904 多空（卡片还没检验，{switch}）。" in off
-    on = ask(world, f"go=1&all=1&{keys}")
-    assert sorted(ticked(on)) == ["IDEA-903", "IDEA-904.ls", POOL]
-    text = seen(on)
-    assert "「没通过的那一条」「slug」都先不能加。" in text  # two reasons, so none stands for both
-    assert (
-        " 没通过的那一条 没通过 " in text and " slug 还没检验 " in text
-    )  # each line on the left says its own
+    for asked in (f"go=1&{keys}", f"go=1&all=1&{keys}"):
+        html = ask(world, asked)
+        assert sorted(ticked(html)) == ["IDEA-903", "IDEA-904.ls", POOL]
+        assert "没有算进来" not in seen(html)
+        assert re.search(r'id="rh-bkall"[^>]* checked', html)
+    assert not re.search(r'id="rh-bkall"[^>]* checked', ask(world, f"go=1&s={POOL}"))
+
+
+def test_several_newcomers_get_one_answer_for_the_whole_basket(world):
+    """The large sentence reads the basket against the pool as it reads a single newcomer: by the t of what is left, on
+    the worse of paper and whole shares. Under it stands how many could not be held today.
+    """
+    r = worked(world, POOL, "IDEA-903", "IDEA-904.ls")
+    extra, error, _ = bk.beyond_pool(r.lines["basket"], r.lines["pool"])
+    assert r.whole[0] / r.whole[1] <= extra / error + 1e-12
+    sentence, under = basket._headline(r)
+    verdict = basket.ADDS[bk.seen(r.whole[0] / r.whole[1])]
+    assert seen(sentence) == f"整个篮子合起来，{verdict}。"
+    held = [i for i, _, _ in r.added if i.held]
+    assert f"{len(held)} 条卡片还没通过" in seen(under)
+    r.whole = (0.05, 0.01)
+    assert "看得出有帮助" in basket._headline(r)[0]
+    r.whole = (-0.05, 0.01)
+    assert "看得出有害" in basket._headline(r)[0]
+    r.whole = (0.0, 0.0)
+    assert "什么也没有剩下" in basket._headline(r)[1]
 
 
 @pytest.mark.parametrize(
@@ -1122,7 +1138,7 @@ def test_the_answer_in_words():
         failed = made_item("rest", state=pipeline.OUTCOME_ZH["fail"])
         assert told(failed, **numbers) == ("先不能加", "卡片没通过")
         for held_back in (made_item(held=False), made_item("rest", held=False)):
-            assert told(held_back, **numbers) == ("只能比较，不能加", "要做空 ETF，账户只能做多")
+            assert told(held_back, **numbers) == ("只能比较，不能加", "它要卖空 ETF")
 
 
 def test_level_with_the_hurdle_is_neither_above_nor_below_it():

@@ -698,11 +698,12 @@ years the two share, with the whole-share replay where one is saved and it cover
 A card stands in the group when one of its books has all three. The book that takes most off the deepest fall stands for the
 card, the largest such gain first. The line under the group says how it was picked and that a card is not passed by it:
 从 N 份账里按同一段历史挑出来的，有运气成分；卡片还是没通过，放进策略池前要单独检验一次 (N: the books that could be judged;
-卡片还没有通过 when not every one failed). A book in the closed list says its one reason: 只作比较 (cannot be held), 跟着池子一起动
+卡片还没有通过 when not every one failed). An address that names a book of the closed list opens
+with that list open, so that a kept basket stays whole. A book in the closed list says its one reason: 只作比较 (cannot be held), 跟着池子一起动
 or 和池子反着动得太紧 (tick 1), 回撤会更深 (tick 2), 收益会被拖低 (tick 3), 算不了, 读不出它的账, or the words of a known fault.
 Without a pool, the limit or the list of known faults there is no group, and the page says which of the three is missing. A
 card opens by its 说明 button, open already when a book ticked under it is in the basket, and says from which month to which
-month the two were compared. A book that cannot be held says 要做空 ETF，账户只能做多, and 账户里放得进的是只做多的那本 where
+month the two were compared. A book that cannot be held says 它要卖空 ETF, and 能放的是只买不卖空的那本 where
 its run saved one.
 
 **A run that may not leave this computer.** When the folder of its spec holds `WITHHELD.md`, its line on the shelf, every
@@ -713,7 +714,9 @@ free to leave for that reason, and the shelf says so.
 **What a result says,** from the top, on the white sheet:
 
 - one sentence: 「X」加进来，看得出有帮助 / 看得出有害 / 看不出有帮助, the words of the test's answer and nothing else; a card that did
-  not pass is 先不能加, a book that cannot be held 只能比较，不能加;
+  not pass is 先不能加, a book that cannot be held 只能比较，不能加. With several newcomers it answers for the basket as a
+  whole, 整个篮子合起来，看得出有帮助 / 看得出有害 / 看不出有帮助, read the same way and on the worse of paper and whole shares
+  (`Result.whole`); the line under it counts the newcomers whose card has not passed and those that can only be compared;
 - one line under it, what the newcomer still earns beyond the pool a year, with two errors:
   扣掉跟着池子动的部分，它每年 x，误差 ±y。A second sentence follows when the pool with it earns less for each unit of risk
   although the answer is "helps": only a small part of it is worth holding;
