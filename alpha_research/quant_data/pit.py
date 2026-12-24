@@ -188,6 +188,14 @@ PUBLICATION_LAG_DAYS: Dict[str, Union[int, WeeklyRelease]] = {
     "DTWEXBGS": H10,
     "DEXUSEU": H10,
     "DEXJPUS": H10,
+    # G297: the Fed's old G-10 index of the dollar (March 1973 = 100), ended with 1998.
+    # TWEX is weekly, dated the Wednesday that ends its week: usable the day after the next Monday's H.10, as
+    # DTWEXBGS. Today's release calendar: in the 1980s H.10 also came out on a Tuesday, Wednesday or Friday, so a
+    # study of those years should ask for a value some days older than this rule requires.
+    "TWEX": H10,
+    # TWEXMTHY is a month's average, dated the month's first day, released in G.5 early in the next month. 45 days
+    # from the reference date is the middle of that month; conservative, not measured on old releases.
+    "TWEXMTHY": 45,
     # OECD MEI, monthly, published with the aggregation lag typical of the
     # monthly bucket above
     "IRLTLT01JPM156N": 45,

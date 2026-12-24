@@ -1,0 +1,25 @@
+id: 2026-12-24_eda_dollar-fall-foreign-stocks
+date: 2026-12-24
+title: "EDA: foreign instead of US shares after a dollar fall"
+question: "After the dollar has fallen for 13 weeks, do shares of five rich countries beat US shares over the next month?"
+status: complete
+kind: eda
+card: IDEA-116
+data_cutoff: 2021-12-31
+inputs:
+  - name: "five country funds and SPY, total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [EWA, EWC, EWG, EWQ, EWU, SPY]
+    read_from: 2005-12-01
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "broad dollar index (H.10, by its release), three-month bill rate"
+    dataset: fred/macro/global/native
+    series: [DTWEXBGS, DTB3]
+    read_from: 2005-12-01
+    frequency: [daily, monthly]
+    check: signed-off
+report: 2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html
+ideas: [IDEA-116]
+verdict: "Closed (lead, 2026-12-24) by the plan's own rule: 2006-05 to 2021-12, five country funds against SPY, holding abroad after a 13-week dollar fall gained 1.41 points a year after costs over a fixed mix (t 1.42), a three-month price rule 1.57 (t 1.56). The dollar told nothing that prices did not. Not proof of no effect. The second look (1979 to 1996) was not opened: no file downloaded, the reserved years unread. Ledger row 113."
+next_step: "none; the reserved years stay reserved; another try needs a payer who must act (firms with dollar debt in emerging markets), long local-money share returns and dated dollar debt that the lake does not have, a new card that counts this look"
