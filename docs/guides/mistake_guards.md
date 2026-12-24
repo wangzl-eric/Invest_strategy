@@ -13,6 +13,29 @@ python -m knowledge.shared.guards read <page> --same --by NAME --why "..."    # 
 
 `tests/unit/test_guards_repo.py` runs all of them over the repo, so a pull request with an old mistake is red.
 
+## The owner's page
+
+`knowledge/studies/2026-12-23_audit_all_experiments/2026-12-24_全部实验_防错方案.html` says in Chinese, per kind of
+mistake, what happened, who stops it, at which step, whether it was tried and what is still not seen. It is built, never
+edited:
+
+```bash
+python knowledge/studies/2026-12-23_audit_all_experiments/build_prevention_page.py
+```
+
+Its inputs are `lessons.yaml` (`guard`, `zh_guard`, `zh_blind`), `audit.json`, `fixes.yaml` and `prevention.json` (the
+counts and verdicts of the second check and of the attack; `--refresh <folder>` rewrites it from the research lead's
+scratch files). `tests/unit/test_lessons.py` fails when the committed page is out of date, and the build stops when a
+guard has no step or two files disagree.
+
+## A new kind of mistake
+
+1. Add it to `lessons.yaml` (at most 20 kinds, now full: merge it into the nearest kind, or raise `COUNTS` in
+   `knowledge/shared/lessons.py` in the same change).
+2. Write the check in `knowledge/shared/guards/` with a test in `tests/unit/test_guards_<module>.py`.
+3. Put the original mistake and one variation of it back into a scratch copy and see both stopped.
+4. Correct the older places, then rebuild the two pages of the audit study.
+
 ## What a new page must carry (dated 2026-12-24 or later)
 
 - Which Sharpe it is: `夏普都先扣掉现金利息`.

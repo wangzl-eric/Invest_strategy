@@ -153,12 +153,13 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Are the recorded results of every card, study and shared calculation right, and which kinds of mistake keep coming back?
 - **Verdict**: No card's recorded pass or fail changes. 121 items checked, 109 recomputed, 76 findings; one reason is refuted (IDEA-111's rule to leave Treasuries in a run used the day after). The commonest kinds: a correction that did not reach every place, and reasons that outlived an abolished rule. The record is alpha_research/research/lessons.yaml.
-- **Next step**: corrections are in fixes.yaml: 69 done, 6 wait for the owner (5 a new set of screen rules, 1 the equal-weight baseline of every review), 1 open (the commodity curve page must be rebuilt in the current chart format)
+- **Next step**: 6 findings wait for the owner (5 test rules, 1 of them the equal-weight baseline of every review); the other 70 are corrected (35 of them only in part on 2026-12-23, finished on 2026-12-24). How the kinds of mistake are stopped from now on: 2026-12-24_全部实验_防错方案.html
 
 | Input | From | Check |
 |---|---|---|
 | the ten audit results of 2026-12-23 (counts, and the level of each finding; the raw texts hold exchange-derived values and stay outside the repo) | research lead's folder team/plans/2026-12-23_agents/audit/all_01.json to all_10.json | spot-checked — audit.json is written from them by build_page.py --refresh |
 | the check of the research home page of the same day (its count of confirmed points) | research lead's folder team/plans/2026-12-23_agents/page/result.json | spot-checked |
+| the second check of 2026-12-24 and the attack on the new checks (counts and verdicts only; the texts hold exchange-derived values and stay outside the repo) | research lead's scratch folder audit2/checkers.json, places_checkers.json and attack.json | spot-checked — prevention.json is written from them by build_prevention_page.py --refresh; that script builds 2026-12-24_全部实验_防错方案.html |
 
 ## G281: does a second strategy help the base book, and does an optimizer beat equal volatility?
 

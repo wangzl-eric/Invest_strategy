@@ -49,11 +49,19 @@ LIMITS = {
     "zh_touched": 110,
     "zh_found": 70,
     "zh_guard": 90,
+    "zh_blind": 60,
     "zh_use": 90,
     "evidence": 40,
 }
 TEXTS = {
-    "mistakes": ("zh_title", "zh_what", "zh_touched", "zh_found", "zh_guard"),
+    "mistakes": (
+        "zh_title",
+        "zh_what",
+        "zh_touched",
+        "zh_found",
+        "zh_guard",
+        "zh_blind",
+    ),
     "markets": ("zh_title", "zh_what", "zh_use", "evidence"),
     "work": ("zh_title", "zh_what"),
 }

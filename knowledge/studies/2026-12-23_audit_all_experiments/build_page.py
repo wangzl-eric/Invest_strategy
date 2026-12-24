@@ -164,6 +164,27 @@ def answer(audit: dict, zh: dict, fixes: dict, data: dict) -> str:
     )
 
 
+def again(audit: dict, fixes: dict) -> str:
+    """What the second check of 2026-12-24 found of the first corrections (prevention.json)."""
+    said = json.loads((HERE / "prevention.json").read_text(encoding="utf-8"))
+    how, places = Counter(said["recheck"].values()), said["places"]
+    need(
+        set(said["recheck"]) == set(audit["findings"]),
+        "the second check read every finding",
+    )
+    need(
+        how["partly"] == sum("复查时只改了一部分" in t for t in fixes.values()),
+        "the partly corrected findings are marked",
+    )
+    return (
+        f"<p><b>12 月 24 日又查了一遍第一次的改法。</b>{len(audit['findings'])} 处里，当时改全了的 {how['fully']} 处，"
+        f"只改了一部分的 {how['partly']} 处（当天补齐，清单最后一栏标了出来），要请示的 {how['owner']} 处。"
+        f"连漏掉的在内一共列出 {places['listed']} 个地方：当天改了 {places['done']} 个，{places['owner']} 个等你定，"
+        f"{places['listed'] - places['done'] - places['owner']} 个有意保留（一处是计算方法本身，一处是决定不再检验的卡）。"
+        "怎么让同样的错以后进不来，写在<a href='2026-12-24_全部实验_防错方案.html'>防错方案</a>。</p>"
+    )
+
+
 def bars(zh: dict, data: dict) -> str:
     kinds = Counter(f["lesson"] for f in zh.values())
     order = sorted(data["mistakes"], key=lambda m: -kinds[m["id"]])
@@ -174,7 +195,6 @@ def bars(zh: dict, data: dict) -> str:
         f"<span class='bc'>{kinds[m['id']]}</span></a>"
         for m in order
     )
-    zero = [m for m in order if not kinds[m["id"]]]
     key = "".join(
         f'<span><i class="g-{k}"></i>{v}</span>'
         for k, v in (*L.COVERS.items(), ("none", L.NO_GUARD))
@@ -183,8 +203,8 @@ def bars(zh: dict, data: dict) -> str:
         '<p class="t">图 1　这次复核里，每种错误找到几处</p>'
         f'<p class="key">{key}</p><div class="bars">{rows}</div>'
         "<p class='note'><b>怎么看：</b>横条越长，这种错误越多；颜色说明现在有没有检查。点一行，跳到下面的说明。</p>"
-        f"<p class='note'><b>说明什么：</b>长条里没有一条是“有检查”的颜色。已经有检查的那几种，这次几乎没有再出现"
-        f"（这次为 0 的有 {len(zero)} 种，都是早先查出来的）。所以最该做的是给最长的几条补上检查，而不是再写一条规矩。</p>"
+        f"<p class='note'><b>说明什么：</b>长条里没有一条是“有检查”的颜色：每一种现在都有检查，但都只认得一部分写法，"
+        "各自看不见什么，写在<a href='2026-12-24_全部实验_防错方案.html'>防错方案</a>里。</p>"
     )
 
 
@@ -228,23 +248,23 @@ def build() -> str:
     if bad:
         raise SystemExit("\n".join(bad))
     kinds = Counter(f["lesson"] for f in zh.values())
-    solid = [m for m in data["mistakes"] if m["guard"] and m["covers"] == "all"]
     need(
-        sum(kinds[m["id"]] for m in solid) <= 1,
-        "the kinds with a full check hardly appear",
+        all(m["guard"] and m["covers"] == "part" for m in data["mistakes"]),
+        "every kind has a check that stops part of it",
     )
     body = (
         "<h1>全部实验复核：犯过的错误，学到的东西</h1>"
         "<p class='note'>2026-12-23 做。只重算已经存下的结果，没有做新的正式检验，也没有看 2025 年 9 月以后的数据。"
         "这一页是记录：以后再犯同一种错误，就更新这里的那一条。</p>"
-        f"<h2>一、查了什么，结果怎样</h2>{answer(audit, zh, fixes, data)}"
+        f"<h2>一、查了什么，结果怎样</h2>{answer(audit, zh, fixes, data)}{again(audit, fixes)}"
         f"<p>同一天还把研究主页从头到尾读了一遍，确认 {audit['home_page_points']} 处用词或画法要改，不算在上面。</p>"
         f"<h2>二、犯过的错误</h2>{bars(zh, data)}{L.mistakes_html(data, kinds)}"
         "<h2>三、学到的（市场）</h2><p>每一条都回到原来的卡片核对过。它们说的是过去发生了什么，不是预测，也不是可以直接做的策略。</p>"
         f"{L.markets_html(data)}<h2>四、以后怎么做</h2>{L.work_html(data)}"
         f"<h2>五、全部 {len(zh)} 处，按主题</h2><p>点开看每一处。卡片编号可以点，会打开那张卡的主页。</p>{full_list(audit, zh, fixes)}"
         "<h2>六、这次复核没有做到的</h2><ul>"
-        "<li>“恐慌当天”晚一天的错，只在 IDEA-111 查实了。另外约三十项研究用了同一个恐慌标记，有没有同样的问题，还没有逐个看。</li>"
+        "<li>“恐慌当天”晚一天的错，12 月 23 日只在 IDEA-111 查实。12 月 24 日给用到恐慌标记的研究补写了用的是哪一天；"
+        "里面说当天的句子，没有都按当天重算过。</li>"
         "<li>有几个数没有重建，例如一部分模拟、两本旧组合和 2010 年以前的原油复制。它们不改变上面的结论，但也不能说已经核对过。</li>"
         "<li>复核中有两次多印了一个事先没有登记的分段（IDEA-066 和 IDEA-104）。都没有拿来下结论，这里记下来，以后不能当成新的证据。</li>"
         "<li>有几张卡用到交易所的数据，数字不能公开，这里只用文字说。完整数字在这台电脑的复核记录里。</li>"

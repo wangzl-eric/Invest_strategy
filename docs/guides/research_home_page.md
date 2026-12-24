@@ -857,7 +857,8 @@ bring the new Chinese with it, or the unit suite on `main` goes red.
 how to work because of it. `python -m knowledge.shared.lessons check` refuses a wrong date, a repeated id, a text over its
 limit, an example that is no card or study, and a guard whose file or command does not exist. The page the owner reads is
 built from it and from the check of every experiment: `python knowledge/studies/2026-12-23_audit_all_experiments/build_page.py`.
-What is corrected goes into `fixes.yaml` in that folder, one line per finding id. `tests/unit/test_lessons.py` fails when
+How each kind is stopped from now on is the owner's page 防错方案, built by `build_prevention_page.py` in the same
+folder (`docs/guides/mistake_guards.md`). What is corrected goes into `fixes.yaml` in that folder, one line per finding id. `tests/unit/test_lessons.py` fails when
 the page is older than its files. The check is not in pre-commit yet.
 
 ## Charters and reading lines

@@ -5,6 +5,7 @@
 # only a new kind gets a new entry, up to the limit in knowledge/shared/lessons.py.
 #   guard: what stops the mistake today: `python -m ...` commands or repo files; null when nothing does yet
 #   covers: all | part (required with a guard): does it stop every case, or only some
+#   zh_guard: what is stopped, in the owner's words; zh_blind: what the check cannot see
 #   rule: the charter principle it belongs to (alpha_research/research/METHODOLOGY.md, P1 to P10), or null
 #   examples: card ids or folders under knowledge/studies/ (each folder has its Chinese name in `studies`)
 # Numbers derived from exchange files are never written here (cards 050, 053, 067, 079, 080, 082, 102, 108, 109): words only.
@@ -41,8 +42,10 @@ mistakes:
     zh_found: 逐条重算时，按 VIX 真正的日期再对了一遍；美元指数是对照美联储的公布时间查出来的。
     guard:
       - python -m knowledge.shared.guards check
+      - tests/unit/test_pit.py
     covers: part
     zh_guard: 新研究要写明用的是公布那天还是发生那天，没写就停。美元指数和汇率按每周公布的日子算。写反了，程序看不出。
+    zh_blind: 页面故意或不小心写错是哪一天，看不出。公布规则和延迟表不一样的数，也看不出。
     rule: P5
     examples: [IDEA-111, IDEA-051, 2026-12-13_futures_session_dates]
 
@@ -57,9 +60,10 @@ mistakes:
     guard:
       - tests/unit/test_signals_truncation.py
       - python -m alpha_research.signals precheck
-      - tests/unit/test_guards_dates.py
+      - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 信号和组合都要过一关：把后面的数据改掉，前面的分数和仓位不许变。研究里临时写的打分，要靠第二个人看。
+    zh_blind: 研究里临时写的打分，只看得见几种明显的写法，换一种偷看法就漏。
     rule: P5
     examples: [IDEA-075]
 
@@ -77,6 +81,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 整行空白会停下。新代码把利率和价格对日期时，周六公布的数会丢的写法会被拦下，合并两张表也算。别种丢法靠人。
+    zh_blind: 别的途径丢的行，比如数据商给的文件本身就短。
     rule: P10
     examples: [IDEA-085, IDEA-047]
 
@@ -95,6 +100,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 研究声明读哪些数据、哪些年份，代码读得不一样就停；签收范围以外的也停。用没列进名单的办法读，看不到。
+    zh_blind: 经过它不认识的读取函数读的数，或运行时才算出来的起始年份。
     rule: P3
     examples: [IDEA-105, 2026-12-16_commodity-curves]
 
@@ -111,6 +117,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 重叠窗口必须用统一的算法，自己写的公式会被拦下；报告里还留着旧分数的地方也会被点名。
+    zh_blind: 算法对、但算在错误序列上的分数。
     rule: P10
     examples: [IDEA-058, IDEA-066, IDEA-110, IDEA-111]
 
@@ -129,6 +136,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 看过的每一次都要在账本里有一行，写“没看过”会和记录对。“偷看反而更容易过”要改及格规则，先请示再动。
+    zh_blind: 根本没有存下来的查看：没有文件、没有句子、账本里也没有。
     rule: P4
     examples: [IDEA-071, IDEA-095, IDEA-096, IDEA-070]
 
@@ -145,6 +153,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 夏普写成百分比、没说扣没扣利息，或一句话里一个扣了一个没说，都会被拦下。新的净值图也要写明。
+    zh_blind: 话说得像样但口径是错的，比如没扣利息的夏普写成“超过现金”。
     rule: P6
     examples: [IDEA-070, IDEA-048, IDEA-036]
 
@@ -161,6 +170,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 表、图和句子里拿两本账比赚亏，没写明同样波动就停，新旧页面的表都查。换个很绕的说法，程序会漏。
+    zh_blind: 没见过的比法说法。页面写了“同样波动”其实没做，也看不出。
     rule: P6
     examples: [2026-12-12_base_book_components, IDEA-037, IDEA-111]
 
@@ -177,6 +187,7 @@ mistakes:
       - python -m knowledge.shared.guards read
     covers: part
     zh_guard: 新页面只要比高低，就要写明对手是谁、日子、成本、利息、波动和理由；写得公不公平，由第二个人看。
+    zh_blind: 写明的对手是不是最强的简单做法，程序不知道，靠第二个人。
     rule: P6
     examples: [IDEA-086, IDEA-070, 2026-12-22_near-miss-review]
 
@@ -190,8 +201,10 @@ mistakes:
     zh_found: 问一句：假如这个想法是错的，这个数会不会还是这样？
     guard:
       - python -m knowledge.shared.guards read
+      - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 新页面和发现清单要有第二个人回答：哪个数不管行情怎样都会这样。没有回答就停；答得对不对靠人。
+    zh_blind: 第二个人敷衍作答。程序只看有没有读、答没答、引的话在不在页上。
     rule: P2
     examples: [IDEA-103, IDEA-070, IDEA-005]
 
@@ -205,8 +218,10 @@ mistakes:
     zh_found: 把收益按年份和事件切开，去掉最大的一次再看。
     guard:
       - python -m knowledge.shared.guards read
+      - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 第二个人必须写出去掉最好一年以后还剩多少，要有数字；页面没有这个数，就写成缺口。
+    zh_blind: 回答里给的那个数可能是错的。
     rule: P4
     examples: [IDEA-112, IDEA-086, IDEA-047, 2026-12-22_exploration_treasuries]
 
@@ -221,8 +236,10 @@ mistakes:
     guard:
       - python -m knowledge.shared.eda check
       - python -m knowledge.shared.guards read
+      - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 计划必须先提交，程序查先后。第二个人还要写出哪些是看了结果以后才选的，页面有没有说。
+    zh_blind: 没人承认、记录里也看不出的事后选择。
     rule: P3
     examples: [IDEA-112, IDEA-109, IDEA-106]
 
@@ -236,8 +253,10 @@ mistakes:
     zh_found: 拿着每一句话，去找它依据的那个数，看数字说的是不是同一件事。
     guard:
       - python -m knowledge.shared.guards read
+      - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 第二个人要挑出一句“是解释、不是量出来的”，写明要什么数据才能查。程序自己读不懂说没说过头。
+    zh_blind: 读起来像结果、其实是解释的话，第二个人也可能放过。
     rule: P5
     examples: [IDEA-083, IDEA-087, IDEA-113, IDEA-108]
 
@@ -255,6 +274,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 卡片、报告和发现库里，拿过关机会、检出概率当理由会被拦下；写明是历史的可以留。新造的说法会漏。
+    zh_blind: 给同一个作废的理由换一个新名字。
     rule: P10
     examples: [IDEA-058, IDEA-061, IDEA-065, IDEA-075, IDEA-084, IDEA-100]
 
@@ -270,6 +290,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 拿编出来的行情当理由会被拦下，测程序用的不算。换一种没见过的说法，要靠第二个人。
+    zh_blind: 给编出来的行情换一个新名字。
     rule: P5
     examples: [IDEA-071, 2026-12-03_us_stocks_scoping, 2026-12-03_screen_baseline_drift, 2026-12-03_power_scout]
 
@@ -285,6 +306,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 带开关的新检验要写明关掉的日子手里还拿着什么。旧记录不改，只加说明；改筛选规则先请示再动。
+    zh_blind: 报告写了关掉时手里有什么，但数字写错了。
     rule: P7
     examples: [IDEA-070, IDEA-074]
 
@@ -301,6 +323,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 新规则要存下它动过几次、有没有数据；一次没动过就要写明。每天和每月的规则写混了也会拦下。
+    zh_blind: 用没见过的说法描述规则。动过几次的记录本身记错。
     rule: P7
     examples: [IDEA-047, IDEA-053, IDEA-085, 2026-12-12_base_book_components]
 
@@ -317,6 +340,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 半跳的大小对照合约表；利息要按隔了几天算。一笔交易多收或少收几份费用，程序看不出，要靠重算。
+    zh_blind: 一笔交易多收或少收几份费用，只能重算才知道。
     rule: P7
     examples: [IDEA-070, IDEA-077, IDEA-076, IDEA-109]
 
@@ -333,6 +357,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 被改正过的数，还留在卡片、报告、发现库里的会被点名；页首的数在正文里找不到也停。没进名单的数不查。
+    zh_blind: 没进名单的数，还有从图上读出来的数。
     rule: P10
     examples: [IDEA-085, IDEA-058, IDEA-066, IDEA-105, IDEA-077]
 
@@ -349,6 +374,7 @@ mistakes:
       - python -m knowledge.shared.guards check
     covers: part
     zh_guard: 组合的编号和名字要和登记表一致，页面种类只有一个名字。同一个词指两样东西，只有登记过的才查得到。
+    zh_blind: 同一个词指两样东西，而两样都没有登记。
     rule: P10
     examples: [IDEA-056, IDEA-091]
 

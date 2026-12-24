@@ -83,3 +83,15 @@
 - Files: `knowledge/shared/guards/`, `tests/unit/test_guards_*.py`, `alpha_research/research_pack/{report,condition_pack}.py`,
   `alpha_research/research_pack/home/zh_front.py`, `alpha_research/signals/report.py`
 - Status: COMPLETE
+
+### 2026-12-24 — G291: the owner's page on how the mistakes are stopped (page agent)
+- New owner page `2026-12-24_全部实验_防错方案.html` in the audit study, built by `build_prevention_page.py` from
+  `lessons.yaml`, `audit.json`, `fixes.yaml` and the new `prevention.json` (counts and verdicts of the second check and of
+  the attack on the checks). `lessons.yaml` now lists each kind's checks as they are and says what each cannot see (`zh_blind`).
+- Second check of the first corrections: 35 complete, 35 only in part (finished the same day, marked in `fixes.yaml`), 6 wait
+  for the owner. The audit page says so.
+- The page asks nothing new: the five test rules already wait for the owner. "Three sentences" is read here as the three
+  rule documents that quote the equal-weight number (research philosophy, VERDICTS, pool workflow guide).
+- No verdict, gate, p-value or trial count changed; no recorded result edited.
+- Docs updated: `docs/guides/mistake_guards.md`, `docs/guides/research_home_page.md`. CLAUDE.md, skills and pre-commit not touched.
+- Status: COMPLETE
