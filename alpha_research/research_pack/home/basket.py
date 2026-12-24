@@ -58,6 +58,7 @@ from typing import (
 )
 from urllib.parse import parse_qs, urlencode
 
+import numpy as np
 import pandas as pd
 import yaml
 from plotly.offline import get_plotlyjs, get_plotlyjs_version
@@ -2502,10 +2503,13 @@ class Desk:
 
 
 def _curve_id(daily: pd.Series, last: str) -> str:
-    """The curve a basket was computed from, up to its last day: a later visit tells by it that the curve has changed."""
+    """The curve a basket was computed from, up to its last day: a later visit tells by it that the curve has changed. The
+    days and the values, to 8 places, are hashed as bytes: the list marks every strategy of every line on each visit.
+    """
     d = daily.loc[:last] if last else daily
-    said = "".join(f"{t:%Y%m%d}{v:.8f};" for t, v in zip(d.index, d.to_numpy()))
-    return hashlib.sha1(said.encode()).hexdigest()[:12]
+    days = d.index.values.astype("datetime64[D]").tobytes()
+    values = (np.round(d.to_numpy(dtype=float), 8) + 0.0).tobytes()  # + 0.0: no -0.0
+    return hashlib.sha1(days + values).hexdigest()[:12]
 
 
 def _new_curve(x: dict, there: Dict[str, "Item"]) -> bool:
