@@ -253,7 +253,8 @@ else the first paragraph that opens with 「结论：」, there the sentence tha
 (`reports.conclusion`). The words are the page's, never cut or rewritten; a page with neither shows none. A missing page is
 a dashed door that says why. The side column keeps only 相关页面 (the other pages, and the research browser's page of the
 test). The server reads each page as it serves it (an old exploration with its Chinese front) and remembers the sentence
-until `main` or the file moves. The friends' edition has its own card page, without doors.
+until `main` or the file moves. The friends' edition has its own card page, without doors. The history below shows its latest three
+events (`page.RECENT_EVENTS`); the older ones wait in one fold, 更早的 N 条.
 
 **A card that has only Markdown** gets its page made from it: `python -m alpha_research.research_pack home pages
 --convert` writes `eda.md` as `…_数据探索.html` and a spec's `report.md` as `…_筛选.html` (a pool spec's as `…_回测.html`)
