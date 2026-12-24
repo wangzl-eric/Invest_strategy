@@ -474,6 +474,30 @@ def test_a_book_that_does_not_move_is_left_alone():
 
 
 @pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_the_start_is_typed_and_read_year_first():
+    """A date field is drawn in the browser's own order (month first), so the start is text, read here."""
+    call = "console.log(JSON.stringify({}.map(v=>BookChartCore.day(v,'2001-01-02','2025-09-30'))))"
+    typed = [
+        "2010-03-05",
+        "2010/3/5",
+        " 2010.03.05 ",
+        "20100305",
+        "2010-3",
+        "2010",
+        "03/05/2010",
+        "2010-13-01",
+        "x",
+    ]
+    read = ["2010-03-05"] * 4 + ["2010-03-01", "2010-01-01", None, None, None]
+    assert json.loads(node(call.format(json.dumps(typed)))) == read
+    # before the first day and after the last: the ends
+    assert json.loads(node(call.format("['1990', '2040']"))) == [
+        "2001-01-02",
+        "2025-09-30",
+    ]
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
 @pytest.mark.parametrize("basis", ["cash", "excess"])
 def test_browser_scales_like_python_from_the_chosen_start(basis):
     g, cash = uneven()

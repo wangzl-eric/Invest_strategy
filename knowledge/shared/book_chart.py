@@ -582,7 +582,11 @@ function stats(dates,y,cash,i,basis,vt){
   return out;}
 function rebased(y,i){return y.slice(i).map(function(v){return v==null?null:v/y[i];});}
 function drawdown(g){var pk=-Infinity;return g.map(function(v){pk=Math.max(pk,v);return v/pk-1;});}
-return {startIndex:startIndex,stats:stats,born:born,atVol:atVol,rebased:rebased,drawdown:drawdown};})();
+/* the typed start: year-month-day, a year or a year and month, kept between the first and last day; null if none */
+function day(v,first,last){var m=String(v).trim().match(/^(\d{4})(?:[-\/. ]?(\d{1,2}))?(?:[-\/. ]?(\d{1,2}))?$/);if(!m)return null;
+  var mo=+(m[2]||1),d=+(m[3]||1);if(mo<1||mo>12||d<1||d>31)return null;
+  var s=m[1]+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2);return s<first?first:s>last?last:s;}
+return {startIndex:startIndex,stats:stats,born:born,atVol:atVol,rebased:rebased,drawdown:drawdown,day:day};})();
 """
 
 _DRAW_JS = r"""
@@ -661,7 +665,8 @@ if(H){document.querySelectorAll('#'+ID+' button[data-hv]').forEach(function(b){b
   document.querySelectorAll('#'+ID+' button[data-ha]').forEach(function(b){b.addEventListener('click',function(){remember();var v=b.getAttribute('data-ha')==='show'?true:'legendonly',h=D.holdings;
     (HV==='sleeve'?h.layers:h.tickers).forEach(function(it){VIS[HV+':'+it.name]=v;});draw(S,true);});});}
 document.querySelectorAll('#'+ID+' button[data-v]').forEach(function(b){b.addEventListener('click',function(){V=b.getAttribute('data-v')==='1';press('data-v',V?'1':'0');draw(S);});});
-document.getElementById(ID+'_start').addEventListener('change',function(e){draw(e.target.value||D.dates[0]);});
+document.getElementById(ID+'_start').addEventListener('change',function(e){var t=e.target.value.trim(),s=t?C.day(t,D.dates[0],D.dates[D.dates.length-1]):D.dates[0];
+  if(s===null)e.target.value=S;else draw(s);});
 document.querySelectorAll('#'+ID+' button[data-s]').forEach(function(b){b.addEventListener('click',function(){draw(b.getAttribute('data-s'));});});
 draw(D.dates[0]);})();
 """
@@ -879,6 +884,11 @@ def book_chart(
     if compact:
         data["compact"] = True
     first, last = data["dates"][0], data["dates"][-1]
+    # text, not a date field: a date field is drawn in the browser's own order (month first), and this reads year first
+    start_box = (
+        f'<input type="text" id="{element_id}_start" value="{first}" size="11" maxlength="10" '
+        'placeholder="年-月-日" aria-label="起点（年-月-日）">'
+    )
     if presets is None:
         presets = [("全程", first)] + [
             (f"从 {str(d)[:10]} 起（{label.strip(' →←')}）", str(d)[:10])
@@ -962,7 +972,7 @@ def book_chart(
         )
         return f"""{_STYLE if include_style else ''}<div id="{element_id}" class="book-chart" {MARKER} {state}>
 <p class="bc-cap">{_html.escape(fig_label)}　{_html.escape(caption)}</p>
-<div class="bc-ctl">起点：<input type="date" id="{element_id}_start" value="{first}" min="{first}" max="{last}"> {buttons}</div>
+<div class="bc-ctl">起点：{start_box} {buttons}</div>
 {vol_ctl}{hold_ctl}<div class="bc-key">{key}</div><div id="{element_id}_fig"></div>
 {f'<p class="bc-note" id="{element_id}_say" data-on="{said}">{said}</p>' if said else ''}
 <p class="bc-cap">{_html.escape(table_label)}　{_html.escape(fig_label)} 里每本账的数字，从 <span id="{element_id}_from"></span> 到 {last}（跟着起点变）</p>
@@ -974,7 +984,7 @@ def book_chart(
 {chart_script(data, element_id)}</div>"""
     return f"""{_STYLE if include_style else ''}<div id="{element_id}" class="book-chart" {MARKER} {state}>
 <p class="bc-cap">{_html.escape(fig_label)}　{_html.escape(caption)}</p>
-<div class="bc-ctl">起点：<input type="date" id="{element_id}_start" value="{first}" min="{first}" max="{last}"> {buttons}
+<div class="bc-ctl">起点：{start_box} {buttons}
 <span class="bc-note">　{where}</span></div>
 {vol_ctl}{hold_ctl}<div id="{element_id}_fig"></div>
 {mult}<p class="bc-note">{drawn}</p>
