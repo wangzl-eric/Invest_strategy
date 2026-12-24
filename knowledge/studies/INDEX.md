@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: profitable companies instead of the whole market](2026-12-24_eda_profitable-companies/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-115_高盈利公司_数据探索.html](2026-12-24_eda_profitable-companies/2026-12-24_IDEA-115_高盈利公司_数据探索.html) | [IDEA-115](../reports/IDEAS.md#idea-115) |
 | [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
 | [G281: does a second strategy help the base book, and does an optimizer beat equal volatility?](2026-12-23_combination_and_optimizers/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_组合和优化器_参考资料.html](2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html) | — |
 | [EDA: IDEA-009, does a hedge pay better the longer the crash lasts](2026-12-23_eda_crash-length/) | 2026-12-23 | complete | 2025-09-30 | [eda.md](2026-12-23_eda_crash-length/eda.md) | [IDEA-009](../reports/IDEAS.md#idea-009) |
@@ -107,6 +108,23 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: profitable companies instead of the whole market
+
+`2026-12-24_eda_profitable-companies` · complete · data to 2025-09-30
+
+- **Question**: Do profitable companies earn more than the market for the same stock-market risk, and does a fund that can only buy them hold that gain?
+- **Verdict**: Closed (lead, 2026-12-24): the profitability factor pays after the market is taken out (5.8% a year 1993-2025, 3.6% without 2000-2002, before costs), but the long-only fund QUAL is 97% market and holds 0.125 of it, worth about 0.5 to 0.7 points a year on the stock money and about 0.01 in the base book; in the book's 14 worst months since 2014 it did better in 7. The one declared look was run once (ledger row 111): QUAL less SPY of the same beta, 2014-08 to 2021-12, +0.44 points a year before costs, t 0.50, negative without 2015: it supports nothing.
+- **Next step**: none; the two ideas in eda.md section 9 wait for data, or for a fund that holds more of the factor
+
+| Input | From | Check |
+|---|---|---|
+| US factors of the Ken French library (market, cash, size, value, profitability, investment, momentum) | lake `ken_french/factors/us/native` | signed-off — read from 1993-01 only (RES-001 holds the US stock return before 1993) |
+| US stock ETFs and IEF, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| Inflation, federal funds, bill rate, real and nominal yields, corporate spread, dollar | lake `fred/macro/global/native` | signed-off |
+| Ten-year Treasury yield | lake `fred/macro/global/native` | signed-off — the first version of 2026-12-24 read it from 1991 (RES-001 holds 1970 to 1992); one value of 1992-12 entered one monthly change, none was printed; corrected the same day |
+| NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
+| Weights and daily value of the recorded base book M-010 (read from its saved files, not run again) | saved run of the base book | spot-checked |
 
 ## G280: every experiment checked again, the mistakes made and what was learned
 
