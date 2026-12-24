@@ -700,7 +700,10 @@ card, the largest such gain first. The line under the group says how it was pick
 从 N 份账里按同一段历史挑出来的，有运气成分；卡片还是没通过，放进策略池前要单独检验一次 (N: the books that could be judged;
 卡片还没有通过 when not every one failed). A book in the closed list says its one reason: 只作比较 (cannot be held), 跟着池子一起动
 or 和池子反着动得太紧 (tick 1), 回撤会更深 (tick 2), 收益会被拖低 (tick 3), 算不了, 读不出它的账, or the words of a known fault.
-Without a pool, the limit or the list of known faults there is no group, and the page says which of the three is missing.
+Without a pool, the limit or the list of known faults there is no group, and the page says which of the three is missing. A
+card opens by its 说明 button, open already when a book ticked under it is in the basket, and says from which month to which
+month the two were compared. A book that cannot be held says 要做空 ETF，账户只能做多, and 账户里放得进的是只做多的那本 where
+its run saved one.
 
 **A run that may not leave this computer.** When the folder of its spec holds `WITHHELD.md`, its line on the shelf, every
 result that uses it and its line on the kept list say 「只在本机看，不要外传（交易所授权）」. That is read from the folder, there is
@@ -715,11 +718,14 @@ free to leave for that reason, and the shelf says so.
   扣掉跟着池子动的部分，它每年 x，误差 ±y。A second sentence follows when the pool with it earns less for each unit of risk
   although the answer is "helps": only a small part of it is worth holding;
 - three rails, 每冒一份风险赚多少 (夏普 small behind it), 最多跌多少 and 股市大跌时，平均每月: a knob for the basket and an orange
-  notch for the present pool, to the right is better, the two numbers beside each rail;
-- up to a few short remarks: few months to compare, a book that can only be compared, paper much better than the replay, two
-  books of one idea ticked together;
-- the chart, with its own start-date control, and two thin bars, 钱怎么分 and 风险怎么分; the switch 算上相关性 from three
-  strategies on; 恢复成现有池子 and 存下这个篮子;
+  notch for the present pool, to the right is better, the two numbers beside each rail. Every Sharpe ratio on the page is of
+  returns above cash (扣掉现金利息), each line at 10% volatility. Where the whole-share replay speaks, the first rail's small
+  words say so (夏普，按整股买卖), as the tables below start from paper; a knob off the end of its rail carries an arrow;
+- up to a few short remarks: few months to compare, a book that can only be compared (with its reason when the headline
+  speaks of more than one newcomer), paper much better than the replay, two books of one idea ticked together;
+- the chart, with its own start-month control (its caption says that every line stands at 10% volatility), and two thin
+  bars, 钱怎么分 and 风险怎么分; the switch 算上相关性 from three strategies on; 恢复成现有池子, which restores the way of
+  sharing too, and 存下这个篮子, with a link to the baskets saved before;
 - two closed blocks at the end. 全部数字 holds every table and the list of kept baskets. 这些数怎么来的 holds the simple
   hurdle (它自己每份风险至少要赚 x 才值得放，它赚 y), the paper figure where the replay is lower, the sizes chosen with the
   whole period known (事后定大小), the volatility the basket really had, how each number is made and the count of baskets
