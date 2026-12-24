@@ -28,12 +28,20 @@ if TYPE_CHECKING:  # pragma: no cover
 PATH = re.compile(r"^knowledge/studies/([^/]+)/" + re.escape(lib.FILE) + r"$")
 #: an exploration of a whole market, which belongs to no card (G252): ``日期_短名_数据探索.html``
 MARKET = re.compile(r"^(20\d\d-\d\d-\d\d)_(?!IDEA-)(.+)_数据探索\.html$")
+#: shown instead of 可单独成策略 on a finding whose card has ended without a strategy (:func:`as_shown`); the files keep
+#: their word
+ENDED = "ended"
+USE = {
+    **{k: w for k, w in lib.USE.items() if k != "none"},
+    ENDED: "卡已结束，没做成策略",
+    "none": lib.USE["none"],
+}
 GROUPS = (
     ("product", "产品", lib.PRODUCT),
     ("driver", "驱动", lib.DRIVER),
     ("when", "什么时候", lib.WHEN),
     ("evidence", "证据", lib.EVIDENCE),
-    ("use", "用处", lib.USE),
+    ("use", "用处", USE),
 )
 
 
@@ -227,9 +235,20 @@ def _item(
     )
 
 
+def as_shown(found: List[Dict[str, Any]], v: "state.View") -> List[Dict[str, Any]]:
+    """The findings as a page shows them: none of an ended card is offered as a strategy of its own."""
+    ended = {r.id for r in v.rows if r.bucket == "done" and r.outcome != "pass"}
+    return [
+        {**f, "use": ENDED}
+        if f.get("use") == "stand_alone" and f.get("card") in ended
+        else f
+        for f in found
+    ]
+
+
 def by_use(found: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """The page's order: by use (the vocabulary's order), newest study first inside each use."""
-    order = list(lib.USE)
+    order = list(USE)
     newest_first = sorted(found, key=lambda f: f["study"], reverse=True)
     return sorted(
         newest_first,
@@ -239,7 +258,7 @@ def by_use(found: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 def card_block(card: str, v: "state.View", links: "page.Links") -> str:
     """The card page's list of its own findings ('' when it has none)."""
-    mine = [f for f in rows(v.repo.files) if f["card"] == card]
+    mine = as_shown([f for f in rows(v.repo.files) if f["card"] == card], v)
     if not mine:
         return ""
     return (
@@ -396,6 +415,7 @@ def library(
 ) -> str:
     """The list of /findings and of the friends' edition: the filters, then the findings under what they can be used
     for, the newest first; the first few of each use stand open (G272 step 4)."""
+    found = as_shown(found, v)
     ordered = by_use(found)
 
     def listed(some: List[Dict[str, Any]]) -> str:
@@ -405,7 +425,7 @@ def library(
             + "</ul>"
         )
 
-    uses = list(lib.USE) + sorted({f.get("use") for f in found} - set(lib.USE), key=str)
+    uses = list(USE) + sorted({f.get("use") for f in found} - set(USE), key=str)
     groups = []
     for use in uses:
         mine = [f for f in ordered if f.get("use") == use]

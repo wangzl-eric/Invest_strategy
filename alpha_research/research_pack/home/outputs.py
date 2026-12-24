@@ -18,6 +18,7 @@ from typing import Collection, List, Mapping, Optional, Sequence, Tuple
 from urllib.parse import quote
 
 from alpha_research.research_pack.home import reports
+from knowledge.shared import page_look
 
 #: The study files the server may open (committed, under knowledge/studies/): plain text and tables, besides the pages.
 TEXT = (
@@ -154,7 +155,7 @@ def _page(title: str, body: str, raw: Optional[str] = None) -> bytes:
         f"<title>{html.escape(title)}</title>"
         "<style>body{font:14px/1.5 -apple-system,'PingFang SC',sans-serif;max-width:1100px;margin:1.2em auto;padding:0 1em}"
         "table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:2px 6px;font-size:12px}th{background:#f5f5f5}"
-        ".scroll{overflow:auto}pre{white-space:pre-wrap}</style>"
+        f".scroll{{overflow:auto}}pre{{white-space:pre-wrap}}{page_look.wide_css()}</style>"
         f"<p><b>{html.escape(title)}</b>{link}</p>{body}"
     ).encode()
 

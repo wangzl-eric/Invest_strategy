@@ -215,6 +215,7 @@ class Row:
     unread: List[str] = field(
         default_factory=list
     )  # its files that could not be read, in Chinese; what stands here may be wrong then
+    unsure: bool = False  # the ledger or its own records could not be read: no result is worked out for it (G292)
 
 
 def cards(ideas_md: str) -> Dict[str, Tuple[str, str]]:
@@ -394,7 +395,7 @@ LEDGER_SOURCES = (
 
 #: what a stopped, narrowed or failed card's reason opens with; the verdict beside it has said that already
 _SAID_FIRST = (
-    (re.compile(r"^(?:已关闭|初筛时关闭|试验 )"), r"(?:关闭|没过|没通过|不达标|初筛时关闭)"),
+    (re.compile(r"^(?:已关闭|初筛时关闭|试验 |挑错复查：不继续)"), r"(?:关闭|没过|没通过|不达标|初筛时关闭)"),
     (re.compile(r"缩小范围"), r"(?:收窄|缩小范围(?:再看)?)"),
     (re.compile(r"(?:暂存|先放着)$"), r"(?:(?:先)?暂存|先放着)"),
     (re.compile(r"^策略池："), r"(?:已)?在策略池里?，是候选"),
@@ -628,6 +629,7 @@ def build(
         )  # the real sequence, not the folder name
         row.specs = specs.get(cid, [])
         row.unread = list(unread.get(cid, []))
+        row.unsure = bool(row.unread)
         books = [
             {**p, "missed": missed.get(str(p.get("run")), "")}
             for p in pool
@@ -644,6 +646,7 @@ def build(
             _set(row, "held", UNREAD, "", "")
             row.outcome, row.reason_zh, row.zh_gap = "", "", ""
             row.pass_zh, row.review_zh = "", ""
+            row.unsure = True
             row.unread.append(f"这张卡的记录读不出来（{type(exc).__name__}），状态不可信")
         row.goals = running.get(cid, [])
         if row.goals and row.bucket != "active":

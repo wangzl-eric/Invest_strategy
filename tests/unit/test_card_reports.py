@@ -529,7 +529,8 @@ class TestPage:
         links = self.links(reports.Reports(reports.Pick(self.one())))
         row = self.row(bucket="done", verdict="关闭：没有边际")
         block = page._doors(row, links)
-        assert "还没做过正式检验" in block  # one wording for every card without a test (G284)
+        # a card that has ended will not get a test, so it is not told 还没 (G292)
+        assert "想法阶段就关闭了，没做检验" in block and "还没做过正式检验" not in block
         assert "回测报告" not in page._tile_reports(row, links)
         assert "还没做过正式检验" in page._doors(self.row(bucket="active"), links)
 

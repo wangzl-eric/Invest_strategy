@@ -38,6 +38,8 @@ checks (on `main`, nothing tracked edited, no commit of its own) still hold.
 | `/topic/IDEA-105` | one card's thread: its exploration and backtest pages, then every record about it, newest first |
 | `/topic/IDEA-105/family` | the threads of all cards it grew from, or that grew from it, merged |
 | `/findings` | the findings library (G247) |
+| `/reading` | 研报探索: what was learned from research reports, from files kept on this computer only (G298, below) |
+| `/reading/file/<path>` | the original PDF of one note's report (G298) |
 | `/basket` | 策略篮子: tick saved strategies and see them held together (G278, below) |
 | `/research_browser/index.html` | the research browser, at its old address |
 | `/repo/<path>` | a committed report page or notebook, read from `origin/main`, with the band (below); a page left out of git for its size (an episode page) comes from the folder of the same name in the reports folder, so a committed page links to it with a relative link (G274) |
@@ -56,7 +58,7 @@ The band shows:
 - one line on what that kind is and is not;
 - the way back to 研究主页, and to the card when the file or a folder above it names one;
 - a door to the card's other page (exploration and backtest), when there is one;
-- where the card stands today (「这张卡现在：已结束（已关闭）」), with the link to the card's page: a page keeps the words of
+- where the card stands today (「这张卡现在：已结束，没通过。」, the card page's two labels), with the link to the card's page: a page keeps the words of
   the day it was made, the band says what came after (G284). It is read from the same card list as the home page;
 - on a notebook page, that it only shows, with the link to run it in JupyterLab.
 
@@ -68,6 +70,23 @@ The style sets one font, one scale of headings and one text and link colour. On 
 the left for the coloured edge, lets long words break, and gives a table, code block or formula wider than the screen a
 scroll of its own, so a page is not wider than the phone. It is in the page before the charts draw: `book_chart` takes
 its phone form from `window.innerWidth` at that moment.
+
+**Width on a computer (G294, 2026-12-24).** From 1,101 px of window on, every page fills it, with 24 to 56 px of quiet
+margin at each side: more room means more columns, and a line of running text stays at most 48 characters of its own size
+long. The numbers and the rule stand once, in `knowledge/shared/page_look.py` (`WIDE_FROM`, `MOST`, `LINE`, `wide_css`).
+
+- A report's main column grows to 1,760 px, then stands in the middle; charts, tables and rows of charts take all of it, and
+  paragraphs, lists and the lead's box start at the same left edge. The band adds the rule when it serves the page, so old
+  files need no edit; `home/mdhtml.py` writes it into a page it converts.
+- The band's script draws each Plotly chart again at the new width, also one with a width in its layout and one in a fold
+  when it opens. A saved picture grows to 1.25 times its own size at most.
+- Words use the right half too: a box of words fills the column, five lines of running text or more stand in two columns
+  (a few short paragraphs, up to nine lines together, stay whole),
+  and the words under a small picture stand beside it (function `cols` in `home/layer.py`; the order of the page stays).
+- The home page and the card pages have their columns in `home/wide.py`: the card page puts the curve beside the two
+  reports, what the curve says and the comparison.
+- A page the rule would harm goes into `NOT_WIDE` in `home/layer.py` with its reason. A new page wraps its content in one of
+  `page_look.COLUMNS` or in the body itself; `tests/unit/test_page_width.py` fails on a committed page with another cap.
 
 **Tables, symbols and charts (G284, 2026-12-23).** A script of the band works on the shown page only, never on the file:
 
@@ -99,12 +118,23 @@ without anyone touching the page:
 - **One folded line for researchers.** Run ids, model and row numbers, file and code names, PR titles and every English original
   go into one fold per block, 出处（给研究员看） (`page._origin`). Nothing of that kind stands in the open text.
 - **One word for one thing (G292, 2026-12-24).** The words are data in `alpha_research/research/words_zh.yaml` (word,
-  meaning, `not:` the old words it replaces); the pages read their labels and the key on the board from it, so a word is
-  changed there and nowhere else. A card carries at most two labels: one **result** (通过, 没通过, 还没检验) and one **state**
-  (等你决定, 在做, 排队, 停着, 可以入池, 已在策略池, 已结束, 方法卡). What one test said is 达标 or 不达标, in a sentence or a
-  table cell, never a label. A run that cleared its own test on a card that did not pass says 检验达标 with 但… under it
-  (`page._result`, the reason in at most 12 characters). The key stands under the board's heading with a fold that says what
-  each word means (`page._labels`).
+  meaning, `not:` the old words it replaces; `not_in_texts:` the same for a word that study pages written earlier still
+  hold, which `home check` does not refuse there yet). The pages read their labels and the key on the board from it, so a
+  word is changed there and nowhere else.
+- **Every card but a method card says exactly one result** (通过, 没通过, 还没检验; `page.result_key`), beside one **state**
+  (等你决定, 在做, 排队, 停着, 可以入池, 已在策略池, 已结束, 方法卡). The tile, the card's page, the pipeline list, the basket
+  and the filters all read it from that one function. No result is shown only where the ledger or the card's own records
+  cannot be read, and `home check --reports` names such a card.
+- **The recorded verdict is not a third label** (`page.verdict_said`). What the two labels already say (已关闭, 等条件,
+  先放着, 可以放进策略池, …) is left out; the rest (the lead's narrowing, how many trials missed) is a plain sentence before
+  the reason, on the card's page and in the pipeline list, where the step the card reached stands small under the labels.
+- **达标 and 不达标 are what one recorded test said,** in a sentence or a table cell, never a label. A card with no
+  recorded test may not use them in its reason (refused by `home check --reports`). A run that cleared its own test on a
+  card that did not pass is never only 检验达标: the tile says 检验达标 with 但… under it (`page._result`), and the caption
+  under the chart and the backtest door say 检验达标，但…，所以没通过 (`page._blocked_pass`; the reason in at most 12
+  characters).
+- The key stands under the board's heading, and again on 策略卡片, with a fold that says what each word means
+  (`page._labels`).
 - **等你决定 never stands alone.** Beside it: one sentence on what is to be chosen and the reply that settles it, on the
   tile and on the card page (`page._choice`), from the question in the lead's file that names the card, else from the card's
   `ask:` with its `reply:`. The card's page also shows the whole question under the reason (`page._whole_question`), which
@@ -161,8 +191,8 @@ text under them names (blue the book, grey the baseline, orange the pool).
 **Nothing is cut.** No `line-clamp`, no `…`, no scrolling inside a panel: a long name wraps and the page scrolls. A test
 holds it (`test_no_sentence_is_cut`).
 
-**The verdict stands once.** A card page whose verdict sentence opens with 通过 or 没通过 shows no pill with the same word
-above it, and the note on what a pass does not mean follows the sentence.
+**The result is always a label.** A card page draws the state and the result under its title, with the note on what a
+pass does not mean right below, and then the reason.
 
 ## Layout (G213; six entries since G272 step 4, 2026-12-24)
 
@@ -183,7 +213,9 @@ other.
     waiting): the title, how long it has waited, **复制“回复”** (copies the reply the lead recommends, to paste into the
     chat; the server records nothing and it is not an approval; live page only; beside the first button, one line says
     how to use it), 看材料 or 看这张卡, and 看全文 (the question, the suggested reply and what happens without one). A card that waits for the owner without a question in the
-    lead's file is listed too (above). The charter's open questions are one fold below: they block nothing.
+    lead's file is listed too (above). The heading carries their number (`page.asked_count`), and where more things
+    wait than cards, the line of 正在推进 says both, so the two cannot be read as one count: 1 张等你决定（等你决定的事一共
+    5 件）. The charter's open questions are one fold below: they block nothing.
   - **新到的页** beside it: the report pages that reached `origin/main` in the last 7 days, by the day they arrived, newest
     first; eight shown, the rest folded. A page that was only renamed or moved keeps its first day; a commit that brings a
     page more than three days after the day in its name counts by that day. New files of this computer's reports folder are
@@ -581,8 +613,8 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   cover, and the switch 显示试算的曲线 hides those curves. No such cover exists on 2026-12-21: every late row is
   a trial. Whether sandbox curves are shown at all is open question Q8 of the reporting charter draft.
 - **Order and filters.** Pool first, then cards that passed, then cards with a curve, then a run without one, then an exploration's
-  figure, then words, newest first in each. In the live page, a search box and filters for status (通过, 没通过 and
-  the pills), family and order run in the page. The static copy
+  figure, then words, newest first in each. In the live page, a search box, a filter for the result (通过, 没通过,
+  还没检验), one for the state, one for the family, a tick box for 有回测曲线 and the order run in the page. The static copy
   has no script.
 - **Model ids.** Every curve on the page is a model in the lineage registry (G146). The covers' screens and condition
   tests were entered by G213 as M-150 to M-191, two more by G233 (M-213 to M-216), each with its `run`, and its
@@ -601,10 +633,11 @@ tell what had passed. `pipeline.Row.outcome` holds it:
 |---|---|---|
 | A book of the card is in the pool (not retired) | 通过 · 已在策略池 | the `strategy_pool` table |
 | The owner said so | 通过 · 可以入池 | the card's line `*pool pick:* YYYY-MM-DD · <one sentence>` |
-| Tested, and finished without either | 没通过 · 已结束 | the ledger, the lead's close, a no-go review |
-| The newest run cleared its test, nobody has decided | 在做 · 检验达标，主管在复核能不能入池 | the ledger |
-| Not tested | 还没检验 | |
-| Tested and still open | no result label | |
+| Ended without either, with or without a formal test | 没通过 · 已结束 | the ledger, the lead's close, a no-go review |
+| Open, and every recorded run missed its test | 没通过 · its state | the ledger |
+| The newest run cleared its test, nobody has decided | 还没检验 · 在做, the sentence 检验达标，主管在复核能不能入池 | the ledger |
+| Open, never tested | 还没检验 · its state | |
+| The ledger or the card's records cannot be read | no result label | |
 
 - **The test's own words.** What one run's test said is 达标 or 不达标 (`pipeline.RUN_ZH`), on the cover, in the timeline
   and in the weekly table. A cleared test is not enough: IDEA-049 and IDEA-067 cleared theirs and are 没通过, because a
@@ -634,7 +667,7 @@ Plan and reasons: [`docs/plans/2026-12-23_strategy_basket.md`](../plans/2026-12-
 | 池子里的 | `strategy_pool`, everything not retired, each read by its own run; its line says how far it has come (候选, 模拟盘, 实盘) and what the ledger's verdict leaves to say of its formal review (M-010: 已在策略池, 候选，总评审还没达标) |
 | 通过的，还没进池子 | the cards the page calls 通过 (`Row.outcome`, above); there is no second rule |
 | 现有底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate. Its line says what it is, the old base book without its trend gate and its drawdown tiers, then the aim and what came of it, as the lineage registry does: equal risk was the aim, stocks take 30% of the risk and Treasuries 9% |
-| 没通过或还没定论的 | every other card whose recorded run saved its daily returns, by the one run that stands on its cover, behind a switch that is off, each marked. A card's other runs are not on the shelf; never a sandbox curve |
+| 没通过或还没检验的 | every other card whose recorded run saved its daily returns, by the one run that stands on its cover, behind a switch that is off, each marked. A card's other runs are not on the shelf; never a sandbox curve |
 
 A new run, a card that passes and a new pool entry come onto the shelf by themselves: it reads the same records as the covers do,
 and its labels are this page's own (已在策略池, 可以入池). Each line says in words which saved book it is (long only, long and short,
@@ -657,7 +690,7 @@ for that reason, and the shelf says so.
 
 **What it says first.** The bold line of a result is the answer, 值不值得加进池子, strategies from outside the pool with the same answer in one clause; the
 basket's numbers stand under it. With nothing from outside there is no answer to give, and the numbers are the bold line. How a card
-stands (卡片没通过, 还没有定论) is said there, or in a line of its own where the answer is another one, not in both. No number of a
+stands (卡片没通过, 卡片还没检验) is said there, or in a line of its own where the answer is another one, not in both. No number of a
 decision and no name from the code stands on the page.
 
 **What it computes** (`alpha_research/portfolio/basket.py`, pure functions):
@@ -685,7 +718,7 @@ decision and no name from the code stands on the page.
   $r$ it is $w(w + (1-w)r) / (w^2 + (1-w)^2 + 2w(1-w)r)$ (`Added.little_risk`), 4% for IDEA-070 long only, and below 0 for a book whose
   correlation with the pool is under about -0.11 (还抵掉一点风险). Clearing the hurdle and still doing worse in the third column is normal: half is
   too much. When its own Sharpe and the hurdle are 0.00 apart,
-  the answer is 和门槛一样高，加不加差不多. A strategy that has not passed is told 卡片没通过，先不能加 or 还没有定论，先不能加, by its card's own
+  the answer is 和门槛一样高，加不加差不多. A strategy that has not passed is told 卡片没通过，先不能加 or 卡片还没检验，先不能加, by its card's own
   pill, even above its hurdle, and a long-short one 只作比较.
 - **On paper and share by share.** Where the run has a saved replay (`stages/05b_native/native_returns_<book>.parquet`; whole
   shares, the next open, IBKR's commissions, slippage), its Sharpe stands beside the saved book's, both above cash. More than 0.10
@@ -839,6 +872,8 @@ concluded exploration: one sentence each, filters by product, driver, when, evid
 the study's exploration page (`..._数据探索.html`, else `eda.md` on GitHub), with the small mark of that page's kind.
 Since G272 step 4 the filters are one row of drop-down boxes that stays on screen; the findings are grouped by use with a
 count per group (N / M 条 while filtering), three shown per group and the rest folded; the group without a use is folded. A card's own page has the block 「这张卡的发现」 with its findings.
+A finding tagged 可单独成策略 whose card has since ended without a pass is shown as 卡已结束，没做成策略
+(`findings_view.as_shown`), so that no ended card looks like a strategy still to be had; its `findings.yaml` keeps its word.
 The findings are the `findings.yaml` files of the study folders, read from `origin/main` like every other file; the view is
 `alpha_research/research_pack/home/findings_view.py` and `page.py` only calls it for the link and the card's list. The
 file format and its check are `knowledge/shared/findings.py` (`python -m knowledge.shared.findings check|list`); the rule
@@ -857,6 +892,56 @@ short `README.md` with what may be public (`report: README.md` in `study.yaml`).
 study of the card names the same file in its `findings.yaml` (`page:`); the card then opens it from the owner's reports
 folder, marked 「只在这台电脑上」, and lists the committed page as related. Where the file is not in the folder, the card shows
 the committed page.
+
+### 研报探索: notes on research reports (G298)
+
+*2026-12-24, owner by voice.* A column of the live page, right after 发现 (top bar of the home page, the card pages,
+`/findings` and `/basket`). It keeps two things from research reports, ways of working (做法) and ideas (想法), with one
+note for each report read in full. The reports are licensed, so this column is the one part of the home page whose words
+are **not** in the repository.
+
+**Code.** `alpha_research/research_pack/home/reading.py` reads the files and makes the page; `server.py` only routes to
+it, `cli.py` adds the command and `page.py` only adds the menu entry.
+
+**The files.** All under `data/research_feed/private/reading/` of the main checkout (git-ignored, read at every page load,
+never built, committed or exported). Without that folder there is no menu entry and `/reading` answers 404.
+
+| file | holds |
+|---|---|
+| `reports/R-NNNN.yaml` | one report read in full. `id` (the file's name), `library`, `file`, `text` (both relative to `data/research_feed/private/`, or empty), `title`, `house`, `date`, `read`, `pages`, `kind` (系统策略, 方法, 市场机制, 市场观点), `topic` (one or two), `title_zh`, `asks`, `how` and `found` (lists of `zh`, `p`), `trust` (`zh`, `good`), `use` (`zh`, `lesson`, `idea`), `verdict` (有做法, 有想法, 两样都有, 没有可用的), `why` |
+| `lessons.yaml` | the ways of working: `id`, `topic`, `zh`, `they`, `why`, `ours`, `where` (repository files looked at), `next` (不用改, 值得试, 已经在改, 要你定), `next_zh`, `doubts`, `seen` (report ids) |
+| `ideas.yaml` | the ideas: `id`, `zh`, `who_pays`, `stops`, `state` (草稿, 检查中, 已成卡, 不做), `card` (`IDEA-NNN` or empty), `why`, `seen` |
+| `skipped.yaml` | library id to `zh` (why a report was looked at and not read in full), `by`, `on` |
+
+The topics are 趋势, 持有收益, 波动率, 跨资产, 组合和仓位, 检验方法, 资金流和日历, 宏观, 机器学习, 成本和执行, 市场机制 and 股票选择. The
+words are fixed in `home/reading.py` (`NOTE`, `LESSON`, `IDEA`). The daily feed's machine notes
+(`data/research_feed/private/ideas/`) are listed beside the notes as 机器初读, title and date only, without a verdict.
+
+**The page.** The head says what the column is and how it differs from 数据探索. 学到的做法: one row per lesson with its sentence
+and its next step; it opens to 他们怎么做, 为什么有道理 and 我们现在怎么做 side by side (stacked on a phone) and the reports it came
+from; 要你定 first and open from the start, then 值得试. 留下的想法: state, who pays, when it stops, card and reports, in the order
+of the file (the most promising first); those with the state 不做 are folded. 每份研报: newest read first; filters by topic,
+只看有用的 and 包括机器初读; a row opens to the note, 打开原文, and a page number that opens the original at that page (so `p` is the
+page of the PDF file, not the printed one). It carries no chart and no number of ours: what a note says is the report's claim.
+
+**What must never leave the computer:** every word of a report and of these notes. No title, house name, sentence, number
+or picture of a report goes into the repository (code, tests, guide, commit message), Notion, an e-mail or a web search.
+The menu entry is offered only while the live server makes a page, so the static copy (`home build`) and the friends'
+edition hold neither the page nor a link to it. `/reading/file/<path>` serves a file only when it is a PDF, lies inside
+`data/research_feed/private/` and a note names it; anything else is 404. Tests use made-up notes only
+(`tests/unit/test_home_reading.py`).
+
+**A broken note never takes the page down.** A file or an entry that is not in the form (a missing field, an unknown
+word, a file that cannot be parsed) is left out and named in one line at the top of the page.
+
+```bash
+python -m alpha_research.research_pack home reading --check
+```
+
+It prints the counts, every broken note, and every lesson whose `where` names a file the checkout no longer has, with ids
+and field names only, never the words of a note. Exit 0: nothing wrong; 1: a broken note or a gone file; 2: there is no
+folder to check. Without `--check` it prints the same and exits 0 (2 without the folder). It is a local command: CI has no
+notes to check.
 
 ## Files to keep up
 
@@ -937,7 +1022,8 @@ discussion shows only once someone writes a note.
 ## Safety
 
 The server listens on 127.0.0.1 and answers only requests addressed to localhost. Of `data/` it serves
-`research_browser/`, `backtest_runs/` and `signal_runs/` only. The earlier `python -m http.server --directory data` served
+`research_browser/`, `backtest_runs/` and `signal_runs/`, and of `research_feed/private/` only a PDF that a 研报探索 note
+names (above). The earlier `python -m http.server --directory data` served
 the whole folder, the account reports included.
 
 **One write route (G278).** A POST to `/basket/look`, `/basket/keep` or `/basket/drop` appends at most two lines to the strategy basket's
@@ -978,6 +1064,8 @@ never goes in); the market explorations; the findings of the studies that go in;
 
 - The pages and findings of a study that reads the EIA's energy futures (`HELD`), until it is decided whether those
   numbers may be passed on. The card stays; `made.json` lists the pages under `pages_held`.
+- 研报探索 (G298): the page, its link and every word of its notes. The export has its own header and reads nothing of
+  `data/research_feed/`.
 - Everything that waits for the owner, the team, the queue, effort, themes, threads, pull requests, sources,
   intermediate files, JupyterLab, notebooks and repository links.
 - A study that names a Databento, CME, Cboe or ICE dataset in its `study.yaml` (the dataset slug decides, not the

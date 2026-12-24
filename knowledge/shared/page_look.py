@@ -17,6 +17,62 @@ FONT = "-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-se
 INK = "#18202c"  # text
 LINK = "#1553a8"  # what can be clicked
 
+# How wide a page is on a computer (G294: the owner found every page too narrow). One place for the home page, the saved
+# reports (``home/layer.py``), a converted page (``home/mdhtml.py``) and any page built later. Below ``WIDE_FROM`` nothing
+# of this applies: a phone and a tablet keep the page they had.
+WIDE_FROM = 1101  # px of the window
+MOST = 1760  # px: the main column of a report grows to this, then stands in the middle
+SIDE = "clamp(24px,2.5vw,56px)"  # the quiet margin at each side
+GUTTER = f"max({SIDE},calc(50% - {MOST // 2}px))"  # a report's margin at each side
+LINE = "48em"  # a line of running text: 48 Chinese characters of its own size
+#: what the page builders so far wrap a page in; each fills the body, and the body alone keeps the margin
+COLUMNS = (
+    "main",
+    ".container",
+    ".wrap",
+    ".page",
+    "#zh-front",
+    "details",
+    "details.original>summary",
+)
+_SVG = "svg:not(mjx-container svg)"  # a formula in a line of text is no picture
+_THINGS = f"div,section,table,img,{_SVG},canvas,figure,video,iframe,pre,details,input,select,button,script"
+
+
+def wide_css(root: str = "html") -> str:
+    """The width rule of a report. ``root`` stands before every selector: the layer puts its own class there, to win over
+    the page's style.
+
+    The main column fills the window up to ``MOST``. Charts, tables and rows of charts use all of it. Running text, and a
+    box that holds nothing but text (the lead's box too), keep a line of ``LINE`` and start at the same left edge.
+    """
+    text = (
+        # words and lists; one that holds a picture, a chart or a table takes the full column
+        f":is(p,ul,ol,dl,blockquote,figcaption):not(:has({_THINGS}))"
+    )
+    box = (
+        # a box of nothing but words; an empty one waits for its chart, which must see the full width
+        f"div:not(:empty,.toc,.js-plotly-plot *,.plotly-graph-div,mjx-container *):not(:has({_THINGS}))",
+        # 主管的读法: a title of 16 px and the words under it
+        ':is(div,section):has(>div[style*="font-weight:600;font-size:16px"]):not(:has(table,img,svg,canvas))',
+    )
+    return (
+        f"@media (min-width:{WIDE_FROM}px){{"
+        f"{root} body{{box-sizing:border-box;width:auto!important;max-width:none!important;margin-left:0!important;"
+        f"margin-right:0!important;padding-left:{GUTTER}!important;padding-right:{GUTTER}!important}}"
+        f"{root} body :is({','.join(COLUMNS)}){{width:auto;max-width:none!important;margin-left:0!important;"
+        "margin-right:0!important}"
+        f"{root} body>:is(main,.container,.wrap,.page,#zh-front){{padding-left:0!important;padding-right:0!important}}"
+        f"{root} body {text}{{max-width:{LINE}}}"
+        # an item of a list that keeps the full column for a table in another item; a paragraph with a width of its own
+        f"{root} body li:not(:has(div,section,table,img,{_SVG},canvas,figure,iframe,pre)){{max-width:{LINE}}}"
+        f"{root} body p[style*='max-width']{{max-width:{LINE}!important}}"
+        f"{root} body :is({','.join(box)}){{max-width:calc({LINE} + 40px)}}"
+        # a table of contents: its links stand in as many columns as fit
+        f"{root} body .toc{{max-width:none}}{root} body .toc:not(ol,ul)>:is(ol,ul){{max-width:none;columns:20em}}"
+        "}"
+    )
+
 
 class Look(NamedTuple):
     ground: str  # the band's background
@@ -162,6 +218,8 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .here{padding:3px 0}
 .say{grid-column:1/3;font-size:15px;line-height:1.6;margin-top:4px}
 .say a{display:inline-block;padding:1px 0;font-weight:600}
+/* the words of the band start where the page under it starts (G294) */
+@media (min-width:%(from)spx){.band{padding-left:max(36px,%(gutter)s);padding-right:max(28px,%(gutter)s)}}
 @media (max-width:760px){
  .edge{width:6px}
  .band{grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;column-gap:14px;padding:10px 14px 12px 20px}
@@ -228,7 +286,7 @@ def band(
         else ""
     )
     return (
-        f'<rp-band data-kind="{kind}"><template shadowrootmode="open"><style>{_CSS % {"font": FONT}}'
+        f'<rp-band data-kind="{kind}"><template shadowrootmode="open"><style>{_CSS % {"font": FONT, "from": WIDE_FROM, "gutter": GUTTER}}'
         f".band{{background:{look.ground};color:{look.words}}}.edge{{background:{edge}}}</style>"
         f'<div class="edge" aria-hidden="true"></div><header class="band">{picture}'
         f'<div class="head"><nav class="way" aria-label="回去的路">{way}</nav>'

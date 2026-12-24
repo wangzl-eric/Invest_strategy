@@ -44,7 +44,14 @@ import pandas as pd
 import yaml
 
 from alpha_research.portfolio import basket as bk
-from alpha_research.research_pack.home import curves, page, pipeline, state, threads
+from alpha_research.research_pack.home import (
+    curves,
+    page,
+    pipeline,
+    state,
+    threads,
+    words,
+)
 from alpha_research.research_pack.home.gitsrc import SGT
 
 #: the book the team works from: five asset groups, no gate (DX162). Of the four switches of its study (G120) the old base book
@@ -62,7 +69,7 @@ TIERS = {
     "pool": "池子里的",
     "pass": "通过的，还没进池子",
     "base": "现有底仓",
-    "rest": "没通过或还没定论的",
+    "rest": "没通过或还没检验的",
 }
 ACTIONS = ("look", "keep", "drop")
 UNREADABLE = "回放读不出来"
@@ -102,7 +109,7 @@ class Item:
     tier: str = ""
     title: str = ""  # its card's line in Chinese
     private: bool = False  # its numbers may not leave this computer (WITHHELD.md)
-    state: str = ""  # its card's pill: 没通过, 还没定论, 可以入池
+    state: str = ""  # its card's pill: 没通过, 还没检验, 可以入池
     long_too: bool = False  # the same run saved a long-only book as well
     unpaid: bool = False  # part of the bill rate is still in it: _cash_left could not tell how much
     funded: bool = True  # it ties up money, so more than 1 time of it is borrowed; a self-financing book does not
@@ -409,12 +416,11 @@ def shelf(
         c = v.covers.get(r.id)
         if c is None or c.sandbox or c.run in inside:  # one book stands here once
             continue
-        tier, pill = "rest", ("other", "还没定论")  # tested, and still open
+        result = page.result_key(r)  # the home page's rule, never one of its own
+        tier, pill = "rest", (result, words.RESULT.get(result, ""))
         if r.outcome == "pass":
             key = "pool" if r.stage == "pool" else "pick"
             tier, pill = "pass", (key, page.STATE_ZH[key])
-        elif r.outcome:
-            pill = (r.outcome, pipeline.OUTCOME_ZH[r.outcome])
         said = REVIEWED.get(c.verdict, NOT_CLEARED) if c.kind == "review" else ""
         put(tier, c, r.id, titles[r.id], pill, r.id, r.id, said)
     line = Card("base", "", BASE[3], ("lead", "底仓"))
@@ -722,8 +728,8 @@ def _compare(i: Item) -> str:
 
 
 def _unsettled(state: str) -> str:
-    """How a card that did not pass stands, by the word of its pill."""
-    return "卡片没通过" if state == pipeline.OUTCOME_ZH["fail"] else "还没有定论"
+    """How a card that did not pass stands, by the word of its pill; '' there: its records could not be read."""
+    return f"卡片{state}" if state else "卡片的结果读不出来"
 
 
 def _panel(title: str, sub: str, body: str) -> str:
@@ -982,7 +988,7 @@ def _answer(i: Item, a: bk.Added, real: Optional[bk.Added]) -> str:
         return f"{_unsettled(i.state)}，先不能加" + "（过了门槛也不算）" * (stands > 0)
     if stands < 0:
         so_far = "卡片通过了，纸面也" if i.tier == "pass" else "纸面"
-        return f"{so_far}过了门槛，但逐股回放没过，先不加"
+        return f"{so_far}过了门槛，但逐股回放不达标，先不加"
     how = "过了门槛" if stands > 0 else "和门槛一样高"
     if stands < paper:
         how = "纸面过了门槛，逐股回放只和门槛一样高"
@@ -1149,7 +1155,7 @@ def _worth(r: Result) -> str:
             paper.append(i.name)
     means = f"过门槛的：{_names(over)}。" if over else "没有一条过门槛。"
     if paper:
-        means += f"只有纸面过了、逐股回放没过的：{_names(paper)}。"
+        means += f"只有纸面过了、逐股回放不达标的：{_names(paper)}。"
     if level:
         means += f"和门槛一样高的：{_names(level)}。"
     if much:
@@ -1813,7 +1819,7 @@ def _line_html(c: Card, ticked, links: page.Links) -> str:
     if c.problem:
         boxes += f'<p class="warn small">{esc(c.problem)}</p>'
     return (
-        f'<div class="bkc"><div class="top2"><span class="id">{name}</span>{page._pill(*c.pill)}</div>'
+        f'<div class="bkc"><div class="top2"><span class="id">{name}</span>{page._pill(*c.pill) if c.pill[1] else ""}</div>'
         f'<div class="bkn">{esc("" if name == esc(c.title) else c.title)}</div>'
         + (f'<div class="mute small">{esc(c.stage)}</div>' if c.stage else "")
         + f"{boxes}</div>"
@@ -1852,7 +1858,7 @@ def _shelf_html(
         f'<p class="mute small">{TRIED}</p>'
         f'<input type="checkbox" class="sbx" id="rh-bkall" name="all" value="1"{" checked" if everything else ""}>'
         + "".join(tier(k) for k in ("pool", "pass", "base"))
-        + f'<div class="gtools"><label class="swt" for="rh-bkall">把没通过、还没定论的也摆出来（{rest}）</label></div>'
+        + f'<div class="gtools"><label class="swt" for="rh-bkall">把没通过、还没检验的也摆出来（{rest}）</label></div>'
         + tier("rest")
         + '<noscript><button class="bkb">算一下</button></noscript>'
         + '<a class="bkdown" href="#rh-bkout">看结果 ↓</a></form>'

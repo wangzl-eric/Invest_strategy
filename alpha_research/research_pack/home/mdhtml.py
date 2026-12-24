@@ -34,6 +34,8 @@ from urllib.parse import quote
 import mistune
 from mistune.renderers.html import HTMLRenderer
 
+from knowledge.shared import page_look
+
 if TYPE_CHECKING:
     from alpha_research.research_pack.home.zh_front import Front
 
@@ -434,7 +436,7 @@ def render(
         f'<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
         f"{marks}<title>{html.escape(title)}</title>\n"
-        f"<style>{css}</style>\n{script}{_MATHJAX}\n</head>\n<body>\n<main>\n{body}\n</main>\n</body>\n</html>\n"
+        f"<style>{css}{page_look.wide_css()}</style>\n{script}{_MATHJAX}\n</head>\n<body>\n<main>\n{body}\n</main>\n</body>\n</html>\n"
     )
     return page, missing + renderer.missing
 
