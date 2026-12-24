@@ -18,7 +18,6 @@
   - ["Against G38's features", "Against the earlier study's features"]
   - ["Correction, 2026-12-03 (G40, review theme_stop-7 F1).", "Correction, 2026-12-03."]
 2026-12-07_IDEA-074_国债拍卖接货报酬_数据探索.html:
-  - ["What a spec would take from this EDA (the lead decides whether there is one):", "What a spec would take from this EDA:"]
   - ["Horizon versus the owner's preference: the trade turns over every few days (DX35 prefers weeks to months).", "Horizon: the trade turns over every few days, where weeks to months are preferred."]
   - [" The quick screen's machinery is built for a slower score; whether it takes a one-session score is the lead's question (pain point below).", " The quick screen's machinery is built for a slower score."]
   - ["Spec decision: no trial slot for auction_cycle_ts_idea074 as written (lead, 2026-12-07, DX54; recorded by the researcher from the lead's G70 message).", "Spec decision: no trial slot for auction_cycle_ts_idea074 as written (2026-12-07)."]
@@ -30,10 +29,9 @@
   - ["; if the lead wants them run, run_looks.py P7-1 (and P7-2, P7-3) records them", ""]
   - ["net of G70 measured cost", "net of the measured cost"]
   - ["wider than G70's 2025 equity median", "wider than the 2025 equity median"]
-  - [" The recorded verdict is not changed by this note; the lead decides.", " The recorded verdict is not changed by this note."]
+  - [" The recorded verdict is not changed by this note; the lead kept the close on the corrected numbers (2026-12-22).", " The recorded verdict is not changed by this note: the close was kept on the corrected numbers (2026-12-22)."]
   - ["(G242, found in the lead's review of PR #424)", ""]
   - ["Error 2, the cost (the G242 illustration book).", "Error 2, the cost (the illustration book)."]
-  - ["the recommendation in §8 is the lead's and is not touched here", "the recommendation in §8 is not touched here"]
   - ["and the G70 measured costs", "and the measured costs"]
 2026-12-07_IDEA-077_月末卖出月初买回_数据探索.html:
   - ["(the lead's question)", ""]
@@ -41,9 +39,9 @@
   - ["wider than G70's 2025 equity median", "wider than the 2025 equity median"]
   - ["rule set 3's cost, owner decision DX95 of 17:00) was added after the first data run at the lead's request.", "rule set 3's cost) was added after the first data run."]
   - ["net of G70 measured cost", "net of the measured cost"]
-  - [" The recorded verdict is not changed by this note; the lead decides.", " The recorded verdict is not changed by this note."]
+  - [" The recorded verdict is not changed by this note; the lead kept the close on the corrected numbers (2026-12-22).", " The recorded verdict is not changed by this note: the close was kept on the corrected numbers (2026-12-22)."]
   - ["Error 1, the cost (the G242 illustration book).", "Error 1, the cost (the illustration book)."]
-  - [", and the owner should see it next to the full-period +87.6 bp", ", to be read next to the full-period +87.6 bp"]
+  - [", and the owner should see this next to the full-period +87.6 bp", ", to be read next to the full-period +87.6 bp"]
   - ["and G70's measured costs", "and the measured costs"]
   - [" The lead can read the prior higher and spend the looks; this EDA does not recommend it", " Reading the prior higher and spending the looks is not recommended"]
 2026-12-08_IDEA-074_国债拍卖接货报酬_筛选.html:
