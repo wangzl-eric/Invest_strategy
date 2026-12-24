@@ -26,3 +26,10 @@
 - Data note: the list of studies that use the Swiss and Japanese ten-year yields was checked against origin/main and all unmerged branches; no result on main changes.
 - Files: `second_reading.py`, `second_reading.json`, `build_page.py`, page, `eda.md`, `explore_cells.py`, `eda.ipynb`, `findings.yaml`, `study.yaml` in the study folder, `knowledge/reports/IDEAS.md` (eda line), `alpha_research/research/card_reasons_zh.yaml`, `knowledge/studies/INDEX.md`
 - Status: COMPLETE
+
+### 2026-12-24 — G288: IDEA-098 parked by the lead, and the size of the position corrected (workflow agent, the lead's decision)
+- Decision recorded: parked. The look met its line, but the positive number is the carry itself. One last step, a pre-committed test on real futures prices of six countries after costs, waits until those data are in the lake for another reason; closed if not positive after costs. No data bought for this card alone, nothing enters a book.
+- Corrected from the saved monthly series (`p7_detail.json`, no new run): bonds needed for 10% volatility a year, long plus short, are 4.7 times capital over 1987-02 to 2021-12 (volatility 4.3% with one capital on each side) and 9.0 times over 2013-2021 (2.2%). "About 8 times" is the number of 2002-2021 (7.9 averaged over every split, 8.0 for the steepest two minus flattest two) and had been set beside the 35-year return without its period.
+- Card status stays `unvalidated`; blocked by futures prices of the six countries after 2010-05.
+- Files: `eda.md`, `build_page.py`, page, `explore_cells.py`, `eda.ipynb`, `findings.yaml`, `study.yaml` in the study folder, `knowledge/reports/IDEAS.md` (eda and triage lines), `alpha_research/research/card_reasons_zh.yaml`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE
