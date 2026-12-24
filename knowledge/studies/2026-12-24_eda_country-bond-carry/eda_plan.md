@@ -146,3 +146,51 @@ without each country in turn, without 2011-12, by decade, and the split into the
 
 **What would refute the idea.** Any one of: the statistic is zero or negative; leaving out one country or 2011-12 takes it to zero; the yield change gives back all of the carry
 collected; or the ranks never change, so that the result is one standing position whatever its sign.
+
+### 4a. Change of 2026-12-24 (lead), after the exploration, before any later return was seen
+
+**Why.** The plan above declared nine countries. The exploration showed that the ten-year yields of Switzerland and Japan are readings of one day at the end of the
+month, while the other seven are averages of the whole month (own one-month lag of the changes, 2008-2021: CH -0.03, JP 0.00, the seven 0.26 to 0.38). The nine cannot be ranked
+against each other on that basis, and Japan's yield does not track its future (0.68). The lead narrows the look to the seven with one definition. This change was made after
+seeing the inputs, the slopes, the ranks and same-month moves, and before anybody computed a return that comes after a slope. Section 4 stays as written; where the two
+differ, this section holds.
+
+#### P7 as released (one look, once)
+
+- P7-1: among AU CA DE FR GB SE US, does a country's carry rank (10-year minus 3-month, known one full month earlier) relate to its duration-neutral return in the next month, horizon 1 sessions, cross_sectional
+
+**Countries.** AU, CA, DE, FR, GB, SE, US: the seven whose ten-year yield is an average of the month. US yields are read from 1993-01 only (1970-1992 are reserved, the earlier years are not opened).
+
+**Months.** Every month from the first with at least six of the seven, which is **the carry of 1986-12** (AU, CA, DE, FR, GB, SE), so the first return is that of 1987-02. The US carry of 1993-01 is its
+first, with the return of 1993-03. The last return is that of 2021-12, on the carry of 2021-10. Expected: 419 months. A month with fewer than six countries is not used.
+
+**Score, return, gap, statistic: exactly section 4.** Score: rank of $y_i-s_i$ of month *m*, stored on row *m+1*. Return: $q_i$ of row *m+2*, that is $(y_i-s_i)$ of *m+1* over $12D_i$ minus the change of the
+yield from the average of *m+1* to that of *m+2*, minus the mean over the countries present, without roll-down. Month *m+1* is the gap. Statistic: the mean of the monthly
+rank correlations, Newey-West errors. Sections 3 and 4 name no lag, so the rule of the ledger holds: horizon over the gap between scored months, which is **one month**. The p-value is one-sided.
+
+**Reported with it, never instead of it.** For each line: the same statistic, its t, the number of months, and the money line below as a mean per year.
+
+1. **Without the US, first of all**; then without each of the other six in turn. Where a country is left out, five are enough before 1993.
+2. Without the returns of 2011-01 to 2012-12.
+3. By decade of the return: 1987-1989, 1990-1999, 2000-2009, 2010-2019, 2020-2021.
+4. The months split three ways by the score of month *m*: the US present and not the steepest; the US the steepest; before the US enters.
+5. The split of the return into the **carry collected**, $(y_i-s_i)/12D_i$, and the **yield change that followed**, $-\Delta y_i$: each part of the money line, and the rank correlation of the score with the yield change alone.
+
+**One line in money.** The steepest two minus the flattest two by the score, half and half on each side, equal duration: points of yield, which is percent of capital per year of duration on each side, before costs, at original size (no
+scaling to a volatility). Its mean a year, volatility a year, Sharpe, largest fall of the running sum, mean in the worst tenth of stock months (same month, mean of the eight share indices), and its five worst months with the country that
+caused each: the one whose position lost most against the mean of the countries present. The same mean, volatility and Sharpe without the US. Monthly averages make the volatility too small by about a sixth and the Sharpe too high by as much (section 0; measured 1.18 on US yields).
+
+The monthly series of the statistic and of the money line are saved, for a chart by year.
+
+**Refutation. Any one is enough to close.**
+
+- R1 the statistic is zero or negative;
+- R2 it is zero or negative without the US;
+- R3 leaving out any other single country, or 2011-12, takes it to zero or below;
+- R4 the yield change gives back all of the carry collected: the mean of the money line is zero or below.
+
+A positive statistic with t below 1.65 supports nothing and closes too, unless the exploration already gives a different, named reason to keep the card. (Section 4's last condition, ranks that never change, was
+read in the exploration: they do change, 0.63 after twelve months; the standing position it feared is what R2 tests.)
+
+**Not looked at.** No trend, no value, no other maturity, no other horizon, no other gap, no other weights, no scaling, no slope against a country's own history, no Switzerland, no Japan, nothing after 2021-12, no second version. The
+code is tested on made-up numbers only. Once a result is on the screen it is not run again with other settings.
