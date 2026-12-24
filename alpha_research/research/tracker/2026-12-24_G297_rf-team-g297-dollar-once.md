@@ -36,3 +36,21 @@
 - Files: `knowledge/studies/2026-12-24_eda_dollar-fall-foreign-stocks/{eda_plan.md,rule.py,run_looks.py}`,
   `knowledge/reports/IDEAS.md`, `tests/unit/test_eda_idea116.py`
 - Status: BLOCKED (waits for the lead's release of look 1, after the branch is pushed)
+
+### 2026-12-24 — G297: IDEA-116 tested once and closed (workflow agent)
+- Result of look 1, run once on the lead's release (signal ledger row 113; 188 months, 2006-05 to 2021-12): after a dollar fall the
+  five rich countries' funds gained 1.41 points a year after costs over a fixed mix (b 0.515% a month, t 1.42, 95 months abroad,
+  42 switches). The rule that ignores the dollar and asks who rose more over three months gained 1.57 (t 1.56, 78 months, 43
+  switches). The plan needed both "above zero" and "better than the price rule"; the second fails, so the work stops.
+- Close: a written rule kept, not a proof of no effect. Both t values are below 1.65 and the two rules are 0.16 point apart. Nothing
+  is said about emerging markets or about 1979 to 1996. The price rule was the yardstick and is no finding. No strategy, no
+  spec, no change to the base book. A later card counts 14 (12 versions of IDEA-051, its corrected re-read, this look).
+- Look 2 was not opened and nothing was downloaded for it. EXC-001 and EXC-002 are taken out of `RESERVATIONS.yaml` unused; the
+  years 1978-09 to 1996-03 stay reserved. `ingest_fred.py` leaves the two old dollar indices out unless they are named.
+- A second person rebuilt look 1 from the plan alone: 1.408 and 1.572 after costs, t 1.42 and 1.56, same months, same verdict.
+- Looked at after the result, no return in it: the two switches stood on the same side in 133 of 188 months (`switches.py`).
+- Files: `knowledge/studies/2026-12-24_eda_dollar-fall-foreign-stocks/` (write-up with the failure review, Chinese page, notebook,
+  findings), `knowledge/studies/{RESERVATIONS.yaml,INDEX.md}`, `knowledge/studies/2026-12-24_what_gets_in/` (dollar section),
+  `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`,
+  `alpha_research/quant_data/pipelines/ingest_fred.py`, `tests/unit/test_fred_lake.py`, `docs/guides/local_file_ingest.md`
+- Status: COMPLETE
