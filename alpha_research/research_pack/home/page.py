@@ -135,6 +135,7 @@ CSS = """
 .rh details[open] > summary::before { content: "▾"; }
 .rh summary:hover { color: var(--tx); }
 .rh details > .rh-body { padding: 4px 12px 10px; }
+.rh .rh-body a { overflow-wrap: anywhere; }
 .rh .rh-scroll { overflow-x: auto; }
 .rh table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .rh th { color: var(--tx2); font-weight: 500; font-size: 12px; text-align: left; padding: 7px 10px;
@@ -382,7 +383,7 @@ CSS = """
 
 @media (max-width: 1100px) {
   .rh .rh-today { grid-template-columns: minmax(0, 1fr); }
-  .rh .rh-charts, .rh .rh-tcols { grid-template-columns: 1fr; }
+  .rh .rh-charts, .rh .rh-tcols { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .rh .rh-doors { grid-template-columns: 1fr; gap: 8px; }
@@ -2932,7 +2933,8 @@ def gallery_rows(v: state.View) -> List[pipeline.Row]:
     return rows
 
 
-def _gallery(v: state.View, links: Links, live: bool = True) -> str:
+def _gallery(v: state.View, links: Links, live: bool = True, key: bool = True) -> str:
+    """The covers. ``key``: with the key to the two labels; 卡片 has it above its three views instead (G272)."""
     owners = owner_cards(v)
     facts = card_facts(v)
     rows = gallery_rows(v)
@@ -2971,8 +2973,8 @@ def _gallery(v: state.View, links: Links, live: bool = True) -> str:
     )
     return findings_view.market_line(
         v, links
-    ) + '<p class="read"><b>怎么看：</b>蓝线是这本账，灰线是对照，都按 10% 波动画，越陡越好。' "左上角写着“探索图”的不是检验结果。“通过”只给能进策略池的。</p>" + _labels(
-        "labels-gal"
+    ) + '<p class="read"><b>怎么看：</b>蓝线是这本账，灰线是对照，都按 10% 波动画，越陡越好。' "左上角写着“探索图”的不是检验结果。“通过”只给能进策略池的。</p>" + (
+        _labels("labels-gal") if key else ""
     ) + (
         '<input type="checkbox" class="sbx" id="rh-sbx" checked>' if sandbox else ""
     ) + tools + '<div class="gal" data-drawn>' + "".join(
@@ -3075,7 +3077,7 @@ def _cards(v: state.View, links: Links, live: bool = True) -> str:
         )
     )
     views = {
-        "cov": _safe("策略卡片", lambda: _gallery(v, links, live)),
+        "cov": _safe("策略卡片", lambda: _gallery(v, links, live, key=False)),
         "list": lists,
         "themes": "<p class=mute>同一个方向的卡放在一起；点卡号看它的来龙去脉。</p>"
         + _safe("研究主题", lambda: _themes(v, links)),

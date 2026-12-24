@@ -3383,6 +3383,14 @@ def test_an_old_word_is_found_and_a_phrase_that_only_looks_like_one_is_not():
     }
 
 
+def test_the_card_tab_shows_the_key_once(home):
+    """Taking main in put a second key under 封面 (G272): 卡片 has one above its views, the gallery alone has its own."""
+    v = home.view(NOW)
+    said = "一张卡最多两个标签"
+    assert page._cards(v, page.Links()).count(said) == 1
+    assert page._gallery(v, page.Links()).count(said) == 1  # the friends' edition
+
+
 def test_the_key_on_the_board_says_every_word_of_the_two_labels():
     key = page._labels()
     for word, means in word_list.MEANS.items():
