@@ -50,6 +50,8 @@ _TOPIC = re.compile(r"^/topic/(IDEA-\d{3})(/family)?/?$")
 _BASKET = re.compile(r"^/basket/(look|keep|drop)$")
 FRAMES = "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*"
 MOST_BYTES = 2048  # of a POST's body
+#: for the one file whose name holds its version; every other answer is read again each time
+KEPT = "public, max-age=31536000, immutable"
 Reply = Tuple[int, str, bytes]
 #: a saved copy of the home page sends the reader to the live one
 _TO_HOME = (
@@ -158,6 +160,9 @@ class App:
         if path in ("/findings", "/findings/"):  # the findings library (G247)
             v = self.home.view()
             return self._html(findings_view.page_html(v, self.links("", v)))
+        # the chart library as a file of its own, which the browser keeps (G293)
+        if path == basket.PLOTLY_URL:
+            return 200, "text/javascript; charset=utf-8", basket.plotly_library()
         if path in ("/basket", "/basket/"):  # the strategy basket (G278)
             v = self.home.view()
             query = urlsplit(raw).query
@@ -356,6 +361,8 @@ def _handler(app: App, port: int):
                         if asked.rstrip("/") == "/basket":
                             # its script records what was looked at, so no other site may load it in a frame
                             extra = {"Content-Security-Policy": FRAMES}
+                        elif asked == basket.PLOTLY_URL:
+                            extra = {"Cache-Control": KEPT}
                 except (
                     Exception
                 ) as exc:  # noqa: BLE001 — one bad request must not end the server
@@ -398,7 +405,7 @@ def _handler(app: App, port: int):
             self.send_response(status)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", extra.pop("Cache-Control", "no-store"))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "same-origin")
             for name, value in extra.items():

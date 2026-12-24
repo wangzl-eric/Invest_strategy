@@ -1,0 +1,10 @@
+# Saved runs with a known fault, read by the strategy basket page (G293, 2026-12-24). A book whose run is here is
+# offered in no group of that page and stands in its closed list with the reason. One entry a run:
+#   run:   the run of the card's cover: <signal_id>@<first 12 of the spec hash>, or a review's run id
+#   zh:    why, in the words the page shows
+#   fixed: when the fault was mended in the code (ISO time). A re-run of that run made at or after it
+#          (python -m alpha_research.research_pack rerun) brings the book back with its corrected series.
+#          Without this line the book stays out until the entry is taken out.
+- run: dollar_trend_idea051@7c5b5f792e13
+  zh: 旧检验把美元指数看早了几天，改正后再放
+  fixed: "2026-12-23T15:43:01+00:00"

@@ -10,6 +10,11 @@ base   the book the team works from (:data:`BASE`)
 rest   every other card with such a run, each marked, behind a switch that starts off; never a train-sandbox curve
 =====  ===============================================================================================================
 
+Under the pool and the passed ones stands the group 没通过，但能帮池子分散 (G293): the books of the rest tier that pass the
+three ticks of :func:`alpha_research.portfolio.basket.three_ticks` against the present pool, the largest gain in the deepest
+fall first. It is worked out from the saved runs, never from a list kept by hand, and it is a description: no card's result
+moves. A run with a known fault (:data:`FAULTS`) is offered nowhere until a corrected run is saved.
+
 The numbers are :mod:`alpha_research.portfolio.basket`'s; this module finds the saved series, words the results and keeps
 the owner's list of baskets to come back to. **No strategy is run again, and nothing here touches the strategy pool:** a
 candidate goes through the review, paper and live take the owner's word in chat.
@@ -33,16 +38,30 @@ import os
 import re
 import threading
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import datetime, timezone
 from functools import lru_cache
 from itertools import combinations
 from pathlib import Path
-from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    FrozenSet,
+    Iterable,
+    List,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+    Union,
+)
 from urllib.parse import parse_qs, urlencode
 
 import pandas as pd
 import yaml
+from plotly.offline import get_plotlyjs, get_plotlyjs_version
 
+from alpha_research.factory.config import FactoryConfig, FactoryConfigError
 from alpha_research.portfolio import basket as bk
 from alpha_research.research_pack.home import curves, page, pipeline, state, threads
 from alpha_research.research_pack.home.gitsrc import SGT
@@ -56,7 +75,12 @@ BASE = (
     "knowledge/studies/2026-12-12_base_book_components/results/daily.csv.gz#none-cash",
     "旧底仓去掉趋势门控和回撤档位。五类资产的风险目标相等，实际股票 30%，国债 9%",
 )
+#: what it earns from, on its line of the shelf; the cards' lines say theirs
+BASE_SAYS = "五类资产按风险配着长期持有"
 SPY = "data_lake/clean/yfinance/bars/etf_us/1d/symbol=SPY/part-000.parquet"
+#: saved runs with a known fault, and where the pool's own limit on correlation is read (never typed here)
+FAULTS = "alpha_research/research_pack/home/basket_faults.yaml"
+CONFIG = "alpha_research/research/factory/factory_config.yaml"
 MOST = 12  # strategies in one basket
 TIERS = {
     "pool": "池子里的",
@@ -86,7 +110,7 @@ LINES = {
     "pool": ("M-229 现有池子：策略池里的几条放在一起", "#d97706", "solid"),
     "market": ("M-002 SPY 买入持有（标普 500）", "#8c8c8c", "dash"),
 }
-SHORT = {"basket": "这个篮子", "pool": "现在的池子", "market": "标普 500"}
+SHORT = {"basket": "这个篮子", "pool": "现有池子", "market": "标普 500"}
 esc = page.esc
 
 
@@ -131,10 +155,70 @@ class Card:
     title: str
     pill: Tuple[str, str]
     short: str  # its plain name
-    #: how far a member of the pool is, and what is left to say of a formal review: 候选，正式评审还没过关
+    #: how far a member of the pool is, and what is left to say of a formal review: 候选，总评审不达标，还不能上模拟盘
     stage: str = ""
     items: List[Item] = field(default_factory=list)
     problem: str = ""  # why nothing can be ticked
+    fault: str = (
+        ""  # the known fault of its run (FAULTS), while no corrected run is saved
+    )
+
+
+def known_faults(said: bytes) -> Optional[Dict[str, Dict[str, str]]]:
+    """run -> its entry of :data:`FAULTS`: why it is out, and from when a re-run of it is mended. ``said`` is the file as
+    the pages' commit holds it; where it is missing or cannot be read, the file beside this module is read instead. None
+    where neither can be read: the page then says so and names no group, since it cannot know which runs are out.
+    """
+    for text in (said, Path(__file__).with_name("basket_faults.yaml").read_bytes()):
+        if not text.strip():
+            continue
+        try:
+            rows = yaml.safe_load(text) or []
+            return {
+                str(x["run"]): {"zh": str(x["zh"]), "fixed": str(x.get("fixed") or "")}
+                for x in rows
+            }
+        except (yaml.YAMLError, KeyError, TypeError, AttributeError):
+            continue
+    return None
+
+
+def _mended(
+    reader: curves.Reader, c: curves.Cover, fixed: str
+) -> Optional[curves.Cover]:
+    """The same run as the mended code saved it: ``research_pack rerun`` writes ``stages_v<n>`` beside the record when a
+    number moved. The newest one written at or after ``fixed``; None where there is none, and for a run without stages.
+    """
+    if not fixed or c.kind not in ("screen", "condition") or not c.path:
+        return None
+    try:
+        since = datetime.fromisoformat(fixed)
+    except ValueError:
+        return None
+    since = since if since.tzinfo else since.replace(tzinfo=timezone.utc)
+    found = []
+    for manifest in (reader.data / c.path).parents[2].glob("stages_v*/manifest.json"):
+        n = manifest.parent.name[len("stages_v") :]
+        try:
+            written = datetime.fromisoformat(reader._json(manifest)["written_at"])
+            if n.isdigit() and written >= since:
+                found.append(int(n))
+        except (OSError, KeyError, TypeError, ValueError):
+            continue
+    if not found:
+        return None
+    again = replace(c, path=c.path.replace("/stages/", f"/stages_v{max(found)}/", 1))
+    if c.kind == "condition":  # this kind is read from the cover, not from its files
+        try:
+            book = reader._parquet(reader.data / again.path)["value"].dropna()
+            again.cash = reader._bill_rate(
+                (reader.data / c.path).parents[2], book.index
+            )
+        except (OSError, KeyError, ValueError):
+            return None
+        net = book - again.cash.reindex(book.index).fillna(0.0)
+        again.daily = book.loc[curves.held(net.where(book.abs() > 1e-9, 0.0)) :]
+    return again
 
 
 def _form(reader: curves.Reader, file: Path) -> str:
@@ -384,15 +468,36 @@ def _plain_names(v: state.View, titles: Dict[str, str]) -> Dict[str, str]:
 
 
 def shelf(
-    v: state.View, reader: curves.Reader, base: Optional[pd.Series]
+    v: state.View,
+    reader: curves.Reader,
+    base: Optional[pd.Series],
+    faults: Optional[Dict[str, Dict[str, str]]] = None,
 ) -> List[Card]:
-    """Everything that can be ticked, tier by tier."""
+    """Everything that can be ticked, tier by tier. A run in ``faults`` is offered only as its corrected run."""
     out: List[Card] = []
     rows = {r.id: r for r in v.rows}
     titles = {k: r.zh or r.slug for k, r in rows.items()}
     plain = _plain_names(v, titles)
 
     def put(tier, c, card, title, pill, key, name, stage="") -> None:
+        fault = (faults or {}).get(c.run) if c else None
+        if fault:
+            mended = _mended(reader, c, fault["fixed"])
+            if mended is None:  # offered nowhere: it stands in the closed list
+                out.append(
+                    Card(
+                        "pool" if tier == "pool" else "rest",
+                        card,
+                        title,
+                        pill,
+                        plain.get(card, title),
+                        stage,
+                        problem=fault["zh"],
+                        fault=fault["zh"],
+                    )
+                )
+                return
+            c = mended
         line = Card(tier, card, title, pill, plain.get(card, title), stage)
         try:
             books = saved_books(c, reader, key, name, tier) if c else []
@@ -451,6 +556,13 @@ def shelf(
         ]
     if BASE[0] not in {i.key for x in out for i in x.items}:  # else the pool holds it
         out.append(line)
+    shorts = [i.short for x in out if x.tier == "pool" for i in x.items]
+    for x in out:
+        if x.tier == "pool":  # two members from one card would read alike
+            x.items = [
+                replace(i, short=i.name) if shorts.count(i.short) > 1 else i
+                for i in x.items
+            ]
     return sorted(out, key=lambda x: (list(TIERS).index(x.tier), x.card))
 
 
@@ -470,22 +582,26 @@ def market(reader: curves.Reader) -> Optional[pd.Series]:
 # ----------------------------------------------------------------------------- one basket
 #: a newcomer, its saved book against the others, and its replay against them where there is one
 Against = Tuple[Item, bk.Added, Optional[bk.Added]]
+#: what judging one newcomer came to: those two, or why it cannot be told
+Judged = Union[Tuple[bk.Added, Optional[bk.Added]], bk.BasketError]
+Memo = Dict[Tuple[str, FrozenSet[str], str], Judged]
 
 
 @dataclass
 class Result:
-    """All the page shows of one basket, over the years its strategies and the pool share."""
+    """All the page shows of one basket: the months after the first ``bk.WINDOW`` its strategies and the pool share."""
 
     chosen: List[Item]
     pool: List[Item]
     method: str
-    frame: pd.DataFrame
+    frame: pd.DataFrame  # every common day, the ones the first sizes are read from too
     held: bk.Basket
     before: Optional[bk.Basket]  # the pool, weighted the same way
+    hind: pd.DataFrame  # bk.numbers of the basket and the pool sized with the whole period known (事后定大小)
     lines: pd.DataFrame  # the curves, each at 10% volatility: LINES' keys
     times: Dict[str, float]  # their vol_times
     table: pd.DataFrame  # bk.numbers of the lines
-    own: pd.DataFrame  # and of each strategy by itself
+    own: pd.DataFrame  # and of each strategy by itself, over the months shown
     real: pd.DataFrame  # and of each replay that covers these years
     sold: float  # the basket's Sharpe ratio with those replays in place of their books; NaN without any
     corr: Dict[str, bk.CorrTable]
@@ -505,6 +621,11 @@ class Result:
         return len({i.clock for i in self.chosen}) > 1
 
     @property
+    def itself(self) -> bool:
+        """What is ticked is the pool and nothing else."""
+        return {i.key for i in self.chosen} == {i.key for i in self.pool}
+
+    @property
     def private(self) -> List[str]:
         """The strategies whose numbers may not leave this computer: ticked, or in the pool every result stands beside."""
         both = [*self.chosen, *self.pool]
@@ -512,7 +633,7 @@ class Result:
 
     @property
     def span(self) -> Tuple[str, str]:
-        return f"{self.frame.index[0]:%Y-%m-%d}", f"{self.frame.index[-1]:%Y-%m-%d}"
+        return f"{self.lines.index[0]:%Y-%m-%d}", f"{self.lines.index[-1]:%Y-%m-%d}"
 
     @property
     def months(self) -> int:
@@ -523,6 +644,28 @@ def _at_target(daily: pd.DataFrame) -> pd.DataFrame:
     from knowledge.shared.book_chart import to_volatility
 
     return to_volatility(daily, bk.TARGET)[0]
+
+
+def _alone(
+    frame: pd.DataFrame, days: pd.DatetimeIndex, clocks: bk.Clocks
+) -> pd.DataFrame:
+    """Each column held by the rule the basket is held by (a basket of one), so that a strategy by itself reads the same
+    here, in the newcomer's table and in the table of pairs. One that was flat every time its size was read was never
+    held: zeros."""
+    out = {}
+    for name in frame.columns:
+        try:
+            out[name] = bk.basket(frame[[name]], bk.DEFAULT, clocks).daily
+        except bk.BasketError:
+            out[name] = pd.Series(0.0, index=days)
+    return pd.DataFrame(out)
+
+
+def _covering(mkt: Optional[pd.Series], days: pd.DatetimeIndex) -> Optional[pd.Series]:
+    """The market's series, or None where its data do not cover ``days``."""
+    if mkt is None or mkt.reindex(days).isna().mean() > bk.MARKET_MISSING:
+        return None
+    return mkt
 
 
 def _over(replay: Optional[pd.Series], days: pd.DatetimeIndex) -> Optional[pd.Series]:
@@ -539,19 +682,137 @@ def _over(replay: Optional[pd.Series], days: pd.DatetimeIndex) -> Optional[pd.Se
     return replay.reindex(days).fillna(0.0)
 
 
+def _judge(
+    i: Item,
+    rest: Sequence[Item],
+    mkt: Optional[pd.Series],
+    method: str,
+    memo: Memo,
+) -> Judged:
+    """One strategy against ``rest`` as a whole, over the years those and it alone share: what else is ticked does not
+    change the answer. Its saved book, and its replay where that covers the same years.
+    """
+    if (
+        len(rest) < 2
+    ):  # with two strategies the two ways give the same sizes, so it is worked out once
+        method = bk.DEFAULT
+    key = (i.key, frozenset(r.key for r in rest), method)
+    if key not in memo:
+        others = {r.name: r.daily for r in rest}
+        clocks = {x.name: x.clock for x in [*rest, i]}
+        try:
+            days = bk.align({**others, i.name: i.daily}).index
+            spy = _covering(mkt, days)
+            paper = bk.against_pool(
+                i.name, {**others, i.name: i.daily}, spy, method, clocks
+            )
+            again, real = _over(i.replay, days), None
+            if again is not None:
+                real = bk.against_pool(
+                    i.name,
+                    {**others, i.name: again},
+                    spy,
+                    method,
+                    {**clocks, i.name: "close"},
+                )
+            memo[key] = paper, real
+        except bk.BasketError as exc:
+            memo[key] = exc
+    return memo[key]
+
+
+#: the three ticks of the group, each with what a book that misses it does, said in the closed list
+TICKS = ("动得不一样", "回撤不加深", "收益不拖累")
+NO_TICK = ("跟着池子一起动", "回撤会更深", "收益会被拖低")
+FIT_HEAD = "没通过，但能帮池子分散"
+
+
+@dataclass(frozen=True, eq=False)
+class Fit:
+    """What one book does to the present pool, as the three ticks read it."""
+
+    ticks: Tuple[bool, bool, bool]
+    a: bk.Added  # the replay's where the run saved one, as it counts there; else the paper book's
+    replayed: bool
+
+    @property
+    def fits(self) -> bool:
+        return all(self.ticks)
+
+    @property
+    def gain(self) -> float:
+        """How much shallower the deepest fall of the two together is than the pool's alone."""
+        return float(self.a.after["max_dd"]) - float(self.a.before["max_dd"])
+
+    @property
+    def why(self) -> str:
+        """What it does, by the first tick it misses; '' when it has all three."""
+        if not self.ticks[0] and self.a.moves < 0:
+            return "和池子反着动得太紧"
+        return next((no for yes, no in zip(self.ticks, NO_TICK) if not yes), "")
+
+
+Fits = Dict[str, Union[Fit, bk.BasketError]]
+
+
+def fits_of(
+    cards: Sequence[Card],
+    pool: Sequence[Item],
+    mkt: Optional[pd.Series],
+    limit: Optional[float],
+    memo: Memo,
+) -> Fits:
+    """Each book that can be held and is not in the pool, against the pool, by its key: its ticks, or why it could not be
+    worked out. Empty without a pool or without the pool's limit."""
+    out: Fits = {}
+    if limit is None or not pool:
+        return out
+    for c in cards:
+        for i in c.items if c.tier != "pool" else []:
+            if not i.held:
+                continue
+            told = _judge(i, pool, mkt, bk.DEFAULT, memo)
+            if isinstance(told, bk.BasketError):
+                out[i.key] = told
+                continue
+            paper, real = told
+            a = (
+                paper if real is None else real
+            )  # the whole-share replay counts where there is one
+            out[i.key] = Fit(bk.three_ticks(a, limit), a, real is not None)
+    return out
+
+
+def helpers(cards: Sequence[Card], fits: Fits) -> List[Tuple[Card, Item]]:
+    """The group: each card of the rest tier with a book that has all three ticks, with the book of it that takes the most
+    off the deepest fall; the largest such gain first."""
+    found = []
+    for c in cards:
+        mine = [
+            (fits[i.key].gain, i)
+            for i in (c.items if c.tier == "rest" else [])
+            if isinstance(fits.get(i.key), Fit) and fits[i.key].fits
+        ]
+        if mine:
+            found.append((max(mine, key=lambda x: x[0]), c))
+    return [(c, i) for (_, i), c in sorted(found, key=lambda x: -x[0][0])]
+
+
 def work(
     chosen: Sequence[Item],
     pool: Sequence[Item],
     base: Optional[Item],
     mkt: Optional[pd.Series],
     method: str,
+    memo: Optional[Memo] = None,
 ) -> Result:
     """The basket, the pool and each newcomer. Raises :class:`bk.BasketError` with the sentence the page shows."""
     if len(chosen) > MOST:
         raise bk.BasketError(f"一次最多放 {MOST} 条")
+    memo = {} if memo is None else memo
     notes: List[str] = []
     pool = list(pool)
-    everyone = {i.name: i for i in [*chosen, *pool, *([base] if base else [])]}
+    everyone = {i.name: i for i in [*chosen, *pool]}
     clocks = {n: i.clock for n, i in everyone.items()}
     try:
         frame = bk.align({i.name: i.daily for i in [*chosen, *pool]})
@@ -562,19 +823,22 @@ def work(
         notes.append(f"没有和现有池子比：{exc}")
     names = [i.name for i in chosen]
     held = bk.basket(frame[names], method, clocks)
+    days = held.daily.index  # the months after the first bk.WINDOW
     lines, times = {"basket": held.daily}, {"basket": held.vol_times}
+    after = {"basket": bk.hindsight(frame.loc[days, names], method, clocks)}
     before = None
     if pool:
-        before = bk.basket(frame[[p.name for p in pool]], method, clocks)
+        mine = [p.name for p in pool]
+        before = bk.basket(frame[mine], method, clocks)
         lines["pool"], times["pool"] = before.daily, before.vol_times
-    if mkt is None:
-        notes.append("读不到标普 500 的数据，和它有关的几格是空的")
-    elif mkt.reindex(frame.index).isna().mean() > bk.MARKET_MISSING:
-        mkt = None
-        notes.append("标普 500 的数据盖不住这些年份，和它有关的几格是空的")
+        after["pool"] = bk.hindsight(frame.loc[days, mine], method, clocks)
+    spy = _covering(mkt, days)
+    if spy is None:
+        why = "读不到标普 500 的数据" if mkt is None else "标普 500 的数据盖不住这些年份"
+        notes.append(f"{why}，和它有关的几格是空的")
     else:
-        spy = mkt.reindex(frame.index).fillna(0.0).to_frame("market")
-        lines["market"] = _at_target(spy)["market"]
+        it = spy.reindex(days).fillna(0.0).to_frame("market")
+        lines["market"] = _at_target(it)["market"]
 
     replays = {i.name: _over(i.replay, frame.index) for i in chosen}
     replays = {n: daily for n, daily in replays.items() if daily is not None}
@@ -586,30 +850,21 @@ def work(
         sold = float(row.at["it", "sharpe"])
 
     def against(rest: Sequence[Item]) -> List[Against]:
-        others = {r.name: frame.get(r.name, r.daily) for r in rest}
-
-        def judged(name: str, daily: pd.Series, clock: str) -> bk.Added:
-            series, at = {**others, name: daily}, {**clocks, name: clock}
-            return bk.against_pool(name, series, mkt, method, at)
-
         out: List[Against] = []
         for i in chosen:
             if not rest or i.key in {r.key for r in rest}:
                 continue
-            try:
-                paper, real = judged(i.name, frame[i.name], i.clock), None
-                if i.name in replays:
-                    real = judged(i.name, replays[i.name], hours[i.name])
-            except bk.BasketError as exc:
-                notes.append(f"{i.name} 没有和{'、'.join(r.name for r in rest)}比：{exc}")
-                continue
-            out.append((i, paper, real))
+            told = _judge(i, rest, mkt, method, memo)
+            if isinstance(told, bk.BasketError):
+                others = "、".join(r.name for r in rest)
+                notes.append(f"{i.name} 没有和{others}比：{told}")
+            else:
+                out.append((i, *told))
         return out
 
-    each = _at_target(
-        frame[names]
-    )  # as against_pool takes them: a month's compounding depends on the size
-    corr = bk.correlations(each, mkt)
+    # as against_pool takes them: a month's compounding depends on the size
+    each = _alone(frame[names], days, clocks)
+    corr = bk.correlations(each, spy)
     drawn = pd.DataFrame(lines)
     return Result(
         chosen=list(chosen),
@@ -618,18 +873,23 @@ def work(
         frame=frame,
         held=held,
         before=before,
+        hind=bk.numbers(
+            pd.DataFrame({k: h.daily for k, h in after.items()}),
+            None,
+            {k: h.vol_times for k, h in after.items()},
+        ),
         lines=drawn,
         times=times,
-        table=bk.numbers(drawn, mkt, times),
-        own=bk.numbers(each, mkt),
-        real=bk.numbers(_at_target(pd.DataFrame(replays)), mkt)
+        table=bk.numbers(drawn, spy, times),
+        own=bk.numbers(each, spy),
+        real=bk.numbers(_alone(pd.DataFrame(replays), days, hours), spy)
         if replays
         else pd.DataFrame(),
         sold=sold,
         corr=corr,
         added=against(pool),
         beside=against([base]) if base and [i.key for i in pool] != [base.key] else [],
-        down=None if mkt is None else bk.down_together(each, mkt),
+        down=None if spy is None else bk.down_together(each, spy),
         bad_months=corr["worst"].n if "worst" in corr else 0,
         notes=notes,
     )
@@ -668,16 +928,6 @@ def _apart(new: float, old: float) -> str:
     return "一样" if abs(d) < 0.005 else f"{'高' if d > 0 else '低'} {abs(d):.2f}"
 
 
-def _moves(r: float) -> str:
-    """A correlation in words. Words only: no rule hangs on these cuts."""
-    if r <= -0.2:
-        return "常常反着动"
-    for cut, word in ((0.2, "基本各走各的"), (0.5, "有一部分一起动"), (0.8, "大部分时候一起动")):
-        if r < cut:
-            return word
-    return "几乎是同一条"
-
-
 def _trough(daily: pd.Series) -> str:
     g = (1 + daily).cumprod()
     return f"{(g / g.cummax()).idxmin():%Y-%m}"
@@ -695,17 +945,19 @@ ROWS = (
 )
 #: the three that stand on top, large
 SCORE = (
-    ("每份风险赚多少", "sharpe", _two),
-    ("最多跌多少", "max_dd", _pct),
-    ("股市大跌时，平均每月", "bad", _pct),
+    ("每冒一份风险赚多少<small>夏普</small>", "sharpe", _two, "num"),
+    ("最多跌多少", "max_dd", _pct, "pct"),
+    ("股市大跌时，平均每月", "bad", _pct, "pct"),
 )
-#: the ways to split in one plain sentence each; how each is computed (bk.WEIGHTINGS) stands in the closed block
-WAYS = {
-    "equal_vol": "起伏小的多放钱，让每条的起伏一样大。",
-    "equal_risk": "看它们怎么一起动，让每条带来的风险相等。",
-    "most_diversified": "和别的越不一起动，放得越多。",
-    "equal_money": "每条拿一样多的钱，不管起伏大小。",
-}
+#: what a newcomer earns beyond the pool, read off its t (bk.seen)
+SEEN = {1: "看得出有帮助", -1: "看得出有害", 0: "看不出来"}
+TONE = {1: "bkyes", -1: "bkno", 0: "bkunsure"}
+#: how many newcomers stand with their evidence under the answer; the others are in the closed block
+PROOFS = 3
+#: the colours of the strategies in the two share bars, in the order of the studies' charts
+PALETTE = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2")
+#: a strategy's colour in the two share bars: the first two chart colours mean the basket and the pool there
+PARTS = PALETTE[2:] + PALETTE[:2]
 
 #: a saved book whose Sharpe ratio is more than this above its replay's is called better on paper
 PAPER_BETTER = 0.10
@@ -715,12 +967,14 @@ NO_WEIGHTS = "持仓没存下来"
 #: a saved book bought and sold again in whole shares from a small account (逐股回放), in the words of this page
 WHOLE = "按整股买卖"
 #: what the lead's study of the weightings found (2026-12-23)
-TRIED = "试过的分法里，没有一个在样本外稳定地好过同样波动。"
+TRIED = "试过的分法里，没有一个在样本外稳定地好过风险平分。"
 #: that study's page (G281). It mixes the same saved books the same way; the Sharpe ratios it compares are by months
 STUDY = (
     "knowledge/studies/2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html",
     "组合和优化器",
 )
+#: the rule a kept basket's numbers were computed by; a line without it was computed by the old one
+RULE = "walk36"
 
 
 def _dollars(i: Item) -> str:
@@ -753,70 +1007,55 @@ def _unsettled(state: str) -> str:
 
 
 # ----------------------------------------------------------------------------- the answer
-def _too_much(a: bk.Added) -> bool:
-    """Holding as much of it as the weighting says lowers the Sharpe ratio, in the two decimals the page shows."""
-    return _apart(a.after["sharpe"], a.before["sharpe"])[0] == "低"
+def _turn(a: bk.Added) -> int:
+    """Whether the pool with it earns more for each unit of risk (1), less (-1) or about the same (0), read off the two
+    decimals the page shows."""
+    d = round(round(a.after["sharpe"], 2) - round(a.before["sharpe"], 2), 2)
+    return int(d > 0) - int(d < 0)
 
 
-def _stands(a: bk.Added) -> int:
+def _over_line(a: bk.Added) -> int:
     """Against its hurdle: 1 above, -1 below, 0 level with it as far as the page's two decimals show."""
     if round(a.gap, 2) == 0 or _apart(a.own["sharpe"], a.line) == "一样":
         return 0
     return 1 if a.gap > 0 else -1
 
 
-def _weaker(a: bk.Added, real: Optional[bk.Added]) -> bk.Added:
-    """Of a newcomer's saved book and its replay, the one with the worse answer."""
+def _lower(a: bk.Added, real: Optional[bk.Added]) -> bk.Added:
+    """Of a newcomer's saved book and its replay, the one that says less for adding it: the answer is that one's."""
 
-    def answer(x: bk.Added) -> tuple:
-        return _stands(x), round(x.own["sharpe"], 2) > 0, x.t >= 2, x.t
+    def rank(x: bk.Added) -> tuple:
+        return bk.seen(x.t), _turn(x), 0.0 if math.isnan(x.t) else x.t
 
-    return a if real is None else min(a, real, key=answer)
+    return a if real is None else min(a, real, key=rank)
 
 
-def _answer(i: Item, a: bk.Added, real: Optional[bk.Added]) -> Tuple[str, str]:
-    """Whether to add it, and why, in a few words each. The worse of paper and replay decides. What cannot be held, or has
-    not passed, is told so before a word about luck: a hurdle cleared opens no door by itself. No 它 in the reasons: they
-    are said of several strategies too."""
-    low = _weaker(a, real)
-    paper, stands = _stands(a), _stands(low)
-    if stands < 0 and paper <= 0:
-        return "不值得加", "自己赚的抵不过带来的风险"
+def _decides(i: Item, a: bk.Added, real: Optional[bk.Added]) -> bk.Added:
+    """The version the answer is read from. A review's saved curve is its replay, so it is never called paper."""
+    return real if i.traded and real is not None else _lower(a, real)
+
+
+def _verdict(i: Item, a: bk.Added, real: Optional[bk.Added]) -> Tuple[str, str]:
+    """What to do with a newcomer, and what happens, in a few words each. What cannot be held, or whose card has not
+    passed, is told so before anything else: no number opens that door. No 它 in the reasons: they are said of several
+    strategies too."""
     if not i.held:
         return "只能比较，不能加", _compare(i)
     if i.tier == "rest":
-        return "先不能加", _unsettled(i.state) + "，达标也不算" * (stands > 0)
-    if stands < 0:
-        return "先不加", f"纸面上达标，{WHOLE}就不达标"
-    if round(low.own["sharpe"], 2) <= 0:
-        said = "先不加", "及格线是够了，可是自己没赚到钱"
-    elif stands == 0:
-        why = f"纸面上达标，{WHOLE}只是刚好" if paper > 0 else "刚好在及格线上"
-        said = "加不加差不多", why
-    elif low.t < 2:
-        said = "还不能说值得加", "高出及格线的那一点，可能只是运气"
-    else:
-        said = "值得加一点", "高出及格线不少，不太像运气"
-    return said[0], said[1] + "（只有纸面的数）" * (real is None)
-
-
-def _headline(r: Result) -> str:
-    """The question the page is for, answered in one sentence: what is ticked and stands outside the pool, does it belong
-    there. The reason is said when it is one for all."""
-    if not r.added:
-        if not r.pool:
-            return "现在没有池子可以比，只能看这几条自己。"
-        return "这就是现在的池子。再勾一条，看它值不值得放进来。"
-    told: Dict[Tuple[str, str], List[Item]] = {}
-    for i, a, real in r.added:
-        told.setdefault(_answer(i, a, real), []).append(i)
-    if len(told) == 1:
-        (((verdict, why), items),) = told.items()
-        return f"{_who(items, len(r.added))}{verdict}：{why}。"
-    short: Dict[str, List[Item]] = {}
-    for (verdict, _), items in told.items():
-        short.setdefault(verdict, []).extend(items)
-    return "，".join(f"{_who(x, len(r.added))}{v}" for v, x in short.items()) + "。"
+        return "先不能加", _unsettled(i.state)
+    low = _decides(i, a, real)
+    sign, turn = bk.seen(low.t), _turn(low)
+    if sign > 0:
+        if turn < 0:
+            return "只值得放一小份", "整份放进去，每冒一份风险反而赚得更少"
+        return "值得加", "加进来以后，每冒一份风险赚得更多"
+    if turn < 0:
+        return ("不要加" if sign < 0 else "先不加"), "加进来以后，每冒一份风险赚得更少"
+    if sign < 0:
+        return "不要加", "扣掉跟着池子动的部分，自己在亏钱"
+    if turn > 0:
+        return "还不能说值得加", "加进来以后赚得多一点，可能只是运气"
+    return "加不加差不多", "加进来以后，每冒一份风险赚的几乎一样"
 
 
 def _who(items: Sequence[Item], of: int) -> str:
@@ -826,10 +1065,87 @@ def _who(items: Sequence[Item], of: int) -> str:
     return f"新勾的 {of} 条都" if len(items) == of else f"{_call(items[0])}等 {len(items)} 条"
 
 
+def _proof(i: Item, a: bk.Added, real: Optional[bk.Added], named: bool) -> str:
+    """What the answer rests on: how much the newcomer still earns beyond the pool, how sure that is, and the hurdle."""
+    low = _decides(i, a, real)
+    sign = bk.seen(low.t)
+    if low.error > 0:
+        word = "还赚" if low.extra >= 0 else "反而亏"
+        size = f"扣掉跟着池子动的部分，它一年{word} {abs(low.extra):.1%} ± {2 * low.error:.1%}。"
+    else:
+        size = "扣掉跟着池子动的部分，什么也没有剩下。"
+    against = "（它和现有池子反着动）" if low.line < -0.005 else ""
+    line = f"它自己每份风险至少要赚 {_two(low.line)} 才值得放{against}，它赚 {_two(low.own['sharpe'])}。"
+    by = "只有纸面的数。" if real is None else ("按小账户实际买卖算。" if low is real else "按纸面算。")
+    who = _call(i) if named else ""
+    return (
+        f'<p class="bkproof">{who}<b class="bkans {TONE[sign]}">{SEEN[sign]}</b>'
+        f"{size}{line}<span>{by}</span></p>"
+    )
+
+
+def _headline(r: Result) -> Tuple[str, str]:
+    """(the question the page is for, answered in one sentence, and what that rests on). The reason is said when it is one
+    for all."""
+    if not r.added:
+        if not r.pool:
+            return "现在没有池子可以比，只能看这几条自己。", ""
+        if r.itself:
+            return f"这就是现有池子：{_call(*r.pool)}。点左边一条，看它值不值得加进来。", ""
+        return "勾上的都在现有池子里。点一条池子外的，看它值不值得加进来。", ""
+    told: Dict[Tuple[str, str], List[Item]] = {}
+    for i, a, real in r.added:
+        told.setdefault(_verdict(i, a, real), []).append(i)
+    if len(told) == 1:
+        (((verdict, why), items),) = told.items()
+        said = f"{_who(items, len(r.added))}{verdict}：{why}。"
+    else:
+        short: Dict[str, List[Item]] = {}
+        for (verdict, _), items in told.items():
+            short.setdefault(verdict, []).extend(items)
+        said = "，".join(f"{_who(x, len(r.added))}{v}" for v, x in short.items()) + "。"
+    named = len(r.added) > 1
+    proofs = "".join(_proof(i, a, real, named) for i, a, real in r.added[:PROOFS])
+    more = len(r.added) - PROOFS
+    if more > 0:
+        proofs += f'<p class="bkproof">另外 {more} 条的数在最下面“全部数字和算法”里。</p>'
+    return said, proofs
+
+
+def _beside(
+    cards: Sequence[Card],
+    pool: Sequence[Item],
+    mkt: Optional[pd.Series],
+    method: str,
+    memo: Memo,
+) -> Tuple[Dict[str, Tuple[str, str]], Set[str]]:
+    """The answer beside each strategy that is on the shelf from the start, by its key: (words, tone). And the keys of the
+    ones that were judged: each of those is a basket the page shows the result of."""
+    out: Dict[str, Tuple[str, str]] = {}
+    judged: Set[str] = set()
+    for c in cards:
+        if c.tier == "rest" or not c.items:
+            continue
+        i = c.items[0]  # the one book the line stands for
+        if c.tier == "pool":
+            out[i.key] = ("已在策略池", "bkin")
+        elif not i.held:
+            out[i.key] = ("只能比较", "bkunsure")
+        elif pool:
+            told = _judge(i, pool, mkt, method, memo)
+            if isinstance(told, bk.BasketError):
+                out[i.key] = ("算不了", "bkunsure")
+            else:
+                sign = bk.seen(_decides(i, *told).t)
+                out[i.key] = (SEEN[sign], TONE[sign])
+                judged.add(i.key)
+    return out, judged
+
+
 def _speaks(r: Result) -> Tuple[float, Optional[float]]:
     """(the basket's Sharpe ratio that stands on top, the one on paper beside it when another one speaks).
 
-    The worse of paper and replay speaks first, as it decides in :func:`_weaker`: the ratio with every replay in place of
+    The worse of paper and replay speaks first, as it decides in :func:`_lower`: the ratio with every replay in place of
     its book, where that is lower. So it does where the two are level and one of the books is better on paper.
     """
     paper = r.table.at["basket", "sharpe"]
@@ -839,46 +1155,62 @@ def _speaks(r: Result) -> Tuple[float, Optional[float]]:
 
 
 def _only_here(r: Result) -> str:
-    """The licence line, under the large numbers and above the chart, and again at the head of the full tables."""
+    """The licence line, above the large numbers, and again at the head of the full tables."""
     return (
-        f"<caption>{'、'.join(esc(n) for n in r.private)}：{PRIVATE}。</caption>"
-        * bool(r.private)
-    )
+        f'<p class="bkonly">{"、".join(esc(n) for n in r.private)}：{PRIVATE}。</p>'
+    ) * bool(r.private)
 
 
 def _score(r: Result) -> str:
-    """Basket and pool under each other in three numbers, each row marked with its line in the chart."""
+    """The basket in three large numbers, the pool's under each."""
     first, paper = _speaks(r)
-    itself = set(r.chosen) == set(r.pool)
+    against = bool(r.pool) and not r.itself
 
-    def row(key: str, zh: str) -> str:
-        cells = [show(r.table.at[key, k]) for _, k, show in SCORE]
-        if key == "basket":
-            cells[0] = _two(first)
+    def mark(key: str) -> str:
+        return f'<i style="background:{LINES[key][1]}"></i>'
+
+    def cell(zh: str, key: str, show: Callable[[Any], str], kind: str) -> str:
+        mine = r.table.at["basket", key]
+        note = ""
+        if key == "sharpe":
+            mine = first
             if paper is not None:
-                cells[0] += f"<small>纸面 {_two(paper)}</small>"
-        mark = f'<i style="background:{LINES[key][1]}"></i>'
-        return (
-            f'<tr class="bk-{key}"><th scope="row">{mark}{zh}</th>'
-            + "".join(f"<td>{c}</td>" for c in cells)
-            + "</tr>"
+                note = f"<small>纸面 {_two(paper)}</small>"
+        data = (
+            "" if _no(mine) else f' data-n="{key}" data-v="{mine:.6f}" data-f="{kind}"'
         )
+        old = ""
+        if against:
+            old = f'<dd class="bkold">{mark("pool")}现有池子 <b>{show(r.table.at["pool", key])}</b></dd>'
+        return f'<div><dt>{zh}</dt><dd class="bkbig"{data}>{show(mine)}{note}</dd>{old}</div>'
 
-    head = "".join(f'<th scope="col">{zh}</th>' for zh, _, _ in SCORE)
-    rows = row("basket", "现在的池子" if itself else "这个篮子")
-    if r.pool and not itself:
-        rows += row("pool", "现在的池子")
-    return f'<table class="bkscore">{_only_here(r)}<thead><tr><td></td>{head}</tr></thead><tbody>{rows}</tbody></table>'
+    who, line = ("现有池子", "pool") if r.itself else ("这个篮子", "basket")
+    return (
+        f'<p class="bkwho">{mark(line)}{who}</p><dl class="bknums">'
+        + "".join(cell(*s) for s in SCORE)
+        + "</dl>"
+    )
+
+
+def _aside(r: Result) -> str:
+    """Small, beside the large numbers: the same sizes chosen with the whole period known, and the volatility there was."""
+    hind = f"事后定大小（整段年份都知道时），纸面每冒一份风险赚 {_two(r.hind.at['basket', 'sharpe'])}"
+    if r.pool and not r.itself:
+        hind += f"，现有池子 {_two(r.hind.at['pool', 'sharpe'])}"
+    return (
+        f'<p class="bkaside">{hind}。按当时知道的定大小，实际波动 {r.held.vol_before:.1%}，目标 10%；'
+        "上面的数都调到正好 10% 才比。样本内。</p>"
+    )
 
 
 def _remarks(r: Result) -> List[str]:
     """What the reader must know of this very basket and no other line has said; mostly there is nothing."""
     said = []
     if r.months < bk.SHORT_MONTHS:
-        said.append(f"共同的年份只有 {r.months} 个月，上面的数都很不准。")
+        said.append(f"能比的只有 {r.months} 个月，上面的数都很不准。")
     for i in r.chosen:
         if not i.held and not any(
-            x is i and _answer(i, a, real)[1] == _compare(i) for x, a, real in r.added
+            x is i and _verdict(i, a, real)[1] == _compare(i) for x, a, real in r.added
         ):
             said.append(f"{_call(i)}只能拿来比较：{_compare(i)}。")
     new = {i.key for i, _, _ in r.added}
@@ -908,7 +1240,87 @@ def _mind(r: Result) -> str:
     )
 
 
+# ----------------------------------------------------------------------------- how the money and the risk are split
+def _split(r: Result) -> str:
+    """钱怎么分 and 风险怎么分 as two thin bars, the switch from three strategies on, and what has to be borrowed."""
+    h = r.held
+    total = float(h.times.sum())
+    money = {n: float(h.times[n]) / total if total > 0 else 0.0 for n in r.names}
+    risk = {n: float(h.risk[n]) for n in r.names}
+    colour = {i.name: PARTS[k % len(PARTS)] for k, i in enumerate(r.chosen)}
+
+    def bar(zh: str, shares: Dict[str, float]) -> str:
+        parts = "".join(
+            f'<b style="width:{shares[i.name]:.2%};background:{colour[i.name]}"></b>'
+            for i in r.chosen
+            if shares[i.name] > 0.0005
+        )
+        named = "".join(
+            f'<span><i style="background:{colour[i.name]}"></i>{esc(i.short or i.name)} {shares[i.name]:.0%}</span>'
+            for i in r.chosen
+        )
+        return f'<div class="bkshare"><h3>{zh}</h3><div class="bkbar">{parts}</div><p>{named}</p></div>'
+
+    if len(r.chosen) < 2:
+        head = f'<input type="hidden" name="w" value="{r.method}" form="rh-bk"><p>只有一条，不用分。</p>'
+    else:
+        head = bar("钱怎么分", money) + bar("风险怎么分", risk)
+        if len(r.chosen) == 2:
+            head += (
+                f'<input type="hidden" name="w" value="{r.method}" form="rh-bk">'
+                "<p>只有两条时，算不算相关性结果一样：两条各担一半风险。</p>"
+            )
+        else:
+            ways = "".join(
+                f'<label><input type="radio" name="w" value="{k}" form="rh-bk"{" checked" * (k == r.method)}>'
+                f"<span>{esc(w.zh)}</span></label>"
+                for k, w in bk.WEIGHTINGS.items()
+            )
+            head = (
+                f'<div class="bkway"><div class="bkseg" role="radiogroup" aria-label="怎么分">{ways}</div>'
+                f"<p>{esc(bk.WEIGHTINGS[r.method].how)}。</p></div>"
+            ) + head
+    return f'<section class="bksplit">{head}{_borrow(r)}</section>'
+
+
+def _borrow(r: Result) -> str:
+    """One plain line for each strategy held at more than 3 times its saved size, and for one that could not be sized."""
+    h, said = r.held, []
+    for i in r.chosen:
+        now, most = float(h.times[i.name]), float(h.most[i.name])
+        if most > 3:
+            loan = "要借钱放大到" if i.funded else "要靠保证金放大到"
+            if now > 3:
+                said.append(f"{_call(i)}{loan} {now:.1f} 倍（历史上最多 {most:.1f} 倍）。")
+            else:
+                said.append(f"{_call(i)}现在放大到 {now:.1f} 倍，历史上最多{loan} {most:.1f} 倍。")
+        if h.idle[i.name]:
+            said.append(
+                f"有 {h.idle[i.name]:.0f} 个月，{_call(i)}前 {bk.WINDOW} 个月一直空仓，没法定大小，那几个月不拿它。"
+            )
+    return "".join(f'<p class="bkwarn">{x}</p>' for x in said)
+
+
 # ----------------------------------------------------------------------------- the chart and the numbers behind it
+def _start_control(r: Result) -> str:
+    """The page's own control for where the chart starts, a month a step; it drives the shared chart's date."""
+    days = r.lines.index
+    months = days.to_period("M").unique()
+    firsts = [f"{days[0]:%Y-%m-%d}"] + [
+        f"{m.start_time:%Y-%m-%d}" for m in months[1:-12]
+    ]
+    if len(firsts) < 2:
+        return ""
+    return (
+        '<div class="bkstart"><label for="bkrange">图从哪天算起</label>'
+        f'<input type="range" id="bkrange" min="0" max="{len(firsts) - 1}" value="0" step="1"'
+        f' data-d="{esc(json.dumps(firsts))}" aria-valuetext="{firsts[0]}">'
+        f'<output id="bkfromsay">{firsts[0]}</output>'
+        # moving the start restarts the chart and its table only: say so, or the sentence above seems to contradict it
+        '<span class="bkfromnote" hidden>只有图和下面的起点表从这天起算；上面的结论和三个数仍按全部年份</span></div>'
+    )
+
+
 def _chart(r: Result) -> Tuple[str, str, str]:
     """The shared chart in three pieces: the picture, the table that follows its start date, the script that draws both.
 
@@ -916,6 +1328,10 @@ def _chart(r: Result) -> Tuple[str, str, str]:
     """
     from knowledge.shared.book_chart import BookSpec, book_chart
 
+    # a basket that is the pool itself has one line for both
+    lines = (
+        r.lines.drop(columns="basket") if r.itself and "pool" in r.lines else r.lines
+    )
     said = {
         "basket": f"{bk.WEIGHTINGS[r.method].zh}：{'、'.join(r.names)}",
         "pool": f"池子里现在有：{'、'.join(i.name for i in r.pool)}",
@@ -932,18 +1348,19 @@ def _chart(r: Result) -> Tuple[str, str, str]:
             vol_times=r.times.get(k, 1.0),
         )
         for k, (name, color, dash) in LINES.items()
-        if k in r.lines
+        if k in lines
     }
     first, last = (f"{d[:4]} 年 {int(d[5:7])} 月" for d in r.span)
+    wait = "三年" if bk.WINDOW == 36 else f" {bk.WINDOW} 个月"
     frag = book_chart(
-        r.lines,
+        lines,
         specs,
         same_vol="only",  # the lines come in at 10% volatility: no saved return to show, no multiple to name
         excess_name="已经减掉现金",
         element_id="bkchart",
         fig_label="图",
         table_label="表",
-        caption=f"{first}到 {last}，{r.months} 个月，样本内",
+        caption=f"前{wait}用来量波动，所以从 {first}开始算；到 {last}，{r.months} 个月，样本内。",
         compact=True,  # as on a card's own page (G284): on a phone its table has a row per number
     )
     table, run = frag.index('<p class="bc-cap">表　'), frag.index("<script>")
@@ -958,6 +1375,7 @@ def _chart(r: Result) -> Tuple[str, str, str]:
     return picture + frag[end:], numbers, frag[run:end]
 
 
+# ----------------------------------------------------------------------------- every number
 def _side_by_side(r: Result) -> str:
     """Every number of the basket, the pool and SPY."""
     t = r.table
@@ -975,12 +1393,12 @@ def _side_by_side(r: Result) -> str:
         if all(i.traded for i in r.pool):
             whole["pool"] = _two(t.at["pool", "sharpe"]) if r.pool else "—"
         body.insert(1, [f"每份风险赚多少，{WHOLE}", *(whole.get(k, "—") for k in cols)])
-    before = {"basket": r.held.vol_before}
+    hind = {k: _two(r.hind.at[k, "sharpe"]) for k in r.hind.index}
+    body.insert(1, ["每份风险赚多少，事后定大小", *(hind.get(k, "—") for k in cols)])
+    real = {"basket": r.held.vol_before}
     if r.before:
-        before["pool"] = r.before.vol_before
-    alone = bk.WEIGHTINGS[r.method].same_vol  # each is brought to 10% before that
-    label = "每条先调到 10%，合起来剩下的波动" if alone else "合起来的波动，调到 10% 之前"
-    body.append([label, *(_pct(before.get(k)) for k in cols)])
+        real["pool"] = r.before.vol_before
+    body.append(["按当时定的大小，实际波动（目标 10%）", *(_pct(real.get(k)) for k in cols)])
     return page._table(["", *(SHORT[k] for k in cols)], body, 1, fit=True)
 
 
@@ -994,12 +1412,14 @@ def _each(r: Result, links: page.Links) -> str:
         same = "，存下来的就是它" if i.traded else ""
         return f'{_two(r.real.at[i.name, "sharpe"])}<small>{_dollars(i)}{same}</small>'
 
+    total = float(h.times.sum())
     rows = [
         [
             f"<b>{esc(i.short or i.name)}</b><small>{_named(i, links)}　{esc(i.what)}</small>",
-            f"{h.times[i.name] / h.times.sum():.0%}",
+            f"{h.times[i.name] / total if total > 0 else 0:.0%}",
             f"{h.risk[i.name]:.0%}",
             f"{h.times[i.name]:.2f} 倍",
+            f"{h.most[i.name]:.2f} 倍",
             _two(r.own.at[i.name, "sharpe"]),
             replayed(i),
             _pct(r.own.at[i.name, "max_dd"]),
@@ -1007,7 +1427,7 @@ def _each(r: Result, links: page.Links) -> str:
         ]
         for i in r.chosen
     ]
-    head = ["", "占多少钱", "占多少风险", "放大", "每份风险赚多少", WHOLE, "最多跌多少", "存下来的年份"]
+    head = ["", "占多少钱", "占多少风险", "现在放大", "最多放大", "每份风险赚多少", WHOLE, "最多跌多少", "存下来的年份"]
     return page._table(head, rows, 1)
 
 
@@ -1024,30 +1444,28 @@ def _newcomer(
     a: bk.Added,
     real: Optional[bk.Added],
     rest: str,
-    method: str,
     span: Tuple[str, str],
 ) -> str:
-    """One newcomer in numbers: against its hurdle on paper and in whole shares, then what a little and a lot of it do. The
-    second table is of the version that decides."""
-    low = _weaker(a, real)
-    verdict, _ = _answer(i, a, real)
+    """One newcomer in numbers: on paper and in whole shares, then what a little and all of it do. The second table is of
+    the version that decides."""
+    low = _decides(i, a, real)
+    verdict, _ = _verdict(i, a, real)
     versions = [(WHOLE, real)] if i.traded else [("纸面", a), (WHOLE, real)]
     bars = []
     for zh, x in versions:
         if x is None:
-            bars.append(
-                [zh, f'<span class="bkwrap">{_no_replay(i)}</span>', "", "", "", ""]
-            )
+            blank = [""] * 5
+            bars.append([zh, f'<span class="bkwrap">{_no_replay(i)}</span>', *blank])
             continue
-        stands = _stands(x)
         bars.append(
             [
                 zh,
                 _two(x.own["sharpe"]),
                 _two(x.line),
-                _signed(x.gap) if stands else "0.00",
-                f"{x.t:.1f}" if stands > 0 else "—",
-                {1: "达标", 0: "刚好", -1: "不达标"}[stands],
+                _plain(f"{x.extra:+.1%}"),
+                f"± {2 * x.error:.1%}" if x.error > 0 else "—",
+                "—" if _no(x.t) else f"{x.t:.1f}",
+                SEEN[bk.seen(x.t)],
             ]
         )
     books = (low.before, low.little, low.after, low.own)
@@ -1060,7 +1478,7 @@ def _newcomer(
             if key not in ("cagr", "beta")
         ),
     ]
-    seen = [
+    together = [
         [
             zh,
             _signed(c.value),
@@ -1072,12 +1490,21 @@ def _newcomer(
         if (c := low.corr.get(kind))
     ]
     by = WHOLE if low is real else "纸面"
+    head = ["", "它自己", "及格线", "扣掉池子后一年", "两倍误差", "t", ""]
     return (
         f'<div class="bknew"><h4>{_call(i)}{verdict}</h4>'
         + "".join(f"<p>{x}</p>" for x in _odd(i, low, rest, span))
-        + page._table(["", "它自己", "及格线", "高出", "t", ""], bars, 1, fit=True)
-        + page._table([by, rest, "放一小份", "按所选分法放", "它自己"], rows, 1, fit=True)
-        + page._table([f"和{rest}一起动吗", "相关", "95% 范围", "用了", "一起亏"], seen, 1, fit=True)
+        + page._table(head, bars, 1, fit=True)
+        + page._table([by, rest, "放一小份", "放进去以后", "它自己"], rows, 1, fit=True)
+        + page._table(
+            [
+                f"和{rest}一起动吗" + f"（{by}）" * (by == WHOLE),
+                *("相关", "95% 范围", "用了", "一起亏"),
+            ],
+            together,
+            1,
+            fit=True,
+        )
         + "</div>"
     )
 
@@ -1085,25 +1512,23 @@ def _newcomer(
 def _odd(i: Item, a: bk.Added, rest: str, span: Tuple[str, str]) -> List[str]:
     """What the numbers of one newcomer cannot say by themselves; mostly nothing."""
     own, now = a.own["sharpe"], a.before["sharpe"]
-    stands, turn, said = _stands(a), _apart(a.after["sharpe"], now), []
-    lost = (
-        now <= 0
-    )  # the hurdle still tells what a little of it does, not what a lot does
+    stands, turn, said = _over_line(a), _turn(a), []
+    lost = now <= 0  # the hurdle still tells what a little of it does, not a lot
     if lost:
         said.append(f"这段年份里{rest}自己就没赚到钱，及格线只能当参考。")
-    if stands < 0 and turn[0] == "高":
+    if stands < 0 and turn > 0:
         why = f"{rest}里原来几条的比例也变了"
         if lost and own > now:
             why = f"{rest}在亏钱，放进一大份没亏那么多的，平均下来就高一些"
-        said.append(f"按所选分法放反而更高，那是因为{why}。")
-    if stands > 0 and _too_much(a):
-        said.append("放一点点有用，按所选分法放这么多就反而拉低。")
-    if stands > 0 and a.t >= 2 and i.tier == "rest":
+        said.append(f"放进去反而更高，那是因为{why}。")
+    if stands > 0 and turn < 0:
+        said.append("放一点点有用，放进去这么多就反而拉低。")
+    if bk.seen(a.t) > 0 and i.tier == "rest":
         said.append("它是从许多条没通过的里挑出来的，光靠运气也可能有这么高。")
     if stands > 0 and round(own, 2) <= 0 and not lost:
-        said.append(f"它自己没赚到钱，达标只因为和{rest}反着动，像花钱买保险。")
+        said.append(f"它自己没赚到钱，高过及格线只因为和{rest}反着动，像花钱买保险。")
     if (a.first, a.last) != span:  # the base book can start later than the pool
-        said.append(f"这里只用两边都有的年份：{a.first} 到 {a.last}。")
+        said.append(f"这里用的是 {a.first} 到 {a.last}，两边都有的年份。")
     return said
 
 
@@ -1172,15 +1597,13 @@ def _together(r: Result) -> str:
 
 
 def _numbers(r: Result, chart_table: str, links: page.Links) -> str:
-    """Behind one button: every number of the basket, as tables. How they are made stands in :func:`_how`."""
-    only = f"<p>{'、'.join(esc(n) for n in r.private)}：{PRIVATE}。</p>" * bool(r.private)
-    out = "<h3>篮子、池子和标普 500</h3>" + _side_by_side(r)
+    """Every number of the basket, as tables. How they are made stands in :func:`_how`."""
+    out = _only_here(r)
+    out += "<h3>篮子、现有池子和标普 500</h3>" + _side_by_side(r)
     out += "<h3>每条占多少，自己怎么样</h3>" + _each(r, links)
     if r.added:
         out += '<h3>新勾的，放进池子会怎样</h3><div class="bkgrid">'
-        out += "".join(
-            _newcomer(i, a, real, "池子", r.method, r.span) for i, a, real in r.added
-        )
+        out += "".join(_newcomer(i, a, real, "池子", r.span) for i, a, real in r.added)
         out += "</div>"
     if len(r.chosen) > 1:
         out += "<h3>两两一起动吗</h3>" + _together(r)
@@ -1190,72 +1613,23 @@ def _numbers(r: Result, chart_table: str, links: page.Links) -> str:
             "bk-base",
             f"不和池子比，改和现在的底仓（{BASE[0]} {BASE[1]}）比",
             '<div class="bkgrid">'
-            + "".join(
-                _newcomer(i, a, real, "底仓", r.method, r.span) for i, a, real in r.beside
-            )
+            + "".join(_newcomer(i, a, real, "底仓", r.span) for i, a, real in r.beside)
             + "</div>",
         )
+    return out
+
+
+def _foot(inner: str) -> str:
+    """The one closed block at the end of the page."""
     return (
-        '<details class="bkall" data-k="bk-all"><summary>全部数字</summary>'
-        f'<div class="bkbody">{only}{out}</div></details>'
+        '<details class="bkall" data-k="bk-all"><summary>全部数字和算法</summary>'
+        f'<div class="bkbody">{inner}</div></details>'
     )
-
-
-# ----------------------------------------------------------------------------- how the money is split
-def _ways(r: Result) -> str:
-    """The ways to split, each with the share of the money it gives what is ticked now. Those that give the same share stand
-    as one: of two strategies that is always so for the first three (:func:`_same`)."""
-    if len(r.chosen) < 2:  # nothing to split; the form still has to know the choice
-        return (
-            f'<section class="bksec"><input type="hidden" name="w" value="{r.method}" form="rh-bk">'
-            f"<h2>钱怎么分</h2><p>只有一条，不用分。{_borrow(r)}</p></section>"
-        )
-    clocks = {i.name: i.clock for i in r.chosen}
-    alike: Dict[Tuple[str, ...], List[str]] = {}
-    for m in bk.WEIGHTINGS:
-        try:
-            times = bk.basket(r.frame[r.names], m, clocks).times
-        except bk.BasketError:
-            continue
-        alike.setdefault(tuple(f"{x:.0%}" for x in times / times.sum()), []).append(m)
-    choices = ""
-    for shares, methods in alike.items():
-        now = r.method in methods
-        key = r.method if now else methods[0]
-        others = "".join(f"“{bk.WEIGHTINGS[m].zh}”" for m in methods if m != key)
-        bars = "".join(
-            f'<span class="bkb1"><span>{esc(i.short or i.name)}</span><i><b style="width:{s}"></b></i><span>{s}</span></span>'
-            for i, s in zip(r.chosen, shares)
-        )
-        choices += (
-            f'<label class="bkway{" on" if now else ""}"><input type="radio" name="w" value="{key}" form="rh-bk"'
-            f'{" checked" if now else ""}><b>{esc(bk.WEIGHTINGS[key].zh)}</b><span>{WAYS.get(key, esc(bk.WEIGHTINGS[key].how) + "。")}'
-            + (f"{others}现在分出来也一样。" if others else "")
-            + f'</span><span class="bkbars">{bars}</span></label>'
-        )
-    return (
-        '<section class="bksec"><h2>钱怎么分</h2>'
-        f'<div class="bkways" role="radiogroup" aria-label="钱怎么分">{choices}</div><p>{_borrow(r)}</p></section>'
-    )
-
-
-def _borrow(r: Result) -> str:
-    """How large the positions are, and whether that takes a loan."""
-    h = r.held
-    total = round(float(h.times.sum()), 2)
-    free = [i for i in r.chosen if not i.funded]
-    tied = round(float(h.times.drop([i.name for i in free]).sum()), 2)
-    said = f"要到一年 10% 的波动，加起来得拿 {total:.2f} 倍的仓位"
-    need = "超过 1 倍的部分要借钱" if tied > 1 else "不用借钱"
-    if not free:
-        return f"{said}，{need}。"
-    said += f"。{_call(*free)}不占本金，放大要的是保证金"
-    return said + (f"；占本金的共 {tied:.2f} 倍，{need}。" if len(free) < len(r.chosen) else "。")
 
 
 # ----------------------------------------------------------------------------- how the numbers come about
 def _how(r: Result, looked: int, base: str) -> str:
-    """Every explanation of the page, once, in one closed block at its end."""
+    """Every explanation of the page, once."""
     first = r.span
     lots = BY_CONTRACT * any(i.contracts for i in [*r.chosen, *r.pool])
     banded = [i for i in r.chosen if i.banded and i.name in r.real.index]
@@ -1269,10 +1643,53 @@ def _how(r: Result, looked: int, base: str) -> str:
     parts = [
         (
             "先说清楚",
-            f"全部是样本内的数，只用 {first[0]} 到 {first[1]} 这段共同的年份，用来挑和比，不能证明以后也这样。",
-            "只用每条策略跑完时存下来的每日收益，没有重跑，也没有接长；2025-09-30 以后的数一律不用。"
+            f"全部是样本内的数，只看 {first[0]} 到 {first[1]}，用来挑和比，不能证明以后也这样。"
+            f"再往前的 {bk.WINDOW} 个月只用来定大小，不算进成绩。",
+            "本页自己不重跑，也不接长：用的是每条策略跑完时存下来的每日收益（改过旧错的那几条，用改正后重跑存下的那份）；"
+            "2025-09-30 以后的数一律不用。"
             "卡片自己的页面用的是那本账自己的全部年份，所以同一个数两边会不一样，可能高也可能低。",
-            "篮子、池子、标普和每条策略，都先放大或缩小到一年 10% 的波动，冒的险一样大，才能直接比。",
+            "每张卡片只摆它封面上那次运行存下来的账。标了“只在本机看”的不能外传；没标的，也不等于可以外传。",
+        ),
+        (
+            "每条放多大：风险平分",
+            f"每个月末：每条按它自己过去 {bk.WINDOW} 个月的起伏调到一样大，平分；几条一起的起伏按这之前所有月份的相关估"
+            "（往 0 收过，Ledoit-Wolf），整个篮子调到一年 10%。下个月一直拿这个大小。只用当时知道的数，没有试别的窗口。"
+            "下面表里每条策略“它自己”的数，也按这个办法定大小。",
+            "算上相关性（勾三条以上才有）：常常一起涨跌的几条，合起来占一份（风险平价）。",
+            "事后定大小：同样的办法，可是整段年份一次看全再定大小。只拿来对照，不当答案。"
+            + TRIED
+            + "几条策略之间调仓的成本没有算（每条自己的交易成本已经扣掉）。",
+            "放大：和存下来的那本账比，要拿几倍的仓位；那本账里面用的杠杆没算进来。借钱只按国库券利率算，实际会更贵。"
+            + "旧底仓（M-010）平均约一半本来就是国库券和现金，真正要借的没有那么多。"
+            * any(i.key == "M-010" for i in r.chosen),
+        ),
+        (
+            "值不值得加",
+            "把它每月的收益对现有池子每月的收益做回归，跟着池子动的部分扣掉，剩下的就是它多给的。一年多少，加减两倍误差"
+            "（Newey-West）：t 高过 1.65 看得出有帮助，低过 −1.65 看得出有害，中间看不出来。",
+            "及格线 = 它和池子的相关 × 池子每份风险赚的。它自己高过这条线，放一小份进去池子才会变好；"
+            "和池子越不一起动，及格线越低。放一小份：两边先调到一样大，再放一成它、九成池子。",
+            "出处：Benhamou 和 Guez（2018，arXiv:1807.09864）命题 3。这是这个页面的说法，不是过不过关的标准；进不进池子还是你定。",
+        ),
+        (
+            f"纸面和{WHOLE}",
+            f"纸面：目标比例乘每日收益，扣掉估计的成本。{WHOLE}：跑完以后把同一套目标交给一个小账户再走一遍，只买整股，第二天开盘成交，"
+            f"付 IBKR 每单的手续费和滑点，研究里叫逐股回放。{lots}",
+            "回答那一句按两个数里差的那个。上面的曲线和表，用的都是存下来的收益，没有换成回放；"
+            "三个勾和“没通过，但能帮池子分散”那一组，有回放的就用回放，不管高低。",
+            f"{_call(*none)}没有能用的回放，只有纸面的数：小账户真去买卖会差多少，看不出来。" if none else "",
+            f"{_call(*banded)}的纸面账只调到不交易区间的边上：目标已经是 0 的基金也各留一点，几十只加起来可以占到持仓的四分之一。回放会卖干净，"
+            "所以两个数的差别不只来自手续费和整股。"
+            if banded
+            else "",
+        ),
+        (
+            "一起动吗",
+            "相关：+1 是同涨同跌，0 是各走各的，-1 是正好相反。表里红色一起动，蓝色反着动，颜色越深越强。95% 的范围用 Fisher z 的公式算，没有模拟，也没有重抽。",
+            "每条策略下面三条里的“一起动”，用两本账全部共同月份的收益算（有整股回放的那本用回放，不管大小）；这里的表从定得出大小的那个月算起，数会差一点。",
+            "大跌的月份先看一起亏了几个月：平时各走各的、大跌时一起亏，等于没有分散。只挑这些月份，相关本来就会变小；两条月月都亏，相关也可以是负的。",
+            "去掉大盘：两边都先减去跟着标普动的那部分，再算相关。相关按月算，因为筛选的账从开盘记到开盘，评审和回放的账从收盘记到收盘，"
+            "同一天只重叠一部分，按天算会偏向 0。",
         ),
         (
             "每个数是什么",
@@ -1283,60 +1700,22 @@ def _how(r: Result, looked: int, base: str) -> str:
             f"贝塔：标普涨跌 1%，它平均跟着涨跌百分之几{'' if beta == '—' else f'，{beta} 就是 {beta}%'}。标普自己调到 10% 波动后仓位不满，所以不是 1。",
         ),
         (
-            "值不值得放：及格线",
-            "及格线 = 它和池子的相关 × 池子每份风险赚的。它自己高过这条线，放一点点进去，池子才会变好。"
-            "和池子越不一起动，及格线越低，所以一条策略自己不强，也可能值得放。",
-            "光达标不够，还要看高出的部分像不像运气：t 到 2 左右才不像。达标只说明放一点点有用，不说明放很多也有用。",
-            "放一小份：两边先调到一样的波动，再放一成它、九成池子。按所选分法放：只是池子加上它这一条，不是勾上的整个篮子。",
-            "出处：Benhamou 和 Guez（2018，arXiv:1807.09864）命题 3。t 是高出的部分 ÷ √(1 − 相关²) × √年数。",
-        ),
-        (
-            f"纸面和{WHOLE}",
-            f"纸面：目标比例乘每日收益，扣掉估计的成本。{WHOLE}：跑完以后把同一套目标交给一个小账户再走一遍，只买整股，第二天开盘成交，"
-            f"付 IBKR 每单的手续费和滑点，研究里叫逐股回放。{lots}",
-            "两个数里按差的那个回答，也是它写在最上面。曲线、最多跌多少、两两的相关，用的都是存下来的收益，没有换成回放。",
-            f"{_call(*none)}没有能用的回放，只有纸面的数：小账户真去买卖会差多少，看不出来。" if none else "",
-            f"{_call(*banded)}的纸面账只调到不交易区间的边上：目标已经是 0 的基金也各留一点，几十只加起来可以占到持仓的四分之一。回放会卖干净，"
-            "所以两个数的差别不只来自手续费和整股。"
-            if banded
-            else "",
-        ),
-        (
-            "一起动吗",
-            "相关：+1 是同涨同跌，0 是各走各的，-1 是正好相反。表里红色一起动，蓝色反着动，颜色越深越强。95% 的范围用 Fisher z 的公式算，没有模拟，也没有重抽。",
-            "大跌的月份先看一起亏了几个月：平时各走各的、大跌时一起亏，等于没有分散。只挑这些月份，相关本来就会变小；两条月月都亏，相关也可以是负的。",
-            "去掉大盘：两边都先减去跟着标普动的那部分，再算相关。相关按月算，因为筛选的账从开盘记到开盘，评审和回放的账从收盘记到收盘，"
-            "同一天只重叠一部分，按天算会偏向 0。",
-        ),
-        (
-            "钱怎么分",
-            *(
-                f"{w.zh}：{w.how}。"
-                + "相关用 Ledoit-Wolf 往 0 收过再求比例，免得太信这一段历史，所以只是接近这个目标。" * w.shrunk
-                for w in bk.WEIGHTINGS.values()
-            ),
-            TRIED + "比例看着整段年份定，当年并不知道；定了就不变，每天调回去，几条策略之间调仓的成本没有算。",
-            "放大：和存下来的那本账比，要拿几倍的仓位；那本账自己里面用的杠杆没算进来。借钱只按国库券利率算，实际会更贵。"
-            + "旧底仓（M-010）平均约一半本来就是国库券和现金，真正要借的没有那么多。"
-            * any(i.key == "M-010" for i in r.chosen),
-        ),
-        (
             "减掉现金",
             "占本金的账都减掉全部的国库券利率。筛选存下的横截面多空和期货的账不占本金，也没算利息，不用减。筛选当年一年只扣了七成（每个交易日按 360 天算），"
-            "剩下的三成这里补扣，所以只做多的账比筛选报告里的低一点；补不上的，会在图下面点名。评审的账带着现金的利息，扣的本来就是十成。",
+            "剩下的三成这里补扣，所以只做多的账比筛选报告里的低一点；补不上的，会在答案下面点名。评审的账带着现金的利息，扣的本来就是十成。",
             "每条自己的交易成本已经扣掉。每本账从第一次有持仓的那天算起，前面空着的日子不算。",
         ),
         (
             "别处的数为什么不同",
             f"{study}那页的夏普按每月的收益算，这里按每天的：同一个{'池子' if 'pool' in r.lines else '篮子'}、同样的年份，按月是 {month}，这里是 {here}。"
             "涨跌隔几天就互相抵消的，按月看高一些；一连几天同方向的，正好相反。那页的“底仓”是旧底仓（M-010），“一成风险”就是这里的“放一小份”。",
-            "改图上的起点，图和它的表从那天重算，波动也重新调到 10%；页面上别的数不变。"
+            "改图的起点，图和它的表从那天重算，波动也重新调到 10%；页面上别的数不变。"
             + "这里的几本账收在不同的时刻，改了起点以后是近似，每份风险赚的可能差 0.05。"
             * any(x != 1 for x in r.times.values()),
             _by_day(r),
             "每个数各自四舍五入，所以两个数相减，末位可能差 1。",
         ),
-        ("看过几个篮子", _count_said(r, looked)),
+        ("看过几个篮子", _count_said(looked)),
     ]
     body = "".join(
         f"<section><h3>{head}</h3>"
@@ -1344,7 +1723,7 @@ def _how(r: Result, looked: int, base: str) -> str:
         + "</section>"
         for head, *said in parts
     )
-    return page._fold("bk-how", "这些数怎么来的", f'<div class="bkhow">{body}</div>')
+    return f'<h3>这些数怎么来的</h3><div class="bkhow">{body}</div>'
 
 
 def _by_day(r: Result) -> str:
@@ -1369,14 +1748,11 @@ def _counted(asked: Sequence[Item], pool: Sequence[Item]) -> FrozenSet[str]:
     return frozenset(keys) if len(keys) > 1 and keys != inside else frozenset()
 
 
-def _count_said(r: Result, looked: int) -> str:
+def _count_said(looked: int) -> str:
     if not looked:
-        if r.pool:
-            return "勾的都在池子里，不算新的篮子，看了不计数。"
-        return "只有一条策略，也没有池子可以比，看了不计数。"
-    one = "只勾一条，也等于看了它和池子放在一起的结果，算看过一个篮子。" if len(r.chosen) == 1 else ""
+        return "还没有看过别的篮子。"
     return (
-        f"{one}到现在看过 {looked} 个不同的篮子（同样几条换一种分配，也算另一个；只有两条时，前三种办法结果一样，只算一个）。"
+        f"到现在看过 {looked} 个不同的篮子（左边每条后面的答案、没通过那些的三个勾，各算看过一个；同样几条换一种分法也算另一个，只有两条时两种分法一样）。"
         "看得越多，最好的那个越可能只是运气；哪个篮子要写成卡片，这个数要算进它的试验次数。"
     )
 
@@ -1386,10 +1762,9 @@ Basket = Tuple[FrozenSet[str], str]  # the strategies' keys and the weighting
 
 
 def _same(look: FrozenSet[str], method: str) -> Basket:
-    """The basket a look counts as. Two strategies at one volatility get half each under the first three weightings,
-    however they move together, so those are one basket."""
-    halves = len(look) == 2 and method in ("equal_risk", "most_diversified")
-    return look, "equal_vol" if halves else method
+    """The basket a look counts as. With two strategies the two ways give the same, so they are one basket."""
+    halves = len(look) == 2 and method == "equal_risk"
+    return look, bk.DEFAULT if halves else method
 
 
 def _told(lines: Sequence[dict]) -> Tuple[Set[Basket], Dict[Basket, dict]]:
@@ -1424,13 +1799,15 @@ def _gone_html(gone: Sequence[str], cards: Sequence[Card], everything: bool) -> 
         card, _, form = key.partition(".")
         c = there.get(card)
         why = "不在货架上"
-        if c and c.tier == "rest" and not everything:
-            why = f"{_unsettled(c.pill[1])}，要先打开挑策略下面的开关"
+        if c and c.fault:
+            why = c.fault
+        elif c and c.tier == "rest" and not everything:
+            why = f"{_unsettled(c.pill[1])}，要先打开左边“没通过、还没定论的也摆出来”"
         elif c:  # a card that became a candidate shows the book of its review
             why = c.problem or f"现在用的是另一本账，请在“{TIERS[c.tier]}”里重新勾"
         name = card + {"long": " 只做多", "ls": " 多空"}.get(form, form and f".{form}")
         said.append(f"{esc(name)}（{esc(why)}）")
-    return f'<p class="warn small">没有算进来：{"；".join(said)}。</p>'
+    return f'<p class="bkwarn">没有算进来：{"；".join(said)}。</p>'
 
 
 def _figure(x: Any) -> bool:
@@ -1457,13 +1834,16 @@ def _readable(x: Any) -> bool:
     )
 
 
+def _old_way(x: dict) -> str:
+    """What is said of a basket that was kept under an earlier rule; '' for one kept under this one."""
+    was = bk.OLD.get(x.get("was") or "")
+    if was:
+        return f"旧办法：{was}"
+    return "" if x.get("rule") == RULE else "旧办法：整段年份定大小"
+
+
 def _kept_html(
-    kept: Dict[Basket, dict],
-    lost: int,
-    base: str,
-    there: Dict[str, Item],
-    button: str,
-    looks: int,
+    kept: Dict[Basket, dict], lost: int, base: str, there: Dict[str, Item]
 ) -> str:
     """The baskets to come back to, each with the numbers of the day it was kept."""
     rows = []
@@ -1475,6 +1855,7 @@ def _kept_html(
         names = [i.short or i.name for i in items if i] if all(items) else old
         years = "–".join(str(x.get(k, ""))[:4] for k in ("first", "last"))
         way = bk.WEIGHTINGS[x["w"]].zh if x["w"] in bk.WEIGHTINGS else x["w"]
+        way = _old_way(x) or way
         sharpe, whole = mine.get("sharpe"), x.get("sold")
         shown = _two(sharpe)
         if not _no(whole) and not _no(sharpe) and round(whole, 2) < round(sharpe, 2):
@@ -1493,25 +1874,57 @@ def _kept_html(
     head = ["", "每份风险赚多少", "当时的池子", "最多跌多少", ""]
     body = page._table(head, rows, 1, fit=True) if rows else ""
     if lost:
-        body += f'<p class="warn">存篮子的文件里有 {lost} 行读不出来，没有算进来。</p>'
+        body += f'<p class="bkwarn">存篮子的文件里有 {lost} 行读不出来，没有算进来。</p>'
     said = "存下来只是方便以后再看，不会改策略池。" if rows else "还没有存过。存下来只是方便以后再看，不会改策略池。"
-    if looks:
-        said += f"到现在看过 {looks} 个不同的篮子：看得越多，最好的那个越可能只是运气。"
-    return (
-        f'<section class="bksec bkkept"><div class="bkhd"><h2>存下的篮子</h2>{button}</div>'
-        f"{body}<p>{said}</p></section>"
-    )
+    return f'<div class="bkkept"><h3>存下的篮子</h3>{body}<p>{said}</p></div>'
 
 
-def _marked(shown: str, look: FrozenSet[str], method: str) -> str:
-    """The results, with the basket the browser reports as looked at."""
+def _actions(button: str, looked: int) -> str:
+    """Under the answer's column: keep this basket; from the sixth basket looked at on, how many have been."""
+    many = f"<span>到现在看过 {looked} 个不同的篮子：看得越多，最好的那个越可能只是运气。</span>" * (looked >= 6)
+    return f'<div class="bkacts">{button}{many}</div>'
+
+
+def _marked(
+    shown: str,
+    look: FrozenSet[str],
+    method: str,
+    answers: Dict[str, Tuple[str, str]],
+    private: bool = False,
+) -> str:
+    """The results, with the basket the browser reports as looked at and the answers beside the strategies. With a book in it
+    whose numbers may not leave this computer, :data:`PRIVATE` stands under the chart and on each heading of the closed block
+    too, so that a picture of any one part of the page says so."""
     said = json.dumps({"s": sorted(look), "w": method}) if look else ""
+    told = json.dumps(answers, ensure_ascii=False)
     return (
-        '<div class="bkres"'
-        + (f' data-look="{esc(said)}">' if look else ">")
-        + shown
-        + "</div>"
+        '<div class="bkres'
+        + (f' bkpriv" style="--private: \'{PRIVATE}\'"' if private else '"')
+        + (f' data-look="{esc(said)}"' if look else "")
+        + f' data-answers="{esc(told)}">{shown}</div>'
     )
+
+
+#: the chart library, a file of its own that the browser keeps (server.py)
+PLOTLY_URL = f"/assets/plotly-{get_plotlyjs_version()}.min.js"
+
+
+def _stamp(items: Iterable[Item], mkt: Optional[pd.Series]) -> tuple:
+    """What the answers are worked out from: the curves themselves, so that a study run again shows at once."""
+
+    def one(s: Optional[pd.Series]) -> tuple:
+        return (
+            ()
+            if s is None or not len(s)
+            else (len(s), s.index[0], s.index[-1], float(s.sum()))
+        )
+
+    return (one(mkt), *((i.key, i.clock, one(i.daily), one(i.replay)) for i in items))
+
+
+@lru_cache(maxsize=1)
+def plotly_library() -> bytes:
+    return get_plotlyjs().encode()
 
 
 class Desk:
@@ -1525,6 +1938,16 @@ class Desk:
         self.own_folder = not named
         self._lock = threading.Lock()
         self._base: Tuple[str, Optional[pd.Series]] = ("", None)
+        self._limit: Tuple[str, Optional[float]] = ("", None)
+        # each strategy against the pool, kept while the curves are the same
+        self._memo: Tuple[tuple, Memo] = ((), {})
+
+    def _answers(self, cards: Sequence[Card], mkt: Optional[pd.Series]) -> Memo:
+        stamp = _stamp([i for c in cards for i in c.items], mkt)
+        with self._lock:
+            if self._memo[0] != stamp:
+                self._memo = (stamp, {})
+            return self._memo[1]
 
     # ------------------------------------------------------------------ sources
     def cards(self, v: state.View) -> List[Card]:
@@ -1534,10 +1957,25 @@ class Desk:
             except (OSError, ValueError):
                 daily = None
             self._base = (v.repo.sha, daily)
-        return shelf(v, self.reader, self._base[1])
+        faults = known_faults(self.blob(v.repo, FAULTS))
+        return shelf(v, self.reader, self._base[1], faults or {})
+
+    def limit(self, v: state.View) -> Optional[float]:
+        """How closely two of the pool's members may move together (``gates.candidate_to_paper.max_abs_correlation``), as
+        the pages' commit holds it; None where it cannot be read. Read, never typed here and never changed.
+        """
+        if self._limit[0] != v.repo.sha:
+            try:
+                raw = yaml.safe_load(self.blob(v.repo, CONFIG))
+                said: Optional[float] = FactoryConfig(raw=raw).max_abs_correlation()
+            except (yaml.YAMLError, FactoryConfigError, TypeError, ValueError):
+                said = None
+            self._limit = (v.repo.sha, said)
+        return self._limit[1]
 
     def lines(self) -> Tuple[List[dict], int]:
-        """The file's lines, and how many of them could not be read."""
+        """The file's lines, and how many of them could not be read. A weighting no longer offered is read as the default;
+        ``was`` keeps its old key."""
         if not self.file.exists():
             return [], 0
         out, lost = [], 0
@@ -1548,23 +1986,35 @@ class Desk:
             except ValueError:
                 x = None
             if _readable(x):
-                out.append({**x, "w": bk.RENAMED.get(x["w"], x["w"])})
+                was = x["w"] if x["w"] in bk.RENAMED else ""
+                out.append({**x, "w": bk.RENAMED.get(x["w"], x["w"]), "was": was})
             else:
                 lost += 1
         return out, lost
 
-    def _work(self, cards: Sequence[Card], chosen: Sequence[Item], method: str):
+    def _work(
+        self,
+        cards: Sequence[Card],
+        chosen: Sequence[Item],
+        method: str,
+        mkt: Optional[pd.Series],
+        memo: Memo,
+    ) -> Result:
         items = [i for c in cards for i in c.items]
         r = work(
             chosen,
             [i for i in items if i.tier == "pool"],
             next((i for i in items if i.key == BASE[0]), None),
-            market(self.reader),
+            mkt,
             method,
+            memo,
         )
-        lost = [c.card or c.title for c in cards if c.tier == "pool" and not c.items]
+        lost = [c for c in cards if c.tier == "pool" and not c.items]
         if lost:
-            r.notes.append(f"池子里还有 {'、'.join(lost)}，读不出它的曲线，没有算进池子")
+            said = "；".join(
+                f"{c.card or c.title}（{c.fault or '读不出它的曲线'}）" for c in lost
+            )
+            r.notes.append(f"池子里的 {said}，没有算进池子")
         unpaid = [
             i.name
             for i in {i.key: i for i in [*r.chosen, *r.pool]}.values()
@@ -1582,18 +2032,36 @@ class Desk:
         asked = parse_qs(query)
         cards = self.cards(v)
         everything = "all" in asked
+        mkt = market(self.reader)
+        limit = self.limit(v)
+        # without the fault table no group is named: it could hold a run that is known to be wrong
+        unread = known_faults(self.blob(v.repo, FAULTS)) is None
+        fits = (
+            {}
+            if unread
+            else fits_of(
+                cards,
+                [i for c in cards for i in c.items if i.tier == "pool"],
+                mkt,
+                limit,
+                self._answers(cards, mkt),
+            )
+        )
+        shown = {id(c) for c, _ in helpers(cards, fits)}  # ticked like any other
         there = {
-            i.key: i for c in cards for i in c.items if everything or c.tier != "rest"
+            i.key: i
+            for c in cards
+            for i in c.items
+            if everything or c.tier != "rest" or id(c) in shown
         }
         if "go" in asked:
             keys = list(dict.fromkeys(asked.get("s", [])))
-        else:  # first open: the pool and what passed, or from a card's own page that card, in the form that can be held
+        else:  # first open: the pool, and from a card's own page that card too, in the form that can be held
             one = asked.get("card", [""])[0]
             keys = [
                 c.items[0].key
                 for c in cards
-                if c.items
-                and (c.tier == "pool" or (c.card == one if one else c.tier == "pass"))
+                if c.items and (c.tier == "pool" or (one and c.card == one))
             ]
             if one and one not in {c.card for c in cards if c.items}:
                 keys.append(one)  # nothing of it can be ticked: the page says so
@@ -1603,51 +2071,97 @@ class Desk:
             method = bk.DEFAULT
         chosen = [i for k, i in there.items() if k in keys]
         gone = [k for k in keys if k not in there]
-        out = self._results(cards, there, chosen, method, everything, gone, links)
+        out, answers = self._results(
+            cards, there, chosen, method, everything, gone, links, fits
+        )
         if "part" in asked:
             return page.scope(out)
-        return self._whole(v, links, cards, chosen, method, everything, out)
+        return self._whole(
+            v,
+            links,
+            cards,
+            chosen,
+            method,
+            everything,
+            out,
+            answers,
+            fits,
+            limit,
+            unread,
+        )
 
-    def _results(self, cards, there, chosen, method, everything, gone, links) -> str:
+    def _results(
+        self, cards, there, chosen, method, everything, gone, links, fits: Fits
+    ) -> Tuple[str, Dict[str, Tuple[str, str]]]:
         lines, lost = self.lines()
-        seen, kept = _told(lines)
-        out = _gone_html(gone, cards, everything) if gone else ""
-        keys, button, looked = [i.key for i in chosen], "", len(seen)
+        looks, kept = _told(lines)
+        mkt = market(self.reader)
+        memo = self._answers(cards, mkt)
+        every = {i.key: i for c in cards for i in c.items}
+        answers, beside = self._beside_baskets(cards, every, mkt, method, memo, fits)
+        looks = looks | beside
+        said = _gone_html(gone, cards, everything) if gone else ""
+        keys = [i.key for i in chosen]
+        script, foot, look, private = "", "", frozenset(), False
         split = f'<input type="hidden" name="w" value="{method}" form="rh-bk">'
-        how = script = ""
         if not chosen:
-            out += '<p class="bksay">勾一条策略，马上看它值不值得放进池子。</p>'
+            said += f'<h2 class="bksay">{_nothing_ticked(cards)}</h2>{split}'
         else:
             try:
-                r = self._work(cards, chosen, method)
+                r = self._work(cards, chosen, method, mkt, memo)
                 look = _counted(r.chosen, r.pool)
-                looked = len(seen | {_same(look, method)}) if look else 0
+                looked = len(looks | {_same(look, method)}) if look else len(looks)
                 picture, table, script = _chart(r)
-                shown = (
-                    f'<p class="bksay">{_headline(r)}</p>{_score(r)}'
-                    f'<div class="bcw bkpic">{picture}</div>{_mind(r)}'
-                )
-                out += _marked(shown + _numbers(r, table, links), look, method)
-                split, how = _ways(r), _how(r, looked, links.base)
-                looked = looked or len(seen)
+                sentence, proofs = _headline(r)
+                private = bool(r.private)
                 button = (
                     _button("drop", "已存下，拿掉", keys, method)
                     if (frozenset(keys), method) in kept
                     else _button("keep", "存下这个篮子", keys, method)
                 )
+                said += (
+                    f'<h2 class="bksay">{sentence}</h2>{proofs}{_only_here(r)}{_score(r)}{_aside(r)}{_mind(r)}'
+                    f'<div class="bcw bkpic" data-short="{esc(json.dumps(SHORT, ensure_ascii=False))}">'
+                    f"{_start_control(r)}{picture}</div>{_split(r)}{_actions(button, looked)}"
+                )
+                foot = _numbers(r, table, links) + _kept_html(
+                    kept, lost, links.base, every
+                )
+                foot += _how(r, looked, links.base)
             except bk.BasketError as exc:
-                out += f'<p class="bksay">算不了：{esc(exc)}。</p>'
-        every = {i.key: i for c in cards for i in c.items}
-        listed = _kept_html(kept, lost, links.base, every, button, looked)
-        return f'{out}<div class="bksecs">{split}{listed}</div>{how}{script}'
+                said += f'<h2 class="bksay">算不了：{esc(exc)}。</h2>{split}'
+        if not foot:
+            foot = _kept_html(kept, lost, links.base, every)
+        shown = f'<div class="bkmain">{said}</div>{_foot(foot)}'
+        out = _marked(shown, look, method, answers, private)
+        if (
+            script
+        ):  # the library first: the chart's own script draws as soon as it is read
+            out += f'<script src="{links.base}{PLOTLY_URL}"></script>{script}'
+        return out, answers
 
-    def _whole(self, v, links, cards, chosen, method, everything, results) -> str:
-        from knowledge.shared.book_chart import plotly_script
-
+    def _whole(
+        self,
+        v,
+        links,
+        cards,
+        chosen,
+        method,
+        everything,
+        results,
+        answers,
+        fits,
+        limit,
+        unread,
+    ) -> str:
         why = v.covers_problem or ("" if v.ledger else "账本读不到，或者里面是空的")
+        why = "；".join(filter(None, (why, "读不到已知旧错的名单" if unread else "")))
+        picking = _shelf_html(
+            cards, chosen, method, everything, links, why, answers, fits, limit, unread
+        )
         body = (
             f'<style>{CSS}</style><div class="bkcols">'
-            + _shelf_html(cards, chosen, method, everything, links, why)
+            + picking
             + f'<div class="bkout" id="rh-bkout">{results}</div></div>'
         )
         stamp = f"读取时间 {v.now:%Y-%m-%d %H:%M:%S}；刷新页面就重新读一遍"
@@ -1664,7 +2178,6 @@ class Desk:
             )
             + f'<div class="rh-panes"><div class="rh-pane rh-solo">{page.scope(body)}</div></div>',
             SCRIPT,
-            head=plotly_script(),
         )
 
     # ------------------------------------------------------------------ the one write
@@ -1686,6 +2199,26 @@ class Desk:
                 if f.read(1) != b"\n":
                     f.write(b"\n")
             f.write((json.dumps(line, ensure_ascii=False) + "\n").encode())
+
+    def _beside_baskets(
+        self, cards, there: Dict[str, Item], mkt, method: str, memo: Memo, fits: Fits
+    ) -> Tuple[Dict[str, Tuple[str, str]], Set[Basket]]:
+        """The answers beside the shelf, and the baskets they are the results of. Each is shown, so each counts as
+        looked at. So does each book of ``fits``: its three ticks are on the page, and the group is the best of them.
+        """
+        pool = [i for i in there.values() if i.tier == "pool"]
+        answers, judged = _beside(cards, pool, mkt, method, memo)
+        inside = {p.key for p in pool}
+        seen = {_same(frozenset(inside | {k}), method) for k in judged}
+        for (
+            k,
+            f,
+        ) in (
+            fits.items()
+        ):  # ticked by the one way; of two strategies both ways are the same basket
+            if isinstance(f, Fit):
+                seen.add(_same(frozenset(inside | {k}), bk.DEFAULT))
+        return answers, seen
 
     def post(self, v: state.View, what: str, body: bytes) -> Tuple[int, Dict[str, Any]]:
         """Add one line to the file: ``{"s": [keys], "w": weighting}`` and nothing else. The numbers are computed here,
@@ -1713,6 +2246,7 @@ class Desk:
             "w": method,
         }
         look: FrozenSet[str] = frozenset()
+        beside: Set[Basket] = set()
         if (
             what != "drop"
         ):  # a basket can be taken off after one of its strategies has left the shelf
@@ -1723,10 +2257,15 @@ class Desk:
             chosen = [there[k] for k in keys]
             pool = [i for i in there.values() if i.tier == "pool"]
             if what == "keep":
+                mkt = market(self.reader)
+                memo = self._answers(cards, mkt)
                 try:
-                    r = self._work(cards, chosen, method)
+                    r = self._work(cards, chosen, method, mkt, memo)
                 except bk.BasketError as exc:
                     return 400, {"why": str(exc)}
+                members = [i for i in there.values() if i.tier == "pool"]
+                fits = fits_of(cards, members, mkt, self.limit(v), memo)
+                beside = self._beside_baskets(cards, there, mkt, method, memo, fits)[1]
                 pool = r.pool
                 line.update(_record(r, v.repo.sha))
             look = _counted(chosen, pool)
@@ -1740,7 +2279,8 @@ class Desk:
             new = {"look": fresh, "keep": not there_now, "drop": there_now}[what]
             if new and what != "look":
                 if what == "keep":
-                    line["looked"] = len(seen) + fresh
+                    mine = {_same(look, method)} if look else set()
+                    line["looked"] = len(seen | mine | beside)
                 self._append(line)
         return 200, {"ok": True, "new": new}
 
@@ -1753,6 +2293,7 @@ def _record(r: Result, sha: str) -> Dict[str, Any]:
         return {k: None if _no(row[k]) else round(float(row[k]), 4) for _, k, _ in ROWS}
 
     return {
+        "rule": RULE,
         "names": r.names,
         "all": any(i.tier == "rest" for i in r.chosen),
         "private": bool(r.private),
@@ -1760,6 +2301,7 @@ def _record(r: Result, sha: str) -> Dict[str, Any]:
         "last": r.span[1],
         "months": r.months,
         "weights": {n: round(float(w), 4) for n, w in r.held.weights.items()},
+        "times": {n: round(float(w), 4) for n, w in r.held.times.items()},
         "basket": {**book("basket"), "vol_before": round(r.held.vol_before, 4)},
         "sold": None if _no(r.sold) else round(float(r.sold), 4),
         "pool": book("pool") if r.pool else None,
@@ -1768,6 +2310,15 @@ def _record(r: Result, sha: str) -> Dict[str, Any]:
 
 
 # ----------------------------------------------------------------------------- the shelf, drawn
+def _nothing_ticked(cards: Sequence[Card]) -> str:
+    """The sentence where nothing is ticked: what a click does, or why there is no pool to compare with."""
+    pool = [c for c in cards if c.tier == "pool"]
+    if any(c.items for c in pool):
+        return "点左边一条策略，马上看它值不值得加进现有池子。"
+    why = "；".join(dict.fromkeys(c.problem for c in pool if c.problem)) or "策略池是空的"
+    return f"现在读不到现有池子（{esc(why)}），没法比。点左边一条策略，先看它自己。"
+
+
 def _box(i: Item, ticked, says: str) -> str:
     return (
         f'<label class="bki"><input type="checkbox" name="s" value="{esc(i.key)}" data-name="{esc(i.short or i.name)}"'
@@ -1775,27 +2326,145 @@ def _box(i: Item, ticked, says: str) -> str:
     )
 
 
-def _line_html(c: Card, ticked, links: page.Links) -> str:
-    """One strategy: a tick, its plain name, one label. The rest opens on the right end of the line."""
-    main, *more = c.items or [None]
-    name = main.short if main and main.short else c.short
-    line = (
-        _box(main, ticked, esc(name))
-        if main
-        else f'<span class="bki"><span>{esc(name)}</span></span>'
+def _does(c: Card) -> str:
+    """What the strategy earns from, in the words of its card."""
+    return BASE_SAYS if c.tier == "base" else c.title
+
+
+def _after_name(name: str, what: str) -> str:
+    """``what`` without the name it begins with: a card with no short name is called by the first words of its line, and
+    the line under it must not say them twice."""
+    if what.startswith(name) and (len(what) == len(name) or what[len(name)] in "，。；："):
+        return what[len(name) :].lstrip("，。；：")
+    return what
+
+
+def _fall(x: Any) -> str:
+    """A deepest fall as the lines say it: 27%."""
+    return "—" if _no(x) else f"{abs(float(x)):.0%}"
+
+
+def _third(c: Card, main: Optional[Item], fits: Fits, grouped: bool) -> str:
+    """The third line of a strategy: in the group, what its book does to the pool; in the closed list, the one reason it is
+    not in the group."""
+    if grouped:
+        f = fits[main.key]
+        said = f"最深回撤 {_fall(f.a.before['max_dd'])} → {_fall(f.a.after['max_dd'])}，一起动 {_two(f.a.moves)}"
+        mark = f"<small>{PRIVATE}</small>" if main.private else ""
+        return f'<span class="bkdoes">{said}{f"，{WHOLE}" if f.replayed else ""}{mark}</span>'
+    if c.fault:
+        return f'<span class="bkwhy">{esc(c.fault)}</span>'
+    if c.tier != "rest":
+        return ""
+    if main is None:
+        return '<span class="bkwhy">读不出它的账</span>' if c.problem else ""
+    f = fits.get(main.key)
+    if not main.held:
+        why = "只作比较"
+    elif isinstance(f, bk.BasketError):
+        why = "算不了"
+    else:
+        why = f.why if f else ""
+    return f'<span class="bkwhy">{why}</span>' if why else ""
+
+
+def _decimals(x: float, y: float, usual: int, kind: str) -> int:
+    """The fewest decimals from ``usual`` on, up to two more, at which ``x`` and ``y`` print differently."""
+    return next(
+        (d for d in range(usual, usual + 3) if f"{x:.{d}{kind}}" != f"{y:.{d}{kind}}"),
+        usual + 2,
     )
+
+
+def _ticks_html(f: Fit, limit: float) -> str:
+    """The three ticks of one book with their numbers, among the line's details."""
+    a = f.a
+    (early, early_with), (late, late_with) = a.halves
+    before, after = a.before, a.after
+    # beside a cross the two numbers get as many decimals as it takes to print them differently
+    near = 2 if f.ticks[0] else _decimals(abs(a.moves), limit, 2, "f")
+    deep = (
+        0
+        if f.ticks[1]
+        else _decimals(abs(before["max_dd"]), abs(after["max_dd"]), 0, "%")
+    )
+    fine = 2 if f.ticks[2] else _decimals(before["sharpe"], after["sharpe"], 2, "f")
+
+    def fall(x):
+        return "—" if _no(x) else f"{abs(float(x)):.{deep}%}"
+
+    def share(x):
+        return "—" if _no(x) else _plain(f"{x:.{fine}f}")
+
+    moves = "—" if _no(a.moves) else _plain(f"{a.moves:.{near}f}")
+    numbers = (
+        f"一起动 {moves}，不论正负，大小低于 {limit:g} 才算",
+        f"最深回撤 {fall(before['max_dd'])} → {fall(after['max_dd'])}"
+        f"（前一半 {fall(early)} → {fall(early_with)}，后一半 {fall(late)} → {fall(late_with)}）",
+        f"每份风险赚 {share(before['sharpe'])} → {share(after['sharpe'])}",
+    )
+    said = "".join(
+        f'<li class="{"bkyes" if yes else "bkno"}"><b>{"✓" if yes else "✗"} {tick}</b> {n}</li>'
+        for yes, tick, n in zip(f.ticks, TICKS, numbers)
+    )
+    how = WHOLE if f.replayed else "纸面"
+    idle = f"有 {a.idle} 个月它一直空仓，量不出波动，这些月先不放。" if a.idle else ""
+    return f'<p>放进现有池子（都调到 10% 波动，{how}）：</p><ul class="bkticks">{said}</ul>' + (
+        f"<p>{idle}</p>" if idle else ""
+    )
+
+
+def _line_html(
+    c: Card,
+    ticked,
+    links: page.Links,
+    answers: Dict[str, Tuple[str, str]],
+    fits: Optional[Fits] = None,
+    limit: Optional[float] = None,
+    book: Optional[Item] = None,
+) -> str:
+    """One strategy: a tick, its plain name, what it earns from, and the answer for adding it (or, behind the switch, how
+    its card stands). The rest opens on the right end of the line. ``book`` is the one the line stands for in the group of
+    those that help the pool spread its risk; the line then says what that book takes off the deepest fall.
+    """
+    fits = fits or {}
+    main = book or (c.items[0] if c.items else None)
+    more = [i for i in c.items if i is not main]
+    name = main.short if main and main.short else c.short
+    what = _after_name(name, _does(c))
+    says = f"<b>{esc(name)}</b>" + (f"<span>{esc(what)}</span>" if what else "")
+    says += _third(c, main, fits, book is not None)
+    line = (
+        _box(main, ticked, says)
+        if main
+        else f'<span class="bki"><span>{says}</span></span>'
+    )
+    told = answers.get(main.key) if main else None
+    if told:
+        chip = (
+            f'<span class="bkans {told[1]}" data-ans="{esc(main.key)}">{told[0]}</span>'
+        )
+    else:  # in the group the line's own numbers say it
+        chip = "" if book else page._pill(*c.pill)
     own = (
         page.a(links.topic(c.card), c.card)
         if c.card
         else esc(BASE[0] if c.tier == "base" else "")
     )
-    said = [f"<p>{esc(c.title)}</p>"] if c.title else []
+    said = []
     if main:
         said.append(f"<p>{esc(main.what)}，{_years(main)}。</p>")
+    mine = fits.get(main.key) if main else None
+    if isinstance(mine, Fit) and limit is not None:
+        said.append(_ticks_html(mine, limit))
+    elif isinstance(mine, bk.BasketError):
+        said.append(f"<p>三条算不了：{esc(mine)}。</p>")
+    if c.tier == "base":
+        said.append(f"<p>{esc(c.title)}</p>")
     if c.stage:
         said.append(f"<p>{esc(c.stage)}。</p>")
     if c.problem:
-        said.append(f'<p class="warn">{esc(c.problem)}</p>')
+        said.append(f'<p class="bkwarn">{esc(c.problem)}</p>')
     if any(i.private for i in c.items):
         said.append(f"<p>{PRIVATE}</p>")
     said += [
@@ -1805,7 +2474,7 @@ def _line_html(c: Card, ticked, links: page.Links) -> str:
     if own:
         said.append(f"<p>{own}</p>")
     return (
-        f'<li class="bkl">{line}{page._pill(*c.pill)}<details data-k="bk-l-{esc(c.card or c.short)}">'
+        f'<li class="bkl">{line}{chip}<details data-k="bk-l-{esc(c.card or c.short)}">'
         f'<summary aria-label="{esc(name)}：细节"></summary><div class="bkmore">{"".join(said)}</div></details></li>'
     )
 
@@ -1815,7 +2484,8 @@ def _years(i: Item) -> str:
 
 
 def _chips(chosen: Sequence[Item], method: str, everything: bool) -> str:
-    """What is ticked, each one a way to take it out. Links, so they work without the script, which draws the same."""
+    """What is ticked, each one a way to take it out: on a narrow screen, where the list is closed. Links, so they work
+    without the script, which draws the same."""
     keys = [i.key for i in chosen]
     return "".join(
         f'<a class="bkchip" data-key="{esc(i.key)}" href="{esc(_address([k for k in keys if k != i.key], method, everything))}"'
@@ -1831,32 +2501,48 @@ def _shelf_html(
     everything: bool,
     links: page.Links,
     why: str,
+    answers: Dict[str, Tuple[str, str]],
+    fits: Optional[Fits] = None,
+    limit: Optional[float] = None,
+    unread: bool = False,
 ) -> str:
-    """The picking column. Groups are told apart by the space between them: the label on each line names the group."""
+    """The picking column: the question, the way back to the pool, then one line a strategy. Under the pool and the passed
+    ones stands the group that helps the pool spread its risk; its cards are not in the closed list again.
+    """
     ticked = {i.key for i in chosen}
+    pool = [c.items[0].key for c in cards if c.tier == "pool" and c.items]
+    fits = fits or {}
+    group = helpers(cards, fits)
+    grouped = {id(c) for c, _ in group}
 
     def tier(key: str) -> str:
-        mine = [c for c in cards if c.tier == key]
-        lines = "".join(_line_html(c, ticked, links) for c in mine)
+        mine = [c for c in cards if c.tier == key and id(c) not in grouped]
+        lines = "".join(
+            _line_html(c, ticked, links, answers, fits, limit) for c in mine
+        )
         return (
             f'<ul class="bkt bkt-{key}" aria-label="{TIERS[key]}">{lines}</ul>'
             if mine
             else ""
         )
 
-    rest = sum(c.tier == "rest" for c in cards)
+    rest = sum(c.tier == "rest" and id(c) not in grouped for c in cards)
+    switch = ("其余" if grouped else "") + "没通过、还没定论的也摆出来"
     return (
         '<form class="bkpick" id="rh-bk" action="/basket" method="get" autocomplete="off"><input type="hidden" name="go" value="1">'
-        "<h1>策略篮子</h1><p>勾几条策略，看放在一起值不值。</p>"
+        f"<h1>再放一条策略，值不值？</h1><p>{'现有池子已经勾上。再点一条' if pool else '点左边一条'}，右边马上回答。</p>"
+        f'<a class="bkreset" href="/basket" data-pool="{esc(json.dumps(pool))}">恢复成现有池子</a>'
         f'<div class="bkchips" id="rh-bkchips" aria-label="现在勾上的">{_chips(chosen, method, everything)}</div>'
         '<p class="bklive" id="rh-bklive" role="status"></p>'
-        + (f'<p class="warn">这里不全：{esc(why)}。</p>' if why else "")
+        + (f'<p class="bkwarn">这里不全：{esc(why)}。</p>' if why else "")
         + '<input type="checkbox" class="sbx" id="rh-bkopen"><label class="bkb bkopen" for="rh-bkopen">挑策略</label>'
         '<div class="bklist">'
         f'<input type="checkbox" class="sbx" id="rh-bkall" name="all" value="1"{" checked" if everything else ""}>'
-        + "".join(tier(k) for k in ("pool", "pass", "base"))
+        + "".join(tier(k) for k in ("pool", "pass"))
+        + _group_html(cards, group, ticked, links, answers, fits, limit, unread)
+        + tier("base")
         + (
-            f'<div class="gtools"><label class="swt" for="rh-bkall">没通过、还没定论的也摆出来（{rest}）</label></div>'
+            f'<div class="gtools"><label class="swt" for="rh-bkall">{switch}（{rest}）</label></div>'
             + tier("rest")
             if rest
             else ""
@@ -1865,135 +2551,241 @@ def _shelf_html(
     )
 
 
+def _group_html(
+    cards: Sequence[Card],
+    group: Sequence[Tuple[Card, Item]],
+    ticked,
+    links: page.Links,
+    answers: Dict[str, Tuple[str, str]],
+    fits: Fits,
+    limit: Optional[float],
+    unread: bool = False,
+) -> str:
+    """没通过，但能帮池子分散: the books that pass the three ticks, and one line saying how they were picked."""
+    head = f'<h2 class="bkfit">{FIT_HEAD}</h2>'
+    if unread or limit is None or not any(c.tier == "pool" and c.items for c in cards):
+        lost = "已知旧错的名单" if unread else "策略池的相关性上限" if limit is None else "现有池子"
+        return f'{head}<p class="bkwarn">读不到{lost}，这一组这次不列。</p>'
+    looked = sum(
+        isinstance(fits.get(i.key), Fit)
+        for c in cards
+        if c.tier == "rest"
+        for i in c.items
+    )
+    lines = "".join(
+        _line_html(c, ticked, links, answers, fits, limit, book=i) for c, i in group
+    )
+    failed = all(c.pill[1] == pipeline.OUTCOME_ZH["fail"] for c, _ in group)
+    card = "卡片还是没通过" if failed else "卡片还没有通过"
+    said = (
+        f"从 {looked} 份账里按同一段历史挑出来的，有运气成分；{card}，放进策略池前要单独检验一次。"
+        if group
+        else f"{looked} 份账里，现在没有一份三条都过。"
+    )
+    return (
+        head
+        + (
+            f'<ul class="bkt bkt-fit" aria-label="{FIT_HEAD}">{lines}</ul>'
+            * bool(group)
+        )
+        + f'<p class="bkfitsay">{said}</p>'
+    )
+
+
 CSS = """
 .rh .rh-panes, .rh .rh-top .rh-in { max-width: none; padding-left: 32px; padding-right: 32px; }
 .rh .rh-panes { padding-top: 28px; padding-bottom: 64px; }
-.rh .rh-bkcols { display: grid; grid-template-columns: 284px minmax(0, 1fr); gap: 56px; align-items: start; }
+.rh .rh-bkcols { display: grid; grid-template-columns: 308px minmax(0, 1fr); gap: 56px; align-items: start; font-size: 15px; }
 .rh .rh-bkcols p { margin: 0; }
-.rh .rh-bkcols small { display: block; font-size: 12px; font-weight: 400; color: var(--tx2); line-height: 1.45; }
+.rh .rh-bkcols small { display: block; font-size: 13px; font-weight: 400; color: var(--tx2); line-height: 1.45; }
+.rh .rh-bkcols .rh-pill { font-size: 13px; }
 .rh .rh-bkcols :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+.rh .rh-bkcols input[type=checkbox]:not(.rh-sbx) { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin: 2px 0 0;
+  flex: none; border: 1.5px solid var(--tx3); border-radius: 4px; background: var(--card) center / 12px no-repeat; cursor: pointer; }
+.rh .rh-bkcols input[type=checkbox]:not(.rh-sbx):checked { border-color: var(--blue); background-color: var(--blue);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.4 4.8 9 10 3.4' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E"); }
 
 .rh .rh-bkpick { position: sticky; top: 104px; max-height: calc(100vh - 120px); overflow-y: auto; padding: 2px 10px 2px 2px;
   scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-.rh .rh-bkpick h1 { font-size: 20px; line-height: 1.3; }
-.rh .rh-bkpick h1 + p { color: var(--tx2); font-size: 13px; margin-top: 2px; }
-.rh .rh-bkchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.rh .rh-bkpick h1 { font-size: 22px; line-height: 1.35; text-wrap: balance; }
+.rh .rh-bkpick h1 + p { color: var(--tx2); font-size: 13px; margin-top: 6px; }
+.rh a.rh-bkreset { display: inline-block; margin-top: 12px; padding: 4px 12px; border: 1px solid var(--sayline); border-radius: 4px;
+  font-size: 13px; font-weight: 600; }
+.rh a.rh-bkreset:hover { background: var(--say); text-decoration: none; }
+.rh .rh-bkchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .rh a.rh-bkchip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 12px; border-radius: 4px;
   background: var(--say); color: var(--tx); font-size: 13px; line-height: 1.4; }
 .rh a.rh-bkchip::after { content: "×"; font-size: 16px; line-height: 1; color: var(--tx2); }
 .rh a.rh-bkchip:hover { text-decoration: none; background: var(--sayline); }
-.rh .rh-bklive { min-height: 20px; margin-top: 6px !important; font-size: 13px; color: var(--tx2); }
+.rh .rh-bklive { min-height: 20px; margin-top: 4px !important; font-size: 13px; color: var(--tx2); }
 .rh .rh-bkb.rh-bkopen { display: none; }
-.rh .rh-bkt { list-style: none; margin: 0 0 22px; padding: 0; }
-.rh .rh-bkl { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 8px;
-  padding-right: 26px; }
-.rh .rh-bki { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-size: 14px; line-height: 1.45; cursor: pointer; }
-.rh .rh-bki input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--blue); flex: none; }
-.rh .rh-bkl > .rh-pill { margin-top: 7px; }
+.rh .rh-bkt { list-style: none; margin: 0 0 20px; padding: 0; }
+.rh .rh-bkl { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 10px;
+  padding-right: 24px; border-bottom: 1px solid var(--line2); }
+.rh .rh-bki { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; font-size: 15px; line-height: 1.45; cursor: pointer; }
+.rh .rh-bki b { display: block; font-weight: 600; }
+.rh .rh-bki > span > span { display: block; font-size: 13px; color: var(--tx2); line-height: 1.5; }
+.rh .rh-bkl > .rh-bkans, .rh .rh-bkl > .rh-pill { margin-top: 12px; }
 .rh .rh-bkl > details { grid-column: 1 / -1; margin: 0; border: 0; background: none; }
-.rh .rh-bkl > details > summary { position: absolute; right: 0; top: 3px; width: 24px; height: 28px; padding: 0; text-align: center;
+.rh .rh-bkl > details > summary { position: absolute; right: -4px; top: 8px; width: 24px; height: 28px; padding: 0; text-align: center;
   line-height: 28px; cursor: pointer; }
 .rh .rh-bkl > details > summary::before { margin: 0; }
-.rh .rh-bkmore { padding: 0 0 12px 26px; font-size: 13px; line-height: 1.55; color: var(--tx2); }
+.rh .rh-bkmore { padding: 0 0 12px 28px; font-size: 13px; line-height: 1.55; color: var(--tx2); }
 .rh .rh-bkmore p + p { margin-top: 4px; }
-.rh .rh-bkmore .rh-bki { font-size: 13px; color: var(--tx); }
-.rh .rh-bkpick .rh-gtools { margin: 0 0 12px; }
+.rh .rh-bkmore .rh-bki { font-size: 13px; color: var(--tx); padding: 8px 0; }
+.rh .rh-bkpick .rh-gtools { margin: 0 0 8px; }
 .rh .rh-bkpick .rh-gtools .rh-swt { font-size: 13px; }
 .rh .rh-bkpick .rh-sbx:not(:checked) ~ .rh-bkt-rest { display: none; }
 .rh .rh-bkpick .rh-sbx:focus-visible ~ .rh-gtools .rh-swt { outline: 2px solid var(--blue); outline-offset: 2px; }
+.rh .rh-bki > span > span.rh-bkdoes { color: var(--tx); font-variant-numeric: tabular-nums; }
+.rh .rh-bki > span > span.rh-bkwhy { color: var(--amber); }
+.rh .rh-bkpick h2.rh-bkfit { margin: 0 0 2px; padding: 0; border: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
+.rh .rh-bkpick .rh-bkt-fit { margin-bottom: 6px; }
+.rh .rh-bkcols p.rh-bkfitsay { margin: 0 0 20px; font-size: 13px; line-height: 1.55; color: var(--tx2); }
+.rh .rh-bkmore .rh-bkticks { list-style: none; margin: 4px 0 8px; padding: 0; }
+.rh .rh-bkticks li + li { margin-top: 2px; }
+.rh .rh-bkticks li b { margin-right: 6px; font-weight: 600; }
+.rh .rh-bkticks li.rh-bkyes b { color: var(--green); }
+.rh .rh-bkticks li.rh-bkno b { color: var(--red); }
+
+.rh .rh-bkans { display: inline-block; font-size: 13px; font-weight: 600; line-height: 20px; padding: 0 8px; border-radius: 4px;
+  white-space: nowrap; }
+.rh .rh-bkans.rh-bkyes { color: var(--green); background: rgba(23, 112, 63, .10); }
+.rh .rh-bkans.rh-bkno { color: var(--red); background: rgba(173, 47, 39, .09); }
+.rh .rh-bkans.rh-bkunsure { color: var(--tx2); background: var(--bg2); }
+.rh .rh-bkans.rh-bkin { color: var(--blue2); background: var(--say); }
 
 .rh .rh-bkout { min-width: 0; scroll-margin-top: 104px; }
-.rh .rh-bkout[aria-busy=true] { opacity: .45; }
-.rh .rh-bksay { font-size: 30px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; max-width: 34em; text-wrap: balance; }
-.rh .rh-bkscore { width: auto; margin: 26px 0 0; font-size: 14px; }
-.rh .rh-bkscore th, .rh .rh-bkscore td { border: 0; padding: 0 64px 0 0; background: none; text-align: left; vertical-align: baseline; }
-.rh .rh-bkscore tr:hover td { background: none; }
-.rh .rh-bkscore thead th { font-size: 13px; color: var(--tx2); font-weight: 400; padding-bottom: 6px; white-space: nowrap; }
-.rh .rh-bkscore tbody th { font-size: 14px; font-weight: 500; color: var(--tx); white-space: nowrap; }
-.rh .rh-bkscore tbody th i { display: inline-block; width: 18px; height: 3px; margin-right: 10px; vertical-align: 4px; }
-.rh .rh-bkscore tbody td { font-family: var(--num); font-size: 26px; line-height: 1.35; color: var(--tx2); white-space: nowrap; }
-.rh .rh-bkscore .rh-bk-basket td { font-size: 44px; line-height: 1.15; color: var(--tx); }
-.rh .rh-bkscore td small { display: inline-block; margin-left: 10px; font-family: var(--sans); font-size: 13px; }
-.rh .rh-bkscore caption { caption-side: bottom; text-align: left; padding-top: 8px; font-size: 13px; color: var(--tx); }
-.rh .rh-bkpic.rh-bcw { margin: 26px 0 0; padding: 0; }
-.rh.rh-dark .rh-bkpic.rh-bcw { padding: 12px 14px; }
-.rh .rh-bkmind { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; max-width: 60em; }
+.rh .rh-bkres { transition: opacity .25s; }
+.rh .rh-bkout[aria-busy=true] .rh-bkres { opacity: .5; }
+.rh .rh-bksay { font-size: 34px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; max-width: 30em; text-wrap: balance;
+  word-break: keep-all; overflow-wrap: anywhere; }
+.rh .rh-bkproof { margin-top: 12px !important; max-width: 46em; word-break: keep-all; overflow-wrap: anywhere; }
+.rh .rh-bkproof .rh-bkans { margin-right: 10px; }
+.rh .rh-bkproof > span:last-child { margin-left: 6px; font-size: 13px; color: var(--tx2); }
+.rh .rh-bkonly { margin-top: 10px !important; font-size: 13px; color: var(--amber); }
+.rh .rh-bkwho { display: flex; align-items: center; gap: 8px; margin-top: 24px !important; font-size: 13px; color: var(--tx2); }
+.rh .rh-bkwho i, .rh .rh-bkold i { display: inline-block; width: 18px; height: 3px; flex: none; }
+.rh .rh-bknums { display: grid; grid-template-columns: repeat(3, minmax(0, 260px)); gap: 0 24px; margin: 6px 0 0; }
+.rh .rh-bknums > div { display: contents; }
+.rh .rh-bknums > div:nth-child(2) > * { grid-column: 2; }
+.rh .rh-bknums > div:nth-child(3) > * { grid-column: 3; }
+.rh .rh-bknums > div > dt { grid-row: 1; }
+.rh .rh-bknums > div > .rh-bkbig { grid-row: 2; }
+.rh .rh-bknums > div > .rh-bkold { grid-row: 3; }
+.rh .rh-bknums dt { font-size: 13px; color: var(--tx2); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.rh .rh-bknums dt small { display: inline; margin-left: 6px; }
+.rh .rh-bknums > div:nth-child(1) > * { grid-column: 1; }
+.rh .rh-bknums dd { margin: 0; }
+.rh .rh-bknums dd.rh-bkbig { margin-top: 2px; font-family: var(--num); font-size: 32px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.rh .rh-bknums dd.rh-bkbig small { display: inline-block; margin-left: 10px; font-family: var(--sans); }
+.rh .rh-bkold { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tx2); }
+.rh .rh-bkold b { font-weight: 400; }
+.rh .rh-bkaside { margin-top: 10px !important; font-size: 13px; color: var(--tx2); max-width: 60em; }
+.rh .rh-bkmind { margin: 10px 0 0; padding: 0; list-style: none; font-size: 15px; max-width: 46em; }
 .rh .rh-bkmind li + li { margin-top: 4px; }
+
+.rh .rh-bkpic.rh-bcw { margin: 22px 0 0; padding: 0; }
+.rh.rh-dark .rh-bkpic.rh-bcw { padding: 12px 14px; }
+.rh .rh-bkpic .bc-cap { margin: 4px 0; font-size: 13px; font-weight: 400; color: #4a5361; }
+.rh .rh-bkpic .bc-key { font-size: 13px; }
+.rh .rh-bkpic .rh-bkstart ~ .book-chart .bc-ctl { display: none; }
+.rh .rh-bkstart { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; color: #566173; }
+.rh .rh-bkstart input[type=range] { -webkit-appearance: none; appearance: none; width: min(340px, 100%); height: 28px; margin: 0;
+  background: transparent; cursor: pointer; }
+.rh .rh-bkstart input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #d5dbe4; }
+.rh .rh-bkstart input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border: 0;
+  border-radius: 50%; background: #1553a8; }
+.rh .rh-bkstart input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: #d5dbe4; }
+.rh .rh-bkstart input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #1553a8; }
+.rh .rh-bkstart output { font-family: var(--num); font-size: 15px; color: #18202c; font-variant-numeric: tabular-nums; }
+.rh .rh-bkstart .rh-bkfromnote { flex: 1 0 100%; color: #18202c; }
+/* nothing on this page stands below 13 px: the drawn chart's own labels are 12 */
+.rh #bkchart svg text { font-size: 13px !important; }
+
+.rh .rh-bksplit { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px 40px; margin-top: 22px; }
+.rh .rh-bksplit > p, .rh .rh-bksplit > .rh-bkway { grid-column: 1 / -1; }
+.rh .rh-bkway { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.rh .rh-bkway p { font-size: 13px; color: var(--tx2); }
+.rh .rh-bksplit > p { font-size: 13px; color: var(--tx2); }
+.rh .rh-bkshare h3 { margin: 0 0 6px; font-size: 13px; }
+.rh .rh-bkbar { display: flex; gap: 2px; height: 10px; overflow: hidden; border-radius: 3px; background: var(--bg2); }
+.rh .rh-bkbar b { display: block; height: 100%; }
+.rh .rh-bkshare p { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; font-size: 13px; color: var(--tx2); }
+.rh .rh-bkshare p i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+.rh .rh-bkseg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--sayline); border-radius: 6px; }
+.rh .rh-bkseg label { position: relative; cursor: pointer; }
+.rh .rh-bkseg input { position: absolute; opacity: 0; pointer-events: none; }
+.rh .rh-bkseg span { display: block; padding: 4px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; color: var(--blue); }
+.rh .rh-bkseg input:checked + span { background: var(--blue); color: #fff; }
+.rh .rh-bkseg input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+.rh .rh-bkwarn { font-size: 13px; color: var(--amber); }
+.rh .rh-bksplit > .rh-bkwarn { color: var(--amber); }
+.rh .rh-bkacts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; font-size: 13px; color: var(--tx2); }
 .rh .rh-bkb { display: inline-block; background: var(--card); color: var(--blue); border: 1px solid var(--sayline); border-radius: 4px;
   padding: 7px 14px; font: 600 13px/1.5 var(--sans); cursor: pointer; white-space: nowrap; }
 .rh .rh-bkb:hover { background: var(--say); }
-.rh td .rh-bkb { padding: 2px 10px; font-weight: 500; font-size: 12px; }
+.rh td .rh-bkb { padding: 2px 10px; font-weight: 500; }
 
-.rh details.rh-bkall { margin: 20px 0 0; border: 0; background: none; }
+.rh details.rh-bkall { margin: 28px 0 0; border: 0; background: none; }
 .rh details.rh-bkall > summary { display: inline-block; border: 1px solid var(--sayline); border-radius: 4px; padding: 7px 16px 7px 12px;
   font-size: 13px; font-weight: 600; color: var(--blue); }
 .rh details.rh-bkall > summary:hover { background: var(--say); }
-.rh .rh-bkbody { padding: 4px 0 8px; }
+.rh .rh-bkbody { padding: 4px 0 8px; font-size: 13px; }
 .rh .rh-bkbody h3 { font-size: 15px; margin: 28px 0 8px; }
-.rh .rh-bkbody h4 { font-size: 14px; margin: 18px 0 6px; }
+.rh .rh-bkpriv .rh-bkpic::after, .rh .rh-bkpriv .rh-bkbody > h3::after { content: var(--private); color: var(--tx);
+  border: 1px solid var(--tx2); border-radius: 4px; padding: 1px 7px; font-size: 13px; font-weight: 400; }
+.rh .rh-bkpriv .rh-bkpic::after { display: inline-block; margin-top: 4px; }
+.rh .rh-bkpriv .rh-bkbody > h3::after { margin-left: 10px; }
+.rh .rh-bkbody h4 { font-size: 15px; margin: 18px 0 6px; }
 .rh .rh-bkbody table { width: auto; min-width: min(100%, 560px); }
-.rh .rh-bkbody th { white-space: normal; word-break: keep-all; vertical-align: bottom; }
-.rh .rh-bkwrap { display: inline-block; max-width: 14em; white-space: normal; text-align: left; color: var(--tx2); font-size: 12px; }
+.rh .rh-bkbody th { font-size: 13px; white-space: normal; word-break: keep-all; vertical-align: bottom; }
+.rh .rh-bkbody .bc-table { font-size: 13px; }
+.rh .rh-bkwrap { display: inline-block; max-width: 14em; white-space: normal; text-align: left; color: var(--tx2); }
 .rh .rh-bkgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 12px 56px; }
 .rh .rh-bknew { min-width: 0; }
 .rh .rh-bknew > .rh-scroll { margin-top: 12px; }
 .rh .rh-bkm th { min-width: 86px; }
 .rh .rh-bkm td { border: 1px solid var(--card); }
 .rh .rh-bkm tr:hover td { background: none; }
-
-.rh .rh-bksecs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 600px), 1fr)); gap: 52px 72px; margin: 56px 0 44px; }
-.rh .rh-bksec { min-width: 0; }
-.rh .rh-bksec h2 { font-size: 18px; }
-.rh .rh-bksec > p { margin-top: 14px; font-size: 13px; color: var(--tx2); max-width: 60em; }
-.rh .rh-bkhd { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.rh .rh-bkhd + .rh-scroll { margin-top: 10px; }
-.rh .rh-bkways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 24px 32px; margin-top: 14px; }
-.rh .rh-bkway { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 4px 10px; align-content: start; border-top: 2px solid var(--line);
-  padding-top: 12px; cursor: pointer; }
-.rh .rh-bkway.rh-on { border-top-color: var(--blue); }
-.rh .rh-bkway input { width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--blue); }
-.rh .rh-bkway b { font-size: 14px; font-weight: 600; }
-.rh .rh-bkway > span { grid-column: 2; font-size: 13px; color: var(--tx2); }
-.rh .rh-bkbars { display: grid; grid-template-columns: fit-content(9em) minmax(40px, 1fr) auto; gap: 5px 10px; align-items: center; margin-top: 8px; }
-.rh .rh-bkb1 { display: contents; }
-.rh .rh-bkb1 > span { font-size: 12px; color: var(--tx); }
-.rh .rh-bkb1 > i { height: 8px; background: var(--bg2); border-radius: 2px; overflow: hidden; }
-.rh .rh-bkb1 > i > b { display: block; height: 100%; background: var(--tx3); }
-.rh .rh-bkway.rh-on .rh-bkb1 > i > b { background: var(--blue); }
-
+.rh .rh-bkkept { margin-top: 8px; }
+.rh .rh-bkkept > p { margin-top: 8px; color: var(--tx2); }
 .rh .rh-bkhow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px 56px; padding: 8px 6px 12px; }
-.rh .rh-bkhow h3 { font-size: 14px; margin-bottom: 4px; }
+.rh .rh-bkhow h3 { font-size: 15px; margin: 0 0 4px; }
 .rh .rh-bkhow p { font-size: 13px; color: var(--tx2); }
 .rh .rh-bkhow p + p { margin-top: 6px; }
 
+@media (min-width: 1101px) {
+  .rh #rh-bkopen { display: none; }  /* the list is always there: no unseen stop for the keyboard */
+  .rh .rh-bknums { position: sticky; top: var(--bktop, 96px); z-index: 6; padding: 4px 0 6px; background: var(--bg);
+    box-shadow: 0 9px 9px var(--bg); }
+}
 @media (max-width: 1100px) {
   .rh .rh-bkcols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .rh .rh-bkpick { position: static; max-height: none; padding: 0; }
   .rh .rh-bkb.rh-bkopen { display: inline-block; }
-  .rh .rh-bklist { padding-top: 14px; max-width: 420px; }
+  .rh .rh-bklist { padding-top: 14px; max-width: 460px; }
   .rh .rh-bkpick > .rh-sbx:not(:checked) ~ .rh-bklist { display: none; }
   .rh .rh-bkpick > .rh-sbx:focus-visible + .rh-bkopen { outline: 2px solid var(--blue); outline-offset: 2px; }
 }
 @media (max-width: 760px) {
   .rh .rh-panes, .rh .rh-top .rh-in { padding-left: 12px; padding-right: 12px; }
   .rh .rh-panes { padding-top: 16px; }
-  .rh .rh-bksay { font-size: 22px; }
-  .rh .rh-bkscore, .rh .rh-bkscore tbody, .rh .rh-bkscore thead { width: 100%; }
-  .rh .rh-bkscore { table-layout: fixed; }
-  .rh .rh-bkscore thead td { width: 0; padding: 0; }
-  .rh .rh-bkscore tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 10px; }
-  .rh .rh-bkscore thead td { display: none; }
-  .rh .rh-bkscore thead th { white-space: normal; font-size: 12px; padding: 0; }
-  .rh .rh-bkscore tbody th { grid-column: 1 / -1; padding: 12px 0 2px; }
-  .rh .rh-bkscore td, .rh .rh-bkscore th { padding: 0; }
-  .rh .rh-bkscore tbody td { font-size: 22px; padding: 0; }
-  .rh .rh-bkscore .rh-bk-basket td { font-size: 30px; }
-  .rh .rh-bkscore td small { display: block; margin-left: 0; font-size: 12px; }
-  .rh .rh-bki { padding: 9px 0; }
-  .rh .rh-bkl > .rh-pill { margin-top: 10px; }
-  .rh .rh-bkl > details > summary { top: 0; width: 40px; height: 40px; line-height: 40px; right: -8px; }
-  .rh .rh-bkl { padding-right: 34px; }
-  .rh .rh-bksecs { margin: 40px 0 32px; gap: 40px; }
+  .rh .rh-bksay { font-size: 23px; }
+  .rh .rh-bknums { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 10px; }
+  .rh .rh-bknums dt small { display: block; margin-left: 0; }
+  .rh .rh-bknums dd.rh-bkbig { font-size: 26px; }
+  .rh .rh-bknums dd.rh-bkbig small { display: block; margin-left: 0; }
+  .rh .rh-bkold { display: block; }
+  .rh .rh-bkold i { margin-right: 6px; vertical-align: middle; }
+  .rh .rh-bkold b { display: block; }
+  .rh .rh-bki { padding: 11px 0; }
+  .rh .rh-bkl > details > summary { top: 2px; width: 40px; height: 40px; line-height: 40px; right: -10px; }
+  .rh .rh-bkl { padding-right: 30px; }
+  .rh .rh-bkseg span { padding: 8px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rh .rh-bkres { transition: none; }
 }
 """
 
@@ -2003,7 +2795,9 @@ SCRIPT = """
   var form = document.getElementById("rh-bk"), out = document.getElementById("rh-bkout");
   var chips = document.getElementById("rh-bkchips"), live = document.getElementById("rh-bklive");
   if (!form || !out || !window.fetch) return;
-  var turn = 0;
+  var turn = 0, wait = 0, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var head = document.querySelector(".rh-top");
+  function headed(){ if (head) document.getElementById("rh").style.setProperty("--bktop", head.offsetHeight + "px"); }
   function query(){ return new URLSearchParams(new FormData(form)).toString(); }
   function send(what, basket){
     return fetch("/basket/" + what, {method: "POST", body: basket,
@@ -2029,6 +2823,91 @@ SCRIPT = """
       chips.appendChild(a);
     });
   }
+  // the answers beside the strategies, worked out by the server for the way the basket is split now
+  function answers(){
+    var b = out.querySelector("[data-answers]");
+    if (!b) return;
+    var told = JSON.parse(b.getAttribute("data-answers"));
+    form.querySelectorAll("[data-ans]").forEach(function(s){
+      var t = told[s.getAttribute("data-ans")];
+      if (t) { s.textContent = t[0]; s.className = "rh-bkans rh-" + t[1]; }
+    });
+  }
+  // the shared chart draws itself. On top of it: the basket's line softly filled, and each line named where it ends
+  function dress(){
+    var box = out.querySelector(".rh-bkpic"), gd = document.getElementById("bkchart_fig");
+    if (!box || !gd || !gd.on || !window.Plotly || gd.rhDressed) return;
+    gd.rhDressed = true;
+    var names = JSON.parse(box.getAttribute("data-short") || "{}");
+    function go(){
+      var data = gd.data || [], at = -1, lo = Infinity, hi = -Infinity, ends = [];
+      data.forEach(function(t, n){
+        if (t.yaxis !== "y" || t.visible === "legendonly" || t.visible === false) return;
+        t.y.forEach(function(v){ if (v !== null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+        var key = String(t.meta).slice(2);
+        if (key === "basket" || (key === "pool" && at < 0)) at = n;
+        ends.push({key: key, x: t.x[t.x.length - 1], y: t.y[t.y.length - 1], color: t.line.color});
+      });
+      if (at < 0 || data[at].fill === "tozeroy") return;
+      var pad = (hi - lo) * 0.07, range = [lo - pad, hi + pad], wide = gd.clientWidth > 640;
+      var first = data[at].x[0], last = data[at].x[data[at].x.length - 1];
+      var c = String(data[at].line.color), tint = /^#[0-9a-fA-F]{6}$/.test(c) ?
+        "rgba(" + [1, 3, 5].map(function(n){ return parseInt(c.substr(n, 2), 16); }).join(",") + ",0.08)" : "rgba(31,95,191,0.07)";
+      var notes = (gd.layout.annotations || []).filter(function(a){ return !a.rhEnd; });
+      if (wide) {
+        var per = gd._fullLayout._size.h * (gd.layout.yaxis.domain[1] - gd.layout.yaxis.domain[0]) / (range[1] - range[0]);
+        var above = -Infinity;
+        ends.sort(function(a, b){ return a.y - b.y; }).forEach(function(e){
+          var px = Math.max((e.y - range[0]) * per, above + 18);
+          above = px;
+          notes.push({rhEnd: true, xref: "x", x: e.x, yref: "y", y: range[0] + px / per, xanchor: "left", xshift: 6, showarrow: false,
+            text: '<span style="color:' + e.color + '">●</span> ' + (names[e.key] || e.key), font: {size: 13, color: "#18202c"}});
+        });
+      }
+      Plotly.update(gd, {fill: "tozeroy", fillcolor: tint},
+        {"yaxis.range": range, "xaxis.range": [first, last], "margin.r": wide ? 104 : 10, annotations: notes}, [at]);
+    }
+    gd.on("plotly_afterplot", go);
+    go();
+  }
+  // the three large numbers move from what stood there to what stands there now
+  function numbers(){
+    var got = {};
+    out.querySelectorAll("[data-n]").forEach(function(d){ got[d.getAttribute("data-n")] = parseFloat(d.getAttribute("data-v")); });
+    return got;
+  }
+  function move(was){
+    if (still) return;
+    var cells = Array.prototype.filter.call(out.querySelectorAll("[data-n]"), function(d){
+      var a = was[d.getAttribute("data-n")];
+      return a !== undefined && a !== parseFloat(d.getAttribute("data-v")) && d.firstChild && d.firstChild.nodeType === 3;
+    });
+    var from = cells.map(function(d){ return was[d.getAttribute("data-n")]; });
+    var said = cells.map(function(d){ return d.firstChild.nodeValue; }), start = null;
+    function step(now){
+      if (start === null) start = now;
+      var k = Math.min(1, (now - start) / 250), eased = 1 - Math.pow(1 - k, 3);
+      cells.forEach(function(d, n){
+        var v = from[n] + (parseFloat(d.getAttribute("data-v")) - from[n]) * eased;
+        d.firstChild.nodeValue = k === 1 ? said[n] : d.getAttribute("data-f") === "pct" ? (100 * v).toFixed(1) + "%" : v.toFixed(2);
+      });
+      if (k < 1) requestAnimationFrame(step);
+    }
+    if (cells.length) requestAnimationFrame(step);
+  }
+  // the scripts of new results, one after the other; the library only where the page does not have it yet
+  function run(then){
+    var list = Array.prototype.slice.call(out.querySelectorAll("script"));
+    (function next(){
+      var s = list.shift();
+      if (!s) return then();
+      var n = document.createElement("script"), far = s.getAttribute("src");
+      if (far && window.Plotly) { s.remove(); return next(); }
+      if (far) { n.src = far; n.onload = next; n.onerror = next; } else n.textContent = s.textContent;
+      s.replaceWith(n);
+      if (!far) next();
+    })();
+  }
   function load(){
     var q = query(), mine = ++turn, at = window.scrollY, on = document.activeElement;
     var way = out.contains(on) && on.name === "w" ? on.value : "";
@@ -2038,18 +2917,21 @@ SCRIPT = """
     fetch("/basket?part=1&" + q).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function(text){
         if (mine !== turn) return;
+        var was = numbers();
         out.querySelectorAll(".js-plotly-plot").forEach(function(d){ window.Plotly && Plotly.purge(d); });
         out.innerHTML = text;
         out.querySelectorAll("details[data-k]").forEach(function(d){ if (open.indexOf(d.getAttribute("data-k")) >= 0) d.open = true; });
-        out.querySelectorAll("script").forEach(function(s){
-          var n = document.createElement("script"); n.textContent = s.textContent; s.replaceWith(n);
+        answers();
+        run(function(){
+          if (mine !== turn) return;
+          dress(); move(was);
+          out.removeAttribute("aria-busy"); live.textContent = "";
+          history.replaceState(null, "", "/basket?" + q);
+          var again = way && out.querySelector('input[name=w][value="' + way + '"]');
+          if (again) again.focus({preventScroll: true});
+          window.scrollTo(0, at);
+          look();
         });
-        out.removeAttribute("aria-busy"); live.textContent = "";
-        history.replaceState(null, "", "/basket?" + q);
-        var again = way && out.querySelector('input[name=w][value="' + way + '"]');
-        if (again) again.focus({preventScroll: true});
-        window.scrollTo(0, at);
-        look();
       }).catch(function(){ if (mine === turn) location.href = "/basket?" + q; });
   }
   form.addEventListener("change", function(e){
@@ -2059,6 +2941,26 @@ SCRIPT = """
     load();
   });
   out.addEventListener("change", function(e){ if (e.target.name === "w") load(); });
+  // where the chart starts: our own control sets the shared chart's date
+  out.addEventListener("input", function(e){
+    if (e.target.id !== "bkrange") return;
+    var day = JSON.parse(e.target.getAttribute("data-d"))[+e.target.value], pick = document.getElementById("bkchart_start");
+    document.getElementById("bkfromsay").textContent = day;
+    var note = out.querySelector(".rh-bkfromnote");
+    if (note) note.hidden = +e.target.value === 0;
+    e.target.setAttribute("aria-valuetext", day);
+    if (!pick) return;
+    pick.value = day;
+    clearTimeout(wait);
+    wait = setTimeout(function(){ pick.dispatchEvent(new Event("change")); }, 40);
+  });
+  var reset = form.querySelector(".rh-bkreset");
+  if (reset) reset.addEventListener("click", function(e){
+    e.preventDefault();
+    var pool = JSON.parse(reset.getAttribute("data-pool"));
+    form.querySelectorAll("input[name=s]").forEach(function(i){ i.checked = pool.indexOf(i.value) >= 0; });
+    load();
+  });
   chips.addEventListener("click", function(e){
     var a = e.target.closest("a[data-key]");
     if (!a) return;
@@ -2074,6 +2976,10 @@ SCRIPT = """
       b.disabled = false; b.textContent = (b.getAttribute("data-do") === "drop" ? "没拿掉：" : "没存上：") + err.message;
     });
   });
+  headed();
+  window.addEventListener("resize", headed);
+  answers();
+  dress();
   look();
 })();
 """
