@@ -56,4 +56,5 @@
 - The page's own dressing of the chart (the end labels, the fill, the range) runs again after a name is clicked or another
   start month is picked, also when the market's line is the only one shown.
 - Files: `alpha_research/research_pack/home/basket.py`, `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`.
-- Status: [IN PROGRESS] until PR 489 is on main and merged into this branch.
+- PR 489 is on main and merged into this branch.
+- Status: [COMPLETE]
