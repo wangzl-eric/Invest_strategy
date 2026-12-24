@@ -142,7 +142,7 @@ def answer(audit: dict, zh: dict, fixes: dict, data: dict) -> str:
     if now["要请示"]:
         done.append(
             f"{now['要请示']} 处要你同意才能改：{now['要请示'] - base} 处写在筛选规则里，建议合成一套新规则，一次改完"
-            + (f"；{base} 处是正式评审里等权基准的算法。" if base else "。")
+            + (f"；{base} 处是总评审里等权基准的算法。" if base else "。")
         )
     if now["还没改"]:
         done.append(f"还没改 {now['还没改']} 处，第五部分写了原因。")

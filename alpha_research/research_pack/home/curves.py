@@ -51,8 +51,8 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 from alpha_research.lineage.registry import EXCESS
 
 KIND_ZH = {
-    "review": "正式评审",
-    "screen": "筛选",
+    "review": "总评审",
+    "screen": "检验",
     "condition": "条件检验",
     "late": "研究里的一次检验",  # entered in the ledger afterwards (G200)
 }

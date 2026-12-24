@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="a51de518b56ca7796634d920f0f4a50acfc1fdd7e073e7873214c793609793e4">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="d2d8f0bdb8c5115dd772c969e47143f6e82124d88b26ac7b1b0b6bac93f89a76">
+<meta name="front-sha256" content="ee5f1cecdee30fc8ae7eaa8fa66ba8a9ff79f5d596d2f31d8dd97d34c48ae93f">
 <title>IDEA-070 ETF动量上个月亏了钱：一条规则过一遍门槛</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -60,14 +60,14 @@ body>#zh-front{padding-top:20px}
 #zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
 #zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
-</style>
+@media (min-width:1101px){html body{box-sizing:border-box;width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important;padding-right:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important}html body :is(main,.container,.wrap,.page,#zh-front,details,details.original>summary){width:auto;max-width:none!important;margin-left:0!important;margin-right:0!important}html body>:is(main,.container,.wrap,.page,#zh-front){padding-left:0!important;padding-right:0!important}html body :is(p,ul,ol,dl,blockquote,figcaption):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)){max-width:48em}html body li:not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,iframe,pre)){max-width:48em}html body p[style*='max-width']{max-width:48em!important}html body :is(div:not(:empty,.toc,.js-plotly-plot *,.plotly-graph-div,mjx-container *):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)),:is(div,section):has(>div[style*="font-weight:600;font-size:16px"]):not(:has(table,img,svg,canvas))){max-width:calc(48em + 40px)}html body .toc{max-width:none}html body .toc:not(ol,ul)>:is(ol,ul){max-width:none;columns:20em}}</style>
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
 </head>
 <body>
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-070-etf动量上个月亏了钱一条规则过一遍门槛">IDEA-070 ETF动量上个月亏了钱：一条规则过一遍门槛</h1>
-<p class="answer">结论：统计检验过线。</p>
+<p class="answer">结论：检验达标。</p>
 <p>想法：ETF 动量上个月亏了钱，下个月就先停用。</p>
 <p>照着做的规则：在 77 只股票 ETF 里买过去一年涨得多的、卖空涨得少的，但只在这种做法最近一个月赚钱时才做，否则空仓。每周调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -78,7 +78,7 @@ body>#zh-front{padding-top:20px}
   <th>问的是什么</th>
   <th>要求</th>
   <th>实际</th>
-  <th>过没过</th>
+  <th>达不达标</th>
 </tr>
 </thead>
 <tbody>
@@ -89,7 +89,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">规则若其实没用，光靠运气也能做到这么好的机会有多大？同类想法试得越多，这里算得越严。</td>
   <td class="short" data-th="要求">不超过 6.7%</td>
   <td class="short" data-th="实际">2.6%</td>
-  <td class="yes" data-th="过没过">过</td>
+  <td class="yes" data-th="达不达标">达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -98,7 +98,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">不用动脑筋的做法有三种：等权一直拿着、波动小的多拿、追过去一年涨得多的。它比这些强吗？</td>
   <td class="short" data-th="要求">三种都要赢</td>
   <td class="short" data-th="实际">三种都赢了</td>
-  <td class="yes" data-th="过没过">过</td>
+  <td class="yes" data-th="达不达标">达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -107,7 +107,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">信号的本事过几天会掉到一半？要撑得到下一次调仓。</td>
   <td class="short" data-th="要求">至少 5 个交易日</td>
   <td class="short" data-th="实际">18.5 个交易日</td>
-  <td class="yes" data-th="过没过">过</td>
+  <td class="yes" data-th="达不达标">达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -116,7 +116,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">只挑互不重叠的日子再算一遍，效果还看得出来吗？</td>
   <td class="short" data-th="要求">t 至少 1.282</td>
   <td class="short" data-th="实际">t 是 2.84</td>
-  <td class="yes" data-th="过没过">过</td>
+  <td class="yes" data-th="达不达标">达标</td>
 </tr>
 </tbody>
 </table>
@@ -232,7 +232,7 @@ body>#zh-front{padding-top:20px}
 </details>
 
 <h2 id="zh-现在怎么定的">现在怎么定的</h2>
-<p>过线只说明这一次统计检验没被挡下，不等于可以进策略池。这一页是当时那一次检验。这张卡现在的决定以<a href="/topic/IDEA-070">IDEA-070 的卡片页</a>为准。</p>
+<p>达标只说明这一次统计检验没被挡下，不等于可以进策略池。这一页是当时那一次检验。这张卡现在的决定以<a href="/topic/IDEA-070">IDEA-070 的卡片页</a>为准。</p>
 </section>
 <details class="original" lang="en"><summary>英文原文（2026-12-23 写的，原样放在这里）</summary>
 <div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/signals/momentum_after_gain_xs_idea070/report.md">alpha_research/research/signals/momentum_after_gain_xs_idea070/report.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>

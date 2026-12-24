@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="00c5183102f376dc701c365e2d6949d320b7dad4a96366a06eecca3669747da6">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="33c26d860e9f0effa17202b946c08f3013d982ca7e6cc5aa5516938ca83ee8f6">
+<meta name="front-sha256" content="78336bf050e6539e94f407ef87aa4f6dd97d91d331a4c7fe0334fdea1cde4ef1">
 <title>IDEA-047 VIX期限结构倒挂的深度：当开关用，过一遍门槛</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -60,14 +60,14 @@ body>#zh-front{padding-top:20px}
 #zh-front table.stack :is(td.yes,td.no,td.unsure){order:-1;flex:0 0 auto;min-width:0;margin-left:auto}
 #zh-front table.stack td[data-th]:not(:first-child):not(.yes):not(.no):not(.unsure)::before{content:attr(data-th) "：";color:#666}
 }
-</style>
+@media (min-width:1101px){html body{box-sizing:border-box;width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important;padding-right:max(clamp(24px,2.5vw,56px),calc(50% - 880px))!important}html body :is(main,.container,.wrap,.page,#zh-front,details,details.original>summary){width:auto;max-width:none!important;margin-left:0!important;margin-right:0!important}html body>:is(main,.container,.wrap,.page,#zh-front){padding-left:0!important;padding-right:0!important}html body :is(p,ul,ol,dl,blockquote,figcaption):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)){max-width:48em}html body li:not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,iframe,pre)){max-width:48em}html body p[style*='max-width']{max-width:48em!important}html body :is(div:not(:empty,.toc,.js-plotly-plot *,.plotly-graph-div,mjx-container *):not(:has(div,section,table,img,svg:not(mjx-container svg),canvas,figure,video,iframe,pre,details,input,select,button,script)),:is(div,section):has(>div[style*="font-weight:600;font-size:16px"]):not(:has(table,img,svg,canvas))){max-width:calc(48em + 40px)}html body .toc{max-width:none}html body .toc:not(ol,ul)>:is(ol,ul){max-width:none;columns:20em}}</style>
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
 </head>
 <body>
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-047-vix期限结构倒挂的深度当开关用过一遍门槛">IDEA-047 VIX期限结构倒挂的深度：当开关用，过一遍门槛</h1>
-<p class="answer">结论：没过。分不清是真有用还是碰巧。</p>
+<p class="answer">结论：检验不达标。分不清是真有用还是碰巧。</p>
 <p>想法：VIX 期限结构倒挂的深度，就是压力状态。</p>
 <p>照着做的规则：五只股票 ETF 按风险均分着拿。一个月期的 VIX 比三个月期的高出一成以上时，全部换成现金。每月调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -78,7 +78,7 @@ body>#zh-front{padding-top:20px}
   <th>问的是什么</th>
   <th>要求</th>
   <th>实际</th>
-  <th>过没过</th>
+  <th>达不达标</th>
 </tr>
 </thead>
 <tbody>
@@ -89,7 +89,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">规则若其实没用，光靠运气也能做到这么好的机会有多大？同类想法试得越多，这里算得越严。</td>
   <td class="short" data-th="要求">不超过 6.7%</td>
   <td class="short" data-th="实际">47.5%</td>
-  <td class="no" data-th="过没过">没过</td>
+  <td class="no" data-th="达不达标">不达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -98,7 +98,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">两边波动调到一样大，加开关的那个好一点吗？</td>
   <td class="short" data-th="要求">比不加的好</td>
   <td class="short" data-th="实际">好一点</td>
-  <td class="yes" data-th="过没过">过</td>
+  <td class="yes" data-th="达不达标">达标</td>
 </tr>
 </tbody>
 </table>
@@ -174,8 +174,8 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-现在怎么定的">现在怎么定的</h2>
 <p>这一页是当时那一次检验。这张卡现在的决定以<a href="/topic/IDEA-047">IDEA-047 的卡片页</a>为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-11-07 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/conditions/cond_vix_term_gate_equity_rp/report.md">alpha_research/research/conditions/cond_vix_term_gate_equity_rp/report.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-11-07 写的，原样放在这里）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/conditions/cond_vix_term_gate_equity_rp/report.md">alpha_research/research/conditions/cond_vix_term_gate_equity_rp/report.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <!-- research-pack fingerprint: 56495691f08b8f45 spec: 75f68e9a2edb clock: 2025-04-25 -->
 
 <h1 id="cond_vix_term_gate_equity_rp--conditional-screen-fail">cond_vix_term_gate_equity_rp — conditional screen: <strong>FAIL</strong></h1>

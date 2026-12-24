@@ -188,14 +188,19 @@ def _unread(files: Dict[str, str]) -> Dict[str, str]:
     return out
 
 
+def named(x: bridge.Ask) -> FrozenSet[str]:
+    """The cards one question names."""
+    return frozenset(
+        pipeline.ids_in(
+            " ".join(filter(None, (x.question, x.reply, x.default, x.link)))
+        )
+    )
+
+
 def asked(queue: Optional[bridge.Queue]) -> FrozenSet[str]:
     """Cards an open question for the owner names."""
     return frozenset(
-        c
-        for x in (queue.waiting_on_owner if queue else [])
-        for c in pipeline.ids_in(
-            " ".join(filter(None, (x.question, x.reply, x.default, x.link)))
-        )
+        c for x in (queue.waiting_on_owner if queue else []) for c in named(x)
     )
 
 
@@ -488,6 +493,9 @@ class Home:
                     _dict(f.get(CARD_REASONS_ZH, "")),
                 ),
             )
+            if db_problem:  # no run is known, so no card is said to be untested
+                for r in self._rows[1]:
+                    r.unsure = True
         rows = self._rows[1]
         runs = [t for r in rows for t in r.trials if t.source != "ledger"]
         listed, gh_why, _ = self._github

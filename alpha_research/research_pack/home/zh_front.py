@@ -13,7 +13,7 @@ stands below it, folded, with no number and no sentence changed. A front comes f
 A spec that reads exchange data (a futures curve, a futures return: found from its inputs, never from a list of cards)
 gets a front in words only: such numbers are not written again anywhere.
 
-Words: 通过 is kept for what may enter the pool (DX186), so a test 过线 or 没过. A gate says what it asks in one plain
+Words: 通过 is kept for what may enter the pool (DX186), so a test is 达标 or 不达标. A gate says what it asks in one plain
 sentence. A label that is not in a dictionary is shown as it is and named by :func:`unknown_labels`, which a test runs
 over every saved report.
 """
@@ -134,7 +134,7 @@ NOTES = {
     (
         "dollar_trend_idea051",
         "2026-12-23",
-    ): "美元指数一周才公布一次，检验却当成第二天就知道，所以多数日子用早了。结果照样是负的，没过的结论不变。",
+    ): "美元指数一周才公布一次，检验却当成第二天就知道，所以多数日子用早了。结果照样是负的，不达标的结论不变。",
     (
         "commodity_carry_xs_idea053",
         "2026-12-23",
@@ -147,37 +147,37 @@ CORRECTIONS = {
         "rebalance_flow_6040_idea006",
         "2026-12-24",
     ): "原来的表里，等权那一行只在有分数的那几天拿着，占全部日子的 27%。一直拿着的那一行是这次补上的，夏普是 0.75。"
-    "门槛没有用到这两行，没过的结论不变。",
+    "门槛没有用到这两行，不达标的结论不变。",
     (
         "credit_equity_wedge_idea017",
         "2026-12-24",
     ): "表里把第一次买入以前的日子都当成零收益，占全部日子的 33%，所以收益和波动都偏小。"
     "从 2003 年 10 月第一次买入算起，等权一年赚 5.79%，夏普 0.60；按信号买卖一年亏 0.24%，夏普 -0.03。"
-    "只买分数最高的那只，从 2004 年 2 月第一次买入算起，一年赚 5.28%，夏普 0.63。门槛没有用到这张表，没过的结论不变。",
+    "只买分数最高的那只，从 2004 年 2 月第一次买入算起，一年赚 5.28%，夏普 0.63。门槛没有用到这张表，不达标的结论不变。",
     (
         "lt_reversal_country_idea062",
         "2026-12-24",
     ): "表里把第一次买入以前的日子都当成零收益，占全部日子的 17%，所以收益和波动都偏小。"
     "从 2001 年 3 月第一次买入算起，等权一年赚 7.73%，夏普 0.38；按信号买卖一年亏 2.35%，夏普 -0.33；"
-    "只买分数最高的 7 只一年赚 5.48%，夏普 0.27。门槛没有用到这张表，没过的结论不变。",
+    "只买分数最高的 7 只一年赚 5.48%，夏普 0.27。门槛没有用到这张表，不达标的结论不变。",
     (
         "seasonality_xs_idea056",
         "2026-12-24",
     ): "表里把每种做法第一次买入以前的日子都当成零收益，等权那行占 16%，按信号买卖那行占 25%，所以收益和波动都偏小。"
     "各自从第一次买入算起，等权（1998 年 1 月起）一年赚 6.62%，夏普 0.34；按信号买卖（2001 年 3 月起）一年亏 1.59%，夏普 -0.24；"
-    "只买分数最高的 4 只一年赚 5.23%，夏普 0.26。门槛没有用到这张表，没过的结论不变。",
+    "只买分数最高的 4 只一年赚 5.23%，夏普 0.26。门槛没有用到这张表，不达标的结论不变。",
     (
         "bab_equity_xs_idea008",
         "2026-12-24",
     ): "表里把第一次买入以前的日子都当成零收益，占全部日子的 11%，所以收益和波动都偏小。"
     "从 2001 年 1 月第一次买入算起，等权一年赚 6.76%，夏普 0.35；按信号买卖一年亏 1.66%，夏普 -0.23；"
-    "只买分数最高的 4 只一年赚 6.48%，夏普 0.37。门槛没有用到这张表，没过的结论不变。",
+    "只买分数最高的 4 只一年赚 6.48%，夏普 0.37。门槛没有用到这张表，不达标的结论不变。",
     (
         "stock_bond_hmm_regime_idea001",
         "2026-12-24",
     ): "表里把第一次买入以前的日子都当成零收益，占全部日子的 15%，所以收益和波动都偏小。"
     "从 2006 年 5 月第一次买入算起，等权一年赚 2.84%，夏普 0.35；按信号买卖一年亏 1.87%，夏普 -0.24；"
-    "只买不卖空一年赚 1.57%，夏普 0.15。门槛没有用到这张表，没过的结论不变。",
+    "只买不卖空一年赚 1.57%，夏普 0.15。门槛没有用到这张表，不达标的结论不变。",
 }
 _CORRECTION = re.compile(r"^Correction, (20\d\d-\d\d-\d\d): ", re.M)
 #: where the gain of a condition test comes from, told with its main result (numbers: ``results.md`` of the folder)
@@ -851,9 +851,9 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
     title = f"{name}：{asked}"
     out = [f"# {title}", ""]
     if ok:
-        out.append("结论：统计检验过线。")
+        out.append("结论：检验达标。")
     else:
-        out.append(f"结论：没过。{'；'.join(g.why_not for g in failed)}。")
+        out.append(f"结论：检验不达标。{'；'.join(g.why_not for g in failed)}。")
     out.append("")
     if line:
         out += [f"想法：{line.rstrip('。')}。", ""]
@@ -868,8 +868,8 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
 
     out += ["## 每道门槛问什么", ""]
     if words_only:
-        out += ["| 门槛 | 问的是什么 | 过没过 |", "|---|---|---|"]
-        out += [f"| {g.name} | {g.asks} | {'过' if g.ok else '没过'} |" for g in got]
+        out += ["| 门槛 | 问的是什么 | 达不达标 |", "|---|---|---|"]
+        out += [f"| {g.name} | {g.asks} | {'达标' if g.ok else '不达标'} |" for g in got]
         out += [
             "",
             "这条规则用了交易所的期货数据，授权不许再写出来，所以这里只写文字。数字见下面的原文。",
@@ -881,9 +881,9 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
         ]
         text = "\n".join(out) + _card_link(card, ok)
         return Front(title, text, True, tuple(unknown))
-    out += ["| 门槛 | 问的是什么 | 要求 | 实际 | 过没过 |", "|---|---|---|---|---|"]
+    out += ["| 门槛 | 问的是什么 | 要求 | 实际 | 达不达标 |", "|---|---|---|---|---|"]
     out += [
-        f"| {g.name} | {g.asks} | {g.needs} | {g.got} | {'过' if g.ok else '没过'} |"
+        f"| {g.name} | {g.asks} | {g.needs} | {g.got} | {'达标' if g.ok else '不达标'} |"
         for g in got
     ]
     out.append("")
@@ -941,7 +941,7 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
 
 
 def _card_link(card: str, ok: bool) -> str:
-    note = "过线只说明这一次统计检验没被挡下，不等于可以进策略池。" if ok else ""
+    note = "达标只说明这一次统计检验没被挡下，不等于可以进策略池。" if ok else ""
     if not card:
         return f"\n{note}\n" if note else ""
     return (
@@ -1050,7 +1050,7 @@ def _review_gate(name: str, g: dict, tried: int) -> Optional[Gate]:
             "和池里的不重样",
             "和池里在用的策略，每天的涨跌像不像",
             f"相关不超过 {num(need, 1)}",
-            "池里没有在用的策略可比，算过" if v is None else num(v),
+            "池里没有在用的策略可比，算达标" if v is None else num(v),
             ok,
             f"和池里的策略太像，相关 {num(v)}",
         )
@@ -1076,7 +1076,7 @@ def _review_gate(name: str, g: dict, tried: int) -> Optional[Gate]:
     if name == "max_drawdown":
         asks = "从最高点最多跌多少"
         if g.get("rule") == "relative_long_only":
-            asks += "（只做多的账，要比参照多跌很多才算没过）"
+            asks += "（只做多的账，要比参照多跌很多才算不达标）"
         return Gate(
             "跌得不太深",
             asks,
@@ -1120,7 +1120,7 @@ def review_gates(said: dict) -> Tuple[List[Gate], List[str], int]:
             unknown.append(f"gate {name}")
             ok = bool(g["passed"]) if "passed" in g else not g.get("breached")
             told = [str(g.get("threshold")), str(g.get("value"))]
-            got = Gate(name, name, *told, ok, f"{name} 没过")
+            got = Gate(name, name, *told, ok, f"{name} 不达标")
         kills += "breached" in g
         out.append(got)
     return out, unknown, kills
@@ -1176,19 +1176,19 @@ def _review_answer(said: dict, gates: Sequence[Gate], brief: str, span) -> str:
     """The answer in three sentences: what the book is, what the review measured, and what is missing before paper."""
     lost = sum(not g.ok for g in gates)
     asked = (
-        f"正式评审用 {_month(span[0])}到 {_month(span[1])}的行情从头算了一遍，看它能不能上模拟盘"
+        f"总评审用 {_month(span[0])}到 {_month(span[1])}的行情从头算了一遍，看它能不能上模拟盘"
         if span[0]
-        else "正式评审把它从头算了一遍，看它能不能上模拟盘"
+        else "总评审把它从头算了一遍，看它能不能上模拟盘"
     )
     forced = said["verdict"] == "FORCED"
     if lost:
-        end = f"结果没过，{len(gates)} 道门槛里有 {lost} 道没达到"
+        end = f"结果不达标，{len(gates)} 道门槛里有 {lost} 道没达到"
     elif forced:
         end = "门槛都达到了，但这次结论不算数"
     elif said["verdict"] == "PASS":
-        end = f"结果过了，{len(gates)} 道门槛都达到"
+        end = f"结果达标，{len(gates)} 道门槛都达到"
     else:
-        end = "结果还没过，原因见下面的原文"
+        end = "结果还没达标，原因见下面的原文"
     if forced:
         end += "，数据检查也是跳过去的" if said.get("failed_checks") else "，前置检查也是跳过去的"
     if said["verdict"] == "PASS":
@@ -1300,7 +1300,7 @@ def review_front(folder: Path, root: Path) -> Optional[Front]:
     end = [
         "## 现在怎么定的",
         "",
-        f"这一页只说这一次评审，这本账现在走到哪一步，以 {link} 为准。卡片上写的“通过”是说能进策略池，" "和正式评审过没过是两件事。",
+        f"这一页只说这一次评审，这本账现在走到哪一步，以 {link} 为准。卡片上写的“通过”是说能进策略池，" "和总评审达不达标是两件事。",
         "",
     ]
     if not said:
@@ -1367,11 +1367,11 @@ def review_front(folder: Path, root: Path) -> Optional[Front]:
     out += [
         "## 每道门槛问什么",
         "",
-        "| 门槛 | 问的是什么 | 要求 | 实际 | 过没过 |",
+        "| 门槛 | 问的是什么 | 要求 | 实际 | 达不达标 |",
         "|---|---|---|---|---|",
     ]
     out += [
-        f"| {g.name} | {g.asks} | {g.needs} | {g.got} | {'过' if g.ok else '没过'} |"
+        f"| {g.name} | {g.asks} | {g.needs} | {g.got} | {'达标' if g.ok else '不达标'} |"
         for g in gates
     ]
     out.append("")

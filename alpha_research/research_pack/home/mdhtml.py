@@ -34,6 +34,8 @@ from urllib.parse import quote
 import mistune
 from mistune.renderers.html import HTMLRenderer
 
+from knowledge.shared import page_look
+
 if TYPE_CHECKING:
     from alpha_research.research_pack.home.zh_front import Front
 
@@ -312,6 +314,8 @@ def _safe_tables(markdown: str) -> str:
 
 #: the words of a 结果 column, each with its colour
 _STATE = {
+    "达标": "yes",
+    "不达标": "no",
     "过": "yes",
     "没过": "no",
     "成立": "yes",
@@ -432,7 +436,7 @@ def render(
         f'<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
         f"{marks}<title>{html.escape(title)}</title>\n"
-        f"<style>{css}</style>\n{script}{_MATHJAX}\n</head>\n<body>\n<main>\n{body}\n</main>\n</body>\n</html>\n"
+        f"<style>{css}{page_look.wide_css()}</style>\n{script}{_MATHJAX}\n</head>\n<body>\n<main>\n{body}\n</main>\n</body>\n</html>\n"
     )
     return page, missing + renderer.missing
 
@@ -642,7 +646,7 @@ def review_short(folder: Path, root: Path) -> str:
         card = _card_of(folder.relative_to(root).as_posix(), root)
         line = lines.get(card)
         book = short_name(str(line.get("zh", ""))) if isinstance(line, dict) else ""
-    return f"{short_name(book) or folder.parent.parent.name}正式评审"
+    return f"{short_name(book) or folder.parent.parent.name}总评审"
 
 
 def _first_day(root: Path, path: str) -> str:
