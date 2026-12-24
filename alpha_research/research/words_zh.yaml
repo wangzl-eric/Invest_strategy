@@ -1,0 +1,75 @@
+# One word for one thing on the owner's pages (G292; the research lead's table of 2026-12-24).
+# The home pages are to read their labels and their legend from this file, and `home check --reports` is to refuse the old
+# words. Change a word here, never in a page. Nothing here changes a record, a number or a verdict.
+
+result:  # the card as a whole; at most one of these, beside one state
+  pass: {word: 通过, means: 可以放进策略池}
+  fail: {word: 没通过, means: 不能用，原因写在旁边}
+  open: {word: 还没检验, means: 还没有结论}
+
+state:  # where the card stands
+  owner: {word: 等你决定, means: 要你选一样东西才能往下做；选什么、怎么回，就写在标签下面}
+  run: {word: 在做, means: 有人在做，或者主管在复核}
+  queue: {word: 排队, means: 排好了，还没轮到}
+  stop: {word: 停着, means: 现在没人做；为什么停、什么时候重开，写在下面}
+  pick: {word: 可以入池, means: 通过了，还没放进去}
+  pool: {word: 已在策略池, means: 已经放进策略池}
+  end: {word: 已结束, means: 不再做了}
+  method: {word: 方法卡, means: 讲方法的卡，本身不做试验}
+
+test:  # what one recorded test said: a sentence or a table cell, never a label of its own
+  PASS: 达标
+  BASE: 基准（留用）
+  FAIL: 不达标
+  FORCED: 总评审不达标
+  PROVISIONAL: 还没定论
+  REVISE: 要修改
+  KILL: 放弃
+  NOT_PROMOTED: 不达标
+
+step:  # the furthest step a card reached
+  idea: 想法
+  eda: 探索
+  precheck: 检验前检查
+  screen: 检验
+  adversarial: 挑错复查
+  review: 总评审
+  pool: 策略池
+
+decision:  # the lead's decision on a card
+  close: 关闭
+  spec: 去做检验
+  screen: 去做检验
+  narrow: 缩小范围再看
+  conditioner: 留作辅助条件
+  parked: 先放着
+  not-run: 不做检验
+
+precheck:
+  clear: 检查放行
+  hold: 检查拦下
+  none: 还没做检验前检查
+
+old:  # a page may no longer write these; the word to write instead
+  没过线: 不达标
+  过了线: 达标
+  过线: 达标
+  没过关: 不达标
+  没采用: 不达标
+  停住: 停着
+  入池备选: 可以入池
+  等主管决定: 在做
+
+shown:  # a record string keeps its words (a Chinese reason is written against it); a page shows these instead
+  正式评审: 总评审
+  对抗性审查: 挑错复查
+  预检放行: 检查放行
+  预检拦下: 检查拦下
+  还没有预检: 还没做检验前检查
+
+allowed:  # phrases that hold an old word and mean something else
+  - 通过线
+  - 超过线
+  - 经过线
+  - 越过线
+  - 穿过线
