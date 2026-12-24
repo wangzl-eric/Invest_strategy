@@ -1,0 +1,67 @@
+id: 2026-12-24_eda_country-bond-carry
+date: 2026-12-24
+title: "EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration"
+question: "When the level of world rates is taken out, do countries differ enough in the slope of their curves, for long enough and in turns, to make a carry position worth its leverage and its cost, and can the return be built from the monthly yields in the lake?"
+status: complete
+kind: eda
+card: IDEA-098
+data_cutoff: 2025-09-30
+inputs:
+  - name: 10-year government bond yields of eight countries (OECD through FRED); monthly averages except Switzerland and Japan, which are month-end readings (found here)
+    dataset: fred/macro/global/native
+    series: [IRLTLT01AUM156N, IRLTLT01CAM156N, IRLTLT01CHM156N, IRLTLT01DEM156N, IRLTLT01FRM156N, IRLTLT01GBM156N, IRLTLT01JPM156N, IRLTLT01SEM156N]
+    read_from: 1955-01-01
+    frequency: monthly
+    check: signed-off
+  - name: 3-month interbank rates of the same eight countries, monthly averages (Australia 1969-11 treated as missing)
+    dataset: fred/macro/global/native
+    series: [IR3TIB01AUM156N, IR3TIB01CAM156N, IR3TIB01CHM156N, IR3TIB01DEM156N, IR3TIB01FRM156N, IR3TIB01GBM156N, IR3TIB01JPM156N, IR3TIB01SEM156N]
+    read_from: 1956-01-01
+    frequency: monthly
+    check: signed-off
+  - name: share price indices of the same eight countries, monthly averages, without dividends
+    dataset: fred/macro/global/native
+    series: [SPASTT01AUM661N, SPASTT01CAM661N, SPASTT01CHM661N, SPASTT01DEM661N, SPASTT01FRM661N, SPASTT01GBM661N, SPASTT01JPM661N, SPASTT01SEM661N]
+    read_from: 1986-11-01
+    frequency: monthly
+    check: signed-off
+  - name: US 3-month bill, 5-year and 10-year Treasury yields (1970 to 1992 are reserved and not read), Baa spread, volatility index as a monthly state
+    dataset: fred/macro/global/native
+    series: [DTB3, DGS5, DGS10, BAA10Y, VIXCLS]
+    read_from: 1993-01-01
+    frequency: daily
+    check: signed-off
+  - name: Moody's Baa and Aaa yields, used only as the spread between the two (added by the second reader; it holds no Treasury)
+    dataset: fred/macro/global/native
+    series: [BAA, AAA]
+    read_from: 1993-01-01
+    frequency: monthly
+    check: signed-off
+  - name: Fed funds rate, US CPI, dollar index, as states
+    dataset: fred/macro/global/native
+    series: [DFF, CPIAUCSL, DTWEXBGS]
+    read_from: 1992-01-01
+    check: signed-off
+  - name: SPY, its trading days only (the calendar of regimes.py)
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY]
+    read_from: 1993-01-29
+    frequency: daily
+    check: signed-off
+  - name: 10-year bond futures of the US, UK, Canada, Japan and Germany, last price of each week
+    dataset: pysystemtrade/futures_chain/pst/native
+    series: [US10, GILT, CAD10, JGB, BUND]
+    read_from: 1993-01-01
+    read_to: 2010-05-31
+    frequency: weekly
+    check: signed-off
+    note: "signed off for weekly and monthly returns and for the years before 2010-06 (SL-001)"
+  - name: NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml)
+    source: NBER Business Cycle Dating Committee
+    series: [NBER]
+    read_from: 1953-07-01
+    check: spot-checked
+report: 2026-12-24_IDEA-098_各国国债互比_数据探索.html
+ideas: [IDEA-098]
+verdict: "Parked (lead, 2026-12-24). The one declared look, seven countries with comparable yields, returns 1987-02 to 2021-12: rank correlation 0.067, t 2.82, one-sided p 0.0024 (ledger 112); 0.076, t 3.05 without the US; no refutation rule fired. Every declared line was recomputed by a second reader with separate code. The positive number is the carry itself: the rank correlation with the later yield change alone is -0.004, so the look shows only that yields did not take the whole carry back, not that steepness predicts bonds. Steepest two minus flattest two earned 0.206 points of yield a year per year of duration before costs (Sharpe 0.39, t 2.0): carry 0.246, later yield changes -0.040 with an error of 0.10. In the 13 years when yields rose it earned 0.077. The carry shrank from 0.48 (1987-1992) to 0.10 (2013-2021) and those last nine years lost 0.07 a year before costs. For 10% volatility the position needs 4.7 times capital in bonds, long plus short, over 1987-2021 and 9.0 times over 2013-2021, with US steep and Australia flat in 61% of months in 2002-2021. Nothing enters a book."
+next_step: "one last step, when the data are in the lake for another reason: a pre-committed test on real futures prices of six countries (AU CA DE FR GB US), after costs, carry and yield change apart, with the unseen returns of 2022-01 to 2025-08 once; futures prices are missing (none verified for AU and FR, the others only to 2010-05) and are not bought for this card alone; closed if not positive after costs"
