@@ -3,7 +3,7 @@
 
 ``python -m knowledge.shared.eda notebook knowledge/studies/2026-12-24_eda_profitable-companies`` builds ``eda.ipynb`` from
 these cells and runs them. No cell gives QUAL's average, yearly or cumulated return over the market: that is the declared
-look, not run. Same-month facts only; no return after a state; nothing is written.
+look, run once (p7_detail.json). Same-month facts only; no return after a state; nothing is written.
 """
 
 import pathlib
@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE))
 #
 # 页面是结论，这一本让你换基金、换年份，看“高盈利”到底有多少进了基金。改了参数那一格，从那里往下按 Shift+Enter。
 #
-# QUAL 平均每年比大盘多赚多少，是事先约定只看一次的检验，还没有做。这里没有算，也请不要在这里算。
+# QUAL 平均每年比同样风险的大盘多赚多少，是事先约定只看一次的检验，已经做过，结果在页面第 8 节。请不要在这里换窗口再算。
 
 # %% [markdown]
 # ## 1. 参数
@@ -187,4 +187,5 @@ nb.table(c.round(3) + 0.0, 2)
 # %%
 load = r["coef"]["RMW"]
 print("一年大约", round(load * 1200 * f.mean(), 2), "个百分点（股票那部分钱）")
+print("改用扣掉大盘以后的平均", round(load * 1200 * after.mean(), 2), "个百分点")
 print("含量按 0.2 算", round(0.2 * 1200 * f.mean(), 2), "个百分点")

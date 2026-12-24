@@ -1,7 +1,7 @@
 """The Chinese exploration page of IDEA-115 (G289, 2026-12-24), from results.json (survey.py) and eda_results.json.
 
 Nothing is computed here but rounding, ratios of saved numbers and the normal curve. No growth curve: neither the factor nor
-QUAL has a model id. QUAL's average return over the market is not on the page: it belongs to the declared look, not run.
+QUAL has a model id. QUAL's average return over the market is in one section only, from p7_detail.json: the declared look, run once.
 Run: PYTHONPATH=. python knowledge/studies/2026-12-24_eda_profitable-companies/build_page.py
 """
 
@@ -37,6 +37,7 @@ CONFIG = {
     "plotlyServerURL": "",
     "displayModeBar": False,
 }
+L = json.loads((HERE / "p7_detail.json").read_text())["P7-1"]  # the one look
 _n = {"图": 0, "表": 0}
 SWIPE = "<span class='ph'>手机上可以左右滑动这张表。</span>"
 
@@ -149,17 +150,29 @@ SOFT = K["softens_the_base_book"]
 LOAD = Q["coef"]["RMW"]
 LEFT = 1 - Q["r2_market"]
 FALL = {f["peak"][:4]: f for f in R["fund_falls"]}
+N21 = R["without_2021"]
+L_SE = (
+    100 * L["vol_year"] / (L["n"] / 12) ** 0.5
+)  # one standard error of the look's yearly mean
+L_YEAR = {k: 100 * v for k, v in L["by_year"].items()}
+
+
+def look_without(year):
+    """The look's yearly mean without one year (2014 holds five months)."""
+    n = L["n"] - (5 if year == "2014" else 12)
+    return 12 * (100 * L["mean_month"] * L["n"] - L_YEAR[year]) / n
 
 
 def conclusion():
     return (
-        "<h2 id='s1'>1. 先看结论</h2><div class='box'><ul>"
-        "<li><b>问的是什么：</b>有些人爱买有故事、像彩票的股票，把不赚钱的公司买贵了。那么把股票仓位从“整个大盘”换成“赚钱多的公司”，能不能赚到这些人多付的钱，恐慌时又少跌一点？能直接买的是一只高盈利公司基金，代码 QUAL。</li>"
-        f"<li><b>现象本身看得到。</b>买赚钱多的公司、同时卖空赚钱少的公司，1993 年 1 月到 2025 年 7 月，扣掉大盘的影响以后平均每年赚 {nm(A['mean'], 1)}%；去掉 2000 到 2002 年还有 {nm(NO['after']['mean'], 1)}%（不占本金，没扣成本，波动分别是一年 {nm(A['vol'], 1)}% 和 {nm(NO['after']['vol'], 1)}%）。</li>"
-        f"<li><b>可是只能买、不能卖空的基金，几乎就是大盘。</b>QUAL 每月涨跌的 {100 * Q['r2_market']:.0f}% 由大盘决定。上面那种买卖每多赚 1%，QUAL 只多涨 {nm(LOAD, 2)}%。照它过去的平均算，一年大约值 {nm(P['a_year'], 1)} 个百分点，还只是股票那部分钱。</li>"
-        f"<li><b>它也不更抗跌。</b>2020 年春天标普 500 基金跌 {nm(-X['SPY'], 1)}%，QUAL 跌 {nm(-X['QUAL'], 1)}%；2022 年是 {nm(-FALL['2022']['SPY'], 1)}% 对 {nm(-FALL['2022']['QUAL'], 1)}%。底仓（一直拿着、以短期国债和公司债为主的组合）2014 年以后最难受的 {SOFT['worst_months']} 个月里，它比同样风险的大盘好一半、差一半。</li>"
-        f"<li><b>建议：关闭这个想法，底仓不用改。</b>底仓平均只有 {nm(B['SPY_mean'], 1)}% 的钱在标普 500 基金里，全部换掉，照上面的算法一年多不出 0.01 个百分点，它真正怕的债券下跌也没有变化。看起来，多付的钱主要在小公司、在要卖空的那一边，大公司基金够不着。</li></ul></div>"
-        "<p class='kind'>这一页是数据探索，不是回测。QUAL 平均每年比同样风险的大盘多赚还是少赚，这里没有算，也没有写：那是事先约定只能看一次的检验，还没有做。所以这一页说的是“它拿到了多少这种收益”，不是“它赚了多少”。</p>"
+        "<h2 id='s1'>1. 先看结论</h2><div class='box'>"
+        "<p><b>问的是什么：</b>有些人爱买有故事、像彩票的股票，把不赚钱的公司买贵了。那么把股票仓位从“整个大盘”换成“赚钱多的公司”，能不能赚到这些人多付的钱，恐慌时又少跌一点？能直接买的是一只高盈利公司基金，代码 QUAL。</p><ul>"
+        f"<li><b>现象看得到，但一半多来自两段行情。</b>买赚钱多的公司、同时卖空赚钱少的公司，1993 年 1 月到 2025 年 7 月，扣掉大盘的影响以后平均每年赚 {nm(A['mean'], 1)}%。去掉网络股破灭的 2000 到 2002 年，还有 {nm(NO['after']['mean'], 1)}%；再去掉 2021 年，剩 {nm(N21['and_2000_02']['mean'], 1)}%。（不占本金，没扣成本；波动分别是一年 {nm(A['vol'], 1)}%、{nm(NO['after']['vol'], 1)}% 和 {nm(N21['and_2000_02']['vol'], 1)}%。）</li>"
+        f"<li><b>只能买、不能卖空的基金，只拿到一小点。</b>上面那种买卖每多赚 1%，QUAL 只多涨 {nm(LOAD, 2)}%。照过去的平均算，一年大约值 {nm(P['a_year'], 1)} 到 {nm(P['a_year_after_market'], 1)} 个百分点，还只是股票那部分钱。它每月的涨跌有 {100 * Q['r2_market']:.0f}% 由大盘决定。</li>"
+        f"<li><b>实际赚到的，也分不清是不是零。</b>事先约定只看一次的检验做了：2014 年 8 月到 2021 年 12 月，QUAL 平均每年比同样风险的标普 500 多赚 {nm(100 * L['mean_year'], 1)} 个百分点，误差却有 {nm(L_SE, 1)}。去掉最好的 2015 年，就变成 {sg(look_without('2015'), 1)}。</li>"
+        f"<li><b>它也不更抗跌。</b>2020 年春天标普 500 基金跌 {nm(-X['SPY'], 1)}%，QUAL 跌 {nm(-X['QUAL'], 1)}%；2022 年是 {nm(-FALL['2022']['SPY'], 1)}% 对 {nm(-FALL['2022']['QUAL'], 1)}%。底仓（一直拿着、以短期国债和公司债为主的组合）2014 年以后最难受的 {SOFT['worst_months']} 个月里，它 7 个月比同样风险的大盘好，7 个月更差。</li>"
+        f"<li><b>建议：关闭这个想法，底仓不用改。</b>底仓平均只有 {nm(B['SPY_mean'], 1)}% 的钱在标普 500 基金里，全部换掉，照上面的算法一年只多约 0.01 个百分点；底仓真正怕的是债券下跌，换了也一样。多付的钱看起来主要在小公司、在要卖空的那一边，大公司基金够不着。</li></ul></div>"
+        "<p class='kind'>这一页是数据探索，不是回测。第 8 节是那一次事先约定的检验，其余各节都只看同一个月里的事。</p>"
     )
 
 
@@ -207,7 +220,7 @@ def fund():
         f"大盘以外的那 {100 * LEFT:.0f}%，盈利因子也只解释了不到十分之一",
         fig,
         f"QUAL 每月的涨跌先拿掉跟着大盘走的 {100 * Q['r2_market']:.0f}%，剩下的 {100 * LEFT:.0f}% 当作 100，看是什么让它动。“大小、贵贱”指小公司对大公司、便宜公司对贵公司。{Q['n']} 个月，2013 年 8 月到 2025 年 7 月。",
-        f"它和大盘不一样的地方，八成以上说不清，多半是具体挑了哪些公司，既不是盈利因子，也不是大型科技股。科技股比大盘多涨多少，单独只解释 {100 * t['tech_alone']:.0f}%，盈利因子单独解释 {100 * t['factor_alone']:.0f}%。所以“QUAL 就是科技股”这个说法不对，“QUAL 就是大盘”更接近事实。",
+        f"它和大盘不一样的地方，八成以上说不清，多半是具体挑了哪些公司，既不是盈利因子，也不是大型科技股。科技股比大盘多涨多少，单独只解释 {100 * t['tech_alone']:.0f}%，盈利因子单独解释 {100 * t['factor_alone']:.0f}%。所以“QUAL 就是科技股”这个说法不对，“QUAL 就是大盘”更接近事实。不过分散买大公司的基金，大多都有九成以上由大盘决定，所以关键不是 97%，是剩下那点里有多少盈利因子。",
         height=210,
         legend=False,
         x="占剩下那部分的比例（%）",
@@ -235,7 +248,7 @@ def fund():
             ],
         ),
         f"“含量”是盈利因子多赚 1% 时，这只基金平均多涨百分之几（大盘、大小、贵贱的影响已经分开）。同样的 {Q['n']} 个月。线段是一个误差，也就是这个数本身有多不稳。看数据前定的线是 0.15。",
-        f"QUAL 是 {nm(LOAD, 3)}，低于 0.15。误差有 {nm(LOAD / Q['t']['RMW'], 2)}，所以不能断定它真的在线以下；但就算取 0.2，一年也只值 {nm(0.2 * F['mean'], 1)} 个百分点，放进底仓不到 0.02 个百分点，结论不变。日用品基金含 {nm(fs['XLP']['coef']['RMW'], 2)}，可它也只有大盘六成的涨跌，是另一种东西。",
+        f"QUAL 是 {nm(LOAD, 3)}，低于 0.15。误差有 {nm(LOAD / Q['t']['RMW'], 2)}，所以不能断定它真的在线以下；但就算取 0.2，一年也只值 {nm(0.2 * F['mean'], 1)} 到 {nm(0.2 * A['mean'], 1)} 个百分点，放进底仓不到 0.02 个百分点，结论不变。日用品基金含 {nm(fs['XLP']['coef']['RMW'], 2)}，可它也只有大盘六成的涨跌，是另一种东西。",
         legend=False,
         y="盈利因子的含量",
     )
@@ -277,7 +290,7 @@ def fund():
         "<div class='math'><math xmlns='http://www.w3.org/1998/Math/MathML' display='block'><semantics><mrow><mi>g</mi><mo>=</mo><mi>b</mi><mo>·</mo><mover><mi>F</mi><mo>¯</mo></mover><mo>=</mo>"
         f"<mn>{LOAD:.3f}</mn><mo>×</mo><mn>{F['mean']:.2f}</mn><mi>%</mi><mo>≈</mo><mn>{P['a_year']:.2f}</mn><mi>%</mi></mrow>"
         f"<annotation encoding='application/x-tex'>g=b\\cdot\\bar F={LOAD:.3f}\\times {F['mean']:.2f}\\%\\approx {P['a_year']:.2f}\\%</annotation></semantics></math></div>"
-        f"<p class='kind'><b>符号说明：</b><i>g</i> 是一年大约多出的收益；<i>b</i> 是含量；<i>F</i> 上面一横是盈利因子平均一年的收益，1993 年 1 月到 2025 年 7 月，没扣成本。只用 2013 年 8 月以后的平均，是 {nm(P['a_year_2013'], 2)}%。放进 60% 股票、40% 国债的组合，把股票全换掉，约 {nm(P['whole_fund_in_60_40'], 2)}%。这个算法没有用到 QUAL 自己赚了多少。</p>"
+        f"<p class='kind'><b>符号说明：</b><i>g</i> 是一年大约多出的收益；<i>b</i> 是含量；<i>F</i> 上面一横是盈利因子平均一年的收益，1993 年 1 月到 2025 年 7 月，没扣成本。换成扣掉大盘以后的平均（{nm(A['mean'], 2)}%），是 {nm(P['a_year_after_market'], 2)}%：和同样风险的大盘比，这个更对得上。只用 2013 年 8 月以后的平均，是 {nm(P['a_year_2013'], 2)}%。放进 60% 股票、40% 国债的组合，把股票全换掉，约 {nm(P['whole_fund_in_60_40'], 1)}% 到 {nm(0.6 * P['a_year_after_market'], 1)}%。这个算法没有用到 QUAL 自己赚了多少。</p>"
     )
     return "<h2 id='s3'>3. 基金里到底有多少“高盈利”</h2>" + c1 + c2 + f + c3
 
@@ -326,7 +339,7 @@ def dist():
         )
 
     t = table(
-        "最差和最好的月份、日子，旁边是同一天的大盘",
+        "最差和最好的月份、日子，旁边是同一个月或同一天的大盘",
         ["名次", "最差的月", "最好的月", "最差的日", "最好的日"],
         [
             [
@@ -400,7 +413,7 @@ def macro():
         "大盘跌得最狠的月份它最赚，但股债一起跌的时候，扣掉大盘就什么都不剩",
         fig,
         "每组是这类月份里盈利因子当月的平均收益，括号里是月数，线段是一个误差。都是同一个月里的事，不是预测。加息降息指三个月变动超过 0.25 个百分点，信用利差扩大指一个月 0.1 以上，实际利率大升大降指 0.2 以上。",
-        f"大盘最差的 {W['factor']['n']} 个月，它平均赚 {nm(W['factor']['mean'], 1)}%，中位数 {nm(W['factor']['median'], 1)}%。扣掉大盘只剩 {nm(W['after']['mean'], 1)}%。再去掉 2000 到 2002 年，剩下 {W0['after']['n']} 个月就说不清了：大盘那份按整段的 <i>β</i> 扣，平均是 {sg(W0['after']['mean'], 1)}%；按去掉那三年以后的 <i>β</i>（{nm(R['without_2000_02']['beta'])}）扣，是 {sg(W1['mean'], 1)}%，误差 {nm(W1['se'], 1)}。所以恐慌里“钱回到赚钱的公司”，在网络股破灭那次很清楚，别的时候不牢靠。通胀高于 3% 的月份平均多赚一些（{nm(ST['cpi_above_3']['after']['mean'], 1)}% 对 {nm(ST['cpi_below_3']['after']['mean'], 1)}%），误差有 {nm(ST['cpi_above_3']['after']['se'], 1)}，而且一共比了 14 组，不能当真。债券也跌的 {b['factor']['n']} 个月是底仓最怕的，扣掉大盘后平均 {sg(b['after']['mean'], 1)}%，中位数接近零。",
+        f"大盘最差的 {W['factor']['n']} 个月，它平均赚 {nm(W['factor']['mean'], 1)}%，中位数 {nm(W['factor']['median'], 1)}%。扣掉大盘只剩 {nm(W['after']['mean'], 1)}%。</p><p class='means'>恐慌里“钱回到赚钱的公司”，只在网络股破灭那次看得清楚。去掉 2000 到 2002 年，大盘最差的月份剩 {W0['after']['n']} 个，结果要看怎么扣大盘：按整段的 <i>β</i> 扣，平均 {sg(W0['after']['mean'], 1)}%；按去掉那三年以后的 <i>β</i>（{nm(R['without_2000_02']['beta'])}）扣，{sg(W1['mean'], 1)}%，误差 {nm(W1['se'], 1)}。换个算法连正负都变，就不能靠它。</p><p class='means'>股票和债券一起跌的 {b['factor']['n']} 个月是底仓最怕的，扣掉大盘后平均 {sg(b['after']['mean'], 1)}%，中位数接近零。通胀高于 3% 的月份平均多一些（{nm(ST['cpi_above_3']['after']['mean'], 1)}% 对 {nm(ST['cpi_below_3']['after']['mean'], 1)}%），但一共比了 14 组，总会有一两组好看，不能当真。",
         height=640,
         x="当月平均收益（%）",
     )
@@ -433,10 +446,10 @@ def macro():
     ls, mc = R["factor_then_spread"], R["macro_corr"]
     txt = (
         "<p><b>三次衰退：</b>"
-        f"2001 年盈利因子赚 {nm(rc[0]['factor'], 1)}%（大盘 {pc(rc[0]['market'] / 100)}），2008 到 2009 年赚 {nm(rc[1]['factor'], 1)}%（大盘 {pc(rc[1]['market'] / 100)}），2020 年赚 {nm(rc[2]['factor'], 1)}%（大盘 {pc(rc[2]['market'] / 100)}）。三次都没亏，但只有三次，2020 年那次按月算只有两个月。"
+        f"2001 年盈利因子赚 {nm(rc[0]['factor'], 1)}%（大盘 {pc(rc[0]['market'] / 100)}），2008 到 2009 年赚 {nm(rc[1]['factor'], 1)}%（大盘 {pc(rc[1]['market'] / 100)}），2020 年赚 {nm(rc[2]['factor'], 1)}%（大盘 {pc(rc[2]['market'] / 100)}）。三次都没亏，但只有三次，2020 年那次只有两个月（3 月大跌、4 月大涨）。"
         "衰退日期用美国国家经济研究局的定义。</p>"
-        f"<p><b>谁先动。</b>信用利差（评级较低的 Baa 公司债比最高评级 Aaa 多付的利率）扩大时，盈利因子当月略微赚钱，相关 {sg(ls['factor'][0])}；它领先利差一个月的相关是 {sg(ls['factor'][1])}，再往后就没有了。大盘领先一个月的相关是 {sg(ls['market'][1])}，强得多，所以要看信用有没有出事，看大盘就够了。利差是每月的平均数，大盘是月末的数，这本身也会让大盘显得早一点。"
-        f"利率和它几乎没有关系：和实际利率变动的相关是 {sg(mc['real']['factor'])}，和十年期国债收益率变动是 {sg(mc['nominal']['factor'])}。</p>"
+        f"<p><b>谁先动。</b>信用利差（评级较低的 Baa 公司债比最高评级 Aaa 多付的利率）扩大时，盈利因子当月略微赚钱，相关 {sg(ls['factor'][0])}；它比利差早一个月动的相关是 {sg(ls['factor'][1])}，再早就没有了。大盘早一个月动的相关是 {sg(ls['market'][1])}，强得多：想提前看出信用出事，看大盘就够了。（利差是每月的平均数，大盘是月末的数，大盘显得早，一部分是这个原因。）</p>"
+        f"<p><b>利率。</b>利率和它几乎没有关系：和实际利率变动的相关是 {sg(mc['real']['factor'])}，和十年期国债收益率变动是 {sg(mc['nominal']['factor'])}。长期利率上升得快的时候，原本担心 QUAL 会比大盘跌得多：2014 年以后这样的月份有 {K['rates_up']['months']} 个，它和同样风险的标普 500 平均只差 {sg(K['rates_up']['QUAL_less_SPY'])} 个百分点，中位数差 {sg(K['rates_up']['median'])}，看不出这个毛病。</p>"
         "<p class='kind'>实际利率是十年期通胀保值国债的收益率，2003 年起。数据：穆迪 Baa、Aaa 收益率，经 FRED（圣路易斯联储）；版权归穆迪。这里只用两者的差。</p>"
     )
     return "<h2 id='s5'>5. 和宏观的关系</h2>" + c1 + txt + c2
@@ -462,7 +475,7 @@ def eras():
                 y=ys,
                 name=label,
                 marker_color=color,
-                text=[sg(v, 1) for v in ys],
+                text=[nm(v, 1) for v in ys],
                 textposition="outside",
                 cliponaxis=False,
                 customdata=[
@@ -480,10 +493,10 @@ def eras():
         )
     d = R["decade"]
     c1 = chart(
-        "扣掉大盘以后，四个年代都赚钱，不只是网络股那几年",
+        "扣掉大盘以后，四个年代都赚钱，但单看哪一段都不算稳",
         fig,
         "三样东西在每个年代都调到一年 10% 的波动，看平均一年赚多少。大盘是高出现金的部分；都没扣成本。调整用的是整个年代的波动，只为了好比较。",
-        f"大盘最差的 2000 年代，盈利因子原来的收益最高。1990 年代它原来几乎没赚，扣掉大盘才是正的。扣掉大盘后，每段的平均是误差的 {nm(min(v['after']['t'] for v in d.values()), 1)} 到 {nm(max(v['after']['t'] for v in d.values()), 1)} 倍，分开看都不算稳；四段合起来 {A['n']} 个月是 {nm(A['t'], 1)} 倍，去掉 2000 到 2002 年是 {nm(NO['after']['t'], 1)} 倍。",
+        f"大盘最差的 2000 年代，盈利因子原来的收益最高。1990 年代它原来几乎没赚，扣掉大盘才是正的。扣掉大盘后，每段的平均是误差的 {nm(min(v['after']['t'] for v in d.values()), 1)} 到 {nm(max(v['after']['t'] for v in d.values()), 1)} 倍（不到 2 倍就很难说不是运气）；四段合起来 {A['n']} 个月是 {nm(A['t'], 1)} 倍，去掉 2000 到 2002 年是 {nm(NO['after']['t'], 1)} 倍。",
         y="一年的收益（%，10% 波动）",
     )
     y = R["years"]
@@ -506,7 +519,7 @@ def eras():
         f"33 个年份里亏了 {len(lost)} 年，最惨的一年是 1999 年",
         fig,
         "盈利因子扣掉大盘以后每年的收益（每月相加），原来的波动，没扣成本。灰带是经济衰退。2025 年只到 7 月。",
-        f"亏钱的年份是 {'、'.join(lost)} 年。1999 年亏 {nm(-y['1999']['after'], 0)}%，紧接着 2000 到 2002 年三年共赚 {nm(sum(y[k]['after'] for k in ('2000', '2001', '2002')), 0)}%；2021 年是全部年份里最好的一年，赚 {nm(y['2021']['after'], 0)}%。等得起 1999 年的人才拿得到 2000 年。2013 年论文发表以后，平均每年从 {nm(K['after_publication']['before'], 1)}% 降到 {nm(K['after_publication']['after'], 1)}%。",
+        f"亏钱的年份是 {'、'.join(lost)} 年。1999 年亏 {nm(-y['1999']['after'], 0)}%，紧接着 2000 到 2002 年三年共赚 {nm(sum(y[k]['after'] for k in ('2000', '2001', '2002')), 0)}%；2021 年是全部年份里最好的一年，赚 {nm(y['2021']['after'], 0)}%。等得起 1999 年的人才拿得到 2000 年。2013 年论文发表以后，平均每年从 {nm(K['after_publication']['before'], 1)}% 降到 {nm(K['after_publication']['after'], 1)}%；再去掉 2021 年只剩 {nm(N21['since_2013_07']['mean'], 1)}%，和它的误差一样大，分不清是不是零。",
         legend=False,
         y="一年的收益（%）",
     )
@@ -637,7 +650,7 @@ def others():
     c2 = chart(
         "底仓最难受的月份，多半是国债在跌，换一只股票基金帮不上忙",
         fig,
-        f"旧底仓 2014 年以后最差的 {len(bw)} 个月，从左到右由重到轻。旧底仓大部分是短期国债、保值国债和公司债，标普 500 基金平均只占 {nm(B['SPY_mean_2014'], 1)}%。都高出现金，没扣换仓成本。",
+        f"旧底仓 2014 年以后最差的 {len(bw)} 个月，从左到右由重到轻。旧底仓大部分是短期国债、保值国债和公司债，标普 500 基金平均只占 {nm(B['SPY_mean_2014'], 1)}%（2014 年以后；从头算是 {nm(B['SPY_mean'], 1)}%）。都高出现金，没扣换仓成本。",
         f"{len(bw)} 个月里 {n_ief} 个月国债是跌的。QUAL 平均一个月跌 {nm(-SOFT['QUAL'], 1)}%，同样风险的标普 500 跌 {nm(-SOFT['SPY_same_beta'], 1)}%，好坏各一半。股票和国债一起跌的 {SOFT['both_fell_months']} 个月里，QUAL 只有 {SOFT['both_fell_share_QUAL_better']:.0%} 的时候比大盘好。它没有改变底仓害怕的东西。",
         height=360,
         y="当月收益（%）",
@@ -645,10 +658,46 @@ def others():
     return "<h2 id='s7'>7. 和别的东西的关系</h2>" + t + c1 + c2
 
 
+def look():
+    y = L_YEAR
+    best = max(y, key=y.get)
+    fig = go.Figure(
+        go.Bar(
+            x=[f"’{k[2:]}" for k in y],
+            y=list(y.values()),
+            marker_color=[BLUE if v >= 0 else ORANGE for v in y.values()],
+            text=[sg(v, 1) for v in y.values()],
+            textposition="outside",
+            cliponaxis=False,
+            customdata=[look_without(k) for k in y],
+            hovertemplate="%{x}：%{y:.1f} 个百分点<br>去掉这一年，平均每年 %{customdata:.1f}<extra></extra>",
+        )
+    )
+    fig.update_xaxes(type="category", tickangle=0)
+    fig.update_yaxes(range=[-4, 5])
+    c = chart(
+        f"有四年多赚、四年少赚，平均的那一点全靠 {best} 年",
+        fig,
+        "横轴是年份，’14 是 2014 年，只有 8 到 12 月。QUAL 每年比同样风险的标普 500 多赚多少（每月的差额相加），原来的波动，没扣买卖成本，基金年费已经在价格里。",
+        f"{best} 年一年就多 {nm(y[best], 1)} 个百分点，比八年加起来的 {nm(sum(y.values()), 1)} 个还多。去掉它，平均每年是 {sg(look_without(best), 1)}；去掉别的任何一年，平均都还是正的，但最高也只有 {nm(max(look_without(k) for k in y), 1)}，和误差差不多大。",
+        height=300,
+        legend=False,
+        y="多赚（百分点）",
+    )
+    return (
+        "<h2 id='s8'>8. 只看一次的检验：QUAL 到底有没有多赚</h2>"
+        "<p><b>问的是什么。</b>看数据以前就写好，只做一次：每个月底用过去 252 个交易日算出 QUAL 跟着标普 500 动多少，下个月就拿它和同样风险的标普 500（加现金）比，看平均多赚多少。只看到 2021 年 12 月，2022 年以后的平均没有算。</p>"
+        f"<p><b>答案。</b>{L['n']} 个月，2014 年 8 月到 2021 年 12 月，平均每年多 {nm(100 * L['mean_year'], 2)} 个百分点。这个差额自己的波动是一年 {nm(100 * L['vol_year'], 1)}%，所以平均数的误差有 {nm(L_SE, 2)}：平均只有误差的 {nm(L['t'], 1)} 倍（t 值），一般要到 2 倍才算看得清。</p>"
+        f"<p><b>跌的时候呢。</b>标普 500 最差的 {L['months_in_spy_worst_tenth']} 个月，它平均每月还少赚 {nm(-100 * L['mean_in_spy_worst_tenth'], 2)} 个百分点，没有更抗跌。差额累计起来，最深回落过 {nm(-100 * L['largest_fall'], 1)}%。</p>"
+        + c
+        + f"<p><b>这意味着什么。</b>它没有证明这个想法，也没有证明 QUAL 一定不多赚：真有一年 {nm(P['a_year'], 1)} 到 {nm(P['a_year_after_market'], 1)} 个百分点，七年多的数据也看不出来。事先写好的读法是：平均为正但不到误差的 1 倍，什么都不支持。建议不变。</p>"
+    )
+
+
 def data():
     c, g = R["coverage"], R["coverage_factor"]
     return (
-        "<h2 id='s8'>8. 数据从哪来、哪里有问题</h2><ul>"
+        "<h2 id='s9'>9. 数据从哪来、哪里有问题</h2><ul>"
         f"<li><b>盈利因子、大盘、现金：</b>达特茅斯学院 Kenneth French 教授的公开数据库，1993 年 1 月到 2025 年 7 月，{g['months']} 个月、{g['days']:,} 个交易日，没有缺失。每天的数连乘成月，和它自己的月数据最多差 {nm(R['daily_adds_to_monthly'])} 个百分点。更早的年份留给以后的检验，没有打开。</li>"
         f"<li><b>基金：</b>雅虎财经的每日价格，含分红。QUAL 从 {c['QUAL']['first']} 起，{c['QUAL']['days']:,} 天，没有缺失；标普 500 基金从 1993 年起。它和 French 的大盘每月相关 {nm(R['spy_vs_factor_market_month'], 3)}，两家数据对得上。所有数据到 2025 年 9 月 30 日为止。</li>"
         "<li><b>宏观数据：</b>物价、政策利率、国债收益率、美元来自圣路易斯联储的公开数据库（FRED）。</li>"
@@ -663,7 +712,7 @@ def data():
 
 def ideas():
     return (
-        "<h2 id='s9'>9. 能衍生的想法</h2><p>都没有检验过，是看了上面的结果以后才想到的。</p><ol>"
+        "<h2 id='s10'>10. 能衍生的想法</h2><p>都没有检验过，是看了上面的结果以后才想到的。</p><ol>"
         "<li><b>小公司里换一只有盈利门槛的基金。</b>多付的钱主要在不赚钱的小公司里。标普小盘 600 指数要求公司先有利润才能进，罗素 2000 不要求；两只基金都能买，不用卖空，手里也有价格（指数的规则还要核对原文）。谁付钱：买亏钱小公司当彩票的人。推翻它的结果：两只基金的差距，跟着盈利因子动得不比 QUAL 多。</li>"
         "<li><b>把大公司单独拿出来看。</b>下载分大小、分盈利的公开数据，看大公司里赚钱的那一边，比同样风险的大盘到底多赚多少，能看到 1993 年，不受基金年头短的限制。谁付钱：买亏钱大公司的人。推翻它的结果：去掉 2000 到 2002 年就没有了。</li></ol>"
         "<p class='kind'>日用品和低波动基金含的盈利因子更多，但它们首先是涨跌比大盘小的股票，那是另一个已经试过、没有过关的想法，这里不再提。</p>"
@@ -672,8 +721,8 @@ def ideas():
 
 def unknown():
     return (
-        "<h2 id='s10'>10. 还不知道的</h2><ul>"
-        "<li>QUAL 平均每年比同样风险的大盘多赚还是少赚。检验的规则已经写好，没有做。它的涨跌里有八成多说不清的部分，所以结果可能比上面算的 0.5 个百分点好，也可能差；但那要靠选股的运气或别的原因，不能算是“高盈利”给的。</li>"
+        "<h2 id='s11'>11. 还不知道的</h2><ul>"
+        "<li>QUAL 长期到底能不能多赚一点。七年多太短，看不出一年半个百分点的差别；而且它和大盘不同的部分有八成多说不清，就算以后多赚了，也不能都算是“高盈利”给的。</li>"
         "<li>大公司里只买不卖空，长期能剩下多少。要等分开的数据。</li>"
         "<li>好公司现在是不是已经太贵。手里没有估值。</li>"
         "<li>指数换规则的准确日期和现在的名单，没有核对原文。</li>"
@@ -682,7 +731,7 @@ def unknown():
 
 
 def main():
-    parts = [conclusion(), what(), fund(), dist(), macro(), eras(), others(), data(), ideas(), unknown()]  # fmt: skip
+    parts = [conclusion(), what(), fund(), dist(), macro(), eras(), others(), look(), data(), ideas(), unknown()]  # fmt: skip
     heads = [
         "先看结论",
         "这是什么东西",
@@ -691,6 +740,7 @@ def main():
         "和宏观的关系",
         "不同时期",
         "和别的东西的关系",
+        "只看一次的检验",
         "数据从哪来、哪里有问题",
         "能衍生的想法",
         "还不知道的",

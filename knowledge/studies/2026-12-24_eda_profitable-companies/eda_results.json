@@ -57,7 +57,7 @@
     },
     "note": "",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "not_just_technology",
@@ -77,7 +77,7 @@
     },
     "note": "",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.03
   },
   {
     "check": "pays_beyond_2000_02",
@@ -99,7 +99,7 @@
     },
     "note": "percent a year",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "softens_the_base_book",
@@ -131,8 +131,12 @@
     "tier": "predictive",
     "post_hoc": false,
     "status": "undecided",
-    "numbers": {},
-    "note": "the declared look was not run (run_looks.py waits)",
+    "numbers": {
+      "mean": 0.4434,
+      "t": 0.5017,
+      "months": 89
+    },
+    "note": "percent a year, 2014-08 to 2021-12, before costs; a t below 1 supports nothing (plan, section 5, rule 6)",
     "error": null,
     "seconds": 0.0
   },
@@ -155,7 +159,7 @@
     },
     "note": "percent a month; months: 1998-09, 2001-04, 2001-11, 2002-10, 2002-11, 2003-04, 2009-03, 2009-04, 2009-05, 2009-07, 2011-10, 2019-01, 2020-04, 2022-07, 2022-10, 2023-01",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "mania",
@@ -187,7 +191,7 @@
     },
     "note": "no valuation of the fund or of the factor's two sides in the lake",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "rates_up",
@@ -206,7 +210,7 @@
     },
     "note": "percent a month",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "after_publication",

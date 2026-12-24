@@ -6,7 +6,12 @@
 - Result: recommendation **close** (the lead decides; the card's status is unchanged). The profitability factor pays after the market is
   taken out (5.8% a year 1993-2025, 3.6% without 2000-2002, before costs), but QUAL is 97% market and holds 0.125 of the factor (line 0.15).
   Worth about 0.5 points a year on the stock money, about 0.01 in the base book, and it does not soften the book's worst months.
-- The declared look (QUAL against SPY of the same beta) was not run. No look, no trial. Failure review in `eda.md` section 9.
+- Second reader, same day: recomputed the numbers from the raw files, then ran the one declared look once (signal ledger row 111): QUAL less SPY
+  of the same beta, 2014-08 to 2021-12, +0.44 points a year before costs, t 0.50, negative without 2015. It supports nothing; close stands.
+  Failure review in `eda.md` section 9.
+- Repairs: the prize is 0.5 to 0.7 points (the factor after the market is the right average for a same-beta comparison); 2021 named as the
+  factor's second episode; the look's yearly unit; `DGS10` no longer read before 1993 (RES-001 holds 1970 to 1992: the first version loaded
+  1991 and 1992, one value entered one change, none was printed).
 - Slip, corrected before any commit: a first run of the rising-rates check printed one calendar-year sum of QUAL over the market (2022), which
   the plan withholds; the number was removed from code and results.
 - Status: [COMPLETE]

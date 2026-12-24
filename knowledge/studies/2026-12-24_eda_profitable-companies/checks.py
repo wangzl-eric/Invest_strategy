@@ -1,7 +1,7 @@
 """IDEA-115 EDA: profitable companies instead of the whole market. One @eda_check per row of eda_plan.md section 3.
 
 Two rules of the plan are built in: Ken French is read from 1993-01 only (RES-001), and nothing here gives QUAL's average
-return over the market (that is the declared look, run_looks.py, not run). ``fit`` therefore drops the constant of every
+return over the market (that is the declared look: run_looks.py, run once on 2026-12-24, its result in p7_detail.json). ``fit`` therefore drops the constant of every
 regression of a fund.
 """
 
@@ -46,7 +46,15 @@ def french(freq: str) -> pd.DataFrame:
 def reference_months(ids: list) -> pd.DataFrame:
     """FRED monthly series by the month they describe (for same-month facts, never a rule)."""
     c = cutoff()
-    d = research.load("fred", ids, "1991-01-01", c, c)
+    held = [i for i in ids if i == "DGS10"]  # RES-001: no Treasury yield before 1993
+    free = [i for i in ids if i not in held]
+    d = pd.concat(
+        [
+            research.load("fred", s, first, c, c)
+            for s, first in ((free, "1991-01-01"), (held, FIRST))
+            if s
+        ]
+    )
     d = d.assign(m=pd.to_datetime(d["reference_date"]).dt.to_period("M"))
     return d.pivot_table(index="m", columns="id", values="value", aggfunc="last")
 
@@ -409,9 +417,10 @@ def qual_against_same_beta(ctx):
         )
     r = json.loads(f.read_text())[0]
     return Outcome(
-        "holds" if r["difference"] > 0 else "refuted",
-        jd(mean=100 * r["difference"], t=r["t"], months=r["n"]),
-        "percent a year",
+        # plan, section 5, rule 6: above zero with a t below 1 supports nothing
+        "refuted" if r["difference"] <= 0 else "holds" if r["t"] >= 1 else "undecided",
+        jd(mean=1200 * r["difference"], t=r["t"], months=r["n"]),
+        "percent a year, 2014-08 to 2021-12, before costs; a t below 1 supports nothing (plan, section 5, rule 6)",
     )
 
 

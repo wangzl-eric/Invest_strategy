@@ -2,7 +2,7 @@
 
     python knowledge/studies/2026-12-24_eda_profitable-companies/survey.py
 
-QUAL's average return over the market is not computed for output anywhere (eda_plan.md section 1).
+QUAL's average return over the market is not computed here: it is the declared look (run_looks.py, p7_detail.json).
 """
 
 from __future__ import annotations
@@ -204,6 +204,17 @@ def main() -> None:
     out["only_2000_02"] = dict(
         raw=C.mean_t(f[~keep]), after=C.mean_t(C.after_market(f[~keep], m[~keep])[1])
     )
+    # the factor's other big stretch is one year, 2021: how much is left without it (second reader, post hoc)
+    no21 = f.index.year != 2021
+    since = f.index >= "2013-07"
+    out["without_2021"] = {
+        k: C.mean_t(C.after_market(f[on], m[on])[1])
+        for k, on in {
+            "all": no21,
+            "and_2000_02": no21 & keep,
+            "since_2013_07": no21 & since,
+        }.items()
+    }
     out["years"] = {
         str(y): dict(
             raw=comp(f[f.index.year == y]),
@@ -450,6 +461,12 @@ def main() -> None:
         factor_mean_2013=avg13,
         a_year=lo * avg,
         a_year_2013=lo * avg13,
+        # QUAL is compared with SPY at the same beta, so what it is owed is the factor after the market
+        a_year_after_market=lo * out["series"]["factor_after"]["mean"],
+        in_book_after_market=lo
+        * out["series"]["factor_after"]["mean"]
+        * out["book"]["SPY_mean"]
+        / 100,
         in_book=lo * avg * out["book"]["SPY_mean"] / 100,
         in_book_at_10=lo * avg * out["book"]["SPY_mean"] / 100 * 10 / volb,
         whole_fund_in_60_40=lo * avg * 0.6,
