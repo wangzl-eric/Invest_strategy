@@ -2273,8 +2273,9 @@ class Desk:
         pooled = any(c.tier == "pool" and c.items for c in cards) and any(
             i.tier == "pool" for i in chosen
         )
-        asked = "现有池子已经勾上。再点一条策略，马上回答。" if pooled else "点一条策略，马上回答。"
-        head = f'<div class="bkhead"><h1>再放一条策略，值不值？</h1><p>{asked}</p></div>'
+        # with nothing ticked the answer's own column says what a click does: not twice
+        asked = "现有池子已经勾上。再点一条策略，马上回答。" if pooled else "点一条策略，马上回答。" * bool(chosen)
+        head = f'<div class="bkhead"><h1>再放一条策略，值不值？</h1>{f"<p>{asked}</p>" * bool(asked)}</div>'
         body = (
             f'<style>{page_look.desk_css()}{CSS}</style><div class="bkcols">'
             + head

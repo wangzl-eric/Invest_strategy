@@ -124,6 +124,23 @@ def test_each_months_sizes_are_those_worked_by_hand(three, method):
     assert out.times.equals(out.path.iloc[-1]) and out.most.equals(out.path.max())
 
 
+def test_the_correlations_are_read_from_every_month_before_not_only_the_months_that_size():
+    """Two that moved as one for five years and apart for the next five: the last months still know the first ones."""
+    early = made_up(21, 0.2, 0.16) * (DAYS < "2015-01-01")
+    f = bk.align(
+        {"x": made_up(22, 0.3, 0.05) + early, "y": made_up(23, 0.3, 0.05) + early}
+    )
+    month = MONTHS[-1]
+    assert np.allclose(bk.basket(f).path.loc[month], by_hand(f, month, bk.DEFAULT))
+    per = f.index.to_period("M")
+    before = (1 + f[per < month]).groupby(per[per < month]).prod() - 1
+    # the two windows would say different things: all the months before, high; the last three years alone, about none
+    assert (
+        before.corr().iloc[0, 1] > 0.6
+        and abs(before.iloc[-36:].corr().iloc[0, 1]) < 0.4
+    )
+
+
 @pytest.mark.parametrize("method", list(bk.WEIGHTINGS))
 @pytest.mark.parametrize("cut", ["2014-02-01", "2016-07-01", "2019-12-01"])
 def test_what_happens_later_moves_no_earlier_weight(three, method, cut):
