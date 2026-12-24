@@ -19,10 +19,13 @@ import yaml
 
 from alpha_research.research_pack.__main__ import main as cli
 from alpha_research.research_pack.home import (
+    basket,
     bridge,
     charter,
     curves,
     effort,
+    findings_view,
+    friends,
     page,
     pipeline,
     reports,
@@ -2992,3 +2995,103 @@ def test_a_failed_screen_stays_in_the_related_pages_with_its_day_and_result(home
     block = page._report_block(row, links)
     assert "旧" in block and "（2026-12-16 检验，没过线）" in block
     assert "还有 4 页" in block  # the limit cuts the others, never a recorded run
+
+
+# ---- G272 step 2: one light look, a dark one for the dashboard's frame, no cut sentence, one verdict -----------------
+def _tokens(selector):
+    """The colour tokens of one rule of the page's style sheet."""
+    block = re.search(
+        rf"^{re.escape(selector)} {{(.*?)}}", page.CSS, re.M | re.S
+    ).group(1)
+    return dict(re.findall(r"--([a-z0-9]+): (#[0-9a-fA-F]{6}|rgba\([^)]*\))", block))
+
+
+def _contrast(one, other):
+    def light(colour):
+        parts = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        parts = [
+            p / 12.92 if p <= 0.03928 else ((p + 0.055) / 1.055) ** 2.4 for p in parts
+        ]
+        return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+    a, b = sorted((light(one), light(other)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
+
+@pytest.mark.parametrize("selector", [".rh", ".rh.rh-dark"])
+def test_every_text_colour_reads_on_every_ground(selector):
+    t = {**_tokens(".rh"), **_tokens(selector)}
+    for text in ("tx", "tx2", "tx3", "blue", "green", "red", "amber"):
+        for ground in ("bg", "bg2", "card"):
+            assert _contrast(t[text], t[ground]) >= 4.5, (text, ground)
+    assert _contrast(t["amber"], t["you"]) >= 4.5
+    for line in ("c1", "c2", "c3", "c4"):
+        assert _contrast(t[line], t["bg2"]) >= 3, line
+    # the dark set names every colour the light one does, so no light colour shows through in the frame
+    assert set(_tokens(".rh.rh-dark")) == set(_tokens(".rh"))
+
+
+def test_the_page_is_light_and_the_dashboard_frame_stays_dark(app):
+    light, dark = app.get("/")[2].decode(), app.get("/embed")[2].decode()
+    assert '<div class="rh" id="rh">' in light and "color-scheme:light" in light
+    assert '<div class="rh rh-dark" id="rh">' in dark and "color-scheme:dark" in dark
+    # a page opened by a click inside the frame turns dark by itself; the frame's own page needs no script for it
+    assert "window.top!==window.self" in light
+    assert "window.top!==window.self" not in dark
+    assert "window.top!==window.self" in app.get("/topic/IDEA-205")[2].decode()
+
+
+def test_no_sentence_is_cut():
+    for css in (page.CSS, basket.CSS, findings_view.CSS, findings_view.MARKET_CSS):
+        assert "line-clamp" not in css and "text-overflow" not in css
+        assert not re.search(r"overflow(-y)?:\s*hidden[^}]*line", css)
+
+
+def test_no_inner_scrolling_on_the_overview():
+    for selector in (".rh .rh-ov", ".rh .rh-fill", ".rh .rh-lane .rh-lbody"):
+        for rule in re.findall(rf"{re.escape(selector)}[^{{]*{{([^}}]*)}}", page.CSS):
+            assert "overflow" not in rule and "height" not in rule, selector
+
+
+_ENGLISH = re.compile(
+    r"\b(NOT_PROMOTED|FORCED|NOT_CLEARED|SHADOW|CANDIDATE|BLOCKED|PENDING|PASS|FAIL|KILL|HOLD|TODO|DONE)\b"
+)
+
+
+def _words(html):
+    """What a reader sees: no script, style, tag attribute or folded English record."""
+    html = re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S)
+    html = re.sub(r'<details data-k="org-.*?</details>', " ", html, flags=re.S)
+    return re.sub(r"<[^>]+>", " ", html)
+
+
+def test_no_status_word_is_left_in_english(home):
+    for verdict in ("FORCED", "PASS", ""):
+        v = _pooled(home, verdict)
+        seen = [page.fragment(v, page.Links(picks=v.picks))]
+        seen += [topic_of(home, v, r.id[5:]) for r in v.rows]
+        for html in seen:
+            found = _ENGLISH.search(_words(html))
+            assert not found, (
+                verdict,
+                found.group(),
+                _words(html)[found.start() - 80 :][:200],
+            )
+
+
+def test_a_passed_card_states_it_once_under_its_name(home):
+    text = with_card_line(FILES, "209", PICK)[pipeline.IDEAS].replace(
+        "card-209 — title\n**status: unvalidated",
+        "card-209 — title\n**status: screened-pass",
+    )
+    commit(home.src.repo, {pipeline.IDEAS: text}, "IDEA-209: picked (#10)")
+    v = home.view(NOW)
+    assert by_id(v)["209"].verdict == "通过：可以放进策略池"
+    card = topic_of(home, v, "209")
+    note = by_id(v)["209"].pass_zh
+    assert note
+    shown = friends.card_page(v, by_id(v)["209"], friends.FriendLinks(picks=v.picks))
+    for text in (card, shown):  # the live page and the friends' edition
+        head = text[: text.index('class="rh-steps"')]
+        assert "rh-pill rh-pass" not in head  # the sentence below says it
+        assert text.index("通过：可以放进策略池") < text.index(note)

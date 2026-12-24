@@ -1861,7 +1861,7 @@ def _shelf_html(
 CSS = """
 .rh .rh-bkcols { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; align-items: start; }
 .rh .rh-bkshelf { position: sticky; top: 92px; max-height: calc(100vh - 106px); overflow-y: auto; }
-.rh .rh-bkshelf, .rh .rh-bkt-rest { scrollbar-width: thin; scrollbar-color: #3a3f47 transparent; }
+.rh .rh-bkshelf, .rh .rh-bkt-rest { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .rh .rh-bkw { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--tx2); }
 .rh .rh-bkw select { flex: 1; min-width: 0; background: var(--bg2); color: var(--tx); border: 1px solid var(--line);
   border-radius: 6px; padding: 7px 10px; font: 13px var(--sans); }
@@ -1872,8 +1872,8 @@ CSS = """
 .rh .rh-bki { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; padding: 5px 0; cursor: pointer; }
 .rh .rh-bki input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--blue); flex: none; }
 .rh .rh-bki .rh-tag { margin: 0 2px; }
-.rh .rh-tag.rh-bkpv { color: var(--amber); border-color: rgba(251,191,36,.45); }
-.rh .rh-bkpriv .rh-phead::after { content: var(--private); color: var(--amber); border: 1px solid rgba(251,191,36,.45);
+.rh .rh-tag.rh-bkpv { color: var(--tx); border-color: var(--tx2); }
+.rh .rh-bkpriv .rh-phead::after { content: var(--private); color: var(--tx); border: 1px solid var(--tx2);
   border-radius: 4px; padding: 1px 7px; font-size: 11px; }
 .rh .rh-bky { color: var(--tx2); white-space: nowrap; }
 .rh .rh-bkshelf .rh-gtools { margin: 14px 0 0; }
@@ -1884,7 +1884,7 @@ CSS = """
 .rh .rh-bkout[aria-busy=true] { opacity: .45; }
 .rh .rh-bkhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px 16px; flex-wrap: wrap; }
 .rh .rh-bksay { font-size: 16px; font-weight: 600; line-height: 1.5; margin: 0; flex: 1 1 380px; }
-.rh .rh-bkb { background: var(--bg2); color: var(--blue); border: 1px solid rgba(77,166,255,.45); border-radius: 6px;
+.rh .rh-bkb { background: var(--bg2); color: var(--blue); border: 1px solid var(--sayline); border-radius: 6px;
   padding: 7px 14px; font: 600 13px var(--sans); cursor: pointer; white-space: nowrap; }
 .rh td .rh-bkb { padding: 3px 10px; font-weight: 500; font-size: 12px; }
 .rh .rh-bkb:hover { background: var(--hover); }
@@ -1897,7 +1897,7 @@ CSS = """
 .rh .rh-bkm th, .rh .rh-bkm td:first-child { word-break: keep-all; }
 .rh .rh-bkm tr:hover td { background: none; }
 .rh .rh-bkm td { border: 1px solid var(--card); }
-.rh .rh-bkci { display: block; font-size: 11px; color: #c8ccd4; }
+.rh .rh-bkci { display: block; font-size: 11px; color: var(--tx2); }
 .rh .rh-bksize th { white-space: normal; word-break: keep-all; vertical-align: bottom; }
 .rh .rh-bksize td:first-child { min-width: 84px; word-break: keep-all; }
 .rh .rh-bksize td:nth-child(2) { min-width: 168px; }

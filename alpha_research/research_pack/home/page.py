@@ -59,24 +59,35 @@ BUCKET_NOTE = {
 
 CSS = """
 /* The research home page (G213). Every rule sits under .rh and every class starts rh- (the renderer adds the prefix), so
-   the page can be mounted inside another app without touching it. Tokens are the IBKR Analytics app's
-   (dashboard/frontend/assets/custom.css): dark surfaces, Inter, one blue accent, the same status colours. */
-.rh { --bg: #0f1115; --bg2: #14171c; --card: #181b1f; --hover: #1e2228; --line: #2a2e35; --line2: #22262b;
-  --tx: #e4e6eb; --tx2: #9094a1; --tx3: #6b7280; --blue: #4da6ff; --green: #34d399; --red: #f87171;
-  --amber: #fbbf24; --purple: #a78bfa; --r: 8px;
-  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  background: var(--bg); color: var(--tx); font: 14px/1.55 var(--sans); min-height: 100vh;
+   the page can be mounted inside another app without touching it. Light (G272, DX183): white paper, thin rules, the
+   system font with PingFang SC. Colour says only three things: what waits on the owner (amber), a passed gate (green)
+   and a failed one (red); every other status is plain words. .rh-dark is the same page for /embed, which sits in the
+   dark IBKR Analytics app: its grounds are that app's (dashboard/frontend/assets/custom.css). Below the tokens a colour
+   is fixed only where it is the same in both: the saved growth chart, which stays white. */
+.rh { --bg: #ffffff; --bg2: #f2f4f7; --card: #ffffff; --hover: #f2f4f7; --line: #d5dbe4; --line2: #e3e7ee;
+  --tx: #18202c; --tx2: #566173; --tx3: #667085; --blue: #1553a8; --blue2: #0c3a75; --green: #17703f; --red: #ad2f27;
+  --amber: #8f4a00; --you: #ffefcc; --say: #eef4fc; --sayline: #c3d6ef; --veil: rgba(255,255,255,.92);
+  --c1: #257de0; --c2: #c2650f; --c3: #00896b; --c4: #6a4ce2;
+  --k1: #257de0; --k2: #f47230; --k3: #00b894; --k4: #f2a600; --k5: #8a94a6; --r: 4px;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --num: "DIN Alternate", -apple-system, "PingFang SC", sans-serif;
+  background: var(--bg); color: var(--tx); font: 14px/1.6 var(--sans); min-height: 100vh;
   -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; text-align: left; }
+.rh.rh-dark { --bg: #0f1115; --bg2: #14171c; --card: #181b1f; --hover: #1e2228; --line: #2a2e35; --line2: #22262b;
+  --tx: #e6eaf0; --tx2: #9aa6b6; --tx3: #8b94a3; --blue: #7db4ff; --blue2: #a9ccff; --green: #6fce97; --red: #ff938a;
+  --amber: #ffc46b; --you: #3a2c10; --say: rgba(125,180,255,.10); --sayline: rgba(125,180,255,.35);
+  --veil: rgba(15,17,21,.85); --c1: #4da6ff; --c2: #fbbf24; --c3: #34d399; --c4: #a78bfa;
+  --k1: #4da6ff; --k2: #fb923c; --k3: #34d399; --k4: #fbbf24; --k5: #6b7280; }
 .rh *, .rh *::before, .rh *::after { box-sizing: border-box; }
 .rh a { color: var(--blue); text-decoration: none; }
-.rh a:hover { color: #80bfff; text-decoration: underline; }
+.rh a:hover { color: var(--blue2); text-decoration: underline; }
 .rh h1, .rh h2, .rh h3, .rh h4 { color: var(--tx); font-weight: 600; letter-spacing: -0.01em; margin: 0; line-height: 1.35; }
 .rh h3 { font-size: 15px; margin: 18px 0 6px; }
 .rh p { margin: 6px 0; }
 .rh ul, .rh ol { margin: 6px 0; padding-left: 20px; }
-.rh code { color: var(--purple); font-size: 0.9em; }
+.rh code { color: var(--tx2); font-size: 0.9em; }
 .rh small { color: var(--tx2); font-size: 0.6em; font-weight: 500; margin-left: 3px; }
-.rh .rh-warn { color: var(--amber); }
+.rh .rh-warn { color: var(--tx); font-weight: 600; }
 .rh .rh-mute { color: var(--tx2); }
 .rh .rh-small { font-size: 12px; }
 .rh .rh-n { text-align: right; white-space: nowrap; }
@@ -84,15 +95,15 @@ CSS = """
 .rh .rh-tabin, .rh .rh-sbx { position: absolute; opacity: 0; pointer-events: none; }
 
 /* top bar: title, live mark, read time and the tabs */
-.rh .rh-top { position: sticky; top: 0; z-index: 20; background: var(--bg2); border-bottom: 1px solid var(--line2); }
+.rh .rh-top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
 .rh .rh-top .rh-in { max-width: 1440px; margin: 0 auto; padding: 8px 20px 0; display: flex; flex-wrap: wrap;
   align-items: center; gap: 4px 16px; }
 .rh .rh-brand { font-size: 17px; font-weight: 600; white-space: nowrap; color: var(--tx); }
 .rh .rh-brand a { color: var(--tx); }
 .rh .rh-live { font-size: 12px; color: var(--tx2); white-space: nowrap; }
-.rh .rh-live i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green);
-  box-shadow: 0 0 6px var(--green); margin-right: 6px; vertical-align: 1px; }
-.rh .rh-live.rh-off i { background: var(--tx3); box-shadow: none; }
+.rh .rh-live i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c3);
+  margin-right: 6px; vertical-align: 1px; }
+.rh .rh-live.rh-off i { background: var(--tx3); }
 .rh .rh-stamp { font-size: 12px; color: var(--tx3); flex: 1 1 260px; }
 .rh .rh-tabs { flex: 1 0 100%; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
 .rh .rh-tabs label, .rh .rh-tabs a { display: inline-block; padding: 8px 12px 9px; font-size: 13px; font-weight: 500;
@@ -111,7 +122,7 @@ CSS = """
 .rh .rh-panel { background: var(--card); border: 1px solid var(--line2); border-radius: var(--r); padding: 14px 16px;
   margin-bottom: 14px; min-width: 0; }
 .rh .rh-phead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-.rh .rh-phead h2 { font-size: 13px; font-weight: 600; color: var(--tx2); text-transform: uppercase; letter-spacing: 0.06em; }
+.rh .rh-phead h2 { font-size: 17px; font-weight: 600; color: var(--tx); }
 .rh .rh-phead .rh-sub { font-size: 12px; color: var(--tx3); margin: 0; }
 .rh .rh-read { font-size: 12px; color: var(--tx2); border-left: 2px solid var(--line); padding: 2px 0 2px 10px; margin: 10px 0 4px; }
 .rh .rh-read b { color: var(--tx); font-weight: 600; }
@@ -124,26 +135,22 @@ CSS = """
 .rh details > .rh-body { padding: 4px 12px 10px; }
 .rh .rh-scroll { overflow-x: auto; }
 .rh table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.rh th { color: var(--tx2); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
-  text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.rh th { color: var(--tx2); font-weight: 500; font-size: 12px; text-align: left; padding: 7px 10px;
+  border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--bg2); }
 .rh td { padding: 6px 10px; border-bottom: 1px solid var(--line2); vertical-align: top; }
 .rh tr:hover td { background: var(--hover); }
 .rh .rh-tag { display: inline-block; font-size: 11px; color: var(--tx2); border: 1px solid var(--line); border-radius: 4px;
   padding: 0 6px; margin-right: 4px; white-space: nowrap; }
-.rh .rh-tag.rh-rec { color: var(--blue); border-color: rgba(77,166,255,.45); }
+.rh .rh-tag.rh-rec { color: var(--tx); border-color: var(--tx2); }
 
-/* status pills: a dot and a word, never colour alone */
-.rh .rh-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; line-height: 1;
-  padding: 4px 8px; border-radius: 999px; white-space: nowrap; color: var(--tx2); background: rgba(144,148,161,.12); }
-.rh .rh-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.rh .rh-pill.rh-owner, .rh .rh-pill.rh-blocked { color: var(--amber); background: rgba(251,191,36,.13); }
-.rh .rh-pill.rh-lead, .rh .rh-pill.rh-review, .rh .rh-pill.rh-pick, .rh .rh-pill.rh-pool { color: var(--blue); background: rgba(77,166,255,.13); }
-.rh .rh-pill.rh-run, .rh .rh-pill.rh-running, .rh .rh-pill.rh-pass { color: var(--green); background: rgba(52,211,153,.13); }
-.rh .rh-pill.rh-queue, .rh .rh-pill.rh-queued { color: var(--purple); background: rgba(167,139,250,.13); }
-.rh .rh-pill.rh-stop { color: var(--tx2); }
-.rh .rh-pill.rh-end, .rh .rh-pill.rh-done, .rh .rh-pill.rh-method { color: var(--tx3); background: transparent; border: 1px solid var(--line); }
-.rh .rh-pill.rh-fail { color: var(--red); background: rgba(248,113,113,.13); }
-.rh .rh-pill.rh-other { color: var(--amber); background: rgba(251,191,36,.10); }
+/* status: the word in a thin frame. Colour only where it means something (G272): what waits on the owner, a passed
+   gate, a failed one. */
+.rh .rh-pill { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; line-height: 1;
+  padding: 4px 8px; border-radius: 999px; white-space: nowrap; color: var(--tx2); border: 1px solid var(--line); }
+.rh .rh-pill.rh-blocked { color: var(--tx); border-color: var(--tx2); }
+.rh .rh-pill.rh-owner { color: var(--amber); background: var(--you); border-color: var(--you); }
+.rh .rh-pill.rh-pass { color: var(--green); border-color: var(--green); }
+.rh .rh-pill.rh-fail { color: var(--red); border-color: var(--red); }
 .rh .rh-keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 
 /* overview: tiles, then the questions and the board side by side, all on the first screen */
@@ -152,13 +159,11 @@ CSS = """
   border-radius: var(--r); padding: 10px 14px; min-width: 0; }
 .rh .rh-tile:hover { border-top-color: var(--blue); }
 .rh .rh-tile.rh-hot { border-top-color: var(--amber); }
-.rh .rh-tlab { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tx2); }
-.rh .rh-val { font-size: 26px; font-weight: 600; line-height: 1.25; margin: 2px 0; }
+.rh .rh-tlab { font-size: 12px; font-weight: 500; color: var(--tx2); }
+.rh .rh-val { font: 600 28px/1.25 var(--num); margin: 2px 0; }
 .rh .rh-tile .rh-note { font-size: 12px; color: var(--tx3); line-height: 1.45; }
-.rh .rh-ov { display: grid; grid-template-columns: minmax(300px, 4fr) minmax(0, 9fr); gap: 12px;
-  height: max(440px, calc(100vh - 248px)); }
-.rh .rh-ov > .rh-panel { display: flex; flex-direction: column; margin: 0; min-height: 0; }
-.rh .rh-fill { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.rh .rh-ov { display: grid; grid-template-columns: minmax(300px, 4fr) minmax(0, 9fr); gap: 12px; align-items: start; }
+.rh .rh-ov > .rh-panel { display: flex; flex-direction: column; margin: 0; }
 .rh .rh-asks, .rh .rh-qs { display: grid; gap: 8px; }
 .rh .rh-ask { background: var(--bg2); border: 1px solid var(--line2); border-left: 3px solid var(--amber);
   border-radius: 6px; padding: 10px 12px; }
@@ -166,7 +171,7 @@ CSS = """
 .rh .rh-ask .rh-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--tx3); }
 .rh .rh-ask .rh-meta b { color: var(--tx2); }
 .rh .rh-ask .rh-q { font-weight: 600; margin: 4px 0; font-size: 13px; }
-.rh .rh-say { background: rgba(77,166,255,.10); border: 1px solid rgba(77,166,255,.35); border-radius: 6px;
+.rh .rh-say { background: var(--say); border: 1px solid var(--sayline); border-radius: 6px;
   padding: 6px 10px; margin: 6px 0; }
 .rh .rh-say span { display: block; font-size: 11px; color: var(--tx2); }
 .rh .rh-say b { color: var(--blue); font-size: 14px; }
@@ -178,7 +183,7 @@ CSS = """
 .rh .rh-lane > header { display: flex; justify-content: space-between; padding: 8px 10px; font-size: 12px; font-weight: 600;
   color: var(--tx2); border-bottom: 1px solid var(--line2); }
 .rh .rh-lane > header .rh-n { color: var(--tx3); }
-.rh .rh-lane .rh-lbody { overflow-y: auto; padding: 8px; min-height: 0; flex: 1 1 auto; }
+.rh .rh-lane .rh-lbody { padding: 8px; flex: 1 1 auto; }
 .rh .rh-chips { display: grid; gap: 6px; }
 .rh a.rh-chip { display: block; background: var(--card); border: 1px solid var(--line2); border-radius: 6px; padding: 7px 9px;
   color: var(--tx); }
@@ -186,8 +191,7 @@ CSS = """
 .rh .rh-top2 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 6px; }
 .rh .rh-top2 > span:last-child { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .rh .rh-id { white-space: nowrap; font-size: 11px; color: var(--tx3); font-family: "JetBrains Mono", SFMono-Regular, Menlo, monospace; }
-.rh .rh-chip .rh-nm { font-size: 12px; margin-top: 4px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical; overflow: hidden; }
+.rh .rh-chip .rh-nm { font-size: 12px; margin-top: 4px; line-height: 1.4; }
 .rh .rh-empty { font-size: 12px; color: var(--tx3); padding: 4px 2px; }
 .rh .rh-lane details { margin: 6px 0 0; background: transparent; border: 0; }
 .rh .rh-lane summary { padding: 4px 2px; font-size: 12px; }
@@ -222,15 +226,16 @@ CSS = """
 .rh .rh-cv .rh-gl { stroke: var(--line2); stroke-width: 1; }
 .rh .rh-cv .rh-one { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
 .rh .rh-cv .rh-bl { fill: none; stroke: var(--tx3); stroke-width: 1; }
-.rh .rh-cv .rh-ln { fill: none; stroke: var(--blue); stroke-width: 1.7; stroke-linejoin: round; }
+.rh .rh-cv .rh-ln { fill: none; stroke: var(--c1); stroke-width: 1.7; stroke-linejoin: round; }
 .rh .rh-cv .rh-fl { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
 .rh .rh-cv .rh-fl.rh-fdash { stroke-dasharray: 5 3; }
 .rh .rh-cv .rh-fref { stroke: var(--tx2); stroke-width: 1; stroke-dasharray: 3 2; }
 .rh .rh-cv .rh-fb { fill: currentColor; }
 .rh .rh-cv .rh-fband { fill: var(--line2); opacity: .6; }
-.rh .rh-f0 { color: var(--tx3); } .rh .rh-f1 { color: var(--blue); } .rh .rh-f2 { color: var(--amber); }
-.rh .rh-f3 { color: var(--green); } .rh .rh-f4 { color: var(--purple); }
-.rh .rh-cv .rh-shot { display: block; width: 100%; height: 100%; object-fit: contain; filter: invert(.92) hue-rotate(180deg); }
+.rh .rh-f0 { color: var(--tx3); } .rh .rh-f1 { color: var(--c1); } .rh .rh-f2 { color: var(--c2); }
+.rh .rh-f3 { color: var(--c3); } .rh .rh-f4 { color: var(--c4); }
+.rh .rh-cv .rh-shot { display: block; width: 100%; height: 100%; object-fit: contain; }
+.rh.rh-dark .rh-cv .rh-shot { filter: invert(.92) hue-rotate(180deg); }
 .rh .rh-sc .rh-cv .rh-shot { position: absolute; inset: 0; }
 .rh .rh-cvbig > div { height: 100%; }
 .rh .rh-atnarrow { display: none; }
@@ -242,27 +247,24 @@ CSS = """
   justify-content: center; text-align: center; padding: 12px 18px; font-size: 12px; color: var(--tx3); }
 .rh .rh-cv .rh-hid { display: none; background: var(--bg2); }
 .rh .rh-cv .rh-neutral b { display: block; color: var(--tx2); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
-.rh .rh-cv .rh-sbl { position: absolute; left: 8px; top: 6px; font-size: 10px; font-weight: 600; color: var(--amber);
-  background: rgba(15,17,21,.85); border: 1px solid rgba(251,191,36,.4); border-radius: 4px; padding: 1px 6px; }
-.rh .rh-cap1 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
+.rh .rh-cv .rh-sbl { position: absolute; left: 8px; top: 6px; font-size: 11px; font-weight: 600; color: var(--tx);
+  background: var(--veil); border: 1px solid var(--tx2); border-radius: 4px; padding: 1px 6px; }
+.rh .rh-cap1 { flex: none; }
 .rh .rh-sc .rh-flg { font-size: 11px; gap: 1px 10px; margin: 0; }
 .rh .rh-cv .rh-sbl.rh-xpl { color: var(--tx2); border-color: var(--line); }
 .rh .rh-cv .rh-miss { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-size: 12px; color: var(--amber); padding: 12px; text-align: center; }
+  font-size: 12px; color: var(--tx2); padding: 12px; text-align: center; }
 .rh .rh-sc .rh-in2 { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1 1 auto; }
-.rh .rh-sc .rh-nm { font-size: 13px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical; overflow: hidden; }
+.rh .rh-sc .rh-nm { font-size: 14px; font-weight: 600; line-height: 1.45; }
 .rh .rh-sc .rh-earn { font-size: 12px; color: var(--tx2); }
 .rh .rh-passn { font-size: 12px; line-height: 1.5; color: var(--tx2); margin: 4px 0; }
 .rh .rh-edge { font-size: 12px; line-height: 1.5; color: var(--tx); border-left: 2px solid var(--line); padding-left: 8px; }
 .rh .rh-edge span { display: block; }
 .rh .rh-edge b { font-weight: 600; margin-right: 6px; }
-.rh .rh-edge .rh-eg b { color: var(--green); } .rh .rh-edge .rh-ew b { color: var(--amber); } .rh .rh-edge .rh-ep b { color: var(--blue); }
 .rh .rh-edge .rh-en { color: var(--tx2); }
 .rh .rh-nums { display: grid; grid-template-columns: 4fr 4fr 6fr; gap: 4px; margin-top: 2px; }
 .rh .rh-nums div { font-size: 11px; color: var(--tx3); }
-.rh .rh-nums b { display: block; font-size: 15px; color: var(--tx); font-weight: 600; }
-.rh .rh-nums b.rh-neg { color: var(--red); }
+.rh .rh-nums b { display: block; font: 600 17px/1.3 var(--num); color: var(--tx); }
 .rh .rh-nums b.rh-long { font-size: 12.5px; line-height: 1.8; }
 .rh .rh-riv { font-size: 11px; line-height: 1.5; color: var(--tx2); }
 .rh .rh-riv i { font-style: normal; margin-right: 4px; }
@@ -287,10 +289,10 @@ CSS = """
 .rh .rh-chart .rh-x { position: absolute; top: 100%; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--tx3); margin-top: 6px; line-height: 1.25; }
 .rh .rh-chart .rh-x b { color: var(--tx); font-weight: 600; }
 .rh .rh-chart-gap { height: 0; }
-.rh .rh-k1 { background: #4da6ff; } .rh .rh-k2 { background: #fb923c; } .rh .rh-k3 { background: #34d399; }
-.rh .rh-k4 { background: #fbbf24; } .rh .rh-k5 { background: #6b7280; }
+.rh .rh-k1 { background: var(--k1); } .rh .rh-k2 { background: var(--k2); } .rh .rh-k3 { background: var(--k3); }
+.rh .rh-k4 { background: var(--k4); } .rh .rh-k5 { background: var(--k5); }
 .rh #rh-tip { position: fixed; z-index: 50; display: none; pointer-events: none; background: var(--hover); color: var(--tx);
-  border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+  border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: 12px; }
 
 /* team, lists, rules */
 .rh .rh-cards ul { padding-left: 18px; }
@@ -308,12 +310,12 @@ CSS = """
 .rh .rh-steps span:last-child { border-radius: 0 6px 6px 0; }
 .rh .rh-steps .rh-past { color: var(--tx2); }
 .rh .rh-steps .rh-skip { border-style: dashed; opacity: .55; }
-.rh .rh-steps .rh-here { color: var(--bg); background: var(--blue); border-color: var(--blue); font-weight: 600; }
+.rh .rh-steps .rh-here { color: var(--bg); background: var(--tx); border-color: var(--tx); font-weight: 600; }
 .rh .rh-verdict { font-size: 13px; color: var(--tx2); }
 .rh .rh-verdict b { color: var(--tx); }
 .rh .rh-bcw { background: #fff; color: #222; border-radius: var(--r); padding: 12px 14px; margin: 12px 0 2px; }
-.rh .rh-bcw a { color: #1f5fbf; }
-.rh .rh-bcw th { text-transform: none; letter-spacing: 0; font-size: 12px; color: #555; }
+.rh .rh-bcw a { color: #1553a8; }
+.rh .rh-bcw th { font-size: 12px; color: #555; background: none; }
 .rh .rh-bcw td { border-bottom-color: #e6e8ec; }
 .rh .rh-bcw tbody th, .rh .rh-bcw tbody td { white-space: nowrap; }
 .rh .rh-bcw tr:hover td { background: #f6f7f9; }
@@ -327,7 +329,7 @@ CSS = """
 .rh li.rh-ev .rh-rail::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; border-left: 1px solid var(--line); }
 .rh li.rh-ev .rh-rail::after { content: ""; position: absolute; left: 3px; top: 5px; width: 9px; height: 9px; border-radius: 50%;
   background: var(--card); border: 2px solid var(--tx3); }
-.rh li.rh-ev.rh-record .rh-rail::after { background: var(--blue); border-color: var(--blue); }
+.rh li.rh-ev.rh-record .rh-rail::after { background: var(--tx2); border-color: var(--tx2); }
 .rh li.rh-ev .rh-body { padding-bottom: 14px; min-width: 0; }
 .rh li.rh-ev h4 { font-size: 13px; margin: 0 0 3px; }
 .rh li.rh-ev .rh-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 11px; color: var(--tx3); }
@@ -335,10 +337,7 @@ CSS = """
 
 @media (max-width: 1100px) {
   .rh .rh-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .rh .rh-ov { grid-template-columns: 1fr; height: auto; }
-  .rh .rh-ov > .rh-panel { max-height: none; }
-  .rh .rh-fill { max-height: 520px; }
-  .rh .rh-board { min-height: 420px; }
+  .rh .rh-ov { grid-template-columns: 1fr; }
   .rh .rh-charts, .rh .rh-tcols { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
@@ -346,9 +345,7 @@ CSS = """
   .rh .rh-atnarrow { display: block; }
   .rh .rh-top .rh-in, .rh .rh-panes { padding-left: 12px; padding-right: 12px; }
   .rh .rh-tiles { grid-template-columns: 1fr 1fr; }
-  .rh .rh-board { grid-template-columns: 1fr; min-height: 0; }
-  .rh .rh-lane .rh-lbody { max-height: none; overflow: visible; }
-  .rh .rh-fill { max-height: none; overflow: visible; }
+  .rh .rh-board { grid-template-columns: 1fr; }
   .rh li.rh-ev { grid-template-columns: 44px 18px minmax(0, 1fr); gap: 0 6px; }
   .rh .rh-tabs { flex-wrap: wrap; overflow: visible; }
   .rh .rh-tabs label, .rh .rh-tabs a { padding: 6px 9px 7px; }
@@ -1112,7 +1109,9 @@ def _why(row: pipeline.Row, fold: bool = True) -> str:
         )
     if not row.reason:
         return _missing(row, fold)
-    short = pipeline.plain(pipeline.strip_chance(row.reason))
+    short = pipeline.plain(
+        pipeline.strip_chance(row.reason), 1200
+    )  # whole: nothing is cut with "…"
     if not _english(short):
         said = esc(short)
     elif fold:
@@ -2359,6 +2358,12 @@ def _outcome_pill(r: pipeline.Row) -> str:
     return _pill(r.outcome, pipeline.OUTCOME_ZH[r.outcome]) if r.outcome else ""
 
 
+def said_by_verdict(r: pipeline.Row) -> bool:
+    """The verdict sentence opens with the outcome's word, so no pill above it repeats the word (G272)."""
+    word = pipeline.OUTCOME_ZH.get(r.outcome, "")
+    return bool(word) and bool(re.match(rf"{word}(?:：|$)", r.verdict))
+
+
 def _pass_note(r: pipeline.Row) -> str:
     """What 通过 means and that the formal review is still to clear, right under the pill it explains (G287)."""
     return f'<div class="passn">{esc(r.pass_zh)}</div>' if r.pass_zh else ""
@@ -2830,12 +2835,33 @@ def _radios() -> str:
     )
 
 
-def _shell(title: str, inner: str, script: str = "", head: str = "") -> str:
+#: a page reached by a click inside the dashboard's frame (/embed) keeps the frame's dark look
+_FRAMED = (
+    "<script>if(window.top!==window.self){document.getElementById('rh').className+=' rh-dark';"
+    "document.documentElement.style.colorScheme='dark';"
+    "document.documentElement.style.background=document.body.style.background='#0f1115'}</script>"
+)
+
+
+def _shell(
+    title: str,
+    inner: str,
+    script: str = "",
+    head: str = "",
+    dark: bool = False,
+    framed: bool = True,
+) -> str:
+    """One page. Light; ``dark`` is for /embed (why: the comment at the top of ``CSS``). ``framed``: a light page turns
+    dark by itself inside a frame; off for a saved copy and for the friends' edition, which nothing frames.
+    """
+    ground, scheme = ("#0f1115", "dark") if dark else ("#ffffff", "light")
+    root = '<div class="rh rh-dark" id="rh">' if dark else '<div class="rh" id="rh">'
+    root += _FRAMED if framed and not dark else ""
     return (
         '<!doctype html><html lang="zh"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>{esc(title)}</title><style>html,body{{margin:0;background:#0f1115}}{CSS}</style>{head}</head><body>"
-        f'<div class="rh" id="rh">{inner}</div>'
+        f"<title>{esc(title)}</title><style>html,body{{margin:0;background:{ground};color-scheme:{scheme}}}{CSS}</style>"
+        f"{head}</head><body>{root}{inner}</div>"
         + (f"<script>{script}</script>" if script else "")
         + "</body></html>"
     )
@@ -2867,6 +2893,8 @@ def home(
         )
         + f'<div class="rh-panes" id="rh-live"{" data-live=1" if live else ""}>{fragment(v, links, live)}</div>',
         SCRIPT if live else "",
+        dark=embed,
+        framed=live,
     )
 
 
@@ -2970,23 +2998,25 @@ def topic(
     cover = v.covers.get(row.id)
     theme = next((t["zh"] or t["theme"] for t in v.themes if row.id in t["cards"]), "")
     why = _why(row, fold=False)
+    told = said_by_verdict(row)
     head = (
         f'<div class="thead"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　{row.id}'
         + (f"　主题：{esc(theme)}" if theme else "")
         + f"</div><h1>{esc(row.zh or row.slug)}</h1>"
         f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}'
-        + _outcome_pill(row)
+        + ("" if told else _outcome_pill(row))
         + (
             a(f"{links.base}/basket?card={row.id}#rh-bkout", "放进篮子看")
             if row.outcome == "pass" and row.stage != "pool"
             else ""
         )
         + "</div>"
-        + _pass_note(row)
+        + ("" if told else _pass_note(row))
         + f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>'
         f'<div class="verdict"><b>{esc(row.verdict)}</b>'
         + (f"。{why}" if why else "")
         + "</div>"
+        + (_pass_note(row) if told else "")
         + _unread(row)
         + _no_ledger(v)
     )
