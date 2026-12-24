@@ -244,8 +244,16 @@ lines never cuts a recorded test. Two exceptions: a page chosen in `card_reports
 the test) stays on the button, and when the run on the cover has no page the button keeps the old one and the check below
 names it. The check also names a line of `card_reports.yaml` that chooses the page of another run: the button passes it over. Until that day IDEA-037 showed the curve of its formal review and opened a screen of another book, which had failed.
 
-The card tile, the pipeline table and the thread show the two links; the thread adds a 中文 / English switch only when
-both versions of that page exist, and a small 试验明细 link to the research browser's page of the test.
+The card tile and the pipeline table show the two links, on the tile each behind the small mark of its page's kind.
+
+**On the card's page the two are two doors (G272 step 3, 2026-12-24, DX183).** Under the card's name and verdict stand
+探索分析报告 and 回测报告 side by side (one under the other on a phone), each with the mark of its kind, its day, a 中文 /
+English switch only when both versions of that page exist, and the page's own short answer: the lead's 「一句话：」 line,
+else the first paragraph that opens with 「结论：」, there the sentence that starts with 结果 when one does
+(`reports.conclusion`). The words are the page's, never cut or rewritten; a page with neither shows none. A missing page is
+a dashed door that says why. The side column keeps only 相关页面 (the other pages, and the research browser's page of the
+test). The server reads each page as it serves it (an old exploration with its Chinese front) and remembers the sentence
+until `main` or the file moves. The friends' edition has its own card page, without doors.
 
 **A card that has only Markdown** gets its page made from it: `python -m alpha_research.research_pack home pages
 --convert` writes `eda.md` as `…_数据探索.html` and a spec's `report.md` as `…_筛选.html` (a pool spec's as `…_回测.html`)

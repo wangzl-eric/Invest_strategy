@@ -26,6 +26,7 @@ from alpha_research.research_pack.home import (
 from alpha_research.research_pack.home import reports as reports_mod
 from alpha_research.research_pack.home import state
 from alpha_research.research_pack.home.threads import Entry
+from knowledge.shared import page_look
 
 LOG = logging.getLogger(__name__)
 GITHUB = "https://github.com/wangzl-eric/Invest_strategy"
@@ -219,6 +220,8 @@ CSS = """
 .rh .rh-sc > a.rh-go { display: flex; flex-direction: column; flex: 1 1 auto; color: var(--tx); text-decoration: none; }
 .rh .rh-rpts { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 7px 12px 9px; border-top: 1px solid var(--line2);
   font-size: 12px; }
+.rh .rh-tdoor { display: inline-flex; align-items: center; gap: 5px; }
+.rh .rh-tdoor > svg { flex: none; }
 .rh .rh-cv { position: relative; aspect-ratio: 300 / 128; background: var(--bg2); border-bottom: 1px solid var(--line2); }
 .rh .rh-cv svg { display: block; width: 100%; height: auto; }
 .rh .rh-cvbig { aspect-ratio: auto; margin: 12px 0 6px; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
@@ -313,6 +316,23 @@ CSS = """
 .rh .rh-steps .rh-here { color: var(--bg); background: var(--tx); border-color: var(--tx); font-weight: 600; }
 .rh .rh-verdict { font-size: 13px; color: var(--tx2); }
 .rh .rh-verdict b { color: var(--tx); }
+/* the card's two pages (G272): side by side, one under the other on a phone; a missing one is a dashed outline */
+.rh .rh-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.rh .rh-door { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.rh .rh-door:hover { border-color: var(--tx2); }
+.rh .rh-door:focus-within { outline: 3px solid var(--blue); outline-offset: 1px; }
+.rh .rh-door.rh-none, .rh .rh-door.rh-none:hover { border-style: dashed; border-color: var(--line); color: var(--tx2); }
+.rh .rh-door > svg { flex: none; margin-top: 3px; }
+.rh .rh-door.rh-none > svg { opacity: .35; }
+.rh .rh-door > div { min-width: 0; }
+.rh .rh-door p { margin: 0; }
+.rh .rh-door .rh-dname { font-size: 15px; font-weight: 600; color: var(--tx); }
+.rh .rh-door.rh-none .rh-dname { color: var(--tx2); }
+.rh .rh-door .rh-dname a::after { content: ""; position: absolute; inset: 0; }
+.rh .rh-door .rh-dmeta { font-size: 12px; color: var(--tx3); }
+.rh .rh-door .rh-dsaid { margin-top: 3px; font-size: 14px; line-height: 1.6; color: var(--tx); }
+.rh .rh-door .rh-dver { position: relative; z-index: 1; margin-top: 3px; font-size: 12px; }
 .rh .rh-bcw { background: #fff; color: #222; border-radius: var(--r); padding: 12px 14px; margin: 12px 0 2px; }
 .rh .rh-bcw a { color: #1553a8; }
 .rh .rh-bcw th { font-size: 12px; color: #555; background: none; }
@@ -339,6 +359,9 @@ CSS = """
   .rh .rh-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rh .rh-ov { grid-template-columns: 1fr; }
   .rh .rh-charts, .rh .rh-tcols { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .rh .rh-doors { grid-template-columns: 1fr; gap: 8px; }
 }
 @media (max-width: 760px) {
   .rh .rh-atwide { display: none; }
@@ -456,6 +479,13 @@ class Links:
     picks: Dict[str, "reports_mod.Reports"] = field(
         default_factory=dict
     )  # card -> its two pages and the related ones (DX178)
+    reader: Optional[
+        Callable[["reports_mod.Page"], str]
+    ] = None  # set by the server, which can read the pages
+
+    def said(self, p: "reports_mod.Page") -> str:
+        """The page's own short answer for its door (G272); '' when it gives none or nothing can read it."""
+        return self.reader(p) if self.reader else ""
 
     def topic(self, card: str, family: bool = False) -> str:
         return f"{self.base}/topic/{card}" + ("/family" if family else "")
@@ -609,38 +639,67 @@ def _kept_here(p: "reports_mod.Page") -> str:
     return f"（{KEPT_HERE}）" if p.where == "reports" else ""
 
 
-def _report_block(
-    row: pipeline.Row, links: Links, v: Optional["state.View"] = None
-) -> str:
-    """The card's two pages (DX178): the exploration report and the backtest report, each with a 中文 / English switch only
-    when both versions of that page exist; then the card's other pages and the research browser's page of the test.
-    Markdown is not listed."""
+def _mark_of(p: "reports_mod.Page", kind: str) -> str:
+    """The kind of a page as its name says it, else the kind of the door it stands behind."""
+    said = reports_mod.page_kind(p.path, {})
+    if said in page_look.LOOKS and said != "unknown":
+        return said
+    return "explore" if kind == reports_mod.EXPLORATION else "backtest"
+
+
+def _doors(row: pipeline.Row, links: Links, v: Optional["state.View"] = None) -> str:
+    """The card's two pages (DX178) side by side at the top of its page (G272): the exploration and the backtest, each with
+    the mark of its kind and the answer the page itself gives, word for word; a missing one is a dashed outline that says
+    why. A 中文 / English switch only when both versions of that page exist. Markdown is not listed.
+    """
     got = links.picks.get(row.id)
-    out = ['<section class="blk"><div class="bhead"><h2>报告</h2></div>']
+    out = []
     for kind, title in reports_mod.KIND_ZH.items():
         pk = got.get(kind) if got else None
         if pk is None:
-            line = f"<p><b>{title}</b>　<span class='mute'>{_no_page(row, got, kind, v)}</span>"
+            lines = f'<p class="dname">{title}</p><p>{_no_page(row, got, kind, v)}</p>'
             if kind == reports_mod.EXPLORATION and _explored(row):
-                line += f"　{_notebook(row, v, links)}"
-            out.append(line + "</p>")
+                nb = _notebook(row, v, links)
+                lines += f"<p>{nb}</p>" if nb else ""
+            mark = page_look.swatch(
+                "explore" if kind == reports_mod.EXPLORATION else "backtest"
+            )
+            out.append(f'<div class="door none">{mark}<div>{lines}</div></div>')
             continue
         page = pk.versions.get("zh") or pk.page
+        shape = _mark_of(page, kind)
         notes = [
+            ""
+            if shape in ("explore", "backtest")
+            else f"这一页是{reports_mod.KINDS[shape].zh}",
             reports_mod.SHARED_ZH if pk.declared and not pk.page.card else "",
             pk.page.day,
             KEPT_HERE if page.where == "reports" else "",
         ]
-        said = "，".join(filter(None, notes))
-        out.append(
-            f"<p><b>{a(links.page(page), _page_title(row, pk, kind))}</b>"
-            + (f"<br><span class='mute small'>{said}</span>" if said else "")
-            + "</p>"
+        meta = "，".join(filter(None, notes))
+        told = links.said(page)
+        switch = (
+            f'<p class="dver">{a(links.page(pk.versions["zh"]), "中文")} · {a(links.page(pk.versions["en"]), "English")}</p>'
+            if pk.versions
+            else ""
         )
-        if pk.versions:
-            out.append(
-                f"<p>{a(links.page(pk.versions['zh']), '中文')} · {a(links.page(pk.versions['en']), 'English')}</p>"
-            )
+        out.append(
+            f'<div class="door">{page_look.swatch(shape)}<div>'
+            f'<p class="dname">{a(links.page(page), _page_title(row, pk, kind))}</p>'
+            + (f'<p class="dmeta">{meta}</p>' if meta else "")
+            + (f'<p class="dsaid">{esc(told)}</p>' if told else "")
+            + switch
+            + "</div></div>"
+        )
+    return f'<div class="doors">{"".join(out)}</div>'
+
+
+def _report_block(
+    row: pipeline.Row, links: Links, v: Optional["state.View"] = None
+) -> str:
+    """The card's other pages and the research browser's page of its test; its two pages are the doors at the top."""
+    got = links.picks.get(row.id)
+    out = []
     if got and got.related:
         # the pages of recorded runs are never cut off by the limit: a failed screen stays in sight (G287)
         shown = [p for n, p in enumerate(got.related) if n < 8 or reports_mod.run_of(p)]
@@ -650,12 +709,16 @@ def _report_block(
             for p in shown
         )
         more = f"<li class='mute'>还有 {cut} 页</li>" if cut else ""
-        out.append(
-            f"<p class='small mute'>相关页面</p><ul class='small'>{items}{more}</ul>"
-        )
+        out.append(f"<ul class='small'>{items}{more}</ul>")
     if links.test(row):
         out.append(f"<p class='small'>{a(links.test(row), '试验明细（研究浏览器）')}</p>")
-    return "".join(out) + "</section>"
+    if not out:
+        return ""
+    return (
+        '<section class="blk"><div class="bhead"><h2>相关页面</h2></div>'
+        + "".join(out)
+        + "</section>"
+    )
 
 
 def _outputs_block(row: pipeline.Row, v: state.View, links: Links) -> str:
@@ -2600,6 +2663,9 @@ def _tile_reports(
     for kind in reports_mod.KIND_ZH:
         pk = got.get(kind) if got else None
         link = links.report_link(row, kind, _page_title(row, pk, kind))
+        if link:
+            shape = _mark_of(pk.versions.get("zh") or pk.page, kind)
+            link = f'<span class="tdoor">{page_look.swatch(shape)}{link}</span>'
         due = (
             _explored(row)
             if kind == reports_mod.EXPLORATION
@@ -2999,26 +3065,26 @@ def topic(
     theme = next((t["zh"] or t["theme"] for t in v.themes if row.id in t["cards"]), "")
     why = _why(row, fold=False)
     told = said_by_verdict(row)
-    head = (
-        f'<div class="thead"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　{row.id}'
-        + (f"　主题：{esc(theme)}" if theme else "")
-        + f"</div><h1>{esc(row.zh or row.slug)}</h1>"
-        f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}'
-        + ("" if told else _outcome_pill(row))
-        + (
-            a(f"{links.base}/basket?card={row.id}#rh-bkout", "放进篮子看")
-            if row.outcome == "pass" and row.stage != "pool"
-            else ""
-        )
-        + "</div>"
-        + ("" if told else _pass_note(row))
-        + f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>'
-        f'<div class="verdict"><b>{esc(row.verdict)}</b>'
-        + (f"。{why}" if why else "")
-        + "</div>"
-        + (_pass_note(row) if told else "")
-        + _unread(row)
-        + _no_ledger(v)
+    head = f'<div class="thead"><div class="idl">{a(links.base + "/#gal", "← 研究主页")}　{row.id}' + (
+        f"　主题：{esc(theme)}" if theme else ""
+    ) + f"</div><h1>{esc(row.zh or row.slug)}</h1>" f'<div class="keys">{_pill(card_state(row, owner_cards(v)))}' + (
+        "" if told else _outcome_pill(row)
+    ) + (
+        a(f"{links.base}/basket?card={row.id}#rh-bkout", "放进篮子看")
+        if row.outcome == "pass" and row.stage != "pool"
+        else ""
+    ) + "</div>" + (
+        "" if told else _pass_note(row)
+    ) + f'<div class="verdict"><b>{esc(row.verdict)}</b>' + (
+        f"。{why}" if why else ""
+    ) + "</div>" + (
+        _pass_note(row) if told else ""
+    ) + _safe(
+        "报告", lambda: _doors(row, links, v)
+    ) + f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>' + _unread(
+        row
+    ) + _no_ledger(
+        v
     )
     try:
         chart, plotly, more = _topic_curve(
@@ -3049,7 +3115,7 @@ def topic(
     head += _origin("head", record, "英文记录、运行编号、放大倍数" if more else "英文记录")
     head += "</div>"
     side = [
-        _safe("报告", lambda: _report_block(row, links, v)),
+        _safe("相关页面", lambda: _report_block(row, links, v)),
         _safe("数据探索的中间结果", lambda: _outputs_block(row, v, links)),
         _safe(
             "发现", lambda: findings_view.card_block(row.id, v, links)

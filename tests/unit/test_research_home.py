@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import quote
 
 import pytest
 import yaml
@@ -3095,3 +3096,43 @@ def test_a_passed_card_states_it_once_under_its_name(home):
         head = text[: text.index('class="rh-steps"')]
         assert "rh-pill rh-pass" not in head  # the sentence below says it
         assert text.index("通过：可以放进策略池") < text.index(note)
+
+
+# ---- G272 step 3: the card page opens with its two pages, each with the page's own answer ----------------------------
+def test_a_card_page_opens_with_two_doors_and_each_quotes_its_page(home, tmp_path):
+    data, kept = tmp_path / "data", tmp_path / "reports"
+    kept.mkdir()
+    repo = home.src.repo
+    folder = "knowledge/studies/2026-12-10_eda_205x"
+    looked = f"{folder}/2026-12-10_IDEA-205_短_数据探索.html"
+    tested = f"{folder}/2026-12-10_IDEA-205_短_筛选.html"
+    commit(
+        repo,
+        {
+            looked: "<h1>页</h1><div><p><b>主管的读法</b></p><p><b>一句话：</b>关闭。这条 <em>规则</em> 不管用。</p></div>",
+            tested: "<h1>页</h1><p>结论：没过。分不清是真有用还是碰巧。</p>",
+        },
+        "IDEA-205: two report pages (#9)",
+    )
+    app = server.App(
+        state.Home(repo, home.db, ref="main", data=data, reports_dir=kept), data, kept
+    )
+    text = app.get("/topic/IDEA-205")[2].decode()
+    doors = text[
+        text.index('<div class="rh-doors">') : text.index('<div class="rh-steps"')
+    ]  # before the steps
+    assert doors.count('<div class="rh-door">') == 2 and "rh-none" not in doors
+    for path, said in ((looked, "关闭。这条 规则 不管用。"), (tested, "没过。分不清是真有用还是碰巧。")):
+        assert f'<p class="rh-dsaid">{said}</p>' in doors
+        served = app.get("/repo/" + quote(path))[2].decode()
+        assert any(
+            said in line for line in reports.lines_of(served)
+        )  # word for word on the page it opens
+    aside = text[text.index('<div class="rh-side">') :]
+    assert (
+        "rh-dsaid" not in aside and quote(looked) not in aside
+    )  # the two pages are not listed a second time
+
+    # a card with no page: both doors are dashed, and each says why in the card's own words
+    bare = app.get("/topic/IDEA-201")[2].decode()
+    assert bare.count('<div class="rh-door rh-none">') == 2 and "还没有探索分析" in bare
