@@ -38,6 +38,7 @@ from alpha_research.research_pack.home import (
     server,
     state,
 )
+from alpha_research.research_pack.home import words as word_list
 from alpha_research.research_pack.home.gitsrc import SGT
 from knowledge.shared import book_chart
 from tests.unit import test_research_home as pages
@@ -332,7 +333,7 @@ def test_the_shelf_stands_in_four_tiers_and_takes_the_outcome_from_the_home_page
     assert pills[0] == ("pool", page.STATE_ZH["pool"])
     assert pills[1] == ("pick", page.STATE_ZH["pick"])
     assert pills[3] == ("fail", pipeline.OUTCOME_ZH["fail"])
-    assert pills[4] == ("other", "还没定论")
+    assert pills[4] == ("open", word_list.RESULT["open"])
     world.v.rows[1].outcome = "fail"  # the word is the row's, this page has none
     assert ("rest", "IDEA-902") in shelved(world)
 
@@ -348,7 +349,7 @@ def test_each_book_says_which_saved_book_it_is_and_whether_it_can_be_held(world)
         i.key: (i.name, i.what, i.clock, i.held) for c in on.values() for i in c.items
     }
     assert told == {
-        POOL: (f"{POOL} 示例旧账", "正式评审的账，只做多", "close", True),
+        POOL: (f"{POOL} 示例旧账", "总评审的账，只做多", "close", True),
         LONG: ("IDEA-902 只做多", "只做多，排在最前的 25 只", "open", True),
         SHORT: ("IDEA-902 多空", "多空", "open", False),
         "M-020": ("M-020 风险平价核心", "研究里存下来的账，只做多", "close", True),
@@ -363,15 +364,15 @@ def test_each_book_says_which_saved_book_it_is_and_whether_it_can_be_held(world)
     "verdict, said",
     [
         ("PASS", ""),
-        ("RESEARCH_ONLY", "正式评审过了，但只供研究，还不能上模拟盘"),
-        ("KILL", "正式评审的结论是放弃"),
-        ("NON_TRADABLE", "正式评审的结论是不能交易"),
-        *((x, "正式评审还没过关") for x in ("PROVISIONAL", "FORCED", "REVISE", "")),
+        ("RESEARCH_ONLY", "总评审达标，但只供研究，还不能上模拟盘"),
+        ("KILL", "总评审的结论是放弃"),
+        ("NON_TRADABLE", "总评审的结论是不能交易"),
+        *((x, "总评审还没达标") for x in ("PROVISIONAL", "FORCED", "REVISE", "")),
     ],
 )
 def test_what_a_formal_review_came_to_is_said_once_a_page(world, verdict, said):
     """By the ledger's verdict, on the card's line of the shelf. A member of the pool stays 在策略池, and its line begins with
-    how far it has come. No other place on the page says it a second time: the old book of the pool read 评审还没过 on its
+    how far it has come. No other place on the page says it a second time: the old book of the pool read 评审还没达标 on its
     line, beside its tick box, in the result and in a table."""
     world.v.pool[0]["verdict"] = world.v.covers["IDEA-901"].verdict = verdict
     line = shelved(world)["pool", "IDEA-901"]
@@ -380,19 +381,19 @@ def test_what_a_formal_review_came_to_is_said_once_a_page(world, verdict, said):
     # the card's own page says the same of it, and why (G287)
     if said == basket.NOT_CLEARED:
         assert said in pipeline.pass_note([{"state": "candidate", "verdict": verdict}])
-    assert line.items[0].what == "正式评审的账，只做多"
+    assert line.items[0].what == "总评审的账，只做多"
     text = seen(ask(world, f"go=1&s={POOL}&s={LONG}"))
-    assert f" 在策略池 池子里的那一条 {line.stage} " in text
+    assert f" 已在策略池 池子里的那一条 {line.stage} " in text
     assert text.count(f" {line.stage} ") == 1
-    assert len(re.findall("正式评审(过|还|的结论)", text)) == bool(said)
+    assert len(re.findall("总评审(达|还|的结论)", text)) == bool(said)
     assert f"池子里现在有：{POOL} 示例旧账 门槛 = " in text
     # out of the pool, ticked, so that it stands in the result and in the tables too
     world.v.pool.clear()
     line = shelved(world)["rest", "IDEA-901"]
-    assert (line.stage, line.items[0].what) == (said, "正式评审的账，只做多")
+    assert (line.stage, line.items[0].what) == (said, "总评审的账，只做多")
     text = seen(ask(world, f"go=1&all=1&s=IDEA-901&s={LONG}"))
-    assert " IDEA-901 正式评审的账，只做多 " in text  # table 3
-    assert len(re.findall("正式评审(过|还|的结论)", text)) == bool(said) and said in text
+    assert " IDEA-901 总评审的账，只做多 " in text  # table 3
+    assert len(re.findall("总评审(达|还|的结论)", text)) == bool(said) and said in text
 
 
 @pytest.mark.parametrize("weight, form", [(0.3, "只做多"), (-0.3, "多空")])
@@ -414,11 +415,11 @@ def test_a_reviewed_book_of_futures_takes_margin_and_may_be_short(world, weight,
         return book, seen(basket._weights(r))
 
     book, text = told(futures_roots=["ES", "CL"], research_only=True)
-    assert (book.what, book.held) == (f"正式评审的账，{form}，期货", True)
+    assert (book.what, book.held) == (f"总评审的账，{form}，期货", True)
     assert f"{POOL} 示例旧账 不占本金：放大要的是更多的保证金，不是借钱" in text
     assert "要借钱；" not in text and not book.funded
     book, text = told(universe=["SPY", "TLT"])  # the same numbers, held in ETFs
-    assert (book.what, book.held) == (f"正式评审的账，{form}", weight > 0)
+    assert (book.what, book.held) == (f"总评审的账，{form}", weight > 0)
     assert "超过 1 倍，要借钱；" in text and "保证金" not in text and book.funded
 
 
@@ -527,7 +528,7 @@ def test_a_screen_whose_missing_bills_cannot_be_told_says_so(world, broken):
     book = shelved(world)["pass", "IDEA-902"].items[0]
     assert book.key == LONG and book.unpaid
     assert np.allclose(book.daily, saved["long"] * (1 if broken == "gone" else 1.01))
-    said = "IDEA-902 只做多：筛选时只扣了七成的国库券利率，剩下的三成补不上"
+    said = "IDEA-902 只做多：检验时只扣了七成的国库券利率，剩下的三成补不上"
     assert said in seen(ask(world))
     assert said not in seen(ask(world, f"go=1&s={POOL}&s=M-020"))
 
@@ -561,8 +562,8 @@ def test_a_member_of_the_pool_is_read_by_its_own_run(world):
     assert sorted(inside) == [f"{POOL} 示例旧账", "second_v1", "third_v1"]
     stages = {i.key: c.stage for c in cards for i in c.items if i.tier == "pool"}
     assert stages == {  # each by its own run and its own verdict
-        POOL: "候选，正式评审还没过关",
-        "second_v1": "模拟盘，正式评审还没过关",
+        POOL: "候选，总评审还没达标",
+        "second_v1": "模拟盘，总评审还没达标",
         "third_v1": "候选",
     }
     assert "账本里没有它的运行" not in text
@@ -707,7 +708,7 @@ def test_a_long_short_book_is_told_once_what_it_is_for(world):
     assert f" IDEA-902 多空：{FOR_COMPARISON}。" in text
     # nothing on the page is a number of our decisions or a name from the code
     html = seen(ask(world, f"go=1&all=1&s={POOL}&s={SHORT}&s={LONG}&s=IDEA-903"))
-    assert not re.search(r"DX\d|n_trials|没通过或还没定论[，。]", html)
+    assert not re.search(r"DX\d|n_trials|没通过或还没检验[，。]", html)
 
 
 def test_what_did_not_pass_counts_only_with_the_switch_on(world):
@@ -715,16 +716,16 @@ def test_what_did_not_pass_counts_only_with_the_switch_on(world):
     keys = f"s={POOL}&s=IDEA-903&s=IDEA-904.ls"
     off = seen(ask(world, f"go=1&{keys}"))
     switch = "要先打开挑策略下面的开关"
-    assert f"没有算进来：IDEA-903（卡片没通过，{switch}）；IDEA-904 多空（还没有定论，{switch}）。" in off
+    assert f"没有算进来：IDEA-903（卡片没通过，{switch}）；IDEA-904 多空（卡片还没检验，{switch}）。" in off
     on = ask(world, f"go=1&all=1&{keys}")
     assert sorted(ticked(on)) == ["IDEA-903", "IDEA-904.ls", POOL]
     text = seen(on)
-    assert "卡片没通过" in text and "还没有定论" in text
+    assert "卡片没通过" in text and "卡片还没检验" in text
 
 
 @pytest.mark.parametrize(
     "key, name, how",
-    [("IDEA-903", "IDEA-903", "卡片没通过"), ("IDEA-904.ls", "IDEA-904 多空", "还没有定论")],
+    [("IDEA-903", "IDEA-903", "卡片没通过"), ("IDEA-904.ls", "IDEA-904 多空", "卡片还没检验")],
 )
 def test_how_a_card_stands_is_said_once_above_the_table(world, key, name, how):
     """By the first line, or by a line of its own where the first line says something else, or nothing."""
@@ -1026,17 +1027,22 @@ def test_the_answer_in_words():
     assert f"；按“等本金”{share}" in why
     # however large the margin, what did not pass or cannot be held is never told to go in. It is said of the card: the
     # test of one that is 没通过 may well have cleared (DX186)
-    answer, why = said("rest", own=0.9, line=0.2, gap_t=2.6)
-    assert "检验" not in answer
-    not_yet = "还没有定论，先不能加"
+    answer, why = said(
+        "rest", state=word_list.RESULT["open"], own=0.9, line=0.2, gap_t=2.6
+    )
+    assert "达标" not in answer
+    not_yet = "卡片还没检验，先不能加"
     assert answer == f"{not_yet}（过了门槛也不算）"
     failed = said("rest", state=pipeline.OUTCOME_ZH["fail"], own=0.9, line=0.2)[0]
     assert failed == "卡片没通过，先不能加（过了门槛也不算）"
     assert "（t 2.6，可它是从许多条没通过的里挑出来的，光靠运气也可能有这么高）" in why
     # and it is told so in the same words when luck, or no margin at all, would be the milder thing to say
     small, none = {"own": 0.3, "line": 0.2, "gap_t": 0.4}, {"own": 0.2, "line": 0.2}
-    assert said("rest", **small)[0] == f"{not_yet}（过了门槛也不算）"
-    assert said("rest", **none)[0] == not_yet
+    assert (
+        said("rest", state=word_list.RESULT["open"], **small)[0]
+        == f"{not_yet}（过了门槛也不算）"
+    )
+    assert said("rest", state=word_list.RESULT["open"], **none)[0] == not_yet
     for numbers in ({"own": 0.9, "line": 0.2, "gap_t": 2.6}, small, none):
         assert said(held=False, **numbers)[0] == "多空的版本只作比较，因为 ETF 只能做多"
         assert said("rest", False, **numbers)[0] == "多空的版本只作比较，因为 ETF 只能做多"
@@ -1260,7 +1266,7 @@ def test_the_question_is_asked_of_the_replay_too(world):
     same = traded[FIRST:]
     own = same.mean() / same.std() * np.sqrt(252)
     assert r.real.at[TRADED, "sharpe"] == pytest.approx(own, abs=1e-12)
-    no = "卡片通过了，纸面也过了门槛，但逐股回放没过，先不加"
+    no = "卡片通过了，纸面也过了门槛，但逐股回放不达标，先不加"
     assert basket._answers(r) == f"值不值得加进池子：{TRADED}，{no}"
     html = basket._worth(r)
     text = seen(html.replace("<wbr>", ""))
@@ -1276,7 +1282,7 @@ def test_the_question_is_asked_of_the_replay_too(world):
     assert " 逐股回放和池子的相关 相关 95% 范围 " in text
     assert f" 每日 {real.corr['day'].value:+.2f} " in text
     assert f"{paper.corr['day'].value:+.2f}" != f"{real.corr['day'].value:+.2f}"
-    assert f"没有一条过门槛。只有纸面过了、逐股回放没过的：{TRADED}。" in text
+    assert f"没有一条过门槛。只有纸面过了、逐股回放不达标的：{TRADED}。" in text
 
 
 def first_lines(r):
@@ -1571,8 +1577,8 @@ def test_the_worse_of_paper_and_replay_decides():
     for paper, real, answer in (
         (over, over, "过了门槛，值得加一点"),
         (over, None, f"过了门槛，值得加一点{only}"),
-        (over, under, "卡片通过了，纸面也过了门槛，但逐股回放没过，先不加"),
-        (lucky, under, "卡片通过了，纸面也过了门槛，但逐股回放没过，先不加"),
+        (over, under, "卡片通过了，纸面也过了门槛，但逐股回放不达标，先不加"),
+        (lucky, under, "卡片通过了，纸面也过了门槛，但逐股回放不达标，先不加"),
         (over, level, "纸面过了门槛，逐股回放只和门槛一样高，加不加差不多"),
         (level, under, "不值得加"),
         (level, None, f"和门槛一样高，加不加差不多{only}"),
@@ -1587,13 +1593,14 @@ def test_the_worse_of_paper_and_replay_decides():
     ):
         assert basket._answer(item, paper, real) == answer
     # what no test let in, or what cannot be held, is told so first, whatever the two say
-    open_, short = replace(item, tier="rest"), replace(item, held=False)
+    open_ = replace(item, tier="rest", state=word_list.RESULT["open"])
+    short = replace(item, held=False)
     short = replace(short, long_too=True)  # its card saved the long-only book too
     for real in (under, level):
-        assert basket._answer(open_, over, real) == "还没有定论，先不能加"
+        assert basket._answer(open_, over, real) == "卡片还没检验，先不能加"
         assert basket._answer(short, over, real) == FOR_COMPARISON
     base = replace(item, tier="base")  # no test of its own to name
-    assert basket._answer(base, over, under) == "纸面过了门槛，但逐股回放没过，先不加"
+    assert basket._answer(base, over, under) == "纸面过了门槛，但逐股回放不达标，先不加"
 
     # the card: the one that decides speaks first and fills the tables, the other gets a line
     item = replace(item, capital=50_000.0, replay=0.5 * BOTH)

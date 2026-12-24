@@ -44,7 +44,14 @@ import pandas as pd
 import yaml
 
 from alpha_research.portfolio import basket as bk
-from alpha_research.research_pack.home import curves, page, pipeline, state, threads
+from alpha_research.research_pack.home import (
+    curves,
+    page,
+    pipeline,
+    state,
+    threads,
+    words,
+)
 from alpha_research.research_pack.home.gitsrc import SGT
 
 #: the book the team works from: five asset groups, no gate (DX162). Of the four switches of its study (G120) the old base book
@@ -62,7 +69,7 @@ TIERS = {
     "pool": "池子里的",
     "pass": "通过的，还没进池子",
     "base": "现有底仓",
-    "rest": "没通过或还没定论的",
+    "rest": "没通过或还没检验的",
 }
 ACTIONS = ("look", "keep", "drop")
 UNREADABLE = "回放读不出来"
@@ -72,12 +79,12 @@ PRIVATE = "只在本机看，不要外传（交易所授权）"
 #: trade yet (futures, until Phase 6): the pool keeps it at candidate and refuses to promote it
 REVIEWED = {
     "PASS": "",
-    "RESEARCH_ONLY": "正式评审过了，但只供研究，还不能上模拟盘",
-    "KILL": "正式评审的结论是放弃",
-    "NON_TRADABLE": "正式评审的结论是不能交易",  # something the account may not hold, or an ETF sold short
+    "RESEARCH_ONLY": "总评审达标，但只供研究，还不能上模拟盘",
+    "KILL": "总评审的结论是放弃",
+    "NON_TRADABLE": "总评审的结论是不能交易",  # something the account may not hold, or an ETF sold short
 }
-#: any other: run past its checks, provisional, to be revised, never made. The card's own page says 还没过关 too, and why
-NOT_CLEARED = "正式评审还没过关"
+#: any other: run past its checks, provisional, to be revised, never made. The card's own page says 还没达标 too, and why
+NOT_CLEARED = "总评审还没达标"
 #: the three curves: key, id in the lineage registry and name, colour, dash
 LINES = {
     "basket": ("M-228 策略篮子：勾选的几条策略放在一起", "#1f5fbf", "solid"),
@@ -102,7 +109,7 @@ class Item:
     tier: str = ""
     title: str = ""  # its card's line in Chinese
     private: bool = False  # its numbers may not leave this computer (WITHHELD.md)
-    state: str = ""  # its card's pill: 没通过, 还没定论, 入池备选
+    state: str = ""  # its card's pill: 没通过, 还没检验, 可以入池
     long_too: bool = False  # the same run saved a long-only book as well
     unpaid: bool = False  # part of the bill rate is still in it: _cash_left could not tell how much
     funded: bool = True  # it ties up money, so more than 1 time of it is borrowed; a self-financing book does not
@@ -127,7 +134,7 @@ class Card:
     card: str  # '' for the base book
     title: str
     pill: Tuple[str, str]
-    #: how far a member of the pool is, and what is left to say of a formal review: 候选，正式评审还没过关
+    #: how far a member of the pool is, and what is left to say of a formal review: 候选，总评审还没达标
     stage: str = ""
     items: List[Item] = field(default_factory=list)
     problem: str = ""  # why nothing can be ticked
@@ -271,7 +278,7 @@ def saved_books(
         what, weights, replay = "研究里存下来的账，只有每日收益", None, {}
         futures = c.kind == "review" and _of_futures(run)
         if c.kind == "review":
-            what, weights = "正式评审的账", run / "weights.parquet"
+            what, weights = "总评审的账", run / "weights.parquet"
             replay = _review_replay(reader, run, daily)
         elif c.kind == "condition":
             what, weights = "加了门控的账", run.parent / "03_scores/weights_gated.parquet"
@@ -409,12 +416,11 @@ def shelf(
         c = v.covers.get(r.id)
         if c is None or c.sandbox or c.run in inside:  # one book stands here once
             continue
-        tier, pill = "rest", ("other", "还没定论")  # tested, and still open
+        result = page.result_key(r)  # the home page's rule, never one of its own
+        tier, pill = "rest", (result, words.RESULT.get(result, ""))
         if r.outcome == "pass":
             key = "pool" if r.stage == "pool" else "pick"
             tier, pill = "pass", (key, page.STATE_ZH[key])
-        elif r.outcome:
-            pill = (r.outcome, pipeline.OUTCOME_ZH[r.outcome])
         said = REVIEWED.get(c.verdict, NOT_CLEARED) if c.kind == "review" else ""
         put(tier, c, r.id, titles[r.id], pill, r.id, r.id, said)
     line = Card("base", "", BASE[3], ("lead", "底仓"))
@@ -722,8 +728,8 @@ def _compare(i: Item) -> str:
 
 
 def _unsettled(state: str) -> str:
-    """How a card that did not pass stands, by the word of its pill."""
-    return "卡片没通过" if state == pipeline.OUTCOME_ZH["fail"] else "还没有定论"
+    """How a card that did not pass stands, by the word of its pill; '' there: its records could not be read."""
+    return f"卡片{state}" if state else "卡片的结果读不出来"
 
 
 def _panel(title: str, sub: str, body: str) -> str:
@@ -982,7 +988,7 @@ def _answer(i: Item, a: bk.Added, real: Optional[bk.Added]) -> str:
         return f"{_unsettled(i.state)}，先不能加" + "（过了门槛也不算）" * (stands > 0)
     if stands < 0:
         so_far = "卡片通过了，纸面也" if i.tier == "pass" else "纸面"
-        return f"{so_far}过了门槛，但逐股回放没过，先不加"
+        return f"{so_far}过了门槛，但逐股回放不达标，先不加"
     how = "过了门槛" if stands > 0 else "和门槛一样高"
     if stands < paper:
         how = "纸面过了门槛，逐股回放只和门槛一样高"
@@ -1149,7 +1155,7 @@ def _worth(r: Result) -> str:
             paper.append(i.name)
     means = f"过门槛的：{_names(over)}。" if over else "没有一条过门槛。"
     if paper:
-        means += f"只有纸面过了、逐股回放没过的：{_names(paper)}。"
+        means += f"只有纸面过了、逐股回放不达标的：{_names(paper)}。"
     if level:
         means += f"和门槛一样高的：{_names(level)}。"
     if much:
@@ -1356,8 +1362,8 @@ def _method_notes(r: Result) -> str:
     banded = [i.name for i in r.chosen if i.banded and i.name in r.real.index]
     lines = [
         "只用跑完时存下来的每日收益，没有重跑，也没有接长。2025-09-30 以后的数一律不用。",
-        "占本金的账都减掉全部的国库券利率；筛选存下的横截面多空和期货的账不占本金，也没算利息，不用减。筛选当年一年只扣了七成（每个交易日按 360 天算），"
-        "剩下的三成这里补扣掉；单看这一条，只做多的账夏普比筛选报告里的低一点，按时间序列做多空的差别很小；补不上的，结果最上面会点名。"
+        "占本金的账都减掉全部的国库券利率；检验存下的横截面多空和期货的账不占本金，也没算利息，不用减。检验当年一年只扣了七成（每个交易日按 360 天算），"
+        "剩下的三成这里补扣掉；单看这一条，只做多的账夏普比检验报告里的低一点，按时间序列做多空的差别很小；补不上的，结果最上面会点名。"
         "评审的账带着账户里现金的利息，期货的也一样，扣的本来就是十成。",
         f"所有的数都用同一段共同的年份：{first[0]} 到 {first[1]}。每本账从第一次有持仓的那天算起，前面空着的日子不算。"
         "卡片自己的页面和报告用的是那本账自己的全部年份（表 3 最后一列），所以同一个夏普两边会不一样，可能高也可能低。",
@@ -1374,7 +1380,7 @@ def _method_notes(r: Result) -> str:
             "照样赚赔。逐股回放会卖干净，所以两个夏普的差别不只来自手续费和整股。"
         )
         * bool(banded),
-        "相关按月算：筛选的账从开盘记到开盘，评审的账从收盘记到收盘，两种放在一起时同一天只重叠一部分，按天算会偏向 0。"
+        "相关按月算：检验的账从开盘记到开盘，总评审的账从收盘记到收盘，两种放在一起时同一天只重叠一部分，按天算会偏向 0。"
         "逐股回放按收盘记，和按收盘记的账比没有这个偏差。",
         "95% 的范围用 Fisher z 的公式算；t 是高出的部分 ÷ √(1 − 相关²) × √年数，也就是拿它对池子做回归时截距的 t。没有模拟，也没有重抽。",
         "门槛的来源：Benhamou 和 Guez（2018，arXiv:1807.09864）命题 3，只做多、不加杠杆时该不该放进一个资产。",
@@ -1521,7 +1527,7 @@ def _list_html(
         "存下的篮子",
         "你存下来、以后再看的篮子；点名字重新打开。表里是存的那天算的数，样本内：按逐股回放的，是把有回放的换进去再算一次；"
         "别的都用存下来的收益。年份不一样的不能直接比",
-        body + '<p class="mute small">这里只是存下来，不会改策略池。要成候选，先走正式评审；要上模拟盘或实盘，要你在对话里说。</p>',
+        body + '<p class="mute small">这里只是存下来，不会改策略池。要成候选，先走总评审；要上模拟盘或实盘，要你在对话里说。</p>',
     )
 
 
@@ -1595,7 +1601,7 @@ class Desk:
         ]
         if unpaid:
             r.notes.append(
-                f"{'、'.join(unpaid)}：筛选时只扣了七成的国库券利率，剩下的三成补不上（中间文件不全），它的夏普会偏高一点"
+                f"{'、'.join(unpaid)}：检验时只扣了七成的国库券利率，剩下的三成补不上（中间文件不全），它的夏普会偏高一点"
             )
         return r
 
@@ -1812,7 +1818,7 @@ def _line_html(c: Card, ticked, links: page.Links) -> str:
     if c.problem:
         boxes += f'<p class="warn small">{esc(c.problem)}</p>'
     return (
-        f'<div class="bkc"><div class="top2"><span class="id">{name}</span>{page._pill(*c.pill)}</div>'
+        f'<div class="bkc"><div class="top2"><span class="id">{name}</span>{page._pill(*c.pill) if c.pill[1] else ""}</div>'
         f'<div class="bkn">{esc("" if name == esc(c.title) else c.title)}</div>'
         + (f'<div class="mute small">{esc(c.stage)}</div>' if c.stage else "")
         + f"{boxes}</div>"
@@ -1851,7 +1857,7 @@ def _shelf_html(
         f'<p class="mute small">{TRIED}</p>'
         f'<input type="checkbox" class="sbx" id="rh-bkall" name="all" value="1"{" checked" if everything else ""}>'
         + "".join(tier(k) for k in ("pool", "pass", "base"))
-        + f'<div class="gtools"><label class="swt" for="rh-bkall">把没通过、还没定论的也摆出来（{rest}）</label></div>'
+        + f'<div class="gtools"><label class="swt" for="rh-bkall">把没通过、还没检验的也摆出来（{rest}）</label></div>'
         + tier("rest")
         + '<noscript><button class="bkb">算一下</button></noscript>'
         + '<a class="bkdown" href="#rh-bkout">看结果 ↓</a></form>'

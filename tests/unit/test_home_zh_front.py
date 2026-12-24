@@ -50,11 +50,9 @@ class TestScreens:
     def test_the_conclusion_is_the_recorded_one_in_the_owners_words(self):
         for p in REPORTS:
             text = front(p).text
-            said = re.search(r"^结论：(没过|统计检验过线)。", text, re.M)
+            said = re.search(r"^结论：(检验达标|检验不达标)。", text, re.M)
             assert said, p
-            assert (said[1] == "统计检验过线") == zh_front.passed(
-                p.read_text(encoding="utf-8")
-            )
+            assert (said[1] == "检验达标") == zh_front.passed(p.read_text(encoding="utf-8"))
             # 通过 is kept for what can go into the pool, and no page is a slogan or a ticket number
             assert "通过" not in text and "——" not in text and "G2" not in text, p
 
@@ -450,7 +448,7 @@ class TestFormalReview:
     def test_it_opens_with_the_answer_and_never_says_that_the_review_passed(self):
         text = self.made().text
         first = next(x for x in text.splitlines() if x and not x.startswith("#"))
-        assert first.startswith("结论：") and "没过" in first and "不能上模拟盘" in first
+        assert first.startswith("结论：") and "不达标" in first and "不能上模拟盘" in first
         assert first.count("。") <= 5
         heads = re.findall(r"^## (.+)$", text, re.M)
         assert heads == ["一路赚了多少", "每道门槛问什么", "换个条件还成不成立", "现在怎么定的"]
@@ -550,8 +548,8 @@ class TestFormalReview:
         text = zh_front._review_answer(
             said, gates_, "一本账", ("2005-01-03", "2025-01-03")
         )
-        assert text.startswith("结论：") and "结果过了" in text
-        assert "没过" not in text and "没达到" not in text
+        assert text.startswith("结论：") and "结果达标" in text
+        assert "不达标" not in text and "没达到" not in text
 
     def test_a_review_on_exchange_data_gets_words_only(self, tmp_path):
         folder = tmp_path / "alpha_research/research/pool/fut/runs/r1"
