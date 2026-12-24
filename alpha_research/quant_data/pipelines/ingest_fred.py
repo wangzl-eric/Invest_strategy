@@ -1,7 +1,8 @@
 """FRED macro series -> raw snapshots + clean PIT observations (SOP L0, L7).
 
 The series are exactly those with a registered publication lag
-(``quant_data.pit.PUBLICATION_LAG_DAYS``, which includes DTB3). Like the ETF
+(``quant_data.pit.PUBLICATION_LAG_DAYS``, which includes DTB3), without those of
+``ONLY_BY_NAME``, which come only when ``--series`` names them. Like the ETF
 pipeline: full history per run, dated raw snapshot with content sha256,
 revision diff against the previous snapshot, all-or-nothing writes.
 
@@ -49,6 +50,15 @@ log = logging.getLogger(__name__)
 
 FRED_ID = DatasetId("fred", MarketDataKind.MACRO, "global", DatasetFrequency.NATIVE)
 Fetcher = Callable[[str], tuple[pd.DataFrame, dict[str, Any]]]
+
+#: Registered, but fetched only when ``--series`` names them. The Fed's old dollar indices hold reserved years (RES-003 in
+#: knowledge/studies/RESERVATIONS.yaml) and the owner has not been asked for the download (G297, 2026-12-24).
+ONLY_BY_NAME = frozenset({"TWEX", "TWEXMTHY"})
+
+
+def default_series() -> list[str]:
+    """What a run without ``--series`` fetches."""
+    return sorted(set(PUBLICATION_LAG_DAYS) - ONLY_BY_NAME)
 
 
 def snapshot_sha256(obs: pd.DataFrame) -> str:
@@ -163,13 +173,17 @@ def ingest_fred(
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--series", help="comma-separated; default: every registered lag")
+    p.add_argument(
+        "--series",
+        help="comma-separated; default: every registered lag except "
+        f"{', '.join(sorted(ONLY_BY_NAME))} (reserved years: fetched only when named here)",
+    )
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     series = (
         [s.strip().upper() for s in args.series.split(",") if s.strip()]
         if args.series
-        else sorted(PUBLICATION_LAG_DAYS)
+        else default_series()
     )
     m = ingest_fred(series)
     print(f"{m.status}: {m.outputs} anomalies={m.anomalies}")

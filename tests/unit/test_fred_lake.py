@@ -175,6 +175,25 @@ def test_ingest_refuses_unregistered_series_and_writes_nothing(settings):
     assert not list(clean.glob("series_id=*"))
 
 
+def test_reserved_dollar_indices_come_only_when_named(monkeypatch, capsys):
+    from types import SimpleNamespace
+
+    asked = []
+    done = SimpleNamespace(status="success", outputs={}, anomalies={})
+    monkeypatch.setattr(pipe, "ingest_fred", lambda s: asked.append(s) or done)
+    monkeypatch.setattr("sys.argv", ["ingest_fred"])
+    pipe.main()
+    monkeypatch.setattr("sys.argv", ["ingest_fred", "--series", "TWEX,TWEXMTHY"])
+    pipe.main()
+    everything = set(pipe.PUBLICATION_LAG_DAYS)
+    assert everything - set(asked[0]) == {"TWEX", "TWEXMTHY"}
+    assert "DTWEXBGS" in asked[0] and asked[1] == ["TWEX", "TWEXMTHY"]
+    monkeypatch.setattr("sys.argv", ["ingest_fred", "--help"])
+    with pytest.raises(SystemExit):
+        pipe.main()
+    assert "except TWEX, TWEXMTHY" in " ".join(capsys.readouterr().out.split())
+
+
 def test_second_ingest_records_revisions(settings):
     frames = series_fixture()
     run_ingest(settings, frames, today="2024-03-19")

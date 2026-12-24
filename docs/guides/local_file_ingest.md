@@ -135,8 +135,9 @@ Known gaps: `FF-KI-*` in the data tracker.
 
 ## Country returns and the old dollar index (G297)
 
-Three files for one test (IDEA-116, the dollar trend). **None has been opened yet and none is signed off.** A person
-fetches them only after the owner's yes.
+Three files for the second look of one test (IDEA-116, the dollar trend). **The test ended at its first look on 2026-12-24
+and is closed: none of the files was downloaded, and the reader below stays in the repo unused.** The years are still
+reserved (RES-001, RES-003). A person fetches the files only for a new card, with the lead's exception and the owner's yes.
 
 | File | From | Lands in |
 |---|---|---|
@@ -159,8 +160,8 @@ python -m alpha_research.quant_data.verify_ken_french_countries
   `TWEXMTHY` 45 days after the month's first day. In the 1980s H.10 did not always come out on a Monday.
 - **The verifier prints no return and no index level**, only counts, dates and yes / no. Its checks and thresholds are in
   its docstring.
-- `TWEX` and `TWEXMTHY` are now registered series, so `ingest_fred` without `--series` fetches them too: until the
-  owner's yes, name the series. Both ended with 1998, so `verify_fred` will warn `stale_end` for them.
+- `ingest_fred` without `--series` leaves `TWEX` and `TWEXMTHY` out (`ONLY_BY_NAME`): they hold reserved years and come only
+  when named. Both ended with 1998, so `verify_fred` would warn `stale_end` for them.
 
 ## Licences
 
