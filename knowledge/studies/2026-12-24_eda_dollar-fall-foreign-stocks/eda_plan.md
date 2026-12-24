@@ -152,7 +152,7 @@ three more proofs.
 Anything else is **no**.
 
 **Order.** Look 1 → the two checks `history_complete` and `index_matches_monthly` → look 2. `run_looks.py` keeps this order. Look 2 also
-needs the owner's yes for three free downloads (the country file, `TWEX`, `TWEXMTHY`) and his sign-off of the verification report.
+needs the owner's yes for three free downloads (the country file, `TWEX`, `TWEXMTHY`) and their sign-off of the verification report.
 
 **In the ledger** both looks stand in the family `macro_regime`, with the smaller t, a one-sided p, and $b$ in the column for the rank
 correlation, because no rank correlation is declared.
