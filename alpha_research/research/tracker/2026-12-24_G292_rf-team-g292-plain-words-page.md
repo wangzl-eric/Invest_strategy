@@ -12,4 +12,6 @@
 - Files: `research_pack/home/{words,page,pipeline,basket,charter,cli,curves,effort,friends,friends_trim,mdhtml,state,
   strengths,threads,zh_front}.py`, `research/words_zh.yaml`, `research/card_reasons_zh.yaml` (one `reply:`), the converted
   pages, `docs/guides/research_home_page.md`, tests.
+- The friends' export failed on main too, on a sentence of the IDEA-098 page about a small account; one edit in
+  `research_pack/home/friends_edits.yaml` takes that remark out of the friends' version.
 - Status: COMPLETE
