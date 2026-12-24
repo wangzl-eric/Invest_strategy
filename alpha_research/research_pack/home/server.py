@@ -90,6 +90,9 @@ class App:
 
         self.home, self.data, self.reports, self.css = home, data, reports, CSS
         self.basket = basket.Desk(home, data)
+        self._said: Dict[
+            tuple, str
+        ] = {}  # a page's own short answer, until main or the file moves
 
     def links(self, base: str = "", view: Optional[state.View] = None) -> page.Links:
         tests = self.data / "research_browser/tests"
@@ -98,7 +101,41 @@ class App:
             frozenset(p.name for p in tests.glob("*.html")),
             report_names(self.reports),
             view.picks if view else {},
+            reader=self.said,
         )
+
+    def said(self, p: "reports.Page") -> str:
+        """The page's own short answer (:func:`reports.conclusion`) for its door on the card's page (G272), read from
+        the page as it is served (with the Chinese front of an old exploration); '' when it cannot be read.
+        """
+        try:
+            if p.where == "reports":
+                found = _inside(self.reports, p.path)
+                if not found:
+                    return ""
+                key, read = (
+                    "reports",
+                    p.path,
+                    found.stat().st_mtime_ns,
+                ), found.read_bytes
+            else:
+                sha = self.home.src.sha()
+                spec = f"{sha}:{p.path}"
+
+                def read() -> bytes:
+                    blob = self.home.src.read([spec]).get(spec)
+                    return self._with_front(blob, p.path, sha) if blob else b""
+
+                key = ("repo", p.path, sha)
+            if key not in self._said:
+                self._said[key] = reports.conclusion(read().decode("utf-8", "replace"))
+            return self._said[key]
+        except (
+            OSError,
+            RuntimeError,
+        ) as exc:  # a page that cannot be read says nothing on its door
+            print(f"no answer read from {p.path}: {exc!r}", file=sys.stderr)
+            return ""
 
     def get(self, raw: str) -> Reply:
         path = unquote(urlsplit(raw).path)

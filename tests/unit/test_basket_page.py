@@ -20,6 +20,7 @@ from http.server import ThreadingHTTPServer
 from itertools import combinations
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import unquote
 
 import numpy as np
 import pandas as pd
@@ -1376,6 +1377,50 @@ def test_the_words_under_the_first_lines_explain_what_is_shown(world):
     by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
     blind = basket.work([by[POOL], by[LONG]], [by[POOL]], None, None, "equal_vol")
     assert "它平均跟着涨跌百分之几（标普" in seen(basket._summary(blind, 1, ""))
+
+
+def test_why_the_study_of_the_weightings_shows_another_sharpe_ratio(world):
+    """It counts by months, this page by days: one line with the pool's ratio both ways, and the way to that page."""
+
+    def line(r):
+        return basket._summary(r, 1, "").split("不一样。")[1]
+
+    r = worked(world, POOL, LONG)
+    month = bk.sharpe_by_months(r.lines["pool"])
+    here = r.table.at["pool", "sharpe"]
+    why = "“组合和优化器” 那页比较用的夏普按月算，这里按天算："
+    both = f"同一个池子、同样的年份，按月是 {month:.2f}，这里是 {here:.2f}。 "
+    assert f"{month:.2f}" != f"{here:.2f}"
+    assert seen(line(r)).startswith(f" {why}{both}")
+    # the link opens that page, and the page is there under that name
+    said = 'href="{}/repo/([^"]+)"[^>]*>“组合和优化器”</a>'
+    (path,) = re.findall(said.format(""), line(r))
+    title = (ROOT / unquote(path)).read_text(encoding="utf-8").split("</title>")[0]
+    assert title.endswith("<title>组合和优化器 · 参考资料")
+    asked = f"go=1&s={POOL}&s={LONG}"
+    assert ask(world, asked).count(f'href="/repo/{path}"') == 1
+    copy = world.desk.page(world.v, page.Links("http://home"), asked)
+    assert re.findall(said.format("http://home"), copy) == [path]
+    # one number for both, and no pool to speak of
+    r.table.at["pool", "sharpe"] = month
+    assert seen(line(r)).startswith(f" {why}这个池子两种算法都是 {month:.2f}。 ")
+    by = {i.key: i for c in world.desk.cards(world.v) for i in c.items}
+    r = basket.work([by[LONG]], [], None, None, "equal_vol")
+    both = (bk.sharpe_by_months(r.lines["basket"]), r.table.at["basket", "sharpe"])
+    text = "同一个篮子、同样的年份，按月是 {:.2f}，这里是 {:.2f}。 ".format(*both)
+    assert seen(line(r)).startswith(f" {why}{text}")
+
+
+def test_what_that_study_calls_a_tenth_of_the_risk_is_named(world):
+    """Where the page shows such a small part, and nowhere else."""
+    why = "“组合和优化器”那页比较用的，按每月的收益算（× √12）："
+    why += "涨跌隔几天就互相抵消的，按月看更稳，夏普高一些；一连几天同方向的，正好相反。"
+    tenth = "那页的“底仓”是 M-010，它说的“一成风险”就是这里的“放一小份”。"
+    for keys, shown in (((POOL, LONG), True), ((POOL,), False)):
+        r = worked(world, *keys)
+        assert ("放一小份" in seen(basket._worth(r))) is shown
+        notes = seen(basket._method_notes(r))
+        assert why in notes and (tenth in notes) is shown
 
 
 def test_a_curve_better_than_its_replay_is_said_to_be(world):

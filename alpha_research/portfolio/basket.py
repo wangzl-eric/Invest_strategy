@@ -243,6 +243,16 @@ def numbers(
     return out
 
 
+def sharpe_by_months(daily: pd.Series) -> float:
+    """The Sharpe ratio counted on full calendar months, as some studies do (G281); everything else here counts days.
+
+    It is higher where days take each other back and lower where they run on. The first and the last month can be cut
+    short, so both are left out.
+    """
+    full = monthly(daily.to_frame("it"))["it"].iloc[1:-1]
+    return float(full.mean() / full.std() * np.sqrt(12))
+
+
 # ----------------------------------------------------------------------------- correlations
 @dataclass(frozen=True)
 class Corr:

@@ -452,6 +452,57 @@ class TestRenamedPages:
             assert old.rsplit("/", 1)[0] == new.rsplit("/", 1)[0], (old, new)
 
 
+class TestConclusion:
+    """G272 step 3: a door quotes the page's own short answer, word for word, or nothing."""
+
+    BOX = "<div class='box'><h2>主管的读法</h2><p><b>一句话：</b>关闭。这条<em>规则</em>不管用，也不值得再试。</p></div>"
+
+    def said(self, markup):
+        got = reports.conclusion(markup)
+        assert not got or any(
+            got in line for line in reports.lines_of(markup)
+        )  # word for word
+        return got
+
+    def test_the_leads_box_comes_before_a_paragraph_that_says_the_conclusion(self):
+        page_ = "<p>结论：另一句话，写得早一些。</p>" + self.BOX
+        assert self.said(page_) == "关闭。这条规则不管用，也不值得再试。"
+
+    def test_without_a_box_the_first_paragraph_that_opens_with_the_word_speaks(self):
+        page_ = (
+            "<table><tr><td>结论夏普</td><td>0.3</td></tr></table><p>结论：付钱的人确实在。第二句。</p>"
+        )
+        assert (
+            self.said(page_) == "付钱的人确实在。第二句。"
+        )  # a first sentence of a word or two takes the next
+        assert self.said("<p>结论：付钱的人确实在，生产商几乎总是在卖期货。第二句。</p>") == "付钱的人确实在，生产商几乎总是在卖期货。"
+
+    def test_a_conclusion_paragraph_gives_the_sentence_with_the_result(self):
+        page_ = "<p>结论：旧底仓按风险均分着拿。正式评审从头算了一遍。结果没过，10 道门槛里有 3 道没达到。后面还有。</p>"
+        assert self.said(page_) == "结果没过，10 道门槛里有 3 道没达到。"
+
+    def test_scripts_and_a_word_in_the_middle_of_a_line_are_not_the_answer(self):
+        page_ = (
+            '<script>var a = "<p>一句话：脚本里的话。</p>";</script><p>这里的结论：不在段首。</p><p>结论：</p>'
+        )
+        assert self.said(page_) == ""
+
+    def test_a_door_shows_the_sentence_escaped_and_nothing_without_a_reader(self):
+        got = reports.Reports(
+            reports.Pick(reports.Page(f"{S1}/{named()}", "repo", 0, S1, "2026-12-10"))
+        )
+        row = pipeline.Row("IDEA-001", "alpha-one", "甲", "unvalidated")
+        links = page.Links(
+            "", frozenset(), (), {"IDEA-001": got}, reader=lambda p: "a < b，所以没过。"
+        )
+        doors = page._doors(row, links)
+        assert (
+            'class="door"><svg' in doors
+            and '<p class="dsaid">a &lt; b，所以没过。</p>' in doors
+        )
+        assert "dsaid" not in page._doors(row, page.Links(picks={"IDEA-001": got}))
+
+
 class TestPage:
     def row(self, **kw):
         return pipeline.Row("IDEA-001", "alpha-one", "甲", "unvalidated", **kw)
@@ -468,7 +519,7 @@ class TestPage:
         got = reports.Reports(reports.Pick(self.one()), reports.Pick(self.one("回测")))
         links = self.links(got)
         assert "/repo/" in links.report(self.row(), BT)
-        block = page._report_block(self.row(), links)
+        block = page._doors(self.row(), links)
         assert ">探索分析报告</a>" in block and ">回测报告</a>" in block
         assert "打开这张卡的报告" not in block and ".md" not in block and "中文" not in block
         tile = page._tile_reports(self.row(), links)
@@ -477,20 +528,20 @@ class TestPage:
     def test_a_card_stopped_at_exploration_says_so_with_its_verdict(self):
         links = self.links(reports.Reports(reports.Pick(self.one())))
         row = self.row(bucket="done", verdict="关闭：没有边际")
-        block = page._report_block(row, links)
+        block = page._doors(row, links)
         assert "还没做过正式检验" in block  # one wording for every card without a test (G284)
         assert "回测报告" not in page._tile_reports(row, links)
-        assert "还没做过正式检验" in page._report_block(self.row(bucket="active"), links)
+        assert "还没做过正式检验" in page._doors(self.row(bucket="active"), links)
 
     def test_a_tested_card_without_exploration_says_so(self):
         links = self.links(reports.Reports(None, reports.Pick(self.one("筛选"))))
         row = self.row(trials=[pipeline.Trial("s", "FAIL", "2026-12-01", 1)])
-        assert "没有单独的探索分析" in page._report_block(row, links)
+        assert "没有单独的探索分析" in page._doors(row, links)
 
     def test_the_switch_shows_only_when_both_languages_exist(self):
         zh, en = self.one(lang="zh"), self.one(lang="en")
         got = reports.Reports(reports.Pick(zh, {"zh": zh, "en": en}))
-        block = page._report_block(self.row(), self.links(got))
+        block = page._doors(self.row(), self.links(got))
         assert "中文" in block and "English" in block
 
     def test_related_pages_are_listed_by_name(self):
@@ -499,8 +550,10 @@ class TestPage:
 
     def test_a_card_without_a_page_says_so_and_its_tile_stays_clean(self):
         links = self.links(None)
-        block = page._report_block(self.row(), links)
+        block = page._doors(self.row(), links)
+        assert block.count("rh-none") + block.count('"door none"') == 2
         assert "还没有探索分析" in block and "还没做过正式检验" in block
+        assert page._report_block(self.row(), links) == ""  # nothing else to list
         assert (
             links.report(self.row(), EXP) == ""
             and page._tile_reports(self.row(), links) == ""
@@ -662,7 +715,7 @@ class TestPageKeptOnTheMac:
         for names, kept in (([self.KEPT], True), ([], False)):
             links = page.Links(picks=reports.picks(paths, files, [row.id], names))
             tile = page._tile_reports(row, links)
-            block = page._report_block(row, links)
+            block = page._doors(row, links) + page._report_block(row, links)
             assert (page.KEPT_HERE in tile) is kept
             assert (page.KEPT_HERE in block) is kept
 

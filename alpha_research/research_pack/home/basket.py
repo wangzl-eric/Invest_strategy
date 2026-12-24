@@ -680,6 +680,11 @@ BY_CONTRACT = "期货按整张合约，第二天的结算价成交，付每张�
 NO_WEIGHTS = "持仓没存下来"
 #: what the lead's study of the weightings found (2026-12-23)
 TRIED = "试过的办法里，没有一个在样本外稳定地好过同样波动。"
+#: that study's page (G281). It mixes the same saved books the same way; the Sharpe ratios it compares are by months
+STUDY = (
+    "knowledge/studies/2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html",
+    "组合和优化器",
+)
 #: the lines of the chart that are there, in words
 SEEN = {"basket": "蓝线是篮子", "pool": "橙线是现有池子", "market": "灰虚线是标普 500"}
 
@@ -794,7 +799,19 @@ def _count_said(r: Result, looked: int) -> str:
     )
 
 
-def _summary(r: Result, looked: int, button: str) -> str:
+def _by_months(r: Result, base: str) -> str:
+    """Why :data:`STUDY` has another Sharpe ratio for the same books, with the pool's over the same years both ways."""
+    key, zh = ("pool", "池子") if "pool" in r.lines else ("basket", "篮子")
+    month = _two(bk.sharpe_by_months(r.lines[key]))
+    here = _two(r.table.at[key, "sharpe"])
+    both = f"同一个{zh}、同样的年份，按月是 {month}，这里是 {here}"
+    if month == here:
+        both = f"这个{zh}两种算法都是 {here}"
+    link = page.a(page.Links(base).repo(STUDY[0]), f"“{STUDY[1]}”")
+    return f"{link}那页比较用的夏普按月算，这里按天算：{both}。"
+
+
+def _summary(r: Result, looked: int, button: str, base: str = "") -> str:
     """The first thing read: the answer, the basket in one sentence, then the key numbers side by side."""
     t = r.table
     mine = t.loc["basket"]
@@ -863,7 +880,8 @@ def _summary(r: Result, looked: int, button: str) -> str:
         + f"<p>{numbers}。</p>" * bool(answer)
         + f'<p class="small">{left}</p>' * bool(left)
         + f'<p class="small">篮子里：{_names(r.names)}。'
-        "下面的数只算共同的年份，也把现金利率扣足了，所以和卡片页上的可能不一样。</p>"
+        "下面的数只算共同的年份，也把现金利率扣足了，所以和卡片页上的可能不一样。"
+        f"{_by_months(r, base)}</p>"
         + "".join(f'<p class="warn small">{w}</p>' for w in warns)
         + page._table(["表 1", *(SHORT[k] for k in cols)], body, 1)
         + page._read(
@@ -1344,6 +1362,8 @@ def _method_notes(r: Result) -> str:
         f"所有的数都用同一段共同的年份：{first[0]} 到 {first[1]}。每本账从第一次有持仓的那天算起，前面空着的日子不算。"
         "卡片自己的页面和报告用的是那本账自己的全部年份（表 3 最后一列），所以同一个夏普两边会不一样，可能高也可能低。",
         "每条自己的交易成本已经扣掉。比例固定，每天调回去；几条策略之间调仓的成本没有算。",
+        f"每本账的夏普按每天的收益算（× √252）。“{STUDY[1]}”那页比较用的，按每月的收益算（× √12）：涨跌隔几天就互相抵消的，按月看更稳，"
+        "夏普高一些；一连几天同方向的，正好相反。" + "那页的“底仓”是 M-010，它说的“一成风险”就是这里的“放一小份”。" * bool(r.added),
         "和".join(f"“{w.zh}”" for w in bk.WEIGHTINGS.values() if w.shrunk)
         + "：相关用 Ledoit-Wolf 往 0 收过再求比例；表里的波动和风险占比用没收过的。",
         "纸面和逐股回放：纸面是目标比例乘每日收益，按成交多少扣成本。逐股回放是跑完以后把同一套目标交给一个小账户再走一遍："
@@ -1633,7 +1653,7 @@ class Desk:
                 look = _counted(r.chosen, r.pool)
                 looked = len(seen | {_same(look, method)}) if look else 0
                 shown = (
-                    _summary(r, looked, button)
+                    _summary(r, looked, button, base)
                     + _chart(r)
                     + _worth(r)
                     + _together(r)
@@ -1841,7 +1861,7 @@ def _shelf_html(
 CSS = """
 .rh .rh-bkcols { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; align-items: start; }
 .rh .rh-bkshelf { position: sticky; top: 92px; max-height: calc(100vh - 106px); overflow-y: auto; }
-.rh .rh-bkshelf, .rh .rh-bkt-rest { scrollbar-width: thin; scrollbar-color: #3a3f47 transparent; }
+.rh .rh-bkshelf, .rh .rh-bkt-rest { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .rh .rh-bkw { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--tx2); }
 .rh .rh-bkw select { flex: 1; min-width: 0; background: var(--bg2); color: var(--tx); border: 1px solid var(--line);
   border-radius: 6px; padding: 7px 10px; font: 13px var(--sans); }
@@ -1852,8 +1872,8 @@ CSS = """
 .rh .rh-bki { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; padding: 5px 0; cursor: pointer; }
 .rh .rh-bki input { width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--blue); flex: none; }
 .rh .rh-bki .rh-tag { margin: 0 2px; }
-.rh .rh-tag.rh-bkpv { color: var(--amber); border-color: rgba(251,191,36,.45); }
-.rh .rh-bkpriv .rh-phead::after { content: var(--private); color: var(--amber); border: 1px solid rgba(251,191,36,.45);
+.rh .rh-tag.rh-bkpv { color: var(--tx); border-color: var(--tx2); }
+.rh .rh-bkpriv .rh-phead::after { content: var(--private); color: var(--tx); border: 1px solid var(--tx2);
   border-radius: 4px; padding: 1px 7px; font-size: 11px; }
 .rh .rh-bky { color: var(--tx2); white-space: nowrap; }
 .rh .rh-bkshelf .rh-gtools { margin: 14px 0 0; }
@@ -1864,7 +1884,7 @@ CSS = """
 .rh .rh-bkout[aria-busy=true] { opacity: .45; }
 .rh .rh-bkhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px 16px; flex-wrap: wrap; }
 .rh .rh-bksay { font-size: 16px; font-weight: 600; line-height: 1.5; margin: 0; flex: 1 1 380px; }
-.rh .rh-bkb { background: var(--bg2); color: var(--blue); border: 1px solid rgba(77,166,255,.45); border-radius: 6px;
+.rh .rh-bkb { background: var(--bg2); color: var(--blue); border: 1px solid var(--sayline); border-radius: 6px;
   padding: 7px 14px; font: 600 13px var(--sans); cursor: pointer; white-space: nowrap; }
 .rh td .rh-bkb { padding: 3px 10px; font-weight: 500; font-size: 12px; }
 .rh .rh-bkb:hover { background: var(--hover); }
@@ -1877,7 +1897,7 @@ CSS = """
 .rh .rh-bkm th, .rh .rh-bkm td:first-child { word-break: keep-all; }
 .rh .rh-bkm tr:hover td { background: none; }
 .rh .rh-bkm td { border: 1px solid var(--card); }
-.rh .rh-bkci { display: block; font-size: 11px; color: #c8ccd4; }
+.rh .rh-bkci { display: block; font-size: 11px; color: var(--tx2); }
 .rh .rh-bksize th { white-space: normal; word-break: keep-all; vertical-align: bottom; }
 .rh .rh-bksize td:first-child { min-width: 84px; word-break: keep-all; }
 .rh .rh-bksize td:nth-child(2) { min-width: 168px; }

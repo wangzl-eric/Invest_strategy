@@ -464,7 +464,7 @@ _FIND_TAB = (
 
 def _shell(title: str, inner: str, script: str = "", head: str = "") -> str:
     """The live page's shell without the notes written inside its style sheet."""
-    text = page._shell(title, inner, script, head)
+    text = page._shell(title, inner, script, head, framed=False)
     end = text.index("</style>")
     return re.sub(r"/\*.*?\*/", "", text[:end], flags=re.S) + text[end:]
 
@@ -579,15 +579,17 @@ def card_page(v: state.View, row: pipeline.Row, links: FriendLinks) -> str:
     )
     cover = v.covers.get(row.id)
     chart, plotly, _ = page._topic_curve(row, cover, v.figures.get(row.id))
+    told = page.said_by_verdict(row)
     head = (
         f'<div class="thead"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　{row.id}</div>'
         f"<h1>{html.escape(row.zh or row.slug)}</h1>"
-        f'<div class="keys">{page._pill(page.card_state(row))}{page._outcome_pill(row)}</div>'
-        f"{page._pass_note(row)}"
+        f'<div class="keys">{page._pill(page.card_state(row))}{"" if told else page._outcome_pill(row)}</div>'
+        f'{"" if told else page._pass_note(row)}'
         f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>'
         f'<div class="verdict"><b>{html.escape(row.verdict)}</b>'
         + (f"。{page._why(row)}" if row.reason_zh else "")
         + "</div>"
+        + (page._pass_note(row) if told else "")
         + chart
         + page._edge_block(cover)
         + "</div>"
