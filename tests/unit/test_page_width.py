@@ -109,6 +109,7 @@ def test_the_words_of_a_report_use_the_right_half_too():
     left = layer.dressed(blob, "a/研究页面重做_方案.html", "backtest")
     wants = f"function cols(late){{if(innerWidth<{page_look.WIDE_FROM})return;"
     assert wants.encode() in got and wants.encode() not in left
+    assert b"k.length===1||h>9*l" in got, "a few short paragraphs stay whole"
     outside = " ".join(names for names, _ in rules(layer._STYLE))
     assert not re.search(r"rp-(cols|box|side|in)\b", outside), "a phone keeps its page"
 

@@ -188,7 +188,9 @@ function columns(k){var h=height(k),l=px(getComputedStyle(k[0]).lineHeight)||24,
  k.forEach(function(e){e.rpCols=1});
  if(h<(k.length>1||k[0].localName!=='p'?4.5:7)*l||(k.length===1&&h>2200))return;
  a=getComputedStyle(k[0]).marginTop;z=getComputedStyle(k[k.length-1]).marginBottom;
- d=wrap(k,'rp-cols');d.style.marginTop=a;d.style.marginBottom=z;if(d.offsetHeight>.62*h)d.classList.add('rp-loose')}
+ d=wrap(k,'rp-cols');d.style.marginTop=a;d.style.marginBottom=z;
+ /* a few short paragraphs stay whole; only long text or a single block breaks inside */
+ if((k.length===1||h>9*l)&&d.offsetHeight>.62*h)d.classList.add('rp-loose')}
 function picture(e){var i=e.localName==='img'?e:e.querySelector('img');
  return i&&own(i)&&/^(P|FIGURE|IMG)$/.test(e.nodeName)&&e.querySelectorAll('img').length<2&&!(e.localName==='p'&&e.textContent.trim())?i:null}
 function beside(s){if(!s||s.k.length<2)return;var w=s.i.offsetWidth,d=wrap(s.k.slice(1),'rp-by');d=wrap([s.k[0],d],'rp-side');

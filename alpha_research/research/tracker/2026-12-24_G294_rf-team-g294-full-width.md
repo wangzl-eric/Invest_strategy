@@ -11,6 +11,7 @@
   words still filled only its left half. Now a box of words fills the column, long text stands in two columns, and the words
   under a small picture stand beside it (function `cols` in `home/layer.py`, page order kept). On a card page what the curve
   says stands at its right. The pipeline list, the ask cards and the effort charts share their row better.
+- Check before the merge: a box of a few short paragraphs is no longer broken in the middle of a sentence.
 - The friends' edition takes the same width and the same card page.
 - `home/basket.py` was not touched (being rebuilt in another session): its page only gets the wider frame.
 - No result, card or number changed.
