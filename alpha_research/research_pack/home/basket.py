@@ -175,11 +175,14 @@ class Card:
     fault: str = (
         ""  # the known fault of its run (FAULTS), while no corrected run is saved
     )
+    note: str = ""  # what its line says where a study corrected its curve
+    told: str = ""  # and what its details say
 
 
-def known_faults(said: bytes) -> Optional[Dict[str, Dict[str, str]]]:
-    """run -> its entry of :data:`FAULTS`: why it is out, and from when a re-run of it is mended. ``said`` is the file as
-    the pages' commit holds it; where it is missing or cannot be read, the file beside this module is read instead. None
+def known_faults(said: bytes) -> Optional[Dict[str, Dict[str, Any]]]:
+    """run -> its entry of :data:`FAULTS`: why it is out, from when a re-run of it is mended, and the curves a study computed
+    again with the fault mended (``corrected``: book -> file, with ``note`` for its line and ``told`` for its details).
+    ``said`` is the file as the pages' commit holds it; where it is missing or cannot be read, the file beside this module is read instead. None
     where neither can be read: the page then says so and names no group, since it cannot know which runs are out.
     """
     for text in (said, Path(__file__).with_name("basket_faults.yaml").read_bytes()):
@@ -188,7 +191,15 @@ def known_faults(said: bytes) -> Optional[Dict[str, Dict[str, str]]]:
         try:
             rows = yaml.safe_load(text) or []
             return {
-                str(x["run"]): {"zh": str(x["zh"]), "fixed": str(x.get("fixed") or "")}
+                str(x["run"]): {
+                    "zh": str(x["zh"]),
+                    "fixed": str(x.get("fixed") or ""),
+                    "corrected": {
+                        str(k): str(v) for k, v in (x.get("corrected") or {}).items()
+                    },
+                    "note": str(x.get("note") or ""),
+                    "told": str(x.get("told") or ""),
+                }
                 for x in rows
             }
         except (yaml.YAMLError, KeyError, TypeError, AttributeError):
@@ -355,8 +366,46 @@ def _review_replay(
     return {"replay": daily, "capital": capital, "contracts": whole}
 
 
+def corrected_days(
+    blob: Callable[[str], bytes], files: Dict[str, str]
+) -> Dict[str, pd.DataFrame]:
+    """book -> the days (net, exposure) a study computed again for a run with a known fault (:data:`FAULTS`). Empty when
+    any of them cannot be read: a card is shown corrected whole or not at all."""
+    out: Dict[str, pd.DataFrame] = {}
+    for book, path in files.items():
+        try:
+            out[book] = pd.DataFrame(
+                {c: curves.series(blob, f"{path}#{c}") for c in ("net", "exposure")}
+            ).dropna()
+        except (OSError, ValueError, KeyError):
+            return {}
+    return out
+
+
+def _above(
+    reader: curves.Reader,
+    run: Path,
+    told: Dict[str, Any],
+    book: str,
+    days: pd.DataFrame,
+) -> pd.Series:
+    """A study's corrected days of a book, above cash as the page's other books: what the screen left of the bill rate comes
+    off the money the book held that day, as :func:`_cash_left` takes it off a saved one.
+    """
+    taken = reader._parquet(run.parent / "04_eval/risk_free_daily.parquet").iloc[:, 0]
+    if not _funded(told, book) or not taken.any():
+        return days["net"]
+    rest = reader._bill_rate(run.parent.parent, taken.index) - taken
+    return days["net"] - rest.reindex(days.index).fillna(0.0) * days["exposure"]
+
+
 def saved_books(
-    c: curves.Cover, reader: curves.Reader, key: str, name: str, tier: str
+    c: curves.Cover,
+    reader: curves.Reader,
+    key: str,
+    name: str,
+    tier: str,
+    corrected: Optional[Dict[str, pd.DataFrame]] = None,
 ) -> List[Item]:
     """The books a recorded run saved, those that can be held first. Nothing is computed but the bill rate taken off. Each
     starts on the first day it holds something, as its cover does (``curves.held``, G277).
@@ -394,7 +443,18 @@ def saved_books(
         top = re.fullmatch(r"top_(\d+)", book)
         if book not in ("signal", "long_flat") and not top:
             continue  # portfolio_equal_weight is what the screen compared with
-        daily, left = reader._parquet(file)["net"].dropna(), _cash_left(reader, file)
+        if (
+            corrected
+        ):  # a study's days stand for the saved ones; its replay was of the faulty book
+            if book not in corrected:
+                continue
+            daily, left = _above(reader, run, told, book, corrected[book]), pd.Series(
+                dtype=float
+            )
+        else:
+            daily, left = reader._parquet(file)["net"].dropna(), _cash_left(
+                reader, file
+            )
         if left is not None:
             daily = daily - left.reindex(daily.index).fillna(0.0)
         daily = daily.loc[curves.held(daily) :]
@@ -424,7 +484,11 @@ def saved_books(
                 unpaid=left is None,
                 funded=_funded(told, book),
                 banded=bool(told.get("no_trade_band")),
-                **_replayed(reader, run.parent, book, cash),
+                **(
+                    {"no_replay": "改正后的曲线没有回放"}
+                    if corrected
+                    else _replayed(reader, run.parent, book, cash)
+                ),
             )
         )
     return long + short
@@ -494,9 +558,14 @@ def shelf(
 
     def put(tier, c, card, title, pill, key, name, stage="") -> None:
         fault = (faults or {}).get(c.run) if c else None
+        mine: Dict[str, pd.DataFrame] = {}
         if fault:
             mended = _mended(reader, c, fault["fixed"])
-            if mended is None:  # offered nowhere: it stands in the closed list
+            if mended is None and c.kind == "screen":
+                mine = fault.get("days") or {}
+            if (
+                mended is None and not mine
+            ):  # offered nowhere: it stands in the closed list
                 out.append(
                     Card(
                         "pool" if tier == "pool" else "rest",
@@ -510,10 +579,12 @@ def shelf(
                     )
                 )
                 return
-            c = mended
+            c = mended or c
         line = Card(tier, card, title, pill, plain.get(card, title), stage)
+        if mine:
+            line.note, line.told = fault["note"], fault["told"]
         try:
-            books = saved_books(c, reader, key, name, tier) if c else []
+            books = saved_books(c, reader, key, name, tier, mine) if c else []
             more = {
                 "title": title,
                 "state": pill[1],
@@ -1967,6 +2038,10 @@ class Desk:
         self.own_folder = not named
         self._lock = threading.Lock()
         self._base: Tuple[str, Optional[pd.Series]] = ("", None)
+        self._days: Tuple[str, Dict[str, Dict[str, pd.DataFrame]]] = (
+            "",
+            {},
+        )  # corrected curves, by commit
         self._limit: Tuple[str, Optional[float]] = ("", None)
         # each strategy against the pool, kept while the curves are the same
         self._memo: Tuple[tuple, Memo] = ((), {})
@@ -1986,8 +2061,19 @@ class Desk:
             except (OSError, ValueError):
                 daily = None
             self._base = (v.repo.sha, daily)
-        faults = known_faults(self.blob(v.repo, FAULTS))
-        return shelf(v, self.reader, self._base[1], faults or {})
+        faults = known_faults(self.blob(v.repo, FAULTS)) or {}
+        if self._days[0] != v.repo.sha:
+            blob = lambda p: self.blob(v.repo, p)  # noqa: E731
+            self._days = (
+                v.repo.sha,
+                {
+                    run: corrected_days(blob, f["corrected"])
+                    for run, f in faults.items()
+                },
+            )
+        for run, f in faults.items():
+            f["days"] = self._days[1].get(run, {})
+        return shelf(v, self.reader, self._base[1], faults)
 
     def limit(self, v: state.View) -> Optional[float]:
         """How closely two of the pool's members may move together (``gates.candidate_to_paper.max_abs_correlation``), as
@@ -2462,6 +2548,7 @@ def _line_html(
     )
     says = f"<b>{esc(name)}</b>{tag}" + (f"<span>{esc(what)}</span>" if what else "")
     says += _third(c, main, fits, book is not None)
+    says += f'<span class="bkfix">{esc(c.note)}</span>' if c.note else ""
     line = (
         _box(main, ticked, says)
         if main
@@ -2482,6 +2569,8 @@ def _line_html(
         said.append(f"<p>三条算不了：{esc(mine)}。</p>")
     if c.tier == "base":
         said.append(f"<p>{esc(c.title)}</p>")
+    if c.told:
+        said.append(f"<p>{esc(c.told)}。</p>")
     if c.stage:
         said.append(f"<p>{esc(c.stage)}。</p>")
     if c.problem:
@@ -2632,6 +2721,7 @@ html, body { background: var(--desk-ground); }
   border-radius: var(--desk-corner-round); background: var(--desk-accent-soft); color: var(--desk-accent-dark); }
 .rh .rh-bki > span > span.rh-bkdoes { color: var(--desk-ink); font-variant-numeric: tabular-nums; word-break: keep-all; }
 .rh .rh-bki > span > span.rh-bkwhy { color: var(--desk-warn); }
+.rh .rh-bki > span > span.rh-bkfix { color: var(--desk-ink2); font-size: 13px; }
 /* one round key everywhere: a plus puts a strategy in, a tick says it is in */
 .rh .rh-bkcols input[type=checkbox]:not(.rh-sbx) { -webkit-appearance: none; appearance: none; width: 44px; height: 44px; margin: 0;
   flex: none; border: 0; border-radius: 50%; cursor: pointer; background: var(--desk-accent-soft) center / 18px no-repeat;

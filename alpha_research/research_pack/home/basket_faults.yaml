@@ -5,6 +5,15 @@
 #   fixed: when the fault was mended in the code (ISO time). A re-run of that run made at or after it
 #          (python -m alpha_research.research_pack rerun) brings the book back with its corrected series.
 #          Without this line the book stays out until the entry is taken out.
+#   corrected: where a study computed the same books again with the fault mended: book (long_flat, signal) -> its file
+#          on main (date, net, exposure; net as the run saved it, before the rest of the bill rate comes off). The card
+#          then stands with these days and no replay, and its recorded verdict stands. note: what its line says;
+#          told: what its details say. A re-run of the run (stages_v<n>) takes their place.
 - run: dollar_trend_idea051@7c5b5f792e13
   zh: 旧检验把美元指数看早了几天，改正后再放
   fixed: "2026-12-23T15:43:01+00:00"
+  corrected:
+    long_flat: knowledge/studies/2026-12-24_what_gets_in/results/idea051_corrected.csv.gz
+    signal: knowledge/studies/2026-12-24_what_gets_in/results/idea051_corrected_long_short.csv.gz
+  note: 曲线 12 月 24 日改正过
+  told: 旧检验把美元指数看早了几天。这里的曲线 12 月 24 日改正过，没有整股回放；卡片记下的结论不变
