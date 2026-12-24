@@ -7,8 +7,9 @@
   drawn again at the new width, pictures grow to 1.25 times their own size at most.
 - Left out, with the reason in `home/layer.py`: the redesign plan of 2026-12-23, laid out for 1,144 px.
 - The card page puts the curve beside the two reports and the comparison. Below 1,101 px the pages are as they were.
+- The friends' edition takes the same width and the same card page.
 - `home/basket.py` was not touched (being rebuilt in another session): its page only gets the wider frame.
 - No result, card or number changed.
-- Files: `knowledge/shared/page_look.py`, `alpha_research/research_pack/home/{layer,mdhtml,outputs,page,wide}.py`,
+- Files: `knowledge/shared/page_look.py`, `alpha_research/research_pack/home/{friends,layer,mdhtml,outputs,page,wide}.py`,
   `alpha_research/research_pack/index.py`, `tests/unit/test_page_width.py`, `docs/guides/research_home_page.md`
 - Status: COMPLETE

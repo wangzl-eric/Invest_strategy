@@ -581,7 +581,7 @@ def card_page(v: state.View, row: pipeline.Row, links: FriendLinks) -> str:
     chart, plotly, _ = page._topic_curve(row, cover, v.figures.get(row.id))
     told = page.said_by_verdict(row)
     head = (
-        f'<div class="thead"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　{row.id}</div>'
+        f'<div class="thead tmain"><div class="ttext"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　{row.id}</div>'
         f"<h1>{html.escape(row.zh or row.slug)}</h1>"
         f'<div class="keys">{page._pill(page.card_state(row))}{"" if told else page._outcome_pill(row)}</div>'
         f'{"" if told else page._pass_note(row)}'
@@ -590,9 +590,8 @@ def card_page(v: state.View, row: pipeline.Row, links: FriendLinks) -> str:
         + (f"。{page._why(row)}" if row.reason_zh else "")
         + "</div>"
         + (page._pass_note(row) if told else "")
-        + chart
-        + page._edge_block(cover)
-        + "</div>"
+        + f'</div><div class="tfig">{chart}</div>'
+        + f'<div class="tmore">{page._edge_block(cover)}</div></div>'
     )
     buttons = []
     for kind, title in reports.KIND_ZH.items():
