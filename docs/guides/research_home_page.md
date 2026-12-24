@@ -723,7 +723,8 @@ free to leave for that reason, and the shelf says so.
 - three rails, 每冒一份风险赚多少 (夏普 small behind it), 最多跌多少 and 股市大跌时，平均每月: a knob for the basket and an orange
   notch for the present pool, to the right is better, the two numbers beside each rail. Every Sharpe ratio on the page is of
   returns above cash (扣掉现金利息), each line at 10% volatility. Where the whole-share replay speaks, the first rail's small
-  words say so (夏普，按整股买卖), as the tables below start from paper; a knob off the end of its rail carries an arrow;
+  words say so (夏普，按整股买卖), as the tables below start from paper, and how many of the books have no replay and stand
+  in it with their paper returns (（3 条按纸面）); a knob off the end of its rail carries an arrow;
 - up to a few short remarks: few months to compare, a book that can only be compared (with its reason when the headline
   speaks of more than one newcomer), paper much better than the replay, two books of one idea ticked together;
 - the chart, with its own start-month control (its caption says that every line stands at 10% volatility; the names

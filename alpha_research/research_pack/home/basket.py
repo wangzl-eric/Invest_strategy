@@ -1274,6 +1274,12 @@ def _speaks(r: Result) -> Tuple[float, Optional[float]]:
     return (r.sold, paper) if level or turn[:1] == "低" else (paper, None)
 
 
+def _on_paper(r: Result) -> str:
+    """How many of the chosen books have no replay. The whole-share number holds their paper returns, so it says so."""
+    n = sum(i.name not in r.real.index for i in r.chosen)
+    return f"（{n} 条按纸面）" * bool(n)
+
+
 def _only_here(r: Result) -> str:
     """The licence line, above the large numbers, and again at the head of the full tables."""
     return (
@@ -1311,7 +1317,8 @@ def _score(r: Result) -> str:
             key == "sharpe" and paper is not None
         ):  # the whole-share one speaks: the tables' first line is on paper
             zh = zh.replace(
-                "<small>夏普</small>", f'<small class="bklow">夏普，{WHOLE}</small>'
+                "<small>夏普</small>",
+                f'<small class="bklow">夏普，{WHOLE}{_on_paper(r)}</small>',
             )
         data = (
             "" if _no(mine) else f' data-n="{key}" data-v="{mine:.6f}" data-f="{kind}"'
@@ -1568,7 +1575,9 @@ def _side_by_side(r: Result) -> str:
         whole = {"basket": _two(r.sold)}
         if all(i.traded for i in r.pool):
             whole["pool"] = _two(t.at["pool", "sharpe"]) if r.pool else "—"
-        body.insert(1, [f"每份风险赚多少，{WHOLE}", *(whole.get(k, "—") for k in cols)])
+        body.insert(
+            1, [f"每份风险赚多少，{WHOLE}{_on_paper(r)}", *(whole.get(k, "—") for k in cols)]
+        )
     hind = {k: _two(r.hind.at[k, "sharpe"]) for k in r.hind.index}
     body.insert(1, ["每份风险赚多少，事后定大小", *(hind.get(k, "—") for k in cols)])
     real = {"basket": r.held.vol_before}

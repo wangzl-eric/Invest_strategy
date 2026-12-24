@@ -1383,6 +1383,9 @@ def test_the_worse_number_of_the_basket_speaks_first(world):
     assert f" {two(r.sold)} " in seen(
         basket._score(r)
     )  # on top; the paper one is told in the closed block
+    # the pool's book has no replay, so its paper returns stand in the whole-share number: said beside it, both times
+    assert "夏普，按整股买卖（1 条按纸面）" in seen(basket._score(r))
+    assert "每份风险赚多少，按整股买卖（1 条按纸面）" in seen(basket._side_by_side(r))
     note = f"上面那个夏普是按小账户实际买卖算的（两个里取低的），纸面 {two(paper)}。"
     assert note in seen(basket._how(r, 1, ""))
     # it moved by less than the page shows, and a book is better on paper: the replay still speaks
@@ -1395,6 +1398,7 @@ def test_the_worse_number_of_the_basket_speaks_first(world):
     alone = worked(world, LONG)
     assert alone.sold == pytest.approx(alone.real.at[TRADED, "sharpe"], abs=1e-9)
     assert basket._speaks(alone)[0] == alone.sold
+    assert "条按纸面" not in seen(basket._score(alone))  # its only book has a replay
     # the sizes are worked out from the replays too, not taken over from the saved books
     replayed(world.data, run, top_25=2 * traded)
     assert worked(world, POOL, LONG).sold == pytest.approx(sold, abs=1e-3)
