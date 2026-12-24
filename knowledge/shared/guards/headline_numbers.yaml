@@ -1,0 +1,242 @@
+# One value per number (goal G291, E-19). Read by knowledge/shared/guards/record.py.
+#
+# corrected: written by hand. When you correct a number or a statement, add the old words here in the same change; the
+#   check then refuses the old words on that card wherever the right ones do not stand beside them. `was` and `now` are
+#   the words as they appear (now may be a list: any of them will do).
+# cards: written by `python -m knowledge.shared.guards.record_numbers`. Do not edit it by hand.
+corrected:
+- card: IDEA-070
+  was: 开关只在月末读才灵
+  now:
+  - 没有支持
+  - 不支持
+  source: 'IDEA-114, 1963-2000: month-end minus mid-month +0.009, t 0.15 (2026-12-23_eda_month-end-chasing/eda.md)'
+- card: IDEA-070
+  was: works only when read at month-end
+  now:
+  - no support
+  - not a finding
+  source: IDEA-114 (2026-12-23_eda_month-end-chasing/eda.md)
+- card: IDEA-070
+  was: 先看它和池里已有策略的相关性
+  now:
+  - '0.594'
+  - 已经算过
+  source: '2026-12-23_combination_and_optimizers/README.md: a tenth in the old book, Sharpe 0.59 to 0.594, share by share 0.574'
+- card: IDEA-070
+  was: 先算它和池里已有策略的相关性
+  now:
+  - '0.594'
+  - 已经算过
+  source: 2026-12-23_combination_and_optimizers/README.md
+- card: IDEA-076
+  was: trades 6% more
+  now: 5%
+  source: '2026-12-07_eda_idea076_option_expiry_week/eda.md section 7a: 1.052 on the right calendar'
+- card: IDEA-076
+  was: trades 1.06 times the week after
+  now: '1.05'
+  source: 2026-12-07_eda_idea076_option_expiry_week/eda.md section 7a
+- card: IDEA-076
+  was: 多 6%
+  now: 5%
+  source: 2026-12-07_eda_idea076_option_expiry_week/eda.md section 7a
+- card: IDEA-085
+  was: 14% fall in fast crashes
+  now: 18%
+  source: '2026-12-11_eda_tail-hedge/eda.md, correction of 2026-12-23: the fall of 2010 was missing'
+- card: IDEA-085
+  was: only 14%
+  now: 18%
+  source: 2026-12-11_eda_tail-hedge/eda.md, correction of 2026-12-23
+- card: IDEA-085
+  was: 只有 14%
+  now: 18%
+  source: 2026-12-11_eda_tail-hedge/eda.md, correction of 2026-12-23
+- card: IDEA-086
+  was: 36% bond-led
+  now:
+  - only 4
+  - 15%
+  source: '2026-12-11_eda_trend_gate_6040/eda.md: 4 of the 27 worst months are bond-led, 15%'
+- card: IDEA-087
+  was: crashes from calm
+  now:
+  - short and shallow
+  - wrong for two
+  source: '2026-12-11_eda_vol_scale_6040/eda.md: only 2018 started from calm'
+- card: IDEA-087
+  was: all three start from calm
+  now:
+  - first version
+  - only 2018
+  source: 2026-12-11_eda_vol_scale_6040/eda.md
+- card: IDEA-088
+  was: a crash starts from calm with no warning
+  now: only 2018
+  source: 2026-12-11_eda_vol_scale_6040/eda.md
+- card: IDEA-111
+  was: '2.37'
+  now: '1.67'
+  source: 2026-12-21_eda_credit-cycle page, correction of 2026-12-23
+cards:
+  IDEA-001:
+    cond_sbcorr_gate_6040_bond_leg: {"ic": 0.15, "t": 1.55, "p": [0.067, 0.799], "from": "alpha_research/research/conditions/cond_sbcorr_gate_6040_bond_leg/report.md"}
+    stock_bond_corr_regime_idea001: {"ic": 0.002, "t": 0.08, "p": [0.468, 1.0], "from": "alpha_research/research/signals/stock_bond_corr_regime_idea001/report.md"}
+    stock_bond_hmm_regime_idea001: {"ic": -0.001, "t": -0.02, "p": [0.51, 1.0], "from": "alpha_research/research/signals/stock_bond_hmm_regime_idea001/report.md"}
+  IDEA-005:
+    issuance_mix_xs_idea005: {"ic": -0.073, "t": -1.51, "p": [0.934, 1.0], "from": "alpha_research/research/signals/issuance_mix_xs_idea005/report.md"}
+  IDEA-006:
+    rebalance_flow_6040_idea006: {"ic": 0.052, "t": 1.39, "p": [0.082, 0.495], "from": "alpha_research/research/signals/rebalance_flow_6040_idea006/report.md"}
+  IDEA-008:
+    bab_equity_xs_idea008: {"ic": -0.018, "t": -0.78, "p": [0.783, 1.0], "from": "alpha_research/research/signals/bab_equity_xs_idea008/report.md"}
+  IDEA-016:
+    reserve_drain_idea016: {"ic": 0.148, "t": 2.3, "p": [0.011, 0.173], "from": "alpha_research/research/signals/reserve_drain_idea016/report.md"}
+  IDEA-017:
+    credit_equity_wedge_idea017: {"ic": -0.104, "t": -1.6, "p": [0.945, 1.0], "from": "alpha_research/research/signals/credit_equity_wedge_idea017/report.md"}
+  IDEA-036:
+    cond_thresh_disp_gate_track_a_rp: {"ic": -0.003, "t": -0.04, "p": [0.517, 1.0], "from": "alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/report.md"}
+  IDEA-037:
+    cond_trend_gate_equity_rp: {"ic": 0.7, "t": 2.53, "p": [0.009, 0.027], "from": "alpha_research/research/conditions/cond_trend_gate_equity_rp/report.md"}
+    breakout_multi_track_a: {"ic": 0.06, "t": 2.52, "p": [0.006, 0.018], "from": "alpha_research/research/signals/breakout_multi_track_a/report.md"}
+    ewmac_multi_track_a: {"ic": 0.053, "t": 2.14, "p": [0.016, 0.033], "from": "alpha_research/research/signals/ewmac_multi_track_a/report.md"}
+    tsmom_12_1_track_a: {"ic": 0.037, "t": 1.55, "p": [0.06], "from": "alpha_research/research/signals/tsmom_12_1_track_a/report.md"}
+  IDEA-040:
+    trend_saturation_track_a_idea040: {"ic": -0.044, "t": -1.63, "p": [0.949, 1.0], "from": "alpha_research/research/signals/trend_saturation_track_a_idea040/report.md"}
+  IDEA-047:
+    cond_rv_stress_gate_equity_rp: {"ic": 0.11, "t": 0.4, "p": [0.348], "from": "alpha_research/research/conditions/cond_rv_stress_gate_equity_rp/report.md"}
+    cond_vix_term_gate_equity_rp: {"ic": 0.27, "t": 0.48, "p": [0.317, 0.475], "from": "alpha_research/research/conditions/cond_vix_term_gate_equity_rp/report.md"}
+  IDEA-048:
+    cond_vol_blend_track_a_rp: {"ic": -0.082, "t": -1.64, "p": [0.95, 1.0], "from": "alpha_research/research/conditions/cond_vol_blend_track_a_rp/report.md"}
+  IDEA-049:
+    duration_carry_ts_idea049: {"ic": 0.223, "t": 2.64, "p": [0.004, 0.021], "from": "alpha_research/research/signals/duration_carry_ts_idea049/report.md"}
+    duration_carry_xs_idea049: {"ic": -0.064, "t": -1.76, "p": [0.961, 1.0], "from": "alpha_research/research/signals/duration_carry_xs_idea049/report.md"}
+  IDEA-050:
+    policy_path_zq_idea050: {"from": "alpha_research/research/signals/policy_path_zq_idea050/report.md"}
+  IDEA-051:
+    dollar_trend_idea051: {"ic": -0.038, "t": -0.64, "p": [0.739, 1.0], "from": "alpha_research/research/signals/dollar_trend_idea051/report.md"}
+  IDEA-052:
+    vol_spike_idea052: {"ic": 0.076, "t": 1.22, "p": [0.112, 0.447], "from": "alpha_research/research/signals/vol_spike_idea052/report.md"}
+  IDEA-053:
+    commodity_carry_xs_idea053: {"from": "alpha_research/research/signals/commodity_carry_xs_idea053/report.md"}
+  IDEA-054:
+    oil_shock_idea054: {"ic": 0.05, "t": 0.74, "p": [0.229, 0.914], "from": "alpha_research/research/signals/oil_shock_idea054/report.md"}
+  IDEA-055:
+    oil_beta_diffusion_idea055: {"ic": -0.013, "t": -0.63, "p": [0.737, 1.0], "from": "alpha_research/research/signals/oil_beta_diffusion_idea055/report.md"}
+  IDEA-056:
+    seasonality_xs_idea056: {"ic": 0.016, "t": 0.85, "p": [0.198, 0.923], "from": "alpha_research/research/signals/seasonality_xs_idea056/report.md"}
+  IDEA-058:
+    P7-1: {"ic": 0.0371, "t": 1.91, "p": [0.002, 0.003, 0.028, 0.254], "old_t": 2.97, "from": "knowledge/studies/2026-12-12_eda_skew-premium/p7_looks.json"}
+    P7-2: {"ic": 0.0261, "t": 1.27, "p": [0.093, 0.14, 0.103, 0.308], "old_t": 1.32, "from": "knowledge/studies/2026-12-12_eda_skew-premium/p7_looks.json"}
+    P7-3: {"ic": 0.0409, "t": 1.4, "p": [0.044, 0.088, 0.08, 0.308], "old_t": 1.71, "from": "knowledge/studies/2026-12-12_eda_skew-premium/p7_looks.json"}
+  IDEA-062:
+    lt_reversal_country_idea062: {"ic": -0.047, "t": -3.13, "p": [0.999, 1.0], "from": "alpha_research/research/signals/lt_reversal_country_idea062/report.md"}
+  IDEA-064:
+    P7-1: {"ic": 0.0228, "t": 1.17, "p": [0.109, 0.122, 0.244], "old_t": 1.23, "from": "knowledge/studies/2026-12-01_eda_idea064_52w_high/p7_looks.json"}
+    P7-2: {"ic": 0.0041, "t": 0.25, "p": [0.405, 0.402, 0.536], "old_t": 0.24, "from": "knowledge/studies/2026-12-01_eda_idea064_52w_high/p7_looks.json"}
+  IDEA-066:
+    P7-1: {"ic": -0.0529, "t": -1.12, "p": [0.984, 0.869], "old_t": -2.15, "from": "knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/p7_looks.json"}
+    P7-2: {"ic": 0.043, "t": 1.78, "p": [0.012, 0.047, 0.037, 0.149], "old_t": 2.26, "from": "knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/p7_looks.json"}
+  IDEA-068:
+    P7-1: {"ic": 0.0222, "t": 1.66, "p": [0.048, 0.12], "from": "knowledge/studies/2026-12-02_eda_idea068_linked_baskets/p7_looks.json"}
+    P7-2: {"ic": 0.0105, "t": 0.65, "p": [0.257, 0.385], "from": "knowledge/studies/2026-12-02_eda_idea068_linked_baskets/p7_looks.json"}
+  IDEA-069:
+    P7-1: {"ic": -0.0155, "t": -1.11, "p": [0.867, 0.925], "from": "knowledge/studies/2026-12-02_eda_idea069_calendar_seasonality/p7_looks.json"}
+    P7-2: {"ic": -0.0349, "t": -1.89, "p": [0.971], "from": "knowledge/studies/2026-12-02_eda_idea069_calendar_seasonality/p7_looks.json"}
+  IDEA-070:
+    P7-1: {"ic": -0.0268, "t": -0.86, "p": [0.806, 0.991], "from": "knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate/p7_looks.json"}
+    P7-2: {"ic": 0.0751, "t": 3.0, "p": [0.001, 0.014], "from": "knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate/p7_looks.json"}
+    momentum_after_gain_xs_idea070: {"ic": 0.047, "t": 2.68, "p": [0.004, 0.026], "sharpe_raw": 0.21, "drawdown_raw": "-48.2%", "from": "alpha_research/research/signals/momentum_after_gain_xs_idea070/report.md"}
+  IDEA-071:
+    P7-3: {"ic": -0.1039, "t": -2.28, "p": [0.989], "from": "knowledge/studies/2026-12-03_eda_etf_daily_timing/p7_looks.json"}
+  IDEA-072:
+    P7-1: {"ic": 0.009, "t": 0.5, "p": [0.309, 0.433], "from": "knowledge/studies/2026-12-03_eda_idea072_momentum_within_class/p7_looks.json"}
+    P7-2: {"ic": -0.0303, "t": -2.37, "p": [0.991], "from": "knowledge/studies/2026-12-03_eda_idea072_momentum_within_class/p7_looks.json"}
+  IDEA-074:
+    P7-1: {"ic": 0.0492, "t": 6.71, "p": [0.0, 0.0], "from": "knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/p7_looks.json"}
+    P7-2: {"ic": 0.0371, "t": 6.14, "p": [0.0, 0.0], "from": "knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/p7_looks.json"}
+    P7-3: {"ic": 0.0298, "t": 2.57, "p": [0.005, 0.012], "from": "knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/p7_looks.json"}
+    auction_cycle_ts_idea074_rs3: {"ic": 0.016, "t": 2.07, "p": [0.019, 0.035], "sharpe_raw": 0.2, "drawdown_raw": "-30.0%", "from": "alpha_research/research/signals/auction_cycle_ts_idea074_rs3/report.md"}
+  IDEA-075:
+    P7-1: {"ic": 0.0217, "t": 2.36, "p": [0.009, 0.018], "from": "knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/p7_looks.json"}
+    P7-2: {"ic": 0.0252, "t": 2.86, "p": [0.002, 0.006], "from": "knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/p7_looks.json"}
+    P7-3: {"ic": 0.0289, "t": 1.87, "p": [0.031, 0.051], "from": "knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/p7_looks.json"}
+  IDEA-076:
+    P7-1: {"ic": -0.0126, "t": -1.0, "p": [0.841, 0.918], "from": "knowledge/studies/2026-12-07_eda_idea076_option_expiry_week/p7_looks.json"}
+  IDEA-077:
+    P7-1: {"ic": 0.0162, "t": 1.82, "p": [0.035, 0.065], "from": "knowledge/studies/2026-12-07_eda_idea077_turn_of_month/p7_looks.json"}
+  IDEA-079:
+    P7-1: {"from": "knowledge/studies/2026-12-08_eda_idea079_iv_carry/p7_looks.json"}
+    P7-2: {"from": "knowledge/studies/2026-12-08_eda_idea079_iv_carry/p7_looks.json"}
+    P7-3: {"from": "knowledge/studies/2026-12-08_eda_idea079_iv_carry/p7_looks.json"}
+  IDEA-080:
+    P7-1: {"from": "knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/p7_looks.json"}
+    P7-2: {"from": "knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/p7_looks.json"}
+    P7-3: {"from": "knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/p7_looks.json"}
+  IDEA-082:
+    P7-1: {"from": "knowledge/studies/2026-12-08_eda_idea082_event_straddle/p7_looks.json"}
+    P7-2: {"from": "knowledge/studies/2026-12-08_eda_idea082_event_straddle/p7_looks.json"}
+  IDEA-086:
+    P7-1: {"ic": -0.0703, "t": -0.87, "p": [0.793, 0.807, 0.98], "old_t": -0.82, "from": "knowledge/studies/2026-12-11_eda_trend_gate_6040/p7_looks.json"}
+    cond_trend_gate_6040_equity_leg: {"ic": 0.49, "t": 1.47, "p": [0.077, 0.154], "sharpe_raw": 0.69, "drawdown_raw": "-11.8%", "from": "alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/report.md"}
+  IDEA-089:
+    P7-1: {"ic": 0.0058, "t": 0.79, "p": [0.214, 0.268], "from": "knowledge/studies/2026-12-13_eda_stress_gate/p7_looks.json"}
+    P7-2: {"ic": -0.0024, "t": -0.07, "p": [0.528, 0.633], "from": "knowledge/studies/2026-12-13_eda_stress_gate/p7_looks.json"}
+    P7-3: {"ic": 0.0268, "t": 0.9, "p": [0.183, 0.3], "from": "knowledge/studies/2026-12-13_eda_stress_gate/p7_looks.json"}
+  IDEA-093:
+    P7-1: {"ic": -0.0078, "t": -1.08, "p": [0.861], "from": "knowledge/studies/2026-12-13_eda_liquidity_gate/p7_looks.json"}
+    P7-2: {"ic": -0.0317, "t": -1.48, "p": [0.931], "from": "knowledge/studies/2026-12-13_eda_liquidity_gate/p7_looks.json"}
+  IDEA-097:
+    P7-1: {"ic": 0.1176, "t": 3.09, "p": [0.001, 0.003, 0.001, 0.005], "old_t": 3.22, "from": "knowledge/studies/2026-12-16_eda_curve-steepener/p7_looks.json"}
+    P7-2: {"ic": 0.1355, "t": 3.42, "p": [0.0, 0.002, 0.0, 0.003], "old_t": 3.43, "from": "knowledge/studies/2026-12-16_eda_curve-steepener/p7_looks.json"}
+    P7-3: {"ic": -0.0146, "t": -0.59, "p": [0.71, 0.961, 0.723, 1.0], "old_t": -0.55, "from": "knowledge/studies/2026-12-16_eda_curve-steepener/p7_looks.json"}
+  IDEA-100:
+    P7-1: {"ic": 0.1478, "t": 0.62, "p": [0.249, 0.267, 0.356], "old_t": 0.68, "from": "knowledge/studies/2026-12-16_eda_credit-spread-hedged/p7_looks.json"}
+    P7-2: {"ic": -0.0024, "t": -0.09, "p": [0.542, 0.535], "old_t": -0.11, "from": "knowledge/studies/2026-12-16_eda_credit-spread-hedged/p7_looks.json"}
+    P7-3: {"ic": 0.06, "t": 0.34, "p": [0.334, 0.501, 0.365, 0.417], "old_t": 0.43, "from": "knowledge/studies/2026-12-16_eda_credit-spread-hedged/p7_looks.json"}
+  IDEA-101:
+    P7-1: {"ic": -0.0669, "t": -0.62, "p": [0.777, 0.925, 0.732, 0.98], "old_t": -0.76, "from": "knowledge/studies/2026-12-16_eda_duration-direction/p7_looks.json"}
+    P7-2: {"ic": -0.1157, "t": -1.11, "p": [0.883, 0.976, 0.866, 0.98], "old_t": -1.19, "from": "knowledge/studies/2026-12-16_eda_duration-direction/p7_looks.json"}
+    P7-3: {"ic": -0.0417, "t": -0.71, "p": [0.881, 0.976, 0.76, 0.98], "old_t": -1.18, "from": "knowledge/studies/2026-12-16_eda_duration-direction/p7_looks.json"}
+  IDEA-102:
+    P7-1: {"from": "knowledge/studies/2026-12-16_eda_managed-futures/p7_looks.json"}
+    P7-2: {"from": "knowledge/studies/2026-12-16_eda_managed-futures/p7_looks.json"}
+    P7-3: {"from": "knowledge/studies/2026-12-16_eda_managed-futures/p7_looks.json"}
+  IDEA-103:
+    P7-1: {"ic": 0.1045, "t": 3.13, "p": [0.001, 0.003, 0.001, 0.009], "old_t": 3.21, "from": "knowledge/studies/2026-12-16_eda_duration-insurance/p7_looks.json"}
+    P7-2: {"ic": 0.1076, "t": 2.65, "p": [0.004, 0.013, 0.004, 0.028], "old_t": 2.69, "from": "knowledge/studies/2026-12-16_eda_duration-insurance/p7_looks.json"}
+    P7-3: {"ic": 0.1188, "t": 2.29, "p": [0.02, 0.04, 0.011, 0.038], "old_t": 2.06, "from": "knowledge/studies/2026-12-16_eda_duration-insurance/p7_looks.json"}
+  IDEA-104:
+    P7-1: {"ic": 0.0364, "t": 1.03, "p": [0.151, 0.261], "from": "knowledge/studies/2026-12-19_eda_inflation-state-insurance/p7_looks.json"}
+    P7-2: {"ic": -0.0585, "t": -0.87, "p": [0.807, 0.93], "from": "knowledge/studies/2026-12-19_eda_inflation-state-insurance/p7_looks.json"}
+  IDEA-105:
+    P7-1: {"ic": 0.0643, "t": 2.07, "p": [0.007, 0.021, 0.019, 0.051], "old_t": 2.48, "from": "knowledge/studies/2026-12-19_eda_commodity-trend-carry/p7_looks.json"}
+    P7-2: {"ic": 0.0807, "t": 1.61, "p": [0.016, 0.04, 0.053, 0.124], "old_t": 2.14, "from": "knowledge/studies/2026-12-19_eda_commodity-trend-carry/p7_looks.json"}
+    P7-3: {"ic": 0.0789, "t": 2.36, "p": [0.001, 0.005, 0.009, 0.038], "old_t": 3.15, "from": "knowledge/studies/2026-12-19_eda_commodity-trend-carry/p7_looks.json"}
+  IDEA-106:
+    P7-1: {"ic": 0.0014, "t": -0.17, "p": [0.603, 0.739, 0.567, 0.728], "old_t": -0.26, "from": "knowledge/studies/2026-12-21_eda_soft-hard-momentum/p7_looks.json"}
+    P7-2: {"ic": 0.0831, "t": 0.33, "p": [0.342, 0.739, 0.372, 0.728], "old_t": 0.41, "from": "knowledge/studies/2026-12-21_eda_soft-hard-momentum/p7_looks.json"}
+    P7-3: {"ic": 0.0855, "t": 1.64, "p": [0.025, 0.111, 0.05, 0.227], "old_t": 1.97, "from": "knowledge/studies/2026-12-21_eda_soft-hard-momentum/p7_looks.json"}
+  IDEA-108:
+    P7-1: {"from": "knowledge/studies/2026-12-21_eda_vix-term-premium/p7_looks.json"}
+    P7-2: {"from": "knowledge/studies/2026-12-21_eda_vix-term-premium/p7_looks.json"}
+  IDEA-109:
+    P7-1: {"from": "knowledge/studies/2026-12-21_eda_treasury-butterfly/p7_looks.json"}
+    P7-2: {"from": "knowledge/studies/2026-12-21_eda_treasury-butterfly/p7_looks.json"}
+    P7-3: {"from": "knowledge/studies/2026-12-21_eda_treasury-butterfly/p7_looks.json"}
+  IDEA-110:
+    P7-1: {"ic": 0.1874, "t": 1.69, "p": [0.008, 0.03, 0.046, 0.134], "old_t": 2.43, "from": "knowledge/studies/2026-12-21_eda_fallen-angels/p7_looks.json"}
+    P7-2: {"ic": 0.2089, "t": 1.81, "p": [0.021, 0.054, 0.035, 0.134], "old_t": 2.03, "from": "knowledge/studies/2026-12-21_eda_fallen-angels/p7_looks.json"}
+    P7-3: {"ic": 0.197, "t": 1.1, "p": [0.005, 0.023, 0.135, 0.215], "old_t": 2.59, "from": "knowledge/studies/2026-12-21_eda_fallen-angels/p7_looks.json"}
+  IDEA-111:
+    P7-1: {"ic": 0.267, "t": 1.64, "p": [0.001, 0.007, 0.05, 0.134], "old_t": 3.09, "from": "knowledge/studies/2026-12-21_eda_credit-cycle/p7_looks.json"}
+    P7-2: {"ic": 0.3321, "t": 1.15, "p": [0.029, 0.046, 0.124, 0.215], "old_t": 1.9, "from": "knowledge/studies/2026-12-21_eda_credit-cycle/p7_looks.json"}
+  IDEA-112:
+    P7-1: {"ic": 0.1389, "t": 1.35, "p": [0.089, 0.267], "from": "knowledge/studies/2026-12-21_eda_insider-market-tilt/p7_looks.json"}
+    P7-2: {"ic": 0.0013, "t": 1.04, "p": [0.15, 0.3], "from": "knowledge/studies/2026-12-21_eda_insider-market-tilt/p7_looks.json"}
+  IDEA-113:
+    P7-1: {"ic": 0.0031, "t": 0.91, "p": [0.182, 0.216], "from": "knowledge/studies/2026-12-21_eda_overnight-sp/p7_looks.json"}
+    P7-2: {"ic": -0.0031, "t": -1.05, "p": [0.852, 0.923], "from": "knowledge/studies/2026-12-21_eda_overnight-sp/p7_looks.json"}
+  IDEA-114:
+    P7-1: {"ic": 0.0294, "t": 0.15, "p": [0.441, 0.588], "from": "knowledge/studies/2026-12-23_eda_month-end-chasing/p7_looks.json"}
+    P7-2: {"ic": -0.1479, "t": -2.25, "p": [0.988, 0.991], "from": "knowledge/studies/2026-12-23_eda_month-end-chasing/p7_looks.json"}

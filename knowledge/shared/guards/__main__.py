@@ -1,0 +1,45 @@
+"""``python -m knowledge.shared.guards check [--kind E-07 …] [--known] [file …]``: exit 1 when an old mistake is back."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from typing import Optional, Sequence
+
+from knowledge.shared import guards as g
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="python -m knowledge.shared.guards", description=__doc__
+    )
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser(
+        "check", help="run the checks over the repository, or over the files named"
+    )
+    c.add_argument(
+        "--kind", action="append", default=[], help="only this kind, for example E-07"
+    )
+    c.add_argument(
+        "--known", action="store_true", help="print the known older places too"
+    )
+    c.add_argument("files", nargs="*")
+    sub.add_parser("list", help="the kinds that have a check")
+    a = ap.parse_args(argv)
+    if a.cmd == "list":
+        for kind, check in g.guards().items():
+            print(
+                kind,
+                (check.__doc__ or "").strip().splitlines()[0] if check.__doc__ else "",
+            )
+        return 0
+    hits = g.run(g.Repo(only=a.files or None), a.kind)
+    new = g.fresh(hits)
+    for h in hits if a.known else new:
+        print(h)
+    print(f"guards: {len(new)} new, {len(hits) - len(new)} known older places")
+    return 1 if new else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
