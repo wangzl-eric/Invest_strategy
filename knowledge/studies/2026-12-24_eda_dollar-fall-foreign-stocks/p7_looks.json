@@ -1,0 +1,28 @@
+[
+  {
+    "card": "IDEA-116",
+    "look_id": "P7-1",
+    "family": "macro_regime",
+    "evidence_tier": "novel",
+    "horizon": 21,
+    "question": "After a 13-week fall of the broad dollar, do EWA, EWC, EWG, EWQ and EWU beat SPY over the next month, 2006-05 to 2021-12, after costs and by more than a three-month price rule does, horizon 21 sessions, time_series",
+    "scope": "time_series",
+    "pooling": "single",
+    "signal_id": "eda:IDEA-116:P7-1",
+    "spec_hash": "22bcbf708a4741ddb2a1c9679d89006dc123a89551c4e3c07d93413684f643cc",
+    "research_clock": "2021-12-31",
+    "sample": "train",
+    "train_end": "2021-12-31",
+    "ic_mean": 0.005148084647528409,
+    "t": 1.4231814162019287,
+    "n": 188,
+    "plan_commit": "c95eb1b7",
+    "p_value": 0.0773417857029573,
+    "recorded": true,
+    "ledger_id": 113,
+    "bh_adjusted_p": 0.257805952343191,
+    "n_family_specs": 10,
+    "n_ledger_specs": 10,
+    "n_declared_padding": 0
+  }
+]
