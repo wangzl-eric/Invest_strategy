@@ -157,10 +157,12 @@ def test_the_repo_files_are_all_well_formed():
 
 
 # ------------------------------------------------------------------ the home view
-def view(files):
+def view(files, ended=()):
+    rows = [SimpleNamespace(id=c, bucket="done", outcome="") for c in ended]
     return SimpleNamespace(
         now=datetime(2026, 12, 22, 12, 0, tzinfo=SGT),
         repo=SimpleNamespace(files=files, paths=list(files)),
+        rows=rows,
     )
 
 
@@ -192,7 +194,7 @@ def test_the_findings_page_lists_each_finding_with_filters_and_links():
     assert 'data-product="rates"' in html
     assert 'name="when" value="after_stress"' in html
     # the tab bar is the one of every other page, with this page marked
-    assert '<a aria-current="page" href="/findings">发现库</a>' in html
+    assert '<a aria-current="page" href="/findings">发现</a>' in html
 
 
 def test_the_page_sorts_by_use_newest_first_and_names_a_payer_only_when_there_is_one():
@@ -216,6 +218,24 @@ def test_the_page_sorts_by_use_newest_first_and_names_a_payer_only_when_there_is
         html.count("谁付出代价") == 4
     )  # the two stand-alone findings say 无 and show no payer
     assert "探索报告 §8" in html and "Conclusion" not in html
+
+
+def test_a_finding_of_an_ended_card_is_not_offered_as_a_strategy_of_its_own():
+    """The tag 可单独成策略 stood on findings of closed cards (G272, a reader's point on G292)."""
+    files = files_for((STUDY, "IDEA-120"))
+    for path in files:
+        d = yaml.safe_load(files[path])
+        for f in d["findings"]:
+            f["use"] = "stand_alone"
+        files[path] = yaml.safe_dump(d, allow_unicode=True)
+    ended = view(files, ended=("IDEA-120",))
+    for text in (
+        findings_view.page_html(ended, page.Links("")),
+        findings_view.card_block("IDEA-120", ended, page.Links("")),
+    ):
+        assert "可单独成策略" not in text and "卡已结束，没做成策略" in text
+    open_card = findings_view.card_block("IDEA-120", view(files), page.Links(""))
+    assert "可单独成策略" in open_card and "卡已结束" not in open_card
 
 
 def test_a_card_page_lists_only_its_own_findings():

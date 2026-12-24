@@ -30,6 +30,7 @@ from alpha_research.research_pack.home import (
     pipeline,
     reports,
     state,
+    words,
 )
 from alpha_research.research_pack.home.friends_trim import (
     OWNER_WORDS,
@@ -328,6 +329,7 @@ def narrowed(v: state.View, s: Selection) -> state.View:
             blocked="",
             theme="",
             goals=[],
+            ask={},
         )
         for r in v.rows
         if r.id in cards
@@ -520,24 +522,19 @@ def _findings_pane(v: state.View, links: FriendLinks) -> str:
         '<section class="blk"><p class="small">每条是一次已经做完的探索留下的一句话，数字抄自它自己的报告，没有重新计算。'
         "一个发现不等于证据，也不等于一个检验。</p></section>"
         + findings_view._market_block(v, links, found)
-        + f'<section class="blk"><p>显示 <b id="fcount">{len(found)}</b> 条，共 {len(found)} 条，来自 {came}。'
-        ' <button type="button" id="fclear">清除筛选</button></p>'
-        + findings_view._filters(found)
-        + f'<style>{findings_view.CSS}</style><ul class="rh-flist">'
-        + "".join(
-            findings_view._item(f, v, links, False) for f in findings_view.by_use(found)
-        )
-        + "</ul></section>"
+        + findings_view.library(found, came, v, links)
     )
 
 
 def index_page(v: state.View, links: FriendLinks) -> str:
     day = f"{v.now:%Y-%m-%d}"
     gallery = page._gallery(v, links, True)
-    # a state no card of this edition has, and a remark about an open question of the owner
+    # the choice of a state nobody filters for here, the key's line that addresses the owner (one sentence that does took
+    # the words before it out of the key with it) and a remark about an open question of the owner
+    owner = page.STATE_ZH["owner"]
     gallery = gallery.replace(
-        page.scope(f'<option value="owner">{page.STATE_ZH["owner"]}</option>'), ""
-    )
+        page.scope(f'<option value="owner">{owner}</option>'), ""
+    ).replace(f"<dd>{page.esc(words.MEANS[owner])}</dd>", "<dd>还在等一个决定</dd>")
     gallery = gallery.replace("（报告章程草稿的问题 Q8 还没定）", "")
     panes = page.scope(
         page._pane("gal", gallery, "策略卡片", "每个想法一张卡，封面是它记录过的那次运行的收益曲线")
@@ -579,20 +576,18 @@ def card_page(v: state.View, row: pipeline.Row, links: FriendLinks) -> str:
     )
     cover = v.covers.get(row.id)
     chart, plotly, _ = page._topic_curve(row, cover, v.figures.get(row.id))
-    told = page.said_by_verdict(row)
+    why = html.escape(page.verdict_said(row)) + (
+        page._why(row) if row.reason_zh else ""
+    )
     head = (
-        f'<div class="thead"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　{row.id}</div>'
+        f'<div class="thead tmain"><div class="ttext"><div class="idl"><a href="{links.up}index.html#gal">← 研究主页</a>　{row.id}</div>'
         f"<h1>{html.escape(row.zh or row.slug)}</h1>"
-        f'<div class="keys">{page._pill(page.card_state(row))}{"" if told else page._outcome_pill(row)}</div>'
-        f'{"" if told else page._pass_note(row)}'
+        f'<div class="keys">{page._pill(page.card_state(row))}{page._outcome_pill(row)}</div>'
+        f"{page._pass_note(row)}"
         f'<div class="steps" aria-label="走到的最远一步：{pipeline.STAGE_ZH[row.stage]}">{steps}</div>'
-        f'<div class="verdict"><b>{html.escape(row.verdict)}</b>'
-        + (f"。{page._why(row)}" if row.reason_zh else "")
-        + "</div>"
-        + (page._pass_note(row) if told else "")
-        + chart
-        + page._edge_block(cover)
-        + "</div>"
+        + (f'<div class="verdict">{why}</div>' if why else "")
+        + f"</div>{page._beside(chart)}"
+        + f'<div class="tmore">{page._edge_block(cover)}</div></div>'
     )
     buttons = []
     for kind, title in reports.KIND_ZH.items():

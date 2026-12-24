@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="07cdd533c247adec7074a851cbb2e061c195234c02d6cb2464487d17408cf9c0">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="3f22a27a6ce9e5df2696ce07f05c83e725fd7f08a4a7290aeecf787cecbdfa87">
+<meta name="front-sha256" content="8f21c6dda90e351d6525b20de8aa34d5eec5e42faba7a067a0aa47f78dda213e">
 <title>IDEA-053 商品贴水持有报酬：一条规则过一遍门槛</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -67,7 +67,7 @@ body>#zh-front{padding-top:20px}
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-053-商品贴水持有报酬一条规则过一遍门槛">IDEA-053 商品贴水持有报酬：一条规则过一遍门槛</h1>
-<p class="answer">结论：没过。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法。</p>
+<p class="answer">结论：检验不达标。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法。</p>
 <p>想法：商品曲线贴水，是对多头持有人的报酬。</p>
 <p>照着做的规则：给五只商品 ETF 排名：近月合约比下一个月的贵得越多，分数越高。每月调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -76,7 +76,7 @@ body>#zh-front{padding-top:20px}
 <tr>
   <th>门槛</th>
   <th>问的是什么</th>
-  <th>过没过</th>
+  <th>达不达标</th>
 </tr>
 </thead>
 <tbody>
@@ -85,21 +85,21 @@ body>#zh-front{padding-top:20px}
 
   门槛">不像碰巧</td>
   <td data-th="问的是什么">规则若其实没用，光靠运气也能做到这么好的机会有多大？同类想法试得越多，这里算得越严。</td>
-  <td class="no" data-th="过没过">没过</td>
+  <td class="no" data-th="达不达标">不达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
 
   门槛">比简单做法好</td>
   <td data-th="问的是什么">不用动脑筋的做法有三种：等权一直拿着、波动小的多拿、追过去一年涨得多的。它比这些强吗？</td>
-  <td class="no" data-th="过没过">没过</td>
+  <td class="no" data-th="达不达标">不达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
 
   门槛">够耐用</td>
   <td data-th="问的是什么">信号的本事过几天会掉到一半？要撑得到下一次调仓。</td>
-  <td class="yes" data-th="过没过">过</td>
+  <td class="yes" data-th="达不达标">达标</td>
 </tr>
 </tbody>
 </table>

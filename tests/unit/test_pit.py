@@ -249,6 +249,32 @@ class TestWeeklyReleases:
         shown = apply_publication_lag(_macro_frame(series_id, [wednesday]))
         assert shown.loc[0, "date"] == pd.Timestamp(published) + pd.Timedelta(days=1)
 
+    @pytest.mark.parametrize(
+        "wednesday,usable",
+        [
+            (
+                "1979-03-07",
+                "1979-03-13",
+            ),  # an ordinary week: Monday's H.10, then Tuesday
+            ("1985-10-09", "1985-10-16"),  # Columbus Day on the Monday: a day later
+            ("1996-01-10", "1996-01-17"),  # Martin Luther King Day on the Monday
+        ],
+    )
+    def test_twex_week_follows_h10(self, wednesday, usable):
+        """G297: the old G-10 index, weekly, dated its Wednesday."""
+        shown = apply_publication_lag(_macro_frame("TWEX", [wednesday]))
+        assert shown.loc[0, "date"] == pd.Timestamp(usable)
+        assert shown.loc[0, "reference_date"] == pd.Timestamp(wednesday)
+
+    @pytest.mark.parametrize(
+        "month,usable",
+        [("1979-01-01", "1979-02-15"), ("1996-02-01", "1996-03-17")],
+    )
+    def test_twexmthy_month_waits_for_next_months_release(self, month, usable):
+        """G297: the month's average is not known in its month, nor in the first days of the next one."""
+        shown = apply_publication_lag(_macro_frame("TWEXMTHY", [month]))
+        assert shown.loc[0, "date"] == pd.Timestamp(usable)
+
     def test_a_reader_sees_last_week_until_tuesdays_close_then_fridays_value(self):
         """The week's five values share one availability date: the latest day wins, whatever the row order."""
         days = pd.bdate_range("2026-12-07", "2026-12-18")

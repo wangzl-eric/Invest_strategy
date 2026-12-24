@@ -51,8 +51,8 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 from alpha_research.lineage.registry import EXCESS
 
 KIND_ZH = {
-    "review": "正式评审",
-    "screen": "筛选",
+    "review": "总评审",
+    "screen": "检验",
     "condition": "条件检验",
     "late": "研究里的一次检验",  # entered in the ledger afterwards (G200)
 }
@@ -94,6 +94,10 @@ class Cover:
     model_short: str = ""  # what the legend and the table write after the id
     bench_short: str = ""
     span: Tuple[str, str] = ("", "")
+    replay: Tuple[str, str] = (
+        "",
+        "",
+    )  # months of its whole-share replay, from its record
     curve: List[Tuple[str, float]] = field(
         default_factory=list
     )  # month-end growth of 1
@@ -203,6 +207,15 @@ class Reader:
         rate = rate.reindex(index.union(rate.index)).ffill().reindex(index)
         return (rate / 100.0 / 252).fillna(0.0)
 
+    def _replay_months(self, folder: Path) -> Tuple[str, str]:
+        """The months a run's replay in whole shares covers, from its ``native.json``; ('', '') when it saved none."""
+        try:
+            books = self._json(folder / "stages/05b_native/native.json")
+            windows = [b["window"] for b in books.values() if b.get("window")]
+            return min(w[0] for w in windows)[:7], max(w[1] for w in windows)[:7]
+        except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+            return "", ""
+
     # ---------------------------------------------------------------- one run
     def signal_run(self, run: Dict, card: str) -> Cover:
         rel = f"signal_runs/{run['signal_id']}/{run['spec_hash']}"
@@ -218,6 +231,7 @@ class Reader:
             date=f"{run['at']:%Y-%m-%d}",
             verdict=run["verdict"],
         )
+        c.replay = self._replay_months(folder)
         try:
             if condition:
                 ev = self._json(folder / "condition_eval.json")

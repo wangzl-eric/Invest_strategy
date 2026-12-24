@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="9d9516506bf7e7ac218a4a72f95d9747b245ea4d9f4c9390a00d3f0ac79542ee">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="14db5916e580b4b793d0e469adc46f0056b2256a79ff7b30e9b74c83408d7512">
+<meta name="front-sha256" content="6beac8419c3f706c3c5c4b361f4bd7441094ab3af392f50b859a53a0f2d0540f">
 <title>IDEA-008 低波高夏普加杠杆：一条规则过一遍门槛</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -67,7 +67,7 @@ body>#zh-front{padding-top:20px}
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-008-低波高夏普加杠杆一条规则过一遍门槛">IDEA-008 低波高夏普加杠杆：一条规则过一遍门槛</h1>
-<p class="answer">结论：没过。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；信号还没等到下次调仓就不灵了。</p>
+<p class="answer">结论：检验不达标。分不清是真有用还是碰巧；没赢过不用动脑筋的简单做法；信号还没等到下次调仓就不灵了。</p>
 <p>想法：给低波动高夏普的资产加杠杆，好过直接拿高波动资产。</p>
 <p>照着做的规则：给股票 ETF 排名，越不跟着大盘走的分数越高：买分数高的，卖空分数低的。每月调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -78,7 +78,7 @@ body>#zh-front{padding-top:20px}
   <th>问的是什么</th>
   <th>要求</th>
   <th>实际</th>
-  <th>过没过</th>
+  <th>达不达标</th>
 </tr>
 </thead>
 <tbody>
@@ -89,7 +89,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">规则若其实没用，光靠运气也能做到这么好的机会有多大？同类想法试得越多，这里算得越严。</td>
   <td class="short" data-th="要求">不超过 6.7%</td>
   <td class="short" data-th="实际">100.0%</td>
-  <td class="no" data-th="过没过">没过</td>
+  <td class="no" data-th="达不达标">不达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -98,7 +98,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">不用动脑筋的做法有三种：等权一直拿着、波动小的多拿、追过去一年涨得多的。它比这些强吗？</td>
   <td class="short" data-th="要求">三种都要赢</td>
   <td data-th="实际">没赢过：波动小的多拿、追过去一年涨得多的</td>
-  <td class="no" data-th="过没过">没过</td>
+  <td class="no" data-th="达不达标">不达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -107,7 +107,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">信号的本事过几天会掉到一半？要撑得到下一次调仓。</td>
   <td class="short" data-th="要求">至少 21 个交易日</td>
   <td class="short" data-th="实际">not 个交易日</td>
-  <td class="no" data-th="过没过">没过</td>
+  <td class="no" data-th="达不达标">不达标</td>
 </tr>
 </tbody>
 </table>

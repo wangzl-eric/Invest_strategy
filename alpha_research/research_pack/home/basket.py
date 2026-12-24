@@ -63,7 +63,14 @@ from plotly.offline import get_plotlyjs, get_plotlyjs_version
 
 from alpha_research.factory.config import FactoryConfig, FactoryConfigError
 from alpha_research.portfolio import basket as bk
-from alpha_research.research_pack.home import curves, page, pipeline, state, threads
+from alpha_research.research_pack.home import (
+    curves,
+    page,
+    pipeline,
+    state,
+    threads,
+    words,
+)
 from alpha_research.research_pack.home.gitsrc import SGT
 
 #: the book the team works from: five asset groups, no gate (DX162). Of the four switches of its study (G120) the old base book
@@ -86,10 +93,15 @@ TIERS = {
     "pool": "池子里的",
     "pass": "通过了，还没进池子的",
     "base": "现在的底仓",
-    "rest": "没通过、还没定论的",
+    "rest": "没通过或还没检验的",
 }
 #: one label a line: how a strategy stands (the words of the plain-words plan, 2026-12-24)
-LABEL = {"pool": "已在策略池", "pick": "可以入池", "base": "底仓", "open": "还没定论"}
+LABEL = {
+    "pool": words.STATE["pool"],
+    "pick": words.STATE["pick"],
+    "base": "底仓",
+    "open": words.RESULT["open"],
+}
 ACTIONS = ("look", "keep", "drop")
 UNREADABLE = "回放读不出来"
 #: beside every number that rests on a run whose spec folder holds WITHHELD.md (G262)
@@ -102,8 +114,8 @@ REVIEWED = {
     "KILL": "总评审的结论是放弃",
     "NON_TRADABLE": "总评审的结论是不能交易",  # something the account may not hold, or an ETF sold short
 }
-#: any other: run past its checks, provisional, to be revised, never made. The card's own page says 还没过关 too, and why
-NOT_CLEARED = "总评审不达标，还不能上模拟盘"
+#: any other: run past its checks, provisional, to be revised, never made. The card's own page says 还没达标 too, and why
+NOT_CLEARED = "总评审还没达标"
 #: the three curves: key, id in the lineage registry and name, colour, dash
 LINES = {
     "basket": ("M-228 策略篮子：勾选的几条策略放在一起", "#1f5fbf", "solid"),
@@ -129,7 +141,7 @@ class Item:
     title: str = ""  # its card's line in Chinese
     short: str = ""  # the plain name the page calls it by (_plain_name)
     private: bool = False  # its numbers may not leave this computer (WITHHELD.md)
-    state: str = ""  # its card's label: 没通过, 还没定论, 可以入池
+    state: str = ""  # its card's label: 没通过, 还没检验, 可以入池
     long_too: bool = False  # the same run saved a long-only book as well
     unpaid: bool = False  # part of the bill rate is still in it: _cash_left could not tell how much
     funded: bool = True  # it ties up money, so more than 1 time of it is borrowed; a self-financing book does not
@@ -359,7 +371,7 @@ def saved_books(
         what, weights, replay = "研究里存下来的账，只有每日收益", None, {}
         futures = c.kind == "review" and _of_futures(run)
         if c.kind == "review":
-            what, weights = "正式评审的账", run / "weights.parquet"
+            what, weights = "总评审的账", run / "weights.parquet"
             replay = _review_replay(reader, run, daily)
         elif c.kind == "condition":
             what, weights = "加了门控的账", run.parent / "03_scores/weights_gated.parquet"
@@ -537,12 +549,11 @@ def shelf(
         c = v.covers.get(r.id)
         if c is None or c.sandbox or c.run in inside:  # one book stands here once
             continue
-        tier, pill = "rest", ("other", LABEL["open"])  # tested, and still open
+        result = page.result_key(r)  # the home page's rule, never one of its own
+        tier, pill = "rest", (result, words.RESULT.get(result, ""))
         if r.outcome == "pass":
             key = "pool" if r.stage == "pool" else "pick"
-            tier, pill = "pass", (key, LABEL[key])
-        elif r.outcome:
-            pill = (r.outcome, pipeline.OUTCOME_ZH[r.outcome])
+            tier, pill = "pass", (key, page.STATE_ZH[key])
         said = REVIEWED.get(c.verdict, NOT_CLEARED) if c.kind == "review" else ""
         put(tier, c, r.id, titles[r.id], pill, r.id, r.id, said)
     line = Card("base", "", BASE[3], ("lead", LABEL["base"]), BASE[1])
@@ -1002,8 +1013,8 @@ def _compare(i: Item) -> str:
 
 
 def _unsettled(state: str) -> str:
-    """How a card that did not pass stands, by the word of its label."""
-    return "卡片没通过" if state == pipeline.OUTCOME_ZH["fail"] else "卡片还没定论"
+    """How a card that did not pass stands, by the word of its pill; '' there: its records could not be read."""
+    return f"卡片{state}" if state else "卡片的结果读不出来"
 
 
 # ----------------------------------------------------------------------------- the answer
@@ -1669,7 +1680,7 @@ def _how(r: Result, looked: int, base: str) -> str:
             "（Newey-West）：t 高过 1.65 看得出有帮助，低过 −1.65 看得出有害，中间看不出来。",
             "及格线 = 它和池子的相关 × 池子每份风险赚的。它自己高过这条线，放一小份进去池子才会变好；"
             "和池子越不一起动，及格线越低。放一小份：两边先调到一样大，再放一成它、九成池子。",
-            "出处：Benhamou 和 Guez（2018，arXiv:1807.09864）命题 3。这是这个页面的说法，不是过不过关的标准；进不进池子还是你定。",
+            "出处：Benhamou 和 Guez（2018，arXiv:1807.09864）命题 3。这是这个页面的说法，不是通过与否的标准；进不进池子还是你定。",
         ),
         (
             f"纸面和{WHOLE}",
@@ -1688,7 +1699,7 @@ def _how(r: Result, looked: int, base: str) -> str:
             "相关：+1 是同涨同跌，0 是各走各的，-1 是正好相反。表里红色一起动，蓝色反着动，颜色越深越强。95% 的范围用 Fisher z 的公式算，没有模拟，也没有重抽。",
             "每条策略下面三条里的“一起动”，用两本账全部共同月份的收益算（有整股回放的那本用回放，不管大小）；这里的表从定得出大小的那个月算起，数会差一点。",
             "大跌的月份先看一起亏了几个月：平时各走各的、大跌时一起亏，等于没有分散。只挑这些月份，相关本来就会变小；两条月月都亏，相关也可以是负的。",
-            "去掉大盘：两边都先减去跟着标普动的那部分，再算相关。相关按月算，因为筛选的账从开盘记到开盘，评审和回放的账从收盘记到收盘，"
+            "去掉大盘：两边都先减去跟着标普动的那部分，再算相关。相关按月算，因为检验的账从开盘记到开盘，总评审和回放的账从收盘记到收盘，"
             "同一天只重叠一部分，按天算会偏向 0。",
         ),
         (
@@ -1701,8 +1712,8 @@ def _how(r: Result, looked: int, base: str) -> str:
         ),
         (
             "减掉现金",
-            "占本金的账都减掉全部的国库券利率。筛选存下的横截面多空和期货的账不占本金，也没算利息，不用减。筛选当年一年只扣了七成（每个交易日按 360 天算），"
-            "剩下的三成这里补扣，所以只做多的账比筛选报告里的低一点；补不上的，会在答案下面点名。评审的账带着现金的利息，扣的本来就是十成。",
+            "占本金的账都减掉全部的国库券利率。检验存下的横截面多空和期货的账不占本金，也没算利息，不用减。检验当年一年只扣了七成（每个交易日按 360 天算），"
+            "剩下的三成这里补扣，所以只做多的账比检验报告里的低一点；补不上的，会在答案下面点名。总评审的账带着现金的利息，扣的本来就是十成。",
             "每条自己的交易成本已经扣掉。每本账从第一次有持仓的那天算起，前面空着的日子不算。",
         ),
         (
@@ -1802,7 +1813,7 @@ def _gone_html(gone: Sequence[str], cards: Sequence[Card], everything: bool) -> 
         if c and c.fault:
             why = c.fault
         elif c and c.tier == "rest" and not everything:
-            why = f"{_unsettled(c.pill[1])}，要先打开左边“没通过、还没定论的也摆出来”"
+            why = f"{_unsettled(c.pill[1])}，要先打开左边“没通过、还没检验的也摆出来”"
         elif c:  # a card that became a candidate shows the book of its review
             why = c.problem or f"现在用的是另一本账，请在“{TIERS[c.tier]}”里重新勾"
         name = card + {"long": " 只做多", "ls": " 多空"}.get(form, form and f".{form}")
@@ -2022,7 +2033,7 @@ class Desk:
         ]
         if unpaid:
             r.notes.append(
-                f"{'、'.join(unpaid)}：筛选时只扣了七成的国库券利率，剩下的三成补不上（中间文件不全），它的夏普会偏高一点"
+                f"{'、'.join(unpaid)}：检验时只扣了七成的国库券利率，剩下的三成补不上（中间文件不全），它的夏普会偏高一点"
             )
         return r
 
@@ -2175,6 +2186,7 @@ class Desk:
                 findings=links.base + "/findings",
                 basket=links.base + "/basket",
                 on_basket=True,
+                find=links.base + "/find",
             )
             + f'<div class="rh-panes"><div class="rh-pane rh-solo">{page.scope(body)}</div></div>',
             SCRIPT,
@@ -2445,7 +2457,7 @@ def _line_html(
             f'<span class="bkans {told[1]}" data-ans="{esc(main.key)}">{told[0]}</span>'
         )
     else:  # in the group the line's own numbers say it
-        chip = "" if book else page._pill(*c.pill)
+        chip = "" if book or not c.pill[1] else page._pill(*c.pill)
     own = (
         page.a(links.topic(c.card), c.card)
         if c.card
@@ -2527,7 +2539,7 @@ def _shelf_html(
         )
 
     rest = sum(c.tier == "rest" and id(c) not in grouped for c in cards)
-    switch = ("其余" if grouped else "") + "没通过、还没定论的也摆出来"
+    switch = ("其余" if grouped else "") + "没通过、还没检验的也摆出来"
     return (
         '<form class="bkpick" id="rh-bk" action="/basket" method="get" autocomplete="off"><input type="hidden" name="go" value="1">'
         f"<h1>再放一条策略，值不值？</h1><p>{'现有池子已经勾上。再点一条' if pool else '点左边一条'}，右边马上回答。</p>"
@@ -2575,7 +2587,7 @@ def _group_html(
     lines = "".join(
         _line_html(c, ticked, links, answers, fits, limit, book=i) for c, i in group
     )
-    failed = all(c.pill[1] == pipeline.OUTCOME_ZH["fail"] for c, _ in group)
+    failed = all(c.pill[1] == words.RESULT["fail"] for c, _ in group)
     card = "卡片还是没通过" if failed else "卡片还没有通过"
     said = (
         f"从 {looked} 份账里按同一段历史挑出来的，有运气成分；{card}，放进策略池前要单独检验一次。"

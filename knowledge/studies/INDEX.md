@@ -6,6 +6,10 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
+| [EDA: foreign instead of US shares after a dollar fall](2026-12-24_eda_dollar-fall-foreign-stocks/) | 2026-12-24 | complete | 2021-12-31 | [2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html](2026-12-24_eda_dollar-fall-foreign-stocks/2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html) | [IDEA-116](../reports/IDEAS.md#idea-116) |
+| [EDA: profitable companies instead of the whole market](2026-12-24_eda_profitable-companies/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-115_高盈利公司_数据探索.html](2026-12-24_eda_profitable-companies/2026-12-24_IDEA-115_高盈利公司_数据探索.html) | [IDEA-115](../reports/IDEAS.md#idea-115) |
+| [G296: what got into the strategy basket, what did not, and what each really earns](2026-12-24_what_gets_in/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_全部策略_哪类更容易进_复核.html](2026-12-24_what_gets_in/2026-12-24_全部策略_哪类更容易进_复核.html) | — |
 | [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
 | [G281: does a second strategy help the base book, and does an optimizer beat equal volatility?](2026-12-23_combination_and_optimizers/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_组合和优化器_参考资料.html](2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html) | — |
 | [EDA: IDEA-009, does a hedge pay better the longer the crash lasts](2026-12-23_eda_crash-length/) | 2026-12-23 | complete | 2025-09-30 | [eda.md](2026-12-23_eda_crash-length/eda.md) | [IDEA-009](../reports/IDEAS.md#idea-009) |
@@ -107,6 +111,70 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration
+
+`2026-12-24_eda_country-bond-carry` · complete · data to 2025-09-30
+
+- **Question**: When the level of world rates is taken out, do countries differ enough in the slope of their curves, for long enough and in turns, to make a carry position worth its leverage and its cost, and can the return be built from the monthly yields in the lake?
+- **Verdict**: Parked (lead, 2026-12-24). The one declared look, seven countries with comparable yields, returns 1987-02 to 2021-12: rank correlation 0.067, t 2.82, one-sided p 0.0024 (ledger 112); 0.076, t 3.05 without the US; no refutation rule fired. Every declared line was recomputed by a second reader with separate code. The positive number is the carry itself: the rank correlation with the later yield change alone is -0.004, so the look shows only that yields did not take the whole carry back, not that steepness predicts bonds. Steepest two minus flattest two earned 0.206 points of yield a year per year of duration before costs (Sharpe 0.39, t 2.0): carry 0.246, later yield changes -0.040 with an error of 0.10. In the 13 years when yields rose it earned 0.077. The carry shrank from 0.48 (1987-1992) to 0.10 (2013-2021) and those last nine years lost 0.07 a year before costs. For 10% volatility the position needs 4.7 times capital in bonds, long plus short, over 1987-2021 and 9.0 times over 2013-2021, with US steep and Australia flat in 61% of months in 2002-2021. Nothing enters a book.
+- **Next step**: one last step, when the data are in the lake for another reason: a pre-committed test on real futures prices of six countries (AU CA DE FR GB US), after costs, carry and yield change apart, with the unseen returns of 2022-01 to 2025-08 once; futures prices are missing (none verified for AU and FR, the others only to 2010-05) and are not bought for this card alone; closed if not positive after costs
+
+| Input | From | Check |
+|---|---|---|
+| 10-year government bond yields of eight countries (OECD through FRED); monthly averages except Switzerland and Japan, which are month-end readings (found here) | lake `fred/macro/global/native` | signed-off |
+| 3-month interbank rates of the same eight countries, monthly averages (Australia 1969-11 treated as missing) | lake `fred/macro/global/native` | signed-off |
+| share price indices of the same eight countries, monthly averages, without dividends | lake `fred/macro/global/native` | signed-off |
+| US 3-month bill, 5-year and 10-year Treasury yields (1970 to 1992 are reserved and not read), Baa spread, volatility index as a monthly state | lake `fred/macro/global/native` | signed-off |
+| Moody's Baa and Aaa yields, used only as the spread between the two (added by the second reader; it holds no Treasury) | lake `fred/macro/global/native` | signed-off |
+| Fed funds rate, US CPI, dollar index, as states | lake `fred/macro/global/native` | signed-off |
+| SPY, its trading days only (the calendar of regimes.py) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| 10-year bond futures of the US, UK, Canada, Japan and Germany, last price of each week | lake `pysystemtrade/futures_chain/pst/native` | signed-off — signed off for weekly and monthly returns and for the years before 2010-06 (SL-001) |
+| NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
+
+## EDA: foreign instead of US shares after a dollar fall
+
+`2026-12-24_eda_dollar-fall-foreign-stocks` · complete · data to 2021-12-31
+
+- **Question**: After the dollar has fallen for 13 weeks, do shares of five rich countries beat US shares over the next month?
+- **Verdict**: Closed (lead, 2026-12-24) by the plan's own rule: 2006-05 to 2021-12, five country funds against SPY, holding abroad after a 13-week dollar fall gained 1.41 points a year after costs over a fixed mix (t 1.42), a three-month price rule 1.57 (t 1.56). The dollar told nothing that prices did not. Not proof of no effect. The second look (1979 to 1996) was not opened: no file downloaded, the reserved years unread. Ledger row 113.
+- **Next step**: none; the reserved years stay reserved; another try needs a payer who must act (firms with dollar debt in emerging markets), long local-money share returns and dated dollar debt that the lake does not have, a new card that counts this look
+
+| Input | From | Check |
+|---|---|---|
+| five country funds and SPY, total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| broad dollar index (H.10, by its release), three-month bill rate | lake `fred/macro/global/native` | signed-off |
+
+## EDA: profitable companies instead of the whole market
+
+`2026-12-24_eda_profitable-companies` · complete · data to 2025-09-30
+
+- **Question**: Do profitable companies earn more than the market for the same stock-market risk, and does a fund that can only buy them hold that gain?
+- **Verdict**: Closed (lead, 2026-12-24): the profitability factor pays after the market is taken out (5.8% a year 1993-2025, 3.6% without 2000-2002, before costs), but the long-only fund QUAL is 97% market and holds 0.125 of it, worth about 0.5 to 0.7 points a year on the stock money and about 0.01 in the base book; in the book's 14 worst months since 2014 it did better in 7. The one declared look was run once (ledger row 111): QUAL less SPY of the same beta, 2014-08 to 2021-12, +0.44 points a year before costs, t 0.50, negative without 2015: it supports nothing.
+- **Next step**: none; the two ideas in eda.md section 9 wait for data, or for a fund that holds more of the factor
+
+| Input | From | Check |
+|---|---|---|
+| US factors of the Ken French library (market, cash, size, value, profitability, investment, momentum) | lake `ken_french/factors/us/native` | signed-off — read from 1993-01 only (RES-001 holds the US stock return before 1993) |
+| US stock ETFs and IEF, daily total return | lake `yfinance/bars/etf_us/1d` | signed-off |
+| Inflation, federal funds, bill rate, real and nominal yields, corporate spread, dollar | lake `fred/macro/global/native` | signed-off |
+| Ten-year Treasury yield | lake `fred/macro/global/native` | signed-off — the first version of 2026-12-24 read it from 1991 (RES-001 holds 1970 to 1992); one value of 1992-12 entered one monthly change, none was printed; corrected the same day |
+| NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
+| Weights and daily value of the recorded base book M-010 (read from its saved files, not run again) | saved run of the base book | spot-checked |
+
+## G296: what got into the strategy basket, what did not, and what each really earns
+
+`2026-12-24_what_gets_in` · complete · data to 2025-09-30
+
+- **Question**: Which kind of strategy gets into the basket more easily, and what does each saved long-only book earn once the base book, stocks and Treasuries are taken out?
+- **Verdict**: Descriptive, no card's state changes. 31 recorded tests, 4 met; in the grouping made after the results all four are trend or carry (9 tests, the other groups 22 tests and none), by the ledger families written before the tests they sit in four families, so which kind gets in more easily is not shown. Of 20 saved books not in, 15 move at least 0.6 with the S&P 500 or 7-10 year Treasuries; after the base book, stocks and Treasuries none of the 17 drawn (one book per card, long only) has a gain surely above zero (highest t 1.6, 2005-09 to 2025-03). IDEA-051's run had read the dollar index before it was published; the page uses the corrected books (long only: Sharpe 0.45 where 0.58 was recorded, 1.4 points a year left, t 0.7, 2006-05 to 2025-03; long and short: t 1.97, no longer above 2). Its recorded FAIL is unchanged.
+- **Next step**: talk through the two open directions on the page with the owner: trading against commodity funds that must roll (a near relative of IDEA-061, which the owner put off, so ask first) and currencies whose short rate is catching up. Country bonds (IDEA-098, parked) and the dollar trend (IDEA-116, tested once and closed: 1.41 points a year after costs, t 1.42, a price rule without the dollar 1.57) were looked at on 2026-12-24.
+
+| Input | From | Check |
+|---|---|---|
+| saved daily returns of recorded runs (M-010's review, the saved long-only books of 20 cards, four long-short books) and of the allocator ladder, the signal ledger, SPY and IEF | lake `yfinance/bars/etf_us/1d` | signed-off — the recorded runs are read, nothing is rerun; no number of a card on exchange data is read; the books of IDEA-047, IDEA-052 and IDEA-074 are counted and not drawn |
+| 3-month bill rate DTB3 (cash) | lake `fred/macro/global/native` | signed-off — the rate of the day over 252 sessions |
+| broad dollar index DTWEXBGS, for the accounting correction of IDEA-051's recorded books | lake `fred/macro/global/native` | signed-off — each value usable from its weekly release, not the day after its date; correct_051.py rebuilds the run's two books from its saved rules and gets the saved series back exactly with the old dates; not a new trial |
 
 ## G280: every experiment checked again, the mistakes made and what was learned
 
