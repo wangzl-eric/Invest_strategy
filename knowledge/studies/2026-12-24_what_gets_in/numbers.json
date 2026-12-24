@@ -1,0 +1,1017 @@
+{
+ "books": {
+  "IDEA-001": {
+   "label": "股债相关择时",
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": 0.145,
+   "corr_spy": -0.137,
+   "corr_ief": 0.821,
+   "left": {
+    "all": [
+     -0.114,
+     -0.09
+    ],
+    "half1": [
+     -1.387,
+     -0.672
+    ],
+    "half2": [
+     0.039,
+     0.025
+    ],
+    "no_best5": [
+     -0.752,
+     -0.598
+    ]
+   },
+   "both_fell": {
+    "n": 41,
+    "pct": -2.02,
+    "t_simple": -5.12,
+    "share_up": 0.146
+   }
+  },
+  "IDEA-005": {
+   "label": "国债发行结构",
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": 0.052,
+   "corr_spy": -0.027,
+   "corr_ief": 0.677,
+   "left": {
+    "all": [
+     -1.212,
+     -0.652
+    ],
+    "half1": [
+     2.313,
+     1.401
+    ],
+    "half2": [
+     -1.735,
+     -0.761
+    ],
+    "no_best5": [
+     -3.375,
+     -1.721
+    ]
+   },
+   "both_fell": {
+    "n": 41,
+    "pct": -1.975,
+    "t_simple": -4.32,
+    "share_up": 0.122
+   }
+  },
+  "IDEA-006": {
+   "label": "月末调仓",
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": 0.286,
+   "corr_spy": -0.069,
+   "corr_ief": 0.114,
+   "left": {
+    "all": [
+     2.854,
+     1.638
+    ],
+    "half1": [
+     4.211,
+     1.568
+    ],
+    "half2": [
+     2.519,
+     1.085
+    ],
+    "no_best5": [
+     -0.373,
+     -0.199
+    ]
+   },
+   "both_fell": {
+    "n": 41,
+    "pct": 0.156,
+    "t_simple": 0.32,
+    "share_up": 0.463
+   }
+  },
+  "IDEA-008": {
+   "label": "低风险股票",
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": 0.449,
+   "corr_spy": 0.908,
+   "corr_ief": -0.096,
+   "left": {
+    "all": [
+     -1.345,
+     -1.554
+    ],
+    "half1": [
+     -1.213,
+     -1.006
+    ],
+    "half2": [
+     -1.291,
+     -1.22
+    ],
+    "no_best5": [
+     -1.58,
+     -1.853
+    ]
+   },
+   "both_fell": {
+    "n": 41,
+    "pct": -2.319,
+    "t_simple": -5.29,
+    "share_up": 0.073
+   }
+  },
+  "IDEA-016": {
+   "label": "央行缩表停住",
+   "first": "2006-09",
+   "last": "2025-03",
+   "sharpe": 0.367,
+   "corr_spy": 0.697,
+   "corr_ief": 0.146,
+   "left": {
+    "all": [
+     -1.628,
+     -0.902
+    ],
+    "half1": [
+     -4.729,
+     -2.533
+    ],
+    "half2": [
+     0.766,
+     0.418
+    ],
+    "no_best5": [
+     -2.681,
+     -1.385
+    ]
+   },
+   "both_fell": {
+    "n": 38,
+    "pct": -2.175,
+    "t_simple": -3.71,
+    "share_up": 0.079
+   }
+  },
+  "IDEA-017": {
+   "label": "信用债还是股票",
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": 0.658,
+   "corr_spy": 0.482,
+   "corr_ief": -0.052,
+   "left": {
+    "all": [
+     3.291,
+     1.535
+    ],
+    "half1": [
+     6.106,
+     1.706
+    ],
+    "half2": [
+     2.366,
+     1.033
+    ],
+    "no_best5": [
+     2.001,
+     1.042
+    ]
+   },
+   "both_fell": {
+    "n": 41,
+    "pct": -1.105,
+    "t_simple": -3.43,
+    "share_up": 0.073
+   }
+  },
+  "IDEA-036": {
+   "label": "触发点距离开关",
+   "first": "2012-03",
+   "last": "2025-03",
+   "sharpe": 0.132,
+   "corr_spy": 0.625,
+   "corr_ief": 0.611,
+   "left": {
+    "all": [
+     -4.046,
+     -2.663
+    ],
+    "half1": [
+     -1.989,
+     -1.56
+    ],
+    "half2": [
+     -4.243,
+     -1.71
+    ],
+    "no_best5": [
+     -4.929,
+     -3.219
+    ]
+   },
+   "both_fell": {
+    "n": 28,
+    "pct": -3.378,
+    "t_simple": -6.15,
+    "share_up": 0.0
+   }
+  },
+  "IDEA-040": {
+   "label": "趋势仓位拥挤",
+   "first": "2006-03",
+   "last": "2025-03",
+   "sharpe": 0.331,
+   "corr_spy": 0.65,
+   "corr_ief": 0.029,
+   "left": {
+    "all": [
+     -1.277,
+     -0.665
+    ],
+    "half1": [
+     -1.175,
+     -0.417
+    ],
+    "half2": [
+     -1.621,
+     -0.587
+    ],
+    "no_best5": [
+     -1.966,
+     -0.967
+    ]
+   },
+   "both_fell": {
+    "n": 40,
+    "pct": -1.772,
+    "t_simple": -3.71,
+    "share_up": 0.25
+   }
+  },
+  "IDEA-048": {
+   "label": "快慢波动开关",
+   "first": "2013-02",
+   "last": "2025-03",
+   "sharpe": 0.023,
+   "corr_spy": 0.641,
+   "corr_ief": 0.695,
+   "left": {
+    "all": [
+     -4.521,
+     -3.047
+    ],
+    "half1": [
+     -2.145,
+     -1.775
+    ],
+    "half2": [
+     -4.519,
+     -2.124
+    ],
+    "no_best5": [
+     -5.165,
+     -3.151
+    ]
+   },
+   "both_fell": {
+    "n": 27,
+    "pct": -3.657,
+    "t_simple": -6.01,
+    "share_up": 0.0
+   }
+  },
+  "IDEA-049": {
+   "label": "国债期限择时",
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": 0.323,
+   "corr_spy": -0.22,
+   "corr_ief": 0.801,
+   "left": {
+    "all": [
+     2.188,
+     1.586
+    ],
+    "half1": [
+     1.335,
+     1.04
+    ],
+    "half2": [
+     2.871,
+     1.304
+    ],
+    "no_best5": [
+     0.826,
+     0.676
+    ]
+   },
+   "both_fell": {
+    "n": 41,
+    "pct": -1.596,
+    "t_simple": -4.13,
+    "share_up": 0.098
+   }
+  },
+  "IDEA-051": {
+   "label": "美元走弱买海外",
+   "first": "2006-04",
+   "last": "2025-03",
+   "sharpe": 0.58,
+   "corr_spy": 0.451,
+   "corr_ief": -0.112,
+   "left": {
+    "all": [
+     2.674,
+     1.606
+    ],
+    "half1": [
+     3.27,
+     1.442
+    ],
+    "half2": [
+     3.735,
+     1.591
+    ],
+    "no_best5": [
+     1.393,
+     0.88
+    ]
+   },
+   "both_fell": {
+    "n": 40,
+    "pct": -1.165,
+    "t_simple": -3.55,
+    "share_up": 0.125
+   }
+  },
+  "IDEA-054": {
+   "label": "油价冲击",
+   "first": "2006-09",
+   "last": "2025-03",
+   "sharpe": 0.162,
+   "corr_spy": 0.732,
+   "corr_ief": 0.009,
+   "left": {
+    "all": [
+     -3.426,
+     -2.25
+    ],
+    "half1": [
+     -6.843,
+     -3.643
+    ],
+    "half2": [
+     -0.729,
+     -0.313
+    ],
+    "no_best5": [
+     -3.97,
+     -2.582
+    ]
+   },
+   "both_fell": {
+    "n": 38,
+    "pct": -1.564,
+    "t_simple": -3.05,
+    "share_up": 0.211
+   }
+  },
+  "IDEA-055": {
+   "label": "按油价挑国家",
+   "first": "2007-04",
+   "last": "2025-03",
+   "sharpe": 0.317,
+   "corr_spy": 0.899,
+   "corr_ief": -0.112,
+   "left": {
+    "all": [
+     -2.427,
+     -2.999
+    ],
+    "half1": [
+     -2.844,
+     -2.104
+    ],
+    "half2": [
+     -1.416,
+     -1.199
+    ],
+    "no_best5": [
+     -2.784,
+     -3.445
+    ]
+   },
+   "both_fell": {
+    "n": 38,
+    "pct": -2.38,
+    "t_simple": -5.59,
+    "share_up": 0.132
+   }
+  },
+  "IDEA-056": {
+   "label": "日历月规律",
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": 0.278,
+   "corr_spy": 0.91,
+   "corr_ief": -0.148,
+   "left": {
+    "all": [
+     -2.88,
+     -3.344
+    ],
+    "half1": [
+     -2.477,
+     -2.247
+    ],
+    "half2": [
+     -3.374,
+     -2.763
+    ],
+    "no_best5": [
+     -3.423,
+     -4.24
+    ]
+   },
+   "both_fell": {
+    "n": 41,
+    "pct": -2.383,
+    "t_simple": -5.72,
+    "share_up": 0.073
+   }
+  },
+  "IDEA-062": {
+   "label": "长期跌多了反弹",
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": 0.222,
+   "corr_spy": 0.809,
+   "corr_ief": -0.102,
+   "left": {
+    "all": [
+     -3.268,
+     -2.598
+    ],
+    "half1": [
+     -1.841,
+     -1.211
+    ],
+    "half2": [
+     -4.602,
+     -2.219
+    ],
+    "no_best5": [
+     -3.722,
+     -2.988
+    ]
+   },
+   "both_fell": {
+    "n": 41,
+    "pct": -2.053,
+    "t_simple": -5.56,
+    "share_up": 0.122
+   }
+  },
+  "IDEA-070": {
+   "label": "赚钱后才追涨",
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": 0.231,
+   "corr_spy": 0.765,
+   "corr_ief": -0.181,
+   "left": {
+    "all": [
+     -2.781,
+     -2.115
+    ],
+    "half1": [
+     -1.248,
+     -0.686
+    ],
+    "half2": [
+     -3.287,
+     -1.979
+    ],
+    "no_best5": [
+     -3.397,
+     -2.537
+    ]
+   },
+   "both_fell": {
+    "n": 41,
+    "pct": -1.744,
+    "t_simple": -5.38,
+    "share_up": 0.171
+   }
+  },
+  "IDEA-086": {
+   "label": "60/40 加趋势开关",
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": 0.698,
+   "corr_spy": 0.503,
+   "corr_ief": 0.498,
+   "left": {
+    "all": [
+     1.526,
+     0.895
+    ],
+    "half1": [
+     3.882,
+     1.722
+    ],
+    "half2": [
+     -0.422,
+     -0.223
+    ],
+    "no_best5": [
+     0.897,
+     0.561
+    ]
+   },
+   "both_fell": {
+    "n": 41,
+    "pct": -3.36,
+    "t_simple": -8.87,
+    "share_up": 0.024
+   }
+  },
+  "IDEA-096": {
+   "label": "底仓拆成模块",
+   "first": "2010-01",
+   "last": "2021-12",
+   "sharpe": 0.662,
+   "corr_spy": 0.23,
+   "corr_ief": 0.359,
+   "left": {
+    "all": [
+     0.46,
+     0.296
+    ],
+    "half1": [
+     0.89,
+     0.365
+    ],
+    "half2": [
+     0.319,
+     0.175
+    ],
+    "no_best5": [
+     -0.59,
+     -0.39
+    ]
+   },
+   "both_fell": {
+    "n": 15,
+    "pct": -2.49,
+    "t_simple": -5.21,
+    "share_up": 0.0
+   }
+  }
+ },
+ "base": {
+  "first": "2005-09",
+  "last": "2025-03",
+  "sharpe": {
+   "x": 0.594,
+   "spy": 0.622,
+   "ief": 0.256
+  },
+  "corr_spy": 0.258,
+  "corr_ief": 0.448,
+  "left": {
+   "all": [
+    2.945,
+    1.432
+   ],
+   "half1": [
+    2.357,
+    0.73
+   ],
+   "half2": [
+    2.433,
+    1.046
+   ]
+  },
+  "both_fell": {
+   "n": 41,
+   "x": -2.291,
+   "spy": -2.607,
+   "ief": -2.43
+  }
+ },
+ "high": {
+  "n": 15,
+  "of": 20
+ },
+ "long_short": {
+  "IDEA-006": {
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": -0.117,
+   "corr_ief": 0.003,
+   "left": {
+    "all": [
+     -0.475,
+     -0.276
+    ],
+    "half1": [
+     0.41,
+     0.138
+    ],
+    "half2": [
+     -0.689,
+     -0.326
+    ],
+    "no_best5": [
+     -3.541,
+     -2.061
+    ]
+   }
+  },
+  "IDEA-017": {
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": -0.064,
+   "corr_ief": 0.13,
+   "left": {
+    "all": [
+     0.922,
+     0.459
+    ],
+    "half1": [
+     2.937,
+     0.962
+    ],
+    "half2": [
+     0.318,
+     0.139
+    ],
+    "no_best5": [
+     -1.014,
+     -0.509
+    ]
+   }
+  },
+  "IDEA-049": {
+   "first": "2005-09",
+   "last": "2025-03",
+   "sharpe": 0.356,
+   "corr_ief": 0.624,
+   "left": {
+    "all": [
+     3.648,
+     2.086
+    ],
+    "half1": [
+     1.918,
+     1.207
+    ],
+    "half2": [
+     2.856,
+     1.139
+    ],
+    "no_best5": [
+     2.633,
+     1.731
+    ]
+   }
+  },
+  "IDEA-051": {
+   "first": "2006-04",
+   "last": "2025-03",
+   "sharpe": 0.289,
+   "corr_ief": -0.157,
+   "left": {
+    "all": [
+     5.482,
+     3.148
+    ],
+    "half1": [
+     6.159,
+     2.808
+    ],
+    "half2": [
+     6.747,
+     2.308
+    ],
+    "no_best5": [
+     3.104,
+     1.806
+    ]
+   }
+  }
+ },
+ "bond_gate": {
+  "first": "2005-09",
+  "last": "2025-03",
+  "corr_spy": 0.964,
+  "left": {
+   "all": [
+    0.508,
+    2.242
+   ],
+   "half1": [
+    0.406,
+    1.802
+   ],
+   "half2": [
+    0.21,
+    0.511
+   ],
+   "no_best5": [
+    0.445,
+    1.934
+   ]
+  }
+ },
+ "tests": [
+  {
+   "id": 1,
+   "card": "IDEA-037",
+   "day": "2026-10-24",
+   "family": "ts_momentum",
+   "met": false,
+   "form": "timing",
+   "rides": true
+  },
+  {
+   "id": 2,
+   "card": "IDEA-037",
+   "day": "2026-10-24",
+   "family": "ts_momentum",
+   "met": false,
+   "form": "timing",
+   "rides": false
+  },
+  {
+   "id": 3,
+   "card": "IDEA-037",
+   "day": "2026-10-24",
+   "family": "ts_momentum",
+   "met": false,
+   "form": "timing",
+   "rides": false
+  },
+  {
+   "id": 4,
+   "card": "IDEA-037",
+   "day": "2026-10-24",
+   "family": "equity_risk_parity",
+   "met": true,
+   "form": "switch",
+   "rides": false
+  },
+  {
+   "id": 5,
+   "card": "IDEA-047",
+   "day": "2026-10-24",
+   "family": "equity_risk_parity",
+   "met": false,
+   "form": "switch",
+   "rides": true
+  },
+  {
+   "id": 6,
+   "card": "IDEA-047",
+   "day": "2026-10-24",
+   "family": "equity_risk_parity",
+   "met": false,
+   "form": "switch",
+   "rides": true
+  },
+  {
+   "id": 7,
+   "card": "IDEA-001",
+   "day": "2026-10-26",
+   "family": "macro_regime",
+   "met": false,
+   "form": "timing",
+   "rides": true
+  },
+  {
+   "id": 8,
+   "card": "IDEA-001",
+   "day": "2026-10-26",
+   "family": "macro_regime",
+   "met": false,
+   "form": "timing",
+   "rides": true
+  },
+  {
+   "id": 9,
+   "card": "IDEA-001",
+   "day": "2026-10-26",
+   "family": "balanced_6040",
+   "met": false,
+   "form": "switch",
+   "rides": true
+  },
+  {
+   "id": 10,
+   "card": "IDEA-049",
+   "day": "2026-10-28",
+   "family": "rates_curve",
+   "met": true,
+   "form": "timing",
+   "rides": true
+  },
+  {
+   "id": 11,
+   "card": "IDEA-049",
+   "day": "2026-10-28",
+   "family": "rates_curve",
+   "met": false,
+   "form": "ranking",
+   "rides": true
+  },
+  {
+   "id": 12,
+   "card": "IDEA-050",
+   "day": "2026-10-28",
+   "family": "rates_curve",
+   "met": false,
+   "form": "timing",
+   "rides": null
+  },
+  {
+   "id": 13,
+   "card": "IDEA-006",
+   "day": "2026-11-03",
+   "family": "flow_positioning",
+   "met": false,
+   "form": "timing",
+   "rides": false
+  },
+  {
+   "id": 14,
+   "card": "IDEA-008",
+   "day": "2026-11-03",
+   "family": "defensive_vol",
+   "met": false,
+   "form": "ranking",
+   "rides": true
+  },
+  {
+   "id": 15,
+   "card": "IDEA-005",
+   "day": "2026-11-04",
+   "family": "rates_curve",
+   "met": false,
+   "form": "ranking",
+   "rides": true
+  },
+  {
+   "id": 16,
+   "card": "IDEA-036",
+   "day": "2026-11-05",
+   "family": "multi_asset_risk_parity",
+   "met": false,
+   "form": "switch",
+   "rides": true
+  },
+  {
+   "id": 17,
+   "card": "IDEA-040",
+   "day": "2026-11-05",
+   "family": "flow_positioning",
+   "met": false,
+   "form": "timing",
+   "rides": true
+  },
+  {
+   "id": 18,
+   "card": "IDEA-016",
+   "day": "2026-11-05",
+   "family": "macro_regime",
+   "met": false,
+   "form": "timing",
+   "rides": true
+  },
+  {
+   "id": 19,
+   "card": "IDEA-048",
+   "day": "2026-11-07",
+   "family": "multi_asset_risk_parity",
+   "met": false,
+   "form": "switch",
+   "rides": true
+  },
+  {
+   "id": 20,
+   "card": "IDEA-051",
+   "day": "2026-11-08",
+   "family": "macro_regime",
+   "met": false,
+   "form": "timing",
+   "rides": false
+  },
+  {
+   "id": 21,
+   "card": "IDEA-052",
+   "day": "2026-11-08",
+   "family": "flow_positioning",
+   "met": false,
+   "form": "timing",
+   "rides": true
+  },
+  {
+   "id": 22,
+   "card": "IDEA-053",
+   "day": "2026-11-08",
+   "family": "carry",
+   "met": false,
+   "form": "ranking",
+   "rides": null
+  },
+  {
+   "id": 23,
+   "card": "IDEA-054",
+   "day": "2026-11-09",
+   "family": "macro_regime",
+   "met": false,
+   "form": "timing",
+   "rides": true
+  },
+  {
+   "id": 24,
+   "card": "IDEA-017",
+   "day": "2026-11-09",
+   "family": "value",
+   "met": false,
+   "form": "ranking",
+   "rides": false
+  },
+  {
+   "id": 25,
+   "card": "IDEA-055",
+   "day": "2026-11-09",
+   "family": "macro_regime",
+   "met": false,
+   "form": "ranking",
+   "rides": true
+  },
+  {
+   "id": 26,
+   "card": "IDEA-056",
+   "day": "2026-11-10",
+   "family": "flow_positioning",
+   "met": false,
+   "form": "ranking",
+   "rides": true
+  },
+  {
+   "id": 27,
+   "card": "IDEA-062",
+   "day": "2026-11-18",
+   "family": "value",
+   "met": false,
+   "form": "ranking",
+   "rides": true
+  },
+  {
+   "id": 46,
+   "card": "IDEA-074",
+   "day": "2026-12-08",
+   "family": "flow_positioning",
+   "met": false,
+   "form": "timing",
+   "rides": true
+  },
+  {
+   "id": 48,
+   "card": "IDEA-086",
+   "day": "2026-12-11",
+   "family": "balanced_6040",
+   "met": false,
+   "form": "switch",
+   "rides": false
+  },
+  {
+   "id": 105,
+   "card": "IDEA-067",
+   "day": "2026-12-22",
+   "family": "carry",
+   "met": true,
+   "form": "ranking",
+   "rides": true
+  },
+  {
+   "id": 108,
+   "card": "IDEA-070",
+   "day": "2026-12-22",
+   "family": "xs_momentum",
+   "met": true,
+   "form": "ranking",
+   "rides": true
+  }
+ ]
+}

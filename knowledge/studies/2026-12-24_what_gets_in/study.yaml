@@ -1,0 +1,28 @@
+# 2026-12-24: created by Claude (workflow agent, goal G296), on the owner's request of that day to compare the strategies
+# that got into the strategy basket with those that did not and to talk about what gets in more easily.
+id: 2026-12-24_what_gets_in
+date: 2026-12-24
+title: "G296: what got into the strategy basket, what did not, and what each really earns"
+question: "Which kind of strategy gets into the basket more easily, and what does each saved long-only book earn once the base book, stocks and Treasuries are taken out?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: "saved daily returns of recorded runs (M-010's review, the saved long-only books of 20 cards, four long-short books) and of the allocator ladder, the signal ledger, SPY and IEF"
+    dataset: yfinance/bars/etf_us/1d
+    series: [SPY, IEF]
+    read_from: 2005-08-01
+    frequency: daily
+    check: signed-off
+    note: "the recorded runs are read, nothing is rerun; no number of a card on exchange data is read; the books of IDEA-047, IDEA-052 and IDEA-074 are counted and not drawn"
+  - name: "3-month bill rate DTB3 (cash)"
+    dataset: fred/macro/global/native
+    series: [DTB3]
+    read_from: 2005-08-01
+    frequency: daily
+    check: signed-off
+    note: "the rate of the day over 252 sessions"
+report: 2026-12-24_全部策略_哪类更容易进_复核.html
+ideas: []
+reviews: []
+verdict: "Descriptive, no card's state changes. 31 recorded tests, 4 met; in the grouping made after the results all four are trend or carry (9 tests), by the ledger families written before the tests they sit in four families, so which kind gets in more easily is not shown. Of 20 saved books not in, 15 move at least 0.6 with the S&P 500 or 7-10 year Treasuries; after the base book, stocks and Treasuries none has a gain surely above zero (long only, highest t 1.6, 2005-09 to 2025-03)."
+next_step: "talk through the directions on the page with the owner; first the commodity-fund roll question (a new card draft), then the currency and country-bond questions as study books"

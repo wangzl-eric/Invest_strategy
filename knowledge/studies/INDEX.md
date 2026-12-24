@@ -8,6 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [EDA: IDEA-098, bonds of different countries against each other, carry alone, no net duration](2026-12-24_eda_country-bond-carry/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-098_各国国债互比_数据探索.html](2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html) | [IDEA-098](../reports/IDEAS.md#idea-098) |
 | [EDA: profitable companies instead of the whole market](2026-12-24_eda_profitable-companies/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_IDEA-115_高盈利公司_数据探索.html](2026-12-24_eda_profitable-companies/2026-12-24_IDEA-115_高盈利公司_数据探索.html) | [IDEA-115](../reports/IDEAS.md#idea-115) |
+| [G296: what got into the strategy basket, what did not, and what each really earns](2026-12-24_what_gets_in/) | 2026-12-24 | complete | 2025-09-30 | [2026-12-24_全部策略_哪类更容易进_复核.html](2026-12-24_what_gets_in/2026-12-24_全部策略_哪类更容易进_复核.html) | — |
 | [G280: every experiment checked again, the mistakes made and what was learned](2026-12-23_audit_all_experiments/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_全部实验_复核.html](2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html) | — |
 | [G281: does a second strategy help the base book, and does an optimizer beat equal volatility?](2026-12-23_combination_and_optimizers/) | 2026-12-23 | complete | 2025-09-30 | [2026-12-23_组合和优化器_参考资料.html](2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html) | — |
 | [EDA: IDEA-009, does a hedge pay better the longer the crash lasts](2026-12-23_eda_crash-length/) | 2026-12-23 | complete | 2025-09-30 | [eda.md](2026-12-23_eda_crash-length/eda.md) | [IDEA-009](../reports/IDEAS.md#idea-009) |
@@ -146,6 +147,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Ten-year Treasury yield | lake `fred/macro/global/native` | signed-off — the first version of 2026-12-24 read it from 1991 (RES-001 holds 1970 to 1992); one value of 1992-12 entered one monthly change, none was printed; corrected the same day |
 | NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml) | NBER Business Cycle Dating Committee | spot-checked |
 | Weights and daily value of the recorded base book M-010 (read from its saved files, not run again) | saved run of the base book | spot-checked |
+
+## G296: what got into the strategy basket, what did not, and what each really earns
+
+`2026-12-24_what_gets_in` · complete · data to 2025-09-30
+
+- **Question**: Which kind of strategy gets into the basket more easily, and what does each saved long-only book earn once the base book, stocks and Treasuries are taken out?
+- **Verdict**: Descriptive, no card's state changes. 31 recorded tests, 4 met; in the grouping made after the results all four are trend or carry (9 tests), by the ledger families written before the tests they sit in four families, so which kind gets in more easily is not shown. Of 20 saved books not in, 15 move at least 0.6 with the S&P 500 or 7-10 year Treasuries; after the base book, stocks and Treasuries none has a gain surely above zero (long only, highest t 1.6, 2005-09 to 2025-03).
+- **Next step**: talk through the directions on the page with the owner; first the commodity-fund roll question (a new card draft), then the currency and country-bond questions as study books
+
+| Input | From | Check |
+|---|---|---|
+| saved daily returns of recorded runs (M-010's review, the saved long-only books of 20 cards, four long-short books) and of the allocator ladder, the signal ledger, SPY and IEF | lake `yfinance/bars/etf_us/1d` | signed-off — the recorded runs are read, nothing is rerun; no number of a card on exchange data is read; the books of IDEA-047, IDEA-052 and IDEA-074 are counted and not drawn |
+| 3-month bill rate DTB3 (cash) | lake `fred/macro/global/native` | signed-off — the rate of the day over 252 sessions |
 
 ## G280: every experiment checked again, the mistakes made and what was learned
 
