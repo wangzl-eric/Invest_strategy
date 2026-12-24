@@ -199,6 +199,7 @@ class Row:
         default_factory=dict
     )  # card_reasons_zh.yaml ``ask``: the question the card's own reason leaves with the owner
     old_rule: str = ""  # DX165: "stopped" or "mentions" when the shown reason quotes the abolished pass-chance line
+    replay: Tuple[str, str] = ("", "")  # set when its reason quotes a replay number
     date: str = ""
     theme: str = ""
     report: str = ""  # repo path of the best report, '' when none

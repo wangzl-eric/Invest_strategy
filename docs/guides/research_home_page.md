@@ -116,13 +116,17 @@ without anyone touching the page:
   the lead's questions, which may be older than the word list (正式评审 reads 总评审).
 - **The numbers belong to the picture.** Sharpe and drawdown under a chart are those of the lines drawn, at 10% volatility. The number
   before the scaling is said once, with the multiple that explains the difference.
-- **怎么看 stands once** where several tables of one kind follow each other; 说明什么 stands under each.
+- **怎么看 stands once** where several tables of one kind follow each other; 说明什么 stands under each. The lists of
+  今天 carry neither: the two lines belong under a chart or a table.
 - **A question for the owner is on 今天.** A card whose reason waits for the owner and has no question in the lead's file
   gets one from its own record (`page.ordered_asks`), so the count on top and the list always agree. An id of ours is never the title.
 - **A phone shows every word.** A table of sentences becomes one block per row (`_table(..., stack=True)`), the tabs wrap,
   nothing is cut off.
 - **The charters stay as written.** `page._plain_rule` changes only what is shown of a rule: 负责人 becomes 你, a command or a file name
   becomes the word for what it is, a decision number goes to the fold.
+
+A reason that quotes a replay number (the word 回放) gets one more line, with the months that replay covers: they are
+read from the run on the cover, `stages/05b_native/native.json` (`window`), and nothing is typed by hand.
 
 What a person writes once, all optional, in `card_reasons_zh.yaml` beside `zh` and `of` (checked by `charter.reason_problems`):
 
@@ -177,16 +181,16 @@ other.
 - **今天**, the first page:
   - **等你决定**, one row per question, the most useful first (the lead's `rank` where it gave one, then the longest
     waiting): the title, how long it has waited, **复制“回复”** (copies the reply the lead recommends, to paste into the
-    chat; the server records nothing and it is not an approval; live page only), 看材料 or 看这张卡, and 看全文 (the
-    question, the suggested reply and what happens without one). A card that waits for the owner without a question in the
+    chat; the server records nothing and it is not an approval; live page only; beside the first button, one line says
+    how to use it), 看材料 or 看这张卡, and 看全文 (the question, the suggested reply and what happens without one). A card that waits for the owner without a question in the
     lead's file is listed too (above). The charter's open questions are one fold below: they block nothing.
   - **新到的页** beside it: the report pages that reached `origin/main` in the last 7 days, by the day they arrived, newest
     first; eight shown, the rest folded. A page that was only renamed or moved keeps its first day; a commit that brings a
     page more than three days after the day in its name counts by that day. New files of this computer's reports folder are
     listed too, marked 只在这台电脑上 (not a byte-for-byte copy of a committed file); a static copy leaves them out. No list
     is kept by hand.
-  - **正在推进** below: the cards in hand, one row each with what it waits for, how far it got and its two report doors;
-    eight rows, the rest folded. The others are counted, with the link to the full list.
+  - **正在推进** below: the cards in hand, one row each with what it waits for, how far it got and its two report doors,
+    the state beside the name, in more than one column on a wide window; eight rows, the rest folded. The others are counted, with the link to the full list.
 - **卡片**, one list of cards in three views: **封面** (the gallery, one card per IDEAS card, method cards left out; see
   "Strategy cards" below), **清单** (each card's reason and date, the stage counts (table 4) and the pool (table 2); a
   state has one name and one count on every page, `page.group`, read off the card's pill: 推进中 (等你决定, 可以入池 and
@@ -502,6 +506,9 @@ page or notebook that could not be read. `test_a_new_card_reaches_the_page_by_it
   `book_chart` does it by itself, `python -m knowledge.shared.same_vol apply <page> --chart N [--cash | --excess]` does it to a saved page
   (its builder makes the same call), and `book_chart check` refuses a page dated 2026-12-23 or later without it. Lines that are
   no contest (parts of one return, two rules on two books) are marked with the reason: `same_vol leave <page> --chart N --why "..."`.
+  The chart's start date (起点) is a text box that reads year-month-day in every browser (a date field shows the
+  browser's own order): 2010-01-01, 2010/1/1, 2010-1 and 2010 are read, a date outside the data becomes its first or
+  last day, anything else keeps the present start. Pages saved before 2026-12-24 keep their date field.
   The strategy basket's chart has neither the button nor the multiples (`same_vol="only"`, G278): its curves come in at 10%
   volatility already, and table 3 of the basket gives each strategy's multiple.
 

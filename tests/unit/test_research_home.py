@@ -515,9 +515,7 @@ def test_every_chart_and_table_has_its_two_reading_lines(home):
     commit(home.src.repo, {charter.REPORTING: REPORTING}, "G194: the draft (#6)")
     text = page.fragment(home.view(NOW), page.Links())
     drawn = text.count("<table") + text.count(" data-drawn")
-    assert (
-        text.count(" data-drawn") >= 6
-    )  # two charts, the board, the questions, the topics grid
+    assert text.count(" data-drawn") >= 4  # two charts, the open questions, the covers
     assert drawn >= 16
     # each says what it shows; how to read it stands once where several tables of one kind follow each other (G284)
     assert text.count("说明什么：") == drawn
@@ -1613,6 +1611,38 @@ def test_a_card_cover_is_the_saved_curve_of_its_recorded_run(gallery_home):
     miss = v.covers["IDEA-208"]
     assert not miss.curve and miss.problem.startswith("曲线文件缺失")
     assert "IDEA-205" not in v.covers  # an EDA look is not a run
+
+
+def test_a_reason_that_quotes_a_replay_says_which_months_it_covers(gallery_home):
+    """IDEA-070: its card gave 0.04 where the basket and the combination page, over other months, gave 0.07 and 0.06.
+    The months come from the replay's own record; a reason that quotes no replay gets no such line.
+    """
+    native = gallery_home.data / "signal_runs/sig_209/h3/stages/05b_native"
+    native.mkdir(parents=True)
+    windows = {
+        "signal": ["2001-03-01", "2025-08-29"],
+        "top_25": ["2001-02-09", "2025-09-30"],
+    }
+    (native / "native.json").write_text(
+        json.dumps({k: {"window": w} for k, w in windows.items()})
+    )
+    of = pipeline.fingerprint(by_id(gallery_home.view(NOW))["209"].reason)
+
+    def told(zh, n):
+        rel = "alpha_research/research/card_reasons_zh.yaml"
+        commit(
+            gallery_home.src.repo,
+            {rel: f"IDEA-209:\n  zh: {zh}\n  of: '{of}'\n"},
+            f"IDEA-209: reason (#{n})",
+        )
+        v = gallery_home.view(NOW)
+        return by_id(v)["209"], topic_of(gallery_home, v, "209")
+
+    row, text = told("逐笔回放更弱，超过现金的夏普只有 0.04。", 12)
+    assert row.replay == ("2001-02", "2025-09")
+    assert "逐股回放的数字算的是 2001-02 到 2025-09。" in text
+    row, text = told("检验过了线。", 13)
+    assert row.replay == ("", "") and "逐股回放的数字算的是" not in text
 
 
 @pytest.mark.parametrize(
@@ -3107,13 +3137,37 @@ def test_one_click_copies_a_reply_only_where_a_server_answers(home):
         id="Q1", question="问题", title="要不要签收", since=date(2026, 12, 17), reply="签收"
     )
     bridge.set_ask(bridge.queue_path(), ask, now=NOW)
+    other = bridge.Ask(
+        id="Q2", question="另一个问题", title="要不要改", since=date(2026, 12, 18), reply="先不改"
+    )
+    bridge.set_ask(bridge.queue_path(), other, now=NOW)
     v = home.view(NOW)
     live = page.fragment(v, page.Links())
     assert (
         '<button type="button" class="rh-copy" data-copy="签收">复制“签收”</button>' in live
     )
     assert "要不要签收" in live and "等了 3 天" in live
-    assert "data-copy" not in page.fragment(v, page.Links(page.BASE), live=False)
+    # how to use the buttons is said once, beside the first of them
+    assert live.count("点复制，到聊天里粘贴发出。") == 1
+    assert re.search(
+        r'</button><span class="rh-mute rh-small">点复制，到聊天里粘贴发出。</span>', live
+    )
+    static = page.fragment(v, page.Links(page.BASE), live=False)
+    assert "data-copy" not in static and "点复制" not in static
+
+
+def test_the_lists_of_today_carry_no_reading_lines(home):
+    """G272 step 4: the two lines 怎么看 and 说明什么 belong under charts, not under the lists of 今天."""
+    bridge.set_ask(
+        bridge.queue_path(),
+        bridge.Ask(id="Q1", question="问", since=date(2026, 12, 19), reply="照旧"),
+        now=NOW,
+    )
+    v = home.view(NOW)
+    waits = page._waiting(v, page.Links()).split("</ul>")[0]
+    assert "复制“照旧”" in waits and "怎么看" not in waits and "说明什么" not in waits
+    run = page._running(v, page.Links())
+    assert "怎么看" not in run and "说明什么" not in run and "通过的卡" in run
 
 
 def _on_main(day, *files):

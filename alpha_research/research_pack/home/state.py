@@ -538,6 +538,10 @@ class Home:
         out.covers, out.covers_problem = self._cover_runs(
             repo, pool, rows, out.picks, now
         )
+        # a reason that quotes a replay number says which months the replay covers, from the run's own record
+        for r in rows:
+            c = out.covers.get(r.id)
+            r.replay = c.replay if c and "回放" in r.reason_zh else ("", "")
         # the button opens the page of the run on the cover: one choice of run for both (G287)
         out.picks = {
             card: reports.follow(got, out.covers[card].run)

@@ -191,7 +191,8 @@ CSS = """
 .rh ul.rh-fresh li.rh-day { font-size: 12px; font-weight: 600; color: var(--tx2); margin-top: 8px; min-height: 0; }
 .rh ul.rh-fresh li.rh-day:first-child { margin-top: 0; }
 .rh ul.rh-fresh svg, .rh .rh-mini > svg { vertical-align: -5px; margin-right: 6px; }
-.rh ul.rh-run li { display: grid; grid-template-columns: minmax(12em, 1fr) minmax(9em, auto) auto; gap: 4px 16px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line2); }
+.rh ul.rh-run { columns: 48em; column-gap: 40px; }
+.rh ul.rh-run li { display: grid; grid-template-columns: minmax(0, 24em) 11em auto; justify-content: start; gap: 4px 16px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line2); break-inside: avoid; }
 .rh ul.rh-run .rh-rc b { margin-right: 4px; font-weight: 600; }
 .rh .rh-where { display: flex; gap: 8px; align-items: center; color: var(--tx2); font-size: 12px; white-space: nowrap; }
 .rh .rh-pages { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -1079,7 +1080,13 @@ def _copy_button(reply: str) -> str:
     return f'<button type="button" class="copy" data-copy="{esc(reply)}">{esc(label)}</button>'
 
 
-def _wait_row(x: bridge.Ask, v: state.View, links: Links, live: bool) -> str:
+#: stands once, beside the first copy button: the two reading lines belong under charts, not under a list
+COPY_HOW = '<span class="mute small">点复制，到聊天里粘贴发出。</span>'
+
+
+def _wait_row(
+    x: bridge.Ask, v: state.View, links: Links, live: bool, how: bool = False
+) -> str:
     go = a(x.link, "看材料") if x.link else ""
     if not go and x.id.startswith("card-"):
         go = a(links.topic(x.id[5:]), "看这张卡")
@@ -1088,7 +1095,9 @@ def _wait_row(x: bridge.Ask, v: state.View, links: Links, live: bool) -> str:
         if x.reply
         else ""
     )
-    do = (_copy_button(x.reply) if live and x.reply else "") + go
+    do = (
+        _copy_button(x.reply) + (COPY_HOW if how else "") if live and x.reply else ""
+    ) + go
     full = (
         f'<p class="q">{esc(words.plain(x.question))}</p>{say}'
         f'<div class="dflt">不回复会怎样：{esc(words.plain(x.default or "一直等你"))}</div>'
@@ -1113,18 +1122,9 @@ def _waiting(v: state.View, links: Links, live: bool = True) -> str:
     asks = ordered_asks(v)
     if not asks:
         return _old(v) + "<p>现在没有等你决定的事。</p>" + _open_questions(v)
-    first = min(x.since for x in asks)
-    return (
-        _old(v)
-        + '<ul class="waits" data-drawn>'
-        + "".join(_wait_row(x, v, links, live) for x in asks)
-        + "</ul>"
-        + _read(
-            ("点“复制”抄下主管建议的回复，到聊天里粘贴发出；" if live else "") + "点“看全文”读问题和不回复会怎样。",
-            f"现在有 {len(asks)} 件，最久的从 {first:%m-%d} 起等了 {(v.now.date() - first).days} 天。",
-        )
-        + _open_questions(v)
-    )
+    said = next((x.id for x in asks if live and x.reply), None)
+    rows = "".join(_wait_row(x, v, links, live, x.id == said) for x in asks)
+    return _old(v) + f'<ul class="waits">{rows}</ul>' + _open_questions(v)
 
 
 def _open_questions(v: state.View) -> str:
@@ -1263,9 +1263,15 @@ def _unread(row: pipeline.Row) -> str:
 def _why(row: pipeline.Row, fold: bool = True) -> str:
     """Why the card stands where it stands, in Chinese; a reason that has no Chinese yet is folded as it was written."""
     if row.reason_zh:
+        years = (
+            f'<br><span class="mute small">逐股回放的数字算的是 {esc(row.replay[0])} 到 {esc(row.replay[1])}。</span>'
+            if row.replay[0]
+            else ""
+        )
         return (
             esc(words.plain(pipeline.after_verdict(row.verdict, row.reason_zh)))
             + _old_rule(row)
+            + years
             + _missing(row, fold)
         )
     if not row.reason:
@@ -1488,7 +1494,7 @@ def _running(v: state.View, links: Links) -> str:
     )
     if not rows:
         return f"<p>现在没有在推进的卡。</p><p>{passes}</p>{others}"
-    listed = '<ul class="run" data-drawn>' + "".join(rows[:RUN_SHOWN]) + "</ul>"
+    listed = '<ul class="run">' + "".join(rows[:RUN_SHOWN]) + "</ul>"
     if len(rows) > RUN_SHOWN:
         listed += _fold(
             "run-more",
@@ -1498,7 +1504,7 @@ def _running(v: state.View, links: Links) -> str:
     return (
         f'<p class="mute">推进中 {len(active)} 张：{_moving(active, owners)}。</p>'
         + listed
-        + _read("一行一张在推进的卡：现在等谁、走到哪一步，右边两个小门是它的两页报告。", passes)
+        + f"<p>{passes}</p>"
         + others
     )
 
