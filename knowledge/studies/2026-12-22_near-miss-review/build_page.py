@@ -525,7 +525,7 @@ def section_others() -> str:
     extra = ["vol_spike_idea052", "seasonality_xs_idea056", "oil_shock_idea054"]
     out.append(
         block(
-            "离过线更远的三张（碰巧的机会 10% 到 25%）",
+            "离达标更远的三张（碰巧的机会 10% 到 25%）",
             [
                 f"{J['runs'][k]['card']} {J['runs'][k]['name']}：{old_verdict(k)}，一共 {r(k, 'adv', '+.0f')}%。维持没过。"
                 for k in extra
@@ -580,7 +580,7 @@ def ahead_block() -> str:
     days = v["alarm_days"] / v["alarms"]
     need(5.5 < days < 6.5, "047: an alarm lasts six sessions on average")
     return block(
-        "IDEA-047　恐慌指数短期比长期高时，股票清仓（离过线很远，列出来是因为它的图也多赚）",
+        "IDEA-047　恐慌指数短期比长期高时，股票清仓（离达标很远，列出来是因为它的图也多赚）",
         [
             f"""当时：没过（碰巧的机会约 {N(o + 'p_one_sided', '.0%')}）。规则是短期的恐慌指数比三个月的高出一成以上，就把五只股票基金全换成国库券。""",
             f"""现在：冒一样大的险，一共多赚约 {N(o + 'adv', '.1f')}%，夏普 {N(o + 'book/sharpe', '.2f')} 对 {N(o + 'alt/sharpe', '.2f')}，最大回撤 {N(o + 'book/maxdd', '.1f')}% 对 {N(o + 'alt/maxdd', '.1f')}%。名单外的 {N(o + 'n_rest', 'd')} 本账里，只有它明显更好。""",
@@ -600,7 +600,7 @@ def follows() -> str:
 def data_limits() -> str:
     return f"""<h2>6　出处</h2>
 <details><summary>数据和局限（给研究员看）</summary><ul>
-<li>只读已经记录的结果（共 {N('n_runs', 'd')} 个，其中 {N('n_pass', 'd')} 个过线）。没有新的检验，没有改任何卡的结论。</li>
+<li>只读已经记录的结果（共 {N('n_runs', 'd')} 个，其中 {N('n_pass', 'd')} 个达标）。没有新的检验，没有改任何卡的结论。</li>
 <li>“差一点”是指没过，而且 t 高于 1.3 或碰巧的机会低于 25%。IDEA-050 和 053 用的是交易所结算价，不写新算的数。</li>
 <li>086 的好年份只有一个，“慢熊保险”的说法只有一个例子。</li>
 <li>简单对照是当时记录的“平均买一篮子”，扣了成本。研究主页封面上的灰线用的是另一种（只在有信号的日子拿着），对 006 和 074 差得很远，封面下面写清楚了。</li>
