@@ -12,6 +12,12 @@ Nothing in it changes later except the release lines of section 9; what is added
 - **Where the idea comes from.** IDEA-051 (screened FAIL: rank correlation -0.038, t -0.64) held foreign funds after a dollar
   fall and cash otherwise. This rule never leaves the stock market: it chooses foreign or US shares. It is a new idea. It was
   thought of because IDEA-051's saved book was one of 20 and later one of 45 old books looked at again, so it is a picked one.
+- **Where each choice comes from.** The 13 weeks come from IDEA-051, whose spec was fixed before its run; the idea came back only
+  because that book looked good on 2006 to 2025. The ten days come from the release calendar, the five countries from the short
+  rates that exist without gaps since 1978-12, the 2.4 points from the weight of shares in the base book. The months 1985-03 to
+  1987-12 are named because the dollar's long fall then is common knowledge; taking them out can only make a yes harder.
+- **Known about the price rule.** On 11 country funds in the seen years, in dollars, the dollar's fall and the funds' lead over SPY in
+  the same months agreed in direction 69% of the time (correlation 0.59). So the second condition of look 1 compares two rules that are often the same.
 - **Seen already: the years of look 1.** 2006 to 2021 were read by IDEA-051 and by several studies of country funds. Look 1
   can stop the work. It cannot support the idea.
 - **Seen in part: 1993-01 to 1996-03.** IDEA-093 read dollar index futures from 1993. That is 39 of the 207 months of look 2.
@@ -25,7 +31,7 @@ Nothing in it changes later except the release lines of section 9; what is added
 | Dollar index | Look 1: `DTWEXBGS`. Look 2: `TWEX`, the Fed's ten-currency index, weekly, Wednesday |
 | When | Last New York trading day of each month $t$ |
 | What is read | The last Wednesday at least 10 days old, against the value 91 days (13 weeks) before it. No value on such a day: the nearest one up to 6 days before. Still none: **no switch**, the position stays |
-| Released? | The value read must have been released by day $t$ (`quant_data.pit`: H.10 on the next Monday, usable the day after); otherwise the code stops |
+| Released? | The value read must have been released by day $t$ (`quant_data.pit`: H.10 on the next Monday, usable the day after); otherwise the code stops. Point 4 below says what this rule cannot show |
 | Switch $S_t$ | 1 if the index fell, 0 if it rose or did not move |
 | Position in month $t+1$ | $S_t=1$: five countries, one fifth each, reset monthly. $S_t=0$: US shares. Always fully in shares |
 | The five | Australia, Canada, Germany, France, Britain. Look 1: EWA, EWC, EWG, EWQ, EWU against SPY, dollar total returns. Look 2: Ken French's country file, local money, with dividends, all firms with book-to-market data |
@@ -54,6 +60,32 @@ $$D_{t+1}=a+bS_t+cU_{t+1}+d_1M^{3}_t+d_2M^{12}_t+d_3U_t+d_4C_t+e_{t+1}\qquad(2)$
    1979-01 (the short rates start in 1978-12, and the US return is released to this study from 1979-01). Condition 4 compares with $b$ of equation
    (1) on all 207 months, as the memo says; $b$ of (1) on the 195 months is printed beside it.
 3. "Better than the simple rule" means a larger $G$ after costs on the same months, both computed the same way.
+
+**Two points about dates, added by the second reader on 2026-12-24, before any number:**
+
+4. **Was the dollar value really known?** *Look 1:* only from February 2019. `DTWEXBGS` was first published then; its values of 2006 to 2018
+   were computed later, with trade weights that nobody had at the time. A trader of 2010 had an older broad index (goods only), which is close but not the
+   same. The ten days cover the weekly delay, not this. It is one more reason why look 1 can stop the work and never support it.
+   *Look 2:* the weights of the ten-currency index were published in August 1978 and never changed, so no later knowledge is in it. In the 1980s the
+   weekly release also came out on Tuesdays, Wednesdays and Fridays. The value used is 12 to 16 days old at the trade: even
+   if it came out only on the Friday of the following week, it was public at least two days before. Not proven: that this index stood in every weekly release from 1978 on. The ten exchange rates
+   were public every day, so the direction could be worked out.
+5. `TWEX` may be the value of the Wednesday or the average of the week that ends on it. Both were complete that Wednesday. The file's own description is read before look 2.
+
+**Look 1 and look 2 are not the same measurement.** The rule, the five countries, the 13 weeks, the ten days, $G$ and the costs are the same. These things differ:
+
+| | Look 1 | Look 2 | What it can do |
+|---|---|---|---|
+| Money | Dollars, currency not hedged | Local money above own short rate, close to hedged | **The largest difference.** Look 1 holds the currency move of the next month as well. If a dollar fall goes on, look 1 gains with no effect in shares; if it turns, look 1 can stop the work although the share effect is there |
+| Dollar index | Broad: about 26 currencies, emerging markets included, today's weights | Ten rich currencies, weights of 1972 to 1976 | Other months get the switch; emerging currencies fall hardest in crises |
+| Index value | One day | Perhaps a week's average | Differs only when the 13-week change is near zero |
+| Holding | Funds: fees, New York close, limits on the largest shares | Paper portfolios at local closes, before New York closes | Look 2 is too good by fees and taxes. A US move on the last afternoon reaches the five a month late; $U_t$ in (2) takes out part of it |
+| US side | SPY; large firms | The whole US market | Small |
+| Short rates | None needed | Interbank abroad, Treasury bills in the US | Interbank rates hold bank risk, bills do not: $D$ is a little too low when banks are under stress |
+| What is asked | $G$ after costs, against the price rule | Four conditions | Look 1 needs no t value and can go on by luck |
+| Years | Rates near zero, US shares ahead most of the time | High rates, one long rise and one long fall of the dollar | A result of one does not carry over to the other |
+
+So "go on" is not a first half of a yes, and "stop" says that the rule did not pay on funds in dollars, not that the share effect is absent.
 
 ## 2. Economic chain
 
@@ -104,6 +136,10 @@ The checks open the reserved years only after look 1 has said go on.
 
 If either fails, the work ends there: look 2 is not opened, no file is downloaded, and the reserved years stay unread.
 
+**What the t line means.** 1.65 is the one-sided 5% line of a single test; a rule without any effect passes it about once in twenty. It
+is not raised for the 16 tries of section 6, because the earlier ones read other years. Conditions 2 to 4 are computed from the same months, so they are not
+three more proofs.
+
 **Look 2 is the one that counts.** It says **yes** only if all four hold:
 
 1. $b$ of (1) is above zero and the smaller t is at least 1.65.
@@ -123,10 +159,10 @@ correlation, because no rank correlation is declared.
 
 ## 5. What is printed, and what never is
 
-**Printed and saved, look 1:** for the rule and for the price rule: $b$, the slope of $U$, both t values, months, share of months abroad,
+**Printed and saved, look 1:** first and last month; for the rule and for the price rule: $b$, the slope of $U$, both t values, months, share of months abroad,
 switches, spells, $G$, cost, $G$ after costs; the two conditions.
 
-**Printed and saved, look 2:** the slopes and t values of (1) and (2), months, share of months abroad, switches, spells, $G$, cost, $G$ after
+**Printed and saved, look 2:** first and last month, the slopes of (1) and (2), the t values of $b$ and the one-sided p, $b$ of (1) on the 195 months, months, share of months abroad, switches, spells, $G$, cost, $G$ after
 costs, the smallest $b$ with 24 months taken out (without saying which), $b$ without 1985-03 to 1987-12, the four conditions.
 
 **Never printed, saved or drawn, look 2:** the mean return of US shares or any trend in them; the constant $a$; the return of any one country; any single
@@ -144,6 +180,9 @@ funds that would follow a yes (1). Any later spec reports them, and says that th
   emerging markets, and nothing about 1979 to 1996.
 - **Look 2 says yes:** in five rich countries, 1979 to 1996, shares did better after a dollar fall. **It does not say who pays**, and it cannot
   tell late fund buying from easier money. It allows one screen on real funds, then one final run on data after 2025-09-30.
+- **Can the common stock market make a yes?** Not by a plain rise or fall: $U$ of the same month is in both equations. But both give $U$ one slope for all months. If the five follow the US
+  less closely after a dollar fall, that shows up in $b$: a slope that differs by 0.4 and a US gain of 0.5% a month above bills give $12 \times 0.25 \times 0.4 \times 0.5\% = 0.6$ point a year. That is a quarter of the line: not enough
+  alone, enough to tip a close case. A yes says so, and the later screen on funds must control for it.
 - **Look 2 says no:** it holds for rich countries only, **not for emerging markets**. It does not prove that the rule has no value: a gain of one point a year would
   most likely not be seen in 207 months.
 - **A clear minus** fits the exporters' story. The rule is not turned round and used the other way.

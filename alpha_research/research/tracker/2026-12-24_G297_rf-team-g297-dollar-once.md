@@ -23,3 +23,16 @@
   `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md`, `alpha_research/research/{cards_zh,card_reasons_zh}.yaml`,
   `tests/unit/test_eda_idea116.py`
 - Status: BLOCKED (waits for the lead's release of look 1, after the branch is pushed)
+
+### 2026-12-24 — G297: second reader tried to break the plan of IDEA-116 before it is pushed (workflow agent)
+- What changed: no rule, date, country or line of the test changed, and no look was run. The plan now says that the broad dollar
+  index of look 1 was first published in February 2019, so its earlier values were not known at the time; names every difference
+  found between look 1 and look 2 (the largest: look 1 holds the currency, look 2 hardly does); says what the 1.65 line means, where
+  each choice came from, and that a changing market slope can add about 0.6 point a year to the gain. Two counts that the plan
+  did not list (median spell, one-month spells) are no longer computed. A release now also freezes the release-date code, the error
+  formula and the reader of the country file. The card has four more sources, most of them against the idea.
+- Checked on made-up numbers: the switch of all 208 and 192 month-ends rebuilt by a walk through the calendar, no difference; the
+  dollar value is 12 to 16 days old at the trade.
+- Files: `knowledge/studies/2026-12-24_eda_dollar-fall-foreign-stocks/{eda_plan.md,rule.py,run_looks.py}`,
+  `knowledge/reports/IDEAS.md`, `tests/unit/test_eda_idea116.py`
+- Status: BLOCKED (waits for the lead's release of look 1, after the branch is pushed)

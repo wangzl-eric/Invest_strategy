@@ -100,6 +100,18 @@ def test_a_price_trend_under_another_name_is_caught():
     assert not out["conditions"]["4_not_price_trend_or_rates"] and not out["yes"]
 
 
+def test_a_market_move_alone_leaves_no_b_and_a_changing_slope_leaves_what_the_plan_says():
+    """No noise: b is exact. One slope on U gives zero; a slope that differs by 0.4 gives 0.4 x the mean of U."""
+    x = _world(0.0, noise=0.0)
+    lag = x["s"].shift(1).reindex(x["u"].index)
+    u = x["u"] + 0.02 * lag  # US shares themselves do better after a dollar fall
+    rows = R.sample(-0.4 * u, u, x["s"])
+    assert R.slope(rows) == pytest.approx(0, abs=1e-12)
+    flat = pd.Series(np.where(np.arange(len(u)) % 2, 0.045, -0.035), u.index)
+    rows = R.sample((-0.6 + 0.4 * lag) * flat, flat, x["s"])  # mean of U 0.5% a month
+    assert R.gain(rows, R.slope(rows)) == pytest.approx(0.006, abs=0.0005)
+
+
 def test_a_small_gain_fails_the_size_line():
     out = _two(_world(0.004, noise=0.002))
     assert out["conditions"]["1_b_above_zero_and_t"] and not out["conditions"]["2_gain_after_costs"]  # fmt: skip
@@ -138,7 +150,7 @@ def test_cost_of_a_switch():
 def test_nothing_forbidden_is_returned():
     out = _two(_world(0.02))
     assert set(out) == {
-        "equation_1", "share_foreign", "switches", "spells", "median_spell", "one_month_spells", "gain", "cost", "gain_net",
+        "equation_1", "share_foreign", "switches", "spells", "gain", "cost", "gain_net",
         "smallest_b_without_any_24_months", "b_without_1985_03_to_1987_12", "equation_2",
         "b_of_equation_1_on_the_months_of_equation_2", "conditions", "yes", "first_return", "last_return",
     }  # fmt: skip
@@ -209,6 +221,47 @@ def test_a_missing_week_gives_no_switch():
     # nothing before the first pair of values
     short = _weekly(np.arange(100.0, 105.0))
     assert R.switch(short, days, _released("TWEX"))["S"].isna().all()
+
+
+@pytest.mark.parametrize(
+    "series, first, last, start, freq",
+    [
+        ("TWEX", "1978-12-01", "1996-03-31", "1978-09-06", "W-WED"),
+        ("DTWEXBGS", "2006-01-01", "2021-12-31", "2006-01-02", "B"),
+    ],
+)
+def test_every_switch_agrees_with_a_walk_through_the_calendar(series, first, last, start, freq):  # fmt: skip
+    """All month-ends of both looks, holidays blanked, rebuilt day by day without the code under test."""
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+
+    dates = pd.date_range(start, last, freq=freq)
+    if freq == "B":
+        dates = dates.difference(USFederalHolidayCalendar().holidays(start, last))
+    rng = np.random.default_rng(4)
+    x = pd.Series(100 + rng.normal(0, 0.5, len(dates)).cumsum(), dates)
+    days = L.month_ends(L.sessions(first, last))
+    out = R.switch(x, days, _released(series))
+    day_1 = pd.Timedelta(days=1)
+
+    def walk(day):
+        for _ in range(7):
+            if day in x.index:
+                return day
+            day -= day_1
+        return None
+
+    held = np.nan
+    for day, got in zip(days, out["S"]):
+        wed = day - 10 * day_1
+        while wed.day_name() != "Wednesday":
+            wed -= day_1
+        now, before = walk(wed), walk(wed - 13 * 7 * day_1)
+        if now is not None and before is not None:
+            held = 1.0 if x[now] < x[before] else 0.0
+            assert 12 <= (day - wed).days <= 16
+            # worst weekday seen in the 1980s: out on the Friday of the week after, usable the day after
+            assert wed + 9 * day_1 + day_1 <= day - 2 * day_1
+        assert (np.isnan(got) and np.isnan(held)) or got == held
 
 
 def test_the_calendar_gives_the_months_the_plan_states():
@@ -328,6 +381,16 @@ def test_no_look_without_a_release_line_of_a_pushed_plan(tmp_path):
     with pytest.raises(LookRefused, match="code changed"):
         L.released_commit("P7-1", plan)
     (here / "rule.py").write_text("x = 1\n")
+    shared = here / L.SHARED[0].removeprefix(":/")
+    shared.parent.mkdir(parents=True)
+    shared.write_text("x = 1\n")
+    git("add", ".")
+    git("commit", "-m", "back, and shared code")
+    with pytest.raises(LookRefused, match="code changed"):
+        L.released_commit("P7-1", plan)
+    shared.unlink()
+    git("commit", "-am", "shared code back")
+    assert L.released_commit("P7-1", plan) == c[:12]
     plan.write_text(plan.read_text().replace("# plan", "# another plan"))
     git("commit", "-am", "plan edited")
     with pytest.raises(LookRefused, match="plan changed"):
@@ -421,6 +484,10 @@ def test_the_readers_give_the_months_and_the_differences_the_plan_states(made_up
     m = pd.Period("1985-06", "M")
     assert x["d"][m] == pytest.approx(by_hand - us.at["1985-06-30", "Mkt-RF"])
     assert x["c"][m] == pytest.approx(rate.loc["1985-06-01"].mean() / 100 - 12 * us.at["1985-06-30", "RF"])  # fmt: skip
+
+
+def test_the_shared_code_frozen_by_a_release_exists():
+    assert all((ROOT / p.removeprefix(":/")).is_file() for p in L.SHARED)
 
 
 def test_costs_come_from_the_measured_table():

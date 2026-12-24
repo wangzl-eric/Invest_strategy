@@ -98,8 +98,6 @@ def spells(s: pd.Series) -> Dict[str, float]:
         "share_foreign": float(s.mean()),
         "switches": turns,
         "spells": len(run),
-        "median_spell": float(run.median()),
-        "one_month_spells": int((run == 1).sum()),
     }
 
 

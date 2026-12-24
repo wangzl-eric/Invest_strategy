@@ -30,6 +30,12 @@ PLAN = HERE / "eda_plan.md"
 CARD = "IDEA-116"
 DETAIL = {"P7-1": HERE / "look_one.json", "P7-2": HERE / "look_two.json"}
 CODE = ("rule.py", "run_looks.py", "checks.py")
+#: shared code that sets the dates, the errors and the section of the country file: also frozen by a release
+SHARED = (
+    ":/alpha_research/quant_data/pit.py",
+    ":/alpha_research/quant_data/connectors/ken_french_countries.py",
+    ":/knowledge/shared/eda/stats.py",
+)
 RELEASE = re.compile(r"^RELEASE (P7-[12]): lead, (\d{4}-\d{2}-\d{2}), plan commit ([0-9a-f]{8,40})$", re.M)  # fmt: skip
 END = {"P7-1": "2021-12-31", "P7-2": "1996-03-31"}
 #: return months, equation (1); a different count stops the look before it is recorded
@@ -69,7 +75,9 @@ def released_commit(look_id: str, plan: Path = PLAN) -> str:
             raise LookRefused(f"{name} must be committed and unmodified before a look")
     if not git("branch", "-r", "--contains", commit, folder=folder):
         raise LookRefused(f"the released commit {commit[:8]} is on no remote branch: push the plan first")  # fmt: skip
-    if git("diff", "--name-only", commit, "HEAD", "--", *CODE, folder=folder):
+    if git("status", "--porcelain", "--", *SHARED, folder=folder):
+        raise LookRefused("shared code of the look is modified and not committed")
+    if git("diff", "--name-only", commit, "HEAD", "--", *CODE, *SHARED, folder=folder):
         raise LookRefused(f"the code changed after the released commit {commit[:8]}")
     then = git("show", f"{commit}:./{plan.name}", folder=folder)
     if RELEASE.sub("", then).split() != RELEASE.sub("", text).split():
