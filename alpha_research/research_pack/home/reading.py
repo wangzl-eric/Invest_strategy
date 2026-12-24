@@ -744,6 +744,7 @@ def page_html(data: Path, links: "page.Links", now: datetime) -> str:
             findings=links.base + "/findings",
             on_reading=True,
             basket=links.base + "/basket",
+            find=links.base + "/find",
         )
         + f'<div class="rh-panes"><div class="rh-pane rh-solo">{body}</div></div>',
         SCRIPT,

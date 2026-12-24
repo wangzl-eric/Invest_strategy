@@ -296,10 +296,12 @@ def dressed(
     kind: str,
     doors: Sequence[Tuple[str, str, str]] = (),
     note: str = "",
+    find: str = "",
 ) -> bytes:
     """The page as the browser gets it. ``rel`` is its path in the reports folder or the repo, ``kind`` a key from
     :func:`reports.page_kind`, ``doors`` the card's other pages as (kind, kind name, address), ``note`` one more line of
-    trusted HTML. A page that already carries a band, or is not UTF-8, goes out as it is.
+    trusted HTML, ``find`` the server's search for a card (G272). A page that already carries a band, or is not UTF-8,
+    goes out as it is.
     """
     try:
         blob.decode("utf-8")  # only to see that it is UTF-8
@@ -339,7 +341,7 @@ def dressed(
     head += f"<style>{style.replace('%INK%', page_look.INK).replace('%LINK%', page_look.LINK)}</style>"
     line = f"{k.is_}；{k.isnt}。" if k.isnt else f"{k.is_}。"
     label = f"{card} {short}".strip()
-    band = page_look.band(k.key, k.zh, line, card, label, day, doors, note)
+    band = page_look.band(k.key, k.zh, line, card, label, day, doors, note, find)
     mark = "document.documentElement.classList.add('rp')"
     script = _SCRIPT
     if own:

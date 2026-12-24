@@ -22,7 +22,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Dict, Optional, Tuple
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from alpha_research.research_pack.home import (
     basket,
@@ -56,6 +56,8 @@ _TO_HOME = (
     '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><title>研究主页</title>'
     '<p><a href="/">打开研究主页</a></p>'
 ).encode()
+#: a search that names a card by its number: 70, 070, IDEA-070, idea 70
+_CARD_ASKED = re.compile(r"(?:idea[-_ ]?)?0*(\d{1,4})", re.I)
 
 
 def reports_dir() -> Path:
@@ -160,6 +162,8 @@ class App:
                 "html": page.fragment(v, self.links("", v)),
             }
             return 200, "application/json; charset=utf-8", json.dumps(body).encode()
+        if path == "/find":  # the search on top of the pages (G272)
+            return self._find(urlsplit(raw).query)
         if path in ("/findings", "/findings/"):  # the findings library (G247)
             v = self.home.view()
             return self._html(findings_view.page_html(v, self.links("", v)))
@@ -203,6 +207,25 @@ class App:
                 return status, kind, body
         return self._none()
 
+    def _find(self, query: str) -> Reply:
+        """A card by its number or a piece of its name: one card opens, several are listed, none says so."""
+        said = " ".join((parse_qs(query).get("q") or [""])[0].split())
+        if not said:
+            return 200, "text/html; charset=utf-8", _TO_HOME
+        v = self.home.view()
+        number = _CARD_ASKED.fullmatch(said)
+        want = f"IDEA-{int(number[1]):03d}" if number else ""
+        hits = [r for r in v.rows if r.id == want] or [
+            r for r in v.rows if said.lower() in f"{r.id} {r.zh} {r.slug}".lower()
+        ]
+        if len(hits) != 1:
+            return self._html(page.found(v, self.links("", v), said, hits))
+        to = f"/topic/{hits[0].id}"
+        return self._html(
+            f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={to}">'
+            f'<title>{hits[0].id}</title><p><a href="{to}">打开 {hits[0].id}</a></p>'
+        )
+
     def post(self, raw: str, body: bytes) -> Reply:
         """The one write: a line of the strategy basket's file (G278). The handler has checked who sends it."""
         what = _BASKET.match(urlsplit(raw).path)
@@ -238,7 +261,7 @@ class App:
                 return _TO_HOME
             doors = self._doors(rel, where, kind, by_hand, sha)
             note = outputs.page_note(rel) or self._stands(layer.about(rel)[1])
-            blob = layer.dressed(blob, rel, kind, doors, note)
+            blob = layer.dressed(blob, rel, kind, doors, note, find="/find")
         # the band is never a reason to lose the page
         except Exception as exc:  # noqa: BLE001
             print(f"no band on {rel}: {exc!r}", file=sys.stderr)

@@ -43,6 +43,7 @@ decision:  # the lead's decision on a card
   spec: 去做检验
   screen: 去做检验
   narrow: 缩小范围再看
+  proceed: 继续研究
   conditioner: 留作辅助条件
   parked: 先放着
   not-run: 不做检验

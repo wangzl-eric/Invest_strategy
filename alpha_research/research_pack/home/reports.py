@@ -38,8 +38,19 @@ import html
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 from pathlib import Path
-from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
+from typing import (
+    Callable,
+    Dict,
+    Iterable,
+    List,
+    Mapping,
+    Optional,
+    Sequence,
+    Set,
+    Tuple,
+)
 
 from alpha_research.research_pack.home import pipeline
 
@@ -538,6 +549,140 @@ def conclusion(markup: str) -> str:
             short = len(parts) > 1 and len(parts[0]) < 16
             return "".join(parts[:2] if short else parts[:1])
     return ""
+
+
+#: how far back 新到的页 reaches (G272 step 4)
+ARRIVED_DAYS = 7
+#: a page that entered main this many days after the day in its name came in late (old pages committed or renamed in
+#: one go), so it counts by the day in its name
+_LATE_DAYS = 3
+_LEAD_DAY = re.compile(r"^(20\d\d-\d\d-\d\d)_")
+_HAN = re.compile(r"[\u4e00-\u9fff]")
+_KIND_TAIL = re.compile(r"[_· ]+(" + "|".join(_KIND_OF_WORD) + r")$")
+_TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.S | re.I)
+_TITLE_KIND = re.compile(
+    r"(?:\s*[·|（(]|\s)\s*(?:" + "|".join(_KIND_OF_WORD) + r")\s*[)）]?\s*$"
+)
+_CARD_HEAD = re.compile(r"^IDEA-\d+\s*")
+
+
+@dataclass(frozen=True)
+class Arrived:
+    """A report page that arrived lately: the day it came (:func:`arrived`). The view fills its kind, card and name."""
+
+    day: str
+    where: str  # "repo" or "reports"
+    path: str
+    made: str = ""  # the day in its file name
+    kind: str = "unknown"
+    card: str = ""
+    title: str = ""
+
+
+def _lead_day(path: str) -> str:
+    m = _LEAD_DAY.match(path.rsplit("/", 1)[-1])
+    return m[1] if m else ""
+
+
+def _days_between(first: str, last: str) -> int:
+    try:
+        return (date.fromisoformat(last) - date.fromisoformat(first)).days
+    except ValueError:  # a name with a day no calendar has
+        return 0
+
+
+def born_days(history: Sequence, moved: Mapping[str, str]) -> Callable[[str], str]:
+    """path -> the day it first stood on main. A page renamed (``report_names.yaml``, or the same file name moved to
+    another folder in one commit) keeps the day of the name it had."""
+    was = {new: old for old, new in moved.items()}
+    first: Dict[str, str] = {}
+    for commit in reversed(history):  # oldest first
+        gone = {p.rsplit("/", 1)[-1]: p for s, p in commit.files if s == "D"}
+        for status, path in commit.files:
+            if status != "A":
+                continue
+            old = gone.get(path.rsplit("/", 1)[-1])
+            if old and old != path:
+                was.setdefault(path, old)
+            first.setdefault(path, commit.date)
+
+    def of(path: str) -> str:
+        day, seen = first.get(path, ""), {path}
+        while path in was and was[path] not in seen:
+            path = was[path]
+            seen.add(path)
+            if path in first and (not day or first[path] < day):
+                day = first[path]
+        return day
+
+    return of
+
+
+def arrived(
+    history: Sequence,
+    paths: Sequence[str],
+    moved: Mapping[str, str],
+    names: Sequence[str],
+    today: date,
+    days: int = ARRIVED_DAYS,
+) -> List[Arrived]:
+    """The report pages that arrived in the last ``days``: committed ones by the day they first stood on main, or by the
+    day in their name when they came in more than a few days after it, and the reports folder's by the day in their name
+    when main has no file of that name. Newest day first; within a day the page made last first.
+    """
+    since = (today - timedelta(days=days - 1)).isoformat()
+    born = born_days(history, moved)
+    got = []
+    for path in paths:
+        if _usable(path):
+            day, made = born(path), _lead_day(path)
+            if day and made and _days_between(made, day) > _LATE_DAYS:
+                day = made
+            if day >= since:
+                got.append(Arrived(day, "repo", path, made))
+    taken = {p.rsplit("/", 1)[-1] for p in [*paths, *moved]}
+    for name in names:
+        day = _lead_day(name)
+        if (
+            since <= day <= today.isoformat()
+            and name not in taken
+            and not _NOT_A_REPORT.search(name)
+        ):
+            got.append(Arrived(day, "reports", name, day))
+    return sorted(got, key=lambda a: (a.day, a.made, a.path), reverse=True)
+
+
+def name_title(path: str) -> str:
+    """A page's Chinese name from its file name: the short name of a report, else the name without day, kind word and
+    card number; '' when the name has no Chinese."""
+    name = path.rsplit("/", 1)[-1]
+    report = NAME.match(name)
+    if report:
+        return report["short"].replace("_", " ")
+    lang = _LANG.match(name)
+    stem = _KIND_TAIL.sub("", _LEAD_DAY.sub("", lang["stem"] if lang else name))
+    stem = _CARD_HEAD.sub("", stem.replace("_", " "))
+    return stem if _HAN.search(stem) else ""
+
+
+def markup_title(markup: str) -> str:
+    """The Chinese name a page gives itself in <title>, without its card number and kind word; '' when it has none."""
+    m = _TITLE.search(markup)
+    text = " ".join(html.unescape(m[1]).split()) if m else ""
+    text = _TITLE_KIND.sub("", _CARD_HEAD.sub("", text))
+    return text if _HAN.search(text) else ""
+
+
+def said_kind(name: str) -> str:
+    """The kind a name says after a space or a middle dot, such as ``… · 参考资料``; '' when it says none."""
+    lang = _LANG.match(name)
+    tail = _KIND_TAIL.search(lang["stem"] if lang else name)
+    return _KIND_OF_WORD[tail[1]] if tail else ""
+
+
+def same_page_key(card: str, title: str) -> Tuple[str, str]:
+    """Two names of one page compare equal: work numbers and spaces do not count."""
+    return card, re.sub(r"（G\d+）|·\s*G\d+|\s+", "", title)
 
 
 def pick(

@@ -515,9 +515,7 @@ def test_every_chart_and_table_has_its_two_reading_lines(home):
     commit(home.src.repo, {charter.REPORTING: REPORTING}, "G194: the draft (#6)")
     text = page.fragment(home.view(NOW), page.Links())
     drawn = text.count("<table") + text.count(" data-drawn")
-    assert (
-        text.count(" data-drawn") >= 6
-    )  # two charts, the board, the questions, the topics grid
+    assert text.count(" data-drawn") >= 4  # two charts, the open questions, the covers
     assert drawn >= 16
     # each says what it shows; how to read it stands once where several tables of one kind follow each other (G284)
     assert text.count("说明什么：") == drawn
@@ -550,17 +548,25 @@ def test_questions_come_most_useful_first_with_the_reply_to_say_back(home):
     )
     assert "“同意”" in text and text.count('class="rh-say"') == 1
     assert page.card_state(by_id(v)["201"], page.owner_cards(v)) == "owner"
-    assert '<div class="rh-tile rh-hot">' in text
+    assert (
+        text.count('<li class="rh-wait">') == 4
+    )  # one line per ask, on the first page
 
 
-def test_the_board_holds_every_card_but_the_method_cards_once(home):
+def test_the_first_page_lists_the_cards_in_hand_once_and_counts_the_others(home):
     v = home.view(NOW)
-    text = page.fragment(v, page.Links())
-    start = text.index('<div class="rh-board"')
-    board = text[start : text.index('<p class="rh-read">', start)]
+    owners = page.owner_cards(v)
+    text = page._running(v, page.Links())
+    listed = text[text.index('<ul class="run"') :]
     for r in v.rows:
-        shown = board.count(f'href="/topic/{r.id}"')
-        assert shown == (0 if r.bucket == "method" else 1), r.id
+        shown = listed.count(f'class="rc" href="/topic/{r.id}"')
+        assert shown == (page.group(r, owners) == "active"), r.id
+    n = {g: sum(page.group(r, owners) == g for r in v.rows) for g in pipeline.GROUPS}
+    assert f"另有 {n['held']} 张停着、{n['pool']} 张已在策略池、{n['done']} 张已结束" in text
+    whole = page.fragment(v, page.Links())
+    assert whole.count('<div class="rh-gal') == 1  # the gallery holds the others
+    for r in v.rows:
+        assert f'href="/topic/{r.id}"' in whole or r.bucket == "method", r.id
     assert page.card_state(by_id(v)["202"]) == "stop"
     assert page.card_state(by_id(v)["201"]) == "queue"
     assert page.card_state(by_id(v)["204"]) == "end"
@@ -782,12 +788,12 @@ def test_the_basket_stands_beside_the_cards_in_the_menu_of_every_page(app):
     """The strategy basket (G278) has an address of its own; its place in the menu is the same everywhere."""
     basket = '<a href="/basket">策略篮子</a>'
     here = basket.replace("<a ", '<a aria-current="page" ')  # as on 发现库 (G284)
-    assert "策略卡片</label>" + basket in app.get("/")[2].decode()
+    assert "卡片</label>" + basket in app.get("/")[2].decode()
     for path in ("/topic/IDEA-205", "/findings", "/basket"):
         link = here if path == "/basket" else basket
-        assert '<a href="/#gal">策略卡片</a>' + link in app.get(path)[2].decode()
+        assert '<a href="/#gal">卡片</a>' + link in app.get(path)[2].decode()
     for path in ("/", "/topic/IDEA-205", "/basket"):
-        assert '<a href="/findings">发现库</a>' in app.get(path)[2].decode()
+        assert '<a href="/findings">发现</a>' in app.get(path)[2].decode()
     static = page.home(app.home.view(NOW), app.links(page.BASE), live=False)
     assert f'href="{page.BASE}/basket"' in static and 'href="/' not in static
 
@@ -1605,6 +1611,38 @@ def test_a_card_cover_is_the_saved_curve_of_its_recorded_run(gallery_home):
     miss = v.covers["IDEA-208"]
     assert not miss.curve and miss.problem.startswith("曲线文件缺失")
     assert "IDEA-205" not in v.covers  # an EDA look is not a run
+
+
+def test_a_reason_that_quotes_a_replay_says_which_months_it_covers(gallery_home):
+    """IDEA-070: its card gave 0.04 where the basket and the combination page, over other months, gave 0.07 and 0.06.
+    The months come from the replay's own record; a reason that quotes no replay gets no such line.
+    """
+    native = gallery_home.data / "signal_runs/sig_209/h3/stages/05b_native"
+    native.mkdir(parents=True)
+    windows = {
+        "signal": ["2001-03-01", "2025-08-29"],
+        "top_25": ["2001-02-09", "2025-09-30"],
+    }
+    (native / "native.json").write_text(
+        json.dumps({k: {"window": w} for k, w in windows.items()})
+    )
+    of = pipeline.fingerprint(by_id(gallery_home.view(NOW))["209"].reason)
+
+    def told(zh, n):
+        rel = "alpha_research/research/card_reasons_zh.yaml"
+        commit(
+            gallery_home.src.repo,
+            {rel: f"IDEA-209:\n  zh: {zh}\n  of: '{of}'\n"},
+            f"IDEA-209: reason (#{n})",
+        )
+        v = gallery_home.view(NOW)
+        return by_id(v)["209"], topic_of(gallery_home, v, "209")
+
+    row, text = told("逐笔回放更弱，超过现金的夏普只有 0.04。", 12)
+    assert row.replay == ("2001-02", "2025-09")
+    assert "逐股回放的数字算的是 2001-02 到 2025-09。" in text
+    row, text = told("检验过了线。", 13)
+    assert row.replay == ("", "") and "逐股回放的数字算的是" not in text
 
 
 @pytest.mark.parametrize(
@@ -2436,7 +2474,7 @@ def test_a_card_whose_reason_waits_for_the_owner_says_so(home):
     v = home.view(NOW)
     row = by_id(v)["205"]
     assert row.owner_waits and page.card_state(row) == "owner"
-    assert page.group(row) == "active" and "1 张等你决定" in page._now(v, page.Links())
+    assert page.group(row) == "active" and "1 张等你决定" in page._running(v, page.Links())
     assert "等你决定" in topic_of(home, v, "205")
     # the lead's queue has no question for it: the table of sources says that too
     from alpha_research.research_pack.home import bridge as b
@@ -2463,6 +2501,23 @@ def test_a_card_whose_reason_waits_for_the_owner_says_so(home):
     row.ask = {"title": "两个算法", "question": "先量还是后量？", "default": "照旧"}
     text = page.fragment(v, page.Links())
     assert "两个算法" in text and "先量还是后量？" in text and "照旧" in text
+
+
+def test_the_waiting_count_is_one_number_everywhere(home):
+    """A reader met 5 in one place and 1 in another under 等你决定: the things asked and the cards are counted apart."""
+    lead = "narrow (lead, 2026-12-18): no further rung until the owner settles two definitions."
+    commit(home.src.repo, eda_files("205", "spec", "r", lead), "IDEA-205: narrow (#3)")
+    bridge.queue_path().parent.mkdir(parents=True, exist_ok=True)
+    bridge.queue_path().write_text(
+        json.dumps({"updated_at": NOW.isoformat(), "goals": [], "waiting_on_owner": []})
+    )
+    ask = ["home", "ask", "DATA", "--question", "要不要买数据", "--reply", "买"]
+    assert cli(ask + ["--rank", "1"]) == 0
+    v = home.view(NOW)
+    assert page.asked_count(v) == 2
+    said = "1 张等你决定（等你决定的事一共 2 件）"
+    assert said in page._running(v, page.Links())
+    assert "<h2>等你决定（2 件）</h2>" in page._today(v, page.Links())
 
 
 def test_the_stage_bar_marks_only_the_stages_with_a_record(home):
@@ -2549,7 +2604,7 @@ def test_a_lost_ledger_shows_no_zeros(home, tmp_path):
     """newcard-3: 0 次试验 and 没有回测 were printed for tested cards."""
     v = state.Home(home.src.repo, tmp_path / "none.db", ref="main").view(NOW)
     assert v.db_problem
-    top = words(page._now(v, page.Links()))
+    top = words(page._running(v, page.Links()) + page._week_line(v))
     assert "0 次" not in top and "账本读不到，数不出来" in top and "通过的卡—" in top
     text = page.fragment(v, page.Links())
     assert "账本读不到：</b>试验次数、达标、通过和卡片状态现在都不准，先别看" in text
@@ -2708,7 +2763,7 @@ def test_the_owner_s_pick_has_its_own_line_on_top(home):
     assert "主管决定：关闭（后来被你的决定取代）" in titles
     assert "从新到旧" in topic_of(home, v, "209")
     # words-1: what a passed card still has to do, in one wording
-    assert "1 张可以入池" in page._now(v, page.Links())
+    assert f"1 张{page.PICKED}" in words(page._running(v, page.Links()))
     assert page.PICKED in page._lists(v, page.Links())
     assert "在看能不能" not in page.fragment(v, page.Links())
 
@@ -2735,9 +2790,9 @@ def test_one_name_and_one_count_per_state_on_every_tab(home):
     lists = page._lists(v, page.Links())
     for g in pipeline.GROUPS:
         assert f"{pipeline.LIST_ZH[g]}（{n[g]}）" in lists, g
-    board = words(page._board(v, page.Links()))
-    assert f"推进中 {n['active']} 张" in board and f"{n['held']} 张停着" in board
-    assert f"{n['pool']} 张已在策略池" in board and f"{n['done']} 张已结束" in board
+    running = words(page._running(v, page.Links()))
+    assert f"推进中 {n['active']} 张" in running and f"{n['held']} 张停着" in running
+    assert f"{n['pool']} 张已在策略池" in running and f"{n['done']} 张已结束" in running
     whole = page.fragment(v, page.Links())
     assert not re.search("搁置|暂缓|已完成（", whole)
     assert "它们在“推进中”或“已在策略池”" in lists
@@ -3051,10 +3106,160 @@ def test_no_sentence_is_cut():
         assert not re.search(r"overflow(-y)?:\s*hidden[^}]*line", css)
 
 
+# ------------------------------------------------------------------- today's page and the six entries (G272 step 4)
+def test_the_menu_has_six_entries_and_an_old_tab_address_still_leads_somewhere(app):
+    text = app.get("/")[2].decode()
+    nav = re.search(r'<nav class="rh-tabs"[^>]*>(.*?)</nav>', text, re.S)[1]
+    assert words(nav) == "今天卡片策略篮子发现团队规则"
+    old = dict(
+        re.findall(r"(\w+): \['(\w+)', '[\w-]+'\]", page.SCRIPT)
+    )  # old address -> the tab it opens
+    to = re.findall(
+        r"\w+: \['\w+', '([\w-]+)'\]", page.SCRIPT
+    )  # and the view or fold inside it
+    assert set(old) == {"list", "pipe", "themes", "effort", "src"}
+    assert set(old.values()) <= {k for k, _ in page.TABS} and not set(old) & {
+        k for k, _ in page.TABS
+    }
+    for ident in to:
+        assert f'id="{ident}"' in text, ident
+
+
+def test_the_search_opens_one_card_lists_several_and_says_when_none(app):
+    for said in ("205", "0205", "IDEA-205", "idea 205"):
+        status, _, body = app.get("/find?q=" + quote(said))
+        assert status == 200 and 'url=/topic/IDEA-205"' in body.decode(), said
+    several = app.get("/find?q=card-20")[2].decode()
+    assert (
+        "张卡：" in several
+        and 'href="/topic/IDEA-205"' in several
+        and 'href="/topic/IDEA-208"' in several
+    )
+    assert "没有找到“没有这张”" in app.get("/find?q=" + quote("没有这张"))[2].decode()
+    assert 'url=/"' in app.get("/find?q=")[2].decode()
+    for path in (
+        "/",
+        "/topic/IDEA-205",
+        "/findings",
+        "/basket",
+        "/repo/knowledge/studies/2026-12-10_eda_205/page.html",
+    ):
+        assert 'action="/find"' in app.get(path)[2].decode(), path
+    static = page.home(app.home.view(NOW), app.links(page.BASE), live=False)
+    assert 'action="/find"' not in static and 'role="search"' not in static
+
+
+def test_one_click_copies_a_reply_only_where_a_server_answers(home):
+    ask = bridge.Ask(
+        id="Q1", question="问题", title="要不要签收", since=date(2026, 12, 17), reply="签收"
+    )
+    bridge.set_ask(bridge.queue_path(), ask, now=NOW)
+    other = bridge.Ask(
+        id="Q2", question="另一个问题", title="要不要改", since=date(2026, 12, 18), reply="先不改"
+    )
+    bridge.set_ask(bridge.queue_path(), other, now=NOW)
+    v = home.view(NOW)
+    live = page.fragment(v, page.Links())
+    assert (
+        '<button type="button" class="rh-copy" data-copy="签收">复制“签收”</button>' in live
+    )
+    assert "要不要签收" in live and "等了 3 天" in live
+    # how to use the buttons is said once, beside the first of them
+    assert live.count("点复制，到聊天里粘贴发出。") == 1
+    assert re.search(
+        r'</button><span class="rh-mute rh-small">点复制，到聊天里粘贴发出。</span>', live
+    )
+    static = page.fragment(v, page.Links(page.BASE), live=False)
+    assert "data-copy" not in static and "点复制" not in static
+
+
+def test_the_lists_of_today_carry_no_reading_lines(home):
+    """G272 step 4: the two lines 怎么看 and 说明什么 belong under charts, not under the lists of 今天."""
+    bridge.set_ask(
+        bridge.queue_path(),
+        bridge.Ask(id="Q1", question="问", since=date(2026, 12, 19), reply="照旧"),
+        now=NOW,
+    )
+    v = home.view(NOW)
+    waits = page._waiting(v, page.Links()).split("</ul>")[0]
+    assert "复制“照旧”" in waits and "怎么看" not in waits and "说明什么" not in waits
+    run = page._running(v, page.Links())
+    assert "怎么看" not in run and "说明什么" not in run and "通过的卡" in run
+
+
+def _on_main(day, *files):
+    return Commit(
+        day, datetime.fromisoformat(f"{day}T10:00:00+08:00"), "t", None, list(files)
+    )
+
+
+def test_a_page_is_new_by_the_day_it_reached_main_not_by_a_later_move():
+    history = [  # newest first, as git gives it
+        _on_main(
+            "2026-12-23",
+            ("A", "knowledge/studies/d/2026-12-23_IDEA-205_甲_回测.html"),
+            ("A", "docs/plans/2026-12-20_乙_方案.html"),
+            ("A", "knowledge/studies/e/2026-12-23_新名.html"),
+        ),
+        _on_main(
+            "2026-12-22",
+            ("D", "knowledge/studies/a/2026-12-02_丙_数据探索.html"),
+            ("A", "knowledge/studies/b/2026-12-02_丙_数据探索.html"),
+            ("A", "knowledge/studies/c/2026-12-01_丁_回测.html"),
+        ),  # committed three weeks after it was made
+        _on_main(
+            "2026-12-02",
+            ("A", "knowledge/studies/a/2026-12-02_丙_数据探索.html"),
+            ("A", "knowledge/studies/e/old_name.html"),
+        ),
+    ]
+    paths = sorted(
+        {p for c in history for st, p in c.files if st == "A"}
+        - {
+            "knowledge/studies/a/2026-12-02_丙_数据探索.html",
+            "knowledge/studies/e/old_name.html",
+        }
+    )
+    moved = {
+        "knowledge/studies/e/old_name.html": "knowledge/studies/e/2026-12-23_新名.html"
+    }
+    names = [
+        "2026-12-24_IDEA-205_本机_数据探索.html",
+        "2026-12-23_IDEA-205_甲_回测.html",  # the owner's copy of a committed page
+        "2026-12-01_旧的_回测.html",
+        "2026-12-25_明天_回测.html",
+    ]
+    got = reports.arrived(history, paths, moved, names, date(2026, 12, 24))
+    assert [(x.day, x.where, x.path.rsplit("/", 1)[-1]) for x in got] == [
+        ("2026-12-24", "reports", "2026-12-24_IDEA-205_本机_数据探索.html"),
+        ("2026-12-23", "repo", "2026-12-23_IDEA-205_甲_回测.html"),
+        ("2026-12-23", "repo", "2026-12-20_乙_方案.html"),
+    ]
+
+
+def test_the_first_page_lists_what_is_new_and_a_copy_leaves_out_the_local_ones(app):
+    app.home.reports_dir = app.reports  # as make_app does
+    (app.reports / "2026-12-19_IDEA-205_本机看看_回测.html").write_text("<p>x</p>")
+    v = app.home.view(NOW)
+    new = page._fresh(v, app.links("", v))
+    assert "回测　本机看看" in new and "只在这台电脑上" in new and 'href="/reports/2026-12-19_' in new
+    assert "回测　本机看看" in page.fragment(v, app.links("", v))
+    assert "本机看看" not in page._fresh(v, app.links(page.BASE, v), live=False)
+
+
 def test_no_inner_scrolling_on_the_overview():
-    for selector in (".rh .rh-ov", ".rh .rh-fill", ".rh .rh-lane .rh-lbody"):
-        for rule in re.findall(rf"{re.escape(selector)}[^{{]*{{([^}}]*)}}", page.CSS):
-            assert "overflow" not in rule and "height" not in rule, selector
+    for selector in (
+        ".rh .rh-today",
+        ".rh ul.rh-waits",
+        ".rh ul.rh-fresh",
+        ".rh ul.rh-run",
+    ):
+        rules = re.findall(rf"{re.escape(selector)}[^{{]*{{([^}}]*)}}", page.CSS)
+        assert rules, selector
+        for rule in rules:
+            assert "overflow" not in rule and not re.search(
+                r"(?<!-)height:", rule
+            ), selector
 
 
 _ENGLISH = re.compile(
@@ -3176,6 +3381,14 @@ def test_an_old_word_is_found_and_a_phrase_that_only_looks_like_one_is_not():
         *word_list.STATE.values(),
         *word_list.TEST.values(),
     }
+
+
+def test_the_card_tab_shows_the_key_once(home):
+    """Taking main in put a second key under 封面 (G272): 卡片 has one above its views, the gallery alone has its own."""
+    v = home.view(NOW)
+    said = "一张卡最多两个标签"
+    assert page._cards(v, page.Links()).count(said) == 1
+    assert page._gallery(v, page.Links()).count(said) == 1  # the friends' edition
 
 
 def test_the_key_on_the_board_says_every_word_of_the_two_labels():

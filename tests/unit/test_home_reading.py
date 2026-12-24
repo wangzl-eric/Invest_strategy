@@ -318,7 +318,7 @@ def test_the_entry_follows_the_findings_on_every_live_page(app, tmp_path):
     for path in LIVE:
         text = shown(app, path)
         assert text.count('href="/reading">研报探索</a>') == 1, path
-        assert text.split('href="/reading"')[0].endswith("发现库</a><a "), path
+        assert text.split('href="/reading"')[0].endswith("发现</a><a "), path
 
 
 def test_a_saved_copy_has_no_entry(app, tmp_path):
