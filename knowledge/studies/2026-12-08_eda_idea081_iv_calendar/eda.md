@@ -3,6 +3,8 @@
 *2026-12-08, researcher event-flows, plan goal G79. Source: the owner's ask "看看有没有 IV carry trade"
 and IDEA-079's close. Plan: `eda_plan.md`, committed and pushed before any data run (06daa55).*
 
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. By the own day the curve is still flatter inside `high_vol` than outside, but in `vol_spike` sessions it is no longer inverted on average. (Line added 2026-12-24.)
+
 *Files:*
 - calendars: `calendars.py` → `data/calendars.csv` (183 months, 2010-07 to 2025-09);
 - checks: `checks.py` → `eda_results.json`;

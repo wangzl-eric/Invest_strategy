@@ -2,6 +2,8 @@
 
 *2026-12-21 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · owner page (Chinese): [2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html](2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html) · code: [state.py](state.py), [checks.py](checks.py), [p7_looks.py](p7_looks.py), [run_panels.py](run_panels.py)*
 
+> **Corrected 2026-12-24:** the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1, P7-2 and P7-3 read t −0.17, 0.33 and 1.64 (recorded −0.26, 0.41 and 1.97); P7-3 has p .050 and BH .227. The recorded tables keep the values as first read.
+
 *Run 2026-12-21 09:30-10:10 SGT by the G206/G208 researcher session, after the owner's spoken go-ahead for the EDA
 (09:27 SGT, relayed by the lead, recorded as the data sign-off of `fred/macro/alfred_us/native`, WARN). Order: code
 committed (`24b51326`); descriptive checks run (no return read); the three looks recorded once (09:36 SGT, ledger rows
@@ -22,9 +24,9 @@ What the data say, link by link (train and descriptive windows as above):
   same as with revised data: 0.36 against 0.35 at 3 months), and beyond activity's own mean reversion (post hoc, with
   $H_t$ as a control). Surveys are public first in 91% of months since 2015.
 - **Pressure / returns: refuted for stocks.** In the month after the state is on, SPY earned no less over bills than in
-  months it was off (P7-1 slope -0.0005, t -0.26, 246 month ends 2001-06 to 2021-11). The credit sleeve shows a small,
-  insignificant gap of the expected sign (P7-2 slope +0.0008, t 0.41). Only inside months where SPY's 10-month trend
-  still says hold do cut months earn less (P7-3 slope +0.0040, t 1.97, one-sided p 0.025, BH within `macro_regime` 0.11).
+  months it was off (P7-1 slope -0.0005, t -0.17 (recorded -0.26; G238), 246 month ends 2001-06 to 2021-11). The credit sleeve shows a small,
+  insignificant gap of the expected sign (P7-2 slope +0.0008, t 0.33; recorded 0.41). Only inside months where SPY's 10-month trend
+  still says hold do cut months earn less (P7-3 slope +0.0040, t 1.64, one-sided p 0.050, BH within `macro_regime` 0.227; recorded 1.97, 0.025 and 0.11).
   These are the recorded values; their error used 21 lags on monthly data. With the right lag (G238,
   [re-read](../../../alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md)) the t are -0.17, 0.33 and 1.64
   (P7-3: p 0.050, BH 0.227), so the third is borderline and not a finding.

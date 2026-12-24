@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="0462906b3cc0993e5121bf0d9cca2b8b27e74cd51c239d279b3f0e7729f04de4">
+<meta name="source-sha256" content="db5b2bc4818cdcadd2b381c0421f922875b3716dde523a933aa03b934b59f747">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="b56a3a2d592160ce9acc5cee7ebfa39f23956bb5d223ed01abd723b8ce61936e">
 <title>IDEA-061 商品期货里，怕跌的生产商真的在付钱给投机者吗？</title>
@@ -218,6 +218,9 @@ body>#zh-front{padding-top:20px}
 <p><em>2026-12-12 · research team, researcher <code>drawdown-leaders</code>, goal G103 · descriptive data to 2025-09-30 (lake only), no
 P7 look · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_hedging-pressure/eda_plan.md">eda_plan.md</a>, committed and pushed before any data run (d69f338) · checks:
 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_hedging-pressure/checks.py">checks.py</a> → <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_hedging-pressure/eda_results.json">eda_results.json</a> · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-12_eda_hedging-pressure/eda.ipynb">eda.ipynb</a></em></p>
+<blockquote>
+<p><strong>Note 2026-12-24:</strong> the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-061, reason in force: only the question inside one asset class is left open (lead, 2026-12-23).</p>
+</blockquote>
 <h2 id="1-economic-logic">1. Economic logic</h2>
 <p><strong>The payer is real and shows in the positions; whether it pays a premium has not been tested: no return was
 read.</strong> In 19 of the 20 CME commodity roots the producers and merchants are net short in 60% or more of report weeks
@@ -248,6 +251,9 @@ the two agree only at 0.59 (median month). A published result on the legacy sort
 (cross-sectional spread 1.13 times its earlier level) while managed money's gross share of open interest rose only from
 0.266 to 0.283.</p>
 <h2 id="2-implications-results">2. Implications: results</h2>
+<blockquote>
+<p>Which day: <code>high_vol</code>, <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)</p>
+</blockquote>
 <!-- eda-checks:start -->
 
 <blockquote>

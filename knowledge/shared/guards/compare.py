@@ -19,7 +19,7 @@ import re
 import tokenize
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, Iterator, List, NamedTuple, Optional, Tuple
+from typing import Dict, Iterator, List, NamedTuple, Optional, Set, Tuple
 
 import yaml
 
@@ -239,7 +239,7 @@ _BASIS = re.compile(
     r"excess a year|total[- ]return sharpe|self[- ]financ|cash (?:is )?(?:included|not taken off)|"
     r"(?:包含|含|没扣|没有扣|不扣)[^。\n]{0,6}(?:现金|利息)|"
     r"(?:扣|减|超过|超出|高于|高过|跑赢|比|对)[^。\n]{0,14}(?:现金|利息|国库券|短债|无风险|融资)|"
-    r"超额|无风险利率|自融资|不占用?(?:本金|资金)",
+    r"超额|超现金|无风险利率|自融资|不占用?(?:本金|资金)",
     re.I,
 )
 _NO_PCT = (
@@ -286,6 +286,9 @@ def sharpe_wording(repo: Repo) -> Iterator[Hit]:
             at = _first_sharpe(page)
             if at:
                 yield Hit("E-07", page.path, at[0], at[1], _SAY_BASIS)
+        if _must_say_basis(page):
+            for n, what in _one_label(page):
+                yield Hit("E-07", page.path, n, what, _SAY_BOTH)
     for path in _files(repo, ".py"):
         if path.startswith("tests/"):
             continue
@@ -296,6 +299,25 @@ def sharpe_wording(repo: Repo) -> Iterator[Hit]:
             code = _CODE_PCT.search(line)
             if code and not re.search(r"prob|psr|dsr", line, re.I):
                 yield Hit("E-07", path, n, code[0], _NO_PCT)
+
+
+#: the label right before a Sharpe, and a second Sharpe of the same sentence that carries none
+_LABELLED = re.compile(
+    r"(超(?:过)?现金|超额|总收益|含现金|above[- ]cash|excess|total[- ]return)?\s*(?:的\s*)?(?:sharpe|夏普)(?:比率| ratio)?\s*[:：为是]?\s*[+\-−–]?\d\.\d+",
+    re.I,
+)
+
+
+def _one_label(page: Page) -> Iterator[Tuple[int, str]]:
+    """'超现金 Sharpe 0.05 … Sharpe 0.12': one of two is called above cash, so the other reads as something else."""
+    for n, line in _sharpe_lines(page.said):
+        for sentence in re.split(r"[。\n]", line):
+            labels = [bool(m[1]) for m in _LABELLED.finditer(sentence)]
+            if len(labels) > 1 and labels[0] and not all(labels):
+                yield n, " ".join(sentence.split())[:160]
+
+
+_SAY_BOTH = "One Sharpe of this sentence is called above cash and the next one is not: take cash off both, or label both."
 
 
 def _must_say_basis(page: Page) -> bool:
@@ -449,8 +471,96 @@ def _unequal_risk(text: str) -> List[str]:
     return out
 
 
+#: a sentence that sets one book against another: with and without, held all the time, ahead, behind
+_VERSUS = re.compile(
+    r"不加|加(?:了)?[^。；%]{0,8}后|不(?:带|用|开)(?:开关|门控|趋势)|一直(?:拿着|持有|做多)|买入(?:后)?(?:不动|持有)|朴素|对手|对照|基准|"
+    r"领先|落后|跑赢|跑输|\bversus\b|\bvs\b|\bagainst\b|\bahead of\b|\bbehind\b|\bbeats?\b|buy[- ]and[- ]hold|with(?:out)? the (?:gate|switch)",
+    re.I,
+)
+_RESULT = re.compile(
+    r"(?:赚|亏|跌|回撤|收益|年化|earn|los[et]|return|drawdown|made)[^。；;%\n]{0,24}?[-−–+]?\d+(?:\.\d+)?\s?[%％]",
+    re.I,
+)
+_AHEAD = re.compile(
+    r"(?:领先|落后|跑赢|跑输|\bahead\b|\bbehind\b|\bbeats?\b)[^。；;\n]{0,24}?\d+(?:\.\d+)?\s?(?:[%％]|个(?:百分)?点|points?)",
+    re.I,
+)
+#: how often one is ahead is a chance, not a return
+_HOW_OFTEN = re.compile(
+    r"机会|概率|胜率|日子|天数|占|\bchance|share of|of the (?:time|days|months)|probab", re.I
+)
+_BLOCK = re.compile(
+    r"</?(?:p|li|h[1-6]|div|td|th|section|figcaption|blockquote|summary|details)\b[^>]*>|\n\s*\n|\n(?=\s*(?:[-*#|]|\d+\.))"
+)
+
+
+class Contest(NamedTuple):
+    path: str
+    said: str
+    lines: Tuple[Tuple[int, str, str], ...]  # (line, sentence, its paragraph)
+    chart: str
+
+
+@lru_cache(maxsize=4)
+def _contests(root: Path, paths: Tuple[str, ...]) -> Tuple[Contest, ...]:
+    """Pages and reports from SINCE on that set books against each other in a sentence or a growth chart, table or not."""
+    from knowledge.shared.same_vol import charts
+
+    out = []
+    for path in paths:
+        raw = (root / path).read_text(encoding="utf-8", errors="replace")
+        web = path.endswith(".html")
+        text = _cut(raw) if web else raw
+        lines, at = [], 0
+        for part in _BLOCK.split(text):
+            here = text.find(part, at)
+            at = here + len(part)
+            block = _words(html.unescape(_TAG.sub(" ", part))) if web else part
+            for sentence in re.split(r"。|\.\s", block):
+                if not _VERSUS.search(sentence) or sentence.lstrip().startswith("|"):
+                    continue
+                if _HOW_OFTEN.search(sentence):
+                    continue
+                if len(_RESULT.findall(sentence)) > 1 or _AHEAD.search(sentence):
+                    lines.append(
+                        (text.count("\n", 0, here) + 1, sentence.strip(), block)
+                    )
+        drawn = ""
+        if web and "book-chart" in raw:
+            many = [
+                c
+                for c in charts(raw)
+                if len(c.books) > 1 and c.state != "not-a-contest"
+            ]
+            drawn = " / ".join(b[0][:18] for b in many[0].books) if many else ""
+        said = html.unescape(_TAG.sub(" ", text)) if web else text
+        out.append(Contest(path, said, tuple(lines), drawn))
+    return tuple(out)
+
+
+def _new_contests(repo: Repo) -> Tuple[Contest, ...]:
+    return _contests(
+        repo.root,
+        tuple(
+            p
+            for p in _files(repo, ".html", ".md")
+            if _ours(p) and "/tracker/" not in p and day_of(p) >= SINCE
+        ),
+    )
+
+
+_SAY_SENTENCE = (
+    "Two books are compared by what they earned or lost and the paragraph gives no volatility. Compare them at one "
+    "volatility and say so (同样 10% 波动), or give each one's volatility in the same paragraph."
+)
+
+
 def equal_risk(repo: Repo) -> Iterator[Hit]:
-    """E-08: books side by side in a table or a growth chart at different risk, with nothing on the page that says so."""
+    """E-08: books side by side in a table, a growth chart or a sentence at different risk, and nothing says so."""
+    for contest in _new_contests(repo):
+        for line, sentence, block in contest.lines:
+            if not _SAME.search(block) and not _VOL.search(block):
+                yield Hit("E-08", contest.path, line, sentence[:160], _SAY_SENTENCE)
     for page in _pages(repo):
         if not _ours(page.path):
             continue
@@ -491,9 +601,11 @@ _SAY_RIVAL = (
 
 def fair_rival(repo: Repo) -> Iterator[Hit]:
     """E-09: a page from 2026-12-24 on that sets books side by side and does not declare a fair rival."""
+    seen: Set[str] = set()
     for page in _pages(repo):
         if not _ours(page.path) or day_of(page.path) < SINCE:
             continue
+        seen.add(page.path)
         if RIVAL.search(page.said) or NO_CONTEST.search(page.said):
             continue
         for table in page.tables:
@@ -502,6 +614,24 @@ def fair_rival(repo: Repo) -> Iterator[Hit]:
                 what = "no rival declared: " + " / ".join(books.names[:4])
                 yield Hit("E-09", page.path, table.line, what, _SAY_RIVAL)
                 break
+        else:
+            seen.discard(page.path)
+    for contest in _new_contests(repo):
+        if (
+            contest.path in seen
+            or RIVAL.search(contest.said)
+            or NO_CONTEST.search(contest.said)
+        ):
+            continue
+        if contest.lines or contest.chart:
+            line, what = contest.lines[0][:2] if contest.lines else (0, contest.chart)
+            yield Hit(
+                "E-09",
+                contest.path,
+                line,
+                f"no rival declared: {what[:140]}",
+                _SAY_RIVAL,
+            )
 
 
 # ----------------------------------------------------------------------------- E-16
@@ -575,11 +705,14 @@ def flat_books(repo: Repo) -> Iterator[Hit]:
 
 # ----------------------------------------------------------------------------- E-18
 
-_DAY_360 = re.compile(r"/\s*(?:360(?:\.0)?|36000(?:\.0)?)\b")
+_DAY_360 = re.compile(r"/\s*(?:36[05](?:\.0|\.25)?|36[05]00(?:\.0)?)\b")
+_NAMED_360 = re.compile(r"^\s*(\w+)\s*(?::[^=\n]+)?=\s*36[05](?:\.0|\.25)?\s*$", re.M)
 _RATE = re.compile(r"dtb3|\brf|bill|rate|cash|yield|financ|/\s*100", re.I)
-_DAYS_IN = re.compile(r"gap|days|act_?360|\b91\b|\bn\b|\bdt\b|elapsed|calendar", re.I)
+_DAYS_IN = re.compile(
+    r"gap|days|act_?360|\*\s*\d+\s*/|\b91\b|\bn\b|\bdt\b|elapsed|calendar", re.I
+)
 _SAY_DAYS = (
-    "A /360 rate is paid for calendar days, weekends too. Multiply by the days since the last session, or divide by 252 "
+    "A /360 (or /365) rate is paid for calendar days, weekends too. Multiply by the days since the last session, or divide by 252 "
     "a session (raw_sharpe.cash_per_session); /360 once a session charges only 70% of the bill rate."
 )
 
@@ -656,12 +789,20 @@ def costs_and_cash(repo: Repo) -> Iterator[Hit]:
         if path.startswith(("tests/", "scripts/", "dashboard/")):
             continue
         source = repo.text(path)
-        if _DAY_360.search(source):
+        named = _NAMED_360.findall(source)
+        divides = (
+            re.compile(_DAY_360.pattern + r"|/\s*(?:" + "|".join(named) + r")\b")
+            if named
+            else _DAY_360
+        )
+        if divides.search(source):
             lines = _code(source)
             for n, line in enumerate(lines):
-                if not _DAY_360.search(line):
+                if not divides.search(line):
                     continue
                 near = _statement(lines, n)
+                for constant in named:  # DAYS = 360 is no count of days
+                    near = re.sub(rf"\b{constant}\b", "360", near)
                 if _RATE.search(near) and not _DAYS_IN.search(near):
                     yield Hit("E-18", path, n + 1, line.strip(), _SAY_DAYS)
         if ticks and "HALF_TICK" in source.upper():

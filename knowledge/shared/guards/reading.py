@@ -57,7 +57,7 @@ _TAG = re.compile(r"<[^>]+>")
 _HEAD = re.compile(r"(?is)<h([1-3])\b[^>]*>(.*?)</h[1-3]>")
 _LEAD_BOX = re.compile(r"(?is)<section[^>]*id=[\"']lead-note[\"'].*?</section>")
 CONCLUDES = re.compile(
-    r"结论|先看|主管|建议|一段话|recommend|decision|verdict|conclusion|in one paragraph|in short|bottom line|what it says"
+    r"结论|先看|主管|建议|一段话|一句话|recommend|decision|verdict|conclusion|in one paragraph|in short|bottom line|what it says"
     r"|summary|where it failed|close memo",
     re.I,
 )
@@ -183,7 +183,11 @@ def decisions(repo: g.Repo) -> Dict[str, Tuple[int, str]]:
 
 
 def _targets(repo: g.Repo) -> Dict[str, Tuple[str, int, str, List[str]]]:
-    """{page path or card: (file, line, words, fingerprint)} of everything that may need a reading."""
+    """{page, findings.yaml or card: (file, line, words, fingerprint)} of everything that may need a reading.
+
+    The findings are read on the home page without their study, and a wrong explanation (IDEA-083: "earns more" where
+    only falls were measured) stood there and not on the study's page. One reading may name both files.
+    """
     kept = repo.__dict__.get("_targets")
     if kept is None:
         kept = {}
@@ -192,6 +196,10 @@ def _targets(repo: g.Repo) -> Dict[str, Tuple[str, int, str, List[str]]]:
             said = " ".join(_plain(page[lo:hi]) for lo, hi in concluding_spans(page))
             everything = _plain(page[max(page.find("<body"), 0) :])
             kept[path] = (path, 0, everything, fingerprint(everything, said))
+        for path in chosen(repo, "knowledge/studies/", names=r"/findings\.yaml$"):
+            rows = (yaml.safe_load(repo.text(path)) or {}).get("findings") or []
+            said = "\n".join(str(f.get("zh") or "") for f in rows)
+            kept[path] = (path, 0, said, fingerprint(said, said))
         for card, (line, said) in decisions(repo).items():
             kept[card] = (CARDS, line, said, fingerprint(said, said))
         repo.__dict__["_targets"] = kept
@@ -449,8 +457,17 @@ def main(argv: Iterable[str], root: Optional[Path] = None) -> int:
         prog="python -m knowledge.shared.guards read",
         description="The second reader's record of a page: five questions, ten minutes.",
     )
-    ap.add_argument("page", nargs="?", help="the page, or a card such as IDEA-114")
+    ap.add_argument(
+        "page", nargs="?", help="the page, a findings.yaml, or a card such as IDEA-114"
+    )
     ap.add_argument("--card", action="append", default=[], help="its decision too")
+    ap.add_argument(
+        "--with",
+        dest="more",
+        action="append",
+        default=[],
+        help="another file of the same reading: findings.yaml",
+    )
     ap.add_argument("--author", default="", help="who wrote the page")
     ap.add_argument("--same", action="store_true", help="only words changed, no number")
     ap.add_argument("--by", default="", help="with --same: who says so, not the author")
@@ -464,7 +481,7 @@ def main(argv: Iterable[str], root: Optional[Path] = None) -> int:
     if not a.page:
         ap.error("name a page, or a card")
     wanted = [a.page if a.page.startswith("IDEA-") else _relative(repo, a.page)]
-    wanted += a.card
+    wanted += [_relative(repo, p) for p in a.more] + a.card
     missing = [t for t in wanted if t not in _targets(repo)]
     if missing:
         print(f"{', '.join(missing)}: not a page or a decision that needs a reading")

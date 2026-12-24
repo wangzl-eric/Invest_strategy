@@ -119,6 +119,11 @@ def _by_card(repo: Repo, path: str) -> Iterator[Tuple[str, int, str]]:
             card = named.pop() if len(named) == 1 else ""
         if card:
             yield card, line, plain(words)
+        named = set(_CARD.findall(words)) - {card}
+        if card and len(named) == 1 and len(words) < 1500:
+            yield named.pop(), line, plain(
+                words
+            )  # a sentence about another card, on this card's page
 
 
 # --- numbers -------------------------------------------------------------------------------------------------------
@@ -268,6 +273,7 @@ _LINE_OR_OLD = re.compile(
 )
 _NUMBER = re.compile(r"(?<![\d.])\d+\.\d+")
 _FIRST_SECTION = re.compile(r"(?:§ ?)?(?:1[.、 ．]|一[、.]|第一)")
+_SECOND_SECTION = re.compile(r"(?:§ ?)?(?:2[.、 ．]|二[、.]|第二)")
 
 
 def _top_of_page(repo: Repo) -> Iterable[Hit]:
@@ -276,11 +282,14 @@ def _top_of_page(repo: Repo) -> Iterable[Hit]:
         if not re.search(r"\d{4}-\d\d-\d\d_[^/]*\.html$", path):
             continue  # templates and parts of pages
         said = [(n, plain(w).replace(",", "")) for n, w in page(repo, path)[0]]
+        # a page that opens with "一、先说结论" has its box in section one: the top ends at section two
+        opens = any(len(w) < 70 and _FIRST_SECTION.match(w) for _, w in said[:5])
+        ends = _SECOND_SECTION if opens else _FIRST_SECTION
         first = next(
             (
                 i
                 for i, (_, w) in enumerate(said)
-                if i > 4 and len(w) < 70 and _FIRST_SECTION.match(w)
+                if i > 4 and len(w) < 70 and ends.match(w)
             ),
             min(25, len(said) // 5),
         )
@@ -489,6 +498,10 @@ def _model_names(repo: Repo) -> Iterable[Hit]:
                 and not _SENTENCE.search(name)
             ):
                 full[name].setdefault(m[1], line)
+        for line, words in said:  # an id the registry does not know, wherever it stands
+            for i in re.findall(r"(?<![A-Za-z0-9-])M-\d{3}(?!\d)", words):
+                if i not in known and not any(i in ids for ids in full.values()):
+                    full[i][i] = line
         for name, ids in full.items():
             if len(ids) > 1:
                 yield Hit("E-20", path, min(ids.values()), f"{name} = {', '.join(sorted(ids))}", "one name for several models on one page: give each its own name from the registry")  # fmt: skip

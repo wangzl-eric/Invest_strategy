@@ -9,7 +9,7 @@ findings:
     when: during_stress
     evidence: training_only
     use: none
-  - zh: '趋势规则在每一次慢熊和中等熊市见底之前都已经离场。可是正式检验没有达标：只给股票那一半用它，和同样波动的 60/40 比，最差的 27 个月里每月只多 0.49%（t 1.47），分不清是不是运气。'
+  - zh: '趋势规则在每一次慢熊和中等熊市见底之前都已经离场（快慢是按跌了多久分的，跌得久趋势规则多半已经离场，这一条不算证据）。可是正式检验没有达标：只给股票那一半用它，和同样波动的 60/40 比，最差的 27 个月里每月只多 0.49%（t 1.47），分不清是不是运气。'
     where: "§8 Conclusion; lead decision"
     product: [equity]
     driver: [business_cycle]

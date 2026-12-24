@@ -5,6 +5,7 @@
 # SPY's 21-day realised vol exceeds its own EXPANDING 97.5th percentile (no future data; about as
 # frequent as VIX/VIX3M > 1.10). Data from 2007-01 so the expanding window starts with VIX3M.
 # Y and n_trials as in cond_vix_term_gate_equity_rp.
+# (2026-12-24: the engine reads this at month-end rebalances only.)
 schema_version: 1
 condition_id: cond_rv_stress_gate_equity_rp
 idea_ids: [IDEA-047]

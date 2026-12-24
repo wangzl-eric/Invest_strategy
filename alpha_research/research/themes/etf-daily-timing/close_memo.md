@@ -3,7 +3,8 @@
 <!-- 2026-12-03: written by researcher ml-signal-demo, plan G40 (RF-TEAM). The theme met its stop condition 2 after G39 (wangzl-eric/Invest_strategy#195, merged as a0a90e7); the reviewer cleared the stop (theme_stop-7, advice F1-F7; F1-F4 and F7 are carried here). -->
 
 Outcome: **closed**. One card (IDEA-071), one EDA, no spec, no screen and no recorded trial. The EDA stopped
-on its synthetic power check before the first P7 look, so at the close all three P7 looks were unspent.
+on its synthetic power check before the first P7 look
+(history: a made-up check is no evidence; see the correction below), so at the close all three P7 looks were unspent.
 
 **Correction, 2026-12-23.** One look was read after the close (P7-3, training data to 2021-12-31, $t$ −2.28, against the
 idea). Synthetic runs no longer count as evidence (DX155, DX156), so the power numbers below are history. The close rests on

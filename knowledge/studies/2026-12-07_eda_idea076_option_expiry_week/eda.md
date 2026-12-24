@@ -4,6 +4,10 @@
 any data run, 8679591). Checks: `checks.py` → `eda_results.json`; panels: `run_panels.py` →
 `data/panels.json`, `eda_assets/`. Descriptive data to 2025-09-30; no P7 look was run in this EDA (§7); one was run on 2026-12-22 (ledger row 97).*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-076, reason in force: on the corrected calendar the look reads t -0.49, and the illustration book earns less than its baseline.
+
+> Which day: `high_vol` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 ## 1. Economic logic
 
 End users buy index and equity puts; option market makers sell them and hedge by holding short
@@ -148,7 +152,7 @@ label loses at most the overnight part of one session in five. (3) The measured 
 market-wide flag (any bucket's window open), as the plan wrote it; it is open on 90% of sessions and
 says nothing; a bucket-by-bucket read belongs to the rates ETFs, outside this card's equity scope.
 
-*Addendum 2026-12-22 (G242, owner "按建议"; written after the paragraph above, which stands as it was).* **Its P7-1 line and its book numbers are corrected in the Correction below (a wrong calendar and a cost charged twice); the ledger row and the look count stand.** The pass-chance line that kept the looks unrun is abolished (DX165), so P7-1 was run once, on the training period, as `eda_plan.md` §4 wrote it (plan addendum of the same date, committed before any return was read): slope -8.32e-05, $t$ = -1.00 (Newey-West lag 1 rows), one-sided $p$ = 0.841, BH-adjusted 0.918, 5539 dates, 77 ETFs; signal-ledger row 97, a counted look (not a trial). P7-2 and P7-3 stay unrun, so the card has used one of its three looks. The same plan's cost-aware book (`power_at_prior` (b)) is drawn on the card's page as 探索里的示意组合，不是回测报告 (an illustration inside the exploration, not the card's backtest report): net of G70 measured cost it earns -108.6 bp a year against the same ETFs held at the same average exposure (NW $t$ -1.87; gross -28.3 bp, $t$ -0.49). The recorded verdict is not changed by this note; the lead decides.
+*Addendum 2026-12-22 (G242, owner "按建议"; written after the paragraph above, which stands as it was).* **Its P7-1 line and its book numbers are corrected in the Correction below (a wrong calendar and a cost charged twice); the ledger row and the look count stand.** The pass-chance line that kept the looks unrun is abolished (DX165), so P7-1 was run once, on the training period, as `eda_plan.md` §4 wrote it (plan addendum of the same date, committed before any return was read): slope -8.32e-05, $t$ = -1.00 (Newey-West lag 1 rows), one-sided $p$ = 0.841, BH-adjusted 0.918, 5539 dates, 77 ETFs; signal-ledger row 97, a counted look (not a trial). P7-2 and P7-3 stay unrun, so the card has used one of its three looks. The same plan's cost-aware book (`power_at_prior` (b)) is drawn on the card's page as 探索里的示意组合，不是回测报告 (an illustration inside the exploration, not the card's backtest report): net of G70 measured cost it earns -108.6 bp a year against the same ETFs held at the same average exposure (NW $t$ -1.87; gross -28.3 bp, $t$ -0.49). The recorded verdict is not changed by this note; the lead kept the close on the corrected numbers (2026-12-22).
 
 ## 7a. Correction of 2026-12-22 (G242, found in the lead's review of PR #424)
 

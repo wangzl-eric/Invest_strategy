@@ -8,6 +8,8 @@ panels: `run_panels.py` → `data/panels.json`; looks: `run_looks.py` → `p7_lo
 only by the power check (link to the score broken) and by the three looks, on training months to
 2021-12-31.*
 
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. By the own day the gap between high-volatility and other sessions is smaller, with the same sign. (Line added 2026-12-24.)
+
 > **Note, 2026-12-23 (G280).** The recorded trailing-volatility column this study reads is wrong on many dates (known data
 > issue IV-KI-1). The timing score (P7-2, P7-3) uses it; the recorded looks stay as they are, and they were against the idea.
 
@@ -156,6 +158,8 @@ Predictive looks: 3
 All three declared looks were run once, on 2010-07 to 2021-12. Each is one ledger row in family
 `carry` (rows 38, 39, 40); the family now has 4 rows. P7-1 and P7-3 ran through `run_look` with a
 mean as the statistic, as the plan declared.
+
+> The books in the table below are not brought to the same volatility; compare them by Sharpe only.
 
 | book (training months) | mean bp/month | NW $t$ | Sharpe (annual) | max drawdown bp | Calmar | skew | worst month | 2018-02 | 2020-03 |
 |---|---|---|---|---|---|---|---|---|---|

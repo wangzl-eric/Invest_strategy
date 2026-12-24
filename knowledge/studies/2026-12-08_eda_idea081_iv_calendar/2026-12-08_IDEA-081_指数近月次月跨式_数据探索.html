@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="90010e9c2f9ef1b5e476bd29020643410467c3db87ac6ffd04c914263ca2a80e">
+<meta name="source-sha256" content="69cf8cd452735f56b9db3cade3eb796de99916d5b6af26b2f11b825d442af8a5">
 <meta name="source-file" content="eda.md">
 <meta name="front-sha256" content="ef5c308a2a6bf32c1c6087219c38cffb7bf079016b2b8f658994be8ec28ff8be">
 <title>IDEA-081 卖近月、买次月的指数期权，能只收近月多出来的那点溢价吗？</title>
@@ -195,6 +195,9 @@ body>#zh-front{padding-top:20px}
 <h1 id="eda--idea-081-front-against-back-implied-vol-calendar-on-e-mini-sp-options">EDA — IDEA-081 front-against-back implied-vol calendar on E-mini S&amp;P options</h1>
 <p><em>2026-12-08, researcher event-flows, plan goal G79. Source: the owner's ask &quot;看看有没有 IV carry trade&quot;
 and IDEA-079's close. Plan: <code>eda_plan.md</code>, committed and pushed before any data run (06daa55).</em></p>
+<blockquote>
+<p>Which day: <code>high_vol</code>, <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. By the own day the curve is still flatter inside <code>high_vol</code> than outside, but in <code>vol_spike</code> sessions it is no longer inverted on average. (Line added 2026-12-24.)</p>
+</blockquote>
 <p><em>Files:</em></p>
 <ul>
 <li>calendars: <code>calendars.py</code> → <code>data/calendars.csv</code> (183 months, 2010-07 to 2025-09);</li>

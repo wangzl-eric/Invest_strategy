@@ -80,6 +80,8 @@ What the data add:
 
 ## 2. Implications: results
 
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Failure rows refuted by their own line (read each row for which way it was asked):** equity_bear_joins_the_roots (equity_bear), dispersion_shrinks_after_2021 (post_2021).
 

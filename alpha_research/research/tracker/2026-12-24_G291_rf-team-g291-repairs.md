@@ -65,3 +65,21 @@
   `alpha_research/signals/failtest.py`, `alpha_research/research/page_kinds.yaml`,
   `alpha_research/research/lineage/models.yaml`
 - Status: IN PROGRESS
+
+### 2026-12-24 — G291: the checks attacked, records in step, two pages read a second time (join agent, repaired none of the pages before)
+- Recomputed the changed numbers of the combination study from its saved series: they agree. Looked at the redrawn training-bench page.
+- Put at least one original mistake and one variation of each of the 20 kinds back into scratch copies. Fourteen let one through at
+  first (E-03, 04, 06, 07, 08, 09, 10, 13, 14, 15, 17, 18, 19, 20); each check is repaired and has a test. What each check cannot
+  see stands in `docs/guides/mistake_guards.md`.
+- Tried harmless work: a new study, page, card, screen report and condition report. Two false alarms removed (a page whose box stands
+  in section one; reports of new screens and conditions, which now print the sentences the checks ask for). Old reports are not rebuilt.
+- `findings.yaml` needs a second reader too. IDEA-114's and IDEA-115's pages and findings and IDEA-098's findings were read; older pages were listed
+  once with `guards read --start`.
+- Second reading, left to the lead: the box of IDEA-114 says what "the money" looks at, but only prices were read, no fund flows; the page
+  gives no figure for its main gap without its best year.
+- Docs updated: `docs/guides/mistake_guards.md` (new), `alpha_research/research/lessons.yaml` and its page. CLAUDE.md and the
+  pre-commit file are not touched here.
+- No verdict, gate, p-value or trial count changed; no recorded result edited.
+- Files: `knowledge/shared/guards/`, `tests/unit/test_guards_*.py`, `alpha_research/research_pack/{report,condition_pack}.py`,
+  `alpha_research/research_pack/home/zh_front.py`, `alpha_research/signals/report.py`
+- Status: COMPLETE

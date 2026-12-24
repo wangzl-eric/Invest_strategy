@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="c36e9283b2d5ba1e6638d5c98cb27b73f0acc3b62469e766bf176d8286a17f4d">
+<meta name="source-sha256" content="a51de518b56ca7796634d920f0f4a50acfc1fdd7e073e7873214c793609793e4">
 <meta name="source-file" content="report.md">
 <meta name="front-sha256" content="d2d8f0bdb8c5115dd772c969e47143f6e82124d88b26ac7b1b0b6bac93f89a76">
 <title>IDEA-070 ETF动量上个月亏了钱：一条规则过一遍门槛</title>
@@ -67,7 +67,7 @@ body>#zh-front{padding-top:20px}
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-070-etf动量上个月亏了钱一条规则过一遍门槛">IDEA-070 ETF动量上个月亏了钱：一条规则过一遍门槛</h1>
-<p class="answer">结论：检验达标。</p>
+<p class="answer">结论：统计检验过线。</p>
 <p>想法：ETF 动量上个月亏了钱，下个月就先停用。</p>
 <p>照着做的规则：在 77 只股票 ETF 里买过去一年涨得多的、卖空涨得少的，但只在这种做法最近一个月赚钱时才做，否则空仓。每周调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -232,10 +232,10 @@ body>#zh-front{padding-top:20px}
 </details>
 
 <h2 id="zh-现在怎么定的">现在怎么定的</h2>
-<p>达标只说明这一次统计检验没被挡下，不等于可以进策略池。这一页是当时那一次检验。这张卡现在的决定以<a href="/topic/IDEA-070">IDEA-070 的卡片页</a>为准。</p>
+<p>过线只说明这一次统计检验没被挡下，不等于可以进策略池。这一页是当时那一次检验。这张卡现在的决定以<a href="/topic/IDEA-070">IDEA-070 的卡片页</a>为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-23 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/signals/momentum_after_gain_xs_idea070/report.md">alpha_research/research/signals/momentum_after_gain_xs_idea070/report.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-23 写的，原样放在这里）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/signals/momentum_after_gain_xs_idea070/report.md">alpha_research/research/signals/momentum_after_gain_xs_idea070/report.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <!-- research-pack fingerprint: 1f723cbe9ad1f1ea spec: 5841d4e5e602 clock: 2025-09-30 -->
 
 <h1 id="momentum_after_gain_xs_idea070--quick-screen-pass">momentum_after_gain_xs_idea070 — quick screen: <strong>PASS</strong></h1>
@@ -628,6 +628,7 @@ body>#zh-front{padding-top:20px}
 </tbody>
 </table>
 <p>The equal weight above is switched off by the same gate. The 77 funds held at equal weight all the time have a Sharpe of 0.46 above cash (backtest page); top_25 has 0.23.</p>
+<p>While the gate is off, the books are not empty, because the no-trade band sells each fund only to the edge of the band. The backtest page of this card (2026-12-23) found that on the days the gate is off the long-short book and the long-only top-third book are still invested, each with 23% of gross on average.</p>
 <ul>
 <li><strong>No-trade band</strong>: 0.25 of an equal slot (median 0.35% of the book over 72 instruments), on every costed book; a holding outside it trades to the band's edge; books start flat. Annual one-way turnover of the signal book 9.1× banded against 15.7× at the target.</li>
 <li><strong>Cost</strong>: each ETF's measured one-way cost, per ETF, 3-14 bp (half the spread + IBKR tiered fees at 1,299 USD an order: design capital 100,000 over the spec's 77 instruments (G70's order size rule); floor 2 bp, 0 ETFs on it; table <code>etf_screen_costs_20261207.csv</code>). Every ETF is in the table.</li>

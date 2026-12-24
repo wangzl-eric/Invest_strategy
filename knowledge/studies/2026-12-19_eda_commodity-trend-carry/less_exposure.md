@@ -85,6 +85,8 @@ Formula beside the bootstrap, for the numbers the conditions read:
 - The extra against bills is mostly TC's small negative beta. Against a short of 0.16 of the 60/40 it falls to +0.13% (t 0.7).
 - On 1994-2005 LO's beta is small (0.16), so the match takes short 1.34 LO and is unstable.
 
+> The books in the table below are not brought to the same volatility; compare them by Sharpe only.
+
 | alone, monthly | Sharpe | max drawdown | Calmar | Calmar without 2008 | Calmar 1994-2005 |
 |---|---|---|---|---|---|
 | TC | 0.89 | −12.5% | 0.81 | 0.75 | 0.86 |

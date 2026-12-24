@@ -373,6 +373,39 @@ _SAFE = re.compile(
 )
 
 
+_MERGE = ("join", "merge", "concat")
+
+
+def _dropped_by_a_merge(repo: Repo, p: str, tree: ast.AST) -> Iterator[Hit]:
+    """New study code that puts a FRED series beside prices with a join: only the days both have survive."""
+    names = assigned(tree)
+    for c in calls(tree):
+        how = next(
+            (ast.unparse(k.value) for k in c.keywords if k.arg in ("how", "join")), ""
+        )
+        name = name_of(c.func)
+        if isinstance(c.func, ast.Attribute) and isinstance(c.func.value, ast.Constant):
+            continue  # ", ".join(...) puts words together
+        if (
+            name not in _MERGE
+            or (name == "concat" and "inner" not in how)
+            or "outer" in how
+        ):
+            continue
+        source = expanded(c, names, depth=2)
+        if not _FROM_FRED.search(source) or _SAFE.search(source):
+            continue
+        if not excused(repo, p, c.lineno, "same days"):
+            yield Hit(
+                "E-03",
+                p,
+                c.lineno,
+                line_at(repo, p, c.lineno),
+                "a join keeps only the days both sides have, so a value published on a weekend is lost: use "
+                "load_fred(ids, on=days) or pit.as_of(x, days) first, or write '# same days: why'",
+            )
+
+
 def missing_rows(repo: Repo) -> Iterable[Hit]:
     """``x.reindex(days).ffill()`` drops every value published on a day that is not in ``days``.
 
@@ -383,7 +416,13 @@ def missing_rows(repo: Repo) -> Iterable[Hit]:
         if p.startswith(("tests/", "dashboard/")):
             continue
         text = repo.text(p)
-        if not _REINDEX_FILL.search(text) or not _FROM_FRED.search(text):
+        if not _FROM_FRED.search(text):
+            continue
+        if is_new(p):
+            whole_file = tree_of(text)
+            if whole_file is not None:
+                yield from _dropped_by_a_merge(repo, p, whole_file)
+        if not _REINDEX_FILL.search(text):
             continue
         tree = tree_of(repo.text(p))
         if tree is None:
@@ -483,13 +522,25 @@ def closed_years(repo: Repo) -> Iterable[Hit]:
         last = str(said.get("data_cutoff") or CUTOFF)
         for p in paths:
             tree = tree_of(repo.text(p))
+            names = assigned(tree) if tree else {}
+
+            def written(node: ast.AST) -> List[str]:
+                """The texts of an argument, also when it is a name set elsewhere in the file."""
+                return strings(node) + [
+                    s
+                    for n in ast.walk(node)
+                    if isinstance(n, ast.Name)
+                    for v in names.get(n.id, [])
+                    for s in strings(v)
+                ]
+
             for c in calls(tree) if tree else ():
                 name = name_of(c.func)
                 if name not in _READERS:
                     continue
                 kw = {k.arg: k.value for k in c.keywords}
                 if name in ("load_fred", "fred") and c.args and "all" not in codes:
-                    for s in strings(c.args[0]):
+                    for s in written(c.args[0]):
                         if _FRED_ID.match(s) and s not in codes:
                             yield Hit(
                                 "E-04",
@@ -499,7 +550,7 @@ def closed_years(repo: Repo) -> Iterable[Hit]:
                                 f"add {s} with its read_from to the inputs of {path}, then run study_registry check",
                             )
                 for k in _START:
-                    for s in strings(kw[k]) if k in kw else ():
+                    for s in written(kw[k]) if k in kw else ():
                         if _ISO.match(s) and firsts and s[:4] < min(firsts)[:4]:
                             yield Hit(
                                 "E-04",
@@ -509,7 +560,7 @@ def closed_years(repo: Repo) -> Iterable[Hit]:
                                 f"declare the earlier year in {path}, or start later; a reserved year needs an exception",
                             )
                 for k in _END:
-                    for s in strings(kw[k]) if k in kw else ():
+                    for s in written(kw[k]) if k in kw else ():
                         if _ISO.match(s) and s > last:
                             yield Hit(
                                 "E-04",

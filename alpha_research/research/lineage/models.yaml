@@ -2416,3 +2416,99 @@
   prs: []
   status: tested
   first_seen: 2026-12-14
+
+- id: M-245
+  name: 旧底仓＋A：警报响了把信用债换成国债
+  short: 旧底仓＋A 换国债
+  kind: overlay
+  parent: M-010
+  change: VIX 曲线倒挂加美元急升后、组合跌到 21 日低点时，卖掉信用债换成波动相同的 IEF，20 个交易日
+  card: IDEA-094
+  studies: [knowledge/studies/2026-12-13_train_bench]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14
+
+- id: M-246
+  name: 朴素核心＋A：警报响了把信用债换成国债
+  short: 核心＋A 换国债
+  kind: overlay
+  parent: M-020
+  change: 和 M-245 同一个动作，放在不择时的风险平价核心上
+  card: IDEA-094
+  studies: [knowledge/studies/2026-12-13_train_bench]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14
+
+- id: M-247
+  name: 旧底仓＋B：警报期间加 1% VIXY
+  short: 旧底仓＋B 加VIXY
+  kind: overlay
+  parent: M-010
+  change: VIX 连续两天收在 VIX3M 之上时买净值 1% 的 VIXY，连续五天回到之下后卖掉，底仓不动
+  card: null
+  studies: [knowledge/studies/2026-12-13_train_bench]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14
+
+- id: M-248
+  name: 朴素核心＋B：警报期间加 1% VIXY
+  short: 核心＋B 加VIXY
+  kind: overlay
+  parent: M-020
+  change: 和 M-247 同一个动作，放在不择时的风险平价核心上
+  card: null
+  studies: [knowledge/studies/2026-12-13_train_bench]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14
+
+- id: M-249
+  name: 旧底仓＋分两步减信用债和通胀债（参照）
+  short: 旧底仓＋分两步减
+  kind: overlay
+  parent: M-010
+  change: 同 B 的警报；先把 LQD、HYG、EMB、TIP 减一半，VIX / VIX3M 到 1.10 倍清掉
+  card: IDEA-089
+  studies: [knowledge/studies/2026-12-13_train_bench]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14
+
+- id: M-250
+  name: 朴素核心＋分两步减信用债和通胀债（参照）
+  short: 核心＋分两步减
+  kind: overlay
+  parent: M-020
+  change: 和 M-249 同一个动作，放在不择时的风险平价核心上
+  card: IDEA-089
+  studies: [knowledge/studies/2026-12-13_train_bench]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14
+
+- id: M-251
+  name: 旧底仓＋到 1.10 倍才换国债（参照）
+  short: 旧底仓＋1.10才换
+  kind: overlay
+  parent: M-010
+  change: VIX 收盘到 VIX3M 的 1.10 倍才按 A 的动作换国债，20 个交易日
+  card: IDEA-094
+  studies: [knowledge/studies/2026-12-13_train_bench]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14
+
+- id: M-252
+  name: 朴素核心＋到 1.10 倍才换国债（参照）
+  short: 核心＋1.10才换
+  kind: overlay
+  parent: M-020
+  change: 和 M-251 同一个动作，放在不择时的风险平价核心上
+  card: IDEA-094
+  studies: [knowledge/studies/2026-12-13_train_bench]
+  prs: []
+  status: tested
+  first_seen: 2026-12-14

@@ -37,6 +37,8 @@ needs cover for slow bears and for months when bonds fall with stocks.
 *How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
 some rows were asked the other way round. `put_pricing` was refuted because too many settles were off: this problem is in the data. `power_measured` was refuted because the power was under 0.20 (history: that line was abolished on 2026-12-21, DX165).*
 
+> Which day: `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. That is the right day here, because the option is bought after it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_crash_mix (trace).
 > **Failure rows refuted by their own line (read each row for which way it was asked):** fail_middle_speed (equity_drawdown), fail_low_vol_bleed (low_vol), put_pricing (put_pricing), power_measured (power_measured).

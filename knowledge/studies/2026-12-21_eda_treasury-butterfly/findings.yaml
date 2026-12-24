@@ -25,7 +25,7 @@ findings:
     when: during_stress
     evidence: one_or_two_cases
     use: risk_warning
-  - zh: '扣成本前，它只在有压力的时候赚：高波动时年赚 10%（218 天），波动突然冲高时 7%（190 天），利率下行时 14%（139 天）；高波动以外是 −0.6%。'
+  - zh: '扣成本前，看过结果以后再按市场状态分组，它只在有压力的时候赚：高波动时年赚 10%（218 天），波动突然冲高时 7%（190 天），利率下行时 14%（139 天）；高波动以外是 −0.6%。'
     where: "§9 Why, in the data"
     product: [rates]
     driver: [volatility, rates]

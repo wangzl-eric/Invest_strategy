@@ -2,6 +2,8 @@
 
 *2026-12-11 · researcher ml-lit-basis, goal G97, theme tail-hedge · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-087, reason in force: in the fast crashes that the trend gate misses, the scale is late too, and it is nearly an input already recorded.
+
 ## 1. Economic logic
 
 The card's question was whether a vol scale on the SPY leg, $s=\min(1,\sigma^*/\hat\sigma_{21})$ held weekly, covers
@@ -34,6 +36,8 @@ scale buys almost no protection the gate lacks, and it costs turnover.
 
 *How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
 some rows were asked the other way round. `power_measured` was refuted because the power was under 0.20 (history: that line was abolished on 2026-12-21, DX165); it says nothing about the market.*
+
+> Which day: `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. That is the right day here, because the size is set after it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_scale_vs_gate (trace).

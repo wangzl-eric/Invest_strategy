@@ -23,7 +23,8 @@ NEW = "knowledge/studies/2027-01-05_eda_new"
 SIG = "alpha_research/research/signals/some_signal"
 CON = "alpha_research/research/conditions/some_gate"
 # Places that may stay for good, at most. The list may only get shorter: lower the number when one goes.
-MOST_KNOWN = {"E-07": 6, "E-08": 5, "E-09": 0, "E-16": 1, "E-18": 7}
+# 7th row of E-07: the tracker entry of G288, which a later PR may not edit
+MOST_KNOWN = {"E-07": 7, "E-08": 5, "E-09": 0, "E-16": 1, "E-18": 7}
 
 
 def hits(tmp_path: Path, kind: str, files: Dict[str, str]) -> List[Hit]:
@@ -311,3 +312,87 @@ def test_half_a_tick_is_half(tmp_path):
     out = hits(tmp_path, "E-18", files)
     assert [Path(h.path).name for h in out] == ["bad.py"]
     assert "ZN" in out[0].what and "0.0078125" in out[0].fix
+
+
+# ------------------------------------------------------------------ the attack of 2026-12-24: mistakes that got through
+
+ATTACK = "knowledge/studies/2026-12-26_eda_x"
+A_PAGE = f"{ATTACK}/2026-12-26_IDEA-120_x_数据探索.html"
+A_RIVAL = (
+    "对手：每天都拿同样多；同样的日子：2005-01 到 2021-12；同样的成本：单边 5 个基点；同样的现金利息：三个月国库券；"
+    "同样的波动：都调到 10%；为什么拿它来比：只差什么时候拿。"
+)
+
+
+def test_one_sharpe_called_above_cash_and_the_next_one_not(tmp_path):
+    # IDEA-070's page of 2026-12-23: only the first of the two was labelled
+    wrong = "<p>开关多空超现金 Sharpe 0.05，一直开着的 Sharpe 0.12。</p>"
+    out = hits(tmp_path, "E-07", {A_PAGE: wrong})
+    assert any("label both" in h.fix for h in out)
+    right = "<p>两本都是超现金 Sharpe：0.05 和 0.12。</p>"
+    assert not hits(tmp_path / "right", "E-07", {A_PAGE: right})
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "加了趋势以后，大跌里只亏 0.2%，原来的组合要亏 8.4%。",
+        "慢熊减仓以后，从 2007 年到现在领先一直拿着的 60/40 共 22 个点。",
+    ],
+)
+def test_a_sentence_that_sets_two_books_against_each_other(tmp_path, words):
+    assert len(hits(tmp_path, "E-08", {A_PAGE: f"<p>{words}</p>"})) == 1
+    assert len(hits(tmp_path, "E-09", {A_PAGE: f"<p>{words}</p>"})) == 1
+    said = f"<p>都调到同样 10% 波动。{words}</p><p>{A_RIVAL}</p>"
+    assert not hits(tmp_path / "right", "E-08", {A_PAGE: said})
+    assert not hits(tmp_path / "right", "E-09", {A_PAGE: said})
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "油价跌得最凶的五个星期里，航空股平均跌 1.9%，其余星期平均涨 0.6%。",
+        "2008 年油价跌 53.5%，2020 年跌 20.5%。",
+        "跑赢现金的机会是 51.6%。",
+    ],
+)
+def test_a_plain_finding_is_no_contest(tmp_path, words):
+    page = {A_PAGE: f"<p>{words}</p>"}
+    assert not hits(tmp_path, "E-08", page) and not hits(tmp_path, "E-09", page)
+
+
+@pytest.mark.parametrize(
+    "line, refused",
+    [
+        ("cash = dtb3 / 100 / 365", 1),
+        ("DAYS = 360\ncash = dtb3 / 100 / DAYS", 1),
+        ("cash = dtb3 / 100 * gap_days / 360", 0),
+        ("week = dtb3 / 100 * 7 / 365", 0),
+        ("SECONDS = 60 * 60 * 24 * 365", 0),
+    ],
+)
+def test_one_day_of_interest_at_a_time(tmp_path, line, refused):
+    assert len(hits(tmp_path, "E-18", {f"{ATTACK}/checks.py": line + "\n"})) == refused
+
+
+def test_the_sentences_the_screen_reports_print_pass(tmp_path):
+    from alpha_research.research_pack.condition_pack import RIVAL_EN as printed
+    from alpha_research.research_pack.home import zh_front
+    from alpha_research.research_pack.report import BOOKS_COUNT
+
+    assert zh_front.RIVAL_EN in printed and zh_front._BOOKS_COUNT_EN in BOOKS_COUNT
+    head = "<tr><th>做法</th><th>年化收益</th><th>波动</th><th>夏普</th></tr>"
+    rows = "<tr><td>信号</td><td>0.9%</td><td>4.4%</td><td>0.20</td></tr><tr><td>等权</td><td>2.2%</td><td>11.5%</td><td>0.19</td></tr>"
+    table = f"<table>{head}{rows}</table>"
+    gate = zh_front._condition_rival(
+        f"| window | 2008-03-03 → 2025-04-25 (x) |\n{printed}"
+    )
+    assert guards.compare.RIVAL.search(gate)
+    assert zh_front._condition_rival("| window | 2008-03-03 → 2025-04-25 (x) |") == ""
+    for kind in ("E-07", "E-08", "E-09"):
+        assert hits(tmp_path, kind, {A_PAGE: table})
+        assert not hits(
+            tmp_path / "right",
+            kind,
+            {A_PAGE: f"{table}<p>{zh_front.BOOKS_COUNT_ZH}</p>"},
+        )

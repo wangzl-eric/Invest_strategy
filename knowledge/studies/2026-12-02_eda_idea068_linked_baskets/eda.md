@@ -30,6 +30,8 @@ is heavily traded, and when fast money has taken the delay away.
 
 ## 2. Implications: results
 
+> Which day: `high_vol`, `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

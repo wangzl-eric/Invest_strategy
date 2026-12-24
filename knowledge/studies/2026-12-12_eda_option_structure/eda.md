@@ -2,6 +2,8 @@
 
 *2026-12-12 · researcher afml-etf-meta, goal G102, theme option-structure · descriptive data to 2025-09-30, no P7 look (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-088, reason in force: the best measure led 4 of 10 falls, and alarms on shifted dates led 3.5 to 5.2.
+
 **Verdict: close.** The option chain does not move before the spot fall and before VIX.
 - In the ten SPY falls of 10% or more since 2010 (six independent clusters), no chain measure alarmed before both the −5% spot alarm and the VIX alarm in most falls.
 - The best were the ES skew and the 30/90-day vol ratio, each first on both in 4 of 10. On IEF's ten falls, OZB put/call volume was first in 5 of 10, a tie, which is not "most".
@@ -30,6 +32,8 @@ The shifted baseline is post hoc: it was added after the plan, and the plan's ru
 ![Sessions each measure's alarm came before the VIX alarm (bond vol alarm for OZB), fall by fall](eda_assets/leads.png)
 
 ## 2. Implications: results
+
+> Which day: `high_vol`, `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** lead_es_skew (trace), lead_es_term (trace), lead_es_pc_oi (trace), lead_es_pc_vol (trace), lead_es_otm_put (trace), lead_ozb_pc_oi (trace), lead_ozb_pc_vol (trace), lead_ozb_skew (trace).

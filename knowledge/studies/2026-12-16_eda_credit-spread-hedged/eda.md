@@ -2,6 +2,8 @@
 
 *2026-12-19 · data to 2021-12-31 only (DX136 sandbox; nothing later is read) · yfinance ETF bars (LQD, HYG, IEF, SPY), FRED DTB3 and BAA10Y point in time, CME ZN settles (Databento) for the hedge check only; one vendor per series (DX146) · plan: [eda_plan.md](eda_plan.md), committed 2026-12-16 13:33:17 (220d90fa) before any data · run under goal G162 by a researcher session · code: [checks.py](checks.py), [swap.py](swap.py), [run_rest.py](run_rest.py), post hoc [neighbourhood.py](neighbourhood.py) · log: [sandbox_log.jsonl](sandbox_log.jsonl)*
 
+> **Corrected 2026-12-24:** the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1, P7-2 and P7-3 read t 0.62, −0.09 and 0.34 (recorded 0.68, −0.11 and 0.43). The recorded tables keep the values as first read.
+
 **Spread series (plan §0 coverage rule, applied before any look).** The ICE BofA option-adjusted spreads (BAMLC0A0CM, BAMLH0A0HYM2) are not in the lake, and FRED itself now serves them only from 2023-12-18 (checked 2026-12-19: the CSV's first row is 2023-12-18). They cannot cover 2003-2021, so both spread looks use Moody's BAA10Y (Baa yield minus the 10-year Treasury, FRED, daily from 1986), as the plan fixes. BAA10Y is a yield spread, not option-adjusted, and it is an investment-grade index only.
 
 ## 1. Economic logic
@@ -19,6 +21,8 @@ What the data said (2003-08 to 2021-12):
 
 *How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
 some rows were asked the other way round. `level_leaks_when_rising` was refuted because the gap did pass the line, but the gap is spread tightening and not a rate leak (reading notes under the table). `book_crash_windows` is a real no: the swapped book kept its crash hedge in 4 of 5 windows.*
+
+> Which day: `high_vol` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Failure rows refuted by their own line (read each row for which way it was asked):** level_leaks_when_rising (rates_rising), book_crash_windows (book_crash_hedge).
@@ -103,7 +107,7 @@ All on the training period only, clock 2021-12-31, family `credit`, time series,
 | P7-2 | BAA10Y change over 63 sessions predicts it (Asvanunt and Richardson) | -0.002 | -0.11 | 0.54 | 0.54 | 72 |
 | P7-3 | HC's own 12-month sign predicts it (trend) | 0.060 | 0.43 | 0.33 | 0.50 | 73 |
 
-None is distinguishable from noise. The value look's IC of 0.15 has the published sign; with 220 months and overlapping returns its t is 0.68.
+None is distinguishable from noise. The value look's IC of 0.15 has the published sign; with 220 months and overlapping returns its t is 0.62 (recorded 0.68; G238).
 
 ## 8. Conclusion
 

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="9ac1bbbc4e295902769b630352820719e3b2ca94816cfd5bf3b76f0903186566">
+<meta name="source-sha256" content="d583a7a8c74cc6f0018a1f33eabaa81f60ff3d8d6c242264391d90c6ae95c381">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="2ab245bff5eb79d4824735bafe74d73eaefa57ecd9ad1a088b33047596a7d72a">
+<meta name="front-sha256" content="2bb5efa6f17085b10a09affea45109dcefbeab30be2c3d671a9571f1f713eaeb">
 <title>IDEA-087 按波动缩放 60/40 的股票仓位，能应付快速下跌吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -68,6 +68,7 @@ body>#zh-front{padding-top:20px}
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-087-按波动缩放-6040-的股票仓位能应付快速下跌吗">IDEA-087 按波动缩放 60/40 的股票仓位，能应付快速下跌吗？</h1>
 <p class="answer">结论：应付不了。趋势门控漏掉的三次急跌，按波动减仓也都来不及，等仓位减到一半，股市已经到底或者过了底。</p>
+<p>下面英文原文里拿“通过概率”“检验力”当理由的地方是历史：这条规矩 2026-12-21 已废除（DX165），不是现在的理由。</p>
 <h2 id="zh-想法">想法</h2>
 <p>股市的波动会持续一阵子：这个月很颠簸，下个月多半还是。可是颠簸的时候，拿股票的预期回报并没有跟着变高。所以波动大就少拿一点，波动小再拿回来，少赚不多，少冒很多险。</p>
 <p>前一张卡片（IDEA-086）的趋势门控看价格，持续下跌就减仓，躲得开慢跌，但会漏掉一些急跌。这张卡片想用波动来补上那几次。它可能失效的情形有：从平静里突然跌下来，波动还没来得及升；或者跌完马上反弹，规则还在场外。</p>
@@ -216,6 +217,9 @@ body>#zh-front{padding-top:20px}
 <div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_vol_scale_6040/eda.md">knowledge/studies/2026-12-11_eda_vol_scale_6040/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-087-vol-scaling-of-the-6040s-equity-leg-for-fast-crashes">EDA — IDEA-087 vol scaling of the 60/40's equity leg for fast crashes</h1>
 <p><em>2026-12-11 · researcher ml-lit-basis, goal G97, theme tail-hedge · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_vol_scale_6040/eda_plan.md">eda_plan.md</a> · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-11_eda_vol_scale_6040/eda.ipynb">eda.ipynb</a></em></p>
+<blockquote>
+<p><strong>Note 2026-12-24:</strong> the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-087, reason in force: in the fast crashes that the trend gate misses, the scale is late too, and it is nearly an input already recorded.</p>
+</blockquote>
 <h2 id="1-economic-logic">1. Economic logic</h2>
 <p>The card's question was whether a vol scale on the SPY leg, <span class="math">\(s=\min(1,\sigma^*/\hat\sigma_{21})\)</span> held weekly, covers
 the fast crashes the IDEA-086 trend gate misses. It does not. The scale's timing is good in general but adds nothing
@@ -245,6 +249,9 @@ scale buys almost no protection the gate lacks, and it costs turnover.</p>
 <h2 id="2-implications-results">2. Implications: results</h2>
 <p><em>How to read the line on failure conditions below (note, 2026-12-23): &quot;refuted&quot; means the row's own line was crossed, and
 some rows were asked the other way round. <code>power_measured</code> was refuted because the power was under 0.20 (history: that line was abolished on 2026-12-21, DX165); it says nothing about the market.</em></p>
+<blockquote>
+<p>Which day: <code>low_vol</code>, <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. That is the right day here, because the size is set after it. (Line added 2026-12-24.)</p>
+</blockquote>
 <!-- eda-checks:start -->
 
 <blockquote>

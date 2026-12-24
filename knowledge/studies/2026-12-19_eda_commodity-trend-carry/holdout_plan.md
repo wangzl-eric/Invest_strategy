@@ -137,7 +137,7 @@ raw p of at most 0.035.
 A little over ten years from 2022 are needed to reach 10%, that is until 2032 or later.
 
 **The screen path does not rescue it.** A `signal.yaml` on 2022-01 to 2025-09 with half of look P7-3's strength would clear the
-adjusted p about 14% of the time (normal approximation: t 3.15, halved, times $\sqrt{45/207}$). The spanning alpha (t 1.645) and the
+adjusted p about 14% of the time (normal approximation: t 3.15, halved, times $\sqrt{45/207}$; history: at the right lag that t is 2.36, G238, and the pass chance was abolished on 2026-12-21, DX165). The spanning alpha (t 1.645) and the
 non-overlapping t must clear too, so 14% is an upper bound, and it would be a test of another claim.
 
 ## 7. Recommendation

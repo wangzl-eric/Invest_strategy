@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="6c6a224705ba9056b0233b5271e18d00fb2d6c7729454816c493c627842fe606">
+<meta name="source-sha256" content="8b849841605f46ce7d7d0caafb74009442c7fdf6d03449d88963f63c7095ed12">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="6b16b0059e1ce6b09b9e44041360ffd569a02e02406cabf0f253c58f158825e8">
+<meta name="front-sha256" content="d772c052860c7f1e45514a70d3d199850b8f58b32cfae3d092c97b0dd01e10f8">
 <title>IDEA-079 指数期权看起来太贵的时候卖掉它，能赚钱吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -72,6 +72,7 @@ body>#zh-front{padding-top:20px}
 <p>大机构要给手里的股票买保险，会不断买入指数期权，卖的人因此收到偏高的价钱。这里的做法是每月卖一份跨式，也就是同时卖出行权价等于现价的看涨和看跌期权，再每天用期货抵消指数的涨跌。期权看起来比最近的实际波动贵时才卖，应该赚得更多。股市突然大跌时，卖的人会大亏。</p>
 <h2 id="zh-用了什么数据">用了什么数据</h2>
 <p>标普指数期货和它的期权，从 2010 年 7 月到 2025 年 9 月；盈亏只看到 2021 年底。“最近实际波动”那一列数据后来发现有不少日子算错，凡是说期权贵不贵的地方，只看大方向。这一页用到交易所数据，所以这里只写文字，数字在下面的英文原文里。</p>
+<p>期权损益按名义本金算，没有加现金利息，所以夏普已经是超出现金的。下面原文里的表没有调到同样波动，几行的风险不一样大；比好坏只看夏普。</p>
 <h2 id="zh-数据里看到了什么">数据里看到了什么</h2>
 <h3 id="zh-1-买保险的人确实在但贵的不是我们卖的那一段">1. 买保险的人确实在，但贵的不是我们卖的那一段</h3>
 <p>每一年，没有平仓的看跌期权都比看涨期权多，跌的那一侧也一直更贵。可是行权价等于现价的期权，只比刚刚发生的实际波动贵一点点。真正贵的是行权价低很多的看跌期权，这个策略没有卖它。</p>
@@ -228,6 +229,9 @@ panels: <code>run_panels.py</code> → <code>data/panels.json</code>; looks: <co
 <code>data/p7_detail.json</code>; figures in <code>eda_assets/</code>. Descriptive rows read to 2025-09-30; the P&amp;L is read
 only by the power check (link to the score broken) and by the three looks, on training months to
 2021-12-31.</em></p>
+<blockquote>
+<p>Which day: <code>high_vol</code>, <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. By the own day the gap between high-volatility and other sessions is smaller, with the same sign. (Line added 2026-12-24.)</p>
+</blockquote>
 <blockquote>
 <p><strong>Note, 2026-12-23 (G280).</strong> The recorded trailing-volatility column this study reads is wrong on many dates (known data
 issue IV-KI-1). The timing score (P7-2, P7-3) uses it; the recorded looks stay as they are, and they were against the idea.</p>
@@ -503,6 +507,9 @@ prior was too high, and P7-1's detection at the realised size is far below 1.00.
 <p>All three declared looks were run once, on 2010-07 to 2021-12. Each is one ledger row in family
 <code>carry</code> (rows 38, 39, 40); the family now has 4 rows. P7-1 and P7-3 ran through <code>run_look</code> with a
 mean as the statistic, as the plan declared.</p>
+<blockquote>
+<p>The books in the table below are not brought to the same volatility; compare them by Sharpe only.</p>
+</blockquote>
 <table>
 <thead>
 <tr>

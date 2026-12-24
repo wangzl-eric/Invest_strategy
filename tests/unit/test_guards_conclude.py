@@ -317,7 +317,8 @@ def test_the_start_list_takes_older_pages_only_and_keeps_the_other_kinds(repo):
 
 
 # The known list may only get shorter: lower a number here when a place leaves it, never raise one.
-MOST_KNOWN = {"E-10": 124, "E-14": 2, "E-15": 3}
+# E-10: 124 older pages, and since the attack of 2026-12-24 64 older findings.yaml that never had a second reader
+MOST_KNOWN = {"E-10": 188, "E-14": 2, "E-15": 3}
 LIST = "knowledge/shared/guards/known/conclude.yaml"
 
 
@@ -354,3 +355,29 @@ def test_the_checks_stay_fast():
     for check in conclude.GUARDS.values():
         list(check(repo))
     assert time.process_time() - start < 24
+
+
+# ---------------------------------------------------------------- the attack of 2026-12-24: mistakes that got through
+
+
+@pytest.mark.parametrize(
+    "kind, words",
+    [
+        ("E-14", "检出概率只有 6%，所以不检验，关闭。"),
+        ("E-15", "用电脑随机生成 500 条价格，只有 12 条过关，所以关闭。"),
+    ],
+)
+def test_the_same_reason_in_other_words(repo, kind, words):
+    assert hits(repo(**{PAGE: page(lead=words)}), kind)
+
+
+def test_an_old_way_that_is_called_history_passes(repo):
+    words = "按旧办法估的达标机会是 6%，这个办法 2026-12-21 停用，现在只作历史。"
+    assert not hits(repo(**{PAGE: page(lead=words)}), "E-14")
+
+
+def test_the_findings_of_a_study_need_a_reader_too(repo):
+    # IDEA-103: "nine out of nine bear markets" stood in findings.yaml, which no page reader ever opened
+    found = f"{NEW}/findings.yaml"
+    text = "findings:\n  - {zh: 九次债券熊市里九次都赔付, evidence: stat}\n"
+    assert [h.path for h in hits(repo(**{found: text}), "E-10")] == [found]

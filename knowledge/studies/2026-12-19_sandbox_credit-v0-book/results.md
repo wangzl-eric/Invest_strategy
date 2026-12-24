@@ -23,6 +23,8 @@ confirmed the close on 2026-12-23 without the pass chance.*
 
 ## 1. Book view, 2010-2021 (after R1's costs)
 
+> The books in the table below are not brought to the same volatility; compare them by Sharpe only.
+
 | arm | Sharpe | gain | line 2·SE | max DD | Calmar | 2011 | 2015-16 | 2020 |
 |---|---|---|---|---|---|---|---|---|
 | A, R1 (M-070) | 0.56 | | | −5.8% | 0.30 | +0.7% | −0.5% | −0.4% |

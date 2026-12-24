@@ -60,6 +60,8 @@ undecided) nor refuted.
 
 ## 2. Implications: results
 
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Failure rows refuted by their own line (read each row for which way it was asked):** cheap_months_mostly_oil (inflation_news), fed_buying_removes_the_discount (qe_expanding).
 
@@ -208,8 +210,8 @@ date (lag-3 payout correlation 0.572 from 2004 and 0.575 from 2005; FOMC real-yi
 
 **Recommendation (researcher): keep the card closed, no trial.** What the card wants to be paid for is taking a
 hard-to-sell bond off somebody who must raise cash. That happens in a squeeze, twice in 22 years, and mostly in 2008.
-The card's signal, a low breakeven, mostly marks a falling nominal yield, when nobody is forced to sell and so nobody
-pays the patient holder. Two events cannot tell luck from a rule. Two facts are worth keeping for the base book: TIPS
+The card's signal, a low breakeven, mostly marks a falling nominal yield, when no sign of forced selling is seen (who
+sold is not in the data), so nobody can be named who pays the patient holder. Two events cannot tell luck from a rule. Two facts are worth keeping for the base book: TIPS
 do not assure a return above one year's inflation and are no help in a share crash, and the real yield has been a shared exposure
 of several of its asset classes since 2022.
 
@@ -218,7 +220,7 @@ Reason: the pressure link holds in only 2 of the 6 cheap stretches (26% of the p
 Concluded: 2026-12-22
 Lead decision: close (lead, 2026-12-22). Recomputed from the raw FRED and ETF files with separate code: the calendar years, the six
 cheap stretches, both squeezes, the distributions and the loadings agree with the page. The card's signal measures the wrong thing: in four
-of the six cheap stretches the nominal yield fell and nobody had to sell, and the two real squeezes (2008-09, 2020-03) are the same two runs
+of the six cheap stretches the nominal yield fell and no sign of forced selling is seen (who sold is not in the data), and the two real squeezes (2008-09, 2020-03) are the same two runs
 for cash in which other slow bond funds jumped. Fixed before the data: no read of what TIP did after a cheap month, so no screen and no
 curve. Not checked, because the lake does not hold it: who sold, and the funds' discount to net asset value.
 

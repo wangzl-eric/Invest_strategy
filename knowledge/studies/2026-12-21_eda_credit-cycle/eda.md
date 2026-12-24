@@ -29,6 +29,8 @@ the worst quarter.
 
 ## 2. Implications: results
 
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** safe_rungs_at_tight (returns).
 > **Failure rows refuted by their own line (read each row for which way it was asked):** failure_treasuries_sold (vol_spike).

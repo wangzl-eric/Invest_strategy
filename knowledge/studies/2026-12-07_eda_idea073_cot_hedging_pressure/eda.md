@@ -2,6 +2,8 @@
 
 *2026-12-07 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (none used) (lake only) · plan: [eda_plan.md](eda_plan.md) (committed and pushed before the COT reports were downloaded) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-073, reason in force: kept as an input only: known fixed traits explain 72% of its ranking, so it is nearly a fixed tilt.
+
 **In one paragraph.** The data support the chain. Commercials are net short in 7 of 10 commodity markets in 60% or
 more of weeks. Their weekly changes are mirrored by speculators (median correlation **−0.93** over the 14 markets).
 The 14 ETFs track their CME front legs (monthly correlation 0.90 to 0.99). By the plan's reading rule the mechanism
@@ -36,6 +38,8 @@ What the data add:
   market's own past mean (post hoc) leaves a ranking that still has 12-month autocorrelation 0.68.
 
 ## 2. Implications: results
+
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. By the own day the gap inside `vol_spike` is +0.0006 instead of +0.0012. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Failure rows refuted by their own line (read each row for which way it was asked):** markets_fall_together_in_bear (equity_bear), speculators_cut_after_vol_spike (vol_spike).

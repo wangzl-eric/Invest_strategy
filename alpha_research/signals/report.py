@@ -66,9 +66,11 @@ def rule_set_lines(r: Dict[str, Any], mark: Dict[bool, str]) -> List[str]:
     return lines
 
 
-def rule_set_3_cost_lines(r: Dict[str, Any]) -> List[str]:
+def rule_set_3_cost_lines(r: Dict[str, Any], judge: bool = False) -> List[str]:
     """How a screen rule set 3 battery costed its books, and the cost-stress line
-    (UP-29, DX95); no line for a battery without them (sets 1 and 2)."""
+    (UP-29, DX95); no line for a battery without them (sets 1 and 2).
+    ``judge``: say beside the stress table that its books differ in risk (reports from 2026-12-24 on).
+    """
     lines: List[str] = []
     band, cm, st = r.get("no_trade_band"), r.get("cost_model"), r.get("cost_stress")
     if band:
@@ -106,6 +108,11 @@ def rule_set_3_cost_lines(r: Dict[str, Any]) -> List[str]:
             "",
             f"**Net at {st['multiple']:g}× the charged cost ({st['cost']}), shown, not gated**",
             "",
+            *(
+                ["The books differ in risk: compare them by Sharpe only.", ""]
+                if judge
+                else []
+            ),
             "| Book | 1× Sharpe | "
             f"{st['multiple']:g}× Sharpe | {st['multiple']:g}× ann. return |",
             "|---|---|---|---|",

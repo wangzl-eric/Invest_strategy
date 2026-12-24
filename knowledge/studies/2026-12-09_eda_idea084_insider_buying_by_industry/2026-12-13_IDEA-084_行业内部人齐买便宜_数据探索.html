@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="6e93f12c34b89a699dcf9ff1c7f43c777007da9775f6a3f5517c8815f48e28eb">
+<meta name="source-sha256" content="ed41f0e0e4e7e89a950106ebbb74cf48c4873cd61fe1b9b4cdd6a812c023d1b0">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="b56f8c787a3966385abaf36acee24a99b8d80e1d989cd386637fc0fa9af3bf31">
+<meta name="front-sha256" content="455d7adfc3ec07c1230598ff519d02411dbb09af154121904bd715314c963746">
 <title>IDEA-084 一个行业里很多公司的内部人都在买，这个行业便宜吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -192,7 +192,7 @@ body>#zh-front{padding-top:20px}
   环节">失效：波动突然变大</td>
   <td data-th="想法若是对的，应该看到">每个行业都在买，分不出高低</td>
   <td class="unsure" data-th="结果">说不清</td>
-  <td data-th="关键数字">几乎看不出，行业之间的差距只从 0.407 缩到 0.395（原表写成立）</td>
+  <td data-th="关键数字">几乎看不出，行业之间的差距只从 0.407 缩到 0.395（原表写成立）；按状态发生当天算是 0.412 对 0.406，没有缩小</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -247,13 +247,16 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员建议关闭，理由有两条。一是打分大半是各行业的固定习惯，这是打分方法的毛病，今天还算数。二是算下来检验只有很小的机会看出效果，这把尺子在 2026-12-21 已经废掉，只当历史看。要是重做，应该让每个行业和它自己平时比。现在的决定和理由写在卡片页。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-13 写的，后来加过带日期的更正，最近一次 2026-12-23）</summary>
+<details class="original" lang="en"><summary>英文原文（2026-12-13 写的，后来加过带日期的更正，最近一次 2026-12-24）</summary>
 <div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/eda.md">knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-084-insiders-buying-across-an-industry-flag-it-cheap">EDA — IDEA-084 insiders buying across an industry flag it cheap</h1>
 <p><em>2026-12-12 · researcher event-flows, goal G90, theme alt-data · descriptive data to 2025-09-30, P7 looks to
 2021-12-31 (none run) · plan: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/eda_plan.md">eda_plan.md</a>, committed before any data (953597f) · notebook:
 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/eda.ipynb">eda.ipynb</a>, which rebuilds the saved numbers from the lake and checks them against the files · code:
 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/checks.py">checks.py</a> · saved numbers: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/eda_results.json">eda_results.json</a>, <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/panels.json">panels.json</a></em></p>
+<blockquote>
+<p><strong>Note 2026-12-24:</strong> the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-084, reason in force: 56% of the ranking is each industry's fixed buying habit (lead, 2026-12-23).</p>
+</blockquote>
 <h2 id="summary">Summary</h2>
 <h3 id="conclusion">Conclusion</h3>
 <p><strong>The card is closed.</strong> I recommended it, and the lead decided it on 2026-12-12 (<a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/themes/alt-data/close_memo_IDEA-084.md">close
@@ -430,6 +433,9 @@ month, and tech insiders rarely do. The thesis needs <em>unusual</em> buying, an
 momentum and +0.08 with one-month reversal, and 80% of it is explained by neither.</li>
 </ul>
 <h2 id="2-implications-results">2. Implications: results</h2>
+<blockquote>
+<p>Which day: <code>high_vol</code>, <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)</p>
+</blockquote>
 <!-- eda-checks:start -->
 
 <blockquote>
@@ -882,7 +888,7 @@ holding less risk, not from a different shape of loss.</li>
 <tr>
   <td>A crash makes every industry buy at once, so the rank loses its spread</td>
   <td><code>vol_spike</code></td>
-  <td>Barely. The spread relative to its average is 0.395 in spike months against 0.407 in the rest, so the ranking keeps almost all of it. Only 16 months.</td>
+  <td>Not seen. The spread relative to its average is 0.412 in spike months against 0.406 in the rest (20 months, a spike dated on its own day; corrected 2026-12-24). The table in section 2 keeps the first run, which dated each spike one session late: 0.395 against 0.407 on 16 months.</td>
 </tr>
 <tr>
   <td>Trades scheduled in advance carry no view (10b5-1)</td>

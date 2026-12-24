@@ -5,6 +5,8 @@ than the template's 2025-09-30) · lake only · plan: [eda_plan.md](eda_plan.md)
 11:46:39 SGT) · code: [checks.py](checks.py) (the eleven checks), [run_rest.py](run_rest.py) (looks, panels, page series) ·
 page in Chinese: [2026-12-16_IDEA-097_做陡动量替代久期_数据探索.html](2026-12-16_IDEA-097_做陡动量替代久期_数据探索.html) · run log: [sandbox_log.jsonl](sandbox_log.jsonl)*
 
+> **Corrected 2026-12-24:** the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1, P7-2 and P7-3 read t 3.09, 3.42 and −0.59 (recorded 3.22, 3.43 and −0.55). The recorded tables keep the values as first read.
+
 ## 1. Economic logic
 
 The card's chain, as the data left it:
@@ -17,7 +19,7 @@ The card's chain, as the data left it:
   - the 3-month ratio is 1.07;
   - the one-month autocorrelation of slope changes is +0.18 in easing months, +0.27 outside both cycles, and **−0.25 in
     hiking months**.
-- **The returns link holds.** P7-1 (6-month slope momentum): IC 0.118, t 3.2. P7-2 (easing state): IC 0.135, t 3.4.
+- **The returns link holds.** P7-1 (6-month slope momentum): IC 0.118, t 3.1. P7-2 (easing state): IC 0.135, t 3.4.
   P7-3 (carry): IC −0.015. The return comes from the policy cycle, not from a general trend in the slope.
 - **The steepener is not level-neutral.** At 10% volatility its monthly beta on IEF is −0.65: it gains when bonds fall.
   A DV01-matched steepener still loads on the level, because rate rallies since 2002 were led by the long end.
@@ -137,7 +139,7 @@ Lead decision: close (lead, 2026-12-16) — the policy link holds, the 6-month m
 - **Two conditions for a spec also fail:**
   - the FRED form tracks the futures at 0.876 daily, against the plan's 0.90 (0.92 monthly);
   - the scaled steepener's beta on IEF is −0.65, against the plan's ±0.5 refutation line.
-- **The returns did not fail.** P7-1 has t 3.2 and P7-2 t 3.4.
+- **The returns did not fail.** P7-1 has t 3.1 and P7-2 t 3.4.
 
 ### Why, in the data
 

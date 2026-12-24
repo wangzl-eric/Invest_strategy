@@ -2,6 +2,8 @@
 
 *2026-12-16 · data to 2021-12-31 only (DX136 sandbox; nothing later is read) · FRED DGS10, DGS5, DTB3 point in time and Ken French daily Mkt−RF, one vendor per asset (DX146) · plan: [eda_plan.md](eda_plan.md), committed and pushed 21:57:13 before any data; first data read 21:58:30 (`date_regimes.py`) · goal G157 · researcher session base-book-components · written by `write_eda.py` from the saved results*
 
+> **Corrected 2026-12-24:** the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1, P7-2 and P7-3 read t 3.13, 2.65 and 2.29 (recorded 3.21, 2.69 and 2.06). The recorded tables keep the values as first read.
+
 **Known before any run (plan, top):** 1977-81 already showed in G156's descriptive table, and 2022 is a famous bond bear. Neither is independent evidence; every reading is also shown for 1982-2021.
 
 **Corrected after the first report (22:06), before the lead's decision.** The first version of this EDA recommended close. A bug in the 60/40 proxy, found while adding the notation table, flipped condition 1 of the rule. The stock-bond join was inner, so every stock return on a bond-market holiday was dropped; Columbus Day 2008-10-13, when stocks rose about 11%, was one of them. With each market earning 0 on its own holidays, the proxy covers 59.1 years instead of 58.3, and condition 1 now holds for A and B. The fix is mechanical, not a choice, and it is logged in `sandbox_log.jsonl`; the sleeve, the looks and the bear dates do not change. Because the flip followed a correction made after the results were seen, it is stated here first.
@@ -12,7 +14,7 @@ A long bond holder fears a persistent bear: yields rising for a year or more as 
 
 What the data said:
 - **The trace is weak over 59 years.** Over all 708 months VR12 is 1.12 (z 0.67), not clear of 1. Inside persistent bears it is 1.60 (z 2.36), but that follows from how the bears were picked: by their later losses. Outside them it is 1.11 (z 0.49).
-- **The counted looks are positive at every horizon:** P7-1 IC 0.104 (t 3.2), P7-2 0.108 (t 2.7), P7-3 0.119 (t 2.1).
+- **The counted looks are positive at every horizon:** P7-1 IC 0.104 (t 3.1), P7-2 0.108 (t 2.7), P7-3 0.119 (t 2.3).
 - **As insurance on the sleeve, both overlays paid out in all 9 independent bear groups.** Outside the 1965-81 regime they won back 60% of the premium they paid.
 - **Two of these numbers are close to true by construction** *(note, 2026-12-23)*. The bears were dated afterwards as long, large rises in yields, so inside them always-long loses and any rule that is sometimes flat gains, and returns look persistent. "9 of 9" and VR12 1.60 are therefore no evidence of a usable trend. Over all 708 months VR12 is 1.12 (z 0.67). The evidence is the three looks.
 - **On the bond side of a 60/40 proxy, the rule's test passes, but barely.**
@@ -132,6 +134,8 @@ By independent group (payout, summed over the group's bears):
 | A0 (post hoc) | 0.55 | 4.23 | +4.9% | -38.2% | 0.128 | -13.9% | -0.31 | -2.29% |
 | B0 (post hoc) | 0.57 | 4.39 | +5.1% | -36.3% | 0.140 | -15.9% | -0.38 | -2.32% |
 
+> The books in the table below are not brought to the same volatility; compare them by Sharpe only.
+
 | 60/40 proxy, 1982-2021 | Sharpe | t | yearly return | max DD | Calmar | worst month | monthly skew | mean of worst 1% days |
 |---|---|---|---|---|---|---|---|---|
 | plain | 0.69 | 4.34 | +6.8% | -33.6% | 0.203 | -11.9% | -0.39 | -2.57% |
@@ -230,7 +234,7 @@ Lead decision: parked as the baseline for G160, not spec (lead, 2026-12-16, DX54
 
 - **Condition 1 (the 60/40 proxy).** It passes by a Calmar margin of 0.002 (A) and 0.003 (B), from one drawdown (1968-11..1974-10), and only at the 12-month lookback.
 - **Over 1982-2021** the overlay is worse on every 60/40 measure.
-- **The sleeve-level links hold:** looks t 3.2 / 2.7 / 2.1. VR12 over all months is 1.12 (z 0.67); the 1.60 inside bears and the payouts in all 9 groups follow from picking the bears by their falls.
+- **The sleeve-level links hold:** looks t 3.1 / 2.7 / 2.3. VR12 over all months is 1.12 (z 0.67); the 1.60 inside bears and the payouts in all 9 groups follow from picking the bears by their falls.
 
 ### Why, in the data
 

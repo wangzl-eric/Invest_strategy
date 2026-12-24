@@ -287,3 +287,33 @@ inputs:
 def test_new_code_reads_only_the_declared_series_and_years(tmp_path, line, refused):
     files = {f"{NEW}/study.yaml": STUDY, f"{NEW}/checks.py": line + "\n"}
     assert bool(hits(tmp_path, "E-04", files)) is refused
+
+
+# ------------------------------------------------------------------ the attack of 2026-12-24: mistakes that got through
+
+
+@pytest.mark.parametrize(
+    "line, refused",
+    [
+        ("both = pd.concat([px, rate], axis=1, join='inner')", True),
+        ("both = px.join(rate).fillna(0)", True),
+        ("both = px.join(ret, rsuffix='_ret')", False),
+        ("names = ', '.join(rate.columns)", False),
+    ],
+)
+def test_a_merge_loses_a_saturday_too(tmp_path, line, refused):
+    code = f"rate = load_fred(['DTB3'])['DTB3']\n{line}\n"
+    path = "knowledge/studies/2026-12-26_eda_x/checks.py"
+    assert bool(hits(tmp_path, "E-03", {path: code})) == refused
+
+
+def test_a_start_written_as_a_name_is_read(tmp_path):
+    study = "knowledge/studies/2026-12-26_eda_x"
+    spec = (
+        "kind: eda\ndata_cutoff: 2025-09-30\ninputs:\n"
+        "  - {dataset: fred/daily, series: [DGS10], read_from: 2005-01-01}\n"
+    )
+    for first, refused in (("1995-01-01", 1), ("2005-01-01", 0)):
+        code = f"FIRST = '{first}'\nf = load_fred(['DGS10'], start=FIRST)\n"
+        files = {f"{study}/study.yaml": spec, f"{study}/checks.py": code}
+        assert len(hits(tmp_path, "E-04", files)) == refused

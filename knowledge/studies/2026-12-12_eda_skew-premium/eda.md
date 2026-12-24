@@ -55,6 +55,8 @@ The card's thesis, corrected by what the data showed.
 
 ## 2. Implications: results
 
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. By the own day the ratio of shares is 1.02 instead of 1.05. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** small_traders_hold_positive_skew (who).
 

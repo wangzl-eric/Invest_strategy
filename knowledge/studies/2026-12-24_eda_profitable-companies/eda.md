@@ -16,6 +16,8 @@
 
 ## 2. Implications: results
 
+> Which day: the monthly FRED series read by the survey are set by the month they describe (same-month facts, never a rule); `rates_rising` and the bill rate by the known day.
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** fund_holds_the_factor (trace), softens_the_base_book (returns).
 
@@ -67,6 +69,8 @@
 - **P5、P6：** 不用（没有排名，没有期货）。
 
 **同样 10% 波动放在一起**（1993-01 到 2025-07，调整用的是整段波动，只为显示）
+
+这张表不比高低，因为：盈利因子是多空组合、没扣成本、不能直接买，放在一起只为看形状。
 
 | | 夏普比率 | 最大回撤 | 大盘最差一成月份的平均 |
 |---|---|---|---|

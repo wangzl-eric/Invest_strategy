@@ -2,6 +2,8 @@
 
 *2026-12-09 (researcher ml-lit-basis, goal G87; plan c514174, amended 9a93852 before any data; two runs of `eda run`, the second adding two post-hoc checks) · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-083, reason in force: inside the US share classes a high payout only marks defensive funds, and only eight credit funds fit the idea.
+
 ## 1. Economic logic
 
 The card says a fund's distribution yield is its carry, and that inside one class the high-yield side is paid for
@@ -16,9 +18,11 @@ funds in two:
   downside beta is lower, not higher (−0.51 in broad and style, $t$ −9.8; −0.30 in sectors and themes, $t$ −5.3),
   and in bear markets it has fallen less. A yield rank here is a low-beta and value tilt, a different premium with a
   different payer.
-- **International equity (27 funds): no link.** The yield ranks payout cultures (Australia, UK, Singapore, Europe
-  high; Japan, Korea, Switzerland low), with no relation to downside beta (+0.02, $t$ 0.4) and the wrong sign on
-  dollar beta (+0.06, $t$ 1.6): the high-yield countries are not the currency-carry countries here.
+- **International equity (27 funds): no link to downside beta.** The yield ranks payout cultures (Australia, UK, Singapore, Europe
+  high; Japan, Korea, Switzerland low), with no relation to downside beta (+0.02, $t$ 0.4). On dollar beta the sign is
+  the expected negative one (−0.16, $t$ −4.4): the high-yield countries do fall when the dollar rises, so part of their
+  yield is currency carry. (Corrected 2026-12-24: the first run set each day's dollar move beside the next day's returns
+  and read +0.06.)
 - **Rates (9 funds):** the yield ranks duration (TLT and ZROZ high, SHY and IEI low; rank correlation with trailing
   volatility 0.48 normally), the term premium that IDEA-049's cross-sectional screen already found ranked the wrong
   way. The card set this class's expected effect to zero.
@@ -33,6 +37,8 @@ within-class rank, and no signal-ledger row holds it.
 
 *How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
 some rows were asked the other way round. `fail_measurement` and `split_check` were refuted because specials and jumps at splits passed the line: both measurement problems are in the data.*
+
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** who_downside_beta (who), power_measured (returns).
@@ -68,6 +74,8 @@ some rows were asked the other way round. `fail_measurement` and `split_check` w
 | `posthoc_split_basis` | failure:measurement | POST HOC: the jumps split_check found are real changes in payments, not amounts in the wrong per-share basis (the close falls by about the recorded payment both before and after each split) | the pooled close-drop slope on the payments in the two years before a split is outside [-1.5, -0.5] | **refuted** — one fund's slope over a few payments is noisy (a day's return is several times a payment); read the count | splits 37, before_outside_band ['EEM', 'EEM', 'EFA', 'EZA', 'FXI', 'IGV', 'IHI', 'IJH', 'ITA', 'IWM', 'IWN', 'IYT', 'KIE', 'OIH', 'RSP', 'SMH', 'XBI', 'XLF', 'XOP'], rows [{'symbol': 'AMLP', 'date': '2020-05-18', 'before': -1.0, 'n_before': 8, 'after': -1.16, 'n_after': 8}, {'symbol': 'COPX', 'date': '2015-11-18', 'before': -0.71, 'n_before': 2, 'after': -0.8, 'n_after': 2}, {'symbol': 'EEM', 'date': '2005-06-09', 'before': -0.08, 'n_before': 3, 'after': -0.32, 'n_after': 2}, {'symbol': 'EEM', 'date': '2008-07-24', 'before': 0.21, 'n_before': 3, 'after': -0.91, 'n_after': 5}, {'symbol': 'EFA', 'date': '2005-06-09', 'before': -0.42, 'n_before': 3, 'after': -1.03, 'n_after': 2}, {'symbol': 'EMLC', 'date': '2018-10-26', 'before': -1.18, 'n_before': 24, 'after': -0.84, 'n_after': 24}, {'symbol': 'EWI', 'date': '2016-11-07', 'before': -0.93, 'n_before': 4, 'after': -1.11, 'n_after': 4}, {'symbol': 'EWJ', 'date': '2016-11-07', 'before': -0.66, 'n_before': 4, 'after': -1.75, 'n_after': 4}, {'symbol': 'EWS', 'date': '2016-11-07', 'before': -0.65, 'n_before': 4, 'after': -1.18, 'n_after': 4}, {'symbol': 'EWT', 'date': '2016-11-07', 'before': -0.72, 'n_before': 2, 'after': -1.3, 'n_after': 2}, {'symbol': 'EWU', 'date': '2016-11-07', 'before': -0.68, 'n_before': 4, 'after': -1.35, 'n_after': 4}, {'symbol': 'EZA', 'date': '2008-07-24', 'before': -0.23, 'n_before': 3, 'after': -0.23, 'n_after': 4}, {'symbol': 'FXI', 'date': '2008-07-24', 'before': -0.01, 'n_before': 3, 'after': -1.47, 'n_after': 4}, {'symbol': 'GDXJ', 'date': '2013-07-01', 'before': -0.88, 'n_before': 2, 'after': -10.79, 'n_after': 1}, {'symbol': 'IGV', 'date': '2024-03-07', 'before': -359.4, 'n_before': 2, 'after': None, 'n_after': 0}, {'symbol': 'IHI', 'date': '2021-07-19', 'before': 2.34, 'n_before': 9, 'after': -3.45, 'n_after': 9}, {'symbol': 'IJH', 'date': '2005-06-09', 'before': -0.95, 'n_before': 10, 'after': -0.79, 'n_after': 8}, {'symbol': 'IJH', 'date': '2024-02-22', 'before': -2.48, 'n_before': 8, 'after': -1.92, 'n_after': 7}, {'symbol': 'ILF', 'date': '2008-07-24', 'before': -0.53, 'n_before': 3, 'after': -2.32, 'n_after': 6}, {'symbol': 'ITA', 'date': '2020-12-07', 'before': 3.8, 'n_before': 9, 'after': -2.73, 'n_after': 8}, {'symbol': 'IWM', 'date': '2005-06-09', 'before': 0.26, 'n_before': 9, 'after': 0.31, 'n_after': 8}, {'symbol': 'IWN', 'date': '2005-06-09', 'before': -0.28, 'n_before': 9, 'after': -0.05, 'n_after': 8}, {'symbol': 'IYR', 'date': '2005-06-09', 'before': -1.23, 'n_before': 8, 'after': -0.89, 'n_after': 8}, {'symbol': 'IYT', 'date': '2024-03-07', 'before': -3.17, 'n_before': 8, 'after': -1.02, 'n_after': 7}, {'symbol': 'KIE', 'date': '2017-11-30', 'before': -1.82, 'n_before': 8, 'after': -0.97, 'n_after': 8}, {'symbol': 'LIT', 'date': '2015-11-18', 'before': -1.31, 'n_before': 2, 'after': -0.86, 'n_after': 2}, {'symbol': 'OIH', 'date': '2012-02-14', 'before': -3.03, 'n_before': 51, 'after': -1.48, 'n_after': 2}, {'symbol': 'OIH', 'date': '2020-04-15', 'before': -0.98, 'n_before': 2, 'after': -3.12, 'n_after': 2}, {'symbol': 'RSP', 'date': '2006-04-27', 'before': -0.39, 'n_before': 8, 'after': 0.61, 'n_after': 8}, {'symbol': 'SCHD', 'date': '2024-10-11', 'before': -1.46, 'n_before': 8, 'after': -1.23, 'n_after': 4}, {'symbol': 'SMH', 'date': '2023-05-05', 'before': -2.11, 'n_before': 2, 'after': 1.68, 'n_after': 2}, {'symbol': 'URA', 'date': '2013-05-16', 'before': -0.97, 'n_before': 1, 'after': -1.12, 'n_after': 2}, {'symbol': 'URA', 'date': '2015-11-18', 'before': -1.12, 'n_before': 2, 'after': -1.04, 'n_after': 2}, {'symbol': 'XBI', 'date': '2015-09-11', 'before': -2.61, 'n_before': 8, 'after': 0.91, 'n_after': 8}, {'symbol': 'XLF', 'date': '2016-09-19', 'before': -2.5, 'n_before': 8, 'after': -1.18, 'n_after': 7}, {'symbol': 'XOP', 'date': '2020-03-30', 'before': -5.96, 'n_before': 8, 'after': -3.06, 'n_after': 8}, {'symbol': 'XRT', 'date': '2015-09-11', 'before': -0.94, 'n_before': 8, 'after': -2.48, 'n_after': 8}] |
 | `posthoc_capital_gains_in_dividends` | failure:measurement | POST HOC: the vendor folds capital-gains distributions into dividends (no capital_gain rows), so specials are mostly year-end gains distributions | capital_gain rows exist for the ranked funds, or under half of the specials are in December | holds — a year-end special in an equity fund is usually a capital-gains distribution | capital_gain_rows_ranked 0, specials 249, share_of_specials_in_december 0.546 |
 <!-- eda-checks:end -->
+
+> **Corrected 2026-12-24 (the table above is the first run):** it dated the dollar index and the ten-year yield one day late. On their own days `fail_dollar_rally` holds instead of being refuted (rank correlation −0.16 in international equity, −0.44 in credit) and `fail_rates_rising` holds more clearly (−0.36 and −0.14). The close does not rest on these two rows.
 
 ## 3. Standard panels
 
@@ -141,11 +149,13 @@ Each failure condition, with its proxy from `alpha_research/signals/regimes.py`:
   - In credit the high-yield side is the fallen side (yield against drawdown −0.73 inside, −0.19 outside).
   - In the two US equity classes the high-yield side has fallen *less* (+0.22 against +0.21; +0.17 against +0.06).
   - **Found in credit, reversed in US equity.**
-- `dollar_rally` (10.7%): in international equity the high-yield countries do not have more negative dollar beta
-  (+0.06, $t$ 1.6). EMLC sits high in credit's yield rank (mean centred rank +0.29) but mid-ranked on dollar beta
-  (+0.005). **Not found.**
-- `rates_rising` (12.3%): high-yield US equity funds lean toward falling when the ten-year yield rises, but weakly
-  (−0.07, $t$ −1.0; −0.05, $t$ −0.9). **Found, weak.**
+- `dollar_rally` (10.7%): in international equity the high-yield countries have more negative dollar beta (−0.16, $t$
+  −4.4, in both halves), and so do the high-yield credit funds (−0.44, $t$ −6.8). EMLC sits high in credit's yield rank
+  (mean centred rank +0.29) and low on dollar beta (−0.47). **Found.** (Corrected 2026-12-24: the first run dated the
+  dollar one day late and read +0.06, not found.)
+- `rates_rising` (12.3%): high-yield US equity funds lean toward falling when the ten-year yield rises (−0.36, $t$ −4.3
+  in broad and style; −0.14, $t$ −1.9 in sectors and themes). **Found.** (Corrected 2026-12-24: the first run dated the
+  yield one day late and read −0.07 and −0.05, found weak.)
 - `curve_inverted` (15.2%): in rates the yield ranks duration more tightly when the curve is inverted (rank
   correlation with trailing volatility 0.65 against 0.48), not less. The trailing 12-month yield lags the curve.
   **Not found.**
@@ -201,7 +211,7 @@ Reason: The pass probability at the written prior is 0.099 against the screen's 
 alone), under the 0.20 line, so no look was spent. The data refute the chain where most of the names are: in the
 two US equity classes (50 of 94 funds) the high-yield side is the defensive, low-downside-beta side (rank
 correlation −0.51 and −0.30), a low-beta and value tilt rather than a paid risk, and in international equity it
-has no link to downside or dollar beta. The carry chain holds only in credit (8 funds, +0.43), which is too narrow
+has no link to downside beta. The carry chain holds only in credit (8 funds, +0.43), which is too narrow
 to power a screen; capital-gains distributions folded into dividends also push three classes over the
 measurement warning line. What could reopen it: published fund-level evidence for a prior of 0.03 or more, or the
 owner's rule on the baseline comparison for within-class specs (PP-049, PP-090).

@@ -6,7 +6,7 @@
 screen could hardly have seen the skill, not that the skill is absent. The runs on real data (G49, G52) were descriptive; no counted
 test was made.*
 
-Outcome: **closed** (the strategy track). The theme wrote no card. Its five goals were a real-data walkthrough and its deliverable pack (G49, G50), a feature study (G52), a two-model ML study (G55) and the triage (G46). None was a trial and none wrote a ledger row. G46 (PR #219) asked, on synthetic worlds, whether a screen could see the meta-label's skill at a believable size. At half of G49's measured lift it would see it 0-2.5% of the time on trend and 7.5% on the Bollinger fade, under the 0.20 line fixed before the runs. Both primaries met stop condition 1, so G47 was dropped and IDEA-073 and IDEA-074 were released.
+Outcome: **closed** (the strategy track). The theme wrote no card. Its five goals were a real-data walkthrough and its deliverable pack (G49, G50), a feature study (G52), a two-model ML study (G55) and the triage (G46). None was a trial and none wrote a ledger row. G46 (PR #219) asked, on synthetic worlds, whether a screen could see the meta-label's skill at a believable size. At half of G49's measured lift it would see it 0-2.5% of the time on trend and 7.5% on the Bollinger fade, under the 0.20 line fixed before the runs. Both primaries met stop condition 1, so G47 was dropped and IDEA-073 and IDEA-074 were released. That line and those made-up worlds are history, not a reason (abolished 2026-12-21, DX165; no evidence, DX155): no screen ever tested the strategy.
 
 **The economic reading.**
 
@@ -16,8 +16,11 @@ Outcome: **closed** (the strategy track). The theme wrote no card. Its five goal
   - Either way the edge had to be timing within a side. A gate that only skips shorts earns drift with no skill.
 - **Why it did not show on these ETFs.**
   1. *The state at the event does not sort winners from losers within a side.* On real data the within-side AUC was 0.50-0.52 for trend (G49) and 0.47-0.52 for trend and tsmom in G52, with or without the new features. Only the fade stood out: 0.53-0.56 in G49 and 0.54-0.55 on its longs in G52. Where a model found something real, it was volatility: G55's direction model learned whether a barrier is hit at all, not which way.
-  2. *What looked like gate skill was mostly a change in the side mix.* The features reveal the side (G49: the model's probability predicts it with AUC 0.73-0.77). G52's gates turned two hedge-like primaries (SPY beta −0.12 and −0.26) into long-equity books (+0.12 to +0.25), and their alpha went from about +3% a year to about 0. On synthetic worlds with drift, the recorded test passes a no-skill tilt in 33 of 60 trend worlds (PP-132).
-  3. *104 correlated ETFs are too few independent bets to see a small lift.* A screen needs a within-side AUC of 0.521 on trend and about 0.53 on the fade to pass one time in five (synthetic worlds). Half of G49's measured lift is 0.508 and 0.527.
+  2. *What looked like gate skill was mostly a change in the side mix.* The features reveal the side (G49: the model's probability predicts it with AUC 0.73-0.77). G52's gates turned two hedge-like primaries (SPY beta −0.12 and −0.26) into long-equity books (+0.12 to +0.25), and their alpha went from about +3% a year to about 0. On synthetic worlds with drift, the recorded test passes a no-skill tilt in 33 of 60 trend worlds (PP-132; made-up worlds say how the test behaves, they are no evidence about a market, DX155).
+  3. *History, not a reason: the made-up worlds.* On them a screen needed a within-side AUC of 0.521 on trend and about
+     0.53 on the fade to pass one time in five, against 0.508 and 0.527 for half of G49's measured lift, and 104
+     correlated ETFs looked like too few independent bets. Made-up worlds are no evidence (DX155), and a computed pass
+     chance or a count of bets is no reason (abolished 2026-12-21, DX165). What the real data showed is in 1 and 2.
 - **What is kept.** The G48 foundation (the pipeline as a shared, tested module, DX67), the centred bar and the side-matched null with their measured limits, PP-132, and G46's grid and per-world rows (table below).
 
 ## Question and thesis

@@ -20,6 +20,8 @@ so two fills a day cost 4 to 5% a year even at 0.5 bp a side.
 *How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
 some rows were asked the other way round. `gap_crashes` was refuted because the overnight book did lose more than the line: this failure is in the data.*
 
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** gap_risk_paid (who), attention_at_open (pressure), close_selling (pressure).
 > **Failure rows refuted by their own line (read each row for which way it was asked):** gap_crashes (vol_spike).

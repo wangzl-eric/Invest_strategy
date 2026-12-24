@@ -2,12 +2,16 @@
 
 <!-- 2026-12-03: written by researcher multi-asset-ts, plan G30 (RF-TEAM). The theme met its stop condition 2 after G28 (wangzl-eric/Invest_strategy#186); the reviewer cleared it (theme_stop-4, findings F1-F3 carried here). -->
 
+**2026-12-24.** This theme was closed on 2026-12-03 on a computed detection chance: every chain had a joint pass
+probability under 0.20. That rule was abolished on 2026-12-21 (DX165). So nothing was refuted by this theme: no score was
+paired with a later return, and the four chains are simply not tested. The research lead (24 December 2026) does not
+reopen it now, because other directions come first. Reopening means a new card with its own look. The probabilities, the
+information coefficients a pass "needs" and "the theme closes on power" below are history. One thing does not change: C2
+repeats the score of VERDICT-002 and the premium of IDEA-052, which were tested on real data and keep their results.
+
 Outcome: **closed**. No card, no spec, no screen, no counted predictive look and no recorded trial was
 spent in this theme. One triage (G28) measured four timing chains on scores, score moments and return
 moments only, never a score against a forward return. The reserved card number IDEA-072 was not used.
-
-*Note, 2026-12-24: the only ground for this close was the pass chance under 0.20. That line is history (abolished 2026-12-21,
-DX165), so the four chains count as not tested, not as refuted. The theme stays closed until the lead decides otherwise.*
 
 ## Question and thesis
 

@@ -224,3 +224,19 @@ def test_acted_refuses_a_rule_that_never_acted_unless_it_is_said():
         )["acted"]
         == 0
     )
+
+
+# ------------------------------------------------------------------ the attack of 2026-12-24: mistakes that got through
+
+
+@pytest.mark.parametrize(
+    "words, refused",
+    [
+        ("没有做预测检验。", True),
+        ("预测检验做了一次（P7-1）。", False),
+    ],
+)
+def test_a_chinese_text_that_denies_its_look(tmp_path, words, refused):
+    study = "knowledge/studies/2026-12-26_eda_x"
+    files = {f"{study}/eda.md": f"# x\n\n{words}\n", f"{study}/p7_looks.json": [look()]}
+    assert bool(hits(tmp_path, "E-06", files)) == refused

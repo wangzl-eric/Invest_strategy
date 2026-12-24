@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="44857198f89de01c7a583848ea5cfbd131ea2524ff3bce8b29530b828bf25ea7">
+<meta name="source-sha256" content="3dd3ccb1450957d9cc4b3f402c25298fbeefef9e45f6e52ceacbb8aba92f1283">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="47748448fc1ab334cf510b80dd88ac8004740aa8cb17a0f24cc7b058ff46c8ef">
+<meta name="front-sha256" content="62fb8bf73e43a7a858b3c1cee6836eee250dfe10d53f83fa07999072a0c63e9b">
 <title>IDEA-064 离 52 周高点近的股票 ETF，还会接着涨吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -68,6 +68,7 @@ body>#zh-front{padding-top:20px}
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-064-离-52-周高点近的股票-etf还会接着涨吗">IDEA-064 离 52 周高点近的股票 ETF，还会接着涨吗？</h1>
 <p class="answer">结论：单看“离高点近”，方向对但很弱；去掉普通动量之后，它几乎什么也预测不了（排序相关只剩 +0.0041），所以这条单独做没有意义。</p>
+<p>下面英文原文里拿“通过概率”“检验力”当理由的地方是历史：这条规矩 2026-12-21 已废除（DX165），不是现在的理由。</p>
 <h2 id="zh-想法">想法</h2>
 <p>很多人把过去 52 周的最高价当成参照。价格快到高点时，他们急着落袋为安；价格离高点很远时，他们又不肯认亏。所以好消息来了，价格涨得不够，之后还会慢慢补上。付钱的是在高点附近卖早了的人，这个习惯不容易改，所以可能一直有。市场大跌后猛烈反弹时，它最容易失效，因为离高点近的多是防守型基金，反弹时跟不上。</p>
 <h2 id="zh-用了什么数据">用了什么数据</h2>
@@ -189,8 +190,8 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员建议停下，不写正式检验。当时写的理由有两条。一是去掉动量后几乎不剩什么，这条到今天还算数。二是算下来检验多半看不出这么小的效果；这把“先算能不能达标”的尺子在 2026-12-21 已经废掉，只当历史看。现在的决定和理由写在卡片页。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-02 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-01_eda_idea064_52w_high/eda.md">knowledge/studies/2026-12-01_eda_idea064_52w_high/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-02 写的，后来加过带日期的更正，最近一次 2026-12-24）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-01_eda_idea064_52w_high/eda.md">knowledge/studies/2026-12-01_eda_idea064_52w_high/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-064-equity-baskets-near-their-52-week-high-keep-rising">EDA — IDEA-064 Equity baskets near their 52-week high keep rising</h1>
 <p><em>2026-12-02 (researcher etf-theme-xs, plan goal G3) · descriptive data to 2025-09-30, P7 looks to
 2021-12-31 (lake only; ETF bars of the theme pool's 77 equity picks, 2000-01 →, 309 month-ends;
@@ -198,6 +199,12 @@ regime states from <code>regimes.py</code>) · plan: <a href="https://github.com
 any data run; its amendment of 2026-12-02 (split-adjusted price) committed before the rerun and
 before either P7 look · notebook: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-01_eda_idea064_52w_high/eda.ipynb">eda.ipynb</a> · two counted P7 looks (ledger rows 28
 and 29).</em></p>
+<blockquote>
+<p><strong>Corrected 2026-12-24:</strong> the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1 reads t 1.17 and p 0.122 (recorded 1.23 and 0.109). The recorded tables keep the values as first read.</p>
+</blockquote>
+<blockquote>
+<p><strong>Note 2026-12-24:</strong> the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-064, reason in force: nearness to the 52-week high adds nothing beyond 12-1 momentum (rank IC +0.0041, the interval holds zero).</p>
+</blockquote>
 <p><strong>In one line.</strong> The 52-week high is a real trading point for these ETFs: dollar volume jumps 15%
 on a fresh high (<span class="math">\(t\)</span> 10.5) and is 4% higher just below the high than further down (<span class="math">\(t\)</span> 10.0).
 Nearness ranked next month's returns in the training period (rank IC +0.023, <span class="math">\(t\)</span> 1.2, inside the
@@ -233,8 +240,8 @@ it sits near its high most of the time. The rank is persistent enough for a mont
 in the top third 3.2 months on average). It also separates the names (median interquartile range
 of nearness 8.0 pp).</li>
 <li><strong>Returns: positive, but it is momentum.</strong> P7-1: the month-end nearness rank against the next 21
-sessions' total return, 2001–2021, gives a mean rank IC of <strong>+0.0228</strong> (<span class="math">\(t\)</span> 1.23, one-sided <span class="math">\(p\)</span>
-0.11, 252 month-ends). That is inside the written prior (0.015–0.025). P7-2: the part of the
+sessions' total return, 2001–2021, gives a mean rank IC of <strong>+0.0228</strong> (<span class="math">\(t\)</span> 1.17, one-sided <span class="math">\(p\)</span>
+0.12, at the right lag; recorded 1.23 and 0.11; 252 month-ends). That is inside the written prior (0.015–0.025). P7-2: the part of the
 nearness rank that the 12-1 momentum rank does not explain gives <strong>+0.0041</strong> (<span class="math">\(t\)</span> 0.24, <span class="math">\(p\)</span> 0.41),
 under a fifth of P7-1.</li>
 </ul>
@@ -250,6 +257,9 @@ neither supported nor refuted;</li>
 </ul>
 <p>The recommendation to stop rests on power (section 6).</p>
 <h2 id="2-implications-results">2. Implications: results</h2>
+<blockquote>
+<p>Which day: <code>high_vol</code>, <code>low_vol</code> by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)</p>
+</blockquote>
 <!-- eda-checks:start -->
 
 <table>

@@ -5,6 +5,8 @@
 [eda_plan.md](eda_plan.md), committed before any data at 9fe20f3e 2026-12-19T03:06:00+08:00 · page:
 [2026-12-19_IDEA-105_商品趋势加展期_数据探索.html](2026-12-19_IDEA-105_商品趋势加展期_数据探索.html) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Corrected 2026-12-24:** the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1 reads t 2.07 (p .019, BH .051), P7-2 t 1.61 (p .053, BH .124) and P7-3 t 2.36 (p .009, BH .038); recorded 2.48, 2.14 and 3.15. The recorded tables keep the values as first read.
+
 > **Note 2026-12-21 (G197, [signoff_reread.md](signoff_reread.md)).** The numbers below use daily pysystemtrade prices and data to 2011-05. The sign-off (DX120) allows weekly and
 > monthly returns before 2010-06 only. Read again inside it, the rule still passes with less margin (p 0.033; 0.061 without 2008; trend alone 0.038 and 0.089). The base-book proxy's
 > gain mostly goes away. The text below is unchanged.
@@ -44,6 +46,8 @@ What the data corrects in the thesis:
   2008 H2), and the up-months give part of the gain back, most visibly in the 2003-07 boom (LO +145%, TC +75%).
 
 ## 2. Implications: results
+
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Failure rows refuted by their own line (read each row for which way it was asked):** reversals (vol_spike), inflation_boom (high_inflation), risk_off_crash (equity_drawdown), dollar_rally (dollar_rally).
@@ -105,6 +109,8 @@ plan, so 1.32% a year now reads "holds". No other check changed.
 - **P3** (the 60/40 proxy's worst 10%, 21 months, at or below −3.29%): mean D +2.56% (LO −1.12%, TC +1.44%).
 - **P6** (futures curve): covered by `carry_persists` and `roll_cost_of_long_only`.
 - **Base-book proxy** (SP500, US10 and the commodity arm at equal risk; reported, not a rule):
+
+  > The books in the table below are not brought to the same volatility; compare them by Sharpe only.
 
   | book | Sharpe | max drawdown | Calmar |
   |---|---|---|---|

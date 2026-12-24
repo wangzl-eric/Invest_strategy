@@ -32,6 +32,8 @@ taking the month out makes the forecast worse in most cases.
 *How to read the line on failure conditions below (note, 2026-12-23): "refuted" means the row's own line was crossed, and
 some rows were asked the other way round. `realised_above_target` was refuted because volatility did pass its line of 2.3%, by a little (2.34%): the rule runs slightly more risk than meant.*
 
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** trace_better_forecast (trace), returns_at_stake (returns).
 > **Failure rows refuted by their own line (read each row for which way it was asked):** realised_above_target (realised_above_target).

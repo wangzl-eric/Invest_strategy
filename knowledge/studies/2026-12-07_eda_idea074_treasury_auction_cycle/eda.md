@@ -2,6 +2,8 @@
 
 *2026-12-07 · researcher event-flows, plan goal G62 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) (committed 9117306 before any data run) · checks: [checks.py](checks.py) · looks: [run_looks.py](run_looks.py), [p7_looks.json](p7_looks.json) · panels: [run_panels.py](run_panels.py), [data/panels.json](data/panels.json) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-074, reason in force: the recorded screen was not met: rank IC 0.016, half of what was expected, a gain that does not last one session, and the wrong sign from 2022 to 2025.
+
 ## 1. Economic logic
 
 The Treasury sells a fixed amount of each note and bond on a date it announces a few days ahead,
@@ -22,6 +24,8 @@ the SHY and IEI scores move with the turn of the month (correlation 0.36 and 0.5
 fall more often in the pre-auction window of SHY, IEF and TLT (correlation −0.22 to −0.26).
 
 ## 2. Implications: results
+
+> Which day: `high_vol` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 | check | link | implication | refuted if | result | key numbers |
@@ -121,7 +125,7 @@ How to read the methods (intuition first, DX85):
 
 ## 5. Spec choices
 
-What a spec would take from this EDA (the lead decides whether there is one):
+What the spec of 2026-12-07 took from this EDA:
 
 - *Scope and horizon:* time series within each ETF, one-session horizon, daily rebalance, the score
   as defined in the plan (unchanged: it is what the looks read).

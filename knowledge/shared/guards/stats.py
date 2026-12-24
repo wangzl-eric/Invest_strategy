@@ -230,6 +230,12 @@ _CLAIM = re.compile(
     r"\b(no|zero|one|two|three|four|[1-4]) (?:counted |predictive |P7 |counted predictive )+looks?\b",
     re.I,
 )
+_NONE_ZH = re.compile(
+    r"(?:没有?(?:做|看|用|花)(?:过|任何)?|未做)(?:任何)?(?:一次)?(?:预测(?:检验|查看)|计数查看|查看)"
+)
+_READ_ZH = re.compile(
+    r"(?:做|看|用|花)了?\s?[一两三123]\s?次(?:预测|计数|查看|检验)|20\d\d-\d\d-\d\d[^。\n]{0,30}(?:看|做)了"
+)
 # a later line of the same text, with its date, that says a look was read after all
 _UPDATE = re.compile(r"20\d\d-\d\d-\d\d")
 _HYPOTHETICAL = re.compile(
@@ -285,6 +291,15 @@ def not_counted(repo: Repo) -> Iterable[Hit]:
         folder = p.rsplit("/", 1)[0]
         n = len(looks.get(f"{folder}/{LOOKS}", []))
         lines = everything.text(p).splitlines()
+        none = next((i for i, s in enumerate(lines, 1) if _NONE_ZH.search(s)), 0)
+        if n and none and not any(_READ_ZH.search(x) for x in lines):
+            yield Hit(
+                "E-06",
+                p,
+                none,
+                _NONE_ZH.search(lines[none - 1])[0],
+                f"{LOOKS} of this study holds {n}: give the right count, or say with a date what was read later",
+            )
         for i, s in enumerate(lines, 1):
             for m in _CLAIM.finditer(s):
                 near = s[max(0, m.start() - 60) : m.end() + 60]
@@ -324,6 +339,8 @@ def not_counted(repo: Repo) -> Iterable[Hit]:
 # ---------------------------------------------------------------------------------------------- E-17
 
 _ON_DAYS = re.compile(
+    r"\b(?:sells?|sold|flat|exits?|leaves?|cash)\b[^.\n]{0,60}\b(?:on|the) (?:any|every|each|same|a) days?\b|"
+    r"(?:当天|任何一天|每一天|一旦)[^。\n]{0,20}(?:清仓|卖出|卖光|换成现金|关掉)|"
     r"\b(?:to cash|gate|cut|off|out|halved?)\b[^.\n]{0,60}\b(?:on (?:the )?days?|every day|each day|daily)\b"
     r"|\bon days\b|每天(?:看|检查|读)",
     re.I,
@@ -331,7 +348,7 @@ _ON_DAYS = re.compile(
 _MONTH_END = re.compile(r"month[- ]end|monthly rebalanc|月末|每月", re.I)
 _RULE = re.compile(
     r"\b(?:stop[- ]loss|re-?entry|circuit breaker|kill switch|no-trade band|drawdown tier|vol(?:atility)? cap|"
-    r"max(?:imum)? weight|exposure cap)\b|止损|上限|开关|闸门|熔断|不动区间",
+    r"max(?:imum)? weight|exposure cap|(?:capped|sold|closed|cut|halved) (?:at|when|if|once))\b|止损|上限|开关|闸门|熔断|不动区间",
     re.I,
 )
 _BOOK = re.compile(

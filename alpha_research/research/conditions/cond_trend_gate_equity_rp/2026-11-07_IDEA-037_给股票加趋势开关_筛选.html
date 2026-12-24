@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="d8dfab069d50ffb7b53b0d3cbf8f6e315c485474eaaa680d108bd6d071b09249">
+<meta name="source-sha256" content="56b00d52fa725b08ef9b2314f06f036029344d955b2f578e94c55f17d6f516f0">
 <meta name="source-file" content="report.md">
 <meta name="front-sha256" content="f747b58543e38fd0b4f930e6e5c2c56c7ce4081416535562f3046d05cc2e3e1f">
 <title>IDEA-037 给股票加趋势开关：当开关用，过一遍门槛</title>
@@ -311,6 +311,7 @@ body>#zh-front{padding-top:20px}
 </table>
 <p>Vol matching de-levered the <strong>ungated</strong> book (k = 0.410); mean gate 0.390.</p>
 <p>Note, 2026-12-23: matching volatility does not match stock exposure (beta 0.19 against 0.32). At equal beta the crisis-month gain is about zero (−0.04% a month, t −0.2), so read the gate as cutting stock exposure in downtrends.</p>
+<p>The gate is read at month-end rebalances only. Of the 7,695 fund-days on which a fund's gate was off, the book still held that fund (over 1% of its money) on 1,366, with 0.7% of its money in it on average over those fund-days (11% without the gate). (Counted on 2026-12-24 from the saved gate and weights of the recorded run.)</p>
 <h2 id="books">Books</h2>
 <table>
 <thead>

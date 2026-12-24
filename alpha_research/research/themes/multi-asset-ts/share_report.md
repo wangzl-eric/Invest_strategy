@@ -2,7 +2,11 @@
 
 <!-- 2026-12-03: written by researcher multi-asset-ts, plan G30 (RF-TEAM). The four figures are drawn by triage_g28.py from scores, score moments, return moments and breadth only; no score is paired with a forward return (not a P7 look, DX52). -->
 
-*补记（2026-12-24）：当时关掉这个主题，只因为算出来的通过概率低于 0.20。这条线 2026-12-21 已废除，只作历史。所以这四条想法是没有检验过，不是被数据否定。*
+**补记（2026-12-24）：** 这个主题 2026-12-03 是按算出来的通过概率关掉的：四条链都低于当时的线 0.20。这条规矩
+2026-12-21 已经废除。所以这个主题什么都没有否定：没有把分数和之后的收益放在一起看过，四条链只是没有检验过。研究
+主管 2026-12-24 决定现在不重开，因为别的方向排在前面。要重开，就写一张新卡，用它自己的那一次检查。下面的通过概率
+和“要多大的 IC 才过得了”只作历史。有一点不变：C2 用的是旧结论 VERDICT-002 和 IDEA-052 的同一个东西，那两次是在
+真实数据上测的，结果照旧。
 
 ## 问题
 

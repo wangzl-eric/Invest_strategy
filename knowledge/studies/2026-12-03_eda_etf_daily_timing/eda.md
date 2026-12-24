@@ -2,6 +2,8 @@
 
 *2026-12-03 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. Made-up markets are no evidence (DX155). IDEA-071, reason in force: the one look, read after the close, had the wrong sign (t -2.28), and after commissions the timing book earned 4.2% a year against 7.3% for holding the same ETFs.
+
 ## 1. Economic logic
 
 The card's thesis, in short. Slow reaction to news makes prices keep drifting for weeks in the
@@ -27,6 +29,8 @@ What the inputs showed (no forward return read):
 
 ## 2. Implications: results
 
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|
@@ -46,6 +50,8 @@ What the inputs showed (no forward return read):
 |---|---|---|---|---|---|
 | `failure_costs` | failure:costs | daily turnover costs and the hold eat a plausible timing edge | an oracle trading the planted signal at IC 0.01 keeps alpha t >= 1.645 after 1x costs | holds — post-hoc; synthetic worlds at planted IC 0.01 (5 bp, the hold) and the plain fast rule's flips | fast_rule_flips_per_year 4.29, ml_turnover_per_year 18.1, ml_alpha_pct_per_year_net -0.75, oracle_alpha_pct_per_year_gross -0.03, oracle_alpha_pct_per_year_net -0.25, oracle_pass_share_net 0.05 |
 <!-- eda-checks:end -->
+
+> **Note 2026-12-24 on `vix_term_bursts`:** VIX and VIX3M carried an older value than the one then known on about a fifth of the sessions (rows lost when the series were joined). Read without that gap: share inverted 0.104, 123 bursts, 90th percentile length 7.0 sessions, correlation 0.809. "Short bursts" stands.
 
 ## 3. Standard panels
 

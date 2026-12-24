@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="b399ddbc03dfc89dfdf4444e14f0464b4e21ccb0a105bfc00ee30af945f9f915">
+<meta name="source-sha256" content="1380a1a9388c2d2e5e728f20a630e70d4937b3f6cbaa321a9ec309a35918d7eb">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="b4f4132407e659d71a695f68d8e3eefc7ed46faa49559f06aa2675a10f7cbbcb">
+<meta name="front-sha256" content="adcbffbbec1fbf4cb9924104382f057b9f27fb2755c15a85bc029e20f8834328">
 <title>IDEA-067 在同一类期货里，持有收益高的会跑赢吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -69,6 +69,7 @@ body>#zh-front{padding-top:20px}
 <h1 id="zh-idea-067-在同一类期货里持有收益高的会跑赢吗">IDEA-067 在同一类期货里，持有收益高的会跑赢吗？</h1>
 <p class="answer">结论：这一页还答不了。排名本身很稳，也不是动量换个名字，但没有拿它比过之后的收益；如果把所有期货混在一起排，比的主要是“哪一类”，不是“哪一个”。</p>
 <p>这一页是这张卡片较早、较宽的版本，看的是各类期货。卡片后来收窄到只看货币，另外做了探索和回测，那两页才是最后的答案。这里的数据来自期货交易所，交易所不许公开转载，所以只写文字，数字见下面的原文。</p>
+<p>下面英文原文里拿“通过概率”“检验力”当理由的地方是历史：这条规矩 2026-12-21 已废除（DX165），不是现在的理由。</p>
 <h2 id="zh-想法">想法</h2>
 <p>持有收益，是指价格不动时，光拿着也能得到的那一份。比如买利率高的货币，能拿到利差。总有人因为要避险、要借钱，非得站在不划算的那一边；接他们单子的人承担风险，拿走这一份作为报酬。只要避险的需要还在，报酬就不会消失。代价是市场恐慌时，大家一起减仓，持有收益高的往往一起跌。</p>
 <h2 id="zh-用了什么数据">用了什么数据</h2>
@@ -338,6 +339,9 @@ one. That is the case for the within-class lever below.</li>
 could, for the commodity roots.</li>
 </ul>
 <h2 id="2-implications-results">2. Implications: results</h2>
+<blockquote>
+<p>Which day: <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)</p>
+</blockquote>
 <!-- eda-checks:start -->
 
 <blockquote>

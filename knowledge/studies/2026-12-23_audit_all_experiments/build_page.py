@@ -131,6 +131,11 @@ def answer(audit: dict, zh: dict, fixes: dict, data: dict) -> str:
         "the two most common kinds (also lessons.yaml, E-14 and E-19)",
     )
     guards = Counter(m["covers"] if m["guard"] else "none" for m in data["mistakes"])
+    covered = (
+        "每一种现在都有检查，但都只防住一部分，"
+        if guards["part"] == len(data["mistakes"])
+        else f"{guards['all']} 种已经有检查拦着，{guards['part']} 种只防住一部分，{guards['none']} 种还没有检查，"
+    )
     now = Counter(fixes[i].split("：")[0] if i in fixes else WAITING for i in found)
     base = sum(1 for i in BASELINE if fixes.get(i, "").startswith("要请示"))
     done = [f"已改 {now['已改']} 处。"]
@@ -152,8 +157,7 @@ def answer(audit: dict, zh: dict, fixes: dict, data: dict) -> str:
         "用的是第二天的数据，按当天看正好相反。那张卡的状态不变，但减仓以后退到哪里，要重新定。</li>"
         f"<li><b>最常见的是两种，合起来 {share} 处，快到四成。</b>一种是“{title['E-19']}”（{kinds['E-19']} 处），"
         f"一种是“{title['E-14']}”（{kinds['E-14']} 处）。算错本身不多，多的是改了没改全，还有规矩变了旧结论没跟着重读。</li>"
-        f"<li><b>错误归成 {len(data['mistakes'])} 种。</b>{guards['all']} 种已经有检查拦着，{guards['part']} 种只防住一部分，"
-        f"{guards['none']} 种还没有检查，表里逐条写明。</li>"
+        f"<li><b>错误归成 {len(data['mistakes'])} 种。</b>{covered}表里逐条写明。</li>"
         f"<li><b>改到哪里了：</b>{''.join(done)}旧的运行记录一律不动，只在旁边加说明。</li>"
         "</ol></div>"
         + (need(0.355 <= share / len(found) < 0.4, "nearly four in ten") or "")

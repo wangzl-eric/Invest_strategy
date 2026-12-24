@@ -800,6 +800,35 @@ def _card_words(card: str, root: Path) -> Tuple[str, str]:
     return (mdhtml.short_name(line) if line else ""), line
 
 
+#: what the returns of the books are measured against, for the screens whose front shows words only (the books table
+#: of those pages stays in the English text, which says nothing about cash). No number.
+BASIS_SAID = {
+    "commodity_carry_xs_idea053": "下面原文里账本的几行：只做多的几行，收益和夏普是扣掉现金利息以后的；多空的信号账本不占本金。",
+    "policy_path_zq_idea050": "下面原文里账本的几行，收益和夏普都是扣掉现金利息以后的。",
+}
+
+
+#: the Chinese twin of research_pack/report.py BOOKS_COUNT; on the front of every report that carries that sentence
+_BOOKS_COUNT_EN = "are no rival to beat"
+BOOKS_COUNT_ZH = "收益和夏普都先扣掉现金利息。几种做法冒的险不一样大，比好坏只看夏普。" "这里不比高低，因为对照没有扣成本，只用来看收益从哪里来。"
+
+
+#: the sentence of research_pack/condition_pack.py; the front then declares the rival (guard E-09)
+RIVAL_EN = "The rival is the same book without the gate"
+
+
+def _condition_rival(report: str) -> str:
+    """The rival of a conditional screen in Chinese, with the days of the report; empty on reports before 2026-12-24."""
+    days = re.search(r"^\| window \| (\S+) → (\S+)", report, re.M)
+    if RIVAL_EN not in report or not days:
+        return ""
+    return (
+        f"对手：不加开关的同一本账；同样的日子：{days[1]} 到 {days[2]}；同样的成本：两本用同一张成本表；"
+        "同样的现金利息：两本的夏普都先扣掉现金利息；同样的波动：波动大的那本换一部分成现金，调到一样；"
+        "为什么拿它来比：两本只差这个开关。调到同样波动的两列才是比高低用的。"
+    )
+
+
 def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
     """The front of one ``report.md``; None when the file is not a recorded screen (no verdict in its title)."""
     from alpha_research.research_pack.home import mdhtml, reports
@@ -845,6 +874,8 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
             "",
             "这条规则用了交易所的期货数据，授权不许再写出来，所以这里只写文字。数字见下面的原文。",
             "",
+            *([BASIS_SAID[folder.name], ""] if folder.name in BASIS_SAID else []),
+            *([BOOKS_COUNT_ZH, ""] if _BOOKS_COUNT_EN in report else []),
             *_notes(report, folder.name, unknown),
             *_notes(report, folder.name, unknown, corrections=True),
         ]
@@ -874,7 +905,11 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
     books = _books(report, unknown, folder.name)
     fixed = _notes(report, folder.name, unknown, corrections=True)
     if books or fixed:
-        out += ["### 几种做法各赚多少", "", *books, "", *fixed]
+        out += ["### 几种做法各赚多少", "", *books, ""]
+        out += [BOOKS_COUNT_ZH, ""] if _BOOKS_COUNT_EN in report else []
+        rival = _condition_rival(report)
+        out += [rival, ""] if rival else []
+        out += fixed
     cash = _against_cash(report)
     if cash:
         out += ["### 和一直拿标普加现金比", "", *cash, ""]

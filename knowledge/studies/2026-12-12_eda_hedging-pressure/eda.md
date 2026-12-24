@@ -4,6 +4,8 @@
 P7 look · plan: [eda_plan.md](eda_plan.md), committed and pushed before any data run (d69f338) · checks:
 [checks.py](checks.py) → [eda_results.json](eda_results.json) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-061, reason in force: only the question inside one asset class is left open (lead, 2026-12-23).
+
 ## 1. Economic logic
 
 **The payer is real and shows in the positions; whether it pays a premium has not been tested: no return was
@@ -37,6 +39,8 @@ The failure condition that the premium is competed away after 2021 does not show
 0.266 to 0.283.
 
 ## 2. Implications: results
+
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Failure rows refuted by their own line (read each row for which way it was asked):** lean_shrinks_after_2021 (post_2021).

@@ -18,6 +18,8 @@ import pandas as pd
 from plotly.offline import get_plotlyjs
 from scipy.stats import norm
 
+from knowledge.shared.book_chart import BookSpec, book_chart
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
 BOOK = {"trend": "趋势底仓", "core": "朴素核心"}
@@ -117,6 +119,91 @@ def better(res: dict, key: str) -> bool:
     return d("all")[1] > 0 and d("no_2020")[0] > 0 and d("no_autumn_2008")[0] > 0
 
 
+#: the curves of figures 1 to 4 by their id in the lineage registry, and one line on how each is built
+CURVES = {
+    "trend": ("M-010 旧底仓（本页叫趋势底仓）", "记录在案的趋势底仓（rp_trend_book_v1）", "#111"),
+    "core": ("M-020 风险平价核心（本页叫朴素核心）", "同样五袋资产，不做任何择时", "#111"),
+    "A|trend": ("M-245 旧底仓＋A 换国债", "警报响了卖信用债、买波动相同的 IEF，20 个交易日", "#2a78d6"),
+    "A|core": ("M-246 核心＋A 换国债", "同一个动作，放在朴素核心上", "#2a78d6"),
+    "B|trend": ("M-247 旧底仓＋B 加VIXY", "警报期间加净值 1% 的 VIXY，底仓不动", "#eb6834"),
+    "B|core": ("M-248 核心＋B 加VIXY", "同一个动作，放在朴素核心上", "#eb6834"),
+    "two_steps|trend": ("M-249 旧底仓＋分两步减", "参照：先减一半信用债和通胀债，1.10 倍清掉", "#1baf7a"),
+    "two_steps|core": ("M-250 核心＋分两步减", "参照：同一个动作，放在朴素核心上", "#1baf7a"),
+    "deep|trend": ("M-251 旧底仓＋1.10才换", "参照：VIX 到 VIX3M 的 1.10 倍才换国债", "#8a63d2"),
+    "deep|core": ("M-252 核心＋1.10才换", "参照：同一个动作，放在朴素核心上", "#8a63d2"),
+    "60/40": ("M-001 60/40 股债", "SPY 60%、IEF 40%", "#777"),
+    "SPY": ("M-002 一直拿标普 500", "只拿 SPY", "#bbb"),
+}
+
+
+def growth_charts(f: pd.DataFrame, res: dict) -> dict:
+    """Figures 1 to 4 with the shared book chart, from the saved daily returns. All four open at 10% volatility; 3 and 4 are
+    handed in scaled to a 10% deepest fall over the whole period (the k of score.json), cash interest included, which the
+    switch 原样 shows."""
+    titles = {
+        1: (
+            "trend",
+            "vol10",
+            "趋势底仓加动作，同样 10% 波动。打开时画的是扣掉现金利息以后的增长和回撤，所以回撤和表 3（含现金利息）差零点几个百分点",
+        ),
+        2: (
+            "core",
+            "vol10",
+            "朴素核心加动作，同样 10% 波动。打开时画的是扣掉现金利息以后的增长和回撤，所以回撤和表 4（含现金利息）差零点几个百分点",
+        ),
+        3: (
+            "trend",
+            "dd10",
+            "趋势底仓加动作，同样 10% 最大回撤。打开时和别的图一样是同样 10% 波动（和图 1 是同样的线）；点“原样”看本节要看的：每条线整段缩放到最大回撤都是 10%，含现金利息，和表 5 是同一批数",
+        ),
+        4: (
+            "core",
+            "dd10",
+            "朴素核心加动作，同样 10% 最大回撤。打开时和别的图一样是同样 10% 波动（和图 2 是同样的线）；点“原样”看本节要看的：每条线整段缩放到最大回撤都是 10%，含现金利息，和表 6 是同一批数",
+        ),
+    }
+    presets = [
+        ("全程", str(f.index[0].date())),
+        ("从 2008 年秋起", EPISODES["2008"][0]),
+        ("从 2020 年春起", EPISODES["2020"][0]),
+    ]
+    out = {}
+    for n, (book, scale, caption) in titles.items():
+        keys = [book, *(f"{r}|{book}" for r in ROW), "60/40", "SPY"]
+        r = f[keys]
+        if scale == "dd10":
+            curves = res["samples"]["all"]["curves"]
+            r = pd.DataFrame(
+                {
+                    c: f["cash"] + curves[c]["dd10"]["k"] * (f[c] - f["cash"])
+                    for c in keys
+                }
+            )
+        specs = {
+            c: BookSpec(
+                CURVES[c][0],
+                CURVES[c][1],
+                CURVES[c][2],
+                dash="dot" if c.split("|")[0] in ("two_steps", "deep") else "solid",
+                main=c == book,
+            )
+            for c in keys
+        }
+        out[f"F{n}"] = book_chart(
+            r,
+            specs,
+            cash=f["cash"],
+            same_vol="open",
+            presets=presets,
+            element_id=f"bc{n}",
+            fig_label=f"图 {n}",
+            table_label=f"图 {n} 下面的表",
+            caption=caption,
+            include_style=n == 1,
+        )
+    return out
+
+
 def later_power(v: list, years: float) -> float:
     """Chance that the same effect shows up in 2022-01 to 2025-09 (one-sided 5%, normal, effect as seen)."""
     se = (v[2] - v[1]) / 3.92 * np.sqrt(years / 3.75)
@@ -151,15 +238,6 @@ def payload(f: pd.DataFrame, run: dict, res: dict) -> dict:
         for s in CUT
     }
     return {
-        "dates": [str(x.date()) for x in f.index],
-        "cash": [round(float(x) * 1e8) for x in f["cash"]],
-        "ret": {c: [round(float(x) * 1e7) for x in f[c]] for c in keep},
-        "k": {
-            c: {
-                s: res["samples"]["all"]["curves"][c][s]["k"] for s in ("vol10", "dd10")
-            }
-            for c in keep
-        },
         "name": {c: label(c) for c in keep},
         "inter": inter,
         "cut": CUT,
@@ -481,10 +559,11 @@ def main() -> None:
             )
         ),
     }
+    parts.update(growth_charts(f, res))
     for k, v in parts.items():
         assert f"[[{k}]]" in html, k
         html = html.replace(f"[[{k}]]", v)
-    assert not re.search(r"\[\[[A-Z_]+\]\]", html)
+    assert not re.search(r"\[\[[A-Z0-9_]+\]\]", html)
     data = json.dumps(
         payload(f, run, res), separators=(",", ":"), ensure_ascii=False, allow_nan=False
     )

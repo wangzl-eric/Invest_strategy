@@ -12,7 +12,7 @@ findings:
   when: after_stress
   evidence: one_or_two_cases
   use: condition
-- zh: 利差很窄之后平均会再变宽，但把握不大（t 1.67，原先写的 2.37 算错了滞后）；提前换成短期或 BB 级（VCSH、IGSB、HYBB）没有额外好处：3 对里收益波动比之差都更小（−0.22、−0.08、−0.17）。
+- zh: 利差很窄之后平均会再变宽，但把握不大（t 1.67，原先写的 2.37 算错了滞后；很窄的月末只有 38 个，集中在相隔约九年的两段里）；提前换成短期或 BB 级（VCSH、IGSB、HYBB）没有额外好处：3 对里收益波动比之差都更小（−0.22、−0.08、−0.17）。
   where: §8 Conclusion; §9
   product:
   - credit

@@ -42,7 +42,10 @@ _CHANCE = re.compile(
     r"|\bB_?\{?eq\}?|\b0\.[12]0 (?:power|stop|pass) line\b|\b20% (?:power |stop )?line\b"
     r"|\b(?:under|below|reach\w*) (?:the |a |its )?(?:plan's |theme's )?(?:0\.20|20%) line\b"
     r"|\b(?:run|trial|holdout)\b[^.;]{0,60}\(0\.\d+, line 0\.[12]0\b|DX130\b|DX161\b"
-    r"|通过(?:的)?(?:概率|机会|可能)|过关(?:的)?(?:概率|机会)|功效|检验力",
+    r"|(?:\b(?:chances?|probability|odds) (?:of|to) (?:detect\w*|see\w*|find\w*)[^.;]{0,40}"
+    rf"{_NUM})|\b(?:detection|detecting) (?:chance|probabilit)\w*"
+    r"|\bwould (?:only )?(?:see|find|detect)\b[^.;]{0,60}\b(?:one|two|three|1|2|3) (?:times? )?(?:in|out of) (?:ten|five|20|10|100|a hundred)\b"
+    r"|通过(?:的)?(?:概率|机会|可能)|(?:过关|达标|检出|查出来|测出来|看出来)(?:的)?(?:概率|机会|可能性?)|功效|检验力",
     re.I,
 )
 _BETS = re.compile(
@@ -61,6 +64,8 @@ _WORLDS = re.compile(
     r"|\bplanted (?:\w+ ){0,2}?(?:test|check|pattern|signal|effect|timing|IC|k)\b"
     r"|\b\d+ of \d+ (?:worlds|paths|draws|simulations)\b|monte[- ]carlo|noise worlds?"
     r"|(?:block[- ])?bootstrap(?:ped)? \$?p\b|resampl\w+ (?:p\b|markets?|histor|months|returns)"
+    r"|随机(?:生成|造|编)[^。；]{0,12}(?:价格|行情|市场|收益|曲线)|(?:生成|造|编)[^。；]{0,10}随机(?:的)?(?:价格|行情|市场|收益|曲线)"
+    r"|\b(?:random(?:ly generated)?|computer[- ]generated) (?:\w+ )?(?:prices?|markets?|paths?|returns|series)\b"
     r"|(?:合成|模拟|人造|编出来|造出来|假)的?(?:世界|市场|行情|历史|价格|收益)|重抽样|自助法|蒙特卡洛",
     re.I,
 )
@@ -68,7 +73,7 @@ _WORLDS = re.compile(
 _SAID = re.compile(
     r"DX1(?:65|55|56)\b|abolish|no longer (?:a |count|decide|used)|no evidence|not evidence|superseded"
     r"|not a reason|\bhistory:|\(history|(?:are|is|as) history\b|History\.|withdrawn"
-    r"|作废|废除|废掉|取消|现在(?:都)?不用|不再(?:用|是|算|作)|不算(?:证据|理由|数)|不是(?:证据|理由)|旧规矩|（历史|是历史|历史记录",
+    r"|作废|停用|旧办法|只作历史|废除|废掉|取消|现在(?:都)?不用|不再(?:用|是|算|作)|不算(?:证据|理由|数)|不是(?:证据|理由)|旧规矩|（历史|是历史|历史记录",
     re.I,
 )
 # Allowed uses of made-up data: checking that code works says nothing about a market.

@@ -192,5 +192,28 @@ def test_no_number_from_exchange_settles_is_on_the_list() -> None:
 
 
 def test_the_known_places_do_not_grow() -> None:
-    most = {"E-19": 9, "E-20": 4}
+    most = {"E-19": 10, "E-20": 3}  # 10th: IDEA-066, stopped by the owner after a close
     assert {k: len(v) for k, v in known().items() if k in most and len(v) > most[k]} == {}  # fmt: skip
+
+
+# ---------------------------------------------------------------- the attack of 2026-12-24: mistakes that got through
+
+
+def test_a_box_that_stands_in_section_one(say) -> None:
+    # the page of 2026-12-24 opens with "一、先说结论"; its box ends at section two, and section three is no box
+    def of(box: str) -> str:
+        rows = "".join(f"<p>第 {i} 段，讲怎么来的。</p>" for i in range(8))
+        return (
+            f"<h1>x</h1><h2>一、先说结论</h2><p>这条规则的夏普 {box}。</p>{rows}"
+            f"<h2>二、图</h2><p>按月算，夏普 0.31。</p><h2>三、细账</h2><p>另一本账的夏普 0.77。</p>{rows}"
+        )
+
+    top = [h for h in say(page=of("0.31")) if "top of the page" in h.what]
+    assert not top
+    top = [h for h in say(page=of("0.55")) if "top of the page" in h.what]
+    assert len(top) == 1 and "0.55" in top[0].what
+
+
+def test_a_model_id_that_is_not_registered_anywhere_on_the_page(say) -> None:
+    hits = say(page="<h1>x</h1><p>对照是 M-998 等权组合。</p>")
+    assert any(h.kind == "E-20" and "M-998" in h.what for h in hits)
