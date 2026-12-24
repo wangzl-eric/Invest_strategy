@@ -77,7 +77,7 @@ $$D_{t+1}=a+bS_t+cU_{t+1}+d_1M^{3}_t+d_2M^{12}_t+d_3U_t+d_4C_t+e_{t+1}\qquad(2)$
 | | Look 1 | Look 2 | What it can do |
 |---|---|---|---|
 | Money | Dollars, currency not hedged | Local money above own short rate, close to hedged | **The largest difference.** Look 1 holds the currency move of the next month as well. If a dollar fall goes on, look 1 gains with no effect in shares; if it turns, look 1 can stop the work although the share effect is there |
-| Dollar index | Broad: about 26 currencies, emerging markets included, today's weights | Ten rich currencies, weights of 1972 to 1976 | Other months get the switch; emerging currencies fall hardest in crises |
+| Dollar index | Broad: about 26 currencies, emerging markets included, weights that change every year | Ten rich currencies, weights of 1972 to 1976 | Other months get the switch; emerging currencies fall hardest in crises |
 | Index value | One day | Perhaps a week's average | Differs only when the 13-week change is near zero |
 | Holding | Funds: fees, New York close, limits on the largest shares | Paper portfolios at local closes, before New York closes | Look 2 is too good by fees and taxes. A US move on the last afternoon reaches the five a month late; $U_t$ in (2) takes out part of it |
 | US side | SPY; large firms | The whole US market | Small |
