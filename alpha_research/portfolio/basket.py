@@ -126,7 +126,7 @@ class Weighting:
 
 #: A new method is one more line here. The order is the menu's.
 WEIGHTINGS: Dict[str, Weighting] = {
-    "equal_vol": Weighting("风险平分", "每条先调到同样的起伏，再平分", _halves),
+    "equal_vol": Weighting("风险平分", "每条先调到同样的起伏，再平分；常一起动的几条，风险会叠在一起", _halves),
     "equal_risk": Weighting("算上相关性", "常常一起涨跌的几条，合起来占一份", _by_risk),
 }
 DEFAULT = "equal_vol"

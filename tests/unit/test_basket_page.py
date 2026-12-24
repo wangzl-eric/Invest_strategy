@@ -297,7 +297,9 @@ def world(tmp_path, monkeypatch):
 
 def seen(html: str) -> str:
     """What a reader sees: no tags, no scripts."""
-    html = re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S)
+    html = re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S).replace(
+        "<wbr>", ""
+    )  # a place to break, not seen
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
 
 
@@ -789,7 +791,7 @@ def test_an_address_opens_the_basket_it_names(world):
     assert (
         '<input type="hidden" name="w" value="equal_vol" form="rh-bk">' in html
     )  # an old way
-    assert "只能比较，不能加：要做空 ETF，账户只能做多；要放就放只做多的那本。" in seen(html)
+    assert "只能比较，不能加：要做空 ETF，账户只能做多；账户里放得进的是只做多的那本。" in seen(html)
     assert "点一条策略，马上看它值不值得加进现有池子。" in seen(ask(world, "go=1"))
 
 
@@ -800,6 +802,11 @@ def test_a_long_short_book_is_told_once_what_it_is_for(world):
     assert "只能比较，不能加：要做空 ETF，账户只能做多" in seen(sentence)
     both = seen(sentence + " ".join(basket._remarks(r)))
     assert both.count("要做空 ETF") == 1
+    two = worked(
+        world, POOL, SHORT, LONG
+    )  # with a second newcomer the headline gives no reason: the remark does
+    sentence, _ = basket._headline(two)
+    assert seen(sentence + " ".join(basket._remarks(two))).count("要做空 ETF") == 1
     # nothing on the page is a number of our decisions or a name from the code
     html = seen(ask(world, f"go=1&all=1&s={POOL}&s={SHORT}&s={LONG}&s=IDEA-903"))
     assert not re.search(r"DX\d|n_trials|没通过或还没检验[，。]", html)
@@ -1140,7 +1147,7 @@ def test_a_strategy_held_far_beyond_its_saved_size_is_named_with_how_it_gets_the
     now, most = r.held.times["a"], r.held.most["a"]
     assert now > 3 and r.held.most["b"] < 3
     text = seen(basket._borrow(r))
-    assert f"「a」要借钱放大到 {now:.1f} 倍（历史上最多 {most:.1f} 倍）。" in text
+    assert f"为了把波动调到一年 10%，「a」要借钱放大到 {now:.1f} 倍（历史上最多 {most:.1f} 倍）。" in text
     assert "「b」" not in text and "保证金" not in text
     assert "借钱只按国库券利率算，实际会更贵" in seen(basket._how(r, 1, ""))
     r = basket.work([item("x", calm, funded=False)], [], None, None, "equal_vol")
@@ -1155,7 +1162,9 @@ def test_a_strategy_held_far_beyond_its_saved_size_is_named_with_how_it_gets_the
     )
     now, most = r.held.times["c"], r.held.most["c"]
     assert now < 1 < 3 < most
-    assert f"「c」现在只拿 {now:.1f} 倍，历史上最多要借钱放大到 {most:.1f} 倍。" in seen(basket._borrow(r))
+    assert f"「c」现在只拿 {now:.1f} 倍（为了把波动调到一年 10%），历史上最多要借钱放大到 {most:.1f} 倍。" in seen(
+        basket._borrow(r)
+    )
 
 
 def test_a_month_in_which_a_strategy_could_not_be_sized_is_told(world):
@@ -1630,6 +1639,13 @@ def test_a_number_that_shows_as_zero_has_no_sign():
     assert basket._two(np.nan) == basket._signed(None) == "—"
 
 
+def test_every_number_shows_a_true_minus_sign(world):
+    """In the page as it comes and as a part of it comes: no hyphen stands where a minus belongs."""
+    keys = f"go=1&all=1&s={POOL}&s={LONG}&s={SHORT}"
+    for text in (seen(ask(world, keys)), seen(ask(world, f"part=1&{keys}"))):
+        assert "−" in text and not basket._SIGN.search(text)
+
+
 def test_the_chart_is_the_shared_one_with_registered_names(world, tmp_path):
     html = ask(world, f"go=1&s={POOL}&s={LONG}")
     saved = tmp_path / "2026-12-23_IDEA-902_假数据_策略回测.html"
@@ -1724,8 +1740,11 @@ def test_a_button_carries_the_basket_it_stands_for(world):
     this = {"s": [POOL, LONG], "w": "equal_vol"}
     asked = f"part=1&go=1&s={POOL}&s={LONG}"
     assert Buttons(ask(world, asked)).got == [("keep", this)]
+    assert '<a class="rh-bkkeptlink"' not in ask(world, asked)  # nothing is saved yet
     send(world, "keep", [POOL, LONG])
     assert Buttons(ask(world, asked)).got == [("drop", this)] * 2  # and on the list
+    saved = '<a class="rh-bkkeptlink" href="#rh-bkkept">存下的篮子（1）</a>'  # beside the button, into the fold below
+    assert saved in ask(world, asked)
 
 
 def test_reading_never_writes(world):
@@ -1780,7 +1799,7 @@ def test_a_basket_is_kept_with_what_the_page_showed_and_can_be_taken_off(world):
     assert f"{keep['at'][:10]} 存，风险平分，2016–2019" in seen(other)
     again = f"/basket?go=1&amp;w=equal_vol&amp;s={POOL}&amp;s={LONG}"
     assert f'href="{again}"' in other
-    assert '<div class="rh-bkkept">' in other  # with widths of its own
+    assert '<div class="rh-bkkept" id="rh-bkkept">' in other  # with widths of its own
     assert send(world, "drop", keys) == (200, {"ok": True, "new": True})
     assert send(world, "drop", keys) == (200, {"ok": True, "new": False})
     assert "还没有存过" in seen(ask(world))
@@ -1815,7 +1834,9 @@ def test_a_kept_basket_keeps_the_replays_number_too(world):
         (after, f"{r.sold:.2f} 纸面 {after['basket']['sharpe']:.2f}"),
         (before, f"{before['basket']['sharpe']:.2f}"),
     ):
-        pool, fell = x["pool"]["sharpe"], f"{100 * x['basket']['max_dd']:.1f}%"
+        pool, fell = x["pool"]["sharpe"], f"{100 * x['basket']['max_dd']:.1f}%".replace(
+            "-", "−"
+        )
         assert (
             f" 存，{bk.WEIGHTINGS[x['w']].zh}，2016–2019 {shown} {pool:.2f} {fell} "
             in text
@@ -2097,8 +2118,8 @@ RUN_THE_SCRIPT = """
 const html=require('fs').readFileSync(0,'utf8');
 const look=html.match(/data-look="([^"]*)"/)[1].replace(/&quot;/g,'"');
 const none={addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[]};
-const el={...none,querySelector:q=>q==='[data-look]'?{getAttribute:()=>look}:null};
-global.window={fetch:1,addEventListener(){}};
+const el={...none,style:{},getBoundingClientRect:()=>({top:0}),querySelector:q=>q==='[data-look]'?{getAttribute:()=>look}:null};
+global.window={fetch:1,innerHeight:900,addEventListener(){}};
 global.document={getElementById:id=>id==='bkchart_fig'?null:el,querySelector:()=>null};
 global.fetch=(url,o)=>{console.log(JSON.stringify([url,o]));return new Promise(()=>{});};
 (0,eval)(process.argv[1]);
@@ -2557,7 +2578,7 @@ def test_a_book_that_moves_against_the_pool_is_not_said_to_move_with_it(world):
     limited(world)
     html = ask(world)
     assert why_of(html, mirror) == "和池子反着动得太紧"
-    assert re.search(r"一起动 -0\.9\d，不论正负，大小低于 0\.4 才算", seen(line_of(html, mirror)))
+    assert re.search(r"一起动 −0\.9\d，不论正负，大小低于 0\.4 才算", seen(line_of(html, mirror)))
 
 
 def test_two_numbers_that_print_the_same_under_a_cross_get_the_decimals_that_tell_them_apart():
@@ -2567,6 +2588,8 @@ def test_two_numbers_that_print_the_same_under_a_cross_get_the_decimals_that_tel
         before={"max_dd": -0.2712, "sharpe": 0.5012},
         after={"max_dd": -0.2740, "sharpe": 0.4988},
         idle=0,
+        first="2016-01-31",
+        last="2019-12-31",
     )
     said = seen(basket._ticks_html(basket.Fit((False, False, False), a, False), 0.4))
     assert (
@@ -2641,7 +2664,7 @@ def test_the_three_ticks_are_read_from_the_whole_share_replay_where_there_is_one
     )  # in whole shares it lost
     html = ask(world)
     assert good not in group_of(html) and why_of(html, good) in ("回撤会更深", "收益会被拖低")
-    assert "（都调到 10% 波动，按整股买卖）" in seen(line_of(html, good))
+    assert "（都调到 10% 波动，按整股买卖，从 2016 年 1 月比到" in seen(line_of(html, good))
     replayed(world.data, "signal_runs/sig_906/h1", top_25=made_up(11, 2.0, 0.08))
     html = ask(world)
     assert good in group_of(html) and "，按整股买卖" in seen(line_of(html, good))

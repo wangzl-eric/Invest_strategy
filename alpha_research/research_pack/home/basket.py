@@ -983,6 +983,19 @@ def _no(x: Any) -> bool:
     return x is None or not math.isfinite(float(x))
 
 
+_SIGN = re.compile(
+    r"(?<![\w./-])-(?=\d)", re.ASCII
+)  # a sign, not the hyphen of a date or of a card's number
+_UNSEEN = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<[^>]*>)", re.S)
+
+
+def _true_minus(html: str) -> str:
+    """The page with the true minus sign in every number a reader sees; tags, scripts and styles stay as they are."""
+    parts = _UNSEEN.split(html)
+    parts[::2] = [_SIGN.sub("−", x) for x in parts[::2]]
+    return "".join(parts)
+
+
 def _plain(said: str) -> str:
     """A number that shows as zero has no sign."""
     return said if said.strip("+-0.%") else said.lstrip("+-")
@@ -1028,7 +1041,7 @@ ROWS = (
 )
 #: the three that stand on top, large
 SCORE = (
-    ("每冒一份风险赚多少<small>夏普</small>", "sharpe", _two, "num"),
+    ("每冒一份风险<wbr>赚多少<small>夏普</small>", "sharpe", _two, "num"),
     ("最多跌多少", "max_dd", _pct, "pct"),
     ("股市大跌时，平均每月", "bad", _pct, "pct"),
 )
@@ -1083,7 +1096,7 @@ def _compare(i: Item) -> str:
     """Why a book cannot be held as it stands, and which one can."""
     if NO_WEIGHTS in i.what:
         return f"{NO_WEIGHTS}，看不出做没做空"
-    return "要做空 ETF，账户只能做多" + "；要放就放只做多的那本" * i.long_too
+    return "要做空 ETF，账户只能做多" + "；账户里放得进的是只做多的那本" * i.long_too
 
 
 def _unsettled(state: str) -> str:
@@ -1227,25 +1240,38 @@ def _knob(mine: Any, pool: Any, step: float) -> float:
     return min(1.0, max(0.0, NOTCH + (float(mine) - float(pool)) / step / DOTS))
 
 
+def _beyond(mine: Any, pool: Any, step: float) -> str:
+    """The knob's further classes where the basket is off the scale: an arrow then says that it goes further."""
+    if _no(mine) or _no(pool):
+        return ""
+    at = NOTCH + (float(mine) - float(pool)) / step / DOTS
+    return " bkfar" if at > 1 else " bkfar bkdown" if at < 0 else ""
+
+
 def _score(r: Result) -> str:
     """The basket on three scales, a knob each, with the present pool's notch at the same place on all three: right of it
     is better. The two numbers stand beside each scale, for the eye and for a screen reader alike.
     """
-    first, _ = _speaks(r)
+    first, paper = _speaks(r)
     against = bool(r.pool) and not r.itself
     who = "现有池子" if r.itself else "这个篮子"
 
     def row(zh: str, key: str, show: Callable[[Any], str], kind: str) -> str:
         mine = first if key == "sharpe" else r.table.at["basket", key]
+        if (
+            key == "sharpe" and paper is not None
+        ):  # the whole-share one speaks: the tables' first line is on paper
+            zh = zh.replace(
+                "<small>夏普</small>", f'<small class="bklow">夏普，{WHOLE}</small>'
+            )
         data = (
             "" if _no(mine) else f' data-n="{key}" data-v="{mine:.6f}" data-f="{kind}"'
         )
         rail = old = ""
         if against:
             k = _knob(mine, r.table.at["pool", key], STEPS[key])
-            rail = (
-                '<i class="bktrail"></i><i class="bknotch"></i><i class="bkknob"></i>'
-            )
+            far = _beyond(mine, r.table.at["pool", key], STEPS[key])
+            rail = f'<i class="bktrail"></i><i class="bknotch"></i><i class="bkknob{far}"></i>'
             old = f'<dd class="bkold"><span class="bksr">现有池子 </span><b>{show(r.table.at["pool", key])}</b></dd>'
         else:
             k, rail = NOTCH, '<i class="bknotch"></i>' if r.itself else ""
@@ -1281,9 +1307,16 @@ def _remarks(r: Result) -> List[str]:
     said = []
     if r.months < bk.SHORT_MONTHS:
         said.append(f"能比的只有 {r.months} 个月，上面的数都很不准。")
+    one = (
+        len({_verdict(i, a, real) for i, a, real in r.added}) == 1
+    )  # one verdict: the headline gives its reason
     for i in r.chosen:
-        if not i.held and not any(
-            x is i and _verdict(i, a, real)[1] == _compare(i) for x, a, real in r.added
+        if not i.held and not (
+            one
+            and any(
+                x is i and _verdict(i, a, real)[1] == _compare(i)
+                for x, a, real in r.added
+            )
         ):
             said.append(f"{_call(i)}只能拿来比较：{_compare(i)}。")
     new = {i.key for i, _, _ in r.added}
@@ -1368,6 +1401,9 @@ def _split(r: Result) -> str:
     return f'<section class="bksplit">{head}{_borrow(r)}</section>'
 
 
+FOR_TEN = "（为了把波动调到一年 10%）"  # what a book is held larger or smaller for
+
+
 def _borrow(r: Result) -> str:
     """One plain line for each strategy held at more than 3 times its saved size, and for one that could not be sized."""
     h, said = r.held, []
@@ -1375,12 +1411,18 @@ def _borrow(r: Result) -> str:
         now, most = float(h.times[i.name]), float(h.most[i.name])
         if most > 3:
             loan = "要借钱放大到" if i.funded else "要靠保证金放大到"
-            if now > 3:
-                said.append(f"{_call(i)}{loan} {now:.1f} 倍（历史上最多 {most:.1f} 倍）。")
+            if now > 3:  # the reason first: two brackets would stand back to back
+                said.append(
+                    f"为了把波动调到一年 10%，{_call(i)}{loan} {now:.1f} 倍（历史上最多 {most:.1f} 倍）。"
+                )
             elif now > 1:
-                said.append(f"{_call(i)}现在放大到 {now:.1f} 倍，历史上最多{loan} {most:.1f} 倍。")
+                said.append(
+                    f"{_call(i)}现在放大到 {now:.1f} 倍{FOR_TEN}，历史上最多{loan} {most:.1f} 倍。"
+                )
             else:  # held at less than its saved size now: "enlarged to 0.4 times" would read as a mistake
-                said.append(f"{_call(i)}现在只拿 {now:.1f} 倍，历史上最多{loan} {most:.1f} 倍。")
+                said.append(
+                    f"{_call(i)}现在只拿 {now:.1f} 倍{FOR_TEN}，历史上最多{loan} {most:.1f} 倍。"
+                )
         if h.idle[i.name]:
             said.append(
                 f"有 {h.idle[i.name]:.0f} 个月，{_call(i)}前 {bk.WINDOW} 个月一直空仓，没法定大小，那几个月不拿它。"
@@ -1399,12 +1441,12 @@ def _start_control(r: Result) -> str:
     if len(firsts) < 2:
         return ""
     return (
-        '<div class="bkstart"><label for="bkrange">图从哪天算起</label>'
+        '<div class="bkstart"><label for="bkrange">图从哪个月算起</label>'
         f'<input type="range" id="bkrange" min="0" max="{len(firsts) - 1}" value="0" step="1"'
-        f' data-d="{esc(json.dumps(firsts))}" aria-valuetext="{firsts[0]}">'
-        f'<output id="bkfromsay">{firsts[0]}</output>'
+        f' data-d="{esc(json.dumps(firsts))}" aria-valuetext="{firsts[0][:7]}">'
+        f'<output id="bkfromsay">{firsts[0][:7]}</output>'
         # moving the start restarts the chart and its table only: say so, or the sentence above seems to contradict it
-        '<span class="bkfromnote" hidden>只有图和下面的起点表从这天起算；上面的结论和三个数仍按全部年份</span></div>'
+        '<span class="bkfromnote" hidden>只有图和下面的起点表从这个月起算；上面的结论和三个数仍按全部年份</span></div>'
     )
 
 
@@ -1445,7 +1487,7 @@ def _chart(r: Result) -> Tuple[str, str, str]:
         element_id="bkchart",
         fig_label="图",
         table_label="表",
-        caption="1 元长成多少（超过现金的部分，样本内）",
+        caption=f"1 元长成多少（超过现金的部分，{'每' if len(specs) > 1 else '这'}条线都调到一年波动 10%，样本内）",
         compact=True,  # as on a card's own page (G284): on a phone its table has a row per number
     )
     table, run = frag.index('<p class="bc-cap">表　'), frag.index("<script>")
@@ -1513,7 +1555,7 @@ def _each(r: Result, links: page.Links) -> str:
         for i in r.chosen
     ]
     head = ["", "占多少钱", "占多少风险", "现在放大", "最多放大", "每份风险赚多少", WHOLE, "最多跌多少", "存下来的年份"]
-    return page._table(head, rows, 1)
+    return f'<div class="bkeach">{page._table(head, rows, 1)}</div>'
 
 
 def _named(i: Item, links: page.Links) -> str:
@@ -1738,7 +1780,10 @@ def _how(r: Result, looked: int, base: str) -> str:
     mine = [
         f"前{wait}用来量波动，所以从 {first_ym}开始算；到 {last_ym}，{r.months} 个月，样本内。"
         "图上每条线都调到一年 10% 波动，冒的险一样，越陡越好。",
-        ("上面三条横轨：橙线是现有池子（同样调到一年 10% 波动），往右是更好；一个点是夏普 0.1、最深回撤 2.5 个点、" "股市大跌时 1 个点。")
+        (
+            "上面三条横轨：橙线是现有池子（同样调到一年 10% 波动），往右是更好；一个点是夏普 0.1、最深回撤 2.5 个点、"
+            "股市大跌时 1 个点；蓝点里是箭头时，实际超出了这条尺子。"
+        )
         * bool(r.pool and not r.itself),
         *basis,
         f"上面那个夏普是按小账户实际买卖算的（两个里取低的），纸面 {_two(paper)}。" if paper is not None else "",
@@ -1798,6 +1843,9 @@ def _how(r: Result, looked: int, base: str) -> str:
         (
             "每个数是什么",
             "每份风险赚多少：每冒一份险，比现金多赚几份，也叫夏普。",
+            "最多跌多少：超过现金的部分，从前面的最高点往下掉得最深的一次，也叫最大回撤。",
+            "t：扣掉池子后一年多给的，是它标准误差的几倍；越大越不像运气。",
+            "一份账：一条策略按一种做法跑出来的一串每日收益。",
             "股市大跌时：标普 500 跌得最多的那十分之一月份"
             + (f"（这里是 {r.bad_months} 个月）" if r.bad_months else "")
             + "里，平均每月赚赔多少。",
@@ -1981,13 +2029,14 @@ def _kept_html(
     if lost:
         body += f'<p class="bkwarn">存篮子的文件里有 {lost} 行读不出来，没有算进来。</p>'
     said = "存下来只是方便以后再看，不会改策略池。" if rows else "还没有存过。存下来只是方便以后再看，不会改策略池。"
-    return f'<div class="bkkept"><h3>存下的篮子</h3>{body}<p>{said}</p></div>'
+    return f'<div class="bkkept" id="rh-bkkept"><h3>存下的篮子</h3>{body}<p>{said}</p></div>'
 
 
-def _actions(button: str, looked: int) -> str:
+def _actions(button: str, looked: int, saved: int = 0) -> str:
     """Under the answer's column: keep this basket; from the sixth basket looked at on, how many have been."""
     many = f"<span>到现在看过 {looked} 个不同的篮子：看得越多，最好的那个越可能只是运气。</span>" * (looked >= 6)
-    return f'<div class="bkacts">{button}{many}</div>'
+    back = f'<a class="bkkeptlink" href="#rh-bkkept">存下的篮子（{saved}）</a>' * (saved > 0)
+    return f'<div class="bkacts">{button}{back}{many}</div>'
 
 
 def _marked(
@@ -2188,8 +2237,8 @@ class Desk:
         gone = [k for k in keys if k not in there]
         out = self._results(cards, chosen, method, everything, gone, links, fits)
         if "part" in asked:
-            return page.scope(out)
-        return self._whole(
+            return _true_minus(page.scope(out))
+        whole = self._whole(
             v,
             links,
             cards,
@@ -2201,6 +2250,7 @@ class Desk:
             limit,
             unread,
         )
+        return _true_minus(whole)
 
     def _results(
         self, cards, chosen, method, everything, gone, links, fits: Fits
@@ -2227,7 +2277,7 @@ class Desk:
                 sentence, proof = _headline(r)
                 private = bool(r.private)
                 said += (
-                    f'<h2 class="bksay">{sentence}</h2>{proof}<a class="bkjump" href="#rh-bk">换一条策略</a>'
+                    f'<h2 class="bksay">{sentence}</h2>{proof}<a class="bkjump" href="#rh-bk">去挑策略</a>'
                     f"{_only_here(r)}{_score(r)}{_mind(r)}"
                     f'<div class="bcw bkpic" data-short="{esc(json.dumps(SHORT, ensure_ascii=False))}">'
                     f"{_start_control(r)}{picture}</div>{_split(r)}"
@@ -2239,6 +2289,7 @@ class Desk:
                         else _button("keep", "存下这个篮子", keys, method)
                     ),
                     looked,
+                    len(kept),
                 )
                 numbers, how = _numbers(r, table, links), _how(r, looked, links.base)
             except bk.BasketError as exc:
@@ -2520,7 +2571,9 @@ def _ticks_html(f: Fit, limit: float) -> str:
     )
     how = WHOLE if f.replayed else "纸面"
     idle = f"有 {a.idle} 个月它一直空仓，量不出波动，这些月先不放。" if a.idle else ""
-    return f'<p>放进现有池子（都调到 10% 波动，{how}）：</p><ul class="bkticks">{said}</ul>' + (
+    since, until = (f"{d[:4]} 年 {int(d[5:7])} 月" for d in (a.first, a.last))
+    lead = f"放进现有池子（都调到 10% 波动，{how}，从 {since}比到 {until}）："
+    return f'<p>{lead}</p><ul class="bkticks">{said}</ul>' + (
         f"<p>{idle}</p>" if idle else ""
     )
 
@@ -2584,9 +2637,12 @@ def _line_html(
     ]
     if own:
         said.append(f"<p>{own}</p>")
+    shown = " open" * any(
+        i.key in ticked for i in more
+    )  # a book ticked under 说明 is not hidden
     return (
-        f'<li class="bkl">{line}<details data-k="bk-l-{esc(c.card or c.short)}">'
-        f'<summary aria-label="{esc(name)}：细节"></summary><div class="bkmore">{"".join(said)}</div></details></li>'
+        f'<li class="bkl">{line}<details data-k="bk-l-{esc(c.card or c.short)}"{shown}>'
+        f'<summary aria-label="{esc(name)}：说明">说明</summary><div class="bkmore">{"".join(said)}</div></details></li>'
     )
 
 
@@ -2630,12 +2686,12 @@ def _shelf_html(
         '<p class="bklive" id="rh-bklive" role="status"></p>'
         + (f'<p class="bkwarn">这里不全：{esc(why)}。</p>' if why else "")
         + '<div class="bklist">'
-        f'<input type="checkbox" class="sbx" id="rh-bkall" name="all" value="1"{" checked" if everything else ""}>'
         + "".join(tier(k) for k in ("pool", "pass"))
         + _group_html(cards, group, ticked, links, fits, limit, unread)
         + tier("base")
-        + f'<a class="bkreset" href="/basket" data-pool="{esc(json.dumps(pool))}">恢复成现有池子</a>'
+        + f'<a class="bkreset" href="/basket" data-pool="{esc(json.dumps(pool))}" data-way="{bk.DEFAULT}">恢复成现有池子</a>'
         + (
+            f'<input type="checkbox" class="sbx" id="rh-bkall" name="all" value="1"{" checked" if everything else ""}>'
             f'<div class="gtools"><label class="swt" for="rh-bkall">{switch}（{rest}）</label></div>'
             + tier("rest")
             if rest
@@ -2711,6 +2767,8 @@ html, body { background: var(--desk-ground); }
 .rh .rh-bkpick { grid-area: list; align-self: start; position: sticky; top: var(--bktop, 96px);
   max-height: calc(100vh - var(--bktop, 96px) - 8px); overflow-y: auto; padding: 2px; scrollbar-width: thin;
   scrollbar-color: var(--desk-well) transparent; }
+.rh .rh-bkpick::after { content: ""; display: block; position: sticky; bottom: -2px; height: 44px; margin-top: -4px;
+  background: linear-gradient(transparent, var(--desk-ground) 85%); pointer-events: none; }
 .rh .rh-bkcols p.rh-bklive { font-size: var(--desk-size-small); color: var(--desk-ink2); }
 .rh .rh-bkt { list-style: none; display: flex; flex-direction: column; gap: var(--desk-gap-2); margin: 0 0 var(--desk-gap-5); padding: 0; }
 .rh .rh-bkl { position: relative; background: var(--desk-sheet); border-radius: 28px; }
@@ -2730,9 +2788,9 @@ html, body { background: var(--desk-ground); }
 .rh .rh-bkcols input[type=checkbox]:not(.rh-sbx):checked { background-color: var(--desk-accent);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9.5 7.5 13 14.5 5.5' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .rh .rh-bkl > details { margin: 0; border: 0; background: none; }
-.rh .rh-bkl > details > summary { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; padding: 0; line-height: 30px;
-  text-align: center; border-radius: 50%; color: var(--desk-ink2); cursor: pointer; }
-.rh .rh-bkl > details > summary:hover { background: var(--desk-accent-soft); }
+.rh .rh-bkl > details > summary { display: flex; align-items: center; gap: 4px; width: max-content; min-height: 32px;
+  margin: -4px 12px 8px auto; padding: 0 14px 0 12px; border-radius: var(--desk-corner-round); background: var(--desk-accent-soft);
+  color: var(--desk-accent-dark); font-size: var(--desk-size-small); line-height: 1.5; cursor: pointer; }
 .rh .rh-bkl > details > summary::before { margin: 0; }
 .rh .rh-bkmore { padding: 0 16px 14px 24px; font-size: var(--desk-size-small); color: var(--desk-ink2); }
 .rh .rh-bkmore p + p { margin-top: 4px; }
@@ -2773,7 +2831,7 @@ html, body { background: var(--desk-ground); }
 .rh .rh-bkcols p.rh-bkonly { margin-top: 10px; font-size: var(--desk-size-small); color: var(--desk-warn); }
 
 /* the three scales: the pool's notch at one place on all of them, right of it is better */
-.rh .rh-bkcols p.rh-bkwho, .rh .rh-bkrow { display: grid; grid-template-columns: 224px minmax(0, 1fr) 104px 88px; column-gap: 12px; }
+.rh .rh-bkcols p.rh-bkwho, .rh .rh-bkrow { display: grid; grid-template-columns: 224px minmax(0, 1fr) 136px 92px; column-gap: 16px; }
 .rh .rh-bkcols p.rh-bkwho { margin-top: var(--desk-gap-5); align-items: center; font-size: var(--desk-size-small); color: var(--desk-ink2); }
 .rh .rh-bkwho > span { justify-self: end; white-space: nowrap; }
 .rh .rh-bkwho > span::before { content: ""; display: inline-block; margin-right: 6px; vertical-align: -1px; }
@@ -2911,15 +2969,33 @@ html, body { background: var(--desk-ground); }
 .rh .rh-bkcols .rh-bkhow p { font-size: var(--desk-size-small); color: var(--desk-ink2); }
 .rh .rh-bkcols .rh-bkhow p + p { margin-top: 6px; }
 
+.rh .rh-bkrow dt small.rh-bklow { display: block; margin-left: 0; }
+.rh .rh-bkknob.rh-bkfar::after { left: 7px; top: 10px; width: 7px; height: 7px; border-radius: 0; background: none;
+  border-top: 3px solid #fff; border-right: 3px solid #fff; transform: rotate(45deg); }  /* off the scale */
+.rh .rh-bkknob.rh-bkfar.rh-bkdown::after { left: 13px; transform: rotate(-135deg); }
+.rh .rh-bkkeptlink { font-size: var(--desk-size-small); color: var(--desk-accent-dark); }
+.rh .rh-bkkept { scroll-margin-top: 96px; }
+.rh .rh-bkeach small { white-space: normal; min-width: 7em; }
+.rh .rh-bkeach td:last-child { white-space: normal; }
+.rh .rh-bkpick .rh-gtools .rh-swt { color: var(--desk-ink); }
+.rh .rh-bkpick .rh-gtools .rh-swt::before { width: 34px; height: 20px; flex: none; border: 1px solid var(--desk-ink2);
+  border-radius: 11px; box-shadow: none;
+  background: radial-gradient(circle at 10px 10px, var(--desk-ink2) 6px, transparent 7px) var(--desk-sheet); }
+.rh .rh-bkpick .rh-sbx:checked ~ .rh-gtools .rh-swt::before { border-color: var(--desk-accent); box-shadow: none;
+  background: radial-gradient(circle at 24px 10px, #fff 6px, transparent 7px) var(--desk-accent); }
 @media (min-width: 761px) {
   .rh .rh-bkpic .bc-key { display: none; }  /* each line is named where it ends */
 }
 @media (min-width: 1101px) {
   .rh .rh-panes, .rh .rh-top .rh-in { padding-left: var(--desk-side); padding-right: var(--desk-side); }
 }
+@media (min-width: 761px) and (max-width: 1280px) {  /* the rail keeps its length on a narrow desktop */
+  .rh .rh-bkcols p.rh-bkwho, .rh .rh-bkrow { grid-template-columns: 200px minmax(0, 1fr) 136px 92px; column-gap: 12px; }
+}
 @media (max-width: 1100px) {
   .rh .rh-bkcols { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "out" "list"; grid-template-rows: auto; }
   .rh .rh-bkpick { position: static; max-height: none; overflow: visible; margin-top: var(--desk-gap-5); scroll-margin-top: 96px; }
+  .rh .rh-bkpick::after { display: none; }
   .rh a.rh-bkjump { display: inline-block; margin-top: 12px; padding: 9px 16px; border-radius: var(--desk-corner-key);
     background: var(--desk-accent-soft); font-size: var(--desk-size-small); font-weight: 600; }
 }
@@ -2931,7 +3007,7 @@ html, body { background: var(--desk-ground); }
   .rh .rh-bkhead h1 { font-size: 24px; }
   .rh .rh-bkout { padding: 22px 16px 24px; border-radius: 24px; }
   .rh .rh-bksay { font-size: 24px; }
-  .rh .rh-bkcols p.rh-bkwho, .rh .rh-bkrow { grid-template-columns: minmax(0, 1fr) 84px 72px; column-gap: 8px; }
+  .rh .rh-bkcols p.rh-bkwho, .rh .rh-bkrow { grid-template-columns: minmax(0, 1fr) 112px 72px; column-gap: 8px; }
   .rh .rh-bkme { grid-column: 2; }
   .rh .rh-bkpool { grid-column: 3; }
   .rh .rh-bkme.rh-bkpool { grid-column: 2; }
@@ -2949,9 +3025,18 @@ html, body { background: var(--desk-ground); }
   .rh .rh-bkcols p.rh-bklegend { margin-left: 0; }
   .rh .rh-bkcols .rh-bkshare p { grid-column: 1; }
   .rh .rh-bkstart { justify-content: flex-start; }
-  .rh .rh-bkl > details > summary { width: 40px; height: 40px; line-height: 40px; right: 2px; top: 2px; }
-  .rh .rh-bki { padding-right: 44px; }
+  .rh .rh-bkl > details > summary { min-height: 40px; }
   .rh .rh-bkseg span { padding: 9px 18px; }
+  .rh .rh-bkknob.rh-bkfar::after { left: 5px; top: 8px; width: 6px; height: 6px; border-width: 2px 2px 0 0; }
+  .rh .rh-bkknob.rh-bkfar.rh-bkdown::after { left: 11px; }
+  .rh .rh-bkbody td, .rh .rh-bkbody th { padding-left: 5px; padding-right: 5px; }
+  .rh .rh-bkbody td small { white-space: normal; }
+  .rh .rh-bkbody td:first-child, .rh .rh-bkbody th:first-child { position: sticky; left: 0; z-index: 1; min-width: 6.5em;
+    white-space: normal; background: var(--desk-sheet); }  /* the row's name stays while the numbers scroll */
+  .rh .rh-bkbody th:first-child { background: var(--bg2); }
+  .rh .rh-bkbody .rh-scroll { background:
+    linear-gradient(to left, var(--desk-sheet) 40%, transparent) right / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%, rgba(16, 24, 40, 0.22), transparent) right / 14px 100% no-repeat scroll; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rh .rh-bkres { transition: none; }
@@ -2964,8 +3049,23 @@ SCRIPT = """
 (function(){
   var form = document.getElementById("rh-bk"), out = document.getElementById("rh-bkout");
   var live = document.getElementById("rh-bklive");
+  // the true minus sign also in what the browser writes: the chart's hover boxes and tables, the moving numbers
+  var SIGN = /(^|[^A-Za-z0-9_./-])-(?=[0-9])/g;
+  function minus(n){
+    if (n.nodeType === 3 && !/^(SCRIPT|STYLE)$/.test(n.parentNode && n.parentNode.nodeName)) {
+      var t = n.nodeValue.replace(SIGN, "$1\u2212"); if (t !== n.nodeValue) n.nodeValue = t;
+    } else if (n.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(n.nodeName)) Array.prototype.forEach.call(n.childNodes, minus);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function(list){
+      list.forEach(function(m){
+        if (m.type === "characterData") minus(m.target); else Array.prototype.forEach.call(m.addedNodes, minus);
+      });
+    }).observe(document.body, {subtree: true, childList: true, characterData: true});
+    minus(document.body);
+  }
   if (!form || !out || !window.fetch) return;
-  var turn = 0, wait = 0, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var turn = 0, wait = 0, picked = null, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var head = document.querySelector(".rh-top");
   function headed(){ if (head) document.getElementById("rh").style.setProperty("--bktop", head.offsetHeight + "px"); }
   function query(){ return new URLSearchParams(new FormData(form)).toString(); }
@@ -3072,12 +3172,13 @@ SCRIPT = """
       .then(function(text){
         if (mine !== turn) return;
         var was = numbers();
+        out.style.minHeight = out.offsetHeight + "px";  // the page does not shrink, and jump, while the chart is drawn
         out.querySelectorAll(".js-plotly-plot").forEach(function(d){ window.Plotly && Plotly.purge(d); });
         out.innerHTML = text;
         out.querySelectorAll("details[data-k]").forEach(function(d){ if (open.indexOf(d.getAttribute("data-k")) >= 0) d.open = true; });
         run(function(){
           if (mine !== turn) return;
-          dress(); move(was);
+          dress(); move(was); out.style.minHeight = "";
           out.removeAttribute("aria-busy"); live.textContent = "";
           history.replaceState(null, "", "/basket?" + q);
           var again = way && out.querySelector('input[name=w][value="' + way + '"]');
@@ -3093,6 +3194,7 @@ SCRIPT = """
   form.addEventListener("change", function(e){
     if (e.target.name === "all" && !e.target.checked)
       form.querySelectorAll(".rh-bkt-rest input").forEach(function(i){ i.checked = false; });
+    if (e.target.name === "s") picked = e.target.closest("li") || e.target.closest("label");
     load(e.target.name === "s");
   });
   out.addEventListener("change", function(e){ if (e.target.name === "w") load(); });
@@ -3100,10 +3202,10 @@ SCRIPT = """
   out.addEventListener("input", function(e){
     if (e.target.id !== "bkrange") return;
     var day = JSON.parse(e.target.getAttribute("data-d"))[+e.target.value], pick = document.getElementById("bkchart_start");
-    document.getElementById("bkfromsay").textContent = day;
+    document.getElementById("bkfromsay").textContent = day.slice(0, 7);
     var note = out.querySelector(".rh-bkfromnote");
     if (note) note.hidden = +e.target.value === 0;
-    e.target.setAttribute("aria-valuetext", day);
+    e.target.setAttribute("aria-valuetext", day.slice(0, 7));
     if (!pick) return;
     pick.value = day;
     clearTimeout(wait);
@@ -3114,9 +3216,25 @@ SCRIPT = """
     e.preventDefault();
     var pool = JSON.parse(reset.getAttribute("data-pool"));
     form.querySelectorAll("input[name=s]").forEach(function(i){ i.checked = pool.indexOf(i.value) >= 0; });
+    var first = reset.getAttribute("data-way");  // and the way of sharing goes back to the first one
+    Array.prototype.forEach.call(form.elements, function(i){
+      if (i.name === "w") { if (i.type === "radio") i.checked = i.value === first; else i.value = first; }
+    });
+    picked = null;
     load(true);
   });
+  function bring(to, block){ to.scrollIntoView({block: block, behavior: still ? "auto" : "smooth"}); }
   out.addEventListener("click", function(e){
+    // back to the strategy ticked last, not to the top of the list
+    if (picked && e.target.closest(".rh-bkjump")) { e.preventDefault(); bring(picked, "center"); return; }
+    var kept = e.target.closest(".rh-bkkeptlink") && out.querySelector("#rh-bkkept");
+    if (kept) {
+      var shut = kept.closest("details");
+      e.preventDefault();
+      if (shut) shut.open = true;
+      bring(kept, "start");
+      return;
+    }
     var b = e.target.closest("button[data-do]");
     if (!b) return;
     b.disabled = true;
@@ -3124,8 +3242,16 @@ SCRIPT = """
       b.disabled = false; b.textContent = (b.getAttribute("data-do") === "drop" ? "没拿掉：" : "没存上：") + err.message;
     });
   });
+  // the list ends where the window ends, so that its fade shows that it goes on; on a narrow screen it runs with the page
+  function fit(){
+    if (window.matchMedia && matchMedia("(max-width: 1100px)").matches) { form.style.maxHeight = ""; return; }
+    var top = Math.max(form.getBoundingClientRect().top, head ? head.offsetHeight : 96);
+    form.style.maxHeight = Math.max(240, window.innerHeight - top - 8) + "px";
+  }
   headed();
-  window.addEventListener("resize", headed);
+  fit();
+  window.addEventListener("resize", function(){ headed(); fit(); });
+  window.addEventListener("scroll", fit, {passive: true});
   dress();
   look();
 })();
