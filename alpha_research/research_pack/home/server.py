@@ -481,8 +481,26 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
     reading = [readclone.Status()]
     app.home.reading = lambda: reading[0]
 
+    warmed = [""]
+
+    def warm() -> None:
+        """The pages' view and the basket's curves, made before anyone asks: after a restart, and when main moved on
+        (G293). Nothing is written; a look at a basket is recorded by the page's own script.
+        """
+        try:
+            sha = app.home.src.sha()
+            if sha != warmed[0]:
+                v = app.home.view()
+                app.basket.page(v, app.links("", v), "")
+                warmed[0] = sha
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001 — what cannot be made now is made when it is asked for
+            print(f"预热失败：{type(exc).__name__}: {exc}", flush=True)
+
     def fetching() -> None:
         while not stop.is_set():
+            warm()  # before the fetch, which can be slow: a restart is paid for here, not by the first request
             app.home.fetch_error = app.home.src.fetch()
             app.home.fetch_github()
             reading[
@@ -499,6 +517,7 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
                 OSError,
             ) as exc:  # a git failure is shown by the fetch line, never fatal
                 rebuilder.status.problem = str(exc)[:200]
+            warm()  # again, where the fetch brought new commits
             stop.wait(FETCH_EVERY)
 
     if fetch:
