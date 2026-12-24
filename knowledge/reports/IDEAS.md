@@ -3808,7 +3808,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 | Durability | **3/5** | Published since 2012-2018; euro-area convergence removed some of the old spreads. |
 | Testability | **4/5** | Back-adjusted futures for nine countries are in the lake and signed off; tradable (DX143); a live source is open. |
 
-**Evidence so far.** Ours: none. Published: Koijen et al. (2018) carry predicts global bond returns, in level and in slope, with most of the profit from timing; Asness et al. (2013) value and momentum in ten countries' government bonds, 1982-2011; Moskowitz et al. (2012) 12-month time-series momentum in bond futures.
+**Evidence so far.** Ours: weak. One look on seven countries (2026-12-24, in the eda line): the carry was not all taken back by later yield changes over 1987 to 2021, 0.206 points a year per year of duration before costs, t 2.0, and 2013 to 2021 lost money; steepness did not predict yields. Trend is untested here. Published: Koijen et al. (2018) carry predicts global bond returns, in level and in slope, with most of the profit from timing; Asness et al. (2013) value and momentum in ten countries' government bonds, 1982-2011; Moskowitz et al. (2012) 12-month time-series momentum in bond futures.
 
 **To test later.** None is run. (1) A live daily source for the non-US legs (tradability settled by DX143). (2) An EDA before any spec (DX42): the carry and trend ranks, how often each country is long or short, and the 2011-2012 euro-area episode. (3) A spec only when its economic case is made (the written-power line of 0.10 is history, DX165).
 

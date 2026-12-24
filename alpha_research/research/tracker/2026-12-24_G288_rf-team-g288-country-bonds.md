@@ -33,3 +33,11 @@
 - Card status stays `unvalidated`; blocked by futures prices of the six countries after 2010-05.
 - Files: `eda.md`, `build_page.py`, page, `explore_cells.py`, `eda.ipynb`, `findings.yaml`, `study.yaml` in the study folder, `knowledge/reports/IDEAS.md` (eda and triage lines), `alpha_research/research/card_reasons_zh.yaml`, `knowledge/studies/INDEX.md`
 - Status: COMPLETE
+
+### 2026-12-24 — G288: third reading of the IDEA-098 page as a newcomer: numbers hold, wording lowered (workflow agent, fresh reader)
+- Recomputed from the saved monthly series (`p7_detail.json`, no new look, nothing after 2021): bonds for 10% volatility 4.7 times capital over 1987-02 to 2021-12 and 9.0 over 2013-2021, carry 2.0% and yields -0.3% a year, carry of 2013-2021 a fifth of 1987-1992, -0.6% a year over 2013-2021. All match.
+- Claims lowered: "the 35 years are real" became "earned a little in total, evidence not strong"; the money t of 2.0 now stands in the lead box and the conclusion; long US against short Australia (42% of the months, 54% of the gain) is in the conclusion; who pays is worded as an explanation the data cannot show; the card's "Ours: none" became "Ours: weak".
+- Plain definitions added for steep curve, carry, volatility, skew and kurtosis. The exchange of the US ten-year future corrected (Chicago Board of Trade), from general knowledge, not checked online.
+- Notebook: the two text cells that quote `eda.md` were refreshed; no cell was executed, the outputs are those saved at 11:25 (same code, same data files).
+- Files: `build_page.py`, page, `eda.md`, `eda.ipynb` in the study folder, `knowledge/reports/IDEAS.md` (evidence line), `alpha_research/research/card_reasons_zh.yaml`
+- Status: COMPLETE
