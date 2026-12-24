@@ -153,7 +153,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-24_what_gets_in` · complete · data to 2025-09-30
 
 - **Question**: Which kind of strategy gets into the basket more easily, and what does each saved long-only book earn once the base book, stocks and Treasuries are taken out?
-- **Verdict**: Descriptive, no card's state changes. 31 recorded tests, 4 met; in the grouping made after the results all four are trend or carry (9 tests), by the ledger families written before the tests they sit in four families, so which kind gets in more easily is not shown. Of 20 saved books not in, 15 move at least 0.6 with the S&P 500 or 7-10 year Treasuries; after the base book, stocks and Treasuries none has a gain surely above zero (long only, highest t 1.6, 2005-09 to 2025-03).
+- **Verdict**: Descriptive, no card's state changes. 31 recorded tests, 4 met; in the grouping made after the results all four are trend or carry (9 tests), by the ledger families written before the tests they sit in four families, so which kind gets in more easily is not shown. Of 20 saved books not in, 15 move at least 0.6 with the S&P 500 or 7-10 year Treasuries; after the base book, stocks and Treasuries none of the 17 drawn (one book per card, long only) has a gain surely above zero (highest t 1.6, 2005-09 to 2025-03).
 - **Next step**: talk through the directions on the page with the owner; first the commodity-fund roll question (a new card draft), then the currency and country-bond questions as study books
 
 | Input | From | Check |

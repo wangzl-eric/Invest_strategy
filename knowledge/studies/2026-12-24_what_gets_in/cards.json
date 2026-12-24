@@ -402,7 +402,7 @@
   "events": "few_or_shared",
   "reason": "alarm_late_or_false",
   "readers": 2,
-  "lesson": "按警报离场，平均每次亏 0.16%（2008 到 2021）。"
+  "lesson": "按警报离场 34 次，平均每次亏 0.16%；去掉 2020 年 3 月，每次亏 0.32%（2008 到 2021）。"
  },
  "IDEA-090": {
   "in_pool": false,
@@ -483,7 +483,7 @@
   "events": "few_or_shared",
   "reason": "no_prediction",
   "readers": 2,
-  "lesson": "债券趋势做多做空不如一直拿着（夏普 0.39 对 0.56，2008 到 2021）。"
+  "lesson": "按趋势开关债券，不如一直拿着：跌势里空仓夏普 0.39，跌势里做空 0.32，一直拿着 0.56（2008 到 2021）。"
  },
  "IDEA-102": {
   "in_pool": false,
