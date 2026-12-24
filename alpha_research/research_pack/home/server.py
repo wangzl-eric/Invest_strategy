@@ -33,9 +33,9 @@ from alpha_research.research_pack.home import (
     outputs,
     page,
     readclone,
-    reports,
-    state,
 )
+from alpha_research.research_pack.home import reading as column
+from alpha_research.research_pack.home import reports, state
 from alpha_research.research_pack.home.gitsrc import SGT
 
 PORT = 8765
@@ -138,6 +138,11 @@ class App:
             return ""
 
     def get(self, raw: str) -> Reply:
+        # the menu entry 研报探索 is offered only while this server makes a page (G298)
+        with column.offered(self.data):
+            return self._route(raw)
+
+    def _route(self, raw: str) -> Reply:
         path = unquote(urlsplit(raw).path)
         topic = _TOPIC.match(path)
         if path in ("/", "/home"):
@@ -158,6 +163,14 @@ class App:
         if path in ("/findings", "/findings/"):  # the findings library (G247)
             v = self.home.view()
             return self._html(findings_view.page_html(v, self.links("", v)))
+        if path in ("/reading", "/reading/") and column.folder(self.data).is_dir():
+            now = datetime.now(SGT)  # notes on research reports (G298), read live
+            return self._html(column.page_html(self.data, self.links(), now))
+        if path.startswith("/reading/file/"):  # the original of one note's report
+            found = column.original(self.data, path[len("/reading/file/") :])
+            if not found:
+                return self._none()
+            return 200, "application/pdf", found.read_bytes()
         if path in ("/basket", "/basket/"):  # the strategy basket (G278)
             v = self.home.view()
             query = urlsplit(raw).query
@@ -233,7 +246,7 @@ class App:
 
     def _stands(self, card: str) -> str:
         """Where the page's card stands today, for its band: a saved page still says "建议关闭" long after the decision
-        (G284). The state and the verdict are those of the card's own page, read from the records; '' if they cannot be.
+        (G284). The state and the result are those of the card's own page, read from the records; '' if they cannot be.
         """
         if not card:
             return ""
@@ -242,10 +255,8 @@ class App:
             row = next((r for r in v.rows if r.id == card), None)
             if row is None:
                 return ""
-            now = page.STATE_ZH[page.card_state(row, page.owner_cards(v))]
-            said = f"（{row.verdict}）" if row.verdict and row.verdict != now else ""
             return (
-                f"这张卡现在：{html.escape(now + said)}。"
+                f"这张卡现在：{html.escape(page.stands(row, page.owner_cards(v)))}。"
                 f'<a href="/topic/{card}">看原因和后来的事</a>'
             )
         except (

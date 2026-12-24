@@ -1,0 +1,569 @@
+{
+ "IDEA-001": {
+  "in_pool": false,
+  "source": "macro_timing",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "股债同涨同跌二十年只真正变过一次，靠它择时看不出预测力（t 0.08，2003-07 到 2025-04）。"
+ },
+ "IDEA-005": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "只有三只债券基金可排，方向反了（t −1.51，2004-04 到 2025-03）。"
+ },
+ "IDEA-006": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "single_days",
+  "events": "many_dates",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "月末有人被迫调仓，但预测力前半段 0.099，后半段 0.006（2002-09 到 2025-03）。"
+ },
+ "IDEA-008": {
+  "in_pool": false,
+  "source": "value_low_risk",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "用股票基金做低风险，拿的几乎就是美股（和标普相关 0.91，2005-09 到 2025-03）。"
+ },
+ "IDEA-016": {
+  "in_pool": false,
+  "source": "macro_timing",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "hidden_exposure",
+  "readers": 2,
+  "lesson": "看上去有预测力（0.148），一直拿着股票的得分更高（0.182；2006-01 到 2025-03）。"
+ },
+ "IDEA-017": {
+  "in_pool": false,
+  "source": "value_low_risk",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "预测方向反了（t −1.60，2003-09 到 2025-03）。只做多的账赚了钱，原因没有查清。"
+ },
+ "IDEA-036": {
+  "in_pool": false,
+  "source": "alarm_or_switch_on_a_book",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "alarm_late_or_false",
+  "readers": 2,
+  "lesson": "趋势信号挤在触发点附近时减仓没有用，最差 5 个月里 4 个月反而更差（2012-03 到 2025-03）。"
+ },
+ "IDEA-037": {
+  "in_pool": true,
+  "source": "trend_momentum",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "met",
+  "readers": 2,
+  "lesson": "跌势里少拿股票，最差月份少亏（每月 −0.89% 对 −1.59%，2004-05 到 2025-04）。换成跟着 60/40 股债组合涨跌一样多的再比，好处没有了。"
+ },
+ "IDEA-040": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "十八只基金共用一个拥挤信号，等于只下一个注，看不出预测力（t −1.63，2006-02 到 2025-05）。"
+ },
+ "IDEA-044": {
+  "in_pool": false,
+  "source": "macro_timing",
+  "how": "switches_on_and_off",
+  "events": "not_measured",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "和 052 是同一个问题，052 不达标，所以没有再测。"
+ },
+ "IDEA-047": {
+  "in_pool": false,
+  "source": "alarm_or_switch_on_a_book",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "alarm_late_or_false",
+  "readers": 1,
+  "lesson": "好处几乎全来自很少几个月，多数危机月里反而更差。"
+ },
+ "IDEA-048": {
+  "in_pool": false,
+  "source": "alarm_or_switch_on_a_book",
+  "how": "switches_on_and_off",
+  "events": "not_measured",
+  "reason": "no_prediction",
+  "readers": 1,
+  "lesson": "加了开关以后，夏普反而少 0.08（2013-02 到 2025-03）。"
+ },
+ "IDEA-049": {
+  "in_pool": false,
+  "source": "carry_paid_to_hold",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "hidden_exposure",
+  "readers": 2,
+  "lesson": "测试达标，但一直拿着 IEF 的夏普 0.365，用信号是 0.361（2003-01 到 2025-04）。"
+ },
+ "IDEA-050": {
+  "in_pool": false,
+  "source": "macro_timing",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "市场价格里的加息路径没有稳定的预测力，前后两半方向相反。"
+ },
+ "IDEA-051": {
+  "in_pool": false,
+  "source": "macro_timing",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "美元走强不能预示这些资产下跌（t −0.64，2006-04 到 2025-03），美元指数还用早了。"
+ },
+ "IDEA-052": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "恐慌后有人被迫卖出，道理说得通，但一直拿着的得分更高。"
+ },
+ "IDEA-053": {
+  "in_pool": false,
+  "source": "carry_paid_to_hold",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "商品基金只有五只，次序几乎不动，看不出关系。"
+ },
+ "IDEA-054": {
+  "in_pool": false,
+  "source": "macro_timing",
+  "how": "switches_on_and_off",
+  "events": "not_measured",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "油价消息对美股看不出提前量（t 0.74，2006-06 到 2025-03）。"
+ },
+ "IDEA-055": {
+  "in_pool": false,
+  "source": "relative_mispricing",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "按对油价的敏感度挑国家没有用（t −0.63，2007-04 到 2025-03），拿的几乎就是美股。"
+ },
+ "IDEA-056": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "同一个日历月一年只来一次，样本少，结果接近零（t 0.85，1998-01 到 2025-03）。"
+ },
+ "IDEA-060": {
+  "in_pool": false,
+  "source": "carry_paid_to_hold",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "too_small_after_costs",
+  "readers": 2,
+  "lesson": "原油的展期规律看得到（t 3.15，1985 到 2024，成本前），但对底仓一年只值约 0.1 个点。"
+ },
+ "IDEA-062": {
+  "in_pool": false,
+  "source": "value_low_risk",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "长期跌得多的国家后来继续更差（t −3.13，2001-03 到 2025-03），方向反了。"
+ },
+ "IDEA-063": {
+  "in_pool": false,
+  "source": "relative_mispricing",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "one_episode",
+  "readers": 2,
+  "lesson": "真正被迫卖出的只有 2008 年和 2020 年两次，两次学不出规则。"
+ },
+ "IDEA-065": {
+  "in_pool": false,
+  "source": "carry_paid_to_hold",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "data_missing",
+  "readers": 2,
+  "lesson": "能打分的期货市场只有六个，不够做一次像样的比较。"
+ },
+ "IDEA-067": {
+  "in_pool": false,
+  "source": "carry_paid_to_hold",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "hidden_exposure",
+  "readers": 2,
+  "lesson": "各国利率高低的次序几乎不变，大部分时间等于拿着同几种货币，股票大跌时一起跌。"
+ },
+ "IDEA-068": {
+  "in_pool": false,
+  "source": "relative_mispricing",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "相关板块的滞后在 2001 到 2007 年有，后来没了。"
+ },
+ "IDEA-069": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "按日历月的习惯排名，方向略反（t −1.11，到 2021-12）。"
+ },
+ "IDEA-070": {
+  "in_pool": true,
+  "source": "trend_momentum",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "met",
+  "readers": 2,
+  "lesson": "排名达标（t 2.68，2001-02 到 2025-09），但比普通追涨没有多。"
+ },
+ "IDEA-071": {
+  "in_pool": false,
+  "source": "trend_momentum",
+  "how": "switches_on_and_off",
+  "events": "not_measured",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "信号方向反了（t −2.28，2012 到 2021）。"
+ },
+ "IDEA-072": {
+  "in_pool": false,
+  "source": "trend_momentum",
+  "how": "always_held",
+  "events": "not_measured",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "在同一类里挑赢家没有用（t 0.50，到 2021-12）。"
+ },
+ "IDEA-074": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "single_days",
+  "events": "many_dates",
+  "reason": "too_small_after_costs",
+  "readers": 2,
+  "lesson": "拍卖次数多，付钱的人也清楚，但赚得太少，成本翻倍就亏。"
+ },
+ "IDEA-075": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "single_days",
+  "events": "many_dates",
+  "reason": "too_small_after_costs",
+  "readers": 2,
+  "lesson": "公布日确实多赚（t 2.36），但每次赚 0.083%，进出要花 0.095%（2000 到 2021）。"
+ },
+ "IDEA-076": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "single_days",
+  "events": "many_dates",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "期权到期周没有多赚，比同样仓位每年少 0.57 个点（2000 到 2021）。"
+ },
+ "IDEA-077": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "single_days",
+  "events": "many_dates",
+  "reason": "one_episode",
+  "readers": 2,
+  "lesson": "月末效应在 2000 到 2010 每年多 2.1 个点，2011 到 2021 每年少 0.37 个点。"
+ },
+ "IDEA-079": {
+  "in_pool": false,
+  "source": "volatility_premium",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "hidden_exposure",
+  "readers": 2,
+  "lesson": "卖期权的收益扣掉股票涨跌就没了，一次大跌决定全部结果。"
+ },
+ "IDEA-080": {
+  "in_pool": false,
+  "source": "volatility_premium",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "too_small_after_costs",
+  "readers": 2,
+  "lesson": "债券期权卖方赚的钱不够付成本。"
+ },
+ "IDEA-081": {
+  "in_pool": false,
+  "source": "volatility_premium",
+  "how": "always_held",
+  "events": "not_measured",
+  "reason": "too_small_after_costs",
+  "readers": 2,
+  "lesson": "期权贵出来的部分很小，2022 年后还倒贴，盖不住成本。"
+ },
+ "IDEA-082": {
+  "in_pool": false,
+  "source": "volatility_premium",
+  "how": "single_days",
+  "events": "many_dates",
+  "reason": "too_small_after_costs",
+  "readers": 2,
+  "lesson": "公布日前期权确实贵，但卖方留下的很少，后来变成亏。"
+ },
+ "IDEA-083": {
+  "in_pool": false,
+  "source": "carry_paid_to_hold",
+  "how": "always_held",
+  "events": "not_measured",
+  "reason": "hidden_exposure",
+  "readers": 2,
+  "lesson": "高股息股票基金其实像防守股，只有八只信用基金合这个道理（和股票、国债重合多少没量过）。"
+ },
+ "IDEA-084": {
+  "in_pool": false,
+  "source": "relative_mispricing",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "hidden_exposure",
+  "readers": 2,
+  "lesson": "内部人买入的排名多半是行业的固定习惯（和股票、国债重合多少没量过）。"
+ },
+ "IDEA-085": {
+  "in_pool": false,
+  "source": "volatility_premium",
+  "how": "always_held",
+  "events": "many_dates",
+  "reason": "too_small_after_costs",
+  "readers": 2,
+  "lesson": "买保险每花 1 元只收回 0.34 元，同样波动下最大回撤反而更深（−20.8% 对 −18.2%，2010-07 到 2025-09）。"
+ },
+ "IDEA-086": {
+  "in_pool": false,
+  "source": "alarm_or_switch_on_a_book",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "hidden_exposure",
+  "readers": 2,
+  "lesson": "大跌时少亏，多半因为股票拿得少。和跟着标普涨跌一样多的组合比，最差月份每月反而差 0.68%（2003-05 到 2025-09）。"
+ },
+ "IDEA-087": {
+  "in_pool": false,
+  "source": "alarm_or_switch_on_a_book",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "alarm_late_or_false",
+  "readers": 2,
+  "lesson": "要防的快跌里它来得晚，和测过的波动开关几乎一样。"
+ },
+ "IDEA-088": {
+  "in_pool": false,
+  "source": "alarm_or_switch_on_a_book",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "alarm_late_or_false",
+  "readers": 2,
+  "lesson": "八个指标里最好的一个，10 次下跌只提前了 4 次。"
+ },
+ "IDEA-089": {
+  "in_pool": false,
+  "source": "alarm_or_switch_on_a_book",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "alarm_late_or_false",
+  "readers": 2,
+  "lesson": "按警报离场 34 次，平均每次亏 0.16%；去掉 2020 年 3 月，每次亏 0.32%（2008 到 2021）。"
+ },
+ "IDEA-090": {
+  "in_pool": false,
+  "source": "structure_of_the_book",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "这条规则等于一直把仓位砍到五分之一，没有别的信息。"
+ },
+ "IDEA-091": {
+  "in_pool": false,
+  "source": "structure_of_the_book",
+  "how": "always_held",
+  "events": "not_measured",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "换一个更好的风险预测，几乎不值钱。"
+ },
+ "IDEA-093": {
+  "in_pool": false,
+  "source": "alarm_or_switch_on_a_book",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "alarm_late_or_false",
+  "readers": 2,
+  "lesson": "28 次警报里 24 次是假的（2008 到 2021）。"
+ },
+ "IDEA-095": {
+  "in_pool": false,
+  "source": "structure_of_the_book",
+  "how": "always_held",
+  "events": "many_dates",
+  "reason": "already_in_the_book",
+  "readers": 2,
+  "lesson": "股票放一成就占了一半风险，放得越多夏普越低（0.61 降到 0.49，到 2021）。"
+ },
+ "IDEA-097": {
+  "in_pool": false,
+  "source": "trend_momentum",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "reason_not_borne_out",
+  "readers": 2,
+  "lesson": "两次探索看得到关系（t 3.2 和 3.4，到 2021-12），但曲线斜率自己不走趋势，说的理由不成立，所以停下。"
+ },
+ "IDEA-098": {
+  "in_pool": false,
+  "source": "carry_paid_to_hold",
+  "how": "always_held",
+  "events": "not_measured",
+  "reason": "data_missing",
+  "readers": 2,
+  "lesson": "看过一次（t 2.82，1987-02 到 2021-12），没有正式测试，暂停。"
+ },
+ "IDEA-099": {
+  "in_pool": false,
+  "source": "macro_timing",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "fund_does_not_catch_it",
+  "readers": 2,
+  "lesson": "曲线变陡 13.4 个点，扣掉借钱成本只赚到 1.1 个点（1993 到 2021）。"
+ },
+ "IDEA-100": {
+  "in_pool": false,
+  "source": "carry_paid_to_hold",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "already_in_the_book",
+  "readers": 2,
+  "lesson": "和底仓里已有的信用债相关 0.86，再加一份只是多担同样的风险（2003-08 到 2021-12）。"
+ },
+ "IDEA-101": {
+  "in_pool": false,
+  "source": "trend_momentum",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "按趋势开关债券，不如一直拿着：跌势里空仓夏普 0.39，跌势里做空 0.32，一直拿着 0.56（2008 到 2021）。"
+ },
+ "IDEA-102": {
+  "in_pool": false,
+  "source": "trend_momentum",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "hidden_exposure",
+  "readers": 2,
+  "lesson": "趋势组合拿的也是长债和股票，底仓亏的时候它一起亏。"
+ },
+ "IDEA-107": {
+  "in_pool": false,
+  "source": "alarm_or_switch_on_a_book",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "data_missing",
+  "readers": 2,
+  "lesson": "没有单独测。上一张卡没有预测力，留给它的时段里也没有衰退。"
+ },
+ "IDEA-108": {
+  "in_pool": false,
+  "source": "volatility_premium",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "hidden_exposure",
+  "readers": 2,
+  "lesson": "赚的是股票风险的钱，把股票对冲掉就亏。"
+ },
+ "IDEA-109": {
+  "in_pool": false,
+  "source": "relative_mispricing",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "不同期限的国债之间没有多余的便宜可捡，付完成本稳定亏。"
+ },
+ "IDEA-110": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "one_episode",
+  "readers": 2,
+  "lesson": "被迫卖出的人很清楚，但降级潮只有两次（t 1.69，到 2021-12）。"
+ },
+ "IDEA-112": {
+  "in_pool": false,
+  "source": "macro_timing",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "one_episode",
+  "readers": 2,
+  "lesson": "收益几乎全来自 2020 年春天的几个月，等于只下了一个注。"
+ },
+ "IDEA-113": {
+  "in_pool": false,
+  "source": "forced_flows_calendar",
+  "how": "always_held",
+  "events": "many_dates",
+  "reason": "one_episode",
+  "readers": 2,
+  "lesson": "夜里的收益集中在 1993 到 2009 年。2010 到 2021，同样波动下每年少 3.7 个点。"
+ },
+ "IDEA-114": {
+  "in_pool": false,
+  "source": "trend_momentum",
+  "how": "switches_on_and_off",
+  "events": "few_or_shared",
+  "reason": "no_prediction",
+  "readers": 2,
+  "lesson": "想验证月底追涨，结果方向相反（t −2.25，1963 到 2000）。"
+ },
+ "IDEA-115": {
+  "in_pool": false,
+  "source": "value_low_risk",
+  "how": "always_held",
+  "events": "few_or_shared",
+  "reason": "fund_does_not_catch_it",
+  "readers": 2,
+  "lesson": "论文里的高盈利因子每年 5.8 个点（1993-01 到 2025-07），基金只多 0.44（2014-08 到 2021-12），它 97% 跟着大盘走。"
+ }
+}
