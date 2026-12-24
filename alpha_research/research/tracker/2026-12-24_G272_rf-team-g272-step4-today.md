@@ -8,7 +8,7 @@
 
 ### 2026-12-24 — G272: step 4 after the lead looked at it (researcher session page-design)
 - Why: the lead checked the pictures at 1440 and 375 and asked for four changes, and for two things on the cards: which years a replay number covers, and a start date that reads year first.
-- What changed: the lists of 今天 lost their two reading lines and gained one line beside the first copy button; each row of 正在推进 has its state beside the name and flows into columns on a wide window; a card's own question has its copy button on 今天; the pool line uses the one word list; a reason that quotes 回放 says which months the replay covers, from the run's `native.json`; the shared chart's start date is a text box read year first (`BookChartCore.day`). No number, verdict or lead's box changed.
+- What changed: the lists of 今天 lost their two reading lines and gained one line beside the first copy button; each row of 正在推进 has its state beside the name and flows into columns on a wide window; a card's own question has its copy button on 今天; the pool line uses the one word list; a reason that quotes 回放 says which months the replay covers, from the run's `native.json`; the shared chart's start date is a text box read year first (`BookChartCore.day`). No number, verdict or lead's box changed. The phone's top bar leaves room for one more entry: another branch adds 研报探索 after 发现.
 - The chart change reaches every page built with `book_chart` from now on; saved pages are not rebuilt.
 - Files: `alpha_research/research_pack/home/{page,curves,pipeline,state}.py`, `knowledge/shared/book_chart.py`, `docs/guides/research_home_page.md`, `tests/unit/test_research_home.py`, `tests/unit/test_book_chart.py`
 - Status: COMPLETE (not yet merged)

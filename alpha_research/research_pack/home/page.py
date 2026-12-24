@@ -397,7 +397,7 @@ CSS = """
   .rh ul.rh-run li { grid-template-columns: 1fr; gap: 4px; }
   .rh li.rh-ev { grid-template-columns: 44px 18px minmax(0, 1fr); gap: 0 6px; }
   .rh .rh-tabs { flex-wrap: wrap; overflow: visible; }
-  .rh .rh-tabs label, .rh .rh-tabs a { padding: 6px 9px 7px; }
+  .rh .rh-tabs label, .rh .rh-tabs a { padding: 6px 6px 7px; }  /* room for seven entries on one row at 375 px */
   /* a table with sentences: each row a block, its cells under each other */
   .rh table.rh-stack, .rh table.rh-stack tbody { display: block; }
   .rh table.rh-stack tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
