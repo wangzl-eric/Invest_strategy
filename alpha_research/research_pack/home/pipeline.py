@@ -394,7 +394,7 @@ LEDGER_SOURCES = (
 
 #: what a stopped, narrowed or failed card's reason opens with; the verdict beside it has said that already
 _SAID_FIRST = (
-    (re.compile(r"^(?:已关闭|初筛时关闭|试验 )"), r"(?:关闭|没过|没通过|不达标|初筛时关闭)"),
+    (re.compile(r"^(?:已关闭|初筛时关闭|试验 |挑错复查：不继续)"), r"(?:关闭|没过|没通过|不达标|初筛时关闭)"),
     (re.compile(r"缩小范围"), r"(?:收窄|缩小范围(?:再看)?)"),
     (re.compile(r"(?:暂存|先放着)$"), r"(?:(?:先)?暂存|先放着)"),
     (re.compile(r"^策略池："), r"(?:已)?在策略池里?，是候选"),
