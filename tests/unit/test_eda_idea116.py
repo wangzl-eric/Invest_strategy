@@ -445,7 +445,7 @@ def made_up_lake(monkeypatch):
 
     def load(kind, ids, start, end, clock):
         if kind == "french_monthly":
-            idx = pd.date_range("1979-01-31", "1996-03-31", freq="ME")
+            idx = pd.date_range("1979-01-31", "1996-03-31", freq=pd.offsets.MonthEnd())
             v = pd.DataFrame(rng.normal(0.005, 0.03, (len(idx), 2)), idx, ids)
         elif ids[0].startswith("IR3"):
             idx = pd.date_range("1978-12-01", "1996-03-01", freq="MS")
@@ -461,7 +461,7 @@ def made_up_lake(monkeypatch):
         held[ids[0]] = v
         return _long(v)
 
-    months = pd.date_range("1975-01-31", "2024-12-31", freq="ME")
+    months = pd.date_range("1975-01-31", "2024-12-31", freq=pd.offsets.MonthEnd())
     countries = pd.DataFrame(rng.normal(0.01, 0.05, (len(months), 5)), months, L.COUNTRIES)  # fmt: skip
     monkeypatch.setattr(data, "load_etf_panel", panel)
     monkeypatch.setattr(data, "load_cash", lambda d, clock: pd.Series(0.0001, d, name="cash"))  # fmt: skip
