@@ -39,7 +39,7 @@ def grid_rows(p, line):
     rows = []
     for L, x in p["rows"].items():
         g, n = x["gross"], x["net"]
-        hit = "<b>过线</b>" if g["sharpe"] > line else ""
+        hit = "<b>达标</b>" if g["sharpe"] > line else ""
         rows.append(
             [
                 f"{L} 天" + (" (M-095)" if L == "126" else ""),
@@ -251,7 +251,7 @@ def main() -> None:
                 grid_rows(p, lk[name]["best_of_seven_q95"]),
                 f"表 {i + 1} · {PANELS[name]}（{p['from']} 至 {p['to']}），10% 目标波动",
                 f"运气线 {lk[name]['best_of_seven_q95']:.2f}（零分布中位数 {lk[name]['best_of_seven_q50']:.2f}）。"
-                "“位置”= 随机符号的七选一最好夏普里，有多少比例低于这个窗口；95% 以上才算过线。"
+                "“位置”= 随机符号的七选一最好夏普里，有多少比例低于这个窗口；95% 以上才算达标。"
                 "IEF beta 是月度对 IEF 超额收益的回归，2002-08 起。",
             )
         )
@@ -314,8 +314,8 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 <div class='verdict'><b>读法：没有一个窗口站得住，建议干净的否定。不冻结任何窗口，也不做 2022 年以后的那一次运行。</b><br>
 ① 1977–2021 年七个窗口的夏普全是正的（{min(x['gross']['sharpe'] for x in full.values()):.2f} 到 {max(x['gross']['sharpe'] for x in full.values()):.2f}），都好过一直做陡（{r['periods']['fred_full']['always_steepener']['gross']['sharpe']:.2f}）。
 但从七个里挑最好的，纯运气也能挑到 {lk['fred_full']['best_of_seven_q95']:.2f}（95% 分位）。过这条线的只有 63 天（{full['63']['gross']['sharpe']:.2f}）和 126 天（{full['126']['gross']['sharpe']:.2f}），中间的 84 天（{full['84']['gross']['sharpe']:.2f}）没过。
-按事先写好的规则，这是“尖峰”，不是“平台”（平台要至少三个相邻窗口过线）。<br>
-② 2010 年以后，也就是能用期货交易的年代，没有一个窗口过线：FRED 的运气线 {lk['fred_recent']['best_of_seven_q95']:.2f}，期货的 {lk['futures']['best_of_seven_q95']:.2f}，最好的都是 63 天（{rec['63']['gross']['sharpe']:.2f} 和 {fut['63']['gross']['sharpe']:.2f}）。
+按事先写好的规则，这是“尖峰”，不是“平台”（平台要至少三个相邻窗口达标）。<br>
+② 2010 年以后，也就是能用期货交易的年代，没有一个窗口达标：FRED 的运气线 {lk['fred_recent']['best_of_seven_q95']:.2f}，期货的 {lk['futures']['best_of_seven_q95']:.2f}，最好的都是 63 天（{rec['63']['gross']['sharpe']:.2f} 和 {fut['63']['gross']['sharpe']:.2f}）。
 长窗口在期货上基本归零（189 天 {fut['189']['gross']['sharpe']:+.2f}，252 天 {fut['252']['gross']['sharpe']:+.2f}）。<br>
 ③ 主人问的短窗口：21 天全程 {full['21']['gross']['sharpe']:.2f}（扣成本 {full['21']['net']['sharpe']:.2f}），2010 年起 {rec['21']['gross']['sharpe']:.2f}，期货 {fut['21']['gross']['sharpe']:.2f}（扣成本 {fut['21']['net']['sharpe']:.2f}）。
 42 天全程 {full['42']['gross']['sharpe']:.2f}。21 天的换向最多（一年约 11 次），成本吃掉三分之一。都在运气线下面。<br>

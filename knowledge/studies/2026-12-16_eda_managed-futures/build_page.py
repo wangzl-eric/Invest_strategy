@@ -60,7 +60,7 @@ CN_CHECK = {
 CN_NUMBERS = {
     "slow_reaction": "股指 {median_vr_by_class[equity]}，美债 {median_vr_by_class[bonds]}，外汇 {median_vr_by_class[fx]}，能源 {median_vr_by_class[energy]}，金属 {median_vr_by_class[metals]}，农产品 {median_vr_by_class[agriculture]}（大于 1 才算延续）",
     "hedgers_pay_carry": "相关的中位数 {median_corr}，{n_roots} 个品种",
-    "carry_persists": "{n_roots} 个品种全部过线",
+    "carry_persists": "{n_roots} 个品种全部达标",
     "costs_and_turnover": "每年成本 {cost_pct_a_year}%，一年买卖的合约金额是本金的 {turnover_notional_a_year} 倍",
     "book_vs_r1_down_months": "{months} 个月里底仓亏了 {r1_down_months} 个月；和底仓的相关：全部月份 {corr_all}，亏钱月份 {corr_down}；底仓动 1，它动 {beta_all} 和 {beta_down}",
     "crisis_windows": "4 次里 3 次赚钱（{first_scaled_day} 起算）",
@@ -189,7 +189,7 @@ def main() -> None:
     pw = rest["power_from_plan"]
     rule_rows = [
         ["<b>规则：底仓亏钱的月份里，这本账的月均收益</b>", f"<b>{pct(hr['mean_down_pct'], 3)}</b>（{hr['r1_down_months']} 个月，共 {hr['months']} 个月）"],
-        ["碰巧的可能（自助法 p，要不超过 0.10）", f"<b>{hr['p_one_sided']:.3f}：没过线</b>"],
+        ["碰巧的可能（自助法 p，要不超过 0.10）", f"<b>{hr['p_one_sided']:.3f}：不达标</b>"],
         ["计划里算的误报率 / 查得出来的把握", f"{100 * pw['null: no premium, no hedge']:.0f}% / {100 * pw['hedge +0.50% a month in R1 down months']:.0f}%（每月 +0.5% 的对冲）"],
         ["久期模块亏钱的月份（利率上行）", f"{pct(rest['b_duration_down']['mean_pct'], 2)}（{rest['b_duration_down']['months']} 个月），其余月份 {pct(rest['b_duration_down']['mean_other_pct'], 2)}"],
         ["只看择时时趋势分的 t", f"{looks['P7-1']['t']:.2f}（计划预期 0.65–1.0）"],
@@ -315,7 +315,7 @@ $$F = 1.2\\,(0.6\\,F^{{\\text{{trend}}}} + 0.4\\,F^{{\\text{{carry}}}}),\\qquad 
 {tbl(["月份", "R1 %", "CTA %", "发生了什么"], case_rows, "表 12 · 底仓最差的 10 个月，逐个看",
      "赚钱的 3 次是避险（做多的美债涨）或已经在走的商品和美元趋势；亏钱的 7 次是 R1 因为“涨久了的市场掉头”而跌，而趋势账正好做多那个市场。10 个月太少，下不了更细的结论；要定，需要 2010 年以前的期货（2000–02、2008），单一数据源从头到尾。")}
 {fold(tbl(["范围", "夏普", "R1 下跌月均", "R1 上涨月均", "规则 p", "和 R1 相关"], scope_rows, "表 13 · 范围对比：同样的月份、成本和缩放（不计入试验次数）", "去掉 R1 也拿的类别，相关降了，但下跌月均值没变正。"), "表 13：去掉几类再比")}
-{fold(tbl(["速度", "趋势分的 t", "夏普", "R1 下跌月均", "规则 p"], nb_rows, "表 14 · 换快慢（不计入试验次数）", "没有一档过线；负结果不是参数挑的。"), "表 14：换快慢")}
+{fold(tbl(["速度", "趋势分的 t", "夏普", "R1 下跌月均", "规则 p"], nb_rows, "表 14 · 换快慢（不计入试验次数）", "没有一档达标；负结果不是参数挑的。"), "表 14：换快慢")}
 <p><b>要补的逻辑（按先后，都要另写新卡，看过结果后写的）：</b>
 ① 同一套冻结设计放到 2010 年以前的期货上，单一数据源（pysystemtrade）从头到尾。趋势账出名的回报在 2000–02 和 2008，这段数据里没有；pysystemtrade 有表 16 的问题，只能单独用，不拼接；把握中等。
 ② 用商品趋势<b>替换</b>底仓的只做多商品部分，而不是在底仓旁边加一本 CTA：底仓下跌月里商品部分亏得最多（−27.3 个百分点，先前），趋势子账在油价崩盘里赚 34%；但整本账要单一数据源，这是底仓设计的问题；把握低到中等。

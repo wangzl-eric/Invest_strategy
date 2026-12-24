@@ -162,7 +162,7 @@ blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid #ccc;color:#333;m
 <p>[[READING]]</p>
 
 <h2>5. 判定</h2>
-<p class="cap">表 5　过线的条件：夏普够高（试得越多，要求越高），而且比标普和 18 只等分明显多赚</p>[[T5]]
+<p class="cap">表 5　达标的条件：夏普够高（试得越多，要求越高），而且比标普和 18 只等分明显多赚</p>[[T5]]
 <p>[[VERDICT]]</p>
 
 <h2>6. 样本外最深的一次下跌</h2>

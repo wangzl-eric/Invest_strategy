@@ -34,6 +34,7 @@ working tree) give the same answer.
 
 from __future__ import annotations
 
+import html
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -497,6 +498,46 @@ def page_kind(rel: str, by_hand: Mapping[str, Sequence[str]]) -> str:
         (k for k, parts in by_hand.items() if any(x in rel for x in parts)),
         UNKNOWN.key,
     )
+
+
+#: where a page says its answer in a sentence or two (G272 step 3): the lead's box first, else a paragraph that opens so
+_SAID_IN = ("一句话：", "结论：", "结论:")
+_UNSEEN = re.compile(
+    r"<(script|style|svg|template)\b.*?</\1\s*>|<!--.*?-->", re.S | re.I
+)
+_BLOCK_END = re.compile(
+    r"</(?:p|h[1-6]|li|div|tr|td|th|section|summary|details|blockquote|table|pre)\s*>|<br\s*/?>",
+    re.I,
+)
+_SENTENCE = re.compile(r"[^。！？]*[。！？]+[”』」）)]*|[^。！？]+$")
+
+
+def lines_of(markup: str) -> List[str]:
+    """The text of a page, one line per block, as a reader sees it."""
+    text = _BLOCK_END.sub("\n", _UNSEEN.sub(" ", markup))
+    text = html.unescape(re.sub(r"<[^>]+>", "", text))
+    return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def conclusion(markup: str) -> str:
+    """The page's own short answer, word for word as it stands there, or '' when the page gives none: the lead's
+    「一句话：」, else the first paragraph that opens with 「结论：」. One sentence, two when the first is only a word
+    or two; in a 结论 paragraph the sentence that opens with 结果 (the result) when there is one.
+    """
+    lines = lines_of(markup)
+    for opener in _SAID_IN:
+        for line in lines:
+            rest = line[len(opener) :].strip() if line.startswith(opener) else ""
+            if not rest:
+                continue
+            parts = [s.strip() for s in _SENTENCE.findall(rest) if s.strip()]
+            if opener != _SAID_IN[0]:
+                told = next((s for s in parts if s.startswith("结果")), "")
+                if told:
+                    return told
+            short = len(parts) > 1 and len(parts[0]) < 16
+            return "".join(parts[:2] if short else parts[:1])
+    return ""
 
 
 def pick(

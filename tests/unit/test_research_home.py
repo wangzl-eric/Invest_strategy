@@ -13,16 +13,20 @@ from datetime import date, datetime, timedelta
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import quote
 
 import pytest
 import yaml
 
 from alpha_research.research_pack.__main__ import main as cli
 from alpha_research.research_pack.home import (
+    basket,
     bridge,
     charter,
     curves,
     effort,
+    findings_view,
+    friends,
     page,
     pipeline,
     reports,
@@ -2992,3 +2996,167 @@ def test_a_failed_screen_stays_in_the_related_pages_with_its_day_and_result(home
     block = page._report_block(row, links)
     assert "旧" in block and "（2026-12-16 检验，没过线）" in block
     assert "还有 4 页" in block  # the limit cuts the others, never a recorded run
+
+
+# ---- G272 step 2: one light look, a dark one for the dashboard's frame, no cut sentence, one verdict -----------------
+def _tokens(selector):
+    """The colour tokens of one rule of the page's style sheet."""
+    block = re.search(
+        rf"^{re.escape(selector)} {{(.*?)}}", page.CSS, re.M | re.S
+    ).group(1)
+    return dict(re.findall(r"--([a-z0-9]+): (#[0-9a-fA-F]{6}|rgba\([^)]*\))", block))
+
+
+def _contrast(one, other):
+    def light(colour):
+        parts = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        parts = [
+            p / 12.92 if p <= 0.03928 else ((p + 0.055) / 1.055) ** 2.4 for p in parts
+        ]
+        return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+    a, b = sorted((light(one), light(other)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
+
+@pytest.mark.parametrize("selector", [".rh", ".rh.rh-dark"])
+def test_every_text_colour_reads_on_every_ground(selector):
+    t = {**_tokens(".rh"), **_tokens(selector)}
+    for text in ("tx", "tx2", "tx3", "blue", "green", "red", "amber"):
+        for ground in ("bg", "bg2", "card"):
+            assert _contrast(t[text], t[ground]) >= 4.5, (text, ground)
+    assert _contrast(t["amber"], t["you"]) >= 4.5
+    for line in ("c1", "c2", "c3", "c4"):
+        assert _contrast(t[line], t["bg2"]) >= 3, line
+    # the dark set names every colour the light one does, so no light colour shows through in the frame
+    assert set(_tokens(".rh.rh-dark")) == set(_tokens(".rh"))
+
+
+def test_the_page_is_light_and_the_dashboard_frame_stays_dark(app):
+    light, dark = app.get("/")[2].decode(), app.get("/embed")[2].decode()
+    assert '<div class="rh" id="rh">' in light and "color-scheme:light" in light
+    assert '<div class="rh rh-dark" id="rh">' in dark and "color-scheme:dark" in dark
+    # a page opened by a click inside the frame turns dark by itself; the frame's own page needs no script for it
+    assert "window.top!==window.self" in light
+    assert "window.top!==window.self" not in dark
+    assert "window.top!==window.self" in app.get("/topic/IDEA-205")[2].decode()
+
+
+def test_no_sentence_is_cut():
+    for css in (page.CSS, basket.CSS, findings_view.CSS, findings_view.MARKET_CSS):
+        assert "line-clamp" not in css and "text-overflow" not in css
+        assert not re.search(r"overflow(-y)?:\s*hidden[^}]*line", css)
+
+
+def test_no_inner_scrolling_on_the_overview():
+    for selector in (".rh .rh-ov", ".rh .rh-fill", ".rh .rh-lane .rh-lbody"):
+        for rule in re.findall(rf"{re.escape(selector)}[^{{]*{{([^}}]*)}}", page.CSS):
+            assert "overflow" not in rule and "height" not in rule, selector
+
+
+_ENGLISH = re.compile(
+    r"\b(NOT_PROMOTED|FORCED|NOT_CLEARED|SHADOW|CANDIDATE|BLOCKED|PENDING|PASS|FAIL|KILL|HOLD|TODO|DONE)\b"
+)
+
+
+def _words(html):
+    """What a reader sees: no script, style, tag attribute or folded English record."""
+    html = re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S)
+    html = re.sub(r'<details data-k="org-.*?</details>', " ", html, flags=re.S)
+    return re.sub(r"<[^>]+>", " ", html)
+
+
+def test_no_status_word_is_left_in_english(home):
+    for verdict in ("FORCED", "PASS", ""):
+        v = _pooled(home, verdict)
+        seen = [page.fragment(v, page.Links(picks=v.picks))]
+        seen += [topic_of(home, v, r.id[5:]) for r in v.rows]
+        for html in seen:
+            found = _ENGLISH.search(_words(html))
+            assert not found, (
+                verdict,
+                found.group(),
+                _words(html)[found.start() - 80 :][:200],
+            )
+
+
+def test_a_passed_card_states_it_once_under_its_name(home):
+    text = with_card_line(FILES, "209", PICK)[pipeline.IDEAS].replace(
+        "card-209 — title\n**status: unvalidated",
+        "card-209 — title\n**status: screened-pass",
+    )
+    commit(home.src.repo, {pipeline.IDEAS: text}, "IDEA-209: picked (#10)")
+    v = home.view(NOW)
+    assert by_id(v)["209"].verdict == "通过：可以放进策略池"
+    card = topic_of(home, v, "209")
+    note = by_id(v)["209"].pass_zh
+    assert note
+    shown = friends.card_page(v, by_id(v)["209"], friends.FriendLinks(picks=v.picks))
+    for text in (card, shown):  # the live page and the friends' edition
+        head = text[: text.index('class="rh-steps"')]
+        assert "rh-pill rh-pass" not in head  # the sentence below says it
+        assert text.index("通过：可以放进策略池") < text.index(note)
+
+
+# ---- G272 step 3: the card page opens with its two pages, each with the page's own answer ----------------------------
+def test_a_card_page_opens_with_two_doors_and_each_quotes_its_page(home, tmp_path):
+    data, kept = tmp_path / "data", tmp_path / "reports"
+    kept.mkdir()
+    repo = home.src.repo
+    folder = "knowledge/studies/2026-12-10_eda_205x"
+    looked = f"{folder}/2026-12-10_IDEA-205_短_数据探索.html"
+    tested = f"{folder}/2026-12-10_IDEA-205_短_筛选.html"
+    commit(
+        repo,
+        {
+            looked: "<h1>页</h1><div><p><b>主管的读法</b></p><p><b>一句话：</b>关闭。这条 <em>规则</em> 不管用。</p></div>",
+            tested: "<h1>页</h1><p>结论：没过。分不清是真有用还是碰巧。</p>",
+        },
+        "IDEA-205: two report pages (#9)",
+    )
+    app = server.App(
+        state.Home(repo, home.db, ref="main", data=data, reports_dir=kept), data, kept
+    )
+    text = app.get("/topic/IDEA-205")[2].decode()
+    doors = text[
+        text.index('<div class="rh-doors">') : text.index('<div class="rh-steps"')
+    ]  # before the steps
+    assert doors.count('<div class="rh-door">') == 2 and "rh-none" not in doors
+    for path, said in ((looked, "关闭。这条 规则 不管用。"), (tested, "没过。分不清是真有用还是碰巧。")):
+        assert f'<p class="rh-dsaid">{said}</p>' in doors
+        served = app.get("/repo/" + quote(path))[2].decode()
+        assert any(
+            said in line for line in reports.lines_of(served)
+        )  # word for word on the page it opens
+    aside = text[text.index('<div class="rh-side">') :]
+    assert (
+        "rh-dsaid" not in aside and quote(looked) not in aside
+    )  # the two pages are not listed a second time
+
+    # a card with no page: both doors are dashed, and each says why in the card's own words
+    bare = app.get("/topic/IDEA-201")[2].decode()
+    assert bare.count('<div class="rh-door rh-none">') == 2 and "还没有探索分析" in bare
+
+
+def test_a_cards_history_shows_its_latest_three_and_folds_the_rest(home, tmp_path):
+    repo = home.src.repo
+    for n in range(4):
+        commit(
+            repo,
+            {f"knowledge/studies/2026-12-10_eda_205y/{n}.md": str(n)},
+            f"IDEA-205: step {n} (#{20 + n})",
+        )
+    app = server.App(
+        state.Home(repo, home.db, ref="main"), tmp_path / "data", tmp_path / "reports"
+    )
+    seen = []
+    for card_id in ("201", "205"):
+        text = app.get(f"/topic/IDEA-{card_id}")[2].decode()
+        count = int(re.search(r"<h2>往来（(\d+) 条）</h2>", text)[1])
+        shown, _, folded = text.partition('<details data-k="older">')
+        assert shown.count('<li class="rh-ev') == min(count, page.RECENT_EVENTS)
+        assert folded.count('<li class="rh-ev') == max(count - page.RECENT_EVENTS, 0)
+        if count > page.RECENT_EVENTS:
+            assert f"<summary>更早的 {count - page.RECENT_EVENTS} 条</summary>" in text
+        seen.append(count)
+    assert max(seen) > page.RECENT_EVENTS  # the fold was there to be tried

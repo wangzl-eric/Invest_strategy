@@ -179,11 +179,11 @@ def main() -> None:
                                  pv(old["full"]["p"]), y]  # fmt: skip
     bl = FS["cme_6040"]["bills_minus_LO"]["down"]
     fk_rows = [
-        frow("把只做多换成国库券", "bills_minus_LO", fk["bills_instead_of_LO"], "没过线"),
-        frow("只拿一半只做多", "half_LO_minus_LO", fk["half_LO"], "没过线"),
-        frow("小仓位做空股债（0.16 份，敏感度和跟趋势一样）", "small_short_minus_LO", fk["short_6040_at_TC_beta"], "没过线"),
-        frow("大仓位做空股债（1.07 份，波动 10%；事后加的）", "big_short_minus_LO", fs, "<b>过线</b>"),
-        ["把只做多换成国库券，<b>2011–2021 年</b>（事后，不参加判断）", pct(bl["value"]), ft(bl), "—", "没有算", "<b>过线</b>"]]  # fmt: skip
+        frow("把只做多换成国库券", "bills_minus_LO", fk["bills_instead_of_LO"], "不达标"),
+        frow("只拿一半只做多", "half_LO_minus_LO", fk["half_LO"], "不达标"),
+        frow("小仓位做空股债（0.16 份，敏感度和跟趋势一样）", "small_short_minus_LO", fk["short_6040_at_TC_beta"], "不达标"),
+        frow("大仓位做空股债（1.07 份，波动 10%；事后加的）", "big_short_minus_LO", fs, "<b>达标</b>"),
+        ["把只做多换成国库券，<b>2011–2021 年</b>（事后，不参加判断）", pct(bl["value"]), ft(bl), "—", "没有算", "<b>达标</b>"]]  # fmt: skip
     # formula beside resampled, for every number that decides something
     V2 = {"full": "全段", "without_2008": "去掉 2008 年", "1994_2005": "1994–2005"}
     both = lambda n, x, p, unit=1: [n, pct(x["value"]) if unit else num(x["value"]), num(x["t"]), pv(x["p"]),  # noqa: E731
@@ -443,7 +443,7 @@ td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f
 
 <h2>8. 按计划的标准，和出处</h2>
 <p><b>四条里两条做到，一条没看到，一条判不了。</b></p>
-<ul><li>下跌月赢两个替身，整段和去掉 2008 年都过线：做到，碰巧的机会最大 {pv(max(FV[v][w]['down']['p'] for v in 'AB' for w in ('full', 'without_2008')))}。</li>
+<ul><li>下跌月赢两个替身，整段和去掉 2008 年都达标：做到，碰巧的机会最大 {pv(max(FV[v][w]['down']['p'] for v in 'AB' for w in ('full', 'without_2008')))}。</li>
 <li>放进底仓，最大回撤和卡玛都好过两个替身：做到，但只有一段历史，用的是旧数。</li>
 <li>跌得越深、赚得越多：没看到。</li>
 <li>不是碰巧：判不了，见第 4 节。</li></ul>
