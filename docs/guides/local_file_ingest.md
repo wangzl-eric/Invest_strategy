@@ -133,11 +133,41 @@ terms to accept. Three rules for using the tables:
 
 Known gaps: `FF-KI-*` in the data tracker.
 
+## Country returns and the old dollar index (G297)
+
+Three files for one test (IDEA-116, the dollar trend). **None has been opened yet and none is signed off.** A person
+fetches them only after the owner's yes.
+
+| File | From | Lands in |
+|---|---|---|
+| `F-F_International_Countries.zip` (with dividends; not `_Wout_Div`) | Ken French data library, `ftp/` | `inbox/ken_french/`, then `ken_french/factors/countries/native`, table `monthly_local` (`AUS`, `CAN`, `DEU`, `FRA`, `GBR`) |
+| `TWEX` (weekly, the G-10 dollar index) | FRED | `ingest_fred` |
+| `TWEXMTHY` (the same index, monthly average; checks `TWEX`) | FRED | `ingest_fred` |
+
+```bash
+python -m alpha_research.quant_data.pipelines.ingest_ken_french_countries --headers   # header lines and dates only
+python -m alpha_research.quant_data.pipelines.ingest_ken_french_countries
+python -m alpha_research.quant_data.pipelines.ingest_fred --series TWEX,TWEXMTHY
+python -m alpha_research.quant_data.verify_ken_french_countries
+```
+
+- **Kept:** the month's value-weighted market return in **local currency**, all firms with book-to-market data.
+- **The layout of the country file is assumed** (the connector's docstring says how). The reader refuses anything it
+  cannot read from the header lines; if it refuses the real file, look at `--headers` and correct the pattern before any
+  value is read.
+- **Release dates** (`quant_data.pit`): `TWEX` follows H.10 from its Wednesday (usable the next week, from Tuesday);
+  `TWEXMTHY` 45 days after the month's first day. In the 1980s H.10 did not always come out on a Monday.
+- **The verifier prints no return and no index level**, only counts, dates and yes / no. Its checks and thresholds are in
+  its docstring.
+- `TWEX` and `TWEXMTHY` are now registered series, so `ingest_fred` without `--series` fetches them too: until the
+  owner's yes, name the series. Both ended with 1998, so `verify_fred` will warn `stale_end` for them.
+
 ## Licences
 
 - AQR's terms of use forbid copying or redistribution. Its files and values stay in the git-ignored lake; reports
   and the repo carry aggregate statistics only (a correlation, a Sharpe ratio), cited "AQR Capital Management, LLC".
-- Ken French: copyright Eugene F. Fama and Kenneth R. French; cite the data library.
+- Ken French: copyright Eugene F. Fama and Kenneth R. French; cite the data library. The data may not be redistributed in
+  any form (library page, read 2026-12-24): files and values stay in the git-ignored lake, the repository holds totals only.
 - Cboe: one copy for personal, non-commercial use, no redistribution (https://www.cboe.com/terms/, as quoted in the
   team's data menu of 2026-12-11). Nothing from Cboe is committed or published, neither the files nor a series derived
   from them; reports hold counts, shares, dates and correlations.
