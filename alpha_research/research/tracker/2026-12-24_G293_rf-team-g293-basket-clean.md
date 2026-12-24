@@ -37,7 +37,14 @@
   linked; tables fit and keep their row names while numbers scroll; the small print defines 最多跌多少, t and 一份账.
 - Left open, for the lead: 可以入池 beside 看不出有帮助 reads as a conflict to a new reader (kept, DX186); the long-short book
   sits under 说明; the shared chart's toolbar is in English and its curve names carry model ids (G146).
-- Files: `alpha_research/research_pack/home/basket.py`, `alpha_research/portfolio/basket.py` (one help line),
-  `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`, this file. No run, trial, ledger row, gate or config
-  value. Pictures with the books on exchange data covered are in the lead's plan folder, not in git.
+- The lead's three additions, from the owner using the page: the button says any number of baskets can be kept, and shows
+  还没存 and 已存 N 个; a record (`home/basket_notes.yaml`) puts one line about the new base book under the base tier, with a
+  link to IDEA-095; a kept line holds a mark of each curve, and the list says 存的时候用的是旧曲线 where a curve is another one
+  now (lines of the page before this one say it where a corrected curve came in).
+- One more row in the old-against-new table: M-010, 070 long only, 086, 051 long-short (算上相关性), 0.69 and −15.7% on the old
+  page, 0.73 and −22.7% now; with the old 051 curve the new method would give −15.9%.
+- Files: `alpha_research/research_pack/home/basket.py`, `home/basket_notes.yaml`, `alpha_research/portfolio/basket.py` (one help
+  line), `tests/unit/test_basket_page.py`, `docs/guides/research_home_page.md`, this file. No run, trial, ledger row, gate or
+  config value. Pictures with the books on exchange data covered are in the lead's plan folder, not in git.
+- Not started, a follow-up after the merge: one row per ticked strategy, with the basket's numbers when it is taken out.
 - Status: IN PROGRESS (draft PR; the lead's look and a second person's recomputation remain)

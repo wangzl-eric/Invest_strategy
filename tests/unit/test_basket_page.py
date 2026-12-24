@@ -1743,7 +1743,7 @@ def test_a_button_carries_the_basket_it_stands_for(world):
     assert '<a class="rh-bkkeptlink"' not in ask(world, asked)  # nothing is saved yet
     send(world, "keep", [POOL, LONG])
     assert Buttons(ask(world, asked)).got == [("drop", this)] * 2  # and on the list
-    saved = '<a class="rh-bkkeptlink" href="#rh-bkkept">存下的篮子（1）</a>'  # beside the button, into the fold below
+    saved = '<a class="rh-bkkeptlink" href="#rh-bkkept">已存 1 个</a>'  # beside the button, into the fold below
     assert saved in ask(world, asked)
 
 
@@ -2675,3 +2675,105 @@ def test_a_strategy_by_itself_reads_the_same_in_both_tables(world):
     ((newcomer, paper, _),) = r.added
     for number in ("sharpe", "max_dd"):
         assert r.own.at[newcomer.name, number] == pytest.approx(paper.own[number])
+
+
+# ------------------------------------------------- the owner's three small additions (G293, 25 December)
+OLD_LINE = {
+    "at": "2026-12-20T10:00:00+0800",
+    "do": "keep",
+    "w": "equal_vol",
+    "names": ["甲", "乙"],
+    "first": "2006-04-06",
+    "last": "2025-03-25",
+    "basket": {"sharpe": 0.5, "max_dd": -0.2},
+}
+
+
+def kept_part(world):
+    return seen(ask(world)).split("存下的篮子")[-1]
+
+
+def computed_again(world):
+    """A study computes the book of the faulty run again, on another curve, and a commit brings it."""
+    limited(world, faults=CORRECTED)
+    committed = world.desk.blob
+    csv = pd.DataFrame({"net": made_up(29, 1.5, 0.08), "exposure": 1.0}).to_csv()
+    world.desk.blob = (
+        lambda repo, path: csv.encode()
+        if path == "a/long.csv"
+        else committed(repo, path)
+    )
+    world.desk._days = ("", {})
+
+
+def test_the_button_says_whether_this_basket_is_kept_and_how_many_are(world):
+    here = f"part=1&go=1&s={POOL}&s={LONG}"
+    before = seen(ask(world, here))
+    assert "还没存" in before and "可以存很多个，互不顶掉" in before and "已存 " not in before
+    send(world, "keep", [POOL, LONG])
+    after = seen(ask(world, here))
+    assert "还没存" not in after and "已存下，拿掉" in after and "已存 1 个" in after
+    other = seen(ask(world, f"part=1&go=1&s={POOL}&s={SHORT}"))
+    assert "还没存" in other and "已存 1 个" in other  # another basket, not on the list
+    send(world, "keep", [POOL, SHORT])
+    assert "已存 2 个" in seen(ask(world, here))  # none pushed the other out
+
+
+def test_a_kept_basket_says_when_a_strategy_of_it_has_another_curve_since(world):
+    key = another(world, "IDEA-906", made_up(11, 2.5, 0.08))
+    send(world, "keep", [POOL, key])
+    assert "旧曲线" not in kept_part(world)
+    computed_again(world)
+    assert "存的时候用的是旧曲线" in kept_part(world)
+    send(world, "drop", [POOL, key])
+    send(world, "keep", [POOL, key])
+    assert "旧曲线" not in kept_part(world)  # kept again, on the curve of today
+
+
+def test_a_line_the_page_before_kept_says_it_of_a_corrected_curve_only(world):
+    key = another(world, "IDEA-906", made_up(11, 2.5, 0.08))
+    world.desk.file.parent.mkdir(parents=True, exist_ok=True)
+    old = {**OLD_LINE, "s": [POOL, key]}  # no marks of its curves
+    world.desk.file.write_text(json.dumps(old) + "\n", encoding="utf-8")
+    assert "旧曲线" not in kept_part(world)
+    computed_again(world)
+    assert "存的时候用的是旧曲线" in kept_part(world)
+
+
+def test_the_mark_of_a_curve_changes_with_the_curve_and_not_with_later_days():
+    daily = made_up(3, 0.5, 0.1)
+    last = f"{daily.index[-300]:%Y-%m-%d}"
+    mark = basket._curve_id(daily, last)
+    assert mark == basket._curve_id(daily.loc[:last], last)
+    later, changed = daily.copy(), daily.copy()
+    later.iloc[-1] += 0.001
+    changed.iloc[-400] += 0.001
+    assert basket._curve_id(later, last) == mark
+    assert basket._curve_id(changed, last) != mark
+
+
+def test_a_line_whose_curve_marks_are_no_words_is_not_read():
+    line = {**OLD_LINE, "s": [POOL]}
+    assert basket._readable({**line, "curves": {POOL: "abc"}})
+    assert not basket._readable({**line, "curves": ["abc"]})
+    assert not basket._readable({**line, "curves": {POOL: 1}})
+
+
+def test_a_record_says_the_line_about_the_new_base_book_under_the_base_tier(world):
+    html = ask(world)
+    assert "新底仓：还没有一版通过" in seen(html)
+    assert '<a href="/topic/IDEA-095">IDEA-095</a>' in html
+    committed = world.desk.blob
+
+    def said(text):
+        world.desk.blob = (
+            lambda repo, path: text.encode()
+            if path == basket.NOTES
+            else committed(repo, path)
+        )
+        return ask(world)
+
+    other = said("base: {zh: 换了一句, card: IDEA-901}")
+    assert "换了一句" in seen(other) and 'href="/topic/IDEA-901"' in other
+    assert "新底仓" not in seen(other)
+    assert "新底仓" in seen(said("[half a line"))  # the file beside the module then

@@ -32,6 +32,7 @@ may send one is checked in :mod:`server`, what it may say in :meth:`Desk.post`.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -88,6 +89,8 @@ BASE_SAYS = "五类资产按风险配着长期持有"
 SPY = "data_lake/clean/yfinance/bars/etf_us/1d/symbol=SPY/part-000.parquet"
 #: saved runs with a known fault, and where the pool's own limit on correlation is read (never typed here)
 FAULTS = "alpha_research/research_pack/home/basket_faults.yaml"
+#: lines of the shelf that a record says and no computation gives, one a tier (:func:`known_notes`)
+NOTES = "alpha_research/research_pack/home/basket_notes.yaml"
 CONFIG = "alpha_research/research/factory/factory_config.yaml"
 MOST = 12  # strategies in one basket
 TIERS = {
@@ -152,6 +155,9 @@ class Item:
     contracts: bool = False  # it trades whole contracts of futures, not whole shares
     banded: bool = False  # on paper it was traded only to the edge of a no-trade band (screen rule set 3)
     no_replay: str = "没有回放"  # why there is none
+    renewed: bool = (
+        False  # its curve was computed again after a known fault (:data:`FAULTS`)
+    )
 
     @property
     def traded(self) -> bool:
@@ -205,6 +211,29 @@ def known_faults(said: bytes) -> Optional[Dict[str, Dict[str, Any]]]:
         except (yaml.YAMLError, KeyError, TypeError, AttributeError):
             continue
     return None
+
+
+def known_notes(said: bytes) -> Dict[str, Dict[str, str]]:
+    """tier -> the line :data:`NOTES` puts under it: ``zh`` and the ``card`` it points to. ``said`` is the file as the pages'
+    commit holds it; where it is missing or cannot be read, the file beside this module is read instead. Empty where neither
+    can be read: the shelf then stands without the line.
+    """
+    try:
+        beside = Path(__file__).with_name("basket_notes.yaml").read_bytes()
+    except OSError:
+        beside = b""
+    for text in (said, beside):
+        if not text.strip():
+            continue
+        try:
+            rows = yaml.safe_load(text) or {}
+            return {
+                str(tier): {"zh": str(x["zh"]), "card": str(x.get("card") or "")}
+                for tier, x in rows.items()
+            }
+        except (yaml.YAMLError, KeyError, TypeError, AttributeError):
+            continue
+    return {}
 
 
 def _mended(
@@ -559,6 +588,7 @@ def shelf(
     def put(tier, c, card, title, pill, key, name, stage="") -> None:
         fault = (faults or {}).get(c.run) if c else None
         mine: Dict[str, pd.DataFrame] = {}
+        mended: Optional[curves.Cover] = None
         if fault:
             mended = _mended(reader, c, fault["fixed"])
             if mended is None and c.kind == "screen":
@@ -592,7 +622,12 @@ def shelf(
                 "private": c is not None and _withheld(rows.get(card), c.run),
             }
             line.items = [
-                replace(b, short=line.short + "（多空）" * (n > 0), **more)
+                replace(
+                    b,
+                    short=line.short + "（多空）" * (n > 0),
+                    renewed=bool(mine) or mended is not None,
+                    **more,
+                )
                 for n, b in enumerate(books)
             ]
         except (OSError, KeyError, ValueError) as exc:
@@ -1974,6 +2009,9 @@ def _readable(x: Any) -> bool:
         return False
     keys, names = x.get("s"), x.get("names") or []
     books = [x.get(k) or {} for k in ("basket", "pool")]
+    said = x.get("curves") or {}
+    if not isinstance(said, dict) or not all(isinstance(k, str) for k in said.values()):
+        return False
     if not _figure(x.get("sold")):
         return False
     return (
@@ -2017,6 +2055,7 @@ def _kept_html(
             [
                 f'<a href="{esc(base + _address(x["s"], x["w"], bool(x.get("all"))))}">{"、".join(esc(n) for n in names)}</a>'
                 f'<small>{esc(str(x.get("at", ""))[:10])} 存，{esc(way)}，{esc(years)}</small>'
+                + '<small class="bkstale">存的时候用的是旧曲线</small>' * _new_curve(x, there)
                 + (f"<small>{PRIVATE}</small>" if held_back else ""),
                 shown,
                 _two(pool.get("sharpe")),
@@ -2032,11 +2071,16 @@ def _kept_html(
     return f'<div class="bkkept" id="rh-bkkept"><h3>存下的篮子</h3>{body}<p>{said}</p></div>'
 
 
-def _actions(button: str, looked: int, saved: int = 0) -> str:
-    """Under the answer's column: keep this basket; from the sixth basket looked at on, how many have been."""
+def _actions(button: str, looked: int, saved: int = 0, held: bool = False) -> str:
+    """Under the answer's column: keep this basket, whether it is kept, and how many are; from the sixth basket looked at on,
+    how many have been.
+    """
     many = f"<span>到现在看过 {looked} 个不同的篮子：看得越多，最好的那个越可能只是运气。</span>" * (looked >= 6)
-    back = f'<a class="bkkeptlink" href="#rh-bkkept">存下的篮子（{saved}）</a>' * (saved > 0)
-    return f'<div class="bkacts">{button}{back}{many}</div>'
+    state = '<span class="bkunsaved">还没存</span>' * (not held)
+    back = f'<a class="bkkeptlink" href="#rh-bkkept">已存 {saved} 个</a>' * (saved > 0)
+    return (
+        f'<div class="bkacts">{button}{state}{back}<span>可以存很多个，互不顶掉</span>{many}</div>'
+    )
 
 
 def _marked(
@@ -2282,14 +2326,16 @@ class Desk:
                     f'<div class="bcw bkpic" data-short="{esc(json.dumps(SHORT, ensure_ascii=False))}">'
                     f"{_start_control(r)}{picture}</div>{_split(r)}"
                 )
+                held = (frozenset(keys), method) in kept
                 button = _actions(
                     (
                         _button("drop", "已存下，拿掉", keys, method)
-                        if (frozenset(keys), method) in kept
+                        if held
                         else _button("keep", "存下这个篮子", keys, method)
                     ),
                     looked,
                     len(kept),
+                    held=held,
                 )
                 numbers, how = _numbers(r, table, links), _how(r, looked, links.base)
             except bk.BasketError as exc:
@@ -2319,7 +2365,16 @@ class Desk:
         why = v.covers_problem or ("" if v.ledger else "账本读不到，或者里面是空的")
         why = "；".join(filter(None, (why, "读不到已知旧错的名单" if unread else "")))
         picking = _shelf_html(
-            cards, chosen, method, everything, links, why, fits, limit, unread
+            cards,
+            chosen,
+            method,
+            everything,
+            links,
+            why,
+            fits,
+            limit,
+            unread,
+            known_notes(self.blob(v.repo, NOTES)),
         )
         pooled = any(c.tier == "pool" and c.items for c in cards) and any(
             i.tier == "pool" for i in chosen
@@ -2446,6 +2501,32 @@ class Desk:
         return 200, {"ok": True, "new": new}
 
 
+def _curve_id(daily: pd.Series, last: str) -> str:
+    """The curve a basket was computed from, up to its last day: a later visit tells by it that the curve has changed."""
+    d = daily.loc[:last] if last else daily
+    said = "".join(f"{t:%Y%m%d}{v:.8f};" for t, v in zip(d.index, d.to_numpy()))
+    return hashlib.sha1(said.encode()).hexdigest()[:12]
+
+
+def _new_curve(x: dict, there: Dict[str, "Item"]) -> bool:
+    """A strategy of this kept basket has another curve than the one it was kept with. A line of the page before this one
+    says no curves; that page had none of the corrected ones, so it is so when one of its strategies has one now.
+    """
+    then = x.get("curves")
+    for key in x["s"]:
+        item = there.get(key)
+        if item is None:
+            continue
+        if then is None:
+            if item.renewed:
+                return True
+        elif key in then and then[key] != _curve_id(
+            item.daily, str(x.get("last") or "")
+        ):
+            return True
+    return False
+
+
 def _record(r: Result, sha: str) -> Dict[str, Any]:
     """What the page showed when the basket was put on the list."""
 
@@ -2466,6 +2547,7 @@ def _record(r: Result, sha: str) -> Dict[str, Any]:
         "basket": {**book("basket"), "vol_before": round(r.held.vol_before, 4)},
         "sold": None if _no(r.sold) else round(float(r.sold), 4),
         "pool": book("pool") if r.pool else None,
+        "curves": {i.key: _curve_id(i.daily, r.span[1]) for i in r.chosen},
         "commit": sha[:12],
     }
 
@@ -2660,6 +2742,7 @@ def _shelf_html(
     fits: Optional[Fits] = None,
     limit: Optional[float] = None,
     unread: bool = False,
+    notes: Optional[Dict[str, Dict[str, str]]] = None,
 ) -> str:
     """The column of strategies: one strip each, the way back to the pool under them. Under the pool and the passed ones
     stands the group that helps the pool spread its risk; its cards are not in the closed list again.
@@ -2689,6 +2772,7 @@ def _shelf_html(
         + "".join(tier(k) for k in ("pool", "pass"))
         + _group_html(cards, group, ticked, links, fits, limit, unread)
         + tier("base")
+        + (_tier_note((notes or {}).get("base"), links) if tier("base") else "")
         + f'<a class="bkreset" href="/basket" data-pool="{esc(json.dumps(pool))}" data-way="{bk.DEFAULT}">恢复成现有池子</a>'
         + (
             f'<input type="checkbox" class="sbx" id="rh-bkall" name="all" value="1"{" checked" if everything else ""}>'
@@ -2699,6 +2783,17 @@ def _shelf_html(
         )
         + '</div><noscript><button class="bkb">算一下</button></noscript></form>'
     )
+
+
+def _tier_note(note: Optional[Dict[str, str]], links: page.Links) -> str:
+    """A record's line under a tier, with its card as a link where the line names it."""
+    if not note:
+        return ""
+    said, card = esc(note["zh"]), esc(note["card"])
+    if card:
+        link = f'<a href="{esc(links.topic(note["card"]))}">{card}</a>'
+        said = said.replace(card, link, 1) if card in said else f"{said} {link}"
+    return f'<p class="bkfitsay">{said}</p>'
 
 
 def _group_html(
@@ -2799,6 +2894,7 @@ html, body { background: var(--desk-ground); }
   font-weight: 600; line-height: 1.4; }
 .rh .rh-bkpick .rh-bkt-fit { margin-bottom: var(--desk-gap-2); }
 .rh .rh-bkcols p.rh-bkfitsay { margin: 0 0 var(--desk-gap-5); font-size: var(--desk-size-small); color: var(--desk-ink2); }
+.rh .rh-bkfitsay a { color: var(--desk-accent-dark); }
 .rh a.rh-bkreset { display: inline-block; margin: 0 0 var(--desk-gap-4); padding: 10px 18px; border-radius: var(--desk-corner-key);
   background: var(--desk-sheet); box-shadow: 0 3px 0 var(--desk-well); font-size: var(--desk-size-small); font-weight: 600; }
 .rh a.rh-bkreset:hover { text-decoration: none; background: var(--desk-accent-soft); }
@@ -2975,6 +3071,7 @@ html, body { background: var(--desk-ground); }
 .rh .rh-bkknob.rh-bkfar.rh-bkdown::after { left: 13px; transform: rotate(-135deg); }
 .rh .rh-bkkeptlink { font-size: var(--desk-size-small); color: var(--desk-accent-dark); }
 .rh .rh-bkkept { scroll-margin-top: 96px; }
+.rh .rh-bkkept .rh-bkstale, .rh .rh-bkacts .rh-bkunsaved { color: var(--desk-warn); }
 .rh .rh-bkeach small { white-space: normal; min-width: 7em; }
 .rh .rh-bkbody .rh-scroll { background:  /* a shadow at the edge while there is more to the right, at any width */
   linear-gradient(to left, var(--desk-sheet) 40%, transparent) right / 40px 100% no-repeat local,

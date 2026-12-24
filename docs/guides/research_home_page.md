@@ -672,7 +672,7 @@ the site can take the same look later.
 | 池子里的 | `strategy_pool`, everything not retired, each read by its own run; its line says how far it has come (候选, 模拟盘, 实盘) and what is left to say |
 | 通过了，还没进池子的 | the cards the page calls 通过 (`Row.outcome`, above); there is no second rule |
 | 没通过，但能帮池子分散 | the three ticks, below. A description, not a gate |
-| 现在的底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate. Its line says what it is, the old base book without its trend gate and its drawdown cut |
+| 现在的底仓 | the book the team works from, `BASE` in `home/basket.py`: M-020, no gate. Its line says what it is, the old base book without its trend gate and its drawdown cut. Under this tier stands one line about the new base book, from the record `home/basket_notes.yaml` (tier → `zh` and the `card` it links); change it when a version passes or a new one is drafted or run |
 | 恢复成现有池子 | a link, always there |
 | 没通过或还没检验的 | every other card whose recorded run saved its daily returns, by the one run that stands on its cover, behind a switch that is off, each with one reason |
 
@@ -800,10 +800,11 @@ with public data are listed. A figure in brackets is the whole-share replay.
 | M-010 + 017 long only | 0.71, −17.5% | 0.59, −17.4% | 0.68 |
 | M-010 + 070 long only + M-020 | 0.44 (0.40), −28.2% | 0.31 (0.27), −34.7% | 0.41 |
 | M-010 + M-020 | 0.48, −27.3% | 0.32, −32.7% | 0.43 |
+| M-010 + 070 long only + 086 + 051 long-short, 算上相关性 (from 2006-04, new from 2009-05) | 0.69 (0.61), −15.7% | 0.73 (0.66), −22.7% | 0.72 |
 
 Why they differ, in two steps. From the old column to 事后定大小 is the years: the first three, mostly calm, are gone, so
 the autumn of 2008 now falls at the very start of the walk. From 事后定大小 to the new column is the sizes: they now follow the
-volatility that was known at each month end, instead of one size read from all the years. The other two rules of the old menu (最分散, 等本金) are gone: kept baskets that name them are read by
+volatility that was known at each month end, instead of one size read from all the years. The last row has a third step: IDEA-051's curve is the corrected one now (its dollar index was read a few days early) and has no replay, so the bracket holds it on paper. With the old curve the new method would give 0.75 (0.67) and a deepest fall of −15.9%. The other two rules of the old menu (最分散, 等本金) are gone: kept baskets that name them are read by
 风险平分 and marked 旧办法.
 
 **存下的篮子.** 「存下这个篮子」 adds the basket, with the date and the numbers shown, to the owner's own list; a click on its name
@@ -816,6 +817,12 @@ tick line of the shelf (the pool with that book) included, and the page shows th
 the trial count of a card that is written from a basket. One strategy ticked by itself counts too, as the pool with that
 strategy; of two strategies the two ways are one basket. Only the pool itself is not counted. The address holds the ticks, so a
 bookmark opens the same basket.
+
+Any number of baskets can be kept, none pushes another out, and the button says so (可以存很多个，互不顶掉): beside it stand
+还没存 while the basket on screen is not on the list, and 已存 N 个, which jumps to the list. A kept line holds a mark of
+each curve it was computed from (`curves`, a hash of the daily returns up to its last day). Where a strategy of it has
+another curve now (a corrected one, or a new run), the list says 存的时候用的是旧曲线. A line the page before this one kept
+has no marks; it says so where one of its strategies has a corrected curve now, since that page had none.
 
 **Speed.** The chart library is a file of its own (`/assets/plotly-<version>.min.js`, kept by the browser for a year), and a
 tick, the switch or the start date changes the results in place (`?part=1`) without reloading the page. The server keeps each

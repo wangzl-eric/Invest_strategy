@@ -1,0 +1,6 @@
+# Lines of the strategy basket page (G293) that a record says and no computation gives, one entry a tier of the shelf:
+#   <tier>: zh: the line, in the words the page shows; card: the card it points to (the line's first mention of it is the link).
+# Change it when the facts do: when a version of the new base book passes, or a new one is drafted or run.
+base:
+  zh: 新底仓：还没有一版通过。第一版（IDEA-095）没看过的年份上没过，第二版只有草案，没有跑过。
+  card: IDEA-095
