@@ -3097,8 +3097,9 @@ def test_a_passed_card_states_it_once_under_its_name(home):
     shown = friends.card_page(v, by_id(v)["209"], friends.FriendLinks(picks=v.picks))
     for text in (card, shown):  # the live page and the friends' edition
         head = text[: text.index('class="rh-steps"')]
-        assert "rh-pill rh-pass" not in head  # the sentence below says it
-        assert text.index("通过：可以放进策略池") < text.index(note)
+        # the result is a label on every card page, so the verdict sentence that opened with the word is not printed
+        assert head.count("rh-pill rh-pass") == 1 and "通过：可以放进策略池" not in head
+        assert head.index("rh-pill rh-pass") < head.index(note)
 
 
 # ---- G272 step 3: the card page opens with its two pages, each with the page's own answer ----------------------------
@@ -3187,22 +3188,124 @@ def test_the_key_on_the_board_says_every_word_of_the_two_labels():
     }
 
 
-@pytest.mark.parametrize(
-    "outcome, bucket, trials, key",
-    [
-        ("pass", "active", [], "pass"),
-        ("fail", "done", [1], "fail"),
-        ("", "queued", [], "open"),
-        ("", "held", [1], ""),
-        ("", "done", [], ""),
-        ("", "method", [], ""),
-    ],
-)
-def test_the_result_label_stands_only_where_it_is_true(outcome, bucket, trials, key):
-    assert (
-        page.result_key(SimpleNamespace(outcome=outcome, bucket=bucket, trials=trials))
-        == key
+def _card(bucket="active", outcome="", runs=(), unsure=False, reason_zh=""):
+    row = pipeline.Row(
+        "IDEA-205", "x", "", "", bucket=bucket, outcome=outcome, unsure=unsure
     )
+    row.trials = [
+        pipeline.Trial(f"s{n}", v, "2026-12-17", n) for n, v in enumerate(runs)
+    ]
+    row.reason_zh = reason_zh
+    return row
+
+
+@pytest.mark.parametrize("bucket", ["active", "queued", "done", "held", "method"])
+@pytest.mark.parametrize("outcome", ["pass", "fail", ""])
+@pytest.mark.parametrize(
+    "runs", [(), ("FAIL",), ("NOT_PROMOTED",), ("PASS",), ("FAIL", "PASS")]
+)
+def test_every_card_but_a_method_card_says_exactly_one_result(bucket, outcome, runs):
+    """G292: the answer the owner was given. No card is left without one of the three words."""
+    key = page.result_key(_card(bucket, outcome, runs))
+    if outcome:
+        assert key == outcome
+    elif bucket == "method":
+        assert key == ""
+    elif bucket == "done":
+        assert key == "fail"  # ended, with or without a formal test: it cannot be used
+    else:
+        assert key == ("fail" if runs and "PASS" not in runs else "open")
+    assert bucket == "method" or key in word_list.RESULT
+
+
+def test_no_result_is_claimed_where_the_records_cannot_be_read(home, tmp_path):
+    """G292: 还没检验 about a tested card would be false, and so would 没通过 about one nobody can read."""
+    for bucket in ("active", "done", "held"):
+        assert page.result_key(_card(bucket, unsure=True)) == ""
+    assert page.result_key(_card("done", "pass", unsure=True)) == "pass"  # recorded
+    gone = state.Home(home.src.repo, tmp_path / "no-such.db", ref="main").view(NOW)
+    assert gone.db_problem
+    for row in gone.rows:
+        if row.bucket != "method" and not row.outcome:
+            assert page.result_key(row) == "", row.id
+    board = page._gallery(gone, page.Links())
+    assert 'class="pill open"' not in board.split('class="gal"')[1]
+    folder = "knowledge/studies/2026-12-10_eda_205"
+    commit(
+        home.src.repo,
+        {f"{folder}/study.yaml": "card: IDEA-205\ntitle: [broken\n"},
+        "slip (#9)",
+    )
+    v = home.view(NOW)
+    assert by_id(v)["205"].unread and page.result_key(by_id(v)["205"]) == ""
+    assert 'class="pill open"' not in tile(v, "205")
+    told = home_cli._result_problems(v.rows)
+    assert [p.split(":")[0] for p in told] == ["IDEA-205"]
+
+
+def test_home_check_wants_one_result_and_no_test_word_on_an_untested_card():
+    """还没检验 and 检验达标 on one card read as a contradiction: 达标 is what a recorded test said."""
+    looked = "探索里看过一次，检验达标，但很弱。"
+    (told,) = home_cli._result_problems([_card("held", reason_zh=looked)])
+    assert told.startswith("IDEA-205: 还没检验") and "达标" in told
+    assert home_cli._result_problems([_card("held", reason_zh="方向对但很弱，还没做正式检验。")]) == []
+    assert (
+        home_cli._result_problems([_card("held", runs=("FAIL",), reason_zh=looked)])
+        == []
+    )
+    assert home_cli._result_problems([_card("method", reason_zh=looked)]) == []
+
+
+def test_the_recorded_verdict_is_said_only_where_the_labels_do_not_say_it():
+    """G292: no second vocabulary beside the two labels. The record keeps its words."""
+    row = _card("held")
+    for quiet in ("已关闭", "等条件", "主管决定：先放着", "通过：可以放进策略池", "策略池：候选"):
+        row.verdict = quiet
+        assert page.verdict_said(row) == "", quiet
+    row.verdict = "主管决定：缩小范围再看，先不检验"
+    assert page.verdict_said(row) == "主管决定缩小范围再看，先不检验。"
+    tested = _card("held", runs=("FAIL",))
+    tested.verdict = row.verdict
+    assert page.verdict_said(tested) == "主管决定缩小范围再看，先不做新的检验。"
+    row.verdict = "已关闭；另有 1 次试验只记在卡片上，不在账本里（2026-12-17 不达标）"
+    assert page.verdict_said(row).startswith(
+        "另有 1 次试验"
+    ) and "已关闭" not in page.verdict_said(row)
+
+
+def test_a_cleared_run_on_a_failed_card_is_never_only_called_passing_its_test(
+    home, tmp_path
+):
+    """G292: the backtest door and the caption under the chart say why it did not pass all the same."""
+    row = _card("done", "fail", ("PASS",))
+    row.short = "附加条件不达标"
+    whole = "检验达标，但附加条件不达标，所以没通过"
+    assert page._blocked_pass(row) == whole
+    got = reports.Reports(
+        None,
+        reports.Pick(
+            reports.Page("knowledge/x/a_回测.html", "repo", 0, "x", "2026-12-10")
+        ),
+    )
+    links = page.Links("", frozenset(), (), {"IDEA-205": got})
+    links.said = lambda p: "检验达标。"
+    assert f'<p class="dsaid">{whole}。</p>' in page._doors(row, links)
+    row.outcome = "pass"
+    assert '<p class="dsaid">检验达标。</p>' in page._doors(row, links)
+
+
+def test_the_board_filters_by_result_and_by_state_apart(gallery_home):
+    v = gallery_home.view(NOW)
+    board = page._gallery(v, page.Links())
+    bar = board[board.index('class="gtools"') : board.index('class="gal"')]
+    result = re.search(r'<select id="rh-fres">(.*?)</select>', bar)[1]
+    assert re.findall(r'value="(\w*)"', result) == ["", *word_list.RESULT]
+    states = re.search(r'<select id="rh-fst">(.*?)</select>', bar)[1]
+    assert re.findall(r'value="(\w*)"', states) == ["", *page.LIVE]
+    assert 'type="checkbox" id="rh-fcurve"' in bar
+    assert 'data-k="labels-gal"' in board  # the legend of the labels is on this tab too
+    for r in page.gallery_rows(v):
+        assert f'data-out="{page.result_key(r)}"' in board
 
 
 def test_home_check_refuses_an_old_word_and_names_the_new_one(tmp_path):

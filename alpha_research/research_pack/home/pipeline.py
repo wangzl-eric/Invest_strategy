@@ -214,6 +214,7 @@ class Row:
     unread: List[str] = field(
         default_factory=list
     )  # its files that could not be read, in Chinese; what stands here may be wrong then
+    unsure: bool = False  # the ledger or its own records could not be read: no result is worked out for it (G292)
 
 
 def cards(ideas_md: str) -> Dict[str, Tuple[str, str]]:
@@ -627,6 +628,7 @@ def build(
         )  # the real sequence, not the folder name
         row.specs = specs.get(cid, [])
         row.unread = list(unread.get(cid, []))
+        row.unsure = bool(row.unread)
         books = [
             {**p, "missed": missed.get(str(p.get("run")), "")}
             for p in pool
@@ -643,6 +645,7 @@ def build(
             _set(row, "held", UNREAD, "", "")
             row.outcome, row.reason_zh, row.zh_gap = "", "", ""
             row.pass_zh, row.review_zh = "", ""
+            row.unsure = True
             row.unread.append(f"这张卡的记录读不出来（{type(exc).__name__}），状态不可信")
         row.goals = running.get(cid, [])
         if row.goals and row.bucket != "active":

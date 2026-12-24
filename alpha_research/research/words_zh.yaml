@@ -1,6 +1,8 @@
 # One word for one thing on the owner's pages (G292; the research lead's table of 2026-12-24).
 # The pages read their labels and their legend from this file, and `home check --reports` refuses the words under `not:`
 # (the ones an entry replaces). Change a word here, never in a page. Nothing here changes a record, a number or a verdict.
+# `not_in_texts:` is the same, except that a study page is not refused yet: the pages written before the word was
+# retired still hold it, and follow in a change of their own.
 
 result:  # the card as a whole; at most one of these, beside one state
   pass: {word: 通过, means: 可以放进策略池}
@@ -11,7 +13,7 @@ state:  # where the card stands
   owner: {word: 等你决定, means: 要你选一样东西才能往下做；选什么、怎么回，就写在标签下面}
   run: {word: 在做, means: 有人在做，或者主管在复核, not: [等主管决定]}
   queue: {word: 排队, means: 排好了，还没轮到}
-  stop: {word: 停着, means: 现在没人做；为什么停、什么时候重开，写在下面, not: [停住]}
+  stop: {word: 停着, means: 现在没人做；原因写在下面，有重开条件的也写在那里, not: [停住]}
   pick: {word: 可以入池, means: 通过了，还没放进去, not: [入池备选]}
   pool: {word: 已在策略池, means: 已经放进策略池}
   end: {word: 已结束, means: 不再做了}
@@ -20,7 +22,7 @@ state:  # where the card stands
 test:  # what one recorded test said: a sentence or a table cell, never a label of its own
   PASS: {word: 达标, not: [过线, 过了线]}
   BASE: {word: 基准（留用）}
-  FAIL: {word: 不达标, not: [没过线, 没过关, 没采用]}
+  FAIL: {word: 不达标, not: [没过线, 没过关, 没采用], not_in_texts: [没过]}
   FORCED: {word: 总评审不达标}
   PROVISIONAL: {word: 还没定论}
   REVISE: {word: 要修改}
@@ -59,6 +61,7 @@ shown:
   预检拦下: 检查拦下
   还没有预检: 还没做检验前检查
   留作条件因子: 留作辅助条件
+  还没过: 还没达标
 
 allowed:  # phrases that hold an old word and mean something else
   - 通过线
@@ -66,3 +69,5 @@ allowed:  # phrases that hold an old word and mean something else
   - 经过线
   - 越过线
   - 穿过线
+  - 没过多久
+  - 差一点没过的卡  # the title of the review of 2026-12-22

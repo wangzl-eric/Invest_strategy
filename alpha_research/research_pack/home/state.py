@@ -493,6 +493,9 @@ class Home:
                     _dict(f.get(CARD_REASONS_ZH, "")),
                 ),
             )
+            if db_problem:  # no run is known, so no card is said to be untested
+                for r in self._rows[1]:
+                    r.unsure = True
         rows = self._rows[1]
         runs = [t for r in rows for t in r.trials if t.source != "ledger"]
         listed, gh_why, _ = self._github

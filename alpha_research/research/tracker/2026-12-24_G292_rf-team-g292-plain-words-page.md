@@ -15,3 +15,17 @@
 - The friends' export failed on main too, on a sentence of the IDEA-098 page about a small account; one edit in
   `research_pack/home/friends_edits.yaml` takes that remark out of the friends' version.
 - Status: COMPLETE
+
+### 2026-12-24 — G292: repairs after two readings of the branch (repair agent)
+- Every card but a method card now says exactly one result (`page.result_key`): an ended card without a formal test reads
+  没通过, and so does an open card whose recorded runs all missed (IDEA-096). No result is shown where the ledger or the
+  card's records cannot be read. The basket, the filters and the counts use the same function; 结果 and 状态 are two filters.
+- The recorded verdict is printed only where the two labels do not say it (`page.verdict_said`), and the card page always
+  draws the result label. A cleared run on a failed card says why it did not pass under its chart and on its backtest door.
+- `home check --reports` refuses a card without a result and 达标 in the reason of a card with no recorded test. 没过 is
+  an old word now; study pages written earlier are not refused for it yet (`not_in_texts:`).
+- Words only in records: five Chinese card reasons (their `of:` unchanged), three audit findings, one sentence on each of
+  the two IDEA-095 pages. No verdict, number, card status or English record changed.
+- Files: `research_pack/home/{words,page,pipeline,basket,cli,friends,server,state}.py`, `research/words_zh.yaml`,
+  `research/card_reasons_zh.yaml`, `docs/guides/research_home_page.md`, tests.
+- Status: COMPLETE
