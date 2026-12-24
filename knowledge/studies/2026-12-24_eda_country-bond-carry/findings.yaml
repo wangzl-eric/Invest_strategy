@@ -1,6 +1,14 @@
 study: 2026-12-24_eda_country-bond-carry
 card: IDEA-098
 findings:
+  - zh: "曲线陡的国家，国债后来确实多赚一点：七国，1987–2021 年，买最陡两国、卖最平两国，每边一份本金、8 年久期，一年 1.6%（扣了短期利率，没扣成本，波动 4.3%）；去掉美国是 1.4%。赚的全是利差，后来的利率变动只吐回 16%。但 2013–2021 年利差薄到一年 0.8%，合计一年亏 0.6%。"
+    where: "§7 Predictive looks"
+    product: [rates]
+    driver: [carry, rates]
+    who_pays: "只买本国国债的养老金、保险公司和银行"
+    when: always
+    evidence: training_only
+    use: stand_alone
   - zh: "经合组织（经 FRED）的瑞士和日本 10 年期收益率是月末读数，不是月平均：2008–2021 年和上个月变动的相关是 −0.03 和 0，其余七国 0.26 到 0.38。和月平均的国家相减，凭空就有一年约 5% 的假差异（8 年久期）。"
     where: "§2 Implications: results"
     product: [rates]

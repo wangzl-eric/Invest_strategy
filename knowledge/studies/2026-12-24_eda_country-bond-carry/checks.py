@@ -4,12 +4,13 @@
 (OECD through FRED) and the US from daily Treasury yields since 1993 (1970-1992 are reserved, RES-001); bond futures of
 pysystemtrade as weekly prices to 2010-05-31 only (SL-001). Nothing after reference month 2025-08 is read.
 
-No return after a month is computed here by the slope known at that month (that is look P7-1, declared and not run). Returns
+No return after a month is computed here by the slope known at that month (that is look P7-1, run once by run_looks.py). Returns
 of single countries stop at 2021-12. Months are the month a number is ABOUT; it is known around the 15th of the next one.
 """
 
 from __future__ import annotations
 
+import json
 from itertools import combinations
 from pathlib import Path
 from types import SimpleNamespace
@@ -955,10 +956,32 @@ def failures_on_seven(ctx):
 @eda_check(
     link="returns",
     implication="steep countries earn more than flat ones, duration out",
-    refuted_if="section 4 of the plan (P7-1)",
+    refuted_if="any of R1 to R4 of section 4a of the plan, or t below 1.65 (P7-1)",
 )
 def p7_carry_rank(ctx):
-    return Outcome("undecided", {}, "P7-1 is declared and was not run in this EDA")
+    """Reads the record of the one run (run_looks.py, 2026-12-24); nothing is computed again."""
+    f = HERE / "p7_detail.json"
+    if not f.exists():
+        return Outcome("undecided", {}, "P7-1 is declared and was not run")
+    d = json.loads(f.read_text())
+    m, rule = d["money"], d["refutation"]
+    n = {
+        "ledger_id": d["ledger_id"],
+        "rank_corr": _f(d["all_seven"]["ic"], 3),
+        "t": _f(d["all_seven"]["t"]),
+        "p": _f(d["p_value"], 4),
+        "months": d["all_seven"]["n"],
+        "without_us": _f(d["without"]["US"]["ic"], 3),
+        "lowest_without_one": _f(min(v["ic"] for v in d["without"].values()), 3),
+        "without_2011_12": _f(d["without_2011_12"]["ic"], 3),
+        "by_decade": {k: _f(v["ic"], 3) for k, v in d["by_decade"].items()},
+        "money_year": _f(m["mean_year"], 3),
+        "carry_year": _f(m["carry_year"], 3),
+        "yield_change_year": _f(m["yield_year"], 3),
+        "sharpe": _f(m["sharpe"]),
+    }
+    note = "seven countries, returns 1987-02 to 2021-12, one run; money is steepest two minus flattest two, points per year of duration, before costs"
+    return Outcome("refuted" if any(rule.values()) else "holds", n, note)
 
 
 __all__ = ["build_context", "mean_nw", "row_spearman"]

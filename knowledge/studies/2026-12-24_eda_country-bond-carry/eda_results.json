@@ -20,7 +20,7 @@
     },
     "note": "points of yield",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "own_central_bank",
@@ -49,7 +49,7 @@
     },
     "note": "relative to the mean of the countries",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.05
   },
   {
     "check": "ranks_last_and_turn",
@@ -72,7 +72,7 @@
     },
     "note": "",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.07
   },
   {
     "check": "not_one_country",
@@ -119,7 +119,7 @@
     },
     "note": "",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.03
   },
   {
     "check": "not_2011_12",
@@ -148,7 +148,7 @@
     },
     "note": "",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "remainder_is_big_enough",
@@ -174,7 +174,7 @@
     },
     "note": "bond notional of 8 years' duration, both sides",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.02
   },
   {
     "check": "approximation_matches_futures",
@@ -239,7 +239,7 @@
     },
     "note": "verdict on pairs with 60 months or more, each future per unit of its own duration",
     "error": null,
-    "seconds": 0.04
+    "seconds": 0.09
   },
   {
     "check": "slope_is_futures_carry",
@@ -293,7 +293,7 @@
     },
     "note": "below 0.6: US, GB, CA, JP",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.05
   },
   {
     "check": "carry_above_cost",
@@ -320,7 +320,7 @@
     },
     "note": "percent of capital a year at 10% volatility, 2002-04 to 2021-12; the carry is what is collected if no yield moves",
     "error": null,
-    "seconds": 0.03
+    "seconds": 0.05
   },
   {
     "check": "not_stocks_in_disguise",
@@ -391,7 +391,7 @@
     },
     "note": "same month, no slope used",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.03
   },
   {
     "check": "rate_shock_splits",
@@ -422,7 +422,7 @@
     },
     "note": "percent a month at 8 years",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.04
   },
   {
     "check": "dollar_rally_hits_foreign",
@@ -441,7 +441,7 @@
     },
     "note": "percent a month at 8 years, same month, local currency",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "vol_spike_synchronises",
@@ -493,7 +493,7 @@
     },
     "note": "percent a month at 8 years; Italy and Spain are not in the lake",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "all_series_are_averages",
@@ -572,7 +572,7 @@
     },
     "note": "month-end readings: CH, JP",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.05
   },
   {
     "check": "seven_comparable",
@@ -614,7 +614,7 @@
     },
     "note": "AU CA DE FR GB SE US, 2002-05 to 2021-12",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.04
   },
   {
     "check": "us_loss_is_about_both",
@@ -653,7 +653,7 @@
     },
     "note": "percent a month at 8 years; a difference inside 0.1 counts as none",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.02
   },
   {
     "check": "seven_is_not_one_position",
@@ -706,7 +706,7 @@
     },
     "note": "states only, no return",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.05
   },
   {
     "check": "failures_on_seven",
@@ -730,18 +730,38 @@
     },
     "note": "same month",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "p7_carry_rank",
     "link": "returns",
     "implication": "steep countries earn more than flat ones, duration out",
-    "refuted_if": "section 4 of the plan (P7-1)",
+    "refuted_if": "any of R1 to R4 of section 4a of the plan, or t below 1.65 (P7-1)",
     "tier": "descriptive",
     "post_hoc": false,
-    "status": "undecided",
-    "numbers": {},
-    "note": "P7-1 is declared and was not run in this EDA",
+    "status": "holds",
+    "numbers": {
+      "ledger_id": 112,
+      "rank_corr": 0.067,
+      "t": 2.82,
+      "p": 0.0024,
+      "months": 419,
+      "without_us": 0.076,
+      "lowest_without_one": 0.06,
+      "without_2011_12": 0.066,
+      "by_decade": {
+        "1987-1989": -0.042,
+        "1990-1999": 0.051,
+        "2000-2009": 0.129,
+        "2010-2019": 0.088,
+        "2020-2021": -0.116
+      },
+      "money_year": 0.206,
+      "carry_year": 0.246,
+      "yield_change_year": -0.04,
+      "sharpe": 0.39
+    },
+    "note": "seven countries, returns 1987-02 to 2021-12, one run; money is steepest two minus flattest two, points per year of duration, before costs",
     "error": null,
     "seconds": 0.0
   }

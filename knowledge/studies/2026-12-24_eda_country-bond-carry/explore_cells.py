@@ -2,7 +2,7 @@
 """IDEA-098: bonds of different countries against each other, computed again cell by cell (G288, 2026-12-24).
 
 ``python -m knowledge.shared.eda notebook knowledge/studies/2026-12-24_eda_country-bond-carry`` builds ``eda.ipynb`` from
-these cells and runs them. No return after a month is sorted by that month's slope, no look is run, nothing is written.
+these cells and runs them. The one look (run_looks.py) is read from its record in the last cell, not run again; nothing is written.
 """
 
 import pathlib
@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE))
 #
 # 页面是结论，这一本让你换国家、换年份、换口径，看数字怎么变。改了参数那一格，从那里往下按 Shift+Enter。
 #
-# 不看“陡的国家后来赚不赚”：那是正式检验，这里没有做。请不要在这里算它。
+# “陡的国家后来赚不赚”是正式检验，只做过一次。最后一节读它存下来的结果。请不要在这里换一种写法再算：看过结果再改，就不算证据了。
 
 # %% [markdown]
 # ## 1. 参数
@@ -151,3 +151,35 @@ nb.bars(w.loc[["US"]].T, "美国落后，只在用美国国债来挑月份的时
 cols = C.AVG
 for a, z in (("2002-04", "2021-12"), ("2009-01", "2018-12"), ("2022-01", "2025-08")):
     print(a, z, C.standing(ctx, cols, a, z))
+
+# %% [markdown]
+# ## 9. 那一次检验的结果
+# 从存下来的记录里读，不重新算。七国名次相关 0.067，t 2.82；去掉美国 0.076，t 3.05。
+# 换成钱：买最陡两国、卖最平两国，每边一份本金、8 年久期，一年 1.65%，没扣成本；2013 年到 2021 年是一年 -0.55%。改 `A`、`Z` 只是换一段来读。
+
+# %%
+import json
+
+look = json.loads((HERE / "p7_detail.json").read_text())
+lines = {
+    "七国": look["all_seven"],
+    **{"去掉" + CN[c]: v for c, v in look["without"].items()},
+}
+print(
+    pd.DataFrame(lines)
+    .T[["ic", "t", "n"]]
+    .astype(float)
+    .round({"ic": 3, "t": 2, "n": 0})
+    .to_string()
+)
+m = (
+    pd.DataFrame(look["series"], index=look["series_columns"])
+    .T[["carry", "yield_change", "total"]]
+    .astype(float)
+    * 8
+)
+A, Z = "2013-01", "2021-12"
+print("全部，一年 %", (12 * m.mean()).round(2).to_dict())
+print(A, Z, "一年 %", (12 * m.loc[A:Z].mean()).round(2).to_dict())
+y = m.groupby(m.index.str[:4])[["total"]].sum().rename(columns={"total": "买陡卖平"})
+nb.bars(y, "35 年里 26 年是赚的，最后九年合起来是亏的", "一年，占本金的 %")

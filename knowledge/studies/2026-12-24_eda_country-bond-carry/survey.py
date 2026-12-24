@@ -1,7 +1,7 @@
 """IDEA-098: the wider description behind the page and the standard panels P1, P4, P5, P8. Writes results.json.
 
 2026-12-24, exploration agent (G288). Reads the context of checks.py. Everything is either a state (slope, rank, rate) or a
-return of the SAME month; no later return is sorted by the slope (look P7-1, not run). Single countries' returns stop at 2021-12.
+return of the SAME month; no later return is sorted by the slope here (that is look P7-1, run once by run_looks.py). Single countries' returns stop at 2021-12.
 Whatever uses a return is on the seven series that are monthly averages (checks.AVG); slopes and ranks are on all nine.
 
     python survey.py
