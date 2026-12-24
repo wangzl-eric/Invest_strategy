@@ -156,6 +156,16 @@ def test_nothing_of_the_owner_or_the_team_is_written(site, tmp_path):
     assert not any("IDEA-207_丙" in name for name in got)
 
 
+def test_the_key_of_the_labels_keeps_every_word(site, tmp_path):
+    # one sentence that addresses the owner took the words before it out of the key with it
+    friends.export(site, tmp_path / "out", NOW)
+    key = (tmp_path / "out" / "index.html").read_text(encoding="utf-8")
+    assert "<dt></dt>" not in key and "<dt>待定</dt><dd>还在等一个决定</dd>" in key
+    for word in ("通过", "没通过", "还没检验", "在做", "已结束"):
+        assert f"<dt>{word}</dt>" in key
+    assert friends_trim.trim("<p>主管决定：缩小范围再看，先不检验。</p>")[0] == "<p>决定：缩小范围再看，先不检验。</p>"
+
+
 def test_links_stay_inside_and_pages_are_marked(site, tmp_path):
     s, bad = friends.export(site, tmp_path / "out", NOW)
     assert bad == [] and list(s.pages) == [PAGE_A]

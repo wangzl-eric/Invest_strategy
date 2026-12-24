@@ -278,8 +278,8 @@ def reason_problems(text: str) -> List[str]:
     """``card_reasons_zh.yaml``: each entry has ``zh`` and ``of``; ``rule`` (stopped | mentions) needs a written ``why``.
 
     Four more may stand there: ``short`` (at most 12 characters: what stopped a card whose test cleared), ``how`` (at most 14:
-    what a pass turned out to rest on), ``lacks`` (what it still needs) and ``ask`` (``title``, ``question``, ``default``:
-    what its reason leaves with the owner).
+    what a pass turned out to rest on), ``lacks`` (what it still needs) and ``ask`` (``title``, ``question``, ``default``,
+    ``reply``: what its reason leaves with the owner, and the words that settle it).
     """
     from alpha_research.research_pack.home import pipeline
 
@@ -301,10 +301,10 @@ def reason_problems(text: str) -> List[str]:
         elif "ask" in e and (
             not isinstance(e["ask"], dict)
             or not all(e["ask"].get(k) for k in ("title", "question"))
-            or set(e["ask"]) - {"title", "question", "default"}
+            or set(e["ask"]) - {"title", "question", "default", "reply"}
         ):
             out.append(
-                f"{cid}: ask needs a title and a question, and may have a default"
+                f"{cid}: ask needs a title and a question, and may have a default and a reply"
             )
         elif "rule" in e and (
             e["rule"] not in pipeline.RULE_MARKS or not str(e.get("why") or "").strip()

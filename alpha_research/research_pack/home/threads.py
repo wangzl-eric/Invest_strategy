@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass, field
 from typing import AbstractSet, Dict, List, Optional, Sequence, Set, Tuple
 
-from alpha_research.research_pack.home import pipeline
+from alpha_research.research_pack.home import pipeline, words
 from alpha_research.research_pack.home.gitsrc import Commit, GitSource, when
 from alpha_research.research_tracker import entries as research_tracker
 
@@ -45,8 +45,8 @@ class Entry:
 WIDE = 5  # a merge that touched this many cards is housekeeping for each card its title does not name
 STATUS_ZH = {
     "unvalidated": "还没检验",
-    "screened-fail": "检验没过线",
-    "screened-pass": "检验过了线",
+    "screened-fail": "检验不达标",
+    "screened-pass": "检验达标",
     "graveyard": "已结束",
     "proposal": "写了评审提案",
     "pool": "进了策略池",
@@ -408,7 +408,7 @@ def _tell(row: pipeline.Row, entries: Sequence[Entry]) -> None:
         and last.recommendation in ("spec", "screen")
     ):
         return
-    e.lines = [row.reason_zh]
+    e.lines = [words.plain(row.reason_zh)]
 
 
 #: what follows what within a day when no time is on file: the exploration ends, the lead decides, the owner decides

@@ -246,7 +246,7 @@ class App:
 
     def _stands(self, card: str) -> str:
         """Where the page's card stands today, for its band: a saved page still says "建议关闭" long after the decision
-        (G284). The state and the verdict are those of the card's own page, read from the records; '' if they cannot be.
+        (G284). The state and the result are those of the card's own page, read from the records; '' if they cannot be.
         """
         if not card:
             return ""
@@ -255,10 +255,8 @@ class App:
             row = next((r for r in v.rows if r.id == card), None)
             if row is None:
                 return ""
-            now = page.STATE_ZH[page.card_state(row, page.owner_cards(v))]
-            said = f"（{row.verdict}）" if row.verdict and row.verdict != now else ""
             return (
-                f"这张卡现在：{html.escape(now + said)}。"
+                f"这张卡现在：{html.escape(page.stands(row, page.owner_cards(v)))}。"
                 f'<a href="/topic/{card}">看原因和后来的事</a>'
             )
         except (

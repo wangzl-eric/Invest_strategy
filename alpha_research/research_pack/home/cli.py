@@ -6,6 +6,7 @@ fault in them cannot stop ``index`` or ``build``.
 
 from __future__ import annotations
 
+import re
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -165,9 +166,45 @@ def _report_problems(root: Path) -> list:
 
     bad += _reason_problems(root, files)
     bad += _cover_problems(paths, files)
+    bad += _word_problems(root, paths)
     return bad + notebook.problems(
         root
     )  # a concluded EDA has its walkthrough notebook (G232)
+
+
+#: hand-written Chinese that reaches the owner: the card lines and reasons, the findings, the fronts of explorations
+_WORD_FILES = re.compile(
+    r"^(alpha_research/research/(cards_zh|card_reasons_zh)\.yaml"
+    r"|knowledge/studies/[^/]+/(findings(_zh)?\.yaml|eda_zh\.md))$"
+)
+
+
+def _word_problems(root: Path, paths: list) -> list:
+    """An old word of ``research/words_zh.yaml`` in a Chinese text a reader meets: the files of ``_WORD_FILES`` and what
+    a study page shows. Names the place and the word to write (G292).
+    """
+    from alpha_research.research_pack.home import reports, words
+
+    bad = []
+    for path in paths:
+        page = reports._usable(path)
+        if not (page or _WORD_FILES.match(path)):
+            continue
+        text = (root / path).read_text(encoding="utf-8", errors="replace")
+        said = set()
+        for n, line in enumerate(
+            reports.lines_of(text) if page else text.splitlines(), 1
+        ):
+            for old, new in words.found(line):
+                if page and old in words.NOT_YET_IN_PAGES:
+                    continue
+                if old not in said:
+                    said.add(old)
+                    where = f"{path}: 「{line.strip()[:40]}」" if page else f"{path}:{n}:"
+                    bad.append(
+                        f"{where} “{old}” 写成 “{new}”（alpha_research/research/words_zh.yaml）"
+                    )
+    return bad
 
 
 def _cover_problems(paths: list, files: dict) -> list:
@@ -218,9 +255,60 @@ def _reason_problems(root: Path, files: dict) -> list:
     told = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     source = gitsrc.GitSource(root, "HEAD")
     rows = pipeline.build(
-        files, source.history(source.sha()), ledger, pool, {}, date.today()
+        files,
+        source.history(source.sha()),
+        ledger,
+        pool,
+        {},
+        date.today(),
+        reasons_zh=told,  # as the page builds them: a Chinese reason can say that a card waits, and carries its ask
     )
-    return charter.unmatched_reasons(rows, told)
+    return (
+        charter.unmatched_reasons(rows, told)
+        + _choice_problems(rows)
+        + _result_problems(rows)
+    )
+
+
+def _result_problems(rows: list) -> list:
+    """Every card but a method card says one result (G292). 还没检验 means that no recorded test exists, so the reason
+    beside it may not say 达标 or 不达标, the words for what a recorded test said.
+    """
+    from alpha_research.research_pack.home import page, words
+
+    bad = []
+    for r in rows:
+        key = page.result_key(r)
+        if r.bucket != "method" and key not in words.RESULT:
+            bad.append(f"{r.id}: the page shows no result, its records cannot be read")
+        elif key == "open" and not r.trials and "达标" in r.reason_zh:
+            bad.append(
+                f"{r.id}: 还没检验, but its reason says 达标 (card_reasons_zh.yaml: say it without the word)"
+            )
+    return bad
+
+
+def _choice_problems(rows: list) -> list:
+    """A card may show 等你决定 only with a sentence that says what is to be chosen and which reply settles it (G292):
+    the ask beside its reason, or a question of the lead's file that names it.
+    """
+    from alpha_research.research_pack.home import bridge, state
+
+    queue, _ = bridge.load(bridge.queue_path(), bridge.Queue)
+    named = {
+        c
+        for x in (queue.waiting_on_owner if queue else [])
+        if x.reply
+        for c in state.named(x)
+    }
+    return [
+        f"{r.id}: 等你决定, but nothing says what to choose and what to reply (card_reasons_zh.yaml ask: with a reply)"
+        for r in rows
+        if r.owner_waits
+        and r.bucket not in ("done", "method")
+        and r.id not in named
+        and not (r.ask or {}).get("reply")
+    ]
 
 
 def _pages(convert: bool, only: list) -> int:
