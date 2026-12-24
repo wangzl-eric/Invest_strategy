@@ -3263,12 +3263,12 @@ def test_the_recorded_verdict_is_said_only_where_the_labels_do_not_say_it():
         row.verdict = quiet
         assert page.verdict_said(row) == "", quiet
     row.verdict = "主管决定：缩小范围再看，先不检验"
-    assert page.verdict_said(row) == "主管决定缩小范围再看，先不检验。"
+    assert page.verdict_said(row) == "主管决定：缩小范围再看，先不检验。"
     # the reason does not open by repeating the label above it
     assert pipeline.after_verdict("挑错复查：不继续", "没通过。靠的是长期上涨。") == "靠的是长期上涨。"
     tested = _card("held", runs=("FAIL",))
     tested.verdict = row.verdict
-    assert page.verdict_said(tested) == "主管决定缩小范围再看，先不做新的检验。"
+    assert page.verdict_said(tested) == "主管决定：缩小范围再看，先不做新的检验。"
     row.verdict = "已关闭；另有 1 次试验只记在卡片上，不在账本里（2026-12-17 不达标）"
     assert page.verdict_said(row).startswith(
         "另有 1 次试验"

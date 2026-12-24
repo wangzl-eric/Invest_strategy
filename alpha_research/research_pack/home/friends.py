@@ -30,6 +30,7 @@ from alpha_research.research_pack.home import (
     pipeline,
     reports,
     state,
+    words,
 )
 from alpha_research.research_pack.home.friends_trim import (
     OWNER_WORDS,
@@ -535,10 +536,12 @@ def _findings_pane(v: state.View, links: FriendLinks) -> str:
 def index_page(v: state.View, links: FriendLinks) -> str:
     day = f"{v.now:%Y-%m-%d}"
     gallery = page._gallery(v, links, True)
-    # a state no card of this edition has, and a remark about an open question of the owner
+    # the choice of a state nobody filters for here, the key's line that addresses the owner (one sentence that does took
+    # the words before it out of the key with it) and a remark about an open question of the owner
+    owner = page.STATE_ZH["owner"]
     gallery = gallery.replace(
-        page.scope(f'<option value="owner">{page.STATE_ZH["owner"]}</option>'), ""
-    )
+        page.scope(f'<option value="owner">{owner}</option>'), ""
+    ).replace(f"<dd>{page.esc(words.MEANS[owner])}</dd>", "<dd>还在等一个决定</dd>")
     gallery = gallery.replace("（报告章程草稿的问题 Q8 还没定）", "")
     panes = page.scope(
         page._pane("gal", gallery, "策略卡片", "每个想法一张卡，封面是它记录过的那次运行的收益曲线")

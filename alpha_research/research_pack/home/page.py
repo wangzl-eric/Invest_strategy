@@ -2520,8 +2520,9 @@ def verdict_said(r: pipeline.Row) -> str:
     head, _, off = r.verdict.partition("；另有 ")
     if head in _SAID_BY_LABELS:
         head = ""
-    elif head.startswith("主管决定："):
-        head = head.replace("：", "", 1)
+    elif head.startswith(
+        "主管决定："
+    ):  # the colon stays: the friends' edition drops the lead by it
         if r.trials:  # it was tested: what is put off is another test
             head = head.replace("先不检验", "先不做新的检验")
     elif head.startswith("挑错复查："):
