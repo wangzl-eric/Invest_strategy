@@ -204,3 +204,5 @@ funds that would follow a yes (1). Any later spec reports them, and says that th
 
 A look runs only when this section holds a line of this form, and the named commit is on the remote:
 `RELEASE <look>: lead, <date>, plan commit <commit>`. One line opens one look, once.
+
+RELEASE P7-1: lead, 2026-12-24, plan commit c95eb1b7
