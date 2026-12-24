@@ -33,6 +33,8 @@ TOPICS = tuple("趋势 持有收益 波动率 跨资产 组合和仓位 检验�
 KINDS = ("系统策略", "方法", "市场机制", "市场观点")
 NOTHING = "没有可用的"
 VERDICTS = ("有做法", "有想法", "两样都有", NOTHING)
+#: a word of the form that does not explain itself on a row -> what the page says
+SAID = {"两样都有": "有做法，也有想法"}
 #: the order of the lessons on the page: what waits on the owner first, then what is worth a test
 NEXT = ("要你定", "值得试", "已经在改", "不用改")
 STATES = ("检查中", "草稿", "已成卡", "不做")
@@ -389,16 +391,19 @@ CSS = (
     ".rh .rh-rd h4{font-size:12px;color:var(--tx2);margin:8px 0 2px}"
     ".rh .rh-rd h3{margin:4px 0 6px}"
     ".rh .rh-rdgrid{display:grid;gap:12px;align-items:start;margin:10px 0}"
-    ".rh .rh-rdlessons{grid-template-columns:repeat(auto-fill,minmax(min(760px,100%),1fr))}"
-    ".rh .rh-rdideas{grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr))}"
+    ".rh .rh-rdlessons,.rh .rh-rdideas{grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr))}"
+    ".rh .rh-rdlessons>details[open]{grid-column:1/-1}"
     ".rh .rh-rdnotes{grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr))}"
     ".rh .rh-rdthree{display:grid;gap:4px 20px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}"
-    ".rh .rh-rdbox{border:1px solid var(--line2);border-radius:var(--r);padding:10px 14px;min-width:0}"
+    ".rh .rh-rdbox{border:1px solid var(--line2);border-radius:var(--r);padding:10px 14px;min-width:0;"
+    "scroll-margin-top:110px}"
     ".rh .rh-rdgrid>details{margin:0;min-width:0;scroll-margin-top:110px}"
     ".rh .rh-rdsum{display:inline-block;width:calc(100% - 18px);vertical-align:top}"
-    ".rh .rh-rdsum>span{display:block}.rh .rh-rdsum b{color:var(--tx);font-size:14px}"
+    ".rh .rh-rdsum>span{display:block;max-width:50em}.rh .rh-rdsum b{color:var(--tx);font-size:14px}"
+    ".rh .rh-rdsum .rh-rdnext{color:var(--tx)}"
+    ".rh .rh-rdnone{color:var(--tx3);font-weight:400}"
     ".rh .rh-rdmeta{font-size:12px;color:var(--tx3)}"
-    ".rh .rh-rdp{font-size:12px;color:var(--tx3);white-space:nowrap}"
+    ".rh .rh-rdp,.rh a.rh-rdp{font-size:12px;color:var(--tx3);white-space:nowrap}"
     ".rh .rh-rdfilters{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px}"
     ".rh .rh-rdfilters label{white-space:nowrap;cursor:pointer}"
     ".rh .rh-rdbreak{flex-basis:100%;height:0}"
@@ -410,6 +415,7 @@ SCRIPT = """
   var notes=all('.rh-rdnote'), count=document.getElementById('rd-count');
   var useful=document.getElementById('rd-useful'), machine=document.getElementById('rd-machine');
   var list=document.getElementById('rd-mlist'), hint=document.getElementById('rd-mhint');
+  var also=document.getElementById('rd-malso');
   function apply(){
     var want=all('input[name=rd-topic]:checked').map(function(b){ return b.value; });
     var only=!!(useful&&useful.checked), shown=0;
@@ -422,17 +428,20 @@ SCRIPT = """
     if(count) count.textContent=shown;
     if(machine){
       var on=machine.checked, narrowed=want.length>0||only;
+      also.style.display=on&&!narrowed?'':'none';
       list.style.display=on&&!narrowed?'':'none';
       hint.style.display=on&&narrowed?'':'none';
     }
   }
   function jump(){
     var d=document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if(d&&d.classList.contains('rh-rdnote')){ d.style.display=''; d.open=true; d.scrollIntoView(); }
+    if(!d||!d.closest('.rh-rd')) return;
+    for(var up=d;up;up=up.parentElement) if(up.tagName==='DETAILS') up.open=true;
+    d.style.display=''; d.scrollIntoView();
   }
   all('#rd-filters input').forEach(function(b){ b.addEventListener('change',apply); });
   document.addEventListener('click',function(e){
-    if(e.target.closest&&e.target.closest('a[href^="#R-"]')) setTimeout(jump,0);
+    if(e.target.closest&&e.target.closest('.rh-rd a[href^="#"]')) setTimeout(jump,0);
   });
   window.addEventListener('hashchange',jump); apply(); jump();
 })();
@@ -459,77 +468,105 @@ def _empty(words: str) -> str:
     return f'<p class="rh-mute">{words}</p>'
 
 
+def _from(seen: List[str], titles: Dict[str, str]) -> str:
+    """The reports something was learned from, by their Chinese line, each a link to its note below."""
+    return _bullets(
+        [
+            f'<a href="#{_e(i)}">{_e(titles[i])}</a>'
+            if i in titles
+            else f"{_e(i)}（这份笔记现在读不到）"
+            for i in seen
+        ]
+    )
+
+
 def _lesson(x: dict, titles: Dict[str, str]) -> str:
-    from_ = "".join(
-        f'<li><a href="#{_e(i)}">{_e(titles[i])}</a></li>'
-        if i in titles
-        else f"<li>{_e(i)}（这份笔记现在读不到）</li>"
-        for i in x["seen"]
+    """Closed: the sentence and what we do about it. Open: theirs, why, ours side by side. What waits for the owner
+    is open from the start."""
+    owner = x["next"] == "要你定"
+    step = (
+        f'<span class="rh-rdnext">下一步：{_e(x["next_zh"])}</span>' if x["next_zh"] else ""
     )
-    where = (
-        f'<p class="rh-small rh-mute">核对过的地方（给研究员看）：{_e(x["where"])}</p>'
-        if x["where"]
+    from_ = (
+        f'<h4>来自 {len(x["seen"])} 份研报</h4>{_from(x["seen"], titles)}'
+        if x["seen"]
         else ""
     )
-    doubts = (
-        f'<p class="rh-small rh-mute">哪里可能不对：{_e(x["doubts"])}</p>'
-        if x["doubts"]
-        else ""
-    )
+
+    def small(label: str, key: str) -> str:
+        said = f"{label}：{_e(x[key])}"
+        return f'<p class="rh-small rh-mute">{said}</p>' if x[key] else ""
+
     return (
-        f'<div class="rh-rdbox" id="{_e(x["id"])}">'
-        f'{_pill(x["next"], " rh-owner" if x["next"] == "要你定" else "")} <span class="rh-tag">{_e(x["topic"])}</span>'
-        f'<h3>{_e(x["zh"])}</h3><div class="rh-rdthree">'
-        f'<div><h4>他们怎么做</h4><p>{_e(x["they"])}</p>'
-        f'<p class="rh-small rh-mute">为什么有道理：{_e(x["why"])}</p></div>'
-        f'<div><h4>我们现在怎么做</h4><p>{_e(x["ours"])}</p></div>'
-        f'<div><h4>下一步</h4><p>{_e(x["next_zh"] or x["next"])}</p>{doubts}</div></div>'
-        f'<details><summary>来自 {len(x["seen"])} 份研报</summary><div class="rh-body"><ul>{from_}</ul>{where}</div>'
-        "</details></div>"
+        f'<details id="{_e(x["id"])}"{" open" if owner else ""}><summary><span class="rh-rdsum">'
+        f'<span>{_pill(x["next"], " rh-owner" if owner else "")} <span class="rh-tag">{_e(x["topic"])}</span></span>'
+        f'<span><b>{_e(x["zh"])}</b></span>{step}</span></summary>'
+        '<div class="rh-body"><div class="rh-rdthree">'
+        f'<div><h4>他们怎么做</h4><p>{_e(x["they"])}</p></div>'
+        f'<div><h4>为什么有道理</h4><p>{_e(x["why"])}</p></div>'
+        f'<div><h4>我们现在怎么做</h4><p>{_e(x["ours"])}</p></div></div>'
+        + small("哪里可能不对", "doubts")
+        + from_
+        + small("核对过的地方（给研究员看）", "where")
+        + "</div></details>"
     )
 
 
-def _idea(x: dict, links: "page.Links") -> str:
+def _idea(x: dict, links: "page.Links", titles: Dict[str, str]) -> str:
     card = (
-        f' · <a href="{_e(links.topic(x["card"]))}">看卡片 {_e(x["card"])}</a>'
+        f' <a href="{_e(links.topic(x["card"]))}">看卡片 {_e(x["card"])}</a>'
         if x["card"]
         else ""
     )
-    why = f' <span class="rh-small">{_e(x["why"])}</span>' if x["why"] else ""
+    why = f' {_e(x["why"])}' if x["why"] else ""
+    from_ = "；".join(
+        f'<a href="#{_e(i)}">{_e(titles[i])}</a>' for i in x["seen"] if i in titles
+    )
     return (
-        f'<div class="rh-rdbox"><p><b>{_e(x["id"])}．{_e(x["zh"])}</b></p>'
+        f'<div class="rh-rdbox" id="idea-{_e(x["id"])}"><p><b>{_e(x["id"])}．{_e(x["zh"])}</b></p>'
+        f'<p>{_pill(x["state"])}{why}{card}</p>'
         f'<p><span class="rh-mute">谁在付钱</span>　{_e(x["who_pays"])}</p>'
         f'<p><span class="rh-mute">什么情况就停</span>　{_e(x["stops"])}</p>'
-        f'<p>{_pill(x["state"])}{why}{card}</p></div>'
+        + (f'<p class="rh-small rh-mute">来自研报：{from_}</p>' if from_ else "")
+        + "</div>"
     )
 
 
-def _ideas(ideas: List[dict], links: "page.Links") -> str:
+def _ideas(ideas: List[dict], links: "page.Links", titles: Dict[str, str]) -> str:
     if not ideas:
         return _empty("还没有留下的想法。")
     kept = [x for x in ideas if x["state"] != DROPPED]
     dropped = [x for x in ideas if x["state"] == DROPPED]
     grid = '<div class="rh-rdgrid rh-rdideas">'
     out = (
-        grid + "".join(_idea(x, links) for x in kept) + "</div>"
+        grid + "".join(_idea(x, links, titles) for x in kept) + "</div>"
         if kept
         else _empty("现在没有还留着的想法。")
     )
     if dropped:
         out += (
             f'<details><summary>看过以后决定不做的 {len(dropped)} 个</summary><div class="rh-body">{grid}'
-            + "".join(_idea(x, links) for x in dropped)
+            + "".join(_idea(x, links, titles) for x in dropped)
             + "</div></div></details>"
         )
     return out
 
 
-def _page_no(p: Any) -> str:
-    return f' <span class="rh-rdp">第 {_e(p)} 页</span>' if p not in (None, "") else ""
+def _page_no(p: Any, file: str) -> str:
+    """The page a point stands on; with the original on this computer, a link that opens it there."""
+    if p in (None, ""):
+        return ""
+    if file and isinstance(p, int):
+        return f' <a class="rh-rdp" href="{file}#page={p}" target="_blank">第 {p} 页</a>'
+    return f' <span class="rh-rdp">第 {_e(p)} 页</span>'
 
 
 def _bullets(rows: List[str]) -> str:
     return "<ul>" + "".join(f"<li>{r}</li>" for r in rows) + "</ul>"
+
+
+def _points_of(rows: List[dict], file: str) -> str:
+    return _bullets([_e(x["zh"]) + _page_no(x.get("p"), file) for x in rows])
 
 
 def _note(n: dict, data: Path, lessons: Dict[str, str], ideas: Dict[str, str]) -> str:
@@ -541,25 +578,26 @@ def _note(n: dict, data: Path, lessons: Dict[str, str], ideas: Dict[str, str]) -
         if u.get("lesson") in lessons:
             more += f'　<a href="#{_e(u["lesson"])}">做法：{_e(lessons[u["lesson"]])}</a>'
         if u.get("idea") in ideas:
-            more += f'　<span class="rh-mute">想法 {_e(u["idea"])}：{_e(ideas[u["idea"]])}</span>'
+            more += f'　<a href="#idea-{_e(u["idea"])}">想法：{_e(ideas[u["idea"]])}</a>'
         uses.append(_e(u["zh"]) + more)
-    facts = [
-        f"原题：{n['title']}",
-        f"机构：{n['house']}",
-        f"{n['pages']} 页" if n["pages"] else "",
-        f"类型：{n['kind']}",
-        f"{n['id']}，细读于 {n['read']}",
-    ]
-    if n["file"] and _pdf(data, n["file"]):
-        link = (
-            f'<a href="/reading/file/{_e(quote(n["file"]))}" target="_blank">打开原文</a>'
-        )
+    pages = f"，{n['pages']} 页" if n["pages"] else ""
+    file = (
+        "/reading/file/" + _e(quote(n["file"]))
+        if n["file"] and _pdf(data, n["file"])
+        else ""
+    )
+    if file:
+        link = f'<a href="{file}" target="_blank">打开原文</a>（{_e(n["house"] + pages)}）。点下面的页码，会翻到那一页'
     else:
-        link = '<span class="rh-mute">这台电脑上没有可以打开的原文文件。</span>'
+        link = (
+            f'<span class="rh-mute">这台电脑上没有可以打开的原文文件（{_e(n["house"] + pages)}）。</span>'
+        )
+    facts = f"原题：{n['title']} · 类型：{n['kind']} · {n['id']}，细读于 {n['read']}"
+    none = n["verdict"] == NOTHING
     body = [
         ("它想回答什么", f'<p>{_e(n["asks"])}</p>'),
-        ("怎么做的", _bullets([_e(x["zh"]) + _page_no(x.get("p")) for x in n["how"]])),
-        ("说发现了什么", _bullets([_e(x["zh"]) + _page_no(x.get("p")) for x in n["found"]])),
+        ("他们怎么做的", _points_of(n["how"], file)),
+        ("他们说发现了什么", _points_of(n["found"], file)),
         (
             "哪里信得过、哪里要打折",
             _bullets(
@@ -573,13 +611,21 @@ def _note(n: dict, data: Path, lessons: Dict[str, str], ideas: Dict[str, str]) -
     ]
     return (
         f'<details class="rh-rdnote" id="{_e(n["id"])}" data-topic="{_e(" ".join(n["topic"]))}" '
-        f'data-useful="{int(n["verdict"] != NOTHING)}"><summary><span class="rh-rdsum">'
+        f'data-useful="{int(not none)}"><summary><span class="rh-rdsum">'
         f'<span><b>{_e(n["title_zh"])}</b></span>'
-        f'<span class="rh-rdmeta">{_e(day)} · {_e(topics)} · {_pill(n["verdict"])}</span>'
+        f'<span class="rh-rdmeta">{_e(day)} · {_e(topics)} · {_pill(SAID.get(n["verdict"], n["verdict"]), " rh-rdnone" if none else "")}</span>'
         f'<span>{_e(n["why"])}</span></span></summary><div class="rh-body">'
+        + f"<p>{link}</p>"
         + "".join(f"<h4>{title}</h4>{said}" for title, said in body)
-        + f'<p class="rh-small rh-mute">{_e(" · ".join(f for f in facts if f))}</p><p>{link}</p></div></details>'
+        + f'<p class="rh-small rh-mute">{_e(facts)}</p></div></details>'
     )
+
+
+def _tally(lessons: List[dict]) -> str:
+    """How many lessons wait for whom, in the order they stand in."""
+    said = [(w, sum(x["next"] == w for x in lessons)) for w in NEXT]
+    counts = "，".join(f"{w} {n} 条" for w, n in said if n)
+    return f"{counts}。点一条，看他们怎么做、我们现在怎么做；数字是研报自己的说法，我们没有验证过" if counts else ""
 
 
 def _filters(s: Shelf) -> str:
@@ -595,9 +641,15 @@ def _filters(s: Shelf) -> str:
         else ""
     )
     if s.notes:
-        out += '<label><input type="checkbox" id="rd-useful"> 只看有用的</label>'
+        out += (
+            '<label><input type="checkbox" id="rd-useful"> 只看有用的 '
+            f'<span class="rh-mute">{sum(n["verdict"] != NOTHING for n in s.notes)}</span></label>'
+        )
     if s.machine:
-        out += f'<label><input type="checkbox" id="rd-machine"> 包括机器初读（{len(s.machine)} 份）</label>'
+        out += (
+            '<label><input type="checkbox" id="rd-machine"> 包括机器初读 '
+            f'<span class="rh-mute">{len(s.machine)}</span></label>'
+        )
     return (
         f'<form class="rh-rdfilters" id="rd-filters" autocomplete="off">{out}</form>'
         if out
@@ -619,7 +671,7 @@ def _machine(s: Shelf) -> str:
         )
     return (
         '<p id="rd-mhint" class="rh-mute" style="display:none">机器初读没有分主题，也没有结论：选了主题或“只看有用的”时不列出。</p>'
-        '<div id="rd-mlist" style="display:none"><h3>机器初读</h3>'
+        '<div id="rd-mlist" style="display:none"><h3 id="rd-m">机器初读</h3>'
         '<p class="rh-small rh-mute">每天早上机器自动读的，没有人细读过，所以没有结论，这里只列题目和日期。</p>'
         f'<div class="rh-rdgrid rh-rdnotes">{"".join(rows)}</div></div>'
     )
@@ -637,6 +689,8 @@ def page_html(data: Path, links: "page.Links", now: datetime) -> str:
     head = (
         '<div class="rh-thead rh-rd">'
         f'<div class="rh-idl"><a href="{_e(links.base + "/")}">← 研究主页</a></div><h1>{NAME}</h1>'
+        "<p>读别人写的研究报告，留下两样东西：他们怎么做研究（做法），和可能做成策略的点子（想法）。"
+        "数据探索看的是我们自己的数据；这里写的是别人怎么说，以及我们打算怎么办。</p>"
         f"<p>细读 {len(s.notes)} 份，学到 {len(s.lessons)} 条做法，留下 {kept} 个想法；"
         f"另外机器初读 {len(s.machine)} 份。</p>"
         '<p class="rh-small rh-mute">只在这台电脑上看得到。研报有版权，不进公开仓库，也不进朋友版。</p></div>'
@@ -656,7 +710,14 @@ def page_html(data: Path, links: "page.Links", now: datetime) -> str:
         else _empty("还没有学到的做法。")
     )
     reports = (
-        f'<p class="rh-small">显示 <b id="rd-count">{len(s.notes)}</b> 份细读的研报。点一行打开。</p>'
+        f'<p class="rh-small">显示 <b id="rd-count">{len(s.notes)}</b> 份细读的研报。点一行打开。'
+        + (
+            f'<span id="rd-malso" style="display:none">另有 <a href="#rd-m">机器初读 {len(s.machine)} 份</a>，'
+            "排在细读的后面。</span>"
+            if s.machine
+            else ""
+        )
+        + "</p>"
         '<div class="rh-rdgrid rh-rdnotes">'
         + "".join(_note(n, data, lessons, ideas) for n in s.notes)
         + "</div>"
@@ -665,9 +726,13 @@ def page_html(data: Path, links: "page.Links", now: datetime) -> str:
     )
     body = (
         f"<style>{CSS}</style>{head}{broken}"
-        + _part("学到的做法", "别人怎么做，和我们现在怎么做放在一起看。说的是研报里的主张，不是我们验证过的结果", learned)
-        + _part("留下的想法", "可能变成卡片的想法，还没有检验过", _ideas(s.ideas, links))
-        + _part("每份研报", "最近细读的排在前面", _filters(s) + reports + _machine(s))
+        + _part("学到的做法", _tally(s.lessons), learned)
+        + _part("留下的想法", "可能做成策略的点子，最有希望的在前", _ideas(s.ideas, links, titles))
+        + _part(
+            "每份研报",
+            "最近细读的排在前面。里面的数字是研报自己的说法，我们没有验证过",
+            _filters(s) + reports + _machine(s),
+        )
     )
     return page._shell(
         NAME,

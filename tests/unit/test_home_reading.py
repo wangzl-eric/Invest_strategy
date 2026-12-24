@@ -187,6 +187,24 @@ def test_the_page_shows_what_the_notes_say(app, tmp_path):
     assert '<a aria-current="page" href="/reading">研报探索</a>' in text
 
 
+def test_what_waits_for_the_owner_is_open_and_the_rest_says_its_next_step(
+    app, tmp_path
+):
+    here = fill(tmp_path / "data")
+    text = shown(app)
+    assert '<details id="L-03" open>' in text
+    assert '<details id="L-02">' in text and '<details id="L-01">' in text
+    assert text.count("下一步：假的例子：下一步") == 3  # each said once
+    assert "要你定 1 条，值得试 1 条，不用改 1 条。" in text
+    # a point opens the original at its page; a use leads to its lesson and its idea
+    assert 'href="/reading/file/reading/files/fake1.pdf#page=7"' in text
+    assert 'href="#idea-A"' in text and 'id="idea-A"' in text
+    dump(here / "reports/R-0001.yaml", note(1, file=None, verdict="两样都有"))
+    text = shown(app)
+    assert "fake1.pdf" not in text and '<span class="rh-rdp">第 7 页</span>' in text
+    assert "有做法，也有想法" in text and "两样都有" not in text
+
+
 def test_words_of_a_note_are_text_and_never_markup(app, tmp_path):
     here = fill(tmp_path / "data")
     dump(

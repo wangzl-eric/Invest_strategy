@@ -851,9 +851,12 @@ The topics are 趋势, 持有收益, 波动率, 跨资产, 组合和仓位, 检�
 words are fixed in `home/reading.py` (`NOTE`, `LESSON`, `IDEA`). The daily feed's machine notes
 (`data/research_feed/private/ideas/`) are listed beside the notes as 机器初读, title and date only, without a verdict.
 
-**The page.** 学到的做法 (他们怎么做, 我们现在怎么做 and 下一步 side by side, stacked on a phone; 要你定 and 值得试 first),
-留下的想法 (who pays, when it stops, state, card), 每份研报 (newest read first; filters by topic, 只看有用的 and 包括机器初读;
-a row opens to the note and 打开原文). It carries no chart and no number of ours: what a note says is the report's claim.
+**The page.** The head says what the column is and how it differs from 数据探索. 学到的做法: one row per lesson with its sentence
+and its next step; it opens to 他们怎么做, 为什么有道理 and 我们现在怎么做 side by side (stacked on a phone) and the reports it came
+from; 要你定 first and open from the start, then 值得试. 留下的想法: state, who pays, when it stops, card and reports, in the order
+of the file (the most promising first); those with the state 不做 are folded. 每份研报: newest read first; filters by topic,
+只看有用的 and 包括机器初读; a row opens to the note, 打开原文, and a page number that opens the original at that page (so `p` is the
+page of the PDF file, not the printed one). It carries no chart and no number of ours: what a note says is the report's claim.
 
 **What must never leave the computer:** every word of a report and of these notes. No title, house name, sentence, number
 or picture of a report goes into the repository (code, tests, guide, commit message), Notion, an e-mail or a web search.
