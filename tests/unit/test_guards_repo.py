@@ -27,3 +27,19 @@ def test_a_known_place_says_why_it_may_stay():
         for rows in g.known().values()
         for why in (rows or {}).values()
     )
+
+
+def test_a_tag_over_several_lines_keeps_the_line_numbers(tmp_path):
+    (tmp_path / "p.html").write_text(
+        '<p>first</p>\n<div\n class="a"\n id="b">\nfifth</div>\n', encoding="utf-8"
+    )
+    assert g.Repo(root=tmp_path).visible("p.html") == [(1, "first"), (5, "fifth")]
+
+
+def test_the_command_the_messages_name_exists(capsys):
+    from knowledge.shared.guards.__main__ import main
+
+    with pytest.raises(SystemExit) as stop:
+        main(["read", "--help"])
+    assert stop.value.code == 0
+    assert "guards read" in capsys.readouterr().out

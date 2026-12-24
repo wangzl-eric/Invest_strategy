@@ -48,3 +48,20 @@
   `knowledge/brain/VERDICTS.md`; `alpha_research/research_pack/home/{mdhtml,zh_front}.py`,
   `alpha_research/backtests/reporting/professional_report.py`, `tests/unit/test_home_zh_front.py`
 - Status: COMPLETE
+
+### 2026-12-24 — G291: the repairs and the checks joined on one branch (session of goal G291)
+- Merged `origin/main` (PR #479) and `claude/rf-team-g291-guards` (the checks `knowledge/shared/guards` for E-01 to E-20).
+- Done of what the builders left open: page line numbers stay right when a tag runs over several lines;
+  `guards read` is wired into the command; four pages got a kind in `page_kinds.yaml`; M-163 got the short name 核心底仓;
+  a fail test with a VIX state now says which day a regime day is (saved `failtest.md` files are not rebuilt).
+  `not 个交易日` and IDEA-103's t of 2.3 were already corrected in the first round.
+- 73 rows left the known lists (their words changed in the first round; 72 of them are older pages under E-10, to be listed
+  again by `guards read --start` once all corrections are in). `headline_numbers.yaml` regenerated (IDEA-098, IDEA-115).
+- The check is red at 318 places, so `tests/unit/test_guards_repo.py::test_no_old_mistake_is_back` fails until they are
+  corrected. Not done: IDEA-067's counted look has no ledger row (the ledger is not written here); IDEA-092's two looks
+  have no committed `p7_looks.json` on main (the study is on the open PR #303).
+- No verdict, gate, p-value or trial count changed; no recorded result edited.
+- Files: `knowledge/shared/guards/`, `tests/unit/test_guards_repo.py`, `tests/unit/test_strategy_thesis.py`,
+  `alpha_research/signals/failtest.py`, `alpha_research/research/page_kinds.yaml`,
+  `alpha_research/research/lineage/models.yaml`
+- Status: IN PROGRESS

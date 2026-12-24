@@ -1429,6 +1429,7 @@
 
 - id: M-163
   name: IDEA-036 的比较对象：不加门控的同一本账，按记录的系数调到同样波动（条件检验 cond_thresh_disp_gate_track_a_rp）
+  short: 核心底仓
   kind: benchmark
   parent: null
   change: 条件检验记录的比较对象：不加门控的同一本账，按记录的系数调到同样波动

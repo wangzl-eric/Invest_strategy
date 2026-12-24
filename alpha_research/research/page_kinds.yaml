@@ -58,6 +58,9 @@ event:
   - knowledge/studies/2026-12-14_flat_2014_2018/flat.html
   - 旧文件名/2026-12-13_“VIX 加美元”
 review:
+  - alpha_research/research/themes/afml-etf-meta/features_g63.html
+  - alpha_research/research/themes/afml-etf-meta/insample_g59.html
+  - alpha_research/research/themes/tail-hedge/share_report.html
   - IDEA-105_less_exposure
   - 参数敏感性示例_旧底仓
   - 过拟合检查的示范
@@ -72,6 +75,7 @@ data:
   - 核验报告
   - docs/data/history/
 note:
+  - alpha_research/research/strategies/base_book_v1/prior/prior.html
   - 2026-10-18_formulas
   - 文献综述
   - 十条原则

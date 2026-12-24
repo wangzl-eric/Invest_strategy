@@ -237,6 +237,7 @@ def test_split_reads_each_failure_condition():
     )
     assert md.startswith("<!-- research-pack fingerprint: fp -->")
     assert "`high_vol`" in md and "not measured: no data for it" in md
+    assert "for the VIX states, one session after the close" in md
 
 
 # -- the card grammar ------------------------------------------------------------------

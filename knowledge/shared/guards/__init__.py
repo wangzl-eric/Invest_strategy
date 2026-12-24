@@ -80,7 +80,10 @@ class Repo:
     def visible(self, path: str) -> List[Tuple[int, str]]:
         """(line, words) of an HTML page as a reader sees it: no scripts, styles or drawings."""
         raw = _DROP.sub(lambda m: "\n" * m.group(0).count("\n"), self.text(path))
-        said = html.unescape(_TAG.sub(" ", raw))
+        # a tag may run over several lines: keep its line breaks, so line numbers stay those of the file
+        said = html.unescape(
+            _TAG.sub(lambda m: " " + "\n" * m.group(0).count("\n"), raw)
+        )
         rows = ((n, " ".join(s.split())) for n, s in enumerate(said.splitlines(), 1))
         return [(n, s) for n, s in rows if s]
 

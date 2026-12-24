@@ -190,6 +190,8 @@ cards:
     P7-1: {"ic": 0.1176, "t": 3.09, "p": [0.001, 0.003, 0.001, 0.005], "old_t": 3.22, "from": "knowledge/studies/2026-12-16_eda_curve-steepener/p7_looks.json"}
     P7-2: {"ic": 0.1355, "t": 3.42, "p": [0.0, 0.002, 0.0, 0.003], "old_t": 3.43, "from": "knowledge/studies/2026-12-16_eda_curve-steepener/p7_looks.json"}
     P7-3: {"ic": -0.0146, "t": -0.59, "p": [0.71, 0.961, 0.723, 1.0], "old_t": -0.55, "from": "knowledge/studies/2026-12-16_eda_curve-steepener/p7_looks.json"}
+  IDEA-098:
+    P7-1: {"ic": 0.0665, "t": 2.82, "p": [0.002, 0.015], "from": "knowledge/studies/2026-12-24_eda_country-bond-carry/p7_looks.json"}
   IDEA-100:
     P7-1: {"ic": 0.1478, "t": 0.62, "p": [0.249, 0.267, 0.356], "old_t": 0.68, "from": "knowledge/studies/2026-12-16_eda_credit-spread-hedged/p7_looks.json"}
     P7-2: {"ic": -0.0024, "t": -0.09, "p": [0.542, 0.535], "old_t": -0.11, "from": "knowledge/studies/2026-12-16_eda_credit-spread-hedged/p7_looks.json"}
@@ -240,3 +242,5 @@ cards:
   IDEA-114:
     P7-1: {"ic": 0.0294, "t": 0.15, "p": [0.441, 0.588], "from": "knowledge/studies/2026-12-23_eda_month-end-chasing/p7_looks.json"}
     P7-2: {"ic": -0.1479, "t": -2.25, "p": [0.988, 0.991], "from": "knowledge/studies/2026-12-23_eda_month-end-chasing/p7_looks.json"}
+  IDEA-115:
+    P7-1: {"ic": 0.0004, "t": 0.5, "p": [0.308, 0.513], "from": "knowledge/studies/2026-12-24_eda_profitable-companies/p7_looks.json"}
