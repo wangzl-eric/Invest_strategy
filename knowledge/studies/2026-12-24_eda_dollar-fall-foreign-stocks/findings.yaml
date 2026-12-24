@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "“美元跌了”和“外国股票涨得多”大多是同一件事看了两次：188 个月里有 133 个月，两条规则站在同一边。用美元计价的外国基金，美元一跌价格就涨。"
+  - zh: "“美元跌了”和“外国股票涨得多”有一部分是同一件事看了两次：188 个月里有 133 个月，两条规则站在同一边，毫不相干的话大约是 94 个月。用美元计价的外国基金，美元一跌价格就涨。"
     where: "§3 Standard panels"
     product: [equity, fx]
     driver: [other]
@@ -17,7 +17,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "晚来的外国买盘托不住股价：1986 年外国人净买进 160 亿马克的德国股票，约 95 亿是第一季度以后买的，股价却在四月中旬见顶；马克涨得太多，伤了出口公司的利润。"
+  - zh: "晚来的外国买盘托不住股价：1986 年外国人净买进 160 亿马克的德国股票，约 95 亿是第一季度以后买的，股价却在四月中旬见顶；马克一直涨，伤了要和外国竞争的公司的利润。"
     where: "§6 Economic case"
     product: [equity, fx]
     driver: [flows]

@@ -54,3 +54,16 @@
   `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`,
   `alpha_research/quant_data/pipelines/ingest_fred.py`, `tests/unit/test_fred_lake.py`, `docs/guides/local_file_ingest.md`
 - Status: COMPLETE
+
+### 2026-12-24 — G297: second person on the close of IDEA-116 (workflow agent)
+- No look was run and no return computed; the result, the verdict and the plan files are unchanged. Every number of the write-up,
+  card, reason, findings and page was compared with `look_one.json` and the second person's file, every published figure with the texts.
+- Softened: the 1.41 points hold the currency's move (how much was not computed); the two switches are partly, not mostly, the same thing (133 of
+  188 months alike, about 94 by accident); rates near zero were read for the US only.
+- Corrected: the BIS names Japanese shares above all in the US sales of 1986, and Japan is not one of the five; the Bundesbank speaks of
+  firms facing foreign competition, not exporters; the recomputation used the same cleaned files. Published figures without a text
+  at hand (Curcuru, Rapach, Froot rows of the card) are out.
+- The page's first screen now says what the fixed mix is, what the base book is and what happens next.
+- Files: `knowledge/studies/2026-12-24_eda_dollar-fall-foreign-stocks/{eda.md,build_page.py,findings.yaml,eda.ipynb}` and the page,
+  `knowledge/reports/IDEAS.md`
+- Status: COMPLETE
