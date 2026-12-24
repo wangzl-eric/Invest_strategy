@@ -16,3 +16,13 @@
 - Data: note on `fred/macro/global/native` that the Swiss and Japanese ten-year series are month-end readings. Studies that use one of the two and were not changed: `2026-12-19_sandbox_bond-state` (Japan's bond return), `2026-12-19_sandbox_triple-barrier-insurance` (one feature), `2026-12-19_eda_inflation-state-insurance` (Japan through the first; Switzerland only checked).
 - Files: `knowledge/studies/2026-12-24_eda_country-bond-carry/` (eda_plan.md section 4a, run_looks.py, p7_looks.json, p7_detail.json, checks.py, eda.md, page, notebook, findings, study.yaml), `knowledge/reports/IDEAS.md` (eda line), `alpha_research/research/card_reasons_zh.yaml`, `docs/data/ledger.jsonl`, `docs/data/DATA_TRACKER.md`, `knowledge/studies/INDEX.md`
 - Status: COMPLETE
+
+### 2026-12-24 — G288: second reading of the one look of IDEA-098: numbers all match, the reading changed (workflow agent, second pair of eyes)
+- Order checked: plan section 4a and `run_looks.py` committed 09:07:07 (f2826940), ledger row 112 written 09:08:45 (+0800), both files unchanged since.
+- Recomputed from the raw files with separate code (`second_reading.py`): all 17 declared lines, the split, the money line and its five worst months match, largest difference 1.3e-06. No new look, no ledger row.
+- Corrected reading: the positive number is the carry itself. The rank correlation with the later yield change alone is -0.004; carry adds +0.094 and yields -0.037 to the correlation with the return. The test shows that yields did not take the whole carry back (money t 2.0), not that steepness predicts bonds. The give-back of 16% has an error of 0.10 on 0.246.
+- Tried to break it (post hoc): not a fixed place (0.015 of 0.206 a year), not the US (0.022); months long US and short Australia are 42% of the months and 54% of the gain; the 13 years of rising yields earned 0.077, the 22 of falling yields 0.282, but by month the order is reversed.
+- Recommendation kept at proceed, priority lowered: no data bought for this card alone. No lead decision written.
+- Data note: the list of studies that use the Swiss and Japanese ten-year yields was checked against origin/main and all unmerged branches; no result on main changes.
+- Files: `second_reading.py`, `second_reading.json`, `build_page.py`, page, `eda.md`, `explore_cells.py`, `eda.ipynb`, `findings.yaml`, `study.yaml` in the study folder, `knowledge/reports/IDEAS.md` (eda line), `alpha_research/research/card_reasons_zh.yaml`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE

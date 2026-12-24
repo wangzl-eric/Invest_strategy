@@ -183,3 +183,19 @@ print("全部，一年 %", (12 * m.mean()).round(2).to_dict())
 print(A, Z, "一年 %", (12 * m.loc[A:Z].mean()).round(2).to_dict())
 y = m.groupby(m.index.str[:4])[["total"]].sum().rename(columns={"total": "买陡卖平"})
 nb.bars(y, "35 年里 26 年是赚的，最后九年合起来是亏的", "一年，占本金的 %")
+
+# %% [markdown]
+# ## 10. 这个正数有多少是算术
+# 排队用的是利差，收益里也有利差，所以利率完全乱动，相关也是正的。拆开看：利差贡献 0.094，后来的利率变动贡献 -0.037，合计 0.057（和收益本身比，不是和收益的名次比）。
+# 只看名次，它和后来利率变动的相关是 -0.004。所以达标只说明利差没有被全部收回，不说明陡能预测涨跌。
+# 换成钱，利率变动一年 -0.32%，误差 0.80 个百分点：吐回多少量不准。七国利率上升的 13 年里一年只赚 0.61%，下降的 22 年 2.25%。
+
+# %%
+v = json.loads((HERE / "second_reading.json").read_text())
+print("只看后来的利率变动，名次相关", round(look["score_on_yield_change_alone"]["ic"], 3))
+print(pd.DataFrame(v["rank_against_return_split"]).round(3).to_string())
+e = pd.DataFrame(v["money_year"]).T
+print((8 * e[["mean", "error"]]).round(2).to_string())
+r, f = v["years_yields_rose"], v["years_yields_fell"]
+print("利率上升", len(r["years"]), "年，一年 %", round(8 * r["money"], 2))
+print("利率下降", f["count"], "年，一年 %", round(8 * f["money"], 2))

@@ -1,4 +1,4 @@
-"""The Chinese exploration page of IDEA-098 (G288, 2026-12-24), from results.json (survey.py), eda_results.json and p7_detail.json (the one look, run_looks.py).
+"""The Chinese exploration page of IDEA-098 (G288, 2026-12-24), from results.json (survey.py), eda_results.json, p7_detail.json (the one look, run_looks.py) and second_reading.json (its recomputation).
 
 Nothing is computed here but rounding, the normal curve and sums of the saved monthly series of the look. No growth curve: neither the always-held mix nor a neutral book has a model id.
 Run: PYTHONPATH=. python knowledge/studies/2026-12-24_eda_country-bond-carry/build_page.py
@@ -143,6 +143,8 @@ ONE = E["seven_is_not_one_position"]
 BAD, FS = R["bad_months"], E["failures_on_seven"]
 L = json.loads((HERE / "p7_detail.json").read_text())
 MONEY, ALL7, NOUS = L["money"], L["all_seven"], L["without"]["US"]
+ALONE = L["score_on_yield_change_alone"]
+V = json.loads((HERE / "second_reading.json").read_text())
 YEARS = 8  # duration of each side, in years: points of yield become percent of capital
 SER = pd.DataFrame(L["series"], index=L["series_columns"]).T
 # the periods of the exploration (survey.SPANS), fixed before the look was run
@@ -176,13 +178,14 @@ def conclusion():
     return (
         "<h2 id='s1'>1. 先看结论</h2><div class='box'><ul>"
         f"<li><b>买曲线陡的国家的国债、卖曲线平的，赚钱吗？过去 35 年赚，但赚得不多，最后九年不赚。</b>1987 到 2021 年，七个国家，每边各拿一份本金那么多的十年期国债，一年平均赚 {nm(m['mean_year'] * YEARS, 1)}%（已扣短期利率，没扣交易成本，波动 {nm(m['vol_year'] * YEARS, 1)}%）。2013 到 2021 年是一年 {sg(LAST['total'], 1)}%。</li>"
-        f"<li><b>检验达标，也不是靠美国。</b>每个月按陡的程度给国家排队，名次和下一段收益的相关平均是 {nm(ALL7['ic'])}：很弱，但 {ALL7['n']} 个月累下来，是它自己误差的 {nm(ALL7['t'], 1)} 倍（2 倍以上就不太像碰巧）。去掉美国是 {nm(NOUS['ic'])}，{nm(NOUS['t'], 1)} 倍，没有变弱。</li>"
-        f"<li><b>钱从哪来。</b>全部来自利差：陡的国家长债利率高、借钱便宜，一年多收 {nm(m['carry_year'] * YEARS, 1)}%；后来的利率变动只吐回 {nm(-m['yield_year'] * YEARS, 1)}%。付钱的是只买本国国债的养老金、保险公司和银行：外国的债给得再多，他们也不换。</li>"
+        f"<li><b>检验达标，但它主要说明“利差收到手了”，不是“陡能预测涨跌”。</b>每个月按陡的程度给国家排队。名次和后来利率变动的相关是 {nm(ALONE['ic'])}，毫无关系；把每月收到的利差加进收益，相关才变成 {nm(ALL7['ic'])}（是它自己误差的 {nm(ALL7['t'], 1)} 倍，2 倍以上就不太像碰巧）。排队用的是利差，收益里也有利差，所以就算利率完全乱动，这个数也会是正的。达标的意思只有一个：收到的利差，没有被后来的利率变动全部吃掉。</li>"
+        f"<li><b>一年多收 {nm(m['carry_year'] * YEARS, 1)}%，吐回 {nm(-m['yield_year'] * YEARS, 1)}%，但吐回多少量得很不准。</b>误差有上下 {nm(V['money_year']['yield']['error'] * YEARS, 1)} 个百分点，真实的数从一点没吐到几乎吐光都有可能。按道理，付钱的是只买本国国债的养老金、保险公司和银行：外国的债给得再多，他们也不换。这是解释，这里的数据看不到是谁在付。</li>"
+        f"<li><b>不是靠一直买美国、卖澳大利亚。</b>去掉美国，相关是 {nm(NOUS['ic'])}，没有变弱。一年 {nm(m['mean_year'] * YEARS, 1)}% 里，各国固定的平均位置只贡献 {nm(V['fixed_place'] * YEARS, 1)}%，其余来自换国家。不过在利率上升的 {len(V['years_yields_rose']['years'])} 个年份，一年只赚 {nm(V['years_yields_rose']['money'] * YEARS, 1)}%，下降的 {V['years_yields_fell']['count']} 个年份是 {nm(V['years_yields_fell']['money'] * YEARS, 1)}%。</li>"
         f"<li><b>为什么最后九年不赚。</b>各国的曲线越来越像，2013 年以后一年只收得到 {nm(LAST['carry'], 1)}%，2020 年一年就亏了 {nm(-YEAR['2020'], 1)}%。垫子薄了，一次就亏光。</li>"
-        f"<li><b>要很大的杠杆，而且常常是同一个仓位。</b>近二十年各国利率八成是一起动的，要做到一年 10% 的波动，两边的国债加起来约是本金的 {nm(S7['gross'], 0)} 倍。2009 到 2018 年里，{y['both']:.0%} 的月份都是美国在最陡一头、澳大利亚在最平一头。</li>"
-        "<li><b>建议：再往前走一步，但现在不放进组合。</b>下一步只做一件事：用真实的期货价格，在能交易的六个国家（澳、加、德、法、英、美）再验一次，包括还没看过的 2022 到 2025 年。手里核对过的期货价格只有美、英、加、德四国，而且只到 2010 年 5 月，要先补齐。如果期货上也不赚，就关掉。</li>"
-        f"<li><b>对底仓的意义：不是保险。</b>股市最差的 {m['months_in_worst_tenth_of_stocks']} 个月，它平均一个月 {sg(m['mean_month_in_worst_tenth_of_stocks'] * YEARS, 1)}%，几乎不动。而且 {z['us_steep']:.0%} 的月份里美国在最陡一头，买的是美国国债，和底仓已有的是同一个方向（2002–2021 年）。</li></ul></div>"
-        "<p class='kind'>这一页是数据探索加一次事先写好的检验，不是策略回测：收益是用收益率推出来的，不是真实成交的价格。检验只做了一次，没有换过别的写法。</p>"
+        f"<li><b>要很大的杠杆，近年还常常是同一个仓位。</b>近二十年各国利率八成是一起动的，要做到一年 10% 的波动，两边的国债加起来约是本金的 {nm(S7['gross'], 0)} 倍。2009 到 2018 年里，{y['both']:.0%} 的月份都是美国在最陡一头、澳大利亚在最平一头。</li>"
+        "<li><b>建议：卡片留着，再验一次才算数，现在不放进组合。</b>下一步只做一件事：用真实的期货价格，在能交易的六个国家（澳、加、德、法、英、美）再验一次，包括还没看过的 2022 到 2025 年。手里核对过的期货价格只有美、英、加、德四国，而且只到 2010 年 5 月，要先补齐。现在利差这么薄，不值得只为这一个想法去买数据；等别的研究也要用这些期货时一起做。如果期货上扣掉成本不赚，就关掉。</li>"
+        f"<li><b>对底仓的意义：不是保险。</b>股市最差的 {m['months_in_worst_tenth_of_stocks']} 个月，它平均一个月 {sg(m['mean_month_in_worst_tenth_of_stocks'] * YEARS, 1)}%：不亏，但也挡不住什么。而且 {z['us_steep']:.0%} 的月份里美国在最陡一头，买的是美国国债，和底仓已有的是同一个方向（2002–2021 年）。</li></ul></div>"
+        "<p class='kind'>这一页是数据探索加一次事先写好的检验，不是策略回测：收益是用收益率推出来的，不是真实成交的价格。检验只做了一次，没有换过别的写法；另一个人用自己写的程序从原始数据重算，每一行都对上。</p>"
     )
 
 
@@ -264,10 +267,10 @@ def look():
     head = ["怎么算", "一年赚", "名次的相关", "t 值", "月数"]
     intro = (
         "<p><b>怎么做的。</b>七个国家：澳大利亚、加拿大、德国、法国、英国、瑞典、美国（美国从 1993 年起）。每个月按“10 年期利率减 3 个月利率”从陡到平排队。"
-        "数字要到月底才全知道，所以中间空一个月，再看下一个月谁的国债赚得多。收益扣掉七国的平均，全球利率一起涨跌不算。</p>"
+        "数字要到月底才全知道，所以中间空一个月，再看下一个月谁的国债赚得多。买入价用空出来那个月的平均价，等于那个月里每天买一点。收益扣掉七国的平均，全球利率一起涨跌不算。</p>"
         "<p><b>换成钱的时候</b>，每月买最陡的两国、卖最平的两国。每边拿的国债等于一份本金，久期 8 年：利率涨 1 个百分点，买的那边亏 8%，卖的那边赚 8%。</p>"
         f"<p><b>一个真实的月份。</b>1989 年 11 月是最差的一个月，亏 {nm(-m['five_worst'][0]['total'] * YEARS, 1)}%。买的一边有瑞典，那个月瑞典利率比别国涨得多，一个国家就占了其中 {nm(-m['five_worst'][0]['its_part'] * YEARS, 1)}%。</p>"
-        "<p><b>什么算推翻，是看结果以前写好的：</b>相关是零或负；去掉美国后是零或负；去掉任何一个别的国家、或者去掉 2011–12 年后是零或负；利率变动把利差全部吐回去；或者 t 值不到 1.65。五条没有一条成立，所以<b>达标</b>。</p>"
+        "<p><b>什么算推翻，是看结果以前写好的：</b>相关是零或负；去掉美国后是零或负；去掉任何一个别的国家、或者去掉 2011–12 年后是零或负；利率变动把利差全部吐回去；或者 t 值不到 1.65。五条没有一条成立，所以<b>达标</b>。达标说明什么、不说明什么，看表 3。</p>"
     )
     rows = [row("去掉美国", w["US"]), row("七国全部", ALL7)]
     rows += [row("去掉" + CN[c], w[c]) for c in AVG if c != "US"]
@@ -279,6 +282,55 @@ def look():
         "名次的相关：1 是陡的一定赚得多，0 是毫无关系。t 值是平均数除以它自己的误差，2 以上不太像碰巧。第二列是每边一份本金、8 年久期，已扣短期利率，没扣交易成本。1987 年 2 月到 2021 年 12 月。",
         f"先看第一行。美国多数月份排在最陡，最怕这件事只是“一直买美国”；去掉它，相关从 {nm(ALL7['ic'])} 变成 {nm(NOUS['ic'])}，钱从 {nm(ALL7['money_year'] * YEARS, 1)}% 变成 {nm(NOUS['money_year'] * YEARS, 1)}%，还在。瑞典没有十年期期货可以交易，去掉它剩下的六国也还有 {nm(w['SE']['money_year'] * YEARS, 1)}%。"
         f"0.07 有多弱：{(SER['total'].astype(float) > 0).mean():.0%} 的月份赚钱，只比扔硬币好一点，要靠很多个月慢慢积累。",
+    )
+    sp, my = V["rank_against_return_split"]["seven"], V["money_year"]
+    rows = [
+        [
+            k,
+            sg(sp[c]),
+            sg(my[c]["mean"] * YEARS, 1) + "%",
+            nm(my[c]["error"] * YEARS, 1),
+            why,
+        ]
+        for k, c, why in (
+            ("收到的利差", "carry", "差不多是定好的：陡就是利差大"),
+            ("后来的利率变动", "yield", "这一行才是市场的回答"),
+            ("合计", "total", "检验看的是这一行"),
+        )
+    ]
+    t1 += table(
+        "这个结果有多少是算术：正的部分全是利差",
+        ["收益的两部分", "对相关的贡献", "一年的钱", "误差（百分点）", "是什么"],
+        rows,
+        f"把收益拆成两块，两块加起来就是合计。为了能相加，这里拿名次和收益本身比，不是和收益的名次比，所以合计是 {nm(sp['total'])}，不是表 2 的 {nm(ALL7['ic'])}。误差是一年平均数上下可能差多少；平均数要有误差的两倍，才不太像碰巧。",
+        f"就算利率完全乱动，相关也会是正的，约 {nm(sp['carry'])}；实际更低，因为陡的国家后来利率涨得多一点，扣掉了 {nm(-sp['yield'])}。只看名次，利率变动和陡不陡无关（0.00）；算上幅度就是负的，因为几次大的变动是反着来的。所以不能说“曲线陡，这国的债券就会涨”。能说的是：市场没有把利差全收回去。这一点也只是勉强看清：合计一年 {nm(my['total']['mean'] * YEARS, 1)}%，是误差的 {nm(my['total']['t'], 1)} 倍。",
+    )
+    r, f_, g = V["years_yields_rose"], V["years_yields_fell"], V["us_long_au_short"]
+    rows = [
+        [
+            k,
+            sg(v["carry"] * YEARS, 1) + "%",
+            sg(v["yield"] * YEARS, 1) + "%",
+            sg(v["money"] * YEARS, 1) + "%",
+            sg(v["ic"]),
+            sg(v["t"], 1),
+        ]
+        for k, v in (
+            (f"七国利率平均上升的 {len(r['years'])} 年", r),
+            (f"七国利率平均下降的 {f_['count']} 年", f_),
+        )
+    ]
+    t1 += table(
+        "利率上升的年份，利差吐回去一大半",
+        ["年份", "利差", "利率变动", "合计", "名次的相关", "t 值"],
+        rows,
+        "按当年七国利率平均是升是降，把 35 年分成两堆。都是一年的数，大小和前面一样。检验之后才分的，不算证据。",
+        f"两堆年份收到的利差一样多，差别在后来的利率：上升的年份吐回 {nm(-r['yield'] * YEARS, 1)}%，下降的年份没有吐。35 年里利率大体一路往下，这帮了忙。但按月份分就看不出这个差别（上升的月份一年 {nm(V['months_yields_rose']['money'] * YEARS, 1)}%，下降的月份 {nm(V['months_yields_fell']['money'] * YEARS, 1)}%），所以只当提醒。2022 年利率涨得最猛，正好是还没看过的一段。",
+    )
+    t1 += (
+        "<p><b>是不是一个固定仓位。</b>"
+        f"不是。把每个国家平均站的位置固定下来，一年只赚 {nm(V['fixed_place'] * YEARS, 1)}%；换来换去的部分赚 {nm(V['changing_place'] * YEARS, 1)}%。美国自己只贡献 {nm(V['by_country']['US']['all'] * YEARS, 1)}%，最多的是澳大利亚，{nm(V['by_country']['AU']['all'] * YEARS, 1)}%。"
+        f"但同时买美国、卖澳大利亚的 {g['months']} 个月（占有美国数据的月份的 {g['months'] / g['of_months_with_us']:.0%}）赚了那段时间的 {g['share_of_gain']:.0%}，这一对还是最重要的一对。</p>"
     )
     fig = go.Figure(
         go.Bar(
@@ -368,7 +420,7 @@ def look():
         ["做法", "一年平均", "夏普比率", "最大跌幅", "股灾时每月"],
         rows,
         "两行都是 1987–2021 年，已扣短期利率，没扣交易成本，按整段历史放大到一年 10% 的波动，只为好比较。夏普比率是每担一份波动一年赚多少。最后一列是八国股指平均跌得最多的 42 个月，平均一个月赚多少。",
-        "单独看，买陡卖平不如一直拿着。但一直拿着的钱大半来自 35 年里利率一路下降，不能指望再来一次；买陡卖平两边久期相同，不靠利率下降。两行的夏普都偏高约一到两成，因为月平均的数据把波动抹平了。",
+        "单独看，买陡卖平不如一直拿着。但一直拿着的钱大半来自 35 年里利率一路下降，不能指望再来一次；买陡卖平两边久期相同，全球利率一起降，它不直接赚。两行的夏普都偏高约一到两成，因为月平均的数据把波动抹平了。",
     )
     return "<h2 id='s3'>3. 检验：陡的国家后来赚得多吗</h2>" + intro + t1 + c + t2 + t3 + t4
 
