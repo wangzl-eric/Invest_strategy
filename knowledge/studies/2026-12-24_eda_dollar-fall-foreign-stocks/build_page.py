@@ -56,7 +56,12 @@ def chart(title, fig, how, means, height, left=8):
         font=dict(family="PingFang SC, sans-serif", size=12, color=INK),
         margin=dict(l=left, r=12, t=16, b=40),
     )
-    div = fig.to_html(full_html=False, include_plotlyjs=False, config=CONFIG)
+    div = fig.to_html(
+        full_html=False,
+        include_plotlyjs=False,
+        config=CONFIG,
+        div_id=f"chart{title[2]}",
+    )
     return f"<p class='cap'>{title}</p>{div}" + two(how, means)
 
 
