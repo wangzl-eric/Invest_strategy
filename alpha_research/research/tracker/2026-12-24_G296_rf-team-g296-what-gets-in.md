@@ -29,3 +29,14 @@
 - Files: knowledge/studies/2026-12-24_what_gets_in/ (correct_051.py, results/, build_page.py, numbers.json, study.yaml,
   the page), knowledge/studies/INDEX.md, this entry.
 - Status: COMPLETE
+
+### 2026-12-24 — G296: second reading of the page (workflow agent)
+- Both corrected books of IDEA-051 recomputed by a separate script: same daily series, Sharpe, what is left and t.
+- IDEA-086's sentence was wrong: "the same amount of stocks" gives +0.68% a month in the worst months (t 2.04, not
+  registered); the -0.68% (t -2.34) is against a 60/40 with the same S&P 500 beta. Both now stand on the page, with the
+  recorded window 2003-05 to 2025-09. IDEA-037's sentence also says beta now, not amount.
+- The dollar trend: the owner's answer of the same day (do it once, G297) replaces "not answered yet". Also said now: the
+  dollar index was first published in 2019, so its earlier values are a later calculation that no correction removes.
+- Files: knowledge/studies/2026-12-24_what_gets_in/ (build_page.py, cards.json, study.yaml, the page),
+  knowledge/studies/INDEX.md, this entry.
+- Status: COMPLETE
