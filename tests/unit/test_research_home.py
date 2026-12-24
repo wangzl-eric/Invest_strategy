@@ -3246,6 +3246,21 @@ def test_a_waiting_card_says_what_to_choose_beside_its_label(home):
     by_id(v)["205"].ask = {"title": "两个算法照旧吗", "question": "先量还是后量？", "reply": "照旧"}
     for text in (tile(v, "205"), topic_of(home, v, "205")):
         assert "两个算法照旧吗\u3000回复“照旧”" in words(text)
+    # its page says the whole question, which the line by the label only names; the tile stays at one line
+    assert "要你选什么。先量还是后量？" in words(topic_of(home, v, "205"))
+    assert "要你选什么" not in words(tile(v, "205"))
+
+
+def test_a_chinese_reason_and_a_question_show_the_new_words(home):
+    lead = "narrow (lead, 2026-12-18): no further rung until the owner settles two definitions."
+    commit(home.src.repo, eda_files("205", "spec", "r", lead), "IDEA-205: narrow (#3)")
+    v = home.view(NOW)
+    row = by_id(v)["205"]
+    row.reason_zh = "那次正式评审没有做。"
+    row.ask = {"title": "两个算法照旧吗", "question": "正式评审先做吗？", "reply": "照旧"}
+    text = words(topic_of(home, v, "205"))
+    assert "那次总评审没有做" in text and "总评审先做吗？" in text
+    assert "正式评审" not in text
 
 
 def test_home_check_reads_the_ask_beside_a_chinese_reason(home, tmp_path, monkeypatch):

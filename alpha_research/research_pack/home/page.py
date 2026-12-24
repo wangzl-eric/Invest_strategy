@@ -1034,22 +1034,35 @@ def _own_ask(r: pipeline.Row, v: state.View) -> bridge.Ask:
     )
 
 
-def _choice(r: pipeline.Row, v: Optional[state.View]) -> str:
-    """Under 等你决定: what is to be chosen and the reply that settles it (G292), from the question of the lead's file
-    that names the card, else from the one written beside its reason; nothing for a card that does not wait.
+def _waiting_for(r: pipeline.Row, v: Optional[state.View]) -> Optional[bridge.Ask]:
+    """The question a waiting card waits on: the one of the lead's file that names it, else the one written beside its
+    reason; None for a card that does not wait.
     """
     if v is None or card_state(r, owner_cards(v)) != "owner":
-        return ""
+        return None
     queued = v.queue.waiting_on_owner if v.queue else []
     named = sorted(
         (x for x in queued if r.id in state.named(x)),
         key=lambda x: (x.rank is None, x.rank or 0, x.since),
     )
-    x = named[0] if named else (_own_ask(r, v) if r.ask else None)
+    return named[0] if named else (_own_ask(r, v) if r.ask else None)
+
+
+def _choice(r: pipeline.Row, v: Optional[state.View]) -> str:
+    """Under 等你决定: what is to be chosen and the reply that settles it (G292)."""
+    x = _waiting_for(r, v)
     if x is None:
         return ""
     reply = f"　回复“{esc(x.reply)}”" if x.reply else ""
-    return f'<div class="passn wait">{esc(x.title or x.question)}{reply}</div>'
+    return f'<div class="passn wait">{esc(words.plain(x.title or x.question))}{reply}</div>'
+
+
+def _whole_question(r: pipeline.Row, v: state.View) -> str:
+    """Under the reason on the page of a waiting card: the whole question, where the line by the label is its title."""
+    x = _waiting_for(r, v)
+    if x is None or not x.title or x.question == x.title:
+        return ""
+    return f'<div class="verdict"><b>要你选什么</b>。{esc(words.plain(x.question))}</div>'
 
 
 def owner_cards(v: state.View) -> FrozenSet[str]:
@@ -1068,10 +1081,10 @@ def _ask_card(x: bridge.Ask, v: state.View, links: Optional[Links] = None) -> st
     if not go and links and x.id.startswith("card-"):
         go = a(links.topic(x.id[5:]), "看这张卡 →")
     return (
-        f'<article class="ask"><div class="meta"><b>{esc(x.title or "")}</b>'
+        f'<article class="ask"><div class="meta"><b>{esc(words.plain(x.title or ""))}</b>'
         f"<span>从 {x.since:%m-%d} 开始等，已 {days} 天</span></div>"
-        f'<p class="q">{esc(x.question)}</p>{say}'
-        f'<div class="dflt">不回复会怎样：{esc(x.default or "一直等你")}</div>'
+        f'<p class="q">{esc(words.plain(x.question))}</p>{say}'
+        f'<div class="dflt">不回复会怎样：{esc(words.plain(x.default or "一直等你"))}</div>'
         + (f'<div class="go">{go}</div>' if go else "")
         + "</article>"
     )
@@ -1185,7 +1198,7 @@ def _why(row: pipeline.Row, fold: bool = True) -> str:
     """Why the card stands where it stands, in Chinese; a reason that has no Chinese yet is folded as it was written."""
     if row.reason_zh:
         return (
-            esc(pipeline.after_verdict(row.verdict, row.reason_zh))
+            esc(words.plain(pipeline.after_verdict(row.verdict, row.reason_zh)))
             + _old_rule(row)
             + _missing(row, fold)
         )
@@ -2555,7 +2568,7 @@ def _result(r: pipeline.Row, c: "curves.Cover") -> Tuple[str, str]:
     if c.verdict == "NOT_PROMOTED":
         return _run_word(c.verdict), "不比更简单的做法好"
     if c.verdict == "PASS" and r.outcome == "fail":
-        return "检验达标", "但" + (r.short or "被别的条件挡下")
+        return "检验达标", "但" + words.plain(r.short or "被别的条件挡下")
     return _run_word(c.verdict), "检验"
 
 
@@ -3124,7 +3137,9 @@ def topic(
         row, v
     ) + f'<div class="verdict"><b>{esc(row.verdict)}</b>' + (
         f"。{why}" if why else ""
-    ) + "</div>" + (
+    ) + "</div>" + _whole_question(
+        row, v
+    ) + (
         _pass_note(row) if told else ""
     ) + _safe(
         "报告", lambda: _doors(row, links, v)

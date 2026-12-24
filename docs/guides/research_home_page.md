@@ -107,11 +107,13 @@ without anyone touching the page:
   each word means (`page._labels`).
 - **等你决定 never stands alone.** Beside it: one sentence on what is to be chosen and the reply that settles it, on the
   tile and on the card page (`page._choice`), from the question in the lead's file that names the card, else from the card's
-  `ask:` with its `reply:`. `home check --reports` refuses a waiting card that has neither.
+  `ask:` with its `reply:`. The card's page also shows the whole question under the reason (`page._whole_question`), which
+  the one line only names. `home check --reports` refuses a waiting card that has neither.
 - **The old words are refused.** `home check --reports` (pre-commit) reads `cards_zh.yaml`, `card_reasons_zh.yaml`, the
   studies' `findings.yaml` and `eda_zh.md`, and the visible text of every study page, and names the place and the word to
   write. A phrase that only looks like one (越过线) stands under `allowed:`. A record string (an English file, a fingerprint's
-  source) keeps its words; the page shows the new ones (`words.plain`).
+  source) keeps its words; the page shows the new ones (`words.plain`), and so it does for a Chinese card reason and for
+  the lead's questions, which may be older than the word list (正式评审 reads 总评审).
 - **The numbers belong to the picture.** Sharpe and drawdown under a chart are those of the lines drawn, at 10% volatility. The number
   before the scaling is said once, with the multiple that explains the difference.
 - **怎么看 stands once** where several tables of one kind follow each other; 说明什么 stands under each.

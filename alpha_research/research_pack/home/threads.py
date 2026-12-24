@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass, field
 from typing import AbstractSet, Dict, List, Optional, Sequence, Set, Tuple
 
-from alpha_research.research_pack.home import pipeline
+from alpha_research.research_pack.home import pipeline, words
 from alpha_research.research_pack.home.gitsrc import Commit, GitSource, when
 from alpha_research.research_tracker import entries as research_tracker
 
@@ -408,7 +408,7 @@ def _tell(row: pipeline.Row, entries: Sequence[Entry]) -> None:
         and last.recommendation in ("spec", "screen")
     ):
         return
-    e.lines = [row.reason_zh]
+    e.lines = [words.plain(row.reason_zh)]
 
 
 #: what follows what within a day when no time is on file: the exploration ends, the lead decides, the owner decides
