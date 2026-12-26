@@ -215,9 +215,10 @@ E.table(table.groupby("年份")["月"].agg("、".join).to_frame("前面没有亏
 
 # %%
 FROM, TO = "2002-08", "2025-09"
-both = (
-    pd.DataFrame({"change": spread.diff(), "ret": hedged[FUND]}).loc[FROM:TO].dropna()
-)
+# 这里要看“这个月里发生了什么”，所以利差按它所属的日期读（不是公布日期），才能和同一个月的收益对齐
+own = E.fred("BAA10Y", start="1993-01-01", end=END).resample("ME").last()
+own.index = own.index.to_period("M")
+both = pd.DataFrame({"change": own.diff(), "ret": hedged[FUND]}).loc[FROM:TO].dropna()
 if len(both) < 3:
     print("这一段时间里没有足够的数据，换一段")
 else:

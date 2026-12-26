@@ -197,9 +197,9 @@ bar(
 # %%
 ret = load_etf_panel(["SPY", "IEF"], clock=END)["ret"]
 book = checks.book_daily(ret)
-cash = (E.fred("DTB3", end=END).reindex(ret.index, method="ffill") / 100 / 252).fillna(
-    0
-)
+cash = (
+    E.fred("DTB3", end=END).dropna().reindex(ret.index, method="ffill") / 100 / 252
+).fillna(0)
 first = rolls.roll.min() + pd.Timedelta(days=1)
 put = put_daily.reindex(book.loc[first:].index).fillna(0)
 daily = pd.DataFrame({"SPY": ret.SPY, "60/40": book, "PUT": put}).loc[first:]
