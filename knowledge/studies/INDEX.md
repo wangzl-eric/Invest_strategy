@@ -800,7 +800,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do the six premia modules, written in orthogonal form with TREND, STRESS and DD as overlays, rebuild the recorded base book and the G137 candidate exactly when each book's own construction and limits are applied, and what allocator ladder is then tested?
 - **Verdict**: R0 passes for both books: built from the five premia families with each book's own sizes, trend score, limits and tiers, no weight fitted, daily R² 0.992 (recorded) and 0.983 (candidate) against a pre-committed 0.95. The chain holds on train except F2 (rising rates), which 2006-2021 does not show, and F4 (fast crash): on the day of a VIX jump the trend module did help (corrected 2026-12-23; the first reading took the VIX a day late).
-- **Next step**: Lead decision narrow (2026-12-22): the ladder R1-R5 ran on 2026-12-16 and promoted no rung. The step proposed here was: the ladder R1-R5 of the plan as counted trials, R1 first, walk-forward 2010-2021 inside train.
+- **Next step**: Parked (lead, 2026-12-27, on the owner's answer of that day): the 10% target and the Treasury borrowing stay as they are; the ladder R1-R5 ran on 2026-12-16 and promoted no rung. Starts again when the next base book is built.
 
 | Input | From | Check |
 |---|---|---|
