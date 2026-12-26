@@ -6,6 +6,8 @@ month-ends from 2002-01, 240 of them in training; regime states from `regimes.py
 [eda_plan.md](eda_plan.md), committed and pushed before any data run (G11, PR #175) · notebook:
 [eda.ipynb](eda.ipynb) · two counted P7 looks (ledger rows 30 and 31).*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-066, reason in force: the reversal in a bear market is weak (t -1.12 at the right lag) and rests on two bear spells, 2002-03 and 2008-10.
+
 > **Correction, 2026-12-23 (G280; numbers from G238).** The two $t$ values of this EDA used a 21-month lag for the error
 > of monthly means. On the corrected lag they are **−1.12** (was −2.15) and **+1.78** (was +2.26): the signs are as the
 > card said, but neither side is significant. The table of looks and the ledger rows below stay as recorded.
@@ -58,8 +60,10 @@ such as the beaten-down countries and sectors rebounding together. With two look
 
 ## 2. Implications: results
 
+> Which day: `high_vol`, `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. By the own day the gate is on at 18 of 20 `vol_spike` month-ends instead of 15 of 17. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
-> **Failure conditions not found in the data:** losers_beta_balloons (not measurable).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** losers_beta_balloons (not measurable).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

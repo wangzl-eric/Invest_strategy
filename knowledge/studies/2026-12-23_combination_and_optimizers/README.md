@@ -17,7 +17,7 @@ Saved daily series only, to 2025-09-30: no strategy run, no recorded screen read
    (Figure 5 counts 460 and 51: it adds 30 comparisons of equal volatility with itself, sized as a whole or not.)
 3. **Past returns say little about the next years.** From one block of three years to the next, 2001-03 to 2025-02, the
    ranking by volatility holds (rank correlation 0.85), by correlation about half (0.60), by Sharpe ratio little: 0.26 on
-   average over all 36 months the blocks can start in, 0.10 to 0.40. The optimizer that uses past returns looks best in
+   average over all 36 months the blocks can start in, 0.10 to 0.39. The optimizer that uses past returns looks best in
    hindsight and shrinks most (0.81 to 0.34 on the four members with IDEA-070). It is not the one that loses clearly:
    better than equal volatility on two of the five sets, worse on three, none of it clear.
 4. **The next member** must earn something after the S&P 500 is taken out, have a correlation with M-010 below about 0.2
@@ -82,3 +82,28 @@ near 0.14 once multiplied by 45, and it failed its own screen.
 - The paper series of IDEA-070 and the saved screen books take off only about 70% of the bill rate (rate / 360, trading
   days only). With all of it (the check rebuilt the paper book's daily holdings) IDEA-070 on paper is 0.22, not 0.24, and
   the mix with a tenth of it 0.592: no conclusion changes.
+
+## Correction, 2026-12-24 (G291): cash taken off IDEA-096 twice
+
+`optimizers.py` subtracted the bill rate from the series of IDEA-096 (`ladder_daily.csv.gz`, column R5), which
+`ladder.py` had already saved above cash (`daily[rung] = tiers - rf`). Its Sharpe ratio over 2010 to 2021, on full
+months, was 0.45 in this study; the saved series gives 0.66. The line is removed and the study run again from the same
+saved series: no new test, no new trial. Only the optimizer results of the two sets that hold IDEA-096 (`b`, 37 books,
+and `b1`, one per card) move; everything else in `results.json` is as it was.
+
+| What | Before | After |
+|---|---|---|
+| IDEA-096, Sharpe 2010 to 2021 (monthly, above cash) | 0.45 | 0.66 |
+| Set `b`, 3 years, monthly, Sharpe: EV / EC / ERC / MINV / MAXD | 0.59 / 0.52 / 0.31 / 0.11 / 0.13 | 0.60 / 0.53 / 0.32 / 0.11 / 0.13 |
+| Set `b`, same: HRP / HRPu / MV | 0.40 / 0.44 / 0.52 | 0.41 / 0.44 / 0.52 |
+| Set `b1`, same: EV / EC / ERC / MINV / MAXD | 0.62 / 0.50 / 0.68 / 0.51 / 0.71 | 0.63 / 0.50 / 0.69 / 0.51 / 0.71 |
+| Set `b1`, same: HRP / HRPu / MV | 0.62 / 0.69 / 0.69 | 0.63 / 0.70 / 0.71 |
+| Set `b` from 2011, ERC less EV: percent a year (t) | -1.2 (-1.0) | -1.2 (-1.1) |
+| Set `b` from 2011, MINV less EV | -3.6 (-2.2) | -3.7 (-2.2) |
+| Set `b` from 2011, MAXD less EV | -2.2 (-1.2) | -2.3 (-1.3) |
+| Rank correlation of the Sharpe ratio, mean of 36 starts (lowest, highest) | 0.26 (0.10, 0.40) | 0.26 (0.10, 0.39) |
+| Comparisons out of sample: clearly better / clearly worse, of 430 | 6 / 50 | 6 / 50 |
+| The same with equal volatility sized as a whole, of 460 (figure 5) | 6 / 51 | 6 / 51 |
+
+No conclusion changes: the default stays equal volatility. The page was rebuilt (the lead's box is kept as written) and
+says at its top what was corrected. `eda.ipynb` shows set `a` and needs no change.

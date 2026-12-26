@@ -52,7 +52,7 @@ What the data say, link by link:
 - **Returns: refuted.**
   - Fading z earned nothing before costs: P7-1 slope t 0.35; the book gross +0.03% a month (t 0.25).
   - It lost 0.47% a month after 1x costs (P7-3, t −4.51). Costs were 6.0% a year, on a turnover of about 246 times
-    the book.
+    the book. The spread is counted twice in these costs, see the correction in section 8; the book still loses without that.
   - The weekly sample agrees in sign and says as little (P7-2 t 0.32).
 - **Corrected thesis.**
   - What a level- and slope-neutral futures fly isolates is the third principal component of three futures returns:
@@ -64,6 +64,8 @@ What the data say, link by link:
     trade it.
 
 ## 2. Implications: results
+
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** futures_vs_cash (trace).
@@ -150,9 +152,9 @@ return with t above 0.6.
 
 The fly mean-reverts a little (VR(60) 0.75), but the 252-session z does not pick it up before costs (P7-1 t 0.35;
 the slope is negative at 20 and 60 sessions). A three-leg position scaled to 5% volatility then pays 6% a year to
-trade it. An informed sceptic would say that a futures fly neutral to level and slope is mostly delivery-basis
+trade it, as first printed (the spread is counted twice in every cost on this page, see the correction in section 8). An informed sceptic would say that a futures fly neutral to level and slope is mostly delivery-basis
 noise, and that a retail-size account cannot harvest curvature pressure across three futures legs. The data agree on
-both points: free weights on cash yields explain only 16% of the fly, and costs are about eighteen times the gross return (6.0% against 0.34% a year).
+both points: free weights on cash yields explain only 16% of the fly, and costs are many times the gross return (first printed as 6.0% against 0.34% a year, eighteen times; roughly a third lower with the spread counted once, which changes nothing here).
 
 ## 7. Predictive looks
 
@@ -179,7 +181,7 @@ Clock: each look reads data that ended by 2021-12-31 (DX52); P7-2's data end on 
 ## 8. Conclusion
 
 Recommendation: close
-Reason: The fly mean-reverts a little (VR(60) 0.75), but fading its z earned nothing before costs (P7-1 t 0.35, weekly P7-2 t 0.32, gross book +0.03% a month) and lost 0.47% a month after them (P7-3 t −4.51). Costs of 6% a year come from scaling a component that carries 0.14% of the legs' variance to 5% volatility, and the futures fly is mostly not the cash curve's curvature (correlation 0.24).
+Reason: The fly mean-reverts a little (VR(60) 0.75), but fading its z earned nothing before costs (P7-1 t 0.35, weekly P7-2 t 0.32, gross book +0.03% a month) and lost 0.47% a month after them (P7-3 t −4.51). The high costs (printed as 6% a year with the spread counted twice, see the correction below) come from scaling a component that carries 0.14% of the legs' variance to 5% volatility, and the futures fly is mostly not the cash curve's curvature (correlation 0.24).
 Concluded: 2026-12-21
 Lead decision: close (lead, 2026-12-21). Checked from the committed book series (data/book_daily.csv.gz, 2012-08-31 to 2021-12-31): gross +0.029% a month (t 0.27), net of 1x costs −0.466% a month (t −4.65), 113 months (one more than P7-3's 112: the first, partial month is in; that is why t is −4.65 here and −4.51 there), gross volatility 3.9% a year against costs of 6.0% a year; the same verdict as P7-3. The section 9 stress-only fade (high_vol, 218 sessions) is a post hoc reading of the same training sessions and is not carded now: it would need its own card, tested on stress episodes outside these, and the gross edge must first clear costs that are larger than the book's whole volatility.
 

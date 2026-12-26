@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="e353b0b319decba038aefddd0be9f2c74469234ab32bbd3c383b8af4cdec7ca4">
+<meta name="source-sha256" content="3a0686dccbf529676bb1a9a961914c71eeee1dd1bd0b6953fb9d6d2d5e12e221">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="d9d050d8413492cceb5f1b73892d4100e2cf3e5716c8a45decfb36ecfbf37412">
+<meta name="front-sha256" content="b112e6cbfb93b7cedc2a28e540f1a1e022c0a7bc1b3b0237ba0659866ceceb9b">
 <title>IDEA-080 每月卖三十年期国债期货的期权，能收到保险费吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -72,6 +72,7 @@ body>#zh-front{padding-top:20px}
 <p>银行、保险公司、资产管理公司和房贷投资人要防利率大变，不太计较价钱也会买国债期权，卖的人应该收到偏高的价钱。做法是每月卖一份跨式，也就是同时卖出行权价等于现价的看涨和看跌期权，再每天用国债期货抵消债券的涨跌。我们还希望它和股指期权不在同一个时候亏。利率突然大动时，卖的人会大亏。</p>
 <h2 id="zh-用了什么数据">用了什么数据</h2>
 <p>三十年期国债期货和它的期权，从 2010 年 7 月到 2025 年 9 月；盈亏只看到 2021 年底。这一页用到交易所数据，所以这里只写文字，数字在下面的英文原文里。</p>
+<p>期权损益按名义本金算，没有加现金利息，所以夏普已经是超出现金的。下面原文里的表没有调到同样波动，几行的风险不一样大；比好坏只看夏普。</p>
 <h2 id="zh-数据里看到了什么">数据里看到了什么</h2>
 <h3 id="zh-1-期权并不贵">1. 期权并不贵</h3>
 <p>市场上确实长期有大量国债期权没有平仓，但价格里含着的波动，和之前一个月实际发生的波动几乎一样，有好几年还更低。
@@ -228,8 +229,8 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员当时建议关掉这个想法：没有溢价可收，扣成本后亏，大冲击时和股指期权一起亏。如果要重开，应该换问题：只看行权价低很多的看跌期权，或者比较国债期权和股票期权谁更贵。现在的决定以卡片页面为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-08 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/eda.md">knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-08 写的，后来加过带日期的更正，最近一次 2026-12-24）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/eda.md">knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-080-treasury-variance-risk-premium-on-ozb-options">EDA — IDEA-080 Treasury variance risk premium on OZB options</h1>
 <p>*2026-12-08, researcher afml-etf-meta for the event-flows theme, plan goal G78, on the owner's ask
 &quot;还可以开一开期权的卡，看看有没有 IV carry trade&quot; (the equity side is IDEA-079, G76).</p>
@@ -248,6 +249,9 @@ follows the sign-off's exceptions.</li>
 <li>Windows: descriptive rows read to 2025-09-30. The P&amp;L is read only by the power check (demeaned or
 shuffled), by the three looks and by the P8 row after P7-1, on cycles ending by 2021-12-31.*</li>
 </ul>
+<blockquote>
+<p>Which day: <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. By the own day the two scores still move together more inside a spike. (Line added 2026-12-24.)</p>
+</blockquote>
 <p><strong>The answer in one paragraph.</strong></p>
 <ul>
 <li><strong>The setup.</strong> On 30-year Treasury bond futures options from 2010-07 to 2021-12, we sold the
@@ -648,6 +652,9 @@ in family <code>carry</code>, evidence <code>novel</code>:</p>
 </tbody>
 </table>
 <p><strong>Gross, 1x and 2x, the halves and the tail</strong> (<code>data/p7_detail.json</code>, bp of notional a cycle):</p>
+<blockquote>
+<p>The books in the table below are not brought to the same volatility; compare them by Sharpe only.</p>
+</blockquote>
 <table>
 <thead>
 <tr>

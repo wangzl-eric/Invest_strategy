@@ -4,6 +4,10 @@
 driven IV carry 可以吗" and "开吧". Plan: `eda_plan.md`, committed and pushed before any data run
 (062d5b6).*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-082, reason in force: the release-day form shows no gain that can be told from zero, and from 2012 on it keeps nothing.
+
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. By the own day the implied move and the premium inside are a little larger; the reading is the same. (Line added 2026-12-24.)
+
 *Files:*
 - straddles: `event_straddles.py` → `data/event_straddles.csv` (1,997 expiry days, 2010-07 to
   2025-09: 329 release days, 1,668 ordinary);

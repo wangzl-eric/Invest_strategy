@@ -71,6 +71,7 @@ SLEEVE = {
 }
 
 
+# Which day: high_vol by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 def p(x, d=1, sign=True):
     if x is None:
         return "—"
@@ -238,9 +239,9 @@ def main() -> None:
     # ------------------------------------------------------------------------------------------------ section 0
     mod_labels = {k: CN[k] for k in MODS}
     names = {
-        "recorded": ("已记录底仓（风险平价＋趋势）", "18 只基金分五组，每组冒一样大的险；趋势弱就少拿，跌多了减仓"),
+        "recorded": ("旧底仓（风险平价＋趋势）", "18 只基金分五组，每组冒一样大的险；趋势弱就少拿，跌多了减仓"),
         "candidate": (
-            "股票加重的风险平价（候选）",
+            "底仓加 VIX 线（候选底仓）",
             "股票多拿一些，整体放大 3.66 倍，趋势弱就少拿，有仓位上限，恐慌时把信用债换成国债",
         ),
     }

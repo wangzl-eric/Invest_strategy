@@ -2,7 +2,15 @@
 
 <!-- 2026-12-03: written by researcher etf-macro-vol-ts, plan G27 (RF-TEAM). The lead called stop condition 2 on 2026-12-02 20:02; the reviewer cleared it (theme_stop-3, advice F1-F3, carried here). -->
 
-Outcome: **closed**. No card, no EDA, no spec, no screen and no recorded trial. One triage (G25, PR #185) measured the breadth of five candidate scores from the scores alone (no forward return read) and found no chain that reaches a pass probability of 0.20. G26 (card IDEA-071) was skipped and IDEA-071 was never used.
+**2026-12-24.** This theme was closed on 2026-12-03 on a computed detection chance: no chain reached a joint pass
+probability of 0.20 in a Monte Carlo calculation. That rule was abolished on 2026-12-21 (DX165). So nothing was refuted
+here: only scores were read, no chain was paired with a later return, and the chains are simply not tested. The research
+lead (24 December 2026) does not reopen it now, because other directions come first. Reopening means a new card with its
+own look. The pass probabilities and the "not powered" lines below are history. How much the scores move together across
+the picks describes the scores and still holds. Results of earlier cards named below (IDEA-052, IDEA-049) come from their
+own tests and are unchanged. IDEA-071, released here, was later written as another theme's card.
+
+Outcome: **closed**. No card, no EDA, no spec, no screen and no recorded trial. One triage (G25, PR #185) measured the breadth of five candidate scores from the scores alone (no forward return read) and found no chain that reaches a pass probability of 0.20 (history: that rule was abolished on 2026-12-21, DX165). G26 (card IDEA-071) was skipped and IDEA-071 was never used.
 
 ## Question and thesis
 

@@ -309,6 +309,19 @@ def _f(x: Optional[float], pct: bool = False, digits: int = 3) -> str:
     return f"{x:.1%}" if pct else f"{x:.{digits}f}"
 
 
+_VIX_STATES = {"high_vol", "low_vol", "vol_spike"}
+
+
+def _vix_day_note(rows: List[Dict[str, Any]]) -> List[str]:
+    """Which day a VIX state is dated: a reader takes "the days VIX was above 25" for the closes themselves (E-01)."""
+    if not any(r["proxy"] in _VIX_STATES for r in rows):
+        return []
+    return [
+        "Regime days are the sessions on which the reading was known: for the VIX states, "
+        "one session after the close."
+    ]
+
+
 def render(result: Dict[str, Any], thesis: Thesis) -> str:
     unit = "mean IC" if result["primary_is_ic"] else "ann. mean"
     pct = not result["primary_is_ic"]
@@ -321,6 +334,7 @@ def render(result: Dict[str, Any], thesis: Thesis) -> str:
         "split by its regime proxy, built only from data available on each day, over the "
         f"recorded run (research clock {result['research_clock']}). A diagnostic for the "
         "adversarial review (DX16): it re-runs nothing, adds no trial and changes no verdict.",
+        *_vix_day_note(result["rows"]),
         "",
         f"What it earns: **{EARNS_LABELS[result['earns']]}**. Primary stream: "
         f"{result['primary']} (Newey-West lag {result['nw_lag']}).",

@@ -7,6 +7,10 @@ any data run; its amendment of 2026-12-02 (split-adjusted price) committed befor
 before either P7 look · notebook: [eda.ipynb](eda.ipynb) · two counted P7 looks (ledger rows 28
 and 29).*
 
+> **Corrected 2026-12-24:** the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1 reads t 1.17 and p 0.122 (recorded 1.23 and 0.109). The recorded tables keep the values as first read.
+
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-064, reason in force: nearness to the 52-week high adds nothing beyond 12-1 momentum (rank IC +0.0041, the interval holds zero).
+
 **In one line.** The 52-week high is a real trading point for these ETFs: dollar volume jumps 15%
 on a fresh high ($t$ 10.5) and is 4% higher just below the high than further down ($t$ 10.0).
 Nearness ranked next month's returns in the training period (rank IC +0.023, $t$ 1.2, inside the
@@ -45,8 +49,8 @@ What the data showed, link by link:
   in the top third 3.2 months on average). It also separates the names (median interquartile range
   of nearness 8.0 pp).
 - **Returns: positive, but it is momentum.** P7-1: the month-end nearness rank against the next 21
-  sessions' total return, 2001–2021, gives a mean rank IC of **+0.0228** ($t$ 1.23, one-sided $p$
-  0.11, 252 month-ends). That is inside the written prior (0.015–0.025). P7-2: the part of the
+  sessions' total return, 2001–2021, gives a mean rank IC of **+0.0228** ($t$ 1.17, one-sided $p$
+  0.12, at the right lag; recorded 1.23 and 0.11; 252 month-ends). That is inside the written prior (0.015–0.025). P7-2: the part of the
   nearness rank that the 12-1 momentum rank does not explain gives **+0.0041** ($t$ 0.24, $p$ 0.41),
   under a fifth of P7-1.
 
@@ -63,6 +67,8 @@ Among sector, theme and country ETFs, momentum subsumes nearness. By the plan's 
 The recommendation to stop rests on power (section 6).
 
 ## 2. Implications: results
+
+> Which day: `high_vol`, `low_vol` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 | check | link | implication | refuted if | result | key numbers |

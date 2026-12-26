@@ -50,11 +50,9 @@ class TestScreens:
     def test_the_conclusion_is_the_recorded_one_in_the_owners_words(self):
         for p in REPORTS:
             text = front(p).text
-            said = re.search(r"^结论：(没过|统计检验过线)。", text, re.M)
+            said = re.search(r"^结论：(检验达标|检验不达标)。", text, re.M)
             assert said, p
-            assert (said[1] == "统计检验过线") == zh_front.passed(
-                p.read_text(encoding="utf-8")
-            )
+            assert (said[1] == "检验达标") == zh_front.passed(p.read_text(encoding="utf-8"))
             # 通过 is kept for what can go into the pool, and no page is a slogan or a ticket number
             assert "通过" not in text and "——" not in text and "G2" not in text, p
 
@@ -93,11 +91,55 @@ class TestScreens:
         for p in REPORTS:
             got = front(p)
             if not got.words_only:
-                lost = zh_front.number_problems(
-                    got.text, [p.read_text(encoding="utf-8")]
-                )
+                sources = [p.read_text(encoding="utf-8")]
+                if (
+                    p.parent.name in zh_front.GAIN_FROM
+                ):  # told from the test's results.md
+                    sources.append(p.with_name("results.md").read_text("utf-8"))
+                lost = zh_front.number_problems(got.text, sources)
                 # the rule line says how often the book trades (from the spec), not a result
                 assert lost == [], (p.parent.name, lost)
+
+    def test_a_half_life_that_is_not_defined_is_said_in_chinese(self):
+        """ "not defined (IC not positive)": it never guessed right, so nothing could fade before the next trade."""
+        seen = 0
+        for p in REPORTS:
+            text = front(p).text
+            assert "not 个交易日" not in text, p
+            if "not defined (IC not positive)" in p.read_text(encoding="utf-8"):
+                seen += 1
+                assert "一开始就没有猜对的本事" in text and "下次调仓就不灵了" not in text, p
+        assert seen >= 7
+        # a measured half-life that is too short keeps its own words
+        assert "信号还没等到下次调仓就不灵了" in front(report_of("oil_shock_idea054")).text
+
+    def test_a_dated_correction_of_the_books_stands_in_the_front(self):
+        fixed = [
+            p
+            for p in REPORTS
+            if zh_front._CORRECTION.search(p.read_text(encoding="utf-8"))
+        ]
+        assert len(fixed) >= 6
+        for p in fixed:
+            for day in zh_front._CORRECTION.findall(p.read_text(encoding="utf-8")):
+                assert f"{day} 补充：" in front(p).text, p
+        text = front(report_of("rebalance_flow_6040_idea006")).text
+        assert "| 对照：等权拿着，但只在每月最后五个交易日 | 2.24% | 4.31% | 0.52 |" in text
+        assert "| 对照：等权一直拿着 | 7.14% | 9.54% | 0.75 |" in text
+        assert "equal_weight 是等权拿着，但只在每月最后五个交易日" in text
+        unknown = []
+        zh_front._notes("Correction, 2026-12-30: x\n", "a_spec", unknown, True)
+        assert unknown == ["correction 2026-12-30"]
+
+    def test_a_t_that_fails_once_every_try_is_counted_is_not_called_more_than_luck(
+        self,
+    ):
+        for p in REPORTS:
+            text = front(p).text
+            if "分不清是真有用还是碰巧" in text:
+                assert "不太像碰运气" not in text, p
+        text = front(report_of("reserve_drain_idea016")).text
+        assert "都算上以后，碰巧做到这么好的机会是 17.3%" in text
 
     def test_a_control_behind_the_same_gate_is_called_that(self):
         text = front(report_of("momentum_after_gain_xs_idea070")).text
@@ -450,7 +492,7 @@ class TestFormalReview:
     def test_it_opens_with_the_answer_and_never_says_that_the_review_passed(self):
         text = self.made().text
         first = next(x for x in text.splitlines() if x and not x.startswith("#"))
-        assert first.startswith("结论：") and "没过" in first and "不能上模拟盘" in first
+        assert first.startswith("结论：") and "不达标" in first and "不能上模拟盘" in first
         assert first.count("。") <= 5
         heads = re.findall(r"^## (.+)$", text, re.M)
         assert heads == ["一路赚了多少", "每道门槛问什么", "换个条件还成不成立", "现在怎么定的"]
@@ -493,6 +535,14 @@ class TestFormalReview:
         assert f"{c.drawn_dd * 100:.1f}%" in told and f"{c.mult:.2f} 倍" in told
         said = {**said, "drawdown_rule_days": {"full": 9, "half": 1, "flat": 0}}
         assert "没用上" not in zh_front._rule_at_work(said, made, c)
+
+    def test_the_worst_months_are_also_read_at_the_same_pull(self):
+        """At equal volatility the book loses less in the rival's worst months; at equal beta it does not (t -1.0)."""
+        text = self.made().text
+        assert "它平均只跟着动 0.05%" in text and "每月少赚 0.13 个百分点，t 是 -1.0" in text
+        c = review_data.cover(self.FOLDER, ROOT)
+        c.cash = None
+        assert zh_front._same_pull(c, 24) == ""
 
     def test_every_gate_of_the_record_is_a_row_with_the_records_answer(self):
         said = review_data.load(self.FOLDER)
@@ -550,8 +600,8 @@ class TestFormalReview:
         text = zh_front._review_answer(
             said, gates_, "一本账", ("2005-01-03", "2025-01-03")
         )
-        assert text.startswith("结论：") and "结果过了" in text
-        assert "没过" not in text and "没达到" not in text
+        assert text.startswith("结论：") and "结果达标" in text
+        assert "不达标" not in text and "没达到" not in text
 
     def test_a_review_on_exchange_data_gets_words_only(self, tmp_path):
         folder = tmp_path / "alpha_research/research/pool/fut/runs/r1"
@@ -579,3 +629,15 @@ def test_the_width_of_a_sharpe_ratio_comes_from_a_formula():
     assert zh_front._sharpe_width(0.53, 1230) == pytest.approx(
         2 * zh_front._sharpe_width(0.53, 4920), rel=0.01
     )
+
+
+def test_a_report_corrected_later_does_not_say_that_nothing_changed():
+    """G291: the folded original names the day of its last dated correction, and only a correction made after its day."""
+    text = (
+        "# A\n\nMeasured 2026-12-10.\n\n(Correction, 2026-12-23: the cost is lower.)\n"
+    )
+    assert mdhtml.later_note(text, "2026-12-10") == "2026-12-23"
+    assert mdhtml.later_note(text, "2026-12-23") == ""
+    assert mdhtml.later_note("# A\n\nMeasured 2026-12-24.\n", "2026-12-10") == ""
+    assert "更正，最近一次 2026-12-23" in mdhtml._original(True, "2026-12-10", text)
+    assert "更正" not in mdhtml._original(True, "2026-12-10", "# A\n")

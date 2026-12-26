@@ -1,5 +1,7 @@
 # 2026-12-19: created by researcher session spare-4 (lead goal G171). DRAFT of one counted test, NOT RUN. Read by holdout.py.
-# DO NOT RUN as drafted: prior.json beside this file puts the chance to pass at 5.8%; the line is 10% (DX130).
+# DO NOT RUN as drafted: prior.json beside this file puts the chance to pass at 5.8%; the line was 10% (DX130;
+# history: both were abolished on 2026-12-21, DX165). It stays unrun: the lead narrowed the card on 2026-12-23, and the
+# rule below must be rewritten without resampling (DX155).
 # Why this is not a signal.yaml, condition.yaml or pool manifest: holdout_plan.md, section 2. A change is a new spec.
 spec_id: commodity_trend_carry_vs_long_only_idea105
 idea_ids: [IDEA-105]

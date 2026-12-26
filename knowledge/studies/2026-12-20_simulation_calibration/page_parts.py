@@ -140,7 +140,7 @@ def ranges(ident: str, rows: list, title: str, note: str) -> str:
         {
             "shapes": [shape],
             "annotations": [label],
-            "xaxis": {"title": {"text": "过关机会（%）"}, "range": [0, 92]},
+            "xaxis": {"title": {"text": "达标机会（%）"}, "range": [0, 92]},
         },
         90 + 80 * len(rows),
         title,
@@ -180,7 +180,7 @@ def tornado(
     layout = {
         "shapes": [middle, shape],
         "annotations": [label],
-        "xaxis": {"title": {"text": "过关机会（%）"}, "range": [0, 100 * top]},
+        "xaxis": {"title": {"text": "达标机会（%）"}, "range": [0, 100 * top]},
         "yaxis": {"categoryorder": "array", "categoryarray": names},
     }
     return plot(ident, data, layout, 110 + 27 * len(rows), title, note)
@@ -219,7 +219,7 @@ def histogram(ident: str, groups: list, title: str, note: str) -> str:
             "bargap": 0.15,
             "shapes": [shape],
             "annotations": [label],
-            "xaxis": {"title": {"text": "一个假世界里的过关机会（%）"}},
+            "xaxis": {"title": {"text": "一个假世界里的达标机会（%）"}},
             "yaxis": {"title": {"text": "占多少假世界（%）"}},
         },
         360,

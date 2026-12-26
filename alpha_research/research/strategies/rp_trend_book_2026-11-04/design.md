@@ -69,7 +69,8 @@ traded.
 so it would run about 6% at gross 1.5. The trend gate holds about 40% of that risk on average, so the
 book's realised vol will likely be **~2.5–4%, well below the 10% target**. A bond-heavy ETF risk
 parity cannot reach 10% at gross ≤ 1.5 without futures (Phase 6). Expected Sharpe is about 0.3–0.37.
-Both tests read the trend gate as **insurance, not return**.
+Both tests read the trend gate as **insurance, not return**. *Note, 2026-12-24:* on the equity book the crisis gain
+is about zero at equal beta, so read the gate as less stock exposure in downtrends.
 
 ## 3. Formal review
 

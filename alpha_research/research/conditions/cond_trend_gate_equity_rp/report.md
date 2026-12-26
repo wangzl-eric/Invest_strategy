@@ -55,6 +55,8 @@ Vol matching de-levered the **ungated** book (k = 0.410); mean gate 0.390.
 
 Note, 2026-12-23: matching volatility does not match stock exposure (beta 0.19 against 0.32). At equal beta the crisis-month gain is about zero (−0.04% a month, t −0.2), so read the gate as cutting stock exposure in downtrends.
 
+The gate is read at month-end rebalances only. Of the 7,695 fund-days on which a fund's gate was off, the book still held that fund (over 1% of its money) on 1,366, with 0.7% of its money in it on average over those fund-days (11% without the gate). (Counted on 2026-12-24 from the saved gate and weights of the recorded run.)
+
 ## Books
 
 | | ungated (raw) | gated (raw) | ungated (vol-matched) | gated (vol-matched) |

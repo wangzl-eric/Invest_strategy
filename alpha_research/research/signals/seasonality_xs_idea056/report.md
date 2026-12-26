@@ -101,6 +101,8 @@ Traded at the next open, 5 bp per unit of turnover.
 | top_4 (net) | 4.42% | 18.60% | 0.24 |
 | top_minus_ew_net | -1.17% | 3.73% | -0.31 |
 
+Correction, 2026-12-24: the rows above count the days before each book's first trade as days with zero return (equal weight from 1998-01-28, 16% of the sample before it; the signal from 2001-03-28, 25%), which makes returns and volatility too small. Each from its own first trade: equal_weight_long 6.62% a year, volatility 19.79%, Sharpe 0.34; signal -1.59%, 6.71%, -0.24; top_4 5.23%, 20.25%, 0.26. The gates do not use this table, so the verdict is unchanged.
+
 ![cumulative](report_assets/cumulative.png)
 
 每条线都调到一年 10% 波动，好坏才比得了。倍数：signal ×1.73；equal_weight ×0.55；top_4 ×0.54。

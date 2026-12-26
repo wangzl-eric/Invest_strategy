@@ -25,7 +25,7 @@ findings:
     when: after_stress
     evidence: training_only
     use: risk_warning
-  - zh: "LQD、HYG、EMB 这 3 只基金承担了组合在挤兑里的大部分亏损，要是找到更好的警报，它们是最先该砍的。"
+  - zh: "LQD、HYG、EMB 这 3 只基金承担了组合在 2008 年秋和 2020 年 3 月两次挤兑里的大部分亏损，要是找到更好的警报，它们是最先该砍的。"
     where: "§8 Lead decision"
     product: [credit]
     driver: [flows]

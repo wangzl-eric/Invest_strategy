@@ -119,8 +119,8 @@ logger = logging.getLogger(__name__)
 
 COST_MULTIPLIERS = (1.0, 2.0, 3.0)
 PARAM_SCALES = (0.6, 0.8, 1.2, 1.4)
-# Expanding-window walk-forward: reserve an initial in-sample anchor, then
-# evaluate this many non-overlapping out-of-sample windows marching forward.
+# Later segments under a fixed rule (fields named walk-forward): leave out a first stretch,
+# then measure this many non-overlapping segments after it. Nothing is fitted in between.
 N_WALKFORWARD_WINDOWS = 6
 WALKFORWARD_ANCHOR_FRAC = 0.4
 # Parameter reruns move to worker processes only when the remaining serial work is
@@ -360,13 +360,12 @@ def _stats_battery(
         minimum_backtest_length(sharpe, n_trials=n_trials, confidence=confidence)
     )
 
-    # Walk-forward consistency via expanding-window out-of-sample windows.
-    # Reserve an initial in-sample anchor (lookback-starved early bars are not
-    # representative), then evaluate non-overlapping OOS windows marching
-    # forward. Weights-contract runners are causal + fixed-param, so the realized
-    # return path is already OOS by construction; this measures performance
-    # stability across the deployment timeline, not leakage (look-ahead is
-    # controlled upstream by the execution-convention shift + PIT macro).
+    # Consistency over later segments. The first stretch is left out
+    # (lookback-starved early bars are not representative), then the
+    # non-overlapping segments after it are measured. The rule and its parameters
+    # are the same throughout and may have been chosen with all of this history known, so
+    # this is not an out-of-sample test: it shows stability over time (look-ahead
+    # is controlled upstream by the execution-convention shift + PIT macro).
     def _seg_sharpe(seg: pd.Series) -> float:
         return float(seg.mean() / seg.std() * np.sqrt(252)) if seg.std() > 0 else 0.0
 

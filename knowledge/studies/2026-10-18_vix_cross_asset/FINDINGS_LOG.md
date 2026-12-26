@@ -9,9 +9,12 @@
 3. **Asymmetry.** Daily $\Delta$VIX vs SPY return: correlation −0.79. VIX rises about 1.39 points
    per −1% SPY day and falls about 0.96 per +1% day.
 4. **Term structure.** VIX > VIX3M on 11% of days since 2006. Mean next-21-session SPY return by
-   VIX/VIX3M: < 0.85 → +0.6%, 1.00–1.10 → +2.7%, > 1.10 → −1.8% (127 overlapping days).
+   VIX/VIX3M: < 0.85 → +0.6%, 1.00–1.10 → +2.7%, > 1.10 → −1.8% (127 overlapping days,
+   most of them in the autumn of 2008 and the spring of 2020, so about two episodes, not 127 cases).
 5. **VRP.** VIX exceeded forward realised vol on 83% of days (mean +3.6, median +4.3 vol points).
-   It went most negative in the month before shocks (Feb 2020, Sep–Oct 2008, Jul 2011, Jan 2018).
+   It went most negative in the month before shocks (Feb 2020, Sep–Oct 2008, Jul 2011, Jan 2018). This is so by
+   definition: the gap subtracts the volatility of the next 21 sessions, so it could not be seen at the time and is no
+   warning (note, 2026-12-24).
 6. **Stock-bond hedge broke in 2021.** Daily SPY–TLT correlation −0.42 (2003–2020) → +0.05
    (2021 – Mar 2025). On VIX shock days TLT +1.0% / 10y −6.0 bp before, +0.2% / −0.8 bp after.
    In SPY's worst 10% of months TLT +4.1% before, −5.2% after (7 months). Consistent with

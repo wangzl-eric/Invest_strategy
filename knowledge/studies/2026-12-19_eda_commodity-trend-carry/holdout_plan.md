@@ -4,7 +4,7 @@
 > Read inside it, half of the gap is +0.55%, not +0.57%, so the assumed effect gets no larger.
 > The test design on CME from 2022 does not rest on that data, and the decision not to run stands. No number below was changed.
 >
-> **Note, 2026-12-23 (G280).** The 10% line used below was abolished on 2026-12-21 (DX165), so the 5.8% is no longer a reason. The test is still not run; the reason has to be restated on economic grounds by the lead.
+> **Note, 2026-12-23 (G280).** The 10% line used below was abolished on 2026-12-21 (DX165), so the 5.8% is no longer a reason. The test is still not run. The lead restated the reason on economic grounds the same day: trend plus carry averaged about zero in 2011-2021, in a simplified book it hardly changed the Sharpe (1.16 to 1.17), and the joint commodity question with IDEA-058, 060 and 061 comes first ([eda.md](eda.md) section 8). The window from 2022 stays closed.
 
 <!-- 2026-12-19: created by researcher session spare-4 (lead goal G171). Design only: nothing here has been run. Sections 1
 to 5 were committed before the power was computed (e0778d3c; the one later change, a count, is marked in section 4), and no
@@ -137,7 +137,7 @@ raw p of at most 0.035.
 A little over ten years from 2022 are needed to reach 10%, that is until 2032 or later.
 
 **The screen path does not rescue it.** A `signal.yaml` on 2022-01 to 2025-09 with half of look P7-3's strength would clear the
-adjusted p about 14% of the time (normal approximation: t 3.15, halved, times $\sqrt{45/207}$). The spanning alpha (t 1.645) and the
+adjusted p about 14% of the time (normal approximation: t 3.15, halved, times $\sqrt{45/207}$; history: at the right lag that t is 2.36, G238, and the pass chance was abolished on 2026-12-21, DX165). The spanning alpha (t 1.645) and the
 non-overlapping t must clear too, so 14% is an upper bound, and it would be a test of another claim.
 
 ## 7. Recommendation

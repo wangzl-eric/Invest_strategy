@@ -21,9 +21,11 @@ already says. It fails after a bear market, in a funding shock, in high volatili
 
 ## 2. Implications: results
 
+> Which day: `high_vol`, `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** who_flow_after_rank (who), p7_beyond_one_list (returns).
-> **Failure conditions not found in the data:** fail_funding (vol_spike).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** fail_funding (vol_spike).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

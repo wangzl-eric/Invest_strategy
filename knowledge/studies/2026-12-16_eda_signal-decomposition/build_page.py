@@ -163,7 +163,7 @@ def main() -> None:
     }
     book_spec = {
         "recorded": BookSpec(
-            "M-010 现在的底仓（风险平价＋趋势）",
+            "M-010 旧底仓（风险平价＋趋势）",
             "rp_trend_book_v1：18 只 ETF 分五组，组内波动倒数、组间等风险，趋势减仓，回撤分级",
             "#000000",
             main=True,
@@ -171,7 +171,7 @@ def main() -> None:
             differs="主账",
         ),
         "candidate": BookSpec(
-            "M-030 股票加重的风险平价（候选）",
+            "M-030 底仓加 VIX 线（候选底仓）",
             "候选：其余按配置器×3.66，股票 1/σ，趋势减仓、25% 单只和 1.5 倍总仓位上限在分数之后，VIX 深度倒挂线，回撤分级",
             "#d62728",
             main=True,
@@ -181,7 +181,7 @@ def main() -> None:
     }
     rebuilds = {
         "plan": (
-            "M-052 按计划拼的（没过线）",
+            "M-052 信号的预先登记重建（按计划拼的，不达标）",
             "十个信号乘账本规则算出的常数再相加（含波动率择时，压力切换作用在全部信用上）",
             "#1f77b4",
             "dot",
@@ -362,7 +362,7 @@ def main() -> None:
                 num(r["r2_monthly"]),
                 pct(r["tracking_error"]),
                 f"{pct(r['residual_mean'], 2)}（账本 {pct(r['book_mean'], 2)}）",
-                "<b>没过线</b>",
+                "<b>不达标</b>",
             ]
         )
         s = sr[b]
@@ -375,7 +375,7 @@ def main() -> None:
                 num(s["r2_monthly"]),
                 pct(s["tracking_error"]),
                 f"{pct(s['attribution']['residual']['mean'], 2)}（占账本 {pct(s['residual_mean_share'], 0)}）",
-                "达到同一条线（事后，不改结论）" if ok else "还是没过线：限额在残差里",
+                "达到同一条线（事后，不改结论）" if ok else "还是不达标：限额在残差里",
             ]
         )
     t6 = []

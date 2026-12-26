@@ -2,7 +2,15 @@
 
 <!-- 2026-12-03: written by researcher trend-meta-ts, plan G35 (RF-TEAM). The theme stopped at G31 under stop condition 1; the reviewer cleared the stop (theme_stop-5, advice F1-F7, carried here). -->
 
-Outcome: **closed**. The theme wrote no card and ran no EDA, scan, screen or recorded trial. Its one goal was the G31 triage (PR #189), which measured the data, the market-group split, breadth and the SE. No score, feature or label was paired with a forward return. The power read came out at 0.03, against a bar of 0.20. G32 (EDA) and G33 (scan build) were dropped, and IDEA-071 was released.
+**2026-12-24.** This theme was closed on 2026-12-03 on a computed detection chance: a power read of 0.03 against 0.20,
+with a standard error taken from made-up paths. That rule was abolished on 2026-12-21 (DX165), and made-up markets are no
+evidence (DX155). So nothing was refuted: no score was ever paired with a later return, and the idea is simply not
+tested. The research lead (24 December 2026) does not reopen it now, because other directions come first. Reopening means
+a new card with its own look. The pass chances, the re-open bar on $L$ and the re-open routes below are history. The
+drift break-even arithmetic (VERDICT-017) is not a detection chance and still applies. IDEA-071, released here, was later
+written as another theme's card.
+
+Outcome: **closed**. The theme wrote no card and ran no EDA, scan, screen or recorded trial. Its one goal was the G31 triage (PR #189), which measured the data, the market-group split, breadth and the SE. No score, feature or label was paired with a forward return. The power read came out at 0.03, against a bar of 0.20 (history: that rule was abolished on 2026-12-21, DX165). G32 (EDA) and G33 (scan build) were dropped, and IDEA-071 was released.
 
 ## Question and thesis
 

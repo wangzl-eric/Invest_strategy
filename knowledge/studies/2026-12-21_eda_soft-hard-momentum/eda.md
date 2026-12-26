@@ -2,6 +2,8 @@
 
 *2026-12-21 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (lake only) · plan: [eda_plan.md](eda_plan.md) · owner page (Chinese): [2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html](2026-12-21_IDEA-106_问卷动能落后减仓_数据探索.html) · code: [state.py](state.py), [checks.py](checks.py), [p7_looks.py](p7_looks.py), [run_panels.py](run_panels.py)*
 
+> **Corrected 2026-12-24:** the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1, P7-2 and P7-3 read t −0.17, 0.33 and 1.64 (recorded −0.26, 0.41 and 1.97); P7-3 has p .050 and BH .227. The recorded tables keep the values as first read.
+
 *Run 2026-12-21 09:30-10:10 SGT by the G206/G208 researcher session, after the owner's spoken go-ahead for the EDA
 (09:27 SGT, relayed by the lead, recorded as the data sign-off of `fred/macro/alfred_us/native`, WARN). Order: code
 committed (`24b51326`); descriptive checks run (no return read); the three looks recorded once (09:36 SGT, ledger rows
@@ -17,13 +19,17 @@ months after surveys lose momentum against activity.
 What the data say, link by link (train and descriptive windows as above):
 
 - **Who / trace: holds, strongly.** The gap $G_t = S_t - H_t$ predicts the change in activity momentum 3 and 6 months
-  ahead (t 4.85 and 6.18 at the base cell, positive in all 8 cells), in first-published data (the coefficient is the
-  same as with revised data: 0.36 against 0.35 at 3 months), and beyond activity's own mean reversion (post hoc, t 2.92
-  and 3.30 with $H_t$ as a control). Surveys are public first in 91% of months since 2015.
+  ahead (t 4.85 and 6.18 at the base cell, positive in all 8 cells; part of that is activity returning to its own
+  average, and with its level held fixed the t is 2.92 and 3.30), in first-published data (the coefficient is the
+  same as with revised data: 0.36 against 0.35 at 3 months), and beyond activity's own mean reversion (post hoc, with
+  $H_t$ as a control). Surveys are public first in 91% of months since 2015.
 - **Pressure / returns: refuted for stocks.** In the month after the state is on, SPY earned no less over bills than in
-  months it was off (P7-1 slope -0.0005, t -0.26, 246 month ends 2001-06 to 2021-11). The credit sleeve shows a small,
-  insignificant gap of the expected sign (P7-2 slope +0.0008, t 0.41). Only inside months where SPY's 10-month trend
-  still says hold do cut months earn less (P7-3 slope +0.0040, t 1.97, one-sided p 0.025, BH within `macro_regime` 0.11).
+  months it was off (P7-1 slope -0.0005, t -0.17 (recorded -0.26; G238), 246 month ends 2001-06 to 2021-11). The credit sleeve shows a small,
+  insignificant gap of the expected sign (P7-2 slope +0.0008, t 0.33; recorded 0.41). Only inside months where SPY's 10-month trend
+  still says hold do cut months earn less (P7-3 slope +0.0040, t 1.64, one-sided p 0.050, BH within `macro_regime` 0.227; recorded 1.97, 0.025 and 0.11).
+  These are the recorded values; their error used 21 lags on monthly data. With the right lag (G238,
+  [re-read](../../../alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md)) the t are -0.17, 0.33 and 1.64
+  (P7-3: p 0.050, BH 0.227), so the third is borderline and not a finding.
 - **Corrected thesis.** Surveys do carry news about activity that the activity data reveal later. The market does not
   wait for the activity data to price it: the state is unrelated to past stock returns (post hoc, corr -0.01), and the
   stock leg is not paid for the cut on average. Most months in the state are mid-cycle soft patches in which activity
@@ -128,12 +134,16 @@ the difference between months held and months cut.
 
 Recorded 2026-12-21 09:36 SGT (`p7_looks.json`, signal ledger).
 
+*Correction, 2026-12-24: the table keeps the recorded values. Their error used 21 lags on monthly data; with the right lag
+of 1 (G238) the t are -0.17, +0.33 and +1.64, p 0.567, 0.372 and 0.050, BH 0.728, 0.728 and 0.227. The slopes do not
+change. The third look is therefore borderline.*
+
 ## 8. Conclusion
 
 Recommendation: narrow
 Reason: the survey lead over activity holds in real time (links who and trace), but stocks were not paid for the cut
-(P7-1 slope -0.0005, t -0.26) and credit only weakly; the one positive read is inside months where the 10-month trend
-still says hold (P7-3 t 1.97, BH 0.11), so the narrower test is the gap as a cut inside uptrends, as a new card in the
+(P7-1 slope -0.0005, t -0.17 with the right error lag) and credit only weakly (t 0.33); the one positive read is inside
+months where the 10-month trend still says hold (P7-3 t 1.64, p 0.050, BH 0.227; recorded as 1.97 and 0.11), so the narrower test is the gap as a cut inside uptrends, as a new card in the
 same family, not the card's spec as written.
 Concluded: 2026-12-21
 Lead decision: narrow, accepted as a derived card only (lead, 2026-12-21). IDEA-106 stops at the EDA and gets no spec as carded. The derived card, IDEA-107, takes the split section 9 found: surveys below their own average and below activity ($S < 0$ and $G < 0$; 5 of 6 large-fall spells against 7 of 15 soft patches). It was chosen after these looks, counts as a new trial in family macro_regime, can only be judged once on 2022 onward and joined the queue then. IDEA-107 was closed on 2026-12-23 without an EDA plan or a data run: it would be one more switch for the base book, resting on 45 months without a recession.
@@ -142,10 +152,10 @@ Lead decision: narrow, accepted as a derived card only (lead, 2026-12-21). IDEA-
 
 ### Where it failed
 
-The returns link, at the stock leg: P7-1 slope -0.00047 (t -0.26) against the plan's line "slope > 0". Months cut earned
-about 0.09 points more over 21 sessions than months held. Credit (P7-2) has the expected sign but is a quarter of a
-standard error from zero. The links before it held: the gap leads activity (t 4.85 and 6.18), in real time, beyond mean
-reversion.
+The returns link, at the stock leg: P7-1 slope -0.00047 (t -0.17; recorded -0.26) against the plan's line "slope > 0". Months cut earned
+about 0.09 points more over 21 sessions than months held. Credit (P7-2) has the expected sign but is a third of a
+standard error from zero. The links before it held: the gap leads activity (t 4.85 and 6.18; 2.92 and 3.30 beyond mean
+reversion), in real time.
 
 ### Why, in the data
 
@@ -172,7 +182,7 @@ each onset (that would be a fourth look):
 ### Scope comparison
 
 Choices the hypothesis fixed, the same month ends and the same yardstick (half the 21-session excess-return difference
-between months held and months cut, train to 2021-11; recorded looks only):
+between months held and months cut, train to 2021-11; recorded looks only, t as recorded; with the right lag -0.17, +0.33 and +1.64):
 
 | choice | alternative | n | slope | t |
 |---|---|---|---|---|
@@ -187,7 +197,7 @@ between months held and months cut, train to 2021-11; recorded looks only):
 1. **The gap as a cut inside uptrends** (rank 1). Mechanism: when the trend still says hold, the price has not taken in
    the slowdown the surveys report; when the trend is already down, the trend rule has cut and the survey state adds
    only the rebound risk. Changes: the state acts only in months where SPY's 10-month trend is on; it is compared with
-   the trend rule alone and with the constant fraction at equal volatility. Prior: modest; P7-3 is one look (BH 0.11) and
+   the trend rule alone and with the constant fraction at equal volatility. Prior: modest; P7-3 is one look (t 1.64, BH 0.227 with the right error lag) and
    was the plan's failure test, so it is derived after results. Data: in the lake. A new card in `macro_regime`, linked
    to IDEA-106.
 2. **Recession-type gaps only** (rank 2). Mechanism: the cut should pay when surveys are weak in absolute terms, not only

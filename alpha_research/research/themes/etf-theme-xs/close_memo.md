@@ -2,6 +2,9 @@
 
 <!-- 2026-12-02: written by researcher etf-theme-xs, plan G23 (RF-TEAM). Stacked on wangzl-eric/Invest_strategy#182. The lead called stop condition 2 on 2026-12-02 08:44; the reviewer cleared it (theme_stop-2, advice F1-F4 carried here). -->
 
+*Note, 2026-12-24: the pass chances and the 0.20 line below are history (abolished 2026-12-21, DX165). Where a card or the triage
+stopped on them alone, the idea was not tested then; what each card says today is in `knowledge/reports/IDEAS.md`.*
+
 Outcome: **closed**. No spec, no screen, no recorded trial was spent in this theme. Five cards were written. Two EDAs were run, with four counted predictive looks (signal ledger rows 28-31, all EDA looks in family `xs_momentum`). One triage of the whole pool was done.
 
 ## Question and thesis

@@ -1,3 +1,4 @@
+# 2026-12-24: wording repaired (G291): later sub-periods, lower stock exposure, risk shares. No recorded number changed.
 # 2026-12-13: known problem added (G126): 18 of the 235 monthly rebalances were skipped. Every number below stays as recorded.
 # 2026-11-04: created by Claude (WP-5.1) — results of the pre-registered run (preregistration.md, commit f9f69a7).
 
@@ -13,8 +14,9 @@ from 2005-09-01. IBKR Tiered + 5 bps, t+1 open, cash at DTB3. No-trade band 0.01
 
 - *FORCED* is the QC override. CPER's two zero-volume prints (ETF-KI-1) fail `extreme_returns`. They
   move the book's Sharpe by 0.002 (CPER's mean weight is 0.3%).
-- *KILL* is one breach: IS/OOS ratio 0.48 < 0.5. The walk-forward OOS Sharpe averages 0.25 against
-  0.52 over the full sample.
+- *KILL* is one breach: the ratio of later sub-periods to the full sample is 0.48 < 0.5 (the review calls it
+  IS/OOS; nothing was fitted). The Sharpe of the later sub-periods averages 0.25 against 0.52 over the
+  full sample.
 - DSR 0.71 < 0.95 and MinBTL also fail.
 - PSR 0.99, spanning alpha (t 2.66, 1.2%/yr vs SPY + EW), 2× cost survival and the other kills all
   pass.
@@ -37,7 +39,7 @@ trend gate's included. Both runs skipped the same dates. Nothing here was run ag
 | 2012-03 to 2012-05 | CPER (71 to 113) | end of March: SHY 22%, TIP 22%; 1% and 8% |
 
 - **What it touches:** 383 of the 4,921 sessions (7.8%), so every full-sample number in this note. It
-  does not touch a single day after May 2012: the out-of-sample segments (from 2013-06-28), 2018,
+  does not touch a single day after May 2012: the later sub-periods (from 2013-06-28), 2018,
   2020 and 2022 were held on the targets the rule asked for. In the `vol_window` row of the parameter
   sensitivity, a window of 37, 50, 63, 75 or 88 days skipped 22, 21, 18, 15 or 12 rebalances, so
   that row also compares how often the book traded.
@@ -68,7 +70,9 @@ trend gate's included. Both runs skipped the same dates. Nothing here was run ag
 
 **Crisis months.** Book minus the ex-post vol-matched 60/40 is **+0.71% a month**. The one-sided
 paired t is 4.8 (p 4e-5) over 24 months, but those months fall into about three episodes (2008–09,
-2020, 2022), so the t overstates the evidence.
+2020, 2022), so the t overstates the evidence. *Note, 2026-12-24:* matching volatility does not match stock
+exposure. At the same beta to the 60/40 the difference is about zero: −0.13 points a month (t −1.0) with the
+daily beta of 0.05, +0.04 (t 0.3) with the monthly beta of 0.09.
 
 | 60/40's worst months | 60/40 | 60/40 vol-matched | book |
 |---|---|---|---|
@@ -96,7 +100,9 @@ a year.
   |---|---|---|---|---|
   | 0.44 | 0.20 | 0.17 | 0.09 | 0.09 |
 
-  The ex-ante risk contribution is 0.20 per sleeve. The 0.40 cap never binds with five sleeves live.
+  The ex-ante risk contribution is 0.20 per sleeve before the 25% cap per ETF. That cap acts afterwards, so
+  the real shares are not equal: in the same five sleeves without the gate and the other switches (M-020)
+  stocks carry 30% and Treasuries 9%. The 0.40 cap never binds with five sleeves live.
 - **After the gate the risk shares are concentrated.** The largest sleeve's share averages 0.51 and
   is above 0.40 on 65% of rebalances. The cap is enforced on the ex-ante allocation. A post-gate cap
   is not possible: when only one sleeve is trending, it is all of the remaining risk.
@@ -120,16 +126,18 @@ a year.
 
 ## Reading
 
-1. **This is the insurance result again, now as one tradable book.** At equal risk the book loses
+1. **This is lower stock exposure again, now as one tradable book.** At equal volatility the book loses
    about a quarter of what a 60/40 loses in the 60/40's bad months (−0.22% vs −0.93%). That matches
-   both pre-registered tests (overlay −0.17% vs −0.75%; equity gate −0.89% vs −1.59%). Its
-   crisis-month correlation with the 60/40 is about zero.
-2. **It does not beat a 60/40 at equal risk on Sharpe** (0.52 vs 0.58 ex post, 0.54 ex ante). Its
-   drawdown is the same. What it buys is the crisis payoff, at a small Sharpe cost and about 20 bps a
-   year of slippage.
+   both pre-registered tests (overlay −0.17% vs −0.75%; equity gate −0.89% vs −1.59%). At the same beta
+   to the 60/40 the gain is about zero (−0.13 points a month, t −1.0), so it comes from holding little
+   stock, not from a payoff of its own. Its crisis-month correlation with the 60/40 is about zero.
+2. **It does not beat a 60/40 at equal volatility on Sharpe** (0.52 vs 0.58 ex post, 0.54 ex ante). Its
+   drawdown is the same. What it buys is less stock in falling markets, at a small Sharpe cost and about
+   20 bps a year of slippage. A small share of the 60/40 with the same beta does about
+   as well in those months on average.
 3. **The edge is front-loaded.**
-   - Walk-forward OOS Sharpe by segment, 2013–2025: 0.02, 0.32, 0.22, 0.95, −0.14, 0.12.
-   - That gives the IS/OOS kill. It matches the overlay study's 2016–25 sub-period (0.19).
+   - Sharpe by later sub-period (fixed rule), 2013–2025: 0.02, 0.32, 0.22, 0.95, −0.14, 0.12.
+   - That gives the kill the review calls IS/OOS. It matches the overlay study's 2016–25 sub-period (0.19).
    - The book has no fitted parameters. This is regime dependence, not overfitting, but the kill is
      the factory's rule and stands.
 4. **As a standalone allocation it is a T-bill-plus product.** It runs at 2.5% vol and earns 2.9%

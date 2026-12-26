@@ -66,6 +66,7 @@ reservations:
       commodity_futures:
         pysystemtrade/futures_chain/pst/native: *pst_commodities
         eia/futures_chain/nymex_energy_nearby/1d: [HO, CL]
+    # 2026-12-24 (G297): EXC-001 and EXC-002, written the same day for IDEA-116 only, were taken out unused: its first look said stop.
     exceptions: []
 
   - id: RES-002
@@ -98,12 +99,16 @@ reservations:
       (G131, from 1999). They stay reserved so nothing new is computed on them. FRED's dollar index DTWEXBGS is left
       out (lead, 2026-12-20): several studies have read it from its first day in 2006, so it is no longer blind, and
       it feeds the `dollar_rally` proxy that any thesis fail test or EDA may use.
+      The Fed's older dollar indices are on the list by name since 2026-12-24: each is an average of the reserved
+      currencies, so its trend shows most of what a currency-trend test would ask. On that day none was in the lake and no
+      study had read one; IDEA-116 was to read TWEX, and stopped before it did (G297).
     markets:
       fx_futures:
         pysystemtrade/futures_chain/pst/native: *pst_fx_futures
       fx_spot:
         pysystemtrade/futures_chain/pst/native: *pst_fx_spot
-        fred/macro/global/native: [DEXJPUS, DEXUSEU]
+        fred/macro/global/native: [
+          DEXJPUS, DEXUSEU, TWEX, TWEXMTHY, DTWEXM, TWEXM, TWEXMMTH, TWEXMPA, DTWEXB, TWEXB, TWEXBMTH, TWEXBPA]
     exceptions: []
 
   - id: RES-004

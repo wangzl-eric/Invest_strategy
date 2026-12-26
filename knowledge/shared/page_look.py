@@ -17,6 +17,130 @@ FONT = "-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-se
 INK = "#18202c"  # text
 LINK = "#1553a8"  # what can be clicked
 
+# How wide a page is on a computer (G294: the owner found every page too narrow). One place for the home page, the saved
+# reports (``home/layer.py``), a converted page (``home/mdhtml.py``) and any page built later. Below ``WIDE_FROM`` nothing
+# of this applies: a phone and a tablet keep the page they had.
+WIDE_FROM = 1101  # px of the window
+MOST = 1760  # px: the main column of a report grows to this, then stands in the middle
+SIDE = "clamp(24px,2.5vw,56px)"  # the quiet margin at each side
+GUTTER = f"max({SIDE},calc(50% - {MOST // 2}px))"  # a report's margin at each side
+LINE = "48em"  # a line of running text: 48 Chinese characters of its own size
+#: what the page builders so far wrap a page in; each fills the body, and the body alone keeps the margin
+COLUMNS = (
+    "main",
+    ".container",
+    ".wrap",
+    ".page",
+    "#zh-front",
+    "details",
+    "details.original>summary",
+)
+_SVG = "svg:not(mjx-container svg)"  # a formula in a line of text is no picture
+_THINGS = f"div,section,table,img,{_SVG},canvas,figure,video,iframe,pre,details,input,select,button,script"
+
+
+def wide_css(root: str = "html") -> str:
+    """The width rule of a report. ``root`` stands before every selector: the layer puts its own class there, to win over
+    the page's style.
+
+    The main column fills the window up to ``MOST``. Charts, tables and rows of charts use all of it. Running text, and a
+    box that holds nothing but text (the lead's box too), keep a line of ``LINE`` and start at the same left edge.
+    """
+    text = (
+        # words and lists; one that holds a picture, a chart or a table takes the full column
+        f":is(p,ul,ol,dl,blockquote,figcaption):not(:has({_THINGS}))"
+    )
+    box = (
+        # a box of nothing but words; an empty one waits for its chart, which must see the full width
+        f"div:not(:empty,.toc,.js-plotly-plot *,.plotly-graph-div,mjx-container *):not(:has({_THINGS}))",
+        # 主管的读法: a title of 16 px and the words under it
+        ':is(div,section):has(>div[style*="font-weight:600;font-size:16px"]):not(:has(table,img,svg,canvas))',
+    )
+    return (
+        f"@media (min-width:{WIDE_FROM}px){{"
+        f"{root} body{{box-sizing:border-box;width:auto!important;max-width:none!important;margin-left:0!important;"
+        f"margin-right:0!important;padding-left:{GUTTER}!important;padding-right:{GUTTER}!important}}"
+        f"{root} body :is({','.join(COLUMNS)}){{width:auto;max-width:none!important;margin-left:0!important;"
+        "margin-right:0!important}"
+        f"{root} body>:is(main,.container,.wrap,.page,#zh-front){{padding-left:0!important;padding-right:0!important}}"
+        f"{root} body {text}{{max-width:{LINE}}}"
+        # an item of a list that keeps the full column for a table in another item; a paragraph with a width of its own
+        f"{root} body li:not(:has(div,section,table,img,{_SVG},canvas,figure,iframe,pre)){{max-width:{LINE}}}"
+        f"{root} body p[style*='max-width']{{max-width:{LINE}!important}}"
+        f"{root} body :is({','.join(box)}){{max-width:calc({LINE} + 40px)}}"
+        # a table of contents: its links stand in as many columns as fit
+        f"{root} body .toc{{max-width:none}}{root} body .toc:not(ol,ul)>:is(ol,ul){{max-width:none;columns:20em}}"
+        "}"
+    )
+
+
+# The look of the strategy basket page (G293, look B, the owner's choice on 2026-12-24): a white sheet on a tinted desk,
+# with round slots cut through it. Its colours, corners, type sizes and spacing stand here once, as CSS variables. Text
+# has a contrast of at least 4.5 to 1 against what it stands on, and nothing is smaller than 13 px.
+DESK = {
+    "--desk-ground": "#dbe4ee",
+    "--desk-sheet": "#ffffff",
+    "--desk-ink": INK,
+    "--desk-ink2": "#4f5b6d",
+    "--desk-accent": LINK,
+    "--desk-accent-dark": "#0c3a75",
+    "--desk-accent-soft": "#eef4fc",
+    "--desk-well": "#c4d0de",  # a slot's edge and a key that is not pressed
+    "--desk-edge": "#b0c0d2",  # the dots of a scale
+    "--desk-slot": "#dbe4ee",  # a slot has the desk's colour: it is cut through the sheet
+    "--desk-warn": "#7a4100",
+    "--desk-basket": "#1f5fbf",
+    "--desk-basket-trail": "#a6c1e8",
+    "--desk-pool": "#d97706",
+    "--desk-corner-sheet": "36px",
+    "--desk-corner-key": "12px",
+    "--desk-corner-round": "999px",
+    "--desk-size-answer": "34px",
+    "--desk-size-title": "30px",
+    "--desk-size-head": "20px",
+    "--desk-size-name": "17px",
+    "--desk-size-text": "16px",
+    "--desk-size-small": "14px",
+    "--desk-size-figure": "32px",
+    "--desk-gap-1": "4px",
+    "--desk-gap-2": "8px",
+    "--desk-gap-3": "14px",
+    "--desk-gap-4": "20px",
+    "--desk-gap-5": "28px",
+    "--desk-gap-6": "36px",
+    "--desk-list": "324px",  # the column of strategies on a computer
+    "--desk-slot-height": "48px",
+    "--desk-figure-font": "'Avenir Next',ui-rounded,-apple-system,'PingFang SC',sans-serif",
+    "--desk-most": f"{MOST}px",
+    "--desk-side": SIDE,
+}
+#: the colours that change on a dark ground (the dashboard's frame); every other variable stays
+DESK_DARK = {
+    "--desk-ground": "#0f1115",
+    "--desk-sheet": "#181b1f",
+    "--desk-ink": "#e6eaf0",
+    "--desk-ink2": "#9aa6b6",
+    "--desk-accent": "#7db4ff",
+    "--desk-accent-dark": "#a9ccff",
+    "--desk-accent-soft": "rgba(125,180,255,.12)",
+    "--desk-well": "#2a2e35",
+    "--desk-edge": "#3a404a",
+    "--desk-slot": "#101216",
+    "--desk-warn": "#ffc46b",
+    "--desk-basket": "#7db4ff",
+    "--desk-basket-trail": "#34507a",
+    "--desk-pool": "#f59e0b",
+}
+
+
+def desk_css(root: str = ":root", dark: str = ".rh.rh-dark") -> str:
+    """The variables of :data:`DESK` on ``root`` and those of :data:`DESK_DARK` on ``dark``, two CSS selectors."""
+    rules = ((root, DESK), (dark, DESK_DARK))
+    return "".join(
+        f"{at} {{ " + " ".join(f"{k}: {v};" for k, v in said.items()) + " }\n"
+        for at, said in rules
+    )
+
 
 class Look(NamedTuple):
     ground: str  # the band's background
@@ -151,6 +275,8 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .head{grid-column:1/3;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 30px;font-size:14px;line-height:1.5}
 .way{display:flex;flex-wrap:wrap;gap:0 18px}
 .way a{text-decoration-thickness:1px;padding:2px 0;margin:-2px 0}
+.way form{margin:-3px 0}
+.way input{font:13px %(font)s;color:#18202c;background:#fff;border:1px solid #d5dbe4;border-radius:4px;padding:1px 8px;width:13em;min-height:24px}
 .kind{grid-column:1;grid-row:2;font-size:32px;line-height:1.3;font-weight:700;white-space:nowrap}
 .is{grid-column:2;grid-row:2;font-size:15px;line-height:1.6;align-self:end;padding-bottom:4px}
 .pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;line-height:1.4}
@@ -160,6 +286,8 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .here{padding:3px 0}
 .say{grid-column:1/3;font-size:15px;line-height:1.6;margin-top:4px}
 .say a{display:inline-block;padding:1px 0;font-weight:600}
+/* the words of the band start where the page under it starts (G294) */
+@media (min-width:%(from)spx){.band{padding-left:max(36px,%(gutter)s);padding-right:max(28px,%(gutter)s)}}
 @media (max-width:760px){
  .edge{width:6px}
  .band{grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;column-gap:14px;padding:10px 14px 12px 20px}
@@ -195,12 +323,14 @@ def band(
     day: str = "",
     doors: Sequence[Tuple[str, str, str]] = (),
     note: str = "",
+    find: str = "",
 ) -> str:
     """The band, as HTML for the top of the body.
 
     ``name`` and ``about`` are the kind's words; ``card`` and ``card_label`` make the way to the card's thread; ``doors``
-    are the card's other pages as (kind key, kind name, address); ``note`` is one more line of trusted HTML. It sits in a
-    shadow root: no rule of the page reaches it and none of its own leaks out.
+    are the card's other pages as (kind key, kind name, address); ``note`` is one more line of trusted HTML; ``find`` is
+    the address of the server's search for a card, '' for a page no server answers (G272). It sits in a shadow root: no
+    rule of the page reaches it and none of its own leaks out.
     """
     look = LOOKS[kind]
     way = '<a href="/">研究主页</a>'
@@ -208,6 +338,11 @@ def band(
         way += f'<a href="/topic/{html.escape(card)}">{html.escape(card_label or card)}</a>'
     if day:
         way += f"<span>{html.escape(day)} 做的</span>"
+    if find:
+        way += (
+            f'<form role="search" action="{html.escape(find)}" method="get">'
+            '<input type="search" name="q" placeholder="找卡：编号或名字" aria-label="找卡：编号或名字"></form>'
+        )
     pair = "".join(_door(*d) for d in doors)
     if pair:
         pair = f'<span class="here">同一张卡的另一页：</span>{pair}'
@@ -219,7 +354,7 @@ def band(
         else ""
     )
     return (
-        f'<rp-band data-kind="{kind}"><template shadowrootmode="open"><style>{_CSS % {"font": FONT}}'
+        f'<rp-band data-kind="{kind}"><template shadowrootmode="open"><style>{_CSS % {"font": FONT, "from": WIDE_FROM, "gutter": GUTTER}}'
         f".band{{background:{look.ground};color:{look.words}}}.edge{{background:{edge}}}</style>"
         f'<div class="edge" aria-hidden="true"></div><header class="band">{picture}'
         f'<div class="head"><nav class="way" aria-label="回去的路">{way}</nav>'

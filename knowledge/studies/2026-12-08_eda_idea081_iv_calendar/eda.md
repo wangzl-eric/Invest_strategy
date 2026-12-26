@@ -3,6 +3,8 @@
 *2026-12-08, researcher event-flows, plan goal G79. Source: the owner's ask "看看有没有 IV carry trade"
 and IDEA-079's close. Plan: `eda_plan.md`, committed and pushed before any data run (06daa55).*
 
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. By the own day the curve is still flatter inside `high_vol` than outside, but in `vol_spike` sessions it is no longer inverted on average. (Line added 2026-12-24.)
+
 *Files:*
 - calendars: `calendars.py` → `data/calendars.csv` (183 months, 2010-07 to 2025-09);
 - checks: `checks.py` → `eda_results.json`;
@@ -159,8 +161,9 @@ fitted intercept removed (never printed) and an alpha planted; 500 draws, seed 2
 - The test is fair: with nothing planted it fires 7% of the time.
 - It can see a large effect: +8 bp a month net, about 1% a year of notional, is caught 70 times in
   100.
-- But the card's own arithmetic puts the net alpha below zero. The literature's best case for the
-  calendar is the front premium kept and the vol level hedged, which gives about +5 bp gross. The
+- But the card's own arithmetic puts the net alpha below zero. Our own middle guess for the
+  calendar, the front premium kept and the vol level hedged, is about +5 bp gross (range 0 to +10).
+  This is our own assumption, not a published figure (corrected 2026-12-24). The
   costs of 6.8 option trades and two hedges a month are about 10 bp over training.
 - So the prior fails on its sign, not on the sample size.
 
@@ -193,7 +196,7 @@ the ES return beside the raw carry; since no look ran, neither was read.
 ## 8. Conclusion
 
 Recommendation: close
-Reason: The who link holds (front puts carry 2.2 times next month's open interest) but the premium the calendar sells is thin: the front implied vol stands +0.9 vol points above the vol just realised, falling to −0.3 since 2022, and one calendar costs 10.2 bp a month at 1x over training, more than the literature's best-case gross alpha (+5 bp). At the card's prior (−3 bp net) the look detects 0 times in 500 and at its high end 0.12, below the plan's 0.20 line, so no look was spent.
+Reason: The who link holds (front puts carry 2.2 times next month's open interest) but the premium the calendar sells is thin: the front implied vol stands +0.9 vol points above the vol just realised, falling to −0.3 since 2022, and one calendar costs 10.2 bp a month at 1x over training, above our own assumed gross alpha (about +5 bp, range 0 to +10). At the card's prior (−3 bp net) the look detects 0 times in 500 and at its high end 0.12, below the plan's 0.20 line (history since 2026-12-21, DX165), so no look was spent.
 Concluded: 2026-12-08
 Lead decision: close (lead, 2026-12-23). Stays closed, and its one look is not spent. Hedgers do crowd into the front month, but it is priced less than one vol point above the volatility just realised, and below it since 2022, so there is too little to sell. The calendar's own return was never read. It reopens if the gap returns to about two points with a reason.
 
@@ -202,7 +205,7 @@ Earlier decision: close (lead, 2026-12-08)
 **Close memo.** IDEA-081 closes on its prior, not on its design. The calendar builds cleanly every
 month, and the protection demand at the front is there. But on E-mini options since 2010 the front
 premium is under a vol point above realised vol on average. Seven options and two hedges a month
-cost more than the literature's best case says the vega-neutral form keeps.
+cost more than we assumed, before any data, that the vega-neutral form keeps.
 
 Together with IDEA-079, the E-mini options chain from 2010 gives no carry form that clears costs
 after the equity beta:

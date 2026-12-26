@@ -22,7 +22,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Dict, Optional, Tuple
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from alpha_research.research_pack.home import (
     basket,
@@ -33,9 +33,9 @@ from alpha_research.research_pack.home import (
     outputs,
     page,
     readclone,
-    reports,
-    state,
 )
+from alpha_research.research_pack.home import reading as column
+from alpha_research.research_pack.home import reports, state
 from alpha_research.research_pack.home.gitsrc import SGT
 
 PORT = 8765
@@ -50,12 +50,16 @@ _TOPIC = re.compile(r"^/topic/(IDEA-\d{3})(/family)?/?$")
 _BASKET = re.compile(r"^/basket/(look|keep|drop)$")
 FRAMES = "frame-ancestors 'self' http://localhost:* http://127.0.0.1:*"
 MOST_BYTES = 2048  # of a POST's body
+#: for the one file whose name holds its version; every other answer is read again each time
+KEPT = "public, max-age=31536000, immutable"
 Reply = Tuple[int, str, bytes]
 #: a saved copy of the home page sends the reader to the live one
 _TO_HOME = (
     '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><title>研究主页</title>'
     '<p><a href="/">打开研究主页</a></p>'
 ).encode()
+#: a search that names a card by its number: 70, 070, IDEA-070, idea 70
+_CARD_ASKED = re.compile(r"(?:idea[-_ ]?)?0*(\d{1,4})", re.I)
 
 
 def reports_dir() -> Path:
@@ -90,6 +94,9 @@ class App:
 
         self.home, self.data, self.reports, self.css = home, data, reports, CSS
         self.basket = basket.Desk(home, data)
+        self._said: Dict[
+            tuple, str
+        ] = {}  # a page's own short answer, until main or the file moves
 
     def links(self, base: str = "", view: Optional[state.View] = None) -> page.Links:
         tests = self.data / "research_browser/tests"
@@ -98,9 +105,48 @@ class App:
             frozenset(p.name for p in tests.glob("*.html")),
             report_names(self.reports),
             view.picks if view else {},
+            reader=self.said,
         )
 
+    def said(self, p: "reports.Page") -> str:
+        """The page's own short answer (:func:`reports.conclusion`) for its door on the card's page (G272), read from
+        the page as it is served (with the Chinese front of an old exploration); '' when it cannot be read.
+        """
+        try:
+            if p.where == "reports":
+                found = _inside(self.reports, p.path)
+                if not found:
+                    return ""
+                key, read = (
+                    "reports",
+                    p.path,
+                    found.stat().st_mtime_ns,
+                ), found.read_bytes
+            else:
+                sha = self.home.src.sha()
+                spec = f"{sha}:{p.path}"
+
+                def read() -> bytes:
+                    blob = self.home.src.read([spec]).get(spec)
+                    return self._with_front(blob, p.path, sha) if blob else b""
+
+                key = ("repo", p.path, sha)
+            if key not in self._said:
+                self._said[key] = reports.conclusion(read().decode("utf-8", "replace"))
+            return self._said[key]
+        except (
+            OSError,
+            RuntimeError,
+        ) as exc:  # a page that cannot be read says nothing on its door
+            print(f"no answer read from {p.path}: {exc!r}", file=sys.stderr)
+            return ""
+
     def get(self, raw: str) -> Reply:
+        # the menu entry 研报探索 is offered only while this server makes a page (G298)
+        with column.offered(self.data):
+            return self._route(raw)
+
+    def _route(self, raw: str) -> Reply:
         path = unquote(urlsplit(raw).path)
         topic = _TOPIC.match(path)
         if path in ("/", "/home"):
@@ -118,9 +164,22 @@ class App:
                 "html": page.fragment(v, self.links("", v)),
             }
             return 200, "application/json; charset=utf-8", json.dumps(body).encode()
+        if path == "/find":  # the search on top of the pages (G272)
+            return self._find(urlsplit(raw).query)
         if path in ("/findings", "/findings/"):  # the findings library (G247)
             v = self.home.view()
             return self._html(findings_view.page_html(v, self.links("", v)))
+        # the chart library as a file of its own, which the browser keeps (G293)
+        if path == basket.PLOTLY_URL:
+            return 200, "text/javascript; charset=utf-8", basket.plotly_library()
+        if path in ("/reading", "/reading/") and column.folder(self.data).is_dir():
+            now = datetime.now(SGT)  # notes on research reports (G298), read live
+            return self._html(column.page_html(self.data, self.links(), now))
+        if path.startswith("/reading/file/"):  # the original of one note's report
+            found = column.original(self.data, path[len("/reading/file/") :])
+            if not found:
+                return self._none()
+            return 200, "application/pdf", found.read_bytes()
         if path in ("/basket", "/basket/"):  # the strategy basket (G278)
             v = self.home.view()
             query = urlsplit(raw).query
@@ -152,6 +211,25 @@ class App:
                     body = layer.no_upload(body)
                 return status, kind, body
         return self._none()
+
+    def _find(self, query: str) -> Reply:
+        """A card by its number or a piece of its name: one card opens, several are listed, none says so."""
+        said = " ".join((parse_qs(query).get("q") or [""])[0].split())
+        if not said:
+            return 200, "text/html; charset=utf-8", _TO_HOME
+        v = self.home.view()
+        number = _CARD_ASKED.fullmatch(said)
+        want = f"IDEA-{int(number[1]):03d}" if number else ""
+        hits = [r for r in v.rows if r.id == want] or [
+            r for r in v.rows if said.lower() in f"{r.id} {r.zh} {r.slug}".lower()
+        ]
+        if len(hits) != 1:
+            return self._html(page.found(v, self.links("", v), said, hits))
+        to = f"/topic/{hits[0].id}"
+        return self._html(
+            f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={to}">'
+            f'<title>{hits[0].id}</title><p><a href="{to}">打开 {hits[0].id}</a></p>'
+        )
 
     def post(self, raw: str, body: bytes) -> Reply:
         """The one write: a line of the strategy basket's file (G278). The handler has checked who sends it."""
@@ -188,7 +266,7 @@ class App:
                 return _TO_HOME
             doors = self._doors(rel, where, kind, by_hand, sha)
             note = outputs.page_note(rel) or self._stands(layer.about(rel)[1])
-            blob = layer.dressed(blob, rel, kind, doors, note)
+            blob = layer.dressed(blob, rel, kind, doors, note, find="/find")
         # the band is never a reason to lose the page
         except Exception as exc:  # noqa: BLE001
             print(f"no band on {rel}: {exc!r}", file=sys.stderr)
@@ -196,7 +274,7 @@ class App:
 
     def _stands(self, card: str) -> str:
         """Where the page's card stands today, for its band: a saved page still says "建议关闭" long after the decision
-        (G284). The state and the verdict are those of the card's own page, read from the records; '' if they cannot be.
+        (G284). The state and the result are those of the card's own page, read from the records; '' if they cannot be.
         """
         if not card:
             return ""
@@ -205,10 +283,8 @@ class App:
             row = next((r for r in v.rows if r.id == card), None)
             if row is None:
                 return ""
-            now = page.STATE_ZH[page.card_state(row, page.owner_cards(v))]
-            said = f"（{row.verdict}）" if row.verdict and row.verdict != now else ""
             return (
-                f"这张卡现在：{html.escape(now + said)}。"
+                f"这张卡现在：{html.escape(page.stands(row, page.owner_cards(v)))}。"
                 f'<a href="/topic/{card}">看原因和后来的事</a>'
             )
         except (
@@ -319,6 +395,8 @@ def _handler(app: App, port: int):
                         if asked.rstrip("/") == "/basket":
                             # its script records what was looked at, so no other site may load it in a frame
                             extra = {"Content-Security-Policy": FRAMES}
+                        elif asked == basket.PLOTLY_URL:
+                            extra = {"Cache-Control": KEPT}
                 except (
                     Exception
                 ) as exc:  # noqa: BLE001 — one bad request must not end the server
@@ -361,7 +439,7 @@ def _handler(app: App, port: int):
             self.send_response(status)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", extra.pop("Cache-Control", "no-store"))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "same-origin")
             for name, value in extra.items():
@@ -403,8 +481,26 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
     reading = [readclone.Status()]
     app.home.reading = lambda: reading[0]
 
+    warmed = [""]
+
+    def warm() -> None:
+        """The pages' view and the basket's curves, made before anyone asks: after a restart, and when main moved on
+        (G293). Nothing is written; a look at a basket is recorded by the page's own script.
+        """
+        try:
+            sha = app.home.src.sha()
+            if sha != warmed[0]:
+                v = app.home.view()
+                app.basket.page(v, app.links("", v), "")
+                warmed[0] = sha
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001 — what cannot be made now is made when it is asked for
+            print(f"预热失败：{type(exc).__name__}: {exc}", flush=True)
+
     def fetching() -> None:
         while not stop.is_set():
+            warm()  # before the fetch, which can be slow: a restart is paid for here, not by the first request
             app.home.fetch_error = app.home.src.fetch()
             app.home.fetch_github()
             reading[
@@ -421,6 +517,7 @@ def serve(port: int = PORT, fetch: bool = True) -> None:
                 OSError,
             ) as exc:  # a git failure is shown by the fetch line, never fatal
                 rebuilder.status.problem = str(exc)[:200]
+            warm()  # again, where the fetch brought new commits
             stop.wait(FETCH_EVERY)
 
     if fetch:

@@ -139,3 +139,37 @@ def test_a_sentence_that_no_longer_holds_stops_the_build(builder):
     }
     with pytest.raises(SystemExit, match="no longer holds"):
         builder.answer(audit, moved, fixes, data)
+
+
+@pytest.fixture(scope="module")
+def prevention():
+    spec = importlib.util.spec_from_file_location(
+        "audit_build_prevention_page", STUDY / "build_prevention_page.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_committed_prevention_page_is_up_to_date(prevention):
+    page = (STUDY / prevention.NAME).read_text(encoding="utf-8")
+    assert page == prevention.build()
+
+
+def test_the_prevention_page_counts_stop_on_a_disagreement(prevention):
+    audit, zh, done, state, data = prevention.load()
+    n = prevention.numbers(audit, zh, done, state, data)
+    assert n["corrected"] + n["waiting"] == n["found"] == len(audit["findings"])
+    assert n["fully"] + n["partly"] + n["waiting"] == n["found"]
+    wrong = dict(done)
+    wrong[next(i for i, t in done.items() if t.startswith("已改："))] = "要请示：改"
+    with pytest.raises(SystemExit):
+        prevention.numbers(audit, zh, wrong, state, data)
+
+
+def test_every_guard_has_a_step_and_an_unknown_one_stops_the_page(prevention, record):
+    for entry in record["mistakes"]:
+        assert prevention.steps(entry), entry["id"]
+        assert entry["zh_blind"]
+    with pytest.raises(SystemExit):
+        prevention.steps({"guard": ["docs/guides/mistake_guards.md"]})

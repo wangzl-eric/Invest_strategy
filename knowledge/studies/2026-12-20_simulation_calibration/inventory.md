@@ -40,7 +40,7 @@ real return was read, two (IDEA-075, IDEA-058) after positive real looks.
 | # | where | the number | kind | did it decide? | what stands without it |
 |---|---|---|---|---|---|
 | B1 | G127, base book on 1970-1992 (`chances.py`) | pass chance 12.3% | made-up | **yes, not yet used**: it clears the 10% line; the run waits (DX154) | the owner's count and the frozen design. The chance needs a new source |
-| B2 | IDEA-105, EDA rule | p 0.006, 0.019 without 2008 | resampled | yes: recommend spec | formula on the same months gives 0.014 and 0.029, under the same 0.10 line. Same answer |
+| B2 | IDEA-105, EDA rule | p 0.006, 0.019 without 2008 | resampled | yes: recommend spec | formula on the same months gives 0.014 and 0.029, under the same 0.10 line. Same answer. *Note, 2026-12-24:* both used daily prices and months outside the data sign-off; read again inside it (G197) p is 0.033, and 0.061 without 2008, still under 0.10 |
 | B3 | IDEA-105, prior | 5.8% | resampled | yes: no run | formula, one of the two legs: 9.7%, an upper bound. Same answer, closer to the line |
 | B4 | IDEA-100, prior | 5.6% | none (formula) | yes: no run | stands |
 | B5 | IDEA-102, hedge rule (DX148) | p 1.000 | resampled | yes: close | the mean itself is -1.22% a month, so any test fails. Same answer |

@@ -2,8 +2,10 @@
 """Two figures for eda.md and the report (team REPORT_STYLE, DX113). Neither is a predictive look.
 
 1. figures/power.png: the screen's pass probability against the true IC, on today's breadth and on the breadth
-   lever, with the written prior and the P7-1 training look's 95% interval. Reads the rule-set-3 power table
+   lever, with the written prior. History since 2026-12-21 (DX165: a computed pass chance decides nothing). The P7-1
+   interval was dropped on 2026-12-24: it was drawn with an error that was too small. Reads the rule-set-3 power table
    through `alpha_research.lead.prior.pass_probability` and p7_looks.json; nothing else.
+   Alone: `figures.py --power-only` writes the picture and leaves figures.json as it is, but for the dropped interval.
 2. figures/baseline_curve.png: the curve a skew addition would be judged against (DX107): the recorded base
    book (pool run d8cba4eb, rp_trend_book_v1, spec v1, net of costs) and 60/40, with drawdowns. A re-read of a
    recorded run plus a lake benchmark; the skew idea's own curve comes with its recorded test.
@@ -93,8 +95,6 @@ def power_figure() -> dict:
     looks = json.loads((HERE / "p7_looks.json").read_text())
     p1 = next(lk for lk in looks if lk["look_id"] == "P7-1")
     ic, t = float(p1["ic_mean"]), float(p1["t"])
-    se = ic / t
-    lo, hi = ic - 1.96 * se, ic + 1.96 * se
     read = {}
     for u in BETS:
         read[u] = {
@@ -121,21 +121,13 @@ def power_figure() -> dict:
             )[0],
         }
 
-    fig, (ax, ax2) = plt.subplots(
-        2,
-        1,
-        figsize=(6.8, 4.9),
-        dpi=200,
-        sharex=True,
-        gridspec_kw={"height_ratios": [5, 1.15], "hspace": 0.08},
-    )
-    for a in (ax, ax2):
-        a.axvspan(PRIOR_LO, PRIOR_HI, color=WASH, zorder=0, linewidth=0)
+    fig, ax = plt.subplots(figsize=(6.8, 4.1), dpi=200)
+    ax.axvspan(PRIOR_LO, PRIOR_HI, color=WASH, zorder=0, linewidth=0)
     ax.axhline(0.20, zorder=1, **REF)
     ax.text(
         0.0645,
         0.215,
-        "pass-probability line 0.20",
+        "old line 0.20 (abolished 2026-12-21)",
         ha="right",
         va="bottom",
         color=INK2,
@@ -190,7 +182,6 @@ def power_figure() -> dict:
     ax.set_ylim(0, 1.0)
     ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_ylabel("Pass probability of the screen")
-    ax.tick_params(axis="x", length=0)
     ax.set_title(
         "On today's 38 roots the screen would rarely see the premium at the written prior",
         loc="left",
@@ -198,27 +189,9 @@ def power_figure() -> dict:
         color=INK,
         pad=36,
     )
-    ax2.grid(False)
-    ax2.set_yticks([])
-    ax2.set_ylim(-1, 1)
-    ax2.plot([lo, hi], [0, 0], color=INK2, linewidth=LINE, solid_capstyle="butt")
-    for x in (lo, hi):
-        ax2.plot(
-            [x, x], [-0.35, 0.35], color=INK2, linewidth=LINE, solid_capstyle="butt"
-        )
-    ax2.plot([ic], [0], "o", color=INK, zorder=4, **DOT)
-    ax2.text(
-        hi + 0.0008,
-        0,
-        f"P7-1 training look: IC {ic:.3f},\n95% interval {lo:.3f} to {hi:.3f}",
-        va="center",
-        ha="left",
-        fontsize=11 * PX * 2,
-        color=INK,
-    )
-    ax2.set_xlim(-0.001, 0.087)
-    ax2.set_xticks([0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06])
-    ax2.set_xlabel("True within-class rank IC (21-session forward, monthly)")
+    ax.set_xlim(-0.001, 0.087)
+    ax.set_xticks([0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06])
+    ax.set_xlabel("True within-class rank IC (21-session forward, monthly)")
     fig.savefig(OUT / "power.png", bbox_inches="tight", facecolor=SURF)
     plt.close(fig)
     return {
@@ -227,7 +200,11 @@ def power_figure() -> dict:
         "column_rule": "pass_probability picks the power column for n_trials; linear between studied ICs",
         "bets_equivalent": BETS,
         "read": {u: {k: v for k, v in r.items()} for u, r in read.items()},
-        "p7_1": {"ic": ic, "t": t, "se": se, "ci95": [lo, hi]},
+        "p7_1": {
+            "ic": ic,
+            "t_recorded": t,
+            "note": "the recorded t uses an error that is too small; with the corrected one the interval includes zero",
+        },
     }
 
 
@@ -453,9 +430,19 @@ def baseline_figure(runs_dir: Path) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs-dir", type=Path, required=True)
+    ap.add_argument("--runs-dir", type=Path)
+    ap.add_argument("--power-only", action="store_true")
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
+    if a.power_only:
+        out = json.loads((HERE / "figures.json").read_text())
+        out["power"]["p7_1"] = power_figure()["p7_1"]
+        (HERE / "figures.json").write_text(
+            json.dumps(out, indent=1, default=float) + "\n"
+        )
+        return
+    if a.runs_dir is None:
+        ap.error("--runs-dir is needed for the base book's curve")
     out = {"power": power_figure(), "baseline": baseline_figure(a.runs_dir)}
     (HERE / "figures.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
     print(json.dumps(out, indent=1, default=float)[:6000])

@@ -1,14 +1,14 @@
 study: 2026-12-19_eda_commodity-trend-carry
 card: IDEA-105
 findings:
-  - zh: '股债组合亏钱的月份里，商品按“趋势加持有收益”来拿，每月比一直做多商品多赚 1.09%（p 0.033，1994 年 8 月到 2010 年 5 月）；去掉 2008 年 p 是 0.061，和零分不清。'
+  - zh: '股债组合亏钱的月份里，商品按“趋势加持有收益”来拿，每月比一直做多商品多赚 1.09%（p 0.033，1994 年 8 月到 2010 年 5 月）；去掉 2008 年 p 是 0.061，去掉 1998 年是 0.077，两年都去掉只剩 0.39%（p 0.152）：主要靠这两次行情。'
     where: "signoff_reread.md §2 (inside the data sign-off)"
     product: [commodity]
     driver: [carry]
     who_pays: "商品期货的纯多头持有人（让给趋势加持有收益的做法）"
-    when: always
-    evidence: training_only
-    use: stand_alone
+    when: during_stress
+    evidence: one_or_two_cases
+    use: condition
   - zh: '这份好处是做法自己赚来的（那些月份每月比现金多 1.48%），不是因为躲开了多头的亏损：一直做多商品在那些月份平均也没有亏。没有看到对冲的样子；全程平均每月只多 0.13%。'
     where: "signoff_reread.md §2; less_exposure.md"
     product: [commodity, multi_asset]

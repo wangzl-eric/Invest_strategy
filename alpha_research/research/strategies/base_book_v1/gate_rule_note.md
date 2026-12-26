@@ -13,8 +13,8 @@ unmerged. `base_book_v1` has not been run. The note stays as the record of the q
 **Three corrections, found after that choice.** None changes how the recorded book reads under A: it fails line 3.
 
 1. **The recorded book's gate verdict was KILL, and the first version of this note did not say so.** Besides the two
-   promotion gates it failed, the run breached a kill: the mean Sharpe of its out-of-sample segments was 0.48 of its
-   full-window Sharpe (0.25 / 0.52), and the factory asks for at least 0.5.
+   promotion gates it failed, the run breached a kill: the mean Sharpe of its six later sub-periods (fixed rule,
+   nothing fitted) was 0.48 of its full-window Sharpe (0.25 / 0.52), and the factory asks for at least 0.5.
 2. **Line 4 cannot fail at the size this book will run at, and cash pays part of line 3.** The limit of 0.3 was chosen
    as about half the 60/40's beta of 0.54, which the 60/40 has at 10.8% volatility. At the proposal's 2.1% volatility no
    book can have a beta above 0.11. Line 3 reads the total return, and cash paid 0.15% a month in those months. Read at
@@ -40,7 +40,7 @@ It failed the other two:
 - **DSR** 0.71 against 0.95;
 - **minimum backtest length**: it needs 10,732 sessions, about 43 years, and has 4,921.
 
-It also breached the in-sample to out-of-sample kill (0.48 against 0.5), so its gate verdict was KILL.
+It also breached the kill that compares later sub-periods with the full sample (0.48 against 0.5), so its gate verdict was KILL.
 
 Neither failed gate says the book is bad. Both say that twenty years cannot confirm a Sharpe of about 0.5. A base book
 answers a different question: **at the owner's 10% drawdown line, is it a better way to hold risk than 60/40?**

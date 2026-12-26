@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="source-sha256" content="d844704287921ee806dc163410af8ba9f11963aa834e03c9e78e63ee5a616e46">
+<meta name="source-sha256" content="4985b72733a3a5d9d77f32f5735e6bf539599710fe164ac566dd2c83d0216fd1">
 <meta name="source-file" content="eda.md">
-<meta name="front-sha256" content="e3986f5125d9e1dbce8454128906372c9c257e61e50849cd8be9aaac20267b79">
+<meta name="front-sha256" content="00519d19994e486466eced74d4bb0923e55a2724f1f03e013b42706d99dfe0fc">
 <title>IDEA-082 重大数据公布日当天到期的期权，卖掉它能赚钱吗？</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -68,10 +68,12 @@ body>#zh-front{padding-top:20px}
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-082-重大数据公布日当天到期的期权卖掉它能赚钱吗">IDEA-082 重大数据公布日当天到期的期权，卖掉它能赚钱吗？</h1>
 <p class="answer">结论：公布日的期权确实更贵，但指数那天也真的动得更多，卖的人几乎留不下钱；留下的那一点全来自 2010 到 2011 年。</p>
+<p>下面英文原文里拿“通过概率”“检验力”当理由的地方是历史：这条规矩 2026-12-21 已废除（DX165），不是现在的理由。</p>
 <h2 id="zh-想法">想法</h2>
 <p>就业、通胀数据公布和美联储议息这几天，有人必须买保险，会专门买当天到期的期权，卖的人因此收到偏高的价钱。做法是前一天收盘卖出当天到期的跨式（同时卖看涨和看跌），用期货抵消涨跌，拿到到期。数据大大出乎意料，或者卖的人太多时，它会失灵。</p>
 <h2 id="zh-用了什么数据">用了什么数据</h2>
 <p>标普指数期货和它的短期期权，从 2010 年 7 月到 2025 年 9 月，配上就业、通胀和议息的公布日历；盈亏只看到 2021 年底。这一页用到交易所数据，所以这里只写文字，数字在下面的英文原文里。</p>
+<p>期权损益按名义本金算，没有加现金利息，所以夏普已经是超出现金的。</p>
 <h2 id="zh-数据里看到了什么">数据里看到了什么</h2>
 <h3 id="zh-1-公布日的期权确实更贵">1. 公布日的期权确实更贵</h3>
 <p>绝大多数公布日，当天到期的期权都比附近普通日子的贵，三种公布都是这样。结果一出来，期权价格就回落，说明贵的就是这份不确定。
@@ -201,12 +203,18 @@ body>#zh-front{padding-top:20px}
 <h2 id="zh-当时的建议">当时的建议</h2>
 <p>研究员当时建议关掉这个想法：价格的确偏高，但指数也动得同样多，卖的人留不下钱，仅有的收益又都在最早两年。只挑其中两种公布来做也不行，因为那是看了结果以后再挑的。如果要重开，要先说清楚 2021 年以后为什么变得更贵。现在的决定以卡片页面为准。</p>
 </section>
-<details class="original" lang="en"><summary>英文原文（2026-12-08 写的，一个数字、一句话都没改）</summary>
-<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-08_eda_idea082_event_straddle/eda.md">knowledge/studies/2026-12-08_eda_idea082_event_straddle/eda.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>
+<details class="original" lang="en"><summary>英文原文（2026-12-08 写的，后来加过带日期的更正，最近一次 2026-12-24）</summary>
+<div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-08_eda_idea082_event_straddle/eda.md">knowledge/studies/2026-12-08_eda_idea082_event_straddle/eda.md</a> 转成的网页。转的时候只变了格式，数字和句子照抄，图已嵌进来，仍是英文。</div>
 <h1 id="eda--idea-082-the-es-straddle-that-expires-on-a-scheduled-release-day">EDA — IDEA-082 the ES straddle that expires on a scheduled release day</h1>
 <p><em>2026-12-08, researcher event-flows, plan goal G80. Source: the owner's ask &quot;vix 或者SPY options做event
 driven IV carry 可以吗&quot; and &quot;开吧&quot;. Plan: <code>eda_plan.md</code>, committed and pushed before any data run
 (062d5b6).</em></p>
+<blockquote>
+<p><strong>Note 2026-12-24:</strong> the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-082, reason in force: the release-day form shows no gain that can be told from zero, and from 2012 on it keeps nothing.</p>
+</blockquote>
+<blockquote>
+<p>Which day: <code>high_vol</code>, <code>vol_spike</code> by the known day: a session carries the state of the VIX close before it. By the own day the implied move and the premium inside are a little larger; the reading is the same. (Line added 2026-12-24.)</p>
+</blockquote>
 <p><em>Files:</em></p>
 <ul>
 <li>straddles: <code>event_straddles.py</code> → <code>data/event_straddles.csv</code> (1,997 expiry days, 2010-07 to

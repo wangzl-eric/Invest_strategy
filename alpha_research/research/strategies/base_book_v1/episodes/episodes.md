@@ -30,13 +30,13 @@ How sure: these eleven stretches were picked because they were bad. They describ
 ## What we learned
 
 1. **"Everything falls" comes in two kinds, and they need different fixes.** In a *dash for cash* (2008, 2020) holders sell what they can, volatility multiplies within days and VIX rises above VIX3M; in 2020 it ended when the Fed stepped in. In a *rate shock* (2010, 2013, 2019, 2022, 2024) the discount rate rises and everything with duration falls by ordinary amounts together. VIX rose by at most 8 points over those five falls, against 34 in each dash for cash. A volatility alarm is built for the first kind, not for the second.
-2. **The trend gate protects against slow falls only.** It looks once a month, at trends of two weeks to over a year. At equal risk it lost far less than the 60/40 in autumn 2008, August 2015, late 2018 and 2022. A fall that is over within a month it cannot catch.
+2. **The trend gate protects against slow falls only.** It looks once a month, at trends of two weeks to over a year. At equal volatility it lost far less than the 60/40 in autumn 2008, August 2015, late 2018 and 2022. A fall that is over within a month it cannot catch.
 3. **Sizing on recent volatility puts the most money in whatever has been calm.** In March 2020 that was TIPS, credit and EM debt. My reading: their bonds trade little in normal times, so they look calm until everyone sells at once.
-4. **The successor keeps three of these weak points.** `base_book_v1` also sizes its core on 63 sessions, also trades monthly, and gives TIPS a sleeve of their own, about a seventh of the risk on one ETF. Its trend sleeve can go short, which helps in slow falls, not in eight sessions.
+4. **The successor keeps three of these weak points.** `base_book_v1` also sizes its core on 63 sessions, also trades monthly, and gives TIPS a sleeve of their own, aimed at about a seventh of the risk on one ETF. Its trend sleeve can go short, which helps in slow falls, not in eight sessions.
 
 ## Other patterns, observed and not tested
 
-- **TIPS carry a full sleeve's risk in a single ETF.** Equal risk per sleeve is equal by label, not by exposure: TIP is real-rate duration, which the Treasury sleeve already holds. Whether TIPS belong in the rates sleeve is a design question to settle on economic grounds before `base_book_v1` is run, not on these stretches.
+- **TIPS are a full sleeve in a single ETF.** Equal risk per sleeve is only the aim, and even then it is equal by label, not by exposure: TIP is real-rate duration, which the Treasury sleeve already holds. Whether TIPS belong in the rates sleeve is a design question to settle on economic grounds before `base_book_v1` is run, not on these stretches.
 - **The gate is most open at the end of a long rise** (2010, 2019, 2020, 2024: cash 17%, 8%, 21% and 2% borrowed), so the book runs its largest positions into the turn.
 - **Getting back took at least twice as long as the fall in 9 of the 11**: 61 to 280 sessions, and 1,026 after the 2013 one. The exceptions are 2008-09 and 2022-01, where the gate had already cut.
 - **The VIX curve was already inverted at the last rebalance in one stretch of ten with data (2020)**, and turned within seven sessions of the start of the fall in 2008, 2015 and February and October 2018. It was inverted on only 1 to 4 days of the falls of 2013, 2022 and 2024, and on none in 2010 and 2019.
@@ -54,7 +54,7 @@ How sure: these eleven stretches were picked because they were bad. They describ
 Five sleeves (stocks, Treasuries, TIPS, credit with EM debt, commodities) hold 18 ETFs.
 
 - **Inside a sleeve**, each ETF's weight is one over its volatility: $w_i \propto 1/\sigma_i$, with $\sigma_i$ from the last 63 sessions. A calm ETF gets more money, so each brings the same risk.
-- **Across sleeves**, weights are set so each sleeve brings the same share of the book's risk, measured on 252 sessions. No single kind of crisis should dominate.
+- **Across sleeves**, weights aim at the same share of the book's risk per sleeve, measured on 252 sessions. The 25% cap per ETF acts after that step, so the real shares are not equal. In the same five sleeves without the trend gate and the other switches (M-020) they are stocks 30%, credit 25%, commodities 22%, inflation bonds 14%, Treasuries 9%.
 - **Size.** The target is 10% volatility, with at most 1.5 times the money invested and 25% in one ETF. The 1.5 limit binds.
 - **Trend gate.** Each ETF's weight is then multiplied by $\mathrm{clip}(z_i, 0, 2)/2$, where $z_i$ averages moving-average and breakout signals over 8 to 320 sessions. A falling ETF goes to zero and its money to T-bills. This is why the book ran at 2.6% volatility instead of 10%.
 - **Trading.** Once a month, on data up to the close, filled at the next session's open.

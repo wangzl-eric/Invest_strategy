@@ -5,6 +5,8 @@
 [eda_plan.md](eda_plan.md), committed before any data at 9fe20f3e 2026-12-19T03:06:00+08:00 · page:
 [2026-12-19_IDEA-105_商品趋势加展期_数据探索.html](2026-12-19_IDEA-105_商品趋势加展期_数据探索.html) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Corrected 2026-12-24:** the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1 reads t 2.07 (p .019, BH .051), P7-2 t 1.61 (p .053, BH .124) and P7-3 t 2.36 (p .009, BH .038); recorded 2.48, 2.14 and 3.15. The recorded tables keep the values as first read.
+
 > **Note 2026-12-21 (G197, [signoff_reread.md](signoff_reread.md)).** The numbers below use daily pysystemtrade prices and data to 2011-05. The sign-off (DX120) allows weekly and
 > monthly returns before 2010-06 only. Read again inside it, the rule still passes with less margin (p 0.033; 0.061 without 2008; trend alone 0.038 and 0.089). The base-book proxy's
 > gain mostly goes away. The text below is unchanged.
@@ -19,7 +21,7 @@ year gives p ≤ 0.037. Recommendation: **spec**.
 > have lost. TC won through its own return; no extra protection beyond its beta was seen, which is not proof that there is none.
 > The recorded numbers stand.
 
-The gain is a **hedge shape, not a premium**:
+*First reading, superseded on 2026-12-20 (G178, the note above): in the down months TC won through its own return.* The gain was first read as a **hedge shape, not a premium**:
 - In the other months TC trails LO by 0.50% a month, and over the whole window D averages only +0.15% a month.
 - LO carries equity beta (correlation with SP500 +0.24); TC does not (−0.13). D's monthly beta on SP500 is −0.27
   (t −3.2).
@@ -37,15 +39,18 @@ The chain held where it could be measured:
 
 What the data corrects in the thesis:
 - **Trend is the reliable leg in stress months.** Trend alone against LO gains +1.03% a month (p 0.0075; page, table
-  6a). Carry alone gains +0.81% but is too noisy to pass (p 0.137); its counted look is positive (P7-2, t 2.14).
-- **The hedge is mostly the removal of LO's equity beta** (corrected by G178, see the note at the top) in months when stocks and commodities fall together
-  (1997-98, 2000-02, 2008 H2). It is not a separate premium: the up-months give part of it back, most visibly in the
-  2003-07 boom (LO +145%, TC +75%).
+  6a). Carry alone gains +0.81% but is too noisy to pass (p 0.137); its counted look is positive but, with the right error lag,
+  not clear of zero (P7-2, t 1.61; recorded as 2.14).
+- **TC's gain in the down months is its own return** (corrected by G178, see the note at the top; this line first said it was
+  mostly the removal of LO's equity beta). The down months sit where stocks and commodities fell together (1997-98, 2000-02,
+  2008 H2), and the up-months give part of the gain back, most visibly in the 2003-07 boom (LO +145%, TC +75%).
 
 ## 2. Implications: results
 
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
-> **Failure conditions not found in the data:** reversals (vol_spike), inflation_boom (high_inflation), risk_off_crash (equity_drawdown), dollar_rally (dollar_rally).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** reversals (vol_spike), inflation_boom (high_inflation), risk_off_crash (equity_drawdown), dollar_rally (dollar_rally).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|
@@ -105,6 +110,8 @@ plan, so 1.32% a year now reads "holds". No other check changed.
 - **P6** (futures curve): covered by `carry_persists` and `roll_cost_of_long_only`.
 - **Base-book proxy** (SP500, US10 and the commodity arm at equal risk; reported, not a rule):
 
+  > The books in the table below are not brought to the same volatility; compare them by Sharpe only.
+
   | book | Sharpe | max drawdown | Calmar |
   |---|---|---|---|
   | M-130, commodity LO | 1.09 | −21.3% | 0.58 |
@@ -162,6 +169,10 @@ month-end, pooled within roots. Family `ts_momentum`, evidence `documented`.
 | P7-3 | combined forecast | 2.0e-4 | 3.15 | +0.079 | 0.001 | 1,881 | 76 |
 
 BH-adjusted p within the family: 0.021, 0.040, 0.005.
+
+*Correction, 2026-12-24: the table keeps the recorded values. Their error used 21 lags on monthly data; with the right lag
+of 1 (G238, `alpha_research/research/framework_audit/2026-12-22_g238_look_lag.md`) the t are 2.07, 1.61 and 2.36, p 0.019,
+0.053 and 0.009, BH 0.051, 0.124 and 0.038. The slopes do not change. Carry alone is no longer significant at 5%.*
 
 **Sample caveat, found after recording.** `forward_returns` needs 21 consecutive non-missing daily returns. On some
 sessions a root has no pysystemtrade snapshot, so the looks used 1,881 of the 3,939 scored root-months. With a

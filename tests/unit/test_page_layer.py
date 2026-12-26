@@ -338,9 +338,10 @@ def test_the_band_says_where_the_card_stands_today_as_its_own_page_does(app):
     _with_cards(app, "graveyard")
     v = app.home.view()
     row = next(r for r in v.rows if r.id == "IDEA-301")
-    said = server.page.STATE_ZH[server.page.card_state(row)]
+    said = server.page.stands(row)  # the two labels of the card's own page
+    assert said.startswith("已结束")
     _, page = get(app, "/repo/" + quoted(EXPLORE))
-    assert f"这张卡现在：{said}" in page and row.verdict in page
+    assert f"这张卡现在：{said}。" in page
     assert '<a href="/topic/IDEA-301">看原因和后来的事</a>' in page
 
 

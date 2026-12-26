@@ -5,6 +5,8 @@
 [eda.ipynb](eda.ipynb), which rebuilds the saved numbers from the lake and checks them against the files · code:
 [checks.py](checks.py) · saved numbers: [eda_results.json](eda_results.json), [panels.json](panels.json)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-084, reason in force: 56% of the ranking is each industry's fixed buying habit (lead, 2026-12-23).
+
 ## Summary
 
 ### Conclusion
@@ -135,6 +137,8 @@ The data supports the behaviour but not the score:
   momentum and +0.08 with one-month reversal, and 80% of it is explained by neither.
 
 ## 2. Implications: results
+
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** effective_breadth_and_power (returns).
@@ -267,7 +271,7 @@ under 1, so none needs borrowing. The multiples are set after the fact to compar
 | condition (thesis) | proxy | what the data shows |
 |---|---|---|
 | Insiders buy into a falling market too early | `equity_bear` | Buying rises in bears (0.262 against 0.195) and the spread across industries does not shrink. After Lehman, buying peaked three months before the low. The condition is real. Whether it cost returns is not read, because the return side stays inside P7. |
-| A crash makes every industry buy at once, so the rank loses its spread | `vol_spike` | Barely. The spread relative to its average is 0.395 in spike months against 0.407 in the rest, so the ranking keeps almost all of it. Only 16 months. |
+| A crash makes every industry buy at once, so the rank loses its spread | `vol_spike` | Not seen. The spread relative to its average is 0.412 in spike months against 0.406 in the rest (20 months, a spike dated on its own day; corrected 2026-12-24). The table in section 2 keeps the first run, which dated each spike one session late: 0.395 against 0.407 on 16 months. |
 | Trades scheduled in advance carry no view (10b5-1) | not measurable in training: the flag starts in 2023 | Small for purchases: 4.1% of the purchase events that report the flag (2023 to 2025-09). It is 45% for sales, one more reason to keep sales out. |
 | Buying sits in small firms while the fund is weighted by size | not measurable: the lake has no fund holdings | Open. The top tenth of buying firms hold 84% of purchase dollars in a typical industry-month, but the score counts firms equally. |
 | The effect is published and crowded, so it fades | `post_2021` | Officer and director purchase filings fell from 1,354 to 952 a month, and average breadth from 0.204 to 0.178. Returns after 2021 are not read (DX52). |

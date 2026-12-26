@@ -4,6 +4,8 @@
 2025-09-30) · plan: [eda_plan.md](eda_plan.md), first committed 76804686 (13:34), §8 amendment e921648f (21:34:51), both before the first
 data read (`eda run`, 21:36:31) · notebook: [eda.ipynb](eda.ipynb) · page: [2026-12-16_IDEA-101_久期方向可多可空_数据探索.html](2026-12-16_IDEA-101_久期方向可多可空_数据探索.html)*
 
+> **Corrected 2026-12-24:** the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1, P7-2 and P7-3 read t −0.62, −1.11 and −0.71 (recorded −0.76, −1.19 and −1.18). The recorded tables keep the values as first read.
+
 ## 1. Economic logic
 
 - **The card's thesis.** Bond excess returns trend over months, and the 2-year leads the Fed. So a score of IEF's trend, the
@@ -61,7 +63,7 @@ Deviations from the plan, each stated here and in `sandbox_log.jsonl`:
   - **Inputs:** IEF, TLT, SHY, TIP and SPY total-return bars; DGS2, DGS10, DTB3, DFF and CPIAUCSL point in time; ZN
     held-contract returns from 2010-06 (2,910 days with IEF).
 - **P4 events, regimes and change over time.**
-  - Always long (IEF at 10% vol) had a Sharpe of 0.51 over 2008-2021 and +12.8% a year outside the four rising periods.
+  - Always long (IEF at 10% vol) had a Sharpe of 0.51 over 2008-2021 and +12.8% a year outside the four rising periods (high by construction: the rising periods were picked afterwards).
   - It lost in all four rising periods: −7.5%, −15.1%, −14.6% and −18.6%.
   - Per-period table (§4a): each score's return in each period, with always long's return beside it.
 
@@ -199,7 +201,7 @@ Lead decision: close (lead, 2026-12-16, DX54)
 ### Why, in the data
 
 - **The bull between the sell-offs.** Always long earned +12.8% a year outside the four rising periods, which make up
-  about 3.3 of the 14 years (40 months). Each score was short or flat in part of those bull years:
+  about 3.3 of the 14 years (40 months; true by construction, the rising periods were picked afterwards). Each score was short or flat in part of those bull years:
   - the policy score in 2009 to 2011 and 2015 to 2016: at the zero bound the 2-year priced hikes that came years later;
   - the trend score after each sell-off (2014: −7.0% against +18.8% for always long; 2019: −4.8% against +15.2%).
 - **Whipsaw.** $D$ changes sign 5.9 times a year: the 1-month half of the trend score flips with month-to-month noise.

@@ -1,7 +1,7 @@
 study: 2026-12-21_eda_soft-hard-momentum
 card: IDEA-106
 findings:
-  - zh: "软数据（调查）领先于硬数据（活动）：软减硬的差对活动的预测在 3 和 6 个月都显著（t 4.85 和 6.18），是实时的，且超过均值回归。"
+  - zh: "软数据（调查）领先于硬数据（活动）：扣掉活动自己会回到平均水平的部分以后，软减硬的差对之后 3 个月和 6 个月的活动仍有预测力（t 2.92 和 3.30；没扣时是 4.85 和 6.18），用的都是当时就能看到的数据。"
     where: "§8 Conclusion; §9 Where it failed"
     product: [multi_asset]
     driver: [business_cycle]

@@ -70,8 +70,9 @@ were **not** read on the papers' own pages (publishers refused), see `papers_che
   record than in the first; auction cycle +0.47 to -0.07, rebalancing +0.04 to -0.34.
   Six of ten is what a coin gives, and three of the books are trend books on the same markets. Halves of a record are not
   publication dates; several of these books were negative to begin with.
-- Cards that already recorded a fade (their own numbers): IDEA-077 turn-of-month, after costs: +210 basis points a year 2000 to 2010
-  (t 2.39), -37 in 2011 to 2021 (t -0.39). The option-selling cards 079, 080, 082 are on the page only.
+- Cards that already recorded a fade (their own numbers): IDEA-077 turn-of-month, after costs, both books at 10% volatility: +3.8% a year 2000 to 2010
+  (t 1.39), -3.2% in 2011 to 2021 (t -1.14), +0.2% over all (t 0.10); corrected 2026-12-24, the first text compared books of
+  unequal risk (+210 and -37 basis points). The option-selling cards 079, 080, 082 are on the page only.
 - Outside base rate (Crossref abstract of McLean and Pontiff 2016, publisher page refused): predictor portfolio returns 26% lower out
   of sample and 58% lower after publication, across 97 predictors. A premium with a Sharpe of 0.4 shows a negative five-year
   mean about 19% of the time (normal formula), so one bad stretch proves little.

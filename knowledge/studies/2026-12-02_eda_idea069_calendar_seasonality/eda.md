@@ -20,9 +20,11 @@ fourth is in the data. The third cannot be read either way.
 
 ## 2. Implications: results
 
+> Which day: `high_vol`, `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** month_effects_beyond_chance (who), calendar_score_beats_placebo (pressure), p7_score_rank_ic (returns), p7_score_rank_ic_countries (returns).
-> **Failure conditions not found in the data:** season_fades_after_2021 (post_2021).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** season_fades_after_2021 (post_2021).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

@@ -15,5 +15,5 @@ inputs:
     check: signed-off
 report: eda.md
 ideas: [IDEA-087]
-verdict: "close — vol clusters (rank corr 0.65) but in the three fast crashes the trend gate missed (1997-02, 1997-10, 2018-02) the scale also reached 0.5 only at or after the trough; elsewhere the gate was already out; scale ~ rv_stress (-0.88); power 0.104, no look run"
+verdict: "close — vol clusters (rank corr 0.65) but in the three fast crashes the trend gate missed (1997-02, 1997-10, 2018-02) the scale also reached 0.5 only at or after the trough; elsewhere the gate was already out; scale ~ rv_stress (-0.88); power 0.104, no look run Note 2026-12-24: the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-087, reason in force: in the fast crashes that the trend gate misses, the scale is late too, and it is nearly an input already recorded."
 next_step: "none: closed on the lead's decision (DX54, 2026-12-11, eda.md section 8), card moved to graveyard; theme closed (G107), reopen paths in alpha_research/research/themes/tail-hedge/close_memo.md"

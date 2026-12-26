@@ -1,0 +1,35 @@
+# {kind: {key: why it may stay}}: places that were wrong before their check existed. This list may only get shorter.
+E-01:
+  knowledge/studies/2026-12-04_drawdown_leaders/scan.py#709a1e7bf3:
+    "a decision input on the day it was known; the study is closed and no dollar-yen rule in it passed"
+  knowledge/studies/2026-12-04_drawdown_leaders/scan.py#41243efb34:
+    "a decision input on the day it was known; the study is closed and no yield rule in it passed"
+  knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/run_panels.py#1deb944f05:
+    "the frame comes from build_context in checks.py, which moves it back to the day of the close (fred_on_sessions)"
+  knowledge/studies/2026-12-16_eda_curve-steepener/checks.py#d732cb4e59:
+    "yields, bill rate and dates all stand on one publication calendar and the return is made from the yields alone"
+  knowledge/studies/2026-12-16_eda_curve-steepener/checks.py#8e808524a1:
+    "yields, bill rate and dates all stand on one publication calendar and the return is made from the yields alone"
+  knowledge/studies/2026-12-16_eda_duration-direction/run_rest.py#63881fb8c0:
+    "yields, bill rate and dates all stand on one publication calendar and the return is made from the yields alone"
+E-03:
+  alpha_research/review/pipeline.py#e60273dd44:
+    "the loader (as_of_series) already gives the value as of each session, so nothing is lost; recorded reviews must reproduce"
+  knowledge/studies/2026-10-16_curve_carry_commodity_etf/curve_carry.py#815d5894e6:
+    "the bill rate stands on its own dates here (read from FRED directly), so no value falls on a weekend"
+  knowledge/studies/2026-12-03_eda_etf_daily_timing/checks.py#d366fa8480:
+    "the frame is already on these sessions when it gets here; the one line that lost rows is build_context in checks.py"
+  knowledge/studies/2026-12-03_eda_etf_daily_timing/panels.py#dd7b05920b:
+    "the frame is already on these sessions when it gets here; the one line that lost rows is build_context in checks.py"
+  knowledge/studies/2026-12-03_eda_etf_daily_timing/power.py#dd7b05920b:
+    "the frame is already on these sessions when it gets here; the one line that lost rows is build_context in checks.py"
+  knowledge/studies/2026-12-03_eda_etf_daily_timing/real_curve/run_curve.py#985084ba0b:
+    "the frame is already on these sessions when it gets here; the one line that lost rows is build_context in checks.py"
+  knowledge/studies/2026-12-03_ml_signal_demo/mlsig.py#507b6d7577:
+    "the rate was put on these sessions with a union a few lines above (load), so nothing is lost"
+  knowledge/studies/2026-12-16_steepener-window-scan/scan.py#8ecfd3e3d4:
+    "only splits the results by the direction of the policy rate over 126 days, never sets a position; the study is closed"
+  knowledge/studies/2026-12-16_steepener-window-scan/scan.py#4d553dc0f2:
+    "the bill rate was moved to its own dates on the lines above, so no value falls on a weekend"
+  scripts/track_a_overlay_study.py#ffb74f03c3:
+    "only the bill rate on idle money: a Monday gets the rate of one day earlier, and the average rate over 2005 to 2025 changes by less than 0.0001% a year (recomputed 2026-12-24)"

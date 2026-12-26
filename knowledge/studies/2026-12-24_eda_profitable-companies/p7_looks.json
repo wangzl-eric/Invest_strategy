@@ -1,0 +1,28 @@
+[
+  {
+    "card": "IDEA-115",
+    "look_id": "P7-1",
+    "family": "defensive_vol",
+    "evidence_tier": "novel",
+    "horizon": 21,
+    "question": "Does QUAL earn more than a SPY position of the same beta, month by month, from the fund's first full year to 2021-12, horizon 21 sessions, time_series",
+    "scope": "time_series",
+    "pooling": "single",
+    "signal_id": "eda:IDEA-115:P7-1",
+    "spec_hash": "933034bcbbaa76bc16f451eef44c2722714e8b4b09dcac0098218986a8ea92ae",
+    "research_clock": "2021-12-31",
+    "sample": "train",
+    "train_end": "2021-12-31",
+    "ic_mean": 0.0003694667853617533,
+    "difference": 0.0003694667853617533,
+    "t": 0.5016570543196783,
+    "n": 89,
+    "p_value": 0.3079543892333453,
+    "recorded": true,
+    "ledger_id": 111,
+    "bh_adjusted_p": 0.5132573153889087,
+    "n_family_specs": 10,
+    "n_ledger_specs": 10,
+    "n_declared_padding": 0
+  }
+]

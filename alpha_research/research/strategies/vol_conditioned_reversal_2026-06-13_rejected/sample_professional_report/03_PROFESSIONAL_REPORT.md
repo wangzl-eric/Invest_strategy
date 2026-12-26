@@ -57,7 +57,7 @@ $$ r^{\text{net}}_t = \sum_i w^{\text{eff}}_{i,t}\, r_{i,t} \;-\; c\cdot \tau_t,
 
 - **Window:** 2012-04-03 → 2026-06-11
 - **Length:** 3568 trading days (~14.2 years)
-- **Walk-forward folds:** 4 contiguous out-of-sample segments, 0 positive — consistency is judged across folds, not on the full-sample number alone.
+- **Later sub-periods:** 4 contiguous later sub-periods, 0 positive — consistency of a fixed rule across later sub-periods. Nothing was chosen on the earlier data, so this is not an out-of-sample test.
 
 ### Win probability
 
@@ -93,7 +93,7 @@ _A win rate near 50% with a payoff ratio > 1 (or vice-versa) is normal; the two 
 4. **Naive-baseline comparison** — every result is benchmarked against a `equal_weight_11_sectors_weekly` alternative; edge is the Sharpe *above* that baseline, not the raw Sharpe.
 5. **Multiple-testing control** — PSR, the Deflated Sharpe Ratio, and the Minimum Backtest Length deflate significance by the *effective* number of trials (n_trials = 24), so repeated searching cannot manufacture a pass.
 6. **Robustness sweeps** — parameters are perturbed ±20/40% and Sharpe dispersion is reported; a result that only works at one setting is treated as fragile.
-7. **Out-of-sample consistency** — walk-forward folds and regime-conditional Sharpe check that the edge is not concentrated in a single period or volatility regime.
+7. **Consistency over later sub-periods (fixed rule)** — later sub-periods and regime-conditional Sharpe check that the edge is not concentrated in a single period or volatility regime.
 8. **Independent reconciliation** — an event-driven replay must reproduce the vectorized engine's daily returns before the run is trusted.
 
 ## Visualization Deck
@@ -189,12 +189,12 @@ _Parameter “volatility” = standard deviation of net Sharpe across the ±20/4
 
 _Generated from the run artifacts — a structured reading of the numbers, not a substitute for the reviewing PM's judgement._
 
-- **Risk-adjusted return.** Net Sharpe of **-0.972** is a negative result; Sortino -1.287 and Calmar -0.087 corroborate the downside-aware picture.
+- **Risk-adjusted return.** Net Sharpe of **-0.972** is a negative result; Sortino -1.287 and Calmar -0.087 are computed from the same return series, so they are not separate evidence.
 - **Edge vs. naive baseline.** The strategy fails to beat the equal-weight baseline (ΔSharpe = -1.802). A small or negative gap means most of the return is beta the baseline already captures.
 - **Tail profile.** Returns are left-skewed (crash-prone), fat-tailed (skew -0.35, excess kurtosis 12.38); 95% CVaR -0.67% sizes the expected bad-day loss.
 - **Drawdown.** Worst peak-to-trough was -43.56% over 3523 days, with 99% of the sample spent underwater — the capital-at-risk a PM must be willing to sit through.
 - **Cost robustness.** At 3.0× modelled costs the net Sharpe is -2.212 — breaks down under realistic frictions.
-- **Statistical significance.** PSR 0.0%, DSR 0.000 (n_trials=24), MinBTL NOT satisfied; walk-forward positive in 0/4 segments — consistency across the sample, not a single lucky regime.
+- **Statistical significance.** PSR 0.0%, DSR 0.000 (n_trials=24), MinBTL NOT satisfied; positive in 0/4 later sub-periods (fixed rule), so it loses across the sample, not in one bad stretch.
 - **Parameter stability.** Sharpe dispersion across perturbations is largest for `reversal_lookback` (σ = 0.239). Low dispersion is evidence the edge is not an artefact of a single fragile setting.
 - **Market exposure.** Largest index beta is to SP500 (0.05); net directional exposure should be reconciled against the strategy's intended market-neutrality (or lack thereof).
 - **Gate verdict.** Pre-committed promotion gates: **REVISE** (1/5 passed). Promotion to paper remains a human decision.

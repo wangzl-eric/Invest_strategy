@@ -5,6 +5,8 @@ SGT before any data run. Data: the G134 bench and G141's saved streams, 2006-08-
 nothing after 2021-12-31 was read. Every run is in `sandbox_log.jsonl` (DX136): no look, no trial. Code: `r0.py`; numbers:
 `results/r0.json`, `results/r0_daily.csv.gz`; page: `2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html`.*
 
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 ## 1. Conclusion
 
 **R0 passes for both books.** Built from the modules with each book's own sleeve sizes, trend score, limits and tiers,
@@ -29,8 +31,8 @@ The candidate's 4.38% splits into:
 - DD: −0.18%;
 - residual: −0.17%.
 
-The economic chain holds on training data, with one exception (F2, below). The ladder R1 to R5 can start once the lead
-decides.
+The economic chain holds on training data, with one exception (F2, below). The ladder R1 to R5 ran on 2026-12-16 and promoted no rung; the lead narrowed the card on 2026-12-22. As first written, its start waited for that
+decision.
 
 ## 2. Key evidence
 

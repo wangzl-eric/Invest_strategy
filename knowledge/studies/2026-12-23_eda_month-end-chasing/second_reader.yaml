@@ -1,0 +1,73 @@
+schema: second_reader/1
+readings:
+- author: researcher IDEA-114
+  read_by: G291 join agent
+  'on': '2026-12-24'
+  words:
+    knowledge/studies/2026-12-23_eda_month-end-chasing/2026-12-24_IDEA-114_追涨看不看月末_数据探索.html:
+    - 9aa134ebff
+    - 6c6c090f12
+    - 94dd7215fc
+    knowledge/studies/2026-12-23_eda_month-end-chasing/findings.yaml:
+    - ac24438a92
+    - 45fd2081b2
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 一共 2,275 天，来自 455 个月。
+      answer: 这一页没有两本账在比。比的是同一个因子的两种读法：图 2 两边用同样的 2,275 天，图 3 月末和月中都用前后 21 天，都没扣成本。月中取五天、月末只取一天，页面写明了，没有哪一边占便宜。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 所以这张图分不出谁对，它也只是同一次检验里的细分
+      answer: 图 4 里头四天最大：月末前几天的走势只要没走完，不管有没有人看月报都会这样。61% 方向相同也一样，没有关系时也有约 56%，我用 60% 和 82% 重算过。两处页面都自己说了。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 事先没有写进计划，所以没有拆开算。
+      answer: 主要的差距是 −0.148（误差 0.066，2.25 倍）。页面和存下的结果都没有去掉最好一年以后的数，所以不知道还剩多少，这是一个缺口。能查到的只有另一个检验：月末减月中，前后两半相差 0.044，误差
+        0.129。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 分布、年代、月份和宏观这几节是看完检验以后加的，只是描述。
+      answer: 两次检验和关闭线（1.65 倍）在读数据前提交。信用利差那一组是比了 13 组以后挑出来说的，页面写了 13 组。发现清单第三条也写了。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 追涨的钱看的是最近一两周，不是上个整月的成绩单；底仓什么都不用改。
+      answer: 主管那一句把价格的延续说成了“钱在看什么”。量到的只是因子收益；要知道钱往哪走，得有每日或每周的基金资金流，后面“没有查到的”一段承认手里没有。这句留给主管改。
+- author: researcher IDEA-114
+  read_by: G291 landing agent
+  'on': '2026-12-24'
+  words:
+    knowledge/studies/2026-12-23_eda_month-end-chasing/2026-12-24_IDEA-114_追涨看不看月末_数据探索.html:
+    - 9aa134ebff
+    - ef011093b7
+    - 94dd7215fc
+    knowledge/studies/2026-12-23_eda_month-end-chasing/findings.yaml:
+    - ac24438a92
+    - 45fd2081b2
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 月末看，跟随度 0.040；月中看，0.030。
+      answer: 两种读法都往回、往后各看 21 个交易日，都没扣成本，也没有拿哪本账对哪本账。月中取五天、月末取一天，页面写明了。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 两者毫无关系时也会有 56% 左右
+      answer: 方向相同占 61% 里大部分是两边本来就多半赚钱造成的，页面自己给了 56% 这个底数。图 4 头四天最大也可能只是走势没走完，页面同样说了。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 主要差距去掉最好的一年还剩多少，没有算过。
+      answer: 主要差距是 0.15（误差的 2.3 倍）。去掉最好一年剩多少没有算，现在页面的主管框里写明了这个缺口，结论只能按没算过来读。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 分布、年代、月份和宏观这几节是看完检验以后加的，只是描述。
+      answer: 两次检验和 1.65 倍的关闭线在读数据前提交。后面描述性的几节和 9 节的三个想法是看了结果以后的，页面两处都写了；利差那一组是 13 组里挑出来的。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 常见的解释是：年底为了抵税卖掉输家，一月这些股票反弹。
+      answer: 一月亏是量到的，抵税卖出是解释。要查得把输家那一边单独拿出来，看年底前跌多少、一月弹多少，这份数据分不开两边。

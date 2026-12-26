@@ -1,0 +1,50 @@
+id: 2026-12-24_eda_profitable-companies
+date: 2026-12-24
+title: "EDA: profitable companies instead of the whole market"
+question: "Do profitable companies earn more than the market for the same stock-market risk, and does a fund that can only buy them hold that gain?"
+status: complete
+kind: eda
+card: IDEA-115
+data_cutoff: 2025-09-30
+inputs:
+  - name: "US factors of the Ken French library (market, cash, size, value, profitability, investment, momentum)"
+    dataset: ken_french/factors/us/native
+    series: [Mkt-RF, RF, SMB, HML, RMW, CMA, Mom]
+    read_from: 1993-01-01
+    read_to: 2025-07-31
+    frequency: [daily, monthly]
+    check: signed-off
+    note: "read from 1993-01 only (RES-001 holds the US stock return before 1993)"
+  - name: "US stock ETFs and IEF, daily total return"
+    dataset: yfinance/bars/etf_us/1d
+    series: [QUAL, SPY, USMV, SCHD, XLK, IWO, IWN, IEF, TLT, GLD, GSG, XLP]
+    read_from: 1993-01-29
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "Inflation, federal funds, bill rate, real and nominal yields, corporate spread, dollar"
+    dataset: fred/macro/global/native
+    series: [CPIAUCSL, FEDFUNDS, DTB3, DFII10, AAA, BAA, DTWEXBGS]
+    read_from: 1991-01-01
+    frequency: [daily, monthly]
+    check: signed-off
+  - name: "Ten-year Treasury yield"
+    dataset: fred/macro/global/native
+    series: [DGS10]
+    read_from: 1993-01-01
+    frequency: [monthly]
+    check: signed-off
+    note: "the first version of 2026-12-24 read it from 1991 (RES-001 holds 1970 to 1992); one value of 1992-12 entered one monthly change, none was printed; corrected the same day"
+  - name: "NBER business cycle dates (knowledge/shared/eda/nber_cycles.yaml)"
+    source: NBER Business Cycle Dating Committee
+    series: [NBER]
+    read_from: 1993-01-01
+    check: spot-checked
+  - name: "Weights and daily value of the recorded base book M-010 (read from its saved files, not run again)"
+    source: saved run of the base book
+    series: [M-010]
+    read_from: 2005-09-01
+    check: spot-checked
+report: 2026-12-24_IDEA-115_高盈利公司_数据探索.html
+ideas: [IDEA-115]
+verdict: "Closed (lead, 2026-12-24): the profitability factor pays after the market is taken out (5.8% a year 1993-2025, 3.6% without 2000-2002, before costs), but the long-only fund QUAL is 97% market and holds 0.125 of it, worth about 0.5 to 0.7 points a year on the stock money and about 0.01 in the base book; in the book's 14 worst months since 2014 it did better in 7. The one declared look was run once (ledger row 111): QUAL less SPY of the same beta, 2014-08 to 2021-12, +0.44 points a year before costs, t 0.50, negative without 2015: it supports nothing."
+next_step: "none; the two ideas in eda.md section 9 wait for data, or for a fund that holds more of the factor"

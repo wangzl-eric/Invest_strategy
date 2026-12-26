@@ -16,8 +16,13 @@ inputs:
     source: "research lead's folder team/plans/2026-12-23_agents/page/result.json"
     read_from: none
     check: spot-checked
+  - name: "the second check of 2026-12-24 and the attack on the new checks (counts and verdicts only; the texts hold exchange-derived values and stay outside the repo)"
+    source: "research lead's scratch folder audit2/checkers.json, places_checkers.json and attack.json"
+    read_from: none
+    check: spot-checked
+    note: "prevention.json is written from them by build_prevention_page.py --refresh; that script builds 2026-12-24_全部实验_防错方案.html"
 report: 2026-12-23_全部实验_复核.html
 ideas: []
 reviews: []
 verdict: "No card's recorded pass or fail changes. 121 items checked, 109 recomputed, 76 findings; one reason is refuted (IDEA-111's rule to leave Treasuries in a run used the day after). The commonest kinds: a correction that did not reach every place, and reasons that outlived an abolished rule. The record is alpha_research/research/lessons.yaml."
-next_step: "corrections are in fixes.yaml: 69 done, 6 wait for the owner (5 a new set of screen rules, 1 the equal-weight baseline of every review), 1 open (the commodity curve page must be rebuilt in the current chart format)"
+next_step: "6 findings wait for the owner (5 test rules, 1 of them the equal-weight baseline of every review); the other 70 are corrected (35 of them only in part on 2026-12-23, finished on 2026-12-24). How the kinds of mistake are stopped from now on: 2026-12-24_全部实验_防错方案.html"

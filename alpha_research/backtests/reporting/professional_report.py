@@ -1156,7 +1156,7 @@ def render_professional_report(
         "|---|---:|---|---|---:|",
         f"| Net Sharpe | **{_num(metrics.get('sharpe_ratio'))}** | | Max drawdown | {_pct(risk_g.get('max_drawdown'))} |",
         f"| CAGR | {_pct(ret_g.get('cagr'))} | | Max DD duration | {risk_g.get('max_drawdown_days', 'n/a')}d |",
-        f"| Annualized return | {_pct(ret_g.get('annualized_return'))} | | Sortino (raw) | {_num(ra_g.get('sortino'))} |",
+        f"| Annualized return | {_pct(ret_g.get('annualized_return'))} | | Sortino (raw, cash included) | {_num(ra_g.get('sortino'))} |",
         f"| Annualized vol | {_pct(risk_g.get('annual_volatility'))} | | Calmar | {_num(ra_g.get('calmar'))} |",
         f"| Skewness | {_num(risk_g.get('skew'), 2)} | | Excess kurtosis | {_num(risk_g.get('kurtosis'), 2)} |",
         f"| Win rate | {_pct(ret_g.get('win_rate'), 1)} | | Edge vs baseline | {_num(metrics.get('sharpe_vs_baseline'))} |",

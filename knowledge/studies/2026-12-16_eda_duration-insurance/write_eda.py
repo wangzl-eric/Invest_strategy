@@ -145,7 +145,7 @@ def main() -> None:
 A long bond holder fears a persistent bear: yields rising for a year or more as inflation and the policy rate surprise upward. The card says the bond's own trend turns down early in such a bear and stays down, so cutting (A) or shorting (B) duration on a negative trend pays out there, at the cost of whipsaw and lost term premium in bulls.
 
 What the data said:
-- **The trace holds over 59 years.** Monthly excess returns trend inside persistent bears: VR12 1.60, z 2.36. Outside them VR12 is 1.11 (z 0.49).
+- **The trace is weak over 59 years.** Over all 708 months VR12 is 1.12 (z 0.67), not clear of 1. Inside persistent bears it is 1.60 (z 2.36), but that follows from how the bears were picked: by their later losses. Outside them it is 1.11 (z 0.49).
 - **The counted looks are positive at every horizon:** P7-1 IC {lk['P7-1']['ic_mean']:.3f} (t {lk['P7-1']['t']:.1f}), P7-2 {lk['P7-2']['ic_mean']:.3f} (t {lk['P7-2']['t']:.1f}), P7-3 {lk['P7-3']['ic_mean']:.3f} (t {lk['P7-3']['t']:.1f}).
 - **As insurance on the sleeve, both overlays paid out in all 9 independent bear groups.** Outside the 1965-81 regime they won back {pp['A']['ratio_ex_secular']:.0%} of the premium they paid.
 - **On the bond side of a 60/40 proxy, the rule's test passes, but barely.**

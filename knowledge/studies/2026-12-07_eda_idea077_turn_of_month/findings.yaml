@@ -9,7 +9,7 @@ findings:
     when: always
     evidence: training_only
     use: none
-  - zh: "训练期里转月窗口的示意组合扣成本后比同仓位对照每年多 88 个基点（t 1.35）：2000 到 2010 年 +210 个基点（t 2.39），2011 到 2021 年 −37 个基点（t −0.39）。"
+  - zh: "只在转月窗口拿股票基金，和每天都拿同样平均仓位的做法比，扣掉成本，两边都调到一年 10% 的波动：2000 到 2021 年每年只多 0.2%（t 0.10），等于没有差别；2000 到 2010 年多 3.8%（t 1.39），2011 到 2021 年少 3.2%（t −1.14），两段都分不清是不是运气。"
     where: "§7a Correction (G242); the card's settlement-and-era failure row"
     product: [equity]
     driver: [calendar, flows]

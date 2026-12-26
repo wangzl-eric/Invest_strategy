@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="source-sha256" content="500436d33aadfa7d876080bcd59dc4675c15eddc3edd7db02b855f7c1b9e5469">
 <meta name="source-file" content="report.md">
-<meta name="front-sha256" content="46d7fcd0c3b84eecec620e0fe0690e34402ad780de539d9b3da9d842e03ca76c">
+<meta name="front-sha256" content="ac22fd6b2d2302a717ab59759d09e5b90445ff75ef90f021d31d4a08cdbc95f8">
 <title>IDEA-049 久期的持有收益：一条规则过一遍门槛</title>
 <style>
 :root{color-scheme:light;--ink:#191919;--ink2:#666;--line:#e7e7e7;--wash:#f6f7f9;--blue:#257de0}
@@ -67,7 +67,7 @@ body>#zh-front{padding-top:20px}
 <main>
 <section id="zh-front" lang="zh-CN">
 <h1 id="zh-idea-049-久期的持有收益一条规则过一遍门槛">IDEA-049 久期的持有收益：一条规则过一遍门槛</h1>
-<p class="answer">结论：统计检验过线。</p>
+<p class="answer">结论：检验达标。</p>
 <p>想法：久期的持有收益（票息加滚动），就是看得见的期限溢价。</p>
 <p>照着做的规则：算出每只国债 ETF 每一份久期能收多少（票息加上曲线不动时的滚动收益），收得多的多拿。每月调一次仓。</p>
 <h2 id="zh-每道门槛问什么">每道门槛问什么</h2>
@@ -78,7 +78,7 @@ body>#zh-front{padding-top:20px}
   <th>问的是什么</th>
   <th>要求</th>
   <th>实际</th>
-  <th>过没过</th>
+  <th>达不达标</th>
 </tr>
 </thead>
 <tbody>
@@ -89,7 +89,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">规则若其实没用，光靠运气也能做到这么好的机会有多大？同类想法试得越多，这里算得越严。</td>
   <td class="short" data-th="要求">不超过 6.7%</td>
   <td class="short" data-th="实际">2.1%</td>
-  <td class="yes" data-th="过没过">过</td>
+  <td class="yes" data-th="达不达标">达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -98,7 +98,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">不用动脑筋的做法有三种：等权一直拿着、波动小的多拿、追过去一年涨得多的。它比这些强吗？</td>
   <td class="short" data-th="要求">三种都要赢</td>
   <td class="short" data-th="实际">三种都赢了</td>
-  <td class="yes" data-th="过没过">过</td>
+  <td class="yes" data-th="达不达标">达标</td>
 </tr>
 <tr>
   <td class="short" data-th="
@@ -107,7 +107,7 @@ body>#zh-front{padding-top:20px}
   <td data-th="问的是什么">信号的本事过几天会掉到一半？要撑得到下一次调仓。</td>
   <td class="short" data-th="要求">至少 21 个交易日</td>
   <td data-th="实际">看了 126 个交易日，还没掉到一半</td>
-  <td class="yes" data-th="过没过">过</td>
+  <td class="yes" data-th="达不达标">达标</td>
 </tr>
 </tbody>
 </table>
@@ -187,7 +187,7 @@ body>#zh-front{padding-top:20px}
 </details>
 
 <h2 id="zh-现在怎么定的">现在怎么定的</h2>
-<p>过线只说明这一次统计检验没被挡下，不等于可以进策略池。这一页是当时那一次检验。这张卡现在的决定以<a href="/topic/IDEA-049">IDEA-049 的卡片页</a>为准。</p>
+<p>达标只说明这一次统计检验没被挡下，不等于可以进策略池。这一页是当时那一次检验。这张卡现在的决定以<a href="/topic/IDEA-049">IDEA-049 的卡片页</a>为准。</p>
 </section>
 <details class="original" lang="en"><summary>英文原文（2026-11-07 写的，一个数字、一句话都没改）</summary>
 <div class="note">这一页是 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/signals/duration_carry_ts_idea049/report.md">alpha_research/research/signals/duration_carry_ts_idea049/report.md</a> 原样转成的网页：格式变了，一个数字、一句话都没改，图已嵌进来，仍是英文。</div>

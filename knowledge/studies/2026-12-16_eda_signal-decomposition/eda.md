@@ -1,5 +1,7 @@
 # EDA — IDEA-096 the base book split into independent signals, and whether they rebuild it (training years only)
 
+> Which day: `high_vol` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- 2026-12-16: created by researcher session spare-4 (lead goal G141). Plan: eda_plan.md, committed and pushed first
 (405a6601). Owner page in Chinese: 2026-12-16_IDEA-096_独立信号能否重建底仓_数据探索.html. Nothing after 2021-12-31 was read. -->
 

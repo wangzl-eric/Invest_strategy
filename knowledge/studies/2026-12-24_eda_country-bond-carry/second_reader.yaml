@@ -1,0 +1,60 @@
+schema: second_reader/1
+readings:
+- author: researcher IDEA-098
+  read_by: G291 fix agent (pages)
+  'on': '2026-12-24'
+  words:
+    knowledge/studies/2026-12-24_eda_country-bond-carry/2026-12-24_IDEA-098_各国国债互比_数据探索.html:
+    - c6bf68c77e
+    - eb1c4fb0fa
+    - 11345f6467
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if it is not?'
+      quote: 什么都不挑、只拿着这几国国债，是最简单的做法。
+      answer: 波动都放到一年 10%、都扣短期利率、都没扣成本，月份差一个月，页面写了。对手的钱大半来自 35 年利率下降，这点偏向对手，页面也写了；买陡卖平要几倍本金，成本比对手高，比较时没扣，偏向买陡卖平。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 排队用的是利差，收益里也有利差，所以就算利率完全乱动，这个数也会是正的。
+      answer: 名次相关 0.07 里有约 0.09 是利差本身带来的，只有利率变动那部分（−0.04，按名次是 0.00）是市场给的答案；页面表 3 已经拆开。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 说明什么：好年景集中在 1991 到 2013 年。
+      answer: 按 p7_detail.json 的月度序列重算：去掉最好的 1988 年，一年 1.6% 变成约 1.5%；去掉 2011 到 2012 年仍是 1.6%、t 2.7；最后九年合起来是一年 −0.6%。结论不靠单独一年。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page say so?
+      quote: 检验之后才分的，不算证据。
+      answer: 利率升降两堆、按时期加总、仓位固定与变化的拆分都是检验之后做的，页面在各表下写了；五个时期的分界是检验前定的。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 这是解释，这里的数据看不到是谁在付。
+      answer: 付钱的是只买本国国债的机构这一句没有数据。要量需要各国国债按持有人类别的持仓，看本国机构占比高的国家是否利差更高。
+- author: researcher IDEA-098
+  read_by: G291 join agent
+  'on': '2026-12-24'
+  words:
+    knowledge/studies/2026-12-24_eda_country-bond-carry/findings.yaml:
+    - de8e2cd92e
+    - 8880f6d81a
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if it is not?'
+      quote: 去掉美国 1.4%，利率上升的 13 年 0.6%，2013–2021 年亏 0.6%。
+      answer: 清单里没有拿它和别的账比高低，只说它自己赚多少。1.6% 没扣成本、每边一份本金，都写在同一句里；要和底仓比，得先放大到同样波动，那时要约 4.7 倍国债。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 那是挑法造成的：股票涨、美国国债跌的月份也是 −0.45%。
+      answer: −0.48% 是用“美国国债跌”挑月份挑出来的，清单自己拆穿了。第一条的正数也有一半是定好的：排队用的是利差，收益里也有利差，利率变动那一半名次相关是 0.00。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 七国 1987–2021 年，每边一份本金，一年 1.6%
+      answer: 去掉最好的 1988 年约剩 1.5%，这是同一张卡前一位读者从存下的月度数重算的；清单本身只给了去掉美国的 1.4% 和最后九年的 −0.6%。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page say so?
+      quote: 只用口径一致的七国，2002–2021 年六成的月份是美国最陡、澳大利亚最平。
+      answer: 改用七国，是发现瑞士和日本的读数口径不同以后定的，第二条说了原因。利率上升和下降的年份是检验以后分的，清单没有说，页面表格下面写了。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 陡不预测涨跌（名次和后来利率变动的相关 0.00）
+      answer: 五条里四条的“谁付钱”都是解释，没有一条有持仓数据。要按持有人分的各国国债持仓才能查。口径那一条说得对：没有人付钱，那是数据问题。

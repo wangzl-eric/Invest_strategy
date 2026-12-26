@@ -1,0 +1,27 @@
+study: 2026-12-24_eda_dollar-fall-foreign-stocks
+card: IDEA-116
+findings:
+  - zh: "美元跌了一个季度就换成五个富国的股票，扣掉成本每年比固定搭配多赚 1.41 个百分点（t 1.42）；完全不看美元、只看谁最近三个月涨得多，多赚 1.57 个（t 1.56）。美元没有比价格多说什么，两个数都和运气分不清。"
+    where: "§2 Implications: results"
+    product: [equity, fx]
+    driver: [flows]
+    who_pays: "没有找到一直在付钱的人"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "“美元跌了”和“外国股票涨得多”有一部分是同一件事看了两次：188 个月里有 133 个月，两条规则站在同一边，毫不相干的话大约是 94 个月。用美元计价的外国基金，美元一跌价格就涨。"
+    where: "§3 Standard panels"
+    product: [equity, fx]
+    driver: [other]
+    who_pays: "没有人付钱，这是两个信号有多像"
+    when: always
+    evidence: training_only
+    use: none
+  - zh: "晚来的外国买盘托不住股价：1986 年外国人净买进 160 亿马克的德国股票，约 95 亿是第一季度以后买的，股价却在四月中旬见顶；马克一直涨，伤了要和外国竞争的公司的利润。"
+    where: "§6 Economic case"
+    product: [equity, fx]
+    driver: [flows]
+    who_pays: "四月以后才买德国股票的外国人"
+    when: always
+    evidence: one_or_two_cases
+    use: risk_warning

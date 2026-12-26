@@ -2,6 +2,8 @@
 
 *2026-12-02 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (none used) (lake only) · plan: [eda_plan.md](eda_plan.md) (amended 2026-12-02, committed before any data run) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Note 2026-12-24:** the pass chance and power numbers here were abolished on 2026-12-21 (DX165) and are history, not a reason. IDEA-065, reason in force: the curve effects are there, but nobody can be named who pays for them, and silver and copper cannot be scored, so six markets are too few to rank (lead, 2026-12-23).
+
 **In one paragraph.** The 8 roots give **4.81 effective independent bets** (monthly first-leg returns, 184 months, 2010-06 to 2025-09). The score the card ranks can be computed for only **6 of them**: silver and copper never reach 230 usable days in 252, and those six give 4.20 bets (post hoc). By the plan's reading rule the mechanism is **supported** and the cross-section is not "too thin"; no row here says the score predicts returns.
 
 ## 1. Economic logic
@@ -18,8 +20,10 @@ What the data adds:
 
 ## 2. Implications: results
 
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. By the own day the reading is the same. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
-> **Failure conditions not found in the data:** imbalance_shrinks_after_2021 (post_2021).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** imbalance_shrinks_after_2021 (post_2021).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

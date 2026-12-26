@@ -1,0 +1,220 @@
+[
+  {
+    "check": "foreign_buyers",
+    "link": "who",
+    "implication": "Foreign funds are net buyers of the five markets after a dollar fall",
+    "refuted_if": "purchases do not rise",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "no flows by country in the lake; sources of the time: yes for Germany to early 1986, no for US buyers later in 1986",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "money_eases",
+    "link": "pressure",
+    "implication": "Short rates of the five fall against the US rate after a dollar fall",
+    "refuted_if": "the gap does not move or widens",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not computed: outside the outputs the plan allowed in the reserved years, which stay unread",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "buying_lasts",
+    "link": "trace",
+    "implication": "The buying lasts for months",
+    "refuted_if": "it stops in the same month",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "no flows by country in the lake",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "history_complete",
+    "link": "trace",
+    "implication": "The files hold every month the rule needs, 1979-01 to 1996-03",
+    "refuted_if": "one of the five countries, a short rate or the US lacks a month, or one month has no fresh switch",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: look 1 stopped the work",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "index_matches_monthly",
+    "link": "trace",
+    "implication": "TWEX is the weekly form of the Fed's ten-currency index",
+    "refuted_if": "its monthly mean is 1% or more away from TWEXMTHY in any month from 1978-09 to 1996-03",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: look 1 stopped the work",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "direction_counts",
+    "link": "trace",
+    "implication": "The switch takes both sides often enough to compare them",
+    "refuted_if": "one side holds fewer than a tenth of the months (said on the page; it stops nothing)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "seen_months": 188,
+      "seen_share_foreign": 0.5053191489361702,
+      "seen_switches": 42,
+      "seen_spells": 43
+    },
+    "note": "look 1's months; early years not run: look 1 stopped the work",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "seen_years",
+    "link": "returns",
+    "implication": "On five funds the rule beats a fixed mix after costs and beats the three-month price rule (look 1)",
+    "refuted_if": "not above zero after costs, or not better than the price rule",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "dollar_rule": 0.014085241813674636,
+      "price_rule": 0.015713882645198355
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "early_years",
+    "link": "returns",
+    "implication": "After a dollar fall the five beat the US next month, in local money above their own short rates (look 2)",
+    "refuted_if": "one of the four conditions of section 4 fails",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not run: look 1 stopped the work",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fast_dollar_rise",
+    "link": "failure:dollar_rally",
+    "implication": "A fast dollar rise helps foreign exporters while the rule holds US shares",
+    "refuted_if": "the state never came in 2006 to 2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "months_on": 27,
+      "of": 188,
+      "holding_the_five": 1
+    },
+    "note": "states only; no return in them was read",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "bear_market",
+    "link": "failure:equity_bear",
+    "implication": "A bear market moves all shares together and leaves nothing to choose",
+    "refuted_if": "the state never came in 2006 to 2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "months_on": 12,
+      "of": 188,
+      "holding_the_five": 4
+    },
+    "note": "states only; no return in them was read",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "no_room_to_ease",
+    "link": "failure:zero_rates",
+    "implication": "Rates near zero leave no room for easier money",
+    "refuted_if": "the state never came in 2006 to 2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "months_on": 105,
+      "of": 188,
+      "holding_the_five": 49
+    },
+    "note": "states only; no return in them was read",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "exporters_profits",
+    "link": "failure:exporters_profits",
+    "implication": "Exporters' profits suffer more than the buying helps",
+    "refuted_if": "b is clearly above zero in look 2",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "no profit forecasts by country in the lake; look 2 not run: look 1 stopped the work",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "funds_take_gains",
+    "link": "failure:funds_take_gains",
+    "implication": "Foreign funds cash in their currency gains and sell, as US investors did after mid-1986",
+    "refuted_if": "flows by country show no such sales",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "no flows by country in the lake",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "money_does_not_follow",
+    "link": "failure:money_does_not_follow",
+    "implication": "A country's money does not follow the fall of the dollar index",
+    "refuted_if": "its short rate falls after every fall of the index",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not computed: outside the outputs the plan allowed in the reserved years, which stay unread",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "own_price_trend",
+    "link": "failure:own_price_trend",
+    "implication": "It is the markets' own price trend under another name",
+    "refuted_if": "b of equation (2) is at least half of b of equation (1), and look 1 beats the price rule",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "above_zero_after_costs": true,
+      "better_than_price_rule": false
+    },
+    "note": "look 2 not run: look 1 stopped the work",
+    "error": null,
+    "seconds": 0.0
+  }
+]

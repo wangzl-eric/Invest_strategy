@@ -14,6 +14,8 @@
 - Windows: descriptive rows read to 2025-09-30. The P&L is read only by the power check (demeaned or
   shuffled), by the three looks and by the P8 row after P7-1, on cycles ending by 2021-12-31.*
 
+> Which day: `vol_spike` by the known day: a session carries the state of the VIX close before it. By the own day the two scores still move together more inside a spike. (Line added 2026-12-24.)
+
 **The answer in one paragraph.**
 - **The setup.** On 30-year Treasury bond futures options from 2010-07 to 2021-12, we sold the
   one-month at-the-money straddle at every expiry and hedged its delta daily with the ZB future.
@@ -239,6 +241,8 @@ in family `carry`, evidence `novel`:
 | P7-3 timed − 0.47 × always-on | −0.002 bp a cycle | −0.00 | 0.50 | 126 | 43 | 0.93 |
 
 **Gross, 1x and 2x, the halves and the tail** (`data/p7_detail.json`, bp of notional a cycle):
+
+> The books in the table below are not brought to the same volatility; compare them by Sharpe only.
 
 | book | n | mean | $t$ | Sharpe (ann.) | max drawdown | Calmar | skew | worst cycle | hit rate |
 |---|---|---|---|---|---|---|---|---|---|

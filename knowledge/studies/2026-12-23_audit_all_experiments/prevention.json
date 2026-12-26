@@ -1,0 +1,222 @@
+{
+ "as_of": "2026-12-24",
+ "recheck": {
+  "A01-1": "partly",
+  "A01-2": "partly",
+  "A01-3": "fully",
+  "A01-4": "partly",
+  "A01-5": "fully",
+  "A01-6": "fully",
+  "A01-7": "partly",
+  "A01-8": "partly",
+  "A02-1": "owner",
+  "A02-2": "fully",
+  "A02-3": "fully",
+  "A02-4": "partly",
+  "A02-5": "fully",
+  "A02-6": "fully",
+  "A03-1": "fully",
+  "A03-2": "owner",
+  "A03-3": "fully",
+  "A03-4": "partly",
+  "A03-5": "partly",
+  "A03-6": "partly",
+  "A03-7": "fully",
+  "A04-1": "fully",
+  "A04-2": "partly",
+  "A04-3": "fully",
+  "A04-4": "partly",
+  "A04-5": "fully",
+  "A04-6": "fully",
+  "A04-7": "partly",
+  "A04-8": "partly",
+  "A05-1": "partly",
+  "A05-2": "fully",
+  "A05-3": "partly",
+  "A05-4": "partly",
+  "A05-5": "partly",
+  "A05-6": "partly",
+  "A06-1": "partly",
+  "A06-2": "partly",
+  "A06-3": "partly",
+  "A06-4": "fully",
+  "A06-5": "partly",
+  "A06-6": "partly",
+  "A06-7": "fully",
+  "A06-8": "fully",
+  "A07-1": "partly",
+  "A07-10": "fully",
+  "A07-2": "partly",
+  "A07-3": "partly",
+  "A07-4": "fully",
+  "A07-5": "fully",
+  "A07-6": "fully",
+  "A07-7": "fully",
+  "A07-8": "owner",
+  "A07-9": "fully",
+  "A08-1": "partly",
+  "A08-2": "fully",
+  "A08-3": "partly",
+  "A08-4": "partly",
+  "A08-5": "fully",
+  "A08-6": "partly",
+  "A08-7": "partly",
+  "A09-1": "owner",
+  "A09-2": "partly",
+  "A09-3": "owner",
+  "A09-4": "owner",
+  "A09-5": "partly",
+  "A09-6": "fully",
+  "A09-7": "fully",
+  "A09-8": "fully",
+  "A09-9": "fully",
+  "A10-1": "fully",
+  "A10-2": "partly",
+  "A10-3": "fully",
+  "A10-4": "fully",
+  "A10-5": "partly",
+  "A10-6": "fully",
+  "A10-7": "fully"
+ },
+ "places": {
+  "code_kept": 1,
+  "done": 193,
+  "from_findings": 118,
+  "lead_kept": 1,
+  "listed": 205,
+  "missed": 87,
+  "owner": 10
+ },
+ "documents": [
+  "alpha_research/research/RESEARCH_PHILOSOPHY.md",
+  "docs/guides/strategy_pool_workflow.md",
+  "knowledge/brain/VERDICTS.md"
+ ],
+ "attack": {
+  "E-01": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": false
+  },
+  "E-02": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": false
+  },
+  "E-03": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": true
+  },
+  "E-04": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": true
+  },
+  "E-05": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": false
+  },
+  "E-06": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": true
+  },
+  "E-07": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": true
+  },
+  "E-08": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": true
+  },
+  "E-09": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine + second_reader",
+   "let_through_first": true
+  },
+  "E-10": {
+   "original": true,
+   "variation": true,
+   "who": "second_reader",
+   "let_through_first": true
+  },
+  "E-11": {
+   "original": true,
+   "variation": true,
+   "who": "second_reader",
+   "let_through_first": false
+  },
+  "E-12": {
+   "original": true,
+   "variation": true,
+   "who": "second_reader",
+   "let_through_first": false
+  },
+  "E-13": {
+   "original": true,
+   "variation": true,
+   "who": "second_reader",
+   "let_through_first": true
+  },
+  "E-14": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": true
+  },
+  "E-15": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": true
+  },
+  "E-16": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": false
+  },
+  "E-17": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": true
+  },
+  "E-18": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": true
+  },
+  "E-19": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": true
+  },
+  "E-20": {
+   "original": true,
+   "variation": true,
+   "who": "by_machine",
+   "let_through_first": true
+  }
+ },
+ "known": {
+  "total": 242,
+  "unread_older_pages": 187
+ },
+ "which_day_studies": 46
+}

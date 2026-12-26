@@ -2,6 +2,8 @@
 
 *2026-12-16, run 2026-12-17 (G161) · CME settles only; nothing after 2021-12-31 read (DX136); P7 looks to 2021-12-31 · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
 
+> **Corrected 2026-12-24:** the error of the recorded t counted the overlapping rows as if they were sessions (G238). At the right lag P7-1, P7-2 and P7-3 read t −1.13, −0.77 and −1.21 (recorded −0.94, −0.91 and −1.11). The recorded tables keep the values as first read.
+
 ## 1. Economic logic
 
 The card's thesis: a trend-plus-carry book on 41 CME futures earns two documented premia (slow reaction to news, and
@@ -14,7 +16,7 @@ What the data showed, 2011-08 to 2021-12 on CME settles:
 - **The book still earned a small premium:** Sharpe 0.22 net of costs, inside the prior of 0.2 to 0.3. The source was
   the **average position**, not the timing. On average the book was long bonds (2.3× notional) and long equities
   (0.37×). Those average holdings earned +0.75% a month. The moves around them (the timing) lost −0.42% a month.
-  The pooled looks, which remove each root's average position, are all negative (t −0.94, −0.91, −1.11).
+  The pooled looks, which remove each root's average position, are all negative (t −1.13, −0.77, −1.21; recorded −0.94, −0.91, −1.11, corrected 2026-12-24, G238).
 - **Why it fails as a hedge:** R1's down months in this decade were mostly short, sharp reversals: the 2013 taper,
   February 2018, Q4 2018, September 2019. In those months the trend book was long the same bonds and equities that had
   just been rising, the assets R1 holds. Timing lost 66.5 pp of the 68.2 pp lost in R1's down months.
@@ -27,9 +29,11 @@ Those are the two years trend followers are best known for.
 
 ## 2. Implications: results
 
+> Which day: `high_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** slow_reaction (who).
-> **Failure conditions not found in the data:** reversals (vol_spike), carry_crash (high_vol).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** reversals (vol_spike), carry_crash (high_vol).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|
@@ -158,7 +162,7 @@ From the plan (`hedge_rule_power.json`):
 The observed mean in R1's down months is −1.22%. That is 1.7 percentage points below the planning size, and below
 zero in every bootstrap draw. The test was not too weak to see a hedge: the hedge has the wrong sign.
 
-The trend look's expected t was 0.65 to 1.0 (P(t ≥ 2) 9-15% at a book Sharpe of 0.2-0.3). The observed t is −0.94.
+The trend look's expected t was 0.65 to 1.0 (P(t ≥ 2) 9-15% at a book Sharpe of 0.2-0.3). The observed t is −1.13 (recorded −0.94; G238).
 
 ## 7. Predictive looks
 
@@ -188,7 +192,7 @@ only, and the book's premium from its average long positions is not in them (sec
 Recommendation: close
 Reason: The DX148 hedge rule fails. In R1's 56 down months (2011-08 to 2021-12) the CTA book's mean was −1.22% a month (p = 1.00; it needed p ≤ 0.10); the book made +1.34% in R1's up months, and every speed in the neighbourhood fails the same way. Its small premium (Sharpe 0.22) comes from average long bond and equity positions the base book already holds, while its timing lost money, most of it in R1's down months.
 Concluded: 2026-12-17
-Lead decision: close (lead, 2026-12-22; the lead's box on the page of 2026-12-17 said so already, this record had not followed). The book was meant to earn in the months the base book falls, and in those months it lost money; it earned when the base book rose, because it mostly held the same long bonds and shares. The sign decides, so the bootstrap is not needed (DX155), and leaving out spring 2020 does not change it. Recomputed on 2026-12-22 from `results/daily.csv.gz`: the deciding mean, the up-month mean, the correlation with R1 and the Sharpe agree. Not shown here: a slow bear market (2000-02, 2008), where trend books are documented to pay, because these futures data start in 2010. Of the failure review's two proposals, the commodity sleeve is card IDEA-105; the same frozen design on pre-2010 futures of one vendor stays in section 9 and has no card.
+Lead decision: close (lead, 2026-12-22; the lead's box on the page of 2026-12-17 said so already, this record had not followed). The book was meant to earn in the months the base book falls, and in those months it lost money, because its timing still stood with what had just been rising when the market turned; it earned when the base book rose (reason corrected 2026-12-24: the loss came from the timing part, not from its average bond and share positions). The sign decides, so the bootstrap is not needed (DX155), and leaving out spring 2020 does not change it. Recomputed on 2026-12-22 from `results/daily.csv.gz`: the deciding mean, the up-month mean, the correlation with R1 and the Sharpe agree. Not shown here: a slow bear market (2000-02, 2008), where trend books are documented to pay, because these futures data start in 2010. Of the failure review's two proposals, the commodity sleeve is card IDEA-105; the same frozen design on pre-2010 futures of one vendor stays in section 9 and has no card.
 
 **The DX148 rule and the reported rows:**
 
@@ -196,10 +200,10 @@ Lead decision: close (lead, 2026-12-22; the lead's box on the page of 2026-12-17
 |---|---|
 | **Rule:** CTA mean in R1's down months | **−1.218% a month**, 56 of 125 months, one-sided block-bootstrap p = **1.000** (block 5, 2,000 draws, seed 20261216). **FAIL** (needs p ≤ 0.10) |
 | Rule's false-pass rate / power (plan) | 11% / 54% at +0.5% a month |
-| (a) looks | P7-1 t −0.94, P7-2 t −0.91, P7-3 t −1.11 (section 7) |
+| (a) looks | P7-1 t −1.13, P7-2 t −0.77, P7-3 t −1.21 (section 7 has the recorded −0.94, −0.91, −1.11; G238) |
 | (b) DURATION-down months (rates rising) | −0.68% a month in 52 months, against +0.82% in the others |
 | (c) crisis windows, return / max drawdown | 2011-08: +1.8% / −3.0% (from 2011-08-01) · 2015-16: +7.2% / −6.3% · 2018-Q4: −4.6% / −9.3% · 2020-03: +12.0% / −1.7% |
-| (d) trend look t | −0.94, against an expected 0.65-1.0 |
+| (d) trend look t | −1.13 (recorded −0.94; G238), against an expected 0.65-1.0 |
 | (e) R1's up months / down minus up | +1.337% / −2.554% (90% bootstrap interval −3.37% to −1.78%) |
 
 **Window, a deviation.** The plan's window was 2011-06 to 2021-12 (127 months, 57 down). The book's first position is

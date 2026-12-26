@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from alpha_research.quant_data.pit import as_of
 from knowledge.shared.eda.checks import Outcome, eda_check
 from knowledge.shared.eda.data import load_etf_panel, load_fred, load_regimes
 
@@ -132,7 +133,9 @@ def build_context(clock=None):
     ret = panel["ret"]
     tr = (1 + ret.fillna(0)).cumprod().where(ret.notna() | ret.shift(-1).notna())
     fred = load_fred(["VIXCLS", "VXVCLS", "DTB3"], start="2005-01-01", clock=clock)
-    fred = fred.reindex(ret.index).ffill()
+    # the last value known on each session: a plain reindex loses a Friday value dated Saturday (Monday then repeats
+    # Thursday). The saved results of 2026-12-03 were run the old way; corrected here on 2026-12-24.
+    fred = as_of(fred, ret.index)
     regimes = (
         load_regimes(
             ["bear_rebound", "vol_spike", "high_vol", "equity_bear", "post_2021"],

@@ -31,6 +31,8 @@ fifths of the four funds, not a timing rule.
 
 ## 2. Implications: results
 
+> Which day: `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 > **Chain links refuted:** pressure_jump_is_theirs (pressure), trace_calm_hides_it (trace).
 

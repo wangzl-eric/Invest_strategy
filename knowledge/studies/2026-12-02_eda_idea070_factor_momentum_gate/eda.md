@@ -22,6 +22,8 @@ persistence is what Ehsani and Linnainmaa and Gupta and Kelly describe for facto
 
 ## 2. Implications: results
 
+> Which day: `high_vol`, `low_vol`, `vol_spike` by the known day: a session carries the state of the VIX close before it. (Line added 2026-12-24.)
+
 <!-- eda-checks:start -->
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|
@@ -113,11 +115,13 @@ two recorded monthly series on an off indicator: on minus off 0.102, standard er
 Recommendation: spec
 Reason: the rank works after a winning month and not after a losing one, as the card said, and the gate is not the market or the bear state in another form; but the flow link was not found and the difference restates a known autocorrelation, so one condition test decides
 Concluded: 2026-12-23
-Lead decision: close (lead, 2026-12-23). The recorded screen (ledger row 108) is a PASS by the rules and stays recorded, but the gate adds nothing to plain momentum. After costs both long-short books earn the same per unit of risk (Sharpe about 0.20), and the version we could hold, the 25 strongest funds, earns about 2 points a year less than SPY at the same beta. The gap the exploration saw came from reading the gate at month-end; in mid-month it reverses. Lesson: read a monthly state on other days of the month before building a card on it.
+Lead decision: close (lead, 2026-12-23). The recorded screen (ledger row 108) is a PASS by the rules and stays recorded, but the gate adds nothing to plain momentum. After costs both long-short books earn the same per unit of risk (Sharpe about 0.20), and the version we could hold, the 25 strongest funds, earns about 2 points a year less than SPY at the same beta in the screen book (beta 0.63) and about 4 points less in the whole-share replay (beta 0.52). The gap the exploration saw came from reading the gate at month-end; in mid-month it reverses. Lesson: read a monthly state on other days of the month before building a card on it.
 
 **The owner, 2026-12-23, after that close (DX186):** the card counts as passed, because passed means it may go into the
-strategy pool. It is a candidate for the pool; its correlation with the strategies already there is worked out next (goal
-G278). Nothing is run again, and the numbers above do not change.
+strategy pool. It is a candidate for the pool. Its fit with the base book was worked out the same day (goal G281,
+[combination study](../2026-12-23_combination_and_optimizers/README.md)): a tenth of the risk in the long-only version moves
+the book's Sharpe from 0.591 to 0.594 with its paper series and to 0.574 with its whole-share replay, so it does not
+clearly help. Nothing of the screen is run again, and the numbers above do not change.
 
 **Read after the run, 2026-12-23** ([回测页](2026-12-23_IDEA-070_动量停一停_回测.html), figure 3). Rank IC with the gate on minus off, by the day the gate
 is read, 2001-02 to 2025-09: last session of the month +0.094, last five sessions +0.077 (+0.061 on, −0.016 off), 13 to 18

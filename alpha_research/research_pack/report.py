@@ -89,6 +89,15 @@ def _raw_lines(
         ]
 
 
+#: What the books table is for, on reports of screens recorded from 2026-12-24 on (guards E-07, E-08, E-09); the Chinese
+#: front (home/zh_front.py) writes its own sentence when it finds this one.
+BOOKS_COUNT = (
+    "Every return above is above cash. The books carry different risk, so compare them by the Sharpe column only. The "
+    "rows that are not marked (net) pay no cost: they show where the return comes from and are no rival to beat."
+)
+BOOKS_COUNT_FROM = "2026-12-24"
+
+
 def screen_report(
     manifest, store: StageStore, *, spec_dir: Path, spec_home: Optional[Path] = None
 ) -> Path:
@@ -99,6 +108,7 @@ def screen_report(
     spec_home = spec_home or spec_dir
     rec = store.manifest()
     fp = rec["fingerprint"]
+    new = str(rec.get("written_at", "")) >= BOOKS_COUNT_FROM
     battery: Dict[str, Any] = store.get("04_eval", "battery")
     saved = store.get("06_verdict", "verdict")
     scores = store.get("03_scores", "scores")
@@ -254,7 +264,8 @@ def screen_report(
         "|---|---|---|---|",
         *_book_rows(battery["portfolios"]),
         "",
-        *rule_set_3_cost_lines(battery),
+        *([BOOKS_COUNT, ""] if new else []),
+        *rule_set_3_cost_lines(battery, judge=new),
         *plots.same_volatility_block(
             {"cumulative": "cumulative"},
             plots.multiples(

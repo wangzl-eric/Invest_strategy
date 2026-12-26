@@ -16,6 +16,10 @@ also passes ($P=0.13$) but is V0 with more estimated quantities and a lower Shar
 an upper reading; at half the train Sharpe (0.27) it is 0.07. Before 2008-05 (LQD alone) V0 had Sharpe -0.07. V0 is
 still a crash-risk premium: -17.0% in the 2008 window, -18.4% in 2020, max drawdown -26.6%.
 
+*Note, 2026-12-24: IDEA-100 was closed by the lead on 2026-12-19 and again on 2026-12-23, and no counted run followed. The
+pass chances on this page (P) are history, that line was abolished on 2026-12-21 (DX165). The close rests on the book: the
+Sharpe rises by 0.10 against a line of 0.30, and the book already earns this risk in its credit sleeve.*
+
 ## Step 0: the 2.31 is recomputed
 
 V0 on 2008-05-01..2021-12-31, 164 months: Sharpe 0.547, NW t 2.307. G162 printed 0.547 / 2.31: reproduced. V1 equals

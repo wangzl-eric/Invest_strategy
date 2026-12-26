@@ -316,7 +316,7 @@ def book_curves(raw: dict, cash: pd.Series, name: str, label: str, under: str) -
     Plotly. ``under``: the page's own table of the same books, which keeps the interest on cash.
     """
     color = {"Plain core": BLUE, "Trend book": AQUA, "60/40": ORANGE, "SPY": INK2}
-    words = {"60/40": "60/40 股债", "SPY": "一直拿标普 500（SPY）"}
+    words = {"60/40": "60/40 股债", "SPY": "一直拿标普 500（SPY）", "Trend book": "旧底仓（本页叫趋势底仓）"}
     frame = pd.DataFrame(raw)
     html = book_chart(
         frame,

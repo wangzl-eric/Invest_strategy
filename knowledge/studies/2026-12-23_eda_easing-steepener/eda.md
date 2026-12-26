@@ -32,7 +32,7 @@ unless funding was about 0.3 points cheaper than the funds rate (section 9). Muc
 
 <!-- eda-checks:start -->
 > **Chain links refuted:** bill_prices_too_few_cuts (pressure).
-> **Failure conditions not found in the data:** inflation_lifts_long_end (high_inflation).
+> **Failure rows refuted by their own line (read each row for which way it was asked):** inflation_lifts_long_end (high_inflation).
 
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|

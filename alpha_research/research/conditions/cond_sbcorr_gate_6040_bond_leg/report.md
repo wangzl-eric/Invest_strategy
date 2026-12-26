@@ -53,6 +53,8 @@ Checked against the data: [failtest.md](failtest.md).
 
 Vol matching de-levered the **ungated** book (k = 0.992); mean gate 0.908.
 
+The gate is read at month-end rebalances only. Of the 1,026 days on which the bond gate was off, the book still held IEF (over 1% of its money) on 107, with 4% of its money in it on average over the 1,026 days (40% without the gate). (Counted on 2026-12-24 from the saved gate and weights of the recorded run.)
+
 ## Books
 
 | | ungated (raw) | gated (raw) | ungated (vol-matched) | gated (vol-matched) |

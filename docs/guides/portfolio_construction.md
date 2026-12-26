@@ -138,17 +138,17 @@ The gated book holds $g_{i,t}\, w_{i,t}$. The gated-out weight is parked in SGOV
 
 | Test | Base book | Gate | Δ crisis-month mean, vol-matched | Verdict | Where |
 |---|---|---|---|---|---|
-| Trend overlay (IDEA-037) | multi-asset risk parity (core) | trend, `scale` 0–2 per ETF | −0.17% vs −0.75% | PASS 3/3 pre-registered; insurance (Sharpe 0.33 vs 0.37) | `strategies/track_a_trend_overlay_2026-10-24/` |
+| Trend overlay (IDEA-037) | multi-asset risk parity (core) | trend, `scale` 0–2 per ETF | −0.17% vs −0.75% | PASS 3/3 pre-registered; less stock exposure in downtrends (Sharpe 0.33 vs 0.37); not read at equal stock exposure | `strategies/track_a_trend_overlay_2026-10-24/` |
 | Trend gate (IDEA-037) | equity RP (SPY/EFA/EEM/EWJ/IWM) | same | −0.89% vs −1.59%, t 2.53, BH p 0.027 | PASS; Sharpe unchanged 0.28; at equal stock exposure the gain is about zero (see below) | `conditions/cond_trend_gate_equity_rp/` |
 | VIX/VIX3M > 1.10 (IDEA-047) | equity RP | `threshold` → whole book to cash | +0.27%, t 0.48 | FAIL (month-end read: 5 of 209 month-ends off) | `conditions/cond_vix_term_gate_equity_rp/` |
 | SPY RV21 > 97.5th pct (comparator) | equity RP | `threshold` → cash | +0.11%, t 0.40 | FAIL | `conditions/cond_rv_stress_gate_equity_rp/` |
 | Stock–bond ρ > 0 (IDEA-001) | 60/40, bond leg only | `threshold` on the bond leg | +0.15%, BH p 0.80 | FAIL; kept as a WP-5.1 input | `conditions/cond_sbcorr_gate_6040_bond_leg/` |
 
-Paths are under `alpha_research/research/`. The reading so far: **gates give crisis insurance, not
-return.** At equal risk, Sharpe stays the same or slightly lower, and the worst months get much
-better. Note, 2026-12-23: matching volatility does not match stock exposure. In the trend gate's test on the equity book the
+Paths are under `alpha_research/research/`. The reading so far: **the trend gate cuts stock exposure in
+downtrends, and its crisis gain comes from that. It does not add return.** At equal volatility, Sharpe stays the same or
+slightly lower, and the worst months get much better. The other gates in the table failed. Note, 2026-12-23: matching volatility does not match stock exposure. In the trend gate's test on the equity book the
 gated book has a beta of 0.19 to the 60/40 against 0.32, and at equal beta its crisis-month gain is about zero (−0.04% a month,
-$t$ −0.2): the gate cuts stock exposure in downtrends.
+$t$ −0.2). Note, 2026-12-24: the recorded book `rp_trend_book_v1` says the same against a 60/40, −0.13 points a month ($t$ −1.0) at equal beta.
 
 ---
 
@@ -214,7 +214,9 @@ Code: `alpha_research/portfolio/allocator.py`, called by `backtests/runners/allo
    sleeves' returns over 252 days: solve for $w$ such that
    $w_j (\Sigma w)_j = \frac{1}{J} w^\top \Sigma w$ for every sleeve $j$, each share at most 40%;
 3. the sleeves are netted into one book, scaled to a volatility target of 10% on the ETFs' own
-   Ledoit-Wolf covariance, with gross at most 1.5 and a cap per ETF;
+   Ledoit-Wolf covariance, with gross at most 1.5 and a cap of 25% per ETF. The cap acts after the equal-risk step, so the
+   real shares are not equal (M-020, the same five sleeves without the volatility target and steps 4 and 5: stocks 30%, credit 25%, commodities 22%,
+   inflation bonds 14%, Treasuries 9%);
 4. the trend gate (§4) multiplies each weight; what it cuts goes to SGOV or BIL;
 5. the drawdown tiers (§6) are checked every day on the book's simulated value.
 

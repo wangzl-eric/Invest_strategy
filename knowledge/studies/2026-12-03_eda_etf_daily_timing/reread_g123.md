@@ -24,7 +24,7 @@ spells were missed, seven of them a Friday close.
 size model reads `log_vix` and `vix_ratio`, which were late on 22% of the 2,517 sessions of 2012 to 2021; on those
 sessions VIX was off by a median of 4.7%. So the recorded t and the curve could move. Finding out by how much means
 fitting the models and reading returns again, which would be another look, so it was not done. The look was already
-marked "not evidence": the pipeline found a planted edge of plausible size in 0 of 20 synthetic runs. The late T-bill
+marked "not evidence": the pipeline found a planted edge of plausible size in 0 of 20 synthetic runs (note, 2026-12-24: made-up worlds no longer count, DX155; the look is evidence on real data). The late T-bill
 rate is worth 0.02 bp a year.
 
 Rebuild: `PYTHONPATH=. python knowledge/studies/2026-12-03_eda_etf_daily_timing/reread_g123.py` (numbers in

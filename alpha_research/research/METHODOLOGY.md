@@ -29,12 +29,12 @@ Decide a new case from the principles. Write a new rule only when no principle d
 *Why:* The best of many tries looks good by luck alone. A real effect survives a small change of its settings, in sample and out of sample; an overfit one does not.
 *Case:* Steepener momentum was scanned over seven lookback windows. The 63-session window gave a Sharpe of 0.51 on the long history; on futures after 2010 it gave 0.40, and every window from 126 sessions up gave about zero. A peak: it was recorded as a negative.
 
-**P5. Evidence is what happened in a market, as it was known on that day.**
-*Why:* A made-up market shows only what was built into it. A resampled history is one that never took place. A value published later was not known on the day.
-*Case:* The 1970 to 1992 test had a pass chance of 12.3%, read from made-up markets. That number is not evidence, and the run is on hold.
+**P5. Evidence is what happened in a market: a decision uses what could be known that day, a description the day it happened, and a wrong idea must be able to fail.**
+*Why:* A made-up market shows only what was built into it. A resampled history is one that never took place.
+*Case:* The 1970 to 1992 test had a pass chance of 12.3%, read from made-up markets: not evidence. The run is on hold.
 
-**P6. Judge a result by what it adds to the simplest alternative at the same risk, on return, drawdown and tail together.**
-*Why:* A good number alone may be market exposure, leverage or one quiet period. Only the difference from something anyone could hold shows what the work is worth, and a Sharpe alone hides how the losses come.
+**P6. Judge a result by what it adds to the simplest alternative, both at the same volatility, above cash and with their stock-market risk stated: return, drawdown and tail together.**
+*Why:* A good number alone may be market exposure, leverage or one quiet period. Only the difference from something anyone could hold shows what the work is worth; a Sharpe alone hides how losses come.
 *Case:* IDEA-100's hedged credit premium was real, but inside the book it added 0.10 of Sharpe against a line of 0.30 written first. The card was closed.
 
 **P7. Count only what this account could really have traded.**
@@ -49,9 +49,9 @@ Decide a new case from the principles. Write a new rule only when no principle d
 *Why:* The person who carries the loss decides what can cause it. Everything else must not wait for an answer, or research stops.
 *Case:* The daily futures flow features passed their checks, with warnings, for 12 roots and not for three. The owner signed off the 12, and the code refuses the other three.
 
-**P10. Each number and each rule has one source, and what matters has a check.**
-*Why:* A number that cannot be traced to its run cannot be checked. Two copies of a rule drift apart, and a rule no program checks lasts only while someone remembers it.
-*Case:* One instruction file told new strategy specs to declare review rule set 2 while the config's current set was 4. A spec written from that file would have been refused by the code.
+**P10. Each number and each rule has one source; when it changes, every place resting on it is corrected or reread that day; and what matters has a check.**
+*Why:* A number that cannot be traced to its run cannot be checked. Two copies of a rule drift apart, and an unchecked rule lasts only while remembered.
+*Case:* One instruction file told new specs to declare review rule set 2 while the config's current set was 4; the code would have refused a spec written from it.
 
 ## Glossary
 

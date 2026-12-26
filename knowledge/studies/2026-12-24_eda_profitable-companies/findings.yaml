@@ -1,0 +1,43 @@
+study: 2026-12-24_eda_profitable-companies
+card: IDEA-115
+findings:
+  - zh: "买赚钱的公司、卖空不赚钱的公司，扣掉大盘的影响以后，1993 年 1 月到 2025 年 7 月平均一年赚 5.8%（波动 8.7%，没扣成本）；去掉 2000 到 2002 年还有 3.6%，再去掉 2021 年剩 2.9%；四个年代都是正的。"
+    where: "§2 Implications: results"
+    product: [equity]
+    driver: [valuation, flows]
+    who_pays: "把不赚钱的公司当故事、当彩票买贵的人"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "只能买、不能卖空的高盈利公司基金 QUAL，2013 年 8 月到 2025 年 7 月有 97% 的涨跌由大盘决定，盈利因子多赚 1% 它只多涨 0.13%；2014 年 8 月到 2021 年 12 月平均每年只比同样风险的标普 500 多 0.4 个百分点（t 0.5），去掉 2015 年就是负的。"
+    where: "§6 Economic case"
+    product: [equity]
+    driver: [valuation]
+    who_pays: "几乎没有人：看起来多付的钱主要在要卖空的那一边，基金够不着"
+    when: always
+    evidence: also_2022_2025
+    use: none
+  - zh: "“恐慌时钱会回到赚钱的公司”，只有网络股破灭那一次很清楚：大盘最差的 39 个月，扣掉大盘平均 +1.0%；去掉 2000 到 2002 年剩 28 个月，换一种扣法就从 −0.2% 变成 +0.6%。"
+    where: "§2 Implications: results"
+    product: [equity]
+    driver: [flows, business_cycle]
+    who_pays: "2000 到 2002 年还拿着亏钱公司的人"
+    when: during_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "狂热期里躲开不赚钱的公司会亏很久：1998 年 10 月到 2000 年 2 月，买赚钱的、卖空不赚钱的一共亏 41%，其中 2000 年 2 月一个月亏 18.9%。"
+    where: "§4 Failure conditions"
+    product: [equity]
+    driver: [flows, valuation]
+    who_pays: "这时是反过来的：卖空故事股的人付钱"
+    when: before_stress
+    evidence: one_or_two_cases
+    use: risk_warning
+  - zh: "底仓 2014 年以后最差的 14 个月里，12 个月国债在跌；把标普 500 换成高盈利公司基金，14 个月里好 7 个月、差 7 个月，改变不了底仓怕的东西。"
+    where: "§9 Failure review"
+    product: [multi_asset, equity]
+    driver: [rates]
+    who_pays: "没有人付钱：换的是同一种风险"
+    when: during_stress
+    evidence: also_2022_2025
+    use: risk_warning

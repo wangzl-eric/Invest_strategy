@@ -23,8 +23,9 @@ month-end rebalance only and sends the whole book to cash for the next month (5 
 - **The pre-registered test fails**: 21 crisis months in 14 episodes is a small sample, and a gate
   that is off at 5 of 209 month-ends moves few of them.
 - **Correction, 2026-12-23 (G280).** The next point is withdrawn. The gate's average gain over the 21 crisis months comes from two of
-  them, October 2008 (+5.2%) and March 2020 (+9.8%). In the other 19 it lost every time, 0.50% a month on average. The gate
-  was also read only at month-end, so this test says nothing for or against a daily gate.
+  them, October 2008 (+5.2%) and March 2020 (+9.8%). In the other 19 the gate was open and both books
+  held the same funds. The −0.50% a month there is only the comparison: the plain book is scaled down to 0.877 to match
+  volatility, so it loses less in a falling month. The gate was also read only at month-end, so this test says nothing for or against a daily gate.
 - **(Withdrawn) Directionally, the term structure beats trailing realised vol on every number** (drawdown −18.5%
   vs −27.6%, Sharpe 0.28 vs 0.24, crisis months −3.56% vs −4.10%) — the opposite of VERDICT-002's
   finding. But the Sharpe and drawdown gaps were not the primary metric and are not tested, and the

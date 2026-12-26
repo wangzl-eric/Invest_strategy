@@ -315,13 +315,17 @@ need a strong reason.
 <a id="verdict-017"></a>
 ### VERDICT-017 · skip gates on a long-only trend book — REJECTED at triage (drift break-even)
 
-`macro` · 2026-12-03 · **REJECTED at triage** (no card, no trial; power read 0.03 against 0.20)
+`macro` · 2026-12-03 · **REJECTED at triage** (no card, no trial; power read 0.03 against 0.20, a reason abolished on
+2026-12-21, DX165; its standard error came from made-up paths, no evidence, DX155)
+
+*2026-12-24: the label records the triage of that day. Its only ground is gone, so nothing was refuted: the idea is
+not tested. The arithmetic of the drift break-even below still holds.*
 
 **What happened.** Theme trend-meta-ts (G31, PR #189) planned a meta-label that skips the long cells of
 a fixed 12-1 trend rule on the core ETFs. The skip would fire when the fast trend, volatility or a
 Kalman-filtered market state signalled a turn. A hand power read, from scores and unconditional moments
 only, gave a pass probability of 0.031 per-asset, 0.029 date-level and 0.025 on the 2022–2025 time row.
-Inputs: drift-only $IC_u$ 0.126 (1/0, h 63), true SE 0.0139 from synthetic paths, BH z 2.008 at honest
+Inputs: drift-only $IC_u$ 0.126 (1/0, h 63), true SE 0.0139 from synthetic paths (no evidence, DX155), BH z 2.008 at honest
 n 9, prior lift $L$ 0.214 (the strongest literature reading, 0.43, halved). The theme closed under its
 stop condition 1, and the reserved card IDEA-071 was released (its own read: keep share 0.604, below 0.20
 on every route). Record: `alpha_research/research/themes/trend-meta-ts/` (`triage_g31.md`,
@@ -340,10 +344,11 @@ $(\sqrt{p}-1)\,IC_u$, not zero. Before any skip, trim or cash gate on a long-onl
 
 1. compute its break-even at its own keep share;
 2. compare the halved prior $L$ with it;
-3. read the pass probability.
+3. say on economic grounds why the skipped cells should do worse (a computed pass probability no longer decides,
+   abolished 2026-12-21, DX165).
 
-"Skipped trades earn nothing" ($L = 1/p - 1$) barely clears the break-even and is not enough. Here the
-per-asset route needed skipped cells to *lose* about 0.63× the average long cell (un-halved $L$ ≈ 0.70).
+"Skipped trades earn nothing" ($L = 1/p - 1$) barely clears the break-even. Under the old
+0.20 line (history, DX165) the per-asset route needed skipped cells to *lose* about 0.63× the average long cell (un-halved $L$ ≈ 0.70).
 
 Routes that remove the drift term are a short leg (futures) or a switch between two similar assets.
 The switch is a spread idea, not a meta-label on one asset's trend.
@@ -356,7 +361,11 @@ The switch is a spread idea, not a meta-label on one asset's trend.
 <a id="verdict-018"></a>
 ### VERDICT-018 · long-only switch between similar ETFs — REJECTED at triage (one held-back pair)
 
-`macro` · 2026-12-03 · **REJECTED at triage** (no card, no trial; power 0.025–0.085 against 0.20)
+`macro` · 2026-12-03 · **REJECTED at triage** (no card, no trial; power 0.025–0.085 against 0.20, a reason abolished on
+2026-12-21, DX165; the paths were made up, no evidence, DX155)
+
+*2026-12-24: the label records the triage of that day. Its only ground is gone, so nothing was refuted: the switch is
+not tested. The pass rates below are history.*
 
 **What happened.** Theme etf-pairs-rv (G36, PR #192; final G37) tested whether a long-only switch between
 two similar ETFs (hold the leg below its 126-day trailing mean of the log ratio, rebalance every 22
@@ -365,7 +374,8 @@ and the split were pushed before any data read. After the review's correction (t
 IDEA-064/066 EDAs had ranked GDX, GDXJ and SILJ), only **HYG–BKLN** is a clean held-back pair. The
 screen's own `evaluate()` + `screen_checks()` on synthetic paths gives a joint pass rate of 0.025–0.085
 over the literature spread IC range 0–0.06 (Gatev et al. 2006, Do & Faff 2010, Avellaneda & Lee 2010);
-the two-pair book had 0.05–0.10. A 0.20 rate needs a spread IC of about 0.12 with reversion near the 22-session hold (between run points 0.10 and 0.14); at half-life 63 or 126 the model cannot reach 0.20. Record: `alpha_research/research/themes/etf-pairs-rv/`
+the two-pair book had 0.05–0.10. These rates come from made-up paths (no evidence, DX155). Under the old line (history,
+DX165) a 0.20 rate needed a spread IC of about 0.12 with reversion near the 22-session hold (between run points 0.10 and 0.14); at half-life 63 or 126 the model cannot reach 0.20. Record: `alpha_research/research/themes/etf-pairs-rv/`
 (`triage_g36.md`, `close_memo.md`).
 
 **Transferable lessons.**
@@ -373,14 +383,14 @@ the two-pair book had 0.05–0.10. A 0.20 rate needs a spread IC of about 0.12 w
 1. **A pair is one asset-year per year.** One pair over about 15 years is about 170 decisions at a
    22-session hold, overlapping under a 126-session lookback. The spanning alpha bar, the only one that
    cancels the legs' shared drift, moves too slowly with the IC. A pair or switch lens needs several clean
-   held-back pairs before its power read can reach 0.20.
+   held-back pairs before its test can tell an effect from noise.
 2. **Check every cross-sectional EDA before calling a group unread.** A wide panel that ranks the legs
    against each other is a relative read. Here it cut the held-back side from two pairs to one.
 3. **The IC-side bars of rule set 2 pass on drift for a long-flat switch (PP-074).** Implied by the
    priors on synthetic paths (the held-back legs' moments were never read): the undemeaned IC sits at
    0.03–0.07 with no effect, the BH bar passes on 0.33–0.47 of null paths and the half-life bar on
-   0.72–0.83. Only the joint null rate (0.05 for two pairs, 0.025 for one) is free of the priors. Read power from the
-   spanning $t$ for such specs.
+   0.72–0.83. Only the joint null rate (0.05 for two pairs, 0.025 for one) is free of the priors. Judge such specs by the
+   spanning $t$. (The made-up paths show how the code behaves; they are no evidence about a market, DX155.)
 
 Unlike a skip gate on one asset ([VERDICT-017](#verdict-017)), a switch removes most of the drift term
 $(2q-1)(\mu_A-\mu_B)/2$ (about −0.02% a year for credit under the priors); its limit is breadth, not drift.
@@ -391,9 +401,9 @@ $(2q-1)(\mu_A-\mu_B)/2$ (about −0.02% a year for credit under the priors); its
 ---
 
 <a id="verdict-019"></a>
-### VERDICT-019 · daily ML timing per core ETF — REJECTED at EDA (synthetic power 0/20)
+### VERDICT-019 · daily ML timing per core ETF — REJECTED at EDA (real data: the timed book trails holding the same ETFs)
 
-`macro` · 2026-12-03 · **REJECTED at EDA** (card IDEA-071, no trial, synthetic power 0/20 against 0.20; one real-data look after the close)
+`macro` · 2026-12-03 · **REJECTED at EDA** (card IDEA-071, no trial; one real-data look, read after the close, $t$ −2.28 against the idea)
 
 **Which IDEA-071.** The number was reserved and released three times before: by G21/G22 (theme
 etf-theme-xs), by G25/G26 (theme etf-macro-vol-ts) and by G31/G32/G35 (theme trend-meta-ts, the skip
@@ -416,7 +426,8 @@ theme_stop-7 cleared the stop. Record: `alpha_research/research/themes/etf-daily
 **Correction, 2026-12-23 (G280).** One real-data look was read after the close, on 2026-12-03: P7-3, training data to
 2021-12-31, $t$ −2.28, against the idea. The synthetic worlds are no longer evidence for a decision (DX155, DX156). What
 the verdict rests on now is real data: that look, and the book trailing the same ETFs held at its own average weights once
-order commissions are paid.
+order commissions are paid (2012 to 2021, IBKR Tiered: 4.2% a year against 7.3%; alpha $t$ −1.13, so the shortfall itself is not significant). The 0/20 above and the power numbers in the
+lessons below are history.
 
 **Transferable lessons.**
 

@@ -1,0 +1,124 @@
+schema: second_reader/1
+readings:
+- author: research lead
+  read_by: Claude, repair session G291 round two
+  'on': '2026-12-24'
+  words:
+    IDEA-098:
+    - f37692a1a4
+    - 5e0a5740ae
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: steepest two minus flattest two 0.206 points a year per year of duration before costs (Sharpe 0.39,
+        t 2.0)
+      answer: 'The money line has no rival: long the two steepest, short the two flattest, against zero, same days,
+        but before trading and financing costs, on a position of about 4.7 times capital. After costs it could be
+        near zero.'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 'the positive number is the carry itself: rank correlation with the later yield change alone -0.004'
+      answer: 'The positive rank correlation is largely built in: the ranking variable is part of the return it
+        ranks, so it stays positive unless later yield moves take all of the carry back.'
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: rank correlation 0.067, t 2.82; 0.076, t 3.05 without the US
+      answer: 'Without any one country or 2011-12 the rank correlation stays at 0.060 or above (t 2.33 or more).
+        The weak part is a period, not a country: 2013-2021 alone lost 0.07 a year before costs.'
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: '**lead decision: parked** (lead, 2026-12-24: the one look met its line, but the positive number is
+        the carry itself; slopes do not predict yields.'
+      answer: Parking instead of closing, and the next test on six countries with futures, were set after the result
+        was seen. The line says what would close it; Sweden leaves because it has no futures, and without it the
+        number is lower (0.060), not higher.
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: '2013-2021 lost 0.07 a year before costs: the carry had shrunk to 0.10'
+      answer: Why the carry shrank and why yields moved against it in 2013-2021 is not measured; the split shows
+        only the two amounts (0.10 received, 0.17 lost). Holdings or central-bank purchase data would be needed
+        for a cause.
+- author: research lead
+  read_by: Claude, repair session G291 round two
+  'on': '2026-12-24'
+  words:
+    IDEA-114:
+    - 3e4774fe83
+    - b06016055b
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: read with 8 to 12 sessions left in the month, the last completed month says nothing about the rest
+        of the month (slope −0.02)
+      answer: Completed and running month are read on the same days with the same scale, against the same next days,
+        so the rivals are even. These are slopes, not money, so no cost enters.
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: the running month does (+0.12), difference −0.15, t −2.25
+      answer: The running month is nearer the days predicted than the completed one, so any short-lived carry-over
+        favours it without any calendar effect. The test can tell the two only when the completed month wins.
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: the month-end reading is no stronger than the mid-month one (0.040 against 0.030, difference t 0.15)
+      answer: No run drops the best year from the difference of −0.15, so that number is not known. The month-end
+        gap of +0.009 turns to −0.060 without quarter-end months and −0.024 without November to January.
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: this series and these years are used up for the question
+      answer: The mid-month window of 8 to 12 sessions and both looks stand in the plan before the run. What was
+        picked after a result is IDEA-070's month-end reading, which is the thing tested here on other years.
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: carry-over follows recency; its month-end gap has no support on these years, which does not show that
+        it was luck
+      answer: '''Follows recency'' reads a rule out of two slopes. Slopes of the next days on returns of several
+        ages, read on the same days, would show whether the effect fades with age.'
+- author: research lead
+  read_by: Claude, repair session G291 round two
+  'on': '2026-12-24'
+  words:
+    IDEA-115:
+    - ca209959ed
+    - efc49f93a2
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: QUAL less SPY of the same beta, 2014-08 to 2021-12, +0.44 points a year before costs, t 0.50, negative
+        without 2015, so it supports nothing
+      answer: 'SPY at QUAL''s beta is a fair rival: same days and same market risk, and both fund returns carry
+        their own fees. The long-short factor before costs is not something that can be bought, and the line does
+        not treat it as a rival.'
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: moves 0.125% for each 1% of the factor (line 0.15, standard error 0.04), about 0.5 to 0.7 points a
+        year on the stock money
+      answer: The 0.5 to 0.7 points is the loading times the factor's long-run mean, so it is positive whenever
+        that mean is. The fund did not earn it in a test; its own look is +0.44 with t 0.50.
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: the factor pays after the market is taken out (5.8% a year at 8.7% volatility, 1993-01 to 2025-07,
+        before costs; 3.6% without 2000 to 2002)
+      answer: Without 2000 to 2002 the factor falls from 5.8% to 3.6% a year, and without 2021 as well to 2.9%.
+        The fund's one look is −0.12 a year without 2015, so nothing of it is left.
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: but QUAL is 97% market
+      answer: QUAL, the line of 0.15 and the single look were named in the plan before the run, and so was the cut
+        without 2000 to 2002. The loading of 0.125 is less than one error below its line, which the line shows with
+        its error.
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: the one fund that can be bought holds about an eighth of the factor, so it adds nothing to a stock
+        position
+      answer: '''Adds nothing'' is stronger than the data: the estimate is 0.5 to 0.7 points on the stock money
+        and 0.01 in the base book, with a look that cannot tell it from zero. A longer fund history would be needed
+        to say nothing.'

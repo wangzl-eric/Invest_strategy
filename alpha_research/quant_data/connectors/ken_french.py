@@ -28,8 +28,9 @@ be off by 0.005% a day. The daily file's preamble defines that rate as the simpl
 month's bill return over its trading days; :func:`..pipelines.ingest_ken_french.load_daily_rf` rebuilds it from the
 monthly file.
 
-Licence: the pages carry "Copyright Eugene F. Fama and Kenneth R. French"; no terms of use were found. Treated like
-AQR's: the files stay in the git-ignored lake and nothing downloaded is committed.
+Licence: the pages carry "Copyright Eugene F. Fama and Kenneth R. French" and, as read on 2026-12-24, do not allow
+redistribution in any form (on 2026-12-12 no terms were found). The files stay in the git-ignored lake and nothing
+downloaded is committed.
 """
 
 from __future__ import annotations

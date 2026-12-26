@@ -1,0 +1,26 @@
+# {kind: {key: why it may stay}}: places that were wrong before their check existed. This list may only get shorter.
+E-07:
+  alpha_research/research/tracker/2026-12-24_G296_rf-team-g296-what-gets-in.md#6ccc9e96c0: "the tracker entry of the merged G296 work, which a later PR does not edit (CLAUDE.md); its Sharpe is above cash: build_page.py takes the bill rate off both sides of a comparison and the review engine takes it off the recorded 0.52"
+  alpha_research/research/tracker/2026-12-24_G288_rf-team-g288-country-bonds.md#11fd1cc64f: "the tracker entry of the merged G288 work, which a later PR does not edit (CLAUDE.md); its Sharpe is above cash: the return is the slope over the three-month rate minus the yield change (q in the study's checks.py)"
+  alpha_research/research/STRATEGY_TRACKER.md#04a7cb4940: "the frozen tracker up to 2026-12-21 is never edited"
+  alpha_research/research/STRATEGY_TRACKER.md#6815f41108: "the frozen tracker up to 2026-12-21 is never edited"
+  alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md#3096a942ca: "a paper's own figure for a relative gain, in a proposal blocked in March"
+  knowledge/studies/2026-12-02_eda_cross_asset_carry/2026-12-07_IDEA-067_同类期货持有收益_数据探索.html#88aaff54a9: "the only Sharpe on the page is a range from the literature, not a result of ours"
+  knowledge/studies/2026-12-23_audit_all_experiments/2026-12-23_全部实验_复核.html#3dead339c3: "the review quotes the old wrong words to correct them"
+  knowledge/studies/2026-12-23_audit_all_experiments/findings_zh.yaml#3dead339c3: "the review quotes the old wrong words to correct them"
+E-08:
+  alpha_research/research/strategies/equity_momentum_2026-03-13_blocked/proposal.md#db182e86c3: "two guesses of one book in a proposal blocked in March, no result"
+  alpha_research/research/strategies/track_a_trend_overlay_2026-10-24/reread_g123.md#33838448b4: "a correction table: each book beside its own corrected copy, no contest between books"
+  alpha_research/research/strategies/vix_regime_2026-03-15_rejected/pm_review.md#c5efc1c5e4: "rejected in March; the rivals win on Sharpe, so equal volatility changes nothing"
+  alpha_research/research/strategies/vix_regime_2026-03-15_rejected/pm_review.md#f56c0a487a: "rejected in March; the rivals win on Sharpe, so equal volatility changes nothing"
+  alpha_research/research/strategies/vol_conditioned_reversal_2026-06-13_rejected/PRELIMINARY_BACKTEST_RESULTS.md#62183a630e: "rejected in June on Sharpe differences, so equal volatility changes nothing"
+E-16:
+  alpha_research/research/conditions/cond_vol_blend_track_a_rp/report.md#679cdb5e0f: "this scale never reached zero in the saved run (lowest 0.21), so the book was never switched off"
+E-18:
+  alpha_research/planted/plant.py#6b17ce274d: "copies the screen's cash rule on purpose; it changes when the screen's rule does"
+  alpha_research/research/themes/trend-meta-ts/triage_g31.py#a99d442fa5: "a study run once and recorded; the rate enters its excess returns, the size of the effect was not checked"
+  alpha_research/signals/evaluate.py#d24e6b0b85: "the screen's own cash rule; a change is the owner's (next rule set)"
+  knowledge/studies/2026-12-03_ml_signal_demo/mlsig.py#b341f9fcb3: "a teaching demo run once and recorded; the rate enters its excess labels, the size of the effect was not checked"
+  knowledge/studies/2026-12-21_eda_treasury-butterfly/flydata.py#21498bfc8c: "the recorded run charged full ticks; the file says so above the line and keeps the values"
+  knowledge/studies/2026-12-21_eda_treasury-butterfly/flydata.py#2f62783670: "the recorded run charged full ticks; the file says so above the line and keeps the values"
+  knowledge/studies/2026-12-21_eda_treasury-butterfly/flydata.py#85a3bd3db8: "the recorded run charged full ticks; the file says so above the line and keeps the values"

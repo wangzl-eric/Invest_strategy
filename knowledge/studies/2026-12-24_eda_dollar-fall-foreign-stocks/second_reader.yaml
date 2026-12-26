@@ -1,0 +1,41 @@
+schema: second_reader/1
+readings:
+- author: researcher IDEA-116 (G297)
+  read_by: G291 final check agent
+  'on': '2026-12-24'
+  words:
+    knowledge/studies/2026-12-24_eda_dollar-fall-foreign-stocks/2026-12-24_IDEA-116_美元跌后买外国股票_数据探索.html:
+    - f312c8600e
+    - 0564f34223
+    - 4f8e2e9adb
+    knowledge/studies/2026-12-24_eda_dollar-fall-foreign-stocks/findings.yaml:
+    - 65dbde5794
+    - c84b148c87
+    - da39a3ee5e
+    IDEA-116:
+    - 66bb0ac62a
+    - 39cac51253
+    - da39a3ee5e
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: 国外的平均比例一样，但从不换来换去
+      answer: 尺子大体公平：两条规则同样 188 个月、同样成本，各自和自己平均比例相同的固定搭配比，股市那一份去掉了。不同的是在国外的月数，95 对 78，所以固定搭配不一样；换成同一个比例，0.16 的差会动，但它本来就远小于误差。
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: 这些基金用美元计价，美元接着跌，外国股票一分没涨它们也会赚。
+      answer: 1.41 和 1.57 里都有汇率这一份，美元跌势只要延续就会是正数，和当地股票好不好无关。页面写明了混在里面，没有拆开占多少。
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: 每个数的误差大约有 1.1 个百分点，188 个月分不清这么小的好处
+      answer: 去掉最好一年剩多少，页面没有给，是个缺口：计划不许按年份拆开结果。能给的只有误差范围 −0.38 到 3.20，已经包着零。结论是停，去掉好年份只会更弱。
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: 这张图是知道结果以后才数的。
+      answer: 133 个月同边是看了结果以后数的，写明了。规则、国家和两个停止条件是运行前提交的。页面没有直说的一点：2006 到 2021 年早被 IDEA-051 看过，只写在 eda.md；它让好结果更不可信，不影响停。
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: 看到的多半是同一件事
+      answer: 主管框里这句是解释：量到的只有 188 个月里 133 个月同边，碰巧约 94 个月。要查得把基金收益拆成当地股价和汇率两份，看同边的月份各占多少；没有算，正文写的是“有一部分”。

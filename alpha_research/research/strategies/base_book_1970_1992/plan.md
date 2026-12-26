@@ -27,7 +27,7 @@ independent check that says `clear`, and a slot from the lead. With all three in
   0 in 400 counted from 29. If the papers' numbers hold in full it passes 38% and 24% of the time (documented tier).
   So the test seldom lets an empty book through, and it misses most good ones.
 - **My estimate is that three quarters of those numbers hold.** Then the chance is 12.3% as a documented book and 11.8%
-  as a novel one, counted from 1. That is above the line for a run, 10% (DX130). This is the written prior
+  as a novel one, counted from 1. That was above the line for a run at the time, 10% (DX130; abolished on 2026-12-21, DX165). This is the written prior
   ([`prior.json`](prior.json)).
 - **The count is not the tightest check.** Even counted from 1, 62% of the full-size books fail, most of them on the
   alpha check: the book has to beat the same three markets held in equal parts.
@@ -45,8 +45,8 @@ independent check that says `clear`, and a slot from the lead. With all three in
 
 ## 1. The question
 
-`base_book_v1` cannot be judged on 2005 to 2025. Its parts have been seen there, and its chance of passing was under 0.1%
-(DX126), so it is not run (DX132). The years 1970 to 1992 are different: our signal ledger, EDAs and studies were searched
+`base_book_v1` cannot be judged on 2005 to 2025. Its parts have been seen there, and its chance of passing was put at under 0.1%
+(DX126; history: a pass chance is no ground since DX165), and the owner decided not to run it there (DX132). The years 1970 to 1992 are different: our signal ledger, EDAs and studies were searched
 on 2026-12-13, and none of them used a stock or a Treasury return from before 1993. One read crude oil from 1985, so crude
 is left out.
 
@@ -235,7 +235,7 @@ test how many coins were tossed, and the bar rises by the luck of the best of th
 2,000 histories once the count was decided, and the new numbers stand whatever they said (error 0.7 points; the
 first 400 gave 13.2% / 12.5% and 4.8% / 2.5%). The last row is read off a straight line between the rows above it.
 
-**What the answer means for the run.** The line for a run is 10% (DX130). Counted from 1, the chance at my estimate is
+**What the answer means for the run** (history: the line was abolished on 2026-12-21, DX165). The line for a run was 10% (DX130). Counted from 1, the chance at my estimate is
 above it. It would be at the line if 69% of the papers' numbers held (documented) or 71% (novel), so the margin rests on
 my three quarters, which is a judgement and not a measurement. Counted from 29 the run would not have gone ahead on my
 estimate.

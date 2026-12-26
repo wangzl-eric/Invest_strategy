@@ -3,6 +3,7 @@
 import json
 import re
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 
@@ -154,6 +155,16 @@ def test_nothing_of_the_owner_or_the_team_is_written(site, tmp_path):
         site.view(NOW), page.Links()
     )  # the live page has it: the test can fail
     assert not any("IDEA-207_丙" in name for name in got)
+
+
+def test_the_key_of_the_labels_keeps_every_word(site, tmp_path):
+    # one sentence that addresses the owner took the words before it out of the key with it
+    friends.export(site, tmp_path / "out", NOW)
+    key = (tmp_path / "out" / "index.html").read_text(encoding="utf-8")
+    assert "<dt></dt>" not in key and "<dt>待定</dt><dd>还在等一个决定</dd>" in key
+    for word in ("通过", "没通过", "还没检验", "在做", "已结束"):
+        assert f"<dt>{word}</dt>" in key
+    assert friends_trim.trim("<p>主管决定：缩小范围再看，先不检验。</p>")[0] == "<p>决定：缩小范围再看，先不检验。</p>"
 
 
 def test_links_stay_inside_and_pages_are_marked(site, tmp_path):
@@ -422,6 +433,27 @@ def test_an_edit_that_is_no_longer_found_fails_the_export(site, tmp_path, monkey
     )
     _, bad = friends.export(site, tmp_path / "out", NOW)
     assert any("edit not found" in b for b in bad)
+
+
+def test_every_listed_edit_still_fits_its_page():
+    """A page of the repo whose wording changed under a listed edit used to stop the upload only after the merge
+    (2026-12-24, eight places); this says so before the merge. Pages made at export time are not files: not seen here.
+    """
+    root = Path(__file__).resolve().parents[2]
+    files = {
+        p.name.replace("底仓", "分散组合"): p
+        for top in ("alpha_research", "docs", "knowledge")
+        for p in (root / top).glob("**/20*.html")
+    }
+    listed = friends_trim.edits()
+    here = sorted(set(listed) & set(files))
+    assert set(listed) - set(here) <= {"IDEA-060.html"}
+    lost = []
+    for name in here:
+        text, _ = friends_trim.without_note(files[name].read_text(encoding="utf-8"))
+        _, _, missing = friends_trim.apply_edits(text, name)
+        lost += [f"{name}: {line}" for line in missing]
+    assert not lost, "\n".join(lost)
 
 
 def test_an_unknown_address_has_its_own_page(site, tmp_path):
