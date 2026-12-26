@@ -306,6 +306,8 @@ gap.show()
 # 选 `MONTH_END`。表里每一行照定义一步步算：那天看得到的最新月份、它的读数、`WINDOW` 个月前的读数、变化，过去十年同样长度的变化的平均和标准差，最后 z =（变化 − 平均）÷ 标准差。就业等实际数据的“变化”按百分比（对数差）算。
 #
 # **说明什么**：默认这个月末（2008 年年中）两边都弱，但问卷更弱，所以状态打开。换一个日期看看哪几个序列在拉动。
+#
+# 来源：表里的密歇根消费者信心是 University of Michigan, Surveys of Consumers 的读数，经 FRED 取得（`UMCSENT`）。
 
 # %%
 t = ends[ends <= max(pd.Timestamp(MONTH_END), ends[0])][-1]
