@@ -18,7 +18,8 @@ python -m knowledge.shared.guards read <page> --same --by NAME --why "..."    # 
 
 A ranking screen saves a long-only book of the best k names. Its code gives tied names their average rank, so two names
 tied for one place are both left out. IDEA-017's book stood empty on 155 of 258 rebalance dates that way; none of the
-other nine saved books met such a tie. `ties` counts it from the saved runs (set `IBKR_SHARED_ROOT`) and `--write` brings
+other nine saved books met such a tie. Only exactly equal scores are counted: IDEA-055 has one date (2010-08-11, of 216) on
+which all scores are zero up to a rounding error, so the last place was given by chance, and the record says none. `ties` counts it from the saved runs (set `IBKR_SHARED_ROOT`) and `--write` brings
 the committed record `knowledge/shared/guards/tied_books.yaml` up to date. `check` then refuses a recorded ranking screen
 that is not in the record, and a book with such ties that has no corrected series in `home/basket_faults.yaml`. **After
 a recorded ranking screen, run `ties --write` and commit the record.** `tied_books.share_equally` books the ties again

@@ -114,7 +114,7 @@ FAMILIES = {
 }
 REASONS = {
     "met": "达标（进了）",
-    "no_prediction": "看不出预测力，或方向反了",
+    "no_prediction": "没看到能用的预测力",
     "hidden_exposure": "主要是股票或国债",
     "too_small_after_costs": "有一点，盖不住成本",
     "alarm_late_or_false": "警报太晚或老误报",

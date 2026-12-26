@@ -1,15 +1,17 @@
-### 2026-12-27 — G302: IDEA-096 stays as it is; equal scores in long-only screen books (researcher session lead)
-- IDEA-096 (modular base book) is parked, both open definitions unchanged: the 10% volatility target stays before the trend
-  score (no scaling back up; about 2.5% remains) and the borrowing on Treasuries gets no cap of its own. The owner answered on
-  2026-12-27 by voice with a batch approval of the lead's open questions, which takes the default written on the card's ask.
-  Reason: the ladder R1 to R5 added complexity step by step and no rung beat the simpler one. It starts again when the next
-  base book is built. No run, no trial, no new look; no verdict or card status changed.
-- Files: `knowledge/studies/2026-12-16_eda_modular-book/` (`eda.md`, `eda.ipynb` rebuilt for the new text, `study.yaml`,
-  `build_page.py`, the page), `knowledge/studies/2026-12-16_eda_signal-decomposition/` (`page_template.html`, the page),
-  `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml` (`ask` removed).
+### 2026-12-27 — G302: IDEA-096, one of its two open definitions is settled (researcher session lead)
+- The owner said on 2026-12-27, by voice, that the whole base book is to be held at 10% volatility (Notion DX203). The lead
+  reads this as the answer to the first open definition: positions are scaled back up after the trend score has cut them (about
+  2.5% volatility is left today). The next base book is designed that way; the record of the old one and its 1.5x limit stay.
+- Still the owner's: whether the borrowing on Treasuries gets a cap of its own. The card keeps its decision of 2026-12-22
+  (narrow) and its question, now with this one point. No spec, no run, no trial, no new look; no verdict or status changed.
+- An earlier text of this branch said the owner had left both definitions as they were. That was wrong: it read a general batch
+  approval as an answer to this question. It is gone from every file; it stays in the message of commit de91f743.
+- Files: `knowledge/studies/2026-12-16_eda_modular-book/` (`eda.md`, `eda.ipynb` rebuilt, `study.yaml`, `build_page.py`, the
+  page), `knowledge/studies/2026-12-16_eda_signal-decomposition/` (`study.yaml`, `page_template.html`, the page),
+  `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md`, `alpha_research/research/card_reasons_zh.yaml`.
   Docs updated: none needed (no process change).
-- Open: the guards check asks for a second reader (E-10) of the two pages and of the card's decision; whoever wrote the text
-  cannot be that reader.
+- Open: a second reader (E-10) for the two pages; the author cannot be that reader. The lead's boxes on them still name both
+  questions as open; only the lead changes a box.
 - Status: IN PROGRESS
 
 ### 2026-12-27 — G302: IDEA-017's minus sign, and equal scores in long-only screen books (researcher session lead)
@@ -25,7 +27,14 @@
   unchanged; no gate reads this book.
 - What it changes: in the study of 2026-12-24 the book keeps 0.6 points a year (t 0.4) after the base book, shares and
   Treasuries, not 3.3 (t 1.5), and 16 of 20 books left out (not 15) move with shares or Treasuries; in the combination study
-  its row falls to Sharpe 0.67, t 2.2 and 0.9 (a dated note; the chart and the 37-book comparison were not redone).
+  its row falls to Sharpe 0.67, t 2.2 and 0.9. That study now reads the repaired days itself (`optimizers.MENDED`): figure 4,
+  table 4 and the comparison of 37 books were computed again (430 comparisons of optimizers with equal volatility: from 6
+  better and 50 worse to 4 and 61). With the old book the same code gives the old `results.json` back in every number.
+- HYG has no price before 2007-04-12, so its half of the place earned nothing until then. From that day, above cash: 6.42%,
+  11.29%, 0.57 repaired, 4.83%, 8.34%, 0.58 as recorded. The repaired book first buys on 2003-10-03, the old one on 2004-02-04.
+- The Chinese front of every screen no longer calls a small negative t "reversed" (IDEA-005, 008, 017, 036, 040, 048, 051 and
+  055), and IDEA-017's table shows the repaired rows with their date.
+- The tie counter sees only exactly equal scores. IDEA-055 has one date of 216 (2010-08-11) with all scores zero up to rounding.
 - New check, part of E-17: `python -m knowledge.shared.guards ties` counts ties at the cut in the saved runs, the committed
   `tied_books.yaml` records them, and `guards check` refuses a recorded ranking screen that is missing from the record or has
   such ties and no corrected book.
@@ -34,8 +43,9 @@
   `study.yaml`, the page), `knowledge/studies/2026-12-23_combination_and_optimizers/` and
   `knowledge/studies/2026-12-23_exploration_credit-funding-vs-stocks/` (`build_page.py`, the page), the IDEA-017 report and
   page, `alpha_research/research_pack/home/` (`basket_faults.yaml`, `strengths.py`, `zh_front.py`),
+  eight more screen pages (IDEA-005, 008, 036, 040, 048, 051, 055, 062),
   `alpha_research/research/card_reasons_zh.yaml`, `knowledge/reports/IDEAS.md`, `knowledge/shared/guards/` (`tied_books.py`,
-  `tied_books.yaml`, `stats.py`, `__main__.py`), the card audit of 2026-12-22, two test files.
+  `tied_books.yaml`, `stats.py`, `__main__.py`), the card audit of 2026-12-22, three test files.
   Docs updated: `docs/guides/mistake_guards.md`, `docs/guides/research_home_page.md`.
 - Open: the owner's decision on equal scores; a second reader (E-10) for the pages whose words changed.
 - Status: IN PROGRESS

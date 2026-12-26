@@ -197,7 +197,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-23_combination_and_optimizers` · complete · data to 2025-09-30
 
 - **Question**: Does any saved strategy improve M-010 when it gets part of the risk, and is there a way of setting weights that beats equal volatility out of sample?
-- **Verdict**: Descriptive, no verdict changes: no second strategy at hand clearly improves M-010 (0.59; a tenth of IDEA-070 gives 0.594 on paper, 0.574 replayed); no optimizer beats equal volatility reliably (430 comparisons: 6 better, 50 worse); past returns say little about who earns next (rank correlation 0.26, 0.10 to 0.39 by start month).
+- **Verdict**: Descriptive, no verdict changes: no second strategy at hand clearly improves M-010 (0.59; a tenth of IDEA-070 gives 0.594 on paper, 0.574 replayed); no optimizer beats equal volatility reliably (430 comparisons: 4 better, 61 worse); past returns say little about who earns next (rank correlation 0.27, 0.10 to 0.42 by start month).
 - **Next step**: look for a member that earns after the S&P 500 is taken out, correlation with M-010 below 0.2, own Sharpe near 0.4
 
 | Input | From | Check |
@@ -801,7 +801,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do the six premia modules, written in orthogonal form with TREND, STRESS and DD as overlays, rebuild the recorded base book and the G137 candidate exactly when each book's own construction and limits are applied, and what allocator ladder is then tested?
 - **Verdict**: R0 passes for both books: built from the five premia families with each book's own sizes, trend score, limits and tiers, no weight fitted, daily R² 0.992 (recorded) and 0.983 (candidate) against a pre-committed 0.95. The chain holds on train except F2 (rising rates), which 2006-2021 does not show, and F4 (fast crash): on the day of a VIX jump the trend module did help (corrected 2026-12-23; the first reading took the VIX a day late).
-- **Next step**: Parked (lead, 2026-12-27, on the owner's answer of that day): the 10% target and the Treasury borrowing stay as they are; the ladder R1-R5 ran on 2026-12-16 and promoted no rung. Starts again when the next base book is built.
+- **Next step**: Lead decision narrow (2026-12-22): the ladder R1-R5 ran on 2026-12-16 and promoted no rung. On 2026-12-27 the owner settled that the whole base book is held at 10% volatility (DX203); a cap on the Treasury borrowing is still open. The step proposed here was: the ladder R1-R5 of the plan as counted trials, R1 first, walk-forward 2010-2021 inside train.
 
 | Input | From | Check |
 |---|---|---|
@@ -814,7 +814,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Which independent signals with a clear economic meaning make up the base book and the G137 candidate, how many truly independent bets are there, and do the signals rebuild both books' returns up to 2021-12-31?
 - **Verdict**: Five to six independent bets (6.5 effective of ten signals). The pre-registered rebuild test fails for both books (daily R² 0.21 and -0.82, line 0.90): the plan put volatility timing in both books, which neither has. Post hoc, the six premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90; the candidate is 0.98 before its limits and 0.68 with them.
-- **Next step**: Narrow (lead, 2026-12-22, with IDEA-096): the same rebuild test on training years with the modules in an orthogonal form (premia at their average trend score, TREND as timing only, STRESS on scored credit, TERM and TIPS merged, VOLT at zero) and the limits as constraints; then G140's allocator design.
+- **Next step**: Narrow (lead, 2026-12-22, with IDEA-096): the same rebuild test on training years with the modules in an orthogonal form (premia at their average trend score, TREND as timing only, STRESS on scored credit, TERM and TIPS merged, VOLT at zero) and the limits as constraints; then G140's allocator design. That test passed the same day (2026-12-16_eda_modular-book), which carries the card's decision since.
 
 | Input | From | Check |
 |---|---|---|

@@ -25,7 +25,7 @@ import re
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
-from typing import Callable, Iterable, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 CARDS_ZH = "alpha_research/research/cards_zh.yaml"
 LUCK_T = 1.65  # a one-sided 5% test, the reading rule the pages use
@@ -158,12 +158,13 @@ CORRECTIONS = {
         "2026-12-24",
     ): "表里把第一次买入以前的日子都当成零收益，占全部日子的 33%，所以收益和波动都偏小。"
     "从 2003 年 10 月第一次买入算起，等权一年赚 5.79%，夏普 0.60；按信号买卖一年亏 0.24%，夏普 -0.03。"
-    "只买分数最高的那只，从 2004 年 2 月第一次买入算起，一年赚 5.28%，夏普 0.63。门槛没有用到这张表，不达标的结论不变。",
+    "只买分数最高的那只，从 2004 年 2 月第一次买入算起，一年赚 5.28%，夏普 0.63（旧账，下面 12 月 27 日改正）。门槛没有用到这张表，不达标的结论不变。",
     (
         "credit_equity_wedge_idea017",
         "2026-12-27",
-    ): "“只买分数最高的 1 只”这一行记错了。两只公司债基金的分数永远一样，并列第一时旧账两只都没买，258 次调仓里有 155 次空着。"
-    "改成各买一半以后，表里这一行是一年赚 4.44%，波动 8.92%，夏普 0.50；从 2004 年 2 月第一次买入算起，一年赚 6.67%，夏普 0.61。"
+    ): "“只买分数最高的 1 只”原来记错了：一年赚 3.47%，波动 6.85%，夏普 0.51。两只公司债基金的分数永远一样，并列第一时旧账两只都没买，258 次调仓里有 155 次空着。"
+    "表里最后两行已经换成各买一半以后的数；从 2004 年 2 月（旧账第一次买入）算起，一年赚 6.67%，夏普 0.61。"
+    "高收益债基金 HYG 到 2007 年 4 月才有价格，在那以前给它的一半是空着的，没有收益。从 2007 年 4 月两只都有价格算起，一年赚 6.42%，夏普 0.57，旧账是 0.58。"
     "上面的图还是当时存下的旧账。门槛没有用到这本账，不达标的结论不变。",
     (
         "lt_reversal_country_idea062",
@@ -191,11 +192,6 @@ CORRECTIONS = {
     "只买不卖空一年赚 1.57%，夏普 0.15。门槛没有用到这张表，不达标的结论不变。",
 }
 _CORRECTION = re.compile(r"^Correction, (20\d\d-\d\d-\d\d): ", re.M)
-#: how a t reads where the general words of :func:`_luck` would mislead: "the direction is reversed" of a rule that told
-#: nothing apart; its dated note (:data:`NOTES`) says why the sign is negative
-LUCK_SAID = {
-    "credit_equity_wedge_idea017": "这个数是负的，但跟碰运气分不开",
-}
 #: where the gain of a condition test comes from, told with its main result (numbers: ``results.md`` of the folder)
 GAIN_FROM = {
     "cond_vix_term_gate_equity_rp": "这点好处全部来自两个月，2008 年 10 月和 2020 年 3 月。另外 19 个月开关没有动，两边拿的一样。"
@@ -523,9 +519,10 @@ def _luck(t: Optional[float], first_gate_ok: bool = False, chance: str = "") -> 
     if t is None:
         return ""
     if t <= -LUCK_T:
-        return "t 是负数，而且不小：方向反了"
+        return "t 是负数，而且不小：信号说好的，后来多半反而差"
     if t < 0:
-        return "t 是负数，方向是反的，大小也跟碰运气分不开"
+        # "the direction is reversed" read as an error, or as advice to do the opposite (the owner, 2026-12-27)
+        return "这个数是负的，但跟碰运气分不开，不能说方向反了"
     if t < LUCK_T and first_gate_ok:
         return f"t 比常用的 {LUCK_T} 低一点，刚够过第一道门槛，不算强"
     if t < LUCK_T:
@@ -542,10 +539,7 @@ def _spec_row(report: str, name: str) -> str:
     return next((r[1] for r in _table(report, "Spec")[1] if r[0] == name), "")
 
 
-def _main_sentence(
-    report: str, first_gate_ok: bool = False, chance: str = "", luck: str = ""
-) -> str:
-    """The first number of a report in one sentence; ``luck`` stands in for the general words on its t."""
+def _main_sentence(report: str, first_gate_ok: bool = False, chance: str = "") -> str:
     head, rows = _table(report, "Primary result")
     if not rows:
         return ""
@@ -575,7 +569,7 @@ def _main_sentence(
     scale = "1 是全对，0 是没关系" if ranked else "0 是没关系，正数是说对的时候多"
     return (
         f"{what}和{_span(days[0])}真实{against}的吻合度平均是 {mean}（{scale}），"
-        f"t 是 {row['NW t']}。{luck or _luck(t, first_gate_ok, chance)}。"
+        f"t 是 {row['NW t']}。{_luck(t, first_gate_ok, chance)}。"
     )
 
 
@@ -591,11 +585,31 @@ _HELD_ALL = re.compile(
     r"held at equal weight all the time earn (\S+%) a year at (\S+%) volatility, Sharpe ([\d.]+)\.(?!\d)"
 )
 
+#: the correction of a report whose best-k book was booked wrong: the two rows of the table with the fault mended
+_REBOOKED = re.compile(
+    r"^Correction, 20\d\d-(\d\d)-(\d\d): .*?\b(top_\d+) earns (\S+%), (\S+%), (\S+) in this table and "
+    r"(top_minus_ew_net) (\S+%), (\S+%), (-?[\d.]+);",
+    re.M,
+)
+
+
+def _rebooked(report: str) -> Dict[str, Tuple[str, str, str, str]]:
+    """row of the table of books -> (return, volatility, Sharpe, the day in Chinese) after a later correction."""
+    m = _REBOOKED.search(report)
+    if not m:
+        return {}
+    day = f"{int(m[1])} 月 {int(m[2])} 日"
+    return {
+        f"{m[3]} (net)": (m[4], m[5], m[6], day),
+        m[7]: (m[8], m[9], m[10], day),
+    }
+
 
 def _books(report: str, unknown: List[str], folder: str = "") -> List[str]:
     head, rows = _table(report, "Books", "book")
     out: List[str] = []
     alone = "time_series" in _spec_row(report, "scope / kind")
+    mended = _rebooked(report)
     if rows:
         out += ["| 做法 | 年化收益 | 波动 | 夏普 |", "|---|---|---|---|"]
         for name, ret, vol, sharpe in (r[:4] for r in rows):
@@ -612,6 +626,9 @@ def _books(report: str, unknown: List[str], folder: str = "") -> List[str]:
                 zh += "，减去上面那个对照" if "minus" in top[2] else ""
             if zh is None:
                 unknown.append(name)
+            if name in mended:
+                ret, vol, sharpe, day = mended[name]
+                zh = f"{zh or name}（{day}改正）"
             out.append(f"| {zh or name} | {ret} | {vol} | {sharpe} |")
             whole = _HELD_ALL.search(report) if name == "equal_weight_long" else None
             if whole:
@@ -685,7 +702,8 @@ def _legend(report: str, name: str, folder: str = "") -> str:
         book = row[0].replace(" (net)", "")
         top = re.fullmatch(r"top_(\d+)", book)
         if top:
-            words.append(f"{book} 是只买分数最高的 {top[1]} 只")
+            old = "（旧账，记错了，见下面的补充）" if row[0] in _rebooked(report) else ""
+            words.append(f"{book} 是只买分数最高的 {top[1]} 只{old}")
         elif book == "long_flat":
             words.append("long_flat 是只买不卖空，看跌就拿现金")
     return f"图里的英文：{'；'.join(words)}。"
@@ -907,10 +925,7 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
     ]
     out.append("")
     main = _main_sentence(
-        report,
-        bool(got) and got[0].ok,
-        got[0].got if got else "",
-        LUCK_SAID.get(folder.name, ""),
+        report, bool(got) and got[0].ok, got[0].got if got else ""
     ) + GAIN_FROM.get(folder.name, "")
     notes = _notes(report, folder.name, unknown)
     if main or notes:

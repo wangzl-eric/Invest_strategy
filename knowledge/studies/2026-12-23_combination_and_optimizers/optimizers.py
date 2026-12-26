@@ -64,6 +64,11 @@ GATES = {
     "IDEA-048": ("cond_vol_blend_track_a_rp", "1615ca1adcc4"),
     "IDEA-086": ("cond_trend_gate_6040_equity_leg", "b536673e126e"),
 }
+#: saved books with a booking fault -> the same trades booked again (G302, 2026-12-27; made by correct_017.py there)
+MENDED = {
+    ("credit_equity_wedge_idea017", "top_1"): ROOT
+    / "knowledge/studies/2026-12-24_what_gets_in/results/idea017_corrected.csv.gz",
+}
 A = ["M-010", "IDEA-070.long", "IDEA-070.ls", "M-020"]
 NAMES = {
     "EV": "同样波动",
@@ -107,6 +112,9 @@ def gated(f: Path) -> pd.Series:
 
 
 def screened(f: Path, book: str) -> pd.Series:
+    mended = MENDED.get((f.parent.name, book))
+    if mended:
+        return pd.read_csv(mended, index_col=0, parse_dates=True)["net"].dropna()
     return pd.read_parquet(f / f"stages/05_portfolio/portfolio_{book}.parquet")[
         "net"
     ].dropna()

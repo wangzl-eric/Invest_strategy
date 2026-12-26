@@ -8,6 +8,10 @@ its rule said "buy credit".
     python -m knowledge.shared.guards ties            # every saved run: how often equal scores meet the last place
     python -m knowledge.shared.guards ties --write    # and bring tied_books.yaml, the committed record, up to date
 
+Only exactly equal scores are counted. Scores that differ by a rounding error decide the last place by chance and count as
+"none": in the runs counted on 2026-12-27 that is one date, IDEA-055 on 2010-08-11, one of 216, where all twelve scores
+are zero up to rounding.
+
 The saved runs are not in git, so the record is what the check reads in CI (``unlisted``): a recorded ranking screen must
 be in it, and a book with such dates must have a corrected series in ``home/basket_faults.yaml``. Nothing here changes how
 a screen books equal scores (``signals/evaluate.py``): that is a definition, and the owner's.

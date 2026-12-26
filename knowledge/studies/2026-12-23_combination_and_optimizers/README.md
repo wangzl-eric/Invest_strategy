@@ -12,16 +12,25 @@ Saved daily series only, to 2025-09-30: no strategy run, no recorded screen read
    Of 45 other saved books 8 clear the bar for a useful newcomer; after M-010 and SPY are taken out one still has t above
    2, the best of the 45 and a failed screen of its own.
 2. **The default stays equal volatility.** Seven other ways of setting weights, 430 comparisons out of sample on five
-   member sets (2004-03 to 2025-09 at most): 6 clearly better (t above 2), 50 clearly worse (t below −2). 44 of the 50 are
+   member sets (2004-03 to 2025-09 at most): 4 clearly better (t above 2), 61 clearly worse (t below −2). 57 of the 61 are
    the five methods that use correlations, nearly all on the set of 37 saved books, most of which failed their own tests.
-   (Figure 5 counts 460 and 51: it adds 30 comparisons of equal volatility with itself, sized as a whole or not.)
+   (Figure 5 counts 460 and 64: it adds 30 comparisons of equal volatility with itself, sized as a whole or not.)
 3. **Past returns say little about the next years.** From one block of three years to the next, 2001-03 to 2025-02, the
-   ranking by volatility holds (rank correlation 0.85), by correlation about half (0.60), by Sharpe ratio little: 0.26 on
-   average over all 36 months the blocks can start in, 0.10 to 0.39. The optimizer that uses past returns looks best in
+   ranking by volatility holds (rank correlation 0.86), by correlation about half (0.61), by Sharpe ratio little: 0.27 on
+   average over all 36 months the blocks can start in, 0.10 to 0.42. The optimizer that uses past returns looks best in
    hindsight and shrinks most (0.81 to 0.34 on the four members with IDEA-070). It is not the one that loses clearly:
-   better than equal volatility on two of the five sets, worse on three, none of it clear.
+   better than equal volatility on one of the five sets, worse on four, none of it clear.
 4. **The next member** must earn something after the S&P 500 is taken out, have a correlation with M-010 below about 0.2
    and a Sharpe ratio of its own near 0.4 (0.37 at correlation 0.2 for +0.05 at a quarter of the risk).
+
+## Correction, 2026-12-27 (G302)
+
+IDEA-017's long-only book was booked wrong: two funds with one score tied for the one place and neither was bought. The
+study now reads the repaired days (`optimizers.MENDED`, made by `2026-12-24_what_gets_in/correct_017.py`), and everything
+that uses that book was computed again: its row in table 4 and its point in figure 4 (Sharpe 0.74 to 0.67, correlation
+with M-010 0.22 to 0.38 and with SPY 0.48 to 0.73, t after M-010 2.6 to 2.2, after SPY too 1.8 to 0.9), and the member
+sets `b` and `b1` (430 comparisons: from 6 better and 50 worse to 4 and 61). With the old book the code gives the old
+`results.json` back in every number. The conclusions stand. The lead's box on the page still has the numbers of before.
 
 ## Files
 

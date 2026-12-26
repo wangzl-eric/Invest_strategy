@@ -15,7 +15,8 @@ booking gives back both saved net series (largest gap below 1e-9). Then it write
 saved one unchanged; the basket page reads all books of a corrected run from here): date, gross, net, exposure (money held that
 day; for the long-short book the sum of its weights, about zero), to the last day of the saved run.
 
-HYG has scores before it traded (2007-04-11), so on earlier dates a half in HYG earns nothing.
+HYG has scores before it has a price (first day of return 2007-04-12), so on earlier dates a half in HYG is empty and
+earns nothing. The repaired book first buys on 2003-10-03 (half in LQD); the old booking first bought on 2004-02-04.
 """
 
 from __future__ import annotations
