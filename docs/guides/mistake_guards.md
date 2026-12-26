@@ -14,13 +14,18 @@ python -m knowledge.shared.guards read <page> --same --by NAME --why "..."    # 
 
 `tests/unit/test_guards_repo.py` runs all of them over the repo, so a pull request with an old mistake is red.
 
+**The order (charter P10 as reworded on 2026-12-27, G303).** Scripts and tests come first: a script can rebuild every number,
+programs check the calculations and rules that matter, and every past miscalculation leaves an automatic test. A second
+reader, person or AI, comes after them and never instead of them. What a program can check gets a program, not a question
+to the reader; the reader's record below covers only what no program can see yet.
+
 ## Equal scores at the last place of a book (part of E-17, 2026-12-27, G302)
 
 A ranking screen saves a long-only book of the best k names. Its code gives tied names their average rank, so two names
 tied for one place are both left out. IDEA-017's book stood empty on 155 of 258 rebalance dates that way; none of the
 other nine saved books met such a tie. Only exactly equal scores are counted: IDEA-055 has one date (2010-08-11, of 216) on
-which all scores are zero up to a rounding error, so the last place was given by chance, and the record says none. `ties` counts it from the saved runs (set `IBKR_SHARED_ROOT`) and `--write` brings
-the committed record `knowledge/shared/guards/tied_books.yaml` up to date. `check` then refuses a recorded ranking screen
+which all scores are zero up to a rounding error, so the last place was given by chance, and the record says none.
+`ties` counts it from the saved runs (set `IBKR_SHARED_ROOT`) and `--write` brings the committed record `knowledge/shared/guards/tied_books.yaml` up to date. `check` then refuses a recorded ranking screen
 that is not in the record, and a book with such ties that has no corrected series in `home/basket_faults.yaml`. **After
 a recorded ranking screen, run `ties --write` and commit the record.** `tied_books.share_equally` books the ties again
 with the places shared. How future screens book equal scores (`signals/evaluate.py`) is unchanged: the owner decides.
