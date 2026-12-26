@@ -32,14 +32,59 @@ def _specs(args) -> List[Path]:
     return [Path(args.spec)]
 
 
-def _targets(specs: List[Path], run: Optional[str]) -> Tuple[list, list]:
-    """(spec, run) pairs to process, and (label, reason) pairs skipped."""
+# what `build` writes beside a spec: any of these says a trial was recorded
+PACK_FILES = ("report.md", "notebook.ipynb", "failtest.md", "failtest.json")
+
+
+def never_run(spec: Path, kind: str, *, ledger=None) -> bool:
+    """True only when nothing says this signal or condition spec was ever run.
+
+    A spec is committed before its pre-check (DX29), so one that waits for its trial, or was
+    replaced before it got one, has no pack to check. Any trace keeps the spec in the check,
+    where a missing pack fails: a pack file beside it, a run or dry-run folder under its id
+    (whatever version of the spec), or a ledger row under its id. So does doubt: a spec or
+    ledger that cannot be read, or an empty ledger.
+    """
+    from alpha_research.signals.condition import load_condition_spec
+    from alpha_research.signals.ledger import SignalLedger
+    from alpha_research.signals.spec import load_signal_manifest
+    from alpha_research.signals.store import DRY_DIR, signal_runs_root
+
+    try:
+        sid = (
+            load_signal_manifest(spec).signal_id
+            if kind == "screen"
+            else load_condition_spec(spec).condition_id
+        )
+        root = signal_runs_root()
+        traces = [spec.parent / name for name in PACK_FILES]
+        traces += [root / sid, root / DRY_DIR / sid]
+        if any(path.exists() for path in traces):
+            return False
+        rows = (ledger or SignalLedger()).family_summary()
+        return not rows.empty and sid not in set(rows["signal_id"])
+    except Exception:  # noqa: BLE001 — unsure means check it, and the check says why
+        return False
+
+
+def _targets(
+    specs: List[Path], run: Optional[str], *, every: bool = False, ledger=None
+) -> Tuple[list, list]:
+    """(spec, run) pairs to process, and (label, reason) pairs skipped.
+
+    With ``every`` (``--all``) a spec that was never run is skipped and named; given on the
+    command line it is processed, and fails for want of stages.
+    """
     from alpha_research.research_pack.build import review_targets, spec_kind
 
     todo, skipped = [], []
     for spec in specs:
-        if spec_kind(spec) != "review":
-            todo.append((spec, None))
+        kind = spec_kind(spec)
+        if kind != "review":
+            if every and never_run(spec, kind, ledger=ledger):
+                skipped.append((spec.parent.name, "never run: no trial to check"))
+            else:
+                todo.append((spec, None))
             continue
         t = review_targets(spec, run)
         todo += [(spec, r) for r in t["runs"]]
@@ -141,7 +186,7 @@ def main(argv=None) -> int:
 
     from alpha_research.research_pack.build import build_any, check_any
 
-    todo, skipped = _targets(_specs(args), args.run)
+    todo, skipped = _targets(_specs(args), args.run, every=args.all)
     failed = 0
     for spec, run in todo:
         try:
