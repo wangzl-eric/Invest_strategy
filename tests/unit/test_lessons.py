@@ -156,6 +156,14 @@ def test_the_committed_prevention_page_is_up_to_date(prevention):
     assert page == prevention.build()
 
 
+def test_the_prevention_page_stops_on_a_charter_wording_it_does_not_know(
+    prevention, monkeypatch
+):
+    monkeypatch.setitem(prevention.LATER, "P10", "another sentence")
+    with pytest.raises(SystemExit, match="P10 does not say"):
+        prevention.build()
+
+
 def test_the_prevention_page_counts_stop_on_a_disagreement(prevention):
     audit, zh, done, state, data = prevention.load()
     n = prevention.numbers(audit, zh, done, state, data)
