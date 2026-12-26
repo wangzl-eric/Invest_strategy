@@ -112,7 +112,12 @@ Switzerland dropped out by the plan's rule, so four markets, not six.
 Recommendation: narrow
 Reason: the plan's fixed rule (§5) gives narrow for 1.0 ≤ t < 1.65, and P7-1 has t 1.03, only 0.03 above the close line, with P7-2 weaker than P7-1; so no spec. The failure review (section 9) adds that on the seen markets the state-1 effect appears only before 1982, so I would not spend another trial on this card as written.
 Concluded: 2026-12-19
-Lead decision: narrow (lead, 2026-12-19)
+Lead decision: close (lead, 2026-12-27). The effect is weak on four markets not seen before (P7-1 t 1.03, where a spec
+needs 1.65); on the markets where the idea was found it shows only before 1982, in the US and Germany, a split year
+chosen after the results. The plan's own rule (§5) gave narrow; the close is the lead's ranking on top of it. The
+failure review is section 9.
+
+Earlier decision: narrow (lead, 2026-12-19)
 
 - No spec and no further trial on IDEA-104; the card stays, with the result on it.
 - The state-rule line of the duration insurance stops here: in the lead's reading G160 (fixed rule), G165 (ML filter) and G168 (this card) each added nothing over the 12-month vote alone. That vote stays the descriptive baseline, with no spec.
@@ -121,18 +126,38 @@ Lead decision: narrow (lead, 2026-12-19)
 
 ## 9. Failure review
 
-*Written after the looks. US, DE and UK only (JP has no state-1 months in this construction). The four look markets enter only
-through their two recorded rows; cutting them again would be another look. Sandbox, description, `failure_review.py`,
-`results/failure_review.json`; page tables 17-21.*
+*Written after the looks: first on 2026-12-19, deepened on 2026-12-27 from saved files only (no new look, no run, nothing
+after 2021-12-31). The cases are US, DE and UK only (JP has no state-1 months in this construction). The four look markets
+enter only through their two recorded rows; cutting them again would be another look. Sandbox, description,
+`failure_review.py`, `results/failure_review.json`; page tables 17-21.*
+
+The payer was meant to be an investor who keeps long bonds as a hedge after the hedge has stopped working, and who sells
+late. The switch did not find those moments: it measures whether stocks and bonds move together, not whether yields are
+rising.
 
 ### Where it failed
 
-The *returns* link. In state 1 the 12-month vote should predict the sleeve. On unseen markets the slope is +0.225 pp per
-vote, 59% of the +0.383 that the same code gives on US, DE and UK, with t 1.03 against the 1.65 a spec needs.
+The *returns* link. In state 1 the 12-month vote should predict the sleeve.
+
+- **On four markets not seen before** (CA, AU, FR, SE, to 2021): +0.225 pp per vote over three months, t 1.03, 1,499
+  market-months, against the 1.65 a spec needs (`p7_looks.json`, P7-1). That is 59% of the +0.383 (t 1.88) that the same
+  code gives on US, DE and UK.
+- **With the state off:** -0.179, t -0.87 (P7-2), the expected contrast, also inside the noise. The two slopes differ by
+  0.40 pp, t about 1.34 if independent.
+- **What held:** in the worst tenth of a 60/40's months, bonds fell too in 78% (US), 67% (DE) and 80% (UK) of the months
+  with the state on, against 44%, 31% and 50% with it off. The state does say when bonds stop hedging
+  (`eda_results.json`, `both_legs_lose`).
+- **What did not hold cleanly:** more trend in bonds in this state. The UK variance ratio is lower with the state on
+  (1.41) than off (1.53).
 
 ### Why, in the data
 
-- **The state may only stand for the decades of rising yields.** State-1 slope, pp per vote (t), split where yields peaked:
+- **The state is on in decades of falling yields too.** In months with the state on, the yield was lower than a year
+  before in 168 of 404 (US), 242 of 440 (DE) and 265 of 516 (UK). In the US the state was on in every month of the
+  1980s and in 88% of the 1990s, decades in which yields came down (`eda_results.json`, `trend_by_state` and
+  `whipsaw_state1`; `results/panels.json`, P4).
+- **The effect may only stand for the decades of rising yields.** State-1 slope, pp per vote (t), split where yields
+  peaked:
 
   | | to 1981-12 | from 1982 |
   |---|---|---|
@@ -141,32 +166,69 @@ vote, 59% of the +0.383 that the same code gives on US, DE and UK, with t 1.03 a
   | DE | +0.89 (2.53) | +0.07 (0.25) |
   | UK | −0.04 (−0.07) | −0.04 (−0.13) |
 
-  - Caveats: the split date was chosen after the results, and the two eras differ by t about 1.6 if independent. It is a lead, not a proof.
-- **Case by case.** There were 70 stretches out of bonds in state 1. In 30 the sleeve lost money (right), in 40 it did not.
-  - Started by 1981: 18 of 29 right, −102 pp of sleeve return avoided in sum.
-  - Started from 1982: 12 of 41 right, +47 pp given up.
-  - The biggest wins are US 1978-82 (−32.7%), UK 1989-90 (−18.9%), UK 1972-75 (−18.6%) and DE 1979-82 (−17.4%).
-- **What tells right from wrong.** Right stretches last longer (median 8 vs 3.5 months), which is known only afterwards. The 12-month loss at the start does not separate them (median −1.5% vs −1.9%).
-- **A positive slope is not a payout.** After a down vote in state 1 the sleeve's next three months averaged −0.08% (US), −0.34% (DE) and +0.04% (UK). Most of the gap comes from good returns after up votes.
+  The split year was chosen after the results, and the two eras differ by t about 1.6 if independent. It is a lead, not a
+  proof. The UK shows no effect in either era.
+- **Case by case: 70 stretches out of bonds in state 1, 30 right and 40 wrong.** Right means the sleeve lost money while
+  the rule was out.
+
+  | started | US | DE | UK | together | sleeve's return while out, summed |
+  |---|---|---|---|---|---|
+  | to 1981 | 8 of 13 right | 5 of 5 | 5 of 11 | 18 of 29 | −102 pp (loss avoided) |
+  | from 1982 | 0 of 9 | 4 of 11 | 8 of 21 | 12 of 41 | +47 pp (gain missed) |
+
+  The four biggest wins carry half of all the loss avoided: US 1978-82 (−32.7%), UK 1989-90 (−18.9%), UK 1972-75
+  (−18.6%), DE 1979-82 (−17.4%). Right stretches last longer (median 8 against 3.5 months), which is known only
+  afterwards. The 12-month loss at the start does not separate them (median −1.5% against −1.9%).
+- **When bonds fell later, the state was mostly off.** Of the 9 long bond falls from 1999 on in US, DE and UK, 5 never
+  switched it on (US 2009-10, 2012-13 and 2016-18, DE 2005-07, UK 2012-13). In 3 it came on after 53% to 75% of the loss
+  (US 2003-06, DE 1999-2000) or almost at once (UK 2006-07, 6%). Only UK 1999 had it on from the first month. In 21 of the
+  22 falls that began before 1999 it was on before a tenth of the loss; the exception is US 1998-2000 (67%)
+  (`eda_results.json`, `switch_lag`). Our reading, which no saved file tests: once central banks were trusted on
+  inflation, bonds hedged stocks, and yields rose because growth was better. Such a fall hurts a holder too, but this
+  switch cannot see it, by construction.
+- **A positive slope is not a payout.** After a down vote in state 1 the sleeve's next three months averaged −0.08% (US),
+  −0.34% (DE) and +0.04% (UK). Most of the gap comes from good returns after up votes.
+- **In a whole portfolio it changed nothing.** US 60/40, 1993 to 2021, at the same volatility: Sharpe 0.64 with the
+  switch and 0.66 without (t of the difference -0.72), deepest fall 33.6% against 33.4%
+  (`docs/plans/2026-12-20_risk_target_and_overlay_lines.json`, `part2`).
 
 ### Scope comparison
 
-The same months and costs; gain over plain 60/40, state 1 / state 0, pp summed:
+The same months and costs. Sharpe of the whole 60/40 to 2021; in brackets the points gained over the plain 60/40 while
+the state was on / off, a simple sum (`eda_results.json`, `book_by_state`):
 
 | choice | US | DE | UK |
 |---|---|---|---|
-| **as carded: 12-month vote in state 1, flat** | +13.6 / −1.0 | +11.2 / −0.0 | +1.6 / −0.0 |
-| the same, short instead of flat | +24.5 / −2.1 | +19.7 / −0.1 | −0.8 / −0.1 |
-| two votes in state 1, flat | +9.9 / −1.7 | +2.6 / −0.0 | −5.4 / −0.1 |
-| no state, 12-month vote, flat | +13.1 / −2.0 | +11.2 / −7.7 | +1.6 / −4.9 |
-| no state, two votes, flat | +9.5 / −17.0 | +2.6 / −10.0 | −5.3 / −11.4 |
+| plain 60/40 | 0.507 | 0.179 | 0.082 |
+| **as carded: 12-month vote in state 1, flat** | 0.552 (+13.6 / −1.0) | 0.204 (+11.2 / −0.0) | 0.090 (+1.6 / −0.0) |
+| the same, short instead of flat | 0.577 (+24.5 / −2.1) | 0.222 (+19.7 / −0.1) | 0.090 (−0.8 / −0.1) |
+| two votes in state 1, flat | 0.552 (+9.9 / −1.7) | 0.189 (+2.6 / −0.0) | 0.079 (−5.4 / −0.1) |
+| two votes in state 1, short | 0.603 (+37.1 / −1.7) | 0.217 (+17.3 / −0.1) | 0.075 (−9.5 / −0.1) |
+| no state, 12-month vote, flat | 0.549 (+13.1 / −2.0) | 0.189 (+11.2 / −7.7) | 0.081 (+1.6 / −4.9) |
+| no state, two votes, flat | 0.523 (+9.5 / −17.0) | 0.170 (+2.6 / −10.0) | 0.059 (−5.3 / −11.4) |
 
-- No choice is clearly better in all three markets. Short wins in US and DE and loses in the UK.
-- Parameter neighbourhood (correlation 24/36/60 months, trend 6/9/12/18, horizon 1/3/6/12, sign or strength; 10 settings): the state-1 slope is positive in all 10, t from 0.44 to 2.28, the plan's setting 1.88. The weakness is not a badly chosen parameter.
+- The state adds 0.003 (US), 0.015 (DE) and 0.009 (UK) of Sharpe over the same vote with no state. All three are tiny and
+  come from markets where the idea was found.
+- No choice is clearly better in all three markets: two votes, short, is best in the US and near the bottom in the UK.
+- Parameter neighbourhood (correlation window, trend window, horizon, sign or strength; 10 settings, the same three
+  markets): the state-1 slope is positive in all 10, t from 0.44 to 2.28, the plan's setting 1.88. The weakness is not a
+  badly chosen parameter.
+- DE and UK rest on monthly series that are not signed off (`study.yaml`): description only.
 
 ### What to add
 
-1. **Another state.** Switch on when the policy rate or inflation is rising, not when the stock-bond correlation is positive. The correlation says whether bonds hedge; rising rates say why bonds keep falling. It could also catch the bears that came in state 0 (section 4). Any test counts in the same family, and its inputs need checking first. The difficulty is the number of cases: 9 persistent bears from 1999 on across four markets.
-2. **No state.** The 12-month vote alone (`D_12_A`, IDEA-103) is nearly the same book on the seen markets and needs no state. This is not a new hypothesis.
+1. **Another state.** Switch on when the policy rate or inflation is rising, not when the stock-bond correlation is
+   positive. The correlation says whether bonds hedge; rising rates say why bonds keep falling. It could also catch the
+   falls that came with the state off. Any test counts in the same family, its start must be fixed before any data and its
+   inputs checked first. The difficulty is the number of cases: 9 long bond falls from 1999 on. It would be a new card.
+2. **No state.** The 12-month vote alone (`D_12_A`, IDEA-103) is nearly the same book on the seen markets and needs no
+   state. This is not a new hypothesis.
 
-Both were written after the results, and neither is tested.
+Both were written after the results, and neither is tested. No next hypothesis is ready.
+
+### What the saved files cannot answer
+
+- Whether the four unseen markets also worked only before 1982. Only their two pooled results are saved.
+- Who sold, and when. No file holds flows or positions, so the payer is a story, not a finding.
+- What happened from 2022 on. The study stopped at 2021-12-31 and the card's one run on 2022 onward was never made: 2022
+  was not tested.

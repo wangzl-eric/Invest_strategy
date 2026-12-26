@@ -593,8 +593,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-19_eda_inflation-state-insurance` · complete · data to 2021-12-31
 
 - **Question**: Does the IDEA-104 mechanism hold up in the data, link by link?
-- **Verdict**: narrow: on CA, AU, FR, SE the 12-month vote predicts bonds in the positive-correlation state only weakly (P7-1 t 1.03; P7-2 t -0.87); no spec
-- **Next step**: none here: lead decision 2026-12-19 is narrow, no spec and no further trial; the rising-rate or inflation state is an untested lead on IDEA-104, pointed to from IDEA-099
+- **Verdict**: close (lead, 2026-12-27): on CA, AU, FR, SE the 12-month vote predicts bonds in the positive-correlation state only weakly (P7-1 t 1.03; P7-2 t -0.87); on US and DE, where the idea was found, it shows only before 1982 (split chosen after the results), on the UK in neither era; no spec
+- **Next step**: none: IDEA-104 closed (lead, 2026-12-27). The rising-rate or inflation state is recorded on the card as untested and would need a new card; IDEA-099, which pointed to it, is closed too.
 
 | Input | From | Check |
 |---|---|---|
