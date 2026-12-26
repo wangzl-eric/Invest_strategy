@@ -252,3 +252,17 @@ def test_what_a_pass_rests_on_follows_the_reason_it_passed(lake):
     covers = {"IDEA-201": cover()}  # no passed test, nothing to explain
     strengths.attach(covers, [row], [{**run, "verdict": "FAIL"}], reader)
     assert covers["IDEA-201"].edge.why == ""
+
+
+def test_a_long_only_book_booked_again_is_read_from_its_corrected_days(tmp_path):
+    """IDEA-017's saved book stood empty where two funds tied (G302): the sentence reads the corrected days, and the
+    run's own again once a re-run stands in its place."""
+    run = "credit_equity_wedge_idea017/6b4613fc0728" + "0" * 52
+    for stages, mended in (("stages", True), ("stages_v2", False)):
+        folder = tmp_path / "signal_runs" / run / stages / "05_portfolio"
+        folder.mkdir(parents=True)
+        saved = folder / "portfolio_top_1.parquet"
+        pd.DataFrame({"net": own(0.0003, 5)}).to_parquet(saved)
+        assert (strengths._corrected(saved) is not None) == mended
+    other = tmp_path / "signal_runs/s/h/stages/05_portfolio/portfolio_top_1.parquet"
+    assert strengths._corrected(other) is None

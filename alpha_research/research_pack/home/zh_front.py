@@ -139,6 +139,11 @@ NOTES = {
         "commodity_carry_xs_idea053",
         "2026-12-23",
     ): "白银和铜在九月和十二月的大部分日子没有读数，那些天的排名里就没有它们。每个月底都有，所以按月调仓的账不受影响。",
+    (
+        "credit_equity_wedge_idea017",
+        "2026-12-27",
+    ): "负号不是算错，也不是说反着用就对。规则偏向股票的日子里，之后一个季度股票跑赢两只公司债基金平均的有 66.8%；"
+    "偏向公司债的日子里是 66.7%。两边一样，等于什么也没分出来。规则有 69% 的日子偏向公司债，而股票多数时候赢，所以平均下来是负数。",
 }
 _NOTE = re.compile(r"^Note, (20\d\d-\d\d-\d\d): ", re.M)
 #: a line ``Correction, <day>: ...`` that a report carries under its table of books, in Chinese; the numbers are the report's
@@ -154,6 +159,12 @@ CORRECTIONS = {
     ): "表里把第一次买入以前的日子都当成零收益，占全部日子的 33%，所以收益和波动都偏小。"
     "从 2003 年 10 月第一次买入算起，等权一年赚 5.79%，夏普 0.60；按信号买卖一年亏 0.24%，夏普 -0.03。"
     "只买分数最高的那只，从 2004 年 2 月第一次买入算起，一年赚 5.28%，夏普 0.63。门槛没有用到这张表，不达标的结论不变。",
+    (
+        "credit_equity_wedge_idea017",
+        "2026-12-27",
+    ): "“只买分数最高的 1 只”这一行记错了。两只公司债基金的分数永远一样，并列第一时旧账两只都没买，258 次调仓里有 155 次空着。"
+    "改成各买一半以后，表里这一行是一年赚 4.44%，波动 8.92%，夏普 0.50；从 2004 年 2 月第一次买入算起，一年赚 6.67%，夏普 0.61。"
+    "上面的图还是当时存下的旧账。门槛没有用到这本账，不达标的结论不变。",
     (
         "lt_reversal_country_idea062",
         "2026-12-24",
@@ -180,6 +191,11 @@ CORRECTIONS = {
     "只买不卖空一年赚 1.57%，夏普 0.15。门槛没有用到这张表，不达标的结论不变。",
 }
 _CORRECTION = re.compile(r"^Correction, (20\d\d-\d\d-\d\d): ", re.M)
+#: how a t reads where the general words of :func:`_luck` would mislead: "the direction is reversed" of a rule that told
+#: nothing apart; its dated note (:data:`NOTES`) says why the sign is negative
+LUCK_SAID = {
+    "credit_equity_wedge_idea017": "这个数是负的，但跟碰运气分不开",
+}
 #: where the gain of a condition test comes from, told with its main result (numbers: ``results.md`` of the folder)
 GAIN_FROM = {
     "cond_vix_term_gate_equity_rp": "这点好处全部来自两个月，2008 年 10 月和 2020 年 3 月。另外 19 个月开关没有动，两边拿的一样。"
@@ -526,7 +542,10 @@ def _spec_row(report: str, name: str) -> str:
     return next((r[1] for r in _table(report, "Spec")[1] if r[0] == name), "")
 
 
-def _main_sentence(report: str, first_gate_ok: bool = False, chance: str = "") -> str:
+def _main_sentence(
+    report: str, first_gate_ok: bool = False, chance: str = "", luck: str = ""
+) -> str:
+    """The first number of a report in one sentence; ``luck`` stands in for the general words on its t."""
     head, rows = _table(report, "Primary result")
     if not rows:
         return ""
@@ -556,7 +575,7 @@ def _main_sentence(report: str, first_gate_ok: bool = False, chance: str = "") -
     scale = "1 是全对，0 是没关系" if ranked else "0 是没关系，正数是说对的时候多"
     return (
         f"{what}和{_span(days[0])}真实{against}的吻合度平均是 {mean}（{scale}），"
-        f"t 是 {row['NW t']}。{_luck(t, first_gate_ok, chance)}。"
+        f"t 是 {row['NW t']}。{luck or _luck(t, first_gate_ok, chance)}。"
     )
 
 
@@ -888,7 +907,10 @@ def screen_front(report: str, folder: Path, root: Path) -> Optional[Front]:
     ]
     out.append("")
     main = _main_sentence(
-        report, bool(got) and got[0].ok, got[0].got if got else ""
+        report,
+        bool(got) and got[0].ok,
+        got[0].got if got else "",
+        LUCK_SAID.get(folder.name, ""),
     ) + GAIN_FROM.get(folder.name, "")
     notes = _notes(report, folder.name, unknown)
     if main or notes:

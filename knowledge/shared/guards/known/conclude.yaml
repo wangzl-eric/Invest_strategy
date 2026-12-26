@@ -9,7 +9,6 @@ E-10:
   alpha_research/research/signals/bab_equity_xs_idea008/2026-11-07_IDEA-008_低波高夏普加杠杆_筛选.html#50f73f380e: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   alpha_research/research/signals/breakout_multi_track_a/2026-11-07_IDEA-037_高低区间突破_筛选.html#bfc290e40b: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   alpha_research/research/signals/commodity_carry_xs_idea053/2026-11-12_IDEA-053_商品贴水持有报酬_筛选.html#5ed76e5713: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  alpha_research/research/signals/credit_equity_wedge_idea017/2026-11-12_IDEA-017_利差窄时弃信用选股_筛选.html#0fe6b7ba09: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   alpha_research/research/signals/dollar_trend_idea051/2026-11-12_IDEA-051_美元走弱非美跑赢_筛选.html#1ea241f27f: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   alpha_research/research/signals/duration_carry_ts_idea049/2026-11-07_IDEA-049_久期的持有收益_筛选.html#69136a0bc5: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   alpha_research/research/signals/ewmac_multi_track_a/2026-11-07_IDEA-037_快慢均线趋势_筛选.html#40e753745e: dated before 2026-12-24, when the second reader's rule began; read it when its words change
@@ -86,8 +85,6 @@ E-10:
   knowledge/studies/2026-12-16_eda_duration-direction/2026-12-16_IDEA-101_久期方向可多可空_数据探索.html#930541952c: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-16_eda_duration-insurance/2026-12-17_IDEA-103_久期趋势买保险_数据探索.html#2c8f13a0f9: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-16_eda_managed-futures/2026-12-17_IDEA-102_管理期货趋势展期_数据探索.html#76683c62bf: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  knowledge/studies/2026-12-16_eda_modular-book/2026-12-16_IDEA-096_底仓拆独立模块_数据探索.html#94aecdd912: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  knowledge/studies/2026-12-16_eda_signal-decomposition/2026-12-16_IDEA-096_独立信号能否重建底仓_数据探索.html#62f1ec9d44: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-16_ladder-r1-r2-r4/2026-12-16_IDEA-096_底仓拆独立模块_回测.html#7c5d711d58: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-16_module-profiles/modules.html#0be507dd3b: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-16_steepener-window-scan/window_scan.html#2e339054f0: dated before 2026-12-24, when the second reader's rule began; read it when its words change
@@ -113,12 +110,10 @@ E-10:
   knowledge/studies/2026-12-21_eda_vix-term-premium/2026-12-21_IDEA-108_做空VIX期货_数据探索.html#1b9c4d8d95: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-22_exploration_treasuries/2026-12-22_美债_数据探索.html#bd6b6949e3: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-22_near-miss-review/2026-12-22_差一点没过的卡_复核.html#132aef0ac2: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  knowledge/studies/2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html#34ad41acd7: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-23_eda_crash-length/2026-12-23_IDEA-009_跌多久与保护_数据探索.html#e09d0630a3: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-23_eda_crude-curve-holder/2026-12-23_IDEA-060_原油基金换月_数据探索.html#afbd8b979b: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-23_eda_easing-steepener/2026-12-23_IDEA-099_降息做陡曲线_数据探索.html#c6385d8510: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-23_exploration_commodity-funds/2026-12-23_商品基金_数据探索.html#d5952af397: dated before 2026-12-24, when the second reader's rule began; read it when its words change
-  knowledge/studies/2026-12-23_exploration_credit-funding-vs-stocks/2026-12-23_信用利差和资金面_数据探索.html#45f3e85fd4: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-23_exploration_equity-funds-ranked/2026-12-23_股票基金互比_数据探索.html#15efb8fbbe: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-23_exploration_treasury-maturity/2026-12-23_美债拿多长_数据探索.html#1db7e57da3: dated before 2026-12-24, when the second reader's rule began; read it when its words change
   knowledge/studies/2026-12-23_exploration_when-to-hold-less-stock/2026-12-23_美股什么时候少拿一点_数据探索.html#94a961d0a8: dated before 2026-12-24, when the second reader's rule began; read it when its words change

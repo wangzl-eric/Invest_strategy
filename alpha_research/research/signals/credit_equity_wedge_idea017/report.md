@@ -52,6 +52,8 @@ Checked against the data: [failtest.md](failtest.md).
 |---|---|---|---|---|---|
 | -0.104 | -1.60 | 0.945 | -0.66 | 37.13% | 4455 |
 
+Note, 2026-12-27: the minus sign is not a calculation error, and it does not mean the rule works the other way round (t -1.60, no different from chance). SPY beat the average of the two credit funds over the next quarter on 66.8% of the days the rule preferred shares and on 66.7% of the days it preferred credit, so the rule separated nothing. The number is negative because the rule preferred credit on 69% of the days while shares mostly won.
+
 Incremental rank_ic after removing the baselines: — (t —). Joint spanning α of the signal book vs the baselines: 0.83% per year, t 0.96.
 
 ![daily IC](report_assets/ic.png)
@@ -100,6 +102,8 @@ Traded at the next open, 5 bp per unit of turnover.
 | top_minus_ew_net | -0.39% | 8.26% | -0.05 |
 
 Correction, 2026-12-24: the rows above count the days before the first trade (2003-10-03; 33% of the sample) as days with zero return, which makes returns and volatility too small. From the first trade: equal_weight_long 5.79% a year, volatility 9.68%, Sharpe 0.60; signal -0.24%, 7.83%, -0.03. top_1 first trades on 2004-02-04 and from then earns 5.28%, 8.45%, 0.63. The gates do not use this table, so the verdict is unchanged.
+
+Correction, 2026-12-27: top_1 was booked wrong. HYG and LQD always have the same score; when they tied for the one place the book bought neither, and it stood empty on 155 of 258 rebalance dates. With half of the place for each, top_1 earns 4.44%, 8.92%, 0.50 in this table and top_minus_ew_net 0.58%, 5.60%, 0.10; from 2004-02-04 top_1 earns 6.67%, 10.99%, 0.61. The run, its files and the picture below are as recorded. No gate reads this book, so the FAIL is unchanged. Corrected days: `knowledge/studies/2026-12-24_what_gets_in/correct_017.py`.
 
 ![cumulative](report_assets/cumulative.png)
 
