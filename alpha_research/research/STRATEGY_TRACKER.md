@@ -211,6 +211,7 @@
 # 2026-12-02: UP-28 follow-up (DX54) — researcher deliverables: five levels (card → eda → spec → screen → proposal) checked by `python -m alpha_research.lead deliverable` before the lead merges; the EDA ends in a recommendation the lead decides; one EDA conclusion a week, at most two cards waiting for one; a theme ends in a proposal or a close memo plus a share report
 # 2026-12-01: RF-TEAM IDEA-064 (researcher etf-theme-xs, plan G2) — new card: equity baskets near their 52-week high keep rising (theme pool, 77 equity ETFs); written prior IC 0.018, lead power 0.226 (theme104) / 0.182 (track_a, 3 trials); EDA plan committed before any data run; no trial, no data run
 # 2026-12-01: UP-21 follow-up (PP-029) — a run that records nothing (a dry run, or a failed ledger write) no longer writes into the folder of a recorded run; its files go under data/signal_runs/_dry/. Correction to the 2026-11-30 UP-21 entry: those dry re-runs did overwrite the saved files of the two PASS runs
+# 2026-12-13: RF-TEAM G4 (researcher afml-etf-meta, PP-029) — the saved files of the two recorded PASS runs (duration_carry_ts_idea049, cond_trend_gate_equity_rp) are back in place of a dry run's; fingerprints equal the committed reports; nothing deleted, no trial, no number changed
 # 2026-12-01: IDEA-065 (basis momentum across 8 CME commodity roots) carded by researcher futures-roots-xs — expected IC 0.025 fixed from the literature, lead power 0.212 read as below 0.20; EDA plan committed, no data run, no trial
 # 2026-12-01: UP-28 (DX53) research team designed — a long-lived lead session, one researcher session per theme (at most 10), a reviewer who can hold the lead's plan; charters on file, the autopilot task paused, go-live when the owner starts the lead (design only, no code)
 # 2026-12-01: UP-21 follow-up (DX52) — a recorded PASS is never screened again as a trial; its re-run at a later clock is a `clock_rerun` diagnostic (not a trial, recorded p unchanged); EDA P7 looks read the training period only, to 2021-12-31 (descriptive panels still to 2025-09-30); no gate, threshold, verdict or ledger row changed
@@ -3287,6 +3288,22 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Real path, on this branch: `signals screen <IDEA-049 spec> --no-ledger` and `signals condition <cond_vix_term_gate_equity_rp spec> --no-ledger` both wrote under `_dry/` and printed the notice; the 100 files under the three recorded run folders I compared were byte for byte the same before and after; the ledger stayed at 27 rows, 2 PASS, 2 diagnostics rows.
 - Not repaired here: the two overwritten PASS folders. Their recorded stages cannot be restored exactly (the stage fingerprint includes the code commit). Rebuilding those two packs is the research lead's goal G4.
 - Files modified: alpha_research/signals/{store,screen,condition,__main__}.py, tests/unit/test_dry_run_guard.py (new), .claude/skills/quick-screen/SKILL.md, this tracker.
+- Status: COMPLETE
+
+### 2026-12-13 — RF-TEAM G4: the saved files of the two recorded PASS runs are back (PP-029, researcher afml-etf-meta)
+- What happened: the dry runs of 2026-11-30 had written over the run folders of `duration_carry_ts_idea049` and `cond_trend_gate_equity_rp`, the only two recorded
+  PASS results. The research lead decided the restore on 2026-12-13, after G128 had re-created the recorded files.
+- Correction to the 2026-12-01 entry above ("cannot be restored exactly"): the stages can. Re-created at the recorded clock with the code of the recorded packs
+  (commit c2f29344, Python 3.10), their fingerprints equal the ones the committed reports print: 53bb2411947da812 and b79089dc67b51f18. The fingerprint carries the
+  commit label a71e5197 of the recorded packs, copied as it was, so the match proves the spec, the clock, the data and every saved step, not the label.
+- Not provable: `verdict.md`, `signal_eval.json`, `condition_eval.json` and `spec.json` lie outside the fingerprint and no checksum of the originals existed. Their main
+  numbers equal the ledger rows to the last digit.
+- Nothing was deleted: the 66 files of the dry runs are under `data/signal_runs/_dry/<run>/<spec hash>-dryrun-20261130/`. The other 1,017 files under
+  `data/signal_runs/` are unchanged, and the signal ledger still holds 29 trials, 2 PASS.
+- Both packs pass `research_pack check`; a plain `research_pack index` keeps both as PASS, so the warning of the G128 entry (do not run it on main) is lifted.
+- Every file's SHA-256 before and after: `docs/data/history/2026-12-13_two_pass_runs_restored.md`, `files.csv` and `verify.py` beside it.
+- Still to do in their own PRs: the one-standard page (PR 289) and the two-scales page (PR 278, PR 292) had read the dry run's files and are rebuilt on the recorded ones.
+- Files: `docs/data/history/2026-12-13_two_pass_runs_restored.md`, `docs/data/history/2026-12-13_two_pass_runs_restored/{files.csv,verify.py}`; run files outside git
 - Status: COMPLETE
 
 ### 2026-12-12 — RF-TEAM G102: IDEA-088 card and EDA, the option chain as a stress read (recommend close)
