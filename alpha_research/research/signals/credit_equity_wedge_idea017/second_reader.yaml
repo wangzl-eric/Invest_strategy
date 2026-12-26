@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: researcher G302
+  read_by: G302 second person
+  'on': '2026-12-27'
+  words:
+    alpha_research/research/signals/credit_equity_wedge_idea017/2026-11-12_IDEA-017_利差窄时弃信用选股_筛选.html:
+    - 154f964cf8
+    - 113ce51820
+    - ff2c2f23be
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: "都已减掉现金利息和成本。图里的英文"
+      answer: "图里三条线扣同样的利息和成本、调到同样波动，比法公平；表里没有调波动，要看夏普那一列。一处不同页面没写：从 2004 年 2 月算起的那组数里，HYG 到 2007 年 4 月才有价格，之前它那一半没有收益。从 2007-04 起重算，新账夏普是 0.57，不是 0.61，结论不变。"
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: "规则有 69% 的日子偏向公司债，而股票多数时候赢，所以平均下来是负数。"
+      answer: "负号本身就是这样来的：规则多数日子偏公司债，股票多数季度跑赢，不管信号有没有本事都会是负数。我另写程序重算是 68.7% 的日子、两边 66.8% 和 66.7%，对得上。"
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: "五段都是绿的才叫稳"
+      answer: "页面只有五段的图，没有给去掉最好一年剩多少，是个缺口。我重算只买一只的新账：扣掉底仓、标普和国债，去掉最好 5 个月以后每年是 −0.5 个点，t −0.4。检验本来就不达标，结论不靠某一年。"
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: "改成各买一半以后，表里这一行是一年赚 4.44%"
+      answer: "并列时各买一半是看到旧账有空仓以后才定的，页面写了日期和改前改后两组数。不达标的结论没有用到这本账。我按同样改法重算，和存下的改正账每天相差不到百万分之一。"
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: "so reach-for-yield compresses spreads without compressing equity multiples"
+      answer: "这是说法，没有量过：谁在被迫买信用债，页面没有数据。要看保险公司、养老金和债券基金每季度持有多少公司债、多少股票，再和利差对上日子。"

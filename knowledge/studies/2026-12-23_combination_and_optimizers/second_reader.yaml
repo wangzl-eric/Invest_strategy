@@ -1,0 +1,33 @@
+schema: second_reader/1
+readings:
+- author: researcher G302
+  read_by: G302 second person
+  'on': '2026-12-27'
+  words:
+    knowledge/studies/2026-12-23_combination_and_optimizers/2026-12-23_组合和优化器_参考资料.html:
+    - 8a6599b19e
+    - b57ea8ba3a
+    - e295c7d2db
+  answers:
+    E-09:
+      question: 'Is the rival fair: same risk, same costs, same days, same way of being picked? What changes if
+        it is not?'
+      quote: "下面每个成员都先放到每年 10% 的波动，再按风险分份额"
+      answer: "波动一样，成本不全一样：070 和筛选存下的组合只扣了约七成现金利息，页面写了。对 017 的新账，扣足利息后夏普再低约 0.05，扣掉底仓和标普的 t 约从 0.8 变成 0.5，都不改变结论。"
+    E-10:
+      question: Which number would come out like this whatever the market did, because of how it is built or picked?
+      quote: "它是 45 个里最好的一个"
+      answer: "45 个里挑最好的，总会有一个看着明显；页面自己算出全凭运气也有约 14% 的机会，写明不能当真。017 改正以后不影响这一个。"
+    E-11:
+      question: What is left of the main result without its best year or episode? Give the number.
+      quote: "最好的三个月（加起来 +30%）撑起来的"
+      answer: "页面给了 070 多空在最差 23 个月里靠三个月撑起 +30%，也给了每年的差。加一成 070 到底仓以后去掉最好一年剩多少没有直接给出；19 年平均每年只差 +0.2 和 −0.1 个百分点，本来就没有要去掉的好处。"
+    E-12:
+      question: Which choice (period, group, version, line) was made after seeing the result, and does the page
+        say so?
+      quote: "070 和底仓都是在这同一段历史里挑出来的，以后多半比这里差"
+      answer: "070 和底仓是看过这段历史以后留下的，页面写了。12 月 27 日改的 017 也是事后改账，写了日期；图 4 的点和 37 本账的比较仍是旧账，页面同样写明没有重算。"
+    E-13:
+      question: Which sentence explains instead of measuring, and which data would show it?
+      quote: "成员只有两三个时，换估法没有意义"
+      answer: "这是从一篇 30 只股票的论文推过来的，不是在我们自己的账上量的。要查清，就用同一批月份，在两到四个成员上换几种相关性的估法，比之后的波动。"
