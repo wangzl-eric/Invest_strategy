@@ -2178,7 +2178,7 @@ def _research_charter(v: state.View, links: Links) -> str:
                     stack=True,
                 )
                 + _read(
-                    "" if n else "每行一条规则；右边是有没有程序替人检查它。原则 10 说，要紧的事要有。",
+                    "" if n else "每行一条规则；右边是有没有程序替人检查它。原则 10 说，要紧的计算和规则由程序检查。",
                     f"这一类有 {len(ids)} 条规则，{without} 条没有程序检查，{sum(bool(v.blocks[i].open) for i in ids)} 条还有问题没定。",
                 )
                 + _origin(f"st-{g}", [source(i) for i in ids]),

@@ -50,7 +50,8 @@ RULES = (
 )
 #: the direction of each change, as the owner took it on 2026-12-24 (DX195); the numbers come with the new set itself
 MEANS = "改的方向：利息扣足；加开关要证明开关本身有用；开关关掉就真的清仓；多看几眼不能让门槛变松；没上市的基金不占仓位。"
-#: the research charter and its Chinese lines; the page is built only while the three new sentences stand there
+#: the research charter and its Chinese lines; the page is built only while the three new sentences, or the later
+#: wording in LATER, stand there
 CHARTER = "alpha_research/research/methodology_zh.yaml"
 #: the three sentences of the charter since 2026-12-24 (owner decision DX195) and what stood there before
 CHANGED = (
@@ -70,6 +71,12 @@ CHANGED = (
         "证据是市场里真实发生过的事，并且按当天能知道的样子算。",
     ),
 )
+#: a sentence of CHANGED that was changed again after the page was written -> what the charter says now. The page tells
+#: what the owner decided on 2026-12-24 and stays as it is; the builder still stops when the charter says a third thing
+LATER = {
+    "P10": "每个数字都能用脚本从头重算，每条规则只有一个出处；它一变，靠它的地方当天全部改掉或重读；"
+    "要紧的计算和规则由程序检查，算错过的地方要留下自动测试。",  # 2026-12-27, G303
+}
 #: what stands in a guard list -> the step at which it stops the mistake
 BEFORE, COMMIT, ONLINE = "检验之前", "存进仓库时", "上线之前"
 STEPS = {
@@ -354,7 +361,7 @@ def decided_html(n: dict, state: dict) -> str:
     other = state["places"]["owner"] - len(state["documents"])
     now = yaml.safe_load((L.ROOT / CHARTER).read_text(encoding="utf-8"))["entries"]
     for key, new, _ in CHANGED:
-        if now[key]["text"] != new:
+        if now[key]["text"] != LATER.get(key, new):
             raise SystemExit(
                 f"{CHARTER}: {key} does not say what this page says it does"
             )

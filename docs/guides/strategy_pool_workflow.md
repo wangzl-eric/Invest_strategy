@@ -98,6 +98,10 @@ failed. Either way the run is registered and the pool entry stays `candidate` �
 `python -m alpha_research.research_pack build <manifest> --run <run_id>`: beside the notebook and `report.md` it writes the
 Chinese page of the review, which the card's 回测报告 button opens. `docs/guides/research_home_page.md`, "The page of a formal review".
 
+**Scripts and tests before a reader (charter P10, 2026-12-27).** The numbers of a review rest on what a program repeats: the
+replay, the engine reconciliation and `python -m alpha_research.research_pack check`. The audit by a fresh agent and the
+adversarial review after a pass come on top of these checks and never replace one.
+
 **Then zoom into the worst stretches (owner, 2026-12-12).** Every review owes an episode review of the book's three
 worst drawdowns: prices, positions, loss by holding, macro, liquidity, in the fixed daily format. It reads the saved
 run and is not a trial. Commands, reading order and the guard against fitting one event: `docs/guides/event_study.md`

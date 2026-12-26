@@ -141,8 +141,8 @@ idea:
 
 ## Before a recorded trial: the pre-check (UP-15 Check A)
 
-The thesis is checked a second time before any trial is spent, by a different agent. Decision
-DX29 (2026-11-11) adds a pre-trial check by a second agent with a fresh context. It sees only the
+The thesis is checked a second time before any trial is spent, by a different agent. This agent comes on top of the
+scripts and tests and never replaces them (charter P10). Decision DX29 (2026-11-11) adds a pre-trial check by a second agent with a fresh context. It sees only the
 files, never the author's reasoning: the spec, the signal function it names and the IDEAS card.
 The procedure is the `spec-check` skill (`.claude/skills/spec-check/SKILL.md`). The checklist is
 fixed:
