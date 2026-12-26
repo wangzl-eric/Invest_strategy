@@ -210,7 +210,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Over the falls of the S&P 500 since 1993, did cash, Treasuries, gold, the dollar and two recorded trend books pay more in the long falls than in the short ones, and how much does one fall move the answer?
 - **Verdict**: The delay belongs to trend rules: at 10% volatility the slow trend book lost 7.9% in fast falls and made 12.8% in slow ones (nine falls since 2006), but turning paid in only two of the three slow falls. Treasuries show no pattern with length; the dollar paid in 8 of 9 falls, from the first day. A design rule, not a trade.
-- **Next step**: narrow the card to trend rules; compare the base book with and without the long shares of its trend part, against simply holding fewer shares
+- **Next step**: paused (lead, 2026-12-27): when the trend part of the base book is rebuilt, test it with and without its own long shares, against simply holding fewer shares
 
 | Input | From | Check |
 |---|---|---|
@@ -771,7 +771,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does IDEA-101's bond trend score, as a long/flat (A) or long/short (B) overlay on a 10-year constant-maturity Treasury sleeve, pay out in persistent bond bears more than it costs in bulls, from more than the 1965-81 regime, and does it cut a 60/40 proxy's drawdowns over 1963-2021 (nothing after 2021-12-31)?
 - **Verdict**: recommend spec (insurance module candidate), a thin pass of the fixed rule: real insurance on the 10-year sleeve (looks IC 0.10-0.12, t 2.1-3.2; payouts in 9 of 9 bear groups, which says little because the bears were dated afterwards by their losses); 60/40 proxy A Calmar 0.114 vs 0.112 from the 1968-74 drawdown alone, only at the planned lookback, worse over 1982-2021; corrected after a holiday-join bug flipped condition 1 (first report said close); lead decision (DX54): parked as the baseline for G160, not spec — the 2022+ holdout cannot inform an insurance claim, and the owner wants the insurance bought only on a state signal fixed from the literature before data
-- **Next step**: none here: the state signal this EDA was the baseline for was tested as IDEA-104 (G160, G165, G168) and stopped on 2026-12-19; IDEA-103 stays parked and the 12-month vote alone stays the descriptive baseline
+- **Next step**: paused (lead, 2026-12-27): no work of its own; IDEA-103 is the yardstick when the next market-state rule for Treasuries is tested
 
 | Input | From | Check |
 |---|---|---|
@@ -1019,7 +1019,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-061 chain (producers and merchants net short, speculators and swap dealers paid to hold the long, a lean that is not carry or momentum read again) hold across the 20 CME commodity roots, and is the cross-section broad enough for a ranked test?
 - **Verdict**: chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435); the premium itself is untested, not refuted (the pass probability of 0.059 is an abolished line, DX165); recommendation conditioner; lead decision narrow (2026-12-23): only the within-class ranking stays open, as one measure inside the joint commodity question
-- **Next step**: Narrowed 2026-12-23 (lead): the within-class ranking is one measure inside the joint commodity question; the owner's word of 2026-12-22 not to run it stands.
+- **Next step**: paused (lead, 2026-12-27): opens again only as one joint commodity question with IDEA-058 and IDEA-105; the owner's word of 2026-12-22 not to run it stands.
 
 | Input | From | Check |
 |---|---|---|
@@ -1053,7 +1053,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-058 mechanism hold up in the data, link by link, in the form the papers test: minus 252-session skewness ranked within each asset class on 38 CME roots?
 - **Verdict**: Returns link has the right sign in training but is not significant (within-class IC +0.037, t 1.91, BH 0.254, corrected 2026-12-22 from t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; recommendation spec; lead decision narrow (2026-12-23): no test of its own, one measure inside the joint commodity question with IDEA-060, 061 and 105 (the pass probability of 0.059 and the breadth line B_eq 10.49 are history, DX165)
-- **Next step**: Narrowed 2026-12-23 (lead): one measure inside the joint commodity question, no test of its own and no date. Before any spec check futures_returns for the repeated zero-return sessions.
+- **Next step**: paused (lead, 2026-12-27): no test of its own; opens again only as one joint commodity question with IDEA-061 and IDEA-105. Before any spec check futures_returns for the repeated zero-return sessions.
 
 | Input | From | Check |
 |---|---|---|
